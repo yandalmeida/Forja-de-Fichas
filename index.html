@@ -102,7 +102,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 <div>
 <h1>Seu personagem, pronto para a mesa.</h1>
 <p>Crie fichas de D&amp;D 2024 passo a passo. Modificadores, perícias, CA, PV e magias se preenchem sozinhos, e qualquer valor da ficha vira uma rolagem com um toque.</p>
-<div class="row"><button class="btn pri" data-a="nova">+ Nova ficha</button><button class="btn" data-a="exemplo">Ficha de exemplo</button><button class="btn ghost" data-a="importar">Importar</button><a class="btn ghost" href="#oficina">Oficina de Homebrew</a></div>
+<div class="row"><button class="btn pri" data-a="nova">+ Nova ficha</button><button class="btn" data-a="exemplo">Ficha de exemplo</button><button class="btn ghost" data-a="importar">Importar</button><a class="btn ghost" href="#sessao">🎲 Sessão</a><a class="btn ghost" href="#oficina">Oficina de Homebrew</a></div>
 </div>
 <svg class="d20big" viewBox="0 0 200 200" aria-hidden="true">
 <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient></defs>
@@ -222,6 +222,7 @@ button.stat{width:100%}
 </style>
 <main id="v-ficha" class="wrap" hidden></main>
 <main id="v-oficina" class="wrap" hidden></main>
+<main id="v-sessao" class="wrap" hidden></main>
 
 <style>
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;background:var(--acc);color:#fff;border:0;box-shadow:0 10px 24px rgb(0 0 0/.35);z-index:30;display:grid;place-items:center}
@@ -239,6 +240,8 @@ button.stat{width:100%}
 .hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
 .hist b{font-family:var(--ff);font-size:18px}
 .hist small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+#sesAv{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:min(360px,calc(100vw - 110px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--sup);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translateY(160%);opacity:0;transition:transform .25s,opacity .25s;z-index:60;pointer-events:none;overflow-wrap:anywhere}#sesAv.show{transform:none;opacity:1}
+.sesfeed>div{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.sesfeed>div:first-child{border-top:0}.sesfeed b.tot{font-family:var(--ff);font-size:22px;min-width:44px;text-align:right}.sesmesa{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px;min-width:260px;max-width:calc(100vw - 32px);box-shadow:0 18px 40px rgb(0 0 0/.4);transition:.2s;text-align:center;border-top:5px solid var(--acc)}
 .toast .tclose{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--mute);font-size:16px;cursor:pointer}.toast .tclose:hover{background:var(--line);color:var(--ink)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -3455,8 +3458,8 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
  try{const lib=window.__supaMock||await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
-function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id)}
-const APP_VER='2026.12.15-f';let lgModo='entrar';
+function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
+const APP_VER='2026.12.15-g';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -3485,7 +3488,7 @@ async function authSupa(novo){const e=$('#cx-e').value.trim().toLowerCase(),pw=$
   if(r.error){const m=String(r.error.message||r.error.msg||r.error.code||'erro');msg.textContent=(/invalid login credentials/i.test(m)?(novo?'Não foi possível criar a conta.':'E-mail ou senha incorretos (ou a conta ainda não existe: use Criar conta).'):/api key|apikey|jwt|unauthorized|no api/i.test(m)?'A chave do config.js está errada ou incompleta. Confira a Publishable key no Supabase.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link enviado e tente entrar de novo.':/already/i.test(m)?'Esse e-mail já tem conta. Use Entrar.':/email/i.test(m)&&/invalid/i.test(m)?'O Supabase recusou esse e-mail.':/signups? not allowed|disabled/i.test(m)?'O cadastro está desativado no Supabase (Authentication → Sign In / Providers → Allow new users to sign up).':/password/i.test(m)?'Senha recusada pelo Supabase: use uma senha mais forte.':'Não foi possível concluir.')+' Detalhe: '+m;return}
   if(!r.data.session){msg.textContent=novo?'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no Supabase e tente Entrar.':'Não foi possível entrar.';return}
   closeModal();fecharLogin();entrouSupa(r.data.session.user);show({label:'Conta',total:'✓',det:'Conectado. Suas fichas agora ficam salvas na nuvem.'})}catch(err){msg.textContent='Não foi possível conectar. Verifique a internet.'}}
-async function sairSupa(){try{await SB.auth.signOut()}catch(e){}try{localStorage.removeItem('forja.semconta')}catch(e){}SBuser=null;remote=null;fichas={};HB={};persist();persistHB();injectHB();closeModal();location.reload()}
+async function sairSupa(){try{await SB.auth.signOut()}catch(e){}try{localStorage.removeItem('forja.semconta');localStorage.removeItem(SES_K)}catch(e){}SBuser=null;remote=null;fichas={};HB={};persist();persistHB();injectHB();closeModal();location.reload()}
 setTimeout(iniciarSupa,0);
 
 /* ================= CÁLCULOS AUTOMÁTICOS ================= */
@@ -3769,7 +3772,7 @@ function compHTML(f){if(f.id===RO_ID)return'';
  return`<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta ficha. Eles podem olhar e rolar dados, mas não editam nada.</p>
  <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-a="compart" ${f.compartilhada?'checked':''} style="width:20px;min-height:20px"> Permitir visualização por link</label>
  ${f.compartilhada?`<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(f))}" aria-label="Link da ficha"><button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para parar de compartilhar: o link deixa de funcionar.</p>`:''}</div>`}
-async function verFicha(u,i){view='ficha';['inicio','nova','ficha','oficina'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
+async function verFicha(u,i){view='ficha';['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
  $('#v-ficha').innerHTML='<div class="info" style="margin-top:20px">Carregando ficha compartilhada…</div>';
  try{for(let k=0;k<40&&!SB;k++)await new Promise(r=>setTimeout(r,150));
   if(!SB){const N=window.NUVEM;if(!N||!N.url)throw new Error('sem banco');const lib=window.__supaMock||await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim())}
@@ -3840,6 +3843,7 @@ function show(r){
   const tt=$('#tt');let i=0;const iv=setInterval(()=>{tt.textContent=++i>8?r.total:rnd(20);if(i>8)clearInterval(iv)},35);
  }
  hist.unshift({l:r.label,t:r.total,d:r.det,c:cr?20:r.nat});hist.length=Math.min(hist.length,50);renderHist();
+ if(SES&&typeof r.total==='number')sesPublica(r);
  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),r.after?9000:4500);
 }
 let pendingDmg=null;
@@ -3849,18 +3853,84 @@ function renderHist(){
 $('#dice').innerHTML=[4,6,8,10,12,20,100].map(n=>`<button data-a="dado" data-v="${n}" class="${n===20?'d20':''}">d${n}</button>`).join('')+'<button data-a="dado" data-v="4d6kh3" title="4d6, descarta o menor">4d6↓</button>';
 $('#exprf').addEventListener('submit',e=>{e.preventDefault();const v=$('#expr').value.trim();if(v)rollFree(v,v)});
 
+
+/* ================= SESSÃO (mesa compartilhada) ================= */
+let SES=null,sesMembros=[],sesRol=[],sesLast=0,sesIv=null,sesTM=0,sesSecreto=false,sesCodIn='',sesMsg='';
+const SES_K='forja.sessao';
+const sesNick=()=>nickDe(SBuser)||String((SBuser&&SBuser.email)||'Jogador').split('@')[0];
+const sesLink=id=>location.origin+location.pathname+'#sessao/'+id;
+function sesCodigo(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<6;i++)x+=a[rnd(a.length)-1];return x}
+function sesFechaLocal(){SES=null;sesMembros=[];sesRol=[];sesLast=0;clearInterval(sesIv);sesIv=null;try{localStorage.removeItem(SES_K)}catch(e){}}
+async function sesAbrir(id){try{const r=await SB.from('sessoes').select('id,nome,mestre').eq('id',id).maybeSingle();if(r.error||!r.data)throw 0;
+  SES={...r.data,souMestre:r.data.mestre===SBuser.id};try{localStorage.setItem(SES_K,SES.id)}catch(e){}sesRol=[];sesLast=0;await sesPuxaMembros();if(!SES)return false;await sesPuxaRol(true);
+  clearInterval(sesIv);sesIv=setInterval(()=>{if(!SES||document.hidden)return;sesPuxaRol();if(Date.now()-sesTM>15000)sesPuxaMembros()},3000);return true}
+ catch(e){sesFechaLocal();return false}}
+async function sesPuxaRol(ini){if(!SES)return;const q=SB.from('sessao_rolagens').select('*').eq('sessao',SES.id);
+ let r;try{r=ini?await q.order('id',{ascending:false}).limit(40):await q.gt('id',sesLast).order('id',{ascending:true}).limit(50)}catch(e){return}
+ if(!r||r.error||!SES)return;const L=(r.data||[]).filter(x=>+x.id>sesLast).sort((a,b)=>a.id-b.id);if(!L.length)return;
+ L.forEach(x=>{sesLast=Math.max(sesLast,+x.id);sesRol.unshift(x)});sesRol=sesRol.slice(0,80);
+ if(!ini){const out=L.filter(x=>x.user_id!==SBuser.id);if(out.length&&view!=='sessao')sesAviso(out[out.length-1])}
+ if(view==='sessao')renderSessao(true)}
+async function sesPuxaMembros(){if(!SES)return;sesTM=Date.now();let r;try{r=await SB.rpc('membros_sessao',{p_sessao:SES.id})}catch(e){return}if(!r||r.error||!SES)return;
+ const L=Array.isArray(r.data)?r.data:[];if(!L.some(m=>m.user_id===SBuser.id)){const n=SES.nome;sesFechaLocal();sesAvisoTxt('A sessão “'+n+'” foi encerrada ou você saiu dela.');if(view==='sessao')renderSessao();return}
+ sesMembros=L;if(view==='sessao')renderSessao(true)}
+function sesPublica(r){if(!SES||!SBuser||RO)return;const f=view==='ficha'&&F()?F():null,mf=(sesMembros.find(m=>m.user_id===SBuser.id)||{}).ficha_id,pn=f?f.nome:(fichas[mf]&&fichas[mf].nome)||'';
+ const det=String(r.det||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,300);
+ Promise.resolve(SB.from('sessao_rolagens').insert({sessao:SES.id,user_id:SBuser.id,nick:sesNick(),personagem:pn,label:String(r.label||'').slice(0,120),total:String(r.total),det,nat:r.nat===20||r.isCrit?20:r.nat===1?1:null,secreta:!!sesSecreto})).then(()=>sesPuxaRol()).catch(()=>{})}
+function sesAvisoEl(){let el=$('#sesAv');if(!el){el=document.createElement('div');el.id='sesAv';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}return el}
+function sesAviso(x){const el=sesAvisoEl();el.innerHTML=`🎲 <b>${esc(x.nick||'Jogador')}</b>${x.personagem?' ('+esc(x.personagem)+')':''} · ${esc(x.label||'')} · <b style="font-size:17px;${x.nat===20?'color:var(--gold)':x.nat===1?'color:var(--acc)':''}">${esc(x.total)}</b>${x.secreta?' 🔒':''}`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',5000)}
+function sesAvisoTxt(t){const el=sesAvisoEl();el.textContent=t;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',6000)}
+const sesHora=t=>{try{return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+function sesFeedHTML(){return sesRol.length?sesRol.map(x=>`<div><span style="min-width:0"><b>${esc(x.nick||'Jogador')}</b>${x.personagem?` <span class="mute">(${esc(x.personagem)})</span>`:''} · ${esc(x.label||'')}${x.secreta?' <span title="Só o mestre e quem rolou veem">🔒</span>':''}<small class="mute" style="display:block;overflow-wrap:anywhere">${esc(x.det||'')} · ${sesHora(x.criada)}</small></span><b class="tot" style="${+x.nat===20?'color:var(--gold)':+x.nat===1?'color:var(--acc)':''}">${esc(x.total)}</b></div>`).join(''):'<p class="mute" style="margin:0">Nenhuma rolagem ainda. Abra sua ficha e role: aparece aqui para todos.</p>'}
+function sesMesaHTML(){return sesMembros.map(m=>{let f=null,c=null;try{if(m.ficha&&!m.ficha.deleted){f=norm(clone(m.ficha));c=calc(f)}}catch(e){f=null}
+  const eu=m.user_id===SBuser.id,mestre=m.user_id===SES.mestre,pv=c?Math.max(0,+f.pv.atual||0):0;
+  return`<div class="card" style="margin:0;${f&&temaCor(f)?'border-left:4px solid '+temaCor(f):''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">${f&&f.foto?`<img src="${f.foto}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${anelCor(f)||'transparent'}">`:''}<div style="min-width:0;flex:1"><b style="overflow-wrap:anywhere">${f?esc(f.nome||'Sem nome'):'<span class="mute">Sem personagem</span>'}</b><small class="mute" style="display:block">${mestre?'👑 ':''}${esc(m.nick||'Jogador')}${eu?' (você)':''}${mestre?' · mestre':''}</small></div></div>
+   ${f?`<div class="meta" style="margin-top:6px">${esc(classLine(f))} · ${esc((spOf(f)||{}).n||'')}</div><div class="st" style="margin-top:4px"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${pv}/${c.pv}${+f.pv.temp?' +'+f.pv.temp:''}</span></div><div class="hpbar" style="margin:6px 0 0"><i style="width:${Math.min(100,pv/Math.max(1,c.pv)*100)}%;background:${pv<=c.pv/4?'var(--acc)':'var(--sup)'}"></i></div>`:''}
+   <div class="row" style="gap:6px;margin-top:8px">${f?`<button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu?'Abrir minha ficha':'Ver ficha'}</button>`:''}${SES.souMestre&&!eu?`<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`:''}</div></div>`}).join('')}
+function renderSessao(soft){const el=$('#v-sessao');
+ if(soft&&SES&&$('#sesFeed')){$('#sesFeed').innerHTML=sesFeedHTML();$('#sesMesa').innerHTML=sesMesaHTML();return}
+ const topo=`<div class="row" style="margin:18px 0 8px;align-items:center;gap:10px"><a class="btn sm ghost" href="#inicio">← Início</a><h2 style="margin:0">Sessão</h2></div>`;
+ if(!window.NUVEM||!window.NUVEM.url){el.innerHTML=topo+'<div class="info">Sessões funcionam no site com contas (Supabase). Nesta versão não há banco de dados conectado.</div>';return}
+ if(!SB||!SBuser){el.innerHTML=topo+'<div class="info">Entre na sua conta para criar ou entrar numa sessão.<br><button class="btn sm pri" data-a="conta" style="margin-top:8px">Entrar</button></div>';return}
+ const minhas=Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID&&f.dono===ME).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+ if(!SES){el.innerHTML=topo+`<p class="mute" style="margin:0 0 12px">Numa sessão, todos da mesa veem as rolagens uns dos outros e os personagens de cada um (só leitura).</p>
+  ${sesMsg?`<div class="info" style="border-left:4px solid var(--acc);margin-bottom:12px">${esc(sesMsg)}</div>`:''}
+  <div class="cols"><div class="card"><h3>Entrar numa sessão</h3><div><label for="ses-c">Código da sessão</label><input id="ses-c" placeholder="Ex.: K7Q2MZ" autocomplete="off" autocapitalize="characters" value="${esc(sesCodIn)}" style="text-transform:uppercase;letter-spacing:2px"></div>
+   <div><label for="ses-f">Personagem que você vai usar</label><select id="ses-f"><option value="">Nenhum (só assistir)</option>${minhas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div>
+   <button class="btn pri" data-a="sesentrar" style="margin-top:10px">Entrar</button></div>
+  <div class="card"><h3>Criar sessão</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Você vira o mestre: pode ver rolagens escondidas, remover jogadores e encerrar a sessão.</p><div><label for="ses-n">Nome da sessão</label><input id="ses-n" placeholder="Ex.: Mesa de sexta, Campanha da Glu"></div>
+   <div><label for="ses-f2">Seu personagem (opcional)</label><select id="ses-f2"><option value="">Nenhum (só mestrar)</option>${minhas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div>
+   <button class="btn" data-a="sescriar" style="margin-top:10px">Criar sessão</button></div></div>`;sesMsg='';return}
+ const eu=sesMembros.find(m=>m.user_id===SBuser.id)||{};
+ el.innerHTML=topo+`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código: <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre?' · você é o mestre':''}</p></div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button><button class="btn sm ghost" data-a="sessair">Sair</button>${SES.souMestre?'<button class="btn sm ghost" data-a="sesfim" style="color:var(--acc)">Encerrar</button>':''}</div></div>
+  <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label><select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>${minhas.map(f=>`<option value="${esc(f.id)}"${f.id===eu.ficha_id?' selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div></div></div>
+ <h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
+ <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>${SES.souMestre?'<button class="btn sm ghost" data-a="seslimpa">Limpar</button>':''}</div>
+  <label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" data-a="sessec"${sesSecreto?' checked':''} style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>
+  <p class="mute" style="font-size:13px;margin:0 0 8px">Role pela sua ficha ou pela bandeja de dados: tudo aparece aqui e para a mesa. Atualiza a cada poucos segundos.</p>
+  <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div>`}
+async function verMembro(u){if(!SES||!SB){location.hash='sessao';return}
+ const m=sesMembros.find(x=>x.user_id===u)||{};if(u===SBuser.id&&m.ficha_id&&fichas[m.ficha_id]){openFicha(m.ficha_id);return}
+ view='ficha';['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
+ $('#v-ficha').innerHTML='<div class="info" style="margin-top:20px">Carregando ficha…</div>';
+ try{const r=await SB.rpc('ficha_da_sessao',{p_sessao:SES.id,p_user:u});if(r.error)throw r.error;const d=r.data;if(!d||d.deleted)throw 0;
+  RO=true;RO_INFO={dono:m.nick||'',volta:'sessao'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
+ catch(e){RO_INFO={volta:'sessao'};$('#v-ficha').innerHTML=`<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Voltar à sessão</button></div>`}}
+
 /* ================= ROTEAMENTO ================= */
 let view='inicio',cur=null,tab='geral';
 try{cur=sessionStorage.getItem('forja.cur')}catch(e){}
 function go(v){if(location.hash!=='#'+v)location.hash=v;else route()}
 function route(){
- const h=location.hash.slice(1)||'inicio';
+ let h=location.hash.slice(1)||'inicio';
  if(h.startsWith('ver/')){const [,u,i]=h.split('/');verFicha(u,i);return}
  if(RO){RO=false;delete fichas[RO_ID];document.body.classList.remove('ro')}
- view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina'].includes(h)?h:'inicio';
- ['inicio','nova','ficha','oficina'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
+ if(h.startsWith('mesa/')){verMembro(h.split('/')[1]);return}
+ if(h.startsWith('sessao/')){sesCodIn=h.split('/')[1]||'';h='sessao'}
+ view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina','sessao'].includes(h)?h:'inicio';
+ ['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
  if(view!=='ficha')aplicaTema(null);
- if(view==='inicio')renderHome();else if(view==='nova')renderWz();else if(view==='oficina')renderOficina();else renderFicha();
+ if(view==='inicio')renderHome();else if(view==='nova')renderWz();else if(view==='oficina')renderOficina();else if(view==='sessao')renderSessao();else renderFicha();
  scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -4234,7 +4304,8 @@ function renderFicha(){
 
   <div class="row"><button class="btn" data-a="exportar">Exportar ficha</button><button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button></div></div></div>`;
  }
- if(RO&&f.id===RO_ID)h=`<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>👁 Ficha de <b>${esc(RO_INFO.dono||'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span><button class="btn sm" data-a="versair">Voltar às minhas fichas</button></div>`+h;
+ if(RO&&f.id===RO_ID)h=`<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>👁 Ficha de <b>${esc(RO_INFO.dono||'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span><button class="btn sm" data-a="versair">${RO_INFO.volta==='sessao'?'Voltar à sessão':'Voltar às minhas fichas'}</button></div>`+h;
+ else if(SES&&SBuser)h=`<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🎲 Em sessão: <b>${esc(SES.nome)}</b>. Suas rolagens aparecem para a mesa${sesSecreto?' (modo escondido: só o mestre vê)':''}.</span><a class="btn sm" href="#sessao">Abrir sessão</a></div>`+h;
  $('#v-ficha').innerHTML=h;if(RO&&f.id===RO_ID)$('#v-ficha').querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});
 }
 const upd=fn=>{const f=F();fn(f);save(f);renderFicha()};
@@ -4966,7 +5037,26 @@ const act={
  togdesc(b){const p=b.parentElement.querySelector('p');if(!p)return;const k=chaveTxt(p.textContent);descMostra.has(k)?descMostra.delete(k):descMostra.add(k);p.classList.toggle('mostra',descMostra.has(k))},
  compart(b){upd(f=>{f.compartilhada=!!b.checked;if(f.compartilhada)f.donoNick=nickDe(SBuser)||(SBuser&&SBuser.email?SBuser.email.split('@')[0]:'')})},
  compcopia(){const i=$('#comp-l');try{navigator.clipboard.writeText(i.value).then(()=>show({label:'Link copiado',total:'✓',det:'Mande para seus amigos.'}),()=>{i.select();document.execCommand('copy');show({label:'Link copiado',total:'✓',det:'Mande para seus amigos.'})})}catch(e){i.select();document.execCommand('copy')}},
- versair(){RO=false;delete fichas[RO_ID];document.body.classList.remove('ro');cur=null;location.hash='inicio'},
+
+ async sescriar(){const n=$('#ses-n').value.trim().slice(0,60);if(!n){$('#ses-n').focus();return}const fi=$('#ses-f2').value;
+  let id='',err=null;for(let k=0;k<4;k++){id=sesCodigo();const r=await SB.from('sessoes').insert({id,nome:n,mestre:SBuser.id});err=r&&r.error;if(!err)break;if(!/duplicate|unique/i.test(err.message||''))break}
+  if(err){sesMsg='Não foi possível criar a sessão. Confira se o SQL de sessões foi rodado no Supabase. Detalhe: '+(err.message||err);renderSessao();return}
+  const j=await SB.rpc('entrar_sessao',{p_sessao:id,p_nick:sesNick(),p_ficha:fi});if(j.error){sesMsg='Detalhe: '+j.error.message;renderSessao();return}
+  await sesAbrir(id);location.hash='sessao';renderSessao()},
+ async sesentrar(){const id=$('#ses-c').value.trim().toUpperCase();if(!id){$('#ses-c').focus();return}const fi=$('#ses-f').value;
+  const j=await SB.rpc('entrar_sessao',{p_sessao:id,p_nick:sesNick(),p_ficha:fi});if(j.error){sesMsg=(j.error.message||'Não foi possível entrar.');sesCodIn=id;renderSessao();return}
+  sesCodIn='';if(!await sesAbrir(id)){sesMsg='Não foi possível abrir a sessão.';renderSessao();return}location.hash='sessao';renderSessao()},
+ async sessair(){if(!SES)return;await SB.from('sessao_membros').delete().eq('sessao',SES.id).eq('user_id',SBuser.id);sesFechaLocal();renderSessao()},
+ async sesfim(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para encerrar';return}if(!SES)return;await SB.from('sessoes').delete().eq('id',SES.id);sesFechaLocal();renderSessao()},
+ async sesrm(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar remoção';return}await SB.from('sessao_membros').delete().eq('sessao',SES.id).eq('user_id',b.dataset.u);sesPuxaMembros()},
+ async seslimpa(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para limpar';return}await SB.from('sessao_rolagens').delete().eq('sessao',SES.id);sesRol=[];renderSessao()},
+ sessec(b){sesSecreto=!!b.checked},
+ sesver(b){location.hash='mesa/'+b.dataset.u},
+ sescopia(){if(!SES)return;const t=`Entre na minha sessão "${SES.nome}" na Forja de Fichas: ${sesLink(SES.id)} (código ${SES.id})`;
+  const ok=()=>show({label:'Convite copiado',total:'✓',det:'Mande para a mesa. O código é '+SES.id+'.'});
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>modal(`<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`));
+  else modal(`<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
+ versair(){const v=RO_INFO.volta||'inicio';RO=false;RO_INFO={};delete fichas[RO_ID];document.body.classList.remove('ro');cur=null;location.hash=v},
  estpick(){ftPick({src:'Estilo de Luta',cats:['estilo']})},
  tema(b){upd(f=>{f.tema=f.tema||{};const k=b.dataset.k,v=b.dataset.v;if(v)f.tema[k]=v;else delete f.tema[k]})},temareset(){upd(f=>{delete f.tema})},
  imnovo(){modal(imModalHTML())},
@@ -5043,6 +5133,7 @@ function onField(e,commit){
  if(t.dataset.cattr!==undefined&&F()){if(commit)upd(f=>{f.castAttr=f.castAttr||{};const pad=(CL[t.dataset.cattr]||{}).ca;if(t.value===pad)delete f.castAttr[t.dataset.cattr];else f.castAttr[t.dataset.cattr]=t.value});return}
  if(t.dataset.mab!==undefined&&F()){if(commit){const f=F(),m=f.magias[+t.dataset.mab];if(t.value)m.ab=t.value;else delete m.ab;save(f);renderFicha();infoMag(+t.dataset.mab)}return}
  if(t.dataset.pvmax!==undefined&&F()){if(commit){const f=F(),c=calc(f),v=Math.max(1,Math.round(+t.value||0));f.pv.bonus=(+f.pv.bonus||0)+(v-c.pv);const c2=calc(f);if(f.pv.atual>c2.pv)f.pv.atual=c2.pv;save(f);renderFicha()}return}
+ if(t.dataset.sesf!==undefined){if(commit&&SES){Promise.resolve(SB.from('sessao_membros').update({ficha_id:t.value||null,nick:sesNick()}).eq('sessao',SES.id).eq('user_id',SBuser.id)).then(()=>sesPuxaMembros())}return}
  if(t.dataset.defsel&&F()){if(commit){const f=F();f[t.dataset.defsel==='arm'?'defArm':'defEsc']=t.value;syncDef(f);save(f);renderFicha()}return}
  if(t.dataset.igrp!==undefined&&F()){if(commit){const f=F(),x=f.itens[+t.dataset.igrp];if(t.value==='__novo'){renderFicha();novoGrupoInv('i:'+t.dataset.igrp);return}if(t.value)x.grupo=t.value;else delete x.grupo;save(f);renderFicha()}return}
  if(t.dataset.egrp!==undefined&&F()){if(commit){const f=F(),[k,ix]=t.dataset.egrp.split(':'),x=(k==='w'?f.armas:f.defesa)[+ix];if(!x)return;if(t.value==='__novo'){renderFicha();novoGrupoInv(t.dataset.egrp);return}if(t.value)x.grupo=t.value;else delete x.grupo;save(f);renderFicha()}return}
