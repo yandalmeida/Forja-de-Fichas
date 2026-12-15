@@ -267,6 +267,14 @@ button.stat{width:100%}
 .hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
 .hist b{font-family:var(--ff);font-size:18px}
 .hist small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+#mesaFundo{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
+.mtcor{width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:0 0 0 1px var(--line)}.mtcor.on{border-color:var(--ink)}
+.sesabas .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;margin-left:4px}
+.imggrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-top:12px}
+.imgcard{display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.imgcard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--bg)}
+.imgcard span{padding:6px 10px;font-size:13px;overflow-wrap:anywhere}.imgcard small{display:block;color:var(--mute)}
+.imgcard:hover,.imgcard:focus-visible{border-color:var(--acc)}
 #chatFab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:24px;z-index:55;box-shadow:0 8px 24px rgb(0 0 0/.3);cursor:pointer}
 #chatFab span{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
 #chatDock{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;z-index:56;box-shadow:0 16px 40px rgb(0 0 0/.35)}
@@ -3499,7 +3507,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.15-h';let lgModo='entrar';
+const APP_VER='2026.12.15-i';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -3901,10 +3909,10 @@ const SES_K='forja.sessao';
 const sesNick=()=>nickDe(SBuser)||String((SBuser&&SBuser.email)||'Jogador').split('@')[0];
 const sesLink=id=>location.origin+location.pathname+'#sessao/'+id;
 function sesCodigo(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<6;i++)x+=a[rnd(a.length)-1];return x}
-function sesFechaLocal(){SES=null;sesMembros=[];sesRol=[];sesLast=0;sesChat=[];sesChatLast=0;sesNaoLidas=0;chatAberto=false;setTimeout(sesDock);clearInterval(sesIv);sesIv=null;try{localStorage.removeItem(SES_K)}catch(e){}}
-async function sesAbrir(id){try{const r=await SB.from('sessoes').select('id,nome,mestre').eq('id',id).maybeSingle();if(r.error||!r.data)throw 0;
-  SES={...r.data,souMestre:r.data.mestre===SBuser.id};try{localStorage.setItem(SES_K,SES.id)}catch(e){}sesRol=[];sesLast=0;await sesPuxaMembros();if(!SES)return false;await sesPuxaRol(true);sesChat=[];sesChatLast=0;sesChatOff=false;await sesPuxaChat(true);sesDock();
-  clearInterval(sesIv);sesIv=setInterval(()=>{if(!SES||document.hidden)return;sesPuxaRol();sesPuxaChat();if(Date.now()-sesTM>15000)sesPuxaMembros()},3000);return true}
+function sesFechaLocal(){SES=null;sesImgs=[];sesImgLast=0;sesImgNovas=0;setTimeout(mesaAplica);sesMembros=[];sesRol=[];sesLast=0;sesChat=[];sesChatLast=0;sesNaoLidas=0;chatAberto=false;setTimeout(sesDock);clearInterval(sesIv);sesIv=null;try{localStorage.removeItem(SES_K)}catch(e){}}
+async function sesAbrir(id){try{let r=await SB.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id',id).maybeSingle();let semTema=false;if(r.error){semTema=true;r=await SB.from('sessoes').select('id,nome,mestre').eq('id',id).maybeSingle()}if(r.error||!r.data)throw 0;
+  SES={...r.data,souMestre:r.data.mestre===SBuser.id,semTema,fundo:null};if(+SES.tema_v)await mesaFundoPuxa();sesImgs=[];sesImgLast=0;sesImgOff=false;sesImgNovas=0;await sesPuxaImg(true);try{localStorage.setItem(SES_K,SES.id)}catch(e){}sesRol=[];sesLast=0;await sesPuxaMembros();if(!SES)return false;await sesPuxaRol(true);sesChat=[];sesChatLast=0;sesChatOff=false;await sesPuxaChat(true);sesDock();
+  clearInterval(sesIv);sesIv=setInterval(()=>{if(!SES||document.hidden)return;sesPuxaRol();sesPuxaChat();sesPuxaImg();if(Date.now()-sesTM>15000){sesPuxaMembros();mesaTemaChk()}},3000);return true}
  catch(e){sesFechaLocal();return false}}
 async function sesPuxaRol(ini){if(!SES)return;const q=SB.from('sessao_rolagens').select('*').eq('sessao',SES.id);
  let r;try{r=ini?await q.order('id',{ascending:false}).limit(40):await q.gt('id',sesLast).order('id',{ascending:true}).limit(50)}catch(e){return}
@@ -3929,7 +3937,7 @@ function sesMesaHTML(){return sesMembros.map(m=>{let f=null,c=null;try{if(m.fich
    ${f?`<div class="meta" style="margin-top:6px">${esc(classLine(f))} · ${esc((spOf(f)||{}).n||'')}</div><div class="st" style="margin-top:4px"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${pv}/${c.pv}${+f.pv.temp?' +'+f.pv.temp:''}</span></div><div class="hpbar" style="margin:6px 0 0"><i style="width:${Math.min(100,pv/Math.max(1,c.pv)*100)}%;background:${pv<=c.pv/4?'var(--acc)':'var(--sup)'}"></i></div>`:''}
    <div class="row" style="gap:6px;margin-top:8px">${f?`<button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu?'Abrir minha ficha':'Ver ficha'}</button>`:''}${SES.souMestre&&!eu?`<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`:''}</div></div>`}).join('')}
 function renderSessao(soft){const el=$('#v-sessao');
- if(soft&&SES&&$('#sesFeed')){$('#sesFeed').innerHTML=sesFeedHTML();$('#sesMesa').innerHTML=sesMesaHTML();return}
+ if(soft&&SES&&($('#sesFeed')||$('#sesImgs'))){if($('#sesFeed')){$('#sesFeed').innerHTML=sesFeedHTML();$('#sesMesa').innerHTML=sesMesaHTML()}if($('#sesImgs'))$('#sesImgs').innerHTML=imgGradeHTML();return}
  const topo=`<div class="row" style="margin:18px 0 8px;align-items:center;gap:10px"><a class="btn sm ghost" href="#inicio">← Início</a><h2 style="margin:0">Sessão</h2></div>`;
  if(!window.NUVEM||!window.NUVEM.url){el.innerHTML=topo+'<div class="info">Sessões funcionam no site com contas (Supabase). Nesta versão não há banco de dados conectado.</div>';return}
  if(!SB||!SBuser){el.innerHTML=topo+'<div class="info">Entre na sua conta para criar ou entrar numa sessão.<br><button class="btn sm pri" data-a="conta" style="margin-top:8px">Entrar</button></div>';return}
@@ -3943,14 +3951,61 @@ function renderSessao(soft){const el=$('#v-sessao');
    <div><label for="ses-f2">Seu personagem (opcional)</label><select id="ses-f2"><option value="">Nenhum (só mestrar)</option>${minhas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div>
    <button class="btn" data-a="sescriar" style="margin-top:10px">Criar sessão</button></div></div>`;sesMsg='';return}
  const eu=sesMembros.find(m=>m.user_id===SBuser.id)||{};
- el.innerHTML=topo+`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código: <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre?' · você é o mestre':''}</p></div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button><button class="btn sm ghost" data-a="sessair">Sair</button>${SES.souMestre?'<button class="btn sm ghost" data-a="sesfim" style="color:var(--acc)">Encerrar</button>':''}</div></div>
+ el.innerHTML=topo+`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código: <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre?' · você é o mestre':''}</p></div><div class="row" style="gap:6px">${SES.souMestre?'<button class="btn sm ghost" data-a="mesaperso">🎨 Personalizar</button>':''}<button class="btn sm pri" data-a="sescopia">Copiar convite</button><button class="btn sm ghost" data-a="sessair">Sair</button>${SES.souMestre?'<button class="btn sm ghost" data-a="sesfim" style="color:var(--acc)">Encerrar</button>':''}</div></div>
   <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label><select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>${minhas.map(f=>`<option value="${esc(f.id)}"${f.id===eu.ficha_id?' selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div></div></div>
- <h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
+ <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px"><button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${sesAba==='mesa'}" class="${sesAba==='mesa'?'on':''}">Mesa</button><button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${sesAba==='imagens'}" class="${sesAba==='imagens'?'on':''}">Imagens${sesImgNovas?` <span class="badge">${sesImgNovas}</span>`:''}</button></div>
+ ${sesAba==='imagens'?imgAbaHTML():`<h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
  <div class="cols sescols" style="margin-top:16px;align-items:start"><div class="card" style="margin:0"><h3 style="margin:0 0 8px">Chat</h3>${chatBoxHTML('sesChatL')}</div>
  <div class="card" style="margin:0"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>${SES.souMestre?'<button class="btn sm ghost" data-a="seslimpa">Limpar</button>':''}</div>
   <label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" data-a="sessec"${sesSecreto?' checked':''} style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>
   <p class="mute" style="font-size:13px;margin:0 0 8px">Role pela sua ficha ou pela bandeja de dados: tudo aparece aqui e para a mesa. Atualiza a cada poucos segundos.</p>
-  <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div></div>`;const cl=$('#sesChatL');if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.ini='1'}sesNaoLidas=0}
+  <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div></div>`}`;mesaAplica();if(sesAba==='imagens')sesImgNovas=0;const cl=$('#sesChatL');if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.ini='1'}sesNaoLidas=0}
+
+
+/* ---------- tema da mesa e imagens ---------- */
+let sesImgs=[],sesImgLast=0,sesImgOff=false,sesImgNovas=0,sesAba='mesa',imgCache={},mtNovo={};
+const CORES_MESA=['#b3263a','#c2410c','#b7791f','#2f855a','#0f766e','#2563eb','#6d28d9','#be185d','#475569'];
+function imgComprime(file,max,q){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/jpeg',q))};im.onerror=()=>no(new Error('Não foi possível abrir essa imagem.'));im.src=r.result};r.onerror=()=>no(r.error);r.readAsDataURL(file)})}
+async function imgGrande(file){let u=await imgComprime(file,1600,.82);if(u.length>2300000)u=await imgComprime(file,1200,.7);if(u.length>2300000)u=await imgComprime(file,900,.6);return u}
+async function mesaFundoPuxa(){if(!SES||SES.semTema)return;try{const r=await SB.from('sessoes').select('fundo').eq('id',SES.id).maybeSingle();if(!r.error&&r.data)SES.fundo=r.data.fundo||null}catch(e){}}
+async function mesaTemaChk(){if(!SES||SES.semTema)return;try{const r=await SB.from('sessoes').select('tema,tema_v').eq('id',SES.id).maybeSingle();if(r.error||!r.data||!SES)return;if(+r.data.tema_v!==+SES.tema_v){SES.tema=r.data.tema||{};SES.tema_v=r.data.tema_v;await mesaFundoPuxa();mesaAplica()}}catch(e){}}
+function mesaAplica(){const el=$('#v-sessao');let bg=$('#mesaFundo');const t=(SES&&SES.tema)||{},on=!!(SES&&view==='sessao');
+ if(el){if(on&&t.cor)el.style.setProperty('--acc',t.cor);else el.style.removeProperty('--acc')}
+ if(on&&SES.fundo){if(!bg){bg=document.createElement('div');bg.id='mesaFundo';bg.setAttribute('aria-hidden','true');document.body.prepend(bg)}const e=Math.max(0,Math.min(95,t.esc===undefined?60:+t.esc));bg.style.backgroundImage=`linear-gradient(color-mix(in srgb,var(--bg) ${e}%,transparent),color-mix(in srgb,var(--bg) ${e}%,transparent)),url("${SES.fundo}")`;bg.hidden=false}
+ else if(bg)bg.hidden=true}
+function mesaModalHTML(){const t=(SES&&SES.tema)||{},cor=t.cor||'#b3263a',fu=mtNovo.fundo!==undefined?mtNovo.fundo:SES.fundo;
+ return`<h3>Personalizar mesa</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Vale para todos que estão na sessão.</p>
+ <label>Cor da mesa</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${CORES_MESA.map(c=>`<button class="mtcor${c===cor?' on':''}" data-a="mtcor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<input type="color" id="mt-c" value="${esc(cor)}" aria-label="Outra cor" style="width:44px;height:36px;padding:2px;min-height:36px"></div>
+ <label style="margin-top:12px">Imagem de fundo</label><div id="mt-pv" style="height:120px;border-radius:12px;border:1px solid var(--line);background:${fu?`center/cover url("${fu}")`:'var(--bg)'};display:grid;place-items:center;color:var(--mute);font-size:14px">${fu?'':'Sem imagem'}</div>
+ <div class="row" style="gap:8px;margin-top:8px"><label class="btn sm" style="cursor:pointer">Escolher imagem<input type="file" id="mt-f" accept="image/*" hidden></label>${fu?'<button class="btn sm ghost" data-a="mtsemfundo">Remover imagem</button>':''}</div>
+ <label for="mt-e" style="margin-top:12px">Escurecer o fundo (para ler melhor): <b id="mt-ev">${t.esc===undefined?60:+t.esc}%</b></label><input type="range" id="mt-e" min="0" max="90" step="5" value="${t.esc===undefined?60:+t.esc}" style="width:100%">
+ <p class="mute" id="mt-st" style="font-size:13px;margin:6px 0 0"></p>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mtsalva">Salvar</button></div>`}
+async function sesPuxaImg(ini){if(!SES||sesImgOff)return;const q=SB.from('sessao_imagens').select('id,user_id,nick,legenda,mini,criada').eq('sessao',SES.id);
+ let r;try{r=ini?await q.order('id',{ascending:false}).limit(60):await q.gt('id',sesImgLast).order('id',{ascending:true}).limit(30)}catch(e){return}
+ if(!r||!SES)return;if(r.error){if(/sessao_imagens|relation|does not exist|schema cache/i.test(r.error.message||''))sesImgOff=true;return}
+ const L=(r.data||[]).filter(x=>+x.id>sesImgLast).sort((a,b)=>a.id-b.id);if(!L.length)return;
+ L.forEach(x=>{sesImgLast=Math.max(sesImgLast,+x.id);sesImgs.unshift(x)});sesImgs=sesImgs.slice(0,120);
+ if(!ini){const out=L.filter(x=>x.user_id!==SBuser.id);if(out.length&&!(view==='sessao'&&sesAba==='imagens')){sesImgNovas+=out.length;const m=out[out.length-1];const el=sesAvisoEl();el.innerHTML=`🖼 <b>${esc(m.nick||'Jogador')}</b> enviou ${out.length>1?out.length+' imagens':'uma imagem'}${m.legenda?': '+esc(String(m.legenda).slice(0,80)):''}`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',6000);if(view==='sessao'){renderSessao();return}}}
+ if(view==='sessao')renderSessao(true)}
+function imgGradeHTML(){return sesImgs.length?sesImgs.map(x=>`<button class="imgcard" data-a="imgver" data-v="${x.id}" aria-label="Abrir imagem de ${esc(x.nick||'Jogador')}${x.legenda?': '+esc(x.legenda):''}"><img src="${x.mini}" alt="" loading="lazy"><span><b>${esc(x.nick||'Jogador')}</b>${x.legenda?' · '+esc(x.legenda):''}<small>${sesHora(x.criada)}</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nenhuma imagem ainda. Mande mapas, retratos, cenas ou o que quiser mostrar à mesa.</p>'}
+function imgAbaHTML(){if(sesImgOff)return'<div class="info" style="margin-top:12px">As imagens ainda não foram ativadas no banco. Peça para quem cuida do Supabase rodar o arquivo <b>supabase_mesa.sql</b>.</div>';
+ return`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Mandar imagem</h3><div class="expr"><input id="si-l" maxlength="300" placeholder="Legenda (opcional)" aria-label="Legenda da imagem"><label class="btn pri" style="cursor:pointer">Escolher imagem<input type="file" id="si-f" accept="image/*" multiple hidden></label></div><p class="mute" id="si-st" style="font-size:13px;margin:6px 0 0">A imagem é reduzida antes de enviar para ficar leve.</p></div>
+ <div class="imggrid" id="sesImgs">${imgGradeHTML()}</div>`}
+async function imgEnvia(files){if(!SES||!files.length)return;const st=$('#si-st'),leg=($('#si-l')||{}).value||'';let ok=0;
+ for(const fl of files){try{if(st)st.textContent=`Enviando ${ok+1} de ${files.length}…`;const img=await imgGrande(fl),mini=await imgComprime(fl,360,.7);
+   const r=await SB.from('sessao_imagens').insert({sessao:SES.id,user_id:SBuser.id,nick:sesNick(),legenda:leg.trim().slice(0,300)||null,mini,img});if(r&&r.error)throw r.error;ok++}
+  catch(e){if(/sessao_imagens|relation|does not exist|schema cache/i.test((e&&e.message)||'')){sesImgOff=true;renderSessao();return}if(st)st.textContent='Não foi possível enviar: '+((e&&e.message)||e);return}}
+ if($('#si-l'))$('#si-l').value='';if(st)st.textContent=ok>1?ok+' imagens enviadas.':'Imagem enviada.';await sesPuxaImg()}
+async function imgVer(id){const x=sesImgs.find(y=>+y.id===+id);if(!x)return;
+ modal(`<h3 style="overflow-wrap:anywhere">${esc(x.legenda||'Imagem')}</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Enviada por <b>${esc(x.nick||'Jogador')}</b> · ${sesHora(x.criada)}</p><div id="iv-c" style="display:grid;place-items:center;min-height:160px"><img src="${x.mini}" alt="${esc(x.legenda||'Imagem da sessão')}" style="max-width:100%;max-height:70vh;border-radius:10px;filter:blur(2px)"></div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap">${x.user_id===SBuser.id||SES.souMestre?`<button class="btn ghost" data-a="imgdel" data-v="${x.id}" style="color:var(--acc)">Apagar</button>`:''}${SES.souMestre&&!SES.semTema?`<button class="btn ghost" data-a="imgfundo" data-v="${x.id}">Usar como fundo da mesa</button>`:''}<a class="btn" id="iv-d" download="imagem-sessao-${x.id}.jpg" hidden>Baixar</a><button class="btn pri" data-a="fechamodal">Fechar</button></div>`);
+ let u=imgCache[id];if(!u){try{const r=await SB.from('sessao_imagens').select('img').eq('id',+id).maybeSingle();if(r.error||!r.data)throw 0;u=imgCache[id]=r.data.img}catch(e){const c=$('#iv-c');if(c)c.insertAdjacentHTML('beforeend','<p class="mute">Não foi possível carregar a imagem completa.</p>');return}}
+ const c=$('#iv-c img');if(c){c.src=u;c.style.filter=''}const d=$('#iv-d');if(d){d.href=u;d.hidden=false}}
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='si-f'&&t.files&&t.files.length){const L=[...t.files];t.value='';imgEnvia(L)}
+ if(t.id==='mt-f'&&t.files&&t.files[0]){const st=$('#mt-st');try{if(st)st.textContent='Preparando imagem…';mtNovo.fundo=await imgGrande(t.files[0]);const pv=$('#mt-pv');if(pv){pv.style.background=`center/cover url("${mtNovo.fundo}")`;pv.textContent=''}if(st)st.textContent='Imagem pronta. Clique em Salvar.'}catch(err){if(st)st.textContent=err.message||'Não foi possível abrir essa imagem.'}}});
+document.addEventListener('input',e=>{if(e.target.id==='mt-e'){const v=$('#mt-ev');if(v)v.textContent=e.target.value+'%'}if(e.target.id==='mt-c')document.querySelectorAll('.mtcor').forEach(b=>b.classList.remove('on'))});
 
 /* ---------- chat da sessão ---------- */
 async function sesPuxaChat(ini){if(!SES||sesChatOff)return;const q=SB.from('sessao_chat').select('*').eq('sessao',SES.id);
@@ -3998,7 +4053,7 @@ function route(){
  view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina','sessao'].includes(h)?h:'inicio';
  ['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
  if(view!=='ficha')aplicaTema(null);
- sesDock();
+ sesDock();mesaAplica();
  if(view==='inicio')renderHome();else if(view==='nova')renderWz();else if(view==='oficina')renderOficina();else if(view==='sessao')renderSessao();else renderFicha();
  scrollTo(0,0);
 }
@@ -5135,6 +5190,17 @@ const act={
  async sesfim(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para encerrar';return}if(!SES)return;await SB.from('sessoes').delete().eq('id',SES.id);sesFechaLocal();renderSessao()},
  async sesrm(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar remoção';return}await SB.from('sessao_membros').delete().eq('sessao',SES.id).eq('user_id',b.dataset.u);sesPuxaMembros()},
  async seslimpa(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para limpar';return}await SB.from('sessao_rolagens').delete().eq('sessao',SES.id);sesRol=[];renderSessao()},
+ sesaba(b){sesAba=b.dataset.v;if(sesAba==='imagens')sesImgNovas=0;renderSessao()},
+ mesaperso(){if(!SES)return;if(SES.semTema){modal('<h3>Personalizar mesa</h3><p>Para personalizar a mesa, rode antes o arquivo <b>supabase_mesa.sql</b> no Supabase.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Ok</button></div>');return}mtNovo={};modal(mesaModalHTML())},
+ mtcor(b){$('#mt-c').value=b.dataset.v;document.querySelectorAll('.mtcor').forEach(x=>x.classList.toggle('on',x===b))},
+ mtsemfundo(){mtNovo.fundo=null;const pv=$('#mt-pv');if(pv){pv.style.background='var(--bg)';pv.textContent='Sem imagem'}},
+ async mtsalva(){if(!SES)return;const tema={cor:$('#mt-c').value,esc:+$('#mt-e').value},o={tema,tema_v:Date.now()};if(mtNovo.fundo!==undefined)o.fundo=mtNovo.fundo;
+  const st=$('#mt-st');if(st)st.textContent='Salvando…';const r=await SB.from('sessoes').update(o).eq('id',SES.id);
+  if(r&&r.error){if(st)st.textContent='Não foi possível salvar. Confira se o supabase_mesa.sql foi rodado. Detalhe: '+r.error.message;return}
+  SES.tema=tema;SES.tema_v=o.tema_v;if(o.fundo!==undefined)SES.fundo=o.fundo;mtNovo={};closeModal();mesaAplica();renderSessao()},
+ imgver(b){imgVer(b.dataset.v)},
+ async imgdel(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para apagar';return}const id=+b.dataset.v;await SB.from('sessao_imagens').delete().eq('id',id);sesImgs=sesImgs.filter(x=>+x.id!==id);delete imgCache[id];closeModal();renderSessao()},
+ async imgfundo(b){const id=+b.dataset.v,u=imgCache[id];if(!u||!SES)return;const tema={...(SES.tema||{})},o={fundo:u,tema,tema_v:Date.now()};const r=await SB.from('sessoes').update(o).eq('id',SES.id);if(r&&r.error)return;SES.fundo=u;SES.tema_v=o.tema_v;closeModal();mesaAplica();show({label:'Mesa',total:'✓',det:'Imagem definida como fundo da mesa.'})},
  chatdock(){chatAberto=!chatAberto;if(chatAberto)sesNaoLidas=0;sesDock();if(chatAberto)setTimeout(()=>{const i=$('#chatDock input');if(i&&matchMedia('(pointer:fine)').matches)i.focus()},50)},
  sessec(b){sesSecreto=!!b.checked},
  sesver(b){location.hash='mesa/'+b.dataset.u},
