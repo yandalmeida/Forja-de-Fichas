@@ -50,6 +50,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg>
 <b>Forja de Fichas</b></a>
 <span class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></span>
+<button class="btn sm" id="contaBtn" data-a="conta" hidden>Entrar</button>
 </div>
 </claude-header>
 
@@ -637,6 +638,7 @@ return {FEAT,SUB,SUBNV,recursos,doNivel,asiEm,subNv,tem,subDe};
 })();
 
 </script>
+<script src="config.js" data-ext></script>
 <script>/* magias.js */
 /* Forja de Fichas — catálogo de magias (D&D 2024), resumos curtos próprios.
    [nome, círculo, escola, classes, tempo, alcance, duração, flags, efeito, resumo]
@@ -3316,6 +3318,10 @@ function save(f){f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persi
   const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
   if(!db||!user){setSync('local');return}
   const me=await user.id(); if(!me){setSync('local');return}
+  ligarNuvem(db,me);
+ }catch(e){setSync('local')}
+})();
+function ligarNuvem(db,me){
   remote={db,base:'data/users/'+me}; setSync('conectando');
   const to=setTimeout(()=>setSync('local'),10000);
   db.collection(remote.base).onSnapshot(snap=>{
@@ -3336,8 +3342,32 @@ function save(f){f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persi
    for(const d of snap.docs){const r=d.data();if(!r)continue;const id=r.id||d.id;seen[id]=r.updatedAt||0;const l=HB[id];if(!l||(r.updatedAt||0)>(l.updatedAt||0)){HB[id]=clone(r);ch=true}}
    if(!(snap.metadata&&snap.metadata.fromCache))for(const id in HB)if(!(id in seen)||(HB[id].updatedAt||0)>seen[id])pushHB(id);
    if(ch){persistHB();injectHB();if(view==='oficina')renderOficina()}},()=>{});
- }catch(e){setSync('local')}
-})();
+}
+/* ---------- Nuvem própria (Supabase), ativada pelo config.js ---------- */
+let SB=null,SBuser=null;
+function supaDB(sb,uid){const kindOf=p=>p.includes('/lists/hb')?'hb':'ficha',timers=[];
+ return{doc(p){const id=p.split('/').pop(),kind=kindOf(p);return{set:o=>sb.from('registros').upsert({user_id:uid,kind,id,data:o,updated_at:new Date().toISOString()},{onConflict:'user_id,kind,id'}).then(r=>{if(r.error)throw r.error})}},
+  collection(p){const kind=kindOf(p);return{onSnapshot(cb,err){const load=()=>sb.from('registros').select('id,data').eq('kind',kind).then(r=>{if(r.error){err&&err(r.error);return}cb({docs:(r.data||[]).map(x=>({id:x.id,data:()=>x.data})),metadata:{fromCache:false}})},e=>err&&err(e));
+   load();setInterval(()=>{if(SBuser)load()},60000);addEventListener('focus',()=>{if(SBuser)load()})}}}}}
+async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(window.claude&&claude.use))return;
+ $('#contaBtn').hidden=false;
+ try{const lib=window.__supaMock||await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  SB=lib.createClient(N.url,N.chave);const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user)}catch(e){setSync('erro')}}
+function entrouSupa(u){SBuser=u;$('#contaBtn').textContent='Conta';ligarNuvem(supaDB(SB,u.id),u.id)}
+function contaModal(){if(!SB){show({label:'Conta',total:'—',det:'Sem conexão com o servidor. Verifique a internet.'});return}
+ if(SBuser){modal(`<h3>Sua conta</h3><p class="mute" style="margin-top:0">Conectado como <b>${esc(SBuser.email||'')}</b>. Suas fichas e criações da Oficina ficam salvas na nuvem e aparecem em qualquer aparelho em que você entrar.</p><div class="row"><button class="btn" data-a="fechamodal">Fechar</button><button class="btn ghost" data-a="sairconta" style="color:var(--acc)">Sair</button></div>`);return}
+ modal(`<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas que já estão neste navegador vão para a sua conta.</p>
+ <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocomplete="email"></div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>
+ <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>
+ <div class="row" style="margin-top:8px"><button class="btn pri" data-a="entrarconta">Entrar</button><button class="btn" data-a="criarconta">Criar conta</button><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`)}
+async function authSupa(novo){const e=$('#cx-e').value.trim(),pw=$('#cx-s').value,msg=$('#cx-msg');if(!e||pw.length<6){msg.textContent='Preencha o e-mail e uma senha de pelo menos 6 caracteres.';return}
+ msg.textContent=novo?'Criando conta…':'Entrando…';
+ try{const r=novo?await SB.auth.signUp({email:e,password:pw}):await SB.auth.signInWithPassword({email:e,password:pw});
+  if(r.error){msg.textContent=/invalid/i.test(r.error.message)?'E-mail ou senha incorretos.':/confirm/i.test(r.error.message)?'Confirme seu e-mail pelo link enviado e tente entrar de novo.':/already/i.test(r.error.message)?'Esse e-mail já tem conta. Use Entrar.':r.error.message;return}
+  if(!r.data.session){msg.textContent='Conta criada! Abra o link que enviamos para o seu e-mail e depois clique em Entrar.';return}
+  closeModal();entrouSupa(r.data.session.user);show({label:'Conta',total:'✓',det:'Conectado. Suas fichas agora ficam salvas na nuvem.'})}catch(err){msg.textContent='Não foi possível conectar. Verifique a internet.'}}
+async function sairSupa(){try{await SB.auth.signOut()}catch(e){}SBuser=null;remote=null;fichas={};HB={};persist();persistHB();injectHB();closeModal();location.reload()}
+setTimeout(iniciarSupa,0);
 
 /* ================= CÁLCULOS AUTOMÁTICOS ================= */
 function calc(f){
@@ -4315,6 +4345,7 @@ const act={
  escadd(b){const f=F(),g=b.dataset.g,it=escGrupos(f).find(x=>x.g.id===g);f.esc=f.esc||{};const a=f.esc[g]=f.esc[g]||[];if(it&&a.length>=it.max){show({label:it.g.n,total:'—',det:'Limite de '+it.max+' no seu nível.'});return}if(!a.includes(b.dataset.v))a.push(b.dataset.v);save(f);closeModal();renderFicha()},
  escdel(b){const f=F(),a=(f.esc||{})[b.dataset.g]||[];f.esc[b.dataset.g]=a.filter(x=>x!==b.dataset.v);save(f);renderFicha()},
  escroll(b){const f=F(),g=window.ESC.G.find(x=>x.id===b.dataset.g),o=g&&g.o.find(x=>x[0]===b.dataset.v);if(!o)return;let e=o[4].roll;if(g.id==='tiros'&&+(f.classes.find(x=>x.c==='guerreiro')||{}).n>=18)e=mulDice(e,2);const r=rollExpr(e);show({label:o[1],total:r.total,det:r.det})},
+ conta(){contaModal()},entrarconta(){authSupa(false)},criarconta(){authSupa(true)},sairconta(){sairSupa()},
  invpick(){invPick()},
  invadd(b){const f=F(),bx=invBruxo(f),max=window.INV_N(f.sis,+bx.n);f.inv=f.inv||[];if(f.inv.length>=max){show({label:'Invocações',total:'—',det:'Limite de '+max+' no seu nível. Remova uma para escolher outra.'});return}let k=b.dataset.v;if(f.inv.some(z=>z.split('#')[0]===k))k+='#'+uid();f.inv.push(k);save(f);closeModal();renderFicha()},
  invdel(b){const f=F();f.inv.splice(+b.dataset.v,1);save(f);renderFicha()},
