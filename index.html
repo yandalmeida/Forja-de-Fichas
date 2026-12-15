@@ -2939,6 +2939,38 @@ return{CLASSES,LISTA,GRUPOS}})();
 if(window.ESC)window.ESC.G.push(...window.ARTIF.GRUPOS);
 
 </script>
+<script>/* profs.js */
+/* Forja de Fichas — idiomas, ferramentas e maestria em armas (2024). Resumos próprios. */
+window.PROFS=(()=>{
+const IDI={comuns:['Comum','Língua de Sinais Comum','Anão','Dracônico','Élfico','Gigante','Gnômico','Goblin','Halfling','Orc'],raros:['Abissal','Celestial','Dialeto Subterrâneo','Druídico','Gíria de Ladrão','Infernal','Primordial','Silvestre']};
+/* [chave, nome, atributo sugerido, grupo] */
+const FER=[['ladrao','Ferramentas de ladrão','des','Outras'],['disfarce','Kit de disfarce','car','Kits'],['falsificacao','Kit de falsificação','des','Kits'],['herbalismo','Kit de herbalismo','int','Kits'],['venenos','Kit de venenos','int','Kits'],['navegador','Ferramentas de navegador','sab','Outras'],
+ ['alquimista','Suprimentos de alquimista','int','Artesão'],['cervejeiro','Suprimentos de cervejeiro','int','Artesão'],['caligrafo','Suprimentos de calígrafo','des','Artesão'],['carpinteiro','Ferramentas de carpinteiro','for','Artesão'],['cartografo','Ferramentas de cartógrafo','sab','Artesão'],['sapateiro','Ferramentas de sapateiro','des','Artesão'],['cozinheiro','Utensílios de cozinheiro','sab','Artesão'],['vidreiro','Ferramentas de vidreiro','int','Artesão'],['joalheiro','Ferramentas de joalheiro','int','Artesão'],['coureiro','Ferramentas de coureiro','des','Artesão'],['pedreiro','Ferramentas de pedreiro','for','Artesão'],['pintor','Suprimentos de pintor','sab','Artesão'],['oleiro','Ferramentas de oleiro','int','Artesão'],['ferreiro','Ferramentas de ferreiro','for','Artesão'],['funileiro','Ferramentas de funileiro','des','Artesão'],['tecelao','Ferramentas de tecelão','des','Artesão'],['entalhador','Ferramentas de entalhador','des','Artesão'],
+ ['dados','Jogo de dados','sab','Jogos'],['cartas','Baralho','sab','Jogos'],['xadrez','Xadrez de dragão','int','Jogos'],['tres','Três Dragões','sab','Jogos'],
+ ['alaude','Alaúde','car','Instrumentos'],['flauta','Flauta','car','Instrumentos'],['flautapa','Flauta de pã','car','Instrumentos'],['gaita','Gaita de foles','car','Instrumentos'],['lira','Lira','car','Instrumentos'],['tambor','Tambor','car','Instrumentos'],['trompa','Trompa','car','Instrumentos'],['xilofone','Saltério','car','Instrumentos'],['charamela','Charamela','car','Instrumentos'],['viola','Viola','car','Instrumentos'],
+ ['vterrestre','Veículos terrestres','sab','Veículos'],['vaquatico','Veículos aquáticos','sab','Veículos']];
+const FN=Object.fromEntries(FER.map(x=>[x[0],x]));
+/* Ferramentas e idiomas que a classe dá ou deixa escolher na criação */
+const CLS={ladino:{fixo:['ladrao'],idi:['Gíria de Ladrão'],idiQ:1},druida:{fixo:['herbalismo'],idi:['Druídico']},artifice:{fixo:['ladrao','funileiro'],q:1,de:'Artesão'},bardo:{q:3,de:'Instrumentos'},monge:{q:1,de:'Artesão|Instrumentos'},cozinheiro:{fixo:['cozinheiro']},patrulheiro:{}};
+/* Maestria em armas (2024): [nome da arma, propriedade] */
+const MPROP={trespassar:['Trespassar','Ao acertar, faz um segundo ataque contra outra criatura a 1,5 m do alvo e ao seu alcance; esse dano não soma o modificador (1×/turno).'],raspao:['Raspão','Ao errar, causa dano igual ao modificador de atributo usado.'],talho:['Talho','O ataque extra da arma leve faz parte da ação de Ataque, não da ação bônus (1×/turno).'],empurrao:['Empurrão','Ao acertar, empurra o alvo Grande ou menor até 3 m.'],enfraquecer:['Enfraquecer','Ao acertar, o alvo tem desvantagem no próximo ataque antes do seu próximo turno.'],lentidao:['Lentidão','Ao acertar e causar dano, reduz o deslocamento do alvo em 3 m até seu próximo turno.'],derrubar:['Derrubar','Ao acertar, o alvo faz CON (CD 8 + mod + PB) ou cai.'],afligir:['Afligir','Ao acertar e causar dano, você tem vantagem no próximo ataque contra o alvo antes do fim do seu próximo turno.']};
+const MAEST={'Adaga':'talho','Azagaia':'lentidao','Bordão':'derrubar','Clava':'lentidao','Clava grande':'empurrao','Foice curta':'talho','Lança':'enfraquecer','Maça':'enfraquecer','Machadinha':'afligir','Martelo leve':'talho','Dardo':'afligir','Besta leve':'lentidao','Arco curto':'afligir','Funda':'lentidao',
+ 'Alabarda':'trespassar','Chicote':'lentidao','Cimitarra':'talho','Espada curta':'afligir','Espada longa':'enfraquecer','Espada grande':'raspao','Glaive':'raspao','Machado de batalha':'derrubar','Machado grande':'trespassar','Malho':'derrubar','Mangual':'enfraquecer','Martelo de guerra':'empurrao','Maça estrela':'enfraquecer','Picareta de guerra':'enfraquecer','Rapieira':'afligir','Tridente':'derrubar','Arco longo':'lentidao','Besta de mão':'afligir','Besta pesada':'empurrao','Lança de montaria':'derrubar','Pique':'empurrao','Zarabatana':'afligir','Mosquete':'lentidao','Pistola':'afligir'};
+const SIMPLES=['Adaga','Azagaia','Bordão','Clava','Clava grande','Foice curta','Lança','Maça','Machadinha','Martelo leve','Dardo','Besta leve','Arco curto','Funda'];
+const opM=(filt)=>Object.keys(MAEST).filter(filt).map(n=>['w:'+n,n+' — '+MPROP[MAEST[n]][0],1,MPROP[MAEST[n]][1]]);
+const corpo=n=>!/Arco|Besta|Funda|Dardo|Zarabatana|Mosquete|Pistola/.test(n);
+const GRUPOS=[
+ {id:'maestB',n:'Maestria em Armas',cls:'barbaro',v:'24',qtd:[[1,2],[4,3],[10,4]],dica:'Você usa a propriedade de maestria dessas armas. Pode trocar uma escolha a cada descanso longo.',o:opM(corpo)},
+ {id:'maestG',n:'Maestria em Armas',cls:'guerreiro',v:'24',qtd:[[1,3],[4,4],[10,5],[16,6]],dica:'Você usa a propriedade de maestria dessas armas. Pode trocar uma escolha a cada descanso longo.',o:opM(()=>true)},
+ {id:'maestP',n:'Maestria em Armas',cls:'paladino',v:'24',qtd:[[1,2]],dica:'Pode trocar uma escolha a cada descanso longo.',o:opM(()=>true)},
+ {id:'maestR',n:'Maestria em Armas',cls:'patrulheiro',v:'24',qtd:[[1,2]],dica:'Pode trocar uma escolha a cada descanso longo.',o:opM(()=>true)},
+ {id:'maestL',n:'Maestria em Armas',cls:'ladino',v:'24',qtd:[[1,2]],dica:'Armas simples, ou marciais com acuidade ou leves. Pode trocar a cada descanso longo.',o:opM(n=>SIMPLES.includes(n)||['Chicote','Cimitarra','Espada curta','Rapieira','Besta de mão'].includes(n))},
+ {id:'ordemD',n:'Ordem Divina',cls:'clerigo',v:'24',qtd:[[1,1]],o:[['protetor','Protetor',1,'Proficiência em armas marciais e armaduras pesadas.',{nota:'Ordem Divina (Protetor): armas marciais e armaduras pesadas'}],['taumaturgo','Taumaturgo',1,'Um truque de clérigo extra e soma SAB (mín. +1) aos testes de Arcanismo e Religião.',{skAdd:{arca:'sab',reli:'sab'},nota:'Ordem Divina (Taumaturgo): +1 truque; +SAB em Arcanismo e Religião'}]]},
+ {id:'ordemP',n:'Ordem Primal',cls:'druida',v:'24',qtd:[[1,1]],o:[['mago','Mago',1,'Um truque de druida extra e soma SAB (mín. +1) aos testes de Arcanismo e Natureza.',{skAdd:{arca:'sab',natu:'sab'},nota:'Ordem Primal (Mago): +1 truque; +SAB em Arcanismo e Natureza'}],['guardiao','Guardião',1,'Proficiência em armas marciais e armaduras médias.',{nota:'Ordem Primal (Guardião): armas marciais e armaduras médias'}]]}];
+return{IDI,FER,FN,CLS,MPROP,MAEST,GRUPOS}})();
+if(window.ESC)window.ESC.G.push(...window.PROFS.GRUPOS);
+
+</script>
 <script>/* deuses.js */
 /* Forja de Fichas — Tenha Fé: panteão para a ficha. Resumos próprios. [nome, tendência, domínios, áreas, símbolo, ensinamentos] */
 window.DEUSES={
@@ -3308,7 +3340,7 @@ let remote=null,lastEdit=0;
 const busy={},pend={},tmr={},remoteAt={};
 function setSync(s){const el=$('#sync');el.className='sync'+(s==='nuvem'?' ok':s==='erro'?' err':'');el.lastElementChild.textContent={nuvem:'Sincronizado na sua conta',erro:'Salvo só neste aparelho',conectando:'Conectando…',local:'Salvo neste aparelho'}[s]}
 function norm(f){
- f.sis=f.sis||'2024';f.packs=f.packs||[];f.res=f.res||{};f.feats=f.feats||[];f.itens=f.itens||[];f.conc=f.conc||'';
+ f.sis=f.sis||'2024';f.packs=f.packs||[];f.idiomas=f.idiomas||[];f.ferr=f.ferr||{};f.res=f.res||{};f.feats=f.feats||[];f.itens=f.itens||[];f.conc=f.conc||'';
  if(!f.tl){f.tl=[];const k=TL.BGTAL[f.bg];if(k)f.tl.push({k,n:TL.T[k].n,src:'bg'});
   const txt=String(f.talentos||'').toLowerCase();for(const key in TL.T){if(key!==k&&txt.includes(TL.T[key].n.toLowerCase()))f.tl.push({k:key,n:TL.T[key].n,src:'nota'})}}f.hd=f.hd||{};f.slots=f.slots||{};f.magias=f.magias||[];f.armas=f.armas||[];f.moedas=f.moedas||{pc:0,pp:0,po:0};f.morte=f.morte||{s:0,f:0};
  f.classes.forEach(c=>{if(c.sk===undefined){const s=R.SUB[c.c]||{};const k=Object.keys(s).find(k=>s[k].n.toLowerCase()===String(c.sub||'').toLowerCase());c.sk=k||(c.sub?'custom':'')}});
@@ -3438,6 +3470,7 @@ function calc(f){
  // perícias (Pau para Toda Obra)
  const jack=L('bardo')>=2?Math.floor(pb/2):0;
  const sk={};SK.forEach(([k,,a])=>{const p=Math.max(f.skills[k]||0,ft.todas||invSk.has(k)?1:0);sk[k]=m[a]+(p?p*pb:jack)+it.chk});
+ EO.forEach(([o])=>{const e=o[4]||{};if(e.skAdd)for(const k in e.skAdd)sk[k]+=Math.max(1,m[e.skAdd[k]])});
  // CA
  const ar=ARM[f.armadura]||ARM.nenhuma,semAr=ar[2]==='n';
  let ca=semAr?10+m.des:ar[2]==='l'?ar[1]+m.des:ar[2]==='m'?ar[1]+Math.min(ft.medMax,m.des):ar[1];
@@ -3496,6 +3529,9 @@ function armaModalHTML(){return`<h3>Arma personalizada</h3><div><label for="cw-n
  <label>Propriedades</label><div class="chips">${WPROPS.map(([k,n])=>`<button class="chip" data-a="cwprop" data-v="${k}">${n}</button>`).join('')}</div>
  <label class="row" style="gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="cw-p" checked style="width:20px;min-height:20px"> Proficiente com esta arma</label>
  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="salvaarma">Adicionar</button></div>`}
+const ferExpAuto=f=>f.classes.some(x=>x.c==='artifice'&&+x.n>=6);
+function maestDe(f,nome){const n=Object.keys(PROFS.MAEST).filter(k=>new RegExp('^'+k+'(\\b|$)','i').test(nome||'')).sort((a,b)=>b.length-a.length)[0];if(!n)return null;const tem=Object.entries(f.esc||{}).some(([g,L])=>/^maest/.test(g)&&L.includes('w:'+n));return tem?PROFS.MPROP[PROFS.MAEST[n]]:null}
+function ferBonus(f,c,k){const d=PROFS.FN[k]||[k,k,'int'],v=f.ferr[k]||0;return c.m[d[2]]+(v?(v===2||ferExpAuto(f)?2:1)*c.pb:0)}
 function atkOf(f,w,c){
  const fl=w.flag,a=w.attr&&w.attr!=='auto'?w.attr:(fl==='r'?'des':fl==='f'?(c.m.des>c.m.for?'des':'for'):'for');
  const dist=fl==='r',duo=!dist&&!TWOH.has(w.nome)&&!(w.props||[]).includes('duas')?c.ft.duelo:0,db=c.m[a]+(+w.bonus||0)+duo+(fl==='f'?c.wuju:0);
@@ -3621,6 +3657,53 @@ function equipHTML(d){const k=kitDe(d.classe),m=d.eqModo||(k?'kit':'manual'),on=
  else if(m==='ouro')h+=`<div class="info">Você começa com <b>${k?k.ouro:100} po</b> no lugar do pacote da classe e compra o equipamento depois, no Inventário e em Combate.</div>`;
  if(on){if(d.ouroExtra==null)d.ouroExtra=on[0]+(1+Math.floor(Math.random()*10))*on[1];h+=`<div class="info" style="margin-top:8px;border-left:4px solid var(--gold)"><label class="row" style="gap:8px;cursor:pointer;margin:0"><input type="checkbox" data-a="woext" ${d.ouroUsar!==false?'checked':''} style="width:20px;min-height:20px"> <span>Riqueza de nível ${d.nivel}: <b>+${d.ouroExtra} po</b> <span class="mute">(${on[0]} + 1d10 × ${on[1]})</span></span></label><button class="btn sm" data-a="worol" style="margin-top:6px">Rolar de novo</button><p class="mute" style="font-size:13px;margin:6px 0 0">Sugestão do Guia do Mestre para personagens que começam em nível alto. Combine com o mestre itens mágicos iniciais (${+d.nivel>=17?'2 incomuns, 2 raros e 1 muito raro':+d.nivel>=11?'2 incomuns e 1 raro':'1 incomum'}).</p></div>`}
  return h}
+/* Perícias e especializações ganhas por classe e subclasse */
+const SABER=['arca','hist','natu','reli'];
+function perGanhos(sis,c,n,sk,primeira){const g=[],v14=sis==='2014',e=(q,of,src)=>g.push({t:'exp',q,of,src}),pr=(q,of,src,t)=>g.push({t:t||'prof',q,of,src});sk=sk||'';
+ if(c==='ladino'&&(n===1||n===6)){e(2,null,'Ladino '+n+'º: Especialização');if(v14)g[g.length-1].tools=['ladrao']}
+ if(c==='bardo'&&(v14?[3,10]:[2,9]).includes(n))e(2,null,'Bardo '+n+'º: Especialização');
+ if(c==='patrulheiro'&&!v14&&n===2)e(1,null,'Patrulheiro 2º: Explorador Hábil');
+ if(c==='patrulheiro'&&!v14&&n===9)e(2,null,'Patrulheiro 9º: Especialização');
+ if(c==='mago'&&!v14&&n===2)e(1,['arca','hist','inve','medi','natu','reli'],'Mago 2º: Erudito');
+ if(c==='cozinheiro'&&(n===2||n===9)){e(2,null,'Cozinheiro '+n+'º: Especialização');g[g.length-1].tools=['cozinheiro']}
+ if(c==='bardo'&&/(^|_)conhecimento$/.test(sk)&&n===3)pr(3,null,'Colégio do Conhecimento: Proficiências Bônus');
+ if(c==='clerigo'&&/^phb14_conhecimento$/.test(sk)&&n===1)pr(2,SABER,'Domínio do Conhecimento: Bênçãos do Conhecimento (proficiência e especialização)','profexp');
+ if(!primeira&&n===1){if(c==='bardo')pr(1,null,'Multiclasse em Bardo: 1 perícia');if(c==='patrulheiro')pr(1,CL.patrulheiro.sk,'Multiclasse em Patrulheiro: 1 perícia');if(c==='ladino')pr(1,CL.ladino.sk,'Multiclasse em Ladino: 1 perícia')}
+ return g}
+function perGanhosAte(d){const out=[];const ms=mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:'';
+ for(let n=1;n<=mainLv(d);n++)perGanhos(d.sis,d.classe,n,ms,true).forEach(x=>out.push(x));
+ (d.mc||[]).forEach(m=>{if(!m.c)return;const s2=+m.n>=R.subNv(m.c,d.sis)?m.sk:'';for(let n=1;n<=+m.n;n++)perGanhos(d.sis,m.c,n,s2,false).forEach(x=>out.push(x))});
+ out.sort((a,b)=>(a.t==='exp')-(b.t==='exp'));return out}
+function perChipsHTML(gs,sel,prof,act,exps){const usados=new Set(exps||[]),out=[];let profs=new Set(prof);
+ gs.forEach((g,i)=>{const L=sel[i]=(sel[i]||[]).filter(k=>g.t==='exp'?profs.has(k):true);
+  const opts=(g.of||ALLSK).concat((g.tools||[]).map(t=>'t:'+t)).filter(k=>L.includes(k)||(g.t==='exp'?profs.has(k)&&!usados.has(k):g.t==='profexp'?!usados.has(k):!profs.has(k)));
+  out.push(`<label style="margin-top:14px">${esc(g.src)} (${L.length}/${g.q})</label>${opts.length?`<div class="chips">${opts.map(k=>`<button class="chip ${L.includes(k)?'on':''}" data-a="${act}" data-i="${i}" data-v="${k}" ${!L.includes(k)&&L.length>=g.q?'disabled':''}>${SKN[k]||((PROFS.FN[k.slice(2)]||[])[1]||k)}</button>`).join('')}</div>`:'<p class="mute" style="font-size:14px;margin:0">Escolha primeiro as perícias em que é proficiente.</p>'}`);
+  L.forEach(k=>{if(g.t==='exp'||g.t==='profexp')usados.add(k);if(g.t!=='exp')profs.add(k)})});
+ return out.join('')}
+function ferWz(d){const C=PROFS.CLS[d.classe]||{};return[...new Set([...(C.fixo||[]),...(d.fer||[])])]}
+function idiFixos(d){const C=PROFS.CLS[d.classe]||{};return['Comum',...(C.idi||[])]}
+function idiFerHTML(d){d.idi=d.idi||[];d.fer=d.fer||[];const C=PROFS.CLS[d.classe]||{},fx=idiFixos(d),qI=d.sis==='2014'?null:2+(C.idiQ||0);
+ const fixT=C.fixo||[],qT=(C.q||0)+(d.sis==='2014'?0:1);const grp=C.de?C.de.split('|'):null;
+ return`<h3 style="margin:22px 0 0">Idiomas</h3><p class="mute" style="font-size:14px;margin:4px 0 8px">${d.sis==='2014'?'Conforme a raça e o antecedente (veja o livro).':`Comum${C.idi?' e '+C.idi.join(', '):''}, mais ${qI} à escolha.`}</p>
+ <div class="chips">${fx.map(x=>`<span class="chip lock">${esc(x)}</span>`).join('')}${[...PROFS.IDI.comuns,...PROFS.IDI.raros].filter(x=>!fx.includes(x)).map(x=>`<button class="chip ${d.idi.includes(x)?'on':''}" data-a="widi" data-v="${esc(x)}" ${qI&&!d.idi.includes(x)&&d.idi.length>=qI?'disabled':''}>${esc(x)}${PROFS.IDI.raros.includes(x)?' <span class="mute" style="font-size:12px;margin-left:4px">raro</span>':''}</button>`).join('')}</div>
+ <h3 style="margin:22px 0 0">Ferramentas</h3><p class="mute" style="font-size:14px;margin:4px 0 8px">${fixT.length?'A classe já dá: '+fixT.map(k=>PROFS.FN[k][1]).join(', ')+'. ':''}${C.q?`Escolha ${C.q} ${grp.map(g=>g==='Artesão'?'ferramenta de artesão':'instrumento').join(' ou ')}${C.q>1?'s':''} da classe`:''}${d.sis==='2014'?(C.q?' e as do antecedente.':'Marque as do antecedente.'):(C.q?' e 1 do antecedente.':'Escolha 1 do antecedente.')} <b>${d.fer.length}${qT?'/'+qT:''}</b></p>
+ <div class="chips">${PROFS.FER.filter(x=>!fixT.includes(x[0])).map(x=>`<button class="chip ${d.fer.includes(x[0])?'on':''}" data-a="wfer" data-v="${x[0]}">${esc(x[1])}</button>`).join('')}</div>`}
+function draftF(d){return{sis:d.sis,packs:d.sis==='hb'?[]:d.packs,classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:''},...(d.mc||[]).filter(x=>x.c).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):''}))],esc:d.esc||(d.esc={}),inv:d.inv||(d.inv=[]),pacto:d.pacto||'',face:'donzela',skills:{},attr:{}}}
+function escWzHTML(d){const df=draftF(d);let h='';
+ escGrupos(df).forEach(({g,n,max})=>{const L=d.esc[g.id]=(d.esc[g.id]||[]).filter(k=>g.o.some(o=>o[0]===k&&o[2]<=n));const tiers=new Set(L.map(k=>(g.o.find(o=>o[0]===k)||[])[2]));
+  const ops=g.o.filter(o=>escOk(df,o)&&o[2]<=n);
+  h+=`<label style="margin-top:14px">${esc(g.n)} (${L.length}/${max})</label>${g.dica?`<p class="mute" style="font-size:13px;margin:0 0 6px">${esc(g.dica)}</p>`:''}<div class="chips">${ops.map(o=>{const on=L.includes(o[0]),dis=!on&&(L.length>=max||(g.umPor&&tiers.has(o[2])));return`<button class="chip ${on?'on':''}" data-a="wesc" data-g="${g.id}" data-v="${esc(o[0])}" title="${esc(o[3])}" ${dis?'disabled':''}>${esc(o[1])}${o[2]>1&&g.umPor?` <span class="mute" style="font-size:12px;margin-left:4px">${o[2]}º</span>`:''}</button>`}).join('')}</div>${L.length?`<div class="info" style="margin-top:6px;font-size:14px">${L.map(k=>{const o=g.o.find(x=>x[0]===k);return`<b>${esc(o[1])}</b>: ${esc(o[3])}`}).join('<br>')}</div>`:''}`});
+ const bx=df.classes.find(x=>x.c==='bruxo');
+ if(bx){const n=+bx.n,max=window.INV_N(d.sis,n),v=invVer(df);
+  if(d.sis!=='2024'&&n>=3)h+=`<label style="margin-top:14px">Dádiva do Pacto</label><div class="chips">${['lamina','corrente','tomo'].concat(invPk(df,{pk:'tce'})?['talisma']:[]).map(k=>`<button class="chip ${d.pacto===k?'on':''}" data-a="wpacto" data-v="${k}">${PACTOS[k]}</button>`).join('')}</div>`;
+  if(max){d.inv=d.inv.filter(k=>{const x=window.INV[k];return x&&!invPorque({...df,inv:d.inv.filter(z=>z!==k)},k,x,n)});
+   const ops=Object.entries(window.INV).filter(([k,x])=>(x.v==='*'||v==='*'||x.v===v)&&invPk(df,x)&&(d.inv.includes(k)||!invPorque(df,k,x,n))).sort((a,b)=>a[1].n.localeCompare(b[1].n));
+   h+=`<label style="margin-top:14px">Invocações Místicas (${d.inv.length}/${max})</label><p class="mute" style="font-size:13px;margin:0 0 6px">Só aparecem as que você já pode pegar; novas opções surgem conforme escolhe o pacto e outras invocações.</p><div class="chips">${ops.map(([k,x])=>{const on=d.inv.includes(k);return`<button class="chip ${on?'on':''}" data-a="winv" data-v="${k}" title="${esc(x.r)}" ${!on&&d.inv.length>=max?'disabled':''}>${esc(x.n)}</button>`}).join('')}</div>${d.inv.length?`<div class="info" style="margin-top:6px;font-size:14px">${d.inv.map(k=>`<b>${esc(window.INV[k].n)}</b>: ${esc(window.INV[k].r)}`).join('<br>')}</div>`:''}`}}
+ return h?`<h3 style="margin:22px 0 0">Escolhas de classe</h3>`+h:''}
+function profWz(d){const bg=bgOf(d),sp=spOf(d),s=new Set([...bg.sk,...d.skC,...d.skE,...(d.sis==='2014'&&sp.sk?sp.sk:[])]);
+ if(d.sis!=='2014'&&(tOrig(d)==='habilidoso'||(temHum(d)&&tSlot(d,'hum')==='habilidoso')))d.skH.forEach(k=>s.add(k));
+ ferWz(d).forEach(t=>s.add('t:'+t));
+ ['tob','hob'].forEach(b=>{const T=d[b];if(!T)return;const sl=b==='tob'?'bg':'hum';if(tSlot(d,sl)==='hb'&&(sl==='bg'||temHum(d)))(T.sk||[]).forEach(k=>s.add(k))});return s}
 function asiSlots(d){const out=[];[{c:d.classe,n:mainLv(d)},...(d.mc||[]).map(x=>({c:x.c,n:+x.n}))].forEach(({c,n})=>{if(!c||!CL[c])return;for(let l=1;l<=n;l++){if(R.asiEm(c,l,d.sis))out.push({c,l,ep:false});else if(l===19&&d.sis!=='2014'&&c!=='cozinheiro'&&!CL[c].prest)out.push({c,l,ep:true})}});
  d.asis=d.asis||[];while(d.asis.length<out.length)d.asis.push({t:'2',a1:'',a2:'',k:'',fa:''});d.asis.length=out.length;return out}
 function asiAplicar(d,o){const sl=asiSlots(d);sl.forEach((x,i)=>{const e=d.asis[i];if(x.ep||e.t==='tal'){if(e.k&&TL.T[e.k]){const T=TL.T[e.k],as=T.a==='todos'?A:T.a||[];const fa=as.includes(e.fa)?e.fa:as[0];if(fa){const cap=T.cat==='epica'?30:20;o[fa]=Math.min(cap,o[fa]+1)}}}
@@ -3721,7 +3804,8 @@ function renderWz(){
   <label>${esc(cl.n)}: escolha ${cl.k} (${d.skC.length}/${cl.k})</label><div class="chips" style="margin-bottom:18px">${cl.sk.map(k=>fixed.has(k)?'':`<button class="chip ${d.skC.includes(k)?'on':''}" data-a="skc" data-v="${k}" ${!d.skC.includes(k)&&(d.skC.length>=cl.k||d.skE.includes(k))?'disabled':''}>${SKN[k]}</button>`).join('')}</div>`;
   if(sp.ex){const of=sp.ex.of||ALLSK;h+=`<label>${esc(sp.n)}: escolha ${sp.ex.k} (${d.skE.length}/${sp.ex.k})</label><div class="chips">${of.map(k=>fixed.has(k)||d.skC.includes(k)?'':`<button class="chip ${d.skE.includes(k)?'on':''}" data-a="ske" data-v="${k}" ${!d.skE.includes(k)&&d.skE.length>=sp.ex.k?'disabled':''}>${SKN[k]}</button>`).join('')}</div>`}
   if(d.sis!=='2014'&&(tOrig(d)==='habilidoso'||(temHum(d)&&tSlot(d,'hum')==='habilidoso'))){d.skH=d.skH.filter(k=>!fixed.has(k)&&!d.skC.includes(k)&&!d.skE.includes(k));h+=`<label style="margin-top:18px">Talento Habilidoso: escolha 3 (${d.skH.length}/3)</label><div class="chips">${ALLSK.map(k=>fixed.has(k)||d.skC.includes(k)||d.skE.includes(k)?'':`<button class="chip ${d.skH.includes(k)?'on':''}" data-a="skh" data-v="${k}" ${!d.skH.includes(k)&&d.skH.length>=3?'disabled':''}>${SKN[k]}</button>`).join('')}</div>`}
-  if(d.classe==='ladino'||d.classe==='bardo')h+=`<div class="info" style="margin-top:16px">Dica: na ficha, toque duas vezes no círculo de uma perícia para marcar <b>Especialização</b> (bônus dobrado).</div>`;
+  h+=idiFerHTML(d)+escWzHTML(d);
+  {const gs=perGanhosAte(d);d.gp=d.gp||{};if(gs.length){h+=`<h3 style="margin:22px 0 0">Perícias e especializações da classe</h3><p class="mute" style="font-size:14px;margin:4px 0 0">Especialização dobra o bônus de proficiência; só vale para perícias em que você já é proficiente.</p>`+perChipsHTML(gs,d.gp,profWz(d),'wgp')}}
  }else{
   const em=d.eqModo||(kitDe(d.classe)?'kit':'manual');
   h+=`<h2>Equipamento</h2>${equipHTML(d)}${em!=='manual'?'':`<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r>${opts(ARM,d.armadura,v=>`${v[0]} (CA ${v[1]}${v[2]==='l'?' + DES':v[2]==='m'?' + DES máx 2':v[2]==='n'?' + DES':''})`)}</select></div>
@@ -3748,6 +3832,9 @@ function criar(){
   if(m==='kit'&&k){f.armadura=k.arm;f.escudo=!!k.esc;f.armas=k.armas.map(wpOf).filter(Boolean);k.it.forEach(x=>addItem(f,x));k.ex.forEach(([n,q,kg])=>f.itens.push({k:'',n,q,kg,eq:false,sint:false,max:0,cg:0}));f.moedas.po+=k.po}
   else if(m==='ouro'){f.armadura='nenhuma';f.escudo=false;f.armas=[];f.moedas.po+=k?k.ouro:100}
   if(ouroNivel(+d.nivel)&&d.ouroUsar!==false&&d.ouroExtra)f.moedas.po+=+d.ouroExtra}
+ {const df=draftF(d),gids=new Set(escGrupos(df).map(x=>x.g.id));f.esc={};for(const g in d.esc)if(gids.has(g)&&d.esc[g].length)f.esc[g]=d.esc[g].slice();f.inv=(d.inv||[]).slice();if(d.pacto)f.pacto=d.pacto}
+ f.idiomas=[...new Set([...idiFixos(d),...(d.idi||[])])];f.ferr={};ferWz(d).forEach(t=>f.ferr[t]=1);
+ {const gs=perGanhosAte(d),sel=d.gp||{};gs.forEach((g,i)=>(sel[i]||[]).slice(0,g.q).forEach(k=>{if(k.startsWith('t:'))f.ferr[k.slice(2)]=2;else f.skills[k]=g.t==='prof'?Math.max(1,f.skills[k]||0):2}))}
  asiSlots(d).forEach((x,i)=>{const e=d.asis[i];if((x.ep||e.t==='tal')&&e.k&&TL.T[e.k]){const T=TL.T[e.k],as=T.a==='todos'?A:T.a||[],fa=as.includes(e.fa)?e.fa:as[0];const sv={...f.attr};addFeat(f,e.k,{src:CL[x.c].n+' '+x.l,a:fa,ab:'int'});f.attr=sv}});
  f.pv.atual=calc(f).pv;
  save(f);const vt=d.sis==='2014'&&spOf(d).talento;w=null;openFicha(f.id);if(vt)ftPick({src:'Humano (variante)',cats:['geral']});
@@ -3780,7 +3867,13 @@ function renderFicha(){
  <nav class="tabs">${[['geral','Atributos e perícias'],['combate','Combate'],['carac','Características'],['magias','Magias'],['inv','Inventário'],['perso','Personagem']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</nav>`;
  if(tab==='geral'){
   h+=`<div class="cols"><div class="card"><h3>Atributos <span class="mute" style="font-family:Manrope;font-size:13px">toque no modificador para rolar</span></h3><div class="ac">${A.map(a=>`<div class="at"><div class="n">${AN[a]}</div><button class="m" data-a="chk" data-v="${a}" aria-label="Teste de ${AN[a]}">${sg(c.m[a])}</button><div class="sc"><button data-a="attr" data-k="${a}" data-v="-1" aria-label="Diminuir ${AN[a]}">−</button><span>${f.attr[a]}${c.at[a]>f.attr[a]?`<small style="color:var(--gold)" title="Item mágico"> → ${c.at[a]}</small>`:''}</span><button data-a="attr" data-k="${a}" data-v="1" aria-label="Aumentar ${AN[a]}">+</button></div><div class="sv"><button class="dot ${c.svP[a]?'p1':''}" data-a="save" data-v="${a}" aria-label="Proficiência em salvaguarda de ${AN[a]}"></button><button class="rl2" data-a="svr" data-v="${a}">Salv. <b>${sg(c.sv[a])}</b></button></div></div>`).join('')}</div></div>
-  <div class="card"><h3>Perícias <span class="mute" style="font-family:Manrope;font-size:13px">● proficiente · ◉ especialista</span></h3>${SK.map(([k,n,a])=>`<div class="sk"><button class="dot ${f.skills[k]===2?'p2':f.skills[k]?'p1':''}" data-a="skill" data-v="${k}" aria-label="Proficiência em ${n}"></button><button class="rl" data-a="skr" data-v="${k}"><span>${n}<em>${AB[a]}</em></span><b>${sg(c.sk[k])}</b></button><span></span></div>`).join('')}</div></div>`;
+  <div class="card"><h3>Perícias <span class="mute" style="font-family:Manrope;font-size:13px">● proficiente · ◉ especialista</span></h3>${SK.map(([k,n,a])=>`<div class="sk"><button class="dot ${f.skills[k]===2?'p2':f.skills[k]?'p1':''}" data-a="skill" data-v="${k}" aria-label="Proficiência em ${n}"></button><button class="rl" data-a="skr" data-v="${k}"><span>${n}<em>${AB[a]}</em></span><b>${sg(c.sk[k])}</b></button><span></span></div>`).join('')}</div>
+  <div class="card"><h3>Idiomas e ferramentas</h3>
+  <label>Idiomas</label><div class="chips">${f.idiomas.map((x,i)=>`<span class="chip on" style="display:inline-flex;gap:6px;align-items:center">${esc(x)}<button class="x" data-a="idirm" data-v="${i}" aria-label="Remover ${esc(x)}" style="min-height:0;width:22px;height:22px">×</button></span>`).join('')||'<span class="mute">Nenhum idioma anotado.</span>'}</div>
+  <div class="expr" style="margin-top:8px"><select id="idi-s" aria-label="Adicionar idioma"><optgroup label="Comuns">${PROFS.IDI.comuns.filter(x=>!f.idiomas.includes(x)).map(x=>`<option>${x}</option>`).join('')}</optgroup><optgroup label="Raros">${PROFS.IDI.raros.filter(x=>!f.idiomas.includes(x)).map(x=>`<option>${x}</option>`).join('')}</optgroup><option value="__outro">Outro…</option></select><button class="btn" data-a="idiadd">Adicionar</button></div>
+  <label style="margin-top:14px">Ferramentas <span class="mute" style="font-weight:600">● proficiente · ◉ especialista · toque no nome para rolar</span></label>
+  ${Object.keys(f.ferr).length?Object.entries(f.ferr).map(([k,v])=>{const d=PROFS.FN[k]||[k,k,'int'],b=ferBonus(f,c,k);return`<div class="sk"><button class="dot ${v===2||ferExpAuto(f)?'p2':'p1'}" data-a="ferlv" data-v="${esc(k)}" aria-label="Nível de proficiência em ${esc(d[1])}"></button><button class="rl" data-a="ferr" data-v="${esc(k)}"><span>${esc(d[1])}<em>${AB[d[2]]}</em></span><b>${sg(b)}</b></button><button class="x" data-a="ferrm" data-v="${esc(k)}" aria-label="Remover ${esc(d[1])}">×</button></div>`}).join(''):'<p class="mute" style="margin:0">Nenhuma ferramenta.</p>'}
+  <div class="expr" style="margin-top:8px"><select id="fer-s" aria-label="Adicionar ferramenta">${['Outras','Kits','Artesão','Jogos','Instrumentos','Veículos'].map(g=>`<optgroup label="${g}">${PROFS.FER.filter(x=>x[3]===g&&!f.ferr[x[0]]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn" data-a="feradd">Adicionar</button></div></div></div>`;
  }else if(tab==='combate'){
   const tot=c.pv+(+f.pv.temp||0);
   const hds=f.classes.map((x,i)=>{const used=+(f.hd[i]||0);return`<div class="row" style="justify-content:space-between"><span><b>d${CL[x.c].d}</b> · ${CL[x.c].n} — ${x.n-used} de ${x.n} disponíveis</span><button class="btn sm" data-a="hd" data-v="${i}" ${x.n-used<=0?'disabled style="opacity:.5"':''}>Gastar</button></div>`}).join('');
@@ -3798,7 +3891,7 @@ function renderFicha(){
   ${defEspHTML(f)}
   <div class="card"><h3>Defesa</h3><div class="mini"><div><label for="f-ar">Armadura</label><select id="f-ar" data-f="armadura" data-r>${opts(ARM,f.armadura,v=>`${v[0]} (${v[1]})`)}</select></div><div><label for="f-es">Escudo</label><select id="f-es" data-f="escudo" data-r data-bool><option value=""${f.escudo?'':' selected'}>Não</option><option value="1"${f.escudo?' selected':''}>Sim (+2)</option></select></div><div><label for="f-cab">Bônus extra de CA</label><input id="f-cab" type="number" inputmode="numeric" data-f="caBonus" data-num data-r value="${+f.caBonus||0}"></div></div></div>
   </div>
-  <div class="card"><h3>Ataques</h3>${f.armas.length?f.armas.map((x,i)=>{const k=atkOf(f,x,c);return`<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo||'')} · ${AB[k.a]}${x.flag==='f'?' · acuidade':x.flag==='r'?' · à distância':''}${(x.props||[]).length?' · '+x.props.map(p=>(WPROPS.find(y=>y[0]===p)||[0,p])[1].toLowerCase()).join(', '):''}${x.prof===false?' · sem proficiência':''}</small></div><button class="btn sm pri" data-a="atk" data-v="${i}">${sg(k.hit)}</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(k.dmg)}</button><button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(x.nome)}">×</button></div>`}).join(''):'<p class="mute">Nenhuma arma ainda.</p>'}
+  <div class="card"><h3>Ataques</h3>${f.armas.length?f.armas.map((x,i)=>{const k=atkOf(f,x,c);return`<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo||'')} · ${AB[k.a]}${x.flag==='f'?' · acuidade':x.flag==='r'?' · à distância':''}${(x.props||[]).length?' · '+x.props.map(p=>(WPROPS.find(y=>y[0]===p)||[0,p])[1].toLowerCase()).join(', '):''}${x.prof===false?' · sem proficiência':''}${(()=>{const M=maestDe(f,x.nome);return M?`<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>`:''})()}</small></div><button class="btn sm pri" data-a="atk" data-v="${i}">${sg(k.hit)}</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(k.dmg)}</button><button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(x.nome)}">×</button></div>`}).join(''):'<p class="mute">Nenhuma arma ainda.</p>'}
   <div style="margin-top:14px" class="grid"><label for="addw">Adicionar arma</label><div class="expr"><select id="addw">${WP.map((x,i)=>`<option value="${i}">${x[0]} (${x[1]})</option>`).join('')}<option value="custom">Personalizada…</option></select><button class="btn" data-a="addarma">Adicionar</button></div></div></div></div>`;
  }else if(tab==='carac'){
   h+=`<div class="cols"><div class="grid">${f.classes.map((x,i)=>{
@@ -3919,8 +4012,14 @@ function aplicaLu(){
  const gains=R.doNivel(cls,nv,cl.sk,f.sis).filter(t=>!t.sub).map(t=>t.n);
  save(f);closeModal();lu=null;tab='carac';renderFicha();
  show({label:`${CL[cls].n} ${nv}`,total:'Nível '+c.lvl,det:esc(gains.join(' · ')||'PV e bônus atualizados')});
- if(pick)ftPick({src:'Nível '+c.lvl,cats:pick});
+ const clx=f.classes.find(x=>x.c===cls),gsp=perGanhos(f.sis,cls,nv,clx&&clx.sk,f.classes[0].c===cls);
+ const fpick=pick?()=>ftPick({src:'Nível '+c.lvl,cats:pick}):null;
+ if(gsp.length)perPick(gsp,fpick);else if(fpick)fpick();
 }
+let perp=null;
+function perPick(gs,depois){perp={gs,sel:{},depois};renderPerp()}
+function renderPerp(){const f=F(),prof=new Set([...Object.keys(f.skills).filter(k=>f.skills[k]>=1),...Object.keys(f.ferr||{}).map(k=>'t:'+k)]);
+ modal(`<h3>Perícias do novo nível</h3><p class="mute" style="margin-top:0;font-size:14px">Especialização dobra o bônus de proficiência em perícias em que você já é proficiente.</p>${perChipsHTML(perp.gs,perp.sel,prof,'pgp',[...Object.keys(f.skills).filter(k=>f.skills[k]>=2),...Object.keys(f.ferr||{}).filter(k=>f.ferr[k]>=2).map(k=>'t:'+k)])}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-a="perpok" data-v="0">Depois</button><button class="btn pri" data-a="perpok" data-v="1">Confirmar</button></div>`)}
 function escSub(i){
  const f=F(),x=f.classes[i],subs=Object.fromEntries(Object.entries(R.SUB[x.c]||{}).filter(([,v])=>okPk(f,v)));
  modal(`<h3>Subclasse de ${esc(CL[x.c].n)}</h3>${Object.entries(subs).map(([k,s])=>`<button class="card" data-a="setsub" data-k="${i}" data-v="${k}" style="text-align:left;cursor:pointer"><b style="font-size:17px">${esc(s.n)}</b><span class="mute" style="font-size:13px">${esc(pkTag(s))}</span><div class="mute" style="font-size:14px">${esc(s.f.filter(t=>t[0]===R.subNv(x.c,f.sis)).map(t=>t[1]).join(' · '))}</div></button>`).join('')}
@@ -4364,6 +4463,14 @@ const act={
  mcdel(b){w.mc.splice(+b.dataset.v,1);renderWz()},
  fotorm(){upd(f=>{delete f.foto})},
  woext(b){w.ouroUsar=!!b.checked;renderWz()},worol(){w.ouroExtra=null;renderWz()},
+ wesc(b){const g=b.dataset.g,k=b.dataset.v,L=w.esc[g]=w.esc[g]||[],i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
+ winv(b){const k=b.dataset.v,i=w.inv.indexOf(k);i<0?w.inv.push(k):w.inv.splice(i,1);renderWz()},
+ wpacto(b){w.pacto=w.pacto===b.dataset.v?'':b.dataset.v;renderWz()},
+ widi(b){const L=w.idi,k=b.dataset.v,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
+ wfer(b){const L=w.fer,k=b.dataset.v,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
+ wgp(b){const i=+b.dataset.i,k=b.dataset.v,L=w.gp[i]=w.gp[i]||[],j=L.indexOf(k);j<0?L.push(k):L.splice(j,1);renderWz()},
+ pgp(b){const i=+b.dataset.i,k=b.dataset.v,L=perp.sel[i]=perp.sel[i]||[],j=L.indexOf(k);j<0?L.push(k):L.splice(j,1);renderPerp()},
+ perpok(b){const p=perp;perp=null;if(b.dataset.v==='1'){const f=F();p.gs.forEach((g,i)=>(p.sel[i]||[]).slice(0,g.q).forEach(k=>{if(k.startsWith('t:')){f.ferr=f.ferr||{};f.ferr[k.slice(2)]=2}else f.skills[k]=g.t==='prof'?Math.max(1,f.skills[k]||0):2}));save(f);renderFicha()}closeModal();if(p.depois)p.depois()},
  asiset(b){const e=w.asis[+b.dataset.i];e[b.dataset.k]=b.dataset.v;renderWz()},
  tobset(b){const T=w[b.dataset.slot||'tob'];const k=b.dataset.k;T[k]=k==='ini'?!!b.dataset.v:+b.dataset.v;renderWz()},
  tobsk(b){const T=w[b.dataset.slot||'tob'],k=b.dataset.v,i=T.sk.indexOf(k);i<0?T.sk.push(k):T.sk.splice(i,1);renderWz()},
@@ -4376,6 +4483,13 @@ const act={
  attr(b){upd(f=>{const a=b.dataset.k;const old=calc(f).pv;f.attr[a]=Math.max(1,Math.min(30,f.attr[a]+ +b.dataset.v));const nw=calc(f).pv;if(nw>old)f.pv.atual+=nw-old})},
  save(b){upd(f=>f.saves[b.dataset.v]=f.saves[b.dataset.v]?0:1)},
  skill(b){upd(f=>{const k=b.dataset.v;f.skills[k]=((f.skills[k]||0)+1)%3})},
+ idiadd(){const v=$('#idi-s').value;if(v==='__outro'){modal(`<h3>Outro idioma</h3><div><label for="idi-n">Nome do idioma</label><input id="idi-n"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="idisalva">Adicionar</button></div>`);return}upd(f=>{if(!f.idiomas.includes(v))f.idiomas.push(v)})},
+ idisalva(){const n=$('#idi-n').value.trim();if(!n)return;closeModal();upd(f=>{if(!f.idiomas.includes(n))f.idiomas.push(n)})},
+ idirm(b){upd(f=>f.idiomas.splice(+b.dataset.v,1))},
+ feradd(){const k=$('#fer-s').value;if(k)upd(f=>{f.ferr[k]=f.ferr[k]||1})},
+ ferrm(b){upd(f=>{delete f.ferr[b.dataset.v]})},
+ ferlv(b){upd(f=>{const k=b.dataset.v;f.ferr[k]=f.ferr[k]===2?1:2})},
+ ferr(b){const f=F(),c=calc(f),k=b.dataset.v,d=PROFS.FN[k]||[k,k];rollD20(d[1],ferBonus(f,c,k))},
  chk(b){const c=calc(F()),a=b.dataset.v;rollD20('Teste de '+AN[a],c.m[a]+c.it.chk)},
  svr(b){const c=calc(F()),a=b.dataset.v;rollD20('Salvaguarda de '+AN[a],c.sv[a])},
  skr(b){const c=calc(F()),k=b.dataset.v;rollD20(SKN[k],c.sk[k])},
