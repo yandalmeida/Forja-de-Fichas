@@ -44,6 +44,15 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .sync{margin-left:auto;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .sync.ok i{background:var(--sup)}.sync.err i{background:var(--acc)}
+#loginTela{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 50% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent),var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}
+#loginTela .lg{width:100%;max-width:420px;display:grid;gap:18px}
+#loginTela .marca{display:grid;justify-items:center;gap:8px;text-align:center}
+#loginTela .marca svg{width:64px;height:64px;color:var(--acc)}
+#loginTela .marca h1{font-family:var(--ff);font-size:34px;margin:0;line-height:1.1}
+#loginTela .marca p{margin:0;color:var(--mute)}
+#loginTela .card{padding:20px;display:grid;gap:12px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+#loginTela .card .btn{width:100%}
+#loginTela .seg{margin:0}
 </style>
 <claude-header>
 <div class="wrap top">
@@ -3353,8 +3362,20 @@ function supaDB(sb,uid){const kindOf=p=>p.includes('/lists/hb')?'hb':'ficha',tim
 async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(window.claude&&claude.use))return;
  $('#contaBtn').hidden=false;
  try{const lib=window.__supaMock||await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user)}catch(e){setSync('erro')}}
+  SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc)loginTela()}}catch(e){setSync('erro')}}
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent='Conta';ligarNuvem(supaDB(SB,u.id),u.id)}
+let lgModo='entrar';
+function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
+ const novo=lgModo==='criar';
+ el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
+ <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo?'':'on'}">Entrar</button><button data-a="lgmodo" data-v="criar" class="${novo?'on':''}">Criar conta</button></div>
+ <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocomplete="email" inputmode="email"></div>
+ <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="mínimo 6 caracteres"></div>
+ <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status"></p>
+ <button class="btn pri" data-a="${novo?'criarconta':'entrarconta'}">${novo?'Criar conta e entrar':'Entrar'}</button></div>
+ <div style="text-align:center"><button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button><p class="mute" style="font-size:13px;margin:6px 0 0">As fichas ficam salvas só neste navegador. Você pode criar a conta depois.</p></div></div>`;
+ setTimeout(()=>{const i=$('#cx-e');if(i)i.focus()},50)}
+function fecharLogin(){const el=$('#loginTela');if(el)el.remove()}
 function contaModal(){if(!SB){show({label:'Conta',total:'—',det:'Sem conexão com o servidor. Verifique a internet.'});return}
  if(SBuser){modal(`<h3>Sua conta</h3><p class="mute" style="margin-top:0">Conectado como <b>${esc(SBuser.email||'')}</b>. Suas fichas e criações da Oficina ficam salvas na nuvem e aparecem em qualquer aparelho em que você entrar.</p><div class="row"><button class="btn" data-a="fechamodal">Fechar</button><button class="btn ghost" data-a="sairconta" style="color:var(--acc)">Sair</button></div>`);return}
  modal(`<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas que já estão neste navegador vão para a sua conta.</p>
@@ -3366,8 +3387,8 @@ async function authSupa(novo){const e=$('#cx-e').value.trim(),pw=$('#cx-s').valu
  try{const r=novo?await SB.auth.signUp({email:e,password:pw}):await SB.auth.signInWithPassword({email:e,password:pw});
   if(r.error){const m=String(r.error.message||r.error.msg||r.error.code||'erro');msg.textContent=(/invalid login credentials/i.test(m)?(novo?'Não foi possível criar a conta.':'E-mail ou senha incorretos (ou a conta ainda não existe: use Criar conta).'):/api key|apikey|jwt|unauthorized|no api/i.test(m)?'A chave do config.js está errada ou incompleta. Confira a Publishable key no Supabase.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link enviado e tente entrar de novo.':/already/i.test(m)?'Esse e-mail já tem conta. Use Entrar.':/email/i.test(m)&&/invalid/i.test(m)?'O Supabase recusou esse e-mail.':/signups? not allowed|disabled/i.test(m)?'O cadastro está desativado no Supabase (Authentication → Sign In / Providers → Allow new users to sign up).':/password/i.test(m)?'Senha recusada pelo Supabase: use uma senha mais forte.':'Não foi possível concluir.')+' Detalhe: '+m;return}
   if(!r.data.session){msg.textContent=novo?'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no Supabase e tente Entrar.':'Não foi possível entrar.';return}
-  closeModal();entrouSupa(r.data.session.user);show({label:'Conta',total:'✓',det:'Conectado. Suas fichas agora ficam salvas na nuvem.'})}catch(err){msg.textContent='Não foi possível conectar. Verifique a internet.'}}
-async function sairSupa(){try{await SB.auth.signOut()}catch(e){}SBuser=null;remote=null;fichas={};HB={};persist();persistHB();injectHB();closeModal();location.reload()}
+  closeModal();fecharLogin();entrouSupa(r.data.session.user);show({label:'Conta',total:'✓',det:'Conectado. Suas fichas agora ficam salvas na nuvem.'})}catch(err){msg.textContent='Não foi possível conectar. Verifique a internet.'}}
+async function sairSupa(){try{await SB.auth.signOut()}catch(e){}try{localStorage.removeItem('forja.semconta')}catch(e){}SBuser=null;remote=null;fichas={};HB={};persist();persistHB();injectHB();closeModal();location.reload()}
 setTimeout(iniciarSupa,0);
 
 /* ================= CÁLCULOS AUTOMÁTICOS ================= */
@@ -4419,7 +4440,7 @@ const act={
  escadd(b){const f=F(),g=b.dataset.g,it=escGrupos(f).find(x=>x.g.id===g);f.esc=f.esc||{};const a=f.esc[g]=f.esc[g]||[];if(it&&a.length>=it.max){show({label:it.g.n,total:'—',det:'Limite de '+it.max+' no seu nível.'});return}if(!a.includes(b.dataset.v))a.push(b.dataset.v);save(f);closeModal();renderFicha()},
  escdel(b){const f=F(),a=(f.esc||{})[b.dataset.g]||[];f.esc[b.dataset.g]=a.filter(x=>x!==b.dataset.v);save(f);renderFicha()},
  escroll(b){const f=F(),g=window.ESC.G.find(x=>x.id===b.dataset.g),o=g&&g.o.find(x=>x[0]===b.dataset.v);if(!o)return;let e=o[4].roll;if(g.id==='tiros'&&+(f.classes.find(x=>x.c==='guerreiro')||{}).n>=18)e=mulDice(e,2);const r=rollExpr(e);show({label:o[1],total:r.total,det:r.det})},
- conta(){contaModal()},entrarconta(){authSupa(false)},criarconta(){authSupa(true)},sairconta(){sairSupa()},
+ conta(){contaModal()},lgmodo(b){lgModo=b.dataset.v;loginTela()},semconta(){try{localStorage.setItem('forja.semconta','1')}catch(e){}fecharLogin();show({label:'Sem conta',total:'✓',det:'Suas fichas ficam salvas neste navegador. Use o botão Entrar no topo quando quiser criar uma conta.'})},entrarconta(){authSupa(false)},criarconta(){authSupa(true)},sairconta(){sairSupa()},
  invpick(){invPick()},
  invadd(b){const f=F(),bx=invBruxo(f),max=window.INV_N(f.sis,+bx.n);f.inv=f.inv||[];if(f.inv.length>=max){show({label:'Invocações',total:'—',det:'Limite de '+max+' no seu nível. Remova uma para escolher outra.'});return}let k=b.dataset.v;if(f.inv.some(z=>z.split('#')[0]===k))k+='#'+uid();f.inv.push(k);save(f);closeModal();renderFicha()},
  invdel(b){const f=F();f.inv.splice(+b.dataset.v,1);save(f);renderFicha()},
@@ -4488,7 +4509,7 @@ const act={
 function toast2(msg){show({label:'Descanso',total:'✓',det:esc(msg)})}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=act[b.dataset.a];if(fn)fn(b,e)});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fc')){e.preventDefault();const fn=act[e.target.dataset.a];if(fn)fn(e.target,e)}if(e.key==='Escape'){closeModal();$('#tray').classList.remove('open');clearTimeout(toastT);$('#toast').classList.remove('show')}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='cx-e'||e.target.id==='cx-s')){e.preventDefault();authSupa(!!$('#loginTela')?lgModo==='criar':false);return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fc')){e.preventDefault();const fn=act[e.target.dataset.a];if(fn)fn(e.target,e)}if(e.key==='Escape'){closeModal();$('#tray').classList.remove('open');clearTimeout(toastT);$('#toast').classList.remove('show')}});
 const setPath=(o,p,v)=>{const k=p.split('.');let x=o;k.slice(0,-1).forEach(s=>x=x[s]=x[s]||{});x[k[k.length-1]]=v};
 function onField(e,commit){
  const t=e.target;
