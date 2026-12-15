@@ -3465,9 +3465,19 @@ function calc(f){
  if(pact&&L('bruxo')>=22)pact.lv=6;
  return{agon:IV.some(x=>x.fx&&x.fx.agon)?m.car:null,iniVant,wuju:wuju&&!f.escudo&&!['m','p'].includes((ARM[f.armadura]||ARM.nenhuma)[2])?wuju:0,lvl,pb,m,at,it,ft,sv,svP,sk,ca,pv,ini:m.des+ft.ini+jack+it.chk+xIni,desl,pas:10+sk.perc+ft.pas,casters,slots,pact,alerta,vigoroso,crit,jack,auto};
 }
+let cwp={props:[],tipo:'cortante'};
+const DTIPOS=['cortante','perfurante','concussão','ácido','elétrico','fogo','frio','energia','necrótico','psíquico','radiante','trovejante','veneno'];
+const WPROPS=[['leve','Leve'],['pesada','Pesada'],['duas','Duas mãos'],['versatil','Versátil'],['alcance','Alcance'],['arremesso','Arremesso'],['municao','Munição'],['recarga','Recarga']];
+function armaModalHTML(){return`<h3>Arma personalizada</h3><div><label for="cw-n">Nome</label><input id="cw-n" placeholder="Ex.: Lâmina Wuju"></div>
+ <div class="mini"><div><label for="cw-d">Dano</label><input id="cw-d" value="1d8"></div><div><label for="cw-ts">Tipo de dano</label><select id="cw-ts">${DTIPOS.map(t=>`<option value="${t}">${t[0].toUpperCase()+t.slice(1)}</option>`).join('')}<option value="outro">Outro…</option></select></div><div><label for="cw-kg">Peso (kg)</label><input id="cw-kg" type="number" min="0" step="0.1" inputmode="decimal" value="1"></div></div>
+ <div id="cw-tow" hidden><label for="cw-to">Qual tipo de dano?</label><input id="cw-to" placeholder="Ex.: sangue, sônico"></div>
+ <div class="mini"><div><label for="cw-f">Tipo de arma</label><select id="cw-f"><option value="">Corpo a corpo (FOR)</option><option value="f">Acuidade (FOR ou DES)</option><option value="r">À distância (DES)</option></select></div><div><label for="cw-a">Atributo</label><select id="cw-a"><option value="auto">Pelo tipo de arma</option>${A.map(a=>`<option value="${a}">${AN[a]}</option>`).join('')}</select></div><div><label for="cw-b">Bônus mágico</label><input id="cw-b" type="number" value="0" inputmode="numeric"></div></div>
+ <label>Propriedades</label><div class="chips">${WPROPS.map(([k,n])=>`<button class="chip" data-a="cwprop" data-v="${k}">${n}</button>`).join('')}</div>
+ <label class="row" style="gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="cw-p" checked style="width:20px;min-height:20px"> Proficiente com esta arma</label>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="salvaarma">Adicionar</button></div>`}
 function atkOf(f,w,c){
  const fl=w.flag,a=w.attr&&w.attr!=='auto'?w.attr:(fl==='r'?'des':fl==='f'?(c.m.des>c.m.for?'des':'for'):'for');
- const dist=fl==='r',duo=!dist&&!TWOH.has(w.nome)?c.ft.duelo:0,db=c.m[a]+(+w.bonus||0)+duo+(fl==='f'?c.wuju:0);
+ const dist=fl==='r',duo=!dist&&!TWOH.has(w.nome)&&!(w.props||[]).includes('duas')?c.ft.duelo:0,db=c.m[a]+(+w.bonus||0)+duo+(fl==='f'?c.wuju:0);
  return{a,hit:c.m[a]+(w.prof!==false?c.pb:0)+(+w.bonus||0)+(dist?c.ft.atkDist:0),dmg:w.dado+(db?sg(db):'')};
 }
 
@@ -3767,7 +3777,7 @@ function renderFicha(){
   ${defEspHTML(f)}
   <div class="card"><h3>Defesa</h3><div class="mini"><div><label for="f-ar">Armadura</label><select id="f-ar" data-f="armadura" data-r>${opts(ARM,f.armadura,v=>`${v[0]} (${v[1]})`)}</select></div><div><label for="f-es">Escudo</label><select id="f-es" data-f="escudo" data-r data-bool><option value=""${f.escudo?'':' selected'}>Não</option><option value="1"${f.escudo?' selected':''}>Sim (+2)</option></select></div><div><label for="f-cab">Bônus extra de CA</label><input id="f-cab" type="number" inputmode="numeric" data-f="caBonus" data-num data-r value="${+f.caBonus||0}"></div></div></div>
   </div>
-  <div class="card"><h3>Ataques</h3>${f.armas.length?f.armas.map((x,i)=>{const k=atkOf(f,x,c);return`<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo||'')} · ${AB[k.a]}${x.prof===false?' · sem proficiência':''}</small></div><button class="btn sm pri" data-a="atk" data-v="${i}">${sg(k.hit)}</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(k.dmg)}</button><button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(x.nome)}">×</button></div>`}).join(''):'<p class="mute">Nenhuma arma ainda.</p>'}
+  <div class="card"><h3>Ataques</h3>${f.armas.length?f.armas.map((x,i)=>{const k=atkOf(f,x,c);return`<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo||'')} · ${AB[k.a]}${x.flag==='f'?' · acuidade':x.flag==='r'?' · à distância':''}${(x.props||[]).length?' · '+x.props.map(p=>(WPROPS.find(y=>y[0]===p)||[0,p])[1].toLowerCase()).join(', '):''}${x.prof===false?' · sem proficiência':''}</small></div><button class="btn sm pri" data-a="atk" data-v="${i}">${sg(k.hit)}</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(k.dmg)}</button><button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(x.nome)}">×</button></div>`}).join(''):'<p class="mute">Nenhuma arma ainda.</p>'}
   <div style="margin-top:14px" class="grid"><label for="addw">Adicionar arma</label><div class="expr"><select id="addw">${WP.map((x,i)=>`<option value="${i}">${x[0]} (${x[1]})</option>`).join('')}<option value="custom">Personalizada…</option></select><button class="btn" data-a="addarma">Adicionar</button></div></div></div></div>`;
  }else if(tab==='carac'){
   h+=`<div class="cols"><div class="grid">${f.classes.map((x,i)=>{
@@ -4352,10 +4362,12 @@ const act={
  atk(b){const f=F(),c=calc(f),x=f.armas[+b.dataset.v],k=atkOf(f,x,c);rollD20('Ataque · '+x.nome,k.hit,{crit:c.crit,after:{label:'Dano · '+x.nome,expr:k.dmg}})},
  dmg(b){const f=F(),c=calc(f),x=f.armas[+b.dataset.v];rollFree('Dano · '+x.nome,atkOf(f,x,c).dmg)},
  rmarma(b){upd(f=>f.armas.splice(+b.dataset.v,1))},
- addarma(){const v=$('#addw').value;if(v==='custom'){modal(`<h3>Arma personalizada</h3><div><label for="cw-n">Nome</label><input id="cw-n" placeholder="Ex.: Lâmina Wuju"></div><div class="mini"><div><label for="cw-d">Dano</label><input id="cw-d" value="1d8"></div><div><label for="cw-a">Atributo</label><select id="cw-a"><option value="auto">Automático</option>${A.map(a=>`<option value="${a}">${AN[a]}</option>`).join('')}</select></div><div><label for="cw-b">Bônus mágico</label><input id="cw-b" type="number" value="0"></div></div><div><label for="cw-t">Tipo de dano</label><input id="cw-t" placeholder="cortante"></div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="salvaarma">Adicionar</button></div>`);return}
+ addarma(){const v=$('#addw').value;if(v==='custom'){cwp={props:[],tipo:'cortante'};modal(armaModalHTML());return}
   const x=WP[+v];upd(f=>f.armas.push({nome:x[0],dado:x[1],tipo:x[2],flag:x[3],prof:true,bonus:0,attr:'auto'}))},
- salvaarma(){const d=$('#cw-d').value.trim();try{parse(d)}catch(e){$('#cw-d').style.borderColor='var(--acc)';return}
-  const o={nome:$('#cw-n').value.trim()||'Arma',dado:d,tipo:$('#cw-t').value.trim(),flag:'',prof:true,bonus:+$('#cw-b').value||0,attr:$('#cw-a').value};closeModal();upd(f=>f.armas.push(o))},
+ salvaarma(){const d=$('#cw-d').value.trim();try{parse(d)}catch(e){$('#cw-d').style.borderColor='var(--acc)';$('#cw-d').focus();return}
+  const ts=$('#cw-ts').value,tipo=ts==='outro'?($('#cw-to').value.trim()||'outro'):ts,kg=$('#cw-kg').value;
+  const o={nome:$('#cw-n').value.trim()||'Arma',dado:d,tipo,flag:$('#cw-f').value,props:cwp.props.slice(),prof:$('#cw-p').checked,bonus:+$('#cw-b').value||0,attr:$('#cw-a').value,kg:kg===''?0:Math.max(0,+kg||0)};closeModal();upd(f=>f.armas.push(o))},
+ cwprop(b){const k=b.dataset.v,i=cwp.props.indexOf(k);i<0?cwp.props.push(k):cwp.props.splice(i,1);b.classList.toggle('on',i<0)},
  fechamodal(b,e){if(e.target===b||b.tagName==='BUTTON')closeModal()},
  hpd(){const v=+$('#hpv').value;if(!v)return;upd(f=>{let d=v;const t=Math.min(+f.pv.temp||0,d);f.pv.temp=(+f.pv.temp||0)-t;d-=t;f.pv.atual=Math.max(0,f.pv.atual-d);if(f.pv.atual===0&&f.conc)f.conc=''});const f=F();if(f.conc){const dc=Math.min(30,Math.max(10,Math.floor(v/2)));show({label:'Dano sofrido',total:'−'+v,det:'Concentrando em '+esc(f.conc),after:{kind:'conc',dc}})}},
  hpc(){const v=+$('#hpv').value;if(!v)return;upd(f=>{f.pv.atual=Math.min(calc(f).pv,f.pv.atual+v);if(f.pv.atual>0)f.morte={s:0,f:0}})},
@@ -4512,7 +4524,7 @@ function onField(e,commit){
   const nw=calc(f).pv;if(nw>old)f.pv.atual+=nw-old;save(f);renderFicha()}
 }
 document.addEventListener('input',e=>onField(e,false));
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='fotoIn'){const fl=e.target.files[0];if(fl)fotoCarregar(fl);return}onField(e,true)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cw-ts'){$('#cw-tow').hidden=e.target.value!=='outro';return}if(e.target&&e.target.id==='fotoIn'){const fl=e.target.files[0];if(fl)fotoCarregar(fl);return}onField(e,true)});
 function fotoCarregar(fl){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const M=320,sc=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const url=cv.toDataURL('image/jpeg',0.82);upd(f=>{f.foto=url})};img.onerror=()=>show({label:'Foto',total:'—',det:'Não foi possível abrir essa imagem.'});img.src=r.result};r.readAsDataURL(fl)}
 
 route();
