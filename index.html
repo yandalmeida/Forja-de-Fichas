@@ -2971,6 +2971,40 @@ const GRUPOS=[
  {id:'ordemP',n:'Ordem Primal',cls:'druida',v:'24',qtd:[[1,1]],o:[['mago','Mago',1,'Um truque de druida extra e soma SAB (mín. +1) aos testes de Arcanismo e Natureza.',{skAdd:{arca:'sab',natu:'sab'},nota:'Ordem Primal (Mago): +1 truque; +SAB em Arcanismo e Natureza'}],['guardiao','Guardião',1,'Proficiência em armas marciais e armaduras médias.',{nota:'Ordem Primal (Guardião): armas marciais e armaduras médias'}]]}];
 return{IDI,FER,FN,CLS,MPROP,MAEST,GRUPOS}})();
 if(window.ESC)window.ESC.G.push(...window.PROFS.GRUPOS);
+/* Antecedentes: ferramentas, idiomas (2014) e equipamento inicial. Itens: [nome, qtd, kg] ou chave do catálogo; armas: nomes da lista de armas. */
+window.PROFS.BGX={
+ '2024':{
+  acolito:{fixo:['caligrafo'],it:[['Livro de orações',1,2.5],['Pergaminho (10 folhas)',1,0],['Robe',1,2],'simbolo'],po:8},
+  andarilho:{fixo:['ladrao'],esc:{q:1,de:'Jogos'},armas:['Adaga'],it:[['Adaga (extra)',1,.5],['Saco de dormir',1,3.5],['Bolsa',2,.5],['Roupas de viajante',1,2]],po:16},
+  artesao:{esc:{q:1,de:'Artesão'},it:[['Bolsa',2,.5],['Roupas de viajante',1,2]],po:32},
+  artista:{esc:{q:1,de:'Instrumentos'},it:[['Fantasia',2,2],['Espelho',1,.25],['Perfume',1,0],['Roupas de viajante',1,2]],po:11},
+  charlatao:{fixo:['falsificacao'],it:[['Fantasia',1,2],['Roupas finas',1,3]],po:15},
+  criminoso:{fixo:['ladrao'],armas:['Adaga'],it:[['Adaga (extra)',1,.5],'pecabra',['Bolsa',2,.5],['Roupas de viajante',1,2]],po:16},
+  eremita:{fixo:['herbalismo'],armas:['Bordão'],it:[['Saco de dormir',1,3.5],['Livro (filosofia)',1,2.5],['Lampião',1,1],['Frasco de óleo',3,.5],['Roupas de viajante',1,2]],po:16},
+  escriba:{fixo:['caligrafo'],it:[['Roupas finas',1,3],['Lampião',1,1],['Frasco de óleo',3,.5],['Pergaminho (12 folhas)',1,0]],po:23},
+  fazendeiro:{fixo:['carpinteiro'],armas:['Foice curta'],it:['kitcura',['Panela de ferro',1,5],['Pá',1,2.5],['Roupas de viajante',1,2]],po:30},
+  guarda:{esc:{q:1,de:'Jogos'},armas:['Lança','Besta leve'],it:['virotes','lanterna','algemas',['Aljava',1,.5],['Roupas de viajante',1,2]],po:12},
+  guia:{fixo:['cartografo'],armas:['Arco curto'],it:['flechas',['Saco de dormir',1,3.5],['Aljava',1,.5],'barraca',['Roupas de viajante',1,2]],po:3},
+  marinheiro:{fixo:['navegador'],armas:['Adaga'],it:['corda',['Roupas de viajante',1,2]],po:20},
+  mercador:{fixo:['navegador'],it:[['Bolsa',2,.5],['Roupas de viajante',1,2]],po:22},
+  nobre:{esc:{q:1,de:'Jogos'},it:[['Roupas finas',1,3],['Perfume',1,0]],po:29},
+  sabio:{fixo:['caligrafo'],armas:['Bordão'],it:[['Livro (história)',1,2.5],['Pergaminho (8 folhas)',1,0],['Robe',1,2]],po:8},
+  soldado:{esc:{q:1,de:'Jogos'},armas:['Lança','Arco curto'],it:['flechas','kitcura',['Aljava',1,.5],['Roupas de viajante',1,2]],po:14}},
+ '2014':{
+  acolito:{idi:2,it:['simbolo',['Livro de orações',1,2.5],['Incenso',5,0],['Vestes cerimoniais',1,2],['Roupas comuns',1,1.5]],po:15},
+  artesao:{idi:1,esc:{q:1,de:'Artesão'},it:[['Carta de apresentação da guilda',1,0],['Roupas de viajante',1,2]],po:15},
+  artista:{fixo:['disfarce'],esc:{q:1,de:'Instrumentos'},it:[['Favor de um admirador',1,0],['Fantasia',1,2]],po:15},
+  charlatao:{fixo:['disfarce','falsificacao'],it:[['Roupas finas',1,3],['Ferramentas de trapaça',1,0]],po:15},
+  criminoso:{fixo:['ladrao'],esc:{q:1,de:'Jogos'},it:['pecabra',['Roupas escuras com capuz',1,2]],po:15},
+  eremita:{idi:1,fixo:['herbalismo'],it:[['Estojo de pergaminhos',1,0.5],['Cobertor',1,1.5],['Roupas comuns',1,1.5]],po:5},
+  forasteiro:{idi:1,esc:{q:1,de:'Instrumentos'},armas:['Bordão'],it:[['Armadilha de caça',1,12.5],['Troféu de animal',1,0],['Roupas de viajante',1,2]],po:10},
+  heroi:{fixo:['vterrestre'],esc:{q:1,de:'Artesão'},it:[['Pá',1,2.5],['Panela de ferro',1,5],['Roupas comuns',1,1.5]],po:10},
+  marinheiro:{fixo:['navegador','vaquatico'],armas:['Clava'],it:[['Corda de seda (15 m)',1,2.5],['Amuleto da sorte',1,0],['Roupas comuns',1,1.5]],po:10},
+  nobre:{idi:1,esc:{q:1,de:'Jogos'},it:[['Roupas finas',1,3],['Anel de sinete',1,0],['Pergaminho de linhagem',1,0]],po:25},
+  orfao:{fixo:['disfarce','ladrao'],it:[['Faca pequena',1,.5],['Mapa da cidade natal',1,0],['Rato de estimação',1,0],['Lembrança dos pais',1,0],['Roupas comuns',1,1.5]],po:10},
+  sabio:{idi:2,it:[['Tinta e pena',1,0],['Faca pequena',1,.5],['Carta de um colega',1,0],['Roupas comuns',1,1.5]],po:10},
+  soldado:{fixo:['vterrestre'],esc:{q:1,de:'Jogos'},it:[['Insígnia de patente',1,0],['Troféu de inimigo',1,0],['Dados ou baralho',1,0],['Roupas comuns',1,1.5]],po:10}}};
+window.PROFS.bgx=(sis,bg)=>(window.PROFS.BGX[sis==='2014'?'2014':'2024']||{})[bg]||null;
 
 </script>
 <script>/* deuses.js */
@@ -3403,7 +3437,7 @@ function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('d
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
  <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo?'':'on'}">Entrar</button><button data-a="lgmodo" data-v="criar" class="${novo?'on':''}">Criar conta</button></div>
- <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocomplete="email" inputmode="email"></div>
+ <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email"></div>
  <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="mínimo 6 caracteres"></div>
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status"></p>
  <button class="btn pri" data-a="${novo?'criarconta':'entrarconta'}">${novo?'Criar conta e entrar':'Entrar'}</button></div>
@@ -3413,10 +3447,10 @@ function fecharLogin(){const el=$('#loginTela');if(el)el.remove()}
 function contaModal(){if(!SB){show({label:'Conta',total:'—',det:'Sem conexão com o servidor. Verifique a internet.'});return}
  if(SBuser){modal(`<h3>Sua conta</h3><p class="mute" style="margin-top:0">Conectado como <b>${esc(SBuser.email||'')}</b>. Suas fichas e criações da Oficina ficam salvas na nuvem e aparecem em qualquer aparelho em que você entrar.</p><div class="row"><button class="btn" data-a="fechamodal">Fechar</button><button class="btn ghost" data-a="sairconta" style="color:var(--acc)">Sair</button></div>`);return}
  modal(`<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas que já estão neste navegador vão para a sua conta.</p>
- <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocomplete="email"></div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>
+ <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email"></div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>
  <div class="row" style="margin-top:8px"><button class="btn pri" data-a="entrarconta">Entrar</button><button class="btn" data-a="criarconta">Criar conta</button><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`)}
-async function authSupa(novo){const e=$('#cx-e').value.trim(),pw=$('#cx-s').value,msg=$('#cx-msg');if(!e||pw.length<6){msg.textContent='Preencha o e-mail e uma senha de pelo menos 6 caracteres.';return}
+async function authSupa(novo){const e=$('#cx-e').value.trim().toLowerCase(),pw=$('#cx-s').value,msg=$('#cx-msg');if(!e||pw.length<6){msg.textContent='Preencha o e-mail e uma senha de pelo menos 6 caracteres.';return}
  msg.textContent=novo?'Criando conta…':'Entrando…';
  try{const r=novo?await SB.auth.signUp({email:e,password:pw}):await SB.auth.signInWithPassword({email:e,password:pw});
   if(r.error){const m=String(r.error.message||r.error.msg||r.error.code||'erro');msg.textContent=(/invalid login credentials/i.test(m)?(novo?'Não foi possível criar a conta.':'E-mail ou senha incorretos (ou a conta ainda não existe: use Criar conta).'):/api key|apikey|jwt|unauthorized|no api/i.test(m)?'A chave do config.js está errada ou incompleta. Confira a Publishable key no Supabase.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link enviado e tente entrar de novo.':/already/i.test(m)?'Esse e-mail já tem conta. Use Entrar.':/email/i.test(m)&&/invalid/i.test(m)?'O Supabase recusou esse e-mail.':/signups? not allowed|disabled/i.test(m)?'O cadastro está desativado no Supabase (Authentication → Sign In / Providers → Allow new users to sign up).':/password/i.test(m)?'Senha recusada pelo Supabase: use uma senha mais forte.':'Não foi possível concluir.')+' Detalhe: '+m;return}
@@ -3682,14 +3716,25 @@ function perChipsHTML(gs,sel,prof,act,exps){const usados=new Set(exps||[]),out=[
   out.push(`<label style="margin-top:14px">${esc(g.src)} (${L.length}/${g.q})</label>${opts.length?`<div class="chips">${opts.map(k=>`<button class="chip ${L.includes(k)?'on':''}" data-a="${act}" data-i="${i}" data-v="${k}" ${!L.includes(k)&&L.length>=g.q?'disabled':''}>${SKN[k]||((PROFS.FN[k.slice(2)]||[])[1]||k)}</button>`).join('')}</div>`:'<p class="mute" style="font-size:14px;margin:0">Escolha primeiro as perícias em que é proficiente.</p>'}`);
   L.forEach(k=>{if(g.t==='exp'||g.t==='profexp')usados.add(k);if(g.t!=='exp')profs.add(k)})});
  return out.join('')}
-function ferWz(d){const C=PROFS.CLS[d.classe]||{};return[...new Set([...(C.fixo||[]),...(d.fer||[])])]}
+const ferGrupo=de=>PROFS.FER.filter(x=>de.split('|').includes(x[3]));
+function ferFixos(d){const C=PROFS.CLS[d.classe]||{},B=PROFS.bgx(d.sis,d.bg)||{};return[...new Set([...(C.fixo||[]),...(B.fixo||[])])]}
+function ferWz(d){return[...new Set([...ferFixos(d),...(d.ferC||[]),...(d.ferB||[])])]}
 function idiFixos(d){const C=PROFS.CLS[d.classe]||{};return['Comum',...(C.idi||[])]}
-function idiFerHTML(d){d.idi=d.idi||[];d.fer=d.fer||[];const C=PROFS.CLS[d.classe]||{},fx=idiFixos(d),qI=d.sis==='2014'?null:2+(C.idiQ||0);
- const fixT=C.fixo||[],qT=(C.q||0)+(d.sis==='2014'?0:1);const grp=C.de?C.de.split('|'):null;
- return`<h3 style="margin:22px 0 0">Idiomas</h3><p class="mute" style="font-size:14px;margin:4px 0 8px">${d.sis==='2014'?'Conforme a raça e o antecedente (veja o livro).':`Comum${C.idi?' e '+C.idi.join(', '):''}, mais ${qI} à escolha.`}</p>
- <div class="chips">${fx.map(x=>`<span class="chip lock">${esc(x)}</span>`).join('')}${[...PROFS.IDI.comuns,...PROFS.IDI.raros].filter(x=>!fx.includes(x)).map(x=>`<button class="chip ${d.idi.includes(x)?'on':''}" data-a="widi" data-v="${esc(x)}" ${qI&&!d.idi.includes(x)&&d.idi.length>=qI?'disabled':''}>${esc(x)}${PROFS.IDI.raros.includes(x)?' <span class="mute" style="font-size:12px;margin-left:4px">raro</span>':''}</button>`).join('')}</div>
- <h3 style="margin:22px 0 0">Ferramentas</h3><p class="mute" style="font-size:14px;margin:4px 0 8px">${fixT.length?'A classe já dá: '+fixT.map(k=>PROFS.FN[k][1]).join(', ')+'. ':''}${C.q?`Escolha ${C.q} ${grp.map(g=>g==='Artesão'?'ferramenta de artesão':'instrumento').join(' ou ')}${C.q>1?'s':''} da classe`:''}${d.sis==='2014'?(C.q?' e as do antecedente.':'Marque as do antecedente.'):(C.q?' e 1 do antecedente.':'Escolha 1 do antecedente.')} <b>${d.fer.length}${qT?'/'+qT:''}</b></p>
- <div class="chips">${PROFS.FER.filter(x=>!fixT.includes(x[0])).map(x=>`<button class="chip ${d.fer.includes(x[0])?'on':''}" data-a="wfer" data-v="${x[0]}">${esc(x[1])}</button>`).join('')}</div>`}
+function idiQ(d){const C=PROFS.CLS[d.classe]||{},B=PROFS.bgx(d.sis,d.bg)||{};return d.sis==='2014'?(B.idi||0):2+(C.idiQ||0)}
+function idiFerHTML(d){d.idi=d.idi||[];const C=PROFS.CLS[d.classe]||{},B=PROFS.bgx(d.sis,d.bg)||{},fx=idiFixos(d),qI=idiQ(d),fixT=ferFixos(d);
+ d.ferC=(d.ferC||[]).filter(k=>C.de&&ferGrupo(C.de).some(x=>x[0]===k)&&!fixT.includes(k)).slice(0,C.q||0);
+ d.ferB=(d.ferB||[]).filter(k=>B.esc&&ferGrupo(B.esc.de).some(x=>x[0]===k)&&!fixT.includes(k)&&!d.ferC.includes(k)).slice(0,B.esc?B.esc.q:0);
+ d.idi=d.idi.slice(0,qI);
+ const nomeG=de=>de.split('|').map(g=>({'Artesão':'ferramenta de artesão','Instrumentos':'instrumento musical','Jogos':'conjunto de jogo'}[g]||g)).join(' ou ');
+ const grupo=(lista,sel,q,act,outros)=>`<div class="chips">${lista.filter(x=>!fixT.includes(x[0])&&!outros.includes(x[0])).map(x=>`<button class="chip ${sel.includes(x[0])?'on':''}" data-a="${act}" data-v="${x[0]}" ${!sel.includes(x[0])&&sel.length>=q?'disabled':''}>${esc(x[1])}</button>`).join('')}</div>`;
+ let h=`<h3 style="margin:22px 0 0">Idiomas <span class="mute" style="font-family:Manrope;font-size:14px">${d.idi.length}/${qI}</span></h3><p class="mute" style="font-size:14px;margin:4px 0 8px">${d.sis==='2014'?`Comum${C.idi?', '+C.idi.join(', '):''} e ${qI} do antecedente. Os idiomas próprios da raça você anota depois na ficha.`:`Comum${C.idi?' e '+C.idi.join(', '):''}, mais ${qI} à escolha.`}</p>
+ <div class="chips">${fx.map(x=>`<span class="chip lock">${esc(x)}</span>`).join('')}${qI?[...PROFS.IDI.comuns,...PROFS.IDI.raros].filter(x=>!fx.includes(x)).map(x=>`<button class="chip ${d.idi.includes(x)?'on':''}" data-a="widi" data-v="${esc(x)}" ${!d.idi.includes(x)&&d.idi.length>=qI?'disabled':''}>${esc(x)}${PROFS.IDI.raros.includes(x)?' <span class="mute" style="font-size:12px;margin-left:4px">raro</span>':''}</button>`).join(''):''}</div>
+ <h3 style="margin:22px 0 0">Ferramentas</h3>${fixT.length?`<p class="mute" style="font-size:14px;margin:4px 0 6px">Já incluídas pela classe e pelo antecedente:</p><div class="chips">${fixT.map(k=>`<span class="chip lock">${esc(PROFS.FN[k][1])}</span>`).join('')}</div>`:''}`;
+ if(C.q)h+=`<label style="margin-top:12px">${esc(CL[d.classe].n)}: escolha ${C.q} ${nomeG(C.de)} (${d.ferC.length}/${C.q})</label>`+grupo(ferGrupo(C.de),d.ferC,C.q,'wferc',d.ferB);
+ if(B.esc)h+=`<label style="margin-top:12px">${esc(bgOf(d).n)}: escolha ${B.esc.q} ${nomeG(B.esc.de)} (${d.ferB.length}/${B.esc.q})</label>`+grupo(ferGrupo(B.esc.de),d.ferB,B.esc.q,'wferb',d.ferC);
+ if(!PROFS.bgx(d.sis,d.bg))h+=`<p class="mute" style="font-size:14px;margin:6px 0 0">Esse antecedente não tem ferramentas cadastradas: adicione na ficha, em Idiomas e ferramentas.</p>`;
+ if(!fixT.length&&!C.q&&!B.esc)h+=`<p class="mute" style="font-size:14px;margin:4px 0 0">Nenhuma ferramenta da classe ou do antecedente.</p>`;
+ return h+`<p class="mute" style="font-size:13px;margin:8px 0 0">Outras proficiências (de talentos ou combinadas com o mestre) podem ser adicionadas na ficha.</p>`}
 function draftF(d){return{sis:d.sis,packs:d.sis==='hb'?[]:d.packs,classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:''},...(d.mc||[]).filter(x=>x.c).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):''}))],esc:d.esc||(d.esc={}),inv:d.inv||(d.inv=[]),pacto:d.pacto||'',face:'donzela',skills:{},attr:{}}}
 function escWzHTML(d){const df=draftF(d);let h='';
  escGrupos(df).forEach(({g,n,max})=>{const L=d.esc[g.id]=(d.esc[g.id]||[]).filter(k=>g.o.some(o=>o[0]===k&&o[2]<=n));const tiers=new Set(L.map(k=>(g.o.find(o=>o[0]===k)||[])[2]));
@@ -3706,6 +3751,11 @@ function profWz(d){const bg=bgOf(d),sp=spOf(d),s=new Set([...bg.sk,...d.skC,...d
  if(d.sis!=='2014'&&(tOrig(d)==='habilidoso'||(temHum(d)&&tSlot(d,'hum')==='habilidoso')))d.skH.forEach(k=>s.add(k));
  ferWz(d).forEach(t=>s.add('t:'+t));
  ['tob','hob'].forEach(b=>{const T=d[b];if(!T)return;const sl=b==='tob'?'bg':'hum';if(tSlot(d,sl)==='hb'&&(sl==='bg'||temHum(d)))(T.sk||[]).forEach(k=>s.add(k))});return s}
+function bgEqHTML(d){const B=PROFS.bgx(d.sis,d.bg),m=d.bgEq||'pac',bn=bgOf(d).n,ouro=d.sis==='2014'?(B?B.po:10):50;
+ if(!B)return`<label style="margin-top:18px">Equipamento do antecedente (${esc(bn)})</label><div class="info">Esse antecedente não tem pacote cadastrado. Você recebe <b>50 po</b> e anota os itens depois.</div>`;
+ const it=(B.it||[]).map(x=>typeof x==='string'?(TL.I[x]||{}).n:x[0]+(x[1]>1?' ×'+x[1]:'')).filter(Boolean),fer=[...(B.fixo||[]).filter(k=>!/^v/.test(k)).map(k=>PROFS.FN[k][1]),...(d.ferB||[]).map(k=>PROFS.FN[k][1])];
+ return`<label style="margin-top:18px">Equipamento do antecedente (${esc(bn)})</label><div class="seg" style="max-width:560px;margin-bottom:10px"><button data-a="wset" data-k="bgEq" data-v="pac" class="${m==='pac'?'on':''}">Pacote do antecedente</button><button data-a="wset" data-k="bgEq" data-v="ouro" class="${m==='ouro'?'on':''}">Só ${ouro} po</button></div>
+ ${m==='pac'?`<div class="info">${esc([...(B.armas||[]),...fer,...it].join(', '))} · <b>${B.po} po</b></div>`:`<div class="info">Você recebe <b>${ouro} po</b> no lugar dos itens do antecedente. As proficiências do antecedente continuam valendo.</div>`}`}
 function asiSlots(d){const out=[];[{c:d.classe,n:mainLv(d)},...(d.mc||[]).map(x=>({c:x.c,n:+x.n}))].forEach(({c,n})=>{if(!c||!CL[c])return;for(let l=1;l<=n;l++){if(R.asiEm(c,l,d.sis))out.push({c,l,ep:false});else if(l===19&&d.sis!=='2014'&&c!=='cozinheiro'&&!CL[c].prest)out.push({c,l,ep:true})}});
  d.asis=d.asis||[];while(d.asis.length<out.length)d.asis.push({t:'2',a1:'',a2:'',k:'',fa:''});d.asis.length=out.length;return out}
 function asiAplicar(d,o){const sl=asiSlots(d);sl.forEach((x,i)=>{const e=d.asis[i];if(x.ep||e.t==='tal'){if(e.k&&TL.T[e.k]){const T=TL.T[e.k],as=T.a==='todos'?A:T.a||[];const fa=as.includes(e.fa)?e.fa:as[0];if(fa){const cap=T.cat==='epica'?30:20;o[fa]=Math.min(cap,o[fa]+1)}}}
@@ -3810,9 +3860,10 @@ function renderWz(){
   {const gs=perGanhosAte(d);d.gp=d.gp||{};if(gs.length){h+=`<h3 style="margin:22px 0 0">Perícias e especializações da classe</h3><p class="mute" style="font-size:14px;margin:4px 0 0">Especialização dobra o bônus de proficiência; só vale para perícias em que você já é proficiente.</p>`+perChipsHTML(gs,d.gp,profWz(d),'wgp')}}
  }else{
   const em=d.eqModo||(kitDe(d.classe)?'kit':'manual');
-  h+=`<h2>Equipamento</h2>${equipHTML(d)}${em!=='manual'?'':`<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r>${opts(ARM,d.armadura,v=>`${v[0]} (CA ${v[1]}${v[2]==='l'?' + DES':v[2]==='m'?' + DES máx 2':v[2]==='n'?' + DES':''})`)}</select></div>
+  h+=`<h2>Equipamento</h2>${equipHTML(d).replace('<label>Equipamento inicial</label>','<label>Equipamento da classe</label>')}${em!=='manual'?'':`<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r>${opts(ARM,d.armadura,v=>`${v[0]} (CA ${v[1]}${v[2]==='l'?' + DES':v[2]==='m'?' + DES máx 2':v[2]==='n'?' + DES':''})`)}</select></div>
   <div><label>Escudo</label><button class="chip ${d.escudo?'on':''}" data-a="wset" data-k="escudo" data-v="${d.escudo?'':'1'}">${d.escudo?'Com escudo (+2)':'Sem escudo'}</button></div></div>
   <label>Armas (toque para adicionar)</label><div class="chips">${WP.map((x,i)=>`<button class="chip ${d.armas.includes(i)?'on':''}" data-a="warma" data-v="${i}">${x[0]} <span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${x[1]}</span></button>`).join('')}</div>`}
+  ${bgEqHTML(d)}
   ${(d.mc||[]).length&&mcReqFalta(d).length?`<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(mcReqFalta(d).join('; '))}. A ficha será criada mesmo assim.</div>`:''}
   <div class="info" style="margin-top:18px">Tudo pode ser ajustado depois na ficha: atributos, perícias, nível, multiclasse, armas e magias.</div>`;
  }
@@ -3833,7 +3884,13 @@ function criar(){
  {const k=kitDe(d.classe),m=d.eqModo||(k?'kit':'manual'),wpOf=n=>{const x=WP.find(y=>y[0]===n);return x?{nome:x[0],dado:x[1],tipo:x[2],flag:x[3],prof:true,bonus:0,attr:'auto'}:null};
   if(m==='kit'&&k){f.armadura=k.arm;f.escudo=!!k.esc;f.armas=k.armas.map(wpOf).filter(Boolean);k.it.forEach(x=>addItem(f,x));k.ex.forEach(([n,q,kg])=>f.itens.push({k:'',n,q,kg,eq:false,sint:false,max:0,cg:0}));f.moedas.po+=k.po}
   else if(m==='ouro'){f.armadura='nenhuma';f.escudo=false;f.armas=[];f.moedas.po+=k?k.ouro:100}
-  if(ouroNivel(+d.nivel)&&d.ouroUsar!==false&&d.ouroExtra)f.moedas.po+=+d.ouroExtra}
+  if(ouroNivel(+d.nivel)&&d.ouroUsar!==false&&d.ouroExtra)f.moedas.po+=+d.ouroExtra;
+  const B=PROFS.bgx(d.sis,d.bg),itC=(n,q,kg)=>f.itens.push({k:'',n,q,kg,eq:false,sint:false,max:0,cg:0});
+  if(!B)f.moedas.po+=50;else if((d.bgEq||'pac')==='ouro')f.moedas.po+=d.sis==='2014'?B.po:50;
+  else{(B.armas||[]).forEach(n=>{const w2=wpOf(n);if(w2&&!f.armas.some(a=>a.nome===n))f.armas.push(w2);else itC(n+' (extra)',1,WPKG[n]||0)});
+   (B.it||[]).forEach(x=>{if(typeof x==='string')addItem(f,x);else itC(x[0],x[1],x[2])});
+   [...(B.fixo||[]),...(d.ferB||[])].filter(k=>!/^v/.test(k)&&PROFS.FN[k]).forEach(k=>{const n=PROFS.FN[k][1],ik=TL.I[k]?k:null;if(!f.itens.some(i=>i.n===n||(ik&&i.k===ik))){if(ik)addItem(f,ik);else itC(n,1,1)}});
+   f.moedas.po+=B.po}}
  {const df=draftF(d),gids=new Set(escGrupos(df).map(x=>x.g.id));f.esc={};for(const g in d.esc)if(gids.has(g)&&d.esc[g].length)f.esc[g]=d.esc[g].slice();f.inv=(d.inv||[]).slice();if(d.pacto)f.pacto=d.pacto}
  f.idiomas=[...new Set([...idiFixos(d),...(d.idi||[])])];f.ferr={};ferWz(d).forEach(t=>f.ferr[t]=1);
  {const gs=perGanhosAte(d),sel=d.gp||{};gs.forEach((g,i)=>(sel[i]||[]).slice(0,g.q).forEach(k=>{if(k.startsWith('t:'))f.ferr[k.slice(2)]=2;else f.skills[k]=g.t==='prof'?Math.max(1,f.skills[k]||0):2}))}
@@ -3931,7 +3988,7 @@ function renderFicha(){
   <h4 style="margin:14px 0 6px">Mochila e outros itens</h4>`:''}
   ${f.itens.length?f.itens.map((x,i)=>{const d=TL.I[x.k]||{};return`<div class="rs"><div><b>${esc(x.n)}</b>${+x.q>1?` <span class="mute">×${x.q}</span>`:''}<small>${[d.rar?'mágico '+d.rar+(d.sint?', sintonização':''):d.cat,x.kg?String(x.kg).replace('.',',')+' kg':'',d.r].filter(Boolean).map(esc).join(' · ')}</small></div>
    <div class="ctl">${d.fx?`<button class="chip ${x.eq?'on':''}" data-a="iteq" data-v="${i}">${x.eq?'Equipado':'Guardado'}</button>`:''}${d.sint?`<button class="chip ${x.sint?'on':''}" data-a="itsint" data-v="${i}">${x.sint?'Sintonizado':'Sintonizar'}</button>`:''}${d.uso?`<button class="btn sm pri" data-a="itusar" data-v="${i}">Beber</button>`:d.dano||d.cd?`<button class="btn sm pri" data-a="italq" data-v="${i}">Usar</button>`:''}${x.max?`<div class="step"><button data-a="itcg" data-v="${i}" data-d="-1" aria-label="Gastar carga">−</button><b>${x.cg}/${x.max}</b><button data-a="itcg" data-v="${i}" data-d="1" aria-label="Recuperar carga">+</button></div>`:`<div class="step"><button data-a="itq" data-v="${i}" data-d="-1" aria-label="Menos">−</button><b>${x.q}</b><button data-a="itq" data-v="${i}" data-d="1" aria-label="Mais">+</button></div>`}<button class="x" data-a="itrm" data-v="${i}" aria-label="Remover">×</button></div></div>`}).join(''):'<p class="mute">Nenhum item ainda.</p>'}
-  <div class="grid" style="margin-top:14px"><label for="it-k">Adicionar do catálogo</label><div class="expr"><select id="it-k">${[['Equipamento','Equipamento',v=>v.cat==='Equipamento'],['Poções','',v=>v.cat==='Poção'||(v.cat==='Mágico'&&v.uso)],...['comum','incomum','raro','muito raro','lendário'].map(rr=>['Itens mágicos — '+rr,'',v=>v.cat==='Mágico'&&!v.uso&&(v.rar||'incomum')===rr]),['Alquimia','',v=>v.cat==='Alquímico'],['Homebrew','',v=>v.cat==='Homebrew']].map(([g,,fn])=>{const o=Object.entries(TL.I).filter(([,v])=>!v.oculto&&fn(v)&&okPk(f,v,1)).sort((a,b)=>a[1].n.localeCompare(b[1].n));return o.length?`<optgroup label="${g}">${o.map(([k,v])=>`<option value="${k}">${esc(v.n)}${v.sint?' (sint.)':''}</option>`).join('')}</optgroup>`:''}).join('')}</select><button class="btn" data-a="itadd">Adicionar</button></div>
+  <div class="grid" style="margin-top:14px"><label for="it-k">Adicionar do catálogo</label><div class="expr"><select id="it-k">${[['Equipamento','Equipamento',v=>v.cat==='Equipamento'],['Poções','',v=>v.cat==='Poção'||(v.cat==='Mágico'&&v.uso)],...['comum','incomum','raro','muito raro','lendário'].map(rr=>['Itens mágicos — '+rr,'',v=>v.cat==='Mágico'&&!v.uso&&(v.rar||'incomum')===rr]),['Alquimia','',v=>v.cat==='Alquímico'],['Homebrew','',v=>v.cat==='Homebrew']].map(([g,,fn])=>{const o=Object.entries(TL.I).filter(([,v])=>!v.oculto&&fn(v)&&(v.pk==='hb'||okPk(f,v,1))).sort((a,b)=>a[1].n.localeCompare(b[1].n));return o.length?`<optgroup label="${g}">${o.map(([k,v])=>`<option value="${k}">${esc(v.n)}${v.sint?' (sint.)':''}</option>`).join('')}</optgroup>`:''}).join('')}</select><button class="btn" data-a="itadd">Adicionar</button></div>
   <label>Item personalizado</label><div class="cr" style="grid-template-columns:minmax(0,1fr) 70px 80px 44px;margin:0"><input id="ic-n" placeholder="Nome" aria-label="Nome do item"><input id="ic-q" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantidade"><input id="ic-kg" type="number" min="0" step="0.1" placeholder="kg" inputmode="decimal" aria-label="Peso em kg"><button class="btn pri" data-a="itcustom" style="padding:0" aria-label="Adicionar item">+</button></div></div></div></div>
   <div class="grid"><div class="card"><h3>Moedas</h3><div class="mini">${[['pc','Cobre (PC)'],['pp','Prata (PP)'],['po','Ouro (PO)']].map(([k,n])=>`<div><label for="m-${k}">${n}</label><input id="m-${k}" type="number" inputmode="numeric" data-f="moedas.${k}" data-num value="${+f.moedas[k]||0}"></div>`).join('')}</div></div>
   <div class="card"><h3>Outras anotações de equipamento</h3><textarea data-f="equip" aria-label="Equipamento">${esc(f.equip)}</textarea><p class="mute" style="font-size:13px;margin:6px 0 0">Armas, armadura e escudo aparecem no inventário e contam no peso; para trocar ou adicionar, use Combate → Ataques e Defesa.</p></div></div></div>`;
@@ -4040,14 +4097,27 @@ function talentosHTML(f,c){
 }
 let ftp=null; // estado do seletor de talentos
 function ftPick(o){ftp={src:o&&o.src||'',cats:o&&o.cats||null,q:'',cat:'',k:null,a:'',sk:[],ex:'',ab:'int'};renderFtp()}
+let hbt=null;
+function renderHbt(){const T=hbt;modal(`<h3>Novo talento homebrew</h3><div class="f2" style="margin:0 0 10px"><div><label for="hbt-n">Nome</label><input id="hbt-n" data-hbt="nome" value="${esc(T.nome)}" placeholder="Ex.: Mestre das Sombras"></div>
+ <div><label for="hbt-c">Categoria</label><select id="hbt-c" data-hbt="cat">${Object.entries(CATN).filter(([k])=>k!=='sombria').map(([k,n])=>`<option value="${k}"${T.cat===k?' selected':''}>${n}</option>`).join('')}</select></div>
+ <div><label for="hbt-a">+1 em atributo</label><select id="hbt-a" data-hbt="a"><option value="">Nenhum</option><option value="todos"${T.a==='todos'?' selected':''}>À escolha (qualquer)</option>${A.map(a=>`<option value="${a}"${T.a===a?' selected':''}>${AN[a]}</option>`).join('')}</select></div></div>
+ <label for="hbt-r">Descrição</label><textarea id="hbt-r" data-hbt="r" style="min-height:80px" placeholder="O que o talento faz">${esc(T.r)}</textarea>
+ <label style="margin-top:12px">Proficiência em perícias (${T.sk.length}/3)</label><div class="chips">${ALLSK.map(k=>`<button class="chip ${T.sk.includes(k)?'on':''}" data-a="hbtsk" data-v="${k}" ${!T.sk.includes(k)&&T.sk.length>=3?'disabled':''}>${SKN[k]}</button>`).join('')}</div>
+ <label style="margin-top:12px">Bônus automáticos</label><div class="chips"><button class="chip ${T.ini?'on':''}" data-a="hbtset" data-k="ini" data-v="${T.ini?'':'1'}">+PB na iniciativa</button>
+ ${[0,1,2].map(v=>`<button class="chip ${+T.pvn===v?'on':''}" data-a="hbtset" data-k="pvn" data-v="${v}">${v?'+'+v+' PV por nível':'Sem PV extra'}</button>`).join('')}
+ ${[0,1.5,3].map(v=>`<button class="chip ${+T.desl===v?'on':''}" data-a="hbtset" data-k="desl" data-v="${v}">${v?'+'+String(v).replace('.',',')+' m':'Deslocamento normal'}</button>`).join('')}
+ ${[0,1].map(v=>`<button class="chip ${+T.ca===v?'on':''}" data-a="hbtset" data-k="ca" data-v="${v}">${v?'+1 CA':'Sem CA extra'}</button>`).join('')}
+ ${[0,5].map(v=>`<button class="chip ${+T.pas===v?'on':''}" data-a="hbtset" data-k="pas" data-v="${v}">${v?'+5 Percepção passiva':'Passiva normal'}</button>`).join('')}</div>
+ <p class="mute" style="font-size:13px;margin:10px 0 0">Fica salvo na Oficina de Homebrew e pode ser usado em outras fichas.</p>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="hbtvoltar">Voltar</button><button class="btn pri" data-a="hbtsalvar">Criar e escolher</button></div>`)}
 function renderFtp(){
  const f=F();let h;
  if(!ftp.k){
-  const list=Object.entries(TL.T).filter(([k,d])=>okPk(f,d)&&(!ftp.cats||ftp.cats.includes(d.cat))&&(!ftp.cat||d.cat===ftp.cat)&&(!ftp.q||d.n.toLowerCase().includes(ftp.q.toLowerCase()))&&!(f.tl||[]).some(t=>t.k===k&&k!=='habilidoso'));
+  const list=Object.entries(TL.T).filter(([k,d])=>(d.pk==='hb'||okPk(f,d))&&(!ftp.cats||ftp.cats.includes(d.cat))&&(!ftp.cat||d.cat===ftp.cat)&&(!ftp.q||d.n.toLowerCase().includes(ftp.q.toLowerCase()))&&!(f.tl||[]).some(t=>t.k===k&&k!=='habilidoso'));
   h=`<h3>Escolher talento${ftp.src?` <span class="mute" style="font-family:Manrope;font-size:14px">${esc(ftp.src)}</span>`:''}</h3>
   <div class="expr"><input id="ftq" placeholder="Buscar talento" value="${esc(ftp.q)}" aria-label="Buscar talento"><select id="ftc" aria-label="Categoria"><option value="">Todas</option>${Object.entries(CATN).filter(([k])=>!ftp.cats||ftp.cats.includes(k)).map(([k,n])=>`<option value="${k}"${ftp.cat===k?' selected':''}>${n}</option>`).join('')}</select></div>
   <div id="ftlist" class="grid" style="gap:8px">${list.map(([k,d])=>`<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"><b>${esc(d.n)}</b> <span class="mute" style="font-size:13px">${CATN[d.cat]}${d.a?' · +1 '+(d.a==='todos'?'qualquer atributo':d.a.map(a=>AB[a]).join('/')):''}</span><div class="mute" style="font-size:14px">${esc(d.r)}</div></button>`).join('')||'<p class="mute">Nada encontrado.</p>'}</div>
-  <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`;
+  <div class="row" style="justify-content:space-between"><button class="btn" data-a="hbtalnovo">+ Criar talento homebrew</button><button class="btn" data-a="fechamodal">Fechar</button></div>`;
  }else{
   const d=TL.T[ftp.k],as=d.a==='todos'?A:d.a||[];
   if(as.length&&!as.includes(ftp.a))ftp.a=as.reduce((b,a)=>f.attr[a]<20&&(!b||f.attr[a]>f.attr[b])?a:b,'')||as[0];
@@ -4065,6 +4135,7 @@ function addFeat(f,k,o){
  const d=TL.T[k];if(!d)return;const t={k,n:d.n,src:o.src||''};
  if(o.a&&d.a){t.a=o.a;f.attr[o.a]=Math.min(d.cat==='epica'?30:20,f.attr[o.a]+1)}
  if(d.fx&&d.fx.saveAttr&&o.a&&!f.saves[o.a]){f.saves[o.a]=1;t.sv=o.a}
+ if(d.skFix&&d.skFix.length)o={...o,sk:[...new Set([...(o.sk||[]),...d.skFix])]};
  if(o.sk&&o.sk.length){t.sk=o.sk.filter(x=>!f.skills[x]);t.sk.forEach(x=>f.skills[x]=1)}
  if(o.ex&&f.skills[o.ex]===1){f.skills[o.ex]=2;t.ex=o.ex}
  if(d.esc&&d.esc.conj)t.ab=o.ab||'int';
@@ -4381,7 +4452,7 @@ function injectHB(){
  for(let i=MG.lista.length-1;i>=0;i--)if(MG.lista[i].pk==='hb'){delete MG.porNome[MG.lista[i].n.toLowerCase()];MG.lista.splice(i,1)}
  Object.values(HB).forEach(h=>{if(!h||h.deleted)return;const k='hb_'+h.id;
   if(h.tipo==='sub'&&CL[h.classe]){R.SUB[h.classe]=R.SUB[h.classe]||{};R.SUB[h.classe][k]={n:h.nome||'Subclasse',pk:'hb',f:(h.feats||[]).filter(x=>x.n).map(x=>[Math.max(1,Math.min(20,+x.nv||3)),x.n,x.t||'']),rs:(h.rs||[]).filter(r=>r.n).map(r=>({n:r.n,max:MAXOK(String(r.max).trim())?String(r.max).trim():Math.max(1,+r.max||1),rest:r.rest||'longo',roll:r.roll||'',nv:+r.nv||1}))}}
-  if(h.tipo==='tal')TL.T[k]={n:h.nome||'Talento',cat:h.cat||'geral',pk:'hb',a:h.a&&h.a.length?h.a:null,fx:{ini:h.ini?'pb':0,pvNivel:+h.pvn||0,desl:+h.desl||0,ca:+h.ca||0,pas:+h.pas||0},r:h.r||''};
+  if(h.tipo==='tal')TL.T[k]={n:h.nome||'Talento',cat:h.cat||'geral',pk:'hb',a:h.a&&h.a.length?h.a:null,fx:{ini:h.ini?'pb':0,pvNivel:+h.pvn||0,desl:+h.desl||0,ca:+h.ca||0,pas:+h.pas||0},skFix:h.sk||[],r:h.r||''};
   if(h.tipo==='mag'){const nm=(h.nome||'Magia').trim();if(MG.porNome[nm.toLowerCase()])return;const s={n:nm,nv:+h.nv||0,esc:h.esc||'Homebrew',cl:h.cl||[],t:h.t||'Ação',a:h.al||'—',dur:h.dur||'Instantânea',conc:!!h.conc,rit:!!h.rit,raios:false,kind:h.kind||'',dado:h.dado||'',tipo:h.tipo2||'',up:h.up||'',res:h.r||'',pk:'hb'};MG.lista.push(s);MG.porNome[nm.toLowerCase()]=s}
   if(h.tipo==='item'){const fx={};if(+h.ca)fx.ca=+h.ca;if(+h.sv)fx.sv=+h.sv;if(h.setA&&+h.setV)fx.set={[h.setA]:+h.setV};TL.I[k]={n:h.nome||'Item',cat:'Homebrew',pk:'hb',kg:+h.kg||0,sint:h.sint?1:0,fx:Object.keys(fx).length?fx:null,uso:h.uso||'',cargas:+h.cargas||0,r:h.r||''}}
  });
@@ -4469,10 +4540,18 @@ const act={
  winv(b){const k=b.dataset.v,i=w.inv.indexOf(k);i<0?w.inv.push(k):w.inv.splice(i,1);renderWz()},
  wpacto(b){w.pacto=w.pacto===b.dataset.v?'':b.dataset.v;renderWz()},
  widi(b){const L=w.idi,k=b.dataset.v,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
- wfer(b){const L=w.fer,k=b.dataset.v,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
+ wferc(b){const L=w.ferC=w.ferC||[],k=b.dataset.v,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
+ wferb(b){const L=w.ferB=w.ferB||[],k=b.dataset.v,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
  wgp(b){const i=+b.dataset.i,k=b.dataset.v,L=w.gp[i]=w.gp[i]||[],j=L.indexOf(k);j<0?L.push(k):L.splice(j,1);renderWz()},
  pgp(b){const i=+b.dataset.i,k=b.dataset.v,L=perp.sel[i]=perp.sel[i]||[],j=L.indexOf(k);j<0?L.push(k):L.splice(j,1);renderPerp()},
  perpok(b){const p=perp;perp=null;if(b.dataset.v==='1'){const f=F();p.gs.forEach((g,i)=>(p.sel[i]||[]).slice(0,g.q).forEach(k=>{if(k.startsWith('t:')){f.ferr=f.ferr||{};f.ferr[k.slice(2)]=2}else f.skills[k]=g.t==='prof'?Math.max(1,f.skills[k]||0):2}));save(f);renderFicha()}closeModal();if(p.depois)p.depois()},
+ hbtalnovo(){hbt={nome:'',cat:(ftp&&ftp.cats&&ftp.cats[0])||'geral',a:'',r:'',sk:[],ini:false,pvn:0,desl:0,ca:0,pas:0};renderHbt()},
+ hbtset(b){const k=b.dataset.k;hbt[k]=k==='ini'?!!b.dataset.v:+b.dataset.v;renderHbt()},
+ hbtsk(b){const k=b.dataset.v,i=hbt.sk.indexOf(k);i<0?hbt.sk.push(k):hbt.sk.splice(i,1);renderHbt()},
+ hbtvoltar(){hbt=null;renderFtp()},
+ hbtsalvar(){const T=hbt;if(!T.nome.trim()){const i=$('#hbt-n');i.style.borderColor='var(--acc)';i.focus();return}const id=uid();
+  HB[id]={id,tipo:'tal',nome:T.nome.trim(),cat:T.cat,a:T.a==='todos'?['for','des','con','int','sab','car']:T.a?[T.a]:[],ini:!!T.ini,pvn:+T.pvn||0,desl:+T.desl||0,ca:+T.ca||0,pas:+T.pas||0,sk:T.sk.slice(),r:T.r,updatedAt:Date.now()};persistHB();injectHB();if(typeof pushHB==='function')pushHB(id);
+  hbt=null;ftp.k='hb_'+id;renderFtp()},
  asiset(b){const e=w.asis[+b.dataset.i];e[b.dataset.k]=b.dataset.v;renderWz()},
  tobset(b){const T=w[b.dataset.slot||'tob'];const k=b.dataset.k;T[k]=k==='ini'?!!b.dataset.v:+b.dataset.v;renderWz()},
  tobsk(b){const T=w[b.dataset.slot||'tob'],k=b.dataset.v,i=T.sk.indexOf(k);i<0?T.sk.push(k):T.sk.splice(i,1);renderWz()},
@@ -4643,6 +4722,7 @@ function onField(e,commit){
  if(t.dataset.manpre!==undefined&&F()){if(commit){const f=F();f.man.pre=t.value;save(f);renderFicha()}return}
  if(t.dataset.psifoco!==undefined&&F()){if(commit){const f=F();f.psi.foco=t.value;save(f);renderFicha()}return}
  if(t.dataset.pool&&F()){if(!commit)return;const f=F(),mx=+t.dataset.max;f.res[t.dataset.pool]=mx-Math.max(0,Math.min(mx,+t.value||0));save(f);renderFicha();return}
+ if(t.dataset.hbt!==undefined&&hbt){hbt[t.dataset.hbt]=t.value;return}
  if(t.dataset.asi!==undefined&&w){const e=w.asis[+t.dataset.asi];e[t.dataset.k]=t.value;if(t.dataset.k==='k')e.fa='';if(commit)renderWz();return}
  if(t.dataset.wkg!==undefined&&F()){if(commit){const f=F(),a=f.armas[+t.dataset.wkg];if(a){a.kg=t.value===''?'':Math.max(0,+t.value||0);save(f);renderFicha()}}return}
  if(t.dataset.mcw!==undefined&&w){const x=w.mc[+t.dataset.i],k=t.dataset.mcw;x[k]=k==='n'?+t.value:t.value;if(k==='c')x.sk='';if(commit||k!=='sk')renderWz();return}
