@@ -267,6 +267,24 @@ button.stat{width:100%}
 .hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
 .hist b{font-family:var(--ff);font-size:18px}
 .hist small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+#mapaWrap.mpcheio{position:fixed;inset:0;z-index:70;background:var(--bg);padding:10px;display:flex;flex-direction:column}
+#mapaWrap.mpcheio .mapa{flex:1;height:auto;min-height:0}
+#mapaWrap.mpcheio #mapaSel{position:absolute;left:10px;right:10px;bottom:10px}
+body.semrolar{overflow:hidden}
+.mapabar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 8px}
+.mapa{position:relative;height:min(72vh,760px);min-height:340px;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#1d1916;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.mapa.regua{cursor:crosshair}
+.mundo{position:absolute;left:0;top:0;transform-origin:0 0}
+.mundo.branco{background:#ebe4d6}
+.mundo img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+#mapaGrade,#mapaRegua{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#mapaToks{position:absolute;left:0;top:0;width:100%;height:100%}
+.tok{position:absolute;left:0;top:0;will-change:transform}
+.tok .tkr{width:100%;height:100%;border-radius:50%;padding:7%;box-sizing:border-box;box-shadow:0 3px 10px rgb(0 0 0/.5)}
+.tok .tki{width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font-weight:800;font-size:2.1em;border:2px solid rgb(255 255 255/.85);box-sizing:border-box;text-shadow:0 1px 2px #000;line-height:1}
+.tok .tkn{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;background:rgb(0 0 0/.72);color:#fff;border-radius:6px;padding:1px 6px;font-weight:700;pointer-events:none;max-width:400%;overflow:hidden;text-overflow:ellipsis}
+.tok.meu{cursor:move}.tok.oc{opacity:.5}.tok.sel .tkr{outline:3px solid #f5c542;outline-offset:2px}.tok.arr{z-index:5;filter:drop-shadow(0 8px 10px rgb(0 0 0/.5))}
+.mpdica{position:absolute;left:10px;top:10px;right:10px;width:fit-content;max-width:calc(100% - 20px);background:rgb(0 0 0/.7);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none}
 #mesaFundo{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
 .mtcor{width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:0 0 0 1px var(--line)}.mtcor.on{border-color:var(--ink)}
 .sesabas .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;margin-left:4px}
@@ -3507,7 +3525,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.15-i';let lgModo='entrar';
+const APP_VER='2026.12.15-j';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -3909,10 +3927,10 @@ const SES_K='forja.sessao';
 const sesNick=()=>nickDe(SBuser)||String((SBuser&&SBuser.email)||'Jogador').split('@')[0];
 const sesLink=id=>location.origin+location.pathname+'#sessao/'+id;
 function sesCodigo(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<6;i++)x+=a[rnd(a.length)-1];return x}
-function sesFechaLocal(){SES=null;sesImgs=[];sesImgLast=0;sesImgNovas=0;setTimeout(mesaAplica);sesMembros=[];sesRol=[];sesLast=0;sesChat=[];sesChatLast=0;sesNaoLidas=0;chatAberto=false;setTimeout(sesDock);clearInterval(sesIv);sesIv=null;try{localStorage.removeItem(SES_K)}catch(e){}}
+function sesFechaLocal(){mpReset();SES=null;sesImgs=[];sesImgLast=0;sesImgNovas=0;setTimeout(mesaAplica);sesMembros=[];sesRol=[];sesLast=0;sesChat=[];sesChatLast=0;sesNaoLidas=0;chatAberto=false;setTimeout(sesDock);clearInterval(sesIv);sesIv=null;try{localStorage.removeItem(SES_K)}catch(e){}}
 async function sesAbrir(id){try{let r=await SB.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id',id).maybeSingle();let semTema=false;if(r.error){semTema=true;r=await SB.from('sessoes').select('id,nome,mestre').eq('id',id).maybeSingle()}if(r.error||!r.data)throw 0;
-  SES={...r.data,souMestre:r.data.mestre===SBuser.id,semTema,fundo:null};if(+SES.tema_v)await mesaFundoPuxa();sesImgs=[];sesImgLast=0;sesImgOff=false;sesImgNovas=0;await sesPuxaImg(true);try{localStorage.setItem(SES_K,SES.id)}catch(e){}sesRol=[];sesLast=0;await sesPuxaMembros();if(!SES)return false;await sesPuxaRol(true);sesChat=[];sesChatLast=0;sesChatOff=false;await sesPuxaChat(true);sesDock();
-  clearInterval(sesIv);sesIv=setInterval(()=>{if(!SES||document.hidden)return;sesPuxaRol();sesPuxaChat();sesPuxaImg();if(Date.now()-sesTM>15000){sesPuxaMembros();mesaTemaChk()}},3000);return true}
+  SES={...r.data,souMestre:r.data.mestre===SBuser.id,semTema,fundo:null};mpReset();mpSub();if(+SES.tema_v)await mesaFundoPuxa();sesImgs=[];sesImgLast=0;sesImgOff=false;sesImgNovas=0;await sesPuxaImg(true);try{localStorage.setItem(SES_K,SES.id)}catch(e){}sesRol=[];sesLast=0;await sesPuxaMembros();if(!SES)return false;await sesPuxaRol(true);sesChat=[];sesChatLast=0;sesChatOff=false;await sesPuxaChat(true);sesDock();
+  clearInterval(sesIv);sesIv=setInterval(()=>{if(!SES||document.hidden)return;sesPuxaRol();sesPuxaChat();sesPuxaImg();mpTick();if(Date.now()-sesTM>15000){sesPuxaMembros();mesaTemaChk()}},3000);return true}
  catch(e){sesFechaLocal();return false}}
 async function sesPuxaRol(ini){if(!SES)return;const q=SB.from('sessao_rolagens').select('*').eq('sessao',SES.id);
  let r;try{r=ini?await q.order('id',{ascending:false}).limit(40):await q.gt('id',sesLast).order('id',{ascending:true}).limit(50)}catch(e){return}
@@ -3937,6 +3955,7 @@ function sesMesaHTML(){return sesMembros.map(m=>{let f=null,c=null;try{if(m.fich
    ${f?`<div class="meta" style="margin-top:6px">${esc(classLine(f))} · ${esc((spOf(f)||{}).n||'')}</div><div class="st" style="margin-top:4px"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${pv}/${c.pv}${+f.pv.temp?' +'+f.pv.temp:''}</span></div><div class="hpbar" style="margin:6px 0 0"><i style="width:${Math.min(100,pv/Math.max(1,c.pv)*100)}%;background:${pv<=c.pv/4?'var(--acc)':'var(--sup)'}"></i></div>`:''}
    <div class="row" style="gap:6px;margin-top:8px">${f?`<button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu?'Abrir minha ficha':'Ver ficha'}</button>`:''}${SES.souMestre&&!eu?`<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`:''}</div></div>`}).join('')}
 function renderSessao(soft){const el=$('#v-sessao');
+ if(soft&&SES&&$('#mapa')){mpToksRender();return}
  if(soft&&SES&&($('#sesFeed')||$('#sesImgs'))){if($('#sesFeed')){$('#sesFeed').innerHTML=sesFeedHTML();$('#sesMesa').innerHTML=sesMesaHTML()}if($('#sesImgs'))$('#sesImgs').innerHTML=imgGradeHTML();return}
  const topo=`<div class="row" style="margin:18px 0 8px;align-items:center;gap:10px"><a class="btn sm ghost" href="#inicio">← Início</a><h2 style="margin:0">Sessão</h2></div>`;
  if(!window.NUVEM||!window.NUVEM.url){el.innerHTML=topo+'<div class="info">Sessões funcionam no site com contas (Supabase). Nesta versão não há banco de dados conectado.</div>';return}
@@ -3953,13 +3972,13 @@ function renderSessao(soft){const el=$('#v-sessao');
  const eu=sesMembros.find(m=>m.user_id===SBuser.id)||{};
  el.innerHTML=topo+`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código: <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre?' · você é o mestre':''}</p></div><div class="row" style="gap:6px">${SES.souMestre?'<button class="btn sm ghost" data-a="mesaperso">🎨 Personalizar</button>':''}<button class="btn sm pri" data-a="sescopia">Copiar convite</button><button class="btn sm ghost" data-a="sessair">Sair</button>${SES.souMestre?'<button class="btn sm ghost" data-a="sesfim" style="color:var(--acc)">Encerrar</button>':''}</div></div>
   <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label><select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>${minhas.map(f=>`<option value="${esc(f.id)}"${f.id===eu.ficha_id?' selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div></div></div>
- <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px"><button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${sesAba==='mesa'}" class="${sesAba==='mesa'?'on':''}">Mesa</button><button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${sesAba==='imagens'}" class="${sesAba==='imagens'?'on':''}">Imagens${sesImgNovas?` <span class="badge">${sesImgNovas}</span>`:''}</button></div>
- ${sesAba==='imagens'?imgAbaHTML():`<h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
+ <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px"><button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${sesAba==='mesa'}" class="${sesAba==='mesa'?'on':''}">Mesa</button><button role="tab" data-a="sesaba" data-v="mapa" aria-selected="${sesAba==='mapa'}" class="${sesAba==='mapa'?'on':''}">Mapa</button><button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${sesAba==='imagens'}" class="${sesAba==='imagens'?'on':''}">Imagens${sesImgNovas?` <span class="badge">${sesImgNovas}</span>`:''}</button></div>
+ ${sesAba==='imagens'?imgAbaHTML():sesAba==='mapa'?mapaAbaHTML():`<h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
  <div class="cols sescols" style="margin-top:16px;align-items:start"><div class="card" style="margin:0"><h3 style="margin:0 0 8px">Chat</h3>${chatBoxHTML('sesChatL')}</div>
  <div class="card" style="margin:0"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>${SES.souMestre?'<button class="btn sm ghost" data-a="seslimpa">Limpar</button>':''}</div>
   <label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" data-a="sessec"${sesSecreto?' checked':''} style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>
   <p class="mute" style="font-size:13px;margin:0 0 8px">Role pela sua ficha ou pela bandeja de dados: tudo aparece aqui e para a mesa. Atualiza a cada poucos segundos.</p>
-  <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div></div>`}`;mesaAplica();if(sesAba==='imagens')sesImgNovas=0;const cl=$('#sesChatL');if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.ini='1'}sesNaoLidas=0}
+  <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div></div>`}`;mesaAplica();if(sesAba==='imagens')sesImgNovas=0;if(sesAba==='mapa')mpMontar();const cl=$('#sesChatL');if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.ini='1'}sesNaoLidas=0}
 
 
 /* ---------- tema da mesa e imagens ---------- */
@@ -3986,7 +4005,7 @@ async function sesPuxaImg(ini){if(!SES||sesImgOff)return;const q=SB.from('sessao
  if(!r||!SES)return;if(r.error){if(/sessao_imagens|relation|does not exist|schema cache/i.test(r.error.message||''))sesImgOff=true;return}
  const L=(r.data||[]).filter(x=>+x.id>sesImgLast).sort((a,b)=>a.id-b.id);if(!L.length)return;
  L.forEach(x=>{sesImgLast=Math.max(sesImgLast,+x.id);sesImgs.unshift(x)});sesImgs=sesImgs.slice(0,120);
- if(!ini){const out=L.filter(x=>x.user_id!==SBuser.id);if(out.length&&!(view==='sessao'&&sesAba==='imagens')){sesImgNovas+=out.length;const m=out[out.length-1];const el=sesAvisoEl();el.innerHTML=`🖼 <b>${esc(m.nick||'Jogador')}</b> enviou ${out.length>1?out.length+' imagens':'uma imagem'}${m.legenda?': '+esc(String(m.legenda).slice(0,80)):''}`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',6000);if(view==='sessao'){renderSessao();return}}}
+ if(!ini){const out=L.filter(x=>x.user_id!==SBuser.id);if(out.length&&!(view==='sessao'&&sesAba==='imagens')){sesImgNovas+=out.length;if(view==='sessao'&&sesAba==='mapa'){const b=document.querySelector('[data-a=sesaba][data-v=imagens]');if(b)b.innerHTML='Imagens <span class="badge">'+sesImgNovas+'</span>'}const m=out[out.length-1];const el=sesAvisoEl();el.innerHTML=`🖼 <b>${esc(m.nick||'Jogador')}</b> enviou ${out.length>1?out.length+' imagens':'uma imagem'}${m.legenda?': '+esc(String(m.legenda).slice(0,80)):''}`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',6000);if(view==='sessao'&&sesAba!=='mapa'){renderSessao();return}}}
  if(view==='sessao')renderSessao(true)}
 function imgGradeHTML(){return sesImgs.length?sesImgs.map(x=>`<button class="imgcard" data-a="imgver" data-v="${x.id}" aria-label="Abrir imagem de ${esc(x.nick||'Jogador')}${x.legenda?': '+esc(x.legenda):''}"><img src="${x.mini}" alt="" loading="lazy"><span><b>${esc(x.nick||'Jogador')}</b>${x.legenda?' · '+esc(x.legenda):''}<small>${sesHora(x.criada)}</small></span></button>`).join(''):'<p class="mute" style="margin:0">Nenhuma imagem ainda. Mande mapas, retratos, cenas ou o que quiser mostrar à mesa.</p>'}
 function imgAbaHTML(){if(sesImgOff)return'<div class="info" style="margin-top:12px">As imagens ainda não foram ativadas no banco. Peça para quem cuida do Supabase rodar o arquivo <b>supabase_mesa.sql</b>.</div>';
@@ -4007,6 +4026,159 @@ document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='mt-f'&&t.files&&t.files[0]){const st=$('#mt-st');try{if(st)st.textContent='Preparando imagem…';mtNovo.fundo=await imgGrande(t.files[0]);const pv=$('#mt-pv');if(pv){pv.style.background=`center/cover url("${mtNovo.fundo}")`;pv.textContent=''}if(st)st.textContent='Imagem pronta. Clique em Salvar.'}catch(err){if(st)st.textContent=err.message||'Não foi possível abrir essa imagem.'}}});
 document.addEventListener('input',e=>{if(e.target.id==='mt-e'){const v=$('#mt-ev');if(v)v.textContent=e.target.value+'%'}if(e.target.id==='mt-c')document.querySelectorAll('.mtcor').forEach(b=>b.classList.remove('on'))});
 
+/* ================= MAPA DA SESSÃO ================= */
+const MP={};
+function mpReset(){mpUnsub();Object.assign(MP,{meta:null,img:null,toks:new Map(),imgs:{},vw:{x:0,y:0,z:1,ok:false},sel:null,regua:false,gradeAb:false,off:false,carreg:false,ptr:new Map(),drag:null,pan:null,pinch:null,rg:null,rgOut:{},lastPoll:0,lastMeta:0,rt:false,ch:null,cheio:false,selH:''})}
+const MP_DEF={w:1500,h:1050,grade:{on:true,cel:70,ox:0,oy:0,m:1.5,cor:'escura'}};
+const mpG=()=>({...MP_DEF.grade,...((MP.meta&&MP.meta.grade)||{})});
+const mpCel=()=>Math.max(5,+mpG().cel||70);
+const mpW=()=>(MP.meta&&+MP.meta.w)||MP_DEF.w,mpH=()=>(MP.meta&&+MP.meta.h)||MP_DEF.h;
+const mpPode=t=>!!(SES&&(SES.souMestre||t.dono===SBuser.id));
+const mpErrTab=e=>/sessao_mapa|sessao_tokens|relation|does not exist|schema cache/i.test((e&&e.message)||'');
+const okImg=u=>typeof u==='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';
+const mpFC={};
+function mpFicha(u){const m=sesMembros.find(x=>x.user_id===u);if(!m)return{};if(!m.ficha)return{m};const k=(m.ficha.updatedAt||0)+':'+(m.ficha.id||'');if(mpFC[u]&&mpFC[u].k===k)return mpFC[u];let f=null,c=null;try{f=norm(clone(m.ficha));c=calc(f)}catch(e){f=null}return mpFC[u]={k,m,f,c}}
+function mpInfo(t){const F_=t.membro?mpFicha(t.membro):{},f=F_.f,c=F_.c;
+ return{nome:t.nome||(f&&f.nome)||(F_.m&&F_.m.nick)||'Token',img:okImg(t.membro?(f&&f.foto)||MP.imgs[t.id]:MP.imgs[t.id]),cor:t.cor||(f&&temaCor(f))||'#b3263a',pv:f&&c?[Math.max(0,+f.pv.atual||0),c.pv]:null,ficha:!!f}}
+/* ---- realtime ---- */
+function mpSub(){mpUnsub();if(!SES||!SB||!SB.channel)return;try{const ch=SB.channel('mesa-'+SES.id,{config:{broadcast:{self:false}}});
+ ch.on('postgres_changes',{event:'*',schema:'public',table:'sessao_tokens',filter:'sessao=eq.'+SES.id},p=>{
+   if(p.eventType==='DELETE'){const id=(p.old||{}).id;if(id){MP.toks.delete(id);if(MP.sel===id)MP.sel=null}}
+   else{const t={...(p.new||{})};if(!t.id)return;if('img' in t){MP.imgs[t.id]=t.img||'';delete t.img}if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,{...(MP.toks.get(t.id)||{}),...t})}
+   mpToksRender()})
+  .on('broadcast',{event:'mv'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t||(MP.drag&&MP.drag.id===p.id))return;t.x=p.x;t.y=p.y;mpTokPos(t)})
+  .on('broadcast',{event:'rg'},({payload:p})=>{if(!p)return;MP.rgOut[p.u]=p.a?p:null;mpReguaRender()})
+  .on('broadcast',{event:'mapa'},()=>{MP.lastMeta=0;mpCarregaMeta()})
+  .subscribe(st=>{MP.rt=st==='SUBSCRIBED'});MP.ch=ch}catch(e){MP.ch=null;MP.rt=false}}
+function mpUnsub(){if(MP.ch){try{SB.removeChannel(MP.ch)}catch(e){}}MP.ch=null;MP.rt=false}
+function mpSend(ev,p){if(MP.ch&&MP.rt){try{MP.ch.send({type:'broadcast',event:ev,payload:p})}catch(e){}}}
+/* ---- dados ---- */
+async function mpCarregaMeta(){if(!SES||MP.off)return;if(MP.gradeAb&&SES.souMestre)return;let r;try{r=await SB.from('sessao_mapa').select('v,iv,w,h,grade').eq('sessao',SES.id).maybeSingle()}catch(e){return}
+ MP.lastMeta=Date.now();if(!SES)return;if(r.error){if(mpErrTab(r.error)){MP.off=true;if(view==='sessao'&&sesAba==='mapa')renderSessao()}return}
+ const d=r.data;if(!d){if(MP.meta&&!MP.meta.local){MP.meta=null;MP.img=null;mpRender()}return}
+ const mudouImg=!MP.meta||+MP.meta.iv!==+d.iv;if(MP.meta&&!MP.meta.local&&+MP.meta.v===+d.v&&!mudouImg)return;
+ if(mudouImg){if(+d.iv){try{const ri=await SB.from('sessao_mapa').select('img').eq('sessao',SES.id).maybeSingle();MP.img=okImg(ri.data&&ri.data.img)||null}catch(e){}}else MP.img=null;MP.vw.ok=false}
+ MP.meta={...d,grade:{...MP_DEF.grade,...(d.grade||{})}};mpRender()}
+async function mpCarregaToks(){if(!SES||MP.off)return;let r;try{r=await SB.from('sessao_tokens').select('id,sessao,dono,membro,nome,cor,x,y,tam,oculto').eq('sessao',SES.id)}catch(e){return}
+ MP.lastPoll=Date.now();if(!SES)return;if(r.error){if(mpErrTab(r.error)){MP.off=true;if(view==='sessao'&&sesAba==='mapa')renderSessao()}return}
+ const vis=new Set();(r.data||[]).forEach(t=>{vis.add(t.id);if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,{...(MP.toks.get(t.id)||{}),...t})});
+ [...MP.toks.keys()].forEach(id=>{if(!vis.has(id)){MP.toks.delete(id);if(MP.sel===id)MP.sel=null}});
+ const falta=[...MP.toks.values()].filter(t=>!(t.id in MP.imgs)).map(t=>t.id);
+ if(falta.length){try{const ri=await SB.from('sessao_tokens').select('id,img').in('id',falta);(ri.data||[]).forEach(x=>{MP.imgs[x.id]=x.img||''})}catch(e){}}
+ mpToksRender()}
+function mpTick(){if(!SES||MP.off||view!=='sessao'||sesAba!=='mapa')return;if(!MP.rt||Date.now()-MP.lastPoll>10000)mpCarregaToks();if(Date.now()-MP.lastMeta>(MP.rt?20000:6000))mpCarregaMeta()}
+/* ---- HTML ---- */
+function mapaAbaHTML(){if(MP.off)return'<div class="info" style="margin-top:12px">O mapa ainda não foi ativado no banco. Peça para quem cuida do Supabase rodar o arquivo <b>supabase_mapa.sql</b>.</div>';
+ const m=SES.souMestre,temMeu=[...MP.toks.values()].some(t=>t.membro===SBuser.id);
+ return`<div id="mapaWrap" class="${MP.cheio?'mpcheio':''}"><div class="mapabar">${m?'<button class="btn sm" data-a="mpmapa">🗺 Mapa</button><button class="btn sm'+(MP.gradeAb?' pri':'')+'" data-a="mpgrade" aria-pressed="'+MP.gradeAb+'">▦ Grade</button><button class="btn sm" data-a="mptoknovo">+ Token</button>':''}${temMeu?'':'<button class="btn sm" data-a="mpmeu">+ Meu token</button>'}<button class="btn sm${MP.regua?' pri':''}" data-a="mpregua" aria-pressed="${MP.regua}">📏 Régua</button><span style="flex:1"></span><button class="btn sm ghost" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom">−</button><button class="btn sm ghost" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom">+</button><button class="btn sm ghost" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button><button class="btn sm ghost" data-a="mptela" aria-label="${MP.cheio?'Sair da tela cheia':'Tela cheia'}" title="Tela cheia">${MP.cheio?'✕':'⛶'}</button></div>
+ <div id="mpGradeBox">${m&&MP.gradeAb?mpGradeBoxHTML():''}</div>
+ <div class="mapa${MP.regua?' regua':''}" id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom."><div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden><svg id="mapaGrade" aria-hidden="true"></svg><div id="mapaToks"></div><svg id="mapaRegua" aria-hidden="true"></svg></div><div class="mpdica" id="mpDica"></div></div>
+ <div id="mapaSel"></div></div>`}
+function mpGradeBoxHTML(){const g=mpG();return`<div class="card" style="margin:0 0 8px"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
+ <label class="row" style="gap:6px;cursor:pointer;margin:0"><input type="checkbox" data-mpg="on"${g.on?' checked':''} style="width:20px;min-height:20px"> Mostrar grade</label>
+ <div style="flex:2;min-width:180px"><label for="mpg-cel">Tamanho do quadrado: <b id="mpg-celv">${g.cel}</b> px</label><input id="mpg-cel" type="range" min="15" max="300" step="1" value="${g.cel}" data-mpg="cel" style="width:100%"></div>
+ <div style="flex:1;min-width:120px"><label for="mpg-ox">Mover grade →</label><input id="mpg-ox" type="range" min="0" max="${g.cel}" value="${g.ox}" data-mpg="ox" style="width:100%"></div>
+ <div style="flex:1;min-width:120px"><label for="mpg-oy">Mover grade ↓</label><input id="mpg-oy" type="range" min="0" max="${g.cel}" value="${g.oy}" data-mpg="oy" style="width:100%"></div>
+ <div><label for="mpg-m">Metros por quadrado</label><input id="mpg-m" type="number" step="0.5" min="0.5" value="${g.m}" data-mpg="m" style="width:90px"></div>
+ <div><label for="mpg-cor">Cor da grade</label><select id="mpg-cor" data-mpg="cor" style="width:auto"><option value="escura"${g.cor!=='clara'?' selected':''}>Escura</option><option value="clara"${g.cor==='clara'?' selected':''}>Clara</option></select></div>
+ <button class="btn sm pri" data-a="mpgsalva">Salvar grade</button></div>
+ <p class="mute" style="font-size:13px;margin:6px 0 0">Ajuste até as linhas baterem com os quadrados do mapa. Os jogadores veem a mudança quando você salvar.</p></div>`}
+/* ---- desenho ---- */
+function mpAplicaVista(){const mu=$('#mundo');if(mu)mu.style.transform=`translate(${MP.vw.x}px,${MP.vw.y}px) scale(${MP.vw.z})`;if(MP.rg||Object.values(MP.rgOut).some(Boolean))mpReguaRender()}
+function mpFit(){const mp=$('#mapa');if(!mp)return;const r=mp.getBoundingClientRect();if(!r.width||!r.height)return;const z=Math.min(r.width/mpW(),r.height/mpH());MP.vw={x:(r.width-mpW()*z)/2,y:(r.height-mpH()*z)/2,z,ok:true};mpAplicaVista()}
+function mpZoomEm(f,cx,cy){const z0=MP.vw.z,z=Math.max(.08,Math.min(6,z0*f));MP.vw.x=cx-(cx-MP.vw.x)*z/z0;MP.vw.y=cy-(cy-MP.vw.y)*z/z0;MP.vw.z=z;MP.vw.ok=true;mpAplicaVista()}
+function mpMundo(cx,cy){const r=$('#mapa').getBoundingClientRect();return{x:(cx-r.left-MP.vw.x)/MP.vw.z,y:(cy-r.top-MP.vw.y)/MP.vw.z}}
+function mpCentro(){const mp=$('#mapa');if(!mp)return{x:mpW()/2,y:mpH()/2};const r=mp.getBoundingClientRect();const c=mpMundo(r.left+r.width/2,r.top+r.height/2);return{x:Math.max(0,Math.min(mpW(),c.x)),y:Math.max(0,Math.min(mpH(),c.y))}}
+function mpRender(){const mp=$('#mapa');if(!mp)return;const w=mpW(),h=mpH(),mu=$('#mundo'),im=$('#mapaImg');mu.style.width=w+'px';mu.style.height=h+'px';
+ if(MP.img){if(im.getAttribute('src')!==MP.img)im.src=MP.img;im.hidden=false}else{im.removeAttribute('src');im.hidden=true}
+ mu.classList.toggle('branco',!MP.img);mpGradeRender();mpToksRender();mpReguaRender();if(!MP.vw.ok)mpFit();else mpAplicaVista();
+ const d=$('#mpDica');if(d){d.textContent=!MP.meta?(SES.souMestre?'Use 🗺 Mapa para escolher a imagem. Até lá, a mesa usa uma grade em branco.':'Grade em branco: o mestre ainda não escolheu um mapa.'):MP.regua?'Régua: arraste para medir. Todos da mesa veem a medida.':'';d.hidden=!d.textContent}}
+function mpGradeRender(){const s=$('#mapaGrade');if(!s)return;const g=mpG(),w=mpW(),h=mpH(),c=mpCel(),cor=g.cor==='clara'?'rgba(255,255,255,.6)':'rgba(0,0,0,.45)';s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ s.innerHTML=g.on?`<defs><pattern id="mpgp" width="${c}" height="${c}" patternUnits="userSpaceOnUse" x="${+g.ox||0}" y="${+g.oy||0}"><path d="M${c} 0H0V${c}" fill="none" stroke="${cor}" stroke-width="${Math.max(1,c/45)}"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#mpgp)"/>`:''}
+function mpToksRender(){const box=$('#mapaToks');if(!box){return}const cel=mpCel(),vivos=new Set();
+ MP.toks.forEach(t=>{if(t.oculto&&!SES.souMestre)return;vivos.add(t.id);let el=box.querySelector(`[data-tok="${CSS.escape(t.id)}"]`);const i=mpInfo(t),sz=(+t.tam||1)*cel;
+  if(!el){el=document.createElement('div');el.className='tok';el.dataset.tok=t.id;box.appendChild(el)}
+  const pct=i.pv?Math.max(0,Math.min(100,i.pv[0]/Math.max(1,i.pv[1])*100)):null,ini=(i.nome||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+  const html=`<div class="tkr" style="${pct!==null?`background:conic-gradient(${pct<=25?'#e5484d':pct<=50?'#e8a33d':'#2f9e6a'} ${pct}%,rgb(0 0 0/.55) 0)`:`background:${esc(i.cor)}`}"><div class="tki" style="${i.img?`background-image:url('${i.img}')`:`background:${esc(i.cor)}`}">${i.img?'':esc(ini)}</div></div><span class="tkn">${esc(i.nome)}${t.oculto?' (oculto)':''}</span>`;
+  if(el._h!==html){el.innerHTML=html;el._h=html}
+  el.style.width=el.style.height=sz+'px';el.style.fontSize=Math.max(9,cel*.2)+'px';el.classList.toggle('oc',!!t.oculto);el.classList.toggle('sel',MP.sel===t.id);el.classList.toggle('meu',mpPode(t));el.setAttribute('aria-label',i.nome);mpTokPos(t,el)});
+ box.querySelectorAll('.tok').forEach(el=>{if(!vivos.has(el.dataset.tok))el.remove()});mpSelRender()}
+function mpTokPos(t,el){el=el||document.querySelector(`#mapaToks [data-tok="${CSS.escape(t.id)}"]`);if(!el)return;const s=(+t.tam||1)*mpCel();el.style.transform=`translate(${t.x-s/2}px,${t.y-s/2}px)`}
+function mpSnap(t){const g=mpG();if(!g.on)return;const c=mpCel(),n=+t.tam||1,ox=+g.ox||0,oy=+g.oy||0,off=(n<1||Math.round(n)%2)?c/2:0;
+ t.x=ox+Math.round((t.x-ox-off)/c)*c+off;t.y=oy+Math.round((t.y-oy-off)/c)*c+off}
+function mpReguaRender(){const s=$('#mapaRegua');if(!s)return;const w=mpW(),h=mpH(),g=mpG(),c=mpCel(),z=MP.vw.z||1;s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const L=[];if(MP.rg)L.push({...MP.rg,eu:1});Object.values(MP.rgOut).forEach(x=>{if(x&&x.a&&x.b)L.push(x)});
+ s.innerHTML=L.map(r=>{const q=Math.round(Math.max(Math.abs(r.b.x-r.a.x),Math.abs(r.b.y-r.a.y))/c),m=String(Math.round(q*(+g.m||1.5)*10)/10).replace('.',','),fs=15/z,cor=r.eu?'#f5c542':'#7dd3fc';
+  return`<line x1="${r.a.x}" y1="${r.a.y}" x2="${r.b.x}" y2="${r.b.y}" stroke="${cor}" stroke-width="${3/z}" stroke-dasharray="${9/z} ${6/z}" stroke-linecap="round"/><circle cx="${r.a.x}" cy="${r.a.y}" r="${5/z}" fill="${cor}"/><circle cx="${r.b.x}" cy="${r.b.y}" r="${5/z}" fill="${cor}"/><text x="${r.b.x+12/z}" y="${r.b.y-12/z}" font-size="${fs}" fill="#fff" stroke="#000" stroke-width="${3.5/z}" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="800">${q} ${q===1?'quadrado':'quadrados'} · ${m} m${r.n&&!r.eu?' · '+esc(r.n):''}</text>`}).join('')}
+function mpSelRender(){const box=$('#mapaSel');if(!box)return;const t=MP.sel&&MP.toks.get(MP.sel);let h='';
+ if(t){const i=mpInfo(t),pode=mpPode(t),m=SES.souMestre;
+  h=`<div class="card" style="margin:10px 0 0"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:120px;overflow-wrap:anywhere">${esc(i.nome)}${t.oculto?' <span class="mute">(oculto dos jogadores)</span>':''}</b>${i.pv?`<span><b>PV</b> ${i.pv[0]}/${i.pv[1]}</span>`:''}
+  ${t.membro&&i.ficha?`<button class="btn sm" data-a="sesver" data-u="${esc(t.membro)}">Ver ficha</button>`:''}
+  ${pode?`<label class="mute" style="font-size:13px;margin:0">Tamanho <select data-mptam="${esc(t.id)}" style="width:auto;min-height:34px">${[[.5,'Miúdo'],[1,'Pequeno/Médio'],[2,'Grande'],[3,'Enorme'],[4,'Imenso']].map(([v,n])=>`<option value="${v}"${+t.tam===v?' selected':''}>${n}</option>`).join('')}</select></label>`:''}
+  ${m?`<button class="btn sm ghost" data-a="mpocul" data-v="${esc(t.id)}">${t.oculto?'Mostrar aos jogadores':'Ocultar dos jogadores'}</button>`:''}
+  ${pode?`<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(t.id)}" style="color:var(--acc)">Remover</button>`:''}<button class="x" data-a="mpdesel" aria-label="Fechar">×</button></div></div>`}
+ if(MP.selH!==h){box.innerHTML=h;MP.selH=h}}
+/* ---- interação ---- */
+function mpMontar(){const mp=$('#mapa');if(!mp||mp._ok)return;mp._ok=1;
+ mp.addEventListener('pointerdown',mpDown);mp.addEventListener('pointermove',mpMove);mp.addEventListener('pointerup',mpUp);mp.addEventListener('pointercancel',mpUp);
+ mp.addEventListener('wheel',e=>{e.preventDefault();const r=mp.getBoundingClientRect();mpZoomEm(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(!MP.vw.ok)mpFit()}).observe(mp);
+ mpRender();if(!MP.carreg){MP.carreg=true;MP.lastMeta=0;mpCarregaMeta();mpCarregaToks()}}
+function mpDown(e){if(e.button>0)return;const mp=$('#mapa');try{mp.setPointerCapture(e.pointerId)}catch(_){}MP.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
+ if(MP.ptr.size===2){if(MP.drag)mpDragFim(true);MP.pan=null;if(MP.rg){MP.rg=null;mpReguaRender()}const[a,b]=[...MP.ptr.values()];MP.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};return}
+ const tk=e.target.closest('.tok'),t=tk&&MP.toks.get(tk.dataset.tok);
+ if(MP.regua){const w=mpMundo(e.clientX,e.clientY);MP.rg={a:w,b:w};mpReguaRender();return}
+ if(t&&mpPode(t)){const w=mpMundo(e.clientX,e.clientY);MP.drag={id:t.id,dx:t.x-w.x,dy:t.y-w.y,x0:t.x,y0:t.y,moved:false,last:0};tk.classList.add('arr');return}
+ MP.tap=t?t.id:'';MP.pan={x:MP.vw.x,y:MP.vw.y,cx:e.clientX,cy:e.clientY}}
+function mpMove(e){const p=MP.ptr.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;const longe=Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>5;
+ if(MP.pinch&&MP.ptr.size===2){const[a,b]=[...MP.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=$('#mapa').getBoundingClientRect();if(MP.pinch.d>0)mpZoomEm(d/MP.pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);MP.pinch.d=d;return}
+ if(MP.drag){const t=MP.toks.get(MP.drag.id);if(!t)return;if(longe)MP.drag.moved=true;if(!MP.drag.moved)return;const w=mpMundo(e.clientX,e.clientY);t.x=w.x+MP.drag.dx;t.y=w.y+MP.drag.dy;mpTokPos(t);const n=Date.now();if(n-MP.drag.last>60){MP.drag.last=n;mpSend('mv',{id:t.id,x:t.x,y:t.y})}return}
+ if(MP.rg){MP.rg.b=mpMundo(e.clientX,e.clientY);mpReguaRender();const n=Date.now();if(!MP.rg.t||n-MP.rg.t>80){MP.rg.t=n;mpSend('rg',{u:SBuser.id,n:sesNick(),a:MP.rg.a,b:MP.rg.b})}return}
+ if(MP.pan){if(longe)MP.tap=null;MP.vw.x=MP.pan.x+e.clientX-MP.pan.cx;MP.vw.y=MP.pan.y+e.clientY-MP.pan.cy;MP.vw.ok=true;mpAplicaVista()}}
+function mpUp(e){const p=MP.ptr.get(e.pointerId);MP.ptr.delete(e.pointerId);if(MP.ptr.size<2)MP.pinch=null;
+ if(MP.drag){mpDragFim(e.type==='pointercancel');return}
+ if(MP.rg){MP.rg=null;mpReguaRender();mpSend('rg',{u:SBuser.id,a:null});return}
+ if(MP.pan){MP.pan=null;if(MP.tap!==null&&p&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<=5){MP.sel=MP.tap||null;mpToksRender()}MP.tap=null}}
+async function mpDragFim(cancel){const d=MP.drag;MP.drag=null;if(!d)return;const t=MP.toks.get(d.id);document.querySelectorAll('.tok.arr').forEach(x=>x.classList.remove('arr'));if(!t)return;
+ if(!d.moved){MP.sel=MP.sel===t.id?null:t.id;mpToksRender();return}
+ if(cancel){t.x=d.x0;t.y=d.y0;mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});return}
+ t.x=Math.max(0,Math.min(mpW(),t.x));t.y=Math.max(0,Math.min(mpH(),t.y));mpSnap(t);mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});
+ const r=await SB.from('sessao_tokens').update({x:t.x,y:t.y,atualizado:new Date().toISOString()}).eq('id',t.id);if(r&&r.error){sesAvisoTxt('Não foi possível mover o token: '+r.error.message);mpCarregaToks()}}
+/* ---- criar / salvar ---- */
+async function mpNovoTok(o,n){const c=mpCentro(),cel=mpCel(),rows=[];for(let i=0;i<(n||1);i++){const t={id:uid(),sessao:SES.id,dono:o.dono||null,membro:o.membro||null,nome:o.nome||null,cor:o.cor||null,img:o.img||null,x:c.x+i*cel*(+o.tam||1),y:c.y,tam:+o.tam||1,oculto:!!o.oculto};if(n>1&&o.nome)t.nome=o.nome+' '+(i+1);mpSnap(t);rows.push(t)}
+ const r=await SB.from('sessao_tokens').insert(rows);if(r&&r.error){if(mpErrTab(r.error)){MP.off=true;renderSessao()}else sesAvisoTxt('Não foi possível criar o token: '+r.error.message);return false}
+ rows.forEach(t=>{MP.imgs[t.id]=t.img||'';const x={...t};delete x.img;MP.toks.set(t.id,x)});mpToksRender();renderSessaoBar();return true}
+function renderSessaoBar(){if(view==='sessao'&&sesAba==='mapa'&&$('.mapabar')){const tmp=document.createElement('div');tmp.innerHTML=mapaAbaHTML();const nb=tmp.querySelector('.mapabar');if(nb)$('.mapabar').replaceWith(nb)}}
+async function mpSalvaMapa(img){const now=Date.now(),g=mpG();let w=MP_DEF.w,h=MP_DEF.h;
+ if(img){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Imagem inválida'));i.src=img});w=im.naturalWidth;h=im.naturalHeight}
+ const o={sessao:SES.id,img:img||null,w,h,grade:g,v:now,iv:img?now:0};const r=await SB.from('sessao_mapa').upsert(o);if(r&&r.error)throw r.error;
+ MP.meta={v:now,iv:o.iv,w,h,grade:g};MP.img=img||null;MP.vw.ok=false;mpRender();mpSend('mapa',{})}
+function mpMapaModalHTML(){return`<h3>Mapa da sessão</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Os tokens continuam onde estão. Depois ajuste a grade em <b>▦ Grade</b>.</p>
+ <label class="btn pri" style="cursor:pointer;width:100%">Enviar imagem do mapa<input type="file" id="mp-f" accept="image/*" hidden></label>
+ ${sesImgs.length?`<label style="margin-top:12px">Ou use uma imagem já enviada na sessão</label><div class="imggrid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:6px;max-height:260px;overflow:auto">${sesImgs.map(x=>`<button class="imgcard" data-a="mpdaimg" data-v="${x.id}"><img src="${okImg(x.mini)}" alt="${esc(x.legenda||'Imagem')}"></button>`).join('')}</div>`:''}
+ <button class="btn ghost" data-a="mpbranco" style="width:100%;margin-top:12px">Usar grade em branco</button>
+ <p class="mute" id="mp-st" style="font-size:13px;margin:8px 0 0"></p>
+ <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`}
+function mpTokModalHTML(){const sem=sesMembros.filter(m=>![...MP.toks.values()].some(t=>t.membro===m.user_id));
+ return`<h3>Novo token</h3>${sem.length?`<label>Personagens da mesa</label><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${sem.map(m=>`<button class="btn sm" data-a="mpaddmembro" data-u="${esc(m.user_id)}">${esc((m.ficha&&m.ficha.nome)||m.nick||'Jogador')}</button>`).join('')}</div>`:''}
+ <label style="margin-top:4px">Criatura ou objeto</label>
+ <div class="mini"><div><label for="tk-n">Nome</label><input id="tk-n" placeholder="Ex.: Goblin, Baú, Dragão"></div><div><label for="tk-q">Quantidade</label><input id="tk-q" type="number" min="1" max="20" value="1" inputmode="numeric"></div><div><label for="tk-t">Tamanho</label><select id="tk-t">${[[.5,'Miúdo'],[1,'Pequeno/Médio'],[2,'Grande'],[3,'Enorme'],[4,'Imenso']].map(([v,n])=>`<option value="${v}"${v===1?' selected':''}>${n}</option>`).join('')}</select></div></div>
+ <label style="margin-top:8px">Cor</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${CORES_MESA.map((c,i)=>`<button class="mtcor${i===0?' on':''}" data-a="tkcor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<input type="color" id="tk-c" value="${CORES_MESA[0]}" aria-label="Outra cor" style="width:44px;height:36px;padding:2px;min-height:36px"></div>
+ <div class="row" style="gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">Imagem (opcional)<input type="file" id="tk-f" accept="image/*" hidden></label><span class="mute" id="tk-fs" style="font-size:13px"></span></div>
+ <label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0"><input type="checkbox" id="tk-o" style="width:20px;min-height:20px"> Ocultar dos jogadores (só você vê)</label>
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mptokcria">Colocar no mapa</button></div>`}
+let tkImg=null;
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.mpg;if(!k||!SES||!SES.souMestre)return;
+ if(!MP.meta)MP.meta={w:MP_DEF.w,h:MP_DEF.h,grade:{...MP_DEF.grade},v:0,iv:0,local:true};const g=MP.meta.grade=mpG();
+ if(k==='on')g.on=e.target.checked;else if(k==='cor')g.cor=e.target.value;else g[k]=Math.max(0,+e.target.value||0);
+ if(k==='cel'){g.cel=Math.max(15,g.cel);const v=$('#mpg-celv');if(v)v.textContent=g.cel;['ox','oy'].forEach(q=>{const el=$('#mpg-'+q);if(el){el.max=g.cel;if(g[q]>g.cel){g[q]=0;el.value=0}}})}
+ mpGradeRender();mpToksRender()});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='mp-f'&&t.files&&t.files[0]){const st=$('#mp-st');try{if(st)st.textContent='Preparando o mapa…';let u=await imgComprime(t.files[0],2400,.82);if(u.length>3300000)u=await imgComprime(t.files[0],1800,.72);if(u.length>3300000)u=await imgComprime(t.files[0],1400,.65);if(st)st.textContent='Enviando…';await mpSalvaMapa(u);closeModal()}catch(err){if(st)st.textContent='Não foi possível usar essa imagem. '+((err&&err.message)||'')}}
+ if(t.id==='tk-f'&&t.files&&t.files[0]){try{tkImg=await imgComprime(t.files[0],160,.8);const s=$('#tk-fs');if(s)s.textContent='Imagem pronta.'}catch(err){const s=$('#tk-fs');if(s)s.textContent='Não foi possível abrir essa imagem.'}}
+ if(t.dataset&&t.dataset.mptam){const tk=MP.toks.get(t.dataset.mptam);if(!tk)return;tk.tam=+t.value||1;mpSnap(tk);mpToksRender();const r=await SB.from('sessao_tokens').update({tam:tk.tam,x:tk.x,y:tk.y}).eq('id',tk.id);if(r&&r.error)sesAvisoTxt('Não foi possível mudar o tamanho: '+r.error.message)}});
+
+mpReset();
 /* ---------- chat da sessão ---------- */
 async function sesPuxaChat(ini){if(!SES||sesChatOff)return;const q=SB.from('sessao_chat').select('*').eq('sessao',SES.id);
  let r;try{r=ini?await q.order('id',{ascending:false}).limit(60):await q.gt('id',sesChatLast).order('id',{ascending:true}).limit(60)}catch(e){return}
@@ -5190,6 +5362,26 @@ const act={
  async sesfim(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para encerrar';return}if(!SES)return;await SB.from('sessoes').delete().eq('id',SES.id);sesFechaLocal();renderSessao()},
  async sesrm(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar remoção';return}await SB.from('sessao_membros').delete().eq('sessao',SES.id).eq('user_id',b.dataset.u);sesPuxaMembros()},
  async seslimpa(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para limpar';return}await SB.from('sessao_rolagens').delete().eq('sessao',SES.id);sesRol=[];renderSessao()},
+ mpregua(){MP.regua=!MP.regua;MP.rg=null;const b=$('[data-a=mpregua]');if(b){b.classList.toggle('pri',MP.regua);b.setAttribute('aria-pressed',MP.regua)}const mp=$('#mapa');if(mp)mp.classList.toggle('regua',MP.regua);mpRender()},
+ mpzoom(b){const mp=$('#mapa');if(!mp)return;const r=mp.getBoundingClientRect();mpZoomEm(+b.dataset.v>0?1.25:.8,r.width/2,r.height/2)},
+ mpfit(){mpFit()},
+ mptela(){MP.cheio=!MP.cheio;const w=$('#mapaWrap');if(w)w.classList.toggle('mpcheio',MP.cheio);document.body.classList.toggle('semrolar',MP.cheio);renderSessaoBar();MP.vw.ok=false;setTimeout(mpFit,30)},
+ mpgrade(){MP.gradeAb=!MP.gradeAb;const bx=$('#mpGradeBox');if(bx)bx.innerHTML=MP.gradeAb?mpGradeBoxHTML():'';renderSessaoBar();if(!MP.gradeAb){MP.lastMeta=0;mpCarregaMeta()}},
+ async mpgsalva(b){if(!SES)return;const now=Date.now(),g=mpG();let r;b.disabled=true;
+  if(MP.meta&&!MP.meta.local)r=await SB.from('sessao_mapa').update({grade:g,v:now}).eq('sessao',SES.id);else r=await SB.from('sessao_mapa').upsert({sessao:SES.id,img:null,w:mpW(),h:mpH(),grade:g,v:now,iv:0});
+  b.disabled=false;if(r&&r.error){sesAvisoTxt('Não foi possível salvar a grade: '+r.error.message);return}
+  MP.meta={...(MP.meta||{}),grade:g,v:now,iv:(MP.meta&&MP.meta.iv)||0,w:mpW(),h:mpH()};delete MP.meta.local;MP.gradeAb=false;$('#mpGradeBox').innerHTML='';renderSessaoBar();mpSend('mapa',{});show({label:'Grade',total:'✓',det:'Grade salva para toda a mesa.'})},
+ mpmapa(){modal(mpMapaModalHTML())},
+ async mpbranco(){try{await mpSalvaMapa(null);closeModal()}catch(e){const st=$('#mp-st');if(st)st.textContent='Não foi possível salvar: '+(e.message||e)}},
+ async mpdaimg(b){const st=$('#mp-st'),id=+b.dataset.v;try{if(st)st.textContent='Carregando imagem…';let u=imgCache[id];if(!u){const r=await SB.from('sessao_imagens').select('img').eq('id',id).maybeSingle();if(r.error||!r.data)throw r.error||new Error('não encontrada');u=imgCache[id]=r.data.img}await mpSalvaMapa(okImg(u));closeModal()}catch(e){if(st)st.textContent='Não foi possível usar essa imagem. '+((e&&e.message)||'')}},
+ async mptoknovo(){tkImg=null;await sesPuxaMembros();if(SES)modal(mpTokModalHTML())},
+ tkcor(b){$('#tk-c').value=b.dataset.v;document.querySelectorAll('.mtcor').forEach(x=>x.classList.toggle('on',x===b))},
+ async mptokcria(b){const n=$('#tk-n').value.trim().slice(0,40)||'Criatura',q=Math.max(1,Math.min(20,+$('#tk-q').value||1));b.disabled=true;if(await mpNovoTok({dono:SBuser.id,nome:n,cor:$('#tk-c').value,img:tkImg,tam:+$('#tk-t').value||1,oculto:$('#tk-o').checked},q))closeModal();else b.disabled=false},
+ async mpaddmembro(b){const u=b.dataset.u;b.disabled=true;if(await mpNovoTok({dono:u,membro:u}))closeModal();else b.disabled=false},
+ async mpmeu(){if(!SES)return;await mpNovoTok({dono:SBuser.id,membro:SBuser.id})},
+ mpdesel(){MP.sel=null;mpToksRender()},
+ async mpocul(b){const t=MP.toks.get(b.dataset.v);if(!t)return;const v=!t.oculto;const r=await SB.from('sessao_tokens').update({oculto:v}).eq('id',t.id);if(r&&r.error){sesAvisoTxt('Não foi possível: '+r.error.message);return}t.oculto=v;mpToksRender()},
+ async mptokrm(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para remover';return}const id=b.dataset.v;const r=await SB.from('sessao_tokens').delete().eq('id',id);if(r&&r.error){sesAvisoTxt('Não foi possível remover: '+r.error.message);return}MP.toks.delete(id);MP.sel=null;mpToksRender();renderSessaoBar()},
  sesaba(b){sesAba=b.dataset.v;if(sesAba==='imagens')sesImgNovas=0;renderSessao()},
  mesaperso(){if(!SES)return;if(SES.semTema){modal('<h3>Personalizar mesa</h3><p>Para personalizar a mesa, rode antes o arquivo <b>supabase_mesa.sql</b> no Supabase.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Ok</button></div>');return}mtNovo={};modal(mesaModalHTML())},
  mtcor(b){$('#mt-c').value=b.dataset.v;document.querySelectorAll('.mtcor').forEach(x=>x.classList.toggle('on',x===b))},
