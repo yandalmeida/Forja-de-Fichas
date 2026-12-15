@@ -87,8 +87,25 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:28px 0 8px}
 .hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
 .hero p{font-size:17px;max-width:46ch;color:var(--mute)}
-.d20big{width:100%;max-width:400px;justify-self:center;color:var(--acc);filter:drop-shadow(0 18px 30px rgb(0 0 0/.25))}
-@media(max-width:720px){.hero{grid-template-columns:1fr}.d20big{max-width:200px;order:-1}}
+.d20wrap{justify-self:center;width:100%;max-width:400px;perspective:900px}
+.d20big{width:100%;display:block;color:var(--acc);filter:drop-shadow(0 18px 30px rgb(0 0 0/.28));transform-style:preserve-3d;will-change:transform;transition:filter .3s}
+.d20float{animation:d20f 6s ease-in-out infinite}
+@keyframes d20f{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.hero .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700;margin:0 0 10px}
+.hero h1 span{display:inline-block}
+.hero .lead{margin:16px 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn.big{min-height:52px;padding:0 24px;font-size:16px;border-radius:12px}
+.atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;max-width:560px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.atalhos>*{display:flex;gap:10px;align-items:center;padding:12px 14px;text-decoration:none;color:inherit;background:none;border:0;border-left:1px solid var(--line);font:inherit;text-align:left;cursor:pointer;min-height:60px;transition:background .2s}
+.atalhos>:first-child{border-left:0}
+.atalhos>*:hover,.atalhos>*:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.atalhos .ic{font-size:20px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--acc) 16%,transparent);flex:none}
+.atalhos b{display:block;font-size:15px}.atalhos small{display:block;color:var(--mute);font-size:12px;line-height:1.2}
+.entrada .rv,.entrada~.sect.rv{animation:rv .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*110ms + 80ms)}
+.entrada~.list>*{animation:rv .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 760ms)}
+@keyframes rv{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.d20wrap{max-width:200px;order:-1}.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}.atalhos small{display:none}.cta .btn{flex:1;padding:0 12px;white-space:nowrap}}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:20px 0}
 .fc{text-align:left;cursor:pointer;display:grid;gap:6px;position:relative;border-left:5px solid var(--acc)}
 .fc h3{font-size:21px}
@@ -98,23 +115,33 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .sect h2{font-size:24px}
 </style>
 <main id="v-inicio" class="wrap" hidden>
-<section class="hero">
-<div>
-<h1>Seu personagem, pronto para a mesa.</h1>
-<p>Crie fichas de D&amp;D 2024 passo a passo. Modificadores, perícias, CA, PV e magias se preenchem sozinhos, e qualquer valor da ficha vira uma rolagem com um toque.</p>
-<div class="row"><button class="btn pri" data-a="nova">+ Nova ficha</button><button class="btn" data-a="exemplo">Ficha de exemplo</button><button class="btn ghost" data-a="importar">Importar</button><a class="btn ghost" href="#sessao">🎲 Sessão</a><a class="btn ghost" href="#oficina">Oficina de Homebrew</a></div>
+<section class="hero entrada" id="hero">
+<div class="herotx">
+<p class="eyebrow rv" style="--d:0">D&amp;D 2024 · 5e 2014 · Homebrew</p>
+<h1><span class="rv" style="--d:1">Seu personagem,</span> <span class="rv" style="--d:2">pronto para a mesa.</span></h1>
+<p class="lead rv" style="--d:3">Crie fichas de D&amp;D passo a passo. Modificadores, perícias, CA, PV e magias se preenchem sozinhos, e qualquer valor da ficha vira uma rolagem com um toque.</p>
+<div class="cta rv" style="--d:4"><button class="btn pri big" data-a="nova">+ Nova ficha</button><button class="btn big" data-a="exemplo">Ficha de exemplo</button></div>
+<nav class="atalhos rv" style="--d:5" aria-label="Mais opções">
+ <a href="#sessao"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessão</b><small>Jogue com a mesa</small></span></a>
+ <a href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Crie homebrew</small></span></a>
+ <button data-a="importar"><span class="ic" aria-hidden="true">⇪</span><span><b>Importar</b><small>Abrir arquivo</small></span></button>
+</nav>
 </div>
-<svg class="d20big" viewBox="0 0 200 200" aria-hidden="true">
-<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient></defs>
+<div class="d20wrap rv" style="--d:2" id="d20wrap">
+<svg class="d20big" id="d20big" viewBox="0 0 200 200" aria-hidden="true">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient>
+<radialGradient id="glare" cx="40%" cy="30%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
 <path d="M100 8 182 55v90l-82 47-82-47V55Z" fill="url(#g1)"/>
 <path d="M100 8 55 78h90Z" fill="#fff" fill-opacity=".22"/>
 <path d="M55 78 100 192l45-114Z" fill="#000" fill-opacity=".12"/>
 <path d="M18 55 55 78 18 145Zm164 0-37 23 37 67Z" fill="#000" fill-opacity=".22"/>
+<path d="M100 8 182 55v90l-82 47-82-47V55Z" fill="url(#glare)"/>
 <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round"><path d="M100 8 182 55v90l-82 47-82-47V55Z"/><path d="M100 8 55 78h90Zm-45 70 45 114 45-114M18 55l37 23-37 67m164-90-37 23 37 67"/></g>
 <text x="100" y="66" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="34" fill="#fff">20</text>
 </svg>
+</div>
 </section>
-<div class="sect"><h2>Suas fichas</h2><span class="mute" id="nfichas"></span></div>
+<div class="sect rv" style="--d:6"><h2>Suas fichas</h2><span class="mute" id="nfichas"></span></div>
 <div class="list" id="lista"></div>
 </main>
 
@@ -240,7 +267,20 @@ button.stat{width:100%}
 .hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
 .hist b{font-family:var(--ff);font-size:18px}
 .hist small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+#chatFab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:24px;z-index:55;box-shadow:0 8px 24px rgb(0 0 0/.3);cursor:pointer}
+#chatFab span{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+#chatDock{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;z-index:56;box-shadow:0 16px 40px rgb(0 0 0/.35)}
+#chatDock .clist{max-height:min(46vh,380px)}
+.chatbox .clist{max-height:420px;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:4px 2px;overscroll-behavior:contain}
+.cmsg{max-width:85%;align-self:flex-start;margin-top:8px}.cmsg.seq{margin-top:2px}.cmsg.eu{align-self:flex-end;text-align:right}
+.cmsg .cq{font-size:12px;color:var(--mute);margin:0 4px 2px}.cmsg .cq b{color:var(--ink)}.cmsg .cq span{font-style:italic}.cmsg time{opacity:.75}
+.cmsg .cb{display:inline-block;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 11px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.cmsg.eu .cb{background:color-mix(in srgb,var(--acc) 22%,var(--panel));border-color:transparent;border-radius:14px 14px 4px 14px}
+.chatf{display:flex;gap:8px;margin-top:10px}.chatf input{flex:1;min-width:0}
+body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
+@media(max-width:720px){.sescols{grid-template-columns:1fr}}
 #sesAv{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:min(360px,calc(100vw - 110px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--sup);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translateY(160%);opacity:0;transition:transform .25s,opacity .25s;z-index:60;pointer-events:none;overflow-wrap:anywhere}#sesAv.show{transform:none;opacity:1}
+.sesmesa .st{display:flex;gap:12px;flex-wrap:wrap;font-weight:700}
 .sesfeed>div{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.sesfeed>div:first-child{border-top:0}.sesfeed b.tot{font-family:var(--ff);font-size:22px;min-width:44px;text-align:right}.sesmesa{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:50;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px;min-width:260px;max-width:calc(100vw - 32px);box-shadow:0 18px 40px rgb(0 0 0/.4);transition:.2s;text-align:center;border-top:5px solid var(--acc)}
 .toast .tclose{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--mute);font-size:16px;cursor:pointer}.toast .tclose:hover{background:var(--line);color:var(--ink)}
@@ -3459,7 +3499,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.15-g';let lgModo='entrar';
+const APP_VER='2026.12.15-h';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -3855,15 +3895,16 @@ $('#exprf').addEventListener('submit',e=>{e.preventDefault();const v=$('#expr').
 
 
 /* ================= SESSÃO (mesa compartilhada) ================= */
+let sesChat=[],sesChatLast=0,sesChatOff=false,sesNaoLidas=0,chatAberto=false;
 let SES=null,sesMembros=[],sesRol=[],sesLast=0,sesIv=null,sesTM=0,sesSecreto=false,sesCodIn='',sesMsg='';
 const SES_K='forja.sessao';
 const sesNick=()=>nickDe(SBuser)||String((SBuser&&SBuser.email)||'Jogador').split('@')[0];
 const sesLink=id=>location.origin+location.pathname+'#sessao/'+id;
 function sesCodigo(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let i=0;i<6;i++)x+=a[rnd(a.length)-1];return x}
-function sesFechaLocal(){SES=null;sesMembros=[];sesRol=[];sesLast=0;clearInterval(sesIv);sesIv=null;try{localStorage.removeItem(SES_K)}catch(e){}}
+function sesFechaLocal(){SES=null;sesMembros=[];sesRol=[];sesLast=0;sesChat=[];sesChatLast=0;sesNaoLidas=0;chatAberto=false;setTimeout(sesDock);clearInterval(sesIv);sesIv=null;try{localStorage.removeItem(SES_K)}catch(e){}}
 async function sesAbrir(id){try{const r=await SB.from('sessoes').select('id,nome,mestre').eq('id',id).maybeSingle();if(r.error||!r.data)throw 0;
-  SES={...r.data,souMestre:r.data.mestre===SBuser.id};try{localStorage.setItem(SES_K,SES.id)}catch(e){}sesRol=[];sesLast=0;await sesPuxaMembros();if(!SES)return false;await sesPuxaRol(true);
-  clearInterval(sesIv);sesIv=setInterval(()=>{if(!SES||document.hidden)return;sesPuxaRol();if(Date.now()-sesTM>15000)sesPuxaMembros()},3000);return true}
+  SES={...r.data,souMestre:r.data.mestre===SBuser.id};try{localStorage.setItem(SES_K,SES.id)}catch(e){}sesRol=[];sesLast=0;await sesPuxaMembros();if(!SES)return false;await sesPuxaRol(true);sesChat=[];sesChatLast=0;sesChatOff=false;await sesPuxaChat(true);sesDock();
+  clearInterval(sesIv);sesIv=setInterval(()=>{if(!SES||document.hidden)return;sesPuxaRol();sesPuxaChat();if(Date.now()-sesTM>15000)sesPuxaMembros()},3000);return true}
  catch(e){sesFechaLocal();return false}}
 async function sesPuxaRol(ini){if(!SES)return;const q=SB.from('sessao_rolagens').select('*').eq('sessao',SES.id);
  let r;try{r=ini?await q.order('id',{ascending:false}).limit(40):await q.gt('id',sesLast).order('id',{ascending:true}).limit(50)}catch(e){return}
@@ -3905,10 +3946,37 @@ function renderSessao(soft){const el=$('#v-sessao');
  el.innerHTML=topo+`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código: <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre?' · você é o mestre':''}</p></div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button><button class="btn sm ghost" data-a="sessair">Sair</button>${SES.souMestre?'<button class="btn sm ghost" data-a="sesfim" style="color:var(--acc)">Encerrar</button>':''}</div></div>
   <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label><select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>${minhas.map(f=>`<option value="${esc(f.id)}"${f.id===eu.ficha_id?' selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div></div></div>
  <h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
- <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>${SES.souMestre?'<button class="btn sm ghost" data-a="seslimpa">Limpar</button>':''}</div>
+ <div class="cols sescols" style="margin-top:16px;align-items:start"><div class="card" style="margin:0"><h3 style="margin:0 0 8px">Chat</h3>${chatBoxHTML('sesChatL')}</div>
+ <div class="card" style="margin:0"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>${SES.souMestre?'<button class="btn sm ghost" data-a="seslimpa">Limpar</button>':''}</div>
   <label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" data-a="sessec"${sesSecreto?' checked':''} style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>
   <p class="mute" style="font-size:13px;margin:0 0 8px">Role pela sua ficha ou pela bandeja de dados: tudo aparece aqui e para a mesa. Atualiza a cada poucos segundos.</p>
-  <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div>`}
+  <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div></div>`;const cl=$('#sesChatL');if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.ini='1'}sesNaoLidas=0}
+
+/* ---------- chat da sessão ---------- */
+async function sesPuxaChat(ini){if(!SES||sesChatOff)return;const q=SB.from('sessao_chat').select('*').eq('sessao',SES.id);
+ let r;try{r=ini?await q.order('id',{ascending:false}).limit(60):await q.gt('id',sesChatLast).order('id',{ascending:true}).limit(60)}catch(e){return}
+ if(!r||!SES)return;if(r.error){if(/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message||'')){sesChatOff=true;chatRender()}return}
+ const L=(r.data||[]).filter(x=>+x.id>sesChatLast).sort((a,b)=>a.id-b.id);if(!L.length)return;
+ L.forEach(x=>{sesChatLast=Math.max(sesChatLast,+x.id);sesChat.push(x)});sesChat=sesChat.slice(-150);
+ if(!ini){const out=L.filter(x=>x.user_id!==SBuser.id);if(out.length&&view!=='sessao'&&!chatAberto){sesNaoLidas+=out.length;const m=out[out.length-1];const el=sesAvisoEl();el.innerHTML=`💬 <b>${esc(m.nick||'Jogador')}</b>: ${esc(String(m.texto).slice(0,140))}`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',6000)}}
+ chatRender()}
+function chatMsgsHTML(){if(sesChatOff)return'<p class="mute" style="margin:0;font-size:14px">O chat ainda não foi ativado no banco. Peça para quem cuida do Supabase rodar o arquivo <b>supabase_chat.sql</b>.</p>';
+ if(!sesChat.length)return'<p class="mute" style="margin:0;font-size:14px">Nenhuma mensagem ainda. Diga oi para a mesa!</p>';
+ let ant='';return sesChat.map(x=>{const eu=x.user_id===SBuser.id,mesmo=ant===x.user_id;ant=x.user_id;const mestre=SES&&x.user_id===SES.mestre;
+  return`<div class="cmsg${eu?' eu':''}${mesmo?' seq':''}">${mesmo?'':`<div class="cq"><b>${mestre?'👑 ':''}${esc(x.nick||'Jogador')}</b>${x.personagem?` <span>${esc(x.personagem)}</span>`:''} <time>${sesHora(x.criada)}</time></div>`}<div class="cb">${esc(x.texto)}</div></div>`}).join('')}
+function chatBoxHTML(id){return`<div class="chatbox"><div class="clist" id="${id}" aria-live="polite">${chatMsgsHTML()}</div>${sesChatOff?'':`<form class="chatf" autocomplete="off"><input name="m" maxlength="1000" placeholder="Mensagem para a mesa…" aria-label="Mensagem para a mesa"><button class="btn pri" type="submit">Enviar</button></form>`}</div>`}
+function chatRender(){['sesChatL','dockChatL'].forEach(id=>{const el=$('#'+id);if(!el)return;const perto=el.scrollHeight-el.scrollTop-el.clientHeight<80;el.innerHTML=chatMsgsHTML();if(perto||el.dataset.ini!=='1'){el.scrollTop=el.scrollHeight;el.dataset.ini='1'}});sesDock()}
+async function chatEnvia(txt){txt=String(txt||'').trim().slice(0,1000);if(!txt||!SES||sesChatOff)return;const mf=(sesMembros.find(m=>m.user_id===SBuser.id)||{}).ficha_id;
+ const r=await SB.from('sessao_chat').insert({sessao:SES.id,user_id:SBuser.id,nick:sesNick(),personagem:(fichas[mf]&&fichas[mf].nome)||'',texto:txt});
+ if(r&&r.error){if(/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message||'')){sesChatOff=true;chatRender()}else sesAvisoTxt('Mensagem não enviada: '+r.error.message);return}sesPuxaChat()}
+function sesDock(){let fab=$('#chatFab'),dock=$('#chatDock');const on=!!(SES&&SBuser&&view!=='sessao');
+ if(!on){if(fab)fab.hidden=true;if(dock)dock.hidden=true;document.body.classList.remove('comchat');return}
+ if(!fab){fab=document.createElement('button');fab.id='chatFab';fab.dataset.a='chatdock';document.body.appendChild(fab)}
+ document.body.classList.add('comchat');fab.hidden=false;fab.setAttribute('aria-label','Chat da sessão'+(sesNaoLidas?`, ${sesNaoLidas} novas`:''));fab.innerHTML=`💬${sesNaoLidas?`<span>${sesNaoLidas>9?'9+':sesNaoLidas}</span>`:''}`;
+ if(!chatAberto){if(dock)dock.hidden=true;return}
+ if(!dock){dock=document.createElement('section');dock.id='chatDock';dock.setAttribute('aria-label','Chat da sessão');document.body.appendChild(dock)}
+ if(dock.hidden||!dock.dataset.s||dock.dataset.s!==SES.id){dock.dataset.s=SES.id;dock.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="min-width:0;overflow-wrap:anywhere">💬 ${esc(SES.nome)}</b><button class="x" data-a="chatdock" aria-label="Fechar chat">×</button></div>${chatBoxHTML('dockChatL')}`;dock.hidden=false;const l=$('#dockChatL');if(l){l.scrollTop=l.scrollHeight;l.dataset.ini='1'}}}
+document.addEventListener('submit',e=>{const f=e.target.closest('.chatf');if(!f)return;e.preventDefault();const i=f.querySelector('input');const t=i.value;i.value='';chatEnvia(t);i.focus()});
 async function verMembro(u){if(!SES||!SB){location.hash='sessao';return}
  const m=sesMembros.find(x=>x.user_id===u)||{};if(u===SBuser.id&&m.ficha_id&&fichas[m.ficha_id]){openFicha(m.ficha_id);return}
  view='ficha';['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
@@ -3930,10 +3998,26 @@ function route(){
  view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina','sessao'].includes(h)?h:'inicio';
  ['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
  if(view!=='ficha')aplicaTema(null);
+ sesDock();
  if(view==='inicio')renderHome();else if(view==='nova')renderWz();else if(view==='oficina')renderOficina();else if(view==='sessao')renderSessao();else renderFicha();
  scrollTo(0,0);
 }
 addEventListener('hashchange',route);
+/* ================= D20 que acompanha o cursor ================= */
+(function(){const w=$('#d20wrap'),d=$('#d20big'),hero=$('#hero');if(!w||!d)return;const g=d.querySelector('#glare');
+ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ setTimeout(()=>{hero.classList.remove('entrada');document.querySelectorAll('#lista>*').forEach(e=>e.style.removeProperty('--i'))},2200);
+ if(calmo)return;d.classList.add('d20float');
+ let tx=0,ty=0,x=0,y=0,raf=0;const MAX=18;
+ const passo=()=>{x+=(tx-x)*.08;y+=(ty-y)*.08;d.style.transform=`rotateX(${(-y*MAX).toFixed(2)}deg) rotateY(${(x*MAX).toFixed(2)}deg)`;
+  if(g){g.setAttribute('cx',(50-x*30).toFixed(1)+'%');g.setAttribute('cy',(40-y*30).toFixed(1)+'%')}
+  if(Math.abs(tx-x)>.001||Math.abs(ty-y)>.001)raf=requestAnimationFrame(passo);else raf=0};
+ const alvo=(cx,cy)=>{if(view!=='inicio')return;const r=d.getBoundingClientRect();if(!r.width)return;const ox=r.left+r.width/2,oy=r.top+r.height/2;
+  tx=Math.max(-1,Math.min(1,(cx-ox)/(innerWidth/2)));ty=Math.max(-1,Math.min(1,(cy-oy)/(innerHeight/2)));if(!raf)raf=requestAnimationFrame(passo)};
+ addEventListener('pointermove',e=>alvo(e.clientX,e.clientY),{passive:true});
+ document.addEventListener('pointerleave',()=>{tx=0;ty=0;if(!raf)raf=requestAnimationFrame(passo)});
+})();
+
 
 /* ================= INÍCIO ================= */
 const subOpts=(cl,sel,f)=>`<option value="">— escolher —</option>`+Object.entries(R.SUB[cl]||{}).filter(([k,v])=>okPk(f,v)||k===sel).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n+pkTag(v))}</option>`).join('')+`<option value="custom"${sel==='custom'?' selected':''}>Outra / homebrew…</option>`;
@@ -3942,6 +4026,7 @@ const classLine=f=>f.classes.map(c=>`${CL[c.c].n} ${c.n}`).join(' · ');
 function renderHome(){
  const todas=Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID),meu=f=>ME?f.dono===ME:!f.dono,fora=ME&&nuvemOk?todas.filter(f=>!f.dono):[];
  const l=todas.filter(meu).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ setTimeout(()=>document.querySelectorAll('#lista>*').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,8))));
  $('#nfichas').textContent=l.length?l.length+(l.length>1?' personagens':' personagem'):'';
  $('#lista').innerHTML=l.length?l.map(f=>{const c=calc(f);return`<div class="card fc" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0"${temaCor(f)?` style="border-left-color:${temaCor(f)}"`:''}><h3 class="row" style="gap:10px;flex-wrap:nowrap">${f.foto?`<img src="${f.foto}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${anelCor(f)||'transparent'}">`:''}<span>${esc(f.nome||'Sem nome')}</span></h3><div class="meta">${esc(classLine(f))} · ${esc((spOf(f)||{}).n||'')} · ${esc((bgOf(f)||{}).n||'')}</div><div class="st"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${f.pv.atual}/${c.pv}</span></div></div>`}).join(''):'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
  if(fora.length)$('#lista').insertAdjacentHTML('beforeend',`<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f=>`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome||'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small></span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button><button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`);
@@ -5050,6 +5135,7 @@ const act={
  async sesfim(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para encerrar';return}if(!SES)return;await SB.from('sessoes').delete().eq('id',SES.id);sesFechaLocal();renderSessao()},
  async sesrm(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar remoção';return}await SB.from('sessao_membros').delete().eq('sessao',SES.id).eq('user_id',b.dataset.u);sesPuxaMembros()},
  async seslimpa(b){if(!SES)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para limpar';return}await SB.from('sessao_rolagens').delete().eq('sessao',SES.id);sesRol=[];renderSessao()},
+ chatdock(){chatAberto=!chatAberto;if(chatAberto)sesNaoLidas=0;sesDock();if(chatAberto)setTimeout(()=>{const i=$('#chatDock input');if(i&&matchMedia('(pointer:fine)').matches)i.focus()},50)},
  sessec(b){sesSecreto=!!b.checked},
  sesver(b){location.hash='mesa/'+b.dataset.u},
  sescopia(){if(!SES)return;const t=`Entre na minha sessão "${SES.nome}" na Forja de Fichas: ${sesLink(SES.id)} (código ${SES.id})`;
@@ -5099,7 +5185,7 @@ const act={
 function toast2(msg){show({label:'Descanso',total:'✓',det:esc(msg)})}
 
 window.__forja={F:()=>F(),calc:x=>calc(x),get fichas(){return fichas}};
-const RO_OK=new Set(['tab','lermais','togdesc','chk','skr','svr','atk','dmg','ini','ferr','spatk','tray','dado','modo','limparhist','fechamodal','fechatoast','glu','escroll','bestatk','resroll','rconc','rmorte','semdesc','gtoggle','infomag','versair','conta','sairconta','salvanick','salvasenha','entrarconta','criarconta','lgmodo','semconta']);
+const RO_OK=new Set(['chatdock','tab','lermais','togdesc','chk','skr','svr','atk','dmg','ini','ferr','spatk','tray','dado','modo','limparhist','fechamodal','fechatoast','glu','escroll','bestatk','resroll','rconc','rmorte','semdesc','gtoggle','infomag','versair','conta','sairconta','salvanick','salvasenha','entrarconta','criarconta','lgmodo','semconta']);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(RO&&view==='ficha'&&!RO_OK.has(b.dataset.a)&&!b.closest('#modalroot .lg')){return}const fn=act[b.dataset.a];if(fn)fn(b,e)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='cx-e'||e.target.id==='cx-s')){e.preventDefault();authSupa(!!$('#loginTela')?lgModo==='criar':false);return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fc')){e.preventDefault();const fn=act[e.target.dataset.a];if(fn)fn(e.target,e)}if(e.key==='Escape'){closeModal();$('#tray').classList.remove('open');clearTimeout(toastT);$('#toast').classList.remove('show')}});
 const setPath=(o,p,v)=>{const k=p.split('.');let x=o;k.slice(0,-1).forEach(s=>x=x[s]=x[s]||{});x[k[k.length-1]]=v};
