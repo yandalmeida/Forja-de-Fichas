@@ -3392,7 +3392,7 @@ let fichas={};
 try{fichas=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){fichas={}}
 let RO=false;const RO_ID='__ver';let RO_INFO={};
 const persist=()=>{try{const o={...fichas};delete o[RO_ID];localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
-let remote=null,lastEdit=0;
+let remote=null,lastEdit=0,ME=null,nuvemOk=false;
 const busy={},pend={},tmr={},remoteAt={};
 function setSync(s){const el=$('#sync');el.className='sync'+(s==='nuvem'?' ok':s==='erro'?' err':'');el.lastElementChild.textContent={nuvem:'Sincronizado na sua conta',erro:'Salvo só neste aparelho',conectando:'Conectando…',local:'Salvo neste aparelho'}[s]}
 function norm(f){
@@ -3404,12 +3404,12 @@ function norm(f){
 }
 for(const id in fichas){try{norm(fichas[id])}catch(e){}}
 function push(id){
- if(!remote||!fichas[id]||id===RO_ID)return;
+ if(!remote||!fichas[id]||id===RO_ID||fichas[id].dono!==ME)return;
  if(busy[id]){pend[id]=1;return}
  busy[id]=1;
  Promise.resolve(remote.db.doc(remote.base+'/'+id).set(clone(fichas[id]))).then(()=>{remoteAt[id]=fichas[id]&&fichas[id].updatedAt;setSync('nuvem')}).catch(()=>setSync('erro')).finally(()=>{busy[id]=0;if(pend[id]){pend[id]=0;push(id)}});
 }
-function save(f){if(RO&&f.id===RO_ID)return;f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700)}
+function save(f){if(RO&&f.id===RO_ID)return;if(ME){if(!f.dono)f.dono=ME;delete f.semConta}else if(!f.dono)f.semConta=1;f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700)}
 (async()=>{
  try{
   if(!window.claude||!claude.use){setSync('local');return}
@@ -3420,18 +3420,20 @@ function save(f){if(RO&&f.id===RO_ID)return;f.updatedAt=Date.now();lastEdit=Date
  }catch(e){setSync('local')}
 })();
 function ligarNuvem(db,me){
-  remote={db,base:'data/users/'+me}; setSync('conectando');
+  remote={db,base:'data/users/'+me};ME=me; setSync('conectando');
   const to=setTimeout(()=>setSync('local'),10000);
   db.collection(remote.base).onSnapshot(snap=>{
    clearTimeout(to);
    let ch=false,curCh=false;
    for(const d of snap.docs){
-    const r=d.data(); if(!r)continue; const id=r.id||d.id; remoteAt[id]=r.updatedAt||0;
+    const r=d.data(); if(!r||(r.dono&&r.dono!==me))continue; const id=r.id||d.id; remoteAt[id]=r.updatedAt||0;
     const l=fichas[id];
     if(!l||(r.updatedAt||0)>(l.updatedAt||0)){fichas[id]=norm(clone(r));ch=true;if(id===cur)curCh=true}
+    if(fichas[id].dono!==me){fichas[id].dono=me;ch=true}
    }
    if(!(snap.metadata&&snap.metadata.fromCache)){
-    for(const id in fichas){if(!(id in remoteAt)||(fichas[id].updatedAt||0)>remoteAt[id])push(id)}
+    for(const id in fichas){const f=fichas[id];if(f.semConta&&!f.dono){f.dono=me;delete f.semConta;ch=true}if(f.dono===me&&(!(id in remoteAt)||(f.updatedAt||0)>remoteAt[id]))push(id)}
+    if(!nuvemOk){nuvemOk=true;ch=true}
     setSync('nuvem');
    }
    if(ch){persist();if(view==='inicio')renderHome();else if(view==='ficha'&&curCh&&Date.now()-lastEdit>4000)renderFicha()}
@@ -3453,7 +3455,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id)}
-const APP_VER='2026.12.15-c';let lgModo='entrar';
+const APP_VER='2026.12.15-d';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -3772,9 +3774,11 @@ const subOpts=(cl,sel,f)=>`<option value="">— escolher —</option>`+Object.en
 const subNome=(cl,sk,txt)=>sk&&sk!=='custom'&&R.SUB[cl]&&R.SUB[cl][sk]?R.SUB[cl][sk].n:(sk==='custom'?txt||'':'');
 const classLine=f=>f.classes.map(c=>`${CL[c.c].n} ${c.n}`).join(' · ');
 function renderHome(){
- const l=Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const todas=Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID),meu=f=>ME?f.dono===ME:!f.dono,fora=ME&&nuvemOk?todas.filter(f=>!f.dono):[];
+ const l=todas.filter(meu).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  $('#nfichas').textContent=l.length?l.length+(l.length>1?' personagens':' personagem'):'';
  $('#lista').innerHTML=l.length?l.map(f=>{const c=calc(f);return`<div class="card fc" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0"${temaCor(f)?` style="border-left-color:${temaCor(f)}"`:''}><h3 class="row" style="gap:10px;flex-wrap:nowrap">${f.foto?`<img src="${f.foto}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${anelCor(f)||'transparent'}">`:''}<span>${esc(f.nome||'Sem nome')}</span></h3><div class="meta">${esc(classLine(f))} · ${esc((spOf(f)||{}).n||'')} · ${esc((bgOf(f)||{}).n||'')}</div><div class="st"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${f.pv.atual}/${c.pv}</span></div></div>`}).join(''):'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
+ if(fora.length)$('#lista').insertAdjacentHTML('beforeend',`<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f=>`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome||'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small></span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button><button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`);
 }
 
 /* ================= ASSISTENTE DE CRIAÇÃO ================= */
@@ -4656,6 +4660,8 @@ const closeModal=()=>$('#modalroot').innerHTML='';
 const act={
  nova(){w=newDraft();go('nova')},cancelar(){w=null;go('inicio')},exemplo,
  abrir(b){openFicha(b.dataset.id)},
+ foraenv(b){const f=fichas[b.dataset.id];if(!f||!ME)return;f.dono=ME;save(f);renderHome()},
+ foradel(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';return}delete fichas[b.dataset.id];persist();renderHome()},
  tray(){$('#tray').classList.toggle('open')},
  modo(b){modo=+b.dataset.v;document.querySelectorAll('#modo button').forEach(x=>x.classList.toggle('on',x===b));const fm=$('#fabmode');fm.hidden=!modo;fm.textContent=modo>0?'VAN':'DES'},
  dado(b){const v=b.dataset.v;if(v==='20')rollD20('d20',0);else rollFree(/d/.test(v)?v:'d'+v,/d/.test(v)?v:'1d'+v)},
@@ -4881,7 +4887,7 @@ const act={
  copiar(b){const t=$('#exp').value;Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>b.textContent='Copiado ✓').catch(()=>{$('#exp').select();b.textContent='Selecionado — use Ctrl+C'})},
  importar(){modal(`<h3>Importar ficha</h3><div><label for="imp">Cole o texto exportado</label><textarea id="imp" style="min-height:180px;font-size:13px"></textarea></div><div><label for="impf">ou escolha um arquivo .json</label><input id="impf" type="file" accept=".json,application/json,text/plain"></div><p id="imperr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="doimport">Importar</button></div>`);
   $('#impf').addEventListener('change',e=>{const fl=e.target.files[0];if(fl)fl.text().then(t=>$('#imp').value=t)})},
- doimport(){try{const o=JSON.parse($('#imp').value);if(!o||!Array.isArray(o.classes)||!o.attr||!o.classes.every(c=>CL[c.c]))throw 0;
+ doimport(){try{const o=JSON.parse($('#imp').value);if(!o||!Array.isArray(o.classes)||!o.attr||!o.classes.every(c=>CL[c.c]))throw 0;delete o.dono;delete o.semConta;delete o.compartilhada;
   const f=Object.assign({especie:'humano',bg:'soldado',saves:{},skills:{},armadura:'nenhuma',pv:{atual:1,temp:0,bonus:0},hd:{},morte:{s:0,f:0},armas:[],slots:{},magias:[],moedas:{pc:0,pp:0,po:0},talentos:'',equip:'',notas:'',nome:'Importado',jogador:'',alinhamento:''},o,{id:uid(),deleted:false});
   if(!SPT(f)[f.especie])f.especie='humano';if(!BGT(f)[f.bg])f.bg='soldado';if(!ARM[f.armadura])f.armadura='nenhuma';
   norm(f);closeModal();save(f);openFicha(f.id)}catch(e){$('#imperr').textContent='Não consegui ler essa ficha. Confira se o texto foi copiado inteiro.'}},
