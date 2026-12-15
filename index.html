@@ -33,6 +33,10 @@ h1.glu{cursor:pointer}h1.glu::after{content:' 🐟';font-size:.6em;vertical-alig
 @keyframes sobe{to{transform:translate(var(--dx,0),-115vh);opacity:.2}}
 @media (prefers-reduced-motion:reduce){.bolha{display:none}}
 .col-x{display:grid;gap:4px;align-content:start}
+.usos{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.usos i{width:12px;height:12px;border-radius:50%;background:var(--sup);border:2px solid var(--sup);display:inline-block;cursor:pointer}.usos i.gasto{background:transparent}
+.semdesc .ft p:not(.mostra),.semdesc .ft p:not(.mostra)+.lermais{display:none}
+body.ro #v-ficha [data-a=lvl],body.ro #v-ficha .x,body.ro #v-ficha [data-a=edtx],body.ro #v-ficha .hpin,body.ro #v-ficha details.pvmax{display:none}
+.ft b[data-a=togdesc]{cursor:pointer}.semdesc .ft b[data-a=togdesc]::after{content:' ▸';color:var(--mute);font-size:.85em}.semdesc .ft:has(p.mostra) b[data-a=togdesc]::after{content:' ▾'}
 .lermais{background:none;border:0;padding:4px 0;color:var(--acc);font-weight:700;font-size:14px;cursor:pointer;min-height:0}
 .wp>*,.rs>*,.sk>*,.row>*{min-width:0}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
@@ -3386,7 +3390,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const LK='forja.fichas.v1';
 let fichas={};
 try{fichas=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){fichas={}}
-const persist=()=>{try{localStorage.setItem(LK,JSON.stringify(fichas))}catch(e){}};
+let RO=false;const RO_ID='__ver';let RO_INFO={};
+const persist=()=>{try{const o={...fichas};delete o[RO_ID];localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
 let remote=null,lastEdit=0;
 const busy={},pend={},tmr={},remoteAt={};
 function setSync(s){const el=$('#sync');el.className='sync'+(s==='nuvem'?' ok':s==='erro'?' err':'');el.lastElementChild.textContent={nuvem:'Sincronizado na sua conta',erro:'Salvo só neste aparelho',conectando:'Conectando…',local:'Salvo neste aparelho'}[s]}
@@ -3399,12 +3404,12 @@ function norm(f){
 }
 for(const id in fichas){try{norm(fichas[id])}catch(e){}}
 function push(id){
- if(!remote||!fichas[id])return;
+ if(!remote||!fichas[id]||id===RO_ID)return;
  if(busy[id]){pend[id]=1;return}
  busy[id]=1;
  Promise.resolve(remote.db.doc(remote.base+'/'+id).set(clone(fichas[id]))).then(()=>{remoteAt[id]=fichas[id]&&fichas[id].updatedAt;setSync('nuvem')}).catch(()=>setSync('erro')).finally(()=>{busy[id]=0;if(pend[id]){pend[id]=0;push(id)}});
 }
-function save(f){f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700)}
+function save(f){if(RO&&f.id===RO_ID)return;f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700)}
 (async()=>{
  try{
   if(!window.claude||!claude.use){setSync('local');return}
@@ -3440,34 +3445,40 @@ function ligarNuvem(db,me){
 let SB=null,SBuser=null;
 function supaDB(sb,uid){const kindOf=p=>p.includes('/lists/hb')?'hb':'ficha',timers=[];
  return{doc(p){const id=p.split('/').pop(),kind=kindOf(p);return{set:o=>sb.from('registros').upsert({user_id:uid,kind,id,data:o,updated_at:new Date().toISOString()},{onConflict:'user_id,kind,id'}).then(r=>{if(r.error)throw r.error})}},
-  collection(p){const kind=kindOf(p);return{onSnapshot(cb,err){const load=()=>sb.from('registros').select('id,data').eq('kind',kind).then(r=>{if(r.error){err&&err(r.error);return}cb({docs:(r.data||[]).map(x=>({id:x.id,data:()=>x.data})),metadata:{fromCache:false}})},e=>err&&err(e));
+  collection(p){const kind=kindOf(p);return{onSnapshot(cb,err){const load=()=>sb.from('registros').select('id,data').eq('user_id',uid).eq('kind',kind).then(r=>{if(r.error){err&&err(r.error);return}cb({docs:(r.data||[]).map(x=>({id:x.id,data:()=>x.data})),metadata:{fromCache:false}})},e=>err&&err(e));
    load();setInterval(()=>{if(SBuser)load()},60000);addEventListener('focus',()=>{if(SBuser)load()})}}}}}
 async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(window.claude&&claude.use))return;
  $('#contaBtn').hidden=false;
  try{const lib=window.__supaMock||await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc)loginTela()}}catch(e){setSync('erro')}}
-function entrouSupa(u){SBuser=u;$('#contaBtn').textContent='Conta';ligarNuvem(supaDB(SB,u.id),u.id)}
+  SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
+const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
+function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id)}
 let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
  <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo?'':'on'}">Entrar</button><button data-a="lgmodo" data-v="criar" class="${novo?'on':''}">Criar conta</button></div>
  <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email"></div>
- <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="mínimo 6 caracteres"></div>
+ <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="mínimo 6 caracteres"></div>${novo?'<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" placeholder="Como seus amigos te conhecem"></div>':''}
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status"></p>
  <button class="btn pri" data-a="${novo?'criarconta':'entrarconta'}">${novo?'Criar conta e entrar':'Entrar'}</button></div>
  <div style="text-align:center"><button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button><p class="mute" style="font-size:13px;margin:6px 0 0">As fichas ficam salvas só neste navegador. Você pode criar a conta depois.</p></div></div>`;
  setTimeout(()=>{const i=$('#cx-e');if(i)i.focus()},50)}
 function fecharLogin(){const el=$('#loginTela');if(el)el.remove()}
 function contaModal(){if(!SB){show({label:'Conta',total:'—',det:'Sem conexão com o servidor. Verifique a internet.'});return}
- if(SBuser){modal(`<h3>Sua conta</h3><p class="mute" style="margin-top:0">Conectado como <b>${esc(SBuser.email||'')}</b>. Suas fichas e criações da Oficina ficam salvas na nuvem e aparecem em qualquer aparelho em que você entrar.</p><div class="row"><button class="btn" data-a="fechamodal">Fechar</button><button class="btn ghost" data-a="sairconta" style="color:var(--acc)">Sair</button></div>`);return}
+ if(SBuser){modal(`<h3>Sua conta</h3><p class="mute" style="margin-top:0">Conectado como <b>${esc(SBuser.email||'')}</b>. Suas fichas ficam salvas na nuvem e aparecem em qualquer aparelho em que você entrar.</p>
+ <div><label for="ac-nick">Apelido (aparece no topo e nas fichas compartilhadas)</label><div class="expr"><input id="ac-nick" maxlength="30" value="${esc(nickDe(SBuser))}" placeholder="Ex.: Yan, o Mestre"><button class="btn" data-a="salvanick">Salvar</button></div></div>
+ <div style="margin-top:12px"><label for="ac-s1">Nova senha</label><input id="ac-s1" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres"></div>
+ <div style="margin-top:8px"><label for="ac-s2">Repita a nova senha</label><div class="expr"><input id="ac-s2" type="password" autocomplete="new-password"><button class="btn" data-a="salvasenha">Trocar senha</button></div></div>
+ <p id="ac-msg" class="mute" role="status" style="font-size:14px;min-height:20px;margin:8px 0 0"></p>
+ <div class="row" style="justify-content:space-between"><button class="btn ghost" data-a="sairconta" style="color:var(--acc)">Sair da conta</button><button class="btn" data-a="fechamodal">Fechar</button></div>`);return}
  modal(`<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas que já estão neste navegador vão para a sua conta.</p>
  <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email"></div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>
  <div class="row" style="margin-top:8px"><button class="btn pri" data-a="entrarconta">Entrar</button><button class="btn" data-a="criarconta">Criar conta</button><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`)}
 async function authSupa(novo){const e=$('#cx-e').value.trim().toLowerCase(),pw=$('#cx-s').value,msg=$('#cx-msg');if(!e||pw.length<6){msg.textContent='Preencha o e-mail e uma senha de pelo menos 6 caracteres.';return}
  msg.textContent=novo?'Criando conta…':'Entrando…';
- try{const r=novo?await SB.auth.signUp({email:e,password:pw}):await SB.auth.signInWithPassword({email:e,password:pw});
+ try{const nk=($('#cx-n')&&$('#cx-n').value.trim().slice(0,30))||'';const r=novo?await SB.auth.signUp(nk?{email:e,password:pw,options:{data:{nick:nk}}}:{email:e,password:pw}):await SB.auth.signInWithPassword({email:e,password:pw});
   if(r.error){const m=String(r.error.message||r.error.msg||r.error.code||'erro');msg.textContent=(/invalid login credentials/i.test(m)?(novo?'Não foi possível criar a conta.':'E-mail ou senha incorretos (ou a conta ainda não existe: use Criar conta).'):/api key|apikey|jwt|unauthorized|no api/i.test(m)?'A chave do config.js está errada ou incompleta. Confira a Publishable key no Supabase.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link enviado e tente entrar de novo.':/already/i.test(m)?'Esse e-mail já tem conta. Use Entrar.':/email/i.test(m)&&/invalid/i.test(m)?'O Supabase recusou esse e-mail.':/signups? not allowed|disabled/i.test(m)?'O cadastro está desativado no Supabase (Authentication → Sign In / Providers → Allow new users to sign up).':/password/i.test(m)?'Senha recusada pelo Supabase: use uma senha mais forte.':'Não foi possível concluir.')+' Detalhe: '+m;return}
   if(!r.data.session){msg.textContent=novo?'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no Supabase e tente Entrar.':'Não foi possível entrar.';return}
   closeModal();fecharLogin();entrouSupa(r.data.session.user);show({label:'Conta',total:'✓',det:'Conectado. Suas fichas agora ficam salvas na nuvem.'})}catch(err){msg.textContent='Não foi possível conectar. Verifique a internet.'}}
@@ -3636,6 +3647,11 @@ function notasHTML(f){const q=notaBusca.trim().toLowerCase(),G=f.grupos||[];
   ${fech?'':`<div class="grid" style="gap:10px;margin-top:10px">${ns.map(n=>`<div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2)"><div class="row" style="gap:8px;flex-wrap:nowrap"><input data-nt="${gi}" data-i="${n.ni}" value="${esc(n.t)}" placeholder="Título" aria-label="Título da anotação" style="font-weight:700;flex:1;min-width:0"><button class="x" data-a="ndel" data-g="${gi}" data-v="${n.ni}" aria-label="Apagar anotação">×</button></div><textarea data-nx="${gi}" data-i="${n.ni}" placeholder="Escreva aqui…" aria-label="Texto da anotação" style="margin-top:6px;min-height:90px;white-space:pre-wrap">${esc(n.x)}</textarea></div>`).join('')}
   <button class="btn sm" data-a="nnova" data-v="${gi}">+ Anotação neste grupo</button></div>`}</div>`}).join(''):'<div class="info">Nenhum grupo ainda. Toque em <b>+ Novo grupo</b> para começar.</div>'}`}
 let edt=null;
+function edtTxt(k,orig,nome){const f=F(),cur=(f.txt||{})[k];edt={tipo:'txt',k,orig};
+ modal(`<h3>Editar texto</h3><p class="mute" style="font-size:13px;margin:0 0 8px">O texto editado vale só para esta ficha.</p><p style="margin:0 0 8px"><b>${esc(nome)}</b></p>
+ <label for="ed-t">Texto</label><textarea id="ed-t" style="min-height:220px;white-space:pre-wrap">${esc(cur!=null?cur:orig)}</textarea>
+ <p class="mute" style="font-size:13px;margin:6px 0 0">Quebras de linha e espaços são mantidos como você digitar.</p>
+ <div class="row" style="justify-content:space-between;margin-top:12px">${cur!=null?'<button class="btn ghost" data-a="edrestaura">Restaurar original</button>':'<span></span>'}<div class="row"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="edsalva">Salvar</button></div></div>`)}
 function edtModal(tipo,i){const f=F();let nome='',txt='',nv='',hb=false,orig='',lab='';
  if(tipo==='tal'){const t=f.tl[i],d=TL.T[t.k]||{n:t.n,r:''};hb=t.k.startsWith('hb_')&&!!HB[t.k.slice(3)];nome=hb?HB[t.k.slice(3)].nome:d.n;orig=d.r||'';txt=t.rx!=null?t.rx:orig;lab=hb?'Talento homebrew: a mudança vale para todas as fichas que usam esse talento.':'Talento oficial: o texto editado vale só para esta ficha.'}
  if(tipo==='feat'){const t=f.feats[i];nome=t.n;txt=t.t||'';nv=t.nv||'';lab='Característica personalizada desta ficha.'}
@@ -3646,6 +3662,22 @@ function edtModal(tipo,i){const f=F();let nome='',txt='',nv='',hb=false,orig='',
  <label for="ed-t">Texto</label><textarea id="ed-t" style="min-height:220px;white-space:pre-wrap">${esc(txt)}</textarea>
  <p class="mute" style="font-size:13px;margin:6px 0 0">Quebras de linha e espaços são mantidos como você digitar.</p>
  <div class="row" style="justify-content:space-between;margin-top:12px">${tipo==='tal'&&!hb&&f.tl[i].rx!=null?'<button class="btn ghost" data-a="edrestaura">Restaurar original</button>':'<span></span>'}<div class="row"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="edsalva">Salvar</button></div></div>`)}
+const capOf=(f,c)=>Math.max(0,c.at.for*7.5*(+(f.carga||{}).mult||1)+(+(f.carga||{}).extra||0));let cargaOpen=false;
+/* ---------- Compartilhar ficha (somente leitura) ---------- */
+function linkFicha(f){return location.origin+location.pathname+'#ver/'+SBuser.id+'/'+f.id}
+function compHTML(f){if(f.id===RO_ID)return'';
+ if(!SB||!SBuser)return`<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">${window.NUVEM?'Entre na sua conta (botão no topo) para gerar um link de visualização.':'Disponível no site com conta (banco de dados conectado).'}</p></div>`;
+ return`<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta ficha. Eles podem olhar e rolar dados, mas não editam nada.</p>
+ <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-a="compart" ${f.compartilhada?'checked':''} style="width:20px;min-height:20px"> Permitir visualização por link</label>
+ ${f.compartilhada?`<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(f))}" aria-label="Link da ficha"><button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para parar de compartilhar: o link deixa de funcionar.</p>`:''}</div>`}
+async function verFicha(u,i){view='ficha';['inicio','nova','ficha','oficina'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
+ $('#v-ficha').innerHTML='<div class="info" style="margin-top:20px">Carregando ficha compartilhada…</div>';
+ try{for(let k=0;k<40&&!SB;k++)await new Promise(r=>setTimeout(r,150));
+  if(!SB){const N=window.NUVEM;if(!N||!N.url)throw new Error('sem banco');const lib=window.__supaMock||await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim())}
+  const r=await SB.from('registros').select('data').eq('user_id',u).eq('kind','ficha').eq('id',i).maybeSingle();
+  if(r.error)throw r.error;const d=r.data&&r.data.data;if(!d||!d.compartilhada||d.deleted)throw new Error('nao');
+  RO=true;RO_INFO={dono:d.donoNick||''};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
+ catch(e){$('#v-ficha').innerHTML=`<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha. O link pode estar errado ou o dono parou de compartilhar.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Ir para o início</button></div>`}}
 function maestDe(f,nome){const n=Object.keys(PROFS.MAEST).filter(k=>new RegExp('^'+k+'(\\b|$)','i').test(nome||'')).sort((a,b)=>b.length-a.length)[0];if(!n)return null;const tem=Object.entries(f.esc||{}).some(([g,L])=>/^maest/.test(g)&&L.includes('w:'+n));return tem?PROFS.MPROP[PROFS.MAEST[n]]:null}
 function ferBonus(f,c,k){const d=PROFS.FN[k]||[k,k,'int'],v=f.ferr[k]||0;return c.m[d[2]]+(v?(v===2||ferExpAuto(f)?2:1)*c.pb:0)}
 function atkOf(f,w,c){
@@ -3655,7 +3687,7 @@ function atkOf(f,w,c){
 }
 
 /* ================= DADOS ================= */
-let modo=0;const hist=[];let pvOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pvmax'))pvOpen=e.target.open},true);
+let modo=0;const hist=[];let pvOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pvmax')){if(e.target.hasAttribute('data-cg'))cargaOpen=e.target.open;else pvOpen=e.target.open}},true);
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n+1};
 function parse(expr){
  const s=String(expr).toLowerCase().replace(/\s+/g,'');
@@ -3722,6 +3754,8 @@ try{cur=sessionStorage.getItem('forja.cur')}catch(e){}
 function go(v){if(location.hash!=='#'+v)location.hash=v;else route()}
 function route(){
  const h=location.hash.slice(1)||'inicio';
+ if(h.startsWith('ver/')){const [,u,i]=h.split('/');verFicha(u,i);return}
+ if(RO){RO=false;delete fichas[RO_ID];document.body.classList.remove('ro')}
  view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina'].includes(h)?h:'inicio';
  ['inicio','nova','ficha','oficina'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
  if(view!=='ficha')aplicaTema(null);
@@ -3735,7 +3769,7 @@ const subOpts=(cl,sel,f)=>`<option value="">— escolher —</option>`+Object.en
 const subNome=(cl,sk,txt)=>sk&&sk!=='custom'&&R.SUB[cl]&&R.SUB[cl][sk]?R.SUB[cl][sk].n:(sk==='custom'?txt||'':'');
 const classLine=f=>f.classes.map(c=>`${CL[c.c].n} ${c.n}`).join(' · ');
 function renderHome(){
- const l=Object.values(fichas).filter(f=>!f.deleted).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const l=Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  $('#nfichas').textContent=l.length?l.length+(l.length>1?' personagens':' personagem'):'';
  $('#lista').innerHTML=l.length?l.map(f=>{const c=calc(f);return`<div class="card fc" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0"${temaCor(f)?` style="border-left-color:${temaCor(f)}"`:''}><h3 class="row" style="gap:10px;flex-wrap:nowrap">${f.foto?`<img src="${f.foto}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${anelCor(f)||'transparent'}">`:''}<span>${esc(f.nome||'Sem nome')}</span></h3><div class="meta">${esc(classLine(f))} · ${esc((spOf(f)||{}).n||'')} · ${esc((bgOf(f)||{}).n||'')}</div><div class="st"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${f.pv.atual}/${c.pv}</span></div></div>`}).join(''):'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
 }
@@ -4039,15 +4073,15 @@ function renderFicha(){
   <div class="card"><h3>Ataques</h3>${f.armas.length?f.armas.map((x,i)=>{const k=atkOf(f,x,c);return`<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo||'')} · ${AB[k.a]}${x.flag==='f'?' · acuidade':x.flag==='r'?' · à distância':''}${(x.props||[]).length?' · '+x.props.map(p=>(WPROPS.find(y=>y[0]===p)||[0,p])[1].toLowerCase()).join(', '):''}${x.prof===false?' · sem proficiência':''}${(()=>{const M=maestDe(f,x.nome);return M?`<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>`:''})()}</small></div><button class="btn sm pri" data-a="atk" data-v="${i}">${sg(k.hit)}</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(k.dmg)}</button><button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(x.nome)}">×</button></div>`}).join(''):'<p class="mute">Nenhuma arma ainda.</p>'}
   <div style="margin-top:14px" class="grid"><label for="addw">Adicionar arma</label><div class="expr"><select id="addw">${WP.map((x,i)=>`<option value="${i}">${x[0]} (${x[1]})</option>`).join('')}<option value="custom">Personalizada…</option></select><button class="btn" data-a="addarma">Adicionar</button></div></div></div></div>`;
  }else if(tab==='carac'){
-  h+=`<div class="cols"><div class="grid">${f.classes.map((x,i)=>{
+  h+=`<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn sm" data-a="semdesc" aria-pressed="${!!f.semDesc}">${f.semDesc?'👁 Mostrar descrições':'🙈 Esconder descrições'}</button></div><div class="cols${f.semDesc?' semdesc':''}"><div class="grid">${f.classes.map((x,i)=>{
    const all=[];for(let l=1;l<=+x.n;l++)all.push(...R.doNivel(x.c,l,x.sk,f.sis));
    let prox=null;for(let l=+x.n+1;l<=20&&!prox;l++){const p=R.doNivel(x.c,l,x.sk,f.sis);if(p.length)prox={l,p}}
    return`<div class="card"><h3>${esc(CL[x.c].n)} ${x.n}${x.sub?` <span class="mute" style="font-family:Manrope;font-size:14px">${esc(x.sub)}</span>`:''}</h3>
-   ${all.map(t=>`<div class="ft${t.de?' sb':''}"><span class="lv">${t.nv}</span><div><b>${esc(t.n)}</b>${t.de?` <em>${esc(t.de)}</em>`:''}<p>${esc(t.t)}</p>${t.sub&&x.sk!=='custom'?`<button class="btn sm pri" data-a="escsub" data-v="${i}">Escolher subclasse</button>`:''}${t.n==='Estilo de Luta'&&f.sis!=='2014'&&!(f.tl||[]).some(z=>(TL.T[z.k]||{}).cat==='estilo')?`<button class="btn sm pri" data-a="estpick">Escolher estilo de luta</button>`:''}</div></div>`).join('')}
+   ${all.map(t=>{const kk='c:'+x.c+':'+t.nv+':'+t.n,ov=(f.txt||{})[kk];return`<div class="ft${t.de?' sb':''}"><span class="lv">${t.nv}</span><div><b data-a="togdesc">${esc(t.n)}</b>${t.de?` <em>${esc(t.de)}</em>`:''}${ov!=null?' <em>· texto editado</em>':''}<p>${esc(ov!=null?ov:t.t)}</p>${t.sub&&x.sk!=='custom'?`<button class="btn sm pri" data-a="escsub" data-v="${i}">Escolher subclasse</button>`:''}${t.n==='Estilo de Luta'&&f.sis!=='2014'&&!(f.tl||[]).some(z=>(TL.T[z.k]||{}).cat==='estilo')?`<button class="btn sm pri" data-a="estpick">Escolher estilo de luta</button>`:''}</div><button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(t.t)}" data-n="${esc(t.n)}" aria-label="Editar texto de ${esc(t.n)}" title="Editar texto">✎</button></div>`}).join('')}
    ${prox?`<p class="mute" style="font-size:14px;margin:10px 0 0">No nível ${prox.l}: ${esc(prox.p.map(t=>t.n).join(', '))}.</p>`:''}</div>`}).join('')}</div>
   <div class="grid">${escHTML(f,c)}${especieHTML(f,c)}${talentosHTML(f,c)}${c.auto.length||c.jack||c.crit<20?`<div class="card"><h3>Aplicado automaticamente</h3><ul style="margin:0;padding-left:20px">${c.crit<20?`<li>Crítico com ${c.crit}–20 nos ataques</li>`:''}${c.jack?`<li>Pau para Toda Obra: +${c.jack} em perícias sem proficiência e na iniciativa</li>`:''}${c.auto.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
   <div class="card"><h3>Características personalizadas</h3><p class="mute" style="font-size:14px;margin-top:0">Para subclasses homebrew, de outros livros, itens mágicos ou dádivas do mestre.</p>
-  ${f.feats.map((t,i)=>`<div class="ft"><span class="lv">${t.nv?esc(t.nv):'•'}</span><div><b>${esc(t.n)}</b>${t.de?` <em>${esc(t.de)}</em>`:''}<p>${esc(t.t)}</p></div><div class="col-x"><button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(t.n)}" title="Editar texto">✎</button><button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover">×</button></div></div>`).join('')||''}
+  ${f.feats.map((t,i)=>`<div class="ft"><span class="lv">${t.nv?esc(t.nv):'•'}</span><div><b data-a="togdesc">${esc(t.n)}</b>${t.de?` <em>${esc(t.de)}</em>`:''}<p>${esc(t.t)}</p></div><div class="col-x"><button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(t.n)}" title="Editar texto">✎</button><button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover">×</button></div></div>`).join('')||''}
   <div class="grid" style="margin-top:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 80px;margin:0"><div><label for="cf-n">Nome</label><input id="cf-n" placeholder="Ex.: Golpe Alfa"></div><div><label for="cf-l">Nível</label><input id="cf-l" type="number" min="1" max="20" inputmode="numeric"></div></div>
   <div><label for="cf-o">Origem (opcional)</label><input id="cf-o" placeholder="Ex.: Lâmina Wuju"></div>
   <div><label for="cf-t">Descrição</label><textarea id="cf-t" style="min-height:80px"></textarea></div><button class="btn pri" data-a="addfeat">Adicionar característica</button></div></div></div></div>`;
@@ -4061,13 +4095,13 @@ function renderFicha(){
    ${lim?`<p style="margin:10px 0 0;font-size:14px">${LM.lab} <b style="color:${np>lim?'var(--acc)':'inherit'}">${np}/${lim}</b>${cm?` · Truques <b style="color:${nc>cm?'var(--acc)':'inherit'}">${nc}/${cm}</b>`:''}</p>`:''}</div>`}).join('')}
   ${c.slots.length?`<div class="card"><h3>Espaços de magia</h3>${c.slots.map((q,i)=>{const used=+(f.slots[i+1]||0);return`<div class="sl"><b>${i+1}º círculo</b><div class="pips">${Array.from({length:q},(_,j)=>`<button class="pip ${j<used?'used':''}" data-a="slot" data-k="${i+1}" data-v="${j}" aria-label="Espaço ${j+1} de ${i+1}º círculo"></button>`).join('')}</div></div>`}).join('')}</div>`:''}
   ${c.pact?`<div class="card"><h3>Magia de Pacto <span class="mute" style="font-family:Manrope;font-size:14px">${c.pact.lv}º círculo · volta no descanso curto</span></h3><div class="pips">${Array.from({length:c.pact.q},(_,j)=>`<button class="pip ${j<(+f.pactUsed||0)?'used':''}" data-a="pact" data-v="${j}" aria-label="Espaço de pacto ${j+1}"></button>`).join('')}</div></div>`:''}</div>
-  <div class="card"><h3>Lista de magias <button class="btn sm pri" data-a="catmag">+ Catálogo</button></h3><p class="mute" style="font-size:13px;margin:0 0 8px"><span class="dot p1" style="display:inline-block;vertical-align:middle;pointer-events:none"></span> preparada · <span class="dot livre on" style="display:inline-block;vertical-align:middle;pointer-events:none"></span> sem custo (não conta no limite)</p>${[0,1,2,3,4,5,6,7,8,9].map(nv=>{const l=f.magias.map((m,i)=>({...m,i})).filter(m=>+m.nv===nv);return l.length?`<div style="margin-bottom:10px"><b class="mute" style="font-size:13px">${nv?nv+'º CÍRCULO':'TRUQUES'}</b>${l.map(m=>{const d=spDef(f,m.nome);return`<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px">${nv?`<button class="dot ${m.prep?'p1':''}" data-a="prep" data-v="${m.i}" aria-label="Preparada" title="Preparada"></button>`:'<span></span>'}<button class="dot livre ${m.livre?'on':''}" data-a="livre" data-v="${m.i}" aria-label="Sem custo" aria-pressed="${!!m.livre}" title="Sem custo: não conta no limite de ${nv?'preparadas':'truques'}"></button><button class="rl2" data-a="infomag" data-v="${m.i}" style="min-height:40px"><b>${esc(m.nome)}</b><small>${[d&&d.conc?'Concentração':'',d&&d.rit?'Ritual':'',m.tag||'',c.casters.length>1&&m.cls&&CL[m.cls]?CL[m.cls].n:'',d?esc(d.t):m.dano?esc(m.dano):''].filter(Boolean).join(' · ')}</small></button><button class="btn sm${nv?' pri':''}" data-a="cast" data-v="${m.i}">${nv?'Conjurar':'Usar'}</button><button class="x" data-a="rmmag" data-v="${m.i}" aria-label="Remover">×</button></div>`}).join('')}</div>`:''}).join('')||'<p class="mute">Nenhuma magia ainda. Use o catálogo ou adicione uma personalizada abaixo.</p>'}
+  <div class="card"><h3>Lista de magias <button class="btn sm pri" data-a="catmag">+ Catálogo</button></h3><p class="mute" style="font-size:13px;margin:0 0 8px"><span class="dot p1" style="display:inline-block;vertical-align:middle;pointer-events:none"></span> preparada · <span class="dot livre on" style="display:inline-block;vertical-align:middle;pointer-events:none"></span> sem custo (não conta no limite)</p>${[0,1,2,3,4,5,6,7,8,9].map(nv=>{const l=f.magias.map((m,i)=>({...m,i})).filter(m=>+m.nv===nv);return l.length?`<div style="margin-bottom:10px"><b class="mute" style="font-size:13px">${nv?nv+'º CÍRCULO':'TRUQUES'}</b>${l.map(m=>{const d=spDef(f,m.nome);return`<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px">${nv?`<button class="dot ${m.prep?'p1':''}" data-a="prep" data-v="${m.i}" aria-label="Preparada" title="Preparada"></button>`:'<span></span>'}<button class="dot livre ${m.livre?'on':''}" data-a="livre" data-v="${m.i}" aria-label="Sem custo" aria-pressed="${!!m.livre}" title="Sem custo: não conta no limite de ${nv?'preparadas':'truques'}"></button><button class="rl2" data-a="infomag" data-v="${m.i}" style="min-height:40px"><b>${esc(m.nome)}</b>${m.usos&&+m.usos.max?`<span class="usos" aria-label="${+m.usos.max-(+m.usos.u||0)} de ${m.usos.max} usos sem espaço">${Array.from({length:+m.usos.max},(_,j)=>`<i class="${j<(+m.usos.u||0)?'gasto':''}" data-a="musopip" data-v="${m.i}" data-k="${j}"></i>`).join('')}</span>`:''}<small>${[d&&d.conc?'Concentração':'',d&&d.rit?'Ritual':'',m.tag||'',c.casters.length>1&&m.cls&&CL[m.cls]?CL[m.cls].n:'',d?esc(d.t):m.dano?esc(m.dano):''].filter(Boolean).join(' · ')}</small></button><button class="btn sm${nv?' pri':''}" data-a="cast" data-v="${m.i}">${nv?'Conjurar':'Usar'}</button><button class="x" data-a="rmmag" data-v="${m.i}" aria-label="Remover">×</button></div>`}).join('')}</div>`:''}).join('')||'<p class="mute">Nenhuma magia ainda. Use o catálogo ou adicione uma personalizada abaixo.</p>'}
   <p class="mute" style="font-size:13px;margin:14px 0 6px">Magia personalizada</p><div class="cr"><div><label for="mg-n">Nome</label><input id="mg-n" placeholder="Ex.: Lâmina Wuju"></div><div><label for="mg-l">Círculo</label><select id="mg-l">${[0,1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}">${n||'Truque'}</option>`).join('')}</select></div><div><label for="mg-d">Dano/cura</label><input id="mg-d" placeholder="8d6"></div><button class="btn pri" data-a="addmag" style="padding:0;width:44px" aria-label="Adicionar magia">+</button></div></div></div>`;
  }else if(tab==='notas'){h+=notasHTML(f);
  }else if(tab==='inv'){
-  const peso=invPeso(f),cap=c.at.for*7.5,ns=f.itens.filter(x=>x.sint).length;
+  const peso=invPeso(f),cap=capOf(f,c),ns=f.itens.filter(x=>x.sint).length;
   h+=`<div class="cols"><div class="grid"><div class="card"><h3>Inventário</h3>
-  <div class="mini" style="margin-bottom:12px"><div><small class="mute" style="font-weight:700">Carga</small><div class="hpbar" style="margin:6px 0"><i style="width:${Math.min(100,peso/cap*100)}%;background:${peso>cap?'var(--acc)':'var(--sup)'}"></i></div><b>${String(Math.round(peso*10)/10).replace('.',',')} / ${String(cap).replace('.',',')} kg</b></div><div><small class="mute" style="font-weight:700">Sintonização</small><div style="font-family:var(--ff);font-size:26px;color:${ns>3?'var(--acc)':'inherit'}">${ns}/3</div></div></div>
+  <div class="mini" style="margin-bottom:12px"><div><small class="mute" style="font-weight:700">Carga</small><div class="hpbar" style="margin:6px 0"><i style="width:${Math.min(100,peso/cap*100)}%;background:${peso>cap?'var(--acc)':'var(--sup)'}"></i></div><b>${String(Math.round(peso*10)/10).replace('.',',')} / ${String(Math.round(cap*10)/10).replace('.',',')} kg</b><details class="pvmax" style="margin-top:4px" ${cargaOpen?'open':''} data-cg><summary>Ajustar capacidade</summary><div class="grid" style="gap:8px;margin-top:6px"><div><label for="cg-m">Tamanho para carga</label><select id="cg-m" data-f="carga.mult" data-num data-r>${[[0.5,'Minúsculo (×½)'],[1,'Pequeno ou Médio (×1)'],[2,'Grande ou Poderoso (×2)'],[4,'Enorme (×4)'],[8,'Imenso (×8)']].map(([v,n])=>`<option value="${v}"${(+(f.carga||{}).mult||1)===v?' selected':''}>${n}</option>`).join('')}</select></div><div><label for="cg-e">Bônus em kg (itens, bênçãos…)</label><input id="cg-e" type="number" step="0.5" inputmode="decimal" data-f="carga.extra" data-num data-r value="${+(f.carga||{}).extra||0}"></div><p class="mute" style="font-size:13px;margin:0">Base: FOR ${c.at.for} × 7,5 kg. Use “Poderoso” para traços como Constituição Poderosa.</p></div></details></div><div><small class="mute" style="font-weight:700">Sintonização</small><div style="font-family:var(--ff);font-size:26px;color:${ns>3?'var(--acc)':'inherit'}">${ns}/3</div></div></div>
   ${(f.armadura&&f.armadura!=='nenhuma')||f.escudo||(f.armas||[]).length?`<h4 style="margin:4px 0 6px">Armas e armaduras <span class="mute" style="font-size:13px;font-weight:600">· editadas em Combate</span></h4>
   ${f.armadura&&f.armadura!=='nenhuma'&&ARM[f.armadura]?`<div class="rs"><div><b>${esc(ARM[f.armadura][0])}</b><small>Armadura vestida · CA ${ARM[f.armadura][1]} · ${String(ARMKG[f.armadura]||0).replace('.',',')} kg</small></div><div class="ctl"><button class="btn sm" data-a="tab" data-v="combate">Combate</button></div></div>`:''}
   ${f.escudo?`<div class="rs"><div><b>Escudo</b><small>+2 na CA · 3 kg</small></div><div class="ctl"><button class="btn sm" data-a="tab" data-v="combate">Combate</button></div></div>`:''}
@@ -4081,7 +4115,7 @@ function renderFicha(){
   <div class="grid"><div class="card"><h3>Moedas</h3><div class="mini">${[['pc','Cobre (PC)'],['pp','Prata (PP)'],['po','Ouro (PO)']].map(([k,n])=>`<div><label for="m-${k}">${n}</label><input id="m-${k}" type="number" inputmode="numeric" data-f="moedas.${k}" data-num value="${+f.moedas[k]||0}"></div>`).join('')}</div></div>
   <div class="card"><h3>Outras anotações de equipamento</h3><textarea data-f="equip" aria-label="Equipamento">${esc(f.equip)}</textarea><p class="mute" style="font-size:13px;margin:6px 0 0">Armas, armadura e escudo aparecem no inventário e contam no peso; para trocar ou adicionar, use Combate → Ataques e Defesa.</p></div></div></div>`;
  }else{
-  h+=`<div class="cols"><div class="grid"><div class="card"><h3>Retrato</h3><div class="row" style="gap:16px;align-items:center">${f.foto?`<img src="${f.foto}" alt="Retrato de ${esc(f.nome)}" style="width:120px;height:120px;border-radius:14px;object-fit:cover;border:1px solid var(--line)">`:`<div class="info" style="width:120px;height:120px;display:grid;place-items:center;text-align:center;margin:0">Sem foto</div>`}<div class="grid" style="gap:8px"><label class="btn" style="cursor:pointer">${f.foto?'Trocar foto':'Escolher foto'}<input type="file" accept="image/*" id="fotoIn" hidden></label>${f.foto?'<button class="btn ghost" data-a="fotorm" style="color:var(--acc)">Remover</button>':''}</div></div><p class="mute" style="font-size:13px;margin:8px 0 0">A imagem é reduzida automaticamente para ocupar pouco espaço.</p></div>${temaHTML(f)}<div class="card"><h3>Regras</h3>${f.sis==='2014'?`<p style="margin:0"><b>D&amp;D 5e (2014)</b> <span class="mute">· raças, antecedentes, características e talentos da versão 2014</span></p><div class="row" style="margin-top:10px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(f.packs,'2014','fpackall')}${OPC.filter(p=>p!=='yan').map(p=>`<button class="chip ${f.packs.includes(p)?'on':''}" data-a="fpack" data-v="${p}">${PACKS[p]}</button>`).join('')}</div>`:`<div class="seg"><button data-a="fsis" data-v="2024" class="${f.sis==='2024'?'on':''}">D&amp;D 2024</button><button data-a="fsis" data-v="hb" class="${f.sis==='hb'?'on':''}">Homebrew</button></div>
+  h+=`<div class="cols"><div class="grid"><div class="card"><h3>Retrato</h3><div class="row" style="gap:16px;align-items:center">${f.foto?`<img src="${f.foto}" alt="Retrato de ${esc(f.nome)}" style="width:120px;height:120px;border-radius:14px;object-fit:cover;border:1px solid var(--line)">`:`<div class="info" style="width:120px;height:120px;display:grid;place-items:center;text-align:center;margin:0">Sem foto</div>`}<div class="grid" style="gap:8px"><label class="btn" style="cursor:pointer">${f.foto?'Trocar foto':'Escolher foto'}<input type="file" accept="image/*" id="fotoIn" hidden></label>${f.foto?'<button class="btn ghost" data-a="fotorm" style="color:var(--acc)">Remover</button>':''}</div></div><p class="mute" style="font-size:13px;margin:8px 0 0">A imagem é reduzida automaticamente para ocupar pouco espaço.</p></div>${temaHTML(f)}${compHTML(f)}<div class="card"><h3>Regras</h3>${f.sis==='2014'?`<p style="margin:0"><b>D&amp;D 5e (2014)</b> <span class="mute">· raças, antecedentes, características e talentos da versão 2014</span></p><div class="row" style="margin-top:10px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(f.packs,'2014','fpackall')}${OPC.filter(p=>p!=='yan').map(p=>`<button class="chip ${f.packs.includes(p)?'on':''}" data-a="fpack" data-v="${p}">${PACKS[p]}</button>`).join('')}</div>`:`<div class="seg"><button data-a="fsis" data-v="2024" class="${f.sis==='2024'?'on':''}">D&amp;D 2024</button><button data-a="fsis" data-v="hb" class="${f.sis==='hb'?'on':''}">Homebrew</button></div>
   ${f.sis==='2024'?`<div class="row" style="margin-top:10px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(f.packs,'2024','fpackall')}${OPC.map(p=>`<button class="chip ${f.packs.includes(p)?'on':''}" data-a="fpack" data-v="${p}">${PACKS[p]}</button>`).join('')}</div>`:`<p class="mute" style="font-size:14px;margin:10px 0 0">Todos os livros e as criações da <a href="#oficina">Oficina de Homebrew</a>.</p>`}`}
   <p class="mute" style="font-size:13px;margin:8px 0 0">Define o que aparece nos catálogos. O que já está na ficha continua funcionando.</p></div>
   <div class="card"><h3>Identidade</h3><div class="mini">
@@ -4100,7 +4134,8 @@ function renderFicha(){
 
   <div class="row"><button class="btn" data-a="exportar">Exportar ficha</button><button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button></div></div></div>`;
  }
- $('#v-ficha').innerHTML=h;
+ if(RO&&f.id===RO_ID)h=`<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>👁 Ficha de <b>${esc(RO_INFO.dono||'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span><button class="btn sm" data-a="versair">Voltar às minhas fichas</button></div>`+h;
+ $('#v-ficha').innerHTML=h;if(RO&&f.id===RO_ID)$('#v-ficha').querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});
 }
 const upd=fn=>{const f=F();fn(f);save(f);renderFicha()};
 
@@ -4181,7 +4216,7 @@ const allRes=(f,c)=>R.recursos(f,c).concat(escRes(f,c),(f.tl||[]).map(t=>{const 
 function talentosHTML(f,c){
  return`<div class="card"><h3>Talentos <button class="btn sm pri" data-a="ftpick">+ Talento</button></h3>${(f.tl||[]).map((t,i)=>{const d=TL.T[t.k]||{n:t.n,r:''};
   const info=[CATN[d.cat],t.src==='bg'?'Antecedente':t.src==='nota'?'':t.src,t.a?'+1 '+AB[t.a]:'',t.sk&&t.sk.length?t.sk.map(k=>SKN[k]).join(', '):'',t.ex?'Especialização: '+SKN[t.ex]:'',t.ab?'Conjura com '+AN[t.ab]:''].filter(Boolean).join(' · ');
-  return`<div class="ft"><span class="lv">${d.cat==='epica'?'★':d.cat==='estilo'?'⚔':d.cat==='origem'?'◆':'●'}</span><div><b>${esc(t.k&&t.k.startsWith('hb_')&&HB[t.k.slice(3)]?HB[t.k.slice(3)].nome||d.n:d.n)}</b> <em>${esc(info)}${t.rx!=null?' · texto editado':''}</em><p>${esc(t.rx!=null?t.rx:d.r)}</p>${d.fx&&d.fx.lista?`<button class="btn sm" data-a="catmag" data-l="${d.fx.lista}" data-ab="${t.ab||''}" data-tag="${esc(d.n)}">Escolher magias</button>`:''}</div><div class="col-x"><button class="x" data-a="edtx" data-t="tal" data-v="${i}" aria-label="Editar texto de ${esc(d.n)}" title="Editar texto">✎</button><button class="x" data-a="ftrm" data-v="${i}" aria-label="Remover ${esc(d.n)}">×</button></div></div>`}).join('')||'<p class="mute">Nenhum talento.</p>'}
+  return`<div class="ft"><span class="lv">${d.cat==='epica'?'★':d.cat==='estilo'?'⚔':d.cat==='origem'?'◆':'●'}</span><div><b data-a="togdesc">${esc(t.k&&t.k.startsWith('hb_')&&HB[t.k.slice(3)]?HB[t.k.slice(3)].nome||d.n:d.n)}</b> <em>${esc(info)}${t.rx!=null?' · texto editado':''}</em><p>${esc(t.rx!=null?t.rx:d.r)}</p>${d.fx&&d.fx.lista?`<button class="btn sm" data-a="catmag" data-l="${d.fx.lista}" data-ab="${t.ab||''}" data-tag="${esc(d.n)}">Escolher magias</button>`:''}</div><div class="col-x"><button class="x" data-a="edtx" data-t="tal" data-v="${i}" aria-label="Editar texto de ${esc(d.n)}" title="Editar texto">✎</button><button class="x" data-a="ftrm" data-v="${i}" aria-label="Remover ${esc(d.n)}">×</button></div></div>`}).join('')||'<p class="mute">Nenhum talento.</p>'}
  <label for="ft-notas" style="margin-top:12px">Anotações de talentos</label><textarea id="ft-notas" data-f="talentos" style="min-height:70px">${esc(f.talentos)}</textarea></div>`;
 }
 let ftp=null; // estado do seletor de talentos
@@ -4266,7 +4301,7 @@ function defEspHTML(f){const t=trOf(f);if(!t)return'';const it=[];const rr=resEs
 function especieHTML(f,c){const t=trOf(f),sp=spOf(f);if(!t)return sp.nota?`<div class="card"><h3>Traços de ${esc(sp.n)}</h3><p style="margin:0">${esc(sp.nota)}</p></div>`:'';
  const ER=maxL(f)>20&&window.EPICO.RACA[f.especie+(f.sis==='2014'&&window.EPICO.RACA[f.especie+'_14']?'_14':'')],tt=ER?[...(t.tr||[]),[ER[0]+' (épico)',ER[1],25]]:(t.tr||[]),lv=c.lvl,on=tt.filter(x=>!x[2]||lv>=x[2]),pr=tt.filter(x=>x[2]&&lv<x[2]);
  const rr=resEsp(f,t),sen=[t.dv?'Visão no escuro '+t.dv+' m':'',rr.length?'Resistência: '+rr.join(', '):'',t.imu&&t.imu.length?'Imunidade: '+t.imu.join(', '):''].filter(Boolean);
- return`<div class="card"><h3>Traços de ${esc(sp.n)}</h3>${t.esc?`<div style="margin-bottom:10px"><label for="espesc">${t.esc.lab}</label><select id="espesc" data-f="espEsc" data-r><option value="">— escolher —</option>${Object.entries(t.esc.op).map(([k,v])=>`<option value="${k}"${f.espEsc===k?' selected':''}>${v[0]} (${v[1]})</option>`).join('')}</select></div>`:''}${sen.length?`<p class="mute" style="font-size:14px;margin-top:0">${esc(sen.join(' · '))}</p>`:''}${on.map(x=>`<div class="ft"><span class="lv">${x[2]||'—'}</span><div><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div></div>`).join('')}${pr.length?`<p class="mute" style="font-size:14px;margin:10px 0 0">${pr.map(x=>'No nível '+x[2]+': '+x[0]).join(' · ')}.</p>`:''}${(t.rs||[]).length?'<p class="mute" style="font-size:14px;margin:10px 0 0">Usos ficam em Recursos, na aba Combate.</p>':''}</div>`}
+ return`<div class="card"><h3>Traços de ${esc(sp.n)}</h3>${t.esc?`<div style="margin-bottom:10px"><label for="espesc">${t.esc.lab}</label><select id="espesc" data-f="espEsc" data-r><option value="">— escolher —</option>${Object.entries(t.esc.op).map(([k,v])=>`<option value="${k}"${f.espEsc===k?' selected':''}>${v[0]} (${v[1]})</option>`).join('')}</select></div>`:''}${sen.length?`<p class="mute" style="font-size:14px;margin-top:0">${esc(sen.join(' · '))}</p>`:''}${on.map(x=>{const kk='e:'+f.especie+':'+x[0],ov=(f.txt||{})[kk];return`<div class="ft"><span class="lv">${x[2]||'—'}</span><div><b data-a="togdesc">${esc(x[0])}</b>${ov!=null?' <em>· texto editado</em>':''}<p>${esc(ov!=null?ov:x[1])}</p></div><button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(x[1])}" data-n="${esc(x[0])}" aria-label="Editar texto de ${esc(x[0])}" title="Editar texto">✎</button></div>`}).join('')}${pr.length?`<p class="mute" style="font-size:14px;margin:10px 0 0">${pr.map(x=>'No nível '+x[2]+': '+x[0]).join(' · ')}.</p>`:''}${(t.rs||[]).length?'<p class="mute" style="font-size:14px;margin:10px 0 0">Usos ficam em Recursos, na aba Combate.</p>':''}</div>`}
 
 /* ================= MANOBRAS (Adepto Marcial) ================= */
 const MN=window.MANOBRAS,MT=window.LIVROS7.TAB;
@@ -4481,15 +4516,17 @@ function infoMag(i){
  <div class="mini"><div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>${d.conc?'Concentração, ':''}${esc(d.dur)}</div></div><p style="margin:0">${esc(d.res)}</p>`:'<p class="mute" style="margin:0">Magia personalizada.</p>'}
  <div class="info">${d&&SVN[d.kind]?`Salvaguarda de ${AN[SVN[d.kind]]} · CD ${st.dc}`:d&&d.kind==='ATQ'?`Ataque mágico ${sg(st.atk)}`:`CD ${st.dc} · ataque ${sg(st.atk)}`}${dm?` · ${d&&d.kind==='CURA'?'cura':d&&d.kind==='TEMP'?'PV temporários':'dano'} ${esc(dm)}${d&&d.tipo?' '+esc(d.tipo):''}`:''}${d&&d.raios?` · ${tier(c.lvl)} raio(s)`:''}</div>
  ${c.casters.length>1&&!sp.tag?`<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">${c.casters.map(x=>`<option value="${x.c}"${(sp.cls||defCls(f,c))===x.c?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>`:''}
+ <div style="border-top:1px solid var(--line);padding-top:10px"><label>Usos sem gastar espaço</label><p class="mute" style="font-size:13px;margin:0 0 6px">Para magias de talentos, espécie ou itens que podem ser lançadas algumas vezes de graça.</p><div class="row" style="gap:8px"><input id="mu-max" type="number" min="0" max="20" inputmode="numeric" value="${sp.usos?+sp.usos.max||0:0}" aria-label="Quantidade de usos" style="max-width:90px"><select id="mu-r" aria-label="Quando recupera" style="max-width:220px">${[['longo','por descanso longo'],['curto','por descanso curto'],['dia','por dia (alvorada)'],['nunca','não recupera']].map(([k,n])=>`<option value="${k}"${(sp.usos&&sp.usos.r||'longo')===k?' selected':''}>${n}</option>`).join('')}</select><button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>
  <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">${+sp.nv?'Conjurar':'Usar'}</button></div>`);
 }
 function castMenu(i){
  const f=F(),c=calc(f),sp=f.magias[i],nv=+sp.nv,d=spDef(f,sp.nome);
- if(!nv){doCast(i,'free',0);return}
+ if(!nv&&!(sp.usos&&+sp.usos.max)){doCast(i,'free',0);return}
  const op=[];
  c.slots.forEach((q,j)=>{const L=j+1,left=q-(+f.slots[L]||0);if(L>=nv&&left>0)op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="slot" data-l="${L}">Espaço de ${L}º <span class="mute">(${left})</span></button>`)});
  if(c.pact&&c.pact.lv>=nv&&c.pact.q-(+f.pactUsed||0)>0)op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="pact" data-l="${c.pact.lv}">Pacto ${c.pact.lv}º <span class="mute">(${c.pact.q-(+f.pactUsed||0)})</span></button>`);
  if(d&&d.rit)op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="free" data-l="${nv}">Como ritual (+10 min)</button>`);
+ if(sp.usos&&+sp.usos.max){const lf=+sp.usos.max-(+sp.usos.u||0);op.unshift(`<button class="btn pri" data-a="docast" data-v="${i}" data-k="uso" data-l="${nv}" ${lf>0?'':'disabled'}>Uso sem espaço <span style="opacity:.8">(${lf}/${sp.usos.max})</span></button>`)}
  modal(`<h3>Conjurar ${esc(sp.nome)}</h3><p class="mute" style="margin:0">${d&&d.up?`Em círculo maior: +${esc(d.up)} por círculo acima do ${nv}º.`:'Escolha de onde sai a energia.'}</p>
  <div class="row">${op.join('')||'<span style="color:var(--acc);font-weight:700">Sem espaços disponíveis.</span>'}</div>
  <div class="row" style="justify-content:space-between"><button class="btn ghost" data-a="docast" data-v="${i}" data-k="free" data-l="${nv}">Sem gastar espaço</button><button class="btn" data-a="fechamodal">Cancelar</button></div>`);
@@ -4598,9 +4635,9 @@ function renderHbe(){
 }
 
 /* ================= MODAIS ================= */
-const clampAbertos=new Set();let clampRaf=0;
+const clampAbertos=new Set(),descMostra=new Set();let clampRaf=0;
 function chaveTxt(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'c'+h}
-function ajustaClamps(){clampRaf=0;document.querySelectorAll('.ft p, .rs small, .clampme').forEach(el=>{
+function ajustaClamps(){clampRaf=0;document.querySelectorAll('.semdesc .ft p').forEach(p=>{const m=descMostra.has(chaveTxt(p.textContent));if(p.classList.contains('mostra')!==m)p.classList.toggle('mostra',m)});document.querySelectorAll('.ft p, .rs small, .clampme').forEach(el=>{
  if(!el.textContent.trim())return;const k=chaveTxt(el.textContent);el.dataset.ck=k;el.classList.add('clampable');el.classList.toggle('open',clampAbertos.has(k));
  let b=el.nextElementSibling;if(!(b&&b.classList.contains('lermais'))){b=document.createElement('button');b.type='button';b.className='lermais';b.dataset.a='lermais';el.after(b)}
  const precisa=clampAbertos.has(k)||el.scrollHeight>el.clientHeight+2;if(b.hidden!==!precisa)b.hidden=!precisa;const tx=clampAbertos.has(k)?'Ler menos':'Ler mais…';if(b.textContent!==tx)b.textContent=tx})}
@@ -4689,8 +4726,8 @@ const act={
  morte(b){upd(f=>{const k=b.dataset.k,i=+b.dataset.v;f.morte[k]=f.morte[k]===i+1?i:i+1})},
  rmorte(){const r=rnd(20);upd(f=>{if(r===20){f.pv.atual=1;f.morte={s:0,f:0}}else if(r===1)f.morte.f=Math.min(3,f.morte.f+2);else if(r>=10)f.morte.s=Math.min(3,f.morte.s+1);else f.morte.f=Math.min(3,f.morte.f+1)});show({label:'Teste contra a morte',total:r,det:r===20?'Recupera 1 PV!':r===1?'Duas falhas':r>=10?'Sucesso':'Falha',nat:r})},
  hd(b){const f=F(),i=+b.dataset.v,c=calc(f),d=CL[f.classes[i].c].d;const r=rollExpr('1d'+d);const heal=Math.max(0,r.total+c.m.con);upd(x=>{x.hd[i]=(+x.hd[i]||0)+1;x.pv.atual=Math.min(c.pv,x.pv.atual+heal)});show({label:'Dado de vida (cura)',total:heal,det:r.det+' '+sg(c.m.con)+' CON'})},
- curto(){upd(f=>{f.pactUsed=0;allRes(f,calc(f)).forEach(r=>{if(r.rest==='curto')f.res[r.id]=0;else if(r.rest==='curto1')f.res[r.id]=Math.max(0,(+f.res[r.id]||0)-1)})});toast2('Descanso curto: espaços de pacto e recursos de descanso curto recuperados. Gaste dados de vida para curar.')},
- longo(){upd(f=>{f.pv.atual=calc(f).pv;f.pv.temp=0;f.slots={};f.pactUsed=0;f.hd={};f.morte={s:0,f:0};f.res={};f.conc=''});toast2('Descanso longo: PV, dados de vida, magias e recursos restaurados.')},
+ curto(){upd(f=>{f.pactUsed=0;(f.magias||[]).forEach(m=>{if(m.usos&&m.usos.r==='curto')m.usos.u=0});allRes(f,calc(f)).forEach(r=>{if(r.rest==='curto')f.res[r.id]=0;else if(r.rest==='curto1')f.res[r.id]=Math.max(0,(+f.res[r.id]||0)-1)})});toast2('Descanso curto: espaços de pacto e recursos de descanso curto recuperados. Gaste dados de vida para curar.')},
+ longo(){upd(f=>{(f.magias||[]).forEach(m=>{if(m.usos&&['curto','longo','dia'].includes(m.usos.r||'longo'))m.usos.u=0});f.pv.atual=calc(f).pv;f.pv.temp=0;f.slots={};f.pactUsed=0;f.hd={};f.morte={s:0,f:0};f.res={};f.conc=''});toast2('Descanso longo: PV, dados de vida, magias e recursos restaurados.')},
  lvl(){const f=F();if(calc(f).lvl>=maxL(f))return;lu={ci:0,nc:Object.keys(CL).find(k=>!f.classes.some(x=>x.c===k)),hp:'media',roll:null,sk:'',subTxt:'',asi:'2',a1:'for',a2:'des',tal:'',tal2:'',epA:'for',err:''};
   const pri={};f.classes.forEach((x,i)=>pri[i]=x);const m=calc(f).m;lu.a1=A.reduce((b,a)=>m[a]>m[b]?a:b,'for');lu.a2=A.find(a=>a!==lu.a1);lu.epA=lu.a1;renderLu()},
  luset(b){lu[b.dataset.k]=b.dataset.v;lu.err='';renderLu()},
@@ -4766,7 +4803,7 @@ const act={
  cmadd(b){const s=MG.porNome[b.dataset.v.toLowerCase()];if(!s)return;upd(f=>{const c=calc(f);let cls=catm.cl&&c.casters.some(x=>x.c===catm.cl)?catm.cl:defCls(f,c);f.magias.push({nome:s.n,nv:s.nv,dano:'',prep:true,cls,ab:catm.ab||'',tag:catm.tag||'',livre:!!catm.livre})});renderCat()},
  infomag(b){infoMag(+b.dataset.v)},
  cast(b){castMenu(+b.dataset.v)},
- docast(b){doCast(+b.dataset.v,b.dataset.k,+b.dataset.l)},
+ docast(b){if(b.dataset.k==='uso'){const f=F(),m=f.magias[+b.dataset.v];m.usos.u=Math.min(+m.usos.max,(+m.usos.u||0)+1);save(f);doCast(+b.dataset.v,'free',+b.dataset.l);return}doCast(+b.dataset.v,b.dataset.k,+b.dataset.l)},
  endconc(){upd(f=>f.conc='')},
  rconc(){const v=0;rollConc(10)},
  itadd(){const k=$('#it-k').value,d=TL.I[k];if(d&&d.arma!==undefined){modal(`<h3>${esc(d.n)}</h3><p class="mute" style="margin:0">${esc(d.r||'')}</p><div><label for="mw-b">Arma base</label><select id="mw-b">${WP.map((x,i)=>`<option value="${i}">${x[0]} (${x[1]})</option>`).join('')}</select></div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mwok" data-k="${k}">Adicionar</button></div>`);return}upd(f=>addItem(f,k))},
@@ -4791,12 +4828,22 @@ const act={
  gdel(b){const f=F(),g=f.grupos[+b.dataset.v];if(!g)return;if(g.notas.some(n=>n.t||n.x)&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Apagar?';b.style.width='auto';b.style.padding='0 8px';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='×';b.style.width='';b.style.padding=''}},3000);return}upd(f=>f.grupos.splice(+b.dataset.v,1))},
  nnova(b){upd(f=>f.grupos[+b.dataset.v].notas.push({id:uid(),t:'',x:''}))},
  ndel(b){const f=F(),n=f.grupos[+b.dataset.g].notas[+b.dataset.v];if((n.t||n.x)&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Apagar?';b.style.width='auto';b.style.padding='0 8px';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='×';b.style.width='';b.style.padding=''}},3000);return}upd(f=>f.grupos[+b.dataset.g].notas.splice(+b.dataset.v,1))},
- edtx(b){edtModal(b.dataset.t,+b.dataset.v)},
- edrestaura(){const e=edt;closeModal();upd(f=>{delete f.tl[e.i].rx})},
+ edtx(b){if(b.dataset.t==='txt'){edtTxt(b.dataset.k,b.dataset.o,b.dataset.n);return}edtModal(b.dataset.t,+b.dataset.v)},
+ edrestaura(){const e=edt;closeModal();upd(f=>{if(e.tipo==='txt'){if(f.txt)delete f.txt[e.k]}else delete f.tl[e.i].rx})},
  edsalva(){const e=edt,txt=$('#ed-t').value,n=$('#ed-n')?$('#ed-n').value.trim():'',lv=$('#ed-l')?$('#ed-l').value:'';closeModal();
   if(e.tipo==='tal'){const f=F(),t=f.tl[e.i];if(e.hb){const h=HB[t.k.slice(3)];if(n)h.nome=n;h.r=txt;h.updatedAt=Date.now();persistHB();injectHB();if(typeof pushHB==='function')pushHB(h.id);if(n)t.n=n;delete t.rx;save(f);renderFicha()}else upd(f=>{const tt=f.tl[e.i];if(txt===e.orig)delete tt.rx;else tt.rx=txt})}
+  if(e.tipo==='txt')upd(f=>{f.txt=f.txt||{};if(txt===e.orig)delete f.txt[e.k];else f.txt[e.k]=txt});
   if(e.tipo==='feat')upd(f=>{const t=f.feats[e.i];if(n)t.n=n;t.t=txt;t.nv=lv})
   if(e.tipo==='item'){const f=F(),x=f.itens[e.i];if(e.hb){const h=HB[x.k.slice(3)];h.r=txt;h.updatedAt=Date.now();persistHB();injectHB();if(typeof pushHB==='function')pushHB(h.id)}else x.obs=txt;if(n)x.n=n;save(f);renderFicha()}},
+ musalva(b){const i=+b.dataset.v,mx=Math.max(0,Math.min(20,+$('#mu-max').value||0)),r=$('#mu-r').value;closeModal();upd(f=>{const m=f.magias[i];if(mx)m.usos={max:mx,u:Math.min(mx,(m.usos&&+m.usos.u)||0),r};else delete m.usos})},
+ musopip(b,e){if(e)e.stopPropagation();upd(f=>{const m=f.magias[+b.dataset.v],j=+b.dataset.k;m.usos.u=j<(+m.usos.u||0)?j:j+1})},
+ async salvanick(){const n=$('#ac-nick').value.trim().slice(0,30),msg=$('#ac-msg');msg.textContent='Salvando…';try{const r=await SB.auth.updateUser({data:{nick:n}});if(r.error)throw r.error;SBuser=(r.data&&r.data.user)||{...SBuser,user_metadata:{...(SBuser.user_metadata||{}),nick:n}};$('#contaBtn').textContent=n?'👤 '+n:'Conta';msg.textContent='Apelido salvo.'}catch(e){msg.textContent='Não foi possível salvar. Detalhe: '+(e.message||e)}},
+ async salvasenha(){const a=$('#ac-s1').value,b2=$('#ac-s2').value,msg=$('#ac-msg');if(a.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return}if(a!==b2){msg.textContent='As duas senhas não são iguais.';return}msg.textContent='Trocando…';try{const r=await SB.auth.updateUser({password:a});if(r.error)throw r.error;$('#ac-s1').value='';$('#ac-s2').value='';msg.textContent='Senha trocada. Use a nova senha da próxima vez que entrar.'}catch(e){msg.textContent=(/same|different/i.test(e.message||'')?'A nova senha precisa ser diferente da atual.':'Não foi possível trocar. Detalhe: '+(e.message||e))}},
+ semdesc(){upd(f=>{f.semDesc=!f.semDesc});descMostra.clear()},
+ togdesc(b){const p=b.parentElement.querySelector('p');if(!p)return;const k=chaveTxt(p.textContent);descMostra.has(k)?descMostra.delete(k):descMostra.add(k);p.classList.toggle('mostra',descMostra.has(k))},
+ compart(b){upd(f=>{f.compartilhada=!!b.checked;if(f.compartilhada)f.donoNick=nickDe(SBuser)||(SBuser&&SBuser.email?SBuser.email.split('@')[0]:'')})},
+ compcopia(){const i=$('#comp-l');try{navigator.clipboard.writeText(i.value).then(()=>show({label:'Link copiado',total:'✓',det:'Mande para seus amigos.'}),()=>{i.select();document.execCommand('copy');show({label:'Link copiado',total:'✓',det:'Mande para seus amigos.'})})}catch(e){i.select();document.execCommand('copy')}},
+ versair(){RO=false;delete fichas[RO_ID];document.body.classList.remove('ro');cur=null;location.hash='inicio'},
  estpick(){ftPick({src:'Estilo de Luta',cats:['estilo']})},
  tema(b){upd(f=>{f.tema=f.tema||{};const k=b.dataset.k,v=b.dataset.v;if(v)f.tema[k]=v;else delete f.tema[k]})},temareset(){upd(f=>{delete f.tema})},
  imnovo(){modal(imModalHTML())},
@@ -4833,7 +4880,8 @@ const act={
 };
 function toast2(msg){show({label:'Descanso',total:'✓',det:esc(msg)})}
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=act[b.dataset.a];if(fn)fn(b,e)});
+const RO_OK=new Set(['tab','lermais','togdesc','chk','skr','svr','atk','dmg','ini','ferr','spatk','tray','dado','modo','limparhist','fechamodal','fechatoast','glu','escroll','bestatk','resroll','rconc','rmorte','semdesc','gtoggle','infomag','versair','conta','sairconta','salvanick','salvasenha','entrarconta','criarconta','lgmodo','semconta']);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(RO&&view==='ficha'&&!RO_OK.has(b.dataset.a)&&!b.closest('#modalroot .lg')){return}const fn=act[b.dataset.a];if(fn)fn(b,e)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='cx-e'||e.target.id==='cx-s')){e.preventDefault();authSupa(!!$('#loginTela')?lgModo==='criar':false);return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fc')){e.preventDefault();const fn=act[e.target.dataset.a];if(fn)fn(e.target,e)}if(e.key==='Escape'){closeModal();$('#tray').classList.remove('open');clearTimeout(toastT);$('#toast').classList.remove('show')}});
 const setPath=(o,p,v)=>{const k=p.split('.');let x=o;k.slice(0,-1).forEach(s=>x=x[s]=x[s]||{});x[k[k.length-1]]=v};
 function onField(e,commit){
@@ -4862,6 +4910,7 @@ function onField(e,commit){
  if(t.dataset.tob!==undefined&&w){w[t.dataset.slot||'tob'][t.dataset.tob]=t.value;if(commit&&t.hasAttribute('data-r'))renderWz();return}
  if(t.dataset.w!==undefined&&w){w[t.dataset.w]=t.value;if(t.dataset.w==='nivel')w.ouroExtra=null;if(t.dataset.w==='classe')w.sk='';if(t.dataset.w==='especie')w.re=[];if(commit&&t.hasAttribute('data-r'))renderWz();return}
  if(t.dataset.a2&&w&&commit){const k=t.dataset.k;if(t.dataset.a2==='asg'){const v=+t.value,other=A.find(a=>a!==k&&w.asg[a]===v);if(other)w.asg[other]=w.asg[k];w.asg[k]=v}else w.man[k]=Math.max(1,Math.min(20,+t.value||1));renderWz();return}
+ if(RO&&view==='ficha'&&t.closest&&t.closest('#v-ficha'))return;
  if(t.dataset.f&&F()){const f=F();let v=t.value;if(t.hasAttribute('data-num'))v=+v||0;if(t.hasAttribute('data-bool'))v=!!v;
   if(t.hasAttribute('data-r')&&!commit)return;
   const old=calc(f).pv;setPath(f,t.dataset.f,v);
