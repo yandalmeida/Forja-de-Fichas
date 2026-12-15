@@ -3370,7 +3370,9 @@ const P14=window.PHB14;
 const SPT=o=>o&&o.sis==='2014'?P14.RACAS:SP,BGT=o=>o&&o.sis==='2014'?P14.BGS:BG;
 const maxL=o=>(o.packs||[]).some(p=>p==='ep'||p==='ep14')?30:20;
 const trOf=o=>{const T=window.TRACOS||{};return(o.sis==='2014'&&T[o.especie+'_14'])||T[o.especie]||null};
-const spOf=o=>SPT(o)[o.especie]||{n:'?',m:9},bgOf=o=>BGT(o)[o.bg]||{n:'?',sk:[]};
+const spOf=o=>SPT(o)[o.especie]||{n:'?',m:9},bgOf=o=>o.bg==='custom'?bgCus(o):BGT(o)[o.bg]||{n:'?',sk:[]};
+function bgCus(o){const c=o.bgc||{};return{n:String(c.n||'').trim()||'Antecedente personalizado',a:Array.isArray(c.a)&&c.a.length===3?c.a:['for','des','con'],sk:Array.isArray(c.sk)?c.sk:[],t:'',cus:true}}
+const optsBg=(o,sel)=>opts(BGT(o),sel)+`<option value="custom"${sel==='custom'?' selected':''}>✎ Personalizado</option>`;
 const OPC=['xge','tce','vgm','mtf','ee','scag','vrgr','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','br','mc','yan']; // pacotes opcionais no sistema 2024
 function loadPack(P){if(!P)return;const ad=P.nativo2024?(l=>l):(l=>l<3?3:l);
  for(const cl in P.sub){R.SUB[cl]=R.SUB[cl]||{};for(const k in P.sub[cl]){const s=P.sub[cl][k];
@@ -3537,7 +3539,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.15-l';let lgModo='entrar';
+const APP_VER='2026.12.15-m';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -3705,7 +3707,7 @@ function calc(f){
  if(aura)auto.push('Aura de Proteção +'+aura+' nas salvaguardas');
  // perícias (Pau para Toda Obra)
  const jack=L('bardo')>=2?Math.floor(pb/2):0;
- const sk={};SK.forEach(([k,,a])=>{const p=Math.max(f.skills[k]||0,ft.todas||invSk.has(k)?1:0);sk[k]=m[a]+(p?p*pb:jack)+it.chk});
+ const sk={};SK.forEach(([k,,a0])=>{const a=(f.skA||{})[k]||a0;const p=Math.max(f.skills[k]||0,ft.todas||invSk.has(k)?1:0);sk[k]=m[a]+(p?p*pb:jack)+it.chk});
  EO.forEach(([o])=>{const e=o[4]||{};if(e.skAdd)for(const k in e.skAdd)sk[k]+=Math.max(1,m[e.skAdd[k]])});
  // CA
  const ar=ARM[f.armadura]||ARM.nenhuma,semAr=ar[2]==='n';
@@ -3755,7 +3757,7 @@ function calc(f){
  const slots=(tab&&lst.length===1?tab.slice():(FULL[Math.min(20,eff)]||[])).slice();
  if(window.EPICO)f.classes.forEach(cl=>{if(+cl.n<=20)return;const x=window.EPICO.slots(cl.c,+cl.n);for(const k in x){while(slots.length<+k)slots.push(0);slots[k-1]+=x[k]}});
  if(pact&&L('bruxo')>=22)pact.lv=6;
- return{tr,trArm,trEsc,penFD,forBaixa,forReq,furtDes,agon:IV.some(x=>x.fx&&x.fx.agon)?m.car:null,iniVant,wuju:wuju&&!f.escudo&&!['m','p'].includes((ARM[f.armadura]||ARM.nenhuma)[2])?wuju:0,lvl,pb,m,at,it,ft,sv,svP,sk,ca,pv,ini:m.des+ft.ini+jack+it.chk+xIni,desl,pas:10+sk.perc+ft.pas,casters,slots,pact,alerta,vigoroso,crit,jack,auto};
+ return{tr,trArm,trEsc,penFD,forBaixa,forReq,furtDes,agon:IV.some(x=>x.fx&&x.fx.agon)?m.car:null,iniVant,wuju:wuju&&!f.escudo&&!['m','p'].includes((ARM[f.armadura]||ARM.nenhuma)[2])?wuju:0,lvl,pb,m,at,it,ft,sv,svP,sk,ca,pv,ini:m[f.iniA||'des']+ft.ini+jack+it.chk+xIni,desl,pas:10+sk.perc+ft.pas,casters,slots,pact,alerta,vigoroso,crit,jack,auto};
 }
 let cwp={props:[],tipo:'cortante'};
 const IMTIPOS=[['maravilhoso','Item maravilhoso'],['arma','Arma'],['armadura','Armadura'],['escudo','Escudo'],['anel','Anel'],['varinha','Varinha, cajado ou bastão'],['pocao','Poção'],['pergaminho','Pergaminho']];
@@ -3862,7 +3864,7 @@ async function verFicha(u,i){view='ficha';['inicio','nova','ficha','oficina','se
 function grupoAuto(x){const d=TL.I[x.k]||{};if(d.rar||d.cat==='Mágico'||(d.pk==='hb'&&d.fx))return d.uso?'Consumíveis':'Mágicos';if(d.cat==='Poção'||d.cat==='Alquímico'||d.uso||/poção|ração|frasco|antitoxina|água benta|óleo/i.test(x.n))return'Consumíveis';if(/flecha|virote|bala|dardo|adaga|azagaia|machadinha|lança|arma/i.test(x.n))return'Armas e munição';if(/ferramenta|kit|suprimento|utensílio|instrumento|alaúde|flauta|lira|tambor|jogo|baralho/i.test(x.n))return'Ferramentas e kits';if(d.cat==='Equipamento'||/pacote|mochila|corda|tocha|saco|barraca|roupa|robe/i.test(x.n))return'Equipamento';return'Outros'}
 function novoGrupoInvOld(i){modal(`<h3>Novo grupo</h3><div><label for="ig-n">Nome do grupo</label><input id="ig-n" placeholder="Ex.: Mochila do cavalo, Tesouro, Presentes"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="invgok" data-v="${i}">Criar e mover</button></div>`);setTimeout(()=>{const e=$('#ig-n');if(e)e.focus()},50)}
 function maestDe(f,nome,w){if(w&&!profArma(f,null,w))return null;const n=Object.keys(PROFS.MAEST).filter(k=>new RegExp('^'+k+'(\\b|$)','i').test(nome||'')).sort((a,b)=>b.length-a.length)[0];if(!n)return null;const tem=Object.entries(f.esc||{}).some(([g,L])=>/^maest/.test(g)&&L.includes('w:'+n));return tem?PROFS.MPROP[PROFS.MAEST[n]]:null}
-function ferBonus(f,c,k){const d=PROFS.FN[k]||[k,k,'int'],v=f.ferr[k]||0;return c.m[d[2]]+(v?(v===2||ferExpAuto(f)?2:1)*c.pb:0)}
+function ferBonus(f,c,k){const d=PROFS.FN[k]||[k,k,'int'],v=f.ferr[k]||0;return c.m[(f.ferA||{})[k]||d[2]]+(v?(v===2||ferExpAuto(f)?2:1)*c.pb:0)}
 
 /* ---------- Treinamento com armas e armaduras ---------- */
 // armas: s=simples, m=marciais, fl=marciais com Acuidade ou Leve, L=marciais Leves, ou nomes; armaduras: l, m(média), p, e(escudo)
@@ -4496,10 +4498,10 @@ function mcHTMLwz(d){if(+d.nivel<2){d.mc=[];return''}d.mc=d.mc||[];while(d.mc.le
  ${livre>0?`<button class="btn sm" data-a="mcadd">+ Adicionar classe</button>`:''}</div>`}
 const ORIG_SLOTS={bg:{m:'tOrig',o:'tOutro',b:'tob',def:'bg'},hum:{m:'hOrig',o:'hOutro',b:'hob',def:'outro'}};
 const temHum=d=>d.sis!=='2014'&&d.especie==='humano';
-function tSlot(d,sl){const S=ORIG_SLOTS[sl],m=d[S.m]||S.def;if(m==='hb')return'hb';if(m==='outro')return d[S.o]||null;return sl==='bg'?TL.BGTAL[d.bg]:null}
-function origSlotHTML(d,sl,titulo){const S=ORIG_SLOTS[sl],bg=bgOf(d),m=d[S.m]||S.def,T=d[S.b]=d[S.b]||{nome:'',r:'',a:'',sk:[],ini:false,pvn:0,desl:0,ca:0,pas:0};
+function tSlot(d,sl){const S=ORIG_SLOTS[sl];let m=d[S.m]||S.def;if(sl==='bg'&&d.bg==='custom'&&m==='bg')m='outro';if(m==='hb')return'hb';if(m==='outro')return d[S.o]||null;return sl==='bg'?TL.BGTAL[d.bg]:null}
+function origSlotHTML(d,sl,titulo){const S=ORIG_SLOTS[sl],bg=bgOf(d);let m=d[S.m]||S.def;if(sl==='bg'&&d.bg==='custom'&&m==='bg')m='outro';const T=d[S.b]=d[S.b]||{nome:'',r:'',a:'',sk:[],ini:false,pvn:0,desl:0,ca:0,pas:0};
  const outros=Object.entries(TL.T).filter(([k,t])=>t.cat==='origem'&&okPk(d,t,true)).sort((a,b)=>a[1].n.localeCompare(b[1].n));
- let h=`<label style="margin-top:18px">${titulo}</label><div class="seg" style="max-width:560px">${sl==='bg'?`<button data-a="wset" data-k="${S.m}" data-v="bg" class="${m==='bg'?'on':''}">Do antecedente</button>`:''}<button data-a="wset" data-k="${S.m}" data-v="outro" class="${m==='outro'?'on':''}">${sl==='bg'?'Outro de origem':'Talento de origem'}</button><button data-a="wset" data-k="${S.m}" data-v="hb" class="${m==='hb'?'on':''}">Homebrew</button></div>`;
+ let h=`<label style="margin-top:18px">${titulo}</label><div class="seg" style="max-width:560px">${sl==='bg'&&d.bg!=='custom'?`<button data-a="wset" data-k="${S.m}" data-v="bg" class="${m==='bg'?'on':''}">Do antecedente</button>`:''}<button data-a="wset" data-k="${S.m}" data-v="outro" class="${m==='outro'?'on':''}">${sl==='bg'?'Outro de origem':'Talento de origem'}</button><button data-a="wset" data-k="${S.m}" data-v="hb" class="${m==='hb'?'on':''}">Homebrew</button></div>`;
  if(m==='bg')h+=`<div class="info" style="margin-top:8px">${esc(bg.t)}</div>`;
  else if(m==='outro'){if(!d[S.o]||!TL.T[d[S.o]])d[S.o]=outros[0]&&outros[0][0];const t=TL.T[d[S.o]];h+=`<div class="f2"><div><label for="w-${S.o}">Talento</label><select id="w-${S.o}" data-w="${S.o}" data-r>${outros.map(([k,t])=>`<option value="${k}"${k===d[S.o]?' selected':''}>${esc(t.n+pkTag(t))}</option>`).join('')}</select></div></div>${t?`<div class="info">${esc(t.r||'')}</div>`:''}`}
  else{h+=`<div class="card" style="margin-top:8px"><div class="f2" style="margin:0 0 10px"><div><label for="${S.b}-n">Nome do talento</label><input id="${S.b}-n" data-tob="nome" data-slot="${S.b}" value="${esc(T.nome)}" placeholder="Ex.: Sangue de Marinheiro"></div>
@@ -4513,6 +4515,11 @@ function origSlotHTML(d,sl,titulo){const S=ORIG_SLOTS[sl],bg=bgOf(d),m=d[S.m]||S
   ${[0,5].map(v=>`<button class="chip ${+T.pas===v?'on':''}" data-a="tobset" data-slot="${S.b}" data-k="pas" data-v="${v}">${v?'+5 Percepção passiva':'Passiva normal'}</button>`).join('')}</div>
   <p class="mute" style="font-size:13px;margin:10px 0 0">O talento também fica salvo na Oficina de Homebrew para usar em outras fichas.</p></div>`}
  return h}
+function bgcHTML(d){if(d.bg!=='custom')return'';const c=d.bgc=d.bgc||{n:'',a:['for','des','con'],sk:[]};c.a=c.a||[];c.sk=c.sk||[];const v14=d.sis==='2014';
+ return`<div class="card" style="margin:10px 0 14px"><h3>Antecedente personalizado</h3><label for="bgc-n">Nome</label><input id="bgc-n" data-bgc="n" value="${esc(c.n||'')}" placeholder="Ex.: Caçador de Recompensas">
+ ${v14?'':`<label style="margin-top:12px">Atributos que ele pode aumentar (${c.a.length}/3)</label><div class="chips">${A.map(a=>`<button class="chip ${c.a.includes(a)?'on':''}" data-a="wbgca" data-v="${a}" ${!c.a.includes(a)&&c.a.length>=3?'disabled':''}>${AN[a]}</button>`).join('')}</div>${c.a.length<3?'<p class="mute" style="font-size:13px;margin:4px 0 0">Escolha 3. Enquanto não escolher, vale Força, Destreza e Constituição.</p>':''}`}
+ <label style="margin-top:12px">Perícias (${c.sk.length}/2)</label><div class="chips">${ALLSK.map(k=>`<button class="chip ${c.sk.includes(k)?'on':''}" data-a="wbgcsk" data-v="${k}" ${!c.sk.includes(k)&&c.sk.length>=2?'disabled':''}>${SKN[k]}</button>`).join('')}</div>
+ <p class="mute" style="font-size:13px;margin:10px 0 0">${v14?'Ferramentas, idiomas e a característica do antecedente você adiciona na ficha.':'O talento de origem você escolhe logo abaixo (pode ser um da lista ou homebrew). Ferramentas você adiciona no passo de idiomas e ferramentas ou na ficha.'}</p></div>`}
 function tOrigHTML(d){if(d.sis==='2014')return'';return origSlotHTML(d,'bg','Talento de origem')+(temHum(d)?origSlotHTML(d,'hum','Talento extra do Humano (Versátil)'):'')}
 
 function renderWz(){
@@ -4537,11 +4544,11 @@ function renderWz(){
   h+=`<h2>Raça e antecedente</h2><p class="mute">No 5e (2014) os aumentos de atributo vêm da raça; o antecedente dá perícias.</p>
   <div class="info" style="margin:14px 0">${esc(sp.n)}: <b>${Object.entries(rb).filter(([,v])=>v).map(([a,v])=>'+'+v+' '+AB[a]).join(', ')||'escolha abaixo'}</b>${sp.nota?' · '+esc(sp.nota):''}</div>
   ${sp.esc?`<label>+1 em ${sp.esc.n} atributos à escolha (${d.re.length}/${sp.esc.n})</label><div class="chips" style="margin-bottom:16px">${A.filter(a=>!sp.esc.not.includes(a)).map(a=>`<button class="chip ${d.re.includes(a)?'on':''}" data-a="wre" data-v="${a}" ${!d.re.includes(a)&&d.re.length>=sp.esc.n?'disabled':''}>${AN[a]}</button>`).join('')}</div>`:''}
-  <div class="f2"><div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opts(BGT(d),d.bg)}</select></div></div>
+  <div class="f2"><div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${optsBg(d,d.bg)}</select></div></div>${bgcHTML(d)}
   <div class="info">Perícias do antecedente: <b>${bg.sk.map(k=>SKN[k]).join(', ')}</b>${sp.talento?' · Você escolhe um talento ao terminar a ficha.':''}</div>`;
  }else if(d.step===1){
   if(d.bgModo==='21'){if(!bg.a.includes(d.p2))d.p2=bg.a[0];if(!bg.a.includes(d.p1)||d.p1===d.p2)d.p1=bg.a.find(a=>a!==d.p2)}
-  h+=`<h2>Antecedente</h2><p class="mute">Nas regras 2024 os aumentos de atributo vêm do antecedente.</p><div class="f2"><div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opts(BGT(d),d.bg)}</select></div></div>
+  h+=`<h2>Antecedente</h2><p class="mute">Nas regras 2024 os aumentos de atributo vêm do antecedente.</p><div class="f2"><div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${optsBg(d,d.bg)}</select></div></div>${bgcHTML(d)}
   <div class="info" style="margin-bottom:16px">Perícias: <b>${bg.sk.map(k=>SKN[k]).join(', ')}</b> </div>
   <label>Distribuição dos aumentos (${bg.a.map(a=>AB[a]).join(', ')})</label>
   <div class="seg" style="max-width:420px"><button data-a="wset" data-k="bgModo" data-v="21" class="${d.bgModo==='21'?'on':''}">+2 e +1</button><button data-a="wset" data-k="bgModo" data-v="111" class="${d.bgModo==='111'?'on':''}">+1 em cada</button></div>
@@ -4585,7 +4592,7 @@ function renderWz(){
 }
 function criar(){
  const d=w,cl=CL[d.classe],bg=bgOf(d);
- const f={id:uid(),v:1,sis:d.sis,packs:d.sis==='hb'?[]:[...d.packs],nome:d.nome.trim()||'Aventureiro sem nome',jogador:d.jogador,especie:d.especie,bg:d.bg,alinhamento:'',classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:'',sub:mainLv(d)>=R.subNv(d.classe,d.sis)?subNome(d.classe,d.sk,d.sub):''},...(d.mc||[]).filter(x=>x.c&&+x.n>0).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):'',sub:+x.n>=R.subNv(x.c,d.sis)?subNome(x.c,x.sk||'',''):''}))],res:{},feats:[],attr:asiAplicar(d,finalAttr(d)),saves:{},skills:{},armadura:d.armadura,escudo:d.escudo,caBonus:0,pv:{atual:0,temp:0,bonus:0},hd:{},morte:{s:0,f:0},insp:false,armas:d.armas.map(i=>({nome:WP[i][0],dado:WP[i][1],tipo:WP[i][2],flag:WP[i][3],prof:true,bonus:0,attr:'auto'})),slots:{},pactUsed:0,magias:[],talentos:bg.t,equip:'',notas:'',moedas:{pc:0,pp:0,po:0}};
+ const f={id:uid(),v:1,sis:d.sis,packs:d.sis==='hb'?[]:[...d.packs],nome:d.nome.trim()||'Aventureiro sem nome',jogador:d.jogador,especie:d.especie,bg:d.bg,bgc:d.bg==='custom'?JSON.parse(JSON.stringify(d.bgc||{})):undefined,alinhamento:'',classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:'',sub:mainLv(d)>=R.subNv(d.classe,d.sis)?subNome(d.classe,d.sk,d.sub):''},...(d.mc||[]).filter(x=>x.c&&+x.n>0).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):'',sub:+x.n>=R.subNv(x.c,d.sis)?subNome(x.c,x.sk||'',''):''}))],res:{},feats:[],attr:asiAplicar(d,finalAttr(d)),saves:{},skills:{},armadura:d.armadura,escudo:d.escudo,caBonus:0,pv:{atual:0,temp:0,bonus:0},hd:{},morte:{s:0,f:0},insp:false,armas:d.armas.map(i=>({nome:WP[i][0],dado:WP[i][1],tipo:WP[i][2],flag:WP[i][3],prof:true,bonus:0,attr:'auto'})),slots:{},pactUsed:0,magias:[],talentos:bg.t,equip:'',notas:'',moedas:{pc:0,pp:0,po:0}};
  cl.sv.forEach(a=>f.saves[a]=1);
  [...bg.sk,...d.skC,...d.skE,...(d.sis==='2014'&&spOf(d).sk||[])].forEach(k=>f.skills[k]=1);
  f.tl=[];f.itens=[];f.conc='';f.talentos='';
@@ -4630,7 +4637,7 @@ function renderFicha(){
  ${f.conc?`<div class="info row" style="margin-bottom:12px;border-left:4px solid var(--sup);justify-content:space-between"><span>Concentrando em <b>${esc(f.conc)}</b></span><span class="row"><button class="btn sm" data-a="rconc">Teste de concentração</button><button class="btn sm ghost" data-a="endconc">Encerrar</button></span></div>`:''}
  <div class="stats">
  <div class="stat"><small>Classe de Armadura</small><b>${c.ca}</b></div>
- <button class="stat" data-a="ini"><small>Iniciativa</small><b>${sg(c.ini)}</b></button>
+ <button class="stat" data-a="ini"><small>Iniciativa${f.iniA&&f.iniA!=='des'?' · '+AB[f.iniA]:''}</small><b>${sg(c.ini)}</b></button>
  <div class="stat"><small>Deslocamento</small><b>${String(c.desl).replace('.',',')} m</b></div>
  <div class="stat"><small>Proficiência</small><b>${sg(c.pb)}</b></div>
  <div class="stat"><small>Percepção passiva</small><b>${c.pas}</b></div>
@@ -4639,12 +4646,12 @@ function renderFicha(){
  <nav class="tabs">${[['geral','Atributos e perícias'],['combate','Combate'],['carac','Características'],['magias','Magias'],['inv','Inventário'],['notas','Anotações'],['perso','Personagem']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</nav>`;
  if(tab==='geral'){
   h+=`<div class="cols"><div class="card"><h3>Atributos <span class="mute" style="font-family:Manrope;font-size:13px">toque no modificador para rolar</span></h3><div class="ac">${A.map(a=>`<div class="at"><div class="n">${AN[a]}</div><button class="m" data-a="chk" data-v="${a}" aria-label="Teste de ${AN[a]}">${sg(c.m[a])}</button><div class="sc"><button data-a="attr" data-k="${a}" data-v="-1" aria-label="Diminuir ${AN[a]}">−</button><span>${f.attr[a]}${c.at[a]>f.attr[a]?`<small style="color:var(--gold)" title="Item mágico"> → ${c.at[a]}</small>`:''}</span><button data-a="attr" data-k="${a}" data-v="1" aria-label="Aumentar ${AN[a]}">+</button></div><div class="sv"><button class="dot ${c.svP[a]?'p1':''}" data-a="save" data-v="${a}" aria-label="Proficiência em salvaguarda de ${AN[a]}"></button><button class="rl2" data-a="svr" data-v="${a}">Salv. <b>${sg(c.sv[a])}</b></button></div></div>`).join('')}</div></div>
-  <div class="card"><h3>Perícias <span class="mute" style="font-family:Manrope;font-size:13px">● proficiente · ◉ especialista</span></h3>${SK.map(([k,n,a])=>`<div class="sk"><button class="dot ${f.skills[k]===2?'p2':f.skills[k]?'p1':''}" data-a="skill" data-v="${k}" aria-label="Proficiência em ${n}"></button><button class="rl" data-a="skr" data-v="${k}"><span>${n}<em>${AB[a]}</em></span><b>${sg(c.sk[k])}</b></button><span></span></div>`).join('')}</div>
+  <div class="card"><h3>Perícias <span class="mute" style="font-family:Manrope;font-size:13px">● proficiente · ◉ especialista</span> <button class="btn sm ghost" data-a="atrtest" style="float:right;font-family:Manrope">⚙ Atributos</button></h3>${SK.map(([k,n,a0])=>{const a=(f.skA||{})[k]||a0;return`<div class="sk"><button class="dot ${f.skills[k]===2?'p2':f.skills[k]?'p1':''}" data-a="skill" data-v="${k}" aria-label="Proficiência em ${n}"></button><button class="rl" data-a="skr" data-v="${k}"><span>${n}<em${a!==a0?' style="color:var(--gold)" title="Atributo trocado"':''}>${AB[a]}</em></span><b>${sg(c.sk[k])}</b></button><span></span></div>`}).join('')}</div>
   <div class="card"><h3>Idiomas e ferramentas</h3>
   <label>Idiomas</label><div class="chips">${f.idiomas.map((x,i)=>`<span class="chip on" style="display:inline-flex;gap:6px;align-items:center">${esc(x)}<button class="x" data-a="idirm" data-v="${i}" aria-label="Remover ${esc(x)}" style="min-height:0;width:22px;height:22px">×</button></span>`).join('')||'<span class="mute">Nenhum idioma anotado.</span>'}</div>
   <div class="expr" style="margin-top:8px"><select id="idi-s" aria-label="Adicionar idioma"><optgroup label="Comuns">${PROFS.IDI.comuns.filter(x=>!f.idiomas.includes(x)).map(x=>`<option>${x}</option>`).join('')}</optgroup><optgroup label="Raros">${PROFS.IDI.raros.filter(x=>!f.idiomas.includes(x)).map(x=>`<option>${x}</option>`).join('')}</optgroup><option value="__outro">Outro…</option></select><button class="btn" data-a="idiadd">Adicionar</button></div>
   <label style="margin-top:14px">Ferramentas <span class="mute" style="font-weight:600">● proficiente · ◉ especialista · toque no nome para rolar</span></label>
-  ${Object.keys(f.ferr).length?Object.entries(f.ferr).map(([k,v])=>{const d=PROFS.FN[k]||[k,k,'int'],b=ferBonus(f,c,k);return`<div class="sk"><button class="dot ${v===2||ferExpAuto(f)?'p2':'p1'}" data-a="ferlv" data-v="${esc(k)}" aria-label="Nível de proficiência em ${esc(d[1])}"></button><button class="rl" data-a="ferr" data-v="${esc(k)}"><span>${esc(d[1])}<em>${AB[d[2]]}</em></span><b>${sg(b)}</b></button><button class="x" data-a="ferrm" data-v="${esc(k)}" aria-label="Remover ${esc(d[1])}">×</button></div>`}).join(''):'<p class="mute" style="margin:0">Nenhuma ferramenta.</p>'}
+  ${Object.keys(f.ferr).length?Object.entries(f.ferr).map(([k,v])=>{const d=PROFS.FN[k]||[k,k,'int'],b=ferBonus(f,c,k);return`<div class="sk"><button class="dot ${v===2||ferExpAuto(f)?'p2':'p1'}" data-a="ferlv" data-v="${esc(k)}" aria-label="Nível de proficiência em ${esc(d[1])}"></button><button class="rl" data-a="ferr" data-v="${esc(k)}"><span>${esc(d[1])}<em${(f.ferA||{})[k]?' style="color:var(--gold)"':''}>${AB[(f.ferA||{})[k]||d[2]]}</em></span><b>${sg(b)}</b></button><button class="x" data-a="ferrm" data-v="${esc(k)}" aria-label="Remover ${esc(d[1])}">×</button></div>`}).join(''):'<p class="mute" style="margin:0">Nenhuma ferramenta.</p>'}
   <div class="expr" style="margin-top:8px"><select id="fer-s" aria-label="Adicionar ferramenta">${['Outras','Kits','Artesão','Jogos','Instrumentos','Veículos'].map(g=>`<optgroup label="${g}">${PROFS.FER.filter(x=>x[3]===g&&!f.ferr[x[0]]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn" data-a="feradd">Adicionar</button></div></div></div>`;
  }else if(tab==='combate'){
   const tot=c.pv+(+f.pv.temp||0);
@@ -4665,7 +4672,7 @@ function renderFicha(){
   <div class="card"><h3>Defesa</h3><div class="mini"><div><label for="f-ar">Armadura vestida</label><select id="f-ar" data-defsel="arm"><option value="">Nenhuma</option>${f.defesa.filter(x=>x.t==='armadura').map(x=>`<option value="${x.id}"${x.id===f.defArm?' selected':''}>${esc(x.n)} (CA ${(ARM[x.k]||[0,0])[1]}${+x.bonus?' +'+x.bonus:''})</option>`).join('')}</select></div><div><label for="f-es">Escudo</label><select id="f-es" data-defsel="esc"><option value="">Nenhum</option>${f.defesa.filter(x=>x.t==='escudo').map(x=>`<option value="${x.id}"${x.id===f.defEsc?' selected':''}>${esc(x.n)} (+${escBase(x)+(+x.bonus||0)} CA)</option>`).join('')}</select></div><div><label for="f-cab">Bônus extra de CA</label><input id="f-cab" type="number" inputmode="numeric" data-f="caBonus" data-num data-r value="${+f.caBonus||0}"></div></div><p class="mute" style="font-size:13px;margin:8px 0 0">Armaduras e escudos são adicionados e editados no Inventário.</p>${avisoArm(f,c)}</div>${treinoHTML(f,c)}
   </div>
   <div class="card"><h3>Ataques</h3>${dxHTML(f,c)}${f.armas.some(x=>x.ativa!==false)?f.armas.map((x,i)=>{if(x.ativa===false)return'';const k=atkOf(f,x,c),X=xtraDe(f,c,x,k);return`<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo||'')} · ${AB[k.a]}${k.pr?'':' · <b style="color:var(--acc)">sem proficiência</b>'}${x.flag==='f'?' · acuidade':x.flag==='r'?' · à distância':''}${(x.props||[]).length?' · '+x.props.map(p=>(WPROPS.find(y=>y[0]===p)||[0,p])[1].toLowerCase()).join(', '):''}${X.labs.length?`<span style="display:block;color:var(--gold)">+ ${esc(X.labs.join(', '))}</span>`:''}${(()=>{const M=maestDe(f,x.nome,x);return M?`<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>`:''})()}</small></div><button class="btn sm pri" data-a="atk" data-v="${i}">${sg(k.hit+X.hit)}</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(juntaDano(k.dmg,X.e))}</button></div>`}).join(''):'<p class="mute">Nenhuma arma ativa.</p>'}
-  <div class="row" style="margin-top:12px;gap:8px;align-items:center"><span class="mute" style="font-size:13px;flex:1;min-width:160px">Adicione armas e escolha quais ficam ativas no Inventário.</span><button class="btn sm" data-a="tab" data-v="inv">Ir ao Inventário</button></div></div></div>`;
+  <div class="row" style="margin-top:12px;gap:8px;align-items:center"><span class="mute" style="font-size:13px;flex:1;min-width:160px">Adicione armas e escolha quais ficam ativas no Inventário.</span><button class="btn sm ghost" data-a="atrtest">⚙ Atributos</button><button class="btn sm" data-a="tab" data-v="inv">Ir ao Inventário</button></div></div></div>`;
  }else if(tab==='carac'){
   h+=`<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn sm" data-a="semdesc" aria-pressed="${!!f.semDesc}">${f.semDesc?'👁 Mostrar descrições':'🙈 Esconder descrições'}</button></div><div class="cols${f.semDesc?' semdesc':''}"><div class="grid">${f.classes.map((x,i)=>{
    const all=[];for(let l=1;l<=+x.n;l++)all.push(...R.doNivel(x.c,l,x.sk,f.sis));
@@ -4714,7 +4721,7 @@ function renderFicha(){
   <div><label for="p-n">Nome</label><input id="p-n" data-f="nome" data-h value="${esc(f.nome)}"></div>
   <div><label for="p-j">Jogador</label><input id="p-j" data-f="jogador" value="${esc(f.jogador)}"></div>
   <div><label for="p-e">Espécie</label><select id="p-e" data-f="especie" data-r>${optsSp(f,f.especie)}</select></div>
-  <div><label for="p-b">Antecedente</label><select id="p-b" data-f="bg" data-r>${opts(BGT(f),f.bg)}</select></div>
+  <div><label for="p-b">Antecedente</label><select id="p-b" data-f="bg" data-r>${optsBg(f,f.bg)}</select>${f.bg==='custom'?`<input data-bgcf="n" value="${esc((f.bgc||{}).n||'')}" placeholder="Nome do antecedente" aria-label="Nome do antecedente personalizado" style="margin-top:6px">`:''}</div>
   <div><label for="p-a">Alinhamento</label><input id="p-a" data-f="alinhamento" value="${esc(f.alinhamento)}"></div>
   ${(f.packs||[]).some(p=>p==='fe'||p==='fe14')||f.deus?`<div><label for="p-d">Divindade</label><select id="p-d" data-f="deus" data-r><option value="">— nenhuma —</option>${Object.entries(window.DEUSES).map(([k,v])=>`<option value="${k}"${f.deus===k?' selected':''}>${esc(v[0])} (${esc(v[1])})</option>`).join('')}</select></div>`:''}</div>
   ${f.deus&&window.DEUSES[f.deus]?(d=>`<div class="card" style="margin-top:10px;padding:12px"><b>${esc(d[0])}</b> <span class="mute" style="font-size:14px">${esc(d[1])} · Domínios: ${esc(d[2])}</span><p style="margin:6px 0 0;font-size:15px">${esc(d[3])}. Símbolo: ${esc(d[4])}.</p><p class="mute" style="margin:6px 0 0;font-size:14px">Ensinamentos: ${esc(d[5])}</p></div>`)(window.DEUSES[f.deus]):''}</div>
@@ -5260,7 +5267,9 @@ const act={
  dado(b){const v=b.dataset.v;if(v==='20')rollD20('d20',0);else rollFree(/d/.test(v)?v:'d'+v,/d/.test(v)?v:'1d'+v)},
  limparhist(){hist.length=0;renderHist()},
  dano(){const p=pendingDmg;if(!p)return;if(p.gasta||p.off){gastaDX(p.gasta);offDX(p.off);p.gasta=p.off=null}if(p.kind==='heal'){upd(f=>{f.pv.atual=Math.min(calc(f).pv,f.pv.atual+p.v);if(f.pv.atual>0)f.morte={s:0,f:0}});pendingDmg=null;$('#toast').classList.remove('show');return}if(p.kind==='conc'){rollConc(p.dc);return}rollFree(p.label,p.expr,p.crit)},
- wset(b){const k=b.dataset.k;w[k]=k==='escudo'?!!b.dataset.v:b.dataset.v;if(k==='sis'){w.sk='';if(!SPT(w)[w.especie])w.especie='humano';if(!BGT(w)[w.bg])w.bg='soldado';w.re=[]}renderWz()},
+ wbgca(b){const c=w.bgc,a=b.dataset.v;c.a=c.a.includes(a)?c.a.filter(x=>x!==a):c.a.length<3?[...c.a,a]:c.a;renderWz()},
+ wbgcsk(b){const c=w.bgc,k=b.dataset.v;c.sk=c.sk.includes(k)?c.sk.filter(x=>x!==k):c.sk.length<2?[...c.sk,k]:c.sk;renderWz()},
+ wset(b){const k=b.dataset.k;w[k]=k==='escudo'?!!b.dataset.v:b.dataset.v;if(k==='sis'){w.sk='';if(!SPT(w)[w.especie])w.especie='humano';if(!BGT(w)[w.bg]&&w.bg!=='custom')w.bg='soldado';w.re=[]}renderWz()},
  wre(b){const a=b.dataset.v;w.re=w.re||[];const i=w.re.indexOf(a);i<0?w.re.push(a):w.re.splice(i,1);renderWz()},
  wnext(){w.step++;renderWz();scrollTo(0,0)},wprev(){w.step--;renderWz();scrollTo(0,0)},
  pb(b){const a=b.dataset.k,v=w.pb[a]+ +b.dataset.v;if(v>=8&&v<=15)w.pb[a]=v;renderWz()},
@@ -5310,13 +5319,22 @@ const act={
  feradd(){const k=$('#fer-s').value;if(k)upd(f=>{f.ferr[k]=f.ferr[k]||1})},
  ferrm(b){upd(f=>{delete f.ferr[b.dataset.v]})},
  ferlv(b){upd(f=>{const k=b.dataset.v;f.ferr[k]=f.ferr[k]===2?1:2})},
- ferr(b){const f=F(),c=calc(f),k=b.dataset.v,d=PROFS.FN[k]||[k,k,'int'];rollD20(d[1],ferBonus(f,c,k),penX(c,d[2]))},
+ ferr(b){const f=F(),c=calc(f),k=b.dataset.v,d=PROFS.FN[k]||[k,k,'int'];rollD20(d[1],ferBonus(f,c,k),penX(c,(f.ferA||{})[k]||d[2]))},
  chk(b){const c=calc(F()),a=b.dataset.v;rollD20('Teste de '+AN[a],c.m[a]+c.it.chk,penX(c,a))},
  svr(b){const c=calc(F()),a=b.dataset.v;rollD20('Salvaguarda de '+AN[a],c.sv[a],penX(c,a))},
- skr(b){const c=calc(F()),k=b.dataset.v,sa=(SK.find(x=>x[0]===k)||[])[2];rollD20(SKN[k],c.sk[k],penX(c,sa,k==='furt'&&c.furtDes))},
- ini(){const c=calc(F());rollD20('Iniciativa',c.ini,{adv:c.iniVant,...penX(c,'des')})},
+ skr(b){const f=F(),c=calc(f),k=b.dataset.v,sa=(f.skA||{})[k]||(SK.find(x=>x[0]===k)||[])[2];rollD20(SKN[k],c.sk[k],penX(c,sa,k==='furt'&&c.furtDes))},
+ ini(){const f=F(),c=calc(f);rollD20('Iniciativa',c.ini,{adv:c.iniVant,...penX(c,f.iniA||'des')})},
  atk(b){const f=F(),c=calc(f),x=f.armas[+b.dataset.v],k=atkOf(f,x,c),X=xtraDe(f,c,x,k);rollD20('Ataque · '+x.nome+(X.hit?' ('+X.hit+')':''),k.hit+X.hit,{crit:c.crit,after:{label:'Dano · '+x.nome+(X.labs.length?' + '+X.labs.join(' + '):''),expr:juntaDano(k.dmg,X.e),gasta:X.gasta,off:X.off},...penX(c,k.a)})},
  dmg(b){const f=F(),c=calc(f),x=f.armas[+b.dataset.v],k=atkOf(f,x,c),X=xtraDe(f,c,x,k);rollFree('Dano · '+x.nome+(X.labs.length?' + '+X.labs.join(' + '):''),juntaDano(k.dmg,X.e));gastaDX(X.gasta);offDX(X.off)},
+ atrtest(){const f=F();if(!f)return;const sel=(id,cur,def,lab,auto)=>`<div><label for="${id.replace(':','-')}">${esc(lab)}</label><select id="${id.replace(':','-')}" data-sat="${id}"><option value="">${auto||'Padrão ('+AN[def]+')'}</option>${A.map(a=>`<option value="${a}"${cur===a?' selected':''}>${AN[a]}</option>`).join('')}</select></div>`;
+  const ws=(f.armas||[]).map((x,i)=>sel('w:'+i,x.attr&&x.attr!=='auto'?x.attr:'','for',x.nome,'Automático (FOR, ou DES em acuidade/distância)')).join('');
+  const fs=Object.keys(f.ferr||{}).map(k=>{const d=PROFS.FN[k]||[k,k,'int'];return sel('fer:'+k,(f.ferA||{})[k]||'',d[2],d[1])}).join('');
+  modal(`<h2>Atributos dos testes</h2><p class="mute" style="font-size:13px">Troque o atributo que cada teste usa (ex.: Intimidação com Força). O que estiver diferente do padrão fica em dourado na ficha. O atributo de conjuração fica na aba Magias.</p>
+  <h3 style="margin-top:14px">Combate</h3><div class="f2">${sel('ini:x',f.iniA||'','des','Iniciativa')}</div>${ws?`<div class="f2">${ws}</div>`:''}
+  <h3 style="margin-top:14px">Perícias</h3><div class="f2">${SK.map(([k,n,a])=>sel('sk:'+k,(f.skA||{})[k]||'',a,n)).join('')}</div>
+  ${fs?`<h3 style="margin-top:14px">Ferramentas</h3><div class="f2">${fs}</div>`:''}
+  <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><button class="btn ghost" data-a="atrreset">Voltar tudo ao padrão</button><button class="btn pri" data-a="fechamodal">Pronto</button></div>`)},
+ atrreset(){upd(f=>{delete f.skA;delete f.ferA;delete f.iniA;(f.armas||[]).forEach(x=>x.attr='auto')});closeModal()},
  dxtog(b){upd(f=>{f.dmgX=f.dmgX||{};const id=b.dataset.v,o=DMGX(f,calc(f)).find(d=>d.id===id);f.dmgX[id]=o?!dxOn(f,o):!f.dmgX[id]})},
  dxslot(b){upd(f=>{f.dmgX=f.dmgX||{};const v=b.dataset.v;f.dmgX.smite=String(f.dmgX.smite)===v?false:v})},
  dxrm(b){upd(f=>{f.dmgCustom=(f.dmgCustom||[]).filter(d=>d.id!==b.dataset.v);if(f.dmgX)delete f.dmgX[b.dataset.v]})},
@@ -5563,7 +5581,7 @@ const act={
   $('#impf').addEventListener('change',e=>{const fl=e.target.files[0];if(fl)fl.text().then(t=>$('#imp').value=t)})},
  doimport(){try{const o=JSON.parse($('#imp').value);if(!o||!Array.isArray(o.classes)||!o.attr||!o.classes.every(c=>CL[c.c]))throw 0;delete o.dono;delete o.semConta;delete o.compartilhada;
   const f=Object.assign({especie:'humano',bg:'soldado',saves:{},skills:{},armadura:'nenhuma',pv:{atual:1,temp:0,bonus:0},hd:{},morte:{s:0,f:0},armas:[],slots:{},magias:[],moedas:{pc:0,pp:0,po:0},talentos:'',equip:'',notas:'',nome:'Importado',jogador:'',alinhamento:''},o,{id:uid(),deleted:false});
-  if(!SPT(f)[f.especie])f.especie='humano';if(!BGT(f)[f.bg])f.bg='soldado';if(!ARM[f.armadura])f.armadura='nenhuma';
+  if(!SPT(f)[f.especie])f.especie='humano';if(!BGT(f)[f.bg]&&f.bg!=='custom')f.bg='soldado';if(!ARM[f.armadura])f.armadura='nenhuma';
   norm(f);closeModal();save(f);openFicha(f.id)}catch(e){$('#imperr').textContent='Não consegui ler essa ficha. Confira se o texto foi copiado inteiro.'}},
  apagar(){modal(`<h3>Apagar “${esc(F().nome)}”?</h3><p class="mute" style="margin:0">A ficha some de todos os seus aparelhos. Se quiser guardar uma cópia, exporte antes.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="doapagar">Apagar</button></div>`)},
  doapagar(){const f=F();closeModal();f.deleted=true;save(f);cur=null;go('inicio')}
@@ -5577,6 +5595,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.
 const setPath=(o,p,v)=>{const k=p.split('.');let x=o;k.slice(0,-1).forEach(s=>x=x[s]=x[s]||{});x[k[k.length-1]]=v};
 function onField(e,commit){
  const t=e.target;
+ if(t.dataset.bgc!==undefined&&w&&w.bgc){w.bgc[t.dataset.bgc]=t.value;return}
+ if(t.dataset.bgcf!==undefined&&F()){if(commit)upd(f=>{f.bgc=f.bgc||{};f.bgc.n=t.value});return}
+ if(t.dataset.sat&&F()){if(commit){const [tp,k]=t.dataset.sat.split(':'),v=t.value;upd(f=>{if(tp==='w'){f.armas[+k].attr=v||'auto';return}const o=tp==='ini'?null:(f[tp==='sk'?'skA':'ferA']=f[tp==='sk'?'skA':'ferA']||{});if(tp==='ini'){if(v)f.iniA=v;else delete f.iniA}else if(v)o[k]=v;else delete o[k]})}return}
  if(t.dataset.hb!==undefined&&hbe){hbe[t.dataset.hb]=t.value;return}
  if(t.dataset.hbl&&hbe){const [ar,i,k]=t.dataset.hbl.split('.');if(hbe[ar]&&hbe[ar][+i])hbe[ar][+i][k]=t.value;return}
  if(t.id==='ftq'&&ftp){if(commit)return;ftp.q=t.value;renderFtp();const q=$('#ftq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
@@ -5612,7 +5633,7 @@ function onField(e,commit){
  if(t.dataset.f&&F()){const f=F();let v=t.value;if(t.hasAttribute('data-num'))v=+v||0;if(t.hasAttribute('data-bool'))v=!!v;
   if(t.hasAttribute('data-r')&&!commit)return;
   const old=calc(f).pv;setPath(f,t.dataset.f,v);
-  if(t.dataset.f==='bg'&&f.sis!=='2014'){const i=f.tl.findIndex(x=>x.src==='bg');if(i>=0)rmFeat(f,i);const k=TL.BGTAL[v];if(k)addFeat(f,k,{src:'bg'})}
+  if(t.dataset.f==='bg'&&f.sis!=='2014'&&v!=='custom'){const i=f.tl.findIndex(x=>x.src==='bg');if(i>=0)rmFeat(f,i);const k=TL.BGTAL[v];if(k)addFeat(f,k,{src:'bg'})}
   if(t.hasAttribute('data-r')){const nw=calc(f).pv;if(nw>old)f.pv.atual+=nw-old;save(f);renderFicha()}else{save(f);if(t.hasAttribute('data-h')&&commit)renderFicha()}return}
  if(t.dataset.cl&&F()&&commit){const f=F(),i=+t.dataset.i,old=calc(f).pv;let v=t.value;if(t.dataset.cl==='n'){const others=calc(f).lvl-f.classes[i].n;v=Math.max(1,Math.min(maxL(f)-others,+v||1))}const key=t.dataset.cl,x=f.classes[i];x[key]=v;
   if(key==='c'){x.sk='';x.sub='';f.hd={}}
