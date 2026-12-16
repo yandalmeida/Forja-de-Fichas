@@ -2980,7 +2980,7 @@ a('lamdevor24',{n:'Lâmina Devoradora',lv:12,v:'24',pk:'phb',inv:'lamsed24',r:'L
 a('mente24',{n:'Mente Sobrenatural',lv:1,v:'24',pk:'phb',r:'Vantagem nas salvaguardas de CON para manter concentração.',fx:{nota:'Mente Sobrenatural: vantagem para manter concentração'}});
 a('golpe24',{n:'Golpe Sobrenatural',lv:5,v:'24',pk:'phb',pacto:'lamina',r:'Ao acertar com a arma do pacto, gaste um espaço de pacto: +1d8 de energia por círculo e pode derrubar o alvo Enorme ou menor.',fx:{roll:{n:'Golpe Sobrenatural',dado:'pacto'}}});
 a('lanca24',{n:'Lança Sobrenatural',lv:2,v:'24',pk:'phb',rep:true,r:'Um truque de bruxo com alcance de 3 m ou mais passa a ter alcance de 9 m × nível de bruxo.'});
-a('vigor24',{n:'Vigor Demoníaco',lv:2,v:'24',pk:'phb',r:'Vida Falsa em você à vontade, sem espaço; o dado vira o máximo.',fx:{mag:['Vida Falsa']}});
+a('vigor24',{n:'Vigor Demoníaco',lv:2,v:'24',pk:'phb',r:'Vitalidade Falsa (False Life) em você à vontade, sem espaço; o dado vira o máximo.',fx:{mag:['Vitalidade Falsa'],magMax:true}});
 a('olhar24',{n:'Olhar de Duas Mentes',lv:5,v:'24',pk:'phb',r:'Ação bônus: toque um voluntário e use os sentidos dele até o fim do seu próximo turno, prolongável; conjura de onde ele está.'});
 a('dadivaprof24',{n:'Dádiva das Profundezas',lv:5,v:'24',pk:'phb',r:'Respira na água e nada no seu deslocamento; Respirar na Água 1×/descanso longo sem espaço.',fx:L1('Respirar na Água (invocação)')});
 a('dadivaprot24',{n:'Dádiva dos Protetores',lv:9,v:'24',pk:'phb',pacto:'tomo',r:'Nomes escritos no Livro das Sombras ficam com 1 PV em vez de cair a 0, uma vez por descanso longo.',fx:L1('Dádiva dos Protetores')});
@@ -3014,7 +3014,7 @@ a('palavra',{n:'Palavra Terrível',lv:7,v:'14',pk:'phb',r:'Confusão 1×/descans
 a('vismist',{n:'Visão Mística',lv:2,v:'14',pk:'phb',r:'Detectar Magia à vontade.',fx:{mag:['Detectar Magia']}});
 a('lanca',{n:'Lança Mística',lv:2,v:'14',pk:'phb',rq:'Truque Rajada Mística',r:'Rajada Mística alcança 90 m.'});
 a('runas',{n:'Olhos do Guardião das Runas',lv:2,v:'14',pk:'phb',r:'Lê qualquer escrita.'});
-a('vigor',{n:'Vigor Demoníaco',lv:2,v:'14',pk:'phb',r:'Vida Falsa em você à vontade como magia de 1º círculo.',fx:{mag:['Vida Falsa']}});
+a('vigor',{n:'Vigor Demoníaco',lv:2,v:'14',pk:'phb',r:'Vitalidade Falsa (False Life) em você à vontade como magia de 1º círculo.',fx:{mag:['Vitalidade Falsa']}});
 a('olhar',{n:'Olhar de Duas Mentes',lv:2,v:'14',pk:'phb',r:'Ação: toque um humanoide voluntário e use os sentidos dele até o fim do seu próximo turno, prolongável.'});
 a('bebvida',{n:'Bebedor de Vida',lv:12,v:'14',pk:'phb',pacto:'lamina',r:'Acertos com a arma do pacto causam necrótico extra igual ao seu mod. de CAR.',fx:{nota:'Bebedor de Vida: +CAR necrótico na arma do pacto'}});
 a('mascara',{n:'Máscara das Muitas Faces',lv:2,v:'14',pk:'phb',r:'Disfarçar-se à vontade.',fx:{mag:['Disfarçar-se']}});
@@ -3745,7 +3745,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.17-j';let lgModo='entrar';
+const APP_VER='2026.12.17-k';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4421,7 +4421,7 @@ function mpSub(){mpUnsub();if(!SES||!SB||!SB.channel)return;try{const ch=SB.chan
   .on('broadcast',{event:'fxa'},({payload:p})=>{if(p)fxPlay(p,true)})
   .on('broadcast',{event:'fx'},({payload:p})=>{if(p)mpFloat(p.tok,p.txt,p.cor)})
   .on('broadcast',{event:'fog'},({payload:p})=>{if(p&&typeof p.s==='string'){mpFogLe(p.s);mpFogRender();mpToksRender()}})
-  .on('broadcast',{event:'pvf'},({payload:p})=>{const m=p&&sesMembros.find(x=>x.user_id===p.u);if(!m||!m.ficha)return;m.ficha.pv={...(m.ficha.pv||{}),atual:+p.a||0,temp:+p.t||0};if(p.ta)m.ficha.tfAtiva=p.ta;else delete m.ficha.tfAtiva;m.ficha.updatedAt=Date.now();mpToksRender()}).on('broadcast',{event:'dd'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t)return;t.dados=p.d||{};if(p.i2!==undefined)MP.imgs2[t.id]=p.i2;if(p.i1!==undefined)MP.imgs[t.id]=p.i1;mpToksRender()})
+  .on('broadcast',{event:'abate'},({payload:p})=>abateRecebe(p)).on('broadcast',{event:'pvf'},({payload:p})=>{const m=p&&sesMembros.find(x=>x.user_id===p.u);if(!m||!m.ficha)return;m.ficha.pv={...(m.ficha.pv||{}),atual:+p.a||0,temp:+p.t||0};if(p.ta)m.ficha.tfAtiva=p.ta;else delete m.ficha.tfAtiva;m.ficha.updatedAt=Date.now();mpToksRender()}).on('broadcast',{event:'dd'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t)return;t.dados=p.d||{};if(p.i2!==undefined)MP.imgs2[t.id]=p.i2;if(p.i1!==undefined)MP.imgs[t.id]=p.i1;mpToksRender()})
   .subscribe(st=>{MP.rt=st==='SUBSCRIBED'});MP.ch=ch}catch(e){MP.ch=null;MP.rt=false}}
 function mpUnsub(){if(MP.ch){try{SB.removeChannel(MP.ch)}catch(e){}}MP.ch=null;MP.rt=false}
 function mpSend(ev,p){if(MP.ch&&MP.rt){try{MP.ch.send({type:'broadcast',event:ev,payload:p})}catch(e){}}}
@@ -5051,12 +5051,12 @@ function concTesta(t,dano){const d=t.dados||{};if(!(d.cond||[]).includes('concen
 /* aplica dano/cura: direto quando posso, senão pede para quem pode */
 async function danoAplica(tid,v,tipo,de,cura){const t=MP.toks.get(tid);if(!t||!v)return;if(cura)try{fxPlay({k:'cura',x:t.x,y:t.y,r:mpCel()*(+t.tam||1)*.7,c:'cura'})}catch(e){}const M=SES.souMestre,me=SBuser.id;
  if(t.membro===me){danoNaFicha(t,v,tipo,de,cura);return}
- if(!t.membro&&(M||t.dono===me)){danoNoToken(t,v,tipo,de,cura);return}
- await moSalva({id:'dn'+uid(),tipo:'dano',dados:{tok:tid,mb:t.membro||null,v,tp:tipo||'',de:de||sesNick(),cura:!!cura,ts:Date.now()}});show({label:cura?'Cura enviada':'Dano enviado',total:(cura?'+':'−')+v,det:esc(mpInfo(t).nome)+(t.membro?' · entra na ficha do jogador assim que o app dele estiver aberto (fica guardado por 24 h se ele estiver offline)':' · o mestre aplica')})}
-function danoNoToken(t,v,tipo,de,cura){const d=t.dados||{};const R_=cura?{m:1,txt:''}:resMult(t,tipo),val=Math.floor(v*R_.m);let hp=+d.hp||0,tmp=+d.temp||0;const cond=[...(d.cond||[])];let extra='';
+ if(!t.membro&&(M||t.dono===me)){danoNoToken(t,v,tipo,de,cura,me);return}
+ await moSalva({id:'dn'+uid(),tipo:'dano',dados:{tok:tid,mb:t.membro||null,v,tp:tipo||'',de:de||sesNick(),u:me,cura:!!cura,ts:Date.now()}});show({label:cura?'Cura enviada':'Dano enviado',total:(cura?'+':'−')+v,det:esc(mpInfo(t).nome)+(t.membro?' · entra na ficha do jogador assim que o app dele estiver aberto (fica guardado por 24 h se ele estiver offline)':' · o mestre aplica')})}
+function danoNoToken(t,v,tipo,de,cura,uAtk){const d=t.dados||{},hp0=+d.hp||0;const R_=cura?{m:1,txt:''}:resMult(t,tipo),val=Math.floor(v*R_.m);let hp=+d.hp||0,tmp=+d.temp||0;const cond=[...(d.cond||[])];let extra='';
  if(cura){hp=Math.min(+d.max||9999,hp+val);const k=cond.indexOf('inconsciente');if(hp>0&&k>=0)cond.splice(k,1)}
  else{const u=Math.min(tmp,val);tmp-=u;hp=Math.max(0,hp-(val-u));if(hp===0&&!d.mon&&!cond.includes('inconsciente')&&!cond.includes('morto'))cond.push('inconsciente');const C=concTesta(t,val);if(C){extra=' · '+C.txt;if(!C.ok){const k=cond.indexOf('concentrando');if(k>=0)cond.splice(k,1)}}}
- mpDadosSalva(t,{hp,temp:tmp,cond});const tx=(cura?'+':'−')+val;mpFloat(t.id,tx,cura?'#22c55e':'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:cura?'#22c55e':'#ef4444'});
+ mpDadosSalva(t,{hp,temp:tmp,cond});if(!cura&&hp0>0&&hp===0&&!t.membro)setTimeout(()=>abateAvisa({tok:t.id,x:t.x,y:t.y,tam:+t.tam||1,u:uAtk||null,n:mpInfo(t).nome}),0);const tx=(cura?'+':'−')+val;mpFloat(t.id,tx,cura?'#22c55e':'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:cura?'#22c55e':'#ef4444'});
  sesAvisoTxt(`${esc(mpInfo(t).nome)}: ${tx} PV${R_.txt?' ('+R_.txt+')':''}${de?' · de '+esc(de):''}${extra}`)}
 function redDe(f,c){const r=f&&f.redD;if(!r||!r.on)return 0;c=c||calc(f);if(r.m==='pb')return+c.pb||0;if(r.m==='fixo')return Math.max(0,+r.v||0);if(c.m&&r.m in c.m)return Math.max(0,c.m[r.m]);return 0}
 function redNome(f){return(f.redD&&f.redD.n)||'Redução de dano'}
@@ -5072,7 +5072,7 @@ function danoProcessa(){if(!SES||MO.off)return;const M=SES.souMestre,fe=dFeito()
  [...MO.m.values()].filter(o=>o.tipo==='dano'&&o.dados).forEach(o=>{const d=o.dados;let t=MP.toks.get(d.tok);
   if(M&&agora-(+d.ts||0)>24*3600*1000){moApaga(o.id);return}if(fe.has(o.id)||o.dono===SBuser.id)return;if(!t&&d.mb===SBuser.id)t={id:d.tok,membro:d.mb,dados:{}};if(!t)return;
   const meu=t.membro?t.membro===SBuser.id:M;if(!meu)return;if(t.membro&&!minhaFicha())return;dFeitoAdd(o.id);
-  if(t.membro)danoNaFicha(t,+d.v||0,d.tp,d.de,d.cura);else{danoNoToken(t,+d.v||0,d.tp,d.de,d.cura);moApaga(o.id)}})}
+  if(t.membro)danoNaFicha(t,+d.v||0,d.tp,d.de,d.cura);else{danoNoToken(t,+d.v||0,d.tp,d.de,d.cura,d.u||null);moApaga(o.id)}})}
 /* salvaguardas */
 const svs=()=>[...MO.m.values()].filter(o=>o.tipo==='sv'&&o.dados).sort((a,b)=>(+a.dados.ts||0)-(+b.dados.ts||0));
 const svRes=id=>[...MO.m.values()].filter(o=>o.tipo==='svr'&&o.dados&&o.dados.sv===id);
@@ -5549,7 +5549,7 @@ function renderFicha(){
   h+=`<div class="cols"><div class="grid">
   <div class="card hp"><h3>Pontos de Vida</h3><div class="hpn"><b>${f.pv.atual}</b><span>/ ${c.pv}</span>${+f.pv.temp?`<span style="color:var(--gold)">+${f.pv.temp} temp</span>`:''}</div>
   <div class="hpbar"><i style="width:${tot?f.pv.atual/tot*100:0}%"></i><u style="width:${tot?(+f.pv.temp||0)/tot*100:0}%"></u></div>
-  <div class="hpin"><input id="hpv" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Quantidade de PV"><button class="btn" data-a="hpd" style="color:var(--acc)">Dano</button><button class="btn" data-a="hpc" style="color:var(--sup)">Cura</button><button class="btn" data-a="hpt">Temp</button></div>
+  <div class="hpin"><input id="hpv" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Quantidade de PV"><button class="btn" data-a="hpd" style="color:var(--acc)">Dano</button><button class="btn" data-a="hpc" style="color:var(--sup)">Cura</button><button class="btn" data-a="hpt">Temp</button></div>${tempFontesHTML(f,c)}
   ${(()=>{const r=f.redD||{},rv=redDe(f,c);return`<details class="pvmax redd"${window._redOpen?' open':''}><summary>🛡 Redução de dano ${r.on?`<span style="color:var(--gold)">· ${esc(redNome(f))} −${rv} em todo dano</span>`:'<span class="mute">(nenhuma)</span>'}</summary>
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:end"><label class="row" style="gap:6px;margin:0;cursor:pointer"><input type="checkbox" data-redon${r.on?' checked':''} style="width:20px;min-height:20px"> Ligada</label>
   <div style="flex:1;min-width:150px"><label for="red-n">Nome</label><input id="red-n" data-redn maxlength="40" placeholder="Ex.: Haki do Armamento" value="${esc(r.n||'')}"></div>
@@ -5804,6 +5804,19 @@ function formaHTML(f,c){const L=formaLim(f);if(!L)return'';const B=window.BESTAS
  ${fm&&f.sis==='2014'?`<div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><span>PV da forma</span><button class="btn sm" data-a="formapv" data-v="-1">−</button><b>${f.forma.pv}/${fm[4]}</b><button class="btn sm" data-a="formapv" data-v="1">+</button></div>`:''}
  <label for="formasel">Escolher besta</label><select id="formasel" data-formasel><option value="">— escolher —</option>${B.map((x,i)=>ok(x)?`<option value="${i}"${i===sel?' selected':''}>${esc(x[0])} · ND ${NDT(x[2])}${x[7]?' · voo':''}${x[8]?' · natação':''}</option>`:'').join('')}</select>${bloco}</div>`}
 
+/* ================= PV TEMPORÁRIOS ================= */
+function tempGanha(f,v,fonte){v=Math.max(0,Math.floor(+v||0));const a=+f.pv.temp||0;if(v>a){f.pv.temp=v;return{ok:true,a,v,txt:(a?'Trocou '+a+' por '+v:'+'+v)+' PV temporários'+(fonte?' ('+fonte+')':'')}}
+ return{ok:false,a,v,txt:'Você já tem '+a+' PV temporários; os '+v+(fonte?' de '+fonte:'')+' não se somam, então ficaram os '+a+'.'}}
+const maxExpr=e=>{try{return rollExpr(String(e).replace(/(\d*)d(\d+)/gi,(_,n,d)=>String((+n||1)*+d))).total}catch(x){return 0}};
+function tempFontes(f,c){const o=[],nb=(f.classes.find(x=>x.c==='bruxo')||{}).n||0,v14=f.sis==='2014';
+ if(+nb>=3&&f.classes.some(x=>x.c==='bruxo'&&/corruptor$/.test(x.sk||'')))o.push({k:'sombrio',n:'Bênção do Sombrio',v:Math.max(1,c.m.car+(+nb)),ic:'🜏',dica:v14?'Ao reduzir um inimigo a 0 PV.':'Ao reduzir um inimigo a 0 PV, ou quando um inimigo cai a até 3 m de você.'});
+ (f.inv||[]).forEach(k=>{const x=(window.INV||{})[k.split('#')[0]];if(!x||!x.fx||!x.fx.mag)return;x.fx.mag.forEach(n=>{const d=MG.porNome[n.toLowerCase()];if(d&&d.kind==='TEMP'&&d.dado){const mx=!!x.fx.magMax;o.push({k:'inv_'+n,n:n+' ('+x.n+')',v:mx?maxExpr(d.dado):null,e:mx?null:d.dado,ic:'🛡'})}})});
+ return o}
+function tempFontesHTML(f,c){const L=tempFontes(f,c);if(!L.length)return'';return`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px">Ganhar PV temporários:</span>${L.map((x,i)=>`<button class="chip" data-a="tempf" data-v="${i}" title="${esc(x.dica||'')}">${x.ic} ${esc(x.n)} ${x.v!=null?'+'+x.v:esc(x.e)}</button>`).join('')}</div>`}
+function abateRecebe(p){try{const f=minhaFicha();if(!f||!p)return;const c=calc(f),src=tempFontes(f,c).find(x=>x.k==='sombrio');if(!src)return;let perto=p.u===SBuser.id;
+ if(!perto&&f.sis!=='2014'){const t=aoeMeuTok();if(t){const mm=+mpG().m||1.5,cel=mpCel(),d=Math.hypot(t.x-p.x,t.y-p.y)/cel*mm-((+t.tam||1)+(+p.tam||1)-2)*mm/2;perto=d<=3.01}}
+ if(!perto)return;const g=tempGanha(f,src.v,'Bênção do Sombrio');save(f);const m=sesMembros.find(x=>x.user_id===SBuser.id);if(m&&m.ficha_id===f.id)m.ficha=clone(f);if(FR.ab||view==='ficha')renderFicha();sesAvisoTxt('🜏 '+(p.n?esc(p.n)+' caiu. ':'')+g.txt)}catch(e){}}
+function abateAvisa(p){mpSend('abate',p);abateRecebe(p)}
 /* ================= TRANSFORMAÇÕES LIVRES ================= */
 function tfAtiva(f){return f&&f.tfAtiva&&(f.tfs||[]).find(x=>x.id===f.tfAtiva)||null}
 function movDe(f){const mv={...(spOf(f).mov||{})},TF=tfAtiva(f);if(TF)MOVN.forEach(([q])=>{if(+TF[q]>0)mv[q]=Math.max(+mv[q]||0,+TF[q])});if(TF&&TF.paira&&mv.voo)mv.paira=true;return mv}
@@ -5937,7 +5950,7 @@ function invHTML(f,c){const b=invBruxo(f);if(!b)return'';const n=+b.n,max=window
  const pac=f.sis!=='2024'&&n>=3?`<div style="margin-bottom:10px"><label>Dádiva do Pacto</label><div class="chips">${['lamina','corrente','tomo'].concat(invPk(f,{pk:'tce'})?['talisma']:[]).map(k=>`<button class="chip ${f.pacto===k?'on':''}" data-a="setpacto" data-v="${k}">${PACTOS[k]}</button>`).join('')}</div></div>`:'';
  const agC=f.magias.filter(m=>+m.nv===0&&(()=>{const d=MG.porNome[String(m.nome).toLowerCase()]||(m.def?{dado:m.def.dado}:null);return d&&(d.dado||LAMX[String(m.nome).toLowerCase()])})()).map(m=>m.nome);
  const lst=f.inv.map((k,i)=>{const x=I[k.split('#')[0]];if(!x)return'';const e=x.fx||{},bad=invPorque({...f,inv:f.inv.filter((_,j)=>j!==i)},k.split('#')[0],x,n);
-  return`<div class="wp"><div><b>${esc(x.n)}</b>${x.pk!=='phb'?` <span class="mute" style="font-size:13px">${esc(PACKS[x.pk]||x.pk)}</span>`:''}<small class="mute" style="display:block">${esc(x.r)}</small>${e.mag?`<small style="display:block;color:var(--sup)">À vontade: ${e.mag.map(esc).join(', ')}</small>`:''}${e.rs?`<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>`:''}${e.agon?`<label class="row" style="gap:6px;margin:6px 0 0;font-size:14px;flex-wrap:wrap">Truque: <select data-agon="${esc(k)}" style="width:auto;min-height:36px">${[...new Set(['Rajada Mística',...agC])].map(n=>`<option${((f.agonE||{})[k]||'Rajada Mística')===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}${bad?`<small style="display:block;color:var(--acc)">Requisito não cumprido: ${esc(bad)}</small>`:''}</div><button class="btn sm" data-a="invdel" data-v="${i}" aria-label="Remover ${esc(x.n)}">✕</button></div>`}).join('');
+  return`<div class="wp"><div><b>${esc(x.n)}</b>${x.pk!=='phb'?` <span class="mute" style="font-size:13px">${esc(PACKS[x.pk]||x.pk)}</span>`:''}<small class="mute" style="display:block">${esc(x.r)}</small>${e.mag?`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><small style="color:var(--sup)">À vontade:</small>${e.mag.map(n=>`<button class="chip" data-a="invmag" data-v="${esc(n)}" data-k="${esc(k)}">✨ ${esc(n)}</button>`).join('')}</div>`:''}${e.rs?`<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>`:''}${e.agon?`<label class="row" style="gap:6px;margin:6px 0 0;font-size:14px;flex-wrap:wrap">Truque: <select data-agon="${esc(k)}" style="width:auto;min-height:36px">${[...new Set(['Rajada Mística',...agC])].map(n=>`<option${((f.agonE||{})[k]||'Rajada Mística')===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}${bad?`<small style="display:block;color:var(--acc)">Requisito não cumprido: ${esc(bad)}</small>`:''}</div><button class="btn sm" data-a="invdel" data-v="${i}" aria-label="Remover ${esc(x.n)}">✕</button></div>`}).join('');
  return`<div class="card" style="margin-bottom:12px"><h3>Invocações Místicas <span class="mute" style="font-family:Manrope;font-size:14px">${f.inv.length}/${max}</span></h3>${pac}
  ${max?'':'<p class="mute" style="margin:0 0 8px">Você ganha invocações no 2º nível de bruxo.</p>'}${lst||(max?'<p class="mute" style="margin:0">Nenhuma escolhida ainda.</p>':'')}
  ${f.inv.length>max?`<p style="color:var(--acc);font-size:14px;margin:8px 0 0">Você tem mais invocações do que o nível permite (${max}).</p>`:''}
@@ -6013,7 +6026,7 @@ function psiUse(k,j){const f=F(),c=calc(f),P=psiInfo(f,c),d=PS.D[k],o=d&&d.op[j]
  f.res.psi=(+f.res.psi||0)+cost;let aviso=` · ${cost} psi gasto${cost>1?'s':''}`;
  if(/^C/.test(o[3])){if(f.conc&&f.conc!==o[0])aviso+=' · encerrou '+f.conc;f.conc=o[0]}
  const dm=psiDano(o[5],cost,mn),lab=d.n+': '+o[0];
- if(o[4]==='TEMP'&&dm){const r=rollExpr(dm.e);f.pv.temp=Math.max(+f.pv.temp||0,r.total);save(f);renderFicha();show({label:lab+' · PV temporários',total:r.total,det:r.det+aviso});return}
+ if(o[4]==='TEMP'&&dm){const r=rollExpr(dm.e),g=tempGanha(f,r.total,o[0]);save(f);renderFicha();show({label:lab+' · PV temporários',total:g.ok?'+'+r.total:r.total,det:r.det+' · '+g.txt+aviso});return}
  save(f);renderFicha();
  if(o[4]==='ATQ'){rollD20(lab+' · ataque',P.atk,{crit:20,after:dm?{label:'Dano · '+o[0],expr:dm.e}:null});return}
  if(o[4]==='CURA'&&dm){const r=rollExpr(dm.e);show({label:lab+' · cura',total:r.total,det:r.det+aviso,after:{kind:'heal',v:r.total}});return}
@@ -6141,7 +6154,7 @@ function doCast(i,modo,lv){
  if(d&&d.conc){if(f.conc&&f.conc!==sp.nome)aviso=' · encerrou '+f.conc;f.conc=sp.nome}
  const st=spStats(f,c,sp),dm=dmgExpr(sp,d,c,st,lv),lab=sp.nome+(nv&&lv>nv?` (${lv}º)`:'');
  const kind=d?d.kind:(sp.dano?'AUTO':'');
- if(kind==='TEMP'&&dm){const r=rollExpr(dm);f.pv.temp=Math.max(+f.pv.temp||0,r.total);save(f);closeModal();renderFicha();show({label:lab+' · PV temporários',total:r.total,det:r.det+aviso});return}
+ if(kind==='TEMP'&&dm){const r=rollExpr(dm),g=tempGanha(f,r.total,sp.nome);save(f);closeModal();renderFicha();show({label:lab+' · PV temporários',total:g.ok?'+'+r.total:r.total,det:r.det+' · '+g.txt+aviso});return}
  save(f);closeModal();const frEra=SES&&FR.ab&&view==='sessao';if(frEra)frFecha();renderFicha();
  {const LX=LAMX[String(d&&d.n||sp.nome).toLowerCase()];if(LX){lamEscolhe(f,c,LX,lab,st.ab,aviso,d&&d.n||sp.nome);return}}
  if(kind==='ATQ'){const XM=DMGX(f,c).filter(o=>o.mag&&dxOn(f,o)),BM=bonAtk({pA:XM});rollD20('Ataque mágico · '+lab+(d.raios&&tier(c.lvl)>1?` (raio 1 de ${tier(c.lvl)})`:'')+(BM.txt?' ('+BM.txt+')':''),st.atk+BM.v,{ataque:true,cbOk:true,fxMag:true,tipo:(d&&d.tipo)||'',crit:20,cond:efC&&efQ!=='sempre'?efC:null,after:dm?{label:'Dano · '+lab,expr:dm}:null});if(efC&&efQ==='sempre'&&SES&&MP.alvos&&MP.alvos.size)condPede([...MP.alvos],efC,sp.nome);return}
@@ -6514,7 +6527,7 @@ const act={
  fechamodal(b,e){if(e.target===b||b.tagName==='BUTTON')closeModal()},
  hpd(){const v0=+$('#hpv').value;if(!v0)return;const f0=F(),c0=calc(f0),rd=Math.min(v0,redDe(f0,c0)),v=v0-rd;if(rd)setTimeout(()=>{if(!f0.conc)show({label:'Dano sofrido',total:'−'+v,det:v0+' − '+rd+' ('+esc(redNome(f0))+')'})},0);upd(f=>{let d=v;const t=Math.min(+f.pv.temp||0,d);f.pv.temp=(+f.pv.temp||0)-t;d-=t;f.pv.atual=Math.max(0,f.pv.atual-d);if(f.pv.atual===0&&f.conc)f.conc=''});const f=F();if(f.conc){const dc=Math.min(30,Math.max(10,Math.floor(v/2)));show({label:'Dano sofrido',total:'−'+v,det:(rd?v0+' − '+rd+' ('+esc(redNome(f))+') · ':'')+'Concentrando em '+esc(f.conc),after:{kind:'conc',dc}})}},
  hpc(){const v=+$('#hpv').value;if(!v)return;upd(f=>{f.pv.atual=Math.min(calc(f).pv,f.pv.atual+v);if(f.pv.atual>0)f.morte={s:0,f:0}})},
- hpt(){const v=+$('#hpv').value;upd(f=>f.pv.temp=Math.max(+f.pv.temp||0,v||0))},
+ hpt(){const v=+$('#hpv').value;if(!v)return;let g;upd(f=>{g=tempGanha(f,v,'')});show({label:'PV temporários',total:g.ok?'+'+v:'='+g.a,det:g.txt})},
  morte(b){upd(f=>{const k=b.dataset.k,i=+b.dataset.v;f.morte[k]=f.morte[k]===i+1?i:i+1})},
  rmorte(){const r=rnd(20);upd(f=>{if(r===20){f.pv.atual=1;f.morte={s:0,f:0}}else if(r===1)f.morte.f=Math.min(3,f.morte.f+2);else if(r>=10)f.morte.s=Math.min(3,f.morte.s+1);else f.morte.f=Math.min(3,f.morte.f+1)});show({label:'Teste contra a morte',total:r,det:r===20?'Recupera 1 PV!':r===1?'Duas falhas':r>=10?'Sucesso':'Falha',nat:r})},
  hd(b){const f=F(),i=+b.dataset.v,c=calc(f),d=CL[f.classes[i].c].d;const r=rollExpr('1d'+d);const heal=Math.max(0,r.total+c.m.con);upd(x=>{x.hd[i]=(+x.hd[i]||0)+1;x.pv.atual=Math.min(c.pv,x.pv.atual+heal)});show({label:'Dado de vida (cura)',total:heal,det:r.det+' '+sg(c.m.con)+' CON'})},
@@ -6566,7 +6579,7 @@ const act={
  ftok(){const o=ftp;closeModal();upd(f=>addFeat(f,o.k,{src:o.src,a:o.a,sk:o.sk,ex:o.ex,ab:o.ab}));tab='carac';renderFicha()},
  ftrm(b){upd(f=>rmFeat(f,+b.dataset.v))},
  psipick(b){psiPick(b.dataset.v)},
- formaentrar(b){const i=+b.dataset.v,B=window.BESTAS[i];upd(f=>{const L=formaLim(f);f.forma={i,pv:B[4]};if(L&&L.temp)f.pv.temp=Math.max(+f.pv.temp||0,L.temp)});show({label:'Forma Selvagem',total:'✓',det:'Agora em forma de '+esc(B[0])})},
+ formaentrar(b){const i=+b.dataset.v,B=window.BESTAS[i];upd(f=>{const L=formaLim(f);f.forma={i,pv:B[4]};if(L&&L.temp)tempGanha(f,L.temp,'Forma Selvagem')});show({label:'Forma Selvagem',total:'✓',det:'Agora em forma de '+esc(B[0])})},
  formasair(b){upd(f=>{f.forma=null})},
  formapv(b){upd(f=>{if(!f.forma)return;const B=window.BESTAS[f.forma.i];f.forma.pv=Math.max(0,Math.min(B[4],f.forma.pv+(+b.dataset.v)));if(f.forma.pv===0){f.forma=null;show({label:'Forma Selvagem',total:'0',det:'A forma caiu a 0 PV: você volta ao normal.'})}})},
  bestatk(b){const B=window.BESTAS[+b.dataset.v],[nm,bo,dm]=B[13][+b.dataset.k].split('|'),m=dm.match(/^(\d+d\d+(?:[+-]\d+)?|\d+)/);rollD20(B[0]+' · '+nm,+bo,{crit:20,after:m?{label:'Dano · '+nm,expr:m[1]}:null})},
@@ -6636,11 +6649,16 @@ const act={
   x.n=x.n.trim();x.atq=(x.atq||[]).filter(a=>a.n&&a.dado);closeModal();const f=F(),on=f.tfAtiva===x.id;upd(g=>{g.tfs=g.tfs||[];const i=g.tfs.findIndex(y=>y.id===x.id);if(i>=0)g.tfs[i]=clone(x);else g.tfs.push(clone(x))});if(on)tfToken(F(),true,x);TFE=null},
  tfedel(){const id=TFE.id;closeModal();const f=F();if(f.tfAtiva===id)tfToken(f,false,null);upd(g=>{g.tfs=(g.tfs||[]).filter(y=>y.id!==id);if(g.tfAtiva===id)delete g.tfAtiva;if(g.res)delete g.res['tf_'+id]});TFE=null},
  tfentra(b){const f=F(),x=(f.tfs||[])[+b.dataset.v];if(!x)return;const rid='tf_'+x.id;if(+x.usos>0&&(+(f.res||{})[rid]||0)>=+x.usos)return;let pv=null;if(x.pvt){try{pv=rollExpr(String(x.pvt))}catch(e){}}
-  upd(g=>{g.tfAtiva=x.id;if(+x.usos>0){g.res=g.res||{};g.res[rid]=(+g.res[rid]||0)+1}if(pv)g.pv.temp=Math.max(+g.pv.temp||0,pv.total)});tfToken(F(),true,x);
-  const det=[x.acao||'',pv?'PV temporários: '+pv.total+' ('+pv.det+')':'',x.efx?esc(x.efx):''].filter(Boolean).join(' · ');show({label:'Transformação',total:'✓',det:'Agora em '+esc(x.n)+(det?'. '+det:'')});if(SES&&typeof sesPublica==='function')sesPublica({label:f.nome+' se transforma',total:'✓',det:esc(x.n)})},
+  upd(g=>{g.tfAtiva=x.id;if(+x.usos>0){g.res=g.res||{};g.res[rid]=(+g.res[rid]||0)+1}if(pv)pv.g=tempGanha(g,pv.total,x.n)});tfToken(F(),true,x);
+  const det=[x.acao||'',pv?(pv.g?pv.g.txt:'PV temporários: '+pv.total)+' ['+pv.det+']':'',x.efx?esc(x.efx):''].filter(Boolean).join(' · ');show({label:'Transformação',total:'✓',det:'Agora em '+esc(x.n)+(det?'. '+det:'')});if(SES&&typeof sesPublica==='function')sesPublica({label:f.nome+' se transforma',total:'✓',det:esc(x.n)})},
  tfsai(){const f=F(),x=tfAtiva(f);upd(g=>{delete g.tfAtiva});tfToken(F(),false,x);show({label:'Transformação',total:'↩',det:'De volta à forma normal.'})},
  tfatk(b){const f=F(),c=calc(f),x=tfAtiva(f),a=x&&x.atq.filter(a=>a.n&&a.dado)[+b.dataset.v];if(!a)return;const w=tfArma(a),k=atkOf(f,w,c);rollD20('Ataque · '+a.n+' ('+x.n+')',k.hit,{ataque:true,tipo:w.tipo,crit:c.crit,after:{label:'Dano · '+a.n,expr:k.dmg}})},
  tfdmg(b){const f=F(),c=calc(f),x=tfAtiva(f),a=x&&x.atq.filter(a=>a.n&&a.dado)[+b.dataset.v];if(!a)return;rollFree('Dano · '+a.n,atkOf(f,tfArma(a),c).dmg)},
+ tempf(b){const f=F(),c=calc(f),x=tempFontes(f,c)[+b.dataset.v];if(!x)return;let v=x.v,det='';if(x.v==null){try{const r=rollExpr(x.e);v=r.total;det=r.det+' · '}catch(e){return}}let g;upd(h=>{g=tempGanha(h,v,x.n)});show({label:x.n,total:g.ok?'+'+v:'='+g.a,det:det+g.txt})},
+ invmag(b){const f=F(),c=calc(f),n=b.dataset.v,d=MG.porNome[n.toLowerCase()],inv=(window.INV||{})[String(b.dataset.k).split('#')[0]]||{},mx=inv.fx&&inv.fx.magMax;if(!d){show({label:n,total:'✨',det:'Conjurada à vontade, sem gastar espaço.'});return}
+  if(d.kind==='TEMP'&&d.dado){let v,det;if(mx){v=maxExpr(d.dado);det=d.dado+' no máximo = '+v}else{const r=rollExpr(d.dado);v=r.total;det=r.det}let g;upd(h=>{g=tempGanha(h,v,d.n)});show({label:d.n+' · '+(inv.n||'à vontade'),total:g.ok?'+'+v:'='+g.a,det:det+' · '+g.txt});return}
+  const i=f.magias.findIndex(m=>String(m.nome).toLowerCase()===d.n.toLowerCase());if(i>=0){doCast(i,'free',+d.nv||0);return}
+  show({label:d.n+' · à vontade',total:'✨',det:'Conjurada sem gastar espaço. '+esc(d.res||'')})},
  cmpack(b){upd(f=>{f.packs=[...new Set([...(f.packs||[]),b.dataset.v])]});renderCat();show({label:'Livro ligado',total:'📚',det:esc(PACKS[b.dataset.v]||b.dataset.v)+' agora vale nesta ficha.'})},
  artmag(b){const s=MG.porNome[b.dataset.v.toLowerCase()];if(!s)return;const f=F();if(f.magias.some(m=>m.nome===s.n)){show({label:s.n,total:'✓',det:'Já está na sua lista.'});return}upd(f=>f.magias.push({nome:s.n,nv:s.nv,dano:'',prep:true,cls:'artifice',ab:'',tag:'sempre'}))},
  cmlivre(b){catm.livre=!!b.checked},
