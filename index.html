@@ -3667,7 +3667,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.16-i';let lgModo='entrar';
+const APP_VER='2026.12.16-j';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4779,7 +4779,7 @@ function concTesta(t,dano){const d=t.dados||{};if(!(d.cond||[]).includes('concen
 async function danoAplica(tid,v,tipo,de,cura){const t=MP.toks.get(tid);if(!t||!v)return;const M=SES.souMestre,me=SBuser.id;
  if(t.membro===me){danoNaFicha(t,v,tipo,de,cura);return}
  if(!t.membro&&(M||t.dono===me)){danoNoToken(t,v,tipo,de,cura);return}
- await moSalva({id:'dn'+uid(),tipo:'dano',dados:{tok:tid,v,tp:tipo||'',de:de||sesNick(),cura:!!cura,ts:Date.now()}});show({label:cura?'Cura enviada':'Dano enviado',total:(cura?'+':'−')+v,det:esc(mpInfo(t).nome)+(t.membro?' · o jogador recebe na ficha':' · o mestre aplica')})}
+ await moSalva({id:'dn'+uid(),tipo:'dano',dados:{tok:tid,mb:t.membro||null,v,tp:tipo||'',de:de||sesNick(),cura:!!cura,ts:Date.now()}});show({label:cura?'Cura enviada':'Dano enviado',total:(cura?'+':'−')+v,det:esc(mpInfo(t).nome)+(t.membro?' · entra na ficha do jogador assim que o app dele estiver aberto (fica guardado por 24 h se ele estiver offline)':' · o mestre aplica')})}
 function danoNoToken(t,v,tipo,de,cura){const d=t.dados||{};const R_=cura?{m:1,txt:''}:resMult(t,tipo),val=Math.floor(v*R_.m);let hp=+d.hp||0,tmp=+d.temp||0;const cond=[...(d.cond||[])];let extra='';
  if(cura){hp=Math.min(+d.max||9999,hp+val);const k=cond.indexOf('inconsciente');if(hp>0&&k>=0)cond.splice(k,1)}
  else{const u=Math.min(tmp,val);tmp-=u;hp=Math.max(0,hp-(val-u));if(hp===0&&!d.mon&&!cond.includes('inconsciente')&&!cond.includes('morto'))cond.push('inconsciente');const C=concTesta(t,val);if(C){extra=' · '+C.txt;if(!C.ok){const k=cond.indexOf('concentrando');if(k>=0)cond.splice(k,1)}}}
@@ -4794,9 +4794,9 @@ function sconcRola(dc){const f=minhaFicha();if(!f)return;const c=calc(f),a=rnd(2
  if(!ok){f.conc='';save(f);const m=sesMembros.find(x=>x.user_id===SBuser.id);if(m)m.ficha=clone(f);mpToksRender()}show({label:`Concentração (CD ${dc})`,total:t,det:`d20[${a}${b?','+b:''}] ${sg(c.sv.con)} · `+(ok?'manteve '+esc(nome):'perdeu '+esc(nome)),nat})}
 /* processa pedidos de dano dos outros */
 function danoProcessa(){if(!SES||MO.off)return;const M=SES.souMestre,fe=dFeito(),agora=Date.now();
- [...MO.m.values()].filter(o=>o.tipo==='dano'&&o.dados).forEach(o=>{const d=o.dados,t=MP.toks.get(d.tok);
-  if(M&&agora-(+d.ts||0)>10*60*1000){moApaga(o.id);return}if(fe.has(o.id)||o.dono===SBuser.id||!t)return;
-  const meu=t.membro?t.membro===SBuser.id:M;if(!meu)return;dFeitoAdd(o.id);
+ [...MO.m.values()].filter(o=>o.tipo==='dano'&&o.dados).forEach(o=>{const d=o.dados;let t=MP.toks.get(d.tok);
+  if(M&&agora-(+d.ts||0)>24*3600*1000){moApaga(o.id);return}if(fe.has(o.id)||o.dono===SBuser.id)return;if(!t&&d.mb===SBuser.id)t={id:d.tok,membro:d.mb,dados:{}};if(!t)return;
+  const meu=t.membro?t.membro===SBuser.id:M;if(!meu)return;if(t.membro&&!minhaFicha())return;dFeitoAdd(o.id);
   if(t.membro)danoNaFicha(t,+d.v||0,d.tp,d.de,d.cura);else{danoNoToken(t,+d.v||0,d.tp,d.de,d.cura);moApaga(o.id)}})}
 /* salvaguardas */
 const svs=()=>[...MO.m.values()].filter(o=>o.tipo==='sv'&&o.dados).sort((a,b)=>(+a.dados.ts||0)-(+b.dados.ts||0));
@@ -6372,7 +6372,7 @@ const act={
 };
 function toast2(msg){show({label:'Descanso',total:'✓',det:esc(msg)})}
 
-window.__forja={F:()=>F(),calc:x=>calc(x),get fichas(){return fichas},MP,MO,CB};
+window.__forja={F:()=>F(),calc:x=>calc(x),get fichas(){return fichas},MP,MO,CB,danoAplica:(...a)=>danoAplica(...a)};
 const RO_OK=new Set(['chatdock','tab','lermais','togdesc','chk','skr','svr','atk','dmg','ini','ferr','spatk','tray','dado','modo','limparhist','fechamodal','fechatoast','glu','escroll','bestatk','resroll','rconc','rmorte','semdesc','gtoggle','infomag','versair','conta','sairconta','salvanick','salvasenha','entrarconta','criarconta','lgmodo','semconta']);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(RO&&view==='ficha'&&!RO_OK.has(b.dataset.a)&&!b.closest('#modalroot .lg')){return}const fn=act[b.dataset.a];if(fn)fn(b,e)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='cx-e'||e.target.id==='cx-s')){e.preventDefault();authSupa(!!$('#loginTela')?lgModo==='criar':false);return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fc')){e.preventDefault();const fn=act[e.target.dataset.a];if(fn)fn(e.target,e)}if(e.key==='Escape'){closeModal();$('#tray').classList.remove('open');clearTimeout(toastT);$('#toast').classList.remove('show')}});
