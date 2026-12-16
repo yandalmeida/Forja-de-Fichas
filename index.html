@@ -3729,7 +3729,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.17-a';let lgModo='entrar';
+const APP_VER='2026.12.17-b';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4560,7 +4560,7 @@ function mpMontar(){const mp=$('#mapa');if(!mp||mp._ok)return;mp._ok=1;
  mpRender();if(!MP.carreg){MP.carreg=true;MP.lastMeta=0;mpCarregaMeta();mpCarregaToks()}}
 function mpDown(e){if(e.button>0||e.target.closest('.mpov')||e.target.closest('.porta')||(e.target.closest('.nota')&&!MP.desAb))return;const mp=$('#mapa');try{mp.setPointerCapture(e.pointerId)}catch(_){}MP.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
  if(MP.ptr.size===2&&MP.trava){MP.pan=null;if(MP.fd){MP.fd=null;mpFogRender()}return}
- if(MP.aoe&&MP.ptr.size===1){aoePos(mpMundo(e.clientX,e.clientY));MP.aoe.arr=true;return}
+ if(MP.aoe&&MP.ptr.size===1){if(MP.aoe.f==='linha'&&!MP.aoe.tok)MP.aoe.fix=false;aoePos(mpMundo(e.clientX,e.clientY));MP.aoe.arr=true;return}
  if(MP.ptr.size===1&&(MP.selTool||e.shiftKey)&&!MP.murAb&&!MP.fogAb&&!MP.areaAb&&!MP.desAb&&!MP.regua){const w=mpMundo(e.clientX,e.clientY),tk=e.target.closest('.tok'),k=tk?'tk:'+tk.dataset.tok:mselObjEm(w);
   if(e.shiftKey&&k){mselTog(k);MP.ptr.delete(e.pointerId);return}
   if(MP.selTool){if(k&&MP.msel.has(k)){MP.gd={w0:w,moved:false,it:mselSnap()};return}if(k&&!MP.msel.has(k)){MP.msel=new Set([k]);mselRender();MP.gd={w0:w,moved:false,it:mselSnap()};return}MP.sb={a:w,b:w,add:e.shiftKey};mselRender();return}}
@@ -4730,7 +4730,7 @@ function areaDe(txt,nome){const fx=nome&&AREA_FIX[String(nome).toLowerCase()];if
 const areaAuto=()=>{try{return localStorage.areaAuto!=='0'}catch(e){return true}};
 
 function aoeMeuTok(){return[...MP.toks.values()].find(t=>t.membro===SBuser.id)||null}
-function aoeIniciar(o){if(!SES||!$('#mapa')||!o||!o.m)return false;const mm=+mpG().m||1.5,L=o.m/mm*mpCel();const t=o.livre?null:(o.tok?MP.toks.get(o.tok):aoeMeuTok());
+function aoeIniciar(o){if(!SES||!$('#mapa')||!o||!o.m)return false;const mm=+mpG().m||1.5,L=o.m/mm*mpCel();const t=(o.livre||o.muro)?null:(o.tok?MP.toks.get(o.tok):aoeMeuTok());
  MP.areaAb=MP.desAb=MP.notaAb=MP.regua=false;MP.murAb=false;closeModal();
  const volta={fr:FR.ab,ini:MP.iniAb};if(FR.ab)frFecha(true);MP.sel=null;MP.selO=null;MP.selH='';if(MP.msel)MP.msel=new Set();MP.iniAb=false;mpSelRender();if(typeof mselRender==='function')mselRender();iniRender();MP.selTool=false;
  MP.grp=null;MP.aoe={...o,L,W:o.w?Math.max(o.muro?1.5:o.w,o.w)/mm*mpCel():0,volta,tok:t?t.id:null,a:null,b:null};const A=MP.aoe,c=t?{x:t.x,y:t.y}:mpCentro();
@@ -4740,14 +4740,14 @@ function aoeIniciar(o){if(!SES||!$('#mapa')||!o||!o.m)return false;const mm=+mpG
  renderSessaoBar();aoeBoxRender();mpObjsRender();const el=$('#mapa');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});return true}
 function aoePos(w){const A=MP.aoe;if(!A)return;const L=A.L;
  if(A.em&&A.tok){const t=MP.toks.get(A.tok);if(t){A.a={x:t.x,y:t.y};A.b={x:t.x+L,y:t.y}}}
- else if(A.f==='cone'||A.f==='linha'){const t=A.tok&&MP.toks.get(A.tok);if(t){const dx=w.x-t.x,dy=w.y-t.y,r=Math.hypot(dx,dy);if(r>2){const R=mpCel()*(+t.tam||1)/2;A.a={x:t.x+dx/r*R,y:t.y+dy/r*R};A.b={x:A.a.x+dx/r*L,y:A.a.y+dy/r*L}}}else{if(!A.fix){A.a={x:w.x,y:w.y};A.b={x:w.x+L,y:w.y};A.fix=true}else{const dx=w.x-A.a.x,dy=w.y-A.a.y,r=Math.hypot(dx,dy);if(r>2)A.b={x:A.a.x+dx/r*L,y:A.a.y+dy/r*L}}}}
+ else if(A.f==='cone'||A.f==='linha'){const t=A.tok&&MP.toks.get(A.tok);if(t){const dx=w.x-t.x,dy=w.y-t.y,r=Math.hypot(dx,dy);if(r>2){const R=mpCel()*(+t.tam||1)/2;A.a={x:t.x+dx/r*R,y:t.y+dy/r*R};A.b={x:A.a.x+dx/r*L,y:A.a.y+dy/r*L}}}else{if(!A.fix){A.a={x:w.x,y:w.y};A.b={x:w.x+L,y:w.y};A.fix=true}else{const dx=w.x-A.a.x,dy=w.y-A.a.y,r=Math.hypot(dx,dy);if(r>mpCel()*.4){const l=A.muro?Math.min(L,Math.max(mpCel(),r)):L;A.b={x:A.a.x+dx/r*l,y:A.a.y+dy/r*l}}}}}
  else if(A.f==='cubo'){A.a={x:w.x-L/2,y:w.y-L/2};A.b={x:A.a.x+L,y:A.a.y+L}}
  else{A.a={x:w.x,y:w.y};A.b={x:w.x+L,y:w.y}}
  mpObjsRender();aoeBoxRender()}
 function aoeAlvos(){const A=MP.aoe;if(!A||!A.a)return[];const G=areaGeo({a:A.a,b:A.b,f:A.f,w:A.W}),c=mpCel();
  const pA=A.tok&&MP.toks.get(A.tok)?planoDe(MP.toks.get(A.tok)):(SES.souMestre?null:meuPlano());return[...MP.toks.values()].filter(t=>(SES.souMestre||!t.oculto)&&!(pA&&planoDe(t)!==pA)&&!((A.em||A.f==='cone'||A.f==='linha')&&t.id===A.tok)).filter(t=>{const r=c*(+t.tam||1)*.42;if(geoTem(G,t.x,t.y))return true;for(let k=0;k<8;k++){const an=k*Math.PI/4;if(geoTem(G,t.x+Math.cos(an)*r,t.y+Math.sin(an)*r))return true}return false})}
 function aoeBoxHTML(){const A=MP.aoe;if(!A)return'';const L=aoeAlvos();
- const dica=A.muro&&A.f==='linha'?'Toque onde a muralha começa e arraste até onde ela termina.':A.livre&&A.f==='cubo'?'Toque ou arraste para posicionar a área.':A.em?'A emanação sai de você e acompanha seu token.':(A.f==='cone'||A.f==='linha')?(A.tok||A.fix?'Toque ou arraste no mapa para apontar a direção.':'Toque no ponto de origem e depois arraste para apontar.'):'Toque ou arraste no mapa para posicionar.';
+ const dica=A.muro&&A.f==='linha'?'Toque onde a muralha começa e arraste até onde ela termina (até '+A.m+' m). Para mudar, é só tocar e arrastar de novo.':A.livre&&A.f==='cubo'?'Toque ou arraste para posicionar a área.':A.em?'A emanação sai de você e acompanha seu token.':(A.f==='cone'||A.f==='linha')?(A.tok||A.fix?'Toque ou arraste no mapa para apontar a direção.':'Toque no ponto de origem e depois arraste para apontar.'):'Toque ou arraste no mapa para posicionar.';
  return`<div class="card aoecard"><div class="row" style="gap:8px;align-items:center"><b style="flex:1">🎯 ${esc(A.nome||'Área')}</b><span class="chip">${esc(A.lab||'')}</span></div>
  <p class="mute" style="margin:6px 0;font-size:13px">${dica}${A.sv?` Salvaguarda de ${AN[A.sv]} CD ${A.cd}${A.dano?' · '+esc(A.dano.expr)+(A.dano.tipo?' '+esc(A.dano.tipo):''):''}.`:''}</p>
  <p style="margin:0 0 8px;font-size:14px">${L.length?`<b>Atingidos (${L.length}):</b> `+L.map(t=>esc(nomeVisto(t))).join(', '):'<span class="mute">Ninguém dentro da área ainda.</span>'}</p>
@@ -6554,7 +6554,7 @@ const act={
  frcompleta(){const f=minhaFicha();frFecha(true);if(f){cur=f.id;go('ficha')}},
  async aoeok(b){const A=MP.aoe;if(!A)return;const L=aoeAlvos();if(!L.length)return;b.disabled=true;setTimeout(()=>aoeVolta(A),50);
   const id='ar'+uid();moSalva({id,tipo:'area',dono:SBuser.id,dados:{f:A.f,...(A.W?{w:Math.round(A.W)}:{}),a:{x:Math.round(A.a.x),y:Math.round(A.a.y)},b:{x:Math.round(A.b.x),y:Math.round(A.b.y)},cor:'#f97316',n:String(A.nome||'').slice(0,60)}});
-  if(A.inst)setTimeout(()=>{if(MO.m.has(id))moApaga(id)},20000);
+  if(A.inst)setTimeout(()=>{if(MO.m.has(id))moApaga(id)},3500);
   try{fxArea(A,A.dano&&A.dano.tipo||A.nome)}catch(e){}MP.alvos=new Set(L.map(t=>t.id));MP.aoe=null;aoeBoxRender();mpObjsRender();mpToksRender();renderSessaoBar();
   if(A.sv){const ok=await svPedir({at:A.sv,cd:A.cd,nome:A.nome,dano:A.dano||null,cond:A.cond||null,semFx:true});if(ok)show({label:A.nome,total:'🛡 '+L.length,det:'Salvaguarda de '+AN[A.sv]+' CD '+A.cd+' pedida a: '+L.map(t=>esc(nomeVisto(t))).join(', ')+'. O dano rola no painel do mapa.'})}
   else show({label:A.nome,total:'🎯 '+L.length,det:L.length+' alvo(s) marcados: '+L.map(t=>esc(nomeVisto(t))).join(', ')})},
