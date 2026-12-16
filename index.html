@@ -3718,7 +3718,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.16-r';let lgModo='entrar';
+const APP_VER='2026.12.16-s';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4574,7 +4574,7 @@ function mpImersivo(on){if(!!MP.cheio===!!on)return;MP.cheio=!!on;const w=$('#ma
  renderSessaoBar();MP.vw.ok=false;setTimeout(mpFit,60);setTimeout(mpFit,400)}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&MP.fsApi){MP.fsApi=false;if(MP.cheio)mpImersivo(false)}});
 window.addEventListener('resize',()=>{if(typeof mpSelPos==='function')mpSelPos()});
-document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('mpmais')){MP.selMais=e.target.open;requestAnimationFrame(mpSelPos)}},true);
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('redd'))window._redOpen=e.target.open;if(e.target.classList&&e.target.classList.contains('mpmais')){MP.selMais=e.target.open;requestAnimationFrame(mpSelPos)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MP.msel&&MP.msel.size&&!$('#modalroot').innerHTML){MP.msel=new Set();mselRender();return}if(e.key==='Escape'&&MP.cheio&&!$('#modalroot').innerHTML)mpImersivo(false)});
 
 /* ---- objetos da mesa (sessao_objs): iniciativa, áreas... ---- */
@@ -4930,7 +4930,9 @@ function danoNoToken(t,v,tipo,de,cura){const d=t.dados||{};const R_=cura?{m:1,tx
  else{const u=Math.min(tmp,val);tmp-=u;hp=Math.max(0,hp-(val-u));if(hp===0&&!d.mon&&!cond.includes('inconsciente')&&!cond.includes('morto'))cond.push('inconsciente');const C=concTesta(t,val);if(C){extra=' · '+C.txt;if(!C.ok){const k=cond.indexOf('concentrando');if(k>=0)cond.splice(k,1)}}}
  mpDadosSalva(t,{hp,temp:tmp,cond});const tx=(cura?'+':'−')+val;mpFloat(t.id,tx,cura?'#22c55e':'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:cura?'#22c55e':'#ef4444'});
  sesAvisoTxt(`${esc(mpInfo(t).nome)}: ${tx} PV${R_.txt?' ('+R_.txt+')':''}${de?' · de '+esc(de):''}${extra}`)}
-function danoNaFicha(t,v,tipo,de,cura){const f=minhaFicha();if(!f){sesAvisoTxt('Recebeu '+v+' de '+(cura?'cura':'dano')+', mas escolha seu personagem na sessão para aplicar.');return}const c=calc(f);const R_=cura?{m:1,txt:''}:resMult(t,tipo),val=Math.floor(v*R_.m);f.pv=f.pv||{atual:c.pv,temp:0};
+function redDe(f,c){const r=f&&f.redD;if(!r||!r.on)return 0;c=c||calc(f);if(r.m==='pb')return+c.pb||0;if(r.m==='fixo')return Math.max(0,+r.v||0);if(c.m&&r.m in c.m)return Math.max(0,c.m[r.m]);return 0}
+function redNome(f){return(f.redD&&f.redD.n)||'Redução de dano'}
+function danoNaFicha(t,v,tipo,de,cura){const f=minhaFicha();if(!f){sesAvisoTxt('Recebeu '+v+' de '+(cura?'cura':'dano')+', mas escolha seu personagem na sessão para aplicar.');return}const c=calc(f);const R_=cura?{m:1,txt:''}:resMult(t,tipo),rd=cura?0:Math.min(v,redDe(f,c)),val=Math.floor(Math.max(0,v-rd)*R_.m);if(rd)R_.txt=(R_.txt?R_.txt+' · ':'')+esc(redNome(f))+' −'+rd;f.pv=f.pv||{atual:c.pv,temp:0};
  if(cura){f.pv.atual=Math.min(c.pv,(+f.pv.atual||0)+val);if(f.pv.atual>0)f.morte={s:0,f:0}}else{const u=Math.min(+f.pv.temp||0,val);f.pv.temp=(+f.pv.temp||0)-u;f.pv.atual=Math.max(0,(+f.pv.atual||0)-(val-u));if(f.pv.atual===0&&f.conc)f.conc=''}
  save(f);const m=sesMembros.find(x=>x.user_id===SBuser.id);if(m)m.ficha=clone(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha();mpToksRender();const tx=(cura?'+':'−')+val;mpFloat(t.id,tx,cura?'#22c55e':'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:cura?'#22c55e':'#ef4444'});
  const conc=!cura&&val>0&&f.conc?Math.min(30,Math.max(10,Math.floor(val/2))):0;
@@ -5388,6 +5390,12 @@ function renderFicha(){
   <div class="card hp"><h3>Pontos de Vida</h3><div class="hpn"><b>${f.pv.atual}</b><span>/ ${c.pv}</span>${+f.pv.temp?`<span style="color:var(--gold)">+${f.pv.temp} temp</span>`:''}</div>
   <div class="hpbar"><i style="width:${tot?f.pv.atual/tot*100:0}%"></i><u style="width:${tot?(+f.pv.temp||0)/tot*100:0}%"></u></div>
   <div class="hpin"><input id="hpv" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Quantidade de PV"><button class="btn" data-a="hpd" style="color:var(--acc)">Dano</button><button class="btn" data-a="hpc" style="color:var(--sup)">Cura</button><button class="btn" data-a="hpt">Temp</button></div>
+  ${(()=>{const r=f.redD||{},rv=redDe(f,c);return`<details class="pvmax redd"${window._redOpen?' open':''}><summary>🛡 Redução de dano ${r.on?`<span style="color:var(--gold)">· ${esc(redNome(f))} −${rv} em todo dano</span>`:'<span class="mute">(nenhuma)</span>'}</summary>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:end"><label class="row" style="gap:6px;margin:0;cursor:pointer"><input type="checkbox" data-redon${r.on?' checked':''} style="width:20px;min-height:20px"> Ligada</label>
+  <div style="flex:1;min-width:150px"><label for="red-n">Nome</label><input id="red-n" data-redn maxlength="40" placeholder="Ex.: Haki do Armamento" value="${esc(r.n||'')}"></div>
+  <div><label for="red-m">Valor</label><select id="red-m" data-redm style="width:auto"><option value="pb"${(r.m||'pb')==='pb'?' selected':''}>Bônus de proficiência (${sg(c.pb)})</option>${['for','des','con','int','sab','car'].map(a=>`<option value="${a}"${r.m===a?' selected':''}>Mod. de ${AN[a]} (${sg(c.m[a])})</option>`).join('')}<option value="fixo"${r.m==='fixo'?' selected':''}>Valor fixo</option></select></div>
+  ${r.m==='fixo'?`<div><label for="red-v">Quanto</label><input id="red-v" type="number" min="0" inputmode="numeric" data-redv value="${esc(r.v||0)}" style="max-width:90px"></div>`:''}</div>
+  <p class="mute" style="font-size:13px;margin:6px 0 0">Tira esse valor de cada dano que você recebe (no botão Dano acima e quando o mestre aplica dano pela mesa), antes de resistências.</p></details>`})()}
   <details class="pvmax" ${pvOpen?'open':''}><summary>Alterar PV máximo <span class="mute">(${c.pv}${+f.pv.bonus?` · ajustado`:''})</span></summary><div class="row" style="gap:8px;margin-top:8px;align-items:end"><div><label for="p-pvmax">PV máximo</label><input id="p-pvmax" type="number" min="1" inputmode="numeric" data-pvmax value="${c.pv}" style="max-width:120px;text-align:center"></div>${+f.pv.bonus?`<button class="btn sm ghost" data-a="pvreset">Voltar ao calculado (${c.pv-(+f.pv.bonus||0)})</button>`:''}</div><p class="mute" style="font-size:13px;margin:6px 0 0">Digite o valor que quiser. Ao subir de nível, os PV novos continuam sendo somados a partir dele.</p></details>
   ${f.pv.atual<=0?`<div><label>Testes contra a morte</label><div class="row" style="justify-content:space-between"><div class="ds">Sucessos ${[0,1,2].map(i=>`<button class="dot ${i<f.morte.s?'s':''}" data-a="morte" data-k="s" data-v="${i}" aria-label="Sucesso ${i+1}"></button>`).join('')}</div><div class="ds">Falhas ${[0,1,2].map(i=>`<button class="dot ${i<f.morte.f?'f':''}" data-a="morte" data-k="f" data-v="${i}" aria-label="Falha ${i+1}"></button>`).join('')}</div><button class="btn sm pri" data-a="rmorte">Rolar teste</button></div></div>`:''}
   <div><label>Dados de vida</label><div class="grid" style="gap:6px">${hds}</div></div>
@@ -6169,7 +6177,7 @@ const act={
   upd(f=>{if(old){const a=f.armas[wi];Object.assign(a,o);if(!a.sintReq)a.sint=false}else f.armas.push({...o,ativa:true,sint:false})})},
  cwprop(b){const k=b.dataset.v,i=cwp.props.indexOf(k);i<0?cwp.props.push(k):cwp.props.splice(i,1);b.classList.toggle('on',i<0)},
  fechamodal(b,e){if(e.target===b||b.tagName==='BUTTON')closeModal()},
- hpd(){const v=+$('#hpv').value;if(!v)return;upd(f=>{let d=v;const t=Math.min(+f.pv.temp||0,d);f.pv.temp=(+f.pv.temp||0)-t;d-=t;f.pv.atual=Math.max(0,f.pv.atual-d);if(f.pv.atual===0&&f.conc)f.conc=''});const f=F();if(f.conc){const dc=Math.min(30,Math.max(10,Math.floor(v/2)));show({label:'Dano sofrido',total:'−'+v,det:'Concentrando em '+esc(f.conc),after:{kind:'conc',dc}})}},
+ hpd(){const v0=+$('#hpv').value;if(!v0)return;const f0=F(),c0=calc(f0),rd=Math.min(v0,redDe(f0,c0)),v=v0-rd;if(rd)setTimeout(()=>{if(!f0.conc)show({label:'Dano sofrido',total:'−'+v,det:v0+' − '+rd+' ('+esc(redNome(f0))+')'})},0);upd(f=>{let d=v;const t=Math.min(+f.pv.temp||0,d);f.pv.temp=(+f.pv.temp||0)-t;d-=t;f.pv.atual=Math.max(0,f.pv.atual-d);if(f.pv.atual===0&&f.conc)f.conc=''});const f=F();if(f.conc){const dc=Math.min(30,Math.max(10,Math.floor(v/2)));show({label:'Dano sofrido',total:'−'+v,det:(rd?v0+' − '+rd+' ('+esc(redNome(f))+') · ':'')+'Concentrando em '+esc(f.conc),after:{kind:'conc',dc}})}},
  hpc(){const v=+$('#hpv').value;if(!v)return;upd(f=>{f.pv.atual=Math.min(calc(f).pv,f.pv.atual+v);if(f.pv.atual>0)f.morte={s:0,f:0}})},
  hpt(){const v=+$('#hpv').value;upd(f=>f.pv.temp=Math.max(+f.pv.temp||0,v||0))},
  morte(b){upd(f=>{const k=b.dataset.k,i=+b.dataset.v;f.morte[k]=f.morte[k]===i+1?i:i+1})},
@@ -6591,6 +6599,7 @@ function onField(e,commit){
  if(RO&&view==='ficha'&&t.closest&&t.closest('#v-ficha'))return;
  if(t.dataset.cattr!==undefined&&F()){if(commit)upd(f=>{f.castAttr=f.castAttr||{};const pad=(CL[t.dataset.cattr]||{}).ca;if(t.value===pad)delete f.castAttr[t.dataset.cattr];else f.castAttr[t.dataset.cattr]=t.value});return}
  if(t.dataset.mab!==undefined&&F()){if(commit){const f=F(),m=f.magias[+t.dataset.mab];if(t.value)m.ab=t.value;else delete m.ab;save(f);renderFicha();infoMag(+t.dataset.mab)}return}
+ if(F()&&(t.dataset.redon!==undefined||t.dataset.redm!==undefined||t.dataset.redv!==undefined||t.dataset.redn!==undefined)){if(t.dataset.redn!==undefined&&!commit)return;upd(f=>{f.redD=f.redD||{m:'pb'};if(t.dataset.redon!==undefined)f.redD.on=t.checked;if(t.dataset.redm!==undefined)f.redD.m=t.value;if(t.dataset.redv!==undefined)f.redD.v=Math.max(0,+t.value||0);if(t.dataset.redn!==undefined)f.redD.n=t.value.trim()});return}
  if(t.dataset.pvmax!==undefined&&F()){if(commit){const f=F(),c=calc(f),v=Math.max(1,Math.round(+t.value||0));f.pv.bonus=(+f.pv.bonus||0)+(v-c.pv);const c2=calc(f);if(f.pv.atual>c2.pv)f.pv.atual=c2.pv;save(f);renderFicha()}return}
  if(t.dataset.sesf!==undefined){if(commit&&SES){Promise.resolve(SB.from('sessao_membros').update({ficha_id:t.value||null,nick:sesNick()}).eq('sessao',SES.id).eq('user_id',SBuser.id)).then(()=>sesPuxaMembros())}return}
  if(t.dataset.defsel&&F()){if(commit){const f=F();f[t.dataset.defsel==='arm'?'defArm':'defEsc']=t.value;syncDef(f);save(f);renderFicha()}return}
