@@ -178,6 +178,21 @@ body.imersivo #sesAv{z-index:76;background:rgb(0 0 0/.3);color:#fff;border-color
 .ecom{margin-top:7px;font-size:12.5px;font-weight:700}.ecom i{display:block;height:6px;margin-top:3px;border-radius:4px;background:rgb(127 127 127/.3);overflow:hidden}.ecom i b{display:block;height:100%;background:#38bdf8}
 .efl{display:flex;gap:6px;align-items:flex-start;justify-content:space-between;font-size:12.5px;margin-top:6px;padding:4px 6px;border-radius:8px;background:var(--panel2)}.efl span{overflow-wrap:anywhere}
 #mapaWrap.mpcheio .ecob .btn.sm{min-height:32px}
+/* imersão: painéis continuam transparentes, botões e campos ganham fundo */
+#mapaWrap.mpcheio .btn,#mapaWrap.mpcheio .chip,#mapaWrap.mpcheio .seg button,#mapaWrap.mpcheio .x,#mapaWrap.mpcheio input:not([type=checkbox]),#mapaWrap.mpcheio select{background:rgb(20 16 14/.82)!important;text-shadow:none!important}
+#mapaWrap.mpcheio .btn:hover,#mapaWrap.mpcheio .chip:hover,#mapaWrap.mpcheio .seg button:hover{background:rgb(58 48 42/.92)!important}
+#mapaWrap.mpcheio .btn.pri,#mapaWrap.mpcheio .chip.on,#mapaWrap.mpcheio .seg button.on{background:rgb(66 50 12/.9)!important}
+#mapaWrap.mpcheio .btn:disabled{opacity:.55}
+#mapaWrap.mpcheio .mpt{background:rgb(20 16 14/.6)}#mapaWrap.mpcheio .mpt.on{background:rgb(66 50 12/.85)}
+#mapaWrap.mpcheio .alvochip{background:rgb(20 16 14/.82)}
+#mapaWrap.mpcheio .ecoc{background:rgb(21 94 49/.92);border-color:#4ade80;color:#fff;text-shadow:none}
+#mapaWrap.mpcheio .ecoc.us{background:rgb(20 16 14/.82);border-color:rgb(255 255 255/.45);color:rgb(255 255 255/.75);opacity:1}
+#mapaWrap.mpcheio .ecob{border-color:rgb(255 255 255/.5)}#mapaWrap.mpcheio .ecom i{background:rgb(0 0 0/.6)}
+#mapaWrap.mpcheio .mpov:not(.min){padding-bottom:76px}
+.atkp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;font-weight:700;margin-top:6px}.atkp i{width:11px;height:11px;border-radius:50%;border:2px solid #f5c542;background:#f5c542}.atkp i.g{background:transparent;opacity:.5}.atkp small{font-weight:500;flex-basis:100%}
+.atkp i{box-shadow:0 0 2px rgb(0 0 0/.7)}
+#mapaWrap.mpcheio .efl{background:rgb(0 0 0/.35)}#mapaWrap.mpcheio summary{color:#fff!important}
+.movbox{position:absolute;border:2px dashed #38bdf8;background:rgb(56 189 248/.08);pointer-events:none;border-radius:6px}
 .inil input{min-height:32px;padding:2px 6px;text-align:center}
 .iniv{text-align:center;font-weight:800}
 .inin{overflow-wrap:anywhere}
@@ -3770,7 +3785,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.17-r';let lgModo='entrar';
+const APP_VER='2026.12.17-s';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4455,14 +4470,14 @@ const mpTransf=t=>{const i=mpInfo(t);return!!(SES&&(SES.souMestre||!t.membro||po
 async function mpSub(){mpUnsub();if(!SES||!SB||!SB.channel)return;const sid=SES.id;try{if(SB.realtime&&SB.realtime.setAuth)await SB.realtime.setAuth()}catch(e){}if(!SES||SES.id!==sid||MP.ch)return;try{const ch=SB.channel('mesa-'+SES.id,{config:{private:true,broadcast:{self:false}}});
  ch.on('postgres_changes',{event:'*',schema:'public',table:'sessao_tokens',filter:'sessao=eq.'+SES.id},p=>{
    if(p.eventType==='DELETE'){const id=(p.old||{}).id;if(id){MP.toks.delete(id);if(MP.sel===id)MP.sel=null}}
-   else{const t={...(p.new||{})};if(!t.id)return;if('img' in t){MP.imgs[t.id]=t.img||'';delete t.img}if('img2' in t){MP.imgs2[t.id]=t.img2||'';delete t.img2}if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,{...(MP.toks.get(t.id)||{}),...t})}
+   else{const t={...(p.new||{})};if(!t.id)return;if('img' in t){MP.imgs[t.id]=t.img||'';delete t.img}if('img2' in t){MP.imgs2[t.id]=t.img2||'';delete t.img2}if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,tokJunta(t))}
    mpToksRender()})
   .on('broadcast',{event:'mv'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t||(MP.drag&&MP.drag.id===p.id))return;t.x=p.x;t.y=p.y;mpTokPos(t)})
   .on('broadcast',{event:'rg'},({payload:p})=>{if(!p)return;MP.rgOut[p.u]=(p.pts||p.a)&&p.b?p:null;mpReguaRender()})
   .on('broadcast',{event:'mapa'},()=>{MP.lastMeta=0;mpCarregaMeta()})
-  .on('postgres_changes',{event:'*',schema:'public',table:'sessao_objs',filter:'sessao=eq.'+SES.id},p=>{if(p.eventType==='DELETE'){const id=(p.old||{}).id;if(id)MO.m.delete(id)}else if(p.new&&p.new.id)MO.m.set(p.new.id,p.new);moRender()})
-  .on('broadcast',{event:'obj'},({payload:p})=>{if(p&&p.o&&p.o.id){MO.m.set(p.o.id,p.o);moRender()}})
-  .on('broadcast',{event:'objdel'},({payload:p})=>{if(p&&p.id){MO.m.delete(p.id);moRender()}})
+  .on('postgres_changes',{event:'*',schema:'public',table:'sessao_objs',filter:'sessao=eq.'+SES.id},p=>{if(p.eventType==='DELETE'){const id=(p.old||{}).id;if(id){moMata(id);MO.m.delete(id)}}else if(p.new&&p.new.id&&!moMorto(p.new.id))MO.m.set(p.new.id,p.new);moRender()})
+  .on('broadcast',{event:'obj'},({payload:p})=>{if(p&&p.o&&p.o.id&&!moMorto(p.o.id)){MO.m.set(p.o.id,p.o);moRender()}})
+  .on('broadcast',{event:'objdel'},({payload:p})=>{if(p&&p.id){moMata(p.id);MO.m.delete(p.id);moRender()}})
   .on('broadcast',{event:'ping'},({payload:p})=>{if(p)mpPingFx(p)})
   .on('broadcast',{event:'alvo'},({payload:p})=>{if(p&&p.u){MP.alvosOut[p.u]=p;mpToksRender()}})
   .on('broadcast',{event:'fxa'},({payload:p})=>{if(p)fxPlay(p,true)})
@@ -4481,7 +4496,7 @@ async function mpCarregaMeta(){if(!SES||MP.off)return;if(MP.gradeAb&&SES.souMest
  const fg=d.fog;delete d.fog;MP.meta={...d,grade:{...MP_DEF.grade,...(d.grade||{})}};if(!(MP.fogAb&&SES.souMestre))mpFogLe(fg||'');mpRender()}
 async function mpCarregaToks(){if(!SES||MP.off)return;let r;const q=()=>SB.from('sessao_tokens').select('id,sessao,dono,membro,nome,cor,x,y,tam,oculto'+(MP.v2===false?'':',dados')).eq('sessao',SES.id);try{r=await q();if(r&&r.error&&MP.v2!==false&&/dados|column/i.test(r.error.message||'')&&!/relation/i.test(r.error.message||'')){MP.v2=false;r=await q()}else if(r&&!r.error)MP.v2=MP.v2===false?false:true}catch(e){return}
  MP.lastPoll=Date.now();if(!SES)return;if(r.error){if(mpErrTab(r.error)){MP.off=true;if(view==='sessao'&&sesAba==='mapa')renderSessao()}return}
- const vis=new Set();(r.data||[]).forEach(t=>{vis.add(t.id);if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,{...(MP.toks.get(t.id)||{}),...t})});
+ const vis=new Set();(r.data||[]).forEach(t=>{vis.add(t.id);if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,tokJunta(t))});
  [...MP.toks.keys()].forEach(id=>{if(!vis.has(id)){MP.toks.delete(id);if(MP.sel===id)MP.sel=null}});
  const falta=[...MP.toks.values()].filter(t=>!(t.id in MP.imgs)).map(t=>t.id);
  if(falta.length){try{const ri=await SB.from('sessao_tokens').select('id,img'+(MP.v2===false?'':',img2')).in('id',falta);(ri.data||[]).forEach(x=>{MP.imgs[x.id]=x.img||'';if('img2' in x)MP.imgs2[x.id]=x.img2||''})}catch(e){}}
@@ -4670,7 +4685,7 @@ function mpMove(e){const p=MP.ptr.get(e.pointerId);if(!p)return;p.x=e.clientX;p.
  if(MP.ad){MP.ad.b=mpMundo(e.clientX,e.clientY);mpObjsRender();return}
  if(MP.fd){const w=mpMundo(e.clientX,e.clientY);if(MP.fd.pin)mpFogPinta(w,MP.fd.b);MP.fd.b=w;mpFogRender();return}
  if(MP.pinch&&MP.ptr.size===2&&!MP.trava){const[a,b]=[...MP.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=$('#mapa').getBoundingClientRect();if(MP.pinch.d>0)mpZoomEm(d/MP.pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);MP.pinch.d=d;return}
- if(MP.drag){const t=MP.toks.get(MP.drag.id);if(!t)return;if(MP.drag.bloq)return;if(longe&&!MP.drag.moved&&!cbMove(t)){MP.drag.bloq=true;return}if(longe)MP.drag.moved=true;if(!MP.drag.moved)return;const w=mpMundo(e.clientX,e.clientY);t.x=w.x+MP.drag.dx;t.y=w.y+MP.drag.dy;mpTokPos(t);const n=Date.now();if(n-MP.drag.last>60){MP.drag.last=n;mpSend('mv',{id:t.id,x:t.x,y:t.y})}return}
+ if(MP.drag){const t=MP.toks.get(MP.drag.id);if(!t)return;if(MP.drag.bloq)return;if(longe&&!MP.drag.moved){if(!cbMove(t)){MP.drag.bloq=true;return}const R_=movRaio(t);if(R_<1){MP.drag.bloq=true;const V=velDe(t);sesAvisoTxt(V.v?'👣 Movimento esgotado neste turno.'+(ecoTemAc(ecoDe(t))?' Use 🏃 Disparada para andar mais.':'')+(SES.souMestre?' Para mover livre, desligue 🔒 Limites no painel.':''):'👣 '+mpInfo(t).nome+' está '+V.mot+' e não pode se mover.');return}MP.drag.r=R_;movCaixa(MP.drag,t)}if(longe)MP.drag.moved=true;if(!MP.drag.moved)return;const w=mpMundo(e.clientX,e.clientY);t.x=w.x+MP.drag.dx;t.y=w.y+MP.drag.dy;if(MP.drag.r!==undefined&&isFinite(MP.drag.r)){const D=MP.drag;t.x=Math.max(D.x0-D.r,Math.min(D.x0+D.r,t.x));t.y=Math.max(D.y0-D.r,Math.min(D.y0+D.r,t.y))}mpTokPos(t);const n=Date.now();if(n-MP.drag.last>60){MP.drag.last=n;mpSend('mv',{id:t.id,x:t.x,y:t.y})}return}
  if(MP.rg&&!MP.rg.fim){MP.rg.b=mpMundo(e.clientX,e.clientY);mpReguaRender();const n=Date.now();if(!MP.rg.t||n-MP.rg.t>80){MP.rg.t=n;mpSend('rg',{u:SBuser.id,n:sesNick(),pts:MP.rg.pts,b:MP.rg.b})}return}
  if(MP.pan){if(longe)MP.tap=null;if(MP.trava&&!MP.pan.forca)return;MP.vw.x=MP.pan.x+e.clientX-MP.pan.cx;MP.vw.y=MP.pan.y+e.clientY-MP.pan.cy;MP.vw.ok=true;mpAplicaVista()}}
 function mpUp(e){if(MP.pan&&MP.pan.forca){MP.ptr.delete(e.pointerId);MP.pan=null;MP.tap=null;const mp=$('#mapa');if(mp)mp.classList.remove('panforca');return}const p=MP.ptr.get(e.pointerId);MP.ptr.delete(e.pointerId);if(MP.ptr.size<2)MP.pinch=null;if(MP.aoe&&MP.aoe.arr){MP.aoe.arr=false;return}if(MP.sb){const sb=MP.sb;MP.sb=null;if(e.type!=='pointercancel')mselFecha(sb);mselRender();return}if(MP.gd){const g=MP.gd;MP.gd=null;if(g.moved)mselSoltar(g,e.type==='pointercancel');return}
@@ -4683,7 +4698,7 @@ function mpUp(e){if(MP.pan&&MP.pan.forca){MP.ptr.delete(e.pointerId);MP.pan=null
  if(MP.rg&&!MP.rg.fim){MP.rg.fim=true;mpReguaRender();mpSend('rg',{u:SBuser.id,n:sesNick(),pts:MP.rg.pts,b:MP.rg.b});return}
  if(MP.pan){MP.pan=null;if(MP.tap!==null&&p&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<=5){if(MP.tap&&alvoDuplo(MP.tap)){MP.tap=null;return}MP.sel=MP.tap||null;MP.selO=MP.sel?null:mpAreaEm(mpMundo(e.clientX,e.clientY));MP.selH='';mpToksRender()}MP.tap=null}}
 function alvoDuplo(id){const now=Date.now(),L=MP.lastTap;if(L&&L.id===id&&now-L.ts<400){MP.lastTap=null;const t=MP.toks.get(id);if(!t)return true;const s=new Set(MP.alvos),on=!s.has(id);on?s.add(id):s.delete(id);alvoSet([...s]);MP.sel=id;MP.selO=null;MP.selH='';mpToksRender();mpSelRender();try{mpFloat(id,on?'🎯 Alvo':'✕ Alvo',on?'#f59e0b':'#9ca3af')}catch(e){}return true}MP.lastTap={id,ts:now};return false}
-async function mpDragFim(cancel){const d=MP.drag;MP.drag=null;if(!d)return;const t=MP.toks.get(d.id);document.querySelectorAll('.tok.arr').forEach(x=>x.classList.remove('arr'));if(!t)return;
+async function mpDragFim(cancel){const d=MP.drag;MP.drag=null;movCaixa(null);if(!d)return;const t=MP.toks.get(d.id);document.querySelectorAll('.tok.arr').forEach(x=>x.classList.remove('arr'));if(!t)return;
  if(!d.moved){if(alvoDuplo(t.id))return;MP.sel=MP.sel===t.id?null:t.id;mpToksRender();return}
  if(cancel){t.x=d.x0;t.y=d.y0;mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});return}
  t.x=Math.max(0,Math.min(mpW(),t.x));t.y=Math.max(0,Math.min(mpH(),t.y));mpSnap(t);const tg=tpDestino(t);if(!movConta(t,d.x0,d.y0))return;if(tg){t.x=tg.x;t.y=tg.y;mpSnap(t)}mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});if(tg){mpFloat(t.id,'🌀 '+(tg.n||'Teleporte'),'#a855f7');mpSend('fx',{tok:t.id,txt:'🌀 '+(tg.n||'Teleporte'),cor:'#a855f7'});if(MP.sel===t.id)mpSelRender()}
@@ -4717,8 +4732,11 @@ function mpFogBoxHTML(){const F=MP.fog,f=MP.fogFer;return`<div class="card" styl
  <span style="flex:1"></span><button class="btn sm ghost" data-a="mpfogtudo" data-v="1">Revelar tudo</button><button class="btn sm ghost" data-a="mpfogtudo" data-v="0">Esconder tudo</button><button class="btn sm pri" data-a="mpfog">Pronto</button></div>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Com a névoa aberta, arrastar no mapa pinta a névoa em vez de mover a visão. Você vê a névoa transparente; os jogadores veem preto, e tokens dentro dela somem para eles. Salva sozinho.</p></div>`}
 async function mpTrocaImg(tk,u){MP.imgs[tk.id]=u||'';mpToksRender();mpSend('dd',{id:tk.id,d:tk.dados||{},i1:u||''});const r=await SB.from('sessao_tokens').update({img:u||null}).eq('id',tk.id);if(r&&r.error)sesAvisoTxt('Não foi possível trocar a imagem: '+r.error.message)}
-async function mpDadosSalva(t,patch,extra){t.dados={...(t.dados||{}),...patch};Object.keys(patch).forEach(k=>{if(patch[k]===undefined)delete t.dados[k]});mpToksRender();setTimeout(()=>{MP.selH='';mpSelRender()},0);mpSend('dd',{id:t.id,d:t.dados,...(extra||{})});
- MP.dq=MP.dq||{};const r=await(MP.dq[t.id]=(MP.dq[t.id]||Promise.resolve()).catch(()=>{}).then(()=>SB.from('sessao_tokens').update({dados:t.dados,...(extra&&extra.i2!==undefined?{img2:extra.i2}:{})}).eq('id',t.id)));if(r&&r.error)sesAvisoTxt(/dados|img2|column/i.test(r.error.message||'')?'Rode o arquivo supabase_mapa2.sql no Supabase para usar PV, condições e formas nos tokens.':'Não foi possível salvar o token: '+r.error.message)}
+/* depois de uma gravação minha, ignora por instantes as cópias antigas que ainda chegam do banco */
+const tokFresco=id=>{const x=MP.dt&&MP.dt[id];return!!x&&(x.n>0||Date.now()-x.t<1500)};
+const tokJunta=t=>{const a=MP.toks.get(t.id)||{},o={...a,...t};if(a.dados&&tokFresco(t.id))o.dados=a.dados;return o};
+async function mpDadosSalva(t,patch,extra){{const T=MP.dt=MP.dt||{},x=T[t.id]=T[t.id]||{n:0,t:0};x.n++;x.t=Date.now()}t.dados={...(t.dados||{}),...patch};Object.keys(patch).forEach(k=>{if(patch[k]===undefined)delete t.dados[k]});mpToksRender();setTimeout(()=>{MP.selH='';mpSelRender()},0);mpSend('dd',{id:t.id,d:t.dados,...(extra||{})});
+ MP.dq=MP.dq||{};const r=await(MP.dq[t.id]=(MP.dq[t.id]||Promise.resolve()).catch(()=>{}).then(()=>SB.from('sessao_tokens').update({dados:t.dados,...(extra&&extra.i2!==undefined?{img2:extra.i2}:{})}).eq('id',t.id)).finally(()=>{const x=MP.dt[t.id];x.n=Math.max(0,x.n-1);x.t=Date.now()}));if(r&&r.error)sesAvisoTxt(/dados|img2|column/i.test(r.error.message||'')?'Rode o arquivo supabase_mapa2.sql no Supabase para usar PV, condições e formas nos tokens.':'Não foi possível salvar o token: '+r.error.message)}
 function mpImersivo(on){if(!!MP.cheio===!!on)return;MP.cheio=!!on;const w=$('#mapaWrap');if(w)w.classList.toggle('mpcheio',MP.cheio);document.body.classList.toggle('semrolar',MP.cheio);document.body.classList.toggle('imersivo',MP.cheio);
  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>{MP.fsApi=true}).catch(()=>{});else if(!on&&document.fullscreenElement&&MP.fsApi){MP.fsApi=false;document.exitFullscreen().catch(()=>{})}}catch(e){}
  renderSessaoBar();MP.vw.ok=false;setTimeout(mpFit,60);setTimeout(mpFit,400)}
@@ -4730,14 +4748,15 @@ document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace
 /* ---- objetos da mesa (sessao_objs): iniciativa, áreas... ---- */
 async function moCarrega(){if(!SES||MO.off||MO.busy)return;MO.busy=true;let r;try{r=await SB.from('sessao_objs').select('id,sessao,tipo,dono,oculto,dados').eq('sessao',SES.id)}catch(e){MO.busy=false;return}MO.busy=false;MO.last=Date.now();if(!SES)return;
  if(r.error){if(/sessao_objs|relation|does not exist|schema cache/i.test(r.error.message||'')){MO.off=true;moRender()}return}
- const vis=new Set();(r.data||[]).forEach(o=>{vis.add(o.id);MO.m.set(o.id,o)});[...MO.m.keys()].forEach(id=>{if(!vis.has(id))MO.m.delete(id)});moRender()}
+ const vis=new Set();(r.data||[]).forEach(o=>{if(moMorto(o.id))return;vis.add(o.id);MO.m.set(o.id,o)});[...MO.m.keys()].forEach(id=>{if(!vis.has(id))MO.m.delete(id)});moRender()}
 function moTick(){if(!SES||MO.off)return;concVigia();if(Date.now()-MO.last>(MP.rt?15000:5000))moCarrega()}
 function moRender(){MO.ver=(MO.ver||0)+1;danoProcessa();svProcessa();efSvProcessa();svRender();mpObjsRender();iniFimProcessa();condProcessa();iniRender();sqChecaNovo();somAplica();climaAplica();relAtualiza();if(view==='sessao'&&sesAba==='mapa')mpToksRender();iniAnuncia();cbAnuncia()}
 function moErro(e){if(/sessao_objs|relation|does not exist|schema cache/i.test((e&&e.message)||'')){MO.off=true;sesAvisoTxt('Rode o arquivo supabase_mesa2.sql no Supabase para usar iniciativa, áreas e os outros recursos novos da mesa.');moRender()}else sesAvisoTxt('Não foi possível salvar: '+((e&&e.message)||e))}
 async function moSalva(o){if(MO.off){moErro({message:'sessao_objs'});return false}const ex=MO.m.has(o.id);o.sessao=SES.id;o.dono=o.dono||SBuser.id;MO.m.set(o.id,o);moRender();if(!o.oculto)mpSend('obj',{o});
  const r=ex?await SB.from('sessao_objs').update({dados:o.dados,oculto:!!o.oculto,atualizado:new Date().toISOString()}).eq('id',o.id):await SB.from('sessao_objs').insert({id:o.id,sessao:SES.id,tipo:o.tipo,dono:o.dono,oculto:!!o.oculto,dados:o.dados});
  if(r&&r.error){moErro(r.error);return false}return true}
-async function moApaga(ids){ids=[].concat(ids).filter(Boolean);if(!ids.length)return;ids.forEach(id=>{MO.m.delete(id);mpSend('objdel',{id})});moRender();const r=await SB.from('sessao_objs').delete().in('id',ids);if(r&&r.error)moErro(r.error)}
+const MORM=new Set(),moMorto=id=>MORM.has(id),moMata=id=>{if(/^(sv|cn|dn|fimt-)/.test(String(id))){MORM.add(id);if(MORM.size>800)MORM.delete(MORM.values().next().value)}};
+async function moApaga(ids){ids=[].concat(ids).filter(Boolean);if(!ids.length)return;ids.forEach(moMata);ids.forEach(id=>{MO.m.delete(id);mpSend('objdel',{id})});moRender();const r=await SB.from('sessao_objs').delete().in('id',ids);if(r&&r.error)moErro(r.error)}
 const moPode=o=>!!(SES&&o&&(SES.souMestre||o.dono===SBuser.id));
 const nickMembro=u=>((sesMembros.find(m=>m.user_id===u)||{}).nick)||(SES&&SES.mestre===u?'Mestre':'Jogador');
 
@@ -4786,7 +4805,7 @@ function iniHTML(){if(!SES)return'';const I=iniObj(),on=!!(I&&I.dados&&I.dados.o
  ${temFicha&&!on&&(prep||M||!trava)?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm${meu?'':' pri'}" data-a="inimeu">🎲 ${meu?'Rolar de novo':'Rolar minha iniciativa'}</button></div>`:''}
  ${M?(!on&&!prep?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm pri" data-a="inimodo">🚩 Ativar modo combate</button>${L.length?'<button class="btn sm ghost" data-a="inifim">Limpar</button>':''}</div>`:`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button></div>
  <div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40"><input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px"><button class="btn sm" data-a="iniadd">+</button></div>
- <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${on?`<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button><button class="btn sm pri" data-a="inipasso" data-v="1">Próximo ▶</button><button class="btn sm ghost" data-a="inifim" style="color:var(--acc)">Encerrar combate</button>`:`<button class="btn sm pri" data-a="iniini"${L.length?'':' disabled'}>⚔ Começar combate</button><button class="btn sm ghost" data-a="inifim">Cancelar</button>`}</div>`)+`<button class="chip${trava?' on':''}" data-a="cbtrava" style="margin-top:10px" title="Com isto ligado, jogadores só atacam e conjuram no combate, na própria vez (ou com a reação)">${trava?'🤖 Combate automático: ligado':'✋ Combate automático: desligado'}</button>${trava?`<div class="chips" style="margin-top:6px">${[['eco','⚔ Ações e movimento','Conta ação, bônus, reação, ataques e metros andados'],['van','▲▼ Vantagem por condição','Aplica vantagem e desvantagem pelas condições nos ataques, testes e salvaguardas'],['efx','⏱ Efeitos e durações','Processa dano, salvaguardas e fim de efeitos na virada dos turnos']].map(([k,n,tt])=>`<button class="chip${cbOn(k)?' on':''}" data-a="cbopt" data-v="${k}" aria-pressed="${cbOn(k)}" title="${tt}">${n}</button>`).join('')}</div>`:''}`:''}`}
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${on?`<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button><button class="btn sm pri" data-a="inipasso" data-v="1">Próximo ▶</button><button class="btn sm ghost" data-a="inifim" style="color:var(--acc)">Encerrar combate</button>`:`<button class="btn sm pri" data-a="iniini"${L.length?'':' disabled'}>⚔ Começar combate</button><button class="btn sm ghost" data-a="inifim">Cancelar</button>`}</div>`)+`<button class="chip${trava?' on':''}" data-a="cbtrava" style="margin-top:10px" title="Com isto ligado, jogadores só atacam e conjuram no combate, na própria vez (ou com a reação)">${trava?'🤖 Combate automático: ligado':'✋ Combate automático: desligado'}</button>${trava?`<div class="chips" style="margin-top:6px">${[['eco','⚔ Ações e movimento','Conta ação, bônus, reação, ataques e metros andados'],['lim','🔒 Limites','Trava ações e movimento quando acabam. Desligado, só avisa'],['van','▲▼ Vantagem por condição','Aplica vantagem e desvantagem pelas condições nos ataques, testes e salvaguardas'],['efx','⏱ Efeitos e durações','Processa dano, salvaguardas e fim de efeitos na virada dos turnos']].map(([k,n,tt])=>`<button class="chip${cbOn(k)?' on':''}" data-a="cbopt" data-v="${k}" aria-pressed="${cbOn(k)}" title="${tt}">${n}</button>`).join('')}</div>`:''}`:''}`}
 function iniRender(){const b=$('#mpIni');if(!b)return;const ae=document.activeElement;if(ae&&b.contains(ae)&&ae.tagName==='INPUT')return;b.innerHTML=iniHTML();b.hidden=!(MP.iniAb||iniModo());b.classList.toggle('min',!MP.iniAb)}
 function iniAnuncia(){const I=iniObj(),v=I&&I.dados.on?I.dados.vez+'|'+(I.dados.r||1):null;if(MO.vez===undefined){MO.vez=v;return}if(v===MO.vez)return;if(v&&!MP.toks.size)mpCarregaToks();const vAnt=MO.vez;MO.vez=v;renderSessaoBar();piscarTick(vAnt?String(vAnt).split('|')[0]:null,I&&I.dados.on?I.dados.vez:null);if(!v||!SES)return;
  const e=MO.m.get(I.dados.vez),nome=e?e.dados.n:'um inimigo';if(cbMinhaVez())CB.reac=false;if(e&&e.dados.u===SBuser.id)show({label:'Iniciativa · rodada '+(I.dados.r||1),total:'Sua vez!',det:(()=>{const t=aoeMeuTok(),L=t?condDe(t).filter(k=>k!=='concentrando').map(condNm):[];return(L.length?'🎭 Você está: <b>'+esc(L.join(', '))+'</b>.<br>':'')+'Quando terminar, toque em “Encerrar meu turno” na iniciativa.'})()});else{const el=sesAvisoEl();el.innerHTML=`⚔ Rodada ${I.dados.r||1}: vez de <b>${esc(nome)}</b>`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',5000)}}
@@ -4818,26 +4837,49 @@ function ecoSet(t,p){const k=ecoK(t);if(!k||!mpPode(t))return;return mpDadosSalv
 const ecoLig=t=>!!(t&&cbOn('eco')&&iniLigada()&&ecoK(t));
 const ecoTemAc=e=>(+e.ac||0)<1+(+e.acx||0);
 function cbReacUsada(){const t=aoeMeuTok();return t&&ecoK(t)?!!ecoDe(t).re:CB.reac}
-/* quantos ataques a ação Atacar dá */
-function nAtaques(f){let n=1;(f.classes||[]).forEach(x=>{const l=+x.n||0;if(x.c==='guerreiro')n=Math.max(n,l>=28?6:l>=23?5:l>=20?4:l>=11?3:l>=5?2:1);
-  else if(x.c==='pirata')n=Math.max(n,l>=11?3:l>=5?2:1);else if(x.c==='cavdragao')n=Math.max(n,l>=16?3:l>=5?2:1);else if(x.c==='espadachim')n=Math.max(n,l>=12?3:l>=5?2:1);
-  else for(let i=1;i<=Math.min(20,l);i++){try{if((R.doNivel(x.c,i,x.sk,f.sis)||[]).some(z=>/^Ataque Extra$/.test(z.n)))n=Math.max(n,2)}catch(e){break}}});
- if(+f.nAtk>0)n=+f.nAtk;return n}
+/* limites: ligado, ninguém passa da conta; o mestre pode liberar caso a caso */
+const limOn=()=>cbOn('eco')&&cbCfg().lim!==false;
+/* lê na ficha quantos ataques a ação Atacar dá e de onde vêm os ataques de ação bônus */
+const NUMX={um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6};
+function contaAtq(n,t,lv){n=String(n||'');t=String(t||'');let q=0,m;
+ if(m=t.match(/^\s*(?:você\s+)?ataca (duas|três|tres|quatro|cinco|seis) vezes/i))q=NUMX[m[1].toLowerCase()];
+ else if(m=t.match(/(dois|três|tres|quatro|cinco|seis) ataques (?:por|com a|na) ação/i))q=NUMX[m[1].toLowerCase()];
+ else if(/^ataque extra\b/i.test(n)&&!/ação bônus|reação/i.test(t))q=2;
+ if(q&&(m=t.match(/\((três|quatro|cinco|seis) no (\d+)º\)/i))&&lv>=+m[2])q=Math.max(q,NUMX[m[1].toLowerCase()]);
+ return q}
+const ATQI={};
+function atkInfo(f){const k=f.id+'|'+(f.updatedAt||0)+'|'+(f.nAtk||'')+'|'+(f.armas||[]).length;if(ATQI[f.id]&&ATQI[f.id].k===k)return ATQI[f.id].v;
+ const v14=f.sis==='2014',lvT=(f.classes||[]).reduce((a,x)=>a+(+x.n||0),0),L=[],bo=[];let n=1,de='',mais=0;
+ (f.classes||[]).forEach(x=>{const l=Math.min(30,+x.n||0);for(let i=1;i<=l;i++){try{(R.doNivel(x.c,i,x.sk,f.sis)||[]).forEach(z=>L.push([z.n,z.t,l]))}catch(e){break}}});
+ (f.feats||[]).forEach(z=>{if(z&&!(+z.nv>lvT))L.push([z.n,z.t,lvT])});
+ (f.inv||[]).forEach(z=>{const I=(window.INV||{})[String(z).split('#')[0]];if(I)L.push([I.n,I.r,lvT])});
+ (f.tl||[]).forEach(z=>{const T=TL.T[z.k];if(T)L.push([T.n,T.r,lvT])});
+ L.forEach(([a,t,l])=>{const q=contaAtq(a,t,l);if(q>n){n=q;de=a}if(/um ataque a mais[^.]*ação (de Ataque|Atacar)/i.test(t||''))mais=1;
+  if(/ataque[^.;]{0,60}(como|com (a|sua)?) ?ação bônus|ação bônus:?,? (faz )?(um )?ataque\b/i.test(t||'')&&!/fera|familiar|dragão (faz|ataca|para)|provocar ataques/i.test(t||'')&&!bo.some(b=>b.n===a)&&!/^Artes Marciais$/i.test(a))bo.push({n:a,q:1})});
+ n+=mais;const b=w=>baseArma(w.nome)||'',leve=w=>(w.props||[]).includes('leve')||W_LEVE.includes(b(w)),Lv=(f.armas||[]).filter(w=>leve(w)&&(!v14||w.flag!=='r')),qt=Lv.reduce((a,w)=>a+Math.max(1,+w.q||1),0);
+ if(qt>1){let ta=false;try{ta=!v14&&Lv.some(w=>/talho/i.test(JSON.stringify(maestDe(f,w.nome,w)||'')))}catch(e){}if(ta){n++;de=[de,'Talho'].filter(Boolean).join(' + ')}else bo.unshift({n:'Segunda arma leve',q:1})}
+ const mg=(f.classes||[]).find(x=>x.c==='monge');if(mg){bo.unshift({n:'Artes Marciais',q:1});if(+mg.n>=2)bo.unshift({n:'Rajada de Golpes',q:!v14&&+mg.n>=10?3:2,res:['foco','ki']})}
+ if(+f.nAtk>0){n=Math.min(20,+f.nAtk);de='ajustado na ficha'}const v={n,de,bo:bo.slice(0,5)};ATQI[f.id]={k,v};return v}
+const nAtaques=f=>atkInfo(f).n;
+/* monstros: soma o que está em Ataques Múltiplos */
+function monMulti(m){const x=((m&&m.ac)||[]).find(a=>/ataques? m[uú]ltiplos|multiataque/i.test(a.n||''));if(!x)return{n:1,usa:false};const t=String(x.t||'').split('.')[0].split(/,? ou (?=faz|dois|duas|três|quatro)/i)[0];let n=0;(t.match(/\b(um|uma|dois|duas|três|quatro|cinco|seis)(?= (?:ataques?|de|com) ?)/gi)||[]).forEach(q=>n+=NUMX[q.toLowerCase()]||0);return{n:n||99,usa:/\busa\b|pode usar/i.test(x.t||'')}}
 function ecoGasta(g,t){t=t||aoeMeuTok();if(!g||!t||!ecoK(t))return;const e=ecoDe(t);
  if(g.tp==='atkc'){ecoSet(t,{atq:Math.max(0,(+e.atq||0)-1)});return}
- if(g.tp==='atk'){const f=mpInfo(t).f;ecoSet(t,{ac:(+e.ac||0)+1,atq:f?nAtaques(f)-1:99});return}
- if(g.tp==='ac')ecoSet(t,{ac:(+e.ac||0)+1});else if(g.tp==='bo')ecoSet(t,{bo:1});else if(g.tp==='re')ecoSet(t,{re:1})}
+ if(g.tp==='atk'){const i=mpInfo(t);ecoSet(t,{ac:(+e.ac||0)+1,atq:(i.f?nAtaques(i.f):i.mon?monMulti(i.mon).n:100)-1});return}
+ if(g.tp==='ac')ecoSet(t,{ac:(+e.ac||0)+1});else if(g.tp==='bo')ecoSet(t,{bo:1,...(g.q>1?{atq:(+e.atq||0)+g.q-1}:{})});else if(g.tp==='usa')ecoSet(t,{mu:1});else if(g.tp==='re')ecoSet(t,{re:1})}
 /* pede uma ação. cb(g) roda quando puder seguir; g diz o que gastar (null = nada) */
 function ecoPede(tp,cb,o={}){const t=o.src||aoeMeuTok();if(CB.livre){CB.livre=false;cb(null);return}if(!tp||!ecoLig(t)){cb(null);return}
- const e=ecoDe(t),inc=incapDe(t),quem=mpInfo(t).nome;
- const g=tp==='atk'?((+e.atq||0)>0?{tp:'atkc'}:ecoTemAc(e)?{tp:'atk'}:null):tp==='ac'?(ecoTemAc(e)?{tp}:null):tp==='bo'?(e.bo?null:{tp}):(e.re?null:{tp});
- if(SES.souMestre||!t.membro){if(inc)sesAvisoTxt('⚠ '+quem+' está '+condNm(inc)+' e não poderia agir.');else if(!g)sesAvisoTxt('⚠ '+quem+' já usou '+({atk:'a ação',ac:'a ação',bo:'a ação bônus',re:'a reação'}[tp])+' neste turno.');cb(g);return}
- if(g&&!inc){cb(g);return}
- CB.eco={cb,tp,t:t.id};const f=minhaFicha(),c=f&&calc(f),su=f&&c&&allRes(f,c).find(x=>x.id==='surto'),sl=su?su.max-(+(f.res||{}).surto||0):0,acao=tp==='atk'||tp==='ac';
- const tit=inc?'Você está '+condNm(inc):acao?'Ação já usada':tp==='bo'?'Ação bônus já usada':'Reação já usada';
- const txt=inc?'Nessa condição você não pode usar ações, ações bônus nem reações.':acao?(tp==='atk'?'Você já fez todos os ataques da sua ação neste turno.':'Você já gastou a ação deste turno.'):tp==='bo'?'Só dá para usar uma ação bônus por turno.':'Ela volta no começo do seu próximo turno.';
- const bt=(v,n,pri)=>`<button class="btn${pri?' pri':''}" data-a="ecoesc" data-v="${v}" style="width:100%">${n}</button>`;
- modal(`<h3>⏳ ${tit}</h3><p>${txt}</p><div style="display:grid;gap:8px">${!inc&&acao&&!e.bo?bt('bo','Usar a ação bônus'+(tp==='atk'?' neste ataque':''),1):''}${!inc&&acao&&sl>0?bt('surto','⚡ Surto de Ação ('+sl+' restante'+(sl>1?'s':'')+')'):''}${!inc&&acao?bt('acx','Tenho uma ação extra (Acelerar, item…)'):''}${bt('livre','Fazer mesmo assim, sem gastar nada')}<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`)}
+ const M=SES.souMestre,e=ecoDe(t),inc=incapDe(t),i=mpInfo(t),quem=i.nome,lim=limOn(),meuT=t.membro===SBuser.id,fora=M&&!iniVezTok(t)&&tp!=='re';
+ if(fora)tp='re';/* mestre agindo fora da vez da criatura = reação */
+ const temA=(+e.atq||0)>0,mm=!t.membro&&i.mon?monMulti(i.mon):null;
+ const g=tp==='atk'?(temA?{tp:'atkc'}:ecoTemAc(e)?{tp:'atk'}:null):tp==='ac'?(mm&&(+e.ac||0)>0&&mm.usa&&!e.mu?{tp:'usa'}:mm&&(+e.ac||0)>0&&temA?{tp:'atkc'}:ecoTemAc(e)?{tp}:null):tp==='bo'?(e.bo?null:{tp}):(e.re?null:{tp});
+ if(g&&!inc){if(fora)sesAvisoTxt('⚡ '+quem+' usou a reação.');cb(g);return}
+ if(!lim&&M){sesAvisoTxt(inc?'⚠ '+quem+' está '+condNm(inc)+' e não poderia agir.':'⚠ '+quem+' já usou '+({atk:'a ação',ac:'a ação',bo:'a ação bônus',re:'a reação'}[tp])+' neste turno.');cb(g);return}
+ const f=meuT?minhaFicha():i.f,c=f&&calc(f),su=meuT&&f&&allRes(f,c).find(x=>x.id==='surto'),sl=su?su.max-(+(f.res||{}).surto||0):0,acao=tp==='atk'||tp==='ac',A_=f?atkInfo(f):{bo:[]},bos=tp==='atk'&&!e.bo?A_.bo:[];CB.eco={cb,tp,t:t.id,bos};
+ const tit=inc?(M?quem+' está ':'Você está ')+condNm(inc):acao?'Ação já usada':tp==='bo'?'Ação bônus já usada':'Reação já usada';
+ const txt=inc?'Nessa condição não dá para usar ações, ações bônus nem reações.':acao?(tp==='atk'?'Todos os ataques da ação deste turno já foram feitos.':'A ação deste turno já foi gasta.'):tp==='bo'?'Só dá para usar uma ação bônus por turno.':'Ela volta no começo do próximo turno.';
+ const bt=(v,n,pri,k)=>`<button class="btn${pri?' pri':''}" data-a="ecoesc" data-v="${v}"${k!==undefined?` data-k="${k}"`:''} style="width:100%">${n}</button>`;
+ modal(`<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">${!inc?bos.map((b,k)=>bt('bo','✦ '+esc(b.n)+' ('+b.q+' ataque'+(b.q>1?'s':'')+', ação bônus)',!k,k)).join(''):''}${!inc&&acao&&!e.bo&&!bos.length?bt('bo',tp==='atk'?'Atacar com a ação bônus (se uma habilidade permitir)':'Usar como ação bônus (se uma habilidade permitir)'):''}${!inc&&sl>0&&acao?bt('surto','⚡ Surto de Ação ('+sl+' restante'+(sl>1?'s':'')+')'):''}${!inc&&acao&&(M||!lim)?bt('acx','Dar uma ação extra (Acelerar, item…)'):''}${M||!lim?bt('livre',M?'🔓 Liberar desta vez':'Fazer mesmo assim, sem gastar nada'):'<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? O mestre pode liberar no painel de combate.</p>'}<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`)}
 /* tempo de conjuração → tipo de ação */
 const ecoMagTp=d=>{const t=String((d&&d.t)||'Ação');return/rea[çc]/i.test(t)?'re':/b[ôo]nus/i.test(t)?'bo':/^\s*(1\s*)?a[çc][ãa]o/i.test(t)?'ac':null};
 /* deslocamento que vale agora */
@@ -4849,12 +4891,18 @@ function velDe(t){const i=mpInfo(t),c=t.membro?mpFicha(t.membro).c:null;let v=0;
 const movLim=t=>velDe(t).v*(1+(+ecoDe(t).dx||0));
 const movDist=(t,x0,y0)=>{const q=Math.max(Math.abs(t.x-x0),Math.abs(t.y-y0))/mpCel(),n=Math.abs(q-Math.round(q))<.12?Math.round(q):q;return n*(+mpG().m||1.5)*(condDe(t).includes('caido')?2:1)};
 async function movGrava(t){mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});const r=await SB.from('sessao_tokens').update({x:t.x,y:t.y,atualizado:new Date().toISOString()}).eq('id',t.id);if(r&&r.error)sesAvisoTxt('Não foi possível mover: '+r.error.message)}
+/* até onde o token pode ser arrastado agora, em pixels (Infinity = sem limite) */
+function movRaio(t){if(!t||!limOn()||!ecoLig(t)||!iniVezTok(t)||(SES.souMestre&&t.membro&&t.membro!==SBuser.id))return Infinity;const q=Math.max(0,movLim(t)-(+ecoDe(t).mv||0))/(+mpG().m||1.5)/(condDe(t).includes('caido')?2:1);return(mpG().on&&snapOn()?Math.floor(q+.02):q)*mpCel()}
+function movCaixa(d,t){let b=$('#movBox');if(!d||!isFinite(d.r)){if(b)b.remove();return}const box=$('#mapaToks');if(!box)return;if(!b){b=document.createElement('div');b.id='movBox';b.className='movbox';box.prepend(b)}const R_=d.r+mpCel()*Math.max(1,+t.tam||1)/2;b.style.cssText=`left:${d.x0-R_}px;top:${d.y0-R_}px;width:${2*R_}px;height:${2*R_}px`}
 /* depois de soltar o token: conta o movimento; false = segurou e perguntou */
 function movConta(t,x0,y0){if(!ecoLig(t)||!iniVezTok(t))return true;if(SES.souMestre&&t.membro&&t.membro!==SBuser.id)return true;const d=movDist(t,x0,y0);if(d<.05)return true;
  const e=ecoDe(t),lim=movLim(t),ja=+e.mv||0,ini=e.x0==null?{x0,y0}:{};
- if(SES.souMestre||ja+d<=lim+.05){ecoSet(t,{mv:ja+d,...ini});mpFloat(t.id,'👣 '+mtTxt(ja+d)+' de '+mtTxt(lim),ja+d>lim+.05?'#f87171':'#7dd3fc');return true}
+ if((SES.souMestre&&!limOn())||ja+d<=lim+.05||(limOn()&&lim-ja>.05&&ja+d<=lim+(+mpG().m||1.5)*.6)){const u=limOn()?Math.min(lim,ja+d):ja+d;ecoSet(t,{mv:u,...ini});mpFloat(t.id,'👣 '+mtTxt(u)+' de '+mtTxt(lim),ja+d>lim+.05?'#f87171':'#7dd3fc');return true}
  const V=velDe(t),x=t.x,y=t.y,dash=V.v>0&&ecoTemAc(e)&&!incapDe(t)&&ja+d<=lim+V.v+.05;t.x=x0;t.y=y0;mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});CB.mov={t:t.id,x,y,x0,y0,d};
- modal(`<h3>👣 ${V.v?'Movimento insuficiente':'Você não pode se mover'}</h3><p>${V.v?`Esse caminho gasta <b>${mtTxt(d)}</b>${condDe(t).includes('caido')?' (rastejando custa o dobro)':''} e restam <b>${mtTxt(Math.max(0,lim-ja))}</b>.`:`Seu deslocamento é 0: você está <b>${esc(V.mot)}</b>.`}</p><div style="display:grid;gap:8px">${dash?'<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar Disparada (gasta a ação)</button>':''}<button class="btn" data-a="movok" data-v="livre">Mover mesmo assim</button><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`);return false}
+ modal(`<h3>👣 ${V.v?'Movimento insuficiente':'Você não pode se mover'}</h3><p>${V.v?`Esse caminho gasta <b>${mtTxt(d)}</b>${condDe(t).includes('caido')?' (rastejando custa o dobro)':''} e restam <b>${mtTxt(Math.max(0,lim-ja))}</b>.`:`Seu deslocamento é 0: você está <b>${esc(V.mot)}</b>.`}</p><div style="display:grid;gap:8px">${dash?'<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar Disparada (gasta a ação)</button>':''}${SES.souMestre||!limOn()?`<button class="btn" data-a="movok" data-v="livre">${SES.souMestre?'🔓 Liberar este movimento':'Mover mesmo assim'}</button>`:''}<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`);return false}
+function atkLinha(t,e){const i=mpInfo(t),A_=i.f?atkInfo(i.f):null,mm=!A_&&i.mon?monMulti(i.mon):null,n=A_?A_.n:mm?mm.n:0;if(!n||n>20)return'';
+ const r=(+e.atq||0)+(ecoTemAc(e)?n:0),tot=Math.max(n,r),pode=t.membro===SBuser.id;
+ return`<div class="atkp" title="Ataques que ainda pode fazer neste turno com a ação"><span>Ataques ${r}/${tot}</span>${tot<=8?Array.from({length:tot},(_,k)=>`<i class="${k<r?'':'g'}"></i>`).join(''):''}${pode?`<button class="x" data-a="natk" title="Corrigir a quantidade de ataques" aria-label="Corrigir a quantidade de ataques" style="font-size:12px">✎</button>`:''}${A_&&A_.de?`<small class="mute">${esc(A_.de)}</small>`:''}${A_&&A_.bo.length&&!e.bo?`<small class="mute">✦ Com a ação bônus: ${esc(A_.bo.map(b=>b.n+(b.q>1?' ('+b.q+')':'')).join(', '))}</small>`:''}${(e.rai&&e.rai.q>0)?`<small>✨ ${esc(e.rai.n)}: ${e.rai.q} raio(s) restante(s)</small>`:''}</div>`}
 /* painel de ações, dentro da iniciativa */
 function ecoHTML(){if(!SES||!iniLigada()||!cbOn('eco')||MP.v2===false)return'';const M=SES.souMestre,I=iniObj(),ev=MO.m.get(I.dados.vez);
  const t=M?[...MP.toks.values()].find(x=>iniVezTok(x)):aoeMeuTok();if(!t||!ecoK(t))return'';const mv=iniVezTok(t),e=ecoDe(t),lim=movLim(t),inc=incapDe(t),V=velDe(t);
@@ -4863,9 +4911,9 @@ function ecoHTML(){if(!SES||!iniLigada()||!cbOn('eco')||MP.v2===false)return'';c
  const b=(v,n,tt)=>`<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(t.id)}" title="${tt}">${n}</button>`;
  return`<div class="ecob">${M?`<div class="mute" style="font-size:12px;margin-bottom:4px">Ações de ${esc(mpInfo(t).nome)}</div>`:''}${inc?`<div style="font-size:13px;color:#f87171;margin-bottom:4px">🚫 ${condNm(inc)}: não pode agir.</div>`:''}
  <div class="ecol">${ch('ac','⚔',ac>1?'Ação ×'+ac:'Ação',ac<=0)}${ch('bo','✦','Bônus',!!e.bo)}${ch('re','⚡','Reação',!!e.re)}</div>
- ${t.membro&&(+e.atq||0)>0?`<div style="font-size:12.5px;margin-top:4px">⚔ Ainda ${e.atq>1?'faltam <b>'+e.atq+'</b> ataques':'falta <b>1</b> ataque'} desta ação</div>`:''}
+ ${mv?atkLinha(t,e):''}
  ${mv?`<div class="ecom" title="${esc(V.mot)}"><span>👣 ${mtTxt(resta)} de ${mtTxt(lim)}</span><i><b style="width:${pct}%"></b></i></div>${V.mot?`<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>`:''}
- <div class="ecog">${b('dash','🏃 Disparada','Dobra o movimento deste turno')}${b('esq','🛡 Esquivar','Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno')}${b('des','↩ Desengajar','Seu movimento não provoca ataques de oportunidade neste turno')}${condDe(t).includes('caido')?b('lev','⬆ Levantar','Gasta metade do deslocamento'):''}${(+e.mv||0)>0&&e.x0!=null?b('volta','⟲ Refazer movimento','Volta para onde o turno começou'):''}</div>`:''}
+ <div class="ecog">${b('dash','🏃 Disparada','Dobra o movimento deste turno')}${b('esq','🛡 Esquivar','Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno')}${b('des','↩ Desengajar','Seu movimento não provoca ataques de oportunidade neste turno')}${condDe(t).includes('caido')?b('lev','⬆ Levantar','Gasta metade do deslocamento'):''}${(+e.mv||0)>0&&e.x0!=null?b('volta','⟲ Refazer','Volta para onde o turno começou'):''}</div>`:''}
  ${e.esq||e.des||e.dx?`<div class="mute" style="font-size:12px;margin-top:4px">${[e.esq&&'🛡 Esquivando',e.des&&'↩ Desengajado',e.dx&&'🏃 Em disparada'].filter(Boolean).join(' · ')}</div>`:''}
  ${efsDe(t).length?`<div style="font-size:12px;margin-top:5px">${efsDe(t).map(x=>'⏱ '+esc(x.n)+' <span class="mute">('+esc(efResta(x))+')</span>').join('<br>')}</div>`:''}</div>`}
 
@@ -6389,6 +6437,7 @@ function infoMag(i){
 }
 function castMenu(i,pronto){
  const f=F(),c=calc(f),sp=f.magias[i],nv=+sp.nv,d=spDef(f,sp.nome);
+ {const tk=tokDaFicha(),e=ecoLig(tk)?ecoDe(tk):{};if(e.rai&&e.rai.q>0&&e.rai.n===sp.nome&&(iniVezTok(tk)||SES.souMestre)){CB.mag=null;CB.rai=e.rai;doCast(i,'free',e.rai.lv);return}}
  if(!pronto){const tk=tokDaFicha(),lig=ecoLig(tk),tp=ecoMagTp(d),of=(d&&(d.kind==='ATQ'||SVN[d.kind]))||(!d&&sp.dano);
   if(!(lig&&tp==='re'&&!cbMinhaVez()&&iniLigada())&&(of||(lig&&tp))&&!cbPode(()=>castMenu(i)))return;
   const seg=g=>{CB.mag={i,g};const e=lig?ecoDe(tk):{},v14=f.sis==='2014';
@@ -6413,7 +6462,7 @@ function doCast(i,modo,lv){
  if(modo==='slot')f.slots[lv]=(+f.slots[lv]||0)+1;
  if(modo==='pact')f.pactUsed=(+f.pactUsed||0)+1;
  const cgX=modo==='carga'&&sp.def&&sp.def.carga?(f.itens||[]).find(x=>x.n===sp.def.carga):null;if(modo==='carga'){if(!cgX||!(+cgX.cg>0)){show({label:sp.nome,total:'—',det:'Sem cargas.'});return}cgX.cg=+cgX.cg-1}
- const tkE=tokDaFicha(),gE=CB.mag&&CB.mag.i===i?CB.mag.g:null,ecoAnt=tkE&&ecoK(tkE)?ecoDe(tkE):null;CB.mag=null;if(tkE){efAtacou(tkE,[],true);if(gE){ecoGasta(gE,tkE);if(gE.tp!=='re'&&ecoAnt){const p={};if(nv&&(modo==='slot'||modo==='pact'))p.mgs=1;if(gE.tp==='bo')p.mgb=1;if(Object.keys(p).length)ecoSet(tkE,p)}}}
+ const tkE=tokDaFicha(),gE=CB.mag&&CB.mag.i===i?CB.mag.g:null,raC=CB.rai,ecoAnt=tkE&&ecoK(tkE)?ecoDe(tkE):null;CB.mag=null;CB.rai=null;if(tkE){efAtacou(tkE,[],true);if(gE){ecoGasta(gE,tkE);if(gE.tp!=='re'&&ecoAnt){const p={};if(nv&&(modo==='slot'||modo==='pact'))p.mgs=1;if(gE.tp==='bo')p.mgb=1;if(Object.keys(p).length)ecoSet(tkE,p)}}}
  {const vn=String(sp.nome||'').toLowerCase();if(SES&&/forma et[ée]rea|etereidade|etherealness/.test(vn)){const mt=aoeMeuTok();if(mt)mpDadosSalva(mt,{plano:'etereo'}).then(()=>sesAvisoTxt('👻 Você está no Plano Etéreo: vê o Plano Material desbotado e só criaturas etéreas (ou quem enxerga o invisível) te veem. Volte em seu token → 🌀 Plano.'))}
   if(SES&&/^piscar$|^blink$/.test(vn)){const mt=aoeMeuTok();if(mt)mpDadosSalva(mt,{piscar:{on:true,sis:f.sis==='2014'?'2014':'2024'}}).then(()=>sesAvisoTxt('👻 Piscar ativo: no fim de cada turno seu o app rola '+(f.sis==='2014'?'1d6 (4+)':'1d20 (11+)')+' para ver se você some para o Plano Etéreo até o seu próximo turno. Desligue no seu token.'))}
   if(SES&&/ver o invis|enxergar (o )?invis|see invis|vis[ãa]o da verdade|true seeing/.test(vn)){const mt=aoeMeuTok();if(mt)mpDadosSalva(mt,{vinv:{on:true,r:/verdade|true/.test(vn)?36:0,de:sp.nome}}).then(()=>sesAvisoTxt('👁 '+sp.nome+': você agora enxerga criaturas invisíveis'+(/verdade|true/.test(vn)?' a até 36 m':'')+'. Para desligar, toque no seu token → “Vê invisível”.'))}}
@@ -6425,7 +6474,8 @@ function doCast(i,modo,lv){
  if(kind==='TEMP'&&dm){const r=rollExpr(dm),g=tempGanha(f,r.total,sp.nome);save(f);closeModal();renderFicha();show({label:lab+' · PV temporários',total:g.ok?'+'+r.total:r.total,det:r.det+' · '+g.txt+aviso});return}
  save(f);closeModal();const frEra=SES&&FR.ab&&view==='sessao';if(frEra)frFecha();renderFicha();
  {const LX=LAMX[String(d&&d.n||sp.nome).toLowerCase()];if(LX){lamEscolhe(f,c,LX,lab,st.ab,aviso,d&&d.n||sp.nome);return}}
- if(kind==='ATQ'){const XM=DMGX(f,c).filter(o=>o.mag&&dxOn(f,o)),BM=bonAtk({pA:XM});rollD20('Ataque mágico · '+lab+(d.raios&&tier(c.lvl)>1?` (raio 1 de ${tier(c.lvl)})`:'')+(BM.txt?' ('+BM.txt+')':''),st.atk+BM.v,{ataque:true,cbOk:true,ecoOk:true,src:tkE?tkE.id:undefined,fxMag:true,tipo:(d&&d.tipo)||'',crit:20,cond:efC&&efQ!=='sempre'?efC:null,ef:efM,efn:sp.nome,after:dm?{label:'Dano · '+lab,expr:dm}:null});if(efC&&efQ==='sempre'&&SES&&MP.alvos&&MP.alvos.size)condPede([...MP.alvos],efC,sp.nome,efM);return}
+ const nRai=kind!=='ATQ'?1:d.raios?tier(c.lvl):/^raio ardente$/i.test(d.n||sp.nome)?3+Math.max(0,lv-2):1,iRai=raC?nRai-raC.q+1:1;if(nRai>1&&tkE&&ecoLig(tkE)){const q=raC?raC.q-1:nRai-1;ecoSet(tkE,{rai:q>0?{n:sp.nome,q,lv}:undefined});if(q>0)setTimeout(()=>sesAvisoTxt('✨ '+sp.nome+': falta'+(q>1?'m ':' ')+q+' raio(s). Toque na magia de novo para o próximo, sem gastar nada.'),300)}
+ if(kind==='ATQ'){const XM=DMGX(f,c).filter(o=>o.mag&&dxOn(f,o)),BM=bonAtk({pA:XM});rollD20('Ataque mágico · '+lab+(nRai>1?` (raio ${iRai} de ${nRai})`:'')+(BM.txt?' ('+BM.txt+')':''),st.atk+BM.v,{ataque:true,cbOk:true,ecoOk:true,src:tkE?tkE.id:undefined,fxMag:true,tipo:(d&&d.tipo)||'',crit:20,cond:efC&&efQ!=='sempre'?efC:null,ef:efM,efn:sp.nome,after:dm?{label:'Dano · '+lab,expr:dm}:null});if(efC&&efQ==='sempre'&&SES&&MP.alvos&&MP.alvos.size)condPede([...MP.alvos],efC,sp.nome,efM);return}
  if(kind==='CURA'&&dm){try{const r=rollExpr(dm);show({label:lab+' · cura',total:r.total,det:r.det+aviso,after:{kind:'heal',v:r.total}})}catch(e){}return}
  if(efC&&ef.eu&&SES){const al=[...MP.alvos].filter(id=>{const t=MP.toks.get(id);return t&&t.membro}),me=tkE?[tkE.id]:[];condPede(al.length?al:me,efC,sp.nome,efM)}
  else if(efC&&(efQ==='sempre'||!SVN[kind])&&kind!=='ATQ'&&SES&&MP.alvos&&MP.alvos.size){condPede([...MP.alvos],efC,sp.nome,efM)}
@@ -7118,12 +7168,14 @@ const act={
  inimeum(){closeModal();act.inimeu()},
  async inimeufim(b){const I=iniObj();if(!I||!cbMinhaVez())return;b.disabled=true;const ok=await moSalva({id:'fimt-'+SBuser.id+'-'+uid(),tipo:'fimt',dados:{vez:I.dados.vez,ts:Date.now()}});if(ok){const el=sesAvisoEl();el.innerHTML='Turno encerrado. Passando a vez…';el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',3000)}else b.disabled=false},
  cbreac(){closeModal();CB.reac=true;CB.passe=true;CB.viaReac=true;const g=CB.go;CB.go=null;{const t=aoeMeuTok();if(t)ecoSet(t,{re:1})}iniRender();CB.livre=true;try{if(g)g()}finally{CB.livre=false;CB.viaReac=false;CB.passe=false}},
+ natk(){const f=minhaFicha();if(!f)return;const g=f.nAtk;delete f.nAtk;const a=atkInfo(f);if(g)f.nAtk=g;modal(`<h3>⚔ Ataques por ação</h3><p class="mute" style="margin:0 0 8px">Pela ficha de ${esc(f.nome||'')}: <b>${a.n}</b>${a.de?' ('+esc(a.de)+')':''}. Mude só se uma regra da casa ou item der outro número.</p><label for="na-v">Quantidade (vazio = automático)</label><input id="na-v" type="number" min="1" max="20" inputmode="numeric" value="${esc(g||'')}" placeholder="${a.n}"><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="natkok">Salvar</button></div>`)},
+ natkok(){const f=minhaFicha(),v=Math.floor(+$('#na-v').value||0);if(!f)return;if(v>0)f.nAtk=Math.min(20,v);else delete f.nAtk;save(f);closeModal();iniRender()},
  castja(b){closeModal();castMenu(+b.dataset.v,true)},
  ecoesc(b){const E_=CB.eco;CB.eco=null;closeModal();if(!E_)return;const t=MP.toks.get(E_.t);if(!t)return;const v=b.dataset.v,e=ecoDe(t);
-  if(v==='livre'){E_.cb(null);return}if(v==='bo'){E_.cb({tp:'bo'});return}
+  if(v==='livre'){E_.cb(null);return}if(v==='bo'){const x=(E_.bos||[])[+b.dataset.k];if(x&&x.res){const f=minhaFicha(),c=f&&calc(f),q=f&&allRes(f,c).find(z=>x.res.includes(z.id));if(q){if(q.max-(+(f.res||{})[q.id]||0)<1){sesAvisoTxt('Sem '+q.n+' para '+x.n+'.');return}f.res=f.res||{};f.res[q.id]=(+f.res[q.id]||0)+1;save(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha()}}E_.cb({tp:'bo',q:x?x.q:1});return}
   if(v==='surto'){const f=minhaFicha();if(f){f.res=f.res||{};f.res.surto=(+f.res.surto||0)+1;save(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha()}}
   ecoSet(t,{acx:(+e.acx||0)+1});E_.cb({tp:E_.tp})},
- ecotog(b){const t=MP.toks.get(b.dataset.id);if(!t||!mpPode(t))return;const e=ecoDe(t),k=b.dataset.v;if(k==='ac')ecoSet(t,ecoTemAc(e)?{ac:(+e.ac||0)+1}:{ac:Math.max(0,(+e.ac||0)-1),atq:0});else ecoSet(t,{[k]:e[k]?undefined:1});if(k==='re')CB.reac=!!ecoDe(t).re;iniRender()},
+ ecotog(b){const t=MP.toks.get(b.dataset.id);if(!t||!mpPode(t))return;const e=ecoDe(t),k=b.dataset.v;if(limOn()&&!SES.souMestre&&(k==='ac'?!ecoTemAc(e):e[k])){sesAvisoTxt('🔒 Com os limites ligados, só o mestre devolve o que já foi usado.');return}if(k==='ac')ecoSet(t,ecoTemAc(e)?{ac:(+e.ac||0)+1}:{ac:Math.max(0,(+e.ac||0)-1),atq:0});else ecoSet(t,{[k]:e[k]?undefined:1});if(k==='re')CB.reac=!!ecoDe(t).re;iniRender()},
  ecoac(b){const t=MP.toks.get(b.dataset.id),v=b.dataset.v;if(!t||!mpPode(t))return;const e=ecoDe(t);
   if(v==='volta'){if(e.x0==null)return;t.x=e.x0;t.y=e.y0;ecoSet(t,{mv:0,x0:undefined,y0:undefined});movGrava(t);iniRender();return}
   if(v==='lev'){const V=velDe(t),c=V.v/2;if(!V.v||movLim(t)-(+e.mv||0)<c-.05){sesAvisoTxt('Sem movimento suficiente para levantar (precisa de '+mtTxt(c)+').');return}const L=efsDe(t).map(x=>({...x,cond:(x.cond||[]).filter(k=>k!=='caido')})).filter(efVivo);mpDadosSalva(t,{cond:((t.dados||{}).cond||[]).filter(k=>k!=='caido'),efs:L.length?L:undefined});ecoSet(t,{mv:(+e.mv||0)+c});iniRender();return}
@@ -7138,7 +7190,7 @@ const act={
   const ex=cond.length||per||M.rep||M.ac||M.aa||M.sm,nome=v('efx-n')||(cond.length?cond.map(condNm).join(', '):'Efeito');if(!ex&&!v('efx-n')){$('#efx-st').textContent='Dê um nome ou escolha pelo menos uma condição, dano ou bônus.';return}
   if($('#efx-k').checked){M.conc=1;const s=MP.toks.get(M.src),i=s&&mpInfo(s);if(i&&i.f){if(!i.f.conc){$('#efx-st').textContent=i.nome+' não está se concentrando em nada. Desmarque a opção ou conjure a magia antes.';return}M.mag=i.f.conc}else if(s&&mpPode(s)&&!i.cond.includes('concentrando'))mpDadosSalva(s,{cond:[...((s.dados||{}).cond||[]),'concentrando']})}
   const ids=[t.id,...($('#efx-al')&&$('#efx-al').checked?[...MP.alvos].filter(id=>id!==t.id):[])];closeModal();condPede(ids,cond,nome,M)},
- cbtrava(){if(!SES.souMestre)return;const on=!cbTrava();moSalva({id:'cfg-'+SES.id,tipo:'cfg',dados:{...cbCfg(),trava:on}}).then(()=>{renderSessaoBar();iniRender()});show({label:'Combate automático',total:on?'🤖':'✋',det:on?'Ligado: com o modo combate ativo, cada jogador ataca, conjura e anda só na sua vez (com uma reação por rodada). Fora de combate, ataques ficam bloqueados.':'Desligado: os jogadores atacam, conjuram, pedem salvaguardas e movem tokens a qualquer momento. A iniciativa continua funcionando como lista de ordem.'})},
+ cbtrava(){if(!SES.souMestre)return;const on=!cbTrava();moSalva({id:'cfg-'+SES.id,tipo:'cfg',dados:{...cbCfg(),trava:on}}).then(()=>{renderSessaoBar();iniRender()});show({label:'Combate automático',total:on?'🤖':'✋',det:on?'Ligado: com o modo combate ativo, cada jogador ataca, conjura e anda só na sua vez, até acabarem ações e movimento (com uma reação por rodada). Fora de combate, ataques ficam bloqueados.':'Desligado: os jogadores atacam, conjuram, pedem salvaguardas e movem tokens a qualquer momento. A iniciativa continua funcionando como lista de ordem.'})},
  snaptog(){try{localStorage.mpSnap=snapOn()?'0':'1'}catch(e){}renderSessaoBar();const bx=$('#mpGradeBox');if(bx&&MP.gradeAb)bx.innerHTML=mpGradeBoxHTML();show({label:'Grade',total:'🧲',det:snapOn()?'Tokens voltam a encaixar no centro dos quadrados.':'Tokens ficam exatamente onde você soltar. Dica: com o encaixe ligado, segure Alt ao soltar para posicionar livre.'})},
  inifim(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';return}const ids=iniEnts().map(e=>e.id);const I=iniObj();if(I)ids.push(I.id);const nf=efFimCombate();moApaga(ids);MO.vez=undefined;CB.reac=false;if(nf)sesAvisoTxt('⏱ Combate encerrado: '+nf+' efeito(s) de até 1 minuto acabaram.')},
  mpdes(){const on=!MP.desAb;mpFerrFecha('desAb');MP.desAb=on;const bx=$('#mpAreaBox');if(bx)bx.innerHTML=on?mpDesBoxHTML():'';renderSessaoBar()},
