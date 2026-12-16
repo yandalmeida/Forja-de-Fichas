@@ -78,6 +78,7 @@ label{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bott
 @media (max-width:600px){#mapaSel{width:calc(100% - 16px)}}
 #mapaWrap.mpcheio #mapaSel .card{background:rgb(18 14 12/.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #mapaWrap.mpcheio #mapaSel{box-shadow:0 12px 32px rgb(0 0 0/.55)}
+#mapaWrap.mpcheio .mppan .card{background:rgb(18 14 12/.66)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 /* ---- ficha rápida na mesa ---- */
 .frap{position:fixed;top:0;right:0;bottom:0;width:min(500px,100vw);z-index:58;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgb(0 0 0/.45);display:none;flex-direction:column}
 .frap.on{display:flex}
@@ -216,7 +217,6 @@ body.imersivo #sesAv{z-index:76;background:rgb(0 0 0/.3);color:#fff;border-color
 .alvochip button{border:0;background:none;cursor:pointer;font-size:14px;padding:4px 6px;border-radius:999px}
 .svl{display:inline-flex;gap:4px;align-items:center;font-size:13px;padding:3px 8px;border:1px solid var(--line);border-radius:999px}
 .svl.ok{border-color:#2f9e6a}.svl.no{border-color:var(--acc)}
-#mapaWrap.mpcheio #mpSvBox{position:absolute;bottom:calc(60px + env(safe-area-inset-bottom));right:10px;width:min(420px,calc(100% - 20px));z-index:4}
 #mapaWrap.mpcheio .alvochip{background:transparent;text-shadow:0 1px 3px #000}
 </style>
 </head>
@@ -3718,7 +3718,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.16-q';let lgModo='entrar';
+const APP_VER='2026.12.16-r';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
