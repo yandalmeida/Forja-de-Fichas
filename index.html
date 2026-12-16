@@ -51,12 +51,48 @@ label{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bott
 .grid{display:grid;gap:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* ---- barra do mapa (trilho + doca) ---- */
+.mpstage{position:relative;margin-top:12px}
+#mapaWrap.mpcheio .mpstage{flex:1;min-height:0;margin:0}
+.mapabar{position:absolute;inset:0;z-index:6;pointer-events:none;margin:0}
+.mapabar>*{pointer-events:auto}
+.mprail,.mpfly,.mpdock .grp{background:rgb(24 19 16/.9);border:1px solid rgb(255 255 255/.12);border-radius:14px;box-shadow:0 8px 24px rgb(0 0 0/.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mprail{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px;padding:5px}
+.mpt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:40px;height:40px;padding:0 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#f3ece4;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.mpt .ic{font-size:18px;min-width:20px;text-align:center;line-height:1}
+.mpt:hover{background:rgb(255 255 255/.09)}
+.mpt:focus-visible{outline:2px solid #f5c542;outline-offset:1px}
+.mpt.on{background:rgb(245 197 66/.16);border-color:#f5c542;color:#f5c542}
+.mprail .mpt{padding:0}
+.mprail .mpt.tem::after{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#f5c542}
+@media (hover:hover){.mprail .mpt:hover::before{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#0d0b0a;color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none;z-index:9}}
+.mppan{position:absolute;left:66px;top:10px;width:min(440px,calc(100% - 76px));max-height:calc(100% - 70px);overflow:auto;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;scrollbar-width:thin}
+.mppan>*{pointer-events:auto}
+.mppan>:empty{display:none}
+.mppan .card{margin:0!important;box-shadow:0 8px 24px rgb(0 0 0/.35)}
+.mpfly{display:flex;flex-wrap:wrap;gap:3px;padding:5px;width:fit-content;max-width:100%}
+.mpfly .t{width:100%;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#bfb3a6;padding:2px 8px 0}
+.mpfly .mpt{justify-content:flex-start}
+.mpstage:has(#mpFly:not(:empty)) .mpdica,.mpstage:has(#mpGradeBox:not(:empty)) .mpdica,.mpstage:has(#mpFogBox:not(:empty)) .mpdica,.mpstage:has(#mpAreaBox:not(:empty)) .mpdica{display:none}
+.mpov .expr{grid-template-columns:minmax(0,1fr) 70px auto}
+.mpdock{position:absolute;right:10px;top:10px;display:flex;flex-direction:row-reverse;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-start;max-width:calc(100% - 20px);pointer-events:none}
+.mpdock>*{pointer-events:auto}
+.mpdock .grp{display:flex;gap:2px;padding:4px;align-items:center;flex-wrap:wrap}
+.mpdock .chips{gap:6px;padding:4px 6px}
+.mpdock .alvochip,.mpdock .relchip{margin:0}
+.cbchip{font-size:13px;font-weight:700;color:#f3ece4;padding:0 8px;white-space:nowrap}
+.cbchip.minha{color:#22c55e}
+#mapaWrap.mpcheio .mprail,#mapaWrap.mpcheio .mpfly,#mapaWrap.mpcheio .mpdock .grp{background:rgb(0 0 0/.18);border:1.5px solid rgb(255 255 255/.75);box-shadow:none;-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+#mapaWrap.mpcheio .mpt,#mapaWrap.mpcheio .cbchip{color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
+#mapaWrap.mpcheio .mpt.on{color:#f5c542;border-color:#f5c542;background:transparent}
+#mapaWrap.mpcheio .mppan{top:calc(10px + env(safe-area-inset-top))}
+#mapaWrap.mpcheio .mprail{top:calc(10px + env(safe-area-inset-top))}
+@media (max-width:700px){.mpt{min-width:36px;height:36px}.mppan{left:58px;width:calc(100% - 68px);top:58px;max-height:calc(100% - 68px)}#mapaWrap.mpcheio .mppan{top:calc(58px + env(safe-area-inset-top))}.mpov{top:58px}}
+#mapaWrap.mpcheio .mpfly .t{color:rgb(255 255 255/.85);text-shadow:0 1px 3px #000}
+#mapaWrap.mpcheio .mpdock{top:calc(10px + env(safe-area-inset-top))}
 /* ---- modo imersivo do mapa ---- */
 #mapaWrap.mpcheio{padding:0;background:#000}
 #mapaWrap.mpcheio .mapa{position:absolute;inset:0;height:auto;min-height:0;border:0;border-radius:0}
-#mapaWrap.mpcheio .mapabar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:4;margin:0;pointer-events:none}
-#mapaWrap.mpcheio .mapabar>*{pointer-events:auto}
-#mapaWrap.mpcheio #mpGradeBox,#mapaWrap.mpcheio #mpFogBox{position:absolute;top:calc(58px + env(safe-area-inset-top));left:10px;right:10px;z-index:4}
 #mapaWrap.mpcheio #mapaSel{position:absolute;left:10px;right:auto;width:min(560px,calc(100% - 96px));bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-height:48vh;overflow:auto}
 #mapaWrap.mpcheio #mapaSel .card{margin:0!important;position:relative;padding-right:52px}
 #mapaWrap.mpcheio #mapaSel [data-a=mpdesel]{position:absolute;top:10px;right:10px}
@@ -68,7 +104,6 @@ label{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bott
 #mapaWrap.mpcheio .card .mute,#mapaWrap.mpcheio .card label{color:rgb(255 255 255/.85)!important}
 #mapaWrap.mpcheio input,#mapaWrap.mpcheio select{background:transparent!important;border:1.5px solid rgb(255 255 255/.7)!important;color:#fff!important;text-shadow:0 1px 2px #000}
 #mapaWrap.mpcheio select option{color:#000}
-#mapaWrap.mpcheio .mpdica{background:transparent;border:1.5px solid rgb(255 255 255/.7);text-shadow:0 1px 3px #000;top:calc(60px + env(safe-area-inset-top))}
 body.imersivo .fab{z-index:72;background:transparent;border:2px solid rgb(255 255 255/.85);box-shadow:none}
 body.imersivo #chatFab{z-index:72;background:transparent;border:2px solid rgb(255 255 255/.85);box-shadow:none}
 body.imersivo .tray,body.imersivo #chatDock{z-index:74}
@@ -77,7 +112,7 @@ body.imersivo .toast{z-index:85;background:rgb(0 0 0/.3);border:1.5px solid rgb(
 body.imersivo .toast .d,body.imersivo .toast .l{color:#fff}
 body.imersivo #sesAv{z-index:76;background:rgb(0 0 0/.3);color:#fff;border-color:rgb(255 255 255/.8)}
 
-.mpov{position:absolute;top:10px;right:10px;z-index:3;width:min(260px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 24px rgb(0 0 0/.35);cursor:auto;touch-action:auto}
+.mpov{position:absolute;top:62px;right:10px;z-index:3;width:min(260px,calc(100% - 20px));max-height:calc(100% - 72px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 24px rgb(0 0 0/.35);cursor:auto;touch-action:auto}
 .mpov .mpovh{display:flex;gap:8px;align-items:center}
 .mpov.min{width:auto;max-width:calc(100% - 20px);padding:0;overflow:hidden}
 .inimin{border:0;background:none;color:inherit;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
@@ -85,6 +120,11 @@ body.imersivo #sesAv{z-index:76;background:rgb(0 0 0/.3);color:#fff;border-color
 .inil{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 6px;border-radius:8px;margin-top:4px;border:1px solid transparent}
 .inil.on{border-color:#f5c542;background:rgb(245 197 66/.14);font-weight:800}
 .inil.oc{opacity:.6}
+.inist{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--mute)}
+.inist.on{background:rgb(239 68 68/.18);color:#f87171}.inist.prep{background:rgb(245 197 66/.18);color:#f5c542}
+.inivez{margin-top:8px;padding:6px 8px;border-radius:8px;background:var(--panel2);font-size:13px}
+.inivez.minha{background:rgb(34 197 94/.16);color:#22c55e;border:1px solid #22c55e}
+.inimin.minha{color:#22c55e}
 .inil input{min-height:32px;padding:2px 6px;text-align:center}
 .iniv{text-align:center;font-weight:800}
 .inin{overflow-wrap:anywhere}
@@ -98,17 +138,14 @@ body.imersivo #sesAv{z-index:76;background:rgb(0 0 0/.3);color:#fff;border-color
 .ping i+i{animation-delay:.35s}
 .ping b{position:absolute;left:50%;top:100%;transform:translateX(-50%);color:#fff;background:rgb(0 0 0/.7);border-radius:6px;padding:1px 6px;white-space:nowrap}
 @keyframes pingk{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
-#mapaWrap.mpcheio .mpov{top:calc(58px + env(safe-area-inset-top));background:rgb(0 0 0/.18);border:1.5px solid rgb(255 255 255/.75);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;box-shadow:none;backdrop-filter:blur(1.5px)}
+#mapaWrap.mpcheio .mpov{top:calc(62px + env(safe-area-inset-top));background:rgb(0 0 0/.18);border:1.5px solid rgb(255 255 255/.75);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;box-shadow:none;backdrop-filter:blur(1.5px)}
 #mapaWrap.mpcheio .mpov .mute{color:rgb(255 255 255/.85)!important}
-#mapaWrap.mpcheio #mpAreaBox{position:absolute;top:calc(58px + env(safe-area-inset-top));left:10px;right:280px;z-index:4}
 
 #mapaNotas{position:absolute;left:0;top:0;width:0;height:0}
 .nota{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 3px rgb(0 0 0/.6));line-height:1}
 .nota b{background:rgb(0 0 0/.75);color:#fff;border-radius:6px;padding:2px 6px;margin-top:2px;white-space:nowrap;font-weight:700}
 .nota.oc{opacity:.6}
 .tok .tkan{position:absolute;inset:0;border-radius:50%;pointer-events:none}
-#mapaWrap.mpcheio #mpAreaBox .card{max-width:calc(100% - 10px)}
-@media (max-width:1500px){.mapabar .lb{display:none}}
 
 #mapaClima{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .relchip{font-size:13px;font-weight:700;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);white-space:nowrap}
@@ -354,7 +391,6 @@ button.stat{width:100%}
 #mapaWrap.mpcheio .mapa{flex:1;height:auto;min-height:0}
 #mapaWrap.mpcheio #mapaSel{position:absolute;left:10px;right:10px;bottom:10px}
 body.semrolar{overflow:hidden}
-.mapabar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 8px}
 .mapa{position:relative;height:min(72vh,760px);min-height:340px;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#1d1916;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .mapa.regua{cursor:crosshair}
 .mundo{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -372,7 +408,7 @@ body.semrolar{overflow:hidden}
 .tok.hpb .tkn{margin-top:calc(.7em + 2px)}
 #mapaFog{position:absolute;left:0;top:0;pointer-events:none}
 .tok.sel .tkr{outline:3px solid #f5c542;outline-offset:2px}.tok.arr{z-index:5;filter:drop-shadow(0 8px 10px rgb(0 0 0/.5))}
-.mpdica{position:absolute;left:10px;top:10px;right:10px;width:fit-content;max-width:calc(100% - 20px);background:rgb(0 0 0/.7);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none}
+.mpdica{position:absolute;left:50%;transform:translateX(-50%);top:10px;width:fit-content;text-align:center;max-width:calc(100% - 20px);background:rgb(0 0 0/.7);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none}
 #mesaFundo{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
 .mtcor{width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:0 0 0 1px var(--line)}.mtcor.on{border-color:var(--ink)}
 .sesabas .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;margin-left:4px}
@@ -3631,7 +3667,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.16-h';let lgModo='entrar';
+const APP_VER='2026.12.16-i';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4092,6 +4128,7 @@ function rollD20(label,bonus,extra){
  const nat=m===1?Math.max(a,b):m===-1?Math.min(a,b):a;
  const det=(m?`2d20[${a},${b}] ${m>0?'maior':'menor'}`:`d20[${a}]`)+(bonus?` ${bonus<0?'−':'+'}${Math.abs(bonus)}`:'');
  const ct=extra&&extra.crit||20;let after=extra&&extra.after,altxt='';
+ if(extra&&extra.ataque&&!extra.cbOk&&!cbPode(()=>rollD20(label+(CB.reac&&SES&&!cbMinhaVez()?' · ⚡ reação':''),bonus,extra)))return;
  if(extra&&extra.ataque&&SES&&MP.alvos&&MP.alvos.size&&typeof mpInfo==='function'){const tot=nat+bonus,hits=[];altxt=[...MP.alvos].map(id=>MP.toks.get(id)).filter(Boolean).map(t=>{const i=mpInfo(t),ver=i.pub||mpPode(t),ca=i.ca,desc=ca==null||isNaN(ca),hit=nat>=ct||(nat!==1&&!desc&&tot>=ca);if(nat!==1&&(hit||desc))hits.push(t.id);return`🎯 ${esc(i.nome)}${ver&&!desc?' (CA '+ca+')':''}: `+(nat===1?'<b style="color:var(--acc)">ERROU</b>':desc?'CA desconhecida':hit?'<b style="color:#2f9e6a">ACERTOU</b>':'<b style="color:var(--acc)">ERROU</b>')}).join('<br>');if(after)after={...after,alvos:hits,tipo:extra.tipo||after.tipo||'',de:label.replace(/^Ataque( mágico)? · /,'')}}
  show({label:label+(m===1?' · vantagem':m===-1?' · desvantagem':'')+(extra&&extra.disMotivo&&m===-1?' ('+extra.disMotivo+')':''),total:nat+bonus,det:det+(altxt?'<br>'+altxt:''),nat,isCrit:nat>=ct,after});
 }
@@ -4297,10 +4334,21 @@ function mpTick(){if(!SES||MP.off||view!=='sessao'||sesAba!=='mapa')return;if(!M
 /* ---- HTML ---- */
 function mapaAbaHTML(){if(MP.off)return'<div class="info" style="margin-top:12px">O mapa ainda não foi ativado no banco. Peça para quem cuida do Supabase rodar o arquivo <b>supabase_mapa.sql</b>.</div>';
  const m=SES.souMestre,temMeu=[...MP.toks.values()].some(t=>t.membro===SBuser.id);
- return`<div id="mapaWrap" class="${MP.cheio?'mpcheio':''}"><div class="mapabar">${m?'<button class="btn sm" data-a="mpmapa" title="Mapa">🗺<span class="lb"> Mapa</span></button><button class="btn sm'+(MP.gradeAb?' pri':'')+'" data-a="mpgrade" title="Grade" aria-pressed="'+MP.gradeAb+'">▦<span class="lb"> Grade</span></button><button class="btn sm'+(MP.fogAb?' pri':'')+'" data-a="mpfog" title="Névoa" aria-pressed="'+MP.fogAb+'">🌫<span class="lb"> Névoa</span></button><button class="btn sm" data-a="mptoknovo">+ Token</button><button class="btn sm'+(MP.murAb?' pri':'')+'" data-a="mpmur" title="Paredes, portas, luzes e visão dinâmica">🧱<span class="lb"> Visão</span></button><button class="btn sm" data-a="mpcenas" title="Cenas">🎬<span class="lb"> Cenas</span></button><button class="btn sm" data-a="mpsaque" title="Saques">🎁<span class="lb"> Saque</span></button>':'<button class="btn sm" data-a="mptoknovo">+ Invocação</button>'+(sqPend().length?'<button class="btn sm pri" data-a="sqver" title="Saque recebido">🎁 '+sqPend().length+'</button>':'')}${temMeu?'':'<button class="btn sm" data-a="mpmeu">+ Meu token</button>'}<button class="btn sm${MP.regua?' pri':''}" data-a="mpregua" title="Régua" aria-pressed="${MP.regua}">📏<span class="lb"> Régua</span></button><button class="btn sm${MP.areaAb?' pri':''}" data-a="mparea" title="Área de efeito" aria-pressed="${!!MP.areaAb}">◭<span class="lb"> Área</span></button><button class="btn sm${MP.desAb?' pri':''}" data-a="mpdes" title="Desenho" aria-pressed="${!!MP.desAb}">✏️<span class="lb"> Desenho</span></button><button class="btn sm${MP.notaAb?' pri':''}" data-a="mpnota" title="Nota" aria-pressed="${!!MP.notaAb}">📌<span class="lb"> Nota</span></button><button class="btn sm${MP.iniAb?' pri':''}" data-a="mpini" title="Iniciativa" aria-pressed="${!!MP.iniAb}">⚔<span class="lb"> Iniciativa</span></button>${alvoBarHTML()}${ambBarHTML()}<button class="btn sm${sesSecreto?' pri':''}" data-a="mpsec" aria-pressed="${sesSecreto}" title="${m?'Rolagens escondidas: só você vê':'Rolagens escondidas: só você e o mestre veem'}">${sesSecreto?'🤫 Escondido':'🤫'}</button><span style="flex:1"></span><button class="btn sm${MP.trava?' pri':' ghost'}" data-a="mptrava" aria-pressed="${MP.trava}" title="${MP.trava?'Visão travada: arrastar e dar zoom no mapa não movem a visão. Toque para destravar.':'Travar a visão do mapa'}">${MP.trava?'🔒 Travado':'🔓'}</button><button class="btn sm ghost" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom">−</button><button class="btn sm ghost" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom">+</button><button class="btn sm ghost" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button><button class="btn sm ghost" data-a="mptela" aria-label="${MP.cheio?'Sair do modo imersivo':'Modo imersivo: mapa em tela cheia'}" title="${MP.cheio?'Sair do modo imersivo (Esc)':'Modo imersivo: mapa em tela cheia'}">${MP.cheio?'✕':'⛶'}</button></div>
- <div id="mpGradeBox">${m&&MP.gradeAb?mpGradeBoxHTML():''}</div><div id="mpFogBox">${m&&MP.fogAb?mpFogBoxHTML():''}</div><div id="mpAreaBox">${MP.areaAb?mpAreaBoxHTML():MP.desAb?mpDesBoxHTML():MP.notaAb?mpNotaBoxHTML():MP.murAb&&m?mpMurBoxHTML():''}</div><div id="mpSvBox">${svPainelHTML()}</div>
- <div class="mapa${MP.regua?' regua':''}" id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom."><div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden><svg id="mapaGrade" aria-hidden="true"></svg><canvas id="mapaFog" aria-hidden="true"></canvas><canvas id="mapaDin" aria-hidden="true" hidden></canvas><svg id="mapaObjs" aria-hidden="true"></svg><div id="mapaToks"></div><div id="mapaNotas"></div><svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true"></svg><div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MP.iniAb?'':' min'}" id="mpIni"${MP.iniAb||iniLigada()?'':' hidden'}>${iniHTML()}</div></div>
+ return`<div id="mapaWrap" class="${MP.cheio?'mpcheio':''}"><div class="mpstage">${mpBarHTML()}<div class="mppan"><div id="mpFly">${mpFlyHTML()}</div><div id="mpGradeBox">${m&&MP.gradeAb?mpGradeBoxHTML():''}</div><div id="mpFogBox">${m&&MP.fogAb?mpFogBoxHTML():''}</div><div id="mpAreaBox">${MP.areaAb?mpAreaBoxHTML():MP.desAb?mpDesBoxHTML():MP.notaAb?mpNotaBoxHTML():MP.murAb&&m?mpMurBoxHTML():''}</div><div id="mpSvBox">${svPainelHTML()}</div></div>
+ <div class="mapa${MP.regua?' regua':''}" id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom."><div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden><svg id="mapaGrade" aria-hidden="true"></svg><canvas id="mapaFog" aria-hidden="true"></canvas><canvas id="mapaDin" aria-hidden="true" hidden></canvas><svg id="mapaObjs" aria-hidden="true"></svg><div id="mapaToks"></div><div id="mapaNotas"></div><svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true"></svg><div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MP.iniAb?'':' min'}" id="mpIni"${MP.iniAb||iniModo()?'':' hidden'}>${iniHTML()}</div></div></div>
  <div id="mapaSel"></div></div>`}
+function mpGrupos(){const m=SES.souMestre,temMeu=[...MP.toks.values()].some(t=>t.membro===SBuser.id),sq=sqPend().length;
+ const T=(a,ic,lb,on,x)=>({a,ic,lb,on:!!on,x:x||''});
+ return[m&&{k:'cena',ic:'🗺',lb:'Cena',t:[T('mpmapa','🗺','Imagem do mapa'),T('mpgrade','▦','Grade',MP.gradeAb),T('mpfog','🌫','Névoa',MP.fogAb),T('mpmur','🧱','Paredes e luz',MP.murAb),T('mpcenas','🎬','Cenas'),T('mpamb','🎭','Ambiente')]},
+  {k:'tok',ic:'♟',lb:'Tokens',t:[T('mptoknovo','＋',m?'Novo token':'Invocação'),!temMeu&&T('mpmeu','🧍','Meu token'),m&&T('mpsaque','🎁','Saques'),!m&&sq&&T('sqver','🎁','Saque recebido ('+sq+')',true)]},
+  {k:'med',ic:'📏',lb:'Medir e marcar',t:[T('mpregua','📏','Régua',MP.regua),T('mparea','◭','Área de efeito',MP.areaAb),T('mpdes','✏️','Desenho',MP.desAb),T('mpnota','📌','Nota',MP.notaAb)]},
+  {k:'cmb',ic:'⚔',lb:'Combate',t:[T('mpini','⚔','Iniciativa',MP.iniAb),m&&!iniModo()&&T('inimodo','🚩','Ativar modo combate'),T('svnovo','🛡','Pedir salvaguarda'),T('mpsec','🤫',m?'Rolar escondido':'Rolar só p/ mestre',sesSecreto)]},
+  {k:'mesa',ic:'📜',lb:'Mesa',t:[T('mptab','📜','Tabelas aleatórias')]}].filter(Boolean).map(g=>({...g,t:g.t.filter(Boolean)}))}
+function mpBarHTML(){const G=mpGrupos(),so=ambO('som'),tocando=so&&so.dados&&so.dados.play,r=ambO('rel'),I=iniObj(),on=!!(I&&I.dados&&I.dados.on);
+ const rail=G.map(g=>`<button class="mpt${MP.grp===g.k?' on':''}${g.t.some(t=>t.on)?' tem':''}" data-a="mpgrp" data-v="${g.k}" data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MP.grp===g.k}"><span class="ic">${g.ic}</span></button>`).join('');
+ const chips=`${alvoBarHTML()}${on?`<span class="cbchip${cbMinhaVez()?' minha':''}">${cbMinhaVez()?'⚔ Sua vez':'⏳ Vez de '+esc(cbVezNome())}</span>`:iniModo()?'<span class="cbchip">🚩 Modo combate</span>':''}${sesSecreto?'<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>':''}${tocando?`<button class="mpt" data-a="somver" title="Música">${SOM.ok?(SOM.mudo?'🔇':'🎵'):'🔊 Ouvir'}</button>`:''}${r?`<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(relTxt(r.dados))}</span>`:''}`;
+ return`<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav><div class="mpdock">${chips.trim()?`<div class="grp chips">${chips}</div>`:''}<div class="grp"><button class="mpt${MP.trava?' on':''}" data-a="mptrava" aria-pressed="${MP.trava}" title="${MP.trava?'Visão travada: toque para destravar':'Travar a visão do mapa'}" aria-label="Travar visão">${MP.trava?'🔒':'🔓'}</button><button class="mpt" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button class="mpt" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button><button class="mpt" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button><button class="mpt" data-a="mptela" aria-label="${MP.cheio?'Sair do modo imersivo':'Modo imersivo'}" title="${MP.cheio?'Sair do modo imersivo (Esc)':'Modo imersivo: mapa em tela cheia'}">${MP.cheio?'✕':'⛶'}</button></div></div></div>`}
+function mpFlyHTML(){if(!MP.grp)return'';const g=mpGrupos().find(x=>x.k===MP.grp);if(!g)return'';return`<div class="mpfly" role="toolbar" aria-label="${g.lb}"><b class="t">${g.lb}</b>${g.t.map(t=>`<button class="mpt${t.on?' on':''}" data-a="${t.a}"${t.on!==undefined?` aria-pressed="${t.on}"`:''}><span class="ic">${t.ic}</span><span class="lb">${t.lb}</span></button>`).join('')}</div>`}
 function mpGradeBoxHTML(){const g=mpG();return`<div class="card" style="margin:0 0 8px"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
  <label class="row" style="gap:6px;cursor:pointer;margin:0"><input type="checkbox" data-mpg="on"${g.on?' checked':''} style="width:20px;min-height:20px"> Mostrar grade</label>
  <div style="flex:2;min-width:180px"><label for="mpg-cel">Tamanho do quadrado: <b id="mpg-celv">${g.cel}</b> px</label><input id="mpg-cel" type="range" min="15" max="300" step="1" value="${g.cel}" data-mpg="cel" style="width:100%"></div>
@@ -4319,7 +4367,7 @@ function mpCentro(){const mp=$('#mapa');if(!mp)return{x:mpW()/2,y:mpH()/2};const
 function mpRender(){const mp=$('#mapa');if(!mp)return;const w=mpW(),h=mpH(),mu=$('#mundo'),im=$('#mapaImg');mu.style.width=w+'px';mu.style.height=h+'px';
  if(MP.img){if(im.getAttribute('src')!==MP.img)im.src=MP.img;im.hidden=false}else{im.removeAttribute('src');im.hidden=true}
  mu.classList.toggle('branco',!MP.img);mpGradeRender();mpFogRender();mpObjsRender();DIN.key='';mpToksRender();mpReguaRender();if(!MP.vw.ok)mpFit();else mpAplicaVista();
- const d=$('#mpDica');if(d){d.textContent=!MP.meta?(SES.souMestre?'Use 🗺 Mapa para escolher a imagem. Até lá, a mesa usa uma grade em branco.':'Grade em branco: o mestre ainda não escolheu um mapa.'):MP.regua?'Régua: arraste para medir. Todos da mesa veem a medida.':'';d.hidden=!d.textContent}}
+ const d=$('#mpDica');if(d){d.textContent=!MP.meta?(SES.souMestre?'Use 🗺 Cena → Imagem do mapa para escolher a imagem. Até lá, a mesa usa uma grade em branco.':'Grade em branco: o mestre ainda não escolheu um mapa.'):MP.regua?'Régua: arraste para medir. Todos da mesa veem a medida.':'';d.hidden=!d.textContent}}
 function mpGradeRender(){const s=$('#mapaGrade');if(!s)return;const g=mpG(),w=mpW(),h=mpH(),c=mpCel(),cor=g.cor==='clara'?'rgba(255,255,255,.6)':'rgba(0,0,0,.45)';s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
  s.innerHTML=g.on?`<defs><pattern id="mpgp" width="${c}" height="${c}" patternUnits="userSpaceOnUse" x="${+g.ox||0}" y="${+g.oy||0}"><path d="M${c} 0H0V${c}" fill="none" stroke="${cor}" stroke-width="${Math.max(1,c/45)}"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#mpgp)"/>`:''}
 function mpToksRender(){const box=$('#mapaToks');if(!box){return}const cel=mpCel(),vivos=new Set();
@@ -4386,7 +4434,7 @@ function mpMove(e){const p=MP.ptr.get(e.pointerId);if(!p)return;p.x=e.clientX;p.
  if(MP.ad){MP.ad.b=mpMundo(e.clientX,e.clientY);mpObjsRender();return}
  if(MP.fd){const w=mpMundo(e.clientX,e.clientY);if(MP.fd.pin)mpFogPinta(w,MP.fd.b);MP.fd.b=w;mpFogRender();return}
  if(MP.pinch&&MP.ptr.size===2&&!MP.trava){const[a,b]=[...MP.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=$('#mapa').getBoundingClientRect();if(MP.pinch.d>0)mpZoomEm(d/MP.pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);MP.pinch.d=d;return}
- if(MP.drag){const t=MP.toks.get(MP.drag.id);if(!t)return;if(longe)MP.drag.moved=true;if(!MP.drag.moved)return;const w=mpMundo(e.clientX,e.clientY);t.x=w.x+MP.drag.dx;t.y=w.y+MP.drag.dy;mpTokPos(t);const n=Date.now();if(n-MP.drag.last>60){MP.drag.last=n;mpSend('mv',{id:t.id,x:t.x,y:t.y})}return}
+ if(MP.drag){const t=MP.toks.get(MP.drag.id);if(!t)return;if(MP.drag.bloq)return;if(longe&&!MP.drag.moved&&!cbMove(t)){MP.drag.bloq=true;return}if(longe)MP.drag.moved=true;if(!MP.drag.moved)return;const w=mpMundo(e.clientX,e.clientY);t.x=w.x+MP.drag.dx;t.y=w.y+MP.drag.dy;mpTokPos(t);const n=Date.now();if(n-MP.drag.last>60){MP.drag.last=n;mpSend('mv',{id:t.id,x:t.x,y:t.y})}return}
  if(MP.rg&&!MP.rg.fim){MP.rg.b=mpMundo(e.clientX,e.clientY);mpReguaRender();const n=Date.now();if(!MP.rg.t||n-MP.rg.t>80){MP.rg.t=n;mpSend('rg',{u:SBuser.id,n:sesNick(),pts:MP.rg.pts,b:MP.rg.b})}return}
  if(MP.pan){if(longe)MP.tap=null;if(MP.trava)return;MP.vw.x=MP.pan.x+e.clientX-MP.pan.cx;MP.vw.y=MP.pan.y+e.clientY-MP.pan.cy;MP.vw.ok=true;mpAplicaVista()}}
 function mpUp(e){const p=MP.ptr.get(e.pointerId);MP.ptr.delete(e.pointerId);if(MP.ptr.size<2)MP.pinch=null;
@@ -4444,7 +4492,7 @@ async function moCarrega(){if(!SES||MO.off||MO.busy)return;MO.busy=true;let r;tr
  if(r.error){if(/sessao_objs|relation|does not exist|schema cache/i.test(r.error.message||'')){MO.off=true;moRender()}return}
  const vis=new Set();(r.data||[]).forEach(o=>{vis.add(o.id);MO.m.set(o.id,o)});[...MO.m.keys()].forEach(id=>{if(!vis.has(id))MO.m.delete(id)});moRender()}
 function moTick(){if(!SES||MO.off)return;if(Date.now()-MO.last>(MP.rt?15000:5000))moCarrega()}
-function moRender(){MO.ver=(MO.ver||0)+1;danoProcessa();svProcessa();svRender();mpObjsRender();iniRender();sqChecaNovo();somAplica();climaAplica();relAtualiza();if(view==='sessao'&&sesAba==='mapa')mpToksRender();iniAnuncia()}
+function moRender(){MO.ver=(MO.ver||0)+1;danoProcessa();svProcessa();svRender();mpObjsRender();iniFimProcessa();iniRender();sqChecaNovo();somAplica();climaAplica();relAtualiza();if(view==='sessao'&&sesAba==='mapa')mpToksRender();iniAnuncia();cbAnuncia()}
 function moErro(e){if(/sessao_objs|relation|does not exist|schema cache/i.test((e&&e.message)||'')){MO.off=true;sesAvisoTxt('Rode o arquivo supabase_mesa2.sql no Supabase para usar iniciativa, áreas e os outros recursos novos da mesa.');moRender()}else sesAvisoTxt('Não foi possível salvar: '+((e&&e.message)||e))}
 async function moSalva(o){if(MO.off){moErro({message:'sessao_objs'});return false}const ex=MO.m.has(o.id);o.sessao=SES.id;o.dono=o.dono||SBuser.id;MO.m.set(o.id,o);moRender();if(!o.oculto)mpSend('obj',{o});
  const r=ex?await SB.from('sessao_objs').update({dados:o.dados,oculto:!!o.oculto,atualizado:new Date().toISOString()}).eq('id',o.id):await SB.from('sessao_objs').insert({id:o.id,sessao:SES.id,tipo:o.tipo,dono:o.dono,oculto:!!o.oculto,dados:o.dados});
@@ -4456,19 +4504,44 @@ const nickMembro=u=>((sesMembros.find(m=>m.user_id===u)||{}).nick)||(SES&&SES.me
 /* ---- iniciativa ---- */
 const iniObj=()=>SES&&MO.m.get('ini-'+SES.id);
 const iniLigada=()=>!!(iniObj()&&iniObj().dados&&iniObj().dados.on);
+const iniModo=()=>{const I=iniObj();return!!(I&&I.dados&&(I.dados.on||I.dados.prep))};
+/* ---- regras de turno ---- */
+const CB={reac:false,go:null,passe:false};
+const cbCfg=()=>{const o=SES&&MO.m.get('cfg-'+SES.id);return(o&&o.dados)||{}};
+const cbTrava=()=>!!SES&&!MO.off&&cbCfg().trava!==false;
+const cbMeuTok=t=>!!(t&&(t.membro===SBuser.id||(!t.membro&&t.dono===SBuser.id)));
+function cbMinhaVez(){const I=iniObj();if(!I||!I.dados||!I.dados.on)return false;const e=MO.m.get(I.dados.vez);if(!e||!e.dados)return false;if(e.dados.u===SBuser.id)return true;return cbMeuTok(e.dados.tok&&MP.toks.get(e.dados.tok))}
+function cbVezNome(){const I=iniObj(),e=I&&I.dados&&MO.m.get(I.dados.vez);return e&&e.dados?e.dados.n||'?':'?'}
+function cbPode(go){if(CB.passe){CB.passe=false;return true}if(!SES||SES.souMestre||!cbTrava())return true;if(!MO.last&&!CB.carr){CB.carr=true;moCarrega().then(()=>{CB.carr=false;if(MO.last)go()});return false}const I=iniObj();
+ if(!I||!I.dados||!I.dados.on){const prep=iniModo(),semIni=prep&&!iniEnts().some(e=>e.dados.u===SBuser.id)&&!!mpFicha(SBuser.id).c;
+  modal(`<h3>⚔ Fora de combate</h3><p>${prep?'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.':'Ataques, magias ofensivas e pedidos de salvaguarda só valem com o combate ativo. Peça ao mestre para ativar o modo combate.'}</p><div class="row" style="justify-content:flex-end;gap:8px">${semIni?'<button class="btn pri" data-a="inimeum">🎲 Rolar iniciativa</button>':''}<button class="btn" data-a="fechamodal">Ok</button></div>`);return false}
+ if(cbMinhaVez())return true;
+ CB.go=go;modal(`<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como um ataque de oportunidade.</p><p class="mute" style="margin:0 0 10px">${CB.reac?'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.':'⚡ Reação disponível.'}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>${CB.reac?'':'<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>'}</div>`);return false}
+function cbMove(t){if(!SES||SES.souMestre||!cbTrava()||!iniLigada()||cbMinhaVez())return true;sesAvisoTxt('⏳ Não é sua vez: seu token só anda no seu turno (agora é a vez de '+cbVezNome()+').');return false}
+function iniAvanca(dir){const I=iniObj(),L=iniEnts();if(!I||!L.length)return;let i=L.findIndex(e=>e.id===I.dados.vez),r=+I.dados.r||1;i+=dir;if(i>=L.length){i=0;r++}if(i<0){if(r>1){r--;i=L.length-1}else i=0}moSalva({...I,dados:{...I.dados,vez:L[i].id,r}})}
+function iniFimProcessa(){if(!SES||!SES.souMestre||MO.fimOcup)return;const F_=[...MO.m.values()].filter(o=>o.tipo==='fimt');if(!F_.length)return;const I=iniObj(),av=!!(I&&I.dados&&I.dados.on&&F_.some(o=>o.dados&&o.dados.vez===I.dados.vez));MO.fimOcup=true;moApaga(F_.map(o=>o.id));MO.fimOcup=false;if(av)iniAvanca(1)}
+function cbAnuncia(){const md=iniModo();if(MO.modoAnt===undefined){MO.modoAnt=md;if(md&&SES&&!SES.souMestre&&!iniLigada()&&!iniEnts().some(e=>e.dados.u===SBuser.id)){MP.iniAb=true;iniRender()}return}if(md===MO.modoAnt)return;MO.modoAnt=md;if(!SES)return;
+ if(md&&!iniLigada()&&!SES.souMestre){MP.iniAb=true;iniRender();const el=sesAvisoEl();el.innerHTML='🚩 O mestre ativou o <b>modo combate</b>. Role sua iniciativa!';el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',6000)}
+ if(!md){CB.reac=false}renderSessaoBar()}
 const iniEnts=()=>[...MO.m.values()].filter(o=>o.tipo==='ie').sort((a,b)=>(+b.dados.v||0)-(+a.dados.v||0)||(+b.dados.d||0)-(+a.dados.d||0)||String(a.dados.n||'').localeCompare(String(b.dados.n||'')));
 function iniVezTok(t){const I=iniObj();if(!I||!I.dados.on)return false;const e=MO.m.get(I.dados.vez);if(!e)return false;return e.dados.tok===t.id||(!!e.dados.u&&t.membro===e.dados.u)}
-function iniHTML(){if(!SES)return'';if(!MP.iniAb){const I=iniObj();if(!I||!I.dados.on)return'';const e=MO.m.get(I.dados.vez);return`<button class="inimin" data-a="mpini" aria-label="Abrir a iniciativa">⚔ Rodada ${I.dados.r||1} · vez de <b>${esc(e?e.dados.n:'?')}</b> ▸</button>`}if(MO.off)return`<div class="mpovh"><b>⚔ Iniciativa</b><button class="x" data-a="mpini" aria-label="Fechar">×</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar a iniciativa.</p>`;
- const M=SES.souMestre,I=iniObj(),on=!!(I&&I.dados.on),L=iniEnts(),vez=on?I.dados.vez:null,meu=L.find(e=>e.dados.u===SBuser.id),temFicha=!!mpFicha(SBuser.id).c;
- const lin=e=>{const pode=moPode(e);return`<div class="inil${e.id===vez?' on':''}${e.oculto?' oc':''}"><span class="iniv">${pode?`<input type="number" inputmode="numeric" data-iev="${esc(e.id)}" value="${esc(e.dados.v)}" aria-label="Iniciativa de ${esc(e.dados.n)}">`:esc(e.dados.v)}</span><span class="inin">${e.id===vez?'▶ ':''}${esc(e.dados.n||'?')}${e.oculto?' <span class="mute">(oculto)</span>':''}</span>${pode?`<button class="x" data-a="inirm" data-v="${esc(e.id)}" aria-label="Tirar ${esc(e.dados.n)} da iniciativa">×</button>`:''}</div>`};
- return`<div class="mpovh"><b>⚔ Iniciativa</b>${on?`<span class="mute" style="font-size:13px">Rodada ${I.dados.r||1}</span>`:''}<span style="flex:1"></span><button class="x" data-a="mpini" aria-label="Esconder painel">×</button></div>
- <div class="inilst">${L.map(lin).join('')||'<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>'}</div>
- <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${temFicha?`<button class="btn sm" data-a="inimeu">🎲 ${meu?'Rolar de novo':'Rolar minha'}</button>`:''}${M?`<button class="btn sm" data-a="inimapa" title="Rola para todos os tokens do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button>`:''}</div>
- ${M?`<div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40"><input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px"><button class="btn sm" data-a="iniadd">+</button></div>
- <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${on?`<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button><button class="btn sm pri" data-a="inipasso" data-v="1">Próximo ▶</button><button class="btn sm ghost" data-a="inifim" style="color:var(--acc)">Encerrar</button>`:`<button class="btn sm pri" data-a="iniini"${L.length?'':' disabled'}>Começar combate</button>${L.length?'<button class="btn sm ghost" data-a="inifim">Limpar</button>':''}`}</div>`:''}`}
-function iniRender(){const b=$('#mpIni');if(!b)return;const ae=document.activeElement;if(ae&&b.contains(ae)&&ae.tagName==='INPUT')return;b.innerHTML=iniHTML();b.hidden=!(MP.iniAb||iniLigada());b.classList.toggle('min',!MP.iniAb)}
-function iniAnuncia(){const I=iniObj(),v=I&&I.dados.on?I.dados.vez+'|'+(I.dados.r||1):null;if(MO.vez===undefined){MO.vez=v;return}if(v===MO.vez)return;MO.vez=v;if(!v||!SES)return;
- const e=MO.m.get(I.dados.vez),nome=e?e.dados.n:'um inimigo';if(e&&e.dados.u===SBuser.id)show({label:'Iniciativa · rodada '+(I.dados.r||1),total:'Sua vez!',det:'É o seu turno.'});else{const el=sesAvisoEl();el.innerHTML=`⚔ Rodada ${I.dados.r||1}: vez de <b>${esc(nome)}</b>`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',5000)}}
+function iniHTML(){if(!SES)return'';const I=iniObj(),on=!!(I&&I.dados&&I.dados.on),prep=!on&&iniModo();
+ if(!MP.iniAb){if(on){const mv=cbMinhaVez();return`<button class="inimin${mv?' minha':''}" data-a="mpini" aria-label="Abrir a iniciativa">⚔ Rodada ${I.dados.r||1} · ${mv?'<b>sua vez!</b>':'vez de <b>'+esc(cbVezNome())+'</b>'} ▸</button>`}if(prep)return`<button class="inimin" data-a="mpini" aria-label="Abrir a iniciativa">🚩 Modo combate · rolem a iniciativa ▸</button>`;return''}
+ if(MO.off)return`<div class="mpovh"><b>⚔ Iniciativa</b><button class="x" data-a="mpini" aria-label="Fechar">×</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar a iniciativa.</p>`;
+ const M=SES.souMestre,L=iniEnts(),vez=on?I.dados.vez:null,meu=L.find(e=>e.dados.u===SBuser.id),temFicha=!!mpFicha(SBuser.id).c,trava=cbTrava(),mv=cbMinhaVez();
+ const lin=e=>{const pode=moPode(e);return`<div class="inil${e.id===vez?' on':''}${e.oculto?' oc':''}"><span class="iniv">${pode&&M?`<input type="number" inputmode="numeric" data-iev="${esc(e.id)}" value="${esc(e.dados.v)}" aria-label="Iniciativa de ${esc(e.dados.n)}">`:esc(e.dados.v)}</span><span class="inin">${e.id===vez?'▶ ':''}${esc(e.dados.n||'?')}${e.oculto?' <span class="mute">(oculto)</span>':''}</span>${pode&&(M||!on)?`<button class="x" data-a="inirm" data-v="${esc(e.id)}" aria-label="Tirar ${esc(e.dados.n)} da iniciativa">×</button>`:''}</div>`};
+ const est=on?`Rodada ${I.dados.r||1}`:prep?'Preparando':'Fora de combate';
+ return`<div class="mpovh"><b>⚔ Combate</b><span class="inist${on?' on':prep?' prep':''}">${est}</span><span style="flex:1"></span><button class="x" data-a="mpini" aria-label="Esconder painel">×</button></div>
+ ${on&&!M?`<div class="inivez${mv?' minha':''}">${mv?'⚔ <b>Sua vez!</b> Ataque, conjure e mova seu token.':'⏳ Vez de <b>'+esc(cbVezNome())+'</b>'+(trava?'. Você age só com a reação.':'')}</div>`:''}
+ ${on||prep||L.length?`<div class="inilst">${L.map(lin).join('')||'<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>'}</div>`:`<p class="mute" style="font-size:13px;margin:6px 0 0">${M?'Ative o modo combate: os jogadores rolam a iniciativa, você rola a dos monstros e começa o combate.':trava?'Ataques e magias ofensivas ficam liberados quando o mestre começar o combate, cada um na sua vez.':'Nenhum combate em andamento.'}</p>`}
+ ${!M&&on?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${mv?'<button class="btn sm pri" data-a="inimeufim">Encerrar meu turno ▶</button>':''}<span class="mute" style="font-size:12px;align-self:center">${CB.reac?'⚡ Reação usada':'⚡ Reação disponível'}</span></div>`:''}
+ ${temFicha&&!on&&(prep||M||!trava)?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm${meu?'':' pri'}" data-a="inimeu">🎲 ${meu?'Rolar de novo':'Rolar minha iniciativa'}</button></div>`:''}
+ ${M?(!on&&!prep?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm pri" data-a="inimodo">🚩 Ativar modo combate</button>${L.length?'<button class="btn sm ghost" data-a="inifim">Limpar</button>':''}</div>`:`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button></div>
+ <div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40"><input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px"><button class="btn sm" data-a="iniadd">+</button></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${on?`<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button><button class="btn sm pri" data-a="inipasso" data-v="1">Próximo ▶</button><button class="btn sm ghost" data-a="inifim" style="color:var(--acc)">Encerrar combate</button>`:`<button class="btn sm pri" data-a="iniini"${L.length?'':' disabled'}>⚔ Começar combate</button><button class="btn sm ghost" data-a="inifim">Cancelar</button>`}</div>`)+`<button class="chip${trava?' on':''}" data-a="cbtrava" style="margin-top:10px" title="Com isto ligado, jogadores só atacam e conjuram no combate, na própria vez (ou com a reação)">${trava?'🔒 Turnos travados':'🔓 Turnos livres'}</button>`:''}`}
+function iniRender(){const b=$('#mpIni');if(!b)return;const ae=document.activeElement;if(ae&&b.contains(ae)&&ae.tagName==='INPUT')return;b.innerHTML=iniHTML();b.hidden=!(MP.iniAb||iniModo());b.classList.toggle('min',!MP.iniAb)}
+function iniAnuncia(){const I=iniObj(),v=I&&I.dados.on?I.dados.vez+'|'+(I.dados.r||1):null;if(MO.vez===undefined){MO.vez=v;return}if(v===MO.vez)return;MO.vez=v;renderSessaoBar();if(!v||!SES)return;
+ const e=MO.m.get(I.dados.vez),nome=e?e.dados.n:'um inimigo';if(cbMinhaVez())CB.reac=false;if(e&&e.dados.u===SBuser.id)show({label:'Iniciativa · rodada '+(I.dados.r||1),total:'Sua vez!',det:'É o seu turno. Quando terminar, toque em “Encerrar meu turno” na iniciativa.'});else{const el=sesAvisoEl();el.innerHTML=`⚔ Rodada ${I.dados.r||1}: vez de <b>${esc(nome)}</b>`;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',5000)}}
 function iniRola(mod,adv){const r=rollExpr(adv?'2d20kh1':'1d20');return{v:r.total+mod,det:r.det+' '+sg(mod)}}
 
 /* ---- áreas de efeito ---- */
@@ -4760,7 +4833,7 @@ function mpPingFx(p){const fx=$('#mapaFx');if(!fx||!isFinite(p.x)||!isFinite(p.y
 async function mpNovoTok(o,n){const c=mpCentro(),cel=mpCel(),rows=[];for(let i=0;i<(n||1);i++){const t={id:uid(),sessao:SES.id,dono:o.dono||null,membro:o.membro||null,nome:o.nome||null,cor:o.cor||null,img:o.img||null,x:c.x+i*cel*(+o.tam||1),y:c.y,tam:+o.tam||1,oculto:!!o.oculto};if(o.dados&&MP.v2!==false)t.dados=clone(o.dados);if(o.img2&&MP.v2!==false)t.img2=o.img2;if(n>1&&o.nome)t.nome=o.nome+' '+(i+1);mpSnap(t);rows.push(t)}
  const r=await SB.from('sessao_tokens').insert(rows);if(r&&r.error){if(/dados/i.test(r.error.message||'')){MP.v2=false;rows.forEach(t=>delete t.dados);return mpNovoTok({...o,dados:null},n)}if(mpErrTab(r.error)){MP.off=true;renderSessao()}else sesAvisoTxt(/row-level|policy|permission/i.test(r.error.message||'')&&!SES.souMestre?'Para jogadores criarem invocações, o mestre precisa rodar o arquivo supabase_mapa2.sql no Supabase.':'Não foi possível criar o token: '+r.error.message);return false}
  rows.forEach(t=>{MP.imgs[t.id]=t.img||'';if(t.img2)MP.imgs2[t.id]=t.img2;const x={...t};delete x.img;delete x.img2;MP.toks.set(t.id,x)});mpToksRender();renderSessaoBar();return true}
-function renderSessaoBar(){if(view==='sessao'&&sesAba==='mapa'&&$('.mapabar')){const tmp=document.createElement('div');tmp.innerHTML=mapaAbaHTML();const nb=tmp.querySelector('.mapabar');if(nb)$('.mapabar').replaceWith(nb)}}
+function renderSessaoBar(){if(view==='sessao'&&sesAba==='mapa'&&$('.mapabar')){const tmp=document.createElement('div');tmp.innerHTML=mpBarHTML();$('.mapabar').replaceWith(tmp.firstElementChild);const f=$('#mpFly');if(f)f.innerHTML=mpFlyHTML()}}
 async function mpSalvaMapa(img){const now=Date.now(),g=mpG();let w=MP_DEF.w,h=MP_DEF.h;
  if(img){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Imagem inválida'));i.src=img});w=im.naturalWidth;h=im.naturalHeight}
  const o={sessao:SES.id,img:img||null,w,h,grade:g,v:now,iv:img?now:0};const r=await SB.from('sessao_mapa').upsert(o);if(r&&r.error)throw r.error;
@@ -5638,6 +5711,7 @@ function infoMag(i){
 }
 function castMenu(i){
  const f=F(),c=calc(f),sp=f.magias[i],nv=+sp.nv,d=spDef(f,sp.nome);
+ if(((d&&(d.kind==='ATQ'||SVN[d.kind]))||(!d&&sp.dano))&&!cbPode(()=>castMenu(i)))return;
  if(!nv&&!(sp.usos&&+sp.usos.max)){doCast(i,'free',0);return}
  const op=[];
  c.slots.forEach((q,j)=>{const L=j+1,left=q-(+f.slots[L]||0);if(L>=nv&&left>0)op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="slot" data-l="${L}">Espaço de ${L}º <span class="mute">(${left})</span></button>`)});
@@ -5658,7 +5732,7 @@ function doCast(i,modo,lv){
  const kind=d?d.kind:(sp.dano?'AUTO':'');
  if(kind==='TEMP'&&dm){const r=rollExpr(dm);f.pv.temp=Math.max(+f.pv.temp||0,r.total);save(f);closeModal();renderFicha();show({label:lab+' · PV temporários',total:r.total,det:r.det+aviso});return}
  save(f);closeModal();renderFicha();
- if(kind==='ATQ'){rollD20('Ataque mágico · '+lab+(d.raios&&tier(c.lvl)>1?` (raio 1 de ${tier(c.lvl)})`:''),st.atk,{ataque:true,tipo:(d&&d.tipo)||'',crit:20,after:dm?{label:'Dano · '+lab,expr:dm}:null});return}
+ if(kind==='ATQ'){rollD20('Ataque mágico · '+lab+(d.raios&&tier(c.lvl)>1?` (raio 1 de ${tier(c.lvl)})`:''),st.atk,{ataque:true,cbOk:true,tipo:(d&&d.tipo)||'',crit:20,after:dm?{label:'Dano · '+lab,expr:dm}:null});return}
  if(kind==='CURA'&&dm){try{const r=rollExpr(dm);show({label:lab+' · cura',total:r.total,det:r.det+aviso,after:{kind:'heal',v:r.total}})}catch(e){}return}
  if(SVN[kind]&&SES&&MP.alvos&&MP.alvos.size){svPedir({at:SVN[kind],cd:st.dc,nome:lab,dano:dm?{expr:dm,tipo:(d&&d.tipo)||'',metade:!!nv}:null}).then(ok=>{if(ok)show({label:lab,total:'🛡',det:'Salvaguarda de '+AN[SVN[kind]]+' CD '+st.dc+' pedida a '+MP.alvos.size+' alvo(s). O dano rola no painel do mapa.'+aviso})});return}
  if(SVN[kind]){const s=`CD ${st.dc} · salvaguarda de ${AN[SVN[kind]]}`;
@@ -6137,8 +6211,9 @@ const act={
  areacor(b){MP.areaCor=b.dataset.v;const bx=$('#mpAreaBox');if(bx)bx.innerHTML=mpAreaBoxHTML()},
  arealimpa(b){const todas=b.dataset.v==='todas'&&SES.souMestre;moApaga([...MO.m.values()].filter(o=>o.tipo==='area'&&(todas||o.dono===SBuser.id)).map(o=>o.id));MP.selO=null;MP.selH='';mpSelRender()},
  arearm(b){moApaga(b.dataset.v);MP.selO=null;MP.selH='';mpSelRender()},
+ mpgrp(b){MP.grp=MP.grp===b.dataset.v?null:b.dataset.v;renderSessaoBar()},
  mpini(){MP.iniAb=!MP.iniAb;iniRender();if(MP.iniAb&&!MO.last)moCarrega();renderSessaoBar()},
- inimeu(){const F_=mpFicha(SBuser.id);if(!F_.c)return;const f=F_.f,c=F_.c,R_=iniRola(c.ini,c.iniVant),tok=[...MP.toks.values()].find(t=>t.membro===SBuser.id);
+ inimeu(){const F_=mpFicha(SBuser.id);if(!F_.c)return;if(!SES.souMestre&&cbTrava()&&!iniModo()){sesAvisoTxt('A iniciativa abre quando o mestre ativar o modo combate.');return}if(!SES.souMestre&&iniLigada()&&cbTrava()&&iniEnts().some(e=>e.dados.u===SBuser.id)){sesAvisoTxt('O combate já começou: a iniciativa não pode mais ser rolada de novo.');return}const f=F_.f,c=F_.c,R_=iniRola(c.ini,c.iniVant),tok=[...MP.toks.values()].find(t=>t.membro===SBuser.id);
   show({label:'Iniciativa · '+(f.nome||sesNick()),total:R_.v,det:R_.det});moSalva({id:'ie-'+SES.id+'-'+SBuser.id,tipo:'ie',dono:SBuser.id,dados:{n:f.nome||sesNick(),v:R_.v,d:c.m.des,tok:tok?tok.id:null,u:SBuser.id}})},
  async inimapa(){if(!SES.souMestre)return;const ja=new Set(iniEnts().map(e=>e.dados.tok||('u:'+e.dados.u)));let n=0;const out=[];
   for(const t of MP.toks.values()){if(t.membro){if(ja.has('u:'+t.membro)||ja.has(t.id))continue;const F_=mpFicha(t.membro);if(!F_.c)continue;const R_=iniRola(F_.c.ini,F_.c.iniVant);out.push({id:'ie-'+SES.id+'-'+t.membro,tipo:'ie',dono:t.membro,dados:{n:mpInfo(t).nome,v:R_.v,d:F_.c.m.des,tok:t.id,u:t.membro}})}
@@ -6146,9 +6221,14 @@ const act={
   for(const o of out){if(await moSalva(o))n++}show({label:'Iniciativa',total:n?'+'+n:'—',det:n?n+' entraram na iniciativa.':'Todos os tokens do mapa já estão na lista.'})},
  iniadd(){const n=$('#ini-n').value.trim().slice(0,40),v=$('#ini-v').value;if(!n||v==='')return;moSalva({id:'ie-x'+uid(),tipo:'ie',dados:{n,v:+v||0,d:0,tok:null}});$('#ini-n').value='';$('#ini-v').value=''},
  inirm(b){moApaga(b.dataset.v)},
- iniini(){const L=iniEnts();if(!L.length)return;moSalva({id:'ini-'+SES.id,tipo:'ini',dados:{on:true,r:1,vez:L[0].id}})},
- inipasso(b){const I=iniObj(),L=iniEnts();if(!I||!L.length)return;let i=L.findIndex(e=>e.id===I.dados.vez),r=+I.dados.r||1;i+=+b.dataset.v;if(i>=L.length){i=0;r++}if(i<0){if(r>1){r--;i=L.length-1}else i=0}moSalva({...I,dados:{...I.dados,vez:L[i].id,r}})},
- inifim(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';return}const ids=iniEnts().map(e=>e.id);const I=iniObj();if(I)ids.push(I.id);moApaga(ids);MO.vez=undefined},
+ iniini(){const L=iniEnts();if(!L.length)return;moSalva({id:'ini-'+SES.id,tipo:'ini',dados:{on:true,prep:false,r:1,vez:L[0].id}})},
+ inipasso(b){if(!SES.souMestre)return;iniAvanca(+b.dataset.v)},
+ inimodo(){if(!SES.souMestre)return;const I=iniObj();MP.iniAb=true;moSalva({id:'ini-'+SES.id,tipo:'ini',dados:{...(I&&I.dados||{}),on:false,prep:true,r:1}});renderSessaoBar()},
+ inimeum(){closeModal();act.inimeu()},
+ async inimeufim(b){const I=iniObj();if(!I||!cbMinhaVez())return;b.disabled=true;const ok=await moSalva({id:'fimt-'+SBuser.id+'-'+uid(),tipo:'fimt',dados:{vez:I.dados.vez,ts:Date.now()}});if(ok){const el=sesAvisoEl();el.innerHTML='Turno encerrado. Passando a vez…';el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',3000)}else b.disabled=false},
+ cbreac(){closeModal();CB.reac=true;CB.passe=true;const g=CB.go;CB.go=null;iniRender();if(g)g()},
+ cbtrava(){if(!SES.souMestre)return;moSalva({id:'cfg-'+SES.id,tipo:'cfg',dados:{...cbCfg(),trava:!cbTrava()}})},
+ inifim(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';return}const ids=iniEnts().map(e=>e.id);const I=iniObj();if(I)ids.push(I.id);moApaga(ids);MO.vez=undefined;CB.reac=false},
  mpdes(){const on=!MP.desAb;mpFerrFecha('desAb');MP.desAb=on;const bx=$('#mpAreaBox');if(bx)bx.innerHTML=on?mpDesBoxHTML():'';renderSessaoBar()},
  mpnota(){const on=!MP.notaAb;mpFerrFecha('notaAb');MP.notaAb=on;const bx=$('#mpAreaBox');if(bx)bx.innerHTML=on?mpNotaBoxHTML():'';renderSessaoBar()},
  desf(b){MP.desF=b.dataset.v;$('#mpAreaBox').innerHTML=mpDesBoxHTML()},
@@ -6210,7 +6290,7 @@ const act={
  mpalvo(b){const id=b.dataset.v;const s=new Set(MP.alvos);s.has(id)?s.delete(id):s.add(id);alvoSet([...s]);MP.selH='';mpSelRender()},
  alvolimpa(){alvoSet([])},
  areaalvos(b){const o=MO.m.get(b.dataset.v);if(!o)return;const G=areaGeo(o.dados);alvoSet([...MP.toks.values()].filter(t=>(SES.souMestre||!t.oculto)&&geoTem(G,t.x,t.y)).map(t=>t.id));MP.selO=null;MP.selH='';mpSelRender()},
- svnovo(){modal(svModalHTML(MP.svPre||{}));MP.svPre=null},
+ svnovo(){if(!cbPode(()=>act.svnovo()))return;modal(svModalHTML(MP.svPre||{}));MP.svPre=null},
  async svenvia(b){const de=$('#sv-d').value.trim();if(de){try{parse(de)}catch(e){$('#sv-d').focus();return}}b.disabled=true;
   const ok=await svPedir({at:$('#sv-a').value,cd:+$('#sv-cd').value||10,nome:$('#sv-n').value.trim(),dano:de?{expr:de,tipo:$('#sv-t').value,metade:$('#sv-m').checked}:null});if(ok)closeModal();else b.disabled=false},
  async svrola(b){const sv=MO.m.get(b.dataset.v),t=MP.toks.get(b.dataset.t),f=minhaFicha();if(!sv||!t||!f)return;const c=calc(f),at=sv.dados.at,bonus=c.sv[at],pen=penX(c,at),m=pen.dis?(modo===1?0:-1):modo,a=rnd(20),x=m?rnd(20):null,n=m===1?Math.max(a,x):m===-1?Math.min(a,x):a,tot=n+bonus,ok=n!==1&&(n===20||tot>=sv.dados.cd);
@@ -6292,7 +6372,7 @@ const act={
 };
 function toast2(msg){show({label:'Descanso',total:'✓',det:esc(msg)})}
 
-window.__forja={F:()=>F(),calc:x=>calc(x),get fichas(){return fichas},MP};
+window.__forja={F:()=>F(),calc:x=>calc(x),get fichas(){return fichas},MP,MO,CB};
 const RO_OK=new Set(['chatdock','tab','lermais','togdesc','chk','skr','svr','atk','dmg','ini','ferr','spatk','tray','dado','modo','limparhist','fechamodal','fechatoast','glu','escroll','bestatk','resroll','rconc','rmorte','semdesc','gtoggle','infomag','versair','conta','sairconta','salvanick','salvasenha','entrarconta','criarconta','lgmodo','semconta']);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(RO&&view==='ficha'&&!RO_OK.has(b.dataset.a)&&!b.closest('#modalroot .lg')){return}const fn=act[b.dataset.a];if(fn)fn(b,e)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='cx-e'||e.target.id==='cx-s')){e.preventDefault();authSupa(!!$('#loginTela')?lgModo==='criar':false);return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.fc')){e.preventDefault();const fn=act[e.target.dataset.a];if(fn)fn(e.target,e)}if(e.key==='Escape'){closeModal();$('#tray').classList.remove('open');clearTimeout(toastT);$('#toast').classList.remove('show')}});
