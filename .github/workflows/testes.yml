@@ -25,6 +25,7 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python testes/catalogo.py
       - run: python testes/sincronia.py
+      - run: python testes/reacoes.py || python testes/reacoes.py
       - name: mesa (tenta de novo se uma rolagem azarada atrapalhar)
         run: python testes/mesa.py || python testes/mesa.py
       - if: always()

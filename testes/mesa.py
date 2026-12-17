@@ -179,7 +179,7 @@ with sync_playwright() as p:
     vis=lambda g,q:g.locator(q).count()>0 and g.locator(q).first.is_visible()
     ok('mestre: proximo turno no rodape',vis(G,'.inipe [data-a=inipasso][data-v="1"]'));ok('jogadora: encerrar no rodape',vis(P,'.inipe [data-a=inimeufim]') and not P.locator('[data-a=inicfg]').count())
     ok('computador: acoes e ordem juntas',vis(G,'.sec-turno') and vis(G,'.sec-ordem') and not vis(G,'.initabs'));ok('ajustes fora da tela principal',G.locator('[data-a=cbopt]').count()==0)
-    G.click('[data-a=inicfg]');ok('engrenagem abre os ajustes',G.locator('[data-a=cbopt]').count()==11);G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);ok('ajuste muda',G.locator('[data-a=cbopt][data-v=len]').get_attribute('aria-pressed')=='false');G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);G.click('[data-a=inicfg]')
+    G.click('[data-a=inicfg]');ok('engrenagem abre os ajustes',G.locator('[data-a=cbopt]').count()==12);G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);ok('ajuste muda',G.locator('[data-a=cbopt][data-v=len]').get_attribute('aria-pressed')=='false');G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);G.click('[data-a=inicfg]')
     ok('vida na ordem: mestre ve todas',G.locator('.inihp').count()==3);ok('vida na ordem: jogadora so ve a publica',P.locator('.inihp').count()==1,P.locator('.inihp').count())
     v0=E(G,'({...MP.vw})');G.locator('.inil .iniq').nth(2).click();G.wait_for_timeout(100);v1=E(G,'MP.vw');ok('tocar no nome centraliza',v1!=v0 and v1['z']==v0['z'],(v0,v1));E(G,'MP.vw='+json.dumps(v0)+';mpAplicaVista()')
     G.click('[data-a=iniaddab]');ok('adicionar outro sob demanda',vis(G,'#ini-n'));G.evaluate('()=>document.activeElement.blur()');G.click('[data-a=iniaddab]')
