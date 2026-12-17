@@ -3811,6 +3811,154 @@ dd24:{v:'24',sub:{
   [18,'Manto do Luto','Ao usar Surto de Ação, por 1 minuto: reação para anular o dano de um ataque, e imunidade a enfeitiçado e amedrontado.']],
   rs:[{n:'Golpes Desesperadores',max:'tab:3=3,10=4,15=5',rest:'curto',nv:3,roll:'tabr:3=1d8,10=1d10,15=1d12'},{n:'Sondagem Empática',max:'mod:sab',rest:'longo',nv:3},{n:'Aparição Temida',max:1,rest:'curto',nv:7}]}}}}
 };
+/* segunda leva de 2024: soma às listas acima */
+const SAVANT=(esc)=>[3,'Erudito em '+esc,'Copia de graça no grimório duas magias de mago de '+esc.toLowerCase()+' de até 2º círculo e, sempre que ganhar um círculo novo de espaços, mais uma que possa conjurar.'];
+const MAIS={
+fr24:{
+ paladino:{genios:{n:'Juramento dos Gênios Nobres',f:[
+  [3,'Destruição Elemental','Logo depois de conjurar Destruição Divina, gasta um uso de Canalizar Divindade para um efeito. Esmagamento do Dao: o alvo fica agarrado (escapar contra a sua CD) e, enquanto isso, impedido. Fuga do Djinni: teletransporte de 9 m; até o fim do seu próximo turno, resistência a dano cortante, de concussão e perfurante e imunidade a agarrado, caído e impedido. Fúria do Efreeti: +2d4 de fogo no alvo, e as chamas saltam para outra criatura a 9 m, que sofre 2d4 de fogo. Onda do Marid: o alvo e criaturas escolhidas a 3 m fazem FOR ou são empurrados 4,5 m e caem.'],
+  [3,'Esplendor do Gênio','Sem armadura, CA = 10 + DES + CAR, e pode usar escudo. Aplicado automaticamente. Proficiência em Acrobacia, Atuação, Intimidação ou Persuasão.'],
+  [7,'Aura de Proteção Elemental','Escolha ácido, elétrico, fogo, frio ou trovejante: você e aliados na sua Aura de Proteção têm resistência. Pode trocar o tipo no começo de cada turno seu, sem gastar ação.'],
+  [15,'Repreensão Elemental','Reação ao ser acertado: o dano cai pela metade e o atacante faz DES: 2d10 + CAR de ácido, elétrico, fogo, frio ou trovejante, ou metade.'],
+  [20,'Herdeiro Nobre','Ação bônus, 10 minutos: voo de 18 m, pairando, e reação para fazer você ou um aliado na sua Aura de Proteção ter sucesso num teste de d20 que falhou. 1×/descanso longo ou gastando um espaço de 5º.']],
+  fx:{ca:'car'},rs:[{n:'Repreensão Elemental',max:'mod:car',rest:'longo',nv:15,roll:'2d10'},{n:'Herdeiro Nobre',max:1,rest:'longo',nv:20},{n:'Fúria do Efreeti',max:0,nv:3,roll:'2d4'}],
+  mag:{3:['Orbe Cromático','Elementalismo','Destruição Trovejante'],5:['Imagem Espelhada','Força Fantasmagórica'],9:['Voo','Forma Gasosa'],13:['Conjurar Elementais Menores','Invocar Elemental'],17:['Destruição Banidora','Contatar Outro Plano']}}},
+ patrulheiro:{inverno:{n:'Andarilho do Inverno',f:[
+  [3,'Explorador Gélido','Resistência a frio, e o dano dos seus ataques com arma, magias e características de patrulheiro ignora resistência a frio. 1×/turno, ao acertar com uma arma, +1d4 de frio (1d6 no 11º).'],
+  [3,'Geada do Caçador','Ao conjurar Marca do Caçador, ganha 1d10 + nível de patrulheiro PV temporários. O alvo marcado não pode usar Desengajar.'],
+  [7,'Alma Fortificante','Ação de Magia: até SAB criaturas que você veja recuperam 1d10 + nível de patrulheiro PV e, por 1 hora, têm vantagem para evitar ou encerrar amedrontado.'],
+  [11,'Retaliação Arrepiante','Reação ao ser acertado: o atacante faz SAB ou fica atordoado até o fim do seu próximo turno, com deslocamento 0.'],
+  [15,'Assombração Congelada','Ao conjurar Marca do Caçador, assume uma forma espectral até a magia acabar. Imune a frio; ao assumir a forma e no começo dos seus turnos, criaturas escolhidas a 4,5 m sofrem 2d4 de frio. Imune a agarrado, caído e impedido, e atravessa criaturas e objetos como terreno difícil (1d10 de energia se terminar o turno dentro de um). 1×/descanso longo ou gastando um espaço de 4º ou maior.']],
+  rs:[{n:'Golpes Polares',max:0,nv:3,roll:'tabr:3=1d4,11=1d6'},{n:'Geada do Caçador (PV temp.)',max:0,nv:3,roll:'1d10+{lvl}'},{n:'Alma Fortificante',max:1,rest:'longo',nv:7,roll:'1d10+{lvl}'},{n:'Retaliação Arrepiante',max:'mod:sab',rest:'longo',nv:11},{n:'Assombração Congelada',max:1,rest:'longo',nv:15,roll:'2d4'}],
+  mag:{3:['Faca de Gelo'],5:['Imobilizar Pessoa'],9:['Remover Maldição'],13:['Tempestade de Gelo'],17:['Cone de Frio']}}},
+ ladino:{tres:{n:'Herdeiro dos Três',f:[
+  [3,'Sede de Sangue','Reação quando um inimigo visível a 9 m sofre dano e fica sangrando sem morrer: teletransporta-se para 1,5 m dele e faz um ataque corpo a corpo.'],
+  [3,'Aliança Terrível','Escolha um deus, trocável no descanso longo. Bane: resistência psíquica e Ilusão Menor. Bhaal: resistência a veneno e Proteção de Lâminas. Myrkul: resistência necrótica e Toque Arrepiante. Conjura com INT.'],
+  [9,'Incutir Medo','Golpe Astuto novo, Aterrorizar (custa 1d6): o alvo faz SAB ou fica amedrontado por 1 minuto, e você tem vantagem nos ataques contra ele. Ele repete a salvaguarda no fim de cada turno.'],
+  [13,'Aura de Malevolência','Ao se teletransportar com Sede de Sangue, criaturas escolhidas a 3 m do ponto de saída ou de chegada sofrem dano igual a INT, do tipo da sua Aliança Terrível, ignorando resistência.'],
+  [17,'Encarnação do Terror','Recupera um uso de Sede de Sangue no descanso curto. No Ataque Furtivo, resultados 1 ou 2 nos dados valem 3.']],
+  rs:[{n:'Sede de Sangue',max:'mod:int',rest:'longo',nv:3}]}},
+ feiticeiro:{fogomagico:{n:'Feitiçaria do Fogo Mágico',f:[
+  [3,'Rajada de Fogo Mágico','1×/turno, ao gastar 1 ponto de feitiçaria ou mais numa ação de Magia ou ação bônus, escolha. Chamas Revigorantes: você ou alguém a 9 m ganha 1d4 + CAR PV temporários. Fogo Radiante: alguém a 9 m sofre 1d4 de fogo ou radiante.'],
+  [6,'Absorver Magias','Contramágica sempre preparada. Quando um alvo falha na salvaguarda contra a sua Contramágica, você recupera 1d4 pontos de feitiçaria.'],
+  [14,'Fogo Mágico Afiado','As Chamas Revigorantes somam o seu nível de feiticeiro, e o Fogo Radiante causa 1d8.'],
+  [18,'Coroa de Fogo Mágico','Ao usar Feitiçaria Inata, enquanto ela durar: voo de 18 m, pairando; 1×/turno ao ser acertado, gasta até CAR dados de vida para reduzir o dano pelo total; e, em efeitos que dão metade do dano, você não sofre nada se passar e metade se falhar. 1×/descanso longo ou 5 pontos de feitiçaria.']],
+  rs:[{n:'Fogo Radiante',max:0,nv:3,roll:'tabr:3=1d4,14=1d8'},{n:'Coroa de Fogo Mágico',max:1,rest:'longo',nv:18}],
+  mag:{3:['Curar Ferimentos','Raio Guiador','Restauração Menor','Raio Ardente'],5:['Aura de Vitalidade','Dissipar Magia'],6:['Contramágica'],7:['Escudo de Fogo','Muralha de Fogo'],9:['Restauração Maior','Coluna de Chamas']}}},
+ mago:{cantante24:{n:'Lâmina Cantante (2024)',f:[
+  [3,'Canção da Lâmina','Ação bônus, sem armadura nem escudo, 1 minuto: soma INT (mínimo +1) à CA, +3 m de deslocamento, vantagem em Acrobacia, usa INT no ataque e no dano com armas em que é proficiente e soma INT às salvaguardas de CON para concentração. Acaba se ficar incapacitado, vestir armadura ou escudo ou atacar com as duas mãos. Recuperação Arcana devolve um uso.'],
+  [3,'Treino em Guerra e Canção','Proficiência com armas marciais corpo a corpo que não sejam pesadas nem de duas mãos; elas servem de foco. Uma perícia entre Acrobacia, Atletismo, Atuação e Persuasão.'],
+  [6,'Ataque Extra','Ataca duas vezes na ação Atacar e pode trocar um dos ataques por um truque de mago com tempo de uma ação.'],
+  [10,'Canção de Defesa','Reação ao sofrer dano durante a Canção da Lâmina: gasta um espaço e reduz o dano em 5 × o círculo.'],
+  [14,'Canção da Vitória','Depois de conjurar uma magia com tempo de uma ação, faz um ataque com arma como ação bônus.']],
+  rs:[{n:'Canção da Lâmina',max:'mod:int',rest:'longo',nv:3}]}}},
+rv24:{
+ patrulheiro:{oco:{n:'Guardião Oco',f:[
+  [3,'Ira Selvagem','Ação bônus, gastando um uso de Inimigo Favorito: transforma-se por 1 minuto. Armadura Ancestral: +1 na CA (+2 no 11º). Retaliação Espreitadora: quando alguém visível a 1,5 m fere você ou um aliado, pode fazer um ataque de oportunidade contra ele. Aura Inquietante: ao se transformar e no começo dos seus turnos, criaturas escolhidas a 3 m fazem SAB ou ficam amedrontadas até o começo do seu próximo turno.'],
+  [7,'Poder Faminto','Soma SAB (mínimo +1) às salvaguardas de CON. Transformado, 1×/turno, ao acertar um ataque estando sangrando, recupera 1d10 + SAB PV.'],
+  [11,'Aura Ameaçadora','Transformado: quem falha contra a Aura Inquietante também não recupera PV nem usa reações até o começo do seu próximo turno.'],
+  [11,'Raízes Estranguladoras','Transformado: ao acertar com uma arma, pode usar a maestria Drenar ou Lentidão além de outra maestria da arma.'],
+  [15,'Guardião Ancestral','Imune a exaustão. Transformado: acertos contra criaturas amedrontadas causam mais SAB de dano; e, ao cair a 0 PV sem morrer, fica com o dobro do seu nível de patrulheiro em PV (1×/descanso longo ou gastando um espaço de 4º ou maior).']],
+  rs:[{n:'Poder Faminto (cura)',max:0,nv:7,roll:'1d10'},{n:'Ira Persistente',max:1,rest:'longo',nv:15}],
+  mag:{3:['Destruição Colérica'],5:['Alterar-se'],9:['Montaria Fantasma'],13:['Dominar Fera'],17:['Golpe do Vento de Aço']}}},
+ ladino:{fantasma24:{n:'Fantasma (2024)',f:[
+  [3,'Lamentos do Túmulo','Logo depois de causar Ataque Furtivo no seu turno, outra criatura visível a até 9 m da primeira sofre dano necrótico igual a metade dos seus dados de Ataque Furtivo (arredondado para cima).'],
+  [3,'Sussurros dos Mortos','A cada descanso curto ou longo, ganha uma perícia ou ferramenta que não tenha; a nova substitui a anterior.'],
+  [9,'Lembranças dos Falecidos','Você guarda até dois amuletos de alma (três no 13º, quatro no 17º). Ganha um com a reação quando alguém visível morre a 9 m e completa dois no descanso longo. Com pelo menos um, tem vantagem em salvaguardas de CON e contra a morte. Destrua um para usar os Lamentos sem gastar uso, ou com uma ação de Magia para conjurar Augúrio (CON) sem componentes ou fazer uma pergunta ao espírito.'],
+  [9,'Voz da Morte','Conjura Falar com os Mortos sem espaço nem componentes, usando DES; pode mirar um amuleto de alma.'],
+  [13,'Caminhada Fantasma','Ação bônus, 10 minutos: voo de 3 m, pairando; ataques contra você têm desvantagem; atravessa criaturas e objetos como terreno difícil (1d10 de energia se terminar o turno dentro). 1×/descanso longo ou destruindo um amuleto.'],
+  [17,'Amigo da Morte','Os Lamentos do Túmulo ferem as duas criaturas. Ao rolar iniciativa sem amuletos, ganha um.']],
+  rs:[{n:'Lamentos do Túmulo',max:'mod:des',rest:'longo',nv:3,roll:'tabr:3=1d6,5=2d6,9=3d6,13=4d6,17=5d6'},{n:'Voz da Morte',max:1,rest:'curto',nv:9},{n:'Caminhada Fantasma',max:1,rest:'longo',nv:13}]}},
+ feiticeiro:{sombras24:{n:'Feitiçaria das Sombras (2024)',f:[
+  [3,'Olhos da Escuridão','Visão no escuro de 36 m e percepção às cegas de 3 m. Você enxerga através da Escuridão criada pelas suas magias.'],
+  [3,'Força do Túmulo','Ao cair a 0 PV sem morrer, faz CAR com CD 5 + o dano sofrido. Se passar, fica com CAR + nível de feiticeiro em PV.'],
+  [6,'Feras de Mau Agouro','Ação bônus e 3 pontos de feitiçaria: conjura Invocar Fera sem espaço, preparo nem material. Inimigos a 1,5 m da fera têm desvantagem nas salvaguardas contra as suas magias. Pode dispensar a concentração: nesse caso dura 1 minuto.'],
+  [14,'Caminhar nas Sombras','Ação bônus, na penumbra ou no escuro: teletransporta-se até 36 m para outro lugar na penumbra ou no escuro.'],
+  [18,'Forma Umbral','Ao usar Feitiçaria Inata, enquanto ela durar: resistência a todo dano, exceto energia e radiante, e atravessa criaturas e objetos como terreno difícil (1d10 de energia se terminar o turno dentro). 1×/descanso longo ou 6 pontos de feitiçaria.']],
+  rs:[{n:'Força do Túmulo',max:1,rest:'longo',nv:3},{n:'Forma Umbral',max:1,rest:'longo',nv:18}],
+  mag:{3:['Perdição','Escuridão','Infligir Ferimentos','Passos sem Rastro'],5:['Fome de Hadar','Não Detecção'],7:['Invisibilidade Maior','Assassino Fantasmagórico'],9:['Contágio','Criação']}}},
+ bruxo:{mortovivo24:{n:'Patrono Morto-Vivo (2024)',f:[
+  [3,'Forma do Pavor','Ação bônus, 1 minuto: ganha 1d10 + nível de bruxo PV temporários, fica imune a amedrontado e, 1×/turno ao acertar um ataque, o alvo faz SAB ou fica amedrontado até o fim do seu próximo turno.'],
+  [6,'Tocado pela Morte','O dano necrótico dos seus ataques, magias e características de bruxo ignora resistência. 1×/turno, pode mudar o dano de uma magia para necrótico. Na Forma do Pavor, 1×/turno, um acerto com dano necrótico rola um dado de dano a mais. Não precisa dormir nem ganha exaustão por fome, sede ou sufocamento.'],
+  [10,'Casca Necrótica','Resistência a necrótico (imunidade na Forma do Pavor). Ao cair a 0 PV sem morrer, criaturas escolhidas a 9 m fazem CON: 2d10 + CAR necrótico, ou metade; você fica com o dobro do nível de bruxo em PV e ganha 1 de exaustão.'],
+  [14,'Pavor Superior','Na Forma do Pavor: resistência a dano cortante, de concussão e perfurante, voo igual ao deslocamento, pairando, e atravessa criaturas e objetos como terreno difícil (1d10 de energia se terminar o turno dentro). Magias de bruxo de conjuração e necromancia dispensam componentes verbais, somáticos e materiais sem custo.']],
+  rs:[{n:'Forma do Pavor',max:'mod:car',rest:'longo',nv:3,roll:'1d10+{lvl}'},{n:'Ressurreição Profana',max:1,rest:'curto',nv:10,roll:'2d10'}],
+  mag:{3:['Perdição','Cegueira/Surdez','Força Fantasmagórica','Raio Nauseante'],5:['Falar com os Mortos','Invocar Morto-Vivo'],7:['Invisibilidade Maior','Assassino Fantasmagórico'],9:['Concha Antivida','Névoa Mortal']}}}},
+au24:{
+ bruxo:{vestigio:{n:'Patrono Vestígio',f:[
+  [3,'Companheiro Vestígio','Um resto de divindade acompanha você, em forma celestial, corruptora ou morta-viva (troca no descanso longo). CA 13 + CAR, PV 4 + 4 × nível de bruxo, voo de 9 m pairando; soma a sua proficiência em testes e salvaguardas e resiste a radiante, fogo ou necrótico, conforme a forma. Age no seu turno e só se esquiva, a não ser que você gaste a ação bônus ou um ataque. Golpe: ataque mágico seu, 1,5 m ou 18 m, 1d6 + 3 + CAR. Se cair a 0 PV, 1 minuto para trazê-lo de volta.'],
+  [3,'Poder Divino','Ação bônus do vestígio. Celestial: cura 2d8 + CAR e encerra cego, surdo ou envenenado. Corruptor: troca de lugar com você, a até 18 m. Morto-vivo: alguém a 9 m tem desvantagem em ataques contra vocês dois por 1 minuto.'],
+  [3,'Magias do Vestígio','Escolha um domínio: Vida, Luz, Enganação ou Guerra. As magias dele contam como de bruxo e ficam sempre preparadas quando o seu nível de bruxo alcança o nível indicado no domínio.'],
+  [6,'Poder do Vestígio','O Poder Divino volta em descanso curto ou longo e ao usar Astúcia Mágica. A até 9 m do vestígio, você tem as mesmas resistências que ele.'],
+  [10,'Recuperação do Vestígio','Reação e um espaço de pacto quando o vestígio cairia a 0 PV: ele fica com o máximo de PV e se teletransporta para até 9 m de você. 1×/descanso longo.'],
+  [14,'Semelhança de Vida','Ação de Magia, 1 hora: o vestígio a até 27 m vira um Espírito Celestial, Corruptor ou Morto-Vivo das magias Invocar, com círculo igual a metade do seu nível de bruxo. Mantém PV, Poder Divino e personalidade e ganha os PV do espírito como temporários; se eles acabarem, a forma termina. 1×/descanso longo.']],
+  rs:[{n:'Poder Divino (descanso longo até o 5º)',max:1,rest:'curto',nv:3,roll:'2d8'},{n:'Golpe do Vestígio',max:0,nv:3,roll:'1d6+3'},{n:'Recuperação do Vestígio',max:1,rest:'longo',nv:10},{n:'Semelhança de Vida',max:1,rest:'longo',nv:14}]}},
+ mago:{conjurador24:{n:'Conjurador (2024)',f:[
+  [3,'Transposição Benigna','Ação bônus: teletransporta-se até 9 m ou troca de lugar com uma criatura voluntária Média ou menor nesse alcance.'],SAVANT('Conjuração'),
+  [6,'Transposição Distante','O alcance vira 18 m. Pode gastar um espaço de 3º ou maior, sem ação, para recuperar um uso.'],
+  [6,'Invocações Duradouras','Criaturas invocadas ou criadas por magias suas de conjuração que gastem espaço aparecem com PV temporários iguais ao dobro do seu nível de mago. Enquanto os têm, resistem a todo dano, menos energia, necrótico, psíquico e radiante.'],
+  [10,'Conjuração Focada','Sofrer dano não quebra a sua concentração em magias de conjuração.'],
+  [14,'Invocações Divididas','Ao conjurar com espaço uma magia que invoca um espírito com ficha própria, pode invocar dois, cada um com metade dos PV. Os dois somem se você perder a concentração. 1×/descanso longo ou gastando um espaço de 5º ou maior.']],
+  rs:[{n:'Transposição Benigna',max:'mod:int',rest:'longo',nv:3},{n:'Invocações Divididas',max:1,rest:'longo',nv:14}]},
+ encantador24:{n:'Encantador (2024)',f:[
+  [3,'Conversador Encantador','Proficiência em Enganação, Intimidação ou Persuasão, e soma INT (mínimo +1) aos testes dela.'],SAVANT('Encantamento'),
+  [3,'Presença Hipnótica','Ação de Magia: alguém a 3 m que veja ou ouça você faz SAB ou fica enfeitiçado por 1 minuto, incapacitado e com deslocamento 0. Acaba se ficar a mais de 3 m, não puder ver nem ouvir você ou sofrer dano.'],
+  [6,'Encantamento Dividido','Ao conjurar com espaço uma magia de encantamento que atinge mais criaturas em círculos maiores, ela conta como um círculo acima.'],
+  [10,'Encanto Instintivo','Reação quando alguém visível a 9 m acerta você: faz SAB ou o ataque erra e vai para outra criatura ao alcance, se houver. 1×/descanso longo; volta ao conjurar com espaço uma magia de encantamento.'],
+  [14,'Alterar Memórias','Um alvo enfeitiçado por uma magia sua de encantamento que gastou espaço não percebe. Uma vez antes de ela acabar, ação de Magia: ele faz INT ou esquece até 1 + INT horas, sem passar da duração da magia.']],
+  rs:[{n:'Presença Hipnótica',max:'mod:int',rest:'longo',nv:3},{n:'Encantamento Dividido',max:'mod:int',rest:'longo',nv:6},{n:'Encanto Instintivo',max:1,rest:'longo',nv:10}]},
+ necromante24:{n:'Necromante (2024)',f:[
+  [3,'Grimório da Necromancia','Resistência a necrótico. Encontrar Familiar entra no grimório, e o familiar pode ser morto-vivo, esqueleto ou zumbi; na ação Atacar, troca um ataque por um do familiar, com a reação dele. Ao conjurar necromancia com espaço, um morto-vivo a 18 m recupera PV iguais ao círculo + nível de mago.'],SAVANT('Necromancia'),
+  [6,'Poder da Sepultura','Segurando o grimório: o dano das suas magias e características de mago ignora resistência a necrótico, e a Recuperação Arcana tira 1 de exaustão.'],
+  [6,'Servos Mortos-Vivos','Animar Mortos sempre preparada, 1×/descanso longo sem espaço, e pode contar como um círculo acima. Segurando o grimório: mortos-vivos que você cria ou invoca têm PV a mais iguais a INT + metade do nível de mago, e os que você controla a 18 m causam mais INT de dano necrótico.'],
+  [10,'Colher Morto-Vivo','Reação ao ficar sangrando sem cair a 0 PV: reduz a 0 PV um morto-vivo visível que você controla e recupera PV iguais ao seu nível de mago.'],
+  [14,'Senhor da Morte','Segurando o grimório. Ação bônus, 1×/descanso longo: mortos-vivos seus a 18 m ganham PV temporários iguais ao nível de mago. Quando um morto-vivo visível cai a 0 PV, pode explodir: criaturas a 3 m fazem DES ou sofrem 1d6 necrótico para cada dois dados de vida não gastos dele e ficam sem reações; metade se passar. Se ele não é seu, custa a reação e um espaço de 5º ou maior.']],
+  rs:[{n:'Animar Mortos grátis',max:1,rest:'longo',nv:6},{n:'Fortalecer Mortos-Vivos',max:1,rest:'longo',nv:14}],mag:{3:['Encontrar Familiar'],6:['Animar Mortos']}},
+ transmutador24:{n:'Transmutador (2024)',f:[
+  [3,'Pedra do Transmutador','No descanso longo, cria uma pedra que serve de foco. Quem a carrega tem proficiência em salvaguardas de CON e um benefício: visão no escuro de 18 m (ou +18 m); resistência a ácido, elétrico, fogo, frio, trovejante ou veneno; ou +3 m de deslocamento. Troca o benefício ao conjurar transmutação com espaço.'],SAVANT('Transmutação'),
+  [3,'Alteração Maravilhosa','Alterar-se sempre preparada, 1×/descanso longo de graça. Adaptação aquática também dá Disparada como ação bônus na água; mudar de aparência, vantagem em Enganação; armas naturais, 2d6 de dano e vantagem em CON para concentração.'],
+  [6,'Transmutação Fortalecida','Ao conjurar com espaço uma transmutação sem ataque nem salvaguarda, ela conta como um círculo acima.'],
+  [10,'Pedra Potente','A pedra dá dois benefícios. Opções novas: vantagem em salvaguardas de FOR e carga de um tamanho maior; ou sentido sísmico de 9 m.'],
+  [10,'Metamorfo','Polimorfia sempre preparada, 1×/descanso longo de graça. 1×/descanso longo, ao usá-la em si, mantém mente, proficiências, características e talentos e pode conjurar transmutações sem material com custo.'],
+  [14,'Mestre Transmutador','Ação de Magia: gasta a pedra (ou um espaço de 7º ou maior para mantê-la). Transformar um objeto não mágico de até 3 m de lado em outro de valor igual ou menor; curar metade dos PV máximos e remover maldições, contágios, envenenado e petrificado; conjurar Reviver os Mortos; ou zerar a exaustão e rejuvenescer 3d10 anos.']],
+  rs:[{n:'Alterar-se grátis',max:1,rest:'longo',nv:3},{n:'Transmutação Fortalecida',max:'mod:int',rest:'longo',nv:6},{n:'Polimorfia grátis',max:1,rest:'longo',nv:10}],mag:{3:['Alterar-se'],10:['Polimorfia']}}},
+ monge:{mistico24:{n:'Guerreiro das Artes Místicas',f:[
+  [3,'Conjuração','Conjura magias de feiticeiro com SAB: 2 truques (3 no 10º) e 3 magias preparadas, até 13 no 20º. Espaços de um terço de conjurador, que voltam no descanso longo. Troca um truque e uma magia a cada nível de monge.'],
+  [6,'Estilo de Luta Místico','Na ação Atacar, troca um ataque desarmado por um truque de feiticeiro com tempo de uma ação.'],
+  [6,'Foco Místico','Gasta um espaço, sem ação, para recuperar pontos de Foco iguais ao círculo. No descanso curto ou ao usar Metabolismo Sobrenatural, gasta Foco para recuperar um espaço: 1º círculo 2, 2º círculo 3, 3º círculo 5, 4º círculo 6.'],
+  [11,'Golpe Focado','Ao usar Golpe Atordoante, o alvo tem desvantagem em salvaguardas contra as suas magias até o começo do seu próximo turno, passe ou não.'],
+  [17,'Estilo de Luta Místico Aprimorado','Na Rajada de Golpes, troca dois ataques desarmados por uma magia de feiticeiro de 1º ou 2º círculo com tempo de uma ação.']],fx:{cast:'sab'}}}},
+ww24:{
+ barbaro:{guardiaoesp:{n:'Caminho do Guardião Espiritual',f:[
+  [3,'Protetores Espirituais','Em fúria, ao acertar com arma ou desarmado, escolha: o alvo tem desvantagem para atacar outros, recebe a maestria Lentidão ou sofre 1d4 de elétrico, fogo ou frio.'],
+  [6,'Escudo Espiritual','Em fúria, reação quando alguém visível a 9 m sofre dano: reduz em tantos d6 quanto o seu bônus de dano da Fúria.'],
+  [10,'Consultar os Espíritos','Conjura Augúrio ou Clarividência com SAB, sem espaço nem material.'],
+  [14,'Fúria dos Espíritos','Na ação Atacar, um ataque corpo a corpo com 18 a 20 no d20 dá mais um ataque com essa arma (1×/turno).']],
+  rs:[{n:'Protetores Espirituais',max:0,nv:3,roll:'1d4'},{n:'Escudo Espiritual',max:0,nv:6,roll:'tabr:6=2d6,9=3d6,16=4d6'},{n:'Consultar os Espíritos',max:1,rest:'curto',nv:10}]}},
+ clerigo:{disciplina:{n:'Domínio da Disciplina',f:[
+  [3,'Canalizar: Raio Sagrado','Ação bônus: ataque mágico à distância de 2d10 + SAB radiante e, em seguida, uma criatura visível recupera 1d10 + SAB PV.'],
+  [3,'Expiação','Quem você cura com magias de 1º círculo ou maior recebe uma bênção. Quando uma magia de dano sua gasta espaço, cada abençoado recupera PV iguais ao círculo.'],
+  [6,'Canalizar: Barreira Luminosa','Ação bônus: abençoados ganham nível de clérigo + SAB PV temporários e resistem a todo dano enquanto os tiverem.'],
+  [17,'Penitência Suprema','O Raio Sagrado permite um teletransporte antes do ataque, e você pode gastar um espaço na mesma ação bônus para disparar mais raios.']],
+  rs:[{n:'Raio Sagrado',max:0,nv:3,roll:'2d10'}],mag:{3:['Raio Guiador','Escudo da Fé']}},
+ sombra:{n:'Domínio da Sombra',f:[
+  [3,'Canalizar: Forma Sombria','Ação bônus, 1 minuto: pode se esconder como ação bônus na penumbra ou no escuro e soma 1d6 a uma rolagem de dano de magia psíquica ou necrótica. Acaba se causar dano radiante com magia.'],
+  [3,'Praga Devoradora','Quando alguém visível a 9 m falha numa salvaguarda, sofre 1d10 necrótico e você recupera o mesmo valor.'],
+  [6,'Dispersão','Reação ao ser acertado: até o fim do seu próximo turno, resistência a todo dano e voo de 12 m, mas não pode agir. Ao acabar, pode gastar até metade dos dados de vida para se curar.'],
+  [17,'Abraço Vampírico','Na Forma Sombria, sempre que somar o 1d6, uma criatura a 9 m recupera esse valor em PV.']],
+  rs:[{n:'Praga Devoradora',max:'mod:sab',rest:'longo',nv:3,roll:'1d10'},{n:'Dispersão',max:1,rest:'curto',nv:6},{n:'Forma Sombria (dano)',max:0,nv:3,roll:'1d6'}],
+  mag:{3:['Coroa da Loucura','Sussurros Dissonantes','Ponta Mental'],5:['Invocar Morto-Vivo','Toque Vampírico'],7:['Tentáculos Negros'],9:['Dominar Pessoa']}}},
+ patrulheiro:{demonios:{n:'Caçador de Demônios',f:[
+  [3,'Magias do Caçador de Demônios','Foco arcano serve para as suas magias de patrulheiro. O livro traz magias próprias (como Arremessar Glaive e Metamorfose) e mais uma lista à escolha: Devorador, Devastação ou Vingança. Cadastre-as na ficha como magias personalizadas.'],
+  [3,'Fragmentos de Alma','No descanso longo, ganha SAB fragmentos (+1 no 13º, +2 no 17º); reação para recuperar um quando um inimigo visível morre a 9 m. Salto Duplo: gasta 1 para conjurar Queda Suave ou Salto. Clivar Almas: 1×/turno, gasta 1 no lugar de um ataque; criaturas a 3 m fazem DES ou sofrem 1d12 + SAB psíquico (2d12 no 15º), e você recupera SAB PV.'],
+  [3,'Visão Espectral','Percepção às cegas de 3 m.'],
+  [7,'Tormento','Quem está sob a sua Marca do Caçador tem desvantagem para atacar outros. 1×/turno, ao acertá-lo: tira 1d4 da próxima salvaguarda dele ou causa +1d8 de fogo.'],
+  [11,'Saber Illidari','Gasta 2 fragmentos para conjurar Contramágica, ou 1 fragmento, como ação bônus, para Arremessar Glaive sem espaço.'],
+  [15,'Estilhaçar Almas','Clivar Almas causa 2d12 + SAB. Ao rolar iniciativa sem fragmentos, recupera um.'],
+  [18,'Visão Espectral Aprimorada','Visão verdadeira de 9 m, no lugar de Sentidos Selvagens.']],
+  rs:[{n:'Fragmentos de Alma',max:'mod:sab',rest:'longo',nv:3,roll:'tabr:3=1d12,15=2d12'},{n:'Golpe Caótico',max:0,nv:7,roll:'1d8'}],mag:{17:['Onda Destrutiva']}}}}
+};
+for(const p in MAIS){const S=(SUB[p]=SUB[p]||{v:'24',sub:{}}).sub;for(const c in MAIS[p])S[c]={...S[c],...MAIS[p][c]}}
 /* RACAS: v '14' só 2014 · '24' só 2024 · '*' nas duas. a = bônus de 2014 · esc = +1 à escolha · mov = outros deslocamentos · t = traços (mesmo formato de tracos.js, com caBase/caCon/caFixa/caMais/iniPb) */
 const L3={esc:{n:3,not:[]}};
 const mg=(n,nv,u)=>({n,nv:nv||1,u:u||'longo'});
@@ -4364,9 +4512,9 @@ const PREP={bardo:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],cleri
 const CANT={bardo:2,clerigo:3,druida:2,feiticeiro:4,bruxo:2,mago:3};
 const SVN={FOR:'for',DES:'des',CON:'con',INT:'int',SAB:'sab',CAR:'car'};
 /* ---- pacotes de conteúdo ---- */
-const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Talentos de teste',uat14:'Talentos de teste',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops'};
+const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Talentos de teste',uat14:'Talentos de teste',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft'};
 /* oficial, teste (Unearthed Arcana) ou homebrew: tudo que não estiver nas duas primeiras listas é homebrew */
-const OF24=['fr24','ef24','rv24','au24','dd24'],OF14=['xge','tce','vgm','mtf','ee','scag','vrgr','ftd','bgg','egw','ebr','ggr','mot','wbw','scc','sjr','dlq','psc','bmt','aci','avu','avt','dmo'],UAP=['mi','uat'];
+const OF24=['fr24','ef24','rv24','au24','dd24','ww24'],OF14=['xge','tce','vgm','mtf','ee','scag','vrgr','ftd','bgg','egw','ebr','ggr','mot','wbw','scc','sjr','dlq','psc','bmt','aci','avu','avt','dmo'],UAP=['mi','uat'];
 const SELO={of:['Oficial','Publicado pela Wizards of the Coast'],ua:['Teste (UA)','Material de teste oficial (Unearthed Arcana), nunca fechado em livro'],hb:['Homebrew','Conteúdo de fãs ou de terceiros. Confirme com o mestre']};
 const baseP=p=>PACKS[p]&&/14$/.test(p)&&p!=='phb14'?p.slice(0,-2):p;
 const seloDe=pk=>{const p=baseP(pk||'phb24');return['phb24','phb14','phb','dmg'].includes(p)||OF24.includes(p)||OF14.includes(p)?'of':UAP.includes(p)?'ua':'hb'};
@@ -4689,7 +4837,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.18-x';let lgModo='entrar';
+const APP_VER='2026.12.18-y';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
