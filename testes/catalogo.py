@@ -7,7 +7,7 @@ h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nrou
 ruim=0
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page();erros=[];pg.on('pageerror',lambda e:erros.append(str(e)));pg.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url=='http://forja.test/' else r.abort());pg.goto('http://forja.test/');pg.wait_for_timeout(800)
-    for arq in('catalogo_fichas.js','catalogo_defesas.js'):
+    for arq in('catalogo_fichas.js','catalogo_defesas.js','catalogo_conteudo.js'):
         R=pg.evaluate('s=>window.__ev(s)',open(os.path.join(AQUI,arq),encoding='utf8').read());print(('ok   ' if not R['falhas'] else 'FALHA'),arq,{k:v for k,v in R.items() if k!='falhas'});[print('   ',x) for x in R['falhas'][:20]];ruim+=len(R['falhas'])
     v=json.load(open(os.path.join(RAIZ,'versao.json'),encoding='utf8'))['v'];a=pg.evaluate("()=>window.__ev('APP_VER')");print('ok   ' if v==a else 'FALHA','versao.json igual a APP_VER',v,a);ruim+=v!=a
     N=json.load(open(os.path.join(RAIZ,'novidades.json'),encoding='utf8'));vs=[x['v'] for x in N];T=json.load(open(os.path.join(RAIZ,'versao.json'),encoding='utf8')).get('t')
