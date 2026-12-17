@@ -114,12 +114,15 @@ language plpgsql security definer set search_path to '' as $$
 declare n bigint; b bigint;
 begin
   if tg_table_name = 'registros' then
+    -- salvar por cima do que já existe nunca é barrado
+    if exists (select 1 from public.registros r where r.user_id = new.user_id and r.kind = new.kind and r.id = new.id) then return new; end if;
     select count(*), coalesce(sum(pg_column_size(r.data)), 0) into n, b from public.registros r where r.user_id = new.user_id;
     if n >= 3000 or b > 60000000 then raise exception 'Sua conta chegou ao limite de espaço. Apague fichas ou imagens que não usa.'; end if;
   elsif tg_table_name = 'sessoes' then
     select count(*) into n from public.sessoes s where s.mestre = new.mestre;
     if n >= 40 then raise exception 'Você chegou ao limite de 40 mesas. Encerre uma para criar outra.'; end if;
   elsif tg_table_name = 'sessao_membros' then
+    if exists (select 1 from public.sessao_membros m where m.sessao = new.sessao and m.user_id = new.user_id) then return new; end if;
     select count(*) into n from public.sessao_membros m where m.sessao = new.sessao;
     if n >= 40 then raise exception 'Esta mesa já tem 40 pessoas.'; end if;
   elsif tg_table_name = 'sessao_imagens' then
