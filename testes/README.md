@@ -22,4 +22,8 @@ python testes/mesa.py
 
 ## Ao publicar
 
-Mude `APP_VER` no `index.html` e o mesmo valor em `versao.json`. É isso que mostra o aviso de versão nova para quem está com a página aberta.
+1. Mude `APP_VER` no `index.html`.
+2. Acrescente a atualização no topo de `novidades.json`: versão, data, título e pelo menos um item em `novo`, `melhor` ou `corrigido`. Escreva para quem joga, sem termos técnicos.
+3. Ponha a mesma versão e o mesmo título em `versao.json`. É isso que mostra o aviso para quem está com a página aberta.
+
+O teste `catalogo.py` falha se algum desses passos faltar.

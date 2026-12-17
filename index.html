@@ -281,6 +281,8 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .logo svg{width:30px;height:30px;color:var(--acc)}
 .logo b{font-family:var(--ff);font-size:20px;letter-spacing:.02em;white-space:nowrap}
 @media(max-width:520px){.logo b{font-size:17px}.sync span{display:none}.sync{margin-left:auto}}
+.novbt{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;font-size:17px}.novbt:hover,.novbt:focus-visible{border-color:var(--acc)}.novbt.tem::after,.atalhos .tem .ic::after{content:'';position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}.atalhos .ic{position:relative}
+.nov{max-width:760px}.nov h2.dia{font-size:15px;color:var(--mute);margin:26px 0 8px}.nov details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:0 0 10px}.nov summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;cursor:pointer;list-style:none;min-height:48px}.nov summary::-webkit-details-marker{display:none}.nov summary b{font-family:var(--ff);font-size:18px;flex:1;min-width:0}.nov summary::after{content:'▾';color:var(--mute);transition:transform .2s}.nov details:not([open]) summary::after{transform:rotate(-90deg)}.nov .corpo{padding:0 16px 14px}.nov h3{font-size:14px;margin:10px 0 4px}.nov ul{margin:0;padding-left:20px}.nov li{margin:4px 0;line-height:1.45}.nov .selo{background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}@media(max-width:560px){.nov summary b{flex:1 1 100%}.nov summary small{margin-left:auto}}
 #verBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-250%);z-index:86;background:#1c1917;color:#fff;border:1px solid #f5c542;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgb(0 0 0/.35);width:max-content;max-width:calc(100vw - 24px);transition:transform .25s ease;font-size:14px}#verBar.on{transform:translate(-50%,0)}#verBar .btn{white-space:nowrap}#verBar .btn.ghost{color:#fff}
 #undoBar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:70;background:#1c1917;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgb(0 0 0/.35);max-width:calc(100vw - 24px);transition:transform .25s ease;font-weight:600}
 #undoBar.on{transform:translate(-50%,0)}#undoBar button{background:none;border:0;color:#fbbf24;font-weight:800;min-height:36px;padding:0 10px;cursor:pointer;border-radius:8px}#undoBar button:hover{background:rgb(255 255 255/.08)}#undoBar .ux{color:#d6d3d1;font-size:18px}
@@ -314,6 +316,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg>
 <b>Forja de Fichas</b></a>
 <span class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></span>
+<a class="novbt" id="novBt" href="#novidades" aria-label="Novidades do site" title="Novidades">✨</a>
 <button class="btn sm" id="contaBtn" data-a="conta" hidden>Entrar</button>
 </div>
 </claude-header>
@@ -332,7 +335,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .hero .lead{margin:16px 0 22px}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
 .btn.big{min-height:52px;padding:0 24px;font-size:16px;border-radius:12px}
-.atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;max-width:560px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;max-width:680px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
 .atalhos>*{display:flex;gap:10px;align-items:center;padding:12px 14px;text-decoration:none;color:inherit;background:none;border:0;border-left:1px solid var(--line);font:inherit;text-align:left;cursor:pointer;min-height:60px;transition:background .2s}
 .atalhos>:first-child{border-left:0}
 .atalhos>*:hover,.atalhos>*:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent)}
@@ -341,7 +344,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .entrada .rv,.entrada~.sect.rv{animation:rv .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*110ms + 80ms)}
 .entrada~.list>*{animation:rv .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 760ms)}
 @keyframes rv{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-@media(max-width:720px){.hero{grid-template-columns:1fr}.d20wrap{max-width:200px;order:-1}.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}.atalhos small{display:none}.cta .btn{flex:1;padding:0 12px;white-space:nowrap}}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.d20wrap{max-width:200px;order:-1}.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}@media(max-width:460px){.atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}.atalhos>:nth-child(3){border-left:0}.atalhos>:nth-child(n+3){border-top:1px solid var(--line)}}.atalhos small{display:none}.cta .btn{flex:1;padding:0 12px;white-space:nowrap}}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:20px 0}
 .fc{text-align:left;cursor:pointer;display:grid;gap:6px;position:relative;border-left:5px solid var(--acc)}
 .fc h3{font-size:21px}
@@ -361,6 +364,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
  <a href="#sessao"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessão</b><small>Jogue com a mesa</small></span></a>
  <a href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Crie homebrew</small></span></a>
  <button data-a="importar"><span class="ic" aria-hidden="true">⇪</span><span><b>Importar</b><small>Abrir arquivo</small></span></button>
+ <a href="#novidades" id="novAt"><span class="ic" aria-hidden="true">✨</span><span><b>Novidades</b><small>O que mudou</small></span></a>
 </nav>
 </div>
 <div class="d20wrap rv" style="--d:2" id="d20wrap">
@@ -491,6 +495,7 @@ button.stat{width:100%}
 <main id="v-ficha" class="wrap" hidden></main>
 <main id="v-oficina" class="wrap" hidden></main>
 <main id="v-sessao" class="wrap" hidden></main>
+<main id="v-novidades" class="wrap nov" hidden></main>
 
 <style>
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;background:var(--acc);color:#fff;border:0;box-shadow:0 10px 24px rgb(0 0 0/.35);z-index:30;display:grid;place-items:center}
@@ -3839,7 +3844,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.18-l';let lgModo='entrar';
+const APP_VER='2026.12.18-m';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4275,7 +4280,7 @@ function compHTML(f){if(f.id===RO_ID)return'';
  return`<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta ficha. Eles podem olhar e rolar dados, mas não editam nada.</p>
  <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-a="compart" ${f.compartilhada?'checked':''} style="width:20px;min-height:20px"> Permitir visualização por link</label>
  ${f.compartilhada?`<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(f))}" aria-label="Link da ficha"><button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para parar de compartilhar: o link deixa de funcionar.</p>`:''}</div>`}
-async function verFicha(u,i){view='ficha';['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
+async function verFicha(u,i){view='ficha';['inicio','nova','ficha','oficina','sessao','novidades'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
  $('#v-ficha').innerHTML='<div class="info" style="margin-top:20px">Carregando ficha compartilhada…</div>';
  try{for(let k=0;k<40&&!SB;k++)await new Promise(r=>setTimeout(r,150));
   if(!SB){const N=window.NUVEM;if(!N||!N.url)throw new Error('sem banco');const lib=window.__supaMock||await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim())}
@@ -6153,7 +6158,7 @@ function sesDock(){let fab=$('#chatFab'),dock=$('#chatDock');const on=!!(SES&&SB
 document.addEventListener('submit',e=>{const f=e.target.closest('.chatf');if(!f)return;e.preventDefault();const i=f.querySelector('input');const t=i.value;i.value='';chatEnvia(t);i.focus()});
 async function verMembro(u){if(!SES||!SB){location.hash='sessao';return}
  const m=sesMembros.find(x=>x.user_id===u)||{};if(u===SBuser.id&&m.ficha_id&&fichas[m.ficha_id]){openFicha(m.ficha_id);return}
- view='ficha';['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
+ view='ficha';['inicio','nova','ficha','oficina','sessao','novidades'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
  $('#v-ficha').innerHTML='<div class="info" style="margin-top:20px">Carregando ficha…</div>';
  try{const r=await SB.rpc('ficha_da_sessao',{p_sessao:SES.id,p_user:u});if(r.error)throw r.error;const d=r.data;if(!d||d.deleted)throw 0;
   RO=true;RO_INFO={dono:m.nick||'',volta:'sessao'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
@@ -6169,11 +6174,11 @@ function route(){
  if(RO){RO=false;delete fichas[RO_ID];document.body.classList.remove('ro')}
  if(h.startsWith('mesa/')){verMembro(h.split('/')[1]);return}
  if(h.startsWith('sessao/')){sesCodIn=h.split('/')[1]||'';h='sessao'}
- view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina','sessao'].includes(h)?h:'inicio';
- ['inicio','nova','ficha','oficina','sessao'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
+ view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina','sessao','novidades'].includes(h)?h:'inicio';
+ ['inicio','nova','ficha','oficina','sessao','novidades'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
  if(view!=='ficha')aplicaTema(null);
  sesDock();mesaAplica();
- if(view==='inicio')renderHome();else if(view==='nova')renderWz();else if(view==='oficina')renderOficina();else if(view==='sessao')renderSessao();else renderFicha();if(view!=='sessao'&&FR.ab)frFecha(true);
+ if(view==='inicio')renderHome();else if(view==='nova')renderWz();else if(view==='oficina')renderOficina();else if(view==='sessao')renderSessao();else if(view==='novidades')renderNov();else renderFicha();if(view!=='sessao'&&FR.ab)frFecha(true);
  scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -8081,6 +8086,7 @@ const act={
  nada(){},
  sestopo(){MP.topoAb=!MP.topoAb;renderSessao()},
  veratualiza(b){b.disabled=true;b.textContent='Salvando…';const ids=Object.keys(fichas).filter(id=>tmr[id]);setTimeout(()=>location.reload(),ids.length&&Date.now()-lastEdit<5000?2600:300)},
+ novtenta(){renderNov()},
  verdepois(){VER.adia=Date.now()+30*60000;const b=$('#verBar');if(b)b.classList.remove('on')},
  undo(){const fn=undoFn;undoFn=null;clearTimeout(undoT);const el=$('#undoBar');if(el)el.classList.remove('on');if(fn)fn()},
  undofecha(){undoFn=null;clearTimeout(undoT);const el=$('#undoBar');if(el)el.classList.remove('on')},
@@ -8095,11 +8101,22 @@ function desfaz(msg,fn,ms,bt){let el=$('#undoBar');if(!el){el=document.createEle
  undoFn=fn;el.innerHTML=`<span>${msg}</span>${bt===''?'':`<button data-a="undo">${bt||'Desfazer'}</button>`}<button class="ux" data-a="undofecha" aria-label="Fechar">×</button>`;requestAnimationFrame(()=>el.classList.add('on'));clearTimeout(undoT);undoT=setTimeout(()=>{el.classList.remove('on');undoFn=null},ms||8000)}
 function toast2(msg){show({label:'Descanso',total:'✓',det:esc(msg)})}
 
+/* ---- novidades ----
+   novidades.json: a atualização mais nova vem primeiro; o teste do catálogo exige uma entrada para cada APP_VER */
+const NOV_T=[['novo','✨ Novo'],['melhor','⬆ Melhorias'],['corrigido','🔧 Correções']];let NOV=null;
+const novVisto=()=>{try{return localStorage.getItem('forja.nov')||''}catch(e){return''}};
+function novPonto(){const t=novVisto()<APP_VER;['#novBt','#novAt'].forEach(q=>{const e=$(q);if(e){e.classList.toggle('tem',t);e.setAttribute('aria-label',t?'Novidades do site (há novas)':'Novidades do site')}})}
+const novDia=d=>{const x=new Date(d+'T12:00:00');return isNaN(x)?'':x.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})};
+async function renderNov(){const el=$('#v-novidades'),cab='<section class="sum"><div><h1>Novidades</h1><div class="sub">O que mudou em cada atualização do site. Sua versão: '+APP_VER+'</div></div></section>',visto=novVisto();
+ if(!NOV){el.innerHTML=cab+'<p class="mute">Carregando…</p>';try{const q=await fetch('novidades.json?v='+APP_VER,{cache:'no-cache'});if(!q.ok)throw 0;const j=await q.json();if(!Array.isArray(j))throw 0;NOV=j}catch(e){if(view==='novidades')el.innerHTML=cab+'<p>Não foi possível carregar as novidades. Confira sua conexão.</p><button class="btn" data-a="novtenta">Tentar de novo</button>';return}if(view!=='novidades')return}
+ let dia='';el.innerHTML=cab+NOV.filter(x=>x&&x.v<=APP_VER).map((x,i)=>{const nova=visto&&x.v>visto,h=x.data!==dia?`<h2 class="dia">${esc(novDia(x.data))}</h2>`:'';dia=x.data;return h+`<details${i<3||nova?' open':''}><summary><b>${esc(x.titulo)}</b>${nova?'<span class="selo">Nova para você</span>':''}<small class="mute">${esc(x.v)}</small></summary><div class="corpo">${NOV_T.filter(([k])=>(x[k]||[]).length).map(([k,n])=>`<h3>${n}</h3><ul>${x[k].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}</div></details>`}).join('');
+ try{localStorage.setItem('forja.nov',APP_VER)}catch(e){}novPonto()}
+novPonto();
 /* ---- aviso de versão nova ----
    versao.json acompanha cada publicação; se for mais nova que esta página, oferece recarregar sem forçar */
 const VER={novo:'',adia:0,ult:0,outros:new Map()};
-async function verConfere(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VER.ult<60000)return;VER.ult=Date.now();let j;try{const q=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});if(!q.ok)return;j=await q.json()}catch(e){return}const v=String((j&&j.v)||'');if(v>APP_VER){VER.novo=v;verMostra()}}
-function verMostra(){if(!VER.novo||Date.now()<VER.adia)return;let b=$('#verBar');if(!b){b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');document.body.appendChild(b)}b.innerHTML=`<span><b>✨ Versão nova do site</b><br><small>${SES&&iniLigada()?'Você está em combate: pode atualizar no fim do seu turno.':'Atualize para jogar com a mesma versão da mesa.'}</small></span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;requestAnimationFrame(()=>b.classList.add('on'))}
+async function verConfere(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VER.ult<60000)return;VER.ult=Date.now();let j;try{const q=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});if(!q.ok)return;j=await q.json()}catch(e){return}const v=String((j&&j.v)||'');if(v>APP_VER){VER.novo=v;VER.tit=String(j.t||'').slice(0,80);verMostra()}}
+function verMostra(){if(!VER.novo||Date.now()<VER.adia)return;let b=$('#verBar');if(!b){b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');document.body.appendChild(b)}b.innerHTML=`<span><b>✨ Versão nova${VER.tit?': '+esc(VER.tit):' do site'}</b><br><small>${SES&&iniLigada()?'Você está em combate: pode atualizar no fim do seu turno.':'Atualize para jogar com a mesma versão da mesa.'}</small></span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;requestAnimationFrame(()=>b.classList.add('on'))}
 /* na mesa, cada app diz a sua versão; o mestre vê quem está com a página antiga */
 const verDiz=()=>{if(SES&&SBuser&&MP.ch)mpSend('ver',{u:SBuser.id,v:APP_VER})};
 function verOuve(p){if(!p||!p.u)return;const v=String(p.v||'').slice(0,20),novo=VER.outros.get(p.u)!==v;VER.outros.set(p.u,v);if(v>APP_VER){VER.ult=0;verConfere()}if(novo&&SES&&view==='sessao'&&sesAba==='mesa')renderSessao(true)}

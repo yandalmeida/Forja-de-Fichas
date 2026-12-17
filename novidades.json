@@ -1,0 +1,230 @@
+[
+ {
+  "v": "2026.12.18-m",
+  "data": "2026-12-17",
+  "titulo": "Página de novidades",
+  "novo": [
+   "Esta página: tudo o que mudou em cada atualização. O botão ✨ no topo ganha um ponto quando há algo que você ainda não viu."
+  ],
+  "melhor": [
+   "O aviso de versão nova agora diz qual é a novidade principal."
+  ]
+ },
+ {
+  "v": "2026.12.18-l",
+  "data": "2026-12-17",
+  "titulo": "Contramágica e proteger aliados",
+  "novo": [
+   "Contramágica: quando alguém conjura em combate, quem pode interromper recebe a pergunta na hora. Segue a regra 2014 ou 2024 da ficha.",
+   "Reações que protegem um aliado antes de o dano entrar: Interceptação, Proteção, Clarão Protetor, Palavras Cortantes, Proteção Projetada, Aura do Guardião e outras.",
+   "Magias dos monstros com um toque, com CD, dano e usos por dia.",
+   "Escudo Arcano na reação dos monstros."
+  ],
+  "melhor": [
+   "Espaços de magia e usos gastos aparecem na hora para o resto da mesa."
+  ]
+ },
+ {
+  "v": "2026.12.18-k",
+  "data": "2026-12-17",
+  "titulo": "Aviso de versão nova",
+  "novo": [
+   "Um aviso aparece quando o site é atualizado com a sua página aberta. Você escolhe a hora de recarregar.",
+   "O mestre vê quem está com a página antiga aberta."
+  ]
+ },
+ {
+  "v": "2026.12.18-j",
+  "data": "2026-12-17",
+  "titulo": "Resistências e imunidades no dano",
+  "novo": [
+   "Resistência, imunidade e vulnerabilidade entram sozinhas no dano: espécie, classe, talentos, itens, magias e monstros.",
+   "Painel 🛡 Defesas contra dano na aba Combate, para ligar, desligar e criar defesas.",
+   "Ataques de monstro com dois tipos de dano, cada um calculado em separado."
+  ]
+ },
+ {
+  "v": "2026.12.18-i",
+  "data": "2026-12-17",
+  "titulo": "Revisão do combate automático",
+  "novo": [
+   "Ataque rápido para tokens sem ficha de monstro.",
+   "O mestre pode rolar por um jogador ausente.",
+   "O dano que ficou para trás continua no painel até ser aplicado ou o turno virar."
+  ],
+  "melhor": [
+   "O app confere alvo e alcance antes de gastar a ação ou o espaço.",
+   "Cura e dano automático já vão para os alvos marcados."
+  ],
+  "corrigido": [
+   "Tirar alguém da iniciativa não faz mais a mesa perder a vez.",
+   "O mesmo dano não pode mais ser aplicado duas vezes."
+  ]
+ },
+ {
+  "v": "2026.12.18-h",
+  "data": "2026-12-17",
+  "titulo": "Desfazer do mestre",
+  "novo": [
+   "O mestre pode desfazer e refazer dano, cura, condições, movimento e virada de turno, com histórico. No computador, use Ctrl+Z."
+  ]
+ },
+ {
+  "v": "2026.12.18-g",
+  "data": "2026-12-16",
+  "titulo": "Mesa mais sincronizada",
+  "melhor": [
+   "Quando duas pessoas mexem no mesmo token, uma mudança não apaga mais a outra.",
+   "Perder a concentração encerra os efeitos na hora."
+  ],
+  "corrigido": [
+   "Tokens não voltam mais para a posição antiga por um instante."
+  ]
+ },
+ {
+  "v": "2026.12.18-f",
+  "data": "2026-12-16",
+  "titulo": "Habilidades nos itens",
+  "novo": [
+   "Itens podem ter habilidades próprias, com usos, tipo de ação e recuperação.",
+   "Itens podem dar bônus de ataque mágico e de CD para uma classe específica."
+  ]
+ },
+ {
+  "v": "2026.12.18-e",
+  "data": "2026-12-16",
+  "titulo": "Descrições longas de itens",
+  "melhor": [
+   "A descrição do item ganhou linha própria e um “Ler mais” quando é grande."
+  ]
+ },
+ {
+  "v": "2026.12.18-d",
+  "data": "2026-12-16",
+  "titulo": "Iniciativa pelo token",
+  "novo": [
+   "Entre ou saia da iniciativa pelo menu do seu token."
+  ]
+ },
+ {
+  "v": "2026.12.18-c",
+  "data": "2026-12-16",
+  "titulo": "Tamanho de token livre",
+  "novo": [
+   "Tamanho personalizado de token: mestre e jogador podem digitar qualquer valor em quadrados."
+  ]
+ },
+ {
+  "v": "2026.12.18-b",
+  "data": "2026-12-16",
+  "titulo": "Remover e copiar características",
+  "novo": [
+   "Remova, restaure e copie características de espécie, classe e subclasse. Ao remover, o contador e o bônus dela também saem."
+  ]
+ },
+ {
+  "v": "2026.12.18-a",
+  "data": "2026-12-16",
+  "titulo": "Painel de combate reorganizado",
+  "melhor": [
+   "O botão principal fica sempre à vista, o celular ganhou abas e os ajustes foram para uma engrenagem."
+  ]
+ },
+ {
+  "v": "2026.12.17-z",
+  "data": "2026-12-16",
+  "titulo": "Editar características",
+  "novo": [
+   "Edite ou adicione características de espécie, classe e subclasse: nome, texto e quantidade de usos."
+  ]
+ },
+ {
+  "v": "2026.12.17-y",
+  "data": "2026-12-16",
+  "titulo": "Munição",
+  "novo": [
+   "Ligue a munição à arma: cada ataque gasta uma, e o app avisa quando está acabando.",
+   "Recupere metade da munição gasta depois da luta, pela regra do livro."
+  ]
+ },
+ {
+  "v": "2026.12.17-x",
+  "data": "2026-12-16",
+  "titulo": "Reações de defesa",
+  "novo": [
+   "Antes de o dano entrar, o app oferece Escudo Arcano, Esquiva Sobrenatural, Aparar e outras reações."
+  ]
+ },
+ {
+  "v": "2026.12.17-w",
+  "data": "2026-12-16",
+  "titulo": "Jogador contra jogador",
+  "novo": [
+   "Ataque de oportunidade também em combates entre jogadores.",
+   "Arma modelo: crie uma arma a partir de uma arma base."
+  ],
+  "corrigido": [
+   "O token não cobre mais a barra de vida."
+  ]
+ },
+ {
+  "v": "2026.12.17-v",
+  "data": "2026-12-16",
+  "titulo": "Áreas de magia no mapa",
+  "novo": [
+   "Áreas de magia agem em quem entra, começa ou termina o turno nelas, e somem quando a magia acaba.",
+   "Terreno difícil e áreas criadas pelo mestre."
+  ]
+ },
+ {
+  "v": "2026.12.17-u",
+  "data": "2026-12-16",
+  "titulo": "Alcance, cobertura e testes contra a morte",
+  "novo": [
+   "Testes contra a morte no começo do turno.",
+   "Alcance da arma e cobertura entram no ataque.",
+   "Dados extras de efeitos, como Bênção, entram nas rolagens.",
+   "Talento Sentinela."
+  ]
+ },
+ {
+  "v": "2026.12.17-t",
+  "data": "2026-12-16",
+  "titulo": "Ataque de oportunidade",
+  "novo": [
+   "Ataques de oportunidade avisados e resolvidos pelo app.",
+   "Recarga de habilidades e ações lendárias dos monstros."
+  ]
+ },
+ {
+  "v": "2026.12.17-s",
+  "data": "2026-12-16",
+  "titulo": "Limites de ações e movimento",
+  "novo": [
+   "O app limita ações e movimento por turno. O mestre pode liberar.",
+   "O número de ataques é lido da ficha."
+  ],
+  "melhor": [
+   "Botões mais visíveis no modo imersivo."
+  ]
+ },
+ {
+  "v": "2026.12.17-r",
+  "data": "2026-12-16",
+  "titulo": "Mesa mais protegida",
+  "melhor": [
+   "Só quem está na mesa recebe o que acontece nela.",
+   "Quem o mestre remove só volta se ele liberar."
+  ]
+ },
+ {
+  "v": "2026.12.17-q",
+  "data": "2026-12-16",
+  "titulo": "Combate automático",
+  "novo": [
+   "Contagem de ação, ação bônus e reação.",
+   "Vantagem e desvantagem automáticas pelas condições.",
+   "Efeitos com duração, que agem na virada do turno e acabam sozinhos."
+  ]
+ }
+]
