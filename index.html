@@ -3790,7 +3790,7 @@ function push(id){
  busy[id]=1;
  Promise.resolve(remote.db.doc(remote.base+'/'+id).set(clone(fichas[id]))).then(()=>{remoteAt[id]=fichas[id]&&fichas[id].updatedAt;setSync('nuvem')}).catch(()=>setSync('erro')).finally(()=>{busy[id]=0;if(pend[id]){pend[id]=0;push(id)}});
 }
-function save(f){if(RO&&f.id===RO_ID)return;try{if(SES&&SBuser){const m=sesMembros.find(x=>x.user_id===SBuser.id);if(m&&m.ficha_id===f.id){clearTimeout(save._pv);save._pv=setTimeout(()=>{try{mpSend('pvf',{u:SBuser.id,a:+f.pv.atual||0,t:+f.pv.temp||0,ta:f.tfAtiva||null});if(view==='sessao'&&sesAba==='mapa')mpToksRender()}catch(e){}},200)}}}catch(e){}if(ME){if(!f.dono)f.dono=ME;delete f.semConta}else if(!f.dono)f.semConta=1;f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700)}
+function save(f){if(RO&&f.id===RO_ID)return;try{if(SES&&SBuser){const m=sesMembros.find(x=>x.user_id===SBuser.id);if(m&&m.ficha_id===f.id){clearTimeout(save._pv);save._pv=setTimeout(()=>{try{mpSend('pvf',{u:SBuser.id,a:+f.pv.atual||0,t:+f.pv.temp||0,ta:f.tfAtiva||null,c:f.conc||''});if(view==='sessao'&&sesAba==='mapa')mpToksRender()}catch(e){}},200)}}}catch(e){}if(ME){if(!f.dono)f.dono=ME;delete f.semConta}else if(!f.dono)f.semConta=1;f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700);if(SES)concMudou(f)}
 (async()=>{
  try{
   if(!window.claude||!claude.use){setSync('local');return}
@@ -3836,7 +3836,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.18-f';let lgModo='entrar';
+const APP_VER='2026.12.18-g';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4492,8 +4492,11 @@ async function sesPuxaRol(ini){if(!SES)return;const q=SB.from('sessao_rolagens')
  L.forEach(x=>{sesLast=Math.max(sesLast,+x.id);sesRol.unshift(x)});sesRol=sesRol.slice(0,80);
  if(!ini){const out=L.filter(x=>x.user_id!==SBuser.id);if(out.length&&view!=='sessao')sesAviso(out[out.length-1])}
  if(view==='sessao')renderSessao(true)}
+const PVR=new Map();function pvfAplica(f,p){f.pv={...(f.pv||{}),atual:+p.a||0,temp:+p.t||0};if(p.ta)f.tfAtiva=p.ta;else delete f.tfAtiva;if(p.c!==undefined)f.conc=p.c}
 async function sesPuxaMembros(){if(!SES)return;sesTM=Date.now();let r;try{r=await SB.rpc('membros_sessao',{p_sessao:SES.id})}catch(e){return}if(!r||r.error||!SES)return;
  const L=Array.isArray(r.data)?r.data:[];if(!L.some(m=>m.user_id===SBuser.id)){const n=SES.nome;sesFechaLocal();sesAvisoTxt('A sessão “'+n+'” foi encerrada ou você saiu dela.');if(view==='sessao')renderSessao();return}
+ /* a ficha do banco pode ser mais velha que o último aviso de PV e concentração */
+ L.forEach(m=>{const x=PVR.get(m.user_id);if(x&&m.ficha&&Date.now()-x.t<4000){pvfAplica(m.ficha,x.p);delete mpFC[m.user_id]}});
  sesMembros=L;if(view==='sessao')renderSessao(true)}
 function sesPublica(r){if(!SES||!SBuser||RO)return;const f=view==='ficha'&&F()?F():null,mf=(sesMembros.find(m=>m.user_id===SBuser.id)||{}).ficha_id,pn=f?f.nome:(fichas[mf]&&fichas[mf].nome)||'';
  const det=String(r.det||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,300);
@@ -4648,20 +4651,20 @@ const mpTransf=t=>{const i=mpInfo(t);return!!(SES&&(SES.souMestre||!t.membro||po
 async function mpSub(){mpUnsub();if(!SES||!SB||!SB.channel)return;const sid=SES.id;try{if(SB.realtime&&SB.realtime.setAuth)await SB.realtime.setAuth()}catch(e){}if(!SES||SES.id!==sid||MP.ch)return;try{const ch=SB.channel('mesa-'+SES.id,{config:{private:true,broadcast:{self:false}}});
  ch.on('postgres_changes',{event:'*',schema:'public',table:'sessao_tokens',filter:'sessao=eq.'+SES.id},p=>{
    if(p.eventType==='DELETE'){const id=(p.old||{}).id;if(id){MP.toks.delete(id);if(MP.sel===id)MP.sel=null}}
-   else{const t={...(p.new||{})};if(!t.id)return;if('img' in t){MP.imgs[t.id]=t.img||'';delete t.img}if('img2' in t){MP.imgs2[t.id]=t.img2||'';delete t.img2}if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,tokJunta(t))}
+   else{const t={...(p.new||{})};if(!t.id)return;if('img' in t){MP.imgs[t.id]=t.img||'';delete t.img}if('img2' in t){MP.imgs2[t.id]=t.img2||'';delete t.img2}tokRecebe(t)}
    mpToksRender()})
-  .on('broadcast',{event:'mv'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t||(MP.drag&&MP.drag.id===p.id))return;t.x=p.x;t.y=p.y;mpTokPos(t);if(zonas().some(o=>o.dados.z.em&&o.dados.z.src===t.id))mpObjsRender()})
+  .on('broadcast',{event:'mv'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t||(MP.drag&&MP.drag.id===p.id))return;t.x=p.x;t.y=p.y;tovMarca(p.id,'c',{x:p.x,y:p.y},false);mpTokPos(t);if(zonas().some(o=>o.dados.z.em&&o.dados.z.src===t.id))mpObjsRender()})
   .on('broadcast',{event:'rg'},({payload:p})=>{if(!p)return;MP.rgOut[p.u]=(p.pts||p.a)&&p.b?p:null;mpReguaRender()})
   .on('broadcast',{event:'mapa'},()=>{MP.lastMeta=0;mpCarregaMeta()})
-  .on('postgres_changes',{event:'*',schema:'public',table:'sessao_objs',filter:'sessao=eq.'+SES.id},p=>{if(p.eventType==='DELETE'){const id=(p.old||{}).id;if(id){moMata(id);MO.m.delete(id)}}else if(p.new&&p.new.id&&!moMorto(p.new.id))MO.m.set(p.new.id,p.new);moRender()})
-  .on('broadcast',{event:'obj'},({payload:p})=>{if(p&&p.o&&p.o.id&&!moMorto(p.o.id)){MO.m.set(p.o.id,p.o);moRender()}})
-  .on('broadcast',{event:'objdel'},({payload:p})=>{if(p&&p.id){moMata(p.id);MO.m.delete(p.id);moRender()}})
+  .on('postgres_changes',{event:'*',schema:'public',table:'sessao_objs',filter:'sessao=eq.'+SES.id},p=>{if(p.eventType==='DELETE'){const id=(p.old||{}).id;if(id){moMata(id);MO.m.delete(id)}}else if(p.new&&p.new.id&&!moMorto(p.new.id))moRecebe(p.new);moRender()})
+  .on('broadcast',{event:'obj'},({payload:p})=>{if(p&&p.o&&p.o.id&&!moMorto(p.o.id)){MO.m.set(p.o.id,p.o);movMarca(p.o.id,false);moRender()}})
+  .on('broadcast',{event:'objdel'},({payload:p})=>{if(p&&p.id){moMata(p.id);MOV.delete(p.id);MO.m.delete(p.id);moRender()}})
   .on('broadcast',{event:'ping'},({payload:p})=>{if(p)mpPingFx(p)})
   .on('broadcast',{event:'alvo'},({payload:p})=>{if(p&&p.u){MP.alvosOut[p.u]=p;mpToksRender()}})
   .on('broadcast',{event:'fxa'},({payload:p})=>{if(p)fxPlay(p,true)})
   .on('broadcast',{event:'fx'},({payload:p})=>{if(p)mpFloat(p.tok,p.txt,p.cor)})
   .on('broadcast',{event:'fog'},({payload:p})=>{if(p&&typeof p.s==='string'){mpFogLe(p.s);mpFogRender();mpToksRender()}})
-  .on('broadcast',{event:'abate'},({payload:p})=>abateRecebe(p)).on('broadcast',{event:'pvf'},({payload:p})=>{const m=p&&sesMembros.find(x=>x.user_id===p.u);if(!m||!m.ficha)return;m.ficha.pv={...(m.ficha.pv||{}),atual:+p.a||0,temp:+p.t||0};if(p.ta)m.ficha.tfAtiva=p.ta;else delete m.ficha.tfAtiva;m.ficha.updatedAt=Date.now();mpToksRender()}).on('broadcast',{event:'dd'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t)return;t.dados=p.d||{};if(p.i2!==undefined)MP.imgs2[t.id]=p.i2;if(p.i1!==undefined)MP.imgs[t.id]=p.i1;mpToksRender()})
+  .on('broadcast',{event:'abate'},({payload:p})=>abateRecebe(p)).on('broadcast',{event:'pvf'},({payload:p})=>{const m=p&&sesMembros.find(x=>x.user_id===p.u);if(!m||!m.ficha)return;pvfAplica(m.ficha,p);PVR.set(p.u,{p,t:Date.now()});m.ficha.updatedAt=Date.now();mpToksRender()}).on('broadcast',{event:'dd'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t)return;if(p.p||p.rm){const q={...(p.p||{})};(p.rm||[]).forEach(k=>q[k]=undefined);tokPatch(t,q);tovMarca(p.id,'d',q,false)}else if(p.i1===undefined)t.dados=p.d||{};if(p.i2!==undefined)MP.imgs2[t.id]=p.i2;if(p.i1!==undefined)MP.imgs[t.id]=p.i1;mpToksRender()})
   ;MP.ch=ch;ch.subscribe(st=>{if(MP.ch===ch)MP.rt=st==='SUBSCRIBED'});}catch(e){MP.ch=null;MP.rt=false}}
 function mpUnsub(){if(MP.ch){try{SB.removeChannel(MP.ch)}catch(e){}}MP.ch=null;MP.rt=false}
 function mpSend(ev,p){if(MP.ch&&MP.rt){try{MP.ch.send({type:'broadcast',event:ev,payload:p})}catch(e){}}}
@@ -4674,7 +4677,7 @@ async function mpCarregaMeta(){if(!SES||MP.off)return;if(MP.gradeAb&&SES.souMest
  const fg=d.fog;delete d.fog;MP.meta={...d,grade:{...MP_DEF.grade,...(d.grade||{})}};if(!(MP.fogAb&&SES.souMestre))mpFogLe(fg||'');mpRender()}
 async function mpCarregaToks(){if(!SES||MP.off)return;let r;const q=()=>SB.from('sessao_tokens').select('id,sessao,dono,membro,nome,cor,x,y,tam,oculto'+(MP.v2===false?'':',dados')).eq('sessao',SES.id);try{r=await q();if(r&&r.error&&MP.v2!==false&&/dados|column/i.test(r.error.message||'')&&!/relation/i.test(r.error.message||'')){MP.v2=false;r=await q()}else if(r&&!r.error)MP.v2=MP.v2===false?false:true}catch(e){return}
  MP.lastPoll=Date.now();if(!SES)return;if(r.error){if(mpErrTab(r.error)){MP.off=true;if(view==='sessao'&&sesAba==='mapa')renderSessao()}return}
- const vis=new Set();(r.data||[]).forEach(t=>{vis.add(t.id);if(MP.drag&&MP.drag.id===t.id)return;MP.toks.set(t.id,tokJunta(t))});
+ const vis=new Set();(r.data||[]).forEach(t=>{vis.add(t.id);tokRecebe(t)});
  [...MP.toks.keys()].forEach(id=>{if(!vis.has(id)){MP.toks.delete(id);if(MP.sel===id)MP.sel=null}});
  const falta=[...MP.toks.values()].filter(t=>!(t.id in MP.imgs)).map(t=>t.id);
  if(falta.length){try{const ri=await SB.from('sessao_tokens').select('id,img'+(MP.v2===false?'':',img2')).in('id',falta);(ri.data||[]).forEach(x=>{MP.imgs[x.id]=x.img||'';if('img2' in x)MP.imgs2[x.id]=x.img2||''})}catch(e){}}
@@ -4880,7 +4883,7 @@ async function mpDragFim(cancel){const d=MP.drag;MP.drag=null;movCaixa(null);if(
  if(!d.moved){if(alvoDuplo(t.id))return;MP.sel=MP.sel===t.id?null:t.id;mpToksRender();return}
  if(cancel){t.x=d.x0;t.y=d.y0;mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});return}
  t.x=Math.max(0,Math.min(mpW(),t.x));t.y=Math.max(0,Math.min(mpH(),t.y));mpSnap(t);const tg=tpDestino(t);if(!movConta(t,d.x0,d.y0))return;zonaAndou(t,d.x0,d.y0);if(tg){t.x=tg.x;t.y=tg.y;mpSnap(t)}mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});if(tg){mpFloat(t.id,'🌀 '+(tg.n||'Teleporte'),'#a855f7');mpSend('fx',{tok:t.id,txt:'🌀 '+(tg.n||'Teleporte'),cor:'#a855f7'});if(MP.sel===t.id)mpSelRender()}
- const r=await SB.from('sessao_tokens').update({x:t.x,y:t.y,atualizado:new Date().toISOString()}).eq('id',t.id);if(r&&r.error){sesAvisoTxt('Não foi possível mover o token: '+r.error.message);mpCarregaToks()}}
+ const r=await tokCols(t.id,{x:t.x,y:t.y,atualizado:new Date().toISOString()});if(r&&r.error){sesAvisoTxt('Não foi possível mover o token: '+r.error.message);mpCarregaToks()}}
 
 /* ---- névoa (fog of war) ---- */
 function mpFogGeo(){const c=mpCel(),g=mpG(),w=mpW(),h=mpH();let x0=((+g.ox||0)%c+c)%c,y0=((+g.oy||0)%c+c)%c;if(x0>0)x0-=c;if(y0>0)y0-=c;return{c,x0,y0,cols:Math.ceil((w-x0)/c),rows:Math.ceil((h-y0)/c)}}
@@ -4911,10 +4914,32 @@ function mpFogBoxHTML(){const F=MP.fog,f=MP.fogFer;return`<div class="card" styl
  <p class="mute" style="font-size:13px;margin:8px 0 0">Com a névoa aberta, arrastar no mapa pinta a névoa em vez de mover a visão. Você vê a névoa transparente; os jogadores veem preto, e tokens dentro dela somem para eles. Salva sozinho.</p></div>`}
 async function mpTrocaImg(tk,u){MP.imgs[tk.id]=u||'';mpToksRender();mpSend('dd',{id:tk.id,d:tk.dados||{},i1:u||''});const r=await SB.from('sessao_tokens').update({img:u||null}).eq('id',tk.id);if(r&&r.error)sesAvisoTxt('Não foi possível trocar a imagem: '+r.error.message)}
 /* depois de uma gravação minha, ignora por instantes as cópias antigas que ainda chegam do banco */
-const tokFresco=id=>{const x=MP.dt&&MP.dt[id];return!!x&&(x.n>0||Date.now()-x.t<1500)};
-const tokJunta=t=>{const a=MP.toks.get(t.id)||{},o={...a,...t};if(a.dados&&tokFresco(t.id))o.dados=a.dados;return o};
-async function mpDadosSalva(t,patch,extra){{const T=MP.dt=MP.dt||{},x=T[t.id]=T[t.id]||{n:0,t:0};x.n++;x.t=Date.now()}t.dados={...(t.dados||{}),...patch};Object.keys(patch).forEach(k=>{if(patch[k]===undefined)delete t.dados[k]});mpToksRender();setTimeout(()=>{MP.selH='';mpSelRender()},0);mpSend('dd',{id:t.id,d:t.dados,...(extra||{})});
- MP.dq=MP.dq||{};const r=await(MP.dq[t.id]=(MP.dq[t.id]||Promise.resolve()).catch(()=>{}).then(()=>SB.from('sessao_tokens').update({dados:t.dados,...(extra&&extra.i2!==undefined?{img2:extra.i2}:{})}).eq('id',t.id)).finally(()=>{const x=MP.dt[t.id];x.n=Math.max(0,x.n-1);x.t=Date.now()}));if(r&&r.error)sesAvisoTxt(/dados|img2|column/i.test(r.error.message||'')?'Rode o arquivo supabase_mapa2.sql no Supabase para usar PV, condições e formas nos tokens.':'Não foi possível salvar o token: '+r.error.message)}
+/* ---- sincronia dos tokens ----
+   TOV guarda, por um instante, o que acabou de mudar (aqui ou por aviso de outra pessoa). O eco do banco pode ser mais velho que isso e não pode desfazer.
+   c = colunas (x, y, tam…), d = chaves de dados; n = gravações em andamento, t = hora da última mudança */
+const TOV=new Map(),TOV_MS=1500;
+const tovDe=id=>{let o=TOV.get(id);if(!o)TOV.set(id,o={c:{},d:{}});return o};
+const tovVale=e=>!!e&&(e.n>0||Date.now()-e.t<TOV_MS);
+function tovMarca(id,g,obj,meu){const o=tovDe(id)[g];for(const k in obj){const e=o[k]=o[k]||{n:0};e.v=obj[k];e.t=Date.now();if(meu)e.n++}}
+function tovSolta(id,g,ks){const o=tovDe(id)[g];ks.forEach(k=>{const e=o[k];if(e){e.n=Math.max(0,e.n-1);e.t=Date.now()}})}
+let tovT=0;const tovConfere=()=>{clearTimeout(tovT);tovT=setTimeout(()=>{if(SES&&!MP.off)mpCarregaToks()},TOV_MS+300)};
+const igualJ=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+/* junta uma linha do banco no token, sempre no mesmo objeto, para ninguém ficar com uma cópia velha na mão */
+function tokRecebe(row){const a=MP.toks.get(row.id)||{},O=TOV.get(row.id),arr=MP.drag&&MP.drag.id===row.id;let dif=false;
+ for(const k in row){if(k==='dados')continue;const e=O&&O.c[k];if(arr&&(k==='x'||k==='y'))continue;if(tovVale(e)){if(e.v!==row[k])dif=true;continue}a[k]=row[k]}
+ if(row.dados!==undefined){const d={...(row.dados||{})};if(O)for(const k in O.d){const e=O.d[k];if(!tovVale(e))continue;if(!igualJ(e.v,d[k]))dif=true;if(e.v===undefined)delete d[k];else d[k]=e.v}a.dados=d}
+ MP.toks.set(row.id,a);if(dif)tovConfere();return a}
+/* grava colunas do token (posição, tamanho, oculto…) */
+async function tokCols(id,cols){const ks=Object.keys(cols);tovMarca(id,'c',cols,true);try{return await SB.from('sessao_tokens').update(cols).eq('id',id)}finally{tovSolta(id,'c',ks)}}
+/* aplica só as chaves mudadas; undefined apaga */
+function tokPatch(t,p){const d={...(t.dados||{})};for(const k in p){if(p[k]===undefined)delete d[k];else d[k]=p[k]}t.dados=d}
+/* grava só as chaves mudadas: com a função token_dados no banco, duas pessoas mudando o mesmo token não se apagam. Sem ela, grava o conjunto todo, como antes */
+async function tokGravaDados(t,patch,extra){const q=c=>SB.from('sessao_tokens').update(c).eq('id',t.id),i2=extra&&extra.i2!==undefined?{img2:extra.i2}:null;
+ if(!MP.semRpc){const p={},rm=[];for(const k in patch){if(patch[k]===undefined)rm.push(k);else p[k]=patch[k]}const r=await SB.rpc('token_dados',{p_id:t.id,p_patch:p,p_tira:rm});if(!r.error)return i2?q(i2):r;if(!/token_dados|PGRST202|schema cache/i.test((r.error.code||'')+' '+(r.error.message||'')))return r;MP.semRpc=true}
+ return q({dados:t.dados,...(i2||{})})}
+async function mpDadosSalva(t,patch,extra){const id=t.id,ks=Object.keys(patch),vivo=MP.toks.get(id);tokPatch(t,patch);if(vivo&&vivo!==t)tokPatch(vivo,patch);tovMarca(id,'d',patch,true);
+ mpToksRender();setTimeout(()=>{MP.selH='';mpSelRender()},0);{const p={},rm=[];ks.forEach(k=>patch[k]===undefined?rm.push(k):p[k]=patch[k]);mpSend('dd',{id,p,rm,d:(vivo||t).dados,...(extra||{})})}
+ MP.dq=MP.dq||{};const r=await(MP.dq[id]=(MP.dq[id]||Promise.resolve()).catch(()=>{}).then(()=>tokGravaDados(MP.toks.get(id)||t,patch,extra)).finally(()=>tovSolta(id,'d',ks)));if(r&&r.error)sesAvisoTxt(/dados|img2|column/i.test(r.error.message||'')?'Rode o arquivo supabase_mapa2.sql no Supabase para usar PV, condições e formas nos tokens.':'Não foi possível salvar o token: '+r.error.message)}
 function mpImersivo(on){if(!!MP.cheio===!!on)return;MP.cheio=!!on;const w=$('#mapaWrap');if(w)w.classList.toggle('mpcheio',MP.cheio);document.body.classList.toggle('semrolar',MP.cheio);document.body.classList.toggle('imersivo',MP.cheio);
  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>{MP.fsApi=true}).catch(()=>{});else if(!on&&document.fullscreenElement&&MP.fsApi){MP.fsApi=false;document.exitFullscreen().catch(()=>{})}}catch(e){}
  renderSessaoBar();MP.vw.ok=false;setTimeout(mpFit,60);setTimeout(mpFit,400)}
@@ -4926,15 +4951,19 @@ document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace
 /* ---- objetos da mesa (sessao_objs): iniciativa, áreas... ---- */
 async function moCarrega(){if(!SES||MO.off||MO.busy)return;MO.busy=true;let r;try{r=await SB.from('sessao_objs').select('id,sessao,tipo,dono,oculto,dados').eq('sessao',SES.id)}catch(e){MO.busy=false;return}MO.busy=false;MO.last=Date.now();if(!SES)return;
  if(r.error){if(/sessao_objs|relation|does not exist|schema cache/i.test(r.error.message||'')){MO.off=true;moRender()}return}
- const vis=new Set();(r.data||[]).forEach(o=>{if(moMorto(o.id))return;vis.add(o.id);MO.m.set(o.id,o)});[...MO.m.keys()].forEach(id=>{if(!vis.has(id))MO.m.delete(id)});moRender()}
+ const vis=new Set();(r.data||[]).forEach(o=>{if(moMorto(o.id))return;vis.add(o.id);moRecebe(o)});[...MO.m.keys()].forEach(id=>{if(!vis.has(id)&&!movVale(id))MO.m.delete(id)});moRender()}
 function moTick(){if(!SES||MO.off)return;reacMostra();concVigia();if(Date.now()-MO.last>(MP.rt?15000:5000))moCarrega()}
 function moRender(){MO.ver=(MO.ver||0)+1;danoProcessa();svProcessa();efSvProcessa();zonaSvProcessa();svRender();mpObjsRender();iniFimProcessa();condProcessa();iniRender();sqChecaNovo();somAplica();climaAplica();relAtualiza();if(view==='sessao'&&sesAba==='mapa')mpToksRender();iniAnuncia();cbAnuncia()}
 function moErro(e){if(/sessao_objs|relation|does not exist|schema cache/i.test((e&&e.message)||'')){MO.off=true;sesAvisoTxt('Rode o arquivo supabase_mesa2.sql no Supabase para usar iniciativa, áreas e os outros recursos novos da mesa.');moRender()}else sesAvisoTxt('Não foi possível salvar: '+((e&&e.message)||e))}
-async function moSalva(o){if(MO.off){moErro({message:'sessao_objs'});return false}const ex=MO.m.has(o.id);o.sessao=SES.id;o.dono=o.dono||SBuser.id;MO.m.set(o.id,o);moRender();if(!o.oculto)mpSend('obj',{o});
- const r=ex?await SB.from('sessao_objs').update({dados:o.dados,oculto:!!o.oculto,atualizado:new Date().toISOString()}).eq('id',o.id):await SB.from('sessao_objs').insert({id:o.id,sessao:SES.id,tipo:o.tipo,dono:o.dono,oculto:!!o.oculto,dados:o.dados});
+/* mesmo cuidado com os objetos: o eco atrasado do que eu acabei de gravar não volta a versão antiga */
+const MOV=new Map(),movVale=id=>tovVale(MOV.get(id)),movMarca=(id,meu)=>{const e=MOV.get(id)||{n:0};e.t=Date.now();if(meu)e.n++;MOV.set(id,e)},movSolta=id=>{const e=MOV.get(id);if(e){e.n=Math.max(0,e.n-1);e.t=Date.now()}};
+let movT=0;const movConfere=()=>{clearTimeout(movT);movT=setTimeout(()=>{if(SES&&!MO.off)moCarrega()},TOV_MS+300)};
+function moRecebe(o){const a=MO.m.get(o.id);if(movVale(o.id)){if(!a||!igualJ(a.dados,o.dados)||!!a.oculto!==!!o.oculto)movConfere();if(a)return}MO.m.set(o.id,o)}
+async function moSalva(o){if(MO.off){moErro({message:'sessao_objs'});return false}const ex=MO.m.has(o.id);o.sessao=SES.id;o.dono=o.dono||SBuser.id;MO.m.set(o.id,o);movMarca(o.id,true);moRender();if(!o.oculto)mpSend('obj',{o});
+ let r;try{r=ex?await SB.from('sessao_objs').update({dados:o.dados,oculto:!!o.oculto,atualizado:new Date().toISOString()}).eq('id',o.id):await SB.from('sessao_objs').insert({id:o.id,sessao:SES.id,tipo:o.tipo,dono:o.dono,oculto:!!o.oculto,dados:o.dados})}finally{movSolta(o.id)}
  if(r&&r.error){moErro(r.error);return false}return true}
 const MORM=new Set(),moMorto=id=>MORM.has(id),moMata=id=>{if(/^(sv|cn|dn|fimt-)/.test(String(id))){MORM.add(id);if(MORM.size>800)MORM.delete(MORM.values().next().value)}};
-async function moApaga(ids){ids=[].concat(ids).filter(Boolean);if(!ids.length)return;ids.forEach(moMata);ids.forEach(id=>{MO.m.delete(id);mpSend('objdel',{id})});moRender();const r=await SB.from('sessao_objs').delete().in('id',ids);if(r&&r.error)moErro(r.error)}
+async function moApaga(ids){ids=[].concat(ids).filter(Boolean);if(!ids.length)return;ids.forEach(moMata);ids.forEach(id=>{MOV.delete(id);MO.m.delete(id);mpSend('objdel',{id})});moRender();const r=await SB.from('sessao_objs').delete().in('id',ids);if(r&&r.error)moErro(r.error)}
 const moPode=o=>!!(SES&&o&&(SES.souMestre||o.dono===SBuser.id));
 const nickMembro=u=>((sesMembros.find(m=>m.user_id===u)||{}).nick)||(SES&&SES.mestre===u?'Mestre':'Jogador');
 
@@ -5080,7 +5109,7 @@ function velDe(t){const i=mpInfo(t),c=t.membro?mpFicha(t.membro).c:null;let v=0;
  return{v,mot:''}}
 const movLim=t=>velDe(t).v*(1+(+ecoDe(t).dx||0));
 const movDist=(t,x0,y0)=>{const q=Math.max(Math.abs(t.x-x0),Math.abs(t.y-y0))/mpCel(),n=Math.abs(q-Math.round(q))<.12?Math.round(q):q;return(n+difExtra(t,x0,y0,t.x,t.y))*(+mpG().m||1.5)*(condDe(t).includes('caido')?2:1)};
-async function movGrava(t){mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});const r=await SB.from('sessao_tokens').update({x:t.x,y:t.y,atualizado:new Date().toISOString()}).eq('id',t.id);if(r&&r.error)sesAvisoTxt('Não foi possível mover: '+r.error.message)}
+async function movGrava(t){mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});const r=await tokCols(t.id,{x:t.x,y:t.y,atualizado:new Date().toISOString()});if(r&&r.error)sesAvisoTxt('Não foi possível mover: '+r.error.message)}
 /* até onde o token pode ser arrastado agora, em pixels (Infinity = sem limite) */
 function movRaio(t){if(!t||!limOn()||!ecoLig(t)||!iniVezTok(t)||(SES.souMestre&&t.membro&&t.membro!==SBuser.id))return Infinity;const q=Math.max(0,movLim(t)-(+ecoDe(t).mv||0))/(+mpG().m||1.5)/(condDe(t).includes('caido')?2:1);return(mpG().on&&snapOn()?Math.floor(q+.02):q)*mpCel()}
 function movCaixa(d,t){let b=$('#movBox');if(!d||!isFinite(d.r)){if(b)b.remove();return}const box=$('#mapaToks');if(!box)return;if(!b){b=document.createElement('div');b.id='movBox';b.className='movbox';box.prepend(b)}const R_=d.r+mpCel()*Math.max(1,+t.tam||1)/2;b.style.cssText=`left:${d.x0-R_}px;top:${d.y0-R_}px;width:${2*R_}px;height:${2*R_}px`}
@@ -5194,8 +5223,10 @@ function efSvProcessa(){if(!SES||!SES.souMestre||MO.off)return;MO.efsv=MO.efsv||
 /* concentração perdida encerra os efeitos ligados a ela */
 const CVI=new Set();
 /* o app de quem conjurou sabe na hora que a concentração mudou */
-const CSOLTA=new Set();
-function concMinha(){if(!SES||!MP.toks||!cbOn('efx'))return;const mt=aoeMeuTok(),f=mt&&minhaFicha();if(!f)return;for(const t of MP.toks.values()){const L=efsDe(t).filter(e=>e.conc&&e.mag&&e.src===mt.id&&e.mag!==f.conc&&!CSOLTA.has(e.id)&&Date.now()-(+e.ts||0)>1500);if(L.length){L.forEach(e=>CSOLTA.add(e.id));efTira(t.id,L.map(e=>e.id))}}}
+const CSOLTA=new Map();/* efeito que já mandei tirar; tenta de novo depois de 5 s se ainda estiver lá */
+function concMinha(){if(!SES||!MP.toks||!cbOn('efx'))return;const mt=aoeMeuTok(),f=mt&&minhaFicha();if(!f)return;for(const t of MP.toks.values()){const L=efsDe(t).filter(e=>e.conc&&e.mag&&e.src===mt.id&&e.mag!==f.conc&&!(Date.now()-(CSOLTA.get(e.id)||0)<5000)&&Date.now()-(+e.ts||0)>1500);if(L.length){L.forEach(e=>CSOLTA.set(e.id,Date.now()));efTira(t.id,L.map(e=>e.id))}}}
+/* chamada a cada gravação da ficha: se a concentração mudou, confere os efeitos na hora em vez de esperar o próximo ciclo */
+let CONCA=null;function concMudou(f){if(!SES||!f)return;const m=minhaFicha();if(!m||m.id!==f.id)return;const k=f.id+'|'+(f.conc||'');if(CONCA===k)return;CONCA=k;[60,1700].forEach(ms=>setTimeout(()=>{if(SES){concMinha();zonaVigia()}},ms))}
 function concVigia(){concMinha();zonaVigia();if(!SES||!SES.souMestre||!MP.toks||!MP.toks.size||!cbOn('efx'))return;for(const t of MP.toks.values()){const fora=efsDe(t).filter(e=>{if(!e.conc||!e.src)return false;const s=MP.toks.get(e.src),i=s&&mpInfo(s),viva=!!i&&(i.f?(!e.mag||i.f.conc===e.mag):i.cond.includes('concentrando'));if(viva){CVI.add(e.id);return false}return CVI.has(e.id)||Date.now()-(+e.ts||0)>90000});if(fora.length){efTira(t.id,fora.map(e=>e.id));sesAvisoTxt('🎯 Concentração encerrada: '+fora.map(e=>e.n).join(', ')+' acabou em '+mpInfo(t).nome+'.')}}}
 /* fim do combate: some o que durava até 1 minuto e limpa a economia */
 function efFimCombate(){if(!SES||!SES.souMestre||MP.v2===false)return;let n=0;{const Z=zonas().filter(o=>o.dados.z.rest!=null&&o.dados.z.rest<=10);n+=Z.length;if(Z.length)moApaga(Z.map(o=>o.id))}for(const t of MP.toks.values()){const c=efsDe(t).filter(e=>e.rest!=null&&e.rest<=10),eco=(t.dados||{}).eco;if(!c.length&&!eco)continue;n+=c.length;mpDadosSalva(t,{...(c.length?efTiraPat(t,c.map(e=>e.id)):{}),eco:undefined,...(muDe(t).le||muDe(t).leu?{mu:{...muDe(t),le:undefined,leu:undefined}}:{})})}return n}
@@ -5478,7 +5509,7 @@ function mselItens(){const T=[],O=[];MP.msel.forEach(k=>{const id=k.slice(3);if(
 function mselSnap(){const{T,O}=mselItens();return{T:T.filter(t=>mpPode(t)&&!(t.dados&&t.dados.trava)&&cbMove(t)).map(t=>({id:t.id,x:t.x,y:t.y})),O:O.filter(moPode).map(o=>({id:o.id,d:clone(o.dados)}))}}
 function mselMove(d,dx,dy){const n=clone(d);if(n.a)n.a={x:n.a.x+dx,y:n.a.y+dy};if(n.b)n.b={x:n.b.x+dx,y:n.b.y+dy};if(n.pts)n.pts=n.pts.map(([x,y])=>[x+dx,y+dy]);if(n.x!=null&&n.y!=null&&!n.pts){n.x+=dx;n.y+=dy}return n}
 function mselArrasta(dx,dy){const g=MP.gd;if(!g)return;g.it.T.forEach(s=>{const t=MP.toks.get(s.id);if(t){t.x=s.x+dx;t.y=s.y+dy;mpTokPos(t)}});g.it.O.forEach(s=>{const o=MO.m.get(s.id);if(o)o.dados=mselMove(s.d,dx,dy)});g.dx=dx;g.dy=dy;mpObjsRender();if(typeof notasRender==='function')notasRender();mselRender()}
-async function mselSoltar(g,cancel){if(cancel){mselArrasta(0,0);return}for(const s of g.it.T){const t=MP.toks.get(s.id);if(!t)continue;t.x=Math.max(0,Math.min(mpW(),t.x));t.y=Math.max(0,Math.min(mpH(),t.y));mpSnap(t);if(!movConta(t,s.x,s.y))continue;zonaAndou(t,s.x,s.y);mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});SB.from('sessao_tokens').update({x:t.x,y:t.y,atualizado:new Date().toISOString()}).eq('id',t.id).then(r=>{if(r&&r.error)sesAvisoTxt('Não foi possível mover: '+r.error.message)})}
+async function mselSoltar(g,cancel){if(cancel){mselArrasta(0,0);return}for(const s of g.it.T){const t=MP.toks.get(s.id);if(!t)continue;t.x=Math.max(0,Math.min(mpW(),t.x));t.y=Math.max(0,Math.min(mpH(),t.y));mpSnap(t);if(!movConta(t,s.x,s.y))continue;zonaAndou(t,s.x,s.y);mpTokPos(t);mpSend('mv',{id:t.id,x:t.x,y:t.y});tokCols(t.id,{x:t.x,y:t.y,atualizado:new Date().toISOString()}).then(r=>{if(r&&r.error)sesAvisoTxt('Não foi possível mover: '+r.error.message)})}
  for(const s of g.it.O){const o=MO.m.get(s.id);if(o)moSalva({...o,dados:mselMove(s.d,g.dx||0,g.dy||0)})}mselRender()}
 function mselRender(){const s=$('#mapaMsel');if(s){const w=mpW(),h=mpH(),z=MP.vw.z||1;s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox',`0 0 ${w} ${h}`);let x='';
   mselItens().O.forEach(o=>{const b=objBox(o);x+=`<rect x="${b.x0-6}" y="${b.y0-6}" width="${b.x1-b.x0+12}" height="${b.y1-b.y0+12}" fill="none" stroke="#22d3ee" stroke-width="${2/z}" stroke-dasharray="${6/z} ${4/z}"/>`});
@@ -5571,7 +5602,7 @@ async function cenaCarrega(id){const st=$('#cn-st');if(st)st.textContent='Carreg
  let ru=await SB.from('sessao_mapa').upsert(MP.v2===false?row:{...row,fog:M.fog||''});if(ru&&ru.error&&/fog/i.test(ru.error.message||''))ru=await SB.from('sessao_mapa').upsert(row);if(ru&&ru.error){if(st)st.textContent='Não foi possível trocar o mapa: '+ru.error.message;return}
  MP.meta={v:now,iv:row.iv,w:row.w,h:row.h,grade:{...MP_DEF.grade,...(row.grade||{})}};MP.img=img;mpFogLe(M.fog||'');MP.vw.ok=false;
  const velhos=[...MP.toks.values()].filter(t=>!t.membro).map(t=>t.id);if(velhos.length)await SB.from('sessao_tokens').delete().in('id',velhos);velhos.forEach(id=>MP.toks.delete(id));
- for(const m of (D.memb||[])){const t=[...MP.toks.values()].find(x=>x.membro===m.membro);if(t){t.x=m.x;t.y=m.y;t.tam=m.tam;await SB.from('sessao_tokens').update({x:m.x,y:m.y,tam:m.tam}).eq('id',t.id)}}
+ for(const m of (D.memb||[])){const t=[...MP.toks.values()].find(x=>x.membro===m.membro);if(t){t.x=m.x;t.y=m.y;t.tam=m.tam;await tokCols(t.id,{x:m.x,y:m.y,tam:m.tam})}}
  const rows=(G.toks||[]).map(t=>{const o={id:uid(),sessao:SES.id,dono:SBuser.id,membro:null,nome:t.nome||null,cor:t.cor||null,img:okImg(t.img)||null,x:+t.x||0,y:+t.y||0,tam:+t.tam||1,oculto:!!t.oculto};if(MP.v2!==false){if(t.dados)o.dados=t.dados;if(okImg(t.img2))o.img2=t.img2}return o});
  if(rows.length){const ri=await SB.from('sessao_tokens').insert(rows);if(ri&&ri.error)sesAvisoTxt('Alguns tokens da cena não puderam ser criados: '+ri.error.message);else rows.forEach(t=>{MP.imgs[t.id]=t.img||'';if(t.img2)MP.imgs2[t.id]=t.img2;const x={...t};delete x.img;delete x.img2;MP.toks.set(t.id,x)})}
  const vo=[...MO.m.values()].filter(o=>['des','nota','area'].includes(o.tipo)).map(o=>o.id);if(vo.length)await moApaga(vo);
@@ -5850,7 +5881,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   const p=AURA_PRE[+v];if(!p)return;const L=[...((tk.dados||{}).auras||[])];L.push({n:p[0],r:p[1],cor:p[2],sv:p[3]||0});mpDadosSalva(tk,{auras:L});return}
  if(t.dataset&&t.dataset.mpbarra){const tk=MP.toks.get(t.dataset.mpbarra);if(tk)mpDadosSalva(tk,{barra:t.checked?true:undefined});return}
  if(t.dataset&&t.dataset.mpvinv){const tk=MP.toks.get(t.dataset.mpvinv);if(!tk)return;const v=t.value;mpDadosSalva(tk,{vinv:v===''?undefined:{on:true,r:+v||0}});return}
- if(t.dataset&&t.dataset.mptam){const tk=MP.toks.get(t.dataset.mptam);if(!tk)return;tk.tam=+t.value||1;mpSnap(tk);mpToksRender();const r=await SB.from('sessao_tokens').update({tam:tk.tam,x:tk.x,y:tk.y}).eq('id',tk.id);if(r&&r.error)sesAvisoTxt('Não foi possível mudar o tamanho: '+r.error.message)}});
+ if(t.dataset&&t.dataset.mptam){const tk=MP.toks.get(t.dataset.mptam);if(!tk)return;tk.tam=+t.value||1;mpSnap(tk);mpToksRender();const r=await tokCols(tk.id,{tam:tk.tam,x:tk.x,y:tk.y});if(r&&r.error)sesAvisoTxt('Não foi possível mudar o tamanho: '+r.error.message)}});
 
 mpReset();
 /* ---------- chat da sessão ---------- */
@@ -6535,8 +6566,8 @@ function tfEdHTML(){const x=TFE,f=F(),num=(k,lab,ph)=>`<div><label for="tfe-${k}
  <div class="row" style="justify-content:space-between;margin-top:10px;gap:8px">${(f.tfs||[]).some(y=>y.id===x.id)?'<button class="btn ghost" data-a="tfedel" style="color:var(--acc)">Apagar</button>':'<span></span>'}<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="tfesalva">Salvar</button></span></div></div>`}
 function tfeRender(){modal(tfEdHTML())}
 async function tfToken(f,on,x){if(!SES||typeof aoeMeuTok!=='function')return;const t=aoeMeuTok();if(!t)return;const d=t.dados||{};
- if(on){const patch={forma:1,tf:x.id,nome2:x.n};if(d.tf===undefined&&d.nome2!==undefined)patch.nome2o=d.nome2;if(x.tam&&+x.tam!==+t.tam){patch.tamo=d.tamo||+t.tam||1;t.tam=+x.tam;mpSnap(t);await SB.from('sessao_tokens').update({tam:t.tam,x:t.x,y:t.y}).eq('id',t.id)}if(x.img)MP.imgs2[t.id]=x.img;await mpDadosSalva(t,patch,x.img?{i2:x.img}:undefined);t.tam=+x.tam||t.tam;mpToksRender()}
- else{const patch={forma:undefined,tf:undefined,nome2:d.nome2o,nome2o:undefined,tamo:undefined};if(d.tamo){t.tam=+d.tamo;mpSnap(t);await SB.from('sessao_tokens').update({tam:t.tam,x:t.x,y:t.y}).eq('id',t.id)}await mpDadosSalva(t,patch)}}
+ if(on){const patch={forma:1,tf:x.id,nome2:x.n};if(d.tf===undefined&&d.nome2!==undefined)patch.nome2o=d.nome2;if(x.tam&&+x.tam!==+t.tam){patch.tamo=d.tamo||+t.tam||1;t.tam=+x.tam;mpSnap(t);await tokCols(t.id,{tam:t.tam,x:t.x,y:t.y})}if(x.img)MP.imgs2[t.id]=x.img;await mpDadosSalva(t,patch,x.img?{i2:x.img}:undefined);t.tam=+x.tam||t.tam;mpToksRender()}
+ else{const patch={forma:undefined,tf:undefined,nome2:d.nome2o,nome2o:undefined,tamo:undefined};if(d.tamo){t.tam=+d.tamo;mpSnap(t);await tokCols(t.id,{tam:t.tam,x:t.x,y:t.y})}await mpDadosSalva(t,patch)}}
 /* ================= TRAÇOS DE ESPÉCIE ================= */
 function resEsp(f,t){const r=[...(t.res||[]),...((tfAtiva(f)||{}).res||[])];if(t.esc&&f.espEsc&&t.esc.op[f.espEsc])r.push(t.esc.op[f.espEsc][1]);return feTiraRes(f,r)}
 function defEspHTML(f){const t=trOf(f)||{};const it=[];const rr=resEsp(f,t),sp=spOf(f),mv=movDe(f),TF=tfAtiva(f);if(TF)it.push(['Forma atual',TF.n]);if(sp.pk==='hb'&&sp.tam)it.push(['Tamanho',sp.tam]);MOVN.forEach(([q,n])=>{if(mv[q])it.push([n,String(mv[q]).replace('.',',')+' m'+(q==='voo'&&mv.paira?' (paira)':'')])});if(t.vcega||(TF&&+TF.vcega))it.push(['Percepção às cegas',Math.max(+t.vcega||0,TF&&+TF.vcega||0)+' m']);if(sp.pk==='hb'&&(sp.idi||[]).length)it.push(['Idiomas da espécie',sp.idi.join(', ')+(sp.idiX?' + '+sp.idiX+' à escolha':'')]);
@@ -7557,7 +7588,7 @@ const act={
  mselalvo(){const{T}=mselItens();MP.alvos=new Set(T.map(t=>t.id));mpToksRender();renderSessaoBar();show({label:'Alvos',total:'🎯 '+T.length,det:T.map(t=>esc(nomeVisto(t))).join(', ')})},
  mselsv(){act.mselalvo();setTimeout(()=>act.svnovo(),0)},
  async mselini(){if(!SES.souMestre)return;MP._iniSo=new Set(mselItens().T.map(t=>t.id));try{await act.inimapa()}finally{MP._iniSo=null}MP.iniAb=true;iniRender()},
- async mselocul(){if(!SES.souMestre)return;const{T,O}=mselItens();const v=!T.concat(O).every(x=>x.oculto);for(const t of T){const r=await SB.from('sessao_tokens').update({oculto:v}).eq('id',t.id);if(!(r&&r.error))t.oculto=v}for(const o of O)moSalva({...o,oculto:v});mpToksRender();mselRender();show({label:'Seleção',total:v?'🙈':'👁',det:v?'Ocultos dos jogadores.':'Visíveis para os jogadores.'})},
+ async mselocul(){if(!SES.souMestre)return;const{T,O}=mselItens();const v=!T.concat(O).every(x=>x.oculto);for(const t of T){const r=await tokCols(t.id,{oculto:v});if(!(r&&r.error))t.oculto=v}for(const o of O)moSalva({...o,oculto:v});mpToksRender();mselRender();show({label:'Seleção',total:v?'🙈':'👁',det:v?'Ocultos dos jogadores.':'Visíveis para os jogadores.'})},
  async mselrm(b){const{T,O}=mselItens(),tk=T.filter(mpPode),ob=O.filter(moPode);if(ob.length)moApaga(ob.map(o=>o.id));MP.msel=new Set();MP.sel=null;mselRender();if(tk.length)await tokApagar(tk.map(t=>t.id));else{mpToksRender();renderSessaoBar()}},
  areatog(){try{localStorage.areaAuto=areaAuto()?'0':'1'}catch(e){}renderSessaoBar();show({label:'Áreas de magia',total:areaAuto()?'🎯':'—',det:areaAuto()?'Ao conjurar uma magia em área, a mesa abre o modo de mirar.':'Magias em área não abrem mais o modo de mirar; use os alvos marcados.'})},
  fxtog(){try{localStorage.fxOff=fxOn()?'1':'0'}catch(e){}renderSessaoBar();if(fxOn()){const t=aoeMeuTok()||[...MP.toks.values()][0];if(t)fxPlay({k:'burst',x:t.x,y:t.y,r:mpCel()*1.5,c:'radian'},true)}show({label:'Efeitos animados',total:fxOn()?'✨':'—',det:fxOn()?'Ligados neste aparelho.':'Desligados neste aparelho (os outros continuam vendo).'})},
@@ -7707,7 +7738,7 @@ const act={
  svfecha(b){moApaga([b.dataset.v,...svRes(b.dataset.v).map(x=>x.id)])},
  aplicadano(b){const p=MP.dnPend;if(!p)return;const ids=b.dataset.v==='todos'?p.alvos:[b.dataset.v],k=+b.dataset.k||1;ids.forEach(id=>danoAplica(id,Math.floor(((p.vs||{})[id]??p.v)*k),p.tipo,p.de,false,false,p.cr===true||(Array.isArray(p.cr)&&p.cr.includes(id)),(p.atq||{})[id]||null));b.disabled=true;b.textContent='✓ aplicado'},
  mpdesel(){MP.selO=null;MP.selH='';MP.sel=null;mpToksRender()},
- async mpocul(b){const t=MP.toks.get(b.dataset.v);if(!t)return;const v=!t.oculto;const r=await SB.from('sessao_tokens').update({oculto:v}).eq('id',t.id);if(r&&r.error){sesAvisoTxt('Não foi possível: '+r.error.message);return}t.oculto=v;mpToksRender()},
+ async mpocul(b){const t=MP.toks.get(b.dataset.v);if(!t)return;const v=!t.oculto;const r=await tokCols(t.id,{oculto:v});if(r&&r.error){sesAvisoTxt('Não foi possível: '+r.error.message);return}t.oculto=v;mpToksRender()},
  async mptokrm(b){await tokApagar([b.dataset.v])},
  sesaba(b){if(MP.cheio)mpImersivo(false);sesAba=b.dataset.v;if(sesAba==='imagens'){sesImgNovas=0;if(sesImgSemTit)imgTitCheca();else imgMetaAtualiza()}renderSessao()},
  mesaperso(){if(!SES)return;if(SES.semTema){modal('<h3>Personalizar mesa</h3><p>Para personalizar a mesa, rode antes o arquivo <b>supabase_mesa.sql</b> no Supabase.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Ok</button></div>');return}mtNovo={};modal(mesaModalHTML())},

@@ -206,3 +206,14 @@ grant update (titulo, legenda) on public.sessao_imagens to authenticated;
 -- Visitantes sem conta não leem fichas direto da tabela.
 revoke select on public.registros from anon;
 alter publication supabase_realtime add table public.sessao_tokens, public.sessao_objs;
+
+-- Grava só as chaves mudadas de um token (ver banco/2026-12-16_token_dados.sql)
+create or replace function public.token_dados(p_id text, p_patch jsonb, p_tira text[] default '{}') returns void
+language sql security invoker set search_path to '' as $$
+  update public.sessao_tokens
+     set dados = (coalesce(dados, '{}'::jsonb) || coalesce(p_patch, '{}'::jsonb)) - coalesce(p_tira, '{}'::text[]),
+         atualizado = now()
+   where id = p_id;
+$$;
+revoke all on function public.token_dados(text, jsonb, text[]) from public, anon;
+grant execute on function public.token_dados(text, jsonb, text[]) to authenticated;
