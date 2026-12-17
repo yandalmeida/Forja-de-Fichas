@@ -4,7 +4,7 @@
 // Uso: node construir.js   (o resultado vai para a pasta publico/)
 const fs=require('fs'),path=require('path'),cripto=require('crypto');
 const RAIZ=__dirname,SAI=path.join(RAIZ,'publico'),D=path.join(SAI,'d');
-const DEPOIS={'srd52.js':1,'srdmon.js':1};           // chegam depois da primeira tela
+const DEPOIS={'srd52.js':1,'magtxt.js':1,'srdmon.js':1};           // chegam depois da primeira tela
 const le=f=>fs.readFileSync(path.join(RAIZ,f),'utf8'),falha=m=>{console.error('ERRO: '+m);process.exit(1)};
 fs.rmSync(SAI,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});
 const grava=(nome,txt)=>{const h=cripto.createHash('sha256').update(txt).digest('hex').slice(0,10),u='d/'+nome+'-'+h+'.js';fs.writeFileSync(path.join(SAI,u),txt);return u};
