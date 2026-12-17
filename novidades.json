@@ -1,5 +1,22 @@
 [
  {
+  "v": "2026.12.18-u",
+  "data": "2026-12-17",
+  "titulo": "Magias de 4º e 5º círculo com descrição completa",
+  "novo": [
+   "Mais 38 magias de 4º e 5º círculo ganharam descrição completa, seguindo as regras do livro.",
+   "Invocar Aberração, Constructo, Elemental e Celestial trazem a ficha da criatura na própria descrição.",
+   "No mapa, Alvorada, Turbilhão Marinho e Radiância Nauseante agora agem sozinhas a cada turno, e mais magias já abrem com a área certa."
+  ],
+  "corrigido": [
+   "Magias em que passar na salvaguarda evita todo o dano, como Desintegrar e Tentáculos Negros, não causam mais metade do dano a quem passa.",
+   "Vinha Agarradora (2024) agora é um ataque mágico, com alcance de 18 m.",
+   "Destruição Banidora (2024) pede salvaguarda de Carisma antes de banir.",
+   "Nuvem de Adagas, Presença Régia e Tempestade de Radiância agem no momento certo do turno no mapa.",
+   "Conjurar Rajada causa dano de Energia e só atinge quem você escolher."
+  ]
+ },
+ {
   "v": "2026.12.18-t",
   "data": "2026-12-17",
   "titulo": "Magias de 2º e 3º círculo com descrição completa",
