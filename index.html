@@ -6988,7 +6988,7 @@ function doCast(i,modo,lv){
  if(SVN[kind]){const s=`CD ${st.dc} · salvaguarda de ${AN[SVN[kind]]}`;
   if(dm){try{const r=rollExpr(dm);show({label:lab+' · '+s,total:r.total,det:r.det+(nv?` · metade: ${Math.floor(r.total/2)}`:'')+aviso})}catch(e){}}
   else show({label:lab,total:'CD '+st.dc,det:'Salvaguarda de '+AN[SVN[kind]]+aviso});return}
- if(dm&&d&&MAG_EXTRA.has(d.n.toLowerCase())){show({label:'Conjurou '+lab,total:'✦',det:'+'+esc(dm)+(d.tipo?' de '+esc(d.tipo):'')+' nos seus acertos: ligue em Danos extras, na aba Combate.'+aviso});return}
+ if(dm&&d&&MAG_EXTRA.has(d.n.toLowerCase())){show({label:'Conjurou '+lab,total:'✦',det:'+'+esc(dm)+(d.tipo?' de '+esc(d.tipo):'')+' nos seus acertos: ligue em Bônus de combate, na aba Combate.'+aviso});return}
  if(dm){try{const al=SES?[...MP.alvos].filter(id=>MP.toks.has(id)):[],mis=/^mísseis mágicos/i.test(d&&d.n||sp.nome)&&al.length>1;let r,vs={};if(mis){const nd=2+lv,L=[];let tot=0;for(let k=0;k<nd;k++){const q=rollExpr('1d4+1');L.push(q.total);tot+=q.total;const id=al[k%al.length];vs[id]=(vs[id]||0)+q.total}r={total:tot,det:nd+' dardos ['+L.join(', ')+'] divididos entre os alvos'}}else r=rollExpr(dm);if(al.length)MP.dnPend={alvos:al,v:r.total,vs,tipo:(d&&d.tipo)||'',de:sp.nome};show({label:lab+(d&&d.tipo?' · '+d.tipo:''),total:r.total,det:r.det+aviso,aplica:al.length>0})}catch(e){show({label:lab,total:'✦',det:'Conjurada'+aviso})}return}
  show({label:'Conjurou',total:'✦',det:esc(lab)+(modo==='slot'||modo==='pact'?` · espaço de ${lv}º gasto`:'')+aviso});
 }
