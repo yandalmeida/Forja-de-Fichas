@@ -126,6 +126,7 @@ with sync_playwright() as p:
     E(P,"mpDadosSalva(MP.toks.get('tA'),{auras:[{n:'Aura de Gelo',r:3,cor:'#fff',sv:0,res:'frio'}]})");W(500);ok('aura personalizada com resistencia',da('frio')==5);E(P,"tab='combate';window._defOpen=1;cur='fA';frAbre&&frAbre()");W(500);E(P,"mpDadosSalva(MP.toks.get('tA'),{auras:undefined});frFecha(true)");W(400)
     # ===== ignorar resistencia =====
     ana("f.tl=[{k:'elemental'}];f.ignE=['fogo'];f.classes=[{c:'mago',n:9}];f.armas=[{nome:'Adaga',dado:'1d4',tipo:'perfurante',flag:''}]")
+    ok('avisa quando falta escolher o tipo',E(P,"(()=>{const f=clone(minhaFicha());const a=/escolha o tipo do Adepto/.test(defPainel(f));f.ignE=[];return!a&&/escolha o tipo do Adepto/.test(defPainel(f))})()"))
     I=lambda o='{mag:1}':E(P,f"ignDe(minhaFicha(),{o})")
     dc=lambda tp,v=10:E(P,f"danoCalc([{{tp:'res',t:['fogo','veneno','frio','cortante'],n:'',on:true}}],'{tp}',{v})")
     ok('adepto so em magia',I()=='!fogo,^fogo' and I('{}')=='',(I(),I('{}')));x=dc('fogo;ms'+I());ok('magia de fogo ignora',x['v']==10 and 'ignora' in x['txt'],x);ok('frio nao ignora',dc('frio;ms'+I())['v']==5);ok('imunidade continua',E(P,"danoCalc([{tp:'imu',t:['fogo'],n:'',on:true}],'fogo;ms!fogo',10).v")==0);ok('por tipo',dc('fogo=6+frio=4;ms!fogo')['v']==8,dc('fogo=6+frio=4;ms!fogo'))
