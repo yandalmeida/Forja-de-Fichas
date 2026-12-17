@@ -14,6 +14,11 @@ const so=X['Raio de Bruxa'];ok('ficha de 2014 mostra a diferença',magTxtHTML(F1
 ok('SRD continua com a atribuição',magTxtHTML(F24,'Bola de Fogo').includes('CC-BY-4.0')&&!magTxtHTML(F24,'Geada').includes('CC-BY'));
 const met=MG.lista.filter(s=>s.nv>0&&s.nv<=NVMAX&&SVN[s.kind]&&s.dado).filter(s=>{const t=SRD52.t[s.n]||(X[s.n]||{}).t;return t&&s.n!=='Prisão Mental'&&/metade/i.test(t)===semMetade(s.n)}).map(s=>s.n);ok('metade do dano ao passar bate com a descrição',!met.length,met);
 ok('quem passa sofre nada, metade ou tudo, conforme a magia',svParte({metade:metadeDe(6,'Desintegrar')},21)===0&&svParte({metade:metadeDe(3,'Bola de Fogo')},21)===10&&svParte({metade:metadeDe(6,'Prisão Mental')},21)===21&&metadeDe(0,'Geada')===false);
+ok('avisos de 2014 são de magias do SRD',Object.keys(MAG14).every(n=>SRD52.t[n]),Object.keys(MAG14).filter(n=>!SRD52.t[n]));
+const s14=MG.lista.filter(s=>s.pk!=='nj'&&!magTxt(F14,s.n)).map(s=>s.n);ok('fichas de 2014 têm descrição completa',!s14.length,s14);
+const m14=Object.keys(MAG14).filter(n=>{const t=document.createElement('div');t.innerHTML=magTxtHTML(F14,n);return /\*\*|(^|\s)_|§|\|/.test(t.textContent)});ok('avisos de 2014 sem marcação sobrando',!m14.length,m14);
+ok('texto inteiro de 2014 não mistura o de 2024',/SRD 5\.1 /.test(magTxtHTML(F14,'Sono'))&&!/Nas regras de 2014/.test(magTxtHTML(F14,'Sono'))&&!/SRD 5\.1 /.test(magTxtHTML(F24,'Sono')));
+const x=(v,n)=>spDef({sis:v},n);ok('dados de cada edição',x('2014','Infligir Ferimentos').dado==='3d10'&&x('2024','Infligir Ferimentos').dado==='2d10'&&x('2014','Forma Animal').conc===true&&!x('2024','Forma Animal').conc&&x('2014','Conjurar Fada').kind===''&&x('2024','Oração Curativa').t==='10 minutos'&&x('2024','Sono').a==='18 m'&&metadeDe(8,'Debilitar Mente',x('2014','Debilitar Mente'))===2&&metadeDe(8,'Debilitar Mente',x('2024','Debilitar Mente'))===true);
 const falta=MG.lista.filter(s=>s.nv<=NVMAX&&s.pk!=='nj'&&!magTxt(F24,s.n)).map(s=>s.n);ok('todas até o '+NVMAX+'º círculo têm descrição completa',!falta.length,falta);
 return r})()""".replace('NVMAX',str(9))
 ruim=0

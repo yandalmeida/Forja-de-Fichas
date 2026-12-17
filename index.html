@@ -394,7 +394,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 </section>
 <div class="sect rv" style="--d:6"><h2>Suas fichas</h2><span class="mute" id="nfichas"></span></div>
 <div id="fichaCtl"></div><div class="list" id="lista"></div>
-<footer class="creditos mute"><p>Forja de Fichas é uma ferramenta de fãs, sem vínculo com a Wizards of the Coast. Textos completos das magias traduzidos e adaptados para medidas métricas a partir do SRD 5.2.1; as demais descrições são resumos próprios.</p><p lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
+<footer class="creditos mute"><p>Forja de Fichas é uma ferramenta de fãs, sem vínculo com a Wizards of the Coast. Textos completos das magias traduzidos e adaptados para medidas métricas a partir do SRD 5.2.1 e, nas fichas de 2014, do SRD 5.1; as demais descrições são textos próprios.</p><p lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p><p lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
 </main>
 
 <style>
@@ -1062,8 +1062,8 @@ const L=[
 ['Druidismo',0,'Tra','d','Ação','9 m','Instantânea','','','Pequenos efeitos naturais: prever o clima, fazer flores brotar.'],
 ['Elementalismo',0,'Tra','dfm','Ação','9 m','Instantânea','','','Manipula ar, terra, fogo ou água em pequena escala.'],
 ['Amizade',0,'Enc','bfkm','Ação','3 m','1 minuto','C','','Vantagem em testes de Carisma contra uma criatura.'],
-['Poupar os Moribundos',0,'Nec','cd','Ação bônus','4,5 m','Instantânea','','','Estabiliza uma criatura com 0 PV.'],
-['Bordão Místico',0,'Tra','d','Ação bônus','Toque','1 minuto','','','Clava ou bordão usa sua Sabedoria e causa dano maior.'],
+['Poupar os Moribundos',0,'Nec','cd','Ação','4,5 m','Instantânea','','','Estabiliza uma criatura com 0 PV.'],
+['Bordão Místico',0,'Tra','d','Ação bônus','Pessoal','1 minuto','','','Clava ou bordão usa sua Sabedoria e causa dano maior.'],
 // ---------- 1º círculo ----------
 ['Mísseis Mágicos',1,'Evo','fm','Ação','36 m','Instantânea','','AUTO 3d4+3 energia +1d4+1','Três dardos que acertam sempre; um dardo a mais por círculo acima.'],
 ['Escudo Arcano',1,'Abj','fm','Reação','Pessoal','1 rodada','','','+5 na CA até o início do seu próximo turno; anula Mísseis Mágicos.'],
@@ -1085,7 +1085,7 @@ const L=[
 ['Destruição Abrasadora',1,'Evo','p','Ação bônus','Pessoal','1 minuto','','AUTO 1d6 fogo +1d6','Após acertar, o alvo pega fogo e sofre dano a cada turno.'],
 ['Destruição Trovejante',1,'Evo','p','Ação bônus','Pessoal','Instantânea','','AUTO 2d6 trovão +1d6','Após acertar, empurra e derruba o alvo que falhar em FOR.'],
 ['Destruição Colérica',1,'Nec','p','Ação bônus','Pessoal','1 minuto','','AUTO 1d6 necrótico +1d6','Após acertar, o alvo pode ficar amedrontado.'],
-['Sono',1,'Enc','bfm','Ação','27 m','1 minuto','C','SAB','Criaturas numa esfera ficam incapacitadas e depois inconscientes.'],
+['Sono',1,'Enc','bfm','Ação','18 m','1 minuto','C','SAB','Criaturas numa esfera ficam incapacitadas e depois inconscientes.'],
 ['Enfeitiçar Pessoa',1,'Enc','bdfkm','Ação','9 m','1 hora','','SAB','Um humanoide fica encantado por você.'],
 ['Comando',1,'Enc','bcp','Ação','18 m','Instantânea','','SAB','Ordem de uma palavra: Aproxime-se, Largue, Fuja, Caia ou Pare.'],
 ['Detectar Magia',1,'Adv','bcdprfm','Ação','Pessoal','10 minutos','CR','','Sente magia a até 9 m e sua escola.'],
@@ -1122,7 +1122,7 @@ const L=[
 ['Imobilizar Pessoa',2,'Enc','bcdfkm','Ação','18 m','1 minuto','C','SAB','Um humanoide fica paralisado.'],
 ['Invisibilidade',2,'Ilu','bfkm','Ação','Toque','1 hora','C','','Fica invisível até atacar ou conjurar.'],
 ['Restauração Menor',2,'Abj','bcdpr','Ação bônus','Toque','Instantânea','','','Encerra cego, surdo, paralisado ou envenenado.'],
-['Oração Curativa',2,'Abj','c','Ação','9 m','Instantânea','','CURA 2d8+mod +1d8','Cura até 5 criaturas e conta como descanso curto para elas.'],
+['Oração Curativa',2,'Abj','c','10 minutos','9 m','Instantânea','','CURA 2d8+mod +1d8','Cura até 5 criaturas e conta como descanso curto para elas.'],
 ['Auxílio',2,'Abj','bcdpr','Ação','9 m','8 horas','','','+5 PV máximos e atuais para até 3 criaturas (+5 por círculo acima).'],
 ['Silêncio',2,'Ilu','bcr','Ação','36 m','10 minutos','CR','','Esfera de 6 m sem som: impede magias verbais.'],
 ['Teia',2,'Con','fm','Ação','18 m','1 hora','C','DES','Teia pegajosa que prende criaturas.'],
@@ -1170,7 +1170,7 @@ const L=[
 // ---------- 4º círculo ----------
 ['Porta Dimensional',4,'Con','bfkm','Ação','150 m','Instantânea','','','Teleporte de longa distância, podendo levar alguém.'],
 ['Invisibilidade Maior',4,'Ilu','bfm','Ação','Toque','1 minuto','C','','Invisível mesmo atacando e conjurando.'],
-['Banimento',4,'Abj','ckpfm','Ação','18 m','1 minuto','C','CAR','Manda o alvo para outro plano.'],
+['Banimento',4,'Abj','ckpfm','Ação','9 m','1 minuto','C','CAR','Manda o alvo para outro plano.'],
 ['Polimorfia',4,'Tra','bdfm','Ação','18 m','1 hora','C','SAB','Transforma uma criatura em fera.'],
 ['Muralha de Fogo',4,'Evo','dfm','Ação','36 m','1 minuto','C','DES 5d8 fogo +1d8','Muralha de chamas.'],
 ['Pele de Pedra',4,'Abj','drfm','Ação','Toque','1 hora','C','','Resistência a dano contundente, cortante e perfurante.'],
@@ -1204,7 +1204,7 @@ const L=[
 ['Desejo',9,'Con','fm','Ação','Pessoal','Instantânea','','','A magia mais poderosa: duplica outras magias ou altera a realidade.'],
 ['Chuva de Meteoros',9,'Evo','fm','Ação','1,5 km','Instantânea','','DES 20d6+20d6 fogo e concussão','Quatro meteoros explodem em esferas de 12 m.'],
 ['Palavra de Poder: Matar',9,'Enc','bfkm','Ação','18 m','Instantânea','','','Mata uma criatura com 100 PV ou menos.'],
-['Palavra de Poder: Curar',9,'Enc','bc','Ação','Toque','Instantânea','','','Cura todos os PV e remove condições.'],
+['Palavra de Poder: Curar',9,'Enc','bc','Ação','18 m','Instantânea','','','Cura todos os PV e remove condições.'],
 ['Parar o Tempo',9,'Tra','fm','Ação','Pessoal','Instantânea','','','Ganha vários turnos seguidos.'],
 // ---------- Truques (complemento) ----------
 ['Luzes Dançantes',0,'Ilu','bfm','Ação','36 m','1 minuto','C','','Até quatro luzes flutuantes que você move.'],
@@ -1214,7 +1214,7 @@ const L=[
 ['Palavra de Radiância',0,'Evo','c','Ação','Pessoal (1,5 m)','Instantânea','','CON 1d6 radiante','Luz que queima inimigos escolhidos ao seu redor.'],
 // ---------- 1º círculo (complemento) ----------
 ['Amizade Animal',1,'Enc','bdr','Ação','9 m','24 horas','','SAB','Uma fera fica encantada por você.'],
-['Spray de Cores',1,'Ilu','bfm','Ação','Cone 4,5 m','1 rodada','','CON','Criaturas no cone ficam cegas até o fim do seu próximo turno.'],
+['Spray de Cores',1,'Ilu','bfm','Ação','Cone 4,5 m','Instantânea','','CON','Criaturas no cone ficam cegas até o fim do seu próximo turno.'],
 ['Duelo Compelido',1,'Enc','p','Ação bônus','9 m','1 minuto','C','SAB','O alvo tem desvantagem contra outros e precisa ficar perto de você.'],
 ['Criar ou Destruir Água',1,'Tra','cd','Ação','9 m','Instantânea','','','Cria ou elimina água num recipiente ou área.'],
 ['Detectar o Bem e o Mal',1,'Adv','cp','Ação','Pessoal','10 minutos','C','','Sente aberrações, celestiais, corruptores, elementais, fadas e mortos-vivos.'],
@@ -1244,7 +1244,7 @@ const L=[
 ['Enfeitiçar Plateia',2,'Enc','bk','Ação','18 m','1 minuto','C','SAB','Criaturas ficam distraídas com você.'],
 ['Encontrar Montaria',2,'Con','p','Ação','9 m','Instantânea','','','Invoca um espírito montaria leal.'],
 ['Encontrar Armadilhas',2,'Adv','cdr','Ação','36 m','Instantânea','','','Sente armadilhas na área.'],
-['Repouso Gentil',2,'Nec','cmp','1 hora','Toque','10 dias','R','','Preserva um cadáver.'],
+['Repouso Gentil',2,'Nec','cmp','Ação','Toque','10 dias','R','','Preserva um cadáver.'],
 ['Lufada de Vento',2,'Evo','dfm','Ação','Linha 18 m','1 minuto','C','FOR','Vento forte que empurra criaturas.'],
 ['Arrombar',2,'Tra','bfm','Ação','18 m','Instantânea','','','Abre uma tranca ou fechadura.'],
 ['Levitação',2,'Tra','fm','Ação','18 m','10 minutos','C','CON','Faz uma criatura ou objeto flutuar.'],
@@ -1284,7 +1284,7 @@ const L=[
 ['Montaria Fantasma',3,'Ilu','m','1 minuto','9 m','1 hora','R','','Cavalo ilusório muito rápido.'],
 ['Crescimento de Plantas',3,'Tra','bdr','Ação','45 m','Instantânea','','','Vegetação densa ou colheita farta.'],
 ['Proteção contra Energia',3,'Abj','cdrfm','Ação','Toque','1 hora','C','','Resistência a ácido, frio, fogo, elétrico ou trovão.'],
-['Enviar Mensagem',3,'Adv','bckm','Ação','Ilimitado','1 rodada','','','Mensagem curta a qualquer criatura conhecida.'],
+['Enviar Mensagem',3,'Adv','bckm','Ação','Ilimitado','Instantânea','','','Mensagem curta a qualquer criatura conhecida.'],
 ['Tempestade de Granizo',3,'Con','dfm','Ação','45 m','1 minuto','C','DES','Granizo que derruba e quebra a concentração.'],
 ['Falar com os Mortos',3,'Nec','bc','Ação','3 m','10 minutos','','','Um cadáver responde cinco perguntas.'],
 ['Falar com Plantas',3,'Tra','bdr','Ação','Pessoal','10 minutos','','','Conversa com plantas e controla vegetação.'],
@@ -1371,7 +1371,7 @@ const L=[
 ['Criar Mortos-Vivos',6,'Nec','ckm','1 minuto','3 m','Instantânea','','','Cria carniçais.'],
 ['Olhar Penetrante',6,'Nec','bfkm','Ação','Pessoal','1 minuto','C','SAB','Olhar que adormece, apavora ou adoece.'],
 ['Esfera Congelante',6,'Evo','fm','Ação','90 m','Instantânea','','CON 10d6 frio +1d6','Esfera de gelo que congela água.'],
-['Banquete de Heróis',6,'Con','bcd','10 minutos','9 m','Instantânea','','','Banquete que dá imunidades e PV máximos extras.'],
+['Banquete de Heróis',6,'Con','bcd','10 minutos','Pessoal','Instantânea','','','Banquete que dá imunidades e PV máximos extras.'],
 ['Encontrar o Caminho',6,'Adv','bcd','1 minuto','Pessoal','1 dia','C','','Sabe o caminho para um destino.'],
 ['Proibição',6,'Abj','c','10 minutos','Toque','1 dia','R','','Impede teletransporte e fere tipos de criatura.'],
 ['Globo de Invulnerabilidade',6,'Abj','fm','Ação','Pessoal (3 m)','1 minuto','C','','Bloqueia magias de 5º círculo ou menos.'],
@@ -1380,7 +1380,7 @@ const L=[
 ['Mover Terra',6,'Tra','dfm','Ação','36 m','2 horas','C','','Remodela o terreno.'],
 ['Sugestão em Massa',6,'Enc','bfkm','Ação','18 m','24 horas','','SAB','Sugestão para até 12 criaturas.'],
 ['Raio Solar',6,'Evo','cdfm','Ação','Linha 18 m','1 minuto','C','CON 6d8 radiante','Raio de luz que cega.'],
-['Transporte pelas Plantas',6,'Con','d','Ação','3 m','1 rodada','','','Portal entre plantas.'],
+['Transporte pelas Plantas',6,'Con','d','Ação','3 m','1 minuto','','','Portal entre plantas.'],
 ['Andar no Vento',6,'Tra','d','1 minuto','9 m','8 horas','','','Vira nuvem e voa muito rápido.'],
 ['Muralha de Gelo',6,'Evo','m','Ação','36 m','10 minutos','C','DES 10d6 frio +2d6','Muralha de gelo que fere ao surgir.'],
 ['Muralha de Espinhos',6,'Con','d','Ação','36 m','10 minutos','C','DES 7d8 perfurante +1d8','Muralha de espinhos.'],
@@ -1390,8 +1390,8 @@ const L=[
 ['Conjurar Celestial',7,'Con','c','Ação','27 m','10 minutos','C','DES 6d12 radiante','Coluna de luz que cura aliados ou fere inimigos.'],
 ['Bola de Fogo Retardada',7,'Evo','fm','Ação','45 m','1 minuto','C','DES 12d6 fogo +1d6','Bola de fogo que acumula dano antes de explodir.'],
 ['Etereidade',7,'Con','bckfm','Ação','Pessoal','8 horas','','','Entra no Plano Etéreo.'],
-['Espada Arcana',7,'Evo','bm','Ação','18 m','1 minuto','C','ATQ 4d12 energia','Espada flutuante que ataca.'],
-['Encarceramento Instantâneo',7,'Con','fm','Ação','18 m','1 hora','C','DES','Prende uma criatura numa prisão de força.'],
+['Espada Arcana',7,'Evo','bm','Ação','27 m','1 minuto','C','ATQ 4d12 energia','Espada flutuante que ataca.'],
+['Encarceramento Instantâneo',7,'Con','fm','Ação','30 m','1 hora','C','DES','Prende uma criatura numa prisão de força.'],
 ['Mansão Magnífica',7,'Con','bm','1 minuto','90 m','24 horas','','','Mansão extradimensional com servos.'],
 ['Miragem Arcana',7,'Ilu','bdm','10 minutos','Visão','10 dias','','','Ilusão de terreno e estruturas em grande área.'],
 ['Viagem Planar',7,'Con','cdfkm','Ação','Toque','Instantânea','','CAR','Leva criaturas a outro plano.'],
@@ -1403,7 +1403,7 @@ const L=[
 ['Simulacro',7,'Ilu','fm','12 horas','Toque','Até ser dissipada','','','Duplicata de uma criatura sob seu controle.'],
 ['Tempestade de Fogo',7,'Evo','cdf','Ação','45 m','Instantânea','','DES 7d10 fogo','Chamas em vários cubos.'],
 // ---------- 8º círculo (complemento) ----------
-['Forma Animal',8,'Tra','d','Ação','9 m','24 horas','C','','Transforma aliados em feras.'],
+['Forma Animal',8,'Tra','d','Ação','9 m','24 horas','','','Transforma aliados em feras.'],
 ['Campo Antimagia',8,'Abj','cm','Ação','Pessoal (3 m)','1 hora','C','','Suprime toda magia ao redor.'],
 ['Antipatia/Simpatia',8,'Enc','bdm','1 hora','18 m','10 dias','','SAB','Atrai ou repele tipos de criatura.'],
 ['Clone',8,'Nec','m','1 hora','Toque','Instantânea','','','Corpo reserva que guarda sua alma.'],
@@ -1415,7 +1415,7 @@ const L=[
 ['Aura Sagrada',8,'Abj','c','Ação','Pessoal (9 m)','1 minuto','C','','Aliados têm vantagem em salvaguardas e inimigos desvantagem.'],
 ['Labirinto',8,'Con','m','Ação','18 m','10 minutos','C','','Bane uma criatura para um labirinto.'],
 ['Vazio Mental',8,'Abj','bm','Ação','Toque','24 horas','','','Imunidade a psíquico, encantos e leitura mental.'],
-['Tsunami',8,'Con','d','1 minuto','Visão','6 rodadas','C','FOR 6d10 concussão','Muralha de água gigante.'],
+['Tsunami',8,'Con','d','1 minuto','1,5 km','6 rodadas','C','FOR 6d10 concussão','Muralha de água gigante.'],
 // ---------- 9º círculo (complemento) ----------
 ['Portal',9,'Con','cfkm','Ação','18 m','1 minuto','C','','Portal para outro plano.'],
 ['Aprisionamento',9,'Abj','km','1 minuto','9 m','Até ser dissipada','','SAB','Prende uma criatura para sempre.'],
@@ -1424,7 +1424,7 @@ const L=[
 ['Ressurreição Verdadeira',9,'Nec','cd','1 hora','Toque','Instantânea','','','Revive alguém morto há até 200 anos.'],
 ['Metamorfose Verdadeira',9,'Tra','bkm','Ação','9 m','1 hora','C','SAB','Transforma qualquer coisa em qualquer coisa.'],
 ['Mudança de Forma',9,'Tra','dm','Ação','Pessoal','1 hora','C','','Assume a forma de outras criaturas.'],
-['Tempestade da Vingança',9,'Con','d','Ação','Visão','1 minuto','C','CON 2d6 trovão','Tempestade gigante com efeitos a cada rodada.'],
+['Tempestade da Vingança',9,'Con','d','Ação','1,5 km','1 minuto','C','CON 2d6 trovão','Tempestade gigante com efeitos a cada rodada.'],
 ['Presciência',9,'Adv','bdkm','1 minuto','Toque','8 horas','','','Vantagem em tudo e ataques contra o alvo com desvantagem.'],
 ['Esquecimento',9,'Ilu','bkm','Ação','36 m','1 minuto','C','SAB 4d10 psíquico','Ilusão que aterroriza criaturas.'],
 // ---------- Caldeirão de Tasha (pk tce) ----------
@@ -1649,6 +1649,160 @@ window.MAGTX={
 "Grito Psíquico":{"c":"S","t":"Você libera o poder da sua mente para atacar o intelecto de até dez criaturas à sua escolha que vê dentro do alcance. Criaturas com Inteligência 2 ou menor não são afetadas.\n\nCada alvo faz uma salvaguarda de Inteligência.\n\n- **Se falhar:** sofre 14d6 de dano Psíquico e fica Atordoado.\n- **Se for bem-sucedido:** sofre metade do dano e não fica Atordoado.\n\nSe esse dano matar um alvo, a cabeça dele explode, caso tenha uma.\n\nUm alvo Atordoado faz uma salvaguarda de Inteligência no fim de cada turno dele e, se for bem-sucedido, deixa de estar Atordoado."},
 "Invulnerabilidade":{"c":"V, S, M (um pedacinho de adamante que valha pelo menos 500 PO, que a magia consome)","t":"Você é imune a todo dano até a magia acabar."},
 "Metamorfose em Massa":{"c":"V, S, M (um casulo de lagarta)","t":"Você transforma até dez criaturas que vê dentro do alcance. Uma criatura que não queira ser afetada faz uma salvaguarda de Sabedoria para resistir. Um metamorfo que não queira é bem-sucedido automaticamente.\n\nCada alvo assume a forma de uma Fera à sua escolha, que você já tenha visto, com Nível de Desafio igual ou menor que o dele (ou igual ou menor que metade do nível dele, se não tiver Nível de Desafio). Você pode escolher a mesma forma para todos ou formas diferentes.\n\n- As estatísticas do alvo, inclusive os atributos mentais, são trocadas pelas da Fera escolhida. Ele mantém os próprios Pontos de Vida, o alinhamento e a personalidade.\n- Cada alvo ganha Pontos de Vida Temporários iguais aos Pontos de Vida da nova forma, que não podem ser trocados por outros de outra fonte. Quando eles acabam, ou quando o alvo morre, ele volta à forma normal. Se a magia acabar antes, ele perde todos eles e também volta ao normal.\n- O alvo só pode fazer o que a nova forma permite. Não fala, não conjura magias e não faz nada que exija mãos ou fala.\n- O equipamento se funde à nova forma. O alvo não pode ativá-lo, usá-lo, empunhá-lo nem se beneficiar dele."}
+};
+/* fichas de 2014: o que muda em cada magia. Com § no começo, é o texto inteiro, traduzido do SRD 5.1 (CC-BY-4.0, Wizards of the Coast). */
+window.MAG14={
+"Golpe Certeiro":"§Você aponta um dedo para um alvo dentro do alcance, e a magia lhe dá uma breve noção das defesas dele. No seu próximo turno, você tem vantagem na primeira jogada de ataque contra o alvo, desde que a magia não tenha acabado.",
+"Sono":"§A magia faz criaturas caírem num sono mágico. Role 5d8: o total é quantos Pontos de Vida de criaturas ela afeta. Criaturas a até 6 m de um ponto que você escolhe dentro do alcance são afetadas em ordem crescente de Pontos de Vida atuais, ignorando as inconscientes.\n\nComeçando pela que tem menos Pontos de Vida, cada criatura afetada fica inconsciente até a magia acabar, sofrer dano ou alguém usar uma ação para acordá-la com um sacolejo ou tapa. Subtraia do total os Pontos de Vida de cada criatura antes de passar para a próxima. Para ser afetada, uma criatura precisa ter Pontos de Vida iguais ou menores que o total restante.\n\nMortos-vivos e criaturas que não podem ser enfeitiçadas não são afetados.\n\n_Em níveis superiores._ Role mais 2d8 para cada nível do espaço acima do 1.",
+"Spray de Cores":"§Um leque de luzes coloridas e ofuscantes sai da sua mão. Role 6d10: o total é quantos Pontos de Vida de criaturas a magia afeta. Criaturas num cone de 4,5 m que sai de você são afetadas em ordem crescente de Pontos de Vida atuais, ignorando as inconscientes e as que não enxergam.\n\nComeçando pela que tem menos Pontos de Vida, cada criatura afetada fica cega até a magia acabar. Subtraia do total os Pontos de Vida de cada uma antes de passar para a próxima. Para ser afetada, uma criatura precisa ter Pontos de Vida iguais ou menores que o total restante.\n\n_Em níveis superiores._ Role mais 2d10 para cada nível do espaço acima do 1.",
+"Contramágica":"§Você tenta interromper uma criatura que está conjurando uma magia. Se a magia for de 3º círculo ou menor, ela falha e não tem efeito. Se for de 4º círculo ou maior, faça um teste do seu atributo de conjuração com CD igual a 10 + o círculo da magia. Se passar, a magia da criatura falha e não tem efeito.\n\n_Em níveis superiores._ A magia interrompida não tem efeito se for de círculo igual ou menor que o do espaço que você usou.",
+"Enfeitiçar Plateia":"§Você tece uma sequência de palavras que distrai. Criaturas à sua escolha que você vê dentro do alcance e que podem ouvi-lo fazem uma salvaguarda de Sabedoria. Quem não pode ser enfeitiçado é bem-sucedido automaticamente, e quem você ou seus companheiros estiverem enfrentando tem vantagem.\n\nSe falhar, o alvo tem desvantagem nos testes de Sabedoria (Percepção) para perceber qualquer criatura que não seja você, até a magia acabar ou até não poder mais ouvi-lo. A magia acaba se você ficar incapacitado ou não puder mais falar.",
+"Encontrar Montaria":"§Você chama um espírito que assume a forma de uma montaria inteligente, forte e leal, e cria com ela um vínculo duradouro. Ela surge num espaço desocupado dentro do alcance, na forma que você escolher: cavalo de guerra, pônei, camelo, alce ou mastim. O mestre pode permitir outros animais. A montaria tem as estatísticas dessa forma, mas é celestial, feérica ou corruptora (à sua escolha). Se tiver Inteligência 5 ou menor, passa a ter 6 e entende um idioma que você fala, à sua escolha.\n\nVocê tem um vínculo instintivo com ela, que permite lutarem como um só. Montado nela, você pode fazer uma magia que tenha só você como alvo também afetar a montaria.\n\nQuando chega a 0 Pontos de Vida, a montaria desaparece. Você também pode dispensá-la com uma ação. Conjurar a magia de novo traz a mesma montaria, com todos os Pontos de Vida. Enquanto ela estiver a até 1,5 km, vocês se comunicam por telepatia.\n\nVocê só pode ter uma montaria por vez. Como ação, pode libertá-la do vínculo, e ela desaparece.",
+"Conjurar Animais":"§Você invoca espíritos feéricos que assumem a forma de feras e surgem em espaços desocupados que você vê dentro do alcance. Escolha o que aparece:\n\n- Uma criatura de Nível de Desafio 2 ou menor\n- Duas de Nível de Desafio 1 ou menor\n- Quatro de Nível de Desafio 1/2 ou menor\n- Oito de Nível de Desafio 1/4 ou menor\n\nCada fera também é considerada feérica.\n\nAs criaturas são amigáveis a você e aos seus companheiros. Role uma Iniciativa para o grupo, que tem turnos próprios. Elas obedecem às suas ordens verbais, sem gastar ação sua. Sem ordens, só se defendem de criaturas hostis. Cada uma desaparece quando chega a 0 Pontos de Vida ou quando a magia acaba. O mestre tem as estatísticas.\n\n_Em níveis superiores._ Aparecem duas vezes mais criaturas com um espaço de nível 5, três vezes mais com nível 7 e quatro vezes mais com nível 9.",
+"Conjurar Elementais Menores":"§Você invoca elementais, que surgem em espaços desocupados que você vê dentro do alcance. Escolha o que aparece:\n\n- Uma criatura de Nível de Desafio 2 ou menor\n- Duas de Nível de Desafio 1 ou menor\n- Quatro de Nível de Desafio 1/2 ou menor\n- Oito de Nível de Desafio 1/4 ou menor\n\nAs criaturas são amigáveis a você e aos seus companheiros. Role uma Iniciativa para o grupo, que tem turnos próprios. Elas obedecem às suas ordens verbais, sem gastar ação sua. Sem ordens, só se defendem de criaturas hostis. Cada uma desaparece quando chega a 0 Pontos de Vida ou quando a magia acaba. O mestre tem as estatísticas.\n\n_Em níveis superiores._ Aparecem duas vezes mais criaturas com um espaço de nível 6 e três vezes mais com nível 8.",
+"Conjurar Seres da Floresta":"§Você invoca criaturas feéricas, que surgem em espaços desocupados que você vê dentro do alcance. Escolha o que aparece:\n\n- Uma criatura de Nível de Desafio 2 ou menor\n- Duas de Nível de Desafio 1 ou menor\n- Quatro de Nível de Desafio 1/2 ou menor\n- Oito de Nível de Desafio 1/4 ou menor\n\nAs criaturas são amigáveis a você e aos seus companheiros. Role uma Iniciativa para o grupo, que tem turnos próprios. Elas obedecem às suas ordens verbais, sem gastar ação sua. Sem ordens, só se defendem de criaturas hostis. Cada uma desaparece quando chega a 0 Pontos de Vida ou quando a magia acaba. O mestre tem as estatísticas.\n\n_Em níveis superiores._ Aparecem duas vezes mais criaturas com um espaço de nível 6 e três vezes mais com nível 8.",
+"Conjurar Elemental":"§Você chama um servo elemental. Escolha uma área de ar, terra, fogo ou água que preencha um cubo de 3 m dentro do alcance. Um elemental de Nível de Desafio 5 ou menor, adequado à área, surge num espaço desocupado a até 3 m dela. Um elemental do fogo sai de uma fogueira, por exemplo. Ele desaparece quando chega a 0 Pontos de Vida ou quando a magia acaba.\n\nO elemental é amigável a você e aos seus companheiros. Role a Iniciativa dele, que tem turnos próprios. Ele obedece às suas ordens verbais, sem gastar ação sua. Sem ordens, só se defende de criaturas hostis. O mestre tem as estatísticas.\n\nSe a sua concentração for quebrada, a criatura não desaparece: você perde o controle, ela se torna hostil a você e aos seus companheiros e some 1 hora depois de ter sido invocada. Você não pode dispensá-la.\n\n_Em níveis superiores._ O Nível de Desafio aumenta em 1 para cada nível do espaço acima do 5.",
+"Conjurar Fada":"§Você invoca uma criatura feérica de Nível de Desafio 6 ou menor, ou um espírito feérico na forma de uma fera de Nível de Desafio 6 ou menor. Ela surge num espaço desocupado que você vê dentro do alcance e desaparece quando chega a 0 Pontos de Vida ou quando a magia acaba.\n\nA criatura é amigável a você e aos seus companheiros. Role a Iniciativa dela, que tem turnos próprios. Ela obedece às suas ordens verbais, sem gastar ação sua, desde que não contrariem o alinhamento dela. Sem ordens, só se defende de criaturas hostis. O mestre tem as estatísticas.\n\nSe a sua concentração for quebrada, a criatura não desaparece: você perde o controle, ela se torna hostil a você e aos seus companheiros e some 1 hora depois de ter sido invocada. Você não pode dispensá-la.\n\n_Em níveis superiores._ O Nível de Desafio aumenta em 1 para cada nível do espaço acima do 6.",
+"Conjurar Celestial":"§Você invoca um celestial de Nível de Desafio 4 ou menor, que surge num espaço desocupado que você vê dentro do alcance. Ele desaparece quando chega a 0 Pontos de Vida ou quando a magia acaba.\n\nO celestial é amigável a você e aos seus companheiros. Role a Iniciativa dele, que tem turnos próprios. Ele obedece às suas ordens verbais, sem gastar ação sua, desde que não contrariem o alinhamento dele. Sem ordens, só se defende de criaturas hostis. O mestre tem as estatísticas.\n\n_Em níveis superiores._ Com um espaço de nível 9, você invoca um celestial de Nível de Desafio 5 ou menor.",
+"Inseto Gigante":"§Você transforma até dez centopeias, três aranhas, cinco vespas ou um escorpião dentro do alcance em versões gigantes das formas naturais deles pela duração.\n\nCada criatura obedece às suas ordens verbais e, em combate, age no seu turno a cada rodada. O mestre tem as estatísticas e resolve as ações e o movimento delas.\n\nUma criatura continua gigante pela duração, até chegar a 0 Pontos de Vida ou até você usar uma ação para encerrar o efeito nela. O mestre pode permitir outros alvos. Uma abelha transformada, por exemplo, pode usar as estatísticas de uma vespa gigante.",
+"Contágio":"§Seu toque transmite doença. Faça um ataque mágico corpo a corpo contra uma criatura ao seu alcance. Se acertar, ela fica envenenada.\n\nNo fim de cada turno dele, o alvo envenenado faz uma salvaguarda de Constituição. Depois de três sucessos, ele deixa de estar envenenado e a magia acaba. Depois de três falhas, deixa de estar envenenado, mas contrai uma doença à sua escolha, entre as listadas abaixo, pelo resto da duração. Efeitos que curam ou aliviam doenças funcionam contra esta.\n\n- **Doença Cegante:** desvantagem em testes e salvaguardas de Sabedoria, e fica cego.\n- **Febre Imunda:** desvantagem em testes e salvaguardas de Força e em ataques que usam Força.\n- **Carne Podre:** desvantagem em testes de Carisma e vulnerabilidade a todo dano.\n- **Fogo Mental:** desvantagem em testes e salvaguardas de Inteligência e, em combate, age como se estivesse sob a magia Confusão.\n- **Convulsão:** desvantagem em testes e salvaguardas de Destreza e em ataques que usam Destreza.\n- **Perdição Viscosa:** desvantagem em testes e salvaguardas de Constituição. Sempre que sofre dano, fica atordoado até o fim do próximo turno dele.",
+"Tempestade da Vingança":"§Uma nuvem de tempestade se forma, centrada num ponto que você vê, com 108 m de raio. Cada criatura debaixo dela (a no máximo 1.500 m abaixo) quando ela surge faz uma salvaguarda de Constituição. Se falhar, sofre 2d6 de dano trovejante e fica surda por 5 minutos.\n\nA cada rodada em que você mantém a concentração, a tempestade causa outro efeito no seu turno:\n\n- **Rodada 2:** chuva ácida. Cada criatura e objeto debaixo da nuvem sofre 1d6 de dano ácido.\n- **Rodada 3:** você chama seis raios contra seis criaturas ou objetos diferentes. Cada alvo faz uma salvaguarda de Destreza, sofrendo 10d6 de dano elétrico se falhar, ou metade se for bem-sucedido.\n- **Rodada 4:** granizo. Cada criatura debaixo da nuvem sofre 2d6 de dano de concussão.\n- **Rodadas 5 a 10:** rajadas e chuva congelante. A área vira terreno difícil e fica totalmente obscurecida, e cada criatura ali sofre 1d6 de dano de frio. Ataques com armas à distância são impossíveis na área. O vento e a chuva são uma distração severa para manter a concentração e dispersam névoas e efeitos parecidos.",
+"Raio Enfraquecedor":"§Um raio negro de energia debilitante salta do seu dedo em direção a uma criatura dentro do alcance. Faça um ataque mágico à distância. Se acertar, o alvo causa só metade do dano com ataques com armas que usam Força até a magia acabar.\n\nNo fim de cada turno dele, o alvo pode fazer uma salvaguarda de Constituição. Se for bem-sucedido, a magia acaba.",
+"Telecinésia":"§Você move ou manipula criaturas e objetos com o pensamento. Ao conjurar, e como ação em cada rodada, escolha uma criatura ou objeto que vê dentro do alcance. Você pode manter o mesmo alvo ou trocar. Ao trocar, o anterior deixa de ser afetado.\n\n**Criatura.** Você pode tentar mover uma criatura Enorme ou menor. Faça um teste do seu atributo de conjuração contra um teste de Força dela. Se vencer, você a move até 9 m em qualquer direção, inclusive para cima, sem passar do alcance da magia. Até o fim do seu próximo turno, ela fica contida. Se for erguida, fica suspensa no ar. Nas rodadas seguintes, você pode usar a ação para repetir a disputa e manter o controle.\n\n**Objeto.** Você pode tentar mover um objeto de até 500 kg. Se ninguém estiver vestindo ou carregando, você o move automaticamente até 9 m em qualquer direção. Se alguém estiver, faça um teste do seu atributo de conjuração contra um teste de Força dessa criatura. Se vencer, você puxa o objeto e pode movê-lo até 9 m. Você tem controle fino, e pode usar uma ferramenta simples, abrir uma porta ou um recipiente, guardar ou pegar um item, ou despejar um frasco.",
+"Toque Chocante":"você tem Vantagem no ataque se o alvo estiver usando armadura de metal. Se acertar, o alvo não pode usar nenhuma Reação, e não só Ataques de Oportunidade, até o início do próximo turno dele.",
+"Toque Arrepiante":"é um ataque à distância de 36 m que causa 1d8 (2d8, 3d8 e 4d8 nos níveis 5, 11 e 17). Se o alvo for um Morto-vivo, também tem Desvantagem nos ataques contra você até o fim do seu próximo turno.",
+"Rajada de Veneno":"não é um ataque. O alvo faz uma salvaguarda de Constituição e, se falhar, sofre o dano.",
+"Zombaria Viciosa":"o dano é de 1d4, e aumenta em 1d4 nos níveis 5, 11 e 17.",
+"Produzir Chamas":"a luz é de 3 m de Luz Plena e mais 3 m de Penumbra, e a chama pode ser lançada a até 9 m. Lançá-la encerra a magia.",
+"Espirro Ácido":"você escolhe uma criatura, ou duas que estejam a até 1,5 m uma da outra, em vez de uma área.",
+"Orientação":"o alvo soma 1d4 a um teste de atributo à escolha dele, uma única vez, e então a magia acaba. Não é preciso escolher a perícia.",
+"Resistência":"não reduz dano. O alvo soma 1d4 a uma salvaguarda à escolha dele, uma única vez, e então a magia acaba.",
+"Luz":"se você tocar um objeto vestido ou carregado por uma criatura hostil, ela faz uma salvaguarda de Destreza para evitar a magia.",
+"Taumaturgia":"mudar a aparência dos olhos e falar mais alto não dão Vantagem em testes.",
+"Poupar os Moribundos":"não funciona em Mortos-vivos nem em Constructos, e o alcance não aumenta com o nível.",
+"Bordão Místico":"o dado de dano é sempre 1d8, do tipo normal da arma, e não aumenta com o nível.",
+"Curar Ferimentos":"cura 1d8 + o seu modificador, e mais 1d8 para cada nível do espaço acima do 1. Não funciona em Mortos-vivos nem em Constructos.",
+"Palavra Curativa":"cura 1d4 + o seu modificador, e mais 1d4 para cada nível do espaço acima do 1. Não funciona em Mortos-vivos nem em Constructos.",
+"Marca do Caçador":"o dano extra é do mesmo tipo da arma, e não de Energia, e só vale em ataques com arma.",
+"Enfeitiçar Pessoa":"com espaços maiores, os alvos precisam estar a até 9 m uns dos outros.",
+"Comando":"não afeta Mortos-vivos e falha se a ordem for diretamente prejudicial ao alvo. Com espaços maiores, os alvos precisam estar a até 9 m uns dos outros.",
+"Vitalidade Falsa":"dá 1d4 + 4 Pontos de Vida Temporários, que duram só 1 hora.",
+"Heroísmo":"quando a magia acaba, o alvo perde os Pontos de Vida Temporários que sobraram dela.",
+"Encontrar Familiar":"as formas são só morcego, gato, caranguejo, sapo, falcão, lagarto, polvo, coruja, cobra venenosa, peixe, rato, corvo, cavalo-marinho, aranha ou doninha. Ver e ouvir pelo familiar custa uma ação, e enquanto isso você fica cego e surdo para o que está à sua volta.",
+"Infligir Ferimentos":"não há salvaguarda. Faça um ataque mágico corpo a corpo contra uma criatura ao seu alcance. Se acertar, ela sofre 3d10 de dano Necrótico.",
+"Santuário":"a magia só acaba se você atacar ou conjurar uma magia que afete um inimigo. Curar um aliado ou causar dano de outra forma não a encerra.",
+"Riso Histérico":"afeta só uma criatura e não melhora com espaços maiores. Criaturas com Inteligência 4 ou menor não são afetadas.",
+"Bom Fruto":"comer um fruto custa uma ação, e não uma Ação Bônus. Os frutos perdem o poder em 24 horas.",
+"Constrição":"para se soltar, a criatura faz um teste de Força simples, e não de Atletismo.",
+"Amizade Animal":"o alvo precisa ter Inteligência 3 ou menor.",
+"Salto":"a distância de salto do alvo triplica, e não há o salto de 9 m. Não afeta alvos extras com espaços maiores.",
+"Favor Divino":"os ataques com armas causam 1d4 de dano Radiante extra do mesmo jeito, mas é preciso manter a Concentração.",
+"Orbe Cromático":"o orbe não salta para outro alvo.",
+"Destruição Abrasadora":"você conjura antes de atacar e mantém Concentração. O próximo acerto com arma corpo a corpo causa 1d6 de Fogo extra e incendeia o alvo. No início de cada turno dele, ele faz uma salvaguarda de Constituição: se falhar, sofre 1d6 de Fogo. Se for bem-sucedido, ou se alguém usar a ação para apagar o fogo, a magia acaba. Só o dano inicial aumenta com espaços maiores.",
+"Raio Nauseante":"depois de acertar, o alvo ainda faz uma salvaguarda de Constituição, e só fica Envenenado se falhar.",
+"Sussurros Dissonantes":"uma criatura surda é bem-sucedida automaticamente na salvaguarda.",
+"Golpe Constritor":"você conjura antes de atacar, e o efeito vale para o próximo acerto com arma.",
+"Arma Espiritual":"não exige Concentração. O dano aumenta em 1d8 para cada dois níveis do espaço acima do 2.",
+"Despedaçar":"uma criatura feita de material inorgânico, como pedra, cristal ou metal, tem Desvantagem na salvaguarda. Não cita Constructos.",
+"Imobilizar Pessoa":"com espaços maiores, os alvos precisam estar a até 9 m uns dos outros.",
+"Restauração Menor":"também pode curar uma doença, em vez de encerrar uma condição.",
+"Oração Curativa":"afeta até seis criaturas, que não ganham os benefícios de um Descanso Curto e podem receber a magia de novo sem esperar. Não funciona em Mortos-vivos nem em Constructos.",
+"Teia":"a salvaguarda é feita por quem começa o turno na teia ou entra nela durante o turno. Para se soltar, o teste é de Força simples, e não de Atletismo.",
+"Raio Lunar":"o dano acontece quando a criatura entra na luz pela primeira vez no turno ou começa o turno ali. Mover a luz para cima de alguém não causa dano na hora. Metamorfos têm Desvantagem na salvaguarda.",
+"Lâmina Flamejante":"o dano é só 3d6, sem somar o modificador, e aumenta em 1d6 para cada dois níveis do espaço acima do 2.",
+"Sugestão":"a sugestão tem uma ou duas frases e precisa soar razoável. Pedir algo claramente prejudicial encerra a magia. Você pode definir uma condição que dispara a ação mais tarde.",
+"Aprimorar Atributo":"cada opção tem um bônus além da Vantagem. Também existe **Constituição**, que dá 2d6 Pontos de Vida Temporários. **Força** dobra a capacidade de carga. **Destreza** evita dano de quedas de até 6 m, se o alvo não estiver Incapacitado.",
+"Arma Mágica":"exige Concentração. O bônus vira +2 com um espaço de nível 4 ou 5 e +3 com nível 6 ou maior.",
+"Detectar Pensamentos":"não lê criaturas com Inteligência 3 ou menor, nem as que não falam nenhum idioma. A barreira que bloqueia é de 60 cm de pedra, 5 cm de metal ou uma folha de chumbo. Para encerrar a sondagem, o alvo disputa um teste de Inteligência com você.",
+"Acalmar Emoções":"em vez de dar Imunidade a Enfeitiçado e Amedrontado, só suspende os efeitos que causam essas condições.",
+"Alterar-se":"as armas naturais são mágicas, com +1 no ataque e no dano, usam Força e causam 1d6.",
+"Mensageiro Animal":"o animal não faz salvaguarda.",
+"Visão no Escuro":"o alcance da visão é de 18 m.",
+"Pele de Árvore":"exige Concentração, e a CA do alvo não pode ser menor que 16, em vez de 17.",
+"Patas de Aranha":"afeta só uma criatura, mesmo com espaços maiores.",
+"Truque de Corda":"a corda pode ter até 18 m.",
+"Destruição Resplandecente":"em inglês, esta magia se chamava Branding Smite. Você conjura antes de atacar, e o efeito vale para o próximo acerto com qualquer arma. O alvo, se estiver invisível, fica visível, emite Penumbra de 1,5 m e não pode ficar invisível. Os ataques contra ele não ganham Vantagem por causa disso.",
+"Força Fantasmagórica":"o dano da ilusão é de 1d6 por turno, em vez de 2d8.",
+"Tranca Arcana":"a CD para arrombar ou destrancar aumenta em 10. A magia Arrombar suspende a tranca por 10 minutos.",
+"Guardiões Espirituais":"o dano acontece quando a criatura entra na área pela primeira vez no turno ou começa o turno ali, e não quando termina o turno. A área não passa por cima de alguém causando dano no seu movimento.",
+"Velocidade":"quando a magia acaba, o alvo não pode se mover nem agir até depois do próximo turno dele.",
+"Palavra Curativa em Massa":"cura 1d4 + o seu modificador. Não funciona em Mortos-vivos nem em Constructos.",
+"Convocar Relâmpagos":"exige espaço para uma nuvem de tempestade de 18 m de raio e 3 m de altura a 30 m acima de você.",
+"Nuvem Fétida":"a salvaguarda é feita no início do turno por quem está totalmente dentro da nuvem. Se falhar, a criatura perde a ação daquele turno com náusea, mas não fica Envenenada. Quem não respira ou é imune a veneno passa automaticamente. Um vento moderado dispersa a nuvem em 4 rodadas, e um forte em 1.",
+"Glifo de Proteção":"encontrar o glifo exige um teste de Inteligência (Investigação), e não de Sabedoria (Percepção).",
+"Piscar":"você rola 1d20 no fim de cada turno e, com 11 ou mais, vai para o Plano Etéreo.",
+"Forma Gasosa":"a Resistência é a todo dano de fontes não mágicas. Afeta só uma criatura.",
+"Imagem Maior":"só dura até ser dissipada, sem Concentração, com um espaço de nível 6 ou maior.",
+"Mesclar-se às Rochas":"ser expulso da pedra por dano a ela causa 6d6 de Concussão, e a destruição total causa 50 de Concussão.",
+"Crescimento de Plantas":"o enriquecimento da terra leva 8 horas de conjuração e dura 1 ano.",
+"Enviar Mensagem":"o alvo não pode bloquear as suas próximas mensagens.",
+"Tempestade de Granizo":"quem estiver se concentrando na área faz também uma salvaguarda de Constituição ou perde a Concentração.",
+"Andar na Água":"uma criatura submersa é levada à superfície a 18 m por rodada.",
+"Muralha de Vento":"o dano é de 3d8.",
+"Criar Alimentos e Água":"a quantidade sustenta até quinze Humanoides ou cinco montarias por 24 horas.",
+"Banimento":"só vai para o semiplano, Incapacitado, quem é nativo do plano em que você está. Quem é de outro plano volta para casa e não retorna se a magia durar 1 minuto, seja qual for o tipo da criatura.",
+"Polimorfia":"o alvo assume os Pontos de Vida da Fera, em vez de ganhar Pontos de Vida Temporários. Ao voltar ao normal, recupera os que tinha antes. Se voltar por chegar a 0, o dano que sobrou passa para a forma normal. Metamorfos são imunes.",
+"Pele de Pedra":"a Resistência só vale contra dano de Concussão, Cortante e Perfurante não mágico.",
+"Praga":"não afeta Mortos-vivos nem Constructos. Uma criatura do tipo Planta tem Desvantagem na salvaguarda e sofre o dano máximo.",
+"Confusão":"o alvo não pode usar Reações, mas a regra não tira a Ação Bônus dele.",
+"Liberdade de Movimento":"afeta só uma criatura, mesmo com espaços maiores.",
+"Olho Arcano":"mover o olho custa uma ação, e não uma Ação Bônus.",
+"Dominar Fera":"você pode usar a ação para controlar cada movimento do alvo até o fim do seu próximo turno.",
+"Tentáculos Negros":"a salvaguarda é de Destreza, e quem já começa o turno Contido sofre 3d6 sem salvaguarda. Para se soltar, a criatura escolhe entre um teste de Força ou de Destreza.",
+"Tempestade de Gelo":"o dano é de 2d8 de Concussão + 4d6 de Frio, e o de Concussão aumenta em 1d8 para cada nível do espaço acima do 4.",
+"Cão Fiel":"o cão fica invisível para todos, menos para você, e a magia acaba se você se afastar mais de 30 m. No início de cada turno seu, ele faz um ataque de mordida contra um inimigo a até 1,5 m, com o seu bônus de ataque mágico, e causa 4d8 de dano Perfurante.",
+"Assassino Fantasmagórico":"a primeira salvaguarda não causa dano: se falhar, o alvo fica Amedrontado. No fim de cada turno dele, faz outra salvaguarda, sofrendo 4d10 de dano Psíquico se falhar. Se for bem-sucedido, a magia acaba.",
+"Aura de Vida":"vale para toda criatura não hostil na aura, e não só para aliados.",
+"Curar Ferimentos em Massa":"cura 3d8 + o seu modificador. Não funciona em Mortos-vivos nem em Constructos.",
+"Imobilizar Monstro":"não afeta Mortos-vivos. Com espaços maiores, os alvos precisam estar a até 9 m uns dos outros.",
+"Coluna de Chamas":"o dano é de 4d6 de Fogo + 4d6 Radiante. Com espaços maiores, só um dos dois, à sua escolha, aumenta em 1d6 por nível acima do 5.",
+"Dominar Pessoa":"você pode usar a ação para controlar cada movimento do alvo até o fim do seu próximo turno. Nesse tempo, pode fazê-lo usar a Reação, gastando também a sua.",
+"Restauração Maior":"pode reduzir um nível de Exaustão ou encerrar um efeito que enfeitiçou ou petrificou o alvo, uma maldição, uma redução de atributo ou uma redução do máximo de Pontos de Vida.",
+"Animar Objetos":"você anima até dez objetos não mágicos. Um Médio conta como dois, um Grande como quatro e um Enorme como oito. Você os comanda a até 150 m. Com espaços maiores, anima mais dois por nível acima do 5.\n\n| Tamanho | PV | CA | Ataque | FOR | DES |\n| Minúsculo | 20 | 18 | +8, 1d4 + 4 | 4 | 18 |\n| Pequeno | 25 | 16 | +6, 1d8 + 2 | 6 | 14 |\n| Médio | 40 | 13 | +5, 2d6 + 1 | 10 | 12 |\n| Grande | 50 | 10 | +6, 2d10 + 2 | 14 | 10 |\n| Enorme | 80 | 10 | +8, 2d12 + 4 | 18 | 6 |",
+"Mão Arcana":"a mão tem Força 26 (+8). O **Punho Cerrado** causa 4d8 de Energia. A **Mão Impetuosa** e a **Mão Agarradora** não usam salvaguarda: são disputas com a Força da mão, que tem Vantagem contra alvos Médios ou menores. O aperto causa 2d6 + o seu modificador de Concussão. Com espaços maiores, o punho aumenta em 2d8 e o aperto em 2d6 por nível acima do 5.",
+"Névoa Mortal":"o dano acontece quando a criatura entra na área pela primeira vez no turno ou começa o turno ali, e não quando termina.",
+"Dissipar o Bem e o Mal":"para usar a Expulsão, primeiro acerte um ataque mágico corpo a corpo. Só então o alvo faz a salvaguarda de Carisma.",
+"Sonho":"criaturas que não dormem, como elfos, não podem ser contatadas. O mensageiro não pode agir nem se mover durante o transe. Com uma parte do corpo do alvo, ele tem Desvantagem na salvaguarda.",
+"Despistar":"trocar entre os sentidos da cópia e os seus custa uma Ação Bônus, e você fica cego e surdo para o que está à sua volta enquanto usa os dela. A invisibilidade acaba se você atacar ou conjurar uma magia.",
+"Reencarnar":"a nova raça é sorteada na tabela do livro de 2014, e o personagem troca as características raciais pelas da nova.",
+"Vidência":"conhecer o alvo só de ouvir falar dá a ele +5 na salvaguarda. Conhecê-lo pessoalmente não muda nada, e conhecê-lo bem dá −5. Um retrato dá −2, um objeto −4 e uma parte do corpo −10.",
+"Invocar Dragão":"esta magia vem do livro de dragões de Fizban, com o nome Invocar Espírito Dracônico. Nele, você escolhe uma família de dragões (Cromático, Gema ou Metálico), que muda as Resistências do espírito.",
+"Curar":"não funciona em Mortos-vivos nem em Constructos. Também encerra cegueira, surdez e doenças, mas não a condição Envenenado.",
+"Ferir":"a redução do máximo de Pontos de Vida dura 1 hora e acaba antes com qualquer efeito que cure doenças.",
+"Barreira de Lâminas":"o dano é Cortante. Ele acontece quando a criatura entra na área pela primeira vez no turno ou começa o turno ali.",
+"Círculo da Morte":"o dano é de 8d6, e aumenta em 2d6 para cada nível do espaço acima do 6.",
+"Olhar Penetrante":"a opção **Enjoado** dá Desvantagem em ataques e testes de atributo, sem a condição Envenenado.",
+"Banquete de Heróis":"quem participa fica imune a veneno e a ser amedrontado, é curado de doenças e de veneno e tem Vantagem em todas as salvaguardas de Sabedoria. Não há Resistência a dano de Veneno à parte.",
+"Dança Irresistível":"não há salvaguarda ao conjurar: o alvo já começa a dançar. Ele precisa usar a ação para fazer a salvaguarda de Sabedoria e tentar parar.",
+"Sugestão em Massa":"a sugestão tem uma ou duas frases e precisa soar razoável. Com um espaço de nível 9, dura um ano e um dia.",
+"Raio Solar":"Mortos-vivos e limos têm Desvantagem na salvaguarda.",
+"Andar no Vento":"na forma de nuvem, a criatura tem Resistência a dano de armas não mágicas, e voltar ao normal leva 1 minuto, em que ela fica Incapacitada.",
+"Muralha de Gelo":"a muralha só tem Vulnerabilidade a dano de Fogo, sem as Imunidades de 2024.",
+"Proteções e Guardas":"conjurar leva 10 minutos, e não 1 hora.",
+"Teletransporte":"se errar o alvo, você vai parar a 1d10 × 1d10% da distância da viagem, numa direção sorteada. A chance de contratempo também muda um pouco na tabela do livro.",
+"Espada Arcana":"o dano é de 3d10, e a espada se move até 6 m.",
+"Encarceramento Instantâneo":"não exige Concentração.",
+"Viagem Planar":"para banir uma criatura, primeiro acerte um ataque mágico corpo a corpo. Só então ela faz a salvaguarda de Carisma.",
+"Rajada Prismática":"os raios de 1 a 5 causam 10d6, em vez de 12d6.",
+"Projetar Imagem":"trocar entre os sentidos da cópia e os seus custa uma Ação Bônus, e você fica cego e surdo para o que está à sua volta enquanto usa os dela. Mover a cópia custa uma ação.",
+"Símbolo":"encontrar o glifo exige um teste de Inteligência (Investigação), e não de Sabedoria (Percepção). Há duas opções a mais: **Desespero** (salvaguarda de Carisma) e **Insanidade** (salvaguarda de Inteligência). A de **Discórdia** pede Constituição, e não Sabedoria.",
+"Simulacro":"consertar o simulacro exige um laboratório de alquimia e 100 PO por Ponto de Vida, em vez de ser feito num Descanso Longo.",
+"Explosão Solar":"Mortos-vivos e limos têm Desvantagem na salvaguarda.",
+"Forma Animal":"exige Concentração. Os alvos assumem os Pontos de Vida da forma, e o dano que sobrar ao chegar a 0 passa para a forma normal.",
+"Antipatia/Simpatia":"a área pode ser um cubo de até 60 m, e a aura age a até 18 m ou quando a criatura vê o alvo. A Simpatia não usa a condição Enfeitiçado: a criatura gasta o movimento para se aproximar.",
+"Terremoto":"quem estiver se concentrando no chão da área faz uma salvaguarda de Constituição ou perde a Concentração. Soterrados por uma construção sofrem 5d6 de Concussão, em vez de 12d6.",
+"Debilitar Mente":"em inglês, esta magia se chamava Feeblemind. O alvo sofre 4d6 de dano Psíquico, sem salvaguarda, e então faz uma salvaguarda de Inteligência. Se falhar, a Inteligência e o Carisma dele viram 1, e ele não pode conjurar magias, ativar itens mágicos, entender idiomas nem se comunicar. A cada 30 dias, repete a salvaguarda. Restauração Maior, Curar e Desejo também encerram o efeito.",
+"Aura Sagrada":"a cegueira causada a Corruptores e Mortos-vivos dura até a magia acabar.",
+"Labirinto":"o teste para escapar é de Inteligência simples, com CD 20. Minotauros e goristros passam automaticamente.",
+"Dominar Monstro":"você pode usar a ação para controlar cada movimento do alvo até o fim do seu próximo turno.",
+"Palavra de Poder: Atordoar":"se o alvo tiver mais de 150 Pontos de Vida, a magia não tem efeito nenhum.",
+"Palavra de Poder: Matar":"se o alvo tiver mais de 100 Pontos de Vida, a magia não tem efeito nenhum, sem os 12d12 de dano.",
+"Palavra de Poder: Curar":"o alcance é de toque, e não funciona em Mortos-vivos nem em Constructos.",
+"Curar em Massa":"não funciona em Mortos-vivos nem em Constructos. Também cura doenças e efeitos que cegam ou ensurdecem, mas não a condição Envenenado.",
+"Muralha Prismática":"as camadas de 1 a 5 causam 10d6, em vez de 12d6.",
+"Metamorfose Verdadeira":"o alvo assume os Pontos de Vida da nova forma, em vez de ganhar Pontos de Vida Temporários, e o dano que sobrar ao chegar a 0 passa para a forma normal. Manter a Concentração pela hora inteira torna a mudança permanente. Metamorfos são imunes.",
+"Mudança de Forma":"você assume os Pontos de Vida da nova forma, em vez de ganhar Pontos de Vida Temporários, e o dano que sobrar ao chegar a 0 passa para a forma normal.",
+"Esquecimento":"a primeira salvaguarda não causa dano: quem falha fica Amedrontado. No fim de cada turno dele, faz outra salvaguarda, sofrendo 4d10 de dano Psíquico se falhar. Se for bem-sucedido, o efeito acaba."
 };
 </script>
 <script>/* srdmon.js */
@@ -3816,6 +3970,64 @@ const SVN={FOR:'for',DES:'des',CON:'con',INT:'int',SAB:'sab',CAR:'car'};
 /* ---- pacotes de conteúdo ---- */
 const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha'};
 const P14=window.PHB14;
+/* o que muda em 2014 no tempo, alcance, duração, concentração e dados (conferido com o SRD 5.1) */
+Object.entries({'toque arrepiante':{a:'36 m',dur:'1 rodada'},
+'rajada de veneno':{a:'3 m'},
+'produzir chamas':{t:'Ação'},
+'golpe certeiro':{a:'9 m',dur:'1 rodada',conc:true},
+'poupar os moribundos':{a:'Toque'},
+'bordão místico':{a:'Toque'},
+'sono':{a:'27 m',conc:false},
+'comando':{dur:'1 rodada'},
+'vitalidade falsa':{dur:'1 hora',dado:'1d4+4'},
+'bom fruto':{a:'Toque',dur:'Instantânea'},
+'arma espiritual':{conc:false},
+'restauração menor':{t:'Ação'},
+'arma mágica':{conc:true},
+'cegueira/surdez':{a:'9 m'},
+'conjurar animais':{dur:'1 hora',kind:'',dado:'',up:''},
+'banimento':{a:'18 m'},
+'spray de cores':{dur:'1 rodada'},
+'favor divino':{conc:true},
+'salto':{t:'Ação'},
+'pele de árvore':{t:'Ação',conc:true},
+'enfeitiçar plateia':{conc:false},
+'encontrar montaria':{t:'10 minutos',kind:''},
+'enviar mensagem':{dur:'1 rodada'},
+'conjurar elementais menores':{t:'1 minuto',a:'27 m',dur:'1 hora',kind:'',dado:'',up:''},
+'conjurar seres da floresta':{a:'18 m',dur:'1 hora',kind:'',dado:'',up:''},
+'inseto gigante':{a:'9 m'},
+'conjurar elemental':{t:'1 minuto',a:'27 m',dur:'1 hora',kind:'',dado:'',up:''},
+'conjurar fada':{t:'1 minuto',a:'27 m',dur:'1 hora',kind:'',dado:'',up:''},
+'banquete de heróis':{a:'9 m'},
+'proteções e guardas':{t:'10 minutos'},
+'transporte pelas plantas':{dur:'1 rodada'},
+'conjurar celestial':{t:'1 minuto',dur:'1 hora',kind:'',dado:'',up:''},
+'espada arcana':{a:'18 m',dado:'3d10'},
+'encarceramento instantâneo':{conc:false},
+'forma animal':{conc:true},
+'tempestade da vingança':{a:'Visão'},
+'zombaria viciosa':{dado:'1d4'},
+'infligir ferimentos':{kind:'ATQ',dado:'3d10'},
+'contramágica':{kind:''},
+'raio enfraquecedor':{kind:'ATQ'},
+'lâmina flamejante':{up:''},
+'tempestade de gelo':{dado:'2d8+4d6',up:'1d8'},
+'coluna de chamas':{dado:'4d6+4d6',up:'1d6'},
+'círculo da morte':{dado:'8d6',up:'2d6'},
+'muralha de vento':{dado:'3d8'},
+'mão arcana':{dado:'4d8'},
+'contágio':{kind:'ATQ',dado:''},
+'tentáculos negros':{kind:'DES'},
+'telecinésia':{kind:''},
+'dança irresistível':{kind:''},
+'rajada prismática':{dado:'10d6'},
+'debilitar mente':{dado:'4d6',met:2},
+'força fantasmagórica':{dado:'1d6'},
+'cão fiel':{kind:'ATQ'},
+'assassino fantasmagórico':{dado:'4d10'},
+'palavra de poder: curar':{a:'Toque'},
+'destruição abrasadora':{conc:true}}).forEach(([k,v])=>{P14.MAG[k]={...P14.MAG[k],...v}});
 const SPT=o=>o&&o.sis==='2014'?P14.RACAS:SP,BGT=o=>o&&o.sis==='2014'?P14.BGS:BG;
 const maxL=o=>(o.packs||[]).some(p=>p==='ep'||p==='ep14')?30:20;
 const trOf=o=>{const T=window.TRACOS||{};return(o.sis==='2014'&&T[o.especie+'_14'])||T[o.especie]||null};
@@ -4065,7 +4277,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.18-v';let lgModo='entrar';
+const APP_VER='2026.12.18-w';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -5688,7 +5900,7 @@ const ZON={'teia':{w:'ent ini',semSv:1,cond:['contido'],dif:1},'graxa':{w:'ent f
 const SEM_METADE=new Set(['golpe constritor','conjurar animais','desintegrar','cordão de flechas','força fantasmagórica','tentáculos negros','conjurar elemental','contágio','infusão cáustica de tasha','catapulta','tremor de terra','esfera tempestuosa','turbilhão marinho','radiância nauseante','ira da natureza','ossos da terra']);
 const semMetade=n=>SEM_METADE.has(String(n||'').toLowerCase());
 /* o que sofre quem passa na salvaguarda: false nada, true metade, 2 o dano todo */
-const metadeDe=(nv,n)=>String(n||'').toLowerCase()==='prisão mental'?2:nv>0&&!semMetade(n);
+const metadeDe=(nv,n,d)=>d&&d.met?d.met:String(n||'').toLowerCase()==='prisão mental'?2:nv>0&&!semMetade(n);
 const svParte=(d,tot)=>d.metade===2?tot:d.metade?Math.floor(tot/2):0,metadeTx=m=>m===2?' (o mesmo se passar)':m?' (metade se passar)':'';
 const zonaDe=(d,sp)=>ZON[String((d&&d.n)||(sp&&sp.nome)||'').toLowerCase()]||null;
 const zonas=()=>[...MO.m.values()].filter(o=>o.tipo==='area'&&o.dados&&o.dados.a&&o.dados.b&&o.dados.z);
@@ -7345,7 +7557,10 @@ function mdMag(t){const e=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replac
   return'<p>'+L.map(e).join('<br>')+'</p>'}).join('')}
 const srdTxt=(f,n)=>{const S=window.SRD52;return S&&!(f&&f.sis==='2014')&&S.t[n]||''};
 /* descrição completa: texto livre do SRD ou, nas demais, o texto escrito para o site */
-const magTxt=(f,n)=>{const s=srdTxt(f,n);if(s)return{c:window.SRD52.comp[n]||'',h:mdMag(s),r:'Texto do SRD 5.2.1 (CC-BY-4.0), traduzido.'};const x=window.MAGTX&&window.MAGTX[n];if(!x)return null;
+const MAG24_SO=new Set(['Explosão Arcana','Lampejo Estelar','Elementalismo']),MAG14_AB='<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no que não foi citado acima.</p>';
+const magTxt=(f,n)=>{const S=window.SRD52,s=S&&S.t[n];if(s){const v14=f&&f.sis==='2014',m=v14&&window.MAG14&&MAG14[n];if(m&&m[0]==='§')return{c:'',h:mdMag(m.slice(1)),r:'Texto do SRD 5.1 (CC-BY-4.0), traduzido.'};
+  const av=!v14?'':m?mdMag('**Nas regras de 2014:** '+m)+MAG14_AB:MAG24_SO.has(n)?mdMag('Esta magia é nova de 2024 e não existe nas regras de 2014.'):'<p class="mute" style="font-size:13px">Sem mudança importante nas regras de 2014.</p>';
+  return{c:S.comp[n]||'',h:av+mdMag(s),r:'Texto do SRD 5.2.1 (CC-BY-4.0), traduzido.'}}const x=window.MAGTX&&window.MAGTX[n];if(!x)return null;
  return{c:x.c||'',h:(f&&f.sis==='2014'&&x.v14?`<p><b>Nas regras de 2014:</b> ${esc(x.v14)}</p><p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no que não foi citado acima.</p>`:'')+mdMag(x.t),r:'Descrição escrita para o site.'}};
 const magTxtHTML=(f,n)=>{const x=magTxt(f,n);return x?`${x.c?`<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>`:''}<div class="mdmag">${x.h}</div><p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`:''};
 function spTexto(f,d){return magTxtHTML(f,d.n)||`<p style="margin:0">${esc(d.res)}</p>`}
@@ -7445,10 +7660,10 @@ function doCast(i,modo,lv){
  else if(efC&&(efQ==='sempre'||!SVN[kind])&&kind!=='ATQ'&&SES&&MP.alvos&&MP.alvos.size){condPede([...MP.alvos],efC,sp.nome,efM)}
  const svC=efC&&efQ==='falha'&&SVN[kind]?efC:null;
  const usaAr=cmA!==null?cmA:areaAuto(),zM=zonaMolde(f,d,sp,st,kind,dm),zT=zonaDe(d,sp)&&cbOn('zon');const ar=usaAr&&(SVN[kind]||zT)&&SES&&$('#mapa')?areaSp(f,d,sp):null;
- if(ar&&aoeIniciar({...ar,frEra,nome:lab,z:zM,sv:SVN[kind],cd:st.dc,cond:svC,ef:svC?efM:null,dano:dm?{expr:dm,tipo:(d&&d.tipo)||'',metade:metadeDe(nv,d&&d.n),mg:1,ig:ignDe(f,{mag:1})}:null,inst:/instant/i.test((d&&d.dur)||''),estorna:()=>{if(tkE&&ecoAnt&&ecoAnt.k===ecoK(tkE))mpDadosSalva(tkE,{eco:ecoAnt});const g=F();if(!g)return;if(modo==='slot')g.slots[lv]=Math.max(0,(+g.slots[lv]||0)-1);if(modo==='pact')g.pactUsed=Math.max(0,(+g.pactUsed||0)-1);if(modo==='carga'){const y=(g.itens||[]).find(x=>x.n===sp.def.carga);if(y)y.cg=Math.min(+y.max,(+y.cg||0)+1)}save(g);if(FR.ab||view==='ficha')renderFicha()}})){if(aviso)sesAvisoTxt(aviso.replace(/^ · /,''));return}
- if(SVN[kind]&&SES&&MP.alvos&&MP.alvos.size){svPedir({at:SVN[kind],cd:st.dc,nome:lab,cond:svC,ef:svC?efM:null,dano:dm?{expr:dm,tipo:(d&&d.tipo)||'',metade:metadeDe(nv,d&&d.n),mg:1,ig:ignDe(f,{mag:1})}:null}).then(ok=>{if(ok)show({label:lab,total:'🛡',det:'Salvaguarda de '+AN[SVN[kind]]+' CD '+st.dc+' pedida a '+MP.alvos.size+' alvo(s). '+(dm?'O dano rola':'O resultado aparece')+' no painel do mapa.'+aviso})});return}
+ if(ar&&aoeIniciar({...ar,frEra,nome:lab,z:zM,sv:SVN[kind],cd:st.dc,cond:svC,ef:svC?efM:null,dano:dm?{expr:dm,tipo:(d&&d.tipo)||'',metade:metadeDe(nv,d&&d.n,d),mg:1,ig:ignDe(f,{mag:1})}:null,inst:/instant/i.test((d&&d.dur)||''),estorna:()=>{if(tkE&&ecoAnt&&ecoAnt.k===ecoK(tkE))mpDadosSalva(tkE,{eco:ecoAnt});const g=F();if(!g)return;if(modo==='slot')g.slots[lv]=Math.max(0,(+g.slots[lv]||0)-1);if(modo==='pact')g.pactUsed=Math.max(0,(+g.pactUsed||0)-1);if(modo==='carga'){const y=(g.itens||[]).find(x=>x.n===sp.def.carga);if(y)y.cg=Math.min(+y.max,(+y.cg||0)+1)}save(g);if(FR.ab||view==='ficha')renderFicha()}})){if(aviso)sesAvisoTxt(aviso.replace(/^ · /,''));return}
+ if(SVN[kind]&&SES&&MP.alvos&&MP.alvos.size){svPedir({at:SVN[kind],cd:st.dc,nome:lab,cond:svC,ef:svC?efM:null,dano:dm?{expr:dm,tipo:(d&&d.tipo)||'',metade:metadeDe(nv,d&&d.n,d),mg:1,ig:ignDe(f,{mag:1})}:null}).then(ok=>{if(ok)show({label:lab,total:'🛡',det:'Salvaguarda de '+AN[SVN[kind]]+' CD '+st.dc+' pedida a '+MP.alvos.size+' alvo(s). '+(dm?'O dano rola':'O resultado aparece')+' no painel do mapa.'+aviso})});return}
  if(SVN[kind]){const s=`CD ${st.dc} · salvaguarda de ${AN[SVN[kind]]}`;
-  if(dm){try{const r=rollExpr(dm);show({label:lab+' · '+s,total:r.total,det:r.det+(metadeDe(nv,d&&d.n)===true?` · metade: ${Math.floor(r.total/2)}`:'')+aviso})}catch(e){}}
+  if(dm){try{const r=rollExpr(dm);show({label:lab+' · '+s,total:r.total,det:r.det+(metadeDe(nv,d&&d.n,d)===true?` · metade: ${Math.floor(r.total/2)}`:'')+aviso})}catch(e){}}
   else show({label:lab,total:'CD '+st.dc,det:'Salvaguarda de '+AN[SVN[kind]]+aviso});return}
  if(dm&&d&&MAG_EXTRA.has(d.n.toLowerCase())){show({label:'Conjurou '+lab,total:'✦',det:'+'+esc(dm)+(d.tipo?' de '+esc(d.tipo):'')+' nos seus acertos: ligue em Bônus de combate, na aba Combate.'+aviso});return}
  if(dm){try{const al=SES?[...MP.alvos].filter(id=>MP.toks.has(id)):[],mis=/^mísseis mágicos/i.test(d&&d.n||sp.nome)&&al.length>1;let r,vs={};if(mis){const nd=2+lv,L=[];let tot=0;for(let k=0;k<nd;k++){const q=rollExpr('1d4+1');L.push(q.total);tot+=q.total;const id=al[k%al.length];vs[id]=(vs[id]||0)+q.total}r={total:tot,det:nd+' dardos ['+L.join(', ')+'] divididos entre os alvos'}}else r=rollExpr(dm);if(al.length)MP.dnPend={alvos:al,v:r.total,vs,tipo:tipoFl((d&&d.tipo)||'','ms'+ignDe(f,{mag:1})),de:sp.nome};show({label:lab+(d&&d.tipo?' · '+d.tipo:''),total:r.total,det:r.det+aviso,aplica:al.length>0})}catch(e){show({label:lab,total:'✦',det:'Conjurada'+aviso})}return}
