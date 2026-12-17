@@ -1,5 +1,18 @@
 [
  {
+  "v": "2026.12.18-p",
+  "data": "2026-12-17",
+  "titulo": "Desfazer para todos e telas melhores no celular",
+  "novo": [
+   "Jogadores podem desfazer e refazer mudanças da própria ficha: PV, espaços de magia, usos, itens gastos e concentração. O botão ↶ fica no topo da ficha e no painel de combate.",
+   "Áreas, desenhos, paredes, portas, luzes, notas e teleportes podem ser desfeitos, inclusive depois de “Apagar tudo”.",
+   "Ctrl+Z no mapa agora também funciona para jogadores."
+  ],
+  "melhor": [
+   "No celular: botões pequenos ficaram mais fáceis de tocar, e o cabeçalho da mesa, o painel de combate e a ficha de monstro não se sobrepõem mais."
+  ]
+ },
+ {
   "v": "2026.12.18-o",
   "data": "2026-12-17",
   "titulo": "Resumo do combate, grupos de monstros e regra de Recarga",
