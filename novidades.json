@@ -1,5 +1,23 @@
 [
  {
+  "v": "2026.12.18-n",
+  "data": "2026-12-17",
+  "titulo": "Auras que protegem e dano que ignora resistência",
+  "novo": [
+   "Auras que dão resistência a aliados, como Aura de Proteção Natural e Tempestade Protetora, entram sozinhas no dano de quem está perto.",
+   "Aura de Coragem e Aura de Devoção impedem que aliados por perto fiquem Amedrontados ou Enfeitiçados.",
+   "Auras personalizadas podem dar resistência a um tipo de dano.",
+   "Adepto Elemental, Envenenador e outras características que ignoram resistência já contam no dano. No Adepto Elemental, escolha o tipo em 🛡 Defesas contra dano.",
+   "Botão “Ignorar resistência” ao aplicar o dano, para habilidades que dependem de ação ou de pontos.",
+   "Sentinela na Porta da Morte transforma o crítico contra um aliado em acerto normal.",
+   "Magias de área dos monstros abrem a mira no mapa."
+  ],
+  "corrigido": [
+   "O dano de áreas de magia no mapa agora conta como dano mágico.",
+   "Quando uma reação desfaz um crítico, o dano cai para o de um acerto normal."
+  ]
+ },
+ {
   "v": "2026.12.18-m",
   "data": "2026-12-17",
   "titulo": "Página de novidades",
