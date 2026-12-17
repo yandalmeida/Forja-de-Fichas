@@ -281,6 +281,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .logo svg{width:30px;height:30px;color:var(--acc)}
 .logo b{font-family:var(--ff);font-size:20px;letter-spacing:.02em;white-space:nowrap}
 @media(max-width:520px){.logo b{font-size:17px}.sync span{display:none}.sync{margin-left:auto}}
+#verBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-250%);z-index:86;background:#1c1917;color:#fff;border:1px solid #f5c542;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgb(0 0 0/.35);width:max-content;max-width:calc(100vw - 24px);transition:transform .25s ease;font-size:14px}#verBar.on{transform:translate(-50%,0)}#verBar .btn{white-space:nowrap}#verBar .btn.ghost{color:#fff}
 #undoBar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:70;background:#1c1917;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgb(0 0 0/.35);max-width:calc(100vw - 24px);transition:transform .25s ease;font-weight:600}
 #undoBar.on{transform:translate(-50%,0)}#undoBar button{background:none;border:0;color:#fbbf24;font-weight:800;min-height:36px;padding:0 10px;cursor:pointer;border-radius:8px}#undoBar button:hover{background:rgb(255 255 255/.08)}#undoBar .ux{color:#d6d3d1;font-size:18px}
 .fc{position:relative}
@@ -3838,7 +3839,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim());const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.18-j';let lgModo='entrar';
+const APP_VER='2026.12.18-k';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -4519,7 +4520,7 @@ function sesMesaLista(){return sesMembros.map(m=>{let f=null,c=null;try{if(m.fic
   const eu=m.user_id===SBuser.id,mestre=m.user_id===SES.mestre,pv=c?Math.max(0,+f.pv.atual||0):0;
   return`<div class="card" style="margin:0;${f&&temaCor(f)?'border-left:4px solid '+temaCor(f):''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">${f&&f.foto?`<img src="${f.foto}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${anelCor(f)||'transparent'}">`:''}<div style="min-width:0;flex:1"><b style="overflow-wrap:anywhere">${f?esc(f.nome||'Sem nome'):'<span class="mute">Sem personagem</span>'}</b><small class="mute" style="display:block">${mestre?'👑 ':''}${esc(m.nick||'Jogador')}${eu?' (você)':''}${mestre?' · mestre':''}</small></div></div>
    ${f?`<div class="meta" style="margin-top:6px">${esc(classLine(f))} · ${esc((spOf(f)||{}).n||'')}</div><div class="st" style="margin-top:4px"><span>Nível ${c.lvl}</span><span>CA ${c.ca}</span><span>PV ${pv}/${c.pv}${+f.pv.temp?' +'+f.pv.temp:''}</span></div><div class="hpbar" style="margin:6px 0 0"><i style="width:${Math.min(100,pv/Math.max(1,c.pv)*100)}%;background:${pv<=c.pv/4?'var(--acc)':'var(--sup)'}"></i></div>`:''}
-   <div class="row" style="gap:6px;margin-top:8px">${f?`<button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu?'Abrir minha ficha':'Ver ficha'}</button>`:''}${SES.souMestre&&!eu?`<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`:''}</div></div>`}).join('')}
+   <div class="row" style="gap:6px;margin-top:8px">${f?`<button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu?'Abrir minha ficha':'Ver ficha'}</button>`:''}${!eu&&verAntigo(m.user_id)?'<span style="font-size:13px;color:var(--acc);align-self:center" title="Peça para recarregar a página">⚠ página antiga aberta</span>':''}${SES.souMestre&&!eu?`<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`:''}</div></div>`}).join('')}
 let sesLista=null,sesListaT=0;
 async function sesListaPuxa(){if(!SB||!SBuser)return;sesListaT=Date.now();try{
  const m=await SB.from('sessao_membros').select('sessao,ficha_id').eq('user_id',SBuser.id);const mb=(m&&m.data)||[],ids=[...new Set(mb.map(x=>x.sessao))];
@@ -4671,7 +4672,7 @@ async function mpSub(){mpUnsub();if(!SES||!SB||!SB.channel)return;const sid=SES.
   .on('broadcast',{event:'fx'},({payload:p})=>{if(p)mpFloat(p.tok,p.txt,p.cor)})
   .on('broadcast',{event:'fog'},({payload:p})=>{if(p&&typeof p.s==='string'){mpFogLe(p.s);mpFogRender();mpToksRender()}})
   .on('broadcast',{event:'abate'},({payload:p})=>abateRecebe(p)).on('broadcast',{event:'pvf'},({payload:p})=>{const m=p&&sesMembros.find(x=>x.user_id===p.u);if(!m||!m.ficha)return;pvfAplica(m.ficha,p);PVR.set(p.u,{p,t:Date.now()});m.ficha.updatedAt=Date.now();mpToksRender()}).on('broadcast',{event:'dd'},({payload:p})=>{const t=p&&MP.toks.get(p.id);if(!t)return;if(p.p||p.rm){const q={...(p.p||{})};(p.rm||[]).forEach(k=>q[k]=undefined);tokPatch(t,q);tovMarca(p.id,'d',q,false)}else if(p.i1===undefined)t.dados=p.d||{};if(p.i2!==undefined)MP.imgs2[t.id]=p.i2;if(p.i1!==undefined)MP.imgs[t.id]=p.i1;mpToksRender()})
-  ;MP.ch=ch;ch.subscribe(st=>{if(MP.ch===ch)MP.rt=st==='SUBSCRIBED'});}catch(e){MP.ch=null;MP.rt=false}}
+  ;MP.ch=ch;ch.on('broadcast',{event:'ver'},({payload:p})=>verOuve(p)).on('broadcast',{event:'ver?'},()=>verDiz());ch.subscribe(st=>{if(MP.ch===ch){MP.rt=st==='SUBSCRIBED';if(MP.rt){verDiz();mpSend('ver?',{})}}});}catch(e){MP.ch=null;MP.rt=false}}
 function mpUnsub(){if(MP.ch){try{SB.removeChannel(MP.ch)}catch(e){}}MP.ch=null;MP.rt=false}
 function mpSend(ev,p){if(MP.ch&&MP.rt){try{MP.ch.send({type:'broadcast',event:ev,payload:p})}catch(e){}}}
 /* ---- dados ---- */
@@ -7969,6 +7970,8 @@ const act={
  doapagar(){const f=F();closeModal();f.deleted=true;save(f);cur=null;go('inicio');desfaz('“'+esc(f.nome||'Ficha')+'” apagada.',()=>{f.deleted=false;save(f);if(view==='inicio')renderHome()})},
  nada(){},
  sestopo(){MP.topoAb=!MP.topoAb;renderSessao()},
+ veratualiza(b){b.disabled=true;b.textContent='Salvando…';const ids=Object.keys(fichas).filter(id=>tmr[id]);setTimeout(()=>location.reload(),ids.length&&Date.now()-lastEdit<5000?2600:300)},
+ verdepois(){VER.adia=Date.now()+30*60000;const b=$('#verBar');if(b)b.classList.remove('on')},
  undo(){const fn=undoFn;undoFn=null;clearTimeout(undoT);const el=$('#undoBar');if(el)el.classList.remove('on');if(fn)fn()},
  undofecha(){undoFn=null;clearTimeout(undoT);const el=$('#undoBar');if(el)el.classList.remove('on')},
  fcmenu(b,e){if(e)e.stopPropagation();const f=fichas[b.dataset.id];if(!f)return;modal(`<h3>${esc(f.nome||'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(classLine(f))}</p><div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(f.id)}" style="justify-content:flex-start">📖 Abrir ficha</button><button class="btn" data-a="fcdup" data-id="${esc(f.id)}" style="justify-content:flex-start">⧉ Duplicar</button><button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button><button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button><button class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
@@ -7982,6 +7985,16 @@ function desfaz(msg,fn,ms,bt){let el=$('#undoBar');if(!el){el=document.createEle
  undoFn=fn;el.innerHTML=`<span>${msg}</span>${bt===''?'':`<button data-a="undo">${bt||'Desfazer'}</button>`}<button class="ux" data-a="undofecha" aria-label="Fechar">×</button>`;requestAnimationFrame(()=>el.classList.add('on'));clearTimeout(undoT);undoT=setTimeout(()=>{el.classList.remove('on');undoFn=null},ms||8000)}
 function toast2(msg){show({label:'Descanso',total:'✓',det:esc(msg)})}
 
+/* ---- aviso de versão nova ----
+   versao.json acompanha cada publicação; se for mais nova que esta página, oferece recarregar sem forçar */
+const VER={novo:'',adia:0,ult:0,outros:new Map()};
+async function verConfere(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VER.ult<60000)return;VER.ult=Date.now();let j;try{const q=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});if(!q.ok)return;j=await q.json()}catch(e){return}const v=String((j&&j.v)||'');if(v>APP_VER){VER.novo=v;verMostra()}}
+function verMostra(){if(!VER.novo||Date.now()<VER.adia)return;let b=$('#verBar');if(!b){b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');document.body.appendChild(b)}b.innerHTML=`<span><b>✨ Versão nova do site</b><br><small>${SES&&iniLigada()?'Você está em combate: pode atualizar no fim do seu turno.':'Atualize para jogar com a mesma versão da mesa.'}</small></span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;requestAnimationFrame(()=>b.classList.add('on'))}
+/* na mesa, cada app diz a sua versão; o mestre vê quem está com a página antiga */
+const verDiz=()=>{if(SES&&SBuser&&MP.ch)mpSend('ver',{u:SBuser.id,v:APP_VER})};
+function verOuve(p){if(!p||!p.u)return;const v=String(p.v||'').slice(0,20),novo=VER.outros.get(p.u)!==v;VER.outros.set(p.u,v);if(v>APP_VER){VER.ult=0;verConfere()}if(novo&&SES&&view==='sessao'&&sesAba==='mesa')renderSessao(true)}
+const verAntigo=u=>{const v=VER.outros.get(u);return!!v&&v<APP_VER};
+setTimeout(verConfere,15000);setInterval(()=>{verConfere();verDiz()},5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{verConfere();verMostra()},800)});
 window.__forja={F:()=>F(),calc:x=>calc(x),get fichas(){return fichas},MP,MO,CB,danoAplica:(...a)=>danoAplica(...a),mpToksRender:()=>mpToksRender(),fxPlay:(e)=>fxPlay(e,true),mpCel:()=>mpCel()};
 async function tokApagar(ids){const L=ids.map(id=>MP.toks.get(id)).filter(t=>t&&mpPode(t));if(!L.length)return;const back=L.map(t=>({...t,img:MP.imgs[t.id]||null,img2:MP.imgs2[t.id]||null}));
  const r=await SB.from('sessao_tokens').delete().in('id',L.map(t=>t.id));if(r&&r.error){sesAvisoTxt('Não foi possível remover: '+r.error.message);return}

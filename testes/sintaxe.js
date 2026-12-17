@@ -1,0 +1,2 @@
+// Confere a sintaxe de todos os <script> do index.html. Uso: node testes/sintaxe.js
+const h=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');let m,n=0,b=0;const r=/<script([^>]*)>([\s\S]*?)<\/script>/g;while(m=r.exec(h)){if(/src=/.test(m[1])||/json/.test(m[1]))continue;n++;try{new(require('vm').Script)(m[2])}catch(e){b++;console.log('linha',h.slice(0,m.index).split('\n').length,e.message)}}console.log(n,'scripts',b,'erros');process.exit(b||!n?1:0)

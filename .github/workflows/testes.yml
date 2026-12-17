@@ -1,0 +1,32 @@
+name: testes
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: node testes/sintaxe.js
+      - run: npm install --no-save --no-package-lock @electric-sql/pglite
+      - run: node testes/banco_seguranca.mjs
+      - run: node testes/banco_token_dados.mjs
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python testes/catalogo.py
+      - run: python testes/sincronia.py
+      - name: mesa (tenta de novo se uma rolagem azarada atrapalhar)
+        run: python testes/mesa.py || python testes/mesa.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: telas, path: testes/saida, if-no-files-found: ignore }

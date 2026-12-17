@@ -1,0 +1,24 @@
+# Testes da Forja de Fichas
+
+Rodam sozinhos no GitHub (aba **Actions**) a cada envio para a `main` ou para um branch `claude/...`. Nada aqui vai para o site: a pasta está no `.vercelignore`.
+
+| Arquivo | O que confere |
+|---|---|
+| `sintaxe.js` | Se todos os scripts do `index.html` abrem sem erro |
+| `catalogo.py` | Todas as classes, subclasses, defesas e ataques de monstro; e se `versao.json` bate com `APP_VER` |
+| `mesa.py` | Uma mesa inteira, com mestre e jogadora em dois navegadores |
+| `sincronia.py` | Duas pessoas mexendo no mesmo token, com atraso na rede |
+| `banco_*.mjs` | As regras de acesso do Supabase, em um Postgres local |
+
+`banco_falso.js` imita o Supabase. Nenhum teste toca no banco de verdade.
+
+## Rodar no computador
+
+```
+pip install playwright && playwright install chromium
+python testes/mesa.py
+```
+
+## Ao publicar
+
+Mude `APP_VER` no `index.html` e o mesmo valor em `versao.json`. É isso que mostra o aviso de versão nova para quem está com a página aberta.
