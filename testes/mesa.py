@@ -183,7 +183,7 @@ with sync_playwright() as p:
     vis=lambda g,q:g.locator(q).count()>0 and g.locator(q).first.is_visible()
     ok('mestre: proximo turno no rodape',vis(G,'.inipe [data-a=inipasso][data-v="1"]'));ok('jogadora: encerrar no rodape',vis(P,'.inipe [data-a=inimeufim]') and not P.locator('[data-a=inicfg]').count())
     ok('computador: acoes e ordem juntas',vis(G,'.sec-turno') and vis(G,'.sec-ordem') and not vis(G,'.initabs'));ok('ajustes fora da tela principal',G.locator('[data-a=cbopt]').count()==0)
-    G.click('[data-a=inicfg]');ok('engrenagem abre os ajustes',G.locator('[data-a=cbopt]').count()==12);G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);ok('ajuste muda',G.locator('[data-a=cbopt][data-v=len]').get_attribute('aria-pressed')=='false');G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);G.click('[data-a=inicfg]')
+    G.click('[data-a=inicfg]');ok('engrenagem abre os ajustes',G.locator('[data-a=cbopt]').count()==14);G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);ok('ajuste muda',G.locator('[data-a=cbopt][data-v=len]').get_attribute('aria-pressed')=='false');G.click('[data-a=cbopt][data-v=len]');G.wait_for_timeout(300);G.click('[data-a=inicfg]')
     ok('vida na ordem: mestre ve todas',G.locator('.inihp').count()==3);ok('vida na ordem: jogadora so ve a publica',P.locator('.inihp').count()==1,P.locator('.inihp').count())
     v0=E(G,'({...MP.vw})');G.locator('.inil .iniq').nth(2).click();G.wait_for_timeout(100);v1=E(G,'MP.vw');ok('tocar no nome centraliza',v1!=v0 and v1['z']==v0['z'],(v0,v1));E(G,'MP.vw='+json.dumps(v0)+';mpAplicaVista()')
     G.click('[data-a=iniaddab]');ok('adicionar outro sob demanda',vis(G,'#ini-n'));G.evaluate('()=>document.activeElement.blur()');G.click('[data-a=iniaddab]')
@@ -300,7 +300,7 @@ with sync_playwright() as p:
     # desligar
     A_(G,'cbopt',v='van');W(300);ok('mestre desliga vantagem',E(P,"!cbOn('van')"));A_(G,'cbopt',v='van')
     E(G,"iniSai=1",) if False else None
-    E(G,"act.inifim({dataset:{ok:1}})");W(500);ok('fim do combate limpa',E(G,"[...MP.toks.values()].every(t=>!t.dados.eco&&!efsDe(t).some(e=>e.rest<=10))") and not E(P,'iniLigada()'))
+    E(G,"act.inifim({dataset:{ok:1}})");W(500);E(G,"closeModal()");ok('fim do combate limpa',E(G,"[...MP.toks.values()].every(t=>!t.dados.eco&&!efsDe(t).some(e=>e.rest<=10))") and not E(P,'iniLigada()'))
     # ===== oportunidade, recarga, lendarias =====
     E(G,"sesAba='mapa'");boss={'desl':'12 m','at':{'for':20,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'10','leN':3,'imuC':'','pv':'200','ca':'15','tr':[{'n':'Resistência Lendária (1/dia)','t':'x'}],'ac':[{'n':'Ataques Múltiplos','atk':'','t':'O dragão faz dois ataques de Dilacerar.'},{'n':'Dilacerar','atk':9,'a':'for','al':'alcance 3 m','dano':'2d6','td':'cortante','t':''},{'n':'Sopro de Fogo (Recarga 5–6)','atk':'','sv':'des','cd':15,'dano':'4d6','td':'fogo','t':'Falha.'},{'n':'Medo (1/dia)','atk':'','sv':'sab','cd':15,'dano':'','td':'','t':'Falha.'}],'le':[{'n':'Bote','atk':'','t':'O dragão faz um ataque de Dilacerar.'},{'n':'Nuvem','atk':'','sv':'des','cd':12,'dano':'1d6','td':'ácido','t':'O dragão não pode usar esta ação de novo até o início do próximo turno dele.'}],'re':[],'bo':[]}
     E(G,"window.__b="+json.dumps(boss)+";mpDadosSalva(MP.toks.get('tO'),{hp:200,max:200,ca:15,mon:window.__b,cond:[],efs:undefined,mu:undefined});mpDadosSalva(MP.toks.get('tG'),{hp:50,max:50,cond:[],efs:undefined});")
@@ -339,7 +339,7 @@ with sync_playwright() as p:
     if not G.locator('[data-a=usarl]').count():E(G,"(()=>{const r=svRes('svZ')[0];r.dados.ok=false;r.dados.n=5;return moSalva(r)})()");W(300)
     G.locator('[data-a=usarl]').click();W(300);ok('resistencia lendaria vira sucesso',E(G,"svRes('svZ')[0].dados.ok")==True and E(G,"rlResta(MP.toks.get('tO'))")==0);E(G,"moApaga(['svZ','svr-svZ-tO'])")
     A_(G,'mondesc',v='tO');ok('recuperar usos',E(G,"rlResta(MP.toks.get('tO'))")==1);E(G,'closeModal()')
-    E(G,"MP.sel='tO';MP.selH='';MP.selMais=true;mpSelRender()");W(200);ok('seletor de lado so do mestre',G.locator('[data-mplado]').count()==1);E(G,"act.inifim({dataset:{ok:1}})");W(500);E(P,'closeModal()')
+    E(G,"MP.sel='tO';MP.selH='';MP.selMais=true;mpSelRender()");W(200);ok('seletor de lado so do mestre',G.locator('[data-mplado]').count()==1);E(G,"act.inifim({dataset:{ok:1}})");W(500);E(G,"closeModal()");E(P,'closeModal()')
     # ===== pacote 3: dados, alcance, cobertura, morte, sentinela =====
     for i,x,y in(('tA',315,315),('tO',385,315),('tG',1155,315)):E(G,f"(()=>{{const t=MP.toks.get('{i}');t.x={x};t.y={y};return movGrava(t)}})()")
     E(G,"['tA','tO','tG'].forEach(i=>mpDadosSalva(MP.toks.get(i),{cond:[],efs:undefined,mu:undefined,eco:undefined,...(i==='tA'?{}:{hp:200,max:200,ca:15})}));[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));moSalva({id:'cfg-S',tipo:'cfg',dados:{...cbCfg(),opo:true,lim:false}});1");W(600);A_(G,'iniini');W(1200)
@@ -375,7 +375,7 @@ with sync_playwright() as p:
     E(P,"(()=>{const f=F();f.morte={s:0,f:0};save(f)})()");E(P,'closeModal()');W(700);E(G,"iniAvanca(1)");W(1800);ok('pede teste contra a morte na vez','Teste contra a morte' in M_(P),M_(P));P.screenshot(path=os.path.join(SAIDA,'16.png'))
     P.click('[data-a=morterola]');W(400);m=E(P,"[minhaFicha().morte,minhaFicha().pv.atual]");ok('teste registrado',m[0]['s']+m[0]['f']>=1 or m[1]==1,m);W(1500);E(G,'sesPuxaMembros()');W(400);G.screenshot(path=os.path.join(SAIDA,'17.png'))
     E(P,"(()=>{const f=F();f.pv.atual=5;f.morte={s:0,f:0};save(f)})()");E(G,"danoAplica('tA',500,'','Queda')");W(600);ok('dano massivo mata',E(P,"minhaFicha().morte.f")==3);E(G,"danoAplica('tA',10,'','Cura',true)");W(600);ok('cura acorda',not E(P,"condDe(MP.toks.get('tA')).includes('inconsciente')") and E(P,"minhaFicha().pv.atual")==10)
-    E(P,'closeModal()');E(G,"closeModal();act.inifim({dataset:{ok:1}})");W(500)
+    E(P,'closeModal()');E(G,"closeModal();act.inifim({dataset:{ok:1}})");W(500);E(G,"closeModal()")
     # ===== zonas =====
     def pos(i,x,y):E(G,f"(()=>{{const t=MP.toks.get('{i}');t.x={x};t.y={y};return movGrava(t)}})()")
     pos('tA',315,315);pos('tO',1015,315);pos('tG',1155,805)
@@ -407,7 +407,7 @@ with sync_playwright() as p:
     E(G,"moSalva({id:'arL',tipo:'area',dados:{f:'cubo',a:{x:700,y:70},b:{x:840,y:210},cor:'#ef4444'}});MP.sel=null;MP.selO='arL';MP.selH='';mpSelRender()");W(300);G.click('[data-a=zonaed]');W(200);G.fill('#zn-n','Lava');G.fill('#zn-d','10');G.select_option('#zn-t','fogo');G.fill('#zn-r','2');G.screenshot(path=os.path.join(SAIDA,'19.png'));G.click('[data-a=zonaok]');W(300);z=E(G,"MO.m.get('arL').dados.z");ok('formulario da area',z['n']=='Lava' and z['tr'][0]['auto']==1 and z['tr'][0]['w']==['ent','ini'] and z['rest']==2,z)
     vh=HP('tO');A_(G,'zonamove',v='arL');E(G,"aoePos({x:735,y:315})");G.locator('[data-a=aoeok]').click();W(900);ok('mover a area para cima do orc fere',vh-HP('tO')==10,(vh,HP('tO'),E(G,"MO.m.get('arL').dados.a")))
     for _ in range(7):E(G,"iniAvanca(1)");W(500)
-    ok('area com prazo some',E(G,"!MO.m.has('arL')"),E(G,"MO.m.get('arL')&&MO.m.get('arL').dados.z"));E(P,'closeModal()');E(G,"closeModal();act.inifim({dataset:{ok:1}})");W(500)
+    ok('area com prazo some',E(G,"!MO.m.has('arL')"),E(G,"MO.m.get('arL')&&MO.m.get('arL').dados.z"));E(P,'closeModal()');E(G,"closeModal();act.inifim({dataset:{ok:1}})");W(500);E(G,"closeModal()")
     # ===== PvP =====
     fb=json.loads(json.dumps(f));fb.update(id='fB',nome='Beto',dono='bia')
     G.evaluate("([fb,t])=>{const D=JSON.parse(localStorage.DB);D.registros.push({user_id:'bia',kind:'ficha',id:'fB',data:fb});D.sessao_membros.push({user_id:'bia',nick:'bia',ficha_id:'fB',sessao:'S'});D.sessao_tokens=D.sessao_tokens.filter(x=>x.id==='tA');D.sessao_tokens.push(t);localStorage.DB=JSON.stringify(D)}",[fb,T('tB','Beto',385,315,dono='bia',membro='bia')])
@@ -417,7 +417,7 @@ with sync_playwright() as p:
     mv(P,'tA',0,70*3);ok('PvP: sair do alcance avisa','ataque de oportunidade' in M_(P),M_(P));P.click('[data-a=movok][data-v=oa]');W(700);ok('mestre ve o aviso do outro jogador',G.locator('#mpSvBox [data-a=oaatk]').count()>=1,G.locator('#mpSvBox').inner_text());G.screenshot(path=os.path.join(SAIDA,'20.png'))
     G.locator('#mpSvBox [data-a=oaatk]').first.click();W(600);ok('mestre resolve pelo jogador offline',eco(G,'tB').get('re')==1 and 'Beto' in G.locator('#toast').inner_text() and G.locator('#mpSvBox [data-a=oaatk]').count()==0,(eco(G,'tB'),G.locator('#toast').inner_text()))
     E(G,"ecoSet(MP.toks.get('tB'),{re:undefined})");pos('tA',315,315);W(500);mv(G,'tA',0,70*3);W(500);ok('mestre movendo o jogador tambem provoca',G.locator('#mpSvBox [data-a=oaatk]').count()>=1 and E(G,"MP.toks.get('tA').y")==525,(G.locator('#mpSvBox').inner_text(),E(G,"MP.toks.get('tA').y")))
-    A_(G,'cbopt',v='pvp');W(400);ok('mestre desliga o PvP',not E(P,"opostos(MP.toks.get('tA'),MP.toks.get('tB'))"));E(G,"mpDadosSalva(MP.toks.get('tB'),{lado:'solo'})");W(300);ok('lado por conta propria',E(P,"opostos(MP.toks.get('tA'),MP.toks.get('tB'))"));E(G,"act.inifim({dataset:{ok:1}});moSalva({id:'cfg-S',tipo:'cfg',dados:{}})");W(500)
+    A_(G,'cbopt',v='pvp');W(400);ok('mestre desliga o PvP',not E(P,"opostos(MP.toks.get('tA'),MP.toks.get('tB'))"));E(G,"mpDadosSalva(MP.toks.get('tB'),{lado:'solo'})");W(300);ok('lado por conta propria',E(P,"opostos(MP.toks.get('tA'),MP.toks.get('tB'))"));E(G,"act.inifim({dataset:{ok:1}});moSalva({id:'cfg-S',tipo:'cfg',dados:{}})");W(500);E(G,"closeModal()")
     G.evaluate("()=>{const D=JSON.parse(localStorage.DB);D.sessao_membros=D.sessao_membros.filter(m=>m.user_id!=='bia');localStorage.DB=JSON.stringify(D)}");E(G,'sesPuxaMembros()');W(300)
     E(P,"(()=>{const f=F();f.pv.atual=27;f.pv.temp=12;f.tokAnel={e:'prata'};save(f)})()");E(P,"(()=>{const t=MP.toks.get('tA');MP.sel=null;MP.vw={z:2,x:450-t.x*2,y:300-t.y*2,ok:true};mpAplicaVista();mpToksRender()})()");W(400);z=P.evaluate("()=>{const b=document.querySelector('#mapaToks [data-tok=tA] .tkhp').getBoundingClientRect();const r=[];document.querySelectorAll('#mapaToks [data-tok=tA] *').forEach(e=>e.style.pointerEvents='auto');const e=document.elementFromPoint(b.x+b.width/2,b.y+3);return e&&e.closest('.tkhp')?'ok':(e&&e.className)}");ok('barra de vida na frente da imagem',z=='ok',z);b_=P.locator('#mapaToks [data-tok=tA]').bounding_box();P.screenshot(path=os.path.join(SAIDA,'22.png'),clip=dict(x=b_['x']-60,y=b_['y']-40,width=b_['width']+120,height=b_['height']+110))
     E(P,'mpFit()')
@@ -457,7 +457,7 @@ with sync_playwright() as p:
     prep("");E(P,"alvoSet(['tR']);ecoSet(MP.toks.get('tA'),{ac:0,atq:0})");hp=HP('tR');E(P,"MP.dnPend={alvos:['tR'],atq:{tR:{t:16,n:9,ca:15,c:true,s:'tA'}},v:7,vs:{},cr:false,tipo:'cortante',de:'Espada'};act.aplicadano({dataset:{v:'tR'}})");W(900);ok('mestre recebe Aparar','Aparar' in M_(G) and HP('tR')==hp,(M_(G),HP('tR')));G.locator('#rcm [data-v="0"]').click();W(500);ok('aparou: sem dano',HP('tR')==hp and eco(G,'tR').get('re')==1,(HP('tR'),eco(G,'tR')))
     E(P,"act.aplicadano({dataset:{v:'tR'}})");W(500);ok('mesmo dano nao entra duas vezes',HP('tR')==hp,HP('tR'));E(P,"MP.dnPend.foi=[];act.aplicadano({dataset:{v:'tR'}})");W(700);ok('segunda vez o dano entra',HP('tR')==hp-7,HP('tR'))
     E(P,"alvoSet(['tR']);rollD20('Ataque · Z',30,{ataque:true,cbOk:true,ecoOk:true,src:'tA',alc:{t:'cac',n:1.5},after:{label:'Dano',expr:'1d4'}})");q_=E(P,"pendingDmg&&pendingDmg.atq&&pendingDmg.atq.tR");ok('ataque leva total e alcance',q_ and q_['t']>=31 and q_['c']==True and q_['s']=='tA',q_)
-    E(P,'closeModal()');E(G,"closeModal();act.inifim({dataset:{ok:1}});tokApagar&&1");W(400);prep("")
+    E(P,'closeModal()');E(G,"closeModal();act.inifim({dataset:{ok:1}});tokApagar&&1");W(500);E(G,"closeModal()");prep("")
     # ===== municao =====
     Y=novo('tiro');Y.goto('http://forja.test/?u=tiro');Y.wait_for_timeout(500);E(Y,"SES=null;cur=null;exemplo()");Y.wait_for_timeout(400)
     E(Y,"(()=>{const f=F();f.armas=[{nome:'Pistola +3',dado:'1d10',tipo:'perfurante',flag:'r',props:['municao','recarga'],attr:'auto',bonus:3,ativa:true},{nome:'Arco longo',dado:'1d8',tipo:'perfurante',flag:'r',attr:'auto',ativa:true},{nome:'Rapieira',dado:'1d8',tipo:'perfurante',flag:'f',attr:'auto',ativa:true}];f.itens=[];addItem(f,'flechas');addItem(f,'flechas');save(f);tab='combate';renderFicha()})()");Y.wait_for_timeout(300)

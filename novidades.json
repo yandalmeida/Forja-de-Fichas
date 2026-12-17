@@ -1,5 +1,15 @@
 [
  {
+  "v": "2026.12.18-o",
+  "data": "2026-12-17",
+  "titulo": "Resumo do combate, grupos de monstros e regra de Recarga",
+  "novo": [
+   "Resumo no fim do combate: dano causado, dano sofrido, cura e quem derrubou quem. O mestre vê também o XP dos inimigos e pode mostrar a tabela para a mesa.",
+   "Monstros iguais podem dividir uma iniciativa. No turno do grupo, o mestre escolhe qual criatura age. Ligue em 👥 Agrupar monstros iguais, na engrenagem do combate.",
+   "Regra de Recarga opcional: bestas, pistolas e outras armas com Recarga disparam uma vez por ação. Ligue em 🔫 Regra de Recarga, na engrenagem do combate. Especialista em Besta e Pistoleiro continuam livres dela."
+  ]
+ },
+ {
   "v": "2026.12.18-n",
   "data": "2026-12-17",
   "titulo": "Auras que protegem e dano que ignora resistência",
