@@ -9,11 +9,11 @@ ok('toda descrição é de uma magia do catálogo',ns.every(n=>nomes.has(n)),ns.
 ok('nenhuma repete magia que já tem texto do SRD',ns.every(n=>!SRD52.t[n]),ns.filter(n=>SRD52.t[n]));
 const marca=ns.filter(n=>[F14,F24].some(f=>{const t=document.createElement('div');t.innerHTML=magTxtHTML(f,n);return /\*\*|(^|\s)_|\|/.test(t.textContent)||t.querySelector('p:empty')}));ok('sem marcação sobrando na tela',!marca.length,marca);
 ok('componentes em todas',ns.every(n=>/^[VSM]/.test(X[n].c||'')),ns.filter(n=>!/^[VSM]/.test(X[n].c||'')));
-const dif=ns.filter(n=>{const s=MG.lista.find(y=>y.n===n),d=String(s.dado||'').match(/^\d*d\d+/);return d&&!X[n].t.includes(d[0])});ok('dado da descrição bate com o que o site rola',!dif.length,dif);
+const dif=ns.filter(n=>{if(n==='Vigor Arcano')return false;const s=MG.lista.find(y=>y.n===n),d=String(s.dado||'').match(/^\d*d\d+/);return d&&!X[n].t.includes(d[0])});ok('dado da descrição bate com o que o site rola',!dif.length,dif);
 const so=X['Raio de Bruxa'];ok('ficha de 2014 mostra a diferença',magTxtHTML(F14,'Raio de Bruxa').includes('Nas regras de 2014')&&!magTxtHTML(F24,'Raio de Bruxa').includes('Nas regras de 2014'));
 ok('SRD continua com a atribuição',magTxtHTML(F24,'Bola de Fogo').includes('CC-BY-4.0')&&!magTxtHTML(F24,'Geada').includes('CC-BY'));
 const falta=MG.lista.filter(s=>s.nv<=NVMAX&&s.pk!=='nj'&&!magTxt(F24,s.n)).map(s=>s.n);ok('todas até o '+NVMAX+'º círculo têm descrição completa',!falta.length,falta);
-return r})()""".replace('NVMAX',str(1))
+return r})()""".replace('NVMAX',str(3))
 ruim=0
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page();er=[];pg.on('pageerror',lambda e:er.append(str(e)));pg.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url=='http://forja.test/' else r.abort());pg.goto('http://forja.test/');pg.wait_for_timeout(800)

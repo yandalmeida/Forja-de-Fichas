@@ -1,5 +1,24 @@
 [
  {
+  "v": "2026.12.18-t",
+  "data": "2026-12-17",
+  "titulo": "Magias de 2º e 3º círculo com descrição completa",
+  "novo": [
+   "Mais 41 magias de 2º e 3º círculo ganharam descrição completa, seguindo as regras do livro.",
+   "Invocar Fera, Fada, Morto-vivo e Gerado das Sombras, e também Servo Minúsculo, trazem a ficha da criatura na própria descrição."
+  ],
+  "melhor": [
+   "As descrições de truques e 1º círculo ficaram só com as regras do livro, sem dicas no meio."
+  ],
+  "corrigido": [
+   "Aura de Vitalidade: em 2024, a cura acontece no início do seu turno, sem gastar Ação Bônus.",
+   "Nuvem de Adagas: em 2024, o dano é ao entrar ou terminar o turno na área, e a nuvem pode ser movida.",
+   "Manto do Cruzado agora custa uma ação, e Cochilo alcança 9 m.",
+   "Conjurar Saraivada causa dano de Energia e só atinge quem você escolher.",
+   "Em fichas de 2014, várias magias, como Destruição Cegante, Conjurar Saraivada e Cordão de Flechas, agora seguem o dano, a Concentração e o alcance dessas regras."
+  ]
+ },
+ {
   "v": "2026.12.18-s",
   "data": "2026-12-17",
   "titulo": "Truques e magias de 1º círculo com descrição completa",
