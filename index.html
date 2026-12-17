@@ -3959,6 +3959,169 @@ ww24:{
   rs:[{n:'Fragmentos de Alma',max:'mod:sab',rest:'longo',nv:3,roll:'tabr:3=1d12,15=2d12'},{n:'Golpe Caótico',max:0,nv:7,roll:'1d8'}],mag:{17:['Onda Destrutiva']}}}}
 };
 for(const p in MAIS){const S=(SUB[p]=SUB[p]||{v:'24',sub:{}}).sub;for(const c in MAIS[p])S[c]={...S[c],...MAIS[p][c]}}
+/* homebrew e material de terceiros (níveis no formato 2014) */
+const FAN={
+tdr:{
+ barbaro:{juggernaut:{n:'Caminho do Juggernaut',f:[
+  [3,'Golpes Trovejantes','Em fúria, ao acertar corpo a corpo, empurra o alvo até 1,5 m na direção que quiser (3 m no 10º). Criaturas Enormes ou maiores evitam com FOR (CD 8 + proficiência + FOR).'],
+  [3,'Espírito da Montanha','Em fúria, não pode ser derrubado nem arrastado pelo chão contra a vontade.'],
+  [6,'Força Demolidora','Ataques corpo a corpo causam +1d8 em construtos e o dobro em objetos e estruturas.'],
+  [6,'Postura Resoluta','No começo do turno, sem ação: até o seu próximo turno, não pode ser agarrado, ataques contra você têm desvantagem e os seus ataques com arma também.'],
+  [10,'Golpe do Furacão','Ao empurrar alguém 1,5 m ou mais, reação para saltar ao lado dele sem gastar deslocamento nem provocar: FOR ou cai. Se o empurrar para 1,5 m de um aliado, o aliado pode usar a reação para atacá-lo.'],
+  [14,'Imparável','Em fúria, o seu deslocamento não pode ser reduzido e você é imune a amedrontado, atordoado, caído e paralisado. Se estiver amedrontado, atordoado ou paralisado, ainda pode entrar em fúria com a ação bônus.']],
+  rs:[{n:'Força Demolidora (construtos)',max:0,nv:6,roll:'1d8'}]}},
+ bardo:{tragedia:{n:'Colégio da Tragédia',f:[
+  [3,'Poesia na Miséria','Reação quando você ou um aliado a 9 m tira 1 natural num ataque, teste ou salvaguarda: recupera uma Inspiração de Bardo.'],
+  [3,'Destino Lamentável','Quando você ou um aliado força uma salvaguarda, gasta uma Inspiração para que ela seja de CAR. Se falhar, o alvo sofre o resultado do dado em dano psíquico e fica tomado de remorso por 1 minuto.'],
+  [6,'Conto da Arrogância','Reação e uma Inspiração quando alguém causa um crítico em você ou num aliado a 18 m: por 1 minuto, ou até ele causar outro crítico, ataques com arma contra ele são críticos com 18 a 20 (17 a 20 no 14º).'],
+  [6,'Desgraça Iminente','Ganha +10 num ataque ou salvaguarda; o seu próximo ataque ou salvaguarda sofre −10. Volta com um descanso ou depois de cair a 0 PV.'],
+  [14,'Nimbo do Páthos','Ação: toca uma criatura voluntária. Por 1 minuto ela tem +4 na CA, vantagem em ataques e salvaguardas e +1d10 radiante nos acertos, mas ataques com arma contra ela são críticos com 18 a 20. No fim, ela cai a 0 PV e fica morrendo.']],
+  rs:[{n:'Destino Lamentável',max:1,rest:'curto',nv:3},{n:'Desgraça Iminente',max:1,rest:'curto',nv:6},{n:'Nimbo do Páthos',max:1,rest:'longo',nv:14,roll:'1d10'}]}},
+ clerigo:{sangue:{n:'Domínio do Sangue',f:[
+  [1,'Proficiência Adicional','Proficiência com armas marciais.'],
+  [1,'Foco em Sangria','Magias instantâneas de 1º círculo ou maior que causam dano causam mais 2 + o círculo de necrótico em cada criatura com sangue ferida.'],
+  [2,'Canalizar: Elo Carmesim','Ação, concentração de até 1 hora: liga-se a uma criatura visível ou de quem tenha uma amostra de sangue. Com uma ação, sabe a distância e a direção (até 16 km), os PV e as condições dela. Ou sofre 2d6 necrótico para tentar ver ou ouvir pelos sentidos dela por SAB minutos (ela faz CON; se passar, o elo acaba).'],
+  [6,'Canalizar: Marionete de Sangue','Ação, concentração de até 1 minuto: uma criatura com sangue ou cadáver Grande ou menor a 18 m faz SAB ou fica sob o seu controle (move-se metade do deslocamento e age uma vez no seu turno). Repete a salvaguarda a cada turno. No 17º, até Enorme.'],
+  [6,'Recordação Sanguínea','Ação: recupera espaços que somem até metade do nível de clérigo, nenhum de 6º ou maior, e sofre 1d8 necrótico por círculo, sem redução.'],
+  [8,'Golpe Divino','1×/turno, ao acertar com uma arma, +1d8 necrótico (2d8 no 14º).'],
+  [17,'Aura de Corrupção Vascular','Ação, aura de 9 m por 1 minuto: inimigos com sangue que entram ou começam o turno nela sofrem 3d6 necrótico e só recuperam metade das curas.']],
+  rs:[{n:'Recordação Sanguínea',max:1,rest:'longo',nv:6},{n:'Aura de Corrupção Vascular',max:1,rest:'longo',nv:17,roll:'3d6'}],
+  mag:{1:['Vitalidade Falsa','Sono'],3:['Imobilizar Pessoa','Raio Enfraquecedor'],5:['Velocidade','Lentidão'],7:['Praga','Pele de Pedra'],9:['Dominar Pessoa','Imobilizar Monstro']}},
+ lua:{n:'Domínio da Lua',f:[
+  [1,'Clareza de Catha','Reação quando alguém visível a 9 m faz uma salvaguarda de SAB: ele tem vantagem.'],
+  [2,'Canalizar: Bênção da Lua Cheia','Ação, alguém voluntário a 9 m. Lua Vigilante, 1 hora: +3 m de deslocamento e vantagem em Percepção pelo olfato e em Sobrevivência para rastrear. Lua Sangrenta, 10 minutos: vantagem nos ataques contra quem tiver um aliado dela a 1,5 m.'],
+  [6,'Canalizar: Mente de Duas Luas','Gasta um uso para se concentrar em duas magias do domínio ao mesmo tempo. As salvaguardas de concentração têm desvantagem e, se falhar, perde as duas.'],
+  [8,'Truques Fortalecidos','Soma SAB (mínimo 1) ao dano dos truques de clérigo.'],
+  [17,'Eclipse de Mau Agouro','Ação bônus, concentração de até 1 minuto: luz avermelhada num raio de 18 m. Quem está nela tem desvantagem em salvaguardas, menos quem você poupar. 1×/turno, ao causar dano radiante ali, amaldiçoa o alvo: metade do deslocamento e sem recuperar PV.']],
+  rs:[{n:'Clareza de Catha',max:'pb',rest:'longo',nv:1},{n:'Eclipse de Mau Agouro',max:1,rest:'longo',nv:17}],
+  mag:{1:['Fogo das Fadas','Imagem Silenciosa'],3:['Invisibilidade','Raio Lunar'],5:['Padrão Hipnótico','Imagem Maior'],7:['Invisibilidade Maior','Terreno Ilusório'],9:['Sonho','Atravessar Paredes']}}},
+ druida:{corrompido:{n:'Círculo dos Corrompidos',f:[
+  [2,'Profanar o Solo','Ação bônus, 1 minuto: corrompe um raio de 3 m a até 18 m (6 m no 10º), terreno difícil para inimigos. A primeira vez no turno que alguém nele sofre dano de ataque ou magia, +1d4 necrótico (1d6 no 10º, 1d8 no 14º). Ação bônus para mover a área 9 m. Não afeta quem voa.'],
+  [2,'Forma Corrompida','Proficiência em Intimidação. Em Forma Selvagem, +2 na CA e visão no escuro de 18 m (ou +18 m).'],
+  [6,'Chamado das Sementes Sombrias','Reação quando uma criatura (nem morta-viva, nem construto) sofre dano no seu solo profanado: surge a 1,5 m dela um broto que já ataca. CA 10 + proficiência, PV igual ao dobro do nível de druida, garra com o seu ataque mágico: 2d4 + proficiência perfurante (dois ataques no 14º). Obedece você até cair, até o descanso longo ou até invocar outro.'],
+  [10,'Conjuração Vil','Feras, fadas e plantas que você invoca são imunes a necrótico, veneno e envenenado. Ao caírem a 0 PV (ou com uma ação sua), explodem: quem está a 1,5 m faz CON ou sofre necrótico: ND 1/4 ou menos 1d4; 1/2, 1d6; 1 ou mais, tantos d8; sem ND, proficiência em d6.'],
+  [14,'Encarnação da Corrupção','Resistência a necrótico e +2 na CA. Ao começar o turno no solo profanado, ação bônus para ganhar proficiência em PV temporários.']],
+  rs:[{n:'Profanar o Solo',max:1,rest:'curto',nv:2,roll:'tabr:2=1d4,10=1d6,14=1d8'},{n:'Sementes Sombrias',max:'pb',rest:'longo',nv:6,roll:'2d4+{pb}'}]}},
+ monge:{cobalto:{n:'Caminho da Alma Cobalto',f:[
+  [3,'Extrair Aspectos','Ao acertar com a Rajada de Golpes, analisa o alvo: descobre vulnerabilidades, resistências e imunidades. Até um descanso, quando ele errar um ataque contra você, reação para um ataque desarmado.'],
+  [6,'Extorquir a Verdade','Ao acertar desarmado, 1 ki: CAR ou, por até 10 minutos, não consegue mentir de propósito e testes de CAR contra ele têm vantagem. Pode só tocar, sem dano.'],
+  [6,'Erudição Mística','Um idioma e uma perícia entre Arcanismo, História, Investigação, Natureza e Religião (ou dobro da proficiência numa que já tenha). Repete no 11º e no 17º.'],
+  [11,'Mente de Mercúrio','1×/turno, depois de usar a reação, 1 ki para ter outra. Só uma reação por gatilho.'],
+  [17,'Barragem Debilitante','Ao acertar desarmado, 3 ki: o alvo fica vulnerável a um tipo de dano por 1 minuto ou até o fim do turno em que sofrer esse dano. Se for resistente, perde a resistência por 1 minuto; se for imune, nada acontece. Uma vez por alvo a cada 24 horas.']]}},
+ paladino:{mar:{n:'Juramento do Mar Aberto',f:[
+  [3,'Canalizar: Camada Marinha','Ação, 10 minutos: névoa densa num raio de 6 m que acompanha você. Você e quem está a 1,5 m enxergam através dela como se fosse leve.'],
+  [3,'Canalizar: Fúria das Marés','Ação bônus, 1 minuto: 1×/turno, ao acertar com uma arma, empurra o alvo 3 m. Se bater em algo, sofre CAR de concussão.'],
+  [7,'Aura de Libertação','Você e escolhidos a 3 m (9 m no 18º) não podem ser agarrados nem impedidos e não têm penalidades debaixo da água. Quem já está preso se solta com 1,5 m de deslocamento, se não for por magia.'],
+  [15,'Águas Tempestuosas','Reação quando alguém entra ou sai do seu alcance: 1d12 de concussão e FOR ou cai.'],
+  [20,'Espadachim Mítico','Ação, 1 minuto: vantagem em Atletismo, escalada igual ao deslocamento, vantagem para atacar quem está sozinho a 1,5 m de você, Disparada ou Desengajar como ação bônus e vantagem em testes e salvaguardas de DES contra o que puder ver.']],
+  rs:[{n:'Águas Tempestuosas',max:0,nv:15,roll:'1d12'},{n:'Espadachim Mítico',max:1,rest:'longo',nv:20}],
+  mag:{3:['Criar ou Destruir Água','Recuo Acelerado'],5:['Augúrio','Passo Nebuloso'],9:['Convocar Relâmpagos'],13:['Controlar Água','Liberdade de Movimento'],17:['Comunhão com a Natureza']}}},
+ feiticeiro:{runa:{n:'Filho das Runas',f:[
+  [1,'Runas de Essência','Tem uma runa por nível de feiticeiro. No fim do turno em que gastar pontos de feitiçaria, o mesmo número de runas fica carregado. Ação bônus e 1 ponto: carrega 2 runas. Com 5 ou mais carregadas, você brilha. Perdem a carga no descanso longo.'],
+  [1,'Magia Rúnica','Conhece as magias da lista abaixo, fora do limite. Ao subir de nível, pode trocar uma por abjuração ou transmutação do mesmo círculo.'],
+  [1,'Glifos de Égide','Reação ao sofrer dano: gasta runas carregadas e reduz o dano em 1d6 por runa (1d8 no 14º). No 6º, ação para tocar alguém e gastar até 3 runas: por 1 hora, o próximo dano que ele sofrer é reduzido assim.'],
+  [6,'Aprimoramento Sigílico','Reação e uma runa carregada: vantagem num teste de FOR, DES ou CON ou, 1×/descanso longo, numa salvaguarda desses atributos.'],
+  [6,'Inscrições Manifestas','Ação e uma runa carregada: armadilhas, marcas, runas, proteções e glifos ocultos a 18 m brilham por 1 minuto. Vantagem em Arcanismo para identificá-los, e você os lê em qualquer idioma.'],
+  [14,'Torrente Rúnica','Ao conjurar, gasta 2 runas carregadas: o dano vira energia e cada alvo faz FOR ou cai ou é empurrado 4,5 m.'],
+  [18,'Exemplar Arcano','Ação bônus e uma runa carregada, até o fim do turno (gaste uma runa no fim de cada turno para estender até o fim do próximo): voo de 18 m, inimigos com desvantagem nas salvaguardas contra as suas magias, resistência a dano de magia e cura igual ao círculo ao conjurar. Ao acabar, fica atordoado até o fim do seu próximo turno.']],
+  rs:[{n:'Runas carregadas',max:'lvl',rest:'longo',nv:1,roll:'tabr:1=1d6,14=1d8'},{n:'Aprimoramento: salvaguarda',max:1,rest:'longo',nv:6},{n:'Torrente Rúnica',max:1,rest:'curto',nv:14},{n:'Exemplar Arcano',max:1,rest:'longo',nv:18}],
+  mag:{1:['Passos Longos','Proteção contra o Bem e o Mal'],3:['Restauração Menor','Proteção contra Veneno'],5:['Glifo de Proteção','Círculo Mágico'],7:['Proteção contra a Morte','Liberdade de Movimento'],9:['Restauração Maior','Telecinésia']}}},
+ mago:{sangue:{n:'Magia de Sangue',f:[
+  [2,'Canalização de Sangue','Com PV abaixo do máximo, o seu corpo serve de foco. Pode dispensar um componente com custo sofrendo 1d10 necrótico para cada 50 PO (mínimo 1d10), sem redução. Se cair a 0 PV, a magia falha, mas o espaço não é gasto.'],
+  [2,'Explosão Sanguínea','Ao rolar o dano de uma magia de 1º círculo ou maior, sofre dano necrótico igual ao círculo para rolar de novo até INT dados (mínimo um) e ficar com os novos.'],
+  [6,'Vínculo de Sofrimento Mútuo','Reação quando alguém visível acerta você: ele sofre o mesmo dano. Não funciona em construtos nem mortos-vivos. Duas vezes por descanso no 14º.'],
+  [10,'Glifo da Hemorragia','Ao ferir alguém com uma magia, amaldiçoa-o por 1 minuto: +1d6 necrótico sempre que for acertado por um ataque. CON no fim de cada turno encerra. Não funciona em construtos nem mortos-vivos.'],
+  [14,'Mais Denso que Água','Curas mágicas em você dão mais PV igual à proficiência. Concentrado numa magia, resistência a dano cortante, de concussão e perfurante não mágico.']],
+  rs:[{n:'Vínculo de Sofrimento Mútuo',max:'tab:6=1,14=2',rest:'curto',nv:6},{n:'Glifo da Hemorragia',max:1,rest:'curto',nv:10,roll:'1d6'}]}}},
+exe:{
+ artifice:{forja:{n:'Adepto da Forja',f:[
+  [3,'Proficiência em Ferramenta','Ferramentas de ferreiro (ou outra de artesão, se já tiver).'],
+  [3,'Pronto para a Batalha','Armas marciais. Com arma mágica, usa INT no ataque e no dano.'],
+  [3,"Ghaal'shaarat",'No descanso longo, torna sua uma arma corpo a corpo simples ou marcial, sem gastar infusão: +1 no ataque e no dano (+2 no 8º, +3 no 13º; não soma com bônus da própria arma). Se for de arremesso, volta à mão. Marque o bônus na arma.'],
+  [5,'Ataque Extra','Ataca duas vezes com a ação Atacar.'],
+  [9,'Runas de Guerra','Ação, concentração de até 1 minuto, aura de 9 m: escolha ácido, elétrico, fogo, frio ou trovejante. Escolhidos na aura causam +1d4 desse tipo ao acertar com armas.'],
+  [15,'Arma Perfeita',"No primeiro ataque do turno com o ghaal'shaarat, pode passar parte do bônus para a CA até o próximo turno. No descanso longo, escolha enquanto a empunhar: resistência psíquica e imunidade a enfeitiçado e amedrontado, ou +1d6 de um elemento em cada acerto."]],
+  rs:[{n:'Runas de Guerra',max:'mod:int',rest:'longo',nv:9,roll:'1d4'}],
+  mag:{3:['Armadura de Agathys','Escudo da Fé'],5:['Arma Espiritual','Vínculo Protetor'],9:['Sinal de Esperança','Remover Maldição'],13:['Proteção contra a Morte','Escudo de Fogo'],17:['Destruição Banidora','Muralha de Força']}},
+ inovador:{n:'Inovador (Maverick)',f:[
+  [3,'Avanços Arcanos','Escolha uma classe conjuradora; a lista dela vira a sua lista de Avanços (mais uma classe no 5º, 9º, 13º e 17º). Prepara a mais uma magia de Avanço de 1º círculo, e outra de 2º, 3º, 4º e 5º círculo nesses níveis. Conjura com INT; troca no descanso longo.'],
+  [3,'Especialista em Truques','Um truque a mais. No descanso curto, pode trocar um truque por outro da lista de artífice ou de Avanços.'],
+  [5,'Prodígio dos Truques','Truques de artífice têm +1 no ataque e na CD (+2 no 9º, +3 no 15º), sem somar com o bônus do foco. 1×/descanso longo, ação para trocar um truque.'],
+  [9,'Avanços Superiores','Conjura uma magia de Avanço preparada como se o espaço fosse dois círculos maior.'],
+  [9,'Trabalho em Andamento','Ação: troca uma magia de artífice preparada por outra da lista.'],
+  [15,'Avanço Final','Um espaço a mais de cada círculo que puder preparar, só para magias extras de Avanços Arcanos.']],
+  rs:[{n:'Prodígio: trocar truque',max:1,rest:'longo',nv:5},{n:'Avanços Superiores',max:'mod:int',rest:'longo',nv:9},{n:'Trabalho em Andamento',max:1,rest:'curto',nv:9}]}},
+ bardo:{endecha:{n:'Cantor de Endechas',f:[
+  [3,'Inspiração Ampla','Aprende Orientação, fora do limite. Ação bônus e um uso de Inspiração de Bardo: duas criaturas a 18 m que ouçam você recebem um dado cada.'],
+  [3,'Guardião da História','Proficiência em História ou Atuação (se já tiver as duas, Arcanismo, Intimidação ou Persuasão) e especialização em História ou Atuação.'],
+  [6,'Voz de Comando','Reação quando alguém com o seu dado de Inspiração usa a ação Atacar: ele faz mais um ataque com arma e soma o dado ao dano.'],
+  [14,'Mestre Comandante','Contraencantamento vira ação bônus. Ao começar, quem está enfeitiçado ou amedrontado repete a salvaguarda, e os beneficiados somam 1d4 a testes e salvaguardas.']],mag:{3:['Orientação']}}},
+ clerigo:{mentepsi:{n:'Domínio da Mente (Eberron)',f:[
+  [1,'Lampejo de Intuição','Depois de ver o resultado de um teste de atributo, rola de novo e soma metade do nível de clérigo (mínimo 1).'],
+  [1,'Força Psíquica','Pode trocar o dano radiante das suas magias e truques de clérigo por psíquico.'],
+  [2,'Canalizar: Retorno Psíquico','Reação quando alguém a 9 m faz uma salvaguarda de SAB: ele tem desvantagem. Se não for contra uma magia sua, sofre metade do seu nível de clérigo em dano psíquico.'],
+  [6,'Âncora Gestalt','Você e aliados a 3 m têm +2 em salvaguardas de INT, SAB e CAR, se você estiver consciente.'],
+  [8,'Conjuração Potente','Soma SAB ao dano dos truques de clérigo.'],
+  [17,'Dobrar a Realidade','Quando um aliado a 9 m falha numa salvaguarda, o resultado do dado vira 20.']],
+  rs:[{n:'Lampejo de Intuição',max:2,rest:'curto',nv:1},{n:'Dobrar a Realidade',max:1,rest:'curto',nv:17}],
+  mag:{1:['Comando','Sussurros Dissonantes'],3:['Detectar Pensamentos','Força Fantasmagórica'],5:['Inimigos em Toda Parte','Medo'],7:['Confusão','Assassino Fantasmagórico'],9:['Dominar Pessoa','Telecinésia']}}},
+ druida:{forjados:{n:'Círculo dos Forjados',f:[
+  [2,'Formas do Círculo','Forma Selvagem em feras de até ND 1 e, a partir do 6º, até um terço do nível de druida.'],
+  [2,'Pele de Aço','Em Forma Selvagem: +2 na CA, resistência a veneno, vantagem contra envenenado, imune a doenças, e não come, bebe, respira nem dorme.'],
+  [6,'Fúria Elemental','Ao se transformar, escolha ácido, elétrico, fogo ou frio. No primeiro acerto corpo a corpo do turno, gasta um espaço: +1d6 por círculo (máximo 5d6), e o alvo faz CON contra um efeito de 1 minuto. Ácido: CA menor em metade de SAB. Frio: pode perder o deslocamento. Fogo: sofre SAB de fogo por turno. Elétrico: pode perder a reação e ter desvantagem no primeiro ataque.'],
+  [10,'Couro Adamantino','Em Forma Selvagem, resistência a dano cortante, de concussão e perfurante não mágico. Pode se transformar com a reação ao sofrer dano, que vai para os PV da fera.'],
+  [14,'Perfeição Construída','Em Forma Selvagem, imune a dano de veneno e a amedrontado, enfeitiçado, envenenado, paralisado e petrificado.']]}},
+ monge:{armaviva:{n:'Caminho da Arma Viva',f:[
+  [3,'Punhos de Osso e Aço','O dado dos ataques desarmados é maior: d6 no 3º, d8 no 5º, d10 no 11º e d12 no 17º.'],
+  [3,'Disciplina Marcial','Escolha uma. Coração Forjado: golpes adamantinos; ao acertar, 1 ki: FOR ou +2d6 e empurrado 4,5 m (+1d6 se passar). Manto do Pesadelo: ao acertar, 1 ki: SAB ou 1d6 psíquico e amedrontado até o fim do seu próximo turno. Lâmina do Viajante: +1,5 m de alcance, e até 4 ki no começo do turno para +1,5 m cada. Tocado pela Fera: 1×/turno ao acertar, 1 ki: sangramento de 1d4 no começo de cada turno do alvo por 1 minuto, até ser curado.'],
+  [3,'Golpe Mutável','Escolhe cortante, concussão ou perfurante nos ataques desarmados.'],
+  [6,'Golpe Manifesto','No descanso longo, escolha um tipo (concussão, cortante, perfurante, elétrico, frio, necrótico, psíquico ou trovejante): a primeira criatura que acertar desarmado no turno sofre +1d6 dele (2d6 no 11º).'],
+  [11,'Adaptação Reflexiva','Em testes de Atletismo ou Acrobacia, 1 ki para rolar um d20 a mais e escolher.'],
+  [17,'Forma Perfeita','Escolha uma. Coração Forjado: reação ao ser acertado, soma SAB à CA até o próximo turno. Manto do Pesadelo: o Golpe Manifesto atinge até 3 criaturas a 9 m com metade do nível de monge em psíquico. Lâmina do Viajante: +1d8 de veneno e CON ou envenenado. Tocado pela Fera: Rajada de Golpes com três ataques e vantagem.']],
+  rs:[{n:'Dado desarmado',max:0,nv:3,roll:'tabr:3=1d6,5=1d8,11=1d10,17=1d12'},{n:'Golpe Manifesto',max:0,nv:6,roll:'tabr:6=1d6,11=2d6'}]}}},
+fan:{
+ artifice:{mestremaos:{n:'Mestre Criador (Mastermaker)',f:[
+  [3,'Ferramentas de Integração','Armaduras pesadas e ferramentas de ferreiro (ou outra de artesão, se já tiver).'],
+  [3,'Especialista em Próteses','No descanso longo, transforma um objeto numa prótese mágica permanente que funciona como o membro perdido.'],
+  [3,'Punho de Batalha','Troca um braço por uma prótese que é arma simples corpo a corpo e foco: pode atacar com INT, 1d10 + FOR ou INT de concussão (2d10 no 9º). Escolha acuidade, arremesso (6/18 m) ou alcance; troca no descanso longo.'],
+  [5,'Ataque Extra','Ataca duas vezes com a ação Atacar.'],
+  [9,'Punho de Batalha Aprimorado','Aceita duas infusões (uma a mais no seu máximo, só para ele) e conta como escudo: +2 na CA, mesmo atacando com ele.'],
+  [15,'Apoteose do Construto','Resistência a veneno e psíquico, imune a envenenado, e pode contar como construto contra magias. Conjura Concha Antivida e Investidura de Pedra sem espaço nem material, 1×/descanso longo cada.']],
+  rs:[{n:'Punho de Batalha',max:0,nv:3,roll:'tabr:3=1d10,9=2d10'},{n:'Magias da Apoteose',max:2,rest:'longo',nv:15}],
+  mag:{3:['Absorver Elementos','Destruição Trovejante'],5:['Aprimorar Atributo','Restauração Menor'],9:['Destruição Cegante','Velocidade'],13:['Liberdade de Movimento','Moldar Rochas'],17:['Destruição Banidora','Restauração Maior']}}},
+ barbaro:{profundezas:{n:'Caminho das Profundezas',f:[
+  [3,'Dom dos Afogados','Natação igual ao deslocamento e respira na água.'],
+  [3,'Linha de Arrasto','Em fúria, ação bônus: alguém visível a 4,5 m faz FOR (CD 8 + proficiência + FOR) ou é puxado até 3 m na sua direção.'],
+  [6,'Mergulho Fantasma','Ação: teletransporta-se até 9 m e faz um ataque antes ou depois, sem provocar.'],
+  [10,'Manifestações do Abismo','Escolha uma, trocável no descanso longo. Olhos: Visão da Verdade sem espaço nem material, 1×/descanso curto. Braços: dois apêndices em fúria, que agarram com a Linha de Arrasto. Coração: ação bônus para 1d12 + nível PV temporários, 1×/descanso curto. Alma: imune a enfeitiçado e amedrontado. Armadura: +1 na CA.'],
+  [14,'Carga de Profundidade','Ao surgir do Mergulho Fantasma, uma onda: criaturas a 3 m fazem FOR ou sofrem 3d6 de energia e caem; metade se passar.']],
+  rs:[{n:'Manifestação (Olhos ou Coração)',max:1,rest:'curto',nv:10,roll:'1d12+{lvl}'},{n:'Carga de Profundidade',max:0,nv:14,roll:'3d6'}]}},
+ bardo:{maestro:{n:'Colégio do Maestro',f:[
+  [3,'Musa de Batalha','Um uso a mais de Inspiração de Bardo, outro no 6º e outro no 14º.'],
+  [3,'Sinfonia do Conflito','Aprende 2 técnicas (mais uma no 6º e no 14º), que gastam e rolam uma Inspiração, até 18 m. Ária do Suspense: ação, escolhidos não são surpreendidos e somam o dado contra armadilhas por 10 minutos. Estrondo: reação a um acerto de outro, FOR ou metade do dado em trovejante e cai. Hino do Pavor: reação a uma morte, até metade do dado em criaturas fazem SAB ou ficam amedrontadas. Dissonância: reação, tira metade do dado de uma salvaguarda.'],
+  [3,'Mais técnicas','Tom Guia: ação bônus, SAB ou metade do dado em psíquico e empurrado 3 m. Apressar o Ritmo: ação bônus, soma o dado à iniciativa de alguém. Hino da Harmonia: quem tem o dado e recupera PV pode gastá-lo para curar mais. Hino Majestoso: ação, escolhidos ganham o dado + CAR em PV temporários. Ressonância: ação bônus, uma arma causa mais metade do dado em trovejante. Corrida: gasta o dado para +3 m a +6 m de deslocamento.'],
+  [6,'Crescendo Frenético','Ação: gasta quantas Inspirações quiser e dá um dado a uma criatura diferente por uso, a até 18 m.'],
+  [14,'Virtuose do Fascínio','Ação, até 10 minutos: escolhidos a 18 m têm desvantagem contra enfeitiçado e sono mágico e para perceber qualquer coisa além de você. Em combate, custa a ação de cada turno.']],
+  rs:[{n:'Musa de Batalha (usos extras)',max:'tab:3=1,6=2,14=3',rest:'longo',nv:3},{n:'Crescendo Frenético',max:1,rest:'longo',nv:6},{n:'Virtuose do Fascínio',max:1,rest:'curto',nv:14}]}},
+ clerigo:{beleza:{n:'Domínio da Beleza',f:[
+  [1,'Refúgio da Beleza','Num descanso curto ou longo, até 12 aliados ganham CAR (mínimo 1) PV temporários. No 6º, 5 + CAR.'],
+  [1,'Repreender o Profanador','Reação quando alguém visível a 9 m causa dano: SAB ou sofre o mesmo valor em dano psíquico; metade se passar.'],
+  [2,'Canalizar: Trégua da Beleza','Ação: todos a 30 m fazem CAR. Quem falhar fica enfeitiçado por todos os outros que falharam por 1 hora, e eles se tratam como aliados.'],
+  [8,'Truque Potente','Soma SAB ao dano dos truques de clérigo.'],
+  [17,'Alma da Beleza','Reação: uma criatura sofre penalidade igual a CAR (mínimo 1) nos ataques contra você ou nas salvaguardas contra as suas magias até o fim do turno.']],
+  rs:[{n:'Repreender o Profanador',max:1,rest:'curto',nv:1}],
+  mag:{1:['Enfeitiçar Pessoa','Heroísmo'],3:['Enfeitiçar Plateia','Sugestão'],5:['Sinal de Esperança','Padrão Hipnótico'],7:['Enfeitiçar Monstro','Compulsão'],9:['Dominar Pessoa','Imobilizar Monstro']}}},
+ guerreiro:{renegado:{n:'Renegado',f:[
+  [3,'Malandragem','Duas perícias entre Enganação, Persuasão e Prestidigitação.'],
+  [3,'Forma de Pistoleiro','Escolha. Pistoleiro: ação, tiros a 9 m de 1d6 + DES perfurante, com ataque próprio: 1 tiro, 2 no 5º, 3 no 11º e 4 no 20º. Atirador: ação, um tiro a 36 m de 1d10 + DES, 2d10 no 5º, 4d10 no 11º e 6d10 no 20º.'],
+  [3,'Arma Preferida','Uma melhoria menor e uma maior de arma de fogo (mais uma menor no 5º e uma maior no 10º). Combine a lista com o mestre.'],
+  [7,'Tiro Astuto','O dano das suas armas de fogo ignora resistências e imunidades.'],
+  [10,'Aguentar Firme','Ao usar Retomar o Fôlego, +1 na CA e +3 m de deslocamento até o próximo turno.'],
+  [15,'A Arma Certa','No descanso longo, troca as melhorias, com no máximo duas maiores.'],
+  [18,'Fogo Neles','Ação bônus: lança um explosivo a 9 m, ou deixa um no chão e o detona com outra ação bônus a até 18 m. Criaturas a 4,5 m fazem DES: 12d6 de energia, ou metade.']],
+  rs:[{n:'Tiro do Pistoleiro',max:0,nv:3,roll:'1d6'},{n:'Tiro do Atirador',max:0,nv:3,roll:'tabr:3=1d10,5=2d10,11=4d10,20=6d10'},{n:'Fogo Neles',max:1,rest:'curto',nv:18,roll:'12d6'}]}}}
+};
+for(const p in FAN)SUB[p]={v:'*',sub:FAN[p]};
 /* RACAS: v '14' só 2014 · '24' só 2024 · '*' nas duas. a = bônus de 2014 · esc = +1 à escolha · mov = outros deslocamentos · t = traços (mesmo formato de tracos.js, com caBase/caCon/caFixa/caMais/iniPb) */
 const L3={esc:{n:3,not:[]}};
 const mg=(n,nv,u)=>({n,nv:nv||1,u:u||'longo'});
@@ -4512,7 +4675,7 @@ const PREP={bardo:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],cleri
 const CANT={bardo:2,clerigo:3,druida:2,feiticeiro:4,bruxo:2,mago:3};
 const SVN={FOR:'for',DES:'des',CON:'con',INT:'int',SAB:'sab',CAR:'car'};
 /* ---- pacotes de conteúdo ---- */
-const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Talentos de teste',uat14:'Talentos de teste',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft'};
+const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Talentos de teste',uat14:'Talentos de teste',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft',tdr:'Tal\'Dorei Renascida (homebrew)',tdr14:'Tal\'Dorei Renascida (homebrew)',exe:'Explorando Eberron (homebrew)',exe14:'Explorando Eberron (homebrew)',fan:'Runeterra e DMs Guild (homebrew)',fan14:'Runeterra e DMs Guild (homebrew)'};
 /* oficial, teste (Unearthed Arcana) ou homebrew: tudo que não estiver nas duas primeiras listas é homebrew */
 const OF24=['fr24','ef24','rv24','au24','dd24','ww24'],OF14=['xge','tce','vgm','mtf','ee','scag','vrgr','ftd','bgg','egw','ebr','ggr','mot','wbw','scc','sjr','dlq','psc','bmt','aci','avu','avt','dmo'],UAP=['mi','uat'];
 const SELO={of:['Oficial','Publicado pela Wizards of the Coast'],ua:['Teste (UA)','Material de teste oficial (Unearthed Arcana), nunca fechado em livro'],hb:['Homebrew','Conteúdo de fãs ou de terceiros. Confirme com o mestre']};
@@ -4590,7 +4753,7 @@ const trOf=o=>{const T=window.TRACOS||{};return(o.sis==='2014'&&T[o.especie+'_14
 const spOf=o=>SPT(o)[o.especie]||{n:'?',m:9},bgOf=o=>o.bg==='custom'?bgCus(o):BGT(o)[o.bg]||{n:'?',sk:[]};
 function bgCus(o){const c=o.bgc||{};return{n:String(c.n||'').trim()||'Antecedente personalizado',a:Array.isArray(c.a)&&c.a.length===3?c.a:['for','des','con'],sk:Array.isArray(c.sk)?c.sk:[],t:'',cus:true}}
 const optsBg=(o,sel)=>optsSelo(Object.entries(BGT(o)).filter(([k,v])=>spOk(o,v)||k===sel),sel,o)+`<option value="custom"${sel==='custom'?' selected':''}>✎ Personalizado</option>`;
-const OPC=[...OF24,...OF14,'uat','crm','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','br','mc','yan']; // pacotes opcionais no sistema 2024
+const OPC=[...OF24,...OF14,'uat','crm','tdr','exe','fan','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','br','mc','yan']; // pacotes opcionais no sistema 2024
 function loadPack(P){if(!P)return;const ad=P.nativo2024?(l=>l):(l=>l<3?3:l);
  for(const cl in P.sub){R.SUB[cl]=R.SUB[cl]||{};for(const k in P.sub[cl]){const s=P.sub[cl][k];
   const fx=s.fx?JSON.parse(JSON.stringify(s.fx)):null;if(fx)for(const q in fx)if(Array.isArray(fx[q]))fx[q][0]=ad(fx[q][0]);
@@ -4837,7 +5000,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.18-y';let lgModo='entrar';
+const APP_VER='2026.12.18-z';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>

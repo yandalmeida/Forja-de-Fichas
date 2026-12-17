@@ -7,7 +7,7 @@ for(const k in C.RACAS){const e=C.RACAS[k];n++;(e.t.mag||[]).forEach(m=>{if(!mg(
 for(const k in C.BG14){const b=C.BG14[k];n++;b[2].forEach(q=>{if(!SKN[q])ruim('perícia '+k+': '+q)});(b[3].fixo||[]).forEach(q=>{if(!PROFS.FN[q])ruim('ferramenta '+k+': '+q)})}
 /* todo livro citado tem nome e um selo só */
 const pks=new Set();for(const c in R.SUB)Object.values(R.SUB[c]).forEach(s=>pks.add(s.pk));[SP,P14.RACAS,P14.BGS,CL,TL.T].forEach(o=>Object.values(o).forEach(v=>pks.add(v.pk)));pks.delete(undefined);pks.delete('hb');pks.forEach(p=>{if(!PACKS[p])ruim('livro sem nome '+p)});OPC.forEach(p=>{if(!PACKS[p])ruim('livro sem nome '+p);if(!OF24.includes(p)&&p!=='yan'&&!PACKS[p+'14'])ruim('sem versão 2014 '+p)});
-[['phb24','of'],[undefined,'of'],['tce14','of'],['ftd','of'],['fr24','of'],['mi14','ua'],['uat','ua'],['bh14','hb'],['ee214','hb'],['ee2','hb'],['crm14','hb'],['hb','hb'],['na','hb']].forEach(([p,s])=>{if(seloDe(p)!==s)ruim('selo '+p+' '+seloDe(p))});
+[['phb24','of'],[undefined,'of'],['tce14','of'],['ftd','of'],['fr24','of'],['mi14','ua'],['uat','ua'],['bh14','hb'],['ee214','hb'],['ee2','hb'],['crm14','hb'],['tdr','hb'],['exe14','hb'],['ww24','of'],['hb','hb'],['na','hb']].forEach(([p,s])=>{if(seloDe(p)!==s)ruim('selo '+p+' '+seloDe(p))});
 /* 2014 e 2024 não se misturam */
 const d14=mk({sis:'2014',packs:optL('2014')}),d24=mk({sis:'2024',packs:optL('2024')});
 for(const c in R.SUB)for(const k in R.SUB[c]){const s=R.SUB[c][k];if(OF24.includes(s.pk)&&okPk(d14,s))ruim('2024 em ficha 2014 '+k);if(s.pk==='tce14'&&okPk(d24,s))ruim('2014 em ficha 2024 '+k)}
