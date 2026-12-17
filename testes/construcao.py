@@ -26,11 +26,12 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=s
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
     def abre(h='',semconta=True):
-        cx=b.new_context(viewport={'width':1200,'height':900});g=cx.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)))
+        cx=b.new_context(viewport={'width':1200,'height':900});g=cx.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.on('console',lambda m:g.errs.append(m.text) if 'Content Security Policy' in m.text else None)
         if semconta:g.add_init_script("localStorage.setItem('forja.semconta','1')")
         g.goto(U+h);g.wait_for_timeout(900);return g
     g=abre();ok('abre no início sem erros',g.locator('#v-inicio').is_visible() and not g.errs,g.errs);g.wait_for_timeout(1500)
     ok('dados pesados chegam sozinhos',g.evaluate("!!window.SRD52&&typeof SRDMON!=='undefined'"));ok('biblioteca do banco vem do próprio site',g.evaluate("!!(window.supabase&&window.supabase.createClient)") and any('supabase' in x for x in PED));g.context.close()
+    g=abre();x=g.evaluate("()=>new Promise(r=>{window.__x=0;const v=[];document.addEventListener('securitypolicyviolation',e=>v.push(e.violatedDirective));const d=document.createElement('div');d.innerHTML='<img src=x onerror=\"window.__x=1\">';document.body.appendChild(d);const s=document.createElement('script');s.textContent='window.__x=2';document.body.appendChild(s);const z=document.createElement('script');z.src='https://cdn.jsdelivr.net/npm/x';document.body.appendChild(z);setTimeout(()=>r([window.__x,v.length]),600)})");ok('navegador recusa código que não é do site',x[0]==0 and x[1]>=3,x);ok('letras do site continuam ligadas',g.evaluate("document.querySelector('link[href*=googleapis][rel=stylesheet]').media!=='x'"));g.context.close()
     MODO['atraso']=2.5;g=abre();ok('primeira tela não espera os dados pesados',g.locator('#v-inicio').is_visible() and not g.evaluate("!!window.SRD52"))
     g.click('[data-a=exemplo]');g.wait_for_timeout(300);g.locator('[data-a=tab][data-v=magias]').click();g.locator('[data-a=infomag]').first.click();g.wait_for_timeout(300);ok('toque em magia espera o texto',g.locator('#modalroot').inner_text()=='');g.wait_for_timeout(4500)
     tx=g.locator('#modalroot').inner_text();ok('e abre com o texto completo',len(tx)>250,tx);ok('ficha sem erros',not g.errs,g.errs);g.context.close()

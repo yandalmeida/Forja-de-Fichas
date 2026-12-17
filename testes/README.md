@@ -10,6 +10,7 @@ Rodam sozinhos no GitHub (aba **Actions**) a cada envio para a `main` ou para um
 | `reacoes.py` | Contramágica, reações que protegem aliados e magias de monstro |
 | `desfazer.py` | Desfazer e refazer na ficha e no mapa, e telas no celular |
 | `construcao.py` | A versão publicada, montada pelo `construir.js` |
+| `injecao.py` | Nenhum campo gravado por outra pessoa pode virar código na tela |
 | `sincronia.py` | Duas pessoas mexendo no mesmo token, com atraso na rede |
 | `banco_*.mjs` | As regras de acesso do Supabase, em um Postgres local |
 

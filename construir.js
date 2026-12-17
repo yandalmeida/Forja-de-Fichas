@@ -16,14 +16,20 @@ const depois=L.filter(x=>DEPOIS[x.nome]);if(depois.length!==Object.keys(DEPOIS).
 const ext=L.filter(x=>/src=/.test(x.at)),cat=L.filter(x=>x!==app&&!DEPOIS[x.nome]&&!ext.includes(x));
 // cada catálogo fica em seu próprio bloco de linhas; a ordem é a mesma do index.html
 const uCat=grava('catalogos',cat.map(x=>x.js).join('\n;\n')),uApp=grava('app',app.js),uDep=depois.map(x=>grava(x.nome.replace(/\.js$/,''),x.js)),uSupa=grava('supabase',le('lib/supabase.js'));
-const erro=` onerror="cargaErro()"`;
-const cabeca=`<script>window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};function cargaErro(){if(document.getElementById('cargaE'))return;var d=document.createElement('div');d.id='cargaE';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:auto 16px 16px;z-index:99;padding:16px;border-radius:12px;background:#1c1917;color:#fff;font:16px system-ui';d.innerHTML='O site não carregou por completo. Confira sua conexão. <button onclick="location.reload()" style="font:inherit;padding:8px 14px;margin-left:8px">Tentar de novo</button>';(document.body||document.documentElement).appendChild(d)}</script>
+// único código dentro da página; o navegador só aceita este, pela impressão digital na CSP
+const dentro=`window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};(function(){var l=document.querySelector('link[media=print]');if(l){l.onload=function(){l.media='all'};if(l.sheet)l.media='all'}
+window.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT'||!/(app|catalogos)-[0-9a-f]+[.]js/.test(t.src)||document.getElementById('cargaE'))return;var d=document.createElement('div'),b=document.createElement('button');d.id='cargaE';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:auto 16px 16px;z-index:99;padding:16px;border-radius:12px;background:#1c1917;color:#fff;font:16px system-ui';d.textContent='O site não carregou por completo. Confira sua conexão. ';b.textContent='Tentar de novo';b.style.cssText='font:inherit;padding:8px 14px;margin-left:8px';b.onclick=function(){location.reload()};d.appendChild(b);(document.body||document.documentElement).appendChild(d)},true)})()`;
+try{new Function(dentro)}catch(e){falha('código da página: '+e.message)}
+const banco=(le('config.js').match(/https:\/\/[\w.-]+/)||[])[0];if(!banco)falha('não achei o endereço do banco no config.js');
+const csp=["default-src 'self'",`script-src 'self' 'sha256-${cripto.createHash('sha256').update(dentro).digest('base64')}' https://www.youtube.com`,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' data: https://fonts.gstatic.com","img-src 'self' data: blob: https:","media-src 'self' data: blob: https:",`connect-src 'self' ${banco} ${banco.replace('https:','wss:')}`,"frame-src https://www.youtube.com https://www.youtube-nocookie.com","object-src 'none'","base-uri 'none'","form-action 'self'"].join('; ');
+const cabeca=`<script>${dentro}</script>
 <script src="config.js" defer></script>
-<script src="${uCat}" defer${erro}></script>
-<script src="${uApp}" defer${erro}></script>
+<script src="${uCat}" defer></script>
+<script src="${uApp}" defer></script>
 <link rel="preload" as="script" fetchpriority="low" href="${uSupa}">`;
 if(!antes.includes('<!--carga-->'))falha('não achei o lugar dos scripts');
-fs.writeFileSync(path.join(SAI,'index.html'),antes.replace('<!--carga-->',()=>cabeca)+fora);
+fs.writeFileSync(path.join(SAI,'index.html'),antes.replace(/(<meta charset[^>]*>)/i,(_,m)=>m+`\n<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace(/ onload="this\.media='all'"/,'').replace('<!--carga-->',()=>cabeca)+fora);
 ['config.js','versao.json','novidades.json'].forEach(f=>fs.copyFileSync(path.join(RAIZ,f),path.join(SAI,f)));
+if(!/Content-Security-Policy/.test(fs.readFileSync(path.join(SAI,'index.html'),'utf8')))falha('a regra de segurança não entrou na página');
 const kb=f=>Math.round(fs.statSync(path.join(SAI,f)).size/1024)+' KB';
 console.log('publico/ pronto');['index.html',uCat,uApp,uSupa,...uDep].forEach(f=>console.log(' ',f,kb(f)));
