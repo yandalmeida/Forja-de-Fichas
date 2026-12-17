@@ -9,6 +9,7 @@ Rodam sozinhos no GitHub (aba **Actions**) a cada envio para a `main` ou para um
 | `mesa.py` | Uma mesa inteira, com mestre e jogadora em dois navegadores |
 | `reacoes.py` | Contramágica, reações que protegem aliados e magias de monstro |
 | `desfazer.py` | Desfazer e refazer na ficha e no mapa, e telas no celular |
+| `construcao.py` | A versão publicada, montada pelo `construir.js` |
 | `sincronia.py` | Duas pessoas mexendo no mesmo token, com atraso na rede |
 | `banco_*.mjs` | As regras de acesso do Supabase, em um Postgres local |
 
@@ -20,6 +21,10 @@ Rodam sozinhos no GitHub (aba **Actions**) a cada envio para a `main` ou para um
 pip install playwright && playwright install chromium
 python testes/mesa.py
 ```
+
+## Como o site é montado
+
+Edite sempre o `index.html`. A cada publicação, a Vercel roda `construir.js`, que divide o arquivo em partes com nome próprio (pasta `publico/`, que não fica no repositório). O navegador guarda essas partes e só baixa de novo as que mudaram.
 
 ## Ao publicar
 

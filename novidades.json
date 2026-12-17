@@ -1,5 +1,16 @@
 [
  {
+  "v": "2026.12.18-q",
+  "data": "2026-12-17",
+  "titulo": "Site mais rápido",
+  "melhor": [
+   "O site abre mais rápido, principalmente da segunda visita em diante.",
+   "Depois de uma atualização, o navegador baixa de novo só o que mudou.",
+   "Textos das magias e monstros do SRD carregam logo depois da primeira tela, sem segurar a abertura.",
+   "Com o site aberto, suas fichas só são baixadas de novo quando mudam, o que economiza internet."
+  ]
+ },
+ {
   "v": "2026.12.18-p",
   "data": "2026-12-17",
   "titulo": "Desfazer para todos e telas melhores no celular",

@@ -65,6 +65,10 @@ with sync_playwright() as p:
         G.wait_for_timeout(700)
         d=G.evaluate("()=>JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tA').dados");n+=not(d.get('aG')==100+k and d.get('aP')==100+k)
     ok('no mesmo instante',n==0,n)
+    # a mesa busca as fichas quando alguem avisa que mudou, nao a cada 15 s
+    E(G,"window.__n=0;const o=sesPuxaMembros;sesPuxaMembros=function(){window.__n++;return o()};sesTM=Date.now()-5000");E(P,"(()=>{const f=minhaFicha();FAV.k[f.id]=null;f.notas='a';save(f)})()");P.wait_for_timeout(5000);E(G,"window.__n=0;sesTM=Date.now()-5000")
+    E(P,"(()=>{const f=minhaFicha();f.pv.atual=Math.max(1,f.pv.atual-1);save(f)})()");P.wait_for_timeout(5000);ok('PV nao faz a mesa baixar tudo',E(G,"window.__n")==0,E(G,"window.__n"))
+    E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';save(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos',E(G,"window.__n")==1 and E(G,"mpFicha('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"mpFicha('ana').f.nome")))
     b.close()
 print(F)
 sys.exit(1 if F[1] else 0)

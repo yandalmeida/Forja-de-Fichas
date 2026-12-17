@@ -1,0 +1,45 @@
+"""Monta a versão publicada (construir.js) e confere se ela abre, carrega os dados adiados e aguenta falhas. Uso: python testes/construcao.py"""
+import os,sys,re,json,time,threading,subprocess,http.server
+from playwright.sync_api import sync_playwright
+AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);PUB=os.path.join(RAIZ,'publico');F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:400]))
+r=subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True);ok('construir.js termina sem erro',r.returncode==0,r.stderr)
+le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
+src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj)
+falt=[m[:60] for m in re.findall(r'<script[^>]*>([\s\S]*?)</script>',src) if m.strip() and m.lstrip('\n') not in tudo];ok('nenhum script do index.html ficou de fora',not falt,falt)
+ok('página pequena, sem catálogo dentro',len(html)<120000 and 'SRDMON=[' not in html,len(html))
+v=json.loads(le(RAIZ,'vercel.json'));ok('vercel aponta para a pasta certa',v['outputDirectory']=='publico' and v['buildCommand']=='node construir.js')
+ok('testes e banco não são publicados',sorted(os.listdir(PUB))==['config.js','d','index.html','novidades.json','versao.json'],os.listdir(PUB))
+MODO={'atraso':0,'cai':''};PED=[]
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(s,*a):pass
+    def do_GET(s):
+        p=s.path.split('?')[0].lstrip('/') or 'index.html';PED.append(p)
+        if 'srd' in p:time.sleep(MODO['atraso'])
+        f=os.path.join(PUB,p)
+        if (MODO['cai'] and MODO['cai'] in p) or not os.path.isfile(f):s.send_response(404);s.end_headers();return
+        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
+        try:s.wfile.write(b)
+        except OSError:pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{srv.server_port}/'
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'])
+    def abre(h='',semconta=True):
+        cx=b.new_context(viewport={'width':1200,'height':900});g=cx.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)))
+        if semconta:g.add_init_script("localStorage.setItem('forja.semconta','1')")
+        g.goto(U+h);g.wait_for_timeout(900);return g
+    g=abre();ok('abre no início sem erros',g.locator('#v-inicio').is_visible() and not g.errs,g.errs);g.wait_for_timeout(1500)
+    ok('dados pesados chegam sozinhos',g.evaluate("!!window.SRD52&&typeof SRDMON!=='undefined'"));ok('biblioteca do banco vem do próprio site',g.evaluate("!!(window.supabase&&window.supabase.createClient)") and any('supabase' in x for x in PED));g.context.close()
+    MODO['atraso']=2.5;g=abre();ok('primeira tela não espera os dados pesados',g.locator('#v-inicio').is_visible() and not g.evaluate("!!window.SRD52"))
+    g.click('[data-a=exemplo]');g.wait_for_timeout(300);g.locator('[data-a=tab][data-v=magias]').click();g.locator('[data-a=infomag]').first.click();g.wait_for_timeout(300);ok('toque em magia espera o texto',g.locator('#modalroot').inner_text()=='');g.wait_for_timeout(4500)
+    tx=g.locator('#modalroot').inner_text();ok('e abre com o texto completo',len(tx)>250,tx);ok('ficha sem erros',not g.errs,g.errs);g.context.close()
+    MODO['atraso']=0;MODO['cai']='srd';g=abre();g.click('[data-a=exemplo]');g.wait_for_timeout(300);g.locator('[data-a=tab][data-v=magias]').click();g.locator('[data-a=infomag]').first.click();g.wait_for_timeout(3500);ok('sem os dados pesados, abre com o resumo',g.locator('#modalroot').inner_text()!='' and not g.errs,g.errs);g.context.close()
+    MODO['cai']='app-';g=abre();ok('se o aplicativo não baixar, avisa',g.locator('#cargaE').is_visible());g.context.close();MODO['cai']=''
+    g=abre('#novidades');ok('novidades abre direto pelo endereço',g.locator('#v-novidades details').count()>5);g.context.close()
+    # sincronização: só baixa o que mudou
+    i=src.rindex('\nroute();\n}');h=src[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+src[i+len('\nroute();\n}'):];cx=b.new_context();g=cx.new_page();g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url=='http://forja.test/' else r.abort());g.goto('http://forja.test/');g.wait_for_timeout(500)
+    x=g.evaluate("""async()=>{const R=[{id:'a',updated_at:1,data:{v:1}},{id:'b',updated_at:1,data:{v:1}}],Q=[],out=[];const sb={from:()=>({select(c){const q={f:null,eq(){return q},in(k,v){q.f=v;return q},then(ok){Q.push(c+(q.f?'|'+q.f:''));ok({data:R.filter(x=>!q.f||q.f.includes(x.id)).map(x=>({...x,data:c.includes('data')?x.data:undefined}))})}};return q}})};
+      window.__sb=sb;const db=window.__ev('supaDB')(sb,'u');window.__ev('SBuser={id:"u"}');db.collection('data/users/u').onSnapshot(s=>out.push(s.docs.map(d=>d.id+d.data().v).join()));const W=()=>new Promise(r=>setTimeout(r,60));await W();window.dispatchEvent(new Event('focus'));await W();R[1]={id:'b',updated_at:2,data:{v:2}};window.dispatchEvent(new Event('focus'));await W();R.shift();window.dispatchEvent(new Event('focus'));await W();return[Q.filter(q=>q.includes('updated_at')),out]}""")
+    ok('fichas: baixa tudo uma vez e depois só o que mudou',x[0][:4]==['id,data,updated_at','id,updated_at','id,updated_at','id,data,updated_at|b'],x);ok('fichas: lista sempre completa, com mudança e remoção',x[1][:4]==['a1,b1','a1,b1','a1,b2','b2'],x);b.close()
+print(F);sys.exit(1 if F[1] else 0)
