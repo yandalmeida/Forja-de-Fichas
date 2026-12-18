@@ -1,5 +1,27 @@
 [
  {
+  "v": "2026.12.20-g",
+  "data": "2026-12-18",
+  "titulo": "Subclasses de guerreiro, monge, paladino e patrulheiro",
+  "novo": [
+   "Magias sempre preparadas dos juramentos de paladino, do Andarilho Feérico e do Vigia Sombrio",
+   "Magias Portal Arcano, Telepatia e Palavra de Poder: Fortalecer",
+   "Cinco manobras de Warcraft para o Mestre de Batalha",
+   "Contadores para as características com usos limitados dessas subclasses"
+  ],
+  "melhor": [
+   "Descrições completas nas 16 subclasses, com números, alcances, duração e recarga",
+   "As manobras seguem a edição da ficha: em 2024, Aparar, Reunir, Manobra Evasiva e outras mudaram"
+  ],
+  "corrigido": [
+   "Vigia Sombrio (2024) agora soma SAB à iniciativa e tem proficiência na salvaguarda de SAB a partir do 7º nível",
+   "Bárbaro de 7º nível e Campeão rolam iniciativa com vantagem",
+   "Andarilho Feérico soma SAB às perícias de Carisma",
+   "Juramento de Glória ganha 3 m de deslocamento no 7º nível",
+   "Implacável, do Mestre de Batalha, mostrava a regra de 2014"
+  ]
+ },
+ {
   "v": "2026.12.20-f",
   "data": "2026-12-18",
   "titulo": "Subclasses de bruxo, clérigo, druida e feiticeiro",
