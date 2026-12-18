@@ -1,5 +1,23 @@
 [
  {
+  "v": "2026.12.20-i",
+  "data": "2026-12-18",
+  "titulo": "Subclasses de Xanathar completas",
+  "novo": [
+   "Domínios, juramentos e patrulheiros do Guia de Xanathar mostram as magias sempre preparadas na aba Magias, com o botão para adicionar todas.",
+   "Contadores e dados que faltavam em 10 subclasses de Xanathar, como Majestade Inquebrável, Surto de Poder e Vingança Ardente."
+  ],
+  "melhor": [
+   "As 31 subclasses do Guia de Xanathar têm a regra completa, nas edições de 2014 e 2024.",
+   "Cartógrafo, Reanimador, Colégio dos Espíritos, Domínio da Sepultura, Arqueiro Arcano, Cavaleiro do Pesar e Círculo das Pragas de 2024 detalhados, com a tabela de espíritos, os tiros arcanos e os números do companheiro."
+  ],
+  "corrigido": [
+   "Batedor ganha vantagem na iniciativa no 13º nível automaticamente.",
+   "Perseguidor Obscuro de Xanathar ganha a proficiência em salvaguardas de SAB da Mente de Ferro.",
+   "Cartógrafo, Reanimador e Círculo das Pragas mostravam só parte das magias sempre preparadas."
+  ]
+ },
+ {
   "v": "2026.12.20-h",
   "data": "2026-12-18",
   "titulo": "Ladino, mago e talentos completos",
