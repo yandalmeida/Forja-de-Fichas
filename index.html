@@ -4122,6 +4122,106 @@ fan:{
   rs:[{n:'Tiro do Pistoleiro',max:0,nv:3,roll:'1d6'},{n:'Tiro do Atirador',max:0,nv:3,roll:'tabr:3=1d10,5=2d10,11=4d10,20=6d10'},{n:'Fogo Neles',max:1,rest:'curto',nv:18,roll:'12d6'}]}}}
 };
 for(const p in FAN)SUB[p]={v:'*',sub:FAN[p]};
+/* terceira leva: fim do homebrew, Unearthed Arcana, Plane Shift e World of Warcraft */
+const GOLPE8=[8,'Golpe Divino','1×/turno, ao acertar com uma arma, +1d8 do tipo da arma (2d8 no 14º).'],POT8=[8,'Conjuração Potente','Soma SAB ao dano dos truques de clérigo.'],PESADA=[1,'Proficiência Adicional','Proficiência com armaduras pesadas.'];
+const LEVA4={
+fan:{v:'*',sub:{
+ monge:{facaalma:{n:'Caminho da Faca da Alma',f:[
+  [3,'Facas da Alma','Cada ataque desarmado pode causar dano cortante, de concussão, perfurante ou psíquico. Ação bônus: +9 m de alcance nos ataques desarmados até o fim do turno.'],
+  [3,'Corte Psíquico','Quando um golpe da Rajada de Golpes causa dano psíquico, escolha: ganhar metade do dano em PV temporários; SAB ou amedrontado até o fim do seu próximo turno; desvantagem para atacar outros além de você até lá; teletransportar o alvo até 3 m; ou deixá-lo vulnerável a psíquico até o fim do seu próximo turno.'],
+  [6,'Visão da Aura','Ação: alguém visível faz SAB, sem saber por quê. Se falhar, você descobre os PV atuais, se têm algo do alinhamento em comum e a atitude e as intenções dele. Por 24 horas, uma ação revela a distância e a direção dele. Se passar, só pode tentar de novo após um descanso longo.'],
+  [11,'Lâminas Espectrais','1×/turno, no lugar de um ataque desarmado, um alvo ao alcance faz DES (CD de ki): sofre o dano do ataque como psíquico, ou metade.'],
+  [17,'Forma Psíquica','Ação bônus, 1 minuto: resistência a todo dano, voo de 9 m e atravessa criaturas e objetos como terreno difícil (5 de energia se terminar o turno dentro de um objeto).']],
+  rs:[{n:'Forma Psíquica',max:1,rest:'longo',nv:17}]}},
+ ladino:{curinga:{n:'Curinga (Wild Card)',f:[
+  [3,'Truques na Manga','Aprende Orientação. No 9º, alcança 9 m e pode ser conjurada como ação bônus.'],
+  [3,'Aposta: Dados Viciados','Opção 1 (escolha uma das três; troca ao subir de nível de ladino). Dados iguais aos do Ataque Furtivo: reação para gastar um e subtrair o resultado de um ataque contra você (dois de uma vez no 9º, três no 17º).'],
+  [3,'Aposta: Xadrez de Dragão','Opção 2. Ação bônus. Dragão: o primeiro acerto de alguém a 9 m antes do seu próximo turno causa mais dano igual ao seu nível de ladino. Grifo: +3 m e o seu movimento não provoca. Sílfide: você e aliados a 1,5 m têm vantagem em salvaguardas de DES.'],
+  [3,'Aposta: Cartas','Opção 3. Ação, se não usou Ataque Furtivo no turno: lança uma carta a 9 m, 1d4 + DES cortante. O d4 define o naipe. 1 Lâmina: soma o Ataque Furtivo, e metade dele de novo no começo do próximo turno do alvo. 2 Grilhão: metade do deslocamento e só um ataque por turno. 3 Coração: soma o Ataque Furtivo e cura metade do dano. 4 Ás: escolha.'],
+  [9,'Mudar as Chances','Ação bônus: criaturas a 3 m fazem DES (CD 8 + proficiência + CAR): 4d10 de energia, ou metade. Depois, você se teletransporta até 36 m.'],
+  [13,'Reviravolta do Destino','Depois da iniciativa e antes do primeiro turno, troca de iniciativa com alguém que veja. Aliados precisam aceitar.'],
+  [17,'Coringa','Ação bônus, 1 minuto: recupera todos os usos da Aposta, dobra o deslocamento, resiste a todo dano, é imune a agarrado, atordoado, impedido e paralisado e atravessa criaturas e objetos (quem você atravessar ao terminar o turno sofre 1d10 de energia e é empurrado).']],
+  rs:[{n:'Dados Viciados',max:'tab:3=2,5=3,7=4,9=5,11=6,13=7,15=8,17=9,19=10',rest:'longo',nv:3,roll:'1d6'},{n:'Xadrez ou Cartas',max:'mod:car',rest:'longo',nv:3,roll:'1d4'},{n:'Mudar as Chances',max:1,rest:'curto',nv:9,roll:'4d10'},{n:'Coringa',max:1,rest:'longo',nv:17}],mag:{3:['Orientação']}}},
+ bruxo:{kraken:{n:'Patrono Kraken',f:[
+  [1,'Garra do Kraken','Ação: tentáculos espectrais num raio de 3 m a até 18 m. Escolhidos na área fazem FOR ou ficam agarrados por 1 minuto ou até você usar de novo. Os tentáculos têm Atletismo 2 + proficiência e alcance de 3 m.'],
+  [1,'Lista Expandida','Você pode escolher estas magias como de bruxo: Criar ou Destruir Água, Onda Trovejante; Augúrio, Lufada de Vento; Convocar Relâmpagos, Respirar na Água; Controlar Água, Tentáculos Negros; Comunhão com a Natureza, Cone de Frio.'],
+  [6,'Fuga na Tinta','Reação ao sofrer dano: conjura Escuridão a até 1,5 m de você, até o fim do seu próximo turno. Ela não atrapalha a sua visão.'],
+  [10,'Rebento das Profundezas','Respira na água, natação igual ao deslocamento e imunidade a elétrico. Quando essa imunidade zera um dano, reação: escolhidos a 9 m sofrem CAR + proficiência de elétrico.'],
+  [14,'Libertar o Kraken','Ação: abre um portal a 9 m. Transporte: você e até 5 voluntários saem por outro a até 160 km de um lugar visitado nas últimas 24 horas. Fúria: até 5 criaturas a 9 m do portal fazem DES: 10d6 de concussão e impedidas por 1 minuto (Atletismo ou Acrobacia CD 15 para sair), ou metade.']],
+  rs:[{n:'Fuga na Tinta',max:1,rest:'curto',nv:6},{n:'Libertar o Kraken',max:1,rest:'longo',nv:14,roll:'10d6'}]}}}},
+uat:{v:'*',sub:{
+ clerigo:{destino:{n:'Domínio do Destino',f:[
+  [1,'Augúrios e Presságios','1×/descanso longo, conjura Augúrio sem espaço nem componentes. Até o próximo descanso longo, a chance de adivinhações falharem ou darem resposta aleatória cai 25%.'],
+  [1,'Laços que Unem','Ação: toca uma criatura ou objeto (quem não quer faz SAB) e cria um fio do destino por 1 hora. Você sabe a direção e o movimento dele no mesmo plano. 1×/turno, uma magia sua com espaço que fira ou cure o alvo soma 1d6.'],
+  [2,'Canalizar: Fios do Destino','Ação bônus, concentração de até 1 minuto: reação quando alguém visível faz um ataque ou teste, para dar vantagem ou desvantagem.'],
+  [6,'Golpe Perspicaz','Ação bônus, alguém a 9 m, até o fim do seu próximo turno: o seu próximo ataque contra ele soma 1d6, ou a próxima salvaguarda dele contra uma magia sua perde 1d6.'],POT8,
+  [17,'Visões do Futuro','Conjura Presciência sem espaço, com duração de 1 minuto.']],
+  rs:[{n:'Augúrio grátis',max:1,rest:'longo',nv:1},{n:'Laços que Unem',max:'pb',rest:'longo',nv:1,roll:'1d6'},{n:'Golpe Perspicaz',max:'pb',rest:'longo',nv:6,roll:'1d6'},{n:'Visões do Futuro',max:1,rest:'longo',nv:17}],
+  mag:{1:['Sussurros Dissonantes','Heroísmo'],3:['Ver o Invisível','Vínculo Protetor'],5:['Sinal de Esperança','Clarividência'],7:['Proteção contra a Morte','Adivinhação'],9:['Comunhão','Missão']}}},
+ druida:{primevo:{n:'Círculo Primevo',f:[
+  [2,'Guardião do Antigo','Proficiência em História e +1d4 nos testes dela.'],
+  [2,'Companheiro Primevo','Ação e um uso de Forma Selvagem: invoca a 9 m uma fera pré-histórica Média, até cair a 0 PV ou você morrer. CA 13 + proficiência, PV 5 + 5 × nível de druida, 9 m, FOR 15, DES 15, CON 17. Age depois de você e só se esquiva, a não ser que gaste a ação bônus. Golpe: 2 + proficiência para acertar, 1d8 + proficiência. Reação: divide o dano de um golpe contra alguém a 1,5 m dele.'],
+  [6,'Condutor Pré-Histórico','As suas magias podem partir do companheiro. Ele tem vantagem nas salvaguardas contra elas; não sofre nada se passar e só metade se falhar.'],
+  [10,'Vínculo Titânico','O companheiro fica Grande e ganha escalada ou natação. 1×/turno, com ele invocado, quem você ferir faz SAB ou fica amedrontado até o fim do seu próximo turno.'],
+  [14,'Flagelo dos Antigos','Ao comandá-lo, gasta um espaço: por 1 hora ele fica Enorme, ganha 10 × o círculo em PV temporários, causa +1d8 + o círculo e anda 1,5 m a mais por círculo.']],
+  rs:[{n:'Companheiro: Golpe',max:0,nv:2,roll:'1d8+{pb}'}]}}}},
+psa:{v:'*',sub:{clerigo:{
+ solidariedade:{n:'Domínio da Solidariedade',f:[PESADA,
+  [1,'Ação Solidária','Ao usar Ajudar no ataque de um aliado, faz um ataque com arma como ação bônus.'],
+  [2,'Canalizar: Preservar a Vida','Ação: reparte 5 × nível de clérigo PV entre criaturas a 9 m, até metade do máximo de cada uma. Não funciona em mortos-vivos nem construtos.'],
+  [6,'Canalizar: Bênção de Oketra','Reação quando alguém a 9 m faz um ataque: +10, depois de ver o dado e antes do resultado.'],GOLPE8,
+  [17,'Cura Suprema','Os dados das suas magias de cura dão sempre o máximo.']],
+  rs:[{n:'Ação Solidária',max:'mod:sab',rest:'longo',nv:1},{n:'Preservar a Vida (PV)',max:0,nv:2,roll:'{5lvl}'}],
+  mag:{1:['Bênção','Raio Guiador'],3:['Auxílio','Vínculo Protetor'],5:['Sinal de Esperança','Manto do Cruzado'],7:['Aura de Vida','Guardião da Fé'],9:['Círculo de Poder','Curar Ferimentos em Massa']}},
+ forca:{n:'Domínio da Força',f:[PESADA,
+  [1,'Acólito da Força','Um truque de druida e uma perícia entre Adestrar Animais, Atletismo, Natureza e Sobrevivência.'],
+  [2,'Canalizar: Façanha de Força','+10 num ataque, teste ou salvaguarda de FOR, depois de ver o dado e antes do resultado.'],
+  [6,'Canalizar: Bênção de Rhonas','Reação: dá esse +10 a alguém a 9 m.'],GOLPE8,
+  [17,'Avatar da Batalha','Resistência a dano cortante, de concussão e perfurante de ataques não mágicos.']],
+  mag:{1:['Favor Divino','Escudo da Fé'],3:['Aprimorar Atributo','Proteção contra Veneno'],5:['Velocidade','Proteção contra Energia'],7:['Dominar Fera','Pele de Pedra'],9:['Onda Destrutiva','Praga de Insetos']}},
+ ambicao:{n:'Domínio da Ambição',f:[
+  [1,'Clarão Protetor','Reação quando alguém visível a 9 m ataca você: desvantagem no ataque. Não afeta quem não pode ser cegado.'],
+  [2,'Canalizar: Invocar Duplicidade','Ação, concentração de até 1 minuto: cria uma ilusão sua a 9 m. Ação bônus para movê-la 9 m (até 36 m de você). Conjura a partir dela, e tem vantagem contra quem estiver a 1,5 m dos dois e puder vê-la.'],
+  [6,'Canalizar: Manto de Sombras','Ação: invisível até o fim do seu próximo turno, ou até atacar ou conjurar.'],POT8,
+  [17,'Duplicidade Aprimorada','Cria até quatro ilusões e move todas com uma ação bônus.']],
+  rs:[{n:'Clarão Protetor',max:'mod:sab',rest:'longo',nv:1}],
+  mag:{1:['Perdição','Disfarçar-se'],3:['Imagem Espelhada','Raio Enfraquecedor'],5:['Rogar Maldição','Toque Vampírico'],7:['Proteção contra a Morte','Porta Dimensional'],9:['Dominar Pessoa','Modificar Memória']}}}}},
+ww24:{v:'24',sub:{
+ paladino:{ebano:{n:'Juramento da Lâmina de Ébano',f:[
+  [3,'Espiral da Morte','No lugar de Cura pelas Mãos (desde o 1º nível). Você é um morto-vivo. Reserva de 1 + CAR d8. Ação bônus: alguém visível a 18 m faz CON; gaste até CAR dados: ele sofre o total em necrótico, ou metade. Num morto-vivo, pode curar esse total.'],
+  [3,'Golpe Rúnico','No lugar de Destruição Divina (desde o 2º nível): Golpe da Runa sempre preparado, 1×/descanso longo sem espaço. É magia própria do livro: cadastre-a como personalizada.'],
+  [3,'Forja de Runas','No descanso longo, grava uma runa numa arma corpo a corpo. Sangue: ganha CAR + nível de paladino PV temporários, e de novo ao derrubar um inimigo. Gelo: seu dano ignora resistência a frio, e o ataque extra de arma leve causa +1d4 de frio. Profana: seu dano ignora resistência a necrótico, e com arma pesada o primeiro acerto do turno causa +CAR necrótico. Cada runa tem magias próprias.'],
+  [3,'Poder Rúnico','Logo após o Golpe da Runa, gasta um uso de Canalizar Divindade. Sangue: recupera PV iguais ao dano necrótico. Gelo: o alvo e inimigos a 3 m dele sofrem 2d6 de frio. Profana: a próxima salvaguarda do alvo perde 1d6.'],
+  [7,'Aura de Resistência Mortal','Você e aliados na sua Aura de Proteção resistem a frio, necrótico e psíquico.'],
+  [11,'Golpes Rúnicos','No lugar de Golpes Radiantes: corpo a corpo ou desarmado, +1d8 necrótico.'],
+  [14,'Espiral da Morte Aprimorada','Os alvos sofrem mais CAR necrótico, passem ou não. Um morto-vivo curado recupera mais PV iguais ao nível de paladino.'],
+  [15,'Maestria Rúnica','Sangue: reação, reduz o dano de alguém a 3 m pelo seu nível de paladino e perde o mesmo tanto de PV. Gelo: troca um ataque por um cone de 9 m, DES: 8d6 de frio, ou metade. Profana: Invocar Morto-Vivo sem concentração por 1 minuto, mais forte.'],
+  [20,'Aspecto dos Cavaleiros','Ação bônus, 10 minutos: usa o Poder e a Maestria de qualquer runa, e um espaço de 4º recupera a Maestria. 1×/descanso longo ou gastando um espaço de 5º.']],
+  rs:[{n:'Espiral da Morte (d8)',max:'mod1:car',rest:'longo',nv:3,roll:'1d8'},{n:'Golpe da Runa grátis',max:1,rest:'longo',nv:3},{n:'Maestria Rúnica',max:1,rest:'longo',nv:15,roll:'8d6'},{n:'Aspecto dos Cavaleiros',max:1,rest:'longo',nv:20}],mag:{9:['Invocar Morto-Vivo'],13:['Liberdade de Movimento'],17:['Círculo de Poder']}},
+ sagrado:{n:'Juramento do Sagrado',f:[
+  [3,'Canalizar: Sinalizador de Luz','Ação de Magia: escolhe um aliado a 18 m. Por 1 minuto, quando você cura outra criatura com magia ou Cura pelas Mãos, ele recupera metade.'],
+  [7,'Aura do Portador da Luz','Ao curar com magia ou Cura pelas Mãos alguém sangrando na sua Aura de Proteção, +1d6 PV.'],
+  [15,'Infusão de Luz','Ao causar dano radiante com uma magia, a reserva de Cura pelas Mãos recupera esse valor, até 5 × nível de paladino.'],
+  [20,'Libertação Sagrada','Ação bônus, 10 minutos: aliados que começam o turno sangrando na aura recuperam CAR + proficiência PV, e a aura se enche de luz do sol. 1×/descanso longo ou gastando um espaço de 5º.']],
+  rs:[{n:'Aura do Portador da Luz',max:0,nv:7,roll:'1d6'},{n:'Libertação Sagrada',max:1,rest:'longo',nv:20}],
+  mag:{3:['Curar Ferimentos','Palavra Curativa'],5:['Restauração Menor','Oração Curativa'],9:['Dissipar Magia','Palavra Curativa em Massa'],13:['Aura de Vida','Proteção contra a Morte'],17:['Restauração Maior','Curar Ferimentos em Massa']}}},
+ barbaro:{elementos:{n:'Caminho dos Elementos',f:[
+  [3,'Elementos Furiosos','Ao entrar em fúria e, depois, com uma ação bônus por turno, escolha (CD 8 + CON + proficiência; tantos dados quanto o bônus de dano da Fúria). Fúria Gélida, d8: ataque mágico com CON a 1,5 m ou 9 m, frio; o próximo dano de fogo no alvo até o fim do seu próximo turno soma 1d10. Explosão de Lava, d4: alguém a 9 m, DES, fogo ou metade; o próximo elétrico soma 1d8. Relâmpago, d6: alguém a 9 m, DES, elétrico ou metade; o próximo frio soma 1d6.'],
+  [6,'Eco dos Elementos','Conhece Elementalismo. Gasta um uso de Fúria para conjurar Luz do Dia, Andar na Água ou Muralha de Vento com SAB.'],
+  [10,'Vínculo Primordial','Em fúria, resistência a elétrico, fogo e frio.'],
+  [14,'Sobrecarga Elemental','Acertando ou não: a Fúria Gélida tira metade do total do próximo dano do alvo; a Explosão de Lava incendeia o alvo e os inimigos a 3 m dele; o Relâmpago salta para outro alvo a 9 m do primeiro (DES, total ou metade).']],
+  rs:[{n:'Fúria Gélida',max:0,nv:3,roll:'tabr:3=2d8,9=3d8,16=4d8'},{n:'Explosão de Lava',max:0,nv:3,roll:'tabr:3=2d4,9=3d4,16=4d4'},{n:'Relâmpago',max:0,nv:3,roll:'tabr:3=2d6,9=3d6,16=4d6'}],mag:{6:['Elementalismo']}}},
+ monge:{cervejas:{n:'Guerreiro das Cervejas Místicas',f:[
+  [3,'Proficiências Adicionais','Atuação (ou outra perícia de monge) e suprimentos de cervejeiro.'],
+  [3,'Técnica do Bêbado','Ao gastar 1 Foco na Defesa Paciente, +3 m de deslocamento até o fim do turno e um ataque desarmado logo depois.'],
+  [6,'Balanço Embriagado','Levantar custa 1,5 m. Quando um inimigo erra você corpo a corpo, reação e 1 Foco: o ataque acerta outra criatura a 1,5 m de você.'],
+  [6,'Cerveja Mística','A cada descanso, prepara uma bebida (1 minuto para beber, dura 1 hora, ou 8 por 1 Foco). Dragão de Canela: ação de Magia, cone de 9 m, DES (CD 8 + SAB + proficiência): quatro dados de Artes Marciais de fogo e envenenado até o fim do próximo turno, ou metade. Espírito Celeste: resistência a dois entre frio, necrótico, psíquico e radiante. Mergulho Refrescante: reserva de SAB + metade do nível em dados de Artes Marciais; gaste um ao recuperar PV.'],
+  [11,'Cervejeiro Sábio','Três bebidas novas. Relâmpago Azul: ao usar uma reação que não seja magia nem ataque de oportunidade, faz um ataque desarmado. Sorte do Bêbado: ganha Inspiração Heroica, e de novo em testes e salvaguardas sem ela. Monge Cambaleante: após outra ação bônus, usa Defesa Paciente.'],
+  [17,'Mestre Cervejeiro','Cada bebida dá dois efeitos à escolha.'],
+  [17,'Frenesi Embriagado','Logo após a Defesa Paciente, move-se até o seu deslocamento e faz um ataque desarmado contra cada criatura de que chegar a 1,5 m (uma vez por turno em cada): DES ou cai.']],
+  rs:[{n:'Dragão de Canela',max:0,nv:6,roll:'tabr:6=4d8,11=4d10,17=4d12'}]}}}}
+};
+for(const p in LEVA4){const D=SUB[p]=SUB[p]||{v:LEVA4[p].v,sub:{}};for(const c in LEVA4[p].sub)D.sub[c]={...D.sub[c],...LEVA4[p].sub[c]}}
 /* RACAS: v '14' só 2014 · '24' só 2024 · '*' nas duas. a = bônus de 2014 · esc = +1 à escolha · mov = outros deslocamentos · t = traços (mesmo formato de tracos.js, com caBase/caCon/caFixa/caMais/iniPb) */
 const L3={esc:{n:3,not:[]}};
 const mg=(n,nv,u)=>({n,nv:nv||1,u:u||'longo'});
@@ -4206,6 +4306,13 @@ const TAL={
  psc_enviado:['Enviado das Terras Exteriores','geral','psc','fdcisr','Requer 4º nível e Rebento (Terras Exteriores). Passo Nebuloso e Idiomas, 1×/descanso longo cada, sem espaço.',{fx:{res:{n:'Magias do enviado',max:2,rest:'longo'}}}],
  psc_andarilho:['Andarilho Planar','geral','psc','fdcisr','Requer 4º nível e Rebento. A cada descanso longo, escolhe duas resistências (ácido, frio ou fogo). Sente portais a 9 m e pode tentar abri-los sem a chave.'],
  psc_justo:['Herdeiro Justo','geral','psc','fdcisr','Requer 4º nível e Rebento (Bondoso). Reação quando você ou alguém a 9 m sofre dano: reduz em 1d10 + proficiência.',{fx:{res:{n:'Proteção Celestial',max:'pb',rest:'longo'}}}],
+ tdr_cruel:['Cruel','geral','tdr','','Dados de crueldade (d6) iguais à proficiência, um por turno. Some um ao dano; ou, num crítico, ganhe o resultado em PV temporários; ou some a um teste de Intimidação.',{fx:{res:{n:'Dados de crueldade (d6)',max:'pb',rest:'longo'}}}],
+ tdr_lembrar:['Lembrança Súbita','geral','tdr','','Requer conjurar com magias preparadas. Ação bônus: troca uma magia preparada por outra do grimório ou da lista da classe, de círculo igual ou menor.',{fx:{res:{n:'Lembrança Súbita',max:1,rest:'curto'}}}],
+ tdr_confluxo:['Confluxo Místico','geral','tdr','','Sintoniza até 4 itens mágicos. Conjura Identificar sem espaço nem material 1×/descanso longo.',{fx:{res:{n:'Identificar grátis',max:1,rest:'longo'}}}],
+ tdr_recupera:['Recuperação Notável','geral','tdr','c','Ao ser estabilizado, recupera CON PV (mínimo 1). Curas de magia, poção ou característica de classe dão mais CON PV (mínimo 1).'],
+ tdr_condutor:['Condutor de Magias','geral','tdr','','Requer 11º nível e saber conjurar. Ao conjurar uma magia de 1º círculo ou maior como ação bônus, pode conjurar outra com a ação. Só uma delas pode ser de 3º ou maior.'],
+ tdr_arremesso:['Mestre de Armas de Arremesso','geral','tdr','fd','Armas corpo a corpo sem arremesso ganham a propriedade: 6/18 m com uma mão, 4,5/9 m com duas. As que já têm ganham +6/+12 m. Uma arma leve que erre volta à mão no fim do turno.'],
+ tdr_sacrificio:['Sacrifício Vital','geral','tdr','','Ação bônus: sofre 1d6 necrótico, sem redução, e ganha uma dádiva de sangue por 1 hora. Gaste-a para somar 1d6 a um ataque; causar +2d6 necrótico num acerto; ou tirar 1d4 de uma salvaguarda de FOR, DES ou CON que você forçou.'],
  bmt_cartas:['Cartomante','geral','bmt','','Requer 4º nível e saber conjurar. Baralho como foco. No descanso longo, guarda numa carta uma magia da sua lista com tempo de 1 ação e conjura-a como ação bônus, uma vez, em até 8 horas.',{fx:{res:{n:'Carta preparada',max:1,rest:'longo'}}}],
  ebr_aberrante:['Marca do Dragão Aberrante','geral','ebr','c','Um truque de feiticeiro e uma magia de 1º círculo de feiticeiro, conjurada com CON 1×/descanso curto ou longo. Ao conjurá-la, pode gastar um dado de vida: par dá PV temporários iguais ao resultado; ímpar causa esse dano de energia a alguém a 9 m.',{fx:{res:{n:'Magia da marca aberrante',max:1,rest:'curto'}}}],
  ebr_dupla:['Lâmina do Retornado (elfo)','racial','ebr','fd','+1 na CA com a cimitarra dupla de Valenar, que ganha acuidade nas suas mãos; o ataque bônus dela causa 2d4.'],
@@ -4675,10 +4782,10 @@ const PREP={bardo:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],cleri
 const CANT={bardo:2,clerigo:3,druida:2,feiticeiro:4,bruxo:2,mago:3};
 const SVN={FOR:'for',DES:'des',CON:'con',INT:'int',SAB:'sab',CAR:'car'};
 /* ---- pacotes de conteúdo ---- */
-const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Talentos de teste',uat14:'Talentos de teste',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft',tdr:'Tal\'Dorei Renascida (homebrew)',tdr14:'Tal\'Dorei Renascida (homebrew)',exe:'Explorando Eberron (homebrew)',exe14:'Explorando Eberron (homebrew)',fan:'Runeterra e DMs Guild (homebrew)',fan14:'Runeterra e DMs Guild (homebrew)'};
+const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Unearthed Arcana',uat14:'Unearthed Arcana',psa:'Plane Shift: Amonkhet',psa14:'Plane Shift: Amonkhet',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft',tdr:'Tal\'Dorei Renascida (homebrew)',tdr14:'Tal\'Dorei Renascida (homebrew)',exe:'Explorando Eberron (homebrew)',exe14:'Explorando Eberron (homebrew)',fan:'Runeterra e DMs Guild (homebrew)',fan14:'Runeterra e DMs Guild (homebrew)'};
 /* oficial, teste (Unearthed Arcana) ou homebrew: tudo que não estiver nas duas primeiras listas é homebrew */
-const OF24=['fr24','ef24','rv24','au24','dd24','ww24'],OF14=['xge','tce','vgm','mtf','ee','scag','vrgr','ftd','bgg','egw','ebr','ggr','mot','wbw','scc','sjr','dlq','psc','bmt','aci','avu','avt','dmo'],UAP=['mi','uat'];
-const SELO={of:['Oficial','Publicado pela Wizards of the Coast'],ua:['Teste (UA)','Material de teste oficial (Unearthed Arcana), nunca fechado em livro'],hb:['Homebrew','Conteúdo de fãs ou de terceiros. Confirme com o mestre']};
+const OF24=['fr24','ef24','rv24','au24','dd24','ww24'],OF14=['xge','tce','vgm','mtf','ee','scag','vrgr','ftd','bgg','egw','ebr','ggr','mot','wbw','scc','sjr','dlq','psc','bmt','aci','avu','avt','dmo'],UAP=['mi','uat','psa'];
+const SELO={of:['Oficial','Publicado pela Wizards of the Coast'],ua:['Teste (UA)','Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],hb:['Homebrew','Conteúdo de fãs ou de terceiros. Confirme com o mestre']};
 const baseP=p=>PACKS[p]&&/14$/.test(p)&&p!=='phb14'?p.slice(0,-2):p;
 const seloDe=pk=>{const p=baseP(pk||'phb24');return['phb24','phb14','phb','dmg'].includes(p)||OF24.includes(p)||OF14.includes(p)?'of':UAP.includes(p)?'ua':'hb'};
 const seloHTML=pk=>{const k=seloDe(pk);return`<span class="selo s-${k}" title="${SELO[k][1]}">${SELO[k][0]}</span>`};
@@ -4687,7 +4794,7 @@ const livroN=pk=>String(PACKS[pk]||'').replace(/ \((homebrew|UA)\)$/,'');
 const livroTag=(pk,o)=>!pk||pk==='phb24'||pk==='phb14'?'':pk==='hb'?'':' · '+livroN(pk)+(OF14.includes(pk)&&!(o&&o.sis==='2014')&&!/2014$/.test(PACKS[pk])?' (2014)':'');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
 const optsSelo=(L,sel,o)=>{const G={of:[],ua:[],hb:[],meu:[]};L.forEach(([k,v])=>G[v.pk==='hb'?'meu':seloDe(v.pk)].push([k,v]));
- return[['of','Oficial'],['ua','Teste (Unearthed Arcana)'],['hb','Homebrew (não oficial)'],['meu','Suas criações']].filter(([g])=>G[g].length).map(([g,n])=>`<optgroup label="${n}">${G[g].map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n+(v.prest?' · prestígio':'')+(livroN(v.pk)===v.n?'':livroTag(v.pk,o)))}</option>`).join('')}</optgroup>`).join('')};
+ return[['of','Oficial'],['ua','Teste (Unearthed Arcana e Plane Shift)'],['hb','Homebrew (não oficial)'],['meu','Suas criações']].filter(([g])=>G[g].length).map(([g,n])=>`<optgroup label="${n}">${G[g].map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n+(v.prest?' · prestígio':'')+(livroN(v.pk)===v.n?'':livroTag(v.pk,o)))}</option>`).join('')}</optgroup>`).join('')};
 const P14=window.PHB14;
 /* o que muda em 2014 no tempo, alcance, duração, concentração e dados (conferido com o SRD 5.1) */
 Object.entries({'toque arrepiante':{a:'36 m',dur:'1 rodada'},
@@ -4753,7 +4860,7 @@ const trOf=o=>{const T=window.TRACOS||{};return(o.sis==='2014'&&T[o.especie+'_14
 const spOf=o=>SPT(o)[o.especie]||{n:'?',m:9},bgOf=o=>o.bg==='custom'?bgCus(o):BGT(o)[o.bg]||{n:'?',sk:[]};
 function bgCus(o){const c=o.bgc||{};return{n:String(c.n||'').trim()||'Antecedente personalizado',a:Array.isArray(c.a)&&c.a.length===3?c.a:['for','des','con'],sk:Array.isArray(c.sk)?c.sk:[],t:'',cus:true}}
 const optsBg=(o,sel)=>optsSelo(Object.entries(BGT(o)).filter(([k,v])=>spOk(o,v)||k===sel),sel,o)+`<option value="custom"${sel==='custom'?' selected':''}>✎ Personalizado</option>`;
-const OPC=[...OF24,...OF14,'uat','crm','tdr','exe','fan','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','br','mc','yan']; // pacotes opcionais no sistema 2024
+const OPC=[...OF24,...OF14,'uat','psa','crm','tdr','exe','fan','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','br','mc','yan']; // pacotes opcionais no sistema 2024
 function loadPack(P){if(!P)return;const ad=P.nativo2024?(l=>l):(l=>l<3?3:l);
  for(const cl in P.sub){R.SUB[cl]=R.SUB[cl]||{};for(const k in P.sub[cl]){const s=P.sub[cl][k];
   const fx=s.fx?JSON.parse(JSON.stringify(s.fx)):null;if(fx)for(const q in fx)if(Array.isArray(fx[q]))fx[q][0]=ad(fx[q][0]);
@@ -5000,7 +5107,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.19-a';let lgModo='entrar';
+const APP_VER='2026.12.19-b';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -5622,7 +5729,7 @@ let toastT;
 const optL=sis=>sis==='2014'?OPC.filter(p=>p!=='yan'&&!OF24.includes(p)):OPC;
 const PKO={};document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pko)PKO[t.dataset.pko]=t.open},true);
 const packTodos=(v,sis)=>v==='1'?[...optL(sis)]:v==='of'?optL(sis).filter(p=>seloDe(p)==='of'):[];
-function packChips(packs,sis,a){const L=optL(sis),G=[...(sis==='2014'?[]:[['Oficiais de 2024',OF24]]),[sis==='2014'?'Oficiais':'Oficiais de 2014 (adaptados)',OF14],['Teste (Unearthed Arcana)',UAP],['Homebrew (não oficial)',L.filter(p=>seloDe(p)==='hb')]],of=L.filter(p=>seloDe(p)==='of');
+function packChips(packs,sis,a){const L=optL(sis),G=[...(sis==='2014'?[]:[['Oficiais de 2024',OF24]]),[sis==='2014'?'Oficiais':'Oficiais de 2014 (adaptados)',OF14],['Teste (Unearthed Arcana e Plane Shift)',UAP],['Homebrew (não oficial)',L.filter(p=>seloDe(p)==='hb')]],of=L.filter(p=>seloDe(p)==='of');
  return`<div class="packs"><div class="row" style="gap:8px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(packs,sis,a+'all')}<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button></div>${G.map(([n,P],i)=>{const q=P.filter(p=>packs.includes(p)).length;return`<details data-pko="${i}${sis}"${PKO[i+sis]?' open':''}><summary>${n} <span class="mute">${q?q+' de ':''}${P.length}</span></summary><div class="row" style="gap:8px">${P.map(p=>`<button class="chip ${packs.includes(p)?'on':''}" data-a="${a}" data-v="${p}" aria-pressed="${packs.includes(p)}">${esc(livroN(p))}</button>`).join('')}</div></details>`}).join('')}</div>`}
 function allBtn(packs,sis,a){const all=optL(sis).every(p=>packs.includes(p));return`<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}" data-v="${all?0:1}">${all?'Desmarcar todos':'Selecionar todos'}</button>`}
 function show(r){

@@ -1,5 +1,16 @@
 [
  {
+  "v": "2026.12.19-b",
+  "data": "2026-12-17",
+  "titulo": "Mais Warcraft, Unearthed Arcana e homebrew",
+  "novo": [
+   "World of Warcraft: Lâmina de Ébano, Sagrado, Caminho dos Elementos e Cervejas Místicas.",
+   "Teste (Unearthed Arcana e Plane Shift): domínios do Destino, da Solidariedade, da Força e da Ambição, e Círculo Primevo.",
+   "Homebrew: Faca da Alma, Curinga e Patrono Kraken.",
+   "7 talentos de Tal'Dorei Renascida, marcados como homebrew."
+  ]
+ },
+ {
   "v": "2026.12.19-a",
   "data": "2026-12-17",
   "titulo": "Token de monstro da Oficina corrigido",
