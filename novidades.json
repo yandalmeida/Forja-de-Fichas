@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.19-v",
+  "data": "2026-12-18",
+  "titulo": "Mais magias resolvidas no combate automático",
+  "novo": [
+   "Magias com escolha perguntam ao conjurar: Rogar Maldição, Olhar Penetrante, Aumentar/Reduzir, Cegueira/Surdez e Comando. O efeito escolhido vai sozinho para o alvo.",
+   "Palavras de Poder (Atordoar e Matar) e Palavra Divina conferem os PV do alvo e aplicam o resultado certo, em 2014 e 2024.",
+   "Proteção contra a Morte: na primeira queda a 0 PV, o personagem fica com 1 e a magia acaba.",
+   "Heroísmo: imunidade a Amedrontado e PV temporários no começo de cada turno."
+  ],
+  "melhor": [
+   "Pele de Árvore, Armadura Arcana, Voo, Sinal de Esperança, Proteção contra o Bem e o Mal, Esfera Resiliente, Telecinésia, Amizade e Raio Enfraquecedor agora mudam CA, deslocamento, ataques, dano e salvaguardas no mapa."
+  ]
+ },
+ {
   "v": "2026.12.19-u",
   "data": "2026-12-18",
   "titulo": "Talentos de Astarion, Familiar de Batalha e magias que perguntam",
