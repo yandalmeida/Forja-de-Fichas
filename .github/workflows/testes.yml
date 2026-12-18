@@ -23,10 +23,12 @@ jobs:
       - run: node testes/banco_seguranca.mjs
       - run: node testes/banco_token_dados.mjs
       - run: node testes/banco_seguranca_2.mjs
+      - run: node testes/banco_ficha_privada.mjs
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python testes/catalogo.py
       - run: python testes/inicio.py
       - run: python testes/conta.py
+      - run: python testes/sessoes.py
       - run: python testes/oportunidades.py || python testes/oportunidades.py
       - run: python testes/magias.py
       - run: python testes/construcao.py
