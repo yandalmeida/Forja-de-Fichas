@@ -1175,7 +1175,7 @@ const L=[
 ['Bênção',1,'Enc','cp','Ação','9 m','1 minuto','C','','Até 3 criaturas somam 1d4 a ataques e salvaguardas.'],
 ['Perdição',1,'Enc','bck','Ação','9 m','1 minuto','C','CAR','Até 3 criaturas subtraem 1d4 de ataques e salvaguardas.'],
 ['Mãos Flamejantes',1,'Evo','fm','Ação','Cone 4,5 m','Instantânea','','DES 3d6 fogo +1d6','Cone de chamas.'],
-['Onda Trovejante',1,'Evo','bdfm','Ação','Cubo 4,5 m','Instantânea','','CON 3d8 trovão +1d8','Onda de força que empurra quem falhar.'],
+['Onda Trovejante',1,'Evo','bdfm','Ação','Cubo 4,5 m','Instantânea','','CON 2d8 trovão +1d8','Onda de força que empurra quem falhar.'],
 ['Orbe Cromático',1,'Evo','fm','Ação','27 m','Instantânea','','ATQ 3d8 escolhido +1d8','Orbe de energia; com dados iguais pode saltar para outro alvo.'],
 ['Faca de Gelo',1,'Con','dfm','Ação','18 m','Instantânea','','ATQ 1d10 perfurante','Estilhaço de gelo que explode: 2d6 de frio (+1d6 por círculo) em DES numa esfera de 1,5 m.'],
 ['Repreensão Infernal',1,'Evo','k','Reação','18 m','Instantânea','','DES 2d10 fogo +1d10','Reação ao sofrer dano: chamas envolvem o atacante.'],
@@ -1417,7 +1417,7 @@ const L=[
 ['Tempestade de Gelo',4,'Evo','dfm','Ação','90 m','Instantânea','','DES 2d10+4d6 concussão e frio +1d10','Granizo que deixa terreno difícil.'],
 ['Baú Secreto',4,'Con','m','Ação','Toque','Até ser dissipada','','','Esconde um baú no Plano Etéreo.'],
 ['Localizar Criatura',4,'Adv','bcdprm','Ação','Pessoal','1 hora','C','','Sente a direção de uma criatura conhecida.'],
-['Cão Fiel',4,'Con','m','Ação','9 m','8 horas','','AUTO 4d8 perfurante','Cão invisível que vigia e morde invasores.'],
+['Cão Fiel',4,'Con','m','Ação','9 m','8 horas','','DES 4d8 energia','Cão invisível que vigia e morde invasores.'],
 ['Santuário Particular',4,'Abj','m','10 minutos','36 m','24 horas','','','Protege uma área de magia, som e visão.'],
 ['Esfera Resiliente',4,'Abj','m','Ação','9 m','1 minuto','C','DES','Prende uma criatura numa esfera de força.'],
 ['Assassino Fantasmagórico',4,'Ilu','bm','Ação','36 m','1 minuto','C','SAB 4d10 psíquico +1d10','Pior pesadelo do alvo que o fere a cada turno.'],
@@ -1467,7 +1467,7 @@ const L=[
 ['Muralha de Pedra',5,'Evo','dfm','Ação','36 m','10 minutos','C','','Muralha sólida de pedra.'],
 ['Presença Régia',5,'Enc','bm','Ação','Pessoal (3 m)','1 minuto','C','SAB 4d6 psíquico','Aura que fere e derruba inimigos.'],
 // ---------- 6º círculo (complemento) ----------
-['Barreira de Lâminas',6,'Evo','bkm','Ação','27 m','10 minutos','C','DES 6d10 cortante','Barreira de lâminas giratórias.'],
+['Barreira de Lâminas',6,'Evo','bkm','Ação','27 m','10 minutos','C','DES 6d10 energia','Barreira de lâminas giratórias.'],
 ['Círculo da Morte',6,'Nec','fkm','Ação','45 m','Instantânea','','CON 8d8 necrótico +2d8','Esfera de energia negativa de 18 m.'],
 ['Conjurar Fada',6,'Con','dk','Ação','18 m','10 minutos','C','ATQ 3d12 psíquico','Espírito feérico que ataca e teleporta.'],
 ['Contingência',6,'Adv','m','10 minutos','Pessoal','10 dias','','','Guarda uma magia que dispara numa condição.'],
@@ -1494,10 +1494,10 @@ const L=[
 ['Bola de Fogo Retardada',7,'Evo','fm','Ação','45 m','1 minuto','C','DES 12d6 fogo +1d6','Bola de fogo que acumula dano antes de explodir.'],
 ['Etereidade',7,'Con','bckfm','Ação','Pessoal','8 horas','','','Entra no Plano Etéreo.'],
 ['Espada Arcana',7,'Evo','bm','Ação','27 m','1 minuto','C','ATQ 4d12 energia','Espada flutuante que ataca.'],
-['Encarceramento Instantâneo',7,'Con','fm','Ação','30 m','1 hora','C','DES','Prende uma criatura numa prisão de força.'],
+['Encarceramento Instantâneo',7,'Con','fm','Ação','30 m','1 hora','C','','Prende uma criatura numa prisão de força.'],
 ['Mansão Magnífica',7,'Con','bm','1 minuto','90 m','24 horas','','','Mansão extradimensional com servos.'],
 ['Miragem Arcana',7,'Ilu','bdm','10 minutos','Visão','10 dias','','','Ilusão de terreno e estruturas em grande área.'],
-['Viagem Planar',7,'Con','cdfkm','Ação','Toque','Instantânea','','CAR','Leva criaturas a outro plano.'],
+['Viagem Planar',7,'Con','cdfkm','Ação','Toque','Instantânea','','','Leva criaturas a outro plano.'],
 ['Rajada Prismática',7,'Evo','bfm','Ação','Cone 18 m','Instantânea','','DES 12d6 aleatório','Raios de cores com efeitos variados.'],
 ['Projetar Imagem',7,'Ilu','bm','Ação','750 km','1 dia','C','','Cópia ilusória sua que fala e age.'],
 ['Regenerar',7,'Tra','bcd','1 minuto','Toque','1 hora','','CURA 4d8+15','Cura e regenera membros perdidos.'],
@@ -1529,7 +1529,7 @@ const L=[
 ['Mudança de Forma',9,'Tra','dm','Ação','Pessoal','1 hora','C','','Assume a forma de outras criaturas.'],
 ['Tempestade da Vingança',9,'Con','d','Ação','1,5 km','1 minuto','C','CON 2d6 trovão','Tempestade gigante com efeitos a cada rodada.'],
 ['Presciência',9,'Adv','bdkm','1 minuto','Toque','8 horas','','','Vantagem em tudo e ataques contra o alvo com desvantagem.'],
-['Esquecimento',9,'Ilu','bkm','Ação','36 m','1 minuto','C','SAB 4d10 psíquico','Ilusão que aterroriza criaturas.'],
+['Esquecimento',9,'Ilu','bkm','Ação','36 m','1 minuto','C','SAB 10d10 psíquico','Ilusão que aterroriza criaturas.'],
 // ---------- Caldeirão de Tasha (pk tce) ----------
 ['Lâmina Trovejante',0,'Evo','fkm','Ação','Pessoal (1,5 m)','1 rodada','','AUTO 1d8 trovão','Ataque corpo a corpo com arma junto da magia; se o alvo se mover por vontade própria antes do seu próximo turno, sofre 1d8 de trovão. No 5º nível o acerto causa +1d8 de trovão e o movimento 2d8 (escala de novo no 11º e no 17º).','tce'],
 ['Lâmina de Chama Verde',0,'Evo','fkm','Ação','Pessoal (1,5 m)','Instantânea','','AUTO mod fogo','Ataque corpo a corpo com arma; ao acertar, chamas saltam para outra criatura a 1,5 m causando fogo igual ao seu modificador. No 5º nível +1d8 no acerto e no salto (escala no 11º e no 17º).','tce'],
@@ -5854,7 +5854,7 @@ Object.entries({'toque arrepiante':{a:'36 m',dur:'1 rodada'},
 'rajada prismática':{dado:'10d6'},
 'debilitar mente':{dado:'4d6',met:2},
 'força fantasmagórica':{dado:'1d6'},
-'cão fiel':{kind:'ATQ'},
+'cão fiel':{kind:'ATQ',tipo:'perfurante'},'barreira de lâminas':{tipo:'cortante'},'viagem planar':{kind:'CAR'},'esquecimento':{dado:'4d10'},
 'assassino fantasmagórico':{dado:'4d10'},
 'palavra de poder: curar':{a:'Toque'},
 'destruição abrasadora':{conc:true}}).forEach(([k,v])=>{P14.MAG[k]={...P14.MAG[k],...v}});
@@ -5925,6 +5925,8 @@ const ARM={nenhuma:['Sem armadura',10,'n'],acolchoada:['Acolchoada',11,'l'],cour
 // [nome, dado, tipo de dano, flag: f=acuidade r=distância ''=corpo a corpo]
 const WP=[['Adaga','1d4','perfurante','f'],['Azagaia','1d6','perfurante',''],['Bordão','1d6','concussão',''],['Clava','1d4','concussão',''],['Foice curta','1d4','cortante',''],['Lança','1d6','perfurante',''],['Maça','1d6','concussão',''],['Machadinha','1d6','cortante',''],['Martelo leve','1d4','concussão',''],['Dardo','1d4','perfurante','f'],['Besta leve','1d8','perfurante','r'],['Arco curto','1d6','perfurante','r'],['Funda','1d4','concussão','r'],['Alabarda','1d10','cortante',''],['Chicote','1d4','cortante','f'],['Cimitarra','1d6','cortante','f'],['Espada curta','1d6','perfurante','f'],['Espada longa','1d8','cortante',''],['Espada grande','2d6','cortante',''],['Glaive','1d10','cortante',''],['Machado de batalha','1d8','cortante',''],['Machado grande','1d12','cortante',''],['Malho','2d6','concussão',''],['Mangual','1d8','concussão',''],['Martelo de guerra','1d8','concussão',''],['Maça estrela','1d8','perfurante',''],['Picareta de guerra','1d8','perfurante',''],['Rapieira','1d8','perfurante','f'],['Tridente','1d8','perfurante',''],['Arco longo','1d8','perfurante','r'],['Besta de mão','1d6','perfurante','r'],['Besta pesada','1d10','perfurante','r'],['Clava grande','1d8','concussão',''],['Pique','1d10','perfurante',''],['Lança de montaria','1d10','perfurante',''],['Zarabatana','1','perfurante','r'],['Mosquete','1d12','perfurante','r'],['Pistola','1d10','perfurante','r']];
 /* propriedades de cada arma básica, para usar como modelo */
+/* dado diferente nas regras de 2014 */
+const wpDado=(x,sis)=>(sis==='2014'&&{'Tridente':'1d6','Lança de montaria':'1d12'}[x[0]])||x[1];
 const WPP={'Adaga':'acuidade leve arremesso','Azagaia':'arremesso','Bordão':'versatil','Clava':'leve','Clava grande':'duas','Foice curta':'leve','Lança':'arremesso versatil','Machadinha':'leve arremesso','Martelo leve':'leve arremesso','Dardo':'acuidade arremesso','Besta leve':'municao recarga duas','Arco curto':'municao duas','Funda':'municao','Alabarda':'pesada alcance duas','Chicote':'acuidade alcance','Cimitarra':'acuidade leve','Espada curta':'acuidade leve','Espada longa':'versatil','Espada grande':'pesada duas','Glaive':'pesada alcance duas','Machado de batalha':'versatil','Machado grande':'pesada duas','Malho':'pesada duas','Martelo de guerra':'versatil','Picareta de guerra':'versatil','Rapieira':'acuidade','Tridente':'arremesso versatil','Arco longo':'municao pesada duas','Besta de mão':'municao leve recarga','Besta pesada':'municao pesada recarga duas','Lança de montaria':'pesada alcance duas','Pique':'pesada alcance duas','Zarabatana':'municao recarga','Mosquete':'municao recarga duas','Pistola':'municao recarga'};
 const wpProps=n=>String(WPP[n]||'').split(' ').filter(k=>WPROPS.some(p=>p[0]===k));
 const wpOpts=sel=>`<option value="">Nenhuma</option>${WP.slice().sort((a,b)=>a[0].localeCompare(b[0],'pt')).map(x=>`<option value="${x[0]}"${sel===x[0]?' selected':''}>${x[0]} (${x[1]} ${x[2]})</option>`).join('')}`;
@@ -6112,7 +6114,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.20-c';let lgModo='entrar';
+const APP_VER='2026.12.20-d';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -8023,7 +8025,7 @@ function morteRola(){const f=minhaFicha();if(!f||(+f.pv.atual||0)>0)return;f.mor
    dados.z = {n, tr:[{w:['ent','ini','fim','passo'],sv,cd,auto,dano:{expr,tipo,metade},cond,ef}], src, em, L, m, op, dif, mov, conc, mag, rest, q, anc} */
 const ZON={'teia':{w:'ent ini',semSv:1,cond:['contido'],dif:1},'graxa':{w:'ent fim',cond:['caido'],dif:1,solto:1},'nuvem fétida':{w:'ini',semSv:1,cond:['envenenado'],dur:{n:1,q:'fim',anc:'alvo',ja:1}},'nuvem de adagas':{w:'ent fim',w14:'ent ini',auto:1,cast:1,mov:1},'crescer espinhos':{w:'passo',auto:1,dif:1},'fome de hadar':{w:'ini',auto:1,dif:1,mais:{w:'fim',sv:'des',expr:'2d6',tipo:'ácido'}},'esfera flamejante':{w:'fim',semSv:1,mov:1},'raio lunar':{w:'ent fim',w14:'ent ini',mov:1},'guardiões espirituais':{w:'ent fim',w14:'ent ini',semSv:1,em:1,op:1,dif:1},'muralha de fogo':{w:'ent fim',depois:1},'tempestade de granizo':{w:'ent ini',semSv:1,cond:['caido'],dif:1,solto:1},'conjurar seres da floresta':{w:'ent fim',semSv:1,em:1,op:1},'tentáculos negros':{w:'ent fim',w14:'ent ini',cond:['contido'],dif:1},'névoa mortal':{w:'ent fim',w14:'ent ini',mov:1},'praga de insetos':{w:'ent fim',dif:1},'barreira de lâminas':{w:'ent fim',w14:'ent ini',dif:1},'muralha de espinhos':{w:'ent fim',dif:1},'conjurar celestial':{w:'ent fim',semSv:1,op:1,mov:1},'nuvem incendiária':{w:'ent fim',mov:1},'criar fogueira':{w:'ent fim'},'diabo de poeira':{w:'fim',mov:1},'esfera tempestuosa':{w:'fim',dif:1},'tempestade de radiância':{w:'ent fim'},'alvorada':{w:'fim',mov:1},'turbilhão marinho':{w:'ini',semSv:1,dif:1},'radiância nauseante':{w:'ent ini',semSv:1},'redemoinho':{w:'ent',mov:1},'escuridão enlouquecedora':{w:'ini',semSv:1},'presença régia':{w:'ent fim',semSv:1,em:1,op:1,cond:['caido'],solto:1},'silêncio':{w:''},'névoa obscurecente':{w:''}};
 /* magias em que passar na salvaguarda evita todo o dano, e não só metade */
-const SEM_METADE=new Set(['golpe constritor','conjurar animais','desintegrar','cordão de flechas','força fantasmagórica','tentáculos negros','conjurar elemental','contágio','infusão cáustica de tasha','catapulta','tremor de terra','esfera tempestuosa','turbilhão marinho','radiância nauseante','ira da natureza','ossos da terra']);
+const SEM_METADE=new Set(['cão fiel','golpe constritor','conjurar animais','desintegrar','cordão de flechas','força fantasmagórica','tentáculos negros','conjurar elemental','contágio','infusão cáustica de tasha','catapulta','tremor de terra','esfera tempestuosa','turbilhão marinho','radiância nauseante','ira da natureza','ossos da terra']);
 const semMetade=n=>SEM_METADE.has(String(n||'').toLowerCase());
 /* o que sofre quem passa na salvaguarda: false nada, true metade, 2 o dano todo */
 const metadeDe=(nv,n,d)=>d&&d.met?d.met:String(n||'').toLowerCase()==='prisão mental'?2:nv>0&&!semMetade(n);
@@ -9396,7 +9398,7 @@ function criar(){
   if(bk==='hb'){const id=uid();HB[id]={id,tipo:'tal',nome:(T.nome||'').trim()||'Talento de origem homebrew',cat:'origem',a:T.a?[T.a]:[],ini:!!T.ini,pvn:+T.pvn||0,desl:+T.desl||0,ca:+T.ca||0,pas:+T.pas||0,sk:T.sk||[],r:T.r||'',updatedAt:Date.now()};persistHB();injectHB();bk='hb_'+id;addFeat(f,bk,{src,a:T.a||undefined,sk:T.sk||[]})}
   else if(bk)addFeat(f,bk,{src,sk:bk==='habilidoso'?d.skH:[],ab:bk==='iniciado_m'?'int':'sab'})};
  if(d.sis!=='2014'){addOrig('bg','bg');if(temHum(d))addOrig('hum','Humano (Versátil)')}
- {const k=kitDe(d.classe),m=d.eqModo||(k?'kit':'manual'),wpOf=n=>{const x=WP.find(y=>y[0]===n);return x?{nome:x[0],dado:x[1],tipo:x[2],flag:x[3],prof:true,bonus:0,attr:'auto'}:null};
+ {const k=kitDe(d.classe),m=d.eqModo||(k?'kit':'manual'),wpOf=n=>{const x=WP.find(y=>y[0]===n);return x?{nome:x[0],dado:wpDado(x,d.sis),tipo:x[2],flag:x[3],prof:true,bonus:0,attr:'auto'}:null};
   if(m==='kit'&&k){f.armadura=k.arm;f.escudo=!!k.esc;f.armas=k.armas.map(wpOf).filter(Boolean);k.it.forEach(x=>addItem(f,x));k.ex.forEach(([n,q,kg])=>f.itens.push({k:'',n,q,kg,eq:false,sint:false,max:0,cg:0}));f.moedas.po+=k.po}
   else if(m==='ouro'){f.armadura='nenhuma';f.escudo=false;f.armas=[];f.moedas.po+=k?k.ouro:100}
   if(ouroNivel(+d.nivel)&&d.ouroUsar!==false&&d.ouroExtra)f.moedas.po+=+d.ouroExtra;
@@ -10177,7 +10179,7 @@ function rollConc(dc){
 }
 
 /* ================= ITENS ================= */
-const WPKG={'Adaga':.5,'Azagaia':1,'Bordão':2,'Clava':1,'Foice curta':1,'Lança':1.5,'Maça':2,'Machadinha':1,'Martelo leve':1,'Dardo':.125,'Besta leve':2.5,'Arco curto':1,'Funda':0,'Alabarda':3,'Chicote':1.5,'Cimitarra':1.5,'Espada curta':1,'Espada longa':1.5,'Espada grande':3,'Glaive':3,'Machado de batalha':2,'Machado grande':3.5,'Malho':5,'Mangual':1,'Martelo de guerra':1,'Maça estrela':2,'Picareta de guerra':1,'Rapieira':1,'Tridente':2,'Arco longo':1,'Besta de mão':1.5,'Besta pesada':9,'Lança de montaria':3,'Rede':1.5,'Zarabatana':.5,'Mosquete':5,'Pistola':1.5};
+const WPKG={'Clava grande':5,'Pique':9,'Adaga':.5,'Azagaia':1,'Bordão':2,'Clava':1,'Foice curta':1,'Lança':1.5,'Maça':2,'Machadinha':1,'Martelo leve':1,'Dardo':.125,'Besta leve':2.5,'Arco curto':1,'Funda':0,'Alabarda':3,'Chicote':1.5,'Cimitarra':1.5,'Espada curta':1,'Espada longa':1.5,'Espada grande':3,'Glaive':3,'Machado de batalha':2,'Machado grande':3.5,'Malho':5,'Mangual':1,'Martelo de guerra':1,'Maça estrela':2,'Picareta de guerra':1,'Rapieira':1,'Tridente':2,'Arco longo':1,'Besta de mão':1.5,'Besta pesada':9,'Lança de montaria':3,'Rede':1.5,'Zarabatana':.5,'Mosquete':5,'Pistola':1.5};
 const ARMKG={acolchoada:4,couro:5,couro_batido:6.5,traje_pirata:5,gibao:6,camisao:10,brunea:22.5,peitoral:10,meia:20,aneis:20,malha:27.5,talas:30,placas:32.5};
 const wpKg=a=>a.kg!==undefined&&a.kg!==''?+a.kg||0:(WPKG[a.nome]!==undefined?WPKG[a.nome]:(Object.entries(WPKG).find(([n])=>new RegExp('^'+n,'i').test(a.nome||''))||[0,0])[1]);
 const combPeso=f=>(f.armas||[]).reduce((s,a)=>s+wpKg(a),0)+(f.defesa?f.defesa.reduce((s,x)=>s+(+x.kg||0),0):(ARMKG[f.armadura]||0)+(f.escudo?3:0));
@@ -10561,7 +10563,7 @@ const act={
  dxsalva(){const n=$('#dx-n').value.trim(),e=$('#dx-e').value.trim().replace(/\s+/g,''),so=$('#dx-s').value,q=$('#dx-q').value.trim();try{if(!n||!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/i.test(e))throw 0;parse(e)}catch(_){show({label:'Dano extra',total:'—',det:'Preencha o nome e um dano válido, como 1d6 ou 2d8+2.'});return}closeModal();upd(f=>{f.dmgCustom=[...(f.dmgCustom||[]),{id:'cx'+Date.now().toString(36),n,e:e.replace(/^\+/,''),so,q}]})},
  rmarma(b){upd(f=>f.armas.splice(+b.dataset.v,1))},
  addarma(){const v=$('#addw').value;if(v==='custom'){cwp={props:[],tipo:'cortante'};modal(armaModalHTML());return}
-  const x=WP[+v];upd(f=>f.armas.push({nome:x[0],dado:x[1],tipo:x[2],flag:x[3],prof:true,bonus:0,attr:'auto'}))},
+  const x=WP[+v];upd(f=>f.armas.push({nome:x[0],dado:wpDado(x,f.sis),tipo:x[2],flag:x[3],prof:true,bonus:0,attr:'auto'}))},
  salvaarma(b){const d=$('#cw-d').value.trim();try{parse(d)}catch(e){$('#cw-d').style.borderColor='var(--acc)';$('#cw-d').focus();return}
   const ts=$('#cw-ts').value,tipo=ts==='outro'?($('#cw-to').value.trim()||'outro'):ts,kg=$('#cw-kg').value;
   const wi=+(b&&b.dataset.v),f0=F(),old=wi>=0?f0.armas[wi]:null;
