@@ -45,6 +45,18 @@ with sync_playwright() as p:
                 x=ev("$('#v-ficha .cols').innerText");ev('renderFicha()');ok(nome+': blocos não pulam de lugar em '+t,x==ev("$('#v-ficha .cols').innerText"))
             else:ok(nome+': sem rolagem lateral em '+t,ev('document.documentElement.scrollWidth<=innerWidth'))
         ev("tab='inv';renderFicha()");pg.wait_for_timeout(150);ok(nome+': botões não espremem o nome do item',ev("[...document.querySelectorAll('#v-ficha .rs>div:first-child')].every(e=>e.getBoundingClientRect().width>=205)"))
+        if w<860:
+            ev("tab='geral';renderFicha();scrollTo(0,400)");pg.wait_for_timeout(100);ok('celular: barra no pé com vida e cinco partes',ev("(()=>{const b=$('#v-ficha .fbar'),r=b.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2&&/PV \\d+\\/\\d+/.test(b.innerText)&&b.querySelectorAll('nav button').length===5&&getComputedStyle($('#v-ficha>.tabs')).display==='none'})()"))
+            pg.click('.fbar nav [data-v=inv]');pg.wait_for_timeout(250);ok('celular: barra troca de parte e volta ao topo',ev("tab==='inv'&&scrollY===0&&$('.fbar [data-v=inv]').classList.contains('on')&&$('#v-ficha .stats').offsetHeight===0"))
+            pg.click('[data-a=fbmais]');pg.wait_for_timeout(100);pg.click('.fbmais [data-v=notas]');pg.wait_for_timeout(250);ok('celular: Mais abre as outras partes',ev("tab==='notas'&&$('.fbmais').hidden"))
+            ok('celular: dado não cobre a barra',ev("$('.fab').getBoundingClientRect().bottom<=$('.fbar').getBoundingClientRect().top+1"))
+            pg.focus('#v-ficha textarea, #v-ficha input[type=search]');ok('celular: barra some ao digitar',ev("getComputedStyle($('.fbar')).display==='none'"));ev('document.activeElement.blur()')
+        else:ok('computador: sem barra no pé',ev("!$('#v-ficha .fbar')&&$('#v-ficha>.tabs').offsetHeight>20"))
+        ev("go('oficina')");pg.wait_for_timeout(250)
+        for k in('sub','tal','esp','bg','mag','arma','armd','item','mon','tok','tab'):
+            ev("act.oftipo({dataset:{v:'%s'}})"%k)
+            if not ev("!!$('.ofv h2')&&!!$('.ofv [data-a=hbnovo]')&&document.documentElement.scrollWidth<=innerWidth&&$('%s').offsetHeight>20"%('.ofn' if w>860 else '#of-s')):ok(nome+': oficina vazia em '+k,False)
+        ok(nome+': oficina orienta em todos os tipos',ev("Object.keys(TIPOS).every(k=>OF_D[k]&&OF_GRP.some(g=>g[1].includes(k)))"));ev("go('ficha')");pg.wait_for_timeout(250)
         if w<860:ev("tab='combate';renderFicha()");ok('celular: ataques logo depois dos PV',ev("(()=>{const y=q=>$('#v-ficha '+q).getBoundingClientRect().top,a=y('.atq');return y('.hp')<a&&[...document.querySelectorAll('#v-ficha .cbt .card:not(.hp):not(.atq)')].every(e=>e.getBoundingClientRect().top>a)})()"));ok('celular: PV é o primeiro número',ev("$('.stpv').getBoundingClientRect().left<=$('.stats').getBoundingClientRect().left+2"))
         ev("go('inicio')");pg.wait_for_timeout(300);ok(nome+': continuar com a última ficha',ev("!$('#retorno').hidden&&$('#retorno h1').textContent===F().nome&&$('.apres').offsetHeight===0"))
         # conta com nome comprido e mesa aberta: nada vaza nem se sobrepõe
