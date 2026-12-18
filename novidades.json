@@ -1,5 +1,25 @@
 [
  {
+  "v": "2026.12.19-z",
+  "data": "2026-12-18",
+  "titulo": "Ação Preparar e novas reações",
+  "novo": [
+   "Preparar: escolha o gatilho e a resposta no painel de combate. Quando o gatilho acontece, o site oferece soltar o ataque, a magia ou a ação que você descreveu",
+   "Magia preparada gasta o espaço e a concentração na hora, e se perde se a concentração cair ou o gatilho não vier",
+   "Mestre de Armas de Haste: o ataque reativo aparece quando um inimigo entra no alcance da sua arma",
+   "Sentinela: o ataque aparece quando o inimigo ao seu lado atinge um aliado ou usa Desengajar",
+   "Matador de Magos (2014): o ataque aparece quando um inimigo conjura ao seu lado",
+   "Conjurador de Guerra: o aviso de oportunidade agora também oferece as suas magias de um alvo só",
+   "O mestre também pode preparar ações pelos monstros"
+  ],
+  "melhor": [
+   "As novas reações entram na lista da aba Combate, onde dá para escolher perguntar ou não oferecer"
+  ],
+  "corrigido": [
+   "O aviso de oportunidade aparecia duas vezes na tela de quem ia reagir"
+  ]
+ },
+ {
   "v": "2026.12.19-y",
   "data": "2026-12-18",
   "titulo": "Reações na hora certa",
