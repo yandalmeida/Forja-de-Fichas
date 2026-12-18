@@ -1,5 +1,21 @@
 [
  {
+  "v": "2026.12.19-o",
+  "data": "2026-12-18",
+  "titulo": "Mesa arrumada e celular sem texto vazando",
+  "melhor": [
+   "Na mesa, um painel de cada vez: abrir a ficha fecha o cartão do token e o menu aberto, e o cartão do token não cobre mais o painel de combate.",
+   "Com a ficha aberta no computador, a mesa ocupa todo o espaço ao lado dela.",
+   "As ferramentas do mapa viraram uma lista, com o estado ligado ou desligado à direita.",
+   "Ajustes do combate separados por assunto: turno, ataques e defesas, efeitos e iniciativa.",
+   "A aba aberta ganhou mais destaque, e as cores escolhidas para a ficha e para a mesa clareiam no tema escuro até ficarem legíveis."
+  ],
+  "corrigido": [
+   "No celular, os botões da tela principal passavam uns por cima dos outros e o ponto de sincronização ficava em cima do nome do site.",
+   "Na ficha ao lado da mesa, o nome do personagem quebrava no meio."
+  ]
+ },
+ {
   "v": "2026.12.19-n",
   "data": "2026-12-18",
   "titulo": "Desfazer mais claro no combate",
