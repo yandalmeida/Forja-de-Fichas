@@ -1,5 +1,21 @@
 [
  {
+  "v": "2026.12.20-c",
+  "data": "2026-12-18",
+  "titulo": "Efeitos sonoros do mestre e mais Warcraft",
+  "novo": [
+   "Efeitos sonoros: o mestre abre um painel com 42 sons prontos e toca para a mesa inteira, sem sair do mapa",
+   "Sons contínuos, como chuva, fogueira e vento, ficam ligados até o mestre desligar, e quem entra depois também ouve",
+   "Biblioteca do mestre: guarde até 30 sons seus, por arquivo ou link, com nome, grupo e volume. Arquivos longos viram um trecho de até 10 segundos",
+   "Favoritos, busca, parar tudo e a opção Só eu ouço para testar antes",
+   "Warcraft: Dracthyr, Terrano, cinco linhagens de elfo, Renegado, Gnomo de Gnomeregan, Mecagnomo, Goblin, Haranir, Pandaren e Vulpera",
+   "Magias Pulso Arcano e Abraço Entrópico"
+  ],
+  "melhor": [
+   "Cada jogador ajusta o volume dos efeitos no próprio aparelho, separado da música"
+  ]
+ },
+ {
   "v": "2026.12.20-b",
   "data": "2026-12-18",
   "titulo": "Espécies de Lorwyn, Ravenloft e Warcraft",
