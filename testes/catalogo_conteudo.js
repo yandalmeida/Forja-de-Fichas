@@ -37,6 +37,8 @@ for(const k of['es_arcano','es_matilha','es_caido'])if(!(TL.T[k]||{}).n||TL.T[k]
 for(const[k,tp,tx]of[['de_almas','res','necrótico'],['de_tempestade','res','elétrico'],['de_veneno','imu','veneno']]){f.tl=[];addFeat(f,k,{src:'x',a:'int'});if(!defFicha(f).some(x=>x.on&&x.tp===tp&&x.t.includes(tx)))ruim('defesa da '+k+' '+JSON.stringify(defFicha(f)))}
 for(const k of['de_desespero','de_radiancia','de_matanca','de_tempestade']){f.tl=[];addFeat(f,k,{src:'x',a:'con'});const D=defFicha(f);if(D.some(x=>x.on&&(x.tp==='imu'||k!=='de_tempestade'&&x.t.length)))ruim('defesa a mais da '+k+' '+JSON.stringify(D))}
 f.tl=[];f.skills={};addFeat(f,'de_terror',{src:'x',a:'car'});if(f.skills.inti!==2)ruim('Dádiva do Terror sem especialização');
+f.tl=[];addFeat(f,'as_dor',{src:'x'});if(defFicha(f).some(x=>x.on&&x.t.length))ruim('Dor Deliciosa não devia dar resistência permanente '+JSON.stringify(defFicha(f)));
+f.tl=[];addFeat(f,'de_aurora',{src:'x'});if(!JSON.stringify(defFicha(f).filter(x=>x.on)).includes('radiante'))ruim('Aurora Flamejante devia dar imunidade a radiante '+JSON.stringify(defFicha(f)));
 f.tl=[];addFeat(f,'rvg_morte',{src:'x'});if(defFicha(f).some(x=>x.t.length))ruim('Toque da Morte não devia dar resistência '+JSON.stringify(defFicha(f)))}
 /* números que a raça aplica sozinha */
 [['humano',12,2],['tortuga',17,2],['loxodonte',15,2],['locathah',14,2],['forjado',13,2],['harengon',12,5],['thrikreen',15,2]].forEach(([e,ca,ini])=>{const c=calc(mk({sis:'2014',especie:e}));if(c.ca!==ca||c.ini!==ini)ruim(`${e}: CA ${c.ca} (esperado ${ca}), iniciativa ${c.ini} (esperado ${ini})`)});
