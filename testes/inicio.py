@@ -38,6 +38,7 @@ with sync_playwright() as p:
                 d=ev("(()=>{const[a,b]=$('#v-ficha .cols').children;return Math.abs(a.offsetHeight-b.offsetHeight)/Math.max(a.offsetHeight,b.offsetHeight)})()");ok(nome+': colunas equilibradas em '+t,d<(.01 if t!='inv' else .2),round(d,2))
                 x=ev("$('#v-ficha .cols').innerText");ev('renderFicha()');ok(nome+': blocos não pulam de lugar em '+t,x==ev("$('#v-ficha .cols').innerText"))
             else:ok(nome+': sem rolagem lateral em '+t,ev('document.documentElement.scrollWidth<=innerWidth'))
+        ev("tab='inv';renderFicha()");pg.wait_for_timeout(150);ok(nome+': botões não espremem o nome do item',ev("[...document.querySelectorAll('#v-ficha .rs>div:first-child')].every(e=>e.getBoundingClientRect().width>=205)"))
         if w<860:ev("tab='combate';renderFicha()");ok('celular: ataques logo depois dos PV',ev("(()=>{const y=q=>$('#v-ficha '+q).getBoundingClientRect().top,a=y('.atq');return y('.hp')<a&&[...document.querySelectorAll('#v-ficha .cbt .card:not(.hp):not(.atq)')].every(e=>e.getBoundingClientRect().top>a)})()"));ok('celular: PV é o primeiro número',ev("$('.stpv').getBoundingClientRect().left<=$('.stats').getBoundingClientRect().left+2"))
         ev("go('inicio')");pg.wait_for_timeout(300);ok(nome+': continuar com a última ficha',ev("!$('#retorno').hidden&&$('#retorno h1').textContent===F().nome&&$('.apres').offsetHeight===0"))
         pg.click('#retorno [data-a=abrir]');pg.wait_for_timeout(300);ok(nome+': botão abre a ficha',ev("view==='ficha'"))
