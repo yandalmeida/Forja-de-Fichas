@@ -1,5 +1,24 @@
 [
  {
+  "v": "2026.12.20-h",
+  "data": "2026-12-18",
+  "titulo": "Ladino, mago e talentos completos",
+  "novo": [
+   "Magia Caldeirão Borbulhante (6º círculo, bruxo e mago).",
+   "Talentos que dão magia (Tocado pelas Fadas, Tocado pelas Sombras, Telecinético e Telepático) têm um botão para colocá-la na lista da ficha.",
+   "Contadores para Chef, Matador de Magos, Conjurador Ritualístico, Telepático, Dádiva do Destino e Dádiva da Recuperação."
+  ],
+  "melhor": [
+   "As 8 subclasses de ladino e mago de 2024 têm as regras completas, com contadores e magias sempre preparadas.",
+   "59 talentos de 2024 com a regra completa: distâncias, dados, CD e quantas vezes dá para usar."
+  ],
+  "corrigido": [
+   "Assassino ganha vantagem na iniciativa automaticamente.",
+   "Dádiva de Recordar Magia seguia uma regra antiga. Agora usa o 1d4 de 2024.",
+   "Treinado em Armadura Média não dá mais escudo no texto, como no livro de 2024."
+  ]
+ },
+ {
   "v": "2026.12.20-g",
   "data": "2026-12-18",
   "titulo": "Subclasses de guerreiro, monge, paladino e patrulheiro",
