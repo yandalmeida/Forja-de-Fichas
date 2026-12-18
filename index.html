@@ -298,7 +298,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 #undoBar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:70;background:#1c1917;color:#fff;border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgb(0 0 0/.35);max-width:calc(100vw - 24px);transition:transform .25s ease;font-weight:600}
 #undoBar.on{transform:translate(-50%,0)}#undoBar button{background:none;border:0;color:#fbbf24;font-weight:800;min-height:36px;padding:0 10px;cursor:pointer;border-radius:8px}#undoBar button:hover{background:rgb(255 255 255/.08)}#undoBar .ux{color:#d6d3d1;font-size:18px}
 .fc{position:relative}
-.fcctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.fcctl input{flex:1;min-width:180px}.fcctl select{width:auto;min-width:150px}
+.fcctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.fcctl input{flex:1;min-width:180px}.fcctl select{width:auto;min-width:150px}
 .fcdrag{position:absolute;top:8px;right:46px;width:32px;height:36px;display:grid;place-items:center;color:var(--mute);cursor:grab;touch-action:none;border-radius:10px;font-size:18px;user-select:none}.fcdrag:hover{background:var(--panel2);color:var(--ink)}
 .fc.arrastando{opacity:.55;outline:2px dashed var(--acc);outline-offset:2px}body.arrastandoFc{cursor:grabbing;user-select:none}
 .fc.temdrag h3{padding-right:76px}
@@ -324,7 +324,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 <claude-header>
 <div class="wrap top">
 <a class="logo" href="#inicio" aria-label="Início">
-<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg>
+<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg>
 <b>Forja de Fichas</b></a>
 <span class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></span>
 <a class="novbt" id="novBt" href="#novidades" aria-label="Novidades do site" title="Novidades">✨</a>
@@ -334,13 +334,22 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:28px 0 8px}
-@media(max-width:700px){.hero.temfichas .d20wrap{display:none}.hero.temfichas{padding-top:14px}.hero.temfichas .lead{display:none}.hero.temfichas h1{font-size:28px}}
+@media(max-width:700px){.hero.temfichas .d20wrap{display:none}.hero.temfichas{padding-top:14px}.hero.temfichas .lead{display:none}.hero.temfichas h1{font-size:28px;margin-bottom:18px}}
 .hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
 .hero p{font-size:17px;max-width:46ch;color:var(--mute)}
-.d20wrap{justify-self:center;width:100%;max-width:400px;perspective:900px}
-.d20big{width:100%;display:block;color:var(--acc);filter:drop-shadow(0 18px 30px rgb(0 0 0/.28));transform-style:preserve-3d;will-change:transform;transition:filter .3s}
-.d20float{animation:d20f 6s ease-in-out infinite}
-@keyframes d20f{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.d20wrap{justify-self:center;width:100%;max-width:330px;perspective:900px}
+.d20big{width:100%;display:block;overflow:visible;will-change:transform}
+.d20big .l1{stroke-width:3}.d20big .l2{stroke-width:1.6;stroke-opacity:.75}
+.d20big text{font-family:var(--ff);font-weight:700;font-size:32px;fill:var(--ink)}
+.entrada .d20big path{stroke-dasharray:1;animation:d20risca 1.5s cubic-bezier(.5,0,.2,1) both .1s}
+.entrada .d20big .l2{animation-delay:.45s}
+.entrada .d20big text{animation:d20num .6s ease-out both 1.4s}
+@keyframes d20risca{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes d20num{from{opacity:0}}
+/* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
+#brasas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
+body[data-view=inicio] #brasas.on{display:block}
+.brbt{background:none;border:0;padding:0 2px;min-height:44px;color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .hero .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700;margin:0 0 10px}
 .hero h1 span{display:inline-block}
 .hero .lead{margin:16px 0 22px}
@@ -355,7 +364,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .entrada .rv,.entrada~.sect.rv{animation:rv .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*110ms + 80ms)}
 .entrada~.list>*{animation:rv .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 760ms)}
 @keyframes rv{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-@media(max-width:720px){.hero{grid-template-columns:1fr}.d20wrap{max-width:200px;order:-1}.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}@media(max-width:460px){.atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}.atalhos>:nth-child(3){border-left:0}.atalhos>:nth-child(n+3){border-top:1px solid var(--line)}}.atalhos small{display:none}.cta .btn{flex:1;padding:0 12px;white-space:nowrap}}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.d20wrap{max-width:168px;order:-1}.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}@media(max-width:460px){.atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}.atalhos>:nth-child(3){border-left:0}.atalhos>:nth-child(n+3){border-top:1px solid var(--line)}}.atalhos small{display:none}.cta .btn{flex:1;padding:0 12px;white-space:nowrap}}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:20px 0}
 .fc{text-align:left;cursor:pointer;display:grid;gap:6px;position:relative;border-left:5px solid var(--acc)}
 .fc h3{font-size:21px}
@@ -364,6 +373,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 .sect{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-top:24px}
 .sect h2{font-size:24px}
 </style>
+<canvas id="brasas" aria-hidden="true"></canvas>
 <main id="v-inicio" class="wrap" hidden>
 <section class="hero entrada" id="hero">
 <div class="herotx">
@@ -378,23 +388,21 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
  <a href="#novidades" id="novAt"><span class="ic" aria-hidden="true">✨</span><span><b>Novidades</b><small>O que mudou</small></span></a>
 </nav>
 </div>
-<div class="d20wrap rv" style="--d:2" id="d20wrap">
-<svg class="d20big" id="d20big" viewBox="0 0 200 200" aria-hidden="true">
-<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".95"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient>
-<radialGradient id="glare" cx="40%" cy="30%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-<path d="M100 8 182 55v90l-82 47-82-47V55Z" fill="url(#g1)"/>
-<path d="M100 8 55 78h90Z" fill="#fff" fill-opacity=".22"/>
-<path d="M55 78 100 192l45-114Z" fill="#000" fill-opacity=".12"/>
-<path d="M18 55 55 78 18 145Zm164 0-37 23 37 67Z" fill="#000" fill-opacity=".22"/>
-<path d="M100 8 182 55v90l-82 47-82-47V55Z" fill="url(#glare)"/>
-<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round"><path d="M100 8 182 55v90l-82 47-82-47V55Z"/><path d="M100 8 55 78h90Zm-45 70 45 114 45-114M18 55l37 23-37 67m164-90-37 23 37 67"/></g>
-<text x="100" y="66" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="34" fill="#fff">20</text>
+<div class="d20wrap" id="d20wrap">
+<svg class="d20big" id="d20big" viewBox="0 0 200 200" fill="none" stroke="url(#d20ferro)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<defs><linearGradient id="d20ferro" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="190"><stop offset=".25" stop-color="var(--acc)"/><stop offset="1" stop-color="light-dark(#e8730c,#ffab45)"/></linearGradient></defs>
+<path class="l1" pathLength="1" d="M100 10 177.9 55v90L100 190 22.1 145V55Z"/>
+<path class="l2" pathLength="1" d="M100 44.4 148.2 127.8H51.8Z"/>
+<path class="l2" pathLength="1" d="M100 10v34.4"/><path class="l2" pathLength="1" d="M177.9 55 100 44.4 22.1 55"/>
+<path class="l2" pathLength="1" d="M177.9 55 148.2 127.8 177.9 145"/><path class="l2" pathLength="1" d="M22.1 55 51.8 127.8 22.1 145"/>
+<path class="l2" pathLength="1" d="M148.2 127.8 100 190 51.8 127.8"/>
+<text x="100" y="114" text-anchor="middle" stroke="none">20</text>
 </svg>
 </div>
 </section>
 <div class="sect rv" style="--d:6"><h2>Suas fichas</h2><span class="mute" id="nfichas"></span></div>
 <div id="fichaCtl"></div><div class="list" id="lista"></div>
-<footer class="creditos mute"><p>Forja de Fichas é uma ferramenta de fãs, sem vínculo com a Wizards of the Coast. Textos completos das magias traduzidos e adaptados para medidas métricas a partir do SRD 5.2.1 e, nas fichas de 2014, do SRD 5.1; as demais descrições são textos próprios.</p><p lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p><p lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
+<footer class="creditos mute"><button class="brbt" id="brBt" data-a="brasas" hidden></button><p>Forja de Fichas é uma ferramenta de fãs, sem vínculo com a Wizards of the Coast. Textos completos das magias traduzidos e adaptados para medidas métricas a partir do SRD 5.2.1 e, nas fichas de 2014, do SRD 5.1; as demais descrições são textos próprios.</p><p lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p><p lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
 </main>
 
 <style>
@@ -607,7 +615,7 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 .modal>div{background:var(--panel);border-radius:18px;padding:20px;width:min(520px,100%);max-height:88vh;overflow:auto;display:grid;gap:12px}
 .modal h3{font-size:22px}
 </style>
-<button class="fab" data-a="tray" aria-label="Rolar dados"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><small id="fabmode" hidden></small></button>
+<button class="fab" data-a="tray" aria-label="Rolar dados"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><small id="fabmode" hidden></small></button>
 <aside class="tray" id="tray" aria-label="Rolador de dados">
 <h3>Rolar dados <button class="x" data-a="tray" aria-label="Fechar">×</button></h3>
 <div class="seg" id="modo" style="margin-top:10px"><button data-a="modo" data-v="-1">Desvantagem</button><button data-a="modo" data-v="0" class="on">Normal</button><button data-a="modo" data-v="1">Vantagem</button></div>
@@ -5276,10 +5284,10 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.19-k';let lgModo='entrar';
+const APP_VER='2026.12.19-l';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
- el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
+ el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
  <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo?'':'on'}">Entrar</button><button data-a="lgmodo" data-v="criar" class="${novo?'on':''}">Criar conta</button></div>
  <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email"></div>
  <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="mínimo 6 caracteres"></div>${novo?'<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" placeholder="Como seus amigos te conhecem"></div>':''}
@@ -5287,7 +5295,7 @@ function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('d
  <button class="btn pri" data-a="${novo?'criarconta':'entrarconta'}">${novo?'Criar conta e entrar':'Entrar'}</button><p class="mute" style="font-size:11px;margin:0;text-align:center">Versão ${APP_VER} · servidor ${esc(((window.NUVEM||{}).url||'').replace(/^https?:\/\//,'').split('.')[0]||'—')}</p></div>
  <div style="text-align:center"><button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button><p class="mute" style="font-size:13px;margin:6px 0 0">As fichas ficam salvas só neste navegador. Você pode criar a conta depois.</p></div></div>`;
  setTimeout(()=>{const i=$('#cx-e');if(i)i.focus()},50)}
-function fecharLogin(){const el=$('#loginTela');if(el)el.remove()}
+function fecharLogin(){const el=$('#loginTela');if(el)el.remove();if(view==='inicio')brIni()}
 function contaModal(){if(!SB){show({label:'Conta',total:'—',det:'Sem conexão com o servidor. Verifique a internet.'});return}
  if(SBuser){modal(`<h3>Sua conta</h3><p class="mute" style="margin-top:0">Conectado como <b>${esc(SBuser.email||'')}</b>. Suas fichas ficam salvas na nuvem e aparecem em qualquer aparelho em que você entrar.</p>
  <div><label for="ac-nick">Apelido (aparece no topo e nas fichas compartilhadas)</label><div class="expr"><input id="ac-nick" maxlength="30" value="${esc(nickDe(SBuser))}" placeholder="Ex.: Yan, o Mestre"><button class="btn" data-a="salvanick">Salvar</button></div></div>
@@ -7697,13 +7705,12 @@ function route(){
 addEventListener('hashchange',route);
 document.addEventListener('paste',e=>{const ta=e.target&&e.target.closest&&e.target.closest('textarea[data-nx]');if(!ta)return;const fs=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^image\//.test(x.type));if(!fs.length)return;e.preventDefault();notaImgAdd(+ta.dataset.nx,+ta.dataset.i,fs)});
 /* ================= D20 que acompanha o cursor ================= */
-(function(){const w=$('#d20wrap'),d=$('#d20big'),hero=$('#hero');if(!w||!d)return;const g=d.querySelector('#glare');
+(function(){const w=$('#d20wrap'),d=$('#d20big'),hero=$('#hero');if(!w||!d)return;
  const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
  setTimeout(()=>{hero.classList.remove('entrada');document.querySelectorAll('#lista>*').forEach(e=>e.style.removeProperty('--i'))},2200);
- if(calmo)return;d.classList.add('d20float');
- let tx=0,ty=0,x=0,y=0,raf=0;const MAX=18;
+ if(calmo)return;
+ let tx=0,ty=0,x=0,y=0,raf=0;const MAX=14;
  const passo=()=>{x+=(tx-x)*.08;y+=(ty-y)*.08;d.style.transform=`rotateX(${(-y*MAX).toFixed(2)}deg) rotateY(${(x*MAX).toFixed(2)}deg)`;
-  if(g){g.setAttribute('cx',(50-x*30).toFixed(1)+'%');g.setAttribute('cy',(40-y*30).toFixed(1)+'%')}
   if(Math.abs(tx-x)>.001||Math.abs(ty-y)>.001)raf=requestAnimationFrame(passo);else raf=0};
  const alvo=(cx,cy)=>{if(view!=='inicio')return;const r=d.getBoundingClientRect();if(!r.width)return;const ox=r.left+r.width/2,oy=r.top+r.height/2;
   tx=Math.max(-1,Math.min(1,(cx-ox)/(innerWidth/2)));ty=Math.max(-1,Math.min(1,(cy-oy)/(innerHeight/2)));if(!raf)raf=requestAnimationFrame(passo)};
@@ -7711,6 +7718,38 @@ document.addEventListener('paste',e=>{const ta=e.target&&e.target.closest&&e.tar
  document.addEventListener('pointerleave',()=>{tx=0;ty=0;if(!raf)raf=requestAnimationFrame(passo)});
 })();
 
+
+/* ================= BRASAS DA TELA PRINCIPAL =================
+   Canvas fixo atrás do conteúdo. Para sozinho fora da tela principal, com a aba escondida, com a tela de login aberta
+   ou quando o aparelho pede menos movimento. A escolha de desligar fica guardada no aparelho (brasasOff). */
+const BR={raf:0,ps:[],t:0,w:0,h:0,k:1,sp:null,esc:null};
+const brCalmo=matchMedia('(prefers-reduced-motion:reduce)');
+function brLig(){try{return localStorage.brasasOff!=='1'}catch(e){return BR.lig!==false}}
+function brPode(){return view==='inicio'&&!document.hidden&&!brCalmo.matches&&brLig()&&!$('#loginTela')}
+function brEscuro(){const m=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).map(Number);return(m[0]*3+m[1]*6+m[2])/10<128}
+/* quatro temperaturas, da mais quente (recém-saída do fogo) à que está apagando */
+function brSprites(esc){const C=esc?[[255,206,112],[255,154,54],[244,96,36],[168,42,28]]:[[244,138,20],[232,100,12],[208,58,22],[150,44,34]];
+ return C.map(([r,g,b])=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),q=x.createRadialGradient(16,16,0,16,16,16),k=a=>`rgba(${r},${g},${b},${a})`;
+  q.addColorStop(0,k(1));q.addColorStop(.2,k(1));q.addColorStop(.3,k(esc?.34:.2));q.addColorStop(1,k(0));x.fillStyle=q;x.fillRect(0,0,32,32);return c})}
+function brMede(){const c=$('#brasas');BR.k=Math.min(1.5,devicePixelRatio||1);BR.w=innerWidth;BR.h=innerHeight;c.width=Math.round(BR.w*BR.k);c.height=Math.round(BR.h*BR.k)}
+function brNasce(p,meio){const sob=Math.random()<.45,d=$('#d20wrap').getBoundingClientRect();
+ p.x=sob&&d.width?d.left+d.width*(Math.random()*1.3-.15):Math.random()*BR.w;p.y=BR.h+8;
+ p.r=Math.random()<.16?3+Math.random()*1.8:1.1+Math.random()*1.6;p.v=26+Math.random()*46;p.f=Math.random()*6.3;p.o=.5+Math.random()*1.1;p.a=5+Math.random()*15;
+ p.d=(BR.h*(.45+Math.random()*.6))/p.v;p.t=meio?Math.random()*p.d:0;p.y-=p.v*p.t;return p}
+function brPasso(t){BR.raf=0;if(!brPode()){brPara();return}BR.raf=requestAnimationFrame(brPasso);
+ const dt=Math.min(.05,(t-BR.t)/1000);if(dt<.015)return;BR.t=t;const c=$('#brasas'),x=c.getContext('2d');x.setTransform(BR.k,0,0,BR.k,0,0);x.clearRect(0,0,BR.w,BR.h);
+ for(const p of BR.ps){p.t+=dt;if(p.t>=p.d)brNasce(p);p.y-=p.v*dt;const q=p.t/p.d,X=p.x+Math.sin(p.f+p.t*p.o)*p.a*(.4+q),r=p.r*(1-q*.55)*3.3;
+  x.globalAlpha=Math.min(1,q*9,(1-q)*2.4)*(.72+.28*Math.sin(p.f+p.t*(5+p.o*4)));x.drawImage(BR.sp[q<.22?0:q<.5?1:q<.78?2:3],X-r,p.y-r,r*2,r*2)}
+ x.globalAlpha=1}
+function brPara(){if(BR.raf)cancelAnimationFrame(BR.raf);BR.raf=0;$('#brasas').classList.remove('on')}
+function brIni(){const b=$('#brBt');b.hidden=brCalmo.matches;b.textContent=brLig()?'Desligar as brasas animadas':'Ligar as brasas animadas';
+ if(!brPode()){brPara();return}const esc=brEscuro();if(!BR.sp||BR.esc!==esc){BR.sp=brSprites(esc);BR.esc=esc}
+ brMede();const n=Math.round(Math.max(22,Math.min(76,BR.w*BR.h/14000)));while(BR.ps.length<n)BR.ps.push(brNasce({},true));BR.ps.length=n;
+ $('#brasas').classList.add('on');if(!BR.raf){BR.t=performance.now();BR.raf=requestAnimationFrame(brPasso)}}
+addEventListener('resize',()=>{if(BR.raf)brIni()});
+document.addEventListener('visibilitychange',()=>{if(view==='inicio')brIni()});
+brCalmo.addEventListener('change',()=>{if(view==='inicio')brIni()});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(view==='inicio')brIni()});
 
 /* ================= INÍCIO ================= */
 const subOpts=(cl,sel,f)=>`<option value="">— escolher —</option>`+optsSelo(Object.entries(R.SUB[cl]||{}).filter(([k,v])=>okPk(f,v)||k===sel),sel,f)+`<option value="custom"${sel==='custom'?' selected':''}>Outra / homebrew…</option>`;
@@ -7723,6 +7762,7 @@ document.addEventListener('pointermove',e=>{if(!FD.el)return;const alvo=document
 function fdFim(){if(!FD.el)return;FD.el.classList.remove('arrastando');document.body.classList.remove('arrastandoFc');const mov=FD.moved;FD.el=null;if(!mov)return;[...document.querySelectorAll('#lista .fc')].forEach((c,i)=>{const f=fichas[c.dataset.id];if(f&&f.ordem!==i){f.ordem=i;save(f)}})}
 document.addEventListener('pointerup',fdFim);document.addEventListener('pointercancel',fdFim);
 function renderHome(){
+ brIni();
  const todas=Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID),meu=f=>ME?f.dono===ME:!f.dono,fora=ME&&nuvemOk?todas.filter(f=>!f.dono):[];
  const L0=todas.filter(meu),q=semAc(fichaQ.trim()),ord=fichaOrd();
  const l=L0.filter(f=>!q||semAc([f.nome,classLine(f),(spOf(f)||{}).n,(bgOf(f)||{}).n].join(' ')).includes(q)).sort(ord==='nome'?(a,b)=>String(a.nome||'').localeCompare(String(b.nome||'')):ord==='nivel'?(a,b)=>(calc(b).lvl-calc(a).lvl)||String(a.nome||'').localeCompare(String(b.nome||'')):ord==='recentes'?(a,b)=>(b.updatedAt||0)-(a.updatedAt||0):(a,b)=>((a.ordem??-1)-(b.ordem??-1))||((b.updatedAt||0)-(a.updatedAt||0)));
@@ -9381,6 +9421,7 @@ const act={
  async mselocul(){if(!SES.souMestre)return;const{T,O}=mselItens();const v=!T.concat(O).every(x=>x.oculto);for(const t of T){const r=await tokCols(t.id,{oculto:v});if(!(r&&r.error))t.oculto=v}for(const o of O)moSalva({...o,oculto:v});mpToksRender();mselRender();show({label:'Seleção',total:v?'🙈':'👁',det:v?'Ocultos dos jogadores.':'Visíveis para os jogadores.'})},
  async mselrm(b){const{T,O}=mselItens(),tk=T.filter(mpPode),ob=O.filter(moPode);if(ob.length){obGrava('objetos apagados',()=>moApaga(ob.map(o=>o.id)));if(!tk.length)obApagou(ob.length,'Objeto apagado.','objetos apagados.')}MP.msel=new Set();MP.sel=null;mselRender();if(tk.length)await tokApagar(tk.map(t=>t.id));else{mpToksRender();renderSessaoBar()}},
  areatog(){try{localStorage.areaAuto=areaAuto()?'0':'1'}catch(e){}renderSessaoBar();show({label:'Áreas de magia',total:areaAuto()?'🎯':'—',det:areaAuto()?'Ao conjurar uma magia em área, a mesa abre o modo de mirar.':'Magias em área não abrem mais o modo de mirar; use os alvos marcados.'})},
+ brasas(){const v=brLig();BR.lig=!v;try{localStorage.brasasOff=v?'1':'0'}catch(e){}brIni()},
  fxtog(){try{localStorage.fxOff=fxOn()?'1':'0'}catch(e){}renderSessaoBar();if(fxOn()){const t=aoeMeuTok()||[...MP.toks.values()][0];if(t)fxPlay({k:'burst',x:t.x,y:t.y,r:mpCel()*1.5,c:'radian'},true)}show({label:'Efeitos animados',total:fxOn()?'✨':'—',det:fxOn()?'Ligados neste aparelho.':'Desligados neste aparelho (os outros continuam vendo).'})},
  mpgrp(b){MP.grp=MP.grp===b.dataset.v?null:b.dataset.v;renderSessaoBar()},
  dsfvai(){const u=hzUlt();if(u)u.fn();else sesAvisoTxt('↶ Nada para desfazer.')},
