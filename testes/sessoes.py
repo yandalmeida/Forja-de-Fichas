@@ -52,11 +52,11 @@ with sync_playwright() as p:
     def entra(u,f,pv):
         g=painel(u);g.fill('#ses-c',sid)
         if f:g.select_option('#ses-f',f)
-        if pv:g.check('#ses-pv')
+        if not pv:g.check('#ses-pv')
         g.locator('[data-a=sesentrar]').click();g.wait_for_timeout(1800);return g
     A=entra('ana','fA',True);B=entra('beto','',False);E2(G,"sesPuxaMembros()");G.wait_for_timeout(700)
     mesa=lambda g:g.locator('#sesMesa').inner_text()
-    ok('privada: mestre ve',E2(G,"!!sesMembros.find(m=>m.user_id==='ana').ficha") and 'Ver ficha' in mesa(G),mesa(G));ok('privada: colega ve so o nome',not E2(B,"!!sesMembros.find(m=>m.user_id==='ana').ficha") and 'Lia' in mesa(B) and 'Ficha privada' in mesa(B) and 'Ver ficha' not in mesa(B),mesa(B));ok('privada: a dona ve a propria','só você e o mestre veem' in mesa(A),mesa(A))
+    ok('privada e o padrao de quem entra',E2(A,"sesMembros.find(m=>m.user_id==='ana').privada")is True and E2(B,"sesMembros.find(m=>m.user_id==='beto').privada")is False);ok('privada: mestre ve',E2(G,"!!sesMembros.find(m=>m.user_id==='ana').ficha") and 'Ver ficha' in mesa(G),mesa(G));ok('privada: colega ve so o nome',not E2(B,"!!sesMembros.find(m=>m.user_id==='ana').ficha") and 'Lia' in mesa(B) and 'Ficha privada' in mesa(B) and 'Ver ficha' not in mesa(B),mesa(B));ok('privada: a dona ve a propria','só você e o mestre veem' in mesa(A),mesa(A))
     B.evaluate("()=>{window.__pv=0;const c=new BroadcastChannel('rt');c.onmessage=e=>{if(e.data.event==='pvf')window.__pv++}}");E2(A,"MP.rt=true;MP.ch=MP.ch||SB.channel('x');save(fichas.fA)");A.wait_for_timeout(1500);ok('PV da privada nao vai para os colegas',B.evaluate('()=>window.__pv')==0)
     E2(A,"upd(f=>{f.pv.atual=11})") if E2(A,"!!F()") else E2(A,"(()=>{const f=fichas.fA;f.pv.atual=11;save(f)})()");A.wait_for_timeout(2500);ok('mestre ve os PV da privada na hora',E2(G,"+sesMembros.find(m=>m.user_id==='ana').ficha.pv.atual")==11 and 'PV 11/' in mesa(G),mesa(G));ok('colega segue sem a ficha',not E2(B,"!!sesMembros.find(m=>m.user_id==='ana').ficha"))
     A.click('[data-a=sespriv]');A.wait_for_timeout(700);E2(B,"sesPuxaMembros()");B.wait_for_timeout(700);ok('abrir de novo: colega volta a ver','Ver ficha' in mesa(B),mesa(B));A.click('[data-a=sespriv]');A.wait_for_timeout(500)

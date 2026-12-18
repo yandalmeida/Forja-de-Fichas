@@ -1,7 +1,7 @@
 -- Forja de Fichas: cópia da estrutura do banco (Supabase), lida em 16/12/2026.
 -- Serve de referência e para recriar o banco do zero. Não contém dados de ninguém.
 -- NÃO rode no projeto que já está em uso: as tabelas e regras já existem lá.
--- Para recriar do zero, rode este arquivo e depois, em ordem, 2026-12-16_seguranca.sql, 2026-12-17_seguranca_2.sql e 2026-12-18_ficha_privada.sql.
+-- Para recriar do zero, rode este arquivo e depois, em ordem, 2026-12-16_seguranca.sql, 2026-12-17_seguranca_2.sql, 2026-12-18_ficha_privada.sql e 2026-12-18_compartilhar.sql.
 -- Todos já foram aplicados no projeto em uso.
 
 -- ---------- tabelas ----------
