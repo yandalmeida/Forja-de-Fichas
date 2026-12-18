@@ -4323,6 +4323,14 @@ const TAL={
  fr_fagulha:['Fagulha do Fogo Mágico','origem','fr24','','1×/turno, se não estiver incapacitado, reduz em 1d4 o dano que sofrer de uma magia ou efeito mágico. Conhece Chama Sagrada (INT, SAB ou CAR) e pode conjurá-la como ação bônus, proficiência vezes por descanso longo.',{fx:{res:{n:'Chama Sagrada como ação bônus',max:'pb',rest:'longo'}}}],
  rv_sobrevivente:['Sobrevivente','origem','rv24','','Ao rolar iniciativa, pode rolar de novo um d20 de 9 ou menos e fica com o novo resultado. Ao falhar numa salvaguarda contra enfeitiçado ou amedrontado, reação para somar a proficiência (1×/descanso longo).',{fx:{res:{n:'Firmar-se',max:1,rest:'longo'}}}],
  rv_olho:['Olho Afiado','origem','rv24','','Ao usar Procurar ou Estudar, tem vantagem no teste dessa ação. Se falhar, não gasta o uso.',{fx:{res:{n:'Olho Afiado',max:'pb',rest:'longo'}}}],
+ au_infiltrador:['Infiltrador Arcano','origem','au24','','Aprende Amizade (INT, SAB ou CAR). Pode usar Esquivar como ação bônus, proficiência vezes por descanso longo.',{fx:{res:{n:'Distração Astuta (Esquivar)',max:'pb',rest:'longo'}}}],
+ au_eloquencia:['Eloquência Arcana','origem','au24','','Aprende Zombaria Viciosa (INT, SAB ou CAR). Soma 1d4 aos testes de Enganação, Intimidação e Persuasão.'],
+ au_anatomia:['Anatomia Transmutada','origem','au24','','+1,5 m de deslocamento (aplicado automaticamente). Vantagem em salvaguardas contra efeitos que mudem a sua forma contra a vontade. Ao falhar numa salvaguarda de CON, reação para somar 1d4, o que pode virar um sucesso.',{fx:{desl:1.5,res:{n:'Reforço em CON (1d4)',max:'pb',rest:'longo'}}}],
+ au_coveiro:['Coveiro Arcano','origem','au24','','Aprende um truque de necromancia de clérigo ou mago (INT, SAB ou CAR). Soma 1d4 aos testes de História e Medicina. 1×/descanso longo, ao usar Ajudar para estabilizar alguém com 0 PV, ganha Inspiração Heroica.',{fx:{res:{n:'Compreensão da Morte',max:1,rest:'longo'}}}],
+ au_sobrecarga:['Sobrecarga Arcana','origem','au24','','Aprende Raio de Fogo (INT, SAB ou CAR). Ao conjurar uma evocação que cause dano, soma a proficiência a uma rolagem de dano dela, 1×/descanso longo.',{fx:{res:{n:'Surto de Poder',max:1,rest:'longo'}}}],
+ au_familiar:['Amigo do Familiar','origem','au24','','Encontrar Familiar sempre preparada (INT, SAB ou CAR): 1×/descanso longo sem espaço nem material, ou com os seus espaços. O familiar ganha PV iguais ao dobro do seu nível. Com ele a 1,5 m, vantagem em testes com perícias em que é proficiente, proficiência vezes por descanso longo.',{fx:{res:{n:'Amigo Prestativo',max:'pb',rest:'longo'}}}],
+ au_portal:['Saltador de Portais','origem','au24','','Escolha resistência a necrótico, psíquico ou radiante. 1×/turno, gasta 4,5 m de deslocamento para se teletransportar a um espaço visível a até 4,5 m, proficiência vezes por descanso longo.',{fx:{res:{n:'Passo do Portal',max:'pb',rest:'longo'}}}],
+ au_artista:['Artista Arcano','origem','au24','','Aprende Ilusão Menor (INT, SAB ou CAR). 1×/descanso longo, ao conjurar uma ilusão, um aliado a 9 m que veja você ganha Inspiração Heroica.',{fx:{res:{n:'Magia Inspiradora',max:1,rest:'longo'}}}],
  bmt_cartas:['Cartomante','geral','bmt','','Requer 4º nível e saber conjurar. Baralho como foco. No descanso longo, guarda numa carta uma magia da sua lista com tempo de 1 ação e conjura-a como ação bônus, uma vez, em até 8 horas.',{fx:{res:{n:'Carta preparada',max:1,rest:'longo'}}}],
  ebr_aberrante:['Marca do Dragão Aberrante','geral','ebr','c','Um truque de feiticeiro e uma magia de 1º círculo de feiticeiro, conjurada com CON 1×/descanso curto ou longo. Ao conjurá-la, pode gastar um dado de vida: par dá PV temporários iguais ao resultado; ímpar causa esse dano de energia a alguém a 9 m.',{fx:{res:{n:'Magia da marca aberrante',max:1,rest:'curto'}}}],
  ebr_dupla:['Lâmina do Retornado (elfo)','racial','ebr','fd','+1 na CA com a cimitarra dupla de Valenar, que ganha acuidade nas suas mãos; o ataque bônus dela causa 2d4.'],
@@ -4423,7 +4431,17 @@ const BG24={
  purpura:['Escudeiro do Dragão Púrpura','fr24',['for','sab','car'],['ades','intu'],'fr_purpura','navegador',['Lança'],[RF],9],
  fogo_magico:['Iniciado do Fogo Mágico','fr24',['con','int','car'],['arca','perc'],'fr_fagulha','Jogos',[],['foco',BOL(2),RV],36],
  assombrado24:['Assombrado','rv24',['con','sab','car'],['arca','sobr'],'rv_sobrevivente','Jogos',[],['pecabra',['Água benta',1,.5],['Espelho',1,.25],['Frasco de óleo',2,.5],['Apito',1,0],ISQ,RV,['Tocha',5,.5],'odre'],14,'Pelo livro, pode trocar por uma Dádiva Sombria.'],
- investigador24:['Investigador','rv24',['int','sab','car'],['intu','inve'],'rv_olho','disfarce',[],['algemas',['Pá',1,2.5],RV,['Frasco vazio',3,0]],16,'Pelo livro, pode trocar por uma Dádiva Sombria.']
+ investigador24:['Investigador','rv24',['int','sab','car'],['intu','inve'],'rv_olho','disfarce',[],['algemas',['Pá',1,2.5],RV,['Frasco vazio',3,0]],16,'Pelo livro, pode trocar por uma Dádiva Sombria.'],
+ andarilho_brumas:['Andarilho das Brumas','rv24',['des','con','sab'],['sobr','furt'],'d_nevoa','Artesão',[],[['Lampião',1,.5],['Frasco de óleo',5,.5],BOL(1),'corda',ISQ,RV],30,'O livro recomenda esta, mas vale qualquer Dádiva Sombria.'],
+ medium:['Médium Espiritual','rv24',['con','int','sab'],['intu','reli'],'d_sussurros','Jogos',['Adaga'],[CESTO,['Sino',1,0],['Vela',8,0],['Tinta',1,0],['Caneta tinteiro',1,0],['Papel (folha)',5,0],ISQ,RV],32,'Vale qualquer Dádiva Sombria; troque na ficha, se quiser.'],
+ nona_pena:['Agente da Nona Pena','au24',['des','int','car'],['arca','pres'],'au_infiltrador','ladrao',['Adaga','Martelo leve'],[['Pregos de ferro',1,2.5],'corda',RV],17],
+ conclave_joias:['Espião do Conclave das Joias','au24',['des','sab','car'],['enga','perc'],'au_eloquencia','disfarce',[],[RF,['Perfume',1,0]],5],
+ aurora_cosmica:['Experimento da Aurora Cósmica','au24',['for','des','con'],['atle','sobr'],'au_anatomia','Artesão',[],['mochila',ROBE,RV],30],
+ pacto_sepultura:['Recruta do Pacto da Sepultura','au24',['for','int','sab'],['hist','medi'],'au_coveiro','herbalismo',['Adaga'],[['Livro de anatomia',1,2.5],['Pá',1,2.5]],16],
+ cacador_tempestades:['Caçador de Tempestades do Crisol','au24',['for','con','int'],['atle','natu'],'au_sobrecarga','vidreiro',[],['mochila','corda',RV],15],
+ treinador_familiares:['Treinador de Familiares','au24',['con','int','sab'],['ades','arca'],'au_familiar','Jogos',['Bordão'],['saco',['Sino',1,0],BARB,ISQ,RV,'odre'],44],
+ tecelao_horizonte:['Iniciado dos Tecelões do Horizonte','au24',['des','con','sab'],['acro','sobr'],'au_portal','tecelao',['Arco curto'],['flechas',['Aljava',1,.5],['Mapa',1,0],'corda',RV],18],
+ circo_fantasmagorico:['Artista do Circo Fantasmagórico','au24',['des','con','car'],['enga','atua'],'au_artista','disfarce',[],['jogos',['Fantasia',1,2],['Espelho',1,.25],RV],12]
 };
 return{SUB,RACAS,GEMAS,TAL,BG14,BG24}})();
 
@@ -5142,7 +5160,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.19-d';let lgModo='entrar';
+const APP_VER='2026.12.19-e';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
