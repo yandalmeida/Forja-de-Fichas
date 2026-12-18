@@ -26,6 +26,7 @@ jobs:
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python testes/catalogo.py
       - run: python testes/inicio.py
+      - run: python testes/conta.py
       - run: python testes/magias.py
       - run: python testes/construcao.py
       - run: python testes/sincronia.py
