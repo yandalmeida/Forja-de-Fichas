@@ -33,7 +33,7 @@ with sync_playwright() as p:
         ok(nome+': sem erros de página',not pg.erros,pg.erros[:3]);cx.close()
     # todo emoji da interface tem ícone próprio; os da biblioteca de tokens (linhas marcadas) ficam de fora
     tem={int(x[2:],16) for x in re.search(r'/\*ic\*/.*?unicode-range:([^}]*)\}',h,re.S).group(1).split(',')};corpo=re.sub(r'/\*ic\*/.*?/\*fim-ic\*/','',h,flags=re.S)
-    sem={c for l in corpo.split('\n') if not re.search(r"\['(Montarias|Bestas|Monstros|Pessoas|Objetos|Marcadores)',|MON_EMO=|function monEmo",l) for c in l if 0x1F000<=ord(c)<=0x1FAFF and ord(c) not in tem};ok('todo emoji da interface tem ícone',not sem,''.join(sem))
+    sem={c for l in corpo.split('\n') if not re.search(r"\['(Montarias|Bestas|Monstros|Pessoas|Objetos|Marcadores)',|MON_EMO=|function monEmo",l) for c in l if 0x1F000<=ord(c)<=0x1FAFF and ord(c) not in tem};ok('todo emoji da interface tem ícone',not sem,''.join(sem));ok('nenhum emoji colorido à força',not [l for l in corpo.split('\n') if '\ufe0f' in l and not re.search(r"\['(Montarias|Bestas|Monstros|Pessoas|Objetos|Marcadores)',|MON_EMO=",l)]);ok('nome novo do site','<title>A Forja</title>' in h and 'Forja de Fichas</' not in h)
     for nome,w in(('computador',1366),('celular',390)):
         cx=b.new_context(viewport={'width':w,'height':844});pg=abre(cx);ev=lambda s:pg.evaluate('s=>window.__ev(s)',s)
         ev('act.exemplo({dataset:{}})');pg.wait_for_timeout(500)

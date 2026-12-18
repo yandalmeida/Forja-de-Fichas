@@ -1,5 +1,20 @@
 [
  {
+  "v": "2026.12.19-r",
+  "data": "2026-12-18",
+  "titulo": "Agora é A Forja",
+  "novo": [
+   "O site mudou de nome: agora se chama A Forja. O endereço, as contas e as fichas continuam os mesmos."
+  ],
+  "melhor": [
+   "Nas ferramentas do mapa, ao abrir um submenu a lista vira um caminho de volta, e fechar ou trocar o menu fecha o submenu junto."
+  ],
+  "corrigido": [
+   "A barra de rolagem dos submenus do mapa ficava para fora do painel.",
+   "Alguns ícones ainda apareciam como emojis coloridos no Windows e no Android."
+  ]
+ },
+ {
   "v": "2026.12.19-q",
   "data": "2026-12-18",
   "titulo": "Ficha na palma da mão e Oficina organizada",
