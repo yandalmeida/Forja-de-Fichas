@@ -4313,6 +4313,8 @@ const TAL={
  tdr_condutor:['Condutor de Magias','geral','tdr','','Requer 11º nível e saber conjurar. Ao conjurar uma magia de 1º círculo ou maior como ação bônus, pode conjurar outra com a ação. Só uma delas pode ser de 3º ou maior.'],
  tdr_arremesso:['Mestre de Armas de Arremesso','geral','tdr','fd','Armas corpo a corpo sem arremesso ganham a propriedade: 6/18 m com uma mão, 4,5/9 m com duas. As que já têm ganham +6/+12 m. Uma arma leve que erre volta à mão no fim do turno.'],
  tdr_sacrificio:['Sacrifício Vital','geral','tdr','','Ação bônus: sofre 1d6 necrótico, sem redução, e ganha uma dádiva de sangue por 1 hora. Gaste-a para somar 1d6 a um ataque; causar +2d6 necrótico num acerto; ou tirar 1d4 de uma salvaguarda de FOR, DES ou CON que você forçou.'],
+ fr_harpista:['Agente Harpista','origem','fr24','','Conhece a Gíria de Ladrão e um instrumento musical. Ao usar Ajudar no ataque de um aliado, o inimigo distraído pode estar a até 9 m, se puder ver ou ouvir você.'],
+ fr_zhentarim:['Rufião Zhentarim','origem','fr24','','No dano de um ataque de oportunidade, rola os dados duas vezes e escolhe o resultado. Se tiver Inspiração Heroica ao rolar iniciativa, pode gastá-la para dar vantagem nessa rolagem a você e aos aliados.'],
  bmt_cartas:['Cartomante','geral','bmt','','Requer 4º nível e saber conjurar. Baralho como foco. No descanso longo, guarda numa carta uma magia da sua lista com tempo de 1 ação e conjura-a como ação bônus, uma vez, em até 8 horas.',{fx:{res:{n:'Carta preparada',max:1,rest:'longo'}}}],
  ebr_aberrante:['Marca do Dragão Aberrante','geral','ebr','c','Um truque de feiticeiro e uma magia de 1º círculo de feiticeiro, conjurada com CON 1×/descanso curto ou longo. Ao conjurá-la, pode gastar um dado de vida: par dá PV temporários iguais ao resultado; ímpar causa esse dano de energia a alguém a 9 m.',{fx:{res:{n:'Magia da marca aberrante',max:1,rest:'curto'}}}],
  ebr_dupla:['Lâmina do Retornado (elfo)','racial','ebr','fd','+1 na CA com a cimitarra dupla de Valenar, que ganha acuidade nas suas mãos; o ataque bônus dela causa 2d4.'],
@@ -4391,7 +4393,23 @@ const J=1,BG14={
  filho_famoso:['Filho de Aventureiro Famoso','aci',['atua','perc'],{idi:2,fixo:['disfarce'],po:30},'Citar Nomes'],mercador_falido:['Mercador Falido','aci',['inve','pers'],{idi:1,esc:'Artesão',po:10},'Cadeia de Suprimentos'],
  apostador:['Apostador','aci',['enga','intu'],{idi:1,esc:'Jogos',po:15},'Nunca Me Diga as Chances'],litigante:['Litigante','aci',['medi','pers'],{idi:1,esc:'Artesão',po:20},'Jargão Jurídico'],estagiario:['Estagiário Rival','aci',['hist','inve'],{idi:1,esc:'Artesão',po:10},'Informante Interno']
 };
-return{SUB,RACAS,GEMAS,TAL,BG14}})();
+/* BG24: antecedentes de 2024. [nome, pacote, 3 atributos, perícias, talento, ferramenta, armas, itens, PO] */
+const RV=['Roupas de viajante',1,2],RF=['Roupas finas',1,3],BOL=q=>['Bolsa',q,.5],COB=['Cobertor',1,1.5],VARA=['Vara (3 m)',1,3.5],ISQ=['Caixa de fogo',1,.5],BALDE=['Balde',1,1],CESTO=['Cesto',1,1],GANCHO=['Gancho de escalada',1,2],BARB=['Barbante',1,0],ROBE=['Robe',1,2];
+const BG24={
+ chondathan:['Corsário de Chondath','fr24',['for','des','sab'],['atle','pres'],'habilidoso','tecelao',['Adaga'],['mochila',['Esferas de metal',1,1],CESTO,'saco',BALDE,['Ração (3 dias)',1,3],'corda',['Apito',1,0],RV],38],
+ magia_morta:['Habitante da Magia Morta','fr24',['for','con','sab'],['medi','sobr'],'curandeiro','coureiro',['Clava grande'],['saco',COB,'kitcura',VARA,['Ração (3 dias)',1,3],'barraca',ISQ,['Tocha',5,.5],RV,'odre'],32],
+ punho:['Mercenário do Punho Flamejante','fr24',['for','con','car'],['inti','perc'],'vigoroso','ferreiro',['Maça'],[RF,'algemas',['Aríete portátil',1,17.5]],4],
+ genio:['Tocado por Gênio','fr24',['des','sab','car'],['perc','pers'],'iniciado_m','vidreiro',['Martelo leve'],[RF,['Lampião',1,.5],['Frasco de óleo',3,.5],'odre'],2],
+ harpista:['Harpista','fr24',['des','int','car'],['atua','pres'],'fr_harpista','disfarce',[],['saco',['Fantasia',1,2],GANCHO,'corda',RV],14],
+ pescador_gelo:['Pescador do Gelo','fr24',['for','des','con'],['ades','atle'],'alerta','entalhador',[],[CESTO,['Roldana',1,2.5],BALDE,['Corrente',1,5],['Armadilha de caça',1,12.5],['Rede',1,1.5],VARA,['Ração (3 dias)',1,3],'corda',RV],32],
+ poco_lunar:['Peregrino do Poço Lunar','fr24',['con','sab','car'],['natu','atua'],'iniciado_d','pintor',['Bordão'],['saco',['Sino',1,0],BOL(1),ROBE,BARB,RV,'odre'],34],
+ tumba:['Saqueador de Tumbas de Mulhorand','fr24',['des','con','int'],['inve','reli'],'sortudo','pedreiro',['Adaga','Martelo leve'],['mochila','saco','pecabra',['Escada',1,12.5],VARA,BOL(2),'corda',BARB,ISQ,['Tocha',5,.5],RV,'odre'],26],
+ mythal:['Guardião de Mythal','fr24',['int','sab','car'],['arca','hist'],'artifice','joalheiro',['Bordão'],[['Perfume',1,0],BOL(1),ROBE,['Pá',1,2.5],BARB,'odre'],16],
+ rashemi:['Andarilho de Rashemen','fr24',['for','con','car'],['inti','perc'],'vigoroso','cartografo',[],['mochila','saco','lanterna',['Frasco de óleo',3,.5],'corda',ISQ,RV,'odre'],23],
+ exilado_sombras:['Exilado dos Mestres das Sombras','fr24',['des','int','car'],['acro','furt'],'atacante','ladrao',['Adaga'],[['Adaga (extra)',1,.5],['Estrepes',1,1],['Fantasia',1,2],GANCHO,['Pregos de ferro',1,2.5],['Espelho',1,.25],BOL(2),'corda',RV],3],
+ zhentarim:['Mercenário Zhentarim','fr24',['for','des','car'],['inti','perc'],'fr_zhentarim','falsificacao',['Clava','Adaga'],[RF,'lanterna',['Frasco de óleo',3,.5],BOL(2),BARB,ISQ],11]
+};
+return{SUB,RACAS,GEMAS,TAL,BG14,BG24}})();
 
 </script>
 <script>/* artifice.js */
@@ -4973,7 +4991,8 @@ MG.add(LV.MAG);
 {const C=window.CONT,LT={f:'for',d:'des',c:'con',i:'int',s:'sab',r:'car'},DG=window.TRACOS.draconato.esc.op,so=L=>Object.fromEntries(L.map(k=>[k,DG[k]])),TP={cromatico:so(['azul','branco','negro','verde','vermelho']),metalico:so(['bronze','cobre','latao','ouro','prata']),gema:C.GEMAS};
  for(const id in C.SUB){const P=C.SUB[id];if(P.v==='24')loadPack({id,nativo2024:true,sub:P.sub});else{if(P.v==='*')loadPack({id,sub:P.sub});loadPack({id:P.v==='14'?id:id+'14',nativo2024:true,sub:P.sub})}}
  for(const k in C.RACAS){const e=C.RACAS[k],b={n:e.n,m:e.m,nota:e.nota,pk:e.pk,mov:e.mov};if(e.v!=='24')P14.RACAS[k]={...b,a:e.a||{},esc:e.esc,sk:e.sk,ex:e.ex,talento:e.talento};if(e.v!=='14')SP[k]={...b,ex:e.ex||(e.sk?{k:e.sk.length,of:e.sk}:undefined)};window.TRACOS[k]=typeof e.t.esc==='string'?{...e.t,esc:{lab:'Ancestral dracônico',op:TP[e.t.esc]}}:e.t}
- for(const k in C.TAL){const[n,cat,pk,a,r,x]=C.TAL[k],t={n,cat,pk,r,...(a?{a:a==='*'?'todos':[...a].map(q=>LT[q])}:{}),...x};TL.T[k]=t;TL.T[k+'_14']={...t,pk:pk+'14'}}
+ for(const k in C.TAL){const[n,cat,pk,a,r,x]=C.TAL[k],t={n,cat,pk,r,...(a?{a:a==='*'?'todos':[...a].map(q=>LT[q])}:{}),...x};TL.T[k]=t;if(!OF24.includes(pk))TL.T[k+'_14']={...t,pk:pk+'14'}}
+ for(const k in C.BG24){const[n,pk,a,sk,tk,fe,armas,it,po]=C.BG24[k];BG[k]={n,a,sk,t:TL.T[tk].n,pk};TL.BGTAL[k]=tk;PROFS.BGX['2024'][k]={fixo:[fe],armas,it,po}}
  for(const k in C.BG14){const[n,pk,sk,x,c,o]=C.BG14[k];P14.BGS[k]={n,sk,pk:pk==='phb14'?undefined:pk,r:(/^Dá (o|um) talento/.test(o||'')?'':'Característica: '+c+'. ')+(o||'')};PROFS.BGX['2014'][k]={idi:x.idi,fixo:x.fixo,esc:x.esc?{q:1,de:x.esc}:undefined,it:[['Roupas comuns',1,1.5]],po:x.po}}}
 const optsCl=(o,sel,semPrest)=>optsSelo(Object.entries(CL).filter(([k,v])=>(spOk(o,v)&&!(semPrest&&v.prest))||k===sel),sel,o);
 {const nomes=new Set(Object.values(LV.ITM).map(v=>v.n.toLowerCase()));for(const k in TL.I){const v=TL.I[k];if(v.cat==='Mágico'&&nomes.has(v.n.toLowerCase()))v.oculto=1}
@@ -5107,7 +5126,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;$('#contaBtn').textContent=nickDe(u)?'👤 '+nickDe(u):'Conta';ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao')renderSessao()});else if(view==='sessao')renderSessao()}
-const APP_VER='2026.12.19-b';let lgModo='entrar';
+const APP_VER='2026.12.19-c';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar na Forja de Fichas');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z"/><path d="M16 2 9 13h14Zm-7 11 7 17 7-17M3 9.5 9 13l-6 9.5m26-13L23 13l6 9.5"/></svg><h1>Forja de Fichas</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -7698,7 +7717,7 @@ function origSlotHTML(d,sl,titulo){const S=ORIG_SLOTS[sl],bg=bgOf(d);let m=d[S.m
  const outros=Object.entries(TL.T).filter(([k,t])=>t.cat==='origem'&&okPk(d,t,true)).sort((a,b)=>a[1].n.localeCompare(b[1].n));
  let h=`<label style="margin-top:18px">${titulo}</label><div class="seg" style="max-width:560px">${sl==='bg'&&d.bg!=='custom'?`<button data-a="wset" data-k="${S.m}" data-v="bg" class="${m==='bg'?'on':''}">Do antecedente</button>`:''}<button data-a="wset" data-k="${S.m}" data-v="outro" class="${m==='outro'?'on':''}">${sl==='bg'?'Outro de origem':'Talento de origem'}</button><button data-a="wset" data-k="${S.m}" data-v="hb" class="${m==='hb'?'on':''}">Homebrew</button></div>`;
  if(m==='bg')h+=`<div class="info" style="margin-top:8px">${esc(bg.t)}</div>`;
- else if(m==='outro'){if(!d[S.o]||!TL.T[d[S.o]])d[S.o]=outros[0]&&outros[0][0];const t=TL.T[d[S.o]];h+=`<div class="f2"><div><label for="w-${S.o}">Talento</label><select id="w-${S.o}" data-w="${S.o}" data-r>${outros.map(([k,t])=>`<option value="${k}"${k===d[S.o]?' selected':''}>${esc(t.n+livroTag(t.pk,d))}</option>`).join('')}</select></div></div>${t?`<div class="info">${esc(t.r||'')}</div>`:''}`}
+ else if(m==='outro'){if(!d[S.o]||!TL.T[d[S.o]])d[S.o]=(outros.find(x=>x[0]!==TL.BGTAL[d.bg]&&(!x[1].pk||x[1].pk==='phb24'))||outros[0]||[])[0];const t=TL.T[d[S.o]];h+=`<div class="f2"><div><label for="w-${S.o}">Talento</label><select id="w-${S.o}" data-w="${S.o}" data-r>${outros.map(([k,t])=>`<option value="${k}"${k===d[S.o]?' selected':''}>${esc(t.n+livroTag(t.pk,d))}</option>`).join('')}</select></div></div>${t?`<div class="info">${esc(t.r||'')}</div>`:''}`}
  else{h+=`<div class="card" style="margin-top:8px"><div class="f2" style="margin:0 0 10px"><div><label for="${S.b}-n">Nome do talento</label><input id="${S.b}-n" data-tob="nome" data-slot="${S.b}" value="${esc(T.nome)}" placeholder="Ex.: Sangue de Marinheiro"></div>
   <div><label for="${S.b}-a">+1 em atributo</label><select id="${S.b}-a" data-tob="a" data-slot="${S.b}" data-r><option value="">Nenhum</option>${A.map(a=>`<option value="${a}"${T.a===a?' selected':''}>${AN[a]}</option>`).join('')}</select></div></div>
   <label for="${S.b}-r">Descrição</label><textarea id="${S.b}-r" data-tob="r" data-slot="${S.b}" style="min-height:80px" placeholder="O que o talento faz">${esc(T.r)}</textarea>
