@@ -7806,9 +7806,9 @@ function brSopro(n){if(!BR.raf)return;const d=$('#d20wrap').getBoundingClientRec
 function brPasso(t){BR.raf=0;if(!brPode()){brPara();return}BR.raf=requestAnimationFrame(brPasso);
  const dt=Math.min(.05,(t-BR.t)/1000);if(dt<.015)return;BR.t=t;const c=$('#brasas'),x=c.getContext('2d');x.setTransform(BR.k,0,0,BR.k,0,0);x.clearRect(0,0,BR.w,BR.h);
  const al=brAlvo();BR.i+=(al-BR.i)*Math.min(1,dt*(al<1?2.2:1.6));const vivas=Math.round(BR.n*BR.i);let j=0;
- while(BR.ps.length<vivas)BR.ps.push(brNasce({},false));
- BR.ps=BR.ps.filter(p=>!(p.t>=p.d&&(p.so||BR.ps.length>Math.max(BR.n,vivas))));
- for(const p of BR.ps){const cabe=j++<vivas;if(al===0)p.t+=dt*p.d*.9;p.t+=dt;if(p.t>=p.d){if(!cabe||p.so)continue;brNasce(p)}p.y-=p.v*dt*(BR.i>1?1+(BR.i-1)*.35:1);const q=p.t/p.d,X=p.x+Math.sin(p.f+p.t*p.o)*p.a*(.4+q),r=p.r*(1-q*.55)*3.3*(BR.i>1?1+(BR.i-1)*.22:1);
+ while(al&&BR.ps.length<vivas)BR.ps.push(brNasce({},false));
+ BR.ps=BR.ps.filter(p=>!(p.t>=p.d&&(p.so||al===0||BR.ps.length>Math.max(BR.n,vivas))));
+ for(const p of BR.ps){const cabe=j++<vivas;if(al===0)p.t+=dt*p.d*.9;p.t+=dt;if(p.t>=p.d){if(!cabe||p.so||al===0)continue;brNasce(p)}p.y-=p.v*dt*(BR.i>1?1+(BR.i-1)*.35:1);const q=p.t/p.d,X=p.x+Math.sin(p.f+p.t*p.o)*p.a*(.4+q),r=p.r*(1-q*.55)*3.3*(BR.i>1?1+(BR.i-1)*.22:1);
   x.globalAlpha=Math.min(1,q*9,(1-q)*2.4)*(.72+.28*Math.sin(p.f+p.t*(5+p.o*4)));x.drawImage(BR.sp[q<.22?0:q<.5?1:q<.78?2:3],X-r,p.y-r,r*2,r*2)}
  x.globalAlpha=1}
 function brPara(){if(BR.raf)cancelAnimationFrame(BR.raf);BR.raf=0;$('#brasas').classList.remove('on')}
