@@ -1,5 +1,22 @@
 [
  {
+  "v": "2026.12.20-e",
+  "data": "2026-12-18",
+  "titulo": "Descrições completas das classes de 2024",
+  "novo": [
+   "Contadores que faltavam: Intervenção Divina, Metabolismo Extraordinário, Incansável, Véu da Natureza, Golpe de Sorte, Restauração Feiticeira, Magias Assinatura e as conjurações grátis do paladino, entre outros",
+   "Centelha Divina rola direto do Canalizar Divindade, e a CD aparece no clérigo, no monge e no ladino"
+  ],
+  "melhor": [
+   "As características das 12 classes de 2024 trazem números, alcances, duração, CD e quantas vezes podem ser usadas",
+   "Mesmo detalhe nas quatro subclasses de bárbaro e nos Colégios da Dança, do Conhecimento e da Bravura"
+  ],
+  "corrigido": [
+   "Golpes Radiantes do paladino vale para corpo a corpo e golpe desarmado, não para qualquer arma",
+   "Mestre Tático do guerreiro usava o nome antigo de uma maestria"
+  ]
+ },
+ {
   "v": "2026.12.20-d",
   "data": "2026-12-18",
   "titulo": "Revisão de magias, armas e monstros",
