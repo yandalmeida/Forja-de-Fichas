@@ -1,5 +1,24 @@
 [
  {
+  "v": "2026.12.20-a",
+  "data": "2026-12-18",
+  "titulo": "Almanaque de regras e descer de nível",
+  "novo": [
+   "Aba Regras na sessão: 117 verbetes divididos em 9 temas, com busca em português ou inglês e a diferença entre 2014 e 2024",
+   "O almanaque também abre por cima do mapa, inclusive no modo imersivo, sem sair do combate",
+   "Descer de nível: a ficha devolve PV, atributos, talentos, perícias e subclasse daquele nível, mostra tudo antes de confirmar e dá para desfazer"
+  ],
+  "melhor": [
+   "No modo imersivo, o botão de desfazer ficou legível",
+   "Nas janelas de nível, as listas ficaram alinhadas"
+  ],
+  "corrigido": [
+   "Valores de atributo com dois dígitos apareciam empilhados no celular",
+   "Os ícones de ajustes e de fechar ficavam fora do centro na janela de combate",
+   "Títulos quebravam no meio da palavra em telas estreitas"
+  ]
+ },
+ {
   "v": "2026.12.19-z",
   "data": "2026-12-18",
   "titulo": "Ação Preparar e novas reações",

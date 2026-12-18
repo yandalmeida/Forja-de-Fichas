@@ -34,6 +34,8 @@ jobs:
       - run: python testes/oportunidades.py || python testes/oportunidades.py
       - run: python testes/janela.py || python testes/janela.py
       - run: python testes/preparar.py || python testes/preparar.py
+      - run: python testes/almanaque.py
+      - run: python testes/nivel.py
       - run: python testes/magias.py
       - run: python testes/construcao.py
       - run: python testes/sincronia.py

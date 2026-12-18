@@ -185,6 +185,7 @@ body[data-view=ficha]{padding-bottom:calc(190px + env(safe-area-inset-bottom))}b
 #mapaWrap.mpcheio .btn,#mapaWrap.mpcheio .chip,#mapaWrap.mpcheio .seg button,#mapaWrap.mpcheio .x{background:transparent!important;border:1.5px solid rgb(255 255 255/.8)!important;color:#fff!important;text-shadow:0 1px 3px #000,0 0 6px #000;box-shadow:none!important}
 #mapaWrap.mpcheio .btn:hover,#mapaWrap.mpcheio .chip:hover,#mapaWrap.mpcheio .seg button:hover{background:rgb(255 255 255/.1)!important}
 #mapaWrap.mpcheio .btn.pri,#mapaWrap.mpcheio .chip.on,#mapaWrap.mpcheio .seg button.on{border-color:#f5c542!important;color:#f5c542!important}
+#mapaWrap.mpcheio .dsfu{background:transparent!important;border-color:rgb(255 255 255/.75)!important;color:#fff!important;text-shadow:0 1px 3px #000,0 0 6px #000}#mapaWrap.mpcheio .dsfu *{color:inherit!important}
 #mapaWrap.mpcheio .seg{background:transparent;border:0;gap:4px}
 #mapaWrap.mpcheio .card{background:rgb(0 0 0/.18)!important;border:1.5px solid rgb(255 255 255/.75)!important;box-shadow:none!important;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
 #mapaWrap.mpcheio .card .mute,#mapaWrap.mpcheio .card label{color:rgb(255 255 255/.85)!important}
@@ -519,15 +520,15 @@ button.stat{width:100%}
 .tabs button.on{color:var(--acc);border-color:var(--acc)}
 .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.cols>.grid{gap:16px;align-content:start}
 @media(max-width:860px){.cols{grid-template-columns:1fr}.cols.cbt>.grid{display:contents}.cbt .hp{order:-2}.cbt>.atq{order:-1}.stpv{order:-1}}
-.card h3{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{overflow-wrap:break-word;flex-wrap:wrap;font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(min-width:560px){.ac{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(min-width:861px){.ac{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .at{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;background:var(--panel)}
 .at .n{font-size:12px;font-weight:800;color:var(--mute)}
 .at .m{display:block;width:100%;border:0;background:var(--panel2);border-radius:10px;font-family:var(--ff);font-size:28px;font-weight:700;padding:4px 0;margin:4px 0}
-.at .sc{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700}
-.at .sc button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;font-weight:800}
+.at .sc{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700}.at .sc span{flex:none;white-space:nowrap;min-width:1.35em;font-variant-numeric:tabular-nums}.at .sc small{display:block;line-height:1.1}
+.at .sc button{flex:0 1 30px;min-width:24px;min-height:0;padding:0;aspect-ratio:1;height:auto;border-radius:50%;border:1px solid var(--line);background:none;font-weight:800}
 .at .sv{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:6px;font-size:13px}
 .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);background:none;padding:0;flex:none;position:relative}
 .dot.p1{background:var(--sup);border-color:var(--sup)}
@@ -552,7 +553,8 @@ button.stat{width:100%}
 .wp{display:grid;grid-template-columns:minmax(0,1fr) auto auto 32px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .wp:last-child{border:0}
 .wp small{display:block;color:var(--mute);font-size:13px}
-.x{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--mute);font-size:20px}
+.x[hidden]{display:none}
+.x:not([hidden]){display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:none}.x{padding:0;width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--mute);font-size:20px}
 .rl2{border:0;background:none;text-align:left;padding:0;border-radius:8px}
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .ds{display:flex;gap:6px;align-items:center}
@@ -578,8 +580,17 @@ button.stat{width:100%}
 .rs .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:600px){.rs>.ctl{margin-left:0;justify-content:flex-start}}
 .pool{display:flex;align-items:center;gap:6px}.pool input{width:76px;text-align:center;min-height:36px;padding:4px}
-.lu section{border-top:1px solid var(--line);padding-top:12px}
-.lu .gain{background:var(--panel2);border-radius:12px;padding:10px 14px}
+.almw.almw{width:min(920px,100%);height:min(780px,88vh);grid-template-rows:auto minmax(0,1fr);overflow:hidden}.almw .alm{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}.almw .almg{min-height:0}.almw .almr{overflow:auto;overscroll-behavior:contain;min-height:0;padding-right:4px}
+.almtopo{display:flex;gap:10px;align-items:center;margin-bottom:12px}.almtopo .almq{flex:1;min-width:0}.almed{flex:none;flex-wrap:nowrap}
+.almg{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}.almw .almg{align-items:stretch}
+.almnav{display:grid;gap:2px;align-content:start}.almnav button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-weight:600;font-size:15px;text-align:left;cursor:pointer}.almnav button:hover{background:var(--panel2)}.almnav button.on{background:var(--panel2);color:var(--acc)}.almnav small{color:var(--mute);font-weight:500}
+.alms+.alms{margin-top:20px}.alms h4{margin:0 0 6px;font-size:16px}.almn{font-size:14px;margin:0 0 6px}
+.almi{border-top:1px solid var(--line)}.almi:last-child{border-bottom:1px solid var(--line)}.almi summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 4px;cursor:pointer;list-style:none}.almi summary::-webkit-details-marker{display:none}.almi summary b{font-size:16px}.almi summary small{color:var(--mute);margin-left:auto;text-align:right}.almi summary::after{content:'';flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px;margin-right:4px}.almi[open] summary::after{rotate:225deg;translate:0 2px}.almi[open] summary b{color:var(--acc)}
+.almc{padding:0 4px 14px;max-width:70ch;line-height:1.55}.almc p{margin:0 0 8px}.almc ul{margin:0 0 8px;padding-left:20px}.almc li{margin:3px 0}.almt{overflow-x:auto;margin-bottom:8px}.almt .mdt{width:auto;min-width:min(100%,260px);font-size:14.5px;margin:0}.almt .mdt td,.almt .mdt th{padding:5px 10px;overflow-wrap:normal;word-break:normal}
+.almd,.almv{font-size:14px;color:var(--mute)}.almln{display:inline;border:0;background:none;padding:4px 2px;color:var(--acc);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.almv .almln{margin-right:8px}.almz{padding:24px 4px}
+@media(max-width:700px){.almg{grid-template-columns:minmax(0,1fr);gap:10px;grid-template-rows:auto minmax(0,1fr)}.almnav{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}.almnav button{flex:none;border:1px solid var(--line);border-radius:999px}.almnav button.on{border-color:var(--acc)}.almw.almw{height:88vh;padding:14px}}
+.ldck{gap:8px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer;margin:6px 0}.ldck input{flex:none;width:20px;min-height:20px}.lu section{border-top:1px solid var(--line);padding-top:12px}
+.lu .gain{background:var(--panel2);border-radius:12px;padding:10px 14px 10px 30px;margin:0}.lvg{display:inline-flex;gap:6px}.lvg .ghost{padding:0 11px}
 .lu .gain li{margin:4px 0}
 </style>
 <main id="v-ficha" class="wrap" hidden></main>
@@ -5042,6 +5053,669 @@ mago:{
 }};
 
 </script>
+<script>/* almanaque.js */
+/* Regras do jogo em texto próprio. ## tema|ícone, # título ~ palavras de busca, @24/@14 só naquela edição, > ver também */
+window.ALMTX=`## O básico|d20
+# Como funciona uma rolagem ~ teste de d20 cd dificuldade jogar dado como jogar resultado
+Quando há dúvida se algo dá certo, você rola **1d20 + modificador** e compara com um número-alvo. Igualar ou passar do número já é sucesso.
+- **Teste de atributo:** fazer algo difícil. O alvo é a Classe de Dificuldade (CD).
+- **Salvaguarda:** resistir a um efeito. O alvo também é a CD.
+- **Jogada de ataque:** acertar alguém. O alvo é a Classe de Armadura (CA).
+Some o bônus de proficiência se você for proficiente no que está rolando.
+> Dificuldade de um teste; Vantagem e desvantagem; Bônus de proficiência
+# Dificuldade de um teste ~ cd classe de dificuldade tabela fácil difícil
+O mestre escolhe a CD conforme a tarefa.
+| Tarefa | CD |
+| Muito fácil | 5 |
+| Fácil | 10 |
+| Média | 15 |
+| Difícil | 20 |
+| Muito difícil | 25 |
+| Quase impossível | 30 |
+# Vantagem e desvantagem ~ rolar dois dados d20 dobrado
+Com **vantagem**, role dois d20 e use o maior. Com **desvantagem**, use o menor.
+- Ter várias fontes de vantagem não soma: são sempre dois dados.
+- Se você tiver pelo menos uma vantagem e uma desvantagem, elas se anulam e você rola um dado só, não importa quantas haja de cada lado.
+- Quando algo deixa você rolar um dado de novo, troca apenas um dos dois.
+# Bônus de proficiência ~ proficiente especialização dobro nível
+É um número que cresce com o nível total do personagem e entra em tudo em que você é treinado.
+| Nível | Bônus |
+| 1 a 4 | +2 |
+| 5 a 8 | +3 |
+| 9 a 12 | +4 |
+| 13 a 16 | +5 |
+| 17 a 20 | +6 |
+- Ele nunca é somado duas vezes na mesma rolagem.
+- **Especialização** dobra o bônus em uma perícia ou ferramenta.
+# Modificador de atributo ~ força destreza constituição inteligência sabedoria carisma tabela
+Tire 10 do valor do atributo, divida por 2 e arredonde para baixo.
+| Valor | Modificador |
+| 1 | -5 |
+| 2–3 | -4 |
+| 4–5 | -3 |
+| 6–7 | -2 |
+| 8–9 | -1 |
+| 10–11 | +0 |
+| 12–13 | +1 |
+| 14–15 | +2 |
+| 16–17 | +3 |
+| 18–19 | +4 |
+| 20 | +5 |
+O máximo normal de um personagem é 20. Algumas características e itens passam disso.
+# Perícias ~ atletismo acrobacia furtividade percepção investigação arcanismo persuasão quais
+Cada perícia é um uso específico de um atributo. O mestre diz qual usar e pode aceitar outra combinação quando fizer sentido, como Intimidação com Força.
+| Atributo | Perícias |
+| Força | Atletismo |
+| Destreza | Acrobacia, Furtividade, Prestidigitação |
+| Inteligência | Arcanismo, História, Investigação, Natureza, Religião |
+| Sabedoria | Intuição, Lidar com Animais, Medicina, Percepção, Sobrevivência |
+| Carisma | Atuação, Enganação, Intimidação, Persuasão |
+Constituição não tem perícia própria.
+# Salvaguardas ~ resistência teste de resistência save
+Você rola uma salvaguarda para escapar ou aguentar um efeito. Cada classe é proficiente em duas.
+- Quem causa o efeito define a CD. Numa magia, ela é 8 + proficiência + modificador do atributo de conjuração.
+@24 Você pode escolher falhar em uma salvaguarda sem rolar.
+# 20 e 1 naturais ~ acerto crítico falha crítica vinte um natural
+Só contam de forma especial em **jogadas de ataque** e em **salvaguardas contra a morte**.
+- 20 natural no ataque: acerta sempre e é crítico.
+- 1 natural no ataque: erra sempre.
+- Em testes de atributo e salvaguardas comuns, 20 não é sucesso automático e 1 não é falha automática. Vale o total.
+> Acerto crítico; Salvaguarda contra a morte
+# Testes passivos ~ percepção passiva
+Serve para saber se você percebe algo sem estar procurando. O valor é **10 + os modificadores do teste**.
+- Com vantagem, some 5. Com desvantagem, tire 5.
+# Testes resistidos ~ disputa contra oposto cabo de guerra
+Quando duas criaturas disputam a mesma coisa, as duas rolam e ganha o maior total.
+- Empate mantém a situação como estava.
+@24 As regras de 2024 quase não usam mais disputas: agarrar, empurrar e se esconder têm CD fixa. O mestre ainda pode pedir uma.
+# Ajudar em um teste ~ trabalho em equipe ajuda auxílio grupo
+Quem ajuda dá **vantagem** ao teste de quem lidera a tarefa, desde que a ajuda faça sentido.
+@24 Para ajudar com a ação Ajudar, você precisa ser proficiente na perícia ou ferramenta escolhida e estar perto o bastante para colaborar.
+@14 Você só pode ajudar em algo que conseguiria tentar sozinho.
+**Teste em grupo:** todos rolam. Se pelo menos metade passar, o grupo passa.
+> Ação Ajudar
+# Inspiração ~ inspiração heroica rolar de novo
+É um prêmio do mestre por boa interpretação ou uma ideia marcante. Ou você tem, ou não tem: não acumula. Você pode dar a sua a outro jogador.
+@24 Chama-se **Inspiração Heroica**. Gaste para rolar de novo qualquer dado logo depois de rolar. Você fica com o novo resultado. Se ganhar outra enquanto já tem uma, passe para alguém do grupo.
+@14 Gaste para ter **vantagem** em um ataque, salvaguarda ou teste de atributo. Decida antes de rolar.
+# Arredondamento ~ metade fração dividir
+Ao dividir, arredonde **para baixo**, mesmo que a fração seja metade ou mais. As exceções dizem isso no próprio texto.
+# Regra específica vence a geral ~ conflito exceção dúvida
+Se uma característica, magia ou item contradiz uma regra geral, vale o texto específico. Quando ainda restar dúvida, o mestre decide.
+
+## Turnos e movimento|sword
+# Ordem do combate ~ rodada turno como funciona luta
+- O mestre define onde cada um está.
+- Todos rolam iniciativa.
+- Cada um joga seu turno, do maior para o menor.
+- Quando todos jogaram, começa outra rodada na mesma ordem.
+Uma rodada representa cerca de **6 segundos**. Dez rodadas são 1 minuto.
+# Iniciativa ~ quem começa ordem destreza empate
+É um teste de Destreza feito no começo do combate. Nos empates, os jogadores decidem entre si, e o mestre decide os dos monstros.
+# Surpresa ~ surpreendido emboscada ataque surpresa
+Acontece quando alguém não percebe o perigo antes de o combate começar.
+@24 Quem é surpreendido rola a iniciativa com **desvantagem**. Não perde o turno.
+@14 Quem é surpreendido não se move nem age no primeiro turno e só pode usar reações depois que esse turno terminar.
+# O que cabe em um turno ~ ação bônus movimento o que posso fazer
+- **Uma ação.**
+- **Uma ação bônus**, se alguma característica, magia ou arma der essa opção.
+- **Movimento** até o seu deslocamento, dividido como quiser.
+- **Uma interação simples** com um objeto, como sacar a arma ou abrir uma porta.
+- Falar um pouco e gesticular, sem custo.
+Entre um turno seu e o próximo, você ainda tem **uma reação**.
+# Ação bônus ~ bonus action
+Só existe quando algo concede. Você tem no máximo uma por turno e não pode trocar a ação por uma segunda ação bônus.
+# Reação ~ resposta reaction
+É uma resposta a um gatilho, no seu turno ou no de outra pessoa. Você tem **uma por rodada** e a recupera no começo do seu turno.
+- O ataque de oportunidade é o exemplo mais comum.
+- A reação acontece logo depois do gatilho, a não ser que o texto diga outra coisa.
+> Ataque de oportunidade; Ação Preparar
+# Movimento ~ deslocamento andar dividir
+Você pode andar antes e depois da ação e entre um ataque e outro.
+- **Terreno difícil:** cada 1,5 m custa 1,5 m a mais.
+- **Escalar, nadar ou rastejar:** também custa o dobro, a não ser que você tenha o deslocamento próprio. Em terreno difícil, custa o triplo.
+- **Levantar-se:** gasta metade do seu deslocamento. Com deslocamento 0, você não se levanta.
+- Se você tem mais de um tipo de deslocamento, desconte do novo o que já andou ao trocar.
+# Terreno difícil ~ entulho lama escombros mato
+Entulho, mato fechado, neve funda, escadas íngremes e móveis são exemplos. Cada metro custa um metro extra. Vários motivos no mesmo lugar não somam.
+# Passar por outras criaturas ~ atravessar espaço inimigo aliado
+Você pode atravessar o espaço de um aliado, mas não terminar o movimento dentro dele.
+@24 Também pode passar por quem está incapacitado, por criaturas Miúdas e por quem é duas categorias maior ou menor que você. O espaço de outra criatura é terreno difícil, a não ser que ela seja Miúda ou sua aliada.
+@14 Só dá para passar por um inimigo duas categorias maior ou menor que você. O espaço de qualquer criatura, aliada ou não, é terreno difícil.
+# Tamanho e espaço ~ miúdo pequeno médio grande enorme imenso quadrado
+| Tamanho | Espaço |
+| Miúdo | 0,75 m |
+| Pequeno ou Médio | 1,5 m |
+| Grande | 3 m |
+| Enorme | 4,5 m |
+| Imenso | 6 m |
+**Espremer-se:** você passa por um lugar feito para alguém uma categoria menor.
+@14 Enquanto se espreme, cada metro custa um a mais, você tem desvantagem em ataques e salvaguardas de Destreza, e ataques contra você têm vantagem.
+# Usar objetos no combate ~ interagir sacar arma porta poção item
+A primeira interação do turno é grátis: sacar uma espada, abrir uma porta destrancada, pegar algo do chão. A segunda já custa a ação.
+@24 Ao usar a ação Atacar, você pode sacar ou guardar **uma arma a cada ataque** que fizer com ela.
+**Poção:** beber ou dar a alguém uma poção de cura é ação bônus em 2024 e ação em 2014.
+# Combate montado ~ cavalo montaria cavaleiro
+A montaria precisa aceitar e ser pelo menos uma categoria maior que você. Montar ou desmontar gasta metade do seu deslocamento.
+- **Montaria controlada:** age na sua iniciativa e só pode Disparar, Desengajar ou Esquivar.
+- **Montaria independente:** tem a própria iniciativa e faz o que quiser.
+- Se ela for movida contra a vontade ou cair, passe em uma salvaguarda de Destreza CD 10 ou caia dela.
+# Combate debaixo d'água ~ subaquático nadar mar água
+- **Corpo a corpo:** desvantagem, a não ser que você tenha deslocamento de natação ou use uma arma adequada.
+- **À distância:** erra automaticamente além do alcance normal e tem desvantagem dentro dele.
+- Quem está submerso tem resistência a dano de fogo.
+@24 Armas de dano perfurante não sofrem a desvantagem no corpo a corpo.
+@14 Adaga, azagaia, espada curta, lança e tridente não sofrem a desvantagem. À distância, bestas, redes e armas de arremesso como a azagaia também não.
+
+## Ações|bolt
+# Ação Atacar ~ attack ataque extra
+Faça um ataque com arma ou um ataque desarmado. **Ataque Extra** aumenta o número de ataques dentro desta mesma ação.
+- Você pode se mover entre os ataques.
+- Agarrar e empurrar entram no lugar de um dos ataques.
+> Jogada de ataque; Agarrar; Empurrar
+# Ação de conjurar ~ usar magia lançar magia magic action
+Conjure uma magia com tempo de conjuração de uma ação.
+@24 Chama-se ação **Usar Magia** e também ativa itens e características mágicas que pedem essa ação.
+> Uma magia por turno; Concentração
+# Ação Disparada ~ dash correr
+Você ganha movimento extra igual ao seu deslocamento neste turno, já com os modificadores. Com 9 m, anda até 18 m.
+# Ação Desengajar ~ disengage recuar fugir
+Seu movimento não provoca ataques de oportunidade até o fim do turno.
+> Ataque de oportunidade
+# Ação Esquivar ~ dodge defender
+Até o começo do seu próximo turno, ataques contra você têm desvantagem, se você vir quem ataca, e você tem vantagem em salvaguardas de Destreza.
+- O efeito acaba se você ficar incapacitado ou com deslocamento 0.
+# Ação Ajudar ~ help auxiliar aliado
+- **No ataque:** escolha um inimigo a até 1,5 m de você. O próximo ataque de um aliado contra ele, antes do seu próximo turno, tem vantagem.
+- **Em um teste:** o aliado tem vantagem no próximo teste da tarefa escolhida, feito antes do seu próximo turno.
+> Ajudar em um teste
+# Ação Esconder ~ hide furtividade escondido stealth
+@24 Teste de Destreza (Furtividade) **CD 15**. Você precisa estar muito encoberto ou atrás de cobertura de três quartos ou total, e fora da visão de qualquer inimigo.
+@24 - Se passar, fica **Invisível** enquanto escondido. Anote o total: é a CD para acharem você com Percepção.
+@24 - Acaba quando você faz um barulho maior que um sussurro, ataca, conjura uma magia com componente verbal ou é encontrado.
+@14 Teste de Destreza (Furtividade) contra a **Percepção passiva** de quem poderia notar você, ou contra a Percepção de quem procura. Não dá para se esconder de quem vê você claramente.
+@14 - Atacar ou fazer barulho revela a sua posição.
+> Atacar sem ver ou sem ser visto
+# Ação Preparar ~ ready esperar gatilho segurar ação
+Você escolhe um **gatilho** que possa perceber e o que vai fazer. Quando ele acontecer, use a **reação** para agir logo depois, ou ignore.
+- Vale até o começo do seu próximo turno.
+- Preparar o ataque dá direito a um ataque só, mesmo com Ataque Extra, porque ele acontece fora do seu turno.
+- **Magia preparada:** precisa ter tempo de uma ação. O espaço é gasto na hora, e você mantém a concentração até soltá-la. Se a concentração cair, a magia se perde.
+# Ação Procurar ~ search buscar percepção intuição
+@24 Teste de Sabedoria para notar algo: Percepção, Intuição, Medicina ou Sobrevivência, conforme o que você quer descobrir.
+@14 Teste de Sabedoria (Percepção) ou Inteligência (Investigação), como o mestre decidir.
+# Ação Estudar ~ study investigação conhecimento lembrar
+@24 Teste de Inteligência para lembrar ou deduzir algo: Arcanismo, História, Investigação, Natureza ou Religião.
+@14 Não é uma ação com nome próprio. O mestre pode pedir um teste de Inteligência, com ou sem gastar a ação.
+# Ação Influenciar ~ influence persuadir convencer intimidar social
+@24 Serve para convencer uma criatura a fazer algo. Se ela já queria, aceita; se é contra os princípios dela, recusa. Se estiver em dúvida, faça um teste com **CD 15 ou a Inteligência dela, o que for maior**. Se falhar, espere 24 horas para tentar de novo do mesmo jeito.
+@14 Não existe como ação. Use a conversa e, se o mestre pedir, um teste de Carisma.
+> Interação social
+# Usar um objeto ~ utilize utilizar item kit
+Use a ação quando o objeto exige atenção ou quando já gastou a interação grátis do turno.
+@24 Chama-se ação **Utilizar**.
+> Usar objetos no combate
+# Improvisar uma ação ~ outra coisa criatividade ideia
+Você pode tentar qualquer coisa: derrubar um lustre, jogar areia nos olhos, bloquear a porta. Descreva, e o mestre diz o teste.
+
+## Ataques|target
+# Jogada de ataque ~ acertar ca bônus de ataque
+Role **1d20 + modificador do atributo + proficiência** e compare com a CA do alvo. Se igualar ou passar, acerta.
+- **Corpo a corpo:** Força.
+- **À distância:** Destreza.
+- **Armas com Acuidade:** você escolhe Força ou Destreza, e usa a mesma no dano.
+- **Ataque mágico:** o atributo de conjuração.
+# Alcance dos ataques ~ distância longo normal
+- **Corpo a corpo:** 1,5 m. Armas com a propriedade Alcance chegam a 3 m.
+- **À distância:** o primeiro número é o alcance normal. Entre ele e o segundo, o ataque tem desvantagem. Além do segundo, não dá para atacar.
+- **Inimigo colado:** ataque à distância tem desvantagem se um inimigo que vê você e não está incapacitado estiver a até 1,5 m.
+# Cobertura ~ meia cobertura três quartos total parede
+Vale a melhor cobertura entre você e quem ataca. Ela não soma.
+| Cobertura | Efeito |
+| Meia | +2 na CA e em salvaguardas de Destreza |
+| Três quartos | +5 na CA e em salvaguardas de Destreza |
+| Total | Não pode ser alvo direto |
+Outra criatura no caminho dá meia cobertura.
+# Acerto crítico ~ 20 natural dobro dados dano
+Com um 20 natural no ataque, role **todos os dados de dano do ataque duas vezes** e some os modificadores uma vez só.
+- Dados extras do mesmo ataque, como Ataque Furtivo, também dobram.
+- Algumas características aumentam a faixa, como 19 ou 20.
+# Ataque de oportunidade ~ ao afastar sair do alcance reação
+Quando um inimigo que você vê **sai do seu alcance**, use a reação para fazer um ataque corpo a corpo contra ele, logo antes de ele sair.
+- Não acontece se ele usou Desengajar, se teleportou ou se foi movido sem usar o próprio movimento.
+- Andar em volta de você sem sair do alcance não provoca.
+# Atacar sem ver ou sem ser visto ~ invisível escuro cego alvo oculto
+- Atacar alguém que você **não vê** tem desvantagem. Se você errar o lugar, erra o ataque.
+- Atacar quem **não vê você** tem vantagem.
+- Se você estava escondido, atacar revela sua posição, acertando ou errando.
+> Ação Esconder; Invisível; Visão e luz
+# Ataque desarmado ~ soco chute punho
+@24 Escolha uma opção: **dano** de 1 + modificador de Força, **agarrar** ou **empurrar**. O bônus de ataque usa Força e proficiência.
+@14 Causa 1 + modificador de Força de dano contundente. Todos são proficientes.
+> Agarrar; Empurrar
+# Agarrar ~ grapple segurar prender escapar
+O alvo pode ser no máximo uma categoria maior que você, e você precisa de uma mão livre.
+@24 O alvo faz salvaguarda de **Força ou Destreza**, à escolha dele, contra CD **8 + seu modificador de Força + proficiência**. Se falhar, fica Agarrado. Para escapar, ele usa a ação e testa Atletismo ou Acrobacia contra a mesma CD.
+@14 Teste seu de Força (**Atletismo**) contra Atletismo ou Acrobacia do alvo, à escolha dele. Para escapar, ele usa a ação e repete a disputa.
+- **Arrastar:** cada metro custa um a mais, a não ser que o alvo seja Miúdo ou duas categorias menor que você.
+- Termina se você ficar incapacitado ou se algo afastar o alvo do seu alcance.
+> Agarrado
+# Empurrar ~ shove derrubar jogar no chão
+O alvo pode ser no máximo uma categoria maior que você. Se vencer, escolha: empurrar 1,5 m ou deixar Caído.
+@24 O alvo faz salvaguarda de **Força ou Destreza** contra CD **8 + seu modificador de Força + proficiência**.
+@14 Teste seu de Força (**Atletismo**) contra Atletismo ou Acrobacia do alvo.
+# Lutar com duas armas ~ duas armas leve mão secundária
+@24 Ao atacar com uma arma **Leve**, você pode usar a ação bônus para um ataque com **outra arma Leve**. Não some o modificador de atributo ao dano desse ataque, a não ser que seja negativo.
+@24 - Com a maestria **Talho**, esse ataque extra entra na própria ação Atacar.
+@14 Ao atacar com uma arma corpo a corpo **Leve** em uma mão, você pode usar a ação bônus para atacar com outra arma corpo a corpo Leve na outra mão. Não some o modificador positivo ao dano.
+# Propriedades das armas ~ leve pesada acuidade alcance versátil arremesso munição recarga duas mãos
+- **Acuidade:** use Força ou Destreza.
+- **Alcance:** chega 1,5 m mais longe.
+- **Arremesso:** pode ser jogada, com o mesmo atributo do corpo a corpo.
+- **Duas mãos:** exige as duas para atacar.
+- **Leve:** serve para lutar com duas armas.
+- **Munição:** cada disparo gasta uma. Depois da luta, você recupera metade procurando por 1 minuto.
+- **Recarga:** um disparo só por ação, ação bônus ou reação.
+- **Versátil:** com as duas mãos, usa o dado entre parênteses.
+@24 - **Pesada:** desvantagem se você tiver menos de 13 em Força (corpo a corpo) ou em Destreza (à distância).
+@14 - **Pesada:** criaturas Pequenas têm desvantagem ao atacar com ela.
+# Maestria em armas ~ mastery derrubar lentidão empurrão talho trespassar raspão afligir enfraquecer
+@24 Algumas classes destravam o efeito especial de certas armas. Você troca a lista ao terminar um descanso longo.
+@24 | Efeito | O que faz |
+@24 | Talho (Nick) | O ataque extra da arma Leve entra na ação Atacar, uma vez por turno |
+@24 | Trespassar (Cleave) | Ao acertar, ataca outra criatura a até 1,5 m da primeira, uma vez por turno |
+@24 | Raspão (Graze) | Ao errar, ainda causa dano igual ao modificador |
+@24 | Empurrão (Push) | Empurra até 3 m alguém Grande ou menor |
+@24 | Enfraquecer (Sap) | O alvo tem desvantagem no próximo ataque |
+@24 | Lentidão (Slow) | Tira 3 m do deslocamento do alvo |
+@24 | Derrubar (Topple) | Salvaguarda de Constituição ou cai |
+@24 | Afligir (Vex) | Você tem vantagem no próximo ataque contra o alvo |
+@14 Não existe nas regras de 2014.
+# Armas improvisadas ~ garrafa cadeira objeto
+Um objeto qualquer causa **1d4** e, se jogado, tem alcance 6/18 m. Se parecer com uma arma de verdade, o mestre pode tratá-lo como ela.
+- Em geral você não soma proficiência.
+# Armadura e escudo ~ ca vestir tirar treino proficiência
+| Tipo | CA | Vestir | Tirar |
+| Leve | base + Des | 1 min | 1 min |
+| Média | base + Des (máx. +2) | 5 min | 1 min |
+| Pesada | base | 10 min | 5 min |
+| Escudo | +2 | 1 ação | 1 ação |
+- **Sem treino:** desvantagem em testes, salvaguardas e ataques de Força e Destreza, e você não conjura.
+- **Força mínima:** sem ela, a armadura pesada tira 3 m do deslocamento.
+- Só um escudo conta por vez.
+# Flanquear ~ flanco cercar lados opostos
+Regra **opcional** do livro do mestre de 2014. Se você e um aliado estiverem em lados opostos de um inimigo, os dois têm vantagem nos ataques corpo a corpo contra ele. Combine com a mesa antes de usar.
+
+## Dano, cura e morte|heart
+# Rolar dano ~ dado de dano modificador
+Role os dados da arma ou magia e some o modificador do atributo do ataque. Magias só somam o modificador quando o texto manda.
+- Se uma magia atinge vários alvos ao mesmo tempo, role o dano uma vez para todos.
+# Resistência, vulnerabilidade e imunidade ~ metade dobro dano resistente
+- **Resistência:** metade do dano, arredondado para baixo.
+- **Vulnerabilidade:** o dobro do dano.
+- **Imunidade:** nenhum dano.
+Primeiro entram bônus e reduções, depois a resistência e por último a vulnerabilidade. Duas resistências ao mesmo tipo contam como uma.
+# Tipos de dano ~ ácido fogo frio raio trovão necrótico radiante psíquico força veneno cortante
+- **Físicos:** contundente, cortante, perfurante.
+- **Elementais:** ácido, frio, fogo, elétrico, trovejante, veneno.
+- **Mágicos:** energia, necrótico, psíquico, radiante.
+O tipo não tem efeito próprio. Ele importa para resistências e para textos que o citam.
+# Pontos de Vida ~ pv máximo sangrando
+Medem o quanto você aguenta. Perder PV não muda nada até chegar a 0, e a cura nunca passa do máximo.
+@24 Com metade dos PV ou menos, a criatura está **Sangrando**. Sozinho isso não faz nada, mas alguns efeitos dependem disso.
+# Pontos de Vida temporários ~ pv temp
+Ficam por cima dos PV normais e são perdidos primeiro.
+- Não somam: se ganhar outros, escolha qual valor manter.
+- Não são cura. Com 0 PV, eles não acordam você.
+- Duram até acabar ou até o descanso longo.
+# Cair a 0 PV ~ inconsciente caído morrendo
+Se o dano que sobrar for igual ou maior que o seu máximo de PV, você **morre na hora**. Senão, fica **Inconsciente** e começa a fazer salvaguardas contra a morte.
+- Qualquer cura acorda você.
+- Monstros comuns costumam morrer direto ao chegar a 0.
+> Salvaguarda contra a morte; Inconsciente
+# Salvaguarda contra a morte ~ death save morrendo sucessos falhas
+No começo do seu turno com 0 PV, role 1d20, sem modificadores.
+- **10 ou mais:** um sucesso. Com três, você fica estável.
+- **9 ou menos:** uma falha. Com três, você morre.
+- **20:** você volta com 1 PV.
+- **1:** conta como duas falhas.
+- **Sofrer dano:** uma falha, ou duas se for crítico. Se o dano for igual ou maior que o seu máximo, você morre.
+Sucessos e falhas zeram quando você recupera PV ou fica estável.
+# Estabilizar alguém ~ medicina primeiros socorros kit de curandeiro
+Use a ação e passe em um teste de Sabedoria (Medicina) **CD 10**. Com um kit de curandeiro, não precisa rolar.
+- Quem está estável não faz mais salvaguardas, mas continua inconsciente com 0 PV.
+- Sem ajuda, recupera 1 PV depois de 1d4 horas.
+# Nocautear sem matar ~ poupar não letal desacordar
+Se um ataque **corpo a corpo** levaria o alvo a 0 PV, você pode escolher não matar.
+@24 Ele fica com 1 PV e Inconsciente, e começa um descanso curto. Acorda ao fim dele, ao recuperar PV ou se alguém passar em Medicina CD 10 usando a ação.
+@14 Ele fica Inconsciente e estável, com 0 PV.
+# Voltar da morte ~ reviver ressuscitar revivificar
+Magias trazem alguém de volta, cada uma com prazo e custo próprios.
+| Magia | Círculo | Prazo |
+| Revivificar | 3º | 1 minuto |
+| Reviver os Mortos | 5º | 10 dias |
+| Ressurreição | 7º | 100 anos |
+| Ressurreição Verdadeira | 9º | 200 anos |
+A alma precisa querer voltar. Morte por idade avançada não tem volta.
+
+## Condições|mask
+# Agarrado ~ grappled preso segurado
+- Deslocamento 0, sem bônus.
+@24 - Desvantagem em ataques contra qualquer um que não seja quem segura você.
+- Termina se quem segura ficar incapacitado ou se você for tirado do alcance dele.
+> Agarrar
+# Amedrontado ~ frightened medo assustado
+- Desvantagem em testes de atributo e ataques enquanto vir a fonte do medo.
+- Não pode se aproximar dela por vontade própria.
+# Atordoado ~ stunned
+- Incapacitado.
+- Falha automaticamente em salvaguardas de Força e Destreza.
+- Ataques contra você têm vantagem.
+@14 - Não pode se mover e só fala com dificuldade.
+> Incapacitado
+# Caído ~ prone derrubado chão levantar
+- Só se move rastejando, ou gasta metade do deslocamento para levantar.
+- Desvantagem nos próprios ataques.
+- Ataques contra você têm vantagem se quem ataca estiver a até 1,5 m. De mais longe, têm desvantagem.
+# Cego ~ blinded cegueira
+- Não enxerga e falha em testes que dependam da visão.
+- Ataques contra você têm vantagem, e os seus têm desvantagem.
+# Contido ~ restrained preso teia rede
+- Deslocamento 0.
+- Ataques contra você têm vantagem, e os seus têm desvantagem.
+- Desvantagem em salvaguardas de Destreza.
+# Enfeitiçado ~ charmed encantado
+- Não pode atacar quem enfeitiçou nem mirar nele efeitos que causem dano.
+- Essa criatura tem vantagem em testes sociais com você.
+# Envenenado ~ poisoned veneno
+- Desvantagem em ataques e testes de atributo. Salvaguardas não são afetadas.
+# Exaustão ~ exhaustion cansaço níveis
+Vai de 1 a 6 níveis e acumula. No 6º, você morre. Um descanso longo tira um nível.
+@24 Cada nível tira **2 de todos os testes de d20** e **1,5 m do deslocamento**.
+@14 Os efeitos se somam conforme o nível:
+@14 | Nível | Efeito |
+@14 | 1 | Desvantagem em testes de atributo |
+@14 | 2 | Deslocamento pela metade |
+@14 | 3 | Desvantagem em ataques e salvaguardas |
+@14 | 4 | PV máximos pela metade |
+@14 | 5 | Deslocamento 0 |
+@14 | 6 | Morte |
+# Incapacitado ~ incapacitated sem ação
+- Não pode usar ações nem reações.
+@24 - Também perde ações bônus, a concentração e a fala. Se rolar iniciativa assim, tem desvantagem.
+@14 - Perde a concentração. Ainda pode se mover, se nada mais impedir.
+# Inconsciente ~ unconscious desmaiado dormindo sono
+- Incapacitado e Caído. Larga o que segurava e não percebe nada em volta.
+- Deslocamento 0.
+- Falha automaticamente em salvaguardas de Força e Destreza.
+- Ataques contra você têm vantagem, e quem acerta a até 1,5 m causa **crítico**.
+# Invisível ~ invisible
+- Não pode ser visto sem ajuda de magia ou sentido especial.
+- Ataques contra você têm desvantagem, e os seus têm vantagem. Isso não vale contra quem consegue ver você.
+@24 - Vantagem na iniciativa.
+- Invisível não é silencioso: ainda podem ouvir ou achar seu rastro.
+> Ação Esconder
+# Paralisado ~ paralyzed paralisia
+- Incapacitado, sem se mover nem falar.
+- Falha automaticamente em salvaguardas de Força e Destreza.
+- Ataques contra você têm vantagem, e quem acerta a até 1,5 m causa **crítico**.
+# Petrificado ~ petrified pedra estátua
+- Vira pedra, com tudo o que carrega. Pesa dez vezes mais e não envelhece.
+- Incapacitado e sem se mover.
+- Falha automaticamente em salvaguardas de Força e Destreza, e ataques contra você têm vantagem.
+- Resistência a todo dano e imunidade a ser envenenado.
+# Surdo ~ deafened surdez
+- Não ouve e falha em testes que dependam da audição.
+
+## Magia|wand
+# Espaços de magia ~ slots círculos gastar
+Conjurar uma magia de 1º círculo ou mais gasta um espaço do mesmo círculo ou de um maior. Eles voltam no descanso longo. Os do bruxo voltam também no curto.
+- **Truques** não gastam nada e ficam mais fortes com o nível total do personagem.
+- **Círculo da magia não é nível do personagem:** o 3º círculo chega por volta do nível 5.
+# Espaços por nível de conjurador ~ tabela slots mago clérigo druida bardo feiticeiro
+Vale para bardo, clérigo, druida, feiticeiro e mago, e para o total de um multiclasse.
+| Nível | 1º | 2º | 3º | 4º | 5º | 6º | 7º | 8º | 9º |
+| 1 | 2 | | | | | | | | |
+| 2 | 3 | | | | | | | | |
+| 3 | 4 | 2 | | | | | | | |
+| 4 | 4 | 3 | | | | | | | |
+| 5 | 4 | 3 | 2 | | | | | | |
+| 6 | 4 | 3 | 3 | | | | | | |
+| 7 | 4 | 3 | 3 | 1 | | | | | |
+| 8 | 4 | 3 | 3 | 2 | | | | | |
+| 9 | 4 | 3 | 3 | 3 | 1 | | | | |
+| 10 | 4 | 3 | 3 | 3 | 2 | | | | |
+| 11–12 | 4 | 3 | 3 | 3 | 2 | 1 | | | |
+| 13–14 | 4 | 3 | 3 | 3 | 2 | 1 | 1 | | |
+| 15–16 | 4 | 3 | 3 | 3 | 2 | 1 | 1 | 1 | |
+| 17 | 4 | 3 | 3 | 3 | 2 | 1 | 1 | 1 | 1 |
+| 18 | 4 | 3 | 3 | 3 | 3 | 1 | 1 | 1 | 1 |
+| 19 | 4 | 3 | 3 | 3 | 3 | 2 | 1 | 1 | 1 |
+| 20 | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1 |
+# Conjurar em círculo maior ~ upcast aumentar magia
+Use um espaço maior e a magia conta como sendo daquele círculo. Se o texto disser o que melhora, ela melhora.
+# Uma magia por turno ~ ação bônus magia duas magias
+@24 Você só pode gastar **um espaço de magia por turno** para conjurar. Um truque, uma magia de item ou uma característica que não gaste espaço não entram na conta.
+@14 Se você conjurar uma magia com a **ação bônus**, a única outra magia que pode conjurar no turno é um truque com tempo de uma ação.
+# CD e ataque de magia ~ atributo de conjuração dificuldade bônus
+- **CD da salvaguarda:** 8 + proficiência + modificador do atributo de conjuração.
+- **Ataque mágico:** proficiência + modificador do atributo de conjuração.
+| Atributo | Classes |
+| Inteligência | Mago, Artífice |
+| Sabedoria | Clérigo, Druida, Patrulheiro |
+| Carisma | Bardo, Bruxo, Feiticeiro, Paladino |
+# Componentes ~ verbal somático material foco
+- **V (verbal):** você fala em voz normal. Amordaçado ou em silêncio mágico, não conjura.
+- **S (somático):** você precisa de uma mão livre para os gestos.
+- **M (material):** use o item, uma bolsa de componentes ou um foco. Se o item tem **preço** ou é **consumido**, precisa ser ele mesmo.
+A mão que segura o material ou o foco também faz os gestos.
+# Concentração ~ manter magia quebrar perder
+Você mantém só **uma** magia de concentração por vez. Começar outra encerra a primeira.
+- **Ao sofrer dano:** salvaguarda de Constituição, CD 10 ou metade do dano, o que for maior. Uma para cada fonte.
+@24 - Essa CD nunca passa de 30.
+- Cai se você ficar incapacitado ou morrer.
+- Você pode encerrar quando quiser, sem ação. Andar e atacar não atrapalham.
+# Rituais ~ ritual sem gastar espaço
+Uma magia com a marca de ritual pode ser conjurada com **10 minutos a mais** e sem gastar espaço. Não pode ser feita em círculo maior.
+@24 Quem tem a magia preparada já pode fazê-la como ritual.
+@14 É preciso ter uma característica que permita, como a do mago, do clérigo, do druida ou do bardo.
+# Tempo de conjuração longo ~ minutos horas conjurar demorado
+Se a magia leva 1 minuto ou mais, gaste a ação em cada turno e mantenha a concentração até terminar. Se for interrompido, a magia falha, mas o espaço não é gasto.
+# Áreas de efeito ~ cone cubo esfera linha cilindro emanação raio
+- **Cone:** a largura em cada ponto é igual à distância até a origem.
+- **Cubo:** a origem fica em uma das faces.
+- **Cilindro e esfera:** crescem a partir do centro.
+- **Linha:** reta, com comprimento e largura definidos.
+@24 - **Emanação:** sai de uma criatura ou objeto em todas as direções e anda junto com ele.
+Cobertura total entre a origem e o alvo bloqueia o efeito.
+# Alvos e linha até o alvo ~ ver alvo parede caminho livre
+Você precisa de um caminho livre até o alvo: se ele tiver cobertura total, não dá. Muitas magias também pedem que você veja o alvo. Leia o texto.
+# Efeitos que se somam ~ acumular mesma magia bênção
+Duas cópias da **mesma magia** não somam: vale a mais forte, ou a mais recente se forem iguais. Magias diferentes somam normalmente.
+# Preparar e aprender magias ~ trocar magias lista conhecidas
+- Toda classe tem uma lista própria e um limite de magias.
+- A magia precisa ser de um círculo para o qual você tem espaço.
+@24 Todas as classes usam magias preparadas. Clérigo, druida e mago trocam a lista inteira no descanso longo; as outras trocam uma ao subir de nível, e o paladino e o patrulheiro, uma a cada descanso longo.
+@14 Clérigo, druida, mago e paladino preparam todo dia. Bardo, bruxo, feiticeiro e patrulheiro têm magias conhecidas e trocam uma ao subir de nível.
+# Conjurar de armadura ~ mago armadura treino
+Você só conjura usando armadura se tiver treino nela. Não existe chance de falha além disso.
+# Contramágica ~ counterspell cancelar magia
+É uma reação a alguém conjurando a até 18 m que você veja.
+@24 O conjurador faz salvaguarda de Constituição. Se falhar, a magia não acontece e ele não perde o espaço.
+@14 Cancela direto uma magia de círculo igual ou menor ao do espaço usado. Para círculos maiores, faça um teste do seu atributo de conjuração com CD 10 + círculo da magia.
+
+## Descanso e aventura|map
+# Descanso curto ~ short rest dado de vida recuperar
+Pelo menos **1 hora** parado, comendo, lendo ou cuidando de ferimentos.
+- Gaste quantos Dados de Vida quiser. Para cada um, role e some o modificador de Constituição: é o que você cura.
+- Algumas características voltam aqui.
+- Combate interrompe.
+# Descanso longo ~ long rest dormir oito horas noite
+Pelo menos **8 horas**, com 6 de sono e no máximo 2 de atividade leve.
+- Recupera todos os PV, os espaços de magia e a maioria das características.
+- Tira um nível de exaustão.
+- Você precisa ter pelo menos 1 PV para começar.
+@24 - Recupera **todos** os Dados de Vida gastos.
+@24 - Depois de um, espere 16 horas para começar outro.
+@24 - Rolar iniciativa, sofrer dano, conjurar algo que não seja truque ou fazer 1 hora de esforço interrompe. Você pode continuar, com 1 hora a mais por interrupção.
+@14 - Recupera **metade** do total de Dados de Vida, no mínimo um.
+@14 - Só um a cada 24 horas.
+@14 - Só 1 hora ou mais de atividade pesada, como lutar ou marchar, quebra o descanso.
+# Visão e luz ~ escuridão penumbra encoberto enxergar
+- **Luz plena:** normal.
+- **Penumbra:** levemente encoberto. Desvantagem em Percepção que dependa da visão.
+- **Escuridão, neblina densa, folhagem fechada:** muito encoberto. Você conta como Cego ao tentar ver algo lá dentro.
+| Fonte | Luz plena | Penumbra |
+| Vela | 1,5 m | +1,5 m |
+| Tocha | 6 m | +6 m |
+| Lampião | 4,5 m | +9 m |
+| Lanterna coberta | 9 m | +9 m |
+# Sentidos especiais ~ visão no escuro visão às cegas sentido sísmico visão verdadeira
+- **Visão no escuro:** enxerga na penumbra como luz plena e na escuridão como penumbra, em tons de cinza.
+- **Visão às cegas:** percebe ao redor sem depender dos olhos.
+- **Sentido sísmico:** percebe o que toca o mesmo chão.
+- **Visão verdadeira:** vê na escuridão, o invisível, ilusões e formas reais.
+# Queda ~ cair dano de queda altura
+**1d6** de dano contundente a cada 3 m, até 20d6. Você termina Caído, a não ser que escape do dano.
+- Quem voa cai se ficar Caído, com deslocamento 0 ou incapacitado, a não ser que possa pairar.
+# Saltar ~ pulo salto altura distância
+- **Em distância:** 30 cm por ponto de Força, com 3 m de corrida antes. Parado, metade.
+- **Em altura:** 90 cm + 30 cm por ponto do modificador de Força, com corrida. Parado, metade.
+- Cada metro do salto gasta um metro de movimento.
+# Prender a respiração ~ sufocar afogar ar
+Você aguenta **1 + modificador de Constituição** minutos, no mínimo 30 segundos.
+@24 Sem ar depois disso, ganha 1 nível de exaustão no fim de cada turno. Ao voltar a respirar, perde todos os níveis ganhos assim.
+@14 Depois disso, aguenta um número de rodadas igual ao modificador de Constituição, no mínimo 1. Então cai a 0 PV.
+# Comida e água ~ fome sede ração
+Um personagem Médio precisa por dia de cerca de **0,5 kg de comida** e **4 litros de água**, ou o dobro de água no calor.
+@24 - **Menos da metade da comida:** salvaguarda de Constituição CD 10 ou 1 nível de exaustão. Depois de 5 dias sem comer, o nível vem direto.
+@24 - **Menos da metade da água:** 1 nível de exaustão no fim do dia.
+@14 - **Sem comida:** aguenta 3 + modificador de Constituição dias. Depois, 1 nível de exaustão por dia.
+@14 - **Só metade da água:** salvaguarda de Constituição CD 15 ou 1 nível de exaustão. Com menos que isso, o nível vem direto.
+# Quanto você carrega ~ carga peso capacidade força
+- **Carregar:** Força × 7,5 kg.
+- **Empurrar, arrastar ou erguer:** o dobro disso. Acima do que você carrega, o deslocamento cai para 1,5 m.
+- Cada tamanho acima de Médio dobra os valores. Miúdo usa metade.
+# Viagem ~ ritmo marcha distância dia
+| Ritmo | Por hora | Por dia |
+| Rápido | 6 km | 45 km |
+| Normal | 4,5 km | 36 km |
+| Lento | 3 km | 27 km |
+@24 - **Rápido:** desvantagem em Percepção, Sobrevivência e Furtividade.
+@24 - **Normal:** desvantagem em Furtividade.
+@24 - **Lento:** vantagem em Percepção e Sobrevivência.
+@14 - **Rápido:** -5 na Percepção passiva.
+@14 - **Lento:** permite viajar furtivamente.
+**Mais de 8 horas:** no fim de cada hora extra, salvaguarda de Constituição CD 10 + 1 por hora extra, ou 1 nível de exaustão.
+# Quebrar objetos ~ porta parede ca pv objeto
+| Material | CA |
+| Tecido, papel, corda | 11 |
+| Vidro, cristal, gelo | 13 |
+| Madeira, osso | 15 |
+| Pedra | 17 |
+| Ferro, aço | 19 |
+| Mitral | 21 |
+| Adamante | 23 |
+| Tamanho | Frágil | Resistente |
+| Miúdo (garrafa, fechadura) | 2 PV | 5 PV |
+| Pequeno (baú, alaúde) | 3 PV | 10 PV |
+| Médio (barril, lustre) | 4 PV | 18 PV |
+| Grande (carroça, mesa longa) | 5 PV | 27 PV |
+Objetos são imunes a veneno e dano psíquico. O mestre pode dar resistência ou vulnerabilidade conforme o material.
+# Armadilhas ~ desarmar detectar trap
+- **Achar:** Percepção para notar, Investigação para entender como funciona.
+- **Desarmar:** em geral Destreza com ferramentas de ladrão.
+- Se disparar, ela faz um ataque ou pede uma salvaguarda.
+O mestre define as CDs. Descreva o que você examina: às vezes nem precisa rolar.
+# Interação social ~ atitude amistoso hostil indiferente conversa
+A atitude de quem ouve muda o resultado.
+- **Amistoso:** ajuda se não houver grande risco.
+- **Indiferente:** ajuda se tiver algo a ganhar.
+- **Hostil:** atrapalha, e só ajuda se convier muito.
+@24 Você tem vantagem para influenciar quem é amistoso e desvantagem com quem é hostil.
+> Ação Influenciar
+
+## Personagem|user
+# Experiência e níveis ~ xp subir de nível tabela marcos
+| Nível | XP | Nível | XP |
+| 1 | 0 | 11 | 85.000 |
+| 2 | 300 | 12 | 100.000 |
+| 3 | 900 | 13 | 120.000 |
+| 4 | 2.700 | 14 | 140.000 |
+| 5 | 6.500 | 15 | 165.000 |
+| 6 | 14.000 | 16 | 195.000 |
+| 7 | 23.000 | 17 | 225.000 |
+| 8 | 34.000 | 18 | 265.000 |
+| 9 | 48.000 | 19 | 305.000 |
+| 10 | 64.000 | 20 | 355.000 |
+Muitas mesas sobem de nível por **marcos** da história, sem contar XP.
+# Pontos de Vida ao subir de nível ~ dado de vida média rolar pv
+Role o dado de vida da classe ou use a média e some o modificador de Constituição. O mínimo é 1 por nível.
+| Dado | Média | Classes |
+| d6 | 4 | Feiticeiro, Mago |
+| d8 | 5 | Artífice, Bardo, Bruxo, Clérigo, Druida, Ladino, Monge |
+| d10 | 6 | Guerreiro, Paladino, Patrulheiro |
+| d12 | 7 | Bárbaro |
+Se o modificador de Constituição aumentar, você ganha 1 PV para cada nível que já tem.
+# Multiclasse ~ duas classes pré-requisito 13
+Ao subir de nível, você pode pegar um nível de outra classe. Precisa ter **13 no atributo principal** das classes envolvidas.
+| Classe | Precisa de 13 em |
+| Bárbaro | Força |
+| Bardo, Bruxo, Feiticeiro | Carisma |
+| Clérigo, Druida | Sabedoria |
+| Guerreiro | Força ou Destreza |
+| Ladino | Destreza |
+| Mago, Artífice | Inteligência |
+| Monge, Patrulheiro | Destreza e Sabedoria |
+| Paladino | Força e Carisma |
+- Você não ganha as salvaguardas da nova classe, só parte das proficiências.
+- **Ataque Extra** de classes diferentes não soma.
+- A proficiência usa o nível total.
+> Conjurador multiclasse
+# Conjurador multiclasse ~ slots somar níveis
+Some seus níveis e use a tabela de espaços por nível de conjurador.
+- **Inteiro:** bardo, clérigo, druida, feiticeiro e mago.
+- **Um terço, para baixo:** cavaleiro arcano e trapaceiro arcano.
+@24 - **Metade, para cima:** artífice, paladino e patrulheiro.
+@14 - **Metade, para baixo:** paladino e patrulheiro. O artífice arredonda para cima.
+O bruxo fica à parte: os espaços de pacto dele não entram na soma, mas servem para as outras magias. As magias que você prepara seguem o nível de cada classe, não o total.
+> Espaços por nível de conjurador
+# Aumento de atributo e talentos ~ asi feat nível 4
+Na maioria das classes, vem nos níveis 4, 8, 12, 16 e 19. Guerreiro e ladino ganham extras.
+- +2 em um atributo, ou +1 em dois, até o máximo de 20.
+- Ou um talento no lugar.
+@24 O aumento é ele mesmo um talento. No nível 19, o ganho é uma Dádiva Épica.
+@14 Talentos são regra opcional.
+# Sintonização ~ attunement item mágico sintonizar
+Alguns itens mágicos só funcionam por completo depois de um **descanso curto** dedicado a eles.
+- No máximo **3 itens** sintonizados ao mesmo tempo, e nunca duas cópias do mesmo item.
+- Acaba se você morrer, ficar a mais de 30 m do item por 24 horas, deixar de cumprir o requisito ou decidir encerrar em outro descanso curto.
+# Identificar itens mágicos ~ identificar descobrir item
+A magia **Identificar** revela tudo. Sem ela, passe um descanso curto examinando o item. Provar um gole já diz o que uma poção faz. Maldições quase nunca aparecem.
+# Moedas ~ dinheiro ouro prata cobre conversão po pp pc
+| Moeda | Vale em PO |
+| Cobre (PC) | 0,01 |
+| Prata (PP) | 0,1 |
+| Electro (PE) | 0,5 |
+| Ouro (PO) | 1 |
+| Platina (PL) | 10 |
+Cinquenta moedas pesam cerca de meio quilo. Equipamento usado costuma ser vendido pela metade do preço.
+# Resumo das classes ~ qual classe escolher papel
+| Classe | Em uma frase |
+| Artífice | Cria itens e usa magia como ciência |
+| Bárbaro | Aguenta muito e bate forte em fúria |
+| Bardo | Inspira o grupo e faz um pouco de tudo |
+| Bruxo | Poucos espaços que voltam rápido, e um pacto |
+| Clérigo | Cura, protege e pune em nome de um deus |
+| Druida | Natureza, controle do campo e formas animais |
+| Feiticeiro | Magia inata, dobrada por metamagia |
+| Guerreiro | Mais ataques e domínio das armas |
+| Ladino | Um golpe preciso e muitas perícias |
+| Mago | A maior lista de magias do jogo |
+| Monge | Rápido, desarmado e cheio de truques |
+| Paladino | Golpes divinos e proteção ao redor |
+| Patrulheiro | Caçador à distância com magia da natureza |`;
+</script>
 <script>/* yan.js */
 /* Forja de Fichas — homebrew do Yan: Lâmina Wuju (Guerreiro, D&D 2024), versão revisada 5.
    Níveis já no formato 2024. Usos: 'tab:3=4,7=5,10=6' = valor por nível. Rolagens: {2lvl} = 2 × nível na classe. */
@@ -5402,7 +6076,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.19-z';let lgModo='entrar';
+const APP_VER='2026.12.20-a';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -6259,6 +6933,7 @@ function sesListaEm(el){const topo=`<section class="sum"><div><h1>Sessões</h1><
 function sesVaiLista(){if(location.hash==='#sessoes')renderSessoes();else location.hash='sessoes'}
 function renderSessao(soft){const el=$('#v-sessao');if(view==='sessoes'){if(!soft)renderSessoes();return}
  if(soft&&SES&&$('#mapa')){mpToksRender();return}
+ if(soft&&SES&&sesAba==='regras'&&$('#v-sessao .alm'))return;
  if(soft&&SES&&($('#sesFeed')||$('#sesImgs'))){if($('#sesFeed')){$('#sesFeed').innerHTML=sesFeedHTML();$('#sesMesa').innerHTML=sesMesaHTML();if($('#sesRg'))$('#sesRg').innerHTML=rgHTML()}if($('#sesImgs'))$('#sesImgs').innerHTML=imgGradeHTML();return}
  const topo=`<div class="row" style="margin:18px 0 8px;align-items:center;gap:10px"><a class="btn sm ghost" href="#sessoes">← Sessões</a><h2 style="margin:0">Sessão</h2></div>`;
  if(!SES||!SB||!SBuser){$('#v-sessoes').innerHTML='';sesListaEm(el);return}
@@ -6268,14 +6943,40 @@ function renderSessao(soft){const el=$('#v-sessao');if(view==='sessoes'){if(!sof
  const compacto=sesAba==='mapa'&&!MP.topoAb;
  el.innerHTML=(compacto?'':topo)+(compacto?`<div class="card sescomp"><a class="btn sm ghost" href="#sessoes" aria-label="Voltar para as sessões" title="Voltar para as sessões" style="padding:0 10px">←</a><div style="min-width:0;flex:1"><div class="sn">${esc(SES.nome)}</div><div class="sc">Código <b>${esc(SES.id)}</b><span>${meuNome?' · '+esc(meuNome):''}${SES.souMestre?' · mestre':''}</span></div></div><button class="btn sm pri" data-a="sescopia" title="Copiar convite" aria-label="Copiar convite">🔗<span class="frx"> Convite</span></button><button class="btn sm ghost" data-a="sessair" title="Fecha a mesa nesta tela. Você continua membro.">Sair</button>${ddM}<button class="btn sm ghost" data-a="sestopo" aria-label="Mostrar detalhes da mesa" title="Mostrar detalhes (trocar personagem)">▾</button></div>`:`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código: <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre?' · você é o mestre':''}</p></div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button><button class="btn sm ghost" data-a="sessair" title="Fecha a mesa nesta tela. Você continua membro e volta pela lista de sessões.">Sair</button>${ddM}${sesAba==='mapa'?'<button class="btn sm ghost" data-a="sestopo" aria-label="Recolher" title="Recolher">▴</button>':''}</div></div>
   <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label><select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>${minhas.map(f=>`<option value="${esc(f.id)}"${f.id===eu.ficha_id?' selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div></div></div>`)+`
- <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px"><button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${sesAba==='mesa'}" class="${sesAba==='mesa'?'on':''}">Mesa</button><button role="tab" data-a="sesaba" data-v="mapa" aria-selected="${sesAba==='mapa'}" class="${sesAba==='mapa'?'on':''}">Mapa</button><button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${sesAba==='imagens'}" class="${sesAba==='imagens'?'on':''}">Imagens${sesImgNovas?` <span class="badge">${sesImgNovas}</span>`:''}</button></div>
- ${sesAba==='imagens'?imgAbaHTML():sesAba==='mapa'?mapaAbaHTML():`<div id="sesRg">${rgHTML()}</div><h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
+ <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px"><button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${sesAba==='mesa'}" class="${sesAba==='mesa'?'on':''}">Mesa</button><button role="tab" data-a="sesaba" data-v="mapa" aria-selected="${sesAba==='mapa'}" class="${sesAba==='mapa'?'on':''}">Mapa</button><button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${sesAba==='imagens'}" class="${sesAba==='imagens'?'on':''}">Imagens${sesImgNovas?` <span class="badge">${sesImgNovas}</span>`:''}</button><button role="tab" data-a="sesaba" data-v="regras" aria-selected="${sesAba==='regras'}" class="${sesAba==='regras'?'on':''}">Regras</button></div>
+ ${sesAba==='regras'?`<div class="card" style="margin:12px 0 0"><h3>Almanaque de regras</h3>${almHTML()}</div>`:sesAba==='imagens'?imgAbaHTML():sesAba==='mapa'?mapaAbaHTML():`<div id="sesRg">${rgHTML()}</div><h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
  <div class="cols sescols" style="margin-top:16px;align-items:start"><div class="card" style="margin:0"><h3 style="margin:0 0 8px">Chat</h3>${chatBoxHTML('sesChatL')}</div>
  <div class="card" style="margin:0"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>${SES.souMestre?'<button class="btn sm ghost" data-a="seslimpa">Limpar</button>':''}</div>
   <label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" data-a="sessec"${sesSecreto?' checked':''} style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>
   <p class="mute" style="font-size:13px;margin:0 0 8px">Role pela sua ficha ou pela bandeja de dados: tudo aparece aqui e para a mesa. Atualiza a cada poucos segundos.</p>
   <div class="sesfeed" id="sesFeed">${sesFeedHTML()}</div></div></div>`}`;mesaAplica();if(sesAba==='imagens')sesImgNovas=0;if(sesAba==='mapa'){mpMontar();setTimeout(auraPub,2500)}const cl=$('#sesChatL');if(cl){cl.scrollTop=cl.scrollHeight;cl.dataset.ini='1'}sesNaoLidas=0}
 
+
+/* ---------- almanaque de regras ---------- */
+const ALM={q:'',ed:'',cat:'',ab:new Set(),L:null};
+const ALM_IC={d20:'🎲',sword:'⚔',bolt:'⚡',target:'🎯',heart:'❤',mask:'🎭',wand:'✨',map:'🗺',user:'👤'};
+function almLe(){if(ALM.L)return ALM.L;const L=[];let g='',ic='',e=null;String(window.ALMTX||'').split('\n').forEach(l=>{if(l.startsWith('## ')){[g,ic]=l.slice(3).split('|');return}if(l.startsWith('# ')){const[n,k]=l.slice(2).split(' ~ ');e={i:L.length,n,k:k||'',g,ic,tx:[],ver:[]};L.push(e);return}if(!e||!l.trim())return;if(l.startsWith('> ')){e.ver=l.slice(2).split(';').map(x=>x.trim());return}const m=l.match(/^@(14|24) (.*)$/);e.tx.push(m?[m[1],m[2]]:['',l])});
+ L.forEach(e=>{e.bn=semAc(e.n);e.bk=semAc(e.k);e.b24=semAc(e.tx.filter(x=>x[0]!=='14').map(x=>x[1]).join(' '));e.b14=semAc(e.tx.filter(x=>x[0]!=='24').map(x=>x[1]).join(' '));e.dif=e.tx.some(x=>x[0])});return ALM.L=L}
+/* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
+function almEd(){if(ALM.ed)return ALM.ed;const f=SES&&minhaFicha();if(f)return f.sis==='2014'?'14':'24';const n=SES?sesMembros.filter(m=>(m.ficha||{}).sis==='2014').length:0;return n&&n*2>sesMembros.filter(m=>m.ficha).length?'14':'24'}
+const almNeg=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function almCorpo(e,ed){const L=e.tx.filter(x=>!x[0]||x[0]===ed);let h='',ul=0,tb=null;const fim=()=>{if(ul){h+='</ul>';ul=0}if(tb){h+=`<div class="almt"><table class="mdt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${almNeg(c)}</td>`:`<th>${almNeg(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
+ L.forEach(([q,l])=>{if(l.startsWith('|')){if(ul)fim();const r=l.split('|').slice(1,-1).map(x=>x.trim());if(tb&&tb[0].length!==r.length)fim();(tb=tb||[]).push(r);return}if(tb)fim();if(l.startsWith('- ')){if(!ul){h+='<ul>';ul=1}h+=`<li>${almNeg(l.slice(2))}</li>`;return}fim();h+=`<p>${almNeg(l)}</p>`});fim();
+ if(e.dif)h+=`<p class="almd">Texto das regras de 20${ed}. <button class="almln" data-a="almed" data-v="${ed==='24'?'14':'24'}">Ver como é em 20${ed==='24'?'14':'24'}</button></p>`;
+ if(e.ver.length)h+=`<p class="almv">Veja também: ${e.ver.map(n=>`<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ')}</p>`;return h}
+/* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */
+function almBusca(q,ed){const P=semAc(q).split(/[^a-z0-9']+/).filter(x=>x&&!/^(de|da|do|das|dos|e|o|a|os|as|em|no|na|um|uma|com|como|que|para|pra|por|eu|ao|posso|funciona)$/.test(x)).map(x=>x.length>4?x.replace(/(oes|aes)$/,'').replace(/s$/,''):x);if(!P.length)return null;const ini=(t,w)=>new RegExp('(^|[^a-z0-9])'+w.replace(/[^a-z0-9]/g,'.')).test(t);
+ return almLe().map(e=>{let p=0;const b=ed==='14'?e.b14:e.b24;for(const w of P){const v=ini(e.bn,w)?12:ini(e.bk,w)?7:ini(b,w)?2:w.length>3&&(e.bn+' '+e.bk).includes(w)?1:0;if(!v)return null;p+=v}if(e.bn===semAc(q).trim())p+=20;else if(e.bn.startsWith(P[0]))p+=3;return{e,p}}).filter(Boolean).sort((a,b)=>b.p-a.p||a.e.i-b.e.i).map(x=>x.e)}
+const almItem=(e,ed,ab,g)=>`<details class="almi" data-almi="${e.i}"${ab?' open':''}><summary><b>${esc(e.n)}</b>${g?`<small>${esc(e.g)}</small>`:''}</summary><div class="almc">${almCorpo(e,ed)}</div></details>`;
+function almLista(){const ed=almEd(),L=almLe(),A_=almBusca(ALM.q,ed);if(A_)return A_.length?`<p class="mute almn">${A_.length===1?'1 regra encontrada':A_.length+' regras encontradas'}</p>${A_.map((e,i)=>almItem(e,ed,ALM.ab.has(e.i)||A_.length===1||(i===0&&A_[0].bn.startsWith(semAc(ALM.q).trim())),1)).join('')}`:`<div class="almz"><b>Nada encontrado para “${esc(ALM.q)}”.</b><p class="mute">Tente uma palavra só, como “agarrar”, “descanso” ou “cobertura”. Nomes em inglês também funcionam.</p></div>`;
+ const G=[...new Set(L.map(e=>e.g))].filter(g=>!ALM.cat||g===ALM.cat);return G.map(g=>{const M=L.filter(e=>e.g===g);return`<section class="alms"><h4>${ALM_IC[M[0].ic]||''} ${esc(g)}</h4>${M.map(e=>almItem(e,ed,ALM.ab.has(e.i))).join('')}</section>`}).join('')}
+const almTemas=()=>{const L=almLe();return[['','Tudo',L.length],...[...new Set(L.map(e=>e.g))].map(g=>[g,g,L.filter(e=>e.g===g).length])].map(([v,n,q])=>`<button class="${ALM.cat===v&&!ALM.q?'on':''}" data-a="almcat" data-v="${esc(v)}" aria-pressed="${ALM.cat===v&&!ALM.q}">${esc(n)} <small>${q}</small></button>`).join('')};
+const almEdHTML=()=>['24','14'].map(v=>`<button data-a="almed" data-v="${v}" class="${almEd()===v?'on':''}" aria-pressed="${almEd()===v}">20${v}</button>`).join('');
+function almHTML(){return`<div class="alm"><div class="almtopo"><input type="search" class="almq" value="${esc(ALM.q)}" placeholder="Buscar uma regra: agarrar, cobertura, concentração…" aria-label="Buscar uma regra" autocomplete="off"><div class="seg almed" role="group" aria-label="Edição das regras">${almEdHTML()}</div></div><div class="almg"><nav class="almnav" aria-label="Temas">${almTemas()}</nav><div class="almr" aria-live="polite">${almLista()}</div></div></div>`}
+function almPinta(){document.querySelectorAll('.alm').forEach(a=>{a.querySelector('.almr').innerHTML=almLista();a.querySelector('.almnav').innerHTML=almTemas();a.querySelector('.almed').innerHTML=almEdHTML()})}
+function almAbre(q){if(q!==undefined){ALM.q=q;ALM.cat=''}modal(`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><h3 style="margin:0">📖 Almanaque de regras</h3><button class="x" data-a="fechamodal" aria-label="Fechar">×</button></div>${almHTML()}`);$('#modalroot .modal>div').classList.add('almw');if(matchMedia('(pointer:coarse)').matches&&document.activeElement)document.activeElement.blur()}
+let almTm=0;document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('almq'))return;ALM.q=e.target.value;clearTimeout(almTm);almTm=setTimeout(()=>{ALM.ab.clear();almPinta()},120)});
+document.addEventListener('toggle',e=>{const i=e.target.dataset&&e.target.dataset.almi;if(i===undefined)return;e.target.open?ALM.ab.add(+i):ALM.ab.delete(+i)},true);
 
 /* ---------- tema da mesa e imagens ---------- */
 let sesImgSemTit=false,imgQ='',sesImgs=[],sesImgLast=0,sesImgOff=false,sesImgNovas=0,sesAba='mesa',imgCache={},mtNovo={};
@@ -6419,7 +7120,7 @@ function mpGrupos(){const m=SES.souMestre,temMeu=[...MP.toks.values()].some(t=>t
   {k:'cmb',ic:'⚔',lb:'Combate',t:[T('mpini','⚔','Iniciativa',MP.iniAb),m&&T('cbtrava','🤖',cbTrava()?'Combate automático: ligado':'Combate automático: desligado',cbTrava()),m&&!iniModo()&&T('inimodo','🚩','Ativar modo combate'),T('svnovo','🛡','Pedir salvaguarda'),T('dsfvai','↶','Desfazer a última mudança'),m&&T('dsfhist','🕘','Últimas mudanças'),T('mpsec','🤫',m?'Rolar escondido':'Rolar só p/ mestre',sesSecreto)]},
   {k:'mesa',ic:'📜',lb:'Mesa',t:[T('mptab','📜','Tabelas aleatórias'),T('fxtog','✨',fxOn()?'Efeitos animados: ligados':'Efeitos animados: desligados',fxOn()),T('areatog','🎯',areaAuto()?'Mirar áreas: automático':'Mirar áreas: desligado',areaAuto())]}].filter(Boolean).map(g=>({...g,t:g.t.filter(Boolean)}))}
 function mpBarHTML(){const G=mpGrupos(),so=ambO('som'),tocando=so&&so.dados&&so.dados.play,r=ambO('rel'),I=iniObj(),on=!!(I&&I.dados&&I.dados.on);
- const mf=!!minhaFicha();const rail=(mf?`<button class="mpt${FR.ab?' on':''}" data-a="mpficha" data-tip="Minha ficha" aria-label="Minha ficha" aria-pressed="${FR.ab}"><span class="ic">🧾</span></button><button class="mpt${FR.ab&&tab==='notas'?' on':''}" data-a="mpnotas" data-tip="Anotações" aria-label="Anotações"><span class="ic">📝</span></button><hr>`:'')+`<button class="mpt${MP.selTool?' on':''}" data-a="mpseltool" data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar vários" aria-pressed="${!!MP.selTool}"><span class="ic">⬚</span></button>`+G.map(g=>`<button class="mpt${MP.grp===g.k?' on':''}${g.t.some(t=>t.on)?' tem':''}" data-a="mpgrp" data-v="${g.k}" data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MP.grp===g.k}"><span class="ic">${g.ic}</span></button>`).join('');
+ const mf=!!minhaFicha();const rail=(mf?`<button class="mpt${FR.ab?' on':''}" data-a="mpficha" data-tip="Minha ficha" aria-label="Minha ficha" aria-pressed="${FR.ab}"><span class="ic">🧾</span></button><button class="mpt${FR.ab&&tab==='notas'?' on':''}" data-a="mpnotas" data-tip="Anotações" aria-label="Anotações"><span class="ic">📝</span></button><hr>`:'')+`<button class="mpt" data-a="almabre" data-tip="Regras do jogo" aria-label="Regras do jogo"><span class="ic">📖</span></button><button class="mpt${MP.selTool?' on':''}" data-a="mpseltool" data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar vários" aria-pressed="${!!MP.selTool}"><span class="ic">⬚</span></button>`+G.map(g=>`<button class="mpt${MP.grp===g.k?' on':''}${g.t.some(t=>t.on)?' tem':''}" data-a="mpgrp" data-v="${g.k}" data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MP.grp===g.k}"><span class="ic">${g.ic}</span></button>`).join('');
  const chips=`${alvoBarHTML()}${on?`<span class="cbchip${cbMinhaVez()?' minha':''}">${cbMinhaVez()?'⚔ Sua vez':'⏳ Vez de '+esc(cbVezNome())}</span>`:iniModo()?'<span class="cbchip">🚩 Modo combate</span>':''}${sesSecreto?'<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>':''}${tocando?`<button class="mpt" data-a="somver" title="Música">${SOM.ok?(SOM.mudo?'🔇':'🎵'):'🔊 Ouvir'}</button>`:''}${r?`<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(relTxt(r.dados))}</span>`:''}`;
  return`<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav><div class="mpdock">${chips.trim()?`<div class="grp chips">${chips}</div>`:''}<div class="grp"><button class="mpt${MP.trava?' on':''}" data-a="mptrava" aria-pressed="${MP.trava}" title="${MP.trava?'Visão travada (mova com o botão do meio ou Ctrl/Espaço + arrastar). Toque para destravar':'Travar a visão do mapa'}" aria-label="Travar visão">${MP.trava?'🔒':'🔓'}</button><button class="mpt" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button class="mpt" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button><button class="mpt" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button><button class="mpt" data-a="mptela" aria-label="${MP.cheio?'Sair do modo imersivo':'Modo imersivo'}" title="${MP.cheio?'Sair do modo imersivo (Esc)':'Modo imersivo: mapa em tela cheia'}">${MP.cheio?'✕':'⛶'}</button></div></div></div>`}
 /* ferramentas que abrem um submenu e a chave que guarda se está aberto */
@@ -8595,7 +9296,7 @@ function renderFicha(){
  if(f.pv.atual>c.pv)f.pv.atual=c.pv;if(!FH.u[f.id]||Date.now()-lastEdit>1500)FH.u[f.id]=fhFoto(f);
  const pendSub=f.classes.filter(x=>+x.n>=R.subNv(x.c,f.sis)&&!x.sk);
  let h=`<section class="sum"><div class="row" style="gap:14px;flex-wrap:nowrap">${f.foto?`<img src="${f.foto}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid ${anelCor(f)||'var(--gold)'};flex:none">`:''}<div style="min-width:0;flex:1"><h1 class="nomeF clampme${ehGlu(f.nome)?' glu':''}"${ehGlu(f.nome)?' data-a="glu" title="glu?"':''}>${esc(f.nome)}</h1><div class="sub">${esc(f.classes.map(x=>`${CL[x.c].n}${x.sub?' ('+x.sub+')':''} ${x.n}`).join(' · '))} · ${esc(spOf(f).n)} · ${esc(bgOf(f).n)}</div></div></div>
- <div class="row" style="justify-content:flex-end"><button class="insp ${f.insp?'on':''}" data-a="insp" aria-pressed="${f.insp}"><i></i>Inspiração</button>${fhBt(f)}${c.lvl<maxL(f)?(n=>`<button class="btn${n&&c.lvl>=n?' ghost':' pri'}" data-a="lvl"${n&&c.lvl>=n?` title="A mesa está no nível ${n}"`:''}>⬆ ${n&&c.lvl<n?'Subir para o nível '+(c.lvl+1):'Subir de nível'}</button>`)(rgMeuNivel(f)):''}</div></section>
+ <div class="row" style="justify-content:flex-end"><button class="insp ${f.insp?'on':''}" data-a="insp" aria-pressed="${f.insp}"><i></i>Inspiração</button>${fhBt(f)}<span class="lvg">${c.lvl<maxL(f)?(n=>`<button class="btn${n&&c.lvl>=n?' ghost':' pri'}" data-a="lvl"${n&&c.lvl>=n?` title="A mesa está no nível ${n}"`:''}>⬆ ${n&&c.lvl<n?'Subir para o nível '+(c.lvl+1):'Subir de nível'}</button>`)(rgMeuNivel(f)):''}${c.lvl>1?'<button class="btn ghost" data-a="lvldesce" aria-label="Descer de nível" title="Descer de nível">⬇</button>':''}</span></div></section>
  ${pendSub.length?`<div class="info" style="margin-bottom:12px;border-left:4px solid var(--gold)">${esc(pendSub.map(x=>CL[x.c].n).join(' e '))} já ${pendSub.length>1?'podem':'pode'} ter subclasse. <button class="btn sm" data-a="escsub" data-v="${f.classes.indexOf(pendSub[0])}">Escolher subclasse</button></div>`:''}
  ${f.conc?`<div class="info row" style="margin-bottom:12px;border-left:4px solid var(--sup);justify-content:space-between"><span>Concentrando em <b>${esc(f.conc)}</b></span><span class="row"><button class="btn sm" data-a="rconc">Teste de concentração</button><button class="btn sm ghost" data-a="endconc">Encerrar</button></span></div>`:''}
  <div class="stats t-${tab}">
@@ -8695,8 +9396,8 @@ function renderFicha(){
   ${(f.packs||[]).some(p=>p==='fe'||p==='fe14')||f.deus?`<div><label for="p-d">Divindade</label><select id="p-d" data-f="deus" data-r><option value="">— nenhuma —</option>${Object.entries(window.DEUSES).map(([k,v])=>`<option value="${k}"${f.deus===k?' selected':''}>${esc(v[0])} (${esc(v[1])})</option>`).join('')}</select></div>`:''}</div>
   ${f.deus&&window.DEUSES[f.deus]?(d=>`<div class="card" style="margin-top:10px;padding:12px"><b>${esc(d[0])}</b> <span class="mute" style="font-size:14px">${esc(d[1])} · Domínios: ${esc(d[2])}</span><p style="margin:6px 0 0;font-size:15px">${esc(d[3])}. Símbolo: ${esc(d[4])}.</p><p class="mute" style="margin:6px 0 0;font-size:14px">Ensinamentos: ${esc(d[5])}</p></div>`)(window.DEUSES[f.deus]):''}</div>
   <div class="card"><h3>Classes e nível <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">nível ${c.lvl}</span></h3>${f.classes.map((x,i)=>`<div class="cr"><div><label>Classe</label><select data-cl="c" data-i="${i}">${optsCl(f,x.c)}</select></div><div><label>Nível</label><input type="number" min="1" max="20" inputmode="numeric" data-cl="n" data-i="${i}" value="${x.n}"></div><div><label>Subclasse</label>${+x.n>=R.subNv(x.c,f.sis)?`<select data-cl="sk" data-i="${i}">${subOpts(x.c,x.sk,f)}</select>${x.sk==='custom'?`<input data-cl="sub" data-i="${i}" value="${esc(x.sub||'')}" placeholder="Nome" style="margin-top:6px" aria-label="Nome da subclasse">`:x.sk&&R.subDe(x)?`<div style="margin-top:4px">${seloHTML(R.subDe(x).pk)}</div>`:''}`:`<div class="mute" style="min-height:44px;display:flex;align-items:center;font-size:14px">nível ${R.subNv(x.c,f.sis)}</div>`}</div>${i?`<button class="x" data-a="rmclasse" data-v="${i}" aria-label="Remover classe">×</button>`:'<span></span>'}</div>`).join('')}
-  <div class="row"><button class="btn sm pri" data-a="lvl">⬆ Subir de nível</button></div>
-  <p class="mute" style="font-size:14px;margin-bottom:0">Use “Subir de nível” para o fluxo completo (PV, subclasse, aumentos de atributo). Editar o nível aqui só corrige números. Salvaguardas vêm da primeira classe.</p></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${c.lvl<maxL(f)?'<button class="btn sm pri" data-a="lvl">⬆ Subir de nível</button>':''}${c.lvl>1?'<button class="btn sm ghost" data-a="lvldesce">⬇ Descer de nível</button>':''}</div>
+  <p class="mute" style="font-size:14px;margin-bottom:0">Use “Subir” e “Descer de nível” para o fluxo completo (PV, subclasse, aumentos de atributo, talentos). Editar o nível aqui só corrige números. Salvaguardas vêm da primeira classe.</p></div>
   </div>
   <div class="grid">${spOf(f).nota?`<div class="info">Espécie: ${esc(spOf(f).nota)}.</div>`:''}
 
@@ -8766,15 +9467,16 @@ function aplicaLu(){
  if(R.asiEm(cls,nv,f.sis)&&lu.asi==='11'&&lu.a1===lu.a2){lu.err='asi';renderLu();return}
  let cl;if(novo){cl={c:cls,n:1,sk:'',sub:''};f.classes.push(cl)}else{cl=f.classes[lu.ci];cl.n=nv}
  const d=CL[cls].d;
- if(lu.hp==='rolar'&&lu.roll)f.pv.bonus=(+f.pv.bonus||0)+(lu.roll-(d/2+1));
+ const hbx=lu.hp==='rolar'&&lu.roll?lu.roll-(d/2+1):0;if(hbx)f.pv.bonus=(+f.pv.bonus||0)+hbx;
  if(needSub){cl.sk=lu.sk;cl.sub=subNome(cls,lu.sk,lu.subTxt.trim()||'Homebrew')}
- const add=(a,v,cap)=>f.attr[a]=Math.min(cap,f.attr[a]+v);
+ const a0={...f.attr},add=(a,v,cap)=>f.attr[a]=Math.min(cap,f.attr[a]+v);
  let pick=R.asiEm(cls,nv,f.sis)&&lu.asi==='tal'?['origem','geral','estilo','racial']:nv===19&&f.sis!=='2014'?['epica']:null;
  if(!pick&&f.sis!=='2014'&&R.doNivel(cls,nv,(f.classes.find(x=>x.c===cls)||{}).sk,f.sis).some(t=>t.n==='Estilo de Luta'))pick=['estilo'];
  if(R.asiEm(cls,nv,f.sis)){if(lu.asi==='2')add(lu.a1,2,20);else if(lu.asi==='11'){add(lu.a1,1,20);add(lu.a2,1,20)}}
  if(nv===20&&cls==='barbaro'){const cap=f.sis==='2014'?24:25;add('for',4,cap);add('con',4,cap)}
  if(nv===20&&cls==='monge'&&f.sis!=='2014'){add('des',4,25);add('sab',4,25)}
  const c=calc(f);if(c.pv>old)f.pv.atual+=c.pv-old;
+ {const at={};A.forEach(a=>{if(f.attr[a]!==a0[a])at[a]=f.attr[a]-a0[a]});f.nvh=[...(f.nvh||[]),{c:cls,n:nv,L:c.lvl,at,...(hbx?{hb:hbx}:{})}].slice(-40)}
  const gains=R.doNivel(cls,nv,cl.sk,f.sis).filter(t=>!t.sub).map(t=>t.n);
  save(f);closeModal();lu=null;tab='carac';renderFicha();
  show({label:`${CL[cls].n} ${nv}`,total:'Nível '+c.lvl,det:esc(gains.join(' · ')||'PV e bônus atualizados')});
@@ -8792,6 +9494,39 @@ function escSub(i){
  <div class="card"><b>Outra / homebrew</b><div class="expr" style="margin-top:8px"><input id="subtxt" placeholder="Nome (ex.: Espadachim)" aria-label="Nome da subclasse"><button class="btn" data-a="setsub" data-k="${i}" data-v="custom">Usar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Depois adicione as características dela na aba Características.</p></div>
  <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button></div>`);
 }
+
+/* ================= DESCER DE NÍVEL =================
+   Cada nível ganho deixa um registro em f.nvh: {c,n,L,hb,at,sk,bf,k,pe}. Com ele a volta é exata; sem ele a ficha pergunta o que o nível tinha dado. */
+let ld=null;
+const nvhDe=(f,c,n)=>(f.nvh||[]).filter(x=>x.c===c&&+x.n===+n).pop();
+/* valores antes das escolhas de perícia, para poder voltar */
+function nvhPer(f,k){const L=f.nvh||[],h=L[L.length-1];if(!h||h.L!==f.classes.reduce((a,x)=>a+(+x.n||0),0))return;h.pe=h.pe||{};if(!(k in h.pe))h.pe[k]=k.startsWith('t:')?+((f.ferr||{})[k.slice(2)]||0):+(f.skills[k]||0)}
+function ldInfo(f,ci){const x=f.classes[ci],n=+x.n,c=calc(f),h=nvhDe(f,x.c,n),asi=R.asiEm(x.c,n,f.sis)||(n===19&&f.sis!=='2014'),L=h?h.L:f.classes.length===1?n:c.lvl;
+ const src=new Set(h?['Nível '+L]:[CL[x.c].n+' '+n,...(f.classes.length===1?['Nível '+n]:[])]),tl=(f.tl||[]).map((t,i)=>({t,i})).filter(o=>src.has(o.t.src));
+ let at=h&&h.at?{...h.at}:{};if(!h&&n===20&&x.c==='barbaro')at={for:4,con:4};if(!h&&n===20&&x.c==='monge'&&f.sis!=='2014')at={des:4,sab:4};
+ return{x,n,h,asi,L,tl,at,perde:R.doNivel(x.c,n,x.sk,f.sis).filter(t=>!t.sub&&!/^Aumento no Valor|^Dádiva Épica/.test(t.n)),sub:x.sk&&n-1<R.subNv(x.c,f.sis),fora:n===1}}
+function ldAplica(f,o){const I=ldInfo(f,o.ci),x=I.x,c0=calc(f),cheio=+f.pv.atual>=c0.pv;
+ I.tl.filter(q=>!(o.fica||[]).includes(q.i)).map(q=>q.i).sort((a,b)=>b-a).forEach(i=>rmFeat(f,i));
+ const at=o.at||I.at;for(const a in at)f.attr[a]=Math.max(1,(+f.attr[a]||10)-(+at[a]||0));
+ if(I.h){const h=I.h;if(h.hb)f.pv.bonus=(+f.pv.bonus||0)-h.hb;for(const k in h.pe||{}){const v=+h.pe[k];if(k.startsWith('t:')){if(v)f.ferr[k.slice(2)]=v;else delete f.ferr[k.slice(2)]}else if(v)f.skills[k]=v;else delete f.skills[k]}f.nvh=f.nvh.filter(y=>y!==h)}
+ if(I.fora)f.classes.splice(o.ci,1);else{x.n=I.n-1;if(I.sub){x.sk='';x.sub=''}}
+ if(I.fora)f.hd={};else if(+(f.hd||{})[o.ci]>x.n)f.hd[o.ci]=x.n;
+ const c=calc(f);f.pv.atual=cheio?c.pv:Math.min(+f.pv.atual||0,c.pv);
+ for(const k in f.slots||{})f.slots[k]=Math.min(+f.slots[k]||0,(c.slots||[])[+k-1]||0);if(c.pact)f.pactUsed=Math.min(+f.pactUsed||0,+c.pact.q||0);else f.pactUsed=0;
+ if(o.mag){const m=circMax(f);f.magias=(f.magias||[]).filter(sp=>!(+sp.nv>m))}return c}
+function renderLd(){const f=F(),c=calc(f),I=ldInfo(f,ld.ci),cp=JSON.parse(JSON.stringify(f));
+ const d=ldAplica(cp,{...ld,mag:0,at:ldAt(I)}),mx=circMax(cp),mg=(f.magias||[]).filter(sp=>+sp.nv>mx&&+sp.nv>0),perg=I.asi&&!I.h&&!I.tl.length,op=s=>A.map(a=>`<option value="${a}"${a===s?' selected':''}>${AN[a]} (${f.attr[a]})</option>`).join('');
+ const li=[`Pontos de Vida: ${c.pv} → <b>${d.pv}</b>`,c.pb!==d.pb?`Proficiência: ${sg(c.pb)} → <b>${sg(d.pb)}</b>`:'',I.fora?`Sai a classe <b>${esc(CL[I.x.c].n)}</b>`:'',I.sub?`Sai a subclasse <b>${esc(I.x.sub||(R.subDe(I.x)||{}).n||'')}</b>`:'',...A.filter(a=>f.attr[a]!==cp.attr[a]).map(a=>`${AN[a]}: ${f.attr[a]} → <b>${cp.attr[a]}</b>`),...I.perde.map(t=>'<b>'+esc(t.n)+'</b>'),I.h&&Object.keys(I.h.pe||{}).length?'As perícias escolhidas neste nível voltam ao que eram':''].filter(Boolean);
+ const h=`<h3>Descer para o nível ${c.lvl-1}</h3>
+ ${f.classes.length>1?`<div><label for="ld-ci">De qual classe?</label><select id="ld-ci" data-ld="ci">${f.classes.map((x,i)=>`<option value="${i}"${i===ld.ci?' selected':''}>${esc(CL[x.c].n)} (${x.n} → ${+x.n-1||'sai'})</option>`).join('')}</select></div>`:''}
+ <section><label>O que muda</label><ul class="gain">${li.map(x=>`<li>${x}</li>`).join('')}</ul></section>
+ ${I.tl.length?`<section><label>Talentos deste nível</label>${I.tl.map(q=>`<label class="row ldck"><input type="checkbox" data-ldt="${q.i}"${ld.fica.includes(q.i)?'':' checked'}> <span>Tirar <b>${esc(q.t.n)}</b></span></label>`).join('')}</section>`:''}
+ ${perg?`<section><label for="ld-as">Este nível dava aumento de atributo. O que você tinha escolhido?</label><select id="ld-as" data-ld="as"><option value="">Não mexer nos atributos</option><option value="2"${ld.as==='2'?' selected':''}>+2 em um atributo</option><option value="11"${ld.as==='11'?' selected':''}>+1 em dois atributos</option></select>${ld.as?`<div class="mini" style="margin-top:8px"><select data-ld="a1" aria-label="Atributo">${op(ld.a1)}</select>${ld.as==='11'?`<select data-ld="a2" aria-label="Segundo atributo">${op(ld.a2)}</select>`:''}</div>`:''}<p class="mute" style="font-size:13px;margin:6px 0 0">Se foi um talento, remova-o depois na aba Características.</p></section>`:''}
+ ${mg.length?`<section><label class="row ldck"><input type="checkbox" data-ld="mag"${ld.mag?' checked':''}> <span>Tirar ${mg.length===1?'a magia':'as '+mg.length+' magias'} de círculo que você não alcança mais <small class="mute">(${esc(mg.slice(0,6).map(x=>x.nome).join(', '))}${mg.length>6?'…':''})</small></span></label></section>`:''}
+ <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ldok">Confirmar nível ${c.lvl-1}</button></div>`;
+ const box=$('#modalroot .modal>div.lu');if(box){const st=box.scrollTop;box.innerHTML=h;box.scrollTop=st}else{modal(h);$('#modalroot .modal>div').classList.add('lu')}}
+const ldAt=I=>{const o={...I.at};if(I.asi&&!I.h&&!I.tl.length&&ld.as){if(ld.as==='2')o[ld.a1]=(o[ld.a1]||0)+2;else if(ld.a1!==ld.a2)[ld.a1,ld.a2].forEach(a=>o[a]=(o[a]||0)+1)}return o};
+document.addEventListener('change',e=>{const t=e.target;if(!ld||!$('#modalroot .lu'))return;if(t.dataset.ldt!==undefined){const i=+t.dataset.ldt;ld.fica=t.checked?ld.fica.filter(x=>x!==i):[...ld.fica,i];renderLd()}else if(t.dataset.ld){const k=t.dataset.ld;if(k==='ci'){ld.ci=+t.value;ld.fica=[];ld.as=''}else if(k==='mag')ld.mag=t.checked;else ld[k]=t.value;renderLd()}});
 
 /* ================= TALENTOS ================= */
 const CATN={origem:'Origem',geral:'Geral',estilo:'Estilo de Luta',epica:'Dádiva Épica',racial:'Racial',sombria:'Dádiva Sombria',marca:'Marca do Dragão',pacto:'Pacto Planar'};
@@ -9619,7 +10354,7 @@ const act={
  wferb(b){const L=w.ferB=w.ferB||[],k=b.dataset.v,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);renderWz()},
  wgp(b){const i=+b.dataset.i,k=b.dataset.v,L=w.gp[i]=w.gp[i]||[],j=L.indexOf(k);j<0?L.push(k):L.splice(j,1);renderWz()},
  pgp(b){const i=+b.dataset.i,k=b.dataset.v,L=perp.sel[i]=perp.sel[i]||[],j=L.indexOf(k);j<0?L.push(k):L.splice(j,1);renderPerp()},
- perpok(b){const p=perp;perp=null;if(b.dataset.v==='1'){const f=F();p.gs.forEach((g,i)=>(p.sel[i]||[]).slice(0,g.q).forEach(k=>{if(k.startsWith('t:')){f.ferr=f.ferr||{};f.ferr[k.slice(2)]=2}else f.skills[k]=g.t==='prof'?Math.max(1,f.skills[k]||0):2}));save(f);renderFicha()}closeModal();if(p.depois)p.depois()},
+ perpok(b){const p=perp;perp=null;if(b.dataset.v==='1'){const f=F();p.gs.forEach((g,i)=>(p.sel[i]||[]).slice(0,g.q).forEach(k=>{nvhPer(f,k);if(k.startsWith('t:')){f.ferr=f.ferr||{};f.ferr[k.slice(2)]=2}else f.skills[k]=g.t==='prof'?Math.max(1,f.skills[k]||0):2}));save(f);renderFicha()}closeModal();if(p.depois)p.depois()},
  hbtalnovo(){hbt={nome:'',cat:(ftp&&ftp.cats&&ftp.cats[0])||'geral',a:'',r:'',sk:[],ini:false,pvn:0,desl:0,ca:0,pas:0};renderHbt()},
  hbtset(b){const k=b.dataset.k;hbt[k]=k==='ini'?!!b.dataset.v:+b.dataset.v;renderHbt()},
  hbtsk(b){const k=b.dataset.v,i=hbt.sk.indexOf(k);i<0?hbt.sk.push(k):hbt.sk.splice(i,1);renderHbt()},
@@ -9695,6 +10430,12 @@ const act={
  luset(b){lu[b.dataset.k]=b.dataset.v;lu.err='';renderLu()},
  luroll(b){lu.roll=rnd(+b.dataset.v);renderLu()},
  luok(){aplicaLu()},
+ almabre(){mpSubFecha();almAbre()},
+ almed(b){ALM.ed=b.dataset.v;almPinta()},
+ almcat(b){ALM.cat=b.dataset.v;ALM.q='';ALM.ab.clear();document.querySelectorAll('.almq').forEach(i=>i.value='');almPinta();const r=b.closest('.alm');if(r&&!r.closest('.modal'))r.scrollIntoView({block:'nearest'})},
+ almver(b){const e=almLe().find(x=>x.n===b.dataset.v),cx=b.closest('.alm');if(!e||!cx)return;ALM.ab.add(e.i);if(ALM.q||(ALM.cat&&ALM.cat!==e.g)){ALM.q='';ALM.cat=e.g;document.querySelectorAll('.almq').forEach(i=>i.value='')}almPinta();const d=cx.querySelector(`[data-almi="${e.i}"]`);if(d){d.scrollIntoView({block:'center'});d.querySelector('summary').focus({preventScroll:true})}},
+ lvldesce(){const f=F(),h=(f.nvh||[]).slice(-1)[0];if(calc(f).lvl<2)return;let ci=h?f.classes.findIndex(x=>x.c===h.c&&+x.n===+h.n):-1;if(ci<0)ci=f.classes.length-1;ld={ci,fica:[],as:'',a1:'for',a2:'des',mag:true};renderLd()},
+ ldok(){const f=F(),bk=JSON.stringify(f),I=ldInfo(f,ld.ci),c=ldAplica(f,{...ld,at:ldAt(I)}),id=f.id;ld=null;save(f);closeModal();renderFicha();desfaz('Desceu para o nível '+c.lvl+'.',()=>{const o=JSON.parse(bk);Object.keys(fichas[id]).forEach(k=>{if(!(k in o))delete fichas[id][k]});Object.assign(fichas[id],o);save(fichas[id]);if(view==='ficha')renderFicha()})},
  escsub(b){escSub(+b.dataset.v)},
  setsub(b){const i=+b.dataset.k,k=b.dataset.v,t=k==='custom'?($('#subtxt').value.trim()||'Homebrew'):'';closeModal();upd(f=>{const x=f.classes[i];x.sk=k;x.sub=subNome(x.c,k,t)});tab='carac';renderFicha()},
  res(b){upd(f=>{const k=b.dataset.k,j=+b.dataset.v,u=+(f.res[k]||0);f.res[k]=j<u?j:j+1})},

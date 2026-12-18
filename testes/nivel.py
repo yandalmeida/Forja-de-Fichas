@@ -1,0 +1,51 @@
+"""Subir e descer de nível: a volta precisa deixar a ficha igual. Também confere os atributos no celular. Uso: python testes/nivel.py"""
+import os,sys
+from playwright.sync_api import sync_playwright
+RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SAIDA=os.environ.get('SAIDA','');F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:700]))
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+with sync_playwright() as p:
+    b=p.chromium.launch();g=b.new_page(viewport={'width':400,'height':850});er=[];g.on('pageerror',lambda e:er.append(str(e)))
+    g.add_init_script("localStorage.setItem('forja.semconta','1')")
+    g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('#')[0]=='http://forja.test/' else r.abort());g.goto('http://forja.test/');g.wait_for_timeout(900)
+    E=lambda s:g.evaluate('s=>window.__ev(s)',s);W=lambda t=150:g.wait_for_timeout(t)
+    g.click('[data-a=exemplo]');W(400)
+    # tudo que a subida altera, sem a data de gravação
+    FOTO="(()=>{const f=F(),c=calc(f);return JSON.stringify([f.classes,f.attr,f.skills,f.saves,f.ferr||{},(f.tl||[]).map(t=>t.k+t.src),+f.pv.bonus||0,c.pv,c.pb,c.slots,(f.nvh||[]).length])})()"
+    def ficha(cls,attr="{for:14,des:14,con:14,int:12,sab:12,car:12}",sis='2024',mais=''):
+        E("(()=>{const f=F();f.sis='%s';f.classes=%s;f.attr=%s;f.tl=[];f.nvh=[];f.ferr={};f.skills={atletismo:1,percepcao:1};f.saves={for:1,con:1};f.magias=[];f.slots={};f.res={};f.hd={};f.pv={atual:999,temp:0,bonus:0};f.pv.atual=calc(f).pv;%s;save(f);renderFicha()})()"%(sis,cls,attr,mais));W()
+    def sobe(js='',rola=None):
+        E('act.lvl()');
+        if js:E(js+';renderLu()')
+        E('aplicaLu()');W()
+    # atributos no celular
+    for w in(320,360,400,1200):
+        g.set_viewport_size({'width':w,'height':850});ficha("[{c:'mago',n:9,sk:''}]","{for:8,des:17,con:14,int:20,sab:30,car:16}");
+        r=E("[...document.querySelectorAll('.at .sc')].map(d=>{const s=d.querySelector('span').getBoundingClientRect(),a=d.closest('.at').getBoundingClientRect(),q=[...d.querySelectorAll('button')].map(x=>x.getBoundingClientRect());return[s.height<30,q.every(x=>x.left>=a.left&&x.right<=a.right&&Math.abs(x.width-x.height)<1.5&&x.width>=23),Math.abs((q[0].top+q[0].height/2)-(s.top+s.height/2))<3]})")
+        ok(f'atributos em uma linha com {w} px',all(all(x) for x in r),r);ok(f'sem rolagem lateral com {w} px',E("document.documentElement.scrollWidth<=innerWidth+1"))
+    g.set_viewport_size({'width':400,'height':850});W();SAIDA and g.screenshot(path=os.path.join(SAIDA,'atr.png'),full_page=True)
+    ok('botoes redondos com o icone no centro',E("[...document.querySelectorAll('.x')].filter(b=>b.offsetParent).every(b=>getComputedStyle(b).paddingLeft==='0px')"))
+    # ida e volta com +2, +1+1 e dado rolado
+    ficha("[{c:'guerreiro',n:3,sk:'campeao'}]");a=E(FOTO);sobe("lu.asi='2';lu.a1='for';lu.hp='rolar';lu.roll=2");ok('subiu',E("F().classes[0].n")==4 and E("F().attr.for")==16);E('act.lvldesce()');W();t=g.locator('#modalroot').inner_text();ok('a janela mostra o que sai','Força: 16 → 14' in t and 'nível 3' in t,t);SAIDA and g.screenshot(path=os.path.join(SAIDA,'desce.png'));g.click('[data-a=ldok]');W();ok('volta igual (+2 e dado rolado)',E(FOTO)==a,(a,E(FOTO)));ok('PV atual acompanha',E("F().pv.atual===calc(F()).pv"))
+    E("document.querySelector('#undoBar button')?.click()");W();ok('desfazer devolve o nivel',E("F().classes[0].n")==4 and E("F().attr.for")==16,E(FOTO))
+    ficha("[{c:'guerreiro',n:5,sk:'campeao'}]","{for:19,des:14,con:14,int:12,sab:12,car:12}");a=E(FOTO);sobe("lu.asi='11';lu.a1='for';lu.a2='con'");E('act.lvldesce()');g.click('[data-a=ldok]');W();ok('volta igual (+1 em dois)',E(FOTO)==a,(a,E(FOTO)))
+    # perto do teto de 20 só desconta o que somou
+    ficha("[{c:'guerreiro',n:5,sk:'campeao'}]","{for:19,des:14,con:14,int:12,sab:12,car:12}");a=E(FOTO);sobe("lu.asi='2';lu.a1='for'");ok('teto de 20',E("F().attr.for")==20);E('act.lvldesce()');g.click('[data-a=ldok]');W();ok('volta de 20 para 19',E(FOTO)==a)
+    # talento
+    ficha("[{c:'guerreiro',n:3,sk:'campeao'}]");a=E(FOTO);sobe("lu.asi='tal'");E("(()=>{const f=F();addFeat(f,'sentinela',{src:'Nível 4',a:'for'});save(f);closeModal();renderFicha()})()");ok('talento somou 1',E("F().attr.for")==15);E('act.lvldesce()');W();ok('talento aparece para sair','Sentinela' in g.locator('#modalroot').inner_text());g.click('[data-a=ldok]');W();ok('volta igual (talento)',E(FOTO)==a,(a,E(FOTO)))
+    # especialização do ladino
+    ficha("[{c:'ladino',n:5,sk:'ladrao'}]");a=E(FOTO);sobe();E("(()=>{perp.sel={0:['atletismo','percepcao']};act.perpok({dataset:{v:'1'}})})()");W();ok('especialista',E("F().skills.atletismo")==2,E("JSON.stringify(F().skills)"));E("closeModal();act.lvldesce()");g.click('[data-a=ldok]');W();ok('volta igual (pericias)',E(FOTO)==a,(a,E(FOTO)))
+    # subclasse e classe nova
+    ficha("[{c:'mago',n:2,sk:''}]");a=E(FOTO);sobe("lu.sk='evocacao'");ok('ganhou subclasse',bool(E("F().classes[0].sk")));E("closeModal();act.lvldesce()");g.click('[data-a=ldok]');W();ok('perde a subclasse',E("JSON.stringify(F().classes)").find('evocacao')<0 and E("F().classes[0].n")==2,E("JSON.stringify(F().classes)"))
+    ficha("[{c:'mago',n:5,sk:'evocacao'}]");a=E(FOTO);sobe("lu.ci=-1;lu.nc='guerreiro'");ok('multiclasse',E("F().classes.length")==2);E("closeModal();act.lvldesce()");W();ok('sugere a ultima classe',E("ld.ci")==1);g.click('[data-a=ldok]');W();ok('a classe nova sai',E(FOTO)==a,(a,E(FOTO)))
+    # ficha antiga, sem registro
+    ficha("[{c:'guerreiro',n:4,sk:'campeao'}]");E('act.lvldesce()');W();ok('sem registro: pergunta o que o nivel deu',g.locator('#ld-as').count()==1);g.select_option('#ld-as','11');g.select_option('[data-ld=a1]','for');g.select_option('[data-ld=a2]','con');ok('mostra a conta','Constituição: 14 → 13' in g.locator('#modalroot').inner_text(),g.locator('#modalroot').inner_text());g.click('[data-a=ldok]');W();ok('desconta o escolhido',E("F().attr.for")==13 and E("F().attr.con")==13 and E("F().classes[0].n")==3)
+    # magias acima do círculo e espaços gastos
+    ficha("[{c:'mago',n:5,sk:'evocacao'}]",mais="f.magias=[{nome:'Bola de Fogo',nv:3},{nome:'Raio de Gelo',nv:0},{nome:'Invisibilidade',nv:2}];f.slots={1:4,3:2};f.hd={0:5}");E('act.lvldesce()');W();ok('avisa das magias','Bola de Fogo' in g.locator('#modalroot').inner_text());g.click('[data-a=ldok]');W();r=E("[F().magias.map(m=>m.nome).join(),+F().slots[3]||0,+F().slots[1],F().hd[0]]");ok('tira magia, espaco e dado de vida que sobraram',r==['Raio de Gelo,Invisibilidade',0,4,4],r)
+    ficha("[{c:'barbaro',n:20,sk:'berserker'}]","{for:24,des:14,con:20,int:8,sab:12,car:12}");E('act.lvldesce()');g.click('[data-a=ldok]');W();ok('20 de barbaro devolve os +4',E("F().attr.for")==20 and E("F().attr.con")==16)
+    ficha("[{c:'mago',n:1,sk:''}]");ok('nivel 1 nao desce',g.locator('[data-a=lvldesce]').count()==0);E('act.lvldesce()');ok('nem pelo comando',g.locator('#modalroot .lu').count()==0)
+    # todas as classes, do 20 ao 1, sem quebrar
+    r=E("""(()=>{const ruim=[];for(const s of['2014','2024'])for(const k in CL){if(CL[k].prest||CL[k].max)continue;const f=JSON.parse(JSON.stringify(F()));f.sis=s;f.classes=[{c:k,n:20,sk:Object.keys(R.SUB[k]||{})[0]||''}];f.attr={for:20,des:20,con:20,int:20,sab:20,car:20};f.tl=[];f.nvh=[];try{for(let n=20;n>1;n--){const c=ldAplica(f,{ci:0,fica:[],mag:true});if(c.lvl!==n-1||!(c.pv>0)||f.pv.atual>c.pv)ruim.push(k+s+n)}if(f.classes[0].sk&&R.subNv(k,s)>1)ruim.push(k+' subclasse')}catch(e){ruim.push(k+s+e)}}return ruim})()""");ok('todas as classes descem do 20 ao 1',not r,r)
+    ok('sem erros de pagina',not er,er);print(F);b.close()
+sys.exit(1 if F[1] else 0)
