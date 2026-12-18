@@ -80,7 +80,7 @@ with sync_playwright() as p:
     E(P,"ecoSet(MP.toks.get('tA'),{ac:0,atq:0})");W(300);ataca(1,15,1,2);W(500);ok('d6 baixo: acerta de verdade',E(P,"!!CB.pend") and ef(G,'tO')[0]['img']==2,ef(G,'tO'))
     # magias com decisao: santuario, duelo compelido, comando
     E(G,"(()=>{const t=MP.toks.get('tO');mpDadosSalva(t,{hp:60,cond:[],efs:[{id:'sn1',n:'Santuário',san:30,cond:[],rest:10,q:'ini',anc:'alvo',ts:Date.now()}]})})()");novo_turno(17);ataca(1,2,15);ok('santuario: falhou na SAB, o ataque nao sai','Santuário' in md() and not E(P,"!!CB.pend"),md());E(P,"closeModal()")
-    novo_turno(18);ataca(1,20,15);ok('santuario: passou, ataca',E(P,"!!CB.pend"),E(P,"$('#toast').textContent"))
+    E(G,"mpDadosSalva(MP.toks.get('tO'),{efs:[{id:'sn2',n:'Santuário',san:10,cond:[],rest:10,q:'ini',anc:'alvo',ts:Date.now()}]})");novo_turno(18);ataca(1,20,15);ok('santuario: passou, ataca',E(P,"!!CB.pend"),E(P,"$('#toast').textContent"))
     E(G,"mpDadosSalva(MP.toks.get('tO'),{efs:[{id:'du1',n:'Duelo Compelido',due:1,src:'tA',cond:[],rest:10,q:'ini',anc:'alvo',ts:Date.now()}]})");W(500);van=lambda b:E(G,"vanAtk(MP.toks.get('tO'),MP.toks.get('%s')).d.join()"%b);ok('duelo: desvantagem so contra os outros','Duelo Compelido' in van('tB') and 'Duelo' not in van('tA'),(van('tA'),van('tB')))
     E(P,"upd(f=>{f.magias=[{nome:'Comando',nv:1},{nome:'Santuário',nv:1}]})");novo_turno(19);E(P,"castMenu(0)");W(400);ok('comando pergunta a ordem','Qual é a ordem' in md() and 'Cair' in md(),md());E(P,"closeModal()")
     cm=E(P,"['Cair','Parar','Fugir'].map(o=>{const f=minhaFicha(),sp=f.magias[0],e=efMagia(f,{...spDef(f,'Comando'),tpE:o},sp);return[(e.cond||[]).join(),!!e.vel0]})");ok('comando: cada ordem com o seu efeito',cm==[['caido',False],['incapacitado',True],['',False]],cm)
