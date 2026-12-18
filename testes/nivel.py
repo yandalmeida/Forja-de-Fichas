@@ -49,5 +49,13 @@ with sync_playwright() as p:
     ficha("[{c:'mago',n:1,sk:''}]");ok('nivel 1 nao desce',g.locator('[data-a=lvldesce]').count()==0);E('act.lvldesce()');ok('nem pelo comando',g.locator('#modalroot .lu').count()==0)
     # todas as classes, do 20 ao 1, sem quebrar
     r=E("""(()=>{const ruim=[];for(const s of['2014','2024'])for(const k in CL){if(CL[k].prest||CL[k].max)continue;const f=JSON.parse(JSON.stringify(F()));f.sis=s;f.classes=[{c:k,n:20,sk:Object.keys(R.SUB[k]||{})[0]||''}];f.attr={for:20,des:20,con:20,int:20,sab:20,car:20};f.tl=[];f.nvh=[];try{for(let n=20;n>1;n--){const c=ldAplica(f,{ci:0,fica:[],mag:true});if(c.lvl!==n-1||!(c.pv>0)||f.pv.atual>c.pv)ruim.push(k+s+n)}if(f.classes[0].sk&&R.subNv(k,s)>1)ruim.push(k+' subclasse')}catch(e){ruim.push(k+s+e)}}return ruim})()""");ok('todas as classes descem do 20 ao 1',not r,r)
+    # espécies de 2024: abrem em todas as abas e aplicam os traços automáticos
+    import json
+    r=json.loads(E(r"""(()=>{const f=F();f.espEsc='';f.classes=[{c:'guerreiro',n:5,sk:''}];f.pv.bonus=0;const r=[];
+for(const k of Object.keys(SP).filter(k=>['lw24','rv24','dd24','ww24'].includes(SP[k].pk))){f.sis='2024';f.especie=k;f.espEsc='';try{for(const tb of['geral','combate','carac','magias','perso']){tab=tb;renderFicha()}const c=calc(f);if(!c.desl)r.push(k);tab='carac';renderFicha();const h=$('#v-ficha').innerText;if(/undefined|NaN/.test(h))r.push(k+' undefined');if(!h.includes('Traços de '+SP[k].n))r.push(k+' sem traços')}catch(e){r.push(k+' '+e)}}
+f.especie='tauren_taunka';const ca1=calc(f).ca;f.especie='worgen';const ca2=calc(f).ca;
+f.especie='troll_amani';f.hd={};f.pv.atual=1;act.hd({dataset:{v:0}});const d=CL[f.classes[0].c].d;
+f.especie='renascido24';f.espEsc='frio';const V=moVan(f,{v:[],d:[]}).v;
+return JSON.stringify([r,ca1-ca2,F().pv.atual-1,Math.min(calc(f).pv-1,d+calc(f).m.con),V,resEsp(f,trOf(f)),calc({...f,especie:'dhampir24'}).desl])})()"""));ok('especies novas abrem sem erro',not r[0],r[0]);ok('Taunka soma 1 na CA',r[1]==1,r);ok('Troll cura o maximo do dado',r[2]==r[3],r);ok('Renascido tem vantagem contra a morte e resistencia escolhida',r[4]==['Renascido'] and r[5]==['frio'],r);ok('Dhampir anda 10,5 m',r[6]==10.5,r)
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)

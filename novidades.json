@@ -1,5 +1,20 @@
 [
  {
+  "v": "2026.12.20-b",
+  "data": "2026-12-18",
+  "titulo": "Espécies de Lorwyn, Ravenloft e Warcraft",
+  "novo": [
+   "Lorwyn para 2024: Boggart, Fada de Lorwyn, Fada de Umbramoor, Flamekin, Rimekin e Metamorfo de Lorwyn",
+   "Ravenloft para 2024: Dhampir, Sangue de Bruxa, Renascido e Lupino",
+   "D&D Beyond Drops: Bariaur e Duskling",
+   "Warcraft: Draenei (quatro linhagens), Tauren (três), Troll (três) e Worgen"
+  ],
+  "melhor": [
+   "Troll ferido ataca com vantagem e cura o máximo nos dados de vida, sem conta manual",
+   "Renascido e quem tem o talento Durável rolam com vantagem contra a morte"
+  ]
+ },
+ {
   "v": "2026.12.20-a",
   "data": "2026-12-18",
   "titulo": "Almanaque de regras e descer de nível",
