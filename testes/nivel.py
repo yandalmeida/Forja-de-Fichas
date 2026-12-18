@@ -24,6 +24,8 @@ with sync_playwright() as p:
         g.set_viewport_size({'width':w,'height':850});ficha("[{c:'mago',n:9,sk:''}]","{for:8,des:17,con:14,int:20,sab:30,car:16}");
         r=E("[...document.querySelectorAll('.at .sc')].map(d=>{const s=d.querySelector('span').getBoundingClientRect(),a=d.closest('.at').getBoundingClientRect(),q=[...d.querySelectorAll('button')].map(x=>x.getBoundingClientRect());return[s.height<30,q.every(x=>x.left>=a.left&&x.right<=a.right&&Math.abs(x.width-x.height)<1.5&&x.width>=23),Math.abs((q[0].top+q[0].height/2)-(s.top+s.height/2))<3]})")
         ok(f'atributos em uma linha com {w} px',all(all(x) for x in r),r);ok(f'sem rolagem lateral com {w} px',E("document.documentElement.scrollWidth<=innerWidth+1"))
+    # letra larga, como a de um celular com fonte trocada
+    g.set_viewport_size({'width':320,'height':850});g.add_style_tag(content='.at .sc,.at .sc *{font-family:Verdana,"DejaVu Sans",sans-serif!important}');W();r=E("[...document.querySelectorAll('.at .sc')].map(d=>{const s=d.querySelector('span').getBoundingClientRect(),a=d.closest('.at').getBoundingClientRect(),q=[...d.querySelectorAll('button')].map(x=>x.getBoundingClientRect());return[Math.round(s.height),Math.round(s.width),Math.round(a.width),Math.round(q[0].width),s.height<30&&q.every(x=>x.left>=a.left-.5&&x.right<=a.right+.5)]})");ok('letra larga em 320 px',all(x[4] for x in r),r)
     g.set_viewport_size({'width':400,'height':850});W();SAIDA and g.screenshot(path=os.path.join(SAIDA,'atr.png'),full_page=True)
     ok('botoes redondos com o icone no centro',E("[...document.querySelectorAll('.x')].filter(b=>b.offsetParent).every(b=>getComputedStyle(b).paddingLeft==='0px')"))
     # ida e volta com +2, +1+1 e dado rolado
