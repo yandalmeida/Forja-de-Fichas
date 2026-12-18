@@ -1,0 +1,72 @@
+"""Oportunidades de dano: Ataque Furtivo, Golpe Astuto, Destruição Divina, uma vez por turno e ataque que errou por pouco. Uso: python testes/oportunidades.py"""
+import os,sys,json,time
+from playwright.sync_api import sync_playwright
+AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.environ.get('SAIDA') or os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read()
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+h=h.replace('<script src="config.js" data-ext></script>','<script>window.NUVEM={url:"http://x",chave:"k"};'+open(os.path.join(AQUI,'banco_falso.js'),encoding='utf8').read().replace('window.__lat||0','(window.__lat??'+os.environ.get('ATRASO','0')+')')+'</script>')
+h=h.replace('<head>','<head><script>(()=>{const u=new URL(location.href).searchParams.get("u"),P=Storage.prototype,k=x=>x==="DB"||x==="forja.sessao"?x:u+":"+x;for(const m of ["getItem","setItem","removeItem"]){const o=P[m];P[m]=function(a,...r){return o.call(this,k(a),...r)}}})()</script>',1)
+F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--process-per-site']); cx=b.new_context(viewport={'width':1400,'height':900},reduced_motion='reduce')
+    VJ={'v':''};cx.route('**/*',lambda r:r.fulfill(body=json.dumps(VJ),content_type='application/json') if '/versao.json' in r.request.url else r.fulfill(body=h,content_type='text/html') if r.request.url.startswith('http://forja.test/') else r.abort())
+    errs=[]
+    def novo(u):
+        g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
+    s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
+    s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'ladino','n':5,'sk':''}]; f['sis']='2024'
+    f['slots']={}; f['armas']=[{'nome':'Rapieira','dado':'1d8','tipo':'perfurante','flag':'f','attr':'auto'},{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
+    f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
+    T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=1,oculto=False,dados=k.get('dados',{}))
+    mon={'desl':'9 m','at':{'for':16,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'1','ac':[{'n':'Garra','atk':'auto','a':'for','dano':'1d6+mod','td':'cortante','t':''}],'imuC':'Envenenado','pv':'60','ca':'12'}
+    db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
+     'sessao_membros':[{'user_id':'gm','nick':'gm','ficha_id':None,'sessao':'S'},{'user_id':'ana','nick':'ana','ficha_id':'fA','sessao':'S'}],
+     'sessao_mapa':[{'sessao':'S','v':1,'iv':0,'w':1500,'h':1050,'grade':{'on':True,'cel':70,'ox':0,'oy':0,'m':1.5,'cor':'escura'},'fog':''}],
+     'sessao_tokens':[T('tA','Lia',315,315,dono='ana',membro='ana'),T('tO','Orc',385,315,dados={'hp':60,'max':60,'ca':12,'mon':mon,'cond':[]}),T('tG','Goblin',735,315,dados={'hp':60,'max':60,'ca':12,'cond':[]}),T('tB','Beto',455,315,dono='gm',dados={'hp':30,'max':30,'ca':12,'cond':[],'lado':'ali'})]}
+    s.evaluate('d=>{localStorage.clear();localStorage.setItem("DB",JSON.stringify(d));localStorage.setItem("forja.sessao","S")}',db); s.close()
+    G=novo('gm');G.goto('http://forja.test/?u=gm#sessao');P=novo('ana');P.goto('http://forja.test/?u=ana#sessao');P.wait_for_timeout(1200)
+    E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
+    A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
+    W=lambda n=500:P.wait_for_timeout(n)
+    for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
+    W(900)
+    ok('mapa com 4 tokens nos dois',E(G,'MP.toks.size')==4 and E(P,'MP.toks.size')==4,(E(G,'MP.toks.size'),E(P,'MP.toks.size')))
+    ok('ficha do jogador',E(P,'!!minhaFicha()'))
+    # combate: Lia 20, Orc 10, Goblin 5
+    E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
+    W(700);E(G,"iniAvanca&&moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
+    # rolagens previsiveis: cada d20 sai de uma fila; o resto dos dados sai 3
+    E(P,"window._fila=[];window._dado=crypto.getRandomValues.bind(crypto)");P.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
+    def novo_turno(r):E(P,"closeModal();CB.pend=null;MP.dnPend=null;pendingDmg=null");E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:%d,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':%d}}})"%(r,r));W(500)
+    def ataca(arma,*d20,alvo='tO',modo=0):E(P,"alvoSet(['%s']);modo=%d;window._fila=%s;act.atk({dataset:{v:'%d'}})"%(alvo,modo,list(d20),arma));W(900)
+    rola=lambda:(E(P,"window._fila=[];act.pendrola()"),W(350))
+    md=lambda:P.locator('#modalroot').inner_text()
+    E(P,"cur=minhaFicha().id");ok('jogadora e ladina',E(P,"nvCl(minhaFicha(),'ladino')")==5)
+    ataca(0,15);ok('acertou com aliado colado: oferece furtivo',E(P,"(CB.pend.sit||[]).map(x=>x.id).join()")=='furtivo' and 'Beto' in E(P,"CB.pend.sit[0].mot"),E(P,"JSON.stringify(CB.pend)"));rola()
+    ok('pergunta antes de rolar','Ataque Furtivo' in md() and '+3d6' in md() and 'Golpe Astuto' in md(),md());P.screenshot(path=os.path.join(SAIDA,'sit1.png'))
+    P.click('[data-a=sitvai][data-v="1"]');W(400);d=E(P,"({e:MP.dnPend.v,l:$('#toast .l').textContent})");ok('furtivo entra no dano','Ataque Furtivo' in d['l'] and d['e']==3+9+E(P,"calc(minhaFicha()).m.des"),d);ok('marcado como usado no turno',E(P,"sitUsou(MP.toks.get('tA'),'furtivo')"))
+    E(P,"MP.dnPend=null;ecoSet(MP.toks.get('tA'),{ac:0,atq:0})");W(300);ataca(0,15);ok('uma vez por turno',not E(P,"(CB.pend.sit||[]).length"),E(P,"JSON.stringify(CB.pend)"))
+    novo_turno(2);ataca(1,15);ok('espada longa nao da furtivo',E(P,"!!CB.pend&&!(CB.pend.sit||[]).length"))
+    novo_turno(3);E(G,"(()=>{const t=MP.toks.get('tB');t.x=1225;t.y=805;movGrava(t)})()");W(600);ataca(0,15);ok('sem aliado nem vantagem: nao oferece',E(P,"!!CB.pend&&!(CB.pend.sit||[]).length"),E(P,"JSON.stringify(CB.pend)"))
+    novo_turno(4);ataca(0,15,4,modo=1);ok('com vantagem: oferece','vantagem' in (E(P,"((CB.pend.sit||[])[0]||{}).mot||''")));novo_turno(5);ataca(0,15,14,modo=-1);ok('com desvantagem: nao oferece',E(P,"!!CB.pend&&!(CB.pend.sit||[]).length"))
+    # Golpe Astuto
+    novo_turno(6);ataca(0,15,4,modo=1);rola();P.click('[data-a=sitgol][data-k=derruba]');ok('trocar dado diminui o furtivo','+2d6' in md(),md());P.click('[data-a=sitvai][data-v="1"]');W(1300)
+    sv=E(G,"(()=>{const x=svs().pop();return x&&x.dados})()");ok('golpe astuto pede salvaguarda',sv and sv['at']=='des' and sv['cond']==['caido'] and sv['alvos']==['tO'] and sv['cd']==8+E(P,"calc(minhaFicha()).pb+calc(minhaFicha()).m.des"),sv)
+    # escolhas do jogador
+    novo_turno(7);E(P,"upd(f=>{f.sit={furtivo:'s'}})");ataca(0,15,4,modo=1);rola();ok('sempre: entra sem perguntar',not md().strip() and 'Ataque Furtivo' in E(P,"$('#toast .l').textContent"),md())
+    novo_turno(8);E(P,"upd(f=>{f.sit={furtivo:'n'}})");ataca(0,15,4,modo=1);ok('nunca: nao oferece',E(P,"!!CB.pend&&!(CB.pend.sit||[]).length"))
+    novo_turno(9);E(P,"upd(f=>{f.sit={}})");ataca(0,15,4,modo=1);rola();P.locator('[data-sitm=furtivo]').last.select_option('s');P.click('[data-a=sitvai][data-v="0"]');W(400);ok('so o dano normal','Ataque Furtivo' not in E(P,"$('#toast .l').textContent") and not E(P,"sitUsou(MP.toks.get('tA'),'furtivo')"));ok('escolha fica na ficha',E(P,"minhaFicha().sit.furtivo")=='s')
+    # combate automatico desligado pelo mestre: tudo como antes
+    novo_turno(10);E(G,"act.cbopt({dataset:{v:'sit'}})");W(500);ataca(0,15,4,modo=1);ok('mestre desliga: sem oferta',E(P,"!!CB.pend&&!CB.pend.sit"));E(G,"act.cbopt({dataset:{v:'sit'}})");W(500)
+    # paladino: gasta espaco e acao bonus; guerreiro: manobra e ataque preciso
+    E(P,"upd(f=>{f.sit={};f.classes=[{c:'paladino',n:5,sk:''}];f.slots={};f.dmgX={}})");novo_turno(11);ataca(1,15);s1=E(P,"JSON.stringify(CB.pend.sit)");rola();ok('destruicao divina oferecida, sem marcar sozinha','Destruição Divina' in md() and P.locator('[data-a=sitliga][data-v=smite]').get_attribute('aria-pressed')=='false',s1)
+    P.click('[data-a=sitliga][data-v=smite]');P.click('[data-a=sitesp][data-k="2"]');W(100);P.screenshot(path=os.path.join(SAIDA,'sit2.png'));P.click('[data-a=sitvai][data-v="1"]');W(600);ok('gasta o espaco e a acao bonus',E(P,"minhaFicha().slots[2]")==1 and E(P,"ecoDe(MP.toks.get('tA')).bo")==1 and 'radiante' in E(P,"MP.dnPend.tipo"),E(P,"[minhaFicha().slots,ecoDe(MP.toks.get('tA')),MP.dnPend]"))
+    E(P,"upd(f=>{f.classes=[{c:'guerreiro',n:5,sk:'mestre'}];f.res={};f.slots={}})");novo_turno(12);hit=E(P,"atkOf(minhaFicha(),minhaFicha().armas[1],calc(minhaFicha())).hit");ataca(1,12-hit-2);W(500);ok('errou por pouco: oferece Ataque Preciso','Ataque Preciso' in md() and 'Errou por pouco' in md(),md())
+    if P.locator('[data-a=siterro]').count():P.click('[data-a=siterro]');W(600);ok('ataque preciso vira acerto e gasta o dado',E(P,"!!CB.pend&&CB.pend.alvos.join()==='tO'&&minhaFicha().res.sup===1"),E(P,"[CB.pend,minhaFicha().res]"));ok('depois oferece manobra','manobra' in E(P,"(CB.pend.sit||[]).map(x=>x.id).join()"))
+    E(P,"frAbre();tab='combate';renderFicha()");W(400);ok('preferencias na ficha',P.locator('.sitcfg [data-sitm]').count()>=2)
+    ok('sem erros de pagina',not errs,errs);print(F);b.close()
+sys.exit(1 if F[1] else 0)

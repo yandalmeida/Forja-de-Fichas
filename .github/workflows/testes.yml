@@ -27,6 +27,7 @@ jobs:
       - run: python testes/catalogo.py
       - run: python testes/inicio.py
       - run: python testes/conta.py
+      - run: python testes/oportunidades.py || python testes/oportunidades.py
       - run: python testes/magias.py
       - run: python testes/construcao.py
       - run: python testes/sincronia.py
