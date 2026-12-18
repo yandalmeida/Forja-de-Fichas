@@ -12,7 +12,7 @@ from shapely.geometry import LineString
 from shapely.ops import unary_union
 MAPA={'⚒':'hammer','✨':'sparkles','🔔':'bell','📥':'file-import','⇪':'file-export','🎯':'target-arrow','⚡':'bolt','✦':'sparkles','🛡':'shield','🌀':'spiral','⚔':'swords','✎':'pencil','✏':'pencil','⚠':'alert-triangle',
 '↶':'arrow-back-up','↷':'arrow-forward-up','↩':'arrow-back-up','⭐':'star','★':'star','✕':'x','✖':'x','✗':'x','❌':'circle-x','✅':'circle-check','✔':'check','✓':'check','🎭':'masks-theater','⏳':'hourglass','👑':'crown','💀':'skull','⏱':'stopwatch',
-'🖼':'photo','🔒':'lock','🔓':'lock-open','📖':'book','🎁':'gift','👁':'eye','👻':'ghost-2','🚩':'flag','📜':'table','🔊':'volume','🤝':'heart-handshake','🧩':'puzzle','🔎':'search','🙈':'eye-off','🏁':'trophy','🤖':'robot','👣':'walk','🏃':'run',
+'🖼':'photo','🔒':'lock','🔓':'lock-open','📖':'book','🎁':'gift','👁':'eye','👻':'ghost-2','🚩':'flag','📜':'table','🔊':'volume','🤝':'heart-handshake','🧩':'puzzle','🔎':'search','🙈':'eye-off','🏁':'trophy','🤖':'robot','👣':'walk','💨':'wind','‹':'chevron-left','🏃':'run',
 '▶':'player-play','🗿':'mountain','🤫':'spy','🧾':'file-description','🔇':'volume-off','🎵':'music','🗑':'trash','⚙':'settings','⬆':'arrow-big-up','⬇':'arrow-big-down','🔥':'flame','🚪':'door','🐟':'fish','🚫':'ban','💤':'zzz','🗺':'map-2','🧱':'wall',
 '🎬':'movie','🧲':'magnet','📏':'ruler-2','📌':'pin','✋':'hand-stop','☀':'sun','💬':'message-circle','👤':'user','👥':'users','▦':'grid-4x4','🌫':'mist','🕘':'history','⬚':'marquee-2','🧚':'butterfly','🌑':'moon-stars','🗡':'sword','🔫':'focus-2',
 '❤':'heart','🧽':'eraser','🌙':'moon','💡':'bulb','📁':'folder','📦':'package','💰':'moneybag','🌿':'plant-2','🪶':'feather','➕':'plus','🎨':'palette','⛔':'door-exit','🔗':'link','😨':'mood-surprised','✊':'hand-grab','💫':'stars','⛓':'anchor',

@@ -1,7 +1,7 @@
 """Tela principal: brasas animadas, botão de desligar, movimento reduzido, d20, ícones, colunas da ficha e criação. Uso: python testes/inicio.py"""
 import os,re,sys
 from playwright.sync_api import sync_playwright
-RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SAIDA=os.environ.get('SAIDA') or os.path.join(RAIZ,'testes','saida');os.makedirs(SAIDA,exist_ok=True)
 h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
 ruim=0
 def ok(n,c,x=''):
@@ -19,6 +19,12 @@ with sync_playwright() as p:
         ok(nome+': não criam rolagem lateral',ev('document.documentElement.scrollWidth<=innerWidth'))
         ok(nome+': não atrapalham o toque',ev("(()=>{const r=$('.cta .btn').getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).dataset.a==='nova'})()"))
         ok(nome+': d20 com o número à mostra',ev("$('#d20big text').getBoundingClientRect().width>8"))
+        # d20: um toque gira e para no número; 1 apaga as brasas, 20 atiça
+        pg.click('#d20wrap');pg.wait_for_timeout(350);ok(nome+': d20 gira ao tocar',ev("!!D20.raf&&$('#d20gira').children.length===2&&$('#d20gira path').getAttribute('d').length>60"));ev("window._n=D20.n;d20Rola(7)");pg.wait_for_timeout(1900)
+        ok(nome+': d20 para num número de 1 a 20',ev("!D20.raf&&D20.n>=1&&D20.n<=20&&$('#d20n').textContent===String(D20.n)&&$('#d20est').style.display===''"))
+        ev('d20Rola(20)');pg.wait_for_timeout(3600);f=ev("BR.ps.length");ok(nome+': 20 atiça a forja',ev("document.body.dataset.d20==='fogo'&&getComputedStyle($('#clarao')).opacity>.9&&BR.i>1.8&&BR.ps.length>BR.n*1.6"),f);pg.screenshot(path=os.path.join(SAIDA,'d20_fogo_%s.png'%nome))
+        ev('d20Rola(1)');pg.wait_for_timeout(4600);ok(nome+': 1 congela e apaga as brasas',ev("document.body.dataset.d20==='gelo'&&document.querySelectorAll('.d20geada').length>20")and ev(PIX)==0,ev(PIX));pg.screenshot(path=os.path.join(SAIDA,'d20_gelo_%s.png'%nome))
+        ev('d20Rola(9)');pg.wait_for_timeout(4500);ok(nome+': outro número volta ao normal',ev("!document.body.dataset.d20&&!document.querySelector('.d20geada')&&BR.ps.length<=BR.n+2&&BR.i>.8&&BR.i<1.3")and ev(PIX)>10,ev('[BR.ps.length,BR.n,BR.i]'))
         ev("location.hash='#oficina'");pg.wait_for_timeout(400);ok(nome+': param fora da tela principal',ev("!BR.raf&&getComputedStyle($('#brasas')).display==='none'"))
         ev("location.hash='#inicio'");pg.wait_for_timeout(400);ok(nome+': voltam com a tela principal',ev('!!BR.raf'))
         pg.click('#brBt');pg.wait_for_timeout(200);ok(nome+': botão desliga',ev("!BR.raf&&/^Ligar/.test($('#brBt').textContent)"))
@@ -46,5 +52,5 @@ with sync_playwright() as p:
         pg.click('#wzLiv>summary');pg.wait_for_timeout(100);ev('renderWz()');ok(nome+': livros continuam abertos ao mudar algo',ev("$('#wzLiv').open"))
         ev('scrollTo(0,1e6)');pg.wait_for_timeout(100);ok(nome+': barra de passos não cobre o fim da página',ev("$('.nav').getBoundingClientRect().top>=$('#wzLiv').getBoundingClientRect().bottom-1"))
         ok(nome+': sem erros de página na ficha',not pg.erros,pg.erros[:3]);cx.close()
-    cx=b.new_context(reduced_motion='reduce');pg=abre(cx);ok('movimento reduzido: sem brasas e sem botão',pg.evaluate('s=>window.__ev(s)',"!BR.raf&&$('#brBt').hidden"));cx.close();b.close()
+    cx=b.new_context(reduced_motion='reduce');pg=abre(cx);ok('movimento reduzido: sem brasas e sem botão',pg.evaluate('s=>window.__ev(s)',"!BR.raf&&$('#brBt').hidden"));ok('movimento reduzido: d20 muda sem girar',pg.evaluate('s=>window.__ev(s)',"(d20Rola(20),!D20.raf&&$('#d20n').textContent==='20'&&document.body.dataset.d20==='fogo')"));cx.close();b.close()
 sys.exit(1 if ruim else 0)
