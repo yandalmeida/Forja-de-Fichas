@@ -1,5 +1,21 @@
 [
  {
+  "v": "2026.12.19-h",
+  "data": "2026-12-18",
+  "titulo": "Vampiros, Lorwyn e Project Lamordia",
+  "novo": [
+   "3 livros oficiais novos em Livros extras: Livro das Fomes de Astarion, Lorwyn: Primeira Luz e Project Lamordia.",
+   "9 antecedentes de 2024: Farrista, Devoto de Vampiro, Sobrevivente de Vampiro, Especialista em Lorwyn, Especialista em Shadowmoor, Afinador Neural Desacreditado, Mente Fabricada, Passageiro Mutante e Fugitivo Reconstruído.",
+   "5 talentos de origem e 5 Dádivas Sombrias com as regras de 2024, incluindo o preço de cada uma."
+  ],
+  "melhor": [
+   "Andarilho das Brumas e Médium Espiritual passam a usar as Dádivas Sombrias de 2024."
+  ],
+  "corrigido": [
+   "Tirar um talento que dava proficiência e especialização na mesma perícia agora remove as duas."
+  ]
+ },
+ {
   "v": "2026.12.19-g",
   "data": "2026-12-18",
   "titulo": "Eberron completo nos antecedentes de 2024",
