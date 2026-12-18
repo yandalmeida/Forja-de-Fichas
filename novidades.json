@@ -1,5 +1,27 @@
 [
  {
+  "v": "2026.12.19-m",
+  "data": "2026-12-18",
+  "titulo": "Ícones da Forja e telas sem vazios",
+  "novo": [
+   "Ícones de traço próprios no lugar dos emojis em todo o site: tela principal, fichas, oficina, mapa e combate. Eles aparecem iguais em qualquer aparelho e acompanham a cor do tema. Os desenhos da biblioteca de tokens continuam como estavam.",
+   "Quem já tem personagem abre o site direto em “Continuar com”: a última ficha usada e, se houver uma mesa aberta, o botão para voltar a ela.",
+   "Cartões de ficha com retrato, cor da classe e barra de vida."
+  ],
+  "melhor": [
+   "Na ficha, os blocos se distribuem entre as duas colunas para não sobrar um vazio de um lado só.",
+   "No celular, os Pontos de Vida vêm primeiro, e os Ataques ficam logo depois deles na aba Combate.",
+   "Inventário dividido em blocos: equipamento, mochila e adicionar itens.",
+   "A criação de ficha começa pelo nome, classe e espécie. Os livros extras ficam recolhidos logo abaixo.",
+   "As novidades ficam só no sino, no topo da tela."
+  ],
+  "corrigido": [
+   "“Ler mais…” aparecia embaixo do nome do personagem sem ter nada a mais para ler.",
+   "Os botões Cancelar e Próximo cobriam os campos na criação de ficha.",
+   "O texto dos treinamentos marcados ficava desalinhado."
+  ]
+ },
+ {
   "v": "2026.12.19-l",
   "data": "2026-12-18",
   "titulo": "A forja acendeu",
