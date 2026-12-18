@@ -1,5 +1,13 @@
 [
  {
+  "v": "2026.12.19-a",
+  "data": "2026-12-17",
+  "titulo": "Token de monstro da Oficina corrigido",
+  "corrigido": [
+   "Colocar na mesa um monstro criado na Oficina volta a usar o nome, a imagem e a ficha dele. Antes entrava um token genérico. Os tokens que saíram errados precisam ser apagados e colocados de novo."
+  ]
+ },
+ {
   "v": "2026.12.18-z",
   "data": "2026-12-17",
   "titulo": "20 subclasses homebrew: Tal'Dorei, Eberron, Runeterra e mais",
