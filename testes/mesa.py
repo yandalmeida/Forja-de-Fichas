@@ -461,7 +461,7 @@ with sync_playwright() as p:
     G.evaluate("t=>{const D=JSON.parse(localStorage.DB);D.sessao_tokens=D.sessao_tokens.filter(x=>x.id!=='tR');D.sessao_tokens.push(t);localStorage.DB=JSON.stringify(D)}",T('tR','Bandido',385,315,dados={'hp':80,'max':80,'ca':15,'mon':monR,'cond':[]}));E(G,'mpCarregaToks()');E(P,'mpCarregaToks()');W(500)
     def prep(js):
         E(P,"closeModal();(()=>{const f=F();f.classes=[{c:'guerreiro',n:5}];f.magias=[];f.feats=[];f.tl=[];f.slots={};f.conc='';f.pv.atual=40;f.pv.temp=0;f.morte={s:0,f:0};"+js+";save(f)})();ecoSet(MP.toks.get('tA'),{re:undefined})");W(250)
-    pos('tA',315,315);E(P,"cur='fA'");E(G,"mpDadosSalva(MP.toks.get('tA'),{cond:[],efs:undefined,eco:undefined});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tR','Bandido',10,'tR']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W(500);A_(G,'iniini');W(1200);E(P,'closeModal()')
+    pos('tA',315,315);E(P,"cur='fA'");E(G,"mpDadosSalva(MP.toks.get('tA'),{cond:[],efs:undefined,eco:undefined});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tR','Bandido',10,'tR']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W(500);A_(G,'iniini');W(1200);E(P,'closeModal();MP.oa=[];reaFecha()')
     ca=E(P,"mpInfo(MP.toks.get('tA')).ca");PV=lambda:E(P,"minhaFicha().pv.atual")
     bate=lambda v,t_,n=12,tp='cortante',c='true',q=True:(E(G,f"danoAplica('tA',{v},'{tp}','Cimitarra',false,true,false,{f'{{t:{t_},n:{n},ca:{ca},c:{c},s:%r}}'%'tR' if q else 'null'})"),W(900))
     ops=lambda:[x.split('\n')[0].replace('⚡ ','') for x in P.locator('#rcm [data-a=reacusa]').all_inner_texts()]
