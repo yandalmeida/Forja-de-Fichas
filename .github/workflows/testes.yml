@@ -11,7 +11,7 @@ concurrency:
 jobs:
   testes:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +36,7 @@ jobs:
       - run: python testes/janela.py || python testes/janela.py
       - run: python testes/preparar.py || python testes/preparar.py
       - run: python testes/combate.py || python testes/combate.py
+      - run: python testes/altura.py || python testes/altura.py
       - run: python testes/almanaque.py
       - run: python testes/sons.py || python testes/sons.py
       - run: python testes/nivel.py
