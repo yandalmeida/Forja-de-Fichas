@@ -67,6 +67,7 @@ with sync_playwright() as p:
     ok('cobertura nao entra em CON',pode(G,"svExtra(vanTeste(MP.toks.get('tG'),'sv','con'),MP.toks.get('tG'),{dados:{at:'con',org:{x:500,y:315}}}).dd.length")==0);E(G,"moApaga('mu1')");W(300)
     # surpresa
     E(G,"window._fila=[2];act.inisur({dataset:{v:'ie-tO'}})");W(500);ok('2024: surpreso fica com a menor iniciativa',pode(G,"MO.m.get('ie-tO').dados.v")==2,pode(G,"JSON.stringify(MO.m.get('ie-tO').dados)"))
+    E(G,"MP.iniAb=true;MP.iniTab='ordem';iniRender()");W(300);ok('mestre ve o botao de surpresa',G.locator('[data-a=inisur]').count()==3);G.screenshot(path=os.path.join(SAIDA,'combate3.png'))
     E(G,"act.inisur({dataset:{v:'ie-tO'}})");W(500);ok('tirar devolve a iniciativa',pode(G,"MO.m.get('ie-tO').dados.v")==10 and not pode(G,"!!MO.m.get('ie-tO').dados.sur"))
     E(P,"upd(f=>{f.sis='2014'})");W(900);E(G,"act.inisur({dataset:{v:'ie-tO'}})");vez('ie-tO',1)
     ok('2014: surpreso nao anda nem reage',pode(G,"(()=>{const t=MP.toks.get('tO');return regraDe(t)+paraDe(t)+velDe(t).v+reaLivre(t)})()")=='2014surpreso0false',pode(G,"(()=>{const t=MP.toks.get('tO');return regraDe(t)+paraDe(t)+velDe(t).v+reaLivre(t)})()"))
