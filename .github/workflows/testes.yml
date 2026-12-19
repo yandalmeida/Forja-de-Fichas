@@ -38,6 +38,7 @@ jobs:
       - run: python testes/almanaque.py
       - run: python testes/sons.py || python testes/sons.py
       - run: python testes/nivel.py
+      - run: python testes/item.py
       - run: python testes/magias.py
       - run: python testes/construcao.py
       - run: python testes/sincronia.py

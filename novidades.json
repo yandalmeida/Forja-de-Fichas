@@ -1,5 +1,24 @@
 [
  {
+  "v": "2026.12.20-k",
+  "data": "2026-12-18",
+  "titulo": "Criação de item refeita",
+  "novo": [
+   "O item aparece pronto ao lado enquanto você cria, com dano, CA, bônus e habilidades.",
+   "Itens amaldiçoados: os bônus aceitam valores negativos."
+  ],
+  "melhor": [
+   "Criar item mágico ficou mais simples: escolha o tipo por ícone e aparecem só os campos que ele usa. Os bônus entram um a um.",
+   "A Oficina usa o mesmo editor da ficha. Agora dá para criar e editar lá armas, armaduras e escudos mágicos, com raridade.",
+   "No celular, o editor ocupa a tela inteira e os botões ficam sempre à vista.",
+   "Clicar fora da janela não apaga mais o item pela metade, e o rascunho volta se você fechar com Esc.",
+   "Um item sem sintonização que tenha bônus já entra equipado."
+  ],
+  "corrigido": [
+   "Dano extra escrito errado era ignorado sem aviso. Agora o campo é apontado."
+  ]
+ },
+ {
   "v": "2026.12.20-j",
   "data": "2026-12-18",
   "titulo": "Caldeirão de Tasha completo",
