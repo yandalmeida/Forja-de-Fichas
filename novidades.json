@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.21-d",
+  "data": "2026-12-18",
+  "titulo": "Espécies com a versão certa de cada edição",
+  "melhor": [
+   "Genasi, githyanki, githzerai, firbolg e tritão misturavam duas versões oficiais. Agora as fichas de 2024 usam a versão nova (Mordenkainen Presents) e as de 2014, a original, cada uma com as suas magias, resistências e usos",
+   "Subclasses de 2014 conferidas: Fanático, Arauto da Tempestade, Besta, Magia Selvagem e Colégio dos Sussurros, com detalhes que faltavam no Arauto e nos Sussurros"
+  ],
+  "corrigido": [
+   "Genasi da Água e Tritão estavam sem os 9 m de natação na ficha, e Genasi do Ar de 2024 tem 10,5 m de deslocamento",
+   "Firbolg de 2014 tem um Passo Oculto por descanso curto, não vários por dia",
+   "Golias de 2024 tem vantagem para se soltar de agarrões"
+  ]
+ },
+ {
   "v": "2026.12.21-c",
   "data": "2026-12-18",
   "titulo": "Importar PDF: mais um formato de ficha",
