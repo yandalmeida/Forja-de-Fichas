@@ -26,6 +26,7 @@ jobs:
       - run: node testes/banco_ficha_privada.mjs
       - run: node testes/banco_compartilhar.mjs
       - run: node testes/banco_sons.mjs
+      - run: node testes/banco_mensagem.mjs
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python testes/catalogo.py
       - run: python testes/inicio.py
@@ -37,6 +38,7 @@ jobs:
       - run: python testes/preparar.py || python testes/preparar.py
       - run: python testes/combate.py || python testes/combate.py
       - run: python testes/altura.py || python testes/altura.py
+      - run: python testes/diario.py || python testes/diario.py
       - run: python testes/almanaque.py
       - run: python testes/sons.py || python testes/sons.py
       - run: python testes/nivel.py
