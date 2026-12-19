@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.21-b",
+  "data": "2026-12-18",
+  "titulo": "Importar fichas do Homebrewery e gestalt",
+  "novo": [
+   "Importar PDF lê fichas escritas como bloco de estatísticas (Homebrewery, GM Binder e documentos parecidos), em português ou inglês: atributos, perícias, magias por círculo, inventário em tabela, talentos, armas próprias, resistências e imunidades",
+   "Classes em paralelo (gestalt): em Personagem, com duas classes ou mais, o nível do personagem passa a ser o da maior classe, com a proficiência e os PV certos"
+  ],
+  "melhor": [
+   "Importar PDF descobre a subclasse pelas características escritas e reconhece magias com outro nome em português, sem acento ou com uma letra trocada. As que não existem no catálogo entram com o nome do PDF",
+   "A conferência também compara a CD e o ataque das magias e avisa quando a diferença das salvaguardas é a Aura de Proteção",
+   "Metamagias, pontos de feitiçaria e usos de Canalizar Divindade gastos vêm do PDF"
+  ]
+ },
+ {
   "v": "2026.12.21-a",
   "data": "2026-12-18",
   "titulo": "Importar PDF: leitura mais fina e conferência",

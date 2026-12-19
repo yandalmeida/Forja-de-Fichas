@@ -85,3 +85,38 @@ def folha24_impressa(escala=1,dx=0,dy=0,tam=letter):
             if q and q[0]==p:c.drawString(q[1]+2,q[2]+2,'x')
         c.showPage()
     c.save();return b.getvalue()
+def bloco(tipo='gestalt'):
+    "ficha escrita como bloco de estatísticas, no estilo do Homebrewery: duas colunas, sem campos"
+    b=io.BytesIO();c=canvas.Canvas(b,pagesize=(595,842))
+    def col(x,y,L):
+        for l in L:
+            if l[0]=='#':y-=8;c.setFont('Helvetica-Bold',12.4);c.drawString(x,y,l[1:]);y-=14;continue
+            if l[0]=='@':
+                for j,(n,v) in enumerate(l[1]):
+                    c.setFont('Helvetica-Bold',8.8);c.drawString(x+j*80,y,n);c.drawString(x+24+j*80,y,'MOD');c.drawString(x+50+j*80,y,'SAVE');c.setFont('Helvetica',8.8)
+                    for k,z in enumerate(v):c.drawString(x+(4,28,54)[k]+j*80,y-12,z)
+                y-=26;continue
+            if l[0]=='|':
+                for t,w in zip(l[1:],(0,138,190)):c.setFont('Helvetica',8.8);c.drawString(x+w,y,t)
+                y-=12;continue
+            rot,_,r=l.partition('|');w=0;c.setFont('Helvetica-Bold',8.8)
+            if r:c.drawString(x,y,rot);w=c.stringWidth(rot,'Helvetica-Bold',8.8)+3
+            else:r=rot
+            c.setFont('Helvetica',8.8);ls=r.split('\n')
+            for i,t in enumerate(ls):c.drawString(x+(w if not i else 9),y,t);y-=10.5
+    if tipo=='monstro':
+        col(54,780,['#Lobo do Gelo','Besta Grande, neutra','Classe de Armadura.|14','Pontos de Vida.|45 (6d10 + 12)','Deslocamento.|12 m',('@',(('FOR',('18','+4','+4')),('DES',('12','+1','+1')),('CON',('14','+2','+2')))),('@',(('INT',('6','-2','-2')),('SAB',('12','+1','+1')),('CAR',('8','-1','-1')))),'#Ações','Mordida.|+6 para acertar. Dano: 2d6+4 perfurante.']);c.save();return b.getvalue()
+    if tipo=='ingles':
+        col(54,780,['#Mirela Dawn','Half-Orc, chaotic good','Armor Class.|14','Hit Points.|38 (4d10 + 12)','Speed.|30 ft.','Proficiency Bonus.|+2','Level.|Fighter 4',('@',(('STR',('17','+3','+5')),('DEX',('14','+2','+2')),('CON',('16','+3','+5')))),('@',(('INT',('8','-1','-1')),('WIS',('10','+0','+0')),('CHA',('12','+1','+1')))),'Skills.|Athletics +5, Perception +2','Languages.|Common, Orc','#Features','Fighting Style.|Dueling','Improved Critical.|Crits on 19-20.','#Actions','Longsword.|Melee weapon attack. +5 to hit, 5 ft.\nHit: 1d8+5 slashing damage.','#Equipment','Chain shirt','Rope','Torch']);c.save();return b.getvalue()
+    col(54,780,['#Sael','Humano, médio, leal e bom','Classe de armadura.|20 (cota + escudo)','Pontos de vida.|70 (7d10/7d6)','Pontos de vida atuais.|75','Velocidade.|9m; 9m voo.','Modificador de Proficiência.|+3','Nível.|Feiticeiro 7, Paladino 7',('@',(('FOR',('09','-1','-1')),('DES',('12','+1','+1')),('CON',('16','+3','+3')))),('@',(('INT',('12','+1','+1')),('SAB',('14','+2','+5')),('CAR',('18','+4','+7')))),'Resistência.|Necrotico e Frio','Imunidade.|Encantado','Sentidos.|Percepção Passiva 15','Idiomas.|Comum, Celestial','Habilidades.|Percepção (+5), historia (+7),\nIntimidação (+7)','#Feiticeiro','Favorecido pelos deuses (Rest).|Pode adicionar 2d4 em um\nteste fracassado.','#Metamagia: 4/7 pts','Feitiço rápido (2 pts).|Conjura como ação bônus','Feitiço Súbito (1 pts).|Sem componentes','#Paladino','Estilo de luta.|+1 CA','Maestria.|Espada longa, Cajado de Sol.'])
+    col(310,780,['#Canalizar Divindade (1/2)','Voto de Inimizade.|Marca uma criatura e ganha\nvantagem contra ela por 1 min.','Abjurar Inimigos.|Ação Mágica.','#Talentos','War caster.|Vantagem para manter a concentração.','Elemental Adept (Frio).|Ignora resistência.','#Ações','Lâmina do Alvorecer (NICK).|Ataque corpo-a-corpo. +7 para\nacertar. Dano: 2d6+7 contundente, trovejante ou frio.','#Reações','Coisa da mesa.|Regra própria da campanha.'])
+    c.showPage()
+    col(54,780,['#CD de Feitiço: 15 / Acerto: +7','#Truques'])
+    def lista(y,t,L):
+        c.setFont('Helvetica-Bold',12.4);c.drawString(54,y,t);c.setFont('Helvetica',8.8)
+        for i,l in enumerate(L):c.drawString(63,y-13-i*10.5,l)
+    c.setFillColorRGB(0,0,0);lista(700,'Truques',['(FEI) Lamina Estrondosa (S, M)','(FEI) Chicote Eletrico (V)'])
+    lista(640,'Magias de Primeiro Círculo (2 Pt)',['(FEI) Escudo (V, S)','(FEI) Fagulha da Casa (V)','(PAL) Comando (V)','(PALJ) Marca do Caçador (V)'])
+    lista(560,'Magias de Terceiro Círculo (5 pts)',['(FEI) Contra-mágica (S)','(FEI) Espiritos Guardiões (V, S, M)'])
+    col(310,780,['#Inventario',('|','Objeto','Valor','Quantidade'),('|','Mochila','2po','1'),('|','Camisão de Malha','50po','1'),('|','Escudo','10po','1'),('|','Ouro','1po','345'),('|','Gemas azuis','300po','?'),('|','Tocha','1pc','4')])
+    c.save();return b.getvalue()
