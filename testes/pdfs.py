@@ -1,0 +1,55 @@
+"""Monta, com o reportlab, fichas em PDF nos formatos que os jogadores usam. Só nomes de campos; nenhuma arte oficial."""
+import io
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
+def campos(vals,marcas=None,textos=()):
+    b=io.BytesIO();c=canvas.Canvas(b,pagesize=letter);f=c.acroForm;x,y=30,760
+    c.drawString(20,20,'.')
+    for t in textos:c.drawString(300,770-12*textos.index(t),t)
+    for k,v in vals.items():
+        multi='\n' in v or len(v)>90
+        f.textfield(name=k,value=v,x=x,y=y,width=240,height=40 if multi else 14,fontSize=8,fieldFlags='multiline' if multi else '',maxlen=12000,tooltip=k);y-=46 if multi else 17
+        if y<40:
+            y=760;x+=260
+            if x>400:c.showPage();c.drawString(20,20,'.');x=30
+    for k,v in (marcas or {}).items():
+        f.checkbox(name=k,checked=v,x=x,y=y,size=10);y-=13
+        if y<40:
+            y=760;x+=260
+            if x>400:c.showPage();c.drawString(20,20,'.');x=30
+    c.save();return b.getvalue()
+def oficial14():
+    "folha oficial de 2014: nomes de campo da Wizards, com os espaços sobrando"
+    v={'ClassLevel':'Wizard 5','Background':'Sage','PlayerName':'Ana','CharacterName':'Elowen Brightwood','Race ':'High Elf','Alignment':'Neutral Good','XP':'6500','STR':'8','STRmod':'-1','DEX':'14','DEXmod ':'+2','CON':'14','CONmod':'+2','INT':'18','INTmod':'+4','WIS':'12','WISmod':'+1','CHA':'10','CHamod':'0','ProfBonus':'+3','AC':'12','Initiative':'+2','Speed':'30','HPMax':'32','HPCurrent':'20','HPTemp':'5',
+     'ST Strength':'-1','ST Dexterity':'+2','ST Constitution':'+2','ST Intelligence':'+7','ST Wisdom':'+4','ST Charisma':'0','Arcana':'+7','History ':'+7','Investigation ':'+4','Perception ':'+4','Insight':'+4','Stealth ':'+2','Animal':'+1','Wpn Name':'Quarterstaff','Wpn1 AtkBonus':'+2','Wpn1 Damage':'1d6-1 bludgeoning','Wpn Name 2':'Dagger +1','Wpn2 AtkBonus ':'+6','Wpn2 Damage ':'1d4+3 piercing','Wpn Name 3':'Fire Bolt','Wpn3 AtkBonus  ':'+7','Wpn3 Damage ':'2d10 fire',
+     'ProficienciesLang':'Languages: Common, Elvish, Draconic, Celestial','Equipment':'Spellbook, component pouch, 2 Potions of Healing, 10 torches, a letter from a dead colleague','CP':'15','SP':'8','EP':'2','GP':'120','PP':'3','PersonalityTraits ':'I use polysyllabic words.','Ideals':'Knowledge.','Bonds':'My library.','Flaws':'Easily distracted.','Features and Traits':'Arcane Recovery\nSchool of Evocation\nSculpt Spells\nWar Caster','Backstory':'Born in the woods.',
+     'Spells 1014':'Mage Hand','Spells 1016':'Light','Spells 1023':'Magic Missile','Spells 1024':'Shield','Spells 1025':'Misty Step','Spells 1046':'Fireball'}
+    return campos(v,{'Check Box 20':True,'Check Box 21':True,'Check Box 11':False,'Check Box 25':True,'Check Box 28':True,'Check Box 29':True,'Check Box 31':False,'Check Box 34':True})
+def beyond():
+    "exportação do D&D Beyond: multiclasse, P/E nas perícias, itens e magias numerados"
+    v={'CharacterName':'Thorin <b>Stone</b>','CharacterName2':'Thorin','CLASS  LEVEL':'Paladin 6 / Warlock 2','PLAYER NAME':'beto','RACE':'Mountain Dwarf','BACKGROUND':'Folk Hero','EXPERIENCE POINTS':'(Milestone)','STR':'18','STRmod':'+4','DEX':'10','DEXmod ':'+0','CON':'16','CONmod':'+3','INT':'8','INTmod':'-1','WIS':'12','WISmod':'+1','CHA':'16','CHamod':'+3','ProfBonus':'+3','AC':'21','Init':'+0','Speed':'25 ft. (Walking)','MaxHP':'76','CurrentHP':'76','TempHP':'--','Total':'6d10+2d8',
+     'ST Strength':'+7','StrProf':'','ST Dexterity':'+3','ST Constitution':'+6','ST Intelligence':'+2','ST Wisdom':'+7','WisProf':'P','ST Charisma':'+9','ChaProf':'P','Athletics':'+7','AthleticsProf':'P','Persuasion':'+9','PersuasionProf':'E','Animal':'+4','AnimalHandlingProf':'P','Stealth ':'+0','Wpn Name':'Warhammer, +1','Wpn1 AtkBonus':'+8','Wpn1 Damage':'1d8+5 Bludgeoning','Wpn Name 2':'Eldritch Blast','Wpn2 AtkBonus ':'+6','Wpn2 Damage ':'1d10 Force','Wpn Name 3':'Unarmed Strike','Wpn3 AtkBonus  ':'+7','Wpn3 Damage ':'5 Bludgeoning',
+     'ProficienciesLang':'=== LANGUAGES ===\nCommon, Dwarvish','Eq Name0':'Plate','Eq Qty0':'1','Eq Weight0':'65 lb.','Eq Name1':'Shield','Eq Qty1':'1','Eq Name2':'Ring of Protection','Eq Qty2':'1','Eq Name3':'Rations (1 day)','Eq Qty3':'10','Eq Name4':'Javelin','Eq Qty4':'5','Eq Name5':'Statue of Moradin','Eq Qty5':'1','GP':'250','CP':'0','SP':'3','EP':'0','PP':'0',
+     'FeaturesTraits1':'=== PALADIN FEATURES ===\n* Divine Smite · PHB 85\n* Sacred Oath: Oath of Devotion · PHB 86\n=== FEATS ===\n* Sentinel · PHB 169','spellHeader0':'=== CANTRIPS ===','spellName0':'Eldritch Blast','spellPrepared0':'O','spellName1':'Prestidigitation','spellPrepared1':'O','spellName2':'Bless','spellPrepared2':'P','spellName3':'Shield of Faith [C]','spellPrepared3':'','spellName4':'Hex','spellPrepared4':'P'}
+    return campos(v)
+def portugues():
+    "folha preenchível em português, de 2024"
+    v={'Nome do Personagem':'Íris do Vale','Classe':'Ladino','Nível':'3','Subclasse':'Ladrão','Espécie':'Halfling','Antecedente':'Criminoso','Alinhamento':'Caótico e Neutro','Força':'10','Destreza':'17','Constituição':'12','Inteligência':'13','Sabedoria':'10','Carisma':'14','Modificador Força':'0','Modificador Destreza':'+3','Bônus de Proficiência':'+2','CA':'14','PV Máximo':'21','PV Atual':'21','Furtividade':'+7','Acrobacia':'+5','Percepção':'+2','Enganação':'+4','Arma 1 Nome':'Espada curta','Arma 1 Bônus':'+5','Arma 1 Dano':'1d6+3 perfurante','Equipamento':'Couro batido\nFerramentas de ladrão\nCorda (15 m)\nMapa do esgoto','Magias':'','PO':'35','PP':'12','Idiomas':'Comum, Halfling','Talentos':'Alerta'}
+    return campos(v,{},['Espécie'])
+def impresso():
+    "folha sem campos: só texto com rótulos, em inglês"
+    b=io.BytesIO();c=canvas.Canvas(b,pagesize=letter);T=lambda x,y,s,z=8:(c.setFont('Helvetica',z),c.drawString(x,y,s))
+    T(40,742,'Grom the Bold',16);T(40,728,'CHARACTER NAME',6)
+    for x,v,r in((250,'Barbarian 4','CLASS & LEVEL'),(360,'Soldier','BACKGROUND'),(450,'Carl','PLAYER NAME')):T(x,756,v,10);T(x,746,r,6)
+    for x,v,r in((250,'Half-Orc','RACE'),(360,'Chaotic Good','ALIGNMENT')):T(x,728,v,10);T(x,718,r,6)
+    for i,(n,m,v) in enumerate((('STRENGTH','+4','18'),('DEXTERITY','+1','13'),('CONSTITUTION','+3','16'),('INTELLIGENCE','-1','8'),('WISDOM','+1','12'),('CHARISMA','+0','10'))):T(40,680-i*70,n,6);T(50,656-i*70,m,18);T(54,640-i*70,v,9)
+    for i,(n,v) in enumerate((('Acrobatics (Dex)','+1'),('Athletics (Str)','+6'),('Intimidation (Cha)','+2'),('Perception (Wis)','+3'),('Survival (Wis)','+3'))):T(130,500-i*13,v,8);T(152,500-i*13,n,8)
+    T(255,670,'15',16);T(250,655,'ARMOR CLASS',6);T(320,670,'+1',16);T(318,655,'INITIATIVE',6);T(385,670,'40',16);T(385,655,'SPEED',6);T(260,625,'Hit Point Maximum',6);T(330,625,'45',9);T(180,690,'+2',12);T(200,692,'PROFICIENCY BONUS',6)
+    T(250,470,'Greataxe',9);T(330,470,'+6',9);T(360,470,'1d12+4 slashing',9);T(250,455,'Javelin',9);T(330,455,'+6',9);T(360,455,'1d6+4 piercing',9)
+    c.save();return b.getvalue()
+def foto():
+    b=io.BytesIO();c=canvas.Canvas(b,pagesize=letter);c.rect(50,50,400,600,fill=1);c.save();return b.getvalue()
+def outro():
+    b=io.BytesIO();c=canvas.Canvas(b,pagesize=letter)
+    for i in range(40):c.drawString(40,760-i*16,'Relatorio trimestral de vendas da empresa, linha %d'%i)
+    c.save();return b.getvalue()

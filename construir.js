@@ -16,8 +16,10 @@ const depois=L.filter(x=>DEPOIS[x.nome]);if(depois.length!==Object.keys(DEPOIS).
 const ext=L.filter(x=>/src=/.test(x.at)),cat=L.filter(x=>x!==app&&!DEPOIS[x.nome]&&!ext.includes(x));
 // cada catálogo fica em seu próprio bloco de linhas; a ordem é a mesma do index.html
 const uCat=grava('catalogos',cat.map(x=>x.js).join('\n;\n')),uApp=grava('app',app.js),uDep=depois.map(x=>grava(x.nome.replace(/\.js$/,''),x.js)),uSupa=grava('supabase',le('lib/supabase.js'));
+// leitor de PDF: só é baixado por quem importa uma ficha em PDF
+const uPdf=[grava('pdf',le('lib/pdf.min.js')),grava('pdfleitor',le('lib/pdf.worker.min.js'))];
 // único código dentro da página; o navegador só aceita este, pela impressão digital na CSP
-const dentro=`window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};(function(){var l=document.querySelector('link[media=print]');if(l){l.onload=function(){l.media='all'};if(l.sheet)l.media='all'}
+const dentro=`window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};window.PDF_URL=${JSON.stringify(uPdf)};(function(){var l=document.querySelector('link[media=print]');if(l){l.onload=function(){l.media='all'};if(l.sheet)l.media='all'}
 window.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT'||!/(app|catalogos)-[0-9a-f]+[.]js/.test(t.src)||document.getElementById('cargaE'))return;var d=document.createElement('div'),b=document.createElement('button');d.id='cargaE';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:auto 16px 16px;z-index:99;padding:16px;border-radius:12px;background:#1c1917;color:#fff;font:16px system-ui';d.textContent='O site não carregou por completo. Confira sua conexão. ';b.textContent='Tentar de novo';b.style.cssText='font:inherit;padding:8px 14px;margin-left:8px';b.onclick=function(){location.reload()};d.appendChild(b);(document.body||document.documentElement).appendChild(d)},true)})()`;
 try{new Function(dentro)}catch(e){falha('código da página: '+e.message)}
 const banco=(le('config.js').match(/https:\/\/[\w.-]+/)||[])[0];if(!banco)falha('não achei o endereço do banco no config.js');

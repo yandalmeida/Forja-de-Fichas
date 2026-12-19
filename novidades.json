@@ -1,5 +1,15 @@
 [
  {
+  "v": "2026.12.20-y",
+  "data": "2026-12-18",
+  "titulo": "Importar ficha de PDF",
+  "novo": [
+   "Importar ficha de PDF: em Importar, escolha a ficha preenchida no computador ou exportada do D&D Beyond. O site lê nome, classes, espécie, antecedente, atributos, perícias, CA, PV, armas, magias, itens, dinheiro e talentos, em inglês ou português",
+   "Antes de criar, uma tela mostra tudo o que foi lido para você corrigir. O que é palpite aparece em dourado, e o texto que sobrar vai para as Anotações",
+   "O PDF é lido no seu próprio aparelho e não é enviado para lugar nenhum"
+  ]
+ },
+ {
   "v": "2026.12.20-x",
   "data": "2026-12-18",
   "titulo": "Costa da Espada e Artífice completos",
