@@ -116,7 +116,27 @@ def bloco(tipo='gestalt'):
         c.setFont('Helvetica-Bold',12.4);c.drawString(54,y,t);c.setFont('Helvetica',8.8)
         for i,l in enumerate(L):c.drawString(63,y-13-i*10.5,l)
     c.setFillColorRGB(0,0,0);lista(700,'Truques',['(FEI) Lamina Estrondosa (S, M)','(FEI) Chicote Eletrico (V)'])
-    lista(640,'Magias de Primeiro Círculo (2 Pt)',['(FEI) Escudo (V, S)','(FEI) Fagulha da Casa (V)','(PAL) Comando (V)','(PALJ) Marca do Caçador (V)'])
+    lista(640,'Magias de Primeiro Círculo (2 Pt)',['(FEI) Orbe Cromatico (V, S, M: Um diamante valendo 50 po de ouro velho e mais)','(FEI) Escudo (V, S)','(FEI) Fagulha da Casa (V)','(PAL) Comando (V)','(PALJ) Marca do Caçador (V)'])
     lista(560,'Magias de Terceiro Círculo (5 pts)',['(FEI) Contra-mágica (S)','(FEI) Espiritos Guardiões (V, S, M)'])
     col(310,780,['#Inventario',('|','Objeto','Valor','Quantidade'),('|','Mochila','2po','1'),('|','Camisão de Malha','50po','1'),('|','Escudo','10po','1'),('|','Ouro','1po','345'),('|','Gemas azuis','300po','?'),('|','Tocha','1pc','4')])
+    c.save();return b.getvalue()
+def bloco_fonte():
+    "bloco em que o rótulo só se distingue pela fonte, parágrafos separados por espaço, perícias em tabela e arma no título"
+    b=io.BytesIO();c=canvas.Canvas(b,pagesize=(595,842));B,N='Helvetica-Bold','Helvetica'
+    def lin(x,y,partes,z=8.8):
+        for f,t in partes:
+            c.setFont(f,z);c.drawString(x,y,t);x+=c.stringWidth(t,f,z)+3
+    def par(x,y,rot,txt):
+        for i,t in enumerate(txt.split('\n')):lin(x,y-i*10.8,([(B,rot)] if not i else [])+[(N,t)])
+        return y-10.8*len(txt.split('\n'))-9
+    lin(54,782,[(B,'Suzu Arai')],17);lin(54,771,[(N,'Raposídeo')],8.4)
+    for y,r,v in((750,'Armor Class','17 (defesa desarmada)'),(738,'Hit Points','45 (d8 + 2)'),(727,'Speed','13.5m. de caminhada, 12m. de vôo'),(670,'Imunidades','fogo'),(659,'Resistências','frio'),(649,'Senses','Percepção Passiva 13'),(637,'Languages','Alfabético'),(626,'Nível','6 (??? XP)')):lin(54,y,[(B,r),(N,v)])
+    lin(208,626,[(B,'Proficiency Bonus'),(N,'+3')])
+    for x,a,v,m in((61,'STR','8 (-1)',1),(105,'DEX','18 (+4)',1),(153,'CON','15 (+2)',0),(191,'INT','8 (-1)',0),(227,'WIS','16 (+3)',0),(261,'CHA','8 (-1)',0)):
+        lin(x,704,[(B,a)]);lin(x-3,693,[(N,v)])
+        if m:lin(x+18,704,[('Symbol','\u221a')])
+    for x,n,v in((57,'Acrobacia','d20+7'),(105,'Furtividade','d20+7'),(160,'Religião','d20+6'),(205,'Medicina','d20+6')):lin(x,609,[(B,n)]);lin(x+5,598,[(N,v)])
+    y=par(54,576,'Pele de Ferro.','Quando acerto um ataque posso somar +3 (proficiência) ao dano\numa vez por turno.');y=par(54,y,'Casca Dura.','Ao ser atacado, reduzo o valor do dano recebido em 3(proficiência).');y=par(54,y,'Sangue Quente.','Sou imune ao dano de fogo e resitente ao dano de frio.');y=par(54,y,'Alma em Brasa.','Conheço o truque Criar Chamas e Raio de Fogo.')
+    lin(54,y-14,[(B,'Monge da Misericórdia')],12.4);y=par(54,y-32,'Metabolismo Incomum','Ao jogar iniciativa, posso recuperar todos os pontos\nde foco gastos e jogar um dado de artes marciais para recuperar\npontos de vida.');par(54,y,'Queda Lenta','Posso usar uma reação se estiver caindo.')
+    lin(310,782,[(B,'Inventário')],12.4);lin(310,764,[(B,'3.834 PO 2 PP')]);lin(310,740,[(B,'Garras do Vento. 1d6(natural) 1d8+1+4(destreza)')],12.4);lin(310,724,[(B,'de dano cortante')],12.4);lin(310,706,[(N,'Garras, Arma, Lendário.')]);lin(310,670,[(B,'1 Poção de Cura')])
     c.save();return b.getvalue()

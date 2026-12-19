@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.21-c",
+  "data": "2026-12-18",
+  "titulo": "Importar PDF: mais um formato de ficha",
+  "novo": [
+   "Importar PDF lê blocos em que só a fonte separa o rótulo do texto, perícias em tabela (d20+6), salvaguardas marcadas com ✅, classe no título da seção, moedas na mesma linha e arma escrita como título",
+   "Espécie que o site não tem pode virar uma criação sua na Oficina direto da importação, com o deslocamento e o voo do PDF",
+   "As características próprias do personagem entram em Características. Dano extra por turno vira botão em Ataques, redução de dano já fica ligada, e os truques citados entram em Magias"
+  ],
+  "melhor": [
+   "Perícia que usa outro atributo no PDF (por exemplo, Religião com Sabedoria) é reconhecida e avisada na conferência",
+   "Idiomas que o site não conhece entram com o nome do PDF"
+  ]
+ },
+ {
   "v": "2026.12.21-b",
   "data": "2026-12-18",
   "titulo": "Importar fichas do Homebrewery e gestalt",
