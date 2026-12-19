@@ -1,5 +1,23 @@
 [
  {
+  "v": "2026.12.20-z",
+  "data": "2026-12-18",
+  "titulo": "Linhagens, magias de espécie e subclasses conferidas",
+  "novo": [
+   "Elfo, gnomo, tiefling e golias de 2024: escolha a linhagem, o legado ou o ancestral ao criar a ficha. O texto, as magias, a visão no escuro, o deslocamento e a resistência se ajustam à escolha",
+   "Ao criar a ficha, as magias que a espécie dá já entram na lista, com os usos grátis contados. Vale também para 15 raças de 2014 e de outros livros que só tinham o texto"
+  ],
+  "melhor": [
+   "Vinte subclasses de Xanathar e Tasha (2014) conferidas de novo, com detalhes que faltavam em Crepúsculo, Paz, Andarilho Feérico, Glória, Conquista, Exterminador, Tempestade e Espadachim",
+   "Andarilho Feérico de 2014 ganhou as Dádivas Feéricas",
+   "Contadores novos: Campo Defensivo e puxão do Armeiro, Guardião Ancestral, Metamorfo, Moldador de Runas e 6 talentos de Unearthed Arcana"
+  ],
+  "corrigido": [
+   "Quando a magia da espécie já está na ficha, o contador solto dela some, para não contar duas vezes",
+   "Na mesa, a visão no escuro e as vantagens do token seguem a versão de 2014 da raça e a linhagem escolhida"
+  ]
+ },
+ {
   "v": "2026.12.20-y",
   "data": "2026-12-18",
   "titulo": "Importar ficha de PDF",
