@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.20-w",
+  "data": "2026-12-18",
+  "titulo": "Tomo das Brasas, a enciclopédia da Forja",
+  "novo": [
+   "Tomo das Brasas: uma enciclopédia com classes, subclasses, espécies, antecedentes, talentos, opções de classe, magias, equipamento, itens mágicos, criaturas, divindades e regras. Abra pelo ícone de livros no topo do site ou na tela inicial",
+   "Cada classe tem a tabela de evolução do 1º ao 20º nível, com espaços de magia e usos, e dá para ver uma subclasse junto, nível a nível",
+   "A busca encontra por nome em português ou inglês, por classe e por palavras do texto",
+   "Nos textos, toque na palavra sublinhada para ver a magia ou a regra sem sair da página",
+   "Troque entre 2024 e 2014, filtre por classe, livro ou tipo, e separe o que é oficial, teste ou homebrew",
+   "Compare dois verbetes lado a lado, guarde favoritos, continue de onde parou e copie o link de qualquer página",
+   "Na ficha, em Características, o botão Estudar abre a sua classe ou espécie no Tomo"
+  ]
+ },
+ {
   "v": "2026.12.20-v",
   "data": "2026-12-18",
   "titulo": "Opcionais de Tasha e bônus de 2014",

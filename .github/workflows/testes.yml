@@ -43,6 +43,7 @@ jobs:
       - run: python testes/andares.py || python testes/andares.py
       - run: python testes/almanaque.py
       - run: python testes/sons.py || python testes/sons.py
+      - run: python testes/tomo.py || python testes/tomo.py
       - run: python testes/nivel.py
       - run: python testes/item.py
       - run: python testes/magias.py
