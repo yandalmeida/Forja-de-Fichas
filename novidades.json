@@ -1,5 +1,24 @@
 [
  {
+  "v": "2026.12.21-a",
+  "data": "2026-12-18",
+  "titulo": "Importar PDF: leitura mais fina e conferência",
+  "novo": [
+   "Ao importar um PDF, a tela compara CA, PV, iniciativa, salvaguardas, perícias e ataques com o que a ficha calcula, mostra o que não bate e se atualiza enquanto você corrige",
+   "A folha de 2024 em duas páginas também é lida depois de impressa em PDF, quando ela perde os campos"
+  ],
+  "melhor": [
+   "Importar PDF reconhece mais nomes em português: florete, estrela da manhã, Robusto, Capa de Proteção, Pacote de Aventureiro, ferramentas e outros",
+   "Estilo de Luta, maestrias em armas, proficiência em ferramentas, sintonização e Inspiração vêm do PDF já marcados na ficha",
+   "Armas com nome próprio ou apelido usam a arma certa por baixo, com o acerto e o dano do PDF, e as observações vêm junto"
+  ],
+  "corrigido": [
+   "Importar PDF perdia perícias em folhas com nomes de campo abreviados",
+   "Luvas de Ladrão agora somam +5 em Prestidigitação quando estão em uso",
+   "Dardo conta como arma à distância: recebe o bônus de Arquearia e não o de Duelismo"
+  ]
+ },
+ {
   "v": "2026.12.20-z",
   "data": "2026-12-18",
   "titulo": "Linhagens, magias de espécie e subclasses conferidas",

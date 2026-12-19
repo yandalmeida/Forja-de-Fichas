@@ -53,3 +53,35 @@ def outro():
     b=io.BytesIO();c=canvas.Canvas(b,pagesize=letter)
     for i in range(40):c.drawString(40,760-i*16,'Relatorio trimestral de vendas da empresa, linha %d'%i)
     c.save();return b.getvalue()
+
+F24={'Background':'Acolyte','Class':'Cleric','Race ':'Dwarf','SubClass':'Life Domain','Level':'5','XP':'6500','CharacterName':'Brunna Pedraluz','AC':'19','HPCurrent':'30','HPMax':'53','HDTotal':'5d8','ProfBonus':'+3','STRbonus':'+2','STRscore':'14','DEXbonus':'+1','DEXscore':'12','CONbonus':'+2','CONscore':'15','INTbonus':'-1','INTscore':'8','WISbonus':'+4','WISscore':'18','CHAbonus':'+0','CHAscore':'10',
+ 'STRsave':'+3','DEXsave':'+2','CONsave':'+3','INTsave':'+0','WISsave':'+8','CHAsave':'+4','Acrobatics':'+1','Athletics':'+2','Arcana':'-1','Deception':'+0','History':'-1','Performance':'+0','Intimidation':'+0','Investigation':'-1','SleightofHand':'+6','Medicine':'+7','Nature':'-1','Perception':'+4','Insight':'+10','Persuasion':'+0','Religion':'+2','Stealth':'+1','Survival':'+4','AnHan':'+4','Initiative':'+1','Speed':'9 m (30 ft)','Size':'Medium','Passive Perception':'14',
+ 'Wpn1 Name':'Estrela da manhã +1 (Aurora)','Wpn1 AtkBonus':'+6','Wpn1 Damage':'1d8+3 perf.','Wpn1 Notes':'Sap','Wpn2 Name':'Aurora (golpe divino)','Wpn2 AtkBonus':'+6','Wpn2 Damage':'1d8','Wpn2 Notes':'só dados','Wpn3 Name':'Chama Sagrada','Wpn3 AtkBonus':'CD 15','Wpn3 Damage':'2d8 rad.','Wpn3 Notes':'',
+ 'Class Features':'Life Domain\nChannel Divinity (2 usos).','Tools':"Smith's tools",'Species Traits':'Dwarven Resilience','Feats':'Robusto (origem): +2 PV por nivel.','Alignment':'Leal e Boa','Languajes':'Comum, Anão','Equipment':'Chain Mail\nEscudo\nLuvas de Ladrão (+5\nPrest.)\nPé-de-cabra\n2 Tochas\n3 Bolsas','Attune 1':'Capa de Proteção (+1)','GP':'120','Spell Name 01':'Guidance','Spell Name 02':'Cure Wounds','Spell Name 03':'Bênção'}
+M24=['WISsavePROF','CHAsavePROF','medPROF','insightPROF','insightEXP','religPROF','Inspiration','Check Attune 1']
+def folha24():
+    "folha de 2024 em duas páginas, com os nomes de campo abreviados (acroPROF, anhanEXP...)"
+    m={k:k in M24 for k in('STRsavePROF','DEXsavePROF','CONsavePROF','INTsavePROF','WISsavePROF','CHAsavePROF','acroPROF','sohPROF','stealthPROF','athPROF','medPROF','insightPROF','insightEXP','sohEXP','religPROF','anhanPROF','perPROF','persPROF','Inspiration','Check Attune 1')}
+    return campos(F24,m)
+def folha24_impressa(escala=1,dx=0,dy=0,tam=letter):
+    "a mesma folha depois de impressa em PDF: sem campos, cada valor na posição da caixa"
+    import os,re
+    s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'),encoding='utf8').read();L={}
+    for z in re.search(r"const PI_MOLDE='([^']+)'",s).group(1).split('|'):
+        n,p,x,y,w,h=z.split(',');L[n.rstrip('*')]=[int(p),int(x),int(y),int(w),int(h)]
+    for i in range(28):L['spellname%02d'%(i+1)]=[2,63,609-21*i,95,14]
+    k=lambda v:re.sub('[^a-z0-9]','',v.lower());b=io.BytesIO();c=canvas.Canvas(b,pagesize=tam)
+    for p,rot in((1,(('INITIATIVE',249,662),('TOOLS',29,55),('PASSIVE PERCEPTION',505,662),('WEAPONS & DAMAGE CANTRIPS',350,613),('CLASS',151,719),('LEVEL',255,724),('SAVES',533,748))),(2,(('COINS',487,125),('Alignment',413,498),('LANGUAGES',479,460)))):
+        c.translate(dx,dy);c.scale(escala,escala);c.setFont('Helvetica',6)
+        for t,x,y in rot:c.drawString(x,y,t)
+        for n,v in F24.items():
+            q=L[k(n)]
+            if q[0]!=p:continue
+            z=6 if q[3]<110 else 9;c.setFont('Helvetica',z);ls=v.split('\n')
+            for i,t in enumerate(ls):c.drawString(q[1]+2,(q[2]+q[4]-11-i*11) if len(ls)>1 or q[4]>30 else q[2]+3,t)
+        c.setFont('Helvetica',6)
+        for n in M24:
+            q=L.get(k(n))
+            if q and q[0]==p:c.drawString(q[1]+2,q[2]+2,'x')
+        c.showPage()
+    c.save();return b.getvalue()
