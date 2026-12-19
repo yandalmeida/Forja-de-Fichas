@@ -1,5 +1,22 @@
 [
  {
+  "v": "2026.12.20-v",
+  "data": "2026-12-18",
+  "titulo": "Opcionais de Tasha e bônus de 2014",
+  "novo": [
+   "Fichas de 2014 com o Caldeirão de Tasha ligado têm as características opcionais das 12 classes, em Características, no quadro Escolhas de classe. Entre elas: Mira Firme, Golpes Abençoados, Companheiro Selvagem, Mira Focada, Inimigo Favorecido, Explorador Hábil e Véu da Natureza",
+   "As opcionais que substituem uma característica tiram a antiga da ficha, e os usos, o deslocamento e o dano extra entram sozinhos"
+  ],
+  "melhor": [
+   "Manobras do Mestre de Batalha de 2014 com o texto completo: quem pode ajudar, quando usar e até quando o efeito dura"
+  ],
+  "corrigido": [
+   "Vários bônus de combate não apareciam em fichas de 2014 nem em subclasses de Xanathar e Tasha: Golpe Divino, Golpe Guiado, Arma Sagrada, Voto de Inimizade, Fúria Divina, Floreio de Lâmina, Maldição da Lâmina, Guerreiro Planar, Presa do Exterminador e Golpe Psiônico",
+   "Golpe Guiado do Juramento da Conquista agora pode ser usado no ataque",
+   "Em 2014, Matador de Colossos só aparece para quem escolheu essa tática"
+  ]
+ },
+ {
   "v": "2026.12.20-u",
   "data": "2026-12-18",
   "titulo": "Classes de 2014 completas",
