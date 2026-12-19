@@ -347,7 +347,10 @@ with sync_playwright() as p:
     ok('cancelar/gasto coerente',E(G,"!!muDe(MP.toks.get('tO')).rec"))
     A_(G,'monsv',id='tk_tO',g='ac',i='2');ok('repetir bloqueia','Ainda não recarregou' in M_(G),M_(G));E(G,"closeModal();moApaga(svs().map(s=>s.id))")
     # monstro se move e a Lia ganha oportunidade
-    E(G,"(()=>{const t=MP.toks.get('tA');t.x=315;t.y=315;return movGrava(t)})()");W(400);E(P,'closeModal()');mv(G,'tO',70*3,0);W(600);ok('jogadora recebe oportunidade',P.locator('#reaRoot [data-a=oaatk]').count()==1,M_(P));P.screenshot(path=os.path.join(SAIDA,'14.png'))
+    E(G,"(()=>{const t=MP.toks.get('tA');t.x=315;t.y=315;return movGrava(t)})()");W(400);E(P,'closeModal()')
+    # o ataque de antes pode ter acertado: a caixa do Escudo Arcano vem primeiro na fila
+    if P.locator('#reaRoot .reanao').count():P.locator('#reaRoot .reanao').first.click();W(500)
+    mv(G,'tO',70*3,0);W(600);ok('jogadora recebe oportunidade',P.locator('#reaRoot [data-a=oaatk]').count()==1,M_(P));P.screenshot(path=os.path.join(SAIDA,'14.png'))
     P.locator('#reaRoot [data-a=oaatk]').first.click();W(500);ok('jogadora ataca com a reacao',eco(P,'tA').get('re')==1 and 'Espada longa' in P.locator('#toast').inner_text() and P.locator('#modalroot').inner_text()=='',(eco(P,'tA'),P.locator('#toast').inner_text()))
     A_(G,'inipasso',v='1');W(700);ok('oferece lendaria na vez do Goblin',G.locator('[data-a=leusa]').count()==2,G.locator('#mpSvBox').inner_text());G.screenshot(path=os.path.join(SAIDA,'15.png'))
     E(G,"alvoSet(['tA'])");G.locator('[data-a=leusa]').first.click();W(400);ok('lendaria ataca e conta',E(G,"muDe(MP.toks.get('tO')).le")==1 and 'Dilacerar' in G.locator('#toast').inner_text() and G.locator('[data-a=leusa]').count()==0,(E(G,"muDe(MP.toks.get('tO'))"),G.locator('#toast').inner_text()))
@@ -463,7 +466,11 @@ with sync_playwright() as p:
     bate=lambda v,t_,n=12,tp='cortante',c='true',q=True:(E(G,f"danoAplica('tA',{v},'{tp}','Cimitarra',false,true,false,{f'{{t:{t_},n:{n},ca:{ca},c:{c},s:%r}}'%'tR' if q else 'null'})"),W(900))
     ops=lambda:[x.split('\n')[0].replace('⚡ ','') for x in P.locator('#rcm [data-a=reacusa]').all_inner_texts()]
     prep("");bate(5,ca+1);ok('sem reacao: dano direto',PV()==35 and ops()==[],(PV(),ops()))
-    prep("f.classes=[{c:'ladino',n:5}]");bate(11,ca+1);ok('esquiva sobrenatural oferecida e dano segurado',ops()[:1]==['Esquiva Sobrenatural'] and PV()==40,(ops(),PV()));P.screenshot(path=os.path.join(SAIDA,'23.png'));P.locator('#rcm [data-v="0"]').click();W(500);ok('metade do dano e reacao gasta',PV()==35 and eco(P,'tA').get('re')==1,(PV(),eco(P,'tA')))
+    prep("f.classes=[{c:'ladino',n:5}]");bate(11,ca+1)
+    for _ in range(30):
+        if ops():break
+        W(100)
+    ok('esquiva sobrenatural oferecida e dano segurado',ops()[:1]==['Esquiva Sobrenatural'] and PV()==40,(ops(),PV()));P.screenshot(path=os.path.join(SAIDA,'23.png'));P.locator('#rcm [data-v="0"]').click();W(500);ok('metade do dano e reacao gasta',PV()==35 and eco(P,'tA').get('re')==1,(PV(),eco(P,'tA')))
     bate(5,ca+1);ok('sem reacao sobrando: direto',PV()==30 and ops()==[],(PV(),ops()))
     prep("f.classes=[{c:'mago',n:5}];f.pv.atual=30;f.magias=[{nome:'Escudo Arcano',nv:1},{nome:'Absorver Elementos',nv:1}]");bate(9,ca+3);ok('escudo arcano evita',ops()[:1]==['Escudo Arcano'],ops());P.locator('#rcm [data-v="0"]').click();W(700);ok('errou: sem dano, espaco gasto, CA +5',PV()==30 and E(P,"+F().slots[1]")==1 and E(P,"mpInfo(MP.toks.get('tA')).ca")==E(P,"calc(F()).ca")+5 and eco(P,'tA').get('re')==1,(PV(),E(P,"F().slots"),E(P,"mpInfo(MP.toks.get('tA')).ca"),eco(P,'tA')))
     E(P,"mpDadosSalva(MP.toks.get('tA'),{efs:undefined});ecoSet(MP.toks.get('tA'),{re:undefined})");bate(9,ca+7);ok('escudo nao evita total alto: nao oferece',ops()==[] and PV()==21,(ops(),PV()))
