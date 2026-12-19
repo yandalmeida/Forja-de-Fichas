@@ -1,5 +1,24 @@
 [
  {
+  "v": "2026.12.20-t",
+  "data": "2026-12-18",
+  "titulo": "Escolas de magia de 2014",
+  "novo": [
+   "As escolas de magia do Livro do Jogador de 2014 (Abjuração, Adivinhação, Conjuração, Encantamento, Ilusão, Necromancia e Transmutação) têm agora o texto completo de cada característica",
+   "O Mestre de Batalha de 2014 também está completo",
+   "Círculo da Terra de 2014: entrou o terreno Subterrâneo, com as magias dele"
+  ],
+  "melhor": [
+   "Proteção Arcana de 2014 tem contador de PV, como a de 2024",
+   "Prodígio, O Terceiro Olho, Transposição Benigna, Eu Ilusório, Metamorfo e Mestre Transmutador têm contador de usos",
+   "Conjuração Focada: sofrer dano não pede mais teste de concentração em magias de conjuração",
+   "Resistência a Magia dá vantagem nas salvaguardas contra magias pedidas na mesa"
+  ],
+  "corrigido": [
+   "O Mestre de Batalha de 2014 não usava Aparar, Ataque Preciso e as manobras no dano sozinho: a ficha só reconhecia o de 2024"
+  ]
+ },
+ {
   "v": "2026.12.20-s",
   "data": "2026-12-18",
   "titulo": "Mapa com andares",
