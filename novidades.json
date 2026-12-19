@@ -1,5 +1,21 @@
 [
  {
+  "v": "2026.12.20-m",
+  "data": "2026-12-18",
+  "titulo": "Armas, armaduras e escudos no editor novo",
+  "novo": [
+   "A prévia da arma mostra o acerto e o dano com o personagem aberto, além de alcance e maestria.",
+   "Se você fechar uma arma nova com Esc, o rascunho volta."
+  ],
+  "melhor": [
+   "Arma personalizada, edição de armas, armaduras e escudos e os tipos Arma e Armadura da Oficina usam o mesmo editor do item mágico: escolha o modelo, mude o que for diferente e adicione só os bônus que existirem."
+  ],
+  "corrigido": [
+   "Guardião das Almas (Domínio da Sepultura de 2014) alcança 9 m.",
+   "Dano ou tipo de dano em branco agora é apontado antes de salvar."
+  ]
+ },
+ {
   "v": "2026.12.20-l",
   "data": "2026-12-18",
   "titulo": "Subclasses de 2014, primeira parte",
