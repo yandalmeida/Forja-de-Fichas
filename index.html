@@ -416,6 +416,20 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
+.cptabs{margin-top:22px}@media(max-width:700px){#v-ficha>.tabs.cptabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cpperg.cpperg{display:block;columns:3 300px;column-gap:12px}.cpperg.cpperg>.cpper{break-inside:avoid;margin:0 0 12px;width:100%;display:block}
+.cpsec{display:flex;align-items:baseline;gap:10px 16px;flex-wrap:wrap;margin:22px 0 10px}.cpsec .cph{margin:0}.cpdica{font-size:14px}
+.cppm{display:flex;align-items:center;gap:8px;font-size:14px;margin-left:auto}.cppm input{width:90px}
+.cpchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.cpbox{padding:12px 14px;display:grid;gap:8px}
+.cparmas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-bottom:10px}.cparmas .cparma{margin:0}
+.cpduas{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 16px;align-items:start}@media(max-width:760px){.cpduas{grid-template-columns:1fr}}
+.cprec{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.cprec label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.cpcyl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;margin-bottom:12px}
+.card.cpcy{padding:10px 12px;display:grid;gap:8px;margin:0}.cpcyt{display:flex;gap:6px;align-items:center}.cpcyt input{flex:1;font-weight:700}
+.cpcyd{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cpcyd label{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute)}.cpcyd label input{width:58px;padding-left:8px;padding-right:4px}.cpcyd label:last-child input{width:84px}.cpcyd select{flex:1;min-width:120px}
+.cpcy textarea{min-height:0;font-size:13px;resize:vertical;field-sizing:content}
+.cparma .cpg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cparma .cpg label{font-size:12px}.cparma .cpg input{padding-left:8px;padding-right:4px}
 .cpkit{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}.cpkit li.cpesc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .cpesp{display:block;margin-top:4px;max-width:220px;font-size:14px;padding:4px 8px}
 #cpfundo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
@@ -444,7 +458,7 @@ body[data-d10=um] .hero{animation:cpfalha .5s steps(2) 2}
 .cpadd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cpadd select{flex:1 1 220px;width:auto;min-width:0}
 .cpsum .big,.cppv .big{font:800 34px/1 var(--ff)}
 .cppv{min-width:230px;text-align:center;display:grid;gap:4px}
-.cpats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cpats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
 .cpat{padding:8px;display:grid;gap:6px;text-align:center}.cpat input{width:100%;text-align:center;min-height:34px}
 .cpatb{background:none;border:0;display:grid;gap:2px;color:var(--ink);padding:0}.cpatb .ttl{font-weight:800;font-size:13px;color:var(--sup)}.cpatb .big{font:800 30px/1.1 var(--ff)}.cpatb .sm{font-size:12px;color:var(--mute)}
 .cpperg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px;align-items:start}
@@ -453,7 +467,7 @@ body[data-d10=um] .hero{animation:cpfalha .5s steps(2) 2}
 .cpn{flex:1;text-align:left;background:none;border:0;color:var(--ink);font-weight:600;font-size:15px;padding:6px 0;min-height:36px}
 .cpb{min-width:30px;text-align:center;font:800 17px var(--ff)}
 .cpsub{font-size:13px;padding:6px 0 2px;display:flex;align-items:center;gap:6px;justify-content:space-between}
-.cpcy{flex-wrap:wrap}.cpcy label{display:flex;gap:4px;align-items:center;font-size:13px}.cpcy select{max-width:150px}
+.cpcy label{display:flex;gap:4px;align-items:center;font-size:13px}
 .cpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:8px 0}.cpg label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .cparma{padding:10px 12px;margin-bottom:8px}
 .cp2{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
@@ -6321,7 +6335,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.21-l';let lgModo='entrar';
+const APP_VER='2026.12.21-m';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -12394,7 +12408,7 @@ function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);co
   <div class="cpg"><label>Dano ${cpIn('armas.'+i+'.dano',a.dano,{lab:'Dano'})}</label><label>Munição ${cpIn('armas.'+i+'.mun',a.mun,{n:1,lab:'Munição'})}</label><label>de ${cpIn('armas.'+i+'.cap',a.cap,{n:1,lab:'Capacidade'})}</label><label>CDT ${cpIn('armas.'+i+'.cdt',a.cdt,{n:1,lab:'CDT'})}</label></div>
   <div class="row" style="gap:6px;flex-wrap:wrap">${a.per?cpBtn('cpRola','🎯 Atacar ('+esc((cpPerDe(a.per)||[])[1]||'')+')','data-k="'+a.per+'"','btn sm pri'):''}${a.dano?cpBtn('cpDano','💥 Dano '+esc(a.dano),'data-i="'+i+'"'):''}${a.cap?cpBtn('cpTiro','− 1 tiro','data-i="'+i+'"'):''}${a.cap?cpBtn('cpRecarga','Recarregar','data-i="'+i+'"'):''}</div>${a.nt?`<p class="mute" style="font-size:13px;margin:6px 0 0">${esc(a.nt)}</p>`:''}</div>`).join('');
  const armad=[['cabeca','Cabeça'],['corpo','Corpo']].map(([p,n])=>{const a=x.armad[p];return`<div class="card"><h3>${n}</h3><select data-cp="armad.${p}.k" aria-label="Armadura de ${n}"${RO?' disabled':''}><option value="">Nenhuma</option>${C.ARMAD.map(d=>`<option value="${d[0]}"${a.k===d[0]?' selected':''}>${esc(d[1])} (PB ${d[2]}${d[3]?', '+d[3]+' REF/DES/MOV':''})</option>`).join('')}</select>${a.k?`<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>PB atual</span>${cpIn('armad.'+p+'.pbAt',a.pbAt,{n:1,lab:'PB atual de '+n,st:'width:80px'})}<span class="mute">de ${a.pb}</span>${cpBtn('cpAbl','−1','data-k="'+p+'" aria-label="Desgastar a armadura em 1"')}${cpBtn('cpConserta','Consertar','data-k="'+p+'"','btn sm ghost')}</div>`:''}</div>`}).join('');
- const cyber=x.cyber.map((y,i)=>`<div class="cpl cpcy">${cpIn('cyber.'+i+'.n',y.n,{ph:'Nome',lab:'Cyberware'})}<select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${RO?' disabled':''}><option value="">Parte</option>${CP_PARTES.map(q=>`<option${y.parte===q?' selected':''}>${q}</option>`).join('')}</select><label class="mute">Hum. ${cpIn('cyber.'+i+'.hum',y.hum,{n:1,lab:'Humanidade perdida'})}</label><label class="mute">eb ${cpIn('cyber.'+i+'.custo',y.custo,{n:1,lab:'Custo'})}</label>${cpIn('cyber.'+i+'.nt',y.nt,{ph:'Notas',lab:'Notas'})}${cpBtn('cpDel','✕','data-t="cyber" data-i="'+i+'" aria-label="Tirar cyberware"','btn sm ghost')}</div>`).join('');
+ const cyber=x.cyber.map((y,i)=>`<div class="card cpcy"><div class="cpcyt">${cpIn('cyber.'+i+'.n',y.n,{ph:'Nome',lab:'Cyberware'})}${cpBtn('cpDel','✕','data-t="cyber" data-i="'+i+'" aria-label="Tirar cyberware"','btn sm ghost')}</div><div class="cpcyd"><select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${RO?' disabled':''}><option value="">Parte</option>${CP_PARTES.map(q=>`<option${y.parte===q?' selected':''}>${q}</option>`).join('')}</select><label>Hum. ${cpIn('cyber.'+i+'.hum',y.hum,{n:1,lab:'Humanidade perdida'})}</label><label>eb ${cpIn('cyber.'+i+'.custo',y.custo,{n:1,lab:'Custo'})}</label></div><textarea data-cp="cyber.${i}.nt" aria-label="Notas" rows="3" placeholder="Notas"${RO?' disabled':''}>${esc(y.nt)}</textarea></div>`).join('');
  const crit=x.crit.map((y,i)=>`<div class="cpl"><b style="flex:1">${esc(y.n)}</b><span class="mute" style="flex:3;font-size:14px">${esc(y.tx)}</span>${cpBtn('cpDel','✕','data-t="crit" data-i="'+i+'" aria-label="Tirar lesão"','btn sm ghost')}</div>`).join('');
  const campoF=(k,t,L)=>`<label class="cpfx"><span>${esc(t)}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${cpIn('fluxo.'+k,x.fluxo[k]||'',{lab:t})}${L?cpBtn('cpFluxo','🎲','data-k="'+k+'" aria-label="Rolar '+esc(t)+'"','btn sm ghost'):''}</span></label>`;
  const fluxo=C.FLUXO.map(([k,t])=>campoF(k,t,1)).join('')+['amigo','inimigo','amor'].map(k=>campoF(k,{amigo:'Amigos',inimigo:'Inimigos',amor:'Amores trágicos'}[k],1)).join('')+((C.PAPFLUXO[f.cp.papel]||[]).map((tb,i)=>campoF(f.cp.papel+'.'+i,tb[0],1)).join(''));
@@ -12404,18 +12418,29 @@ function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);co
   ${P?`<span class="chip">${esc(P.hab)} <b>${x.hab}</b></span>${cpBtn('cpRola','🎲 Rolar','data-k="@hab" aria-label="Rolar '+esc(P.hab)+'"')}<button class="btn sm ghost" data-a="cpPM" data-k="@hab" title="Subir para ${x.hab+1} por ${cpCustoHab(x.hab+1)} PM" aria-label="Subir ${esc(P.hab)} gastando ${cpCustoHab(x.hab+1)} PM"${x.pm<cpCustoHab(x.hab+1)||x.hab>=10||RO?' disabled':''}>↑</button>`:''}</div>
   ${P?`<p class="mute" style="margin:10px 0 0;font-size:14px">${esc(P.habTx)}</p>`:'<p class="mute" style="margin:10px 0 0;font-size:14px">Escolha o papel para ver a Habilidade do Papel.</p>'}</div>
   <div class="card cppv"><div class="mute">Pontos de Vida</div><div class="row" style="gap:6px;align-items:center;justify-content:center">${cpBtn('cpPv','−','data-v="-1" aria-label="Perder 1 PV"')}<span class="big">${pv}</span><span class="mute">/ ${mx}</span>${cpBtn('cpPv','+','data-v="1" aria-label="Recuperar 1 PV"')}</div><div class="row" style="gap:6px;justify-content:center">${cpIn('pvd','',{n:1,ph:'±',lab:'Somar ou tirar PV',st:'width:70px'})}${cpBtn('cpPv','Aplicar','data-v="campo"','btn sm ghost')}</div><div class="mute" style="font-size:13px">Gravemente ferido em ${c.gf} · Resistência à Morte ${c.rm}</div>${fer?`<div class="info" style="font-size:13px">${fer}</div>`:''}${cpBtn('cpMorte','Rolar Resistência à Morte','','btn sm ghost')}</div></section>
- <h2 class="cph">Atributos</h2><div class="cpats">${at}</div>
- <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b></span><span class="chip">SOR <b>${x.at.sor-x.sorUsada}</b> / ${x.at.sor}</span>${cpBtn('cpSor','Gastar 1 SOR','data-v="1"','btn sm ghost')}${cpBtn('cpSor','Repor SOR','data-v="0"','btn sm ghost')}${c.pen?`<span class="chip">Armadura: ${c.pen} em REF, DES e MOV</span>`:''}</div>
- <h2 class="cph">Perícias</h2><p class="mute" style="margin:0 0 8px;font-size:14px">Toque no nome para rolar d10 + atributo + nível. Pontos de Melhoria: <b>${x.pm}</b> ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria',st:'width:90px'})}</p><div class="cpperg">${perG}</div>
- <h2 class="cph">Armas</h2>${armas||'<p class="mute">Nenhuma arma.</p>'}<div class="cpadd"><select id="cpArmaSel" aria-label="Arma do catálogo"${RO?' disabled':''}><option value="">Arma do catálogo…</option>${C.ARMAS.map(a=>`<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`).join('')}</select>${cpBtn('cpAdd','+ Arma','data-t="arma"')}</div>
- <h2 class="cph">Armadura</h2><div class="grid cp2">${armad}</div>
- <h2 class="cph">Cyberware</h2><p class="mute" style="margin:0 0 8px;font-size:14px">A Humanidade perdida de cada peça sai da Humanidade (EMP × 10); o EMP atual acompanha.</p>${cyber}<div class="cpadd"><select id="cpCyberSel" aria-label="Cyberware do catálogo"${RO?' disabled':''}><option value="">Cyberware do catálogo (ou em branco)…</option>${CP_PARTES.map(q=>{const L=C.CYBER.filter(c=>c[2]===q);return L.length?`<optgroup label="${q}">${L.map(c=>`<option value="${c[0]}">${esc(c[1])} · ${c[4]} eb · Hum. ${c[5]}</option>`).join('')}</optgroup>`:''}).join('')}</select>${cpBtn('cpAdd','+ Cyberware','data-t="cyber"')}</div><label class="cpfx" style="margin-top:10px"><span>Outras perdas (+) ou ganhos (−) de Humanidade</span>${cpIn('humOutro',x.humOutro,{n:1,lab:'Outras perdas de Humanidade',st:'width:100px'})}</label>
- <h2 class="cph">Lesões críticas e vícios</h2>${crit||'<p class="mute">Nenhuma lesão crítica.</p>'}<div class="cpadd"><select id="cpCritSel" aria-label="Lesão crítica"${RO?' disabled':''}><option value="">Lesão crítica…</option><optgroup label="Corpo">${C.CRIT.corpo.map((l,i)=>`<option value="corpo.${i}">${esc(l[0])}</option>`).join('')}</optgroup><optgroup label="Cabeça">${C.CRIT.cabeca.map((l,i)=>`<option value="cabeca.${i}">${esc(l[0])}</option>`).join('')}</optgroup></select>${cpBtn('cpAdd','+ Lesão','data-t="crit"')}</div><label class="cpfx" style="margin-top:10px"><span>Vícios</span>${cpIn('vicios',x.vicios,{lab:'Vícios'})}</label>
- <h2 class="cph">Recursos</h2><div class="cpg"><label>Dinheiro (eb) ${cpIn('eb',x.eb,{n:1,lab:'Dinheiro'})}</label><label>Estilo de vida ${cpIn('vida',x.vida,{lab:'Estilo de vida'})}</label><label>Moradia ${cpIn('casa',x.casa,{lab:'Moradia'})}</label><label>Reputação ${cpIn('rep',x.rep,{n:1,lab:'Reputação'})}</label></div>
- <h2 class="cph">Fluxovida</h2><div class="cpfluxo">${fluxo}</div>
- <h2 class="cph">Equipamento e roupas</h2><textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:120px"${RO?' disabled':''}>${esc(x.equip)}</textarea>
- <h2 class="cph">Notas</h2><textarea data-cp="notas" aria-label="Notas" style="min-height:120px"${RO?' disabled':''}>${esc(x.notas)}</textarea>
+ <nav class="tabs cptabs">${CP_ABAS.map(([k,n])=>`<button data-a="cpAba" data-v="${k}" class="${cpTab===k?'on':''}" aria-pressed="${cpTab===k}">${n}</button>`).join('')}</nav>
+ ${cpAbaHTML(f,c,{at,perG,armas,armad,cyber,crit,fluxo})}
  <div class="row" style="justify-content:space-between;margin:20px 0"><button class="btn" data-a="cpVolta">← Suas fichas</button>${RO?'':`<button class="btn ghost" data-a="fcmenu" data-id="${esc(f.id)}">⋯ Mais</button>`}</div>`}
+/* abas da ficha de Cyberpunk (como as da ficha de D&D) */
+const CP_ABAS=[['geral','Atributos e perícias'],['equip','Equipamento'],['cyber','Cyberware'],['fluxo','Fluxovida'],['notas','Notas']];
+let cpTab='geral';
+function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===cpTab))cpTab='geral';
+ const sel=(id,lab,ops,bt)=>`<div class="cpadd">${`<select id="${id}" aria-label="${lab}"${RO?' disabled':''}>${ops}</select>`}${bt}</div>`;
+ if(cpTab==='geral')return`<div class="cpats">${H.at}</div>
+ <div class="cpchips"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b></span><span class="chip">SOR <b>${x.at.sor-x.sorUsada}</b> / ${x.at.sor}</span>${cpBtn('cpSor','Gastar 1 SOR','data-v="1"','btn sm ghost')}${cpBtn('cpSor','Repor SOR','data-v="0"','btn sm ghost')}${c.pen?`<span class="chip">Armadura: ${c.pen} em REF, DES e MOV</span>`:''}</div>
+ <div class="cpsec"><h2 class="cph">Perícias</h2><span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria'})}</label></div><div class="cpperg">${H.perG}</div>
+ <h2 class="cph">Lesões críticas e vícios</h2><div class="card cpbox">${H.crit||'<p class="mute" style="margin:0">Nenhuma lesão crítica.</p>'}${sel('cpCritSel','Lesão crítica',`<option value="">Lesão crítica…</option><optgroup label="Corpo">${C.CRIT.corpo.map((l,i)=>`<option value="corpo.${i}">${esc(l[0])}</option>`).join('')}</optgroup><optgroup label="Cabeça">${C.CRIT.cabeca.map((l,i)=>`<option value="cabeca.${i}">${esc(l[0])}</option>`).join('')}</optgroup>`,cpBtn('cpAdd','+ Lesão','data-t="crit"'))}<label class="cpfx"><span>Vícios</span>${cpIn('vicios',x.vicios,{lab:'Vícios'})}</label></div>`;
+ if(cpTab==='equip')return`<h2 class="cph">Armas</h2>${H.armas?`<div class="cparmas">${H.armas}</div>`:'<p class="mute">Nenhuma arma.</p>'}${sel('cpArmaSel','Arma do catálogo',`<option value="">Arma do catálogo…</option>${C.ARMAS.map(a=>`<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`).join('')}`,cpBtn('cpAdd','+ Arma','data-t="arma"'))}
+ <h2 class="cph">Armadura</h2><div class="grid cp2">${H.armad}</div>
+ <div class="cpduas"><div><h2 class="cph">Equipamento e roupas</h2><textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:180px"${RO?' disabled':''}>${esc(x.equip)}</textarea></div>
+ <div><h2 class="cph">Recursos</h2><div class="card cpbox cprec"><label>Dinheiro (eb) ${cpIn('eb',x.eb,{n:1,lab:'Dinheiro'})}</label><label>Reputação ${cpIn('rep',x.rep,{n:1,lab:'Reputação'})}</label><label>Estilo de vida ${cpIn('vida',x.vida,{lab:'Estilo de vida'})}</label><label>Moradia ${cpIn('casa',x.casa,{lab:'Moradia'})}</label></div></div></div>`;
+ if(cpTab==='cyber'){const tot=x.cyber.reduce((s,y)=>s+(+y.hum||0),0);return`<div class="cpchips" style="margin-top:4px"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b> (base ${x.at.emp})</span><span class="chip">Perdida com cyberware <b>${tot}</b></span></div>
+ <p class="mute cpdica" style="margin:6px 0 12px">A Humanidade perdida de cada peça sai da Humanidade (EMP × 10); o EMP atual acompanha.</p>
+ ${H.cyber?`<div class="cpcyl">${H.cyber}</div>`:'<p class="mute">Nenhum cyberware.</p>'}
+ ${sel('cpCyberSel','Cyberware do catálogo',`<option value="">Cyberware do catálogo (ou em branco)…</option>${CP_PARTES.map(q=>{const L=C.CYBER.filter(y=>y[2]===q);return L.length?`<optgroup label="${q}">${L.map(y=>`<option value="${y[0]}">${esc(y[1])} · ${y[4]} eb · Hum. ${y[5]}</option>`).join('')}</optgroup>`:''}).join('')}`,cpBtn('cpAdd','+ Cyberware','data-t="cyber"'))}
+ <label class="cpfx" style="margin-top:14px"><span>Outras perdas (+) ou ganhos (−) de Humanidade</span>${cpIn('humOutro',x.humOutro,{n:1,lab:'Outras perdas de Humanidade',st:'width:100px'})}</label>`}
+ if(cpTab==='fluxo')return`<h2 class="cph">Fluxovida</h2><div class="cpfluxo">${H.fluxo}</div>`;
+ return`<h2 class="cph">Notas</h2><textarea data-cp="notas" aria-label="Notas" style="min-height:260px"${RO?' disabled':''}>${esc(x.notas)}</textarea>`}
 function cpSet(f,path,v){const L=path.split('.');let o=f.cp;if(L[0]==='nome'){f.nome=cpS(v);return}if(L[0]==='pvd')return;
  for(let i=0;i<L.length-1;i++){o=o[L[i]];if(o==null||typeof o!=='object')return}const k=L[L.length-1];
  o[k]=typeof o[k]==='number'||/^(at|per)$/.test(L[0])||/\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path)||['eb','rep','pm','humOutro'].includes(path)?+v||0:v;
@@ -12425,6 +12450,7 @@ document.addEventListener('change',e=>{const el=e.target.closest&&e.target.close
  if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpSalva(f);scrollTo(0,y)});
 Object.assign(act,{
  cpVolta(){go('inicio')},
+ cpAba(b){if(CP_ABAS.some(a=>a[0]===b.dataset.v)){cpTab=b.dataset.v;renderFicha()}},
  cpRola(b){const f=F(),c=cpCalc(f),k=b.dataset.k;
   if(k==='@hab'){const P=CPR.PAPEIS[f.cp.papel];cpMostra(P.hab,f.cp.hab,c.mod,[[P.hab,f.cp.hab]]);return}
   if(k[0]==='@'){const a=k.slice(1),A=CPR.AT.find(x=>x[0]===a);cpMostra(A[2],c.at[a],c.mod,[[A[1],c.at[a]]]);return}
