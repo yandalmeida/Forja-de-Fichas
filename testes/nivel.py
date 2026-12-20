@@ -132,5 +132,7 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     ok('bardo dos espiritos de 2014: tabela de contos, d6 so no 6o e Sessao Espiritual',r['conto'] and r['foco'] and r['mag']==['Orientação'] and 'Sessão Espiritual' in r['r6'] and 'Sessão Espiritual' not in r['r3'] and r['cova'],r)
     r=json.loads(E(r"""JSON.stringify((()=>{const g=(Array.isArray(ESC)?ESC:Object.values(ESC).flat()).find(x=>x&&x.id==='disciplinas'),o=Object.fromEntries(g.o.map(x=>[x[0],x[2]]));return{montanha:o.montanha,punhoar:g.o.find(x=>x[0]==='punhoar')[3].includes('FOR')}})())"""))
     ok('disciplinas elementais: Defesa da Montanha Eterna so no 17o e Punho do Ar por salvaguarda',r['montanha']==17 and r['punhoar'],r)
+    r=json.loads(E(r"""(()=>{const U=R.SUB.bruxo.vrgr14_mortovivo,f=tmFicha('bruxo',10,'vrgr14_mortovivo','14',14),rs=allRes(f,calc(f));return JSON.stringify({nomes:U.f.map(x=>x[1]),casca:(rs.find(r=>r.n==='Casca Necrótica')||{}).rest,forma:(U.rs.find(r=>r.n==='Forma do Pavor')||{}).roll,proj:U.f.find(x=>x[1]==='Projeção Espiritual')[2].includes('concentração')})})()"""))
+    ok('patrono morto-vivo de 2014 completo: lista expandida, Casca Necrotica so volta em 1d4 descansos',r['nomes'][0]=='Lista de Magias Expandida' and r['casca']=='nunca' and r['forma']=='1d10+{lvl}' and r['proj'],r)
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)

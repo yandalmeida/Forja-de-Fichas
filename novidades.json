@@ -1,5 +1,24 @@
 [
  {
+  "v": "2026.12.21-j",
+  "data": "2026-12-19",
+  "titulo": "Subclasses de 2014 conferidas até o artífice",
+  "novo": [
+   "Patrono Morto-Vivo (2014) com a regra completa: lista de magias expandida, Forma do Pavor, Tocado pelo Túmulo, Casca Necrótica e Projeção Espiritual, com contadores"
+  ],
+  "melhor": [
+   "Conferidas na fonte as subclasses de 2014 de patrulheiro, ladino, feiticeiro, bruxo, mago e artífice. Com isso, todas as subclasses oficiais de 2014 foram revisadas",
+   "Mente Aberrante e Alma Mecânica mostram como trocar as magias da subclasse; Cão do Mal Presságio, Recipiente do Gênio, Suspensão Arcana, Lâmina da Alma e Mestre das Feras ganharam os detalhes que faltavam"
+  ],
+  "corrigido": [
+   "Desafiar a Morte (Imortal) cura só você, não quem você estabilizou",
+   "Companheiro Draco obedece pela ação bônus; não dá para trocar um ataque seu por um comando",
+   "Mente Manifesta (Escribas) não tem limite de uma magia por turno",
+   "Horizonte de Eventos (Graviturgia): quem passa na salvaguarda gasta 2 m a mais por metro, não 1",
+   "Canção da Lâmina acaba ao atacar com arma de duas mãos, não ao segurar algo com as duas"
+  ]
+ },
+ {
   "v": "2026.12.21-i",
   "data": "2026-12-19",
   "titulo": "Paladinos de 2014 conferidos",
