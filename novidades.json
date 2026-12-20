@@ -1,5 +1,14 @@
 [
  {
+  "v": "2026.12.21-z",
+  "data": "2026-12-20",
+  "titulo": "Rolagens com a conta inteira no Cyberpunk",
+  "melhor": [
+   "Toda rolagem de Cyberpunk mostra a conta: o d10 (com a explosão ou a implosão), cada bônus com o nome (atributo, nível, Ataque de Precisão, Detecção de Ameaça, Kerenzikov…), a penalidade de ferimento e o total",
+   "Iniciativa e dano também mostram cada dado e cada bônus"
+  ]
+ },
+ {
   "v": "2026.12.21-y",
   "data": "2026-12-20",
   "titulo": "Humanidade com confirmar e quickhacks na Oficina",

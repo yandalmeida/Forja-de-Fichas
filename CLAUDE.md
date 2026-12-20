@@ -75,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-w** — "Edgerunners Mission Kit no Cyberpunk" (20/12/2026).
+- Versão publicada: **2026.12.21-z** — "Rolagens com a conta inteira no Cyberpunk" (20/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -104,6 +104,12 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     (sempre com 'core'), `cw.fontes` na criação; `cpFok(fontes,k)` filtra catálogos. Conteúdo do Edgerunners Mission Kit em
     `ferramentas/cpr/cemk.py` (armas, cyberware, itens em `CPR.ITENS0`, `QUICKHACKS`, `HUM_PERDA/GANHO`, `REL_CEMK`). Para um livro novo:
     um arquivo como o cemk.py, a fonte em `FONTES` e as chaves em `SRC`. Na sua pasta do Drive só existem o livro básico e o kit.
+    **Quarto pedido (20/12), em 3 etapas:** 1) ✅ atalhos na mesma ordem nos dois modos; etiqueta EMK virou `.cpemk` (colidia com a
+    lista do pacote `.cpkit`); Neuroport grátis com o kit (`cw.neuro`, caixa no passo Equipamento, `cpCria` põe custo 0 e Hum. 0);
+    quickhacks trancados pelo nível de Interface (`cpQhNivel`); `CP_KIT_PAPEL` com os ajustes dos papéis nos anos 2070 (2026.12.21-x).
+    2) ✅ quadro "Ganhar ou perder Humanidade" (`cpHumAj`, `cpHumZera`, saldo em `f.cp.humOutro`); quickhack na Oficina (tipo `cpr_qh`,
+    `dv`; `cpHbInject` guarda a lista do livro em `CPR.QH0` e acrescenta `[nome ✦,dv,tx,'hb_id']`) (2026.12.21-y). 3) ✅ conta inteira da
+    rolagem (`cpConta(r,termos)` usada por `cpMostra`, `cpIni` e `cpDanoRola`) (2026.12.21-z).
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
     netrunning, veículos, Oficina e importar PDF.
@@ -131,6 +137,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versões 2026.12.21-x, -y e -z: Neuroport grátis do kit, quickhacks por Interface, menu igual nos dois modos, criação legível;
+  ganhar/perder Humanidade com confirmar, quickhacks na Oficina; rolagens com a conta inteira.
 - 2026-12-20 — Versão 2026.12.21-w: Edgerunners Mission Kit como fonte opcional (armas, cyberware, itens, quickhacks, Humanidade, Fluxovida).
 - 2026-12-20 — Versão 2026.12.21-v: importar ficha de Cyberpunk de PDF (campos ou texto, inglês ou português) e de JSON.
 - 2026-12-20 — Versão 2026.12.21-u: Oficina de Cyberpunk (armas, armaduras, cyberware, equipamentos próprios).
