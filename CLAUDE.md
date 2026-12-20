@@ -75,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-v** — "Importar ficha de Cyberpunk" (20/12/2026).
+- Versão publicada: **2026.12.21-w** — "Edgerunners Mission Kit no Cyberpunk" (20/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -100,6 +100,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     com chave `hb_<id>`; `cpHbInject` roda dentro de `injectHB`, no carregamento: não use constantes da seção cpr nela) (2026.12.21-u). 4) ✅ importar PDF de Cyberpunk
     (`cpPdfAbre`, `cpPdfEntende` com `CPI_AT`/`CPI_PER`/`CPI_PAPEL` em inglês e português, tela `cpPdfTela`, `act.cpiCria`; JSON com
     `sis:'cpr'` em `doimport`; teste `testes/cyberpunk_pdf.py`) (2026.12.21-v). As 4 etapas do terceiro pedido estão feitas.
+    **Fontes (livros) no Cyberpunk** (2026.12.21-w): `CPR.FONTES` (`core`, `cemk`), `CPR.SRC` marca chave → fonte; `f.cp.fontes`
+    (sempre com 'core'), `cw.fontes` na criação; `cpFok(fontes,k)` filtra catálogos. Conteúdo do Edgerunners Mission Kit em
+    `ferramentas/cpr/cemk.py` (armas, cyberware, itens em `CPR.ITENS0`, `QUICKHACKS`, `HUM_PERDA/GANHO`, `REL_CEMK`). Para um livro novo:
+    um arquivo como o cemk.py, a fonte em `FONTES` e as chaves em `SRC`. Na sua pasta do Drive só existem o livro básico e o kit.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
     netrunning, veículos, Oficina e importar PDF.
@@ -127,6 +131,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.21-w: Edgerunners Mission Kit como fonte opcional (armas, cyberware, itens, quickhacks, Humanidade, Fluxovida).
 - 2026-12-20 — Versão 2026.12.21-v: importar ficha de Cyberpunk de PDF (campos ou texto, inglês ou português) e de JSON.
 - 2026-12-20 — Versão 2026.12.21-u: Oficina de Cyberpunk (armas, armaduras, cyberware, equipamentos próprios).
 - 2026-12-20 — Versão 2026.12.21-t: criação de Cyberpunk com resumo lateral, apelido e sortear nome.
