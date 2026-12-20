@@ -74,7 +74,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-m** — "Ficha de Cyberpunk em abas" (20/12/2026).
+- Versão publicada: **2026.12.21-n** — "Aba de Combate no Cyberpunk" (20/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -84,8 +84,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     `/home/claude/livro/core.txt` só na sessão que o recebeu; peça os PDFs ao dono se precisar de novo (o do Drive passa de 10 MB).
     Fundo animado do modo (`CF`, `cfIni`, chuva neon em `#cpfundo`) e reação ao d10 (`cfEvento`, `body[data-d10]`).
     **Pedido do dono (20/12): arrumar o visual em 3 etapas.** 1) ✅ ficha em abas (`CP_ABAS`, `cpTab`, `cpAbaHTML`) e perícias em
-    colunas sem buracos (2026.12.21-m). 2) aba Combate parecida com a do D&D (PV, armadura, armas com ataque/dano, iniciativa,
-    lesões críticas e Resistência à Morte num lugar só). 3) criação de personagem mais limpa, sem espaços vazios, menus caprichados.
+    colunas sem buracos (2026.12.21-m). 2) ✅ aba Combate (`cpCombateHTML`, `cpRecebe` com armadura/cabeça/arma branca, `cpCritRola`,
+    `cpIni`, `cpBrigaDano`) (2026.12.21-n). 3) criação de personagem mais limpa, sem espaços vazios, menus caprichados.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
     netrunning, veículos, Oficina e importar PDF.
@@ -113,6 +113,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.21-n: aba Combate na ficha de Cyberpunk (dano pela armadura, iniciativa, briga, lesões roladas).
 - 2026-12-20 — Versão 2026.12.21-m: ficha de Cyberpunk em abas; perícias em colunas; cartões de arma e cyberware mais compactos.
 - 2026-12-20 — Versão 2026.12.21-l: chuva neon na tela inicial do Cyberpunk, reação ao 10/1 do d10, pacotes dos papéis e cyberware
   do livro na criação e na ficha, lesões críticas completas; Tocar Instrumento deixou de ser ×2.

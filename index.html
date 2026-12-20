@@ -416,6 +416,16 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
+.cpcbt{margin-top:4px}.cpcbt>.grid{gap:14px}
+.cpvida{padding:14px 16px;display:grid;gap:10px}.cpvida h3{margin:0}.cpest{font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel2);color:var(--sup)}
+.cp-grave .cpest{color:var(--gold)}.cp-mortal .cpest{color:var(--acc)}.cp-mortal{border-color:var(--acc)}
+.cphpn{display:flex;align-items:baseline;gap:8px}.cphpn b{font:800 44px/1 var(--ff)}.cphpn span{color:var(--mute);font-size:18px}
+.cphpbar{position:relative;height:10px;border-radius:999px;background:var(--panel2);overflow:hidden}.cphpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--acc),var(--sup))}.cphpbar::after{content:"";position:absolute;top:0;bottom:0;left:var(--gf);width:2px;background:var(--gold)}
+.cpdano{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cpdano input[type=number]{width:90px}.cpdano select{flex:1;min-width:170px}
+.cpchk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}.cpchk input{width:auto;min-height:0}
+.cpbox h3{margin:0;font-size:16px;color:var(--sup)}
+.cpatq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.cpatqn{flex:1 1 160px;display:grid}.cpatqn small{font-size:12px}
+.cpmun{font:800 15px var(--ff);padding:4px 8px;border-radius:8px;background:var(--panel2)}.cpmun.zero{color:var(--acc)}
 .cptabs{margin-top:22px}@media(max-width:700px){#v-ficha>.tabs.cptabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cpperg.cpperg{display:block;columns:3 300px;column-gap:12px}.cpperg.cpperg>.cpper{break-inside:avoid;margin:0 0 12px;width:100%;display:block}
 .cpsec{display:flex;align-items:baseline;gap:10px 16px;flex-wrap:wrap;margin:22px 0 10px}.cpsec .cph{margin:0}.cpdica{font-size:14px}
@@ -6335,7 +6345,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.21-m';let lgModo='entrar';
+const APP_VER='2026.12.21-n';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -12422,14 +12432,14 @@ function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);co
  ${cpAbaHTML(f,c,{at,perG,armas,armad,cyber,crit,fluxo})}
  <div class="row" style="justify-content:space-between;margin:20px 0"><button class="btn" data-a="cpVolta">← Suas fichas</button>${RO?'':`<button class="btn ghost" data-a="fcmenu" data-id="${esc(f.id)}">⋯ Mais</button>`}</div>`}
 /* abas da ficha de Cyberpunk (como as da ficha de D&D) */
-const CP_ABAS=[['geral','Atributos e perícias'],['equip','Equipamento'],['cyber','Cyberware'],['fluxo','Fluxovida'],['notas','Notas']];
+const CP_ABAS=[['geral','Atributos e perícias'],['combate','Combate'],['equip','Equipamento'],['cyber','Cyberware'],['fluxo','Fluxovida'],['notas','Notas']];
 let cpTab='geral';
 function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===cpTab))cpTab='geral';
  const sel=(id,lab,ops,bt)=>`<div class="cpadd">${`<select id="${id}" aria-label="${lab}"${RO?' disabled':''}>${ops}</select>`}${bt}</div>`;
  if(cpTab==='geral')return`<div class="cpats">${H.at}</div>
  <div class="cpchips"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b></span><span class="chip">SOR <b>${x.at.sor-x.sorUsada}</b> / ${x.at.sor}</span>${cpBtn('cpSor','Gastar 1 SOR','data-v="1"','btn sm ghost')}${cpBtn('cpSor','Repor SOR','data-v="0"','btn sm ghost')}${c.pen?`<span class="chip">Armadura: ${c.pen} em REF, DES e MOV</span>`:''}</div>
- <div class="cpsec"><h2 class="cph">Perícias</h2><span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria'})}</label></div><div class="cpperg">${H.perG}</div>
- <h2 class="cph">Lesões críticas e vícios</h2><div class="card cpbox">${H.crit||'<p class="mute" style="margin:0">Nenhuma lesão crítica.</p>'}${sel('cpCritSel','Lesão crítica',`<option value="">Lesão crítica…</option><optgroup label="Corpo">${C.CRIT.corpo.map((l,i)=>`<option value="corpo.${i}">${esc(l[0])}</option>`).join('')}</optgroup><optgroup label="Cabeça">${C.CRIT.cabeca.map((l,i)=>`<option value="cabeca.${i}">${esc(l[0])}</option>`).join('')}</optgroup>`,cpBtn('cpAdd','+ Lesão','data-t="crit"'))}<label class="cpfx"><span>Vícios</span>${cpIn('vicios',x.vicios,{lab:'Vícios'})}</label></div>`;
+ <div class="cpsec"><h2 class="cph">Perícias</h2><span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria'})}</label></div><div class="cpperg">${H.perG}</div>`;
+ if(cpTab==='combate')return cpCombateHTML(f,c,H,sel);
  if(cpTab==='equip')return`<h2 class="cph">Armas</h2>${H.armas?`<div class="cparmas">${H.armas}</div>`:'<p class="mute">Nenhuma arma.</p>'}${sel('cpArmaSel','Arma do catálogo',`<option value="">Arma do catálogo…</option>${C.ARMAS.map(a=>`<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`).join('')}`,cpBtn('cpAdd','+ Arma','data-t="arma"'))}
  <h2 class="cph">Armadura</h2><div class="grid cp2">${H.armad}</div>
  <div class="cpduas"><div><h2 class="cph">Equipamento e roupas</h2><textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:180px"${RO?' disabled':''}>${esc(x.equip)}</textarea></div>
@@ -12441,6 +12451,34 @@ function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===c
  <label class="cpfx" style="margin-top:14px"><span>Outras perdas (+) ou ganhos (−) de Humanidade</span>${cpIn('humOutro',x.humOutro,{n:1,lab:'Outras perdas de Humanidade',st:'width:100px'})}</label>`}
  if(cpTab==='fluxo')return`<h2 class="cph">Fluxovida</h2><div class="cpfluxo">${H.fluxo}</div>`;
  return`<h2 class="cph">Notas</h2><textarea data-cp="notas" aria-label="Notas" style="min-height:260px"${RO?' disabled':''}>${esc(x.notas)}</textarea>`}
+/* aba Combate: vida, dano recebido pela armadura, iniciativa, ataques, lesões e Resistência à Morte */
+const CP_BRIGA=t=>t<=4?1:t<=6?2:t<=10?3:4;
+function cpBrigaDano(f){const t=f.cp.at.tco,braco=(f.cp.cyber||[]).some(y=>/cyberbra[cç]o/i.test(y.n));return Math.max(CP_BRIGA(t),braco?2:0)+'d6'}
+function cpIniBonus(f){return(f.cp.cyber||[]).some(y=>/kerenzikov/i.test(y.n))?2:0}
+function cpCombateHTML(f,c,H,sel){const x=f.cp,mx=c.pv,pv=+f.pv.atual,pct=Math.max(0,Math.min(100,pv/mx*100)),C=window.CPR;
+ const est=c.ferido==='mortal'?['mortal','Mortalmente ferido','−4 em tudo e −6 em MOV. Role a Resistência à Morte no começo de cada turno.']:c.ferido==='grave'?['grave','Gravemente ferido','−2 em todas as ações.']:['ok','Em pé','Sem penalidade de ferimento.'];
+ const base=k=>{const p=cpPerDe(k);return p?c.at[p[3]]+(+x.per[k]||0)+c.mod:0};
+ const pb=q=>{const a=x.armad[q];return a&&a.k?a.pbAt:0};
+ const ataque=(a,i)=>`<div class="cpatq"><div class="cpatqn"><b>${esc(a.n||'Arma')}</b><small class="mute">${esc((cpPerDe(a.per)||[])[1]||'sem perícia')}${a.per?' · base '+base(a.per):''}</small></div>
+  ${a.per?cpBtn('cpRola','🎯 Atacar','data-k="'+a.per+'" aria-label="Atacar com '+esc(a.n)+'"','btn sm pri'):''}${a.dano?cpBtn('cpDano','💥 '+esc(a.dano),'data-i="'+i+'" aria-label="Dano de '+esc(a.n)+'"'):''}
+  ${a.cap?`<span class="cpmun${a.mun?'':' zero'}" title="Munição">${a.mun}/${a.cap}</span>${cpBtn('cpTiro','−1','data-i="'+i+'" aria-label="Gastar 1 tiro de '+esc(a.n)+'"','btn sm ghost')}${cpBtn('cpRecarga','↻','data-i="'+i+'" aria-label="Recarregar '+esc(a.n)+'"','btn sm ghost')}`:''}</div>`;
+ const briga={n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)};
+ return`<div class="cols cpcbt"><div class="grid">
+ <div class="card cpvida cp-${est[0]}"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>Pontos de Vida</h3><span class="cpest">${est[1]}</span></div>
+  <div class="cphpn"><b>${pv}</b><span>/ ${mx}</span></div><div class="cphpbar" style="--gf:${c.gf/mx*100}%"><i style="width:${pct}%"></i></div>
+  <p class="mute" style="margin:0;font-size:13px">${est[2]} Gravemente ferido em ${c.gf}.</p>
+  <div class="cpdano"><input id="cpDanoV" type="number" inputmode="numeric" min="0" placeholder="Dano" aria-label="Dano recebido"${RO?' disabled':''}>
+   <select id="cpDanoL" aria-label="Onde acertou"${RO?' disabled':''}><option value="corpo">Corpo (PB ${pb('corpo')})</option><option value="cabeca">Cabeça (PB ${pb('cabeca')}, dano ×2)</option><option value="direto">Direto nos PV</option></select>
+   <label class="cpchk"><input type="checkbox" id="cpDanoB"${RO?' disabled':''}> arma branca (metade da PB)</label>
+   ${cpBtn('cpRecebe','Receber dano','','btn')}${cpBtn('cpCura','Curar','','btn ghost')}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpMorte','💀 Resistência à Morte ('+c.rm+')','','btn sm'+(c.ferido==='mortal'?' pri':' ghost'))}${cpBtn('cpPv','Estabilizar em 1 PV','data-v="estab"','btn sm ghost')}</div></div>
+ <div class="card cpbox"><h3>Armadura</h3>${[['cabeca','Cabeça'],['corpo','Corpo']].map(([q,n])=>{const a=x.armad[q];return a&&a.k?`<div class="cpl"><span class="cpn">${n}: ${esc(a.n)}</span><b class="cpb">${a.pbAt}</b><span class="mute">/ ${a.pb}</span>${cpBtn('cpAbl','−1','data-k="'+q+'" aria-label="Desgastar a armadura de '+n+'"','btn sm ghost')}${cpBtn('cpConserta','↻','data-k="'+q+'" aria-label="Consertar a armadura de '+n+'"','btn sm ghost')}</div>`:`<div class="cpl"><span class="cpn">${n}</span><span class="mute">sem armadura</span></div>`}).join('')}${c.pen?`<p class="mute" style="margin:0;font-size:13px">Armadura pesada: ${c.pen} em REF, DES e MOV.</p>`:''}</div>
+ </div><div class="grid">
+ <div class="card cpbox"><h3>Turno</h3><div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpIni','⚡ Iniciativa (REF '+c.at.ref+(cpIniBonus(f)?' +2 Kerenzikov':'')+')','','btn pri')}${cpBtn('cpRola','Evasão ('+base('evasao')+')','data-k="evasao"','btn')}${f.cp.papel&&CPR.PAPEIS[f.cp.papel]?cpBtn('cpRola',esc(CPR.PAPEIS[f.cp.papel].hab)+' ('+x.hab+')','data-k="@hab"','btn'):''}</div>
+  <p class="mute" style="margin:0;font-size:13px">MOV ${c.at.mov}: anda até ${c.at.mov*2} m por turno (corre o dobro com a Ação de Correr).${c.at.ref>=8?' Com REF 8 ou mais, pode esquivar de tiros com Evasão.':''}</p></div>
+ <div class="card cpbox"><h3>Ataques</h3>${x.armas.map(ataque).join('')||'<p class="mute" style="margin:0">Nenhuma arma. Adicione na aba Equipamento.</p>'}${ataque(briga,-1).replace(/data-a="cpDano" data-i="-1"/,'data-a="cpDanoBriga"')}</div>
+ <div class="card cpbox"><h3>Lesões críticas e vícios</h3>${H.crit||'<p class="mute" style="margin:0">Nenhuma lesão crítica.</p>'}${sel('cpCritSel','Lesão crítica',`<option value="">Lesão crítica…</option><optgroup label="Corpo">${C.CRIT.corpo.map((l,i)=>`<option value="corpo.${i}">${esc(l[0])}</option>`).join('')}</optgroup><optgroup label="Cabeça">${C.CRIT.cabeca.map((l,i)=>`<option value="cabeca.${i}">${esc(l[0])}</option>`).join('')}</optgroup>`,cpBtn('cpAdd','+ Lesão','data-t="crit"'))}<div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpCritRola','🎲 Lesão no corpo','data-k="corpo"','btn sm ghost')}${cpBtn('cpCritRola','🎲 Lesão na cabeça','data-k="cabeca"','btn sm ghost')}</div><label class="cpfx"><span>Vícios</span>${cpIn('vicios',x.vicios,{lab:'Vícios'})}</label></div>
+ </div></div>`}
 function cpSet(f,path,v){const L=path.split('.');let o=f.cp;if(L[0]==='nome'){f.nome=cpS(v);return}if(L[0]==='pvd')return;
  for(let i=0;i<L.length-1;i++){o=o[L[i]];if(o==null||typeof o!=='object')return}const k=L[L.length-1];
  o[k]=typeof o[k]==='number'||/^(at|per)$/.test(L[0])||/\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path)||['eb','rep','pm','humOutro'].includes(path)?+v||0:v;
@@ -12450,6 +12488,16 @@ document.addEventListener('change',e=>{const el=e.target.closest&&e.target.close
  if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpSalva(f);scrollTo(0,y)});
 Object.assign(act,{
  cpVolta(){go('inicio')},
+ cpIni(){const f=F(),c=cpCalc(f),d=1+Math.floor(Math.random()*10),b=cpIniBonus(f);show({label:'Iniciativa',total:c.at.ref+b+d,det:esc('d10 '+d+' · REF '+c.at.ref+(b?' · Kerenzikov +2':''))})},
+ cpDanoBriga(){const f=F();cpDanoRola({n:'Briga',dano:cpBrigaDano(f)})},
+ cpRecebe(){if(RO)return;const f=F(),x=f.cp,v=Math.max(0,+(($('#cpDanoV')||{}).value)||0),l=($('#cpDanoL')||{}).value||'corpo',br=($('#cpDanoB')||{}).checked;if(!v)return;
+  let pass=v,txt='';if(l!=='direto'){const a=x.armad[l],pb=a&&a.k?a.pbAt:0,ef=br?Math.ceil(pb/2):pb;pass=Math.max(0,v-ef);if(pass&&a&&a.k&&a.pbAt>0)a.pbAt--;if(l==='cabeca')pass*=2;
+   txt=v+' contra PB '+ef+(br?' (metade, arma branca)':'')+(l==='cabeca'?' na cabeça, ×2':'')+(pass&&a&&a.k?'; a armadura perde 1':'')}else txt=v+' direto nos PV';
+  f.pv.atual=Math.max(-99,(+f.pv.atual||0)-pass);cpSalva(f);show({label:'Dano recebido',total:'−'+pass,det:esc(txt)})},
+ cpCura(){if(RO)return;const f=F(),v=Math.max(0,+(($('#cpDanoV')||{}).value)||0);if(!v)return;f.pv.atual=Math.min(cpCalc(f).pv,(+f.pv.atual||0)+v);cpSalva(f)},
+ cpCritRola(b){if(RO)return;const f=F(),l=b.dataset.k==='cabeca'?'cabeca':'corpo',T=CPR.CRIT[l],tem=new Set(f.cp.crit.map(y=>y.n));let i,n=0;
+  do{i=Math.floor(Math.random()*6)+Math.floor(Math.random()*6);n++}while(tem.has(T[i][0])&&n<50);const z=T[i];
+  f.cp.crit.push({n:z[0],tx:(l==='cabeca'?'Cabeça: ':'Corpo: ')+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});f.pv.atual=(+f.pv.atual||0)-5;cpSalva(f);show({label:'Lesão crítica: '+z[0],total:i+2,det:esc('2d6 · '+z[1]+' · +5 de dano direto nos PV')})},
  cpAba(b){if(CP_ABAS.some(a=>a[0]===b.dataset.v)){cpTab=b.dataset.v;renderFicha()}},
  cpRola(b){const f=F(),c=cpCalc(f),k=b.dataset.k;
   if(k==='@hab'){const P=CPR.PAPEIS[f.cp.papel];cpMostra(P.hab,f.cp.hab,c.mod,[[P.hab,f.cp.hab]]);return}
@@ -12461,7 +12509,7 @@ Object.assign(act,{
  cpRecarga(b){const f=F(),a=f.cp.armas[+b.dataset.i];if(!a)return;a.mun=a.cap;cpSalva(f)},
  cpAbl(b){const f=F(),a=f.cp.armad[b.dataset.k];if(!a||a.pbAt<=0)return;a.pbAt--;cpSalva(f)},
  cpConserta(b){const f=F(),a=f.cp.armad[b.dataset.k];if(!a)return;a.pbAt=a.pb;cpSalva(f)},
- cpPv(b){const f=F(),c=cpCalc(f);let v=b.dataset.v;if(v==='campo'){const i=document.querySelector('[data-cp=pvd]');v=i?+i.value||0:0}f.pv.atual=Math.max(-99,Math.min(c.pv,(+f.pv.atual||0)+(+v||0)));cpSalva(f)},
+ cpPv(b){const f=F(),c=cpCalc(f);let v=b.dataset.v;if(v==='estab'){f.pv.atual=Math.max(1,+f.pv.atual||0);cpSalva(f);return}if(v==='campo'){const i=document.querySelector('[data-cp=pvd]');v=i?+i.value||0:0}f.pv.atual=Math.max(-99,Math.min(c.pv,(+f.pv.atual||0)+(+v||0)));cpSalva(f)},
  cpMorte(){const f=F(),pen=(f.cp.crit||[]).filter(x=>/Resistência à Morte/.test(x.tx)).length,d=1+Math.floor(Math.random()*10),t=d+pen,vive=d<10&&t<f.cp.at.tco;show({label:'Resistência à Morte',total:vive?'Vive':'Morre',det:esc('d10 '+d+(pen?' + penalidade '+pen:'')+' contra TCO '+f.cp.at.tco+(d===10?' · 10 sempre falha':'')),nat:vive?undefined:1})},
  cpSor(b){const f=F();f.cp.sorUsada=b.dataset.v==='0'?0:Math.min(f.cp.at.sor,f.cp.sorUsada+1);cpSalva(f)},
  cpPM(b){const f=F(),x=f.cp,k=b.dataset.k;if(k==='@hab'){const cu=cpCustoHab(x.hab+1);if(x.pm<cu||x.hab>=10)return;x.pm-=cu;x.hab++;cpSalva(f);return}

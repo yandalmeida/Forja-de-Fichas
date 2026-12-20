@@ -1,5 +1,17 @@
 [
  {
+  "v": "2026.12.21-n",
+  "data": "2026-12-20",
+  "titulo": "Aba de Combate no Cyberpunk",
+  "novo": [
+   "Aba de Combate na ficha de Cyberpunk, como a do D&D: barra de vida com o estado (em pé, gravemente ou mortalmente ferido), iniciativa, evasão, Habilidade do Papel e todos os ataques com munição",
+   "Receber dano calcula sozinho: desconta a armadura do corpo ou da cabeça, dobra o que passa na cabeça, conta metade da armadura contra armas brancas e desgasta a armadura em 1",
+   "Briga desarmada com o dano certo pelo TCO (mínimo 2d6 com Cyberbraço)",
+   "Botões para rolar uma lesão crítica no corpo ou na cabeça (2d6, sem repetir lesão), já tirando os 5 PV extras",
+   "Botão de estabilizar em 1 PV"
+  ]
+ },
+ {
   "v": "2026.12.21-m",
   "data": "2026-12-20",
   "titulo": "Ficha de Cyberpunk em abas",
