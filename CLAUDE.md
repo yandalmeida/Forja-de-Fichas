@@ -75,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-d** — "Almanaque de Cyberpunk RED" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-e** — "Combate automático no Cyberpunk" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -125,7 +125,12 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     escondidos no cpr: regras/almanaque, encontros, salvaguarda, SRD/HB, covil, concentração (`concMudou`) e `mortePrompt`. Teste `testes/cyberpunk_mesa.py`.
     Almanaque de Cyberpunk (2026.12.22-d): bloco `<script>/* almanaque_cpr.js */` com `window.ALMTX_CPR` (mesmo formato do almanaque.js); `almCpr()` (modo cpr)
     troca o texto em `almLe`, esconde 2024/2014; a aba Regras da mesa volta numa mesa de Cyberpunk.
-    **Próximo: etapa 2, combate automático** (defesa: jogador decide e rola com limite de tempo; PNJ rola sozinho). Depois etapa 3, inimigos do livro.
+    2) ✅ combate automático (2026.12.22-e): `CP_DVT`/`CP_FAIXA` (tabela de DV por alcance), `CP_CC`, `CP_TIPO_K` + `cpArmaTipo`, `cpMetros` (quadrado = 2 m),
+    `cpAtqModalHTML`/`cpAtqVai` (jogador: armas da ficha; mestre: PNJ selecionado com tipo/base/dano em `dados.atq/dano`), obj `cpa` (ataque) e `cpd`
+    (defesa, `-d` do defensor ou `-x` rolada pelo atacante após `CP_DEF_MS`=25 s), `cpDefPrompt`, `cpCombProcessa` (em moRender e moTick), `cpDanoMesa` →
+    `danoAplica(..., q={cp:{loc,meio,cr}})` → `cpDanoAtqFicha` / `cpDanoAtqTok` (`cpPassa`: PB, metade, desgaste, cabeça ×2; lesão com +5; mortal = lesão a cada
+    acerto). Resistência à Morte: `f.cp.morteN` (sobe a cada teste, zera com PV ≥ 1), `f.cp.morto`, `cpMorteVez` no começo do turno. Toast fica com `fica:true`.
+    **Próximo: etapa 3, inimigos do livro** (PNJs/capangas prontos com DES+Evasão em `dados.esq`, PNJ na Oficina, fogo automático e explosivos em área).
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. Depois da mesa: netrunning e veículos.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
@@ -152,6 +157,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.22-e: combate automático no Cyberpunk (DV por alcance, esquiva, PB e desgaste, cabeça, lesões, Resistência à Morte).
 - 2026-12-20 — Versão 2026.12.22-d: Almanaque de regras de Cyberpunk RED (na mesa e na aba Regras).
 - 2026-12-20 — Versão 2026.12.22-c: mesa de Cyberpunk, etapa 1 (sessões por sistema, cartão, tokens, iniciativa, dano e cura).
 - 2026-12-20 — Versão 2026.12.22-b: aba Cyberware em forma de esqueleto, como a folha; lado de cada peça; Borgware.
