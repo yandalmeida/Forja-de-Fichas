@@ -6137,7 +6137,7 @@ const persist=()=>{try{const o={...fichas};delete o[RO_ID];localStorage.setItem(
 let remote=null,lastEdit=0,ME=null,nuvemOk=false;
 const busy={},pend={},tmr={},remoteAt={};
 function setSync(s){const el=$('#sync');el.className='sync'+(s==='nuvem'?' ok':s==='erro'?' err':'');el.lastElementChild.textContent={nuvem:'Sincronizado na sua conta',erro:'Salvo só neste aparelho',conectando:'Conectando…',local:'Salvo neste aparelho'}[s]}
-function norm(f){seguro(f);
+function norm(f){if(ehCpr(f))return cpNorm(f);seguro(f);
  f.sis=f.sis||'2024';f.packs=f.packs||[];if(!f.grupos){f.grupos=[];if(String(f.notas||'').trim())f.grupos.push({id:uid(),n:'Geral',notas:[{id:uid(),t:'Anotações',x:f.notas}]})}f.idiomas=f.idiomas||[];f.ferr=f.ferr||{};f.res=f.res||{};f.feats=f.feats||[];f.itens=f.itens||[];f.conc=f.conc||'';
  if(!f.tl){f.tl=[];const k=TL.BGTAL[f.bg];if(k)f.tl.push({k,n:TL.T[k].n,src:'bg'});
   const txt=String(f.talentos||'').toLowerCase();for(const key in TL.T){if(key!==k&&txt.includes(TL.T[key].n.toLowerCase()))f.tl.push({k:key,n:TL.T[key].n,src:'nota'})}}f.hd=f.hd||{};f.slots=f.slots||{};f.magias=f.magias||[];f.armas=f.armas||[];f.moedas=f.moedas||{pc:0,pp:0,po:0};f.morte=f.morte||{s:0,f:0};
@@ -6639,8 +6639,14 @@ const corPoe=(st,c)=>{const e=corEscura(c);st.setProperty('--acc',`light-dark(${
 const PF_K='forja.perfil';let PF={};try{PF=JSON.parse(localStorage.getItem(PF_K))||{}}catch(e){}if(typeof PF!=='object'||Array.isArray(PF))PF={};let pfT=0;
 const PF_TAM=[['.9','Pequeno'],['','Normal'],['1.1','Grande'],['1.2','Maior']];
 const brQuieto=()=>brCalmo.matches||document.documentElement.classList.contains('calmo');
+/* ================= SISTEMA DE REGRAS (D&D ou Cyberpunk RED) =================
+   PF.sis guarda o modo ('dnd' padrão, 'cpr'). Fichas de Cyberpunk têm f.sis==='cpr' e nunca passam pelos cálculos do D&D. */
+function ehCpr(f){return!!f&&typeof f==='object'&&f.sis==='cpr'}
+function modoSis(){return PF&&PF.sis==='cpr'?'cpr':'dnd'}
+function fichasDoModo(L){const c=modoSis()==='cpr';return L.filter(f=>ehCpr(f)===c)}
+function poeModo(m){m=m==='cpr'?'cpr':'dnd';const mudou=modoSis()!==m;PF.sis=m;PFsalva();if(mudou&&typeof route==='function'&&view!=='ficha')route()}
 function PFaplica(){const r=document.documentElement,t=TEXTOS.find(x=>x[0]===PF.texto),e=PF.ef||{};if(t&&PF.texto){fonteVem(t);r.style.setProperty('--fb',t[2])}else r.style.removeProperty('--fb');
- if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);
+ if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();
  try{if(e.brasas!==undefined)localStorage.brasasOff=e.brasas?'0':'1';if(e.fx!==undefined)localStorage.fxOff=e.fx?'0':'1'}catch(x){}
  aplicaTema(view==='ficha'?F():null);contaPinta();if(view==='inicio')brIni()}
 function PFsalva(){PF.updatedAt=Date.now();if(SBuser)PF.dono=SBuser.id;try{localStorage.setItem(PF_K,JSON.stringify(PF))}catch(e){}PFaplica();clearTimeout(pfT);if(SBuser)pfT=setTimeout(PFenvia,700)}
@@ -6818,7 +6824,7 @@ async function verFicha(u,i){view='ficha';['inicio','nova','ficha','oficina','to
   if(!SB){const N=window.NUVEM;if(!N||!N.url)throw new Error('sem banco');const lib=window.__supaMock||await supaLib();SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()))}
   const r=await SB.rpc('ficha_compartilhada',{p_user:u,p_id:i});
   if(r.error)throw r.error;const d=r.data;if(!d||!d.compartilhada||d.deleted)throw new Error('nao');
-  RO=true;RO_INFO={dono:d.donoNick||''};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
+  RO=true;RO_INFO={dono:d.donoNick||''};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;if(ehCpr(f)!==(modoSis()==='cpr')){PF.sis=ehCpr(f)?'cpr':'dnd';try{localStorage.setItem(PF_K,JSON.stringify(PF))}catch(e){}document.documentElement.dataset.sis=modoSis()}document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
  catch(e){$('#v-ficha').innerHTML=`<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha. O link pode estar errado ou o dono parou de compartilhar.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Ir para o início</button></div>`}}
 function grupoAuto(x){const d=TL.I[x.k]||{};if(d.rar||d.cat==='Mágico'||(d.pk==='hb'&&d.fx))return d.uso?'Consumíveis':'Mágicos';if(d.cat==='Poção'||d.cat==='Alquímico'||d.uso||/poção|ração|frasco|antitoxina|água benta|óleo/i.test(x.n))return'Consumíveis';if(/flecha|virote|bala|dardo|adaga|azagaia|machadinha|lança|arma/i.test(x.n))return'Armas e munição';if(/ferramenta|kit|suprimento|utensílio|instrumento|alaúde|flauta|lira|tambor|jogo|baralho/i.test(x.n))return'Ferramentas e kits';if(d.cat==='Equipamento'||/pacote|mochila|corda|tocha|saco|barraca|roupa|robe/i.test(x.n))return'Equipamento';return'Outros'}
 function novoGrupoInvOld(i){modal(`<h3>Novo grupo</h3><div><label for="ig-n">Nome do grupo</label><input id="ig-n" placeholder="Ex.: Mochila do cavalo, Tesouro, Presentes"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="invgok" data-v="${i}">Criar e mover</button></div>`);setTimeout(()=>{const e=$('#ig-n');if(e)e.focus()},50)}
@@ -7174,7 +7180,7 @@ function minhasMesasHTML(){if(sesLista===null||Date.now()-sesListaT>60000){if(Da
  if(sesLista===null)return'<p class="mute" style="margin:0">Carregando suas mesas…</p>';
  if(!L.length)return'<p class="mute" style="margin:0">Você ainda não participa de nenhuma mesa. Entre com o código que o mestre mandou ou crie a sua.</p>';
  return L.map(x=>{const fc=x.ficha_id&&fichas[x.ficha_id]&&!fichas[x.ficha_id].deleted?fichas[x.ficha_id]:null,ab=!!SES&&SES.id===x.id;return`<div class="sesi${ab?' on':''}"><button class="sesib" data-a="sesvolta" data-v="${esc(x.id)}">${fc?avFicha(fc):`<span class="av ic" aria-hidden="true">${x.souMestre?'👑':'🎲'}</span>`}<span class="sesit"><b>${esc(x.nome||'Mesa')}</b><small>${x.souMestre?'Você é o mestre':'Jogador'}${fc?' · '+esc(fc.nome||'Sem nome'):x.souMestre?'':' · sem personagem'}</small><small>Código <span class="sescod">${esc(x.id)}</span></small></span><span class="sesab">${ab?'Voltar à mesa':'Abrir'}</span></button>${x.souMestre?'':`<button class="btn sm ghost" data-a="sesdeixar" data-v="${esc(x.id)}">Deixar a mesa</button>`}</div>`}).join('')}
-const sesFichas=()=>Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID&&f.dono===ME).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+const sesFichas=()=>Object.values(fichas).filter(f=>!f.deleted&&!ehCpr(f)&&f.id!==RO_ID&&f.dono===ME).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
 /* lista das mesas de que a pessoa participa: não fecha a mesa aberta, só mostra todas */
 function renderSessoes(){$('#v-sessao').innerHTML='';sesListaEm($('#v-sessoes'))}
 function sesListaEm(el){const topo=`<section class="sum"><div><h1>Sessões</h1><div class="sub">As mesas de que você participa</div></div></section>`;
@@ -9460,7 +9466,7 @@ async function verMembro(u){if(!SES||!SB){location.hash='sessao';return}
  view='ficha';['inicio','nova','ficha','oficina','tomo','sessoes','sessao','novidades','conta'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
  $('#v-ficha').innerHTML='<div class="info" style="margin-top:20px">Carregando ficha…</div>';
  try{const r=await SB.rpc('ficha_da_sessao',{p_sessao:SES.id,p_user:u});if(r.error)throw r.error;const d=r.data;if(!d||d.deleted)throw 0;
-  RO=true;RO_INFO={dono:m.nick||'',volta:'sessao'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
+  RO=true;RO_INFO={dono:m.nick||'',volta:'sessao'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;if(ehCpr(f)!==(modoSis()==='cpr')){PF.sis=ehCpr(f)?'cpr':'dnd';try{localStorage.setItem(PF_K,JSON.stringify(PF))}catch(e){}document.documentElement.dataset.sis=modoSis()}document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
  catch(e){RO_INFO={volta:'sessao'};$('#v-ficha').innerHTML=`<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Voltar à sessão</button></div>`}}
 
 /* ================= ROTEAMENTO ================= */
@@ -9572,23 +9578,23 @@ function fdFim(){if(!FD.el)return;FD.el.classList.remove('arrastando');document.
 document.addEventListener('pointerup',fdFim);document.addEventListener('pointercancel',fdFim);
 /* cor da ficha: a do tema dela ou, sem tema, a da classe principal */
 const CLCOR={artifice:'#b8742f',barbaro:'#c2452d',bardo:'#b5588f',bruxo:'#8257bd',clerigo:'#b3902f',druida:'#558f41',feiticeiro:'#cf4a6b',guerreiro:'#94704c',ladino:'#66717f',mago:'#4676bd',monge:'#2f929d',paladino:'#c9a033',patrulheiro:'#43875a'};
-function corFicha(f){return temaCor(f)||CLCOR[((f.classes||[])[0]||{}).c]||'var(--acc)'}
+function corFicha(f){return temaCor(f)||(ehCpr(f)?'var(--acc)':'')||CLCOR[((f.classes||[])[0]||{}).c]||'var(--acc)'}
 function avFicha(f){return`<span class="av" aria-hidden="true"${anelCor(f)?` style="border-color:${anelCor(f)}"`:''}>${f.foto?`<img src="${f.foto}" alt="">`:esc((String(f.nome||'?').trim()[0]||'?').toUpperCase())}</span>`}
 function vidaHTML(f,c){const p=Math.max(0,Math.min(100,c.pv?f.pv.atual/c.pv*100:0));return`<div class="vida"><span>PV ${f.pv.atual}/${c.pv}</span><i><u class="${p<=25?'pessimo':p<=50?'mal':''}" style="width:${p}%"></u></i><span>CA ${c.ca}</span><span>Nível ${c.lvl}</span></div>`}
 /* quem já tem ficha vê primeiro a última que usou e a mesa aberta, em vez da apresentação */
-function retPinta(L){const el=$('#retorno');if(!el)return;L=L||Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID&&(ME?f.dono===ME:!f.dono));const f=L.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];el.hidden=!f;if(!f){el.innerHTML='';return}
- el.innerHTML=`<div class="ret" style="--cf:${corFicha(f)}">${avFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p><h1>${esc(f.nome||'Sem nome')}</h1>${vidaHTML(f,calc(f))}</div></div><div class="cta" style="margin-bottom:10px"><button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${SES&&SBuser?`<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome||'')}</span></a>`:''}</div>`}
+function retPinta(L){const el=$('#retorno');if(!el)return;L=L||fichasDoModo(Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID&&(ME?f.dono===ME:!f.dono)));const f=L.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];el.hidden=!f;if(!f){el.innerHTML='';return}
+ el.innerHTML=`<div class="ret" style="--cf:${corFicha(f)}">${avFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p><h1>${esc(f.nome||'Sem nome')}</h1>${ehCpr(f)?cpVidaHTML(f):vidaHTML(f,calc(f))}</div></div><div class="cta" style="margin-bottom:10px"><button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${SES&&SBuser?`<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome||'')}</span></a>`:''}</div>`}
 function renderHome(){
  brIni();
- const todas=Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID),meu=f=>ME?f.dono===ME:!f.dono,fora=ME&&nuvemOk?todas.filter(f=>!f.dono):[];
+ const todas=fichasDoModo(Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID)),meu=f=>ME?f.dono===ME:!f.dono,fora=ME&&nuvemOk?todas.filter(f=>!f.dono):[];
  const L0=todas.filter(meu),q=semAc(fichaQ.trim()),ord=fichaOrd();
- const l=L0.filter(f=>!q||semAc([f.nome,classLine(f),(spOf(f)||{}).n,(bgOf(f)||{}).n].join(' ')).includes(q)).sort(ord==='nome'?(a,b)=>String(a.nome||'').localeCompare(String(b.nome||'')):ord==='nivel'?(a,b)=>(calc(b).lvl-calc(a).lvl)||String(a.nome||'').localeCompare(String(b.nome||'')):ord==='recentes'?(a,b)=>(b.updatedAt||0)-(a.updatedAt||0):(a,b)=>((a.ordem??-1)-(b.ordem??-1))||((b.updatedAt||0)-(a.updatedAt||0)));
+ const l=L0.filter(f=>!q||semAc([f.nome,...(ehCpr(f)?[cpLinha(f)]:[classLine(f),(spOf(f)||{}).n,(bgOf(f)||{}).n])].join(' ')).includes(q)).sort(ord==='nome'?(a,b)=>String(a.nome||'').localeCompare(String(b.nome||'')):ord==='nivel'?(a,b)=>((ehCpr(b)?0:calc(b).lvl)-(ehCpr(a)?0:calc(a).lvl))||String(a.nome||'').localeCompare(String(b.nome||'')):ord==='recentes'?(a,b)=>(b.updatedAt||0)-(a.updatedAt||0):(a,b)=>((a.ordem??-1)-(b.ordem??-1))||((b.updatedAt||0)-(a.updatedAt||0)));
  const podeArr=ord==='manual'&&!q&&l.length>1;
  {const ct=$('#fichaCtl');if(ct){if(L0.length<2)ct.innerHTML='';else if(!$('#fq')||(+ct.dataset.n>=4)!==(L0.length>=4)){ct.dataset.n=L0.length;ct.innerHTML=`<div class="fcctl">${L0.length>=4?`<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(fichaQ)}">`:''}<select id="fqo" aria-label="Ordenar fichas">${[['manual','Minha ordem'],['recentes','Mais recentes'],['nome','Nome (A–Z)'],['nivel','Nível']].map(([k,n])=>`<option value="${k}"${ord===k?' selected':''}>${n}</option>`).join('')}</select></div>`}}}
  setTimeout(()=>document.querySelectorAll('#lista>*').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,8))));
  {const hr=$('#hero');if(hr)hr.classList.toggle('temfichas',L0.length>0)}retPinta(L0);
  $('#nfichas').textContent=L0.length?(q?l.length+' de ':'')+L0.length+(L0.length>1?' personagens':' personagem'):'';
- $('#lista').innerHTML=L0.length&&!l.length?'<div class="info">Nenhuma ficha encontrada para essa busca.</div>':l.length?l.map(f=>{const c=calc(f);return`<div class="card fc${podeArr?' temdrag':''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr?`<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome||'ficha')}">⠿</span>`:''}<button class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome||'ficha')}" title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avFicha(f)}<div><h3>${esc(f.nome||'Sem nome')}</h3><div class="meta">${esc(classLine(f))}<br>${esc([(spOf(f)||{}).n,(bgOf(f)||{}).n].filter(Boolean).join(' · '))}</div></div></div>${vidaHTML(f,c)}</div>`}).join(''):'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
+ $('#lista').innerHTML=L0.length&&!l.length?'<div class="info">Nenhuma ficha encontrada para essa busca.</div>':l.length?l.map(f=>{const c=ehCpr(f)?null:calc(f);return`<div class="card fc${podeArr?' temdrag':''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr?`<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome||'ficha')}">⠿</span>`:''}<button class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome||'ficha')}" title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avFicha(f)}<div><h3>${esc(f.nome||'Sem nome')}</h3><div class="meta">${ehCpr(f)?esc(cpLinha(f)):esc(classLine(f))+'<br>'+esc([(spOf(f)||{}).n,(bgOf(f)||{}).n].filter(Boolean).join(' · '))}</div></div></div>${ehCpr(f)?cpVidaHTML(f):vidaHTML(f,c)}</div>`}).join(''):'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
  if(fora.length)$('#lista').insertAdjacentHTML('beforeend',`<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f=>`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome||'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small></span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button><button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`);
 }
 
@@ -9846,7 +9852,7 @@ function exemplo(){
  const f={id:uid(),v:1,nome:'Lyra Ventoleste',jogador:'',especie:'elfo',bg:'criminoso',alinhamento:'Caótica e Boa',classes:[{c:'ladino',n:3,sk:'ladrao',sub:'Ladrão'},{c:'bruxo',n:2,sk:'',sub:''}],res:{},feats:[],attr:{for:8,des:17,con:14,int:12,sab:12,car:15},saves:{des:1,int:1},skills:{pres:1,furt:2,acro:1,perc:2,enga:1,pers:1,intu:1},armadura:'couro',escudo:false,caBonus:0,pv:{atual:0,temp:0,bonus:0},hd:{},morte:{s:0,f:0},insp:true,armas:[{nome:'Rapieira',dado:'1d8',tipo:'perfurante',flag:'f',prof:true,bonus:0,attr:'auto'},{nome:'Adaga',dado:'1d4',tipo:'perfurante',flag:'f',prof:true,bonus:0,attr:'auto'},{nome:'Arco curto',dado:'1d6',tipo:'perfurante',flag:'r',prof:true,bonus:0,attr:'auto'}],slots:{},pactUsed:0,magias:[{nome:'Rajada Mística',nv:0,dano:'1d10',prep:true},{nome:'Repreensão Infernal',nv:1,dano:'2d10',prep:true},{nome:'Armadura de Agathys',nv:1,dano:'',prep:true}],talentos:'Alerta',equip:'Ferramentas de ladrão, capa escura, corda de seda (15 m)',notas:'Ficha de exemplo — edite à vontade ou apague.',moedas:{pc:0,pp:12,po:35}};
  norm(f);f.talentos='';['p_cura','p_cura','mochila','ladrao','corda','manto'].forEach(k=>addItem(f,k));f.itens.find(x=>x.k==='manto').sint=true;f.pv.atual=calc(f).pv;save(f);openFicha(f.id);
 }
-function openFicha(id){cur=id;try{sessionStorage.setItem('forja.cur',id)}catch(e){}tab='geral';go('ficha')}
+function openFicha(id){{const f=fichas[id];if(f&&ehCpr(f)!==(modoSis()==='cpr')){PF.sis=ehCpr(f)?'cpr':'dnd';PFsalva()}}cur=id;try{sessionStorage.setItem('forja.cur',id)}catch(e){}tab='geral';go('ficha')}
 
 /* ================= FICHA ================= */
 const F=()=>fichas[cur];
@@ -9872,6 +9878,7 @@ function equilibra(raiz){if(!raiz)return;raiz.querySelectorAll('.cols').forEach(
 function poeCol(P,x,ord,q){const i=ord.indexOf(x),dep=[...P.children].find(y=>{const j=ord.indexOf(y);return j>i&&q.includes(j)});P.insertBefore(x,dep||null)}
 matchMedia('(max-width:860px)').addEventListener('change',()=>{if(view==='ficha'&&!$('#modalroot .modal'))renderFicha()});
 function renderFicha(){
+ if(ehCpr(F()))return cpRenderFicha();
  const f=F();if(FR.ab&&view!=='sessao')frFecha(true);if(!f){if(FR.ab){frFecha();return}go('inicio');return}
  aplicaTema(f);const c=calc(f);
  if(f.pv.atual>c.pv)f.pv.atual=c.pv;if(!FH.u[f.id]||Date.now()-lastEdit>1500)FH.u[f.id]=fhFoto(f);
@@ -10710,7 +10717,7 @@ function renderOficina(){
 }
 
 /* ---------- Token dos personagens (Oficina) ---------- */
-function ftokMeus(){return Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID&&(ME?f.dono===ME:!f.dono)).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''))}
+function ftokMeus(){return Object.values(fichas).filter(f=>!f.deleted&&!ehCpr(f)&&f.id!==RO_ID&&(ME?f.dono===ME:!f.dono)).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''))}
 function ftokHTML(){const L=ftokMeus();if(!L.length)return'';
  return`<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece em qualquer mesa em que você jogar com o personagem. Sem imagem própria, a mesa usa o retrato da ficha.</p><div class="list">${L.map(f=>`<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">${tokPrevHTML(f,64)}${f.tokImg2?tokPrevHTML(f,40,f.tokImg2):''}<div style="min-width:0"><b>${esc(f.nome||'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(spOf(f).n||'')} · ${f.tokImg?'imagem própria':f.foto?'usando o retrato':'sem imagem'}${(f.tokPv||[]).filter(x=>x.img).length?' · '+(f.tokPv||[]).filter(x=>x.img).length+' estágio(s) de vida':''}${f.tokAnel&&f.tokAnel.e&&f.tokAnel.e!=='solido'?' · anel '+esc((ANEL_E.find(x=>x[0]===f.tokAnel.e)||['',''])[1].toLowerCase()):''}</div><div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div></div>`).join('')}</div><h3 style="margin:18px 0 8px">Biblioteca de tokens</h3>`}
 function ftokEdHTML(id){const f=fichas[id];if(!f)return'';const a=f.tokAnel||{},cor=okHex(anelCor(f)||temaCor(f),'#b3263a'),seg=(k,L,cur)=>`<div class="seg" style="width:auto;flex-wrap:wrap">${L.map(([v,n])=>`<button data-a="ftokan" data-id="${esc(id)}" data-k="${k}" data-v="${v}" class="${(cur||'')===v||(!cur&&v===L[0][0])?'on':''}">${n}</button>`).join('')}</div>`;
@@ -11672,7 +11679,7 @@ const act={
  verdepois(){VER.adia=Date.now()+30*60000;const b=$('#verBar');if(b)b.classList.remove('on')},
  undo(){const fn=undoFn;undoFn=null;clearTimeout(undoT);const el=$('#undoBar');if(el)el.classList.remove('on');if(fn)fn()},
  undofecha(){undoFn=null;clearTimeout(undoT);const el=$('#undoBar');if(el)el.classList.remove('on')},
- fcmenu(b,e){if(e)e.stopPropagation();const f=fichas[b.dataset.id];if(!f)return;modal(`<h3>${esc(f.nome||'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(classLine(f))}</p><div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(f.id)}" style="justify-content:flex-start">📖 Abrir ficha</button><button class="btn" data-a="fcdup" data-id="${esc(f.id)}" style="justify-content:flex-start">⧉ Duplicar</button><button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button><button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button><button class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
+ fcmenu(b,e){if(e)e.stopPropagation();const f=fichas[b.dataset.id];if(!f)return;modal(`<h3>${esc(f.nome||'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(ehCpr(f)?cpLinha(f):classLine(f))}</p><div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(f.id)}" style="justify-content:flex-start">📖 Abrir ficha</button><button class="btn" data-a="fcdup" data-id="${esc(f.id)}" style="justify-content:flex-start">⧉ Duplicar</button><button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button>${ehCpr(f)?'':`<button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button>`}<button class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
  fcdup(b){const f=fichas[b.dataset.id];if(!f)return;const n=clone(f);n.id=uid();n.nome=(f.nome||'Ficha')+' (cópia)';delete n.updatedAt;save(n);closeModal();if(view==='inicio')renderHome();show({label:'Ficha duplicada',total:'⧉',det:esc(n.nome)})},
  fcexp(b){cur=b.dataset.id;closeModal();act.exportar()},
  fctok(b){closeModal();ofTipo='tok';if(location.hash!=='#oficina')location.hash='#oficina';setTimeout(()=>modal(ftokEdHTML(b.dataset.id)),150)},
@@ -12244,6 +12251,18 @@ const PI_CSS='.pimpw.pimpw{width:min(820px,100%);max-height:90vh}.pimp{display:g
 /*fim-pdf*/
 setTimeout(dadosCarrega,location.hash.startsWith('#sessao')?0:600);
 PFaplica();
+/* ================= CYBERPUNK RED =================
+   Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js). */
+const CP_AT=['int','ref','des','tec','cool','fvo','sor','mov','tco','emp'];
+function cpNorm(f){seguro(f);f.sis='cpr';const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};f.cp=o(f.cp);const c=f.cp;f.nome=String(f.nome||'');f.tema=o(f.tema);
+ c.at=o(c.at);CP_AT.forEach(k=>{const v=+c.at[k];c.at[k]=Number.isFinite(v)&&v>0?Math.min(20,Math.round(v)):5});
+ c.papel=String(c.papel||'');c.hab=Math.max(0,Math.min(10,+c.hab||0));c.per=o(c.per);
+ f.pv=o(f.pv);const pv=cpCalc(f).pv;f.pv.atual=Number.isFinite(+f.pv.atual)&&f.pv.atual!==''&&f.pv.atual!==undefined?Math.max(-99,Math.min(pv,+f.pv.atual)):pv;f.pv.temp=0;return f}
+function cpCalc(f){const a=f.cp.at,pv=10+5*Math.ceil((a.tco+a.fvo)/2);return{pv,gf:Math.ceil(pv/2),rm:a.tco}}
+function cpPapelN(k){return((window.CPR&&CPR.PAPEIS[k])||{}).n||''}
+function cpLinha(f){const n=cpPapelN(f.cp.papel);return n?n+' · Habilidade '+f.cp.hab:'Cyberpunk RED'}
+function cpVidaHTML(f){const c=cpCalc(f),at=+f.pv.atual||0,p=Math.max(0,Math.min(100,c.pv?at/c.pv*100:0));return`<div class="vida"><span>PV ${at}/${c.pv}</span><i><u class="${at<=c.gf?'pessimo':p<=75?'mal':''}" style="width:${p}%"></u></i>${at<=c.gf?'<span>Gravemente ferido</span>':''}</div>`}
+function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);$('#v-ficha').innerHTML=`<section class="sum"><h1 class="nomeF">${esc(f.nome||'Sem nome')}</h1><p class="mute">Ficha de Cyberpunk RED</p></section>`}
 route();
 }
 </script>

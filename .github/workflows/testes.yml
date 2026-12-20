@@ -33,6 +33,7 @@ jobs:
       - run: python testes/conta.py
       - run: python testes/sessoes.py
       - run: python testes/oficina.py
+      - run: python testes/cyberpunk.py
       - run: python testes/oportunidades.py || python testes/oportunidades.py
       - run: python testes/janela.py || python testes/janela.py
       - run: python testes/preparar.py || python testes/preparar.py

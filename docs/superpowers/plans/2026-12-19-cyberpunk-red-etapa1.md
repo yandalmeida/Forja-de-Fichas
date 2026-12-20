@@ -48,7 +48,7 @@ própria do aplicativo (`/* ===== CYBERPUNK RED ===== */`), com funções prefix
 
 **Interfaces — Produces:**
 - `ehCpr(f) -> bool` (`f&&f.sis==='cpr'`).
-- `modo() -> 'dnd'|'cpr'` (de `PF.sis`, padrão `'dnd'`); `poeModo(m)` grava em `PF` via `PFsalva()` e repinta.
+- `modoSis() -> 'dnd'|'cpr'` (de `PF.sis`, padrão `'dnd'`); `poeModo(m)` grava em `PF` via `PFsalva()` e repinta.
 - `fichasDoModo(L)` filtra uma lista de fichas pelo modo atual.
 - `cpNorm(f)` (stub nesta tarefa: garante `f.cp={}` e campos mínimos; a Task 4 completa).
 - `document.documentElement.dataset.sis` = modo.
@@ -84,7 +84,7 @@ modo; `cpIni()` liga a animação do modo Cyberpunk (no lugar de `brIni()` e do 
 - [ ] **Step 2:** rodar → falham.
 - [ ] **Step 3:** implementar: variáveis do tema sob `:root[data-sis=cpr]` (fundo quase preto, ciano/magenta/
   amarelo, contraste ≥ 4,5), fonte de títulos futurista carregada como as outras de `FONTES`; hero e atalhos do
-  modo; Tomo e criação passam a ler `modo()`.
+  modo; Tomo e criação passam a ler `modoSis()`.
 - [ ] **Step 4:** testes passam + `inicio.py`, `conta.py`. Commit.
 
 ### Task 3: Catálogo `cpr.js`
