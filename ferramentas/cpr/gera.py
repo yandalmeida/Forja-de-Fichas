@@ -45,7 +45,7 @@ PER=[
  ['artes_marciais','Artes Marciais','luta','des',1,0,'Lutar com estilos de artes marciais escolhidos.'],
  ['armas_brancas','Armas Brancas','luta','des',0,0,'Lutar com armas corpo a corpo.'],
  ['atuacao','Atuação','perf','cool',0,0,'Interpretar papéis, disfarçar-se e fingir emoções.'],
- ['instrumento','Tocar Instrumento','perf','tec',1,0,'Tocar um instrumento escolhido profissionalmente.'],
+ ['instrumento','Tocar Instrumento','perf','tec',0,0,'Tocar um instrumento escolhido profissionalmente.'],
  ['arqueirismo','Arqueirismo','armas','ref',0,0,'Arcos e bestas.'],
  ['automatica','Automática','armas','ref',1,0,'Manter o fogo automático no alvo apesar do coice.'],
  ['armas_curtas','Armas Curtas','armas','ref',0,0,'Pistolas e submetralhadoras.'],
@@ -107,13 +107,31 @@ ARMAS=[
 # [chave, nome, PB, penalidade em REF/DES/MOV, custo]
 ARMAD=[['couro','Couro',4,0,20],['kevlar','Kevlar',7,0,50],['armorjack_l','Armorjack Leve',11,0,100],['bodyweight','Traje Bodyweight',11,0,1000],
  ['armorjack_m','Armorjack Médio',12,-2,100],['armorjack_p','Armorjack Pesado',13,-2,500],['flak','Flak',15,-4,500],['metalgear','Metalgear',18,-4,5000]]
-CRIT={'corpo':[['Costelas Quebradas','No fim de cada turno em que andar mais de 4 m a pé, sofre de novo o dano extra da lesão.'],
-  ['Braço Quebrado','O braço não pode ser usado; larga o que estiver naquela mão.'],
-  ['Objeto Estranho','No fim de cada turno em que andar mais de 4 m a pé, sofre de novo o dano extra da lesão.'],
-  ['Perna Quebrada','−4 em MOV (mínimo 1).'],['Músculo Rompido','−2 nos ataques corpo a corpo.'],['Dedos Esmagados','−4 em todas as ações com aquela mão.']],
- 'cabeca':[['Lesão Cerebral','−2 em todas as ações; +1 na penalidade da Resistência à Morte.'],['Olho Danificado','−2 em ataques à distância e Percepção pela visão.'],
-  ['Concussão','−2 em todas as ações.'],['Ouvido Danificado','Depois de andar mais de 4 m a pé num turno, não pode se mover no próximo; −2 em Percepção pela audição.'],
-  ['Traqueia Esmagada','Não consegue falar; +1 na penalidade da Resistência à Morte.'],['Crânio Rachado','Tiros mirados na cabeça multiplicam o dano por 3 em vez de 2; +1 na penalidade da Resistência à Morte.']]}
+# Lesões críticas do livro básico, tabela 2d6 (índice 0 = resultado 2): [nome, efeito, reparo rápido, tratamento]
+CRIT={'corpo':[
+  ['Braço Desmembrado','O braço se foi: larga o que estiver naquela mão. +1 na Resistência à Morte base.','—','Cirurgia DV17'],
+  ['Mão Desmembrada','A mão se foi: larga o que estiver nela. +1 na Resistência à Morte base.','—','Cirurgia DV17'],
+  ['Pulmão Colapsado','−2 em MOV (mínimo 1). +1 na Resistência à Morte base.','Medicamentos DV15','Cirurgia DV15'],
+  ['Costelas Quebradas','No fim de cada turno em que andar mais de 4 m a pé, sofre de novo o dano extra da lesão.','Medicamentos DV13','Medicamentos DV15 ou Cirurgia DV13'],
+  ['Braço Quebrado','O braço não pode ser usado; larga o que estiver naquela mão.','Medicamentos DV13','Medicamentos DV15 ou Cirurgia DV13'],
+  ['Objeto Estranho','No fim de cada turno em que andar mais de 4 m a pé, sofre de novo o dano extra da lesão.','Primeiros Socorros ou Medicamentos DV13','O reparo rápido já resolve de vez'],
+  ['Perna Quebrada','−4 em MOV (mínimo 1).','Medicamentos DV13','Medicamentos DV15 ou Cirurgia DV13'],
+  ['Músculo Rompido','−2 nos ataques corpo a corpo.','Primeiros Socorros ou Medicamentos DV13','O reparo rápido já resolve de vez'],
+  ['Lesão na Coluna','No próximo turno não pode fazer Ação, só a Ação de Movimento. +1 na Resistência à Morte base.','Medicamentos DV15','Cirurgia DV15'],
+  ['Dedos Esmagados','−4 em todas as ações com aquela mão.','Medicamentos DV13','Cirurgia DV15'],
+  ['Perna Desmembrada','A perna se foi: −6 em MOV (mínimo 1) e não pode esquivar. +1 na Resistência à Morte base.','—','Cirurgia DV17']],
+ 'cabeca':[
+  ['Olho Perdido','O olho se foi: −4 em ataques à distância e Percepção pela visão. +1 na Resistência à Morte base.','—','Cirurgia DV17'],
+  ['Lesão Cerebral','−2 em todas as ações. +1 na Resistência à Morte base.','—','Cirurgia DV17'],
+  ['Olho Danificado','−2 em ataques à distância e Percepção pela visão.','Medicamentos DV15','Cirurgia DV13'],
+  ['Concussão','−2 em todas as ações.','Primeiros Socorros ou Medicamentos DV13','O reparo rápido já resolve de vez'],
+  ['Mandíbula Quebrada','−4 em todas as ações que envolvem falar.','Medicamentos DV13','Medicamentos ou Cirurgia DV13'],
+  ['Objeto Estranho','No fim de cada turno em que andar mais de 4 m a pé, sofre de novo o dano extra da lesão.','Primeiros Socorros ou Medicamentos DV13','O reparo rápido já resolve de vez'],
+  ['Chicote Cervical','+1 na Resistência à Morte base.','Medicamentos DV13','Medicamentos ou Cirurgia DV13'],
+  ['Crânio Rachado','Tiros mirados na cabeça multiplicam por 3 (não 2) o dano que passa da armadura. +1 na Resistência à Morte base.','Medicamentos DV15','Medicamentos ou Cirurgia DV15'],
+  ['Ouvido Danificado','Depois de andar mais de 4 m a pé num turno, não faz Ação de Movimento no próximo; −2 em Percepção pela audição.','Medicamentos DV13','Cirurgia DV13'],
+  ['Traqueia Esmagada','Não consegue falar. +1 na Resistência à Morte base.','—','Cirurgia DV15'],
+  ['Orelha Perdida','A orelha se foi: depois de andar mais de 4 m a pé num turno, não faz Ação de Movimento no próximo; −4 em Percepção pela audição. +1 na Resistência à Morte base.','—','Cirurgia DV17']]}
 FLUXO=[ # [chave, título, dado, opções]
  ['origem','Origem cultural (idioma nativo no nível 4)','d10',['América do Norte (chinês, cree, crioulo, inglês, francês, navajo, espanhol)','América Central e do Sul (crioulo, inglês, alemão, guarani, maia, português, quíchua, espanhol)','Europa Ocidental (holandês, inglês, francês, alemão, italiano, norueguês, português, espanhol)','Europa Oriental (inglês, finlandês, polonês, romeno, russo, ucraniano)','Oriente Médio e Norte da África (árabe, berbere, inglês, persa, francês, hebraico, turco)','África Subsaariana (árabe, inglês, francês, haúça, lingala, oromo, português, suaíli, twi, iorubá)','Sul da Ásia (bengali, dari, inglês, hindi, nepali, cingalês, tâmil, urdu)','Sudeste Asiático (árabe, birmanês, inglês, filipino, hindi, indonésio, khmer, malaio, vietnamita)','Leste Asiático (cantonês, inglês, japonês, coreano, mandarim, mongol)','Oceania e Ilhas do Pacífico (inglês, francês, havaiano, maori, pama-nyungan, taitiano)']],
  ['personalidade','Personalidade','d10',['Tímido e reservado','Rebelde, antissocial e violento','Arrogante, orgulhoso e indiferente','Mal-humorado, imprudente e teimoso','Implicante, exigente e nervoso','Estável e sério','Bobo e distraído','Sorrateiro e enganador','Intelectual e fechado','Amigável e extrovertido']],
@@ -146,9 +164,10 @@ PAPFLUXO={ # [título, dado, opções]
  'policial':[['Posição na força','d6',['Guarda','Ronda ou patrulha','Investigador criminal','Forças especiais','Batedor','Corregedoria']],['Jurisdição do grupo','d6',['Zona corporativa','Zona de patrulha comum da cidade','Zona de combate','Periferia da cidade','Zonas de recuperação','Estradas abertas']],['Quão corrupto é o grupo','d6',['Justo e honesto, com ética forte','Justo e honesto, mas duro com os infratores','Às vezes faz coisas antiéticas, mas é raro','Quebra regras para pegar os bandidos','Implacável para controlar a Rua, mesmo fora da lei','Totalmente corrupto']],['Quem está atrás do grupo','d6',['Crime organizado','Boostergangers','Corregedoria da polícia','Políticos corruptos','Contrabandistas','Criminosos de rua']],['Alvo principal do grupo','d6',['Crime organizado','Boostergangers','Traficantes','Políticos corruptos','Contrabandistas','Criminosos de rua']]],
  'fixer':[['Parceiro ou sozinho','esc',['Tem um parceiro','Trabalha sozinho']],['Quem é o parceiro','d6',['Alguém da família','Um velho amigo','Talvez um romance também','Um mentor','Um parceiro secreto ligado à máfia ou a uma gangue','Um parceiro secreto ligado a uma corporação']],['Como é o seu "escritório"','d6',['Não tem: prefere ficar móvel','Uma mesa num bar local','Tudo por mensagem no Data Pool e entregas anônimas','Um quarto nos fundos de um depósito, loja ou clínica','Normalmente um prédio abandonado','O saguão de um hotel-cápsula']],['Quem são os clientes','d6',['Rockerboys e Mídias que usam você para shows e contatos','Gangues locais que protegem o seu ponto ou casa','Executivos que te usam em compras de "projetos secretos"','Solos e outros combatentes atrás de serviços e contatos','Nômades e Fixers que usam você para fechar negócios','Políticos ou executivos que dependem de você para informações']],['Quem está atrás de você','d6',['Gangues da Zona de Combate que querem exclusividade','Fixers rivais tentando roubar seus clientes','Executivos que querem exclusividade','O inimigo de um antigo cliente limpando "pontas soltas"','Um antigo cliente que acha que você o enganou','Um Fixer rival disputando recursos']]],
  'nomade':[['Tamanho do bando','d6',['Uma só tribo ou família estendida','Algumas dezenas de membros','Quarenta ou cinquenta membros','Cem ou mais membros','Uma Família de Sangue (centenas)','Uma família afiliada (várias Famílias de Sangue)']],['Terra, ar ou mar','esc',['Terra','Ar','Mar']],['Se em terra, o que fazem','d10',['Gogang','Transporte de passageiros','Chautauqua/escola itinerante','Espetáculo itinerante/circo','Lavradores migrantes','Transporte de carga','Escolta de cargas','Contrabando','Exército mercenário','Construção civil']],['Se no ar, o que fazem','d6',['Pirataria aérea','Transporte de carga','Transporte de passageiros','Escolta de aeronaves','Contrabando','Apoio de combate']],['Se no mar, o que fazem','d6',['Pirataria','Transporte de carga','Transporte de passageiros','Contrabando','Apoio de combate','Guerra submarina']],['O que você faz pelo bando','d6',['Escolta (negociador)','Batedor (proteção, armas)','Piloto ou motorista de transporte','Mestre de carga (caminhoneiro)','Contrabandista solo','Aquisições (combustível, veículos…)']],['Filosofia do bando','d6',['Sempre do lado do bem; acolhe quem só quer viver','Como uma empresa familiar, justa e honesta','Às vezes faz coisas antiéticas, mas é raro','Quebra regras sempre que atrapalham o bando','Implacável e egoísta, faz o que for pelo bando','Totalmente maligno: aterroriza as estradas']],['Quem está atrás do bando','d6',['Crime organizado','Boostergangs','Traficantes','Políticos corruptos','Bandos rivais do mesmo ramo','Policiais corruptos']]]}
+exec(open(os.path.join(AQ,'pacotes.py'),encoding='utf8').read())
 REGRAS={'pvBase':10,'pvMult':5,'habIni':4,'ptsAtr':62,'atrMin':2,'atrMax':8,'perMax':6,'ebPacote':2550,'ebModa':800,'ebExtra':500,'gfPen':-2,'mortalPen':-4,'mortalMov':-6}
 CPR={'AT':AT,'G':G,'PER':PER,'PAPEIS':{k:{'n':v[0],'hab':v[1],'habTx':v[2],'tx':v[3]} for k,v in PAPEIS.items()},'MODELOS':MOD,'ARMAS':ARMAS,'ARMAD':ARMAD,
-     'CRIT':CRIT,'FLUXO':FLUXO,'REL':REL,'PAPFLUXO':PAPFLUXO,'REGRAS':REGRAS}
+     'CRIT':CRIT,'CYBER':CYBER,'PACOTES':PACOTES,'FLUXO':FLUXO,'REL':REL,'PAPFLUXO':PAPFLUXO,'REGRAS':REGRAS}
 js='/* cpr.js */\n/* Forja de Fichas — catálogo do Cyberpunk RED. Gerado por cpr/gera.py; resumos próprios. Fontes: cyberpunkred.wikidot.com,\n   livro básico traduzido (modelos de atributos, Fluxovida, habilidades de papel) e kit Edgerunners (lesões críticas). */\nwindow.CPR='+json.dumps(CPR,ensure_ascii=False,separators=(',',':'))+';\n'
 # troca o bloco <script>/* cpr.js */ ...</script> do index.html (ou cria antes de /* yan.js */)
 import re

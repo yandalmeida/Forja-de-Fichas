@@ -74,16 +74,18 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-k** — "Cyberpunk RED chegou à Forja" (19/12/2026).
+- Versão publicada: **2026.12.21-l** — "Cyberpunk: chuva neon e o livro completo" (20/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
-  - **Cyberpunk RED, etapa 1 (ficha) entregue.** Faltam do livro (páginas 80 em diante, pedidas ao dono): pacotes de
-    perícias e de equipamento de cada papel para Ratos de Rua/Edgerunners (hoje os três métodos distribuem 86 pontos de
-    perícia), lista de cyberware (hoje é digitado à mão), equipamento e moda, lesões críticas completas do livro básico
-    (hoje são as 12 do kit), e conferir os 86 pontos de perícia e os custos de PM (nível novo × 20, ×2 dobra; Habilidade
-    do Papel × 60), que vieram de memória. A perícia "Riding" está como "Montaria" (a folha traduzida diz
-    "Motocicleta", que confunde com Dirigir). **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por
-    distância, ablação, lesões roladas); depois netrunning, veículos, Oficina e importar PDF.
+  - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
+    roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
+    lesões críticas completas 2d6 com reparo e tratamento. Conferidos no livro: 86 pontos de perícia e custos de PM (nível × 20, ×2
+    dobra; Habilidade do Papel × 60). "Tocar Instrumento" não é ×2 (estava errado). O livro todo está em texto em
+    `/home/claude/livro/core.txt` só na sessão que o recebeu; peça os PDFs ao dono se precisar de novo (o do Drive passa de 10 MB).
+    Fundo animado do modo (`CF`, `cfIni`, chuva neon em `#cpfundo`) e reação ao d10 (`cfEvento`, `body[data-d10]`).
+    Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
+    com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
+    netrunning, veículos, Oficina e importar PDF.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
     (páginas `classe:subclasse`, ex. `bard:spirits`, `cleric:grave`; espécies em `lineage:nome`). Método: ler a
     página, comparar com a entrada no `index.html` (níveis, números, alcances, ação, usos, recarga, magias do
@@ -108,6 +110,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.21-l: chuva neon na tela inicial do Cyberpunk, reação ao 10/1 do d10, pacotes dos papéis e cyberware
+  do livro na criação e na ficha, lesões críticas completas; Tocar Instrumento deixou de ser ×2.
 - 2026-12-19 — Versão 2026.12.21-k: Cyberpunk RED, etapa 1. Seletor de sistema na tela inicial, tema neon, fichas
   separadas por sistema, criação pelos três métodos, ficha jogável, Tomo. D&D intacto (suíte inteira passando).
 
