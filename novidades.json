@@ -1,5 +1,20 @@
 [
  {
+  "v": "2026.12.21-g",
+  "data": "2026-12-19",
+  "titulo": "Guerreiros de 2014 conferidos",
+  "melhor": [
+   "Os arquétipos de guerreiro de 2014 conferidos na fonte: Campeão, Cavaleiro Arcano, Arqueiro Arcano, Cavaleiro (Cavalier), Cavaleiro Dragão Púrpura, Samurai, Cavaleiro do Eco, Guerreiro Psiônico e Cavaleiro Rúnico",
+   "Cavaleiro do Eco com a regra completa do eco: quando ele some, a troca de lugar a qualquer distância, os ataques de oportunidade a partir dele e os usos de cada característica",
+   "Disparos do Arqueiro Arcano com os detalhes que faltavam: para onde vai o alvo banido, quando acaba o encanto da Sedutora, como soltar a Agarradora e por que a Perfurante e a Rastreadora não rolam ataque",
+   "Guerreiro Psiônico mostra que os dados crescem de d6 até d12"
+  ],
+  "corrigido": [
+   "Investida Feroz (Cavalier) vale em qualquer ataque depois de andar 3 m em linha reta, não só na ação Atacar",
+   "Manobra de Proteção (Cavalier) dá resistência ao dano quando o ataque ainda acerta"
+  ]
+ },
+ {
   "v": "2026.12.21-f",
   "data": "2026-12-19",
   "titulo": "Druidas de 2014 conferidos",
