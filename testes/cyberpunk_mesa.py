@@ -128,6 +128,17 @@ with sync_playwright() as p:
     ok('o tiro gasta a acao do turno',not E(P,"ecoTemAc(ecoDe(MP.toks.get('tA')))"))
     E(P,"act.cpatq()");W(300);E(P,"act.cpAtqVai(document.querySelector('[data-a=cpAtqVai]'))");W(400)
     ok('sem acao, nao ataca de novo (pistola muito pesada tem CDT 1)','já usou a ação' in E(P,"document.querySelector('#sesAviso')?document.querySelector('#sesAviso').textContent:document.body.innerText"),E(P,"(document.querySelector('#sesAviso')||{}).textContent"))
+    # recarregar pelo painel do turno gasta a ação
+    E(P,"closeModal();ecoSet(MP.toks.get('tA'),{ac:0,atq:0});minhaFicha().cp.armas[0].mun=3;save(minhaFicha());iniRender()");W(300)
+    ok('painel do turno oferece Recarregar quando falta bala','Recarregar' in E(P,"(document.querySelector('.ecob')||{textContent:''}).textContent"))
+    E(P,"act.ecoac(document.querySelector('[data-a=ecoac][data-v=rec]'))");W(400)
+    ok('recarregar enche a arma e gasta a acao',E(P,"minhaFicha().cp.armas[0].mun")==8 and not E(P,"ecoTemAc(ecoDe(MP.toks.get('tA')))"),[E(P,"minhaFicha().cp.armas[0].mun")])
+    # gastar Sorte no ataque
+    E(P,"ecoSet(MP.toks.get('tA'),{ac:0,atq:0});minhaFicha().cp.sorUsada=0;save(minhaFicha());MP.alvos=new Set(['tB']);act.cpatq()");W(300)
+    ok('quadro de ataque oferece gastar Sorte',P.locator('#cpq-s').count()==1)
+    E(P,"document.querySelector('#cpq-s').value='2';window.__r=Math.random;Math.random=()=>.5;act.cpAtqVai(document.querySelector('[data-a=cpAtqVai]'));Math.random=window.__r");W(600)
+    o=json.loads(E(P,"JSON.stringify((cpAtqs().sort((a,b)=>b.dados.ts-a.dados.ts)[0]||{}).dados||null)"))
+    ok('a Sorte entra na conta e sai do total',o and 'Sorte' in o['det'] and E(P,"minhaFicha().cp.sorUsada")==2,[o and o['det'],E(P,"minhaFicha().cp.sorUsada")])
     E(P,"closeModal()")
     E(P,"closeModal();minhaFicha().pv.atual=0;save(minhaFicha());window.__r=Math.random;Math.random=()=>.0;act.cpMorte();Math.random=window.__r")
     ok('Resistencia a Morte pela mesa: 1 contra TCO 6, vive',"Vive" in P.locator('#toast').inner_text() and E(P,"minhaFicha().cp.morteN")==1)
