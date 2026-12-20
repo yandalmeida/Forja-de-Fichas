@@ -75,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-b** — "Cyberware em forma de esqueleto" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-c** — "Mesa de Cyberpunk RED" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -119,9 +119,13 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     **Aba Cyberware como a folha** (2026.12.22-b): `CP_SLOTS` (id, título, parte, lado, peça base), `cpCyberHTML` (4 colunas, esqueleto `cpEsqueleto`
     no meio), `cpSlotDe`, `cpEhBase` (Neuroport vale como Link Neural), estado `CPY` (peça aberta, caixa adicionando), ações `cpCyAbre/cpCyNovo/cpCyBase`,
     `select[data-cyadd]`. Peças têm `lado` ('esq'/'dir'/''); nova parte `Borgware`.
+    **Mesa de Cyberpunk** — desenho em `docs/superpowers/specs/2026-12-20-cyberpunk-mesa-design.md` (3 etapas). 1) ✅ mesa básica (2026.12.22-c):
+    `sesCpr(s)` (tema.sis==='cpr'); `sesFichas` e a lista de mesas por sistema; `sesAbrir`/`route` põem o site no sistema da mesa; `cpMesaCard`;
+    `mpFicha` usa `cpCalc` e põe o PB do corpo em `c.ca`; `cpIniTok` (REF+1d10+Kerenzikov+Reação do Solo; PNJ usa `dados.ref`); `cpDanoNaFicha`;
+    escondidos no cpr: regras/almanaque, encontros, salvaguarda, SRD/HB, covil, concentração (`concMudou`) e `mortePrompt`. Teste `testes/cyberpunk_mesa.py`.
+    **Próximo: etapa 2, combate automático** (defesa: jogador decide e rola com limite de tempo; PNJ rola sozinho). Depois etapa 3, inimigos do livro.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
-    com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
-    netrunning, veículos, Oficina e importar PDF.
+    com preços. Depois da mesa: netrunning e veículos.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
     (páginas `classe:subclasse`, ex. `bard:spirits`, `cleric:grave`; espécies em `lineage:nome`). Método: ler a
     página, comparar com a entrada no `index.html` (níveis, números, alcances, ação, usos, recarga, magias do
@@ -146,6 +150,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.22-c: mesa de Cyberpunk, etapa 1 (sessões por sistema, cartão, tokens, iniciativa, dano e cura).
 - 2026-12-20 — Versão 2026.12.22-b: aba Cyberware em forma de esqueleto, como a folha; lado de cada peça; Borgware.
 - 2026-12-20 — Versão 2026.12.22-a: importar PDF de Cyberpunk completo (folha brasileira e oficial em inglês), conferido com duas fichas reais.
 - 2026-12-20 — Versões 2026.12.21-x, -y e -z: Neuroport grátis do kit, quickhacks por Interface, menu igual nos dois modos, criação legível;

@@ -1,5 +1,22 @@
 [
  {
+  "v": "2026.12.22-c",
+  "data": "2026-12-20",
+  "titulo": "Mesa de Cyberpunk RED",
+  "novo": [
+   "Sessões de Cyberpunk RED: crie uma mesa no modo Cyberpunk ou entre com o código, usando a sua ficha de Cyberpunk",
+   "Na aba Mesa, cada jogador aparece com papel, PV, armadura (PB da cabeça e do corpo), REF e Humanidade",
+   "No mapa, o token mostra os PV da ficha e o PB da armadura do corpo",
+   "Iniciativa de Cyberpunk: REF + 1d10, somando Kerenzikov e a Reação de Iniciativa do Solo, com a conta à mostra; o mestre dá REF aos PNJs ao criar o token",
+   "Dano e cura pelo mapa entram direto na ficha, com aviso de Gravemente ferido e Mortalmente ferido"
+  ],
+  "melhor": [
+   "A lista de sessões mostra só as mesas do sistema escolhido e avisa quantas existem do outro",
+   "Abrir uma mesa põe o site no sistema dela",
+   "Numa mesa de Cyberpunk somem as coisas só de D&D: regras da mesa, almanaque, encontros, salvaguardas, monstros do SRD e ações de covil"
+  ]
+ },
+ {
   "v": "2026.12.22-b",
   "data": "2026-12-20",
   "titulo": "Cyberware em forma de esqueleto",
