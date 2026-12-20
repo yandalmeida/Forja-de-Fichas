@@ -144,6 +144,19 @@ with sync_playwright() as p:
     E("poeModo('dnd');location.hash='inicio'");g.wait_for_timeout(300);E("document.querySelector('#hero [data-a=nova]').click()");g.wait_for_timeout(300)
     ok('no modo D&D a nova ficha continua sendo de D&D',E("view")=='nova' and not E("!!document.querySelector('#v-nova .cpwz')") and not er,er[:2])
     ok('sem erros de pagina (criacao)',not er,er[:3]);g.close()
+    # ---------- Tomo ----------
+    g,er,E=abrir(b,sis='cpr');vai(g,E,'tomo')
+    tx=E("document.querySelector('#v-tomo').innerText")
+    ok('Tomo cpr lista papeis, pericias, armas, armaduras, lesoes, Fluxovida e regras',all(x in tx for x in ['Papéis','Perícias','Armas','Armaduras','Lesões críticas','Fluxovida','Regras básicas','Netrunner','Armas Curtas','Kevlar']) and not er,er[:2])
+    def busca(q):
+        E("CPT.q=%s;cpTomo()"%json.dumps(q));return E("document.querySelector('#v-tomo .cptl').innerText")
+    ok('busca do Tomo cpr acha Netrunner e Fuzil',('Netrunner' in busca('netrunner')) and ('Fuzil de Assalto' in busca('fuzil')))
+    ok('Tomo cpr nao mostra conteudo de D&D',('Nada encontrado' in busca('Bola de Fogo')) and ('Nada encontrado' in busca('Paladino')))
+    E("CPT.q='';CPT.c='armaduras';cpTomo()")
+    ok('filtro por categoria do Tomo cpr',E("document.querySelectorAll('#v-tomo .cptv').length")==8)
+    E("CPT.c='';poeModo('dnd');location.hash='inicio'");g.wait_for_timeout(200);vai(g,E,'tomo');g.wait_for_timeout(500)
+    ok('no modo D&D o Tomo e o de D&D',not E("!!document.querySelector('#v-tomo .cptl')") and 'Tomo das Brasas' in E("document.querySelector('#v-tomo').innerText") and not er,er[:2])
+    ok('sem erros de pagina (Tomo)',not er,er[:3]);g.close()
     # ---------- tema e tela inicial ----------
     g,er,E=abrir(b)
     cor=lambda v:E("getComputedStyle(document.documentElement).getPropertyValue('%s').trim()"%v)

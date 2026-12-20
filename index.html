@@ -417,6 +417,11 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
 .cph{font-size:22px;margin:22px 0 10px}
+.cptc{margin-top:18px}.cptc h1{font-size:clamp(26px,5vw,38px)}.cptc input{width:100%;margin-top:8px}
+.cptl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;align-items:start}
+.cptv{padding:12px 14px}.cptv h3{color:var(--sup);font-size:17px;margin:0 0 6px}.cptv p{margin:0 0 8px;font-size:15px}
+.cptv dl{display:grid;gap:4px;margin:0}.cptv dl div{display:flex;gap:8px;font-size:14px}.cptv dt{color:var(--mute);min-width:96px}.cptv dd{margin:0}
+.cptv ol{margin:0;padding-left:22px;font-size:14px;display:grid;gap:2px}
 .cpop{text-align:left;display:grid;gap:4px;padding:12px 14px;color:var(--ink)}.cpop.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.cpop small{color:var(--sup)}
 .cphead{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start;margin-top:18px}@media(max-width:720px){.cphead{grid-template-columns:1fr}}
 .cpid input[data-cp=nome]{width:100%}.cpid select{width:auto;max-width:100%}
@@ -12001,7 +12006,7 @@ function tmCapa(ed){const X=tmIdx(ed),n=c=>X.L.filter(e=>e.c===c).length,d=new D
  <section><h2>${rec.length?'Continue lendo':'Como estudar por aqui'}</h2>${rec.length?`<div class="tmls um">${rec.map(e=>tmLinha(e,e.ed,1)).join('')}</div>`:`<ul class="tmul"><li>Busque por qualquer palavra, em português ou inglês: o nome, a classe ou um trecho do texto.</li><li>Toque nas palavras sublinhadas para ver a magia ou a regra sem sair da página.</li><li>Numa classe, escolha a subclasse para ver as duas juntas, nível a nível.</li></ul>`}</section></div>
  ${fav.length?`<section class="tmg"><h2>Favoritos <small>${fav.length}</small></h2><div class="tmls">${fav.map(e=>tmLinha(e,e.ed,1)).join('')}</div></section>`:''}`}
 function tmRota(){const p=location.hash.slice(1).split('/').slice(1).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});return p}
-function renderTomo(){const el=$('#v-tomo');if(!TM.css){TM.css=true;const s=document.createElement('style');s.textContent=TM_CSS;document.head.appendChild(s)}
+function renderTomo(){if(modoSis()==='cpr')return cpTomo();const el=$('#v-tomo');if(!TM.css){TM.css=true;const s=document.createElement('style');s.textContent=TM_CSS;document.head.appendChild(s)}
  const[c,id,x,y]=tmRota();if(id&&c!=='comparar')TM.ed=x==='2014'?'14':tmGet(c,id,'24')?'24':tmGet(c,id,'14')?'14':'24';const ed=tmEd();
  if(c!==TM.c){TM.sel=TM.pk='';if(!TM.man){TM.x='';TM.x2=''}TM.mais=0}TM.man=0;if(!id)TM.c=c;else if(c!=='comparar')TM.c=c;
  el.innerHTML=`<div class="tomo"><div class="tmto"><a class="tmvo" href="${c?'#tomo':'#inicio'}">‹ ${c?'Tomo das Brasas':'Início'}</a><div class="tmbu"><input type="search" id="tmq" value="${esc(TM.q)}" placeholder="${c&&c!=='comparar'?'Buscar no Tomo inteiro':'Buscar classe, magia, talento, regra…'}" aria-label="Buscar no Tomo" autocomplete="off"></div><div class="seg tmed" role="group" aria-label="Edição das regras">${['24','14'].map(v=>`<button data-a="tmed" data-v="${v}" class="${ed===v?'on':''}" aria-pressed="${ed===v}">20${v}</button>`).join('')}</div></div><div id="tmb" aria-live="off"></div></div>`;
@@ -12493,6 +12498,39 @@ Object.assign(act,{
  cwSegue(){if(cwErro(cw.passo))return;cw.passo++;if(cw.passo===2&&!Object.keys(cw.per).length)cwPerIni();cpWzRender();scrollTo(0,0)},
  cwVolta(){cw.passo=Math.max(0,cw.passo-1);cpWzRender();scrollTo(0,0)},
  cwCria(){const f=cpCria(cw);fichas[f.id]=f;save(f);cw=null;openFicha(f.id)}});
+/* ---------- Tomo do Cyberpunk RED: verbetes montados do catálogo, com busca ---------- */
+const CPT={q:'',c:''};
+const CPT_CAT=[['papeis','Papéis'],['pericias','Perícias'],['armas','Armas'],['armaduras','Armaduras'],['lesoes','Lesões críticas'],['fluxovida','Fluxovida'],['regras','Regras básicas']];
+const CPT_REGRAS=[
+ ['Testes','Role 1d10 e some o atributo e o nível da perícia. Para vencer, o total tem de passar da Dificuldade (DV) ou da rolagem de quem se opõe.'],
+ ['10 explode, 1 implode','Tirou 10 no d10: role mais um d10 e some. Tirou 1: role mais um d10 e subtraia. Isso só acontece uma vez por teste.'],
+ ['Pontos de Vida','PV = 10 + 5 × (média de TCO e FVO, arredondada para cima). Com metade dos PV ou menos (arredondado para cima), fica Gravemente Ferido: −2 em todos os testes.'],
+ ['Mortalmente Ferido','Com 0 PV: −4 em todos os testes e −6 em MOV (mínimo 1). No começo de cada turno, faz a Resistência à Morte: 1d10 abaixo do TCO para continuar vivo; 10 sempre falha, e cada rolagem seguida soma +1.'],
+ ['Armadura','A armadura tira o seu PB do dano de cada acerto que a atravessa, e o PB cai 1 a cada acerto que passa. Armas brancas tratam o PB pela metade (arredondado para cima). Armaduras pesadas tiram pontos de REF, DES e MOV.'],
+ ['Lesões críticas','Dois ou mais 6 nos dados de dano: o alvo sofre 5 de dano direto nos PV e uma lesão crítica (no corpo, ou na cabeça se o tiro foi mirado nela).'],
+ ['Humanidade','Humanidade = EMP × 10. Cada cyberware tira Humanidade, e o EMP atual é a Humanidade dividida por 10. Humanidade abaixo de zero leva à ciberpsicose.'],
+ ['Sorte','Antes de rolar, gaste pontos de SOR para somar ao teste. Eles voltam no começo de cada sessão.'],
+ ['Pontos de Melhoria','Subir uma perícia custa o nível novo × 20 PM (o dobro nas perícias ×2). Subir a Habilidade do Papel custa o nível novo × 60 PM.'],
+ ['Habilidade do Papel','Cada papel tem a sua, que começa no nível 4 e funciona como uma perícia própria do papel.']];
+function cptVerbetes(){if(cptVerbetes.L)return cptVerbetes.L;const C=CPR,L=[],G=C.G;
+ Object.values(C.PAPEIS).forEach(p=>L.push({c:'papeis',n:p.n,tx:p.tx,fx:[['Habilidade do Papel',p.hab],['O que faz',p.habTx]]}));
+ C.PER.forEach(p=>L.push({c:'pericias',n:p[1],tx:p[6],fx:[['Grupo',G[p[2]]],['Atributo',p[3].toUpperCase()],...(p[4]?[['Custo','×2']]:[]),...(p[5]?[['Básica','começa no 2']]:[])]}));
+ C.ARMAS.forEach(a=>L.push({c:'armas',n:a[1],tx:a[9]||'',fx:[['Dano',a[2]],...(a[3]?[['Munição',a[3]]]:[]),['CDT',String(a[4])],['Mãos',String(a[5])],['Ocultável',a[6]?'sim':'não'],['Custo',a[7]+' eb'],['Perícia',(C.PER.find(p=>p[0]===a[8])||[])[1]||'']]}));
+ C.ARMAD.forEach(a=>L.push({c:'armaduras',n:a[1],tx:'',fx:[['PB',String(a[2])],['Penalidade',a[3]?a[3]+' em REF, DES e MOV':'nenhuma'],['Custo',a[4]+' eb']]}));
+ C.CRIT.corpo.forEach(l=>L.push({c:'lesoes',n:l[0],tx:l[1],fx:[['Local','Corpo']]}));C.CRIT.cabeca.forEach(l=>L.push({c:'lesoes',n:l[0],tx:l[1],fx:[['Local','Cabeça']]}));
+ C.FLUXO.forEach(t=>L.push({c:'fluxovida',n:t[1],tx:'Role 1d10 ou escolha.',lista:t[3]}));
+ Object.entries(C.PAPFLUXO).forEach(([k,T])=>T.forEach(t=>L.push({c:'fluxovida',n:C.PAPEIS[k].n+': '+t[0],tx:t[1]==='esc'?'Escolha um.':'Role 1'+t[1]+' ou escolha.',lista:t[2]})));
+ CPT_REGRAS.forEach(([n,tx])=>L.push({c:'regras',n,tx,fx:[]}));
+ return cptVerbetes.L=L}
+function cpTomo(){const el=$('#v-tomo'),L=cptVerbetes(),q=semAc(CPT.q.trim()),cat=CPT.c;
+ const l=L.filter(e=>(!cat||e.c===cat)&&(!q||semAc([e.n,e.tx,...(e.fx||[]).flat(),...(e.lista||[])].join(' ')).includes(q)));
+ const ver=e=>`<article class="card cptv"><h3>${esc(e.n)}</h3>${e.tx?`<p>${esc(e.tx)}</p>`:''}${(e.fx||[]).length?`<dl>${e.fx.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}${e.lista?`<ol>${e.lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</article>`;
+ el.innerHTML=`<header class="cptc"><h1>Tomo de Cyberpunk RED</h1><p class="mute">Papéis, perícias, equipamento e regras que a ficha usa, em ${L.length} verbetes.</p>
+ <input type="search" id="cptq" value="${esc(CPT.q)}" placeholder="Buscar: Netrunner, Fuzil, Humanidade…" aria-label="Buscar no Tomo"></header>
+ <div class="chips" style="margin:10px 0 14px"><button class="chip${cat?'':' on'}" data-a="cptCat" data-v="">Tudo</button>${CPT_CAT.map(([k,n])=>`<button class="chip${cat===k?' on':''}" data-a="cptCat" data-v="${k}">${n}</button>`).join('')}</div>
+ <p class="mute" id="cptn">${l.length} ${l.length===1?'verbete':'verbetes'}</p><div class="cptl">${l.map(ver).join('')||'<p class="info">Nada encontrado.</p>'}</div>`;
+ const i=$('#cptq');i.oninput=()=>{CPT.q=i.value;const p=i.selectionStart;cpTomo();const j=$('#cptq');j.focus();try{j.setSelectionRange(p,p)}catch(e){}}}
+Object.assign(act,{cptCat(b){CPT.c=b.dataset.v;cpTomo()}});
 route();
 }
 </script>
