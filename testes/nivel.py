@@ -134,5 +134,12 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     ok('disciplinas elementais: Defesa da Montanha Eterna so no 17o e Punho do Ar por salvaguarda',r['montanha']==17 and r['punhoar'],r)
     r=json.loads(E(r"""(()=>{const U=R.SUB.bruxo.vrgr14_mortovivo,f=tmFicha('bruxo',10,'vrgr14_mortovivo','14',14),rs=allRes(f,calc(f));return JSON.stringify({nomes:U.f.map(x=>x[1]),casca:(rs.find(r=>r.n==='Casca Necrótica')||{}).rest,forma:(U.rs.find(r=>r.n==='Forma do Pavor')||{}).roll,proj:U.f.find(x=>x[1]==='Projeção Espiritual')[2].includes('concentração')})})()"""))
     ok('patrono morto-vivo de 2014 completo: lista expandida, Casca Necrotica so volta em 1d4 descansos',r['nomes'][0]=='Lista de Magias Expandida' and r['casca']=='nunca' and r['forma']=='1d10+{lvl}' and r['proj'],r)
+    # bônus próprio nas perícias: segundo atributo e bônus fixo
+    ficha("[{c:'clerigo',n:3,sk:''}]","{for:10,des:10,con:12,int:14,sab:16,car:10}");b0=E("calc(F()).sk.reli");E("act.atrtest()");W()
+    g.select_option('#skx-reli','int');W();g.fill('#skb-reli','1');g.locator('#skb-reli').dispatch_event('change');W()
+    ok('pericia soma o segundo atributo e o bonus fixo',E("calc(F()).sk.reli")==b0+2+1 and E("JSON.stringify(F().skX)")=='{"reli":{"a":"int","b":1}}',[b0,E("calc(F()).sk.reli"),E("JSON.stringify(F().skX)")])
+    E("closeModal();tab='geral';renderFicha()");W();ok('a ficha marca o bonus na pericia','+INT +1' in g.locator('#v-ficha').inner_text())
+    E("act.atrtest()");W();g.select_option('#skx-reli','');g.fill('#skb-reli','');g.locator('#skb-reli').dispatch_event('change');W();ok('tirar o bonus volta ao normal',E("calc(F()).sk.reli")==b0 and E("F().skX")is None)
+    E("closeModal()")
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
