@@ -6,7 +6,8 @@ Ele é a memória do projeto entre sessões. **Ao terminar uma tarefa, atualize 
 
 ## O que é
 
-Site em português (Brasil) para jogar D&D 5e, regras de 2014 e de 2024. Nome na interface: "A Forja".
+Site em português (Brasil) para jogar D&D 5e (regras de 2014 e de 2024) e, desde a versão 2026.12.21-k, **Cyberpunk RED**.
+Nome na interface: "A Forja". Na tela inicial a pessoa escolhe o sistema (D&D ou Cyberpunk RED) e o site inteiro muda.
 - **Fichas**: classes, subclasses, espécies, talentos, magias e itens das duas edições (PHB, Xanathar, Tasha,
   Mordenkainen, Costa da Espada, conteúdo de Warcraft e outros), subir/descer de nível, classes em paralelo
   (gestalt), Oficina para conteúdo próprio, importar ficha de PDF.
@@ -35,6 +36,24 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - `ferramentas/icones.py`: gera os ícones próprios.
 - `.github/workflows/testes.yml`: roda todos os testes em push para `main` e `claude/**` (~23 min).
 
+## Cyberpunk RED (modo de sistema)
+
+- Design: `docs/superpowers/specs/2026-12-19-cyberpunk-red-design.md`; plano da etapa 1:
+  `docs/superpowers/plans/2026-12-19-cyberpunk-red-etapa1.md`.
+- Modo: `PF.sis` (`'dnd'` padrão ou `'cpr'`), lido por `modoSis()`, trocado por `poeModo(m)`; vira
+  `data-sis` no `<html>`. CSS do tema em `:root[data-sis=cpr]`; elementos com `.so-dnd` / `.so-cpr` aparecem só num modo.
+- Fichas de Cyberpunk têm `sis:'cpr'` e os dados em `f.cp` (ver o comentário no começo da seção
+  `/* ================= CYBERPUNK RED ================= */`, perto do fim do aplicativo). **`ehCpr(f)` protege o D&D**:
+  `norm` desvia para `cpNorm`, `renderFicha` para `cpRenderFicha`, `renderWz` para `cpWzRender`, `renderTomo` para
+  `cpTomo`; a lista, o "continuar com", a mesa (`sesFichas`, `ftokMeus`) e o menu da ficha filtram por sistema.
+  Qualquer código novo do D&D que percorra `fichas` precisa filtrar `!ehCpr(f)` (ou usar `fichasDoModo`).
+- Catálogo: bloco `<script>/* cpr.js */` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
+  o script; ele reescreve o bloco no `index.html`). `ferramentas/cpr/modelos.json` tem os modelos de atributos lidos do livro.
+- Testes: `testes/cyberpunk.py` (modo, convivência com o D&D, tema, catálogo, ficha, criação, Tomo).
+- Fontes: https://cyberpunkred.wikidot.com (perícias, papéis, armas, armaduras), livro básico traduzido no Drive (pasta
+  "Cyberpunk", PDF de 27 MB: o conector só lê até a página ~79 e não baixa arquivos acima de 10 MB) e o kit
+  "Edgerunners Mission Kit" (lesões críticas, limiares de ferimento). Termos da ficha preenchível em português.
+
 ## Como trabalhar
 
 1. Crie um branch `claude/<assunto-curto>` a partir do `main`.
@@ -55,9 +74,16 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-j** — "Subclasses de 2014 conferidas até o artífice" (19/12/2026).
+- Versão publicada: **2026.12.21-k** — "Cyberpunk RED chegou à Forja" (19/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
+  - **Cyberpunk RED, etapa 1 (ficha) entregue.** Faltam do livro (páginas 80 em diante, pedidas ao dono): pacotes de
+    perícias e de equipamento de cada papel para Ratos de Rua/Edgerunners (hoje os três métodos distribuem 86 pontos de
+    perícia), lista de cyberware (hoje é digitado à mão), equipamento e moda, lesões críticas completas do livro básico
+    (hoje são as 12 do kit), e conferir os 86 pontos de perícia e os custos de PM (nível novo × 20, ×2 dobra; Habilidade
+    do Papel × 60), que vieram de memória. A perícia "Riding" está como "Montaria" (a folha traduzida diz
+    "Motocicleta", que confunde com Dirigir). **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por
+    distância, ablação, lesões roladas); depois netrunning, veículos, Oficina e importar PDF.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
     (páginas `classe:subclasse`, ex. `bard:spirits`, `cleric:grave`; espécies em `lineage:nome`). Método: ler a
     página, comparar com a entrada no `index.html` (níveis, números, alcances, ação, usos, recarga, magias do
@@ -81,6 +107,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-19 — Versão 2026.12.21-k: Cyberpunk RED, etapa 1. Seletor de sistema na tela inicial, tema neon, fichas
+  separadas por sistema, criação pelos três métodos, ficha jogável, Tomo. D&D intacto (suíte inteira passando).
 
 - 2026-12-19 — Versão 2026.12.21-j: patrulheiro, ladino, feiticeiro, bruxo, mago e artífice de 2014 conferidos.
   Patrono Morto-Vivo reescrito; vários detalhes de regra corrigidos (ver novidades.json).

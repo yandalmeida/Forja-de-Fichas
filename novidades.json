@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.21-k",
+  "data": "2026-12-19",
+  "titulo": "Cyberpunk RED chegou à Forja",
+  "novo": [
+   "Na tela inicial, escolha entre D&D e Cyberpunk RED. No modo Cyberpunk, a Forja ganha visual neon, mostra só as suas fichas de Cyberpunk e troca o d20 por um d10. O botão no topo troca de um para o outro",
+   "Criação de fichas de Cyberpunk RED pelos três caminhos do livro: Ratos de Rua, Edgerunners e Pacote Completo, com os 10 papéis, o Fluxovida rolado ou escrito e o equipamento comprado com a verba",
+   "Ficha de Cyberpunk RED: atributos, PV, Gravemente Ferido e Resistência à Morte calculados, as 66 perícias com rolagem de d10 (o 10 explode e o 1 implode), armas, armadura com desgaste, cyberware que tira Humanidade, lesões críticas, Sorte, Pontos de Melhoria e Fluxovida",
+   "Tomo de Cyberpunk RED, com papéis, perícias, armas, armaduras, lesões críticas, Fluxovida e as regras básicas que a ficha usa"
+  ],
+  "melhor": [
+   "No modo D&D, tudo continua igual. As fichas de cada sistema ficam separadas e a mesa de D&D não mostra fichas de Cyberpunk"
+  ]
+ },
+ {
   "v": "2026.12.21-j",
   "data": "2026-12-19",
   "titulo": "Subclasses de 2014 conferidas até o artífice",
