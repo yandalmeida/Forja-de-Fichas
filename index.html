@@ -416,6 +416,27 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
+.cph{font-size:22px;margin:22px 0 10px}
+.cphead{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start;margin-top:18px}@media(max-width:720px){.cphead{grid-template-columns:1fr}}
+.cpid input[data-cp=nome]{width:100%}.cpid select{width:auto;max-width:100%}
+.cpadd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cpadd select{flex:1 1 220px;width:auto;min-width:0}
+.cpsum .big,.cppv .big{font:800 34px/1 var(--ff)}
+.cppv{min-width:230px;text-align:center;display:grid;gap:4px}
+.cpats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cpat{padding:8px;display:grid;gap:6px;text-align:center}.cpat input{width:100%;text-align:center;min-height:34px}
+.cpatb{background:none;border:0;display:grid;gap:2px;color:var(--ink);padding:0}.cpatb .ttl{font-weight:800;font-size:13px;color:var(--sup)}.cpatb .big{font:800 30px/1.1 var(--ff)}.cpatb .sm{font-size:12px;color:var(--mute)}
+.cpperg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px;align-items:start}
+.cpper{padding:10px 12px}.cpper summary{cursor:pointer;list-style:none}.cpper summary::-webkit-details-marker{display:none}.cpper h3{font-size:16px;margin:0 0 6px;color:var(--sup)}
+.cpl{display:flex;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line)}.cpl input{width:56px;min-height:34px;text-align:center}.cpl input:not([type=number]){flex:1;width:auto;text-align:left}
+.cpn{flex:1;text-align:left;background:none;border:0;color:var(--ink);font-weight:600;font-size:15px;padding:6px 0;min-height:36px}
+.cpb{min-width:30px;text-align:center;font:800 17px var(--ff)}
+.cpsub{font-size:13px;padding:6px 0 2px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.cpcy{flex-wrap:wrap}.cpcy label{display:flex;gap:4px;align-items:center;font-size:13px}.cpcy select{max-width:150px}
+.cpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:8px 0}.cpg label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.cparma{padding:10px 12px;margin-bottom:8px}
+.cp2{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.cpfluxo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.cpfx{display:grid;gap:4px;font-size:13px;color:var(--mute)}.cpfx input{flex:1}
 :root[data-sis=cpr],:root[data-sis=cpr][data-theme]{color-scheme:dark;--bg:#06070b;--panel:#0e1118;--panel2:#161b26;--ink:#e9f4ff;--mute:#9aabbf;--line:#283246;--acc:#ff3355;--accInk:#0a0a0f;--sup:#00e5ff;--gold:#f5e600;--ff:Ic,'Orbitron','Arial Black',system-ui,sans-serif}
 [data-sis=cpr] body{background-color:var(--bg);background-image:linear-gradient(rgb(0 229 255/.045) 1px,transparent 1px),linear-gradient(90deg,rgb(0 229 255/.045) 1px,transparent 1px);background-size:34px 34px}
 [data-sis=cpr] .so-dnd,:root:not([data-sis=cpr]) .so-cpr{display:none!important}
@@ -12288,18 +12309,122 @@ const PI_CSS='.pimpw.pimpw{width:min(820px,100%);max-height:90vh}.pimp{display:g
 setTimeout(dadosCarrega,location.hash.startsWith('#sessao')?0:600);
 PFaplica();
 /* ================= CYBERPUNK RED =================
-   Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js). */
+   Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js).
+   f.cp: {at:{int..emp}, papel, hab, per:{chave:nível}, perE:[{k,d,nv}] (idioma, especialista local e afins),
+          armas:[{n,k,dano,mun,cap,cdt,per,nt}], armad:{cabeca:{k,n,pb,pbAt},corpo:{...}}, cyber:[{n,parte,hum,custo,nt}],
+          crit:[{n,tx}], vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
 const CP_AT=['int','ref','des','tec','cool','fvo','sor','mov','tco','emp'];
-function cpNorm(f){seguro(f);f.sis='cpr';const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};f.cp=o(f.cp);const c=f.cp;f.nome=String(f.nome||'');f.tema=o(f.tema);
- c.at=o(c.at);CP_AT.forEach(k=>{const v=+c.at[k];c.at[k]=Number.isFinite(v)&&v>0?Math.min(20,Math.round(v)):5});
- c.papel=String(c.papel||'');c.hab=Math.max(0,Math.min(10,+c.hab||0));c.per=o(c.per);
- f.pv=o(f.pv);const pv=cpCalc(f).pv;f.pv.atual=Number.isFinite(+f.pv.atual)&&f.pv.atual!==''&&f.pv.atual!==undefined?Math.max(-99,Math.min(pv,+f.pv.atual)):pv;f.pv.temp=0;return f}
-function cpCalc(f){const a=f.cp.at,pv=10+5*Math.ceil((a.tco+a.fvo)/2);return{pv,gf:Math.ceil(pv/2),rm:a.tco}}
+const CP_MULTI=new Set(['idioma','esp_local','ciencia','artes_marciais','instrumento']);
+const CP_PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibermoda','Ciberbraço','Ciberperna','Outro'];
+const cpO=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},cpA=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+const cpN=(v,min,max,d=0)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):d};
+const cpS=v=>v==null?'':String(v).slice(0,400);
+function cpNorm(f){seguro(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;f.nome=cpS(f.nome);f.tema=cpO(f.tema);
+ c.at=cpO(c.at);CP_AT.forEach(k=>c.at[k]=cpN(c.at[k],1,20,5));
+ c.papel=window.CPR&&!CPR.PAPEIS[c.papel]?'':cpS(c.papel);c.hab=cpN(c.hab,0,10,4);
+ c.per=cpO(c.per);for(const k in c.per)c.per[k]=cpN(c.per[k],0,10);
+ c.perE=cpA(c.perE).map(x=>({k:cpS(x.k),d:cpS(x.d),nv:cpN(x.nv,0,10)}));
+ if(!c.perE.length)c.perE=[{k:'idioma',d:'Linguagem das Ruas',nv:2},{k:'esp_local',d:'Sua casa',nv:2}];
+ c.armas=cpA(c.armas).map(x=>({n:cpS(x.n),k:cpS(x.k),dano:cpS(x.dano),mun:cpN(x.mun,0,999),cap:cpN(x.cap,0,999),cdt:cpN(x.cdt,0,9,1),per:cpS(x.per),nt:cpS(x.nt)}));
+ c.armad=cpO(c.armad);['cabeca','corpo'].forEach(p=>{const a=cpO(c.armad[p]);c.armad[p]={k:cpS(a.k),n:cpS(a.n),pb:cpN(a.pb,0,30),pbAt:cpN(a.pbAt,0,30,cpN(a.pb,0,30))}});
+ c.cyber=cpA(c.cyber).map(x=>({n:cpS(x.n),parte:cpS(x.parte),hum:cpN(x.hum,0,99),custo:cpN(x.custo,0,9999999),nt:cpS(x.nt)}));
+ c.crit=cpA(c.crit).map(x=>({n:cpS(x.n),tx:cpS(x.tx)}));
+ ['vicios','vida','casa','notas'].forEach(k=>c[k]=cpS(c[k]));c.eb=cpN(c.eb,-9999999,99999999);c.rep=cpN(c.rep,0,10);c.pm=cpN(c.pm,0,99999);
+ c.humOutro=cpN(c.humOutro,-999,999);c.sorUsada=cpN(c.sorUsada,0,20);c.fluxo=cpO(c.fluxo);for(const k in c.fluxo)c.fluxo[k]=cpS(c.fluxo[k]);
+ f.pv=cpO(f.pv);const pv=cpCalc(f).pv;f.pv.atual=f.pv.atual===undefined||f.pv.atual===''||!Number.isFinite(+f.pv.atual)?pv:cpN(f.pv.atual,-99,pv);f.pv.temp=0;return f}
+const cpPerDe=k=>(window.CPR&&CPR.PER.find(p=>p[0]===k))||null;
+const cpArmadDe=k=>(window.CPR&&CPR.ARMAD.find(a=>a[0]===k))||null;
+function cpCalc(f){const c=f.cp,a=c.at,pv=10+5*Math.ceil((a.tco+a.fvo)/2),gf=Math.ceil(pv/2);
+ const pen=Math.min(0,...['cabeca','corpo'].map(p=>{const x=(c.armad||{})[p];const d=x&&cpArmadDe(x.k);return d?d[3]:0}));
+ const at={...a};['ref','des','mov'].forEach(k=>at[k]=Math.max(0,a[k]+pen));
+ const hum=Math.max(-99,a.emp*10-(c.cyber||[]).reduce((s,x)=>s+(+x.hum||0),0)-(+c.humOutro||0));at.emp=Math.max(0,Math.min(a.emp,Math.floor(hum/10)));
+ const atual=+((f.pv||{}).atual),ferido=Number.isFinite(atual)?(atual<=0?'mortal':atual<=gf?'grave':atual<pv?'leve':''):'';
+ if(ferido==='mortal')at.mov=Math.max(1,at.mov-6);
+ const mod=ferido==='mortal'?-4:ferido==='grave'?-2:0;
+ return{pv,gf,rm:a.tco,pen,at,hum,emp:at.emp,ferido,mod}}
+function cpBase(f,k,c){c=c||cpCalc(f);const p=cpPerDe(k);return p?c.at[p[3]]+(+f.cp.per[k]||0):0}
+/* d10: 10 rola mais um e soma; 1 rola mais um e subtrai (uma vez só) */
+function cpRola(base,rnd=Math.random){const d=()=>1+Math.min(9,Math.floor(rnd()*10)),a=d(),o={d:[a],explode:a===10,implode:a===1};
+ let t=a;if(a===10){const b=d();o.d.push(b);t+=b}else if(a===1){const b=d();o.d.push(b);t-=b}o.total=t+(+base||0);return o}
+function cpMostra(rotulo,base,mod,partes){const r=cpRola(base+mod);const det=[r.d[0]+(r.explode?' (explode) + '+r.d[1]:r.implode?' (implode) − '+r.d[1]:''),...partes.map(([n,v])=>n+' '+(v<0?'−'+(-v):v)),...(mod?[(mod<0?'ferido −'+(-mod):'+'+mod)]:[])].join(' · ');
+ show({label:rotulo,total:r.total,det:esc(det),isCrit:r.explode,critTxt:r.explode?'explodiu':'',nat:r.implode?1:undefined});return r}
+function cpDanoRola(a){const m=String(a.dano||'').match(/^(\d+)d(\d+)\s*([+-]\s*\d+)?$/);if(!m){show({label:'Dano: '+(a.n||'arma'),total:'?',det:'Escreva o dano como 3d6'});return}
+ const n=+m[1],s=+m[2],L=Array.from({length:n},()=>1+Math.floor(Math.random()*s)),b=+(m[3]||'0').replace(/\s/g,''),t=L.reduce((x,y)=>x+y,0)+b,seis=s===6&&L.filter(v=>v===6).length>=2;
+ show({label:'Dano: '+(a.n||'arma'),total:t,det:esc(L.join(' + ')+(b?' '+(b<0?'− '+(-b):'+ '+b):''))+(seis?'<br><b>Dois ou mais 6: lesão crítica e +5 de dano direto nos PV.</b>':''),isCrit:seis,critTxt:seis?'lesão crítica':''})}
 function cpPapelN(k){return((window.CPR&&CPR.PAPEIS[k])||{}).n||''}
-function cpLinha(f){const n=cpPapelN(f.cp.papel);return n?n+' · Habilidade '+f.cp.hab:'Cyberpunk RED'}
-function cpVidaHTML(f){const c=cpCalc(f),at=+f.pv.atual||0,p=Math.max(0,Math.min(100,c.pv?at/c.pv*100:0));return`<div class="vida"><span>PV ${at}/${c.pv}</span><i><u class="${at<=c.gf?'pessimo':p<=75?'mal':''}" style="width:${p}%"></u></i>${at<=c.gf?'<span>Gravemente ferido</span>':''}</div>`}
+function cpLinha(f){const n=cpPapelN(f.cp.papel);return n?n+' · '+((CPR.PAPEIS[f.cp.papel]||{}).hab||'Habilidade')+' '+f.cp.hab:'Cyberpunk RED'}
+function cpVidaHTML(f){const c=cpCalc(f),at=+f.pv.atual||0,p=Math.max(0,Math.min(100,c.pv?at/c.pv*100:0));return`<div class="vida"><span>PV ${at}/${c.pv}</span><i><u class="${c.ferido==='grave'||c.ferido==='mortal'?'pessimo':p<75?'mal':''}" style="width:${p}%"></u></i>${c.ferido==='mortal'?'<span>Mortalmente ferido</span>':c.ferido==='grave'?'<span>Gravemente ferido</span>':`<span>Humanidade ${c.hum}</span>`}</div>`}
+const cpCustoPer=(nv,x2)=>nv*20*(x2?2:1),cpCustoHab=nv=>nv*60;
 function cpD10(){const b=$('#d10wrap'),n=1+Math.floor(Math.random()*10);b.classList.remove('gira','dez','um');void b.offsetWidth;b.classList.add('gira');$('#d10n').textContent=n;if(n===10)b.classList.add('dez');if(n===1)b.classList.add('um');const fa=$('#d20fala');if(fa)fa.textContent='d10: '+n+(n===10?', explode':n===1?', implode':'')}
-function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);$('#v-ficha').innerHTML=`<section class="sum"><h1 class="nomeF">${esc(f.nome||'Sem nome')}</h1><p class="mute">Ficha de Cyberpunk RED</p></section>`}
+/* ---------- tela da ficha ---------- */
+const cpIn=(path,v,o={})=>`<input data-cp="${path}" value="${esc(v)}"${o.n?' type="number" inputmode="numeric"':''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.lab?` aria-label="${esc(o.lab)}"`:''}${o.st?` style="${o.st}"`:''}${RO?' disabled':''}>`;
+const cpBtn=(a,txt,extra='',cls='btn sm')=>`<button class="${cls}" data-a="${a}" ${extra}>${txt}</button>`;
+function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);const c=cpCalc(f),C=window.CPR,P=C.PAPEIS[f.cp.papel],x=f.cp,pv=+f.pv.atual;
+ const at=C.AT.map(([k,s,n])=>{const ef=c.at[k],bs=x.at[k];return`<div class="card cpat"><button class="cpatb" data-a="cpRola" data-k="@${k}" aria-label="Rolar ${n}"><span class="ttl">${s}</span><span class="big">${ef}</span>${ef!==bs?`<span class="sm">base ${bs}</span>`:`<span class="sm">${n}</span>`}</button>${cpIn('at.'+k,bs,{n:1,lab:n+' (base)'})}</div>`}).join('');
+ const perG=Object.entries(C.G).map(([g,gn])=>{const L=C.PER.filter(p=>p[2]===g);return`<details class="card cpper" open><summary><h3>${gn}</h3></summary>${L.map(p=>{const k=p[0];
+   if(CP_MULTI.has(k)){const it=x.perE.map((e,i)=>[e,i]).filter(([e])=>e.k===k);return`<div class="cpperm"><div class="mute cpsub">${esc(p[1])} (${p[3].toUpperCase()})${p[4]?' ×2':''} ${cpBtn('cpAdd','+','data-t="perE" data-k="'+k+'" aria-label="Adicionar '+esc(p[1])+'"','btn sm ghost')}</div>${it.map(([e,i])=>`<div class="cpl"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>${cpIn('perE.'+i+'.d',e.d,{ph:'Qual?',lab:'Qual '+p[1]})}${cpIn('perE.'+i+'.nv',e.nv,{n:1,lab:'Nível'})}<b class="cpb">${c.at[p[3]]+e.nv}</b>${cpBtn('cpDel','✕','data-t="perE" data-i="'+i+'" aria-label="Tirar"','btn sm ghost')}</div>`).join('')}</div>`}
+   const nv=+x.per[k]||0,cu=cpCustoPer(nv+1,p[4]);return`<div class="cpl"><button class="cpn" data-a="cpRola" data-k="${k}">${esc(p[1])} <small class="mute">${p[3].toUpperCase()}${p[4]?' ×2':''}</small></button>${cpIn('per.'+k,nv,{n:1,lab:p[1]+': nível'})}<b class="cpb" title="Base: nível + atributo">${c.at[p[3]]+nv}</b><button class="btn sm ghost" data-a="cpPM" data-k="${k}" title="Subir para ${nv+1} por ${cu} PM" aria-label="Subir ${esc(p[1])} gastando ${cu} PM"${x.pm<cu||nv>=10||RO?' disabled':''}>↑</button></div>`}).join('')}</details>`}).join('');
+ const armas=x.armas.map((a,i)=>`<div class="card cparma"><div class="row" style="gap:8px;align-items:center">${cpIn('armas.'+i+'.n',a.n,{lab:'Nome da arma',st:'flex:1'})}${cpBtn('cpDel','✕','data-t="armas" data-i="'+i+'" aria-label="Tirar arma"','btn sm ghost')}</div>
+  <div class="cpg"><label>Dano ${cpIn('armas.'+i+'.dano',a.dano,{lab:'Dano'})}</label><label>Munição ${cpIn('armas.'+i+'.mun',a.mun,{n:1,lab:'Munição'})}</label><label>de ${cpIn('armas.'+i+'.cap',a.cap,{n:1,lab:'Capacidade'})}</label><label>CDT ${cpIn('armas.'+i+'.cdt',a.cdt,{n:1,lab:'CDT'})}</label></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${a.per?cpBtn('cpRola','🎯 Atacar ('+esc((cpPerDe(a.per)||[])[1]||'')+')','data-k="'+a.per+'"','btn sm pri'):''}${a.dano?cpBtn('cpDano','💥 Dano '+esc(a.dano),'data-i="'+i+'"'):''}${a.cap?cpBtn('cpTiro','− 1 tiro','data-i="'+i+'"'):''}${a.cap?cpBtn('cpRecarga','Recarregar','data-i="'+i+'"'):''}</div>${a.nt?`<p class="mute" style="font-size:13px;margin:6px 0 0">${esc(a.nt)}</p>`:''}</div>`).join('');
+ const armad=[['cabeca','Cabeça'],['corpo','Corpo']].map(([p,n])=>{const a=x.armad[p];return`<div class="card"><h3>${n}</h3><select data-cp="armad.${p}.k" aria-label="Armadura de ${n}"${RO?' disabled':''}><option value="">Nenhuma</option>${C.ARMAD.map(d=>`<option value="${d[0]}"${a.k===d[0]?' selected':''}>${esc(d[1])} (PB ${d[2]}${d[3]?', '+d[3]+' REF/DES/MOV':''})</option>`).join('')}</select>${a.k?`<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>PB atual</span>${cpIn('armad.'+p+'.pbAt',a.pbAt,{n:1,lab:'PB atual de '+n,st:'width:80px'})}<span class="mute">de ${a.pb}</span>${cpBtn('cpAbl','−1','data-k="'+p+'" aria-label="Desgastar a armadura em 1"')}${cpBtn('cpConserta','Consertar','data-k="'+p+'"','btn sm ghost')}</div>`:''}</div>`}).join('');
+ const cyber=x.cyber.map((y,i)=>`<div class="cpl cpcy">${cpIn('cyber.'+i+'.n',y.n,{ph:'Nome',lab:'Cyberware'})}<select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${RO?' disabled':''}><option value="">Parte</option>${CP_PARTES.map(q=>`<option${y.parte===q?' selected':''}>${q}</option>`).join('')}</select><label class="mute">Hum. ${cpIn('cyber.'+i+'.hum',y.hum,{n:1,lab:'Humanidade perdida'})}</label><label class="mute">eb ${cpIn('cyber.'+i+'.custo',y.custo,{n:1,lab:'Custo'})}</label>${cpIn('cyber.'+i+'.nt',y.nt,{ph:'Notas',lab:'Notas'})}${cpBtn('cpDel','✕','data-t="cyber" data-i="'+i+'" aria-label="Tirar cyberware"','btn sm ghost')}</div>`).join('');
+ const crit=x.crit.map((y,i)=>`<div class="cpl"><b style="flex:1">${esc(y.n)}</b><span class="mute" style="flex:3;font-size:14px">${esc(y.tx)}</span>${cpBtn('cpDel','✕','data-t="crit" data-i="'+i+'" aria-label="Tirar lesão"','btn sm ghost')}</div>`).join('');
+ const campoF=(k,t,L)=>`<label class="cpfx"><span>${esc(t)}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${cpIn('fluxo.'+k,x.fluxo[k]||'',{lab:t})}${L?cpBtn('cpFluxo','🎲','data-k="'+k+'" aria-label="Rolar '+esc(t)+'"','btn sm ghost'):''}</span></label>`;
+ const fluxo=C.FLUXO.map(([k,t])=>campoF(k,t,1)).join('')+['amigo','inimigo','amor'].map(k=>campoF(k,{amigo:'Amigos',inimigo:'Inimigos',amor:'Amores trágicos'}[k],1)).join('')+((C.PAPFLUXO[f.cp.papel]||[]).map((tb,i)=>campoF(f.cp.papel+'.'+i,tb[0],1)).join(''));
+ const mx=c.pv,fer=c.ferido==='mortal'?'Mortalmente ferido: −4 em tudo e −6 em MOV':c.ferido==='grave'?'Gravemente ferido: −2 em tudo':'';
+ $('#v-ficha').innerHTML=`<section class="cphead"><div class="cpid">${cpIn('nome',f.nome,{ph:'Nome do personagem',lab:'Nome',st:'font:700 clamp(22px,5vw,32px)/1.2 var(--ff)'})}
+  <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><select data-cp="papel" aria-label="Papel"${RO?' disabled':''}><option value="">Escolha o papel</option>${Object.entries(C.PAPEIS).map(([k,p])=>`<option value="${k}"${f.cp.papel===k?' selected':''}>${esc(p.n)}</option>`).join('')}</select>
+  ${P?`<span class="chip">${esc(P.hab)} <b>${x.hab}</b></span>${cpBtn('cpRola','🎲 Rolar','data-k="@hab" aria-label="Rolar '+esc(P.hab)+'"')}<button class="btn sm ghost" data-a="cpPM" data-k="@hab" title="Subir para ${x.hab+1} por ${cpCustoHab(x.hab+1)} PM" aria-label="Subir ${esc(P.hab)} gastando ${cpCustoHab(x.hab+1)} PM"${x.pm<cpCustoHab(x.hab+1)||x.hab>=10||RO?' disabled':''}>↑</button>`:''}</div>
+  ${P?`<p class="mute" style="margin:10px 0 0;font-size:14px">${esc(P.habTx)}</p>`:'<p class="mute" style="margin:10px 0 0;font-size:14px">Escolha o papel para ver a Habilidade do Papel.</p>'}</div>
+  <div class="card cppv"><div class="mute">Pontos de Vida</div><div class="row" style="gap:6px;align-items:center;justify-content:center">${cpBtn('cpPv','−','data-v="-1" aria-label="Perder 1 PV"')}<span class="big">${pv}</span><span class="mute">/ ${mx}</span>${cpBtn('cpPv','+','data-v="1" aria-label="Recuperar 1 PV"')}</div><div class="row" style="gap:6px;justify-content:center">${cpIn('pvd','',{n:1,ph:'±',lab:'Somar ou tirar PV',st:'width:70px'})}${cpBtn('cpPv','Aplicar','data-v="campo"','btn sm ghost')}</div><div class="mute" style="font-size:13px">Gravemente ferido em ${c.gf} · Resistência à Morte ${c.rm}</div>${fer?`<div class="info" style="font-size:13px">${fer}</div>`:''}${cpBtn('cpMorte','Rolar Resistência à Morte','','btn sm ghost')}</div></section>
+ <h2 class="cph">Atributos</h2><div class="cpats">${at}</div>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b></span><span class="chip">SOR <b>${x.at.sor-x.sorUsada}</b> / ${x.at.sor}</span>${cpBtn('cpSor','Gastar 1 SOR','data-v="1"','btn sm ghost')}${cpBtn('cpSor','Repor SOR','data-v="0"','btn sm ghost')}${c.pen?`<span class="chip">Armadura: ${c.pen} em REF, DES e MOV</span>`:''}</div>
+ <h2 class="cph">Perícias</h2><p class="mute" style="margin:0 0 8px;font-size:14px">Toque no nome para rolar d10 + atributo + nível. Pontos de Melhoria: <b>${x.pm}</b> ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria',st:'width:90px'})}</p><div class="cpperg">${perG}</div>
+ <h2 class="cph">Armas</h2>${armas||'<p class="mute">Nenhuma arma.</p>'}<div class="cpadd"><select id="cpArmaSel" aria-label="Arma do catálogo"${RO?' disabled':''}><option value="">Arma do catálogo…</option>${C.ARMAS.map(a=>`<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`).join('')}</select>${cpBtn('cpAdd','+ Arma','data-t="arma"')}</div>
+ <h2 class="cph">Armadura</h2><div class="grid cp2">${armad}</div>
+ <h2 class="cph">Cyberware</h2><p class="mute" style="margin:0 0 8px;font-size:14px">A Humanidade perdida de cada peça sai da Humanidade (EMP × 10); o EMP atual acompanha.</p>${cyber}${cpBtn('cpAdd','+ Cyberware','data-t="cyber"')}<label class="cpfx" style="margin-top:10px"><span>Outras perdas (+) ou ganhos (−) de Humanidade</span>${cpIn('humOutro',x.humOutro,{n:1,lab:'Outras perdas de Humanidade',st:'width:100px'})}</label>
+ <h2 class="cph">Lesões críticas e vícios</h2>${crit||'<p class="mute">Nenhuma lesão crítica.</p>'}<div class="cpadd"><select id="cpCritSel" aria-label="Lesão crítica"${RO?' disabled':''}><option value="">Lesão crítica…</option><optgroup label="Corpo">${C.CRIT.corpo.map((l,i)=>`<option value="corpo.${i}">${esc(l[0])}</option>`).join('')}</optgroup><optgroup label="Cabeça">${C.CRIT.cabeca.map((l,i)=>`<option value="cabeca.${i}">${esc(l[0])}</option>`).join('')}</optgroup></select>${cpBtn('cpAdd','+ Lesão','data-t="crit"')}</div><label class="cpfx" style="margin-top:10px"><span>Vícios</span>${cpIn('vicios',x.vicios,{lab:'Vícios'})}</label>
+ <h2 class="cph">Recursos</h2><div class="cpg"><label>Dinheiro (eb) ${cpIn('eb',x.eb,{n:1,lab:'Dinheiro'})}</label><label>Estilo de vida ${cpIn('vida',x.vida,{lab:'Estilo de vida'})}</label><label>Moradia ${cpIn('casa',x.casa,{lab:'Moradia'})}</label><label>Reputação ${cpIn('rep',x.rep,{n:1,lab:'Reputação'})}</label></div>
+ <h2 class="cph">Fluxovida</h2><div class="cpfluxo">${fluxo}</div>
+ <h2 class="cph">Notas</h2><textarea data-cp="notas" aria-label="Notas" style="min-height:120px"${RO?' disabled':''}>${esc(x.notas)}</textarea>
+ <div class="row" style="justify-content:space-between;margin:20px 0"><button class="btn" data-a="cpVolta">← Suas fichas</button>${RO?'':`<button class="btn ghost" data-a="fcmenu" data-id="${esc(f.id)}">⋯ Mais</button>`}</div>`}
+function cpSet(f,path,v){const L=path.split('.');let o=f.cp;if(L[0]==='nome'){f.nome=cpS(v);return}if(L[0]==='pvd')return;
+ for(let i=0;i<L.length-1;i++){o=o[L[i]];if(o==null||typeof o!=='object')return}const k=L[L.length-1];
+ o[k]=typeof o[k]==='number'||/^(at|per)$/.test(L[0])||/\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path)||['eb','rep','pm','humOutro'].includes(path)?+v||0:v;
+ if(L[0]==='armad'&&k==='k'){const d=cpArmadDe(v);o.n=d?d[1]:'';o.pb=d?d[2]:0;o.pbAt=o.pb}}
+function cpSalva(f){cpNorm(f);save(f);renderFicha()}
+document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('#v-ficha [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
+ if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpSalva(f);scrollTo(0,y)});
+Object.assign(act,{
+ cpVolta(){go('inicio')},
+ cpRola(b){const f=F(),c=cpCalc(f),k=b.dataset.k;
+  if(k==='@hab'){const P=CPR.PAPEIS[f.cp.papel];cpMostra(P.hab,f.cp.hab,c.mod,[[P.hab,f.cp.hab]]);return}
+  if(k[0]==='@'){const a=k.slice(1),A=CPR.AT.find(x=>x[0]===a);cpMostra(A[2],c.at[a],c.mod,[[A[1],c.at[a]]]);return}
+  if(k[0]==='#'){const e=f.cp.perE[+k.slice(1)],p=cpPerDe(e.k);cpMostra(p[1]+(e.d?' ('+e.d+')':''),c.at[p[3]]+e.nv,c.mod,[[p[3].toUpperCase(),c.at[p[3]]],['nível',e.nv]]);return}
+  const p=cpPerDe(k);if(!p)return;const nv=+f.cp.per[k]||0;cpMostra(p[1],c.at[p[3]]+nv,c.mod,[[p[3].toUpperCase(),c.at[p[3]]],['nível',nv]])},
+ cpDano(b){const a=F().cp.armas[+b.dataset.i];if(!a)return;cpDanoRola(a)},
+ cpTiro(b){const f=F(),a=f.cp.armas[+b.dataset.i];if(!a||a.mun<=0)return;a.mun--;cpSalva(f)},
+ cpRecarga(b){const f=F(),a=f.cp.armas[+b.dataset.i];if(!a)return;a.mun=a.cap;cpSalva(f)},
+ cpAbl(b){const f=F(),a=f.cp.armad[b.dataset.k];if(!a||a.pbAt<=0)return;a.pbAt--;cpSalva(f)},
+ cpConserta(b){const f=F(),a=f.cp.armad[b.dataset.k];if(!a)return;a.pbAt=a.pb;cpSalva(f)},
+ cpPv(b){const f=F(),c=cpCalc(f);let v=b.dataset.v;if(v==='campo'){const i=document.querySelector('[data-cp=pvd]');v=i?+i.value||0:0}f.pv.atual=Math.max(-99,Math.min(c.pv,(+f.pv.atual||0)+(+v||0)));cpSalva(f)},
+ cpMorte(){const f=F(),pen=(f.cp.crit||[]).filter(x=>/Resistência à Morte/.test(x.tx)).length,d=1+Math.floor(Math.random()*10),t=d+pen,vive=d<10&&t<f.cp.at.tco;show({label:'Resistência à Morte',total:vive?'Vive':'Morre',det:esc('d10 '+d+(pen?' + penalidade '+pen:'')+' contra TCO '+f.cp.at.tco+(d===10?' · 10 sempre falha':'')),nat:vive?undefined:1})},
+ cpSor(b){const f=F();f.cp.sorUsada=b.dataset.v==='0'?0:Math.min(f.cp.at.sor,f.cp.sorUsada+1);cpSalva(f)},
+ cpPM(b){const f=F(),x=f.cp,k=b.dataset.k;if(k==='@hab'){const cu=cpCustoHab(x.hab+1);if(x.pm<cu||x.hab>=10)return;x.pm-=cu;x.hab++;cpSalva(f);return}
+  const p=cpPerDe(k);if(!p)return;const nv=+x.per[k]||0,cu=cpCustoPer(nv+1,p[4]);if(x.pm<cu||nv>=10)return;x.pm-=cu;x.per[k]=nv+1;cpSalva(f)},
+ cpAdd(b){const f=F(),x=f.cp,t=b.dataset.t;
+  if(t==='perE')x.perE.push({k:b.dataset.k,d:'',nv:0});
+  else if(t==='cyber')x.cyber.push({n:'',parte:'',hum:0,custo:0,nt:''});
+  else if(t==='arma'){const k=b.dataset.k||($('#cpArmaSel')||{}).value||'',a=CPR.ARMAS.find(y=>y[0]===k);x.armas.push(a?{n:a[1].replace(/ \(.*\)$/,''),k,dano:a[2],mun:parseInt(a[3])||0,cap:parseInt(a[3])||0,cdt:a[4],per:a[8],nt:a[9]}:{n:'',k:'',dano:'',mun:0,cap:0,cdt:1,per:'',nt:''})}
+  else if(t==='crit'){const k=b.dataset.k||($('#cpCritSel')||{}).value||'';if(!k)return;const[l,i]=k.split('.'),c=(CPR.CRIT[l]||[])[+i];if(!c)return;x.crit.push({n:c[0],tx:(l==='cabeca'?'Cabeça: ':'Corpo: ')+c[1]})}
+  cpSalva(f)},
+ cpDel(b){const f=F(),L=f.cp[b.dataset.t];if(Array.isArray(L))L.splice(+b.dataset.i,1);cpSalva(f)},
+ cpFluxo(b){const f=F(),k=b.dataset.k,x=f.cp,d=n=>Math.floor(Math.random()*n);let v='';
+  if(k==='amigo'||k==='inimigo'||k==='amor'){const n=Math.max(0,1+d(10)-7);if(!n)v='Nenhum';else{const R=CPR.REL;v=Array.from({length:n},()=>k==='inimigo'?R.inimigo[d(10)]+' — '+R.causa[d(10)]+'; pode usar: '+R.recurso[d(10)]+'; vingança: '+R.vinganca[d(10)]:R[k][d(10)]).join(' | ')}}
+  else if(k.includes('.')){const[p,i]=k.split('.'),tb=(CPR.PAPFLUXO[p]||[])[+i];if(!tb)return;v=tb[2][d(tb[2].length)]}
+  else{const tb=CPR.FLUXO.find(t=>t[0]===k);if(!tb)return;v=tb[3][d(10)]}
+  x.fluxo[k]=v;cpSalva(f)}});
 route();
 }
 </script>
