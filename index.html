@@ -416,6 +416,23 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
+.cpcybw{display:grid;grid-template-columns:1fr 150px 1fr 1fr;gap:12px;align-items:start;margin:4px 0 14px}
+.cpscol{display:grid;gap:12px}.cpskw{position:sticky;top:70px;align-self:start}
+.cpskel{width:100%;height:auto;fill:none;stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cpskel .on{stroke:var(--acc);filter:drop-shadow(0 0 5px var(--acc))}
+.cpslot{border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);border-radius:10px;background:var(--panel);overflow:hidden}
+.cpslot.tem{border-color:var(--acc)}
+.cpslot header{display:flex;align-items:center;gap:6px;background:#000;padding:6px 8px}.cpslot header b{flex:1;font:800 11px/1.2 var(--ff);letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.cpbase{width:18px;height:18px;border-radius:3px;border:2px solid #fff;background:transparent;padding:0;cursor:pointer;flex:none}.cpbase.on{background:var(--acc);border-color:var(--acc);box-shadow:0 0 6px var(--acc)}
+.cpslh{font:700 11px var(--ff);color:var(--acc)}.cpslp{width:24px;height:24px;border-radius:6px;border:1px solid #555;background:transparent;color:#fff;font:700 15px/1 var(--ff);cursor:pointer;padding:0;flex:none}
+.cpsr{display:flex;align-items:stretch;border-top:1px solid var(--line)}.cpsr:first-of-type{border-top:0}
+.cpsrn{flex:1;text-align:left;background:none;border:0;color:var(--ink);padding:7px 9px;cursor:pointer;display:grid;gap:2px;font:600 14px/1.25 var(--ff);min-width:0}
+.cpsrn small{font:400 12px/1.3 var(--ff);color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cpsrh{min-width:34px;display:grid;place-items:center;border-left:1px solid var(--line);font:700 13px var(--ff);color:var(--acc)}
+.cpsr.ab{background:color-mix(in srgb,var(--acc) 10%,transparent)}.cpsre{display:grid;gap:8px;padding:8px 9px 10px;border-top:1px dashed var(--line)}
+.cpslv{margin:0;padding:8px 9px;color:var(--mute);font-size:13px}.cpsla{margin:6px 8px 8px;width:calc(100% - 16px)}
+@media (max-width:1000px){.cpcybw{grid-template-columns:1fr 1fr}.cpskw{grid-column:1/-1;grid-row:1;position:static;justify-self:center;width:120px}}
+@media (max-width:620px){.cpcybw{grid-template-columns:1fr}.cpskw{width:100px}}
 .cpiex{margin:6px 0 8px;padding-left:18px;font-size:14px;display:grid;gap:3px}.cpiex b{color:var(--ink)}.cpiav{font-size:13px}.cpiav p{margin:0 0 4px}
 .cpconta{font-variant-numeric:tabular-nums}.cpconta b{color:var(--ink)}.cpnota{opacity:.8}
 .cphumr{gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}.cphumr input{width:auto}.cphumr #cpHumV{width:96px}.cphumr #cpHumM{flex:1;min-width:160px}
@@ -6408,7 +6425,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.22-a';let lgModo='entrar';
+const APP_VER='2026.12.22-b';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -12429,7 +12446,7 @@ PFaplica();
           med:{cir,farm,crio,drogas:[]} (Medtech), papelNt, fontes:['core','cemk'?], lista:[{n,t,nt}] (equipe, veículos, contatos…), pmLog:[{d,v,m}], apar:{apelido,jogador,idade,altura,peso,olhos,cabelo,pele,desc}, equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
 const CP_AT=['int','ref','des','tec','cool','fvo','sor','mov','tco','emp'];
 const CP_MULTI=new Set(['idioma','esp_local','ciencia','artes_marciais','instrumento']);
-const CP_PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibermoda','Ciberbraço','Ciberperna','Outro'];
+const CP_PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibermoda','Ciberbraço','Ciberperna','Borgware','Outro'];
 const cpO=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},cpA=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
 const cpN=(v,min,max,d=0)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):d};
 const cpS=v=>v==null?'':String(v).slice(0,400);
@@ -12441,7 +12458,7 @@ function cpNorm(f){seguro(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;f.nome=cpS(
  if(!c.perE.length)c.perE=[{k:'idioma',d:'Linguagem das Ruas',nv:2},{k:'esp_local',d:'Sua casa',nv:2}];
  c.armas=cpA(c.armas).map(x=>({n:cpS(x.n),k:cpS(x.k),dano:cpS(x.dano),mun:cpN(x.mun,0,999),cap:cpN(x.cap,0,999),cdt:cpN(x.cdt,0,9,1),per:cpS(x.per),nt:cpS(x.nt)}));
  c.armad=cpO(c.armad);['cabeca','corpo'].forEach(p=>{const a=cpO(c.armad[p]);c.armad[p]={k:cpS(a.k),n:cpS(a.n),pb:cpN(a.pb,0,30),pbAt:cpN(a.pbAt,0,30,cpN(a.pb,0,30))}});
- c.cyber=cpA(c.cyber).map(x=>({n:cpS(x.n),parte:cpS(x.parte),hum:cpN(x.hum,0,99),custo:cpN(x.custo,0,9999999),nt:cpS(x.nt)}));
+ c.cyber=cpA(c.cyber).map(x=>({n:cpS(x.n),parte:cpS(x.parte),lado:x.lado==='dir'||x.lado==='esq'?x.lado:'',hum:cpN(x.hum,0,99),custo:cpN(x.custo,0,9999999),nt:cpS(x.nt)}));
  c.sol=cpO(c.sol);CP_SOL.forEach(o=>c.sol[o[0]]=cpN(c.sol[o[0]],0,o[3]));
  c.esp=cpO(c.esp);CP_ESP.forEach(o=>c.esp[o[0]]=cpN(c.esp[o[0]],0,10));
  c.med=cpO(c.med);c.med.cir=cpN(c.med.cir,0,10);c.med.farm=cpN(c.med.farm,0,5);c.med.crio=cpN(c.med.crio,0,5);c.med.drogas=(Array.isArray(c.med.drogas)?c.med.drogas:[]).filter(d=>CP_DROGAS.some(x=>x[0]===d)).slice(0,5);
@@ -12453,6 +12470,36 @@ function cpNorm(f){seguro(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;f.nome=cpS(
  ['vicios','vida','casa'].forEach(k=>c[k]=cpS(c[k]));['notas','equip'].forEach(k=>c[k]=c[k]==null?'':String(c[k]).slice(0,4000));c.eb=cpN(c.eb,-9999999,99999999);c.rep=cpN(c.rep,0,10);c.pm=cpN(c.pm,0,99999);
  c.humOutro=cpN(c.humOutro,-999,999);c.sorUsada=cpN(c.sorUsada,0,20);c.fluxo=cpO(c.fluxo);for(const k in c.fluxo)c.fluxo[k]=cpS(c.fluxo[k]);
  f.pv=cpO(f.pv);const pv=cpCalc(f).pv;f.pv.atual=f.pv.atual===undefined||f.pv.atual===''||!Number.isFinite(+f.pv.atual)?pv:cpN(f.pv.atual,-99,pv);f.pv.temp=0;return f}
+/* aba Cyberware no formato da folha: caixas por parte do corpo em volta de um esqueleto.
+   [id, título, parte, lado, peça base do catálogo] — o quadradinho do título é a peça base, como na folha impressa */
+const CP_SLOTS=[['audio','Ciberáudio','Ciberáudio','','cyberaudio'],['olho_e','Ciberóptico esquerdo','Ciberóptico','esq','cyberolho'],['braco_e','Ciberbraço esquerdo','Ciberbraço','esq','cyberbraco'],
+ ['perna_e','Ciberperna esquerda','Ciberperna','esq','cyberperna'],['neural','Equipamento neural','Neural','','link_neural'],['olho_d','Ciberóptico direito','Ciberóptico','dir','cyberolho'],
+ ['braco_d','Ciberbraço direito','Ciberbraço','dir','cyberbraco'],['perna_d','Ciberperna direita','Ciberperna','dir','cyberperna'],['interno','Cyberware interno','Interno',''],['externo','Cyberware externo','Externo',''],
+ ['moda','Cibermoda','Cibermoda',''],['borg','Borgware','Borgware',''],['outro','Outros','Outro','']];
+const CPY={ab:-1,add:''};
+const cpSlotDe=y=>{const L=CP_SLOTS.filter(s=>s[2]===y.parte);if(!L.length)return'outro';return(L.find(s=>s[3]===y.lado)||L[0])[0]};
+const cpEhBase=(s,y)=>{if(!s[4])return false;const b=(window.CPR&&CPR.CYBER.find(c=>c[0]===s[4])||[])[1];return y.n===b||s[4]==='link_neural'&&/^Neuroport$/.test(y.n)};
+/* esqueleto próprio, em traço neon; cada grupo acende quando a parte tem cyberware */
+function cpEsqueleto(on){const g=(k,d)=>`<g class="cpsk-${k}${on.has(k)?' on':''}">${d}</g>`;return`<svg class="cpskel" viewBox="0 0 200 420" role="img" aria-label="Esqueleto: as partes com cyberware acendem">
+ ${g('neural','<path d="M100 14c-16 0-27 11-27 27 0 11 5 19 11 24v9h32v-9c6-5 11-13 11-24 0-16-11-27-27-27z"/><path d="M90 74v-6M100 74v-6M110 74v-6"/><path d="M86 22c8 4 20 4 28 0" opacity=".6"/>')}
+ ${g('olho_e','<circle cx="90" cy="42" r="6"/>')}${g('olho_d','<circle cx="110" cy="42" r="6"/>')}${g('audio','<path d="M72 38c-5 2-5 12 0 14M128 38c5 2 5 12 0 14"/>')}
+ ${g('interno','<path d="M100 80v150"/><path d="M84 98c-14 4-18 18-14 30M116 98c14 4 18 18 14 30M82 116c-12 4-15 16-11 26M118 116c12 4 15 16 11 26M84 134c-10 4-12 14-9 22M116 134c10 4 12 14 9 22M86 152c-8 3-9 10-7 16M114 152c8 3 9 10 7 16"/>')}
+ ${g('externo','<path d="M62 88h76"/><path d="M80 228c-12 4-16 18-8 30h56c8-12 4-26-8-30-6 6-34 6-40 0z"/>')}
+ ${g('braco_e','<path d="M62 88l-12 80-8 74"/><circle cx="50" cy="168" r="4"/><path d="M42 242l-6 18M42 242l-1 20M42 242l4 19"/>')}
+ ${g('braco_d','<path d="M138 88l12 80 8 74"/><circle cx="150" cy="168" r="4"/><path d="M158 242l6 18M158 242l1 20M158 242l-4 19"/>')}
+ ${g('perna_e','<path d="M86 258l-6 74-4 68"/><circle cx="80" cy="332" r="5"/><path d="M76 400h-14"/>')}
+ ${g('perna_d','<path d="M114 258l6 74 4 68"/><circle cx="120" cy="332" r="5"/><path d="M124 400h14"/>')}</svg>`}
+function cpCyberHTML(f){const x=f.cp,C=CPR,por={};CP_SLOTS.forEach(s=>por[s[0]]=[]);x.cyber.forEach((y,i)=>por[cpSlotDe(y)].push([y,i]));
+ const on=new Set(Object.keys(por).filter(k=>por[k].length));
+ const caixa=s=>{const L=por[s[0]],temB=L.some(([y])=>cpEhBase(s,y)),base=s[4]&&(C.CYBER.find(c=>c[0]===s[4])||[])[1];if(s[0]==='outro'&&!L.length)return'';
+  const ops=C.CYBER.filter(c=>c[2]===s[2]&&cpFok(x.fontes,c[0]));
+  return`<section class="cpslot${L.length?' tem':''}" data-slot="${s[0]}"><header><b>${s[1]}</b>${base?`<button class="cpbase${temB?' on':''}" data-a="cpCyBase" data-slot="${s[0]}" aria-pressed="${temB}" title="${esc(base)}${temB?' instalado':': marcar instala'}" aria-label="${esc(base)}"${RO?' disabled':''}></button>`:''}<span class="cpslh">${L.reduce((t,[y])=>t+(+y.hum||0),0)||''}</span>${RO?'':`<button class="cpslp" data-a="cpCyNovo" data-slot="${s[0]}" aria-label="Adicionar em ${esc(s[1])}" aria-expanded="${CPY.add===s[0]}">+</button>`}</header>
+  ${L.map(([y,i])=>`<div class="cpsr${CPY.ab===i?' ab':''}"><button class="cpsrn" data-a="cpCyAbre" data-i="${i}" aria-expanded="${CPY.ab===i}"><span>${esc(y.n||'Sem nome')}</span>${y.nt?`<small>${esc(y.nt)}</small>`:''}</button><span class="cpsrh" title="Humanidade perdida">${y.hum}</span></div>
+   ${CPY.ab===i?`<div class="cpsre">${cpIn('cyber.'+i+'.n',y.n,{ph:'Nome',lab:'Nome do cyberware'})}<div class="cpcyd"><select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${RO?' disabled':''}>${CP_PARTES.map(q=>`<option${y.parte===q?' selected':''}>${q}</option>`).join('')}</select>${/^(Ciberóptico|Ciberbraço|Ciberperna)$/.test(y.parte)?`<select data-cp="cyber.${i}.lado" aria-label="Lado"${RO?' disabled':''}><option value="esq"${y.lado!=='dir'?' selected':''}>Esquerdo</option><option value="dir"${y.lado==='dir'?' selected':''}>Direito</option></select>`:''}<label>Hum. ${cpIn('cyber.'+i+'.hum',y.hum,{n:1,lab:'Humanidade perdida'})}</label><label>eb ${cpIn('cyber.'+i+'.custo',y.custo,{n:1,lab:'Custo'})}</label></div>
+    <textarea data-cp="cyber.${i}.nt" aria-label="Dados" rows="3" placeholder="Dados"${RO?' disabled':''}>${esc(y.nt)}</textarea>${RO?'':`<div class="row" style="gap:6px;justify-content:flex-end">${cpBtn('cpDel','Tirar','data-t="cyber" data-i="'+i+'"','btn sm ghost')}${cpBtn('cpCyAbre','Pronto','data-i="-1"','btn sm')}</div>`}</div>`:''}`).join('')||'<p class="cpslv">—</p>'}
+  ${CPY.add===s[0]?`<select class="cpsla" data-cyadd="${s[0]}" aria-label="Cyberware para ${esc(s[1])}"><option value="">Escolha…</option>${ops.map(c=>`<option value="${c[0]}">${esc(c[1])} · ${c[4]} eb · Hum. ${c[5]}</option>`).join('')}<option value="@">Em branco (escrever)</option></select>`:''}</section>`};
+ const col=ids=>`<div class="cpscol">${ids.map(k=>caixa(CP_SLOTS.find(s=>s[0]===k))).join('')}</div>`;
+ return`<div class="cpcybw">${col(['audio','olho_e','braco_e','perna_e'])}<div class="cpscol cpskw">${cpEsqueleto(on)}</div>${col(['neural','olho_d','braco_d','perna_d'])}${col(['interno','externo','moda','borg','outro'])}</div>`}
 const cpPerDe=k=>(window.CPR&&CPR.PER.find(p=>p[0]===k))||null;
 const cpCyberDe=k=>(window.CPR&&k&&CPR.CYBER.find(c=>c[0]===k))||null;
 /* peça de cyberware para a ficha: na criação a Humanidade perdida é o valor fixo; depois, rola-se o dado da nota */
@@ -12527,8 +12574,8 @@ function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===c
  <div><h2 class="cph">Recursos</h2><div class="card cpbox cprec"><label>Dinheiro (eb) ${cpIn('eb',x.eb,{n:1,lab:'Dinheiro'})}</label><label>Reputação ${cpIn('rep',x.rep,{n:1,lab:'Reputação'})}</label><label>Estilo de vida ${cpIn('vida',x.vida,{lab:'Estilo de vida'})}</label><label>Moradia ${cpIn('casa',x.casa,{lab:'Moradia'})}</label></div></div></div>`;
  if(cpTab==='cyber'){const tot=x.cyber.reduce((s,y)=>s+(+y.hum||0),0);return`<div class="cpchips" style="margin-top:4px"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b> (base ${x.at.emp})</span><span class="chip">Perdida com cyberware <b>${tot}</b></span></div>
  <p class="mute cpdica" style="margin:6px 0 12px">A Humanidade perdida de cada peça sai da Humanidade (EMP × 10); o EMP atual acompanha.</p>
- ${H.cyber?`<div class="cpcyl">${H.cyber}</div>`:'<p class="mute">Nenhum cyberware.</p>'}
- ${sel('cpCyberSel','Cyberware do catálogo',`<option value="">Cyberware do catálogo (ou em branco)…</option>${CP_PARTES.map(q=>{const L=C.CYBER.filter(y=>y[2]===q&&cpFok(x.fontes,y[0]));return L.length?`<optgroup label="${q}">${L.map(y=>`<option value="${y[0]}">${esc(y[1])} · ${y[4]} eb · Hum. ${y[5]}</option>`).join('')}</optgroup>`:''}).join('')}`,cpBtn('cpAdd','+ Cyberware','data-t="cyber"'))}
+ ${cpCyberHTML(f)}
+ ${sel('cpCyberSel','Cyberware do catálogo',`<option value="">Outro jeito: cyberware do catálogo (ou em branco)…</option>${CP_PARTES.map(q=>{const L=C.CYBER.filter(y=>y[2]===q&&cpFok(x.fontes,y[0]));return L.length?`<optgroup label="${q}">${L.map(y=>`<option value="${y[0]}">${esc(y[1])} · ${y[4]} eb · Hum. ${y[5]}</option>`).join('')}</optgroup>`:''}).join('')}`,cpBtn('cpAdd','+ Cyberware','data-t="cyber"'))}
  ${cpTemKit(f)?`<div class="card cpbox" style="margin-top:14px"><h3>Incidentes de Humanidade ${CP_KIT_TAG}</h3><p class="mute" style="margin:0;font-size:13px">${esc(CPR.HUM_REGRA)}</p>
   <div class="cpinc">${[['Perda',CPR.HUM_PERDA,0],['Ganho',CPR.HUM_GANHO,1]].map(([n,T,g])=>`<div><b>${n}</b>${T.map(([d,tx])=>`<div class="cpincl">${cpBtn('cpHumInc','🎲 '+d,'data-d="'+d+'" data-g="'+g+'" aria-label="'+n+' de '+d+' de Humanidade"','btn sm'+(g?' ghost':''))}<span class="mute">${esc(tx)}</span></div>`).join('')}</div>`).join('')}</div></div>`:''}
  <div class="card cpbox cphumx" style="margin-top:14px"><h3>Ganhar ou perder Humanidade</h3><p class="mute" style="margin:0;font-size:13px">Escreva quanto e confirme. Serve para terapia, traumas, cyberware novo depois da criação ou o que o mestre pedir.</p>
@@ -12681,7 +12728,7 @@ const CPO_T={cpr_arma:['Arma','Armas','⚔','Dano, munição, cadência e a per�
  cpr_qh:['Quickhack','Quickhacks','💥','Nome, dificuldade (DV) e efeito. Aparece na lista de quickhacks das fichas que usam o Edgerunners Mission Kit e no Tomo.']};
 const CPO={t:'cpr_arma',ed:null};
 const CPO_PER=['armas_curtas','fuzil','automatica','armas_pesadas','arqueirismo','armas_brancas','briga','artes_marciais'];
-function cpHbInject(){if(!window.CPR)return;/* roda no carregamento, antes das constantes desta seção: só listas locais aqui */const PER=['armas_curtas','fuzil','automatica','armas_pesadas','arqueirismo','armas_brancas','briga','artes_marciais'],PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibermoda','Ciberbraço','Ciberperna','Outro'];['ARMAS','ARMAD','CYBER'].forEach(k=>{CPR[k]=CPR[k].filter(x=>!String(x[0]).startsWith('hb_'))});CPR.ITENS=(CPR.ITENS0||[]).slice();if(!CPR.QH0)CPR.QH0=(CPR.QUICKHACKS||[]).slice();CPR.QUICKHACKS=CPR.QH0.slice();
+function cpHbInject(){if(!window.CPR)return;/* roda no carregamento, antes das constantes desta seção: só listas locais aqui */const PER=['armas_curtas','fuzil','automatica','armas_pesadas','arqueirismo','armas_brancas','briga','artes_marciais'],PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibermoda','Ciberbraço','Ciberperna','Borgware','Outro'];['ARMAS','ARMAD','CYBER'].forEach(k=>{CPR[k]=CPR[k].filter(x=>!String(x[0]).startsWith('hb_'))});CPR.ITENS=(CPR.ITENS0||[]).slice();if(!CPR.QH0)CPR.QH0=(CPR.QUICKHACKS||[]).slice();CPR.QUICKHACKS=CPR.QH0.slice();
  Object.values(HB).forEach(o=>{if(!o||o.deleted||!String(o.tipo).startsWith('cpr_'))return;const k='hb_'+o.id,n=(o.nome||'Sem nome').trim()+' ✦';
   if(o.tipo==='cpr_arma')CPR.ARMAS.push([k,n,o.dano||'2d6',+o.cap?String(+o.cap):'',Math.max(1,+o.cdt||1),+o.maos===2?2:1,o.oc?1:0,Math.max(0,+o.custo||0),PER.includes(o.per)?o.per:'armas_curtas',o.esp||'']);
   if(o.tipo==='cpr_armd')CPR.ARMAD.push([k,n,Math.max(0,Math.min(30,+o.pb||0)),-Math.abs(+o.pen||0),Math.max(0,+o.custo||0)]);
@@ -12800,14 +12847,14 @@ function cpPdfCampos(D){const V=n=>{const c=D.c[pk_(n)];return c?String(c.v).tri
  /* cyberware: cada parte da folha, com os dados do lado; a caixinha marcada da parte é a peça base (cyberolho, cyberbraço...) */
  const PARTES=pt?[['CIBERÁUDIO',3,1,'Ciberáudio','cyberaudio',1],['CIBERÓPTICO',3,4,'Ciberóptico','cyberolho',2],['CIBERBRAÇO ESQUERDO',4,7,'Ciberbraço','cyberbraco',3],['CIBERPERNA ESQUERDA',3,11,'Ciberperna','cyberperna',4],
    ['EQUIPAMENTO NEURAL',5,14,'Neural','link_neural',8],['CIBERÓPTICO DIREITO',3,19,'Ciberóptico','cyberolho',7],['CIBERBRAÇO DIREITO',4,22,'Ciberbraço','cyberbraco',6],['CIBERPERNA DIREITA',3,26,'Ciberperna','cyberperna',5],
-   ['CYBERWARE INTERNO',7,29,'Interno'],['CYBERWARE EXTERNO',7,36,'Externo'],['CIBERMODA',7,43,'Cibermoda'],['BORGWARE',7,50,'Outro']]
+   ['CYBERWARE INTERNO',7,29,'Interno'],['CYBERWARE EXTERNO',7,36,'Externo'],['CIBERMODA',7,43,'Cibermoda'],['BORGWARE',7,50,'Borgware']]
   :[['Audio',3,'A Data','Ciberáudio','cyberaudio','Audio Box'],['L Eye',3,'LE Data','Ciberóptico','cyberolho','L Eye Box'],['R Eye',3,'RE Data','Ciberóptico','cyberolho','R Eye Box'],['L Arm',4,'LArm Data','Ciberbraço','cyberbraco','L Arm Box'],
    ['R Arm',4,'RArm Data','Ciberbraço','cyberbraco','R Arm Box'],['NLink',5,'NLink Data','Neural','link_neural','Link Box'],['L Leg',3,'L Leg Data','Ciberperna','cyberperna','L Leg Box'],['R Leg',3,'R Leg Data','Ciberperna','cyberperna','R Leg Box'],
-   ['IC',7,'ICD','Interno'],['EC',7,'ECD','Externo'],['FW',7,'FWD','Cibermoda'],['Borg',7,'BorgD','Outro']];
- O.cyber=[];const peca=(n,dados,parte)=>{const c=cpiAcha(CPR.CYBER,n,CPI_ALI.cyber),np=c&&c[0]==='neuroport';O.cyber.push({n:c?c[1]:n.replace(/^\w/,x=>x.toUpperCase()),k:c?c[0]:'',parte,hum:np?0:c?c[5]:0,custo:c?c[4]:0,nt:[c&&cpiN(c[1])!==cpiN(n)?'Na folha: '+n:'',dados].filter(Boolean).join(' · ')||(c?c[7]:'')})};
- PARTES.forEach(([b,q,d,parte,base,caixa])=>{const L=[];for(let i=1;i<=q;i++){const n=pt?V(b+' '+i):V(b+' '+i)||V(b+i);if(n)L.push([n,pt?V('DADOS '+(d+i-1)):V(d+' '+i)||V(d+i)])}
-  const marcada=caixa&&(pt?M('Caixa de seleção '+caixa):M(caixa));if(base&&marcada&&!L.some(([n])=>{const k=(cpiAcha(CPR.CYBER,n,CPI_ALI.cyber)||[])[0];return k===base||base==='link_neural'&&k==='neuroport'}))peca((CPR.CYBER.find(x=>x[0]===base)||[0,base])[1],'',parte);
-  L.forEach(([n,dd])=>peca(n,dd,parte))});
+   ['IC',7,'ICD','Interno'],['EC',7,'ECD','Externo'],['FW',7,'FWD','Cibermoda'],['Borg',7,'BorgD','Borgware']];
+ O.cyber=[];const peca=(n,dados,parte,lado)=>{const c=cpiAcha(CPR.CYBER,n,CPI_ALI.cyber),np=c&&c[0]==='neuroport';O.cyber.push({n:c?c[1]:n.replace(/^\w/,x=>x.toUpperCase()),k:c?c[0]:'',parte,lado:lado||'',hum:np?0:c?c[5]:0,custo:c?c[4]:0,nt:[c&&cpiN(c[1])!==cpiN(n)?'Na folha: '+n:'',dados].filter(Boolean).join(' · ')||(c?c[7]:'')})};
+ PARTES.forEach(([b,q,d,parte,base,caixa])=>{const lado=/ESQUER|^L /.test(b)||b==='CIBERÓPTICO'?'esq':/DIREIT|^R /.test(b)?'dir':'',L=[];for(let i=1;i<=q;i++){const n=pt?V(b+' '+i):V(b+' '+i)||V(b+i);if(n)L.push([n,pt?V('DADOS '+(d+i-1)):V(d+' '+i)||V(d+i)])}
+  const marcada=caixa&&(pt?M('Caixa de seleção '+caixa):M(caixa));if(base&&marcada&&!L.some(([n])=>{const k=(cpiAcha(CPR.CYBER,n,CPI_ALI.cyber)||[])[0];return k===base||base==='link_neural'&&k==='neuroport'}))peca((CPR.CYBER.find(x=>x[0]===base)||[0,base])[1],'',parte,lado);
+  L.forEach(([n,dd])=>peca(n,dd,parte,lado))});
  /* equipamento */
  const linhas=[];const NE=pt?Array.from({length:19},(_,i)=>['EQUIPAMENTO '+(i+1),'NOTAS EQUIPAMENTOS '+(i<16?i+1:i+3)]):Array.from({length:18},(_,i)=>['Gear '+(i+1),'Gear Notes '+(i+1)]);
  NE.forEach(([a,b])=>{const n=V(a),t=V(b);if(n||t)linhas.push(n&&t?n+' — '+t:n||t)});const mu=pt?V('NOTAS EQUIPAMENTOS 17'):V('Ammo');if(mu&&mu!=='0')linhas.push('Munição: '+mu);O.equip=linhas.join('\n');
@@ -12895,7 +12942,8 @@ function cpSet(f,path,v){const L=path.split('.');let o=f.cp;if(L[0]==='nome'){f.
  o[k]=typeof o[k]==='number'||/^(at|per)$/.test(L[0])||/\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path)||['eb','rep','pm','humOutro'].includes(path)?+v||0:v;
  if(L[0]==='armad'&&k==='k'){const d=cpArmadDe(v);o.n=d?d[1]:'';o.pb=d?d[2]:0;o.pbAt=o.pb}}
 function cpSalva(f){cpNorm(f);save(f);renderFicha()}
-document.addEventListener('change',e=>{const nr=e.target.closest&&e.target.closest('#v-nova input[data-a=cwNeuro]');if(nr&&cw){cw.neuro=nr.checked;cpWzRender();return}const dg=e.target.closest&&e.target.closest('#v-ficha input[data-a=cpDroga]');if(dg){act.cpDroga(dg);return}const el=e.target.closest&&e.target.closest('#v-ficha [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
+document.addEventListener('change',e=>{const ca=e.target.closest&&e.target.closest('#v-ficha select[data-cyadd]');if(ca&&!RO){const f=F(),s=CP_SLOTS.find(z=>z[0]===ca.dataset.cyadd),c=ca.value==='@'?null:cpCyberDe(ca.value);if(!s||!ca.value)return;f.cp.cyber.push(c?{...cpCyberItem(c),parte:s[2],lado:s[3]}:{n:'',parte:s[2],lado:s[3],hum:0,custo:0,nt:''});CPY.add='';CPY.ab=c?-1:f.cp.cyber.length-1;cpSalva(f);return}
+ const nr=e.target.closest&&e.target.closest('#v-nova input[data-a=cwNeuro]');if(nr&&cw){cw.neuro=nr.checked;cpWzRender();return}const dg=e.target.closest&&e.target.closest('#v-ficha input[data-a=cpDroga]');if(dg){act.cpDroga(dg);return}const el=e.target.closest&&e.target.closest('#v-ficha [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
  if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpSalva(f);scrollTo(0,y)});
 Object.assign(act,{
  cpVolta(){go('inicio')},
@@ -12904,6 +12952,10 @@ Object.assign(act,{
  cpQh(b){const f=F(),c=cpCalc(f),q=CPR.QUICKHACKS[+b.dataset.i];if(!q)return;const iv=f.cp.papel==='netrunner'?f.cp.hab:0;cpMostra(q[0]+' (DV'+q[1]+')',iv,c.mod,[['Interface',iv]])},
  cpHumAj(b){if(RO)return;const f=F(),v=Math.round(Math.abs(+(($('#cpHumV')||{}).value)||0)),m=(($('#cpHumM')||{}).value||'').trim(),ganho=b.dataset.g==='1';if(!v){show({label:'Humanidade',total:'✋',det:'Escreva quantos pontos antes de confirmar.'});return}
   const antes=cpCalc(f).hum;f.cp.humOutro=(+f.cp.humOutro||0)+(ganho?-v:v);cpSalva(f);show({label:(ganho?'Ganho':'Perda')+' de Humanidade',total:(ganho?'+':'−')+v,det:esc((m?m+' · ':'')+'Humanidade '+antes+' → '+cpCalc(F()).hum)})},
+ cpCyAbre(b){const i=+b.dataset.i;CPY.ab=CPY.ab===i?-1:i;CPY.add='';renderFicha()},
+ cpCyNovo(b){const k=b.dataset.slot;CPY.add=CPY.add===k?'':k;CPY.ab=-1;renderFicha();const s=$('#v-ficha select[data-cyadd]');if(s)s.focus()},
+ cpCyBase(b){if(RO)return;const f=F(),s=CP_SLOTS.find(z=>z[0]===b.dataset.slot);if(!s||!s[4])return;const i=f.cp.cyber.findIndex(y=>cpSlotDe(y)===s[0]&&cpEhBase(s,y));
+  if(i>=0)f.cp.cyber.splice(i,1);else{const c=cpCyberDe(s[4]);if(c)f.cp.cyber.unshift({...cpCyberItem(c),parte:s[2],lado:s[3]})}CPY.ab=-1;cpSalva(f)},
  cpHumZera(){if(RO)return;const f=F();f.cp.humOutro=0;cpSalva(f)},
  cpHumInc(b){if(RO)return;const f=F(),dado=b.dataset.d,ganho=b.dataset.g==='1',n=+dado[0];let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*6);f.cp.humOutro=(+f.cp.humOutro||0)+(ganho?-t:t);
   cpSalva(f);show({label:(ganho?'Ganho':'Perda')+' de Humanidade',total:(ganho?'+':'−')+t,det:esc(dado+' rolou '+t+' · Humanidade agora '+cpCalc(F()).hum)})},
@@ -12967,7 +13019,7 @@ Object.assign(act,{
   if(t==='perE')x.perE.push({k:b.dataset.k,d:'',nv:0});
   else if(t==='lista')x.lista.push({n:'',t:'',nt:''});
   else if(t==='item'){const i=(CPR.ITENS||[]).find(z=>z[0]===(($('#cpItemSel')||{}).value||''));if(!i)return;x.equip=(x.equip?x.equip.replace(/\s+$/,'')+'\n':'')+i[1].replace(/ ✦$/,'')}
-  else if(t==='cyber'){const c=cpCyberDe(b.dataset.k||($('#cpCyberSel')||{}).value||'');x.cyber.push(c?cpCyberItem(c):{n:'',parte:'',hum:0,custo:0,nt:''})}
+  else if(t==='cyber'){const c=cpCyberDe(b.dataset.k||($('#cpCyberSel')||{}).value||'');x.cyber.push(c?cpCyberItem(c):{n:'',parte:'',hum:0,custo:0,nt:''});CPY.ab=c?-1:x.cyber.length-1}
   else if(t==='arma'){const k=b.dataset.k||($('#cpArmaSel')||{}).value||'',a=CPR.ARMAS.find(y=>y[0]===k);x.armas.push(a?{n:a[1].replace(/ \(.*\)$/,''),k,dano:a[2],mun:parseInt(a[3])||0,cap:parseInt(a[3])||0,cdt:a[4],per:a[8],nt:a[9]}:{n:'',k:'',dano:'',mun:0,cap:0,cdt:1,per:'',nt:''})}
   else if(t==='crit'){const k=b.dataset.k||($('#cpCritSel')||{}).value||'';if(!k)return;const[l,i]=k.split('.'),c=(CPR.CRIT[l]||[])[+i];if(!c)return;x.crit.push({n:c[0],tx:(l==='cabeca'?'Cabeça: ':'Corpo: ')+c[1]})}
   cpSalva(f)},

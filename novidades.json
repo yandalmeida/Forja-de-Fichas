@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.22-b",
+  "data": "2026-12-20",
+  "titulo": "Cyberware em forma de esqueleto",
+  "novo": [
+   "Aba Cyberware no formato da folha: um esqueleto no meio e uma caixa para cada parte do corpo (ciberáudio, olhos, braços e pernas de cada lado, neural, interno, externo, cibermoda e borgware); as partes com cyberware acendem no esqueleto",
+   "O quadradinho de cada caixa instala ou tira a peça base (Conjunto de Cyberáudio, Cyberolho, Cyberbraço, Cyberperna, Link Neural), como na folha impressa",
+   "O + de cada caixa adiciona cyberware do catálogo já na parte e no lado certos; tocar na peça abre os detalhes para editar"
+  ],
+  "melhor": [
+   "Cada peça de cyberware guarda o lado (esquerdo ou direito), e o importar PDF traz o lado da folha",
+   "Nova parte Borgware"
+  ]
+ },
+ {
   "v": "2026.12.22-a",
   "data": "2026-12-20",
   "titulo": "Importar ficha de Cyberpunk mais completa",
