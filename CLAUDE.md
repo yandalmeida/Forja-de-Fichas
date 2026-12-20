@@ -55,14 +55,23 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-d** — "Espécies com a versão certa de cada edição" (19/12/2026).
+- Versão publicada: **2026.12.21-e** — "Bardos e clérigos de 2014 conferidos" (19/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
-  - **Conferir o conteúdo de 2014** e separar das versões de 2024. Já conferidos: características das 12 classes,
-    subclasses de 2014 (duas partes + 20 conferidas + Fanático, Arauto da Tempestade, Besta, Magia Selvagem,
-    Colégio dos Sussurros), opcionais de Tasha, manobras, escolas do mago, linhagens e magias de espécie,
-    genasi/githyanki/githzerai/firbolg/tritão/golias. **Próximo**: continuar pelas subclasses e espécies de 2014
-    que ainda não foram conferidas.
+  - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
+    (páginas `classe:subclasse`, ex. `bard:spirits`, `cleric:grave`; espécies em `lineage:nome`). Método: ler a
+    página, comparar com a entrada no `index.html` (níveis, números, alcances, ação, usos, recarga, magias do
+    domínio) e corrigir só o que difere ou falta, em texto próprio em português; criar `rs` (contador) quando a
+    característica tem usos. Uma classe por vez, na ordem do wikidot; uma versão nova por rodada, com um teste em
+    `testes/nivel.py` guardando o que mudou de mecânica.
+    - Achar a subclasse: `grep -no "[a-z_0-9]*:{n:'Colégio[^']*'" index.html` (troque pelo prefixo da classe).
+      A mesma subclasse pode existir em vários pacotes (phb14.js, PACKS_SUB em livros.js, xge.js, tce.js); a de
+      2014 é a sem "(2024)". No jogo, as chaves ganham o prefixo do pacote: `vrgr14_espiritos`, `xge14_sepultura`.
+    - **Classe por classe (subclasses oficiais de 2014):** Bárbaro ✅ · Bardo ✅ · Clérigo ✅ · Druida ⏭ próximo ·
+      Guerreiro · Monge · Paladino · Patrulheiro · Ladino · Feiticeiro · Bruxo · Mago · Artífice. Depois: espécies
+      (já feitos genasi, githyanki, githzerai, firbolg, tritão, golias).
+    - Antes desta passada pelo wikidot já tinham sido revisados: características das 12 classes, opcionais de Tasha,
+      manobras, escolas do mago, linhagens e magias de espécie.
   - **Importar ficha de PDF**: lê folha oficial 2024 (completa, abreviada, impressa), D&D Beyond, Homebrewery/GM
     Binder, blocos separados por fonte; compara os números com o cálculo da ficha. Pode receber mais formatos.
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as
@@ -72,6 +81,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-19 — Versão 2026.12.21-e: bardos e os 14 domínios de clérigo de 2014 conferidos no wikidot. Espíritos
+  reescrito (tabela de contos, d6 do foco só no 6º, Sessão Espiritual com contador); ajustes em Glamour, Forja e Sepultura.
 - 2026-12-19 — Conferido pelo conector do Supabase que todas as migrações de `banco/` estão aplicadas.
 - 2026-12-19 — Criado este CLAUDE.md para manter a memória do projeto entre contas e sessões.
 - 2026-12-16 a 2026-12-19 — Projeto construído em ~60 commits e 92 versões (veja `novidades.json` e `git log`

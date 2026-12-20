@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.21-e",
+  "data": "2026-12-19",
+  "titulo": "Bardos e clérigos de 2014 conferidos",
+  "melhor": [
+   "Colégio dos Espíritos de 2014 com a regra completa: a tabela dos 12 contos com dano, salvaguarda e duração, quem pode receber o conto e o ritual da Sessão Espiritual, que ganhou contador",
+   "Todas as subclasses de bardo e os 14 domínios de clérigo de 2014 conferidos na fonte, com detalhes que faltavam no Glamour, na Forja e na Sepultura"
+  ],
+  "corrigido": [
+   "Colégio dos Espíritos de 2014: o d6 a mais em dano ou cura do Foco Espiritual só vale a partir do 6º nível",
+   "Caminho da Sepultura (2014) deixa o alvo vulnerável ao próximo ataque: se ele tiver resistência, as duas se anulam",
+   "Guardião das Almas (2014) volta no começo do seu próximo turno, e não funciona se você estiver incapacitado"
+  ]
+ },
+ {
   "v": "2026.12.21-d",
   "data": "2026-12-18",
   "titulo": "Espécies com a versão certa de cada edição",
