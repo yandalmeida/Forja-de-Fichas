@@ -65,11 +65,14 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     que ainda não foram conferidas.
   - **Importar ficha de PDF**: lê folha oficial 2024 (completa, abreviada, impressa), D&D Beyond, Homebrewery/GM
     Binder, blocos separados por fonte; compara os números com o cálculo da ficha. Pode receber mais formatos.
-- Pendências a confirmar com o dono: se `banco/2026-12-18_sons.sql` e `banco/2026-12-19_mensagem_privada.sql`
-  já foram aplicados no Supabase (o `estrutura.sql` só cita até `compartilhar`).
+- Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as
+  migrações da pasta `banco/` estão aplicadas**, até `2026-12-19_mensagem_privada.sql` (conferido em 19/12/2026).
+  Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
+  (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-19 — Conferido pelo conector do Supabase que todas as migrações de `banco/` estão aplicadas.
 - 2026-12-19 — Criado este CLAUDE.md para manter a memória do projeto entre contas e sessões.
 - 2026-12-16 a 2026-12-19 — Projeto construído em ~60 commits e 92 versões (veja `novidades.json` e `git log`
   para o detalhe): fichas, Oficina, mesa e combate automático, sons, diário, mapa com andares, Tomo das Brasas,
