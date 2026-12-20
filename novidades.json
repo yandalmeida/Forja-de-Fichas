@@ -1,5 +1,13 @@
 [
  {
+  "v": "2026.12.22-g",
+  "data": "2026-12-20",
+  "titulo": "Nova classe: Acadêmico",
+  "novo": [
+   "Classe homebrew Acadêmico (The Scholar): superioridade acadêmica com manobras e dados de superioridade, Análise Crítica, Conselho Sábio, descobertas e as buscas de Médico, Político e Tático."
+  ]
+ },
+ {
   "v": "2026.12.22-f",
   "data": "2026-12-20",
   "titulo": "Ajustes no combate de Cyberpunk",

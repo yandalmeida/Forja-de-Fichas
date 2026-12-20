@@ -75,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-f** — "Ajustes no combate de Cyberpunk" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-g** — "Nova classe: Acadêmico" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -160,6 +160,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-20 — Versão 2026.12.22-g (patch de emergência): classe homebrew Acadêmico (The Scholar v4.5) no bloco `academico.js` (`window.ACAD`, pacote `sc`; buscas `sc_medico/politico/tatico`; manobras e descobertas como grupos `manAcad`/`descAcad` em `ESC.G`, filtradas por busca via `fx.sub` em `escOk`).
 
 - 2026-12-20 — Versão 2026.12.22-f: ficha lateral de Cyberpunk na mesa, painel de turno próprio, PNJ com REF/Evasão/MOV/PB, mesa sem regras do D&D.
 - 2026-12-20 — Versão 2026.12.22-e: combate automático no Cyberpunk (DV por alcance, esquiva, PB e desgaste, cabeça, lesões, Resistência à Morte).

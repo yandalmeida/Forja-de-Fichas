@@ -1326,6 +1326,7 @@ function recursos(f,c){
   if(cl.c==='bruxo'&&k==='celestial')R.push({id:'luzcura',n:'Luz Curativa (d6)',max:1+lv,rest:'longo',roll:'1d6'});
   if(cl.c==='barbaro'&&k==='fanatico')R.push({id:'deuses',n:'Guerreiro dos Deuses (d12)',max:at(lv,[[3,4],[6,5],[12,6],[17,7]]),rest:'longo',roll:'1d12'});
  });
+ if(n=L('academico')){const A=window.ACAD,ak=(f.classes.find(x=>x.c==='academico')||{}).sk||'',dc=8+pb+m.int;R.push({id:'supacad',n:'Dados de Superioridade (d'+A.dado(n)+')',max:A.QTD[Math.min(20,n)-1],rest:'curto',roll:'1d'+A.dado(n),info:'CD das manobras '+dc+(n>=20?' · Gênio: manobra sem gastar, rolando 1d6':'')});R.push({id:'analise',n:'Análise Crítica',max:0,roll:'1d'+A.analise(n),info:'ação bônus · alvo a 18 m · 1×/turno numa manobra'+(n>=11&&/(^|_)tatico$/.test(ak)?' · dois alvos':'')});if(n>=2)R.push({id:'sabio',n:'Conselho Sábio',max:n>=13?2:1,rest:'curto',info:'até '+Math.max(1,m.int)+' criaturas a 9 m'})}
  if(n=L('cacador')){const d=at(n,[[1,4],[6,6],[11,8],[16,10]]);R.push({id:'ritual',n:'Ritual Vermelho',max:0,roll:'1d'+d,info:'d'+d+' · reduz o PV máximo em '+c.lvl});if(n>=2)R.push({id:'maldito',n:'Sangue Maldito',max:at(n,[[2,1],[6,2],[11,3],[17,4]]),rest:'curto',info:'CD '+(8+pb+m.sab)})}
  if(n=L('artifice')){const ak=(f.classes.find(x=>x.c==='artifice')||{}).sk||'';R.push({id:'infundidos',n:'Itens infundidos',max:0,info:String(at(n,[[2,2],[6,3],[10,4],[14,5],[18,6]]))+' ativos · sintonia '+at(n,[[1,3],[10,4],[14,5],[18,6]])});if(n>=7)R.push({id:'lampejo',n:'Lampejo de Genialidade',max:Math.max(1,m.int),rest:'longo',info:'+'+Math.max(1,m.int)+' no teste'});if(n>=11)R.push({id:'armazenar',n:'Item de Armazenar Magia',max:Math.max(2,2*m.int),rest:'longo'});if(n>=20)R.push({id:'almaart',n:'Alma do Artifício',max:0,info:'+1 nas salvaguardas por item sintonizado'})}
  if(n=L('cozinheiro')){const ck=(f.classes.find(x=>x.c==='cozinheiro')||{}).sk||'',cm=Math.max(1,m.con),dc=8+pb+m.con;R.push({id:'petiscos',n:'Petiscos',max:cm+(n>=7?cm:0),rest:n>=11?'curto':'curto',pool:true,info:'CD '+dc+(n>=7?' · inclui Aceitando Pedidos':'')});if(n>=5)R.push({id:'rotunda',n:'Reflexão Rotunda',max:0,info:'reação · DES CD '+dc});if(n>=15)R.push({id:'almacomida',n:'Alma da Comida',max:1,rest:'longo'});if(n>=6&&ck.endsWith('_sargento'))R.push({id:'arroto',n:'Arroto Sonoro',max:cm,rest:'longo',info:'SAB CD '+dc});if(n>=10&&ck.endsWith('_sous'))R.push({id:'suorar',n:'Suor Aromático',max:1,rest:'longo',info:'cura '+n});if(n>=14&&ck.endsWith('_sous'))R.push({id:'banquete',n:'Refeição Magnífica',max:1,rest:'longo'});if(n>=14&&ck.endsWith('_mestrecuca'))R.push({id:'nocivo',n:'Ataque Nocivo',max:1,rest:'curto'});if(n>=10&&ck.endsWith('_mestrecuca'))R.push({id:'fedor',n:'Fedor Horroroso',max:0,roll:'1d4',info:'subtrai das salvaguardas hostis a 3 m'});if(n>=6&&ck.endsWith('_amassador')){const d=at(n,[[6,2],[7,3],[9,4],[13,5],[17,6],[20,7]]);R.push({id:'cortefresco',n:'Corte Fresco',max:cm,rest:'longo',roll:d+'d6',info:'cura aliado / ácido em inimigo (CON '+dc+')'})}if(n>=14&&ck.endsWith('_amassador'))R.push({id:'observancia',n:'Observância Vital',max:cm,rest:'longo'});if(n>=18)R.push({id:'lendario',n:'Petisco Lendário',max:1,rest:'longo'})}
@@ -3996,6 +3997,117 @@ const qtdDe=(g,n,sk)=>{let r=0;g.qtd.forEach(([l,v])=>{if(n>=l)r=v});if(g.qtdSub
 return{G,qtdDe}})();
 
 </script>
+<script>/* academico.js */
+/* Forja de Fichas — homebrew O Acadêmico (The Scholar v4.5, /u/Charrmeleon). Resumos próprios em português. */
+window.ACAD=(()=>{
+const MED=/(^|_)medico$/,POL=/(^|_)politico$/,TAT=/(^|_)tatico$/,S=re=>({sub:re,cls:'academico'});
+const CLASSES={academico:{n:'Acadêmico',d:8,sv:['des','int'],k:3,sk:['arca','enga','hist','intu','inti','inve','medi','natu','pers','reli','sobr'],pk:'sc',
+ f:[[1,'Proficiências','Armaduras leves; armas simples, bestas de mão e espadas curtas; duas ferramentas à escolha.'],
+  [1,'Superioridade Acadêmica','Manobras (2 no 1º, +2 no 3º, 6º, 11º e 17º; ao aprender, pode trocar uma) movidas por dados de superioridade (veja Recursos). Uma manobra por ataque e cada uma 1×/turno. Voltam no descanso curto ou longo. CD = 8 + proficiência + INT.'],
+  [1,'Análise Crítica','Ação bônus: analisa uma criatura visível a 18 m por 1 min (ou até analisar outra). Ataques e dano com armas de acuidade ou à distância podem usar INT. 1×/turno, ao usar uma manobra contra o alvo analisado, soma um dado extra (d4; d6 no 5º, d8 no 9º, d10 no 15º).'],
+  [2,'Descobertas','Escolha descobertas (2 no 2º, depois 3 no 5º, 4 no 7º, 5 no 9º, 6 no 12º, 7 no 15º, 8 no 18º). Ao subir de nível, pode trocar uma.'],
+  [2,'Conselho Sábio','1 minuto aconselhando até INT criaturas a 9 m: na próxima vez (dentro de 1 h) que usarem uma perícia ou ferramenta em que você é proficiente, somam a proficiência (ou dobram se já forem proficientes). 1×/descanso curto (2× no 13º).'],
+  [3,'Especialização','Dobra a proficiência em duas perícias ou ferramentas; mais duas no 10º.'],
+  [3,'Busca','Médico, Político ou Tático.'],
+  [4,'Incremento no Valor de Habilidade','+2 num atributo ou +1 em dois (também no 8º, 12º, 16º e 19º).'],
+  [7,'Mente Inabalável','Proficiência em salvaguardas de SAB.'],
+  [14,'Defesas Calculadas','Soma o modificador de INT às salvaguardas contra efeitos que você consiga ver.'],
+  [18,'Execução Relâmpago','Uma reação extra por rodada (só uma por gatilho).'],
+  [20,'Gênio Sem Limites','+4 em INT, com o máximo subindo para 24 (aplicado ao subir de nível). Pode usar manobras sem gastar dado, rolando 1d6 no lugar.']],
+ sub:{
+  medico:{n:'Médico',f:[[3,'Proficiências Bônus','Medicina, Natureza e suprimentos de alquimista.'],[3,'Praticante da Medicina','Manobras de Médico liberadas na lista de manobras.'],[6,'Cirurgião de Campo','Ao curar ou dar PV temporários com dados de superioridade, pode gastar até dois dados; se o alvo for o da Análise Crítica, rola o dado da análise duas vezes.'],[11,'Ressuscitar','Ação: traz de volta com 1 PV uma criatura que você toque e que morreu desde o fim do seu último turno (uma vez por criatura até ela descansar). Ação bônus: estabiliza quem está a 0 PV.'],[17,'Panaceia','10 min e 100 po em ervas: um frasco que dura 24 h. Quem bebe (ação) reduz 1 de exaustão ou encerra petrificação, maldição, um efeito mágico, redução de atributo ou de PV máximos. 1×/descanso curto.']],
+   rs:[{n:'Panaceia',max:1,rest:'curto',nv:17}]},
+  politico:{n:'Político',f:[[3,'Língua de Prata','Soma metade da proficiência em testes de perícias de CAR sem proficiência; aprende um idioma.'],[3,'Diplomata Erudito','Manobras de Político liberadas na lista de manobras.'],[6,'Força da Personalidade','Ação: sugere um curso de ação razoável a uma criatura que entenda você (SAB contra sua CD; imunes a enfeitiçado ignoram). Dura até 24 h ou até a tarefa acabar; dano seu ou de aliados encerra. 1×/descanso curto.'],[11,'Presença Sedutora','Humanoides a 9 m têm desvantagem nas salvaguardas contra seus efeitos de enfeitiçar e amedrontar.'],[17,'Chamado à Vitória','Ação: entrega quantos dados de superioridade quiser a criaturas a 18 m (um por criatura). Em 1 min, cada uma soma o dado a um teste, ataque ou salvaguarda, mesmo depois de rolar o d20.']],
+   rs:[{n:'Força da Personalidade',max:1,rest:'curto',nv:6}]},
+  tatico:{n:'Tático',f:[[3,'Proficiências Bônus','Armas marciais, armaduras médias e escudos.'],[3,'Maestria Tática','Manobras de Tático liberadas na lista de manobras, e uma manobra extra.'],[6,'Avaliação de Combate','Em combate, ação: recupera um dado de superioridade gasto. 1×/descanso curto.'],[11,'Análise Múltipla','A Análise Crítica pode marcar dois alvos ao mesmo tempo.'],[17,'Ataque Total','Ação: até INT aliados a 18 m usam a reação para um ataque com arma contra alvos que você escolher. 1×/descanso curto.']],
+   rs:[{n:'Avaliação de Combate',max:1,rest:'curto',nv:6},{n:'Ataque Total',max:1,rest:'curto',nv:17}]}}}};
+/* manobras: [chave, nome, nível, resumo, fx] */
+const MAN=[
+ ['socorro','Prestar Socorro',1,'Ação: uma criatura que você toque recupera o dado + INT em PV.'],
+ ['avaliar','Avaliar a Situação',1,'Ação bônus: teste de Percepção (SAB) ou Investigação (INT) somando o dado.'],
+ ['deliberado','Movimento Deliberado',1,'Desengajar como ação bônus e ignora terreno difícil não mágico até o fim do turno.'],
+ ['distrair','Golpe Distrativo',1,'Ao acertar com arma: soma o dado ao dano, e o próximo ataque de outra criatura contra o alvo antes do seu turno tem vantagem.'],
+ ['esquiva','Passos Evasivos',1,'Ao se mover: soma o dado à CA até parar de se mover.'],
+ ['fraqueza','Explorar Fraqueza',1,'Ao acertar com arma: dano extra igual ao dado, que não pode ser reduzido.'],
+ ['medida','Ação Medida',1,'Reação num teste resistido: soma o dado (antes ou depois de rolar).'],
+ ['frente','Um Passo à Frente',1,'Reação ao rolar iniciativa: soma o dado.'],
+ ['defesa','Defesa Racional',1,'Reação numa salvaguarda contra efeito que você veja: soma o dado (antes ou depois de rolar).'],
+ ['atordoar','Golpe Atordoante (Médico)',3,'Ao acertar corpo a corpo: soma o dado ao dano; CON ou fica atordoado até o fim do próximo turno dele.',S(MED)],
+ ['dor','Amortecer a Dor (Médico)',3,'Ação: criatura que você toque ganha PV temporários = dado + INT por 1 min.',S(MED)],
+ ['jarrete','Cortar o Jarrete (Médico)',3,'Ao acertar com arma: soma o dado ao dano e o alvo perde 3 m de deslocamento até o fim do próximo turno dele.',S(MED)],
+ ['lacerar','Lacerar (Médico)',3,'Ao acertar corpo a corpo: soma o dado ao dano; CON ou sofre 1d4 necrótico no fim de cada turno por 1 min (até alguém usar a ação para estancar).',S(MED)],
+ ['neuro','Neurobloqueio (Médico)',3,'Ao acertar corpo a corpo: soma o dado ao dano e o alvo não recupera PV até o fim do seu próximo turno.',S(MED)],
+ ['resposta','Resposta Rápida (Médico)',3,'Ao se mover: soma 5 × o dado (em pés; 1,5 m por ponto) ao deslocamento.',S(MED)],
+ ['tranquilizar','Tranquilizar (Médico)',3,'Ação: criatura a 18 m enfeitiçada ou amedrontada repete a salvaguarda com vantagem.',S(MED)],
+ ['toxinas','Remover Toxinas (Médico)',3,'Ação: criatura que você toque recupera PV igual ao dado e se livra de uma doença ou veneno.',S(MED)],
+ ['sais','Sais Aromáticos (Médico)',3,'Ação bônus: criatura que você toque recupera PV igual ao dado.',S(MED)],
+ ['armas','Chamado às Armas (Político)',3,'Se for surpreendido e não estiver incapacitado, age normalmente; no primeiro turno, ação bônus: aliados a 9 m que ainda não agiram também agem normalmente.',S(POL)],
+ ['presenca','Presença Avassaladora (Político)',3,'Ação: Persuasão ou Intimidação + dado contra Intuição de um humanoide a 18 m; se vencer, fica enfeitiçado (Persuasão) ou amedrontado (Intimidação) até o fim do seu próximo turno.',S(POL)],
+ ['carga','Avançar (Político)',3,'Ação bônus: aliados escolhidos a 9 m ganham +3 m de deslocamento e ignoram terreno difícil não mágico até o seu próximo turno.',S(POL)],
+ ['provocar','Ataque Provocador (Político)',3,'Ao acertar com arma: soma o dado ao dano; SAB ou tem desvantagem contra quem não for você até o fim do seu próximo turno.',S(POL)],
+ ['inspirar','Defesa Inspiradora (Político)',3,'Reação: um aliado a 9 m soma o dado a uma salvaguarda (antes ou depois de rolar).',S(POL)],
+ ['reunir','Reunir (Político)',3,'Ação bônus: um aliado que veja ou ouça você ganha PV temporários = dado + INT.',S(POL)],
+ ['finta','Finta Direcionada (Político)',3,'Ação bônus: escolhe uma criatura a 9 m; vantagem no próximo ataque contra ela e, se acertar, soma o dado ao dano.',S(POL)],
+ ['tirano','Golpe Tirânico (Político)',3,'Ao acertar com arma: soma o dado ao dano e dá uma ordem de uma palavra; SAB ou obedece no próximo turno (mortos-vivos, imunes a enfeitiçado, quem não entende ou ordem nociva passam).',S(POL)],
+ ['comandante','Golpe do Comandante (Tático)',3,'Na ação Atacar, troca um ataque e a ação bônus: um aliado a 18 m usa a reação para atacar e soma o dado ao dano.',S(TAT)],
+ ['desarmar','Ataque Desarmante (Tático)',3,'Ao acertar com arma: soma o dado ao dano; FOR ou solta um objeto que segura.',S(TAT)],
+ ['estocada','Ataque com Estocada (Tático)',3,'Num ataque corpo a corpo no seu turno: +1,5 m de alcance; se acertar, soma o dado ao dano.',S(TAT)],
+ ['manobrar','Ataque de Manobra (Tático)',3,'Ao acertar com arma: soma o dado ao dano; um aliado usa a reação para andar metade do deslocamento sem provocar ataque de oportunidade do alvo.',S(TAT)],
+ ['empurrar','Ataque Empurrando (Tático)',3,'Ao acertar com arma: soma o dado ao dano; alvo Grande ou menor faz FOR ou é empurrado até 4,5 m.',S(TAT)],
+ ['riposte','Contra-ataque (Tático)',3,'Reação quando erram você corpo a corpo: um ataque corpo a corpo; se acertar, soma o dado ao dano.',S(TAT)],
+ ['aparar','Aparar do Acadêmico (Tático)',3,'Reação ao sofrer dano de ataque com arma: reduz o dano em dado + INT.',S(TAT)],
+ ['varrer','Ataque Varredor (Tático)',3,'Ao acertar corpo a corpo: outra criatura a 1,5 m do alvo e ao seu alcance sofre dano igual ao dado, se o ataque também a acertaria.',S(TAT)],
+ ['mirado','Ataque Mirado (Tático)',3,'Soma o dado a uma jogada de ataque com arma (antes ou depois de rolar).',S(TAT)],
+ ['derrubar','Ataque Derrubador (Tático)',3,'Ao acertar com arma: soma o dado ao dano; alvo Grande ou menor faz FOR ou cai.',S(TAT)]];
+const N=t=>({nota:t}),SN=(re,t)=>({...S(re),nota:t});
+const DESC=[
+ ['adaptavel','Adaptável',7,'Quando o alvo da Análise Crítica cai a 0 PV, reação para analisar outra criatura ao alcance.'],
+ ['arcano','Amador Arcano',2,'Uma magia de 1º círculo da lista do mago, conjurada sem espaço 1×/descanso longo, com INT.',{rs:{n:'Amador Arcano',max:1,rest:'longo'}}],
+ ['traicao','Punhalada (Político)',15,'Acertar criatura enfeitiçada ou amedrontada por você é crítico; não repete na mesma criatura até descansar.',S(POL)],
+ ['fintacar','Finta Charmosa (Político)',12,'Soma CAR aos ataques corpo a corpo contra humanoides a 1,5 m.',S(POL)],
+ ['improviso','Aplicações Engenhosas',2,'Proficiência em armas improvisadas, que causam 1d6.'],
+ ['logica','Lógica Fria (Político)',2,'Intimidação pode usar INT no lugar de CAR (troque o atributo em ⚙ Atributos das perícias).',S(POL)],
+ ['contingencia','Plano de Contingência (Tático)',9,'Quando o alvo analisado faz um crítico em você, gaste um dado para virar acerto normal. 1×/descanso longo.',{...S(TAT),rs:{n:'Plano de Contingência',max:1,rest:'longo'}}],
+ ['resistencia','Resistência Desenvolvida',9,'Resistência a veneno e vantagem nas salvaguardas contra veneno.'],
+ ['olhos','Olhos Perspicazes',5,'Vantagem nas salvaguardas contra ilusões e nos testes de INT para percebê-las.'],
+ ['dominar','Presença Dominante (Político)',15,'Ação: humanoide enfeitiçado ou amedrontado por você faz SAB ou age como você mandar até o fim do seu próximo turno (reações dele custam a sua). 1×/descanso longo.',{...S(POL),rs:{n:'Presença Dominante',max:1,rest:'longo'}}],
+ ['masmorreiro','Masmorreiro',2,'Vantagem em Percepção e Investigação para achar portas secretas e armadilhas.'],
+ ['explorador','Explorador',2,'Sobrevivência pode usar INT no lugar de SAB (troque o atributo em ⚙ Atributos das perícias).'],
+ ['ataqueextra','Ataque Extra (Tático)',5,'Ataca duas vezes com a ação Atacar.',S(TAT)],
+ ['estilo','Estilo de Luta (Tático)',2,'Um estilo de luta do guerreiro.',S(TAT)],
+ ['mente','Mente Endurecida',15,'Resistência a dano psíquico.'],
+ ['estudo','Estudo Contínuo',2,'Proficiência em duas perícias ou ferramentas (pode escolher de novo; marque as perícias na ficha).'],
+ ['conselho','Conselho Duradouro',7,'Quem recebe o Conselho Sábio mantém o benefício por toda a hora.'],
+ ['linguista','Linguista',2,'Aprende dois idiomas (pode escolher de novo).'],
+ ['mestre','Conselho de Mestre',15,'No primeiro teste com o Conselho Sábio, quem recebeu soma +10.'],
+ ['genio','Gênio da Medicina (Médico)',2,'Medicina pode usar INT no lugar de SAB (troque o atributo em ⚙ Atributos das perícias).',S(MED)],
+ ['legista','Legista (Médico)',2,'Usa a Análise Crítica num corpo morto há até 7 dias para descobrir a causa da morte (a critério do mestre).',S(MED)],
+ ['perfeita','Manobra Perfeita',15,'Ao rolar um dado de superioridade, fica com o valor máximo (um dado). 1×/descanso curto.',{rs:{n:'Manobra Perfeita',max:1,rest:'curto'}}],
+ ['condicionamento','Condicionamento Físico',2,'+1 PV máximo por nível de acadêmico (aplicado automaticamente).'],
+ ['rapida','Análise Rápida',7,'Ao rolar iniciativa sem estar surpreso, reação para usar a Análise Crítica.'],
+ ['fontes','Fontes Confiáveis',12,'Em Arcanismo, História, Natureza e Religião com proficiência, 9 ou menos no d20 vira 10.'],
+ ['palavras','Palavras Confiáveis (Político)',12,'Em Enganação, Intuição, Intimidação e Persuasão com proficiência, 9 ou menos no d20 vira 10.',S(POL)],
+ ['resoluto','Resoluto',9,'Vantagem nas salvaguardas contra enfeitiçar e amedrontar.'],
+ ['vigilancia','Vigilância Racional',2,'Soma INT à iniciativa (ponha o bônus na iniciativa da ficha).'],
+ ['implacavel','Execução Implacável',9,'Ao gastar dados de superioridade, pode gastar um a mais e somar o resultado.'],
+ ['razao','Raciocínio Sólido (Político)',2,'Persuasão pode usar INT no lugar de CAR (troque o atributo em ⚙ Atributos das perícias).',S(POL)],
+ ['cirurgica','Precisão Cirúrgica (Médico)',5,'Ao acertar com arma, soma INT ao dano.',S(MED)],
+ ['recuo','Recuo Tático (Tático)',2,'Na ação Disparada, ataques de oportunidade contra você têm desvantagem.',S(TAT)],
+ ['focada','Análise Focada',2,'Ataques contra o alvo da sua Análise Crítica não sofrem desvantagem.'],
+ ['feridos','Cuidar dos Feridos (Médico)',5,'No descanso curto, você e aliados que você toque e gastem dados de vida recuperam um dado de superioridade a mais em PV.',S(MED)],
+ ['teorico','Conselho Teórico',12,'O Conselho Sábio pode ser numa perícia sem proficiência; quem recebe soma metade da proficiência.'],
+ ['ferocidade','Ferocidade do Tirano (Político)',2,'Vantagem nos ataques contra quem está enfeitiçado ou amedrontado por você.',S(POL)],
+ ['semarmadura','Defesa sem Armadura',2,'Sem armadura e sem escudo, CA = 10 + DES + INT.'],
+ ['universal','Linguagem Universal',2,'Comunica ideias simples por gestos com qualquer criatura de INT 6 ou mais.']];
+const G=[
+ {id:'manAcad',n:'Manobras do Acadêmico',cls:'academico',v:'*',qtd:[[1,2],[3,4],[6,6],[11,8],[17,10]],qtdSub:{re:TAT,lv:3},dica:'Gastam um dado de superioridade (veja Recursos). As manobras da sua busca aparecem a partir do 3º nível.',o:MAN},
+ {id:'descAcad',n:'Descobertas',cls:'academico',v:'*',qtd:[[2,2],[5,3],[7,4],[9,5],[12,6],[15,7],[18,8]],dica:'O nível mínimo e a busca exigida aparecem em cada uma.',o:DESC}];
+/* dados de superioridade por nível */
+const QTD=[3,3,4,4,5,5,6,6,7,7,7,7,8,8,8,8,9,9,9,9];
+const dado=n=>n>=15?12:n>=9?10:n>=5?8:6,analise=n=>n>=15?10:n>=9?8:n>=5?6:4;
+return{CLASSES,G,QTD,dado,analise}})();
+if(window.ESC)window.ESC.G.push(...window.ACAD.G);
+</script>
 <script>/* conteudo.js */
 /* Forja de Fichas — conteúdo de mais livros (2014 e 2024). Regras resumidas com texto próprio.
    SUB: {id do pacote:{v:'14'|'24'|'*', sub:{classe:{chave:{n,f,rs,mag,fx}}}}} · v '14' só em fichas 2014 · '24' só em 2024 · '*' nas duas (níveis no formato 2014) */
@@ -5116,7 +5228,7 @@ const FER=[['ladrao','Ferramentas de ladrão','des','Outras'],['disfarce','Kit d
  ['vterrestre','Veículos terrestres','sab','Veículos'],['vaquatico','Veículos aquáticos','sab','Veículos']];
 const FN=Object.fromEntries(FER.map(x=>[x[0],x]));
 /* Ferramentas e idiomas que a classe dá ou deixa escolher na criação */
-const CLS={ladino:{fixo:['ladrao'],idi:['Gíria de Ladrão'],idiQ:1},druida:{fixo:['herbalismo'],idi:['Druídico']},artifice:{fixo:['ladrao','funileiro'],q:1,de:'Artesão'},bardo:{q:3,de:'Instrumentos'},monge:{q:1,de:'Artesão|Instrumentos'},cozinheiro:{fixo:['cozinheiro']},patrulheiro:{}};
+const CLS={ladino:{fixo:['ladrao'],idi:['Gíria de Ladrão'],idiQ:1},druida:{fixo:['herbalismo'],idi:['Druídico']},artifice:{fixo:['ladrao','funileiro'],q:1,de:'Artesão'},bardo:{q:3,de:'Instrumentos'},monge:{q:1,de:'Artesão|Instrumentos'},cozinheiro:{fixo:['cozinheiro']},academico:{q:2,de:'Artesão|Instrumentos|Jogos|Kits|Outras|Veículos'},patrulheiro:{}};
 /* Maestria em armas (2024): [nome da arma, propriedade] */
 const MPROP={trespassar:['Trespassar','Ao acertar, faz um segundo ataque contra outra criatura a 1,5 m do alvo e ao seu alcance; esse dano não soma o modificador (1×/turno).'],raspao:['Raspão','Ao errar, causa dano igual ao modificador de atributo usado.'],talho:['Talho','O ataque extra da arma leve faz parte da ação de Ataque, não da ação bônus (1×/turno).'],empurrao:['Empurrão','Ao acertar, empurra o alvo Grande ou menor até 3 m.'],enfraquecer:['Enfraquecer','Ao acertar, o alvo tem desvantagem no próximo ataque antes do seu próximo turno.'],lentidao:['Lentidão','Ao acertar e causar dano, reduz o deslocamento do alvo em 3 m até seu próximo turno.'],derrubar:['Derrubar','Ao acertar, o alvo faz CON (CD 8 + mod + PB) ou cai.'],afligir:['Afligir','Ao acertar e causar dano, você tem vantagem no próximo ataque contra o alvo antes do fim do seu próximo turno.']};
 const MAEST={'Adaga':'talho','Azagaia':'lentidao','Bordão':'derrubar','Clava':'lentidao','Clava grande':'empurrao','Foice curta':'talho','Lança':'enfraquecer','Maça':'enfraquecer','Machadinha':'afligir','Martelo leve':'talho','Dardo':'afligir','Besta leve':'lentidao','Arco curto':'afligir','Funda':'lentidao',
@@ -6315,7 +6427,7 @@ const PREP={bardo:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],cleri
 const CANT={bardo:2,clerigo:3,druida:2,feiticeiro:4,bruxo:2,mago:3};
 const SVN={FOR:'for',DES:'des',CON:'con',INT:'int',SAB:'sab',CAR:'car'};
 /* ---- pacotes de conteúdo ---- */
-const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Unearthed Arcana',uat14:'Unearthed Arcana',psa:'Plane Shift: Amonkhet',psa14:'Plane Shift: Amonkhet',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft',as24:'Livro das Fomes de Astarion',lw24:'Lorwyn: Primeira Luz',pl24:'Project Lamordia',tdr:'Tal\'Dorei Renascida (homebrew)',tdr14:'Tal\'Dorei Renascida (homebrew)',exe:'Explorando Eberron (homebrew)',exe14:'Explorando Eberron (homebrew)',fan:'Runeterra e DMs Guild (homebrew)',fan14:'Runeterra e DMs Guild (homebrew)'};
+const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',sc:'Acadêmico (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',sc14:'Acadêmico (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Unearthed Arcana',uat14:'Unearthed Arcana',psa:'Plane Shift: Amonkhet',psa14:'Plane Shift: Amonkhet',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft',as24:'Livro das Fomes de Astarion',lw24:'Lorwyn: Primeira Luz',pl24:'Project Lamordia',tdr:'Tal\'Dorei Renascida (homebrew)',tdr14:'Tal\'Dorei Renascida (homebrew)',exe:'Explorando Eberron (homebrew)',exe14:'Explorando Eberron (homebrew)',fan:'Runeterra e DMs Guild (homebrew)',fan14:'Runeterra e DMs Guild (homebrew)'};
 /* oficial, teste (Unearthed Arcana) ou homebrew: tudo que não estiver nas duas primeiras listas é homebrew */
 const OF24=['fr24','ef24','rv24','au24','dd24','ww24','as24','lw24','pl24'],OF14=['xge','tce','vgm','mtf','ee','scag','vrgr','ftd','bgg','egw','ebr','ggr','mot','wbw','scc','sjr','dlq','psc','bmt','aci','avu','avt','dmo'],UAP=['mi','uat','psa'];
 const SELO={of:['Oficial','Publicado pela Wizards of the Coast'],ua:['Teste (UA)','Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],hb:['Homebrew','Conteúdo de fãs ou de terceiros. Confirme com o mestre']};
@@ -6394,7 +6506,7 @@ const espMag=(f,m,c)=>{const d=MG.porNome[m.n.toLowerCase()];if(!d)return null;c
 const spOf=o=>SPT(o)[o.especie]||{n:'?',m:9},bgOf=o=>o.bg==='custom'?bgCus(o):BGT(o)[o.bg]||{n:'?',sk:[]};
 function bgCus(o){const c=o.bgc||{};return{n:String(c.n||'').trim()||'Antecedente personalizado',a:Array.isArray(c.a)&&c.a.length===3?c.a:['for','des','con'],sk:Array.isArray(c.sk)?c.sk:[],t:'',cus:true}}
 const optsBg=(o,sel)=>optsSelo(Object.entries(BGT(o)).filter(([k,v])=>spOk(o,v)||k===sel),sel,o)+`<option value="custom"${sel==='custom'?' selected':''}>✎ Personalizado</option>`;
-const OPC=[...OF24,...OF14,'uat','psa','crm','tdr','exe','fan','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','br','mc','yan']; // pacotes opcionais no sistema 2024
+const OPC=[...OF24,...OF14,'uat','psa','crm','tdr','exe','fan','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','sc','br','mc','yan']; // pacotes opcionais no sistema 2024
 function loadPack(P){if(!P)return;const ad=P.nativo2024?(l=>l):(l=>l<3?3:l);
  for(const cl in P.sub){R.SUB[cl]=R.SUB[cl]||{};for(const k in P.sub[cl]){const s=P.sub[cl][k];
   const fx=s.fx?JSON.parse(JSON.stringify(s.fx)):null;if(fx)for(const q in fx)if(Array.isArray(fx[q]))fx[q][0]=ad(fx[q][0]);
@@ -6500,7 +6612,7 @@ MG.add(LV.MAG);
  loadPack({id:'ar',sub:L5.SUB});loadPack(window.LIVROS6);loadPack({...window.LIVROS6,id:'na14',nativo2024:true});loadPack({id:'ar14',nativo2024:true,sub:L5.SUB});
  for(const k in L5.POC)TL.I['m_pm_'+k]={...L5.POC[k],cat:'Mágico',pk:'pm',fx:null,cargas:0}}
 {const L2=window.LIVROS2;
- const L3=window.LIVROS3,CLS2={...L2.CLASSES,...L3.CLASSES,...window.LIVROS4.CLASSES,...window.LIVROS7.CLASSES,...window.LIVROS8.CLASSES,...window.EPICO.CLASSES,...window.COZ.CLASSES,...window.ARTIF.CLASSES};
+ const L3=window.LIVROS3,CLS2={...L2.CLASSES,...L3.CLASSES,...window.LIVROS4.CLASSES,...window.LIVROS7.CLASSES,...window.LIVROS8.CLASSES,...window.EPICO.CLASSES,...window.COZ.CLASSES,...window.ACAD.CLASSES,...window.ARTIF.CLASSES};
  for(const k in CLS2){const c=CLS2[k];CL[k]={n:c.n,d:c.d,sv:c.sv,k:c.k,sk:c.sk,pk:c.pk,cast:c.cast,ca:c.ca,listaMag:c.listaMag,psi:c.psi,manobras:c.manobras,prest:c.prest,max:c.max};P14.SUBNV[k]=(window.SUBNV_X||{})[k]||3;R.FEAT[k]=c.f;P14.FEAT[k]=c.f;
   if(c.sub){loadPack({id:c.pk,nativo2024:true,sub:{[k]:c.sub}});loadPack({id:c.pk+'14',nativo2024:true,sub:{[k]:c.sub}})}}
  MG.add(L3.MAG);L3.MAG.forEach(x=>{const s=MG.porNome[x[0].toLowerCase()];if(s)s.cl=['ninja']});
@@ -6645,7 +6757,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.22-f';let lgModo='entrar';
+const APP_VER='2026.12.22-g';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -6882,6 +6994,7 @@ function calc(f){
  // PV
  let pv=0;if(f.gest&&f.classes.length>1)for(let j=0;j<lvl;j++){const d=Math.max(...f.classes.filter(x=>+x.n>j).map(x=>CL[x.c].d));pv+=Math.max(1,(j?d/2+1:d)+m.con)}else f.classes.forEach((c,i)=>{const d=CL[c.c].d;for(let j=0;j<(+c.n||0);j++)pv+=Math.max(1,(i===0&&j===0?d:d/2+1)+m.con)});
  pv+=lvl*((feRemEsp(f).some(n=>/^robustez/i.test(n))?0:sp.pv||0)+ft.pvNivel)+ft.pv+(+f.pv.bonus||0);
+ {const ac=f.classes.find(x=>x.c==='academico');if(ac&&((f.esc||{}).descAcad||[]).includes('condicionamento'))pv+=+ac.n;}
  {const cz=f.classes.find(x=>x.c==='cozinheiro');if(cz&&+cz.n>=3&&(cz.sk||'').endsWith('_sargento'))pv+=+cz.n;}
  f.classes.forEach(cl=>{const s=R.subDe(cl);if(s&&s.fx&&fxSub(cl,s).pv&&+cl.n>=(Array.isArray(s.fx.pv)?s.fx.pv[0]:3))pv+=+cl.n});
  // crítico
@@ -10077,7 +10190,8 @@ function perGanhos(sis,c,n,sk,primeira){const g=[],v14=sis==='2014',e=(q,of,src)
  if(c==='patrulheiro'&&!v14&&n===2)e(1,null,'Patrulheiro 2º: Explorador Hábil');
  if(c==='patrulheiro'&&!v14&&n===9)e(2,null,'Patrulheiro 9º: Especialização');
  if(c==='mago'&&!v14&&n===2)e(1,['arca','hist','inve','medi','natu','reli'],'Mago 2º: Erudito');
- if(c==='cozinheiro'&&(n===2||n===9)){e(2,null,'Cozinheiro '+n+'º: Especialização');g[g.length-1].tools=['cozinheiro']}
+ if(c==='academico'&&(n===3||n===10))e(2,null,'Acadêmico '+n+'º: Especialização');
+  if(c==='cozinheiro'&&(n===2||n===9)){e(2,null,'Cozinheiro '+n+'º: Especialização');g[g.length-1].tools=['cozinheiro']}
  if(c==='bardo'&&/(^|_)conhecimento$/.test(sk)&&n===3)pr(3,null,'Colégio do Conhecimento: Proficiências Bônus');
  if(c==='clerigo'&&/^phb14_conhecimento$/.test(sk)&&n===1)pr(2,SABER,'Domínio do Conhecimento: Bênçãos do Conhecimento (proficiência e especialização)','profexp');
  if(!primeira&&n===1){if(c==='bardo')pr(1,null,'Multiclasse em Bardo: 1 perícia');if(c==='patrulheiro')pr(1,CL.patrulheiro.sk,'Multiclasse em Patrulheiro: 1 perícia');if(c==='ladino')pr(1,CL.ladino.sk,'Multiclasse em Ladino: 1 perícia')}
@@ -10135,11 +10249,11 @@ function bgEqHTML(d){const B=PROFS.bgx(d.sis,d.bg),m=d.bgEq||'pac',bn=bgOf(d).n,
  const it=(B.it||[]).map(x=>typeof x==='string'?(TL.I[x]||{}).n:x[0]+(x[1]>1?' ×'+x[1]:'')).filter(Boolean),fer=[...(B.fixo||[]).filter(k=>!/^v/.test(k)).map(k=>PROFS.FN[k][1]),...(d.ferB||[]).map(k=>PROFS.FN[k][1])];
  return`<label style="margin-top:18px">Equipamento do antecedente (${esc(bn)})</label><div class="seg" style="max-width:560px;margin-bottom:10px"><button data-a="wset" data-k="bgEq" data-v="pac" class="${m==='pac'?'on':''}">Pacote do antecedente</button><button data-a="wset" data-k="bgEq" data-v="ouro" class="${m==='ouro'?'on':''}">Só ${ouro} po</button></div>
  ${m==='pac'?`<div class="info">${esc([...(B.armas||[]),...fer,...it].join(', '))} · <b>${B.po} po</b></div>`:`<div class="info">Você recebe <b>${ouro} po</b> no lugar dos itens do antecedente. As proficiências do antecedente continuam valendo.</div>`}`}
-function asiSlots(d){const out=[];[{c:d.classe,n:mainLv(d)},...(d.mc||[]).map(x=>({c:x.c,n:+x.n}))].forEach(({c,n})=>{if(!c||!CL[c])return;for(let l=1;l<=n;l++){if(R.asiEm(c,l,d.sis))out.push({c,l,ep:false});else if(l===19&&d.sis!=='2014'&&c!=='cozinheiro'&&!CL[c].prest)out.push({c,l,ep:true})}});
+function asiSlots(d){const out=[];[{c:d.classe,n:mainLv(d)},...(d.mc||[]).map(x=>({c:x.c,n:+x.n}))].forEach(({c,n})=>{if(!c||!CL[c])return;for(let l=1;l<=n;l++){if(R.asiEm(c,l,d.sis))out.push({c,l,ep:false});else if(l===19&&d.sis!=='2014'&&c!=='cozinheiro'&&c!=='academico'&&!CL[c].prest)out.push({c,l,ep:true})}});
  d.asis=d.asis||[];while(d.asis.length<out.length)d.asis.push({t:'2',a1:'',a2:'',k:'',fa:''});d.asis.length=out.length;return out}
 function asiAplicar(d,o){const sl=asiSlots(d);sl.forEach((x,i)=>{const e=d.asis[i];if(x.ep||e.t==='tal'){if(e.k&&TL.T[e.k]){const T=TL.T[e.k],as=T.a==='todos'?A:T.a||[];const fa=as.includes(e.fa)?e.fa:as[0];if(fa){const cap=T.cat==='epica'?30:20;o[fa]=Math.min(cap,o[fa]+1)}}}
   else if(e.t==='2'&&e.a1)o[e.a1]=Math.min(20,o[e.a1]+2);else if(e.t==='11'){if(e.a1)o[e.a1]=Math.min(20,o[e.a1]+1);if(e.a2&&e.a2!==e.a1)o[e.a2]=Math.min(20,o[e.a2]+1)}});
- [{c:d.classe,n:mainLv(d)},...(d.mc||[]).map(x=>({c:x.c,n:+x.n}))].forEach(({c,n})=>{if(n>=20&&c==='barbaro'){const cap=d.sis==='2014'?24:25;o.for=Math.min(cap,o.for+4);o.con=Math.min(cap,o.con+4)}if(n>=20&&c==='monge'&&d.sis!=='2014'){o.des=Math.min(25,o.des+4);o.sab=Math.min(25,o.sab+4)}});return o}
+ [{c:d.classe,n:mainLv(d)},...(d.mc||[]).map(x=>({c:x.c,n:+x.n}))].forEach(({c,n})=>{if(n>=20&&c==='barbaro'){const cap=d.sis==='2014'?24:25;o.for=Math.min(cap,o.for+4);o.con=Math.min(cap,o.con+4)}if(n>=20&&c==='monge'&&d.sis!=='2014'){o.des=Math.min(25,o.des+4);o.sab=Math.min(25,o.sab+4)}if(n>=20&&c==='academico')o.int=Math.min(24,o.int+4);});return o}
 function asiHTML(d){const sl=asiSlots(d);if(!sl.length)return'';const pre=finalAttr(d);
  const feats=(ep)=>Object.entries(TL.T).filter(([k,t])=>(d.sis==='2014'?okPk(d,t)||t.pk==='hb':okPk(d,t,true))&&(ep?t.cat==='epica':['geral','origem','estilo','racial'].includes(t.cat))).sort((a,b)=>a[1].n.localeCompare(b[1].n));
  const opA=(sel,dis)=>`<option value="">— atributo —</option>`+A.map(a=>`<option value="${a}"${sel===a?' selected':''}${dis===a?' disabled':''}>${AN[a]} (${pre[a]})</option>`).join('');
@@ -10150,7 +10264,7 @@ function asiHTML(d){const sl=asiSlots(d);if(!sl.length)return'';const pre=finalA
   ${!x.ep&&e.t==='11'?`<div class="f2" style="margin:0"><select data-asi="${i}" data-k="a1" aria-label="Primeiro +1">${opA(e.a1,e.a2)}</select><select data-asi="${i}" data-k="a2" aria-label="Segundo +1">${opA(e.a2,e.a1)}</select></div>`:''}
   ${x.ep||e.t==='tal'?`<div class="f2" style="margin:0"><select data-asi="${i}" data-k="k" aria-label="Talento"><option value="">— escolher talento —</option>${feats(x.ep).map(([k,t])=>`<option value="${k}"${e.k===k?' selected':''}>${esc(t.n+livroTag(t.pk,d))} · ${CATN[t.cat]}${t.a?' · +1':''}${seloDe(t.pk)==='of'?'':' · '+SELO[seloDe(t.pk)][0]}</option>`).join('')}</select>${as.length?`<select data-asi="${i}" data-k="fa" aria-label="Atributo do talento">${as.map(a=>`<option value="${a}"${e.fa===a?' selected':''}>+1 ${AN[a]}</option>`).join('')}</select>`:''}</div>${T&&T.r?`<p class="mute" style="font-size:13px;margin:6px 0 0">${esc(T.r)}</p>`:''}`:''}</div>`}).join('')}
  <p class="mute" style="font-size:13px;margin:6px 0 0">Escolhas extras de alguns talentos (perícias, magias) podem ser ajustadas depois na aba Características.</p></div>`}
-const MC_REQ={barbaro:['for'],bardo:['car'],bruxo:['car'],clerigo:['sab'],druida:['sab'],feiticeiro:['car'],guerreiro:['for|des'],ladino:['des'],mago:['int'],monge:['des','sab'],paladino:['for','car'],patrulheiro:['des','sab'],artifice:['int'],cacador:['for|des','sab'],cozinheiro:['con']};
+const MC_REQ={barbaro:['for'],bardo:['car'],bruxo:['car'],clerigo:['sab'],druida:['sab'],feiticeiro:['car'],guerreiro:['for|des'],ladino:['des'],mago:['int'],monge:['des','sab'],paladino:['for','car'],patrulheiro:['des','sab'],artifice:['int'],cacador:['for|des','sab'],cozinheiro:['con'],academico:['int']};
 function mcReqFalta(d){const fa=finalAttr(d),out=[];[d.classe,...(d.mc||[]).map(x=>x.c)].forEach(c=>{(MC_REQ[c]||[]).forEach(r=>{const ok=r.split('|').some(a=>fa[a]>=13);if(!ok)out.push(CL[c].n+' (13 em '+r.split('|').map(a=>AN[a]).join(' ou ')+')')})});return out}
 function mcHTMLwz(d){if(+d.nivel<2){d.mc=[];return''}d.mc=d.mc||[];while(d.mc.length&&mcSoma(d)>+d.nivel-1){const l=d.mc[d.mc.length-1];if(+l.n>1)l.n--;else d.mc.pop()}const ml=mainLv(d),livre=+d.nivel-1-mcSoma(d);
  return`<div class="card" style="margin-top:14px"><h3>Multiclasse <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">nível total ${d.nivel}</span></h3>
@@ -10499,7 +10613,7 @@ function aplicaLu(){
  if(!pick&&f.sis!=='2014'&&R.doNivel(cls,nv,(f.classes.find(x=>x.c===cls)||{}).sk,f.sis).some(t=>t.n==='Estilo de Luta'))pick=['estilo'];
  if(R.asiEm(cls,nv,f.sis)){if(lu.asi==='2')add(lu.a1,2,20);else if(lu.asi==='11'){add(lu.a1,1,20);add(lu.a2,1,20)}}
  if(nv===20&&cls==='barbaro'){const cap=f.sis==='2014'?24:25;add('for',4,cap);add('con',4,cap)}
- if(nv===20&&cls==='monge'&&f.sis!=='2014'){add('des',4,25);add('sab',4,25)}
+ if(nv===20&&cls==='monge'&&f.sis!=='2014'){add('des',4,25);add('sab',4,25)}if(nv===20&&cls==='academico')add('int',4,24);
  const c=calc(f);if(c.pv>old)f.pv.atual+=c.pv-old;
  {const at={};A.forEach(a=>{if(f.attr[a]!==a0[a])at[a]=f.attr[a]-a0[a]});f.nvh=[...(f.nvh||[]),{c:cls,n:nv,L:c.lvl,at,...(hbx?{hb:hbx}:{})}].slice(-40)}
  const gains=R.doNivel(cls,nv,cl.sk,f.sis).filter(t=>!t.sub).map(t=>t.n);
@@ -10761,7 +10875,7 @@ function escGrupos(f){const E=window.ESC;if(!E)return[];const v=f.sis==='2014'?'
  E.G.forEach(g=>{if(v==='24'&&g.o24)g={...g,o:g.o24};if(!(g.v==='*'||v==='*'||g.v===v))return;if(v==='*'&&g.v!=='*'&&E.G.some(h=>h!==g&&h.n===g.n&&h.cls===g.cls&&h.v==='14')&&g.v==='24')return;
   if(g.feat){if((f.tl||[]).some(t=>t.k===g.feat))out.push({g,cl:null,n:20,max:g.max||1});return}
   f.classes.forEach(cl=>{if(cl.c!==g.cls)return;if(g.sub&&!g.sub.test(cl.sk||''))return;const n=+cl.n,max=E.qtdDe(g,n,cl.sk);if(!max||(g.opc&&!g.o.some(o=>escOk(f,o))))return;out.push({g,cl,n,max})})});return out}
-function escOk(f,o){if(!o[5])return true;if(f.sis==='hb')return true;return okPk(f,{pk:o[5]},true)||okPk(f,{pk:o[5]+'14'},true)}
+function escOk(f,o){const x=o[4];if(x&&x.sub&&!f.classes.some(c=>c.c===x.cls&&x.sub.test(c.sk||'')))return false;if(!o[5])return true;if(f.sis==='hb')return true;return okPk(f,{pk:o[5]},true)||okPk(f,{pk:o[5]+'14'},true)}
 function escOpts(f){const r=[];escGrupos(f).forEach(({g,n})=>{((f.esc||{})[g.id]||[]).forEach(k=>{const o=g.o.find(x=>x[0]===k);if(o&&!(g.opc&&o[2]>n))r.push([o,g])})});return r}
 function escRes(f,c){return escOpts(f).filter(([o])=>o[4]&&o[4].rs).map(([o,g])=>{const r=o[4].rs;const art=(f.classes.find(x=>x.c==='artifice')||{}).n;return{id:'esc_'+g.id+'_'+o[0],n:r.n,max:typeof r.max==='function'?r.max(c,+(f.classes.find(x=>x.c===g.cls)||{}).n||0):g.id==='runas'&&f.classes.some(x=>x.c==='guerreiro'&&+x.n>=15)?2:r.max==='pb'?c.pb:r.max,rest:r.rest,roll:r.roll==='nivelArt'?String(art||c.lvl):r.roll==='sab8'?'1d8'+sg(c.m.sab):r.roll,info:r.roll==='nivelArt'||r.roll==='sab8'?'PV temporários':undefined}}).filter(r=>r.max!==-1)}
 function escDica(g,f,c){if(g.id==='manobras'){const d=(allRes(f,c).find(r=>r.id==='sup')||{}).info||'';return`Dado de superioridade ${d||'d8'} · CD ${8+c.pb+Math.max(c.m.for,c.m.des)}. `+g.dica}

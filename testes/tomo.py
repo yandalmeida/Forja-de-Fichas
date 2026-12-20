@@ -24,7 +24,7 @@ o.sub=Object.values(R.SUB).reduce((a,s)=>a+Object.values(s).filter(v=>okPk(tmF('
     ok('evolucao: espacos, pacto, furias e furtivo',r[1][0]==[4,3,3,3,3,2,2,1,1] and r[2][1]['lv']==5 and 'Fúria' in r[0][2] and 'Ataque Furtivo' in r[3][2] and r[0][3]==4,r)
     # capa
     ir('#tomo');ok('capa com 12 secoes',g.locator('.tmest a').count()==12 and g.locator('#v-tomo h1').inner_text()=='Tomo das Brasas');ok('atalho no topo e no inicio',g.locator('#tomoBt').count()==1 and g.locator('.atalhos a[href="#tomo"]').count()==1)
-    g.locator('.tmest a').nth(0).click();W();ok('abre a secao',g.locator('.tmli').count()==36 and E('location.hash')=='#tomo/classes')
+    g.locator('.tmest a').nth(0).click();W();ok('abre a secao',g.locator('.tmli').count()==37 and E('location.hash')=='#tomo/classes')
     # classe + subclasse
     ir('#tomo/classes/paladino');n=g.locator('.tmft').count();g.select_option('#tmsub','devocao');W();ok('classe com a subclasse junto',g.locator('.tmft').count()>n and g.locator('.tmft.sb').count()>=4 and g.locator('.tmtr button.sb').count()>=3,[n,g.locator('.tmft').count()]);g.select_option('#tmsub','');W()
     g.locator('.tmtr button').nth(4).click();W();ok('trilha leva ao nivel',g.locator('.tmft.lume').count()==1)
