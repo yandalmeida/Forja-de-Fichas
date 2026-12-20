@@ -55,7 +55,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-e** — "Bardos e clérigos de 2014 conferidos" (19/12/2026).
+- Versão publicada: **2026.12.21-f** — "Druidas de 2014 conferidos" (19/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
@@ -67,8 +67,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     - Achar a subclasse: `grep -no "[a-z_0-9]*:{n:'Colégio[^']*'" index.html` (troque pelo prefixo da classe).
       A mesma subclasse pode existir em vários pacotes (phb14.js, PACKS_SUB em livros.js, xge.js, tce.js); a de
       2014 é a sem "(2024)". No jogo, as chaves ganham o prefixo do pacote: `vrgr14_espiritos`, `xge14_sepultura`.
-    - **Classe por classe (subclasses oficiais de 2014):** Bárbaro ✅ · Bardo ✅ · Clérigo ✅ · Druida ⏭ próximo ·
-      Guerreiro · Monge · Paladino · Patrulheiro · Ladino · Feiticeiro · Bruxo · Mago · Artífice. Depois: espécies
+    - **Classe por classe (subclasses oficiais de 2014):** Bárbaro ✅ · Bardo ✅ · Clérigo ✅ · Druida ✅ ·
+      Guerreiro ⏭ próximo · Monge · Paladino · Patrulheiro · Ladino · Feiticeiro · Bruxo · Mago · Artífice. Depois: espécies
       (já feitos genasi, githyanki, githzerai, firbolg, tritão, golias).
     - Antes desta passada pelo wikidot já tinham sido revisados: características das 12 classes, opcionais de Tasha,
       manobras, escolas do mago, linhagens e magias de espécie.
@@ -81,6 +81,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-19 — Versão 2026.12.21-f: os 7 círculos de druida de 2014 conferidos; só faltavam detalhes de texto.
 - 2026-12-19 — Versão 2026.12.21-e: bardos e os 14 domínios de clérigo de 2014 conferidos no wikidot. Espíritos
   reescrito (tabela de contos, d6 do foco só no 6º, Sessão Espiritual com contador); ajustes em Glamour, Forja e Sepultura.
 - 2026-12-19 — Conferido pelo conector do Supabase que todas as migrações de `banco/` estão aplicadas.
