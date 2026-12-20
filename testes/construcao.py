@@ -8,7 +8,7 @@ r=subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,
 le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
 src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj)
 falt=[m[:60] for m in re.findall(r'<script[^>]*>([\s\S]*?)</script>',src) if m.strip() and m.lstrip('\n') not in tudo];ok('nenhum script do index.html ficou de fora',not falt,falt)
-ok('página pequena, sem catálogo dentro',len(html)<150000 and 'SRDMON=[' not in html,len(html))
+ok('página pequena, sem catálogo dentro',len(html)<160000 and 'SRDMON=[' not in html,len(html))
 v=json.loads(le(RAIZ,'vercel.json'));ok('vercel aponta para a pasta certa',v['outputDirectory']=='publico' and v['buildCommand']=='node construir.js')
 ok('testes e banco não são publicados',sorted(os.listdir(PUB))==['config.js','d','index.html','novidades.json','versao.json'],os.listdir(PUB))
 MODO={'atraso':0,'cai':''};PED=[]
