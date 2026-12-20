@@ -372,6 +372,7 @@ claude-header{display:block;position:sticky;top:0;z-index:20;background:var(--bg
 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg>
 <b>A Forja</b></a>
 <span class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></span>
+<button class="novbt" id="sisBt" data-a="sis" type="button"></button>
 <a class="novbt" id="tomoBt" href="#tomo" aria-label="Tomo das Brasas, a enciclopédia" title="Tomo das Brasas (enciclopédia)">📚</a>
 <a class="novbt" id="novBt" href="#novidades" aria-label="Novidades do site" title="Novidades">🔔</a>
 <button class="btn sm" id="contaBtn" data-a="conta" hidden>Entrar</button>
@@ -414,6 +415,25 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20risca{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
+/* ===== Cyberpunk RED: tema e tela inicial ===== */
+:root[data-sis=cpr],:root[data-sis=cpr][data-theme]{color-scheme:dark;--bg:#06070b;--panel:#0e1118;--panel2:#161b26;--ink:#e9f4ff;--mute:#9aabbf;--line:#283246;--acc:#ff3355;--accInk:#0a0a0f;--sup:#00e5ff;--gold:#f5e600;--ff:Ic,'Orbitron','Arial Black',system-ui,sans-serif}
+[data-sis=cpr] body{background-color:var(--bg);background-image:linear-gradient(rgb(0 229 255/.045) 1px,transparent 1px),linear-gradient(90deg,rgb(0 229 255/.045) 1px,transparent 1px);background-size:34px 34px}
+[data-sis=cpr] .so-dnd,:root:not([data-sis=cpr]) .so-cpr{display:none!important}
+.sisSel{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);margin:0 0 14px}
+.sisSel button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;font-weight:800;font-size:14px;color:var(--mute)}
+.sisSel button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+[data-sis=cpr] .hero h1,[data-sis=cpr] .eyebrow{text-shadow:0 0 18px rgb(255 51 85/.45)}
+[data-sis=cpr] .eyebrow{color:var(--sup);letter-spacing:.12em}
+.d10wrap{background:none;border:0;padding:0;width:min(100%,260px);justify-self:center;align-self:center;cursor:pointer;color:var(--sup)}
+.d10wrap svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 0 10px rgb(0 229 255/.55))}
+.d10wrap text{font-family:var(--ff);font-weight:800;font-size:38px;fill:var(--ink)}
+.d10wrap.dez svg{color:var(--gold);filter:drop-shadow(0 0 16px rgb(245 230 0/.7))}.d10wrap.um svg{color:var(--acc);filter:drop-shadow(0 0 14px rgb(255 51 85/.7))}
+.d10wrap.gira svg{animation:cpgira .55s cubic-bezier(.3,.7,.3,1)}
+@keyframes cpgira{from{transform:rotate(-200deg) scale(.85)}to{transform:none}}
+.cpfundo{animation:cppisca 6s steps(1) infinite}
+@keyframes cppisca{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.75}97%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cpfundo,.d10wrap.gira svg{animation:none}}
+:root.calmo .cpfundo,:root.calmo .d10wrap.gira svg{animation:none}
 #brasas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
 body[data-view=inicio] #brasas.on{display:block}
 .brbt{display:inline-flex;align-items:center;margin-right:14px;background:none;border:0;padding:0 2px;min-height:44px;color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px}
@@ -448,20 +468,28 @@ body[data-view=inicio] #brasas.on{display:block}
 <section class="hero entrada" id="hero">
 <div class="herotx">
 <div id="retorno" hidden></div>
-<div class="apres">
+<div class="sisSel rv" style="--d:0" role="group" aria-label="Sistema de regras"><button type="button" data-a="sis" data-v="dnd" aria-pressed="true">D&amp;D</button><button type="button" data-a="sis" data-v="cpr" aria-pressed="false">Cyberpunk RED</button></div>
+<div class="apres so-cpr">
+<p class="eyebrow rv" style="--d:0">Cyberpunk RED · Night City, 2045</p>
+<h1 class="cpfundo"><span class="rv" style="--d:1">Seu edgerunner,</span> <span class="rv" style="--d:2">pronto para a rua.</span></h1>
+<p class="lead rv" style="--d:3">Crie fichas de Cyberpunk RED. Pontos de vida, perícias, armadura e Humanidade se calculam sozinhos, e qualquer perícia vira uma rolagem de d10 com um toque.</p>
+</div>
+<div class="apres so-dnd">
 <p class="eyebrow rv" style="--d:0">D&amp;D 2024 · 5e 2014 · Homebrew</p>
 <h1><span class="rv" style="--d:1">Seu personagem,</span> <span class="rv" style="--d:2">pronto para a mesa.</span></h1>
 <p class="lead rv" style="--d:3">Crie fichas de D&amp;D passo a passo. Modificadores, perícias, CA, PV e magias se preenchem sozinhos, e qualquer valor da ficha vira uma rolagem com um toque.</p>
 </div>
-<div class="cta rv sofichas" style="--d:4"><button class="btn pri big" data-a="nova">+ Nova ficha</button><button class="btn big sofichas" data-a="exemplo">Ficha de exemplo</button></div>
+<div class="cta rv sofichas" style="--d:4"><button class="btn pri big" data-a="nova">+ Nova ficha</button><button class="btn big sofichas so-dnd" data-a="exemplo">Ficha de exemplo</button></div>
 <nav class="atalhos rv" style="--d:5" aria-label="Mais opções">
- <a href="#sessoes"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Suas mesas</small></span></a>
- <a href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Crie homebrew</small></span></a>
+ <a class="so-dnd" href="#sessoes"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Suas mesas</small></span></a>
+ <button class="so-cpr" data-a="cpEmBreve"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Na próxima etapa</small></span></button>
+ <a class="so-dnd" href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Crie homebrew</small></span></a>
  <a href="#tomo"><span class="ic" aria-hidden="true">📚</span><span><b>Tomo</b><small>Enciclopédia</small></span></a>
- <button data-a="importar"><span class="ic" aria-hidden="true">📥</span><span><b>Importar</b><small>PDF ou arquivo</small></span></button>
+ <button class="so-dnd" data-a="importar"><span class="ic" aria-hidden="true">📥</span><span><b>Importar</b><small>PDF ou arquivo</small></span></button>
 </nav>
 </div>
-<button type="button" class="d20wrap" id="d20wrap" data-a="d20" aria-label="Rolar o d20">
+<button type="button" class="d10wrap so-cpr" id="d10wrap" data-a="d10" aria-label="Rolar um d10"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M100 8 172 52 190 118 140 186H60L10 118 28 52Z"/><path stroke-width="1.6" stroke-opacity=".7" d="M100 8 64 96 100 132 136 96Z M28 52 64 96 10 118 M172 52 136 96 190 118 M64 96 60 186 M136 96 140 186 M100 132V186"/><text id="d10n" x="100" y="108" text-anchor="middle" stroke="none">10</text></svg></button>
+<button type="button" class="d20wrap so-dnd" id="d20wrap" data-a="d20" aria-label="Rolar o d20">
 <svg class="d20big" id="d20big" viewBox="0 0 200 200" fill="none" stroke="url(#d20ferro)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 <defs><linearGradient id="d20ferro" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="190"><stop class="q1" offset=".25"/><stop class="q2" offset="1"/></linearGradient></defs>
 <g id="d20est"><path class="l1" pathLength="1" d="M100 10 177.9 55v90L100 190 22.1 145V55Z"/>
@@ -477,7 +505,7 @@ body[data-view=inicio] #brasas.on{display:block}
 </section>
 <div class="sect rv" style="--d:6"><h2>Suas fichas</h2><span class="mute" id="nfichas"></span></div>
 <div id="fichaCtl"></div><div class="list" id="lista"></div>
-<footer class="creditos mute"><a class="brbt" href="#conta">Personalizar o site</a> <button class="brbt" id="brBt" data-a="brasas" hidden></button><p>A Forja é uma ferramenta de fãs, sem vínculo com a Wizards of the Coast. Textos completos das magias traduzidos e adaptados para medidas métricas a partir do SRD 5.2.1 e, nas fichas de 2014, do SRD 5.1; as demais descrições são textos próprios.</p><p>Figuras dos tokens genéricos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite, Skoll e outros), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, com cores, luz e cenários da Forja.</p><p lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p><p lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
+<footer class="creditos mute"><a class="brbt" href="#conta">Personalizar o site</a> <button class="brbt" id="brBt" data-a="brasas" hidden></button><p class="so-cpr">Cyberpunk RED é um jogo da R. Talsorian Games. A Forja é uma ferramenta de fãs, sem vínculo com a editora; as descrições de regras são resumos próprios.</p><p class="so-dnd">A Forja é uma ferramenta de fãs, sem vínculo com a Wizards of the Coast. Textos completos das magias traduzidos e adaptados para medidas métricas a partir do SRD 5.2.1 e, nas fichas de 2014, do SRD 5.1; as demais descrições são textos próprios.</p><p>Figuras dos tokens genéricos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite, Skoll e outros), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, com cores, luz e cenários da Forja.</p><p lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p><p lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
 </main>
 
 <style>
@@ -6646,7 +6674,7 @@ function modoSis(){return PF&&PF.sis==='cpr'?'cpr':'dnd'}
 function fichasDoModo(L){const c=modoSis()==='cpr';return L.filter(f=>ehCpr(f)===c)}
 function poeModo(m){m=m==='cpr'?'cpr':'dnd';const mudou=modoSis()!==m;PF.sis=m;PFsalva();if(mudou&&typeof route==='function'&&view!=='ficha')route()}
 function PFaplica(){const r=document.documentElement,t=TEXTOS.find(x=>x[0]===PF.texto),e=PF.ef||{};if(t&&PF.texto){fonteVem(t);r.style.setProperty('--fb',t[2])}else r.style.removeProperty('--fb');
- if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();
+ if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();{const cp=modoSis()==='cpr';if(cp)fonteVem(['','','','Orbitron:wght@600;800']);document.querySelectorAll('[data-a=sis][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===modoSis())));const sb=document.getElementById('sisBt');if(sb){sb.textContent=cp?'⚔':'⚡';sb.title=cp?'Voltar para D&D':'Ir para Cyberpunk RED';sb.setAttribute('aria-label',sb.title)}}
  try{if(e.brasas!==undefined)localStorage.brasasOff=e.brasas?'0':'1';if(e.fx!==undefined)localStorage.fxOff=e.fx?'0':'1'}catch(x){}
  aplicaTema(view==='ficha'?F():null);contaPinta();if(view==='inicio')brIni()}
 function PFsalva(){PF.updatedAt=Date.now();if(SBuser)PF.dono=SBuser.id;try{localStorage.setItem(PF_K,JSON.stringify(PF))}catch(e){}PFaplica();clearTimeout(pfT);if(SBuser)pfT=setTimeout(PFenvia,700)}
@@ -6684,7 +6712,7 @@ document.addEventListener('change',async e=>{if(e.target.id==='pf-hex'){PF.tema=
 /* corta no meio e reduz: a foto inteira ocupa uns 10 KB */
 async function imgQuadrada(file,t){const u=await imgComprime(file,900,.9),im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Não foi possível abrir essa imagem.'));i.src=u}),m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=t;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2.6,m,m,0,0,t,t);return c.toDataURL('image/jpeg',.82)}
 /* o tema do site vale em tudo; numa ficha, o que ela tiver de próprio passa na frente */
-function aplicaTema(f){const r=document.documentElement,st=r.style,T={...(PF.tema||{}),...Object.fromEntries(Object.entries((f&&f.tema)||{}).filter(x=>x[1]))};
+function aplicaTema(f){const r=document.documentElement,st=r.style,cp=modoSis()==='cpr',T={...(cp?{}:PF.tema||{}),...Object.fromEntries(Object.entries((f&&f.tema)||{}).filter(x=>x[1]&&!(cp&&['modo','fundo','fonte'].includes(x[0]))))};
  ['--acc','--accInk','--bg','--panel','--panel2','--line','--ff','--gold'].forEach(v=>st.removeProperty(v));r.removeAttribute('data-theme');document.body.style.removeProperty('background-image');
  if(T.modo)r.setAttribute('data-theme',T.modo);temaVars(st,T);
  if(T.fundo==='noite')document.body.style.backgroundImage='radial-gradient(1px 1px at 20% 30%,rgb(255 255 255/.35),transparent),radial-gradient(1px 1px at 70% 80%,rgb(255 255 255/.25),transparent),radial-gradient(1.5px 1.5px at 40% 60%,rgb(255 255 255/.2),transparent)';
@@ -9535,7 +9563,7 @@ const BR={raf:0,ps:[],t:0,w:0,h:0,k:1,sp:null,esc:null,i:1,n:0};
 const brAlvo=()=>({fogo:2.4,gelo:0})[document.body.dataset.d20]??1;
 const brCalmo=matchMedia('(prefers-reduced-motion:reduce)');
 function brLig(){try{return localStorage.brasasOff!=='1'}catch(e){return BR.lig!==false}}
-function brPode(){return view==='inicio'&&!document.hidden&&!brQuieto()&&brLig()&&!$('#loginTela')}
+function brPode(){return view==='inicio'&&modoSis()!=='cpr'&&!document.hidden&&!brQuieto()&&brLig()&&!$('#loginTela')}
 function brEscuro(){const m=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).map(Number);return(m[0]*3+m[1]*6+m[2])/10<128}
 /* quatro temperaturas, da mais quente (recém-saída do fogo) à que está apagando */
 function brSprites(esc){const C=esc?[[255,206,112],[255,154,54],[244,96,36],[168,42,28]]:[[244,138,20],[232,100,12],[208,58,22],[150,44,34]];
@@ -9557,7 +9585,7 @@ function brPasso(t){BR.raf=0;if(!brPode()){brPara();return}BR.raf=requestAnimati
   x.globalAlpha=Math.min(1,q*9,(1-q)*2.4)*(.72+.28*Math.sin(p.f+p.t*(5+p.o*4)));x.drawImage(BR.sp[q<.22?0:q<.5?1:q<.78?2:3],X-r,p.y-r,r*2,r*2)}
  x.globalAlpha=1}
 function brPara(){if(BR.raf)cancelAnimationFrame(BR.raf);BR.raf=0;$('#brasas').classList.remove('on')}
-function brIni(){const b=$('#brBt');b.hidden=brQuieto();b.textContent=brLig()?'Desligar as brasas animadas':'Ligar as brasas animadas';
+function brIni(){const b=$('#brBt');b.hidden=brQuieto()||modoSis()==='cpr';b.textContent=brLig()?'Desligar as brasas animadas':'Ligar as brasas animadas';
  if(!brPode()){brPara();return}const esc=brEscuro();if(!BR.sp||BR.esc!==esc){BR.sp=brSprites(esc);BR.esc=esc}
  brMede();const n=Math.round(Math.max(22,Math.min(76,BR.w*BR.h/14000)));while(BR.ps.length<n)BR.ps.push(brNasce({},true));BR.ps.length=n;BR.n=n;BR.i=brAlvo();
  $('#brasas').classList.add('on');if(!BR.raf){BR.t=performance.now();BR.raf=requestAnimationFrame(brPasso)}}
@@ -9594,7 +9622,7 @@ function renderHome(){
  setTimeout(()=>document.querySelectorAll('#lista>*').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,8))));
  {const hr=$('#hero');if(hr)hr.classList.toggle('temfichas',L0.length>0)}retPinta(L0);
  $('#nfichas').textContent=L0.length?(q?l.length+' de ':'')+L0.length+(L0.length>1?' personagens':' personagem'):'';
- $('#lista').innerHTML=L0.length&&!l.length?'<div class="info">Nenhuma ficha encontrada para essa busca.</div>':l.length?l.map(f=>{const c=ehCpr(f)?null:calc(f);return`<div class="card fc${podeArr?' temdrag':''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr?`<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome||'ficha')}">⠿</span>`:''}<button class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome||'ficha')}" title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avFicha(f)}<div><h3>${esc(f.nome||'Sem nome')}</h3><div class="meta">${ehCpr(f)?esc(cpLinha(f)):esc(classLine(f))+'<br>'+esc([(spOf(f)||{}).n,(bgOf(f)||{}).n].filter(Boolean).join(' · '))}</div></div></div>${ehCpr(f)?cpVidaHTML(f):vidaHTML(f,c)}</div>`}).join(''):'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
+ $('#lista').innerHTML=L0.length&&!l.length?'<div class="info">Nenhuma ficha encontrada para essa busca.</div>':l.length?l.map(f=>{const c=ehCpr(f)?null:calc(f);return`<div class="card fc${podeArr?' temdrag':''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr?`<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome||'ficha')}">⠿</span>`:''}<button class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome||'ficha')}" title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avFicha(f)}<div><h3>${esc(f.nome||'Sem nome')}</h3><div class="meta">${ehCpr(f)?esc(cpLinha(f)):esc(classLine(f))+'<br>'+esc([(spOf(f)||{}).n,(bgOf(f)||{}).n].filter(Boolean).join(' · '))}</div></div></div>${ehCpr(f)?cpVidaHTML(f):vidaHTML(f,c)}</div>`}).join(''):(modoSis()==='cpr'?'<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro edgerunner.</div>':'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>');
  if(fora.length)$('#lista').insertAdjacentHTML('beforeend',`<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f=>`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome||'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small></span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button><button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`);
 }
 
@@ -11386,6 +11414,9 @@ const act={
  async mselrm(b){const{T,O}=mselItens(),tk=T.filter(mpPode),ob=O.filter(moPode);if(ob.length){obGrava('objetos apagados',()=>moApaga(ob.map(o=>o.id)));if(!tk.length)obApagou(ob.length,'Objeto apagado.','objetos apagados.')}MP.msel=new Set();MP.sel=null;mselRender();if(tk.length)await tokApagar(tk.map(t=>t.id));else{mpToksRender();renderSessaoBar()}},
  areatog(){try{localStorage.areaAuto=areaAuto()?'0':'1'}catch(e){}renderSessaoBar();show({label:'Áreas de magia',total:areaAuto()?'🎯':'—',det:areaAuto()?'Ao conjurar uma magia em área, a mesa abre o modo de mirar.':'Magias em área não abrem mais o modo de mirar; use os alvos marcados.'})},
  d20(){d20Rola()},
+ sis(b){poeModo(b.dataset.v||(modoSis()==='cpr'?'dnd':'cpr'))},
+ cpEmBreve(){show({label:'Sessões',total:'⏳',det:'A mesa de Cyberpunk RED chega na próxima etapa. Por enquanto, crie e use as fichas.'})},
+ d10(){cpD10()},
  brasas(){const v=brLig();BR.lig=!v;try{localStorage.brasasOff=v?'1':'0'}catch(e){}PF.ef={...(PF.ef||{}),brasas:!v};PFsalva()},
  fxtog(){try{localStorage.fxOff=fxOn()?'1':'0';PF.ef={...(PF.ef||{}),fx:fxOn()};PFsalva()}catch(e){}renderSessaoBar();if(fxOn()){const t=aoeMeuTok()||[...MP.toks.values()][0];if(t)fxPlay({k:'burst',x:t.x,y:t.y,r:mpCel()*1.5,c:'radian'},true)}show({label:'Efeitos animados',total:fxOn()?'✨':'—',det:fxOn()?'Ligados neste aparelho.':'Desligados neste aparelho (os outros continuam vendo).'})},
  mpsubvolta(){mpSubFecha();renderSessaoBar()},
@@ -12262,6 +12293,7 @@ function cpCalc(f){const a=f.cp.at,pv=10+5*Math.ceil((a.tco+a.fvo)/2);return{pv,
 function cpPapelN(k){return((window.CPR&&CPR.PAPEIS[k])||{}).n||''}
 function cpLinha(f){const n=cpPapelN(f.cp.papel);return n?n+' · Habilidade '+f.cp.hab:'Cyberpunk RED'}
 function cpVidaHTML(f){const c=cpCalc(f),at=+f.pv.atual||0,p=Math.max(0,Math.min(100,c.pv?at/c.pv*100:0));return`<div class="vida"><span>PV ${at}/${c.pv}</span><i><u class="${at<=c.gf?'pessimo':p<=75?'mal':''}" style="width:${p}%"></u></i>${at<=c.gf?'<span>Gravemente ferido</span>':''}</div>`}
+function cpD10(){const b=$('#d10wrap'),n=1+Math.floor(Math.random()*10);b.classList.remove('gira','dez','um');void b.offsetWidth;b.classList.add('gira');$('#d10n').textContent=n;if(n===10)b.classList.add('dez');if(n===1)b.classList.add('um');const fa=$('#d20fala');if(fa)fa.textContent='d10: '+n+(n===10?', explode':n===1?', implode':'')}
 function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);$('#v-ficha').innerHTML=`<section class="sum"><h1 class="nomeF">${esc(f.nome||'Sem nome')}</h1><p class="mute">Ficha de Cyberpunk RED</p></section>`}
 route();
 }
