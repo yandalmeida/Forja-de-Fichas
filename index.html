@@ -416,7 +416,9 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
-.cpkit{display:inline-block;vertical-align:middle;font:800 10px/1 var(--ff);letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--gold);color:#111;margin-left:4px}
+.cpneuro{margin:10px 0}.cpneuro .cpchk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px;font-weight:400;line-height:1.45;cursor:pointer}.cpneuro input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--acc,var(--gold))}
+.cplock{opacity:.55}.cpkitp{margin:0;font-size:14px}
+.cpemk{display:inline-block;vertical-align:middle;font:800 10px/1 var(--ff);letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--gold);color:#111;margin-left:4px}
 .cpop[disabled]{opacity:1;cursor:default}.cpdv{font-size:11px;color:var(--gold);font-weight:800}
 .cpinc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}.cpinc>div{display:grid;gap:6px}.cpincl{display:flex;gap:8px;align-items:flex-start}.cpincl .btn{flex:none}.cpincl .mute{font-size:13px}
 .cpiat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}.cpiat label{display:grid;gap:4px;text-align:center}.cpiat .piq input{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.cpiper{font-size:13px;margin:0}
@@ -607,7 +609,7 @@ body[data-view=inicio] #brasas.on{display:block}
 <div class="cta rv sofichas" style="--d:4"><button class="btn pri big" data-a="nova">+ Nova ficha</button><button class="btn big sofichas so-dnd" data-a="exemplo">Ficha de exemplo</button></div>
 <nav class="atalhos rv" style="--d:5" aria-label="Mais opções">
  <a class="so-dnd" href="#sessoes"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Suas mesas</small></span></a>
- <a class="so-cpr" href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Armas, cyberware e mais</small></span></a><button class="so-cpr" data-a="cpEmBreve"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Na próxima etapa</small></span></button>
+ <button class="so-cpr" data-a="cpEmBreve"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Na próxima etapa</small></span></button><a class="so-cpr" href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Armas, cyberware e mais</small></span></a>
  <a class="so-dnd" href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Crie homebrew</small></span></a>
  <a href="#tomo"><span class="ic" aria-hidden="true">📚</span><span><b>Tomo</b><small>Enciclopédia</small></span></a>
  <button class="so-dnd" data-a="importar"><span class="ic" aria-hidden="true">📥</span><span><b>Importar</b><small>PDF ou arquivo</small></span></button><button class="so-cpr" data-a="importar"><span class="ic" aria-hidden="true">📥</span><span><b>Importar</b><small>PDF ou arquivo</small></span></button>
@@ -6403,7 +6405,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.21-w';let lgModo='entrar';
+const APP_VER='2026.12.21-x';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -12596,8 +12598,16 @@ const CP_PAPEL_REGRA={
  policial:'Em perigo, role 1d10: se tirar o seu nível de Reforço ou menos, chega um grupo de colegas armados e blindados conforme a sua faixa. No 10, chegam dois grupos.',
  fixer:'Consegue mercadorias e negócios no mercado negro do seu nível ou abaixo, circula entre as culturas da Rua (ganhando idiomas no 4 em níveis mais altos) e negocia com Negociação + Operador + 1d10.',
  nomade:'Soma o nível de Moto aos testes de dirigir e pilotar. A cada nível, pega um veículo da família do seu nível ou abaixo, ou melhora um que já tem.'};
+const CP_KIT_PAPEL={fixer:'Nos anos 2070, consegue itens Caros peça por peça mesmo quando faltam, desde o Operador 1; Muito Caros no 4, Luxuosos no 7 e Super Luxuosos no 9.',
+ executivo:'Nos anos 2070, consegue itens Caros peça por peça mesmo quando faltam, a partir do nível 4.',midia:'Nos anos 2070, consegue itens Caros peça por peça mesmo quando faltam, a partir do nível 4.',rockerboy:'Nos anos 2070, consegue itens Caros peça por peça mesmo quando faltam, a partir do nível 4.',
+ policial:'Nos anos 2070, consegue itens Caros ligados ao trabalho (armas, armaduras e equipamento que o mestre aprovar) peça por peça, a partir do nível 4.',
+ nomade:'Nos anos 2070, consegue qualquer veículo e melhoria de veículo peça por peça, desde o Moto 1.',
+ netrunner:'Nos anos 2070, Interface inclui os quickhacks em cyberware e o Scanner vira Ação na NET.',
+ solo:'',tech:'',medtech:''};
+const cpQhNivel=dv=>dv<=6?1:dv<=8?2:dv<=10?3:4;
 function cpQhHTML(f){const iv=f.cp.papel==='netrunner'?f.cp.hab:0;return`<div class="card cpbox"><h3>Quickhacks ${CP_KIT_TAG}</h3><p class="mute" style="margin:0;font-size:13px">${esc(CPR.QH_REGRA)}</p>
- <div class="cpnet">${CPR.QUICKHACKS.map((q,i)=>`<button class="card cpnetb" data-a="cpQh" data-i="${i}"><b>${esc(q[0])} <small class="cpdv">DV${q[1]}</small></b><span class="mute">${esc(q[2])}</span></button>`).join('')}</div>${iv?'':'<p class="mute" style="margin:0;font-size:13px">Sem o papel de Netrunner, a Interface conta como 0.</p>'}</div>`}
+ <p class="mute" style="margin:0;font-size:13px">Interface libera os quickhacks simples (DV6) no nível 1, os padrão (DV8) no 2, os difíceis (DV10) no 3 e os avançados (DV12) no 4. Com Interface 1 ou 2, entrar num Neuroport pede antes um teste de Interface contra DV6; do nível 3 em diante, o firewall básico cai sozinho.</p>
+ <div class="cpnet">${CPR.QUICKHACKS.map((q,i)=>{const nv=cpQhNivel(q[1]),ok=iv>=nv;return`<button class="card cpnetb${ok?'':' cplock'}" data-a="cpQh" data-i="${i}"${ok?'':` disabled title="Libera com Interface ${nv}"`}><b>${esc(q[0])} <small class="cpdv">DV${q[1]}</small></b><span class="mute">${esc(q[2])}</span>${ok?'':`<small class="cpdv">🔒 Interface ${nv}</small>`}</button>`}).join('')}</div>${iv?'':'<p class="mute" style="margin:0;font-size:13px">Sem o papel de Netrunner, a Interface conta como 0.</p>'}</div>`}
 function cpSolGasto(s){return CP_SOL.reduce((t,o)=>t+(+s[o[0]]||0)*o[2],0)}
 function cpPapelHTML(f,c){const x=f.cp,P=CPR.PAPEIS[x.papel],rk=x.hab;if(!P)return'<p class="mute" style="margin-top:16px">Escolha o papel no topo da ficha.</p>';
  const fx=(CP_FAIXAS[x.papel]||[]).filter(z=>z[0]<=Math.max(1,rk)).pop();
@@ -12617,7 +12627,7 @@ function cpPapelHTML(f,c){const x=f.cp,P=CPR.PAPEIS[x.papel],rk=x.hab;if(!P)retu
  if(cpTemKit(f)&&(x.papel==='netrunner'||x.cyber.some(y=>/neuroport/i.test(y.n))))corpo+=cpQhHTML(f);
  if(x.papel==='policial')corpo=`<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Role 1d10: ${rk} ou menos, o reforço vem.</p>${cpBtn('cpReforco','🎲 Chamar reforço','','btn pri')}</div>`;
  return`<div class="cols cpcbt"><div class="grid"><div class="card cpbox cppapel"><span class="mute">Habilidade do Papel · ${esc(P.n)}</span><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="cpph">${esc(P.hab)} <b>${rk}</b></h3><span class="row" style="gap:6px">${cpBtn('cpRola','🎲 Rolar','data-k="@hab"','btn sm pri')}<button class="btn sm ghost" data-a="cpPM" data-k="@hab" title="Subir para ${rk+1} por ${cpCustoHab(rk+1)} PM"${x.pm<cpCustoHab(rk+1)||rk>=10||RO?' disabled':''}>↑ ${cpCustoHab(rk+1)} PM</button></span></div>
-  <p>${esc(P.habTx)}</p><p class="mute" style="font-size:14px;margin:0">${esc(CP_PAPEL_REGRA[x.papel]||'')}</p>${fx?`<div class="cpwinfo"><b>No nível ${rk}:</b> ${esc(fx[1])}</div>`:''}</div>
+  <p>${esc(P.habTx)}</p><p class="mute" style="font-size:14px;margin:0">${esc(CP_PAPEL_REGRA[x.papel]||'')}</p>${cpTemKit(f)&&CP_KIT_PAPEL[x.papel]?`<p class="cpkitp">${CP_KIT_TAG} ${esc(CP_KIT_PAPEL[x.papel])}</p>`:''}${fx?`<div class="cpwinfo"><b>No nível ${rk}:</b> ${esc(fx[1])}</div>`:''}</div>
   ${cpListaHTML(f)}<label class="cpfx"><span>Anotações do papel</span><textarea data-cp="papelNt" style="min-height:140px"${RO?' disabled':''}>${esc(x.papelNt)}</textarea></label></div>
   <div class="grid">${corpo||`<div class="card cpbox"><h3>${esc(P.n)}</h3><p class="mute" style="margin:0">${esc(P.tx)}</p></div>`}</div></div>`}
 const CP_ATDESC={int:'Inteligência: raciocínio, memória e percepção.',ref:'Reflexos: tempo de reação e pontaria com armas à distância.',des:'Destreza: agilidade, equilíbrio e combate corpo a corpo.',tec:'Técnica: jeito para consertar, fabricar e operar máquinas.',cool:'Frieza: calma sob pressão e presença social.',fvo:'Força de Vontade: determinação e resistência mental.',sor:'Sorte: pontos para gastar e somar nas rolagens; voltam no começo de cada sessão.',mov:'Movimento: velocidade; anda o dobro em metros por turno.',tco:'Tipo Corporal: força e resistência física; define os PV.',emp:'Empatia: entender e se ligar às pessoas; Humanidade = EMP × 10.'};
@@ -12744,13 +12754,13 @@ function cpPdfTela(){const O=CPI.R,faltaAt=CP_AT.filter(k=>O.at[k]==null),nP=Obj
 /* fontes (livros): o conteúdo do Edgerunners Mission Kit só aparece em fichas que usam essa fonte */
 const cpFok=(fontes,k)=>{const s=(CPR.SRC||{})[k];return!s||(fontes||['core']).includes(s)};
 const cpTemKit=f=>!!(f&&f.cp&&f.cp.fontes.includes('cemk'));
-const CP_KIT_TAG='<span class="cpkit" title="Edgerunners Mission Kit">EMK</span>';
+const CP_KIT_TAG='<span class="cpemk" title="Edgerunners Mission Kit">EMK</span>';
 function cpSet(f,path,v){const L=path.split('.');let o=f.cp;if(L[0]==='nome'){f.nome=cpS(v);return}if(L[0]==='pvd')return;
  for(let i=0;i<L.length-1;i++){o=o[L[i]];if(o==null||typeof o!=='object')return}const k=L[L.length-1];
  o[k]=typeof o[k]==='number'||/^(at|per)$/.test(L[0])||/\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path)||['eb','rep','pm','humOutro'].includes(path)?+v||0:v;
  if(L[0]==='armad'&&k==='k'){const d=cpArmadDe(v);o.n=d?d[1]:'';o.pb=d?d[2]:0;o.pbAt=o.pb}}
 function cpSalva(f){cpNorm(f);save(f);renderFicha()}
-document.addEventListener('change',e=>{const dg=e.target.closest&&e.target.closest('#v-ficha input[data-a=cpDroga]');if(dg){act.cpDroga(dg);return}const el=e.target.closest&&e.target.closest('#v-ficha [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
+document.addEventListener('change',e=>{const nr=e.target.closest&&e.target.closest('#v-nova input[data-a=cwNeuro]');if(nr&&cw){cw.neuro=nr.checked;cpWzRender();return}const dg=e.target.closest&&e.target.closest('#v-ficha input[data-a=cpDroga]');if(dg){act.cpDroga(dg);return}const el=e.target.closest&&e.target.closest('#v-ficha [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
  if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpSalva(f);scrollTo(0,y)});
 Object.assign(act,{
  cpVolta(){go('inicio')},
@@ -12830,7 +12840,7 @@ Object.assign(act,{
 let cw=null;
 const CW_PASSOS=['Papel','Atributos','Perícias','Fluxovida','Equipamento','Revisão'];
 const CW_MET={rato:['Ratos de Rua','Rola 1d10 e copia a linha inteira do modelo do papel. O mais rápido.'],edge:['Edgerunners','Rola 1d10 para cada atributo e pega o valor da coluna dele no modelo do papel.'],pacote:['Pacote Completo','62 pontos para dividir entre os atributos (de 2 a 8), 86 pontos de perícia e 2.550 eb para comprar o equipamento.']};
-function cpNovoRasc(){return{passo:0,fontes:['core'],metodo:'',nome:'',apelido:'',papel:'',at:{},rol:null,per:{},espc:{},fluxo:{},idioma:'',kit:{},cyb:{},armas:[],cyberX:[],armad:{cabeca:'',corpo:''}}}
+function cpNovoRasc(){return{passo:0,fontes:['core'],neuro:true,metodo:'',nome:'',apelido:'',papel:'',at:{},rol:null,per:{},espc:{},fluxo:{},idioma:'',kit:{},cyb:{},armas:[],cyberX:[],armad:{cabeca:'',corpo:''}}}
 const cwD10=()=>1+Math.floor(Math.random()*10);
 function cwRolaRato(n){n=n||cwD10();const L=CPR.MODELOS[cw.papel][n-1];cw.rol=n;CP_AT.forEach((k,i)=>cw.at[k]=L[i])}
 function cwRolaEdge(ns){ns=ns||CP_AT.map(cwD10);cw.rol=ns;CP_AT.forEach((k,i)=>cw.at[k]=CPR.MODELOS[cw.papel][ns[i]-1][i])}
@@ -12872,6 +12882,7 @@ function cpCria(d){const at={};CP_AT.forEach(k=>at[k]=+d.at[k]||5);const per={},
  const pac=d.metodo!=='pacote'&&(CPR.PACOTES||{})[d.papel],armad={};
  ['cabeca','corpo'].forEach(p=>{const a=cpArmadDe(pac?'armorjack_l':d.armad[p]);armad[p]=a?{k:a[0],n:a[1],pb:a[2],pbAt:a[2]}:{}});
  const cyber=[...K.cyber,...(d.cyberX||[])].map(cpCyberDe).filter(Boolean).map(cpCyberItem);
+ if((d.fontes||[]).includes('cemk')&&d.neuro!==false&&cpCyberDe('neuroport')&&!cyber.some(y=>/^Neuroport$/.test(y.n)))cyber.unshift({...cpCyberItem(cpCyberDe('neuroport')),hum:0,custo:0,nt:'Grátis na criação: sem custo e sem perda de Humanidade (regra do kit). '+cpCyberDe('neuroport')[7]});
  const f=norm({id:uid(),sis:'cpr',nome:d.nome||'Sem nome',cp:{fontes:d.fontes||['core'],apar:{apelido:d.apelido||''},at,papel:d.papel,hab:CPR.REGRAS.habIni,per,perE,armas,armad,cyber,equip:K.itens.join('\n'),fluxo:{...d.fluxo},eb:Math.max(0,cwVerba(d)-cwCustoDe(d)),notas:d.metodo==='pacote'?'Pacote Completo: 800 eb para moda e cibermoda.':''}});
  f.pv.atual=cpCalc(f).pv;return f}
 function cwCustoDe(d){const pac=d.metodo!=='pacote'&&(CPR.PACOTES||{})[d.papel];return d.armas.reduce((s,k)=>s+((CPR.ARMAS.find(a=>a[0]===k)||[])[7]||0),0)+(pac?0:['cabeca','corpo'].reduce((s,p)=>s+((cpArmadDe(d.armad[p])||[])[4]||0),0))+(d.cyberX||[]).reduce((s,k)=>s+((cpCyberDe(k)||[])[4]||0),0)}
@@ -12909,7 +12920,8 @@ function cpWzRender(){const el=$('#v-nova'),p=cw.passo,P=CPR.PAPEIS[cw.papel],er
   const compras=`<h3 style="margin-top:14px">${P?'Comprar mais armas':'Armas'}</h3>${cw.armas.map((k,i)=>{const a=CPR.ARMAS.find(x=>x[0]===k);return`<div class="cpl"><span class="cpn">${esc(a[1])} · ${a[2]}</span><span class="mute">${a[7]} eb</span><button class="btn sm ghost" data-a="cwArmaDel" data-i="${i}" aria-label="Tirar">✕</button></div>`}).join('')}<div class="cpadd"><select id="cwArma" aria-label="Arma">${CPR.ARMAS.filter(a=>cpFok(cw.fontes,a[0])).map(a=>`<option value="${a[0]}">${esc(a[1])} · ${a[2]} · ${a[7]} eb</option>`).join('')}</select><button class="btn sm" data-a="cwArma">+ Arma</button></div>
    ${P?'':`<h3 style="margin-top:14px">Armadura</h3><div class="grid cp2">${[['cabeca','Cabeça'],['corpo','Corpo']].map(([q,n])=>`<label>${n}<select data-cw="armad.${q}"><option value="">Nenhuma</option>${CPR.ARMAD.map(a=>`<option value="${a[0]}"${cw.armad[q]===a[0]?' selected':''}>${esc(a[1])} · PB ${a[2]} · ${a[4]} eb</option>`).join('')}</select></label>`).join('')}</div>`}
    <h3 style="margin-top:14px">${P?'Comprar mais cyberware':'Cyberware'}</h3>${cw.cyberX.map((k,i)=>{const y=cpCyberDe(k);return`<div class="cpl"><span class="cpn">${esc(y[1])} <small class="mute">${esc(y[2])} · Hum. ${y[5]}</small></span><span class="mute">${y[4]} eb</span><button class="btn sm ghost" data-a="cwCyberDel" data-i="${i}" aria-label="Tirar">✕</button></div>`}).join('')}<div class="cpadd"><select id="cwCyber" aria-label="Cyberware">${CP_PARTES.map(q=>{const L=CPR.CYBER.filter(c=>c[2]===q&&cpFok(cw.fontes,c[0]));return L.length?`<optgroup label="${q}">${L.map(c=>`<option value="${c[0]}">${esc(c[1])} · ${c[4]} eb · Hum. ${c[5]}</option>`).join('')}</optgroup>`:''}).join('')}</select><button class="btn sm" data-a="cwCyber">+ Cyberware</button></div>`;
-  c=`<h2>Equipamento</h2><p class="mute">${cw.metodo==='pacote'?'2.550 eb para armas, armaduras, cyberware e o resto (mais 800 eb só para moda, anotados na ficha).':'Além do pacote, 500 eb para gastar agora ou guardar.'}</p><p><span class="chip">Sobram <b>${cwSobra()}</b> eb</span></p>${kit}${compras}`}
+  const neuro=(cw.fontes||[]).includes('cemk')?`<div class="card cpbox cpneuro"><label class="cpchk"><input type="checkbox" data-a="cwNeuro"${cw.neuro!==false?' checked':''}> <span><b>Instalar Neuroport ${CP_KIT_TAG}</b> Grátis na criação e sem perda de Humanidade, como manda o kit. Traz Link Neural, holofone, biomonitor, HUD, dois encaixes de chip e Plugue de Interface. Nos anos 2070, cyberware que não é médico exige Neuroport.</span></label></div>`:'';
+  c=`<h2>Equipamento</h2><p class="mute">${cw.metodo==='pacote'?'2.550 eb para armas, armaduras, cyberware e o resto (mais 800 eb só para moda, anotados na ficha).':'Além do pacote, 500 eb para gastar agora ou guardar.'}</p><p><span class="chip">Sobram <b>${cwSobra()}</b> eb</span></p>${neuro}${kit}${compras}`}
  if(p===5){const t=cpCria(cw),k=cpCalc(t),x=t.cp,top=Object.entries(x.per).sort((a,b)=>b[1]-a[1]).slice(0,8);
   c=`<h2>Pronto para a rua</h2><div class="cprev">
   <section class="card cprevh"><div><span class="mute">${esc(CW_MET[cw.metodo][0])}</span>${cw.nome?`<h3>${esc(cw.nome)}</h3>`:`<input data-cw="nome" placeholder="Dê um nome antes de criar" aria-label="Nome" style="margin:4px 0">`}${cw.apelido?`<p class="cpalias">“${esc(cw.apelido)}”</p>`:''}<p>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</p></div>
@@ -12941,6 +12953,7 @@ Object.assign(act,{
  cwSegue(){if(cwErro(cw.passo))return;cw.passo++;if(cw.passo===2&&!Object.keys(cw.per).length)cwPerIni();cpWzRender();scrollTo(0,0)},
  cwRelKit(b){const T=CPR.REL_CEMK,k=b.dataset.k,d=n=>Math.floor(Math.random()*n),pessoa=t=>T[t][d(6)]+' Papel: '+T.papel[d(10)]+'. Círculo: '+T.circulo[d(10)]+'.';
   if(k==='amor'){cw.fluxo.amor=T.amor[d(6)];cpWzRender();return}const n=1+d(6),q=n===1?0:n===6?2:1;cw.fluxo[k]=q?Array.from({length:q},()=>pessoa(k)).join(' / '):(k==='amigo'?'Nenhum amigo com quem contar.':'Nenhum inimigo. Ainda.');cpWzRender()},
+ cwNeuro(){},
  cwFonte(b){const k=b.dataset.v;if(k==='core'||!CPR.FONTES[k])return;const s=new Set(cw.fontes||['core']);s.has(k)?s.delete(k):s.add(k);cw.fontes=['core',...[...s].filter(z=>z!=='core')];cw.armas=cw.armas.filter(a=>cpFok(cw.fontes,a));cw.cyberX=cw.cyberX.filter(a=>cpFok(cw.fontes,a));cpWzRender()},
  cwNomeAle(){const r=L=>L[Math.floor(Math.random()*L.length)];cw.nome=r(CW_NOMES)+' '+r(CW_SOBRE);cw.apelido=r(CW_APEL);cpWzRender()},
  cwIr(b){const i=+b.dataset.v;if(i>=0&&i<cw.passo){cw.passo=i;cpWzRender();scrollTo(0,0)}},

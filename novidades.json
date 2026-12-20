@@ -1,5 +1,21 @@
 [
  {
+  "v": "2026.12.21-x",
+  "data": "2026-12-20",
+  "titulo": "Neuroport grátis e menu igual nos dois modos",
+  "novo": [
+   "Com o Edgerunners Mission Kit, a criação oferece o Neuroport grátis, sem custo e sem perda de Humanidade (dá para desmarcar)",
+   "Netrunners com o kit: cada quickhack mostra o nível de Interface que ele pede, e os que ainda não estão liberados ficam trancados",
+   "Aba Papel com o kit: mostra o que muda em cada papel nos anos 2070 (Fixer, Executivo, Mídia, Rockerboy, Policial, Nômade, Netrunner)"
+  ],
+  "melhor": [
+   "A tela inicial do Cyberpunk tem os atalhos na mesma ordem do D&D: Sessões, Oficina, Tomo, Importar"
+  ],
+  "corrigido": [
+   "Passo de equipamento da criação: as listas do pacote apareciam com fundo amarelo e as opções não escolhidas ficavam ilegíveis"
+  ]
+ },
+ {
   "v": "2026.12.21-w",
   "data": "2026-12-20",
   "titulo": "Edgerunners Mission Kit no Cyberpunk",
