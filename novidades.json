@@ -1,5 +1,26 @@
 [
  {
+  "v": "2026.12.22-f",
+  "data": "2026-12-20",
+  "titulo": "Ajustes no combate de Cyberpunk",
+  "novo": [
+   "Painel do turno de Cyberpunk: só Ação e Movimento (MOV × 2 m), com Atacar, Correr e Levantar; armas de CDT 2 fazem dois ataques com a mesma ação",
+   "PNJ de Cyberpunk com REF, Evasão, MOV e PB do corpo e da cabeça no painel do token; com REF 8 ou mais e Evasão, ele esquiva de tiros sozinho"
+  ],
+  "melhor": [
+   "Atacar respeita o combate: só com o combate ativo e na sua vez",
+   "Numa mesa de Cyberpunk somem as coisas do D&D: ataques de oportunidade, reações, auras, planos, defesas contra dano, condições que não existem no Cyberpunk e opções do combate automático que não se aplicam",
+   "A régua e o limite de movimento usam o MOV da ficha",
+   "Dano e cura comuns em PNJ vão direto nos PV"
+  ],
+  "corrigido": [
+   "A ficha de Cyberpunk aparecia vazia no painel ao lado do mapa; agora abre inteira, na aba Combate, e dá para editar por ali",
+   "“Rolar minha iniciativa” no painel de combate não funcionava com ficha de Cyberpunk",
+   "Desfazer um dano na ficha de Cyberpunk não funcionava",
+   "Na iniciativa, quem está mortalmente ferido no Cyberpunk aparecia com os testes de morte do D&D"
+  ]
+ },
+ {
   "v": "2026.12.22-e",
   "data": "2026-12-20",
   "titulo": "Combate automático no Cyberpunk",
