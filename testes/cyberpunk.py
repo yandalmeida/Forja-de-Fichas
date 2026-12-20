@@ -293,7 +293,7 @@ with sync_playwright() as p:
     E("document.querySelector('#hero [data-a=sis][data-v=cpr]').click()");g.wait_for_timeout(400)
     ok('tema cpr: cor neon e fonte futurista',cor('--acc').lower()=='#ff3355' and 'Orbitron' in cor('--ff'),[cor('--acc'),cor('--ff')])
     ok('tema cpr: tela inicial fala de Cyberpunk e troca o d20 pelo d10',('edgerunner' in E("document.querySelector('#hero').innerText").lower()) and E("document.querySelector('#d20wrap').offsetParent===null") and E("document.querySelector('#d10wrap').offsetParent!==null"))
-    ok('tema cpr: Oficina e Tomo; sem Importar; Sessoes avisa que chega depois',E("[...document.querySelectorAll('#hero .atalhos>*')].filter(e=>e.offsetParent).map(e=>e.textContent).join('|')").count('|')==2 and 'próxima etapa' in E("document.querySelector('#hero .atalhos').textContent"),E("document.querySelector('#hero .atalhos').textContent"))
+    ok('tema cpr: Importar, Oficina e Tomo; Sessoes avisa que chega depois',E("[...document.querySelectorAll('#hero .atalhos>*')].filter(e=>e.offsetParent).map(e=>e.textContent).join('|')").count('|')==3 and 'próxima etapa' in E("document.querySelector('#hero .atalhos').textContent"),E("document.querySelector('#hero .atalhos').textContent"))
     E("SES={id:'s1',nome:'Teste'};SBuser={id:'u1'};renderHome()");g.wait_for_timeout(150)
     ok('modo cpr: sem botao de voltar a mesa de D&D',not E("!!document.querySelector('#hero .mesab')"))
     E("location.hash='sessao'");g.wait_for_timeout(300)

@@ -49,7 +49,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   Qualquer código novo do D&D que percorra `fichas` precisa filtrar `!ehCpr(f)` (ou usar `fichasDoModo`).
 - Catálogo: bloco `<script>/* cpr.js */` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
   o script; ele reescreve o bloco no `index.html`). `ferramentas/cpr/modelos.json` tem os modelos de atributos lidos do livro.
-- Testes: `testes/cyberpunk.py` (modo, convivência com o D&D, tema, catálogo, ficha, criação, Tomo).
+- Testes: `testes/cyberpunk.py` (modo, convivência com o D&D, tema, catálogo, ficha, criação, Tomo, Oficina) e
+  `testes/cyberpunk_pdf.py` (importar PDF e JSON).
 - Fontes: https://cyberpunkred.wikidot.com (perícias, papéis, armas, armaduras), livro básico traduzido no Drive (pasta
   "Cyberpunk", PDF de 27 MB: o conector só lê até a página ~79 e não baixa arquivos acima de 10 MB) e o kit
   "Edgerunners Mission Kit" (lesões críticas, limiares de ferimento). Termos da ficha preenchível em português.
@@ -74,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-u** — "Oficina de Cyberpunk" (20/12/2026).
+- Versão publicada: **2026.12.21-v** — "Importar ficha de Cyberpunk" (20/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -96,7 +97,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     1) ✅ listas por papel (`CP_LISTA`, `f.cp.lista`) e histórico de PM (`f.cp.pmLog`, `cpPmHTML`) (2026.12.21-s).
     2) ✅ criação com resumo lateral (`.cpwres`), apelido e sortear nome (`cwNomeAle`) (2026.12.21-t). 3) ✅ Oficina de Cyberpunk
     (`cpOficina`, `CPO_T`, criações em `HB` com tipo `cpr_arma/cpr_armd/cpr_cyber/cpr_item`, injetadas em `CPR.*` por `cpHbInject`
-    com chave `hb_<id>`; `cpHbInject` roda dentro de `injectHB`, no carregamento: não use constantes da seção cpr nela) (2026.12.21-u). 4) importar ficha de Cyberpunk de PDF.
+    com chave `hb_<id>`; `cpHbInject` roda dentro de `injectHB`, no carregamento: não use constantes da seção cpr nela) (2026.12.21-u). 4) ✅ importar PDF de Cyberpunk
+    (`cpPdfAbre`, `cpPdfEntende` com `CPI_AT`/`CPI_PER`/`CPI_PAPEL` em inglês e português, tela `cpPdfTela`, `act.cpiCria`; JSON com
+    `sis:'cpr'` em `doimport`; teste `testes/cyberpunk_pdf.py`) (2026.12.21-v). As 4 etapas do terceiro pedido estão feitas.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
     netrunning, veículos, Oficina e importar PDF.
@@ -124,6 +127,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.21-v: importar ficha de Cyberpunk de PDF (campos ou texto, inglês ou português) e de JSON.
 - 2026-12-20 — Versão 2026.12.21-u: Oficina de Cyberpunk (armas, armaduras, cyberware, equipamentos próprios).
 - 2026-12-20 — Versão 2026.12.21-t: criação de Cyberpunk com resumo lateral, apelido e sortear nome.
 - 2026-12-20 — Versão 2026.12.21-s: listas por papel na aba Papel (equipe, veículos, contatos…) e histórico de PM.
