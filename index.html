@@ -6056,6 +6056,225 @@ Cinquenta moedas pesam cerca de meio quilo. Equipamento usado costuma ser vendid
 | Paladino | Golpes divinos e proteção ao redor |
 | Patrulheiro | Caçador à distância com magia da natureza |`;
 </script>
+<script>/* almanaque_cpr.js */
+/* Regras de Cyberpunk RED em texto próprio, no mesmo formato do almanaque.js */
+window.ALMTX_CPR=`## O básico|d20
+# Como funciona uma rolagem ~ teste d10 atributo pericia dv dificuldade base
+Quase tudo em Cyberpunk RED é **atributo + perícia + 1d10** contra um número-alvo, a Dificuldade (**DV**). Para ter sucesso, o total precisa **passar** do DV.
+- Atributo + perícia juntos formam a sua **Base** naquela perícia.
+- Sem a perícia, role só **atributo + 1d10**.
+- Num **teste resistido** (você contra outra pessoa), os dois rolam e o maior vence. **Empate: quem defende vence.**
+> Dificuldade (DV); Sucesso e falha crítica; Modificadores
+# Dificuldade (DV) ~ dv tabela dificil facil simples comum profissional heroico lendario
+O mestre escolhe o DV conforme a tarefa.
+| Dificuldade | DV |
+| Simples | 9 |
+| Comum | 13 |
+| Difícil | 15 |
+| Profissional | 17 |
+| Heroico | 21 |
+| Incrível | 24 |
+| Lendário | 29 |
+# Sucesso e falha crítica ~ explodir implodir 10 natural 1 natural critico
+- **10 no d10:** sucesso crítico. Role mais 1d10 e **some**. Um segundo 10 não explode de novo.
+- **1 no d10:** falha crítica. Role mais 1d10 e **subtraia**. Um segundo 1 não implode de novo.
+Na iniciativa e nos dados de dano isso não acontece.
+# Modificadores ~ penalidade bonus escuro bebado pressa ferramentas
+O mestre pode tirar pontos do seu teste por causa das condições. Eles se somam.
+| Condição | Modificador |
+| Pouca luz ou noite | −1 |
+| Nunca fez isso antes | −1 |
+| Tarefa complexa | −2 |
+| Sem as ferramentas certas | −2 |
+| Dormiu mal / sob muita tensão | −2 |
+| Exausto, muito bêbado ou sedado | −4 |
+| Fazendo escondido | −4 |
+| Fumaça, escuridão total | −4 |
+- **Perícia complementar:** um bom resultado numa perícia ligada pode dar **+1** no teste seguinte (uma vez, não acumula).
+- **Tempo extra:** levar quatro vezes mais tempo dá **+1**.
+- **Tentar de novo:** só se algo melhorou (mais tempo, ferramenta melhor, ajuda).
+# Sorte ~ luck sorte gastar pontos de sorte
+Você tem pontos de Sorte iguais ao seu atributo **SOR**. **Antes de rolar**, gaste quantos quiser: cada um vale **+1** no teste. Eles voltam no começo de cada sessão de jogo.
+# Atributos ~ int ref des tec cool fvo sor mov tco emp atributos stats
+| Atributo | Para quê |
+| INT (Inteligência) | Perceber, saber, raciocinar |
+| REF (Reflexos) | Armas de fogo, iniciativa, pilotar |
+| DES (Destreza) | Corpo a corpo, esquivar, atletismo |
+| TEC (Técnica) | Consertar, fabricar, primeiros socorros |
+| COOL (Frieza) | Intimidar, convencer, manter a calma |
+| FVO (Força de Vontade) | Resistir, aguentar, concentrar |
+| SOR (Sorte) | Pontos para gastar nos testes |
+| MOV (Movimento) | Quanto você anda |
+| TCO (Tipo Corporal) | Força, PV e Resistência à Morte |
+| EMP (Empatia) | Lidar com pessoas; cai com a Humanidade |
+- **PV:** 10 + 5 × a média de TCO e FVO (arredondada para cima).
+- **Resistência à Morte:** igual à TCO.
+## Turnos e ações|map
+# Iniciativa ~ iniciativa ordem ref 1d10 turno rodada
+No começo do combate, todos rolam **REF + 1d10**. A ordem vai do maior para o menor; empate se desfaz rolando de novo. Cada um faz o seu turno e, quando a fila acaba, começa uma nova rodada (uns 3 segundos).
+- Kerenzikov e Sandevistan somam na iniciativa.
+- A Consciência de Combate do Solo pode pôr pontos em Reação de Iniciativa.
+# O seu turno ~ turno acao movimento uma acao
+Em cada turno você tem **1 ação de movimento + 1 ação**.
+- **Movimento:** até **MOV × 2 metros**, ou MOV quadrados no mapa (diagonal vale um quadrado).
+- **Dividir:** dá para andar, agir e terminar de andar depois.
+- **Correr:** gaste a sua ação para ter mais uma ação de movimento.
+- Nadar, escalar e saltar custam o dobro do movimento.
+# Ações ~ acoes lista atacar recarregar estabilizar agarrar levantar usar objeto
+| Ação | O que faz |
+| Atacar | Um ataque corpo a corpo ou a distância |
+| Recarregar | Troca o pente inteiro por um tipo de munição |
+| Correr | Mais uma ação de movimento |
+| Estabilizar | Começa a cura de alguém (ou tira de Mortalmente Ferido) |
+| Agarrar | Segura alguém ou toma um objeto da mão dele |
+| Levantar | Sai do chão (caído, você não se move) |
+| Usar perícia | Uma tarefa rápida; tarefas longas levam vários turnos |
+| Usar objeto | Guardar uma arma, abrir algo, ativar um item |
+| Ação mantida | Guarda a ação para um gatilho que você escolhe |
+Sacar uma arma à mão ou largar uma arma no chão não gasta ação. Pegar ou largar escudo gasta.
+# Cadência de tiro (CDT) ~ cdt dois ataques duas armas cadencia
+A **CDT** diz quantos ataques uma arma faz com uma ação de ataque.
+- **CDT 2:** dois ataques, que podem ser divididos com o movimento e até entre duas armas de CDT 2.
+- **CDT 1:** um ataque, que ocupa a ação inteira.
+- Nunca mais que **dois ataques por ação**, e nunca duas armas de CDT 1 na mesma ação.
+## Ataques|target
+# Ataque a distância ~ tiro distancia dv alcance arma de fogo pistola rifle
+**REF + perícia da arma + 1d10** contra o **DV do alcance** (tabela abaixo). Passou do DV, acertou.
+- Perícias: Armas Curtas (pistolas e submetralhadoras), Fuzil (espingardas e rifles), Arqueirismo, Armas Pesadas.
+- O DV depende do tipo da arma e da distância até o alvo.
+> DV por alcance; Esquivar de balas; Disparo concentrado
+# DV por alcance ~ tabela alcance distancia metros dv pistola submetralhadora espingarda rifle sniper arco granada missil
+| Arma | 0–6 m | 7–12 | 13–25 | 26–50 | 51–100 | 101–200 | 201–400 | 401–800 |
+| Pistola | 13 | 15 | 20 | 25 | 30 | 30 | — | — |
+| Submetralhadora | 15 | 13 | 15 | 20 | 25 | 25 | 30 | — |
+| Espingarda (balote) | 13 | 15 | 20 | 25 | 30 | 35 | — | — |
+| Rifle de assalto | 17 | 16 | 15 | 13 | 15 | 20 | 25 | 30 |
+| Rifle de precisão | 30 | 25 | 25 | 20 | 15 | 16 | 17 | 20 |
+| Arco e besta | 15 | 13 | 15 | 17 | 20 | 22 | — | — |
+| Lança-granadas | 16 | 15 | 15 | 17 | 20 | 22 | 25 | — |
+| Lança-mísseis | 17 | 16 | 15 | 15 | 20 | 20 | 25 | 30 |
+No mapa, cada quadrado vale **2 metros**.
+# Esquivar de balas ~ esquiva evasao ref 8 desviar tiro
+Quem tem **REF 8 ou mais** pode trocar o DV do alcance por um teste de **DES + Evasão + 1d10**. O atacante precisa passar desse número. Vale também contra fogo automático, explosivos e objetos arremessados.
+# Corpo a corpo ~ melee arma branca faca espada briga dex evasao
+**DES + perícia + 1d10** contra **DES + Evasão + 1d10** do defensor (empate: o defensor vence).
+- O alvo precisa estar ao alcance: **2 metros** (um quadrado ao lado).
+- Quase todo ataque corpo a corpo é **CDT 2**; armas brancas muito pesadas são CDT 1.
+- **Armas brancas e artes marciais ignoram metade do PB** do defensor (arredondado para cima). Briga não.
+| Arma branca | Exemplos | Dano |
+| Leve | Faca, machadinha | 1d6 |
+| Média | Taco, pé de cabra, facão | 2d6 |
+| Pesada | Espada, cano | 3d6 |
+| Muito pesada | Motosserra, marreta | 4d6 |
+Com **TCO 8 ou mais**, dá para usar com uma mão uma arma feita para duas.
+# Briga e artes marciais ~ soco briga artes marciais desarmado dano tco
+O dano desarmado depende da TCO.
+| TCO | Dano |
+| 4 ou menos | 1d6 |
+| 5 a 6 | 2d6 |
+| 7 a 10 | 3d6 |
+| 11 ou mais | 4d6 |
+- Com **cyberbraço**, a briga causa pelo menos **2d6**.
+- Artes marciais exigem pelo menos 1 ponto na perícia, ignoram metade do PB e têm movimentos especiais.
+# Disparo concentrado ~ mirar cabeca tiro mirado headshot perna item -8
+Gaste a ação inteira num único ataque com **−8** e escolha um ponto:
+| Alvo | Efeito se acertar |
+| Cabeça | O dano que passa pelo PB da cabeça é **dobrado** |
+| Item na mão | Se passar 1 ponto de dano, ele larga o item |
+| Perna | Se passar 1 ponto de dano, sofre a lesão Perna Quebrada |
+Não funciona com fogo automático nem com cartucho de espingarda.
+# Disparo automático ~ rajada automatico autofire submetralhadora rifle de assalto
+Custa uma ação e **10 balas**, e usa a perícia **Automática** (×2). O DV vem de uma tabela própria:
+| Arma | 0–6 m | 7–12 | 13–25 | 26–50 | 51–100 |
+| Submetralhadora | 20 | 17 | 20 | 25 | 30 |
+| Rifle de assalto | 22 | 20 | 17 | 20 | 25 |
+Se acertar, role **2d6** e multiplique por **quanto você passou do DV**, até **×3** (submetralhadora) ou **×4** (rifle de assalto). Dois 6 nos dados causam lesão crítica.
+# Disparo supressivo ~ supressao cobertura fvo concentracao
+Custa uma ação e 10 balas. Quem estiver a pé até **25 m**, fora de cobertura e na sua linha de visão rola **FVO + Concentração + 1d10** contra o seu **REF + Automática + 1d10**. Quem perder usa o próximo movimento (e, se não bastar, a ação) para buscar cobertura.
+# Espingarda com cartucho ~ cartucho chumbo espingarda area 3d6
+Um ataque contra **DV13**. Se acertar, todos à sua frente até **6 m** que você vê levam **3d6**. Não dá para mirar.
+# Explosivos ~ granada explosao area missil
+Explosivos atingem todos num quadrado de **10 m × 10 m** (5 × 5 quadrados) em volta do ponto mirado, com uma rolagem de dano só. Se errar o DV, o mestre decide onde caiu. Com REF 8 ou mais, dá para esquivar e sair da área.
+# Agarrar e arremessar ~ agarrar estrangular derrubar arremessar jogar
+- **Agarrar:** os dois rolam **DES + Briga + 1d10**. Quem agarra segura o outro ou toma um objeto. Os dois ficam com −2 em tudo.
+- **Estrangular / derrubar:** quem segura causa dano igual à sua **TCO**, sem armadura.
+- **Arremessar um objeto:** **DES + Atletismo + 1d10**, até 25 m, com a tabela do lança-granadas.
+## Dano e armadura|sword
+# Sofrendo dano ~ dano armadura pb ablacao desgaste reduzir
+1. O atacante rola o dano.
+2. Tire o **PB** da armadura do local (corpo, ou a cabeça num disparo concentrado na cabeça).
+3. O que sobrar sai dos **PV**.
+4. Se passou algum dano, o **PB daquele local cai 1** até ser consertado.
+Fogo, veneno e algumas outras coisas ignoram a armadura.
+# Armadura e PB ~ armadura pb poder de bloqueio penalidade kevlar armorjack
+A armadura vai na **cabeça** e no **corpo**. Só a mais forte de cada local conta (não somam). A pior penalidade entre as peças vestidas tira de **REF, DES e MOV**.
+| Armadura | PB | Penalidade |
+| Couro | 4 | — |
+| Kevlar | 7 | — |
+| Armorjack leve | 11 | — |
+| Traje Bodyweight | 11 | — |
+| Armorjack médio | 12 | −2 |
+| Armorjack pesado | 13 | −2 |
+| Flak | 15 | −4 |
+| Metalgear | 18 | −4 |
+# Cobertura ~ cobertura parede proteger esconder pv da cobertura
+Você está coberto se estiver atrás de algo que **para uma bala** e o atirador **não tem linha de visão**. Não existe meia cobertura. A cobertura tem PV; um pedaço de 2 × 2 m pode ser atacado e, a 0 PV, é destruído (o dano que sobra se perde).
+| Material | Grossa | Fina |
+| Aço | 50 | 25 |
+| Pedra | 40 | 20 |
+| Vidro blindado | 30 | 15 |
+| Concreto | 25 | 10 |
+| Madeira | 20 | 5 |
+| Gesso, espuma, plástico | 15 | 0 |
+# Escudos ~ escudo balistico escudo humano
+Enquanto o escudo tiver PV, você está em cobertura. Contra um ataque que você vê, pode pôr o escudo na frente: ele leva o ataque inteiro (e você não esquiva). Escudo balístico: 10 PV.
+## Ferimentos e morte|heart
+# Estados de ferimento ~ gravemente ferido mortalmente ferido metade pv penalidade
+| Estado | Quando | Efeito |
+| Levemente ferido | Abaixo do PV máximo | Nenhum |
+| Gravemente ferido | Abaixo da metade dos PV | −2 em todas as ações |
+| Mortalmente ferido | Abaixo de 1 PV | −4 em tudo, −6 no MOV, Resistência à Morte a cada turno |
+Mortalmente ferido, cada ataque que acerta causa uma lesão crítica.
+# Resistência à Morte ~ teste contra a morte death save tco morrer
+No começo de cada turno **mortalmente ferido**, role **1d10**: se der **menos que a sua TCO**, você continua vivo. **10 sempre falha.** Cada teste soma **+1** nos seguintes, até alguém estabilizar você. Algumas lesões críticas também somam +1. **Falhou uma vez, morreu.**
+# Lesões críticas ~ critico lesao dois 6 +5 tabela
+Quando **dois ou mais dados de dano caem 6** num ataque, o alvo sofre uma **lesão crítica**: role **2d6** na tabela do corpo (ou da cabeça, se foi um disparo concentrado na cabeça). Toda lesão crítica causa mais **5 de dano direto nos PV**, mesmo que nada passe pela armadura.
+- Exemplos no corpo: braço quebrado, costelas quebradas, perna quebrada, objeto alojado.
+- Exemplos na cabeça: concussão, olho danificado, maxilar quebrado.
+A tabela completa está na aba Combate da ficha.
+# Estabilizar ~ estabilizar primeiros socorros paramedico curar dv
+Gaste uma ação e role **TEC + Primeiros Socorros** (ou **Paramédico**) **+ 1d10**:
+| Estado do alvo | DV |
+| Levemente ferido | 10 |
+| Gravemente ferido | 13 |
+| Mortalmente ferido | 15 |
+Um alvo mortalmente ferido estabilizado volta para **1 PV**, desacordado.
+# Cura natural ~ curar descanso recuperar pv por dia
+Depois de estabilizado, você recupera **PV iguais à sua TCO por dia** inteiro de descanso.
+# Fogo, veneno e queda ~ fogo veneno queda afogamento eletrocucao
+- **Fogo:** 2, 4 ou 6 de dano direto por turno, conforme a intensidade.
+- **Veneno:** teste de Resistir a Tortura/Drogas contra DV 11, 13 ou 15; falhou, 1d6, 2d6 ou 3d6 direto nos PV.
+- **Queda:** de 10 m para cima, 2d6 a cada 10 m (a armadura absorve).
+- **Afogamento:** dá para prender o ar TCO minutos; depois, TCO de dano por turno.
+- **Eletrocução:** 6d6, que a armadura absorve.
+## Humanidade e cyberware|bolt
+# Humanidade ~ humanidade emp ciberpsicose perda cyberware
+Você começa com **Humanidade = EMP × 10**. Cada cyberware tira um pouco (fixo na criação, rolado depois). A cada dezena perdida, o **EMP** também cai.
+- Ao chegar a **0 ou menos**, o personagem entra em **ciberpsicose** e passa para o mestre.
+# Terapia ~ terapia recuperar humanidade medtech
+Uma semana de terapia com um Medtech (perícia Tecnologia Médica):
+| Terapia | DV | Efeito |
+| Perda padrão | 15 | Recupera 2d6 de Humanidade |
+| Perda extrema | 17 | Recupera 4d6 de Humanidade |
+| Dependência | 15 | Livra de um vício |
+Cada peça de cyberware reduz o **máximo** de Humanidade que a terapia devolve em 2 (borgware, em 4).
+## Personagem|user
+# Pontos de Melhoria ~ pm melhorar pericia subir nivel custo
+| O que | Custo |
+| Subir uma perícia | Novo nível × 20 PM |
+| Perícia (×2) | O dobro |
+| Habilidade do Papel | Novo nível × 60 PM |`;
+</script>
 <script>/* cpr.js */
 /* Forja de Fichas — catálogo do Cyberpunk RED. Gerado por cpr/gera.py; resumos próprios. Fontes: cyberpunkred.wikidot.com,
    livro básico traduzido (modelos de atributos, Fluxovida, habilidades de papel) e kit Edgerunners (lesões críticas). */
@@ -6425,7 +6644,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.22-c';let lgModo='entrar';
+const APP_VER='2026.12.22-d';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -7402,8 +7621,8 @@ function renderSessao(soft){const el=$('#v-sessao');if(view==='sessoes'){if(!sof
  const compacto=sesAba==='mapa'&&!MP.topoAb;
  el.innerHTML=(compacto?'':topo)+(compacto?`<div class="card sescomp"><a class="btn sm ghost" href="#sessoes" aria-label="Voltar para as sessões" title="Voltar para as sessões" style="padding:0 10px">←</a><div style="min-width:0;flex:1"><div class="sn">${esc(SES.nome)}</div><div class="sc">Código <b>${esc(SES.id)}</b><span>${meuNome?' · '+esc(meuNome):''}${SES.souMestre?' · mestre':''}</span></div></div><button class="btn sm pri" data-a="sescopia" title="Copiar convite" aria-label="Copiar convite">🔗<span class="frx"> Convite</span></button><button class="btn sm ghost" data-a="sessair" title="Fecha a mesa nesta tela. Você continua membro.">Sair</button>${ddM}<button class="btn sm ghost" data-a="sestopo" aria-label="Mostrar detalhes da mesa" title="Mostrar detalhes (trocar personagem)">▾</button></div>`:`<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;overflow-wrap:anywhere">${esc(SES.nome)}</h3><p class="mute" style="margin:4px 0 0;font-size:14px">Código: <b style="letter-spacing:2px;color:var(--ink)">${esc(SES.id)}</b>${SES.souMestre?' · você é o mestre':''}</p></div><div class="row" style="gap:6px"><button class="btn sm pri" data-a="sescopia">Copiar convite</button><button class="btn sm ghost" data-a="sessair" title="Fecha a mesa nesta tela. Você continua membro e volta pela lista de sessões.">Sair</button>${ddM}${sesAba==='mapa'?'<button class="btn sm ghost" data-a="sestopo" aria-label="Recolher" title="Recolher">▴</button>':''}</div></div>
   <div class="mini" style="margin-top:10px"><div><label for="ses-mf">Seu personagem nesta sessão</label><select id="ses-mf" data-sesf><option value="">Nenhum (só assistir)</option>${minhas.map(f=>`<option value="${esc(f.id)}"${f.id===eu.ficha_id?' selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div></div></div>`)+`
- <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px"><button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${sesAba==='mesa'}" class="${sesAba==='mesa'?'on':''}">Mesa</button><button role="tab" data-a="sesaba" data-v="mapa" aria-selected="${sesAba==='mapa'}" class="${sesAba==='mapa'?'on':''}">Mapa</button><button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${sesAba==='imagens'}" class="${sesAba==='imagens'?'on':''}">Imagens${sesImgNovas?` <span class="badge">${sesImgNovas}</span>`:''}</button><button role="tab" data-a="sesaba" data-v="diario" aria-selected="${sesAba==='diario'}" class="${sesAba==='diario'?'on':''}">Diário</button>${CPM?'':`<button role="tab" data-a="sesaba" data-v="regras" aria-selected="${sesAba==='regras'}" class="${sesAba==='regras'?'on':''}">Regras</button>`}</div>
- ${sesAba==='regras'&&!CPM?`<div class="card" style="margin:12px 0 0"><h3>Almanaque de regras</h3>${almHTML()}</div>`:sesAba==='diario'?diaHTML():sesAba==='imagens'?imgAbaHTML():sesAba==='mapa'?mapaAbaHTML():`<div id="sesRg">${CPM?'':rgHTML()}</div><h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
+ <div class="seg sesabas" role="tablist" aria-label="Seções da sessão" style="margin:14px 0 4px"><button role="tab" data-a="sesaba" data-v="mesa" aria-selected="${sesAba==='mesa'}" class="${sesAba==='mesa'?'on':''}">Mesa</button><button role="tab" data-a="sesaba" data-v="mapa" aria-selected="${sesAba==='mapa'}" class="${sesAba==='mapa'?'on':''}">Mapa</button><button role="tab" data-a="sesaba" data-v="imagens" aria-selected="${sesAba==='imagens'}" class="${sesAba==='imagens'?'on':''}">Imagens${sesImgNovas?` <span class="badge">${sesImgNovas}</span>`:''}</button><button role="tab" data-a="sesaba" data-v="diario" aria-selected="${sesAba==='diario'}" class="${sesAba==='diario'?'on':''}">Diário</button><button role="tab" data-a="sesaba" data-v="regras" aria-selected="${sesAba==='regras'}" class="${sesAba==='regras'?'on':''}">Regras</button></div>
+ ${sesAba==='regras'?`<div class="card" style="margin:12px 0 0"><h3>Almanaque de regras${CPM?' · Cyberpunk RED':''}</h3>${almHTML()}</div>`:sesAba==='diario'?diaHTML():sesAba==='imagens'?imgAbaHTML():sesAba==='mapa'?mapaAbaHTML():`<div id="sesRg">${CPM?'':rgHTML()}</div><h3 style="margin:16px 0 8px">Na mesa</h3><div class="sesmesa" id="sesMesa">${sesMesaHTML()}</div>
  <div class="cols sescols" style="margin-top:16px;align-items:start"><div class="card" style="margin:0"><h3 style="margin:0 0 8px">Chat</h3>${chatBoxHTML('sesChatL')}</div>
  <div class="card" style="margin:0"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Rolagens</h3>${SES.souMestre?'<button class="btn sm ghost" data-a="seslimpa">Limpar</button>':''}</div>
   <label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" data-a="sessec"${sesSecreto?' checked':''} style="width:20px;min-height:20px"> Rolar escondido (só o mestre vê)</label>
@@ -7414,10 +7633,12 @@ function renderSessao(soft){const el=$('#v-sessao');if(view==='sessoes'){if(!sof
 /* ---------- almanaque de regras ---------- */
 const ALM={q:'',ed:'',cat:'',ab:new Set(),L:null};
 const ALM_IC={d20:'🎲',sword:'⚔',bolt:'⚡',target:'🎯',heart:'❤',mask:'🎭',wand:'✨',map:'🗺',user:'👤'};
-function almLe(){if(ALM.L)return ALM.L;const L=[];let g='',ic='',e=null;String(window.ALMTX||'').split('\n').forEach(l=>{if(l.startsWith('## ')){[g,ic]=l.slice(3).split('|');return}if(l.startsWith('# ')){const[n,k]=l.slice(2).split(' ~ ');e={i:L.length,n,k:k||'',g,ic,tx:[],ver:[]};L.push(e);return}if(!e||!l.trim())return;if(l.startsWith('> ')){e.ver=l.slice(2).split(';').map(x=>x.trim());return}const m=l.match(/^@(14|24) (.*)$/);e.tx.push(m?[m[1],m[2]]:['',l])});
+/* numa mesa de Cyberpunk (ou no modo Cyberpunk) o almanaque é o de Cyberpunk RED */
+const almCpr=()=>modoSis()==='cpr';
+function almLe(){const cp=almCpr();if(ALM.L&&ALM.Lcp===cp)return ALM.L;ALM.Lcp=cp;ALM.ab.clear();const L=[];let g='',ic='',e=null;String((cp?window.ALMTX_CPR:window.ALMTX)||'').split('\n').forEach(l=>{if(l.startsWith('## ')){[g,ic]=l.slice(3).split('|');return}if(l.startsWith('# ')){const[n,k]=l.slice(2).split(' ~ ');e={i:L.length,n,k:k||'',g,ic,tx:[],ver:[]};L.push(e);return}if(!e||!l.trim())return;if(l.startsWith('> ')){e.ver=l.slice(2).split(';').map(x=>x.trim());return}const m=l.match(/^@(14|24) (.*)$/);e.tx.push(m?[m[1],m[2]]:['',l])});
  L.forEach(e=>{e.bn=semAc(e.n);e.bk=semAc(e.k);e.b24=semAc(e.tx.filter(x=>x[0]!=='14').map(x=>x[1]).join(' '));e.b14=semAc(e.tx.filter(x=>x[0]!=='24').map(x=>x[1]).join(' '));e.dif=e.tx.some(x=>x[0])});return ALM.L=L}
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
-function almEd(){if(ALM.ed)return ALM.ed;const f=SES&&minhaFicha();if(f)return f.sis==='2014'?'14':'24';const n=SES?sesMembros.filter(m=>(m.ficha||{}).sis==='2014').length:0;return n&&n*2>sesMembros.filter(m=>m.ficha).length?'14':'24'}
+function almEd(){if(almCpr())return'24';if(ALM.ed)return ALM.ed;const f=SES&&minhaFicha();if(f)return f.sis==='2014'?'14':'24';const n=SES?sesMembros.filter(m=>(m.ficha||{}).sis==='2014').length:0;return n&&n*2>sesMembros.filter(m=>m.ficha).length?'14':'24'}
 const almNeg=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 function almCorpo(e,ed){const L=e.tx.filter(x=>!x[0]||x[0]===ed);let h='',ul=0,tb=null;const fim=()=>{if(ul){h+='</ul>';ul=0}if(tb){h+=`<div class="almt"><table class="mdt">${tb.map((r,i)=>`<tr>${r.map(c=>i?`<td>${almNeg(c)}</td>`:`<th>${almNeg(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;tb=null}};
  L.forEach(([q,l])=>{if(l.startsWith('|')){if(ul)fim();const r=l.split('|').slice(1,-1).map(x=>x.trim());if(tb&&tb[0].length!==r.length)fim();(tb=tb||[]).push(r);return}if(tb)fim();if(l.startsWith('- ')){if(!ul){h+='<ul>';ul=1}h+=`<li>${almNeg(l.slice(2))}</li>`;return}fim();h+=`<p>${almNeg(l)}</p>`});fim();
@@ -7430,8 +7651,8 @@ const almItem=(e,ed,ab,g)=>`<details class="almi" data-almi="${e.i}"${ab?' open'
 function almLista(){const ed=almEd(),L=almLe(),A_=almBusca(ALM.q,ed);if(A_)return A_.length?`<p class="mute almn">${A_.length===1?'1 regra encontrada':A_.length+' regras encontradas'}</p>${A_.map((e,i)=>almItem(e,ed,ALM.ab.has(e.i)||A_.length===1||(i===0&&A_[0].bn.startsWith(semAc(ALM.q).trim())),1)).join('')}`:`<div class="almz"><b>Nada encontrado para “${esc(ALM.q)}”.</b><p class="mute">Tente uma palavra só, como “agarrar”, “descanso” ou “cobertura”. Nomes em inglês também funcionam.</p></div>`;
  const G=[...new Set(L.map(e=>e.g))].filter(g=>!ALM.cat||g===ALM.cat);return G.map(g=>{const M=L.filter(e=>e.g===g);return`<section class="alms"><h4>${ALM_IC[M[0].ic]||''} ${esc(g)}</h4>${M.map(e=>almItem(e,ed,ALM.ab.has(e.i))).join('')}</section>`}).join('')}
 const almTemas=()=>{const L=almLe();return[['','Tudo',L.length],...[...new Set(L.map(e=>e.g))].map(g=>[g,g,L.filter(e=>e.g===g).length])].map(([v,n,q])=>`<button class="${ALM.cat===v&&!ALM.q?'on':''}" data-a="almcat" data-v="${esc(v)}" aria-pressed="${ALM.cat===v&&!ALM.q}">${esc(n)} <small>${q}</small></button>`).join('')};
-const almEdHTML=()=>['24','14'].map(v=>`<button data-a="almed" data-v="${v}" class="${almEd()===v?'on':''}" aria-pressed="${almEd()===v}">20${v}</button>`).join('');
-function almHTML(){return`<div class="alm"><div class="almtopo"><input type="search" class="almq" value="${esc(ALM.q)}" placeholder="Buscar uma regra: agarrar, cobertura, concentração…" aria-label="Buscar uma regra" autocomplete="off"><div class="seg almed" role="group" aria-label="Edição das regras">${almEdHTML()}</div></div><div class="almg"><nav class="almnav" aria-label="Temas">${almTemas()}</nav><div class="almr" aria-live="polite">${almLista()}</div></div></div>`}
+const almEdHTML=()=>almCpr()?'':['24','14'].map(v=>`<button data-a="almed" data-v="${v}" class="${almEd()===v?'on':''}" aria-pressed="${almEd()===v}">20${v}</button>`).join('');
+function almHTML(){return`<div class="alm"><div class="almtopo"><input type="search" class="almq" value="${esc(ALM.q)}" placeholder="${almCpr()?'Buscar uma regra: esquivar, cobertura, disparo automático…':'Buscar uma regra: agarrar, cobertura, concentração…'}" aria-label="Buscar uma regra" autocomplete="off"><div class="seg almed" role="group" aria-label="Edição das regras"${almCpr()?' hidden':''}>${almEdHTML()}</div></div><div class="almg"><nav class="almnav" aria-label="Temas">${almTemas()}</nav><div class="almr" aria-live="polite">${almLista()}</div></div></div>`}
 function almPinta(){document.querySelectorAll('.alm').forEach(a=>{a.querySelector('.almr').innerHTML=almLista();a.querySelector('.almnav').innerHTML=almTemas();a.querySelector('.almed').innerHTML=almEdHTML()})}
 function almAbre(q){if(q!==undefined){ALM.q=q;ALM.cat=''}modal(`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap"><h3 style="margin:0">📖 Almanaque de regras</h3><button class="x" data-a="fechamodal" aria-label="Fechar">×</button></div>${almHTML()}`);$('#modalroot .modal>div').classList.add('almw');if(matchMedia('(pointer:coarse)').matches&&document.activeElement)document.activeElement.blur()}
 let almTm=0;document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('almq'))return;ALM.q=e.target.value;clearTimeout(almTm);almTm=setTimeout(()=>{ALM.ab.clear();almPinta()},120)});
