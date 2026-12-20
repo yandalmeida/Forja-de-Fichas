@@ -416,6 +416,49 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
+/* combate na mesa: modal de ataque, defesa, turno, avisos, PNJ e cartão */
+#cpatqm h3{margin:0 0 12px}
+.cpatqh{font:800 11px/1 var(--ff);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.cpatqa{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.cpatqa li{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--panel2)}
+.cpalvo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.cpalvo b{overflow-wrap:anywhere}
+.cpdist{flex:none;font:800 13px/1 var(--ff);color:var(--sup);padding:4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sup) 50%,transparent);font-variant-numeric:tabular-nums}
+.cpatqd{display:flex;flex-wrap:wrap;gap:5px}
+.cpdvc{font-size:12px;color:var(--mute);padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);line-height:1.3}.cpdvc b{color:var(--gold);font-family:var(--ff)}
+.cpdvc.fora{opacity:.6}.cpdvc.fora b{color:var(--mute)}.cpdvc.cc{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+#cpatqm .cpof{grid-template-columns:repeat(2,minmax(0,1fr))}#cpatqm label{font-weight:700}#cpatqm label small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}
+#cpatqm .cpof label{align-content:end}
+.cpatqw{display:grid;gap:4px}
+#cpatqm .cpatqc{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;align-items:flex-start;gap:10px;color:var(--ink);cursor:pointer}
+#cpatqm .cpatqc input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--acc)}#cpatqm .cpatqc small{display:block;margin-top:2px}
+.cpatqb{justify-content:flex-end;gap:8px;margin-top:14px}
+@media(max-width:520px){#cpatqm .cpof{grid-template-columns:1fr}.cpatqb .btn{flex:1;white-space:nowrap;padding:0 10px}}
+#cpdefm h3{margin:0 0 12px;color:var(--acc)}
+.cpdefh{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin:0 0 12px}
+.cpdefa{display:grid;place-items:center;min-width:64px;padding:6px 8px;border-radius:10px;border:2px solid var(--acc);box-shadow:0 0 10px color-mix(in srgb,var(--acc) 35%,transparent)}
+.cpdefa small{font:800 10px/1 var(--ff);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.cpdefa b{font:800 28px/1.1 var(--ff);color:var(--ink)}
+.cpdefi{display:grid;gap:3px;min-width:0}.cpdefi>b{overflow-wrap:anywhere}.cpdefi span{font-size:13px;color:var(--sup)}
+.cpdeft{margin:0 0 12px;color:var(--mute);font-size:14px;line-height:1.45}.cpdeft b{color:var(--ink)}
+.cpdefo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cpdefb{min-height:48px}
+.cpdefz{font-size:12px;margin:10px 0 0;color:var(--mute);text-align:center}
+@media(max-width:420px){.cpdefo{grid-template-columns:1fr}}
+.cpeco .ecol{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cpeco .ecol>*{min-height:38px}
+.cpeco .ecoc{font-size:12.5px}.cpeco .ecol .btn.sm{white-space:nowrap;padding:0 6px;font-size:12.5px}
+.cpecot{font-size:12px;color:var(--mute);margin-bottom:6px}
+.cpeco .ecom i b{background:var(--sup);box-shadow:0 0 6px var(--sup)}.cpeco .ecog .btn.sm{font-size:12px}
+.cpres{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 8px;margin:8px auto 0;padding:6px 10px;max-width:460px;border-radius:8px;background:rgb(127 127 127/.12);border-left:3px solid var(--mute);font-size:13px;line-height:1.4}
+.cpres b{font:800 13px var(--ff);letter-spacing:.03em;color:var(--mute)}
+.cpres.hit{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.cpres.hit b{color:var(--acc)}
+.cpres.esp{border-left-color:var(--sup)}.cpres.crit{border-left-color:var(--gold);color:var(--gold);font-weight:700}
+.cpresb{margin-top:10px}.cpnl{display:block;margin-top:6px}
+#mapaSel .mpshp.cpnpc,.cpnpc{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.cpnpc>div{display:grid;gap:3px;min-width:0}.cpnpc label{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpnpc input{text-align:center;font-variant-numeric:tabular-nums}
+.cpnpch{margin:4px 0 0;font-size:11.5px;color:var(--mute)}
+@media(max-width:420px){#mapaSel .mpshp.cpnpc,.cpnpc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cpmcs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cpmcs span{font:700 12.5px/1 var(--ff);padding:5px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cpmcs .pv{border-color:color-mix(in srgb,var(--sup) 55%,transparent);color:var(--sup)}
 .cpatqa{margin:0 0 10px;padding-left:18px;display:grid;gap:2px}
 .cpcybw{display:grid;grid-template-columns:1fr 150px 1fr 1fr;gap:12px;align-items:start;margin:4px 0 14px}
 .cpscol{display:grid;gap:12px}.cpskw{position:sticky;top:70px;align-self:start}
@@ -7542,7 +7585,7 @@ function sesBloqHTML(){const L=SES&&SES.souMestre&&SES.bloq||[];return L.length?
 function cpMesaCard(m,f,c){const eu=m.user_id===SBuser.id,mestre=m.user_id===SES.mestre,pv=+f.pv.atual||0,A=f.cp.armad,pb=p=>A[p]&&A[p].k?A[p].pbAt:0,fer=c.ferido==='mortal'?'Mortalmente ferido':c.ferido==='grave'?'Gravemente ferido':'';
  return`<div class="card" style="margin:0;${temaCor(f)?'border-left:4px solid '+temaCor(f):''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">${f.foto?`<img src="${f.foto}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${anelCor(f)||'transparent'}">`:''}<div style="min-width:0;flex:1"><b style="overflow-wrap:anywhere">${esc(f.nome||'Sem nome')}</b><small class="mute" style="display:block">${mestre?'👑 ':''}${esc(m.nick||'Jogador')}${eu?' (você)':''}${mestre?' · mestre':''}</small></div></div>
  ${m.privada?`<div class="meta" style="margin-top:6px">🔒 Ficha privada${eu?mestre?': só você vê':': só você e o mestre veem':': só o jogador e você veem'}</div>`:''}
- <div class="meta" style="margin-top:6px">${esc(cpLinha(f))}</div><div class="st" style="margin-top:4px"><span>PV ${pv}/${c.pv}</span><span title="Poder de bloqueio da armadura">PB ${pb('cabeca')}/${pb('corpo')}</span><span>REF ${c.at.ref}</span><span>Hum. ${c.hum}</span></div>
+ <div class="meta" style="margin-top:6px">${esc(cpLinha(f))}</div><div class="cpmcs"><span class="pv">PV ${pv}/${c.pv}</span><span title="Poder de bloqueio da armadura (cabeça/corpo)">PB ${pb('cabeca')}/${pb('corpo')}</span><span>REF ${c.at.ref}</span><span>Hum. ${c.hum}</span></div>
  <div class="hpbar" style="margin:6px 0 0"><i style="width:${Math.max(0,Math.min(100,pv/Math.max(1,c.pv)*100))}%;background:${fer?'var(--acc)':'var(--sup)'}"></i></div>${fer?`<div class="meta" style="margin-top:6px;color:var(--acc);font-weight:700">${fer}</div>`:''}
  <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu?'Abrir minha ficha':'Ver ficha'}</button>${eu?`<button class="btn sm ghost" data-a="sespriv" aria-pressed="${!!m.privada}">${m.privada?'Abrir para a mesa':'🔒 Deixar privada'}</button>`:''}${SES.souMestre&&!eu?`<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`:''}</div></div>`}
 function sesMesaHTML(){return sesMesaLista()+sesBloqHTML()}
@@ -7947,7 +7990,7 @@ function mpReguaRender(){const s=$('#mapaRegua');if(!s)return;const w=mpW(),h=mp
   return`<polyline points="${P.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${cor}" stroke-width="${3/z}" stroke-dasharray="${9/z} ${6/z}" stroke-linecap="round" stroke-linejoin="round"/>${P.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="${(i===0||i===P.length-1?5:3.5)/z}" fill="${cor}"/>`).join('')}<text x="${r.b.x+12/z}" y="${r.b.y-12/z}" font-size="${fs}" fill="#fff" stroke="#000" stroke-width="${3.5/z}" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="800">${q} ${q===1?'quadrado':'quadrados'} · ${m} m${r.eu&&meuDesl?' de '+String(meuDesl).replace('.',',')+' m':''}${r.n&&!r.eu?' · '+esc(r.n):''}</text>${r.eu&&r.fim&&P.length?`<text x="${r.b.x+12/z}" y="${r.b.y+8/z}" font-size="${11/z}" fill="#fff" stroke="#000" stroke-width="${3/z}" paint-order="stroke" font-family="system-ui,sans-serif">arraste do ponto final para continuar</text>`:''}`}).join('')}
 function mpSelExtra(t,i,pode){const d=t.dados||{},m=SES.souMestre,CPM=sesCpr(SES);let h='',mx='';
  if(pode&&!i.ficha&&CPM){const st=(k,n)=>`<div><label for="mpst-${k}">${n}</label><input id="mpst-${k}" type="number" inputmode="numeric" data-mpst="${k}" data-id="${esc(t.id)}" value="${esc(d[k]??'')}"></div>`;
-  h+=`<div class="mini mpshp" style="margin-top:8px">${st('hp','PV')}${st('max','PV máx.')}${st('ca','PB corpo')}${st('cab','PB cabeça')}${st('ref','REF')}${st('esq','Evasão (DES + perícia)')}${st('mov','MOV')}</div>
+  h+=`<div class="mini mpshp cpnpc">${st('hp','PV')}${st('max','PV máx.')}${st('ref','REF')}${st('ca','PB corpo')}${st('cab','PB cabeça')}${st('esq','Evasão')}${st('mov','MOV')}</div><p class="cpnpch">Evasão = DES + perícia Evasão.</p>
   <div class="expr" style="margin-top:8px"><input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura"><button class="btn sm" data-a="mpdano" data-v="${esc(t.id)}" style="color:var(--acc)">− Dano</button><button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:#2f9e6a">+ Cura</button></div>
   <p class="mute" style="font-size:12px;margin:6px 0 0">Com REF 8 ou mais e a Evasão preenchida, o PNJ esquiva de tiros sozinho. Sem PB da cabeça, vale o do corpo.</p>`;if(m)mx+=`<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px"><input type="checkbox" data-mppub="${esc(t.id)}"${d.pub?' checked':''} style="width:18px;min-height:18px"> Mostrar PV e PB aos jogadores</label>`}
  else if(pode&&!i.ficha){h+=`<div class="mini mpshp" style="margin-top:8px"><div><label for="mpst-hp">PV</label><input id="mpst-hp" type="number" inputmode="numeric" data-mpst="hp" data-id="${esc(t.id)}" value="${esc(d.hp??'')}"></div><div><label for="mpst-max">PV máx.</label><input id="mpst-max" type="number" inputmode="numeric" data-mpst="max" data-id="${esc(t.id)}" value="${esc(d.max??'')}"></div><div><label for="mpst-temp">PV temp.</label><input id="mpst-temp" type="number" inputmode="numeric" data-mpst="temp" data-id="${esc(t.id)}" value="${esc(d.temp||'')}"></div><div><label for="mpst-ca">CA</label><input id="mpst-ca" type="number" inputmode="numeric" data-mpst="ca" data-id="${esc(t.id)}" value="${esc(d.ca??'')}"></div></div>
@@ -8413,9 +8456,9 @@ function atkLinha(t,e){const i=mpInfo(t),A_=i.f?atkInfo(i.f):null,mm=!A_&&i.mon?
 /* turno de Cyberpunk: 1 ação de movimento (MOV × 2 m) + 1 ação. Correr gasta a ação e dá mais um movimento */
 function cpEcoHTML(t,M){const mv=iniVezTok(t),e=ecoDe(t),lim=movLim(t),V=velDe(t),resta=Math.max(0,lim-(+e.mv||0)),pct=lim?Math.max(0,Math.min(100,resta/lim*100)):0,acOk=ecoTemAc(e);
  const b=(v,n,tt)=>`<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(t.id)}" title="${tt}">${n}</button>`;
- return`<div class="ecob">${M||t.membro!==SBuser.id?`<div class="mute" style="font-size:12px;margin-bottom:4px">Turno de ${esc(mpInfo(t).nome)}</div>`:''}
+ return`<div class="ecob cpeco">${M||t.membro!==SBuser.id?`<div class="cpecot">Turno de ${esc(mpInfo(t).nome)}</div>`:''}
  <div class="ecol"><button class="ecoc${acOk?'':' us'}" data-a="ecotog" data-v="ac" data-id="${esc(t.id)}" aria-pressed="${!acOk}" title="${acOk?'Disponível. Toque para marcar como usada':'Usada. Toque para devolver'}">⚔ Ação</button><button class="btn sm${acOk||+e.atq>0?' pri':''}" data-a="cpatq"${acOk||+e.atq>0?'':' disabled'}>🎯 Atacar${+e.atq>0?' (mais '+e.atq+')':''}</button></div>
- ${mv?`<div class="ecom" title="${esc(V.mot)}"><span>👣 ${mtTxt(resta)} de ${mtTxt(lim)}</span><i><b style="width:${pct}%"></b></i></div>${V.mot?`<div class="mute" style="font-size:12px">${esc(V.mot)}</div>`:''}
+ ${mv?`<div class="ecom" title="${esc(V.mot)}"><span>👣 ${mtTxt(resta)} de ${mtTxt(lim)}</span><i><b style="width:${pct}%"></b></i></div>${V.mot?`<div class="cpecot" style="margin:4px 0 0">${esc(V.mot)}</div>`:''}
  <div class="ecog">${acOk?b('dash','🏃 Correr','Gasta a ação para ter mais uma ação de movimento'):''}${condDe(t).includes('caido')?b('lev','⬆ Levantar','Gasta a ação para se levantar'):''}${(+e.mv||0)>(+e.mb||0)&&e.x0!=null?b('volta','⟲ Refazer','Volta para onde o turno começou'):''}</div>`:''}</div>`}
 function ecoHTML(){if(!SES||!iniLigada()||!cbOn('eco')||MP.v2===false)return'';const M=SES.souMestre,I=iniObj(),ev=MO.m.get(I.dados.vez);
  const GR=M&&ev?entToks(ev):[],t=M?GR.find(x=>x.id===MP.vezTok&&tokDePe(x))||GR.find(tokDePe)||GR[0]:[...MP.toks.values()].find(x=>iniVezTok(x)&&x.dono===SBuser.id)||aoeMeuTok();if(!t||!ecoK(t))return'';if(sesCpr(SES))return cpEcoHTML(t,M);const mv=iniVezTok(t),e=ecoDe(t),lim=movLim(t),inc=paraDe(t),V=velDe(t);
@@ -13218,14 +13261,19 @@ function cpAtqFonte(){const M=SES.souMestre,s=MP.sel&&MP.toks.get(MP.sel);if(M&&
 function cpAtqModalHTML(pre){const src=cpAtqFonte(),f=minhaFicha(),alvos=[...MP.alvos].map(id=>MP.toks.get(id)).filter(t=>t&&(!src||t.id!==src.id));
  if(!src)return`<h3>🎯 Atacar</h3><p>${SES.souMestre?'Selecione no mapa o token do PNJ que vai atacar (ou ponha o seu token).':'Ponha o seu token no mapa primeiro (Tokens → Meu token).'}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`;
  const pnj=!src.membro,armas=pnj?[]:f&&ehCpr(f)?[...f.cp.armas.map((a,i)=>[i,a]),[-1,{n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)}]]:[];
- const alvoTx=alvos.length?alvos.map(t=>`<li><b>${esc(mpInfo(t).nome)}</b> · ${cpMetros(src,t)} m</li>`).join(''):'';
+ const perto=t=>tokQuad(src,t)<=1,dvTx=(tp,t)=>CP_CC[tp]?(perto(t)?'Evasão':'longe'):CP_DVT[tp]?(cpDV(tp,cpMetros(src,t))?'DV '+cpDV(tp,cpMetros(src,t)):'fora de alcance'):'',
+  tps=[...new Set(armas.map(([i,a])=>cpArmaTipo(a)))],um=alvos.length===1?alvos[0]:null;
+ const chips=t=>(pnj?`<span class="cpdvc">DV conforme o tipo</span>${perto(t)?'<span class="cpdvc cc">Corpo a corpo: defensor rola Evasão</span>':''}`
+  :tps.filter(tp=>CP_DVT[tp]).map(tp=>{const dv=cpDV(tp,cpMetros(src,t));return`<span class="cpdvc${dv?'':' fora'}">${CP_DVT[tp][0]} <b>${dv?'DV '+dv:'fora de alcance'}</b></span>`}).join('')
+   +(tps.some(tp=>CP_CC[tp])?`<span class="cpdvc cc">${perto(t)?'Corpo a corpo: defensor rola Evasão':'Corpo a corpo: só a 2 m'}</span>`:''));
+ const alvoTx=alvos.length?alvos.map(t=>`<li><div class="cpalvo"><b>${esc(mpInfo(t).nome)}</b><span class="cpdist">${cpMetros(src,t)} m</span></div><div class="cpatqd">${chips(t)}</div></li>`).join(''):'';
  return`<div id="cpatqm"><h3>🎯 Atacar com ${esc(mpInfo(src).nome)}</h3>
- ${alvos.length?`<p class="mute" style="margin:0 0 6px">Alvo${alvos.length>1?'s':''}:</p><ul class="cpatqa">${alvoTx}</ul>`:'<div class="info" style="margin:0 0 10px">Marque o alvo no mapa primeiro: toque no token e use 🎯.</div>'}
- ${pnj?`<div class="cpof"><label>Arma<input id="cpq-n" value="${esc(pre&&pre.n||'')}" placeholder="Ex.: Pistola pesada"></label><label>Tipo<select id="cpq-t">${Object.entries(CP_DVT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}${Object.entries(CP_CC).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
-  <label>Base de ataque (REF ou DES + perícia)<input id="cpq-b" type="number" inputmode="numeric" value="${esc(String((src.dados||{}).atq||12))}"></label><label>Dano<input id="cpq-d" value="${esc((src.dados||{}).dano||'3d6')}" placeholder="3d6"></label></div>`
- :armas.length?`<label>Arma<select id="cpq-i">${armas.map(([i,a])=>`<option value="${i}"${pre&&+pre.i===i?' selected':''}>${esc(a.n||'Arma')}${a.dano?' · '+esc(a.dano):''}${a.cap?' · '+a.mun+'/'+a.cap:''}</option>`).join('')}</select></label>`:'<p>Escolha o seu personagem de Cyberpunk na aba Mesa.</p>'}
- <label class="cpchk" style="margin-top:8px"><input type="checkbox" id="cpq-cab"> Mirar na cabeça (−8; o dano que passa é dobrado)</label>
- <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"${alvos.length&&(pnj||armas.length)?'':' disabled'}>🎯 Rolar ataque</button></div></div>`}
+ ${alvos.length?`<div class="cpatqh">Alvo${alvos.length>1?'s':''}</div><ul class="cpatqa">${alvoTx}</ul>`:'<div class="info" style="margin:0 0 10px">Marque o alvo no mapa primeiro: toque no token e use 🎯.</div>'}
+ ${pnj?`<div class="cpof"><label>Arma<input id="cpq-n" value="${esc(pre&&pre.n||'')}" placeholder="Ex.: Pistola pesada"></label><label>Tipo<select id="cpq-t">${Object.entries(CP_DVT).map(([k,v])=>`<option value="${k}">${v[0]}${um?' · '+dvTx(k,um):''}</option>`).join('')}${Object.entries(CP_CC).map(([k,v])=>`<option value="${k}">${v[0]}${um?' · '+dvTx(k,um):''}</option>`).join('')}</select></label>
+  <label>Base de ataque <small>REF ou DES + perícia</small><input id="cpq-b" type="number" inputmode="numeric" value="${esc(String((src.dados||{}).atq||12))}"></label><label>Dano<input id="cpq-d" value="${esc((src.dados||{}).dano||'3d6')}" placeholder="3d6"></label></div>`
+ :armas.length?`<label class="cpatqw">Arma<select id="cpq-i">${armas.map(([i,a])=>`<option value="${i}"${pre&&+pre.i===i?' selected':''}>${esc(a.n||'Arma')}${a.dano?' · '+esc(a.dano):''}${a.cap?' · '+a.mun+'/'+a.cap:''}${um&&dvTx(cpArmaTipo(a),um)?' · '+dvTx(cpArmaTipo(a),um):''}</option>`).join('')}</select></label>`:'<p>Escolha o seu personagem de Cyberpunk na aba Mesa.</p>'}
+ <label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar na cabeça <small>−8 no ataque; o dano que passar do PB é dobrado</small></span></label>
+ <div class="row cpatqb"><button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"${alvos.length&&(pnj||armas.length)?'':' disabled'}>🎯 Rolar ataque</button></div></div>`}
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
 async function cpAtqVai(){const src=cpAtqFonte(),alvos=[...MP.alvos].map(id=>MP.toks.get(id)).filter(t=>t&&src&&t.id!==src.id);if(!src||!alvos.length)return;
  const cab=!!($('#cpq-cab')||{}).checked;let arma,base,termos;
@@ -13249,13 +13297,14 @@ function cpGastaAtq(src,cdt){if(!ecoLig(src))return true;const e=ecoDe(src);if((
  if(SES.souMestre||!limOn()){sesAvisoTxt('⚠ '+mpInfo(src).nome+' já usou a ação neste turno.');return true}
  sesAvisoTxt('⏳ Você já usou a ação deste turno'+(cdt>1?'':' (essa arma faz um ataque por ação)')+'.');return false}
 function cpAtqMostra(o){if(!o)return;const d=o.dados,R_=d.res;
- show({label:'Ataque em '+d.an+(d.cab?' (cabeça)':''),total:d.tot,det:d.det+'<br>'+(R_?esc(R_.dtx)+' → '+(R_.hit?'<b>acertou!</b>':'<b>errou</b>')+(R_.hit&&d.arma.dano?`<br><button class="btn sm pri" data-a="cpDanoMesa" data-v="${esc(o.id)}" style="margin-top:8px">💥 Rolar dano (${esc(d.arma.dano)})</button>`:''):esc(d.an)+' vai '+(d.cc?'rolar a Evasão':'decidir se esquiva')+'. Espere a resposta.'),mudo:true,fica:true})}
+ show({label:'Ataque em '+d.an+(d.cab?' (cabeça)':''),total:d.tot,det:d.det+(R_?`<div class="cpres${R_.hit?' hit':''}"><span>${esc(R_.dtx)}</span><b>${R_.hit?'acertou!':'errou'}</b></div>`+(R_.hit&&d.arma.dano?`<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`:''):`<div class="cpres esp"><span>${esc(d.an)} vai ${d.cc?'rolar a Evasão':'decidir se esquiva'}. Espere a resposta.</span></div>`),mudo:true,fica:true})}
 /* defensor: o jogador escolhe; quem é dono de um PNJ rola na hora */
 function cpDefPrompt(o){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);if(!D)return;if($('#modalroot').innerHTML&&!$('#cpdefm'))return;MP.cpDef=o.id;
- modal(`<div id="cpdefm"><h3>⚠ ${esc(d.de)} atacou ${esc(d.an)}</h3><p style="margin:0 0 8px">${esc(d.arma.n)}${d.cab?' mirando na <b>cabeça</b>':''} · ataque <b>${d.tot}</b>${d.cc?'':' · '+d.m+' m'}</p>
- ${d.cc?`<p class="mute" style="margin:0 0 12px">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p><button class="btn pri" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1" style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
- :`<p class="mute" style="margin:0 0 12px">Com REF 8 ou mais, você pode esquivar: <b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${d.dv} do alcance. Empate é seu.</p><div class="row" style="gap:8px"><button class="btn pri" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1" style="flex:1">🎲 Esquivar (${D.base})</button><button class="btn" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="0" style="flex:1">Ficar com o DV ${d.dv}</button></div>`}
- <p class="mute" style="font-size:12px;margin:10px 0 0">Sem resposta em ${CP_DEF_MS/1000} segundos, o site rola por você.</p></div>`)}
+ modal(`<div id="cpdefm"><h3>⚠ ${esc(d.de)} atacou ${esc(d.an)}</h3>
+ <div class="cpdefh"><div class="cpdefa"><small>Ataque</small><b>${d.tot}</b></div><div class="cpdefi"><b>${esc(d.arma.n)}</b><span>${d.cc?'Corpo a corpo':d.m+' m'}${d.cab?' · mirando na <b>cabeça</b>':''}</span></div></div>
+ ${d.cc?`<p class="cpdeft">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1" style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
+ :`<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: <b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${d.dv} do alcance. Empate é seu.</p><div class="cpdefo"><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1">🎲 Esquivar (${D.base})</button><button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="0">Ficar com o DV ${d.dv}</button></div>`}
+ <p class="cpdefz">Sem resposta em ${CP_DEF_MS/1000} segundos, o site rola por você.</p></div>`)}
 async function cpDefGrava(o,esq,auto){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);let v,tx;
  if(esq&&D&&D.base!=null){const r=cpRola(D.base);v=r.total;tx=(d.cc?'Evasão':'Esquiva')+': '+cpConta(r,[['base',D.base]]).replace(/<br>/g,' · ').replace(/<[^>]+>/g,'')}else{v=d.dv;tx='Ficou com o DV '+d.dv}
  await moSalva({id:'cpd-'+o.id+(auto?'-x':'-d'),tipo:'cpd',dados:{a:o.id,v,tx,esq:!!esq,auto:!!auto,ts:Date.now()}})}
@@ -13294,7 +13343,7 @@ function cpDanoAtqTok(t,v,de,q){const d=t.dados||{},kc=q.loc==='cabeca'&&d.cab!=
 function cpDanoMesa(id){const o=MO.m.get(id);if(!o||!o.dados.res||!o.dados.res.hit||o.dados.dn)return;const d=o.dados,m=String(d.arma.dano||'').replace(/\s/g,'').match(/^(\d+)d(\d+)([+-]\d+)?$/i);
  if(!m){sesAvisoTxt('Escreva o dano da arma como 3d6.');return}const n=+m[1],s=+m[2],b=+(m[3]||0),Ls=Array.from({length:n},()=>1+Math.floor(Math.random()*s)),v=Ls.reduce((x,y)=>x+y,0)+b,cr=s===6&&Ls.filter(x=>x===6).length>=2;
  moSalva({...o,dados:{...d,dn:v}});
- show({label:'Dano · '+d.arma.n+' em '+d.an,total:v,det:`<span class="cpconta">${n}d${s} (${Ls.map(x=>'<b>'+x+'</b>').join(' + ')})${b?(b<0?' − ':' + ')+Math.abs(b):''} = <b>${v}</b></span>`+(d.cab?'<br>Na cabeça: o que passar do PB dobra.':'')+(cr?'<br><b>Dois 6: lesão crítica e +5 direto nos PV.</b>':''),isCrit:cr,critTxt:cr?'lesão crítica':'',fica:true});
+ show({label:'Dano · '+d.arma.n+' em '+d.an,total:v,det:`<span class="cpconta">${n}d${s} (${Ls.map(x=>'<b>'+x+'</b>').join(' + ')})${b?(b<0?' − ':' + ')+Math.abs(b):''} = <b>${v}</b></span>`+(d.cab?'<small class="cpnota cpnl">Na cabeça: o que passar do PB dobra.</small>':'')+(cr?'<div class="cpres crit"><span>Dois 6: lesão crítica e +5 direto nos PV.</span></div>':''),isCrit:cr,critTxt:cr?'lesão crítica':'',fica:true});
  danoAplica(d.alvo,v,'',d.de,false,true,false,{cp:{loc:d.cab?'cabeca':'corpo',meio:!!d.arma.meio,cr}})}
 /* Resistência à Morte no começo do turno, com a penalidade que sobe a cada teste */
 function cpMorteVez(){const f=minhaFicha();if(!f||!ehCpr(f)||cpCalc(f).ferido!=='mortal'||f.cp.morto)return;
