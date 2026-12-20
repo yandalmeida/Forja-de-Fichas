@@ -48,6 +48,27 @@ with sync_playwright() as p:
     r=json.loads(E("JSON.stringify((()=>{const t=JSON.stringify(fichas.cp1),f=norm(JSON.parse(t));return f.sis})())"))
     ok('ficha cpr exportada e lida de novo continua cpr',r=='cpr',r)
     ok('sem erros de pagina',not er,er[:3]);g.close()
+    # ---------- catálogo ----------
+    g,er,E=abrir(b)
+    r=json.loads(E(r"""JSON.stringify((()=>{const C=CPR,ks=new Set(C.PER.map(p=>p[0])),at=new Set(C.AT.map(a=>a[0])),x2=C.PER.filter(p=>p[4]).map(p=>p[1]).sort(),
+     arma=k=>C.ARMAS.find(a=>a[0]===k),ad=Object.fromEntries(C.ARMAD.map(a=>[a[1],[a[2],a[3]]])),mods=Object.values(C.MODELOS);
+     return{at:C.AT.map(a=>a[0]).join(),nper:C.PER.length,grupoOk:C.PER.every(p=>C.G[p[2]]&&at.has(p[3])),unicas:ks.size===C.PER.length,x2,
+      basicas:C.PER.filter(p=>p[5]).map(p=>p[0]).sort(),papeis:Object.keys(C.PAPEIS).length,hab:Object.values(C.PAPEIS).every(p=>p.n&&p.hab&&p.habTx),
+      mods:Object.keys(C.MODELOS).sort().join()===Object.keys(C.PAPEIS).sort().join()&&mods.every(m=>m.length===10&&m.every(l=>l.length===10&&l.every(v=>v>=2&&v<=8))),
+      solo6:C.MODELOS.solo[5],pp:arma('pistola_p').slice(2,5),fa:[arma('fuzil_assalto')[2],arma('fuzil_assalto')[4],arma('fuzil_assalto')[9]],armaPer:C.ARMAS.every(a=>ks.has(a[8])),ad,
+      fluxo:C.FLUXO.every(t=>t[3].length===10),rel:Object.values(C.REL).every(l=>l.length===10),pf:Object.keys(C.PAPFLUXO).length,
+      pfOk:Object.values(C.PAPFLUXO).every(L=>L.every(t=>t[2].length===({d6:6,d10:10}[t[1]]||t[2].length))),crit:C.CRIT.corpo.length+C.CRIT.cabeca.length}})())"""))
+    ok('catalogo cpr: 10 atributos na ordem da folha',r['at']=='int,ref,des,tec,cool,fvo,sor,mov,tco,emp',r['at'])
+    ok('catalogo cpr: 66 pericias unicas com grupo e atributo validos',r['nper']==66 and r['grupoOk'] and r['unicas'],r['nper'])
+    ok('catalogo cpr: pericias x2',r['x2']==sorted(['Pilotar Veículo Aéreo','Artes Marciais','Automática','Armas Pesadas','Demolições','Eletrônica/Tec. de Segurança','Medicamentos','Tocar Instrumento']),r['x2'])
+    ok('catalogo cpr: 13 pericias basicas',r['basicas']==sorted(['atletismo','briga','concentracao','oratoria','educacao','evasao','primeiros_socorros','perc_humana','idioma','esp_local','percepcao','persuasao','furtividade']),r['basicas'])
+    ok('catalogo cpr: 10 papeis com habilidade e modelos de atributo validos',r['papeis']==10 and r['hab'] and r['mods'])
+    ok('catalogo cpr: modelo do Solo bate com o exemplo do livro (linha 6)',r['solo6']==[7,7,6,5,7,6,6,7,7,5],r['solo6'])
+    ok('catalogo cpr: armas com dano e CDT do wikidot',r['pp']==['3d6','8 (Pistola P)',2] and r['fa']==['5d6',1,'Fogo automático (4), Fogo de supressão'] and r['armaPer'],[r['pp'],r['fa']])
+    ok('catalogo cpr: armaduras com PB e penalidade',r['ad']=={'Couro':[4,0],'Kevlar':[7,0],'Armorjack Leve':[11,0],'Traje Bodyweight':[11,0],'Armorjack Médio':[12,-2],'Armorjack Pesado':[13,-2],'Flak':[15,-4],'Metalgear':[18,-4]},r['ad'])
+    ok('catalogo cpr: Fluxovida geral, relacoes e Fluxovida dos 10 papeis completos',r['fluxo'] and r['rel'] and r['pf']==10 and r['pfOk'])
+    ok('catalogo cpr: lesoes criticas de corpo e cabeca',r['crit']==12)
+    ok('sem erros de pagina (catalogo)',not er,er[:2]);g.close()
     # ---------- tema e tela inicial ----------
     g,er,E=abrir(b)
     cor=lambda v:E("getComputedStyle(document.documentElement).getPropertyValue('%s').trim()"%v)
