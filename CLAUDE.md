@@ -74,7 +74,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-p** — "Busca de perícia e correções no Cyberpunk" (20/12/2026).
+- Versão publicada: **2026.12.21-q** — "Aba do Papel no Cyberpunk" (20/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -88,8 +88,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     `cpIni`, `cpBrigaDano`) (2026.12.21-n). 3) ✅ criação mais limpa: passos com nome (`.cpstep`, `cwIr`), cartões de método/papel,
     Fluxovida em grupos, revisão completa (2026.12.21-o). As 3 etapas do pedido estão feitas.
     **Segundo pedido (20/12), em 3 etapas:** 1) ✅ sessões bloqueadas no modo cpr (rota, botão "Voltar à mesa", chat), busca de
-    perícia (`CPB`, `cpBuscaAplica`), perícias em 3 colunas equilibradas (`cpColunas`) (2026.12.21-p). 2) aba do Papel: Consciência
-    de Combate do Solo para distribuir, especialidades de Tech/Medtech e o resto dos papéis, descrições das perícias e habilidades.
+    perícia (`CPB`, `cpBuscaAplica`), perícias em 3 colunas equilibradas (`cpColunas`) (2026.12.21-p). 2) ✅ aba do Papel (`cpPapelHTML`;
+    `CP_SOL`, `CP_ESP`, `CP_DROGAS`, `CP_FAIXAS`, `CP_PAPEL_REGRA`; dados em `f.cp.sol/esp/med/papelNt`), descrições (`CPB.desc`) (2026.12.21-q).
     3) aba Personagem (retrato, aparência) e personalizar a aparência da ficha, como no D&D.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
@@ -118,6 +118,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.21-q: aba Papel (Consciência de Combate do Solo, especialidades de Tech e Medtech, Interface, reforço), descrições das perícias.
 - 2026-12-20 — Versão 2026.12.21-p: Cyberpunk bloqueia a mesa de D&D; busca de perícia na ficha; colunas de perícias equilibradas.
 - 2026-12-20 — Versão 2026.12.21-o: criação de Cyberpunk redesenhada (passos com nome, cartões, Fluxovida em grupos, revisão).
 - 2026-12-20 — Versão 2026.12.21-n: aba Combate na ficha de Cyberpunk (dano pela armadura, iniciativa, briga, lesões roladas).

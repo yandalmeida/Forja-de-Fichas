@@ -416,6 +416,13 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
+.cpdx{display:block;font-size:12px;font-weight:400;color:var(--mute);line-height:1.3;margin-top:2px;text-transform:none}
+.cppapel{gap:6px}.cppapel p{margin:0}.cpph{margin:0;font-size:22px}.cpph b{color:var(--acc);font-family:var(--ff)}
+.cpsol{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.cpsol p{margin:2px 0 0;font-size:13px}.cpsolv{display:flex;gap:6px;align-items:center;flex:none}.cpsolv b{min-width:22px;text-align:center;font:800 18px var(--ff)}
+.cpruim{border-color:var(--acc);color:var(--acc)}
+.cptab{width:100%;border-collapse:collapse;font-size:14px}.cptab th,.cptab td{text-align:left;padding:5px 6px;border-top:1px solid var(--line)}.cptab th{color:var(--mute);font-size:12px}
+.cpdrog{align-items:flex-start;font-size:13px;color:var(--ink)}.cpdrog input{margin-top:3px}
+.cpnet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}.cpnetb{text-align:left;display:grid;gap:4px;padding:10px 12px;color:var(--ink)}.cpnetb .mute{font-size:12px}
 .cpperg.cpperg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.cpcol{display:grid;gap:12px;align-content:start}.cpperg.cpperg .cpper{margin:0}
 @media(max-width:1000px){.cpperg.cpperg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.cpperg.cpperg{grid-template-columns:1fr}}
 .cpbusca{flex:1 1 220px;max-width:340px;min-height:38px;padding:6px 12px}
@@ -6374,7 +6381,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.21-p';let lgModo='entrar';
+const APP_VER='2026.12.21-q';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -12390,7 +12397,8 @@ PFaplica();
    Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js).
    f.cp: {at:{int..emp}, papel, hab, per:{chave:nível}, perE:[{k,d,nv}] (idioma, especialista local e afins),
           armas:[{n,k,dano,mun,cap,cdt,per,nt}], armad:{cabeca:{k,n,pb,pbAt},corpo:{...}}, cyber:[{n,parte,hum,custo,nt}],
-          crit:[{n,tx}], equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
+          crit:[{n,tx}], sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
+          med:{cir,farm,crio,drogas:[]} (Medtech), papelNt, equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
 const CP_AT=['int','ref','des','tec','cool','fvo','sor','mov','tco','emp'];
 const CP_MULTI=new Set(['idioma','esp_local','ciencia','artes_marciais','instrumento']);
 const CP_PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibermoda','Ciberbraço','Ciberperna','Outro'];
@@ -12406,6 +12414,10 @@ function cpNorm(f){seguro(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;f.nome=cpS(
  c.armas=cpA(c.armas).map(x=>({n:cpS(x.n),k:cpS(x.k),dano:cpS(x.dano),mun:cpN(x.mun,0,999),cap:cpN(x.cap,0,999),cdt:cpN(x.cdt,0,9,1),per:cpS(x.per),nt:cpS(x.nt)}));
  c.armad=cpO(c.armad);['cabeca','corpo'].forEach(p=>{const a=cpO(c.armad[p]);c.armad[p]={k:cpS(a.k),n:cpS(a.n),pb:cpN(a.pb,0,30),pbAt:cpN(a.pbAt,0,30,cpN(a.pb,0,30))}});
  c.cyber=cpA(c.cyber).map(x=>({n:cpS(x.n),parte:cpS(x.parte),hum:cpN(x.hum,0,99),custo:cpN(x.custo,0,9999999),nt:cpS(x.nt)}));
+ c.sol=cpO(c.sol);CP_SOL.forEach(o=>c.sol[o[0]]=cpN(c.sol[o[0]],0,o[3]));
+ c.esp=cpO(c.esp);CP_ESP.forEach(o=>c.esp[o[0]]=cpN(c.esp[o[0]],0,10));
+ c.med=cpO(c.med);c.med.cir=cpN(c.med.cir,0,10);c.med.farm=cpN(c.med.farm,0,5);c.med.crio=cpN(c.med.crio,0,5);c.med.drogas=(Array.isArray(c.med.drogas)?c.med.drogas:[]).filter(d=>CP_DROGAS.some(x=>x[0]===d)).slice(0,5);
+ c.papelNt=c.papelNt==null?'':String(c.papelNt).slice(0,4000);
  c.crit=cpA(c.crit).map(x=>({n:cpS(x.n),tx:cpS(x.tx)}));
  ['vicios','vida','casa'].forEach(k=>c[k]=cpS(c[k]));['notas','equip'].forEach(k=>c[k]=c[k]==null?'':String(c[k]).slice(0,4000));c.eb=cpN(c.eb,-9999999,99999999);c.rep=cpN(c.rep,0,10);c.pm=cpN(c.pm,0,99999);
  c.humOutro=cpN(c.humOutro,-999,999);c.sorUsada=cpN(c.sorUsada,0,20);c.fluxo=cpO(c.fluxo);for(const k in c.fluxo)c.fluxo[k]=cpS(c.fluxo[k]);
@@ -12441,10 +12453,10 @@ function cpD10(n){const b=$('#d10wrap');n=n||1+Math.floor(Math.random()*10);b.cl
 const cpIn=(path,v,o={})=>`<input data-cp="${path}" value="${esc(v)}"${o.n?' type="number" inputmode="numeric"':''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.lab?` aria-label="${esc(o.lab)}"`:''}${o.st?` style="${o.st}"`:''}${RO?' disabled':''}>`;
 const cpBtn=(a,txt,extra='',cls='btn sm')=>`<button class="${cls}" data-a="${a}" ${extra}>${txt}</button>`;
 function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);const c=cpCalc(f),C=window.CPR,P=C.PAPEIS[f.cp.papel],x=f.cp,pv=+f.pv.atual;
- const at=C.AT.map(([k,s,n])=>{const ef=c.at[k],bs=x.at[k];return`<div class="card cpat"><button class="cpatb" data-a="cpRola" data-k="@${k}" aria-label="Rolar ${n}"><span class="ttl">${s}</span><span class="big">${ef}</span>${ef!==bs?`<span class="sm">base ${bs}</span>`:`<span class="sm">${n}</span>`}</button>${cpIn('at.'+k,bs,{n:1,lab:n+' (base)'})}</div>`}).join('');
+ const at=C.AT.map(([k,s,n])=>{const ef=c.at[k],bs=x.at[k];return`<div class="card cpat"><button class="cpatb" data-a="cpRola" data-k="@${k}" aria-label="Rolar ${n}" title="${esc(CP_ATDESC[k]||'')}"><span class="ttl">${s}</span><span class="big">${ef}</span>${ef!==bs?`<span class="sm">base ${bs}</span>`:`<span class="sm">${n}</span>`}</button>${cpIn('at.'+k,bs,{n:1,lab:n+' (base)'})}</div>`}).join('');
  const perB=Object.entries(C.G).map(([g,gn])=>{const L=C.PER.filter(p=>p[2]===g);return[L.length+1+x.perE.filter(e=>L.some(p=>p[0]===e.k)).length,`<details class="card cpper" open data-g="${g}"><summary><h3>${gn}</h3></summary>${L.map(p=>{const k=p[0];
-   if(CP_MULTI.has(k)){const it=x.perE.map((e,i)=>[e,i]).filter(([e])=>e.k===k);return`<div class="cpperm"><div class="mute cpsub">${esc(p[1])} (${p[3].toUpperCase()})${p[4]?' ×2':''} ${cpBtn('cpAdd','+','data-t="perE" data-k="'+k+'" aria-label="Adicionar '+esc(p[1])+'"','btn sm ghost')}</div>${it.map(([e,i])=>`<div class="cpl" data-n="${esc(semAc(p[1]+' '+e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>${cpIn('perE.'+i+'.d',e.d,{ph:'Qual?',lab:'Qual '+p[1]})}${cpIn('perE.'+i+'.nv',e.nv,{n:1,lab:'Nível'})}<b class="cpb">${c.at[p[3]]+e.nv}</b>${cpBtn('cpDel','✕','data-t="perE" data-i="'+i+'" aria-label="Tirar"','btn sm ghost')}</div>`).join('')}</div>`}
-   const nv=+x.per[k]||0,cu=cpCustoPer(nv+1,p[4]);return`<div class="cpl" data-n="${esc(semAc(p[1]))}"><button class="cpn" data-a="cpRola" data-k="${k}">${esc(p[1])} <small class="mute">${p[3].toUpperCase()}${p[4]?' ×2':''}</small></button>${cpIn('per.'+k,nv,{n:1,lab:p[1]+': nível'})}<b class="cpb" title="Base: nível + atributo">${c.at[p[3]]+nv}</b><button class="btn sm ghost" data-a="cpPM" data-k="${k}" title="Subir para ${nv+1} por ${cu} PM" aria-label="Subir ${esc(p[1])} gastando ${cu} PM"${x.pm<cu||nv>=10||RO?' disabled':''}>↑</button></div>`}).join('')}</details>`]});const perG=cpColunas(perB);
+   if(CP_MULTI.has(k)){const it=x.perE.map((e,i)=>[e,i]).filter(([e])=>e.k===k);return`<div class="cpperm"><div class="mute cpsub" title="${esc(p[6])}">${esc(p[1])} (${p[3].toUpperCase()})${p[4]?' ×2':''}${CPB.desc?` <small class="cpdx">${esc(p[6])}</small>`:''} ${cpBtn('cpAdd','+','data-t="perE" data-k="'+k+'" aria-label="Adicionar '+esc(p[1])+'"','btn sm ghost')}</div>${it.map(([e,i])=>`<div class="cpl" data-n="${esc(semAc(p[1]+' '+e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>${cpIn('perE.'+i+'.d',e.d,{ph:'Qual?',lab:'Qual '+p[1]})}${cpIn('perE.'+i+'.nv',e.nv,{n:1,lab:'Nível'})}<b class="cpb">${c.at[p[3]]+e.nv}</b>${cpBtn('cpDel','✕','data-t="perE" data-i="'+i+'" aria-label="Tirar"','btn sm ghost')}</div>`).join('')}</div>`}
+   const nv=+x.per[k]||0,cu=cpCustoPer(nv+1,p[4]);return`<div class="cpl" data-n="${esc(semAc(p[1]))}"><button class="cpn" data-a="cpRola" data-k="${k}" title="${esc(p[6])}">${esc(p[1])} <small class="mute">${p[3].toUpperCase()}${p[4]?' ×2':''}</small>${CPB.desc?`<small class="cpdx">${esc(p[6])}</small>`:''}</button>${cpIn('per.'+k,nv,{n:1,lab:p[1]+': nível'})}<b class="cpb" title="Base: nível + atributo">${c.at[p[3]]+nv}</b><button class="btn sm ghost" data-a="cpPM" data-k="${k}" title="Subir para ${nv+1} por ${cu} PM" aria-label="Subir ${esc(p[1])} gastando ${cu} PM"${x.pm<cu||nv>=10||RO?' disabled':''}>↑</button></div>`}).join('')}</details>`]});const perG=cpColunas(perB);
  const armas=x.armas.map((a,i)=>`<div class="card cparma"><div class="row" style="gap:8px;align-items:center">${cpIn('armas.'+i+'.n',a.n,{lab:'Nome da arma',st:'flex:1'})}${cpBtn('cpDel','✕','data-t="armas" data-i="'+i+'" aria-label="Tirar arma"','btn sm ghost')}</div>
   <div class="cpg"><label>Dano ${cpIn('armas.'+i+'.dano',a.dano,{lab:'Dano'})}</label><label>Munição ${cpIn('armas.'+i+'.mun',a.mun,{n:1,lab:'Munição'})}</label><label>de ${cpIn('armas.'+i+'.cap',a.cap,{n:1,lab:'Capacidade'})}</label><label>CDT ${cpIn('armas.'+i+'.cdt',a.cdt,{n:1,lab:'CDT'})}</label></div>
   <div class="row" style="gap:6px;flex-wrap:wrap">${a.per?cpBtn('cpRola','🎯 Atacar ('+esc((cpPerDe(a.per)||[])[1]||'')+')','data-k="'+a.per+'"','btn sm pri'):''}${a.dano?cpBtn('cpDano','💥 Dano '+esc(a.dano),'data-i="'+i+'"'):''}${a.cap?cpBtn('cpTiro','− 1 tiro','data-i="'+i+'"'):''}${a.cap?cpBtn('cpRecarga','Recarregar','data-i="'+i+'"'):''}</div>${a.nt?`<p class="mute" style="font-size:13px;margin:6px 0 0">${esc(a.nt)}</p>`:''}</div>`).join('');
@@ -12463,14 +12475,15 @@ function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);co
  ${cpAbaHTML(f,c,{at,perG,armas,armad,cyber,crit,fluxo})}
  <div class="row" style="justify-content:space-between;margin:20px 0"><button class="btn" data-a="cpVolta">← Suas fichas</button>${RO?'':`<button class="btn ghost" data-a="fcmenu" data-id="${esc(f.id)}">⋯ Mais</button>`}</div>`;if(CPB.q)cpBuscaAplica()}
 /* abas da ficha de Cyberpunk (como as da ficha de D&D) */
-const CP_ABAS=[['geral','Atributos e perícias'],['combate','Combate'],['equip','Equipamento'],['cyber','Cyberware'],['fluxo','Fluxovida'],['notas','Notas']];
+const CP_ABAS=[['geral','Atributos e perícias'],['papel','Papel'],['combate','Combate'],['equip','Equipamento'],['cyber','Cyberware'],['fluxo','Fluxovida'],['notas','Notas']];
 let cpTab='geral';
 function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===cpTab))cpTab='geral';
  const sel=(id,lab,ops,bt)=>`<div class="cpadd">${`<select id="${id}" aria-label="${lab}"${RO?' disabled':''}>${ops}</select>`}${bt}</div>`;
  if(cpTab==='geral')return`<div class="cpats">${H.at}</div>
  <div class="cpchips"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b></span><span class="chip">SOR <b>${x.at.sor-x.sorUsada}</b> / ${x.at.sor}</span>${cpBtn('cpSor','Gastar 1 SOR','data-v="1"','btn sm ghost')}${cpBtn('cpSor','Repor SOR','data-v="0"','btn sm ghost')}${c.pen?`<span class="chip">Armadura: ${c.pen} em REF, DES e MOV</span>`:''}</div>
- <div class="cpsec"><h2 class="cph">Perícias</h2><input type="search" id="cpBusca" class="cpbusca" value="${esc(CPB.q)}" placeholder="Buscar perícia… (Enter rola a primeira)" aria-label="Buscar perícia" autocomplete="off"><span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria'})}</label></div><div class="cpperg">${H.perG}</div><p class="mute cpvazio" hidden>Nenhuma perícia com esse nome.</p>`;
+ <div class="cpsec"><h2 class="cph">Perícias</h2><input type="search" id="cpBusca" class="cpbusca" value="${esc(CPB.q)}" placeholder="Buscar perícia… (Enter rola a primeira)" aria-label="Buscar perícia" autocomplete="off"><button class="btn sm ghost" data-a="cpDesc" aria-pressed="${CPB.desc}">${CPB.desc?'Esconder descrições':'Mostrar descrições'}</button><span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria'})}</label></div><div class="cpperg">${H.perG}</div><p class="mute cpvazio" hidden>Nenhuma perícia com esse nome.</p>`;
  if(cpTab==='combate')return cpCombateHTML(f,c,H,sel);
+ if(cpTab==='papel')return cpPapelHTML(f,c);
  if(cpTab==='equip')return`<h2 class="cph">Armas</h2>${H.armas?`<div class="cparmas">${H.armas}</div>`:'<p class="mute">Nenhuma arma.</p>'}${sel('cpArmaSel','Arma do catálogo',`<option value="">Arma do catálogo…</option>${C.ARMAS.map(a=>`<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`).join('')}`,cpBtn('cpAdd','+ Arma','data-t="arma"'))}
  <h2 class="cph">Armadura</h2><div class="grid cp2">${H.armad}</div>
  <div class="cpduas"><div><h2 class="cph">Equipamento e roupas</h2><textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:180px"${RO?' disabled':''}>${esc(x.equip)}</textarea></div>
@@ -12491,7 +12504,7 @@ function cpCombateHTML(f,c,H,sel){const x=f.cp,mx=c.pv,pv=+f.pv.atual,pct=Math.m
  const base=k=>{const p=cpPerDe(k);return p?c.at[p[3]]+(+x.per[k]||0)+c.mod:0};
  const pb=q=>{const a=x.armad[q];return a&&a.k?a.pbAt:0};
  const ataque=(a,i)=>`<div class="cpatq"><div class="cpatqn"><b>${esc(a.n||'Arma')}</b><small class="mute">${esc((cpPerDe(a.per)||[])[1]||'sem perícia')}${a.per?' · base '+base(a.per):''}</small></div>
-  ${a.per?cpBtn('cpRola','🎯 Atacar','data-k="'+a.per+'" aria-label="Atacar com '+esc(a.n)+'"','btn sm pri'):''}${a.dano?cpBtn('cpDano','💥 '+esc(a.dano),'data-i="'+i+'" aria-label="Dano de '+esc(a.n)+'"'):''}
+  ${a.per?cpBtn('cpRola','🎯 Atacar','data-k="'+a.per+'" data-atq="1" data-nome="'+esc(a.n)+'" aria-label="Atacar com '+esc(a.n)+'"','btn sm pri'):''}${a.dano?cpBtn('cpDano','💥 '+esc(a.dano),'data-i="'+i+'" aria-label="Dano de '+esc(a.n)+'"'):''}
   ${a.cap?`<span class="cpmun${a.mun?'':' zero'}" title="Munição">${a.mun}/${a.cap}</span>${cpBtn('cpTiro','−1','data-i="'+i+'" aria-label="Gastar 1 tiro de '+esc(a.n)+'"','btn sm ghost')}${cpBtn('cpRecarga','↻','data-i="'+i+'" aria-label="Recarregar '+esc(a.n)+'"','btn sm ghost')}`:''}</div>`;
  const briga={n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)};
  return`<div class="cols cpcbt"><div class="grid">
@@ -12514,22 +12527,86 @@ function cpCombateHTML(f,c,H,sel){const x=f.cp,mx=c.pv,pv=+f.pv.atual,pct=Math.m
 function cpColunas(B,n=3){const C=Array.from({length:n},()=>({h:0,L:[]}));B.map((b,i)=>[...b,i]).sort((a,b)=>b[0]-a[0]).forEach(b=>{const c=C.reduce((m,x)=>x.h<m.h?x:m);c.h+=b[0];c.L.push(b)});
  return C.map(c=>`<div class="cpcol">${c.L.sort((a,b)=>a[2]-b[2]).map(b=>b[1]).join('')}</div>`).join('')}
 /* busca de perícia na ficha */
-const CPB={q:''};
+const CPB={q:'',desc:false};
 function cpBuscaAplica(){const q=semAc(CPB.q.trim());document.querySelectorAll('#v-ficha .cpper').forEach(d=>{let n=0;d.querySelectorAll('.cpl[data-n],.cpperm').forEach(l=>{const ok=!q||(l.dataset.n||'').includes(q)||(l.classList.contains('cpperm')&&semAc(l.textContent).includes(q));l.hidden=!ok;if(ok&&l.dataset.n)n++});d.hidden=!!q&&!n});
  const v=document.querySelector('#v-ficha .cpvazio');if(v)v.hidden=!q||[...document.querySelectorAll('#v-ficha .cpper')].some(d=>!d.hidden)}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='cpBusca'){CPB.q=e.target.value;cpBuscaAplica()}});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='cpBusca'&&e.key==='Enter'){e.preventDefault();const b=[...document.querySelectorAll('#v-ficha .cpl[data-n]:not([hidden]) .cpn')].find(x=>!x.closest('[hidden]'));if(b)b.click()}
  if(e.target&&e.target.id==='cpBusca'&&e.key==='Escape'){e.target.value='';CPB.q='';cpBuscaAplica()}});
+/* ---------- aba do Papel: a Habilidade do Papel de cada um, com o que dá para distribuir ---------- */
+/* Consciência de Combate: [chave, nome, custo por nível, nível máximo, efeito] */
+const CP_SOL=[['defl','Deflexão de Dano',2,5,'Reduz em 1 por nível o primeiro dano que você sofre na rodada.'],['falha','Recuperação de Falhas',4,1,'Ignora as falhas críticas (o 1 no dado) ao atacar; o 1 continua valendo 1.'],
+ ['ini','Reação de Iniciativa',1,10,'+1 na Iniciativa por nível.'],['prec','Ataque de Precisão',3,3,'+1 em todos os ataques por nível.'],['fraco','Ponto Fraco',1,10,'+1 no dano (antes da armadura) do primeiro acerto da rodada, por nível.'],['amea','Detecção de Ameaça',1,10,'+1 em todos os testes de Percepção por nível.']];
+const CP_ESP=[['campo','Campo','Soma o nível aos testes de Tecnologia (básica, ciber, eletrônica, armas e veículos) fora do Artífice. Com 1 ou mais, faz um conserto provisório perfeito com uma Ação, que dura 10 minutos por nível.'],
+ ['upgrade','Upgrade','Melhora um item uma vez: menos Humanidade perdida, um encaixe a mais, conserto mais rápido, arma escondível ou de qualidade excelente, +1 de PB e outros.'],
+ ['fabric','Fabricação','Fabrica itens existentes ou inventados, com material de uma categoria de preço abaixo.'],
+ ['inven','Invenção','Inventa um item ou upgrade novo; o mestre define como funciona e quanto vale.']];
+const CP_DV_TEC=[['Barato/Quotidiano',9,'1 hora'],['Oneroso',13,'6 horas'],['Premium',17,'1 dia'],['Caro',21,'1 semana'],['Muito Caro',24,'2 semanas'],['Luxuoso',29,'1 mês'],['Super Luxuoso',29,'1 mês por 10.000 eb']];
+const CP_DROGAS=[['antibiotico','Antibiótico','Quem já está se curando recupera 2 PV a mais por dia durante uma semana.'],['rapidetox','Rapidetox','Limpa na hora os efeitos de drogas, venenos e intoxicantes.'],
+ ['speedheal','Speedheal','Quem não está mortalmente ferido recupera TCO + FVO em PV. Uma dose por dia.'],['stim','Stim','Ignora as penalidades de Gravemente Ferido por uma hora. Uma dose por dia.'],['surge','Surge','Funciona 24 horas sem dormir. Uma dose por semana.']];
+const CP_CRIO=['Ganha uma Cryopump.','Vira técnico registrado de criotanques, com acesso a um tanque por vez em instalações médicas.','Ganha um criotanque instalado numa sala à sua escolha.','Ganha mais 2 criotanques; a Cryopump passa a 2 cargas e 2 pessoas.','Ganha mais 3 criotanques; a Cryopump passa a 3 cargas e 3 pessoas.'];
+const CP_NETHAB=[['Backdoor','Quebra senhas e outras barreiras da arquitetura.'],['Cloak','Esconde as suas ações na arquitetura antes de sair.'],['Control','Controla o que está ligado à arquitetura.'],['Eye-Dee','Descobre o que é um dado encontrado e quanto vale.'],
+ ['Pathfinder','Revela o mapa da arquitetura.'],['Scanner','Acha onde ficam os sistemas numa área.'],['Slide','Foge de um Black ICE que o persegue.'],['Virus','Deixa um vírus próprio no núcleo da arquitetura.'],['Zap','Ataque básico contra programas e outros netrunners.']];
+/* faixas de nível com o que muda (resumos próprios do livro) */
+const CP_FAIXAS={
+ rockerboy:[[1,'Toca em pequenos clubes locais. Um fã faz um pequeno favor (DV8); um grupo de até 6 pede autógrafos e vira amigo (DV10); ainda não há grandes grupos.'],[3,'Clubes conhecidos. Um fã faz um grande favor (DV8); um grupo anda com você e dá bebidas e favores (DV10); seguidores locais compram suas músicas (DV12).'],
+  [5,'Clubes grandes. Um fã comete um crime menor por você (DV8); um grupo vira sua turma pessoal (DV10); fãs pela cidade toda fazem grandes favores (DV12).'],[7,'Salas de concerto pequenas e vídeo local. Um fã arrisca a vida por você (DV8); um grupo comete crimes menores (DV10); fãs leais brigam e formam redes de informação (DV12).'],
+  [9,'Grandes salas e vídeo nacional. Um fã ou um grupo comete crimes graves por você (DV8/DV10); fãs viram seguidores de culto que se revoltam e até matam (DV12).'],[10,'Estádios e vídeo internacional. Um fã se sacrifica (DV8); um grupo arrisca a vida como sua proteção (DV10); fãs do mundo todo são um exército pessoal (DV12).']],
+ midia:[[1,'Fontes: chefões locais e líderes de gangue. Público: o bairro. 2 em 10 acreditam. Impacto pequeno e local.'],[3,'Fontes: gangues da cidade, políticos menores, executivos. Público: screamsheets e Data Pool locais. 3 em 10 acreditam. Bandidos locais caem.'],
+  [5,'Fontes: grandes nomes e políticos da cidade, celebridades locais. Público: a cidade toda. 4 em 10 acreditam. Muda a cidade e até leis locais.'],[7,'Fontes: presidentes de corporações locais, prefeitos. Público: o estado; você é uma celebridade menor. 5 em 10 acreditam. Muda várias cidades.'],
+  [9,'Fontes: chefes de divisão de corporações, políticos, celebridades. Público: o país. 6 em 10 acreditam. Pode derrubar grandes corporações e governos locais.'],[10,'Fontes: líderes mundiais e chefes de megacorporações. Público: o mundo. 7 em 10 acreditam. Megacorps e governos podem cair.']],
+ netrunner:[[1,'2 Ações na NET por turno.'],[4,'3 Ações na NET por turno.'],[7,'4 Ações na NET por turno.'],[10,'5 Ações na NET por turno.']]};
+const CP_PAPEL_REGRA={
+ rockerboy:'Fora de combate, transforma pessoas em fãs rolando Impacto Carismático + 1d10 contra DV8 (uma pessoa), DV10 (grupo de até 6) ou DV12 (multidão). Para pedir um favor, ele tem de caber no seu nível; se falhar, não pode pedir o mesmo favor por uma semana.',
+ solo:'No começo do combate (antes da Iniciativa), fora do combate ou com uma Ação, divida os pontos de Consciência de Combate entre as vantagens abaixo. A divisão anterior continua valendo até você mudar.',
+ netrunner:'Com um cyberdeck e Plugues de Interface, entra na NET. Cada Habilidade de Interface é rolada com Interface + 1d10. Mais detalhes no netrunning.',
+ tech:'Cada vez que o Artífice sobe 1 nível, ganha 1 nível em duas especialidades diferentes. Upgrade, Fabricação e Invenção: TEC + perícia técnica do item + nível da especialidade + 1d10 contra o DV da categoria de preço.',
+ medtech:'Cada nível de Medicina dá 1 ponto numa especialidade. Cirurgia dá 2 níveis da perícia Cirurgia por ponto (máximo 10) e trata as lesões mais graves e instala cyberware; Farmácia e Criossistemas somam na perícia Tecnologia Médica (máximo 5 pontos em cada).',
+ midia:'O mestre rola em segredo Credibilidade + 1d10 pelo menos duas vezes por semana e conta o melhor rumor que você ouviu (DV 7, 9, 11 ou 13). Ao publicar, o público acredita conforme a sua faixa; +1 com uma prova clara, +2 com mais de 4 provas. Sorte não vale aqui.',
+ executivo:'A corporação dá benefícios conforme o nível: no 1 um terno de grife, no 2 moradia corporativa (que melhora em níveis maiores), plano de saúde Trauma Team a partir do 6 e membros de equipe a partir do 3 (mais no 5, 7 e 9), com cargos visíveis e papéis secretos.',
+ policial:'Em perigo, role 1d10: se tirar o seu nível de Reforço ou menos, chega um grupo de colegas armados e blindados conforme a sua faixa. No 10, chegam dois grupos.',
+ fixer:'Consegue mercadorias e negócios no mercado negro do seu nível ou abaixo, circula entre as culturas da Rua (ganhando idiomas no 4 em níveis mais altos) e negocia com Negociação + Operador + 1d10.',
+ nomade:'Soma o nível de Moto aos testes de dirigir e pilotar. A cada nível, pega um veículo da família do seu nível ou abaixo, ou melhora um que já tem.'};
+function cpSolGasto(s){return CP_SOL.reduce((t,o)=>t+(+s[o[0]]||0)*o[2],0)}
+function cpPapelHTML(f,c){const x=f.cp,P=CPR.PAPEIS[x.papel],rk=x.hab;if(!P)return'<p class="mute" style="margin-top:16px">Escolha o papel no topo da ficha.</p>';
+ const fx=(CP_FAIXAS[x.papel]||[]).filter(z=>z[0]<=Math.max(1,rk)).pop();
+ let corpo='';
+ if(x.papel==='solo'){const g=cpSolGasto(x.sol);corpo=`<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Consciência de Combate</h3><span class="chip${g>rk?' cpruim':''}">Pontos <b>${g}</b> / ${rk}</span></div>
+  ${CP_SOL.map(([k,n,cu,mx,tx])=>{const v=x.sol[k]||0;return`<div class="cpsol"><div><b>${n}</b> <small class="mute">${cu} ponto${cu>1?'s':''} por nível${mx<10?' · máx. '+mx:''}</small><p class="mute">${tx}</p></div><div class="cpsolv">${cpBtn('cpSol','−','data-k="'+k+'" data-v="-1" aria-label="Tirar de '+n+'"','btn sm ghost')}<b>${v}</b>${cpBtn('cpSol','+','data-k="'+k+'" data-v="1" aria-label="Pôr em '+n+'"','btn sm ghost')}</div></div>`}).join('')}
+  <div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpSol','Zerar','data-k="@zero"','btn sm ghost')}</div><p class="mute" style="margin:0;font-size:13px">Reação de Iniciativa, Ataque de Precisão e Detecção de Ameaça já entram sozinhos nas rolagens da ficha.</p></div>`}
+ if(x.papel==='tech'){const t=CP_ESP.reduce((s,o)=>s+(x.esp[o[0]]||0),0);corpo=`<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Artífice</h3><span class="chip${t>rk*2?' cpruim':''}">Pontos <b>${t}</b> / ${rk*2}</span></div>
+  ${CP_ESP.map(([k,n,tx])=>{const v=x.esp[k]||0;return`<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">${cpBtn('cpEsp','−','data-k="'+k+'" data-v="-1" aria-label="Tirar de '+n+'"','btn sm ghost')}<b>${v}</b>${cpBtn('cpEsp','+','data-k="'+k+'" data-v="1" aria-label="Pôr em '+n+'"','btn sm ghost')}</div></div>`}).join('')}</div>
+  <div class="card cpbox"><h3>DV e tempo por categoria de preço</h3><table class="cptab"><tr><th>Categoria</th><th>DV</th><th>Tempo</th></tr>${CP_DV_TEC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`}
+ if(x.papel==='medtech'){const m=x.med,t=m.cir+m.farm+m.crio,cir=Math.min(10,m.cir*2),tm=Math.min(10,m.farm+m.crio);corpo=`<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Medicina</h3><span class="chip${t>rk?' cpruim':''}">Pontos <b>${t}</b> / ${rk}</span></div>
+  ${[['cir','Cirurgia','Cada ponto dá 2 níveis em Cirurgia (TEC). Trata as lesões mais graves e instala ou tira cyberware.',10],['farm','Farmácia','Cada ponto dá 1 nível em Tecnologia Médica e libera um fármaco. Máximo 5.',5],['crio','Criossistemas','Cada ponto dá 1 nível em Tecnologia Médica e um benefício abaixo. Máximo 5.',5]].map(([k,n,tx])=>`<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">${cpBtn('cpMed','−','data-k="'+k+'" data-v="-1" aria-label="Tirar de '+n+'"','btn sm ghost')}<b>${m[k]}</b>${cpBtn('cpMed','+','data-k="'+k+'" data-v="1" aria-label="Pôr em '+n+'"','btn sm ghost')}</div></div>`).join('')}
+  <div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpRolaX','🎲 Cirurgia ('+(c.at.tec+cir)+')','data-n="Cirurgia" data-v="'+cir+'"','btn sm')}${cpBtn('cpRolaX','🎲 Tecnologia Médica ('+(c.at.tec+tm)+')','data-n="Tecnologia Médica" data-v="'+tm+'"','btn sm')}</div></div>
+  <div class="card cpbox"><h3>Fármacos (${m.drogas.length} de ${m.farm})</h3><p class="mute" style="margin:0;font-size:13px">Sintetiza com Tecnologia Médica contra DV13. Aplicar uma dose custa uma Ação.</p>${CP_DROGAS.map(([k,n,tx])=>{const on=m.drogas.includes(k);return`<label class="cpchk cpdrog"><input type="checkbox" data-a="cpDroga" data-k="${k}"${on?' checked':''}${(!on&&m.drogas.length>=m.farm)||RO?' disabled':''}><span><b>${n}</b> ${tx}</span></label>`}).join('')}</div>
+  ${m.crio?`<div class="card cpbox"><h3>Criossistemas</h3><ul class="cprevl">${CP_CRIO.slice(0,m.crio).map((t,i)=>`<li><span>${t}</span><b>${i+1}</b></li>`).join('')}</ul></div>`:''}`}
+ if(x.papel==='netrunner')corpo=`<div class="card cpbox"><h3>Habilidades de Interface</h3><p class="mute" style="margin:0;font-size:13px">Cada uma rola Interface ${rk} + 1d10.</p><div class="cpnet">${CP_NETHAB.map(([n,tx])=>`<button class="card cpnetb" data-a="cpRolaX" data-n="${n}" data-v="${rk}" data-semat="1"><b>${n}</b><span class="mute">${tx}</span></button>`).join('')}</div></div>`;
+ if(x.papel==='policial')corpo=`<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Role 1d10: ${rk} ou menos, o reforço vem.</p>${cpBtn('cpReforco','🚨 Chamar reforço','','btn pri')}</div>`;
+ return`<div class="cols cpcbt"><div class="grid"><div class="card cpbox cppapel"><span class="mute">Habilidade do Papel · ${esc(P.n)}</span><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="cpph">${esc(P.hab)} <b>${rk}</b></h3><span class="row" style="gap:6px">${cpBtn('cpRola','🎲 Rolar','data-k="@hab"','btn sm pri')}<button class="btn sm ghost" data-a="cpPM" data-k="@hab" title="Subir para ${rk+1} por ${cpCustoHab(rk+1)} PM"${x.pm<cpCustoHab(rk+1)||rk>=10||RO?' disabled':''}>↑ ${cpCustoHab(rk+1)} PM</button></span></div>
+  <p>${esc(P.habTx)}</p><p class="mute" style="font-size:14px;margin:0">${esc(CP_PAPEL_REGRA[x.papel]||'')}</p>${fx?`<div class="cpwinfo"><b>No nível ${rk}:</b> ${esc(fx[1])}</div>`:''}</div>
+  <label class="cpfx"><span>Anotações do papel (contatos, veículos, equipe, fãs…)</span><textarea data-cp="papelNt" style="min-height:140px"${RO?' disabled':''}>${esc(x.papelNt)}</textarea></label></div>
+  <div class="grid">${corpo||`<div class="card cpbox"><h3>${esc(P.n)}</h3><p class="mute" style="margin:0">${esc(P.tx)}</p></div>`}</div></div>`}
+const CP_ATDESC={int:'Inteligência: raciocínio, memória e percepção.',ref:'Reflexos: tempo de reação e pontaria com armas à distância.',des:'Destreza: agilidade, equilíbrio e combate corpo a corpo.',tec:'Técnica: jeito para consertar, fabricar e operar máquinas.',cool:'Frieza: calma sob pressão e presença social.',fvo:'Força de Vontade: determinação e resistência mental.',sor:'Sorte: pontos para gastar e somar nas rolagens; voltam no começo de cada sessão.',mov:'Movimento: velocidade; anda o dobro em metros por turno.',tco:'Tipo Corporal: força e resistência física; define os PV.',emp:'Empatia: entender e se ligar às pessoas; Humanidade = EMP × 10.'};
 function cpSet(f,path,v){const L=path.split('.');let o=f.cp;if(L[0]==='nome'){f.nome=cpS(v);return}if(L[0]==='pvd')return;
  for(let i=0;i<L.length-1;i++){o=o[L[i]];if(o==null||typeof o!=='object')return}const k=L[L.length-1];
  o[k]=typeof o[k]==='number'||/^(at|per)$/.test(L[0])||/\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path)||['eb','rep','pm','humOutro'].includes(path)?+v||0:v;
  if(L[0]==='armad'&&k==='k'){const d=cpArmadDe(v);o.n=d?d[1]:'';o.pb=d?d[2]:0;o.pbAt=o.pb}}
 function cpSalva(f){cpNorm(f);save(f);renderFicha()}
-document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('#v-ficha [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
+document.addEventListener('change',e=>{const dg=e.target.closest&&e.target.closest('#v-ficha input[data-a=cpDroga]');if(dg){act.cpDroga(dg);return}const el=e.target.closest&&e.target.closest('#v-ficha [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
  if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpSalva(f);scrollTo(0,y)});
 Object.assign(act,{
  cpVolta(){go('inicio')},
- cpIni(){const f=F(),c=cpCalc(f),d=1+Math.floor(Math.random()*10),b=cpIniBonus(f);show({label:'Iniciativa',total:c.at.ref+b+d,det:esc('d10 '+d+' · REF '+c.at.ref+(b?' · Kerenzikov +2':''))})},
+ cpDesc(){CPB.desc=!CPB.desc;renderFicha()},
+ cpSol(b){if(RO)return;const f=F(),s=f.cp.sol,k=b.dataset.k;if(k==='@zero'){CP_SOL.forEach(o=>s[o[0]]=0);cpSalva(f);return}const o=CP_SOL.find(z=>z[0]===k);if(!o)return;const v=(s[k]||0)+(+b.dataset.v);if(v<0||v>o[3])return;
+  if(+b.dataset.v>0&&cpSolGasto(s)+o[2]>f.cp.hab){show({label:'Consciência de Combate',total:'✋',det:'Sem pontos livres: você tem '+f.cp.hab+'.'});return}s[k]=v;cpSalva(f)},
+ cpEsp(b){if(RO)return;const f=F(),e=f.cp.esp,k=b.dataset.k,d=+b.dataset.v,v=(e[k]||0)+d,t=CP_ESP.reduce((s,o)=>s+(e[o[0]]||0),0);if(v<0||v>f.cp.hab||(d>0&&t>=f.cp.hab*2))return;e[k]=v;cpSalva(f)},
+ cpMed(b){if(RO)return;const f=F(),m=f.cp.med,k=b.dataset.k,d=+b.dataset.v,v=m[k]+d,mx=k==='cir'?5:5;if(v<0||v>mx||(d>0&&m.cir+m.farm+m.crio>=f.cp.hab))return;m[k]=v;if(k==='farm')m.drogas=m.drogas.slice(0,v);cpSalva(f)},
+ cpDroga(b){if(RO)return;const f=F(),m=f.cp.med,k=b.dataset.k,i=m.drogas.indexOf(k);if(i>=0)m.drogas.splice(i,1);else if(m.drogas.length<m.farm)m.drogas.push(k);cpSalva(f)},
+ cpRolaX(b){const f=F(),c=cpCalc(f),v=+b.dataset.v||0,sem=b.dataset.semat;cpMostra(b.dataset.n,sem?v:c.at.tec+v,c.mod,sem?[['nível',v]]:[['TEC',c.at.tec],['nível',v]])},
+ cpReforco(){const f=F(),d=1+Math.floor(Math.random()*10),ok=d<=f.cp.hab;show({label:'Reforço',total:ok?'Vem!':'Ninguém',det:esc('d10 '+d+' contra nível '+f.cp.hab+(ok&&d===f.cp.hab&&f.cp.hab<10?' · veio o grupo da faixa acima':''))})},
+ cpIni(){const f=F(),c=cpCalc(f),d=1+Math.floor(Math.random()*10),b=cpIniBonus(f),s=f.cp.papel==='solo'?f.cp.sol.ini||0:0;show({label:'Iniciativa',total:c.at.ref+b+s+d,det:esc('d10 '+d+' · REF '+c.at.ref+(b?' · Kerenzikov +2':'')+(s?' · Reação de Iniciativa +'+s:''))})},
  cpDanoBriga(){const f=F();cpDanoRola({n:'Briga',dano:cpBrigaDano(f)})},
  cpRecebe(){if(RO)return;const f=F(),x=f.cp,v=Math.max(0,+(($('#cpDanoV')||{}).value)||0),l=($('#cpDanoL')||{}).value||'corpo',br=($('#cpDanoB')||{}).checked;if(!v)return;
   let pass=v,txt='';if(l!=='direto'){const a=x.armad[l],pb=a&&a.k?a.pbAt:0,ef=br?Math.ceil(pb/2):pb;pass=Math.max(0,v-ef);if(pass&&a&&a.k&&a.pbAt>0)a.pbAt--;if(l==='cabeca')pass*=2;
@@ -12544,7 +12621,8 @@ Object.assign(act,{
   if(k==='@hab'){const P=CPR.PAPEIS[f.cp.papel];cpMostra(P.hab,f.cp.hab,c.mod,[[P.hab,f.cp.hab]]);return}
   if(k[0]==='@'){const a=k.slice(1),A=CPR.AT.find(x=>x[0]===a);cpMostra(A[2],c.at[a],c.mod,[[A[1],c.at[a]]]);return}
   if(k[0]==='#'){const e=f.cp.perE[+k.slice(1)],p=cpPerDe(e.k);cpMostra(p[1]+(e.d?' ('+e.d+')':''),c.at[p[3]]+e.nv,c.mod,[[p[3].toUpperCase(),c.at[p[3]]],['nível',e.nv]]);return}
-  const p=cpPerDe(k);if(!p)return;const nv=+f.cp.per[k]||0;cpMostra(p[1],c.at[p[3]]+nv,c.mod,[[p[3].toUpperCase(),c.at[p[3]]],['nível',nv]])},
+  const p=cpPerDe(k);if(!p)return;const nv=+f.cp.per[k]||0,so=f.cp.papel==='solo'?f.cp.sol:{},ex=[];if(k==='percepcao'&&so.amea)ex.push(['Detecção de Ameaça',so.amea]);if(b.dataset.atq&&so.prec)ex.push(['Ataque de Precisão',so.prec]);
+  cpMostra(b.dataset.atq?'Ataque: '+(b.dataset.nome||p[1]):p[1],c.at[p[3]]+nv+ex.reduce((s,e)=>s+e[1],0),c.mod,[[p[3].toUpperCase(),c.at[p[3]]],['nível',nv],...ex])},
  cpDano(b){const a=F().cp.armas[+b.dataset.i];if(!a)return;cpDanoRola(a)},
  cpTiro(b){const f=F(),a=f.cp.armas[+b.dataset.i];if(!a||a.mun<=0)return;a.mun--;cpSalva(f)},
  cpRecarga(b){const f=F(),a=f.cp.armas[+b.dataset.i];if(!a)return;a.mun=a.cap;cpSalva(f)},
