@@ -1,5 +1,38 @@
 [
  {
+  "v": "2026.12.22-h",
+  "data": "2026-12-20",
+  "titulo": "Combate de Cyberpunk mais completo e bônus nas perícias",
+  "novo": [
+   "D&D: bônus próprio em cada perícia, somando um segundo atributo (ex.: SAB + INT em Religião) e um bônus fixo, no quadro ⚙ Atributos.",
+   "Cyberpunk: gastar Sorte no ataque.",
+   "Cyberpunk: Recarregar no painel do turno (gasta a ação).",
+   "Cyberpunk: quadro de ataque mostra o DV de cada alvo antes de rolar."
+  ],
+  "melhor": [
+   "Visual novo no combate de Cyberpunk: quadro de ataque, pedido de defesa, painel do turno, painel do PNJ e cartão do personagem.",
+   "Dano de arma aceita 3d6+1d6, d6 e 4d6x2.",
+   "A Resistência à Morte só pode ser rolada uma vez por turno."
+  ],
+  "corrigido": [
+   "Corpo a corpo contra PNJ sem Evasão mostrava \"DV null\" e sempre acertava.",
+   "Um ataque gastava a ação e a munição mesmo fora de alcance.",
+   "Um ataque podia ser resolvido duas vezes quando o atacante também controlava o alvo.",
+   "Dois ataques seguidos faziam o pedido de defesa piscar.",
+   "Tiro na cabeça de PNJ sem PB de cabeça usava e desgastava a armadura do corpo.",
+   "A distância no mapa de Cyberpunk usa quadrados de 2 m também no movimento.",
+   "Curar acima de 0 PV zera a penalidade da Resistência à Morte."
+  ]
+ },
+ {
+  "v": "2026.12.22-g",
+  "data": "2026-12-20",
+  "titulo": "Nova classe: Acadêmico",
+  "novo": [
+   "Classe homebrew Acadêmico (The Scholar): superioridade acadêmica com manobras e dados de superioridade, Análise Crítica, Conselho Sábio, descobertas e as buscas de Médico, Político e Tático."
+  ]
+ },
+ {
   "v": "2026.12.22-f",
   "data": "2026-12-20",
   "titulo": "Ajustes no combate de Cyberpunk",
