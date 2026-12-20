@@ -146,6 +146,16 @@ with sync_playwright() as p:
     E("cur='v1';cpTab='geral';renderFicha();act.cpDesc()");g.wait_for_timeout(100)
     ok('mostrar descricoes das pericias',E("document.querySelectorAll('#v-ficha .cpdx').length")>50 and E("document.querySelector('[data-a=cpRola][data-k=furtividade]').title")!='')
     E("act.cpDesc()")
+    # ---------- listas dos papéis e evolução ----------
+    E("const f=norm({id:'x1',sis:'cpr',nome:'Exec',cp:{papel:'executivo',hab:3,pm:100}});fichas.x1=f;save(f);cur='x1';cpTab='papel';renderFicha();act.cpAdd({dataset:{t:'lista'}})");g.wait_for_timeout(150)
+    ok('Executivo tem a lista da equipe com cargos',('Equipe' in E("document.querySelector('#v-ficha').innerText")) and E("[...document.querySelectorAll('[data-cp=\"lista.0.t\"] option')].some(o=>o.textContent==='Guarda-costas')"))
+    E("const s=document.querySelector('[data-cp=\"lista.0.t\"]');s.value='Netrunner';s.dispatchEvent(new Event('change',{bubbles:true}))");g.wait_for_timeout(100)
+    ok('membro da equipe fica salvo',E("fichas.x1.cp.lista[0].t")=='Netrunner')
+    E("cpTab='notas';renderFicha();document.querySelector('#cpPmV').value='40';document.querySelector('#cpPmM').value='Sessão 1';document.querySelector('[data-a=cpPmGanha]').click()");g.wait_for_timeout(100)
+    E("act.cpPM({dataset:{k:'percepcao'}})");g.wait_for_timeout(100)
+    r=json.loads(E("JSON.stringify(fichas.x1.cp.pmLog.map(y=>[y.v,y.m]))"))
+    ok('historico de PM guarda ganhos e gastos',r==[[40,'Sessão 1'],[-20,'Percepção → 1']] and E("fichas.x1.cp.pm")==120,r)
+    E("cur='v1'")
     # ---------- aba Personagem ----------
     E("cur='v1';cpTab='perso';renderFicha()");g.wait_for_timeout(150)
     ok('aba Personagem tem retrato, aparencia e visual da ficha',E("!!document.querySelector('#fotoIn')") and E("!!document.querySelector('[data-cp=\"apar.desc\"]')") and E("document.querySelectorAll('[data-a=tema][data-k=cpf]').length")==5)
