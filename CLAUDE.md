@@ -74,7 +74,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.21-s** — "Equipe, veículos, contatos e evolução no Cyberpunk" (20/12/2026).
+- Versão publicada: **2026.12.21-t** — "Criação de Cyberpunk com resumo e nomes" (20/12/2026).
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -94,7 +94,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     `data-cpf` no `<html>`) (2026.12.21-r). As 3 etapas do segundo pedido estão feitas.
     **Terceiro pedido (20/12):** polir ficha e criação inspirando-se no D&D, depois **Oficina e importar PDF de Cyberpunk**.
     1) ✅ listas por papel (`CP_LISTA`, `f.cp.lista`) e histórico de PM (`f.cp.pmLog`, `cpPmHTML`) (2026.12.21-s).
-    2) criação (apelido, nome aleatório, etc.). 3) Oficina de Cyberpunk. 4) importar ficha de Cyberpunk de PDF.
+    2) ✅ criação com resumo lateral (`.cpwres`), apelido e sortear nome (`cwNomeAle`) (2026.12.21-t). 3) Oficina de Cyberpunk. 4) importar ficha de Cyberpunk de PDF.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. **Etapa 2: mesa e combate de Cyberpunk** (iniciativa REF + 1d10, DV por distância, ablação, lesões roladas); depois
     netrunning, veículos, Oficina e importar PDF.
@@ -122,6 +122,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
 
+- 2026-12-20 — Versão 2026.12.21-t: criação de Cyberpunk com resumo lateral, apelido e sortear nome.
 - 2026-12-20 — Versão 2026.12.21-s: listas por papel na aba Papel (equipe, veículos, contatos…) e histórico de PM.
 - 2026-12-20 — Versão 2026.12.21-r: aba Personagem no Cyberpunk (retrato, aparência) e visual por ficha (cor, contorno, fundo).
 - 2026-12-20 — Versão 2026.12.21-q: aba Papel (Consciência de Combate do Solo, especialidades de Tech e Medtech, Interface, reforço), descrições das perícias.

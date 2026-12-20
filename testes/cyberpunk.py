@@ -204,6 +204,8 @@ with sync_playwright() as p:
     r=json.loads(E("JSON.stringify(CP_AT.map(k=>cw.at[k]))"));M=json.loads(E("JSON.stringify(CPR.MODELOS.solo)"))
     ok('Edgerunners: cada atributo vem da sua coluna na linha rolada',r==[M[i][i] for i in range(10)],r)
     E("cw.metodo='pacote';cw.at=Object.fromEntries(CP_AT.map(k=>[k,6]));cw.at.int=8;cw.at.ref=8;cpWzRender()")
+    E("act.cwNomeAle()");ok('criacao: sortear nome e apelido',' ' in E("cw.nome") and bool(E("cw.apelido")) and E("document.querySelector('#cwApel').value")==E("cw.apelido"))
+    ok('criacao: apelido vai para a ficha',E("cpCria({...cw,at:{int:5,ref:5,des:5,tec:5,cool:5,fvo:5,sor:5,mov:5,tco:5,emp:5}}).cp.apar.apelido")==E("cw.apelido"))
     ok('criacao: passos com nome e o atual marcado',E("[...document.querySelectorAll('#v-nova .cpstep li')].map(l=>l.textContent.replace(/[0-9✓]/g,'')).join('|')")=='Papel|Atributos|Perícias|Fluxovida|Equipamento|Revisão' and E("document.querySelector('#v-nova .cpstep .agora').textContent").endswith('Papel'))
     E("cw.passo=3;cpWzRender()");ok('criacao: Fluxovida em grupos',E("document.querySelectorAll('#v-nova .cpfg').length")>=4)
     E("document.querySelector('#v-nova .cpstep [data-a=cwIr][data-v=\"1\"]').click()");ok('criacao: tocar num passo feito volta para ele',E("cw.passo")==1)

@@ -416,6 +416,11 @@ body[data-d20=gelo]{--q1:light-dark(#2f6fb3,#5d9bdc);--q2:light-dark(#58a9d6,#d6
 @keyframes d20num{from{opacity:0}}
 /* brasas: ficam atrás de todo o conteúdo e só existem na tela principal */
 /* ===== Cyberpunk RED: tema e tela inicial ===== */
+.cpwnome{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:end}@media(max-width:640px){.cpwnome{grid-template-columns:1fr}}
+.cpwcorpo{display:block}.comres .cpwcorpo{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}@media(max-width:1000px){.comres .cpwcorpo{grid-template-columns:1fr}.cpwres{order:-1}}
+.cpwres{position:sticky;top:76px;padding:14px;display:grid;gap:8px;font-size:14px}.cpwresn{font:800 20px/1.2 var(--ff)}
+.cpresat{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.cpresat span{display:grid;text-align:center;padding:4px 0;border-radius:6px;background:var(--panel2)}.cpresat small{font-size:10px;color:var(--sup);font-weight:800}.cpresat b{font:800 15px var(--ff)}
+.cpresl{display:flex;gap:12px;flex-wrap:wrap}.cpresl b{font-family:var(--ff)}
 .cplis{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.cplisl{display:flex;gap:6px;align-items:center}.cplisl>input{flex:1.4}.cplisl>select{flex:1;min-width:110px}
 .cppos{color:var(--sup)}.cpneg{color:var(--acc)}.cppml li span{display:grid}
 .cpidl{display:flex;gap:12px;align-items:center}.cpidl>input{flex:1;min-width:0}.cpav{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none;border:3px solid var(--anel);box-shadow:0 0 14px color-mix(in srgb,var(--anel) 45%,transparent)}
@@ -6391,7 +6396,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.21-s';let lgModo='entrar';
+const APP_VER='2026.12.21-t';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -12700,7 +12705,7 @@ Object.assign(act,{
 let cw=null;
 const CW_PASSOS=['Papel','Atributos','Perícias','Fluxovida','Equipamento','Revisão'];
 const CW_MET={rato:['Ratos de Rua','Rola 1d10 e copia a linha inteira do modelo do papel. O mais rápido.'],edge:['Edgerunners','Rola 1d10 para cada atributo e pega o valor da coluna dele no modelo do papel.'],pacote:['Pacote Completo','62 pontos para dividir entre os atributos (de 2 a 8), 86 pontos de perícia e 2.550 eb para comprar o equipamento.']};
-function cpNovoRasc(){return{passo:0,metodo:'',nome:'',papel:'',at:{},rol:null,per:{},espc:{},fluxo:{},idioma:'',kit:{},cyb:{},armas:[],cyberX:[],armad:{cabeca:'',corpo:''}}}
+function cpNovoRasc(){return{passo:0,metodo:'',nome:'',apelido:'',papel:'',at:{},rol:null,per:{},espc:{},fluxo:{},idioma:'',kit:{},cyb:{},armas:[],cyberX:[],armad:{cabeca:'',corpo:''}}}
 const cwD10=()=>1+Math.floor(Math.random()*10);
 function cwRolaRato(n){n=n||cwD10();const L=CPR.MODELOS[cw.papel][n-1];cw.rol=n;CP_AT.forEach((k,i)=>cw.at[k]=L[i])}
 function cwRolaEdge(ns){ns=ns||CP_AT.map(cwD10);cw.rol=ns;CP_AT.forEach((k,i)=>cw.at[k]=CPR.MODELOS[cw.papel][ns[i]-1][i])}
@@ -12730,6 +12735,9 @@ function cwErro(p){const R=CPR.REGRAS;
 function cwFluxoTudo(){const d=n=>Math.floor(Math.random()*n);CPR.FLUXO.forEach(t=>cw.fluxo[t[0]]=t[3][d(10)]);(CPR.PAPFLUXO[cw.papel]||[]).forEach((t,i)=>cw.fluxo[cw.papel+'.'+i]=t[2][d(t[2].length)]);
  const R=CPR.REL;['amigo','inimigo','amor'].forEach(k=>{const n=Math.max(0,1+d(10)-7);cw.fluxo[k]=n?Array.from({length:n},()=>k==='inimigo'?R.inimigo[d(10)]+' — '+R.causa[d(10)]:R[k][d(10)]).join(' | '):'Nenhum'})}
 function cwIdiomas(){const o=cw.fluxo.origem||'',m=o.match(/\(([^)]*)\)/);return m?m[1].split(',').map(s=>s.trim()).filter(Boolean):[]}
+const CW_NOMES=['Kai','Rin','Mara','Dex','Yuki','Rafa','Tess','Vik','Lu','Nico','Iara','Jax','Bia','Theo','Sol','Zé','Mika','Ana','Ravi','Juno'],
+ CW_SOBRE=['Silva','Okafor','Tanaka','Moreau','Kovač','Reyes','Ito','Novak','Santos','Lindqvist','Mbeki','Park','Costa','Ferreira','Volkov','Nakamura','Duarte','Haas'],
+ CW_APEL=['Ferrugem','Cromo','Faísca','Neon','Sombra','Agulha','Estática','Fantasma','Vidro','Bala','Ruído','Lâmina','Cinza','Pixel','Brasa','Trovão','Jaguar','Corvo','Glitch','Fumaça'];
 function cpCria(d){const at={};CP_AT.forEach(k=>at[k]=+d.at[k]||5);const per={},perE=[],esc=d.espc||{};
  perE.push({k:'idioma',d:'Linguagem das Ruas',nv:+(d.per||{}).rua||2},{k:'esp_local',d:'Sua casa',nv:+(d.per||{}).casa||2});
  for(const k in d.per){const v=+d.per[k];if(!v||k==='rua'||k==='casa')continue;if(CP_MULTI.has(k)){const p=cpPerDe(k);perE.push({k,d:esc[k]||'(escolha)',nv:v})}else per[k]=v}
@@ -12739,14 +12747,14 @@ function cpCria(d){const at={};CP_AT.forEach(k=>at[k]=+d.at[k]||5);const per={},
  const pac=d.metodo!=='pacote'&&(CPR.PACOTES||{})[d.papel],armad={};
  ['cabeca','corpo'].forEach(p=>{const a=cpArmadDe(pac?'armorjack_l':d.armad[p]);armad[p]=a?{k:a[0],n:a[1],pb:a[2],pbAt:a[2]}:{}});
  const cyber=[...K.cyber,...(d.cyberX||[])].map(cpCyberDe).filter(Boolean).map(cpCyberItem);
- const f=norm({id:uid(),sis:'cpr',nome:d.nome||'Sem nome',cp:{at,papel:d.papel,hab:CPR.REGRAS.habIni,per,perE,armas,armad,cyber,equip:K.itens.join('\n'),fluxo:{...d.fluxo},eb:Math.max(0,cwVerba(d)-cwCustoDe(d)),notas:d.metodo==='pacote'?'Pacote Completo: 800 eb para moda e cibermoda.':''}});
+ const f=norm({id:uid(),sis:'cpr',nome:d.nome||'Sem nome',cp:{apar:{apelido:d.apelido||''},at,papel:d.papel,hab:CPR.REGRAS.habIni,per,perE,armas,armad,cyber,equip:K.itens.join('\n'),fluxo:{...d.fluxo},eb:Math.max(0,cwVerba(d)-cwCustoDe(d)),notas:d.metodo==='pacote'?'Pacote Completo: 800 eb para moda e cibermoda.':''}});
  f.pv.atual=cpCalc(f).pv;return f}
 function cwCustoDe(d){const pac=d.metodo!=='pacote'&&(CPR.PACOTES||{})[d.papel];return d.armas.reduce((s,k)=>s+((CPR.ARMAS.find(a=>a[0]===k)||[])[7]||0),0)+(pac?0:['cabeca','corpo'].reduce((s,p)=>s+((cpArmadDe(d.armad[p])||[])[4]||0),0))+(d.cyberX||[]).reduce((s,k)=>s+((cpCyberDe(k)||[])[4]||0),0)}
 function cpWzRender(){const el=$('#v-nova'),p=cw.passo,P=CPR.PAPEIS[cw.papel],err=cwErro(p);
  const passos=`<ol class="cpstep" aria-label="Passos">${CW_PASSOS.map((n,i)=>`<li class="${i<p?'feito':i===p?'agora':''}">${i<p?`<button data-a="cwIr" data-v="${i}" aria-label="Voltar para ${n}"><b>✓</b><span>${n}</span></button>`:`<span class="cpsn"><b>${i+1}</b><span>${n}</span></span>`}</li>`).join('')}</ol>`;
  let c='';
  if(p===0)c=`<h2>Quem é você na Rua?</h2>
-  <section class="cpwsec"><label class="cpwl" for="cwNome">Nome ou apelido</label><input id="cwNome" data-cw="nome" value="${esc(cw.nome)}" placeholder="Ex.: Johnny, Rogue, V"></section>
+  <section class="cpwsec cpwnome"><div><label class="cpwl" for="cwNome">Nome</label><input id="cwNome" data-cw="nome" value="${esc(cw.nome)}" placeholder="Ex.: Johnny Silva"></div><div><label class="cpwl" for="cwApel">Apelido na Rua</label><input id="cwApel" data-cw="apelido" value="${esc(cw.apelido)}" placeholder="Ex.: Ferrugem"></div><button class="btn" data-a="cwNomeAle" title="Sortear nome e apelido">🎲 Sortear</button></section>
   <section class="cpwsec"><h3 class="cpwt"><span>1</span>Como criar</h3><div class="cpmet">${Object.entries(CW_MET).map(([k,[n,t]],i)=>`<button class="card cpop${cw.metodo===k?' on':''}" data-a="cwSet" data-k="metodo" data-v="${k}" aria-pressed="${cw.metodo===k}"><span class="cpopt"><b>${n}</b><em>${['Rápido','Médio','Detalhado'][i]}</em></span><span class="mute">${t}</span></button>`).join('')}</div></section>
   <section class="cpwsec"><h3 class="cpwt"><span>2</span>Papel</h3><div class="cppap">${Object.entries(CPR.PAPEIS).map(([k,x])=>`<button class="card cpop${cw.papel===k?' on':''}" data-a="cwSet" data-k="papel" data-v="${k}" aria-pressed="${cw.papel===k}"><b>${esc(x.n)}</b><span class="mute">${esc(x.tx)}</span><small>${esc(x.hab)}</small></button>`).join('')}</div>${P?`<p class="cpwinfo"><b>${esc(P.hab)}:</b> ${esc(P.habTx)}</p>`:''}</section>`;
  if(p===1){const t=CP_AT.reduce((s,k)=>s+(+cw.at[k]||0),0);
@@ -12778,16 +12786,19 @@ function cpWzRender(){const el=$('#v-nova'),p=cw.passo,P=CPR.PAPEIS[cw.papel],er
   c=`<h2>Equipamento</h2><p class="mute">${cw.metodo==='pacote'?'2.550 eb para armas, armaduras, cyberware e o resto (mais 800 eb só para moda, anotados na ficha).':'Além do pacote, 500 eb para gastar agora ou guardar.'}</p><p><span class="chip">Sobram <b>${cwSobra()}</b> eb</span></p>${kit}${compras}`}
  if(p===5){const t=cpCria(cw),k=cpCalc(t),x=t.cp,top=Object.entries(x.per).sort((a,b)=>b[1]-a[1]).slice(0,8);
   c=`<h2>Pronto para a rua</h2><div class="cprev">
-  <section class="card cprevh"><div><span class="mute">${esc(CW_MET[cw.metodo][0])}</span><h3>${esc(cw.nome||'Sem nome')}</h3><p>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</p></div>
+  <section class="card cprevh"><div><span class="mute">${esc(CW_MET[cw.metodo][0])}</span>${cw.nome?`<h3>${esc(cw.nome)}</h3>`:`<input data-cw="nome" placeholder="Dê um nome antes de criar" aria-label="Nome" style="margin:4px 0">`}${cw.apelido?`<p class="cpalias">“${esc(cw.apelido)}”</p>`:''}<p>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</p></div>
    <div class="cpder">${[['PV',k.pv],['Grav. ferido',k.gf],['Humanidade',k.hum],['Dinheiro',x.eb+' eb']].map(([n,v])=>`<div class="card"><span class="mute">${n}</span><b>${v}</b></div>`).join('')}</div></section>
   <section class="card"><h3>Atributos</h3><div class="cprevat">${CPR.AT.map(([q,s])=>`<span><small>${s}</small><b>${q==='emp'?k.emp:x.at[q]}</b></span>`).join('')}</div></section>
   <section class="card"><h3>Melhores perícias</h3><ul class="cprevl">${top.map(([q,v])=>`<li>${esc((cpPerDe(q)||[0,q])[1])}<b>${v}</b></li>`).join('')}</ul></section>
   <section class="card"><h3>Equipamento</h3><ul class="cprevl">${x.armas.map(a=>`<li>${esc(a.n)}<b>${esc(a.dano)}</b></li>`).join('')}${['cabeca','corpo'].filter(q=>x.armad[q].k).map(q=>`<li>${esc(x.armad[q].n)} (${q==='cabeca'?'cabeça':'corpo'})<b>PB ${x.armad[q].pb}</b></li>`).join('')}${x.cyber.map(y=>`<li>${esc(y.n)}<b>Hum. ${y.hum}</b></li>`).join('')}</ul></section>
   </div>`}
- el.innerHTML=`<div class="cpwz">${passos}${c}${err?`<p class="info" role="status" style="margin-top:12px">${esc(err)}</p>`:''}<div class="nav"><button class="btn" data-a="${p?'cwVolta':'cancelar'}">${p?'← Voltar':'Cancelar'}</button><button class="btn pri" data-a="${p===5?'cwCria':'cwSegue'}"${err?' disabled':''}>${p===5?'Criar ficha':'Continuar →'}</button></div></div>`}
+ const res=p>0&&p<5&&P?`<aside class="card cpwres"><span class="mute">${esc(CW_MET[cw.metodo][0])}</span><b class="cpwresn">${esc(cw.nome||'Sem nome')}</b><span>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</span>
+  ${cw.at.tco?(()=>{const pv=10+5*Math.ceil(((+cw.at.tco)+(+cw.at.fvo))/2);return`<div class="cpresat">${CPR.AT.map(([q,s])=>`<span><small>${s}</small><b>${cw.at[q]||'—'}</b></span>`).join('')}</div><div class="cpresl"><span>PV <b>${pv}</b></span><span>Humanidade <b>${(+cw.at.emp)*10}</b></span></div>`})():'<p class="mute" style="margin:0;font-size:13px">Role ou distribua os atributos.</p>'}
+  ${p>=2?`<div class="cpresl"><span>Perícias <b>${cwGasto()}</b> / 86</span></div>`:''}${p>=4?`<div class="cpresl"><span>Sobram <b>${cwSobra()}</b> eb</span></div>`:''}</aside>`:'';
+ el.innerHTML=`<div class="cpwz${res?' comres':''}">${passos}<div class="cpwcorpo"><div>${c}</div>${res}</div></div>${err?`<p class="info" role="status" style="margin-top:12px">${esc(err)}</p>`:''}<div class="nav"><button class="btn" data-a="${p?'cwVolta':'cancelar'}">${p?'← Voltar':'Cancelar'}</button><button class="btn pri" data-a="${p===5?'cwCria':'cwSegue'}"${err?' disabled':''}>${p===5?'Criar ficha':'Continuar →'}</button></div></div>`}
 document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('#v-nova [data-cw]');if(!el||!cw)return;const L=el.dataset.cw.split('.');let o=cw;const k=L.pop();
  if(L[0]==='espc'){cw.espc[k]=el.value;return}if(L[0]==='fluxo'&&L.length>1){cw.fluxo[L.slice(1).join('.')+'.'+k]=el.value}else{L.forEach(x=>o=o[x]);o[k]=el.value}cpWzRender()});
-document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('#v-nova input[data-cw=nome]');if(el&&cw)cw.nome=el.value});
+document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('#v-nova input[data-cw=nome],#v-nova input[data-cw=apelido]');if(el&&cw)cw[el.dataset.cw]=el.value});
 Object.assign(act,{
  cwSet(b){const k=b.dataset.k,v=b.dataset.v,muda=cw[k]!==v;cw[k]=v;
   /* trocar papel ou método recomeça os atributos; o Pacote Completo começa com 6 em tudo e 7 em INT e REF (62) */
@@ -12802,6 +12813,7 @@ Object.assign(act,{
  cwArma(){const k=($('#cwArma')||{}).value;if(k)cw.armas.push(k);cpWzRender()},
  cwArmaDel(b){cw.armas.splice(+b.dataset.i,1);cpWzRender()},
  cwSegue(){if(cwErro(cw.passo))return;cw.passo++;if(cw.passo===2&&!Object.keys(cw.per).length)cwPerIni();cpWzRender();scrollTo(0,0)},
+ cwNomeAle(){const r=L=>L[Math.floor(Math.random()*L.length)];cw.nome=r(CW_NOMES)+' '+r(CW_SOBRE);cw.apelido=r(CW_APEL);cpWzRender()},
  cwIr(b){const i=+b.dataset.v;if(i>=0&&i<cw.passo){cw.passo=i;cpWzRender();scrollTo(0,0)}},
  cwVolta(){cw.passo=Math.max(0,cw.passo-1);cpWzRender();scrollTo(0,0)},
  cwCria(){const f=cpCria(cw);fichas[f.id]=f;save(f);cw=null;openFicha(f.id)}});
