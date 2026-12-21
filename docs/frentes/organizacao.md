@@ -1,6 +1,6 @@
 # Frente: Organização do código
 
-Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
+Em andamento: conta 1 (branch claude/modernizar), 21/12/2026 20:30
 
 - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
 ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
