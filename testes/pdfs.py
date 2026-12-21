@@ -66,7 +66,8 @@ def folha24():
 def folha24_impressa(escala=1,dx=0,dy=0,tam=letter):
     "a mesma folha depois de impressa em PDF: sem campos, cada valor na posição da caixa"
     import os,re
-    s=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'),encoding='utf8').read();L={}
+    import glob;M=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','mod','importar')
+    s=''.join(open(f,encoding='utf8').read() for f in sorted(glob.glob(os.path.join(M,'*.js'))));L={}
     for z in re.search(r"const PI_MOLDE='([^']+)'",s).group(1).split('|'):
         n,p,x,y,w,h=z.split(',');L[n.rstrip('*')]=[int(p),int(x),int(y),int(w),int(h)]
     for i in range(28):L['spellname%02d'%(i+1)]=[2,63,609-21*i,95,14]

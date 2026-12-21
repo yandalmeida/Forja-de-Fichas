@@ -1,0 +1,80 @@
+"""Contas da ficha de D&D (testes pequenos): bônus de proficiência, PV, CA, salvaguardas, perícias, iniciativa, percepção passiva
+e espaços de magia, nas regras de 2014 e de 2024. Abre o site uma vez só e confere dezenas de contas em segundos.
+Uso: python testes/calculos.py
+
+Como acrescentar um caso: escreva a ficha com F({...}) (só o que importa; o resto vem de uma ficha vazia) e compare um campo
+de calc(f): m (modificadores), pb, pv, ca, ini, pas, sv{for,des...}, sk{perc,furt...}, slots [espaços por nível], pact {q,lv}.
+Use este teste para provar que uma função reescrita continua dando o mesmo resultado."""
+import os,json
+from playwright.sync_api import sync_playwright
+AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI)
+h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
+
+# Ficha vazia: humano sem antecedente, sem armadura, sem talentos, atributos 10. Cada caso muda só o que precisa.
+BASE='''window.__F=o=>{exemplo();const f=clone(Object.values(fichas)[0]);
+  Object.assign(f,{especie:'humano',bg:'',feats:[],tl:[],magias:[],inv:[],saves:{},skills:{},armadura:'',escudo:false,caBonus:0,
+    defesa:[],defArm:'',defEsc:'',itens:[],equipAuto:[],attr:{for:10,des:10,con:10,int:10,sab:10,car:10},sis:'2024'},o);
+  return calc(norm(f))};'''
+
+with sync_playwright() as p:
+    b=p.chromium.launch(); g=b.new_page(); erros=[]
+    g.on('pageerror',lambda e:erros.append(str(e)))
+    g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('?')[0]=='http://forja.test/' else r.abort())
+    g.goto('http://forja.test/'); g.wait_for_timeout(400)
+    g.evaluate('s=>window.__ev(s)',BASE)
+    def C(o): return g.evaluate('o=>{const c=window.__F(o);return JSON.parse(JSON.stringify({m:c.m,pb:c.pb,pv:c.pv,ca:c.ca,ini:c.ini,pas:c.pas,sv:c.sv,sk:c.sk,slots:c.slots,pact:c.pact}))}',o)
+    cl=lambda c,n,**k:dict(c=c,n=n,sk=k.get('sk',''),sub=k.get('sub',''))
+
+    # bônus de proficiência pelo nível total
+    for n,pb in [(1,2),(4,2),(5,3),(8,3),(9,4),(13,5),(17,6),(20,6)]:
+        c=C({'classes':[cl('guerreiro',n)]}); ok(f'proficiência no nível {n} = +{pb}',c['pb']==pb,c['pb'])
+
+    # modificadores de atributo
+    c=C({'classes':[cl('guerreiro',1)],'attr':{'for':8,'des':9,'con':12,'int':15,'sab':18,'car':20}})
+    ok('modificadores (8→-1, 9→-1, 12→+1, 15→+2, 18→+4, 20→+5)',c['m']=={'for':-1,'des':-1,'con':1,'int':2,'sab':4,'car':5},c['m'])
+
+    # PV pela média fixa: máximo no 1º nível, depois a média arredondada para cima, + CON por nível
+    c=C({'classes':[cl('guerreiro',5)],'attr':{'for':10,'des':10,'con':14,'int':10,'sab':10,'car':10}})
+    ok('PV guerreiro 5 com CON 14 = 44',c['pv']==44,c['pv'])
+    c=C({'classes':[cl('mago',3)],'attr':{'for':10,'des':10,'con':12,'int':10,'sab':10,'car':10}})
+    ok('PV mago 3 com CON 12 = 17',c['pv']==17,c['pv'])
+    c=C({'classes':[cl('barbaro',1),cl('mago',2)],'attr':{'for':10,'des':10,'con':10,'int':10,'sab':10,'car':10}})
+    ok('PV bárbaro 1 / mago 2 = 12 + 4 + 4 = 20',c['pv']==20,c['pv'])
+
+    # CA sem armadura e com Defesa sem Armadura
+    c=C({'classes':[cl('guerreiro',1)],'attr':{'for':10,'des':14,'con':10,'int':10,'sab':10,'car':10}})
+    ok('CA sem armadura = 10 + DES (12)',c['ca']==12,c['ca'])
+    c=C({'classes':[cl('monge',3)],'attr':{'for':10,'des':16,'con':10,'int':10,'sab':14,'car':10}})
+    ok('CA monge = 10 + DES + SAB (15)',c['ca']==15,c['ca'])
+    c=C({'classes':[cl('barbaro',3)],'attr':{'for':10,'des':14,'con':16,'int':10,'sab':10,'car':10}})
+    ok('CA bárbaro = 10 + DES + CON (15)',c['ca']==15,c['ca'])
+
+    # salvaguardas: as proficiências ficam em f.saves (o assistente marca as da classe inicial)
+    c=C({'classes':[cl('guerreiro',5)],'saves':{'for':1,'con':1},'attr':{'for':16,'des':10,'con':14,'int':10,'sab':12,'car':10}})
+    ok('salvaguardas do guerreiro 5 (FOR +6, CON +5, SAB +1)',(c['sv']['for'],c['sv']['con'],c['sv']['sab'])==(6,5,1),c['sv'])
+
+    # iniciativa, perícias e percepção passiva
+    c=C({'classes':[cl('ladino',1)],'attr':{'for':10,'des':16,'con':10,'int':10,'sab':14,'car':10},'skills':{'perc':1,'furt':2}})
+    ok('iniciativa = DES (+3)',c['ini']==3,c['ini'])
+    ok('Percepção proficiente = SAB + 2 (+4)',c['sk']['perc']==4,c['sk']['perc'])
+    ok('Furtividade com especialização = DES + 4 (+7)',c['sk']['furt']==7,c['sk']['furt'])
+    ok('Percepção passiva = 10 + Percepção (14)',c['pas']==14,c['pas'])
+
+    # espaços de magia
+    c=C({'classes':[cl('mago',5)]});ok('mago 5: espaços 4/3/2',c['slots'][:3]==[4,3,2],c['slots'])
+    c=C({'classes':[cl('mago',20)]});ok('mago 20: espaços 4/3/3/3/3/2/2/1/1',c['slots'][:9]==[4,3,3,3,3,2,2,1,1],c['slots'])
+    c=C({'classes':[cl('paladino',2)]});ok('paladino 2 (2024): 2 espaços de 1º',c['slots'][:1]==[2],c['slots'])
+    c=C({'classes':[cl('bruxo',5)]});ok('bruxo 5: 2 espaços de pacto de 3º nível',c['pact']=={'q':2,'lv':3},c['pact'])
+    # multiclasse: meio-conjuradores contam metade (2024 arredonda para cima, 2014 para baixo)
+    c=C({'classes':[cl('paladino',5),cl('feiticeiro',3)],'sis':'2024'})
+    ok('paladino 5 / feiticeiro 3 em 2024 (nível 6): 4/3/3',c['slots'][:3]==[4,3,3],c['slots'])
+    c=C({'classes':[cl('paladino',5),cl('feiticeiro',3)],'sis':'2014'})
+    ok('paladino 5 / feiticeiro 3 em 2014 (nível 5): 4/3/2',c['slots'][:3]==[4,3,2] and len([x for x in c['slots'] if x])==3,c['slots'])
+
+    ok('nenhum erro na página',not erros,erros[:3])
+    b.close()
+print(f'\n{F[0]} ok, {F[1]} falhas'); raise SystemExit(1 if F[1] else 0)

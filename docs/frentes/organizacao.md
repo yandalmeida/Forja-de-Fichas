@@ -1,6 +1,6 @@
 # Frente: Organização do código
 
-Em andamento: conta 1 (branch claude/modernizar), 21/12/2026 20:30
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
 ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
@@ -16,6 +16,26 @@ e tirar os catálogos de D&D do Cyberpunk (o app lê `window.REGRAS` etc. ao car
 - App em um script por pasta: quem volta depois de uma versão nova baixa só a página (~55 KB) + a pasta que mudou (17–226 KB comprimidos)
   em vez de ~640 KB. `APP_VER` em `app:00-versao` (gerado de `novidades/`), para que trocar de versão não mude o núcleo.
 - Fase de início `aoIniciar`; `testes/ordem.js` no GitHub; `novidades/` + `ferramentas/versao.js`; CLAUDE.md enxuto, `docs/frentes/`, `docs/registro/`.
+
+**Leva 4 ✅ (21/12): preparativos da modernização.** Regras em CLAUDE.md ("Modernização") e `src/README.md` ("Módulos").
+- `testes/lint.js`: ESLint lendo todos os scripts como um programa só (o site é um espaço global) e os módulos à parte; avisos
+  voltam para `src/arquivo:linha`. Começou com 61 avisos (contados em `testes/lint_base.json`); só falha se um arquivo ganhar avisos
+  de uma regra. `--lista` mostra todos, `--atualiza` regrava a base depois de corrigir. Nomes de `window.X=` contam como definidos.
+  Os 61 antigos (variáveis sem uso, arrays com buracos, atribuições inúteis) ficam para quem mexer em cada arquivo.
+- `testes/calculos.py`: 27 contas da ficha (proficiência, modificadores, PV, CA sem armadura/monge/bárbaro, salvaguardas, perícias,
+  passiva, espaços de magia, pacto, multiclasse 2014×2024) em ~3 s, no grupo 1 do GitHub.
+- **Módulos:** `src/mod/<nome>/` = um módulo de JS (arquivos juntados em ordem). `montar.js` (`modulos()`, `mapaModulos()`) põe um
+  `<script type="importmap">` antes do app (no index.html de teste com endereços `data:`); `construir.js` grava `d/mod-<nome>-<hash>.js`,
+  põe o mapa na página e o hash dele na CSP. `modulo(nome)` em `10-nucleo/006-modulos.js` baixa na primeira vez e guarda a promessa.
+  `sintaxe.js` confere módulos com `node --check`; `lint.js` acusa o código antigo que usar nome de dentro de um módulo.
+- **Piloto:** o leitor de PDF de D&D (`80-importar`, 94 KB) virou `src/mod/importar/`; em `80-importar/010-carregar.js` ficou só o
+  ouvinte do `#impf` (chama `modulo('importar').then(M=>M.pdfAbre(fl))`) e o fim do carregamento (`dadosInicio`, `PFaplica`).
+  O Cyberpunk usa `CPI.M=await modulo('importar')` e depois `CPI.M.pdfLe/pk_/piLinhas`. Ganho: ~38 KB comprimidos a menos na
+  primeira visita. Testes ajustados: `pdf.py` (usa `PIM=` o módulo), `pdfs.py` (lê o molde de `src/mod/importar/`), `construcao.py`.
+
+**Roteiro da modernização (de fora para dentro):** 1) Cyberpunk (`90-cyberpunk` → `mod/cyberpunk`, com cuidado: o modo é escolhido
+no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no app). 2) Tomo (`70-tomo`). 3) Oficina. 4) telas.
+5) mesa, ficha e núcleo, quando já tiverem testes pequenos cobrindo as contas. Cada um junto com um trabalho da frente dona da pasta.
 
 **Próximos passos possíveis (ganho na primeira visita):**
 - Carregar `20-mesa` (226 KB comprimidos, o maior pedaço) só ao entrar numa mesa. Precisa: nenhuma pasta posterior chamar função da mesa

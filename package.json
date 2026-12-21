@@ -6,6 +6,7 @@
     "montar": "node ferramentas/montar.js",
     "construir": "node construir.js",
     "sintaxe": "node testes/sintaxe.js",
+    "lint": "node testes/lint.js",
     "testar": "node testes/sintaxe.js && bash testes/grupo.sh 1 && bash testes/grupo.sh 2 && bash testes/grupo.sh 3 && bash testes/grupo.sh 4"
   }
 }

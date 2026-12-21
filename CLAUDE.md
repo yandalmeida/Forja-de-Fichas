@@ -39,6 +39,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     acrescenta as suas em `900-acoes.js` com `Object.assign(act,{...})` (ação nova vai para a pasta onde fica o botão).
     O despachante de cliques está em `60-acoes/030-novidades.js`.
   - `APP_VER` não fica em `src/`: o montador gera a partir do arquivo mais novo de `novidades/`.
+  - `src/mod/<nome>/`: **módulos** de verdade (`import`/`export`), baixados só quando o código chama `modulo('<nome>')`.
+    O primeiro é `importar` (leitor de PDF). Regras em `src/README.md`, seção "Módulos".
   - Achar onde algo está: `grep -rn "nomeDaFuncao" src/` (ou `grep -rln`).
 - **Gerados (no `.gitignore`, não edite):** `index.html`, `novidades.json` e `versao.json` da raiz, feitos por
   `node ferramentas/montar.js` (os testes de navegador abrem esse `index.html`; o `testes/grupo.sh` já monta). `publico/` é
@@ -50,7 +52,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - `banco/`: SQL do Supabase. `estrutura.sql` é a referência; os outros são migrações datadas, aplicadas à mão
   no painel do Supabase pelo dono. Cada migração tem um teste `testes/banco_*.mjs` (roda com PGlite).
 - `lib/`: supabase.js e pdf.js (pdf.js só é baixado por quem importa PDF).
-- `testes/`: `sintaxe.js` (aponta arquivo e linha de `src/`), `ordem.js` (ordem de carregamento), testes de banco (`banco_*.mjs`)
+- `testes/`: `sintaxe.js` (aponta arquivo e linha de `src/`), `ordem.js` (ordem de carregamento), `lint.js` (ESLint; só barra
+  avisos **novos**, a contagem antiga fica em `lint_base.json`), `calculos.py` (contas da ficha em segundos), testes de banco (`banco_*.mjs`)
   e testes de navegador em Python com Playwright (`*.py`, um por área). Telas de saída vão para `testes/saida/`.
 - `.github/workflows/testes.yml`: roda tudo em push para `main` e `claude/**`, em paralelo: um job de banco/sintaxe/ordem e 4 grupos
   de navegador definidos em `testes/grupo.sh` (teste novo: ponha num grupo; `nome!` = tenta de novo se falhar).
@@ -94,13 +97,29 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 2. Edite os arquivos de `src/` (e o que mais precisar). Nunca o `index.html`, `novidades.json` ou `versao.json` da raiz.
 3. **Mudança visível = versão nova**, feita só no fim (passo 6): `node ferramentas/versao.js "Título" --novo "..." --melhor "..." --corrigido "..."`
    cria `novidades/<próxima versão>.json` (textos para quem joga, simples, sem jargão). Formato `AAAA.MM.DD-letra`; depois de `-z` a data sobe.
-4. Rode `node testes/sintaxe.js`, `node testes/ordem.js` (precisa de `npm i --no-save acorn`), `node ferramentas/montar.js` e os testes
+4. Rode `node testes/sintaxe.js`, `node testes/ordem.js`, `node testes/lint.js` (precisam de `npm i --no-save acorn eslint @eslint/js globals`),
+   `node ferramentas/montar.js` e os testes
    Python da área mexida (`pip install playwright reportlab && playwright install chromium`). Mudança no banco: crie
    `banco/AAAA-MM-DD_assunto.sql` + `testes/banco_assunto.mjs` e adicione ao workflow.
 5. Ao terminar: atualize `docs/frentes/<frente>.md` (o que mudou, nomes no código, o que falta; volte "Em andamento" para ninguém)
    e crie `docs/registro/AAAA-MM-DD-hhmm-assunto.md` com uma ou duas linhas. Commits em português, curtos, descrevendo o resultado.
 6. Para publicar: `git fetch origin main && git rebase origin/main`, crie a versão (passo 3), envie o branch e, com os testes do
    GitHub passando, junte ao `main` (a Vercel publica o `main`). Lembre o dono de aplicar no Supabase qualquer SQL novo de `banco/`.
+
+## Modernização (aos poucos, junto com o trabalho de cada frente)
+
+O código antigo é denso (linhas longas, nomes curtos, tudo num espaço global). Ele **não** é reformatado de uma vez:
+cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Roteiro e estado em `docs/frentes/organizacao.md`.
+- **Código novo** (e cada função antiga que for reescrita): nomes que se entendem sem contexto (`pontosDeForca`, não `pF`),
+  uma ideia por linha, funções curtas que se leem de cima para baixo, comentário em português dizendo o porquê.
+  Linhas até ~160 caracteres. Não reformate o que não precisa mudar (estraga o histórico e dá conflito com a outra conta).
+- **Testes pequenos primeiro:** antes de reescrever uma conta da ficha, ponha o caso em `testes/calculos.py`; depois da
+  reescrita o resultado tem de ser o mesmo.
+- **Verificador:** `node testes/lint.js` não deixa entrar aviso novo (nome não definido, variável esquecida...).
+  Corrigiu avisos antigos? `node testes/lint.js --atualiza` trava o ganho.
+- **Módulos, de fora para dentro:** pasta que for muito mexida e de que pouca coisa depende vira `src/mod/<nome>/`
+  (ordem prevista: importar ✅, Cyberpunk, Tomo, Oficina, telas; mesa, ficha e núcleo por último).
+  Código novo grande e isolado (ex.: um gerador, um leitor) já nasce como módulo.
 
 ## Duas contas ao mesmo tempo
 

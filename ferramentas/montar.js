@@ -16,6 +16,10 @@
 // Novidades: cada versão é um arquivo novidades/AAAA.MM.DD-letra.json ({data, titulo, novo, melhor, corrigido}).
 // Daqui saem novidades.json (todas, da mais nova para a mais antiga), versao.json ({v, t} da mais nova) e o
 // APP_VER, que entra num <script>/* app:00-versao */ próprio (publicar uma versão nova não muda o resto do app).
+// Módulos: cada pasta src/mod/<nome>/ é um módulo de JavaScript (com import/export; os arquivos dela são juntados em ordem).
+// Eles não entram como <script>: antes do app vai um <script type="importmap"> que diz onde está cada 'mod/<nome>'.
+// Aqui (index.html de teste) o módulo vai dentro do próprio mapa, como endereço data:; o construir.js grava um arquivo
+// com hash por módulo. O site baixa o módulo só quando o código chama modulo('<nome>') (src/app/10-nucleo/006-modulos.js).
 'use strict';
 const fs=require('fs'),path=require('path');
 const RAIZ=path.join(__dirname,'..'),SRC=path.join(RAIZ,'src'),NOV=path.join(RAIZ,'novidades');
@@ -31,6 +35,20 @@ function arquivos(abs){                                   // arquivos de uma pas
   const st=fs.statSync(abs);if(st.isFile())return [abs];
   return fs.readdirSync(abs).filter(n=>!n.startsWith('.')).sort().flatMap(n=>arquivos(path.join(abs,n)));
 }
+
+// módulos de src/mod/: [{nome, cod, partes:[{arq,ini,fim}]}] (partes diz de que arquivo veio cada trecho de cod)
+function modulos(src=SRC){
+  const dir=path.join(src,'mod');if(!fs.existsSync(dir))return [];
+  return fs.readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort().map(nome=>{
+    let cod='';const partes=[];
+    for(const a of arquivos(path.join(dir,nome))){const t=fs.readFileSync(a,'utf8');partes.push({arq:path.relative(src,a),ini:cod.length,fim:cod.length+t.length});cod+=t}
+    if(!cod)throw new Error(`a pasta src/mod/${nome} está vazia`);
+    if(!/^[a-z0-9-]+$/.test(nome))throw new Error(`src/mod/${nome}: use só letras minúsculas, números e hífen no nome do módulo`);
+    return {nome,cod,partes}});
+}
+// mapa de módulos: {"imports":{"mod/nome": endereço}}; url(m) diz o endereço de cada um
+const mapaModulos=(ms,url)=>JSON.stringify({imports:Object.fromEntries(ms.map(m=>['mod/'+m.nome,url(m)]))});
+const dataUrl=m=>'data:text/javascript;base64,'+Buffer.from(m.cod+'\n//# sourceURL=mod/'+m.nome+'.js\n').toString('base64');
 
 // Devolve {html, partes:[{arq,ini,fim}]}; partes diz de que arquivo veio cada trecho do html (para mensagens de erro).
 const ROTA='\n{\nsetTimeout(()=>{for(const f of INICIO.splice(0))f()},0);\nroute();\n}\n';   // última peça: abre a primeira tela e solta o que esperava em aoIniciar
@@ -50,6 +68,7 @@ function montar(src=SRC,op={}){
     }
     if(tipo==='app'){
       const nv=novidades();if(!nv.length)throw new Error('a pasta novidades/ está vazia');
+      const ms=modulos(src);if(ms.length)poe(`<script type="importmap">${mapaModulos(ms,dataUrl)}</script>\n`,'src/mod/');
       poe(`<script>/* app:00-versao */\nconst APP_VER=${JSON.stringify(nv[0].v)};\n</script>\n`,'novidades/');
       const pastas=fs.readdirSync(abs,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort();
       if(lista.some(a=>path.dirname(a)===abs))throw new Error(`src/${rel}: todo arquivo do aplicativo fica numa pasta (10-nucleo, 20-mesa...)`);
@@ -77,7 +96,7 @@ function grava(dest=RAIZ){const r=montar(),nv=novidades();
   fs.writeFileSync(path.join(dest,'novidades.json'),JSON.stringify(nv,null,1)+'\n');
   fs.writeFileSync(path.join(dest,'versao.json'),JSON.stringify({v:nv[0].v,t:nv[0].titulo})+'\n');
   return {r,nv}}
-module.exports={montar,onde,novidades,grava,SRC,RAIZ};
+module.exports={montar,onde,novidades,grava,modulos,mapaModulos,SRC,RAIZ};
 
 if(require.main===module){
   const r=montar(),alvo=path.join(RAIZ,'index.html');

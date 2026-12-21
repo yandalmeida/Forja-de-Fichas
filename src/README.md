@@ -20,8 +20,10 @@ app/                 o aplicativo, em ordem
   50-oficina/        homebrew
   60-acoes/          modais, ações gerais, o despachante de cliques (030-novidades.js) e novidades
   70-tomo/           Tomo das Brasas
-  80-importar/       importar ficha de PDF
+  80-importar/       importar ficha: só a escolha do arquivo; o leitor de PDF está em mod/importar/
   90-cyberpunk/      tudo do modo Cyberpunk RED
+mod/                 módulos de verdade (import/export), baixados só quando o código pede
+  importar/          leitor de PDF de D&D (também usado pelo de Cyberpunk)
 ```
 
 ## Regras que valem para o aplicativo
@@ -44,3 +46,17 @@ app/                 o aplicativo, em ordem
   no lugar certo de `pagina.html` (os catálogos carregam antes do aplicativo, na ordem da página).
 - Depois de editar: `node testes/sintaxe.js` (diz o arquivo e a linha do erro) e `node ferramentas/montar.js`
   antes de rodar os testes de navegador (o `testes/grupo.sh` já monta sozinho).
+
+## Módulos (`mod/<nome>/`)
+
+O caminho para modernizar o código é ir passando as pastas para módulos, de fora para dentro (veja "Modernização" no CLAUDE.md).
+- Um módulo é uma pasta `mod/<nome>/`; os arquivos dela são juntados em ordem, como numa pasta do app, e formam **um** módulo
+  de JavaScript: modo estrito, nomes que não vazam para o resto do site, `import`/`export`.
+- O módulo **enxerga os nomes globais** do site (`act`, `fichas`, `calc`, `$`...). Pode acrescentar ações com
+  `Object.assign(act,{...})`: elas passam a valer quando o módulo carrega (bom para botões que só o módulo desenha).
+- O código antigo **só alcança o módulo por `modulo('<nome>')`** (`10-nucleo/006-modulos.js`), que baixa o arquivo na primeira vez
+  e devolve uma promessa com o que ele exporta: `modulo('importar').then(M=>M.pdfAbre(arq))`. Exporte só o que outros usam
+  (`export {a,b}` no fim do último arquivo). O verificador (`node testes/lint.js`) acusa se o código antigo usar um nome que foi para um módulo.
+- Um módulo usa outro com `import {x} from 'mod/outro'` (o mapa de módulos da página diz onde está cada um).
+- Por ser baixado depois, o que roda ao carregar a página (rotas, `aoIniciar`, ouvintes de eventos da tela inicial) fica no app;
+  o módulo guarda o trabalho pesado.

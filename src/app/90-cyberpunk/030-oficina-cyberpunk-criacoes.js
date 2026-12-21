@@ -97,7 +97,7 @@ function cpiAcha(L,nome,ali){const n=cpiN(nome).replace(/[^a-z0-9 ]/g,' ').repla
  r=L.filter(x=>ali&&ali[x[0]]&&new RegExp(ali[x[0]]).test(n)).sort((a,b)=>ali[b[0]].length-ali[a[0]].length)[0];if(r)return r;
  r=L.filter(x=>{const l=lim(x[1]);return l.length>3&&(n.includes(l)||l.includes(n)&&n.length>5)}).sort((a,b)=>lim(b[1]).length-lim(a[1]).length)[0];return r||null}
 const cpiNum=v=>{const m=String(v||'').replace(/\./g,'').match(/-?\d+/);return m?+m[0]:null};
-function cpPdfCampos(D){const V=n=>{const c=D.c[pk_(n)];return c?String(c.v).trim():''},M=n=>!!D.marca[pk_(n)],nv=n=>{const m=V(n).match(/^\s*(\d{1,2})\s*$/);return m?+m[1]:null};
+function cpPdfCampos(D){const V=n=>{const c=D.c[CPI.M.pk_(n)];return c?String(c.v).trim():''},M=n=>!!D.marca[CPI.M.pk_(n)],nv=n=>{const m=V(n).match(/^\s*(\d{1,2})\s*$/);return m?+m[1]:null};
  const pt=!!(D.c.nvl1||D.c.nvl46||D.c.idioma1||D.c.habilidadedopapel)||('nvl72'in D.c),en=Object.keys(D.c).some(k=>/^lvl[a-z]/.test(k))||!!(D.c.currenthumanity||D.c.weaponrow1||D.c.empmax||D.c.luckmax);if(!pt&&!en)return null;
  const O={at:{},per:{},perE:[],molde:pt?'pt':'en'};
  /* atributos: o valor máximo é o da ficha; SOR e EMP atuais servem para a sorte gasta e para conferir a Humanidade */
@@ -157,7 +157,7 @@ function cpPdfCampos(D){const V=n=>{const c=D.c[pk_(n)];return c?String(c.v).tri
  O.notas=[V(pt?'NOTAS':'Notes'),pt&&V('ALIADOS')?'Aliados: '+V('ALIADOS'):'',V(pt?'EVENTOS DE REPUTAÇÃO':'Reputation Events')?'Eventos de reputação: '+V(pt?'EVENTOS DE REPUTAÇÃO':'Reputation Events'):''].filter(Boolean).join('\n');
  return O}
 function cpPdfEntende(D){const FC=Object.keys(D.c).length?cpPdfCampos(D):null;if(FC&&Object.keys(FC.at).length>=6){FC.achou=Object.keys(FC.at).length+Object.keys(FC.per).length+FC.perE.length+(FC.papel?3:0);return FC}
- const CF=Object.values(D.c).map(c=>[cpiN(c.n).replace(/[^a-z0-9]/g,''),String(c.v)]),L=piLinhas(D.t).map(g=>g.s),LN=L.map(cpiN),O={at:{},per:{},perE:[],achou:0};
+ const CF=Object.values(D.c).map(c=>[cpiN(c.n).replace(/[^a-z0-9]/g,''),String(c.v)]),L=CPI.M.piLinhas(D.t).map(g=>g.s),LN=L.map(cpiN),O={at:{},per:{},perE:[],achou:0};
  const num=v=>{const m=String(v).match(/^\s*(\d{1,2})\s*$/);return m?+m[1]:null},campo=re=>{const c=CF.find(([k,v])=>re.test(k)&&String(v).trim());return c?c[1].trim():''};
  /* nome e apelido */
  O.nome=campo(/^(handle|apelido|charactername|name|nome)$/)||campo(/(handle|charactername|nomedopersonagem)/);
@@ -189,7 +189,8 @@ function cpPdfEntende(D){const FC=Object.keys(D.c).length?cpPdfCampos(D):null;if
  if(!CF.length)O.notas=L.join('\n').slice(0,3000);
  O.achou=Object.keys(O.at).length+Object.keys(O.per).length+(O.papel?3:0);return O}
 async function cpPdfAbre(arq){CPI.R=null;modal(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
- try{const D=await pdfLe(arq);if(!Object.keys(D.c).length&&D.t.length<12)throw{m:'Esse PDF não tem texto: é uma foto ou um escaneamento, e o site não lê imagens. Use o PDF preenchido no computador, ou crie a ficha pelo passo a passo.'};
+ try{CPI.M=await modulo('importar');const D=await CPI.M.pdfLe(arq);   /* as funções de leitura de PDF vêm do módulo src/mod/importar */
+  if(!Object.keys(D.c).length&&D.t.length<12)throw{m:'Esse PDF não tem texto: é uma foto ou um escaneamento, e o site não lê imagens. Use o PDF preenchido no computador, ou crie a ficha pelo passo a passo.'};
   const O=cpPdfEntende(D);if(O.achou<5)throw{m:'Abri o PDF, mas não reconheci uma ficha de Cyberpunk RED nele. Pode ser outro documento ou uma folha em branco.'};CPI.R=O;cpPdfTela()}
  catch(e){const p=$('#pist');if(!p)return;p.innerHTML=esc(e&&e.m||'Não consegui ler esse PDF.')+`<span class="row" style="margin-top:14px;gap:8px"><button class="btn" data-a="importar">Tentar outro arquivo</button><button class="btn ghost" data-a="nova">Criar do zero</button></span>`}}
 const CPI={R:null};
