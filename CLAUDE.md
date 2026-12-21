@@ -100,7 +100,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.23-c** — "Fundos novos no Cyberpunk" (21/12/2026). (Depois de `-z` a data sobe: 12.22-z → 12.23-a. As versões são comparadas como texto.)
+- Versão publicada: **2026.12.23-d** — "Cyberpunk abre mais leve" (21/12/2026). (Depois de `-z` a data sobe: 12.22-z → 12.23-a. As versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
