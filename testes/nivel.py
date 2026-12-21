@@ -163,5 +163,11 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     # Escudo +1 adicionado pelo inventário: vira escudo de defesa (+2) com +1
     r=E("(()=>{const f=tmFicha('guerreiro',3,'','24',10);f.attr.des=10;delete f.defesa;f.itens=[];norm(f);const ca0=calc(f).ca;f.itens.push({k:'esc1',n:'Escudo +1',q:1,eq:true});norm(f);return [ca0,calc(f).ca,f.escudo,f.itens.length]})()")
     ok('Escudo +1 do inventario vale +3 na CA e aparece em defesa',r==[10,13,True,0],r)
+    # paladino 2024: Destruição Divina grátis gasta o recurso, não o espaço; Cura pelas Mãos pelo botão
+    r=json.loads(E("(()=>{const f=tmFicha('paladino',2,'','24',10);f.armas=[{nome:'Espada longa',k:'espada_longa',ativa:true}];norm(f);const c=calc(f);f.dmgX={smite:'g'};const o=xtraDe(f,c,f.armas[0],0);return JSON.stringify({e:o.e,g:o.gasta})})()"))
+    ok('Destruicao Divina gratis: 2d8 e gasta o uso gratis, nao o espaco',r=={'e':['2d8'],'g':[{'res':'destgr'}]},r)
+    ficha("[{c:'paladino',n:3,sk:''}]","{for:16,des:10,con:14,int:8,sab:10,car:14}");E("(()=>{const f=F();f.pv.atual=1;f.res={};save(f);tab='geral';renderFicha()})()");W()
+    E("act.maosUsar()");W();g.fill('#maos-v','6');E("act.maosCura(document.querySelector('[data-a=maosCura]'))");W()
+    ok('Cura pelas Maos: cura 6 e tira 6 da reserva',E("[F().pv.atual,F().res.maos].join()")=='7,6',E("[F().pv.atual,F().res.maos].join()"))
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
