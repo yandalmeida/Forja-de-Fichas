@@ -64,7 +64,12 @@ function scriptPoe(u){return new Promise((ok,no)=>{const s=document.createElemen
 /* ---- dados pesados: textos das magias e monstros do SRD ----
    no site publicado eles chegam depois da primeira tela (construir.js preenche window.DADOS_URL) */
 const DADOS={p:null,fim:false},dadosOk=()=>!!(window.SRD52&&window.MAGTX)&&typeof SRDMON!=='undefined';
-function dadosCarrega(){if(dadosOk())return Promise.resolve(true);if(DADOS.p)return DADOS.p;const um=u=>scriptPoe(u).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>scriptPoe(u)));
+const DADOS_U={},dadosUm=u=>DADOS_U[u]=DADOS_U[u]||scriptPoe(u).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>scriptPoe(u))).catch(e=>{delete DADOS_U[u];throw e});
+/* no Cyberpunk só as silhuetas dos tokens (tokarte) chegam sozinhas; textos de magias e monstros do D&D esperam alguém precisar
+   (um toque em DADOS_ACAO ou a troca para o D&D em poeModo) */
+function dadosMesa(){return Promise.all((window.DADOS_URL||[]).filter(u=>/(^|\/)tokarte-/.test(u)).map(dadosUm)).catch(()=>{})}
+function dadosInicio(){return modoSis()==='cpr'?dadosMesa():dadosCarrega()}
+function dadosCarrega(){if(dadosOk())return Promise.resolve(true);if(DADOS.p)return DADOS.p;const um=dadosUm;
  return DADOS.p=Promise.all((window.DADOS_URL||[]).map(um)).then(()=>true,()=>false).then(ok=>{DADOS.p=null;DADOS.fim=true;if(ok){const a=document.activeElement,dig=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);if(!dig&&!$('#modalroot').innerHTML){if(view==='oficina')renderOficina();else if(view==='ficha'&&tab==='magias')renderFicha()}}return ok})}
 /* toques que dependem deles esperam a chegada (poucos segundos, e só na primeira visita) */
 const DADOS_ACAO=new Set(['infomag','cast','castja','magtipo','docast','moncast','reacusa','rpusa','cmdesc','srdver','srdcat','srdcopia','mptoksrd','mptoknovo','addmag','catmag']);
@@ -116,7 +121,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.23-c';let lgModo='entrar';
+const APP_VER='2026.12.23-d';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>

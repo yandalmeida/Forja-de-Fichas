@@ -5,7 +5,7 @@ function ehCpr(f){return!!f&&typeof f==='object'&&f.sis==='cpr'}
 function sesCpr(s){return!!(s&&s.tema&&s.tema.sis==='cpr')}
 function modoSis(){return PF&&PF.sis==='cpr'?'cpr':'dnd'}
 function fichasDoModo(L){const c=modoSis()==='cpr';return L.filter(f=>ehCpr(f)===c)}
-function poeModo(m){m=m==='cpr'?'cpr':'dnd';const mudou=modoSis()!==m;PF.sis=m;PFsalva();if(mudou&&typeof route==='function'&&view!=='ficha')route()}
+function poeModo(m){m=m==='cpr'?'cpr':'dnd';const mudou=modoSis()!==m;PF.sis=m;PFsalva();if(mudou&&m==='dnd'&&typeof dadosCarrega==='function')dadosCarrega();if(mudou&&typeof route==='function'&&view!=='ficha')route()}
 function PFaplica(){document.documentElement.classList.toggle('dicas',!!PF.dicas);const r=document.documentElement,t=TEXTOS.find(x=>x[0]===PF.texto),e=PF.ef||{};if(t&&PF.texto){fonteVem(t);r.style.setProperty('--fb',t[2])}else r.style.removeProperty('--fb');
  if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();{const cp=modoSis()==='cpr';if(cp)fonteVem(['','','','Orbitron:wght@600;800']);document.querySelectorAll('[data-a=sis][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===modoSis())));const sb=document.getElementById('sisBt');if(sb){sb.textContent=cp?'⚔':'⚡';sb.title=cp?'Voltar para D&D':'Ir para Cyberpunk RED';sb.setAttribute('aria-label',sb.title)}}
  try{if(e.brasas!==undefined)localStorage.brasasOff=e.brasas?'0':'1';if(e.fx!==undefined)localStorage.fxOff=e.fx?'0':'1'}catch(x){}

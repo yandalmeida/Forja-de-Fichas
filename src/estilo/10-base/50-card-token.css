@@ -1,0 +1,30 @@
+/* ---- card do token flutuando junto ao token ---- */
+#mapaSel{position:absolute;z-index:8;width:min(340px,calc(100% - 16px));max-height:min(70%,560px);overflow:auto;visibility:hidden;left:0;top:0;border-radius:14px;scrollbar-width:thin;box-shadow:0 12px 32px rgb(0 0 0/.45)}
+#mapaSel:empty{display:none}
+#mapaSel .card{margin:0!important;padding:10px 12px;font-size:13px}
+#mapaSel label{font-size:12px;margin:6px 0 3px}
+#mapaSel .btn.sm{min-height:30px;padding:4px 9px;font-size:12.5px}
+#mapaSel input,#mapaSel select{min-height:32px;padding:4px 8px;font-size:13px}
+#mapaSel .chips{gap:4px}
+#mapaSel .chip{min-height:28px;padding:3px 9px;font-size:12px}
+#mapaSel .mini{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#mapaSel .mpshp{grid-template-columns:repeat(4,minmax(0,1fr))}
+#mapaSel .expr{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+#mapaSel .mtcor{width:24px;height:24px}
+.mpsh{display:flex;gap:8px;align-items:center}
+.mpsn{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpsv{white-space:nowrap;font-size:13px}
+.mpsh .x{width:28px;height:28px;min-height:0}
+.mpsb{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.mpmont{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13.5px}
+.mpsl{display:grid;gap:4px;margin-top:6px}
+.mpsl label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;color:var(--mute)}
+.mpsl select{width:auto;max-width:62%}
+.tamx{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:2px 8px;align-items:center;margin-top:6px}.tamx[hidden]{display:none}.tamx input[type=range]{width:100%;min-height:32px;padding:0;accent-color:var(--acc);touch-action:none}.tamx input[type=number]{min-height:36px;padding:4px 8px;width:100%}.tamx small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.mpmais{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.mpmais summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mute);list-style:none}
+.mpmais summary::before{content:'▸ '}.mpmais[open] summary::before{content:'▾ '}
+@media (max-width:600px){#mapaSel{width:calc(100% - 16px)}}
+#mapaWrap.mpcheio #mapaSel .card{background:rgb(18 14 12/.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#mapaWrap.mpcheio #mapaSel{box-shadow:0 12px 32px rgb(0 0 0/.55)}
+#mapaWrap.mpcheio .mppan .card{background:rgb(18 14 12/.66)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}

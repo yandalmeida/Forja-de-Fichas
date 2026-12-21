@@ -27,7 +27,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   - `src/catalogos/<nome>.js`: um arquivo por catálogo (tracos, regras, magias, phb14, livros*, xge, tce, almanaque, cpr...).
   - `src/app/<NN-pasta>/<NNN-assunto>.js`: o aplicativo, **um script só cortado em pedaços**, juntado em ordem alfabética
     do caminho dentro de um bloco `{ }` (constantes de um arquivo valem nos seguintes). Pastas: 10-nucleo, 20-mesa, 30-telas,
-    40-ficha, 50-oficina, 60-acoes (o objeto `act`), 70-tomo, 80-importar, 90-cyberpunk. Corte só entre comandos inteiros.
+    40-ficha, 50-oficina, 60-acoes, 70-tomo, 80-importar, 90-cyberpunk. Corte só entre comandos inteiros.
+  - Ações: `act` nasce vazio em `src/app/10-nucleo/005-act.js`; cada pasta acrescenta as suas em `900-acoes.js` com `Object.assign(act,{...})`
+    (ação nova vai para a pasta onde fica o botão `data-a`). O despachante de cliques está em `src/app/60-acoes/030-novidades.js`.
   - `const APP_VER='...'` fica em `src/app/10-nucleo/040-armazenamento-sincronizacao.js`.
   - Achar onde algo está: `grep -rn "nomeDaFuncao" src/` (ou `grep -rln`).
 - `index.html` da raiz é **gerado** por `node ferramentas/montar.js` (está no `.gitignore`; não edite). Os testes de
@@ -102,9 +104,12 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
-    ficou byte a byte igual (mesmos hashes em `publico/d/`). Próximas levas, se o dono pedir: cortar o objeto `act`
-    (`src/app/60-acoes/020-acoes.js`, 190 KB, um comando só) em `Object.assign(act,{...})` por assunto, levando cada ação para a pasta dela;
-    baixar catálogos só quando usados (Cyberpunk sem os dados de D&D e vice-versa); dividir `estilo/10-base/20-base.css` por assunto.
+    ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
+    (725 entradas do literal distribuídas pelos `900-acoes.js` conforme a pasta dos botões `data-a`; conferido no navegador: as mesmas 811 ações com o
+    mesmo código); modo Cyberpunk não baixa srd52/magtxt/srdmon (`dadosInicio`, `dadosMesa` só tokarte; `poeModo('dnd')` chama `dadosCarrega`).
+    Ficou de fora, de propósito: adiar os catálogos de Cyberpunk para quem joga D&D (~25 KB comprimidos; `cpHbInject`/`cpNorm` usam `CPR` no carregamento)
+    e tirar os catálogos de D&D do Cyberpunk (o app lê `window.REGRAS` etc. ao carregar; seria uma reescrita grande). Próximo possível: `20-mesa/900-acoes.js`
+    (81 KB) por assunto da mesa.
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
     roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
     lesões críticas completas 2d6 com reparo e tratamento. Conferidos no livro: 86 pontos de perícia e custos de PM (nível × 20, ×2
@@ -204,6 +209,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.23-d (organização, leva 2): `src/estilo/10-base/` em 8 arquivos; `act` nasce em `10-nucleo/005-act.js` e cada área tem `900-acoes.js`
+  (corte feito por script com acorn, votando pela pasta dos `data-a`; ficam em 60-acoes as chaves repetidas, não-funções e as que outro arquivo muda); Cyberpunk
+  carrega só `tokarte` (`dadosUm` guarda cada URL; teste em `construcao.py`); `cyberpunk_mesa!` tenta de novo no grupo 1.
 
 - 2026-12-21 — Código dividido em `src/` (sem versão nova: nada muda para o jogador). `ferramentas/montar.js` (src → index.html, também usado por
   `construir.js` e `testes/sintaxe.js`, que agora aponta arquivo e linha), `ferramentas/dividir.js` (index.html antigo → src, confere ida e volta),
