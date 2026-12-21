@@ -75,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-j** — "Fogo automático, supressão, escopeta e explosivos" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-k** — "Lesões, Solo e estabilizar na mesa de Cyberpunk" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -139,7 +139,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     (`dados.armas`, `#cpq-w`, `act.cpPnjRec`), penalidade de ferimento do PNJ (`cpPnjMod`). Leva 2 ✅ (2026.12.22-j): `cpModos(a,tp)` (tags do catálogo/PNJ),
     `#cpq-m`, `CP_DVA`/`cpDVA`, `cpArea`; `cpAtqVai` com modo auto (perícia `automatica`, PNJ `dados.aut`, 10 balas, `arma.amax`), sup (sem alvo, publica
     quem testa Concentração), exp (DV 13, vários alvos a 6 m) e área (5×5 quadrados em volta do alvo); grupo `d.g` com um dano só em `cpDanoMesa`.
-    Falta: arremessar granada (DES + Atletismo, 25 m). **Próximo: leva 3** (cobertura, habilidades do Solo, estabilizar, efeitos das lesões críticas, PNJ na Oficina).
+    Leva 3 ✅ (2026.12.22-k): `CP_CRIT_FX`/`cpCritMods` (lesões em `cpCalc`: `c.lz`, `c.mod`, MOV; `semEsq` em `cpDefDe`), Solo `falha`
+    (`cpRola(base,rnd,semImp)`), `defl` (`cpDanoAtqFicha`, `f.cp.deflR`), `fraco` (`cpDanoMesa`, `f.cp.fracoR`), `cpRodada()`; Estabilizar (`ecoac` 'estab').
+    **Falta da etapa 3:** cobertura (PV da cobertura), arremessar granada (DES + Atletismo, 25 m), PNJ próprio na Oficina. Depois: netrunning e veículos.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. Depois da mesa: netrunning e veículos.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
@@ -165,6 +167,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-20 — Versão 2026.12.22-k: lesões críticas nas rolagens, habilidades do Solo, Estabilizar; correções dos disparos achadas pelo verificador.
 
 - 2026-12-20 — Versão 2026.12.22-j: modos de disparo no Cyberpunk (fogo automático, supressão, cápsula expansiva, explosivos em área).
 
