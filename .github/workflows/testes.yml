@@ -9,55 +9,38 @@ concurrency:
   group: testes-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  testes:
+  # banco e sintaxe: rápidos, sem navegador
+  banco:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
       - run: node testes/sintaxe.js
       - run: npm install --no-save --no-package-lock @electric-sql/pglite
-      - run: node testes/banco_seguranca.mjs
-      - run: node testes/banco_token_dados.mjs
-      - run: node testes/banco_seguranca_2.mjs
-      - run: node testes/banco_ficha_privada.mjs
-      - run: node testes/banco_compartilhar.mjs
-      - run: node testes/banco_sons.mjs
-      - run: node testes/banco_mensagem.mjs
+      - run: for f in testes/banco_*.mjs; do echo "== $f"; node "$f" || exit 1; done
+  # navegador: 4 grupos ao mesmo tempo (veja testes/grupo.sh)
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { grupo: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: navegador (com cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-v1
       - run: pip install playwright reportlab && playwright install --with-deps chromium
-      - run: python testes/catalogo.py
-      - run: python testes/inicio.py
-      - run: python testes/conta.py
-      - run: python testes/sessoes.py
-      - run: python testes/oficina.py
-      - run: python testes/cyberpunk.py
-      - run: python testes/cyberpunk_pdf.py
-      - run: python testes/cyberpunk_mesa.py
-      - run: python testes/oportunidades.py || python testes/oportunidades.py
-      - run: python testes/janela.py || python testes/janela.py
-      - run: python testes/preparar.py || python testes/preparar.py
-      - run: python testes/combate.py || python testes/combate.py
-      - run: python testes/altura.py || python testes/altura.py
-      - run: python testes/diario.py || python testes/diario.py
-      - run: python testes/mapa.py || python testes/mapa.py
-      - run: python testes/andares.py || python testes/andares.py
-      - run: python testes/almanaque.py
-      - run: python testes/sons.py || python testes/sons.py
-      - run: python testes/tomo.py || python testes/tomo.py
-      - run: python testes/pdf.py || python testes/pdf.py
-      - run: python testes/nivel.py
-      - run: python testes/item.py
-      - run: python testes/magias.py
-      - run: python testes/construcao.py
-      - run: python testes/sincronia.py
-      - run: python testes/injecao.py
-      - run: python testes/desfazer.py || python testes/desfazer.py
-      - run: python testes/reacoes.py || python testes/reacoes.py
-      - name: mesa (tenta de novo se uma rolagem azarada atrapalhar)
-        run: python testes/mesa.py || python testes/mesa.py
+      - run: bash testes/grupo.sh ${{ matrix.grupo }}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: telas, path: testes/saida, if-no-files-found: ignore }
+        with:
+          name: telas-${{ matrix.grupo }}
+          path: testes/saida
+          if-no-files-found: ignore

@@ -1,5 +1,16 @@
 [
  {
+  "v": "2026.12.22-l",
+  "data": "2026-12-20",
+  "titulo": "Mesa: jogador não perde mais o combate",
+  "melhor": [
+   "Tokens ficam nítidos depois de dar zoom no mapa."
+  ],
+  "corrigido": [
+   "Na mesa, quando o banco recusava uma gravação do jogador, o site achava que faltava uma tabela e desligava iniciativa e combate só para ele. Agora mostra um aviso e a mesa segue funcionando."
+  ]
+ },
+ {
   "v": "2026.12.22-k",
   "data": "2026-12-20",
   "titulo": "Lesões, Solo e estabilizar na mesa de Cyberpunk",

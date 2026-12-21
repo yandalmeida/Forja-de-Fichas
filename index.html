@@ -868,7 +868,7 @@ body.semrolar{overflow:hidden}
 .tok.msel .tkr{box-shadow:0 0 0 3px #22d3ee,0 0 14px 3px rgb(34 211 238/.6)}
 .mapa.seltool{cursor:crosshair}
 #mapaToks{position:absolute;left:0;top:0;width:100%;height:100%}
-.tok{position:absolute;left:0;top:0;will-change:transform}
+.tok{position:absolute;left:0;top:0}.tok.arr{will-change:transform}
 .tok .tkr,.tkprev .tkr{position:relative;width:100%;height:100%;border-radius:50%;padding:7%;box-sizing:border-box;box-shadow:0 3px 10px rgb(0 0 0/.5)}
 .tkprev{display:inline-block;flex:none;position:relative}.tkprev .tkr{display:block}.tkprev .tki{display:grid!important}.tkprev .tki{width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid rgb(255 255 255/.85);box-sizing:border-box;text-shadow:0 1px 2px #000}
 .tkr .tki{position:relative;z-index:1}
@@ -6806,7 +6806,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.22-k';let lgModo='entrar';
+const APP_VER='2026.12.22-l';let lgModo='entrar';
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -8320,7 +8320,10 @@ async function moCarrega(){if(!SES||MO.off||MO.busy)return;MO.busy=true;const si
  const vis=new Set();(r.data||[]).forEach(o=>{if(moMorto(o.id))return;vis.add(o.id);moRecebe(o)});[...MO.m.keys()].forEach(id=>{if(!vis.has(id)&&!movVale(id)&&!(leve&&MO_FIXO.includes((MO.m.get(id)||{}).tipo)))MO.m.delete(id)});if(!leve){MO.full=Date.now();MO.fullS=sid}moRender()}
 function moTick(){if(!SES||MO.off)return;cpCombProcessa();reacMostra();ajSobra();concVigia();if(Date.now()-MO.last>(MP.rt?15000:5000))moCarrega()}
 function moRender(){MO.ver=(MO.ver||0)+1;if(MP.and){const o=MO.m.get(MP.and),s=o&&(o.dados.fog||'');if(o&&s!==(MP.fogS||'')&&!(MP.fogAb&&SES.souMestre)){mpFogLe(s);mpFogRender()}}diaPinta();if(SES&&!MO.off)desfProcessa();danoProcessa();svProcessa();cpCombProcessa();efSvProcessa();zonaSvProcessa();svRender();mpObjsRender();iniFimProcessa();condProcessa();iniRender();sqChecaNovo();somAplica();climaAplica();relAtualiza();if(view==='sessao'&&sesAba==='mapa')mpToksRender();iniAnuncia();cbAnuncia()}
-function moErro(e){if(/sessao_objs|relation|does not exist|schema cache/i.test((e&&e.message)||'')){MO.off=true;sesAvisoTxt('Rode o arquivo supabase_mesa2.sql no Supabase para usar iniciativa, áreas e os outros recursos novos da mesa.');moRender()}else sesAvisoTxt('Não foi possível salvar: '+((e&&e.message)||e))}
+function moErro(e){const ms=(e&&e.message)||'';
+ /* recusa de permissão (RLS) não é tabela faltando: não desliga a mesa */
+ if((e&&e.code==='42501')||/row-level security|permission denied/i.test(ms)){sesAvisoTxt('⚠ O banco não deixou gravar isso (permissão). '+(SES&&SES.souMestre?'':'Peça ao mestre para conferir se o site está atualizado no Supabase.'));return}
+ if(/relation .*sessao_objs|sessao_objs.* does not exist|schema cache/i.test(ms)){MO.off=true;sesAvisoTxt('Rode o arquivo supabase_mesa2.sql no Supabase para usar iniciativa, áreas e os outros recursos novos da mesa.');moRender()}else sesAvisoTxt('Não foi possível salvar: '+((e&&e.message)||e))}
 /* mesmo cuidado com os objetos: o eco atrasado do que eu acabei de gravar não volta a versão antiga */
 const MOV=new Map(),movVale=id=>tovVale(MOV.get(id)),movMarca=(id,meu)=>{const e=MOV.get(id)||{n:0};e.t=Date.now();if(meu)e.n++;MOV.set(id,e)},movSolta=id=>{const e=MOV.get(id);if(e){e.n=Math.max(0,e.n-1);e.t=Date.now()}};
 let movT=0;const movConfere=()=>{clearTimeout(movT);movT=setTimeout(()=>{if(SES&&!MO.off)moCarrega()},TOV_MS+300)};

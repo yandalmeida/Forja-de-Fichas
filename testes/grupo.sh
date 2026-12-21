@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Roda um grupo de testes (o GitHub roda os 4 grupos ao mesmo tempo). Uso: bash testes/grupo.sh 1
+# Os testes com "!" no fim rolam dados de verdade: se falharem, tentam mais uma vez.
+set -u
+case "$1" in
+  1) L="mesa! cyberpunk_mesa inicio catalogo";;
+  2) L="reacoes! janela! preparar! oportunidades!";;
+  3) L="cyberpunk sessoes desfazer! altura! combate! oficina mapa! injecao tomo! sons! sincronia";;
+  4) L="andares! pdf! nivel construcao diario! item conta almanaque cyberpunk_pdf magias";;
+  *) echo "grupo desconhecido: $1"; exit 2;;
+esac
+f=0
+for t in $L; do
+  n=${t%!}; echo "::group::$n"
+  if python testes/$n.py; then :; elif [ "$t" != "$n" ] && python testes/$n.py; then :; else echo "FALHOU: $n"; f=1; fi
+  echo "::endgroup::"
+done
+exit $f

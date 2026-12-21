@@ -34,7 +34,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - `testes/`: `sintaxe.js`, testes de banco (`banco_*.mjs`) e testes de navegador em Python com Playwright
   (`*.py`, um por área). Telas de saída vão para `testes/saida/` (ignorado pelo git).
 - `ferramentas/icones.py`: gera os ícones próprios.
-- `.github/workflows/testes.yml`: roda todos os testes em push para `main` e `claude/**` (~23 min).
+- `.github/workflows/testes.yml`: roda todos os testes em push para `main` e `claude/**`, em paralelo: um job de banco/sintaxe e 4 grupos de
+  navegador definidos em `testes/grupo.sh` (teste novo: ponha num grupo; `nome!` = tenta de novo se falhar). Rode local só os da área mexida.
+- `testes/banco_falso.js` imita a RLS de `sessao_objs` (lista `OBJ_JOG` = `obj_de_jogador` do banco). Tipo novo de objeto que o jogador grava
+  precisa entrar nos dois (migração + `OBJ_JOG`), senão o banco real recusa.
 
 ## Cyberpunk RED (modo de sistema)
 
@@ -75,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-k** — "Lesões, Solo e estabilizar na mesa de Cyberpunk" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-l** — "Mesa: jogador não perde mais o combate" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -161,12 +164,16 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
       manobras, escolas do mago, linhagens e magias de espécie.
   - **Importar ficha de PDF**: lê folha oficial 2024 (completa, abreviada, impressa), D&D Beyond, Homebrewery/GM
     Binder, blocos separados por fonte; compara os números com o cálculo da ficha. Pode receber mais formatos.
-- Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as
-  migrações da pasta `banco/` estão aplicadas**, até `2026-12-19_mensagem_privada.sql` (conferido em 19/12/2026).
+- Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): migrações aplicadas até
+  `2026-12-19_mensagem_privada.sql`. **Pendente: `2026-12-21_objs_cyberpunk.sql`** (libera `cpa`/`cpd` para jogadores; sem ela o ataque e a
+  defesa do jogador de Cyberpunk são recusados pela RLS).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-l: `moErro` não desliga a mesa (MO.off) em recusa de RLS; tokens sem `will-change` (borravam no zoom);
+  migração `2026-12-21_objs_cyberpunk.sql`; banco falso com RLS de objs; testes em 4 grupos paralelos (`testes/grupo.sh`).
 
 - 2026-12-20 — Versão 2026.12.22-k: lesões críticas nas rolagens, habilidades do Solo, Estabilizar; correções dos disparos achadas pelo verificador.
 
