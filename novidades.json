@@ -1,5 +1,18 @@
 [
  {
+  "v": "2026.12.23-b",
+  "data": "2026-12-20",
+  "titulo": "Ficha mais enxuta",
+  "novo": [
+   "Características em resumo: cada uma ocupa uma linha, e tocar no texto abre a descrição completa. Há busca por característica, traço ou talento, e o botão Texto completo abre tudo.",
+   "Magias: busca e filtros na lista (Preparadas, Ação, Bônus, Reação)."
+  ],
+  "melhor": [
+   "No computador, Pontos de Vida (em Combate) e Atributos começam recolhidos, porque já estão na barra lateral; o título mostra o resumo (PV atuais e os seis valores) e um toque abre.",
+   "Atributos e perícias numa coluna só, com as perícias em duas colunas, sem buracos."
+  ]
+ },
+ {
   "v": "2026.12.23-a",
   "data": "2026-12-20",
   "titulo": "Ficha mais limpa",

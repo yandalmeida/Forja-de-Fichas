@@ -22,6 +22,7 @@ with sync_playwright() as p:
     # atributos no celular
     for w in(320,360,400,1200):
         g.set_viewport_size({'width':w,'height':850});ficha("[{c:'mago',n:9,sk:''}]","{for:8,des:17,con:14,int:20,sab:30,car:16}");
+        E("CABRE.add('geral|Atributos');renderFicha()")
         r=E("[...document.querySelectorAll('.at .sc')].map(d=>{const s=d.querySelector('span').getBoundingClientRect(),a=d.closest('.at').getBoundingClientRect(),q=[...d.querySelectorAll('button')].map(x=>x.getBoundingClientRect());return[s.height<30,q.every(x=>x.left>=a.left&&x.right<=a.right&&Math.abs(x.width-x.height)<1.5&&x.width>=23),Math.abs((q[0].top+q[0].height/2)-(s.top+s.height/2))<3]})")
         ok(f'atributos em uma linha com {w} px',all(all(x) for x in r),r);ok(f'sem rolagem lateral com {w} px',E("document.documentElement.scrollWidth<=innerWidth+1"))
     # letra larga, como a de um celular com fonte trocada
