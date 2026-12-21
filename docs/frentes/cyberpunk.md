@@ -65,6 +65,13 @@ auraPub/tokAuras/concMinha/zonaVigia; `inimeu` e `dsfFicha0` com ramo cpr; paine
 quem testa Concentração), exp (DV 13, vários alvos a 6 m) e área (5×5 quadrados em volta do alvo); grupo `d.g` com um dano só em `cpDanoMesa`.
 Leva 3 ✅ (2026.12.22-k): `CP_CRIT_FX`/`cpCritMods` (lesões em `cpCalc`: `c.lz`, `c.mod`, MOV; `semEsq` em `cpDefDe`), Solo `falha`
 (`cpRola(base,rnd,semImp)`), `defl` (`cpDanoAtqFicha`, `f.cp.deflR`), `fraco` (`cpDanoMesa`, `f.cp.fracoR`), `cpRodada()`; Estabilizar (`ecoac` 'estab').
-**Falta da etapa 3:** cobertura (PV da cobertura), arremessar granada (DES + Atletismo, 25 m), PNJ próprio na Oficina. Depois: netrunning e veículos.
+Leva 4 ✅ (etapa 3 completa): **cobertura** = token com `dados.cob={m}`, `hp/max` (`045-cobertura-granadas.js`: `CP_COB_MAT`, `CP_COB_EX`, `cpCobEh`,
+`cpCobEntre(src,t)` = cobertura viva colada no alvo e entre ele e quem ataca, ângulo ≤ 60°; `cpCobDano`; modal `cpCobModalHTML` no Novo token do mestre, `act.cpCobCria/cpCobPre`).
+Tiro em quem está atrás vira tiro na cobertura (`cpAtqVai`); explosão: `dados.cob={id,hp,n}` e `cpDanoGrupo` só fere se o dano ≥ PV da cobertura; supressão ignora quem está coberto;
+aço não quebra no soco sem Cyberbraço/TCO 10 (`arma.forte`, `dados.tco`). **Granadas**: `CP_GRAN` (exp comum, ap, inc, bio, ven, sono, flash, gas, emp, fum), `f.cp.gran`, cartão `cpGranHTML`
+na aba Combate, arremesso = tipo `arremesso` em `CP_DVT` (DES + Atletismo, 25 m) via `cpGranArmas` (índices −10…), `#cpq-g` no lança-granadas e no PNJ; `arma.efe` (efeito sem dano),
+`arma.ap` (armadura −2, `cpPassa` devolve `abl` 1 ou 2); **desvio**: errou em área → ponto aleatório a até 2 quadrados (`cpPtQuad`), `dados.desv`, DV 0 (só esquiva salva).
+**PNJ na Oficina**: tipo `cpr_pnj` (`CPO_NIV`, campos nivel/pv/pbc/pb/ref/mov/esq/aut, `armas` até 3), injetado em `CPR_INI` com chave `hb_<id>` por `cpHbInject` (chip ✦ no Novo token).
+Revisado por agente verificador (6 achados corrigidos). Falta: netrunning (programas, arquitetura da NET, ações de netrunner) e veículos.
 Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
 com preços. Depois da mesa: netrunning e veículos.
