@@ -1,5 +1,19 @@
 [
  {
+  "v": "2026.12.22-n",
+  "data": "2026-12-20",
+  "titulo": "Retrato ajustável e escudo mágico",
+  "novo": [
+   "Retrato: botão \"Ajustar enquadramento\" para arrastar a imagem e dar zoom, para não cortar a parte importante. Vale na ficha, na lista, na mesa e no token."
+  ],
+  "melhor": [
+   "Cyberpunk: quando um tiro não pode ser esquivado (REF abaixo de 8), você recebe um aviso explicando; se outra janela estiver aberta, o site avisa que você foi atacado."
+  ],
+  "corrigido": [
+   "Escudo +1 (e outros escudos mágicos) adicionado pelo inventário agora vira o escudo em Armas, armaduras e escudos e dá +3 na CA, não só +1."
+  ]
+ },
+ {
   "v": "2026.12.22-m",
   "data": "2026-12-20",
   "titulo": "Importar PDF de D&D mais esperto",

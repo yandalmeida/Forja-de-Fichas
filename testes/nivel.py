@@ -160,5 +160,8 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     ok('norm limita valores ruins',E("(()=>{const f=clone(F());f.fotoPos={x:-9,y:'500',z:9,r:'a'};norm(f);return JSON.stringify(f.fotoPos)})()")=='{"x":0,"y":100,"z":3}',E("(()=>{const f=clone(F());f.fotoPos={x:-9,y:'500',z:9};norm(f);return JSON.stringify(f.fotoPos)})()"))
     ok('valor estranho nunca entra no estilo',E("fotoImg({foto:'x',fotoPos:{x:'1%\"><b>',y:2,z:1}},'')").count('<b>')==0)
     E("act.fotoaj();act.fotorm()");W()
+    # Escudo +1 adicionado pelo inventário: vira escudo de defesa (+2) com +1
+    r=E("(()=>{const f=tmFicha('guerreiro',3,'','24',10);f.attr.des=10;delete f.defesa;f.itens=[];norm(f);const ca0=calc(f).ca;f.itens.push({k:'esc1',n:'Escudo +1',q:1,eq:true});norm(f);return [ca0,calc(f).ca,f.escudo,f.itens.length]})()")
+    ok('Escudo +1 do inventario vale +3 na CA e aparece em defesa',r==[10,13,True,0],r)
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
