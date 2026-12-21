@@ -198,6 +198,20 @@ Object.assign(act,{
   const al=[...MP.alvos].map(i=>MP.toks.get(i)).filter(t=>t&&t.id!==tk.id);if(al.length!==1){sesAvisoTxt('Marque a criatura que você acertou.');return}
   upd(g=>{g.res=g.res||{};g.res[id]=(+g.res[id]||0)+1});
   svPedir({alvos:[al[0].id],at:'con',cd,nome:'Golpe Atordoante',cond:['atordoado'],ef:{src:tk.id,n:1,q:v14?'fim':'ini',anc:'src'},src:tk.id})},
+ radiancia(){const f=F();if(!f)return;const c=calc(f),R_=allRes(f,c).find(x=>x.id==='canal_c');if(!R_||R_.max-(+(f.res||{}).canal_c||0)<=0){sesAvisoTxt('Sem usos de Canalizar Divindade.');return}
+  const cd=8+c.pb+c.m.sab,cl=nvCl(f,'clerigo'),tk=SES?tokDaFicha():null,txt='Dissipa Escuridão mágica a até 9 m; as criaturas que você escolher na área fazem CON CD '+cd+' ou sofrem 2d10+'+cl+' radiante (metade se passarem).';
+  if(!SES||!tk){upd(g=>{g.res=g.res||{};g.res.canal_c=(+g.res.canal_c||0)+1});show({label:'☀ Radiância da Aurora',total:'CD '+cd,det:esc(txt),mudo:true});return}
+  const al=[...MP.alvos].map(id=>MP.toks.get(id)).filter(t=>t&&t.id!==tk.id);if(!al.length){sesAvisoTxt('Marque no mapa quem a luz atinge (a até 9 m).');return}
+  const lon=al.filter(t=>tokMetros(tk,t)>9);if(lon.length){sesAvisoTxt('Fora dos 9 m: '+lon.map(t=>mpInfo(t).nome).join(', ')+'.');return}
+  upd(g=>{g.res=g.res||{};g.res.canal_c=(+g.res.canal_c||0)+1});if(ecoK(tk))ecoGasta('ac',tk);
+  svPedir({alvos:al.map(t=>t.id),at:'con',cd,nome:'Radiância da Aurora',dano:{expr:'2d10+'+cl,tipo:'radiante',metade:true},src:tk.id});sesAvisoTxt(txt)},
+ iranat(){const f=F();if(!f)return;const c=calc(f),R_=allRes(f,c).find(x=>x.id==='canal_p');if(!R_||R_.max-(+(f.res||{}).canal_p||0)<=0){sesAvisoTxt('Sem usos de Canalizar Divindade.');return}
+  const cd=8+c.pb+c.m.car,tk=SES?tokDaFicha():null,txt='Criaturas que você escolher a até 4,5 m fazem FOR CD '+cd+' ou ficam Contidas por 1 minuto, repetindo a salvaguarda no fim de cada turno delas.';
+  if(!SES||!tk){upd(g=>{g.res=g.res||{};g.res.canal_p=(+g.res.canal_p||0)+1});show({label:'🌿 Ira da Natureza',total:'CD '+cd,det:esc(txt),mudo:true});return}
+  const al=[...MP.alvos].map(id=>MP.toks.get(id)).filter(t=>t&&t.id!==tk.id);if(!al.length){sesAvisoTxt('Marque no mapa os alvos (a até 4,5 m).');return}
+  const lon=al.filter(t=>tokMetros(tk,t)>4.5);if(lon.length){sesAvisoTxt('Fora dos 4,5 m: '+lon.map(t=>mpInfo(t).nome).join(', ')+'.');return}
+  upd(g=>{g.res=g.res||{};g.res.canal_p=(+g.res.canal_p||0)+1});if(ecoK(tk))ecoGasta('ac',tk);
+  svPedir({alvos:al.map(t=>t.id),at:'for',cd,nome:'Ira da Natureza',cond:['contido'],ef:{src:tk.id,...(efDur('1 minuto')||{}),rep:{at:'for',cd,q:'fim'}},src:tk.id});sesAvisoTxt(txt)},
  sentido(){const f=F();if(!f)return;const c=calc(f),v14=f.sis==='2014',rid=v14?'sentido':'canal_p',R_=allRes(f,c).find(x=>x.id===rid);if(!R_||R_.max-(+(f.res||{})[rid]||0)<=0){sesAvisoTxt(v14?'Sem usos de Sentido Divino (voltam no descanso longo).':'Sem usos de Canalizar Divindade.');return}
   const tk=SES?tokDaFicha():null,txt=v14?'Até o fim do seu próximo turno você sabe onde está e de que tipo é qualquer celestial, corruptor ou morto-vivo a até 18 m sem cobertura total, e percebe lugares e objetos consagrados ou profanados.':'Por 10 minutos você percebe celestiais, corruptores e mortos-vivos a até 18 m (sem cobertura total) e lugares consagrados ou profanados.';
   upd(g=>{g.res=g.res||{};g.res[rid]=(+g.res[rid]||0)+1});if(tk&&ecoK(tk))ecoGasta(v14?'ac':'bo',tk);
