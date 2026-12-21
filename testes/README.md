@@ -4,7 +4,7 @@ Rodam sozinhos no GitHub (aba **Actions**) a cada envio para a `main` ou para um
 
 | Arquivo | O que confere |
 |---|---|
-| `sintaxe.js` | Se todos os scripts do `index.html` abrem sem erro |
+| `sintaxe.js` | Se todos os scripts do site abrem sem erro (aponta o arquivo de `src/` e a linha) |
 | `catalogo.py` | Todas as classes, subclasses, defesas e ataques de monstro; e se `versao.json` bate com `APP_VER` |
 | `mesa.py` | Uma mesa inteira, com mestre e jogadora em dois navegadores |
 | `reacoes.py` | Contramágica, reações que protegem aliados e magias de monstro |
@@ -20,16 +20,17 @@ Rodam sozinhos no GitHub (aba **Actions**) a cada envio para a `main` ou para um
 
 ```
 pip install playwright && playwright install chromium
+node ferramentas/montar.js      # os testes abrem o index.html montado de src/
 python testes/mesa.py
 ```
 
 ## Como o site é montado
 
-Edite sempre o `index.html`. A cada publicação, a Vercel roda `construir.js`, que divide o arquivo em partes com nome próprio (pasta `publico/`, que não fica no repositório). O navegador guarda essas partes e só baixa de novo as que mudaram.
+O código fica em `src/` (veja `src/README.md`). `node ferramentas/montar.js` junta tudo no `index.html` da raiz, que os testes abrem e que não vai para o repositório. A cada publicação, a Vercel roda `construir.js`, que monta `src/` e divide o resultado em partes com nome próprio (pasta `publico/`, que não fica no repositório). O navegador guarda essas partes e só baixa de novo as que mudaram.
 
 ## Ao publicar
 
-1. Mude `APP_VER` no `index.html`.
+1. Mude `APP_VER` em `src/app/10-nucleo/040-armazenamento-sincronizacao.js`.
 2. Acrescente a atualização no topo de `novidades.json`: versão, data, título e pelo menos um item em `novo`, `melhor` ou `corrigido`. Escreva para quem joga, sem termos técnicos.
 3. Ponha a mesma versão e o mesmo título em `versao.json`. É isso que mostra o aviso para quem está com a página aberta.
 

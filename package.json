@@ -1,0 +1,11 @@
+{
+  "name": "forja-de-fichas",
+  "private": true,
+  "description": "A Forja: fichas e mesa virtual de D&D 5e e Cyberpunk RED. Sem dependências; só Node para montar.",
+  "scripts": {
+    "montar": "node ferramentas/montar.js",
+    "construir": "node construir.js",
+    "sintaxe": "node testes/sintaxe.js",
+    "testar": "node testes/sintaxe.js && bash testes/grupo.sh 1 && bash testes/grupo.sh 2 && bash testes/grupo.sh 3 && bash testes/grupo.sh 4"
+  }
+}

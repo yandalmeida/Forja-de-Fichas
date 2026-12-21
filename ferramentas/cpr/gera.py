@@ -1,4 +1,4 @@
-"""Uso: python ferramentas/cpr/gera.py  (reescreve o bloco /* cpr.js */ do index.html)
+"""Uso: python ferramentas/cpr/gera.py  (reescreve src/catalogos/cpr.js; depois rode node ferramentas/montar.js)
 Gera o bloco cpr.js (catálogo do Cyberpunk RED) a partir de dados conferidos.
 Fontes: cyberpunkred.wikidot.com (perícias, papéis, armas, armaduras), livro básico traduzido (modelos de atributos,
 Fluxovida, habilidades de papel) e o kit Edgerunners (lesões críticas, limiares). Textos de regra em resumo próprio."""
@@ -170,11 +170,6 @@ REGRAS={'pvBase':10,'pvMult':5,'habIni':4,'ptsAtr':62,'atrMin':2,'atrMax':8,'per
 CPR={'AT':AT,'G':G,'PER':PER,'PAPEIS':{k:{'n':v[0],'hab':v[1],'habTx':v[2],'tx':v[3]} for k,v in PAPEIS.items()},'MODELOS':MOD,'ARMAS':ARMAS,'ARMAD':ARMAD,
      'CRIT':CRIT,'CYBER':CYBER,'PACOTES':PACOTES,'FONTES':FONTES,'SRC':SRC,'ITENS0':ITENS0,'ITENS':list(ITENS0),'QUICKHACKS':QUICKHACKS,'QH_REGRA':QH_REGRA,'HUM_PERDA':HUM_PERDA,'HUM_GANHO':HUM_GANHO,'HUM_REGRA':HUM_REGRA,'REL_CEMK':REL_CEMK,'FLUXO':FLUXO,'REL':REL,'PAPFLUXO':PAPFLUXO,'REGRAS':REGRAS}
 js='/* cpr.js */\n/* Forja de Fichas — catálogo do Cyberpunk RED. Gerado por cpr/gera.py; resumos próprios. Fontes: cyberpunkred.wikidot.com,\n   livro básico traduzido (modelos de atributos, Fluxovida, habilidades de papel) e kit Edgerunners (lesões críticas). */\nwindow.CPR='+json.dumps(CPR,ensure_ascii=False,separators=(',',':'))+';\n'
-# troca o bloco <script>/* cpr.js */ ...</script> do index.html (ou cria antes de /* yan.js */)
-import re
-IX=os.path.join(AQ,'..','..','index.html');h=open(IX,encoding='utf8').read()
-m=re.search(r'<script>/\* cpr\.js \*/.*?</script>\n',h,re.S)
-novo='<script>'+js+'</script>\n'
-h=h[:m.start()]+novo+h[m.end():] if m else h.replace('<script>/* yan.js */',novo+'<script>/* yan.js */',1)
-open(IX,'w',encoding='utf8').write(h)
-print(len(js),'bytes',len(PER),'perícias; index.html atualizado')
+# grava o catálogo em src/catalogos/cpr.js (o montador põe no <script> da página)
+open(os.path.join(AQ,'..','..','src','catalogos','cpr.js'),'w',encoding='utf8').write(js)
+print(len(js),'bytes',len(PER),'perícias; src/catalogos/cpr.js atualizado')

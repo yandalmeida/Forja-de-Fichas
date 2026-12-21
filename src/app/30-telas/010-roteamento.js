@@ -1,0 +1,23 @@
+/* ================= ROTEAMENTO ================= */
+let view='inicio',cur=null,tab='geral';
+try{cur=sessionStorage.getItem('forja.cur')}catch(e){}
+function go(v){if(location.hash!=='#'+v)location.hash=v;else route()}
+function route(){
+ if(TV){document.body.classList.add('tv');return}
+ let h=location.hash.slice(1)||'inicio';
+ let cr_=null;if(h.startsWith('criacao/')){const[,u,i]=h.split('/');try{cr_=[u,decodeURIComponent(i||'')]}catch(e){}history.replaceState(null,'','#oficina');h='oficina'}
+ if(h.startsWith('ver/')){const [,u,i]=h.split('/');verFicha(u,i);return}
+ if(RO){RO=false;delete fichas[RO_ID];document.body.classList.remove('ro')}
+ if(h.startsWith('mesa/')){verMembro(h.split('/')[1]);return}
+ if(h.startsWith('sessao/')){sesCodIn=(h.split('/')[1]||'').toUpperCase();h=SES&&SES.id===sesCodIn?'sessao':'sessoes';if(h==='sessao')sesCodIn=''}
+ if(h.startsWith('tomo/'))h='tomo';view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina','tomo','sessoes','sessao','novidades','conta'].includes(h)?h:'inicio';
+ /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
+ if(view==='sessao'&&SES&&sesCpr(SES)!==(modoSis()==='cpr')){PF.sis=sesCpr(SES)?'cpr':'dnd';PFsalva()}
+ ['inicio','nova','ficha','oficina','tomo','sessoes','sessao','novidades','conta'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
+ if(view!=='ficha')aplicaTema(null);
+ sesDock();mesaAplica();
+ if(view==='inicio')renderHome();else if(view==='nova')renderWz();else if(view==='oficina')renderOficina();else if(view==='tomo')renderTomo();else if(view==='sessoes')renderSessoes();else if(view==='sessao')renderSessao();else if(view==='novidades')renderNov();else if(view==='conta')renderConta();else renderFicha();if(view!=='sessao'&&FR.ab)frFecha(true);
+ scrollTo(0,0);if(cr_)crAbre(...cr_);
+}
+addEventListener('hashchange',route);
+document.addEventListener('paste',e=>{const ta=e.target&&e.target.closest&&e.target.closest('textarea[data-nx]');if(!ta)return;const fs=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^image\//.test(x.type));if(!fs.length)return;e.preventDefault();notaImgAdd(+ta.dataset.nx,+ta.dataset.i,fs)});

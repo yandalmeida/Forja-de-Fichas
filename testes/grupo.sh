@@ -2,6 +2,7 @@
 # Roda um grupo de testes (o GitHub roda os 4 grupos ao mesmo tempo). Uso: bash testes/grupo.sh 1
 # Os testes com "!" no fim rolam dados de verdade: se falharem, tentam mais uma vez.
 set -u
+node ferramentas/montar.js || exit 1   # os testes abrem o index.html montado de src/
 case "$1" in
   1) L="mesa! cyberpunk_mesa inicio catalogo";;
   2) L="reacoes! janela! preparar! oportunidades!";;

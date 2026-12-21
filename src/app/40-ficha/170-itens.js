@@ -1,0 +1,6 @@
+/* ================= ITENS ================= */
+const WPKG={'Clava grande':5,'Pique':9,'Adaga':.5,'Azagaia':1,'Bordão':2,'Clava':1,'Foice curta':1,'Lança':1.5,'Maça':2,'Machadinha':1,'Martelo leve':1,'Dardo':.125,'Besta leve':2.5,'Arco curto':1,'Funda':0,'Alabarda':3,'Chicote':1.5,'Cimitarra':1.5,'Espada curta':1,'Espada longa':1.5,'Espada grande':3,'Glaive':3,'Machado de batalha':2,'Machado grande':3.5,'Malho':5,'Mangual':1,'Martelo de guerra':1,'Maça estrela':2,'Picareta de guerra':1,'Rapieira':1,'Tridente':2,'Arco longo':1,'Besta de mão':1.5,'Besta pesada':9,'Lança de montaria':3,'Rede':1.5,'Zarabatana':.5,'Mosquete':5,'Pistola':1.5};
+const ARMKG={acolchoada:4,couro:5,couro_batido:6.5,traje_pirata:5,gibao:6,camisao:10,brunea:22.5,peitoral:10,meia:20,aneis:20,malha:27.5,talas:30,placas:32.5};
+const wpKg=a=>a.kg!==undefined&&a.kg!==''?+a.kg||0:(WPKG[a.nome]!==undefined?WPKG[a.nome]:(Object.entries(WPKG).find(([n])=>new RegExp('^'+n,'i').test(a.nome||''))||[0,0])[1]);
+const combPeso=f=>(f.armas||[]).reduce((s,a)=>s+wpKg(a),0)+(f.defesa?f.defesa.reduce((s,x)=>s+(+x.kg||0),0):(ARMKG[f.armadura]||0)+(f.escudo?3:0));
+const invPeso=f=>f.itens.reduce((s,x)=>s+(+x.kg||0)*(+x.q||1),0)+combPeso(f);

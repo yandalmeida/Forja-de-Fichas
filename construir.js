@@ -1,5 +1,5 @@
-// Monta a versão publicada do site a partir do index.html. A Vercel roda este arquivo a cada publicação.
-// O index.html continua sendo o único lugar para editar. Aqui ele é só dividido em arquivos com nome
+// Monta a versão publicada do site a partir de src/. A Vercel roda este arquivo a cada publicação.
+// src/ é a fonte (veja ferramentas/montar.js). Aqui a página montada é dividida em arquivos com nome
 // próprio para cada conteúdo, que o navegador guarda e só baixa de novo quando mudam.
 // Uso: node construir.js   (o resultado vai para a pasta publico/)
 const fs=require('fs'),path=require('path'),cripto=require('crypto');
@@ -8,7 +8,7 @@ const DEPOIS={'srd52.js':1,'magtxt.js':1,'srdmon.js':1,'tokarte.js':1};         
 const le=f=>fs.readFileSync(path.join(RAIZ,f),'utf8'),falha=m=>{console.error('ERRO: '+m);process.exit(1)};
 fs.rmSync(SAI,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});
 const grava=(nome,txt)=>{const h=cripto.createHash('sha256').update(txt).digest('hex').slice(0,10),u='d/'+nome+'-'+h+'.js';fs.writeFileSync(path.join(SAI,u),txt);return u};
-let html=le('index.html');const ini=html.indexOf('<script>/* tracos.js */');if(ini<0)falha('não achei o começo dos catálogos');
+let html=require('./ferramentas/montar').montar().html;const ini=html.indexOf('<script>/* tracos.js */');if(ini<0)falha('não achei o começo dos catálogos');
 const antes=html.slice(0,ini);let resto=html.slice(ini);const re=/<script([^>]*)>([\s\S]*?)<\/script>/g;
 const L=[];let m,ult=0,fora='';while(m=re.exec(resto)){fora+=resto.slice(ult,m.index);ult=re.lastIndex;L.push({at:m[1],js:m[2].replace(/^\n/,''),nome:(m[2].match(/^\/\* ([\w.]+) \*\//)||[])[1]||''})}fora+=resto.slice(ult);
 const app=L[L.length-1];if(!/\nroute\(\);\n\}\s*$/.test(app.js))falha('o último script não é o aplicativo');

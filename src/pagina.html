@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Forja</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 58 18v28L32 61 6 46V18z' fill='%23e5484d'/%3E%3Cpath d='M32 15 47 41H17z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 15 6 18M32 15l26 3M17 41 6 46M47 41l11 5M17 41 32 61M47 41 32 61' stroke='%23fff' stroke-width='2' opacity='.6'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Aplicativo para criar e usar fichas de personagem de Dungeons &amp; Dragons (regras 2024) no PC e no celular. O jogador monta o personagem passo a passo e a ficha calcula modificadores, perícias, CA, PV e espaços de magia sozinha. Inclui rolador de dados com vantagem, desvantagem e histórico. Visual escuro com vermelho carmesim e títulos em estilo medieval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!--carga-->
+<!--@style estilo/10-base-->
+</head>
+<body>
+
+<!--@style estilo/20-cabecalho.css-->
+<claude-header>
+<div class="wrap top">
+<a class="logo" href="#inicio" aria-label="Início">
+<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg>
+<b>A Forja</b></a>
+<span class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></span>
+<button class="novbt" id="sisBt" data-a="sis" type="button"></button>
+<a class="novbt" id="tomoBt" href="#tomo" aria-label="Tomo das Brasas, a enciclopédia" title="Tomo das Brasas (enciclopédia)">📚</a>
+<a class="novbt" id="novBt" href="#novidades" aria-label="Novidades do site" title="Novidades">🔔</a>
+<button class="btn sm" id="contaBtn" data-a="conta" hidden>Entrar</button>
+</div>
+</claude-header>
+
+<!--@style estilo/30-inicio.css-->
+<div id="clarao" aria-hidden="true"></div><canvas id="brasas" aria-hidden="true"></canvas><canvas id="cpfundo" aria-hidden="true"></canvas>
+<main id="v-inicio" class="wrap" hidden>
+<section class="hero entrada" id="hero">
+<div class="herotx">
+<div id="retorno" hidden></div>
+<div class="sisSel rv" style="--d:0" role="group" aria-label="Sistema de regras"><button type="button" data-a="sis" data-v="dnd" aria-pressed="true">D&amp;D</button><button type="button" data-a="sis" data-v="cpr" aria-pressed="false">Cyberpunk RED</button></div>
+<div class="apres so-cpr">
+<p class="eyebrow rv" style="--d:0">Cyberpunk RED · Night City, 2045</p>
+<h1 class="cpfundo"><span class="rv" style="--d:1">Seu edgerunner,</span> <span class="rv" style="--d:2">pronto para a rua.</span></h1>
+<p class="lead rv" style="--d:3">Crie fichas de Cyberpunk RED. Pontos de vida, perícias, armadura e Humanidade se calculam sozinhos, e qualquer perícia vira uma rolagem de d10 com um toque.</p>
+</div>
+<div class="apres so-dnd">
+<p class="eyebrow rv" style="--d:0">D&amp;D 2024 · 5e 2014 · Homebrew</p>
+<h1><span class="rv" style="--d:1">Seu personagem,</span> <span class="rv" style="--d:2">pronto para a mesa.</span></h1>
+<p class="lead rv" style="--d:3">Crie fichas de D&amp;D passo a passo. Modificadores, perícias, CA, PV e magias se preenchem sozinhos, e qualquer valor da ficha vira uma rolagem com um toque.</p>
+</div>
+<div class="cta rv sofichas" style="--d:4"><button class="btn pri big" data-a="nova">+ Nova ficha</button><button class="btn big sofichas so-dnd" data-a="exemplo">Ficha de exemplo</button></div>
+<nav class="atalhos rv" style="--d:5" aria-label="Mais opções">
+ <a class="so-dnd" href="#sessoes"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Suas mesas</small></span></a>
+ <a class="so-cpr" href="#sessoes"><span class="ic" aria-hidden="true">🎲</span><span><b>Sessões</b><small>Suas mesas</small></span></a><a class="so-cpr" href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Armas, cyberware e mais</small></span></a>
+ <a class="so-dnd" href="#oficina"><span class="ic" aria-hidden="true">⚒</span><span><b>Oficina</b><small>Crie homebrew</small></span></a>
+ <a href="#tomo"><span class="ic" aria-hidden="true">📚</span><span><b>Tomo</b><small>Enciclopédia</small></span></a>
+ <button class="so-dnd" data-a="importar"><span class="ic" aria-hidden="true">📥</span><span><b>Importar</b><small>PDF ou arquivo</small></span></button><button class="so-cpr" data-a="importar"><span class="ic" aria-hidden="true">📥</span><span><b>Importar</b><small>PDF ou arquivo</small></span></button>
+</nav>
+</div>
+<button type="button" class="d10wrap so-cpr" id="d10wrap" data-a="d10" aria-label="Rolar um d10"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M100 8 172 52 190 118 140 186H60L10 118 28 52Z"/><path stroke-width="1.6" stroke-opacity=".7" d="M100 8 64 96 100 132 136 96Z M28 52 64 96 10 118 M172 52 136 96 190 118 M64 96 60 186 M136 96 140 186 M100 132V186"/><text id="d10n" x="100" y="108" text-anchor="middle" stroke="none">10</text></svg></button>
+<button type="button" class="d20wrap so-dnd" id="d20wrap" data-a="d20" aria-label="Rolar o d20">
+<svg class="d20big" id="d20big" viewBox="0 0 200 200" fill="none" stroke="url(#d20ferro)" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<defs><linearGradient id="d20ferro" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="190"><stop class="q1" offset=".25"/><stop class="q2" offset="1"/></linearGradient></defs>
+<g id="d20est"><path class="l1" pathLength="1" d="M100 10 177.9 55v90L100 190 22.1 145V55Z"/>
+<path class="l2" pathLength="1" d="M100 44.4 148.2 127.8H51.8Z"/>
+<path class="l2" pathLength="1" d="M100 10v34.4"/><path class="l2" pathLength="1" d="M177.9 55 100 44.4 22.1 55"/>
+<path class="l2" pathLength="1" d="M177.9 55 148.2 127.8 177.9 145"/><path class="l2" pathLength="1" d="M22.1 55 51.8 127.8 22.1 145"/>
+<path class="l2" pathLength="1" d="M148.2 127.8 100 190 51.8 127.8"/>
+</g><g id="d20gira"></g><g id="d20gelo"></g>
+<text id="d20n" x="100" y="114" text-anchor="middle" stroke="none">20</text>
+</svg>
+</button>
+<span class="so-leitor" id="d20fala" role="status"></span>
+</section>
+<div class="sect rv" style="--d:6"><h2>Suas fichas</h2><span class="mute" id="nfichas"></span></div>
+<div id="fichaCtl"></div><div class="list" id="lista"></div>
+<footer class="creditos mute"><a class="brbt" href="#conta">Personalizar o site</a> <button class="brbt" id="brBt" data-a="brasas" hidden></button><p class="so-cpr">Cyberpunk RED é um jogo da R. Talsorian Games. A Forja é uma ferramenta de fãs, sem vínculo com a editora; as descrições de regras são resumos próprios.</p><p class="so-dnd">A Forja é uma ferramenta de fãs, sem vínculo com a Wizards of the Coast. Textos completos das magias traduzidos e adaptados para medidas métricas a partir do SRD 5.2.1 e, nas fichas de 2014, do SRD 5.1; as demais descrições são textos próprios.</p><p>Figuras dos tokens genéricos: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite, Skoll e outros), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, com cores, luz e cenários da Forja.</p><p lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p><p lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p></footer>
+</main>
+
+<!--@style estilo/40-assistente.css-->
+<main id="v-nova" class="wrap wz" hidden></main>
+
+<!--@style estilo/50-ficha.css-->
+<main id="v-ficha" class="wrap" hidden></main>
+<main id="v-oficina" class="wrap" hidden></main>
+<main id="v-sessoes" class="wrap" hidden></main>
+<main id="v-sessao" class="wrap" hidden></main>
+<main id="v-tomo" class="wrap" hidden></main>
+<main id="v-novidades" class="wrap nov" hidden></main>
+<main id="v-conta" class="wrap" hidden></main>
+
+<!--@style estilo/60-telas.css-->
+<button class="fab" data-a="tray" aria-label="Rolar dados"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><small id="fabmode" hidden></small></button>
+<aside class="tray" id="tray" aria-label="Rolador de dados">
+<h3>Rolar dados <button class="x" data-a="tray" aria-label="Fechar">×</button></h3>
+<div class="seg" id="modo" style="margin-top:10px"><button data-a="modo" data-v="-1">Desvantagem</button><button data-a="modo" data-v="0" class="on">Normal</button><button data-a="modo" data-v="1">Vantagem</button></div>
+<div class="dice" id="dice"></div>
+<form class="expr" id="exprf"><input id="expr" placeholder="Ex.: 2d6+1d4+3 ou 4d6kh3" autocomplete="off" aria-label="Expressão de dados"><button class="btn pri">Rolar</button></form>
+<div class="row" style="justify-content:space-between;margin-top:14px"><b>Histórico</b><button class="btn sm ghost" data-a="limparhist">Limpar</button></div>
+<div class="hist" id="hist"><p class="mute" style="margin:0">Nenhuma rolagem ainda.</p></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modalroot"></div>
+
+<!--@script catalogos/tracos.js-->
+<!--@script catalogos/regras.js-->
+<script src="config.js" data-ext></script>
+<!--@script catalogos/magias.js-->
+<!--@script catalogos/srd52.js-->
+<!--@script catalogos/srd52mag.js-->
+<!--@script catalogos/magtxt.js-->
+<!--@script catalogos/tokarte.js-->
+<!--@script catalogos/srdmon.js-->
+<!--@script catalogos/talentos.js-->
+<!--@script catalogos/phb14.js-->
+<!--@script catalogos/livros.js-->
+<!--@script catalogos/livros2.js-->
+<!--@script catalogos/psionica.js-->
+<!--@script catalogos/livros3.js-->
+<!--@script catalogos/livros4.js-->
+<!--@script catalogos/livros5.js-->
+<!--@script catalogos/livros6.js-->
+<!--@script catalogos/manobras.js-->
+<!--@script catalogos/livros7.js-->
+<!--@script catalogos/livros8.js-->
+<!--@script catalogos/epico.js-->
+<!--@script catalogos/epico2.js-->
+<!--@script catalogos/cozinheiro.js-->
+<!--@script catalogos/bruxa.js-->
+<!--@script catalogos/invoc.js-->
+<!--@script catalogos/escolhas.js-->
+<!--@script catalogos/academico.js-->
+<!--@script catalogos/conteudo.js-->
+<!--@script catalogos/artifice.js-->
+<!--@script catalogos/profs.js-->
+<!--@script catalogos/deuses.js-->
+<!--@script catalogos/bestas.js-->
+<!--@script catalogos/xge.js-->
+<!--@script catalogos/tce.js-->
+<!--@script catalogos/almanaque.js-->
+<!--@script catalogos/almanaque_cpr.js-->
+<!--@script catalogos/cpr.js-->
+<!--@script catalogos/cpr_inimigos.js-->
+<!--@script catalogos/yan.js-->
+<!--@app app-->
+</body>
+</html>

@@ -1,7 +1,7 @@
 """Gera a fonte de ícones da Forja (família "Ic"), que desenha ícones de traço no lugar dos emojis da interface.
 Os desenhos vêm do Tabler Icons (licença MIT, https://tabler.io/icons); o d20 é nosso.
 Uso: npm i @tabler/icons-webfont && python3 ferramentas/icones.py <pasta node_modules>
-Troca sozinho o bloco /*ic*/ ... /*fim-ic*/ do index.html. Para um ícone novo, acrescente uma linha em MAPA e rode de novo.
+Troca sozinho o bloco /*ic*/ ... /*fim-ic*/ de src/estilo/10-base/10-icones.css (depois rode node ferramentas/montar.js). Para um ícone novo, acrescente uma linha em MAPA e rode de novo.
 Os emojis da biblioteca de tokens (cavalo, dragão, baú...) ficam de fora de propósito: lá eles são o desenho do token."""
 import sys,io,re,math,base64,json,os
 from fontTools.ttLib import TTFont
@@ -54,6 +54,6 @@ o=subset.Options();o.flavor='woff2';o.hinting=False;o.layout_features=[];o.name_
 z=subset.Subsetter(o);z.populate(unicodes=list(novo));z.subset(F);F.flavor='woff2';b=io.BytesIO();F.save(b)
 ur=','.join('U+%X'%c for c in sorted(novo))
 bloco="/*ic*/@font-face{font-family:Ic;src:url(data:font/woff2;base64,%s) format('woff2');font-weight:100 900;ascent-override:100%%;descent-override:25%%;line-gap-override:0%%;unicode-range:%s}/*fim-ic*/"%(base64.b64encode(b.getvalue()).decode(),ur)
-f=RAIZ+'/index.html';h=open(f,encoding='utf8').read();h2,n=re.subn(r'/\*ic\*/.*?/\*fim-ic\*/',lambda m:bloco,h,flags=re.S)
-if n!=1:sys.exit('não achei o bloco /*ic*/ no index.html')
+f=RAIZ+'/src/estilo/10-base/10-icones.css';h=open(f,encoding='utf8').read();h2,n=re.subn(r'/\*ic\*/.*?/\*fim-ic\*/',lambda m:bloco,h,flags=re.S)
+if n!=1:sys.exit('não achei o bloco /*ic*/ em src/estilo/10-base/10-icones.css')
 open(f,'w',encoding='utf8').write(h2);print(len(novo),'ícones,',len(b.getvalue()),'bytes')

@@ -1,0 +1,12 @@
+/* ================= MODAIS ================= */
+const clampAbertos=new Set(),descMostra=new Set();let clampRaf=0;
+function chaveTxt(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'c'+h}
+function ajustaClamps(){clampRaf=0;document.querySelectorAll('.semdesc .ft p').forEach(p=>{const m=descMostra.has(chaveTxt(p.textContent));if(p.classList.contains('mostra')!==m)p.classList.toggle('mostra',m)});document.querySelectorAll('.ft p, .rs small, .clampme').forEach(el=>{
+ if(!el.textContent.trim())return;const k=chaveTxt(el.textContent);el.dataset.ck=k;el.classList.add('clampable');el.classList.toggle('open',clampAbertos.has(k));
+ let b=el.nextElementSibling;if(!(b&&b.classList.contains('lermais'))){b=document.createElement('button');b.type='button';b.className='lermais';b.dataset.a='lermais';el.after(b)}
+ const precisa=clampAbertos.has(k)||el.scrollHeight>el.clientHeight+parseFloat(getComputedStyle(el).fontSize)*.6;if(b.hidden!==!precisa)b.hidden=!precisa;const tx=clampAbertos.has(k)?'Ler menos':'Ler mais…';if(b.textContent!==tx)b.textContent=tx})}
+new MutationObserver(()=>{if(!clampRaf)clampRaf=requestAnimationFrame(ajustaClamps)}).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',()=>{if(!clampRaf)clampRaf=requestAnimationFrame(ajustaClamps)});
+function modal(html){if(html.includes('data-tka='))requestAnimationFrame(tkaPinta);$('#modalroot').innerHTML=`<div class="modal" data-a="fechamodal"><div role="dialog" aria-modal="true">${html}</div></div>`;const i=$('#modalroot input,#modalroot textarea');if(i)i.focus()}
+const closeModal=()=>$('#modalroot').innerHTML='';
+

@@ -21,19 +21,29 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Como o código está organizado
 
-- `index.html` (~12 mil linhas, ~3,6 MB) é **o único lugar para editar o site**. Contém CSS, catálogos e o app.
-  - Os catálogos são blocos `<script>/* nome.js */ ... </script>` (tracos.js, regras.js, magias.js, phb14.js,
-    livros*.js, xge.js, tce.js, almanaque.js...). O **último** `<script>` é o aplicativo e termina em `route();`.
-  - `const APP_VER='...'` fica no app (procure por `APP_VER=`).
-- `construir.js`: roda na Vercel a cada publicação. Divide o `index.html` em arquivos com hash em `publico/d/`,
+- **`src/` é o código do site** (desde 21/12/2026; antes era um `index.html` só). Mapa e regras em `src/README.md`:
+  - `src/pagina.html`: o HTML; cada `<!--@style ...-->`, `<!--@script ...-->`, `<!--@app app-->` vira um bloco.
+  - `src/estilo/`: CSS (`10-base/10-icones.css` é gerado por `ferramentas/icones.py`).
+  - `src/catalogos/<nome>.js`: um arquivo por catálogo (tracos, regras, magias, phb14, livros*, xge, tce, almanaque, cpr...).
+  - `src/app/<NN-pasta>/<NNN-assunto>.js`: o aplicativo, **um script só cortado em pedaços**, juntado em ordem alfabética
+    do caminho dentro de um bloco `{ }` (constantes de um arquivo valem nos seguintes). Pastas: 10-nucleo, 20-mesa, 30-telas,
+    40-ficha, 50-oficina, 60-acoes (o objeto `act`), 70-tomo, 80-importar, 90-cyberpunk. Corte só entre comandos inteiros.
+  - `const APP_VER='...'` fica em `src/app/10-nucleo/040-armazenamento-sincronizacao.js`.
+  - Achar onde algo está: `grep -rn "nomeDaFuncao" src/` (ou `grep -rln`).
+- `index.html` da raiz é **gerado** por `node ferramentas/montar.js` (está no `.gitignore`; não edite). Os testes de
+  navegador abrem esse arquivo, então monte antes de rodá-los (o `testes/grupo.sh` já monta). `montar.js --conferir` diz se está em dia.
+- `ferramentas/dividir.js`: transforma um `index.html` antigo (de arquivo único) em `src/`. Serve para levar para `src/` um branch
+  feito antes da divisão: `node ferramentas/dividir.js velho.html /tmp/src-velho` e compare com `src/`.
+- `construir.js`: roda na Vercel a cada publicação. Monta `src/` e divide em arquivos com hash em `publico/d/`,
   gera a CSP e copia `config.js`, `versao.json`, `novidades.json`. Não edite `publico/` (é gerado).
+- `package.json`: só atalhos (`npm run montar|construir|sintaxe|testar`); o projeto não tem dependências.
 - `config.js`: URL e chave publicável do Supabase (podem ser públicas; a proteção é a RLS).
 - `banco/`: SQL do Supabase. `estrutura.sql` é a referência; os outros são migrações datadas, aplicadas à mão
   no painel do Supabase pelo dono. Cada migração tem um teste `testes/banco_*.mjs` (roda com PGlite).
 - `lib/`: supabase.js e pdf.js (pdf.js só é baixado por quem importa PDF).
 - `testes/`: `sintaxe.js`, testes de banco (`banco_*.mjs`) e testes de navegador em Python com Playwright
   (`*.py`, um por área). Telas de saída vão para `testes/saida/` (ignorado pelo git).
-- `ferramentas/icones.py`: gera os ícones próprios.
+- `ferramentas/icones.py`: gera os ícones próprios (grava em `src/estilo/10-base/10-icones.css`).
 - `.github/workflows/testes.yml`: roda todos os testes em push para `main` e `claude/**`, em paralelo: um job de banco/sintaxe e 4 grupos de
   navegador definidos em `testes/grupo.sh` (teste novo: ponha num grupo; `nome!` = tenta de novo se falhar). Rode local só os da área mexida.
 - `testes/banco_falso.js` imita a RLS de `sessao_objs` (lista `OBJ_JOG` = `obj_de_jogador` do banco). Tipo novo de objeto que o jogador grava
@@ -50,8 +60,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   `norm` desvia para `cpNorm`, `renderFicha` para `cpRenderFicha`, `renderWz` para `cpWzRender`, `renderTomo` para
   `cpTomo`; a lista, o "continuar com", a mesa (`sesFichas`, `ftokMeus`) e o menu da ficha filtram por sistema.
   Qualquer código novo do D&D que percorra `fichas` precisa filtrar `!ehCpr(f)` (ou usar `fichasDoModo`).
-- Catálogo: bloco `<script>/* cpr.js */` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
-  o script; ele reescreve o bloco no `index.html`). `ferramentas/cpr/modelos.json` tem os modelos de atributos lidos do livro.
+- Catálogo: `src/catalogos/cpr.js` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
+  o script; ele reescreve o arquivo). `src/catalogos/cpr_inimigos.js` vem de `ferramentas/cpr/inimigos.py`. Todo o código do modo fica em `src/app/90-cyberpunk/`. `ferramentas/cpr/modelos.json` tem os modelos de atributos lidos do livro.
 - Testes: `testes/cyberpunk.py` (modo, convivência com o D&D, tema, catálogo, ficha, criação, Tomo, Oficina) e
   `testes/cyberpunk_pdf.py` (importar PDF e JSON).
 - Fontes: https://cyberpunkred.wikidot.com (perícias, papéis, armas, armaduras), livro básico traduzido no Drive (pasta
@@ -71,15 +81,15 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 ## Como trabalhar
 
 1. Crie um branch `claude/<assunto-curto>` a partir do `main`.
-2. Edite o `index.html` (e o que mais precisar).
+2. Edite os arquivos de `src/` (e o que mais precisar). Nunca o `index.html` da raiz: ele é gerado.
 3. **A cada mudança visível, publique uma versão nova**, nas três partes juntas, senão `testes/catalogo.py` falha:
-   - `APP_VER` no `index.html`;
+   - `APP_VER` em `src/app/10-nucleo/040-armazenamento-sincronizacao.js`;
    - `versao.json`: `{"v": "<versão>", "t": "<título curto>"}`;
    - `novidades.json`: nova entrada **no topo**, com `v`, `data`, `titulo` e listas `novo` / `melhor` /
      `corrigido` (use só as que tiver). Texto para jogadores, simples, sem jargão técnico.
    - Formato da versão: `AAAA.MM.DD-letra` (ex.: `2026.12.21-d` → a próxima é `2026.12.21-e`). As versões
      precisam crescer sempre; não repita.
-4. Rode pelo menos `node testes/sintaxe.js` e os testes Python da área mexida (precisam de
+4. Rode pelo menos `node testes/sintaxe.js` (aponta arquivo e linha de `src/`), depois `node ferramentas/montar.js` e os testes Python da área mexida (precisam de
    `pip install playwright reportlab && playwright install chromium`). Mudança no banco: crie
    `banco/AAAA-MM-DD_assunto.sql` + `testes/banco_assunto.mjs` e adicione ao workflow.
 5. Commits em português, curtos, descrevendo o resultado (ex.: "Importar PDF: blocos por fonte, espécie própria").
@@ -91,6 +101,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - Versão publicada: **2026.12.23-c** — "Fundos novos no Cyberpunk" (21/12/2026). (Depois de `-z` a data sobe: 12.22-z → 12.23-a. As versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
+  - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
+    ficou byte a byte igual (mesmos hashes em `publico/d/`). Próximas levas, se o dono pedir: cortar o objeto `act`
+    (`src/app/60-acoes/020-acoes.js`, 190 KB, um comando só) em `Object.assign(act,{...})` por assunto, levando cada ação para a pasta dela;
+    baixar catálogos só quando usados (Cyberpunk sem os dados de D&D e vice-versa); dividir `estilo/10-base/20-base.css` por assunto.
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
     roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
     lesões críticas completas 2d6 com reparo e tratamento. Conferidos no livro: 86 pontos de perícia e custos de PM (nível × 20, ×2
@@ -164,11 +178,11 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     Ideias seguintes, se o dono pedir: Inventário e Personagem no mesmo estilo; a mesma barra no painel rápido da mesa.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
     (páginas `classe:subclasse`, ex. `bard:spirits`, `cleric:grave`; espécies em `lineage:nome`). Método: ler a
-    página, comparar com a entrada no `index.html` (níveis, números, alcances, ação, usos, recarga, magias do
+    página, comparar com a entrada em `src/catalogos/` (níveis, números, alcances, ação, usos, recarga, magias do
     domínio) e corrigir só o que difere ou falta, em texto próprio em português; criar `rs` (contador) quando a
     característica tem usos. Uma classe por vez, na ordem do wikidot; uma versão nova por rodada, com um teste em
     `testes/nivel.py` guardando o que mudou de mecânica.
-    - Achar a subclasse: `grep -no "[a-z_0-9]*:{n:'Colégio[^']*'" index.html` (troque pelo prefixo da classe).
+    - Achar a subclasse: `grep -rno "[a-z_0-9]*:{n:'Colégio[^']*'" src/catalogos/` (troque pelo prefixo da classe).
       A mesma subclasse pode existir em vários pacotes (phb14.js, PACKS_SUB em livros.js, xge.js, tce.js); a de
       2014 é a sem "(2024)". No jogo, as chaves ganham o prefixo do pacote: `vrgr14_espiritos`, `xge14_sepultura`.
     - **Classe por classe (subclasses oficiais de 2014):** Bárbaro ✅ · Bardo ✅ · Clérigo ✅ · Druida ✅ ·
@@ -190,6 +204,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Código dividido em `src/` (sem versão nova: nada muda para o jogador). `ferramentas/montar.js` (src → index.html, também usado por
+  `construir.js` e `testes/sintaxe.js`, que agora aponta arquivo e linha), `ferramentas/dividir.js` (index.html antigo → src, confere ida e volta),
+  `index.html` no `.gitignore`, `grupo.sh` monta antes dos testes, geradores (`cpr/gera.py`, `cpr/inimigos.py`, `icones.py`) gravam em `src/`, `src/README.md`, `package.json`.
 
 - 2026-12-21 — Versão 2026.12.23-c: fundos da ficha cpr refeitos (`CP_FUNDOS`: grade padrão, chuva, cidade (SVG de skyline em data URI), circuito, crt, hex, liso; os antigos neon/corp/sangue caem na grade);
   PM: `act.cpPmTira` (registra valor negativo 'PM tirados').
