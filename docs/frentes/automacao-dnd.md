@@ -32,7 +32,8 @@ Achado geral: quase todos os recursos `sb_*`/`luzcura`/`deuses`/`sacerdote` só 
 Ira da Natureza (`act.iranat`, botão no `canal_p`), Discípulo da Vida e Curandeiro Abençoado (`doCast` soma 2+círculo; `MP.dnPend.cv` → `act.aplicadano`), Integridade do Corpo
 (`RES_USA.sb_int`), invocação na iniciativa (`invIni`), Assassinar (`rodada1`/`naoAgiu` em 060-altura + `vanAtk`; Furtivo +nível na 1ª rodada no DMGX),
 Técnica da Mão Aberta (`maoab` em `ecoClasseHTML`/`ecoClasse` + `act.maoab`; Empurrar não move o token sozinho). Testes em `montaria.py`.
-**Fila (da auditoria, nesta ordem):** manobras com salvaguarda do Mestre de Batalha (Derrubar/Empurrar/Ameaçador → `svPedir`),
-Mão do Dano/Toque do Médico (Misericórdia), Luz Curativa e Guerreiro dos Deuses (escolher quantos dados), Proteção Arcana absorvendo o dano
+**2026.12.23-j ✅:** manobras com salvaguarda do Mestre de Batalha: `MAN_SV` (derrubar, empurrar, ameacar, provocar, desarme; filtradas por `f.esc.manobras`),
+`o.mn`/`o.cdm` em `sitOpcoes`, chips `sitman` em `sitDesenha` (`act.sitman`), `svPedir` em `sitAplica` (Grande ou menor para derrubar/empurrar; empurrar não move sozinho).
+**Fila (da auditoria, nesta ordem):** Mão do Dano/Toque do Médico (Misericórdia), Luz Curativa e Guerreiro dos Deuses (escolher quantos dados), Proteção Arcana absorvendo o dano
 do próprio mago, Rajada do Perseguidor (amedrontado em área), Passos Feéricos da Arquifada (`RES_MAG['passo nebuloso']='sb_passo'`), Sacerdote da Guerra gastando o uso,
 Clarão Protetor Aprimorado, Forma Estrelada, Fúria do Selvagem/Vitalidade da Árvore, Companheiro Primitivo (token no modelo de `invMon`).

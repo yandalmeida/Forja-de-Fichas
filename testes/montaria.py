@@ -177,6 +177,13 @@ with sync_playwright() as p:
     ok('Mão Aberta: botão no painel do turno',E(P,"ecoClasseHTML(MP.toks.get('tA'),(v,n)=>v+',').includes('maoab')"))
     E(P,"act.maoab({dataset:{id:'tA',v:'der'}})");W(900);sv=E(P,"JSON.stringify([...MO.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados))")
     ok('Mão Aberta: Derrubar pede DES ou caído',('"at":"des"' in sv) and 'caido' in sv,sv[:300])
+    # Mestre de Batalha: manobra com salvaguarda junto com o dado de superioridade
+    E(P,"MO.m.forEach((o,k)=>{if(o.tipo==='sv')MO.m.delete(k)});const f=minhaFicha();f.sis='2024';f.classes=[{c:'guerreiro',n:3,sk:'mestre'}];f.esc={...(f.esc||{}),manobras:['derrubar','ameacar','precisao']};f.res={};save(f);const u=MP.toks.get('tU'),a=MP.toks.get('tA');u.x=a.x+70;u.y=a.y;u.tam=1");W(400)
+    mo=E(P,"(()=>{const x={nome:'Espada longa',base:'Espada longa',dado:'1d8',tipo:'cortante'},o=sitOpcoes(minhaFicha(),x,MP.toks.get('tA'),['tU'],()=>0).find(o=>o.id==='manobra');return o?JSON.stringify({mn:o.mn,cd:o.cdm}):''})()")
+    ok('Manobras: só as escolhidas que pedem salvaguarda aparecem',mo and json.loads(mo)['mn']==['derrubar','ameacar'],mo)
+    E(P,"(()=>{const x={nome:'Espada longa',base:'Espada longa',dado:'1d8',tipo:'cortante'},o=sitOpcoes(minhaFicha(),x,MP.toks.get('tA'),['tU'],()=>0).find(o=>o.id==='manobra');sitAplica({alvos:['tU'],sit:[o],sitSrc:'tA',expr:'1d8+3',tipo:'cortante',label:'Dano'},{manobra:{on:true,mn:'derrubar',g:[]}})})()");W(1500)
+    sv=E(P,"JSON.stringify([...MO.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados))")
+    ok('Manobra Derrubar: pede FOR ou caído com a CD da manobra',('"at":"for"' in sv) and 'caido' in sv and ('"cd":%d'%json.loads(mo)['cd']) in sv,sv[:300])
     # Maestria em Armas (2024) na mesa
     E(P,"const u=MP.toks.get('tU'),a=MP.toks.get('tA');u.x=a.x+70;u.y=a.y");W(300)
     E(P,"mstAplica({k:'lentidao',n:'Lentidão',mod:3,cd:13,tp:'cortante'},MP.toks.get('tA'),[MP.toks.get('tU')],['tU'])");W(1500)
