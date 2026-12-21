@@ -6710,7 +6710,7 @@ function norm(f){if(ehCpr(f))return cpNorm(f);seguro(f);fotoPosN(f);
 }
 for(const id in fichas){try{norm(fichas[id])}catch(e){}}
 /* minha ficha mudou em algo além de PV, espaços e usos (que já vão na hora): avisa a mesa para buscar */
-const FAV={k:{}};function fichaAvisa(id){if(!SES||!SBuser)return;const m=sesMembros.find(x=>x.user_id===SBuser.id),f=fichas[id];if(!m||m.ficha_id!==id||!f)return;if(m.privada){mpSend('fm',{u:SBuser.id});auraPub();return}const{pv,slots,pactUsed,res,conc,morte,tfAtiva,updatedAt,...x}=f,k=JSON.stringify(x),a=FAV.k[id];FAV.k[id]=k;if(a!==k)mpSend('fm',{u:SBuser.id})}
+const FAV={k:{}};function fichaAvisa(id){if(!SES||!SBuser)return;const m=sesMembros.find(x=>x.user_id===SBuser.id),f=fichas[id];if(!m||m.ficha_id!==id||!f)return;if(m.privada){mpSend('fm',{u:SBuser.id});auraPub();return}const{pv,pvPub,slots,pactUsed,res,conc,morte,tfAtiva,updatedAt,...x}=f,k=JSON.stringify(x),a=FAV.k[id];FAV.k[id]=k;if(a!==k)mpSend('fm',{u:SBuser.id})}
 let fmT=0;const fmP={};function fichaOuve(p){if(!p||!SES||p.u===(SBuser||{}).id)return;{const m=sesMembros.find(x=>x.user_id===p.u);if(m&&m.privada){if(!SES.souMestre)return;/* ficha privada não manda os PV pelo canal da mesa: o mestre busca só ela */clearTimeout(fmP[p.u]);fmP[p.u]=setTimeout(async()=>{const S=SES;try{const r=await SB.rpc('ficha_da_sessao',{p_sessao:S.id,p_user:p.u});if(!r||r.error||!r.data||SES!==S)return;const n=sesMembros.find(x=>x.user_id===p.u);if(n&&n.privada){n.ficha=r.data;delete mpFC[p.u];if(view==='sessao')renderSessao(true)}}catch(e){}},350);return}}clearTimeout(fmT);fmT=setTimeout(()=>{if(SES)sesPuxaMembros()},Math.max(250,3000-(Date.now()-sesTM))+Math.random()*400)}
 function push(id){
  if(!remote||!fichas[id]||id===RO_ID||fichas[id].dono!==ME)return;
