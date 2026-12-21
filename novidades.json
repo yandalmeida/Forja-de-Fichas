@@ -1,5 +1,18 @@
 [
  {
+  "v": "2026.12.22-s",
+  "data": "2026-12-20",
+  "titulo": "Mesa de Cyberpunk revisada",
+  "melhor": [
+   "PNJ guarda as lesões críticas que sofre: elas aparecem no painel, pesam nas rolagens (e tiram a esquiva quando é o caso) e saem no botão Tirar lesões."
+  ],
+  "corrigido": [
+   "Jogador com ficha privada agora pode esquivar de tiros de outros jogadores (antes o tiro era resolvido direto pelo DV).",
+   "Granadas, cápsulas e fogo de supressão não atingem nem revelam tokens escondidos ou de outro andar.",
+   "O botão de montar não aparece mais na mesa de Cyberpunk."
+  ]
+ },
+ {
   "v": "2026.12.22-r",
   "data": "2026-12-20",
   "titulo": "Corcel celestial, feérico ou infernal",

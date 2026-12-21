@@ -178,6 +178,13 @@ with sync_playwright() as p:
     E(P,"window.__r=Math.random;Math.random=()=>.99;act.ecoac(document.querySelector('[data-a=ecoac][data-v=estab]'));Math.random=window.__r");W(800)
     ok('estabilizar quem esta mortalmente ferido traz de volta a 1 PV',E(P,"minhaFicha().pv.atual")==1 and 'estabilizou' in P.locator('#toast').inner_text(),[E(P,"minhaFicha().pv.atual"),P.locator('#toast').inner_text()[:200]])
     # tiro em quem tem REF abaixo de 8 (decidido pelo DV, sem esquiva): a jogadora é avisada com a regra
+    # revisão da mesa: lesão do PNJ guardada; sem montaria; ficha que não se vê pede defesa; área sem oculto
+    NB="MP.toks.get('tB')";E(G,"mpDadosSalva(%s,{hp:30,max:30,crit:undefined})"%NB);W(400)
+    E(G,"cpDanoAtqTok(%s,3,'Agulha',{loc:'corpo',cr:true})"%NB);W(600)
+    ok('lesão crítica do PNJ fica guardada',len(E(G,"%s.dados.crit||[]"%NB))==1,E(G,"JSON.stringify(%s.dados)"%NB))
+    ok('sem botão de montar na mesa de Cyberpunk',E(G,"montPainel(MP.toks.get('tA'),true)")=='')
+    ok('ficha que o atacante não vê: pede a defesa ao jogador',E(G,"(()=>{const o=mpFicha;mpFicha=()=>({});try{const D=cpDefDe(MP.toks.get('tA'));return D===null}finally{mpFicha=o}})()"))
+    E(G,"mpDadosSalva(%s,{hp:30,max:30,crit:undefined})"%NB);W(400)
     E(G,"moSalva({id:'cpaAV1',tipo:'cpa',dados:{src:'tB',alvo:'tA',mb:'ana',u:'gm',de:'Booster',an:'Agulha',arma:{n:'Pistola',tp:'pistola',dano:'2d6'},cab:false,m:2,dv:13,cc:false,pede:false,tot:15,det:'',ts:Date.now(),res:{hit:true,def:13,dtx:'DV 13'}}})");W(1500)
     ok('tiro sem esquiva: a jogadora ve o aviso com a regra','REF 8' in P.locator('#toast').inner_text(),P.locator('#toast').inner_text()[:200])
     E(G,"(()=>{const I=iniObj();moSalva({...I,dados:{...I.dados,on:true,prep:false,vez:'ie-S-ana',r:1,tt:{...(I.dados.tt||{}),'ie-S-ana':(+((I.dados.tt||{})['ie-S-ana'])||0)+1}}})})()");P.wait_for_timeout(1500)
