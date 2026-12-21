@@ -75,7 +75,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-i** — "Inimigos do livro na mesa de Cyberpunk" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-j** — "Fogo automático, supressão, escopeta e explosivos" (20/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -136,8 +136,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     auraPub/tokAuras/concMinha/zonaVigia; `inimeu` e `dsfFicha0` com ramo cpr; painel do PNJ com `dados.ca/cab/ref/esq/mov`; config do combate filtrada.
     3) Etapa 3 em levas. Leva 1 ✅ (2026.12.22-i): `window.CPR_INI` (bloco `cpr_inimigos.js` gerado por `ferramentas/cpr/inimigos.py` a partir de `inimigos.json`;
     10 inimigos do livro, Oficial de Segurança com o −2 da armadura), chips no `mpTokModalHTML` (`act.cpInimigo`, `MP.tkIni`, `cpIniDados`), armas no token
-    (`dados.armas`, `#cpq-w`, `act.cpPnjRec`), penalidade de ferimento do PNJ (`cpPnjMod`). **Próximo: leva 2** (fogo automático, supressivo, escopeta,
-    explosivos/granadas em área), **leva 3** (cobertura, habilidades do Solo, estabilizar, efeitos das lesões críticas, PNJ na Oficina).
+    (`dados.armas`, `#cpq-w`, `act.cpPnjRec`), penalidade de ferimento do PNJ (`cpPnjMod`). Leva 2 ✅ (2026.12.22-j): `cpModos(a,tp)` (tags do catálogo/PNJ),
+    `#cpq-m`, `CP_DVA`/`cpDVA`, `cpArea`; `cpAtqVai` com modo auto (perícia `automatica`, PNJ `dados.aut`, 10 balas, `arma.amax`), sup (sem alvo, publica
+    quem testa Concentração), exp (DV 13, vários alvos a 6 m) e área (5×5 quadrados em volta do alvo); grupo `d.g` com um dano só em `cpDanoMesa`.
+    Falta: arremessar granada (DES + Atletismo, 25 m). **Próximo: leva 3** (cobertura, habilidades do Solo, estabilizar, efeitos das lesões críticas, PNJ na Oficina).
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. Depois da mesa: netrunning e veículos.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
@@ -163,6 +165,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-20 — Versão 2026.12.22-j: modos de disparo no Cyberpunk (fogo automático, supressão, cápsula expansiva, explosivos em área).
 
 - 2026-12-20 — Versão 2026.12.22-i: inimigos prontos do livro na mesa de Cyberpunk, armas guardadas no PNJ, penalidade de ferimento do PNJ, etiqueta "ligado" legível.
 

@@ -10,7 +10,7 @@ for x in L:
     p=ARM.get(x['k'],0);at={**x['at']}
     for a in('ref','des','mov'):at[a]=at[a]-p
     arm=[{'n':w['n'],'tp':TP[w['tipo']],'dano':w['dano'],'base':w['base']-p,'cdt':w.get('cdt') or 1,**({'cap':w['mun'],'mun':w['mun']} if w.get('mun') else {}),**({'tags':w['tags']} if w.get('tags') else {})} for w in x['armas']]
-    out.append({'k':x['k'],'n':x['n'],'nivel':x['nivel'],'pv':x['pv'],'pb':x['pb'],'at':at,'esq':(x['per'].get('evasao') or 0)-p,'armas':arm,'cyber':x.get('cyber',[]),'equip':x.get('equip',[]),'nota':x.get('nota','')})
+    out.append({'k':x['k'],'n':x['n'],'nivel':x['nivel'],'pv':x['pv'],'pb':x['pb'],'at':at,'esq':(x['per'].get('evasao') or 0)-p,**({'aut':x['per']['fogo_automatico']-p} if x['per'].get('fogo_automatico') else {}),'armas':arm,'cyber':x.get('cyber',[]),'equip':x.get('equip',[]),'nota':x.get('nota','')})
 blk='<script>/* cpr_inimigos.js */\n/* Inimigos prontos do livro básico de Cyberpunk RED (números do livro; notas próprias). Gerado por ferramentas/cpr/inimigos.py. */\nwindow.CPR_INI='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n</script>\n'
 p=os.path.join(R,'index.html');h=open(p,encoding='utf8').read()
 if '<script>/* cpr_inimigos.js */' in h:h=re.sub(r'<script>/\* cpr_inimigos\.js \*/.*?</script>\n',lambda m:blk,h,count=1,flags=re.S)
