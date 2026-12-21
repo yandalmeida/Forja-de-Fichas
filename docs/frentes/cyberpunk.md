@@ -1,6 +1,6 @@
 # Frente: Cyberpunk RED (ficha, criação, Oficina, importar, mesa e combate)
 
-Em andamento: conta 2 (branch claude/cpr-etapa3), 21/12/2026 18:50
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
 roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
@@ -78,3 +78,9 @@ munição, acessórios, moda 10 estilos × 9 peças, drogas de rua, serviços, m
 Loja na aba Equipamento: `055-mercado-noturno.js` (`CMK` cesta, `cmkItens`, `cmkHTML` com as classes `.lj-*` da loja do D&D, `act.cmkAbre/cmkAdd/cmkQ/cmkOk`): desconta `f.cp.eb`
 ou leva grátis; arma → `armas`, armadura → `armad` (corpo/cabeça; bodyweight nos dois), cyberware → `cyber` com Humanidade rolada (`cmkHum`), granada → `gran`, resto → texto `equip`.
 Falta do livro: programas de netrunning e veículos. Depois da mesa: netrunning e veículos.
+
+**Próximo (pausado em 21/12, nada começado no código):** netrunning em duas levas. Leva B, na ficha: catálogo `CPR.PROGS` (programas do livro com ATK/DEF/REZ,
+Black ICE com PER/SPD e 2 espaços), `CPR.HW` (hardware) e `CPR.DEMONIOS` num `ferramentas/cpr/net.py` lido pelo `gera.py`; `f.cp.deck={q,progs:[{k,rez,on}],hw:[k]}`
+(espaços 5/7/9, +1 com bodyweight ou Cyberdeck no braço), cartão Cyberdeck na aba Papel do netrunner, boosters somando nas Habilidades de Interface,
+programas e hardware no Mercado Noturno. Leva C, na mesa: arquitetura da NET montada pelo mestre (andares, senhas, arquivos, nós, Black ICE, demônios).
+Depois: veículos. Dados do livro: páginas 197-214 (`core.txt` linhas ~10740-11760) e hardware na 368.
