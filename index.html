@@ -6842,12 +6842,16 @@ const sOk=x=>!(x.sintReq&&!x.sint);
 const escTot=x=>escBase(x)+(sOk(x)?+x.bonus||0:0);
 function migDef(f){
  f.armas=f.armas||[];f.armas.forEach(a=>{if(a.ativa===undefined)a.ativa=true});
- if(f.defesa)return;f.defesa=[];f.defArm='';f.defEsc='';
+ if(f.defesa){defItens(f);return}f.defesa=[];f.defArm='';f.defEsc='';
  if(f.armadura&&f.armadura!=='nenhuma'&&ARM[f.armadura]){const id=uid();f.defesa.push({id,t:'armadura',k:f.armadura,n:ARM[f.armadura][0],bonus:0,kg:ARMKG[f.armadura]||0});f.defArm=id}
  if(f.escudo){const id=uid();f.defesa.push({id,t:'escudo',n:'Escudo',base:2,bonus:0,kg:3});f.defEsc=id}
- (f.itens||[]).slice().forEach(x=>{const d=TL.I[x.k]||{},e=x.fx||d.fx;if(!e||!+e.ca||!x.eq)return;
+ defItens(f);
+}
+/* escudo ou armadura mágica no inventário vira (ou melhora) o da defesa: "Escudo +1" = escudo de +2 com +1 */
+function defItens(f){(f.itens||[]).slice().forEach(x=>{const d=TL.I[x.k]||{},e=x.fx||d.fx;if(!e||!+e.ca||!x.eq)return;
   const nm=String(x.n||d.n||''),hb=!!(x.k&&x.k.startsWith('hb_'));
   const ehEsc=ESC_I.test(x.k)||(hb&&/escudo/i.test(nm)),ehArm=!ehEsc&&(ARM_I.test(x.k)||(hb&&/armadura|cota|couro|placa|brunea|gib[aã]o|camis[aã]o|meia/i.test(nm)));
+  if(ehEsc&&!f.defesa.find(y=>y.id===f.defEsc)){const id=uid();f.defesa.push({id,t:'escudo',n:'Escudo',base:2,bonus:0,kg:3});f.defEsc=id;f.escudo=true}
   const alvo=ehEsc?f.defesa.find(y=>y.id===f.defEsc):ehArm?f.defesa.find(y=>y.id===f.defArm):null;if(!alvo)return;
   alvo.bonus=(+alvo.bonus||0)+(+e.ca);alvo.n=ARM_I.test(x.k)?alvo.n+' +'+e.ca:nm;const rest={...e};delete rest.ca;if(Object.keys(rest).length)alvo.fx=rest;
   if(d.sint){alvo.sintReq=true;alvo.sint=!!x.sint}const ob=x.obs||(hb?d.r:'')||'';if(ob)alvo.obs=ob;f.itens.splice(f.itens.indexOf(x),1)});
@@ -13497,7 +13501,7 @@ function cpGastaAtq(src,cdt){if(!ecoLig(src))return true;const e=ecoDe(src);if((
 function cpAtqMostra(o){if(!o)return;const d=o.dados,R_=d.res;
  show({label:'Ataque em '+d.an+(d.cab?' (cabeça)':''),total:d.tot,det:d.det+(R_?`<div class="cpres${R_.hit?' hit':''}"><span>${esc(R_.dtx)}</span><b>${R_.hit?'acertou!':'errou'}</b></div>`+(R_.hit&&d.arma.dano?`<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`:''):`<div class="cpres esp"><span>${esc(d.an)} vai ${d.cc?'rolar a Evasão':'decidir se esquiva'}. Espere a resposta.</span></div>`),mudo:true,fica:true})}
 /* defensor: o jogador escolhe; quem é dono de um PNJ rola na hora */
-function cpDefPrompt(o){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);if(!D)return;if($('#modalroot').innerHTML&&!$('#cpdefm'))return;MP.cpDef=o.id;
+function cpDefPrompt(o){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);if(!D)return;if($('#modalroot').innerHTML&&!$('#cpdefm')){if(!dFeito().has('cpesp-'+o.id)){dFeitoAdd('cpesp-'+o.id);show({label:'⚠ '+d.de+' atacou você',total:'Defender',det:'Feche esta janela para escolher a defesa. Em '+Math.round(CP_DEF_MS/1000)+' s o site rola por você.',mudo:true,fica:true})}return}MP.cpDef=o.id;
  modal(`<div id="cpdefm"><h3>⚠ ${esc(d.de)} atacou ${esc(d.an)}</h3>
  <div class="cpdefh"><div class="cpdefa"><small>Ataque</small><b>${d.tot}</b></div><div class="cpdefi"><b>${esc(d.arma.n)}</b><span>${d.cc?'Corpo a corpo':d.m+' m'}${d.cab?' · mirando na <b>cabeça</b>':''}</span></div></div>
  ${d.cc?`<p class="cpdeft">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1" style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
@@ -13510,7 +13514,10 @@ async function cpDefGrava(o,esq,auto){const d=o.dados,t=MP.toks.get(d.alvo),D=t&
 /* o atacante resolve; o mestre também resolve pedidos antigos de quem saiu */
 function cpCombProcessa(){if(!SES||!sesCpr(SES)||MO.off)return;const me=SBuser.id,M=SES.souMestre,fe=dFeito(),agora=Date.now();
  if(MP.cpDef&&$('#cpdefm')){const o=MO.m.get(MP.cpDef);if(!o||o.dados.res||cpDefs(o.id).length){MP.cpDef=null;closeModal()}}
- cpAtqs().forEach(o=>{const d=o.dados;if(d.res)return;const t=MP.toks.get(d.alvo);
+ cpAtqs().forEach(o=>{const d=o.dados,t0=MP.toks.get(d.alvo);
+  /* tiro em quem tem REF abaixo de 8: o livro não deixa esquivar; avisa o jogador em vez de ficar em silêncio */
+  if(d.res&&!d.pede&&!d.cc&&t0&&t0.membro===me&&!fe.has('cpav-'+o.id)&&Date.now()-d.ts<60000){dFeitoAdd('cpav-'+o.id);const D=cpDefDe(t0);show({label:'⚠ '+d.de+' atirou em você',total:d.res.hit?'acertou':'errou',det:esc('Tiro de '+d.arma.n+' a '+d.m+' m: '+d.tot+' contra o DV '+d.dv+' da distância. '+(D&&D.semEsq?'Sem a perna, você não pode esquivar.':'Esquivar de tiros exige REF 8 ou mais'+(D?' (o seu é '+D.ref+')':'')+'; corpo a corpo você sempre rola Evasão.')),mudo:true,fica:true})}
+  if(d.res)return;const t=t0;
   const meu=t&&(t.membro===me||(!t.membro&&(M||t.dono===me)));
   const meu2=meu&&(t.membro||!t.dono||t.dono===me);
   if(meu2&&!cpDefs(o.id).length&&!fe.has('cpdef-'+o.id)){if(t.membro===me){if(MP.cpDef&&!$('#cpdefm'))MP.cpDef=null;if(!MP.cpDef)cpDefPrompt(o)}else{dFeitoAdd('cpdef-'+o.id);const D=cpDefDe(t);cpDefGrava(o,d.cc||(D&&D.base!=null&&D.base+5.5>d.dv));return}}

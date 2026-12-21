@@ -177,6 +177,9 @@ with sync_playwright() as p:
     ok('painel do turno oferece Estabilizar','Estabilizar' in E(P,"(document.querySelector('.ecob')||{textContent:''}).textContent"))
     E(P,"window.__r=Math.random;Math.random=()=>.99;act.ecoac(document.querySelector('[data-a=ecoac][data-v=estab]'));Math.random=window.__r");W(800)
     ok('estabilizar quem esta mortalmente ferido traz de volta a 1 PV',E(P,"minhaFicha().pv.atual")==1 and 'estabilizou' in P.locator('#toast').inner_text(),[E(P,"minhaFicha().pv.atual"),P.locator('#toast').inner_text()[:200]])
+    # tiro em quem tem REF abaixo de 8 (decidido pelo DV, sem esquiva): a jogadora é avisada com a regra
+    E(G,"moSalva({id:'cpaAV1',tipo:'cpa',dados:{src:'tB',alvo:'tA',mb:'ana',u:'gm',de:'Booster',an:'Agulha',arma:{n:'Pistola',tp:'pistola',dano:'2d6'},cab:false,m:2,dv:13,cc:false,pede:false,tot:15,det:'',ts:Date.now(),res:{hit:true,def:13,dtx:'DV 13'}}})");W(1500)
+    ok('tiro sem esquiva: a jogadora ve o aviso com a regra','REF 8' in P.locator('#toast').inner_text(),P.locator('#toast').inner_text()[:200])
     E(G,"(()=>{const I=iniObj();moSalva({...I,dados:{...I.dados,on:true,prep:false,vez:'ie-S-ana',r:1,tt:{...(I.dados.tt||{}),'ie-S-ana':(+((I.dados.tt||{})['ie-S-ana'])||0)+1}}})})()");P.wait_for_timeout(1500)
     E(P,"closeModal();MP.iniAb=true;iniRender()");P.wait_for_timeout(300);tv=E(P,"(document.querySelector('.ecob')||{textContent:''}).textContent")
     P.screenshot(path=os.path.join(SAIDA,'cpr_turno.png'))
