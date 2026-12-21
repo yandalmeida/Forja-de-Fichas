@@ -12834,7 +12834,7 @@ function pdfEntende(D){if(!Object.keys(D.c).length)piMolde(D)||piBloco(D);const 
  const nt=new Map();Object.keys(C).forEach(k=>{if(us.has(k)||k==='race'&&O.especie&&0||/^(size|tamanho)$/.test(k)&&/^(m[eé]dio|medium|pequeno|small)$/i.test(C[k].v)||/^(charactername|classlevel|race|especie)\d$/.test(k)||/^(st|checkbox|slots|total|hd|hit|eqw|eqq|image|characterimage|encumb|lift|push|weightc)/.test(k)&&C[k].v.length<40||/^[+-]?[\d\s.,/]*$/.test(C[k].v)&&!/^(age|height|weight|idade|altura|peso)$/.test(k)||C[k].v.length<2)return;const b=k.replace(/\d+$/,''),n=ND[b]||ND[k]||({featurestraits:'Características e traços'})[b]||C[k].n.replace(/([a-z])([A-Z])/g,'$1 $2');nt.set(n,(nt.has(n)?nt.get(n)+'\n':'')+C[k].v)});
  if(!campos){const x=piLinhas(D.t).map(g=>g.s).join('\n');if(x)nt.set('Texto do PDF',x.slice(0,9000))}
  if(!O.especie&&O.espTx&&D.bloco)nt.set('Espécie no PDF',O.espTx);O.notas=[...nt].map(([t,x])=>({t:t.slice(0,60),x:x.slice(0,9000)}));O.dv=dv;
- O.lido=[O.nome,O.classes.length,O.especie,O.bg,O.semAt===6?'':1,O.ca,O.pvMax].filter(Boolean).length;return O}
+ O.lido=[O.nome,O.classes.length,O.especie,O.bg,O.semAt===6?'':1,O.ca,O.pvMax].filter(Boolean).length;/* pacote já contado ("Flechas (20)" com 20) não multiplica de novo */O.itens.forEach(x=>{const m=String(x.n||'').match(/\((\d+)\)\s*$/);if(m&&+m[1]===+x.q)x.q=1});return O}
 
 /* ---- conferir ---- */
 async function pdfAbre(arq){PI.R=null;if(!PI.css){PI.css=1;const s=document.createElement('style');s.textContent=PI_CSS;document.head.appendChild(s)}modal(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
@@ -13687,7 +13687,7 @@ function cwLinhas(){const P=cwPac();if(cw.metodo!=='pacote'&&P)return Object.key
  return['rua','casa',...CPR.PER.filter(p=>!['idioma','esp_local'].includes(p[0])).map(p=>p[0])].map(cwLinha)}
 const cwMin=l=>cw.metodo==='pacote'?(l[4]?2:0):2;
 function cwPerIni(){cw.per={};const P=cwPac();if(cw.metodo==='rato'&&P){Object.assign(cw.per,P.per);return}cwLinhas().forEach(l=>{const m=cwMin(l);if(m)cw.per[l[0]]=m})}
-function cwGasto(){/* pacote já contado ("Flechas (20)" com 20) não multiplica de novo */O.itens.forEach(x=>{const m=String(x.n||'').match(/\((\d+)\)\s*$/);if(m&&+m[1]===+x.q)x.q=1});return Object.entries(cw.per).reduce((s,[k,v])=>{const l=cwLinha(k);return s+(+v||0)*(l&&l[3]?2:1)},0)}
+function cwGasto(){return Object.entries(cw.per).reduce((s,[k,v])=>{const l=cwLinha(k);return s+(+v||0)*(l&&l[3]?2:1)},0)}
 function cwCusto(){return cwCustoDe(cw)}
 const cwVerba=(d=cw)=>(d||cw).metodo==='pacote'?CPR.REGRAS.ebPacote:CPR.REGRAS.ebExtra;
 /* itens do pacote do papel (Ratos de Rua e Edgerunners), com as escolhas feitas */
