@@ -1,5 +1,15 @@
 [
  {
+  "v": "2026.12.22-v",
+  "data": "2026-12-20",
+  "titulo": "Maestria em Armas na mesa",
+  "novo": [
+   "Maestria em Armas (2024) funciona na mesa depois do ataque: Derrubar pede Constituição (ou cai), Empurrão afasta 3 m, Lentidão tira 3 m do deslocamento, Enfraquecer dá desvantagem no próximo ataque do alvo, Afligir dá a você vantagem no próximo ataque contra ele e Raspão causa o modificador mesmo errando.",
+   "Painel do turno: Mira Firme (ladino 3º) e Defesa Paciente / Passo do Vento (monge 2º), que gastam o ponto e aplicam Esquivar, Desengajar ou Disparada.",
+   "Feitiçaria Inata (feiticeiro 2024): botão Ativar dá +1 na CD e vantagem nos ataques das magias de feiticeiro (desliga no botão ou no descanso longo)."
+  ]
+ },
+ {
   "v": "2026.12.22-u",
   "data": "2026-12-20",
   "titulo": "Bárbaro, guerreiro, monge e recuperação de espaços",
