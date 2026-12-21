@@ -52,7 +52,11 @@ async function invCria(f,lv,k,forma,nome){const eu=aoeMeuTok(),D=INV_MAG[k];if(!
  const velho=[...MP.toks.values()].find(t=>t.dados&&t.dados.invSrc===eu.id&&t.dados.invMag===mag&&mpPode(t));
  if(velho){const q={x,y,tam};mpSnap(q);velho.x=q.x;velho.y=q.y;movGrava(velho);await mpDadosSalva(velho,dd)}
  else if(!await mpNovoTok({dono:SBuser.id,nome:m.nome+' de '+(f.nome||'?'),cor:'#7c5cbf',img:tkaMon(m),tam,x,y,dados:{...dd,and:andDe(eu)||undefined}}))return;
+ invIni(eu,mag);
  sesAvisoTxt('✨ '+m.nome+' surgiu ao seu lado: CA '+m.ca+', '+m.pv+' PV, '+m.desl+'. '+m.ac.map(a=>a.n+' +'+a.atk+' ('+a.dano+' '+a.td.toLowerCase()+')').join('; ')+'.')}
+/* em combate, o espírito entra na iniciativa logo depois de quem conjurou (mesmo valor, desempate um pouco menor) */
+function invIni(eu,mag){if(!iniLigada())return;const t=[...MP.toks.values()].find(x=>x.dados&&x.dados.invSrc===eu.id&&x.dados.invMag===mag);if(!t)return;const E_=iniEnts();if(E_.some(e=>entTem(e,t)))return;
+ const meu=E_.find(e=>e.dados.u===SBuser.id||e.dados.tok===eu.id);if(!meu)return;moSalva({id:'ie-'+SES.id+'-'+t.id,tipo:'ie',dono:SBuser.id,dados:{n:nomeVisto(t),v:+meu.dados.v||0,d:(+meu.dados.d||0)-.5,tok:t.id}})}
 /* some quando a concentração acaba ou quando chega a 0 PV (chamado por concMinha) */
 function invVigia(mt,f){if(!mt||!f||!MP.toks)return;const fora=[...MP.toks.values()].filter(t=>{const d=t.dados||{};return d.invSrc===mt.id&&d.invMag&&mpPode(t)&&Date.now()-(+d.ts||0)>3000&&((f.conc||'')!==d.invMag||(+d.hp||0)<=0)});
  if(fora.length){tokApagar(fora.map(t=>t.id));sesAvisoTxt('✨ '+fora.map(t=>nomeVisto(t)).join(', ')+' desapareceu'+(fora.length>1?'ram':'')+'.')}}
