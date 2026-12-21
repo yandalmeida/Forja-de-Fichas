@@ -14,3 +14,14 @@ guerreiro, monge, ladino, bardo, feiticeiro, patrulheiro, bruxo, mago; Maestria 
 - Vínculo Vital: `MP.dnPend.nv` (círculo da magia de cura, em `doCast`); `act.aplicadano` chama `vinculoVital` (20-mesa/050): corcel de 2024
   (`dados.corTipo`, `corcelDe` = ficha do alvo) a até 1,5 m recupera o mesmo.
 - Testes em `testes/montaria.py`.
+
+**2026.12.23-g — invocações (pedido: "invocar criaturas"):** `src/app/20-mesa/150-invocacoes.js`. `INV_MAG` (9 magias de 2024, fichas dos textos próprios
+de `magtxt.js`; `INV_EN` para nomes em inglês; `invChave`), `invMon` (ficha no formato de `srdmon.js` em `dados.mon`: CA/PV/dano escalam com o círculo, ataque com
+`spStats().atk` de quem conjurou, "Ataques Múltiplos" = metade do círculo), `invFormaHTML` + `act.invforma` (escolha da forma), `invCria` (token ao lado; conjurar
+de novo troca o espírito), `invVigia` em `concMinha` (some sem a concentração ou com 0 PV). Gancho em `doCast` junto do `corcelCria`. Testes em `montaria.py`.
+Ainda não: pôr o espírito na iniciativa logo depois de quem conjurou (hoje é pelo botão "Pôr na iniciativa"); Toque Curativo/Grito Pavoroso (1/dia) só em texto;
+Invocar Dragão (SRD) e Animar Objetos.
+
+**Lacunas que sobraram nas magias com duração (levantamento de 21/12):** quase todas as de combate já têm efeito (`EF_MAG`, `MAG_OP`, `ZON`, `DMGX`).
+Sem automação: Orientação, Escuridão (zona de visão), Piscar, Passo Distante, Aljava Veloz, Círculo de Poder, Muralha de Força/Pedra, Animar Objetos.
+Subclasses: ainda não auditadas na mesa (próximo passo da frente).

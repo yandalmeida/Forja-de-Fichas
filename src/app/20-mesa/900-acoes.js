@@ -357,5 +357,6 @@ Object.assign(act,{
   const ok=()=>show({label:'Convite copiado',total:'✓',det:'Mande para a mesa. O código é '+SES.id+'.'});
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>modal(`<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`));
   else modal(`<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
- sestopo(){MP.topoAb=!MP.topoAb;renderSessao()}
+ sestopo(){MP.topoAb=!MP.topoAb;renderSessao()},
+ invforma(b){closeModal();const f=SES&&minhaFicha()||F();if(f)invCria(f,+b.dataset.l,b.dataset.k,b.dataset.v,b.dataset.n)}
 });
