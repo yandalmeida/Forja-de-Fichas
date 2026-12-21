@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-t** — "Clérigo e druida na mesa" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-u** — "Bárbaro, guerreiro, monge e recuperação de espaços" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -175,6 +175,11 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-u: Fúria com `liga:'furia'`, `descuid` no DMGX; `RES_USA` (botão de dado que gasta e aplica: `folego` cura, `incans` temp);
+  `act.atordoar` (foco/ki, svPedir CON); `recDe`/`act.recupera/recuperaOk` (recup, Recuperação Natural, astucia). Auditoria das 12 classes por agente: próximas lacunas =
+  Maestria em Armas na mesa, Inspiração de Bardo para aliado, Metamagia + Fonte de Magia, Marca do Caçador presa ao alvo + Inimigo Favorito no RES_MAG,
+  Golpe Ardiloso/Mira Firme, Intervenção Divina, Feitiçaria Inata, Defesa Paciente/Passo do Vento, Crítico Brutal, Sentido Divino.
 
 - 2026-12-21 — Versão 2026.12.22-t: rodada de automação de classes do D&D (pedido do dono: uma classe por rodada). Clérigo: `act.centelha/centelhaV/expulsar`
   (botões no recurso `canal_c`). Druida: `formaentrar` gasta `res.forma`, CA da fera em `calc`, `formaTok` (via `tfToken`), PV da fera de 2014 em `danoNaFicha`/`mpInfo`.
