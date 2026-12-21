@@ -58,6 +58,16 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   "Cyberpunk", PDF de 27 MB: o conector só lê até a página ~79 e não baixa arquivos acima de 10 MB) e o kit
   "Edgerunners Mission Kit" (lesões críticas, limiares de ferimento). Termos da ficha preenchível em português.
 
+## Preferências do dono (como ele gosta de trabalhar)
+
+- Dividir o trabalho em etapas ("levas") e, quando fizer sentido, usar agentes com funções separadas (design, verificador de código,
+  quem corrige, quem procura melhorias). Economizar tokens sem perder qualidade: o objetivo é efetividade.
+- Testes: rodar localmente só os da área mexida; o GitHub roda a suíte inteira.
+- Ele autorizou seguir direto, sem pedir confirmação a cada passo, e publicar no `main` quando os testes passarem.
+  Mudanças no banco continuam precisando do ok dele.
+- Textos de regras sempre em português e com palavras próprias (nunca copiar livros).
+- Ao terminar cada pedido: mostrar o resultado (capturas de tela quando é visual) e propor os próximos passos.
+
 ## Como trabalhar
 
 1. Crie um branch `claude/<assunto-curto>` a partir do `main`.
@@ -147,6 +157,11 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     **Falta da etapa 3:** cobertura (PV da cobertura), arremessar granada (DES + Atletismo, 25 m), PNJ próprio na Oficina. Depois: netrunning e veículos.
     Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
     com preços. Depois da mesa: netrunning e veículos.
+  - **Automação das classes de D&D na mesa** (pente fino pedido pelo dono, 21/12): feito em 2026.12.22-o a -x (paladino, clérigo, druida, bárbaro,
+    guerreiro, monge, ladino, bardo, feiticeiro, patrulheiro, bruxo, mago; Maestria em Armas). Falta: Crítico Brutal (2014), Sentido Divino,
+    Vínculo Vital do corcel; depois **subclasses e magias mais usadas** (invocar criaturas, buffs/debuffs com duração, controle de área).
+  - **Repaginada da ficha** (2026.12.23-a/-b): barra lateral, cartões que recolhem, dicas, características em resumo, filtros de magias.
+    Ideias seguintes, se o dono pedir: Inventário e Personagem no mesmo estilo; a mesma barra no painel rápido da mesa.
   - **Conferir o conteúdo de 2014** e separar das versões de 2024. **Fonte de referência: https://dnd5e.wikidot.com**
     (páginas `classe:subclasse`, ex. `bard:spirits`, `cleric:grave`; espécies em `lineage:nome`). Método: ler a
     página, comparar com a entrada no `index.html` (níveis, números, alcances, ação, usos, recarga, magias do
