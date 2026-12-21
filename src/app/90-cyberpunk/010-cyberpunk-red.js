@@ -2,7 +2,7 @@
    Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js).
    f.cp: {at:{int..emp}, papel, hab, per:{chave:nível}, perE:[{k,d,nv}] (idioma, especialista local e afins),
           armas:[{n,k,dano,mun,cap,cdt,per,nt}], armad:{cabeca:{k,n,pb,pbAt},corpo:{...}}, cyber:[{n,parte,hum,custo,nt}],
-          crit:[{n,tx}], sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
+          crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRAN), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
           med:{cir,farm,crio,drogas:[]} (Medtech), papelNt, fontes:['core','cemk'?], lista:[{n,t,nt}] (equipe, veículos, contatos…), pmLog:[{d,v,m}], apar:{apelido,jogador,idade,altura,peso,olhos,cabelo,pele,desc}, equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
 const CP_AT=['int','ref','des','tec','cool','fvo','sor','mov','tco','emp'];
 const CP_MULTI=new Set(['idioma','esp_local','ciencia','artes_marciais','instrumento']);
@@ -27,6 +27,7 @@ function cpNorm(f){seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp
  c.lista=cpA(c.lista).slice(0,60).map(y=>({n:cpS(y.n),t:cpS(y.t),nt:cpS(y.nt)}));c.pmLog=cpA(c.pmLog).slice(-200).map(y=>({d:cpS(y.d),v:cpN(y.v,-99999,99999),m:cpS(y.m)}));
  c.apar=cpO(c.apar);CP_APAR.forEach(([k])=>c.apar[k]=cpS(c.apar[k]));c.apar.desc=c.apar.desc==null?'':String(c.apar.desc).slice(0,4000);
  c.crit=cpA(c.crit).map(x=>({n:cpS(x.n),tx:cpS(x.tx)}));
+ c.gran=cpO(c.gran);for(const k of Object.keys(c.gran)){if(!/^[a-z]{2,6}$/.test(k))delete c.gran[k];else c.gran[k]=cpN(c.gran[k],0,99)}
  ['vicios','vida','casa'].forEach(k=>c[k]=cpS(c[k]));['notas','equip'].forEach(k=>c[k]=c[k]==null?'':String(c[k]).slice(0,4000));c.eb=cpN(c.eb,-9999999,99999999);c.rep=cpN(c.rep,0,10);c.pm=cpN(c.pm,0,99999);
  c.humOutro=cpN(c.humOutro,-999,999);c.sorUsada=cpN(c.sorUsada,0,20);c.morteN=cpN(c.morteN,0,30);c.morto=!!c.morto;c.morteVez=String(c.morteVez||'').slice(0,80);c.fluxo=cpO(c.fluxo);for(const k in c.fluxo)c.fluxo[k]=cpS(c.fluxo[k]);
  f.pv=cpO(f.pv);const pv=cpCalc(f).pv;f.pv.atual=f.pv.atual===undefined||f.pv.atual===''||!Number.isFinite(+f.pv.atual)?pv:cpN(f.pv.atual,-99,pv);f.pv.temp=0;if(+f.pv.atual>=1)c.morteN=0;return f}
@@ -174,6 +175,7 @@ function cpCombateHTML(f,c,H,sel){const x=f.cp,mx=c.pv,pv=+f.pv.atual,pct=Math.m
  <div class="card cpbox"><h3>Turno</h3><div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpIni','⚡ Iniciativa (REF '+c.at.ref+(cpIniBonus(f)?' +2 Kerenzikov':'')+')','','btn pri')}${cpBtn('cpRola','Evasão ('+base('evasao')+')','data-k="evasao"','btn')}${f.cp.papel&&CPR.PAPEIS[f.cp.papel]?cpBtn('cpRola',esc(CPR.PAPEIS[f.cp.papel].hab)+' ('+x.hab+')','data-k="@hab"','btn'):''}</div>
   <p class="mute" style="margin:0;font-size:13px">MOV ${c.at.mov}: anda até ${c.at.mov*2} m por turno (corre o dobro com a Ação de Correr).${c.at.ref>=8?' Com REF 8 ou mais, pode esquivar de tiros com Evasão.':''}</p></div>
  <div class="card cpbox"><h3>Ataques</h3>${x.armas.map(ataque).join('')||'<p class="mute" style="margin:0">Nenhuma arma. Adicione na aba Equipamento.</p>'}${ataque(briga,-1).replace(/data-a="cpDano" data-i="-1"/,'data-a="cpDanoBriga"')}</div>
+ ${cpGranHTML(f)}
  <div class="card cpbox"><h3>Lesões críticas e vícios</h3>${H.crit||'<p class="mute" style="margin:0">Nenhuma lesão crítica.</p>'}${sel('cpCritSel','Lesão crítica',`<option value="">Lesão crítica…</option><optgroup label="Corpo">${C.CRIT.corpo.map((l,i)=>`<option value="corpo.${i}">${esc(l[0])}</option>`).join('')}</optgroup><optgroup label="Cabeça">${C.CRIT.cabeca.map((l,i)=>`<option value="cabeca.${i}">${esc(l[0])}</option>`).join('')}</optgroup>`,cpBtn('cpAdd','+ Lesão','data-t="crit"'))}<div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpCritRola','🎲 Lesão no corpo','data-k="corpo"','btn sm ghost')}${cpBtn('cpCritRola','🎲 Lesão na cabeça','data-k="cabeca"','btn sm ghost')}</div><label class="cpfx"><span>Vícios</span>${cpIn('vicios',x.vicios,{lab:'Vícios'})}</label></div>
  </div></div>`}
 /* perícias: os grupos são divididos em 3 colunas de altura parecida (o maior grupo vai para a coluna mais curta) */

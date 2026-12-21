@@ -5,7 +5,7 @@
 const CP_FAIXA=[6,12,25,50,100,200,400,800];
 const CP_DVT={pistola:['Pistola',[13,15,20,25,30,30,0,0]],smg:['Submetralhadora',[15,13,15,20,25,25,30,0]],escopeta:['Espingarda',[13,15,20,25,30,35,0,0]],
  rifle:['Rifle de assalto',[17,16,15,13,15,20,25,30]],sniper:['Rifle de precisão',[30,25,25,20,15,16,17,20]],arco:['Arco ou besta',[15,13,15,17,20,22,0,0]],
- granada:['Lança-granadas',[16,15,15,17,20,22,25,0]],missil:['Lança-mísseis',[17,16,15,15,20,20,25,30]]};
+ granada:['Lança-granadas',[16,15,15,17,20,22,25,0]],arremesso:['Granada arremessada',[16,15,15,0,0,0,0,0]],missil:['Lança-mísseis',[17,16,15,15,20,20,25,30]]};
 const CP_CC={branca:['Arma branca (metade do PB)',1],briga:['Briga ou soco',0],marcial:['Artes marciais (metade do PB)',1]};
 const CP_DEF_MS=25000;
 /* fogo automático: tabela própria de DV (0-6, 7-12, 13-25, 26-50, 51-100 m) */
@@ -15,18 +15,18 @@ const cpDVA=(tp,m)=>{const i=[6,12,25,50,100].findIndex(x=>m<=x);return i<0?0:(C
 function cpModos(a,tp){const tg=String(a.tags||'')+' '+String(a.obs||'')+' '+(((window.CPR&&CPR.ARMAS.find(y=>y[0]===a.k))||[])[9]||''),M=[];
  const am=tg.match(/autom[aá]tic[oa]\s*\((\d)\)/i);if(am&&CP_DVA[tp])M.push(['auto','Fogo automático (10 balas, até ×'+am[1]+')',+am[1]]);
  if(/supress/i.test(tg)&&CP_DVA[tp])M.push(['sup','Fogo de supressão (10 balas)',0]);if(tp==='escopeta')M.push(['exp','Cápsula expansiva (DV 13, 3d6 em todos a 6 m)',0]);return M}
-const cpArea=tp=>tp==='granada'||tp==='missil';
+const cpArea=tp=>tp==='granada'||tp==='missil'||tp==='arremesso';
 /* tipo da arma para a tabela: pelo catálogo, depois pelo nome, depois pela perícia */
 const CP_TIPO_K={pistola_m:'pistola',pistola_p:'pistola',pistola_mp:'pistola',smg:'smg',smg_p:'smg',escopeta:'escopeta',fuzil_assalto:'rifle',fuzil_precisao:'sniper',arco:'arco',lanca_granadas:'granada',lanca_foguetes:'missil',
  yukimura:'pistola',unity:'pistola',lexington:'pistola',omaha:'pistola',burya:'pistola',shingen:'smg',masamune:'rifle',carnage:'escopeta',zhuo:'escopeta',crusher:'escopeta',satara:'escopeta',grad:'sniper',nekomata:'sniper'};
-function cpArmaTipo(a){const k=a.k||'',per=a.per||'',n=cpiN(a.n||'');
+function cpArmaTipo(a){const k=a.k||'',per=a.per||'',n=cpiN(a.n||'');if(a.tp==='arremesso')return'arremesso';
  if(per==='armas_brancas')return'branca';if(per==='briga')return'briga';if(per==='artes_marciais')return'marcial';if(CP_TIPO_K[k])return CP_TIPO_K[k];
  if(/espingard|escopeta|shotgun/.test(n))return'escopeta';if(/precisao|sniper/.test(n))return'sniper';if(/missil|foguete|rocket/.test(n))return'missil';if(/granada|grenade/.test(n))return'granada';
  if(/submetralhadora|smg/.test(n)||per==='automatica')return'smg';if(per==='arqueirismo'||/\barco\b|besta|bow/.test(n))return'arco';if(per==='armas_pesadas')return'granada';if(per==='fuzil'||/rifle|fuzil/.test(n))return'rifle';return'pistola'}
 const cpMetros=(a,b)=>Math.round(tokQuad(a,b)*(+mpG().m||2)*10)/10;
 function cpDV(tp,m){const T=CP_DVT[tp];if(!T)return null;const i=CP_FAIXA.findIndex(x=>m<=x);return i<0?0:T[1][i]}
 /* quem defende: dados para rolar a Evasão (ficha do jogador ou o PNJ) */
-function cpDefDe(t){if(t.membro){const F_=mpFicha(t.membro);if(!F_.f||!ehCpr(F_.f))return null;const c=F_.c,ev=+F_.f.cp.per.evasao||0;return{ref:c.at.ref,semEsq:!!c.lz.semEsq,base:c.at.des+ev+c.mod,txt:'DES '+c.at.des+' + Evasão '+ev+(c.mod?' − ferimento e lesões '+(-c.mod):'')}}
+function cpDefDe(t){if(cpCobEh(t))return{ref:0,semEsq:true,base:null,cob:true,txt:'Cobertura (não esquiva)'};if(t.membro){const F_=mpFicha(t.membro);if(!F_.f||!ehCpr(F_.f))return null;const c=F_.c,ev=+F_.f.cp.per.evasao||0;return{ref:c.at.ref,semEsq:!!c.lz.semEsq,base:c.at.des+ev+c.mod,txt:'DES '+c.at.des+' + Evasão '+ev+(c.mod?' − ferimento e lesões '+(-c.mod):'')}}
  const d=t.dados||{},pm=cpPnjMod(d);return{ref:+d.ref||0,semEsq:!!cpCritMods({crit:d.crit||[]}).semEsq,base:d.esq!=null&&d.esq!==''?+d.esq+pm:null,txt:'Evasão do PNJ'+(pm?' − ferimento '+(-pm):'')}}
 /* PNJ gravemente ferido (metade dos PV) −2; mortalmente ferido −4 */
 const cpPnjMod=d=>{const hp=+d.hp,mx=+d.max,lz=cpCritMods({crit:d.crit||[]}).todas;if(!mx||!Number.isFinite(hp))return lz;return(hp<1?-4:hp<=Math.ceil(mx/2)?-2:0)+lz};/* + lesões críticas guardadas no token (dados.crit) */
@@ -37,13 +37,13 @@ function cpAtqFonte(){const M=SES.souMestre,s=MP.sel&&MP.toks.get(MP.sel);if(M&&
 let cpTemSup=false;
 function cpAtqModalHTML(pre){cpTemSup=false;const src=cpAtqFonte(),f=minhaFicha(),alvos=[...MP.alvos].map(id=>MP.toks.get(id)).filter(t=>t&&(!src||t.id!==src.id));
  if(!src)return`<h3>🎯 Atacar</h3><p>${SES.souMestre?'Selecione no mapa o token do PNJ que vai atacar (ou ponha o seu token).':'Ponha o seu token no mapa primeiro (Tokens → Meu token).'}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`;
- const pnj=!src.membro,WS=pnj?((src.dados||{}).armas||[]):[],W0=WS[pre&&pre.w!=null?pre.w:0]||null,armas=pnj?[]:f&&ehCpr(f)?[...f.cp.armas.map((a,i)=>[i,a]),[-1,{n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)}]]:[];
+ const pnj=!src.membro,WS=pnj?((src.dados||{}).armas||[]):[],W0=WS[pre&&pre.w!=null?pre.w:0]||null,armas=pnj?[]:f&&ehCpr(f)?[...f.cp.armas.map((a,i)=>[i,a]),[-1,{n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)}],...cpGranArmas(f)]:[];
  const perto=t=>tokQuad(src,t)<=1,dvTx=(tp,t)=>CP_CC[tp]?(perto(t)?'Evasão':'longe'):CP_DVT[tp]?(cpDV(tp,cpMetros(src,t))?'DV '+cpDV(tp,cpMetros(src,t)):'fora de alcance'):'',
   tps=[...new Set(armas.map(([i,a])=>cpArmaTipo(a)))],um=alvos.length===1?alvos[0]:null;
  const chips=t=>(pnj?`<span class="cpdvc">DV conforme o tipo</span>${perto(t)?'<span class="cpdvc cc">Corpo a corpo: defensor rola Evasão</span>':''}`
   :tps.filter(tp=>CP_DVT[tp]).map(tp=>{const dv=cpDV(tp,cpMetros(src,t));return`<span class="cpdvc${dv?'':' fora'}">${CP_DVT[tp][0]} <b>${dv?'DV '+dv:'fora de alcance'}</b></span>`}).join('')
    +(tps.some(tp=>CP_CC[tp])?`<span class="cpdvc cc">${perto(t)?'Corpo a corpo: defensor rola Evasão':'Corpo a corpo: só a 2 m'}</span>`:''));
- const alvoTx=alvos.length?alvos.map(t=>`<li><div class="cpalvo"><b>${esc(mpInfo(t).nome)}</b><span class="cpdist">${cpMetros(src,t)} m</span></div><div class="cpatqd">${chips(t)}</div></li>`).join(''):'';
+ const alvoTx=alvos.length?alvos.map(t=>{const cv=!perto(t)&&cpCobEntre(src,t);return`<li><div class="cpalvo"><b>${esc(mpInfo(t).nome)}</b><span class="cpdist">${cpMetros(src,t)} m</span></div><div class="cpatqd">${chips(t)}${cpCobEh(t)?`<span class="cpdvc cob">🧱 Cobertura: ${+t.dados.hp||0}/${+t.dados.max||0} PV, não esquiva</span>`:''}${cv?`<span class="cpdvc cob">🧱 Atrás de ${esc(mpInfo(cv).nome)} (${+cv.dados.hp||0} PV): o tiro acerta a cobertura; explosivo só passa se a destruir</span>`:''}</div></li>`}).join(''):'';
  return`<div id="cpatqm"><h3>🎯 Atacar com ${esc(mpInfo(src).nome)}</h3>
  ${alvos.length?`<div class="cpatqh">Alvo${alvos.length>1?'s':''}</div><ul class="cpatqa">${alvoTx}</ul>`:'<div class="info" style="margin:0 0 10px">Marque o alvo no mapa primeiro: toque no token e use 🎯.</div>'}
  ${pnj&&WS.length?`<label class="cpatqw">Arma do PNJ<select id="cpq-w">${WS.map((w,i)=>`<option value="${i}"${W0===w?' selected':''}>${esc(w.n)} · ${esc(w.dano)} · base ${w.base}${w.cap?' · '+(+w.mun||0)+'/'+w.cap:''}</option>`).join('')}<option value="-1"${pre&&pre.w===-1?' selected':''}>Outra (preencher abaixo)</option></select></label>`:''}
@@ -52,7 +52,7 @@ function cpAtqModalHTML(pre){cpTemSup=false;const src=cpAtqFonte(),f=minhaFicha(
  :armas.length?`<label class="cpatqw">Arma<select id="cpq-i">${armas.map(([i,a])=>`<option value="${i}"${pre&&+pre.i===i?' selected':''}>${esc(a.n||'Arma')}${a.dano?' · '+esc(a.dano):''}${a.cap?' · '+(+a.mun||0)+'/'+a.cap:''}${um&&dvTx(cpArmaTipo(a),um)?' · '+dvTx(cpArmaTipo(a),um):''}</option>`).join('')}</select></label>`:'<p>Escolha o seu personagem de Cyberpunk na aba Mesa.</p>'}
  ${!pnj&&f&&ehCpr(f)&&(f.cp.at.sor-f.cp.sorUsada)>0?`<label class="cpatqw">Gastar Sorte <small>+1 no ataque por ponto · tem ${f.cp.at.sor-f.cp.sorUsada}</small><input id="cpq-s" type="number" inputmode="numeric" min="0" max="${f.cp.at.sor-f.cp.sorUsada}" value="0"></label>`:''}
 ${(()=>{const A=pnj?W0:(()=>{const x=armas.find(([i])=>pre&&+pre.i===i)||armas[0];return x&&x[1]})();if(!A)return'';const tp=pnj?A.tp:cpArmaTipo(A),M=cpModos(A,tp);
-  cpTemSup=M.some(m=>m[0]==='sup');return cpArea(tp)?'<p class="cpnota">💥 Explosivo: acerta todos numa área de 10 × 10 m (5 × 5 quadrados) em volta do alvo. Dano rolado uma vez; quem tem REF 8 ou mais pode esquivar.</p>':M.length?`<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>${M.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select></label>`:''})()}
+  cpTemSup=M.some(m=>m[0]==='sup');return cpArea(tp)?'<p class="cpnota">💥 Explosivo: acerta todos numa área de 10 × 10 m (5 × 5 quadrados) em volta do alvo. Dano rolado uma vez; quem tem REF 8 ou mais pode esquivar. Se errar, cai em outro ponto perto do alvo.'+(tp==='arremesso'?' Arremesso: DES + Atletismo, até 25 m.':'')+'</p>'+(tp==='granada'&&!pnj?cpGranSelHTML():''):M.length?`<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>${M.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select></label>`:''})()}${pnj?cpGranSelHTML(true):''}
  <label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar na cabeça <small>−8 no ataque; o dano que passar do PB é dobrado</small></span></label>
  <div class="row cpatqb"><button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"${(alvos.length||cpTemSup)&&(pnj||armas.length)?'':' disabled'}>🎯 Rolar ataque</button></div></div>`}
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
@@ -65,39 +65,54 @@ async function cpAtqVai(){const src=cpAtqFonte();let alvos=[...MP.alvos].map(id=
   if(W&&W.cap&&!(+W.mun>0)){sesAvisoTxt('Sem munição: recarregue a '+W.n+' no painel do PNJ.');return}
   arma={n:($('#cpq-n').value||'').trim()||(CP_DVT[tp]||CP_CC[tp])[0],tp,dano:d,meio:!!(CP_CC[tp]&&CP_CC[tp][1]),cdt:W&&+W.cdt?+W.cdt:CP_CC[tp]?2:1,M:cpModos(W||{},tp)};base=b+pm;termos=[[rajada&&sd.aut?'Automática':'base',b],...(pm?[['ferimento',pm]]:[])];
   if(W&&W.cap){mun=+W.mun||0;gasta=(k=1)=>{const L=(sd.armas||[]).map((x,i)=>i===wi?{...x,mun:Math.max(0,(+x.mun||0)-k)}:x);mpDadosSalva(src,{armas:L})}}else if(!W)mpDadosSalva(src,{atq:b,dano:d})}
- else{const f=minhaFicha();if(f&&f.cp&&f.cp.morto){sesAvisoTxt('💀 '+f.nome+' morreu: não pode atacar.');return}const c=cpCalc(f),i=+$('#cpq-i').value,a=i<0?{n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)}:f.cp.armas[i];if(!a)return;const tp=cpArmaTipo(a),p=cpPerDe(rajada?'automatica':a.per||(CP_CC[tp]?'armas_brancas':'armas_curtas'));if(!p){sesAvisoTxt('Escolha a perícia da arma na aba Equipamento.');return}
+ else{const f=minhaFicha();if(f&&f.cp&&f.cp.morto){sesAvisoTxt('💀 '+f.nome+' morreu: não pode atacar.');return}const c=cpCalc(f),i=+$('#cpq-i').value,a=i===-1?{n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)}:i<-1?(cpGranArmas(f).find(x=>x[0]===i)||[])[1]:f.cp.armas[i];if(!a)return;const tp=cpArmaTipo(a),p=cpPerDe(rajada?'automatica':a.per||(CP_CC[tp]?'armas_brancas':'armas_curtas'));if(!p){sesAvisoTxt('Escolha a perícia da arma na aba Equipamento.');return}
   if(!CP_CC[tp]&&a.cap){if(!(+a.mun>0)){sesAvisoTxt('Sem munição: recarregue a '+(a.n||'arma')+'.');return}mun=+a.mun||0;gasta=(k=1)=>{a.mun=Math.max(0,(+a.mun||0)-k);save(f)}}
+  if(a.gk)gasta=()=>{f.cp.gran[a.gk]=Math.max(0,(+f.cp.gran[a.gk]||0)-1);save(f)};
   const nv=+f.cp.per[p[0]]||0,so=f.cp.papel==='solo'?f.cp.sol:{},ex=so.prec?[['Ataque de Precisão',so.prec]]:[];
-  arma={n:a.n||'Arma',tp,dano:a.dano||'',meio:!!(CP_CC[tp]&&CP_CC[tp][1]),cdt:Math.max(1,+a.cdt||(CP_CC[tp]?2:1)),M:cpModos(a,tp)};const sor=Math.max(0,Math.min(f.cp.at.sor-f.cp.sorUsada,Math.round(+($('#cpq-s')||{}).value||0)));
+  arma={n:a.gk?'Granada':a.n||'Arma',tp,dano:a.dano||'',meio:!!(CP_CC[tp]&&CP_CC[tp][1]),cdt:Math.max(1,+a.cdt||(CP_CC[tp]?2:1)),M:cpModos(a,tp),...(a.gk?{gk:a.gk}:{}),forte:c.at.tco>=10||f.cp.cyber.some(y=>/cyberbra|ciberbra/i.test(cpiN(y.n)))};const sor=Math.max(0,Math.min(f.cp.at.sor-f.cp.sorUsada,Math.round(+($('#cpq-s')||{}).value||0)));
   base=c.at[p[3]]+nv+ex.reduce((s,e)=>s+e[1],0)+c.mod+sor;termos=[[p[3].toUpperCase(),c.at[p[3]]],[p[1],nv],...ex,...(c.mod?[['ferimento',c.mod]]:[]),...(sor?[['Sorte',sor]]:[])];
   if(sor){const g0=gasta;gasta=(k)=>{f.cp.sorUsada+=sor;if(g0)g0(k);else save(f)}}
   const lz=c.lz,lv=CP_CC[tp]?lz.cc:lz.dist;if(lv){base+=lv;termos.push(['lesão',lv])}if(c.mod&&lz.todas)termos=termos.map(x=>x[0]==='ferimento'?['ferimento e lesões',x[1]]:x);
   semImp=f.cp.papel==='solo'&&(+(f.cp.sol||{}).falha||0)>0}
  const Mo=modo&&(arma.M||[]).find(x=>x[0]===modo),area=cpArea(arma.tp);
+ /* granada: o tipo escolhido muda o dano e o efeito */
+ if(arma.tp==='granada'||arma.tp==='arremesso'){const G=CP_GRAN.find(x=>x[0]===(arma.gk||($('#cpq-g')||{}).value))||CP_GRAN[0];arma={...arma,gk:G[0],n:arma.tp==='arremesso'?'Granada ('+G[1]+')':arma.n+' ('+G[1]+')',dano:G[2]?(arma.tp==='arremesso'?G[2]:arma.dano||G[2]):'',efe:G[3],...(G[0]==='ap'?{ap:1}:{})}}
  if(modo&&!Mo){sesAvisoTxt('Essa arma não tem esse modo de disparo.');return}
  if((modo||area)&&cab){sesAvisoTxt((area?'Explosivo':Mo[1].split(' (')[0])+' não permite mirar na cabeça.');return}
  if(rajada&&mun!=null&&mun<10){sesAvisoTxt('Precisa de 10 balas no carregador para '+Mo[1].split(' (')[0].toLowerCase()+' (tem '+mun+').');return}
  if(cab)termos.push(['mirando na cabeça',-8]);
  /* fogo de supressão: sem alvo; todos a pé a 25 m testam Concentração contra a rolagem */
- if(modo==='sup'){if(!cpGastaAtq(src,1))return;if(gasta)gasta(10);closeModal();const r=cpRola(base),viz=[...MP.toks.values()].filter(t=>t.id!==src.id&&!t.oculto&&andDe(t)===andDe(src)&&cpMetros(src,t)<=25).map(t=>mpInfo(t).nome);
+ if(modo==='sup'){if(!cpGastaAtq(src,1))return;if(gasta)gasta(10);closeModal();const r=cpRola(base),viz=[...MP.toks.values()].filter(t=>t.id!==src.id&&!t.oculto&&!cpCobEh(t)&&andDe(t)===andDe(src)&&cpMetros(src,t)<=25&&!cpCobEntre(src,t)).map(t=>mpInfo(t).nome);
   const det=cpConta(r,termos)+`<div class="cpres esp"><span>Fogo de supressão: ${viz.length?'<b>'+viz.map(esc).join(', ')+'</b>':'ninguém'} a até 25 m (a pé, fora de cobertura e à vista) rola VON + Concentração + 1d10 contra <b>${r.total}</b>. Quem perder usa o próximo movimento para se proteger.</span></div>`;
   sesPublica({label:'Supressão · '+mpInfo(src).nome,total:r.total,det,nat:r.implode?1:undefined});show({label:'Fogo de supressão',total:r.total,det,mudo:true,fica:true});return true}
+ /* cobertura: o tiro (não corpo a corpo, não explosivo) em quem está atrás dela acerta a cobertura */
+ if(!area&&!CP_CC[arma.tp]){const vis=new Set();alvos=alvos.map(t=>{const cv=cpCobEntre(src,t);if(!cv)return t;sesAvisoTxt('🧱 '+mpInfo(t).nome+' está atrás de '+mpInfo(cv).nome+': o tiro acerta a cobertura.');return cv}).filter(t=>!vis.has(t.id)&&vis.add(t.id))}
+ /* aço não quebra na mão: só com Cyberbraço ou TCO 10 */
+ if((arma.tp==='briga'||arma.tp==='marcial')&&src.membro&&!arma.forte)alvos=alvos.filter(t=>{if(cpCobEh(t)&&t.dados.cob.m==='aco'){sesAvisoTxt('🧱 Aço só se quebra com Briga ou Artes Marciais tendo Cyberbraço ou TCO 10.');return false}return true});
  /* explosivo: o alvo marcado é o centro; todos a até 2 quadrados dele entram */
  const t0=alvos[0],dvDe=t=>{const m=cpMetros(src,area?t0:t);return modo==='auto'?cpDVA(arma.tp,m):modo==='exp'?(m<=6?13:0):CP_CC[arma.tp]?null:cpDV(arma.tp,m)};
  /* confere alcance antes de gastar ação e munição */
- alvos=alvos.filter(t=>{const m=cpMetros(src,t),cc=!!CP_CC[arma.tp];if(cc&&tokQuad(src,t)>1){sesAvisoTxt(mpInfo(t).nome+' está a '+m+' m: corpo a corpo só alcança 2 m.');return false}if(!cc&&!dvDe(t)){sesAvisoTxt(mpInfo(t).nome+' está fora do alcance'+(modo==='exp'?' da cápsula expansiva (6 m)':modo==='auto'?' do fogo automático':' da '+arma.n)+' ('+m+' m).');return false}return true});
+ alvos=alvos.filter(t=>{const m=cpMetros(src,t),cc=!!CP_CC[arma.tp];if(cc&&tokQuad(src,t)>1){sesAvisoTxt(mpInfo(t).nome+' está a '+m+' m: corpo a corpo só alcança 2 m.');return false}if(!cc&&!dvDe(t)){sesAvisoTxt(mpInfo(t).nome+' está fora do alcance'+(modo==='exp'?' da cápsula expansiva (6 m)':modo==='auto'?' do fogo automático':arma.tp==='arremesso'?' do arremesso (25 m)':' da '+arma.n)+' ('+m+' m).');return false}return true});
  if(!alvos.length)return;
- if(area){const c0=alvos[0];alvos=[...MP.toks.values()].filter(t=>t.id===c0.id||(!t.oculto&&andDe(t)===andDe(c0)&&tokQuad(c0,t)<=2))}/* área: só o mesmo andar e quem está à vista */
+ const r=cpRola(base+(cab?-8:0),Math.random,semImp);
+ /* área: se errar, cai num ponto perto do alvo (até 2 quadrados); só o mesmo andar e quem está à vista */
+ let P=null,desv=false;const cobDe=new Map();
+ if(area){const c0=alvos[0];P={x:c0.x,y:c0.y,dados:{and:andDe(c0)}};if(r.total<=dvDe(c0)){const cel=mpCel();let dx=0,dy=0;for(let k=0;k<20&&!dx&&!dy;k++){dx=Math.floor(Math.random()*5)-2;dy=Math.floor(Math.random()*5)-2}if(!dx&&!dy)dx=1;P={...P,x:c0.x+dx*cel,y:c0.y+dy*cel};desv=true}
+  alvos=[...MP.toks.values()].filter(t=>(t.id===c0.id&&!desv)||(!t.oculto&&andDe(t)===andDe(c0)&&cpPtQuad(P,t)<=2));
+  /* quem está atrás de cobertura só leva a explosão se ela for destruída; a cobertura também leva o dano */
+  for(const t of [...alvos]){if(cpCobEh(t))continue;const cv=cpCobEntre(!desv&&t.id===c0.id?src:P,t);if(!cv)continue;cobDe.set(t.id,{id:cv.id,hp:+cv.dados.hp||0,n:mpInfo(cv).nome});if(!alvos.some(x=>x.id===cv.id))alvos.push(cv)}}
  if(!cpGastaAtq(src,cab||modo||area?1:arma.cdt))return;if(gasta)gasta(modo==='auto'?10:1);closeModal();
  if(modo==='auto')arma={...arma,dano:'2d6',amax:Mo[2]};if(modo==='exp')arma={...arma,dano:'3d6'};delete arma.M;
- const g=modo==='exp'||area?'g'+uid():null,r=cpRola(base+(cab?-8:0),Math.random,semImp);
- if(area)sesAvisoTxt('💥 Explosão em volta de '+mpInfo(t0).nome+': '+alvos.map(t=>mpInfo(t).nome).join(', ')+'.');
- for(const t of alvos){const m=cpMetros(src,t),cc=!!CP_CC[arma.tp],dv=cc?null:dvDe(t);
-  const D=cpDefDe(t),pede=cc||(D?D.ref>=8&&!D.semEsq:!!t.membro),id='cpa'+uid();/* ficha privada: o atacante não vê o REF, então pergunta ao defensor */
-  const dados={src:src.id,alvo:t.id,mb:t.membro||null,u:SBuser.id,de:mpInfo(src).nome,an:mpInfo(t).nome,arma,cab,m,dv,cc,pede,tot:r.total,det:cpConta(r,termos)+(modo==='auto'?'<small class="cpnota cpnl">Fogo automático: o dano 2d6 é multiplicado por quanto você passar a defesa (até ×'+arma.amax+').</small>':''),ts:Date.now(),...(g?{g}:{}),...(modo?{modo}:area?{modo:'area'}:{})};
-  if(!pede)dados.res={hit:r.total>dv,def:dv,dtx:'DV '+dv+(modo==='auto'?' (fogo automático':modo==='exp'?' (cápsula expansiva':' ('+(CP_DVT[arma.tp]||[''])[0])+' a '+m+' m)'};
+ const g=modo==='exp'||area?'g'+uid():null;
+ if(area){try{if(typeof fxPlay==='function')fxPlay({k:'burst',x:P.x,y:P.y,r:mpCel()*2.5,c:arma.gk==='fum'?'trovej':'fogo'})}catch(e){}
+  sesAvisoTxt('💥 '+(desv?'Errou: a granada caiu a '+Math.round(Math.hypot(P.x-t0.x,P.y-t0.y)/mpCel()*(+mpG().m||2))+' m de '+mpInfo(t0).nome+'. ':'Explosão em volta de '+mpInfo(t0).nome+': ')+(alvos.length?'atinge '+alvos.map(t=>mpInfo(t).nome).join(', ')+'.':'ninguém por perto.'));
+  if(!alvos.length){sesPublica({label:'Explosão · '+mpInfo(src).nome,total:r.total,det:cpConta(r,termos)+'<br>Errou o alvo e não atingiu ninguém.'+(arma.efe?'<br>'+esc(arma.efe):''),nat:r.implode?1:undefined});show({label:'Granada errou',total:r.total,det:cpConta(r,termos)+'<div class="cpres"><span>Caiu longe de todos.</span></div>',mudo:true,fica:true});return true}}
+ for(const t of alvos){const m=cpMetros(src,t),cc=!!CP_CC[arma.tp],dv=cc?null:desv?0:dvDe(t),cob=cpCobEh(t),cb=cobDe.get(t.id);
+  const D=cpDefDe(t),pede=!cob&&(cc||(D?D.ref>=8&&!D.semEsq:!!t.membro)),id='cpa'+uid();/* ficha privada: o atacante não vê o REF, então pergunta ao defensor */
+  const dados={src:src.id,alvo:t.id,mb:t.membro||null,u:SBuser.id,de:mpInfo(src).nome,an:mpInfo(t).nome,arma,cab,m,dv,cc,pede,tot:r.total,det:cpConta(r,termos)+(modo==='auto'?'<small class="cpnota cpnl">Fogo automático: o dano 2d6 é multiplicado por quanto você passar a defesa (até ×'+arma.amax+').</small>':''),ts:Date.now(),...(g?{g}:{}),...(modo?{modo}:area?{modo:'area'}:{}),...(cb?{cob:cb}:{}),...(desv?{desv:1}:{})};
+  if(!pede)dados.res=cob&&(cc||area)?{hit:true,def:0,dtx:'a cobertura não esquiva'}:desv?{hit:true,def:0,dtx:'a granada errou e caiu perto'}:{hit:r.total>dv,def:dv,dtx:'DV '+dv+(modo==='auto'?' (fogo automático':modo==='exp'?' (cápsula expansiva':' ('+(CP_DVT[arma.tp]||[''])[0])+' a '+m+' m)'};
   await moSalva({id,tipo:'cpa',dados});
-  sesPublica({label:'Ataque · '+dados.de+' → '+dados.an,total:r.total,det:dados.det+(dados.res?'<br>'+esc(dados.res.dtx)+': '+(dados.res.hit?'<b>acertou</b>':'errou'):'<br>'+esc(dados.an)+' vai '+(cc?'rolar a Evasão':'decidir se esquiva')+'…'),nat:r.implode?1:undefined});
+  sesPublica({label:'Ataque · '+dados.de+' → '+dados.an,total:r.total,det:dados.det+(dados.res?'<br>'+esc(dados.res.dtx)+': '+(dados.res.hit?'<b>acertou</b>'+(arma.efe?' · '+esc(arma.efe):''):'errou'):'<br>'+esc(dados.an)+' vai '+(cc?'rolar a Evasão':'decidir se esquiva')+'…'),nat:r.implode?1:undefined});
   cpAtqMostra(MO.m.get(id))}return true}
 /* economia do turno: o primeiro ataque gasta a ação; com CDT 2 sobra um ataque na mesma ação */
 function cpGastaAtq(src,cdt){if(!ecoLig(src))return true;const e=ecoDe(src);if((+e.atq||0)>0){ecoSet(src,{atq:(+e.atq)-1});return true}
@@ -105,13 +120,13 @@ function cpGastaAtq(src,cdt){if(!ecoLig(src))return true;const e=ecoDe(src);if((
  if(SES.souMestre||!limOn()){sesAvisoTxt('⚠ '+mpInfo(src).nome+' já usou a ação neste turno.');return true}
  sesAvisoTxt('⏳ Você já usou a ação deste turno'+(cdt>1?'':' (essa arma faz um ataque por ação)')+'.');return false}
 function cpAtqMostra(o){if(!o)return;const d=o.dados,R_=d.res;
- show({label:'Ataque em '+d.an+(d.cab?' (cabeça)':''),total:d.tot,det:d.det+(R_?`<div class="cpres${R_.hit?' hit':''}"><span>${esc(R_.dtx)}</span><b>${R_.hit?'acertou!':'errou'}</b></div>`+(R_.hit&&d.arma.dano?`<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`:''):`<div class="cpres esp"><span>${esc(d.an)} vai ${d.cc?'rolar a Evasão':'decidir se esquiva'}. Espere a resposta.</span></div>`),mudo:true,fica:true})}
+ show({label:'Ataque em '+d.an+(d.cab?' (cabeça)':''),total:d.tot,det:d.det+(R_?`<div class="cpres${R_.hit?' hit':''}"><span>${esc(R_.dtx)}</span><b>${R_.hit?'acertou!':'errou'}</b></div>`+(R_.hit&&d.arma.efe?`<div class="cpres esp"><span>${esc(d.arma.efe)}</span></div>`:'')+(R_.hit&&d.cob?`<small class="cpnota cpnl">🧱 Atrás de ${esc(d.cob.n)}: só leva o dano se a explosão passar de ${d.cob.hp} PV.</small>`:'')+(R_.hit&&d.arma.dano?`<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`:''):`<div class="cpres esp"><span>${esc(d.an)} vai ${d.cc?'rolar a Evasão':'decidir se esquiva'}. Espere a resposta.</span></div>`),mudo:true,fica:true})}
 /* defensor: o jogador escolhe; quem é dono de um PNJ rola na hora */
 function cpDefPrompt(o){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);if(!D)return;if(!d.cc&&(D.ref<8||D.semEsq)){if(!dFeito().has('cpns-'+o.id)){dFeitoAdd('cpns-'+o.id);cpDefGrava(o,false);show({label:'⚠ '+d.de+' atirou em você',total:'DV '+d.dv,det:esc('Tiro de '+d.arma.n+' a '+d.m+' m contra o DV '+d.dv+' da distância. '+(D.semEsq?'Sem a perna, você não pode esquivar.':'Esquivar de tiros exige REF 8 ou mais (o seu é '+D.ref+').')),mudo:true,fica:true})}return}if($('#modalroot').innerHTML&&!$('#cpdefm')){if(!dFeito().has('cpesp-'+o.id)){dFeitoAdd('cpesp-'+o.id);show({label:'⚠ '+d.de+' atacou você',total:'Defender',det:'Feche esta janela para escolher a defesa. Em '+Math.round(CP_DEF_MS/1000)+' s o site rola por você.',mudo:true,fica:true})}return}MP.cpDef=o.id;
  modal(`<div id="cpdefm"><h3>⚠ ${esc(d.de)} atacou ${esc(d.an)}</h3>
  <div class="cpdefh"><div class="cpdefa"><small>Ataque</small><b>${d.tot}</b></div><div class="cpdefi"><b>${esc(d.arma.n)}</b><span>${d.cc?'Corpo a corpo':d.m+' m'}${d.cab?' · mirando na <b>cabeça</b>':''}</span></div></div>
  ${d.cc?`<p class="cpdeft">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1" style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
- :`<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: <b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${d.dv} do alcance. Empate é seu.</p><div class="cpdefo"><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1">🎲 Esquivar (${D.base})</button><button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="0">Ficar com o DV ${d.dv}</button></div>`}
+ :`<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: <b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${d.dv} do alcance. Empate é seu.</p><div class="cpdefo"><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1">🎲 Esquivar (${D.base})</button><button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="0">${d.desv?'Não esquivar':'Ficar com o DV '+d.dv}</button></div>`}
  <p class="cpdefz">Sem resposta em ${CP_DEF_MS/1000} segundos, o site rola por você.</p></div>`)}
 async function cpDefGrava(o,esq,auto){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);let v,tx;
  /* corpo a corpo não tem DV: o defensor sempre rola; PNJ sem Evasão no painel rola só o d10 */
@@ -131,16 +146,16 @@ function cpCombProcessa(){if(!SES||!sesCpr(SES)||MO.off)return;const me=SBuser.i
   const R=cpDefs(o.id).sort((a,b)=>(a.dados.auto-b.dados.auto)||a.dados.ts-b.dados.ts)[0];
   if(!t&&!R){if(!fe.has('cpres-'+o.id)){dFeitoAdd('cpres-'+o.id);moSalva({...o,dados:{...d,res:{hit:false,def:0,dtx:'o alvo saiu do mapa'}}})}return}
   if(!R){if(agora-d.ts>CP_DEF_MS&&t&&!fe.has('cpto-'+o.id)){dFeitoAdd('cpto-'+o.id);const D=cpDefDe(t);cpDefGrava(o,d.cc||(D&&D.base!=null&&D.base+5.5>d.dv),true)}return}
-  const o2=MO.m.get(o.id);if(!o2||o2.dados.res||dFeito().has('cpres-'+o.id))return;dFeitoAdd('cpres-'+o.id);const hit=d.tot>R.dados.v;moSalva({...o,dados:{...d,res:{hit,def:R.dados.v,dtx:R.dados.tx+(R.dados.auto?' (rolado pelo site)':'')}}}).then(()=>{if(d.u!==me)return;const o3=MO.m.get(o.id);if(!o3||o3.dados.dn)return;const G=d.g&&hit&&cpAtqs().find(x=>x.dados.g===d.g&&x.dados.dn);if(G){moSalva({...o3,dados:{...o3.dados,dn:G.dados.dn,dnc:!!G.dados.dnc}});danoAplica(d.alvo,G.dados.dn,'',d.de,false,true,false,{cp:{loc:'corpo',meio:false,cr:!!G.dados.dnc}});sesAvisoTxt('💥 '+d.an+' não esquivou: leva o mesmo dano ('+G.dados.dn+').')}else cpAtqMostra(MO.m.get(o.id))});
+  const o2=MO.m.get(o.id);if(!o2||o2.dados.res||dFeito().has('cpres-'+o.id))return;dFeitoAdd('cpres-'+o.id);const hit=d.tot>R.dados.v;moSalva({...o,dados:{...d,res:{hit,def:R.dados.v,dtx:R.dados.tx+(R.dados.auto?' (rolado pelo site)':'')}}}).then(()=>{if(d.u!==me)return;const o3=MO.m.get(o.id);if(!o3||o3.dados.dn)return;const G=d.g&&hit&&cpAtqs().find(x=>x.dados.g===d.g&&x.dados.dn);if(G){moSalva({...o3,dados:{...o3.dados,dn:G.dados.dn,dnc:!!G.dados.dnc}});cpDanoGrupo(d,G.dados.dn,!!G.dados.dnc);sesAvisoTxt('💥 '+d.an+' não esquivou: leva o mesmo dano ('+G.dados.dn+').')}else cpAtqMostra(MO.m.get(o.id))});
   sesPublica({label:'Defesa · '+d.an,total:R.dados.v,det:esc(R.dados.tx)+' → '+(hit?'<b>'+esc(d.de)+' acertou</b>':'<b>esquivou</b>'),mudo:false})})
  /* pedidos velhos somem */
  const velhos=cpAtqs().filter(o=>agora-o.dados.ts>15*60000&&(o.dono===me||M)).map(o=>o.id);if(velhos.length)moApaga([...velhos,...[...MO.m.values()].filter(x=>x.tipo==='cpd'&&velhos.includes(x.dados.a)).map(x=>x.id)])}
 /* armadura de Cyberpunk: tira o PB (metade contra arma branca), gasta 1 se passou, dobra na cabeça */
-function cpPassa(pb,v,q){const ef=q.meio?Math.ceil(pb/2):pb;let pass=Math.max(0,v-ef);const abl=pass>0&&pb>0;if(q.loc==='cabeca')pass*=2;return{pass,abl,txt:v+' contra PB '+ef+(q.meio?' (metade)':'')+(q.loc==='cabeca'?', cabeça ×2':'')+(abl?'; a armadura perde 1':'')}}
+function cpPassa(pb,v,q){const ef=q.meio?Math.ceil(pb/2):pb;let pass=Math.max(0,v-ef);const abl=pass>0&&pb>0?(q.ap?2:1):0;if(q.loc==='cabeca')pass*=2;return{pass,abl,txt:v+' contra PB '+ef+(q.meio?' (metade)':'')+(q.loc==='cabeca'?', cabeça ×2':'')+(abl?'; a armadura perde '+abl:'')}}
 function cpCritSorteia(L,tem){const T=CPR.CRIT[L];let i,n=0;do{i=Math.floor(Math.random()*6)+Math.floor(Math.random()*6);n++}while(tem.has(T[i][0])&&n<50);return[i,T[i]]}
 /* dano de ataque numa ficha de Cyberpunk (no app do dono) */
 function cpDanoAtqFicha(t,f,v,de,q){const x=f.cp,L=q.loc==='cabeca'?'cabeca':'corpo',a=x.armad[L],pb=a&&a.k?+a.pbAt||0:0,P=cpPassa(pb,v,q),a0=+f.pv.atual||0,mortal=cpCalc(f).ferido==='mortal';
- if(P.abl&&a&&a.k)a.pbAt=Math.max(0,pb-1);let tot=P.pass,cr='',dfl='';
+ if(P.abl&&a&&a.k)a.pbAt=Math.max(0,pb-P.abl);let tot=P.pass,cr='',dfl='';
  {const n=x.papel==='solo'?+(x.sol||{}).defl||0:0,rd=cpRodada();if(n&&tot>0&&(!rd||x.deflR!==rd)){const m=Math.min(n,tot);tot-=m;dfl=' · Deflexão de Dano −'+m;if(rd)x.deflR=rd}}
  if(q.cr||(mortal&&P.pass>0)){const[i,z]=cpCritSorteia(L,new Set(x.crit.map(y=>y.n)));x.crit.push({n:z[0],tx:(L==='cabeca'?'Cabeça: ':'Corpo: ')+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)'}
  f.pv.atual=a0-tot;save(f);const m=sesMembros.find(y=>y.user_id===SBuser.id);if(m)m.ficha=clone(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha();mpToksRender();
@@ -149,9 +164,9 @@ function cpDanoAtqFicha(t,f,v,de,q){const x=f.cp,L=q.loc==='cabeca'?'cabeca':'co
  show({label:'Dano recebido'+(de?' · de '+de:''),total:tx,det:esc(f.nome+': '+P.txt+dfl+cr+' · '+f.pv.atual+'/'+c.pv+' PV'+fer)});
  sesPublica({label:mpInfo(t).nome+' levou dano',total:tot,det:esc(P.txt+dfl+cr+fer),mudo:false})}
 /* dano de ataque num PNJ (no app do mestre ou do dono): o PB fica em dados.ca */
-function cpDanoAtqTok(t,v,de,q){const d=t.dados||{},cb=q.loc==='cabeca',semCab=cb&&(d.cab==null||d.cab===''),kc=cb?'cab':'ca',pb=semCab?0:+d[kc]||0,P=cpPassa(pb,v,q),hp0=+d.hp||0;let tot=P.pass,cr='';const mortal=+d.max&&hp0<1;
+function cpDanoAtqTok(t,v,de,q){if(cpCobEh(t))return cpCobDano(t,v,de,q);const d=t.dados||{},cb=q.loc==='cabeca',semCab=cb&&(d.cab==null||d.cab===''),kc=cb?'cab':'ca',pb=semCab?0:+d[kc]||0,P=cpPassa(pb,v,q),hp0=+d.hp||0;let tot=P.pass,cr='';const mortal=+d.max&&hp0<1;
  let crit=Array.isArray(d.crit)?d.crit:null;if(q.cr||(mortal&&P.pass>0)){const[i,z]=cpCritSorteia(q.loc==='cabeca'?'cabeca':'corpo',new Set((d.crit||[]).map(x=>x.n)));tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';crit=[...(d.crit||[]),{n:z[0]}]}
- const hp=hp0-tot,cond=[...(d.cond||[])];mpDadosSalva(t,{hp,...(crit?{crit}:{}),...(semCab?{}:{[kc]:P.abl?Math.max(0,pb-1):d[kc]}),cond});const tx='−'+tot;mpFloat(t.id,tx,'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:'#ef4444'});
+ const hp=hp0-tot,cond=[...(d.cond||[])];mpDadosSalva(t,{hp,...(crit?{crit}:{}),...(semCab?{}:{[kc]:P.abl?Math.max(0,pb-P.abl):d[kc]}),cond});const tx='−'+tot;mpFloat(t.id,tx,'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:'#ef4444'});
  rsReg({tok:t.id,v:tot,cura:false,s:CB.fonte,ko:hp0>0&&hp<=0});const st=+d.max?hp<1?' · 💀 Mortalmente ferido':hp<=Math.ceil(+d.max/2)?' · Gravemente ferido':'':'';
  sesAvisoTxt(mpInfo(t).nome+': '+tx+' PV ('+P.txt+cr+')'+st);sesPublica({label:mpInfo(t).nome+' levou dano',total:tot,det:esc(P.txt+cr+st),mudo:false})}
 /* rola o dano de um ataque que acertou */
@@ -166,10 +181,12 @@ function cpDanoMesa(id){const o=MO.m.get(id);if(!o||!o.dados.res||!o.dados.res.h
  const R_=cpDanoRolaTx(P),cr=R_.cr;let v=R_.v;
  {const st=MP.toks.get(d.src),f=st&&st.membro===SBuser.id?minhaFicha():null,fr=f&&ehCpr(f)&&f.cp.papel==='solo'?+(f.cp.sol||{}).fraco||0:0,rd=cpRodada();if(fr&&(!rd||f.cp.fracoR!==rd)){v+=fr;R_.tx+=' + Ponto Fraco '+fr+' = <b>'+v+'</b>';if(rd){f.cp.fracoR=rd;save(f)}}}
  /* explosivo e cápsula expansiva: um dano só para todos os atingidos do grupo */
- if(d.g){const G=cpAtqs().filter(x=>x.dados.g===d.g&&x.dados.res&&x.dados.res.hit&&!x.dados.dn&&x.id!==o.id);for(const x of G){moSalva({...x,dados:{...x.dados,dn:v,dnc:cr}});danoAplica(x.dados.alvo,v,'',x.dados.de,false,true,false,{cp:{loc:'corpo',meio:false,cr}})}if(G.length)sesAvisoTxt('💥 O mesmo dano ('+v+') vai em '+[d.an,...G.map(x=>x.dados.an)].join(', ')+'.')}
+ if(d.g){const G=cpAtqs().filter(x=>x.dados.g===d.g&&x.dados.res&&x.dados.res.hit&&!x.dados.dn&&x.id!==o.id);for(const x of G){moSalva({...x,dados:{...x.dados,dn:v,dnc:cr}});cpDanoGrupo(x.dados,v,cr)}if(G.length)sesAvisoTxt('💥 O mesmo dano ('+v+') vai em '+[d.an,...G.map(x=>x.dados.an)].join(', ')+'.')}
  moSalva({...o,dados:{...d,dn:v,dnc:cr}});
  show({label:'Dano · '+d.arma.n+' em '+d.an,total:v,det:`<span class="cpconta">${R_.tx}</span>`+(d.cab?'<small class="cpnota cpnl">Na cabeça: o que passar do PB dobra.</small>':'')+(cr?'<div class="cpres crit"><span>Dois 6: lesão crítica e +5 direto nos PV.</span></div>':''),isCrit:cr,critTxt:cr?'lesão crítica':'',fica:true});
- danoAplica(d.alvo,v,'',d.de,false,true,false,{cp:{loc:d.cab?'cabeca':'corpo',meio:!!d.arma.meio,cr}})}
+ if(d.g)cpDanoGrupo(d,v,cr);else danoAplica(d.alvo,v,'',d.de,false,true,false,{cp:{loc:d.cab?'cabeca':'corpo',meio:!!d.arma.meio,cr,...(d.arma.ap?{ap:1}:{})}})}
+/* dano de explosivo: quem está atrás de cobertura só leva se a explosão destruir a cobertura */
+function cpDanoGrupo(d,v,cr){if(d.cob&&v<d.cob.hp){sesAvisoTxt('🧱 '+d.an+' ficou protegido por '+d.cob.n+': a explosão ('+v+') não destruiu a cobertura ('+d.cob.hp+' PV).');return}danoAplica(d.alvo,v,'',d.de,false,true,false,{cp:{loc:'corpo',meio:false,cr,...(d.arma&&d.arma.ap?{ap:1}:{})}})}
 /* Resistência à Morte no começo do turno, com a penalidade que sobe a cada teste */
 const cpRodada=()=>{const I=SES&&iniLigada()&&iniObj();return I&&I.dados&&I.dados.on?'r'+(I.dados.r||0):''};
 /* inimigos prontos do livro (bloco cpr_inimigos.js) */
