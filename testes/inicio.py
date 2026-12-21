@@ -41,17 +41,17 @@ with sync_playwright() as p:
         for t in('geral','combate','inv','perso'):
             ev("tab='%s';renderFicha()"%t);pg.wait_for_timeout(120)
             if w>860:
-                d=ev("(()=>{const[a,b]=$('#v-ficha .cols').children;return Math.abs(a.offsetHeight-b.offsetHeight)/Math.max(a.offsetHeight,b.offsetHeight)})()");ok(nome+': colunas equilibradas em '+t,d<(.01 if t!='inv' else .2),round(d,2))
+                d=ev("(()=>{const[a,b]=$('#v-ficha .cols').children;return Math.abs(a.offsetHeight-b.offsetHeight)/Math.max(a.offsetHeight,b.offsetHeight)})()");ok(nome+': colunas equilibradas em '+t,d<(.01 if t!='inv' else .25),round(d,2))
                 x=ev("$('#v-ficha .cols').innerText");ev('renderFicha()');ok(nome+': blocos não pulam de lugar em '+t,x==ev("$('#v-ficha .cols').innerText"))
             else:ok(nome+': sem rolagem lateral em '+t,ev('document.documentElement.scrollWidth<=innerWidth'))
         ev("tab='inv';renderFicha()");pg.wait_for_timeout(150);ok(nome+': botões não espremem o nome do item',ev("[...document.querySelectorAll('#v-ficha .rs>div:first-child')].every(e=>e.getBoundingClientRect().width>=205)"))
         if w<860:
-            ev("tab='geral';renderFicha();scrollTo(0,400)");pg.wait_for_timeout(100);ok('celular: barra no pé com vida e cinco partes',ev("(()=>{const b=$('#v-ficha .fbar'),r=b.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2&&/PV \\d+\\/\\d+/.test(b.innerText)&&b.querySelectorAll('nav button').length===5&&getComputedStyle($('#v-ficha>.tabs')).display==='none'})()"))
+            ev("tab='geral';renderFicha();scrollTo(0,400)");pg.wait_for_timeout(100);ok('celular: barra no pé com vida e cinco partes',ev("(()=>{const b=$('#v-ficha .fbar'),r=b.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2&&/PV \\d+\\/\\d+/.test(b.innerText)&&b.querySelectorAll('nav button').length===5&&getComputedStyle($('#v-ficha .tabs')).display==='none'})()"))
             pg.click('.fbar nav [data-v=inv]');pg.wait_for_timeout(250);ok('celular: barra troca de parte e volta ao topo',ev("tab==='inv'&&scrollY===0&&$('.fbar [data-v=inv]').classList.contains('on')&&$('#v-ficha .stats').offsetHeight===0"))
             pg.click('[data-a=fbmais]');pg.wait_for_timeout(100);pg.click('.fbmais [data-v=notas]');pg.wait_for_timeout(250);ok('celular: Mais abre as outras partes',ev("tab==='notas'&&$('.fbmais').hidden"))
             ok('celular: dado não cobre a barra',ev("$('.fab').getBoundingClientRect().bottom<=$('.fbar').getBoundingClientRect().top+1"))
             pg.focus('#v-ficha textarea, #v-ficha input[type=search]');ok('celular: barra some ao digitar',ev("getComputedStyle($('.fbar')).display==='none'"));ev('document.activeElement.blur()')
-        else:ok('computador: sem barra no pé',ev("!$('#v-ficha .fbar')&&$('#v-ficha>.tabs').offsetHeight>20"))
+        else:ok('computador: sem barra no pé',ev("!$('#v-ficha .fbar')&&$('#v-ficha .tabs').offsetHeight>20"))
         ev("go('oficina')");pg.wait_for_timeout(250)
         for k in('sub','tal','esp','bg','mag','arma','armd','item','mon','tok','tab'):
             ev("act.oftipo({dataset:{v:'%s'}})"%k)

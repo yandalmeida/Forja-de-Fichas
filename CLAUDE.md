@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-z** — "Pastas na Oficina" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.23-a** — "Ficha mais limpa" (21/12/2026). (Depois de `-z` a data sobe: 12.22-z → 12.23-a. As versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -175,6 +175,11 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.23-a: ficha repaginada (pedido do dono). `fladoHTML` (barra lateral: PV + `act.flhp` via `HPV_OV`/`hpvLe`, números, atributos/salv., recursos, descansos) entra em
+  `.flay>.flado` + `.flmain` no fim do `renderFicha` (não no painel rápido da mesa); ≥1180px fica fixa e esconde `.stats`; menor: botão ☰ Resumo (`act.flabre`, modal re-renderizado);
+  cartões recolhem pelo título (`cardsMin`, `CMIN` em localStorage `forja.cardMin`); textos de ajuda com classe `.dica`, visíveis com `PF.dicas` (`act.dicas`, classe `dicas` no html).
+  Seletores `#v-ficha>.tabs` também valem para `#v-ficha .flmain>.tabs`.
 
 - 2026-12-21 — Versão 2026.12.22-z: pastas na Oficina (pedido do dono). `h.pasta` = caminho 'Grupo/Pasta' em cada criação; pastas vazias em `PF.ofP[tipo]` (vão para a conta com o perfil);
   `ofPastas`, `ofArvoreHTML`/`ofPastaHTML`/`ofCardHTML`, `ofMove`, arrastar e soltar (`data-ofid`/`data-ofdrop`), fechadas em `localStorage forja.ofFecha`; ações `ofpto/ofpnova/ofpren/ofpdel/ofmover`;

@@ -1,5 +1,18 @@
 [
  {
+  "v": "2026.12.23-a",
+  "data": "2026-12-20",
+  "titulo": "Ficha mais limpa",
+  "novo": [
+   "Barra lateral na ficha (computador): PV com Dano, Cura e Temp, CA, iniciativa, deslocamento, proficiência, percepção passiva, testes e salvaguardas de cada atributo, recursos de classe e os descansos, sempre à vista em qualquer aba.",
+   "No celular e em telas menores, o botão ☰ Resumo abre esse mesmo painel.",
+   "Cartões recolhem: toque no título de um cartão para esconder o conteúdo. A ficha lembra quais você recolheu neste aparelho."
+  ],
+  "melhor": [
+   "Textos de ajuda escondidos por padrão: o botão ⓘ Dicas, no topo da ficha, mostra ou esconde as explicações."
+  ]
+ },
+ {
   "v": "2026.12.22-z",
   "data": "2026-12-20",
   "titulo": "Pastas na Oficina",
