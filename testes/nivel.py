@@ -211,5 +211,13 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     cd0=E("spStats(F(),calc(F()),{cls:'feiticeiro'}).dc");E("act.inata()");W()
     ok('Feitiçaria Inata: +1 na CD, vantagem, gasta 1',E("spStats(F(),calc(F()),{cls:'feiticeiro'}).dc")==cd0+1 and E("spStats(F(),calc(F()),{cls:'feiticeiro'}).adv") and E("F().res.inata")==1)
     E("act.inata()");W();ok('desligar volta a CD',E("spStats(F(),calc(F()),{cls:'feiticeiro'}).dc")==cd0)
+    # feiticeiro 3: Fonte de Magia e Metamagia
+    ficha("[{c:'feiticeiro',n:3,sk:''}]","{for:8,des:14,con:14,int:10,sab:10,car:16}");E("(()=>{const f=F();f.res={pontos:0};f.slots={};f.esc=f.esc||{};f.esc.metamagia24=['acelerada','sutil'];save(f)})()");W()
+    E("act.fonteOk({dataset:{k:'vira',v:'1'}})");W();ok('espaço vira ponto só se houver ponto gasto',E("F().res.pontos")==0 and E("F().slots[1]")==1)
+    E("(()=>{const f=F();f.slots={};f.res.pontos=0;save(f)})()");E("act.fonteOk({dataset:{k:'cria',v:'2'}})");W()
+    ok('criar espaço de 2º custa 3 pontos',E("F().res.pontos")==3 and E("F().slots[2]")==-1 and 3 in E("slotsLivres(F(),calc(F()))") or E("slotsLivres(F(),calc(F())).includes(2)"),[E("F().res.pontos"),E("JSON.stringify(F().slots)")])
+    ok('Metamagia aparece ao conjurar',E("metaHTML(F(),{nv:1}).includes('metasel')"))
+    E("(()=>{const f=F();f.res.pontos=0;save(f);CB.meta=new Set(['sutil','acelerada']);metaGasta(F(),1);save(F())})()");W()
+    ok('Metamagia gasta 1+2 pontos',E("F().res.pontos")==3,E("F().res.pontos"))
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
