@@ -5,7 +5,9 @@
   "Andarilho Feérico: Golpes Temíveis somam o dano psíquico uma vez por turno.",
   "Domínio da Luz: botão Radiância da Aurora (quem você marcar a até 9 m faz CON ou sofre dano radiante).",
   "Juramento dos Anciões: botão Ira da Natureza (alvos a até 4,5 m fazem FOR ou ficam contidos, repetindo a cada turno).",
-  "Domínio da Vida: as curas com espaço de magia somam 2 + o círculo, e no 6º nível o clérigo também se cura ao curar alguém."
+  "Domínio da Vida: as curas com espaço de magia somam 2 + o círculo, e no 6º nível o clérigo também se cura ao curar alguém.",
+  "Assassino: na primeira rodada, vantagem contra quem ainda não agiu (e em 2024 o Ataque Furtivo soma o seu nível de ladino).",
+  "Mão Aberta: botão no painel do turno para Empurrar, Derrubar ou Confundir quem você acertou com a Rajada de Golpes."
  ],
  "melhor": [
   "Invocações entram na iniciativa logo depois de quem conjurou.",
