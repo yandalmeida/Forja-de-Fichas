@@ -6,7 +6,8 @@
 const CP_COB_MAT=[['aco','Aço',50,25],['pedra','Pedra',40,20],['vidro','Vidro blindado',30,15],['concreto','Concreto',25,10],['madeira','Madeira',20,5],['gesso','Gesso, espuma ou plástico',15,0]];
 const CP_COB_EX=[['Porta de cofre','aco',50],['Bloco de motor','aco',50],['Hidrante','aco',50],['Rocha','pedra',40],['Janela blindada','vidro',30],['Porta de carro','aco',25],['Geladeira ou contêiner','aco',25],['Barricada de concreto','concreto',25],['Poste','concreto',25],['Terminal de dados','concreto',25],['Porta de metal','aco',20],['Balcão de bar','madeira',20],['Árvore','madeira',20],['Estátua','pedra',20],['Parede de escritório','gesso',15],['Sofá','gesso',15],['Para-brisa blindado','vidro',15],['Mesa virada','madeira',5],['Porta de madeira','madeira',5]];
 /* [chave, nome, dano, efeito, preço] — textos próprios, resumindo o livro */
-const CP_GRAN=[['ap','Anti-blindagem','6d6','Explosão: a armadura atingida perde 2 pontos em vez de 1.',100],
+const CP_GRAN=[['exp','Explosiva comum','6d6','Explosão de 6d6 em 10 × 10 m.',100],
+ ['ap','Anti-blindagem','6d6','Explosão: a armadura atingida perde 2 pontos em vez de 1.',100],
  ['inc','Incendiária','6d6','Explosão e fogo: quem levar dano passa a queimar, com 2 de dano direto nos PV no fim de cada turno, até gastar uma Ação para se apagar.',100],
  ['bio','Biotoxina','','Sem dano da explosão: cada atingido testa Resistência à Tortura/Drogas contra DV 15; quem falhar leva 3d6 direto nos PV.',500],
  ['ven','Veneno','','Sem dano da explosão: cada atingido testa Resistência à Tortura/Drogas contra DV 13; quem falhar leva 2d6 direto nos PV.',100],
