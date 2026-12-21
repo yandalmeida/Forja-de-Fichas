@@ -222,6 +222,9 @@ with sync_playwright() as p:
     E(G,"sesAbrir('D').then(()=>{location.hash='sessao'})");G.wait_for_timeout(1500)
     E(G,"almAbre()");G.wait_for_timeout(300);ok('na mesa de D&D o almanaque continua o de D&D','Vantagem e desvantagem' in E(G,"document.querySelector('#modalroot').innerText"));E(G,"closeModal()")
     ok('mesa de D&D continua com regras e no modo D&D',E(G,"modoSis()")=='dnd' and E(G,"!!document.querySelector('#v-sessao [data-v=regras]')"))
+    # recusa da RLS não desliga o mapa; ficha sem resumo de PV grava o resumo ao entrar
+    ok('recusa da RLS não é tabela faltando',E(P,"mpErrTab({message:'new row violates row-level security policy for table sessao_tokens'})")==False and E(P,"mpErrTab({message:'relation sessao_mapa does not exist'})")==True)
+    E(P,"delete minhaFicha().pvPub;sesPuxaMembros()");W(900);ok('resumo de PV gravado ao entrar',E(P,"!!(minhaFicha().pvPub&&minhaFicha().pvPub.m)"))
     ok('sem erros de pagina',not errs,errs[:3])
     b.close()
 print(F)
