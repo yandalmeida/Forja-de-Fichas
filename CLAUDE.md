@@ -123,6 +123,7 @@ O dono trabalha com duas contas do Claude no mesmo repositório. Para não se at
 - `ficha.md`: repaginada da ficha de D&D.
 - `conteudo-2014.md`: conferência do conteúdo de 2014 no wikidot (próximo: espécies).
 - `importar-pdf.md`: importar ficha de PDF.
+- `sw5e.md`: SW5e (Star Wars 5e), terceiro modo de regras sobre o motor de D&D; a etapa E0 mexe em arquivos compartilhados.
 - Versão publicada: a mais nova de `novidades/` (`ls novidades | tail -1`).
 
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
