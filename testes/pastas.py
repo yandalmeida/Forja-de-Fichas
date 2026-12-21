@@ -1,0 +1,34 @@
+"""Pastas da Oficina: grupos, pastas, mover, renomear, apagar, arrastar e filtro na mesa. Uso: python testes/pastas.py"""
+import os
+from playwright.sync_api import sync_playwright
+RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:500]))
+h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+with sync_playwright() as p:
+    b=p.chromium.launch();g=b.new_page(viewport={'width':1280,'height':900});er=[];g.on('pageerror',lambda e:er.append(str(e)))
+    g.add_init_script("localStorage.setItem('forja.semconta','1')")
+    g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('#')[0]=='http://forja.test/' else r.abort());g.goto('http://forja.test/');g.wait_for_timeout(900)
+    E=lambda s:g.evaluate('s=>window.__ev(s)',s);W=lambda t=200:g.wait_for_timeout(t)
+    E("(()=>{['Goblin','Lobo','Orc'].forEach((n,i)=>{const id='m'+i;HB[id]={...MON0(),id,tipo:'mon',nome:n,updatedAt:Date.now()}});persistHB();ofTipo='mon';location.hash='#oficina';})()");W(500)
+    E("renderOficina()");W()
+    g.click('[data-a=ofpnova][data-v=""]');g.fill('#ofp-n','Mesa do Dragão');g.click('[data-a=ofpnovaok]');W()
+    ok('grupo criado aparece vazio',g.locator('.ofpa[data-ofp="Mesa do Dragão"]').count()==1 and 'vazia' in g.locator('.ofpa').inner_text())
+    g.click('.ofpa[data-ofp="Mesa do Dragão"] [data-a=ofpnova]');g.fill('#ofp-n','Goblins');g.click('[data-a=ofpnovaok]');W()
+    ok('pasta dentro do grupo',E("ofPastas('mon').includes('Mesa do Dragão/Goblins')"))
+    g.click('[data-ofid=m0] [data-a=ofmover]');W();g.click('[data-a=ofmoverok][data-v="Mesa do Dragão/Goblins"]');W()
+    ok('mover para a pasta',E("HB.m0.pasta")=='Mesa do Dragão/Goblins' and g.locator('.ofpa.sub [data-ofid=m0]').count()==1)
+    g.drag_and_drop('[data-ofid=m1]','.ofpa[data-ofp="Mesa do Dragão"] > .ofph');W()
+    ok('arrastar para o grupo',E("HB.m1.pasta")=='Mesa do Dragão',E("HB.m1.pasta"))
+    g.click('.ofpa[data-ofp="Mesa do Dragão"] > .ofph [data-a=ofpren]');g.fill('#ofp-n','Mesa 1');g.click('[data-a=ofprenok]');W()
+    ok('renomear leva as criações junto',E("HB.m0.pasta")=='Mesa 1/Goblins' and E("HB.m1.pasta")=='Mesa 1' and E("ofPastas('mon').join()")=='Mesa 1,Mesa 1/Goblins',E("ofPastas('mon').join()"))
+    g.click('.ofpa[data-ofp="Mesa 1"] > .ofph [data-a=ofpto]');W()
+    ok('fechar o grupo esconde o conteúdo',g.locator('[data-ofid=m0]').count()==0)
+    g.click('.ofpa[data-ofp="Mesa 1"] > .ofph [data-a=ofpto]');W()
+    ok('filtro de pasta na mesa',E("(()=>{SES={souMestre:true,tema:{}};const s=mpTokModalHTML();SES=null;return s.includes('id=\"tk-mp\"')&&s.includes('data-p=\"Mesa 1/Goblins\"')})()"))
+    g.click('.ofpa[data-ofp="Mesa 1/Goblins"] [data-a=ofpdel]');g.click('[data-a=ofpdelok]');W()
+    ok('apagar a pasta devolve para a de cima',E("HB.m0.pasta")=='Mesa 1' and not E("ofPastas('mon').includes('Mesa 1/Goblins')"))
+    g.screenshot(path=os.path.join(RAIZ,'testes','saida','pastas.png'))
+    ok('sem erros de página',not er,er[:3])
+    b.close()
+print(F)

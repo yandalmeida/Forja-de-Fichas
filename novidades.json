@@ -1,5 +1,17 @@
 [
  {
+  "v": "2026.12.22-z",
+  "data": "2026-12-20",
+  "titulo": "Pastas na Oficina",
+  "novo": [
+   "Pastas na Oficina: crie grupos (por exemplo, o nome da mesa) e pastas dentro deles (Goblins, Mortos-vivos…). Mova as criações pelo 📁 de cada cartão ou arrastando para a pasta. Renomear e apagar grupos e pastas não apaga nada do que está dentro.",
+   "Na mesa, a lista de monstros da Oficina ganhou um filtro por pasta."
+  ],
+  "melhor": [
+   "Os grupos e pastas ficam salvos na sua conta, junto com o perfil."
+  ]
+ },
+ {
   "v": "2026.12.22-y",
   "data": "2026-12-20",
   "titulo": "Loja no inventário",

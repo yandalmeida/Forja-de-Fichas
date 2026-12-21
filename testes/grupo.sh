@@ -5,7 +5,7 @@ set -u
 case "$1" in
   1) L="mesa! cyberpunk_mesa inicio catalogo";;
   2) L="reacoes! janela! preparar! oportunidades!";;
-  3) L="cyberpunk sessoes desfazer! altura! combate! oficina mapa! injecao tomo! sons! sincronia";;
+  3) L="cyberpunk sessoes desfazer! altura! combate! oficina mapa! injecao tomo! sons! sincronia pastas";;
   4) L="andares! pdf! nivel construcao diario! item conta almanaque cyberpunk_pdf magias montaria loja";;
   *) echo "grupo desconhecido: $1"; exit 2;;
 esac

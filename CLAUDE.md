@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-y** — "Loja no inventário" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-z** — "Pastas na Oficina" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -175,6 +175,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-z: pastas na Oficina (pedido do dono). `h.pasta` = caminho 'Grupo/Pasta' em cada criação; pastas vazias em `PF.ofP[tipo]` (vão para a conta com o perfil);
+  `ofPastas`, `ofArvoreHTML`/`ofPastaHTML`/`ofCardHTML`, `ofMove`, arrastar e soltar (`data-ofid`/`data-ofdrop`), fechadas em `localStorage forja.ofFecha`; ações `ofpto/ofpnova/ofpren/ofpdel/ofmover`;
+  filtro `#tk-mp` (`tkMonFiltra`) nos monstros da mesa. Teste `testes/pastas.py` (grupo 3). Próxima versão depois de -z: subir a data (2026.12.23-a).
 
 - 2026-12-21 — Versão 2026.12.22-y: Loja do inventário (pedido do dono; pausa no pente fino das classes). Bloco `LOJA DO INVENTÁRIO` antes de `addItem`: preços `LJ_WP/LJ_AR/LJ_EQ/LJ_RAR`,
   `ljItens` (WP, ARM, escudo, TL.I), estado `LJ` (cat, q, rar, cesta, pagar, ab), `ljHTML/ljGradeHTML/ljCestaHTML`, `ljPaga` (troco PO/PP/PC), `ljLeva`; ações `ljabre/ljcat/ljrar/ljadd/ljq/ljdel/ljpag/ljver/ljok`;
