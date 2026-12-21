@@ -166,6 +166,17 @@ with sync_playwright() as p:
     E(P,"const f=minhaFicha();f.classes=[{c:'clerigo',n:6,sk:'vida'}];f.slots={};save(f)");W(300);E(P,"doCast(0,'slot',2)");W(600)
     ok('Curandeiro Abençoado (6º): marca a cura de volta para o clérigo',json.loads(E(P,"JSON.stringify(MP.dnPend||{})")).get('cv')==4)
     ok('Integridade do Corpo: o botão do dado gasta e cura',E(P,"!!RES_USA.sb_int&&RES_USA.sb_int.k==='cura'"))
+    # Assassinar (1ª rodada) e Técnica da Mão Aberta
+    E(P,"MO.m.forEach((o,k)=>{if(o.tipo==='sv')MO.m.delete(k)});const f=minhaFicha();f.sis='2024';f.classes=[{c:'ladino',n:3,sk:'assassino'}];f.res={};save(f)");W(300)
+    E(G,"moSalva({id:'ie-'+SES.id+'-tU',tipo:'ie',dados:{n:'Urso',v:5,d:0,tok:'tU'}});moSalva({id:'ini-'+SES.id,tipo:'ini',dados:{on:true,vez:'ie-'+SES.id+'-ana',r:1}})");W(1500)
+    ok('Assassinar: vantagem na 1ª rodada contra quem ainda não agiu',E(P,"vanAtk(MP.toks.get('tA'),MP.toks.get('tU')).v.includes('Assassinar')"),E(P,"JSON.stringify([vanAtk(MP.toks.get('tA'),MP.toks.get('tU')).v,iniObj()&&iniObj().dados,iniEnts().map(e=>e.id)])"))
+    ok('Assassinar (2024): Furtivo soma o nível de ladino na 1ª rodada',E(P,"DMGX(minhaFicha(),calc(minhaFicha())).find(o=>o.id==='furtivo').e")=='2d6+3')
+    E(G,"moSalva({id:'ini-'+SES.id,tipo:'ini',dados:{on:true,vez:'ie-'+SES.id+'-ana',r:2}})");W(1200)
+    ok('Assassinar: some na 2ª rodada',not E(P,"vanAtk(MP.toks.get('tA'),MP.toks.get('tU')).v.includes('Assassinar')") and E(P,"DMGX(minhaFicha(),calc(minhaFicha())).find(o=>o.id==='furtivo').e")=='2d6')
+    E(P,"const f=minhaFicha();f.classes=[{c:'monge',n:3,sk:'mao'}];f.res={};save(f);MP.alvos=new Set(['tU'])");W(400)
+    ok('Mão Aberta: botão no painel do turno',E(P,"ecoClasseHTML(MP.toks.get('tA'),(v,n)=>v+',').includes('maoab')"))
+    E(P,"act.maoab({dataset:{id:'tA',v:'der'}})");W(900);sv=E(P,"JSON.stringify([...MO.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados))")
+    ok('Mão Aberta: Derrubar pede DES ou caído',('"at":"des"' in sv) and 'caido' in sv,sv[:300])
     # Maestria em Armas (2024) na mesa
     E(P,"const u=MP.toks.get('tU'),a=MP.toks.get('tA');u.x=a.x+70;u.y=a.y");W(300)
     E(P,"mstAplica({k:'lentidao',n:'Lentidão',mod:3,cd:13,tp:'cortante'},MP.toks.get('tA'),[MP.toks.get('tU')],['tU'])");W(1500)

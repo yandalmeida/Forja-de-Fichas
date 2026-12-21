@@ -358,5 +358,8 @@ Object.assign(act,{
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>modal(`<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`));
   else modal(`<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
  sestopo(){MP.topoAb=!MP.topoAb;renderSessao()},
- invforma(b){closeModal();const f=SES&&minhaFicha()||F();if(f)invCria(f,+b.dataset.l,b.dataset.k,b.dataset.v,b.dataset.n)}
+ invforma(b){closeModal();const f=SES&&minhaFicha()||F();if(f)invCria(f,+b.dataset.l,b.dataset.k,b.dataset.v,b.dataset.n)},
+ maoab(b){closeModal();const t=MP.toks.get(b.dataset.id),f=minhaFicha();if(!t||!f)return;const c=calc(f),cd=8+c.m.sab+c.pb,v=b.dataset.v,v14=f.sis==='2014',al=[...MP.alvos].map(i=>MP.toks.get(i)).filter(x=>x&&x.id!==t.id);if(al.length!==1){sesAvisoTxt('Marque o alvo da Rajada de Golpes.');return}
+  if(v==='con'){condPede([al[0].id],[],'Mão Aberta',{src:t.id,n:1,q:v14?'fim':'ini',anc:v14?'src':'alvo',nt:v14?'não pode usar reações':'não pode fazer ataques de oportunidade'});sesAvisoTxt('✋ Mão Aberta: '+nomeVisto(al[0])+(v14?' não pode usar reações até o fim do seu próximo turno.':' não faz ataques de oportunidade até o começo do próximo turno dele.'));return}
+  svPedir({alvos:[al[0].id],at:v==='emp'?'for':'des',cd,nome:'Mão Aberta: '+(v==='emp'?'Empurrar':'Derrubar'),cond:v==='der'?['caido']:null,src:t.id});if(v==='emp')sesAvisoTxt('✋ Empurrar: se '+nomeVisto(al[0])+' falhar, arraste o token até 4,5 m para longe de você.')}
 });
