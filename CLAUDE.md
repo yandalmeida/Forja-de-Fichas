@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-q** — "Mapa não some por recusa do banco" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-r** — "Corcel celestial, feérico ou infernal" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -175,6 +175,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-r: tipo do corcel 2024 (`COR_T`, `corcelTipoHTML`, `act.corceltipo`, `corcelCria(f,lv,tipo)`; dados `corTipo/corLv/corAtk/corCd/corUso/voo/aqr`);
+  ação bônus do corcel (`corcelHTML` no `montPainel`, `corcelAcao`, `corcelFey` com `MP.feyStep`), descanso longo zera `corUso`. Falta o Vínculo Vital (cura de magia no paladino passar ao corcel).
 
 - 2026-12-21 — Versão 2026.12.22-q: `mpErrTab` ignora recusa da RLS (antes um insert recusado em `sessao_tokens` ligava `MP.off` e o mapa mostrava "não ativado");
   `mpNovoTok` só manda `oculto` do mestre; `sesPuxaMembros` grava `pvPub` se faltar. Montado: arrastar o cavaleiro move a montaria (`MP.drag.o`).

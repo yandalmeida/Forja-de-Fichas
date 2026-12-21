@@ -1,5 +1,17 @@
 [
  {
+  "v": "2026.12.22-r",
+  "data": "2026-12-20",
+  "titulo": "Corcel celestial, feérico ou infernal",
+  "novo": [
+   "Encontrar Montaria (2024): ao conjurar, escolha o corcel celestial, feérico ou infernal. Ele vem com a Investida pronta no botão Atacar do token (seu bônus de magia, 1d8 + o círculo; dano radiante, psíquico ou necrótico).",
+   "Ação do corcel no painel do token, uma vez por descanso longo. Celestial: Toque Curativo (2d8 + círculo, cura o cavaleiro ou um alvo marcado a 1,5 m). Feérico: Passo Feérico (toque no destino, até 18 m, e o cavaleiro vai junto). Infernal: Olhar Funesto (SAB ou Amedrontado)."
+  ],
+  "melhor": [
+   "Corcel do 4º círculo ou maior aparece com 18 m de voo."
+  ]
+ },
+ {
   "v": "2026.12.22-q",
   "data": "2026-12-20",
   "titulo": "Mapa não some por recusa do banco",

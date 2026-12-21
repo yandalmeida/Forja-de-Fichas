@@ -34,12 +34,14 @@ with sync_playwright() as p:
     st=lambda g:json.loads(E(g,"JSON.stringify([...MP.toks.values()].map(t=>({id:t.id,x:t.x,y:t.y,tam:t.tam,d:t.dados||{},dono:t.dono,nome:t.nome})))"))
     cor=lambda g:next((t for t in st(g) if t['d'].get('corcelDe')=='fA'),None)
     # 1) Encontrar Montaria cria o corcel
-    E(P,"doCast(0,'slot',2)");W(1200)
+    E(P,"doCast(0,'slot',2)");W(600)
+    ok('2024: pergunta o tipo do corcel',P.locator('[data-a=corceltipo]').count()==3)
+    E(P,"act.corceltipo({dataset:{v:'cel',l:'2'}})");W(1200)
     c=cor(P);ok('conjurar cria o corcel',c is not None,st(P))
-    if c: ok('corcel grande, da jogadora, CA 12 e 25 PV (2024, 2º)',c['tam']==2 and c['dono']=='ana' and c['d'].get('ca')==12 and c['d'].get('max')==25 and c['nome']=='Corcel de Lia',c)
+    if c: ok('corcel grande, da jogadora, CA 12 e 25 PV (2024, 2º)',c['tam']==2 and c['dono']=='ana' and c['d'].get('ca')==12 and c['d'].get('max')==25 and c['nome']=='Corcel Celestial de Lia',c)
     ok('mestre vê o corcel',cor(G) is not None)
     ok('deslocamento do corcel 18 m',E(P,"velDe(MP.toks.get('%s')).v"%c['id'])==18)
-    E(P,"doCast(0,'slot',3)");W(900);ok('conjurar de novo renova o mesmo corcel (3º: CA 13, 35 PV)',len([t for t in st(P) if t['d'].get('corcelDe')=='fA'])==1 and cor(P)['d'].get('ca')==13 and cor(P)['d'].get('max')==35,cor(P))
+    E(P,"doCast(0,'slot',3)");W(500);E(P,"act.corceltipo({dataset:{v:'cel',l:'3'}})");W(900);ok('conjurar de novo renova o mesmo corcel (3º: CA 13, 35 PV)',len([t for t in st(P) if t['d'].get('corcelDe')=='fA'])==1 and cor(P)['d'].get('ca')==13 and cor(P)['d'].get('max')==35,cor(P))
     cid=c['id']
     # 2) montar
     E(P,"MP.sel='tA';mpToksRender()");W(300)
@@ -93,6 +95,18 @@ with sync_playwright() as p:
     c=cor(P)
     A_(P,'montar',v='tA',m=c['id']);W(600);ok('no turno, montar gasta metade do deslocamento',E(P,"MP.toks.get('tA').dados.mont")==c['id'] and abs(E(P,"+ecoDe(MP.toks.get('tA')).mv")-E(P,"velDe(MP.toks.get('tA')).v/2"))<.01,E(P,"[ecoLig(MP.toks.get('tA')),ecoDe(MP.toks.get('tA')),velDe(MP.toks.get('tA'))]"))
     E(P,"ecoSet(MP.toks.get('tA'),{mv:velDe(MP.toks.get('tA')).v-1})");W(400);A_(P,'desmontar',v='tA');W(400);ok('sem deslocamento: não desmonta',E(P,"MP.toks.get('tA').dados.mont")==c['id'])
+    # tipos do corcel (2024): Toque Curativo do celestial; Olhar Funesto do infernal
+    E(P,"const f=minhaFicha();f.sis='2024';save(f)");W(300);E(P,"corcelCria(minhaFicha(),3,'cel')");W(1000)
+    c=cor(P);ok('corcel celestial: ataque radiante 1d8+3',c['d'].get('corTipo')=='cel' and c['d'].get('aqr',{}).get('tp')=='radiante' and c['d']['aqr']['d']=='1d8+3',c['d'])
+    E(P,"MP.alvos=new Set();const t=MP.toks.get('tA');t.dados={...(t.dados||{}),hp:1};mpDadosSalva(t,{hp:1})");W(300)
+    E(P,"const f=minhaFicha();f.pv.atual=1;save(f)");W(300);A_(P,'coracao',v=c['id']);W(700)
+    ok('Toque Curativo cura o cavaleiro e gasta o uso',E(P,"minhaFicha().pv.atual")>1 and E(P,"MP.toks.get('%s').dados.corUso"%c['id'])==1,[E(P,"minhaFicha().pv.atual"),E(P,"MP.toks.get('%s').dados.corUso"%c['id'])])
+    ok('painel mostra o Toque Curativo usado',E(P,"corcelHTML(MP.toks.get('%s'),true).includes('usado')"%c['id']))
+    E(P,"act.longo()");W(700);ok('descanso longo devolve o Toque Curativo',not E(P,"MP.toks.get('%s').dados.corUso"%c['id']))
+    E(P,"corcelCria(minhaFicha(),2,'dem')");W(1000);c=cor(P);E(P,"const u=MP.toks.get('tU'),m=MP.toks.get('%s');u.x=m.x+210;u.y=m.y;MP.alvos=new Set(['tU'])"%c['id']);A_(P,'coracao',v=c['id']);W(800)
+    sv=E(P,"JSON.stringify([...MO.m.values()].filter(o=>o.tipo==='sv'&&o.dados.nome==='Olhar Funesto').map(o=>o.dados))")
+    ok('corcel infernal: Olhar Funesto pede SAB e gasta o uso',c['d'].get('corTipo')=='dem' and 'amedrontado' in sv and E(P,"MP.toks.get('%s').dados.corUso"%c['id'])==1,sv[:200])
+    E(P,"MO.m.forEach((o,k)=>{if(o.tipo==='sv')MO.m.delete(k)})")
     # Abjurar Inimigos (9º, 2024): alvo longe recusa; perto pede SAB e gasta Canalizar Divindade
     E(P,"const f=minhaFicha();f.sis='2024';f.classes=[{c:'paladino',n:9,sk:''}];f.res={};save(f)");W(300)
     E(P,"const t=MP.toks.get('tU');t.x=1400;t.y=1000;const a=MP.toks.get('tA');a.x=70;a.y=70");E(P,"MP.alvos=new Set(['tU']);act.abjurar()");W(500);ok('Abjurar: alvo a mais de 18 m recusado',E(P,"+(F().res.canal_p||0)")==0,E(P,"JSON.stringify([F().res,F().classes,minhaFicha()===F(),tokQuad(MP.toks.get('tA'),MP.toks.get('tU')),MP.toks.get('tA').x,MP.toks.get('tA').y])"))
