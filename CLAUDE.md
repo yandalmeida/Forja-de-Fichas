@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-v** — "Maestria em Armas na mesa" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-w** — "Inspiração de Bardo, Marca do Caçador e Golpe Ardiloso" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -175,6 +175,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-w: Inspiração de Bardo (`act.bidar` → efeito `bi` no aliado via `condPede`; `biMeu`/`INSP_ULT`/`act.biusa` no `show` de d20);
+  Marca do Caçador presa ao alvo (`f.marcaAlvo` em `dxtog`, filtro em `xtraDe`); Golpe Ardiloso (`ardil` em `ecoClasse`, `act.ardil`). Faltam Metamagia/Fonte de Magia, Intervenção Divina.
 
 - 2026-12-21 — Versão 2026.12.22-v: Maestria em Armas na mesa (`mstDe` no `act.atk` como `extra.mst`; `mstAplica` no `depois` do ataque: svPedir/condPede;
   efeito novo `vx` = vantagem só para `src`, copiado em `efMonta`; `empurra(t,sid,mt)`); `ecoClasseHTML`/`ecoClasse` (mira, paci, vento) no painel do turno;

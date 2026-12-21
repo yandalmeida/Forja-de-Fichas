@@ -1,5 +1,17 @@
 [
  {
+  "v": "2026.12.22-w",
+  "data": "2026-12-20",
+  "titulo": "Inspiração de Bardo, Marca do Caçador e Golpe Ardiloso",
+  "novo": [
+   "Inspiração de Bardo: botão Dar a um aliado (marque o aliado no mapa, até 18 m). Ele vê o efeito no token e, depois de rolar um d20, aparece o botão para somar o dado.",
+   "Golpe Ardiloso (ladino 5º, 2024) no painel do turno: Veneno, Derrubar ou Recuar, com a CD já calculada."
+  ],
+  "melhor": [
+   "Marca do Caçador fica presa ao alvo marcado quando você a liga na mesa: o dado extra só entra nos ataques contra ele."
+  ]
+ },
+ {
   "v": "2026.12.22-v",
   "data": "2026-12-20",
   "titulo": "Maestria em Armas na mesa",
