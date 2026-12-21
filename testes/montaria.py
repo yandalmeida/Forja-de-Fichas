@@ -59,6 +59,9 @@ with sync_playwright() as p:
     # arrastar o cavaleiro é recusado
     E(P,"(()=>{const t=MP.toks.get('tA');MP.drag={id:'tA',x0:t.x,y0:t.y,moved:true};t.x=315;t.y=315;return mpDragFim()})()");W(500)
     a=next(t for t in st(P) if t['id']=='tA');ok('arrastar o cavaleiro não separa da montaria',(a['x'],a['y'])==(700,490) and E(P,'MP.sel')==cid,a)
+    # arrastar o cavaleiro com o mouse move a montaria e ele junto
+    bx=P.locator('[data-tok=tA]').bounding_box();P.mouse.move(bx['x']+bx['width']/2,bx['y']+bx['height']/2);P.mouse.down();P.mouse.move(bx['x']+bx['width']/2+80,bx['y']+bx['height']/2,steps=8);P.mouse.up();W(900)
+    a=next(t for t in st(P) if t['id']=='tA');m_=next(t for t in st(P) if t['id']==cid);ok('arrastar o cavaleiro leva a montaria',(a['x'],a['y'])==(m_['x'],m_['y']) and m_['x']!=700,(a,m_))
     # 4) imagem montado
     E(P,"ftokSet('fA',f=>{f.tokImgMont='%s'})"%PNG);E(P,"mpToksRender()");W(700)
     ok('imagem montado no cavaleiro',E(P,"mpInfo(MP.toks.get('tA')).imgMont")==True and PNG[:40] in E(P,"document.querySelector('[data-tok=tA] .tki').style.backgroundImage"))
