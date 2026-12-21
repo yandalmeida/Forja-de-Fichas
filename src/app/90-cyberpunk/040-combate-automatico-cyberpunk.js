@@ -241,8 +241,9 @@ Object.assign(act,{
  cpoSalva(){const o=CPO.ed;if(!o)return;const g=k=>{const i=$('#cpo-'+k);return i?(i.type==='checkbox'?i.checked:i.value):undefined};
   const nome=(g('nome')||'').trim();if(!nome){show({label:'Oficina',total:'✋',det:'Dê um nome antes de salvar.'});return}
   const id=o.id&&HB[o.id]?o.id:uid(),n={...(HB[id]||{}),id,tipo:o.tipo,nome,updatedAt:Date.now()};
-  ['dano','per','cap','cdt','maos','oc','custo','esp','pb','pen','parte','inst','hum','dado','dv','tx'].forEach(k=>{const v=g(k);if(v!==undefined)n[k]=typeof v==='string'?v.trim().slice(0,600):v});
-  HB[id]=n;persistHB();pushHB(id);injectHB();CPO.ed=null;cpOficina();show({label:'Oficina',total:'✓',det:esc(nome)+' salvo. Já aparece nas fichas.'})},
+  ['dano','per','cap','cdt','maos','oc','custo','esp','pb','pen','parte','inst','hum','dado','dv','tx','nivel','pbc','pv','ref','mov','esq','aut'].forEach(k=>{const v=g(k);if(v!==undefined)n[k]=typeof v==='string'?v.trim().slice(0,600):v});
+  if(o.tipo==='cpr_pnj')n.armas=[0,1,2].map(i=>({n:(g('w'+i+'n')||'').trim().slice(0,60),tp:g('w'+i+'t')||'pistola',dano:(g('w'+i+'d')||'').trim().slice(0,20)||'2d6',base:+g('w'+i+'b')||0,cap:+g('w'+i+'c')||0,cdt:+g('w'+i+'r')||1,tags:(g('w'+i+'g')||'').trim().slice(0,200)})).filter(w=>w.n);
+  HB[id]=n;persistHB();pushHB(id);injectHB();CPO.ed=null;cpOficina();show({label:'Oficina',total:'✓',det:esc(nome)+(o.tipo==='cpr_pnj'?' salvo. Já aparece no Novo token das mesas de Cyberpunk.':' salvo. Já aparece nas fichas.')})},
  cpoApaga(b){const o=HB[b.dataset.id];if(!o||!confirm('Apagar “'+(o.nome||'')+'”? Fichas que já usam continuam com a cópia delas.'))return;o.deleted=true;o.updatedAt=Date.now();persistHB();pushHB(o.id);injectHB();cpOficina()},
  cpPmTira(){if(RO)return;const f=F(),v=Math.abs(Math.round(+(($('#cpPmV')||{}).value)||0)),m=(($('#cpPmM')||{}).value||'').trim();if(!v)return;const t=Math.min(v,f.cp.pm);if(!t){sesAvisoTxt('Não há PM para tirar.');return}f.cp.pm-=t;f.cp.pmLog.push({d:cpHoje(),v:-t,m:m||'PM tirados'});cpSalva(f)},
  cpPmGanha(){if(RO)return;const f=F(),v=Math.abs(Math.round(+(($('#cpPmV')||{}).value)||0)),m=(($('#cpPmM')||{}).value||'').trim();if(!v)return;f.cp.pm=Math.max(0,f.cp.pm+v);f.cp.pmLog.push({d:cpHoje(),v,m:m||'PM ganhos'});cpSalva(f)},
