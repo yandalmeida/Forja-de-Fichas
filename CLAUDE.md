@@ -164,9 +164,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
       manobras, escolas do mago, linhagens e magias de espécie.
   - **Importar ficha de PDF**: lê folha oficial 2024 (completa, abreviada, impressa), D&D Beyond, Homebrewery/GM
     Binder, blocos separados por fonte; compara os números com o cálculo da ficha. Pode receber mais formatos.
-- Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): migrações aplicadas até
-  `2026-12-19_mensagem_privada.sql`. **Pendente: `2026-12-21_objs_cyberpunk.sql`** (libera `cpa`/`cpd` para jogadores; sem ela o ataque e a
-  defesa do jogador de Cyberpunk são recusados pela RLS).
+- Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
+  `banco/` estão aplicadas**, até `2026-12-21_objs_cyberpunk.sql` (aplicada pelo conector com o ok do dono em 21/12/2026; libera `cpa`/`cpd`).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
