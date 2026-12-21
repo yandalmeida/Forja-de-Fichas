@@ -169,5 +169,11 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     ficha("[{c:'paladino',n:3,sk:''}]","{for:16,des:10,con:14,int:8,sab:10,car:14}");E("(()=>{const f=F();f.pv.atual=1;f.res={};save(f);tab='geral';renderFicha()})()");W()
     E("act.maosUsar()");W();g.fill('#maos-v','6');E("act.maosCura(document.querySelector('[data-a=maosCura]'))");W()
     ok('Cura pelas Maos: cura 6 e tira 6 da reserva',E("[F().pv.atual,F().res.maos].join()")=='7,6',E("[F().pv.atual,F().res.maos].join()"))
+    # paladino 9 (2024): Abjurar Inimigos gasta Canalizar Divindade; Cura pelas Mãos tira Envenenado por 5 pontos
+    ficha("[{c:'paladino',n:9,sk:''}]","{for:16,des:10,con:14,int:8,sab:10,car:16}");E("(()=>{const f=F();f.res={};save(f);tab='combate';renderFicha()})()");W()
+    ok('botao Abjurar Inimigos no 9o nivel',g.locator('[data-a=abjurar]').count()==1)
+    E("act.abjurar()");W();ok('Abjurar fora da mesa mostra a CD e gasta Canalizar',E("F().res.canal_p")==1 and 'CD 15' in g.locator('#toast').inner_text(),[E("F().res.canal_p"),g.locator('#toast').inner_text()[:80]])
+    E("act.maosUsar()");W();g.fill('#maos-v','0');E("document.querySelector('[data-maosc=envenenado]').checked=true;act.maosCura(document.querySelector('[data-a=maosCura]'))");W()
+    ok('tirar Envenenado custa 5 da reserva',E("F().res.maos")==5,E("F().res.maos"))
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)

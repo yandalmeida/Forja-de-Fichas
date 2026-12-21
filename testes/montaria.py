@@ -82,11 +82,21 @@ with sync_playwright() as p:
     # 8) 2014 e Oficina
     E(P,"minhaFicha().sis='2014';doCast(0,'slot',2)");W(1000);c=cor(P);ok('2014: corcel de cavalo de guerra (CA 11, 19 PV)',c and c['d'].get('ca')==11 and c['d'].get('max')==19,c)
     E(P,"modal(ftokEdHTML('fA'))");W(300);ok('Oficina: botão de imagem montado',P.locator('[data-ftokm]').count()==1 and P.locator('[data-k=tokImgMont]').count()==1)
+    ok('Oficina: botão de imagem da montaria',P.locator('[data-ftokc]').count()==1)
+    E(P,"closeModal&&closeModal();const f=minhaFicha();f.tokImgCorcel=%s;save(f);doCast(0,'slot',2)"%json.dumps(PNG));W(1200);c=cor(P)
+    ok('montaria com a imagem escolhida',c and E(P,"MP.imgs['%s']"%c['id'])==PNG,c and E(P,"(MP.imgs['%s']||'').slice(0,40)"%c['id']))
     # combate: montar custa metade do deslocamento no turno
     E(G,"moSalva({id:'ie-S-ana',tipo:'ie',dono:'ana',dados:{n:'Lia',v:20,d:0,tok:'tA',u:'ana'}});moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
     c=cor(P)
     A_(P,'montar',v='tA',m=c['id']);W(600);ok('no turno, montar gasta metade do deslocamento',E(P,"MP.toks.get('tA').dados.mont")==c['id'] and abs(E(P,"+ecoDe(MP.toks.get('tA')).mv")-E(P,"velDe(MP.toks.get('tA')).v/2"))<.01,E(P,"[ecoLig(MP.toks.get('tA')),ecoDe(MP.toks.get('tA')),velDe(MP.toks.get('tA'))]"))
     E(P,"ecoSet(MP.toks.get('tA'),{mv:velDe(MP.toks.get('tA')).v-1})");W(400);A_(P,'desmontar',v='tA');W(400);ok('sem deslocamento: não desmonta',E(P,"MP.toks.get('tA').dados.mont")==c['id'])
+    # Abjurar Inimigos (9º, 2024): alvo longe recusa; perto pede SAB e gasta Canalizar Divindade
+    E(P,"const f=minhaFicha();f.sis='2024';f.classes=[{c:'paladino',n:9,sk:''}];f.res={};save(f)");W(300)
+    E(P,"const t=MP.toks.get('tU');t.x=1400;t.y=1000;const a=MP.toks.get('tA');a.x=70;a.y=70");E(P,"MP.alvos=new Set(['tU']);act.abjurar()");W(500);ok('Abjurar: alvo a mais de 18 m recusado',E(P,"+(F().res.canal_p||0)")==0,E(P,"JSON.stringify([F().res,F().classes,minhaFicha()===F(),tokQuad(MP.toks.get('tA'),MP.toks.get('tU')),MP.toks.get('tA').x,MP.toks.get('tA').y])"))
+    E(P,"const t=MP.toks.get('tU'),a=MP.toks.get('tA');t.x=a.x+140;t.y=a.y");W(300)
+    E(P,"MP.alvos=new Set(['tU']);act.abjurar()");W(900)
+    sv=E(P,"JSON.stringify([...MO.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados))")
+    ok('Abjurar: pede salvaguarda de SAB e gasta Canalizar',E(P,"+(F().res.canal_p||0)")==1 and '"at":"sab"' in sv and '"cd":%d'%E(P,"(c=>8+c.pb+c.m.car)(calc(F()))") in sv and 'amedrontado' in sv,sv[:300])
     ok('sem erros de página',not errs,errs[:3])
     b.close()
 print('\n%d ok, %d falhas'%tuple(F));sys.exit(1 if F[1] else 0)

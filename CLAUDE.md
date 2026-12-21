@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-o** — "Paladino montado e PV na mesa" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-p** — "Abjurar Inimigos e montaria personalizada" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -175,6 +175,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-p: Abjurar Inimigos (`act.abjurar`, botão no recurso `canal_p` da aba Combate, `svPedir` SAB + amedrontado 1 min);
+  Cura pelas Mãos tira condições a 5 pontos (`data-maosc`; Toque Restaurador no 14º de 2024); imagem própria do corcel (`f.tokImgCorcel`, `data-ftokc`, usada em `corcelCria`).
 
 - 2026-12-21 — Versão 2026.12.22-o: paladino: Destruição Divina grátis (`RES_MAG`, `resLivre`, opção 'g' em `sitOpcoes`/`xtraDe`/`dxHTML`, `docast` k='res'),
   Cura pelas Mãos (`maosUsar`/`maosCura`); montaria (agente: `montDe/cavDe/montSync/montar/desmontar/montVigia/corcelCria`, `dados.mont` só no cavaleiro,
