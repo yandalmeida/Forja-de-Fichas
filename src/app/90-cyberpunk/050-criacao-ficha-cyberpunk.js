@@ -196,4 +196,5 @@ function cfEvento(n){const b=document.body,tipo=n===10?'dez':n===1?'um':'';clear
  cfEvento.t=setTimeout(()=>{b.dataset.d10=''},tipo==='dez'?1800:1600)}
 addEventListener('resize',()=>{if(CF.raf){CF.gotas=[];cfIni()}});
 if(typeof view!=='undefined'&&view==='inicio')brIni();
-route();
+/* o que o carregamento das pastas anteriores deixou para quando o Cyberpunk existisse: catálogo com as criações da Oficina e fichas arrumadas */
+cpHbInject();for(const id in fichas)if(ehCpr(fichas[id])){try{cpNorm(fichas[id])}catch(e){}}

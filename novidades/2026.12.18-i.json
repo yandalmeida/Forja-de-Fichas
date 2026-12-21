@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-17",
+ "titulo": "Revisão do combate automático",
+ "novo": [
+  "Ataque rápido para tokens sem ficha de monstro.",
+  "O mestre pode rolar por um jogador ausente.",
+  "O dano que ficou para trás continua no painel até ser aplicado ou o turno virar."
+ ],
+ "melhor": [
+  "O app confere alvo e alcance antes de gastar a ação ou o espaço.",
+  "Cura e dano automático já vão para os alvos marcados."
+ ],
+ "corrigido": [
+  "Tirar alguém da iniciativa não faz mais a mesa perder a vez.",
+  "O mesmo dano não pode mais ser aplicado duas vezes."
+ ]
+}

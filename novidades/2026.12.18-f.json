@@ -1,0 +1,8 @@
+{
+ "data": "2026-12-16",
+ "titulo": "Habilidades nos itens",
+ "novo": [
+  "Itens podem ter habilidades próprias, com usos, tipo de ação e recuperação.",
+  "Itens podem dar bônus de ataque mágico e de CD para uma classe específica."
+ ]
+}

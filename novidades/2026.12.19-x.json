@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Compartilhe criações da Oficina e tokens com arte nova",
+ "novo": [
+  "Compartilhar criações da Oficina: toque no ícone de corrente de um item, monstro, magia, subclasse, token ou qualquer outra criação para gerar um link ou mandar no chat da mesa. Quem abre vê a criação e guarda uma cópia própria.",
+  "Se a criação usar outra sua (como o talento de um antecedente), ela vai junto. Quando você muda a original, quem tem a cópia pode atualizar. E dá para parar de compartilhar quando quiser.",
+  "Arte nova nos tokens genéricos: figuras em relevo, com luz, cenário e aro de metal no lugar dos emojis. São 156 agora, 62 a mais que antes.",
+  "Monstros sem imagem ganham a arte certa pelo nome, e os dragões saem na cor deles. Para trocar a de um token que já está no mapa, use “Arte pronta” no cartão dele."
+ ],
+ "melhor": [
+  "Ficha privada agora é o padrão de quem entra numa mesa: só você e o mestre veem, e você decide se abre. Quem já estava numa mesa continua como escolheu.",
+  "A aura do paladino volta a valer para os colegas mesmo com a ficha privada."
+ ]
+}

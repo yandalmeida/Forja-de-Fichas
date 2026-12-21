@@ -29,7 +29,7 @@ function brPasso(t){BR.raf=0;if(!brPode()){brPara();return}BR.raf=requestAnimati
  x.globalAlpha=1}
 function brPara(){if(BR.raf)cancelAnimationFrame(BR.raf);BR.raf=0;$('#brasas').classList.remove('on')}
 function brIni(){const b=$('#brBt'),cp=modoSis()==='cpr';b.hidden=brQuieto();b.textContent=cp?(brLig()?'Desligar a chuva neon':'Ligar a chuva neon'):brLig()?'Desligar as brasas animadas':'Ligar as brasas animadas';
- if(cp){brPara();cfIni();return}cfPara();
+ if(cp){brPara();if(typeof cfIni==='function')cfIni();return}if(typeof cfPara==='function')cfPara();   /* a chuva do Cyberpunk fica em 90-cyberpunk */
  if(!brPode()){brPara();return}const esc=brEscuro();if(!BR.sp||BR.esc!==esc){BR.sp=brSprites(esc);BR.esc=esc}
  brMede();const n=Math.round(Math.max(22,Math.min(76,BR.w*BR.h/14000)));while(BR.ps.length<n)BR.ps.push(brNasce({},true));BR.ps.length=n;BR.n=n;BR.i=brAlvo();
  $('#brasas').classList.add('on');if(!BR.raf){BR.t=performance.now();BR.raf=requestAnimationFrame(brPasso)}}

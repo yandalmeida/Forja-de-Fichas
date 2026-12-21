@@ -1,0 +1,7 @@
+{
+ "data": "2026-12-17",
+ "titulo": "Token de monstro da Oficina corrigido",
+ "corrigido": [
+  "Colocar na mesa um monstro criado na Oficina volta a usar o nome, a imagem e a ficha dele. Antes entrava um token genérico. Os tokens que saíram errados precisam ser apagados e colocados de novo."
+ ]
+}

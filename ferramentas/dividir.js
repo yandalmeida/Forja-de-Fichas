@@ -82,12 +82,13 @@ for(const s of secs){
     poe(`app/${pasta}/${n}-${nomeP}.js`,corpoApp.slice(c,f));
   });
 }
+{const ult=[...T.keys()].filter(k=>k.startsWith('app/')).sort().pop();T.set(ult,T.get(ult).replace(/route\(\);\n$/,''))}   // o montador põe route() no fim
 poe('pagina.html',pag);
 
 // ---------- grava numa pasta temporária, confere a ida e a volta e só então troca ----------
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'forja-src-'));
 for(const [rel,txt] of T){const a=path.join(tmp,rel);fs.mkdirSync(path.dirname(a),{recursive:true});fs.writeFileSync(a,txt)}
-const volta=montar(tmp).html;
+const volta=montar(tmp,{umBloco:true}).html;
 if(volta!==html){let i=0;while(volta[i]===html[i])i++;console.error('A volta não deu o mesmo html; primeira diferença no caractere',i);process.exit(1)}
 fs.rmSync(DEST,{recursive:true,force:true});fs.mkdirSync(path.dirname(DEST),{recursive:true});fs.cpSync(tmp,DEST,{recursive:true});fs.rmSync(tmp,{recursive:true,force:true});
 const kb=n=>Math.round(n/1024)+' KB';

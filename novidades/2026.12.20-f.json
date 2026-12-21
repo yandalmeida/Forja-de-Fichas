@@ -1,0 +1,18 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Subclasses de bruxo, clérigo, druida e feiticeiro",
+ "novo": [
+  "Magias sempre preparadas das subclasses de 2024 na aba Magias, com o botão Adicionar todas",
+  "Círculo da Terra: escolha o terreno e a lista troca sozinha",
+  "Magia Fonte de Luar",
+  "Contadores para as características de subclasse com usos limitados, como Passos Feéricos, Sorte do Sombrio e Transe da Ordem"
+ ],
+ "melhor": [
+  "Descrições completas nas 16 subclasses de bruxo, clérigo, druida e feiticeiro e no Colégio do Glamour",
+  "As magias do Guia de Xanathar também são achadas pelo nome em inglês"
+ ],
+ "corrigido": [
+  "Clarão Protetor volta no descanso curto a partir do 6º nível",
+  "Majestade Inquebrável faz o ataque errar, em vez de mudar de alvo"
+ ]
+}

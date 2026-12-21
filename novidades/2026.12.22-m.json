@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Importar PDF de D&D mais esperto",
+ "novo": [
+  "Importar PDF: fichas em bloco que não escrevem a classe (só \"nível de guerreiro\" nos textos) agora são reconhecidas."
+ ],
+ "melhor": [
+  "Importar PDF: reconhece melhor as fichas de 2024 (Maestria de Arma, Ordem Divina, Explorador Hábil, Ancestralidade Gigante e outros termos).",
+  "Importar PDF: armas com o nome certo e o dano com todos os bônus somados; armadura e escudo escritos junto da CA valem mais que o inventário.",
+  "Importar PDF: inventário em tabela com a quantidade certa, peso tirado do nome, linha de moedas (\"2460,1,2\") e sobras (\"Sobrou 10 PO\") viram dinheiro.",
+  "Importar PDF: mais nomes em português (Meia Armadura, Cota de Malha, Ferramentas de herbalismo, Comun, Mestre-Atirador, Matador de Magos, Marca do Sentinela e várias magias)."
+ ],
+ "corrigido": [
+  "Importar PDF: na folha brasileira, \"Bruxo-3\" virava nível 1; armas, bônus e dano em campos soltos não eram lidos; caixas de magia marcavam salvaguardas erradas.",
+  "Importar PDF: subclasse escolhida pelos nomes de 2014 das características numa ficha de 2024 (Domínio da Luz virava Paz)."
+ ]
+}

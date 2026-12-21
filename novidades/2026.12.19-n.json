@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Desfazer mais claro no combate",
+ "novo": [
+  "O painel de combate tem uma faixa de desfazer que diz o que vai voltar, por exemplo “Orc: −8 PV”. Ao lado ficam o Refazer e, para o mestre, o histórico das últimas mudanças.",
+  "Dizem que o d20 da tela principal reage a quem mexe com ele…"
+ ],
+ "melhor": [
+  "Dentro dos Ajustes do combate, a volta agora é um botão escrito “Combate”, à esquerda. Antes era uma seta quase igual à de desfazer.",
+  "O botão Desengajar tem um ícone próprio."
+ ]
+}

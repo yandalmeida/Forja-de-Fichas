@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Revisão de magias, armas e monstros",
+ "melhor": [
+  "PV, bônus de ataque e médias de dano dos 330 monstros foram conferidos, e o teste repete isso a cada versão"
+ ],
+ "corrigido": [
+  "Onda Trovejante causava 3d8 em vez de 2d8",
+  "Esquecimento (2024) causa 10d10 ao falhar; o 4d10 continua só em 2014",
+  "Barreira de Lâminas e Cão Fiel (2024) causam dano de energia, e o Cão Fiel pede salvaguarda de Destreza",
+  "Viagem Planar (2024) e Encarceramento Instantâneo não pedem mais uma salvaguarda que a regra não tem",
+  "Em fichas de 2014, o tridente causa 1d6 e a lança de montaria 1d12",
+  "Clava grande e pique agora têm peso no inventário"
+ ]
+}

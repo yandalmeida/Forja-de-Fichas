@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-17",
+ "titulo": "Truques e magias de 1º círculo com descrição completa",
+ "novo": [
+  "Os truques e as magias de 1º círculo que só tinham um resumo agora têm descrição completa, com componentes, tabelas, o que acontece em cada resultado e o ganho por nível ou espaço maior.",
+  "Em fichas de 2014, a descrição avisa o que muda nessas regras em magias como Raio de Bruxa, Proteção de Lâminas e as Destruições."
+ ],
+ "corrigido": [
+  "Amizade agora segue a regra de 2024: funciona só em Humanoides e acaba quando você ataca ou causa dano a qualquer um.",
+  "Raio de Bruxa deixa claro que o dano dos turnos seguintes vale mesmo se o primeiro ataque errar."
+ ]
+}

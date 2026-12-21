@@ -1,0 +1,20 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Altura, caminhos com curvas e escuridão",
+ "novo": [
+  "Altura do token: suba ou desça pelo card. Conta em alcance, áreas e ataque de oportunidade, e o botão Cair rola o dano da queda.",
+  "Caminho com curvas: ao arrastar o token, pare um instante (ou aperte Q) para marcar a curva. Voltar ao começo desfaz.",
+  "Paredes e portas fechadas seguram o token dos jogadores. O mestre atravessa e pode desligar nos ajustes do combate.",
+  "Ações de covil: o mestre escreve a lista e o covil entra na iniciativa 20.",
+  "Dano não letal em ataques corpo a corpo: o alvo fica desacordado em vez de morrer."
+ ],
+ "melhor": [
+  "Escuridão e névoa contam no ataque: quem não enxerga o alvo tem desvantagem, e quem não é visto tem vantagem. Usa as luzes do mapa, a visão no escuro e a Visão do Diabo.",
+  "Quem você está agarrando vai junto quando você anda, e arrastar custa mais movimento.",
+  "Amedrontado não consegue se aproximar de quem causa o medo."
+ ],
+ "corrigido": [
+  "Cura comum levantava personagem morto. Agora só magias de ressurreição ou o mestre.",
+  "Seis níveis de exaustão agora matam."
+ ]
+}

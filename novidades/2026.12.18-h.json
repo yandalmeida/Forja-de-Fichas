@@ -1,0 +1,7 @@
+{
+ "data": "2026-12-17",
+ "titulo": "Desfazer do mestre",
+ "novo": [
+  "O mestre pode desfazer e refazer dano, cura, condições, movimento e virada de turno, com histórico. No computador, use Ctrl+Z."
+ ]
+}

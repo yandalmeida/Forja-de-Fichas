@@ -26,9 +26,14 @@ app/                 o aplicativo, em ordem
 
 ## Regras que valem para o aplicativo
 
-- Os arquivos de `app/` são **um script só**, cortado em pedaços: eles entram na página em ordem alfabética do
-  caminho, dentro de um bloco `{ }`. Uma constante de um arquivo vale nos seguintes, e um arquivo não precisa
-  "importar" nada. Corte só entre comandos inteiros (nunca no meio de uma função ou de um objeto).
+- **Cada pasta de `app/` é um `<script>`** (na versão publicada, um arquivo próprio: uma versão nova só faz o aparelho
+  baixar de novo as pastas que mudaram). Dentro da pasta, os arquivos entram em ordem alfabética do caminho. As
+  constantes de topo valem em todas as pastas seguintes, e um arquivo não precisa "importar" nada. Corte só entre
+  comandos inteiros (nunca no meio de uma função ou de um objeto).
+- **Ordem de carregamento:** uma função só existe depois que a pasta dela carregou. O que roda ao carregar (fora de
+  funções, e o que isso chama) só pode usar funções da própria pasta ou das anteriores. O que precisa do app inteiro
+  entra em `aoIniciar(fn)` (`10-nucleo/001-inicio.js`), que roda logo depois da primeira tela. `node testes/ordem.js` confere.
+- `APP_VER` não fica aqui: sai da versão mais nova de `../novidades/` (crie com `node ferramentas/versao.js`).
 - Arquivo novo: escolha a pasta pelo assunto e um número que o ponha no lugar certo da ordem (ex.: entre
   `040-` e `050-`, use `045-`). Ele precisa vir depois de tudo o que usa ao carregar.
 - **Ações (cliques)**: um botão `data-a="nome"` chama `act.nome(botao, evento)`. O objeto `act` nasce vazio em

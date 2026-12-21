@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-16",
+ "titulo": "Mesa mais sincronizada",
+ "melhor": [
+  "Quando duas pessoas mexem no mesmo token, uma mudança não apaga mais a outra.",
+  "Perder a concentração encerra os efeitos na hora."
+ ],
+ "corrigido": [
+  "Tokens não voltam mais para a posição antiga por um instante."
+ ]
+}

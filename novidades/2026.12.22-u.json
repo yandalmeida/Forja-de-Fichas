@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Bárbaro, guerreiro, monge e recuperação de espaços",
+ "novo": [
+  "Bárbaro: Ataque Descuidado nos ataques (vantagem com Força).",
+  "Monge (5º): botão Golpe Atordoante nos Pontos de Foco/Ki. Gasta 1 ponto e pede Constituição ao alvo marcado no mapa; quem falhar fica Atordoado.",
+  "Recuperação Arcana (mago), Recuperação Natural (druida) e Astúcia Mágica (bruxo) ganharam o botão Recuperar: você escolhe os espaços gastos dentro do limite e eles voltam.",
+  "Botão Grátis na lista de magias (2024) para Marca do Caçador (Inimigo Favorito do patrulheiro), Contatar Outro Plano (Contatar Patrono do bruxo) e Encontrar Familiar (Companheiro Selvagem do druida, gasta 1 Forma Selvagem)."
+ ],
+ "melhor": [
+  "Ligar a Fúria gasta um uso (e avisa quando não sobra nenhum).",
+  "Retomar o Fôlego e Incansável gastam o uso e aplicam a cura ou os PV temporários na hora, na ficha e na mesa."
+ ]
+}

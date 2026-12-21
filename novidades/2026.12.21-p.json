@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Busca de perícia e correções no Cyberpunk",
+ "novo": [
+  "Busca de perícia na ficha de Cyberpunk: digite parte do nome (com ou sem acento) e aperte Enter para rolar a primeira que aparecer"
+ ],
+ "melhor": [
+  "Os blocos de perícia são distribuídos em três colunas de altura parecida, sem vãos"
+ ],
+ "corrigido": [
+  "No modo Cyberpunk, o botão “Voltar à mesa” e o chat da mesa de D&D não aparecem mais, e o endereço da mesa volta para o início: as sessões de Cyberpunk chegam numa próxima etapa"
+ ]
+}

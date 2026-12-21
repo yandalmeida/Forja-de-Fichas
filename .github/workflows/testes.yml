@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node testes/sintaxe.js
-      - run: npm install --no-save --no-package-lock @electric-sql/pglite
+      - run: npm install --no-save --no-package-lock @electric-sql/pglite acorn
+      - run: node testes/ordem.js
       - run: for f in testes/banco_*.mjs; do echo "== $f"; node "$f" || exit 1; done
   # navegador: 4 grupos ao mesmo tempo (veja testes/grupo.sh)
   testes:

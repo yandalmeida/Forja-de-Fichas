@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Mapas prontos, armadilhas e tela para TV",
+ "novo": [
+  "Importar mapa com paredes: arquivos .dd2vtt e .uvtt entram com grade, paredes, portas e luzes prontas. Fica em Cena, Imagem do mapa.",
+  "Armadilhas: o mestre esconde no mapa, e elas disparam quando um token passa por cima, com texto, salvaguarda, dano e condição.",
+  "Tela para TV: uma janela só com o mapa, como os jogadores veem. Pode seguir a visão do mestre.",
+  "Saque para o grupo: o ouro é dividido por igual, cada um pega os itens que quiser, e dá para dividir XP junto."
+ ],
+ "melhor": [
+  "Cenas agora guardam paredes, luzes, teleportes e armadilhas.",
+  "A mesa baixa menos dados durante o jogo."
+ ],
+ "corrigido": []
+}

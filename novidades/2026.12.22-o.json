@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Paladino montado e PV na mesa",
+ "novo": [
+  "Montaria: conjurar Encontrar Montaria põe o corcel no mapa ao seu lado (CA e PV pelo círculo da magia, 18 m de deslocamento).",
+  "Montaria: botão Montar/Desmontar no painel do token (custa metade do deslocamento no turno); mover a montaria leva o cavaleiro junto; se a montaria cair a 0 PV, o cavaleiro cai (ou usa a reação para cair de pé).",
+  "Montaria: imagem de montado na Oficina do token; montado, o token muda para essa imagem.",
+  "Paladino: botão Usar na Cura pelas Mãos, que cura você ou o alvo marcado no mapa."
+ ],
+ "melhor": [
+  "Mesa: ficha privada agora mostra PV e CA (ou PB no Cyberpunk) aos colegas; o resto da ficha continua privado.",
+  "Cyberpunk: PNJ também pode mostrar só a barra de vida, sem números."
+ ],
+ "corrigido": [
+  "Paladino de 2024: a Destruição Divina grátis (1× por descanso longo) não gasta mais espaço de magia, no combate automático, na ficha e na lista de magias."
+ ]
+}

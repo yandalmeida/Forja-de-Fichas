@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Lista de sessões, ficha privada e regras da mesa",
+ "novo": [
+  "Sessões agora abre a lista das mesas de que você participa. Dali você volta para a mesa aberta, troca para outra, entra com um código ou cria a sua.",
+  "Ficha privada: na aba Mesa, toque em “Deixar privada” e só você e o mestre veem a sua ficha. Também dá para marcar ao entrar com o código. Os colegas continuam vendo nome, foto e token.",
+  "Regras da mesa: ao criar uma sessão, o mestre escolhe a edição, como se sobe de nível (XP, marcos ou sem controle), o nível inicial, os PV ao subir, o método de atributos, se vale homebrew e escreve as regras da casa.",
+  "Com XP, o mestre distribui pela mesa ou direto do resumo do combate, e a ficha avisa quando dá para subir. Com marcos, ele libera o próximo nível com um botão.",
+  "Quem está na mesa sem personagem pode criar um já com as regras dela."
+ ],
+ "melhor": [
+  "O mestre vê um aviso no cartão de quem está com ficha de outra edição, acima do nível da mesa ou com homebrew quando não vale."
+ ]
+}

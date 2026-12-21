@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Mapa com andares",
+ "novo": [
+  "Andares: o mestre põe vários andares no mesmo mapa, cada um com imagem, paredes, névoa e armadilhas próprias. Fica em Cena, Andares.",
+  "Escadas: um teleporte entre dois andares leva o token de um para o outro, nos dois sentidos.",
+  "Cada jogador vê sozinho o andar do próprio personagem."
+ ],
+ "melhor": [
+  "Cenas guardam todos os andares."
+ ],
+ "corrigido": []
+}

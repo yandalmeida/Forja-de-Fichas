@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Costa da Espada e Artífice completos",
+ "melhor": [
+  "As 6 subclasses de Costa da Espada (Furioso de Batalha, Domínio Arcano, Dragão Púrpura, Longa Morte, Coroa e Patrono Imortal) têm o texto completo de cada característica",
+  "Artífice: as 12 características da classe e os 4 especialistas (Alquimista, Armeiro, Artilheiro e Ferreiro de Batalha) agora trazem alcance, duração, usos e números, com os dados do Defensor de Aço e do Canhão Místico"
+ ],
+ "corrigido": [
+  "Domínio Arcano e Juramento da Coroa estavam sem as magias sempre preparadas, e o Patrono Imortal sem a lista expandida",
+  "Adepto em Itens Mágicos: fabricar itens comuns e incomuns leva um quarto do tempo, não metade"
+ ]
+}

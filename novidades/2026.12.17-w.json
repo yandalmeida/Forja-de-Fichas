@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-16",
+ "titulo": "Jogador contra jogador",
+ "novo": [
+  "Ataque de oportunidade também em combates entre jogadores.",
+  "Arma modelo: crie uma arma a partir de uma arma base."
+ ],
+ "corrigido": [
+  "O token não cobre mais a barra de vida."
+ ]
+}

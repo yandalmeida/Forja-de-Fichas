@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Mapa não some por recusa do banco",
+ "melhor": [
+  "Colegas com ficha privada passam a mostrar a barra de PV e a armadura na mesa assim que entram, sem precisar mexer na ficha."
+ ],
+ "corrigido": [
+  "O mapa não some mais com o aviso de banco não ativado quando o banco recusa uma ação (por exemplo, um jogador criando um token escondido).",
+  "Jogadores não criam tokens escondidos: só o mestre pode."
+ ]
+}

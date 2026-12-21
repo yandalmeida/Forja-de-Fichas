@@ -1,0 +1,70 @@
+# Frente: Cyberpunk RED (ficha, criação, Oficina, importar, mesa e combate)
+
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
+
+- **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
+roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
+lesões críticas completas 2d6 com reparo e tratamento. Conferidos no livro: 86 pontos de perícia e custos de PM (nível × 20, ×2
+dobra; Habilidade do Papel × 60). "Tocar Instrumento" não é ×2 (estava errado). O livro todo está em texto em
+`/home/claude/livro/core.txt` só na sessão que o recebeu; peça os PDFs ao dono se precisar de novo (o do Drive passa de 10 MB).
+Fundo animado do modo (`CF`, `cfIni`, chuva neon em `#cpfundo`) e reação ao d10 (`cfEvento`, `body[data-d10]`).
+**Pedido do dono (20/12): arrumar o visual em 3 etapas.** 1) ✅ ficha em abas (`CP_ABAS`, `cpTab`, `cpAbaHTML`) e perícias em
+colunas sem buracos (2026.12.21-m). 2) ✅ aba Combate (`cpCombateHTML`, `cpRecebe` com armadura/cabeça/arma branca, `cpCritRola`,
+`cpIni`, `cpBrigaDano`) (2026.12.21-n). 3) ✅ criação mais limpa: passos com nome (`.cpstep`, `cwIr`), cartões de método/papel,
+Fluxovida em grupos, revisão completa (2026.12.21-o). As 3 etapas do pedido estão feitas.
+**Segundo pedido (20/12), em 3 etapas:** 1) ✅ sessões bloqueadas no modo cpr (rota, botão "Voltar à mesa", chat), busca de
+perícia (`CPB`, `cpBuscaAplica`), perícias em 3 colunas equilibradas (`cpColunas`) (2026.12.21-p). 2) ✅ aba do Papel (`cpPapelHTML`;
+`CP_SOL`, `CP_ESP`, `CP_DROGAS`, `CP_FAIXAS`, `CP_PAPEL_REGRA`; dados em `f.cp.sol/esp/med/papelNt`), descrições (`CPB.desc`) (2026.12.21-q).
+3) ✅ aba Personagem (`cpPersoHTML`, `f.cp.apar`, retrato em `f.foto`) e visual da ficha (`f.tema.cor/anel/cpf`, `CP_FUNDOS`,
+`data-cpf` no `<html>`) (2026.12.21-r). As 3 etapas do segundo pedido estão feitas.
+**Terceiro pedido (20/12):** polir ficha e criação inspirando-se no D&D, depois **Oficina e importar PDF de Cyberpunk**.
+1) ✅ listas por papel (`CP_LISTA`, `f.cp.lista`) e histórico de PM (`f.cp.pmLog`, `cpPmHTML`) (2026.12.21-s).
+2) ✅ criação com resumo lateral (`.cpwres`), apelido e sortear nome (`cwNomeAle`) (2026.12.21-t). 3) ✅ Oficina de Cyberpunk
+(`cpOficina`, `CPO_T`, criações em `HB` com tipo `cpr_arma/cpr_armd/cpr_cyber/cpr_item`, injetadas em `CPR.*` por `cpHbInject`
+com chave `hb_<id>`; `cpHbInject` roda dentro de `injectHB`, no carregamento: não use constantes da seção cpr nela) (2026.12.21-u). 4) ✅ importar PDF de Cyberpunk
+(`cpPdfAbre`, `cpPdfEntende` com `CPI_AT`/`CPI_PER`/`CPI_PAPEL` em inglês e português, tela `cpPdfTela`, `act.cpiCria`; JSON com
+`sis:'cpr'` em `doimport`; teste `testes/cyberpunk_pdf.py`) (2026.12.21-v). As 4 etapas do terceiro pedido estão feitas.
+**Fontes (livros) no Cyberpunk** (2026.12.21-w): `CPR.FONTES` (`core`, `cemk`), `CPR.SRC` marca chave → fonte; `f.cp.fontes`
+(sempre com 'core'), `cw.fontes` na criação; `cpFok(fontes,k)` filtra catálogos. Conteúdo do Edgerunners Mission Kit em
+`ferramentas/cpr/cemk.py` (armas, cyberware, itens em `CPR.ITENS0`, `QUICKHACKS`, `HUM_PERDA/GANHO`, `REL_CEMK`). Para um livro novo:
+um arquivo como o cemk.py, a fonte em `FONTES` e as chaves em `SRC`. Na sua pasta do Drive só existem o livro básico e o kit.
+**Quarto pedido (20/12), em 3 etapas:** 1) ✅ atalhos na mesma ordem nos dois modos; etiqueta EMK virou `.cpemk` (colidia com a
+lista do pacote `.cpkit`); Neuroport grátis com o kit (`cw.neuro`, caixa no passo Equipamento, `cpCria` põe custo 0 e Hum. 0);
+quickhacks trancados pelo nível de Interface (`cpQhNivel`); `CP_KIT_PAPEL` com os ajustes dos papéis nos anos 2070 (2026.12.21-x).
+2) ✅ quadro "Ganhar ou perder Humanidade" (`cpHumAj`, `cpHumZera`, saldo em `f.cp.humOutro`); quickhack na Oficina (tipo `cpr_qh`,
+`dv`; `cpHbInject` guarda a lista do livro em `CPR.QH0` e acrescenta `[nome ✦,dv,tx,'hb_id']`) (2026.12.21-y). 3) ✅ conta inteira da
+rolagem (`cpConta(r,termos)` usada por `cpMostra`, `cpIni` e `cpDanoRola`) (2026.12.21-z).
+**Importar PDF de Cyberpunk polido com duas fichas reais do dono** (2026.12.22-a): `cpPdfCampos(D)` lê pelos nomes dos campos a folha
+preenchível brasileira (`CPI_PT_PER`: NVL 1..72 na ordem da folha; cyberware por parte com DADOS 1..56; caixas "Caixa de seleção 1..8" = peça base;
+equipamento 17..19 usa NOTAS EQUIPAMENTOS 19..21, e 17/18 são munição/dinheiro) e a oficial em inglês (`CPI_EN_PER`: LVL<perícia>, LVL..LVL_8 = idiomas,
+especialistas, ciências, instrumentos; nunca os campos Total). `cpiAcha` + `CPI_ALI` casam armas/armaduras/cyberware (nomes em inglês) com o catálogo;
+Neuroport vale como Link Neural e entra com Hum. 0; Humanidade da folha vira o saldo `humOutro`; `cpiPapelFluxo` casa o parágrafo da Fluxovida do papel
+com as tabelas frase a frase (só com folga). Avisos na conferência: `cpiAvisos`. Testes com folhas falsas de mesmos nomes em `testes/cyberpunk_pdf.py`.
+**Aba Cyberware como a folha** (2026.12.22-b): `CP_SLOTS` (id, título, parte, lado, peça base), `cpCyberHTML` (4 colunas, esqueleto `cpEsqueleto`
+no meio), `cpSlotDe`, `cpEhBase` (Neuroport vale como Link Neural), estado `CPY` (peça aberta, caixa adicionando), ações `cpCyAbre/cpCyNovo/cpCyBase`,
+`select[data-cyadd]`. Peças têm `lado` ('esq'/'dir'/''); nova parte `Borgware`.
+**Mesa de Cyberpunk** — desenho em `docs/superpowers/specs/2026-12-20-cyberpunk-mesa-design.md` (3 etapas). 1) ✅ mesa básica (2026.12.22-c):
+`sesCpr(s)` (tema.sis==='cpr'); `sesFichas` e a lista de mesas por sistema; `sesAbrir`/`route` põem o site no sistema da mesa; `cpMesaCard`;
+`mpFicha` usa `cpCalc` e põe o PB do corpo em `c.ca`; `cpIniTok` (REF+1d10+Kerenzikov+Reação do Solo; PNJ usa `dados.ref`); `cpDanoNaFicha`;
+escondidos no cpr: regras/almanaque, encontros, salvaguarda, SRD/HB, covil, concentração (`concMudou`) e `mortePrompt`. Teste `testes/cyberpunk_mesa.py`.
+Almanaque de Cyberpunk (2026.12.22-d): bloco `<script>/* almanaque_cpr.js */` com `window.ALMTX_CPR` (mesmo formato do almanaque.js); `almCpr()` (modo cpr)
+troca o texto em `almLe`, esconde 2024/2014; a aba Regras da mesa volta numa mesa de Cyberpunk.
+2) ✅ combate automático (2026.12.22-e): `CP_DVT`/`CP_FAIXA` (tabela de DV por alcance), `CP_CC`, `CP_TIPO_K` + `cpArmaTipo`, `cpMetros` (quadrado = 2 m),
+`cpAtqModalHTML`/`cpAtqVai` (jogador: armas da ficha; mestre: PNJ selecionado com tipo/base/dano em `dados.atq/dano`), obj `cpa` (ataque) e `cpd`
+(defesa, `-d` do defensor ou `-x` rolada pelo atacante após `CP_DEF_MS`=25 s), `cpDefPrompt`, `cpCombProcessa` (em moRender e moTick), `cpDanoMesa` →
+`danoAplica(..., q={cp:{loc,meio,cr}})` → `cpDanoAtqFicha` / `cpDanoAtqTok` (`cpPassa`: PB, metade, desgaste, cabeça ×2; lesão com +5; mortal = lesão a cada
+acerto). Resistência à Morte: `f.cp.morteN` (sobe a cada teste, zera com PV ≥ 1), `f.cp.morto`, `cpMorteVez` no começo do turno. Toast fica com `fica:true`.
+Ajustes (2026.12.22-f), achados testando + auditoria da mesa: `cpRenderFicha` escreve no painel `#fichaRapB` quando aberto (FR) e os eventos cp usam
+`:is(#v-ficha,#fichaRapB)`; `frCab` com PV/PB; `cpEcoHTML` (Ação + Movimento MOV×2, Correr, Levantar), `velDe` cpr, `ecoPede` cpr, `cpGastaAtq` (CDT 2 =
+dois ataques por ação); `cpatq` passa por `cbPode` (combate ativo e na vez); guardas `sesCpr(SES)` em oaQuem/movReage/atkReage/desReage/conjReage/reacOpc/
+auraPub/tokAuras/concMinha/zonaVigia; `inimeu` e `dsfFicha0` com ramo cpr; painel do PNJ com `dados.ca/cab/ref/esq/mov`; config do combate filtrada.
+3) Etapa 3 em levas. Leva 1 ✅ (2026.12.22-i): `window.CPR_INI` (bloco `cpr_inimigos.js` gerado por `ferramentas/cpr/inimigos.py` a partir de `inimigos.json`;
+10 inimigos do livro, Oficial de Segurança com o −2 da armadura), chips no `mpTokModalHTML` (`act.cpInimigo`, `MP.tkIni`, `cpIniDados`), armas no token
+(`dados.armas`, `#cpq-w`, `act.cpPnjRec`), penalidade de ferimento do PNJ (`cpPnjMod`). Leva 2 ✅ (2026.12.22-j): `cpModos(a,tp)` (tags do catálogo/PNJ),
+`#cpq-m`, `CP_DVA`/`cpDVA`, `cpArea`; `cpAtqVai` com modo auto (perícia `automatica`, PNJ `dados.aut`, 10 balas, `arma.amax`), sup (sem alvo, publica
+quem testa Concentração), exp (DV 13, vários alvos a 6 m) e área (5×5 quadrados em volta do alvo); grupo `d.g` com um dano só em `cpDanoMesa`.
+Leva 3 ✅ (2026.12.22-k): `CP_CRIT_FX`/`cpCritMods` (lesões em `cpCalc`: `c.lz`, `c.mod`, MOV; `semEsq` em `cpDefDe`), Solo `falha`
+(`cpRola(base,rnd,semImp)`), `defl` (`cpDanoAtqFicha`, `f.cp.deflR`), `fraco` (`cpDanoMesa`, `f.cp.fracoR`), `cpRodada()`; Estabilizar (`ecoac` 'estab').
+**Falta da etapa 3:** cobertura (PV da cobertura), arremessar granada (DES + Atletismo, 25 m), PNJ próprio na Oficina. Depois: netrunning e veículos.
+Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
+com preços. Depois da mesa: netrunning e veículos.

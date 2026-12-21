@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Fogo automático, supressão, escopeta e explosivos",
+ "novo": [
+  "Cyberpunk: modos de disparo no ataque. Fogo automático (10 balas, tabela própria de DV, 2d6 multiplicado por quanto passar a defesa, até ×3 ou ×4).",
+  "Cyberpunk: fogo de supressão (10 balas; quem está a até 25 m testa Concentração contra a sua rolagem).",
+  "Cyberpunk: cápsula expansiva da espingarda (DV 13, 3d6 em todos os alvos marcados a até 6 m, com um dano só).",
+  "Cyberpunk: lança-granadas e lança-mísseis explodem numa área de 10 × 10 m em volta do alvo; quem tem REF 8 ou mais pode esquivar."
+ ]
+}

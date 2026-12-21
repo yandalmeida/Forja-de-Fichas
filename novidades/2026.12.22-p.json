@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Abjurar Inimigos e montaria personalizada",
+ "novo": [
+  "Paladino (9º, 2024): botão Abjurar Inimigos na aba Combate. Gasta Canalizar Divindade, confere os 18 m e o limite de alvos e pede a salvaguarda de Sabedoria na mesa; quem falhar fica Amedrontado por 1 minuto.",
+  "Cura pelas Mãos pode tirar Envenenado gastando 5 pontos. No 14º nível (2024), o Toque Restaurador também tira Cego, Enfeitiçado, Surdo, Amedrontado, Paralisado e Atordoado.",
+  "Imagem da montaria: no token da ficha, envie a imagem do seu corcel. Ao conjurar Encontrar Montaria, ele aparece com ela."
+ ],
+ "corrigido": [
+  "Montado, dá para arrastar o próprio token: a montaria anda e leva você junto (antes só pela ferramenta de seleção)."
+ ]
+}

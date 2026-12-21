@@ -1,0 +1,9 @@
+{
+ "data": "2026-12-17",
+ "titulo": "Resistências e imunidades no dano",
+ "novo": [
+  "Resistência, imunidade e vulnerabilidade entram sozinhas no dano: espécie, classe, talentos, itens, magias e monstros.",
+  "Painel 🛡 Defesas contra dano na aba Combate, para ligar, desligar e criar defesas.",
+  "Ataques de monstro com dois tipos de dano, cada um calculado em separado."
+ ]
+}

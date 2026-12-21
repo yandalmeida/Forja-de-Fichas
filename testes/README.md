@@ -4,6 +4,7 @@ Rodam sozinhos no GitHub (aba **Actions**) a cada envio para a `main` ou para um
 
 | Arquivo | O que confere |
 |---|---|
+| `ordem.js` | Ordem de carregamento das pastas do app (veja abaixo) |
 | `sintaxe.js` | Se todos os scripts do site abrem sem erro (aponta o arquivo de `src/` e a linha) |
 | `catalogo.py` | Todas as classes, subclasses, defesas e ataques de monstro; e se `versao.json` bate com `APP_VER` |
 | `mesa.py` | Uma mesa inteira, com mestre e jogadora em dois navegadores |
@@ -30,8 +31,9 @@ O código fica em `src/` (veja `src/README.md`). `node ferramentas/montar.js` ju
 
 ## Ao publicar
 
-1. Mude `APP_VER` em `src/app/10-nucleo/040-armazenamento-sincronizacao.js`.
-2. Acrescente a atualização no topo de `novidades.json`: versão, data, título e pelo menos um item em `novo`, `melhor` ou `corrigido`. Escreva para quem joga, sem termos técnicos.
-3. Ponha a mesma versão e o mesmo título em `versao.json`. É isso que mostra o aviso para quem está com a página aberta.
+Crie a versão com `node ferramentas/versao.js "Título" --novo "..."` (ou `--melhor`, `--corrigido`). Ela vira um arquivo em `novidades/`, e o
+`APP_VER`, o `versao.json` e o `novidades.json` saem dali sozinhos (`node ferramentas/montar.js`). Escreva para quem joga, sem termos técnicos.
 
-O teste `catalogo.py` falha se algum desses passos faltar.
+| Arquivo | O que confere |
+|---|---|
+| `ordem.js` | Que nada roda no carregamento chamando uma função de uma pasta do app que ainda não carregou (precisa de `npm i --no-save acorn`) |

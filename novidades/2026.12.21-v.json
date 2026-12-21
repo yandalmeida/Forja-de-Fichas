@@ -1,0 +1,8 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Importar ficha de Cyberpunk",
+ "novo": [
+  "Importar no modo Cyberpunk: escolha o PDF da sua ficha de Cyberpunk RED (preenchida no computador ou impressa, em inglês ou português). O site lê nome, papel, Habilidade do Papel, atributos e perícias, você confere numa tela e ele cria a ficha. O que não for reconhecido vai para as Notas",
+  "Fichas de Cyberpunk exportadas da Forja em arquivo também podem ser importadas"
+ ]
+}

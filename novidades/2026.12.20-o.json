@@ -1,0 +1,20 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Combate automático revisado",
+ "novo": [
+  "Agarrar, derrubar e empurrar pelo painel do turno, com a regra de 2014 ou de 2024. Soltar-se também.",
+  "Ajudar e Esconder no painel do turno.",
+  "Surpresa: o mestre marca na lista da iniciativa quem foi surpreendido.",
+  "Flanquear, regra opcional: o mestre liga nos ajustes do combate."
+ ],
+ "melhor": [
+  "Paredes do mapa protegem de áreas como Bola de Fogo, e a cobertura entra na salvaguarda de Destreza.",
+  "Ladino e monge usam a ação bônus em Disparada e Desengajar quando a classe permite.",
+  "Imunidades a condição escritas na ficha, como Fúria Irracional, valem sozinhas."
+ ],
+ "corrigido": [
+  "A concentração acaba quando a criatura fica atordoada, paralisada, incapacitada ou cai a 0 PV.",
+  "Rastejar em terreno difícil gastava movimento demais.",
+  "O site avisa quando alguém enfeitiçado tenta atacar quem o enfeitiçou."
+ ]
+}

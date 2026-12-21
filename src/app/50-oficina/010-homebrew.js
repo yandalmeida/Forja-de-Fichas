@@ -6,7 +6,8 @@ function pushHB(id){if(!remote||!HB[id])return;if(hbBusy[id]){hbPend[id]=1;retur
  Promise.resolve(remote.db.doc(remote.base+'/lists/hb/'+id).set(clone(HB[id]))).catch(()=>setSync('erro')).finally(()=>{hbBusy[id]=0;if(hbPend[id]){hbPend[id]=0;pushHB(id)}})}
 const TIPOS={sub:['Subclasse','Subclasses'],tal:['Talento','Talentos'],mag:['Magia','Magias'],arma:['Arma','Armas'],armd:['Armadura','Armaduras e escudos'],item:['Item','Itens mágicos'],bg:['Antecedente','Antecedentes'],esp:['Raça/espécie','Raças e espécies'],mon:['Monstro','Monstros'],tok:['Token','Tokens'],tab:['Tabela','Tabelas']};
 const MAXOK=v=>v==='pb'||v==='lvl'||v==='1+lvl'||/^mod:(for|des|con|int|sab|car)$/.test(v);
-function injectHB(){cpHbInject();
+function injectHB(){if(typeof cpHbInject==='function')cpHbInject();   /* no carregamento, 90-cyberpunk chama no fim */
+
  for(const cl in R.SUB)for(const k in R.SUB[cl])if(k.startsWith('hb_'))delete R.SUB[cl][k];
  for(const k in TL.T)if(k.startsWith('hb_'))delete TL.T[k];
  for(const k in TL.I)if(k.startsWith('hb_'))delete TL.I[k];

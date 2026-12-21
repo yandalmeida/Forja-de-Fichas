@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Combate automático no Cyberpunk",
+ "novo": [
+  "Combate automático na mesa de Cyberpunk: marque o alvo e use 🎯 Atacar (na barra do mapa ou no ataque da ficha)",
+  "Tiros usam a tabela de DV por alcance, com a distância medida no mapa (cada quadrado vale 2 m); corpo a corpo só alcança 2 m",
+  "Quem é atacado decide: com REF 8 ou mais escolhe entre esquivar (DES + Evasão + 1d10) ou ficar com o DV; no corpo a corpo rola a Evasão. Sem resposta em 25 segundos, o site rola por ele",
+  "Mirar na cabeça (−8): o dano que passa pela armadura dobra",
+  "Dano automático: tira o PB (metade contra arma branca), desgasta a armadura em 1, dois 6 causam lesão crítica sorteada com +5 direto nos PV, e quem está mortalmente ferido sofre lesão crítica a cada acerto",
+  "O mestre ataca com o PNJ selecionado, informando arma, tipo, base e dano",
+  "Resistência à Morte no começo do turno de quem está mortalmente ferido, com a penalidade que sobe a cada teste; falhou, o token aparece como morto"
+ ],
+ "melhor": [
+  "Atirar gasta munição da arma",
+  "Os avisos de ataque e dano ficam mais tempo na tela"
+ ]
+}

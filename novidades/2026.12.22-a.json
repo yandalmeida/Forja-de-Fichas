@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-20",
+ "titulo": "Importar ficha de Cyberpunk mais completa",
+ "novo": [
+  "Importar PDF de Cyberpunk agora lê a ficha preenchível brasileira e a folha oficial em inglês por inteiro: armas, armaduras, cyberware (por parte do corpo, com os dados), equipamento com notas, munição, dinheiro, PM, reputação, moradia, estilo de vida, vícios, Fluxovida, amigos, inimigos e amores",
+  "A Fluxovida do papel escrita como parágrafo vai para as anotações do papel, e as perguntas do papel que batem com clareza já vêm preenchidas",
+  "A tela de conferir mostra tudo o que foi lido e avisa o que não bate com as regras (EMP atual, Humanidade, perícia ou cyberware sem nome)"
+ ],
+ "melhor": [
+  "Perícias lidas pela posição certa na folha brasileira e pelos campos de nível na folha em inglês (antes vinham trocadas ou com o total no lugar do nível)",
+  "Atributos pelo valor máximo (EMP e SOR); a sorte gasta e a Humanidade da folha são mantidas",
+  "Cyberware escrito em inglês vira o do catálogo (anti dazzle, neuro port, mantis blade…); o Neuroport entra grátis e liga o Edgerunners Mission Kit"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "data": "2026-12-16",
+ "titulo": "Limites de ações e movimento",
+ "novo": [
+  "O app limita ações e movimento por turno. O mestre pode liberar.",
+  "O número de ataques é lido da ficha."
+ ],
+ "melhor": [
+  "Botões mais visíveis no modo imersivo."
+ ]
+}

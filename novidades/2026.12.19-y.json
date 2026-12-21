@@ -1,0 +1,19 @@
+{
+ "data": "2026-12-18",
+ "titulo": "Reações na hora certa",
+ "novo": [
+  "Janela de reação: quando um ataque acerta, quem pode usar Escudo Arcano, Aparar, Duelista Defensivo, Clarão Protetor e parecidos recebe a pergunta na hora, antes de o dano ser rolado. O ataque, o dano e as condições esperam a resposta.",
+  "A pergunta aparece por cima de qualquer tela, no mapa, na ficha ou no celular, sem fechar o que você estava fazendo.",
+  "Salvaguarda que falhou: o site oferece Indomável, Inspiração Heroica, Sorte do Sombrio, Foco Fanático, Sobrevivente Disciplinado e Golpe de Sorte. Artífices e bardos por perto podem ajudar com Lampejo de Genialidade e Contraencanto.",
+  "Revides: Retaliação do bárbaro quando ferem você de perto, e as manobras Contra-ataque e Aparar do mestre de batalha.",
+  "Na aba Combate, “Reações no combate automático” mostra quais reações estão prontas e por que outra não está. Para cada uma, escolha entre perguntar, usar sempre ou não oferecer."
+ ],
+ "melhor": [
+  "Resistência Implacável, Fúria Implacável e a Fortitude Morta-viva dos zumbis agem sozinhas quando os PV chegam a 0.",
+  "Evasão, Resistência à Magia, Sentido de Perigo e as vantagens de espécie entram nas salvaguardas pedidas pela mesa.",
+  "Reações de proteção voltaram a ser oferecidas quando a ficha do colega é privada."
+ ],
+ "corrigido": [
+  "1 e 20 naturais só decidem ataques, como manda a regra. Em salvaguardas e concentração vale o total."
+ ]
+}

@@ -7,7 +7,10 @@ const persist=()=>{try{const o={...fichas};delete o[RO_ID];localStorage.setItem(
 let remote=null,lastEdit=0,ME=null,nuvemOk=false;
 const busy={},pend={},tmr={},remoteAt={};
 function setSync(s){const el=$('#sync');el.className='sync'+(s==='nuvem'?' ok':s==='erro'?' err':'');el.lastElementChild.textContent={nuvem:'Sincronizado na sua conta',erro:'Salvo só neste aparelho',conectando:'Conectando…',local:'Salvo neste aparelho'}[s]}
-function norm(f){if(ehCpr(f))return cpNorm(f);seguro(f);fotoPosN(f);
+/* enquadramento do retrato (usado por norm no carregamento; as telas do retrato ficam em 60-acoes) */
+function fotoPosN(f){if(!f)return;const p=f.fotoPos;if(!p||typeof p!=='object'||!f.foto){delete f.fotoPos;return}const n=(v,a,b,d)=>{v=+v;return v!==null&&isFinite(v)?Math.min(b,Math.max(a,v)):d};f.fotoPos={x:Math.round(n(p.x,0,100,50)*10)/10,y:Math.round(n(p.y,0,100,50)*10)/10,z:Math.round(n(p.z,1,3,1)*100)/100};const r=n(p.r,.05,20,0);if(r)f.fotoPos.r=r}
+function norm(f){if(ehCpr(f))return typeof cpNorm==='function'?cpNorm(f):f;   /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
+seguro(f);fotoPosN(f);
  f.sis=f.sis||'2024';f.packs=f.packs||[];if(!f.grupos){f.grupos=[];if(String(f.notas||'').trim())f.grupos.push({id:uid(),n:'Geral',notas:[{id:uid(),t:'Anotações',x:f.notas}]})}f.idiomas=f.idiomas||[];f.ferr=f.ferr||{};f.res=f.res||{};f.feats=f.feats||[];f.itens=f.itens||[];f.conc=f.conc||'';
  if(!f.tl){f.tl=[];const k=TL.BGTAL[f.bg];if(k)f.tl.push({k,n:TL.T[k].n,src:'bg'});
   const txt=String(f.talentos||'').toLowerCase();for(const key in TL.T){if(key!==k&&txt.includes(TL.T[key].n.toLowerCase()))f.tl.push({k:key,n:TL.T[key].n,src:'nota'})}}f.hd=f.hd||{};f.slots=f.slots||{};f.magias=f.magias||[];f.armas=f.armas||[];f.moedas=f.moedas||{pc:0,pp:0,po:0};f.morte=f.morte||{s:0,f:0};
@@ -49,7 +52,7 @@ function hzUlt(){if(!SES)return null;const L=[],d=dsfUlt(),o=obLe(),f=!SES.souMe
 let hzT=0;function hzPinta(){clearTimeout(hzT);hzT=setTimeout(()=>{document.querySelectorAll('[data-a=obvolta]').forEach(b=>b.disabled=!obLe().length);if(SES&&view==='sessao'&&sesAba==='mapa')iniRender()},80)}
 function save(f){if(RO&&f.id===RO_ID)return;try{fhSave(f)}catch(e){}try{if(SES&&SBuser){const m=sesMembros.find(x=>x.user_id===SBuser.id);if(m&&m.ficha_id===f.id){clearTimeout(save._pv);save._pv=setTimeout(()=>{try{if(!m.privada)mpSend('pvf',{u:SBuser.id,a:+f.pv.atual||0,t:+f.pv.temp||0,ta:f.tfAtiva||null,c:f.conc||'',m:f.morte||null,sl:f.slots||{},pu:+f.pactUsed||0,rs:f.res||{}});if(view==='sessao'&&sesAba==='mapa')mpToksRender()}catch(e){}},200)}}}catch(e){}/* resumo de vida e defesa: o que os colegas veem quando a ficha é privada (banco/2026-12-21_pv_publico.sql) */try{if(ehCpr(f)){const c=cpCalc(f),A=f.cp.armad;f.pvPub={a:Math.max(0,+f.pv.atual||0),m:c.pv,t:0,ca:A.corpo&&A.corpo.k?+A.corpo.pbAt||0:0}}else{const c=calc(f);f.pvPub={a:Math.max(0,+f.pv.atual||0),m:c.pv,t:Math.max(0,+f.pv.temp||0),ca:c.ca}}}catch(e){}
  if(ME){if(!f.dono)f.dono=ME;delete f.semConta}else if(!f.dono)f.semConta=1;f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700);if(SES)concMudou(f)}
-(async()=>{
+aoIniciar(async()=>{
  try{
   if(!window.claude||!claude.use){setSync('local');return}
   const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
@@ -57,7 +60,7 @@ function save(f){if(RO&&f.id===RO_ID)return;try{fhSave(f)}catch(e){}try{if(SES&&
   const me=await user.id(); if(!me){setSync('local');return}
   ligarNuvem(db,me);
  }catch(e){setSync('local')}
-})();
+});
 /* biblioteca do banco: vem junto com o site; se falhar, usa a CDN */
 let supaP=null;function supaLib(){if(window.supabase&&window.supabase.createClient)return Promise.resolve(window.supabase);return supaP=supaP||scriptPoe(window.SUPA_URL||'lib/supabase.js').then(()=>{if(!window.supabase||!window.supabase.createClient)throw 0;return window.supabase}).catch(()=>import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')).catch(e=>{supaP=null;throw e})}
 function scriptPoe(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('não carregou '+u))};document.head.appendChild(s)})}
@@ -121,7 +124,7 @@ async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(wind
   SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
 const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
 function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-const APP_VER='2026.12.23-d';let lgModo='entrar';
+let lgModo='entrar';   /* APP_VER fica em src/app/00-versao/010-versao.js */
 function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
  const novo=lgModo==='criar';
  el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
@@ -146,5 +149,5 @@ async function authSupa(novo){const e=$('#cx-e').value.trim().toLowerCase(),pw=$
   if(!r.data.session){msg.textContent=novo?'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no Supabase e tente Entrar.':'Não foi possível entrar.';return}
   closeModal();fecharLogin();entrouSupa(r.data.session.user);show({label:'Conta',total:'✓',det:'Conectado. Suas fichas agora ficam salvas na nuvem.'})}catch(err){msg.textContent='Não foi possível conectar. Verifique a internet.'}}
 async function sairSupa(){clearTimeout(pfT);await PFenvia().catch(()=>{});try{await SB.auth.signOut()}catch(e){}try{delete PF.foto;delete PF.dono;localStorage.setItem(PF_K,JSON.stringify(PF));localStorage.removeItem('forja.semconta');localStorage.removeItem(SES_K)}catch(e){}SBuser=null;remote=null;fichas={};HB={};persist();persistHB();injectHB();closeModal();location.reload()}
-setTimeout(iniciarSupa,0);
+aoIniciar(iniciarSupa);
 
