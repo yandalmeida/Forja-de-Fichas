@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-21",
+ "titulo": "Cobertura e granadas no Cyberpunk",
+ "novo": [
+  "Mesa de Cyberpunk: coberturas com PV (porta de carro, barricada, balcão…). Quem está atrás fica protegido: o tiro acerta a cobertura até ela ser destruída, e explosões só passam se a destruírem.",
+  "Granadas: arremesse pela mesa (DES + Atletismo, até 25 m), com 10 tipos (explosiva, anti-blindagem, incendiária, flashbang, gás, fumaça, EMP e outras). Se errar, a granada cai perto do alvo.",
+  "Cartão de Granadas na aba Combate da ficha de Cyberpunk.",
+  "Oficina de Cyberpunk: crie seus próprios PNJs com PV, PB, REF, Evasão e até 3 armas; eles aparecem no Novo token da mesa."
+ ]
+}
