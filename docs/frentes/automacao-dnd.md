@@ -25,3 +25,13 @@ Invocar Dragão (SRD) e Animar Objetos.
 **Lacunas que sobraram nas magias com duração (levantamento de 21/12):** quase todas as de combate já têm efeito (`EF_MAG`, `MAG_OP`, `ZON`, `DMGX`).
 Sem automação: Orientação, Escuridão (zona de visão), Piscar, Passo Distante, Aljava Veloz, Círculo de Poder, Muralha de Força/Pedra, Animar Objetos.
 Subclasses: ainda não auditadas na mesa (próximo passo da frente).
+
+**Auditoria das 48 subclasses de 2024 (21/12, agente auditor):** ~22 características de combate (níveis 3–11) automatizadas, ~25 parciais, ~60 não.
+Achado geral: quase todos os recursos `sb_*`/`luzcura`/`deuses`/`sacerdote` só rolam o dado; gastar e aplicar só acontece para ids em `RES_USA`.
+**2026.12.23-i ✅:** Golpes Temíveis (`temiveis` no DMGX + `SIT`), Golpe Terrível 2024 com `gasta:'sb_terr'`, Radiância da Aurora (`act.radiancia`, botão no `canal_c`),
+Ira da Natureza (`act.iranat`, botão no `canal_p`), Discípulo da Vida e Curandeiro Abençoado (`doCast` soma 2+círculo; `MP.dnPend.cv` → `act.aplicadano`), Integridade do Corpo
+(`RES_USA.sb_int`), invocação na iniciativa (`invIni`). Testes em `montaria.py`.
+**Fila (da auditoria, nesta ordem):** Assassinar (vantagem na 1ª rodada + nível no Furtivo), manobras com salvaguarda do Mestre de Batalha (Derrubar/Empurrar/Ameaçador → `svPedir`),
+Mão do Dano/Toque do Médico (Misericórdia), Técnica da Mão Aberta (`ecoClasse`), Luz Curativa e Guerreiro dos Deuses (escolher quantos dados), Proteção Arcana absorvendo o dano
+do próprio mago, Rajada do Perseguidor (amedrontado em área), Passos Feéricos da Arquifada (`RES_MAG['passo nebuloso']='sb_passo'`), Sacerdote da Guerra gastando o uso,
+Clarão Protetor Aprimorado, Forma Estrelada, Fúria do Selvagem/Vitalidade da Árvore, Companheiro Primitivo (token no modelo de `invMon`).

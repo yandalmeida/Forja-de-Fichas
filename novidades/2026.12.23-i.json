@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-21",
+ "titulo": "Subclasses na mesa",
+ "novo": [
+  "Andarilho Feérico: Golpes Temíveis somam o dano psíquico uma vez por turno.",
+  "Domínio da Luz: botão Radiância da Aurora (quem você marcar a até 9 m faz CON ou sofre dano radiante).",
+  "Juramento dos Anciões: botão Ira da Natureza (alvos a até 4,5 m fazem FOR ou ficam contidos, repetindo a cada turno).",
+  "Domínio da Vida: as curas com espaço de magia somam 2 + o círculo, e no 6º nível o clérigo também se cura ao curar alguém."
+ ],
+ "melhor": [
+  "Invocações entram na iniciativa logo depois de quem conjurou.",
+  "Vigia Sombrio: o Golpe Terrível gasta o uso sozinho; Mão Aberta: o botão da Integridade do Corpo já cura."
+ ]
+}
