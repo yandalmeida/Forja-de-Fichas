@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-l** — "Mesa: jogador não perde mais o combate" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-m** — "Importar PDF de D&D mais esperto" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -164,12 +164,18 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
       manobras, escolas do mago, linhagens e magias de espécie.
   - **Importar ficha de PDF**: lê folha oficial 2024 (completa, abreviada, impressa), D&D Beyond, Homebrewery/GM
     Binder, blocos separados por fonte; compara os números com o cálculo da ficha. Pode receber mais formatos.
+    Polido em 21/12 com 4 fichas reais do dono (método: `roda.py` importa e grava JSON; um agente por ficha compara com o PDF):
+    folha brasileira 2014 (`rb*`/`res*`, `arma N`/`bonus N`/`danotipo N`, `turques`), bloco sem classe escrita (classe por "nível de X"),
+    armadura entre parênteses da CA, moedas em linha (`moLinha`), subclasse por nome e pelos nomes de 2014 em ficha de 2024.
+    Ficou para depois: escolhas de classe (`f.esc`, ex. Ordem Divina → Taumaturgo) e ataque com atributo + bônus (`piAfina`).
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
   `banco/` estão aplicadas**, até `2026-12-21_objs_cyberpunk.sql` (aplicada pelo conector com o ok do dono em 21/12/2026; libera `cpa`/`cpd`).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-m: importador de PDF de D&D polido com 4 fichas reais (Jake, Dyffros, Bhaskara, Eldrin), um agente por ficha.
 
 - 2026-12-21 — Versão 2026.12.22-l: `moErro` não desliga a mesa (MO.off) em recusa de RLS; tokens sem `will-change` (borravam no zoom);
   migração `2026-12-21_objs_cyberpunk.sql`; banco falso com RLS de objs; testes em 4 grupos paralelos (`testes/grupo.sh`).

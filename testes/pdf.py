@@ -79,5 +79,10 @@ with sync_playwright() as p:
     E("act.importar()");g.set_input_files('#impf',{'name':'f.json','mimeType':'application/json','buffer':E("JSON.stringify(F())").encode()});W();E("act.doimport()");W();ok('json continua funcionando',E("Object.keys(fichas).length")==n+1)
     for w in(360,390,1200):
         g.set_viewport_size({'width':w,'height':800});E("location.hash='#inicio'");W();manda(pdfs.beyond());z=E("(()=>{const m=document.querySelector('.pimpw').getBoundingClientRect();return [document.documentElement.scrollWidth,innerWidth,m.left,m.right,document.querySelector('.pimp').scrollWidth-document.querySelector('.pimp').clientWidth]})()");ok('cabe em %d'%w,z[0]<=z[1] and z[2]>=0 and z[3]<=z[1]+1 and z[4]<=1,z);g.screenshot(path=os.path.join(SAIDA,'pdf_%d.png'%w))
+    # casos achados com fichas reais (Jake, Dyffros, Bhaskara, Eldrin)
+    ok('classe com hifen: "Bruxo-3" e nivel 3',E("JSON.stringify(piClasses('Bruxo-3',0,'','2024').map(x=>[x.c,x.n]))")=='[["bruxo",3]]')
+    ok('armadura em portugues: Meia Armadura, Armadura de placas',E("[piArmadura('Meia Armadura').arm,piArmadura('Armadura de placas').arm].join()")=='meia,placas')
+    ok('ferramenta e idioma em portugues',E("[piAcha('Ferramentas de herbalismo',Object.entries(PI_FER)).k,PI_IDI.comun]")==['herbalismo','Comum'])
+    ok('magia com anotacao no nome',E("piMagia('Escudo')")==E("piMagia(String('Escudo-CA +5').split(/\\s*[-–=(]\\s*/)[0])"))
     ok('sem erros de pagina',not [e for e in er if "Unexpected token '<'" not in e],er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
