@@ -78,7 +78,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.22-n** — "Retrato ajustável e escudo mágico" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
+- Versão publicada: **2026.12.22-o** — "Paladino montado e PV na mesa" (21/12/2026). (Depois de `-z` a data subiu para 12.22: as versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -169,11 +169,16 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     armadura entre parênteses da CA, moedas em linha (`moLinha`), subclasse por nome e pelos nomes de 2014 em ficha de 2024.
     Ficou para depois: escolhas de classe (`f.esc`, ex. Ordem Divina → Taumaturgo) e ataque com atributo + bônus (`piAfina`).
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
-  `banco/` estão aplicadas**, até `2026-12-21_objs_cyberpunk.sql` (aplicada pelo conector com o ok do dono em 21/12/2026; libera `cpa`/`cpd`).
+  `banco/` estão aplicadas**, até `2026-12-21_pv_publico.sql` (aplicadas pelo conector com o ok do dono em 21/12/2026: `objs_cyberpunk` libera `cpa`/`cpd`;
+  `pv_publico` põe `card.pv` = `data.pvPub` {a,m,t,ca} na `membros_sessao` para fichas privadas; `save(f)` grava `pvPub`, `mpInfo` usa `cd_.pv`).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.22-o: paladino: Destruição Divina grátis (`RES_MAG`, `resLivre`, opção 'g' em `sitOpcoes`/`xtraDe`/`dxHTML`, `docast` k='res'),
+  Cura pelas Mãos (`maosUsar`/`maosCura`); montaria (agente: `montDe/cavDe/montSync/montar/desmontar/montVigia/corcelCria`, `dados.mont` só no cavaleiro,
+  `f.tokImgMont`, `testes/montaria.py` no grupo 4); PV de ficha privada (`pvPub`, migração `pv_publico`); "só a barra" no PNJ cpr.
 
 - 2026-12-21 — Versão 2026.12.22-n: enquadramento do retrato (`f.fotoPos`, `fotoEst`/`fotoBgEst`/`fotoAjHTML`, `act.fotoaj`); `defItens(f)` (escudo/armadura mágica
   equipada no inventário vira defesa, roda em todo `migDef`/`norm`); aviso de tiro sem esquiva e de pedido de defesa bloqueado por janela (cpr).
