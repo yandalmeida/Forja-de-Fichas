@@ -88,7 +88,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 
 ## Estado atual (atualize ao terminar)
 
-- Versão publicada: **2026.12.23-b** — "Ficha mais enxuta" (21/12/2026). (Depois de `-z` a data sobe: 12.22-z → 12.23-a. As versões são comparadas como texto.)
+- Versão publicada: **2026.12.23-c** — "Fundos novos no Cyberpunk" (21/12/2026). (Depois de `-z` a data sobe: 12.22-z → 12.23-a. As versões são comparadas como texto.)
 - Testes do `main` passando no GitHub. Nenhum pull request aberto.
 - Frentes em andamento:
   - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
@@ -190,6 +190,9 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
 
 ## Registro de sessões (mais novo primeiro; uma ou duas linhas cada)
+
+- 2026-12-21 — Versão 2026.12.23-c: fundos da ficha cpr refeitos (`CP_FUNDOS`: grade padrão, chuva, cidade (SVG de skyline em data URI), circuito, crt, hex, liso; os antigos neon/corp/sangue caem na grade);
+  PM: `act.cpPmTira` (registra valor negativo 'PM tirados').
 
 - 2026-12-21 — Versão 2026.12.23-b: segunda leva da repaginada. `CDEF` (combate|Pontos de Vida, geral|Atributos) recolhidos por padrão quando `largo()` (≥1180), `CABRE` guarda os abertos à mão, `cardRes` põe resumo `.cres` no título;
   Geral em uma coluna (`.cols1`, `display:contents`, perícias em 2 colunas; `equilibra` ignora `.cols1`); Características: `f.semDesc!==false` = resumo de 1 linha (toque no texto abre), busca `#ft-q`/`ftFiltra`;
