@@ -1,0 +1,62 @@
+/* ===== Mercado Noturno (ficha de Cyberpunk): catálogo do livro com preços e uma cesta; desconta os eb ou leva de graça =====
+   Usa o visual da loja do D&D (classes .loja/.lj-*). Itens: armas (CPR.ARMAS), armaduras (CPR.ARMAD), cyberware (CPR.CYBER, Humanidade rolada
+   na compra), granadas (CP_GRAN → f.cp.gran), CPR.MERCADO (equipamento, munição, acessórios, moda, drogas, serviços, moradia → texto do equipamento)
+   e CPR.ITENS (kit e Oficina). Cesta: CMK.cesta=[{id,n,pr,q,loc}] (loc só em armadura). */
+const CMK={cat:'armas',q:'',cesta:[],pagar:true,ab:false};
+const CMK_IC={armas:'⚔',armad:'🛡',cyber:'⚡',gran:'💥',equip:'🎒',mun:'🔫',aces:'🔧',moda:'✨',droga:'✦',serv:'🔧',vida:'🚪',itens:'🎒'};
+const cmkCats=()=>[['armas','Armas'],['armad','Armaduras'],['cyber','Cyberware'],['gran','Granadas'],...((window.CPR&&CPR.MERCADO_CAT)||[]),['itens','Outros itens']];
+function cmkItens(f){const C=window.CPR,fo=f.cp.fontes,ok=k=>cpFok(fo,k),L=[];
+ C.ARMAS.filter(a=>ok(a[0])).forEach(a=>L.push({id:'a:'+a[0],cat:'armas',n:a[1],r:[a[2],a[3]?'pente '+a[3]:'','CDT '+a[4],a[9]].filter(Boolean).join(' · '),pr:+a[7]||0}));
+ C.ARMAD.filter(a=>ok(a[0])).forEach(a=>L.push({id:'d:'+a[0],cat:'armad',n:a[1],r:'PB '+a[2]+(a[3]?' · '+a[3]+' em REF, DES e MOV':''),pr:+a[4]||0}));
+ C.CYBER.filter(c=>ok(c[0])).forEach(c=>L.push({id:'c:'+c[0],cat:'cyber',n:c[1],r:c[2]+' · '+c[3]+(c[6]?' · perde '+c[6]+' de Humanidade':'')+(c[7]?' · '+c[7]:''),pr:+c[4]||0}));
+ CP_GRAN.forEach(g=>L.push({id:'g:'+g[0],cat:'gran',n:'Granada '+g[1].toLowerCase(),r:(g[2]?g[2]+' · ':'')+g[3],pr:g[4]}));
+ (C.MERCADO||[]).forEach(m=>L.push({id:'m:'+m[0],cat:m[3],n:m[1],r:m[4],pr:m[2]}));
+ (C.ITENS||[]).filter(i=>ok(i[0])).forEach(i=>L.push({id:'i:'+i[0],cat:'itens',n:i[1],r:i[3]||'',pr:+i[2]||0}));
+ return L}
+const cmkAcha=(f,id)=>cmkItens(f).find(x=>x.id===id);
+function cmkFiltra(f){const q=semAc(CMK.q.trim().toLowerCase());return cmkItens(f).filter(x=>q?semAc((x.n+' '+x.r).toLowerCase()).includes(q):x.cat===CMK.cat)}
+const cmkEb=v=>(+v||0).toLocaleString('pt-BR')+' eb';
+function cmkGradeHTML(f){const L=cmkFiltra(f),M=180;return L.length?L.slice(0,M).map(x=>`<div class="lj-it"><div class="lj-ic" aria-hidden="true">${CMK_IC[x.cat]||'🎒'}</div><div><b>${esc(x.n)}</b>${x.r?`<small>${esc(x.r)}</small>`:''}</div><div class="lj-pe"><b>${cmkEb(x.pr)}</b><button class="btn sm pri" data-a="cmkAdd" data-v="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`).join('')+(L.length>M?`<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>`:'')
+  :'<p class="lj-vazio" style="grid-column:1/-1">Nada encontrado.</p>'}
+const cmkTot=()=>CMK.cesta.reduce((s,l)=>s+l.pr*l.q,0);
+function cmkCestaHTML(f){const tot=cmkTot(),eb=+f.cp.eb||0,falta=CMK.pagar&&tot>eb;
+ return`<h4><span>Cesta ${CMK.cesta.length?`<span class="mute" style="font-size:13px">(${CMK.cesta.reduce((a,l)=>a+l.q,0)})</span>`:''}</span><button class="btn sm ghost" data-a="cmkVer" aria-expanded="${!!CMK.ab}">${CMK.ab?'Esconder':'Ver itens'}</button></h4>
+ <div class="lj-lista">${CMK.cesta.length?CMK.cesta.map((l,i)=>`<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b><button class="x" data-a="cmkDel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>
+  ${l.id.startsWith('d:')&&l.id!=='d:bodyweight'?`<select data-cmkloc="${i}" aria-label="Onde vestir"><option value="corpo"${l.loc!=='cabeca'?' selected':''}>Vestir no corpo</option><option value="cabeca"${l.loc==='cabeca'?' selected':''}>Vestir na cabeça</option></select>`:''}
+  <div class="row" style="justify-content:space-between"><span class="lj-q"><button data-a="cmkQ" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span><button data-a="cmkQ" data-v="${i}" data-k="1" aria-label="Mais">+</button></span><label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)"><input type="number" min="0" inputmode="numeric" data-cmkpr="${i}" value="${+l.pr||0}" aria-label="Preço de ${esc(l.n)} em eb"> eb</label></div></div>`).join('')
+  :'<p class="lj-vazio">Toque em “+ Cesta” no que quer levar. Dá para mudar o preço de cada um aqui (pechincha com o Fixer).</p>'}</div>
+ <div class="lj-fim"><div class="seg" role="group" aria-label="Pagamento"><button data-a="cmkPag" data-v="1" class="${CMK.pagar?'on':''}">💰 Descontar dos eb</button><button data-a="cmkPag" data-v="0" class="${CMK.pagar?'':'on'}">Pegar sem custo</button></div>
+ <div class="lj-tot"><span>Total</span><b>${cmkEb(tot)}</b></div>${CMK.pagar?`<div class="mute" style="font-size:12.5px">${falta?`<span style="color:var(--acc);font-weight:700">Faltam ${cmkEb(tot-eb)}</span>`:'Sobra: '+cmkEb(eb-tot)}</div>`:''}
+ <button class="btn pri" data-a="cmkOk"${CMK.cesta.length&&!falta?'':' disabled'}>Levar para a ficha</button></div>`}
+function cmkHTML(f){return`<div class="loja cpmk"><div class="lj-top"><div><h3>💰 Mercado Noturno</h3><small class="mute">${esc(f.nome||'Personagem')} · preços do livro</small></div><div class="lj-ouro" aria-label="Dinheiro"><span class="lj-moeda" style="--c:#22d3ee"><i></i>${cmkEb(f.cp.eb)}</span></div><button class="x" data-a="fechamodal" aria-label="Fechar o Mercado Noturno">✕</button></div>
+ <div class="lj-filt"><input id="cmk-q" type="search" placeholder="Pesquisar (ex.: kevlar, agente, kerenzikov, corda)" value="${esc(CMK.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno"><div class="lj-cats chips" role="group" aria-label="Categorias">${cmkCats().map(([k,n])=>k==='itens'&&!cmkItens(f).some(x=>x.cat==='itens')?'':`<button class="chip${CMK.cat===k&&!CMK.q?' on':''}" data-a="cmkCat" data-v="${k}" aria-pressed="${CMK.cat===k}">${n}</button>`).join('')}</div></div>
+ <div class="lj-corpo"><div class="lj-grade" id="cmk-grade">${cmkGradeHTML(f)}</div><aside class="lj-cesta${CMK.ab?' ab':''}" id="cmk-cesta" aria-label="Cesta">${cmkCestaHTML(f)}</aside></div></div>`}
+function cmkRender(){const f=F();if(f&&ehCpr(f))modal(cmkHTML(f))}
+function cmkCestaRender(){const f=F(),el=$('#cmk-cesta');if(f&&el)el.innerHTML=cmkCestaHTML(f)}
+/* Humanidade de cyberware comprado depois da criação: rola o dado da peça (2d6, 4d6, 1d6/2) */
+function cmkHum(c){const s=String(c[6]||''),m=s.match(/(\d+)d(\d+)(\/2)?/);if(!m)return{v:+c[5]||0,tx:''};let v=0;const d=[];for(let i=0;i<+m[1];i++){const r=1+Math.floor(Math.random()*+m[2]);d.push(r);v+=r}if(m[3])v=Math.ceil(v/2);return{v,tx:s+' ('+d.join(' + ')+(m[3]?', metade':'')+') = '+v}}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='cmk-q'){CMK.q=t.value;const f=F(),g=$('#cmk-grade');if(f&&g)g.innerHTML=cmkGradeHTML(f);return}
+ if(t.dataset&&t.dataset.cmkpr!=null){const l=CMK.cesta[+t.dataset.cmkpr],f=F(),el=$('#cmk-cesta');if(!l||!f||!el)return;l.pr=Math.max(0,Math.round(+t.value||0));const tmp=document.createElement('div');tmp.innerHTML=cmkCestaHTML(f);el.querySelector('.lj-fim').replaceWith(tmp.querySelector('.lj-fim'))}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cmkloc!=null){const l=CMK.cesta[+t.dataset.cmkloc];if(l)l.loc=t.value}});
+Object.assign(act,{
+ cmkAbre(){if(RO)return;CMK.q='';CMK.ab=false;cmkRender()},
+ cmkCat(b){CMK.cat=b.dataset.v;CMK.q='';cmkRender()},
+ cmkAdd(b){const f=F(),x=cmkAcha(f,b.dataset.v);if(!x)return;const l=CMK.cesta.find(y=>y.id===x.id&&!x.id.startsWith('d:'));if(l)l.q++;else CMK.cesta.push({id:x.id,n:x.n,pr:x.pr,q:1,loc:'corpo'});cmkCestaRender()},
+ cmkQ(b){const l=CMK.cesta[+b.dataset.v];if(!l)return;l.q=Math.max(0,Math.min(99,l.q+(+b.dataset.k)));if(!l.q)CMK.cesta.splice(+b.dataset.v,1);cmkCestaRender()},
+ cmkDel(b){CMK.cesta.splice(+b.dataset.v,1);cmkCestaRender()},
+ cmkPag(b){CMK.pagar=b.dataset.v==='1';cmkCestaRender()},
+ cmkVer(){CMK.ab=!CMK.ab;const el=$('#cmk-cesta');if(el){el.classList.toggle('ab',CMK.ab);cmkCestaRender()}},
+ cmkOk(){if(RO)return;const f=F();if(!f||!ehCpr(f)||!CMK.cesta.length)return;const x=f.cp,C=window.CPR,tot=cmkTot();
+  if(CMK.pagar&&tot>(+x.eb||0)){show({label:'Mercado Noturno',total:'✋',det:'Faltam '+cmkEb(tot-(+x.eb||0))+'.'});return}
+  const linhas=[],nota=[];
+  for(const l of CMK.cesta){const i=l.id.indexOf(':'),t=l.id.slice(0,i),k=l.id.slice(i+1);
+   for(let n=0;n<l.q;n++){
+    if(t==='a'){const a=C.ARMAS.find(y=>y[0]===k);if(a)x.armas.push({n:a[1].replace(/ \(.*\)$/,''),k,dano:a[2],mun:parseInt(a[3])||0,cap:parseInt(a[3])||0,cdt:a[4],per:a[8],nt:a[9]})}
+    else if(t==='d'){const a=C.ARMAD.find(y=>y[0]===k);if(!a)continue;(k==='bodyweight'?['corpo','cabeca']:[l.loc==='cabeca'?'cabeca':'corpo']).forEach(q=>{const v=x.armad[q];if(v&&v.k)nota.push((q==='cabeca'?'Cabeça':'Corpo')+': '+v.n+' trocado por '+a[1]+'.');x.armad[q]={k,n:a[1],pb:a[2],pbAt:a[2]}})}
+    else if(t==='c'){const c=C.CYBER.find(y=>y[0]===k);if(!c)continue;const h=cmkHum(c),it=cpCyberItem(c);it.hum=h.v;it.nt=(c[7]||'')+(h.tx?' Comprado no Mercado Noturno: perdeu '+h.tx+' de Humanidade.':'');x.cyber.push(it);if(h.tx)nota.push(c[1]+': −'+h.v+' de Humanidade ('+h.tx+').')}
+    else if(t==='g'){x.gran[k]=Math.min(99,(+x.gran[k]||0)+1)}}
+   if(t==='m'||t==='i')linhas.push(l.n.replace(/ ✦$/,'')+(l.q>1?' ×'+l.q:''))}
+  if(linhas.length)x.equip=(x.equip?x.equip.replace(/\s+$/,'')+'\n':'')+linhas.join('\n');
+  if(CMK.pagar)x.eb=(+x.eb||0)-tot;
+  const n=CMK.cesta.reduce((a,l)=>a+l.q,0);CMK.cesta=[];closeModal();cpSalva(f);
+  show({label:'Mercado Noturno',total:CMK.pagar?'−'+cmkEb(tot):'grátis',det:esc(n+(n>1?' itens levados':' item levado')+' para a ficha.'+(CMK.pagar?' Sobraram '+cmkEb(x.eb)+'.':'')+(nota.length?' '+nota.join(' '):'')),fica:!!nota.length})}});

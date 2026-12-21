@@ -18,7 +18,8 @@ function cpModos(a,tp){const tg=String(a.tags||'')+' '+String(a.obs||'')+' '+(((
 const cpArea=tp=>tp==='granada'||tp==='missil'||tp==='arremesso';
 /* tipo da arma para a tabela: pelo catálogo, depois pelo nome, depois pela perícia */
 const CP_TIPO_K={pistola_m:'pistola',pistola_p:'pistola',pistola_mp:'pistola',smg:'smg',smg_p:'smg',escopeta:'escopeta',fuzil_assalto:'rifle',fuzil_precisao:'sniper',arco:'arco',lanca_granadas:'granada',lanca_foguetes:'missil',
- yukimura:'pistola',unity:'pistola',lexington:'pistola',omaha:'pistola',burya:'pistola',shingen:'smg',masamune:'rifle',carnage:'escopeta',zhuo:'escopeta',crusher:'escopeta',satara:'escopeta',grad:'sniper',nekomata:'sniper'};
+ yukimura:'pistola',unity:'pistola',lexington:'pistola',omaha:'pistola',burya:'pistola',shingen:'smg',masamune:'rifle',carnage:'escopeta',zhuo:'escopeta',crusher:'escopeta',satara:'escopeta',grad:'sniper',nekomata:'sniper',
+ pistola_ar:'pistola',hurricane:'escopeta',dardos:'pistola',lanca_chamas:'escopeta',malorian:'pistola',microondas:'pistola',cowboy:'granada',railgun:'rifle',shrieker:'pistola',pistola_choque:'pistola',helix:'rifle'};
 function cpArmaTipo(a){const k=a.k||'',per=a.per||'',n=cpiN(a.n||'');if(a.tp==='arremesso')return'arremesso';
  if(per==='armas_brancas')return'branca';if(per==='briga')return'briga';if(per==='artes_marciais')return'marcial';if(CP_TIPO_K[k])return CP_TIPO_K[k];
  if(/espingard|escopeta|shotgun/.test(n))return'escopeta';if(/precisao|sniper/.test(n))return'sniper';if(/missil|foguete|rocket/.test(n))return'missil';if(/granada|grenade/.test(n))return'granada';

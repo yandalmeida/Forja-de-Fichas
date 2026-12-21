@@ -73,5 +73,8 @@ na aba Combate, arremesso = tipo `arremesso` em `CP_DVT` (DES + Atletismo, 25 m)
 `arma.ap` (armadura −2, `cpPassa` devolve `abl` 1 ou 2); **desvio**: errou em área → ponto aleatório a até 2 quadrados (`cpPtQuad`), `dados.desv`, DV 0 (só esquiva salva).
 **PNJ na Oficina**: tipo `cpr_pnj` (`CPO_NIV`, campos nivel/pv/pbc/pb/ref/mov/esq/aut, `armas` até 3), injetado em `CPR_INI` com chave `hb_<id>` por `cpHbInject` (chip ✦ no Novo token).
 Revisado por agente verificador (6 achados corrigidos). Falta: netrunning (programas, arquitetura da NET, ações de netrunner) e veículos.
-Falta do livro: lista completa do Mercado Noturno (equipamento com preços como catálogo), programas de netrunning, veículos, moda
-com preços. Depois da mesa: netrunning e veículos.
+**Mercado Noturno** (2026-12-21): `ferramentas/cpr/mercado.py` (lido pelo `gera.py`) gera `CPR.MERCADO` [k,nome,eb,cat,desc] e `CPR.MERCADO_CAT` (equipamento,
+munição, acessórios, moda 10 estilos × 9 peças, drogas de rua, serviços, moradia/comida) e acrescenta 13 armas exóticas a `CPR.ARMAS` (`ARMAS_EX`; tipos em `CP_TIPO_K`).
+Loja na aba Equipamento: `055-mercado-noturno.js` (`CMK` cesta, `cmkItens`, `cmkHTML` com as classes `.lj-*` da loja do D&D, `act.cmkAbre/cmkAdd/cmkQ/cmkOk`): desconta `f.cp.eb`
+ou leva grátis; arma → `armas`, armadura → `armad` (corpo/cabeça; bodyweight nos dois), cyberware → `cyber` com Humanidade rolada (`cmkHum`), granada → `gran`, resto → texto `equip`.
+Falta do livro: programas de netrunning e veículos. Depois da mesa: netrunning e veículos.
