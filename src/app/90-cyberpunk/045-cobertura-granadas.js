@@ -16,6 +16,8 @@ const CP_GRAN=[['exp','Explosiva comum','6d6','Explosão de 6d6 em 10 × 10 m.',
  ['gas','Gás lacrimogêneo','','Sem dano da explosão: quem tem olhos de carne testa Resistência à Tortura/Drogas contra DV 13; quem falhar fica com Olho Danificado por 1 minuto, sem o dano extra.',50],
  ['emp','EMP','','Sem dano da explosão: cada atingido testa Cibertecnologia contra DV 15; quem falhar tem 2 peças de cyberware ou aparelhos, à escolha do mestre, desligadas por 1 minuto.',500],
  ['fum','Fumaça','','Cobre 10 × 10 m de fumaça por 1 minuto: −4 para agir dentro dela. Não pede teste.',50]];
+/* estilos desta parte vêm pelo script, para a página inicial continuar pequena */
+{const st=document.createElement('style');st.textContent=`.cpdvc.cob{color:var(--ink);border-color:#9ca3af;background:color-mix(in srgb,#9ca3af 14%,var(--panel))}.cpcobm{margin:0 0 12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.cpcobm>summary{cursor:pointer;font-weight:600}.cpcobx{gap:6px;flex-wrap:wrap;margin:8px 0;max-height:120px;overflow:auto}.cpcobt{font-size:12px;margin:6px 0 8px}.cpgrana{gap:6px;margin:8px 0 6px;flex-wrap:nowrap}.cpgrana select{flex:1;min-width:0}.cpow{display:grid;gap:10px}.cpowl{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr .8fr .8fr;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px}.cpowl label:last-child{grid-column:1/-1}@media(max-width:700px){.cpowl{grid-template-columns:1fr 1fr}}`;document.head.appendChild(st)}
 const cpCobEh=t=>!!(t&&t.dados&&t.dados.cob);
 /* quadrados entre um ponto do mapa e um token (0 = o token ocupa o ponto) */
 const cpPtQuad=(P,t)=>Math.max(0,Math.round(Math.max(Math.abs(P.x-t.x),Math.abs(P.y-t.y))/mpCel()-(Math.max(1,+t.tam||1)-1)/2));
