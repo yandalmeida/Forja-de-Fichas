@@ -1,0 +1,92 @@
+"""Montaria na mesa: Encontrar Montaria cria o corcel, montar, mover junto, imagem montado, desmontar e queda a 0 PV. Uso: python testes/montaria.py"""
+import os,sys,json
+from playwright.sync_api import sync_playwright
+AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI)
+h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+h=h.replace('<script src="config.js" data-ext></script>','<script>window.NUVEM={url:"http://x",chave:"k"};'+open(os.path.join(AQUI,'banco_falso.js'),encoding='utf8').read().replace('window.__lat||0','(window.__lat??0)')+'</script>')
+h=h.replace('<head>','<head><script>(()=>{const u=new URL(location.href).searchParams.get("u"),P=Storage.prototype,k=x=>x==="DB"||x==="forja.sessao"?x:u+":"+x;for(const m of ["getItem","setItem","removeItem"]){const o=P[m];P[m]=function(a,...r){return o.call(this,k(a),...r)}}})()</script>',1)
+F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
+PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC'
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--process-per-site']); cx=b.new_context(viewport={'width':1400,'height':900},reduced_motion='reduce')
+    cx.route('**/*',lambda r:r.fulfill(body='{"v":""}',content_type='application/json') if '/versao.json' in r.request.url else r.fulfill(body=h,content_type='text/html') if r.request.url.startswith('http://forja.test/') else r.abort())
+    errs=[]
+    def novo(u):
+        g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
+    s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
+    f=json.loads(s.evaluate('''()=>window.__ev(`exemplo();JSON.stringify(norm(clone(Object.values(fichas)[0])))`)'''))
+    f.update(dono='ana',id='fA',nome='Lia',classes=[{'c':'paladino','n':5,'sk':''}],sis='2024',slots={},magias=[{'nome':'Encontrar Montaria','nv':2}])
+    T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=k.get('tam',1),oculto=False,dados=k.get('dados',{}))
+    db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
+     'sessao_membros':[{'user_id':'gm','nick':'gm','ficha_id':None,'sessao':'S'},{'user_id':'ana','nick':'ana','ficha_id':'fA','sessao':'S'}],
+     'sessao_mapa':[{'sessao':'S','v':1,'iv':0,'w':1500,'h':1050,'grade':{'on':True,'cel':70,'ox':0,'oy':0,'m':1.5,'cor':'escura'},'fog':''}],
+     'sessao_tokens':[T('tA','Lia',315,315,dono='ana',membro='ana'),T('tU','Urso',700,700,tam=2,dados={'hp':30,'max':30,'ca':11,'cond':[]})]}
+    s.evaluate('d=>{localStorage.clear();localStorage.setItem("DB",JSON.stringify(d));localStorage.setItem("forja.sessao","S")}',db); s.close()
+    G=novo('gm');G.goto('http://forja.test/?u=gm#sessao');P=novo('ana');P.goto('http://forja.test/?u=ana#sessao');P.wait_for_timeout(1200)
+    E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
+    W=lambda n=500:P.wait_for_timeout(n)
+    A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{window.__ev("act")[a]({dataset:d})}',[a,d]),W(400))
+    for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
+    W(900);E(P,"cur=minhaFicha().id")
+    st=lambda g:json.loads(E(g,"JSON.stringify([...MP.toks.values()].map(t=>({id:t.id,x:t.x,y:t.y,tam:t.tam,d:t.dados||{},dono:t.dono,nome:t.nome})))"))
+    cor=lambda g:next((t for t in st(g) if t['d'].get('corcelDe')=='fA'),None)
+    # 1) Encontrar Montaria cria o corcel
+    E(P,"doCast(0,'slot',2)");W(1200)
+    c=cor(P);ok('conjurar cria o corcel',c is not None,st(P))
+    if c: ok('corcel grande, da jogadora, CA 12 e 25 PV (2024, 2º)',c['tam']==2 and c['dono']=='ana' and c['d'].get('ca')==12 and c['d'].get('max')==25 and c['nome']=='Corcel de Lia',c)
+    ok('mestre vê o corcel',cor(G) is not None)
+    ok('deslocamento do corcel 18 m',E(P,"velDe(MP.toks.get('%s')).v"%c['id'])==18)
+    E(P,"doCast(0,'slot',3)");W(900);ok('conjurar de novo renova o mesmo corcel (3º: CA 13, 35 PV)',len([t for t in st(P) if t['d'].get('corcelDe')=='fA'])==1 and cor(P)['d'].get('ca')==13 and cor(P)['d'].get('max')==35,cor(P))
+    cid=c['id']
+    # 2) montar
+    E(P,"MP.sel='tA';mpToksRender()");W(300)
+    ok('botão Montar no painel',P.locator('[data-a=montar][data-m="%s"]'%cid).count()==1)
+    ok('urso do mestre longe não aparece',P.locator('[data-a=montar][data-m="tU"]').count()==0)
+    A_(P,'montar',v='tA',m=cid);W(600)
+    a=next(t for t in st(P) if t['id']=='tA');c=cor(P)
+    ok('montada: posição do cavaleiro = montaria',a['d'].get('mont')==cid and (a['x'],a['y'])==(c['x'],c['y']),(a,c))
+    ok('mestre vê montado',E(G,"mpInfo(MP.toks.get('tA')).mont")==cid and E(G,"mpInfo(MP.toks.get('%s')).cav"%cid)=='tA')
+    ok('selo de montado no token',P.locator('[data-tok=tA] .tkmont').count()==1)
+    ok('iniciativa mostra montado',"montado em" in E(G,"iniInfo({dados:{tok:'tA'}}).re"))
+    # 3) mover a montaria leva o cavaleiro
+    E(P,"(()=>{const t=MP.toks.get('%s');t.x=700;t.y=490;return movGrava(t)})()"%cid);W(1200)
+    a=next(t for t in st(P) if t['id']=='tA');ok('mover a montaria leva o cavaleiro',(a['x'],a['y'])==(700,490),a)
+    dbx=E(P,"JSON.parse(localStorage.getItem('DB')).sessao_tokens.find(t=>t.id==='tA')");ok('posição do cavaleiro gravada',(dbx['x'],dbx['y'])==(700,490),dbx)
+    ok('mestre vê o cavaleiro junto',json.loads(E(G,"JSON.stringify([MP.toks.get('tA').x,MP.toks.get('tA').y])"))==[700,490])
+    # arrastar o cavaleiro é recusado
+    E(P,"(()=>{const t=MP.toks.get('tA');MP.drag={id:'tA',x0:t.x,y0:t.y,moved:true};t.x=315;t.y=315;return mpDragFim()})()");W(500)
+    a=next(t for t in st(P) if t['id']=='tA');ok('arrastar o cavaleiro não separa da montaria',(a['x'],a['y'])==(700,490) and E(P,'MP.sel')==cid,a)
+    # 4) imagem montado
+    E(P,"ftokSet('fA',f=>{f.tokImgMont='%s'})"%PNG);E(P,"mpToksRender()");W(700)
+    ok('imagem montado no cavaleiro',E(P,"mpInfo(MP.toks.get('tA')).imgMont")==True and PNG[:40] in E(P,"document.querySelector('[data-tok=tA] .tki').style.backgroundImage"))
+    ok('cavaleiro do tamanho da montaria e montaria escondida',E(P,"document.querySelector('[data-tok=tA]').style.width")==E(P,"document.querySelector('[data-tok=\"%s\"]').style.width"%cid) and E(P,"document.querySelector('[data-tok=\"%s\"]').classList.contains('montH')"%cid))
+    E(P,"MP.sel='tA';mpToksRender()");W(300);A_(P,'montsel',v=cid);ok('selecionar montaria pelo painel',E(P,'MP.sel')==cid)
+    # 5) desmontar
+    A_(P,'desmontar',v='tA');W(600)
+    a=next(t for t in st(P) if t['id']=='tA');c=cor(P)
+    ok('desmontou ao lado',not a['d'].get('mont') and (a['x'],a['y'])!=(c['x'],c['y']) and max(abs(a['x']-c['x']),abs(a['y']-c['y']))<=106,(a,c))
+    ok('montaria aparece de novo',not E(P,"document.querySelector('[data-tok=\"%s\"]').classList.contains('montH')"%cid))
+    # 6) montaria a 0 PV derruba
+    A_(P,'montar',v='tA',m=cid);W(500);ok('montou de novo',E(P,"MP.toks.get('tA').dados.mont")==cid)
+    E(G,"mpDadosSalva(MP.toks.get('%s'),{hp:0})"%cid);W(1500)
+    a=next(t for t in st(P) if t['id']=='tA')
+    ok('montaria a 0 PV: cavaleiro cai',not a['d'].get('mont') and 'caido' in (a['d'].get('cond') or []),a)
+    ok('aviso com cair de pé',P.locator('#toast [data-a=montpe]').count()==1)
+    A_(P,'montpe',v='tA');W(500);ok('cair de pé tira o Caído','caido' not in (E(P,"MP.toks.get('tA').dados.cond") or []))
+    # 7) montaria removida desfaz o vínculo
+    E(G,"mpDadosSalva(MP.toks.get('%s'),{hp:20})"%cid);W(600);A_(P,'montar',v='tA',m=cid);W(500)
+    E(P,"tokApagar(['%s'])"%cid);W(1200);ok('montaria removida: cavaleiro desmonta',not E(P,"(MP.toks.get('tA').dados||{}).mont"))
+    # 8) 2014 e Oficina
+    E(P,"minhaFicha().sis='2014';doCast(0,'slot',2)");W(1000);c=cor(P);ok('2014: corcel de cavalo de guerra (CA 11, 19 PV)',c and c['d'].get('ca')==11 and c['d'].get('max')==19,c)
+    E(P,"modal(ftokEdHTML('fA'))");W(300);ok('Oficina: botão de imagem montado',P.locator('[data-ftokm]').count()==1 and P.locator('[data-k=tokImgMont]').count()==1)
+    # combate: montar custa metade do deslocamento no turno
+    E(G,"moSalva({id:'ie-S-ana',tipo:'ie',dono:'ana',dados:{n:'Lia',v:20,d:0,tok:'tA',u:'ana'}});moSalva({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
+    c=cor(P)
+    A_(P,'montar',v='tA',m=c['id']);W(600);ok('no turno, montar gasta metade do deslocamento',E(P,"MP.toks.get('tA').dados.mont")==c['id'] and abs(E(P,"+ecoDe(MP.toks.get('tA')).mv")-E(P,"velDe(MP.toks.get('tA')).v/2"))<.01,E(P,"[ecoLig(MP.toks.get('tA')),ecoDe(MP.toks.get('tA')),velDe(MP.toks.get('tA'))]"))
+    E(P,"ecoSet(MP.toks.get('tA'),{mv:velDe(MP.toks.get('tA')).v-1})");W(400);A_(P,'desmontar',v='tA');W(400);ok('sem deslocamento: não desmonta',E(P,"MP.toks.get('tA').dados.mont")==c['id'])
+    ok('sem erros de página',not errs,errs[:3])
+    b.close()
+print('\n%d ok, %d falhas'%tuple(F));sys.exit(1 if F[1] else 0)
