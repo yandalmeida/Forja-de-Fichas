@@ -205,5 +205,7 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     ok('acima do limite recusa',E("F().slots[2]")==2 and 'limite' in g.locator('#rec-err').inner_text())
     g.fill('[data-recl="2"]','1');E("act.recuperaOk({dataset:{r:'recup'}})");W()
     ok('recupera 1 de 2º círculo e gasta o uso',E("F().slots[2]")==1 and E("F().res.recup")==1,[E("JSON.stringify(F().slots)"),E("F().res.recup")])
+    ficha("[{c:'patrulheiro',n:2,sk:''}]","{for:10,des:16,con:12,int:8,sab:14,car:8}");W()
+    ok('Marca do Caçador grátis (Inimigo Favorito)',E("(()=>{const f=F(),c=calc(f);return RES_MAG['marca do cacador']==='marca'&&allRes(f,c).some(x=>x.id==='marca')})()"))
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)

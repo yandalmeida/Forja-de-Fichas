@@ -7563,7 +7563,7 @@ function juntaDano(base,ex){const j=[base,...ex].filter(Boolean).join('+').repla
 const RES_USA={folego:{k:'cura',eco:'bo',ic:'🫁',tx:f=>f.sis==='2014'?'':'Mudança Tática: você pode mover metade do deslocamento sem provocar ataques de oportunidade.'},incans:{k:'temp',eco:'',ic:'🌿'}};
 /* recursos que devolvem espaços de magia: Recuperação Arcana, Recuperação Natural, Astúcia Mágica */
 function recDe(f,r){if(r.id==='recup')return{orc:Math.ceil(nvCl(f,'mago')/2),max:5};if(/^Recuperação Natural(?! \(magia)/.test(r.n||'')&&nvCl(f,'druida'))return{orc:Math.ceil(nvCl(f,'druida')/2),max:5};if(r.id==='astucia')return{pact:1};return null}
-const RES_MAG={'destruicao divina':'destgr','encontrar montaria':'corcel'};
+const RES_MAG={'destruicao divina':'destgr','encontrar montaria':'corcel','marca do cacador':'marca','contatar outro plano':'patrono','encontrar familiar':'forma'};
 const resLivre=(f,c,id)=>{const R_=allRes(f,c).find(x=>x.id===id);return R_?Math.max(0,R_.max-(+(f.res||{})[id]||0)):0};
 function gastaDX(g){if(!g||!g.length)return;upd(f=>{g.forEach(x=>{if(x.slot)f.slots[x.slot]=(+f.slots[x.slot]||0)+1;if(x.pacto)f.pactUsed=(+f.pactUsed||0)+1;if(x.res){f.res=f.res||{};f.res[x.res]=(+f.res[x.res]||0)+1}})})}
 function offDX(ids){if(!ids||!ids.length)return;upd(f=>{f.dmgX=f.dmgX||{};ids.forEach(i=>{f.dmgX[i]=false;delete f.dmgX[i+'MV']})})}
