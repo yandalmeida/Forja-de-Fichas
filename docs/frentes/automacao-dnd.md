@@ -1,6 +1,6 @@
 # Frente: Automação das classes de D&D na mesa
 
-Em andamento: conta deste chat (branch claude/dnd-subclasses), 21/12/2026 19:20
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 - **Automação das classes de D&D na mesa** (pente fino pedido pelo dono, 21/12): feito em 2026.12.22-o a -x (paladino, clérigo, druida, bárbaro,
 guerreiro, monge, ladino, bardo, feiticeiro, patrulheiro, bruxo, mago; Maestria em Armas). Crítico Brutal, Sentido Divino e Vínculo Vital ✅ (2026.12.23-f); depois **subclasses e magias mais usadas** (invocar criaturas, buffs/debuffs com duração, controle de área).
