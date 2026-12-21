@@ -114,6 +114,25 @@ with sync_playwright() as p:
     E(P,"MP.alvos=new Set(['tU']);act.abjurar()");W(900)
     sv=E(P,"JSON.stringify([...MO.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados))")
     ok('Abjurar: pede salvaguarda de SAB e gasta Canalizar',E(P,"+(F().res.canal_p||0)")==1 and '"at":"sab"' in sv and '"cd":%d'%E(P,"(c=>8+c.pb+c.m.car)(calc(F()))") in sv and 'amedrontado' in sv,sv[:300])
+    # Sentido Divino (2024: ação bônus, 1 Canalizar Divindade): acha mortos-vivos a até 18 m
+    W(1500);E(P,"MO.m.forEach((o,k)=>{if(o.tipo==='sv')MO.m.delete(k)})");E(P,"const t=MP.toks.get('tU'),a=MP.toks.get('tA');t.x=a.x+280;t.y=a.y;t.dados={...t.dados,mon:{tipoM:'Morto-vivo'}};const f=minhaFicha();f.res={};save(f)");W(300)
+    E(P,"act.sentido()");W(150);tx=P.locator('#toast').inner_text()
+    ok('Sentido Divino: acha o morto-vivo perto e gasta Canalizar',E(P,"+(F().res.canal_p||0)")==1 and 'Urso' in tx and 'morto-vivo' in tx,[E(P,"JSON.stringify(F().res)"),tx[:200]])
+    E(P,"const t=MP.toks.get('tU'),a=MP.toks.get('tA');t.x=a.x+1400");W(200);E(P,"act.sentido()");W(500);tx=P.locator('#toast').inner_text()
+    ok('Sentido Divino: nada além de 18 m',E(P,"+(F().res.canal_p||0)")==2 and 'Nenhum' in tx,tx[:200])
+    ok('Sentido Divino: botão no Canalizar Divindade (2024)',E(P,"(f=>recursosHTML(f,calc(f)).includes('Sentido Divino</button>'))(minhaFicha())"))
+    # Vínculo Vital: cura de magia de 1º+ no cavaleiro também cura o corcel ao lado
+    E(P,"corcelCria(minhaFicha(),2,'cel')");W(1200);c=cor(P)
+    E(P,"const m=MP.toks.get('%s'),a=MP.toks.get('tA');m.x=a.x+70;m.y=a.y;mpDadosSalva(m,{hp:2})"%c['id']);W(500)
+    E(P,"MP.dnPend={alvos:['tA'],v:4,cura:1,tipo:'',de:'Curar Ferimentos',nv:1};act.aplicadano({dataset:{v:'todos'},disabled:false,textContent:''})");W(1200)
+    ok('Vínculo Vital: corcel a 1,5 m recupera o mesmo',E(P,"MP.toks.get('%s').dados.hp"%c['id'])==6,E(P,"JSON.stringify(MP.toks.get('%s').dados)"%c['id'])[:200])
+    E(P,"MP.dnPend={alvos:['tA'],v:3,cura:1,tipo:'',de:'Palavra',nv:0};act.aplicadano({dataset:{v:'todos'},disabled:false,textContent:''})");W(1000)
+    ok('Vínculo Vital: truque não conta',E(P,"MP.toks.get('%s').dados.hp"%c['id'])==6)
+    # Crítico Brutal (bárbaro 2014) e dado só no crítico
+    ok('dado só no crítico: fora do crítico não entra',all(E(P,"rollExpr('1d12c',false).total")==0 for _ in range(3)))
+    ok('dado só no crítico: no crítico entra sem dobrar',E(P,"(r=>/2d6\\[/.test(r.det)&&/1d6\\[/.test(r.det)&&!/2d6.*2d6/.test(r.det))(rollExpr('1d6+1d6c',true))"),E(P,"rollExpr('1d6+1d6c',true).det"))
+    ok('Crítico Brutal: 2 dados da arma no 13º (corpo a corpo)',E(P,"(()=>{const f=clone(minhaFicha());f.sis='2014';f.classes=[{c:'barbaro',n:13,sk:''}];const x={nome:'Machado grande',base:'Machado grande',tipo:'cortante',dado:'1d12'};const c=calc(f),k=atkOf(f,x,c);return xtraDe(f,c,x,k).cx||String(k.dmg)})()")=='2d12c')
+    ok('Crítico Brutal: não vale à distância',E(P,"(()=>{const f=clone(minhaFicha());f.sis='2014';f.classes=[{c:'barbaro',n:13,sk:''}];const x={nome:'Arco longo',base:'Arco longo',tipo:'perfurante',dado:'1d8',flag:'r'};const c=calc(f),k=atkOf(f,x,c);return xtraDe(f,c,x,k).cx||''})()")=='')
     # Maestria em Armas (2024) na mesa
     E(P,"const u=MP.toks.get('tU'),a=MP.toks.get('tA');u.x=a.x+70;u.y=a.y");W(300)
     E(P,"mstAplica({k:'lentidao',n:'Lentidão',mod:3,cd:13,tp:'cortante'},MP.toks.get('tA'),[MP.toks.get('tU')],['tU'])");W(1500)

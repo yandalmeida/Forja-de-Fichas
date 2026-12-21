@@ -179,6 +179,8 @@ function xtraDe(f,c,w,k){const W=wInfo(w,k),o={e:[],hit:0,labs:[],labsA:[],gasta
   else if(d.gasta){const r=d.gasta==='pacto'?(c.pact&&c.pact.q-(+f.pactUsed||0)>0):((allRes(f,c).find(x=>x.id===d.gasta)||{max:0}).max-(+(f.res||{})[d.gasta]||0)>0);if(!r)return;o.gasta.push(d.gasta==='pacto'?{pacto:1}:{res:d.gasta});o.off.push(d.id)}
   else if(d.gastaAtk){const r=(allRes(f,c).find(x=>x.id===d.gastaAtk)||{max:0}).max-(+(f.res||{})[d.gastaAtk]||0)>0;if(!r)return;o.gAtk.push({res:d.gastaAtk});o.offAtk.push(d.id)}
   if(e){o.e.push(e);(o.et=o.et||[]).push(et);o.labs.push(d.n)}o.hit+=d.hit||0;if(d.hitD)o.hitD.push(d.hitD);if(d.adv)o.adv=true;if(d.hit||d.hitD||d.adv){o.labsA.push(d.n);(o.pA=o.pA||[]).push(d)}});
+ /* dados a mais só no crítico corpo a corpo: Crítico Brutal (bárbaro 2014: 1/2/3 no 9º/13º/17º) e Ataques Selvagens (meio-orc 2014) */
+ if(W.corpo&&f.sis==='2014'&&k){const nb=nvCl(f,'barbaro'),q=(nb>=17?3:nb>=13?2:nb>=9?1:0)+(/meio_orc$/.test(f.especie||'')?1:0),dd=String(k.dmg||'').match(/\d*d(\d+)/);if(q&&dd)o.cx=q+'d'+dd[1]+'c'}
  return o}
 function bonAtk(X){let v=0;const p=[];(X&&X.pA||[]).forEach(d=>{let t=d.n;if(d.hit)t+=' '+sg(d.hit);if(d.hitD){try{const r=rollExpr(d.hitD);v+=r.total;t+=' +'+r.det}catch(e){}}if(d.adv)t+=' (vantagem)';p.push(t)});if(!(X&&X.pA)&&X&&X.hitD&&X.hitD.length){try{const r=rollExpr(X.hitD.join('+'));v+=r.total;p.push(r.det)}catch(e){}}return{v,txt:p.join(', ')}}
 function juntaDano(base,ex){const j=[base,...ex].filter(Boolean).join('+').replace(/\+\+/g,'+').replace(/\+-/g,'-');let k=0;const d=[];(j.match(/[+-]?[^+-]+/g)||[]).forEach(t=>{if(/d/i.test(t))d.push(t.replace(/^\+/,''));else k+=+t});return d.map((t,i)=>i&&t[0]!=='-'?'+'+t:t).join('')+(k?sg(k):'')||'0'}

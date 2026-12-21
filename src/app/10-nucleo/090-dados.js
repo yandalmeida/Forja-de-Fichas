@@ -4,22 +4,22 @@ const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n
 function parse(expr){
  const s=String(expr).toLowerCase().replace(/\s+/g,'');
  if(!s)throw 0;
- const re=/([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?|(\d+))/y;
+ const re=/([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?(c)?|(\d+))/y;   /* 1d12c: dado que só entra no crítico, sem dobrar (Crítico Brutal) */
  const t=[];let p=0;
  while(p<s.length){re.lastIndex=p;const x=re.exec(s);if(!x||(p>0&&!x[1]))throw 0;p=re.lastIndex;
   const sgn=x[1]==='-'?-1:1;
-  if(x[6]!==undefined)t.push({sgn,k:+x[6]});
-  else{const n=+(x[2]||1),f=+x[3];if(n<1||n>200||f<1||f>1000)throw 0;t.push({sgn,n,f,kh:x[4],kn:+(x[5]||0)})}}
+  if(x[7]!==undefined)t.push({sgn,k:+x[7]});
+  else{const n=+(x[2]||1),f=+x[3];if(n<1||n>200||f<1||f>1000)throw 0;t.push({sgn,n,f,kh:x[4],kn:+(x[5]||0),soCrit:!!x[6]})}}
  return t;
 }
 function rollExpr(expr,crit,min){
  const t=parse(expr);let total=0,norm=0;const det=[];let nat=null;
  t.forEach(x=>{
   if(x.k!==undefined){total+=x.sgn*x.k;norm+=x.sgn*x.k;det.push((x.sgn<0?'−':'+')+x.k);return}
-  const n=crit?x.n*2:x.n;const r=Array.from({length:n},()=>min?Math.max(Math.min(min,x.f),rnd(x.f)):rnd(x.f));
+  if(x.soCrit&&!crit)return;const n=crit&&!x.soCrit?x.n*2:x.n;const r=Array.from({length:n},()=>min?Math.max(Math.min(min,x.f),rnd(x.f)):rnd(x.f));
   let keep=r.map((v,i)=>i);
   if(x.kh){keep=[...keep].sort((i,j)=>x.kh==='h'?r[j]-r[i]:r[i]-r[j]).slice(0,x.kn)}
-  const sum=keep.reduce((s,i)=>s+r[i],0);total+=x.sgn*sum;norm+=x.sgn*(crit&&!x.kh?r.slice(0,x.n).reduce((a,v)=>a+v,0):sum);
+  const sum=keep.reduce((s,i)=>s+r[i],0);total+=x.sgn*sum;norm+=x.soCrit?0:x.sgn*(crit&&!x.kh?r.slice(0,x.n).reduce((a,v)=>a+v,0):sum);
   if(x.f===20&&x.n===1&&!crit)nat=r[0];
   det.push((x.sgn<0?'−':det.length?'+':'')+`${n}d${x.f}[${r.map((v,i)=>keep.includes(i)?v:'<s>'+v+'</s>').join(',')}]`);
  });
