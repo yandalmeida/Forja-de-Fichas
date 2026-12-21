@@ -1,0 +1,735 @@
+[
+ {
+  "k": "guarda_costas",
+  "n": "Guarda-costas",
+  "nivel": "capanga",
+  "at": {
+   "int": 3,
+   "ref": 6,
+   "des": 5,
+   "tec": 2,
+   "fri": 4,
+   "von": 4,
+   "sor": null,
+   "mov": 4,
+   "tco": 6,
+   "emp": 3
+  },
+  "pv": 35,
+  "grave": 18,
+  "rm": 6,
+  "pb": {
+   "cab": 7,
+   "corpo": 7
+  },
+  "armad": "Kevlar",
+  "per": {
+   "evasao": 7,
+   "armas_curtas": 10,
+   "armas_longas": 10,
+   "briga": 11,
+   "percepcao": 9,
+   "concentracao": 6
+  },
+  "armas": [
+   {
+    "n": "Espingarda",
+    "tipo": "espingarda",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 4,
+    "tags": [
+     "Qualidade ruim"
+    ]
+   },
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [],
+  "equip": [
+   "Munição de bala sólida x25",
+   "Munição de pistola muito pesada x25",
+   "Comunicador de rádio"
+  ],
+  "nota": "Profissional pago para ficar entre o cliente e o perigo; segura a linha com espingarda."
+ },
+ {
+  "k": "booster",
+  "n": "Boosterganger",
+  "nivel": "capanga",
+  "at": {
+   "int": 2,
+   "ref": 6,
+   "des": 5,
+   "tec": 2,
+   "fri": 4,
+   "von": 2,
+   "sor": null,
+   "mov": 4,
+   "tco": 4,
+   "emp": 3
+  },
+  "pv": 20,
+  "grave": 10,
+  "rm": 4,
+  "pb": {
+   "cab": 4,
+   "corpo": 4
+  },
+  "armad": "Couro",
+  "per": {
+   "evasao": 7,
+   "armas_curtas": 12,
+   "armas_brancas": 11,
+   "briga": 9,
+   "percepcao": 6,
+   "concentracao": 4
+  },
+  "armas": [
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 12,
+    "mun": 8,
+    "tags": [
+     "Qualidade ruim"
+    ]
+   },
+   {
+    "n": "Rippers",
+    "tipo": "media",
+    "dano": "2d6",
+    "cdt": 2,
+    "base": 11,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Rippers",
+   "Techhair"
+  ],
+  "equip": [
+   "Munição de pistola muito pesada x30",
+   "Celular descartável"
+  ],
+  "nota": "Gangueiro de rua viciado em cromo, agressivo e pouco resistente."
+ },
+ {
+  "k": "gangue_estrada",
+  "n": "Gangue de Estrada",
+  "nivel": "capanga",
+  "at": {
+   "int": 4,
+   "ref": 6,
+   "des": 4,
+   "tec": 4,
+   "fri": 3,
+   "von": 3,
+   "sor": null,
+   "mov": 3,
+   "tco": 3,
+   "emp": 3
+  },
+  "pv": 25,
+  "grave": 13,
+  "rm": 3,
+  "pb": {
+   "cab": 4,
+   "corpo": 4
+  },
+  "armad": "Couro",
+  "per": {
+   "evasao": 6,
+   "armas_curtas": 10,
+   "armas_brancas": 8,
+   "briga": 6,
+   "arqueiro": 10,
+   "percepcao": 6,
+   "concentracao": 5
+  },
+  "armas": [
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 8,
+    "tags": []
+   },
+   {
+    "n": "Arma Branca Leve",
+    "tipo": "leve",
+    "dano": "1d6",
+    "cdt": 2,
+    "base": 8,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Besta",
+    "tipo": "besta",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Link Neural (Plugs de Interface)"
+  ],
+  "equip": [
+   "Munição de pistola muito pesada x20",
+   "Flechas x20",
+   "Corda",
+   "Lanterna"
+  ],
+  "nota": "Saqueador das rodovias das Terras Ermas, acostumado a emboscadas com besta."
+ },
+ {
+  "k": "seguranca",
+  "n": "Agente de Segurança",
+  "nivel": "capanga",
+  "at": {
+   "int": 3,
+   "ref": 7,
+   "des": 4,
+   "tec": 2,
+   "fri": 2,
+   "von": 3,
+   "sor": null,
+   "mov": 3,
+   "tco": 5,
+   "emp": 3
+  },
+  "pv": 30,
+  "grave": 15,
+  "rm": 5,
+  "pb": {
+   "cab": 7,
+   "corpo": 7
+  },
+  "armad": "Kevlar",
+  "per": {
+   "evasao": 6,
+   "armas_curtas": 10,
+   "armas_longas": 10,
+   "armas_brancas": 6,
+   "briga": 6,
+   "fogo_automatico": 10,
+   "percepcao": 5,
+   "concentracao": 7
+  },
+  "armas": [
+   {
+    "n": "Fuzil de Assalto",
+    "tipo": "fuzil",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 25,
+    "tags": [
+     "Qualidade ruim"
+    ]
+   },
+   {
+    "n": "Arma Branca Média",
+    "tipo": "media",
+    "dano": "2d6",
+    "cdt": 2,
+    "base": 6,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [],
+  "equip": [
+   "Munição de fuzil x40",
+   "Munição de pistola muito pesada x20",
+   "Comunicador de rádio"
+  ],
+  "nota": "Guarda corporativo de baixo escalão que vigia portas e patrulha instalações."
+ },
+ {
+  "k": "netrunner",
+  "n": "Netrunner",
+  "nivel": "tenente",
+  "at": {
+   "int": 7,
+   "ref": 5,
+   "des": 4,
+   "tec": 7,
+   "fri": 4,
+   "von": 5,
+   "sor": null,
+   "mov": 5,
+   "tco": 3,
+   "emp": 4
+  },
+  "pv": 30,
+  "grave": 15,
+  "rm": 3,
+  "pb": {
+   "cab": 11,
+   "corpo": 11
+  },
+  "armad": "Traje Corporal",
+  "per": {
+   "interface": 4,
+   "evasao": 6,
+   "armas_curtas": 10,
+   "briga": 6,
+   "percepcao": 11,
+   "concentracao": 9
+  },
+  "armas": [
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Link Neural (Plugs de Interface)"
+  ],
+  "equip": [
+   "Munição de pistola muito pesada x50",
+   "Lanterna",
+   "Óculos de Virtualidade",
+   "Programas: Banhammer, DeckKRASH, Eraser, Hellbolt, Shield, Sword, Worm"
+  ],
+  "nota": "Invasor da Rede que ataca sistemas e cérebros pela interface, pouco à vontade num tiroteio."
+ },
+ {
+  "k": "chefe_recuperadores",
+  "n": "Chefe dos Recuperadores",
+  "nivel": "tenente",
+  "at": {
+   "int": 3,
+   "ref": 6,
+   "des": 6,
+   "tec": 5,
+   "fri": 4,
+   "von": 5,
+   "sor": null,
+   "mov": 4,
+   "tco": 6,
+   "emp": 4
+  },
+  "pv": 40,
+  "grave": 20,
+  "rm": 6,
+  "pb": {
+   "cab": 11,
+   "corpo": 11
+  },
+  "armad": "Armorjack Leve",
+  "per": {
+   "evasao": 8,
+   "armas_curtas": 10,
+   "armas_longas": 10,
+   "armas_brancas": 10,
+   "briga": 8,
+   "percepcao": 8,
+   "concentracao": 7
+  },
+  "armas": [
+   {
+    "n": "Espingarda",
+    "tipo": "espingarda",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 4,
+    "tags": []
+   },
+   {
+    "n": "Arma Branca Leve",
+    "tipo": "leve",
+    "dano": "1d6",
+    "cdt": 2,
+    "base": 10,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Pistola Pesada",
+    "tipo": "pistola_p",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 10,
+    "mun": 8,
+    "tags": []
+   },
+   {
+    "n": "Arma Branca Pesada",
+    "tipo": "pesada",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 10,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Link Neural (Soquete de Chipware, Reforço Tátil)",
+   "Filtros Nasais"
+  ],
+  "equip": [
+   "Munição de bala sólida x25",
+   "Munição de pistola pesada x25",
+   "Agente",
+   "Arma de gancho",
+   "Comunicador de rádio",
+   "Barraca e equipamento de acampamento"
+  ],
+  "nota": "Líder de catadores que vasculham ruínas, prático com ferramentas e com armas."
+ },
+ {
+  "k": "oficial_seguranca",
+  "n": "Oficial de Segurança",
+  "nivel": "tenente",
+  "at": {
+   "int": 4,
+   "ref": 8,
+   "des": 6,
+   "tec": 4,
+   "fri": 6,
+   "von": 5,
+   "sor": null,
+   "mov": 6,
+   "tco": 7,
+   "emp": 4
+  },
+  "pv": 40,
+  "grave": 20,
+  "rm": 7,
+  "pb": {
+   "cab": 13,
+   "corpo": 13
+  },
+  "armad": "Armorjack Médio",
+  "per": {
+   "evasao": 10,
+   "armas_curtas": 10,
+   "armas_longas": 10,
+   "armas_brancas": 10,
+   "briga": 10,
+   "fogo_automatico": 12,
+   "percepcao": 6,
+   "concentracao": 7
+  },
+  "armas": [
+   {
+    "n": "Fuzil de Assalto",
+    "tipo": "fuzil",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 25,
+    "tags": []
+   },
+   {
+    "n": "Arma Branca Média",
+    "tipo": "media",
+    "dano": "2d6",
+    "cdt": 2,
+    "base": 10,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Link Neural (Kerenzikov)"
+  ],
+  "equip": [
+   "Munição de fuzil x50",
+   "Munição de pistola muito pesada x30",
+   "Escudo à prova de balas (10 PV)",
+   "Binóculos",
+   "Celular descartável",
+   "Lanterna",
+   "Algemas x2",
+   "Comunicador de rádio",
+   "Rádio scanner/player"
+  ],
+  "nota": "Supervisor de segurança corporativa, bem armado e protegido, que comanda os agentes."
+ },
+ {
+  "k": "batedor",
+  "n": "Batedor",
+  "nivel": "mini",
+  "at": {
+   "int": 6,
+   "ref": 8,
+   "des": 8,
+   "tec": 3,
+   "fri": 5,
+   "von": 6,
+   "sor": null,
+   "mov": 6,
+   "tco": 6,
+   "emp": 6
+  },
+  "pv": 40,
+  "grave": 20,
+  "rm": 6,
+  "pb": {
+   "cab": 11,
+   "corpo": 11
+  },
+  "armad": "Armorjack Leve",
+  "per": {
+   "evasao": 14,
+   "armas_curtas": 14,
+   "armas_longas": 14,
+   "armas_brancas": 12,
+   "briga": 14,
+   "fogo_automatico": 12,
+   "percepcao": 14,
+   "concentracao": 10
+  },
+  "armas": [
+   {
+    "n": "Fuzil de Assalto",
+    "tipo": "fuzil",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 14,
+    "mun": 25,
+    "tags": []
+   },
+   {
+    "n": "Arma Branca Leve",
+    "tipo": "leve",
+    "dano": "1d6",
+    "cdt": 2,
+    "base": 12,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 14,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Conjunto Cyberaudio (Audição Amplificada)",
+   "Cyberolho (Mira, Teleóptica)",
+   "Link Neural (Plugs de Interface)"
+  ],
+  "equip": [
+   "Munição de fuzil x60",
+   "Munição de pistola muito pesada x40",
+   "Algemas x2",
+   "Rastreadores",
+   "Comunicador de rádio"
+  ],
+  "nota": "Caçador das Terras Ermas que segue rastros de moto e atira de longe com precisão."
+ },
+ {
+  "k": "piro",
+  "n": "Piromaníaco",
+  "nivel": "mini",
+  "at": {
+   "int": 5,
+   "ref": 8,
+   "des": 6,
+   "tec": 7,
+   "fri": 4,
+   "von": 4,
+   "sor": null,
+   "mov": 6,
+   "tco": 5,
+   "emp": 3
+  },
+  "pv": 35,
+  "grave": 18,
+  "rm": 5,
+  "pb": {
+   "cab": 11,
+   "corpo": 11
+  },
+  "armad": "Armorjack Leve",
+  "per": {
+   "evasao": 13,
+   "armas_curtas": 14,
+   "armas_pesadas": 14,
+   "armas_brancas": 13,
+   "briga": 10,
+   "percepcao": 12,
+   "concentracao": 8
+  },
+  "armas": [
+   {
+    "n": "Lança-chamas",
+    "tipo": "espingarda",
+    "dano": "3d6",
+    "cdt": 1,
+    "base": 14,
+    "mun": 4,
+    "tags": [
+     "Incendiário",
+     "Armas Pesadas"
+    ]
+   },
+   {
+    "n": "Arma Branca Pesada",
+    "tipo": "pesada",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 13,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Pistola Pesada",
+    "tipo": "pistola_p",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 14,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Conjunto Cyberaudio (Amortecedores de Nível)",
+   "Cyberolho x2 (Anti-Ofuscamento x2)",
+   "Filtros Nasais"
+  ],
+  "equip": [
+   "Cartuchos incendiários de escopeta x8",
+   "Munição de pistola muito pesada x50",
+   "Granada incendiária x1",
+   "Granada de luz x1"
+  ],
+  "nota": "Especialista em fogo e explosivos que prefere incendiar o problema a resolvê-lo."
+ },
+ {
+  "k": "ciberpsicopata",
+  "n": "Ciberpsicopata",
+  "nivel": "chefe",
+  "at": {
+   "int": 5,
+   "ref": 8,
+   "des": 8,
+   "tec": 5,
+   "fri": 4,
+   "von": 7,
+   "sor": null,
+   "mov": 8,
+   "tco": 10,
+   "emp": 0
+  },
+  "pv": 55,
+  "grave": 28,
+  "rm": 10,
+  "pb": {
+   "cab": 11,
+   "corpo": 11
+  },
+  "armad": "Armadura Subdérmica",
+  "per": {
+   "evasao": 13,
+   "armas_curtas": 12,
+   "armas_pesadas": 14,
+   "armas_brancas": 17,
+   "briga": 15,
+   "fogo_automatico": 14,
+   "percepcao": 9,
+   "concentracao": 6
+  },
+  "armas": [
+   {
+    "n": "Lança-granadas Embutido",
+    "tipo": "lanca_granadas",
+    "dano": "6d6",
+    "cdt": 1,
+    "base": 14,
+    "mun": 2,
+    "tags": [
+     "Explosivo"
+    ]
+   },
+   {
+    "n": "Cybersnake",
+    "tipo": "muito_pesada",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 17,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Submetralhadora Pesada Embutida",
+    "tipo": "smg_p",
+    "dano": "3d6",
+    "cdt": 1,
+    "base": 12,
+    "mun": 40,
+    "tags": []
+   },
+   {
+    "n": "Wolvers",
+    "tipo": "pesada",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 17,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Cyberbraço x2 (Lança-granadas embutido x2, Submetralhadora pesada embutida, Wolvers)",
+   "Cyberperna x2 (Propulsores de salto x2)",
+   "Cybersnake",
+   "Músculo e Osso Enxertados",
+   "Link Neural (Soquete de Chipware, Editor de Dor)",
+   "Armadura Subdérmica"
+  ],
+  "equip": [
+   "Granada perfurante x2",
+   "Munição de pistola pesada x100"
+  ],
+  "nota": "Máquina de matar que perdeu a humanidade para o cromo; luta de chefe para o grupo todo."
+ }
+]

@@ -1,5 +1,20 @@
 [
  {
+  "v": "2026.12.22-i",
+  "data": "2026-12-20",
+  "titulo": "Inimigos do livro na mesa de Cyberpunk",
+  "novo": [
+   "Cyberpunk: os 10 inimigos prontos do livro (capangas, tenentes, mini-chefes e o Ciberpsicopata) para pôr no mapa com um toque, já com PV, PB, REF, Evasão, MOV e armas.",
+   "Cyberpunk: o PNJ guarda as armas no token; o mestre escolhe a arma no ataque, a munição é gasta e dá para recarregar pelo painel do PNJ."
+  ],
+  "melhor": [
+   "A etiqueta \"ligado\" do menu de combate ficou mais fácil de ler."
+  ],
+  "corrigido": [
+   "PNJ de Cyberpunk ferido agora sofre −2 (metade dos PV) ou −4 (mortalmente ferido) nos ataques e na Evasão, como os personagens."
+  ]
+ },
+ {
   "v": "2026.12.22-h",
   "data": "2026-12-20",
   "titulo": "Combate de Cyberpunk mais completo e bônus nas perícias",
