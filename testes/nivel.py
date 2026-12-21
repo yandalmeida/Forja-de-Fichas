@@ -219,5 +219,8 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     ok('Metamagia aparece ao conjurar',E("metaHTML(F(),{nv:1}).includes('metasel')"))
     E("(()=>{const f=F();f.res.pontos=0;save(f);CB.meta=new Set(['sutil','acelerada']);metaGasta(F(),1);save(F())})()");W()
     ok('Metamagia gasta 1+2 pontos',E("F().res.pontos")==3,E("F().res.pontos"))
+    ficha("[{c:'clerigo',n:10,sk:''}]","{for:10,des:10,con:14,int:10,sab:16,car:10}");E("(()=>{const f=F();f.res={};save(f)})()");W()
+    ok('Intervenção Divina (2024): Curar Ferimentos com botão Grátis',E("(()=>{const f=F();f.magias=[{nome:'Curar Ferimentos',nv:1,cls:'clerigo'}];save(f);castMenu(0);return !!document.querySelector('[data-a=docast][data-r=interv]')})()"))
+    E("closeModal()")
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
