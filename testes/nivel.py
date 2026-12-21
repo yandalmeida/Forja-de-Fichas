@@ -182,5 +182,11 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     ok('Centelha cura e gasta Canalizar',E("F().res.canal_c")==1 and E("F().pv.atual")>5,[E("F().res.canal_c"),E("F().pv.atual")])
     E("act.expulsar()");W();ok('Expulsar fora da mesa mostra a CD 14 e gasta',E("F().res.canal_c")==2 and 'CD 14' in g.locator('#toast').inner_text(),g.locator('#toast').inner_text()[:120])
     ficha("[{c:'clerigo',n:2,sk:''}]",sis='2014');E("tab='combate';renderFicha()");W();ok('2014: sem Centelha, com Expulsar',g.locator('[data-a=centelha]').count()==0 and g.locator('[data-a=expulsar]').count()==1)
+    # druida 2 (2024): Forma Selvagem gasta um uso, dá PV temporários e usa a CA da fera
+    ficha("[{c:'druida',n:2,sk:''}]","{for:10,des:14,con:14,int:10,sab:16,car:10}");E("(()=>{const f=F();f.res={};f.forma=null;f.pv.temp=0;save(f)})()");W()
+    i=E("window.BESTAS.findIndex(b=>b[0]==='Lobo')");E("act.formaentrar({dataset:{v:'%d'}})"%i);W()
+    ok('Forma Selvagem: gasta 1 uso, 2 PV temp., CA 13 do lobo',E("F().res.forma")==1 and E("F().pv.temp")==2 and E("calc(F()).ca")==E("window.BESTAS[%d][3]"%i),[E("F().res.forma"),E("F().pv.temp"),E("calc(F()).ca")])
+    E("act.formasair()");E("act.formaentrar({dataset:{v:'%d'}})"%i);E("act.formasair()");W();E("act.formaentrar({dataset:{v:'%d'}})"%i);W()
+    ok('sem usos não transforma',E("F().res.forma")==2 and not E("F().forma"),[E("F().res.forma"),E("JSON.stringify(F().forma)")])
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
