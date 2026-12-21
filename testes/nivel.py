@@ -175,5 +175,12 @@ w=newDraft();w.especie='elfo';location.hash='#nova';renderWz();o.sel=[...documen
     E("act.abjurar()");W();ok('Abjurar fora da mesa mostra a CD e gasta Canalizar',E("F().res.canal_p")==1 and 'CD 15' in g.locator('#toast').inner_text(),[E("F().res.canal_p"),g.locator('#toast').inner_text()[:80]])
     E("act.maosUsar()");W();g.fill('#maos-v','0');E("document.querySelector('[data-maosc=envenenado]').checked=true;act.maosCura(document.querySelector('[data-a=maosCura]'))");W()
     ok('tirar Envenenado custa 5 da reserva',E("F().res.maos")==5,E("F().res.maos"))
+    # clérigo 5 (2024): Centelha Divina e Expulsar Mortos-Vivos gastam Canalizar Divindade
+    ficha("[{c:'clerigo',n:5,sk:''}]","{for:10,des:10,con:14,int:10,sab:16,car:10}");E("(()=>{const f=F();f.res={};f.pv.atual=5;save(f);tab='combate';renderFicha()})()");W()
+    ok('botoes Centelha e Expulsar',g.locator('[data-a=centelha]').count()==1 and g.locator('[data-a=expulsar]').count()==1)
+    E("act.centelha()");W();E("act.centelhaV({dataset:{v:'cura'}})");W()
+    ok('Centelha cura e gasta Canalizar',E("F().res.canal_c")==1 and E("F().pv.atual")>5,[E("F().res.canal_c"),E("F().pv.atual")])
+    E("act.expulsar()");W();ok('Expulsar fora da mesa mostra a CD 14 e gasta',E("F().res.canal_c")==2 and 'CD 14' in g.locator('#toast').inner_text(),g.locator('#toast').inner_text()[:120])
+    ficha("[{c:'clerigo',n:2,sk:''}]",sis='2014');E("tab='combate';renderFicha()");W();ok('2014: sem Centelha, com Expulsar',g.locator('[data-a=centelha]').count()==0 and g.locator('[data-a=expulsar]').count()==1)
     ok('sem erros de pagina',not er,er);print(F);b.close()
 sys.exit(1 if F[1] else 0)
