@@ -21,8 +21,7 @@ function cpVeicTeste(ficha, item, rotulo, dv) {
 function cpVeicItemHTML(ficha, item, indice) {
   const veiculo = veiculoDoCatalogo(item.k);
   const tipo = veiculo ? {terra: 'Terrestre', mar: 'Marítimo', ar: 'Aéreo'}[veiculo[2]] : 'Veículo';
-  const pericia = PERICIA_DO_VEICULO[veiculo ? veiculo[2] : 'terra'];
-  const base = cpCalc(ficha).at.ref + (+ficha.cp.per[pericia] || 0);
+  const base = cpBaseConducao(ficha, item.k).base;
   const assentos = veiculo ? veiculo[4] + 2 * melhoriasDe(item).filter(u => u === 'assentos').length : 0;
   const pb = melhoriasDe(item).includes('blindado') ? ' · PB 13' : '';
   const dados = veiculo ? `${item.fam ? 'Da família · ' : ''}${tipo} · MOV ${veiculo[5]} · ${assentos} lugares · ${veiculo[6]}${pb}` : tipo;
@@ -33,7 +32,7 @@ function cpVeicItemHTML(ficha, item, indice) {
   const manobras = (CPR.MANOBRAS || []).map(([nome, dv]) =>
     `<option value="${dv}|${esc(nome)}">${esc(nome)} (DV ${dv})</option>`).join('');
   const controle = base <= 9
-    ? `<p class="cpnota">REF + perícia ${base}: dirigir gasta a Ação todo turno num teste DV 10 para não perder o controle.</p>
+    ? `<p class="cpnota">Base de condução ${base}: dirigir gasta a Ação todo turno num teste DV 10 para não perder o controle.</p>
        ${cpBtn('cpVeicControle', '🎲 Manter o controle (DV 10)', `data-i="${indice}"`, 'btn sm')}` : '';
   return `<div class="card cpbox cpveic"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">
       <h3 style="margin:0">${esc(item.n)}</h3>${cpBtn('cpVeicDel', '✕', `data-i="${indice}" aria-label="Tirar ${esc(item.n)}"`, 'btn sm ghost')}</div>
@@ -64,6 +63,10 @@ function melhoriaDoCatalogo(chave) {
   return ((window.CPR && CPR.UPGRADES) || []).find(u => u[0] === chave) || null;
 }
 const VEICULOS_PEQUENOS = ['moto', 'superbike', 'jetski', 'girocoptero'];
+/* melhorias pesadas só entram em veículo com chassis pesado (alojamento só pede isso no carro compacto e no esportivo) */
+function precisaDeChassisPesado(melhoria, chaveDoVeiculo) {
+  return melhoria === 'foguetes' || melhoria === 'armapesada' || (melhoria === 'alojamento' && ['carro', 'esportivo'].includes(chaveDoVeiculo));
+}
 function melhoriaServe(melhoria, item) {
   const veiculo = veiculoDoCatalogo(item.k);
   if (!veiculo) return false;
@@ -78,7 +81,7 @@ function melhoriaServe(melhoria, item) {
     carros: ['carro', 'esportivo', 'supercarro'].includes(chave),
     aloj: ['aerozep', 'av4', 'lancha_cab', 'iate', 'carro', 'esportivo', 'supercarro'].includes(chave),
   }[melhoria[3]];
-  return !!onde && (melhoria[5] || !melhoriasDe(item).includes(melhoria[0]));
+  return !!onde && (melhoria[5] || !melhoriasDe(item).includes(melhoria[0])) && (!precisaDeChassisPesado(melhoria[0], chave) || melhoriasDe(item).includes('pesado'));
 }
 
 /* armas instaladas pelas melhorias: [arma do catálogo, munição] (0 = arma branca, sem munição) */
@@ -98,7 +101,7 @@ function cpArmasDoVeiculo(fonte) {
     const catalogo = ((window.CPR && CPR.ARMAS) || []).find(a => a[0] === instalada.k);
     if (!catalogo) return null;
     const arma = {n: catalogo[1].replace(/ \(.*\)$/, '') + ' do veículo (' + (instalada.cap ? instalada.mun + '/' + instalada.cap : 'fixa') + ')',
-      k: catalogo[0], dano: catalogo[2], per: catalogo[8], cdt: catalogo[5], tags: catalogo[9], vt: veiculo.id, vj: j,
+      k: catalogo[0], dano: catalogo[2], per: catalogo[8], cdt: catalogo[4], tags: catalogo[9], vt: veiculo.id, vj: j,
       ...(instalada.cap ? {cap: instalada.cap, mun: instalada.mun} : {})};
     return [-30 - j, arma];
   }).filter(Boolean);
@@ -227,6 +230,11 @@ Object.assign(act, {
     const ficha = F();
     const item = ficha.cp.veic[+botao.dataset.i];
     if (!item) return;
+    const dependentes = item.up.filter(outra => precisaDeChassisPesado(outra, item.k));
+    if (item.up[+botao.dataset.j] === 'pesado' && dependentes.length) {
+      sesAvisoTxt('Tire antes as melhorias que precisam do chassis pesado.');
+      return;
+    }
     const [chave] = item.up.splice(+botao.dataset.j, 1);
     if (chave === 'pesado') {
       item.max = Math.max(1, item.max - 20);

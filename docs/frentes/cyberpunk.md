@@ -138,4 +138,10 @@ da lista): `acimaDe`, `abaixoDe`, `ordemDeLeitura` (Pathfinder revela por nível
 (estado `vt` = andares visitados; estados antigos continuam valendo). `gerarAndares` ramifica pelo livro (`ramificar`: 1d10 ≥ 7 por ramo, só depois do
 2º andar, principal mais longo). Mestre escolhe "Abaixo do N" em cada andar; tirar um andar remapeia os ramos. Netrunner: "Descer para o andar N (ramo)",
 `act.netSobe`. Netrunner inimigo: andar `runner` (Interface no campo DV, PV 25, nome na nota), usa o mesmo combate do demônio (`inimigoDoAndar`).
+**Revisão com agente verificador** (22/12): 7 achados corrigidos. Encarada lia `at.fri` (na ficha a chave é `cool`; `fri` é só do catálogo de
+inimigos); CDT das armas instaladas vinha da coluna de mãos (`CPR.ARMAS[4]` é o CDT); netrunner inimigo agora leva Hellbolt/Vrizzbolt ou Zap
+(Sword e Banhammer só contra programas); `ramificar` garante ramo mais curto que o principal (raiz ≤ principal − porRamo − 2); cartão do veículo usa
+`cpBaseConducao` (com Moto); melhorias pesadas exigem chassis pesado (`precisaDeChassisPesado`, e não deixa tirar o chassis com dependentes); tirar o
+1º andar não cria segunda entrada (`p:-1` vira 0). Também: arquitetura vazia não mostra vírus, trocar o tipo do andar volta o DV ao padrão, `N` global
+do esqueleto virou `cpUmaCasa`. Ficou como está (conferido no livro): arma branca ignora metade da PB arredondando para cima (`Math.ceil(PB/2)`).
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.

@@ -4,7 +4,7 @@
      perder o controle; acima de 9, dirigir é só movimento;
    - manobra (curva fechada, cavalo de pau, salto...) gasta a Ação e o Movimento: errar o DV faz perder o controle;
    - ligar o veículo custa uma Ação e põe o motorista no topo da iniciativa.
-   Encarada: os dois rolam FRI (COOL) + Reputação + 1d10; quem perde recua ou fica com −2 contra quem venceu até derrotá-lo uma vez. */
+   Encarada: os dois rolam FRI (COOL; na ficha a chave é `cool`, no catálogo de inimigos é `fri`) + Reputação + 1d10; quem perde recua ou fica com −2 contra quem venceu até derrotá-lo uma vez. */
 
 /* rola contra um DV e diz se passou: no Cyberpunk é preciso superar o DV (empatar não basta) */
 function cpTesteContraDV(rotulo, base, modificador, partes, dv, seFalhar) {
@@ -52,8 +52,8 @@ function cpPerseguicaoHTML(motorista, veiculoToken) {
 /* ---------- Encarada ---------- */
 function cpEncaradaDaFicha(ficha) {
   const calculo = cpCalc(ficha);
-  return {nome: ficha.nome || 'Você', base: calculo.at.fri + (+ficha.cp.rep || 0), modificador: calculo.mod,
-    partes: [['FRI', calculo.at.fri], ['Reputação', +ficha.cp.rep || 0]]};
+  return {nome: ficha.nome || 'Você', base: calculo.at.cool + (+ficha.cp.rep || 0), modificador: calculo.mod,
+    partes: [['FRI', calculo.at.cool], ['Reputação', +ficha.cp.rep || 0]]};
 }
 /* lado do alvo marcado no mapa, quando é um PNJ do catálogo (sem reputação) */
 function cpEncaradaDoAlvo() {

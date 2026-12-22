@@ -80,9 +80,12 @@ function ramificar(andares) {
   const porRamo = Math.floor((andares.length - 3) / (ramos + 1));
   if (!ramos || porRamo < 1) return andares;
   const principal = andares.length - ramos * porRamo;
+  /* a raiz do ramo fica alta o bastante para ele terminar antes da ponta do principal (raiz no índice ≥ 1, depois do 2º andar) */
+  const raizMaxima = principal - porRamo - 2; /* ponta do ramo: (raiz + 1) + porRamo andares, menos que o principal */
+  if (raizMaxima < 1) return andares;
   for (let r = 0; r < ramos; r++) {
     const inicio = principal + r * porRamo;
-    andares[inicio].p = 1 + Math.floor(Math.random() * (principal - 2));
+    andares[inicio].p = 1 + Math.floor(Math.random() * raizMaxima);
     for (let k = 1; k < porRamo; k++) andares[inicio + k].p = inicio + k - 1;
   }
   return andares;
@@ -230,7 +233,7 @@ function arquiteturaHTML(arquitetura) {
   const bloqueado = atual && atual.t === 'senha' && !(estado.passou || []).includes(estado.andar);
   const caminhos = abaixoDe(dados.andares, estado.andar);
   const fim = !caminhos.length;
-  const ultimo = estado.andar === ultimoAndar(dados.andares);
+  const ultimo = dados.andares.length > 0 && estado.andar === ultimoAndar(dados.andares);
   const desce = fim ? `<button class="btn pri" disabled>⬇ Descer</button>` : caminhos.map(j => `<button class="btn pri" data-a="netDesce" data-v="${j}"${bloqueado ? ' disabled' : ''}>
       ⬇ ${estado.andar < 0 ? 'Abrir o primeiro andar' : caminhos.length > 1 ? 'Descer para o andar ' + (j + 1) + (j !== estado.andar + 1 ? ' (ramo)' : '') : 'Descer um andar'}</button>`).join('');
   const sobe = estado.andar >= 0 ? '<button class="btn ghost" data-a="netSobe">⬆ Subir</button>' : '';
@@ -364,6 +367,7 @@ Object.assign(act, {
     const andares = antes.map((andar, i) => ({...andar, p: novo(acimaDe(antes, i))})).filter((_, i) => i !== tirado)
       .map((andar, j) => {
         const {p, ...resto} = andar;
+        if (p < 0 && j > 0) return {...resto, p: 0}; /* só o primeiro andar fica na entrada */
         return p === j - 1 ? resto : andar;
       });
     await gravarArquitetura(objeto, {andares});
@@ -514,13 +518,19 @@ Object.assign(act, {
     const indice = +botao.dataset.i;
     const dados = objeto && inimigoDoAndar(objeto.dados.andares[indice]);
     if (!dados || !ficha) return;
-    const ataques = ficha.cp.deck.progs.map(p => programaDoCatalogo(p.k)).filter(p => p && p[2] === 'ataque_prog');
-    const arma = ataques.find(p => p[0] === 'sword') || ataques[0] || null;
+    /* contra um netrunner inimigo valem os programas antipessoais com dano no cérebro (Hellbolt, Vrizzbolt) ou o Zap;
+       Sword e Banhammer são contra programas (demônio) */
+    const contraPessoa = dados[0] === 'runner';
+    const programas = ficha.cp.deck.progs.map(p => programaDoCatalogo(p.k)).filter(Boolean);
+    const arma = contraPessoa
+      ? programas.find(p => p[0] === 'hellbolt') || programas.find(p => p[0] === 'vrizzbolt') || null
+      : programas.filter(p => p[2] === 'ataque_prog').find(p => p[0] === 'sword') || programas.find(p => p[2] === 'ataque_prog') || null;
     const minha = rolar(arma ? arma[1] : 'Zap', [['Interface', interfaceDe(ficha)], ...(arma ? [['ATK ' + arma[1], arma[3]]] : [])], ficha);
     const defesa = cpRola(dados[3]);
     let detalhe = minha.conta + `<br>Defesa do ${esc(dados[1])} (Interface ${dados[3]} + 1d10): ${defesa.total}`;
     if (minha.total > defesa.total) {
-      const rolagem = cpDanoRolaTx(cpDanoLe(!arma ? '1d6' : arma[0] === 'sword' ? '3d6' : '2d6'));
+      const dadosDeDano = !arma ? '1d6' : contraPessoa ? arma[8] || '1d6' : arma[0] === 'sword' ? '3d6' : '2d6';
+      const rolagem = cpDanoRolaTx(cpDanoLe(dadosDeDano));
       const chave = indice + '-d';
       const resta = Math.max(0, ((estado.ice || {})[chave] ?? dados[2]) - rolagem.v);
       await mudarEstado(e => ({ice: {...(e.ice || {}), [chave]: resta}}));
@@ -602,7 +612,7 @@ document.addEventListener('change', evento => {
     if (valor === 'ice') andar.ice = andar.ice || ['hellhound'];
     else if (valor === 'demonio') andar.dem = andar.dem || 'imp';
     else if (valor === 'runner') andar.dv = andar.dv && andar.dv <= 10 ? andar.dv : 4;
-    else andar.dv = andar.dv || DIFICULDADES[objeto.dados.dif || 'padrao'][1];
+    else andar.dv = DIFICULDADES[objeto.dados.dif || 'padrao'][1]; /* troca de tipo: o DV volta ao da dificuldade (não herda a Interface) */
   }
   if (campo === 'dv') andar.dv = Math.max(0, Math.round(+valor || 0));
   if (campo === 'p') {

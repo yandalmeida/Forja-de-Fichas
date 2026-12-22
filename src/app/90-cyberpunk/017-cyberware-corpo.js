@@ -36,14 +36,14 @@ function cpEhBase(slot, peca) {
 }
 
 /* ---------- desenho do esqueleto ---------- */
-const N = numero => Math.round(numero * 10) / 10;
+const cpUmaCasa = numero => Math.round(numero * 10) / 10;
 
 /* osso longo de (x1,y1) a (x2,y2): haste fina e as duas pontas (epífises) mais largas e arredondadas */
 function cpOssoLongo(x1, y1, x2, y2, haste, pontaDeCima, pontaDeBaixo = pontaDeCima) {
   const comprimento = Math.hypot(x2 - x1, y2 - y1);
   const ux = (x2 - x1) / comprimento;
   const uy = (y2 - y1) / comprimento;
-  const ponto = (ao, lado) => N(x1 + ux * ao - uy * lado) + ' ' + N(y1 + uy * ao + ux * lado);
+  const ponto = (ao, lado) => cpUmaCasa(x1 + ux * ao - uy * lado) + ' ' + cpUmaCasa(y1 + uy * ao + ux * lado);
   const c = comprimento;
   return `M${ponto(0, -pontaDeCima)}` +
     ` A${pontaDeCima} ${pontaDeCima} 0 0 0 ${ponto(0, pontaDeCima)}` +
@@ -63,8 +63,8 @@ function cpCostelas() {
     const y = 134 + i * 7.6;
     const queda = 14 + i * 1.3; /* as de baixo descem mais */
     const fim = i < 7 ? [117, y + queda + 8] : [120 - largura * 0.55, y + queda + 4]; /* as 7 primeiras chegam ao esterno */
-    return `<path d="M117 ${N(y)} C${N(120 - largura * 0.75)} ${N(y - 6)} ${N(120 - largura - 2)} ${N(y + 2)} ` +
-      `${N(120 - largura)} ${N(y + queda * 0.55)} Q${N(120 - largura * 0.85)} ${N(y + queda + 4)} ${N(fim[0])} ${N(fim[1])}"/>`;
+    return `<path d="M117 ${cpUmaCasa(y)} C${cpUmaCasa(120 - largura * 0.75)} ${cpUmaCasa(y - 6)} ${cpUmaCasa(120 - largura - 2)} ${cpUmaCasa(y + 2)} ` +
+      `${cpUmaCasa(120 - largura)} ${cpUmaCasa(y + queda * 0.55)} Q${cpUmaCasa(120 - largura * 0.85)} ${cpUmaCasa(y + queda + 4)} ${cpUmaCasa(fim[0])} ${cpUmaCasa(fim[1])}"/>`;
   }).join('');
 }
 
@@ -72,7 +72,7 @@ function cpCostelas() {
 function cpVertebras(deY, ateY, passo, largura) {
   const pecas = [];
   for (let y = deY; y <= ateY; y += passo) {
-    pecas.push(`<rect x="${N(120 - largura / 2)}" y="${N(y)}" width="${largura}" height="${N(passo - 1.6)}" rx="2"/>`);
+    pecas.push(`<rect x="${cpUmaCasa(120 - largura / 2)}" y="${cpUmaCasa(y)}" width="${largura}" height="${cpUmaCasa(passo - 1.6)}" rx="2"/>`);
   }
   return pecas.join('');
 }
@@ -88,7 +88,7 @@ function cpDedos(base, quantos, abertura, comprimento) {
       const passo = comprimento * fracao * (i === 0 ? 0.8 : 1);
       const nx = x + Math.sin(angulo) * passo;
       const ny = y + Math.cos(angulo) * passo;
-      partes.push(`<path d="M${N(x)} ${N(y)} L${N(nx)} ${N(ny)}"/>`);
+      partes.push(`<path d="M${cpUmaCasa(x)} ${cpUmaCasa(y)} L${cpUmaCasa(nx)} ${cpUmaCasa(ny)}"/>`);
       [x, y] = [nx, ny];
     });
     dedos.push(partes.join(''));
