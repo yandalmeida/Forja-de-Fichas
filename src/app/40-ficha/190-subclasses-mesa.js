@@ -276,6 +276,6 @@ function galhosDaArvore(f) {
       cond: [],
       ef: { src: tk.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo' }
     });
-    sesAvisoTxt('🌳 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, puxe o token dele para até 1,5 m de você; o deslocamento dele vira 0 neste turno.');
+    sesAvisoTxt('🌿 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, puxe o token dele para até 1,5 m de você; o deslocamento dele vira 0 neste turno.');
   });
 }

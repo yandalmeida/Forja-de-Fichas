@@ -48,7 +48,7 @@ with sync_playwright() as p:
     def limpa():
         for g in(G,P):E(g,"RP.ped.forEach(s=>s.fim(null));RP.fila=[];MP.rq=[];rqGrava();ajGrava([]);MP.aoe=null;aoeBoxRender();closeModal();$('#toast').classList.remove('show')")
         E(G,"svs().length&&moApaga(svs().map(s=>s.id))")
-        for t in('tA','tO','tG'):E(G,f"mpDadosSalva(MP.toks.get('{t}'),{{eco:undefined,mu:undefined,cond:[],efs:undefined,hp:60}})")
+        for t in('tA','tO','tG'):E(G,f"mpDadosSalva(MP.toks.get('{t}'),{{eco:undefined,mu:undefined,cond:[],efs:undefined,hp:60,temp:0}})")
         W(450)
     RE="{n:'Magia Protetora (3/dia)',atk:'',t:'O mago lança Contramágica ou Escudo Arcano em resposta ao gatilho.'}"
     def mago(tok,con=10,cd=14,re=RE,lado='ini'):
