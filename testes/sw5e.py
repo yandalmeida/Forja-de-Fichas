@@ -119,6 +119,10 @@ with sync_playwright() as p:
     ok('adicionar: só armaduras do SW5e',all(v.startswith('asw_') for v in g.locator('#eq-add optgroup[label=Armaduras] option').evaluate_all("L=>L.map(o=>o.value)")))
     g.select_option('#eq-add','sblaster_pistol'); g.click('[data-a=eqadd]'); W(300)
     ok('pistola blaster entra nas armas (1d6 energia, à distância)',E("F().armas.some(w=>w.nome==='Pistola blaster'&&w.dado==='1d6'&&w.tipo==='energia'&&w.flag==='r')"),E("JSON.stringify(F().armas.slice(-1))"))
+    ok('Guardião não tem proficiência com blaster (a pistola entra sem)',E("F().armas.find(w=>w.nome==='Pistola blaster').prof===false"),E("JSON.stringify(F().armas.slice(-1))"))
+    ok('a lista avisa quais armas não têm proficiência','sem proficiência' in E("document.querySelector('#eq-add option[value=sblaster_rifle]').textContent") and 'sem proficiência' not in E("document.querySelector('#eq-add option[value=slightsaber]').textContent"))
+    ok('proficiências por classe: Consular só sabres e vibroarmas simples; Sentinela sabre marcial só com acuidade',
+       E("[swProficiente({classes:[{c:'sw_consular'}]},SW_ARMAS.lightsaber),swProficiente({classes:[{c:'sw_consular'}]},SW_ARMAS.martial_lightsaber),swProficiente({classes:[{c:'sw_sentinela'}]},SW_ARMAS.shotosaber),swProficiente({classes:[{c:'sw_sentinela'}]},SW_ARMAS.martial_lightsaber),swProficiente({classes:[{c:'sw_engenheiro'}]},SW_ARMAS.lightsaber)].join()")=='true,false,true,false,false')
     g.select_option('#eq-add','Slight_physical_shield'); g.click('[data-a=eqadd]'); W(300)
     ok('escudo leve: +1 na CA',E("F().defesa.some(d=>d.t==='escudo'&&d.base===1)"),E("JSON.stringify(F().defesa)"))
     ok('D&D não vê armaduras do SW5e',not any(k.startswith('sw_') for k,_ in E("armDoModo({sis:'2014'})")) and E("armDoModo({sis:'2014'}).some(([k])=>k==='couro')"))

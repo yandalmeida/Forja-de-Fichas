@@ -14,11 +14,37 @@ for (const [chave, a] of Object.entries(window.SW5E && window.SW5E.EQUIP ? windo
 }
 for (const a of Object.values(SW_ARMAS)) WPKG[a.n] = a.kg;
 
-/* arma do SW5e no formato das armas da ficha */
-function swArmaDaFicha(a) {
-  const obs = [a.cat[0].toUpperCase() + a.cat.slice(1), a.ptxt, a.alc && 'alcance ' + a.alc].filter(Boolean).join(' · ');
-  return { nome: a.n, dado: a.dado, tipo: a.tipo, flag: a.flag, props: a.props.slice(), prof: true, bonus: 0, attr: 'auto', kg: a.kg, obs, ativa: true };
+/* proficiência com uma arma do SW5e pela classe com que o personagem começou (as regras de cada classe vêm do gerador:
+   "grupo:categoria[:condição]", ver ferramentas/sw5e/gera.py, PROF_ARMAS). Classes de multiclasse não somam armas aqui:
+   no SW5e elas dão bem menos; quem tiver, marca a proficiência na própria arma. */
+function swRegraServe(regra, a) {
+  const [grupo, categoria, condicao] = regra.split(':');
+  if (grupo !== a.grupo) return false;
+  if (a.cat === 'exótica' || (categoria !== '*' && categoria !== a.cat)) return false;
+  if (!condicao) return true;
+  const props = a.pc || [];
+  if (condicao[0] === '+')
+    return condicao
+      .slice(1)
+      .split(',')
+      .every(p => props.includes(p));
+  return !condicao
+    .slice(1)
+    .split(',')
+    .some(p => props.includes(p));
 }
+function swProficiente(f, a) {
+  const classe = f && (f.classes || [])[0] && CL[f.classes[0].c];
+  if (!classe || !classe.armasProf) return true; // sem a regra da classe (ficha antiga ou estranha): não tira a proficiência
+  return classe.armasProf.some(regra => swRegraServe(regra, a));
+}
+/* arma do SW5e no formato das armas da ficha */
+function swArmaDaFicha(a, f) {
+  const prof = swProficiente(f, a),
+    obs = [a.cat[0].toUpperCase() + a.cat.slice(1), a.ptxt, a.alc && 'alcance ' + a.alc, !prof && 'sem proficiência'].filter(Boolean).join(' · ');
+  return { nome: a.n, dado: a.dado, tipo: a.tipo, flag: a.flag, props: a.props.slice(), prof, bonus: 0, attr: 'auto', kg: a.kg, obs, ativa: true };
+}
+const swSemProfTxt = (f, a) => (swProficiente(f, a) ? '' : ' · sem proficiência');
 function swEscudoDaFicha(f, e) {
   migDef(f);
   const id = uid();
@@ -35,7 +61,7 @@ function swEquipAddHTML(f) {
         `<optgroup label="${rot}">${Object.entries(SW_ARMAS)
           .filter(([, a]) => a.grupo === g)
           .sort((x, y) => x[1].n.localeCompare(y[1].n, 'pt'))
-          .map(([k, a]) => `<option value="s${k}">${esc(a.n)} (${a.dado} ${a.tipo})</option>`)
+          .map(([k, a]) => `<option value="s${k}">${esc(a.n)} (${a.dado} ${a.tipo})${swSemProfTxt(f, a)}</option>`)
           .join('')}</optgroup>`
     )
     .join('');
@@ -58,7 +84,7 @@ function swEqAdd(v) {
   const chave = v.slice(1);
   if (v[0] === 's') {
     const a = SW_ARMAS[chave];
-    if (a) upd(f => f.armas.push(swArmaDaFicha(a)));
+    if (a) upd(f => f.armas.push(swArmaDaFicha(a, f)));
     return;
   }
   const e = SW_ESCUDOS[chave];
@@ -95,7 +121,7 @@ function swLojaItens() {
 function swLojaLeva(f, x) {
   if (x.kind === 'sw') {
     const a = SW_ARMAS[x.k];
-    if (a) f.armas.push(swArmaDaFicha(a));
+    if (a) f.armas.push(swArmaDaFicha(a, f));
     return true;
   }
   if (x.kind === 'swe') {
@@ -126,7 +152,8 @@ function swWizardEquipHTML(d) {
             .filter(([, a]) => a.grupo === g && a.cat !== 'exótica')
             .map(
               ([k, a]) =>
-                `<button class="chip ${d.swArmas.includes(k) ? 'on' : ''}" data-a="swwarma" data-v="${k}">${esc(a.n)} <span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado}</span>` +
+                `<button class="chip ${d.swArmas.includes(k) ? 'on' : ''}" data-a="swwarma" data-v="${k}"${swProficiente({ classes: [{ c: d.classe }] }, a) ? '' : ' style="opacity:.55" title="Sem proficiência"'}>${esc(a.n)} <span` +
+                ` class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado}${swProficiente({ classes: [{ c: d.classe }] }, a) ? '' : ' · sem prof.'}</span>` +
                 `</button>`
             )
             .join('')}</div>`
@@ -146,7 +173,7 @@ function swCriarEquip(f, d) {
   f.armas = (d.swArmas || [])
     .map(k => SW_ARMAS[k])
     .filter(Boolean)
-    .map(swArmaDaFicha);
+    .map(a => swArmaDaFicha(a, f));
   f.moedas = { ...(f.moedas || {}), po: Math.max(0, +d.swCreditos || 0) };
   migDef(f);
   syncDef(f);

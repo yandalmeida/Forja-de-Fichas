@@ -75,7 +75,11 @@ poderes de Força/Tecnologia pagos com pontos.
     `ljItens`/`ljLeva`/`ljPo`/`ljHTML` desviam para a ficha de SW5e; dinheiro em `f.moedas.po`); assistente: armadura, escudo,
     armas (sem exóticas) e créditos iniciais (`swWizardEquipHTML`, `act.swwarma`, `swCriarEquip`), sem o pacote de antecedente do D&D.
   - Testes: `sw5e.py` (+10: assistente, adicionar, escudo, D&D sem armaduras do SW5e, loja) e `calculos.py` (+3 CA com armadura).
-- **Falta no equipamento:** proficiência de armas por classe (todas entram como proficientes); propriedades especiais do SW5e
+- **Proficiência com armas ✅ (2026.12.24-h):** regras por classe em `gera.py` (`PROF_ARMAS`, "grupo:categoria[:condição]", conferidas na
+  API do sw5e.com) → `CL[k].armasProf`; cada arma guarda `pc` (fin, dex, hvy, spc, two, str). `swProficiente(f, a)` (95-sw5e/030) usa a
+  classe inicial; a arma entra com `prof` certo (adicionar, loja, assistente) e a lista e o assistente marcam "sem proficiência".
+  Multiclasse e arquétipos que dão armas (ex.: Tático do Erudito) ainda não somam: marca-se na arma.
+- **Falta no equipamento:** propriedades especiais do SW5e
   (oculta, luminosa, queima...) só como texto; não há riqueza inicial no livro, então os créditos iniciais são combinados com o mestre.
 - **Depois:** E4 mesa e consulta (inimigos, Holocron/Tomo do SW5e, manobras e formas de sabre), conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;

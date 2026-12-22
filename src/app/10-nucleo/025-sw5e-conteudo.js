@@ -18,6 +18,7 @@ function swRegistraConteudo(S) {
       sk: classe.sk,
       pk: 'sw5e',
       resumo: classe.r,
+      armasProf: classe.armas || null, // regras de proficiência com armas (ver swProficiente, em 95-sw5e)
       listaMag: (classe.forca && classe.forca !== 'none') || (classe.tec && classe.tec !== 'none') || Object.values(classe.sub || {}).some(a => a.pc)
     };
     R.FEAT[chave] = classe.f;

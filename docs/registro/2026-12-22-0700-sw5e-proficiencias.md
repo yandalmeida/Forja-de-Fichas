@@ -1,0 +1,1 @@
+- SW5e (conta 1): proficiência com armas por classe (PROF_ARMAS, swProficiente); a arma entra com prof certo e a lista avisa.

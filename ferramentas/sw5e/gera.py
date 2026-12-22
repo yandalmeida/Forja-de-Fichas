@@ -14,6 +14,15 @@ def texto(chave,quem):
     if chave not in pt:faltas.append(quem);return None
     return pt[chave]
 
+# proficiências de arma de cada classe (livro básico do SW5e, conferidas na API do sw5e.com): grupo:categoria[:condição]
+# grupo blaster|vibro|sabre (sabre = lightweapon), categoria simples|marcial|* (* = simples e marciais; exóticas ficam de fora),
+# condição "+fin" (só com acuidade) ou "-dex,hvy,spc,two" (só as que não têm nenhuma dessas propriedades)
+PROF_ARMAS={'sw_berserker':['vibro:*','blaster:simples'],'sw_consular':['sabre:simples','vibro:simples'],
+  'sw_engenheiro':['blaster:simples','vibro:simples'],'sw_guerreiro':['blaster:*','vibro:*'],'sw_guardiao':['sabre:*','vibro:*'],
+  'sw_monge':['blaster:simples','vibro:simples','vibro:marcial:-dex,hvy,spc,two'],
+  'sw_operativo':['blaster:simples','vibro:simples','blaster:marcial:-aut,spc,str,two','vibro:marcial:+fin'],
+  'sw_erudito':['blaster:simples','vibro:simples','vibro:marcial:+fin'],'sw_batedor':['blaster:*','vibro:*'],
+  'sw_sentinela':['sabre:simples','vibro:simples','sabre:marcial:+fin','vibro:marcial:+fin']}
 CLASSES={}
 for k,c in base['classes'].items():
     P=texto(k,'classe '+k) or {}
@@ -27,7 +36,7 @@ for k,c in base['classes'].items():
         prog={'forca':pc.get('force','none'),'tec':pc.get('tech','none')}
         sub[ak]={'n':A.get('nome',a['nome']),'f':[[int(x[0]),x[1],x[2]] for x in ah],'r':A.get('resumo',''),**({'pc':prog} if any(v!='none' for v in prog.values()) else {})}
     CLASSES[k]={'n':P.get('nome',c['nome']),'r':P.get('resumo',''),'d':c['dado'],'sv':c['sv'],'k':c['pericias']['n'],'sk':c['pericias']['de'],
-        'asi':c['asi'],'forca':c['forca'],'tec':c['tec'],'f':[[int(x[0]),x[1],x[2]] for x in hab],'sub':sub}
+        'asi':c['asi'],'forca':c['forca'],'tec':c['tec'],'f':[[int(x[0]),x[1],x[2]] for x in hab],'sub':sub,'armas':PROF_ARMAS[k]}
 def nome_pt(P,e,hab_en):
     """nome em português de um traço: tr (pt/especies.json) segue a ordem de e['ordem_tr']"""
     ordem=e.get('ordem_tr',[]);tr=P.get('tr',[])
@@ -79,7 +88,8 @@ nome_eq=lambda k,v:(PT_EQ.get(k) or {}).get('nome') or (faltas.append('equipamen
 EQ=base.get('equipamento',{'armas':{},'armaduras':{},'itens':{}})
 ARMAS={k:{'n':nome_eq(k,a),'cat':a['cat'],'grupo':a['grupo'],'dado':a['dado'],'tipo':a['tipo'],
           'flag':'r' if a['grupo']=='blaster' or 'pcl' in a['props'] else 'f' if ('fin' in a['props'] or 'dex' in a['props']) else '',
-          'props':[PROP_MOTOR[p] for p in a['props'] if p in PROP_MOTOR],'ptxt':props_txt(a['props']),'alc':a['alcance'],'preco':a['preco'],'kg':a['kg'],
+          'props':[PROP_MOTOR[p] for p in a['props'] if p in PROP_MOTOR],'ptxt':props_txt(a['props']),
+          'pc':sorted(p for p in a['props'] if p in ('fin','dex','hvy','spc','two','str','aut')),'alc':a['alcance'],'preco':a['preco'],'kg':a['kg'],
           **({'ver':a['props']['ver']} if isinstance(a['props'].get('ver'),str) else {})} for k,a in EQ['armas'].items()}
 ARMADURAS={k:{'n':nome_eq(k,a),'ca':a['ca'],'tipo':a['tipo'],'preco':a['preco'],'kg':a['kg'],'furt':a['furt']} for k,a in EQ['armaduras'].items()}
 ITENS={k:{'n':nome_eq(k,a),'r':(PT_EQ.get(k) or {}).get('r',''),'grupo':a['grupo'],'preco':a['preco'],'kg':a['kg']} for k,a in EQ['itens'].items()}
