@@ -10,5 +10,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | livre |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 1 · claude/moderniza3 · 22/12/2026 04:08 (modernização + correções; fora do 90-cyberpunk e src/mod/net) |
+| organizacao | livre |
 | sw5e | livre |
