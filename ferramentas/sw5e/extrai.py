@@ -201,6 +201,47 @@ for arq in sorted(glob.glob(os.path.join(SRC,'forcepowers','**','*.json'),recurs
         'avontade':sc.get('mode')=='atwill','req':s_.get('requirements') or ''}
     textos['poderes'][k]={'nome':d['name'],'nv':int(s_.get('level') or 0),'escola':ESCOLA.get(s_.get('school')),'req':s_.get('requirements') or '','texto':limpa(s_.get('description'))}
 
+# ---------- equipamento: armas, armaduras, escudos e itens (preço em créditos, peso em kg) ----------
+GRUPO={'B':'blaster','VW':'vibro','LW':'sabre'}
+CAT_ARMA={'simple':'simples','martial':'marcial','exotic':'exótica'}
+def num(v,padrao=0):
+    try:return float(v)
+    except Exception:return padrao
+def kg(lb):return round(num(lb)*0.45,1)
+def alcance_txt(t):
+    m=re.search(r'range (\d+)/(\d+)',str(t or ''))
+    return f"{metros(m.group(1))}/{metros(m.group(2))}" if m else ''
+base['equipamento']={'armas':{},'armaduras':{},'itens':{}};textos['equipamento']={}
+for arq in sorted(glob.glob(os.path.join(SRC,'blasters','**','*.json'),recursive=True)+glob.glob(os.path.join(SRC,'vibroweapons','**','*.json'),recursive=True)+glob.glob(os.path.join(SRC,'lightweapons','**','*.json'),recursive=True)):
+    d=le(arq);s_=d['system']
+    if fonte(s_) not in LIVROS or not s_.get('weaponType'):continue
+    wt=s_['weaponType'];m=re.match(r'(simple|martial|exotic)(B|VW|LW)$',wt)
+    if not m:continue
+    dm=pyval(s_.get('damage')) or {};pr=pyval(s_.get('properties')) or {}
+    partes=dm.get('parts') or [];dado=re.sub(r'\s*\+\s*@mod','',str(partes[0][0])).strip() if partes else ''
+    tipo=DANO.get(str(partes[0][1]).lower(),'cinético') if partes else 'cinético'
+    pr={k:v for k,v in pr.items() if v not in (None,False)}
+    alc=alcance_txt(pr.get('pcl') or pr.get('thr') or '') or (f"{metros(pr['ran'])}" if isinstance(pr.get('ran'),(int,float)) else '')
+    k=chave(d['name'])
+    if re.search(r'\((burst|rapid)\)\s*$',d['name'],re.I):continue   # modo de disparo de outra arma: vira propriedade dela
+    base['equipamento']['armas'][k]={'nome':d['name'],'cat':CAT_ARMA[m.group(1)],'grupo':GRUPO[m.group(2)],'dado':dado,'tipo':tipo,
+        'props':{p_:(v if not isinstance(v,bool) else True) for p_,v in pr.items()},'alcance':alc,'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
+    textos['equipamento'][k]={'nome':d['name'],'tipo':'arma'}
+for arq in sorted(glob.glob(os.path.join(SRC,'armor','**','*.json'),recursive=True)):
+    d=le(arq);s_=d['system']
+    if fonte(s_) not in LIVROS:continue
+    ar=pyval(s_.get('armor')) or {};k=chave(d['name'])
+    base['equipamento']['armaduras'][k]={'nome':d['name'],'ca':int(ar.get('value') or 10),'tipo':{'light':'l','medium':'m','heavy':'p','shield':'e'}.get(ar.get('type'),'l'),
+        'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight')),'furt':s_.get('stealth') in (True,'True'),'forca':int(num(s_.get('strength'),0))}
+    textos['equipamento'][k]={'nome':d['name'],'tipo':'armadura'}
+for pasta in ['adventuringgear','kits','ammo']:
+    for arq in sorted(glob.glob(os.path.join(SRC,pasta,'**','*.json'),recursive=True)):
+        d=le(arq);s_=d['system']
+        if fonte(s_) not in LIVROS:continue
+        k=chave(d['name'])
+        base['equipamento']['itens'][k]={'nome':d['name'],'grupo':{'adventuringgear':'equipamento','kits':'kit','ammo':'munição'}[pasta],'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
+        textos['equipamento'][k]={'nome':d['name'],'tipo':'item','texto':limpa(s_.get('description'))[:700]}
+
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 n=lambda c:len(base[c])

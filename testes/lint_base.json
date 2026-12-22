@@ -7,7 +7,6 @@
  },
  "src/app/10-nucleo/050-calculos-automaticos.js": {
   "no-sparse-arrays": 2,
-  "no-unused-vars": 1,
   "no-useless-assignment": 1
  },
  "src/app/10-nucleo/070-sistema-regras.js": {
@@ -48,10 +47,6 @@
  },
  "src/app/20-mesa/120-guardar-som-mestre.js": {
   "no-unused-vars": 1
- },
- "src/app/30-telas/060-assistente-criacao.js": {
-  "no-unused-vars": 1,
-  "no-useless-assignment": 1
  },
  "src/app/40-ficha/110-manobras.js": {
   "no-useless-assignment": 1

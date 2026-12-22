@@ -1,6 +1,6 @@
 # Frente: SW5e (Star Wars 5e)
 
-Em andamento: conta 1 (branch claude/sw5e-e3), 22/12/2026 01:20
+Em andamento: ninguém
 
 Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`. SW5e usa o motor de D&D (regras de 2014) com outro conteúdo;
 poderes de Força/Tecnologia pagos com pontos.
@@ -64,8 +64,20 @@ poderes de Força/Tecnologia pagos com pontos.
   - Testes: `testes/calculos.py` (+8 contas de pontos), `testes/sw5e.py` (aba, catálogo, conjurar, descanso).
 - **Falta nos poderes:** opções que mexem nos poderes (Conjuração Fortalecida do Consular etc.) só como texto; pré-requisitos não são
   conferidos; o limite de poderes conhecidos é só informado (como no D&D).
-- **Depois:** E3 equipamento (blasters, vibroarmas, sabres de luz, armaduras, kits, loja em créditos), E4 mesa e consulta (inimigos,
-  Holocron/Tomo do SW5e, manobras e formas de sabre), conteúdo expandido.
+- **E3 equipamento ✅ (2026.12.23-y):** 63 armas, 8 armaduras, 6 escudos e 78 itens do livro básico.
+  - Dados: `extrai.py` → `base.json['equipamento']`; textos em `pt/equipamento.json`; `gera.py` → `SW5E.EQUIP` {ARMAS, ARMADURAS, ITENS}
+    (props com rótulo em português `ptxt` e no motor `props`: leve, pesada, duas, versatil, alcance, arremesso, municao, recarga).
+  - Motor (`10-nucleo/025`, `swRegistraEquipamento`): armaduras em `ARM['sw_<k>']` (a CA usa o cálculo de sempre); escudos em
+    `SW_ESCUDOS` (+1/+2/+3); armas em `SW_ARMAS`; itens em `TL.I['sw5e_<k>']`. `armDoModo(f)` separa as armaduras de D&D e do SW5e
+    (Tomo, Oficina e armadura mágica usam); `ehArmaduraSw(k)`.
+  - Ficha (`95-sw5e/030-equipamento.js`): "Adicionar" do inventário com Blasters / Vibroarmas / Sabres de luz / Armaduras / Escudos
+    (`swEquipAddHTML`, valores `s<k>` arma e `S<k>` escudo → `swEqAdd`); loja em créditos (`swLojaItens`, `swLojaLeva`, `swCreditos`;
+    `ljItens`/`ljLeva`/`ljPo`/`ljHTML` desviam para a ficha de SW5e; dinheiro em `f.moedas.po`); assistente: armadura, escudo,
+    armas (sem exóticas) e créditos iniciais (`swWizardEquipHTML`, `act.swwarma`, `swCriarEquip`), sem o pacote de antecedente do D&D.
+  - Testes: `sw5e.py` (+10: assistente, adicionar, escudo, D&D sem armaduras do SW5e, loja) e `calculos.py` (+3 CA com armadura).
+- **Falta no equipamento:** proficiência de armas por classe (todas entram como proficientes); propriedades especiais do SW5e
+  (oculta, luminosa, queima...) só como texto; não há riqueza inicial no livro, então os créditos iniciais são combinados com o mestre.
+- **Depois:** E4 mesa e consulta (inimigos, Holocron/Tomo do SW5e, manobras e formas de sabre), conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

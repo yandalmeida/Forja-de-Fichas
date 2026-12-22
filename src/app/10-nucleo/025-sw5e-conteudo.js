@@ -126,3 +126,28 @@ function swRegistraPoderes(S){
   }
 }
 if(window.SW5E)swRegistraPoderes(window.SW5E);
+
+/* ================= SW5e: EQUIPAMENTO =================
+   Armas (blasters, vibroarmas, sabres de luz) ficam em SW_ARMAS e só aparecem nas fichas de SW5e (95-sw5e/030-equipamento).
+   Armaduras entram na tabela ARM do motor com chave 'sw_<armadura>' (o cálculo da CA já sabe lidar: CA base, leve/média/pesada);
+   armDoModo(f) separa as do SW5e das de D&D em toda lista de armaduras. Escudos ficam em SW_ESCUDOS (+1, +2 ou +3 na CA).
+   Itens (equipamento, kits, munição) entram em TL.I como 'sw5e_<item>' com pk 'sw5e'. Preços em créditos. */
+const SW_ARMAS={},SW_ESCUDOS={};
+function swRegistraEquipamento(S){
+  const E=S.EQUIP;if(!E)return;
+  Object.assign(SW_ARMAS,E.ARMAS);
+  for(const [chave,a] of Object.entries(E.ARMADURAS)){
+    if(a.tipo==='e'){SW_ESCUDOS[chave]=a;continue}
+    ARM['sw_'+chave]=[a.n,a.ca,a.tipo];
+  }
+  for(const [chave,it] of Object.entries(E.ITENS)){
+    TL.I['sw5e_'+chave]={n:it.n,cat:'Equipamento',pk:'sw5e',kg:it.kg,r:it.r,preco:it.preco,swGrupo:it.grupo};
+  }
+}
+if(window.SW5E)swRegistraEquipamento(window.SW5E);
+/* armaduras que a ficha (ou o modo atual, sem ficha) pode usar: as do SW5e na ficha de SW5e, as de D&D nas outras */
+const ehArmaduraSw=chave=>String(chave).startsWith('sw_');
+function armDoModo(f){
+  const sw=f?ehSw(f):modoSis()==='sw5e';
+  return Object.entries(ARM).filter(([chave])=>chave!=='nenhuma'&&ehArmaduraSw(chave)===sw);
+}

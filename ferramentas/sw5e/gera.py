@@ -7,7 +7,7 @@ base=json.load(open(os.path.join(AQUI,'dados','base.json'),encoding='utf8'))
 pt={}
 for f in sorted(glob.glob(os.path.join(AQUI,'pt','*.json'))):
     for k,v in json.load(open(f,encoding='utf8')).items():
-        if k in ('talentos','poderes') and k in pt:pt[k].update(v)   # vários lotes com a mesma chave de topo se somam
+        if k in ('talentos','poderes','equipamento') and k in pt:pt[k].update(v)   # vários lotes com a mesma chave de topo se somam
         else:pt[k]=v
 faltas=[]
 def texto(chave,quem):
@@ -61,6 +61,28 @@ for k,p in base.get('poderes',{}).items():
     if not P:faltas.append('poder '+k);P={}
     PODERES[k]={'n':P.get('nome',p['nome']),'nv':p['nv'],'esc':p['escola'],'t':p['tempo'],'a':p['alcance'],'dur':p['duracao'],'conc':p['conc'],
         'kind':p['kind'],'dado':p['dado'],'tipo':p['tipo'],'up':p['up'],'res':P.get('r',''),**({'req':P.get('req') or p['req']} if (P.get('req') or p['req']) else {})}
+# equipamento: propriedades das armas do SW5e em português; as que o motor de D&D já entende viram chaves dele (WPROPS)
+PROP_PT={'rel':'recarga {}','two':'duas mãos','str':'Força {}','pcl':'célula de energia','bur':'rajada','rap':'disparo rápido','lgt':'leve',
+  'fin':'acuidade','lum':'luminosa','dex':'Destreza {}','hid':'oculta','aut':'automática','thr':'arremesso','dou':'dupla','rch':'alcance',
+  'ver':'versátil ({})','hvy':'pesada','fix':'fixa','spc':'especial','ret':'retorno','pen':'penetrante','dgd':'disfarçada','ilk':'em brasa','spz':'atordoante'}
+PROP_MOTOR={'lgt':'leve','hvy':'pesada','two':'duas','ver':'versatil','rch':'alcance','thr':'arremesso','pcl':'municao','rel':'recarga'}
+def props_txt(pr):
+    out=[]
+    for k,v in pr.items():
+        if k=='ran':continue
+        t=PROP_PT.get(k)
+        if not t:continue
+        out.append(t.format(v) if '{}' in t and not isinstance(v,bool) else t.replace(' {}','').replace(' ({})',''))
+    return ', '.join(out)
+PT_EQ=pt.get('equipamento',{})
+nome_eq=lambda k,v:(PT_EQ.get(k) or {}).get('nome') or (faltas.append('equipamento '+k) or v['nome'])
+EQ=base.get('equipamento',{'armas':{},'armaduras':{},'itens':{}})
+ARMAS={k:{'n':nome_eq(k,a),'cat':a['cat'],'grupo':a['grupo'],'dado':a['dado'],'tipo':a['tipo'],
+          'flag':'r' if a['grupo']=='blaster' or 'pcl' in a['props'] else 'f' if ('fin' in a['props'] or 'dex' in a['props']) else '',
+          'props':[PROP_MOTOR[p] for p in a['props'] if p in PROP_MOTOR],'ptxt':props_txt(a['props']),'alc':a['alcance'],'preco':a['preco'],'kg':a['kg'],
+          **({'ver':a['props']['ver']} if isinstance(a['props'].get('ver'),str) else {})} for k,a in EQ['armas'].items()}
+ARMADURAS={k:{'n':nome_eq(k,a),'ca':a['ca'],'tipo':a['tipo'],'preco':a['preco'],'kg':a['kg'],'furt':a['furt']} for k,a in EQ['armaduras'].items()}
+ITENS={k:{'n':nome_eq(k,a),'r':(PT_EQ.get(k) or {}).get('r',''),'grupo':a['grupo'],'preco':a['preco'],'kg':a['kg']} for k,a in EQ['itens'].items()}
 BGS={}
 for k,b in base['antecedentes'].items():
     P=texto(k,'antecedente '+k) or {}
@@ -70,6 +92,6 @@ if faltas and '--rascunho' not in sys.argv:
     print('Faltam textos em português:');[print('  -',x) for x in faltas];sys.exit(1)
 js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico. GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
     '   Números e nomes vêm do sistema SW5e para Foundry VTT (licença GPL-3.0); os textos são resumos próprios em português. */\n'
-    'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS,'PODERES':PODERES},ensure_ascii=False,separators=(',',':'))+';\n')
+    'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS,'PODERES':PODERES,'EQUIP':{'ARMAS':ARMAS,'ARMADURAS':ARMADURAS,'ITENS':ITENS}},ensure_ascii=False,separators=(',',':'))+';\n')
 open(os.path.join(RAIZ,'src','catalogos','sw5e.js'),'w',encoding='utf8').write(js)
-print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))
+print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))

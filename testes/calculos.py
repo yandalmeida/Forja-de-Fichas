@@ -92,6 +92,13 @@ with sync_playwright() as p:
     ok('SW5e: talento Observador soma +5 na Percepção passiva (15)',c['pas']==15,c['pas'])
     c=C(sw({'especie':'wookiee','classes':[cl('sw_guerreiro',1)],'attr':{'for':10,'des':14,'con':10,'int':10,'sab':10,'car':10}}))
     ok('SW5e: Wookiee sem armadura tem CA 13 + DES (15)',c['ca']==15,c['ca'])
+    d16={'for':10,'des':16,'con':10,'int':10,'sab':10,'car':10}
+    c=C(sw({'classes':[cl('sw_guerreiro',1)],'attr':d16,'defesa':[{'id':'a','t':'armadura','k':'sw_weave_armor','n':'x','bonus':0}],'defArm':'a'}))
+    ok('SW5e: armadura trançada (média 14) com DES +3 dá CA 16',c['ca']==16,c['ca'])
+    c=C(sw({'classes':[cl('sw_guerreiro',1)],'attr':d16,'defesa':[{'id':'a','t':'armadura','k':'sw_combat_suit','n':'x','bonus':0}],'defArm':'a'}))
+    ok('SW5e: traje de combate (leve 11) com DES +3 dá CA 14',c['ca']==14,c['ca'])
+    c=C(sw({'classes':[cl('sw_guerreiro',1)],'attr':d16,'defesa':[{'id':'a','t':'armadura','k':'sw_assault_armor','n':'x','bonus':0}],'defArm':'a'}))
+    ok('SW5e: armadura de assalto (pesada 17) ignora a DES',c['ca']==17,c['ca'])
     c=C(sw({'classes':[cl('sw_guerreiro',5)],'attr':{'for':10,'des':14,'con':10,'int':10,'sab':10,'car':10},'tl':[{'k':'sw5e_alert','n':'Alerta'}]}))
     ok('SW5e: Alerta soma a proficiência na iniciativa (+2 +3 = +5)',c['ini']==5,c['ini'])
     # SW5e: pontos de Força e de Tecnologia (tabelas oficiais do SW5e)

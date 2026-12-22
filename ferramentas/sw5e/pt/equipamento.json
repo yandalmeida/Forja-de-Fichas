@@ -1,0 +1,624 @@
+{
+ "equipamento": {
+  "assault_cannon": {
+   "nome": "Canhão de assalto",
+   "r": ""
+  },
+  "beam_rifle": {
+   "nome": "Rifle de feixe",
+   "r": ""
+  },
+  "blaster_rifle": {
+   "nome": "Rifle blaster",
+   "r": ""
+  },
+  "cycler_rifle": {
+   "nome": "Rifle cíclico",
+   "r": ""
+  },
+  "heavy_blaster_rifle": {
+   "nome": "Rifle blaster pesado",
+   "r": ""
+  },
+  "heavy_bowcaster": {
+   "nome": "Bowcaster pesado",
+   "r": ""
+  },
+  "heavy_carbine": {
+   "nome": "Carabina pesada",
+   "r": ""
+  },
+  "heavy_pistol": {
+   "nome": "Pistola pesada",
+   "r": ""
+  },
+  "heavy_shotgun": {
+   "nome": "Escopeta pesada",
+   "r": ""
+  },
+  "heavy_slugpistol": {
+   "nome": "Pistola de projéteis pesada",
+   "r": ""
+  },
+  "hunting_rifle": {
+   "nome": "Rifle de caça",
+   "r": ""
+  },
+  "ion_rifle": {
+   "nome": "Rifle de íons",
+   "r": ""
+  },
+  "slugthrower": {
+   "nome": "Slugthrower",
+   "r": ""
+  },
+  "sniper_rifle": {
+   "nome": "Rifle de precisão",
+   "r": ""
+  },
+  "blaster_carbine": {
+   "nome": "Carabina blaster",
+   "r": ""
+  },
+  "blaster_pistol": {
+   "nome": "Pistola blaster",
+   "r": ""
+  },
+  "bowcaster": {
+   "nome": "Bowcaster",
+   "r": ""
+  },
+  "hold_out": {
+   "nome": "Pistola de bolso",
+   "r": ""
+  },
+  "ion_carbine": {
+   "nome": "Carabina de íons",
+   "r": ""
+  },
+  "ion_pistol": {
+   "nome": "Pistola de íons",
+   "r": ""
+  },
+  "light_pistol": {
+   "nome": "Pistola leve",
+   "r": ""
+  },
+  "light_slugpistol": {
+   "nome": "Pistola de projéteis leve",
+   "r": ""
+  },
+  "scattergun": {
+   "nome": "Espingarda de dispersão",
+   "r": ""
+  },
+  "shotgun": {
+   "nome": "Escopeta",
+   "r": ""
+  },
+  "slugpistol": {
+   "nome": "Pistola de projéteis",
+   "r": ""
+  },
+  "wrist_launcher": {
+   "nome": "Lançador de pulso",
+   "r": ""
+  },
+  "wristblaster": {
+   "nome": "Wristblaster",
+   "r": ""
+  },
+  "doublesaber": {
+   "nome": "Sabre duplo",
+   "r": ""
+  },
+  "doubleshoto": {
+   "nome": "Shoto duplo",
+   "r": ""
+  },
+  "great_saber": {
+   "nome": "Grande sabre",
+   "r": ""
+  },
+  "lightaxe": {
+   "nome": "Machado de luz",
+   "r": ""
+  },
+  "lightfoil": {
+   "nome": "Florete de luz",
+   "r": ""
+  },
+  "martial_lightsaber": {
+   "nome": "Sabre de luz marcial",
+   "r": ""
+  },
+  "pikesaber": {
+   "nome": "Sabre-lança",
+   "r": ""
+  },
+  "saberwhip": {
+   "nome": "Chicote de luz",
+   "r": ""
+  },
+  "shotosaber": {
+   "nome": "Shoto (lâmina curta)",
+   "r": ""
+  },
+  "splitsaber": {
+   "nome": "Sabre divisível",
+   "r": ""
+  },
+  "splitshoto": {
+   "nome": "Shoto divisível",
+   "r": ""
+  },
+  "lightblade": {
+   "nome": "Lâmina de luz",
+   "r": ""
+  },
+  "lightclub": {
+   "nome": "Clava de luz",
+   "r": ""
+  },
+  "lightdagger": {
+   "nome": "Adaga de luz",
+   "r": ""
+  },
+  "lightsaber": {
+   "nome": "Sabre de luz",
+   "r": ""
+  },
+  "lightstaff": {
+   "nome": "Bastão de luz",
+   "r": ""
+  },
+  "chakram": {
+   "nome": "Chakram",
+   "r": ""
+  },
+  "doubleblade": {
+   "nome": "Lâmina dupla",
+   "r": ""
+  },
+  "doublesword": {
+   "nome": "Espada dupla",
+   "r": ""
+  },
+  "hidden_blade": {
+   "nome": "Lâmina oculta",
+   "r": ""
+  },
+  "net": {
+   "nome": "Rede",
+   "r": ""
+  },
+  "techblade": {
+   "nome": "Tecnolâmina",
+   "r": ""
+  },
+  "techstaff": {
+   "nome": "Tecnobastão",
+   "r": ""
+  },
+  "vibroaxe": {
+   "nome": "Vibromachado",
+   "r": ""
+  },
+  "vibroblade": {
+   "nome": "Vibrolâmina",
+   "r": ""
+  },
+  "vibropike": {
+   "nome": "Vibrolança longa",
+   "r": ""
+  },
+  "vibrorapier": {
+   "nome": "Vibroflorete",
+   "r": ""
+  },
+  "vibrosword": {
+   "nome": "Vibroespada",
+   "r": ""
+  },
+  "vibrowhip": {
+   "nome": "Vibrochicote",
+   "r": ""
+  },
+  "techaxe": {
+   "nome": "Tecnomachado",
+   "r": ""
+  },
+  "vibrodagger": {
+   "nome": "Vibroadaga",
+   "r": ""
+  },
+  "vibrodart": {
+   "nome": "Vibrodardo",
+   "r": ""
+  },
+  "vibroknuckler": {
+   "nome": "Vibrossoqueira",
+   "r": ""
+  },
+  "vibromace": {
+   "nome": "Vibromaça",
+   "r": ""
+  },
+  "vibrospear": {
+   "nome": "Vibrolança",
+   "r": ""
+  },
+  "vibrostaff": {
+   "nome": "Vibrobastão",
+   "r": ""
+  },
+  "assault_armor": {
+   "nome": "Armadura de assalto",
+   "r": ""
+  },
+  "battle_armor": {
+   "nome": "Armadura de batalha",
+   "r": ""
+  },
+  "heavy_exoskeleton": {
+   "nome": "Exoesqueleto pesado",
+   "r": ""
+  },
+  "combat_suit": {
+   "nome": "Traje de combate",
+   "r": ""
+  },
+  "fiber_armor": {
+   "nome": "Armadura de fibra",
+   "r": ""
+  },
+  "composite_armor": {
+   "nome": "Armadura composta",
+   "r": ""
+  },
+  "mesh_armor": {
+   "nome": "Armadura de malha",
+   "r": ""
+  },
+  "weave_armor": {
+   "nome": "Armadura de tecido",
+   "r": ""
+  },
+  "heavy_physical_shield": {
+   "nome": "Escudo físico pesado",
+   "r": ""
+  },
+  "heavy_shield_generator": {
+   "nome": "Gerador de escudo pesado",
+   "r": ""
+  },
+  "light_physical_shield": {
+   "nome": "Escudo físico leve",
+   "r": ""
+  },
+  "light_shield_generator": {
+   "nome": "Gerador de escudo leve",
+   "r": ""
+  },
+  "medium_physical_shield": {
+   "nome": "Escudo físico médio",
+   "r": ""
+  },
+  "medium_shield_generator": {
+   "nome": "Gerador de escudo médio",
+   "r": ""
+  },
+  "backpack": {
+   "nome": "Mochila",
+   "r": "Guarda até 15 kg de carga, num volume de cerca de 28 litros."
+  },
+  "bottle": {
+   "nome": "Garrafa",
+   "r": "Comporta cerca de 0,7 litro de líquido."
+  },
+  "canteen": {
+   "nome": "Cantil",
+   "r": "Comporta cerca de 2 litros de líquido."
+  },
+  "chest": {
+   "nome": "Baú",
+   "r": "Guarda até 150 kg, num volume de cerca de 340 litros."
+  },
+  "crate": {
+   "nome": "Caixote",
+   "r": "Comporta 150 litros de líquido ou cerca de 110 litros de sólidos."
+  },
+  "pitcher": {
+   "nome": "Jarro",
+   "r": "Comporta cerca de 4 litros de líquido."
+  },
+  "pouch": {
+   "nome": "Bolsinha",
+   "r": "Guarda até 3 kg, num volume de cerca de 6 litros."
+  },
+  "antitoxkit": {
+   "nome": "Kit antitoxinas",
+   "r": "Cinco cargas; com uma ação, uma carga cura um veneno do alvo ou dá vantagem em salvaguardas contra veneno por 1 hora (não funciona em droides nem constructos)."
+  },
+  "emergency_battery": {
+   "nome": "Bateria de emergência",
+   "r": "Dez usos; com uma ação, um uso estabiliza um droide com 0 PV sem precisar de teste de INT (Tecnologia)."
+  },
+  "medpac": {
+   "nome": "Medpac",
+   "r": "Com uma ação, cura uma fera ou humanoide a até 1,5 m: ela rola um dado de vida (o tipo que mais tiver) e recupera o resultado + CON em PV (mínimo 1)."
+  },
+  "poison": {
+   "nome": "Veneno",
+   "r": "Com uma ação, cobre uma vibroarma, um cartucho de projétil ou um dardo de lançador de pulso por 1 minuto; quem for atingido faz salvaguarda de CON CD 14 e sofre 2d4 de dano de veneno (metade se passar)."
+  },
+  "repair_kit": {
+   "nome": "Kit de reparos",
+   "r": "Três usos; com uma ação, cura um droide ou constructo a até 1,5 m: ele rola um dado de vida e recupera o resultado + CON em PV (mínimo 1)."
+  },
+  "traumakit": {
+   "nome": "Kit de trauma",
+   "r": "Cinco usos; com uma ação, um uso estabiliza uma criatura com 0 PV sem precisar de teste de SAB (Medicina)."
+  },
+  "clothes_common": {
+   "nome": "Roupas comuns",
+   "r": "Roupas simples do dia a dia."
+  },
+  "clothes_costume": {
+   "nome": "Fantasia",
+   "r": "Traje para disfarce ou apresentação."
+  },
+  "clothes_dress_uniform": {
+   "nome": "Uniforme de gala",
+   "r": "Uniforme formal para cerimônias e ocasiões oficiais."
+  },
+  "clothes_fine": {
+   "nome": "Roupas finas",
+   "r": "Roupas caras, próprias para a alta sociedade."
+  },
+  "clothes_traveler_s": {
+   "nome": "Roupas de viajante",
+   "r": "Roupas resistentes para viagens longas."
+  },
+  "bandolier": {
+   "nome": "Bandoleira",
+   "r": "Tem 12 bolsos para itens de menos de 1 kg cada; uma vez por turno, sacar um item dela não gasta a interação com objeto."
+  },
+  "bipod": {
+   "nome": "Bípode",
+   "r": "Com uma ação, monta ou recolhe num blaster de duas mãos sem a propriedade fixa; montado e caído, ignora a exigência de FOR da arma, fica com deslocamento 0 e ganha +10 em testes e salvaguardas contra ser desarmado."
+  },
+  "emergency_shelter": {
+   "nome": "Abrigo de emergência",
+   "r": "Tubo de 60 cm que se abre em 1 minuto numa barraca de 2,4 × 2,4 × 1,8 m para até seis criaturas Médias, com luz fraca e proteção contra calor e frio extremos por sete dias."
+  },
+  "friction_grip_gear": {
+   "nome": "Equipamento de aderência",
+   "r": "Luvas e botas que dão deslocamento de escalada igual ao de caminhada e permitem andar por paredes e tetos com as mãos livres."
+  },
+  "jetpack": {
+   "nome": "Jetpack",
+   "r": "Liga ou desliga com uma ação bônus; ativo, dá deslocamento de voo de 9 m por 1 minuto por célula de energia (máximo de 10 minutos)."
+  },
+  "remote_detonator": {
+   "nome": "Detonador remoto",
+   "r": "Em 1 minuto, pareia com até duas minas a até 3 m; com uma ação, detona todas as pareadas estando a até 9 m delas."
+  },
+  "respirator": {
+   "nome": "Respirador",
+   "r": "Máscara com 1 hora de oxigênio que funciona em qualquer ambiente."
+  },
+  "rocket_boots": {
+   "nome": "Botas-foguete",
+   "r": "Liga ou desliga com uma ação bônus; ativas, dão deslocamento de voo de 7,5 m por 1 minuto, recarregáveis."
+  },
+  "stealth_field_generator": {
+   "nome": "Gerador de camuflagem",
+   "r": "Liga ou desliga com uma ação bônus; por 1 minuto dá vantagem em testes de DES (Furtividade) contra a visão, e acaba se atacar ou conjurar um poder."
+  },
+  "tracker_utility_vest": {
+   "nome": "Colete utilitário de rastreador",
+   "r": "Colete resistente que leva até 10 itens leves (até 0,5 kg cada) sem contar na carga."
+  },
+  "tripod": {
+   "nome": "Tripé",
+   "r": "Em 1 minuto, monta ou recolhe num blaster de duas mãos sem a propriedade fixa; montado, ignora a exigência de FOR da arma, fica com deslocamento 0 e ganha +10 em testes e salvaguardas contra ser desarmado."
+  },
+  "wristpad": {
+   "nome": "Pulseira de dados",
+   "r": "Datapad com holoprojetor preso ao antebraço, com bateria que se recarrega sozinha."
+  },
+  "bedroll": {
+   "nome": "Saco de dormir",
+   "r": "Para dormir ao relento com algum conforto."
+  },
+  "binders": {
+   "nome": "Algemas",
+   "r": "Com uma ação, prende uma criatura Pequena ou Média que falhe numa salvaguarda de FOR ou DES CD 14 (hostis têm vantagem); soltar-se exige teste CD 20 de FOR (quebrar) ou DES (escapar); CA 10, 15 PV."
+  },
+  "blanket": {
+   "nome": "Cobertor",
+   "r": "Mantém aquecido em noites frias."
+  },
+  "chronometer": {
+   "nome": "Cronômetro",
+   "r": "Mede e marca o tempo com precisão."
+  },
+  "code_cylinder": {
+   "nome": "Cilindro de código",
+   "r": "Guarda a identificação do portador e libera a entrada em áreas restritas."
+  },
+  "comm_jammer": {
+   "nome": "Bloqueador de comunicação",
+   "r": "Ligado com uma ação por até 1 hora, quem tentar se comunicar num raio de 90 m precisa passar num teste de INT (Tecnologia) CD 15 ou fica bloqueado."
+  },
+  "commlink_hands_free": {
+   "nome": "Comunicador sem mãos",
+   "r": "Comunicador que vai preso ao capacete, à cabeça ou à orelha."
+  },
+  "commlink": {
+   "nome": "Comunicador",
+   "r": "Comunicador de mão com alcance de até 45 km (menos em cidades ou com interferência) e 10 horas de bateria."
+  },
+  "datacard": {
+   "nome": "Cartão de dados",
+   "r": "Disco portátil que guarda informações lidas por um datapad."
+  },
+  "datacron": {
+   "nome": "Datacron",
+   "r": "Arquivo holográfico interativo de dados criptografados, usável por quem não sente a Força."
+  },
+  "datapad": {
+   "nome": "Datapad",
+   "r": "Aparelho portátil para registrar e exibir informações, com tela holográfica em 3D."
+  },
+  "fibercord_cable_50_ft_rolled": {
+   "nome": "Cabo de fibra (15 m, enrolado)",
+   "r": "Cabo resistente de 15 m para escalar ou amarrar."
+  },
+  "field_rations_one_day_s": {
+   "nome": "Ração de campanha (um dia)",
+   "r": "Comida compacta suficiente para um dia."
+  },
+  "fusion_cutter": {
+   "nome": "Cortador de fusão",
+   "r": "Ferramenta de corte que atravessa quase qualquer material reforçado com tempo, por 1 hora de uso contínuo."
+  },
+  "glowrod": {
+   "nome": "Bastão luminoso",
+   "r": "Ilumina 6 m de luz plena e mais 6 m de penumbra por 10 horas, recarregável."
+  },
+  "grappling_hook": {
+   "nome": "Gancho de escalada",
+   "r": "Gancho com 15 m de cabo para subir em estruturas, preso a um blaster, ao cinto ou a outro lugar."
+  },
+  "heat_generator": {
+   "nome": "Gerador de calor",
+   "r": "Liga ou desliga com uma ação bônus; por 10 minutos deixa adaptado a climas frios."
+  },
+  "holocomm": {
+   "nome": "Holocomunicador",
+   "r": "Envia e recebe mensagens holográficas pela HoloNet."
+  },
+  "holocron": {
+   "nome": "Holocron",
+   "r": "Poliedro brilhante que guarda ensinamentos holográficos e só se ativa pela Força."
+  },
+  "holorecorder": {
+   "nome": "Hologravador",
+   "r": "Grava e projeta hologramas."
+  },
+  "holotrace_device": {
+   "nome": "Rastreador holográfico",
+   "r": "Aparelho de pulso que segue uma transmissão holográfica até a origem."
+  },
+  "homing_beacon": {
+   "nome": "Sinalizador de rastreio",
+   "r": "Pequeno transmissor fácil de esconder numa nave que permite segui-la até pelo hiperespaço."
+  },
+  "hydrospanner": {
+   "nome": "Hidrochave",
+   "r": "Ferramenta básica de manutenção de máquinas."
+  },
+  "macrobinoculars": {
+   "nome": "Macrobinóculos",
+   "r": "Permitem ver objetos distantes; alguns modelos enxergam o espaço a partir da superfície."
+  },
+  "mess_kit": {
+   "nome": "Kit de refeição",
+   "r": "Caixa com copo e talheres que se abre em panela e prato."
+  },
+  "mirror": {
+   "nome": "Espelho",
+   "r": "Espelho pequeno de mão."
+  },
+  "pocket_scrambler": {
+   "nome": "Codificador de bolso",
+   "r": "Acessório de comunicador que codifica as mensagens, legíveis só por um aparelho com codificador igual."
+  },
+  "ram_portable": {
+   "nome": "Aríete portátil",
+   "r": "Dá +4 no teste de FOR para arrombar portas, e um ajudante concede vantagem."
+  },
+  "restraining_bolt": {
+   "nome": "Trava de contenção",
+   "r": "Instalada em 1 minuto num droide que falhe numa salvaguarda de CON CD 14 (hostis têm vantagem; se passar, a trava queima), deixa o droide sob o comando de um controle remoto."
+  },
+  "shovel": {
+   "nome": "Pá",
+   "r": "Para cavar."
+  },
+  "stylus_pen": {
+   "nome": "Caneta stylus",
+   "r": "Escreve em superfícies sólidas e em telas sensíveis ao toque."
+  },
+  "tent_two_person": {
+   "nome": "Barraca para dois",
+   "r": "Abrigo simples para duas pessoas."
+  },
+  "biochemist_s_kit": {
+   "nome": "Kit de bioquímico",
+   "r": "Ferramentas para preparar compostos químicos e medicamentos."
+  },
+  "chef_s_kit": {
+   "nome": "Kit de cozinheiro",
+   "r": "Utensílios para preparar refeições."
+  },
+  "demolitions_kit": {
+   "nome": "Kit de demolição",
+   "r": "Ferramentas para montar e desarmar explosivos."
+  },
+  "disguise_kit": {
+   "nome": "Kit de disfarce",
+   "r": "Maquiagem e acessórios para mudar a aparência."
+  },
+  "forgery_kit": {
+   "nome": "Kit de falsificação",
+   "r": "Material para falsificar documentos e credenciais."
+  },
+  "mechanic_s_kit": {
+   "nome": "Kit de mecânico",
+   "r": "Ferramentas para consertar máquinas e veículos."
+  },
+  "poisoner_s_kit": {
+   "nome": "Kit de envenenador",
+   "r": "Material para preparar e aplicar venenos."
+  },
+  "security_kit": {
+   "nome": "Kit de segurança",
+   "r": "Ferramentas para abrir fechaduras e burlar travas."
+  },
+  "slicer_s_kit": {
+   "nome": "Kit de slicer",
+   "r": "Ferramentas para invadir computadores e sistemas."
+  },
+  "trapper_s_kit": {
+   "nome": "Kit de armadilheiro",
+   "r": "Material para montar e desarmar armadilhas."
+  },
+  "slug_cartridge": {
+   "nome": "Cartucho de projéteis",
+   "r": "Munição que precisa ser carregada nas armas de projéteis."
+  },
+  "dart": {
+   "nome": "Dardo",
+   "r": "Munição de lançador de pulso que causa 1d6 de dano cinético ao acertar."
+  },
+  "missile_fragmentation": {
+   "nome": "Míssil de fragmentação",
+   "r": "Munição de lançador de pulso: 1d6 cinético ao acertar e, acertando ou não, explode; o alvo e quem estiver a até 1,5 m fazem salvaguarda de DES CD 14 contra 1d10 cinético (metade se passar)."
+  },
+  "power_cell": {
+   "nome": "Célula de energia",
+   "r": "Munição das armas de energia; cada célula dá tantos disparos quanto o número de recarga da arma."
+  },
+  "projector_canister_cryo": {
+   "nome": "Cilindro projetor criogênico",
+   "r": "Munição de lançador de pulso: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso); salvaguarda de CON CD 14 ou 1d4 de frio e 1 nível de lentidão até o fim do seu próximo turno (metade e sem lentidão se passar); quem cair a 0 PV fica preso em carbonita por 1 hora."
+  },
+  "projector_canister_incendiary": {
+   "nome": "Cilindro projetor incendiário",
+   "r": "Munição de lançador de pulso: linha de 4,5 × 1,5 m (três usos) ou cone de 4,5 m (um uso) de chamas que contornam cantos; salvaguarda de DES CD 14 contra 1d8 de fogo (metade se passar) e acende objetos inflamáveis soltos."
+  }
+ }
+}

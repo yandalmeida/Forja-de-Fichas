@@ -193,13 +193,13 @@ function renderWz(){if(modoSis()==='cpr'&&cw)return cpWzRender();
   <div class="seg" style="max-width:420px"><button data-a="wset" data-k="bgModo" data-v="21" class="${d.bgModo==='21'?'on':''}">+2 e +1</button><button data-a="wset" data-k="bgModo" data-v="111" class="${d.bgModo==='111'?'on':''}">+1 em cada</button></div>
   ${d.bgModo==='21'?`<div class="f2"><div><label>+2 em</label><div class="chips">${bg.a.map(a=>`<button class="chip ${d.p2===a?'on':''}" data-a="wset" data-k="p2" data-v="${a}">${AN[a]}</button>`).join('')}</div></div><div><label>+1 em</label><div class="chips">${bg.a.map(a=>`<button class="chip ${d.p1===a?'on':''}" data-a="wset" data-k="p1" data-v="${a}" ${a===d.p2?'disabled':''}>${AN[a]}</button>`).join('')}</div></div></div>`:''}`+tOrigHTML(d);
  }else if(d.step===2){
-  const fin=asiAplicar(d,finalAttr(d)),pre=finalAttr(d),bb=d.sis==='2014'?bonusRaca(d):bonusBg(d),b=base(d),orig=d.sis==='2014'?'raça':'antecedente';
+  const fin=asiAplicar(d,finalAttr(d)),pre=finalAttr(d),bb=d.sis==='2014'?bonusRaca(d):bonusBg(d),orig=d.sis==='2014'?'raça':'antecedente';
   const spent=A.reduce((s,a)=>s+PB_COST[d.pb[a]],0);
   h+=`<h2>Valores de atributo</h2><div class="seg" style="margin:14px 0">${[['padrao','Arranjo padrão'],['compra','Compra de pontos'],['rolagem','Rolar 4d6'],['manual','Manual']].map(([k,n])=>`<button data-a="wset" data-k="metodo" data-v="${k}" class="${d.metodo===k?'on':''}">${n}</button>`).join('')}</div>`;
   if(d.metodo==='compra')h+=`<div class="info">Pontos gastos: <b>${spent}/27</b>${spent>27?' <span style="color:var(--acc)">— passou do limite</span>':''}</div>`;
   if(d.metodo==='rolagem')h+=`<div class="row" style="margin-top:4px"><button class="btn pri" data-a="rolarattr">${d.rolls?'Rolar de novo':'Rolar 6 vezes 4d6'}</button>${d.rolls?`<span class="mute">Resultados: <b>${d.rolls.join(', ')}</b></span>`:''}</div>`;
   h+=`<div class="attrs">${A.map(a=>{
-   let ctl='';
+   let ctl;
    if(d.metodo==='padrao'||(d.metodo==='rolagem'&&d.rolls)){const pool=d.metodo==='padrao'?d.pool:d.rolls;ctl=`<select data-a2="asg" data-k="${a}" aria-label="Valor de ${AN[a]}">${pool.map((v,i)=>`<option value="${i}"${d.asg[a]===i?' selected':''}>${v}</option>`).join('')}</select>`}
    else if(d.metodo==='compra')ctl=`<div class="step"><button data-a="pb" data-k="${a}" data-v="-1" aria-label="Diminuir">−</button><b>${d.pb[a]}</b><button data-a="pb" data-k="${a}" data-v="1" aria-label="Aumentar">+</button></div>`;
    else if(d.metodo==='manual')ctl=`<input type="number" min="1" max="20" inputmode="numeric" value="${d.man[a]}" data-a2="man" data-k="${a}" aria-label="Valor de ${AN[a]}">`;
@@ -218,12 +218,12 @@ function renderWz(){if(modoSis()==='cpr'&&cw)return cpWzRender();
   {const gs=perGanhosAte(d);d.gp=d.gp||{};if(gs.length){h+=`<h3 style="margin:22px 0 0">Perícias e especializações da classe</h3><p class="mute" style="font-size:14px;margin:4px 0 0">Especialização dobra o bônus de proficiência; só vale para perícias em que você já é proficiente.</p>`+perChipsHTML(gs,d.gp,profWz(d),'wgp')}}
  }else{
   const em=d.eqModo||(kitDe(d.classe)?'kit':'manual');
-  h+=`<h2>Equipamento</h2>${equipHTML(d).replace('<label>Equipamento inicial</label>','<label>Equipamento da classe</label>')}${em!=='manual'?'':`<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r>${opts(ARM,d.armadura,v=>`${v[0]} (CA ${v[1]}${v[2]==='l'?' + DES':v[2]==='m'?' + DES máx 2':v[2]==='n'?' + DES':''})`)}</select></div>
+  h+=`<h2>Equipamento</h2>${ehSw(d)?'':equipHTML(d).replace('<label>Equipamento inicial</label>','<label>Equipamento da classe</label>')}${ehSw(d)?swWizardEquipHTML(d):em!=='manual'?'':`<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r>${opts(ARM,d.armadura,v=>`${v[0]} (CA ${v[1]}${v[2]==='l'?' + DES':v[2]==='m'?' + DES máx 2':v[2]==='n'?' + DES':''})`)}</select></div>
   <div><label>Escudo</label><button class="chip ${d.escudo?'on':''}" data-a="wset" data-k="escudo" data-v="${d.escudo?'':'1'}">${d.escudo?'Com escudo (+2)':'Sem escudo'}</button></div></div>
   <label>Armas (toque para adicionar)</label><div class="chips">${WP.map((x,i)=>`<button class="chip ${d.armas.includes(i)?'on':''}" data-a="warma" data-v="${i}">${x[0]} <span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${x[1]}</span></button>`).join('')}</div>`}
-  ${bgEqHTML(d)}
+  ${ehSw(d)?'':bgEqHTML(d)}
   ${(d.mc||[]).length&&mcReqFalta(d).length?`<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(mcReqFalta(d).join('; '))}. A ficha será criada mesmo assim.</div>`:''}
-  <div class="info" style="margin-top:18px">Tudo pode ser ajustado depois na ficha: atributos, perícias, nível, multiclasse, armas e magias.</div>`;
+  <div class="info" style="margin-top:18px">Tudo pode ser ajustado depois na ficha: atributos, perícias, nível, multiclasse, armas e ${ehSw(d)?'poderes':'magias'}.</div>`;
  }
  const bgFalta=d.step===1&&bg.skQ&&bg.skQ<bg.sk.length&&bgPericias(d).length<bg.skQ;
  const ok=(d.step!==3||d.skC.length===cl.k)&&!bgFalta;
@@ -257,6 +257,7 @@ function criar(){
  asiSlots(d).forEach((x,i)=>{const e=d.asis[i];if((x.ep||e.t==='tal')&&e.k&&TL.T[e.k]){const T=TL.T[e.k],as=T.a==='todos'?A:T.a||[],fa=as.includes(e.fa)?e.fa:as[0];const sv={...f.attr};addFeat(f,e.k,{src:CL[x.c].n+' '+x.l,a:fa,ab:'int'});f.attr=sv}});
  {const t=trOf({...f,espEsc:''});if(t&&t.esc&&d.espEsc&&t.esc.op[d.espEsc])f.espEsc=d.espEsc;const c=calc(f);f.magias=f.magias||[];((trOf(f)||{}).mag||[]).forEach(m=>{if(c.lvl<m.nv||f.magias.some(x=>x.nome===m.n))return;const o=espMag(f,m,c);if(o)f.magias.push(o)})}
  delete f.defesa;f.pv.atual=calc(f).pv;
+ if(ehSw(d))swCriarEquip(f,d);   /* SW5e: armas, armadura, escudo e créditos do assistente */
  save(f);if(d.mesa&&SES&&SES.id===d.mesa)Promise.resolve(SB.from('sessao_membros').update({ficha_id:f.id,nick:sesNick()}).eq('sessao',SES.id).eq('user_id',SBuser.id)).then(()=>setTimeout(sesPuxaMembros,1500));const vt=d.sis==='2014'&&spOf(d).talento&&spOf(d).n,bgTal=ehSw(d)&&(bg.talentos||[]).length?bg:null;w=null;openFicha(f.id);if(vt)ftPick({src:vt,cats:['geral']});else if(bgTal)ftPick({src:bgTal.n,so:bgTal.talentos});
 }
 function exemplo(){
