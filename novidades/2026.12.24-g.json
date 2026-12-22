@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Oficina e fichas compartilhadas",
+ "corrigido": [
+  "Armas criadas na Oficina guardam o tipo de dano certo (antes viravam \"arma\")",
+  "Antecedente da Oficina agora recebe o talento mesmo que o talento tenha sido criado depois",
+  "Na ficha compartilhada (só leitura), os botões que não funcionam nela não aparecem mais",
+  "Ver a ficha compartilhada de outro sistema não troca mais o seu sistema; duplicar uma ficha não copia o link de compartilhamento"
+ ],
+ "melhor": [
+  "Botões pequenos da ficha ficam mais fáceis de tocar no celular"
+ ]
+}
