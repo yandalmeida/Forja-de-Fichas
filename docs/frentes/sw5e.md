@@ -108,7 +108,7 @@ poderes de Força/Tecnologia pagos com pontos.
   ganhou a seção Bestiário (`monHTML`). Teste em `mesa_sistemas.py` e `sw5e.py`.
   Falta: Oficina do SW5e (monstros próprios e cópia do bestiário), tipos de dano do SW5e nas resistências dos personagens, poderes dos
   inimigos clicáveis na mesa.
-- **Oficina do SW5e ✅ (2026.12.24-o):** a Oficina do D&D serve os dois modos. Criação feita no modo SW5e ganha `mundo:'sw5e'`
+- **Oficina do SW5e ✅ (2026.12.24-p):** a Oficina do D&D serve os dois modos. Criação feita no modo SW5e ganha `mundo:'sw5e'`
   (`novoHB` + `swNovoHB` em 95-sw5e/040) e entra nos catálogos com `pk:'sw5e_hb'` (`pkHb` em `injectHB`), que só as fichas de SW5e
   aceitam (`allowed` inclui `sw5e_hb`; `okHb` continua só para o `hb` do D&D). Arma, escudo e armadura vão para `SW_ARMAS`,
   `SW_ESCUDOS` e `ARM['sw_hb_...']` (`equipamentoHbSw`), aparecem em Adicionar ("Da Oficina") e na loja. `hbDoModo(h)` filtra a lista
@@ -116,7 +116,7 @@ poderes de Força/Tecnologia pagos com pontos.
   nomes e textos (Arquétipo, Poder, Inimigo...); editor de poder com tipo (universal/luz/sombra/tecnologia) e classes do SW5e;
   espécie e antecedente sempre de 2014. "Copiar" do bestiário cria inimigo do SW5e. As telas "em construção" do SW5e saíram.
   Teste: `sw5e_oficina.py` (grupo 2).
-- **Opções de classe ✅ (2026.12.24-o):** as 220 "invocations" do livro básico (`extrai.py` → `opcoes.classe`, com classe, arquétipo
+- **Opções de classe ✅ (2026.12.24-p):** as 220 "invocations" do livro básico (`extrai.py` → `opcoes.classe`, com classe, arquétipo
   exigido e nível do requisito "Classe (Arquétipo) nível, item"; textos em `pt/opcoes_classe1|2.json`). `opcoesDeClasseSw()` em
   `10-nucleo/026` cria um grupo por classe (`SW_OPCOES_DE_CLASSE`, quantidades das tabelas do Foundry); as do engenheiro só para
   Armormecânico, Armeiro e Engenhoqueiro (`sub`), e cada opção de arquétipo só para ele (`fx.sub`, via `escOk`). Holocron: entram em
