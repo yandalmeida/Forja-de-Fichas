@@ -1,106 +1,1172 @@
 /* ---- ações do núcleo: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
-Object.assign(act,{
- dado(b){const v=b.dataset.v;if(v==='20')rollD20('d20',0);else rollFree(/d/.test(v)?v:'d'+v,/d/.test(v)?v:'1d'+v)},
- dano(){const p=pendingDmg;if(!p)return;if(p.espera&&ACW.has(p.espera)){ACW.get(p.espera).p=p;sesAvisoTxt('⏳ O alvo pode reagir. O dano sai assim que ele responder.');iniRender();return}if(p.sit&&p.sit.length&&!p.sitOk){CB.pend=p;sitAbre(p);return}if(!p.kind)CB.pend=null;if(p.gasta||p.off){gastaDX(p.gasta);offDX(p.off);p.gasta=p.off=null}if(p.kind==='heal'){upd(f=>{f.pv.atual=Math.min(calc(f).pv,f.pv.atual+p.v);if(f.pv.atual>0)f.morte={s:0,f:0}});pendingDmg=null;$('#toast').classList.remove('show');return}if(p.kind==='conc'){rollConc(p.dc);return}if(p.kind==='sconc'){pendingDmg=null;sconcRola(p.dc);return}efDanoMuda(p);if(SES&&p.alvos&&p.alvos.length){try{const mis=p.misto&&p.misto.length,PT=p.partes&&p.partes.length?p.partes:partesDe(p.expr,p.tipo),rola=c=>{const q=rolaPartes(PT,c,p.fl);if(!/[a-zà-ú]/i.test(q.tipo.split(';')[0]))q.tipo=p.tipo||'';return q},r=rola(p.crit&&!mis),rc=mis?rola(true):null,vs={},tps={};if(rc)p.misto.forEach(id=>{vs[id]=rc.total;tps[id]=rc.tipo});{const rk=rc||(p.crit?r:null);if(rk&&p.atq)(mis?p.misto:p.alvos).forEach(id=>{if(p.atq[id])Object.assign(p.atq[id],{vn:rk.norm,vt:rk.total})})}MP.dnPend={alvos:p.alvos,atq:p.atq||null,v:r.total,vs,tps,cr:mis?p.misto:!!p.crit,tipo:r.tipo,de:p.de||sesNick()};show({label:p.label+(p.crit&&!mis?' · crítico!':''),total:r.total,det:r.det+(rc?'<br>Crítico em '+p.misto.map(id=>esc(nomeVisto(MP.toks.get(id)))).join(', ')+': <b>'+rc.total+'</b> · '+rc.det:'')+(r.tipo?' · '+esc(tipoTx(r.tipo)):''),nat:r.nat,critDmg:p.crit,aplica:true})}catch(e){rollFree(p.label,p.expr,p.crit)}return}rollFree(p.label,p.expr,p.crit)},
- fechatoast(){clearTimeout(toastT);$('#toast').classList.remove('show')},
- sitliga(b){const q=CB.sit&&CB.sit.q[b.dataset.v];if(q){q.on=!q.on;sitDesenha()}},sitesp(b){const q=CB.sit&&CB.sit.q[b.dataset.v];if(q){q.v=b.dataset.k;sitDesenha()}},
- sitman(b){const S=CB.sit,q=S&&S.q.manobra,k=b.dataset.k;if(!q)return;q.mn=q.mn===k?'':k;sitDesenha()},
- sitgol(b){const S=CB.sit,o=S&&S.p.sit.find(x=>x.id==='furtivo'),q=S&&S.q.furtivo,k=b.dataset.k;if(!q)return;if(q.g.includes(k))q.g=q.g.filter(x=>x!==k);else q.g=o.gmax===1?[k]:[...q.g,k];sitDesenha()},
- sitvai(b){const S=CB.sit;if(!S)return;closeModal();CB.pend=null;if(b.dataset.v==='0')Object.values(S.q).forEach(q=>q.on=false);sitAplica(S.p,S.q);iniRender()},
- siterro(b){const E_=CB.sitE,x=E_&&E_.L.find(y=>y.d.id===b.dataset.v);if(!x)return;CB.sitE=null;closeModal();gastaDX([{res:x.d.gastaAtk}]);let v=x.d.hit||0;if(x.d.hitD)v+=rollExpr(x.d.hitD).total;E_.refaz(v,x.d.n+' '+sg(v))},
- dxtog(b){if(b.dataset.v==='marca'&&SES){const f1=F(),al=[...MP.alvos];if(f1&&!(f1.dmgX||{}).marca)upd(g=>{g.marcaAlvo=al.length===1?al[0]:null});if(al.length===1)sesAvisoTxt('🎯 Marca do Caçador em '+nomeVisto(MP.toks.get(al[0]))+': o dado extra só entra contra ele.')}const f0=F(),c0=calc(f0),id=b.dataset.v,o=DMGX(f0,c0).find(d=>d.id===id);if(o&&o.liga&&!dxOn(f0,o)){const R_=allRes(f0,c0).find(x=>x.id===o.liga),livre=R_?R_.max-(+(f0.res||{})[o.liga]||0):0;if(livre<=0){show({label:o.n,total:'✕',det:'Sem usos de '+(R_?R_.n:'recurso')+' sobrando. Eles voltam no descanso.'});return}upd(f=>{f.dmgX=f.dmgX||{};f.dmgX[id]=true;f.res=f.res||{};f.res[o.liga]=(+f.res[o.liga]||0)+1});show({label:o.n,total:'✓',det:'Ligado. Gastou 1 '+R_.n+' ('+(livre-1)+' sobrando). Desligue quando o efeito acabar.'});return}
-  upd(f=>{f.dmgX=f.dmgX||{};f.dmgX[id]=o?!dxOn(f,o):!f.dmgX[id]})},
- dxslot(b){upd(f=>{f.dmgX=f.dmgX||{};const v=b.dataset.v;f.dmgX.smite=String(f.dmgX.smite)===v?false:v})},
- dxrm(b){upd(f=>{f.dmgCustom=(f.dmgCustom||[]).filter(d=>d.id!==b.dataset.v);if(f.dmgX)delete f.dmgX[b.dataset.v]})},
- dxnovo(){modal(`<h2>Dano extra personalizado</h2><p class="mute" style="font-size:13px">Para habilidades de homebrew, itens ou magias que somam dano aos ataques com arma.</p><label for="dx-n">Nome</label><input id="dx-n" placeholder="Ex.: Lâmina Flamejante"><label for="dx-e">Dano a somar</label><input id="dx-e" placeholder="Ex.: 1d6 ou 2d8+2"><label for="dx-s">Vale para</label><select id="dx-s"><option value="">Todas as armas</option><option value="corpo">Só corpo a corpo</option><option value="dist">Só à distância</option></select><label for="dx-q">Observação (opcional)</label><input id="dx-q" placeholder="Ex.: 1×/turno, fogo"><div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="dxsalva">Adicionar</button></div>`)},
- rmarma(b){upd(f=>f.armas.splice(+b.dataset.v,1))},
- eqset(b){hbe[b.dataset.k]=b.dataset.v;if(b.dataset.k==='cat'){const e=b.dataset.v==='e',P={l:11,m:14,p:16,e:2},c=+hbe.cab||0;if(Object.values(P).includes(c)||e!==c<10)hbe.cab=P[b.dataset.v];hbe.tp=e?'escudo':'armadura'}ieRe()},
- eqprop(b){const k=b.dataset.v,L=hbe.props,i=L.indexOf(k);i<0?L.push(k):L.splice(i,1);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0);iePrev()},
- eqsalva(){if(!eqVale())return;const h=hbe,fim=()=>{hbe=null;closeModal()};
-  if(h.modo==='hb'){const o={...(HB[h.id]?clone(HB[h.id]):{}),id:h.id,nome:h.nome.trim(),kg:Math.max(0,+h.kg||0),r:String(h.r||'').trim(),updatedAt:Date.now()};if(h.tp==='arma')Object.assign(o,{tipo:'arma',base:h.base,dado:String(h.dado).trim(),tipo2:eqTd(h),flag:h.flag,props:h.props.slice(),bonus:+h.bt||0,bdano:+h.bd||0,sintReq:!!h.sint});else Object.assign(o,{tipo:'armd',cat:h.cat,ca:+h.cab||0});HB[o.id]=o;persistHB();pushHB(o.id);injectHB();fim();if(view==='oficina')renderOficina();return}
-  const f0=F(),old=h.modo==='edit'?eqIdx(f0):null;if(h.modo==='edit'&&!old)return fim();
-  if(h.tp==='arma'){const o=eqMonta(h,old),wi=h.i;EQR=null;fim();upd(f=>{if(old){const a=f.armas[wi];Object.assign(a,o);if(!a.sintReq)a.sint=false}else f.armas.push({...o,ativa:true,sint:false})});const f=F(),k=old?wi:f.armas.length-1,w=f.armas[k];if(w&&usaMun(w)&&w.mun===undefined)modal(munModalHTML(f,k));return}
-  const o={n:String(h.nome||'').trim()||old.n,bonus:+h.ca||0,kg:Math.max(0,+h.kg||0),sintReq:!!h.sint,fx:eqFx(h,old.fx),pw:h.pw,obs:h.r||''},i=h.i;
-  if(old.t==='armadura'){o.k=h.ab;if(o.n===old.n&&ARM[old.k]&&old.n===ARM[old.k][0]&&h.ab!==old.k){o.n=ARM[h.ab][0];if(o.kg===(ARMKG[old.k]||0))o.kg=ARMKG[h.ab]||0}}else o.base=Math.max(0,+h.eb||0);
-  fim();upd(f=>{const x=f.defesa[i];Object.assign(x,o);if(!x.sintReq)x.sint=false;syncDef(f)})},
- novafeat(b){edtModal('feat',-1,b.dataset.v||'')},
- rmfeat(b){const n=(F().feats[+b.dataset.v]||{}).n;upd(f=>{f.feRem=f.feRem||[];f.feRem.push(...f.feats.splice(+b.dataset.v,1))});feAvisaRem(n)},
- feapaga(b){upd(f=>{(f.feRem||[]).splice(+b.dataset.v,1)})},
- feacervo(b){const g=$('#ed-g');feAcervoModal(g?g.value:b.dataset.v||'')},
- feusa(b){const x=FAC.L[+b.dataset.v],g=FAC.g;edtModal('feat',-1,g,{n:x.n,t:x.t,...(/^[cs]:/.test(g)?{}:{nv:''}),...(g?{}:{de:x.o})})},
- resrem(){const e=edt;closeModal();upd(f=>{f.rsx=f.rsx||{};f.rsx[e.id]={...(f.rsx[e.id]||{}),off:e.o.n}})},
- hbdel(){const h=HB[hbe.id];h.deleted=true;h.updatedAt=Date.now();persistHB();pushHB(h.id);injectHB();closeModal();hbe=null;renderOficina()},
- pfset(b){const{k,v}=b.dataset;if(k==='texto'||k==='tam'){if(v)PF[k]=v;else delete PF[k]}else{PF.tema={...(PF.tema||{})};if(v)PF.tema[k]=v;else delete PF.tema[k]}PFsalva();renderConta()},
- pftema(b){const t=TEMAS[+b.dataset.v][1],f=(PF.tema||{}).fonte;PF.tema={...t,...(f?{fonte:f}:{})};PFsalva();renderConta()},
- pftog(b){const k=b.dataset.k,l=b.getAttribute('aria-pressed')!=='true';PF.ef={...(PF.ef||{}),[k]:l};PFsalva();renderConta()},
- pfreset(){delete PF.tema;delete PF.texto;delete PF.tam;PFsalva();renderConta()},pffotorm(){delete PF.foto;PFsalva();renderConta()},lgmodo(b){lgModo=b.dataset.v;loginTela()},semconta(){try{localStorage.setItem('forja.semconta','1')}catch(e){}fecharLogin();show({label:'Sem conta',total:'✓',det:'Suas fichas ficam salvas neste navegador. Use o botão Entrar no topo quando quiser criar uma conta.'})},entrarconta(){authSupa(false)},criarconta(){authSupa(true)},sairconta(){sairSupa()},
- biusa(){const t=tokDaFicha(),e=t&&efsDe(t).find(x=>x.bi);if(!e||!INSP_ULT)return;const r=rollExpr('1'+e.bi),U=INSP_ULT;INSP_ULT=null;efTira(t.id,[e.id]);const O={label:U.l+' + Inspiração de Bardo',total:U.t+r.total,det:esc('Era '+U.t+'; somou '+r.total+' ('+e.bi+').')};show({...O,mudo:true});sesPublica(O)},
- defuso(b){upd(f=>{const x=f.defesa[+b.dataset.v];if(!x)return;const key=x.t==='armadura'?'defArm':'defEsc';f[key]=f[key]===x.id?'':x.id;syncDef(f)})},
- defrm(b){upd(f=>{const x=f.defesa.splice(+b.dataset.v,1)[0];if(x&&x.id===f.defArm)f.defArm='';if(x&&x.id===f.defEsc)f.defEsc='';syncDef(f)})},
- defedit(b){const f=F(),x=f.defesa[+b.dataset.v];if(x)eqAbre(eqDef(x,+b.dataset.v))},
- armativa(b){upd(f=>{const a=f.armas[+b.dataset.v];if(a)a.ativa=a.ativa===false})},
- armedit(b){const f=F(),i=+b.dataset.v,w=f.armas[i];if(w)eqAbre(eqArma(w,'edit',i))},
- eqsint(b){const f=F(),arr=b.dataset.t==='w'?f.armas:f.defesa,x=arr[+b.dataset.v];if(!x)return;if(!x.sint&&nSint(f)>=3){show({label:'Sintonização',total:'3/3',det:'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.'});return}upd(f=>{const y=(b.dataset.t==='w'?f.armas:f.defesa)[+b.dataset.v];y.sint=!y.sint})},
- iteq(b){upd(f=>{const x=f.itens[+b.dataset.v];const old=calc(f).pv;x.eq=!x.eq;const nw=calc(f).pv;if(nw>old)f.pv.atual+=nw-old})},
- itsint(b){const f=F(),x=f.itens[+b.dataset.v];if(!x.sint&&nSint(f)>=3){show({label:'Sintonização',total:'3/3',det:'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.'});return}upd(f=>{const old=calc(f).pv;x.sint=!x.sint;if(x.sint)x.eq=true;const nw=calc(f).pv;if(nw>old)f.pv.atual+=nw-old})},
- italq(b){const f=F(),i=+b.dataset.v,x=f.itens[i],d=TL.I[x.k];upd(f=>{x.q=(+x.q||1)-1;if(x.q<=0)f.itens.splice(i,1)});const cd=d.cd?` · salvaguarda de ${AN[SVN[d.cd.split(' ')[0]]]} CD ${d.cd.split(' ')[1]}`:'';if(d.dano){const r=rollExpr(d.dano);show({label:x.n+cd,total:r.total,det:r.det+(d.cd?` · metade: ${Math.floor(r.total/2)}`:'')})}else show({label:x.n,total:d.cd?'CD '+d.cd.split(' ')[1]:'✦',det:esc(d.r)})},
- itusar(b){const f=F(),i=+b.dataset.v,x=f.itens[i],d=TL.I[x.k];const r=rollExpr(d.uso);upd(f=>{f.pv.atual=Math.min(calc(f).pv,f.pv.atual+r.total);if(f.pv.atual>0)f.morte={s:0,f:0};x.q=(+x.q||1)-1;if(x.q<=0)f.itens.splice(i,1)});show({label:x.n,total:'+'+r.total,det:r.det+' · PV aplicados'})},
- itq(b){upd(f=>{const i=+b.dataset.v,x=f.itens[i];x.q=Math.max(0,(x.q===undefined||x.q===''?1:+x.q||0)+ +b.dataset.d);if(x.q===0&&!(f.armas||[]).some(w=>w.mun&&w.mun===x.mid))f.itens.splice(i,1)})},
- ipslot(b){closeModal();pwUsa(b.dataset.v,b.dataset.k)},
- pwadd(){PWL.push({id:uid(),n:'',ac:'ac',ef:'',v:'',nv:0,max:1,rest:'longo'});pwRe();const L=document.querySelectorAll('[data-pw$=".n"]');if(L.length)L[L.length-1].focus()},
- pwrm(b){PWL.splice(+b.dataset.v,1);pwRe()},
- itcg(b){upd(f=>{const x=f.itens[+b.dataset.v];x.cg=Math.max(0,Math.min(x.max,(+x.cg||0)+ +b.dataset.d))})},
- itrm(b){upd(f=>{const old=calc(f).pv;f.itens.splice(+b.dataset.v,1);if(f.pv.atual>calc(f).pv)f.pv.atual=calc(f).pv})},
- gnovo(){upd(f=>{f.grupos=f.grupos||[];f.grupos.push({id:uid(),n:'Novo grupo',notas:[{id:uid(),t:'',x:''}]})});setTimeout(()=>{const l=document.querySelectorAll('[data-gn]');const i=l[l.length-1];if(i){i.focus();i.select()}},50)},
- gtoggle(b){const k=b.dataset.v;gruposFechados.has(k)?gruposFechados.delete(k):gruposFechados.add(k);renderFicha()},
- gdel(b){const f=F(),g=f.grupos[+b.dataset.v];if(!g)return;if(g.notas.some(n=>n.t||n.x)&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Apagar?';b.style.width='auto';b.style.padding='0 8px';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='×';b.style.width='';b.style.padding=''}},3000);return}upd(f=>f.grupos.splice(+b.dataset.v,1))},
- nimgver(b){const n=F().grupos[+b.dataset.g].notas[+b.dataset.i],u=n&&n.im&&n.im[+b.dataset.k];if(!u)return;modal(`<h3>${esc(n.t||'Anotação')}</h3><img src="${okImg(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)"><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
- nimgrm(b){upd(f=>{const n=f.grupos[+b.dataset.g].notas[+b.dataset.i];if(n&&n.im)n.im.splice(+b.dataset.k,1)})},
- nnova(b){upd(f=>f.grupos[+b.dataset.v].notas.push({id:uid(),t:'',x:''}))},
- ndel(b){const f=F(),n=f.grupos[+b.dataset.g].notas[+b.dataset.v];if((n.t||n.x)&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Apagar?';b.style.width='auto';b.style.padding='0 8px';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='×';b.style.width='';b.style.padding=''}},3000);return}upd(f=>f.grupos[+b.dataset.g].notas.splice(+b.dataset.v,1))},
- edesconde(){const e=edt;closeModal();act.ferem({dataset:{k:e.k,n:(feDe(F(),e.k).n)||e.nome}})},
- resrest(){const e=edt;closeModal();upd(f=>{if(f.rsx)delete f.rsx[e.id]})},
- ressalva(){const e=edt,n=$('#ed-n').value.trim(),u=usoLe();if(!u)return;closeModal();upd(f=>{if(e.prop){for(const k in f.fe||{})if(f.fe[k].u&&f.fe[k].u.id===e.id){f.fe[k].u={...u,id:e.id};if(n)f.fe[k].n=n}(f.feats||[]).forEach(t=>{if(t.u&&t.u.id===e.id){t.u={...u,id:e.id};if(n)t.n=n}})}else rsxGrava(f,e.o,n||e.o.n,u)})},
- edrestaura(){const e=edt;closeModal();upd(f=>{if(e.tipo==='txt'){if(f.txt)delete f.txt[e.k];if(f.fe)delete f.fe[e.k];const p=e.B&&e.B.find(r=>semAc(r.n)===semAc(e.nome));if(p&&f.rsx)delete f.rsx[p.id]}else delete f.tl[e.i].rx})},
- edsalva(){if(edt&&edt.tipo==='txt'){const e=edt,n=$('#ed-n').value.trim(),txt=$('#ed-t').value,v=$('#ed-us').value,u=v==='nao'?{}:usoLe();if(!u)return;closeModal();upd(f=>{f.txt=f.txt||{};if(txt===e.orig)delete f.txt[e.k];else f.txt[e.k]=txt;f.fe=f.fe||{};const x={},ant=f.fe[e.k]||{};if(n&&n!==e.nome)x.n=n;const pad=e.B.find(r=>semAc(r.n)===semAc(e.nome));if(v==='novo')x.u={...u,id:(ant.u&&ant.u.id)||'fe_'+uid()};else if(v==='nao'){if(pad)x.rid=''}else{const r=e.B.find(z=>'r:'+z.id===v);if(r){if(!pad||pad.id!==r.id)x.rid=r.id;const mesmo=pad&&pad.id===r.id;rsxGrava(f,r,mesmo?(n||e.nome)===e.nome?r.n:n:((f.rsx||{})[r.id]||{}).n||r.n,u)}}if(Object.keys(x).length)f.fe[e.k]=x;else delete f.fe[e.k]});return}
-  let fu,gg;if(edt&&edt.tipo==='feat'){if(!$('#ed-n').value.trim()){$('#ed-n').style.borderColor='var(--acc)';$('#ed-n').focus();return}gg={g:$('#ed-g').value,de:$('#ed-g').value?'':$('#ed-o').value.trim()};fu=$('#ed-fu').checked?usoLe():undefined;if(fu===null)return}const cafx=$('#ed-ca')?$('#ed-ca').value:0;const ix=$('#ed-kg')?{kg:Math.max(0,+$('#ed-kg').value||0),mx:Math.max(0,+$('#ed-cg').value||0),sr:$('#ed-sr').checked,fx:fxLer('itx',null),pw:pwLe()}:null;if(ix&&!ix.pw)return;const e=edt,txt=$('#ed-t').value,n=$('#ed-n')?$('#ed-n').value.trim():'',lv=$('#ed-l')?$('#ed-l').value:'';closeModal();
-  if(e.tipo==='tal'){const f=F(),t=f.tl[e.i];if(e.hb){const h=HB[t.k.slice(3)];if(n)h.nome=n;h.r=txt;h.updatedAt=Date.now();persistHB();injectHB();if(typeof pushHB==='function')pushHB(h.id);if(n)t.n=n;delete t.rx;save(f);renderFicha()}else upd(f=>{const tt=f.tl[e.i];if(txt===e.orig)delete tt.rx;else tt.rx=txt})}
-  if(e.tipo==='txt')upd(f=>{f.txt=f.txt||{};if(txt===e.orig)delete f.txt[e.k];else f.txt[e.k]=txt});
-  if(e.tipo==='feat'){const ca=+(cafx||0);upd(f=>{const t=e.i<0?{}:f.feats[e.i];if(e.i<0)f.feats.push(t);if(n)t.n=n;t.t=txt;t.nv=+lv||'';if(gg.g)t.g=gg.g;else delete t.g;if(gg.de)t.de=gg.de;else delete t.de;if(ca)t.ca=ca;else delete t.ca;if(fu)t.u={...fu,id:(t.u&&t.u.id)||'fe_'+uid()};else delete t.u;f.feats.sort((a,b)=>(+a.nv||0)-(+b.nv||0))})}
-  if(e.tipo==='item'){const f=F(),x=f.itens[e.i];if(e.hb){const h=HB[x.k.slice(3)];h.r=txt;h.updatedAt=Date.now();persistHB();injectHB();if(typeof pushHB==='function')pushHB(h.id)}else x.obs=txt;if(n)x.n=n;
-   if(ix){const old=itFx(x)||{},tinha=!!itFx(x),keep={};for(const q in old)if(!['ca','sv','chk','atkMag','cd','set','mcl','res','imu'].includes(q))keep[q]=old[q];const fx=Object.keys({...keep,...(ix.fx||{})}).length?{...keep,...(ix.fx||{})}:null,mx=ix.mx;x.kg=ix.kg;x.sintReq=ix.sr;if(!x.sintReq)x.sint=false;x.fx=fx;{const tp=itPw(x).length;if(ix.pw.length||tp||x.pw)x.pw=ix.pw;if(ix.pw.length&&!tp)x.eq=true}if(fx&&!tinha)x.eq=true;if(mx!==(+x.max||0)){x.max=mx;x.cg=Math.min(+x.cg||0,mx)||mx}}save(f);renderFicha()}},
- async salvanick(){const n=$('#ac-nick').value.trim().slice(0,30),msg=$('#ac-mn');msg.textContent='Salvando…';try{const r=await SB.auth.updateUser({data:{nick:n}});if(r.error)throw r.error;SBuser=(r.data&&r.data.user)||{...SBuser,user_metadata:{...(SBuser.user_metadata||{}),nick:n}};contaPinta();{const h=$('#v-conta .ctopo h1');if(h)h.textContent=n||'Sua conta'};msg.textContent='Apelido salvo.'}catch(e){msg.textContent='Não foi possível salvar. Detalhe: '+(e.message||e)}},
- async salvasenha(){const a=$('#ac-s1').value,b2=$('#ac-s2').value,msg=$('#ac-msg');if(a.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return}if(a!==b2){msg.textContent='As duas senhas não são iguais.';return}msg.textContent='Trocando…';try{const r=await SB.auth.updateUser({password:a});if(r.error)throw r.error;$('#ac-s1').value='';$('#ac-s2').value='';msg.textContent='Senha trocada. Use a nova senha da próxima vez que entrar.'}catch(e){msg.textContent=(/same|different/i.test(e.message||'')?'A nova senha precisa ser diferente da atual.':'Não foi possível trocar. Detalhe: '+(e.message||e))}},
- compart(b){upd(f=>{f.compartilhada=!!b.checked;if(f.compartilhada)f.donoNick=nickDe(SBuser)||(SBuser&&SBuser.email?SBuser.email.split('@')[0]:'')})},
- compcopia(){const i=$('#comp-l');try{navigator.clipboard.writeText(i.value).then(()=>show({label:'Link copiado',total:'✓',det:'Mande para seus amigos.'}),()=>{i.select();document.execCommand('copy');show({label:'Link copiado',total:'✓',det:'Mande para seus amigos.'})})}catch(e){i.select();document.execCommand('copy')}},
- fhvolta(b){fhVolta(b.dataset.v)},
- munlig(b){const f=F(),i=+b.dataset.v;if(f&&f.armas[i])modal(munModalHTML(f,i))},
- munok(b){const i=+b.dataset.v,v=$('#mu-s').value,n=$('#mu-n').value.trim()||'Munição',q=Math.max(0,Math.min(9999,Math.floor(+$('#mu-q').value||0)));closeModal();upd(f=>{const w=f.armas[i];if(!w)return;if(v==='nao'){w.mun='';return}let x;if(v==='novo'){x={k:'',n,q,kg:0,eq:false,sint:false,max:0,cg:0};f.itens.push(x);x.mid=uid();x.unp=1}else{x=f.itens[+v.slice(1)];if(!x)return;munPrepara(x)}w.mun=x.mid})},
- munq(b){upd(f=>{const x=(f.itens||[]).find(y=>y.mid===b.dataset.v);if(x){x.q=Math.max(0,(+x.q||0)+(+b.dataset.k));}})},
- munrec(b){let r=0,nm='';upd(f=>{const x=(f.itens||[]).find(y=>y.mid===b.dataset.v);if(x){r=Math.floor((+x.mg||0)/2);nm=x.n;x.q=(+x.q||0)+r;x.mg=0}});if(r)show({label:nm,total:'+'+r,det:'Metade do que foi disparado, recuperada.'})},
- munsem(){closeModal();const g=CB.munGo;CB.munGo=null;CB.semMun=true;try{if(g)g()}finally{CB.semMun=false}},
- naoletal(b){const p=MP.dnPend;if(!p)return;p.nl=p.nl?0:1;b.setAttribute('aria-pressed',!!p.nl);b.textContent=(p.nl?'✓ ':'')+'Não letal';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('show'),12000)},
- ignres(b){const p=MP.dnPend;if(!p)return;p.ig=p.ig?'':'*';b.setAttribute('aria-pressed',!!p.ig);b.textContent=(p.ig?'✓ ':'')+'Ignorar resistência';clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('show'),12000)},
- aplicadano(b){const p=MP.dnPend;if(!p)return;p.foi=p.foi||[];const ids=(b.dataset.v==='todos'?p.alvos:[b.dataset.v]).filter(id=>!p.foi.includes(id)),k=+b.dataset.k||1;p.foi.push(...ids);if(p.alvos.every(id=>p.foi.includes(id)))p.ok=1;setTimeout(iniRender,0);ids.forEach(id=>danoAplica(id,Math.floor(((p.vs||{})[id]??p.v)*k),igPoe((p.tps||{})[id]??p.tipo,p.ig),p.de,!!p.cura,false,p.cr===true||(Array.isArray(p.cr)&&p.cr.includes(id)),p.nl?{...((p.atq||{})[id]||{}),nl:1}:(p.atq||{})[id]||null));if(p.cura&&+p.nv>=1)vinculoVital(ids,p,k);if(p.cura&&p.cv&&!p.cvOk){const eu=tokDaFicha();if(eu&&ids.some(id=>id!==eu.id)){p.cvOk=1;danoAplica(eu.id,p.cv,'','Curandeiro Abençoado',true);sesAvisoTxt('✨ Curandeiro Abençoado: você recupera '+p.cv+' PV.')}}b.disabled=true;b.textContent='✓ aplicado'},
- trtog(b){upd(f=>{f.treinoX=f.treinoX||{};const k=b.dataset.v;f.treinoX[k]=!f.treinoX[k]})},
- trarmadd(){const n=$('#tr-arma').value;if(!n)return;upd(f=>{f.treinoX=f.treinoX||{};f.treinoX.armas=[...new Set([...(f.treinoX.armas||[]),n])]})},
- trarmrm(b){upd(f=>{f.treinoX=f.treinoX||{};f.treinoX.armas=(f.treinoX.armas||[]).filter(x=>x!==b.dataset.v)})},
- tema(b){upd(f=>{f.tema=f.tema||{};const k=b.dataset.k,v=b.dataset.v;if(v)f.tema[k]=v;else delete f.tema[k]})},
- iefecha(){if(hbe&&hbe.tipo==='eq')EQR=null;else IER=null;hbe=null;closeModal()},
- ietipo(b){hbe.tp=b.dataset.v;ieRe()},
- ierar(b){hbe.rar=b.dataset.v;ieRe()},
- iemag(b){const v=+b.dataset.v;hbe[b.dataset.k]=v;if(b.dataset.k==='bt'){hbe.bd=v;hbe._sep=false}ieRe()},
- iesep(){hbe._sep=true;ieRe('#ie-bt')},
- iemais(b){const i=$('#ie-'+b.dataset.k),v=Math.max(+i.min,Math.min(+i.max,(+i.value||0)+ +b.dataset.d));i.value=v;hbe[b.dataset.k]=v;iePrev()},
- iebadd(b){const k=b.dataset.k,h=hbe;IEB.add(k);if(k==='setA'){h.setA=h.setA||'for';h.setV=+h.setV||19}else if(k!=='dres'&&k!=='dimu')h[k]=+h[k]||1;ieRe('#ie-'+k)},
- iebrm(b){const k=b.dataset.k;IEB.delete(k);hbe[k]=k==='dres'||k==='dimu'||k==='setA'?'':0;ieRe(`[data-a=iebadd][data-k=${k}]`)},
- iesalva(){const naF=hbe._f&&!HB[hbe.id],o=ieFecha();if(!o)return;HB[o.id]=o;persistHB();injectHB();if(typeof pushHB==='function')pushHB(o.id);IER=null;hbe=null;closeModal();
-  if(!naF){if(view==='oficina')renderOficina();return}const eqT=!!o.sub;
-  upd(f=>{if(eqT){migDef(f);eqDeHB(f,HB[o.id]);return}addItem(f,'hb_'+o.id);{const it=f.itens[f.itens.length-1];if(it&&o.sint&&nSint(f)<3){it.sint=true;it.eq=true}else if(it&&!o.sint&&(o.pw.length||(TL.I['hb_'+o.id]||{}).fx))it.eq=true}});
-  show({label:esc(o.nome),total:'✦',det:'Item criado e adicionado ao inventário'+(o.sub==='arma'?' (arma ativa em Combate)':o.sub==='armadura'?' (armadura vestida)':o.sub==='escudo'?' (escudo empunhado)':'')})},
- invgedit(b){const f=F(),g=f.invGrupos.find(x=>x.id===b.dataset.v);if(g)invgModal(f,g)},
- invgok(b){const n=$('#ig-n').value.trim().slice(0,40);if(!n){$('#ig-n').focus();return}const pai=$('#ig-p').value,tipos=[...document.querySelectorAll('.igt:checked')].map(x=>x.value),gid=b.dataset.g,mv=b.dataset.m;closeModal();
-  upd(f=>{migInvG(f);let g=gid&&f.invGrupos.find(x=>x.id===gid);if(g){g.n=n;g.pai=gDesc(f,g.id).has(pai)?g.pai:pai;g.tipos=tipos}else{g={id:uid(),n,pai,tipos};f.invGrupos.push(g)}
-   if(mv){const [k,ix]=mv.split(':'),arr=k==='w'?f.armas:k==='d'?f.defesa:f.itens,o=arr[+ix];if(o)o.grupo=g.id}})},
- invgrm(b){const id=b.dataset.v;upd(f=>{const g=f.invGrupos.find(x=>x.id===id);if(!g)return;f.invGrupos.forEach(x=>{if(x.pai===id)x.pai=g.pai||''});f.invGrupos=f.invGrupos.filter(x=>x.id!==id);[...f.itens,...f.armas,...f.defesa].forEach(x=>{if(x.grupo===id)delete x.grupo})})}
+Object.assign(act, {
+  dado(b) {
+    const v = b.dataset.v;
+    if (v === '20') rollD20('d20', 0);
+    else rollFree(/d/.test(v) ? v : 'd' + v, /d/.test(v) ? v : '1d' + v);
+  },
+  dano() {
+    const p = pendingDmg;
+    if (!p) return;
+    if (p.espera && ACW.has(p.espera)) {
+      ACW.get(p.espera).p = p;
+      sesAvisoTxt('⏳ O alvo pode reagir. O dano sai assim que ele responder.');
+      iniRender();
+      return;
+    }
+    if (p.sit && p.sit.length && !p.sitOk) {
+      CB.pend = p;
+      sitAbre(p);
+      return;
+    }
+    if (!p.kind) CB.pend = null;
+    if (p.gasta || p.off) {
+      gastaDX(p.gasta);
+      offDX(p.off);
+      p.gasta = p.off = null;
+    }
+    if (p.kind === 'heal') {
+      upd(f => {
+        f.pv.atual = Math.min(calc(f).pv, f.pv.atual + p.v);
+        if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
+      });
+      pendingDmg = null;
+      $('#toast').classList.remove('show');
+      return;
+    }
+    if (p.kind === 'conc') {
+      rollConc(p.dc);
+      return;
+    }
+    if (p.kind === 'sconc') {
+      pendingDmg = null;
+      sconcRola(p.dc);
+      return;
+    }
+    efDanoMuda(p);
+    if (SES && p.alvos && p.alvos.length) {
+      try {
+        const mis = p.misto && p.misto.length,
+          PT = p.partes && p.partes.length ? p.partes : partesDe(p.expr, p.tipo),
+          rola = c => {
+            const q = rolaPartes(PT, c, p.fl);
+            if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = p.tipo || '';
+            return q;
+          },
+          r = rola(p.crit && !mis),
+          rc = mis ? rola(true) : null,
+          vs = {},
+          tps = {};
+        if (rc)
+          p.misto.forEach(id => {
+            vs[id] = rc.total;
+            tps[id] = rc.tipo;
+          });
+        {
+          const rk = rc || (p.crit ? r : null);
+          if (rk && p.atq)
+            (mis ? p.misto : p.alvos).forEach(id => {
+              if (p.atq[id]) Object.assign(p.atq[id], { vn: rk.norm, vt: rk.total });
+            });
+        }
+        MP.dnPend = { alvos: p.alvos, atq: p.atq || null, v: r.total, vs, tps, cr: mis ? p.misto : !!p.crit, tipo: r.tipo, de: p.de || sesNick() };
+        show({
+          label: p.label + (p.crit && !mis ? ' · crítico!' : ''),
+          total: r.total,
+          det:
+            r.det +
+            (rc ? '<br>Crítico em ' + p.misto.map(id => esc(nomeVisto(MP.toks.get(id)))).join(', ') + ': <b>' + rc.total + '</b> · ' + rc.det : '') +
+            (r.tipo ? ' · ' + esc(tipoTx(r.tipo)) : ''),
+          nat: r.nat,
+          critDmg: p.crit,
+          aplica: true
+        });
+      } catch (e) {
+        rollFree(p.label, p.expr, p.crit);
+      }
+      return;
+    }
+    rollFree(p.label, p.expr, p.crit);
+  },
+  fechatoast() {
+    clearTimeout(toastT);
+    $('#toast').classList.remove('show');
+  },
+  sitliga(b) {
+    const q = CB.sit && CB.sit.q[b.dataset.v];
+    if (q) {
+      q.on = !q.on;
+      sitDesenha();
+    }
+  },
+  sitesp(b) {
+    const q = CB.sit && CB.sit.q[b.dataset.v];
+    if (q) {
+      q.v = b.dataset.k;
+      sitDesenha();
+    }
+  },
+  sitman(b) {
+    const S = CB.sit,
+      q = S && S.q.manobra,
+      k = b.dataset.k;
+    if (!q) return;
+    q.mn = q.mn === k ? '' : k;
+    sitDesenha();
+  },
+  sitgol(b) {
+    const S = CB.sit,
+      o = S && S.p.sit.find(x => x.id === 'furtivo'),
+      q = S && S.q.furtivo,
+      k = b.dataset.k;
+    if (!q) return;
+    if (q.g.includes(k)) q.g = q.g.filter(x => x !== k);
+    else q.g = o.gmax === 1 ? [k] : [...q.g, k];
+    sitDesenha();
+  },
+  sitvai(b) {
+    const S = CB.sit;
+    if (!S) return;
+    closeModal();
+    CB.pend = null;
+    if (b.dataset.v === '0') Object.values(S.q).forEach(q => (q.on = false));
+    sitAplica(S.p, S.q);
+    iniRender();
+  },
+  siterro(b) {
+    const E_ = CB.sitE,
+      x = E_ && E_.L.find(y => y.d.id === b.dataset.v);
+    if (!x) return;
+    CB.sitE = null;
+    closeModal();
+    gastaDX([{ res: x.d.gastaAtk }]);
+    let v = x.d.hit || 0;
+    if (x.d.hitD) v += rollExpr(x.d.hitD).total;
+    E_.refaz(v, x.d.n + ' ' + sg(v));
+  },
+  dxtog(b) {
+    if (b.dataset.v === 'marca' && SES) {
+      const f1 = F(),
+        al = [...MP.alvos];
+      if (f1 && !(f1.dmgX || {}).marca)
+        upd(g => {
+          g.marcaAlvo = al.length === 1 ? al[0] : null;
+        });
+      if (al.length === 1) sesAvisoTxt('🎯 Marca do Caçador em ' + nomeVisto(MP.toks.get(al[0])) + ': o dado extra só entra contra ele.');
+    }
+    const f0 = F(),
+      c0 = calc(f0),
+      id = b.dataset.v,
+      o = DMGX(f0, c0).find(d => d.id === id);
+    if (o && o.liga && !dxOn(f0, o)) {
+      const R_ = allRes(f0, c0).find(x => x.id === o.liga),
+        livre = R_ ? R_.max - (+(f0.res || {})[o.liga] || 0) : 0;
+      if (livre <= 0) {
+        show({ label: o.n, total: '✕', det: 'Sem usos de ' + (R_ ? R_.n : 'recurso') + ' sobrando. Eles voltam no descanso.' });
+        return;
+      }
+      upd(f => {
+        f.dmgX = f.dmgX || {};
+        f.dmgX[id] = true;
+        f.res = f.res || {};
+        f.res[o.liga] = (+f.res[o.liga] || 0) + 1;
+      });
+      show({ label: o.n, total: '✓', det: 'Ligado. Gastou 1 ' + R_.n + ' (' + (livre - 1) + ' sobrando). Desligue quando o efeito acabar.' });
+      return;
+    }
+    upd(f => {
+      f.dmgX = f.dmgX || {};
+      f.dmgX[id] = o ? !dxOn(f, o) : !f.dmgX[id];
+    });
+  },
+  dxslot(b) {
+    upd(f => {
+      f.dmgX = f.dmgX || {};
+      const v = b.dataset.v;
+      f.dmgX.smite = String(f.dmgX.smite) === v ? false : v;
+    });
+  },
+  dxrm(b) {
+    upd(f => {
+      f.dmgCustom = (f.dmgCustom || []).filter(d => d.id !== b.dataset.v);
+      if (f.dmgX) delete f.dmgX[b.dataset.v];
+    });
+  },
+  dxnovo() {
+    modal(
+      `<h2>Dano extra personalizado</h2><p class="mute" style="font-size:13px">Para habilidades de homebrew, itens ou magias que somam dano aos ataques com arma.</p><label for="dx-n">Nome</label><input id="dx-n" placeholder="Ex.: Lâmina Flamejante"><label for="dx-e">Dano a somar</label><input id="dx-e" placeholder="Ex.: 1d6 ou 2d8+2"><label for="dx-s">Vale para</label><select id="dx-s"><option value="">Todas as armas</option><option value="corpo">Só corpo a corpo</option><option value="dist">Só à distância</option></select><label for="dx-q">Observação (opcional)</label><input id="dx-q" placeholder="Ex.: 1×/turno, fogo"><div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="dxsalva">Adicionar</button></div>`
+    );
+  },
+  rmarma(b) {
+    upd(f => f.armas.splice(+b.dataset.v, 1));
+  },
+  eqset(b) {
+    hbe[b.dataset.k] = b.dataset.v;
+    if (b.dataset.k === 'cat') {
+      const e = b.dataset.v === 'e',
+        P = { l: 11, m: 14, p: 16, e: 2 },
+        c = +hbe.cab || 0;
+      if (Object.values(P).includes(c) || e !== c < 10) hbe.cab = P[b.dataset.v];
+      hbe.tp = e ? 'escudo' : 'armadura';
+    }
+    ieRe();
+  },
+  eqprop(b) {
+    const k = b.dataset.v,
+      L = hbe.props,
+      i = L.indexOf(k);
+    i < 0 ? L.push(k) : L.splice(i, 1);
+    b.classList.toggle('on', i < 0);
+    b.setAttribute('aria-pressed', i < 0);
+    iePrev();
+  },
+  eqsalva() {
+    if (!eqVale()) return;
+    const h = hbe,
+      fim = () => {
+        hbe = null;
+        closeModal();
+      };
+    if (h.modo === 'hb') {
+      const o = {
+        ...(HB[h.id] ? clone(HB[h.id]) : {}),
+        id: h.id,
+        nome: h.nome.trim(),
+        kg: Math.max(0, +h.kg || 0),
+        r: String(h.r || '').trim(),
+        updatedAt: Date.now()
+      };
+      if (h.tp === 'arma')
+        Object.assign(o, {
+          tipo: 'arma',
+          base: h.base,
+          dado: String(h.dado).trim(),
+          tipo2: eqTd(h),
+          flag: h.flag,
+          props: h.props.slice(),
+          bonus: +h.bt || 0,
+          bdano: +h.bd || 0,
+          sintReq: !!h.sint
+        });
+      else Object.assign(o, { tipo: 'armd', cat: h.cat, ca: +h.cab || 0 });
+      HB[o.id] = o;
+      persistHB();
+      pushHB(o.id);
+      injectHB();
+      fim();
+      if (view === 'oficina') renderOficina();
+      return;
+    }
+    const f0 = F(),
+      old = h.modo === 'edit' ? eqIdx(f0) : null;
+    if (h.modo === 'edit' && !old) return fim();
+    if (h.tp === 'arma') {
+      const o = eqMonta(h, old),
+        wi = h.i;
+      EQR = null;
+      fim();
+      upd(f => {
+        if (old) {
+          const a = f.armas[wi];
+          Object.assign(a, o);
+          if (!a.sintReq) a.sint = false;
+        } else f.armas.push({ ...o, ativa: true, sint: false });
+      });
+      const f = F(),
+        k = old ? wi : f.armas.length - 1,
+        w = f.armas[k];
+      if (w && usaMun(w) && w.mun === undefined) modal(munModalHTML(f, k));
+      return;
+    }
+    const o = {
+        n: String(h.nome || '').trim() || old.n,
+        bonus: +h.ca || 0,
+        kg: Math.max(0, +h.kg || 0),
+        sintReq: !!h.sint,
+        fx: eqFx(h, old.fx),
+        pw: h.pw,
+        obs: h.r || ''
+      },
+      i = h.i;
+    if (old.t === 'armadura') {
+      o.k = h.ab;
+      if (o.n === old.n && ARM[old.k] && old.n === ARM[old.k][0] && h.ab !== old.k) {
+        o.n = ARM[h.ab][0];
+        if (o.kg === (ARMKG[old.k] || 0)) o.kg = ARMKG[h.ab] || 0;
+      }
+    } else o.base = Math.max(0, +h.eb || 0);
+    fim();
+    upd(f => {
+      const x = f.defesa[i];
+      Object.assign(x, o);
+      if (!x.sintReq) x.sint = false;
+      syncDef(f);
+    });
+  },
+  novafeat(b) {
+    edtModal('feat', -1, b.dataset.v || '');
+  },
+  rmfeat(b) {
+    const n = (F().feats[+b.dataset.v] || {}).n;
+    upd(f => {
+      f.feRem = f.feRem || [];
+      f.feRem.push(...f.feats.splice(+b.dataset.v, 1));
+    });
+    feAvisaRem(n);
+  },
+  feapaga(b) {
+    upd(f => {
+      (f.feRem || []).splice(+b.dataset.v, 1);
+    });
+  },
+  feacervo(b) {
+    const g = $('#ed-g');
+    feAcervoModal(g ? g.value : b.dataset.v || '');
+  },
+  feusa(b) {
+    const x = FAC.L[+b.dataset.v],
+      g = FAC.g;
+    edtModal('feat', -1, g, { n: x.n, t: x.t, ...(/^[cs]:/.test(g) ? {} : { nv: '' }), ...(g ? {} : { de: x.o }) });
+  },
+  resrem() {
+    const e = edt;
+    closeModal();
+    upd(f => {
+      f.rsx = f.rsx || {};
+      f.rsx[e.id] = { ...(f.rsx[e.id] || {}), off: e.o.n };
+    });
+  },
+  hbdel() {
+    const h = HB[hbe.id];
+    h.deleted = true;
+    h.updatedAt = Date.now();
+    persistHB();
+    pushHB(h.id);
+    injectHB();
+    closeModal();
+    hbe = null;
+    renderOficina();
+  },
+  pfset(b) {
+    const { k, v } = b.dataset;
+    if (k === 'texto' || k === 'tam') {
+      if (v) PF[k] = v;
+      else delete PF[k];
+    } else {
+      PF.tema = { ...(PF.tema || {}) };
+      if (v) PF.tema[k] = v;
+      else delete PF.tema[k];
+    }
+    PFsalva();
+    renderConta();
+  },
+  pftema(b) {
+    const t = TEMAS[+b.dataset.v][1],
+      f = (PF.tema || {}).fonte;
+    PF.tema = { ...t, ...(f ? { fonte: f } : {}) };
+    PFsalva();
+    renderConta();
+  },
+  pftog(b) {
+    const k = b.dataset.k,
+      l = b.getAttribute('aria-pressed') !== 'true';
+    PF.ef = { ...(PF.ef || {}), [k]: l };
+    PFsalva();
+    renderConta();
+  },
+  pfreset() {
+    delete PF.tema;
+    delete PF.texto;
+    delete PF.tam;
+    PFsalva();
+    renderConta();
+  },
+  pffotorm() {
+    delete PF.foto;
+    PFsalva();
+    renderConta();
+  },
+  lgmodo(b) {
+    lgModo = b.dataset.v;
+    loginTela();
+  },
+  semconta() {
+    try {
+      localStorage.setItem('forja.semconta', '1');
+    } catch (e) {}
+    fecharLogin();
+    show({ label: 'Sem conta', total: '✓', det: 'Suas fichas ficam salvas neste navegador. Use o botão Entrar no topo quando quiser criar uma conta.' });
+  },
+  entrarconta() {
+    authSupa(false);
+  },
+  criarconta() {
+    authSupa(true);
+  },
+  sairconta() {
+    sairSupa();
+  },
+  biusa() {
+    const t = tokDaFicha(),
+      e = t && efsDe(t).find(x => x.bi);
+    if (!e || !INSP_ULT) return;
+    const r = rollExpr('1' + e.bi),
+      U = INSP_ULT;
+    INSP_ULT = null;
+    efTira(t.id, [e.id]);
+    const O = { label: U.l + ' + Inspiração de Bardo', total: U.t + r.total, det: esc('Era ' + U.t + '; somou ' + r.total + ' (' + e.bi + ').') };
+    show({ ...O, mudo: true });
+    sesPublica(O);
+  },
+  defuso(b) {
+    upd(f => {
+      const x = f.defesa[+b.dataset.v];
+      if (!x) return;
+      const key = x.t === 'armadura' ? 'defArm' : 'defEsc';
+      f[key] = f[key] === x.id ? '' : x.id;
+      syncDef(f);
+    });
+  },
+  defrm(b) {
+    upd(f => {
+      const x = f.defesa.splice(+b.dataset.v, 1)[0];
+      if (x && x.id === f.defArm) f.defArm = '';
+      if (x && x.id === f.defEsc) f.defEsc = '';
+      syncDef(f);
+    });
+  },
+  defedit(b) {
+    const f = F(),
+      x = f.defesa[+b.dataset.v];
+    if (x) eqAbre(eqDef(x, +b.dataset.v));
+  },
+  armativa(b) {
+    upd(f => {
+      const a = f.armas[+b.dataset.v];
+      if (a) a.ativa = a.ativa === false;
+    });
+  },
+  armedit(b) {
+    const f = F(),
+      i = +b.dataset.v,
+      w = f.armas[i];
+    if (w) eqAbre(eqArma(w, 'edit', i));
+  },
+  eqsint(b) {
+    const f = F(),
+      arr = b.dataset.t === 'w' ? f.armas : f.defesa,
+      x = arr[+b.dataset.v];
+    if (!x) return;
+    if (!x.sint && nSint(f) >= 3) {
+      show({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
+      return;
+    }
+    upd(f => {
+      const y = (b.dataset.t === 'w' ? f.armas : f.defesa)[+b.dataset.v];
+      y.sint = !y.sint;
+    });
+  },
+  iteq(b) {
+    upd(f => {
+      const x = f.itens[+b.dataset.v];
+      const old = calc(f).pv;
+      x.eq = !x.eq;
+      const nw = calc(f).pv;
+      if (nw > old) f.pv.atual += nw - old;
+    });
+  },
+  itsint(b) {
+    const f = F(),
+      x = f.itens[+b.dataset.v];
+    if (!x.sint && nSint(f) >= 3) {
+      show({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
+      return;
+    }
+    upd(f => {
+      const old = calc(f).pv;
+      x.sint = !x.sint;
+      if (x.sint) x.eq = true;
+      const nw = calc(f).pv;
+      if (nw > old) f.pv.atual += nw - old;
+    });
+  },
+  italq(b) {
+    const f = F(),
+      i = +b.dataset.v,
+      x = f.itens[i],
+      d = TL.I[x.k];
+    upd(f => {
+      x.q = (+x.q || 1) - 1;
+      if (x.q <= 0) f.itens.splice(i, 1);
+    });
+    const cd = d.cd ? ` · salvaguarda de ${AN[SVN[d.cd.split(' ')[0]]]} CD ${d.cd.split(' ')[1]}` : '';
+    if (d.dano) {
+      const r = rollExpr(d.dano);
+      show({ label: x.n + cd, total: r.total, det: r.det + (d.cd ? ` · metade: ${Math.floor(r.total / 2)}` : '') });
+    } else show({ label: x.n, total: d.cd ? 'CD ' + d.cd.split(' ')[1] : '✦', det: esc(d.r) });
+  },
+  itusar(b) {
+    const f = F(),
+      i = +b.dataset.v,
+      x = f.itens[i],
+      d = TL.I[x.k];
+    const r = rollExpr(d.uso);
+    upd(f => {
+      f.pv.atual = Math.min(calc(f).pv, f.pv.atual + r.total);
+      if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
+      x.q = (+x.q || 1) - 1;
+      if (x.q <= 0) f.itens.splice(i, 1);
+    });
+    show({ label: x.n, total: '+' + r.total, det: r.det + ' · PV aplicados' });
+  },
+  itq(b) {
+    upd(f => {
+      const i = +b.dataset.v,
+        x = f.itens[i];
+      x.q = Math.max(0, (x.q === undefined || x.q === '' ? 1 : +x.q || 0) + +b.dataset.d);
+      if (x.q === 0 && !(f.armas || []).some(w => w.mun && w.mun === x.mid)) f.itens.splice(i, 1);
+    });
+  },
+  ipslot(b) {
+    closeModal();
+    pwUsa(b.dataset.v, b.dataset.k);
+  },
+  pwadd() {
+    PWL.push({ id: uid(), n: '', ac: 'ac', ef: '', v: '', nv: 0, max: 1, rest: 'longo' });
+    pwRe();
+    const L = document.querySelectorAll('[data-pw$=".n"]');
+    if (L.length) L[L.length - 1].focus();
+  },
+  pwrm(b) {
+    PWL.splice(+b.dataset.v, 1);
+    pwRe();
+  },
+  itcg(b) {
+    upd(f => {
+      const x = f.itens[+b.dataset.v];
+      x.cg = Math.max(0, Math.min(x.max, (+x.cg || 0) + +b.dataset.d));
+    });
+  },
+  itrm(b) {
+    upd(f => {
+      const old = calc(f).pv;
+      f.itens.splice(+b.dataset.v, 1);
+      if (f.pv.atual > calc(f).pv) f.pv.atual = calc(f).pv;
+    });
+  },
+  gnovo() {
+    upd(f => {
+      f.grupos = f.grupos || [];
+      f.grupos.push({ id: uid(), n: 'Novo grupo', notas: [{ id: uid(), t: '', x: '' }] });
+    });
+    setTimeout(() => {
+      const l = document.querySelectorAll('[data-gn]');
+      const i = l[l.length - 1];
+      if (i) {
+        i.focus();
+        i.select();
+      }
+    }, 50);
+  },
+  gtoggle(b) {
+    const k = b.dataset.v;
+    gruposFechados.has(k) ? gruposFechados.delete(k) : gruposFechados.add(k);
+    renderFicha();
+  },
+  gdel(b) {
+    const f = F(),
+      g = f.grupos[+b.dataset.v];
+    if (!g) return;
+    if (g.notas.some(n => n.t || n.x) && b.dataset.ok !== '1') {
+      b.dataset.ok = '1';
+      b.textContent = 'Apagar?';
+      b.style.width = 'auto';
+      b.style.padding = '0 8px';
+      setTimeout(() => {
+        if (b.isConnected) {
+          b.dataset.ok = '';
+          b.textContent = '×';
+          b.style.width = '';
+          b.style.padding = '';
+        }
+      }, 3000);
+      return;
+    }
+    upd(f => f.grupos.splice(+b.dataset.v, 1));
+  },
+  nimgver(b) {
+    const n = F().grupos[+b.dataset.g].notas[+b.dataset.i],
+      u = n && n.im && n.im[+b.dataset.k];
+    if (!u) return;
+    modal(
+      `<h3>${esc(n.t || 'Anotação')}</h3><img src="${okImg(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)"><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+    );
+  },
+  nimgrm(b) {
+    upd(f => {
+      const n = f.grupos[+b.dataset.g].notas[+b.dataset.i];
+      if (n && n.im) n.im.splice(+b.dataset.k, 1);
+    });
+  },
+  nnova(b) {
+    upd(f => f.grupos[+b.dataset.v].notas.push({ id: uid(), t: '', x: '' }));
+  },
+  ndel(b) {
+    const f = F(),
+      n = f.grupos[+b.dataset.g].notas[+b.dataset.v];
+    if ((n.t || n.x) && b.dataset.ok !== '1') {
+      b.dataset.ok = '1';
+      b.textContent = 'Apagar?';
+      b.style.width = 'auto';
+      b.style.padding = '0 8px';
+      setTimeout(() => {
+        if (b.isConnected) {
+          b.dataset.ok = '';
+          b.textContent = '×';
+          b.style.width = '';
+          b.style.padding = '';
+        }
+      }, 3000);
+      return;
+    }
+    upd(f => f.grupos[+b.dataset.g].notas.splice(+b.dataset.v, 1));
+  },
+  edesconde() {
+    const e = edt;
+    closeModal();
+    act.ferem({ dataset: { k: e.k, n: feDe(F(), e.k).n || e.nome } });
+  },
+  resrest() {
+    const e = edt;
+    closeModal();
+    upd(f => {
+      if (f.rsx) delete f.rsx[e.id];
+    });
+  },
+  ressalva() {
+    const e = edt,
+      n = $('#ed-n').value.trim(),
+      u = usoLe();
+    if (!u) return;
+    closeModal();
+    upd(f => {
+      if (e.prop) {
+        for (const k in f.fe || {})
+          if (f.fe[k].u && f.fe[k].u.id === e.id) {
+            f.fe[k].u = { ...u, id: e.id };
+            if (n) f.fe[k].n = n;
+          }
+        (f.feats || []).forEach(t => {
+          if (t.u && t.u.id === e.id) {
+            t.u = { ...u, id: e.id };
+            if (n) t.n = n;
+          }
+        });
+      } else rsxGrava(f, e.o, n || e.o.n, u);
+    });
+  },
+  edrestaura() {
+    const e = edt;
+    closeModal();
+    upd(f => {
+      if (e.tipo === 'txt') {
+        if (f.txt) delete f.txt[e.k];
+        if (f.fe) delete f.fe[e.k];
+        const p = e.B && e.B.find(r => semAc(r.n) === semAc(e.nome));
+        if (p && f.rsx) delete f.rsx[p.id];
+      } else delete f.tl[e.i].rx;
+    });
+  },
+  edsalva() {
+    if (edt && edt.tipo === 'txt') {
+      const e = edt,
+        n = $('#ed-n').value.trim(),
+        txt = $('#ed-t').value,
+        v = $('#ed-us').value,
+        u = v === 'nao' ? {} : usoLe();
+      if (!u) return;
+      closeModal();
+      upd(f => {
+        f.txt = f.txt || {};
+        if (txt === e.orig) delete f.txt[e.k];
+        else f.txt[e.k] = txt;
+        f.fe = f.fe || {};
+        const x = {},
+          ant = f.fe[e.k] || {};
+        if (n && n !== e.nome) x.n = n;
+        const pad = e.B.find(r => semAc(r.n) === semAc(e.nome));
+        if (v === 'novo') x.u = { ...u, id: (ant.u && ant.u.id) || 'fe_' + uid() };
+        else if (v === 'nao') {
+          if (pad) x.rid = '';
+        } else {
+          const r = e.B.find(z => 'r:' + z.id === v);
+          if (r) {
+            if (!pad || pad.id !== r.id) x.rid = r.id;
+            const mesmo = pad && pad.id === r.id;
+            rsxGrava(f, r, mesmo ? ((n || e.nome) === e.nome ? r.n : n) : ((f.rsx || {})[r.id] || {}).n || r.n, u);
+          }
+        }
+        if (Object.keys(x).length) f.fe[e.k] = x;
+        else delete f.fe[e.k];
+      });
+      return;
+    }
+    let fu, gg;
+    if (edt && edt.tipo === 'feat') {
+      if (!$('#ed-n').value.trim()) {
+        $('#ed-n').style.borderColor = 'var(--acc)';
+        $('#ed-n').focus();
+        return;
+      }
+      gg = { g: $('#ed-g').value, de: $('#ed-g').value ? '' : $('#ed-o').value.trim() };
+      fu = $('#ed-fu').checked ? usoLe() : undefined;
+      if (fu === null) return;
+    }
+    const cafx = $('#ed-ca') ? $('#ed-ca').value : 0;
+    const ix = $('#ed-kg')
+      ? { kg: Math.max(0, +$('#ed-kg').value || 0), mx: Math.max(0, +$('#ed-cg').value || 0), sr: $('#ed-sr').checked, fx: fxLer('itx', null), pw: pwLe() }
+      : null;
+    if (ix && !ix.pw) return;
+    const e = edt,
+      txt = $('#ed-t').value,
+      n = $('#ed-n') ? $('#ed-n').value.trim() : '',
+      lv = $('#ed-l') ? $('#ed-l').value : '';
+    closeModal();
+    if (e.tipo === 'tal') {
+      const f = F(),
+        t = f.tl[e.i];
+      if (e.hb) {
+        const h = HB[t.k.slice(3)];
+        if (n) h.nome = n;
+        h.r = txt;
+        h.updatedAt = Date.now();
+        persistHB();
+        injectHB();
+        if (typeof pushHB === 'function') pushHB(h.id);
+        if (n) t.n = n;
+        delete t.rx;
+        save(f);
+        renderFicha();
+      } else
+        upd(f => {
+          const tt = f.tl[e.i];
+          if (txt === e.orig) delete tt.rx;
+          else tt.rx = txt;
+        });
+    }
+    if (e.tipo === 'txt')
+      upd(f => {
+        f.txt = f.txt || {};
+        if (txt === e.orig) delete f.txt[e.k];
+        else f.txt[e.k] = txt;
+      });
+    if (e.tipo === 'feat') {
+      const ca = +(cafx || 0);
+      upd(f => {
+        const t = e.i < 0 ? {} : f.feats[e.i];
+        if (e.i < 0) f.feats.push(t);
+        if (n) t.n = n;
+        t.t = txt;
+        t.nv = +lv || '';
+        if (gg.g) t.g = gg.g;
+        else delete t.g;
+        if (gg.de) t.de = gg.de;
+        else delete t.de;
+        if (ca) t.ca = ca;
+        else delete t.ca;
+        if (fu) t.u = { ...fu, id: (t.u && t.u.id) || 'fe_' + uid() };
+        else delete t.u;
+        f.feats.sort((a, b) => (+a.nv || 0) - (+b.nv || 0));
+      });
+    }
+    if (e.tipo === 'item') {
+      const f = F(),
+        x = f.itens[e.i];
+      if (e.hb) {
+        const h = HB[x.k.slice(3)];
+        h.r = txt;
+        h.updatedAt = Date.now();
+        persistHB();
+        injectHB();
+        if (typeof pushHB === 'function') pushHB(h.id);
+      } else x.obs = txt;
+      if (n) x.n = n;
+      if (ix) {
+        const old = itFx(x) || {},
+          tinha = !!itFx(x),
+          keep = {};
+        for (const q in old) if (!['ca', 'sv', 'chk', 'atkMag', 'cd', 'set', 'mcl', 'res', 'imu'].includes(q)) keep[q] = old[q];
+        const fx = Object.keys({ ...keep, ...(ix.fx || {}) }).length ? { ...keep, ...(ix.fx || {}) } : null,
+          mx = ix.mx;
+        x.kg = ix.kg;
+        x.sintReq = ix.sr;
+        if (!x.sintReq) x.sint = false;
+        x.fx = fx;
+        {
+          const tp = itPw(x).length;
+          if (ix.pw.length || tp || x.pw) x.pw = ix.pw;
+          if (ix.pw.length && !tp) x.eq = true;
+        }
+        if (fx && !tinha) x.eq = true;
+        if (mx !== (+x.max || 0)) {
+          x.max = mx;
+          x.cg = Math.min(+x.cg || 0, mx) || mx;
+        }
+      }
+      save(f);
+      renderFicha();
+    }
+  },
+  async salvanick() {
+    const n = $('#ac-nick').value.trim().slice(0, 30),
+      msg = $('#ac-mn');
+    msg.textContent = 'Salvando…';
+    try {
+      const r = await SB.auth.updateUser({ data: { nick: n } });
+      if (r.error) throw r.error;
+      SBuser = (r.data && r.data.user) || { ...SBuser, user_metadata: { ...(SBuser.user_metadata || {}), nick: n } };
+      contaPinta();
+      {
+        const h = $('#v-conta .ctopo h1');
+        if (h) h.textContent = n || 'Sua conta';
+      }
+      msg.textContent = 'Apelido salvo.';
+    } catch (e) {
+      msg.textContent = 'Não foi possível salvar. Detalhe: ' + (e.message || e);
+    }
+  },
+  async salvasenha() {
+    const a = $('#ac-s1').value,
+      b2 = $('#ac-s2').value,
+      msg = $('#ac-msg');
+    if (a.length < 6) {
+      msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
+      return;
+    }
+    if (a !== b2) {
+      msg.textContent = 'As duas senhas não são iguais.';
+      return;
+    }
+    msg.textContent = 'Trocando…';
+    try {
+      const r = await SB.auth.updateUser({ password: a });
+      if (r.error) throw r.error;
+      $('#ac-s1').value = '';
+      $('#ac-s2').value = '';
+      msg.textContent = 'Senha trocada. Use a nova senha da próxima vez que entrar.';
+    } catch (e) {
+      msg.textContent = /same|different/i.test(e.message || '')
+        ? 'A nova senha precisa ser diferente da atual.'
+        : 'Não foi possível trocar. Detalhe: ' + (e.message || e);
+    }
+  },
+  compart(b) {
+    upd(f => {
+      f.compartilhada = !!b.checked;
+      if (f.compartilhada) f.donoNick = nickDe(SBuser) || (SBuser && SBuser.email ? SBuser.email.split('@')[0] : '');
+    });
+  },
+  compcopia() {
+    const i = $('#comp-l');
+    try {
+      navigator.clipboard.writeText(i.value).then(
+        () => show({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' }),
+        () => {
+          i.select();
+          document.execCommand('copy');
+          show({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' });
+        }
+      );
+    } catch (e) {
+      i.select();
+      document.execCommand('copy');
+    }
+  },
+  fhvolta(b) {
+    fhVolta(b.dataset.v);
+  },
+  munlig(b) {
+    const f = F(),
+      i = +b.dataset.v;
+    if (f && f.armas[i]) modal(munModalHTML(f, i));
+  },
+  munok(b) {
+    const i = +b.dataset.v,
+      v = $('#mu-s').value,
+      n = $('#mu-n').value.trim() || 'Munição',
+      q = Math.max(0, Math.min(9999, Math.floor(+$('#mu-q').value || 0)));
+    closeModal();
+    upd(f => {
+      const w = f.armas[i];
+      if (!w) return;
+      if (v === 'nao') {
+        w.mun = '';
+        return;
+      }
+      let x;
+      if (v === 'novo') {
+        x = { k: '', n, q, kg: 0, eq: false, sint: false, max: 0, cg: 0 };
+        f.itens.push(x);
+        x.mid = uid();
+        x.unp = 1;
+      } else {
+        x = f.itens[+v.slice(1)];
+        if (!x) return;
+        munPrepara(x);
+      }
+      w.mun = x.mid;
+    });
+  },
+  munq(b) {
+    upd(f => {
+      const x = (f.itens || []).find(y => y.mid === b.dataset.v);
+      if (x) {
+        x.q = Math.max(0, (+x.q || 0) + +b.dataset.k);
+      }
+    });
+  },
+  munrec(b) {
+    let r = 0,
+      nm = '';
+    upd(f => {
+      const x = (f.itens || []).find(y => y.mid === b.dataset.v);
+      if (x) {
+        r = Math.floor((+x.mg || 0) / 2);
+        nm = x.n;
+        x.q = (+x.q || 0) + r;
+        x.mg = 0;
+      }
+    });
+    if (r) show({ label: nm, total: '+' + r, det: 'Metade do que foi disparado, recuperada.' });
+  },
+  munsem() {
+    closeModal();
+    const g = CB.munGo;
+    CB.munGo = null;
+    CB.semMun = true;
+    try {
+      if (g) g();
+    } finally {
+      CB.semMun = false;
+    }
+  },
+  naoletal(b) {
+    const p = MP.dnPend;
+    if (!p) return;
+    p.nl = p.nl ? 0 : 1;
+    b.setAttribute('aria-pressed', !!p.nl);
+    b.textContent = (p.nl ? '✓ ' : '') + 'Não letal';
+    clearTimeout(toastT);
+    toastT = setTimeout(() => $('#toast').classList.remove('show'), 12000);
+  },
+  ignres(b) {
+    const p = MP.dnPend;
+    if (!p) return;
+    p.ig = p.ig ? '' : '*';
+    b.setAttribute('aria-pressed', !!p.ig);
+    b.textContent = (p.ig ? '✓ ' : '') + 'Ignorar resistência';
+    clearTimeout(toastT);
+    toastT = setTimeout(() => $('#toast').classList.remove('show'), 12000);
+  },
+  aplicadano(b) {
+    const p = MP.dnPend;
+    if (!p) return;
+    p.foi = p.foi || [];
+    const ids = (b.dataset.v === 'todos' ? p.alvos : [b.dataset.v]).filter(id => !p.foi.includes(id)),
+      k = +b.dataset.k || 1;
+    p.foi.push(...ids);
+    if (p.alvos.every(id => p.foi.includes(id))) p.ok = 1;
+    setTimeout(iniRender, 0);
+    ids.forEach(id =>
+      danoAplica(
+        id,
+        Math.floor(((p.vs || {})[id] ?? p.v) * k),
+        igPoe((p.tps || {})[id] ?? p.tipo, p.ig),
+        p.de,
+        !!p.cura,
+        false,
+        p.cr === true || (Array.isArray(p.cr) && p.cr.includes(id)),
+        p.nl ? { ...((p.atq || {})[id] || {}), nl: 1 } : (p.atq || {})[id] || null
+      )
+    );
+    if (p.cura && +p.nv >= 1) vinculoVital(ids, p, k);
+    if (p.cura && p.cv && !p.cvOk) {
+      const eu = tokDaFicha();
+      if (eu && ids.some(id => id !== eu.id)) {
+        p.cvOk = 1;
+        danoAplica(eu.id, p.cv, '', 'Curandeiro Abençoado', true);
+        sesAvisoTxt('✨ Curandeiro Abençoado: você recupera ' + p.cv + ' PV.');
+      }
+    }
+    b.disabled = true;
+    b.textContent = '✓ aplicado';
+  },
+  trtog(b) {
+    upd(f => {
+      f.treinoX = f.treinoX || {};
+      const k = b.dataset.v;
+      f.treinoX[k] = !f.treinoX[k];
+    });
+  },
+  trarmadd() {
+    const n = $('#tr-arma').value;
+    if (!n) return;
+    upd(f => {
+      f.treinoX = f.treinoX || {};
+      f.treinoX.armas = [...new Set([...(f.treinoX.armas || []), n])];
+    });
+  },
+  trarmrm(b) {
+    upd(f => {
+      f.treinoX = f.treinoX || {};
+      f.treinoX.armas = (f.treinoX.armas || []).filter(x => x !== b.dataset.v);
+    });
+  },
+  tema(b) {
+    upd(f => {
+      f.tema = f.tema || {};
+      const k = b.dataset.k,
+        v = b.dataset.v;
+      if (v) f.tema[k] = v;
+      else delete f.tema[k];
+    });
+  },
+  iefecha() {
+    if (hbe && hbe.tipo === 'eq') EQR = null;
+    else IER = null;
+    hbe = null;
+    closeModal();
+  },
+  ietipo(b) {
+    hbe.tp = b.dataset.v;
+    ieRe();
+  },
+  ierar(b) {
+    hbe.rar = b.dataset.v;
+    ieRe();
+  },
+  iemag(b) {
+    const v = +b.dataset.v;
+    hbe[b.dataset.k] = v;
+    if (b.dataset.k === 'bt') {
+      hbe.bd = v;
+      hbe._sep = false;
+    }
+    ieRe();
+  },
+  iesep() {
+    hbe._sep = true;
+    ieRe('#ie-bt');
+  },
+  iemais(b) {
+    const i = $('#ie-' + b.dataset.k),
+      v = Math.max(+i.min, Math.min(+i.max, (+i.value || 0) + +b.dataset.d));
+    i.value = v;
+    hbe[b.dataset.k] = v;
+    iePrev();
+  },
+  iebadd(b) {
+    const k = b.dataset.k,
+      h = hbe;
+    IEB.add(k);
+    if (k === 'setA') {
+      h.setA = h.setA || 'for';
+      h.setV = +h.setV || 19;
+    } else if (k !== 'dres' && k !== 'dimu') h[k] = +h[k] || 1;
+    ieRe('#ie-' + k);
+  },
+  iebrm(b) {
+    const k = b.dataset.k;
+    IEB.delete(k);
+    hbe[k] = k === 'dres' || k === 'dimu' || k === 'setA' ? '' : 0;
+    ieRe(`[data-a=iebadd][data-k=${k}]`);
+  },
+  iesalva() {
+    const naF = hbe._f && !HB[hbe.id],
+      o = ieFecha();
+    if (!o) return;
+    HB[o.id] = o;
+    persistHB();
+    injectHB();
+    if (typeof pushHB === 'function') pushHB(o.id);
+    IER = null;
+    hbe = null;
+    closeModal();
+    if (!naF) {
+      if (view === 'oficina') renderOficina();
+      return;
+    }
+    const eqT = !!o.sub;
+    upd(f => {
+      if (eqT) {
+        migDef(f);
+        eqDeHB(f, HB[o.id]);
+        return;
+      }
+      addItem(f, 'hb_' + o.id);
+      {
+        const it = f.itens[f.itens.length - 1];
+        if (it && o.sint && nSint(f) < 3) {
+          it.sint = true;
+          it.eq = true;
+        } else if (it && !o.sint && (o.pw.length || (TL.I['hb_' + o.id] || {}).fx)) it.eq = true;
+      }
+    });
+    show({
+      label: esc(o.nome),
+      total: '✦',
+      det:
+        'Item criado e adicionado ao inventário' +
+        (o.sub === 'arma' ? ' (arma ativa em Combate)' : o.sub === 'armadura' ? ' (armadura vestida)' : o.sub === 'escudo' ? ' (escudo empunhado)' : '')
+    });
+  },
+  invgedit(b) {
+    const f = F(),
+      g = f.invGrupos.find(x => x.id === b.dataset.v);
+    if (g) invgModal(f, g);
+  },
+  invgok(b) {
+    const n = $('#ig-n').value.trim().slice(0, 40);
+    if (!n) {
+      $('#ig-n').focus();
+      return;
+    }
+    const pai = $('#ig-p').value,
+      tipos = [...document.querySelectorAll('.igt:checked')].map(x => x.value),
+      gid = b.dataset.g,
+      mv = b.dataset.m;
+    closeModal();
+    upd(f => {
+      migInvG(f);
+      let g = gid && f.invGrupos.find(x => x.id === gid);
+      if (g) {
+        g.n = n;
+        g.pai = gDesc(f, g.id).has(pai) ? g.pai : pai;
+        g.tipos = tipos;
+      } else {
+        g = { id: uid(), n, pai, tipos };
+        f.invGrupos.push(g);
+      }
+      if (mv) {
+        const [k, ix] = mv.split(':'),
+          arr = k === 'w' ? f.armas : k === 'd' ? f.defesa : f.itens,
+          o = arr[+ix];
+        if (o) o.grupo = g.id;
+      }
+    });
+  },
+  invgrm(b) {
+    const id = b.dataset.v;
+    upd(f => {
+      const g = f.invGrupos.find(x => x.id === id);
+      if (!g) return;
+      f.invGrupos.forEach(x => {
+        if (x.pai === id) x.pai = g.pai || '';
+      });
+      f.invGrupos = f.invGrupos.filter(x => x.id !== id);
+      [...f.itens, ...f.armas, ...f.defesa].forEach(x => {
+        if (x.grupo === id) delete x.grupo;
+      });
+    });
+  }
 });

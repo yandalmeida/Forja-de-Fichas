@@ -1,60 +1,355 @@
 /* ---- ações da Oficina: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
-Object.assign(act,{
- oftipo(b){ofTipo=b.dataset.v;renderOficina()},
- hbnovo(){if(ofTipo==='tok'&&ftokMeus().length){modal(ftokNovoHTML());return}hbe=novoHB(ofTipo);renderHbe()},
- srdver(b){const m=srdMon(b.dataset.id);if(!m)return;const naMesa=typeof SES!=='undefined'&&SES&&MP&&MP.toks;modal(monHTML(m)+SRD_CRED+`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">${naMesa&&$('#mapa')?`<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>`:''}<button class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button></span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`)},
- srdcopia(b){const m=srdm()[b.dataset.id];if(!m)return;const h={...MON0(),...clone(m),id:uid(),tipo:'mon',updatedAt:Date.now()};delete h.en;HB[h.id]=h;persistHB();pushHB(h.id);closeModal();show({label:'Oficina',total:'✓',det:m.nome+' copiado para seus monstros. Agora dá para editar à vontade.'});if(view==='oficina')renderOficina()},
- srdcat(){modal(`<h3>📖 Monstros do SRD 5.2</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p><input id="of-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD"><span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}</div>${SRD_CRED}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`)},
- monrol(b){const h0=HB[b.dataset.id]||MONX[b.dataset.id];if(!h0)return;const h={...MON0(),...h0,at:{...MON0().at,...(h0.at||{})}},[t,k]=b.dataset.k.split(':');
-  const X=z=>vanX(MP.toks&&String(h.id||'').startsWith('tk_')?MP.toks.get(String(h.id).slice(3)):null,z,k);
-  if(t==='ini')rollD20(h.nome+' · Iniciativa',monIni(h),X('ini'));else if(t==='chk')rollD20(h.nome+' · Teste de '+AN[k],monM(h,k),X('chk'));else if(t==='sv')rollD20(h.nome+' · Salvaguarda de '+AN[k],monSv(h,k),X('sv'));else rollD20(h.nome+' · '+SKN[k],monSk(h,k),X('chk'))},
- monsv(b){monAntes(b,false,()=>act.monsv_(b))},
- monatk(b){monAntes(b,true,()=>act.monatk_(b))},
- mondmg(b){const h0=HB[b.dataset.id]||MONX[b.dataset.id];if(!h0)return;const h={...MON0(),...h0,at:{...MON0().at,...(h0.at||{})}},x=h[b.dataset.g][+b.dataset.i];rollFree('Dano · '+h.nome+' · '+x.n+(x.td?' ('+x.td+')':''),monDano(h,x))},
- monsk(b){const k=b.dataset.v,h=hbe;h.skP=h.skP||[];h.skE=h.skE||[];if(h.skE.includes(k))h.skE=h.skE.filter(x=>x!==k);else if(h.skP.includes(k)){h.skP=h.skP.filter(x=>x!==k);h.skE.push(k)}else h.skP.push(k);renderHbe()},
- hbset(b){hbe[b.dataset.k]=b.dataset.v;renderHbe()},
- hbadd(b){const k=b.dataset.k;if(hbe.tipo==='esp'&&['etr','emag','nat','rs'].includes(k)){hbe[k]=hbe[k]||[];hbe[k].push(k==='etr'?{nv:1,n:'',t:''}:k==='emag'?{n:'',nv:1,u:'longo',ab:''}:k==='nat'?{n:'',dado:'1d6',tipo:'cortante',attr:'auto'}:{n:'',max:'1',rest:'longo',roll:'',nv:1});renderHbe();return}if(MON_GR.some(g=>g[0]===k)){hbe[k]=hbe[k]||[];hbe[k].push(k==='tr'?{n:'',t:''}:{n:'',atk:k==='re'||k==='le'?'':'auto',a:'for',al:'',dano:'',td:'',cd:'',sv:'',t:''});renderHbe();return}hbe[k].push(k==='feats'?{nv:hbe.feats.length?hbe.feats[hbe.feats.length-1].nv:3,n:'',t:''}:{n:'',max:'1',rest:'longo',roll:'',nv:3});renderHbe()},
- hbrm(b){hbe[b.dataset.k].splice(+b.dataset.v,1);renderHbe()},
- hbtog(b){const k=b.dataset.k,v=b.dataset.v;if(Array.isArray(hbe[k])){const i=hbe[k].indexOf(v);i<0?hbe[k].push(v):hbe[k].splice(i,1)}else hbe[k]=!hbe[k];renderHbe()},
- hbsave(){const h=hbe,err=m=>{$('#hberr').textContent=m};
-  if(!String(h.nome||'').trim())return err('Dê um nome.');
-  for(const e of [h.dado,h.up,h.uso].filter(Boolean)){try{parse(String(e).replace(/\+?mod/g,'+0'))}catch(x){return err('Dados inválidos: '+e)}}
-  if(h.tipo==='mon'){for(const g of MON_GR){for(const t of h[g[0]]||[]){const d=monDano(h,t);if(d){try{parse(d)}catch(x){return err('Dano inválido em '+(t.n||g[1])+': '+t.dano)}}if(t.atk!==''&&t.atk!=='auto'&&t.atk!=null&&isNaN(+t.atk))return err('Bônus de ataque inválido em '+(t.n||g[1]))}}try{parse(h.pvD||'1')}catch(x){return err('Dados de vida inválidos: '+h.pvD)}}
-  for(const r of h.rs||[]){if(r.roll){try{parse(r.roll)}catch(x){return err('Dado inválido em '+(r.n||'recurso')+': '+r.roll)}}}
-  if(h.tipo==='mag'){const o=MG.porNome[h.nome.trim().toLowerCase()];if(o&&!(o.pk==='hb'&&HB[h.id]&&HB[h.id].nome.trim().toLowerCase()===h.nome.trim().toLowerCase()))return err('Já existe uma magia com esse nome.')}
-  h.nome=h.nome.trim();h.updatedAt=Date.now();HB[h.id]=clone(h);persistHB();pushHB(h.id);injectHB();closeModal();hbe=null;renderOficina()},
- ftokgen(b){modal(ftokGenHTML(b.dataset.id,b.dataset.alvo||''))},
- ftokpick(b){const id=b.dataset.id;let u='';if(b.dataset.h){const h=HB[b.dataset.h];u=h&&h.img||''}else{const x=TKGEN[+b.dataset.g];if(x)u=tkGenDe(x)}if(!u)return;const al=b.dataset.alvo||'';modal(ftokEdHTML(id));ftokSet(id,f=>{if(al.startsWith('pv:')){const x=(f.tokPv||[])[+al.slice(3)];if(x)x.img=u}else f.tokImg=u})},
- ftokpvadd(b){ftokSet(b.dataset.id,f=>{f.tokPv=f.tokPv||[];const usados=f.tokPv.map(x=>+x.pct);f.tokPv.push({id:uid(),pct:[50,25,75,10].find(v=>!usados.includes(v))||50,img:''})})},
- ftokpvrm(b){ftokSet(b.dataset.id,f=>{(f.tokPv||[]).splice(+b.dataset.v,1)})},
- ftoked(b){modal(ftokEdHTML(b.dataset.id))},
- ftokan(b){ftokSet(b.dataset.id,f=>{f.tokAnel={...(f.tokAnel||{}),[b.dataset.k]:b.dataset.v};if(!f.tokAnel[b.dataset.k])delete f.tokAnel[b.dataset.k]})},
- hbnovotok(){closeModal();hbe=novoHB('tok');renderHbe()},
- ftokrm(b){ftokSet(b.dataset.id,f=>{delete f[b.dataset.k]})},
- ofpto(b){const k=ofTipo+'|'+b.dataset.v;if(OF_FECHA.has(k))OF_FECHA.delete(k);else OF_FECHA.add(k);try{localStorage.setItem('forja.ofFecha',JSON.stringify([...OF_FECHA]))}catch(e){}renderOficina()},
- ofpnova(b){const pai=b.dataset.v||'';modal(`<h3>📁 ${pai?'Nova pasta em '+esc(pai.split('/').pop()):'Novo grupo'}</h3><p class="mute" style="font-size:13px;margin:0">${pai?'Ex.: Goblins, Mortos-vivos, Chefes.':'Ex.: o nome da mesa ou da campanha. Dentro dele você cria pastas.'}</p><input id="ofp-n" maxlength="60" placeholder="Nome" aria-label="Nome da pasta"><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofpnovaok" data-v="${esc(pai)}">Criar</button></div>`)},
- ofpren(b){const p=b.dataset.v;modal(`<h3>Renomear pasta</h3><input id="ofp-n" maxlength="60" value="${esc(p.split('/').pop())}" aria-label="Novo nome"><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofprenok" data-v="${esc(p)}">Salvar</button></div>`)},
- ofpdel(b){const p=b.dataset.v,n=Object.values(HB).filter(h=>h&&!h.deleted&&h.tipo===ofTipo&&h.pasta&&(h.pasta===p||h.pasta.startsWith(p+'/'))).length;modal(`<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>${n?`As ${n} criação(ões) de dentro não são apagadas: voltam para ${p.includes('/')?'a pasta de cima':'fora das pastas'}.`:'A pasta está vazia.'}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofpdelok" data-v="${esc(p)}">Apagar pasta</button></div>`)},
- ofmover(b){const h=HB[b.dataset.id];if(!h)return;const P=ofPastas(ofTipo);modal(`<h3>📁 Mover “${esc(h.nome||'')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto"><button class="btn${!h.pasta?' pri':''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora das pastas</button>${P.map(p=>`<button class="btn${h.pasta===p?' pri':''}" style="justify-content:flex-start;padding-left:${12+14*(p.split('/').length-1)}px" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`).join('')}</div><label for="ofp-n" style="margin-top:6px">Ou crie um grupo novo</label><div class="expr"><input id="ofp-n" maxlength="60" placeholder="Nome do grupo"><button class="btn" data-a="ofmovernovo" data-id="${esc(h.id)}">Criar e mover</button></div>`)},
- crshare(b){const h=HB[b.dataset.id];if(!h||!SBuser)return;if(!h.compartilhada)crMarca(h.id,true);modal(crShareHTML(h.id));if(view==='oficina')renderOficina()},
- crpara(b){crMarca(b.dataset.id,false);closeModal();if(view==='oficina')renderOficina();show({label:'Compartilhamento',total:'✓',det:'O link deixou de funcionar. Quem já guardou uma cópia continua com ela.'})},
- crcopia(){const i=$('#cr-l'),ok=()=>show({label:'Link copiado',total:'✓',det:'Mande para quem quiser.'});const velho=()=>{i.select();document.execCommand('copy');ok()};try{navigator.clipboard.writeText(i.value).then(ok,velho)}catch(e){velho()}},
- async crmesa(b){const h=HB[b.dataset.id];if(!h||!SES)return;b.disabled=true;await chatEnvia(TIPOS[h.tipo][0]+' “'+String(h.nome||'').slice(0,80)+'”: '+crLink(SBuser.id,h.id));b.textContent='✓ Enviado para a mesa'},
- crver(b){let i=b.dataset.id;try{i=decodeURIComponent(i)}catch(e){}crAbre(b.dataset.u,i)},
- async crguarda(b){b.disabled=true;await crGuarda(b.dataset.v==='at')},
- tkgof(){modal(`<h3>🧩 Escolha um token genérico</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Ele vira a base: depois você troca nome, imagem, pasta, tamanho, PV e CA.</p>`+tkGenHTML().replace('<details id="tk-gen" style="margin-bottom:12px">','<details id="tk-gen" open style="margin-bottom:12px">').replace(/data-a="tkgcria"/g,'data-a="tkgofusa"').replace(/<button class="tkgs"[^>]*>⭐<\/button>/g,'').replace('Usa a quantidade e o "ocultar" abaixo. ⭐ guarda na sua biblioteca para personalizar.','')+'<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button></div>')},
- async mptoksrd(b){const h=srdMon(b.dataset.id);if(!h)return;return tokMonCria(b,h)},
- /* lixeira no cartão da Oficina: pede confirmação antes de apagar */
- ofapagar(b){
-   const h=HB[b.dataset.id];if(!h)return;
-   const usado=h.tipo==='tok'?'Mesas que já têm este token no mapa continuam com ele; ele só sai da biblioteca.':'Fichas que já usam este item podem perder a referência a ele.';
-   modal(`<h3>🗑 Apagar “${esc(h.nome||'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
+Object.assign(act, {
+  oftipo(b) {
+    ofTipo = b.dataset.v;
+    renderOficina();
+  },
+  hbnovo() {
+    if (ofTipo === 'tok' && ftokMeus().length) {
+      modal(ftokNovoHTML());
+      return;
+    }
+    hbe = novoHB(ofTipo);
+    renderHbe();
+  },
+  srdver(b) {
+    const m = srdMon(b.dataset.id);
+    if (!m) return;
+    const naMesa = typeof SES !== 'undefined' && SES && MP && MP.toks;
+    modal(
+      monHTML(m) +
+        SRD_CRED +
+        `<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">${naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : ''}<button class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button></span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`
+    );
+  },
+  srdcopia(b) {
+    const m = srdm()[b.dataset.id];
+    if (!m) return;
+    const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now() };
+    delete h.en;
+    HB[h.id] = h;
+    persistHB();
+    pushHB(h.id);
+    closeModal();
+    show({ label: 'Oficina', total: '✓', det: m.nome + ' copiado para seus monstros. Agora dá para editar à vontade.' });
+    if (view === 'oficina') renderOficina();
+  },
+  srdcat() {
+    modal(
+      `<h3>📖 Monstros do SRD 5.2</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p><input id="of-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD"><span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}</div>${SRD_CRED}<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+    );
+  },
+  monrol(b) {
+    const h0 = HB[b.dataset.id] || MONX[b.dataset.id];
+    if (!h0) return;
+    const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
+      [t, k] = b.dataset.k.split(':');
+    const X = z => vanX(MP.toks && String(h.id || '').startsWith('tk_') ? MP.toks.get(String(h.id).slice(3)) : null, z, k);
+    if (t === 'ini') rollD20(h.nome + ' · Iniciativa', monIni(h), X('ini'));
+    else if (t === 'chk') rollD20(h.nome + ' · Teste de ' + AN[k], monM(h, k), X('chk'));
+    else if (t === 'sv') rollD20(h.nome + ' · Salvaguarda de ' + AN[k], monSv(h, k), X('sv'));
+    else rollD20(h.nome + ' · ' + SKN[k], monSk(h, k), X('chk'));
+  },
+  monsv(b) {
+    monAntes(b, false, () => act.monsv_(b));
+  },
+  monatk(b) {
+    monAntes(b, true, () => act.monatk_(b));
+  },
+  mondmg(b) {
+    const h0 = HB[b.dataset.id] || MONX[b.dataset.id];
+    if (!h0) return;
+    const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
+      x = h[b.dataset.g][+b.dataset.i];
+    rollFree('Dano · ' + h.nome + ' · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), monDano(h, x));
+  },
+  monsk(b) {
+    const k = b.dataset.v,
+      h = hbe;
+    h.skP = h.skP || [];
+    h.skE = h.skE || [];
+    if (h.skE.includes(k)) h.skE = h.skE.filter(x => x !== k);
+    else if (h.skP.includes(k)) {
+      h.skP = h.skP.filter(x => x !== k);
+      h.skE.push(k);
+    } else h.skP.push(k);
+    renderHbe();
+  },
+  hbset(b) {
+    hbe[b.dataset.k] = b.dataset.v;
+    renderHbe();
+  },
+  hbadd(b) {
+    const k = b.dataset.k;
+    if (hbe.tipo === 'esp' && ['etr', 'emag', 'nat', 'rs'].includes(k)) {
+      hbe[k] = hbe[k] || [];
+      hbe[k].push(
+        k === 'etr'
+          ? { nv: 1, n: '', t: '' }
+          : k === 'emag'
+            ? { n: '', nv: 1, u: 'longo', ab: '' }
+            : k === 'nat'
+              ? { n: '', dado: '1d6', tipo: 'cortante', attr: 'auto' }
+              : { n: '', max: '1', rest: 'longo', roll: '', nv: 1 }
+      );
+      renderHbe();
+      return;
+    }
+    if (MON_GR.some(g => g[0] === k)) {
+      hbe[k] = hbe[k] || [];
+      hbe[k].push(
+        k === 'tr' ? { n: '', t: '' } : { n: '', atk: k === 're' || k === 'le' ? '' : 'auto', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
+      );
+      renderHbe();
+      return;
+    }
+    hbe[k].push(
+      k === 'feats' ? { nv: hbe.feats.length ? hbe.feats[hbe.feats.length - 1].nv : 3, n: '', t: '' } : { n: '', max: '1', rest: 'longo', roll: '', nv: 3 }
+    );
+    renderHbe();
+  },
+  hbrm(b) {
+    hbe[b.dataset.k].splice(+b.dataset.v, 1);
+    renderHbe();
+  },
+  hbtog(b) {
+    const k = b.dataset.k,
+      v = b.dataset.v;
+    if (Array.isArray(hbe[k])) {
+      const i = hbe[k].indexOf(v);
+      i < 0 ? hbe[k].push(v) : hbe[k].splice(i, 1);
+    } else hbe[k] = !hbe[k];
+    renderHbe();
+  },
+  hbsave() {
+    const h = hbe,
+      err = m => {
+        $('#hberr').textContent = m;
+      };
+    if (!String(h.nome || '').trim()) return err('Dê um nome.');
+    for (const e of [h.dado, h.up, h.uso].filter(Boolean)) {
+      try {
+        parse(String(e).replace(/\+?mod/g, '+0'));
+      } catch (x) {
+        return err('Dados inválidos: ' + e);
+      }
+    }
+    if (h.tipo === 'mon') {
+      for (const g of MON_GR) {
+        for (const t of h[g[0]] || []) {
+          const d = monDano(h, t);
+          if (d) {
+            try {
+              parse(d);
+            } catch (x) {
+              return err('Dano inválido em ' + (t.n || g[1]) + ': ' + t.dano);
+            }
+          }
+          if (t.atk !== '' && t.atk !== 'auto' && t.atk != null && isNaN(+t.atk)) return err('Bônus de ataque inválido em ' + (t.n || g[1]));
+        }
+      }
+      try {
+        parse(h.pvD || '1');
+      } catch (x) {
+        return err('Dados de vida inválidos: ' + h.pvD);
+      }
+    }
+    for (const r of h.rs || []) {
+      if (r.roll) {
+        try {
+          parse(r.roll);
+        } catch (x) {
+          return err('Dado inválido em ' + (r.n || 'recurso') + ': ' + r.roll);
+        }
+      }
+    }
+    if (h.tipo === 'mag') {
+      const o = MG.porNome[h.nome.trim().toLowerCase()];
+      if (o && !(o.pk === 'hb' && HB[h.id] && HB[h.id].nome.trim().toLowerCase() === h.nome.trim().toLowerCase()))
+        return err('Já existe uma magia com esse nome.');
+    }
+    h.nome = h.nome.trim();
+    h.updatedAt = Date.now();
+    HB[h.id] = clone(h);
+    persistHB();
+    pushHB(h.id);
+    injectHB();
+    closeModal();
+    hbe = null;
+    renderOficina();
+  },
+  ftokgen(b) {
+    modal(ftokGenHTML(b.dataset.id, b.dataset.alvo || ''));
+  },
+  ftokpick(b) {
+    const id = b.dataset.id;
+    let u = '';
+    if (b.dataset.h) {
+      const h = HB[b.dataset.h];
+      u = (h && h.img) || '';
+    } else {
+      const x = TKGEN[+b.dataset.g];
+      if (x) u = tkGenDe(x);
+    }
+    if (!u) return;
+    const al = b.dataset.alvo || '';
+    modal(ftokEdHTML(id));
+    ftokSet(id, f => {
+      if (al.startsWith('pv:')) {
+        const x = (f.tokPv || [])[+al.slice(3)];
+        if (x) x.img = u;
+      } else f.tokImg = u;
+    });
+  },
+  ftokpvadd(b) {
+    ftokSet(b.dataset.id, f => {
+      f.tokPv = f.tokPv || [];
+      const usados = f.tokPv.map(x => +x.pct);
+      f.tokPv.push({ id: uid(), pct: [50, 25, 75, 10].find(v => !usados.includes(v)) || 50, img: '' });
+    });
+  },
+  ftokpvrm(b) {
+    ftokSet(b.dataset.id, f => {
+      (f.tokPv || []).splice(+b.dataset.v, 1);
+    });
+  },
+  ftoked(b) {
+    modal(ftokEdHTML(b.dataset.id));
+  },
+  ftokan(b) {
+    ftokSet(b.dataset.id, f => {
+      f.tokAnel = { ...(f.tokAnel || {}), [b.dataset.k]: b.dataset.v };
+      if (!f.tokAnel[b.dataset.k]) delete f.tokAnel[b.dataset.k];
+    });
+  },
+  hbnovotok() {
+    closeModal();
+    hbe = novoHB('tok');
+    renderHbe();
+  },
+  ftokrm(b) {
+    ftokSet(b.dataset.id, f => {
+      delete f[b.dataset.k];
+    });
+  },
+  ofpto(b) {
+    const k = ofTipo + '|' + b.dataset.v;
+    if (OF_FECHA.has(k)) OF_FECHA.delete(k);
+    else OF_FECHA.add(k);
+    try {
+      localStorage.setItem('forja.ofFecha', JSON.stringify([...OF_FECHA]));
+    } catch (e) {}
+    renderOficina();
+  },
+  ofpnova(b) {
+    const pai = b.dataset.v || '';
+    modal(
+      `<h3>📁 ${pai ? 'Nova pasta em ' + esc(pai.split('/').pop()) : 'Novo grupo'}</h3><p class="mute" style="font-size:13px;margin:0">${pai ? 'Ex.: Goblins, Mortos-vivos, Chefes.' : 'Ex.: o nome da mesa ou da campanha. Dentro dele você cria pastas.'}</p><input id="ofp-n" maxlength="60" placeholder="Nome" aria-label="Nome da pasta"><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofpnovaok" data-v="${esc(pai)}">Criar</button></div>`
+    );
+  },
+  ofpren(b) {
+    const p = b.dataset.v;
+    modal(
+      `<h3>Renomear pasta</h3><input id="ofp-n" maxlength="60" value="${esc(p.split('/').pop())}" aria-label="Novo nome"><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofprenok" data-v="${esc(p)}">Salvar</button></div>`
+    );
+  },
+  ofpdel(b) {
+    const p = b.dataset.v,
+      n = Object.values(HB).filter(h => h && !h.deleted && h.tipo === ofTipo && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
+    modal(
+      `<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>${n ? `As ${n} criação(ões) de dentro não são apagadas: voltam para ${p.includes('/') ? 'a pasta de cima' : 'fora das pastas'}.` : 'A pasta está vazia.'}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofpdelok" data-v="${esc(p)}">Apagar pasta</button></div>`
+    );
+  },
+  ofmover(b) {
+    const h = HB[b.dataset.id];
+    if (!h) return;
+    const P = ofPastas(ofTipo);
+    modal(
+      `<h3>📁 Mover “${esc(h.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto"><button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora das pastas</button>${P.map(p => `<button class="btn${h.pasta === p ? ' pri' : ''}" style="justify-content:flex-start;padding-left:${12 + 14 * (p.split('/').length - 1)}px" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`).join('')}</div><label for="ofp-n" style="margin-top:6px">Ou crie um grupo novo</label><div class="expr"><input id="ofp-n" maxlength="60" placeholder="Nome do grupo"><button class="btn" data-a="ofmovernovo" data-id="${esc(h.id)}">Criar e mover</button></div>`
+    );
+  },
+  crshare(b) {
+    const h = HB[b.dataset.id];
+    if (!h || !SBuser) return;
+    if (!h.compartilhada) crMarca(h.id, true);
+    modal(crShareHTML(h.id));
+    if (view === 'oficina') renderOficina();
+  },
+  crpara(b) {
+    crMarca(b.dataset.id, false);
+    closeModal();
+    if (view === 'oficina') renderOficina();
+    show({ label: 'Compartilhamento', total: '✓', det: 'O link deixou de funcionar. Quem já guardou uma cópia continua com ela.' });
+  },
+  crcopia() {
+    const i = $('#cr-l'),
+      ok = () => show({ label: 'Link copiado', total: '✓', det: 'Mande para quem quiser.' });
+    const velho = () => {
+      i.select();
+      document.execCommand('copy');
+      ok();
+    };
+    try {
+      navigator.clipboard.writeText(i.value).then(ok, velho);
+    } catch (e) {
+      velho();
+    }
+  },
+  async crmesa(b) {
+    const h = HB[b.dataset.id];
+    if (!h || !SES) return;
+    b.disabled = true;
+    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + crLink(SBuser.id, h.id));
+    b.textContent = '✓ Enviado para a mesa';
+  },
+  crver(b) {
+    let i = b.dataset.id;
+    try {
+      i = decodeURIComponent(i);
+    } catch (e) {}
+    crAbre(b.dataset.u, i);
+  },
+  async crguarda(b) {
+    b.disabled = true;
+    await crGuarda(b.dataset.v === 'at');
+  },
+  tkgof() {
+    modal(
+      `<h3>🧩 Escolha um token genérico</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Ele vira a base: depois você troca nome, imagem, pasta, tamanho, PV e CA.</p>` +
+        tkGenHTML()
+          .replace('<details id="tk-gen" style="margin-bottom:12px">', '<details id="tk-gen" open style="margin-bottom:12px">')
+          .replace(/data-a="tkgcria"/g, 'data-a="tkgofusa"')
+          .replace(/<button class="tkgs"[^>]*>⭐<\/button>/g, '')
+          .replace('Usa a quantidade e o "ocultar" abaixo. ⭐ guarda na sua biblioteca para personalizar.', '') +
+        '<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button></div>'
+    );
+  },
+  async mptoksrd(b) {
+    const h = srdMon(b.dataset.id);
+    if (!h) return;
+    return tokMonCria(b, h);
+  },
+  /* lixeira no cartão da Oficina: pede confirmação antes de apagar */
+  ofapagar(b) {
+    const h = HB[b.dataset.id];
+    if (!h) return;
+    const usado =
+      h.tipo === 'tok'
+        ? 'Mesas que já têm este token no mapa continuam com ele; ele só sai da biblioteca.'
+        : 'Fichas que já usam este item podem perder a referência a ele.';
+    modal(`<h3>🗑 Apagar “${esc(h.nome || 'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
      <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofapagarok" data-id="${esc(h.id)}">Apagar</button></div>`);
- },
- ofapagarok(b){
-   const h=HB[b.dataset.id];if(!h)return;
-   h.deleted=true;h.updatedAt=Date.now();
-   persistHB();pushHB(h.id);injectHB();closeModal();renderOficina();
-   show({label:'Oficina',total:'🗑',det:esc(h.nome||'Item')+' foi apagado.'});
- }
+  },
+  ofapagarok(b) {
+    const h = HB[b.dataset.id];
+    if (!h) return;
+    h.deleted = true;
+    h.updatedAt = Date.now();
+    persistHB();
+    pushHB(h.id);
+    injectHB();
+    closeModal();
+    renderOficina();
+    show({ label: 'Oficina', total: '🗑', det: esc(h.nome || 'Item') + ' foi apagado.' });
+  }
 });

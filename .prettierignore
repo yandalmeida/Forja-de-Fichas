@@ -1,0 +1,8 @@
+# Formatação automática (npx prettier --write) vale só para o aplicativo; o Cyberpunk e o módulo net são da outra frente
+# e ficam como estão até a frente deles decidir formatar.
+*
+!src/
+!src/app/
+!src/app/**/
+!src/app/**/*.js
+src/app/90-cyberpunk/

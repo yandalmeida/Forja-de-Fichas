@@ -1,153 +1,924 @@
 /* ================= ARMAZENAMENTO + SINCRONIZAÇÃO ================= */
-const LK='forja.fichas.v1';
-let fichas={};
-try{fichas=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){fichas={}}
-let RO=false;const RO_ID='__ver';let RO_INFO={};
-const persist=()=>{try{const o={...fichas};delete o[RO_ID];localStorage.setItem(LK,JSON.stringify(o))}catch(e){}};
-let remote=null,lastEdit=0,ME=null,nuvemOk=false;
-const busy={},pend={},tmr={},remoteAt={};
-function setSync(s){const el=$('#sync');el.className='sync'+(s==='nuvem'?' ok':s==='erro'?' err':'');el.lastElementChild.textContent={nuvem:'Sincronizado na sua conta',erro:'Salvo só neste aparelho',conectando:'Conectando…',local:'Salvo neste aparelho'}[s]}
-/* enquadramento do retrato (usado por norm no carregamento; as telas do retrato ficam em 60-acoes) */
-function fotoPosN(f){if(!f)return;const p=f.fotoPos;if(!p||typeof p!=='object'||!f.foto){delete f.fotoPos;return}const n=(v,a,b,d)=>{v=+v;return v!==null&&isFinite(v)?Math.min(b,Math.max(a,v)):d};f.fotoPos={x:Math.round(n(p.x,0,100,50)*10)/10,y:Math.round(n(p.y,0,100,50)*10)/10,z:Math.round(n(p.z,1,3,1)*100)/100};const r=n(p.r,.05,20,0);if(r)f.fotoPos.r=r}
-function norm(f){if(ehCpr(f))return typeof cpNorm==='function'?cpNorm(f):f;   /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
-seguro(f);fotoPosN(f);
- f.sis=f.sis||'2024';f.packs=f.packs||[];if(!f.grupos){f.grupos=[];if(String(f.notas||'').trim())f.grupos.push({id:uid(),n:'Geral',notas:[{id:uid(),t:'Anotações',x:f.notas}]})}f.idiomas=f.idiomas||[];f.ferr=f.ferr||{};f.res=f.res||{};f.feats=f.feats||[];f.itens=f.itens||[];f.conc=f.conc||'';
- if(!f.tl){f.tl=[];const k=TL.BGTAL[f.bg];if(k)f.tl.push({k,n:TL.T[k].n,src:'bg'});
-  const txt=String(f.talentos||'').toLowerCase();for(const key in TL.T){if(key!==k&&txt.includes(TL.T[key].n.toLowerCase()))f.tl.push({k:key,n:TL.T[key].n,src:'nota'})}}f.hd=f.hd||{};f.slots=f.slots||{};f.magias=f.magias||[];f.armas=f.armas||[];f.moedas=f.moedas||{pc:0,pp:0,po:0};f.morte=f.morte||{s:0,f:0};
- f.classes.forEach(c=>{if(c.sk===undefined){const s=R.SUB[c.c]||{};const k=Object.keys(s).find(k=>s[k].n.toLowerCase()===String(c.sub||'').toLowerCase());c.sk=k||(c.sub?'custom':'')}});
- return f;
+const LK = 'forja.fichas.v1';
+let fichas = {};
+try {
+  fichas = JSON.parse(localStorage.getItem(LK) || '{}') || {};
+} catch (e) {
+  fichas = {};
 }
-for(const id in fichas){try{norm(fichas[id])}catch(e){}}
+let RO = false;
+const RO_ID = '__ver';
+let RO_INFO = {};
+const persist = () => {
+  try {
+    const o = { ...fichas };
+    delete o[RO_ID];
+    localStorage.setItem(LK, JSON.stringify(o));
+  } catch (e) {}
+};
+let remote = null,
+  lastEdit = 0,
+  ME = null,
+  nuvemOk = false;
+const busy = {},
+  pend = {},
+  tmr = {},
+  remoteAt = {};
+function setSync(s) {
+  const el = $('#sync');
+  el.className = 'sync' + (s === 'nuvem' ? ' ok' : s === 'erro' ? ' err' : '');
+  el.lastElementChild.textContent = {
+    nuvem: 'Sincronizado na sua conta',
+    erro: 'Salvo só neste aparelho',
+    conectando: 'Conectando…',
+    local: 'Salvo neste aparelho'
+  }[s];
+}
+/* enquadramento do retrato (usado por norm no carregamento; as telas do retrato ficam em 60-acoes) */
+function fotoPosN(f) {
+  if (!f) return;
+  const p = f.fotoPos;
+  if (!p || typeof p !== 'object' || !f.foto) {
+    delete f.fotoPos;
+    return;
+  }
+  const n = (v, a, b, d) => {
+    v = +v;
+    return v !== null && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+  };
+  f.fotoPos = { x: Math.round(n(p.x, 0, 100, 50) * 10) / 10, y: Math.round(n(p.y, 0, 100, 50) * 10) / 10, z: Math.round(n(p.z, 1, 3, 1) * 100) / 100 };
+  const r = n(p.r, 0.05, 20, 0);
+  if (r) f.fotoPos.r = r;
+}
+function norm(f) {
+  if (ehCpr(f)) return typeof cpNorm === 'function' ? cpNorm(f) : f; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
+  seguro(f);
+  fotoPosN(f);
+  f.sis = f.sis || '2024';
+  f.packs = f.packs || [];
+  if (!f.grupos) {
+    f.grupos = [];
+    if (String(f.notas || '').trim()) f.grupos.push({ id: uid(), n: 'Geral', notas: [{ id: uid(), t: 'Anotações', x: f.notas }] });
+  }
+  f.idiomas = f.idiomas || [];
+  f.ferr = f.ferr || {};
+  f.res = f.res || {};
+  f.feats = f.feats || [];
+  f.itens = f.itens || [];
+  f.conc = f.conc || '';
+  if (!f.tl) {
+    f.tl = [];
+    const k = TL.BGTAL[f.bg];
+    if (k) f.tl.push({ k, n: TL.T[k].n, src: 'bg' });
+    const txt = String(f.talentos || '').toLowerCase();
+    for (const key in TL.T) {
+      if (key !== k && txt.includes(TL.T[key].n.toLowerCase())) f.tl.push({ k: key, n: TL.T[key].n, src: 'nota' });
+    }
+  }
+  f.hd = f.hd || {};
+  f.slots = f.slots || {};
+  f.magias = f.magias || [];
+  f.armas = f.armas || [];
+  f.moedas = f.moedas || { pc: 0, pp: 0, po: 0 };
+  f.morte = f.morte || { s: 0, f: 0 };
+  f.classes.forEach(c => {
+    if (c.sk === undefined) {
+      const s = R.SUB[c.c] || {};
+      const k = Object.keys(s).find(k => s[k].n.toLowerCase() === String(c.sub || '').toLowerCase());
+      c.sk = k || (c.sub ? 'custom' : '');
+    }
+  });
+  return f;
+}
+for (const id in fichas) {
+  try {
+    norm(fichas[id]);
+  } catch (e) {}
+}
 /* minha ficha mudou em algo além de PV, espaços e usos (que já vão na hora): avisa a mesa para buscar */
-const FAV={k:{}};function fichaAvisa(id){if(!SES||!SBuser)return;const m=sesMembros.find(x=>x.user_id===SBuser.id),f=fichas[id];if(!m||m.ficha_id!==id||!f)return;if(m.privada){mpSend('fm',{u:SBuser.id});auraPub();return}const{pv,pvPub,slots,pactUsed,res,conc,morte,tfAtiva,updatedAt,...x}=f,k=JSON.stringify(x),a=FAV.k[id];FAV.k[id]=k;if(a!==k)mpSend('fm',{u:SBuser.id})}
-let fmT=0;const fmP={};function fichaOuve(p){if(!p||!SES||p.u===(SBuser||{}).id)return;{const m=sesMembros.find(x=>x.user_id===p.u);if(m&&m.privada){if(!SES.souMestre)return;/* ficha privada não manda os PV pelo canal da mesa: o mestre busca só ela */clearTimeout(fmP[p.u]);fmP[p.u]=setTimeout(async()=>{const S=SES;try{const r=await SB.rpc('ficha_da_sessao',{p_sessao:S.id,p_user:p.u});if(!r||r.error||!r.data||SES!==S)return;const n=sesMembros.find(x=>x.user_id===p.u);if(n&&n.privada){n.ficha=r.data;delete mpFC[p.u];if(view==='sessao')renderSessao(true)}}catch(e){}},350);return}}clearTimeout(fmT);fmT=setTimeout(()=>{if(SES)sesPuxaMembros()},Math.max(250,3000-(Date.now()-sesTM))+Math.random()*400)}
-function push(id){
- if(!remote||!fichas[id]||id===RO_ID||fichas[id].dono!==ME)return;
- if(busy[id]){pend[id]=1;return}
- busy[id]=1;
- Promise.resolve(remote.db.doc(remote.base+'/'+id).set(clone(fichas[id]))).then(()=>{remoteAt[id]=fichas[id]&&fichas[id].updatedAt;setSync('nuvem');try{fichaAvisa(id)}catch(e){}}).catch(()=>setSync('erro')).finally(()=>{busy[id]=0;if(pend[id]){pend[id]=0;push(id)}});
+const FAV = { k: {} };
+function fichaAvisa(id) {
+  if (!SES || !SBuser) return;
+  const m = sesMembros.find(x => x.user_id === SBuser.id),
+    f = fichas[id];
+  if (!m || m.ficha_id !== id || !f) return;
+  if (m.privada) {
+    mpSend('fm', { u: SBuser.id });
+    auraPub();
+    return;
+  }
+  const { pv, pvPub, slots, pactUsed, res, conc, morte, tfAtiva, updatedAt, ...x } = f,
+    k = JSON.stringify(x),
+    a = FAV.k[id];
+  FAV.k[id] = k;
+  if (a !== k) mpSend('fm', { u: SBuser.id });
+}
+let fmT = 0;
+const fmP = {};
+function fichaOuve(p) {
+  if (!p || !SES || p.u === (SBuser || {}).id) return;
+  {
+    const m = sesMembros.find(x => x.user_id === p.u);
+    if (m && m.privada) {
+      if (!SES.souMestre) return;
+      /* ficha privada não manda os PV pelo canal da mesa: o mestre busca só ela */ clearTimeout(fmP[p.u]);
+      fmP[p.u] = setTimeout(async () => {
+        const S = SES;
+        try {
+          const r = await SB.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: p.u });
+          if (!r || r.error || !r.data || SES !== S) return;
+          const n = sesMembros.find(x => x.user_id === p.u);
+          if (n && n.privada) {
+            n.ficha = r.data;
+            delete mpFC[p.u];
+            if (view === 'sessao') renderSessao(true);
+          }
+        } catch (e) {}
+      }, 350);
+      return;
+    }
+  }
+  clearTimeout(fmT);
+  fmT = setTimeout(
+    () => {
+      if (SES) sesPuxaMembros();
+    },
+    Math.max(250, 3000 - (Date.now() - sesTM)) + Math.random() * 400
+  );
+}
+function push(id) {
+  if (!remote || !fichas[id] || id === RO_ID || fichas[id].dono !== ME) return;
+  if (busy[id]) {
+    pend[id] = 1;
+    return;
+  }
+  busy[id] = 1;
+  Promise.resolve(remote.db.doc(remote.base + '/' + id).set(clone(fichas[id])))
+    .then(() => {
+      remoteAt[id] = fichas[id] && fichas[id].updatedAt;
+      setSync('nuvem');
+      try {
+        fichaAvisa(id);
+      } catch (e) {}
+    })
+    .catch(() => setSync('erro'))
+    .finally(() => {
+      busy[id] = 0;
+      if (pend[id]) {
+        pend[id] = 0;
+        push(id);
+      }
+    });
 }
 /* ---- desfazer da própria ficha: PV, espaços, usos, itens gastos e concentração ----
    guarda como a ficha estava na gravação anterior. Dano que outra pessoa aplicou não entra: isso é com o mestre */
-const FH={L:[],u:{},mudo:0},fhK=o=>{const r={};Object.entries(o||{}).forEach(([k,v])=>{if(typeof v==='number'&&v)r[k]=v});return r};
-const fhFoto=f=>({at:+(f.pv||{}).atual||0,te:+(f.pv||{}).temp||0,mo:JSON.stringify(f.morte||{s:0,f:0}),co:f.conc||'',pu:+f.pactUsed||0,sl:fhK(f.slots),rs:fhK(f.res),hd:fhK(f.hd),it:(f.itens||[]).map(x=>[x.n,+x.q||0,+x.cg||0]),mu:(f.magias||[]).map(x=>[x.nome,+(x.usos||{}).u||0]),nv:(f.classes||[]).reduce((a,x)=>a+(+x.n||0),0)});
-const fhIgual=(a,b)=>JSON.stringify(a)===JSON.stringify(b),fhMesmos=(a,b)=>a.length===b.length&&a.every((x,i)=>x[0]===b[i][0]);
-function fhSave(f){const n=fhFoto(f),a=FH.u[f.id];FH.u[f.id]=n;if(!a||FH.mudo||CB.ref||a.nv!==n.nv||fhIgual(a,n))return;const m=(x,y)=>fhMesmos(x,y)||fhIgual(x,y);if(!m(a.it,n.it)&&fhIgual({...a,it:0},{...n,it:0}))return;const t=Date.now(),u=FH.L[FH.L.length-1];if(u&&u.id===f.id&&t-u.t<500){u.d=n;u.t=t;if(fhIgual(u.a,u.d))FH.L.pop()}else{FH.L.push({id:f.id,t,a,d:n});if(FH.L.length>30)FH.L.shift()}if(typeof hzPinta==='function')hzPinta()}
-function fhTx(E_){const{a,d}=E_,P=[],f=fichas[E_.id],sg_=v=>(v>0?'+':'−')+Math.abs(v);if(a.at!==d.at)P.push(sg_(d.at-a.at)+' PV');if(a.te!==d.te)P.push(sg_(d.te-a.te)+' PV temp.');
- const ks=(x,y)=>[...new Set([...Object.keys(x),...Object.keys(y)])].filter(k=>(x[k]||0)!==(y[k]||0));ks(a.sl,d.sl).forEach(k=>P.push('espaço de '+k+'º'));if(a.pu!==d.pu)P.push('espaço de pacto');const R_=ks(a.rs,d.rs);if(R_.length){let L=[];try{L=allRes(f,calc(f))}catch(e){}R_.forEach(k=>P.push((L.find(x=>x.id===k)||{}).n||'uso'))}if(ks(a.hd,d.hd).length)P.push('dado de vida');
- if(fhMesmos(a.it,d.it))a.it.forEach((x,i)=>{if(!fhIgual(x,d.it[i]))P.push(x[0])});if(fhMesmos(a.mu,d.mu))a.mu.forEach((x,i)=>{if(!fhIgual(x,d.mu[i]))P.push(x[0])});if(a.co!==d.co)P.push(d.co?'concentração em '+d.co:'fim da concentração');if(a.mo!==d.mo&&!P.length)P.push('teste contra a morte');return P.slice(0,3).join(', ')+(P.length>3?' e mais '+(P.length-3):'')||'mudança'}
-function fhAplica(E_,volta){const f=fichas[E_.id];if(!f||f.deleted)return;const a=volta?E_.a:E_.d,d=volta?E_.d:E_.a,c=calc(f),n=(cur,x,y)=>Math.max(0,(+cur||0)+x-y);f.pv=f.pv||{};f.pv.atual=Math.min(c.pv,n(f.pv.atual,a.at,d.at));f.pv.temp=n(f.pv.temp,a.te,d.te);f.pactUsed=n(f.pactUsed,a.pu,d.pu);
- [['slots','sl'],['res','rs'],['hd','hd']].forEach(([k,q])=>{const o=f[k]=f[k]||{};new Set([...Object.keys(a[q]),...Object.keys(d[q])]).forEach(i=>{const x=a[q][i]||0,y=d[q][i]||0;if(x!==y)o[i]=n(o[i],x,y)})});
- const it=(f.itens||[]).map(x=>[x.n]);if(fhMesmos(a.it,d.it)&&fhMesmos(a.it,it))a.it.forEach((x,i)=>{const y=d.it[i],z=f.itens[i];if(x[1]!==y[1])z.q=n(z.q,x[1],y[1]);if(x[2]!==y[2])z.cg=n(z.cg,x[2],y[2])});const mu=(f.magias||[]).map(x=>[x.nome]);if(fhMesmos(a.mu,d.mu)&&fhMesmos(a.mu,mu))a.mu.forEach((x,i)=>{const y=d.mu[i],z=f.magias[i];if(x[1]!==y[1]&&z.usos)z.usos.u=n(z.usos.u,x[1],y[1])});
- if(fhIgual(f.conc||'',d.co))f.conc=a.co;if(JSON.stringify(f.morte||{s:0,f:0})===d.mo)f.morte=JSON.parse(a.mo);if(f.pv.atual>0)f.morte={s:0,f:0};FH.mudo++;try{save(f)}finally{FH.mudo--}
- if(E_.eco&&SES){const t=MP.toks.get(E_.eco.t),x=volta?E_.eco.a:E_.eco.d,y=volta?E_.eco.d:E_.eco.a;if(t&&fhIgual((t.dados||{}).eco,y))mpDadosSalva(t,{eco:cpy(x)})}
- if((view==='ficha'||(typeof FR!=='undefined'&&FR.ab))&&F()&&F().id===f.id)renderFicha();if(SES&&view==='sessao')mpToksRender()}
+const FH = { L: [], u: {}, mudo: 0 },
+  fhK = o => {
+    const r = {};
+    Object.entries(o || {}).forEach(([k, v]) => {
+      if (typeof v === 'number' && v) r[k] = v;
+    });
+    return r;
+  };
+const fhFoto = f => ({
+  at: +(f.pv || {}).atual || 0,
+  te: +(f.pv || {}).temp || 0,
+  mo: JSON.stringify(f.morte || { s: 0, f: 0 }),
+  co: f.conc || '',
+  pu: +f.pactUsed || 0,
+  sl: fhK(f.slots),
+  rs: fhK(f.res),
+  hd: fhK(f.hd),
+  it: (f.itens || []).map(x => [x.n, +x.q || 0, +x.cg || 0]),
+  mu: (f.magias || []).map(x => [x.nome, +(x.usos || {}).u || 0]),
+  nv: (f.classes || []).reduce((a, x) => a + (+x.n || 0), 0)
+});
+const fhIgual = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  fhMesmos = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
+function fhSave(f) {
+  const n = fhFoto(f),
+    a = FH.u[f.id];
+  FH.u[f.id] = n;
+  if (!a || FH.mudo || CB.ref || a.nv !== n.nv || fhIgual(a, n)) return;
+  const m = (x, y) => fhMesmos(x, y) || fhIgual(x, y);
+  if (!m(a.it, n.it) && fhIgual({ ...a, it: 0 }, { ...n, it: 0 })) return;
+  const t = Date.now(),
+    u = FH.L[FH.L.length - 1];
+  if (u && u.id === f.id && t - u.t < 500) {
+    u.d = n;
+    u.t = t;
+    if (fhIgual(u.a, u.d)) FH.L.pop();
+  } else {
+    FH.L.push({ id: f.id, t, a, d: n });
+    if (FH.L.length > 30) FH.L.shift();
+  }
+  if (typeof hzPinta === 'function') hzPinta();
+}
+function fhTx(E_) {
+  const { a, d } = E_,
+    P = [],
+    f = fichas[E_.id],
+    sg_ = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  if (a.at !== d.at) P.push(sg_(d.at - a.at) + ' PV');
+  if (a.te !== d.te) P.push(sg_(d.te - a.te) + ' PV temp.');
+  const ks = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => (x[k] || 0) !== (y[k] || 0));
+  ks(a.sl, d.sl).forEach(k => P.push('espaço de ' + k + 'º'));
+  if (a.pu !== d.pu) P.push('espaço de pacto');
+  const R_ = ks(a.rs, d.rs);
+  if (R_.length) {
+    let L = [];
+    try {
+      L = allRes(f, calc(f));
+    } catch (e) {}
+    R_.forEach(k => P.push((L.find(x => x.id === k) || {}).n || 'uso'));
+  }
+  if (ks(a.hd, d.hd).length) P.push('dado de vida');
+  if (fhMesmos(a.it, d.it))
+    a.it.forEach((x, i) => {
+      if (!fhIgual(x, d.it[i])) P.push(x[0]);
+    });
+  if (fhMesmos(a.mu, d.mu))
+    a.mu.forEach((x, i) => {
+      if (!fhIgual(x, d.mu[i])) P.push(x[0]);
+    });
+  if (a.co !== d.co) P.push(d.co ? 'concentração em ' + d.co : 'fim da concentração');
+  if (a.mo !== d.mo && !P.length) P.push('teste contra a morte');
+  return P.slice(0, 3).join(', ') + (P.length > 3 ? ' e mais ' + (P.length - 3) : '') || 'mudança';
+}
+function fhAplica(E_, volta) {
+  const f = fichas[E_.id];
+  if (!f || f.deleted) return;
+  const a = volta ? E_.a : E_.d,
+    d = volta ? E_.d : E_.a,
+    c = calc(f),
+    n = (cur, x, y) => Math.max(0, (+cur || 0) + x - y);
+  f.pv = f.pv || {};
+  f.pv.atual = Math.min(c.pv, n(f.pv.atual, a.at, d.at));
+  f.pv.temp = n(f.pv.temp, a.te, d.te);
+  f.pactUsed = n(f.pactUsed, a.pu, d.pu);
+  [
+    ['slots', 'sl'],
+    ['res', 'rs'],
+    ['hd', 'hd']
+  ].forEach(([k, q]) => {
+    const o = (f[k] = f[k] || {});
+    new Set([...Object.keys(a[q]), ...Object.keys(d[q])]).forEach(i => {
+      const x = a[q][i] || 0,
+        y = d[q][i] || 0;
+      if (x !== y) o[i] = n(o[i], x, y);
+    });
+  });
+  const it = (f.itens || []).map(x => [x.n]);
+  if (fhMesmos(a.it, d.it) && fhMesmos(a.it, it))
+    a.it.forEach((x, i) => {
+      const y = d.it[i],
+        z = f.itens[i];
+      if (x[1] !== y[1]) z.q = n(z.q, x[1], y[1]);
+      if (x[2] !== y[2]) z.cg = n(z.cg, x[2], y[2]);
+    });
+  const mu = (f.magias || []).map(x => [x.nome]);
+  if (fhMesmos(a.mu, d.mu) && fhMesmos(a.mu, mu))
+    a.mu.forEach((x, i) => {
+      const y = d.mu[i],
+        z = f.magias[i];
+      if (x[1] !== y[1] && z.usos) z.usos.u = n(z.usos.u, x[1], y[1]);
+    });
+  if (fhIgual(f.conc || '', d.co)) f.conc = a.co;
+  if (JSON.stringify(f.morte || { s: 0, f: 0 }) === d.mo) f.morte = JSON.parse(a.mo);
+  if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
+  FH.mudo++;
+  try {
+    save(f);
+  } finally {
+    FH.mudo--;
+  }
+  if (E_.eco && SES) {
+    const t = MP.toks.get(E_.eco.t),
+      x = volta ? E_.eco.a : E_.eco.d,
+      y = volta ? E_.eco.d : E_.eco.a;
+    if (t && fhIgual((t.dados || {}).eco, y)) mpDadosSalva(t, { eco: cpy(x) });
+  }
+  if ((view === 'ficha' || (typeof FR !== 'undefined' && FR.ab)) && F() && F().id === f.id) renderFicha();
+  if (SES && view === 'sessao') mpToksRender();
+}
 /* a ação gasta junto volta junto */
-function fhEco(t,a,d){if(!SES||SES.souMestre||!t||t.membro!==SBuser.id)return;const fi=minhaFicha(),k=()=>{const u=FH.L[FH.L.length-1];if(u&&fi&&u.id===fi.id&&Math.abs(Date.now()-u.t)<900){if(u.eco)u.eco.d=cpy(d);else u.eco={t:t.id,a:cpy(a),d:cpy(d)}}};setTimeout(k,60)}
-const fhUlt=id=>{for(let i=FH.L.length-1;i>=0;i--)if(FH.L[i].id===id)return FH.L[i];return null};
-function fhVolta(id){const E_=fhUlt(id);if(!E_)return false;FH.L=FH.L.filter(x=>x!==E_);fhAplica(E_,true);hzPinta();desfaz('↶ Desfeito: '+esc(fhTx(E_)),()=>{fhAplica(E_,false);E_.t=Date.now();FH.L.push(E_);hzPinta();if(view==='ficha')renderFicha()},9000,'Refazer');return true}
-const fhBt=f=>{if(RO&&f.id===RO_ID)return'';const u=fhUlt(f.id);return u?`<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(fhTx(u))}" aria-label="Desfazer: ${esc(fhTx(u))}">↶ <span class="fhtx">${esc(fhTx(u))}</span></button>`:''};
+function fhEco(t, a, d) {
+  if (!SES || SES.souMestre || !t || t.membro !== SBuser.id) return;
+  const fi = minhaFicha(),
+    k = () => {
+      const u = FH.L[FH.L.length - 1];
+      if (u && fi && u.id === fi.id && Math.abs(Date.now() - u.t) < 900) {
+        if (u.eco) u.eco.d = cpy(d);
+        else u.eco = { t: t.id, a: cpy(a), d: cpy(d) };
+      }
+    };
+  setTimeout(k, 60);
+}
+const fhUlt = id => {
+  for (let i = FH.L.length - 1; i >= 0; i--) if (FH.L[i].id === id) return FH.L[i];
+  return null;
+};
+function fhVolta(id) {
+  const E_ = fhUlt(id);
+  if (!E_) return false;
+  FH.L = FH.L.filter(x => x !== E_);
+  fhAplica(E_, true);
+  hzPinta();
+  desfaz(
+    '↶ Desfeito: ' + esc(fhTx(E_)),
+    () => {
+      fhAplica(E_, false);
+      E_.t = Date.now();
+      FH.L.push(E_);
+      hzPinta();
+      if (view === 'ficha') renderFicha();
+    },
+    9000,
+    'Refazer'
+  );
+  return true;
+}
+const fhBt = f => {
+  if (RO && f.id === RO_ID) return '';
+  const u = fhUlt(f.id);
+  return u
+    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(fhTx(u))}" aria-label="Desfazer: ${esc(fhTx(u))}">↶ <span class="fhtx">${esc(fhTx(u))}</span></button>`
+    : '';
+};
 /* o mais recente entre mestre, mapa e ficha */
-function hzUlt(){if(!SES)return null;const L=[],d=dsfUlt(),o=obLe(),f=!SES.souMestre&&minhaFicha(),u=f&&fhUlt(f.id);if(d)L.push({t:d.ini?Math.max(d.t,d.h):d.t,tx:dsfTx(d),fn:()=>dsfVolta(1)});if(o.length)L.push({t:o[o.length-1].t,tx:o[o.length-1].rot,fn:obVolta});if(u)L.push({t:u.t,tx:fhTx(u),fn:()=>fhVolta(f.id)});return L.sort((a,b)=>b.t-a.t)[0]||null}
-let hzT=0;function hzPinta(){clearTimeout(hzT);hzT=setTimeout(()=>{document.querySelectorAll('[data-a=obvolta]').forEach(b=>b.disabled=!obLe().length);if(SES&&view==='sessao'&&sesAba==='mapa')iniRender()},80)}
-function save(f){if(RO&&f.id===RO_ID)return;try{fhSave(f)}catch(e){}try{if(SES&&SBuser){const m=sesMembros.find(x=>x.user_id===SBuser.id);if(m&&m.ficha_id===f.id){clearTimeout(save._pv);save._pv=setTimeout(()=>{try{if(!m.privada)mpSend('pvf',{u:SBuser.id,a:+f.pv.atual||0,t:+f.pv.temp||0,ta:f.tfAtiva||null,c:f.conc||'',m:f.morte||null,sl:f.slots||{},pu:+f.pactUsed||0,rs:f.res||{}});if(view==='sessao'&&sesAba==='mapa')mpToksRender()}catch(e){}},200)}}}catch(e){}/* resumo de vida e defesa: o que os colegas veem quando a ficha é privada (banco/2026-12-21_pv_publico.sql) */try{if(ehCpr(f)){const c=cpCalc(f),A=f.cp.armad;f.pvPub={a:Math.max(0,+f.pv.atual||0),m:c.pv,t:0,ca:A.corpo&&A.corpo.k?+A.corpo.pbAt||0:0}}else{const c=calc(f);f.pvPub={a:Math.max(0,+f.pv.atual||0),m:c.pv,t:Math.max(0,+f.pv.temp||0),ca:c.ca}}}catch(e){}
- if(ME){if(!f.dono)f.dono=ME;delete f.semConta}else if(!f.dono)f.semConta=1;f.updatedAt=Date.now();lastEdit=Date.now();fichas[f.id]=f;persist();clearTimeout(tmr[f.id]);tmr[f.id]=setTimeout(()=>push(f.id),700);if(SES)concMudou(f)}
-aoIniciar(async()=>{
- try{
-  if(!window.claude||!claude.use){setSync('local');return}
-  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-  if(!db||!user){setSync('local');return}
-  const me=await user.id(); if(!me){setSync('local');return}
-  ligarNuvem(db,me);
- }catch(e){setSync('local')}
+function hzUlt() {
+  if (!SES) return null;
+  const L = [],
+    d = dsfUlt(),
+    o = obLe(),
+    f = !SES.souMestre && minhaFicha(),
+    u = f && fhUlt(f.id);
+  if (d) L.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: dsfTx(d), fn: () => dsfVolta(1) });
+  if (o.length) L.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: obVolta });
+  if (u) L.push({ t: u.t, tx: fhTx(u), fn: () => fhVolta(f.id) });
+  return L.sort((a, b) => b.t - a.t)[0] || null;
+}
+let hzT = 0;
+function hzPinta() {
+  clearTimeout(hzT);
+  hzT = setTimeout(() => {
+    document.querySelectorAll('[data-a=obvolta]').forEach(b => (b.disabled = !obLe().length));
+    if (SES && view === 'sessao' && sesAba === 'mapa') iniRender();
+  }, 80);
+}
+function save(f) {
+  if (RO && f.id === RO_ID) return;
+  try {
+    fhSave(f);
+  } catch (e) {}
+  try {
+    if (SES && SBuser) {
+      const m = sesMembros.find(x => x.user_id === SBuser.id);
+      if (m && m.ficha_id === f.id) {
+        clearTimeout(save._pv);
+        save._pv = setTimeout(() => {
+          try {
+            if (!m.privada)
+              mpSend('pvf', {
+                u: SBuser.id,
+                a: +f.pv.atual || 0,
+                t: +f.pv.temp || 0,
+                ta: f.tfAtiva || null,
+                c: f.conc || '',
+                m: f.morte || null,
+                sl: f.slots || {},
+                pu: +f.pactUsed || 0,
+                rs: f.res || {}
+              });
+            if (view === 'sessao' && sesAba === 'mapa') mpToksRender();
+          } catch (e) {}
+        }, 200);
+      }
+    }
+  } catch (e) {}
+  /* resumo de vida e defesa: o que os colegas veem quando a ficha é privada (banco/2026-12-21_pv_publico.sql) */ try {
+    if (ehCpr(f)) {
+      const c = cpCalc(f),
+        A = f.cp.armad;
+      f.pvPub = { a: Math.max(0, +f.pv.atual || 0), m: c.pv, t: 0, ca: A.corpo && A.corpo.k ? +A.corpo.pbAt || 0 : 0 };
+    } else {
+      const c = calc(f);
+      f.pvPub = { a: Math.max(0, +f.pv.atual || 0), m: c.pv, t: Math.max(0, +f.pv.temp || 0), ca: c.ca };
+    }
+  } catch (e) {}
+  if (ME) {
+    if (!f.dono) f.dono = ME;
+    delete f.semConta;
+  } else if (!f.dono) f.semConta = 1;
+  f.updatedAt = Date.now();
+  lastEdit = Date.now();
+  fichas[f.id] = f;
+  persist();
+  clearTimeout(tmr[f.id]);
+  tmr[f.id] = setTimeout(() => push(f.id), 700);
+  if (SES) concMudou(f);
+}
+aoIniciar(async () => {
+  try {
+    if (!window.claude || !claude.use) {
+      setSync('local');
+      return;
+    }
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) {
+      setSync('local');
+      return;
+    }
+    const me = await user.id();
+    if (!me) {
+      setSync('local');
+      return;
+    }
+    ligarNuvem(db, me);
+  } catch (e) {
+    setSync('local');
+  }
 });
 /* biblioteca do banco: vem junto com o site; se falhar, usa a CDN */
-let supaP=null;function supaLib(){if(window.supabase&&window.supabase.createClient)return Promise.resolve(window.supabase);return supaP=supaP||scriptPoe(window.SUPA_URL||'lib/supabase.js').then(()=>{if(!window.supabase||!window.supabase.createClient)throw 0;return window.supabase}).catch(()=>import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')).catch(e=>{supaP=null;throw e})}
-function scriptPoe(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('não carregou '+u))};document.head.appendChild(s)})}
+let supaP = null;
+function supaLib() {
+  if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
+  return (supaP =
+    supaP ||
+    scriptPoe(window.SUPA_URL || 'lib/supabase.js')
+      .then(() => {
+        if (!window.supabase || !window.supabase.createClient) throw 0;
+        return window.supabase;
+      })
+      .catch(() => import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'))
+      .catch(e => {
+        supaP = null;
+        throw e;
+      }));
+}
+function scriptPoe(u) {
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = u;
+    s.onload = () => ok();
+    s.onerror = () => {
+      s.remove();
+      no(new Error('não carregou ' + u));
+    };
+    document.head.appendChild(s);
+  });
+}
 /* ---- dados pesados: textos das magias e monstros do SRD ----
    no site publicado eles chegam depois da primeira tela (construir.js preenche window.DADOS_URL) */
-const DADOS={p:null,fim:false},dadosOk=()=>!!(window.SRD52&&window.MAGTX)&&typeof SRDMON!=='undefined';
-const DADOS_U={},dadosUm=u=>DADOS_U[u]=DADOS_U[u]||scriptPoe(u).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>scriptPoe(u))).catch(e=>{delete DADOS_U[u];throw e});
+const DADOS = { p: null, fim: false },
+  dadosOk = () => !!(window.SRD52 && window.MAGTX) && typeof SRDMON !== 'undefined';
+const DADOS_U = {},
+  dadosUm = u =>
+    (DADOS_U[u] =
+      DADOS_U[u] ||
+      scriptPoe(u)
+        .catch(() => new Promise(r => setTimeout(r, 1500)).then(() => scriptPoe(u)))
+        .catch(e => {
+          delete DADOS_U[u];
+          throw e;
+        }));
 /* no Cyberpunk só as silhuetas dos tokens (tokarte) chegam sozinhas; textos de magias e monstros do D&D esperam alguém precisar
    (um toque em DADOS_ACAO ou a troca para o D&D em poeModo) */
-function dadosMesa(){return Promise.all((window.DADOS_URL||[]).filter(u=>/(^|\/)tokarte-/.test(u)).map(dadosUm)).catch(()=>{})}
-function dadosInicio(){return modoSis()==='cpr'?dadosMesa():dadosCarrega()}
-function dadosCarrega(){if(dadosOk())return Promise.resolve(true);if(DADOS.p)return DADOS.p;const um=dadosUm;
- return DADOS.p=Promise.all((window.DADOS_URL||[]).map(um)).then(()=>true,()=>false).then(ok=>{DADOS.p=null;DADOS.fim=true;if(ok){const a=document.activeElement,dig=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);if(!dig&&!$('#modalroot').innerHTML){if(view==='oficina')renderOficina();else if(view==='ficha'&&tab==='magias')renderFicha()}}return ok})}
+function dadosMesa() {
+  return Promise.all((window.DADOS_URL || []).filter(u => /(^|\/)tokarte-/.test(u)).map(dadosUm)).catch(() => {});
+}
+function dadosInicio() {
+  return modoSis() === 'cpr' ? dadosMesa() : dadosCarrega();
+}
+function dadosCarrega() {
+  if (dadosOk()) return Promise.resolve(true);
+  if (DADOS.p) return DADOS.p;
+  const um = dadosUm;
+  return (DADOS.p = Promise.all((window.DADOS_URL || []).map(um))
+    .then(
+      () => true,
+      () => false
+    )
+    .then(ok => {
+      DADOS.p = null;
+      DADOS.fim = true;
+      if (ok) {
+        const a = document.activeElement,
+          dig = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+        if (!dig && !$('#modalroot').innerHTML) {
+          if (view === 'oficina') renderOficina();
+          else if (view === 'ficha' && tab === 'magias') renderFicha();
+        }
+      }
+      return ok;
+    }));
+}
 /* toques que dependem deles esperam a chegada (poucos segundos, e só na primeira visita) */
-const DADOS_ACAO=new Set(['infomag','cast','castja','magtipo','docast','moncast','reacusa','rpusa','cmdesc','srdver','srdcat','srdcopia','mptoksrd','mptoknovo','addmag','catmag']);
-function dadosEspera(a,fn){if(dadosOk()||DADOS.fim||!DADOS_ACAO.has(a)||!(window.DADOS_URL||[]).length)return false;let foi=false;const vai=()=>{if(!foi){foi=true;fn()}};dadosCarrega().then(vai);setTimeout(vai,6000);return true}
+const DADOS_ACAO = new Set([
+  'infomag',
+  'cast',
+  'castja',
+  'magtipo',
+  'docast',
+  'moncast',
+  'reacusa',
+  'rpusa',
+  'cmdesc',
+  'srdver',
+  'srdcat',
+  'srdcopia',
+  'mptoksrd',
+  'mptoknovo',
+  'addmag',
+  'catmag'
+]);
+function dadosEspera(a, fn) {
+  if (dadosOk() || DADOS.fim || !DADOS_ACAO.has(a) || !(window.DADOS_URL || []).length) return false;
+  let foi = false;
+  const vai = () => {
+    if (!foi) {
+      foi = true;
+      fn();
+    }
+  };
+  dadosCarrega().then(vai);
+  setTimeout(vai, 6000);
+  return true;
+}
 /* ---- limpeza do que vem de fora ----
    todo dado do banco e do canal ao vivo passa por aqui antes de entrar no app. Texto livre (nome, notas,
    descrições) fica como está, porque as telas já o protegem com esc(). Números, identificadores, cores e
    imagens não podem trazer aspas nem sinais de HTML. O teste injecao.py cobre cada campo */
-const SEG_TIRA=new Set('id x y x0 y0 x1 y1 r r2 r3 cd dc v w h sv ca ac q cg cgm max min atual temp hp tam alt ex exa insp p u k lv nv ts larg rest iv tema_v esc cel ox oy m int nat secreta oculto'.split(' ')),SEG_SUB=new Set('attr fx pv pts slots res usos grade a b morte moedas hd'.split(' ')),SEG_IMG=new Set('img img2 mini foto fundo retrato'.split(' '));
-const segTira=v=>typeof v==='string'?v.replace(/[<>"'`]/g,''):v,segImg=v=>typeof v==='string'&&/[<>"'`\\\n]/.test(v)?'':v,segCor=v=>typeof v==='string'&&!/^[#\w(),.% \/-]*$/.test(v)?'':v;
-function seguro(o,sub,n=0){if(!o||typeof o!=='object'||n>14)return o;for(const k in o){const v=o[k];if(v&&typeof v==='object'){if(k==='classes'&&Array.isArray(v))v.forEach(c=>{if(c&&typeof c==='object')c.n=segTira(c.n)});seguro(v,sub||SEG_SUB.has(k),n+1)}else if(typeof v==='string'){if(SEG_IMG.has(k))o[k]=segImg(v);else if(k==='cor')o[k]=segCor(v);else if(sub||SEG_TIRA.has(k))o[k]=segTira(v)}}return o}
-function sbLimpo(sb){const P=o=>new Proxy(o,{get(t,k){const v=t[k];if(typeof v!=='function')return v;if(k==='then')return(a,b)=>v.call(t,r=>{if(r&&r.data)seguro(r.data);return a?a(r):r},b);return(...x)=>{const y=v.apply(t,x);return y&&typeof y==='object'&&!(y instanceof Promise)?P(y):y}}});
- return new Proxy(sb,{get(t,k){const v=t[k];if(k==='from'||k==='rpc')return(...x)=>P(v.apply(t,x));return typeof v==='function'?v.bind(t):v}})}
-function ligarNuvem(db,me){
-  remote={db,base:'data/users/'+me};ME=me; setSync('conectando');
-  const to=setTimeout(()=>setSync('local'),10000);
-  db.collection(remote.base).onSnapshot(snap=>{
-   clearTimeout(to);
-   let ch=false,curCh=false;
-   for(const d of snap.docs){
-    const r=d.data(); if(!r||(r.dono&&r.dono!==me))continue; const id=r.id||d.id; remoteAt[id]=r.updatedAt||0;
-    const l=fichas[id];
-    if(!l||(r.updatedAt||0)>(l.updatedAt||0)){fichas[id]=norm(clone(r));ch=true;if(id===cur)curCh=true}
-    if(fichas[id].dono!==me){fichas[id].dono=me;ch=true}
-   }
-   if(!(snap.metadata&&snap.metadata.fromCache)){
-    for(const id in fichas){const f=fichas[id];if(f.semConta&&!f.dono){f.dono=me;delete f.semConta;ch=true}if(f.dono===me&&(!(id in remoteAt)||(f.updatedAt||0)>remoteAt[id]))push(id)}
-    if(!nuvemOk){nuvemOk=true;ch=true}
-    setSync('nuvem');
-   }
-   if(ch){persist();if(view==='inicio')renderHome();else if(view==='ficha'&&curCh&&Date.now()-lastEdit>4000)renderFicha()}
-  },()=>setSync('erro'));
-  db.collection(remote.base+'/lists/hb').onSnapshot(snap=>{let ch=false;const seen={};
-   for(const d of snap.docs){const r=d.data();if(!r)continue;const id=r.id||d.id;seen[id]=r.updatedAt||0;const l=HB[id];if(!l||(r.updatedAt||0)>(l.updatedAt||0)){HB[id]=clone(r);ch=true}}
-   if(!(snap.metadata&&snap.metadata.fromCache))for(const id in HB)if(!(id in seen)||(HB[id].updatedAt||0)>seen[id])pushHB(id);
-   if(ch){persistHB();injectHB();if(view==='oficina')renderOficina()}},()=>{});
+const SEG_TIRA = new Set(
+    'id x y x0 y0 x1 y1 r r2 r3 cd dc v w h sv ca ac q cg cgm max min atual temp hp tam alt ex exa insp p u k lv nv ts larg rest iv tema_v esc cel ox oy m int nat secreta oculto'.split(
+      ' '
+    )
+  ),
+  SEG_SUB = new Set('attr fx pv pts slots res usos grade a b morte moedas hd'.split(' ')),
+  SEG_IMG = new Set('img img2 mini foto fundo retrato'.split(' '));
+const segTira = v => (typeof v === 'string' ? v.replace(/[<>"'`]/g, '') : v),
+  segImg = v => (typeof v === 'string' && /[<>"'`\\\n]/.test(v) ? '' : v),
+  segCor = v => (typeof v === 'string' && !/^[#\w(),.% \/-]*$/.test(v) ? '' : v);
+function seguro(o, sub, n = 0) {
+  if (!o || typeof o !== 'object' || n > 14) return o;
+  for (const k in o) {
+    const v = o[k];
+    if (v && typeof v === 'object') {
+      if (k === 'classes' && Array.isArray(v))
+        v.forEach(c => {
+          if (c && typeof c === 'object') c.n = segTira(c.n);
+        });
+      seguro(v, sub || SEG_SUB.has(k), n + 1);
+    } else if (typeof v === 'string') {
+      if (SEG_IMG.has(k)) o[k] = segImg(v);
+      else if (k === 'cor') o[k] = segCor(v);
+      else if (sub || SEG_TIRA.has(k)) o[k] = segTira(v);
+    }
+  }
+  return o;
+}
+function sbLimpo(sb) {
+  const P = o =>
+    new Proxy(o, {
+      get(t, k) {
+        const v = t[k];
+        if (typeof v !== 'function') return v;
+        if (k === 'then')
+          return (a, b) =>
+            v.call(
+              t,
+              r => {
+                if (r && r.data) seguro(r.data);
+                return a ? a(r) : r;
+              },
+              b
+            );
+        return (...x) => {
+          const y = v.apply(t, x);
+          return y && typeof y === 'object' && !(y instanceof Promise) ? P(y) : y;
+        };
+      }
+    });
+  return new Proxy(sb, {
+    get(t, k) {
+      const v = t[k];
+      if (k === 'from' || k === 'rpc') return (...x) => P(v.apply(t, x));
+      return typeof v === 'function' ? v.bind(t) : v;
+    }
+  });
+}
+function ligarNuvem(db, me) {
+  remote = { db, base: 'data/users/' + me };
+  ME = me;
+  setSync('conectando');
+  const to = setTimeout(() => setSync('local'), 10000);
+  db.collection(remote.base).onSnapshot(
+    snap => {
+      clearTimeout(to);
+      let ch = false,
+        curCh = false;
+      for (const d of snap.docs) {
+        const r = d.data();
+        if (!r || (r.dono && r.dono !== me)) continue;
+        const id = r.id || d.id;
+        remoteAt[id] = r.updatedAt || 0;
+        const l = fichas[id];
+        if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) {
+          fichas[id] = norm(clone(r));
+          ch = true;
+          if (id === cur) curCh = true;
+        }
+        if (fichas[id].dono !== me) {
+          fichas[id].dono = me;
+          ch = true;
+        }
+      }
+      if (!(snap.metadata && snap.metadata.fromCache)) {
+        for (const id in fichas) {
+          const f = fichas[id];
+          if (f.semConta && !f.dono) {
+            f.dono = me;
+            delete f.semConta;
+            ch = true;
+          }
+          if (f.dono === me && (!(id in remoteAt) || (f.updatedAt || 0) > remoteAt[id])) push(id);
+        }
+        if (!nuvemOk) {
+          nuvemOk = true;
+          ch = true;
+        }
+        setSync('nuvem');
+      }
+      if (ch) {
+        persist();
+        if (view === 'inicio') renderHome();
+        else if (view === 'ficha' && curCh && Date.now() - lastEdit > 4000) renderFicha();
+      }
+    },
+    () => setSync('erro')
+  );
+  db.collection(remote.base + '/lists/hb').onSnapshot(
+    snap => {
+      let ch = false;
+      const seen = {};
+      for (const d of snap.docs) {
+        const r = d.data();
+        if (!r) continue;
+        const id = r.id || d.id;
+        seen[id] = r.updatedAt || 0;
+        const l = HB[id];
+        if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) {
+          HB[id] = clone(r);
+          ch = true;
+        }
+      }
+      if (!(snap.metadata && snap.metadata.fromCache)) for (const id in HB) if (!(id in seen) || (HB[id].updatedAt || 0) > seen[id]) pushHB(id);
+      if (ch) {
+        persistHB();
+        injectHB();
+        if (view === 'oficina') renderOficina();
+      }
+    },
+    () => {}
+  );
 }
 /* ---------- Nuvem própria (Supabase), ativada pelo config.js ---------- */
-let SB=null,SBuser=null;
-function supaDB(sb,uid){const kindOf=p=>p.includes('/lists/hb')?'hb':'ficha',timers=[];
- return{doc(p){const id=p.split('/').pop(),kind=kindOf(p);return{set:o=>sb.from('registros').upsert({user_id:uid,kind,id,data:o,updated_at:new Date().toISOString()},{onConflict:'user_id,kind,id'}).then(r=>{if(r.error)throw r.error})}},
-  collection(p){const kind=kindOf(p);return{onSnapshot(cb,err){/* guarda o que já veio; depois só baixa o que mudou */
-   const M=new Map();let cheio=false,ocup=false;const q=c=>sb.from('registros').select(c).eq('user_id',uid).eq('kind',kind),poe=L=>L.forEach(x=>M.set(x.id,x)),ck=r=>{if(r.error)throw r.error;return r.data||[]};
-   const load=async()=>{if(ocup)return;ocup=true;try{if(!cheio){poe(ck(await q('id,data,updated_at')));cheio=true}else{const I=ck(await q('id,updated_at')),ids=new Set(I.map(x=>x.id)),mud=I.filter(x=>!M.has(x.id)||M.get(x.id).updated_at!==x.updated_at).map(x=>x.id);[...M.keys()].forEach(k=>{if(!ids.has(k))M.delete(k)});if(mud.length)poe(ck(mud.length>40?await q('id,data,updated_at'):await q('id,data,updated_at').in('id',mud)))}cb({docs:[...M.values()].map(x=>({id:x.id,data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}finally{ocup=false}};
-   load();setInterval(()=>{if(SBuser)load()},60000);addEventListener('focus',()=>{if(SBuser)load()})}}}}}
-async function iniciarSupa(){const N=window.NUVEM;if(!N||!N.url||!N.chave||(window.claude&&claude.use))return;
- $('#contaBtn').hidden=false;
- try{const lib=window.__supaMock||await supaLib();
-  SB=sbLimpo(lib.createClient(String(N.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''),String(N.chave).trim()));const {data}=await SB.auth.getSession();if(data&&data.session)entrouSupa(data.session.user);else{let sc=null;try{sc=localStorage.getItem('forja.semconta')}catch(e){}if(!sc&&!location.hash.startsWith('#ver/'))loginTela()}}catch(e){setSync('erro')}}
-const nickDe=u=>(u&&u.user_metadata&&u.user_metadata.nick)||'';
-function entrouSupa(u){if(TV){tvLiga(u);return}SBuser=u;if(CR_P)setTimeout(()=>{if(CR_P)crAbre(...CR_P)},600);contaPinta();PFpuxa();ligarNuvem(supaDB(SB,u.id),u.id);let sid=null;try{sid=localStorage.getItem(SES_K)}catch(e){}if(sid)sesAbrir(sid).then(()=>{if(view==='sessao'||view==='sessoes')renderSessao()});else if(view==='sessao'||view==='sessoes')renderSessao()}
-let lgModo='entrar';   /* APP_VER fica em src/app/00-versao/010-versao.js */
-function loginTela(){let el=$('#loginTela');if(!el){el=document.createElement('div');el.id='loginTela';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Entrar em A Forja');document.body.appendChild(el)}
- const novo=lgModo==='criar';
- el.innerHTML=`<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
- <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo?'':'on'}">Entrar</button><button data-a="lgmodo" data-v="criar" class="${novo?'on':''}">Criar conta</button></div>
+let SB = null,
+  SBuser = null;
+function supaDB(sb, uid) {
+  const kindOf = p => (p.includes('/lists/hb') ? 'hb' : 'ficha'),
+    timers = [];
+  return {
+    doc(p) {
+      const id = p.split('/').pop(),
+        kind = kindOf(p);
+      return {
+        set: o =>
+          sb
+            .from('registros')
+            .upsert({ user_id: uid, kind, id, data: o, updated_at: new Date().toISOString() }, { onConflict: 'user_id,kind,id' })
+            .then(r => {
+              if (r.error) throw r.error;
+            })
+      };
+    },
+    collection(p) {
+      const kind = kindOf(p);
+      return {
+        onSnapshot(cb, err) {
+          /* guarda o que já veio; depois só baixa o que mudou */
+          const M = new Map();
+          let cheio = false,
+            ocup = false;
+          const q = c => sb.from('registros').select(c).eq('user_id', uid).eq('kind', kind),
+            poe = L => L.forEach(x => M.set(x.id, x)),
+            ck = r => {
+              if (r.error) throw r.error;
+              return r.data || [];
+            };
+          const load = async () => {
+            if (ocup) return;
+            ocup = true;
+            try {
+              if (!cheio) {
+                poe(ck(await q('id,data,updated_at')));
+                cheio = true;
+              } else {
+                const I = ck(await q('id,updated_at')),
+                  ids = new Set(I.map(x => x.id)),
+                  mud = I.filter(x => !M.has(x.id) || M.get(x.id).updated_at !== x.updated_at).map(x => x.id);
+                [...M.keys()].forEach(k => {
+                  if (!ids.has(k)) M.delete(k);
+                });
+                if (mud.length) poe(ck(mud.length > 40 ? await q('id,data,updated_at') : await q('id,data,updated_at').in('id', mud)));
+              }
+              cb({ docs: [...M.values()].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
+            } catch (e) {
+              err && err(e);
+            } finally {
+              ocup = false;
+            }
+          };
+          load();
+          setInterval(() => {
+            if (SBuser) load();
+          }, 60000);
+          addEventListener('focus', () => {
+            if (SBuser) load();
+          });
+        }
+      };
+    }
+  };
+}
+async function iniciarSupa() {
+  const N = window.NUVEM;
+  if (!N || !N.url || !N.chave || (window.claude && claude.use)) return;
+  $('#contaBtn').hidden = false;
+  try {
+    const lib = window.__supaMock || (await supaLib());
+    SB = sbLimpo(
+      lib.createClient(
+        String(N.url)
+          .trim()
+          .replace(/\/(rest|auth)\/v1\/?.*$/, '')
+          .replace(/\/+$/, ''),
+        String(N.chave).trim()
+      )
+    );
+    const { data } = await SB.auth.getSession();
+    if (data && data.session) entrouSupa(data.session.user);
+    else {
+      let sc = null;
+      try {
+        sc = localStorage.getItem('forja.semconta');
+      } catch (e) {}
+      if (!sc && !location.hash.startsWith('#ver/')) loginTela();
+    }
+  } catch (e) {
+    setSync('erro');
+  }
+}
+const nickDe = u => (u && u.user_metadata && u.user_metadata.nick) || '';
+function entrouSupa(u) {
+  if (TV) {
+    tvLiga(u);
+    return;
+  }
+  SBuser = u;
+  if (CR_P)
+    setTimeout(() => {
+      if (CR_P) crAbre(...CR_P);
+    }, 600);
+  contaPinta();
+  PFpuxa();
+  ligarNuvem(supaDB(SB, u.id), u.id);
+  let sid = null;
+  try {
+    sid = localStorage.getItem(SES_K);
+  } catch (e) {}
+  if (sid)
+    sesAbrir(sid).then(() => {
+      if (view === 'sessao' || view === 'sessoes') renderSessao();
+    });
+  else if (view === 'sessao' || view === 'sessoes') renderSessao();
+}
+let lgModo = 'entrar'; /* APP_VER fica em src/app/00-versao/010-versao.js */
+function loginTela() {
+  let el = $('#loginTela');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loginTela';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', 'Entrar em A Forja');
+    document.body.appendChild(el);
+  }
+  const novo = lgModo === 'criar';
+  el.innerHTML = `<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p></div>
+ <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo ? '' : 'on'}">Entrar</button><button data-a="lgmodo" data-v="criar" class="${novo ? 'on' : ''}">Criar conta</button></div>
  <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email"></div>
- <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="mínimo 6 caracteres"></div>${novo?'<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" placeholder="Como seus amigos te conhecem"></div>':''}
+ <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo ? 'new-password' : 'current-password'}" placeholder="mínimo 6 caracteres"></div>${novo ? '<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" placeholder="Como seus amigos te conhecem"></div>' : ''}
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status"></p>
- <button class="btn pri" data-a="${novo?'criarconta':'entrarconta'}">${novo?'Criar conta e entrar':'Entrar'}</button><p class="mute" style="font-size:11px;margin:0;text-align:center">Versão ${APP_VER} · servidor ${esc(((window.NUVEM||{}).url||'').replace(/^https?:\/\//,'').split('.')[0]||'—')}</p></div>
+ <button class="btn pri" data-a="${novo ? 'criarconta' : 'entrarconta'}">${novo ? 'Criar conta e entrar' : 'Entrar'}</button><p class="mute" style="font-size:11px;margin:0;text-align:center">Versão ${APP_VER} · servidor ${esc(((window.NUVEM || {}).url || '').replace(/^https?:\/\//, '').split('.')[0] || '—')}</p></div>
  <div style="text-align:center"><button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button><p class="mute" style="font-size:13px;margin:6px 0 0">As fichas ficam salvas só neste navegador. Você pode criar a conta depois.</p></div></div>`;
- setTimeout(()=>{const i=$('#cx-e');if(i)i.focus()},50)}
-function fecharLogin(){const el=$('#loginTela');if(el)el.remove();if(view==='inicio')brIni()}
-function contaModal(){if(!SB){show({label:'Conta',total:'—',det:'Sem conexão com o servidor. Verifique a internet.'});return}
- if(SBuser){go('conta');return}
- modal(`<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas que já estão neste navegador vão para a sua conta.</p>
+  setTimeout(() => {
+    const i = $('#cx-e');
+    if (i) i.focus();
+  }, 50);
+}
+function fecharLogin() {
+  const el = $('#loginTela');
+  if (el) el.remove();
+  if (view === 'inicio') brIni();
+}
+function contaModal() {
+  if (!SB) {
+    show({ label: 'Conta', total: '—', det: 'Sem conexão com o servidor. Verifique a internet.' });
+    return;
+  }
+  if (SBuser) {
+    go('conta');
+    return;
+  }
+  modal(`<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas que já estão neste navegador vão para a sua conta.</p>
  <div><label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email"></div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>
- <div class="row" style="margin-top:8px"><button class="btn pri" data-a="entrarconta">Entrar</button><button class="btn" data-a="criarconta">Criar conta</button><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`)}
-async function authSupa(novo){const e=$('#cx-e').value.trim().toLowerCase(),pw=$('#cx-s').value,msg=$('#cx-msg');if(!e||pw.length<6){msg.textContent='Preencha o e-mail e uma senha de pelo menos 6 caracteres.';return}
- msg.textContent=novo?'Criando conta…':'Entrando…';
- try{const nk=($('#cx-n')&&$('#cx-n').value.trim().slice(0,30))||'';const r=novo?await SB.auth.signUp(nk?{email:e,password:pw,options:{data:{nick:nk}}}:{email:e,password:pw}):await SB.auth.signInWithPassword({email:e,password:pw});
-  if(r.error){const m=String(r.error.message||r.error.msg||r.error.code||'erro');msg.textContent=(/invalid login credentials/i.test(m)?(novo?'Não foi possível criar a conta.':'E-mail ou senha incorretos (ou a conta ainda não existe: use Criar conta).'):/api key|apikey|jwt|unauthorized|no api/i.test(m)?'A chave do config.js está errada ou incompleta. Confira a Publishable key no Supabase.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link enviado e tente entrar de novo.':/already/i.test(m)?'Esse e-mail já tem conta. Use Entrar.':/email/i.test(m)&&/invalid/i.test(m)?'O Supabase recusou esse e-mail.':/signups? not allowed|disabled/i.test(m)?'O cadastro está desativado no Supabase (Authentication → Sign In / Providers → Allow new users to sign up).':/password/i.test(m)?'Senha recusada pelo Supabase: use uma senha mais forte.':'Não foi possível concluir.')+' Detalhe: '+m;return}
-  if(!r.data.session){msg.textContent=novo?'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no Supabase e tente Entrar.':'Não foi possível entrar.';return}
-  closeModal();fecharLogin();entrouSupa(r.data.session.user);show({label:'Conta',total:'✓',det:'Conectado. Suas fichas agora ficam salvas na nuvem.'})}catch(err){msg.textContent='Não foi possível conectar. Verifique a internet.'}}
-async function sairSupa(){clearTimeout(pfT);await PFenvia().catch(()=>{});try{await SB.auth.signOut()}catch(e){}try{delete PF.foto;delete PF.dono;localStorage.setItem(PF_K,JSON.stringify(PF));localStorage.removeItem('forja.semconta');localStorage.removeItem(SES_K)}catch(e){}SBuser=null;remote=null;fichas={};HB={};persist();persistHB();injectHB();closeModal();location.reload()}
+ <div class="row" style="margin-top:8px"><button class="btn pri" data-a="entrarconta">Entrar</button><button class="btn" data-a="criarconta">Criar conta</button><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`);
+}
+async function authSupa(novo) {
+  const e = $('#cx-e').value.trim().toLowerCase(),
+    pw = $('#cx-s').value,
+    msg = $('#cx-msg');
+  if (!e || pw.length < 6) {
+    msg.textContent = 'Preencha o e-mail e uma senha de pelo menos 6 caracteres.';
+    return;
+  }
+  msg.textContent = novo ? 'Criando conta…' : 'Entrando…';
+  try {
+    const nk = ($('#cx-n') && $('#cx-n').value.trim().slice(0, 30)) || '';
+    const r = novo
+      ? await SB.auth.signUp(nk ? { email: e, password: pw, options: { data: { nick: nk } } } : { email: e, password: pw })
+      : await SB.auth.signInWithPassword({ email: e, password: pw });
+    if (r.error) {
+      const m = String(r.error.message || r.error.msg || r.error.code || 'erro');
+      msg.textContent =
+        (/invalid login credentials/i.test(m)
+          ? novo
+            ? 'Não foi possível criar a conta.'
+            : 'E-mail ou senha incorretos (ou a conta ainda não existe: use Criar conta).'
+          : /api key|apikey|jwt|unauthorized|no api/i.test(m)
+            ? 'A chave do config.js está errada ou incompleta. Confira a Publishable key no Supabase.'
+            : /not confirmed/i.test(m)
+              ? 'Confirme seu e-mail pelo link enviado e tente entrar de novo.'
+              : /already/i.test(m)
+                ? 'Esse e-mail já tem conta. Use Entrar.'
+                : /email/i.test(m) && /invalid/i.test(m)
+                  ? 'O Supabase recusou esse e-mail.'
+                  : /signups? not allowed|disabled/i.test(m)
+                    ? 'O cadastro está desativado no Supabase (Authentication → Sign In / Providers → Allow new users to sign up).'
+                    : /password/i.test(m)
+                      ? 'Senha recusada pelo Supabase: use uma senha mais forte.'
+                      : 'Não foi possível concluir.') +
+        ' Detalhe: ' +
+        m;
+      return;
+    }
+    if (!r.data.session) {
+      msg.textContent = novo
+        ? 'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no Supabase e tente Entrar.'
+        : 'Não foi possível entrar.';
+      return;
+    }
+    closeModal();
+    fecharLogin();
+    entrouSupa(r.data.session.user);
+    show({ label: 'Conta', total: '✓', det: 'Conectado. Suas fichas agora ficam salvas na nuvem.' });
+  } catch (err) {
+    msg.textContent = 'Não foi possível conectar. Verifique a internet.';
+  }
+}
+async function sairSupa() {
+  clearTimeout(pfT);
+  await PFenvia().catch(() => {});
+  try {
+    await SB.auth.signOut();
+  } catch (e) {}
+  try {
+    delete PF.foto;
+    delete PF.dono;
+    localStorage.setItem(PF_K, JSON.stringify(PF));
+    localStorage.removeItem('forja.semconta');
+    localStorage.removeItem(SES_K);
+  } catch (e) {}
+  SBuser = null;
+  remote = null;
+  fichas = {};
+  HB = {};
+  persist();
+  persistHB();
+  injectHB();
+  closeModal();
+  location.reload();
+}
 aoIniciar(iniciarSupa);
-

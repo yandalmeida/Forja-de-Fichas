@@ -1,104 +1,418 @@
-const R=window.REGRAS,MG=window.MAGIAS,TL=window.TALENTOS;
-const TWOH=new Set(['Alabarda','Espada grande','Glaive','Machado grande','Malho','Arco longo','Arco curto','Besta leve','Besta pesada']);
-const PREP={bardo:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],clerigo:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],druida:[4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],mago:[4,5,6,7,9,10,11,12,14,15,16,16,17,18,19,21,22,23,24,25],feiticeiro:[2,4,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22],bruxo:[2,3,4,5,6,7,8,9,10,10,11,11,12,12,13,13,14,14,15,15],paladino:[2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15],patrulheiro:[2,3,4,5,6,6,7,7,9,9,10,10,11,11,12,12,14,14,15,15]};
-const CANT={bardo:2,clerigo:3,druida:2,feiticeiro:4,bruxo:2,mago:3};
-const SVN={FOR:'for',DES:'des',CON:'con',INT:'int',SAB:'sab',CAR:'car'};
+const R = window.REGRAS,
+  MG = window.MAGIAS,
+  TL = window.TALENTOS;
+const TWOH = new Set(['Alabarda', 'Espada grande', 'Glaive', 'Machado grande', 'Malho', 'Arco longo', 'Arco curto', 'Besta leve', 'Besta pesada']);
+const PREP = {
+  bardo: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  clerigo: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  druida: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  mago: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25],
+  feiticeiro: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  bruxo: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
+  paladino: [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15],
+  patrulheiro: [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15]
+};
+const CANT = { bardo: 2, clerigo: 3, druida: 2, feiticeiro: 4, bruxo: 2, mago: 3 };
+const SVN = { FOR: 'for', DES: 'des', CON: 'con', INT: 'int', SAB: 'sab', CAR: 'car' };
 /* ---- pacotes de conteúdo ---- */
-const PACKS={phb24:'Livro do Jogador 2024',xge:'Guia de Xanathar',tce:'Caldeirão de Tasha',vgm:'Guia de Volo',mtf:'Tomo de Mordenkainen',ee:'Elemental Evil',scag:'Costa da Espada',vrgr:'Ravenloft',yan:'Lâmina Wuju (homebrew)',hb:'Homebrew',dmg:'Guia do Mestre',bh:'Caçador de Sangue (homebrew)',bh14:'Caçador de Sangue (homebrew)',nj:'Ninja (homebrew)',nj14:'Ninja (homebrew)',xm:'Xamã (homebrew)',mi:'Místico (UA)',pi:'Pirata (homebrew)',pi14:'Pirata (homebrew)',cd:'Cavaleiro do Dragão (homebrew)',cd14:'Cavaleiro do Dragão (homebrew)',ee2:'Espadachim Espiritual (homebrew)',ee214:'Espadachim Espiritual (homebrew)',alq:'Manual do Alquimista (homebrew)',md:'Meio-Dragão (homebrew)',md14:'Meio-Dragão (homebrew)',ar:'Círculo da Aranha (homebrew)',ar14:'Círculo da Aranha (homebrew)',pm:'Poções Mágicas (homebrew)',na:'Novos Arquétipos (homebrew)',na14:'Novos Arquétipos (homebrew)',tb:'Tomo de Batalha (homebrew)',ep:'Personagens Épicos (níveis 21–30)',ep14:'Personagens Épicos (níveis 21–30)',fe:'Tenha Fé (deuses)',cz:'Cozinheiro (homebrew)',sc:'Acadêmico (homebrew)',br:'A Bruxa-Rainha (homebrew)',br14:'A Bruxa-Rainha (homebrew)',cz14:'Cozinheiro (homebrew)',sc14:'Acadêmico (homebrew)',mc:'Masmorras Cruéis (regras variantes)',mc14:'Masmorras Cruéis (regras variantes)',fe14:'Tenha Fé (deuses)',tb14:'Tomo de Batalha (homebrew)',mi14:'Místico (UA)',xm14:'Xamã (homebrew)',vrgr14:'Ravenloft',scag14:'Costa da Espada',phb14:'Livro do Jogador 2014',xge14:'Guia de Xanathar',tce14:'Caldeirão de Tasha',vgm14:'Guia de Volo',mtf14:'Tomo de Mordenkainen',ee14:'Elemental Evil',alq14:'Manual do Alquimista (homebrew)',pm14:'Poções Mágicas (homebrew)',ftd:'Tesouro dos Dragões de Fizban',ftd14:'Tesouro dos Dragões de Fizban',bgg:'Glória dos Gigantes',bgg14:'Glória dos Gigantes',egw:'Guia de Wildemount',egw14:'Guia de Wildemount',ebr:'Eberron: A Última Guerra',ebr14:'Eberron: A Última Guerra',ggr:'Ravnica',ggr14:'Ravnica',mot:'Theros',mot14:'Theros',wbw:'Além da Luz Feérica',wbw14:'Além da Luz Feérica',scc:'Strixhaven',scc14:'Strixhaven',sjr:'Spelljammer',sjr14:'Spelljammer',dlq:'Dragonlance',dlq14:'Dragonlance',psc:'Planescape',psc14:'Planescape',bmt:'Livro das Muitas Coisas',bmt14:'Livro das Muitas Coisas',aci:'Acquisitions Incorporated',aci14:'Acquisitions Incorporated',avu:'Tortle, Grung e Locathah',avu14:'Tortle, Grung e Locathah',avt:'Antecedentes de aventuras',avt14:'Antecedentes de aventuras',dmo:'Guia do Mestre 2014',dmo14:'Guia do Mestre 2014',uat:'Unearthed Arcana',uat14:'Unearthed Arcana',psa:'Plane Shift: Amonkhet',psa14:'Plane Shift: Amonkhet',crm:'Pistoleiro (homebrew)',crm14:'Pistoleiro (homebrew)',fr24:'Heróis de Faerûn',ef24:'Eberron: Forja do Artífice',rv24:'Ravenloft: Os Horrores Interiores',au24:'Arcana Unleashed',dd24:'D&D Beyond Drops',ww24:'World of Warcraft',as24:'Livro das Fomes de Astarion',lw24:'Lorwyn: Primeira Luz',pl24:'Project Lamordia',tdr:'Tal\'Dorei Renascida (homebrew)',tdr14:'Tal\'Dorei Renascida (homebrew)',exe:'Explorando Eberron (homebrew)',exe14:'Explorando Eberron (homebrew)',fan:'Runeterra e DMs Guild (homebrew)',fan14:'Runeterra e DMs Guild (homebrew)'};
+const PACKS = {
+  phb24: 'Livro do Jogador 2024',
+  xge: 'Guia de Xanathar',
+  tce: 'Caldeirão de Tasha',
+  vgm: 'Guia de Volo',
+  mtf: 'Tomo de Mordenkainen',
+  ee: 'Elemental Evil',
+  scag: 'Costa da Espada',
+  vrgr: 'Ravenloft',
+  yan: 'Lâmina Wuju (homebrew)',
+  hb: 'Homebrew',
+  dmg: 'Guia do Mestre',
+  bh: 'Caçador de Sangue (homebrew)',
+  bh14: 'Caçador de Sangue (homebrew)',
+  nj: 'Ninja (homebrew)',
+  nj14: 'Ninja (homebrew)',
+  xm: 'Xamã (homebrew)',
+  mi: 'Místico (UA)',
+  pi: 'Pirata (homebrew)',
+  pi14: 'Pirata (homebrew)',
+  cd: 'Cavaleiro do Dragão (homebrew)',
+  cd14: 'Cavaleiro do Dragão (homebrew)',
+  ee2: 'Espadachim Espiritual (homebrew)',
+  ee214: 'Espadachim Espiritual (homebrew)',
+  alq: 'Manual do Alquimista (homebrew)',
+  md: 'Meio-Dragão (homebrew)',
+  md14: 'Meio-Dragão (homebrew)',
+  ar: 'Círculo da Aranha (homebrew)',
+  ar14: 'Círculo da Aranha (homebrew)',
+  pm: 'Poções Mágicas (homebrew)',
+  na: 'Novos Arquétipos (homebrew)',
+  na14: 'Novos Arquétipos (homebrew)',
+  tb: 'Tomo de Batalha (homebrew)',
+  ep: 'Personagens Épicos (níveis 21–30)',
+  ep14: 'Personagens Épicos (níveis 21–30)',
+  fe: 'Tenha Fé (deuses)',
+  cz: 'Cozinheiro (homebrew)',
+  sc: 'Acadêmico (homebrew)',
+  br: 'A Bruxa-Rainha (homebrew)',
+  br14: 'A Bruxa-Rainha (homebrew)',
+  cz14: 'Cozinheiro (homebrew)',
+  sc14: 'Acadêmico (homebrew)',
+  mc: 'Masmorras Cruéis (regras variantes)',
+  mc14: 'Masmorras Cruéis (regras variantes)',
+  fe14: 'Tenha Fé (deuses)',
+  tb14: 'Tomo de Batalha (homebrew)',
+  mi14: 'Místico (UA)',
+  xm14: 'Xamã (homebrew)',
+  vrgr14: 'Ravenloft',
+  scag14: 'Costa da Espada',
+  phb14: 'Livro do Jogador 2014',
+  xge14: 'Guia de Xanathar',
+  tce14: 'Caldeirão de Tasha',
+  vgm14: 'Guia de Volo',
+  mtf14: 'Tomo de Mordenkainen',
+  ee14: 'Elemental Evil',
+  alq14: 'Manual do Alquimista (homebrew)',
+  pm14: 'Poções Mágicas (homebrew)',
+  ftd: 'Tesouro dos Dragões de Fizban',
+  ftd14: 'Tesouro dos Dragões de Fizban',
+  bgg: 'Glória dos Gigantes',
+  bgg14: 'Glória dos Gigantes',
+  egw: 'Guia de Wildemount',
+  egw14: 'Guia de Wildemount',
+  ebr: 'Eberron: A Última Guerra',
+  ebr14: 'Eberron: A Última Guerra',
+  ggr: 'Ravnica',
+  ggr14: 'Ravnica',
+  mot: 'Theros',
+  mot14: 'Theros',
+  wbw: 'Além da Luz Feérica',
+  wbw14: 'Além da Luz Feérica',
+  scc: 'Strixhaven',
+  scc14: 'Strixhaven',
+  sjr: 'Spelljammer',
+  sjr14: 'Spelljammer',
+  dlq: 'Dragonlance',
+  dlq14: 'Dragonlance',
+  psc: 'Planescape',
+  psc14: 'Planescape',
+  bmt: 'Livro das Muitas Coisas',
+  bmt14: 'Livro das Muitas Coisas',
+  aci: 'Acquisitions Incorporated',
+  aci14: 'Acquisitions Incorporated',
+  avu: 'Tortle, Grung e Locathah',
+  avu14: 'Tortle, Grung e Locathah',
+  avt: 'Antecedentes de aventuras',
+  avt14: 'Antecedentes de aventuras',
+  dmo: 'Guia do Mestre 2014',
+  dmo14: 'Guia do Mestre 2014',
+  uat: 'Unearthed Arcana',
+  uat14: 'Unearthed Arcana',
+  psa: 'Plane Shift: Amonkhet',
+  psa14: 'Plane Shift: Amonkhet',
+  crm: 'Pistoleiro (homebrew)',
+  crm14: 'Pistoleiro (homebrew)',
+  fr24: 'Heróis de Faerûn',
+  ef24: 'Eberron: Forja do Artífice',
+  rv24: 'Ravenloft: Os Horrores Interiores',
+  au24: 'Arcana Unleashed',
+  dd24: 'D&D Beyond Drops',
+  ww24: 'World of Warcraft',
+  as24: 'Livro das Fomes de Astarion',
+  lw24: 'Lorwyn: Primeira Luz',
+  pl24: 'Project Lamordia',
+  tdr: "Tal'Dorei Renascida (homebrew)",
+  tdr14: "Tal'Dorei Renascida (homebrew)",
+  exe: 'Explorando Eberron (homebrew)',
+  exe14: 'Explorando Eberron (homebrew)',
+  fan: 'Runeterra e DMs Guild (homebrew)',
+  fan14: 'Runeterra e DMs Guild (homebrew)'
+};
 /* oficial, teste (Unearthed Arcana) ou homebrew: tudo que não estiver nas duas primeiras listas é homebrew */
-const OF24=['fr24','ef24','rv24','au24','dd24','ww24','as24','lw24','pl24'],OF14=['xge','tce','vgm','mtf','ee','scag','vrgr','ftd','bgg','egw','ebr','ggr','mot','wbw','scc','sjr','dlq','psc','bmt','aci','avu','avt','dmo'],UAP=['mi','uat','psa'];
-const SELO={of:['Oficial','Publicado pela Wizards of the Coast'],ua:['Teste (UA)','Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],hb:['Homebrew','Conteúdo de fãs ou de terceiros. Confirme com o mestre']};
-const baseP=p=>PACKS[p]&&/14$/.test(p)&&p!=='phb14'?p.slice(0,-2):p;
-const seloDe=pk=>{const p=baseP(pk||'phb24');return['phb24','phb14','phb','dmg'].includes(p)||OF24.includes(p)||OF14.includes(p)?'of':UAP.includes(p)?'ua':'hb'};
-const seloHTML=pk=>{if(/^sw5e/.test(pk||''))return'';   /* na ficha de SW5e todo o conteúdo é do SW5e: sem selo de livro */
- const k=seloDe(pk);return`<span class="selo s-${k}" title="${SELO[k][1]}">${SELO[k][0]}</span>`};
-const livroN=pk=>String(PACKS[pk]||'').replace(/ \((homebrew|UA)\)$/,'');
+const OF24 = ['fr24', 'ef24', 'rv24', 'au24', 'dd24', 'ww24', 'as24', 'lw24', 'pl24'],
+  OF14 = [
+    'xge',
+    'tce',
+    'vgm',
+    'mtf',
+    'ee',
+    'scag',
+    'vrgr',
+    'ftd',
+    'bgg',
+    'egw',
+    'ebr',
+    'ggr',
+    'mot',
+    'wbw',
+    'scc',
+    'sjr',
+    'dlq',
+    'psc',
+    'bmt',
+    'aci',
+    'avu',
+    'avt',
+    'dmo'
+  ],
+  UAP = ['mi', 'uat', 'psa'];
+const SELO = {
+  of: ['Oficial', 'Publicado pela Wizards of the Coast'],
+  ua: ['Teste (UA)', 'Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],
+  hb: ['Homebrew', 'Conteúdo de fãs ou de terceiros. Confirme com o mestre']
+};
+const baseP = p => (PACKS[p] && /14$/.test(p) && p !== 'phb14' ? p.slice(0, -2) : p);
+const seloDe = pk => {
+  const p = baseP(pk || 'phb24');
+  return ['phb24', 'phb14', 'phb', 'dmg'].includes(p) || OF24.includes(p) || OF14.includes(p) ? 'of' : UAP.includes(p) ? 'ua' : 'hb';
+};
+const seloHTML = pk => {
+  if (/^sw5e/.test(pk || '')) return ''; /* na ficha de SW5e todo o conteúdo é do SW5e: sem selo de livro */
+  const k = seloDe(pk);
+  return `<span class="selo s-${k}" title="${SELO[k][1]}">${SELO[k][0]}</span>`;
+};
+const livroN = pk => String(PACKS[pk] || '').replace(/ \((homebrew|UA)\)$/, '');
 /* nome do livro para a lista; em ficha que não é de 2014, marca o que veio das regras de 2014 */
-const livroTag=(pk,o)=>!pk||pk==='phb24'||pk==='phb14'?'':pk==='hb'?'':' · '+livroN(pk)+(OF14.includes(pk)&&!(o&&o.sis==='2014')&&!/2014$/.test(PACKS[pk])?' (2014)':'');
+const livroTag = (pk, o) =>
+  !pk || pk === 'phb24' || pk === 'phb14'
+    ? ''
+    : pk === 'hb'
+      ? ''
+      : ' · ' + livroN(pk) + (OF14.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(PACKS[pk]) ? ' (2014)' : '');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
-const optsSelo=(L,sel,o)=>{
- /* ficha de SW5e: só há o conteúdo do SW5e, então a lista vem sem grupos (Oficial/Homebrew) e sem nome de livro */
- if(ehSw(o))return L.map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n)}</option>`).join('');
- const G={of:[],ua:[],hb:[],meu:[]};L.forEach(([k,v])=>G[v.pk==='hb'?'meu':seloDe(v.pk)].push([k,v]));
- return[['of','Oficial'],['ua','Teste (Unearthed Arcana e Plane Shift)'],['hb','Homebrew (não oficial)'],['meu','Suas criações']].filter(([g])=>G[g].length).map(([g,n])=>`<optgroup label="${n}">${G[g].map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n+(v.prest?' · prestígio':'')+(livroN(v.pk)===v.n?'':livroTag(v.pk,o)))}</option>`).join('')}</optgroup>`).join('')};
-const P14=window.PHB14;
+const optsSelo = (L, sel, o) => {
+  /* ficha de SW5e: só há o conteúdo do SW5e, então a lista vem sem grupos (Oficial/Homebrew) e sem nome de livro */
+  if (ehSw(o)) return L.map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n)}</option>`).join('');
+  const G = { of: [], ua: [], hb: [], meu: [] };
+  L.forEach(([k, v]) => G[v.pk === 'hb' ? 'meu' : seloDe(v.pk)].push([k, v]));
+  return [
+    ['of', 'Oficial'],
+    ['ua', 'Teste (Unearthed Arcana e Plane Shift)'],
+    ['hb', 'Homebrew (não oficial)'],
+    ['meu', 'Suas criações']
+  ]
+    .filter(([g]) => G[g].length)
+    .map(
+      ([g, n]) =>
+        `<optgroup label="${n}">${G[g].map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (livroN(v.pk) === v.n ? '' : livroTag(v.pk, o)))}</option>`).join('')}</optgroup>`
+    )
+    .join('');
+};
+const P14 = window.PHB14;
 /* o que muda em 2014 no tempo, alcance, duração, concentração e dados (conferido com o SRD 5.1) */
-Object.entries({'toque arrepiante':{a:'36 m',dur:'1 rodada'},
-'rajada de veneno':{a:'3 m'},
-'produzir chamas':{t:'Ação'},
-'golpe certeiro':{a:'9 m',dur:'1 rodada',conc:true},
-'poupar os moribundos':{a:'Toque'},
-'bordão místico':{a:'Toque'},
-'sono':{a:'27 m',conc:false},
-'comando':{dur:'1 rodada'},
-'vitalidade falsa':{dur:'1 hora',dado:'1d4+4'},
-'bom fruto':{a:'Toque',dur:'Instantânea'},
-'arma espiritual':{conc:false},
-'restauração menor':{t:'Ação'},
-'arma mágica':{conc:true},
-'cegueira/surdez':{a:'9 m'},
-'conjurar animais':{dur:'1 hora',kind:'',dado:'',up:''},
-'banimento':{a:'18 m'},
-'spray de cores':{dur:'1 rodada'},
-'favor divino':{conc:true},
-'salto':{t:'Ação'},
-'pele de árvore':{t:'Ação',conc:true},
-'enfeitiçar plateia':{conc:false},
-'encontrar montaria':{t:'10 minutos',kind:''},
-'enviar mensagem':{dur:'1 rodada'},
-'conjurar elementais menores':{t:'1 minuto',a:'27 m',dur:'1 hora',kind:'',dado:'',up:''},
-'conjurar seres da floresta':{a:'18 m',dur:'1 hora',kind:'',dado:'',up:''},
-'inseto gigante':{a:'9 m'},
-'conjurar elemental':{t:'1 minuto',a:'27 m',dur:'1 hora',kind:'',dado:'',up:''},
-'conjurar fada':{t:'1 minuto',a:'27 m',dur:'1 hora',kind:'',dado:'',up:''},
-'banquete de heróis':{a:'9 m'},
-'proteções e guardas':{t:'10 minutos'},
-'transporte pelas plantas':{dur:'1 rodada'},
-'conjurar celestial':{t:'1 minuto',dur:'1 hora',kind:'',dado:'',up:''},
-'espada arcana':{a:'18 m',dado:'3d10'},
-'encarceramento instantâneo':{conc:false},
-'forma animal':{conc:true},
-'tempestade da vingança':{a:'Visão'},
-'zombaria viciosa':{dado:'1d4'},
-'infligir ferimentos':{kind:'ATQ',dado:'3d10'},
-'contramágica':{kind:''},
-'raio enfraquecedor':{kind:'ATQ'},
-'lâmina flamejante':{up:''},
-'tempestade de gelo':{dado:'2d8+4d6',up:'1d8'},
-'coluna de chamas':{dado:'4d6+4d6',up:'1d6'},
-'círculo da morte':{dado:'8d6',up:'2d6'},
-'muralha de vento':{dado:'3d8'},
-'mão arcana':{dado:'4d8'},
-'contágio':{kind:'ATQ',dado:''},
-'tentáculos negros':{kind:'DES'},
-'telecinésia':{kind:''},
-'dança irresistível':{kind:''},
-'rajada prismática':{dado:'10d6'},
-'debilitar mente':{dado:'4d6',met:2},
-'força fantasmagórica':{dado:'1d6'},
-'cão fiel':{kind:'ATQ',tipo:'perfurante'},'barreira de lâminas':{tipo:'cortante'},'viagem planar':{kind:'CAR'},'esquecimento':{dado:'4d10'},
-'assassino fantasmagórico':{dado:'4d10'},
-'palavra de poder: curar':{a:'Toque'},
-'destruição abrasadora':{conc:true}}).forEach(([k,v])=>{P14.MAG[k]={...P14.MAG[k],...v}});
-const SPT=o=>o&&o.sis==='2014'?P14.RACAS:SP,BGT=o=>o&&o.sis==='2014'?P14.BGS:BG;
-const maxL=o=>(o.packs||[]).some(p=>p==='ep'||p==='ep14')?30:20;
-const trOf=o=>{const T=window.TRACOS||{},t=(o.sis==='2014'&&T[o.especie+'_14'])||T[o.especie]||null,q=t&&t.esc&&o.espEsc&&t.esc.op[o.espEsc],x=q&&q[2];if(!x||typeof x!=='object')return t;return x._t||(x._t={...t,dv:Math.max(+t.dv||0,+x.dv||0),mM:+x.m||0,mag:[...(t.mag||[]),...(x.mag||[])],tr:t.tr.map(y=>y[0]===x.tr?[y[0],q[0]+'. '+x.tx,...y.slice(2)]:y)})};
-const espMag=(f,m,c)=>{const d=MG.porNome[m.n.toLowerCase()];if(!d)return null;const o={nome:d.n,nv:d.nv,dano:'',prep:true,cls:defCls(f,c),tag:spOf(f).n,livre:true};if(m.ab)o.ab=m.ab;if(m.u!=='vontade'&&d.nv>0)o.usos={max:m.u==='pb'?c.pb:1,u:0,r:m.u==='pb'?'longo':m.u};return o};
-const spOf=o=>SPT(o)[o.especie]||{n:'?',m:9},bgOf=o=>o.bg==='custom'?bgCus(o):BGT(o)[o.bg]||{n:'?',sk:[]};
-function bgCus(o){const c=o.bgc||{};return{n:String(c.n||'').trim()||'Antecedente personalizado',a:Array.isArray(c.a)&&c.a.length===3?c.a:['for','des','con'],sk:Array.isArray(c.sk)?c.sk:[],t:'',cus:true}}
-const optsBg=(o,sel)=>optsSelo(Object.entries(BGT(o)).filter(([k,v])=>spOk(o,v)||k===sel),sel,o)+`<option value="custom"${sel==='custom'?' selected':''}>✎ Personalizado</option>`;
-const OPC=[...OF24,...OF14,'uat','psa','crm','tdr','exe','fan','bh','nj','xm','mi','pi','cd','ee2','alq','md','ar','pm','na','tb','ep','fe','cz','sc','br','mc','yan']; // pacotes opcionais no sistema 2024
-function loadPack(P){if(!P)return;const ad=P.nativo2024?(l=>l):(l=>l<3?3:l);
- for(const cl in P.sub){R.SUB[cl]=R.SUB[cl]||{};for(const k in P.sub[cl]){const s=P.sub[cl][k];
-  const fx=s.fx?JSON.parse(JSON.stringify(s.fx)):null;if(fx)for(const q in fx)if(Array.isArray(fx[q]))fx[q][0]=ad(fx[q][0]);
-  R.SUB[cl][P.id+'_'+k]={n:s.n,pk:P.id,fx,f:s.f.filter(x=>P.nativo2024||!(cl==='clerigo'&&x[0]===8)).map(x=>[ad(x[0]),x[1],x[2]]),mag:s.mag?Object.entries(s.mag).reduce((M,[l,v])=>{const q=ad(+l);M[q]=[...(M[q]||[]),...v];return M},{}):undefined,...(s.terr?{terr:s.terr}:{}),rs:(s.rs||[]).map(r=>({...r,nv:ad(r.nv||3)}))}}}}
-[window.PACK_XGE,window.PACK_TCE,window.PACK_YAN,window.PACK_BR].forEach(loadPack);loadPack({...window.PACK_BR,id:'br14',nativo2024:true});
-loadPack({id:'phb14',nativo2024:true,sub:P14.SUB});[window.PACK_XGE,window.PACK_TCE].forEach(P=>P&&loadPack({...P,id:P.id+'14',nativo2024:true}));
+Object.entries({
+  'toque arrepiante': { a: '36 m', dur: '1 rodada' },
+  'rajada de veneno': { a: '3 m' },
+  'produzir chamas': { t: 'Ação' },
+  'golpe certeiro': { a: '9 m', dur: '1 rodada', conc: true },
+  'poupar os moribundos': { a: 'Toque' },
+  'bordão místico': { a: 'Toque' },
+  sono: { a: '27 m', conc: false },
+  comando: { dur: '1 rodada' },
+  'vitalidade falsa': { dur: '1 hora', dado: '1d4+4' },
+  'bom fruto': { a: 'Toque', dur: 'Instantânea' },
+  'arma espiritual': { conc: false },
+  'restauração menor': { t: 'Ação' },
+  'arma mágica': { conc: true },
+  'cegueira/surdez': { a: '9 m' },
+  'conjurar animais': { dur: '1 hora', kind: '', dado: '', up: '' },
+  banimento: { a: '18 m' },
+  'spray de cores': { dur: '1 rodada' },
+  'favor divino': { conc: true },
+  salto: { t: 'Ação' },
+  'pele de árvore': { t: 'Ação', conc: true },
+  'enfeitiçar plateia': { conc: false },
+  'encontrar montaria': { t: '10 minutos', kind: '' },
+  'enviar mensagem': { dur: '1 rodada' },
+  'conjurar elementais menores': { t: '1 minuto', a: '27 m', dur: '1 hora', kind: '', dado: '', up: '' },
+  'conjurar seres da floresta': { a: '18 m', dur: '1 hora', kind: '', dado: '', up: '' },
+  'inseto gigante': { a: '9 m' },
+  'conjurar elemental': { t: '1 minuto', a: '27 m', dur: '1 hora', kind: '', dado: '', up: '' },
+  'conjurar fada': { t: '1 minuto', a: '27 m', dur: '1 hora', kind: '', dado: '', up: '' },
+  'banquete de heróis': { a: '9 m' },
+  'proteções e guardas': { t: '10 minutos' },
+  'transporte pelas plantas': { dur: '1 rodada' },
+  'conjurar celestial': { t: '1 minuto', dur: '1 hora', kind: '', dado: '', up: '' },
+  'espada arcana': { a: '18 m', dado: '3d10' },
+  'encarceramento instantâneo': { conc: false },
+  'forma animal': { conc: true },
+  'tempestade da vingança': { a: 'Visão' },
+  'zombaria viciosa': { dado: '1d4' },
+  'infligir ferimentos': { kind: 'ATQ', dado: '3d10' },
+  contramágica: { kind: '' },
+  'raio enfraquecedor': { kind: 'ATQ' },
+  'lâmina flamejante': { up: '' },
+  'tempestade de gelo': { dado: '2d8+4d6', up: '1d8' },
+  'coluna de chamas': { dado: '4d6+4d6', up: '1d6' },
+  'círculo da morte': { dado: '8d6', up: '2d6' },
+  'muralha de vento': { dado: '3d8' },
+  'mão arcana': { dado: '4d8' },
+  contágio: { kind: 'ATQ', dado: '' },
+  'tentáculos negros': { kind: 'DES' },
+  telecinésia: { kind: '' },
+  'dança irresistível': { kind: '' },
+  'rajada prismática': { dado: '10d6' },
+  'debilitar mente': { dado: '4d6', met: 2 },
+  'força fantasmagórica': { dado: '1d6' },
+  'cão fiel': { kind: 'ATQ', tipo: 'perfurante' },
+  'barreira de lâminas': { tipo: 'cortante' },
+  'viagem planar': { kind: 'CAR' },
+  esquecimento: { dado: '4d10' },
+  'assassino fantasmagórico': { dado: '4d10' },
+  'palavra de poder: curar': { a: 'Toque' },
+  'destruição abrasadora': { conc: true }
+}).forEach(([k, v]) => {
+  P14.MAG[k] = { ...P14.MAG[k], ...v };
+});
+const SPT = o => (o && o.sis === '2014' ? P14.RACAS : SP),
+  BGT = o => (o && o.sis === '2014' ? P14.BGS : BG);
+const maxL = o => ((o.packs || []).some(p => p === 'ep' || p === 'ep14') ? 30 : 20);
+const trOf = o => {
+  const T = window.TRACOS || {},
+    t = (o.sis === '2014' && T[o.especie + '_14']) || T[o.especie] || null,
+    q = t && t.esc && o.espEsc && t.esc.op[o.espEsc],
+    x = q && q[2];
+  if (!x || typeof x !== 'object') return t;
+  return (
+    x._t ||
+    (x._t = {
+      ...t,
+      dv: Math.max(+t.dv || 0, +x.dv || 0),
+      mM: +x.m || 0,
+      mag: [...(t.mag || []), ...(x.mag || [])],
+      tr: t.tr.map(y => (y[0] === x.tr ? [y[0], q[0] + '. ' + x.tx, ...y.slice(2)] : y))
+    })
+  );
+};
+const espMag = (f, m, c) => {
+  const d = MG.porNome[m.n.toLowerCase()];
+  if (!d) return null;
+  const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: defCls(f, c), tag: spOf(f).n, livre: true };
+  if (m.ab) o.ab = m.ab;
+  if (m.u !== 'vontade' && d.nv > 0) o.usos = { max: m.u === 'pb' ? c.pb : 1, u: 0, r: m.u === 'pb' ? 'longo' : m.u };
+  return o;
+};
+const spOf = o => SPT(o)[o.especie] || { n: '?', m: 9 },
+  bgOf = o => (o.bg === 'custom' ? bgCus(o) : BGT(o)[o.bg] || { n: '?', sk: [] });
+function bgCus(o) {
+  const c = o.bgc || {};
+  return {
+    n: String(c.n || '').trim() || 'Antecedente personalizado',
+    a: Array.isArray(c.a) && c.a.length === 3 ? c.a : ['for', 'des', 'con'],
+    sk: Array.isArray(c.sk) ? c.sk : [],
+    t: '',
+    cus: true
+  };
+}
+const optsBg = (o, sel) =>
+  optsSelo(
+    Object.entries(BGT(o)).filter(([k, v]) => spOk(o, v) || k === sel),
+    sel,
+    o
+  ) + `<option value="custom"${sel === 'custom' ? ' selected' : ''}>✎ Personalizado</option>`;
+const OPC = [
+  ...OF24,
+  ...OF14,
+  'uat',
+  'psa',
+  'crm',
+  'tdr',
+  'exe',
+  'fan',
+  'bh',
+  'nj',
+  'xm',
+  'mi',
+  'pi',
+  'cd',
+  'ee2',
+  'alq',
+  'md',
+  'ar',
+  'pm',
+  'na',
+  'tb',
+  'ep',
+  'fe',
+  'cz',
+  'sc',
+  'br',
+  'mc',
+  'yan'
+]; // pacotes opcionais no sistema 2024
+function loadPack(P) {
+  if (!P) return;
+  const ad = P.nativo2024 ? l => l : l => (l < 3 ? 3 : l);
+  for (const cl in P.sub) {
+    R.SUB[cl] = R.SUB[cl] || {};
+    for (const k in P.sub[cl]) {
+      const s = P.sub[cl][k];
+      const fx = s.fx ? JSON.parse(JSON.stringify(s.fx)) : null;
+      if (fx) for (const q in fx) if (Array.isArray(fx[q])) fx[q][0] = ad(fx[q][0]);
+      R.SUB[cl][P.id + '_' + k] = {
+        n: s.n,
+        pk: P.id,
+        fx,
+        f: s.f.filter(x => P.nativo2024 || !(cl === 'clerigo' && x[0] === 8)).map(x => [ad(x[0]), x[1], x[2]]),
+        mag: s.mag
+          ? Object.entries(s.mag).reduce((M, [l, v]) => {
+              const q = ad(+l);
+              M[q] = [...(M[q] || []), ...v];
+              return M;
+            }, {})
+          : undefined,
+        ...(s.terr ? { terr: s.terr } : {}),
+        rs: (s.rs || []).map(r => ({ ...r, nv: ad(r.nv || 3) }))
+      };
+    }
+  }
+}
+[window.PACK_XGE, window.PACK_TCE, window.PACK_YAN, window.PACK_BR].forEach(loadPack);
+loadPack({ ...window.PACK_BR, id: 'br14', nativo2024: true });
+loadPack({ id: 'phb14', nativo2024: true, sub: P14.SUB });
+[window.PACK_XGE, window.PACK_TCE].forEach(P => P && loadPack({ ...P, id: P.id + '14', nativo2024: true }));
 
-for(const k in P14.TAL)TL.T[k]={...P14.TAL[k],pk:'phb14'};
-const spDef=(f,n)=>{const k=String(n).toLowerCase(),d=MG.porNome[k],o=f&&f.sis==='2014'&&P14.MAG[k];if(!d&&f&&f.magias){const sp=f.magias.find(x=>x.def&&String(x.nome).toLowerCase()===k);if(sp)return{n:sp.nome,nv:+sp.nv||0,esc:'Personalizada',cl:[],raios:false,rit:false,t:'Ação',a:'—',dur:'Instantânea',...sp.def,dado:sp.def.dado||sp.dano||''}}return d&&o?{...d,...o}:d};
+for (const k in P14.TAL) TL.T[k] = { ...P14.TAL[k], pk: 'phb14' };
+const spDef = (f, n) => {
+  const k = String(n).toLowerCase(),
+    d = MG.porNome[k],
+    o = f && f.sis === '2014' && P14.MAG[k];
+  if (!d && f && f.magias) {
+    const sp = f.magias.find(x => x.def && String(x.nome).toLowerCase() === k);
+    if (sp)
+      return {
+        n: sp.nome,
+        nv: +sp.nv || 0,
+        esc: 'Personalizada',
+        cl: [],
+        raios: false,
+        rit: false,
+        t: 'Ação',
+        a: '—',
+        dur: 'Instantânea',
+        ...sp.def,
+        dado: sp.def.dado || sp.dano || ''
+      };
+  }
+  return d && o ? { ...d, ...o } : d;
+};
 /* pacotes do SW5e (pk 'sw5e...') só valem em fichas de SW5e (f.mundo==='sw5e'), e só eles valem nelas (ehSw em 070-sistema-regras) */
-const ehPacoteSw=pk=>/^sw5e/.test(pk||'');
-const allowedDnd=f=>new Set((f&&f.sis)==='hb'?Object.keys(PACKS).filter(k=>!k.endsWith('14')):(f&&f.sis)==='2014'?['phb14',...((f&&f.packs)||[]).filter(p=>p!=='yan').map(p=>p+'14')]:['phb24',...((f&&f.packs)||[])]);
-const allowed=f=>ehSw(f)?new Set(['sw5e',...((f&&f.packs)||[]).filter(ehPacoteSw)]):new Set([...allowedDnd(f)].filter(p=>!ehPacoteSw(p)));
-const okPk=(f,x,lax)=>{const pk=(x&&x.pk)||'phb24';if(ehSw(f)||ehPacoteSw(pk))return allowed(f).has(pk);if(lax){if(pk==='dmg'||(f&&f.sis==='hb'))return true;if(f&&f.sis==='2014'&&pk==='phb24')return true;if(((f&&f.packs)||[]).includes(pk))return true}return allowed(f).has(pk)};
+const ehPacoteSw = pk => /^sw5e/.test(pk || '');
+const allowedDnd = f =>
+  new Set(
+    (f && f.sis) === 'hb'
+      ? Object.keys(PACKS).filter(k => !k.endsWith('14'))
+      : (f && f.sis) === '2014'
+        ? ['phb14', ...((f && f.packs) || []).filter(p => p !== 'yan').map(p => p + '14')]
+        : ['phb24', ...((f && f.packs) || [])]
+  );
+const allowed = f => (ehSw(f) ? new Set(['sw5e', ...((f && f.packs) || []).filter(ehPacoteSw)]) : new Set([...allowedDnd(f)].filter(p => !ehPacoteSw(p))));
+const okPk = (f, x, lax) => {
+  const pk = (x && x.pk) || 'phb24';
+  if (ehSw(f) || ehPacoteSw(pk)) return allowed(f).has(pk);
+  if (lax) {
+    if (pk === 'dmg' || (f && f.sis === 'hb')) return true;
+    if (f && f.sis === '2014' && pk === 'phb24') return true;
+    if (((f && f.packs) || []).includes(pk)) return true;
+  }
+  return allowed(f).has(pk);
+};

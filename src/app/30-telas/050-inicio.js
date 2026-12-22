@@ -1,32 +1,168 @@
 /* ================= INÍCIO ================= */
-const subOpts=(cl,sel,f)=>`<option value="">— escolher —</option>`+optsSelo(Object.entries(R.SUB[cl]||{}).filter(([k,v])=>okPk(f,v)||k===sel),sel,f)+`<option value="custom"${sel==='custom'?' selected':''}>Outra / homebrew…</option>`;
-const subNome=(cl,sk,txt)=>sk&&sk!=='custom'&&R.SUB[cl]&&R.SUB[cl][sk]?R.SUB[cl][sk].n:(sk==='custom'?txt||'':'');
-const classLine=f=>f.classes.map(c=>`${CL[c.c].n} ${c.n}`).join(' · ');
-let fichaQ='';const fichaOrd=()=>{try{return localStorage.fichaOrd||'manual'}catch(e){return'manual'}};
-const FD={};
-document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.fcdrag');if(!h)return;e.preventDefault();const card=h.closest('.fc');if(!card)return;FD.el=card;FD.id=h.dataset.drag;FD.moved=false;card.classList.add('arrastando');document.body.classList.add('arrastandoFc');try{h.setPointerCapture(e.pointerId)}catch(x){}});
-document.addEventListener('pointermove',e=>{if(!FD.el)return;const alvo=document.elementFromPoint(e.clientX,e.clientY),c=alvo&&alvo.closest&&alvo.closest('#lista .fc');if(!c||c===FD.el)return;const r=c.getBoundingClientRect(),depois=(e.clientY>r.top+r.height/2)||(e.clientY>r.top&&e.clientX>r.left+r.width/2&&Math.abs(e.clientY-(r.top+r.height/2))<r.height/2);c.parentNode.insertBefore(FD.el,depois?c.nextSibling:c);FD.moved=true});
-function fdFim(){if(!FD.el)return;FD.el.classList.remove('arrastando');document.body.classList.remove('arrastandoFc');const mov=FD.moved;FD.el=null;if(!mov)return;[...document.querySelectorAll('#lista .fc')].forEach((c,i)=>{const f=fichas[c.dataset.id];if(f&&f.ordem!==i){f.ordem=i;save(f)}})}
-document.addEventListener('pointerup',fdFim);document.addEventListener('pointercancel',fdFim);
-/* cor da ficha: a do tema dela ou, sem tema, a da classe principal */
-const CLCOR={artifice:'#b8742f',barbaro:'#c2452d',bardo:'#b5588f',bruxo:'#8257bd',clerigo:'#b3902f',druida:'#558f41',feiticeiro:'#cf4a6b',guerreiro:'#94704c',ladino:'#66717f',mago:'#4676bd',monge:'#2f929d',paladino:'#c9a033',patrulheiro:'#43875a'};
-function corFicha(f){return temaCor(f)||(ehCpr(f)?'var(--acc)':'')||CLCOR[((f.classes||[])[0]||{}).c]||'var(--acc)'}
-function avFicha(f){return`<span class="av" aria-hidden="true"${anelCor(f)?` style="border-color:${anelCor(f)}"`:''}>${f.foto?`<img src="${f.foto}" alt=""${fotoP(f)?` style="${fotoEst(f)}"`:''}>`:esc((String(f.nome||'?').trim()[0]||'?').toUpperCase())}</span>`}
-function vidaHTML(f,c){const p=Math.max(0,Math.min(100,c.pv?f.pv.atual/c.pv*100:0));return`<div class="vida"><span>PV ${f.pv.atual}/${c.pv}</span><i><u class="${p<=25?'pessimo':p<=50?'mal':''}" style="width:${p}%"></u></i><span>CA ${c.ca}</span><span>Nível ${c.lvl}</span></div>`}
-/* quem já tem ficha vê primeiro a última que usou e a mesa aberta, em vez da apresentação */
-function retPinta(L){const el=$('#retorno');if(!el)return;L=L||fichasDoModo(Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID&&(ME?f.dono===ME:!f.dono)));const f=L.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];el.hidden=!f;if(!f){el.innerHTML='';return}
- el.innerHTML=`<div class="ret" style="--cf:${corFicha(f)}">${avFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p><h1>${esc(f.nome||'Sem nome')}</h1>${ehCpr(f)?cpVidaHTML(f):vidaHTML(f,calc(f))}</div></div><div class="cta" style="margin-bottom:10px"><button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${SES&&SBuser&&!ehCpr(f)&&SES&&sesCpr(SES)===(modoSis()==='cpr')?`<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome||'')}</span></a>`:''}</div>`}
-function renderHome(){
- brIni();
- const todas=fichasDoModo(Object.values(fichas).filter(f=>!f.deleted&&f.id!==RO_ID)),meu=f=>ME?f.dono===ME:!f.dono,fora=ME&&nuvemOk?todas.filter(f=>!f.dono):[];
- const L0=todas.filter(meu),q=semAc(fichaQ.trim()),ord=fichaOrd();
- const l=L0.filter(f=>!q||semAc([f.nome,...(ehCpr(f)?[cpLinha(f)]:[classLine(f),(spOf(f)||{}).n,(bgOf(f)||{}).n])].join(' ')).includes(q)).sort(ord==='nome'?(a,b)=>String(a.nome||'').localeCompare(String(b.nome||'')):ord==='nivel'?(a,b)=>((ehCpr(b)?0:calc(b).lvl)-(ehCpr(a)?0:calc(a).lvl))||String(a.nome||'').localeCompare(String(b.nome||'')):ord==='recentes'?(a,b)=>(b.updatedAt||0)-(a.updatedAt||0):(a,b)=>((a.ordem??-1)-(b.ordem??-1))||((b.updatedAt||0)-(a.updatedAt||0)));
- const podeArr=ord==='manual'&&!q&&l.length>1;
- {const ct=$('#fichaCtl');if(ct){if(L0.length<2)ct.innerHTML='';else if(!$('#fq')||(+ct.dataset.n>=4)!==(L0.length>=4)){ct.dataset.n=L0.length;ct.innerHTML=`<div class="fcctl">${L0.length>=4?`<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(fichaQ)}">`:''}<select id="fqo" aria-label="Ordenar fichas">${[['manual','Minha ordem'],['recentes','Mais recentes'],['nome','Nome (A–Z)'],['nivel','Nível']].map(([k,n])=>`<option value="${k}"${ord===k?' selected':''}>${n}</option>`).join('')}</select></div>`}}}
- setTimeout(()=>document.querySelectorAll('#lista>*').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,8))));
- {const hr=$('#hero');if(hr)hr.classList.toggle('temfichas',L0.length>0)}retPinta(L0);
- $('#nfichas').textContent=L0.length?(q?l.length+' de ':'')+L0.length+(L0.length>1?' personagens':' personagem'):'';
- $('#lista').innerHTML=L0.length&&!l.length?'<div class="info">Nenhuma ficha encontrada para essa busca.</div>':l.length?l.map(f=>{const c=ehCpr(f)?null:calc(f);return`<div class="card fc${podeArr?' temdrag':''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr?`<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome||'ficha')}">⠿</span>`:''}<button class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome||'ficha')}" title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avFicha(f)}<div><h3>${esc(f.nome||'Sem nome')}</h3><div class="meta">${ehCpr(f)?esc(cpLinha(f)):esc(classLine(f))+'<br>'+esc([(spOf(f)||{}).n,(bgOf(f)||{}).n].filter(Boolean).join(' · '))}</div></div></div>${ehCpr(f)?cpVidaHTML(f):vidaHTML(f,c)}</div>`}).join(''):(modoSis()==='sw5e'?'<div class="info">Nenhuma ficha de SW5e ainda. A criação de personagens chega na próxima atualização.</div>':modoSis()==='cpr'?'<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro edgerunner.</div>':'<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>');
- if(fora.length)$('#lista').insertAdjacentHTML('beforeend',`<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f=>`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome||'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small></span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button><button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`);
+const subOpts = (cl, sel, f) =>
+  `<option value="">— escolher —</option>` +
+  optsSelo(
+    Object.entries(R.SUB[cl] || {}).filter(([k, v]) => okPk(f, v) || k === sel),
+    sel,
+    f
+  ) +
+  `<option value="custom"${sel === 'custom' ? ' selected' : ''}>Outra / homebrew…</option>`;
+const subNome = (cl, sk, txt) => (sk && sk !== 'custom' && R.SUB[cl] && R.SUB[cl][sk] ? R.SUB[cl][sk].n : sk === 'custom' ? txt || '' : '');
+const classLine = f => f.classes.map(c => `${CL[c.c].n} ${c.n}`).join(' · ');
+let fichaQ = '';
+const fichaOrd = () => {
+  try {
+    return localStorage.fichaOrd || 'manual';
+  } catch (e) {
+    return 'manual';
+  }
+};
+const FD = {};
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest && e.target.closest('.fcdrag');
+  if (!h) return;
+  e.preventDefault();
+  const card = h.closest('.fc');
+  if (!card) return;
+  FD.el = card;
+  FD.id = h.dataset.drag;
+  FD.moved = false;
+  card.classList.add('arrastando');
+  document.body.classList.add('arrastandoFc');
+  try {
+    h.setPointerCapture(e.pointerId);
+  } catch (x) {}
+});
+document.addEventListener('pointermove', e => {
+  if (!FD.el) return;
+  const alvo = document.elementFromPoint(e.clientX, e.clientY),
+    c = alvo && alvo.closest && alvo.closest('#lista .fc');
+  if (!c || c === FD.el) return;
+  const r = c.getBoundingClientRect(),
+    depois =
+      e.clientY > r.top + r.height / 2 ||
+      (e.clientY > r.top && e.clientX > r.left + r.width / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 2);
+  c.parentNode.insertBefore(FD.el, depois ? c.nextSibling : c);
+  FD.moved = true;
+});
+function fdFim() {
+  if (!FD.el) return;
+  FD.el.classList.remove('arrastando');
+  document.body.classList.remove('arrastandoFc');
+  const mov = FD.moved;
+  FD.el = null;
+  if (!mov) return;
+  [...document.querySelectorAll('#lista .fc')].forEach((c, i) => {
+    const f = fichas[c.dataset.id];
+    if (f && f.ordem !== i) {
+      f.ordem = i;
+      save(f);
+    }
+  });
 }
-
+document.addEventListener('pointerup', fdFim);
+document.addEventListener('pointercancel', fdFim);
+/* cor da ficha: a do tema dela ou, sem tema, a da classe principal */
+const CLCOR = {
+  artifice: '#b8742f',
+  barbaro: '#c2452d',
+  bardo: '#b5588f',
+  bruxo: '#8257bd',
+  clerigo: '#b3902f',
+  druida: '#558f41',
+  feiticeiro: '#cf4a6b',
+  guerreiro: '#94704c',
+  ladino: '#66717f',
+  mago: '#4676bd',
+  monge: '#2f929d',
+  paladino: '#c9a033',
+  patrulheiro: '#43875a'
+};
+function corFicha(f) {
+  return temaCor(f) || (ehCpr(f) ? 'var(--acc)' : '') || CLCOR[((f.classes || [])[0] || {}).c] || 'var(--acc)';
+}
+function avFicha(f) {
+  return `<span class="av" aria-hidden="true"${anelCor(f) ? ` style="border-color:${anelCor(f)}"` : ''}>${f.foto ? `<img src="${f.foto}" alt=""${fotoP(f) ? ` style="${fotoEst(f)}"` : ''}>` : esc((String(f.nome || '?').trim()[0] || '?').toUpperCase())}</span>`;
+}
+function vidaHTML(f, c) {
+  const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0));
+  return `<div class="vida"><span>PV ${f.pv.atual}/${c.pv}</span><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%"></u></i><span>CA ${c.ca}</span><span>Nível ${c.lvl}</span></div>`;
+}
+/* quem já tem ficha vê primeiro a última que usou e a mesa aberta, em vez da apresentação */
+function retPinta(L) {
+  const el = $('#retorno');
+  if (!el) return;
+  L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID && (ME ? f.dono === ME : !f.dono)));
+  const f = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+  el.hidden = !f;
+  if (!f) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = `<div class="ret" style="--cf:${corFicha(f)}">${avFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p><h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calc(f))}</div></div><div class="cta" style="margin-bottom:10px"><button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${SES && SBuser && !ehCpr(f) && SES && sesCpr(SES) === (modoSis() === 'cpr') ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome || '')}</span></a>` : ''}</div>`;
+}
+function renderHome() {
+  brIni();
+  const todas = fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID)),
+    meu = f => (ME ? f.dono === ME : !f.dono),
+    fora = ME && nuvemOk ? todas.filter(f => !f.dono) : [];
+  const L0 = todas.filter(meu),
+    q = semAc(fichaQ.trim()),
+    ord = fichaOrd();
+  const l = L0.filter(
+    f => !q || semAc([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [classLine(f), (spOf(f) || {}).n, (bgOf(f) || {}).n])].join(' ')).includes(q)
+  ).sort(
+    ord === 'nome'
+      ? (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))
+      : ord === 'nivel'
+        ? (a, b) => (ehCpr(b) ? 0 : calc(b).lvl) - (ehCpr(a) ? 0 : calc(a).lvl) || String(a.nome || '').localeCompare(String(b.nome || ''))
+        : ord === 'recentes'
+          ? (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
+          : (a, b) => (a.ordem ?? -1) - (b.ordem ?? -1) || (b.updatedAt || 0) - (a.updatedAt || 0)
+  );
+  const podeArr = ord === 'manual' && !q && l.length > 1;
+  {
+    const ct = $('#fichaCtl');
+    if (ct) {
+      if (L0.length < 2) ct.innerHTML = '';
+      else if (!$('#fq') || +ct.dataset.n >= 4 !== L0.length >= 4) {
+        ct.dataset.n = L0.length;
+        ct.innerHTML = `<div class="fcctl">${L0.length >= 4 ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(fichaQ)}">` : ''}<select id="fqo" aria-label="Ordenar fichas">${[
+          ['manual', 'Minha ordem'],
+          ['recentes', 'Mais recentes'],
+          ['nome', 'Nome (A–Z)'],
+          ['nivel', 'Nível']
+        ]
+          .map(([k, n]) => `<option value="${k}"${ord === k ? ' selected' : ''}>${n}</option>`)
+          .join('')}</select></div>`;
+      }
+    }
+  }
+  setTimeout(() => document.querySelectorAll('#lista>*').forEach((e, i) => e.style.setProperty('--i', Math.min(i, 8))));
+  {
+    const hr = $('#hero');
+    if (hr) hr.classList.toggle('temfichas', L0.length > 0);
+  }
+  retPinta(L0);
+  $('#nfichas').textContent = L0.length ? (q ? l.length + ' de ' : '') + L0.length + (L0.length > 1 ? ' personagens' : ' personagem') : '';
+  $('#lista').innerHTML =
+    L0.length && !l.length
+      ? '<div class="info">Nenhuma ficha encontrada para essa busca.</div>'
+      : l.length
+        ? l
+            .map(f => {
+              const c = ehCpr(f) ? null : calc(f);
+              return `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr ? `<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome || 'ficha')}">⠿</span>` : ''}<button class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avFicha(f)}<div><h3>${esc(f.nome || 'Sem nome')}</h3><div class="meta">${ehCpr(f) ? esc(cpLinha(f)) : esc(classLine(f)) + '<br>' + esc([(spOf(f) || {}).n, (bgOf(f) || {}).n].filter(Boolean).join(' · '))}</div></div></div>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, c)}</div>`;
+            })
+            .join('')
+        : modoSis() === 'sw5e'
+          ? '<div class="info">Nenhuma ficha de SW5e ainda. A criação de personagens chega na próxima atualização.</div>'
+          : modoSis() === 'cpr'
+            ? '<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro edgerunner.</div>'
+            : '<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
+  if (fora.length)
+    $('#lista').insertAdjacentHTML(
+      'beforeend',
+      `<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f => `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome || 'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small></span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button><button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`
+    );
+}
