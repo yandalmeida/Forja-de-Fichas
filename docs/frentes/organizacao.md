@@ -45,6 +45,20 @@ Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
       personagens quando as fichas chegam da nuvem; aviso de sistema com `SISTEMAS[...].nome`; saque por sistema (`sqSw`,
       `sqItensDoSistema`, `sqMoeda`: créditos no SW5e); Preparar e magia no ataque de oportunidade com pontos (`swPoderBarato`,
       `magGasta` modo `pontos`); Explosão de Terra com área (texto em `pt/poderes1.json`).
+- **Modernização, leva 4 (22/12, conta 1, branch `claude/moderniza4`)**:
+  - `50-oficina/010-homebrew.js` (78 KB) dividido em 9 arquivos por assunto, na mesma ordem (ver `src/README.md`).
+  - Compartilhar criações virou o módulo `src/mod/compartilhar/`; no app ficam `crAbre` (entrada), `CR_P`, `chatTx` e os setters
+    `crGuardaPendente` e `ofTipoMuda` (um módulo não muda nome global direto). As ações `crshare`, `crpara`, `crmesa` e `crguarda`
+    carregam o módulo.
+  - `ferramentas/renomear.js` e nomes novos: loja (`LOJA`, `precoTexto`, `itensDaLoja`...), Tomo (`TOMO`, `indiceDoTomo`,
+    `verbeteDoTomo`, `corpoDoVerbete`...), Oficina (`GRUPOS_DA_OFICINA`, `cartaoDaOficinaHTML`, `personagensDoToken`...).
+    `testes/cyberpunk.py` teve uma linha trocada (`ftokMeus` → `personagensDoToken`).
+  - Correções (agente verificador; testes em `ficha_correcoes.py`): arma da Oficina guardava "arma" como tipo de dano (`eqArma`);
+    antecedente da Oficina sem o talento criado depois dele (`injectHB` passa os talentos primeiro); ficha só leitura sem botões
+    mortos (`roEscondeBotoes` desliga o que não está em `RO_OK`; CSS esconde os `.btn` desligados); visitar ficha compartilhada não
+    grava o sistema (`RO_INFO.modoAntes`, volta no `versair`); duplicar não copia `compartilhada`; área de toque maior no celular.
+  - Ficou para depois: item mágico da Oficina aparece no Tomo em "Equipamento". Cyberpunk (avisado à conta 2): ficha compartilhada
+    não troca de aba nem rola dados (faltam as ações do Cyberpunk em `RO_OK`).
 
 - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
 ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
@@ -109,3 +123,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk: correções da revisão | 65,3% | 77,9% | 10,3% | 56/61 | 60/60 |
 | 22/12/2026 | Leva 3: frases e textos cortados, compara-telas, correções da ficha e da mesa | 67,2% | 81,7% | 10,3% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: NET no mapa e regras automáticas | 67,4% | 81,8% | 10,9% | 56/61 | 60/60 |
+| 22/12/2026 | Leva 4: Oficina dividida, compartilhar em módulo, nomes novos, correções | 67,3% | 81,7% | 10,8% | 56/61 | 60/60 |
