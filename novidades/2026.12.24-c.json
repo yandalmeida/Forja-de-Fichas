@@ -1,0 +1,16 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Cada sistema no seu lugar",
+ "corrigido": [
+  "A Oficina do D&D não mostra mais o token dos personagens de Star Wars, e o token de um personagem agora pode ser apagado (volta ao retrato da ficha)",
+  "A loja e a lista de armas e armaduras das fichas de D&D não mostram mais o equipamento de Star Wars",
+  "Fichas de SW5e não mostram mais talentos e itens criados na Oficina do D&D, e subir de nível com uma classe nova sugere só classes do SW5e",
+  "A criação de personagem sempre abre no sistema escolhido, mesmo vindo por um link ou pelo botão voltar"
+ ],
+ "novo": [
+  "A Oficina do SW5e já deixa estilizar o token dos seus personagens"
+ ],
+ "melhor": [
+  "O Tomo das Brasas abre mais leve: só é baixado quando você entra nele"
+ ]
+}
