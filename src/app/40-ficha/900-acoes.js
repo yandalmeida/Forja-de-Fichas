@@ -2567,7 +2567,7 @@ Object.assign(act, {
     curaNoAlvo(f, c, alvo, v);
     const tirou = alvo && nvCl(f, 'monge') >= 6 ? tiraCondicaoDoMedico(alvo) : '';
     show({
-      label: '🤲 Mão da Cura' + (alvo && alvo !== tk ? ' · ' + mpInfo(alvo).nome : ''),
+      label: '✋ Mão da Cura' + (alvo && alvo !== tk ? ' · ' + mpInfo(alvo).nome : ''),
       total: '+' + v,
       det: esc(rolagem.det || '') + (tirou ? ' · Toque do Médico: tirou ' + esc(condNm(tirou)) : ''),
       mudo: true
