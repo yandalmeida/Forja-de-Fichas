@@ -143,3 +143,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk em módulos (M2): Oficina e importar PDF; idiomas no Pacote Completo | 70,0% | 83,5% | 17,7% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: gerador e editor de inimigos (módulo novo) | 70,1% | 83,6% | 18,1% | 56/61 | 60/60 |
 | 22/12/2026 | D&D: subclasses na mesa (fila da auditoria) | 70,1% | 83,7% | 18,0% | 56/61 | 60/60 |
+| 22/12/2026 | Cyberpunk: assistente de criação em módulo, duplicar inimigo | 71,1% | 84,0% | 19,1% | 58/61 | 60/60 |

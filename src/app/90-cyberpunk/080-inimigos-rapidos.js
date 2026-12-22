@@ -12,7 +12,9 @@ function cpInimigoPainelHTML(token) {
   if (!SES || !SES.souMestre || !token || token.membro) return '';
   const dados = token.dados || {};
   if (dados.veic || dados.netp || dados.cob) return '';
-  return `<div class="mpmont"><button class="btn sm" data-a="cpInimigoEdita" data-v="${esc(token.id)}">✏ Editar inimigo</button></div>`;
+  const id = esc(token.id);
+  return `<div class="mpmont row" style="gap:6px"><button class="btn sm" data-a="cpInimigoEdita" data-v="${id}">✏ Editar inimigo</button>` +
+    `<button class="btn sm" data-a="cpInimigoDuplica" data-v="${id}">➕ Duplicar</button></div>`;
 }
 const cpInimigosModulo = () =>
   modulo('cpr-inimigos').catch(() => {
@@ -22,6 +24,9 @@ const cpInimigosModulo = () =>
 Object.assign(act, {
   cpGerador() {
     cpInimigosModulo().then(m => m && m.abrirGerador());
+  },
+  cpInimigoDuplica(botao) {
+    cpInimigosModulo().then(m => m && m.duplicar(botao.dataset.v));
   },
   cpInimigoEdita(botao) {
     cpInimigosModulo().then(m => m && m.abrirEditor(botao.dataset.v));

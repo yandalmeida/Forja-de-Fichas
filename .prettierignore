@@ -22,4 +22,6 @@
 !src/mod/cpr-oficina/*.js
 !src/mod/cpr-inimigos/
 !src/mod/cpr-inimigos/*.js
+!src/mod/cpr-criacao/
+!src/mod/cpr-criacao/*.js
 src/app/90-cyberpunk/

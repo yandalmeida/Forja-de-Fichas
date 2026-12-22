@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Criar ficha de Cyberpunk mais leve e inimigos em dobro",
+ "novo": [
+  "Cyberpunk: botão Duplicar no painel do inimigo, que põe uma cópia ao lado com a vida e a munição cheias e outro apelido."
+ ],
+ "melhor": [
+  "Cyberpunk: o assistente de criação de ficha só é baixado quando você abre, deixando o site mais leve para quem não está criando ficha."
+ ],
+ "corrigido": [
+  "Cyberpunk: no editor de token, mudar a porcentagem da vida não faz mais o próximo toque (como em Pronto) se perder."
+ ]
+}

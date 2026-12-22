@@ -1,3 +1,4 @@
+/* exported cpDepoisDoClique */
 /* ---------- combate automático de Cyberpunk RED na mesa ----------
    Ataque: obj 'cpa' (do atacante) com o total e o DV ou a defesa pedida. Defesa: obj 'cpd' (do defensor, ou do atacante
    quando o tempo acaba). O app do atacante decide o acerto e mostra o botão de dano; o dano vai por danoAplica com

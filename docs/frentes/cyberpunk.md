@@ -216,4 +216,10 @@ fileiras com os números dos inimigos do livro ou dos PNJs da Oficina (`dadosDoM
 "✏️ Editar inimigo" (`cpInimigoPainelHTML`, via `cpVeicPainel`) muda nome, PV, PB, REF, Evasão, MOV, TCO, até 4 armas e nota; "Salvar e guardar
 na Oficina" cria um PNJ `cpr_pnj` que volta no gerador com ✦. Entradas globais em `90-cyberpunk/080-inimigos-rapidos.js`.
 **Voltar à mesa** na tela inicial do Cyberpunk (a condição de `retPinta` em `30-telas/050-inicio.js` agora compara `sesMundo(SES)` com `modoSis()`).
+**Duplicar inimigo** (22/12): botão "➕ Duplicar" ao lado de "Editar inimigo" (`act.cpInimigoDuplica` → `duplicar(id)` do módulo
+`cpr-inimigos`): copia os dados do token (com as mudanças do editor) para um token ao lado, PV e munição cheios, sem condições, outro apelido.
+**Assistente de criação em módulo** (22/12): `src/mod/cpr-criacao/010-criacao.js` tem os passos, as contas, `cpCria` e as ações `cw*`; no app
+(`050`) ficam o rascunho `cw`, `cpNovoRasc`, as linhas de perícia (`cwLinha`, `cwOpcNome`, usadas pela ficha) e `cpWzRender`, que baixa o
+módulo e chama `cpWzDesenha`. O módulo não troca `cw` direto: chama `cpRascunhoLimpa()`. Os testes fazem `Object.assign(window,cpCriacaoMod)`.
+**Editor de token** (porcentagem da vida): mudar a % só grava, sem redesenhar a janela (o redesenho engolia o toque seguinte em Pronto).
 

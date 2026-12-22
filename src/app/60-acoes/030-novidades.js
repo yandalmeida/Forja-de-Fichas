@@ -899,10 +899,14 @@ document.addEventListener('change', e => {
   if (e.target && e.target.dataset && e.target.dataset.ftokpvp != null) {
     const [id, k] = e.target.dataset.ftokpvp.split('|'),
       v = Math.max(1, Math.min(99, +e.target.value || 50));
-    ftokSet(id, f => {
-      const x = (f.tokPv || [])[+k];
-      if (x) x.pct = v;
-    });
+    /* só grava: a porcentagem não muda a prévia, e redesenhar a janela aqui engolia o toque seguinte (Pronto, moldura, imagem) */
+    const f = fichas[id],
+      x = f && (f.tokPv || [])[+k];
+    if (x) {
+      x.pct = v;
+      e.target.value = v;
+      save(f);
+    }
     return;
   }
   if (e.target && e.target.dataset && e.target.dataset.ftoktam != null) {

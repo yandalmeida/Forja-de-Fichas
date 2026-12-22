@@ -4,8 +4,5 @@
  },
  "src/app/90-cyberpunk/040-combate-automatico-cyberpunk.js": {
   "no-unused-vars": 2
- },
- "src/app/90-cyberpunk/050-criacao-ficha-cyberpunk.js": {
-  "no-unused-vars": 2
  }
 }

@@ -219,6 +219,7 @@ with sync_playwright() as p:
     # ---------- criação ----------
     g,er,E=abrir(b,sis='cpr')
     E("document.querySelector('#hero [data-a=nova]').click()");g.wait_for_timeout(300)
+    g.wait_for_function("()=>typeof cpCriacaoMod!=='undefined'&&!!cpCriacaoMod");E("Object.assign(window,cpCriacaoMod)")  # o assistente é um módulo: expõe as contas aos testes
     ok('nova ficha no modo cpr abre a criacao de Cyberpunk',E("view")=='nova' and E("!!document.querySelector('#v-nova .cpwz')") and not er,er[:2])
     E("cw.metodo='rato';cw.papel='solo';cwRolaRato(6);cpWzRender()")
     ok('Ratos de Rua: atributos copiados da linha do modelo',E("JSON.stringify(CP_AT.map(k=>cw.at[k]))")=='[7,7,6,5,7,6,6,7,7,5]',E("JSON.stringify(cw.at)"))
@@ -278,6 +279,7 @@ with sync_playwright() as p:
     ok('sem erros de pagina (criacao)',not er,er[:3]);g.close()
     # ---------- Edgerunners Mission Kit ----------
     g,er,E=abrir(b,sis='cpr');E("document.querySelector('#hero [data-a=nova]').click()");g.wait_for_timeout(200)
+    g.wait_for_function("()=>typeof cpCriacaoMod!=='undefined'&&!!cpCriacaoMod");E("Object.assign(window,cpCriacaoMod)")  # o assistente é um módulo: expõe as contas aos testes
     ok('criacao mostra as fontes, com o livro basico sempre ligado',E("document.querySelectorAll('#v-nova [data-a=cwFonte]').length")==2 and E("document.querySelector('#v-nova [data-a=cwFonte][data-v=core]').disabled") and E("JSON.stringify(cw.fontes)")=='["core"]')
     E("cw.metodo='pacote';cw.papel='solo';cw.passo=4;cpWzRender()")
     ok('sem o kit, armas e cyberware do kit nao aparecem na criacao',not E("[...document.querySelectorAll('#cwArma option')].some(o=>o.value==='masamune')") and not E("[...document.querySelectorAll('#cwCyber option')].some(o=>o.value==='sandevistan_david')"))

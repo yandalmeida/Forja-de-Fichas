@@ -229,6 +229,33 @@ async function salvarToken(idDoToken) {
   }
   return valores;
 }
+/* cópia do inimigo ao lado dele, com PV cheio, munição cheia e outro apelido (as mudanças feitas no editor vão junto) */
+async function duplicar(idDoToken) {
+  const token = MP.toks.get(idDoToken);
+  if (!token || !SES || !SES.souMestre) return;
+  const dados = clone(token.dados || {});
+  if (dados.max) dados.hp = dados.max;
+  dados.temp = 0;
+  dados.cond = [];
+  dados.armas = (dados.armas || []).map(arma => (arma.cap ? { ...arma, mun: arma.cap } : arma));
+  const base = String(mpInfo(token).nome || 'Inimigo').split(' · ')[0];
+  const usados = new Set([...MP.toks.values()].map(t => String(t.nome || '')));
+  const apelido = [...APELIDOS].sort(() => Math.random() - 0.5).find(a => !usados.has(base + ' · ' + a)) || String(usados.size);
+  const celula = mpCel();
+  const ok = await mpNovoTok({
+    dono: SBuser.id,
+    nome: (base + ' · ' + apelido).slice(0, 40),
+    cor: token.cor || '#ff3355',
+    img: token.img || (MP.imgs && MP.imgs[token.id]) || null,
+    tam: +token.tam || 1,
+    oculto: !!token.oculto,
+    x: token.x + celula * (+token.tam || 1),
+    y: token.y,
+    dados
+  });
+  if (ok) sesAvisoTxt('Cópia de ' + base + ' posta ao lado.');
+}
+
 /* guarda como PNJ da Oficina (tipo cpr_pnj): volta no gerador e no Novo token com ✦ */
 function guardarNaOficina(valores) {
   const id = uid();
@@ -292,4 +319,4 @@ Object.assign(act, {
 }
 
 /* o que o resto do site usa deste módulo */
-export { abrirGerador, abrirEditor, dadosDoModelo };
+export { abrirGerador, abrirEditor, dadosDoModelo, duplicar };
