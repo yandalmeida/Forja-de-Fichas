@@ -144,4 +144,18 @@ inimigos); CDT das armas instaladas vinha da coluna de mãos (`CPR.ARMAS[4]` é 
 `cpBaseConducao` (com Moto); melhorias pesadas exigem chassis pesado (`precisaDeChassisPesado`, e não deixa tirar o chassis com dependentes); tirar o
 1º andar não cria segunda entrada (`p:-1` vira 0). Também: arquitetura vazia não mostra vírus, trocar o tipo do andar volta o DV ao padrão, `N` global
 do esqueleto virou `cpUmaCasa`. Ficou como está (conferido no livro): arma branca ignora metade da PB arredondando para cima (`Math.ceil(PB/2)`).
+**NET no mapa e regras automáticas** (22/12, pedido do dono). Ponto de acesso = token com `dados.netp` (mestre: "📍 Ponto de acesso no mapa",
+`act.netPontoNovo`); conectar só a até 6 m (`motivoParaNaoConectar`, `noAlcance`), pelo painel do próprio token no mapa (`cpNetPainelHTML` em
+`075-net-no-mapa.js`, `act.cpNetConectaMapa` abre o quadro) ou pelo quadro; só netrunner com Interface e cyberdeck; uma arquitetura por vez.
+Sair do alcance conectado = desconexão insegura (`vigiarDistancia` via `cpNetVigia` no `cpNetMesaRepinta`; sofre o efeito do ICE atrás). Regras do turno
+em `src/mod/net/030-regras-acesso.js`: `usarAcao` (Ações na NET por Interface; em combate só na vez e por rodada; fora, "⟳ Novo turno";
+cada programa e cada nó uma vez por turno; Slide uma vez), `estado.ac`. Conectar, desconectar, cada habilidade, ataque, Slide, vírus, operar nó e ligar
+programa conectado gastam 1 Ação; andar não. Black ICE encontrado persegue (`estado.perse`, painel "atrás de você" com escolha Zap/programa) até ser
+derrubado ou despistado (Slide tira da perseguição). REZ de ICE e inimigos compartilhado (`rezCompartilhado` = menor entre os netrunners). Turno dos
+inimigos é do mestre ("Vez dos inimigos": `netMestreIce`, `netMestreZap`, com a ficha do jogador por `mpFicha`); os botões do jogador para isso saíram.
+Nó de controle: "Atacar com X" gasta Ação, uma vez por turno, e o ataque usa as perícias do netrunner (`cpPelaNet`, `cpRedeArmasHTML`, `cpRedeResolve`;
+munição gasta fica em `estado.mun`); abrir outro ataque desfaz o atirador pela NET. Mestre não muda nem apaga andares com alguém dentro. Quadro carrega
+os tokens se aberto antes do mapa; repintura não fecha listas. Testes: parte "NET na mesa" do `testes/cyberpunk_mesa.py` (reescrita).
+**Falta da NET:** efeitos de cada Black ICE além do dano (antiprograma tirando REZ de programa, fogo, Liche, Skunk no Slide), Superglue/Kraken
+impedindo a desconexão segura, parede entre o netrunner e o ponto de acesso, netrunner inimigo com programas.
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.

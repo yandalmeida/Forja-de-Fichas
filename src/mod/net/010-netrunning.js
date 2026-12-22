@@ -197,10 +197,13 @@ Object.assign(act, {
     cpSalva(ficha);
   },
   /* ligar devolve o REZ cheio: o livro manda desligar e ligar de novo para recuperar um programa derrubado */
-  netLiga(botao) {
+  async netLiga(botao) {
     const ficha = fichaNet();
     const item = ficha && ficha.cp.deck.progs[+botao.dataset.i];
     if (!item || RO) return;
+    /* conectado numa arquitetura, ligar ou desligar um programa gasta 1 Ação na NET */
+    const conectado = typeof SES !== 'undefined' && SES && typeof meuTokenNaMesa === 'function' && estadoDo(meuTokenNaMesa());
+    if (conectado && ficha === minhaFichaDeNetrunner() && !(await usarAcao(ficha))) return;
     item.on = !item.on;
     const programa = programaDoCatalogo(item.k);
     if (item.on && programa) item.rez = programa[5];
@@ -246,7 +249,7 @@ Object.assign(act, {
 .netand.aqui{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:6px 8px}
 .netand input{flex:1 1 120px;min-width:0}.netand select{flex:0 0 150px}.netn{width:26px;text-align:center;font-family:var(--ff)}
 .netice{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin-right:8px}.netice.fora{text-decoration:line-through;opacity:.6}
-.netand.ramo{margin-left:22px;padding-left:10px;border-left:2px solid var(--sup)}.netacs{gap:6px;margin-left:auto}.netext{grid-column:2/-1}.netext select{width:100%}.netvir input{flex:1}.netand.m{display:grid;grid-template-columns:26px minmax(100px,140px) 80px minmax(0,1fr) 30px;gap:6px}.netand.m>*{min-width:0;flex:none}
+.netturno{gap:8px;align-items:center;margin:6px 0}.netperse,.netmestre{border:1px solid var(--acc);border-radius:12px;padding:8px 10px;margin:8px 0;display:grid;gap:6px}.netpr{gap:6px;align-items:center;flex-wrap:wrap}.netpr select,.netand select[data-netarma]{min-height:32px;font-size:13px;width:auto}.netpontos{margin:4px 0 8px;font-size:13px}.netand.ramo{margin-left:22px;padding-left:10px;border-left:2px solid var(--sup)}.netacs{gap:6px;margin-left:auto}.netext{grid-column:2/-1}.netext select{width:100%}.netvir input{flex:1}.netand.m{display:grid;grid-template-columns:26px minmax(100px,140px) 80px minmax(0,1fr) 30px;gap:6px}.netand.m>*{min-width:0;flex:none}
 .netand.m .netquem{grid-column:1/-1}.netcfg select{flex:0 0 130px}.netquem{color:var(--acc);width:100%;padding-left:34px}`;
   document.head.appendChild(estilo);
 }

@@ -163,6 +163,9 @@ function cpVeicModalHTML() {
 
 /* painel do token selecionado: entrar e sair de veículos usa o vínculo de montaria da mesa (dados.mont no motorista) */
 function cpVeicPainel(token, pode) {
+  return cpVeicPainelVeiculo(token, pode) + cpNetPainelHTML(token);
+}
+function cpVeicPainelVeiculo(token, pode) {
   if (MP.v2 === false) return '';
   const veiculo = montDe(token);
   const motorista = cavDe(token);
