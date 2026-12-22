@@ -263,7 +263,7 @@ with sync_playwright() as p:
     r=json.loads(E("JSON.stringify((f=>({armas:f.cp.armas.map(a=>a.n),cab:f.cp.armad.cabeca.pb,corpo:f.cp.armad.corpo.pb,cy:f.cp.cyber.map(c=>c.n),hum:cpCalc(f).hum,emp:f.cp.at.emp,eq:f.cp.equip,eb:f.cp.eb,aut:f.cp.per.automatica}))(cpCria(cw)))"))
     ok('Ratos de Rua: ficha criada com armas, armadura, cyberware e equipamento do pacote',r['armas']==['Fuzil de Assalto','Pistola Muito Pesada'] and r['cab']==11 and r['corpo']==11 and r['cy']==['Biomonitor','Link Neural','Wolvers'] and r['hum']==r['emp']*10-14 and 'Escudo balístico' in r['eq'] and 'Munição básica de fuzil ×70' in r['eq'] and r['eb']==500 and r['aut']==6,r)
     E("cw=cpNovoRasc();cw.metodo='edge';cw.papel='rockerboy';cwRolaEdge([5,5,5,5,5,5,5,5,5,5]);cw.passo=2;cwPerIni();cpWzRender()")
-    ok('Edgerunners: as 20 pericias do pacote comecam no 2',E("Object.keys(cw.per).length")==20 and E("Object.values(cw.per).every(v=>v===2)") and E("cwGasto()")==40 and E("cwErro(2)")=='',E("cwGasto()"))
+    ok('Edgerunners: as 20 pericias do pacote comecam no 2',E("Object.keys(cw.per).length")==20 and E("Object.values(cw.per).every(v=>v===2)") and E("cwGasto()")==40 and E("cwErro(2)").startswith('Diga qual') and E("Object.keys(cw.per).filter(k=>CP_MULTI.has(k)).forEach(k=>cw.espc[k]='Teste'),cwErro(2)")=='',E("cwGasto()"))
     E("cw.per.instrumento=6;cpWzRender()")
     ok('Edgerunners: pede o instrumento e nao deixa baixar de 2',E("!!document.querySelector('#v-nova [data-cw=\"espc.instrumento\"]')") and (E("act.cwPer({dataset:{k:'briga',v:'-1'}}),cw.per.briga"))==2)
     E("const i=document.querySelector('#v-nova [data-cw=\"espc.instrumento\"]');i.value='Guitarra';i.dispatchEvent(new Event('change',{bubbles:true}))")

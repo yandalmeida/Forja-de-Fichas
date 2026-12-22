@@ -9,7 +9,9 @@
    Também aqui: Scanner (o mestre revela os pontos escondidos que o resultado alcança), fogo do Hellhound e fundo animado da NET. */
 
 /* dano direto no cérebro de cada Black ICE antipessoal (Liche e Scorpion rolam 1d6, mas para baixar atributo) */
-const DANO_NO_CEREBRO = {giant: '3d6', hellhound: '2d6', kraken: '3d6', raven: '1d6', wisp: '1d6'};
+const DANO_NO_CEREBRO = {giant: '3d6', hellhound: '2d6', kraken: '3d6', raven: '1d6', wisp: '1d6', hellbolt: '2d6', vrizzbolt: '1d6'};
+/* programas de ataque do netrunner inimigo que fazem o mesmo que um Black ICE (o efeito na ficha é aplicado igual) */
+const MESMO_EFEITO = {hellbolt: 'hellhound', vrizzbolt: 'wisp', nervescrub: 'liche', deckkrash: 'giant'};
 const DEFENSORES = ['armor', 'flak', 'shield'];
 const UMA_HORA = 3600 * 1000;
 const sorteia = lista => (lista.length ? lista[Math.floor(Math.random() * lista.length)] : null);
@@ -72,7 +74,26 @@ function danoNoCerebro(token, ficha, ice) {
 async function efeitoDoIce(token, ficha, ice, chave, {semDerrubar} = {}) {
   const linhas = [];
   const estado = estadoDo(token);
-  switch (ice[0]) {
+  const nome = ice[1];
+  switch (MESMO_EFEITO[ice[0]] || ice[0]) {
+    case 'poisonflatline': {
+      const comuns = ficha.cp.deck.progs.map((item, i) => [item, i]).filter(([item]) => !ehBlackIce(programaDoCatalogo(item.k) || [0, 0, '']));
+      const alvo = sorteia(comuns);
+      if (alvo) {
+        ficha.cp.deck.progs.splice(alvo[1], 1);
+        cpSalva(ficha);
+        linhas.push(`<b>${esc((programaDoCatalogo(alvo[0].k) || [0, alvo[0].k])[1])}</b> foi destruído no seu deck`);
+      } else linhas.push('Seu deck não tinha programa comum para destruir');
+      break;
+    }
+    case 'superglue':
+      if (estado) {
+        const rodadas = d(6);
+        await mudarEstado(() => ({trava: {k: combateLigado() ? 'r' : 'l', ate: numeroDoTurno(estado) + rodadas, n: 'Superglue'}}));
+        linhas.push(`Por ${rodadas} rodada${rodadas > 1 ? 's' : ''} você não desce nem desconecta com segurança`);
+      }
+      break;
+
     case 'asp': {
       const alvo = sorteia(ficha.cp.deck.progs.map((item, i) => [item, i]));
       if (alvo) {
@@ -88,7 +109,7 @@ async function efeitoDoIce(token, ficha, ice, chave, {semDerrubar} = {}) {
       if (temHardware(ficha, 'krash')) linhas.push('KRASH Barrier: você não foi derrubado');
       else {
         linhas.push('<b>Derrubado da NET</b>: desconexão insegura');
-        setTimeout(() => desconexaoInsegura('O Giant derrubou você da NET.', chave), 300);
+        setTimeout(() => desconexaoInsegura('O ' + nome + ' derrubou você da NET.', chave), 300);
       }
       break;
     case 'hellhound':
@@ -107,7 +128,7 @@ async function efeitoDoIce(token, ficha, ice, chave, {semDerrubar} = {}) {
       break;
     case 'liche': {
       const [a, b, c] = [d(6), d(6), d(6)];
-      guardarEfeito(ficha, {n: 'Liche', at: {int: -a, ref: -b, des: -c}, ate: Date.now() + UMA_HORA});
+      guardarEfeito(ficha, {n: nome, at: {int: -a, ref: -b, des: -c}, ate: Date.now() + UMA_HORA});
       cpSalva(ficha);
       linhas.push(`Por 1 hora: INT −${a}, REF −${b}, DES −${c} (mínimo 1)`);
       break;
@@ -228,8 +249,10 @@ async function atacarComIce(token, chave) {
   anunciar(rotulo, ataque.total, detalhe);
   return true;
 }
-/* Zap de demônio ou de netrunner inimigo: Interface + 1d10 contra Interface + 1d10, 1d6 no cérebro */
-async function atacarComZap(token, indiceDoAndar) {
+/* Zap de demônio ou ataque de netrunner inimigo (Zap ou um programa dele): Interface (+ ATK do programa) + 1d10 contra
+   Interface + 1d10 do alvo. Flak do alvo zera o ATK de programa comum; Shield segura o primeiro dano no cérebro de programa
+   comum e desliga; Armor tira 4. O resto do efeito (fogo, atributos, trava, programa destruído) o app do alvo aplica. */
+async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const estado = estadoDo(token);
   const arquitetura = estado && arquiteturaPorId(estado.a);
   const ficha = fichaDoToken(token);
@@ -239,18 +262,31 @@ async function atacarComZap(token, indiceDoAndar) {
     sesAvisoTxt('Não dá para ver a ficha de ' + mpInfo(token).nome + ': peça para ela ficar visível na mesa.');
     return false;
   }
-  const rotulo = dados[1] + ' usa Zap em ' + mpInfo(token).nome;
-  const ataque = cpRola(dados[3]);
+  const programa = chaveDoPrograma && dados[0] === 'runner' && (dados[5] || []).includes(chaveDoPrograma) ? programaDoCatalogo(chaveDoPrograma) : null;
+  const nomeDoAtaque = programa ? programa[1] : 'Zap';
+  const rotulo = dados[1] + ' usa ' + nomeDoAtaque + ' em ' + mpInfo(token).nome;
+  const flak = programa && boosterAtivo(ficha, 'flak');
+  const atk = programa && !flak ? +programa[3] || 0 : 0;
+  const ataque = cpRola(dados[3] + atk);
   const defesa = cpRola(interfaceDe(ficha) + cpCalc(ficha).mod);
-  let detalhe = `Interface ${dados[3]} + 1d10 = ${ataque.total} contra Interface + 1d10 = ${defesa.total}<br>`;
-  if (ataque.total > defesa.total) {
-    const rolagem = cpDanoRolaTx(cpDanoLe('1d6'));
-    const armor = boosterAtivo(ficha, 'armor') ? 4 : 0;
-    const dano = Math.max(0, rolagem.v - armor);
+  let detalhe = `Interface ${dados[3]}${programa ? ` + ATK ${atk}${flak ? ' (Flak)' : ''}` : ''} + 1d10 = ${ataque.total} contra Interface + 1d10 = ${defesa.total}<br>`;
+  if (!(ataque.total > defesa.total)) {
+    detalhe += 'Aguentou.';
+    anunciar(rotulo, ataque.total, detalhe);
+    return true;
+  }
+  const dadosDeDano = programa ? DANO_NO_CEREBRO[programa[0]] : '1d6';
+  let shield = false;
+  if (dadosDeDano) {
+    const rolagem = cpDanoRolaTx(cpDanoLe(dadosDeDano));
+    shield = boosterAtivo(ficha, 'shield');
+    const armor = !shield && boosterAtivo(ficha, 'armor') ? 4 : 0;
+    const dano = shield ? 0 : Math.max(0, rolagem.v - armor);
     if (dano) danoAplica(token.id, dano, '', dados[1]);
-    detalhe += `<span class="cpconta">${rolagem.tx}</span>${armor ? ' − 4 (Armor)' : ''} → <b>${dano}</b> no cérebro`;
-    await avisarAlvo(token, {rotulo: '⚠ ' + rotulo, total: ataque.total, det: detalhe});
-  } else detalhe += 'Aguentou.';
+    detalhe += `<span class="cpconta">${rolagem.tx}</span>${shield ? ' → o Shield segurou tudo e desligou' : `${armor ? ' − 4 (Armor)' : ''} → <b>${dano}</b> no cérebro`}`;
+  }
+  if (programa) detalhe += `${dadosDeDano ? '<br>' : ''}<b>${esc(programa[1])}</b>: ${esc(programa[6])}`;
+  await avisarAlvo(token, {rotulo: '⚠ ' + rotulo, total: ataque.total, det: detalhe, ...(programa ? {ice: programa[0], k: indiceDoAndar + '-d', efeito: true} : {}), shield});
   anunciar(rotulo, ataque.total, detalhe);
   return true;
 }
@@ -326,7 +362,9 @@ function painelDaVezHTML(entrada) {
   const chaveDaVez = entrada.id + '|' + (combateLigado().dados.r || 1);
   const usados = usosNaVez.get(chaveDaVez) || 0;
   const alvos = alvosDoInimigo(entrada);
-  const botoes = alvos.map(t => `<button class="btn sm pri" data-a="netVezAtaca" data-tok="${esc(t.id)}">⚔ ${ehIce ? 'Atacar' : 'Zap em'} ${esc(mpInfo(t).nome)}</button>`).join('');
+  const ataques = !ehIce && dados[0] === 'runner' ? ['', ...(dados[5] || []).filter(k => (programaDoCatalogo(k) || [])[2] === 'ataque_pes')] : [''];
+  const botoes = alvos.flatMap(t => ataques.map(chave => `<button class="btn sm pri" data-a="netVezAtaca" data-tok="${esc(t.id)}" data-p="${chave}">⚔ ${
+    ehIce ? 'Atacar' : chave ? esc(programaDoCatalogo(chave)[1]) + ' em' : 'Zap em'} ${esc(mpInfo(t).nome)}</button>`)).join('');
   const resto = ehIce ? 'O Black ICE ataca uma vez por turno.' : `Ações na NET: ${Math.max(0, dados[4] - usados)} de ${dados[4]}.`;
   return `<b>⚡ Vez de ${esc(entrada.dados.n)}</b><small>${resto}</small><div class="row">${botoes || '<span class="mute">Ninguém ao alcance dele.</span>'}
     <button class="btn sm ghost" data-a="netVezPassa">Passar a vez ⏭</button></div>`;
@@ -392,6 +430,13 @@ async function receberGolpes() {
     const ficha = minhaFichaDeNetrunner();
     const ice = dados.ice && programaDoCatalogo(dados.ice);
     let extra = [];
+    if (ficha && dados.shield) {
+      const shield = ficha.cp.deck.progs.find(item => item.k === 'shield' && item.on);
+      if (shield) {
+        shield.on = false;
+        cpSalva(ficha);
+      }
+    }
     if (ficha && ice && dados.prog) extra = [ferirPrograma(ficha, ice, dados.prog, dados.prog.dano)];
     else if (ficha && ice && dados.efeito) extra = await efeitoDoIce(meu, ficha, ice, dados.k);
     mostrarGolpe(dados.rotulo || '⚠ Atacado na NET', dados.total, (dados.det || '') + (extra.length ? '<br>' + extra.join('<br>') : ''));
@@ -581,7 +626,7 @@ Object.assign(act, {
     const arquitetura = arquiteturaPorId(entrada.dados.net.a);
     const dados = arquitetura && inimigoDoAndar(arquitetura.dados.andares[+k.split('-')[0]]);
     const chaveDaVez = entrada.id + '|' + (combateLigado().dados.r || 1);
-    if (!dados || !(await atacarComZap(token, +k.split('-')[0]))) return;
+    if (!dados || !(await atacarComZap(token, +k.split('-')[0], botao.dataset.p || ''))) return;
     const usados = (usosNaVez.get(chaveDaVez) || 0) + 1;
     usosNaVez.set(chaveDaVez, usados);
     if (usados >= dados[4]) await iniAvanca(1);
@@ -604,7 +649,7 @@ Object.assign(act, {
   },
   netMestreZap(botao) {
     const token = MP.toks.get(botao.dataset.tok);
-    if (token) atacarComZap(token, +botao.dataset.i);
+    if (token) atacarComZap(token, +botao.dataset.i, botao.dataset.p || '');
   },
 });
 
@@ -622,7 +667,9 @@ Object.assign(act, {
 #netm .netarq>.netand:not(.m)::before,#netm .nettorre>.netand::before{content:'';position:absolute;left:-12px;top:-8px;bottom:-8px;width:2px;background:rgba(0,229,255,.35)}
 #netm .netand.aqui{border-color:#00e5ff;box-shadow:0 0 14px rgba(0,229,255,.35) inset,0 0 10px rgba(0,229,255,.25)}
 #netm .netand.oculto{border-style:dashed;opacity:.5}#netm .netand.ramo{margin-left:42px}
-#netm .netn{color:#00e5ff;font-weight:800}#netm input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;accent-color:#00e5ff}
+#netm .netn{color:#00e5ff;font-weight:800}#netm .netprogs{display:flex;flex-wrap:wrap;gap:6px}
+#netm .netpchip{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border:1px solid rgba(0,229,255,.25);border-radius:999px;font-size:12.5px;cursor:pointer}
+#netm .netpchip.on{border-color:#ff3355;background:rgba(255,51,85,.12)}#netm .netpchip input{width:16px;height:16px}#netm input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;accent-color:#00e5ff}
 #netm .netpub span{flex:1}#netm .netpub{gap:8px;align-items:flex-start;flex-wrap:nowrap;margin:6px 0;font-size:13px;cursor:pointer}
 #netm .netpontos label.row{align-items:center;font-size:13px}#netm .netpdv{display:inline-flex;gap:6px;align-items:center;font-size:13px}
 #netm .netpdv input{width:72px;min-height:32px;padding:4px 8px}#netm .netponto{gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(0,229,255,.15);font-size:13px}.netefx{gap:6px;flex-wrap:wrap;margin:4px 0}.netao{margin:6px 0}

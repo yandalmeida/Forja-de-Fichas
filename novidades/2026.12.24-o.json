@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Netrunner inimigo de verdade",
+ "novo": [
+  "Netrunner inimigo com programas: o mestre escolhe quais ele tem e ataca com Hellbolt, Vrizzbolt, Superglue e outros, e os defensores dele contam"
+ ],
+ "melhor": [
+  "Criação de ficha de Cyberpunk: o primeiro toque depois de escrever já funciona, e dá para continuar a ficha que você estava criando",
+  "Oficina: só pergunta antes de largar um formulário quando algo foi mudado"
+ ],
+ "corrigido": [
+  "Criação: o idioma nativo acompanha a origem ao rolar de novo, e perícias como Instrumento pedem qual é",
+  "Oficina: apagar o item que está aberto não faz ele sumir ao salvar"
+ ]
+}

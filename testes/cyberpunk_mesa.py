@@ -362,6 +362,13 @@ with sync_playwright() as p:
     ok('Zap no demônio Imp tira REZ (defende com Interface + 1d10)',E(P,"MP.toks.get('tA').dados.net.ice['1-d']")==9,E(P,"JSON.stringify(MP.toks.get('tA').dados.net)"))
     G.wait_for_timeout(1500);E(G,"document.querySelector('[data-a=netMestreZap]').click()");G.wait_for_timeout(300)
     ok('o mestre rola o Zap do demônio','Imp usa Zap em Agulha' in E(G,"document.querySelector('#toast').innerText"))
+    # netrunner inimigo com programas: o mestre escolhe o Hellbolt e a jogadora pega fogo
+    E(P,"mpDadosSalva(MP.toks.get('tA'),{net:{...MP.toks.get('tA').dados.net,andar:2,vt:[...new Set([...(MP.toks.get('tA').dados.net.vt||[]),2])]}})");G.wait_for_timeout(1800)
+    ok('o mestre vê os programas do netrunner inimigo',E(G,"!!document.querySelector('[data-a=netMestreZap][data-p=hellbolt]')"),E(G,"[...document.querySelectorAll('[data-a=netMestreZap]')].map(b=>b.innerText).join('|')"))
+    E(G,"(()=>{const q=[.99,.99,0,0,.5,.5,.5,.5];let i=0;window.__g=Math.random;Math.random=()=>q[Math.min(i++,q.length-1)]})();document.querySelector('[data-a=netMestreZap][data-p=hellbolt]').click()");G.wait_for_timeout(400);E(G,"Math.random=window.__g")
+    ok('Hellbolt do inimigo: ATK do programa na conta','Rival usa Hellbolt em Agulha' in E(G,"document.querySelector('#toast').innerText") and 'ATK 2' in E(G,"document.querySelector('#toast').innerText"),E(G,"document.querySelector('#toast').innerText")[:200])
+    W(1800);ok('Hellbolt põe fogo na jogadora (o app dela aplica)',E(P,"(minhaFicha().cp.efx||[]).some(e=>e.fogo)"))
+    E(P,"(()=>{const f=minhaFicha();f.cp.efx=[];save(f)})()");W(300)
     E(P,"Math.random=window.__r")
     ok('mestre não muda os andares com alguém dentro',(E(G,"(document.querySelector('[data-a=netGera]').click(),MO.m.get('%s').dados.andares.length)"%arq))==3)
     # sair do alcance conectado = desconexão insegura

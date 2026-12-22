@@ -7,7 +7,9 @@ Object.assign(act, {
       return;
     }
     if (modoSis() === 'cpr') {
-      cw = cpNovoRasc();
+      /* quem saiu no meio do assistente pode continuar de onde parou */
+      const continuar = cw && cw.passo > 0 && confirm('Continuar a ficha de Cyberpunk que você estava criando? (Cancelar começa outra do zero.)');
+      if (!continuar) cw = cpNovoRasc();
       go('nova');
       return;
     }

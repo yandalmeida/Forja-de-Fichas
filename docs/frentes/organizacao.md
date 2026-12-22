@@ -137,3 +137,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | SW5e: manobras, formas de sabre, estilos e maestrias | 68,6% | 82,3% | 14,5% | 56/61 | 60/60 |
 | 22/12/2026 | SW5e: Holocron temático e bestiário na mesa | 68,7% | 82,3% | 15,0% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: Data Pool em módulo, Oficina temática, revisão de fluxos | 68,8% | 82,5% | 15,0% | 56/61 | 60/60 |
+| 22/12/2026 | Cyberpunk: netrunner inimigo com programas, revisão da Oficina e da criação | 68,9% | 82,5% | 15,0% | 56/61 | 60/60 |

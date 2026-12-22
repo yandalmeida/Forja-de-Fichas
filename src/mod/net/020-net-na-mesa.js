@@ -76,10 +76,16 @@ function foiVisto(andares, i, estado) {
   return posicao >= 0 && posicao < (estado.vis || 0);
 }
 /* demônio ou netrunner inimigo do andar, no formato [chave, nome, vida, Interface, Ações na NET] */
+/* programas que o netrunner inimigo pode ter: ataques contra pessoas e defensores (livro) */
+const PROGRAMAS_DE_RUNNER = ['hellbolt', 'vrizzbolt', 'nervescrub', 'superglue', 'poisonflatline', 'deckkrash', 'armor', 'flak', 'shield'];
+const PROGRAMAS_DO_RUNNER_PADRAO = ['hellbolt', 'vrizzbolt', 'armor'];
 function inimigoDoAndar(andar) {
   if (!andar) return null;
   if (andar.t === 'demonio') return demonio(andar.dem);
-  if (andar.t === 'runner') return ['runner', andar.n || 'Netrunner inimigo', andar.pv || 25, Math.max(1, Math.min(10, andar.dv || 4)), 2];
+  if (andar.t === 'runner') {
+    const programas = Array.isArray(andar.progs) ? andar.progs : PROGRAMAS_DO_RUNNER_PADRAO;
+    return ['runner', andar.n || 'Netrunner inimigo', andar.pv || 25, Math.max(1, Math.min(10, andar.dv || 4)), acoesNaNet(andar.dv || 4), programas];
+  }
   return null;
 }
 
@@ -152,6 +158,11 @@ function andarParaMestreHTML(arquitetura, andar, indice) {
       ${andares.slice(0, indice).map((_, j) => `<option value="${j}"${acimaDe(andares, indice) === j ? ' selected' : ''}>Abaixo do ${j + 1}</option>`).join('')}</select>` : '';
   const extra = andar.t === 'demonio' ? `<select data-netcampo="dem" data-id="${id}" data-i="${indice}" aria-label="Demônio do andar ${indice + 1}">
       ${((window.CPR && CPR.DEMONIOS) || []).map(x => `<option value="${x[0]}"${andar.dem === x[0] ? ' selected' : ''}>${x[1]} (REZ ${x[2]}, Interface ${x[3]})</option>`).join('')}</select>`
+    : andar.t === 'runner' ? `<div class="netprogs" role="group" aria-label="Programas do netrunner inimigo do andar ${indice + 1}">${PROGRAMAS_DE_RUNNER.map(chave => {
+      const programa = programaDoCatalogo(chave);
+      const tem = (Array.isArray(andar.progs) ? andar.progs : PROGRAMAS_DO_RUNNER_PADRAO).includes(chave);
+      return programa ? `<label class="netpchip${tem ? ' on' : ''}"><input type="checkbox" data-netcampo="prog" data-p="${chave}" data-id="${id}" data-i="${indice}"${tem ? ' checked' : ''}>${esc(programa[1])}</label>` : '';
+    }).join('')}</div>`
     : andar.t === 'no' ? `<select data-netcampo="tok" data-id="${id}" data-i="${indice}" aria-label="Token que o nó do andar ${indice + 1} controla">
       <option value="">Sem token no mapa</option>${[...MP.toks.values()].filter(t => !t.membro).map(t =>
         `<option value="${esc(t.id)}"${andar.tok === t.id ? ' selected' : ''}>Controla: ${esc(mpInfo(t).nome)}</option>`).join('')}</select>` : '';
@@ -634,14 +645,18 @@ Object.assign(act, {
     const contraPessoa = dados[0] === 'runner';
     const arma = armaEscolhida(botao, ficha, contraPessoa);
     if (!(await usarAcao(ficha, {programa: arma ? arma[0] : null}))) return;
-    const minha = rolar(arma ? arma[1] : 'Zap', [['Interface', interfaceDe(ficha)], ...(arma ? [['ATK ' + arma[1], arma[3]]] : [])], ficha);
+    /* defensores do netrunner inimigo: Flak zera o ATK do programa comum, Armor tira 4 do dano no cérebro */
+    const flak = contraPessoa && arma && (dados[5] || []).includes('flak');
+    const minha = rolar(arma ? arma[1] : 'Zap', [['Interface', interfaceDe(ficha)], ...(arma ? [['ATK ' + arma[1] + (flak ? ' (Flak)' : ''), flak ? 0 : arma[3]]] : [])], ficha);
     const defesa = cpRola(dados[3]);
     let detalhe = minha.conta + `<br>Defesa do ${esc(dados[1])} (Interface ${dados[3]} + 1d10): ${defesa.total}`;
     if (minha.total > defesa.total) {
       const dadosDeDano = !arma ? '1d6' : contraPessoa ? arma[8] || '1d6' : arma[0] === 'sword' ? '3d6' : '2d6';
       const rolagem = cpDanoRolaTx(cpDanoLe(dadosDeDano));
+      const armor = contraPessoa && (dados[5] || []).includes('armor') ? 4 : 0;
+      if (armor) rolagem.tx += ' − 4 (Armor)';
       const chave = indice + '-d';
-      const resta = Math.max(0, rezCompartilhado(objeto.id, chave, dados[2]) - rolagem.v);
+      const resta = Math.max(0, rezCompartilhado(objeto.id, chave, dados[2]) - Math.max(0, rolagem.v - armor));
       await mudarEstado(e => ({ice: {...(e.ice || {}), [chave]: resta}}));
       const vida = dados[0] === 'runner' ? 'PV' : 'REZ';
       const caiu = dados[0] === 'runner' ? '<b>desconectado</b>: o netrunner inimigo cai da NET' : '<b>derrubado</b>: os nós dele ficam sem dono';
@@ -707,6 +722,7 @@ document.addEventListener('change', evento => {
     delete andar.ice;
     delete andar.dem;
     delete andar.tok;
+    delete andar.progs;
     andar.t = valor;
     if (valor === 'ice') andar.ice = andar.ice || ['hellhound'];
     else if (valor === 'demonio') andar.dem = andar.dem || 'imp';
@@ -721,6 +737,12 @@ document.addEventListener('change', evento => {
       if (acima === indice - 1) delete andar.p;
       else andar.p = acima;
     }
+  }
+  if (campo === 'prog') {
+    const atuais = new Set(Array.isArray(andar.progs) ? andar.progs : PROGRAMAS_DO_RUNNER_PADRAO);
+    if (evento.target.checked) atuais.add(evento.target.dataset.p);
+    else atuais.delete(evento.target.dataset.p);
+    andar.progs = PROGRAMAS_DE_RUNNER.filter(k => atuais.has(k));
   }
   if (campo === 'ice') {
     const nomes = valor.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);

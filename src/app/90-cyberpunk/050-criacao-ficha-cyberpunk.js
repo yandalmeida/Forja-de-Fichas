@@ -29,7 +29,7 @@ function cwSobra(){return cwVerba()-cwCusto()}
 function cwErro(p){const R=CPR.REGRAS;
  if(p===0){if(!CW_MET[cw.metodo])return'Escolha como criar.';if(!CPR.PAPEIS[cw.papel])return'Escolha o papel.';return''}
  if(p===1){if(!CP_AT.every(k=>+cw.at[k]>0))return cw.metodo==='pacote'?'Distribua os pontos.':'Role os atributos.';if(cw.metodo==='pacote'){const t=CP_AT.reduce((s,k)=>s+cw.at[k],0);if(CP_AT.some(k=>cw.at[k]<R.atrMin||cw.at[k]>R.atrMax))return'Cada atributo vai de '+R.atrMin+' a '+R.atrMax+'.';if(t!==R.ptsAtr)return'Use exatamente '+R.ptsAtr+' pontos (agora: '+t+').'}return''}
- if(p===2){if(cw.metodo==='rato')return'';const L=cwLinhas();if(L.some(l=>(+cw.per[l[0]]||0)>R.perMax))return'Nenhuma perícia passa de '+R.perMax+' na criação.';if(L.some(l=>(+cw.per[l[0]]||0)<cwMin(l)))return cw.metodo==='edge'?'As perícias do pacote ficam entre 2 e 6.':'As perícias básicas ficam pelo menos no 2.';const g=cwGasto();if(g>86)return'Passou de 86 pontos ('+g+').';return''}
+ if(p===2){if(cw.metodo==='rato')return'';const L=cwLinhas();const semEsp=L.find(l=>CP_MULTI.has(l[0])&&(+cw.per[l[0]]||0)>0&&!(cw.espc[l[0]]||'').trim());if(semEsp)return'Diga qual é a especialização de '+((cpPerDe(semEsp[0])||[0,semEsp[0]])[1])+'.';if(L.some(l=>(+cw.per[l[0]]||0)>R.perMax))return'Nenhuma perícia passa de '+R.perMax+' na criação.';if(L.some(l=>(+cw.per[l[0]]||0)<cwMin(l)))return cw.metodo==='edge'?'As perícias do pacote ficam entre 2 e 6.':'As perícias básicas ficam pelo menos no 2.';const g=cwGasto();if(g>86)return'Passou de 86 pontos ('+g+').';return''}
  if(p===4){if(cwSobra()<0)return'O equipamento passa da verba.';return''}
  return''}
 function cwFluxoTudo(){const d=n=>Math.floor(Math.random()*n);CPR.FLUXO.forEach(t=>cw.fluxo[t[0]]=t[3][d(10)]);(CPR.PAPFLUXO[cw.papel]||[]).forEach((t,i)=>cw.fluxo[cw.papel+'.'+i]=t[2][d(t[2].length)]);
@@ -100,10 +100,15 @@ function cpWzRender(){const el=$('#v-nova'),p=cw.passo,P=CPR.PAPEIS[cw.papel],er
   ${p>=2?`<div class="cpresl"><span>Perícias <b>${cwGasto()}</b> / 86</span></div>`:''}${p>=4?`<div class="cpresl"><span>Sobram <b>${cwSobra()}</b> eb</span></div>`:''}</aside>`:'';
  el.innerHTML=`<div class="cpwz${res?' comres':''}">${passos}<div class="cpwcorpo"><div>${c}</div>${res}</div></div>${err?`<p class="info" role="status" style="margin-top:12px">${esc(err)}</p>`:''}<div class="nav"><button class="btn" data-a="${p?'cwVolta':'cancelar'}">${p?'← Voltar':'Cancelar'}</button><button class="btn pri" data-a="${p===5?'cwCria':'cwSegue'}"${err?' disabled':''}>${p===5?'Criar ficha':'Continuar →'}</button></div></div>`}
 document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('#v-nova [data-cw]');if(!el||!cw)return;const L=el.dataset.cw.split('.');let o=cw;const k=L.pop();
- if(L[0]==='espc'){cw.espc[k]=el.value;return}if(L[0]==='fluxo'&&L.length>1){cw.fluxo[L.slice(1).join('.')+'.'+k]=el.value}else{L.forEach(x=>o=o[x]);o[k]=el.value}cpWzRender()});
+ if(L[0]==='espc'){cw.espc[k]=el.value;return}if(L[0]==='fluxo'&&L.length>1){cw.fluxo[L.slice(1).join('.')+'.'+k]=el.value}else{L.forEach(x=>o=o[x]);o[k]=el.value}
+ cwRedesenhaDepois()});
+/* redesenha o assistente só depois do clique (senão o toque no botão seguinte se perde) e devolve o foco ao campo em que a pessoa estiver */
+function cwRedesenhaDepois(){cpDepoisDoClique(()=>{if(!cw||view!=='nova')return;const foco=document.activeElement,k=foco&&foco.dataset&&foco.dataset.cw;cpWzRender();
+ if(k){const n=document.querySelector(`#v-nova [data-cw="${CSS.escape(k)}"]`);if(n)n.focus()}})}
 document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('#v-nova input[data-cw=nome],#v-nova input[data-cw=apelido]');if(el&&cw)cw[el.dataset.cw]=el.value});
 Object.assign(act,{
- cwSet(b){const k=b.dataset.k,v=b.dataset.v,muda=cw[k]!==v;cw[k]=v;
+ cwSet(b){const k=b.dataset.k,v=b.dataset.v,muda=cw[k]!==v;
+  if(muda&&(k==='papel'||k==='metodo')&&(cw.rol||Object.keys(cw.per).length||Object.keys(cw.kit).length||Object.keys(cw.cyb).length)&&!confirm('Trocar '+(k==='papel'?'o papel':'o jeito de criar')+' recomeça atributos, perícias e escolhas do pacote. Trocar mesmo?'))return;cw[k]=v;
   /* trocar papel ou método recomeça os atributos; o Pacote Completo começa com 6 em tudo e 7 em INT e REF (62) */
   if(muda&&(k==='papel'||k==='metodo')){cw.at={};cw.rol=null;cw.per={};cw.kit={};cw.cyb={};if(cw.metodo==='pacote'){CP_AT.forEach(q=>cw.at[q]=6);cw.at.int=7;cw.at.ref=7}}cpWzRender()},
  cwRola(){if(cw.metodo==='rato')cwRolaRato();else cwRolaEdge();cpWzRender()},
@@ -112,7 +117,7 @@ Object.assign(act,{
  cwEsc(b){const t=b.dataset.t;if(t!=='kit'&&t!=='cyb')return;cw[t][b.dataset.i]=+b.dataset.v;cpWzRender()},
  cwCyber(){const k=($('#cwCyber')||{}).value;if(cpCyberDe(k))cw.cyberX.push(k);cpWzRender()},
  cwCyberDel(b){cw.cyberX.splice(+b.dataset.i,1);cpWzRender()},
- cwFluxo(){cwFluxoTudo();cpWzRender()},
+ cwFluxo(){cwFluxoTudo();if(cw.idioma&&!cwIdiomas().includes(cw.idioma))cw.idioma='';cpWzRender()},
  cwArma(){const k=($('#cwArma')||{}).value;if(k)cw.armas.push(k);cpWzRender()},
  cwArmaDel(b){cw.armas.splice(+b.dataset.i,1);cpWzRender()},
  cwSegue(){if(cwErro(cw.passo))return;cw.passo++;if(cw.passo===2&&!Object.keys(cw.per).length)cwPerIni();cpWzRender();scrollTo(0,0)},

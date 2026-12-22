@@ -190,6 +190,17 @@ mestre revela, e diz em 20 s se a mesa do mestre parece fechada; o app do mestre
 escolhida na linha certa (`.netpr`); fora de combate o texto diz que o mestre rola o ICE; o quadro da NET só fica parado por 3 s de digitação, espera o
 clique terminar e guarda o texto do vírus; botão ⚡ acende na hora (`cpNetBotaoAtualiza`); escolher programa/hardware na lista já instala; campo da
 ficha grava na hora e redesenha depois do clique (`cpRedesenhaDepois`: o primeiro toque num botão vale); manobra escolhida não volta para a primeira.
-**Falta da NET:** netrunner inimigo com programas (Superglue, Hellbolt...), "Ação Carnal" detectada também no movimento de corrida e em outras ações
+**Netrunner inimigo com programas** (22/12): o andar `runner` guarda `andar.progs` (chips no quadro do mestre; padrão Hellbolt, Vrizzbolt, Armor;
+`PROGRAMAS_DE_RUNNER`); Ações na NET pela Interface dele. O mestre ataca com Zap ou com cada programa antipessoal (`atacarComZap(token, andar, programa)`:
+Interface + ATK + 1d10; Flak do alvo zera o ATK, Shield segura o primeiro dano no cérebro e desliga, Armor −4). O efeito vai no aviso `neta` e o app do
+alvo aplica (`MESMO_EFEITO`: Hellbolt = fogo, Vrizzbolt = −1 Ação, Nervescrub = atributos, DeckKRASH = derruba; Poison Flatline destrói programa comum;
+Superglue trava por 1d6 rodadas). Contra o jogador, Armor e Flak do inimigo também valem.
+**Revisão da Oficina e da criação** (22/12, agente revisor): assistente grava texto sem redesenhar no meio do clique (`cwRedesenhaDepois`,
+`cpDepoisDoClique`); idioma nativo zera se a origem mudar ao rolar de novo; trocar papel/método com escolhas feitas pergunta antes; perícia com
+especialização (Instrumento, Ciência, Artes Marciais) pede qual é; "Nova ficha" oferece continuar o rascunho; Oficina pergunta antes de largar um
+formulário só se algo mudou (`CPO.foto`/`cpoValores`), também ao tocar "Editar" em outro item; apagar o item aberto fecha o formulário.
+Pendente da revisão: editor de token (porcentagem da etapa engole o toque seguinte: código em 50-oficina, da outra conta) e comprar 2º idioma /
+outro Especialista Local no Pacote Completo.
+**Falta da NET:** "Ação Carnal" detectada também no movimento de corrida e em outras ações
 do painel do turno, alcance do Scanner pela distância (hoje o mapa inteiro).
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.

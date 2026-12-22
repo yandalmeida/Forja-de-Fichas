@@ -218,6 +218,8 @@ document.addEventListener('change',e=>{const ca=e.target.closest&&e.target.close
 /* depois de mudar um campo da ficha: grava na hora e redesenha só quando o clique que tirou o foco termina (senão o botão tocado
    some no meio do clique e é preciso tocar de novo); o foco volta para o campo em que a pessoa estiver (Tab segue funcionando) */
 let cpApertadoDesde=0,cpRedesenhoT=0;addEventListener('pointerdown',()=>cpApertadoDesde=Date.now(),true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>setTimeout(()=>cpApertadoDesde=0,0),true));
+/* roda fn depois que o clique em andamento terminar (ou já, se não houver clique) */
+function cpDepoisDoClique(fn){const vai=()=>{if(cpApertadoDesde&&Date.now()-cpApertadoDesde<1500){setTimeout(vai,80);return}setTimeout(fn,0)};vai()}
 function cpRedesenhaDepois(y){clearTimeout(cpRedesenhoT);const vai=()=>{if(cpApertadoDesde&&Date.now()-cpApertadoDesde<1500){cpRedesenhoT=setTimeout(vai,80);return}cpRedesenhoT=setTimeout(()=>{const foco=document.activeElement,k=foco&&foco.dataset&&foco.dataset.cp;renderFicha();scrollTo(0,y);
  if(k){const n=document.querySelector(`:is(#v-ficha,#fichaRapB) [data-cp="${CSS.escape(k)}"]`);if(n)n.focus()}},0)};vai()}
 Object.assign(act,{
@@ -248,15 +250,15 @@ Object.assign(act,{
   if(O.pv!=null)f.pv.atual=Math.min(cpCalc(f).pv,O.pv);closeModal();save(f);openFicha(f.id)},
  cpoTipo(b){if(CPO_T[b.dataset.v]&&cpoPodeLargar()){CPO.t=b.dataset.v;CPO.ed=null;cpOficina()}},
  cpoNovo(){CPO.ed={tipo:CPO.t};cpOficina();const i=$('#cpo-nome');if(i)i.focus()},
- cpoEdita(b){const o=HB[b.dataset.id];if(!o)return;CPO.ed=clone(o);cpOficina();scrollTo(0,0)},
+ cpoEdita(b){const o=HB[b.dataset.id];if(!o||!cpoPodeLargar())return;CPO.ed=clone(o);cpOficina();scrollTo(0,0)},
  cpoFecha(){CPO.ed=null;cpOficina()},
  cpoSalva(){const o=CPO.ed;if(!o)return;const g=k=>{const i=$('#cpo-'+k);return i?(i.type==='checkbox'?i.checked:i.value):undefined};
   const nome=(g('nome')||'').trim();if(!nome){show({label:'Oficina',total:'✋',det:'Dê um nome antes de salvar.'});return}
-  const id=o.id&&HB[o.id]?o.id:uid(),n={...(HB[id]||{}),id,tipo:o.tipo,nome,updatedAt:Date.now()};
+  const id=o.id&&HB[o.id]?o.id:uid(),n={...(HB[id]||{}),id,tipo:o.tipo,nome,updatedAt:Date.now()};delete n.deleted;
   ['dano','per','cap','cdt','maos','oc','custo','esp','pb','pen','parte','inst','hum','dado','dv','tx','nivel','pbc','pv','ref','mov','esq','aut'].forEach(k=>{const v=g(k);if(v!==undefined)n[k]=typeof v==='string'?v.trim().slice(0,600):v});
   if(o.tipo==='cpr_pnj')n.armas=[0,1,2].map(i=>({n:(g('w'+i+'n')||'').trim().slice(0,60),tp:g('w'+i+'t')||'pistola',dano:(g('w'+i+'d')||'').trim().slice(0,20)||'2d6',base:+g('w'+i+'b')||0,cap:+g('w'+i+'c')||0,cdt:+g('w'+i+'r')||1,tags:(g('w'+i+'g')||'').trim().slice(0,200)})).filter(w=>w.n);
   HB[id]=n;persistHB();pushHB(id);injectHB();CPO.ed=null;cpOficina();show({label:'Oficina',total:'✓',det:esc(nome)+(o.tipo==='cpr_pnj'?' salvo. Já aparece no Novo token das mesas de Cyberpunk.':' salvo. Já aparece nas fichas.')})},
- cpoApaga(b){const o=HB[b.dataset.id];if(!o||!confirm('Apagar “'+(o.nome||'')+'”? Fichas que já usam continuam com a cópia delas.'))return;o.deleted=true;o.updatedAt=Date.now();persistHB();pushHB(o.id);injectHB();cpOficina()},
+ cpoApaga(b){const o=HB[b.dataset.id];if(!o||!confirm('Apagar “'+(o.nome||'')+'”? Fichas que já usam continuam com a cópia delas.'))return;o.deleted=true;o.updatedAt=Date.now();if(CPO.ed&&CPO.ed.id===o.id)CPO.ed=null;persistHB();pushHB(o.id);injectHB();cpOficina()},
  cpPmTira(){if(RO)return;const f=F(),v=Math.abs(Math.round(+(($('#cpPmV')||{}).value)||0)),m=(($('#cpPmM')||{}).value||'').trim();if(!v)return;const t=Math.min(v,f.cp.pm);if(!t){sesAvisoTxt('Não há PM para tirar.');return}f.cp.pm-=t;f.cp.pmLog.push({d:cpHoje(),v:-t,m:m||'PM tirados'});cpSalva(f)},
  cpPmGanha(){if(RO)return;const f=F(),v=Math.abs(Math.round(+(($('#cpPmV')||{}).value)||0)),m=(($('#cpPmM')||{}).value||'').trim();if(!v)return;f.cp.pm=Math.max(0,f.cp.pm+v);f.cp.pmLog.push({d:cpHoje(),v,m:m||'PM ganhos'});cpSalva(f)},
  cpDesc(){CPB.desc=!CPB.desc;renderFicha()},

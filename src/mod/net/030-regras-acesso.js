@@ -197,7 +197,9 @@ function inimigosParaMestreHTML(arquitetura) {
     });
     const inimigos = arquitetura.dados.andares.map((andar, i) => [inimigoDoAndar(andar), i]).filter(([dados, i]) =>
       dados && rezCompartilhado(arquitetura.id, i + '-d', dados[2]) > 0 && (dados[0] !== 'runner' || estado.andar === i))
-      .map(([dados, i]) => `<button class="btn sm" data-a="netMestreZap" data-tok="${esc(token.id)}" data-i="${i}">⚔ ${esc(dados[1])} usa Zap em ${nome}</button>`);
+      .flatMap(([dados, i]) => ['', ...(dados[0] === 'runner' ? (dados[5] || []).filter(k => (programaDoCatalogo(k) || [])[2] === 'ataque_pes') : [])].map(chave =>
+        `<button class="btn sm" data-a="netMestreZap" data-tok="${esc(token.id)}" data-i="${i}" data-p="${chave}">⚔ ${esc(dados[1])} usa ${
+          chave ? esc(programaDoCatalogo(chave)[1]) : 'Zap'} em ${nome}</button>`));
     return [...ice, ...inimigos];
   });
   if (!linhas.length) return '';
