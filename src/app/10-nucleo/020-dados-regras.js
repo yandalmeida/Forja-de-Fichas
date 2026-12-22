@@ -230,7 +230,8 @@ function munPode(f, w, go) {
   CB.munGo = go;
   modal(
     `<h3>Sem munição</h3><p><b>${esc(w.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
-      `<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>${trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>'}<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+      (`<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>${trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>'}<button` +
+        ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
       `</div>`
   );
   return false;
@@ -259,7 +260,7 @@ function munLinha(f, w, i) {
     rec = !FOGO.includes(baseArma(w)) && (+x.mg || 0) > 1 ? Math.floor(x.mg / 2) : 0;
   return (
     `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(x.n)}: <b>${q}</b>` +
-    `</span>${ro ? '' : `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="-1" aria-label="Tirar uma">−</button><button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="1" aria-label="Somar uma">+</button>` + `<button class="x" data-a="munlig" data-v="${i}" aria-label="Mudar a munição" title="Mudar a munição">✎</button>${rec ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(x.mid)}" title="Depois do combate, dá para recuperar metade do que foi disparado">↩ Recuperar ${rec}</button>` : ''}`}</span>`
+    `</span>${ro ? '' : `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="-1" aria-label="Tirar uma">−</button><button class="x" data-a="munq"` + ` data-v="${esc(x.mid)}" data-k="1" aria-label="Somar uma">+</button>` + `<button class="x" data-a="munlig" data-v="${i}" aria-label="Mudar a munição" title="Mudar a munição">✎</button>${rec ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(x.mid)}" title="Depois do combate, dá para recuperar metade do que foi disparado">↩` + ` Recuperar ${rec}</button>` : ''}`}</span>`
   );
 }
 function munModalHTML(f, i) {
@@ -273,14 +274,17 @@ function munModalHTML(f, i) {
     sel = cur_ ? '' : A_.length ? '' : 'novo';
   return (
     `<h3>🎯 Munição de ${esc(w.nome)}</h3><p class="mute" style="margin:0 0 8px">Cada ataque com a arma gasta 1 do inventário.</p>` +
-    `<div><label for="mu-s">De onde sai</label><select id="mu-s" data-mus><option value="novo"${sel === 'novo' ? ' selected' : ''}>➕ Criar munição nova</option>${A_.length ? `<optgroup label="Munição no inventário">${A_.map((o, j) => (!cur_ && !j ? op(o).replace('">', '" selected>') : op(o))).join('')}</optgroup>` : ''}${B_.length ? `<optgroup label="Outros itens">${B_.map(op).join('')}</optgroup>` : ''}<option value="nao"${w.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option>` +
+    (`<div><label for="mu-s">De onde sai</label><select id="mu-s" data-mus><option value="novo"${sel === 'novo' ? ' selected' : ''}>➕ Criar` +
+      ` munição nova</option>${A_.length ? `<optgroup label="Munição no inventário">${A_.map((o, j) => (!cur_ && !j ? op(o).replace('">', '" selected>') : op(o))).join('')}</optgroup>` : ''}${B_.length ? `<optgroup label="Outros itens">${B_.map(op).join('')}</optgroup>` : ''}<option` +
+      ` value="nao"${w.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option>`) +
     `</select></div>
  <div class="mini" id="mu-nv" style="margin-top:8px"${sel === 'novo' ? '' : ' hidden'}>` +
     `<div style="grid-column:span 2"><label for="mu-n">Nome</label><input id="mu-n" maxlength="60" value="${esc(nm)}">` +
     `</div><div><label for="mu-q">Quantidade</label><input id="mu-q" type="number" min="0" max="9999" inputmode="numeric" value="${qt}">` +
-    `</div></div>
- <p class="mute" style="font-size:13px;margin:8px 0 0">Pacotes como “Flechas (20)” viram 20 unidades. Munição com +1, +2 ou +3 no nome soma no ataque e no dano.</p>
- <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">` +
+    (`</div></div>
+ <p class="mute" style="font-size:13px;margin:8px 0 0">Pacotes como “Flechas (20)” viram 20 unidades. Munição com +1, +2` +
+      ` ou +3 no nome soma no ataque e no dano.</p>
+ <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">`) +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="munok" data-v="${i}">Salvar</button>` +
     `</div>`
   );

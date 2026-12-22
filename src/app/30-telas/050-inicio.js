@@ -134,14 +134,16 @@ function renderHome() {
       else if (!$('#fq') || +ct.dataset.n >= 4 !== L0.length >= 4) {
         ct.dataset.n = L0.length;
         ct.innerHTML =
-          `<div class="fcctl">${L0.length >= 4 ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(fichaQ)}">` : ''}<select id="fqo" aria-label="Ordenar fichas">${[
+          `<div class="fcctl">${L0.length >= 4 ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(fichaQ)}">` : ''}<select` +
+          ` id="fqo" aria-label="Ordenar fichas">${[
             ['manual', 'Minha ordem'],
             ['recentes', 'Mais recentes'],
             ['nome', 'Nome (A–Z)'],
             ['nivel', 'Nível']
           ]
             .map(([k, n]) => `<option value="${k}"${ord === k ? ' selected' : ''}>${n}</option>`)
-            .join('')}</select>` + `</div>`;
+            .join('')}</select>` +
+          `</div>`;
       }
     }
   }
@@ -160,7 +162,8 @@ function renderHome() {
             .map(f => {
               const c = ehCpr(f) ? null : calc(f);
               return (
-                `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr ? `<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome || 'ficha')}">⠿</span>` : ''}<button class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button>` +
+                `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:${corFicha(f)}">${podeArr ? `<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome || 'ficha')}">⠿</span>` : ''}<button` +
+                ` class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button>` +
                 `<div class="fci">${avFicha(f)}<div><h3>${esc(f.nome || 'Sem nome')}</h3><div class="meta">${ehCpr(f) ? esc(cpLinha(f)) : esc(classLine(f)) + '<br>' + esc([(spOf(f) || {}).n, (bgOf(f) || {}).n].filter(Boolean).join(' · '))}</div>` +
                 `</div></div>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, c)}</div>`
               );
@@ -169,11 +172,13 @@ function renderHome() {
         : modoSis() === 'sw5e'
           ? '<div class="info">Nenhuma ficha de SW5e ainda. A criação de personagens chega na próxima atualização.</div>'
           : modoSis() === 'cpr'
-            ? '<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro edgerunner.</div>'
-            : '<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
+            ? '<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> ' + 'para criar o seu primeiro edgerunner.</div>'
+            : '<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu ' +
+              'primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
   if (fora.length)
     $('#lista').insertAdjacentHTML(
       'beforeend',
-      `<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f => `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)">` + `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome || 'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small>` + `</span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button>` + `<button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`
+      `<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px` +
+        ` 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>${fora.map(f => `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)">` + `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome || 'Sem nome')}</b><br><small class="mute">${esc(classLine(f))}</small>` + `</span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button>` + `<button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`).join('')}</div>`
     );
 }

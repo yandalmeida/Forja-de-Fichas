@@ -251,12 +251,15 @@ Object.assign(act, {
       })
       .join('');
     modal(
-      `<h2>Atributos dos testes</h2><p class="mute" style="font-size:13px">Troque o atributo que cada teste usa (ex.: Intimidação com Força). O que estiver diferente do padrão fica em dourado na ficha. O atributo de conjuração fica na aba ${ehSw(F()) ? 'Poderes' : 'Magias'}.</p>
-  <h3 style="margin-top:14px">Combate</h3>` +
+      `<h2>Atributos dos testes</h2><p class="mute" style="font-size:13px">Troque o atributo que cada teste usa (ex.: Intimidação com Força).` +
+        ` O que estiver diferente do padrão fica em dourado na ficha. O atributo de conjuração fica na aba ${ehSw(F()) ? 'Poderes' : 'Magias'}.</p>
+` +
+        `  <h3 style="margin-top:14px">Combate</h3>` +
         `<div class="f2">${sel('ini:x', f.iniA || '', 'des', 'Iniciativa')}</div>${ws ? `<div class="f2">${ws}</div>` : ''}
   <h3 style="margin-top:14px">Perícias</h3>` +
-        `<p class="mute" style="font-size:13px">Em cada perícia: o atributo principal, um segundo atributo para somar (ex.: Clérigo com SAB + INT em Religião) e um bônus fixo.</p>` +
-        `<div class="skxg"><span></span><b>Atributo</b><b>+ Atributo</b><b>+ Bônus</b>${SK.map(([k, n, a]) => {
+        (`<p class="mute" style="font-size:13px">Em cada perícia: o atributo principal, um segundo atributo para somar (ex.: Clérigo com SAB +` +
+          ` INT em Religião) e um bônus fixo.</p>`) +
+        (`<div class="skxg"><span></span><b>Atributo</b><b>+ Atributo</b><b>+ Bônus</b>${SK.map(([k, n, a]) => {
           const X = (f.skX || {})[k] || {};
           return (
             `<span>${esc(n)}</span><select id="sk-${k}" data-sat="sk:${k}" aria-label="Atributo de ${esc(n)}"><option value="">Padrão (${AN[a]})</option>${A.map(x => `<option value="${x}"${(f.skA || {})[k] === x ? ' selected' : ''}>${AN[x]}</option>`).join('')}</select>` +
@@ -264,8 +267,9 @@ Object.assign(act, {
             `<input type="number" id="skb-${k}" data-sat="skb:${k}" value="${+X.b || ''}" placeholder="0" aria-label="Bônus fixo em ${esc(n)}">`
           );
         }).join('')}</div>
-  ${fs ? `<h3 style="margin-top:14px">Ferramentas</h3><div class="f2">${fs}</div>` : ''}
-  <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px">` +
+` +
+          `  ${fs ? `<h3 style="margin-top:14px">Ferramentas</h3><div class="f2">${fs}</div>` : ''}
+  <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px">`) +
         `<button class="btn ghost" data-a="atrreset">Voltar tudo ao padrão</button><button class="btn pri" data-a="fechamodal">Pronto</button>` +
         `</div>`
     );
@@ -1120,7 +1124,9 @@ Object.assign(act, {
           c =>
             `<b class="mute" style="font-size:13px">${esc(c.toUpperCase())}</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${TKGEN.map((x, i) => (x[0] === c ? `<button class="btn ghost" data-a="tfegenp" data-g="${i}" title="${esc(x[1])}" style="padding:4px;width:56px;height:56px;border-radius:50%">` + `<img data-tka="${i}" alt="${esc(x[1])}" style="width:100%;height:100%;border-radius:50%"></button>` : '')).join('')}</div>`
         )
-        .join('')}<div class="row" style="justify-content:flex-end">` + `<button class="btn" data-a="tfevolta">Voltar</button></div>`
+        .join('')}<div` +
+        ` class="row" style="justify-content:flex-end">` +
+        `<button class="btn" data-a="tfevolta">Voltar</button></div>`
     );
   },
   tfesalva() {
@@ -1509,9 +1515,11 @@ Object.assign(act, {
       return;
     }
     modal(
-      `<h3>✨ Centelha Divina</h3><p class="mute" style="font-size:13px;margin:0 0 10px">${esc(R_.roll)} · alguém a até 9 m${SES ? ' (marque o alvo no mapa; sem alvo, cura você)' : ''}. Dano: Constituição CD ${8 + c.pb + c.m.sab} reduz à metade.</p>` +
+      `<h3>✨ Centelha Divina</h3><p class="mute" style="font-size:13px;margin:0 0 10px">${esc(R_.roll)} · alguém a até 9 m${SES ? ' (marque o alvo no mapa; sem alvo, cura você)' : ''}.` +
+        ` Dano: Constituição CD ${8 + c.pb + c.m.sab} reduz à metade.</p>` +
         `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="centelhaV" data-v="cura">✨ Curar</button>` +
-        `<button class="btn" data-a="centelhaV" data-v="radiante">☀ Dano radiante</button><button class="btn" data-a="centelhaV" data-v="necrótico">💀 Dano necrótico</button>` +
+        (`<button class="btn" data-a="centelhaV" data-v="radiante">☀ Dano radiante</button><button class="btn" data-a="centelhaV" data-v="necrótico">💀` +
+          ` Dano necrótico</button>`) +
         `</div>`
     );
   },
@@ -1605,7 +1613,9 @@ Object.assign(act, {
       return;
     }
     modal(
-      `<h3>${esc(R_.n)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha espaços gastos que somem até ${Q.orc} em círculos (nenhum acima do ${Q.max}º).</p>${gas.map(([lv, u]) => `<label class="row" style="gap:10px;margin:6px 0"><b style="min-width:80px">${lv}º círculo</b><input type="number" min="0" max="${u}" value="0" data-recl="${lv}" style="width:80px">` + `<small class="mute">${u} gasto(s)</small></label>`).join('')}<p id="rec-err" style="color:var(--acc);margin:6px 0 0">` +
+      `<h3>${esc(R_.n)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha espaços gastos que somem até ${Q.orc} em círculos` +
+        ` (nenhum acima do ${Q.max}º).</p>${gas.map(([lv, u]) => `<label class="row" style="gap:10px;margin:6px 0"><b style="min-width:80px">${lv}º círculo</b><input type="number" min="0" max="${u}"` + ` value="0" data-recl="${lv}" style="width:80px">` + `<small class="mute">${u} gasto(s)</small></label>`).join('')}<p` +
+        ` id="rec-err" style="color:var(--acc);margin:6px 0 0">` +
         `</p><div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
         `<button class="btn pri" data-a="recuperaOk" data-r="${esc(R_.id)}">Recuperar</button></div>`
     );
@@ -1824,7 +1834,9 @@ Object.assign(act, {
       tk = SES ? tokDaFicha() : null,
       tx = v14
         ? 'CON CD ' + cd + ' ou atordoado até o fim do seu próximo turno.'
-        : 'CON CD ' + cd + ' ou atordoado até o começo do seu próximo turno; se passar, deslocamento pela metade e o próximo ataque contra ele tem vantagem.';
+        : 'CON CD ' +
+          cd +
+          (' ou atordoado até o começo do seu próximo turno; se passar, deslocamento pela metade ' + 'e o próximo ataque contra ele tem vantagem.');
     if (!SES || !tk) {
       upd(g => {
         g.res = g.res || {};
@@ -1956,8 +1968,10 @@ Object.assign(act, {
     }
     const tk = SES ? tokDaFicha() : null,
       txt = v14
-        ? 'Até o fim do seu próximo turno você sabe onde está e de que tipo é qualquer celestial, corruptor ou morto-vivo a até 18 m sem cobertura total, e percebe lugares e objetos consagrados ou profanados.'
-        : 'Por 10 minutos você percebe celestiais, corruptores e mortos-vivos a até 18 m (sem cobertura total) e lugares consagrados ou profanados.';
+        ? 'Até o fim do seu próximo turno você sabe onde está e de que tipo é qualquer celestial, ' +
+          'corruptor ou morto-vivo a até 18 m sem cobertura total, e percebe lugares e objetos ' +
+          'consagrados ou profanados.'
+        : 'Por 10 minutos você percebe celestiais, corruptores e mortos-vivos a até 18 m (sem ' + 'cobertura total) e lugares consagrados ou profanados.';
     upd(g => {
       g.res = g.res || {};
       g.res[rid] = (+g.res[rid] || 0) + 1;
@@ -2073,7 +2087,7 @@ Object.assign(act, {
     modal(
       `<h3>✋ Cura pelas Mãos</h3><p class="mute">Reserva: <b>${left}</b> de ${R_.max}. Toque numa criatura: ${al ? 'o alvo marcado no mapa' : 'você mesmo (marque um alvo no mapa para curar outra pessoa)'}.</p>` +
         `<label>Quanto curar<input id="maos-v" type="number" inputmode="numeric" min="0" max="${left}" value="${Math.min(left, 5)}">` +
-        `</label>${(() => {
+        (`</label>${(() => {
           const pal = (f.classes.find(x => x.c === 'paladino') || {}).n || 0,
             L = [
               ['envenenado', 'Envenenado'],
@@ -2092,7 +2106,8 @@ Object.assign(act, {
             `<p class="mute" style="font-size:13px;margin:10px 0 4px">Tirar condições (5 pontos cada${f.sis !== '2014' && pal >= 14 ? ', Toque Restaurador' : ''}):</p>` +
             `<div class="row" style="gap:6px;flex-wrap:wrap">${L.map(([k, n]) => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-maosc="${k}" style="width:16px;min-height:16px"> ${n}</label>`).join('')}</div>`
           );
-        })()}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">` +
+        })()}<div` +
+          ` class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">`) +
         `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="maosCura" data-v="${al ? esc(al.id) : ''}">Curar ${esc(nmA)}</button>` +
         `</div>`
     );

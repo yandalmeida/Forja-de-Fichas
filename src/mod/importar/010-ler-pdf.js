@@ -17,7 +17,8 @@ const piL = (...a) =>
   );
 /* nomes em inglês → chaves do site */
 const PI_CL = piL(
-  'barbarian=barbaro|bard=bardo|warlock=bruxo|cleric=clerigo|druid=druida|sorcerer=feiticeiro|fighter=guerreiro|rogue=ladino|wizard=mago|monk=monge|paladin=paladino|ranger=patrulheiro|artificer=artifice|blood hunter=cacador|mystic=mistico'
+  'barbarian=barbaro|bard=bardo|warlock=bruxo|cleric=clerigo|druid=druida|sorcerer=feiticeiro|fighter=guerreiro|rogue=ladino|wizard=mago|monk=monge|paladin=paladino|ranger=patrulheiro|artificer=artifice|blood ' +
+    'hunter=cacador|mystic=mistico'
 );
 const PI_SK = {
   acrobatics: 'acro',
@@ -51,49 +52,121 @@ const PI_AT = {
 };
 const PI_SUB = {
   barbaro:
-    'berserker=furioso|wild heart=coracao|totem warrior=totemico|world tree=arvore|zealot=fanatico|ancestral guardian=guardiao|storm herald=arauto|beast=besta|wild magic=magiaselvagem|battlerager=batalha|giant=gigante',
+    'berserker=furioso|wild heart=coracao|totem warrior=totemico|world tree=arvore|zealot=fanatico|ancestral ' +
+    'guardian=guardiao|storm herald=arauto|beast=besta|wild magic=magiaselvagem|battlerager=batalha|giant=gigante',
   bardo:
     'dance=danca|glamour=glamour|lore=conhecimento|valor=bravura|swords=espadas|whispers=sussurros|creation=criacao|eloquence=eloquencia|spirits=espiritos|moon=lua',
   bruxo:
     'archfey=arquifada|celestial=celestial|fiend=corruptor|great old one=grande|hexblade=laminamaldita|genie=genio|fathomless=insondavel|undead=mortovivo|undying=imortal',
   clerigo:
-    'life=vida|light=luz|trickery=enganacao|war domain=guerra|forge=forja|grave=sepultura|order domain=ordem|peace=paz|twilight=crepusculo|knowledge=conhecimento|nature domain=natureza|tempest=tempestade|arcana domain=arcano|death domain=morte',
+    'life=vida|light=luz|trickery=enganacao|war domain=guerra|forge=forja|grave=sepultura|order ' +
+    'domain=ordem|peace=paz|twilight=crepusculo|knowledge=conhecimento|nature domain=natureza|tempest=tempestade|arcana ' +
+    'domain=arcano|death domain=morte',
   druida:
-    'circle of the land=terra|circle of the moon=lua|circle of the sea=mar|circle of stars=estrelas|circle of the stars=estrelas|dreams=sonhos|shepherd=pastor|wildfire=fogoselvagem|spores=esporos',
+    'circle of the land=terra|circle of the moon=lua|circle of the sea=mar|circle of stars=estrelas|circle ' +
+    'of the stars=estrelas|dreams=sonhos|shepherd=pastor|wildfire=fogoselvagem|spores=esporos',
   feiticeiro:
-    'aberrant=aberrante|clockwork=mecanica|draconic=draconica|wild magic=selvagem|divine soul=almafavorecida|shadow=sombras|storm=tempestade|lunar=lunar|spellfire=fogomagico',
+    'aberrant=aberrante|clockwork=mecanica|draconic=draconica|wild magic=selvagem|divine ' +
+    'soul=almafavorecida|shadow=sombras|storm=tempestade|lunar=lunar|spellfire=fogomagico',
   guerreiro:
-    'battle master=mestre|champion=campeao|eldritch knight=cavaleiro|psi warrior=psiquico|arcane archer=arqueiro|cavalier=cavaleiro|samurai=samurai|rune knight=runico|banneret=estandarte|purple dragon knight=purpura|echo knight=eco',
+    'battle master=mestre|champion=campeao|eldritch knight=cavaleiro|psi warrior=psiquico|arcane ' +
+    'archer=arqueiro|cavalier=cavaleiro|samurai=samurai|rune knight=runico|banneret=estandarte|purple ' +
+    'dragon knight=purpura|echo knight=eco',
   ladino:
     'arcane trickster=trapaceiro|assassin=assassino|soulknife=alma|thief=ladrao|inquisitive=inquiridor|mastermind=mentor|scout=batedor|swashbuckler=espadachim|phantom=fantasma',
-  mago: 'abjuration=abjuracao|abjurer=abjurador|divination=adivinhacao|diviner=adivinho|evocation=evocacao|evoker=evocador|illusion=ilusao|illusionist=ilusionista|conjuration=conjuracao|enchantment=encantamento|necromancy=necromancia|transmutation=transmutacao|war magic=guerra|order of scribes=escribas|bladesing=cantante|chronurgy=cronurgia|graviturgy=graviturgia',
+  mago:
+    'abjuration=abjuracao|abjurer=abjurador|divination=adivinhacao|diviner=adivinho|evocation=evocacao|evoker=evocador|illusion=ilusao|illusionist=ilusionista|conjuration=conjuracao|enchantment=encantamento|necromancy=necromancia|transmutation=transmutacao|war ' +
+    'magic=guerra|order of scribes=escribas|bladesing=cantante|chronurgy=cronurgia|graviturgy=graviturgia',
   monge:
-    'mercy=misericordia|shadow=sombra|four elements=elementos|warrior of the elements=elementos|open hand=mao|drunken master=bebado|kensei=kensei|sun soul=almasolar|astral self=astral|long death=longamorte|ascendant dragon=dragao',
+    'mercy=misericordia|shadow=sombra|four elements=elementos|warrior of the elements=elementos|open ' +
+    'hand=mao|drunken master=bebado|kensei=kensei|sun soul=almasolar|astral self=astral|long ' +
+    'death=longamorte|ascendant dragon=dragao',
   paladino:
-    'devotion=devocao|glory=gloria|ancients=ancioes|vengeance=vinganca|conquest=conquista|redemption=redencao|watchers=vigilantes|crown=coroa|oathbreaker=quebrador|noble genies=genios',
+    'devotion=devocao|glory=gloria|ancients=ancioes|vengeance=vinganca|conquest=conquista|redemption=redencao|watchers=vigilantes|crown=coroa|oathbreaker=quebrador|noble ' +
+    'genies=genios',
   patrulheiro:
-    'beast master=feras|fey wanderer=feerico|gloom stalker=sombrio|gloom stalker=perseguidor|hunter=cacador|horizon walker=horizonte|monster slayer=exterminador|swarmkeeper=enxame|drakewarden=draco|winter walker=inverno',
+    'beast master=feras|fey wanderer=feerico|gloom stalker=sombrio|gloom stalker=perseguidor|hunter=cacador|horizon ' +
+    'walker=horizonte|monster slayer=exterminador|swarmkeeper=enxame|drakewarden=draco|winter ' +
+    'walker=inverno',
   artifice: 'alchemist=alquimista|armorer=armeiro|artillerist=artilheiro|battle smith=ferreiro|cartographer=cartografo|reanimator=reanimador'
 };
 const PI_ESP =
-  'hill dwarf=anao_colina|mountain dwarf=anao_montanha|dwarf=anao|high elf=elfo_alto|wood elf=elfo_floresta|drow=elfo_drow|dark elf=elfo_drow|sea elf=elfo_marinho|shadar-kai=shadar_kai|astral elf=elfo_astral|half-elf=meio_elfo|half elf=meio_elfo|elf=elfo|lightfoot halfling=halfling_pesleves|lightfoot=halfling_pesleves|stout halfling=halfling_robusto|halfling=halfling|variant human=humano_var|human=humano|chromatic dragonborn=draconato_cromatico|metallic dragonborn=draconato_metalico|gem dragonborn=draconato_gema|dragonborn=draconato|forest gnome=gnomo_floresta|rock gnome=gnomo_rochas|deep gnome=gnomo_profundo|svirfneblin=gnomo_profundo|gnome=gnomo|half-orc=meio_orc|half orc=meio_orc|orc=orc|tiefling=tiefling|protector aasimar=aasimar_protetor|scourge aasimar=aasimar_flagelo|fallen aasimar=aasimar_caido|aasimar=aasimar|goliath=golias|lizardfolk=povo_lagarto|triton=tritao|yuan-ti=yuanti|air genasi=genasi_ar|earth genasi=genasi_terra|fire genasi=genasi_fogo|water genasi=genasi_agua|hexblood=sangue_bruxo|reborn=renascido|fairy=fada|owlin=corujideo|satyr=satiro|leonin=leonino|tortle=tortuga|centaur=centauro|minotaur=minotauro|simic hybrid=hibrido_simic|changeling=metamorfo|warforged=forjado|beasthide=transmorfo_besta|longtooth=transmorfo_presas|swiftstride=transmorfo_passos|wildhunt=transmorfo_caca|wardforged=forjado|forjado belico=forjado|forjado=forjado|shifter=transmorfo_besta|custom lineage=linhagem|autognome=autognomo|plasmoid=plasmoide|thri-kreen=thrikreen';
+  'hill dwarf=anao_colina|mountain dwarf=anao_montanha|dwarf=anao|high elf=elfo_alto|wood ' +
+  'elf=elfo_floresta|drow=elfo_drow|dark elf=elfo_drow|sea elf=elfo_marinho|shadar-kai=shadar_kai|astral ' +
+  'elf=elfo_astral|half-elf=meio_elfo|half elf=meio_elfo|elf=elfo|lightfoot halfling=halfling_pesleves|lightfoot=halfling_pesleves|stout ' +
+  'halfling=halfling_robusto|halfling=halfling|variant human=humano_var|human=humano|chromatic ' +
+  'dragonborn=draconato_cromatico|metallic dragonborn=draconato_metalico|gem dragonborn=draconato_gema|dragonborn=draconato|forest ' +
+  'gnome=gnomo_floresta|rock gnome=gnomo_rochas|deep gnome=gnomo_profundo|svirfneblin=gnomo_profundo|gnome=gnomo|half-orc=meio_orc|half ' +
+  'orc=meio_orc|orc=orc|tiefling=tiefling|protector aasimar=aasimar_protetor|scourge ' +
+  'aasimar=aasimar_flagelo|fallen aasimar=aasimar_caido|aasimar=aasimar|goliath=golias|lizardfolk=povo_lagarto|triton=tritao|yuan-ti=yuanti|air ' +
+  'genasi=genasi_ar|earth genasi=genasi_terra|fire genasi=genasi_fogo|water genasi=genasi_agua|hexblood=sangue_bruxo|reborn=renascido|fairy=fada|owlin=corujideo|satyr=satiro|leonin=leonino|tortle=tortuga|centaur=centauro|minotaur=minotauro|simic ' +
+  'hybrid=hibrido_simic|changeling=metamorfo|warforged=forjado|beasthide=transmorfo_besta|longtooth=transmorfo_presas|swiftstride=transmorfo_passos|wildhunt=transmorfo_caca|wardforged=forjado|forjado ' +
+  'belico=forjado|forjado=forjado|shifter=transmorfo_besta|custom lineage=linhagem|autognome=autognomo|plasmoid=plasmoide|thri-kreen=thrikreen';
 const PI_BG =
-  'viajante=andarilho|acolyte=acolito|wayfarer=andarilho|guild artisan=artesao|artisan=artesao|entertainer=artista|charlatan=charlatao|criminal=criminoso|hermit=eremita|scribe=escriba|farmer=fazendeiro|guard=guarda|guide=guia|sailor=marinheiro|guild merchant=mercador_guilda|merchant=mercador|noble=nobre|sage=sabio|soldier=soldado|outlander=forasteiro|folk hero=heroi|urchin=orfao|spy=espiao|gladiator=gladiador|knight of the order=cavaleiro_ordem|knight=cavaleiro_bg|pirate=pirata_bg|city watch=vigia|clan crafter=artesao_cla|cloistered scholar=erudito|courtier=cortesao|faction agent=agente_faccao|far traveler=viajante|inheritor=herdeiro|mercenary veteran=mercenario|urban bounty hunter=cacador_urbano|uthgardt=uthgardt|waterdhavian noble=nobre_aguas|athlete=atleta_bg|anthropologist=antropologo|archaeologist=arqueologo|faceless=sem_rosto|fisher=pescador|marine=fuzileiro|shipwright=armador|smuggler=contrabandista|haunted one=assombrado|investigator=investigador_bg|feylost=perdido_feerico|witchlight hand=circense|rune carver=entalhador_runas|giant foundling=criado_gigantes|failed merchant=mercador_falido|gambler=apostador|plaintiff=litigante|rival intern=estagiario|celebrity adventurer=filho_famoso|grinner=sorridente';
+  'viajante=andarilho|acolyte=acolito|wayfarer=andarilho|guild artisan=artesao|artisan=artesao|entertainer=artista|charlatan=charlatao|criminal=criminoso|hermit=eremita|scribe=escriba|farmer=fazendeiro|guard=guarda|guide=guia|sailor=marinheiro|guild ' +
+  'merchant=mercador_guilda|merchant=mercador|noble=nobre|sage=sabio|soldier=soldado|outlander=forasteiro|folk ' +
+  'hero=heroi|urchin=orfao|spy=espiao|gladiator=gladiador|knight of the order=cavaleiro_ordem|knight=cavaleiro_bg|pirate=pirata_bg|city ' +
+  'watch=vigia|clan crafter=artesao_cla|cloistered scholar=erudito|courtier=cortesao|faction ' +
+  'agent=agente_faccao|far traveler=viajante|inheritor=herdeiro|mercenary veteran=mercenario|urban ' +
+  'bounty hunter=cacador_urbano|uthgardt=uthgardt|waterdhavian noble=nobre_aguas|athlete=atleta_bg|anthropologist=antropologo|archaeologist=arqueologo|faceless=sem_rosto|fisher=pescador|marine=fuzileiro|shipwright=armador|smuggler=contrabandista|haunted ' +
+  'one=assombrado|investigator=investigador_bg|feylost=perdido_feerico|witchlight hand=circense|rune ' +
+  'carver=entalhador_runas|giant foundling=criado_gigantes|failed merchant=mercador_falido|gambler=apostador|plaintiff=litigante|rival ' +
+  'intern=estagiario|celebrity adventurer=filho_famoso|grinner=sorridente';
 const PI_WP = piL(
-  'dagger=Adaga|javelin=Azagaia|quarterstaff=Bordão|greatclub=Clava grande|club=Clava|sickle=Foice curta|spear=Lança|mace=Maça|handaxe=Machadinha|light hammer=Martelo leve|dart=Dardo|crossbow, light=Besta leve|light crossbow=Besta leve|shortbow=Arco curto|sling=Funda|halberd=Alabarda|whip=Chicote|scimitar=Cimitarra|shortsword=Espada curta|longsword=Espada longa|greatsword=Espada grande|glaive=Glaive|battleaxe=Machado de batalha|greataxe=Machado grande|maul=Malho|flail=Mangual|warhammer=Martelo de guerra|morningstar=Maça estrela|war pick=Picareta de guerra|rapier=Rapieira|trident=Tridente|longbow=Arco longo|crossbow, hand=Besta de mão|hand crossbow=Besta de mão|crossbow, heavy=Besta pesada|heavy crossbow=Besta pesada|pike=Pique|lance=Lança de montaria|blowgun=Zarabatana|musket=Mosquete|pistol=Pistola'
+  'dagger=Adaga|javelin=Azagaia|quarterstaff=Bordão|greatclub=Clava grande|club=Clava|sickle=Foice ' +
+    'curta|spear=Lança|mace=Maça|handaxe=Machadinha|light hammer=Martelo leve|dart=Dardo|crossbow, ' +
+    'light=Besta leve|light crossbow=Besta leve|shortbow=Arco curto|sling=Funda|halberd=Alabarda|whip=Chicote|scimitar=Cimitarra|shortsword=Espada ' +
+    'curta|longsword=Espada longa|greatsword=Espada grande|glaive=Glaive|battleaxe=Machado ' +
+    'de batalha|greataxe=Machado grande|maul=Malho|flail=Mangual|warhammer=Martelo de ' +
+    'guerra|morningstar=Maça estrela|war pick=Picareta de guerra|rapier=Rapieira|trident=Tridente|longbow=Arco ' +
+    'longo|crossbow, hand=Besta de mão|hand crossbow=Besta de mão|crossbow, heavy=Besta ' +
+    'pesada|heavy crossbow=Besta pesada|pike=Pique|lance=Lança de montaria|blowgun=Zarabatana|musket=Mosquete|pistol=Pistola'
 );
 const PI_ARM = piL(
-  'meia armadura=meia|armadura de placas=placas|cota de malha=malha|camisao de malha=camisao|studded leather=couro_batido|padded=acolchoada|leather=couro|hide armor=gibao|hide=gibao|chain shirt=camisao|scale mail=brunea|breastplate=peitoral|half plate=meia|half-plate=meia|ring mail=aneis|chain mail=malha|splint=talas|plate=placas'
+  'meia armadura=meia|armadura de placas=placas|cota de malha=malha|camisao de malha=camisao|studded ' +
+    'leather=couro_batido|padded=acolchoada|leather=couro|hide armor=gibao|hide=gibao|chain ' +
+    'shirt=camisao|scale mail=brunea|breastplate=peitoral|half plate=meia|half-plate=meia|ring ' +
+    'mail=aneis|chain mail=malha|splint=talas|plate=placas'
 );
 const PI_IT = piL(
-  "backpack=mochila|rope=corda|rations=racoes|waterskin=odre|torch=tocha|bedroll=saco|healer's kit=kitcura|thieves' tools=ladrao|crowbar=pecabra|hooded lantern=lanterna|lantern, hooded=lanterna|oil=oleo|quiver=aljava|arrows=flechas|arrow=flechas|crossbow bolts=virotes|bolts=virotes|component pouch=componentes|arcane focus=foco|holy symbol=simbolo|spellbook=grimorio|lute=alaude|acid=acido|alchemist's fire=fogoalq|antitoxin=antitoxina|holy water=aguabenta|caltrops=estrepes|ball bearings=esferas|chain=corrente|manacles=algemas|grappling hook=arpeu|tent=barraca|blanket=cobertor|climber's kit=escalada|tinderbox=pederneira|mirror=espelho|candle=vela|book=livro|ink=tinta|magnifying glass=lupa|spyglass=luneta|disguise kit=disfarce|forgery kit=falsificacao|herbalism kit=herbalismo|poisoner's kit=venenos|smith's tools=ferreiro|alchemist's supplies=alquimista|flute=flauta|drum=tambor|lyre=lira|explorer's pack=pac_explorador|dungeoneer's pack=pac_masmorra|priest's pack=pac_sacerdote|scholar's pack=pac_estudioso|potion of healing=p_cura|potion of greater healing=p_maior|potion of superior healing=p_superior|potion of supreme healing=p_suprema|bag of holding=m_bolsa_s|ring of protection=m_anel_prot|cloak of protection=m_manto_prot|cloak of elvenkind=m_capa_elfica|cloak of displacement=m_capa_deslocamento|boots of elvenkind=m_botas_elficas|boots of speed=m_botas_velocidade|winged boots=m_botas_aladas|bracers of archery=m_luvas_arqueiro|bracers of defense=m_bracadeiras|gauntlets of ogre power=m_manoplas|headband of intellect=m_tiara|amulet of health=m_amuleto|goggles of night=m_oculos_noite|eyes of the eagle=m_lentes_aguia|hat of disguise=m_chapeu_disfarce|stone of good luck=m_pedra|luckstone=m_pedra|brooch of shielding=m_broche_escudo|immovable rod=m_cajado_def|wand of magic missiles=m_varinha_mm|wand of web=m_varinha_teia"
+  "backpack=mochila|rope=corda|rations=racoes|waterskin=odre|torch=tocha|bedroll=saco|healer's " +
+    "kit=kitcura|thieves' tools=ladrao|crowbar=pecabra|hooded lantern=lanterna|lantern, " +
+    'hooded=lanterna|oil=oleo|quiver=aljava|arrows=flechas|arrow=flechas|crossbow bolts=virotes|bolts=virotes|component ' +
+    "pouch=componentes|arcane focus=foco|holy symbol=simbolo|spellbook=grimorio|lute=alaude|acid=acido|alchemist's " +
+    'fire=fogoalq|antitoxin=antitoxina|holy water=aguabenta|caltrops=estrepes|ball bearings=esferas|chain=corrente|manacles=algemas|grappling ' +
+    "hook=arpeu|tent=barraca|blanket=cobertor|climber's kit=escalada|tinderbox=pederneira|mirror=espelho|candle=vela|book=livro|ink=tinta|magnifying " +
+    'glass=lupa|spyglass=luneta|disguise kit=disfarce|forgery kit=falsificacao|herbalism ' +
+    "kit=herbalismo|poisoner's kit=venenos|smith's tools=ferreiro|alchemist's supplies=alquimista|flute=flauta|drum=tambor|lyre=lira|explorer's " +
+    "pack=pac_explorador|dungeoneer's pack=pac_masmorra|priest's pack=pac_sacerdote|scholar's " +
+    'pack=pac_estudioso|potion of healing=p_cura|potion of greater healing=p_maior|potion ' +
+    'of superior healing=p_superior|potion of supreme healing=p_suprema|bag of holding=m_bolsa_s|ring ' +
+    'of protection=m_anel_prot|cloak of protection=m_manto_prot|cloak of elvenkind=m_capa_elfica|cloak ' +
+    'of displacement=m_capa_deslocamento|boots of elvenkind=m_botas_elficas|boots of speed=m_botas_velocidade|winged ' +
+    'boots=m_botas_aladas|bracers of archery=m_luvas_arqueiro|bracers of defense=m_bracadeiras|gauntlets ' +
+    'of ogre power=m_manoplas|headband of intellect=m_tiara|amulet of health=m_amuleto|goggles ' +
+    'of night=m_oculos_noite|eyes of the eagle=m_lentes_aguia|hat of disguise=m_chapeu_disfarce|stone ' +
+    'of good luck=m_pedra|luckstone=m_pedra|brooch of shielding=m_broche_escudo|immovable ' +
+    'rod=m_cajado_def|wand of magic missiles=m_varinha_mm|wand of web=m_varinha_teia'
 );
 const PI_TAL = piL(
-  'alert=alerta|crafter=artifice|healer=curandeiro|lucky=sortudo|musician=musico|savage attacker=atacante|skilled=habilidoso|tavern brawler=brigao|tough=vigoroso|actor=ator|athlete=atleta|charger=investida|chef=chef|crossbow expert=besteiro|crusher=esmagador|defensive duelist=duelista|dual wielder=duasarmas|durable=duravel|elemental adept=elemental|fey touched=fadas|fey-touched=fadas|grappler=agarrador|great weapon master=armasgrandes|heavily armored=blindado|heavy armor master=mestrepesada|inspiring leader=lider|keen mind=mente|lightly armored=leve|mage slayer=matamagos|medium armor master=mestremedia|moderately armored=moderado|mounted combatant=montado|observant=observador|piercer=perfurador|poisoner=envenenador|polearm master=haste|resilient=resiliente|ritual caster=ritualista|sentinel=sentinela|shadow touched=sombras|shadow-touched=sombras|sharpshooter=atirador|shield master=escudo|skill expert=especialista|skulker=furtivo|slasher=retalhador|speedy=veloz|spell sniper=atiradormagico|telekinetic=telecinetico|telepathic=telepatico|war caster=guerra|weapon master=mestrearmas|dungeon delver=masmorra14|linguist=linguista14|martial adept=artista14|mobile=movel14'
+  'alert=alerta|crafter=artifice|healer=curandeiro|lucky=sortudo|musician=musico|savage ' +
+    'attacker=atacante|skilled=habilidoso|tavern brawler=brigao|tough=vigoroso|actor=ator|athlete=atleta|charger=investida|chef=chef|crossbow ' +
+    'expert=besteiro|crusher=esmagador|defensive duelist=duelista|dual wielder=duasarmas|durable=duravel|elemental ' +
+    'adept=elemental|fey touched=fadas|fey-touched=fadas|grappler=agarrador|great weapon ' +
+    'master=armasgrandes|heavily armored=blindado|heavy armor master=mestrepesada|inspiring ' +
+    'leader=lider|keen mind=mente|lightly armored=leve|mage slayer=matamagos|medium armor ' +
+    'master=mestremedia|moderately armored=moderado|mounted combatant=montado|observant=observador|piercer=perfurador|poisoner=envenenador|polearm ' +
+    'master=haste|resilient=resiliente|ritual caster=ritualista|sentinel=sentinela|shadow ' +
+    'touched=sombras|shadow-touched=sombras|sharpshooter=atirador|shield master=escudo|skill ' +
+    'expert=especialista|skulker=furtivo|slasher=retalhador|speedy=veloz|spell sniper=atiradormagico|telekinetic=telecinetico|telepathic=telepatico|war ' +
+    'caster=guerra|weapon master=mestrearmas|dungeon delver=masmorra14|linguist=linguista14|martial ' +
+    'adept=artista14|mobile=movel14'
 );
 const PI_T14 = { brigao: 'taverna14', vigoroso: 'robusto14', besteiro: 'besta14', ritualista: 'ritual14', atacante: 'selvagem14' };
 const PI_IDI = piL(
-  "comun=Comum|common=Comum|common sign language=Língua de Sinais Comum|dwarvish=Anão|draconic=Dracônico|elvish=Élfico|giant=Gigante|gnomish=Gnômico|goblin=Goblin|halfling=Halfling|orc=Orc|orcish=Orc|abyssal=Abissal|celestial=Celestial|deep speech=Dialeto Subterrâneo|infernal=Infernal|primordial=Primordial|sylvan=Silvestre|undercommon=Subcomum|druidic=Druídico|thieves' cant=Gíria de Ladrão"
+  'comun=Comum|common=Comum|common sign language=Língua de Sinais Comum|dwarvish=Anão|draconic=Dracônico|elvish=Élfico|giant=Gigante|gnomish=Gnômico|goblin=Goblin|halfling=Halfling|orc=Orc|orcish=Orc|abyssal=Abissal|celestial=Celestial|deep ' +
+    "speech=Dialeto Subterrâneo|infernal=Infernal|primordial=Primordial|sylvan=Silvestre|undercommon=Subcomum|druidic=Druídico|thieves' " +
+    'cant=Gíria de Ladrão'
 );
 /* abreviações usadas nos nomes de campo das folhas */
 const PI_SKA = {
@@ -118,16 +191,39 @@ const PI_SKA = {
 };
 /* outros nomes em português (traduções diferentes da do site) */
 const PI_WPT = piL(
-  'florete=Rapieira|sabre=Cimitarra|alfanje=Cimitarra|gládio=Espada curta|montante=Espada grande|espada larga=Espada grande|espada bastarda=Espada longa|machado grande de batalha=Machado grande|machado de mao=Machadinha|porrete=Clava|tacape=Clava grande|cajado=Bordão|bastão=Bordão|marreta=Malho|martelo de arremesso=Martelo leve|martelo pequeno=Martelo leve|estrela da manha=Maça estrela|maça-estrela=Maça estrela|lança longa=Pique|lança de justa=Lança de montaria|dardo de arremesso=Azagaia|foice=Foice curta|besta pequena=Besta de mão|arco composto=Arco longo|punhal=Adaga|faca=Adaga'
+  'florete=Rapieira|sabre=Cimitarra|alfanje=Cimitarra|gládio=Espada curta|montante=Espada ' +
+    'grande|espada larga=Espada grande|espada bastarda=Espada longa|machado grande de ' +
+    'batalha=Machado grande|machado de mao=Machadinha|porrete=Clava|tacape=Clava grande|cajado=Bordão|bastão=Bordão|marreta=Malho|martelo ' +
+    'de arremesso=Martelo leve|martelo pequeno=Martelo leve|estrela da manha=Maça estrela|maça-estrela=Maça ' +
+    'estrela|lança longa=Pique|lança de justa=Lança de montaria|dardo de arremesso=Azagaia|foice=Foice ' +
+    'curta|besta pequena=Besta de mão|arco composto=Arco longo|punhal=Adaga|faca=Adaga'
 );
 const PI_DTA = piL(
   'perf=perfurante|cort=cortante|corte=cortante|conc=concussão|contundente=concussão|cont=concussão|impacto=concussão|raio=elétrico|gelo=frio|gelido=frio|energetico=energia|forca=energia|radiante=radiante|pier=perfurante|slash=cortante|bludg=concussão|b=concussão|p=perfurante|s=cortante'
 );
 const PI_ITP = piL(
-  'pacote de aventureiro=pac_masmorra|kit de aventureiro=pac_masmorra|pacote de explorador de masmorras=pac_masmorra|kit de explorador=pac_explorador|pacote de erudito=pac_estudioso|cantil=odre|odre de agua=odre|corda de canhamo=corda|corda de seda=corda|corda=corda|saco de dormir=saco|lampiao coberto=lanterna|lanterna=lanterna|tochas=tocha|racoes de viagem=racoes|racao de viagem=racoes|racoes=racoes|racao=racoes|ferramenta de ladrao=ladrao|ferramentas de ladino=ladrao|kit de ladrao=ladrao|bolsa de componente=componentes|foco arcano=foco|simbolo sagrado=simbolo|livro de magias=grimorio|kit de primeiros socorros=kitcura|kit de curandeiro=kitcura|oleo=oleo|agua benta=aguabenta|fogo alquimico=fogoalq|gazua=arpeu|gancho de escalada=arpeu|capa de protecao=m_manto_prot|manto da protecao=m_manto_prot|luvas do ladrao=m_luvas_ladrao|luvas de ladino=m_luvas_ladrao|gloves of thievery=m_luvas_ladrao|botas elficas=m_botas_elficas|capa elfica=m_capa_elfica|manto elfico=m_capa_elfica|bolsa de armazenamento=m_bolsa_s|bolsa de carga=m_bolsa_s|bolsa do porte=m_bolsa_s'
+  'pacote de aventureiro=pac_masmorra|kit de aventureiro=pac_masmorra|pacote de explorador ' +
+    'de masmorras=pac_masmorra|kit de explorador=pac_explorador|pacote de erudito=pac_estudioso|cantil=odre|odre ' +
+    'de agua=odre|corda de canhamo=corda|corda de seda=corda|corda=corda|saco de dormir=saco|lampiao ' +
+    'coberto=lanterna|lanterna=lanterna|tochas=tocha|racoes de viagem=racoes|racao de ' +
+    'viagem=racoes|racoes=racoes|racao=racoes|ferramenta de ladrao=ladrao|ferramentas ' +
+    'de ladino=ladrao|kit de ladrao=ladrao|bolsa de componente=componentes|foco arcano=foco|simbolo ' +
+    'sagrado=simbolo|livro de magias=grimorio|kit de primeiros socorros=kitcura|kit de ' +
+    'curandeiro=kitcura|oleo=oleo|agua benta=aguabenta|fogo alquimico=fogoalq|gazua=arpeu|gancho ' +
+    'de escalada=arpeu|capa de protecao=m_manto_prot|manto da protecao=m_manto_prot|luvas ' +
+    'do ladrao=m_luvas_ladrao|luvas de ladino=m_luvas_ladrao|gloves of thievery=m_luvas_ladrao|botas ' +
+    'elficas=m_botas_elficas|capa elfica=m_capa_elfica|manto elfico=m_capa_elfica|bolsa ' +
+    'de armazenamento=m_bolsa_s|bolsa de carga=m_bolsa_s|bolsa do porte=m_bolsa_s'
 );
 const PI_TALP = piL(
-  'marca do sentinela=mk_sentinela|matador de mago=matamagos|mestre-atirador=atirador|mestre atirador=atirador|robusto=vigoroso|resistente=vigoroso|durao=vigoroso|vigilante=alerta|atacante selvagem=atacante|briguento de taverna=brigao|brigao=brigao|artesao=artifice|perito=habilidoso|franco-atirador=atirador|atirador de elite=atirador|mestre em armas grandes=armasgrandes|mestre de armas de aste=haste|mestre em armas de haste=haste|mestre em escudos=escudo|mestre do escudo=escudo|matador de conjuradores=matamagos|conjurador de batalha=guerra|mente agucada=mente|lider inspirador=lider|especialista em bestas=besteiro|tocado por fadas=fadas|tocado pela fada=fadas|tocado pelas sombras=sombras'
+  'marca do sentinela=mk_sentinela|matador de mago=matamagos|mestre-atirador=atirador|mestre ' +
+    'atirador=atirador|robusto=vigoroso|resistente=vigoroso|durao=vigoroso|vigilante=alerta|atacante ' +
+    'selvagem=atacante|briguento de taverna=brigao|brigao=brigao|artesao=artifice|perito=habilidoso|franco-atirador=atirador|atirador ' +
+    'de elite=atirador|mestre em armas grandes=armasgrandes|mestre de armas de aste=haste|mestre ' +
+    'em armas de haste=haste|mestre em escudos=escudo|mestre do escudo=escudo|matador ' +
+    'de conjuradores=matamagos|conjurador de batalha=guerra|mente agucada=mente|lider ' +
+    'inspirador=lider|especialista em bestas=besteiro|tocado por fadas=fadas|tocado pela ' +
+    'fada=fadas|tocado pelas sombras=sombras'
 );
 const PI_EST = [
   ['arquearia', 'arquearia', 'arquearia|archery'],
@@ -142,7 +238,18 @@ const PI_EST = [
   ['desarmado', 'desarmado', 'luta desarmada|combate desarmado|unarmed fighting']
 ];
 const PI_FER = piL(
-  "ferramentas de herbalismo=herbalismo|kit de herbalismo=herbalismo|jogos de dados=dados|ferramenta do ladrao=ladrao|ferramentas do ladrao=ladrao|ferramentas de ladrao=ladrao|thieves' tools=ladrao|thieves tools=ladrao|ferr. de ladrao=ladrao|ferram. de ladrao=ladrao|ferramenta de ladrao=ladrao|disguise kit=disfarce|forgery kit=falsificacao|herbalism kit=herbalismo|poisoner's kit=venenos|navigator's tools=navegador|alchemist's supplies=alquimista|brewer's supplies=cervejeiro|calligrapher's supplies=caligrafo|carpenter's tools=carpinteiro|cartographer's tools=cartografo|cobbler's tools=sapateiro|cook's utensils=cozinheiro|glassblower's tools=vidreiro|jeweler's tools=joalheiro|leatherworker's tools=coureiro|mason's tools=pedreiro|painter's supplies=pintor|potter's tools=oleiro|smith's tools=ferreiro|tinker's tools=funileiro|weaver's tools=tecelao|woodcarver's tools=entalhador|dice set=dados|playing card set=cartas|playing cards=cartas|dragonchess set=xadrez|lute=alaude|flute=flauta|lyre=lira|drum=tambor|bagpipes=gaita|horn=trompa|viol=viola|vehicles (land)=vterrestre|vehicles (water)=vaquatico"
+  'ferramentas de herbalismo=herbalismo|kit de herbalismo=herbalismo|jogos de dados=dados|ferramenta ' +
+    "do ladrao=ladrao|ferramentas do ladrao=ladrao|ferramentas de ladrao=ladrao|thieves' " +
+    'tools=ladrao|thieves tools=ladrao|ferr. de ladrao=ladrao|ferram. de ladrao=ladrao|ferramenta ' +
+    "de ladrao=ladrao|disguise kit=disfarce|forgery kit=falsificacao|herbalism kit=herbalismo|poisoner's " +
+    "kit=venenos|navigator's tools=navegador|alchemist's supplies=alquimista|brewer's " +
+    "supplies=cervejeiro|calligrapher's supplies=caligrafo|carpenter's tools=carpinteiro|cartographer's " +
+    "tools=cartografo|cobbler's tools=sapateiro|cook's utensils=cozinheiro|glassblower's " +
+    "tools=vidreiro|jeweler's tools=joalheiro|leatherworker's tools=coureiro|mason's tools=pedreiro|painter's " +
+    "supplies=pintor|potter's tools=oleiro|smith's tools=ferreiro|tinker's tools=funileiro|weaver's " +
+    "tools=tecelao|woodcarver's tools=entalhador|dice set=dados|playing card set=cartas|playing " +
+    'cards=cartas|dragonchess set=xadrez|lute=alaude|flute=flauta|lyre=lira|drum=tambor|bagpipes=gaita|horn=trompa|viol=viola|vehicles ' +
+    '(land)=vterrestre|vehicles (water)=vaquatico'
 );
 const PI_DT = piL(
   'slashing=cortante|piercing=perfurante|bludgeoning=concussão|acid=ácido|lightning=elétrico|fire=fogo|cold=frio|force=energia|necrotic=necrótico|psychic=psíquico|radiant=radiante|thunder=trovejante|poison=veneno'
@@ -348,7 +455,34 @@ function piMolde(D) {
 }
 /* nomes de magia que aparecem em outras traduções → nome em inglês */
 const PI_MGP = piL(
-  "estabilizar=spare the dying|ataque certeiro=true strike|palavra do esplendor=word of radiance|palavra de esplendor=word of radiance|barreira de chamas=wall of fire|nuvem de fumaca=fog cloud|chamas verde=green-flame blade|chamas verdes=green-flame blade|criar chamas=produce flame|criar chama=produce flame|produzir chama=produce flame|explosao de feiticaria=sorcerous burst|explosao feiticeira=sorcerous burst|lamina da chama esverdeada=green-flame blade|lamina da chama verde=green-flame blade|lamina de fogo verde=green-flame blade|lamina estrondosa=booming blade|lamina retumbante=booming blade|golpe trovejante=thunderclap|trovoada=thunderclap|chicote eletrico=lightning lure|isca relampago=lightning lure|chicote de relampagos=lightning lure|escudo=shield|escudo magico=shield|destruicao lancinante=searing smite|destruicao ardente=searing smite|branding smite=shining smite|destruicao marcante=shining smite|convocar montaria=find steed|convocar corcel=find steed|contramagia=counterspell|contrafeitico=counterspell|espiritos guardioes=spirit guardians|guardioes espirituais=spirit guardians|esfera caustica=vitriolic sphere|esfera acida=vitriolic sphere|encantar pessoa=charm person|enfeiticar pessoa=charm person|segurar pessoa=hold person|paralisar pessoa=hold person|segurar monstro=hold monster|paralisar monstro=hold monster|explosao mistica=eldritch blast|destruicao mistica=eldritch blast|rajada eldritch=eldritch blast|maos magicas=mage hand|maos magica=mage hand|golpe certeiro=true strike|ataque certeiro=true strike|chama divina=sacred flame|curar feridas=cure wounds|cura de ferimentos=cure wounds|palavra de cura=healing word|palavra curadora=healing word|raio guia=guiding bolt|arma espiritual=spiritual weapon|teia=web|passo da nevoa=misty step|passo nebuloso=misty step|despedacar=shatter|estilhacar=shatter|relampago=lightning bolt|voar=fly|voo=fly|acelerar=haste|rapidez=haste|lentidao=slow|banir=banishment|metamorfose=polymorph|porta dimensional=dimension door|muralha de fogo=wall of fire|cone de gelo=cone of cold|missil magico=magic missile|misseis magicos=magic missile|maos flamejantes=burning hands|toque chocante=shocking grasp|toque gelido=chill touch|raio congelante=ray of frost|dardo de fogo=fire bolt|riso histerico de tasha=tasha's hideous laughter|marca do predador=hunter's mark|passos largos=longstrider|bom fruto=goodberry|bons frutos=goodberry|curar ferimentos em massa=mass cure wounds"
+  'estabilizar=spare the dying|ataque certeiro=true strike|palavra do esplendor=word ' +
+    'of radiance|palavra de esplendor=word of radiance|barreira de chamas=wall of fire|nuvem ' +
+    'de fumaca=fog cloud|chamas verde=green-flame blade|chamas verdes=green-flame blade|criar ' +
+    'chamas=produce flame|criar chama=produce flame|produzir chama=produce flame|explosao ' +
+    'de feiticaria=sorcerous burst|explosao feiticeira=sorcerous burst|lamina da chama ' +
+    'esverdeada=green-flame blade|lamina da chama verde=green-flame blade|lamina de fogo ' +
+    'verde=green-flame blade|lamina estrondosa=booming blade|lamina retumbante=booming ' +
+    'blade|golpe trovejante=thunderclap|trovoada=thunderclap|chicote eletrico=lightning ' +
+    'lure|isca relampago=lightning lure|chicote de relampagos=lightning lure|escudo=shield|escudo ' +
+    'magico=shield|destruicao lancinante=searing smite|destruicao ardente=searing smite|branding ' +
+    'smite=shining smite|destruicao marcante=shining smite|convocar montaria=find steed|convocar ' +
+    'corcel=find steed|contramagia=counterspell|contrafeitico=counterspell|espiritos guardioes=spirit ' +
+    'guardians|guardioes espirituais=spirit guardians|esfera caustica=vitriolic sphere|esfera ' +
+    'acida=vitriolic sphere|encantar pessoa=charm person|enfeiticar pessoa=charm person|segurar ' +
+    'pessoa=hold person|paralisar pessoa=hold person|segurar monstro=hold monster|paralisar ' +
+    'monstro=hold monster|explosao mistica=eldritch blast|destruicao mistica=eldritch ' +
+    'blast|rajada eldritch=eldritch blast|maos magicas=mage hand|maos magica=mage hand|golpe ' +
+    'certeiro=true strike|ataque certeiro=true strike|chama divina=sacred flame|curar ' +
+    'feridas=cure wounds|cura de ferimentos=cure wounds|palavra de cura=healing word|palavra ' +
+    'curadora=healing word|raio guia=guiding bolt|arma espiritual=spiritual weapon|teia=web|passo ' +
+    'da nevoa=misty step|passo nebuloso=misty step|despedacar=shatter|estilhacar=shatter|relampago=lightning ' +
+    'bolt|voar=fly|voo=fly|acelerar=haste|rapidez=haste|lentidao=slow|banir=banishment|metamorfose=polymorph|porta ' +
+    'dimensional=dimension door|muralha de fogo=wall of fire|cone de gelo=cone of cold|missil ' +
+    'magico=magic missile|misseis magicos=magic missile|maos flamejantes=burning hands|toque ' +
+    'chocante=shocking grasp|toque gelido=chill touch|raio congelante=ray of frost|dardo ' +
+    "de fogo=fire bolt|riso histerico de tasha=tasha's hideous laughter|marca do predador=hunter's " +
+    'mark|passos largos=longstrider|bom fruto=goodberry|bons frutos=goodberry|curar ferimentos ' +
+    'em massa=mass cure wounds'
 );
 function piDist(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 9;

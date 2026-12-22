@@ -257,7 +257,7 @@ Object.assign(act, {
     if (v === 'rec') {
       ecoSet(t, { des: 1 });
       desReage(t);
-      sesAvisoTxt('Golpe Ardiloso (Recuar): mova até metade do deslocamento sem provocar ataques de oportunidade. Tire 1d6 do Ataque Furtivo.');
+      sesAvisoTxt('Golpe Ardiloso (Recuar): mova até metade do deslocamento sem provocar ataques de ' + 'oportunidade. Tire 1d6 do Ataque Furtivo.');
       iniRender();
       return;
     }
@@ -423,7 +423,8 @@ Object.assign(act, {
     CB.rgN = { n, fi };
     if (modoSis() === 'cpr') return act.rgcria(b || {});
     modal(
-      `<h3>Regras de ${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar personagem por ela já começa com elas.</p>${rgForm(RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+      `<h3>Regras de ${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar` +
+        ` personagem por ela já começa com elas.</p>${rgForm(RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgcria">Criar mesa</button>` +
         `</div>`
     );
@@ -474,7 +475,7 @@ Object.assign(act, {
     const m = (t.dados || {}).mon;
     CB.tka = t.id;
     modal(
-      `<h3>Arte pronta</h3>${m ? `<button class="btn" data-a="tkartem" style="width:100%;gap:12px;margin-bottom:10px"><img src="${tkaMon(m, 112) || ''}" alt="" style="width:48px;height:48px;border-radius:50%"> Usar a arte de ${esc(m.nome || 'monstro')}</button>` : ''}` +
+      `<h3>Arte pronta</h3>${m ? `<button class="btn" data-a="tkartem" style="width:100%;gap:12px;margin-bottom:10px"><img src="${tkaMon(m, 112) || ''}" alt="" style="width:48px;height:48px;border-radius:50%">` + ` Usar a arte de ${esc(m.nome || 'monstro')}</button>` : ''}` +
         tkGenHTML()
           .replace('<details id="tk-gen"', '<details id="tk-gen" open')
           .replace(/data-a="tkgcria"/g, 'data-a="tkarteg"')
@@ -530,7 +531,8 @@ Object.assign(act, {
     const P = sesMembros.filter(m => m.user_id !== SES.mestre),
       v = b && b.dataset.v ? +b.dataset.v : '';
     modal(
-      `<h3>Dar XP</h3>${P.length ? `<div><label for="rgx-v">Quantidade de XP</label><input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450">` + `</div><label style="margin-top:12px">Quem recebe</label>${P.map(m => `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)"><input type="checkbox" data-rgx="${esc(m.user_id)}" checked style="width:20px;min-height:20px;flex:none"> <span>${esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador')} <span class="mute">${nMil(rgXp(m.user_id))} XP</span>` + `</span></label>`).join('')}<label class="row" style="gap:8px;margin-top:10px;cursor:pointer">` + `<input type="checkbox" id="rgx-d" checked style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label>` + `<p class="mute" style="font-size:13px;margin:6px 0 0">Um número negativo tira XP.</p>` : '<p>Ainda não há jogadores na mesa.</p>'}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+      `<h3>Dar XP</h3>${P.length ? `<div><label for="rgx-v">Quantidade de XP</label><input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450">` + (`</div><label style="margin-top:12px">Quem recebe</label>${P.map(m => `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)"><input type="checkbox" data-rgx="${esc(m.user_id)}"` + ` checked style="width:20px;min-height:20px;flex:none"> <span>${esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador')} <span` + ` class="mute">${nMil(rgXp(m.user_id))} XP</span>` + `</span></label>`).join('')}<label` + ` class="row" style="gap:8px;margin-top:10px;cursor:pointer">`) + `<input type="checkbox" id="rgx-d" checked style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label>` + `<p class="mute" style="font-size:13px;margin:6px 0 0">Um número negativo tira XP.</p>` : '<p>Ainda não há jogadores na mesa.</p>'}<div` +
+        ` class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button>${P.length ? '<button class="btn pri" data-a="rgxpok">Dar XP</button>' : ''}</div>`
     );
   },
@@ -889,7 +891,9 @@ Object.assign(act, {
       label: 'Mapa',
       total: MP.trava ? '🔒' : '🔓',
       det: MP.trava
-        ? 'Visão travada: arrastar e a roda do mouse não movem mais o mapa. Para mover mesmo assim, arraste com o botão do meio do mouse ou segurando Ctrl (ou Espaço); Ctrl + roda dá zoom.'
+        ? 'Visão travada: arrastar e a roda do mouse não movem mais o mapa. Para mover mesmo ' +
+          'assim, arraste com o botão do meio do mouse ou segurando Ctrl (ou Espaço); Ctrl + ' +
+          'roda dá zoom.'
         : 'Visão destravada.'
     });
   },
@@ -1879,8 +1883,10 @@ Object.assign(act, {
     const a = atkInfo(f);
     if (g) f.nAtk = g;
     modal(
-      `<h3>⚔ Ataques por ação</h3><p class="mute" style="margin:0 0 8px">Pela ficha de ${esc(f.nome || '')}: <b>${a.n}</b>${a.de ? ' (' + esc(a.de) + ')' : ''}. Mude só se uma regra da casa ou item der outro número.</p>` +
-        `<label for="na-v">Quantidade (vazio = automático)</label><input id="na-v" type="number" min="1" max="20" inputmode="numeric" value="${esc(g || '')}" placeholder="${a.n}">` +
+      `<h3>⚔ Ataques por ação</h3><p class="mute" style="margin:0 0 8px">Pela ficha de ${esc(f.nome || '')}: <b>${a.n}</b>${a.de ? ' (' + esc(a.de) + ')' : ''}.` +
+        ` Mude só se uma regra da casa ou item der outro número.</p>` +
+        (`<label for="na-v">Quantidade (vazio = automático)</label><input id="na-v" type="number" min="1" max="20" inputmode="numeric" value="${esc(g || '')}"` +
+          ` placeholder="${a.n}">`) +
         `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
         `<button class="btn pri" data-a="natkok">Salvar</button></div>`
     );
@@ -2407,7 +2413,7 @@ Object.assign(act, {
         iniRender();
         const N = {
           dash: ['🏃', (sesCpr(SES) ? 'Correndo' : 'Disparada') + ': seu movimento aumentou para ' + mtTxt(movLim(t)) + ' neste turno.'],
-          esq: ['🛡', 'Esquivando até o começo do próximo turno: ataques contra você têm desvantagem e suas salvaguardas de Destreza têm vantagem.'],
+          esq: ['🛡', 'Esquivando até o começo do próximo turno: ataques contra você têm desvantagem e suas ' + 'salvaguardas de Destreza têm vantagem.'],
           des: ['💨', 'Desengajado: seu movimento não provoca ataques de oportunidade neste turno.']
         }[v];
         show({ label: mpInfo(t).nome, total: N[0], det: N[1] });
@@ -2623,8 +2629,11 @@ Object.assign(act, {
       label: 'Combate automático',
       total: on ? '🤖' : '✋',
       det: on
-        ? 'Ligado: com o modo combate ativo, cada jogador ataca, conjura e anda só na sua vez, até acabarem ações e movimento (com uma reação por rodada). Fora de combate, ataques ficam bloqueados.'
-        : 'Desligado: os jogadores atacam, conjuram, pedem salvaguardas e movem tokens a qualquer momento. A iniciativa continua funcionando como lista de ordem.'
+        ? 'Ligado: com o modo combate ativo, cada jogador ataca, conjura e anda só na sua vez, ' +
+          'até acabarem ações e movimento (com uma reação por rodada). Fora de combate, ataques ' +
+          'ficam bloqueados.'
+        : 'Desligado: os jogadores atacam, conjuram, pedem salvaguardas e movem tokens a qualquer ' +
+          'momento. A iniciativa continua funcionando como lista de ordem.'
     });
   },
   snaptog() {
@@ -2639,7 +2648,7 @@ Object.assign(act, {
       total: '🧲',
       det: snapOn()
         ? 'Tokens voltam a encaixar no centro dos quadrados.'
-        : 'Tokens ficam exatamente onde você soltar. Dica: com o encaixe ligado, segure Alt ao soltar para posicionar livre.'
+        : 'Tokens ficam exatamente onde você soltar. Dica: com o encaixe ligado, segure Alt ' + 'ao soltar para posicionar livre.'
     });
   },
   rsver() {
@@ -2879,7 +2888,7 @@ Object.assign(act, {
       tkBibEdHTML(id)
         .replace(
           '<h3>Editar token</h3>',
-          '<h3>⭐ Guardado na biblioteca</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Escolha a pasta e ajuste o que quiser.</p>'
+          '<h3>⭐ Guardado na biblioteca</h3><p class="mute" style="font-size:13px;margin:0 0 ' + '8px">Escolha a pasta e ajuste o que quiser.</p>'
         )
         .replace('data-a="mptoknovo">Voltar', 'data-a="fechamodal">Fechar')
     );
@@ -3478,7 +3487,9 @@ Object.assign(act, {
     if (!SES) return;
     if (SES.semTema) {
       modal(
-        '<h3>Personalizar mesa</h3><p>Para personalizar a mesa, rode antes o arquivo <b>supabase_mesa.sql</b> no Supabase.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Ok</button></div>'
+        '<h3>Personalizar mesa</h3><p>Para personalizar a mesa, rode antes o arquivo <b>supabase_mesa.sql</b> ' +
+          'no Supabase.</p><div class="row" style="justify-content:flex-end"><button class="btn ' +
+          'pri" data-a="fechamodal">Ok</button></div>'
       );
       return;
     }

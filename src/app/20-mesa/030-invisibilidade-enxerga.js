@@ -135,16 +135,20 @@ function andModal() {
     n = a => [...MP.toks.values()].filter(t => andDe(t) === a).length,
     li = (id, nm) =>
       `<div class="andl${(MP.and || '') === id ? ' on' : ''}"><button class="andn" data-a="andvai" data-v="${esc(id)}">` +
-      `<b>${esc(nm)}</b><small>${n(id)} token${n(id) === 1 ? '' : 's'}</small></button>${id ? `<button class="x" data-a="andapaga" data-v="${esc(id)}" aria-label="Apagar ${esc(nm)}">×</button>` : ''}${id ? `<button class="btn sm ghost" data-a="andnome" data-v="${esc(id)}">Renomear</button><label class="btn sm ghost" style="cursor:pointer">Imagem<input type="file" accept="image/*" data-andimg="${esc(id)}" hidden>` + `</label>` : ''}<button class="btn sm ghost" data-a="andleva" data-v="${esc(id)}">Trazer o grupo</button>` +
+      (`<b>${esc(nm)}</b><small>${n(id)} token${n(id) === 1 ? '' : 's'}</small></button>${id ? `<button class="x" data-a="andapaga" data-v="${esc(id)}" aria-label="Apagar ${esc(nm)}">×</button>` : ''}${id ? `<button class="btn sm ghost" data-a="andnome" data-v="${esc(id)}">Renomear</button><label class="btn sm ghost" style="cursor:pointer">Imagem<input` + ` type="file" accept="image/*" data-andimg="${esc(id)}" hidden>` + `</label>` : ''}<button` +
+        ` class="btn sm ghost" data-a="andleva" data-v="${esc(id)}">Trazer o grupo</button>`) +
       `</div>`;
   return (
-    `<h3>Andares</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Toque num andar para vê-lo. Cada jogador vê o andar do próprio personagem. Para ligar dois andares com uma escada, use Teleportes: marque a entrada, troque de andar e marque a saída.</p>` +
+    `<h3>Andares</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Toque num andar para vê-lo. Cada jogador vê o andar do próprio` +
+    ` personagem. Para ligar dois andares com uma escada, use Teleportes: marque a entrada, troque de andar e marque a saída.</p>` +
     `<div style="display:grid;gap:6px">${[...L]
       .reverse()
       .map(o => li(o.id, o.dados.n))
       .join('')}${li('', 'Térreo')}</div>` +
-    `<label class="btn pri" style="cursor:pointer;width:100%;margin-top:12px">Novo andar: escolher a imagem<input type="file" accept="image/*" data-andimg="" hidden>` +
-    `</label><p class="mute" id="and-st" role="status" style="font-size:13px;margin:8px 0 0">Use imagens do mesmo tamanho do térreo, para as paredes e a grade baterem.</p>` +
+    (`<label class="btn pri" style="cursor:pointer;width:100%;margin-top:12px">Novo andar: escolher a imagem<input type="file" accept="image/*"` +
+      ` data-andimg="" hidden>`) +
+    (`</label><p class="mute" id="and-st" role="status" style="font-size:13px;margin:8px 0 0">Use imagens do mesmo tamanho do térreo, para` +
+      ` as paredes e a grade baterem.</p>`) +
     `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button>` +
     `</div>`
   );
@@ -762,9 +766,11 @@ function mpToksRender() {
               .map((c, k) => `0 0 0 ${(k + 1) * Math.max(2, cel * 0.05)}px ${/^#[0-9a-f]{6}$/i.test(c) ? c : '#fff'}`)
               .join(',')}">` + `</span>`
           : ''
-      }${alv ? `<span class="tkalvo${alv === 2 ? ' meu' : ''}"></span>` : ''}<div class="tkr ${anelCls(i.anel)}" style="${anelVars(i.cor, i.anel)}">` +
+      }${alv ? `<span class="tkalvo${alv === 2 ? ' meu' : ''}"></span>` : ''}<div` +
+      ` class="tkr ${anelCls(i.anel)}" style="${anelVars(i.cor, i.anel)}">` +
       `<div class="tki" style="${i.img ? `background-image:url('${i.img}')${i.f && !i.f.tokImg && i.f.foto && i.img === okImg(i.f.foto) ? fotoBgEst(i.f) : ''}` : `background:${esc(i.cor)}`}${i.cond.includes('morto') || (pv && pv[0] <= 0) ? ';filter:grayscale(1) brightness(.7)' : ''}">${i.img ? '' : esc(ini)}</div>` +
-      `</div>${cRing.h}${pv ? `<span class="tkhp"><i style="width:${pct}%;background:${pct <= 25 ? '#c0262d' : pct <= 50 ? '#c77a12' : '#b3263a'}">` + `</i>${tp ? `<i class="tmp" style="width:${tp}%"></i>` : ''}${soBarra ? '' : `<b>${pv[0]}/${pv[1]}${i.temp ? ' +' + i.temp : ''}</b>`}</span>` : ''}${ver && i.ca != null && !isNaN(i.ca) ? `<span class="tkca">${i.ca}</span>` : ''}${altDe(t) ? `<span class="tkalt" title="Altura">↑${mtTxt(altDe(t))}</span>` : ''}${i.mont && !i.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : ''}<span class="tkn"${cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : ''}>${t.dados && t.dados.trava ? '🔒 ' : ''}${esc(i.nome)}${t.oculto ? ' (oculto)' : ''}${inv && !SES.souMestre && !tokMeu(t) ? ' 👁' : ''}${pl !== 'material' ? ' ' + planoN(pl)[2] : ''}</span>`;
+      (`</div>${cRing.h}${pv ? `<span class="tkhp"><i style="width:${pct}%;background:${pct <= 25 ? '#c0262d' : pct <= 50 ? '#c77a12' : '#b3263a'}">` + `</i>${tp ? `<i class="tmp" style="width:${tp}%"></i>` : ''}${soBarra ? '' : `<b>${pv[0]}/${pv[1]}${i.temp ? ' +' + i.temp : ''}</b>`}</span>` : ''}${ver && i.ca != null && !isNaN(i.ca) ? `<span class="tkca">${i.ca}</span>` : ''}${altDe(t) ? `<span class="tkalt" title="Altura">↑${mtTxt(altDe(t))}</span>` : ''}${i.mont && !i.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : ''}<span` +
+        ` class="tkn"${cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : ''}>${t.dados && t.dados.trava ? '🔒 ' : ''}${esc(i.nome)}${t.oculto ? ' (oculto)' : ''}${inv && !SES.souMestre && !tokMeu(t) ? ' 👁' : ''}${pl !== 'material' ? ' ' + planoN(pl)[2] : ''}</span>`);
     if (el._h !== html) {
       el.innerHTML = html;
       el._h = html;
@@ -875,7 +881,12 @@ function mpReguaRender() {
       fs = 15 / z,
       passou = r.eu && meuDesl && mt > meuDesl + 0.01,
       cor = r.eu ? (passou ? '#f87171' : '#f5c542') : '#7dd3fc';
-    return `<polyline points="${P.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${cor}" stroke-width="${3 / z}" stroke-dasharray="${9 / z} ${6 / z}" stroke-linecap="round" stroke-linejoin="round"/>${P.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${(i === 0 || i === P.length - 1 ? 5 : 3.5) / z}" fill="${cor}"/>`).join('')}<text x="${r.b.x + 12 / z}" y="${r.b.y - 12 / z}" font-size="${fs}" fill="#fff" stroke="#000" stroke-width="${3.5 / z}" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="800">${q} ${q === 1 ? 'quadrado' : 'quadrados'} · ${m} m${r.eu && meuDesl ? ' de ' + String(meuDesl).replace('.', ',') + ' m' : ''}${r.n && !r.eu ? ' · ' + esc(r.n) : ''}</text>${r.eu && r.fim && P.length ? `<text x="${r.b.x + 12 / z}" y="${r.b.y + 8 / z}" font-size="${11 / z}" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke" font-family="system-ui,sans-serif">arraste do ponto final para continuar</text>` : ''}`;
+    return (
+      `<polyline points="${P.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${cor}" stroke-width="${3 / z}" stroke-dasharray="${9 / z} ${6 / z}"` +
+      ` stroke-linecap="round" stroke-linejoin="round"/>${P.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${(i === 0 || i === P.length - 1 ? 5 : 3.5) / z}" fill="${cor}"/>`).join('')}<text` +
+      ` x="${r.b.x + 12 / z}" y="${r.b.y - 12 / z}" font-size="${fs}" fill="#fff" stroke="#000" stroke-width="${3.5 / z}" paint-order="stroke"` +
+      ` font-family="system-ui,sans-serif" font-weight="800">${q} ${q === 1 ? 'quadrado' : 'quadrados'} · ${m} m${r.eu && meuDesl ? ' de ' + String(meuDesl).replace('.', ',') + ' m' : ''}${r.n && !r.eu ? ' · ' + esc(r.n) : ''}</text>${r.eu && r.fim && P.length ? `<text x="${r.b.x + 12 / z}" y="${r.b.y + 8 / z}" font-size="${11 / z}" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` + ` font-family="system-ui,sans-serif">arraste do ponto final para continuar</text>` : ''}`
+    );
   }).join('');
 }
 function mpSelExtra(t, i, pode) {
@@ -886,11 +897,12 @@ function mpSelExtra(t, i, pode) {
     mx = '';
   if (pode && !i.ficha && CPM) {
     const st = (k, n) =>
-      `<div><label for="mpst-${k}">${n}</label><input id="mpst-${k}" type="number" inputmode="numeric" data-mpst="${k}" data-id="${esc(t.id)}" value="${esc(d[k] ?? '')}">` +
+      `<div><label for="mpst-${k}">${n}</label><input id="mpst-${k}" type="number" inputmode="numeric" data-mpst="${k}" data-id="${esc(t.id)}"` +
+      ` value="${esc(d[k] ?? '')}">` +
       `</div>`;
     h +=
       `<div class="mini mpshp cpnpc">${st('hp', 'PV')}${st('max', 'PV máx.')}${st('ref', 'REF')}${st('ca', 'PB corpo')}${st('cab', 'PB cabeça')}${st('esq', 'Evasão')}${st('mov', 'MOV')}</div>` +
-      `<p class="cpnpch">Evasão = DES + perícia Evasão.${cpPnjMod(d) ? ` Ferido: ${cpPnjMod(d)} em ataques e Evasão.` : ''}${
+      (`<p class="cpnpch">Evasão = DES + perícia Evasão.${cpPnjMod(d) ? ` Ferido: ${cpPnjMod(d)} em ataques e Evasão.` : ''}${
         (d.crit || []).length
           ? `<br>Lesões: <b>${d.crit.map(x => esc(x.n)).join(', ')}</b>${(() => {
               const o = cpCritMods({ crit: d.crit });
@@ -900,25 +912,33 @@ function mpSelExtra(t, i, pode) {
                 (o.cc ? ` · ${o.cc} corpo a corpo` : '') +
                 (o.semEsq ? ' · sem esquiva' : '')
               );
-            })()} <button class="btn sm ghost" data-a="cpPnjCura" data-id="${esc(t.id)}">Tirar lesões</button>`
+            })()} <button` + ` class="btn sm ghost" data-a="cpPnjCura" data-id="${esc(t.id)}">Tirar lesões</button>`
           : ''
       }</p>${(d.armas || []).length ? `<div class="cpnpcw">${d.armas.map((w, j) => `<div class="cpnpcwl"><span><b>${esc(w.n)}</b> · ${esc(w.dano)} · base ${w.base}${w.cap ? ` · <b>${+w.mun || 0}/${w.cap}</b>` : ''}</span>${w.cap && (+w.mun || 0) < w.cap ? `<button class="btn sm ghost" data-a="cpPnjRec" data-id="${esc(t.id)}" data-v="${j}">🎒 Recarregar</button>` : ''}</div>`).join('')}</div>` : ''}
-  <div class="expr" style="margin-top:8px">` +
+` +
+        `  <div class="expr" style="margin-top:8px">`) +
       `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
       `<button class="btn sm" data-a="mpdano" data-v="${esc(t.id)}" style="color:var(--acc)">− Dano</button>` +
-      `<button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:#2f9e6a">+ Cura</button></div>
-  <p class="mute" style="font-size:12px;margin:6px 0 0">Com REF 8 ou mais e a Evasão preenchida, o PNJ esquiva de tiros sozinho. Sem PB da cabeça, vale o do corpo.</p>`;
+      (`<button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:#2f9e6a">+ Cura</button></div>
+  <p class="mute" style="font-size:12px;margin:6px` +
+        ` 0 0">Com REF 8 ou mais e a Evasão preenchida, o PNJ esquiva de tiros sozinho. Sem PB da cabeça, vale o do corpo.</p>`);
     if (m)
       mx +=
-        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px"><input type="checkbox" data-mppub="${esc(t.id)}"${d.pub ? ' checked' : ''} style="width:18px;min-height:18px"> Mostrar PV e PB aos jogadores</label>` +
+        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px"><input type="checkbox" data-mppub="${esc(t.id)}"${d.pub ? ' checked' : ''} style="width:18px;min-height:18px">` +
+        ` Mostrar PV e PB aos jogadores</label>` +
         `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px" title="Os jogadores veem a barra diminuir, sem os números">` +
-        `<input type="checkbox" data-mpbarra="${esc(t.id)}"${d.barra ? ' checked' : ''}${d.pub ? ' disabled' : ''} style="width:18px;min-height:18px"> Mostrar só a barra de vida (sem números)</label>`;
+        (`<input type="checkbox" data-mpbarra="${esc(t.id)}"${d.barra ? ' checked' : ''}${d.pub ? ' disabled' : ''} style="width:18px;min-height:18px">` +
+          ` Mostrar só a barra de vida (sem números)</label>`);
   } else if (pode && !i.ficha) {
     h +=
-      `<div class="mini mpshp" style="margin-top:8px"><div><label for="mpst-hp">PV</label><input id="mpst-hp" type="number" inputmode="numeric" data-mpst="hp" data-id="${esc(t.id)}" value="${esc(d.hp ?? '')}">` +
-      `</div><div><label for="mpst-max">PV máx.</label><input id="mpst-max" type="number" inputmode="numeric" data-mpst="max" data-id="${esc(t.id)}" value="${esc(d.max ?? '')}">` +
-      `</div><div><label for="mpst-temp">PV temp.</label><input id="mpst-temp" type="number" inputmode="numeric" data-mpst="temp" data-id="${esc(t.id)}" value="${esc(d.temp || '')}">` +
-      `</div><div><label for="mpst-ca">CA</label><input id="mpst-ca" type="number" inputmode="numeric" data-mpst="ca" data-id="${esc(t.id)}" value="${esc(d.ca ?? '')}">` +
+      `<div class="mini mpshp" style="margin-top:8px"><div><label for="mpst-hp">PV</label><input id="mpst-hp" type="number" inputmode="numeric"` +
+      ` data-mpst="hp" data-id="${esc(t.id)}" value="${esc(d.hp ?? '')}">` +
+      (`</div><div><label for="mpst-max">PV máx.</label><input id="mpst-max" type="number" inputmode="numeric" data-mpst="max" data-id="${esc(t.id)}"` +
+        ` value="${esc(d.max ?? '')}">`) +
+      (`</div><div><label for="mpst-temp">PV temp.</label><input id="mpst-temp" type="number" inputmode="numeric" data-mpst="temp" data-id="${esc(t.id)}"` +
+        ` value="${esc(d.temp || '')}">`) +
+      (`</div><div><label for="mpst-ca">CA</label><input id="mpst-ca" type="number" inputmode="numeric" data-mpst="ca" data-id="${esc(t.id)}"` +
+        ` value="${esc(d.ca ?? '')}">`) +
       `</div></div>
   <div style="margin-top:8px">${tipoSel('mp-qt')}</div><div class="expr" style="margin-top:8px">` +
       `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
@@ -927,9 +947,11 @@ function mpSelExtra(t, i, pode) {
 `;
     if (m)
       mx +=
-        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px"><input type="checkbox" data-mppub="${esc(t.id)}"${d.pub ? ' checked' : ''} style="width:18px;min-height:18px"> Mostrar PV e CA aos jogadores</label>` +
+        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px"><input type="checkbox" data-mppub="${esc(t.id)}"${d.pub ? ' checked' : ''} style="width:18px;min-height:18px">` +
+        ` Mostrar PV e CA aos jogadores</label>` +
         `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px" title="Os jogadores veem a barra diminuir, sem os números">` +
-        `<input type="checkbox" data-mpbarra="${esc(t.id)}"${d.barra ? ' checked' : ''}${d.pub ? ' disabled' : ''} style="width:18px;min-height:18px"> Mostrar só a barra de vida (sem números)</label>`;
+        (`<input type="checkbox" data-mpbarra="${esc(t.id)}"${d.barra ? ' checked' : ''}${d.pub ? ' disabled' : ''} style="width:18px;min-height:18px">` +
+          ` Mostrar só a barra de vida (sem números)</label>`);
   } else if (pode && i.ficha)
     h += `<p class="mute" style="font-size:13px;margin:8px 0 0">${CPM ? 'PV e PB vêm da ficha do personagem.' : 'PV, PV temporário e CA vêm da ficha do personagem.'}</p>`;
   h += montPainel(t, pode);
@@ -948,7 +970,8 @@ function mpSelExtra(t, i, pode) {
               )
               .join('')}</div>`
           : ''
-      }<details class="mpconds"${window._cdOpen ? ' open' : ''}>` +
+      }<details` +
+      ` class="mpconds"${window._cdOpen ? ' open' : ''}>` +
       `<summary>Condições${i.cond.length ? ' (' + i.cond.length + ')' : ''}</summary><div class="chips" style="margin-top:6px">${cds.map(c => `<button class="chip${i.cond.includes(c[0]) ? ' on' : ''}" data-a="mpcond" data-id="${esc(t.id)}" data-v="${c[0]}">` + `<span class="cdot" style="background:${(COND_COR[c[0]] || ['#888'])[0]}"></span>${c[2]}${c[0] === 'exausto' && i.cond.includes('exausto') ? ' ' + (i.exa || 1) : ''}</button>`).join('')}</div>` +
       `</details>${i.cond.includes('exausto') ? `<div class="row" style="gap:6px;align-items:center;margin-top:6px"><span class="mute" style="font-size:13px">Nível de exaustão</span>` + `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(t.id)}" data-v="-1">−</button><b>${i.exa || 1}</b>` + `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(t.id)}" data-v="1">+</button></div>` : ''}`;
   else if (i.cond.length)
@@ -970,8 +993,10 @@ function mpSelExtra(t, i, pode) {
   h += efCardHTML(t, pode);
   if (pode && dinCfg().on)
     mx +=
-      `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label><input id="mpst-ve" type="number" min="0" step="1.5" data-mpst="ve" data-id="${esc(t.id)}" value="${esc(d.ve ?? '')}" placeholder="${dinVe({ ...t, dados: { ...d, ve: undefined } })}">` +
-      `</div><div><label for="mpst-lz">Luz que carrega (m)</label><input id="mpst-lz" type="number" min="0" step="1.5" data-mpst="lz" data-id="${esc(t.id)}" value="${esc(d.lz ?? '')}" placeholder="0 (tocha: 12)">` +
+      `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label><input id="mpst-ve" type="number" min="0"` +
+      ` step="1.5" data-mpst="ve" data-id="${esc(t.id)}" value="${esc(d.ve ?? '')}" placeholder="${dinVe({ ...t, dados: { ...d, ve: undefined } })}">` +
+      (`</div><div><label for="mpst-lz">Luz que carrega (m)</label><input id="mpst-lz" type="number" min="0" step="1.5" data-mpst="lz" data-id="${esc(t.id)}"` +
+        ` value="${esc(d.lz ?? '')}" placeholder="0 (tocha: 12)">`) +
       `</div></div>`;
   if (pode && !i.ficha && !CPM) {
     const dd = ['res', 'imu', 'vul']
@@ -982,19 +1007,24 @@ function mpSelExtra(t, i, pode) {
       .filter(Boolean)
       .join(' · ');
     mx +=
-      `<div style="margin-top:10px"><button class="btn sm ghost" data-a="deftok" data-v="${esc(t.id)}">🛡 Defesas contra dano</button> <small class="mute">${esc(dd || 'nenhuma')}</small>` +
+      `<div style="margin-top:10px"><button class="btn sm ghost" data-a="deftok" data-v="${esc(t.id)}">🛡 Defesas contra dano</button> <small` +
+      ` class="mute">${esc(dd || 'nenhuma')}</small>` +
       `</div>`;
   }
   if (pode)
     mx +=
-      `<label style="margin-top:10px">Anéis de marcação</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${ANEL_COR.map(([c, n]) => `<button class="mtcor${((t.dados || {}).aneis || []).includes(c) ? ' on' : ''}" data-a="mpanel" data-id="${esc(t.id)}" data-v="${c}" style="background:${c}" aria-label="Anel ${n}" title="${n}">` + `</button>`).join('')}<span style="flex:1">` +
+      `<label style="margin-top:10px">Anéis de marcação</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${ANEL_COR.map(([c, n]) => `<button class="mtcor${((t.dados || {}).aneis || []).includes(c) ? ' on' : ''}" data-a="mpanel" data-id="${esc(t.id)}" data-v="${c}"` + ` style="background:${c}" aria-label="Anel ${n}" title="${n}">` + `</button>`).join('')}<span` +
+      ` style="flex:1">` +
       `</span><button class="btn sm${(t.dados || {}).trava ? ' pri' : ' ghost'}" data-a="mptrv" data-v="${esc(t.id)}">${(t.dados || {}).trava ? '🔒 Posição travada' : '🔓 Travar posição'}</button>` +
       `</div>`;
   if (pode && mpTransf(t))
     mx +=
       `<label style="margin-top:10px">Segunda forma${i.ficha ? ' (transformação)' : ''}</label><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">` +
-      `<label class="btn sm" style="cursor:pointer">${MP.imgs2[t.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma'}<input type="file" accept="image/*" data-mpimg2="${esc(t.id)}" hidden>` +
-      `</label>${MP.imgs2[t.id] ? `<img src="${okImg(MP.imgs2[t.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">` : ''}<input data-mpst="nome2" data-id="${esc(t.id)}" value="${esc(d.nome2 || '')}" placeholder="Nome da forma (ex.: Urso)" aria-label="Nome da 2ª forma" style="flex:1;min-width:140px">${MP.imgs2[t.id] || d.nome2 ? `<button class="btn sm${d.forma ? ' pri' : ''}" data-a="mpforma" data-v="${esc(t.id)}">${d.forma ? '↩ Voltar à forma normal' : '⇄ Transformar'}</button>` : ''}</div>`;
+      (`<label class="btn sm" style="cursor:pointer">${MP.imgs2[t.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma'}<input type="file"` +
+        ` accept="image/*" data-mpimg2="${esc(t.id)}" hidden>`) +
+      (`</label>${MP.imgs2[t.id] ? `<img src="${okImg(MP.imgs2[t.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">` : ''}<input` +
+        ` data-mpst="nome2" data-id="${esc(t.id)}" value="${esc(d.nome2 || '')}" placeholder="Nome da forma (ex.: Urso)" aria-label="Nome da` +
+        ` 2ª forma" style="flex:1;min-width:140px">${MP.imgs2[t.id] || d.nome2 ? `<button class="btn sm${d.forma ? ' pri' : ''}" data-a="mpforma" data-v="${esc(t.id)}">${d.forma ? '↩ Voltar à forma normal' : '⇄ Transformar'}</button>` : ''}</div>`);
   return { main: h, mais: mx };
 }
 function mpSelRender() {
@@ -1017,50 +1047,57 @@ function mpSelRender() {
       m = SES.souMestre,
       ver = i.pub || pode;
     const topo =
-      `<div class="mpsh"><b class="mpsn">${esc(i.nome)}</b>${t.oculto ? '<span class="mute" title="Oculto dos jogadores">🙈</span>' : ''}${ver && i.pv ? `<span class="mpsv"><b>PV</b> ${i.pv[0]}/${i.pv[1]}${i.temp ? ' <span style="color:#60a5fa">+' + i.temp + '</span>' : ''}</span>` : ''}${ver && i.ca != null && !isNaN(i.ca) ? `<span class="mpsv"><b>${sesCpr(SES) ? 'PB' : 'CA'}</b> ${i.ca}</span>` : ''}<button class="x" data-a="mpdesel" aria-label="Fechar">×</button>` +
-      `</div>
-  <div class="mpsb"><button class="btn sm${MP.alvos.has(t.id) ? ' pri' : ''}" data-a="mpalvo" data-v="${esc(t.id)}" title="Marcar como alvo dos seus ataques e magias. Atalho: toque duas vezes no token.">🎯 Alvo</button>${pode ? iniTokBt(t) + (!i.mon && !i.ficha && MP.v2 !== false ? `<button class="btn sm" data-a="aqrab" data-v="${esc(t.id)}" title="Ataque para token sem ficha">🗡 Atacar</button>` : '') : ''}${i.mon && pode ? `<button class="btn sm" data-a="mpmonver" data-v="${esc(t.id)}">📖 Ficha</button>` : ''}${t.membro && t.membro === SBuser.id ? `<button class="btn sm" data-a="mpficha">🧾 Minha ficha</button>` : t.membro && i.ficha ? `<button class="btn sm" data-a="sesver" data-u="${esc(t.membro)}">📖 Ficha</button>` : ''}${pode ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(t.id)}" title="Remover do mapa (tecla Delete). Dá para desfazer." aria-label="Remover token" style="margin-left:auto;color:var(--acc)">🗑</button>` : ''}${pode && t.dados && t.dados.piscar ? `<button class="btn sm ghost" data-a="mppiscaroff" data-v="${esc(t.id)}">👻 Desligar Piscar</button>` : ''}</div>`;
-    const mais = `${
-      pode
-        ? `<div class="mpsl"><div class="tamg"><label>Tamanho ${tamSel(`data-mptam="${esc(t.id)}"`, t.tam, null, 'mp:' + t.id)}</label>${tamCx(t.tam, 'mp:' + t.id)}</div>${
-            MP.v2 !== false
-              ? `${
-                  m
-                    ? `<label title="Decide quem provoca ataque de oportunidade em quem">🚩 Lado <select data-mplado="${esc(t.id)}">${[
-                        ['', 'Automático'],
-                        ['ali', 'Aliado dos jogadores'],
-                        ['ini', 'Inimigo'],
-                        ['solo', 'Por conta própria'],
-                        ['neu', 'Neutro']
-                      ]
-                        .map(([k, n]) => `<option value="${k}"${((t.dados || {}).lado || '') === k ? ' selected' : ''}>${n}</option>`)
-                        .join('')}</select>` + `</label>`
-                    : ''
-                }${sesCpr(SES) ? '' : `<label title="Em que plano de existência o token está">🌀 Plano <select data-mpplano="${esc(t.id)}">${PLANOS.map(([k, n, ic]) => `<option value="${k}"${plB(t) === k ? ' selected' : ''}>${ic} ${n}</option>`).join('')}</select>` + `</label>`}${m && andares().length ? `<label>Andar <select data-tkand="${esc(t.id)}">${[['', 'Térreo'], ...andares().map(o => [o.id, o.dados.n])].map(([k, n]) => `<option value="${esc(k)}"${andDe(t) === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` + `</label>` : ''}${(() => {
-                  const v = vinvDe(t),
-                    cur = v ? String(+v.r || 0) : '';
-                  return `${sesCpr(SES) ? '' : `<label title="Enxerga criaturas invisíveis (Ver o Invisível, Visão da Verdade, percepção às cegas…)">👁 Vê invisível <select data-mpvinv="${esc(t.id)}">` + `<option value=""${cur === '' ? ' selected' : ''}>Não</option><option value="0"${cur === '0' ? ' selected' : ''}>Sem limite</option>${[3, 9, 18, 36].map(r => `<option value="${r}"${cur === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('')}</select>` + `</label>`}`;
-                })()}`
-              : ''
-          }</div>`
-        : ''
-    }
-  <div class="mpsb">${pode && !t.membro ? `<label class="btn sm ghost" style="cursor:pointer">🖼 ${MP.imgs[t.id] ? 'Trocar imagem' : 'Pôr imagem'}<input type="file" accept="image/*" data-mpimg1="${esc(t.id)}" hidden>` + `</label><button class="btn sm ghost" data-a="tkarte" data-v="${esc(t.id)}">🧩 Arte pronta</button>${MP.imgs[t.id] ? `<button class="btn sm ghost" data-a="mpsemimg" data-v="${esc(t.id)}">Sem imagem</button>` : ''}` : ''}${pode && !t.membro ? `<button class="btn sm ghost" data-a="mptoksalva" data-v="${esc(t.id)}" title="Guardar este token pronto para usar em outras sessões">⭐ Biblioteca</button>` : ''}${m ? `<button class="btn sm ghost" data-a="mpocul" data-v="${esc(t.id)}">${t.oculto ? '👁 Mostrar aos jogadores' : '🙈 Ocultar dos jogadores'}</button>` : ''}${pode ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(t.id)}" style="color:var(--acc)">🗑 Remover</button>` : ''}</div>`;
+      `<div class="mpsh"><b class="mpsn">${esc(i.nome)}</b>${t.oculto ? '<span class="mute" title="Oculto dos jogadores">🙈</span>' : ''}${ver && i.pv ? `<span class="mpsv"><b>PV</b> ${i.pv[0]}/${i.pv[1]}${i.temp ? ' <span style="color:#60a5fa">+' + i.temp + '</span>' : ''}</span>` : ''}${ver && i.ca != null && !isNaN(i.ca) ? `<span class="mpsv"><b>${sesCpr(SES) ? 'PB' : 'CA'}</b> ${i.ca}</span>` : ''}<button` +
+      ` class="x" data-a="mpdesel" aria-label="Fechar">×</button>` +
+      (`</div>
+  <div class="mpsb"><button class="btn sm${MP.alvos.has(t.id) ? ' pri' : ''}" data-a="mpalvo" data-v="${esc(t.id)}" title="Marcar` +
+        ` como alvo dos seus ataques e magias. Atalho: toque duas vezes no token.">🎯 Alvo</button>${pode ? iniTokBt(t) + (!i.mon && !i.ficha && MP.v2 !== false ? `<button class="btn sm" data-a="aqrab" data-v="${esc(t.id)}" title="Ataque para token sem ficha">🗡 Atacar</button>` : '') : ''}${i.mon && pode ? `<button class="btn sm" data-a="mpmonver" data-v="${esc(t.id)}">📖 Ficha</button>` : ''}${t.membro && t.membro === SBuser.id ? `<button class="btn sm" data-a="mpficha">🧾 Minha ficha</button>` : t.membro && i.ficha ? `<button class="btn sm" data-a="sesver" data-u="${esc(t.membro)}">📖 Ficha</button>` : ''}${pode ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(t.id)}" title="Remover do mapa (tecla Delete). Dá para desfazer." aria-label="Remover` + ` token" style="margin-left:auto;color:var(--acc)">🗑</button>` : ''}${pode && t.dados && t.dados.piscar ? `<button class="btn sm ghost" data-a="mppiscaroff" data-v="${esc(t.id)}">👻 Desligar Piscar</button>` : ''}</div>`);
+    const mais =
+      `${
+        pode
+          ? `<div class="mpsl"><div class="tamg"><label>Tamanho ${tamSel(`data-mptam="${esc(t.id)}"`, t.tam, null, 'mp:' + t.id)}</label>${tamCx(t.tam, 'mp:' + t.id)}</div>${
+              MP.v2 !== false
+                ? `${
+                    m
+                      ? `<label title="Decide quem provoca ataque de oportunidade em quem">🚩 Lado <select data-mplado="${esc(t.id)}">${[
+                          ['', 'Automático'],
+                          ['ali', 'Aliado dos jogadores'],
+                          ['ini', 'Inimigo'],
+                          ['solo', 'Por conta própria'],
+                          ['neu', 'Neutro']
+                        ]
+                          .map(([k, n]) => `<option value="${k}"${((t.dados || {}).lado || '') === k ? ' selected' : ''}>${n}</option>`)
+                          .join('')}</select>` + `</label>`
+                      : ''
+                  }${sesCpr(SES) ? '' : `<label title="Em que plano de existência o token está">🌀 Plano <select data-mpplano="${esc(t.id)}">${PLANOS.map(([k, n, ic]) => `<option value="${k}"${plB(t) === k ? ' selected' : ''}>${ic} ${n}</option>`).join('')}</select>` + `</label>`}${m && andares().length ? `<label>Andar <select data-tkand="${esc(t.id)}">${[['', 'Térreo'], ...andares().map(o => [o.id, o.dados.n])].map(([k, n]) => `<option value="${esc(k)}"${andDe(t) === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` + `</label>` : ''}${(() => {
+                    const v = vinvDe(t),
+                      cur = v ? String(+v.r || 0) : '';
+                    return `${sesCpr(SES) ? '' : `<label title="Enxerga criaturas invisíveis (Ver o Invisível, Visão da Verdade, percepção às cegas…)">👁 Vê invisível <select data-mpvinv="${esc(t.id)}">` + `<option value=""${cur === '' ? ' selected' : ''}>Não</option><option value="0"${cur === '0' ? ' selected' : ''}>Sem limite</option>${[3, 9, 18, 36].map(r => `<option value="${r}"${cur === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('')}</select>` + `</label>`}`;
+                  })()}`
+                : ''
+            }</div>`
+          : ''
+      }
+` +
+      `  <div class="mpsb">${pode && !t.membro ? `<label class="btn sm ghost" style="cursor:pointer">🖼 ${MP.imgs[t.id] ? 'Trocar imagem' : 'Pôr imagem'}<input type="file" accept="image/*"` + ` data-mpimg1="${esc(t.id)}" hidden>` + `</label><button class="btn sm ghost" data-a="tkarte" data-v="${esc(t.id)}">🧩 Arte pronta</button>${MP.imgs[t.id] ? `<button class="btn sm ghost" data-a="mpsemimg" data-v="${esc(t.id)}">Sem imagem</button>` : ''}` : ''}${pode && !t.membro ? `<button class="btn sm ghost" data-a="mptoksalva" data-v="${esc(t.id)}" title="Guardar este token pronto para usar em outras sessões">⭐ Biblioteca</button>` : ''}${m ? `<button class="btn sm ghost" data-a="mpocul" data-v="${esc(t.id)}">${t.oculto ? '👁 Mostrar aos jogadores' : '🙈 Ocultar dos jogadores'}</button>` : ''}${pode ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(t.id)}" style="color:var(--acc)">🗑 Remover</button>` : ''}</div>`;
     const ex =
       MP.v2 === false
         ? {
             main: '',
             mais: pode
-              ? '<p class="mute" style="font-size:12px;margin:6px 0 0">Para PV, CA, condições e 2ª forma nos tokens, rode o arquivo <b>supabase_mapa2.sql</b> no Supabase.</p>'
+              ? '<p class="mute" style="font-size:12px;margin:6px 0 0">Para PV, CA, condições e 2ª ' +
+                'forma nos tokens, rode o arquivo <b>supabase_mapa2.sql</b> no Supabase.</p>'
               : ''
           }
         : mpSelExtra(t, i, pode);
     const AU = tokAuras(t),
       auH =
         pode && MP.v2 !== false && !sesCpr(SES)
-          ? `<div style="margin-top:8px"><label style="margin:0 0 4px">✨ Auras</label>${AU.length ? AU.map(a => `<div class="row" style="gap:6px;align-items:center;font-size:12.5px;margin:2px 0"><i style="width:12px;height:12px;border-radius:50%;border:2px dashed ${esc(a.cor || '#f5c542')};display:inline-block">` + `</i><span style="flex:1">${esc(a.n)} · ${a.r} m${a.sv ? ` · salvaguardas +${a.sv === 'car' ? 'CAR' : a.sv}` : ''}${a.res ? ' · resistência: ' + esc(a.res) : ''}${a.auto ? ' <span class="mute">(da ficha)</span>' : ''}</span>` + `<button class="x" data-a="${a.auto ? 'auraautooff' : 'aurarm'}" data-v="${esc(t.id)}" data-k="${a.id}" aria-label="Tirar ${esc(a.n)}">×</button>` + `</div>`).join('') : '<p class="mute" style="font-size:12px;margin:0">Nenhuma aura.</p>'}${(t.dados || {}).auraAutoOff ? `<button class="btn sm ghost" data-a="auraautoon" data-v="${esc(t.id)}" style="margin-top:4px">Mostrar aura da ficha</button>` : ''}
-  <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">` +
-            `<select data-aurapre="${esc(t.id)}" style="flex:1;min-width:140px"><option value="">+ Adicionar aura…</option>${AURA_PRE.map((p, k) => `<option value="${k}">${esc(p[0])} (${p[1]} m)</option>`).join('')}<option value="custom">Outra (personalizada)…</option>` +
+          ? `<div style="margin-top:8px"><label style="margin:0 0 4px">✨ Auras</label>${AU.length ? AU.map(a => `<div class="row" style="gap:6px;align-items:center;font-size:12.5px;margin:2px 0"><i style="width:12px;height:12px;border-radius:50%;border:2px` + ` dashed ${esc(a.cor || '#f5c542')};display:inline-block">` + `</i><span style="flex:1">${esc(a.n)} · ${a.r} m${a.sv ? ` · salvaguardas +${a.sv === 'car' ? 'CAR' : a.sv}` : ''}${a.res ? ' · resistência: ' + esc(a.res) : ''}${a.auto ? ' <span class="mute">(da ficha)</span>' : ''}</span>` + `<button class="x" data-a="${a.auto ? 'auraautooff' : 'aurarm'}" data-v="${esc(t.id)}" data-k="${a.id}" aria-label="Tirar ${esc(a.n)}">×</button>` + `</div>`).join('') : '<p class="mute" style="font-size:12px;margin:0">Nenhuma aura.</p>'}${(t.dados || {}).auraAutoOff ? `<button class="btn sm ghost" data-a="auraautoon" data-v="${esc(t.id)}" style="margin-top:4px">Mostrar aura da ficha</button>` : ''}
+` +
+            `  <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">` +
+            (`<select data-aurapre="${esc(t.id)}" style="flex:1;min-width:140px"><option value="">+ Adicionar aura…</option>${AURA_PRE.map((p, k) => `<option value="${k}">${esc(p[0])} (${p[1]} m)</option>`).join('')}<option` +
+              ` value="custom">Outra (personalizada)…</option>`) +
             `</select></div></div>`
           : '';
     const temMais = pode || m;

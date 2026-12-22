@@ -69,7 +69,8 @@ function talentosHTML(f, c) {
         })
         .join('') || '<p class="mute">Nenhum talento.</p>'
     }
- <label for="ft-notas" style="margin-top:12px">Anotações de talentos</label>` +
+` +
+    ` <label for="ft-notas" style="margin-top:12px">Anotações de talentos</label>` +
     `<textarea id="ft-notas" data-f="talentos" style="min-height:70px">${esc(f.talentos)}</textarea></div>`
   );
 }
@@ -92,18 +93,26 @@ function renderHbt() {
       `</div>
  <div><label for="hbt-a">+1 em atributo</label><select id="hbt-a" data-hbt="a"><option value="">Nenhum</option>` +
       `<option value="todos"${T.a === 'todos' ? ' selected' : ''}>À escolha (qualquer)</option>${A.map(a => `<option value="${a}"${T.a === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
-      `</div></div>
- <label for="hbt-r">Descrição</label><textarea id="hbt-r" data-hbt="r" style="min-height:80px" placeholder="O que o talento faz">${esc(T.r)}</textarea>
- <label style="margin-top:12px">Proficiência em perícias (${T.sk.length}/3)</label>` +
-      `<div class="chips">${ALLSK.map(k => `<button class="chip ${T.sk.includes(k) ? 'on' : ''}" data-a="hbtsk" data-v="${k}" ${!T.sk.includes(k) && T.sk.length >= 3 ? 'disabled' : ''}>${SKN[k]}</button>`).join('')}</div>
- <label style="margin-top:12px">Bônus automáticos</label>` +
-      `<div class="chips"><button class="chip ${T.ini ? 'on' : ''}" data-a="hbtset" data-k="ini" data-v="${T.ini ? '' : '1'}">+PB na iniciativa</button>
- ${[0, 1, 2].map(v => `<button class="chip ${+T.pvn === v ? 'on' : ''}" data-a="hbtset" data-k="pvn" data-v="${v}">${v ? '+' + v + ' PV por nível' : 'Sem PV extra'}</button>`).join('')}
- ${[0, 1.5, 3].map(v => `<button class="chip ${+T.desl === v ? 'on' : ''}" data-a="hbtset" data-k="desl" data-v="${v}">${v ? '+' + String(v).replace('.', ',') + ' m' : 'Deslocamento normal'}</button>`).join('')}
- ${[0, 1].map(v => `<button class="chip ${+T.ca === v ? 'on' : ''}" data-a="hbtset" data-k="ca" data-v="${v}">${v ? '+1 CA' : 'Sem CA extra'}</button>`).join('')}
- ${[0, 5].map(v => `<button class="chip ${+T.pas === v ? 'on' : ''}" data-a="hbtset" data-k="pas" data-v="${v}">${v ? '+5 Percepção passiva' : 'Passiva normal'}</button>`).join('')}</div>
- <p class="mute" style="font-size:13px;margin:10px 0 0">Fica salvo na Oficina de Homebrew e pode ser usado em outras fichas.</p>
- <div class="row" style="justify-content:flex-end;margin-top:12px">` +
+      (`</div></div>
+ <label for="hbt-r">Descrição</label><textarea id="hbt-r" data-hbt="r" style="min-height:80px" placeholder="O que o talento` +
+        ` faz">${esc(T.r)}</textarea>
+ <label style="margin-top:12px">Proficiência em perícias (${T.sk.length}/3)</label>`) +
+      (`<div class="chips">${ALLSK.map(k => `<button class="chip ${T.sk.includes(k) ? 'on' : ''}" data-a="hbtsk" data-v="${k}" ${!T.sk.includes(k) && T.sk.length >= 3 ? 'disabled' : ''}>${SKN[k]}</button>`).join('')}</div>
+` +
+        ` <label style="margin-top:12px">Bônus automáticos</label>`) +
+      (`<div class="chips"><button class="chip ${T.ini ? 'on' : ''}" data-a="hbtset" data-k="ini" data-v="${T.ini ? '' : '1'}">+PB na iniciativa</button>
+` +
+        ` ${[0, 1, 2].map(v => `<button class="chip ${+T.pvn === v ? 'on' : ''}" data-a="hbtset" data-k="pvn" data-v="${v}">${v ? '+' + v + ' PV por nível' : 'Sem PV extra'}</button>`).join('')}
+` +
+        ` ${[0, 1.5, 3].map(v => `<button class="chip ${+T.desl === v ? 'on' : ''}" data-a="hbtset" data-k="desl" data-v="${v}">${v ? '+' + String(v).replace('.', ',') + ' m' : 'Deslocamento normal'}</button>`).join('')}
+` +
+        ` ${[0, 1].map(v => `<button class="chip ${+T.ca === v ? 'on' : ''}" data-a="hbtset" data-k="ca" data-v="${v}">${v ? '+1 CA' : 'Sem CA extra'}</button>`).join('')}
+` +
+        ` ${[0, 5].map(v => `<button class="chip ${+T.pas === v ? 'on' : ''}" data-a="hbtset" data-k="pas" data-v="${v}">${v ? '+5 Percepção passiva' : 'Passiva normal'}</button>`).join('')}</div>
+` +
+        ` <p class="mute" style="font-size:13px;margin:10px 0 0">Fica salvo na Oficina de Homebrew e pode ser usado em outras fichas.</p>
+ <div` +
+        ` class="row" style="justify-content:flex-end;margin-top:12px">`) +
       `<button class="btn" data-a="hbtvoltar">Voltar</button><button class="btn pri" data-a="hbtsalvar">Criar e escolher</button>` +
       `</div>`
   );
@@ -123,8 +132,9 @@ function renderFtp() {
     );
     h =
       `<h3>Escolher talento${ftp.src ? ` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(ftp.src)}</span>` : ''}</h3>
-  <div class="expr">` +
-      `<input id="ftq" placeholder="Buscar talento" value="${esc(ftp.q)}" aria-label="Buscar talento">${
+` +
+      `  <div class="expr">` +
+      (`<input id="ftq" placeholder="Buscar talento" value="${esc(ftp.q)}" aria-label="Buscar talento">${
         ehSw(f)
           ? ''
           : `<select id="ftc" aria-label="Categoria"><option value="">Todas</option>${Object.entries(CATN)
@@ -132,8 +142,10 @@ function renderFtp() {
               .map(([k, n]) => `<option value="${k}"${ftp.cat === k ? ' selected' : ''}>${n}</option>`)
               .join('')}</select>`
       }</div>
-  <div id="ftlist" class="grid" style="gap:8px">${list.map(([k, d]) => `<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"><b>${esc(d.n)}</b> ${seloHTML(d.pk)} <span class="mute" style="font-size:13px">${ehSw(f) ? '' : CATN[d.cat]}${ehSw(f) ? '' : esc(livroTag(d.pk, f))}${d.a ? (ehSw(f) ? '' : ' · ') + '+1 ' + (d.a === 'todos' ? 'qualquer atributo' : d.a.map(a => AB[a]).join('/')) : ''}</span>` + `<div class="mute" style="font-size:14px">${esc(d.r)}</div></button>`).join('') || '<p class="mute">Nada encontrado.</p>'}</div>
-  <div class="row" style="justify-content:space-between">` +
+` +
+        `  <div id="ftlist" class="grid" style="gap:8px">${list.map(([k, d]) => `<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"><b>${esc(d.n)}</b> ${seloHTML(d.pk)} <span class="mute"` + ` style="font-size:13px">${ehSw(f) ? '' : CATN[d.cat]}${ehSw(f) ? '' : esc(livroTag(d.pk, f))}${d.a ? (ehSw(f) ? '' : ' · ') + '+1 ' + (d.a === 'todos' ? 'qualquer atributo' : d.a.map(a => AB[a]).join('/')) : ''}</span>` + `<div class="mute" style="font-size:14px">${esc(d.r)}</div></button>`).join('') || '<p class="mute">Nada encontrado.</p>'}</div>
+` +
+        `  <div class="row" style="justify-content:space-between">`) +
       `${ehSw(F()) ? '<span></span>' : '<button class="btn" data-a="hbtalnovo">+ Criar talento homebrew</button>'}<button class="btn" data-a="fechamodal">Fechar</button>` +
       `</div>`;
   } else {
@@ -144,10 +156,14 @@ function renderFtp() {
     h =
       `<h3>${esc(d.n)}</h3><p class="mute" style="margin:0">${esc(d.r)}</p>
   ${as.length ? `<div><label>+1 em</label><div class="chips">${as.map(a => `<button class="chip ${ftp.a === a ? 'on' : ''}" data-a="ftset" data-k="a" data-v="${a}" ${f.attr[a] >= (d.cat === 'epica' ? 30 : 20) ? 'disabled' : ''}>${AN[a]} (${f.attr[a]})</button>`).join('')}</div>` + `</div>` : ''}
-  ${e.pericias ? `<div><label>Proficiência em ${e.pericias} perícia${e.pericias > 1 ? 's' : ''} (${ftp.sk.length}/${e.pericias})</label>` + `<div class="chips">${SK.map(([k, n]) => (f.skills[k] ? '' : `<button class="chip ${ftp.sk.includes(k) ? 'on' : ''}" data-a="ftsk" data-v="${k}" ${!ftp.sk.includes(k) && ftp.sk.length >= e.pericias ? 'disabled' : ''}>${n}</button>`)).join('')}</div>` + `</div>` : ''}
-  ${e.espec ? `<div><label>Especialização em</label><div class="chips">${SK.map(([k, n]) => (f.skills[k] === 1 || ftp.sk.includes(k) ? `<button class="chip ${ftp.ex === k ? 'on' : ''}" data-a="ftset" data-k="ex" data-v="${k}">${n}</button>` : '')).join('')}</div>` + `</div>` : ''}
-  ${e.conj ? `<div><label>Atributo de conjuração dessas magias</label><div class="chips">${['int', 'sab', 'car'].map(a => `<button class="chip ${ftp.ab === a ? 'on' : ''}" data-a="ftset" data-k="ab" data-v="${a}">${AN[a]}</button>`).join('')}</div>` + `</div>` : ''}
-  <div class="row" style="justify-content:flex-end">` +
+` +
+      `  ${e.pericias ? `<div><label>Proficiência em ${e.pericias} perícia${e.pericias > 1 ? 's' : ''} (${ftp.sk.length}/${e.pericias})</label>` + `<div class="chips">${SK.map(([k, n]) => (f.skills[k] ? '' : `<button class="chip ${ftp.sk.includes(k) ? 'on' : ''}" data-a="ftsk" data-v="${k}" ${!ftp.sk.includes(k) && ftp.sk.length >= e.pericias ? 'disabled' : ''}>${n}</button>`)).join('')}</div>` + `</div>` : ''}
+` +
+      `  ${e.espec ? `<div><label>Especialização em</label><div class="chips">${SK.map(([k, n]) => (f.skills[k] === 1 || ftp.sk.includes(k) ? `<button class="chip ${ftp.ex === k ? 'on' : ''}" data-a="ftset" data-k="ex" data-v="${k}">${n}</button>` : '')).join('')}</div>` + `</div>` : ''}
+` +
+      `  ${e.conj ? `<div><label>Atributo de conjuração dessas magias</label><div class="chips">${['int', 'sab', 'car'].map(a => `<button class="chip ${ftp.ab === a ? 'on' : ''}" data-a="ftset" data-k="ab" data-v="${a}">${AN[a]}</button>`).join('')}</div>` + `</div>` : ''}
+` +
+      `  <div class="row" style="justify-content:flex-end">` +
       `<button class="btn" data-a="ftback">Voltar</button><button class="btn pri" data-a="ftok" ${e.pericias && ftp.sk.length < e.pericias ? 'disabled style="opacity:.5"' : ''}>Adicionar</button>` +
       `</div>`;
   }

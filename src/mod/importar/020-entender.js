@@ -937,7 +937,10 @@ async function pdfAbre(arq) {
     const D = await pdfLe(arq);
     if (!Object.keys(D.c).length && D.t.length < 12)
       throw {
-        m: 'Esse PDF não tem texto: é uma foto ou um escaneamento da ficha, e o site não lê imagens. Use o arquivo original (o PDF preenchido no computador ou exportado do D&D Beyond), ou crie a ficha pelo passo a passo.'
+        m:
+          'Esse PDF não tem texto: é uma foto ou um escaneamento da ficha, e o site não lê imagens. ' +
+          'Use o arquivo original (o PDF preenchido no computador ou exportado do D&D Beyond), ' +
+          'ou crie a ficha pelo passo a passo.'
       };
     const O = pdfEntende(D);
     if (O.lido < 3)
@@ -972,13 +975,17 @@ function pdfTela() {
     y = (sc && sc.scrollTop) || 0;
   const cls = O.classes.length ? O.classes : [{ c: '', n: 1, sk: '' }];
   modal(
-    `<div class="pimp"><h3>Confira a ficha</h3><p class="mute">${O.fonte === 'campos' ? 'Li os campos preenchidos do PDF.' : O.fonte === 'bloco' ? 'Li esse PDF como um bloco de estatísticas: cada rótulo, a tabela de atributos e as seções.' : O.fonte === 'molde' ? 'Esse PDF foi impresso, mas reconheci o modelo da folha e li cada caixa no lugar dela.' : 'Esse PDF não tem campos, então li o texto impresso. Confira com mais atenção.'} Corrija o que precisar; o resto você ajusta depois na ficha.${O.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : ''}</p>
- ${falta.length ? `<div class="info piav">Não reconheci ${falta.join(' nem ')}${!O.classes.length && O.clsTx ? ` (no PDF: “${esc(O.clsTx)}”)` : ''}${!O.especie && O.espTx ? ` (no PDF: “${esc(O.espTx)}”)` : ''}. Escolha abaixo${!O.especie && O.espNova ? ' ou crie “' + esc(O.espNova) + '” como espécie sua, com o deslocamento do PDF' : ''}.</div>` : ''}
- <div id="piconf">${piConfHTML()}</div>
+    `<div class="pimp"><h3>Confira a ficha</h3><p class="mute">${O.fonte === 'campos' ? 'Li os campos preenchidos do PDF.' : O.fonte === 'bloco' ? 'Li esse PDF como um bloco de estatísticas: cada rótulo, a tabela de atributos e as seções.' : O.fonte === 'molde' ? 'Esse PDF foi impresso, mas reconheci o modelo da folha e li cada caixa no lugar dela.' : 'Esse PDF não tem campos, então li o texto impresso. Confira com mais atenção.'} Corrija` +
+      ` o que precisar; o resto você ajusta depois na ficha.${O.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : ''}</p>
+` +
+      ` ${falta.length ? `<div class="info piav">Não reconheci ${falta.join(' nem ')}${!O.classes.length && O.clsTx ? ` (no PDF: “${esc(O.clsTx)}”)` : ''}${!O.especie && O.espTx ? ` (no PDF: “${esc(O.espTx)}”)` : ''}.` + ` Escolha abaixo${!O.especie && O.espNova ? ' ou crie “' + esc(O.espNova) + '” como espécie sua, com o deslocamento do PDF' : ''}.</div>` : ''}
+` +
+      ` <div id="piconf">${piConfHTML()}</div>
  <div class="pig">` +
-      `<div class="pi2${O.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label><input id="pi-nome" data-pi="nome" value="${esc(O.nome)}" maxlength="80" placeholder="O PDF está sem nome">` +
+      (`<div class="pi2${O.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label><input id="pi-nome" data-pi="nome" value="${esc(O.nome)}" maxlength="80"` +
+        ` placeholder="O PDF está sem nome">`) +
       `</div><div><label for="pi-sis">Regras</label><select id="pi-sis" data-pi="sis"><option value="2014"${O.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
-      `<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>
+      (`<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>
  ${cls
    .map(
      (x, i) =>
@@ -998,38 +1005,57 @@ function pdfTela() {
        `</div>`
    )
    .join('')}
- ${cls.length > 1 ? `<label class="pigest"><input type="checkbox" id="pi-gest" data-pi="gest"${O.gest ? ' checked' : ''}> <span>Classes em paralelo (gestalt): o personagem é de nível ${Math.max(...cls.map(x => +x.n || 1))}, não ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span>` + `</label>` : ''}
- <div class="pig">` +
+` +
+        ` ${cls.length > 1 ? `<label class="pigest"><input type="checkbox" id="pi-gest" data-pi="gest"${O.gest ? ' checked' : ''}> <span>Classes em paralelo (gestalt):` + ` o personagem é de nível ${Math.max(...cls.map(x => +x.n || 1))}, não ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span>` + `</label>` : ''}
+` +
+        ` <div class="pig">`) +
       `<div class="${au('especie')}"><label for="pi-especie">Espécie</label>${piSel('pi-especie', op(Object.entries(S), O.especie) + (O.espNova ? `<option value="__hb"${O.especie === '__hb' ? ' selected' : ''}>Criar “${esc(O.espNova)}” na Oficina</option>` : ''))}</div>` +
       `<div><label for="pi-bg">Antecedente</label>${piSel('pi-bg', op(Object.entries(B), O.bg))}${!O.bg && O.bgTx ? `<small class="mute">No PDF: “${esc(O.bgTx.slice(0, 60))}”. Sem escolha, entra como antecedente próprio.</small>` : ''}</div>` +
-      `</div>
- <div class="piat">${A.map(a => `<div class="${au(a)}"><label for="pi-a${a}">${AB[a]}</label><input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric" value="${+O.attr[a]}">` + `</div>`).join('')}</div>
- <div class="piat tr">` +
+      (`</div>
+ <div class="piat">${A.map(a => `<div class="${au(a)}"><label for="pi-a${a}">${AB[a]}</label><input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric"` + ` value="${+O.attr[a]}">` + `</div>`).join('')}</div>
+` +
+        ` <div class="piat tr">`) +
       `<div><label for="pi-ca">CA</label><input id="pi-ca" data-pi="ca" type="number" inputmode="numeric" value="${O.ca == null ? '' : O.ca}" placeholder="auto">` +
-      `</div><div><label for="pi-pvMax">PV máximos</label><input id="pi-pvMax" data-pi="pvMax" type="number" inputmode="numeric" value="${O.pvMax == null ? '' : O.pvMax}" placeholder="auto">` +
+      (`</div><div><label for="pi-pvMax">PV máximos</label><input id="pi-pvMax" data-pi="pvMax" type="number" inputmode="numeric" value="${O.pvMax == null ? '' : O.pvMax}"` +
+        ` placeholder="auto">`) +
       `</div><div><label for="pi-arm">Armadura</label><select id="pi-arm" data-pi="armadura">${Object.entries(ARM)
         .map(([k, v]) => `<option value="${k}"${k === O.armadura ? ' selected' : ''}>${esc(v[0])}</option>`)
         .join('')}</select>` +
-      `</div></div>
+      (`</div></div>
  <h4>Salvaguardas</h4><div class="chips">${A.map(a => `<button class="chip${O.saves[a] ? ' on' : ''}" data-a="pisv" data-v="${a}" aria-pressed="${!!O.saves[a]}">${AN[a]}</button>`).join('')}</div>
- <h4>Perícias <small class="mute">toque de novo para especialização</small>` +
-      `</h4><div class="chips">${SK.map(([k, n]) => `<button class="chip${O.skills[k] ? ' on' : ''}" data-a="pisk" data-v="${k}" aria-label="${n}: ${['sem proficiência', 'proficiente', 'especialização'][O.skills[k] || 0]}">${n}${O.skills[k] === 2 ? ' ×2' : ''}</button>`).join('')}</div>
- ${[
-   ['armas', 'Armas', O.armas, x => x.nome + ' · ' + x.dado + ' ' + x.tipo + (x.base && !semAc(x.nome).includes(semAc(x.base)) ? ' · usa ' + x.base : '')],
-   ['magias', 'Magias', O.magias, x => x.n + (x.nv ? ' · ' + x.nv + 'º' : ' · truque') + (x.x ? ' · fora do catálogo' : x.o ? ' (no PDF: ' + x.o + ')' : '')],
-   ['tal', 'Talentos', O.tal, k => TL.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],
-   ['car', 'Características próprias', O.car || [], x => x.n],
-   ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
- ]
-   .map(([k, n, L, t]) =>
-     L.length
-       ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">${L.map((x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`).join('')}</div>`
-       : ''
-   )
-   .join('')}
- ${O.notas.length ? `<details><summary>Vai para as anotações da ficha (${O.notas.length})</summary>${O.notas.map(x => `<p><b>${esc(x.t)}</b><br><span class="mute">${esc(x.x.slice(0, 260))}${x.x.length > 260 ? '…' : ''}</span></p>`).join('')}</details>` : ''}
- <div class="row pifim">` +
-      `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="picria"${O.classes.length && O.classes[0].c ? '' : ' disabled'}>Criar ficha</button>` +
+` +
+        ` <h4>Perícias <small class="mute">toque de novo para especialização</small>`) +
+      (`</h4><div class="chips">${SK.map(([k, n]) => `<button class="chip${O.skills[k] ? ' on' : ''}" data-a="pisk" data-v="${k}" aria-label="${n}: ${['sem proficiência', 'proficiente', 'especialização'][O.skills[k] || 0]}">${n}${O.skills[k] === 2 ? ' ×2' : ''}</button>`).join('')}</div>
+` +
+        ` ${[
+          [
+            'armas',
+            'Armas',
+            O.armas,
+            x => x.nome + ' · ' + x.dado + ' ' + x.tipo + (x.base && !semAc(x.nome).includes(semAc(x.base)) ? ' · usa ' + x.base : '')
+          ],
+          [
+            'magias',
+            'Magias',
+            O.magias,
+            x => x.n + (x.nv ? ' · ' + x.nv + 'º' : ' · truque') + (x.x ? ' · fora do catálogo' : x.o ? ' (no PDF: ' + x.o + ')' : '')
+          ],
+          ['tal', 'Talentos', O.tal, k => TL.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],
+          ['car', 'Características próprias', O.car || [], x => x.n],
+          ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
+        ]
+          .map(([k, n, L, t]) =>
+            L.length
+              ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">${L.map((x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`).join('')}</div>`
+              : ''
+          )
+          .join('')}
+` +
+        ` ${O.notas.length ? `<details><summary>Vai para as anotações da ficha (${O.notas.length})</summary>${O.notas.map(x => `<p><b>${esc(x.t)}</b><br><span class="mute">${esc(x.x.slice(0, 260))}${x.x.length > 260 ? '…' : ''}</span></p>`).join('')}</details>` : ''}
+` +
+        ` <div class="row pifim">`) +
+      (`<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="picria"${O.classes.length && O.classes[0].c ? '' : ' disabled'}>Criar` +
+        ` ficha</button>`) +
       `</div></div>`
   );
   const nv = document.querySelector('#modalroot .pimp');
@@ -1438,7 +1464,17 @@ Object.assign(act, {
   }
 });
 const PI_CSS =
-  '.pimpw.pimpw{width:min(820px,100%);max-height:90vh}.pimp{display:grid;gap:14px;min-width:0}.pimp>p{margin:0}.pimp h4{margin:6px 0 -6px;font-size:16px}.pimp h4 small{font-weight:500}.pig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pig.c{grid-template-columns:minmax(0,1.2fr) 76px minmax(0,1.6fr)}.pi2+div{min-width:0}.pimp input,.pimp select{width:100%}.piat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.piat.tr{grid-template-columns:90px 130px minmax(0,1fr)}.piat input{text-align:center;font-weight:700}.piq input,.piq select{border-color:var(--gold);border-width:2px}.pileg{color:var(--gold)}.pigest{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}.pigest input{width:20px;height:20px;flex:none}.piav,.picf{border-left:4px solid var(--gold)}.picf.ok{border-left-color:var(--ok,#2e7d32)}.picf ul{margin:6px 0 0;padding-left:20px}.picf p{margin:6px 0 0;font-size:14px}.pirm .chip{font-size:14px;min-height:36px}.pimp details p{margin:8px 0;white-space:pre-line;font-size:14px}.pimp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.pifim{justify-content:flex-end;gap:8px;position:sticky;bottom:-20px;background:var(--panel);padding:12px 0 20px;margin-bottom:-20px;z-index:2}@media(max-width:600px){.pig{grid-template-columns:minmax(0,1fr)}.pig.c{grid-template-columns:minmax(0,1fr) 76px}.pig.c>:last-child{grid-column:1/-1}.piat{grid-template-columns:repeat(3,minmax(0,1fr))}.piat.tr{grid-template-columns:80px minmax(0,1fr)}.piat.tr>:last-child{grid-column:1/-1}}';
+  '.pimpw.pimpw{width:min(820px,100%);max-height:90vh}.pimp{display:grid;gap:14px;min-width:0}.pimp>p{margin:0}.pimp ' +
+  'h4{margin:6px 0 -6px;font-size:16px}.pimp h4 small{font-weight:500}.pig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pig.c{grid-template-columns:minmax(0,1.2fr) ' +
+  '76px minmax(0,1.6fr)}.pi2+div{min-width:0}.pimp input,.pimp select{width:100%}.piat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.piat.tr{grid-template-columns:90px ' +
+  '130px minmax(0,1fr)}.piat input{text-align:center;font-weight:700}.piq input,.piq ' +
+  'select{border-color:var(--gold);border-width:2px}.pileg{color:var(--gold)}.pigest{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}.pigest ' +
+  'input{width:20px;height:20px;flex:none}.piav,.picf{border-left:4px solid var(--gold)}.picf.ok{border-left-color:var(--ok,#2e7d32)}.picf ' +
+  'ul{margin:6px 0 0;padding-left:20px}.picf p{margin:6px 0 0;font-size:14px}.pirm .chip{font-size:14px;min-height:36px}.pimp ' +
+  'details p{margin:8px 0;white-space:pre-line;font-size:14px}.pimp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.pifim{justify-content:flex-end;gap:8px;position:sticky;bottom:-20px;background:var(--panel);padding:12px ' +
+  '0 20px;margin-bottom:-20px;z-index:2}@media(max-width:600px){.pig{grid-template-columns:minmax(0,1fr)}.pig.c{grid-template-columns:minmax(0,1fr) ' +
+  '76px}.pig.c>:last-child{grid-column:1/-1}.piat{grid-template-columns:repeat(3,minmax(0,1fr))}.piat.tr{grid-template-columns:80px ' +
+  'minmax(0,1fr)}.piat.tr>:last-child{grid-column:1/-1}}';
 /*fim-pdf*/
 
 /* o que o resto do site usa deste módulo (pelo objeto que modulo('importar') devolve) */

@@ -19,10 +19,13 @@ function renderLu() {
   const attrOpts = sel => A.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${AN[a]} (${f.attr[a]})</option>`).join('');
   let h =
     `<h3>Subir para o nível ${c.lvl + 1}</h3>
- <div><label for="lu-ci">Em qual classe?</label><select id="lu-ci" data-lu="ci" data-r>${f.classes.map((x, i) => `<option value="${i}"${lu.ci === i ? ' selected' : ''}${CL[x.c].max && +x.n >= CL[x.c].max ? ' disabled' : ''}>${esc(CL[x.c].n)} (${x.n} → ${+x.n + 1})${CL[x.c].max && +x.n >= CL[x.c].max ? ' · nível máximo' : ''}</option>`).join('')}${livres.length ? `<option value="-1"${novo ? ' selected' : ''}>Nova classe (multiclasse)…</option>` : ''}</select>
- ${novo ? `<select data-lu="nc" data-r style="margin-top:6px" aria-label="Nova classe">${livres.map(k => `<option value="${k}"${k === lu.nc ? ' selected' : ''}>${esc(CL[k].n + (CL[k].prest ? ' (prestígio)' : ''))}</option>`).join('')}</select>${CL[lu.nc] && CL[lu.nc].prest ? `<p class="mute" style="font-size:13px;margin:4px 0 0">Pré-requisitos: ${esc((R.FEAT[lu.nc][0] || [])[2] || '')}</p>` : ''}<p class="mute" style="font-size:13px;margin:4px 0 0">Multiclasse exige 13 no atributo principal das duas classes (regra opcional do mestre).</p>` : ''}</div>
- <section>` +
-    `<label>Pontos de Vida (d${d} ${sg(c.m.con)} CON)</label><div class="seg"><button data-a="luset" data-k="hp" data-v="media" class="${lu.hp === 'media' ? 'on' : ''}">Média: +${Math.max(1, avg + c.m.con)}</button>` +
+ <div><label for="lu-ci">Em qual classe?</label><select id="lu-ci" data-lu="ci" data-r>${f.classes.map((x, i) => `<option value="${i}"${lu.ci === i ? ' selected' : ''}${CL[x.c].max && +x.n >= CL[x.c].max ? ' disabled' : ''}>${esc(CL[x.c].n)} (${x.n} →` + ` ${+x.n + 1})${CL[x.c].max && +x.n >= CL[x.c].max ? ' · nível máximo' : ''}</option>`).join('')}${livres.length ? `<option value="-1"${novo ? ' selected' : ''}>Nova classe (multiclasse)…</option>` : ''}</select>
+` +
+    ` ${novo ? `<select data-lu="nc" data-r style="margin-top:6px" aria-label="Nova classe">${livres.map(k => `<option value="${k}"${k === lu.nc ? ' selected' : ''}>${esc(CL[k].n + (CL[k].prest ? ' (prestígio)' : ''))}</option>`).join('')}</select>${CL[lu.nc] && CL[lu.nc].prest ? `<p class="mute" style="font-size:13px;margin:4px 0 0">Pré-requisitos: ${esc((R.FEAT[lu.nc][0] || [])[2] || '')}</p>` : ''}<p` + ` class="mute" style="font-size:13px;margin:4px 0 0">Multiclasse exige 13 no atributo principal das duas classes (regra opcional do mestre).</p>` : ''}</div>
+` +
+    ` <section>` +
+    (`<label>Pontos de Vida (d${d} ${sg(c.m.con)} CON)</label><div class="seg"><button data-a="luset" data-k="hp" data-v="media" class="${lu.hp === 'media' ? 'on' : ''}">Média:` +
+      ` +${Math.max(1, avg + c.m.con)}</button>`) +
     `<button data-a="luset" data-k="hp" data-v="rolar" class="${lu.hp === 'rolar' ? 'on' : ''}">Rolar d${d}</button>` +
     `</div>
  ${lu.hp === 'rolar' ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-a="luroll" data-v="${d}">${lu.roll ? 'Rolar de novo' : 'Rolar'}</button>${lu.roll ? `<span>Resultado <b>${lu.roll}</b> ${sg(c.m.con)} = <b>+${Math.max(1, lu.roll + c.m.con)} PV</b></span>` : ''}</div>` : ''}</section>`;
@@ -30,7 +33,8 @@ function renderLu() {
     h += `<section><label for="lu-sk">Subclasse de ${esc(CL[cls].n)}</label><select id="lu-sk" data-lu="sk" data-r>${subOpts(cls, lu.sk, f)}</select>${lu.sk === 'custom' ? `<input data-lu="subTxt" value="${esc(lu.subTxt)}" placeholder="Nome da subclasse (ex.: Espadachim)" style="margin-top:6px" aria-label="Nome da subclasse">` : ''}${lu.err === 'sub' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha a subclasse.</p>' : ''}</section>`;
   if (asi)
     h +=
-      `<section><label>Aumento no Valor de Atributo</label><div class="seg"><button data-a="luset" data-k="asi" data-v="2" class="${lu.asi === '2' ? 'on' : ''}">+2 em um</button>` +
+      `<section><label>Aumento no Valor de Atributo</label><div class="seg"><button data-a="luset" data-k="asi" data-v="2" class="${lu.asi === '2' ? 'on' : ''}">+2` +
+      ` em um</button>` +
       `<button data-a="luset" data-k="asi" data-v="11" class="${lu.asi === '11' ? 'on' : ''}">+1 em dois</button>` +
       `<button data-a="luset" data-k="asi" data-v="tal" class="${lu.asi === 'tal' ? 'on' : ''}">Talento</button>` +
       `</div>
@@ -139,18 +143,14 @@ function renderPerp() {
   const f = F(),
     prof = new Set([...Object.keys(f.skills).filter(k => f.skills[k] >= 1), ...Object.keys(f.ferr || {}).map(k => 't:' + k)]);
   modal(
-    `<h3>Perícias do novo nível</h3><p class="mute" style="margin-top:0;font-size:14px">Especialização dobra o bônus de proficiência em perícias em que você já é proficiente.</p>${perChipsHTML(
-      perp.gs,
-      perp.sel,
-      prof,
-      'pgp',
-      [
+    `<h3>Perícias do novo nível</h3><p class="mute" style="margin-top:0;font-size:14px">Especialização dobra o bônus de proficiência em perícias` +
+      ` em que você já é proficiente.</p>${perChipsHTML(perp.gs, perp.sel, prof, 'pgp', [
         ...Object.keys(f.skills).filter(k => f.skills[k] >= 2),
         ...Object.keys(f.ferr || {})
           .filter(k => f.ferr[k] >= 2)
           .map(k => 't:' + k)
-      ]
-    )}<div class="row" style="justify-content:flex-end;margin-top:14px">` +
+      ])}<div` +
+      ` class="row" style="justify-content:flex-end;margin-top:14px">` +
       `<button class="btn" data-a="perpok" data-v="0">Depois</button><button class="btn pri" data-a="perpok" data-v="1">Confirmar</button>` +
       `</div>`
   );
@@ -174,9 +174,11 @@ function escSub(i) {
           `</button>`
       )
       .join('')}
- <div class="card">` +
+` +
+      ` <div class="card">` +
       `<b>Outra / homebrew</b><div class="expr" style="margin-top:8px"><input id="subtxt" placeholder="Nome (ex.: Espadachim)" aria-label="Nome da subclasse">` +
-      `<button class="btn" data-a="setsub" data-k="${i}" data-v="custom">Usar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Depois adicione as características dela na aba Características.</p>` +
+      (`<button class="btn" data-a="setsub" data-k="${i}" data-v="custom">Usar</button></div><p class="mute" style="font-size:13px;margin:6px` +
+        ` 0 0">Depois adicione as características dela na aba Características.</p>`) +
       `</div>
  <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
       `</div>`

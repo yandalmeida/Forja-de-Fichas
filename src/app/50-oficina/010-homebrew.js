@@ -317,7 +317,7 @@ const OF_GRP = [
 ];
 const OF_D = {
   sub: ['🎭', 'Crie uma subclasse', 'Escolha a classe e escreva as características de cada nível. Ela aparece nas fichas com o sistema Homebrew.'],
-  tal: ['⭐', 'Crie um talento', 'Defina o que ele dá: atributo, perícia, PV, deslocamento ou só um texto. Serve também para bênçãos do mestre.'],
+  tal: ['⭐', 'Crie um talento', 'Defina o que ele dá: atributo, perícia, PV, deslocamento ou só um texto. Serve também ' + 'para bênçãos do mestre.'],
   esp: ['🧍', 'Crie uma raça ou espécie', 'Tamanho, deslocamento, traços e resistências. Aparece em qualquer ficha, de 2014 ou 2024.'],
   bg: ['📜', 'Crie um antecedente', 'Perícias, ferramentas e atributos para a história do personagem.'],
   mag: ['✨', 'Crie uma magia', 'Círculo, dano, alcance e descrição. Ela rola direto da ficha, como as outras.'],
@@ -417,12 +417,16 @@ function crShareHTML(id) {
     l = crLink(SBuser.id, id),
     dp = (h.deps || []).map(i => HB[i] && HB[i].nome).filter(Boolean);
   return (
-    `<h3>Compartilhar ${esc(h.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link, vê a criação e guarda uma cópia na própria Oficina. A sua continua só sua.${dp.length ? ' Vai junto: ' + esc(dp.join(', ')) + '.' : ''}</p>
- <div class="expr">` +
+    `<h3>Compartilhar ${esc(h.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link,` +
+    ` vê a criação e guarda uma cópia na própria Oficina. A sua continua só sua.${dp.length ? ' Vai junto: ' + esc(dp.join(', ')) + '.' : ''}</p>
+` +
+    ` <div class="expr">` +
     `<input id="cr-l" readonly value="${esc(l)}" aria-label="Link da criação"><button class="btn pri" data-a="crcopia">Copiar link</button>` +
-    `</div>${SES ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SES.nome)}</button>` : ''}
- <p class="mute" style="font-size:13px;margin:10px 0 0">O link mostra sempre a versão mais nova. Quem já guardou uma cópia decide se quer atualizar.</p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:14px">` +
+    (`</div>${SES ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SES.nome)}</button>` : ''}
+` +
+      ` <p class="mute" style="font-size:13px;margin:10px 0 0">O link mostra sempre a versão mais nova. Quem já guardou uma cópia decide se` +
+      ` quer atualizar.</p>
+ <div class="row" style="justify-content:space-between;gap:8px;margin-top:14px">`) +
     `<button class="btn ghost" data-a="crpara" data-id="${esc(id)}" style="color:var(--acc)">Parar de compartilhar</button>` +
     `<button class="btn pri" data-a="fechamodal">Pronto</button></div>`
   );
@@ -502,7 +506,9 @@ async function crAbre(u, i) {
     setTimeout(() => {
       if (!SBuser && CR_P && !$('#loginTela'))
         modal(
-          '<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="fechamodal">Agora não</button><button class="btn pri" data-a="conta">Entrar</button></div>'
+          '<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p><div ' +
+            'class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="fechamodal">Agora ' +
+            'não</button><button class="btn pri" data-a="conta">Entrar</button></div>'
         );
     }, 3000);
     return;
@@ -511,7 +517,8 @@ async function crAbre(u, i) {
   if (u === SBuser.id && HB[i] && !HB[i].deleted) {
     modal(
       crVerHTML({ ...(HB[i].tipo === 'mon' ? MON0() : {}), ...HB[i] }) +
-        '<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" data-a="fechamodal">Fechar</button></div>'
+        ('<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button ' +
+          'class="btn pri" data-a="fechamodal">Fechar</button></div>')
     );
     return;
   }
@@ -527,12 +534,15 @@ async function crAbre(u, i) {
     modal(
       crVerHTML(h) +
         (`<p class="mute" style="margin:14px 0 0">${at ? 'Criação de <b>' + esc(at) + '</b>. ' : ''}<span class="selo s-hb">Homebrew</span>${c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : ''}</p>` +
-          `<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Fechar</button>${c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : ''}<button class="btn${c ? '' : ' pri'}" data-a="crguarda">${c ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button>` +
+          (`<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Fechar</button>${c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : ''}<button` +
+            ` class="btn${c ? '' : ' pri'}" data-a="crguarda">${c ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button>`) +
           `</div>`)
     );
   } catch (e) {
     modal(
-      '<h3>Criação não encontrada</h3><p>O link pode estar errado, ou quem criou parou de compartilhar.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Fechar</button></div>'
+      '<h3>Criação não encontrada</h3><p>O link pode estar errado, ou quem criou parou de ' +
+        'compartilhar.</p><div class="row" style="justify-content:flex-end"><button class="btn ' +
+        'pri" data-a="fechamodal">Fechar</button></div>'
     );
   }
 }
@@ -605,17 +615,21 @@ function ofPastas(tp) {
   return [...S].sort((a, b) => a.localeCompare(b, 'pt'));
 }
 const ofCardHTML = h =>
-  `<div class="card fc" draggable="true" data-ofid="${esc(h.id)}" data-a="${h.tipo === 'mon' ? 'monver' : 'hbedit'}" data-id="${esc(h.id)}" role="button" tabindex="0"${ofTipo === 'mon' || ofTipo === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : ''}>${ofTipo === 'mon' || (ofTipo === 'tok' && okImg(h.img)) ? `<img src="${okImg(h.img) || tkaMon(h, 112) || ''}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">` : ''}<button class="fcmenu ofdel" data-a="ofapagar" data-id="${esc(h.id)}" title="Apagar" aria-label="Apagar ${esc(h.nome || '')}">🗑</button>` +
-  `<button class="fcmenu ofmv" data-a="ofmover" data-id="${esc(h.id)}" title="Mover para uma pasta" aria-label="Mover ${esc(h.nome || '')} para uma pasta">📁</button>${SBuser && remote ? `<button class="fcmenu" data-a="crshare" data-id="${esc(h.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(h.nome || '')}"${h.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>` +
-  `<h3 style="margin-bottom:4px">${esc(h.nome || 'Sem nome')}</h3>${h.compartilhada || (h.origem && h.origem.n) ? `<div class="meta">${[h.compartilhada ? 'Compartilhado' : '', h.origem && h.origem.n ? 'de ' + esc(h.origem.n) : ''].filter(Boolean).join(' · ')}</div>` : ''}<div class="meta">${esc(
-    (() => {
-      try {
-        return hbDesc(h);
-      } catch (e) {
-        return '';
-      }
-    })()
-  )}</div>` +
+  `<div class="card fc" draggable="true" data-ofid="${esc(h.id)}" data-a="${h.tipo === 'mon' ? 'monver' : 'hbedit'}" data-id="${esc(h.id)}"` +
+  ` role="button" tabindex="0"${ofTipo === 'mon' || ofTipo === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : ''}>${ofTipo === 'mon' || (ofTipo === 'tok' && okImg(h.img)) ? `<img src="${okImg(h.img) || tkaMon(h, 112) || ''}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">` : ''}<button` +
+  ` class="fcmenu ofdel" data-a="ofapagar" data-id="${esc(h.id)}" title="Apagar" aria-label="Apagar ${esc(h.nome || '')}">🗑</button>` +
+  (`<button class="fcmenu ofmv" data-a="ofmover" data-id="${esc(h.id)}" title="Mover para uma pasta" aria-label="Mover ${esc(h.nome || '')} para` +
+    ` uma pasta">📁</button>${SBuser && remote ? `<button class="fcmenu" data-a="crshare" data-id="${esc(h.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(h.nome || '')}"${h.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>`) +
+  (`<h3 style="margin-bottom:4px">${esc(h.nome || 'Sem nome')}</h3>${h.compartilhada || (h.origem && h.origem.n) ? `<div class="meta">${[h.compartilhada ? 'Compartilhado' : '', h.origem && h.origem.n ? 'de ' + esc(h.origem.n) : ''].filter(Boolean).join(' · ')}</div>` : ''}<div` +
+    ` class="meta">${esc(
+      (() => {
+        try {
+          return hbDesc(h);
+        } catch (e) {
+          return '';
+        }
+      })()
+    )}</div>`) +
   `</div></div>`;
 function ofConta(l, p) {
   return l.filter(h => h.pasta === p || String(h.pasta || '').startsWith(p + '/')).length;
@@ -627,8 +641,10 @@ function ofPastaHTML(l, p, P, nv) {
     it = l.filter(h => h.pasta === p);
   return (
     `<section class="ofpa${nv ? ' sub' : ''}" data-ofp="${esc(p)}"><header class="ofph" data-ofdrop="${esc(p)}">` +
-    `<button class="ofpt" data-a="ofpto" data-v="${esc(p)}" aria-expanded="${!fe}"><span class="car" aria-hidden="true">${fe ? '▸' : '▾'}</span>📁 <b>${esc(nm)}</b>` +
-    `<i>${ofConta(l, p)}</i>${nv ? '' : '<small class="mute">grupo</small>'}</button><span class="ofpac"><button class="btn sm ghost" data-a="ofpnova" data-v="${esc(p)}" title="Nova pasta dentro de ${esc(nm)}">+ Pasta</button>` +
+    (`<button class="ofpt" data-a="ofpto" data-v="${esc(p)}" aria-expanded="${!fe}"><span class="car" aria-hidden="true">${fe ? '▸' : '▾'}</span>📁` +
+      ` <b>${esc(nm)}</b>`) +
+    (`<i>${ofConta(l, p)}</i>${nv ? '' : '<small class="mute">grupo</small>'}</button><span class="ofpac"><button class="btn sm ghost" data-a="ofpnova"` +
+      ` data-v="${esc(p)}" title="Nova pasta dentro de ${esc(nm)}">+ Pasta</button>`) +
     `<button class="x" data-a="ofpren" data-v="${esc(p)}" title="Renomear" aria-label="Renomear ${esc(nm)}">✎</button>` +
     `<button class="x" data-a="ofpdel" data-v="${esc(p)}" title="Apagar a pasta (as criações voltam para fora)" aria-label="Apagar ${esc(nm)}">🗑</button>` +
     `</span></header>
@@ -704,13 +720,16 @@ function renderOficina() {
     OK_ = OF_GRP.map(([g, ks]) => [g, ks.filter(k => TIPOS[k])]);
   $('#v-oficina').innerHTML =
     `<section class="sum"><div><h1>Oficina</h1><div class="sub">Crie conteúdo próprio e use nas suas fichas e mesas. Tudo fica salvo na sua conta.</div>` +
-    `</div><div class="row"><a class="btn" href="#inicio">← Início</a></div></section>
- <div class="ofg"><nav class="ofn" aria-label="O que criar">${OK_.map(([g, ks]) => `<h4>${g}</h4>${ks.map(k => `<button data-a="oftipo" data-v="${k}" class="${ofTipo === k ? 'on' : ''}"${ofTipo === k ? ' aria-current="page"' : ''}>` + `<span class="ic">${OF_D[k][0]}</span>${TIPOS[k][1]}${qt(k) ? `<i>${qt(k)}</i>` : ''}</button>`).join('')}`).join('')}</nav>
- <div>` +
+    (`</div><div class="row"><a class="btn" href="#inicio">← Início</a></div></section>
+ <div class="ofg"><nav class="ofn" aria-label="O que` +
+      ` criar">${OK_.map(([g, ks]) => `<h4>${g}</h4>${ks.map(k => `<button data-a="oftipo" data-v="${k}" class="${ofTipo === k ? 'on' : ''}"${ofTipo === k ? ' aria-current="page"' : ''}>` + `<span class="ic">${OF_D[k][0]}</span>${TIPOS[k][1]}${qt(k) ? `<i>${qt(k)}</i>` : ''}</button>`).join('')}`).join('')}</nav>
+` +
+      ` <div>`) +
     `<div class="ofs"><label for="of-s">O que você quer criar</label><select id="of-s" data-ofs>${OK_.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}"${ofTipo === k ? ' selected' : ''}>${TIPOS[k][1]}${qt(k) ? ' (' + qt(k) + ')' : ''}</option>`).join('')}</optgroup>`).join('')}</select>` +
-    `</div>
+    (`</div>
  ${l.length || ofPastas(ofTipo).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${cria}<button class="btn" data-a="ofpnova" data-v="">📁 Novo grupo</button></div>` : ''}${ofTipo === 'tok' ? ftokHTML() : ''}
- ${l.length || ofPastas(ofTipo).length ? ofArvoreHTML(l) : `<div class="ofv"><h2>${OF_D[ofTipo][1]}</h2><p>${OF_D[ofTipo][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>`}</div>` +
+` +
+      ` ${l.length || ofPastas(ofTipo).length ? ofArvoreHTML(l) : `<div class="ofv"><h2>${OF_D[ofTipo][1]}</h2><p>${OF_D[ofTipo][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>`}</div>`) +
     `</div><figure class="frase" aria-hidden="true"><blockquote>“Combar, eu gosto de combar.”</blockquote>` +
     `<figcaption>Cp.</figcaption></figure>`;
   fonteVem(FONTES.find(x => x[0] === 'pena'));
@@ -727,8 +746,9 @@ function ftokHTML(semBiblioteca) {
   const L = ftokMeus();
   if (!L.length) return '';
   return (
-    `<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece em qualquer mesa em que você jogar com o personagem. Sem imagem própria, a mesa usa o retrato da ficha.</p>` +
-    `<div class="list">${L.map(f => `<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">${tokPrevHTML(f, 64)}${f.tokImg2 ? tokPrevHTML(f, 40, f.tokImg2) : ''}<div style="min-width:0">` + `<b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(spOf(f).n || '')} · ${f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem'}${(f.tokPv || []).filter(x => x.img).length ? ' · ' + (f.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : ''}${f.tokAnel && f.tokAnel.e && f.tokAnel.e !== 'solido' ? ' · anel ' + esc((ANEL_E.find(x => x[0] === f.tokAnel.e) || ['', ''])[1].toLowerCase()) : ''}</div>` + `<div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div>${ftokTemEstilo(f) ? `<button class="fcmenu ofdel so" data-a="ftokapagar" data-id="${esc(f.id)}" title="Apagar o token" aria-label="Apagar o token de ${esc(f.nome || '')}">🗑</button>` : ''}</div>`).join('')}</div>${semBiblioteca ? '' : '<h3 style="margin:18px 0 8px">Biblioteca de tokens</h3>'}`
+    `<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece` +
+    ` em qualquer mesa em que você jogar com o personagem. Sem imagem própria, a mesa usa o retrato da ficha.</p>` +
+    `<div class="list">${L.map(f => `<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">${tokPrevHTML(f, 64)}${f.tokImg2 ? tokPrevHTML(f, 40, f.tokImg2) : ''}<div` + ` style="min-width:0">` + `<b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(spOf(f).n || '')} · ${f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem'}${(f.tokPv || []).filter(x => x.img).length ? ' · ' + (f.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : ''}${f.tokAnel && f.tokAnel.e && f.tokAnel.e !== 'solido' ? ' · anel ' + esc((ANEL_E.find(x => x[0] === f.tokAnel.e) || ['', ''])[1].toLowerCase()) : ''}</div>` + `<div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div>${ftokTemEstilo(f) ? `<button class="fcmenu ofdel so" data-a="ftokapagar" data-id="${esc(f.id)}" title="Apagar o token" aria-label="Apagar o token de ${esc(f.nome || '')}">🗑</button>` : ''}</div>`).join('')}</div>${semBiblioteca ? '' : '<h3 style="margin:18px 0 8px">Biblioteca de tokens</h3>'}`
   );
 }
 /* o personagem tem algo próprio no token (imagem, anel, estágios de vida, tamanho)? só então dá para apagar */
@@ -750,29 +770,45 @@ function ftokEdHTML(id) {
       `<div class="seg" style="width:auto;flex-wrap:wrap">${L.map(([v, n]) => `<button data-a="ftokan" data-id="${esc(id)}" data-k="${k}" data-v="${v}" class="${(cur || '') === v || (!cur && v === L[0][0]) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   return (
     `<div id="ftokEd"><h3>Token de ${esc(f.nome || 'personagem')}</h3>
- <div class="row" style="gap:18px;align-items:center;justify-content:center;padding:14px;margin-bottom:10px;border-radius:12px;background:repeating-conic-gradient(#d6d3cd 0 25%,#e7e5e0 0 50%) 0 0/24px 24px">${tokPrevHTML(f, 110)}${f.tokImg2 ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImg2)}<small class="mute" style="display:block">2ª forma</small></span>` : ''}${f.tokImgMont ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImgMont)}<small class="mute" style="display:block">montado</small></span>` : ''}${f.tokImgCorcel ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImgCorcel)}<small class="mute" style="display:block">montaria</small></span>` : ''}</div>
- <label>Imagem</label>` +
-    `<div class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${f.tokImg ? 'Trocar imagem' : 'Enviar imagem'}<input type="file" accept="image/*" hidden data-ftok="${esc(id)}">` +
-    `</label><button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}">🧩 Genérico</button>${f.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : ''}<label class="btn sm ghost" style="cursor:pointer">${f.tokImg2 ? 'Trocar 2ª forma' : '+ 2ª forma'}<input type="file" accept="image/*" hidden data-ftok2="${esc(id)}">` +
-    `</label>${f.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : ''}<label class="btn sm ghost" style="cursor:pointer" title="Aparece no mapa, do tamanho da montaria, quando o personagem está montado">${f.tokImgMont ? 'Trocar imagem montado' : '+ imagem montado'}<input type="file" accept="image/*" hidden data-ftokm="${esc(id)}">` +
-    `</label>${f.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgMont">Tirar imagem montado</button>` : ''}<label class="btn sm ghost" style="cursor:pointer" title="Imagem do corcel que aparece no mapa quando você conjura Encontrar Montaria">${f.tokImgCorcel ? 'Trocar imagem da montaria' : '+ imagem da montaria'}<input type="file" accept="image/*" hidden data-ftokc="${esc(id)}">` +
-    `</label>${f.tokImgCorcel ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgCorcel">Tirar imagem da montaria</button>` : ''}</div>
- <label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, a.e)}
- <div class="mini" style="margin-top:8px">` +
-    `<div><label for="ftc-${esc(id)}">Cor principal</label><input id="ftc-${esc(id)}" type="color" data-ftokcor="${esc(id)}" value="${cor}" style="min-height:44px;padding:4px">` +
-    `</div><div><label for="ftc2-${esc(id)}">Segunda cor</label><input id="ftc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${okHex(a.c2, '#f5c542')}" style="min-height:44px;padding:4px"${['duplo', 'grad', 'conico', 'tracejado', 'gira'].includes(a.e) ? '' : ' disabled title="Usada nos estilos Duplo, Degradê, Prisma, Tracejado e Girando"'}>` +
-    `</div></div>
+ <div class="row" style="gap:18px;align-items:center;justify-content:center;padding:14px;margin-bottom:10px;border-radius:12px;background:repeating-conic-gradient(#d6d3cd` +
+    ` 0 25%,#e7e5e0 0 50%) 0 0/24px 24px">${tokPrevHTML(f, 110)}${f.tokImg2 ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImg2)}<small class="mute" style="display:block">2ª forma</small></span>` : ''}${f.tokImgMont ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImgMont)}<small class="mute" style="display:block">montado</small></span>` : ''}${f.tokImgCorcel ? `<span style="text-align:center">${tokPrevHTML(f, 70, f.tokImgCorcel)}<small class="mute" style="display:block">montaria</small></span>` : ''}</div>
+` +
+    ` <label>Imagem</label>` +
+    (`<div class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${f.tokImg ? 'Trocar imagem' : 'Enviar imagem'}<input` +
+      ` type="file" accept="image/*" hidden data-ftok="${esc(id)}">`) +
+    (`</label><button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}">🧩 Genérico</button>${f.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : ''}<label` +
+      ` class="btn sm ghost" style="cursor:pointer">${f.tokImg2 ? 'Trocar 2ª forma' : '+ 2ª forma'}<input type="file" accept="image/*" hidden` +
+      ` data-ftok2="${esc(id)}">`) +
+    (`</label>${f.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : ''}<label` +
+      ` class="btn sm ghost" style="cursor:pointer" title="Aparece no mapa, do tamanho da montaria, quando o personagem está montado">${f.tokImgMont ? 'Trocar imagem montado' : '+ imagem montado'}<input` +
+      ` type="file" accept="image/*" hidden data-ftokm="${esc(id)}">`) +
+    (`</label>${f.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgMont">Tirar imagem montado</button>` : ''}<label` +
+      ` class="btn sm ghost" style="cursor:pointer" title="Imagem do corcel que aparece no mapa quando você conjura Encontrar Montaria">${f.tokImgCorcel ? 'Trocar imagem da montaria' : '+ imagem da montaria'}<input` +
+      ` type="file" accept="image/*" hidden data-ftokc="${esc(id)}">`) +
+    (`</label>${f.tokImgCorcel ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgCorcel">Tirar imagem da montaria</button>` : ''}</div>
+` +
+      ` <label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, a.e)}
+ <div class="mini" style="margin-top:8px">`) +
+    (`<div><label for="ftc-${esc(id)}">Cor principal</label><input id="ftc-${esc(id)}" type="color" data-ftokcor="${esc(id)}" value="${cor}"` +
+      ` style="min-height:44px;padding:4px">`) +
+    (`</div><div><label for="ftc2-${esc(id)}">Segunda cor</label><input id="ftc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${okHex(a.c2, '#f5c542')}"` +
+      ` style="min-height:44px;padding:4px"${['duplo', 'grad', 'conico', 'tracejado', 'gira'].includes(a.e) ? '' : ' disabled title="Usada nos estilos Duplo, Degradê, Prisma, Tracejado e Girando"'}>`) +
+    (`</div></div>
  <label style="margin-top:8px">Espessura</label>${seg('w', ANEL_W, a.w || 'normal')}
  <label style="margin-top:8px">Efeito</label>${seg('g', ANEL_G, a.g)}
- <label style="margin-top:12px">Aparência ao perder vida</label>` +
-    `<p class="mute" style="font-size:13px;margin:0 0 6px">O token troca sozinho na mesa quando os PV chegam na porcentagem escolhida. Dá para ter vários estágios (ex.: ferido em 50%, quase caindo em 20%).</p>
- ${(f.tokPv || []).map((x, k) => `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">${tokPrevHTML(f, 48, x.img || undefined)}<label class="row" style="gap:6px;margin:0;font-size:14px">Com <input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}" value="${+x.pct || 50}" style="width:70px" aria-label="Porcentagem de vida"> % da vida ou menos</label>` + `<span class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar' : 'Imagem'}<input type="file" accept="image/*" hidden data-ftokpv="${esc(id)}|${k}">` + `</label><button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}" data-alvo="pv:${k}">🧩 Genérico</button>` + `<button class="x" data-a="ftokpvrm" data-id="${esc(id)}" data-v="${k}" aria-label="Remover estágio">×</button>` + `</span>${x.img ? '' : '<small style="color:var(--acc);flex-basis:100%">Escolha uma imagem para este estágio valer.</small>'}</div>`).join('')}
- <button class="btn sm" data-a="ftokpvadd" data-id="${esc(id)}">+ Estágio de vida</button>
- <div class="mini" style="margin-top:8px">` +
+` +
+      ` <label style="margin-top:12px">Aparência ao perder vida</label>`) +
+    (`<p class="mute" style="font-size:13px;margin:0 0 6px">O token troca sozinho na mesa quando os PV chegam na porcentagem escolhida. Dá` +
+      ` para ter vários estágios (ex.: ferido em 50%, quase caindo em 20%).</p>
+ ${(f.tokPv || []).map((x, k) => `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">${tokPrevHTML(f, 48, x.img || undefined)}<label` + ` class="row" style="gap:6px;margin:0;font-size:14px">Com <input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}"` + ` value="${+x.pct || 50}" style="width:70px" aria-label="Porcentagem de vida"> % da vida ou menos</label>` + (`<span class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar' : 'Imagem'}<input` + ` type="file" accept="image/*" hidden data-ftokpv="${esc(id)}|${k}">`) + `</label><button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}" data-alvo="pv:${k}">🧩 Genérico</button>` + `<button class="x" data-a="ftokpvrm" data-id="${esc(id)}" data-v="${k}" aria-label="Remover estágio">×</button>` + `</span>${x.img ? '' : '<small style="color:var(--acc);flex-basis:100%">Escolha uma imagem para este estágio valer.</small>'}</div>`).join('')}
+` +
+      ` <button class="btn sm" data-a="ftokpvadd" data-id="${esc(id)}">+ Estágio de vida</button>
+ <div class="mini" style="margin-top:8px">`) +
     `<div class="tamg"><label for="ftt-${esc(id)}">Tamanho no mapa</label>${tamSel(`id="ftt-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Automático (pela espécie) · ' + ({ 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamTok({ ...f, tokTam: 0 })] || 'Médio')], 'fi')}${tamCx(f.tokTam, 'fi')}</div>` +
-    `</div>
+    (`</div>
  <p class="mute" style="font-size:13px;margin:10px 0 0">Tudo salva na hora e aparece nas mesas em que você joga com ${esc(f.nome || 'o personagem')}.</p>
- <div class="row" style="justify-content:flex-end;margin-top:10px">` +
+` +
+      ` <div class="row" style="justify-content:flex-end;margin-top:10px">`) +
     `<button class="btn pri" data-a="fechamodal">Pronto</button></div></div>`
   );
 }
@@ -780,9 +816,11 @@ function ftokNovoHTML() {
   const L = ftokMeus(),
     sem = L.filter(f => !f.tokImg);
   return (
-    `<h3>Novo token</h3>${sem.length ? `<p class="mute" style="font-size:14px;margin:0 0 8px">Seus personagens ainda sem token próprio:</p><div class="grid" style="gap:8px">${sem.map(f => `<button class="btn" data-a="ftoked" data-id="${esc(f.id)}" style="justify-content:flex-start;gap:12px;width:100%;min-height:64px;text-align:left">${tokPrevHTML(f, 44)}<span style="flex:1;min-width:0">` + `<b>${esc(f.nome || 'Sem nome')}</b><small class="mute" style="display:block">${esc(classLine(f))}${f.foto ? ' · usando o retrato' : ''}</small>` + `</span><span style="color:var(--acc);font-weight:700">✨ Estilizar</span></button>`).join('')}</div>` : L.length ? '<p class="mute" style="margin:0 0 8px">Todos os seus personagens já têm token próprio. Para mudar um, toque nele em “Tokens dos meus personagens”.</p>' : ''}
- <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">` +
-    `<button class="btn" data-a="hbnovotok" style="width:100%">🧩 Token para a biblioteca <span class="mute" style="font-weight:500">(monstro, NPC, montaria…)</span>` +
+    `<h3>Novo token</h3>${sem.length ? `<p class="mute" style="font-size:14px;margin:0 0 8px">Seus personagens ainda sem token próprio:</p><div class="grid" style="gap:8px">${sem.map(f => `<button class="btn" data-a="ftoked" data-id="${esc(f.id)}" style="justify-content:flex-start;gap:12px;width:100%;min-height:64px;text-align:left">${tokPrevHTML(f, 44)}<span` + ` style="flex:1;min-width:0">` + `<b>${esc(f.nome || 'Sem nome')}</b><small class="mute" style="display:block">${esc(classLine(f))}${f.foto ? ' · usando o retrato' : ''}</small>` + `</span><span style="color:var(--acc);font-weight:700">✨ Estilizar</span></button>`).join('')}</div>` : L.length ? '<p class="mute" style="margin:0 0 8px">Todos os seus personagens já têm token próprio. ' + 'Para mudar um, toque nele em “Tokens dos meus personagens”.</p>' : ''}
+` +
+    ` <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">` +
+    (`<button class="btn" data-a="hbnovotok" style="width:100%">🧩 Token para a biblioteca <span class="mute" style="font-weight:500">(monstro,` +
+      ` NPC, montaria…)</span>`) +
     `</button></div>
  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Fechar</button>` +
     `</div>`
@@ -793,13 +831,16 @@ function ftokGenHTML(id, alvo) {
   const lib = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'tok' && h.img);
   return (
     `<h3>Escolher um token</h3>${lib.length ? `<b class="mute" style="font-size:13px">MINHA BIBLIOTECA</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${lib.map(h => `<button class="btn ghost" data-a="ftokpick" data-id="${esc(id)}" data-alvo="${alvo}" data-h="${esc(h.id)}" title="${esc(h.nome)}" style="padding:4px;width:64px;height:64px;border-radius:50%">` + `<img src="${okImg(h.img)}" alt="${esc(h.nome)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` + `</button>`).join('')}</div>` : ''}
- ${TKGEN_CATS.filter(c => c !== 'Marcadores' && c !== 'Montarias')
-   .map(
-     c =>
-       `<b class="mute" style="font-size:13px">${esc(c.toUpperCase())}</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${TKGEN.map((x, i) => (x[0] === c ? `<button class="btn ghost" data-a="ftokpick" data-id="${esc(id)}" data-alvo="${alvo}" data-g="${i}" title="${esc(x[1])}" style="padding:4px;width:56px;height:56px;border-radius:50%">` + `<img data-tka="${i}" alt="${esc(x[1])}" style="width:100%;height:100%;border-radius:50%"></button>` : '')).join('')}</div>`
-   )
-   .join('')}
- <div class="row" style="justify-content:flex-end">` + `<button class="btn" data-a="fechamodal">Fechar</button></div>`
+` +
+    ` ${TKGEN_CATS.filter(c => c !== 'Marcadores' && c !== 'Montarias')
+      .map(
+        c =>
+          `<b class="mute" style="font-size:13px">${esc(c.toUpperCase())}</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${TKGEN.map((x, i) => (x[0] === c ? `<button class="btn ghost" data-a="ftokpick" data-id="${esc(id)}" data-alvo="${alvo}" data-g="${i}" title="${esc(x[1])}" style="padding:4px;width:56px;height:56px;border-radius:50%">` + `<img data-tka="${i}" alt="${esc(x[1])}" style="width:100%;height:100%;border-radius:50%"></button>` : '')).join('')}</div>`
+      )
+      .join('')}
+` +
+    ` <div class="row" style="justify-content:flex-end">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 function ftokSet(id, fn) {
@@ -929,9 +970,11 @@ function srdListaHTML(acao) {
   const L = Object.values(srdm()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
   return L.map(
     m =>
-      `<div class="row srdl" data-n="${esc(semAc(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd))}" style="gap:6px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)">` +
+      `<div class="row srdl" data-n="${esc(semAc(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd))}" style="gap:6px;justify-content:space-between;padding:4px` +
+      ` 0;border-bottom:1px solid var(--line)">` +
       `<span style="min-width:0"><b>${esc(m.nome)}</b> <span class="mute" style="font-size:12px">ND ${esc(m.nd)} · ${esc(m.tam)} · ${esc(m.tipoM)}</span>` +
-      `</span><span class="row" style="gap:4px;flex:none"><button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha de ${esc(m.nome)}">Ver</button>${acao === 'tok' ? `<button class="btn sm" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`}</span>` +
+      (`</span><span class="row" style="gap:4px;flex:none"><button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha` +
+        ` de ${esc(m.nome)}">Ver</button>${acao === 'tok' ? `<button class="btn sm" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`}</span>`) +
       `</div>`
   ).join('');
 }
@@ -946,7 +989,8 @@ function srdFiltra(inp, box) {
   const c = inp.parentNode.querySelector('.srdc');
   if (c) c.textContent = n + ' monstro(s)';
 }
-const SRD_CRED = '<p class="mute" style="font-size:11px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>';
+const SRD_CRED =
+  '<p class="mute" style="font-size:11px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards ' + 'of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>';
 const monM = (h, a) => Math.floor(((+(h.at || {})[a] || 10) - 10) / 2);
 function monPV(h) {
   if (String(h.pv).trim() !== '') return +h.pv || 1;
@@ -1011,20 +1055,27 @@ function monEdHTML(h, inp, tog) {
     `</div>`;
   const pb = ndPB(h.nd);
   let x =
-    `<div class="row" style="gap:10px;align-items:center;margin-bottom:4px">${h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : ''}<label class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem do token' : 'Imagem do token (opcional)'}<input type="file" id="hb-img" accept="image/*" hidden>` +
+    `<div class="row" style="gap:10px;align-items:center;margin-bottom:4px">${h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : ''}<label` +
+    ` class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem do token' : 'Imagem do token (opcional)'}<input type="file" id="hb-img"` +
+    ` accept="image/*" hidden>` +
     `</label>${h.img ? '<button class="btn sm ghost" data-a="hbset" data-k="img" data-v="">Tirar imagem</button>' : ''}</div>` +
-    `<div class="mini">${sl('tam', 'Tamanho', MON_TAM)}${(() => {
+    (`<div class="mini">${sl('tam', 'Tamanho', MON_TAM)}${(() => {
       const out = h.tipoOutro || (h.tipoM && !MON_TIPOS.includes(h.tipoM));
       return (
-        `<div><label for="hb-tipoS">Tipo</label><select id="hb-tipoS" data-hbtipo>${MON_TIPOS.map(t => `<option${!out && h.tipoM === t ? ' selected' : ''}>${t}</option>`).join('')}<option value="__outro"${out ? ' selected' : ''}>Outro…</option>` +
+        `<div><label for="hb-tipoS">Tipo</label><select id="hb-tipoS" data-hbtipo>${MON_TIPOS.map(t => `<option${!out && h.tipoM === t ? ' selected' : ''}>${t}</option>`).join('')}<option` +
+        ` value="__outro"${out ? ' selected' : ''}>Outro…</option>` +
         `</select>${out ? `<input data-hb="tipoM" value="${esc(h.tipoM || '')}" placeholder="Digite o tipo" aria-label="Tipo personalizado" style="margin-top:6px">` : ''}</div>`
       );
     })()}${inp('ali', 'Alinhamento', { ph: 'Neutro e mau' })}${sl('nd', 'Nível de desafio', ND_L)}</div>
- <p class="mute" style="font-size:13px;margin:-4px 0 0">ND ${esc(h.nd)}: bônus de proficiência +${pb} · ${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP</p>
- <div class="mini">${inp('ca', 'CA', { n: 1 })}${inp('caN', 'Origem da CA', { ph: 'armadura natural' })}${inp('pvD', 'Dados de vida', { ph: '8d10+16' })}${inp('pv', 'PV fixo (opcional)', { n: 1, ph: String(monPV({ ...h, pv: '' })) })}${inp('desl', 'Deslocamento', { ph: '9 m, voo 18 m' })}${inp('ini', 'Iniciativa (opcional)', { ph: sg(monM(h, 'des')) })}</div>
- <label>Atributos</label>` +
-    `<div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr))">${A.map(a => `<div><label for="hb-at-${a}" style="text-align:center">${AB[a]} <span class="mute">${sg(monM(h, a))}</span>` + `</label><input id="hb-at-${a}" data-hbat="${a}" type="number" inputmode="numeric" value="${esc(h.at[a])}">` + `</div>`).join('')}</div>
- <div>` +
+` +
+      ` <p class="mute" style="font-size:13px;margin:-4px 0 0">ND ${esc(h.nd)}: bônus de proficiência +${pb} · ${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP</p>
+` +
+      ` <div class="mini">${inp('ca', 'CA', { n: 1 })}${inp('caN', 'Origem da CA', { ph: 'armadura natural' })}${inp('pvD', 'Dados de vida', { ph: '8d10+16' })}${inp('pv', 'PV fixo (opcional)', { n: 1, ph: String(monPV({ ...h, pv: '' })) })}${inp('desl', 'Deslocamento', { ph: '9 m, voo 18 m' })}${inp('ini', 'Iniciativa (opcional)', { ph: sg(monM(h, 'des')) })}</div>
+` +
+      ` <label>Atributos</label>`) +
+    (`<div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr))">${A.map(a => `<div><label for="hb-at-${a}" style="text-align:center">${AB[a]} <span class="mute">${sg(monM(h, a))}</span>` + `</label><input id="hb-at-${a}" data-hbat="${a}" type="number" inputmode="numeric" value="${esc(h.at[a])}">` + `</div>`).join('')}</div>
+` +
+      ` <div>`) +
     `<label>Salvaguardas proficientes</label><div class="chips">${A.map(a => tog('svP', a, AN[a] + ' ' + sg(monM(h, a) + ((h.svP || []).includes(a) ? pb : 0)), (h.svP || []).includes(a))).join('')}</div>` +
     `</div>
  <div><label>Perícias <span class="mute" style="font-weight:500">(toque 1× proficiente, 2× especialista, 3× tira)</span>` +
@@ -1037,14 +1088,15 @@ function monEdHTML(h, inp, tog) {
  <div class="mini">${inp('vul', 'Vulnerabilidades', { ph: 'fogo' })}${inp('res', 'Resistências', { ph: 'frio; concussão não mágica' })}${inp('imu', 'Imunidades a dano', { ph: 'veneno' })}${inp('imuC', 'Imunidades a condição', { ph: 'envenenado, amedrontado' })}${inp('sent', 'Sentidos', { ph: 'visão no escuro 18 m' })}${inp('idi', 'Idiomas', { ph: 'Comum, Dracônico' })}</div>`;
   MON_GR.forEach(([g, n, n1]) => {
     x +=
-      `<label style="margin-top:6px">${n}${g === 'le' ? ` <span class="mute" style="font-weight:500">(usos por rodada)</span> <input data-hb="leN" type="number" min="0" max="9" value="${esc(h.leN)}" style="width:64px;display:inline-block;min-height:34px" aria-label="Ações lendárias por rodada">` : ''}</label>` +
+      `<label style="margin-top:6px">${n}${g === 'le' ? ` <span class="mute" style="font-weight:500">(usos por rodada)</span> <input data-hb="leN" type="number" min="0" max="9" value="${esc(h.leN)}"` + ` style="width:64px;display:inline-block;min-height:34px" aria-label="Ações lendárias por rodada">` : ''}</label>` +
       (h[g] || [])
         .map((t, i) => {
           const ata = g !== 'tr';
           return (
             `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
-            `<input data-hbl="${g}.${i}.n" value="${esc(t.n)}" placeholder="Nome (ex.: ${g === 'tr' ? 'Faro Aguçado' : g === 're' ? 'Aparar' : 'Mordida'})" aria-label="Nome">` +
-            `<button class="x" data-a="hbrm" data-k="${g}" data-v="${i}" aria-label="Remover">×</button></div>
+            (`<input data-hbl="${g}.${i}.n" value="${esc(t.n)}" placeholder="Nome (ex.: ${g === 'tr' ? 'Faro Aguçado' : g === 're' ? 'Aparar' : 'Mordida'})"` +
+              ` aria-label="Nome">`) +
+            (`<button class="x" data-a="hbrm" data-k="${g}" data-v="${i}" aria-label="Remover">×</button></div>
   ${
     ata
       ? `<div class="mini"><div><label>Ataque</label><select data-hbl="${g}.${i}.atk">${[
@@ -1067,7 +1119,8 @@ function monEdHTML(h, inp, tog) {
         `</div></div>`
       : ''
   }
-  <textarea data-hbl="${g}.${i}.t" style="min-height:56px" placeholder="O que faz" aria-label="Descrição">${esc(t.t || '')}</textarea>` +
+` +
+              `  <textarea data-hbl="${g}.${i}.t" style="min-height:56px" placeholder="O que faz" aria-label="Descrição">${esc(t.t || '')}</textarea>`) +
             `</div>`
           );
         })
@@ -1075,7 +1128,8 @@ function monEdHTML(h, inp, tog) {
       `<button class="btn sm" data-a="hbadd" data-k="${g}">+ ${n1}</button>`;
   });
   x +=
-    `<p class="mute" style="font-size:13px;margin:0">No dano, <b>mod</b> vira o modificador do atributo escolhido (ex.: 2d6+mod). O ataque automático soma esse modificador e o bônus de proficiência do ND.</p>` +
+    `<p class="mute" style="font-size:13px;margin:0">No dano, <b>mod</b> vira o modificador do atributo escolhido (ex.: 2d6+mod). O ataque` +
+    ` automático soma esse modificador e o bônus de proficiência do ND.</p>` +
     `<div><label for="hb-r">Notas e história</label><textarea id="hb-r" data-hb="r">${esc(h.r || '')}</textarea>` +
     `</div>`;
   return x;
@@ -1087,17 +1141,22 @@ function monHTML(h) {
   const sks = SK.filter(([k]) => (h.skP || []).includes(k) || (h.skE || []).includes(k));
   const pas = 10 + monSk(h, 'perc');
   let x =
-    `<div class="statb">${h.img ? `<img src="${okImg(h.img)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">` : ''}<h2 style="margin:0">${esc(h.nome)}</h2>` +
+    `<div class="statb">${h.img ? `<img src="${okImg(h.img)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">` : ''}<h2` +
+    ` style="margin:0">${esc(h.nome)}</h2>` +
     `<p class="mute" style="margin:2px 0 8px;font-style:italic">${esc([h.tam, h.tipoM].filter(Boolean).join(' '))}${h.ali ? ', ' + esc(h.ali) : ''}</p>` +
-    `<hr>
- <p style="margin:2px 0"><b>CA</b> ${esc(h.ca)}${h.caN ? ' (' + esc(h.caN) + ')' : ''} &nbsp; <b>Iniciativa</b> <button class="chip" data-a="monrol" data-id="${esc(h.id)}" data-k="ini">${sg(monIni(h))}</button>` +
-    `</p>
+    (`<hr>
+ <p style="margin:2px 0"><b>CA</b> ${esc(h.ca)}${h.caN ? ' (' + esc(h.caN) + ')' : ''} &nbsp; <b>Iniciativa</b> <button class="chip"` +
+      ` data-a="monrol" data-id="${esc(h.id)}" data-k="ini">${sg(monIni(h))}</button>`) +
+    (`</p>
  <p style="margin:2px 0"><b>PV</b> ${monPV(h)}${h.pvD ? ' (' + esc(h.pvD) + ')' : ''}</p>${linha('Deslocamento', h.desl)}<hr>
- <div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">${A.map(a => `<div><b style="font-size:12px">${AB[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', monM(h, a))}${b('sv:' + a, 'Salv.', monSv(h, a))}</div>`).join('')}</div>` +
-    `<hr>
+` +
+      ` <div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">${A.map(a => `<div><b style="font-size:12px">${AB[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', monM(h, a))}${b('sv:' + a, 'Salv.', monSv(h, a))}</div>`).join('')}</div>`) +
+    (`<hr>
  ${sks.length ? `<p style="margin:2px 0"><b>Perícias</b> ${sks.map(([k, n]) => b('sk:' + k, n, monSk(h, k))).join(' ')}</p>` : ''}
- ${linha('Vulnerabilidades', h.vul)}${linha('Resistências', h.res)}${linha('Imunidades', [h.imu, h.imuC].filter(Boolean).join('; '))}
- <p style="margin:2px 0">` +
+` +
+      ` ${linha('Vulnerabilidades', h.vul)}${linha('Resistências', h.res)}${linha('Imunidades', [h.imu, h.imuC].filter(Boolean).join('; '))}
+` +
+      ` <p style="margin:2px 0">`) +
     `<b>Sentidos</b> ${esc([h.sent, 'Percepção passiva ' + pas].filter(Boolean).join(', '))}</p>${linha('Idiomas', h.idi || '—')}
  <p style="margin:2px 0">` +
     `<b>ND</b> ${esc(h.nd)} (${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP; BP +${pb})</p>`;
@@ -1113,7 +1172,7 @@ function monHTML(h) {
         const i = h[g].indexOf(t),
           at = g !== 'tr' ? monAtk(h, t) : null,
           dn = g !== 'tr' ? monDano(h, t) : '';
-        return `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monSelo(h, g, i)}${at != null ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${sg(at)} para acertar</button> ` : ''}${t.cd && t.sv ? `<button class="chip" data-a="monsv" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados no mapa">🛡 ${AN[t.sv]} CD ${esc(t.cd)}</button> ` : ''}${dn ? `<button class="chip" data-a="mondmg" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> ` : ''}${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monMgHTML(h) : ''}</div>`;
+        return `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monSelo(h, g, i)}${at != null ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${sg(at)} para` + ` acertar</button> ` : ''}${t.cd && t.sv ? `<button class="chip" data-a="monsv" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados` + ` no mapa">🛡 ${AN[t.sv]} CD ${esc(t.cd)}</button> ` : ''}${dn ? `<button class="chip" data-a="mondmg" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> ` : ''}${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monMgHTML(h) : ''}</div>`;
       }).join('');
   });
   if (h.r) x += `<h3 style="margin:14px 0 4px">Notas</h3><p style="white-space:pre-wrap;margin:0">${esc(h.r)}</p>`;
@@ -1194,25 +1253,31 @@ function espEditHTML(h, inp, tog) {
       .join('')}</div>` +
     `</div>
  <div class="mini"><div><label for="hb-tam">Tamanho</label><select id="hb-tam" data-hb="tam">${TAMS.map(t => `<option${h.tam === t ? ' selected' : ''}>${t}</option>`).join('')}</select>` +
-    `</div>${num('m', 'Deslocamento (m)')}${num('pv', 'PV extra por nível', '0')}${num('caBase', 'CA natural (base + DES)', '0 = não tem')}</div>
- <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>` +
-    `</label><div class="mini">${MOVN.map(([k, n]) => num(k, n, '0')).join('')}</div>
+    (`</div>${num('m', 'Deslocamento (m)')}${num('pv', 'PV extra por nível', '0')}${num('caBase', 'CA natural (base + DES)', '0 = não tem')}</div>
+` +
+      ` <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>`) +
+    (`</label><div class="mini">${MOVN.map(([k, n]) => num(k, n, '0')).join('')}</div>
  <div class="chips" style="margin:6px 0">${tog('paira', null, '🪶 Pode pairar no ar', h.paira)}</div>
- <label>Sentidos</label>` +
-    `<div class="mini">${num('dv', 'Visão no escuro (m)', '0')}${num('vcega', 'Percepção às cegas (m)', '0')}</div>
+` +
+      ` <label>Sentidos</label>`) +
+    (`<div class="mini">${num('dv', 'Visão no escuro (m)', '0')}${num('vcega', 'Percepção às cegas (m)', '0')}</div>
  <div class="mini">${inp('idi', 'Idiomas (separe por vírgula)', { ph: 'Comum, Élfico' })}${num('idiX', 'Idiomas extras à escolha', '0')}</div>
- <label>Resistências a dano</label>` +
+` +
+      ` <label>Resistências a dano</label>`) +
     `<div class="chips">${DTIPOS.map(t => tog('res', t, t, (h.res || []).includes(t))).join('')}</div>
  <label>Imunidades a dano</label>` +
     `<div class="chips">${DTIPOS.map(t => tog('imu', t, t, (h.imu || []).includes(t))).join('')}</div>
  <div>` +
     `<label for="hb-van">Vantagens fixas <span class="mute" style="font-weight:500">(uma por linha)</span>` +
     `</label><textarea id="hb-van" data-hb="van" style="min-height:60px" placeholder="salvaguardas contra amedrontado">${esc(h.van || '')}</textarea>` +
-    `</div>
+    (`</div>
  <label>Proficiência em perícias</label><div class="chips">${SK.map(([k, n]) => tog('sk', k, n, (h.sk || []).includes(k))).join('')}</div>
- ${h.sis !== '2024' ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` + `</label><div class="mini">${A.map(a => `<div><label for="hb-asi-${a}">${AB[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}" value="${+(h.asi || {})[a] || 0}">` + `</div>`).join('')}</div>` : ''}
- <label>Traços</label>${(h.etr || []).map((t, i) => `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` + `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="etr.${i}.nv" value="${esc(t.nv)}" aria-label="Nível mínimo" placeholder="nv">` + `<input data-hbl="etr.${i}.n" value="${esc(t.n)}" placeholder="Nome do traço" aria-label="Nome"><button class="x" data-a="hbrm" data-k="etr" data-v="${i}" aria-label="Remover">×</button>` + `</div><textarea data-hbl="etr.${i}.t" style="min-height:60px" placeholder="O que ele faz" aria-label="Descrição">${esc(t.t)}</textarea>` + `</div>`).join('')}
- <button class="btn sm" data-a="hbadd" data-k="etr">+ Traço</button>
+` +
+      ` ${h.sis !== '2024' ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` + `</label><div class="mini">${A.map(a => `<div><label for="hb-asi-${a}">${AB[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` + ` value="${+(h.asi || {})[a] || 0}">` + `</div>`).join('')}</div>` : ''}
+` +
+      ` <label>Traços</label>${(h.etr || []).map((t, i) => `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` + `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="etr.${i}.nv" value="${esc(t.nv)}" aria-label="Nível mínimo" placeholder="nv">` + (`<input data-hbl="etr.${i}.n" value="${esc(t.n)}" placeholder="Nome do traço" aria-label="Nome"><button class="x" data-a="hbrm" data-k="etr"` + ` data-v="${i}" aria-label="Remover">×</button>`) + `</div><textarea data-hbl="etr.${i}.t" style="min-height:60px" placeholder="O que ele faz" aria-label="Descrição">${esc(t.t)}</textarea>` + `</div>`).join('')}
+` +
+      ` <button class="btn sm" data-a="hbadd" data-k="etr">+ Traço</button>
  <label>Magias da espécie</label>${(h.emag || [])
    .map(
      (t, i) =>
@@ -1231,15 +1296,19 @@ function espEditHTML(h, inp, tog) {
        `</div></div></div>`
    )
    .join('')}
- <datalist id="hb-maglist">${MG.lista
-   .slice(0, 600)
-   .map(x => `<option value="${esc(x.n)}">`)
-   .join('')}</datalist>
- <button class="btn sm" data-a="hbadd" data-k="emag">+ Magia</button>
- <label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem em Combate → Recursos)</span>` +
-    `</label>${rs}<button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>
- <label>Ataques naturais <span class="mute" style="font-weight:500">(garras, mordida, chifres…)</span>` +
-    `</label>${(h.nat || [])
+` +
+      ` <datalist id="hb-maglist">${MG.lista
+        .slice(0, 600)
+        .map(x => `<option value="${esc(x.n)}">`)
+        .join('')}</datalist>
+ <button` +
+      ` class="btn sm" data-a="hbadd" data-k="emag">+ Magia</button>
+ <label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem` +
+      ` em Combate → Recursos)</span>`) +
+    (`</label>${rs}<button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>
+ <label>Ataques naturais <span class="mute" style="font-weight:500">(garras,` +
+      ` mordida, chifres…)</span>`) +
+    (`</label>${(h.nat || [])
       .map(
         (t, i) =>
           `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
@@ -1257,11 +1326,13 @@ function espEditHTML(h, inp, tog) {
           `</div></div></div>`
       )
       .join('')}
- <button class="btn sm" data-a="hbadd" data-k="nat">+ Ataque natural</button>
- <div>` +
+` +
+      ` <button class="btn sm" data-a="hbadd" data-k="nat">+ Ataque natural</button>
+ <div>`) +
     `<label for="hb-r">Descrição (aparência, cultura, lore)</label><textarea id="hb-r" data-hb="r" style="min-height:80px">${esc(h.r || '')}</textarea>` +
-    `</div>
- <p class="mute" style="font-size:13px;margin:0">Depois de salvar, a raça aparece na escolha de espécie da ficha e do assistente de criação. Os traços, sentidos, resistências e recursos entram sozinhos na ficha.</p>`
+    (`</div>
+ <p class="mute" style="font-size:13px;margin:0">Depois de salvar, a raça aparece na escolha de espécie da ficha e do assistente` +
+      ` de criação. Os traços, sentidos, resistências e recursos entram sozinhos na ficha.</p>`)
   );
 }
 function renderHbe() {
@@ -1277,11 +1348,13 @@ function renderHbe() {
   if (h.tipo === 'sub') {
     x +=
       `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opts(classesDnd(), h.classe)}</select>` +
-      `</div>
-  <label>Características</label>${h.feats.map((t, i) => `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` + `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` + `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` + `<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t" style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>` + `</div>`).join('')}
-  <button class="btn sm" data-a="hbadd" data-k="feats">+ Característica</button>
-  <label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem na aba Combate)</span>` +
-      `</label>${h.rs
+      (`</div>
+  <label>Características</label>${h.feats.map((t, i) => `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` + `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` + `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` + (`<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t"` + ` style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>`) + `</div>`).join('')}
+` +
+        `  <button class="btn sm" data-a="hbadd" data-k="feats">+ Característica</button>
+  <label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem` +
+        ` na aba Combate)</span>`) +
+      (`</label>${h.rs
         .map(
           (r, i) =>
             `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
@@ -1301,8 +1374,11 @@ function renderHbe() {
             `</div></div></div>`
         )
         .join('')}
-  <button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>
-  <p class="mute" style="font-size:13px;margin:0">Usos aceitam um número, <b>pb</b> (bônus de proficiência), <b>lvl</b> (nível na classe) ou <b>mod:car</b> (modificador de um atributo: for, des, con, int, sab, car).</p>`;
+` +
+        `  <button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>
+  <p class="mute" style="font-size:13px;margin:0">Usos aceitam` +
+        ` um número, <b>pb</b> (bônus de proficiência), <b>lvl</b> (nível na classe) ou <b>mod:car</b> (modificador de um atributo: for, des,` +
+        ` con, int, sab, car).</p>`);
   } else if (h.tipo === 'esp') {
     x += espEditHTML(h, inp, tog);
   } else if (h.tipo === 'tal') {
@@ -1314,15 +1390,17 @@ function renderHbe() {
   <div><label>Dá +1 em (o jogador escolhe um)</label><div class="chips">${A.map(a => tog('a', a, AN[a], h.a.includes(a))).join('')}</div>` +
       `</div>
   <div><label>Efeitos automáticos</label><div class="chips">${tog('ini', null, 'Soma proficiência na iniciativa', h.ini)}</div>` +
-      `</div>
+      (`</div>
   <div class="mini">${inp('pvn', 'PV extra por nível', { n: 1 })}${inp('desl', 'Deslocamento extra (m)', { n: 1 })}${inp('ca', 'Bônus de CA', { n: 1 })}</div>
-  <div>` +
+` +
+        `  <div>`) +
       `<label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>`;
   } else if (h.tipo === 'mag') {
     x +=
       `<div class="mini"><div><label for="hb-nv">Círculo</label><select id="hb-nv" data-hb="nv">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${+h.nv === n ? ' selected' : ''}>${n ? n + 'º' : 'Truque'}</option>`).join('')}</select>` +
-      `</div>${inp('esc', 'Escola', { ph: 'Evocação' })}${inp('t', 'Tempo', { ph: 'Ação' })}${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}</div>
-  <div>` +
+      (`</div>${inp('esc', 'Escola', { ph: 'Evocação' })}${inp('t', 'Tempo', { ph: 'Ação' })}${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}</div>
+` +
+        `  <div>`) +
       `<label>Classes que têm a magia</label><div class="chips">${Object.entries(classesDnd())
         .filter(([, v]) => v.cast || v.listaMag)
         .map(([k, v]) => tog('cl', k, v.n, h.cl.includes(k)))
@@ -1345,8 +1423,9 @@ function renderHbe() {
       ]
         .map(([k, n]) => `<option value="${k}"${h.kind === k ? ' selected' : ''}>${n}</option>`)
         .join('')}</select>` +
-      `</div>${inp('dado', 'Dados', { ph: '3d8 ou 2d4+mod' })}${inp('tipo2', 'Tipo de dano', { ph: 'fogo' })}${inp('up', 'Por círculo acima', { ph: '1d8' })}</div>
-  <div>` +
+      (`</div>${inp('dado', 'Dados', { ph: '3d8 ou 2d4+mod' })}${inp('tipo2', 'Tipo de dano', { ph: 'fogo' })}${inp('up', 'Por círculo acima', { ph: '1d8' })}</div>
+` +
+        `  <div>`) +
       `<label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>${(() => {
         h.ef = h.ef || {};
         EFT = h.ef;
@@ -1364,16 +1443,18 @@ function renderHbe() {
       ]
         .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${h.sis === k ? 'on' : ''}">${n}</button>`)
         .join('')}</div>` +
-      `</div>
+      (`</div>
   ${
     h.sis !== '2014'
       ? `<div><label>Atributos que ele aumenta no 2024 (${h.a.length}/3)</label><div class="chips">${A.map(a => `<button class="chip ${h.a.includes(a) ? 'on' : ''}" data-a="hbtog" data-k="a" data-v="${a}" ${!h.a.includes(a) && h.a.length >= 3 ? 'disabled' : ''}>${AN[a]}</button>`).join('')}</div>` +
-        `</div>
-  <div><label for="hb-tal">Talento de origem (2024)</label><select id="hb-tal" data-hb="tal"><option value="">— nenhum (o jogador escolhe) —</option>${ori.map(([k, t]) => `<option value="${k}"${h.tal === k ? ' selected' : ''}>${esc(t.n + (t.pk === 'hb' ? ' · Homebrew' : ''))}</option>`).join('')}</select>` +
+        (`</div>
+  <div><label for="hb-tal">Talento de origem (2024)</label><select id="hb-tal" data-hb="tal"><option value="">— nenhum (o jogador` +
+          ` escolhe) —</option>${ori.map(([k, t]) => `<option value="${k}"${h.tal === k ? ' selected' : ''}>${esc(t.n + (t.pk === 'hb' ? ' · Homebrew' : ''))}</option>`).join('')}</select>`) +
         `</div>`
       : ''
   }
-  <div>` +
+` +
+        `  <div>`) +
       `<label>Perícias (${h.sk.length}/2)</label><div class="chips">${ALLSK.map(k => `<button class="chip ${h.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk" data-v="${k}" ${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${SKN[k]}</button>`).join('')}</div>` +
       `</div>
   <div class="mini"><div><label for="hb-fer">Ferramenta</label><select id="hb-fer" data-hb="fer">` +
@@ -1391,19 +1472,25 @@ function renderHbe() {
   } else if (h.tipo === 'tab') {
     x +=
       `<div><label for="hb-linhas">Resultados <span class="mute" style="font-weight:500">(um por linha; "3x Goblins" deixa um resultado 3 vezes mais provável)</span>` +
-      `</label><textarea id="hb-linhas" data-hb="linhas" style="min-height:200px" placeholder="Um mercador perdido&#10;3x Lobos famintos&#10;Uma tempestade repentina">${esc(h.linhas || '')}</textarea>` +
+      (`</label><textarea id="hb-linhas" data-hb="linhas" style="min-height:200px" placeholder="Um mercador perdido&#10;3x Lobos famintos&#10;Uma` +
+        ` tempestade repentina">${esc(h.linhas || '')}</textarea>`) +
       `</div><p class="mute" style="font-size:13px;margin:0">Role pelo botão 📜 Tabelas no mapa da sessão.</p>`;
   } else if (h.tipo === 'tok') {
     x +=
       inp('pasta', 'Pasta (para organizar)', { ph: 'Geral' }) +
-      (`<div class="row" style="gap:10px;align-items:center">${h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : ''}<label class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem' : 'Imagem'}<input type="file" id="hb-img" accept="image/*" hidden>` +
-        `</label>${h.img2 ? `<img src="${okImg(h.img2)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" title="2ª forma">` : ''}</div>
-  <div class="mini">` +
-        `<div class="tamg"><label for="hb-tam">Tamanho</label>${tamSel('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb')}${tamCx(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>
-  <p class="mute" style="font-size:13px;margin:0">Aparece no + Token do mapa em todas as sessões. Para salvar um token direto do mapa, use ⭐ Biblioteca no card dele.</p>`);
+      (`<div class="row" style="gap:10px;align-items:center">${h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : ''}<label` +
+        ` class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem' : 'Imagem'}<input type="file" id="hb-img" accept="image/*" hidden>` +
+        (`</label>${h.img2 ? `<img src="${okImg(h.img2)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" title="2ª forma">` : ''}</div>
+` +
+          `  <div class="mini">`) +
+        (`<div class="tamg"><label for="hb-tam">Tamanho</label>${tamSel('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb')}${tamCx(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>
+` +
+          `  <p class="mute" style="font-size:13px;margin:0">Aparece no + Token do mapa em todas as sessões. Para salvar um token direto do mapa,` +
+          ` use ⭐ Biblioteca no card dele.</p>`));
   }
   x +=
-    `<p id="hberr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:space-between">${HB[h.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>'}<span class="row">` +
+    `<p id="hberr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:space-between">${HB[h.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>'}<span` +
+    ` class="row">` +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="hbsave">Salvar</button>` +
     `</span></div>`;
   const box = $('#modalroot .modal>div');

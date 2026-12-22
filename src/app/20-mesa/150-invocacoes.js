@@ -48,9 +48,9 @@ const INV_MAG = {
     formas: {
       Furioso: { bo: 'Teletransporta-se até 9 m e tem Vantagem no próximo ataque antes do fim do turno.' },
       Alegre: {
-        bo: 'Teletransporta-se até 9 m; uma criatura a até 3 m faz SAB contra a CD das suas magias ou fica Enfeitiçada por 1 minuto ou até sofrer dano.'
+        bo: 'Teletransporta-se até 9 m; uma criatura a até 3 m faz SAB contra a CD das suas magias ' + 'ou fica Enfeitiçada por 1 minuto ou até sofrer dano.'
       },
-      Travesso: { bo: 'Teletransporta-se até 9 m e enche de Escuridão mágica um cubo de 3 m a até 1,5 m dele, até o fim do próximo turno dele.' }
+      Travesso: { bo: 'Teletransporta-se até 9 m e enche de Escuridão mágica um cubo de 3 m a até 1,5 m ' + 'dele, até o fim do próximo turno dele.' }
     },
     ac: [{ n: 'Lâmina Feérica', d: '2d6', k: 3, td: 'Energia' }],
     boN: 'Passo Feérico'
@@ -76,7 +76,7 @@ const INV_MAG = {
         tr: [
           [
             'Passagem Incorpórea',
-            'Atravessa criaturas e objetos como Terreno Difícil; se terminar o turno dentro de um objeto, sai e sofre 1d10 de Energia a cada 1,5 m.'
+            'Atravessa criaturas e objetos como Terreno Difícil; se terminar o turno dentro de ' + 'um objeto, sai e sofre 1d10 de Energia a cada 1,5 m.'
           ]
         ],
         ac: [{ n: 'Toque Mortal', d: '1d8', k: 3, td: 'Necrótico', t: 'O alvo fica Amedrontado até o fim do próximo turno dele.' }]
@@ -85,7 +85,7 @@ const INV_MAG = {
         tr: [
           [
             'Aura Pestilenta',
-            'Quem começa o turno a até 1,5 m dele (exceto você) faz CON contra a CD das suas magias ou fica Envenenado até o início do próximo turno.'
+            'Quem começa o turno a até 1,5 m dele (exceto você) faz CON contra a CD das suas magias ' + 'ou fica Envenenado até o início do próximo turno.'
           ]
         ],
         ac: [{ n: 'Garra Podre', d: '1d6', k: 3, td: 'Cortante', t: 'Se o alvo estiver Envenenado, fica Paralisado até o fim do próximo turno dele.' }]
@@ -161,7 +161,8 @@ const INV_MAG = {
         tr: [
           [
             'Aura Sussurrante',
-            'No início do turno dele, se não estiver Incapacitado, cada criatura a até 1,5 m (exceto você) faz SAB contra a CD das suas magias ou sofre 2d6 psíquico.'
+            'No início do turno dele, se não estiver Incapacitado, cada criatura a até 1,5 m (exceto ' +
+              'você) faz SAB contra a CD das suas magias ou sofre 2d6 psíquico.'
           ]
         ],
         ac: [{ n: 'Pancada Psíquica', d: '1d8', k: 3, td: 'Psíquico' }]
@@ -191,7 +192,8 @@ const INV_MAG = {
         re: [
           [
             'Revide Furioso',
-            'Quando sofre dano de uma criatura, faz uma Pancada contra ela se puder; senão, anda até metade do deslocamento na direção dela sem provocar Ataques de Oportunidade.'
+            'Quando sofre dano de uma criatura, faz uma Pancada contra ela se puder; senão, anda ' +
+              'até metade do deslocamento na direção dela sem provocar Ataques de Oportunidade.'
           ]
         ]
       },
@@ -200,7 +202,9 @@ const INV_MAG = {
         tr: [
           [
             'Letargia Pétrea',
-            'Quando uma criatura que ele vê começa o turno a até 3 m, pode exigir SAB contra a CD das suas magias: se falhar, até o próximo turno dela, sem Ataques de Oportunidade e com metade do deslocamento.'
+            'Quando uma criatura que ele vê começa o turno a até 3 m, pode exigir SAB contra a ' +
+              'CD das suas magias: se falhar, até o próximo turno dela, sem Ataques de Oportunidade ' +
+              'e com metade do deslocamento.'
           ]
         ]
       }
@@ -229,7 +233,8 @@ const INV_MAG = {
         tr: [
           [
             'Estertor',
-            'Ao chegar a 0 PV ou quando a magia acaba, explode: quem estiver a até 3 m faz DES contra a CD das suas magias, 2d10 + nível da magia de fogo (metade se passar).'
+            'Ao chegar a 0 PV ou quando a magia acaba, explode: quem estiver a até 3 m faz DES ' +
+              'contra a CD das suas magias, 2d10 + nível da magia de fogo (metade se passar).'
           ]
         ],
         ac: [{ n: 'Mordida', d: '1d12', k: 3, td: 'Necrótico' }]
@@ -260,7 +265,10 @@ const INV_MAG = {
     idi: 'entende os idiomas que você fala',
     desl: '12 m',
     tr: [
-      ['Grito Pavoroso (1/dia)', 'Cada criatura a até 9 m faz SAB contra a CD das suas magias ou fica Amedrontada por 1 minuto (repete no fim de cada turno).']
+      [
+        'Grito Pavoroso (1/dia)',
+        'Cada criatura a até 9 m faz SAB contra a CD das suas magias ou fica Amedrontada por ' + '1 minuto (repete no fim de cada turno).'
+      ]
     ],
     formas: {
       Fúria: { tr: [['Frenesi de Terror', 'Vantagem nos ataques contra criaturas Amedrontadas.']] },
@@ -346,12 +354,14 @@ function invMon(k, forma, lv, st) {
 function invFormaHTML(k, lv, nome) {
   const D = INV_MAG[k];
   return (
-    `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${lv}º círculo). Ele aparece ao seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p>` +
+    `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${lv}º círculo). Ele aparece` +
+    ` ao seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p>` +
     `<div class="grid" style="display:grid;gap:8px">${Object.keys(D.formas)
       .map(fm => {
         const m = invMon(k, fm, lv, { atk: 0 });
         return (
-          `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="invforma" data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${lv}" data-n="${esc(nome)}">` +
+          `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="invforma"` +
+          ` data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${lv}" data-n="${esc(nome)}">` +
           `<b>${esc(fm)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">${esc(m.ac.map(a => a.n + ' ' + a.dano + ' ' + a.td.toLowerCase()).join(' · '))}</small>` +
           `</button>`
         );

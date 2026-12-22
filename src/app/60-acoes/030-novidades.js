@@ -30,7 +30,10 @@ const novDia = d => {
 async function renderNov() {
   const el = $('#v-novidades'),
     cab =
-      '<section class="sum"><div><h1>Novidades</h1><div class="sub">O que mudou em cada atualização do site. Sua versão: ' + APP_VER + '</div></div></section>',
+      '<section class="sum"><div><h1>Novidades</h1><div class="sub">O que mudou em cada ' +
+      'atualização do site. Sua versão: ' +
+      APP_VER +
+      '</div></div></section>',
     visto = novVisto();
   if (!NOV) {
     el.innerHTML = cab + '<p class="mute">Carregando…</p>';
@@ -42,7 +45,8 @@ async function renderNov() {
       NOV = j;
     } catch (e) {
       if (view === 'novidades')
-        el.innerHTML = cab + '<p>Não foi possível carregar as novidades. Confira sua conexão.</p><button class="btn" data-a="novtenta">Tentar de novo</button>';
+        el.innerHTML =
+          cab + ('<p>Não foi possível carregar as novidades. Confira sua conexão.</p><button class="btn" ' + 'data-a="novtenta">Tentar de novo</button>');
       return;
     }
     if (view !== 'novidades') return;
@@ -57,7 +61,8 @@ async function renderNov() {
         dia = x.data;
         return (
           h +
-          (`<details${i < 3 || nova ? ' open' : ''}><summary><b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}<small class="mute">${esc(x.v)}</small>` +
+          (`<details${i < 3 || nova ? ' open' : ''}><summary><b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}<small` +
+            ` class="mute">${esc(x.v)}</small>` +
             `</summary><div class="corpo">${NOV_T.filter(([k]) => (x[k] || []).length)
               .map(([k, n]) => `<h3>${n}</h3><ul>${x[k].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)
               .join('')}</div>` +
@@ -989,7 +994,8 @@ function fotoAjHTML(f) {
   if (!f.foto || FAJ !== f.id) return '';
   const p = fotoP(f) || { x: 50, y: 50, z: 1 };
   return (
-    `<div class="fotoaj"><div class="fotoajq" id="fotoAj" title="Arraste para mover"><img id="fotoAjI" src="${f.foto}" alt="" draggable="false" style="${fotoEst(f, fotoP(f) || { x: 50, y: 50, z: 1 })}">` +
+    `<div class="fotoaj"><div class="fotoajq" id="fotoAj" title="Arraste para mover"><img id="fotoAjI" src="${f.foto}" alt="" draggable="false"` +
+    ` style="${fotoEst(f, fotoP(f) || { x: 50, y: 50, z: 1 })}">` +
     `</div><div class="grid" style="gap:8px;flex:1;min-width:160px"><label style="margin:0">Zoom <b id="fotoAjN">${(p.z || 1).toFixed(1)}×</b>` +
     `<input type="range" id="fotoAjZ" min="1" max="3" step="0.05" value="${p.z || 1}" style="width:100%"></label>` +
     `<div class="row" style="gap:8px"><button class="btn ghost sm" data-a="fotoajc">Centralizar</button><button class="btn sm" data-a="fotoaj">Pronto</button>` +

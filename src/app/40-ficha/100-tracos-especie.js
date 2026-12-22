@@ -47,7 +47,8 @@ function especieHTML(f, c) {
       t.imu && t.imu.length ? 'Imunidade: ' + t.imu.join(', ') : ''
     ].filter(Boolean);
   return (
-    `<div class="card"><h3>Traços de ${esc(sp.n)} ${sp.pk ? seloHTML(sp.pk) : ''}<a class="btn sm ghost" href="#tomo/especies/${esc(encodeURIComponent(f.especie))}${f.sis === '2014' ? '/2014' : ''}">📚 Estudar</a>` +
+    `<div class="card"><h3>Traços de ${esc(sp.n)} ${sp.pk ? seloHTML(sp.pk) : ''}<a class="btn sm ghost" href="#tomo/especies/${esc(encodeURIComponent(f.especie))}${f.sis === '2014' ? '/2014' : ''}">📚` +
+    ` Estudar</a>` +
     `</h3>${
       t.esc
         ? `<div style="margin-bottom:10px"><label for="espesc">${t.esc.lab}</label><select id="espesc" data-f="espEsc" data-r>` +
@@ -63,9 +64,11 @@ function especieHTML(f, c) {
           fe = feDe(f, kk);
         if (fe.off) return '';
         return (
-          `<div class="ft"><span class="lv">${x[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || x[0])}</b>${ov != null || (f.fe && f.fe[kk]) ? ' <em>· editada</em>' : ''}<p>${esc(ov != null ? ov : x[1])}</p>${/truque|magias\b|conjura/i.test(x[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(x[0]) ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(x[1]) ? 'mago' : ''}" data-tag="${esc(sp.n)}" data-livre="1">✨ Escolher magia da espécie</button>` : ''}</div>` +
-          `<div class="col-x"><button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(x[1])}" data-n="${esc(x[0])}" aria-label="Editar ${esc(x[0])}" title="Editar nome, texto e usos">✎</button>` +
-          `<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || x[0])}" aria-label="Remover ${esc(fe.n || x[0])}" title="Remover da ficha">×</button>` +
+          `<div class="ft"><span class="lv">${x[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || x[0])}</b>${ov != null || (f.fe && f.fe[kk]) ? ' <em>· editada</em>' : ''}<p>${esc(ov != null ? ov : x[1])}</p>${/truque|magias\b|conjura/i.test(x[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(x[0]) ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(x[1]) ? 'mago' : ''}" data-tag="${esc(sp.n)}" data-livre="1">✨ Escolher` + ` magia da espécie</button>` : ''}</div>` +
+          (`<div class="col-x"><button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(x[1])}" data-n="${esc(x[0])}" aria-label="Editar` +
+            ` ${esc(x[0])}" title="Editar nome, texto e usos">✎</button>`) +
+          (`<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || x[0])}" aria-label="Remover ${esc(fe.n || x[0])}" title="Remover` +
+            ` da ficha">×</button>`) +
           `</div></div>`
         );
       })

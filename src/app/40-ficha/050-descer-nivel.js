@@ -103,21 +103,27 @@ function renderLd() {
   const h =
     `<h3>Descer para o nível ${c.lvl - 1}</h3>
  ${f.classes.length > 1 ? `<div><label for="ld-ci">De qual classe?</label><select id="ld-ci" data-ld="ci">${f.classes.map((x, i) => `<option value="${i}"${i === ld.ci ? ' selected' : ''}>${esc(CL[x.c].n)} (${x.n} → ${+x.n - 1 || 'sai'})</option>`).join('')}</select>` + `</div>` : ''}
- <section>` +
-    `<label>O que muda</label><ul class="gain">${li.map(x => `<li>${x}</li>`).join('')}</ul></section>
+` +
+    ` <section>` +
+    (`<label>O que muda</label><ul class="gain">${li.map(x => `<li>${x}</li>`).join('')}</ul></section>
  ${I.tl.length ? `<section><label>Talentos deste nível</label>${I.tl.map(q => `<label class="row ldck"><input type="checkbox" data-ldt="${q.i}"${ld.fica.includes(q.i) ? '' : ' checked'}> <span>Tirar <b>${esc(q.t.n)}</b></span></label>`).join('')}</section>` : ''}
- ${perg ? `<section><label for="ld-as">Este nível dava aumento de atributo. O que você tinha escolhido?</label><select id="ld-as" data-ld="as">` + `<option value="">Não mexer nos atributos</option><option value="2"${ld.as === '2' ? ' selected' : ''}>+2 em um atributo</option>` + `<option value="11"${ld.as === '11' ? ' selected' : ''}>+1 em dois atributos</option></select>${ld.as ? `<div class="mini" style="margin-top:8px"><select data-ld="a1" aria-label="Atributo">${op(ld.a1)}</select>${ld.as === '11' ? `<select data-ld="a2" aria-label="Segundo atributo">${op(ld.a2)}</select>` : ''}</div>` : ''}<p class="mute" style="font-size:13px;margin:6px 0 0">Se foi um talento, remova-o depois na aba Características.</p>` + `</section>` : ''}
- ${
-   mg.length
-     ? `<section><label class="row ldck"><input type="checkbox" data-ld="mag"${ld.mag ? ' checked' : ''}> <span>Tirar ${mg.length === 1 ? 'a magia' : 'as ' + mg.length + ' magias'} de círculo que você não alcança mais <small class="mute">(${esc(
-         mg
-           .slice(0, 6)
-           .map(x => x.nome)
-           .join(', ')
-       )}${mg.length > 6 ? '…' : ''})</small>` + `</span></label></section>`
-     : ''
- }
- <div class="row" style="justify-content:flex-end">` +
+` +
+      ` ${perg ? `<section><label for="ld-as">Este nível dava aumento de atributo. O que você tinha escolhido?</label><select id="ld-as" data-ld="as">` + `<option value="">Não mexer nos atributos</option><option value="2"${ld.as === '2' ? ' selected' : ''}>+2 em um atributo</option>` + (`<option value="11"${ld.as === '11' ? ' selected' : ''}>+1 em dois atributos</option></select>${ld.as ? `<div class="mini" style="margin-top:8px"><select data-ld="a1" aria-label="Atributo">${op(ld.a1)}</select>${ld.as === '11' ? `<select data-ld="a2" aria-label="Segundo atributo">${op(ld.a2)}</select>` : ''}</div>` : ''}<p` + ` class="mute" style="font-size:13px;margin:6px 0 0">Se foi um talento, remova-o depois na aba Características.</p>`) + `</section>` : ''}
+` +
+      ` ${
+        mg.length
+          ? `<section><label class="row ldck"><input type="checkbox" data-ld="mag"${ld.mag ? ' checked' : ''}> <span>Tirar ${mg.length === 1 ? 'a magia' : 'as ' + mg.length + ' magias'} de` +
+            ` círculo que você não alcança mais <small class="mute">(${esc(
+              mg
+                .slice(0, 6)
+                .map(x => x.nome)
+                .join(', ')
+            )}${mg.length > 6 ? '…' : ''})</small>` +
+            `</span></label></section>`
+          : ''
+      }
+` +
+      ` <div class="row" style="justify-content:flex-end">`) +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ldok">Confirmar nível ${c.lvl - 1}</button>` +
     `</div>`;
   const box = $('#modalroot .modal>div.lu');

@@ -72,7 +72,8 @@ function reaEscolhe(tit, txt, O, f, seg = 45) {
         };
       reaEsc = fim;
       reaCx(
-        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>${reaBts(O, f, i => `data-a="revai" data-v="${i}"`)}<button class="btn ghost reanao" data-a="revai" data-v="-1">Não usar</button>` +
+        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>${reaBts(O, f, i => `data-a="revai" data-v="${i}"`)}<button class="btn ghost` +
+          ` reanao" data-a="revai" data-v="-1">Não usar</button>` +
           `</div>`
       );
     };
@@ -236,7 +237,9 @@ function rpMostra() {
     eu = d.t === E.id;
   reaCx(
     `<div id="rpm" data-id="${esc(k)}"><h3>${x.tp === 'ac' ? (eu ? '⚡ Usar a reação?' : '⚡ Impedir o ataque?') : x.tp === 'sv' ? '⚡ Ajudar na salvaguarda?' : cm ? '⚡ Interromper a magia?' : '🤝 Proteger ' + esc(nomeVisto(MP.toks.get(d.t))) + '?'}</h3>` +
-      `<p style="margin:0 0 10px">${cm ? `<b>${esc(nomeVisto(MP.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).` : x.tp === 'ac' ? `<b>${esc(nA)}</b> acertou <b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: <b>${+d.q.t}</b>${d.q.ca != null && (eu || mpPode(MP.toks.get(d.t))) ? ' contra CA <b>' + +d.q.ca + '</b>' : ''}${d.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : ''}. O dano ainda não foi rolado.` : x.tp === 'sv' ? `<b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b> falhou na salvaguarda de ${AN[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${+d.tot}</b> contra CD <b>${+d.cd}</b>.` : `<b>${esc(nomeVisto(MP.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(tipoTx(d.tipo)) : ' de dano'}${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`} <b>${esc(mpInfo(E).nome)}</b> gasta a reação.</p>${reaBts(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao" data-a="rpusa" data-v="-1" data-k="${esc(k)}">${eu ? 'Não usar' : 'Deixar passar'}</button>` +
+      (`<p style="margin:0 0 10px">${cm ? `<b>${esc(nomeVisto(MP.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).` : x.tp === 'ac' ? `<b>${esc(nA)}</b> acertou <b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: <b>${+d.q.t}</b>${d.q.ca != null && (eu || mpPode(MP.toks.get(d.t))) ? ' contra CA <b>' + +d.q.ca + '</b>' : ''}${d.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : ''}.` + ` O dano ainda não foi rolado.` : x.tp === 'sv' ? `<b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b> falhou na salvaguarda de ${AN[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${+d.tot}</b>` + ` contra CD <b>${+d.cd}</b>.` : `<b>${esc(nomeVisto(MP.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(tipoTx(d.tipo)) : ' de dano'}${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`} <b>${esc(mpInfo(E).nome)}</b>` +
+        ` gasta a reação.</p>${reaBts(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao"` +
+        ` data-a="rpusa" data-v="-1" data-k="${esc(k)}">${eu ? 'Não usar' : 'Deixar passar'}</button>`) +
       `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em <b id="rpseg">${seg}</b> s, segue normalmente.</p>` +
       `</div>`
   );
@@ -873,7 +876,7 @@ function monMgHTML(h) {
   if (!t || !mpPode(t)) return '';
   const G = monMagias(h);
   if (!G || !G.L.length) return '';
-  return `<div class="chips" style="margin:6px 0">${G.L.map((x, i) => `<button class="chip" data-a="moncast" data-id="${esc(t.id)}" data-v="${i}"${monMgLivre(t, x) ? '' : ' style="opacity:.5"'} title="${esc(x.ob)}">✦ ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}${x.max ? ' <small>' + (x.max - monMgUso(t, x)) + '/' + x.max + '</small>' : ''}</button>`).join('')}</div>`;
+  return `<div class="chips" style="margin:6px 0">${G.L.map((x, i) => `<button class="chip" data-a="moncast" data-id="${esc(t.id)}" data-v="${i}"${monMgLivre(t, x) ? '' : ' style="opacity:.5"'} title="${esc(x.ob)}">✦` + ` ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}${x.max ? ' <small>' + (x.max - monMgUso(t, x)) + '/' + x.max + '</small>' : ''}</button>`).join('')}</div>`;
 }
 function monCast(tid, i, livre) {
   const t = MP.toks.get(tid),
@@ -1157,7 +1160,8 @@ function mpObjsRender() {
       const st = `fill="${cor}" fill-opacity="${o.id === '_prev' ? 0.28 : 0.22}" stroke="${cor}" stroke-width="${(sel ? 4 : 2.5) / z}"${sel ? ` stroke-dasharray="${8 / z} ${5 / z}"` : ''}`;
       return (
         (G.k === 'c' ? `<circle cx="${G.cx}" cy="${G.cy}" r="${G.r}" ${st}/>` : `<polygon points="${G.pts.map(p => p.join(',')).join(' ')}" ${st}/>`) +
-        `<text x="${G.lx}" y="${G.ly - 6 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="800">${d.z && d.z.n ? esc(d.z.n) + ' · ' : ''}${G.lab}</text>`
+        (`<text x="${G.lx}" y="${G.ly - 6 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` +
+          ` font-family="system-ui,sans-serif" font-weight="800">${d.z && d.z.n ? esc(d.z.n) + ' · ' : ''}${G.lab}</text>`)
       );
     }).join('');
   notasRender();

@@ -342,7 +342,8 @@ const fhBt = f => {
   if (RO && f.id === RO_ID) return '';
   const u = fhUlt(f.id);
   return u
-    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(fhTx(u))}" aria-label="Desfazer: ${esc(fhTx(u))}">↶ <span class="fhtx">${esc(fhTx(u))}</span>` +
+    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(fhTx(u))}" aria-label="Desfazer: ${esc(fhTx(u))}">↶` +
+        ` <span class="fhtx">${esc(fhTx(u))}</span>` +
         `</button>`
     : '';
 };
@@ -551,9 +552,11 @@ function dadosEspera(a, fn) {
    descrições) fica como está, porque as telas já o protegem com esc(). Números, identificadores, cores e
    imagens não podem trazer aspas nem sinais de HTML. O teste injecao.py cobre cada campo */
 const SEG_TIRA = new Set(
-    'id x y x0 y0 x1 y1 r r2 r3 cd dc v w h sv ca ac q cg cgm max min atual temp hp tam alt ex exa insp p u k lv nv ts larg rest iv tema_v esc cel ox oy m int nat secreta oculto'.split(
-      ' '
-    )
+    (
+      'id x y x0 y0 x1 y1 r r2 r3 cd dc v w h sv ca ac q cg cgm max min atual temp hp tam ' +
+      'alt ex exa insp p u k lv nv ts larg rest iv tema_v esc cel ox oy m int nat secreta ' +
+      'oculto'
+    ).split(' ')
   ),
   SEG_SUB = new Set('attr fx pv pts slots res usos grade a b morte moedas hd'.split(' ')),
   SEG_IMG = new Set('img img2 mini foto fundo retrato'.split(' '));
@@ -817,17 +820,20 @@ function loginTela() {
   const novo = lgModo === 'criar';
   el.innerHTML =
     `<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">` +
-    `<path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/>` +
+    (`<path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4` +
+      ` 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/>`) +
     `</svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p>` +
     `</div>
  <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo ? '' : 'on'}">Entrar</button>` +
     `<button data-a="lgmodo" data-v="criar" class="${novo ? 'on' : ''}">Criar conta</button></div>
  <div><label for="cx-e">E-mail</label>` +
     `<input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email">` +
-    `</div>
- <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo ? 'new-password' : 'current-password'}" placeholder="mínimo 6 caracteres">` +
-    `</div>${novo ? '<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" placeholder="Como seus amigos te conhecem"></div>' : ''}
- <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status">` +
+    (`</div>
+ <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo ? 'new-password' : 'current-password'}"` +
+      ` placeholder="mínimo 6 caracteres">`) +
+    (`</div>${novo ? '<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" ' + 'placeholder="Como seus amigos te conhecem"></div>' : ''}
+` +
+      ` <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status">`) +
     `</p>
  <button class="btn pri" data-a="${novo ? 'criarconta' : 'entrarconta'}">${novo ? 'Criar conta e entrar' : 'Entrar'}</button>` +
     `<p class="mute" style="font-size:11px;margin:0;text-align:center">Versão ${APP_VER} · servidor ${esc(((window.NUVEM || {}).url || '').replace(/^https?:\/\//, '').split('.')[0] || '—')}</p>` +
@@ -855,10 +861,12 @@ function contaModal() {
     return;
   }
   modal(
-    `<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas que já estão neste navegador vão para a sua conta.</p>
+    `<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho.` +
+      ` As fichas que já estão neste navegador vão para a sua conta.</p>
  <div>` +
       `<label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">` +
-      `</div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres">` +
+      (`</div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo` +
+        ` 6 caracteres">`) +
       `</div>
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>
  <div class="row" style="margin-top:8px">` +
@@ -906,7 +914,9 @@ async function authSupa(novo) {
     }
     if (!r.data.session) {
       msg.textContent = novo
-        ? 'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no Supabase e tente Entrar.'
+        ? 'Conta criada, mas o Supabase ainda pede confirmação por e-mail (ou esse e-mail já ' +
+          'foi cadastrado antes). Confira a caixa de entrada ou desligue "Confirm email" no ' +
+          'Supabase e tente Entrar.'
         : 'Não foi possível entrar.';
       return;
     }

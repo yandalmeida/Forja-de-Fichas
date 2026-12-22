@@ -719,7 +719,7 @@ Object.assign(act, {
       label: 'Tela para TV',
       total: '↗',
       det: w
-        ? 'Abriu uma janela só com o mapa, como os jogadores veem. Arraste para a TV ou projetor e use F11 para tela cheia.'
+        ? 'Abriu uma janela só com o mapa, como os jogadores veem. Arraste para a TV ou projetor ' + 'e use F11 para tela cheia.'
         : 'O navegador bloqueou a janela. Permita pop-ups para este site e toque de novo.'
     });
   },
@@ -782,7 +782,7 @@ Object.assign(act, {
     if (!x) return;
     if (sesImgSemTit) {
       const st = $('#iv-st');
-      if (st) st.innerHTML = 'Para editar, o mestre precisa rodar o arquivo <b>supabase_imagens_titulo.sql</b> no Supabase e recarregar a página.';
+      if (st) st.innerHTML = 'Para editar, o mestre precisa rodar o arquivo <b>supabase_imagens_titulo.sql</b> ' + 'no Supabase e recarregar a página.';
       return;
     }
     const titulo = $('#iv-t').value.trim().slice(0, 120) || null,
@@ -976,7 +976,8 @@ Object.assign(act, {
       `<h3>${esc(f.nome || 'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(ehCpr(f) ? cpLinha(f) : classLine(f))}</p>` +
         `<div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(f.id)}" style="justify-content:flex-start">📖 Abrir ficha</button>` +
         `<button class="btn" data-a="fcdup" data-id="${esc(f.id)}" style="justify-content:flex-start">⧉ Duplicar</button>` +
-        `<button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button>${ehCpr(f) ? '' : `<button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button>`}<button class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button>` +
+        (`<button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button>${ehCpr(f) ? '' : `<button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button>`}<button` +
+          ` class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button>`) +
         `</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
         `</div>`
     );

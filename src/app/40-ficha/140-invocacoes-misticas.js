@@ -67,17 +67,20 @@ function invHTML(f, c) {
       const e = x.fx || {},
         bad = invPorque({ ...f, inv: f.inv.filter((_, j) => j !== i) }, k.split('#')[0], x, n);
       return (
-        `<div class="wp"><div><b>${esc(x.n)}</b>${x.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(PACKS[x.pk] || x.pk)}</span>` : ''}<small class="mute" style="display:block">${esc(x.r)}</small>${e.mag ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><small style="color:var(--sup)">À vontade:</small>${e.mag.map(n => `<button class="chip" data-a="invmag" data-v="${esc(n)}" data-k="${esc(k)}">✨ ${esc(n)}</button>`).join('')}</div>` : ''}${e.rs ? `<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>` : ''}${e.agon ? `<label class="row" style="gap:6px;margin:6px 0 0;font-size:14px;flex-wrap:wrap">Truque: <select data-agon="${esc(k)}" style="width:auto;min-height:36px">${[...new Set(['Rajada Mística', ...agC])].map(n => `<option${((f.agonE || {})[k] || 'Rajada Mística') === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` + `</label>` : ''}${bad ? `<small style="display:block;color:var(--acc)">Requisito não cumprido: ${esc(bad)}</small>` : ''}</div>` +
+        `<div class="wp"><div><b>${esc(x.n)}</b>${x.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(PACKS[x.pk] || x.pk)}</span>` : ''}<small` +
+        ` class="mute" style="display:block">${esc(x.r)}</small>${e.mag ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><small style="color:var(--sup)">À vontade:</small>${e.mag.map(n => `<button class="chip" data-a="invmag" data-v="${esc(n)}" data-k="${esc(k)}">✨ ${esc(n)}</button>`).join('')}</div>` : ''}${e.rs ? `<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>` : ''}${e.agon ? `<label class="row" style="gap:6px;margin:6px 0 0;font-size:14px;flex-wrap:wrap">Truque: <select data-agon="${esc(k)}" style="width:auto;min-height:36px">${[...new Set(['Rajada Mística', ...agC])].map(n => `<option${((f.agonE || {})[k] || 'Rajada Mística') === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` + `</label>` : ''}${bad ? `<small style="display:block;color:var(--acc)">Requisito não cumprido: ${esc(bad)}</small>` : ''}</div>` +
         `<button class="btn sm" data-a="invdel" data-v="${i}" aria-label="Remover ${esc(x.n)}">✕</button></div>`
       );
     })
     .join('');
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Invocações Místicas <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${f.inv.length}/${max}</span>` +
-    `</h3>${pac}
+    (`</h3>${pac}
  ${max ? '' : '<p class="mute" style="margin:0 0 8px">Você ganha invocações no 2º nível de bruxo.</p>'}${lst || (max ? '<p class="mute" style="margin:0">Nenhuma escolhida ainda.</p>' : '')}
- ${f.inv.length > max ? `<p style="color:var(--acc);font-size:14px;margin:8px 0 0">Você tem mais invocações do que o nível permite (${max}).</p>` : ''}
- ${max ? `<button class="btn sm" style="margin-top:10px" data-a="invpick">+ Invocação</button>` : ''}</div>`
+` +
+      ` ${f.inv.length > max ? `<p style="color:var(--acc);font-size:14px;margin:8px 0 0">Você tem mais invocações do que o nível permite (${max}).</p>` : ''}
+` +
+      ` ${max ? `<button class="btn sm" style="margin-top:10px" data-a="invpick">+ Invocação</button>` : ''}</div>`)
   );
 }
 function invPick() {
@@ -93,7 +96,8 @@ function invPick() {
     .sort((a, b) => !!a[2] - !!b[2] || a[1].n.localeCompare(b[1].n));
   const max = window.INV_N(f.sis, n);
   modal(
-    `<h3>Invocações Místicas</h3><p class="mute" style="margin-top:0;font-size:14px">Bruxo ${n} · ${(f.inv || []).length}/${max} escolhidas. Opções indisponíveis aparecem esmaecidas com o motivo.</p>` +
+    `<h3>Invocações Místicas</h3><p class="mute" style="margin-top:0;font-size:14px">Bruxo ${n} · ${(f.inv || []).length}/${max} escolhidas.` +
+      ` Opções indisponíveis aparecem esmaecidas com o motivo.</p>` +
       `<div class="grid">${all.map(([k, x, why]) => `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center${why ? ';opacity:.55' : ''}">` + `<div><b>${esc(x.n)}</b> <span class="mute" style="font-size:13px">${x.lv > 1 ? x.lv + 'º' : ''}${x.pacto ? ' · ' + PACTOS[x.pacto] : ''}${x.rq ? ' · ' + esc(x.rq) : ''}${x.pk !== 'phb' ? ' · ' + esc(PACKS[x.pk] || x.pk) : ''}${x.rep ? ' · repetível' : ''}</span>` + `<div class="mute" style="font-size:14px">${esc(x.r)}</div>${why ? `<div style="font-size:13px;color:var(--acc)">${esc(why)}</div>` : ''}</div>${why ? '' : `<button class="btn sm pri" data-a="invadd" data-v="${k}">Escolher</button>`}</div>`).join('')}</div>` +
       `<div class="row" style="margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );

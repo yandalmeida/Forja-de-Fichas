@@ -531,7 +531,8 @@ function tmTrilha(L, max, tem) {
       s = l.length - c,
       t = l.map(x => x.n).join(', ');
     return l.length
-      ? `<button data-a="tmnv" data-v="${i + 1}" class="${s && tem ? 'sb' : ''}" style="--q:${Math.min(3, l.filter(x => !asi(x)).length)}" title="${esc(t)}" aria-label="Nível ${i + 1}: ${esc(t)}">${i + 1}</button>`
+      ? `<button data-a="tmnv" data-v="${i + 1}" class="${s && tem ? 'sb' : ''}" style="--q:${Math.min(3, l.filter(x => !asi(x)).length)}" title="${esc(t)}"` +
+          ` aria-label="Nível ${i + 1}: ${esc(t)}">${i + 1}</button>`
       : `<i aria-hidden="true">${i + 1}</i>`;
   }).join('')}</nav>`;
 }
@@ -659,24 +660,29 @@ function tmClasse(e, ed) {
           t:
             'Escolha uma das ' +
             SB.length +
-            ' subclasses desta classe. Elas estão no fim da página, e o seletor lá em cima mostra as características de cada uma junto com as da classe.'
+            (' subclasses desta classe. Elas estão no fim da página, e o seletor lá em cima mostra ' + 'as características de cada uma junto com as da classe.')
         }
       : t
   );
   return {
     fatos,
-    h: `${SB.length ? `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub>` + `<option value="">Só a classe</option>${optsSelo(SB, sk, F)}</select></div>` : ''}${tri}
- ${tb.length ? `<h2>Evolução</h2>${tmTab(cab, tb, 'ev')}` : ''}<h2>Características</h2>${asi.length ? `<p class="mute">Aumento no Valor de Atributo no ${tmLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>` : ''}${L.map(t => tmFt(t.nv, t.n, t.t, t.de)).join('')}
- ${gn.length || nm ? `<h2>Escolhas e magias</h2><div class="tmch">${gn.map(g => `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} <small>${op.filter(x => x.gr === g).length}</small>` + `</a>`).join('')}${nm ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${nm}</small></a>` : ''}</div>` : ''}
- ${SB.length ? `<h2>Subclasses <small>${SB.length}</small></h2><div class="tmsb">${SB.map(([s, v]) => `<a href="${esc(tmUrl('subclasses', k + '.' + s, ed))}"><b>${esc(v.n)}</b><small>${esc(tmLivro(v.pk, ed))}</small></a>`).join('')}</div>` : ''}
- ${
-   !pr && window.EPICO
-     ? `<details class="tmep"><summary>Níveis épicos, do 21º ao 30º ${seloHTML('ep')}</summary>${tmNiveis(k, sk, ed, 30)
-         .filter(t => t.nv > 20)
-         .map(t => tmFt(t.nv, t.n, t.t))
-         .join('')}</details>`
-     : ''
- }`
+    h:
+      `${SB.length ? `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub>` + `<option value="">Só a classe</option>${optsSelo(SB, sk, F)}</select></div>` : ''}${tri}
+` +
+      ` ${tb.length ? `<h2>Evolução</h2>${tmTab(cab, tb, 'ev')}` : ''}<h2>Características</h2>${asi.length ? `<p class="mute">Aumento no Valor de Atributo no ${tmLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>` : ''}${L.map(t => tmFt(t.nv, t.n, t.t, t.de)).join('')}
+` +
+      ` ${gn.length || nm ? `<h2>Escolhas e magias</h2><div class="tmch">${gn.map(g => `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} <small>${op.filter(x => x.gr === g).length}</small>` + `</a>`).join('')}${nm ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${nm}</small></a>` : ''}</div>` : ''}
+` +
+      ` ${SB.length ? `<h2>Subclasses <small>${SB.length}</small></h2><div class="tmsb">${SB.map(([s, v]) => `<a href="${esc(tmUrl('subclasses', k + '.' + s, ed))}"><b>${esc(v.n)}</b><small>${esc(tmLivro(v.pk, ed))}</small></a>`).join('')}</div>` : ''}
+` +
+      ` ${
+        !pr && window.EPICO
+          ? `<details class="tmep"><summary>Níveis épicos, do 21º ao 30º ${seloHTML('ep')}</summary>${tmNiveis(k, sk, ed, 30)
+              .filter(t => t.nv > 20)
+              .map(t => tmFt(t.nv, t.n, t.t))
+              .join('')}</details>`
+          : ''
+      }`
   };
 }
 function tmSub(e, ed) {
@@ -713,8 +719,10 @@ function tmSub(e, ed) {
        )}`
      : ''
  }
- <p class="tmir">` +
-      `<a class="btn sm" href="${esc(tmUrl('classes', c, ed))}" data-a="tmcom" data-c="${esc(c)}" data-v="${esc(k)}">Ver ${esc(CL[c].n)} com esta subclasse, nível a nível</a>` +
+` +
+      ` <p class="tmir">` +
+      (`<a class="btn sm" href="${esc(tmUrl('classes', c, ed))}" data-a="tmcom" data-c="${esc(c)}" data-v="${esc(k)}">Ver ${esc(CL[c].n)} com` +
+        ` esta subclasse, nível a nível</a>`) +
       `</p>`
   };
 }
@@ -897,8 +905,8 @@ function tmEquip(e, ed) {
     if (WPKG[w[0]]) fa.push(['Peso', tmNum(WPKG[w[0]]) + ' kg']);
     if (m && ed === '24') fa.push(['Maestria', tmLk('equipamento', 'maestria-' + m, ed)]);
     const PX = {
-        leve: 'Serve para lutar com duas armas: depois de atacar com uma arma leve, pode atacar com outra usando a ação bônus.',
-        pesada: 'Desajeitada para quem não tem porte: criaturas Pequenas (2014), ou com menos de 13 em FOR ou DES (2024), atacam com desvantagem.',
+        leve: 'Serve para lutar com duas armas: depois de atacar com uma arma leve, pode atacar ' + 'com outra usando a ação bônus.',
+        pesada: 'Desajeitada para quem não tem porte: criaturas Pequenas (2014), ou com menos de 13 ' + 'em FOR ou DES (2024), atacam com desvantagem.',
         duas: 'Precisa das duas mãos para atacar.',
         versatil: 'Pode ser usada com uma ou duas mãos; com duas, o dado de dano aumenta.',
         alcance: 'Alcança 1,5 m a mais.',
@@ -917,7 +925,8 @@ function tmEquip(e, ed) {
     fa.push(['Furtividade', ARM_FURT.includes(e.k) ? 'desvantagem' : 'normal']);
     if (ARMKG[e.k]) fa.push(['Peso', tmNum(ARMKG[e.k]) + ' kg']);
     h =
-      '<div class="tmx"><p>Quem não tem treinamento com esse tipo de armadura fica com desvantagem em tudo o que usa FOR ou DES e não consegue conjurar.</p></div>';
+      '<div class="tmx"><p>Quem não tem treinamento com esse tipo de armadura fica com desvantagem ' +
+      'em tudo o que usa FOR ou DES e não consegue conjurar.</p></div>';
   } else if (e.mp) {
     const W_ = Object.entries(PROFS.MAEST)
       .filter(x => x[1] === e.mp)
@@ -1067,7 +1076,7 @@ function tmListaHTML(c, ed) {
     ord = ['of', 'ua', 'hb'].filter(k => q(k));
   return (
     `<header class="tmcab"><div><h1>${esc(S[1])}</h1><p class="mute">${esc(S[4])}. ${L.length === T.length ? T.length : L.length + ' de ' + T.length} verbete${T.length === 1 ? '' : 's'}.</p>` +
-    `</div></header>
+    (`</div></header>
  <div class="tmfi">${ord.length > 1 ? `<div class="seg" role="group" aria-label="Origem">${[['', 'Tudo'], ...ord.map(k => [k, SELO[k][0]])].map(([k, n]) => `<button data-a="tmsel" data-v="${k}" class="${TM.sel === k ? 'on' : ''}" aria-pressed="${TM.sel === k}">${n}</button>`).join('')}</div>` : ''}${
    cls.length > 1
      ? sel(
@@ -1105,7 +1114,8 @@ function tmListaHTML(c, ed) {
        )
      : ''
  }</div>
- ${L.length ? tmGrupos(L, ed) : '<p class="tmvz">Nenhum verbete com esses filtros. <button class="almln" data-a="tmlimpa">Limpar filtros</button></p>'}`
+` +
+      ` ${L.length ? tmGrupos(L, ed) : '<p class="tmvz">Nenhum verbete com esses filtros. <button class="almln" data-a="tmlimpa">Limpar ' + 'filtros</button></p>'}`)
   );
 }
 function tmVerb(e, ed) {
@@ -1122,13 +1132,16 @@ function tmVerb(e, ed) {
   return (
     `<article class="tmverb" data-tmk="${esc(k)}"><header class="tmcab"><div><p class="tmmg"><a href="#tomo/${e.c}">${esc(S[1])}</a>` +
     `</p><h1>${esc(e.n)}</h1>${e.en && e.c !== 'regras' && e.be !== e.bn ? `<p class="mute tmen">${esc(e.en)}</p>` : ''}<p class="tmor">${e.c === 'criaturas' && !e.pk ? seloHTML('') + ' SRD 5.2.1' : seloHTML(e.pk || (ed === '14' ? 'phb14' : '')) + ' ' + esc(tmLivro(e.pk, ed))}</p>` +
-    `</div>
- <div class="tmac"><button class="btn sm" data-a="tmfav" aria-pressed="${fv}">${fv ? '★ Nos favoritos' : '⭐ Favoritar'}</button>${e.c === 'regras' || e.c === 'divindades' ? '' : `<button class="btn sm" data-a="tmcmp">⇄ Comparar</button>`}<button class="btn sm" data-a="tmlink">🔗 Copiar link</button>` +
-    `</div></header>
+    (`</div>
+ <div class="tmac"><button class="btn sm" data-a="tmfav" aria-pressed="${fv}">${fv ? '★ Nos favoritos' : '⭐ Favoritar'}</button>${e.c === 'regras' || e.c === 'divindades' ? '' : `<button class="btn sm" data-a="tmcmp">⇄ Comparar</button>`}<button` +
+      ` class="btn sm" data-a="tmlink">🔗 Copiar link</button>`) +
+    (`</div></header>
  ${o ? `<p class="tmout">Você está lendo a versão de 20${ed}. <a href="${esc(tmUrl(o.c, o.id, o.ed))}">Ver ${o.n === e.n ? '' : esc(o.n) + ' '}em 20${o.ed}</a></p>` : ''}
- <div class="tmg2${C.fatos.length ? '' : ' so'}">` +
-    `<div class="tmco">${C.h}</div>${C.fatos.length ? `<aside class="tmfa" aria-label="Resumo"><dl>${C.fatos.map(([n, x]) => `<div><dt>${esc(n)}</dt><dd>${x}</dd></div>`).join('')}</dl></aside>` : ''}</div>
- <nav class="tmpn" aria-label="Outros verbetes">${a ? `<a href="${esc(tmUrl(a.c, a.id, ed))}"><small>Anterior</small><b>${esc(a.n)}</b></a>` : '<span></span>'}${p ? `<a class="p" href="${esc(tmUrl(p.c, p.id, ed))}"><small>Próximo</small><b>${esc(p.n)}</b></a>` : ''}</nav>` +
+` +
+      ` <div class="tmg2${C.fatos.length ? '' : ' so'}">`) +
+    (`<div class="tmco">${C.h}</div>${C.fatos.length ? `<aside class="tmfa" aria-label="Resumo"><dl>${C.fatos.map(([n, x]) => `<div><dt>${esc(n)}</dt><dd>${x}</dd></div>`).join('')}</dl></aside>` : ''}</div>
+` +
+      ` <nav class="tmpn" aria-label="Outros verbetes">${a ? `<a href="${esc(tmUrl(a.c, a.id, ed))}"><small>Anterior</small><b>${esc(a.n)}</b></a>` : '<span></span>'}${p ? `<a class="p" href="${esc(tmUrl(p.c, p.id, ed))}"><small>Próximo</small><b>${esc(p.n)}</b></a>` : ''}</nav>`) +
     `</article>`
   );
 }
@@ -1137,11 +1150,12 @@ function tmCompHTML(a, b, ed) {
     ks = [...new Set(X.flatMap(x => x.C.fatos.map(f => f[0])))];
   return (
     `<header class="tmcab"><div><p class="tmmg"><a href="#tomo/${a.c}">${esc(tmS(a.c)[1])}</a></p><h1>Lado a lado</h1>` +
-    `</div></header>${tmTab(
+    (`</div></header>${tmTab(
       ['', ...X.map(x => `<a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a>`)],
       ks.map(k => [`<b>${esc(k)}</b>`, ...X.map(x => (x.C.fatos.find(f => f[0] === k) || [undefined, '—'])[1])]),
       'cp'
-    )}<div class="tmlado">${X.map(x => `<section><h2 class="tmh"><a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a></h2><p class="tmor">${seloHTML(x.e.pk)} ${esc(tmLivro(x.e.pk, x.e.ed))}</p>` + `<div class="tmco">${x.C.h}</div></section>`).join('')}</div>`
+    )}<div` +
+      ` class="tmlado">${X.map(x => `<section><h2 class="tmh"><a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a></h2><p class="tmor">${seloHTML(x.e.pk)} ${esc(tmLivro(x.e.pk, x.e.ed))}</p>` + `<div class="tmco">${x.C.h}</div></section>`).join('')}</div>`)
   );
 }
 const tmAcha = (k, ed) => {
@@ -1164,11 +1178,13 @@ function tmCapa(ed) {
       .slice(0, 6);
   return (
     `<header class="tmcapa"><h1>Tomo das Brasas</h1><p>Tudo o que está na Forja, em ${X.L.length.toLocaleString('pt-BR')} verbetes para ler com calma.</p>` +
-    `</header>
+    (`</header>
  <nav class="tmest" aria-label="Seções">${TM_S.map((s, i) => `<a href="#tomo/${s[0]}" style="--i:${i}" title="${esc(s[4])}"><span class="ic" aria-hidden="true">${s[3]}</span>` + `<b>${esc(s[1])}</b><small>${n(s[0])}</small></a>`).join('')}</nav>
- <div class="tmduo">${dia ? `<section><h2>Página aberta hoje</h2><a class="tmdia" href="${esc(tmUrl(dia.c, dia.id, ed))}"><b>${esc(dia.n)}</b>` + `<small>${esc(tmS(dia.c)[2])} · ${esc(dia.m)}</small><span>${esc(X.prox(dia.r, 260))}</span></a><button class="btn sm" data-a="tmsorte">🎲 Abrir numa página qualquer</button>` + `</section>` : ''}
- <section>` +
-    `<h2>${rec.length ? 'Continue lendo' : 'Como estudar por aqui'}</h2>${rec.length ? `<div class="tmls um">${rec.map(e => tmLinha(e, e.ed, 1)).join('')}</div>` : `<ul class="tmul"><li>Busque por qualquer palavra, em português ou inglês: o nome, a classe ou um trecho do texto.</li>` + `<li>Toque nas palavras sublinhadas para ver a magia ou a regra sem sair da página.</li><li>Numa classe, escolha a subclasse para ver as duas juntas, nível a nível.</li>` + `</ul>`}</section>` +
+` +
+      ` <div class="tmduo">${dia ? `<section><h2>Página aberta hoje</h2><a class="tmdia" href="${esc(tmUrl(dia.c, dia.id, ed))}"><b>${esc(dia.n)}</b>` + (`<small>${esc(tmS(dia.c)[2])} · ${esc(dia.m)}</small><span>${esc(X.prox(dia.r, 260))}</span></a><button class="btn sm" data-a="tmsorte">🎲` + ` Abrir numa página qualquer</button>`) + `</section>` : ''}
+` +
+      ` <section>`) +
+    `<h2>${rec.length ? 'Continue lendo' : 'Como estudar por aqui'}</h2>${rec.length ? `<div class="tmls um">${rec.map(e => tmLinha(e, e.ed, 1)).join('')}</div>` : `<ul class="tmul"><li>Busque por qualquer palavra, em português ou inglês: o nome, a classe ou um trecho do texto.</li>` + (`<li>Toque nas palavras sublinhadas para ver a magia ou a regra sem sair da página.</li><li>Numa classe, escolha a subclasse para ver` + ` as duas juntas, nível a nível.</li>`) + `</ul>`}</section>` +
     `</div>
  ${fav.length ? `<section class="tmg"><h2>Favoritos <small>${fav.length}</small></h2><div class="tmls">${fav.map(e => tmLinha(e, e.ed, 1)).join('')}</div></section>` : ''}`
   );
@@ -1211,7 +1227,8 @@ function renderTomo() {
   else if (c !== 'comparar') TM.c = c;
   el.innerHTML =
     `<div class="tomo"><div class="tmto"><a class="tmvo" href="${c ? '#tomo' : '#inicio'}">‹ ${c ? 'Tomo das Brasas' : 'Início'}</a>` +
-    `<div class="tmbu"><input type="search" id="tmq" value="${esc(TM.q)}" placeholder="${c && c !== 'comparar' ? 'Buscar no Tomo inteiro' : 'Buscar classe, magia, talento, regra…'}" aria-label="Buscar no Tomo" autocomplete="off">` +
+    (`<div class="tmbu"><input type="search" id="tmq" value="${esc(TM.q)}" placeholder="${c && c !== 'comparar' ? 'Buscar no Tomo inteiro' : 'Buscar classe, magia, talento, regra…'}"` +
+      ` aria-label="Buscar no Tomo" autocomplete="off">`) +
     `</div><div class="seg tmed" role="group" aria-label="Edição das regras">${['24', '14'].map(v => `<button data-a="tmed" data-v="${v}" class="${ed === v ? 'on' : ''}" aria-pressed="${ed === v}">20${v}</button>`).join('')}</div>` +
     `</div><div id="tmb" aria-live="off"></div></div>`;
   tmPinta();
@@ -1500,39 +1517,98 @@ Object.assign(act, {
     if (o) o.focus();
   }
 });
-const TM_CSS = `
-.tomo{padding:16px 0 60px}.tomo h1{font-size:clamp(28px,4vw,42px)}.tomo h2{font-size:21px;margin:30px 0 12px}.tomo h2 small,.tmch small{font:600 13px/1 Manrope,sans-serif;color:var(--mute)}.chip.on small{color:inherit}
-.tmto{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;position:sticky;top:0;z-index:5;padding:10px 0;background:color-mix(in srgb,var(--bg) 94%,transparent)}.tmvo{font-weight:700;text-decoration:none;color:inherit;min-height:44px;display:flex;align-items:center;gap:4px;white-space:nowrap}.tmbu input{width:100%;min-height:46px}.tmed{flex-wrap:nowrap}
-.tmcapa{text-align:center;padding:26px 0 22px}.tmcapa h1{font-size:clamp(34px,6vw,62px)}.tmcapa p{margin:10px 0 0;color:var(--mute);font-size:17px}
-.tmest{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;border-bottom:10px solid color-mix(in srgb,var(--gold) 45%,var(--panel2));padding:0 10px}
-.tmest a{--c:var(--acc);height:calc(238px + (mod(var(--i)*5,7))*7px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:8px;padding:14px 4px 12px;text-decoration:none;color:#fff8ec;border-radius:7px 7px 0 0;background:linear-gradient(90deg,rgb(0 0 0/.3),transparent 16% 80%,rgb(0 0 0/.26)),color-mix(in srgb,var(--c) 72%,#1a100c);box-shadow:inset 0 34px 0 -32px rgb(255 235 200/.5),inset 0 -46px 0 -44px rgb(255 235 200/.5);transition:transform .2s}
-.tmest a:nth-child(4n+2){--c:#7a5a22}.tmest a:nth-child(4n+3){--c:#23534d}.tmest a:nth-child(4n){--c:#3d3350}
-.tmest a:hover,.tmest a:focus-visible{transform:translateY(-10px)}.tmest b{writing-mode:vertical-rl;rotate:180deg;font-family:var(--ff);font-size:18px;line-height:1.1;align-self:center;white-space:nowrap}.tmest .ic{font-size:19px}.tmest small{font-size:13px;opacity:.86;font-variant-numeric:tabular-nums}
-.tmduo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:14px}.tmdia{display:grid;gap:6px;text-decoration:none;color:inherit;border-left:4px solid var(--acc);padding:4px 0 4px 18px;margin-bottom:16px}.tmdia b{font:700 25px/1.15 var(--ff)}.tmdia small{color:var(--mute);font-size:14px}.tmdia span{line-height:1.6}.tmul{margin:0;padding-left:20px;line-height:1.6}.tmul li{margin:6px 0}
-.tmcab{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:14px 0 18px}.tmcab p{margin:6px 0 0}.tmcab .tmmg{margin:0 0 4px;font-weight:700}.tmmg a{color:var(--acc)}.tmen{font-style:italic}.tmac{display:flex;gap:8px;flex-wrap:wrap}.tmor{font-size:14px;color:var(--mute)}
-.tmfi{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:8px}.tmfi .seg{flex:0 1 auto}.tmfl{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute);margin:0;flex:1 1 150px;max-width:260px}.tmfl select{min-height:48px;color:var(--ink);width:100%}
-.tmls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}.tmls.um{grid-template-columns:minmax(0,1fr)}.tmg{content-visibility:auto;contain-intrinsic-size:auto 600px}
-.tmli{display:grid;gap:3px;align-content:start;text-decoration:none;color:inherit;padding:12px 0;border-top:1px solid var(--line)}.tmli b{font-size:16.5px;line-height:1.3}.tmli small{color:var(--mute);font-size:13.5px}.tmli span:not(.selo){font-size:14.5px;line-height:1.5}.tmli:hover b,.tmli:focus-visible b,.tmsb a:hover b{color:var(--acc)}.tmrs{margin-top:16px}
-.tmout,.tmav{background:var(--panel2);border-radius:10px;padding:10px 14px;font-size:15px}.tmout a{color:var(--acc);font-weight:700}
-.tmg2{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:44px;align-items:start}.tmg2.so{grid-template-columns:minmax(0,820px)}.tmfa{position:sticky;top:82px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 18px}.tmfa dl{margin:0}.tmfa dl>div{padding:11px 0;border-top:1px solid var(--line)}.tmfa dl>div:first-child{border-top:0}.tmfa dt{font-size:13px;color:var(--mute);font-weight:700}.tmfa dd{margin:2px 0 0;font-size:15px;line-height:1.45}
-.tmco{min-width:0;font-size:16px}.tmco>h2:first-child{margin-top:4px}.tmx{max-width:72ch;line-height:1.65}.tmx p{margin:0 0 10px}.tmx .mdt{font-size:14.5px}.tmx.mdmag{font-size:16.5px;line-height:1.65}.tmgr{font-size:17.5px}.tmfo{font-size:13px}.tmco>p{line-height:1.7}
-.tmft{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 16px;padding:16px 0;border-top:1px solid var(--line);scroll-margin-top:78px}.tmft:has(>.tmnv){grid-template-columns:44px minmax(0,1fr)}.tmft h3{font-size:18px;margin:4px 0 8px;line-height:1.25}.tmft h3 small{font:600 13px/1 Manrope,sans-serif;color:var(--gold)}.tmft .tmx p:last-child{margin:0}
-.tmnv{width:44px;height:32px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);font-weight:800;font-size:15px}.tmft.sb .tmnv{background:color-mix(in srgb,var(--gold) 26%,var(--panel2))}.tmft.lume{animation:tmlume 1.6s ease-out}@keyframes tmlume{from{background:color-mix(in srgb,var(--acc) 22%,transparent)}}
-.tmtr{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:6px 0 10px}.tmtr>*{display:grid;place-items:center;min-height:44px;border-radius:8px;font:700 15px/1 Manrope,sans-serif;border:0;padding:0}.tmtr i{font-style:normal;color:var(--mute);font-weight:500;border:1px dashed var(--line)}.tmtr button{cursor:pointer;color:#fff;background:linear-gradient(0deg,rgb(255 150 40/calc(var(--q)*.2)),transparent 75%),color-mix(in srgb,var(--acc) calc(55% + var(--q)*13%),#2a1712)}.tmtr button.sb{box-shadow:inset 0 -5px 0 var(--gold)}.tmtr button:hover{filter:brightness(1.15)}
-.tmsobre{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.tmsobre label{margin:0;font-weight:700}.tmsobre select{flex:1 1 240px;max-width:420px;min-height:46px}
-.tmtb{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.tmtb table{border-collapse:collapse;width:100%;font-size:14.5px}.tmtb th,.tmtb td{padding:9px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--line);overflow-wrap:normal;word-break:normal;line-height:1.45}.tmtb thead th{border-top:0;font-size:13px;color:var(--mute);vertical-align:bottom}.tmtb.ev td:not(:nth-child(3)),.tmtb.ev th:not(:nth-child(3)){text-align:center;font-variant-numeric:tabular-nums}.tmtb.ev td:nth-child(3){min-width:210px}.tmtb.ev em{font-style:normal;color:var(--gold);font-weight:700}.tmtb.cp td{min-width:120px}
-.tmtb th a,.tmtb td>a{color:inherit}
-.tmch{display:flex;flex-wrap:wrap;gap:8px}.tmch a.chip{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.tmop{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.tmsb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 24px}.tmsb a{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}.tmsb small{color:var(--mute);font-size:13px}
-.tmep{border-top:1px solid var(--line);margin-top:8px}.tmep summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:700}.tmep summary::before{content:'';width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:-45deg}.tmep[open] summary::before{rotate:45deg}.tmep .tmtb{margin-bottom:12px}
+const TM_CSS =
+  `
+.tomo{padding:16px 0 60px}.tomo h1{font-size:clamp(28px,4vw,42px)}.tomo h2{font-size:21px;margin:30px 0 12px}.tomo h2 small,.tmch small{font:600` +
+  ` 13px/1 Manrope,sans-serif;color:var(--mute)}.chip.on small{color:inherit}
+.tmto{display:grid;grid-template-columns:auto minmax(0,1fr)` +
+  ` auto;gap:12px;align-items:center;position:sticky;top:0;z-index:5;padding:10px 0;background:color-mix(in srgb,var(--bg) 94%,transparent)}.tmvo{font-weight:700;text-decoration:none;color:inherit;min-height:44px;display:flex;align-items:center;gap:4px;white-space:nowrap}.tmbu` +
+  ` input{width:100%;min-height:46px}.tmed{flex-wrap:nowrap}
+.tmcapa{text-align:center;padding:26px 0 22px}.tmcapa h1{font-size:clamp(34px,6vw,62px)}.tmcapa` +
+  ` p{margin:10px 0 0;color:var(--mute);font-size:17px}
+.tmest{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;border-bottom:10px` +
+  ` solid color-mix(in srgb,var(--gold) 45%,var(--panel2));padding:0 10px}
+.tmest a{--c:var(--acc);height:calc(238px + (mod(var(--i)*5,7))*7px);display:grid;grid-template-rows:auto` +
+  ` minmax(0,1fr) auto;justify-items:center;gap:8px;padding:14px 4px 12px;text-decoration:none;color:#fff8ec;border-radius:7px 7px 0 0;background:linear-gradient(90deg,rgb(0` +
+  ` 0 0/.3),transparent 16% 80%,rgb(0 0 0/.26)),color-mix(in srgb,var(--c) 72%,#1a100c);box-shadow:inset 0 34px 0 -32px rgb(255 235 200/.5),inset` +
+  ` 0 -46px 0 -44px rgb(255 235 200/.5);transition:transform .2s}
+.tmest a:nth-child(4n+2){--c:#7a5a22}.tmest a:nth-child(4n+3){--c:#23534d}.tmest` +
+  ` a:nth-child(4n){--c:#3d3350}
+.tmest a:hover,.tmest a:focus-visible{transform:translateY(-10px)}.tmest b{writing-mode:vertical-rl;rotate:180deg;font-family:var(--ff);font-size:18px;line-height:1.1;align-self:center;white-space:nowrap}.tmest` +
+  ` .ic{font-size:19px}.tmest small{font-size:13px;opacity:.86;font-variant-numeric:tabular-nums}
+.tmduo{display:grid;grid-template-columns:minmax(0,1fr)` +
+  ` minmax(0,1fr);gap:32px;margin-top:14px}.tmdia{display:grid;gap:6px;text-decoration:none;color:inherit;border-left:4px solid var(--acc);padding:4px` +
+  ` 0 4px 18px;margin-bottom:16px}.tmdia b{font:700 25px/1.15 var(--ff)}.tmdia small{color:var(--mute);font-size:14px}.tmdia span{line-height:1.6}.tmul{margin:0;padding-left:20px;line-height:1.6}.tmul` +
+  ` li{margin:6px 0}
+.tmcab{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:14px 0 18px}.tmcab` +
+  ` p{margin:6px 0 0}.tmcab .tmmg{margin:0 0 4px;font-weight:700}.tmmg a{color:var(--acc)}.tmen{font-style:italic}.tmac{display:flex;gap:8px;flex-wrap:wrap}.tmor{font-size:14px;color:var(--mute)}
+.tmfi{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:8px}.tmfi` +
+  ` .seg{flex:0 1 auto}.tmfl{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute);margin:0;flex:1 1 150px;max-width:260px}.tmfl` +
+  ` select{min-height:48px;color:var(--ink);width:100%}
+.tmls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0` +
+  ` 28px}.tmls.um{grid-template-columns:minmax(0,1fr)}.tmg{content-visibility:auto;contain-intrinsic-size:auto 600px}
+.tmli{display:grid;gap:3px;align-content:start;text-decoration:none;color:inherit;padding:12px` +
+  ` 0;border-top:1px solid var(--line)}.tmli b{font-size:16.5px;line-height:1.3}.tmli small{color:var(--mute);font-size:13.5px}.tmli span:not(.selo){font-size:14.5px;line-height:1.5}.tmli:hover` +
+  ` b,.tmli:focus-visible b,.tmsb a:hover b{color:var(--acc)}.tmrs{margin-top:16px}
+.tmout,.tmav{background:var(--panel2);border-radius:10px;padding:10px` +
+  ` 14px;font-size:15px}.tmout a{color:var(--acc);font-weight:700}
+.tmg2{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:44px;align-items:start}.tmg2.so{grid-template-columns:minmax(0,820px)}.tmfa{position:sticky;top:82px;background:var(--panel);border:1px` +
+  ` solid var(--line);border-radius:var(--r);padding:6px 18px}.tmfa dl{margin:0}.tmfa dl>div{padding:11px 0;border-top:1px solid var(--line)}.tmfa` +
+  ` dl>div:first-child{border-top:0}.tmfa dt{font-size:13px;color:var(--mute);font-weight:700}.tmfa dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+.tmco{min-width:0;font-size:16px}.tmco>h2:first-child{margin-top:4px}.tmx{max-width:72ch;line-height:1.65}.tmx` +
+  ` p{margin:0 0 10px}.tmx .mdt{font-size:14.5px}.tmx.mdmag{font-size:16.5px;line-height:1.65}.tmgr{font-size:17.5px}.tmfo{font-size:13px}.tmco>p{line-height:1.7}
+.tmft{display:grid;grid-template-columns:minmax(0,1fr);gap:2px` +
+  ` 16px;padding:16px 0;border-top:1px solid var(--line);scroll-margin-top:78px}.tmft:has(>.tmnv){grid-template-columns:44px minmax(0,1fr)}.tmft` +
+  ` h3{font-size:18px;margin:4px 0 8px;line-height:1.25}.tmft h3 small{font:600 13px/1 Manrope,sans-serif;color:var(--gold)}.tmft .tmx` +
+  ` p:last-child{margin:0}
+.tmnv{width:44px;height:32px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);font-weight:800;font-size:15px}.tmft.sb` +
+  ` .tmnv{background:color-mix(in srgb,var(--gold) 26%,var(--panel2))}.tmft.lume{animation:tmlume 1.6s ease-out}@keyframes tmlume{from{background:color-mix(in` +
+  ` srgb,var(--acc) 22%,transparent)}}
+.tmtr{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin:6px 0 10px}.tmtr>*{display:grid;place-items:center;min-height:44px;border-radius:8px;font:700` +
+  ` 15px/1 Manrope,sans-serif;border:0;padding:0}.tmtr i{font-style:normal;color:var(--mute);font-weight:500;border:1px dashed var(--line)}.tmtr` +
+  ` button{cursor:pointer;color:#fff;background:linear-gradient(0deg,rgb(255 150 40/calc(var(--q)*.2)),transparent 75%),color-mix(in srgb,var(--acc)` +
+  ` calc(55% + var(--q)*13%),#2a1712)}.tmtr button.sb{box-shadow:inset 0 -5px 0 var(--gold)}.tmtr button:hover{filter:brightness(1.15)}
+.tmsobre{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.tmsobre` +
+  ` label{margin:0;font-weight:700}.tmsobre select{flex:1 1 240px;max-width:420px;min-height:46px}
+.tmtb{overflow-x:auto;border:1px solid` +
+  ` var(--line);border-radius:12px;background:var(--panel)}.tmtb table{border-collapse:collapse;width:100%;font-size:14.5px}.tmtb th,.tmtb` +
+  ` td{padding:9px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--line);overflow-wrap:normal;word-break:normal;line-height:1.45}.tmtb` +
+  ` thead th{border-top:0;font-size:13px;color:var(--mute);vertical-align:bottom}.tmtb.ev td:not(:nth-child(3)),.tmtb.ev th:not(:nth-child(3)){text-align:center;font-variant-numeric:tabular-nums}.tmtb.ev` +
+  ` td:nth-child(3){min-width:210px}.tmtb.ev em{font-style:normal;color:var(--gold);font-weight:700}.tmtb.cp td{min-width:120px}
+.tmtb` +
+  ` th a,.tmtb td>a{color:inherit}
+.tmch{display:flex;flex-wrap:wrap;gap:8px}.tmch a.chip{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.tmop{padding:8px` +
+  ` 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.tmsb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0` +
+  ` 24px}.tmsb a{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}.tmsb small{color:var(--mute);font-size:13px}
+.tmep{border-top:1px` +
+  ` solid var(--line);margin-top:8px}.tmep summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:700}.tmep` +
+  ` summary::before{content:'';width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:-45deg}.tmep[open] summary::before{rotate:45deg}.tmep` +
+  ` .tmtb{margin-bottom:12px}
 .tml{color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:3px}.tml:hover{color:var(--acc)}
-.tmpn{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}.tmpn a{display:grid;gap:2px;text-decoration:none;color:inherit;min-height:48px}.tmpn .p{text-align:right}.tmpn small{color:var(--mute)}.tmpn a:hover b{color:var(--acc)}.tmir{margin:22px 0 0}.tmvz{padding:36px 0;font-size:17px}
-.tmlado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:20px}.tmlado .tmtr{grid-template-columns:repeat(10,minmax(0,1fr))}.tmlado section>.tmh{margin:0;font-size:26px}.tmh a{color:inherit}.tmlado .tmsobre,.tmlado .tmsb,.tmlado .tmep{display:none}
-.tmco .statb>h2:first-child,.tmco .statb>hr:first-of-type{display:none}.tmco .statb{font-size:16px;line-height:1.55}
-#tmpop{position:fixed;z-index:30;width:min(430px,calc(100vw - 24px));max-height:min(440px,70vh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 44px rgb(0 0 0/.34)}.tmph{display:flex;justify-content:space-between;gap:10px}.tmph b{display:block;font:700 19px/1.2 var(--ff)}.tmph small{color:var(--mute)}.tmpc{overflow:auto;line-height:1.55;font-size:15px}.tmpc p{margin:0 0 8px}.tmpc h2{font-size:16px;margin:12px 0 4px}
-@media(max-width:980px){.tmg2{grid-template-columns:minmax(0,1fr);gap:18px}.tmfa{position:static;order:-1}.tmfa dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:0 18px}.tmfa dl>div:first-child{border-top:1px solid var(--line)}.tmfa{padding:0 16px}.tmfa dl{margin-top:-1px}.tmtr{grid-template-columns:repeat(10,minmax(0,1fr))}}
-@media(max-width:700px){.tmto{grid-template-columns:minmax(0,1fr) auto}.tmbu{grid-column:1/-1;grid-row:2}.tmest{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:0;padding:0 2px;border-bottom-width:8px}.tmest a{height:206px}.tmest a:nth-child(-n+6){margin-bottom:8px;box-shadow:inset 0 34px 0 -32px rgb(255 235 200/.5),0 8px 0 color-mix(in srgb,var(--gold) 45%,var(--panel2))}.tmest b{font-size:16.5px}.tmduo,.tmlado{grid-template-columns:minmax(0,1fr)}.tmfl{flex:1 1 130px;max-width:none}.tmfi .seg{flex:1 1 100%}.tmft:has(>.tmnv){grid-template-columns:38px minmax(0,1fr);gap:2px 12px}.tmnv{width:38px}#tmpop{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}.tmac .btn{flex:1 1 auto}.tmac{width:100%}.tmft{scroll-margin-top:130px}}
-@media(prefers-reduced-motion:reduce){.tmest a{transition:none}.tmft.lume{animation:none;outline:2px solid var(--acc)}}
+.tmpn{display:grid;grid-template-columns:1fr` +
+  ` 1fr;gap:16px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}.tmpn a{display:grid;gap:2px;text-decoration:none;color:inherit;min-height:48px}.tmpn` +
+  ` .p{text-align:right}.tmpn small{color:var(--mute)}.tmpn a:hover b{color:var(--acc)}.tmir{margin:22px 0 0}.tmvz{padding:36px 0;font-size:17px}
+.tmlado{display:grid;grid-template-columns:minmax(0,1fr)` +
+  ` minmax(0,1fr);gap:40px;margin-top:20px}.tmlado .tmtr{grid-template-columns:repeat(10,minmax(0,1fr))}.tmlado section>.tmh{margin:0;font-size:26px}.tmh` +
+  ` a{color:inherit}.tmlado .tmsobre,.tmlado .tmsb,.tmlado .tmep{display:none}
+.tmco .statb>h2:first-child,.tmco .statb>hr:first-of-type{display:none}.tmco` +
+  ` .statb{font-size:16px;line-height:1.55}
+#tmpop{position:fixed;z-index:30;width:min(430px,calc(100vw - 24px));max-height:min(440px,70vh);display:grid;grid-template-rows:auto` +
+  ` minmax(0,1fr) auto;gap:10px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px` +
+  ` 44px rgb(0 0 0/.34)}.tmph{display:flex;justify-content:space-between;gap:10px}.tmph b{display:block;font:700 19px/1.2 var(--ff)}.tmph` +
+  ` small{color:var(--mute)}.tmpc{overflow:auto;line-height:1.55;font-size:15px}.tmpc p{margin:0 0 8px}.tmpc h2{font-size:16px;margin:12px` +
+  ` 0 4px}
+@media(max-width:980px){.tmg2{grid-template-columns:minmax(0,1fr);gap:18px}.tmfa{position:static;order:-1}.tmfa dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:0` +
+  ` 18px}.tmfa dl>div:first-child{border-top:1px solid var(--line)}.tmfa{padding:0 16px}.tmfa dl{margin-top:-1px}.tmtr{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:700px){.tmto{grid-template-columns:minmax(0,1fr)` +
+  ` auto}.tmbu{grid-column:1/-1;grid-row:2}.tmest{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:0;padding:0 2px;border-bottom-width:8px}.tmest` +
+  ` a{height:206px}.tmest a:nth-child(-n+6){margin-bottom:8px;box-shadow:inset 0 34px 0 -32px rgb(255 235 200/.5),0 8px 0 color-mix(in` +
+  ` srgb,var(--gold) 45%,var(--panel2))}.tmest b{font-size:16.5px}.tmduo,.tmlado{grid-template-columns:minmax(0,1fr)}.tmfl{flex:1 1 130px;max-width:none}.tmfi` +
+  ` .seg{flex:1 1 100%}.tmft:has(>.tmnv){grid-template-columns:38px minmax(0,1fr);gap:2px 12px}.tmnv{width:38px}#tmpop{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}.tmac` +
+  ` .btn{flex:1 1 auto}.tmac{width:100%}.tmft{scroll-margin-top:130px}}
+@media(prefers-reduced-motion:reduce){.tmest a{transition:none}.tmft.lume{animation:none;outline:2px` +
+  ` solid var(--acc)}}
 `;
 /*fim-tomo*/
 

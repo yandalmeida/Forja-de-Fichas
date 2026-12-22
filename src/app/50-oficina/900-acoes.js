@@ -19,7 +19,8 @@ Object.assign(act, {
     modal(
       monHTML(m) +
         SRD_CRED +
-        (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">${naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : ''}<button class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button>` +
+        (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">${naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : ''}<button` +
+          ` class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button>` +
           `</span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`)
     );
   },
@@ -39,7 +40,8 @@ Object.assign(act, {
     modal(
       `<h3>📖 Monstros do SRD 5.2</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p>` +
         `<input id="of-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD">` +
-        `<span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}</div>${SRD_CRED}<div class="row" style="justify-content:flex-end;margin-top:10px">` +
+        (`<span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}</div>${SRD_CRED}<div` +
+          ` class="row" style="justify-content:flex-end;margin-top:10px">`) +
         `<button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
   },
@@ -277,7 +279,8 @@ Object.assign(act, {
     const P = ofPastas(ofTipo);
     modal(
       `<h3>📁 Mover “${esc(h.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto">` +
-        `<button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora das pastas</button>${P.map(p => `<button class="btn${h.pasta === p ? ' pri' : ''}" style="justify-content:flex-start;padding-left:${12 + 14 * (p.split('/').length - 1)}px" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`).join('')}</div>` +
+        (`<button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora` +
+          ` das pastas</button>${P.map(p => `<button class="btn${h.pasta === p ? ' pri' : ''}" style="justify-content:flex-start;padding-left:${12 + 14 * (p.split('/').length - 1)}px"` + ` data-a="ofmoverok" data-id="${esc(h.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`).join('')}</div>`) +
         `<label for="ofp-n" style="margin-top:6px">Ou crie um grupo novo</label><div class="expr"><input id="ofp-n" maxlength="60" placeholder="Nome do grupo">` +
         `<button class="btn" data-a="ofmovernovo" data-id="${esc(h.id)}">Criar e mover</button></div>`
     );
@@ -329,7 +332,8 @@ Object.assign(act, {
   },
   tkgof() {
     modal(
-      `<h3>🧩 Escolha um token genérico</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Ele vira a base: depois você troca nome, imagem, pasta, tamanho, PV e CA.</p>` +
+      `<h3>🧩 Escolha um token genérico</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Ele vira a base: depois você troca nome,` +
+        ` imagem, pasta, tamanho, PV e CA.</p>` +
         tkGenHTML()
           .replace('<details id="tk-gen" style="margin-bottom:12px">', '<details id="tk-gen" open style="margin-bottom:12px">')
           .replace(/data-a="tkgcria"/g, 'data-a="tkgofusa"')
@@ -353,7 +357,8 @@ Object.assign(act, {
         : 'Fichas que já usam este item podem perder a referência a ele.';
     modal(
       `<h3>🗑 Apagar “${esc(h.nome || 'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
-     <div class="row" style="justify-content:flex-end;gap:8px">` +
+` +
+        `     <div class="row" style="justify-content:flex-end;gap:8px">` +
         `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofapagarok" data-id="${esc(h.id)}">Apagar</button>` +
         `</div>`
     );
@@ -363,7 +368,8 @@ Object.assign(act, {
     const f = fichas[b.dataset.id];
     if (!f) return;
     modal(
-      `<h3>🗑 Apagar o token de ${esc(f.nome || 'personagem')}?</h3><p>A ficha não é apagada. O token perde a imagem própria, o anel, os estágios de vida e o tamanho escolhido, e as mesas voltam a mostrar o retrato da ficha.</p>` +
+      `<h3>🗑 Apagar o token de ${esc(f.nome || 'personagem')}?</h3><p>A ficha não é apagada. O token perde a imagem própria, o anel, os estágios` +
+        ` de vida e o tamanho escolhido, e as mesas voltam a mostrar o retrato da ficha.</p>` +
         `<p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
      <div class="row" style="justify-content:flex-end;gap:8px">` +
         `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ftokapagarok" data-id="${esc(f.id)}">Apagar o token</button>` +

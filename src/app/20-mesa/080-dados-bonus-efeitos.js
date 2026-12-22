@@ -237,7 +237,8 @@ function atkConf(alc, src, go, o = {}) {
   const R_ = alv.map(t => [t, atkAviso(src, t, alc)]).filter(x => x[1]);
   if (!R_.length) return true;
   modal(
-    `<h3>⚠ Confira o alvo</h3>${R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('')}<p class="mute" style="font-size:13px">Nada foi gasto ainda.</p>` +
+    `<h3>⚠ Confira o alvo</h3>${R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('')}<p class="mute"` +
+      ` style="font-size:13px">Nada foi gasto ainda.</p>` +
       `<div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button>` +
       `<button class="btn" data-a="confok">Seguir mesmo assim</button><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
       `</div>`
@@ -333,7 +334,8 @@ function aqrModal(t) {
       `</div><div><label for="aq-d">Dano</label><input id="aq-d" value="${esc(q.d)}" placeholder="Ex.: 1d8+3">` +
       `</div><div><label for="aq-t">Tipo</label><select id="aq-t">${DTIPOS.map(x => `<option${x === q.tp ? ' selected' : ''}>${x}</option>`).join('')}</select>` +
       `</div><div><label for="aq-a">Alcance</label><select id="aq-a"><option value="cac"${q.al === 'cac' ? ' selected' : ''}>Corpo a corpo (1,5 m)</option>` +
-      `<option value="cac3"${q.al === 'cac3' ? ' selected' : ''}>Corpo a corpo (3 m)</option><option value="dist"${q.al === 'dist' ? ' selected' : ''}>À distância</option>` +
+      (`<option value="cac3"${q.al === 'cac3' ? ' selected' : ''}>Corpo a corpo (3 m)</option><option value="dist"${q.al === 'dist' ? ' selected' : ''}>À` +
+        ` distância</option>`) +
       `</select></div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
       `<button class="btn pri" data-a="aqrola" data-v="${esc(t.id)}">Atacar</button></div>`
   );
@@ -797,8 +799,9 @@ function zonaModalHTML(o) {
   const z = o.dados.z || {},
     x = (z.tr || [])[0] || { w: ['ent', 'ini'] };
   return (
-    `<h3>🌀 Efeito da área</h3><div><label for="zn-n">Nome</label><input id="zn-n" maxlength="60" value="${esc(z.n || o.dados.n || '')}" placeholder="Ex.: Lava, gás venenoso">` +
-    `</div>
+    `<h3>🌀 Efeito da área</h3><div><label for="zn-n">Nome</label><input id="zn-n" maxlength="60" value="${esc(z.n || o.dados.n || '')}"` +
+    ` placeholder="Ex.: Lava, gás venenoso">` +
+    (`</div>
  <label style="margin-top:8px">Quando age</label><div class="chips" id="zn-w">${[
    ['ent', 'Ao entrar'],
    ['ini', 'Começo do turno'],
@@ -809,25 +812,32 @@ function zonaModalHTML(o) {
      ([k, n]) => `<button type="button" class="chip${x.w.includes(k) ? ' on' : ''}" data-a="efxc" data-v="${k}" aria-pressed="${x.w.includes(k)}">${n}</button>`
    )
    .join('')}</div>
- <div class="mini" style="margin-top:8px">` +
+` +
+      ` <div class="mini" style="margin-top:8px">`) +
     `<div><label for="zn-s">Salvaguarda</label><select id="zn-s"><option value="">Nenhuma (automático)</option>${A.map(a => `<option value="${a}"${x.sv === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
     `</div><div><label for="zn-c">CD</label><input id="zn-c" type="number" min="1" max="40" inputmode="numeric" value="${esc(x.cd || 13)}">` +
-    `</div><div><label for="zn-r">Dura (rodadas)</label><input id="zn-r" type="number" min="1" max="600" inputmode="numeric" value="${esc(z.rest ?? '')}" placeholder="sem prazo">` +
-    `</div></div>
- <div class="mini" style="margin-top:8px"><div><label for="zn-d">Dano</label><input id="zn-d" value="${esc((x.dano || {}).expr || '')}" placeholder="Ex.: 2d6">` +
+    (`</div><div><label for="zn-r">Dura (rodadas)</label><input id="zn-r" type="number" min="1" max="600" inputmode="numeric" value="${esc(z.rest ?? '')}"` +
+      ` placeholder="sem prazo">`) +
+    (`</div></div>
+ <div class="mini" style="margin-top:8px"><div><label for="zn-d">Dano</label><input id="zn-d" value="${esc((x.dano || {}).expr || '')}"` +
+      ` placeholder="Ex.: 2d6">`) +
     `</div><div><label for="zn-t">Tipo</label><select id="zn-t"><option value="">—</option>${DTIPOS.map(t => `<option${(x.dano || {}).tipo === t ? ' selected' : ''}>${t}</option>`).join('')}</select>` +
-    `</div></div>
- <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" id="zn-m"${!x.dano || x.dano.metade ? ' checked' : ''} style="width:20px;min-height:20px"> Metade do dano se passar</label>` +
-    `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0"><input type="checkbox" id="zn-f"${z.dif ? ' checked' : ''} style="width:20px;min-height:20px"> Terreno difícil</label>
- <label style="margin-top:8px">Condições (enquanto estiver na área)</label>` +
+    (`</div></div>
+ <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" id="zn-m"${!x.dano || x.dano.metade ? ' checked' : ''} style="width:20px;min-height:20px">` +
+      ` Metade do dano se passar</label>`) +
+    (`<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0"><input type="checkbox" id="zn-f"${z.dif ? ' checked' : ''} style="width:20px;min-height:20px">` +
+      ` Terreno difícil</label>
+ <label style="margin-top:8px">Condições (enquanto estiver na área)</label>`) +
     `<div class="chips" id="zn-k">${MP_COND.filter(c => !['morto', 'concentrando'].includes(c[0]))
       .map(
         c =>
           `<button type="button" class="chip${(x.cond || []).includes(c[0]) ? ' on' : ''}" data-a="efxc" data-v="${c[0]}">${c[1]} ${c[2].split(' (')[0]}</button>`
       )
       .join('')}</div>` +
-    `<p class="mute" id="zn-st" style="font-size:13px;margin:8px 0 0">Age só durante o combate, uma vez por turno em cada criatura.</p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">${o.dados.z ? `<button class="btn ghost" data-a="zonarm" data-v="${esc(o.id)}" style="color:var(--acc)">Tirar o efeito</button>` : '<span></span>'}<span class="row" style="gap:8px">` +
+    (`<p class="mute" id="zn-st" style="font-size:13px;margin:8px 0 0">Age só durante o combate, uma vez por turno em cada criatura.</p>
+` +
+      ` <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">${o.dados.z ? `<button class="btn ghost" data-a="zonarm" data-v="${esc(o.id)}" style="color:var(--acc)">Tirar o efeito</button>` : '<span></span>'}<span` +
+      ` class="row" style="gap:8px">`) +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="zonaok" data-v="${esc(o.id)}">Salvar</button>` +
     `</span></div>`
   );
@@ -1124,7 +1134,8 @@ function reacMostra() {
       navigator.vibrate(60);
     } catch (e) {}
   reaCx(
-    `<div id="rcm" data-id="${esc(it.id)}"><h3>⚡ Usar a reação?</h3><p style="margin:0 0 4px"><b>${esc(mpInfo(t).nome)}</b> vai sofrer <b>${it.v}</b>${it.tipo ? ' de dano ' + esc(tipoTx(it.tipo)) : ' de dano'}${it.de ? ' · ' + esc(it.de) : ''}${it.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.</p>${it.q ? `<p class="mute" style="margin:0 0 10px;font-size:13px">Ataque: ${it.q.t}${it.q.n === 20 ? ' (20 natural)' : ''}</p>` : ''}${reaBts(O, fR, k => `data-a="reacusa" data-v="${k}"`)}<button class="btn ghost reanao" data-a="reacusa" data-v="-1">Não usar, sofrer o dano</button>` +
+    `<div id="rcm" data-id="${esc(it.id)}"><h3>⚡ Usar a reação?</h3><p style="margin:0 0 4px"><b>${esc(mpInfo(t).nome)}</b> vai sofrer <b>${it.v}</b>${it.tipo ? ' de dano ' + esc(tipoTx(it.tipo)) : ' de dano'}${it.de ? ' · ' + esc(it.de) : ''}${it.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.</p>${it.q ? `<p class="mute" style="margin:0 0 10px;font-size:13px">Ataque: ${it.q.t}${it.q.n === 20 ? ' (20 natural)' : ''}</p>` : ''}${reaBts(O, fR, k => `data-a="reacusa" data-v="${k}"`)}<button` +
+      ` class="btn ghost reanao" data-a="reacusa" data-v="-1">Não usar, sofrer o dano</button>` +
       `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em 1 minuto, o dano entra normalmente.</p>` +
       `</div>`
   );
