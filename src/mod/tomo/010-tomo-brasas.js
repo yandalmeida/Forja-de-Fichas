@@ -320,7 +320,7 @@ function indiceDoTomo(ed) {
       pk: h.tipo === 'mon' ? 'hb' : '',
       en: h.en || '',
       gr: 'ND ' + h.nd,
-      go: ND_L.indexOf(String(h.nd)),
+      go: NIVEIS_DE_DESAFIO.indexOf(String(h.nd)),
       m: [h.tipoM, h.tam, 'CA ' + h.ca, 'PV ' + h.pv].filter(Boolean).join(' · '),
       r: [...(h.tr || []), ...(h.ac || [])]
         .map(x => x.n)

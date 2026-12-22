@@ -5,15 +5,15 @@ Object.assign(act, {
     renderOficina();
   },
   hbnovo() {
-    if (ofTipo === 'tok' && ftokMeus().length) {
-      modal(ftokNovoHTML());
+    if (ofTipo === 'tok' && personagensDoToken().length) {
+      modal(novoTokenHTML());
       return;
     }
     hbe = novoHB(ofTipo);
     renderHbe();
   },
   srdver(b) {
-    const m = srdMon(b.dataset.id);
+    const m = monstroDoSrd(b.dataset.id);
     if (!m) return;
     const naMesa = typeof SES !== 'undefined' && SES && MP && MP.toks;
     modal(
@@ -101,7 +101,7 @@ Object.assign(act, {
       renderHbe();
       return;
     }
-    if (MON_GR.some(g => g[0] === k)) {
+    if (GRUPOS_DE_MONSTRO.some(g => g[0] === k)) {
       hbe[k] = hbe[k] || [];
       hbe[k].push(
         k === 'tr' ? { n: '', t: '' } : { n: '', atk: k === 're' || k === 'le' ? '' : 'auto', a: 'for', al: '', dano: '', td: '', cd: '', sv: '', t: '' }
@@ -141,7 +141,7 @@ Object.assign(act, {
       }
     }
     if (h.tipo === 'mon') {
-      for (const g of MON_GR) {
+      for (const g of GRUPOS_DE_MONSTRO) {
         for (const t of h[g[0]] || []) {
           const d = monDano(h, t);
           if (d) {
@@ -185,7 +185,7 @@ Object.assign(act, {
     renderOficina();
   },
   ftokgen(b) {
-    modal(ftokGenHTML(b.dataset.id, b.dataset.alvo || ''));
+    modal(tokenGenericoHTML(b.dataset.id, b.dataset.alvo || ''));
   },
   ftokpick(b) {
     const id = b.dataset.id;
@@ -240,10 +240,10 @@ Object.assign(act, {
   },
   ofpto(b) {
     const k = ofTipo + '|' + b.dataset.v;
-    if (OF_FECHA.has(k)) OF_FECHA.delete(k);
-    else OF_FECHA.add(k);
+    if (PASTAS_FECHADAS.has(k)) PASTAS_FECHADAS.delete(k);
+    else PASTAS_FECHADAS.add(k);
     try {
-      localStorage.setItem('forja.ofFecha', JSON.stringify([...OF_FECHA]));
+      localStorage.setItem('forja.ofFecha', JSON.stringify([...PASTAS_FECHADAS]));
     } catch (e) {}
     renderOficina();
   },
@@ -276,7 +276,7 @@ Object.assign(act, {
   ofmover(b) {
     const h = HB[b.dataset.id];
     if (!h) return;
-    const P = ofPastas(ofTipo);
+    const P = pastasDoTipo(ofTipo);
     modal(
       `<h3>📁 Mover “${esc(h.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto">` +
         (`<button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora` +
@@ -344,7 +344,7 @@ Object.assign(act, {
     );
   },
   async mptoksrd(b) {
-    const h = srdMon(b.dataset.id);
+    const h = monstroDoSrd(b.dataset.id);
     if (!h) return;
     return tokMonCria(b, h);
   },

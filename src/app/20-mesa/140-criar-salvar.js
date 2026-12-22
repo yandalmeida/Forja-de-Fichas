@@ -821,7 +821,7 @@ function mpTokModalHTML() {
         ? ''
         : mons.length
           ? `<label>Monstros da Oficina</label>${(() => {
-              const P = ofPastas('mon');
+              const P = pastasDoTipo('mon');
               return P.length
                 ? `<select id="tk-mp" aria-label="Pasta dos monstros" style="margin-bottom:6px"><option value="">Todas as pastas</option>${P.map(p => `<option value="${esc(p)}">${'\u00a0\u00a0'.repeat(p.split('/').length - 1)}📁 ${esc(p.split('/').pop())}</option>`).join('')}</select>`
                 : '';

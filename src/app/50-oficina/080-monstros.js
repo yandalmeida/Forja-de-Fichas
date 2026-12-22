@@ -1,6 +1,6 @@
 /* ---------- Monstros (Oficina) ---------- */
 const MONX = {};
-const ND_L = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
+const NIVEIS_DE_DESAFIO = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
 const ND_XP = {
   0: 10,
   '1/8': 25,
@@ -42,7 +42,7 @@ const ndNum = nd => (String(nd).includes('/') ? 0 : +nd || 0),
     const n = ndNum(nd);
     return n < 5 ? 2 : n < 9 ? 3 : n < 13 ? 4 : n < 17 ? 5 : n < 21 ? 6 : n < 25 ? 7 : n < 29 ? 8 : 9;
   };
-const MON_GR = [
+const GRUPOS_DE_MONSTRO = [
   ['tr', 'Traços', 'Traço'],
   ['ac', 'Ações', 'Ação'],
   ['bo', 'Ações bônus', 'Ação bônus'],
@@ -65,7 +65,7 @@ const MON_TIPOS = [
   'Morto-vivo',
   'Planta'
 ];
-const MON_TAM = ['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso'];
+const TAMANHOS_DE_MONSTRO = ['Miúdo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso'];
 function MON0() {
   return {
     tam: 'Médio',
@@ -97,15 +97,15 @@ function MON0() {
     r: ''
   };
 }
-let SRDM_ = null;
+let monstrosDoSrdCache = null;
 const srdm = () => {
-  if (SRDM_) return SRDM_;
+  if (monstrosDoSrdCache) return monstrosDoSrdCache;
   const o = {};
   if (typeof SRDMON === 'undefined') return o;
   SRDMON.forEach(m => (o[m.id] = m));
-  return (SRDM_ = o);
+  return (monstrosDoSrdCache = o);
 };
-function srdMon(id) {
+function monstroDoSrd(id) {
   const m = srdm()[id];
   if (!m) return null;
   const h = { ...MON0(), ...clone(m), at: { ...MON0().at, ...m.at } };
@@ -165,7 +165,7 @@ function monAtk(h, x) {
   return +x.atk || 0;
 }
 /* ataques com dois tipos vêm só no texto: "12 (2d6 + 5) de dano Cortante mais 7 (2d6) de dano Elétrico" */
-function monPartesTx(x) {
+function partesDoAtaqueTexto(x) {
   const t = String(x.t || '').replace(/−/g, '-'),
     i = t.search(/Acerto:/i);
   if (i < 0 && x.dano) return [];
@@ -178,7 +178,7 @@ function monPartesTx(x) {
   return o;
 }
 function monPartes(h, x) {
-  const P = monPartesTx(x),
+  const P = partesDoAtaqueTexto(x),
     d = monDano(h, x);
   if (!String(x.dano || '').trim()) return P;
   const base = partesDe(d, x.td),
@@ -188,7 +188,7 @@ function monPartes(h, x) {
 function monDano(h, x) {
   const d = String(x.dano || '').trim();
   if (!d) {
-    const P = monAtk(h, x) != null ? monPartesTx(x) : [];
+    const P = monAtk(h, x) != null ? partesDoAtaqueTexto(x) : [];
     return P.map(p => p[0])
       .join('+')
       .replace(/\+-/g, '-');
@@ -205,14 +205,14 @@ function monEdHTML(h, inp, tog) {
     ` class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem do token' : 'Imagem do token (opcional)'}<input type="file" id="hb-img"` +
     ` accept="image/*" hidden>` +
     `</label>${h.img ? '<button class="btn sm ghost" data-a="hbset" data-k="img" data-v="">Tirar imagem</button>' : ''}</div>` +
-    (`<div class="mini">${sl('tam', 'Tamanho', MON_TAM)}${(() => {
+    (`<div class="mini">${sl('tam', 'Tamanho', TAMANHOS_DE_MONSTRO)}${(() => {
       const out = h.tipoOutro || (h.tipoM && !MON_TIPOS.includes(h.tipoM));
       return (
         `<div><label for="hb-tipoS">Tipo</label><select id="hb-tipoS" data-hbtipo>${MON_TIPOS.map(t => `<option${!out && h.tipoM === t ? ' selected' : ''}>${t}</option>`).join('')}<option` +
         ` value="__outro"${out ? ' selected' : ''}>Outro…</option>` +
         `</select>${out ? `<input data-hb="tipoM" value="${esc(h.tipoM || '')}" placeholder="Digite o tipo" aria-label="Tipo personalizado" style="margin-top:6px">` : ''}</div>`
       );
-    })()}${inp('ali', 'Alinhamento', { ph: 'Neutro e mau' })}${sl('nd', 'Nível de desafio', ND_L)}</div>
+    })()}${inp('ali', 'Alinhamento', { ph: 'Neutro e mau' })}${sl('nd', 'Nível de desafio', NIVEIS_DE_DESAFIO)}</div>
 ` +
       ` <p class="mute" style="font-size:13px;margin:-4px 0 0">ND ${esc(h.nd)}: bônus de proficiência +${pb} · ${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP</p>
 ` +
@@ -232,7 +232,7 @@ function monEdHTML(h, inp, tog) {
     }).join('')}</div>` +
     `</div>
  <div class="mini">${inp('vul', 'Vulnerabilidades', { ph: 'fogo' })}${inp('res', 'Resistências', { ph: 'frio; concussão não mágica' })}${inp('imu', 'Imunidades a dano', { ph: 'veneno' })}${inp('imuC', 'Imunidades a condição', { ph: 'envenenado, amedrontado' })}${inp('sent', 'Sentidos', { ph: 'visão no escuro 18 m' })}${inp('idi', 'Idiomas', { ph: 'Comum, Dracônico' })}</div>`;
-  MON_GR.forEach(([g, n, n1]) => {
+  GRUPOS_DE_MONSTRO.forEach(([g, n, n1]) => {
     x +=
       `<label style="margin-top:6px">${n}${g === 'le' ? ` <span class="mute" style="font-weight:500">(usos por rodada)</span> <input data-hb="leN" type="number" min="0" max="9" value="${esc(h.leN)}"` + ` style="width:64px;display:inline-block;min-height:34px" aria-label="Ações lendárias por rodada">` : ''}</label>` +
       (h[g] || [])
@@ -306,7 +306,7 @@ function monHTML(h) {
     `<b>Sentidos</b> ${esc([h.sent, 'Percepção passiva ' + pas].filter(Boolean).join(', '))}</p>${linha('Idiomas', h.idi || '—')}
  <p style="margin:2px 0">` +
     `<b>ND</b> ${esc(h.nd)} (${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP; BP +${pb})</p>`;
-  MON_GR.forEach(([g, n]) => {
+  GRUPOS_DE_MONSTRO.forEach(([g, n]) => {
     const L = (h[g] || []).filter(t => t.n);
     if (!L.length) return;
     x +=

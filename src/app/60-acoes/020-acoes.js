@@ -385,25 +385,25 @@ Object.assign(act, {
     });
   },
   ofpnovaok(b) {
-    const n = ofNomeOk(($('#ofp-n') || {}).value);
+    const n = nomeDePasta(($('#ofp-n') || {}).value);
     if (!n) return;
     const p = (b.dataset.v ? b.dataset.v + '/' : '') + n;
     closeModal();
-    ofPfPastas(ofTipo, L => (L.includes(p) ? L : [...L, p]));
-    OF_FECHA.delete(ofTipo + '|' + (b.dataset.v || ''));
+    mudaPastasDoPerfil(ofTipo, L => (L.includes(p) ? L : [...L, p]));
+    PASTAS_FECHADAS.delete(ofTipo + '|' + (b.dataset.v || ''));
     renderOficina();
   },
   ofprenok(b) {
     const p = b.dataset.v,
-      n = ofNomeOk(($('#ofp-n') || {}).value);
+      n = nomeDePasta(($('#ofp-n') || {}).value);
     if (!n) return;
     const q = p.split('/').slice(0, -1).concat(n).join('/'),
       tr = x => (x === p ? q : x.startsWith(p + '/') ? q + x.slice(p.length) : x);
     closeModal();
     if (q === p) return;
-    ofPfPastas(ofTipo, L => [...new Set(L.map(tr))]);
+    mudaPastasDoPerfil(ofTipo, L => [...new Set(L.map(tr))]);
     Object.values(HB).forEach(h => {
-      if (h && !h.deleted && h.tipo === ofTipo && h.pasta && tr(h.pasta) !== h.pasta) ofMove(h.id, tr(h.pasta));
+      if (h && !h.deleted && h.tipo === ofTipo && h.pasta && tr(h.pasta) !== h.pasta) moverParaPasta(h.id, tr(h.pasta));
     });
     renderOficina();
   },
@@ -411,23 +411,23 @@ Object.assign(act, {
     const p = b.dataset.v,
       pai = p.split('/').slice(0, -1).join('/');
     closeModal();
-    ofPfPastas(ofTipo, L => L.filter(x => x !== p && !x.startsWith(p + '/')));
+    mudaPastasDoPerfil(ofTipo, L => L.filter(x => x !== p && !x.startsWith(p + '/')));
     Object.values(HB).forEach(h => {
-      if (h && !h.deleted && h.tipo === ofTipo && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))) ofMove(h.id, pai);
+      if (h && !h.deleted && h.tipo === ofTipo && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))) moverParaPasta(h.id, pai);
     });
     renderOficina();
   },
   ofmoverok(b) {
     closeModal();
-    ofMove(b.dataset.id, b.dataset.v || '');
+    moverParaPasta(b.dataset.id, b.dataset.v || '');
     renderOficina();
   },
   ofmovernovo(b) {
-    const n = ofNomeOk(($('#ofp-n') || {}).value);
+    const n = nomeDePasta(($('#ofp-n') || {}).value);
     if (!n) return;
     closeModal();
-    ofPfPastas(ofTipo, L => (L.includes(n) ? L : [...L, n]));
-    ofMove(b.dataset.id, n);
+    mudaPastasDoPerfil(ofTipo, L => (L.includes(n) ? L : [...L, n]));
+    moverParaPasta(b.dataset.id, n);
     renderOficina();
   },
   maosCura(b) {

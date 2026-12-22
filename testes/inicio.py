@@ -56,7 +56,7 @@ with sync_playwright() as p:
         for k in('sub','tal','esp','bg','mag','arma','armd','item','mon','tok','tab'):
             ev("act.oftipo({dataset:{v:'%s'}})"%k)
             if not ev("!!$('.ofv h2')&&!!$('.ofv [data-a=hbnovo]')&&document.documentElement.scrollWidth<=innerWidth&&$('%s').offsetHeight>20"%('.ofn' if w>860 else '#of-s')):ok(nome+': oficina vazia em '+k,False)
-        ok(nome+': oficina orienta em todos os tipos',ev("Object.keys(TIPOS).every(k=>OF_D[k]&&OF_GRP.some(g=>g[1].includes(k)))"));ev("go('ficha')");pg.wait_for_timeout(250)
+        ok(nome+': oficina orienta em todos os tipos',ev("Object.keys(TIPOS).every(k=>TEXTOS_DOS_TIPOS[k]&&GRUPOS_DA_OFICINA.some(g=>g[1].includes(k)))"));ev("go('ficha')");pg.wait_for_timeout(250)
         if w<860:ev("tab='combate';renderFicha()");ok('celular: ataques logo depois dos PV',ev("(()=>{const y=q=>$('#v-ficha '+q).getBoundingClientRect().top,a=y('.atq');return y('.hp')<a&&[...document.querySelectorAll('#v-ficha .cbt .card:not(.hp):not(.atq)')].every(e=>e.getBoundingClientRect().top>a)})()"));ok('celular: PV é o primeiro número',ev("$('.stpv').getBoundingClientRect().left<=$('.stats').getBoundingClientRect().left+2"))
         ev("go('inicio')");pg.wait_for_timeout(300);ok(nome+': continuar com a última ficha',ev("!$('#retorno').hidden&&$('#retorno h1').textContent===F().nome&&$('.apres').offsetHeight===0"))
         # conta com nome comprido e mesa aberta: nada vaza nem se sobrepõe

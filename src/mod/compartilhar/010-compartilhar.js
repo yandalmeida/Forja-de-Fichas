@@ -120,7 +120,7 @@ function crVerHTML(h) {
     `<div class="cabecr"><h3 style="margin:0">${esc(h.nome)}</h3><p class="mute" style="margin:2px 0 0">${esc(TIPOS[h.tipo][0])} · ${esc(
       (() => {
         try {
-          return hbDesc(h);
+          return descricaoDaCriacao(h);
         } catch (e) {
           return '';
         }

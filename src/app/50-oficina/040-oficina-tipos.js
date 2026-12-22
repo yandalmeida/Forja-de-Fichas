@@ -7,12 +7,12 @@ function ofTipoMuda(tipo) {
 }
 let ofTipo = 'sub',
   hbe = null;
-const OF_GRP = [
+const GRUPOS_DA_OFICINA = [
   ['Personagem', ['sub', 'tal', 'esp', 'bg']],
   ['Magia e equipamento', ['mag', 'arma', 'armd', 'item']],
   ['Mesa', ['mon', 'tok', 'tab']]
 ];
-const OF_D = {
+const TEXTOS_DOS_TIPOS = {
   sub: ['🎭', 'Crie uma subclasse', 'Escolha a classe e escreva as características de cada nível. Ela aparece nas fichas com o sistema Homebrew.'],
   tal: ['⭐', 'Crie um talento', 'Defina o que ele dá: atributo, perícia, PV, deslocamento ou só um texto. Serve também ' + 'para bênçãos do mestre.'],
   esp: ['🧍', 'Crie uma raça ou espécie', 'Tamanho, deslocamento, traços e resistências. Aparece em qualquer ficha, de 2014 ou 2024.'],
@@ -28,7 +28,7 @@ const OF_D = {
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.ofs !== undefined) act.oftipo({ dataset: { v: e.target.value } });
 });
-const hbDesc = h =>
+const descricaoDaCriacao = h =>
   h.tipo === 'sub'
     ? `${CL[h.classe] ? CL[h.classe].n : ''} · ${(h.feats || []).filter(x => x.n).length} características`
     : h.tipo === 'tal'

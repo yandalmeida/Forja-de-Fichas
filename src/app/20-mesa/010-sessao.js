@@ -1427,7 +1427,7 @@ document.addEventListener('input', e => {
     return;
   }
   if (e.target.id === 'tk-mq') {
-    tkMonFiltra();
+    filtraMonstrosDoToken();
     return;
   }
   if (e.target.id === 'tk-sq') {

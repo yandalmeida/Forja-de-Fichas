@@ -30,7 +30,7 @@ with sync_playwright() as p:
     lista=E("[...document.querySelectorAll('#lista [data-a=abrir]')].map(e=>e.dataset.id).join()")
     ok('convivencia: telas do D&D abrem sem erro com ficha cpr guardada',not er,er[:3])
     ok('convivencia: a lista do D&D so mostra fichas de D&D',lista=='dnd1',lista)
-    r=json.loads(E("JSON.stringify({s:sesFichas().map(f=>f.id),t:ftokMeus().map(f=>f.id)})"))
+    r=json.loads(E("JSON.stringify({s:sesFichas().map(f=>f.id),t:personagensDoToken().map(f=>f.id)})"))
     ok('convivencia: mesa de D&D nao oferece ficha cpr',('cp1' not in r['s']) and ('cp1' not in r['t']) and 'dnd1' in r['t'],r)
     E("poeModo('cpr')");g.wait_for_timeout(300)
     lista=E("[...document.querySelectorAll('#lista [data-a=abrir]')].map(e=>e.dataset.id).join()")

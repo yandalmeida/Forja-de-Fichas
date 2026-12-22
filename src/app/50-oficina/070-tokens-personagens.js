@@ -1,12 +1,12 @@
 /* ---------- Token dos personagens (Oficina) ---------- */
 /* só os personagens do sistema aberto: no D&D não aparecem as fichas de SW5e (e vice-versa); o Cyberpunk tem a lista dele */
-function ftokMeus() {
+function personagensDoToken() {
   return Object.values(fichas)
     .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== RO_ID && (ME ? f.dono === ME : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
 function ftokHTML(semBiblioteca) {
-  const L = ftokMeus();
+  const L = personagensDoToken();
   if (!L.length) return '';
   return (
     `<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece` +
@@ -75,8 +75,8 @@ function ftokEdHTML(id) {
     `<button class="btn pri" data-a="fechamodal">Pronto</button></div></div>`
   );
 }
-function ftokNovoHTML() {
-  const L = ftokMeus(),
+function novoTokenHTML() {
+  const L = personagensDoToken(),
     sem = L.filter(f => !f.tokImg);
   return (
     `<h3>Novo token</h3>${sem.length ? `<p class="mute" style="font-size:14px;margin:0 0 8px">Seus personagens ainda sem token próprio:</p><div class="grid" style="gap:8px">${sem.map(f => `<button class="btn" data-a="ftoked" data-id="${esc(f.id)}" style="justify-content:flex-start;gap:12px;width:100%;min-height:64px;text-align:left">${tokPrevHTML(f, 44)}<span` + ` style="flex:1;min-width:0">` + `<b>${esc(f.nome || 'Sem nome')}</b><small class="mute" style="display:block">${esc(classLine(f))}${f.foto ? ' · usando o retrato' : ''}</small>` + `</span><span style="color:var(--acc);font-weight:700">✨ Estilizar</span></button>`).join('')}</div>` : L.length ? '<p class="mute" style="margin:0 0 8px">Todos os seus personagens já têm token próprio. ' + 'Para mudar um, toque nele em “Tokens dos meus personagens”.</p>' : ''}
@@ -89,7 +89,7 @@ function ftokNovoHTML() {
     `</div>`
   );
 }
-function ftokGenHTML(id, alvo) {
+function tokenGenericoHTML(id, alvo) {
   alvo = alvo || '';
   const lib = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'tok' && h.img);
   return (
