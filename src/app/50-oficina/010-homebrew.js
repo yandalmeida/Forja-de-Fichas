@@ -141,7 +141,7 @@ function ftokGenHTML(id,alvo){alvo=alvo||'';const lib=Object.values(HB).filter(h
  return`<h3>Escolher um token</h3>${lib.length?`<b class="mute" style="font-size:13px">MINHA BIBLIOTECA</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${lib.map(h=>`<button class="btn ghost" data-a="ftokpick" data-id="${esc(id)}" data-alvo="${alvo}" data-h="${esc(h.id)}" title="${esc(h.nome)}" style="padding:4px;width:64px;height:64px;border-radius:50%"><img src="${okImg(h.img)}" alt="${esc(h.nome)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></button>`).join('')}</div>`:''}
  ${TKGEN_CATS.filter(c=>c!=='Marcadores'&&c!=='Montarias').map(c=>`<b class="mute" style="font-size:13px">${esc(c.toUpperCase())}</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${TKGEN.map((x,i)=>x[0]===c?`<button class="btn ghost" data-a="ftokpick" data-id="${esc(id)}" data-alvo="${alvo}" data-g="${i}" title="${esc(x[1])}" style="padding:4px;width:56px;height:56px;border-radius:50%"><img data-tka="${i}" alt="${esc(x[1])}" style="width:100%;height:100%;border-radius:50%"></button>`:'').join('')}</div>`).join('')}
  <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`}
-function ftokSet(id,fn){const f=fichas[id];if(!f)return;fn(f);save(f);if(view==='oficina')renderOficina();if($('#ftokEd'))modal(ftokEdHTML(id))}
+function ftokSet(id,fn){const f=fichas[id];if(!f)return;fn(f);save(f);if(view==='oficina')renderOficina();if($('#ftokEd'))modal(ftokEdHTML(id));else if($('#cpTokEd'))modal(cpTokEdHTML(id))}
 /* ---------- Monstros (Oficina) ---------- */
 const MONX={};
 const ND_L=['0','1/8','1/4','1/2',...Array.from({length:30},(_,i)=>String(i+1))];

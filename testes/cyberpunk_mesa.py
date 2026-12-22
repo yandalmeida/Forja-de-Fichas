@@ -209,6 +209,9 @@ with sync_playwright() as p:
     ok('arremessar gasta a granada e explode com 6d6 anti-blindagem',o and o['arma']['dano']=='6d6' and o['arma'].get('ap')==1 and 'Atletismo' in o['det'] and E(P,"minhaFicha().cp.gran.ap")==1,o and [o['arma'],o['det']])
     ok('cartão de granadas na ficha','Anti-blindagem' in E(P,"cpGranHTML(minhaFicha())"))
     E(P,"closeModal()")
+    # token estilizado de Cyberpunk aparece na mesa
+    E(P,"(()=>{const f=minhaFicha();f.tokAnel={e:'glitch'};save(f)})()");W(1500);E(G,"sesPuxaMembros&&sesPuxaMembros()");G.wait_for_timeout(1200);E(P,"mpToksRender()");W(300)
+    ok('moldura de Cyberpunk do token aparece no mapa',E(P,"!!document.querySelector('.tok[data-id=tA] .tkr.an-glitch')") or E(P,"!![...document.querySelectorAll('.tkr.an-glitch')].length"))
     # veículos na mesa
     E(G,"closeModal();act.mptoknovo()");G.wait_for_timeout(400)
     E(G,"document.querySelector('[data-a=cpVeicToken][data-v=carro]').click()");G.wait_for_timeout(800)

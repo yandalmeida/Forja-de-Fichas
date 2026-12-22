@@ -97,4 +97,9 @@ Black ICE (`netDesce`, `iceAcerta`: dano no cérebro direto nos PV via `danoApli
 (estilo novo): `f.cp.veic=[{k,n,pde,max,nt}]`, cartão na aba Equipamento (`cpVeicHTML`: PDE, manobra REF + Dirigir/Pilotar contra DV, controle DV 10 se REF + perícia ≤ 9),
 Mercado Noturno (categoria Veículos), token de veículo no Novo token (`cpVeicModalHTML`: `dados.veic`, `cob:{m:'aco'}`, hp/max = PDE: serve de cobertura, não esquiva),
 ponto fraco = tiro mirado dobra o dano (`cpCobDano`), batida 6d6 em todos e lesão crítica (`cpVeicBater`, botão no ataque de um veículo do mestre).
+**Token de Cyberpunk** (21/12, pedido do dono): `src/app/90-cyberpunk/065-token-cyberpunk.js` (estilo novo). Mesmo modelo do token do D&D (`f.tokImg`,
+`f.tokAnel{e,w,g,c2}`, cor em `f.tema.anel`), então a mesa já desenha igual; molduras próprias `CP_MOLDURAS` (neon, hex, hud, circuito, glitch, cromo, scan,
+solido, sem) viram as classes `.tkr.an-<estilo>` (estilo injetado pelo script). Editor `cpTokEdHTML`/`cpTokAbre` (moldura neon por padrão) na Oficina de Cyberpunk
+(aba Tokens, `CPO.t==='cpr_tok'`, `cpTokListaHTML`) e no botão "Estilizar token" da aba Personagem; reaproveita `ftokan`/`ftokrm`/`data-ftok`/`data-ftokcor*`,
+e `ftokSet` (50-oficina) repinta `#cpTokEd`.
 **Falta:** perseguições, motorista com o MOV do veículo na mesa, melhorias do Nômade (garagem por nível); no netrunning, ramos, demônios e defesas.
