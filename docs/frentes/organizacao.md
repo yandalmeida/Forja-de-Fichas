@@ -55,3 +55,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | 2026.12.23-u (SW5e E1b) | 18,0% | 23,1% | 7,2% | 0/61 | 28/60 |
 | 22/12/2026 | 2026.12.23-v (SW5e E1c) | 18,4% | 23,1% | 7,2% | 0/61 | 30/60 |
 | 22/12/2026 | NET leva 2 e Oficina da Família (Cyberpunk) | 18,0% | 23,5% | 7,5% | 0/61 | 26/60 |
+| 22/12/2026 | 2026.12.23-x (SW5e E2) | 20,2% | 23,9% | 7,5% | 0/61 | 38/60 |
