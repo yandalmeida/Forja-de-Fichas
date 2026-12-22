@@ -124,47 +124,13 @@ Object.assign(act,{
  cwIr(b){const i=+b.dataset.v;if(i>=0&&i<cw.passo){cw.passo=i;cpWzRender();scrollTo(0,0)}},
  cwVolta(){cw.passo=Math.max(0,cw.passo-1);cpWzRender();scrollTo(0,0)},
  cwCria(){const f=cpCria(cw);fichas[f.id]=f;save(f);cw=null;openFicha(f.id)}});
-/* ---------- Tomo do Cyberpunk RED: verbetes montados do catálogo, com busca ---------- */
-const CPT={q:'',c:'',f:''};
-const CPT_CAT=[['papeis','Papéis'],['pericias','Perícias'],['armas','Armas'],['armaduras','Armaduras'],['cyberware','Cyberware'],['equip','Equipamentos'],['pacotes','Pacotes dos papéis'],['lesoes','Lesões críticas'],['fluxovida','Fluxovida'],['regras','Regras básicas']];
-const CPT_REGRAS=[
- ['Testes','Role 1d10 e some o atributo e o nível da perícia. Para vencer, o total tem de passar da Dificuldade (DV) ou da rolagem de quem se opõe.'],
- ['10 explode, 1 implode','Tirou 10 no d10: role mais um d10 e some. Tirou 1: role mais um d10 e subtraia. Isso só acontece uma vez por teste.'],
- ['Pontos de Vida','PV = 10 + 5 × (média de TCO e FVO, arredondada para cima). Com metade dos PV ou menos (arredondado para cima), fica Gravemente Ferido: −2 em todos os testes.'],
- ['Mortalmente Ferido','Com 0 PV: −4 em todos os testes e −6 em MOV (mínimo 1). No começo de cada turno, faz a Resistência à Morte: 1d10 abaixo do TCO para continuar vivo; 10 sempre falha, e cada rolagem seguida soma +1.'],
- ['Armadura','A armadura tira o seu PB do dano de cada acerto que a atravessa, e o PB cai 1 a cada acerto que passa. Armas brancas tratam o PB pela metade (arredondado para cima). Armaduras pesadas tiram pontos de REF, DES e MOV.'],
- ['Lesões críticas','Dois ou mais 6 nos dados de dano: o alvo sofre 5 de dano direto nos PV e uma lesão crítica (no corpo, ou na cabeça se o tiro foi mirado nela).'],
- ['Humanidade','Humanidade = EMP × 10. Cada cyberware tira Humanidade, e o EMP atual é a Humanidade dividida por 10. Humanidade abaixo de zero leva à ciberpsicose.'],
- ['Sorte','Antes de rolar, gaste pontos de SOR para somar ao teste. Eles voltam no começo de cada sessão.'],
- ['Pontos de Melhoria','Subir uma perícia custa o nível novo × 20 PM (o dobro nas perícias ×2). Subir a Habilidade do Papel custa o nível novo × 60 PM.'],
- ['Habilidade do Papel','Cada papel tem a sua, que começa no nível 4 e funciona como uma perícia própria do papel.']];
-function cptVerbetes(){if(cptVerbetes.L)return cptVerbetes.L;const C=CPR,L=[],G=C.G;
- Object.values(C.PAPEIS).forEach(p=>L.push({c:'papeis',n:p.n,tx:p.tx,fx:[['Habilidade do Papel',p.hab],['O que faz',p.habTx]]}));
- C.PER.forEach(p=>L.push({c:'pericias',n:p[1],tx:p[6],fx:[['Grupo',G[p[2]]],['Atributo',p[3].toUpperCase()],...(p[4]?[['Custo','×2']]:[]),...(p[5]?[['Básica','começa no 2']]:[])]}));
- C.ARMAS.forEach(a=>L.push({c:'armas',src:(C.SRC||{})[a[0]],n:a[1],tx:a[9]||'',fx:[['Dano',a[2]],...(a[3]?[['Munição',a[3]]]:[]),['CDT',String(a[4])],['Mãos',String(a[5])],['Ocultável',a[6]?'sim':'não'],['Custo',a[7]+' eb'],['Perícia',(C.PER.find(p=>p[0]===a[8])||[])[1]||'']]}));
- C.ARMAD.forEach(a=>L.push({c:'armaduras',n:a[1],tx:'',fx:[['PB',String(a[2])],['Penalidade',a[3]?a[3]+' em REF, DES e MOV':'nenhuma'],['Custo',a[4]+' eb']]}));
- [['corpo','Corpo'],['cabeca','Cabeça']].forEach(([q,n])=>C.CRIT[q].forEach((l,i)=>L.push({c:'lesoes',n:l[0],tx:l[1],fx:[['Local',n],['2d6',String(i+2)],['Reparo rápido',l[2]||'—'],['Tratamento',l[3]||'—']]})));
- (C.CYBER||[]).forEach(y=>L.push({c:'cyberware',src:(C.SRC||{})[y[0]],n:y[1],tx:y[7],fx:[['Tipo',y[2]],['Instalação',y[3]],['Custo',y[4]+' eb'],['Humanidade',y[5]+(y[6]?' na criação; depois '+y[6]:'')]]}));
- Object.entries(C.PACOTES||{}).forEach(([k,P])=>{const nm=q=>(cwLinha(q)||[0,q])[1];L.push({c:'pacotes',n:C.PAPEIS[k].n+': pacote inicial',tx:'Ratos de Rua usam os níveis abaixo; Edgerunners dividem 86 pontos entre as mesmas 20 perícias (de 2 a 6). Onde houver “ou”, escolha um.',
-  fx:[['Perícias',Object.entries(P.per).map(([q,v])=>nm(q)+' '+v).join(', ')],['Armadura','Armorjack Leve na cabeça e no corpo'],['Humanidade perdida',String(P.hum)]],
-  lista:[...P.kit.map(g=>g.map(cwOpcNome).join(' ou ')),...P.cyber.map(g=>g.map(q=>(cpCyberDe(q)||[0,q])[1]).join(' ou ')+' (cyberware)')]})});
- C.FLUXO.forEach(t=>L.push({c:'fluxovida',n:t[1],tx:'Role 1d10 ou escolha.',lista:t[3]}));
- Object.entries(C.PAPFLUXO).forEach(([k,T])=>T.forEach(t=>L.push({c:'fluxovida',n:C.PAPEIS[k].n+': '+t[0],tx:t[1]==='esc'?'Escolha um.':'Role 1'+t[1]+' ou escolha.',lista:t[2]})));
- CPT_REGRAS.forEach(([n,tx])=>L.push({c:'regras',n,tx,fx:[]}));
- (C.ITENS0||[]).forEach(i=>L.push({c:'equip',src:'cemk',n:i[1],tx:i[3],fx:[['Custo',i[2]+' eb']]}));
- if(C.QH_REGRA){L.push({c:'regras',src:'cemk',n:'Quickhacks pelo Neuroport',tx:C.QH_REGRA,fx:[],lista:C.QUICKHACKS.map(q=>q[0]+' (DV'+q[1]+'): '+q[2])});
-  L.push({c:'regras',src:'cemk',n:'Perda e ganho de Humanidade',tx:C.HUM_REGRA,fx:[],lista:[...C.HUM_PERDA.map(([d,t])=>'Perda '+d+': '+t),...C.HUM_GANHO.map(([d,t])=>'Ganho '+d+': '+t)]});
-  [['amigo','Amigos: quem são'],['inimigo','Inimigos: quem são'],['papel','Amigos e inimigos: papel'],['circulo','Amigos e inimigos: círculo'],['amor','Amor trágico: o que aconteceu']].forEach(([k,n])=>L.push({c:'fluxovida',src:'cemk',n,tx:'Role 1d'+C.REL_CEMK[k].length+' ou escolha.',lista:C.REL_CEMK[k]}))}
- return cptVerbetes.L=L}
-function cpTomo(){const el=$('#v-tomo'),L=cptVerbetes(),q=semAc(CPT.q.trim()),cat=CPT.c;
- const l=L.filter(e=>(!cat||e.c===cat)&&(!CPT.f||(CPT.f==='cemk'?e.src==='cemk':e.src!=='cemk'))&&(!q||semAc([e.n,e.tx,...(e.fx||[]).flat(),...(e.lista||[])].join(' ')).includes(q)));
- const ver=e=>`<article class="card cptv"><h3>${esc(e.n)}${e.src==='cemk'?' '+CP_KIT_TAG:''}</h3>${e.tx?`<p>${esc(e.tx)}</p>`:''}${(e.fx||[]).length?`<dl>${e.fx.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}${e.lista?`<ol>${e.lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</article>`;
- el.innerHTML=`<header class="cptc"><h1>Tomo de Cyberpunk RED</h1><p class="mute">Papéis, perícias, equipamento e regras que a ficha usa, em ${L.length} verbetes.</p>
- <input type="search" id="cptq" value="${esc(CPT.q)}" placeholder="Buscar: Netrunner, Fuzil, Humanidade…" aria-label="Buscar no Tomo"></header>
- <div class="chips" style="margin:10px 0 14px"><button class="chip${cat?'':' on'}" data-a="cptCat" data-v="">Tudo</button>${CPT_CAT.map(([k,n])=>`<button class="chip${cat===k?' on':''}" data-a="cptCat" data-v="${k}">${n}</button>`).join('')}</div>
- <div class="chips" style="margin:-4px 0 14px">${[['','Todas as fontes'],...Object.entries(CPR.FONTES)].map(([k,n])=>`<button class="chip${CPT.f===k?' on':''}" data-a="cptFonte" data-v="${k}">${n}</button>`).join('')}</div><p class="mute" id="cptn">${l.length} ${l.length===1?'verbete':'verbetes'}</p><div class="cptl">${l.map(ver).join('')||'<p class="info">Nada encontrado.</p>'}</div>`;
- const i=$('#cptq');i.oninput=()=>{CPT.q=i.value;const p=i.selectionStart;cpTomo();const j=$('#cptq');j.focus();try{j.setSelectionRange(p,p)}catch(e){}}}
-Object.assign(act,{cptCat(b){CPT.c=b.dataset.v;cpTomo()}});
+/* ---------- consulta do Cyberpunk: o Data Pool, módulo src/mod/cpr-datapool (baixado na primeira vez que abre) ---------- */
+let cpDataPool=null;
+function cpTomo(){if(cpDataPool){cpDataPool.cpTomo();return}
+ const el=$('#v-tomo');if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center;font-family:ui-monospace,monospace">&gt; conectando ao Data Pool…</p>';
+ modulo('cpr-datapool').then(m=>{cpDataPool=m;if(view==='tomo'&&modoSis()==='cpr')m.cpTomo()}).catch(()=>{if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir o Data Pool. Confira a internet.</p>'})}
+/* a Oficina criou ou mudou algo: os registros são refeitos na próxima vez */
+function cpDataPoolInvalida(){if(cpDataPool)cpDataPool.invalidar()}
 /* ---------- fundo animado do modo Cyberpunk: chuva neon sobre a cidade ----------
    Só na tela inicial, com a animação ligada e sem "movimento reduzido". CF.ev: ''|'dez'|'um' (reação ao d10). */
 var CF={raf:0,t:0,ult:0,w:0,h:0,k:1,gotas:[],predios:[],fa:[],ev:'',evT:0,gl:0};

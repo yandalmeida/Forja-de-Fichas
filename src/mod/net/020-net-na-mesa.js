@@ -276,9 +276,8 @@ function pontosDoMestreHTML(arquitetura) {
   const pontos = pontosDeAcesso(arquitetura.id, true);
   const lista = pontos.map((ponto, i) => `<div class="row netponto">
       <span>📌 Ponto ${i + 1} · ${ponto.oculto ? '<b>escondido</b>' : 'à vista'}</span>
-      <label class="netpdv">DV do Scanner <input id="netpdv-${esc(ponto.id)}" type="number" min="1" max="40" value="${+(ponto.dados.netdv) || 13}"
-        aria-label="DV para o Scanner achar o ponto ${i + 1}"></label>
-      <button class="btn sm ghost" data-a="netPontoDv" data-v="${esc(ponto.id)}">Gravar DV</button>
+      <label class="netpdv">DV do Scanner <input type="number" min="1" max="40" value="${+(ponto.dados.netdv) || 13}" data-netcampo="pontoDv"
+        data-v="${esc(ponto.id)}" aria-label="DV para o Scanner achar o ponto ${i + 1}"></label>
       <button class="btn sm ghost" data-a="netPontoVer" data-v="${esc(ponto.id)}">${ponto.oculto ? '👁 Mostrar' : '🙈 Esconder'}</button></div>`).join('');
   return `<div class="netpontos"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
       <button class="btn sm pri" data-a="netPontoPoe" data-id="${id}">📌 Pôr ponto de acesso no mapa</button>
@@ -310,15 +309,38 @@ function mesaNetHTML() {
 
 /* repinta o quadro aberto quando a mesa muda (outro jogador, o mestre editou), sem atrapalhar quem está digitando */
 let ultimaAssinatura = '';
+/* o quadro só fica parado enquanto alguém digita (3 s); com o botão do mouse/dedo apertado, espera o clique terminar */
+let ultimaDigitacao = 0;
+/* hora em que o dedo/mouse apertou (0 = solto); mais de 1,5 s apertado conta como solto (arrastar, toque cancelado) */
+let ponteiroDesde = 0;
+const ponteiroApertado = () => ponteiroDesde && Date.now() - ponteiroDesde < 1500;
+document.addEventListener('input', evento => {
+  if (evento.target && evento.target.closest && evento.target.closest('#netm')) ultimaDigitacao = Date.now();
+});
+addEventListener('pointerdown', () => (ponteiroDesde = Date.now()), true);
+['pointerup', 'pointercancel'].forEach(tipo => addEventListener(tipo, () => setTimeout(() => (ponteiroDesde = 0), 0), true));
 function mesaRepinta(forcar) {
   const caixa = $('#netm');
   if (!caixa) return;
+  if (ponteiroApertado()) {
+    setTimeout(() => mesaRepinta(forcar), 120);
+    return;
+  }
   const assinatura = JSON.stringify([arquiteturas().map(o => [o.id, o.dados]), [...MP.toks.values()].map(t => [estadoDo(t), t.oculto, t.dados && t.dados.netdv]),
     (minhaFichaDeNetrunner() || {cp: {}}).cp.efx, combateLigado() && combateLigado().dados.vez]);
   if (!forcar && assinatura === ultimaAssinatura) return;
-  if (!forcar && document.activeElement && caixa.contains(document.activeElement) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const digitando = Date.now() - ultimaDigitacao < 3000 && document.activeElement && caixa.contains(document.activeElement);
+  if (!forcar && digitando) {
+    setTimeout(() => mesaRepinta(), 3100);
+    return;
+  }
   ultimaAssinatura = assinatura;
+  /* o texto do vírus que alguém está escrevendo não se perde */
+  const virus = ($('#net-virus') || {}).value;
+  const focado = document.activeElement && caixa.contains(document.activeElement) ? document.activeElement.id : '';
   caixa.outerHTML = mesaNetHTML();
+  if (virus && $('#net-virus')) $('#net-virus').value = virus;
+  if (focado && $('#' + focado)) $('#' + focado).focus();
 }
 function mesaAbre() {
   modal('<canvas class="netfundo" aria-hidden="true"></canvas>' + mesaNetHTML());
@@ -519,7 +541,8 @@ Object.assign(act, {
     }
     if (linhas.length) {
       const rotulo = '⚠ Black ICE no andar ' + (indice + 1);
-      const detalhe = linhas.join('<br>') + '<br><small>O ICE agora persegue você e entra na iniciativa.</small>';
+      const detalhe = linhas.join('<br>') + (combateLigado() ? '<br><small>O ICE agora persegue você e entra na iniciativa.</small>'
+        : '<br><small>O ICE agora persegue você: fora de combate, o mestre rola o ataque dele a cada turno.</small>');
       if (pegouAlgum) mostrarGolpe(rotulo, '', detalhe);
       else show({label: rotulo, total: '', det: detalhe, mudo: true, fica: true});
       sesPublica({label: rotulo, total: '', det: detalhe, mudo: false});
@@ -655,6 +678,12 @@ Object.assign(act, {
 document.addEventListener('change', evento => {
   const campo = evento.target && evento.target.dataset && evento.target.dataset.netcampo;
   if (!campo || !SES || !SES.souMestre) return;
+  /* DV de um ponto já posto: grava ao sair do campo, sem botão */
+  if (campo === 'pontoDv') {
+    const ponto = MP.toks.get(evento.target.dataset.v);
+    if (ponto) mpDadosSalva(ponto, {netdv: Math.max(1, Math.min(40, Math.round(+evento.target.value) || 13))});
+    return;
+  }
   const objeto = arquiteturaPorId(evento.target.dataset.id);
   if (!objeto) return;
   const valor = evento.target.value;

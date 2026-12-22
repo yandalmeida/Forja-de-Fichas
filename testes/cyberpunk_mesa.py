@@ -274,13 +274,16 @@ with sync_playwright() as p:
     ok('sem ponto de acesso ninguém conecta','ponto de acesso' in E(P,"document.querySelector('#netm').innerText") and not E(P,"!!document.querySelector('[data-a=netConecta]')"))
     ok('mestre vê que falta o ponto de acesso','Sem ponto de acesso' in E(G,"document.querySelector('#netm').innerText"))
     # ponto escondido: o mestre marca "Escondido", toca em 📍 e depois no mapa
-    E(G,"(()=>{const c=document.querySelector('[data-netcampo=peOc]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))})()");G.wait_for_timeout(700)
+    # marcar e digitar já vale: sem evento de 'change' e sem botão de gravar
+    E(G,"document.querySelector('[data-netcampo=peOc]').checked=true;document.querySelector('[data-netcampo=peDv]').value='12'")
     E(G,"document.querySelector('[data-a=netPontoPoe]').click()");G.wait_for_timeout(400)
     ok('pôr ponto: o quadro fecha e o aviso pede um toque no mapa',E(G,"!document.querySelector('#netm')&&!!document.querySelector('#netpoe')"))
     E(G,"(()=>{const r=document.querySelector('#mapa').getBoundingClientRect(),x=315+mpCel()*8+mpCel()/2,y=315+mpCel()/2;document.querySelector('#mapa').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:r.left+MP.vw.x+x*MP.vw.z,clientY:r.top+MP.vw.y+y*MP.vw.z,pointerId:1}))})()");G.wait_for_timeout(1200)
     PA=E(G,"([...MP.toks.values()].find(t=>t.dados&&t.dados.netp==='%s')||{}).id"%arq)
+    ok('o ponto usa o DV digitado na hora, sem gravar antes',E(G,"MP.toks.get('%s').dados.netdv"%PA)==12 and E(G,"MO.m.get('%s').dados.peDv"%arq)==12,E(G,"JSON.stringify(MP.toks.get('%s').dados)"%PA))
     ok('o toque no mapa cria o ponto de acesso ali, escondido e com ícone de terminal',bool(PA) and E(G,"MP.toks.get('%s').oculto"%PA) and E(G,"(MP.toks.get('%s').img||'').startsWith('data:image/png')"%PA) and abs(E(G,"MP.toks.get('%s').x"%PA)-(315+E(G,"mpCel()")*8))<=E(G,"mpCel()"),E(G,"JSON.stringify(MP.toks.get('%s'))"%PA)[:200] if PA else '')
     W(900);E(P,"closeModal();act.cpNetMesa()");W(800)
+    ok('o banco esconde o ponto oculto da jogadora (como a RLS)',not E(P,"MP.toks.has('%s')"%PA))
     ok('ponto escondido: a jogadora não conecta e é mandada usar o Scanner','Scanner' in E(P,"document.querySelector('#netm').innerText"),E(P,"document.querySelector('#netm').innerText")[:200])
     E(P,"closeModal()")
     ok('o painel do próprio token tem o Scanner','cpNetScanner' in E(P,"cpVeicPainel(MP.toks.get('tA'),true)"))

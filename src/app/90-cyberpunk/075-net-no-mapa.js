@@ -42,6 +42,15 @@ function cpNetBotaoDoMapa() {
     + '<span class="ic">⚡</span></button>';
 }
 
+/* o botão ⚡ acende sem esperar a barra redesenhar: conectado (on) e, para quem não é mestre, invasão pública aberta (tem) */
+function cpNetBotaoAtualiza() {
+  const botao = document.querySelector('.mprail [data-a=cpNetMesa]');
+  if (!botao || !SES) return;
+  const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+  botao.classList.toggle('on', !!(meu && meu.dados && meu.dados.net));
+  botao.classList.toggle('tem', !SES.souMestre && cpNetArquiteturas().some(o => o.dados.pub));
+}
+
 /* ---------- Ação Carnal ou Ações na NET (livro: no turno, uma ou outra; o movimento vale nos dois casos) ---------- */
 let cpNetCarnal = '';
 function cpNetChaveDaRodada() {
@@ -188,6 +197,7 @@ function cpNetPainelHTML(token) {
 let cpNetCarregando = false;
 function cpNetVigia() {
   if (!SES || typeof sesCpr !== 'function' || !sesCpr(SES)) return;
+  cpNetBotaoAtualiza();
   const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
   const ficha = cpNetMinhaFicha();
   const temAlgo = (meu && meu.dados && meu.dados.net) || (ficha && (ficha.cp.efx || []).some(e => e.fogo))
@@ -205,6 +215,9 @@ function cpNetVigia() {
     net.vigiar();
   }).catch(() => {}).finally(() => (cpNetCarregando = false));
 }
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) cpNetVigia();
+});
 /* pontos de acesso de antes do ícone (só a letra): o mestre troca pelo terminal uma vez */
 const cpNetIconeTrocado = new Set();
 function cpNetIconesVelhos() {
@@ -298,9 +311,16 @@ Object.assign(act, {
     const calculo = cpCalc(ficha);
     const rolagem = cpRola(+ficha.cp.hab + calculo.mod);
     const termos = [['Interface', +ficha.cp.hab], ...(calculo.mod ? [['ferimento', calculo.mod]] : [])];
-    show({label: '🔎 Scanner (Ação Carnal)', total: rolagem.total, det: cpConta(rolagem, termos) + '<br>O mestre vê o que você achou.', mudo: true});
+    /* só o mestre sabe onde ficam os pontos escondidos: o app dele revela no mapa o que este resultado alcança */
+    show({label: '🔎 Scanner (Ação Carnal)', total: rolagem.total, det: cpConta(rolagem, termos) + '<br>Se houver um ponto escondido ao alcance deste resultado, ele aparece no mapa.', mudo: true});
     sesPublica({label: '🔎 Scanner de ' + ficha.nome, total: rolagem.total, det: 'Procurando pontos de acesso da NET.', mudo: false});
-    await mpDadosSalva(meu, {scan: {t: Date.now(), v: rolagem.total}});
+    const marca = Date.now();
+    await mpDadosSalva(meu, {scan: {t: marca, v: rolagem.total}});
+    /* o mestre responde no registro; sem resposta, a mesa dele provavelmente está fechada */
+    setTimeout(() => {
+      const respondeu = (typeof sesRol !== 'undefined' ? sesRol : []).some(r => /Scanner de/.test(r.label || '') && /Achou|Nenhum ponto/.test(r.det || '') && (Date.parse(r.created_at || '') || marca) >= marca - 60000);
+      if (!respondeu) sesAvisoTxt('O Scanner precisa do mestre com a mesa aberta para revelar pontos escondidos. Peça para ele abrir a mesa.');
+    }, 20000);
   },
   cpNetApagaFogo() {
     modulo('net').then(net => net.apagarFogo()).catch(() => {});

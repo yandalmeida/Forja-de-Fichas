@@ -214,10 +214,14 @@ function cpSet(f,path,v){const L=path.split('.');let o=f.cp;if(L[0]==='nome'){f.
 function cpSalva(f){cpNorm(f);save(f);renderFicha()}
 document.addEventListener('change',e=>{const ca=e.target.closest&&e.target.closest(':is(#v-ficha,#fichaRapB) select[data-cyadd]');if(ca&&!RO){const f=F(),s=CP_SLOTS.find(z=>z[0]===ca.dataset.cyadd),c=ca.value==='@'?null:cpCyberDe(ca.value);if(!s||!ca.value)return;f.cp.cyber.push(c?{...cpCyberItem(c),parte:s[2],lado:s[3]}:{n:'',parte:s[2],lado:s[3],hum:0,custo:0,nt:''});CPY.add='';CPY.ab=c?-1:f.cp.cyber.length-1;cpSalva(f);return}
  const nr=e.target.closest&&e.target.closest('#v-nova input[data-a=cwNeuro]');if(nr&&cw){cw.neuro=nr.checked;cpWzRender();return}const dg=e.target.closest&&e.target.closest(':is(#v-ficha,#fichaRapB) input[data-a=cpDroga]');if(dg){act.cpDroga(dg);return}const el=e.target.closest&&e.target.closest(':is(#v-ficha,#fichaRapB) [data-cp]');if(!el||RO)return;const f=F();if(!ehCpr(f))return;
- if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpSalva(f);scrollTo(0,y)});
+ if(el.dataset.cp==='pvd')return;const y=scrollY;cpSet(f,el.dataset.cp,el.value);cpNorm(f);save(f);cpRedesenhaDepois(y)});
+/* depois de mudar um campo da ficha: grava na hora e redesenha só quando o clique que tirou o foco termina (senão o botão tocado
+   some no meio do clique e é preciso tocar de novo); o foco volta para o campo em que a pessoa estiver (Tab segue funcionando) */
+let cpApertadoDesde=0,cpRedesenhoT=0;addEventListener('pointerdown',()=>cpApertadoDesde=Date.now(),true);['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>setTimeout(()=>cpApertadoDesde=0,0),true));
+function cpRedesenhaDepois(y){clearTimeout(cpRedesenhoT);const vai=()=>{if(cpApertadoDesde&&Date.now()-cpApertadoDesde<1500){cpRedesenhoT=setTimeout(vai,80);return}cpRedesenhoT=setTimeout(()=>{const foco=document.activeElement,k=foco&&foco.dataset&&foco.dataset.cp;renderFicha();scrollTo(0,y);
+ if(k){const n=document.querySelector(`:is(#v-ficha,#fichaRapB) [data-cp="${CSS.escape(k)}"]`);if(n)n.focus()}},0)};vai()}
 Object.assign(act,{
  cpVolta(){go('inicio')},
- cptFonte(b){CPT.f=b.dataset.v||'';cpTomo()},
  cpFonte(b){if(RO)return;const f=F(),k=b.dataset.v;if(k==='core'||!CPR.FONTES[k])return;const s=new Set(f.cp.fontes);s.has(k)?s.delete(k):s.add(k);f.cp.fontes=[...s];cpSalva(f)},
  cpQh(b){const f=F(),c=cpCalc(f),q=CPR.QUICKHACKS[+b.dataset.i];if(!q)return;const iv=f.cp.papel==='netrunner'?f.cp.hab:0;cpMostra(q[0]+' (DV'+q[1]+')',iv,c.mod,[['Interface',iv]])},
  cpHumAj(b){if(RO)return;const f=F(),v=Math.round(Math.abs(+(($('#cpHumV')||{}).value)||0)),m=(($('#cpHumM')||{}).value||'').trim(),ganho=b.dataset.g==='1';if(!v){show({label:'Humanidade',total:'✋',det:'Escreva quantos pontos antes de confirmar.'});return}
@@ -242,7 +246,7 @@ Object.assign(act,{
   const f=norm({id:uid(),sis:'cpr',nome:($('#cpi-nome').value||'').trim()||'Importado',cp});
   if(O.molde&&O.hum!=null){f.cp.humOutro=cpCalc(f).hum-O.hum;cpNorm(f)}
   if(O.pv!=null)f.pv.atual=Math.min(cpCalc(f).pv,O.pv);closeModal();save(f);openFicha(f.id)},
- cpoTipo(b){if(CPO_T[b.dataset.v]){CPO.t=b.dataset.v;CPO.ed=null;cpOficina()}},
+ cpoTipo(b){if(CPO_T[b.dataset.v]&&cpoPodeLargar()){CPO.t=b.dataset.v;CPO.ed=null;cpOficina()}},
  cpoNovo(){CPO.ed={tipo:CPO.t};cpOficina();const i=$('#cpo-nome');if(i)i.focus()},
  cpoEdita(b){const o=HB[b.dataset.id];if(!o)return;CPO.ed=clone(o);cpOficina();scrollTo(0,0)},
  cpoFecha(){CPO.ed=null;cpOficina()},

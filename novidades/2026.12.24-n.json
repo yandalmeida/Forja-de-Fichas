@@ -1,0 +1,17 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Data Pool e bancada do Tech",
+ "novo": [
+  "A consulta do Cyberpunk virou o Data Pool: um terminal de Night City com linha de comando, diretórios e registros"
+ ],
+ "melhor": [
+  "Oficina do Cyberpunk com cara de bancada de Tech",
+  "NET: o DV do ponto escondido vale na hora, sem precisar gravar de novo; escolher um programa na lista já instala no deck",
+  "Ficha de Cyberpunk: depois de editar um campo, o primeiro toque num botão já funciona"
+ ],
+ "corrigido": [
+  "NET: o ataque contra o segundo Black ICE usa a arma escolhida na linha dele",
+  "NET: o texto do vírus não some quando a mesa atualiza",
+  "Oficina: trocar de tipo pergunta antes de apagar o que você estava criando"
+ ]
+}

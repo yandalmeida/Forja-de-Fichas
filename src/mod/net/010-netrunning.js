@@ -130,9 +130,8 @@ function deckHTML(ficha) {
     `<option value="${p[0]}">${esc(p[1])} · ${NOME_DA_CLASSE[p[2]]}${ehBlackIce(p) ? ' (2 espaços)' : ''}</option>`).join('');
   const opcoesHardware = (window.CPR.HW || []).map(h => `<option value="${h[0]}">${esc(h[1])} · ${h[2]} espaço${h[2] > 1 ? 's' : ''}</option>`).join('');
   const adicionar = RO ? '' : `<div class="row cpnetadd"><select id="net-prog" aria-label="Programa"><option value="">Programa…</option>${opcoesPrograma}</select>
-      ${cpBtn('netProgAdd', '+ Programa', '', 'btn sm')}<select id="net-hw" aria-label="Hardware"><option value="">Hardware…</option>${opcoesHardware}</select>
-      ${cpBtn('netHwAdd', '+ Hardware', '', 'btn sm')}</div>
-    <p class="mute" style="margin:0;font-size:12.5px">Para comprar com eb, use o Mercado Noturno (aba Equipamento). Instalar ou tirar um programa leva uma hora.</p>`;
+      <select id="net-hw" aria-label="Hardware"><option value="">Hardware…</option>${opcoesHardware}</select></div>
+    <p class="mute" style="margin:0;font-size:12.5px">Escolher na lista já instala no deck. Para comprar com eb, use o Mercado Noturno (aba Equipamento). Instalar ou tirar um programa leva uma hora.</p>`;
   return `<div class="card cpbox"><h3>Cyberdeck</h3><div class="cpchips">${qualidades}</div><div class="cpchips">${chips}</div>${aviso}
     ${deck.progs.map(programaHTML).join('') || '<p class="mute" style="margin:0">Nenhum programa instalado.</p>'}
     ${deck.hw.map(hardwareHTML).join('')}${adicionar}</div>`;
@@ -154,6 +153,13 @@ function rolarDado(texto, rotulo) {
   show({label: rotulo, total: rolagem.v, det: `<span class="cpconta">${rolagem.tx}</span>`});
 }
 
+/* escolher um programa ou hardware na lista já instala (como o cyberware na ficha) */
+document.addEventListener('change', evento => {
+  const lista = evento.target;
+  if (!lista || (lista.id !== 'net-prog' && lista.id !== 'net-hw') || !lista.value) return;
+  if (lista.id === 'net-prog') act.netProgAdd();
+  else act.netHwAdd();
+});
 Object.assign(act, {
   netHab(botao) {
     const ficha = fichaNet();

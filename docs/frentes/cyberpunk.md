@@ -180,6 +180,16 @@ Trocar o tipo do andar limpa ICE, demônio e token antigos. Ficha no painel ao l
 quebrava as letras). Testes: `testes/cyberpunk_mesa.py` (184).
 **Módulos** (22/12): Mercado Noturno em `src/mod/cpr-mercado/` e abas Cyberware/Equipamento/Fluxovida em `src/mod/cpr-abas/` (ver
 `organizacao.md`, leva M1). Testes chamam `cmkTot` por `modulo('cpr-mercado')`.
+**Data Pool e Oficina temáticas** (22/12): a consulta do Cyberpunk virou o **Data Pool** (`src/mod/cpr-datapool/`: terminal com linhas de monitor,
+título com glitch, linha de comando para buscar, diretórios com contagem, registros numerados `REG-0000` e "registro em destaque" do dia; no app ficam
+`cpTomo` (carrega o módulo) e `cpDataPoolInvalida` (a Oficina pede para refazer os registros)). A Oficina ganhou o tema "bancada do Tech" (`.cpofi`:
+faixa de perigo, gavetas, planta azul com cantos marcados) e pergunta antes de largar um formulário preenchido (`cpoPodeLargar`).
+**Revisão de fluxos** (22/12, com um agente revisor): "Pôr ponto de acesso" lê "Escondido" e o DV da tela; DV de um ponto já posto grava ao sair do
+campo (sem "Gravar DV"); ponto oculto não chega ao app do jogador (a RLS esconde; agora o `banco_falso.js` imita), então o Scanner só avisa que o
+mestre revela, e diz em 20 s se a mesa do mestre parece fechada; o app do mestre roda a vigia ao voltar para a aba; ataque na perseguição usa a arma
+escolhida na linha certa (`.netpr`); fora de combate o texto diz que o mestre rola o ICE; o quadro da NET só fica parado por 3 s de digitação, espera o
+clique terminar e guarda o texto do vírus; botão ⚡ acende na hora (`cpNetBotaoAtualiza`); escolher programa/hardware na lista já instala; campo da
+ficha grava na hora e redesenha depois do clique (`cpRedesenhaDepois`: o primeiro toque num botão vale); manobra escolhida não volta para a primeira.
 **Falta da NET:** netrunner inimigo com programas (Superglue, Hellbolt...), "Ação Carnal" detectada também no movimento de corrida e em outras ações
 do painel do turno, alcance do Scanner pela distância (hoje o mapa inteiro).
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.

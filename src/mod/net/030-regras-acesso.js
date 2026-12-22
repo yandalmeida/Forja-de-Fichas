@@ -18,6 +18,7 @@ const temHardware = (ficha, chave) => !!(ficha && ficha.cp && ficha.cp.deck && (
 
 /* ---------- ponto de acesso ---------- */
 /* ponto escondido (token oculto) só existe para o mestre até o Scanner de alguém revelar */
+/* ponto escondido nem chega ao app do jogador (o banco esconde o token oculto); quem revela é o app do mestre, pelo Scanner */
 function pontosDeAcesso(idArquitetura, inclusiveEscondidos) {
   const veTudo = inclusiveEscondidos || (SES && SES.souMestre);
   return [...MP.toks.values()].filter(t => t.dados && t.dados.netp === idArquitetura && (veTudo || !t.oculto));
@@ -40,8 +41,7 @@ function motivoParaNaoConectar(ficha, token, idArquitetura) {
   if (!ficha.cp.deck.q) return 'Sem cyberdeck não dá para conectar: escolha um na aba Papel.';
   if (espacosUsados(ficha) > espacosTotais(ficha)) return 'O deck passou dos espaços: tire programas ou hardware na aba Papel antes de conectar.';
   if (!pontosDeAcesso(idArquitetura).length) {
-    return pontosDeAcesso(idArquitetura, true).length ? 'Você não sabe onde fica o ponto de acesso: use o Scanner no painel do seu token.'
-      : 'O mestre ainda não pôs um ponto de acesso desta arquitetura no mapa.';
+    return 'Nenhum ponto de acesso à vista: o mestre ainda não pôs um no mapa, ou ele está escondido. Use o Scanner no painel do seu token para procurar.';
   }
   if (!noAlcance(token, idArquitetura, ficha) && noAlcance(token, idArquitetura, ficha, {ignorarParede: true})) {
     return 'Uma parede fica entre você e o ponto de acesso: chegue por outro lado (porta aberta não atrapalha).';
@@ -165,7 +165,7 @@ function seletorDeAtaque(ficha, estado, contraPessoa) {
     .map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>`;
 }
 function armaEscolhida(botao, ficha, contraPessoa) {
-  const escolha = ((botao.closest('.netand, .netperse') || document).querySelector('[data-netarma]') || {}).value || 'zap';
+  const escolha = ((botao.closest('.netpr, .netand, .netperse') || document).querySelector('[data-netarma]') || {}).value || 'zap';
   if (escolha === 'zap') return null;
   const programa = programaDoCatalogo(escolha);
   const ativo = ficha.cp.deck.progs.some(p => p.k === escolha && p.on);
@@ -258,8 +258,12 @@ Object.assign(act, {
   netPontoPoe(botao) {
     const arquitetura = arquiteturaPorId(botao.dataset.id);
     if (!SES.souMestre || !arquitetura) return;
-    const escondido = !!arquitetura.dados.peOc;
-    const dv = +arquitetura.dados.peDv || 13;
+    /* lê o que está na tela agora (marcar e digitar já valem, sem outro passo) e guarda como padrão da arquitetura */
+    const caixa = document.querySelector(`[data-netcampo=peOc][data-id="${arquitetura.id}"]`);
+    const campoDv = document.querySelector(`[data-netcampo=peDv][data-id="${arquitetura.id}"]`);
+    const escondido = caixa ? caixa.checked : !!arquitetura.dados.peOc;
+    const dv = Math.max(1, Math.min(40, Math.round(+(campoDv ? campoDv.value : arquitetura.dados.peDv)) || 13));
+    if (escondido !== !!arquitetura.dados.peOc || dv !== +arquitetura.dados.peDv) gravarArquitetura(arquitetura, {peOc: escondido, peDv: dv});
     if (typeof cpNetComecaAPor === 'function') cpNetComecaAPor({a: arquitetura.id, nome: arquitetura.dados.nome || 'Ponto de acesso', oculto: escondido, dv});
   },
   /* mostrar ou esconder um ponto já posto (escondido, só o Scanner revela para os jogadores) */
@@ -271,11 +275,5 @@ Object.assign(act, {
     if (typeof mpToksRender === 'function') mpToksRender();
     mesaRepinta(true);
   },
-  async netPontoDv(botao) {
-    const ponto = MP.toks.get(botao.dataset.v);
-    if (!SES.souMestre || !ponto) return;
-    const valor = Math.max(1, Math.min(40, Math.round(+(($('#netpdv-' + ponto.id) || {}).value) || 13)));
-    await mpDadosSalva(ponto, {netdv: valor});
-    mesaRepinta(true);
-  },
+
 });

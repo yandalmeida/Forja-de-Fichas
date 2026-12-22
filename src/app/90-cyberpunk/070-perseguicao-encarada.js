@@ -33,6 +33,10 @@ function cpBaseConducao(ficha, chaveDoVeiculo) {
 }
 
 /* bloco do painel de quem está dirigindo: condução básica e manobras */
+let cpManobraEscolhida = '';
+document.addEventListener('change', evento => {
+  if (evento.target && evento.target.matches && evento.target.matches('[data-perseman]')) cpManobraEscolhida = evento.target.value;
+});
 function cpPerseguicaoHTML(motorista, veiculoToken) {
   const ficha = typeof minhaFicha === 'function' ? minhaFicha() : null;
   if (!ficha || !ehCpr(ficha) || motorista.dono !== SBuser.id) return '';
@@ -42,7 +46,11 @@ function cpPerseguicaoHTML(motorista, veiculoToken) {
     ? `<button class="btn sm" data-a="cpConduz" data-v="${esc(veiculoToken.dados.veic)}">Manter o controle (DV 10)</button>
        <small class="mute">Base ${conducao.base}: dirigir gasta a sua Ação toda rodada.</small>`
     : `<small class="mute">Base ${conducao.base}: dirigir é só movimento (não gasta a Ação).</small>`;
-  const manobras = (CPR.MANOBRAS || []).map(([nome, dv]) => `<option value="${dv}|${esc(nome)}">${esc(nome)} (DV ${dv})</option>`).join('');
+  /* a escolha fica guardada: o painel do token é redesenhado a cada mudança da mesa e a lista voltaria para a primeira */
+  const manobras = (CPR.MANOBRAS || []).map(([nome, dv]) => {
+    const valor = dv + '|' + nome;
+    return `<option value="${esc(valor)}"${valor === cpManobraEscolhida ? ' selected' : ''}>${esc(nome)} (DV ${dv})</option>`;
+  }).join('');
   return `<div class="mpmont cpperse">${basico}
     <span class="row" style="gap:6px;flex-wrap:nowrap"><select data-perseman aria-label="Manobra">${manobras}</select>
     <button class="btn sm" data-a="cpManobraMesa" data-v="${esc(veiculoToken.dados.veic)}">Manobrar</button></span>
