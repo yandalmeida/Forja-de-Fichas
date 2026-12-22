@@ -240,3 +240,10 @@ escondido na mesa de Cyberpunk (CSS em `36-cpr-ficha.css`).
 objetos `saque`/`sqok` da mesa com `dados.sis='cpr'`; os eb vão como item `{n:'300 eb', eb:300}`. O jogador aceita na janela do D&D: `act.sqpega`
 embrulhado manda fichas de Cyberpunk para `pegar` (eb em `cp.eb`, itens do Mercado pela `entregar` exportada do `cpr-mercado`, que o `cmkOk` também
 usa; nomes soltos viram linhas de `cp.equip`).
+**Abas Papel, Personagem e Notas em módulo** (22/12): `src/mod/cpr-abas/030-papel-personagem.js` tem `cpPapelHTML` (faixas, regras, kit,
+quickhacks), `cpPersoHTML` (com a lista do papel e o SVG do fundo Skyline, que entra quando o módulo carrega) e `cpPmHTML`; o `export` do módulo
+passou para esse arquivo. No app (`020`) ficaram as tabelas que o combate usa e o cartão da NET; `010` chama tudo por `cpAbaDoModulo`.
+**Celular** (22/12, verificador a 360/390 px): lesões sem quebrar a palavra (`.cpcrit`), área de toque de 36 px no esqueleto (`.cpbase`,
+`.cpslp`), caixas de marcar de 20 px, seletores de cor de 36 px, degradê na faixa de categorias do Mercado, abas fora do botão de dados, passos
+da criação só com o número (o atual com o nome), ↻ trocado por ↺ e ⋯ por … (fora da fonte de ícones). Esses estilos e os da bandeja e do Saques
+entram por `90-cyberpunk/086-estilo-cyberpunk.js` (a página inicial passava de 200 KB).

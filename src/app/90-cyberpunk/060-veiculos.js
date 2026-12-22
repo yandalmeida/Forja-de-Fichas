@@ -1,4 +1,4 @@
-/* exported cpVeicHTML, cpArmasDoVeiculo, cpVeicGastaMun */
+/* exported cpVeicHTML, cpArmasDoVeiculo, cpVeicGastaMun, cpNomadeHTML */
 /* ================= VEÍCULOS (Cyberpunk RED) =================
    Ficha: f.cp.veic = [{k, n, pde, max, nt}] (chave de CPR.VEICULOS, nome, pontos de dano estruturais atuais e máximos, notas).
    Mesa: veículo = token com dados.veic (chave), dados.cob = {m:'aco'} (serve de cobertura até ser destruído) e hp/max = PDE.
@@ -177,7 +177,7 @@ function cpVeicPainelVeiculo(token, pode) {
   }
   const armas = Array.isArray((token.dados || {}).arm) ? token.dados.arm.filter(instalada => instalada.cap) : [];
   const recarregar = pode && armas.length && !motorista ? `<div class="mpmont">Armas instaladas: ${armas.map(instalada => instalada.mun + '/' + instalada.cap).join(', ')}
-      <button class="btn sm ghost" data-a="cpVeicRecarrega" data-v="${esc(token.id)}">↻ Recarregar</button></div>` : '';
+      <button class="btn sm ghost" data-a="cpVeicRecarrega" data-v="${esc(token.id)}">↺ Recarregar</button></div>` : '';
   if (motorista) {
     return `<div class="mpmont">Com <b>${esc(nomeVisto(motorista))}</b> no volante
       <button class="btn sm ghost" data-a="montsel" data-v="${esc(motorista.id)}">Selecionar motorista</button></div>`;

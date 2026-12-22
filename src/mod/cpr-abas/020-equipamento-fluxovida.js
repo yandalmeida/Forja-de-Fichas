@@ -131,4 +131,3 @@ Object.assign(act, {
 });
 
 /* o que o resto do site usa deste módulo (pelo objeto que modulo('cpr-abas') devolve) */
-export { cpCyberHTML, cpEquipHTML, cpFluxoHTML };

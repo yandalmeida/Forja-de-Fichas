@@ -79,7 +79,7 @@ function cpLadoRecursosHTML(ficha, calculo) {
   const sorte = dados.at.sor - dados.sorUsada;
   const linhaSorte = `<div class="fl-rs"><span>Sorte</span><span class="fl-n">
       ${RO ? '' : `<button data-a="cpSor" data-v="1" aria-label="Gastar 1 de Sorte">−</button>`}<b>${sorte}<i>/${dados.at.sor}</i></b>
-      ${RO ? '' : `<button data-a="cpSor" data-v="0" aria-label="Repor a Sorte" title="Repor no começo da sessão">↻</button>`}</span></div>`;
+      ${RO ? '' : `<button data-a="cpSor" data-v="0" aria-label="Repor a Sorte" title="Repor no começo da sessão">↺</button>`}</span></div>`;
   const linhaPapel = papel ? `<div class="fl-rs"><span title="${esc(papel.habTx)}">${esc(papel.hab)}</span>
       <button class="btn sm" data-a="cpRola" data-k="@hab" aria-label="Rolar ${esc(papel.hab)}">🎲 ${dados.hab}</button></div>` : '';
   return `<div class="fl-b"><h4>Recursos</h4>${linhaSorte}${linhaPapel}

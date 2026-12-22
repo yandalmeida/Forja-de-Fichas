@@ -13,7 +13,7 @@ function cpAbasCarrega() {
     })
     .catch(() => (cpAbasPedido = null));
 }
-/* nome: 'cpCyberHTML', 'cpEquipHTML' ou 'cpFluxoHTML' */
+/* nome: uma das funções que o módulo exporta (cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersoHTML, cpPmHTML) */
 function cpAbaDoModulo(nome, ...argumentos) {
   if (cpAbasModulo) return cpAbasModulo[nome](...argumentos);
   cpAbasCarrega();
