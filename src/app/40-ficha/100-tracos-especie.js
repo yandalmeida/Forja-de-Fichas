@@ -12,12 +12,12 @@ function defEspHTML(f) {
     mv = movDe(f),
     TF = tfAtiva(f);
   if (TF) it.push(['Forma atual', TF.n]);
-  if (sp.pk === 'hb' && sp.tam) it.push(['Tamanho', sp.tam]);
+  if (ehPkHb(sp.pk) && sp.tam) it.push(['Tamanho', sp.tam]);
   MOVN.forEach(([q, n]) => {
     if (mv[q]) it.push([n, String(mv[q]).replace('.', ',') + ' m' + (q === 'voo' && mv.paira ? ' (paira)' : '')]);
   });
   if (t.vcega || (TF && +TF.vcega)) it.push(['Percepção às cegas', Math.max(+t.vcega || 0, (TF && +TF.vcega) || 0) + ' m']);
-  if (sp.pk === 'hb' && (sp.idi || []).length) it.push(['Idiomas da espécie', sp.idi.join(', ') + (sp.idiX ? ' + ' + sp.idiX + ' à escolha' : '')]);
+  if (ehPkHb(sp.pk) && (sp.idi || []).length) it.push(['Idiomas da espécie', sp.idi.join(', ') + (sp.idiX ? ' + ' + sp.idiX + ' à escolha' : '')]);
   if (t.dv || (TF && +TF.dv)) it.push(['Visão no escuro', Math.max(+t.dv || 0, (TF && +TF.dv) || 0) + ' m']);
   if (rr.length) it.push(['Resistências', rr.join(', ')]);
   if (t.imu && t.imu.length) it.push(['Imunidades', t.imu.join(', ')]);

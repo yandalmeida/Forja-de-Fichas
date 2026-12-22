@@ -236,6 +236,7 @@ Object.assign(act, {
     if (h.modo === 'hb') {
       const o = {
         ...(HB[h.id] ? clone(HB[h.id]) : {}),
+        ...(h.mundo ? { mundo: h.mundo } : {}), // criação da Oficina do SW5e
         id: h.id,
         nome: h.nome.trim(),
         kg: Math.max(0, +h.kg || 0),

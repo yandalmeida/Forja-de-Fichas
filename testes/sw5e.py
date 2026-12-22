@@ -1,5 +1,5 @@
 """Modo SW5e (etapa E0): terceiro sistema na tela inicial, tema próprio, d20 holográfico, céu com salto para o hiperespaço,
-fichas e mesas separadas por sistema (mundo) e telas em construção. Uso: python testes/sw5e.py"""
+fichas e mesas separadas por sistema (mundo). Uso: python testes/sw5e.py"""
 import os,sys
 from playwright.sync_api import sync_playwright
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
@@ -150,7 +150,7 @@ with sync_playwright() as p:
     E("poeModo('dnd');location.hash='#inicio'"); W(200); E("location.hash='#tomo'"); W(800)
     ok('no D&D, o Tomo continua sendo o Tomo das Brasas (sem o Holocron)',g.locator('#v-tomo .hc-secao').count()==0 and 'Holocron' not in g.inner_text('#v-tomo'))
     E("poeModo('sw5e');location.hash='#inicio'"); W(200)
-    E("location.hash='#oficina'"); W(300); ok('Oficina: em construção','Oficina do SW5e' in g.inner_text('#v-oficina'))
+    E("location.hash='#oficina'"); W(300); ok('Oficina do SW5e com os nomes do SW5e','Oficina da galáxia' in g.inner_text('#v-oficina') and 'Arquétipos' in g.inner_text('#v-oficina'))
     E("location.hash='#inicio'"); W(300)
 
     # fichas separadas por sistema: uma de D&D e uma de SW5e (motor do D&D, regras de 2014, mundo sw5e)

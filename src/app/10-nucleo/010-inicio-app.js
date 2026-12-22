@@ -405,7 +405,8 @@ const allowedDnd = f =>
         ? ['phb14', ...((f && f.packs) || []).filter(p => p !== 'yan').map(p => p + '14')]
         : ['phb24', ...((f && f.packs) || [])]
   );
-const allowed = f => (ehSw(f) ? new Set(['sw5e', ...((f && f.packs) || []).filter(ehPacoteSw)]) : new Set([...allowedDnd(f)].filter(p => !ehPacoteSw(p))));
+const allowed = f =>
+  ehSw(f) ? new Set(['sw5e', 'sw5e_hb', ...((f && f.packs) || []).filter(ehPacoteSw)]) : new Set([...allowedDnd(f)].filter(p => !ehPacoteSw(p)));
 const okPk = (f, x, lax) => {
   const pk = (x && x.pk) || 'phb24';
   if (ehSw(f) || ehPacoteSw(pk)) return allowed(f).has(pk);
@@ -416,5 +417,7 @@ const okPk = (f, x, lax) => {
   }
   return allowed(f).has(pk);
 };
-/* conteúdo da Oficina (homebrew) é do D&D: não entra nas fichas de SW5e */
+/* conteúdo da Oficina (homebrew): o do D&D tem pk 'hb'; o criado na Oficina do SW5e tem pk 'sw5e_hb' (entra só nas fichas de SW5e,
+   pelo okPk, como os outros pacotes do SW5e). Ver pkHb em 50-oficina/010-homebrew-dados.js. */
 const okHb = (f, x) => !!x && x.pk === 'hb' && !ehSw(f);
+const ehPkHb = pk => pk === 'hb' || pk === 'sw5e_hb';

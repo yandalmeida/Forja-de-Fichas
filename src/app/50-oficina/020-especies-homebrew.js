@@ -27,7 +27,18 @@ function espInject(h, k) {
     ]
       .filter(Boolean)
       .join(' · ');
-  const base = { n: nm, m: Math.max(0, +h.m || 9), pk: 'hb', pv: +h.pv || 0, tam: h.tam || 'Médio', mov, idi, idiX: Math.max(0, +h.idiX || 0), skHB: sk, nota };
+  const base = {
+    n: nm,
+    m: Math.max(0, +h.m || 9),
+    pk: pkHb(h),
+    pv: +h.pv || 0,
+    tam: h.tam || 'Médio',
+    mov,
+    idi,
+    idiX: Math.max(0, +h.idiX || 0),
+    skHB: sk,
+    nota
+  };
   if (h.sis !== '2014') SP[k] = { ...base };
   if (h.sis !== '2024') {
     const a = {};

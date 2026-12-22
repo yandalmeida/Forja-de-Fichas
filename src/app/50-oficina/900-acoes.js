@@ -27,13 +27,17 @@ Object.assign(act, {
   srdcopia(b) {
     const m = srdm()[b.dataset.id];
     if (!m) return;
-    const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now() };
+    const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoSis() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
     delete h.en;
     HB[h.id] = h;
     persistHB();
     pushHB(h.id);
     closeModal();
-    show({ label: 'Oficina', total: '✓', det: m.nome + ' copiado para seus monstros. Agora dá para editar à vontade.' });
+    show({
+      label: 'Oficina',
+      total: '✓',
+      det: m.nome + (modoSis() === 'sw5e' ? ' copiado para seus inimigos.' : ' copiado para seus monstros.') + ' Agora dá para editar à vontade.'
+    });
     if (view === 'oficina') renderOficina();
   },
   srdcat() {

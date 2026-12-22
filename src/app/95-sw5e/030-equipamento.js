@@ -4,7 +4,7 @@
    - a loja vende o equipamento do SW5e em créditos (swLojaItens; o dinheiro fica em f.moedas.po);
    - o assistente de criação escolhe armadura, escudo e armas do SW5e e os créditos iniciais (swWizardEquipHTML/swCriarEquip). */
 
-const SW_GRUPO_ARMA = { blaster: 'Blasters', vibro: 'Vibroarmas', sabre: 'Sabres de luz' };
+const SW_GRUPO_ARMA = { blaster: 'Blasters', vibro: 'Vibroarmas', sabre: 'Sabres de luz', hb: 'Da Oficina' };
 
 /* pesos e furtividade das armaduras do SW5e nas tabelas do motor (que só existem depois da pasta 40-ficha) */
 for (const [chave, a] of Object.entries(window.SW5E && window.SW5E.EQUIP ? window.SW5E.EQUIP.ARMADURAS : {})) {
@@ -35,6 +35,7 @@ function swRegraServe(regra, a) {
 }
 function swProficiente(f, a) {
   const classe = f && (f.classes || [])[0] && CL[f.classes[0].c];
+  if (a && a.hb) return true; // arma criada na Oficina: sem regra de classe
   if (!classe || !classe.armasProf) return true; // sem a regra da classe (ficha antiga ou estranha): não tira a proficiência
   return classe.armasProf.some(regra => swRegraServe(regra, a));
 }
@@ -56,6 +57,7 @@ function swEscudoDaFicha(f, e) {
 /* lista "Adicionar" da aba Combate (mesmo id e botão da de D&D) */
 function swEquipAddHTML(f) {
   const armas = Object.entries(SW_GRUPO_ARMA)
+    .filter(([g]) => Object.values(SW_ARMAS).some(a => a.grupo === g)) // "Da Oficina" só aparece se houver arma criada
     .map(
       ([g, rot]) =>
         `<optgroup label="${rot}">${Object.entries(SW_ARMAS)
@@ -114,7 +116,8 @@ function swLojaItens() {
   for (const [k, e] of Object.entries(SW_ESCUDOS))
     L.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
   for (const [k, d] of Object.entries(TL.I))
-    if (d && d.pk === 'sw5e') L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
+    if (d && (d.pk === 'sw5e' || d.pk === 'sw5e_hb'))
+      L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
   return (SW_LOJA = L);
 }
 /* entrega de uma compra da loja que só o SW5e tem (armas e escudos); o resto segue o caminho normal da loja */

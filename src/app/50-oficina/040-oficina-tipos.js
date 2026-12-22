@@ -25,6 +25,32 @@ const TEXTOS_DOS_TIPOS = {
   tok: ['🧩', 'Monte sua biblioteca de tokens', 'Guarde imagens de criaturas e objetos para colocar no mapa com um toque.'],
   tab: ['🎲', 'Crie uma tabela aleatória', 'Encontros, tesouros, nomes, clima. O mestre rola na mesa e escolhe quem vê.']
 };
+/* no modo SW5e a mesma Oficina muda nomes e explicações (arquétipo, poder, inimigo...); tiposDoModo troca os textos antes de desenhar */
+const NOMES_DND = Object.fromEntries(Object.entries(TIPOS).map(([k, v]) => [k, v.slice()]));
+const TEXTOS_DND = Object.fromEntries(Object.entries(TEXTOS_DOS_TIPOS).map(([k, v]) => [k, v.slice()]));
+const NOMES_SW = {
+  sub: ['Arquétipo', 'Arquétipos'],
+  esp: ['Espécie', 'Espécies'],
+  mag: ['Poder', 'Poderes'],
+  item: ['Item', 'Itens e equipamento'],
+  mon: ['Inimigo', 'Inimigos']
+};
+const TEXTOS_SW = {
+  sub: ['🎭', 'Crie um arquétipo', 'Escolha a classe do SW5e e escreva as características de cada nível. Aparece nas fichas de SW5e.'],
+  tal: ['⭐', 'Crie um talento', 'Atributo, perícia, PV, deslocamento ou só um texto. Aparece na escolha de talentos das fichas de SW5e.'],
+  esp: ['🧬', 'Crie uma espécie', 'Tamanho, deslocamento, traços e resistências. Aparece na escolha de espécie das fichas de SW5e.'],
+  bg: ['📜', 'Crie um antecedente', 'Perícias, ferramentas e equipamento para a história do personagem na galáxia.'],
+  mag: ['✨', 'Crie um poder', 'Da Força (luz, sombra ou universal) ou de tecnologia. Ele rola direto da ficha e gasta pontos, como os outros.'],
+  arma: ['⚔', 'Crie uma arma', 'Blaster, vibroarma ou sabre: dado, tipo de dano e propriedades. Aparece em Adicionar e na loja das fichas de SW5e.'],
+  armd: ['🛡', 'Crie uma armadura ou um escudo', 'Diga a categoria e a CA, e a ficha faz a conta.'],
+  item: ['🎒', 'Crie um item', 'Equipamento com bônus na CA, nos ataques e nas salvaguardas, que entram sozinhos ao equipar.'],
+  mon: ['👾', 'Crie um inimigo', 'Monte do zero ou copie um do bestiário do SW5e. Na mesa, ele vira token com ficha, ataques e iniciativa.']
+};
+function tiposDoModo() {
+  const sw = modoSis() === 'sw5e';
+  for (const k in NOMES_DND) TIPOS[k] = sw && NOMES_SW[k] ? NOMES_SW[k] : NOMES_DND[k];
+  for (const k in TEXTOS_DND) TEXTOS_DOS_TIPOS[k] = sw && TEXTOS_SW[k] ? TEXTOS_SW[k] : TEXTOS_DND[k];
+}
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.ofs !== undefined) act.oftipo({ dataset: { v: e.target.value } });
 });

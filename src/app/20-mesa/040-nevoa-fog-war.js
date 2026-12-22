@@ -1570,7 +1570,7 @@ const encPcs = () => {
 const encMon = k => (k.startsWith('h:') ? HB[k.slice(2)] : srdm()[k.slice(2)]);
 function encTodos() {
   const L = Object.values(HB)
-    .filter(h => h && !h.deleted && h.tipo === 'mon')
+    .filter(h => h && !h.deleted && h.tipo === 'mon' && hbDoModo(h))
     .map(h => ['h:' + h.id, h, 1]);
   Object.values(srdm()).forEach(m => L.push(['s:' + m.id, m, 0]));
   return L;

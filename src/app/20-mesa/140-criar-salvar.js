@@ -813,7 +813,7 @@ function mpTokModalHTML() {
   const mons = CPM
     ? []
     : Object.values(HB)
-        .filter(h => h && !h.deleted && h.tipo === 'mon')
+        .filter(h => h && !h.deleted && h.tipo === 'mon' && hbDoModo(h)) // os inimigos da Oficina do SW5e só nas mesas de SW5e
         .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   return (
     `<h3>${M ? 'Novo token' : 'Nova invocação'}</h3>${M ? '' : '<p class="mute" style="font-size:13px;margin:0 0 10px">Para criaturas que você invoca ' + 'ou controla. Você pode mover e editar o token.</p>'}${CPM && M && window.CPR_INI ? `<label>Inimigos do livro</label><div class="row cpinil" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${CPR_INI.map(x => `<button class="chip${MP.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}" title="${esc(x.nota || '')}">${esc(x.n)} <span` + ` class="mute" style="font-size:11px">${{ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || ''}</span>` + `</button>`).join('')}</div>` + `<div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">${MP.tkIni ? cpIniResumo(MP.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>` : ''}${CPM ? (M ? cpCobModalHTML() : '') + cpVeicModalHTML() : ''}${

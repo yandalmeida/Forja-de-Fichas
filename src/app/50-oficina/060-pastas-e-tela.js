@@ -120,19 +120,17 @@ document.addEventListener('drop', e => {
 });
 function renderOficina() {
   if (modoSis() === 'cpr') return cpOficina();
-  if (modoSis() === 'sw5e') {
-    $('#v-oficina').innerHTML = swObrasHTML('oficina') + swOficinaTokensHTML();
-    return;
-  }
+  tiposDoModo();
+  const sw = modoSis() === 'sw5e';
   const l = Object.values(HB)
-    .filter(h => h && !h.deleted && h.tipo === ofTipo)
+    .filter(h => h && !h.deleted && h.tipo === ofTipo && hbDoModo(h))
     .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));
-  const nova = ['Magia', 'Subclasse', 'Arma', 'Armadura', 'Tabela', 'Raça/espécie'].includes(TIPOS[ofTipo][0]),
-    cria = `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[ofTipo][0].toLowerCase()}</button>${ofTipo === 'mon' && Object.keys(srdm()).length ? '<button class="btn" data-a="srdcat">📖 Monstros do SRD</button>' : ''}${ofTipo === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : ''}`;
-  const qt = k => Object.values(HB).filter(h => h && !h.deleted && h.tipo === k).length,
-    OK_ = GRUPOS_DA_OFICINA.map(([g, ks]) => [g, ks.filter(k => TIPOS[k])]);
+  const nova = ['Magia', 'Subclasse', 'Arma', 'Armadura', 'Tabela', 'Raça/espécie', 'Espécie'].includes(TIPOS[ofTipo][0]),
+    cria = `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[ofTipo][0].toLowerCase()}</button>${ofTipo === 'mon' && Object.keys(srdm()).length ? `<button class="btn" data-a="srdcat">📖 ${nomeDoBestiario()}</button>` : ''}${ofTipo === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : ''}`;
+  const qt = k => Object.values(HB).filter(h => h && !h.deleted && h.tipo === k && hbDoModo(h)).length,
+    OK_ = GRUPOS_DA_OFICINA.map(([g, ks]) => [sw && g === 'Magia e equipamento' ? 'Poderes e equipamento' : g, ks.filter(k => TIPOS[k])]);
   $('#v-oficina').innerHTML =
-    `<section class="sum"><div><h1>Oficina</h1><div class="sub">Crie conteúdo próprio e use nas suas fichas e mesas. Tudo fica salvo na sua conta.</div>` +
+    `<section class="sum"><div><h1>Oficina${sw ? ' da galáxia' : ''}</h1><div class="sub">${sw ? 'Crie conteúdo próprio de SW5e e use nas suas fichas e mesas de SW5e. Tudo fica salvo na sua conta.' : 'Crie conteúdo próprio e use nas suas fichas e mesas. Tudo fica salvo na sua conta.'}</div>` +
     (`</div><div class="row"><a class="btn" href="#inicio">← Início</a></div></section>
  <div class="ofg"><nav class="ofn" aria-label="O que` +
       ` criar">${OK_.map(([g, ks]) => `<h4>${g}</h4>${ks.map(k => `<button data-a="oftipo" data-v="${k}" class="${ofTipo === k ? 'on' : ''}"${ofTipo === k ? ' aria-current="page"' : ''}>` + `<span class="ic">${TEXTOS_DOS_TIPOS[k][0]}</span>${TIPOS[k][1]}${qt(k) ? `<i>${qt(k)}</i>` : ''}</button>`).join('')}`).join('')}</nav>
@@ -143,7 +141,8 @@ function renderOficina() {
  ${l.length || pastasDoTipo(ofTipo).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${cria}<button class="btn" data-a="ofpnova" data-v="">📁 Novo grupo</button></div>` : ''}${ofTipo === 'tok' ? ftokHTML() : ''}
 ` +
       ` ${l.length || pastasDoTipo(ofTipo).length ? arvoreDaOficinaHTML(l) : `<div class="ofv"><h2>${TEXTOS_DOS_TIPOS[ofTipo][1]}</h2><p>${TEXTOS_DOS_TIPOS[ofTipo][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>`}</div>`) +
-    `</div><figure class="frase" aria-hidden="true"><blockquote>“Combar, eu gosto de combar.”</blockquote>` +
-    `<figcaption>Cp.</figcaption></figure>`;
+    (sw
+      ? `</div><figure class="frase" aria-hidden="true"><blockquote>“Todo droide de combate começou como um rascunho.”</blockquote><figcaption>Ditado de oficina</figcaption></figure>`
+      : `</div><figure class="frase" aria-hidden="true"><blockquote>“Combar, eu gosto de combar.”</blockquote>` + `<figcaption>Cp.</figcaption></figure>`);
   fonteVem(FONTES.find(x => x[0] === 'pena'));
 }

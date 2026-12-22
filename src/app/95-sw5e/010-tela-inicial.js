@@ -3,7 +3,6 @@
    Aqui fica o que é só dele na tela inicial:
    - o céu do canvas #swfundo: estrelas que cintilam e, num 20 natural, o salto para o hiperespaço;
    - o d20 holográfico (#swholo), que rola com um toque;
-   - as telas "em construção" enquanto classes, espécies e poderes não chegam (etapas E1 a E4 em docs/frentes/sw5e.md).
    O céu liga e desliga junto com as brasas do D&D e a chuva do Cyberpunk (mesmo botão, mesma escolha de "menos movimento"). */
 
 const CEU = { estrelas: [], largura: 0, altura: 0, escala: 1, quadro: 0, ultimo: 0, saltoAte: 0, saltoInicio: 0 };
@@ -169,36 +168,6 @@ function holoRola() {
     },
     calmo ? 0 : 700
   );
-}
-
-/* ---------- telas em construção ---------- */
-const SW_OBRAS = {
-  oficina: {
-    titulo: 'Oficina do SW5e',
-    texto:
-      'Em breve a Oficina vai criar espécies, armas e poderes próprios para as suas mesas. ' +
-      'Por enquanto, aqui você já estiliza o token dos seus personagens.'
-  },
-  tomo: {
-    titulo: 'Holocron',
-    texto: 'A enciclopédia do SW5e (classes, espécies, poderes da Força e de Tecnologia, equipamentos) ' + 'chega junto com o conteúdo.'
-  }
-};
-function swObrasHTML(qual) {
-  const o = SW_OBRAS[qual];
-  return (
-    `<section class="card swobras"><span class="ic" aria-hidden="true">★</span><h1>${esc(o.titulo)}</h1><p>${esc(o.texto)}</p>
-    <div class="row"` +
-    ` style="justify-content:center;gap:8px">` +
-    `<a class="btn" href="#inicio">Voltar ao início</a><a class="btn ghost" href="#novidades">Ver novidades</a>` +
-    `</div></section>`
-  );
-}
-
-/* enquanto a Oficina do SW5e não chega, ela já mostra os tokens dos personagens de SW5e (a mesma tela do D&D) */
-function swOficinaTokensHTML() {
-  const lista = ftokHTML(true);
-  return lista ? `<section class="sw-tokens">${lista}</section>` : '';
 }
 
 /* ---------- criação de ficha ---------- */

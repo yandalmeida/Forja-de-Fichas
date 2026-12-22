@@ -585,8 +585,9 @@ function renderFicha() {
       (`<select id="${ehSw(f) ? 'eq-add-dnd' : 'eq-add'}" aria-label="Escolher arma, armadura ou escudo"><optgroup label="Armas">${WP.map((x, i) => `<option value="w${i}">${x[0]} (${x[1]})</option>`).join('')}<option` +
         ` value="wcustom">Arma personalizada…</option>`) +
       (`</optgroup>${(() => {
-        const W = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'arma'),
-          E = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e');
+        // as da Oficina do SW5e entram pela lista do SW5e (swEquipAddHTML), não aqui
+        const W = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'arma' && !ehHbSw(h)),
+          E = Object.values(HB).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e' && !ehHbSw(h));
         return W.length || E.length
           ? `<optgroup label="Homebrew (Oficina)">${W.map(h => `<option value="h${esc(h.id)}">⚔ ${esc(h.nome || 'Arma')} (${esc(h.dado || '')})</option>`).join('')}${E.map(h => `<option value="E${esc(h.id)}">🛡 ${esc(h.nome || 'Escudo')} (+${+h.ca || 2} CA)</option>`).join('')}</optgroup>`
           : '';

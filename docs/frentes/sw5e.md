@@ -108,7 +108,15 @@ poderes de Força/Tecnologia pagos com pontos.
   ganhou a seção Bestiário (`monHTML`). Teste em `mesa_sistemas.py` e `sw5e.py`.
   Falta: Oficina do SW5e (monstros próprios e cópia do bestiário), tipos de dano do SW5e nas resistências dos personagens, poderes dos
   inimigos clicáveis na mesa.
-- **Depois:** links entre verbetes do Holocron, Oficina do SW5e, conteúdo expandido.
+- **Oficina do SW5e ✅ (2026.12.24-n):** a Oficina do D&D serve os dois modos. Criação feita no modo SW5e ganha `mundo:'sw5e'`
+  (`novoHB` + `swNovoHB` em 95-sw5e/040) e entra nos catálogos com `pk:'sw5e_hb'` (`pkHb` em `injectHB`), que só as fichas de SW5e
+  aceitam (`allowed` inclui `sw5e_hb`; `okHb` continua só para o `hb` do D&D). Arma, escudo e armadura vão para `SW_ARMAS`,
+  `SW_ESCUDOS` e `ARM['sw_hb_...']` (`equipamentoHbSw`), aparecem em Adicionar ("Da Oficina") e na loja. `hbDoModo(h)` filtra a lista
+  da Oficina, os inimigos da mesa e as armas homebrew da ficha de D&D; tokens e tabelas valem nos dois modos. `tiposDoModo()` troca
+  nomes e textos (Arquétipo, Poder, Inimigo...); editor de poder com tipo (universal/luz/sombra/tecnologia) e classes do SW5e;
+  espécie e antecedente sempre de 2014. "Copiar" do bestiário cria inimigo do SW5e. As telas "em construção" do SW5e saíram.
+  Teste: `sw5e_oficina.py` (grupo 2).
+- **Depois:** links entre verbetes do Holocron, conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

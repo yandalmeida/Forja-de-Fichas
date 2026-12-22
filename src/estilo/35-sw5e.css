@@ -46,12 +46,4 @@ body[data-sw=um] .swholo .swdado{animation:swfalha .6s steps(2) 2}
 @media (prefers-reduced-motion:reduce){.swholo .swdado,.swholo .swluz,.swholo.gira .swdado,body[data-sw] .swholo .swdado{animation:none}}
 :root.calmo .swholo .swdado,:root.calmo .swholo .swluz,:root.calmo .swholo.gira .swdado,:root.calmo body[data-sw] .swholo .swdado{animation:none}
 
-/* telas que ainda não têm conteúdo de SW5e */
-.swobras{max-width:640px;margin:28px auto;text-align:center;padding:28px 22px}
-.swobras h1{font-size:clamp(24px,5vw,34px);margin:6px 0 10px}
-.swobras p{color:var(--mute);margin:0 auto 16px;max-width:52ch}
-.swobras .ic{font-size:40px;color:var(--sup)}
-/* Oficina do SW5e: por enquanto, os tokens dos personagens abaixo do aviso de "em breve" */
-.sw-tokens{max-width:1100px;margin:8px auto 40px;padding:0 4px}
-
 /* ---------- Holocron: o estilo fica no próprio módulo (src/mod/holocron/020-estilo.js), baixado só por quem abre o Tomo no SW5e ---------- */
