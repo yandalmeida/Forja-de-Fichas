@@ -59,7 +59,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - `config.js`: URL e chave publicável do Supabase (podem ser públicas; a proteção é a RLS).
 - `banco/`: SQL do Supabase. `estrutura.sql` é a referência; os outros são migrações datadas, aplicadas à mão
   no painel do Supabase pelo dono. Cada migração tem um teste `testes/banco_*.mjs` (roda com PGlite).
-- `lib/`: supabase.js e pdf.js (pdf.js só é baixado por quem importa PDF).
+- `lib/`: supabase.js, pdf.js (só para quem importa PDF) e dados3d.js (dados 3D, baixado na primeira rolagem; `src/mod/dados3d`).
 - `testes/`: `sintaxe.js` (aponta arquivo e linha de `src/`), `ordem.js` (ordem de carregamento), `lint.js` (ESLint; só barra
   avisos **novos**, a contagem antiga fica em `lint_base.json`), `calculos.py` (contas da ficha em segundos), testes de banco (`banco_*.mjs`)
   e testes de navegador em Python com Playwright (`*.py`, um por área). Telas de saída vão para `testes/saida/`.
