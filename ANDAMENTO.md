@@ -11,5 +11,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
-| sw5e | conta 1 · claude/sw5e-manobras · 22/12/2026 12:05 (manobras, formas de sabre, estilos de luta) |
+| sw5e | livre |
 | conta (login) | conta 2 · claude/esqueci-senha · 22/12/2026 12:25 (10-nucleo/040-armazenamento-sincronizacao.js e 10-nucleo/900-acoes.js: "Esqueci minha senha") |
