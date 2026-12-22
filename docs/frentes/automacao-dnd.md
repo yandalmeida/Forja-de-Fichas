@@ -34,7 +34,7 @@ Ira da Natureza (`act.iranat`, botão no `canal_p`), Discípulo da Vida e Curand
 Técnica da Mão Aberta (`maoab` em `ecoClasseHTML`/`ecoClasse` + `act.maoab`; Empurrar não move o token sozinho). Testes em `montaria.py`.
 **2026.12.23-j ✅:** manobras com salvaguarda do Mestre de Batalha: `MAN_SV` (derrubar, empurrar, ameacar, provocar, desarme; filtradas por `f.esc.manobras`),
 `o.mn`/`o.cdm` em `sitOpcoes`, chips `sitman` em `sitDesenha` (`act.sitman`), `svPedir` em `sitAplica` (Grande ou menor para derrubar/empurrar; empurrar não move sozinho).
-**2026.12.24-r ✅ (`src/app/40-ficha/190-subclasses-mesa.js`, teste `testes/subclasses_mesa.py`):**
+**2026.12.24-s ✅ (`src/app/40-ficha/190-subclasses-mesa.js`, teste `testes/subclasses_mesa.py`):**
 - Guerreiro da Misericórdia (2024 e Tasha): Mão do Dano no DMGX (`maodano`, dado de Artes Marciais `dadoArtesMarciais` + SAB, gasta foco/ki
   `pontoDoMonge`; no 6º `medico` → `sitAplica` põe envenenado até o fim do próximo turno de quem bateu); Mão da Cura (`act.maocura`, botão no recurso
   de foco/ki via `botoesDeSubclasseHTML`, cura o token marcado ou a si; no 6º `tiraCondicaoDoMedico` tira atordoado/cego/envenenado/paralisado/surdo).

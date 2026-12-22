@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Subclasses que fazem a conta",
+ "novo": [
+  "Monge da Misericórdia: Mão do Dano entra no dano automático (e envenena no 6º nível), e Mão da Cura cura e tira condições direto da ficha",
+  "Luz Curativa (bruxo celestial) e Guerreiro dos Deuses (bárbaro fanático): escolha quantos dados gastar e a cura vai direto para o alvo",
+  "Proteção Arcana do abjurador: nasce ao conjurar uma abjuração, recebe o dano antes de você e recupera com novas abjurações"
+ ],
+ "melhor": [
+  "Sacerdote da Guerra gasta o uso ao fazer o ataque bônus; Passo Nebuloso, Raio Guiador, Invocar Dragão, Telecinésia e Invocar Fada/Fera ganham o botão Grátis nas subclasses que dão essas magias"
+ ]
+}
