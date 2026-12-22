@@ -1,0 +1,18 @@
+{
+ "data": "2026-12-22",
+ "titulo": "NET no mapa",
+ "novo": [
+  "Cyberpunk: o mestre põe o ponto de acesso da NET no mapa; o netrunner chega a até 6 m, conecta pelo painel do próprio token e a arquitetura abre na tela",
+  "Cyberpunk: afastar-se do ponto de acesso conectado é desconexão insegura, com o efeito do Black ICE que estava atrás",
+  "Cyberpunk: Ações na NET contadas por turno (pela Interface); cada programa e cada nó de controle uma vez por turno; em combate, só na sua vez",
+  "Cyberpunk: o Black ICE encontrado persegue o netrunner até ser derrubado ou despistado com Slide, e o mestre rola o ataque dele na vez dele",
+  "Cyberpunk: torreta ou drone controlado pela NET atira com as perícias do netrunner"
+ ],
+ "melhor": [
+  "Cyberpunk: escolha entre Zap e os programas de ataque; dano no Black ICE vale para todos os netrunners"
+ ],
+ "corrigido": [
+  "Cyberpunk: a NET aberta pela aba Mesa já encontra o seu token no mapa",
+  "Cyberpunk: só netrunners com cyberdeck conectam, uma arquitetura por vez, e o mestre não muda os andares com alguém dentro"
+ ]
+}
