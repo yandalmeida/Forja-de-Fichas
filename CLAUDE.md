@@ -11,7 +11,7 @@ arquivos separados, para que **duas contas trabalhando ao mesmo tempo não edite
 
 Site em português (Brasil) para jogar D&D 5e (regras de 2014 e de 2024), **Cyberpunk RED** (desde a versão 2026.12.21-k) e,
 em construção, **SW5e** (Star Wars sobre o 5e).
-Nome na interface: "A Forja". Na tela inicial a pessoa escolhe o sistema (D&D ou Cyberpunk RED) e o site inteiro muda.
+Nome na interface: "A Forja". Na tela inicial a pessoa escolhe o sistema (D&D, SW5e ou Cyberpunk RED) e o site inteiro muda.
 - **Fichas**: classes, subclasses, espécies, talentos, magias e itens das duas edições (PHB, Xanathar, Tasha,
   Mordenkainen, Costa da Espada, conteúdo de Warcraft e outros), subir/descer de nível, classes em paralelo
   (gestalt), Oficina para conteúdo próprio, importar ficha de PDF.
@@ -49,7 +49,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   A Vercel só publica o `main` (`git.deploymentEnabled` no `vercel.json`): branches não ganham prévia, porque o plano gratuito
   aceita só 100 publicações por dia e as prévias das duas contas esgotavam a cota.
 - `ferramentas/`: `montar.js` (src → index.html), `versao.js` (versão nova), `medir.py` (peso e tempo de abertura num celular
-  com 4G lento), `dividir.js` (leva um branch antigo, de `index.html` único, para `src/`), `icones.py`, `cpr/` (geradores do Cyberpunk).
+  com 4G lento), `dividir.js` (leva um branch antigo, de `index.html` único, para `src/`), `icones.py`, `cpr/` (geradores do Cyberpunk),
+  `sw5e/` (dados do SW5e), `modernizacao.js` (porcentagem do código modernizado).
 - `package.json`: só atalhos (`npm run montar|construir|sintaxe|testar`); o site não tem dependências.
 - `config.js`: URL e chave publicável do Supabase (podem ser públicas; a proteção é a RLS).
 - `banco/`: SQL do Supabase. `estrutura.sql` é a referência; os outros são migrações datadas, aplicadas à mão
@@ -93,7 +94,14 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - **Cada modo novo precisa da sua tela temática** no padrão das que existem: selo, título e texto próprios, um dado-símbolo
   animado que reage ao 20 e ao 1, paleta e fonte em `:root[data-sis=...]`, fundo animado (liga com o botão de efeitos e
   respeita "menos movimento") e crédito no rodapé. Classes `.so-<modo>` mostram um elemento só naquele modo.
-- Tema e tela inicial: `src/estilo/35-sw5e.css` e `src/app/95-sw5e/`. Teste: `testes/sw5e.py`.
+- Conteúdo: `src/catalogos/sw5e.js` (`window.SW5E`) é gerado por `python3 ferramentas/sw5e/gera.py` a partir de
+  `ferramentas/sw5e/dados/base.json` (números e nomes, extraídos por `extrai.py` do sistema SW5e para Foundry, GPL-3.0) e dos textos em
+  português de `ferramentas/sw5e/pt/*.json` (palavras próprias; o gerador falha se faltar texto). Nunca edite o `sw5e.js` à mão.
+- O conteúdo entra no motor do D&D como pacote `pk:'sw5e'` (`10-nucleo/025-sw5e-conteudo.js`): classes `sw_<classe>`, arquétipos,
+  espécies, antecedentes, talentos `sw5e_<k>`, poderes (pontos de Força/tecnologia em vez de espaços), armas `SW_ARMAS`, armaduras
+  `ARM['sw_<k>']`, escudos `SW_ESCUDOS` e itens `TL.I['sw5e_<k>']`. `ehSw(f)` diz se a ficha é de SW5e; listas do D&D precisam deixar
+  o SW5e de fora (`allowedDnd`, `ehPacoteSw(pk)`, `armDoModo(f)`). Dinheiro em créditos, guardado em `f.moedas.po`.
+- Tema, tela inicial e o que só o SW5e tem (poderes, equipamento): `src/estilo/35-sw5e.css` e `src/app/95-sw5e/`. Teste: `testes/sw5e.py`.
 
 ## Preferências do dono (como ele gosta de trabalhar)
 
@@ -160,8 +168,9 @@ O dono trabalha com duas contas do Claude no mesmo repositório. Para não se at
 - `ficha.md`: repaginada da ficha de D&D.
 - `conteudo-2014.md`: conferência do conteúdo de 2014 no wikidot (próximo: espécies).
 - `importar-pdf.md`: importar ficha de PDF.
-- `sw5e.md`: SW5e (Star Wars 5e), terceiro modo de regras sobre o motor de D&D; a etapa E0 mexe em arquivos compartilhados.
-- Versão publicada: a mais nova de `novidades/` (`ls novidades | tail -1`).
+- `sw5e.md`: SW5e (Star Wars 5e) sobre o motor de D&D; ficha completa (E0 a E3); falta mesa, consulta (Holocron) e conteúdo expandido.
+- Versão publicada: a mais nova de `novidades/` (`ls novidades | tail -1`), se a Vercel aceitou a publicação. Para conferir:
+  `gh api repos/yandalmeida/Forja-de-Fichas/commits/<sha>/statuses` ("rate limited" = cota do dia esgotada; publique de novo depois).
 
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
   `banco/` estão aplicadas**, até `2026-12-21_pv_publico.sql` (aplicadas pelo conector com o ok do dono em 21/12/2026: `objs_cyberpunk` libera `cpa`/`cpd`;
