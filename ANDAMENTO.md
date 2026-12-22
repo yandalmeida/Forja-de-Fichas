@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | conta 1 · claude/dnd-itens · 22/12/2026 16:40 (itens do SRD na loja, Rede, busca em inglês: catálogos, 40-ficha/170-180) |
 | conteudo-2014 | livre |
-| cyberpunk | livre |
+| cyberpunk | conta 2 · claude/cpr-leva-n · 22/12/2026 17:20 (Ação Carnal no painel do turno, revisão dos inimigos e da criação: 90-cyberpunk, src/mod/cpr-*) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
