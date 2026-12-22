@@ -52,3 +52,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | 2026.12.23-q (SW5e E1a) | 17,5% | 22,7% | 7,3% | 0/61 | 26/60 |
 | 22/12/2026 | token de Cyberpunk | 17,6% | 22,9% | 7,3% | 0/61 | 26/60 |
 | 22/12/2026 | token de Cyberpunk, leva 2 | 17,7% | 23,1% | 7,2% | 0/61 | 26/60 |
+| 22/12/2026 | 2026.12.23-u (SW5e E1b) | 18,0% | 23,1% | 7,2% | 0/61 | 28/60 |
