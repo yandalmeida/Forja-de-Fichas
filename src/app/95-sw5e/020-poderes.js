@@ -116,6 +116,20 @@ function swOpcoesPontos(f, c, i, nv) {
 }
 
 /* gasta os pontos ao conjurar; devolve false se não der (sem pontos ou círculo alto já usado) */
+/* para a mesa (Preparar, magia no lugar do ataque de oportunidade): o círculo mais baixo que os pontos ainda pagam, como
+   magBarata faz com os espaços de magia no D&D */
+function swPoderBarato(f, c, i, nv) {
+  const sp = f.magias[i],
+    tipo = swTipoDoPoder(f, sp),
+    T = c.swp && c.swp[tipo];
+  if (!T) return null;
+  for (let n = nv; n <= T.circuloMax; n++) {
+    const custo = n + 1,
+      altoJaUsado = n >= T.limite && T.altos.includes(n);
+    if (T.resta >= custo && !altoJaUsado) return { i, modo: 'pontos', lv: n, tx: `${custo} pts de ${SW_NOME_TIPO[tipo]}` };
+  }
+  return null;
+}
 function swGastaPontos(f, c, sp, lv) {
   const P = c.swp,
     tipo = swTipoDoPoder(f, sp),

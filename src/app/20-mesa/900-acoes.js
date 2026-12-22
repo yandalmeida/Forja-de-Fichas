@@ -424,7 +424,8 @@ Object.assign(act, {
     if (modoSis() === 'cpr') return act.rgcria(b || {});
     modal(
       `<h3>Regras de ${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar` +
-        ` personagem por ela já começa com elas.</p>${rgForm(RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+        (` personagem por ela já começa com elas.</p>${rgForm(modoSis() === 'sw5e' ? { ...RG0, sis: 'sw5e' } : RG0, modoSis())}<div class="row"` +
+          ` style="justify-content:flex-end;gap:8px;margin-top:14px">`) +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgcria">Criar mesa</button>` +
         `</div>`
     );
@@ -458,13 +459,8 @@ Object.assign(act, {
     if (fi && fichas[fi] && mundoDe(fichas[fi]) !== sesMundo(SES)) {
       await SB.from('sessao_membros').update({ ficha_id: null }).eq('sessao', id).eq('user_id', SBuser.id);
       await sesPuxaMembros();
-      sesAvisoTxt(
-        'Esta mesa é de ' +
-          (sesCpr(SES) ? 'Cyberpunk RED' : 'D&D') +
-          ': o seu personagem é de outro sistema e não entrou. Escolha um personagem de ' +
-          (sesCpr(SES) ? 'Cyberpunk RED' : 'D&D') +
-          ' no alto da mesa.'
-      );
+      const sistema = SISTEMAS[sesMundo(SES)].nome;
+      sesAvisoTxt(`Esta mesa é de ${sistema}: o seu personagem é de outro sistema e não entrou. Escolha um personagem de ${sistema} no alto da mesa.`);
     }
     location.hash = 'sessao';
     renderSessao();
@@ -509,7 +505,7 @@ Object.assign(act, {
   rgedita() {
     if (!SES || !SES.souMestre) return;
     modal(
-      `<h3>Regras da mesa</h3>${rgForm(rgDe() || RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+      `<h3>Regras da mesa</h3>${rgForm(rgDe() || RG0, sesMundo(SES))}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgsalva">Salvar</button>` +
         `</div>`
     );
@@ -2910,7 +2906,7 @@ Object.assign(act, {
         .filter(x => x.n.trim())
         .map(x => {
           const n = x.n.trim().slice(0, 80),
-            k = Object.keys(TL.I).find(k => TL.I[k].n.toLowerCase() === n.toLowerCase());
+            k = (sqItensDoSistema().find(([, item]) => item.n.toLowerCase() === n.toLowerCase()) || [])[0];
           return { n, q: Math.max(1, Math.min(999, +x.q || 1)), k: k || '' };
         }),
       po = Math.max(0, +$('#sq-po').value || 0);
@@ -2952,7 +2948,7 @@ Object.assign(act, {
         modal(saqueModalHTML());
         show({
           label: 'Saque dividido',
-          total: po ? R_[R_.length - 1] + (R_[0] !== R_[R_.length - 1] ? ' ou ' + R_[0] : '') + ' PO' : '🎁',
+          total: po ? R_[R_.length - 1] + (R_[0] !== R_[R_.length - 1] ? ' ou ' + R_[0] : '') + ' ' + sqMoeda() : '🎁',
           det: (po ? 'Para cada um dos ' + G.length + ' personagens.' : '') + (itens.length ? ' Cada item fica com quem pegar primeiro.' : '')
         });
       } else b.disabled = false;

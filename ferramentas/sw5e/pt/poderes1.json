@@ -13,7 +13,7 @@
   "burst": {
    "nome": "Explosão de Terra",
    "req": "",
-   "r": "O chão irrompe ao seu redor: cada criatura no alcance, exceto você, passa numa salvaguarda de DES ou sofre 1d8 de dano cinético (2d8 no 5º nível, 3d8 no 11º, 4d8 no 17º)."
+   "r": "O chão irrompe ao seu redor: cada criatura a até 1,5 m de você, exceto você, passa numa salvaguarda de DES ou sofre 1d8 de dano cinético (2d8 no 5º nível, 3d8 no 11º, 4d8 no 17º)."
   },
   "denounce": {
    "nome": "Denunciar",

@@ -886,6 +886,7 @@ function magBarata(f, c, nome) {
   const sp = f.magias[i],
     nv = +sp.nv || 1;
   if (sp.usos && +sp.usos.max > (+sp.usos.u || 0)) return { i, modo: 'uso', lv: nv, tx: 'uso sem espaço' };
+  if (ehSw(f)) return swPoderBarato(f, c, i, nv);
   for (let L = nv; L <= 9; L++) if ((c.slots[L - 1] || 0) - (+f.slots[L] || 0) > 0) return { i, modo: 'slot', lv: L, tx: 'espaço de ' + L + 'º' };
   if (c.pact && c.pact.lv >= nv && c.pact.q - (+f.pactUsed || 0) > 0) return { i, modo: 'pact', lv: c.pact.lv, tx: 'espaço de pacto' };
   return null;
@@ -895,6 +896,7 @@ function magGasta(f, m) {
   if (m.modo === 'slot') f.slots[m.lv] = (+f.slots[m.lv] || 0) + 1;
   else if (m.modo === 'pact') f.pactUsed = (+f.pactUsed || 0) + 1;
   else if (m.modo === 'uso') sp.usos.u = (+sp.usos.u || 0) + 1;
+  else if (m.modo === 'pontos') swGastaPontos(f, calc(f), sp, m.lv);
 }
 /* opções do jogador. fx(v) devolve o novo dano */
 function reacFicha(f, c, t, v, tipo, q, de) {

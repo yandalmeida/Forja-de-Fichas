@@ -447,24 +447,30 @@ function sqPend() {
     return p === 'todos' ? !pg.length : !pg.some(x => x.dono === SBuser.id);
   });
 }
+/* o saque segue o sistema da mesa: só itens dele no catálogo e, no SW5e, créditos no lugar das peças de ouro (guardados em po) */
+const sqSw = () => sesMundo(SES) === 'sw5e';
+const sqItensDoSistema = () => Object.entries(TL.I).filter(([, item]) => item && item.n && ehPacoteSw(item.pk) === sqSw());
+const sqMoeda = () => (sqSw() ? 'cr' : 'PO');
 function sqItensTxt(d) {
-  return [...(d.itens || []).map(x => (+x.q > 1 ? x.q + '× ' : '') + x.n), ...(+d.po ? [d.po + ' PO'] : [])].join(', ') || 'nada';
+  return [...(d.itens || []).map(x => (+x.q > 1 ? x.q + '× ' : '') + x.n), ...(+d.po ? [d.po + ' ' + sqMoeda()] : [])].join(', ') || 'nada';
 }
 function saqueModalHTML() {
   const L = saques(),
     mem = sesMembros.filter(m => m.user_id !== SBuser.id);
   MP.sqItens = MP.sqItens || [{ n: '', q: 1 }];
   return (
-    `<h3>🎁 Saque</h3><datalist id="sq-dl">${Object.values(TL.I)
+    `<h3>🎁 Saque</h3><datalist id="sq-dl">${sqItensDoSistema()
       .slice(0, 1500)
-      .map(i => `<option value="${esc(i.n)}">`)
+      .map(([, i]) => `<option value="${esc(i.n)}">`)
       .join('')}</datalist>
 ` +
     ` <div class="mini">` +
     `<div><label for="sq-n">Nome</label><input id="sq-n" maxlength="60" placeholder="Ex.: Baú do ogro" value="${esc((MP.sqF || {}).n || '')}">` +
     `</div><div><label for="sq-p">Para</label><select id="sq-p"><option value="todos">Qualquer jogador (o primeiro que pegar)</option>` +
-    `<option value="div"${(MP.sqF || {}).p === 'div' ? ' selected' : ''}>O grupo: ouro dividido, cada um pega os itens que quiser</option>${mem.map(m => `<option value="${esc(m.user_id)}"${(MP.sqF || {}).p === m.user_id ? ' selected' : ''}>${esc(m.nick || 'Jogador')}${m.ficha && m.ficha.nome ? ' (' + esc(m.ficha.nome) + ')' : ''}</option>`).join('')}</select>` +
-    `</div><div><label for="sq-po">Peças de ouro</label><input id="sq-po" type="number" min="0" inputmode="numeric" placeholder="0" value="${esc((MP.sqF || {}).po || '')}">` +
+    (`<option value="div"${(MP.sqF || {}).p === 'div' ? ' selected' : ''}>O grupo: ${sqSw() ? 'créditos divididos' : 'ouro dividido'}, cada` +
+      ` um pega os itens que quiser</option>${mem.map(m => `<option value="${esc(m.user_id)}"${(MP.sqF || {}).p === m.user_id ? ' selected' : ''}>${esc(m.nick || 'Jogador')}${m.ficha && m.ficha.nome ? ' (' + esc(m.ficha.nome) + ')' : ''}</option>`).join('')}</select>`) +
+    (`</div><div><label for="sq-po">${sqSw() ? 'Créditos' : 'Peças de ouro'}</label><input id="sq-po" type="number" min="0" inputmode="numeric"` +
+      ` placeholder="0" value="${esc((MP.sqF || {}).po || '')}">`) +
     (`</div>${(rgDe() || {}).prog === 'xp' ? `<div><label for="sq-xp">XP para dividir</label><input id="sq-xp" type="number" min="0" inputmode="numeric" placeholder="0"></div>` : ''}</div>
 ` +
       ` <label style="margin-top:8px">Itens <span class="mute" style="font-weight:500">(digite para buscar no catálogo ou escreva qualquer` +

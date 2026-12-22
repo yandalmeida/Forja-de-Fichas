@@ -148,7 +148,9 @@ function sesFechaLocal() {
       localStorage.removeItem(SES_K);
     } catch (e) {}
 }
-async function sesAbrir(id) {
+/* trocarModo: abrir a mesa leva o site para o sistema dela. Ao recarregar a página com uma mesa guardada, só troca se a pessoa
+   estiver na tela da mesa; na tela inicial o sistema escolhido por ela continua valendo */
+async function sesAbrir(id, trocarModo = true) {
   try {
     let r = await SB.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id', id).maybeSingle();
     let semTema = false;
@@ -158,7 +160,7 @@ async function sesAbrir(id) {
     }
     if (r.error || !r.data) throw 0;
     SES = { ...r.data, souMestre: r.data.mestre === SBuser.id, semTema, fundo: null };
-    if (sesMundo(SES) !== modoSis()) {
+    if (trocarModo && sesMundo(SES) !== modoSis()) {
       PF.sis = sesMundo(SES);
       PFsalva();
     }
@@ -446,7 +448,8 @@ const RG0 = { sis: '2024', prog: 'marcos', nv: 1, pv: 'livre', atr: 'livre', hb:
       [
         ['2024', 'D&D 2024'],
         ['2014', 'D&D 5e (2014)'],
-        ['livre', 'Cada um escolhe']
+        ['livre', 'Cada um escolhe'],
+        ['sw5e', 'SW5e (regras do 5e de 2014)']
       ]
     ],
     prog: [
@@ -512,13 +515,15 @@ function rgMeuNivel(f) {
   const m = sesMembros.find(x => x.user_id === SBuser.id);
   return m && m.ficha_id === f.id ? rgNivel(m.user_id) : null;
 }
-const rgHb = f => f.sis === 'hb' || (f.packs || []).some(p => seloDe(f.sis === '2014' ? p + '14' : p) === 'hb');
+/* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
+const rgHb = f => !ehSw(f) && (f.sis === 'hb' || (f.packs || []).some(p => seloDe(f.sis === '2014' ? p + '14' : p) === 'hb'));
 function rgAvisos(f, c, u) {
   const r = rgDe(),
     o = [],
     al = rgNivel(u);
   if (!r) return o;
-  if (r.sis !== 'livre' && f.sis !== r.sis) o.push('ficha de regras ' + (f.sis === 'hb' ? 'homebrew' : f.sis) + ', mesa de ' + r.sis);
+  if (r.sis !== 'livre' && r.sis !== 'sw5e' && !ehSw(f) && f.sis !== r.sis)
+    o.push('ficha de regras ' + (f.sis === 'hb' ? 'homebrew' : f.sis) + ', mesa de ' + r.sis);
   if (al && c.lvl > al) o.push('nível ' + c.lvl + ', a mesa está no ' + al);
   if (r.hb === 'nao' && rgHb(f)) o.push('usa homebrew');
   return o;
@@ -535,7 +540,7 @@ function rgHTML() {
       : '';
   const nv = +(SES.tema.nvl || 0) || +r.nv,
     L = [
-      ['Regras', rgTx(r, 'sis')],
+      ['Regras', sesMundo(SES) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : rgTx(r, 'sis')],
       ['Nível', r.prog === 'xp' ? 'Por XP, a partir do ' + r.nv : r.prog === 'marcos' ? nv + ', por marcos' : 'Cada um cuida, a partir do ' + r.nv],
       ['PV ao subir', rgTx(r, 'pv')],
       ['Atributos', rgTx(r, 'atr')],
@@ -549,12 +554,15 @@ function rgHTML() {
  <dl class="rgl">${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${r.txt ? `<p class="rgt">${esc(r.txt)}</p>` : ''}</div>`
   );
 }
-const rgForm = r =>
+/* opções de cada campo para o sistema da mesa: mesa de SW5e só tem a regra do SW5e; mesa de D&D não oferece o SW5e */
+const rgOpcoes = (k, L, mundo) => (k !== 'sis' ? L : mundo === 'sw5e' ? L.filter(([v]) => v === 'sw5e') : L.filter(([v]) => v !== 'sw5e'));
+const rgForm = (r, mundo = 'dnd') =>
   `<div class="rgf">${Object.entries(RG_OP)
     .map(
       ([k, [n, L]]) =>
-        `<div><label for="rg-${k}">${n}</label><select id="rg-${k}">${L.map(([v, t]) => `<option value="${v}"${v === String(r[k]) ? ' selected' : ''}>${t}</option>`).join('')}</select>` +
-        `</div>`
+        `<div><label for="rg-${k}">${n}</label><select id="rg-${k}">${rgOpcoes(k, L, mundo)
+          .map(([v, t]) => `<option value="${v}"${v === String(r[k]) ? ' selected' : ''}>${t}</option>`)
+          .join('')}</select>` + `</div>`
     )
     .join('')}</div>` +
   (`<div style="margin-top:10px"><label for="rg-txt">Regras da casa (opcional)</label><textarea id="rg-txt" maxlength="1500" style="min-height:80px"` +
@@ -603,6 +611,19 @@ function rgMudou(a) {
 }
 let sesLista = null,
   sesListaT = 0;
+/* quando as fichas chegam da nuvem depois da tela de Sessões já desenhada (primeiro login, link de convite), a lista
+   "Personagem que você vai usar" é refeita sem perder o que a pessoa já escolheu ou digitou */
+function sesFichasAtualiza() {
+  const lista = $('#ses-f');
+  if (!lista) return;
+  const escolhida = lista.value;
+  lista.innerHTML =
+    '<option value="">Nenhum (só assistir)</option>' +
+    sesFichas()
+      .map(f => `<option value="${esc(f.id)}">${esc(f.nome || 'Sem nome')}</option>`)
+      .join('');
+  lista.value = escolhida;
+}
 async function sesListaPuxa() {
   if (!SB || !SBuser) return;
   sesListaT = Date.now();

@@ -657,6 +657,7 @@ function ligarNuvem(db, me) {
         persist();
         if (view === 'inicio') renderHome();
         else if (view === 'ficha' && curCh && Date.now() - lastEdit > 4000) renderFicha();
+        else if ((view === 'sessoes' || view === 'sessao') && typeof sesFichasAtualiza === 'function') sesFichasAtualiza();
       }
     },
     () => setSync('erro')
@@ -801,7 +802,7 @@ function entrouSupa(u) {
     sid = localStorage.getItem(SES_K);
   } catch (e) {}
   if (sid)
-    sesAbrir(sid).then(() => {
+    sesAbrir(sid, view === 'sessao' || view === 'sessoes').then(() => {
       if (view === 'sessao' || view === 'sessoes') renderSessao();
     });
   else if (view === 'sessao' || view === 'sessoes') renderSessao();
