@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | livre |
 | conteudo-2014 | livre |
-| cyberpunk | conta 2 · claude/cpr-runner · 22/12/2026 14:15 (netrunner inimigo com programas, revisão da Oficina e da criação) |
+| cyberpunk | livre |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
