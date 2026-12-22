@@ -1,0 +1,184 @@
+/* Criações da Oficina (homebrew): guardar, enviar à conta e injetar nos catálogos do site */
+/* ================= HOMEBREW ================= */
+const HK = 'forja.hb.v1';
+let HB = {};
+try {
+  HB = JSON.parse(localStorage.getItem(HK) || '{}') || {};
+} catch (e) {
+  HB = {};
+}
+const persistHB = () => {
+  try {
+    localStorage.setItem(HK, JSON.stringify(HB));
+  } catch (e) {}
+};
+const hbBusy = {},
+  hbPend = {};
+function pushHB(id) {
+  if (!remote || !HB[id]) return;
+  if (hbBusy[id]) {
+    hbPend[id] = 1;
+    return;
+  }
+  hbBusy[id] = 1;
+  Promise.resolve(remote.db.doc(remote.base + '/lists/hb/' + id).set(clone(HB[id])))
+    .catch(() => setSync('erro'))
+    .finally(() => {
+      hbBusy[id] = 0;
+      if (hbPend[id]) {
+        hbPend[id] = 0;
+        pushHB(id);
+      }
+    });
+}
+const TIPOS = {
+  sub: ['Subclasse', 'Subclasses'],
+  tal: ['Talento', 'Talentos'],
+  mag: ['Magia', 'Magias'],
+  arma: ['Arma', 'Armas'],
+  armd: ['Armadura', 'Armaduras e escudos'],
+  item: ['Item', 'Itens mágicos'],
+  bg: ['Antecedente', 'Antecedentes'],
+  esp: ['Raça/espécie', 'Raças e espécies'],
+  mon: ['Monstro', 'Monstros'],
+  tok: ['Token', 'Tokens'],
+  tab: ['Tabela', 'Tabelas']
+};
+const MAXOK = v => v === 'pb' || v === 'lvl' || v === '1+lvl' || /^mod:(for|des|con|int|sab|car)$/.test(v);
+function injectHB() {
+  if (typeof cpHbInject === 'function') cpHbInject(); /* no carregamento, 90-cyberpunk chama no fim */
+
+  for (const cl in R.SUB) for (const k in R.SUB[cl]) if (k.startsWith('hb_')) delete R.SUB[cl][k];
+  for (const k in TL.T) if (k.startsWith('hb_')) delete TL.T[k];
+  for (const k in TL.I) if (k.startsWith('hb_')) delete TL.I[k];
+  [BG, P14.BGS, TL.BGTAL, PROFS.BGX['2024'], PROFS.BGX['2014']].forEach(o => {
+    for (const k in o) if (k.startsWith('hb_')) delete o[k];
+  });
+  for (const k in ARM)
+    if (k.startsWith('hb_')) {
+      delete ARM[k];
+      delete ARMKG[k];
+    }
+  [SP, P14.RACAS, window.TRACOS || {}].forEach(o => {
+    for (const k in o) if (k.startsWith('hb_')) delete o[k];
+  });
+  for (let i = MG.lista.length - 1; i >= 0; i--)
+    if (MG.lista[i].pk === 'hb') {
+      delete MG.porNome[MG.lista[i].n.toLowerCase()];
+      MG.lista.splice(i, 1);
+    }
+  Object.values(HB).forEach(h => {
+    if (!h || h.deleted) return;
+    const k = 'hb_' + h.id;
+    try {
+      if (h.tipo === 'sub' && CL[h.classe]) {
+        R.SUB[h.classe] = R.SUB[h.classe] || {};
+        R.SUB[h.classe][k] = {
+          n: h.nome || 'Subclasse',
+          pk: 'hb',
+          f: (h.feats || []).filter(x => x.n).map(x => [Math.max(1, Math.min(20, +x.nv || 3)), x.n, x.t || '']),
+          rs: (h.rs || [])
+            .filter(r => r.n)
+            .map(r => ({
+              n: r.n,
+              max: MAXOK(String(r.max).trim()) ? String(r.max).trim() : Math.max(1, +r.max || 1),
+              rest: r.rest || 'longo',
+              roll: r.roll || '',
+              nv: +r.nv || 1
+            }))
+        };
+      }
+      if (h.tipo === 'armd' && h.cat !== 'e') {
+        ARM[k] = [(h.nome || 'Armadura') + ' ✦', Math.max(0, +h.ca || 10), ['l', 'm', 'p'].includes(h.cat) ? h.cat : 'm'];
+        ARMKG[k] = +h.kg || 0;
+      }
+      if (h.tipo === 'tal')
+        TL.T[k] = {
+          n: h.nome || 'Talento',
+          cat: h.cat || 'geral',
+          pk: 'hb',
+          a: h.a && h.a.length ? h.a : null,
+          fx: { ini: h.ini ? 'pb' : 0, pvNivel: +h.pvn || 0, desl: +h.desl || 0, ca: +h.ca || 0, pas: +h.pas || 0 },
+          skFix: h.sk || [],
+          r: h.r || ''
+        };
+      if (h.tipo === 'mag') {
+        const nm = (h.nome || 'Magia').trim();
+        if (MG.porNome[nm.toLowerCase()]) return;
+        const s = {
+          n: nm,
+          nv: +h.nv || 0,
+          esc: h.esc || 'Homebrew',
+          cl: h.cl || [],
+          t: h.t || 'Ação',
+          a: h.al || '—',
+          dur: h.dur || 'Instantânea',
+          conc: !!h.conc,
+          rit: !!h.rit,
+          raios: false,
+          kind: h.kind || '',
+          dado: h.dado || '',
+          tipo: h.tipo2 || '',
+          up: h.up || '',
+          res: h.r || '',
+          ef: h.ef || null,
+          pk: 'hb'
+        };
+        MG.lista.push(s);
+        MG.porNome[nm.toLowerCase()] = s;
+      }
+      if (h.tipo === 'esp') espInject(h, k);
+      if (h.tipo === 'bg') {
+        const sk = (h.sk || []).slice(0, 2),
+          a = (h.a || []).length === 3 ? h.a : ['for', 'des', 'con'],
+          tal = TL.T[h.tal] ? h.tal : '',
+          X = {
+            fixo: h.fer && PROFS.FN[h.fer] ? [h.fer] : [],
+            it: String(h.it || '')
+              .split(/\n|;/)
+              .map(x => x.trim())
+              .filter(Boolean)
+              .map(x => [x, 1, 0]),
+            po: Math.max(0, +h.po || 0)
+          };
+        if (h.sis !== '2014') {
+          BG[k] = { n: h.nome || 'Antecedente', a, sk, t: tal ? TL.T[tal].n : '', pk: 'hb', r: h.r || '' };
+          if (tal) TL.BGTAL[k] = tal;
+          PROFS.BGX['2024'][k] = X;
+        }
+        if (h.sis !== '2024') {
+          P14.BGS[k] = { n: h.nome || 'Antecedente', sk, pk: 'hb', r: h.r || '' };
+          PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +h.idi || 0) };
+        }
+      }
+      if (h.tipo === 'item') {
+        const fx = {};
+        if (+h.ca) fx.ca = +h.ca;
+        if (+h.sv) fx.sv = +h.sv;
+        if (+h.chk) fx.chk = +h.chk;
+        if (+h.atkMag) fx.atkMag = +h.atkMag;
+        if (+h.cdM) fx.cd = +h.cdM;
+        if (h.mcl && (fx.cd || fx.atkMag)) fx.mcl = h.mcl;
+        if (h.dres) fx.res = h.dres;
+        if (h.dimu) fx.imu = h.dimu;
+        if (h.setA && +h.setV) fx.set = { [h.setA]: +h.setV };
+        TL.I[k] = {
+          n: h.nome || 'Item',
+          cat: 'Homebrew',
+          pk: 'hb',
+          rar: h.rar || undefined,
+          kg: +h.kg || 0,
+          sint: h.sint ? 1 : 0,
+          fx: Object.keys(fx).length ? fx : null,
+          uso: h.uso || '',
+          pw: h.pw && h.pw.length ? h.pw : undefined,
+          cargas: +h.cargas || 0,
+          eqt: ['arma', 'armadura', 'escudo'].includes(h.sub) ? h.sub : '',
+          r: h.r || ''
+        };
+      }
+    } catch (e) {
+      console.warn('Criação com dados quebrados:', h.id, e);
+    }
+  });
+}

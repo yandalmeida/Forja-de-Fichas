@@ -1,0 +1,69 @@
+/* Aparência dos tokens: anel, cor, estágios de vida e tamanho no mapa (usado também pela mesa e pelo Cyberpunk) */
+const ANEL_E = [
+    ['solido', 'Liso'],
+    ['duplo', 'Duplo'],
+    ['grad', 'Degradê'],
+    ['conico', 'Prisma'],
+    ['tracejado', 'Tracejado'],
+    ['gira', 'Girando'],
+    ['dourado', 'Dourado'],
+    ['prata', 'Prateado'],
+    ['sem', 'Sem anel']
+  ],
+  ANEL_W = [
+    ['fino', 'Fino'],
+    ['normal', 'Normal'],
+    ['grosso', 'Grosso']
+  ],
+  ANEL_G = [
+    ['', 'Nenhum'],
+    ['brilho', 'Brilho'],
+    ['pulsa', 'Pulsante']
+  ];
+const okHex = (c, d) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : d);
+function anelCls(a) {
+  a = a || {};
+  return [a.e && a.e !== 'solido' ? 'an-' + a.e : '', a.w && a.w !== 'normal' ? 'an-' + a.w : '', a.g ? 'an-' + a.g : ''].filter(Boolean).join(' ');
+}
+function anelVars(cor, a) {
+  a = a || {};
+  const c = okHex(cor, '#b3263a');
+  return `background:${c};--a:${c};--b:${okHex(a.c2, '#f5c542')}`;
+}
+function tokPvEst(f, c) {
+  const L = ((f && f.tokPv) || []).filter(x => x.img && +x.pct > 0).sort((a, b) => +a.pct - +b.pct);
+  if (!L.length) return null;
+  try {
+    c = c || (ehCpr(f) ? cpCalc(f) : calc(f));
+  } catch (e) {
+    return null;
+  }
+  const p = (Math.max(0, +f.pv.atual || 0) / Math.max(1, +c.pv || 1)) * 100;
+  return L.find(x => p <= +x.pct) || null;
+}
+function tokPrevHTML(f, px, img) {
+  const cor = anelCor(f) || temaCor(f) || '#b3263a',
+    im = img !== undefined ? img : f.tokImg || f.foto;
+  return (
+    `<span class="tkprev" style="width:${px}px;height:${px}px"><span class="tkr ${anelCls(f.tokAnel)}" style="${anelVars(cor, f.tokAnel)}">` +
+    `<span class="tki" style="${im ? `background-image:url('${okImg(im)}')${im === f.foto ? fotoBgEst(f) : ''}` : `background:${esc(cor)};font-size:${Math.round(px / 3)}px`}">${
+      im
+        ? ''
+        : esc(
+            String(f.nome || '?')
+              .trim()
+              .split(/\s+/)
+              .map(w => w[0] || '')
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()
+          )
+    }</span>` +
+    `</span></span>`
+  );
+}
+const tamTok = f => {
+  if (f && +f.tokTam) return +f.tokTam;
+  const sp = f && spOf(f);
+  return (sp && TAMTOK[sp.tam]) || 1;
+};

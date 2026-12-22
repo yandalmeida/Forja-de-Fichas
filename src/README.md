@@ -17,14 +17,17 @@ app/                 o aplicativo, em ordem
   20-mesa/           sessão, mapa, tokens, combate automático, reações, áreas, sons, resumo
   30-telas/          rotas, d20, tela inicial, assistente de criação
   40-ficha/          ficha, níveis, talentos, magias, itens, loja
-  50-oficina/        homebrew
+  50-oficina/        homebrew: dados e catálogo (010), espécies (020), aparência dos tokens (030), tipos (040), compartilhar
+                     criações (050), pastas e tela (060), tokens dos personagens (070), monstros (080), editores (090)
   60-acoes/          modais, ações gerais, o despachante de cliques (030-novidades.js) e novidades
-  70-tomo/           Tomo das Brasas
+  70-tomo/           Tomo das Brasas: só a entrada da tela e a ficha-modelo; o resto está em mod/tomo/
   80-importar/       importar ficha: só a escolha do arquivo; o leitor de PDF está em mod/importar/
   90-cyberpunk/      tudo do modo Cyberpunk RED
-  95-sw5e/           modo SW5e: tela inicial (céu, d20 holográfico), telas em construção; depois classes, poderes...
+  95-sw5e/           modo SW5e: tela inicial (céu, d20 holográfico), poderes e equipamento na ficha, tokens na Oficina
 mod/                 módulos de verdade (import/export), baixados só quando o código pede
   importar/          leitor de PDF de D&D (também usado pelo de Cyberpunk)
+  tomo/              Tomo das Brasas (enciclopédia), baixado na primeira visita
+  net/               netrunning do Cyberpunk
 ```
 
 ## Regras que valem para o aplicativo
