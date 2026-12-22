@@ -47,7 +47,11 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   `node ferramentas/montar.js` (os testes de navegador abrem esse `index.html`; o `testes/grupo.sh` já monta). `publico/` é
   feito por `construir.js` (Vercel): monta `src/`, um arquivo com hash por pasta do app em `publico/d/`, a CSP e os JSON.
   A Vercel só publica o `main` (`git.deploymentEnabled` no `vercel.json`): branches não ganham prévia, porque o plano gratuito
-  aceita só 100 publicações por dia e as prévias das duas contas esgotavam a cota.
+  aceita só **100 publicações por dia (24 h corridas)** e as prévias das duas contas esgotavam a cota. **Todo envio ao `main` gasta
+  uma publicação**, mesmo que só mude `docs/` (publicação pulada pela Vercel também conta). Veja "Publicar em lotes" abaixo.
+- **Prévia local:** `npm run previa` (`ferramentas/previa.js`) monta como a Vercel (`construir.js` → `publico/`) e serve em
+  `http://localhost:8080`. É assim que o dono vê um branch antes de ir ao `main` (`git fetch && git switch <branch> && npm run previa`).
+  Com login, a prévia usa o banco de verdade.
 - `ferramentas/`: `montar.js` (src → index.html), `versao.js` (versão nova), `medir.py` (peso e tempo de abertura num celular
   com 4G lento), `dividir.js` (leva um branch antigo, de `index.html` único, para `src/`), `icones.py`, `cpr/` (geradores do Cyberpunk),
   `sw5e/` (dados do SW5e), `modernizacao.js` (porcentagem do código modernizado).
@@ -108,15 +112,16 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - Dividir o trabalho em etapas ("levas") e, quando fizer sentido, usar agentes com funções separadas (design, verificador de código,
   quem corrige, quem procura melhorias). Economizar tokens sem perder qualidade: o objetivo é efetividade.
 - Testes: rodar localmente só os da área mexida; o GitHub roda a suíte inteira.
-- Ele autorizou seguir direto, sem pedir confirmação a cada passo, e publicar no `main` quando os testes passarem.
-  Mudanças no banco continuam precisando do ok dele.
+- Ele autorizou seguir direto, sem pedir confirmação a cada passo. **Publicar no `main` é em lote** (ver "Publicar em lotes"):
+  quando ele pedir, ou ao pausar/parar, com os testes do GitHub passando. Mudanças no banco continuam precisando do ok dele.
 - Textos de regras sempre em português e com palavras próprias (nunca copiar livros).
 - Ao terminar cada pedido: mostrar o resultado (capturas de tela quando é visual) e propor os próximos passos.
 
 ## Como trabalhar
 
-1. **Antes de tudo:** `git fetch origin main` e comece um branch `claude/<assunto-curto>` a partir do `origin/main` mais novo.
-   Leia `docs/frentes/<frente>.md` da frente em que vai mexer e os registros mais novos (`ls docs/registro | tail`).
+1. **Antes de tudo:** `git fetch origin` e veja quem está em qual frente: `git show origin/coordenacao:ANDAMENTO.md`.
+   Comece um branch `claude/<assunto-curto>` a partir do `origin/main` mais novo. Leia `docs/frentes/<frente>.md` da frente
+   em que vai mexer e os registros mais novos (`ls docs/registro | tail`).
 2. Edite os arquivos de `src/` (e o que mais precisar). Nunca o `index.html`, `novidades.json` ou `versao.json` da raiz.
 3. **Mudança visível = versão nova**, feita só no fim (passo 6): `node ferramentas/versao.js "Título" --novo "..." --melhor "..." --corrigido "..."`
    cria `novidades/<próxima versão>.json` (textos para quem joga, simples, sem jargão). Formato `AAAA.MM.DD-letra`; depois de `-z` a data sobe.
@@ -124,10 +129,23 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
    `node ferramentas/montar.js` e os testes
    Python da área mexida (`pip install playwright reportlab && playwright install chromium`). Mudança no banco: crie
    `banco/AAAA-MM-DD_assunto.sql` + `testes/banco_assunto.mjs` e adicione ao workflow.
-5. Ao terminar: atualize `docs/frentes/<frente>.md` (o que mudou, nomes no código, o que falta; volte "Em andamento" para ninguém)
-   e crie `docs/registro/AAAA-MM-DD-hhmm-assunto.md` com uma ou duas linhas. Commits em português, curtos, descrevendo o resultado.
-6. Para publicar: `git fetch origin main && git rebase origin/main`, crie a versão (passo 3), envie o branch e, com os testes do
-   GitHub passando, junte ao `main` (a Vercel publica o `main`). Lembre o dono de aplicar no Supabase qualquer SQL novo de `banco/`.
+5. Ao terminar uma leva: atualize `docs/frentes/<frente>.md` (o que mudou, nomes no código, o que falta) e crie
+   `docs/registro/AAAA-MM-DD-hhmm-assunto.md` com uma ou duas linhas, **no mesmo commit do trabalho** (nunca envie só documentação
+   ao `main`). Envie o branch (de graça: só roda os testes do GitHub) e mostre ao dono as capturas e o comando da prévia local.
+   Commits em português, curtos, descrevendo o resultado.
+6. Para publicar (em lote, ver abaixo): `git fetch origin main && git rebase origin/main`, crie **uma** versão para o lote (passo 3),
+   envie o branch e, com os testes do GitHub passando, junte ao `main` (a Vercel publica o `main`). Ao fim da frente, tire a
+   marcação em `coordenacao`. Lembre o dono de aplicar no Supabase qualquer SQL novo de `banco/`.
+
+## Publicar em lotes (cota da Vercel)
+
+- As levas se acumulam no branch da frente (cada envio ao branch roda os testes do GitHub e não gasta cota).
+- Vai ao `main` só: quando o dono pedir (depois de ver a prévia local), ao pausar/parar a sessão, ou se o lote passar de
+  ~3 horas. Um envio ao `main` = uma publicação, não importa quantos commits leve. Meta: **até ~20 publicações por dia por conta**.
+- Nada de envio ao `main` só com `docs/`, medição, registro ou marcação de frente.
+- Se o `main` mudou durante os testes, rebase e espere os testes de novo **sem criar outra publicação no meio**.
+- Cota esgotada (a Vercel recusa com `api-deployments-free-per-day`): pare de enviar ao `main`, siga trabalhando no branch e avise o dono
+  (a cota volta 24 h depois das publicações mais antigas). Dá para ver as publicações recentes pelo conector da Vercel (`list_deployments`).
 
 ## Modernização (aos poucos, junto com o trabalho de cada frente)
 
@@ -150,9 +168,12 @@ cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Ro
 ## Duas contas ao mesmo tempo
 
 O dono trabalha com duas contas do Claude no mesmo repositório. Para não se atrapalharem:
-- **Uma frente por conta.** Ao começar, marque `Em andamento: <conta/branch>, <data>` no `docs/frentes/<frente>.md` e envie só esse
-  arquivo direto ao `main` (`git commit` + `git push origin HEAD:main`). Se a frente já estiver marcada por outra conta, escolha outra
-  ou pergunte ao dono. Mexer no mesmo arquivo de `src/` que a outra conta está mexendo é o único caso de conflito difícil.
+- **Uma frente por conta.** A marcação fica no branch `coordenacao` (arquivo `ANDAMENTO.md`, uma linha por frente), que não publica nada.
+  Ao começar: `git fetch origin coordenacao`, confira que a frente está livre, troque a linha para `<conta> · <branch> · <data hora>` e envie
+  só esse branch (`git worktree` ou `git switch coordenacao`, commit e `git push origin coordenacao`; se recusar por estar atrasado,
+  `git pull --rebase` e envie de novo). Ao terminar, volte a linha para `livre`. Se a frente já estiver marcada por outra conta,
+  escolha outra ou pergunte ao dono. O `Em andamento` dos `docs/frentes/*.md` não é mais usado.
+  Mexer no mesmo arquivo de `src/` que a outra conta está mexendo é o único caso de conflito difícil.
 - **Arquivos de cada sessão são novos:** registro em `docs/registro/`, versão em `novidades/`. Nunca edite o registro de outra sessão.
 - **Versão repetida:** se o `main` ganhou a mesma versão enquanto você esperava os testes (o rebase avisa: os dois criaram
   `novidades/X.json`), rode `node ferramentas/versao.js --renumera X` no seu branch e envie de novo.
