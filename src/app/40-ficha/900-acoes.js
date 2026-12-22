@@ -437,7 +437,8 @@ Object.assign(act, {
       }
       f.conc = '';
       f.inataOn = false;
-      f.protArc = false; // a Proteção Arcana do abjurador some no descanso longo e volta ao conjurar uma abjuração
+      f.protArc = false;
+      if (f.estrela) poeConstelacao(f, ''); // a Forma Estrelada dura 10 minutos // a Proteção Arcana do abjurador some no descanso longo e volta ao conjurar uma abjuração
     });
     if (SES && MP.toks) {
       const fid = (F() || {}).id;
@@ -2603,5 +2604,55 @@ Object.assign(act, {
       det: esc(rolagem.det || q + 'd' + cfg.lado) + ' · restam ' + (resta - q),
       mudo: true
     });
+  },
+  /* Forma Estrelada (190-subclasses-mesa) */
+  estrela() {
+    const f = F();
+    if (f) modal(constelacaoHTML(f, !!f.estrela));
+  },
+  estrelaliga(b) {
+    const f = F();
+    if (!f) return;
+    const c = calc(f),
+      trocando = !!f.estrela;
+    if (trocando && nvCl(f, 'druida') < 10) return sesAvisoTxt('Só no 10º nível dá para trocar a constelação sem sair da forma.');
+    if (!trocando && usosRestantes(f, c, 'forma').resta <= 0) return sesAvisoTxt('Sem usos de Forma Selvagem.');
+    const k = b.dataset.v;
+    closeModal();
+    upd(g => {
+      if (!trocando) {
+        g.res = g.res || {};
+        g.res.forma = (+g.res.forma || 0) + 1;
+      }
+      poeConstelacao(g, k);
+    });
+    sesAvisoTxt('✨ Forma Estrelada: ' + CONSTELACOES[k].n + '. ' + CONSTELACOES[k].t);
+  },
+  estreladesliga() {
+    upd(g => poeConstelacao(g, ''));
+    sesAvisoTxt('A Forma Estrelada acabou.');
+  },
+  /* bárbaros de 2024 em fúria (190-subclasses-mesa) */
+  ferafuria(b) {
+    const k = b.dataset.v;
+    closeModal();
+    upd(g => {
+      g.feraFuria = k;
+    });
+    sesAvisoTxt('Fúria do Selvagem: ' + FERAS_DA_FURIA[k].n + '. ' + FERAS_DA_FURIA[k].t);
+  },
+  forcavital() {
+    const f = F();
+    if (f) forcaVital(f);
+  },
+  /* Companheiro Primitivo (20-mesa/150-invocacoes) */
+  companheiro() {
+    const f = F();
+    if (f) modal(companheiroHTML(f, calc(f)));
+  },
+  compcria(b) {
+    const f = F();
+    closeModal();
+    if (f) companheiroCria(f, b.dataset.v);
   }
 });

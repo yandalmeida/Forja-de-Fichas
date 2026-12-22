@@ -1394,6 +1394,7 @@ function doCast(i, modo, lv) {
         tot = r.total + vd,
         dv = vd ? ' +' + vd + ' (Discípulo da Vida)' : '';
       const A_ = curaAlvos();
+      if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) calice(f, c); // Forma Estrelada (190-subclasses-mesa)
       if (A_.length) {
         MP.dnPend = { alvos: A_, v: tot, cura: 1, tipo: '', de: sp.nome, nv: lv, ...(cv ? { cv: 2 + +lv } : {}) };
         show({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, aplica: true });

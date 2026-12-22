@@ -455,3 +455,119 @@ function invVigia(mt, f) {
     sesAvisoTxt('✨ ' + fora.map(t => nomeVisto(t)).join(', ') + ' desapareceu' + (fora.length > 1 ? 'ram' : '') + '.');
   }
 }
+
+/* ---- Companheiro Primitivo (patrulheiro Mestre das Feras de 2024): a fera vira token com ficha (dados.mon), no modelo das invocações.
+   Não depende de concentração; fica até cair a 0 PV ou ser trocada. Dados do token: compDe (ficha), compSrc (token do patrulheiro). ---- */
+const COMPANHEIROS = {
+  terra: {
+    n: 'Fera da Terra',
+    desl: '12 m, Escalada 12 m',
+    at: { for: 14, des: 14, con: 15, int: 8, sab: 14, car: 11 },
+    golpe: { n: 'Golpe da Fera', d: '1d8', k: 2, td: 'Contundente, cortante ou perfurante' },
+    tr: [['Investida', 'Se correr ao menos 6 m em linha reta até o alvo antes de acertar: +1d6 de dano e, se for Grande ou menor, fica caído.']]
+  },
+  mar: {
+    n: 'Fera do Mar',
+    desl: '1,5 m, Natação 18 m',
+    at: { for: 14, des: 14, con: 15, int: 8, sab: 14, car: 11 },
+    golpe: { n: 'Golpe da Fera', d: '1d6', k: 2, td: 'Contundente ou perfurante' },
+    tr: [
+      ['Anfíbio', 'Respira ar e água.'],
+      ['Agarrar', 'Ao acertar, o alvo fica agarrado (CD para escapar = a das suas magias).']
+    ]
+  },
+  ceu: {
+    n: 'Fera do Céu',
+    desl: '3 m, Voo 18 m',
+    at: { for: 6, des: 16, con: 13, int: 8, sab: 14, car: 11 },
+    golpe: { n: 'Golpe da Fera', d: '1d4', k: 3, td: 'Cortante' },
+    tr: [['Voo Rasante', 'Não provoca ataques de oportunidade ao voar para fora do alcance de um inimigo.']],
+    pv: 4
+  }
+};
+function companheiroMon(f, c, tipo) {
+  const D = COMPANHEIROS[tipo],
+    n = nvCl(f, 'patrulheiro'),
+    sab = c.m.sab,
+    pv = (D.pv || 5) + (D.pv || 5) * n,
+    atk = c.pb + sab,
+    ataques = n >= 11 ? 2 : 1;
+  return {
+    id: 'comp_' + tipo,
+    nome: D.n,
+    tam: 'Médio',
+    tipoM: 'Fera',
+    ali: 'Neutro',
+    ca: 13 + sab,
+    caN: 'armadura natural',
+    pv,
+    pvD: '',
+    desl: D.desl,
+    at: { ...D.at },
+    nd: '—',
+    svP: [],
+    skP: [],
+    skE: [],
+    vul: '',
+    res: '',
+    imu: '',
+    imuC: '',
+    sent: 'Visão no escuro 18 m',
+    idi: 'entende os idiomas que você fala',
+    tr: [
+      ...D.tr.map(([n_, t]) => ({ n: n_, t })),
+      {
+        n: 'Vínculo Primitivo',
+        t:
+          'Age no seu turno e só se esquiva, a não ser que você use a ação bônus para comandar uma ação ou troque um dos seus ataques pelo golpe dela' +
+          (ataques > 1 ? '; ao comandar o golpe, ataca duas vezes (Fúria Bestial).' : '.')
+      }
+    ],
+    ac: [{ n: D.golpe.n, atk, a: 'mag', al: 'alcance 1,5 m', dano: D.golpe.d + '+' + (D.golpe.k + sab), td: D.golpe.td.split(' ')[0], t: D.golpe.td }],
+    bo: [],
+    re: [],
+    le: [],
+    leN: 0,
+    r: 'Companheiro Primitivo de ' + (f.nome || 'patrulheiro') + ' (' + n + 'º nível)'
+  };
+}
+function companheiroHTML(f, c) {
+  const botoes = Object.entries(COMPANHEIROS)
+    .map(([k, D]) => {
+      const m = companheiroMon(f, c, k);
+      return (
+        `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="compcria" data-v="${k}">` +
+        `<b>${esc(D.n)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">${esc(m.ac[0].n + ' +' + m.ac[0].atk + ' · ' + m.ac[0].dano)}</small></button>`
+      );
+    })
+    .join('');
+  return `<h3>Companheiro Primitivo</h3><p class="mute" style="font-size:13px;margin:0 0 10px">A fera aparece ao seu lado no mapa. Trocar de fera, só no descanso longo.</p><div style="display:grid;gap:8px">${botoes}</div>`;
+}
+async function companheiroCria(f, tipo) {
+  const eu = aoeMeuTok();
+  if (!SES || !eu || !$('#mapa')) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa para chamar o companheiro.');
+  const c = calc(f),
+    m = companheiroMon(f, c, tipo),
+    cel = mpCel(),
+    x = Math.max(0, Math.min(mpW(), eu.x + cel)),
+    y = eu.y;
+  const dd = { mon: m, hp: m.pv, max: m.pv, ca: m.ca, temp: 0, cond: [], pub: true, compDe: f.id, compSrc: eu.id, ts: Date.now() };
+  const velho = [...MP.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && mpPode(t));
+  if (velho) await mpDadosSalva(velho, dd);
+  else if (
+    !(await mpNovoTok({
+      dono: SBuser.id,
+      nome: m.nome + ' de ' + (f.nome || '?'),
+      cor: '#3f8f4f',
+      img: tkaMon(m),
+      tam: 1,
+      x,
+      y,
+      dados: { ...dd, and: andDe(eu) || undefined }
+    }))
+  )
+    return;
+  sesAvisoTxt(
+    '🌿 ' + m.nome + ' está ao seu lado: CA ' + m.ca + ', ' + m.pv + ' PV, ' + m.desl + '. ' + m.ac[0].n + ' +' + m.ac[0].atk + ' (' + m.ac[0].dano + ').'
+  );
+}

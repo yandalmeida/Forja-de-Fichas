@@ -45,5 +45,16 @@ Técnica da Mão Aberta (`maoab` em `ecoClasseHTML`/`ecoClasse` + `act.maoab`; E
 - Sacerdote da Guerra: o ataque bônus gasta o uso (`RES_DO_ATAQUE_BONUS` em 20-mesa/050).
 - Magias grátis de subclasse: `RES_MAG` aceita lista e `resDaMagiaGratis` (Passo Nebuloso por Passos Feéricos/Andarilho Nebuloso/Passo do Luar,
   Raio Guiador, Invocar Dragão, Telecinésia, Invocar Fada/Fera).
-**Fila (da auditoria, nesta ordem):** Rajada do Perseguidor (amedrontado em área), Clarão Protetor Aprimorado, Forma Estrelada, Fúria do Selvagem/
-Vitalidade da Árvore, Companheiro Primitivo (token no modelo de `invMon`), Rajada de Cura e Dano (misericórdia 11º).
+**2026.12.24-v ✅ (mesmos arquivos + `testes/subclasses_mesa.py`):**
+- Rajada do Perseguidor (Vigia Sombrio 2024, 11º): `efx:'rajada'` no Golpe Terrível do DMGX; `EFEITOS_EXTRAS` + `efeitoExtraHTML` (chips `sitefx`)
+  e `efeitoExtraAplica` (Golpe Súbito avisa; Medo em Massa pede SAB a quem estiver a até 3 m do alvo, amedrontado até o começo do seu turno).
+- Clarão Protetor Aprimorado (Luz 2024, 6º): na reação (`ajOpc`, 20-mesa/090), o alvo ganha 2d6 + SAB PV temporários.
+- Forma Estrelada: botão na Forma Selvagem (`CONSTELACOES`, `poeConstelacao`, ações `estrela`/`estrelaliga`/`estreladesliga`). Arqueiro vira arma
+  temporária (attr SAB, radiante, `w.estrela`); Cálice em `doCast` (`calice`); Dragão só como lembrete; troca no 10º; some no descanso longo.
+- Bárbaros 2024 (`aoEntrarEmFuria`, chamado em `dxtog` ao ligar a Fúria): Árvore do Mundo ganha PV temporários = nível e botão Força Vital
+  (`forcaVital`, d6 × bônus de fúria em quem estiver marcado a até 3 m); Coração Selvagem escolhe Águia/Lobo/Urso (`f.feraFuria`; Urso nas
+  resistências de `defFicha` com a fúria ligada).
+- Companheiro Primitivo (Mestre das Feras 2024): `COMPANHEIROS`, `companheiroMon`, `companheiroCria` em 20-mesa/150 (token com `dados.mon`,
+  `compSrc`); botão na linha da Marca do Caçador.
+**Fila:** Rajada de Cura e Dano (misericórdia 11º), Dragão da Forma Estrelada no d20 (mínimo 10), Galhos da Árvore (reação de puxar), comandos
+do companheiro (ação bônus) e Fúria Bestial, magias com duração sem automação (Orientação, Escuridão, Piscar, Muralhas, Animar Objetos).

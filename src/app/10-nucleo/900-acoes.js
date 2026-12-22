@@ -106,6 +106,12 @@ Object.assign(act, {
       sitDesenha();
     }
   },
+  sitefx(b) {
+    const q = CB.sit && CB.sit.q[b.dataset.v];
+    if (!q) return;
+    q.efx = q.efx === b.dataset.k ? '' : b.dataset.k;
+    sitDesenha();
+  },
   sitman(b) {
     const S = CB.sit,
       q = S && S.q.manobra,
@@ -172,6 +178,7 @@ Object.assign(act, {
         f.res[o.liga] = (+f.res[o.liga] || 0) + 1;
       });
       show({ label: o.n, total: '✓', det: 'Ligado. Gastou 1 ' + R_.n + ' (' + (livre - 1) + ' sobrando). Desligue quando o efeito acabar.' });
+      if (id === 'furia' && typeof aoEntrarEmFuria === 'function') aoEntrarEmFuria(); // subclasses de bárbaro (40-ficha/190)
       return;
     }
     upd(f => {

@@ -145,3 +145,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | D&D: subclasses na mesa (fila da auditoria) | 70,1% | 83,7% | 18,0% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: assistente de criação em módulo, duplicar inimigo | 71,1% | 84,0% | 19,1% | 58/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: Ação Carnal no painel do turno, revisão dos inimigos | 71,1% | 84,0% | 19,1% | 58/61 | 60/60 |
+| 22/12/2026 | D&D: loja completa e mais subclasses na mesa | 71,1% | 84,1% | 19,0% | 58/61 | 60/60 |

@@ -695,8 +695,19 @@ function ajOpc(E, t, it) {
     } else if (/^Espiral Protetora$/i.test(n)) {
       const e = (l >= 10 ? 2 : 1) + 'd8';
       poe(n, 18, 'reduz ' + e + ' · o tentáculo precisa estar a 3 m', red(e));
-    } else if (/^Clarão Protetor$/i.test(n) && podeD) poe(n, 9, D_, dis(), { rx: /^Clarão Protetor/i });
-    else if (/^Labareda Protetora$/i.test(n) && podeD && (eu || l >= 6)) poe(n, 9, D_, dis(), { rx: /^Labareda Protetora/i });
+    } else if (/^Clarão Protetor$/i.test(n) && podeD) {
+      // Clarão Protetor Aprimorado (clérigo da Luz de 2024, 6º): quem era o alvo ganha 2d6 + SAB PV temporários
+      const aprimorado = f.sis !== '2014' && nvCl(f, 'clerigo') >= 6 && skDe(f, 'clerigo') === 'luz';
+      const fx = aprimorado
+        ? v => {
+            const r = dis()(v),
+              temp = rnd(6) + rnd(6) + c.m.sab;
+            if (temp > 0) danoAplica(t.id, temp, 'temp', 'Clarão Protetor Aprimorado', true, true);
+            return { ...r, tx: r.tx + ' · ' + mpInfo(t).nome + ' ganha ' + temp + ' PV temporários' };
+          }
+        : dis();
+      poe(n, 9, D_ + (aprimorado ? ' · o alvo ganha 2d6 + SAB PV temporários' : ''), fx, { rx: /^Clarão Protetor/i });
+    } else if (/^Labareda Protetora$/i.test(n) && podeD && (eu || l >= 6)) poe(n, 9, D_, dis(), { rx: /^Labareda Protetora/i });
     else if (eu && /^(Proteção Entrópica|Evasiva Sombria)$/i.test(n) && podeD) poe(n, 0, D_, dis(), { rx: new RegExp('^' + n, 'i') });
     else if (/^Sentinela na Porta da Morte$/i.test(n) && it.cr && q && q.vt > 0 && q.vn != null)
       poe(n, 9, 'o crítico vira acerto normal: ' + semCr(it.v) + ' de dano', v => ({ v: semCr(v), tx: 'o crítico virou acerto normal', cr0: 1 }), {

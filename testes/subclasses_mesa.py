@@ -26,6 +26,11 @@ with sync_playwright() as p:
       nova('barb',[{c:'barbaro',n:6,sk:'fanatico'}],{sis:'2024'});
       nova('mago',[{c:'mago',n:4,sk:'abjurador'}],{sis:'2024'});
       nova('cler',[{c:'clerigo',n:3,sk:'guerra'}],{sis:'2024'});
+      nova('somb',[{c:'patrulheiro',n:11,sk:'sombrio'}],{sis:'2024'});
+      nova('druida',[{c:'druida',n:10,sk:'estrelas'}],{sis:'2024'});
+      nova('arvore',[{c:'barbaro',n:5,sk:'arvore'}],{sis:'2024'});
+      nova('coracao',[{c:'barbaro',n:3,sk:'coracao'}],{sis:'2024'});
+      nova('feras',[{c:'patrulheiro',n:5,sk:'feras'}],{sis:'2024'});
       nova('fada',[{c:'bruxo',n:3,sk:'arquifada'}],{sis:'2024',magias:[{nome:'Passo Nebuloso',nv:2,prep:true}]})})()""")
 
     # Mão do Dano nas oportunidades de dano
@@ -78,6 +83,40 @@ with sync_playwright() as p:
     E("openFicha('fada')"); W(300); E("castMenu(0)"); W(300)
     ok('botão Grátis no menu de conjurar', 'Grátis' in g.inner_text('#modalroot') and E("!!document.querySelector('#modalroot [data-r=sb_passo]')"), g.inner_text('#modalroot')[:200])
     E("$('#modalroot').innerHTML=''")
+
+    # Rajada do Perseguidor (Vigia Sombrio 11º, 2024)
+    t = json.loads(E("JSON.stringify(DMGX(fichas.somb,calc(fichas.somb)).find(d=>d.id==='terrivel'))"))
+    ok('Golpe Terrível no 11º: 2d8 e Rajada do Perseguidor para escolher', t['e'] == '2d8' and t.get('efx') == 'rajada', t)
+    h = E("efeitoExtraHTML({id:'terrivel',efx:'rajada',cdx:15},{efx:'medo'})")
+    ok('chips de Golpe Súbito e Medo em Massa', 'Golpe Súbito' in h and 'Medo em Massa' in h and 'sitefx' in h)
+
+    # Forma Estrelada
+    E("openFicha('druida')"); W(300)
+    ok('botão Forma Estrelada na Forma Selvagem', E("botoesDeSubclasseHTML(fichas.druida,{id:'forma'},2).includes('estrela')"))
+    E("act.estrelaliga({dataset:{v:'arqueiro'}})"); W(200)
+    arc = json.loads(E("JSON.stringify((fichas.druida.armas||[]).find(w=>w.estrela)||null)"))
+    ok('Arqueiro: gasta Forma Selvagem e vira arma de SAB, 2d8 radiante no 10º', E("fichas.druida.res.forma") == 1 and arc and arc['attr'] == 'sab' and arc['dado'] == '2d8' and arc['tipo'] == 'radiante', arc)
+    E("act.estrelaliga({dataset:{v:'calice'}})"); W(200)
+    ok('10º: troca para o Cálice sem gastar e tira a arma', E("fichas.druida.res.forma") == 1 and E("fichas.druida.estrela") == 'calice' and not E("(fichas.druida.armas||[]).some(w=>w.estrela)"))
+    E("act.estreladesliga()"); W(200)
+    ok('sair da forma', E("fichas.druida.estrela") == '')
+
+    # bárbaros de 2024 em fúria
+    E("openFicha('arvore')"); W(300); E("fichas.arvore.pv.temp=0;save(fichas.arvore);aoEntrarEmFuria()"); W(200)
+    ok('Vitalidade da Árvore: PV temporários iguais ao nível de bárbaro', E("fichas.arvore.pv.temp") == 5, E("fichas.arvore.pv.temp"))
+    ok('botão Força Vital em fúria', E("(()=>{const f={...fichas.arvore,dmgX:{furia:true}};return botoesDeSubclasseHTML(f,{id:'furia'},2).includes('forcavital')})()"))
+    E("openFicha('coracao')"); W(300); E("aoEntrarEmFuria()"); W(200)
+    ok('Fúria do Selvagem: escolher Águia, Lobo ou Urso', E("document.querySelectorAll('#modalroot [data-a=ferafuria]').length") == 3)
+    E("act.ferafuria({dataset:{v:'urso'}})"); W(200)
+    ok('Urso em fúria: resistência a cortante, sem resistência a radiante', E("(()=>{const f={...fichas.coracao,dmgX:{furia:true}};const r=defFicha(f).filter(x=>x.on&&x.tp==='res').flatMap(x=>x.t);return r.includes('cortante')&&!r.includes('radiante')})()"))
+    ok('fora da fúria, sem a resistência do Urso', E("!defFicha({...fichas.coracao,dmgX:{}}).some(x=>x.k==='fera.urso')"))
+
+    # Companheiro Primitivo
+    m = json.loads(E("JSON.stringify(companheiroMon(fichas.feras,calc(fichas.feras),'terra'))"))
+    sab = E("calc(fichas.feras).m.sab"); pb = E("calc(fichas.feras).pb")
+    ok('Fera da Terra: CA 13 + SAB, PV 5 + 5 × nível, golpe com o ataque mágico', m['ca'] == 13 + sab and m['pv'] == 30 and m['ac'][0]['atk'] == pb + sab and m['ac'][0]['dano'] == '1d8+' + str(2 + sab), m['ac'])
+    ok('Fera do Céu: PV 4 + 4 × nível', E("companheiroMon(fichas.feras,calc(fichas.feras),'ceu').pv") == 24)
+    ok('botão Companheiro na linha da Marca do Caçador', E("botoesDeSubclasseHTML(fichas.feras,{id:'marca'},2).includes('companheiro')"))
 
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()

@@ -1229,6 +1229,13 @@ function defFicha(f) {
   }
   const lv = nvF(f),
     fur = !!(f.dmgX || {}).furia;
+  // Fúria do Selvagem, Urso (bárbaro do Coração Selvagem): resistência a tudo menos energia, necrótico, psíquico e radiante
+  if (fur && f.feraFuria === 'urso')
+    add('fera.urso', 'Fúria do Selvagem (Urso)', {
+      tp: 'res',
+      t: DTIPOS.filter(x => !['energia', 'necrótico', 'psíquico', 'radiante'].includes(x)),
+      fur: true
+    });
   (T.tr || []).forEach(x => {
     if (x[2] > lv) return;
     const k = 'e:' + f.especie + ':' + x[0];

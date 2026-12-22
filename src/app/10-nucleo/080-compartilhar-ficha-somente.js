@@ -555,6 +555,10 @@ function sitOpcoes(f, w, src, alvos, van) {
       o.dados = Math.ceil(lad / 2);
     }
     if (d.medico) o.medico = 1;
+    if (d.efx && EFEITOS_EXTRAS[d.efx]) {
+      o.efx = d.efx;
+      o.cdx = 8 + c.pb + c.m.sab;
+    }
     if (d.id === 'manobra') {
       const mk = (f.esc || {}).manobras || [];
       o.mn = MAN_SV.filter(x => mk.includes(x.k)).map(x => x.k);
@@ -642,6 +646,49 @@ function sitAbre(p) {
   CB.sit = { p, q };
   sitDesenha();
 }
+/* efeitos à escolha que vêm junto com um dado extra (hoje: Rajada do Perseguidor do Vigia Sombrio de 2024, no Golpe Terrível) */
+const EFEITOS_EXTRAS = {
+  rajada: [
+    { k: 'subito', n: 'Golpe Súbito', t: 'outro ataque com a mesma arma contra alguém a até 1,5 m do alvo' },
+    { k: 'medo', n: 'Medo em Massa', t: 'o alvo e quem estiver a até 3 m dele fazem SAB ou ficam amedrontados até o começo do seu próximo turno' }
+  ]
+};
+function efeitoExtraHTML(o, q) {
+  const L = EFEITOS_EXTRAS[o.efx],
+    ativo = L.find(x => x.k === q.efx);
+  return `<div class="sitg"><small>Efeito junto (escolha um, CD ${o.cdx})</small><div class="chips">${L.map(
+    x => `<button class="chip${q.efx === x.k ? ' on' : ''}" data-a="sitefx" data-v="${o.id}" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}</button>`
+  ).join('')}</div>${ativo ? `<small class="mute">${esc(ativo.t)}</small>` : ''}</div>`;
+}
+function efeitoExtraAplica(o, k, src, alvos) {
+  if (k === 'subito') {
+    sesAvisoTxt('⚔ Golpe Súbito: faça outro ataque com a mesma arma contra uma criatura a até 1,5 m do alvo.');
+    return;
+  }
+  if (k === 'medo') {
+    const perto = new Set(alvos);
+    alvos.forEach(id => {
+      const alvo = MP.toks.get(id);
+      if (!alvo) return;
+      MP.toks.forEach(t => {
+        if (t.id !== src.id && !t.dados?.morto && tokMetros(alvo, t) <= 3.01) perto.add(t.id);
+      });
+    });
+    setTimeout(
+      () =>
+        svPedir({
+          alvos: [...perto],
+          at: 'sab',
+          cd: o.cdx,
+          nome: 'Medo em Massa',
+          cond: ['amedrontado'],
+          src: src.id,
+          ef: { src: src.id, n: 1, q: 'ini', anc: 'src' }
+        }),
+      500
+    );
+  }
+}
 function sitDesenha() {
   const S = CB.sit;
   if (!S) return;
@@ -665,7 +712,7 @@ function sitDesenha() {
                     })
                     .join('')}</div>${q.mn ? `<small class="mute">${esc(MAN_SV.find(x => x.k === q.mn).t)}</small>` : ''}</div>`
                 : ''
-            }${
+            }${q.on && o.efx ? efeitoExtraHTML(o, q) : ''}${
               q.on && o.gol && o.gol.length
                 ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${o.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small>` +
                   `<div class="chips">${o.gol
@@ -721,6 +768,7 @@ function sitAplica(p, q) {
       sitMarca(src, o.id);
       if (o.id === 'smite' && f && f.sis !== '2014' && ecoK(src)) ecoSet(src, { bo: 1 });
     }
+    if (o.efx && z.efx && src) efeitoExtraAplica(o, z.efx, src, p.alvos.slice());
     if (o.id === 'maodano' && o.medico && src && p.alvos.length)
       condPede(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
     if (o.id === 'manobra' && z.mn) {
@@ -1012,6 +1060,7 @@ function DMGX(f, c) {
               n: 'Golpe Terrível',
               e: n >= 11 ? '2d8' : '2d6',
               gasta: 'sb_terr',
+              efx: n >= 11 ? 'rajada' : '', // Rajada do Perseguidor (11º): Golpe Súbito ou Medo em Massa
               q: '1×/turno · psíquico · gasta 1 uso ao rolar o dano e desliga sozinho'
             }
       );
