@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | conta 1 · claude/dnd-subclasses-4 · 22/12/2026 18:30 (fila de subclasses e magias com duração) |
 | conteudo-2014 | livre |
-| cyberpunk | conta 2 · claude/cpr-ataque-mod · 22/12/2026 18:00 (ataque do combate em módulo, revisão de sessão completa: 90-cyberpunk, src/mod/cpr-*) |
+| cyberpunk | livre |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
