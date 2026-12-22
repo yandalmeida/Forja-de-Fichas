@@ -45,7 +45,7 @@ Técnica da Mão Aberta (`maoab` em `ecoClasseHTML`/`ecoClasse` + `act.maoab`; E
 - Sacerdote da Guerra: o ataque bônus gasta o uso (`RES_DO_ATAQUE_BONUS` em 20-mesa/050).
 - Magias grátis de subclasse: `RES_MAG` aceita lista e `resDaMagiaGratis` (Passo Nebuloso por Passos Feéricos/Andarilho Nebuloso/Passo do Luar,
   Raio Guiador, Invocar Dragão, Telecinésia, Invocar Fada/Fera).
-**2026.12.24-v ✅ (mesmos arquivos + `testes/subclasses_mesa.py`):**
+**2026.12.24-w ✅ (mesmos arquivos + `testes/subclasses_mesa.py`):**
 - Rajada do Perseguidor (Vigia Sombrio 2024, 11º): `efx:'rajada'` no Golpe Terrível do DMGX; `EFEITOS_EXTRAS` + `efeitoExtraHTML` (chips `sitefx`)
   e `efeitoExtraAplica` (Golpe Súbito avisa; Medo em Massa pede SAB a quem estiver a até 3 m do alvo, amedrontado até o começo do seu turno).
 - Clarão Protetor Aprimorado (Luz 2024, 6º): na reação (`ajOpc`, 20-mesa/090), o alvo ganha 2d6 + SAB PV temporários.
