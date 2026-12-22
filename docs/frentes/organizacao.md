@@ -26,6 +26,25 @@ Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
     armaduras e itens do SW5e (`armDoModo`, `ehPacoteSw`); homebrew do D&D fora das fichas de SW5e (`okHb`); catálogo de magias do D&D
     não manda ligar o SW5e; Oficina e bônus de item sem classes do SW5e (`classesDnd`); textos de SW5e no poder personalizado e no
     cartão de Regras.
+- **Modernização, leva 3 (22/12, conta 1, branch `claude/moderniza3`)**:
+  - `quebra-html.js` agora também corta textos com crase em espaços (sem `><` por perto) e frases longas com aspas (fora chaves de
+    objeto, import/export e diretivas): mais 833 textos. Confere se o resultado ainda é JavaScript antes de gravar.
+  - `ferramentas/compara-telas.py [commit]`: desenha 27 telas com o código do commit e com o da pasta atual e lista as que mudaram.
+    Usar em toda mudança que não deveria mudar a tela (formatação, cortes, renomear). Nesta leva: `diferentes: []`.
+  - Peso: o código do aplicativo ficou ~10% maior comprimido que antes da formatação (≈ +58 KB na primeira carga, já descontado o Tomo).
+    Tirar a indentação na construção só devolveria ~24 KB (o gzip já comprime bem os espaços): não compensa trazer um leitor de JS
+    para a construção agora.
+  - Correções achadas por dois agentes verificadores (ficha de D&D e mesa), cada uma com teste:
+    `testes/ficha_correcoes.py` (grupo 1) e `testes/mesa_sistemas.py` (grupo 3, banco falso).
+    - Ficha: pacote da classe em 2024 perdia armadura e escudo (`criar` refaz a Defesa depois do pacote); cartão de PV abre com
+      0 PV (`caido` em `cardMinDe`); `addFeat` marca `aSem` quando o atributo já estava no teto e `rmFeat` não baixa (no assistente,
+      `asiAplicar` guarda `e.somou`); aumento de atributo obrigatório no passo 3 do assistente (`asiFalta`); descanso longo de 2014
+      devolve metade dos dados de vida (`dadosDeVidaAposDescanso`); `hpd` marca falha com dano a 0 PV e morte com dano massivo.
+    - Mesa: `sesAbrir(id, trocarModo)` não troca o sistema ao recarregar fora da tela da mesa; regra "SW5e" nas mesas de SW5e
+      (`rgOpcoes`, `rgForm(r, mundo)`; `rgAvisos`/`rgHb` não acusam fichas de SW5e); `sesFichasAtualiza` refaz a lista de
+      personagens quando as fichas chegam da nuvem; aviso de sistema com `SISTEMAS[...].nome`; saque por sistema (`sqSw`,
+      `sqItensDoSistema`, `sqMoeda`: créditos no SW5e); Preparar e magia no ataque de oportunidade com pontos (`swPoderBarato`,
+      `magGasta` modo `pontos`); Explosão de Terra com área (texto em `pt/poderes1.json`).
 
 - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
 ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
@@ -88,3 +107,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk: perseguição, Encarada e ramos da NET | 60,1% | 70,7% | 6,4% | 56/61 | 56/60 |
 | 22/12/2026 | Leva 2: Tomo em módulo, HTML longo cortado, correções entre sistemas | 65,2% | 77,9% | 10,1% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: correções da revisão | 65,3% | 77,9% | 10,3% | 56/61 | 60/60 |
+| 22/12/2026 | Leva 3: frases e textos cortados, compara-telas, correções da ficha e da mesa | 67,2% | 81,7% | 10,3% | 56/61 | 60/60 |
