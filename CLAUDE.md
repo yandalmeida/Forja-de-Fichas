@@ -133,6 +133,9 @@ cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Ro
 - **Módulos, de fora para dentro:** pasta que for muito mexida e de que pouca coisa depende vira `src/mod/<nome>/`
   (ordem prevista: importar ✅, Cyberpunk, Tomo, Oficina, telas; mesa, ficha e núcleo por último).
   Código novo grande e isolado (ex.: um gerador, um leitor) já nasce como módulo.
+- **Medição:** `node ferramentas/modernizacao.js` dá a porcentagem do código já modernizado (legibilidade 50%, módulos 25%,
+  avisos corrigidos 15%, testes de contas 10%). **No fim de cada atualização, informe ao dono a porcentagem** (e quanto subiu
+  desde a anterior, que fica anotada em `docs/frentes/organizacao.md`).
 
 ## Duas contas ao mesmo tempo
 

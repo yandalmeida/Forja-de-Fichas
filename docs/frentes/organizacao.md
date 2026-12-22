@@ -42,3 +42,8 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
   no carregamento (rode `testes/ordem.js` com a mesa no fim para ver) e guardas onde a ficha/oficina chamam funções da mesa fora dela.
 - O mesmo para `80-importar` (37 KB) e `90-cyberpunk` (65 KB) para quem joga D&D.
 - Catálogos de D&D (~315 KB) para quem joga Cyberpunk: o app lê `window.REGRAS` etc. ao carregar; seria uma reescrita grande.
+
+**Medição da modernização** (`node ferramentas/modernizacao.js`; informar ao dono no fim de cada atualização):
+| data | versão | total | legibilidade | módulos | avisos | testes |
+|---|---|---|---|---|---|---|
+| 21/12/2026 | 2026.12.23-m | 14,9% | 20,5% | 5,3% | 0/61 | 20/60 |
