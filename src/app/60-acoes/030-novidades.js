@@ -261,6 +261,19 @@ const RO_OK = new Set([
   'lgmodo',
   'semconta'
 ]);
+/* ficha só leitura (link de outra pessoa): o despachante abaixo já barra o clique; aqui os botões que não fazem nada nela
+   ficam desligados (os que mostram um estado, como a proficiência, continuam à vista) e o de trocar a foto some.
+   Vale para o D&D e o SW5e; a ficha do Cyberpunk cuida da dela. */
+function roEscondeBotoes() {
+  if (!RO || !F() || ehCpr(F())) return;
+  document.querySelectorAll('#v-ficha button[data-a]').forEach(el => {
+    if (!RO_OK.has(el.dataset.a)) el.disabled = true;
+  });
+  document.querySelectorAll('#v-ficha label.btn').forEach(el => {
+    if (el.querySelector('input[type=file]')) el.style.display = 'none';
+  });
+}
+aoIniciar(() => new MutationObserver(roEscondeBotoes).observe($('#v-ficha'), { childList: true, subtree: true }));
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;

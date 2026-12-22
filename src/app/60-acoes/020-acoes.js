@@ -807,13 +807,15 @@ Object.assign(act, {
     if ($('#sesImgs')) $('#sesImgs').innerHTML = imgGradeHTML();
   },
   versair() {
-    const v = RO_INFO.volta || 'inicio';
+    const v = RO_INFO.volta || 'inicio',
+      modoAntes = RO_INFO.modoAntes;
     RO = false;
     RO_INFO = {};
     delete fichas[RO_ID];
     document.body.classList.remove('ro');
     cur = null;
     location.hash = v;
+    if (modoAntes) poeModo(modoAntes);
   },
   temareset() {
     upd(f => {
@@ -989,6 +991,9 @@ Object.assign(act, {
     n.id = uid();
     n.nome = (f.nome || 'Ficha') + ' (cópia)';
     delete n.updatedAt;
+    // a cópia nasce fechada: compartilhar por link é escolha de cada ficha
+    delete n.compartilhada;
+    delete n.donoNick;
     save(n);
     closeModal();
     if (view === 'inicio') renderHome();

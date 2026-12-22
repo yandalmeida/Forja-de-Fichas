@@ -67,118 +67,122 @@ function injectHB() {
       delete MG.porNome[MG.lista[i].n.toLowerCase()];
       MG.lista.splice(i, 1);
     }
-  Object.values(HB).forEach(h => {
-    if (!h || h.deleted) return;
-    const k = 'hb_' + h.id;
-    try {
-      if (h.tipo === 'sub' && CL[h.classe]) {
-        R.SUB[h.classe] = R.SUB[h.classe] || {};
-        R.SUB[h.classe][k] = {
-          n: h.nome || 'Subclasse',
-          pk: 'hb',
-          f: (h.feats || []).filter(x => x.n).map(x => [Math.max(1, Math.min(20, +x.nv || 3)), x.n, x.t || '']),
-          rs: (h.rs || [])
-            .filter(r => r.n)
-            .map(r => ({
-              n: r.n,
-              max: MAXOK(String(r.max).trim()) ? String(r.max).trim() : Math.max(1, +r.max || 1),
-              rest: r.rest || 'longo',
-              roll: r.roll || '',
-              nv: +r.nv || 1
-            }))
-        };
-      }
-      if (h.tipo === 'armd' && h.cat !== 'e') {
-        ARM[k] = [(h.nome || 'Armadura') + ' ✦', Math.max(0, +h.ca || 10), ['l', 'm', 'p'].includes(h.cat) ? h.cat : 'm'];
-        ARMKG[k] = +h.kg || 0;
-      }
-      if (h.tipo === 'tal')
-        TL.T[k] = {
-          n: h.nome || 'Talento',
-          cat: h.cat || 'geral',
-          pk: 'hb',
-          a: h.a && h.a.length ? h.a : null,
-          fx: { ini: h.ini ? 'pb' : 0, pvNivel: +h.pvn || 0, desl: +h.desl || 0, ca: +h.ca || 0, pas: +h.pas || 0 },
-          skFix: h.sk || [],
-          r: h.r || ''
-        };
-      if (h.tipo === 'mag') {
-        const nm = (h.nome || 'Magia').trim();
-        if (MG.porNome[nm.toLowerCase()]) return;
-        const s = {
-          n: nm,
-          nv: +h.nv || 0,
-          esc: h.esc || 'Homebrew',
-          cl: h.cl || [],
-          t: h.t || 'Ação',
-          a: h.al || '—',
-          dur: h.dur || 'Instantânea',
-          conc: !!h.conc,
-          rit: !!h.rit,
-          raios: false,
-          kind: h.kind || '',
-          dado: h.dado || '',
-          tipo: h.tipo2 || '',
-          up: h.up || '',
-          res: h.r || '',
-          ef: h.ef || null,
-          pk: 'hb'
-        };
-        MG.lista.push(s);
-        MG.porNome[nm.toLowerCase()] = s;
-      }
-      if (h.tipo === 'esp') espInject(h, k);
-      if (h.tipo === 'bg') {
-        const sk = (h.sk || []).slice(0, 2),
-          a = (h.a || []).length === 3 ? h.a : ['for', 'des', 'con'],
-          tal = TL.T[h.tal] ? h.tal : '',
-          X = {
-            fixo: h.fer && PROFS.FN[h.fer] ? [h.fer] : [],
-            it: String(h.it || '')
-              .split(/\n|;/)
-              .map(x => x.trim())
-              .filter(Boolean)
-              .map(x => [x, 1, 0]),
-            po: Math.max(0, +h.po || 0)
+  // talentos primeiro: o antecedente da Oficina aponta para um talento que pode ter sido criado depois dele
+  const primeiroTalentos = h => (h && h.tipo === 'tal' ? 0 : 1);
+  Object.values(HB)
+    .sort((a, b) => primeiroTalentos(a) - primeiroTalentos(b))
+    .forEach(h => {
+      if (!h || h.deleted) return;
+      const k = 'hb_' + h.id;
+      try {
+        if (h.tipo === 'sub' && CL[h.classe]) {
+          R.SUB[h.classe] = R.SUB[h.classe] || {};
+          R.SUB[h.classe][k] = {
+            n: h.nome || 'Subclasse',
+            pk: 'hb',
+            f: (h.feats || []).filter(x => x.n).map(x => [Math.max(1, Math.min(20, +x.nv || 3)), x.n, x.t || '']),
+            rs: (h.rs || [])
+              .filter(r => r.n)
+              .map(r => ({
+                n: r.n,
+                max: MAXOK(String(r.max).trim()) ? String(r.max).trim() : Math.max(1, +r.max || 1),
+                rest: r.rest || 'longo',
+                roll: r.roll || '',
+                nv: +r.nv || 1
+              }))
           };
-        if (h.sis !== '2014') {
-          BG[k] = { n: h.nome || 'Antecedente', a, sk, t: tal ? TL.T[tal].n : '', pk: 'hb', r: h.r || '' };
-          if (tal) TL.BGTAL[k] = tal;
-          PROFS.BGX['2024'][k] = X;
         }
-        if (h.sis !== '2024') {
-          P14.BGS[k] = { n: h.nome || 'Antecedente', sk, pk: 'hb', r: h.r || '' };
-          PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +h.idi || 0) };
+        if (h.tipo === 'armd' && h.cat !== 'e') {
+          ARM[k] = [(h.nome || 'Armadura') + ' ✦', Math.max(0, +h.ca || 10), ['l', 'm', 'p'].includes(h.cat) ? h.cat : 'm'];
+          ARMKG[k] = +h.kg || 0;
         }
+        if (h.tipo === 'tal')
+          TL.T[k] = {
+            n: h.nome || 'Talento',
+            cat: h.cat || 'geral',
+            pk: 'hb',
+            a: h.a && h.a.length ? h.a : null,
+            fx: { ini: h.ini ? 'pb' : 0, pvNivel: +h.pvn || 0, desl: +h.desl || 0, ca: +h.ca || 0, pas: +h.pas || 0 },
+            skFix: h.sk || [],
+            r: h.r || ''
+          };
+        if (h.tipo === 'mag') {
+          const nm = (h.nome || 'Magia').trim();
+          if (MG.porNome[nm.toLowerCase()]) return;
+          const s = {
+            n: nm,
+            nv: +h.nv || 0,
+            esc: h.esc || 'Homebrew',
+            cl: h.cl || [],
+            t: h.t || 'Ação',
+            a: h.al || '—',
+            dur: h.dur || 'Instantânea',
+            conc: !!h.conc,
+            rit: !!h.rit,
+            raios: false,
+            kind: h.kind || '',
+            dado: h.dado || '',
+            tipo: h.tipo2 || '',
+            up: h.up || '',
+            res: h.r || '',
+            ef: h.ef || null,
+            pk: 'hb'
+          };
+          MG.lista.push(s);
+          MG.porNome[nm.toLowerCase()] = s;
+        }
+        if (h.tipo === 'esp') espInject(h, k);
+        if (h.tipo === 'bg') {
+          const sk = (h.sk || []).slice(0, 2),
+            a = (h.a || []).length === 3 ? h.a : ['for', 'des', 'con'],
+            tal = TL.T[h.tal] ? h.tal : '',
+            X = {
+              fixo: h.fer && PROFS.FN[h.fer] ? [h.fer] : [],
+              it: String(h.it || '')
+                .split(/\n|;/)
+                .map(x => x.trim())
+                .filter(Boolean)
+                .map(x => [x, 1, 0]),
+              po: Math.max(0, +h.po || 0)
+            };
+          if (h.sis !== '2014') {
+            BG[k] = { n: h.nome || 'Antecedente', a, sk, t: tal ? TL.T[tal].n : '', pk: 'hb', r: h.r || '' };
+            if (tal) TL.BGTAL[k] = tal;
+            PROFS.BGX['2024'][k] = X;
+          }
+          if (h.sis !== '2024') {
+            P14.BGS[k] = { n: h.nome || 'Antecedente', sk, pk: 'hb', r: h.r || '' };
+            PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +h.idi || 0) };
+          }
+        }
+        if (h.tipo === 'item') {
+          const fx = {};
+          if (+h.ca) fx.ca = +h.ca;
+          if (+h.sv) fx.sv = +h.sv;
+          if (+h.chk) fx.chk = +h.chk;
+          if (+h.atkMag) fx.atkMag = +h.atkMag;
+          if (+h.cdM) fx.cd = +h.cdM;
+          if (h.mcl && (fx.cd || fx.atkMag)) fx.mcl = h.mcl;
+          if (h.dres) fx.res = h.dres;
+          if (h.dimu) fx.imu = h.dimu;
+          if (h.setA && +h.setV) fx.set = { [h.setA]: +h.setV };
+          TL.I[k] = {
+            n: h.nome || 'Item',
+            cat: 'Homebrew',
+            pk: 'hb',
+            rar: h.rar || undefined,
+            kg: +h.kg || 0,
+            sint: h.sint ? 1 : 0,
+            fx: Object.keys(fx).length ? fx : null,
+            uso: h.uso || '',
+            pw: h.pw && h.pw.length ? h.pw : undefined,
+            cargas: +h.cargas || 0,
+            eqt: ['arma', 'armadura', 'escudo'].includes(h.sub) ? h.sub : '',
+            r: h.r || ''
+          };
+        }
+      } catch (e) {
+        console.warn('Criação com dados quebrados:', h.id, e);
       }
-      if (h.tipo === 'item') {
-        const fx = {};
-        if (+h.ca) fx.ca = +h.ca;
-        if (+h.sv) fx.sv = +h.sv;
-        if (+h.chk) fx.chk = +h.chk;
-        if (+h.atkMag) fx.atkMag = +h.atkMag;
-        if (+h.cdM) fx.cd = +h.cdM;
-        if (h.mcl && (fx.cd || fx.atkMag)) fx.mcl = h.mcl;
-        if (h.dres) fx.res = h.dres;
-        if (h.dimu) fx.imu = h.dimu;
-        if (h.setA && +h.setV) fx.set = { [h.setA]: +h.setV };
-        TL.I[k] = {
-          n: h.nome || 'Item',
-          cat: 'Homebrew',
-          pk: 'hb',
-          rar: h.rar || undefined,
-          kg: +h.kg || 0,
-          sint: h.sint ? 1 : 0,
-          fx: Object.keys(fx).length ? fx : null,
-          uso: h.uso || '',
-          pw: h.pw && h.pw.length ? h.pw : undefined,
-          cargas: +h.cargas || 0,
-          eqt: ['arma', 'armadura', 'escudo'].includes(h.sub) ? h.sub : '',
-          r: h.r || ''
-        };
-      }
-    } catch (e) {
-      console.warn('Criação com dados quebrados:', h.id, e);
-    }
-  });
+    });
 }

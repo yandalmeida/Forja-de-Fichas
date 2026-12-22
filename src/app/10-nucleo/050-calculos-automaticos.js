@@ -1443,10 +1443,11 @@ const EQ_AL = [
 const eqIdx = f => (hbe.tp === 'arma' ? f.armas[hbe.i] : f.defesa[hbe.i]);
 function eqArma(w, modo, i) {
   w = w || {};
+  // na Oficina, "tipo" é o tipo da criação ('arma') e o dano fica em tipo2: troca antes de ler o tipo de dano
+  if (modo === 'hb') w = { ...w, tipo: w.tipo2 };
   const ed = modo !== 'add',
     tp = w.tipo || w.tipo2 || 'cortante',
     b = w.base || (ed ? baseArma(w) || '' : '');
-  if (modo === 'hb') w = { ...w, tipo: w.tipo2 };
   return {
     tipo: 'eq',
     tp: 'arma',

@@ -26,6 +26,8 @@ h1.glu{cursor:pointer}h1.glu::after{content:' 🐟';font-size:.6em;vertical-alig
 .usos{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.usos i{width:12px;height:12px;border-radius:50%;background:var(--sup);border:2px solid var(--sup);display:inline-block;cursor:pointer}.usos i.gasto{background:transparent}
 .semdesc .ft p:not(.mostra){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin-bottom:2px}.semdesc .ft p:not(.mostra)+.lermais{display:none}.semdesc .ft{padding:7px 0}
 body.ro #v-ficha [data-a=lvl],body.ro #v-ficha .x,body.ro #v-ficha [data-a=edtx],body.ro #v-ficha .hpin,body.ro #v-ficha details.pvmax{display:none}
+/* ficha só leitura: os botões de ação desligados (roEscondeBotoes) somem; os de estado (bolinhas de proficiência etc.) ficam, sem cara de clicável */
+body.ro #v-ficha .btn:disabled,body.ro #v-ficha .ghost:disabled{display:none}body.ro #v-ficha button:disabled{cursor:default}
 .ft b[data-a=togdesc]{cursor:pointer}.semdesc .ft b[data-a=togdesc]::after{content:' ▸';color:var(--mute);font-size:.85em}.semdesc .ft:has(p.mostra) b[data-a=togdesc]::after{content:' ▾'}
 .lermais{background:none;border:0;padding:4px 0;color:var(--acc);font-weight:700;font-size:14px;cursor:pointer;min-height:0}
 .wp>*,.rs>*,.sk>*,.row>*{min-width:0}

@@ -87,6 +87,30 @@ with sync_playwright() as p:
     W(200)
     ok('dano com 0 PV: uma falha', E('F().morte.f') == 1, E('JSON.stringify(F().morte)'))
 
+    # 7. Oficina: a arma criada guarda o tipo de dano (não vira "arma") e reabrir não troca
+    r = E("(()=>{const e=eqArma({id:'w1',tipo:'arma',tipo2:'necrótico',nome:'Foice'},'hb');return e.td+'|'+(e.tdo||'')})()")
+    ok('Oficina, arma: reabrir mantém o tipo de dano', r.startswith('necrótico'), r)
+
+    # 8. antecedente da Oficina com talento criado depois dele
+    r = E("""(()=>{HB.bgx={id:'bgx',tipo:'bg',nome:'Bg Teste',tal:'hb_talx',updatedAt:1};HB.talx={id:'talx',tipo:'tal',nome:'Tal Teste',updatedAt:2};
+      injectHB();const t=(BG['hb_bgx']||{}).t;delete HB.bgx;delete HB.talx;injectHB();return t})()""")
+    ok('Oficina: antecedente pega o talento criado depois dele', r in ('hb_talx', 'Tal Teste'), r)
+
+    # 9. duplicar não copia o compartilhamento
+    r = E("""(()=>{const f=F();f.compartilhada=true;f.donoNick='eu';save(f);const antes=Object.keys(fichas);act.fcdup({dataset:{id:f.id}});
+      const n=Object.values(fichas).find(x=>!antes.includes(x.id));return JSON.stringify([!!n,n&&!!n.compartilhada,n&&n.donoNick||''])})()""")
+    ok('duplicar: a cópia nasce sem link de compartilhamento', r == '[true,false,""]', r)
+
+    # 10. ficha só leitura: botões de ação desligados, rolar dados e trocar de aba continuam
+    E("""{const d=clone(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)));RO=true;RO_INFO={dono:'x'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;
+      document.body.classList.add('ro');cur=RO_ID;view='ficha';document.querySelectorAll('main[id^=v-]').forEach(m=>m.hidden=m.id!=='v-ficha');renderFicha()}""")
+    W(300)
+    ligados = E("[...document.querySelectorAll('#v-ficha button[data-a]')].filter(b=>!b.disabled).map(b=>b.dataset.a)")
+    ok('só leitura: descansos e subir/descer de nível desligados', not any(a in ligados for a in ['curto', 'longo', 'lvldesce', 'insp']), ligados)
+    ok('só leitura: trocar de aba e rolar testes continuam', 'tab' in ligados and 'svr' in ligados, ligados)
+    E('act.versair()')
+    W(300)
+
     ok('nenhum erro na página', not erros, erros[:3])
     navegador.close()
 print(f'\n{F[0]} ok, {F[1]} falhas')

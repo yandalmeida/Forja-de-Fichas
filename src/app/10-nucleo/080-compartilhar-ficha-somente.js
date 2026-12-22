@@ -49,11 +49,10 @@ async function verFicha(u, i) {
     f.id = RO_ID;
     fichas[RO_ID] = f;
     cur = RO_ID;
+    // mostra a ficha no sistema dela só durante a visita: o sistema de quem visita volta ao sair (act.versair) e nunca é gravado
     if (mundoDe(f) !== modoSis()) {
+      RO_INFO.modoAntes = modoSis();
       PF.sis = mundoDe(f);
-      try {
-        localStorage.setItem(PF_K, JSON.stringify(PF));
-      } catch (e) {}
       document.documentElement.dataset.sis = modoSis();
     }
     document.body.classList.add('ro');
