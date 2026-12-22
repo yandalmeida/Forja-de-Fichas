@@ -11,4 +11,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
-| sw5e | conta 1 · claude/sw5e-prof · 22/12/2026 06:15 (proficiências de arma; depois Holocron) |
+| sw5e | conta 1 · claude/sw5e-manobras · 22/12/2026 12:05 (manobras, formas de sabre, estilos de luta) |
