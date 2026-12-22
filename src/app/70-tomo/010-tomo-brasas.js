@@ -23,7 +23,8 @@ const tmUsos=rs=>(rs||[]).filter(r=>r&&r.n&&(+r.max!==0||r.roll)).map(r=>{const 
 function tmIdx(ed){
  const st=Object.values(HB||{}).map(h=>h.id+(h.updatedAt||'')).join()+(dadosOk()?1:0);if(st!==TM.st){TM.ix={};TM.st=st}
  if(TM.ix[ed])return TM.ix[ed];
- const L=[],by=new Map(),F=tmF(ed),ok=v=>(v&&v.pk)==='hb'||okPk(F,v),add=(c,id,n,o)=>{if(!n||by.has(c+'/'+id))return;const e={c,id:String(id),n:String(n),pk:'',gr:'',go:0,m:'',r:'',...o,ed,i:L.length};L.push(e);by.set(c+'/'+e.id,e);return e};
+ const L=[],by=new Map(),F=tmF(ed),ok=v=>(v&&v.pk)==='hb'||okPk(F,v),add=(c,id,n,o)=>{if(!n||by.has(c+'/'+id)||ehPacoteSw(o&&o.pk))return;   /* o Tomo é do D&D: o conteúdo do SW5e fica de fora (terá o seu Holocron) */
+ const e={c,id:String(id),n:String(n),pk:'',gr:'',go:0,m:'',r:'',...o,ed,i:L.length};L.push(e);by.set(c+'/'+e.id,e);return e};
  const prox=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n).replace(/\s\S*$/,'')+'…':t};
  Object.entries(CL).forEach(([k,v])=>{const b=!v.pk||v.pk==='tce'&&k==='artifice',s=seloDe(v.pk);add('classes',k,v.n,{pk:v.pk,gr:v.prest?'Classes de prestígio':b?'Classes oficiais':s==='of'?'Classes oficiais':s==='ua'?'Em teste (Unearthed Arcana)':'Classes homebrew',go:v.prest?3:s==='of'?0:s==='ua'?1:2,m:'Dado de vida d'+v.d+(v.cast?' · conjura com '+(AB[v.ca||'int']||''):''),r:tmClTxt(k,ed),b:()=>tmNiveis(k,'',ed).map(x=>x.n+' '+x.t).join(' ')})});
  Object.entries(R.SUB).forEach(([c,S])=>{if(!CL[c])return;Object.entries(S).forEach(([k,v])=>{if(!ok(v)||(v.pk==='hb'&&HB[k.slice(3)]&&HB[k.slice(3)].sis&&HB[k.slice(3)].sis!=='hb'&&HB[k.slice(3)].sis!=='20'+ed))return;const f=v.f||[];add('subclasses',c+'.'+k,v.n,{pk:v.pk,cl:c,gr:CL[c].n,go:CL[c].n,m:tmLivro(v.pk,ed),r:[...new Set(f.map(x=>x[1]))].slice(0,5).join(', '),b:()=>CL[c].n+' '+f.map(x=>x[1]+' '+x[2]).join(' ')})})});

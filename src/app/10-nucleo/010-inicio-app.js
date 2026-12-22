@@ -99,5 +99,6 @@ for(const k in P14.TAL)TL.T[k]={...P14.TAL[k],pk:'phb14'};
 const spDef=(f,n)=>{const k=String(n).toLowerCase(),d=MG.porNome[k],o=f&&f.sis==='2014'&&P14.MAG[k];if(!d&&f&&f.magias){const sp=f.magias.find(x=>x.def&&String(x.nome).toLowerCase()===k);if(sp)return{n:sp.nome,nv:+sp.nv||0,esc:'Personalizada',cl:[],raios:false,rit:false,t:'Ação',a:'—',dur:'Instantânea',...sp.def,dado:sp.def.dado||sp.dano||''}}return d&&o?{...d,...o}:d};
 /* pacotes do SW5e (pk 'sw5e...') só valem em fichas de SW5e (f.mundo==='sw5e'), e só eles valem nelas (ehSw em 070-sistema-regras) */
 const ehPacoteSw=pk=>/^sw5e/.test(pk||'');
-const allowed=f=>ehSw(f)?new Set(['sw5e',...((f&&f.packs)||[]).filter(ehPacoteSw)]):new Set((f&&f.sis)==='hb'?Object.keys(PACKS).filter(k=>!k.endsWith('14')):(f&&f.sis)==='2014'?['phb14',...((f&&f.packs)||[]).filter(p=>p!=='yan').map(p=>p+'14')]:['phb24',...((f&&f.packs)||[])]);
+const allowedDnd=f=>new Set((f&&f.sis)==='hb'?Object.keys(PACKS).filter(k=>!k.endsWith('14')):(f&&f.sis)==='2014'?['phb14',...((f&&f.packs)||[]).filter(p=>p!=='yan').map(p=>p+'14')]:['phb24',...((f&&f.packs)||[])]);
+const allowed=f=>ehSw(f)?new Set(['sw5e',...((f&&f.packs)||[]).filter(ehPacoteSw)]):new Set([...allowedDnd(f)].filter(p=>!ehPacoteSw(p)));
 const okPk=(f,x,lax)=>{const pk=(x&&x.pk)||'phb24';if(ehSw(f)||ehPacoteSw(pk))return allowed(f).has(pk);if(lax){if(pk==='dmg'||(f&&f.sis==='hb'))return true;if(f&&f.sis==='2014'&&pk==='phb24')return true;if(((f&&f.packs)||[]).includes(pk))return true}return allowed(f).has(pk)};
