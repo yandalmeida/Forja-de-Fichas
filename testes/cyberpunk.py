@@ -220,6 +220,11 @@ with sync_playwright() as p:
     g,er,E=abrir(b,sis='cpr')
     E("document.querySelector('#hero [data-a=nova]').click()");g.wait_for_timeout(300)
     g.wait_for_function("()=>typeof cpCriacaoMod!=='undefined'&&!!cpCriacaoMod");E("Object.assign(window,cpCriacaoMod)")  # o assistente é um módulo: expõe as contas aos testes
+    r=json.loads(E("(()=>{const d=cpNovoRasc();d.metodo='rato';d.papel='netrunner';CP_AT.forEach(k=>d.at[k]=6);const f=cpCria(d);return JSON.stringify([f.cp.deck,f.cp.equip])})()"))
+    ok('netrunner criado pelo assistente já nasce com cyberdeck e os programas do kit',r[0]['q']=='padrao' and len(r[0]['progs'])>=4 and 'Programa:' not in r[1] and 'Cyberdeck' not in r[1],r)
+    E("document.querySelector('#toast').textContent='';act.dado({dataset:{v:'10'}})")
+    ok('bandeja de dados no Cyberpunk: o d10 rola como no livro',E("document.querySelector('#toast .l').textContent")=='d10' and E("!!document.querySelector('#toast .cpconta')"),E("document.querySelector('#toast').innerHTML")[:200])
+    ok('bandeja de dados no Cyberpunk: sem Vantagem/Desvantagem',E("getComputedStyle(document.querySelector('#modo')).display")=='none')
     ok('nova ficha no modo cpr abre a criacao de Cyberpunk',E("view")=='nova' and E("!!document.querySelector('#v-nova .cpwz')") and not er,er[:2])
     E("cw.metodo='rato';cw.papel='solo';cwRolaRato(6);cpWzRender()")
     ok('Ratos de Rua: atributos copiados da linha do modelo',E("JSON.stringify(CP_AT.map(k=>cw.at[k]))")=='[7,7,6,5,7,6,6,7,7,5]',E("JSON.stringify(cw.at)"))

@@ -230,3 +230,8 @@ módulo e chama `cpWzDesenha`. O módulo não troca `cw` direto: chama `cpRascun
 **Ataque em módulo** (22/12): `src/mod/cpr-ataque/010-ataque.js` tem `cpAtqModalHTML` e `cpAtqVai` (com `cpTemSup`). No app (`040`) ficam stubs com os
 mesmos nomes: `cpAtqModalHTML` devolve "Abrindo o ataque…" e troca pela janela quando o módulo chega; `cpAtqVai` espera o módulo. A mesa de Cyberpunk
 já baixa o módulo ao desenhar a barra do mapa (`cpNetBotaoDoMapa` chama `cpAtaqueCarrega`). Quem chama de fora (20-mesa, mod/net) não mudou.
+**Revisão de sessão completa** (22/12, verificador com mestre e jogadora no Playwright): netrunner do assistente nasce com o cyberdeck e os programas
+do kit (`deckDoKit` no `cpr-criacao`); Mercado troca a qualidade do deck ao comprar outro; rótulos das armas iguais aos do Mercado (Escopeta, Fuzil
+de assalto/precisão em `CP_DVT`); `cpAtqFonte` do mestre usa o PNJ da vez na iniciativa quando a seleção foi para o alvo; bandeja de dados no
+Cyberpunk sem Vantagem/Desvantagem e 4d6↓, d10 em destaque e rolado com `cpRola` (`085-bandeja-de-dados.js` embrulha `act.dado`); botão Saques
+escondido na mesa de Cyberpunk (CSS em `36-cpr-ficha.css`). **Falta:** saque próprio do Cyberpunk (eb em `cp.eb`, itens em `cp.equip`).

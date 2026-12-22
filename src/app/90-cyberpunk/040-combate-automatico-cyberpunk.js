@@ -4,8 +4,8 @@
    quando o tempo acaba). O app do atacante decide o acerto e mostra o botão de dano; o dano vai por danoAplica com
    q.cp = {loc, meio, cr}, e quem é dono do alvo aplica armadura, desgaste, cabeça ×2 e lesão crítica. */
 const CP_FAIXA=[6,12,25,50,100,200,400,800];
-const CP_DVT={pistola:['Pistola',[13,15,20,25,30,30,0,0]],smg:['Submetralhadora',[15,13,15,20,25,25,30,0]],escopeta:['Espingarda',[13,15,20,25,30,35,0,0]],
- rifle:['Rifle de assalto',[17,16,15,13,15,20,25,30]],sniper:['Rifle de precisão',[30,25,25,20,15,16,17,20]],arco:['Arco ou besta',[15,13,15,17,20,22,0,0]],
+const CP_DVT={pistola:['Pistola',[13,15,20,25,30,30,0,0]],smg:['Submetralhadora',[15,13,15,20,25,25,30,0]],escopeta:['Escopeta',[13,15,20,25,30,35,0,0]],
+ rifle:['Fuzil de assalto',[17,16,15,13,15,20,25,30]],sniper:['Fuzil de precisão',[30,25,25,20,15,16,17,20]],arco:['Arco ou besta',[15,13,15,17,20,22,0,0]],
  granada:['Lança-granadas',[16,15,15,17,20,22,25,0]],arremesso:['Granada arremessada',[16,15,15,0,0,0,0,0]],missil:['Lança-mísseis',[17,16,15,15,20,20,25,30]]};
 const CP_CC={branca:['Arma branca (metade do PB)',1],briga:['Briga ou soco',0],marcial:['Artes marciais (metade do PB)',1]};
 const CP_DEF_MS=25000;
@@ -36,7 +36,9 @@ const cpAtqs=()=>[...MO.m.values()].filter(o=>o.tipo==='cpa'&&o.dados);
 const cpDefs=id=>[...MO.m.values()].filter(o=>o.tipo==='cpd'&&o.dados&&o.dados.a===id);
 /* modal de ataque: o jogador escolhe a arma da ficha; o mestre ataca com o PNJ selecionado */
 /* MP.cpFonte: token que o netrunner controla pela NET (torreta, drone); vale só para o ataque aberto pelo quadro da NET */
-function cpAtqFonte(){const M=SES.souMestre,s=MP.sel&&MP.toks.get(MP.sel),ctl=MP.cpFonte&&MP.toks.get(MP.cpFonte);if(ctl)return ctl;if(M&&s&&!s.membro)return s;return aoeMeuTok()}
+/* mestre: o PNJ selecionado; se a seleção foi para o alvo (um jogador), vale o PNJ da vez na iniciativa */
+function cpAtqFonte(){const M=SES.souMestre,s=MP.sel&&MP.toks.get(MP.sel),ctl=MP.cpFonte&&MP.toks.get(MP.cpFonte);if(ctl)return ctl;if(M&&s&&!s.membro)return s;
+ if(M){const daVez=[...MP.toks.values()].find(t=>!t.membro&&typeof iniVezTok==='function'&&iniVezTok(t));if(daVez)return daVez}return aoeMeuTok()}
 /* a janela de ataque e a rolagem do atacante ficam no módulo src/mod/cpr-ataque; a mesa de Cyberpunk já baixa ele ao abrir */
 let cpAtaqueMod=null;
 function cpAtaqueCarrega(){return modulo('cpr-ataque').then(m=>(cpAtaqueMod=m))}

@@ -76,3 +76,11 @@
 .cpofi-vazio{margin:0 0 8px;font:600 11.5px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#00ffaa}
 .cpofi .cpoi{border-left:3px solid #f5e600}
 .mprail [data-a=cpNetMesa]{position:relative}.mprail [data-a=cpNetMesa].tem::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#00e5ff;box-shadow:0 0 8px #00e5ff}
+
+/* bandeja de dados no Cyberpunk: sem Vantagem/Desvantagem nem 4d6↓ (são do D&D); o d10 é o dado do sistema.
+   Saques da mesa também são do D&D (ouro e itens que a ficha de Cyberpunk não mostra) */
+:root[data-sis=cpr] #modo,
+:root[data-sis=cpr] .dice [data-v="4d6kh3"],
+:root[data-sis=cpr] .mprail [data-a=mpsaque]{display:none}
+:root[data-sis=cpr] .dice button.d20{background:none;color:inherit;border-color:var(--line)}
+:root[data-sis=cpr] .dice [data-v="10"]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}

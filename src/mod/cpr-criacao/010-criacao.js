@@ -229,7 +229,8 @@ function cpCria(d) {
       armas,
       armad,
       cyber,
-      equip: K.itens.join('\n'),
+      equip: deckDoKit(K.itens).resto.join('\n'),
+      deck: deckDoKit(K.itens).deck,
       fluxo: { ...d.fluxo },
       eb: Math.max(0, cwVerba(d) - cwCustoDe(d)),
       notas: d.metodo === 'pacote' ? 'Pacote Completo: 800 eb para moda e cibermoda.' : ''
@@ -237,6 +238,20 @@ function cpCria(d) {
   });
   f.pv.atual = cpCalc(f).pv;
   return f;
+}
+/* o kit do Netrunner traz "Cyberdeck (7 encaixes)" e "Programa: X": viram o cyberdeck de verdade (o mesmo que o Mercado monta),
+   para ele já poder conectar na NET; o resto continua como texto do equipamento */
+function deckDoKit(itens) {
+  const deck = { q: '', progs: [], hw: [] };
+  const resto = [];
+  for (const item of itens) {
+    const programa = /^Programa: (.+)$/.exec(item);
+    const dados = programa && (CPR.PROGS || []).find(p => p[1].toLowerCase() === programa[1].trim().toLowerCase());
+    if (/^Cyberdeck\b/.test(item)) deck.q = deck.q || 'padrao';
+    else if (dados) deck.progs.push({ k: dados[0], rez: dados[5], on: false });
+    else resto.push(item);
+  }
+  return { deck, resto };
 }
 function cwCustoDe(d) {
   const pac = d.metodo !== 'pacote' && (CPR.PACOTES || {})[d.papel];

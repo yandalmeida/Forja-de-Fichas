@@ -269,7 +269,7 @@ Object.assign(act, {
           if (v) x.veic.push({ k, n: v[1], pde: v[3], max: v[3], nt: '' });
         } else if (t === 'h') {
           if ((C.HW || []).some(y => y[0] === k)) x.deck.hw.push(k);
-        } else if (t === 'm' && /^deck_/.test(k) && !x.deck.q) x.deck.q = { deck_ruim: 'ruim', deck_padrao: 'padrao', deck_exc: 'exc' }[k];
+        } else if (t === 'm' && /^deck_/.test(k)) x.deck.q = { deck_ruim: 'ruim', deck_padrao: 'padrao', deck_exc: 'exc' }[k];
       }
       if (t === 'm' || t === 'i') linhas.push(l.n.replace(/ ✦$/, '') + (l.q > 1 ? ' ×' + l.q : ''));
     }
