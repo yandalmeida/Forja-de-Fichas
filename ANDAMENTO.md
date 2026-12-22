@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | livre |
 | conteudo-2014 | livre |
-| cyberpunk | conta 2 · claude/cpr-leva3 · 22/12/2026 03:05 (só 90-cyberpunk, src/mod/net, ferramentas/cpr, src/estilo/36-cpr-ficha.css) |
+| cyberpunk | livre |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | conta 1 · claude/moderniza2 · 22/12/2026 03:25 (modernização + correções: fichas de SW5e aparecendo no D&D e afins) |
