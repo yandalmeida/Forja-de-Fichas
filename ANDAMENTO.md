@@ -10,5 +10,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | livre |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 1 · claude/moderniza4 · 22/12/2026 05:15 (Oficina do D&D vira módulo, renomear nomes que o Cyberpunk não usa, verificação) |
+| organizacao | livre |
 | sw5e | livre |
