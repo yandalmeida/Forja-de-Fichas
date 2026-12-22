@@ -85,5 +85,12 @@ Dados em `ferramentas/cpr/net.py` → `CPR.PROGS` [k,nome,classe,ATK,DEF,REZ,efe
 desenham `netHTML(f)`: Habilidades de Interface com bônus dos boosters (Worm/Eraser/See Ya), Zap 1d6, chips de espaços (5/7/9, +1 bodyweight ou deck no braço),
 Ações na NET (2/3/4/5) e Velocidade; programas com ligar/REZ/atacar/dano; hardware. Ações `act.net*` vivem no módulo. Mercado Noturno ganhou a categoria
 "Programas e hardware" (`p:`/`h:` vão para o deck; comprar um cyberdeck preenche a qualidade).
-**Próximo:** leva C, NET na mesa (arquitetura montada pelo mestre: andares, senhas, arquivos, nós de controle, Black ICE e demônios; o netrunner conecta,
-desce e enfrenta o ICE), depois veículos. Dados do livro: pp. 208-214 (`core.txt` ~11400-11760).
+**NET na mesa** (leva C, 21/12): `src/mod/net/020-net-na-mesa.js`. Arquitetura = objeto da mesa tipo `net` do mestre
+(`dados={nome,dif,andares:[{t:'arquivo'|'senha'|'no'|'ice'|'vazio',dv,ice:[k],n}]}`), gerada por `gerarAndares(dif)` com as tabelas do livro (3d6 andares,
+saguão 1d6 nos dois primeiros, tabela por dificuldade nos outros; um ramo só). Progresso de cada netrunner no **próprio token**: `dados.net={a,andar,vis,passou,arq,ctl,ice,fora}`
+(sem migração no banco). Cartão "⚡ NET" na aba Mesa (`cpNetMesaCard`, `act.cpNetMesa` → `mesaAbre`); repinta pelo `cpCombProcessa` (`mesaRepinta`, só se mudou e não
+apaga quem digita). Netrunner: conectar, descer (senha bloqueia), Backdoor/Eye-Dee/Control/Slide/Pathfinder (`act.netRoda`), corrida de Velocidade ao abrir andar com
+Black ICE (`netDesce`, `iceAcerta`: dano no cérebro direto nos PV via `danoAplica`, Armor tira 4), atacar ICE com Sword/Banhammer/Zap (`netContraIce`), turno do ICE
+(`netIceAtaca`). Mestre: nome, dificuldade, rolar andares, editar cada andar (tipo, DV ou ICE, nota), ver quem está em que andar.
+**Falta do netrunning:** ramos da arquitetura, demônios e defesas (nós de controle ligados a torretas/drones no mapa), vírus, netrunner inimigo (PNJ).
+**Próximo:** veículos.
