@@ -206,8 +206,13 @@ Pendente da revisão: editor de token (porcentagem da etapa engole o toque segui
 carregar, e `cpOficina`, que carrega o módulo) e importar PDF de Cyberpunk em `src/mod/cpr-importar/` (`CPI_*`, `cpPdfEntende`, `cpPdfTela`,
 `act.cpiCria`; no app ficam `cpiN`, usado no combate, e `cpPdfAbre`, que carrega o módulo). Próximo módulo: o assistente de criação (050), que os
 testes chamam por dentro (`cw*`, `cpCria`) e o resto do site usa (`cw`, `cwLinha`, `cwOpcNome`).
-**Falta da NET:** "Ação Carnal" detectada também no movimento de corrida e em outras ações
-do painel do turno, alcance do Scanner pela distância (hoje o mapa inteiro).
+**Ação Carnal no painel do turno** (22/12): Correr, Estabilizar, Recarregar e Levantar passam por `cpNetPodeCarnal` (`075`: `act.ecoac` embrulhado
+em `aoIniciar`, sem mexer em `20-mesa`; `CP_ACOES_CARNAIS_DO_TURNO`). **Falta da NET:** alcance do Scanner pela distância (o livro não dá um número;
+hoje vale o mapa inteiro).
+**Revisão dos inimigos** (22/12, verificador): `dados.pb0` guarda a PB inteira (`pbInteira`: pb0, modelo do livro ou a atual); a cópia do Duplicar volta
+a ela e nasce sem `crit`, `efs`, `mont`, `net` e `forma` (leva `img2`); o editor mantém as etiquetas das armas e grava `pb0`; guardar na Oficina usa a
+PB inteira, guarda `aut`, as 4 armas com etiquetas e tira o apelido do nome (`cpHbInject` aceita 4 armas). "Voltar à mesa" aparece também para quem
+não tem ficha no sistema (`retPinta`). O assistente de criação não desenha por cima de outro modo se o módulo chegar atrasado.
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.
 
 **Inimigos rápidos e editáveis** (22/12, pedido do dono): módulo `src/mod/cpr-inimigos/`. No Novo token (mestre) o botão "🎲 Gerar inimigos

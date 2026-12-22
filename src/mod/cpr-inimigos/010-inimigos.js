@@ -54,6 +54,7 @@ function dadosDoModelo(modelo) {
     max: modelo.pv,
     ca: modelo.pb.corpo,
     cab: modelo.pb.cab,
+    pb0: { ca: modelo.pb.corpo, cab: modelo.pb.cab }, // PB inteira: o dano gasta ca/cab, a cópia e a Oficina voltam a ela
     esq: modelo.esq,
     mov: modelo.at.mov,
     ref: modelo.at.ref,
@@ -215,9 +216,19 @@ async function salvarToken(idDoToken) {
   /* a munição que sobrou continua, a não ser que o pente tenha mudado */
   const armas = valores.armas.map(arma => {
     const velha = (antes.armas || []).find(a => a.n === arma.n);
-    return velha && arma.cap && velha.cap === arma.cap && velha.mun != null ? { ...arma, mun: Math.min(velha.mun, arma.cap) } : arma;
+    if (!velha) return arma;
+    /* o formulário não mostra as etiquetas (Explosivo, Qualidade ruim...): ficam as da arma antiga do mesmo nome */
+    const { mun, ...resto } = velha;
+    const nova = { ...resto, ...arma };
+    if (arma.cap && velha.cap === arma.cap && mun != null) nova.mun = Math.min(mun, arma.cap);
+    return nova;
   });
   const mudanca = { armas, nota: valores.nota };
+  /* PB digitada no editor vira a PB inteira do inimigo */
+  if (valores.ca !== undefined || valores.cab !== undefined) {
+    const inteira = pbInteira(antes);
+    mudanca.pb0 = { ca: valores.ca ?? inteira.ca, cab: valores.cab ?? inteira.cab };
+  }
   ['hp', 'max', 'ca', 'cab', 'ref', 'esq', 'mov', 'tco'].forEach(k => {
     if (valores[k] !== undefined) mudanca[k] = valores[k];
   });
@@ -229,6 +240,14 @@ async function salvarToken(idDoToken) {
   }
   return valores;
 }
+/* PB sem o desgaste: a guardada na criação, a do modelo do livro ou, por último, a atual */
+function pbInteira(dados) {
+  if (dados.pb0) return dados.pb0;
+  const modelo = typeof cpIniDe === 'function' && dados.ini ? cpIniDe(dados.ini) : null;
+  if (modelo) return { ca: modelo.pb.corpo, cab: modelo.pb.cab };
+  return { ca: dados.ca, cab: dados.cab };
+}
+
 /* cópia do inimigo ao lado dele, com PV cheio, munição cheia e outro apelido (as mudanças feitas no editor vão junto) */
 async function duplicar(idDoToken) {
   const token = MP.toks.get(idDoToken);
@@ -237,6 +256,11 @@ async function duplicar(idDoToken) {
   if (dados.max) dados.hp = dados.max;
   dados.temp = 0;
   dados.cond = [];
+  const pb = pbInteira(dados);
+  dados.ca = pb.ca;
+  dados.cab = pb.cab;
+  /* lesões, efeitos, veículo que dirige, NET e forma alternativa são do original */
+  ['crit', 'efs', 'mont', 'net', 'forma'].forEach(chave => delete dados[chave]);
   dados.armas = (dados.armas || []).map(arma => (arma.cap ? { ...arma, mun: arma.cap } : arma));
   const base = String(mpInfo(token).nome || 'Inimigo').split(' · ')[0];
   const usados = new Set([...MP.toks.values()].map(t => String(t.nome || '')));
@@ -247,6 +271,7 @@ async function duplicar(idDoToken) {
     nome: (base + ' · ' + apelido).slice(0, 40),
     cor: token.cor || '#ff3355',
     img: token.img || (MP.imgs && MP.imgs[token.id]) || null,
+    img2: token.img2 || (MP.imgs2 && MP.imgs2[token.id]) || null,
     tam: +token.tam || 1,
     oculto: !!token.oculto,
     x: token.x + celula * (+token.tam || 1),
@@ -257,21 +282,31 @@ async function duplicar(idDoToken) {
 }
 
 /* guarda como PNJ da Oficina (tipo cpr_pnj): volta no gerador e no Novo token com ✦ */
-function guardarNaOficina(valores) {
+function guardarNaOficina(valores, dadosDoToken) {
   const id = uid();
+  const pb = pbInteira({ ...(dadosDoToken || {}), ca: valores.ca, cab: valores.cab });
   HB[id] = {
     id,
     tipo: 'cpr_pnj',
-    nome: valores.nome || 'Inimigo',
+    nome: String(valores.nome || 'Inimigo').split(' · ')[0],
     nivel: valores.nivel,
     pv: valores.max ?? valores.hp ?? 20,
-    pb: valores.ca ?? 0,
-    pbc: valores.cab ?? 0,
+    pb: pb.ca ?? 0,
+    pbc: pb.cab ?? 0,
+    ...(dadosDoToken && +dadosDoToken.aut > 0 ? { aut: +dadosDoToken.aut } : {}),
     ref: valores.ref ?? 6,
     mov: valores.mov ?? 4,
     esq: valores.esq ?? 0,
     tx: valores.nota,
-    armas: valores.armas.slice(0, 3).map(arma => ({ n: arma.n, tp: arma.tp, dano: arma.dano, base: arma.base, cap: arma.cap || 0, cdt: arma.cdt, tags: '' })),
+    armas: valores.armas.slice(0, MAXIMO_DE_ARMAS).map(arma => ({
+      n: arma.n,
+      tp: arma.tp,
+      dano: arma.dano,
+      base: arma.base,
+      cap: arma.cap || 0,
+      cdt: arma.cdt,
+      tags: (arma.tags || []).join(', ')
+    })),
     updatedAt: Date.now()
   };
   persistHB();
@@ -302,9 +337,12 @@ Object.assign(act, {
   async cpeOficina(botao) {
     const valores = await salvarToken(botao.dataset.v);
     if (!valores) return;
-    guardarNaOficina(valores);
+    const token = MP.toks.get(botao.dataset.v);
+    const dados = (token && token.dados) || {};
+    /* as armas já gravadas no token têm as etiquetas que o formulário não mostra */
+    guardarNaOficina({ ...valores, armas: dados.armas && dados.armas.length ? dados.armas : valores.armas }, dados);
     closeModal();
-    sesAvisoTxt('“' + (valores.nome || 'Inimigo') + '” guardado na Oficina como PNJ: aparece no gerador e no Novo token com ✦.');
+    sesAvisoTxt('“' + String(valores.nome || 'Inimigo').split(' · ')[0] + '” guardado na Oficina como PNJ: aparece no gerador e no Novo token com ✦.');
   }
 });
 

@@ -24,7 +24,7 @@ function cpRascunhoLimpa(){cw=null}
 /* o resto do assistente (passos, contas, criar a ficha) fica no módulo src/mod/cpr-criacao, baixado na primeira vez que ele abre */
 let cpCriacaoMod=null;
 function cpWzRender(){if(cpCriacaoMod){cpCriacaoMod.cpWzDesenha();return}const el=$('#v-nova');if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center">Abrindo a criação…</p>';
- modulo('cpr-criacao').then(m=>{cpCriacaoMod=m;if(view==='nova'&&cw)m.cpWzDesenha()}).catch(()=>{if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a criação. Confira a internet.</p>'})}
+ modulo('cpr-criacao').then(m=>{cpCriacaoMod=m;if(view==='nova'&&cw&&modoSis()==='cpr')m.cpWzDesenha()}).catch(()=>{if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a criação. Confira a internet.</p>'})}
 /* ---------- consulta do Cyberpunk: o Data Pool, módulo src/mod/cpr-datapool (baixado na primeira vez que abre) ---------- */
 let cpDataPool=null;
 function cpTomo(){if(cpDataPool){cpDataPool.cpTomo();return}

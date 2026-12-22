@@ -97,15 +97,20 @@ function retPinta(L) {
   if (!el) return;
   L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID && (ME ? f.dono === ME : !f.dono)));
   const f = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
-  el.hidden = !f;
+  const mesaAberta = SES && SBuser && sesMundo(SES) === modoSis();
+  const botaoDaMesa = mesaAberta ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome || '')}</span></a>` : '';
+  el.hidden = !f && !mesaAberta;
+  /* sem ficha neste sistema (o caso comum do mestre), a mesa aberta ainda ganha o botão de voltar */
   if (!f) {
-    el.innerHTML = '';
+    el.innerHTML = mesaAberta
+      ? `<div class="cta" style="margin-bottom:10px">${botaoDaMesa}<button class="btn big" data-a="nova">+ Nova ficha</button></div>`
+      : '';
     return;
   }
   el.innerHTML =
     `<div class="ret" style="--cf:${corFicha(f)}">${avFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p>` +
     `<h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calc(f))}</div></div><div class="cta" style="margin-bottom:10px">` +
-    `<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${SES && SBuser && sesMundo(SES) === modoSis() ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome || '')}</span></a>` : ''}</div>`;
+    `<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${botaoDaMesa}</div>`;
 }
 function renderHome() {
   brIni();
