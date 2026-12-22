@@ -10,5 +10,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | conta 2 · claude/cpr-revisao · 22/12/2026 04:00 (revisão; só 90-cyberpunk, src/mod/net, ferramentas/cpr, 36-cpr-ficha.css) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 1 · claude/moderniza2 · 22/12/2026 03:25 (modernização + correções: fichas de SW5e aparecendo no D&D e afins) |
+| organizacao | livre |
 | sw5e | livre |
