@@ -59,6 +59,8 @@ function renomearJs(caminho, mapa) {
   for (const no of achados) if (!vistos.has(no.start)) trocas.push([no.start, no.end, mapa[no.name]]);
   trocas.sort((a, b) => b[0] - a[0]);
   for (const [i, f, novo] of trocas) fonte = fonte.slice(0, i) + novo + fonte.slice(f);
+  // no "export { ... }" (lido como objeto, ver ler()) o nome exportado muda junto: "velho: novo" vira só "novo"
+  fonte = fonte.replace(/^export \{[^}]*\}/gm, linha => linha.replace(/\b([\w$]+): ([\w$]+)/g, (tudo, velho, novo) => (mapa[velho] === novo ? novo : tudo)));
   if (trocas.length) {
     ler(fonte);
     fs.writeFileSync(caminho, fonte);

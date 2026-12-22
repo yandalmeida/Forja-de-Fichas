@@ -15,14 +15,14 @@ with sync_playwright() as p:
     # o Tomo é um módulo: carrega e deixa as funções dele à mão dos testes abaixo
     g.evaluate("()=>modulo('tomo').then(T=>Object.assign(window,T))")
     # conteúdo: todo verbete abre nas duas edições, e todo link interno leva a algum lugar
-    r=json.loads(E(r"""(()=>{const o={};for(const ed of['24','14']){const X=tmIdx(ed),c={},ru=[],mo=new Set();X.L.forEach(e=>{c[e.c]=(c[e.c]||0)+1;try{const C=tmCorpo(e,ed),t=C.h+C.fatos.map(f=>f[1]).join(' ');if(/undefined|NaN|\[object/.test(t.replace(/data-[a-z]+="[^"]*"/g,''))||!C.h.replace(/<[^>]+>/g,'').trim())ru.push(e.c+'/'+e.id);(t.match(/href="#tomo\/[^"]+"/g)||[]).forEach(u=>{const[,s,i,v]=u.slice(6,-1).split('/');if(i&&!tmGet(s,decodeURIComponent(i),v==='2014'?'14':'24'))mo.add(e.id+' -> '+u)})}catch(x){ru.push(e.c+'/'+e.id+' '+x.message)}});o[ed]={c,ru,mo:[...mo],rx:tmRx(ed).C.length,dup:X.L.length-new Set(X.L.map(e=>e.c+'/'+e.id)).size}}
-o.sub=Object.values(R.SUB).reduce((a,s)=>a+Object.values(s).filter(v=>okPk(tmF('24'),v)).length,0);o.mag=MG.lista.filter(s=>s.pk!=='sw5e').length;o.reg=almLe().length;return JSON.stringify(o)})()"""))
+    r=json.loads(E(r"""(()=>{const o={};for(const ed of['24','14']){const X=indiceDoTomo(ed),c={},ru=[],mo=new Set();X.L.forEach(e=>{c[e.c]=(c[e.c]||0)+1;try{const C=corpoDoVerbete(e,ed),t=C.h+C.fatos.map(f=>f[1]).join(' ');if(/undefined|NaN|\[object/.test(t.replace(/data-[a-z]+="[^"]*"/g,''))||!C.h.replace(/<[^>]+>/g,'').trim())ru.push(e.c+'/'+e.id);(t.match(/href="#tomo\/[^"]+"/g)||[]).forEach(u=>{const[,s,i,v]=u.slice(6,-1).split('/');if(i&&!verbeteDoTomo(s,decodeURIComponent(i),v==='2014'?'14':'24'))mo.add(e.id+' -> '+u)})}catch(x){ru.push(e.c+'/'+e.id+' '+x.message)}});o[ed]={c,ru,mo:[...mo],rx:termosLigaveis(ed).C.length,dup:X.L.length-new Set(X.L.map(e=>e.c+'/'+e.id)).size}}
+o.sub=Object.values(R.SUB).reduce((a,s)=>a+Object.values(s).filter(v=>okPk(fichaDaEdicao('24'),v)).length,0);o.mag=MG.lista.filter(s=>s.pk!=='sw5e').length;o.reg=almLe().length;return JSON.stringify(o)})()"""))
     for ed in('24','14'):
         x=r[ed];ok('20%s: todo verbete abre'%ed,not x['ru'],x['ru'][:8]);ok('20%s: todo link leva a um verbete'%ed,not x['mo'],x['mo'][:8]);ok('20%s: sem chave repetida, 12 secoes, condicoes ligadas'%ed,x['dup']==0 and len(x['c'])==12 and x['rx']==21,x)
     ok('nada ficou de fora',r['24']['c']['subclasses']==r['sub'] and r['24']['c']['magias']==r['mag'] and r['24']['c']['regras']==r['reg'],r)
-    ok('edicoes separadas',json.loads(E("JSON.stringify([!!tmGet('subclasses','clerigo.phb14_vida','24'),!!tmGet('subclasses','clerigo.phb14_vida','14'),!!tmGet('subclasses','clerigo.vida','14')])"))==[False,True,False])
+    ok('edicoes separadas',json.loads(E("JSON.stringify([!!verbeteDoTomo('subclasses','clerigo.phb14_vida','24'),!!verbeteDoTomo('subclasses','clerigo.phb14_vida','14'),!!verbeteDoTomo('subclasses','clerigo.vida','14')])"))==[False,True,False])
     # tabela da classe igual à ficha
-    r=json.loads(E("JSON.stringify(['barbaro','mago','bruxo','ladino'].map(c=>{const t=tmEvol(c,'','14',20);return[t.N[19].slots,t.N[19].pact,t.K.map(k=>k[1]),t.N[10].pb]}))"))
+    r=json.loads(E("JSON.stringify(['barbaro','mago','bruxo','ladino'].map(c=>{const t=evolucaoDaClasse(c,'','14',20);return[t.N[19].slots,t.N[19].pact,t.K.map(k=>k[1]),t.N[10].pb]}))"))
     ok('evolucao: espacos, pacto, furias e furtivo',r[1][0]==[4,3,3,3,3,2,2,1,1] and r[2][1]['lv']==5 and 'Fúria' in r[0][2] and 'Ataque Furtivo' in r[3][2] and r[0][3]==4,r)
     # capa
     ir('#tomo');ok('capa com 12 secoes',g.locator('.tmest a').count()==12 and g.locator('#v-tomo h1').inner_text()=='Tomo das Brasas');ok('atalho no topo e no inicio',g.locator('#tomoBt').count()==1 and g.locator('.atalhos a[href="#tomo"]').count()==1)
