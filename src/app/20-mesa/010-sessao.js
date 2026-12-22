@@ -225,6 +225,11 @@ async function sesPuxaRol(ini) {
   sesRol = sesRol.slice(0, 80);
   if (!ini) {
     const out = L.filter(x => x.user_id !== SBuser.id);
+    // dados 3D: quem está na mesa vê os dados dos outros caindo (as rolagens secretas ficam de fora)
+    out
+      .filter(x => !x.secreta)
+      .slice(-3)
+      .forEach(x => dados3dMostra(x.det));
     if (TV) {
       const p = out.filter(x => !x.secreta);
       if (p.length) sesAviso(p[p.length - 1]);

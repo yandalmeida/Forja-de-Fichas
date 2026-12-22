@@ -64,4 +64,11 @@ já entra na regra de visão por `NEV_RX`).
 CD 8+FOR+prof, quem falha fica com `vel0` até o fim do turno; o puxão é à mão); Passo Distante (`botaoDaMagiaAtivaHTML` na faixa "Concentrando em",
 `passoDistante` gasta a ação bônus e avisa); Aljava Veloz (`atkInfo` ganha o ataque bônus de 2 com arco/besta enquanto concentra; a chave do
 cache `ATQI` agora inclui `f.conc`).
+**Dados 3D (2026.12.25-b) ✅:** `lib/dados3d.js` = @3d-dice/dice-box-threejs 0.0.12 minificado (three.js + cannon-es, MIT;
+licenças em `lib/LICENCAS-dados3d.txt`), publicado com hash por `construir.js` (`window.DADOS3D_URL`) e baixado só na primeira rolagem.
+`src/mod/dados3d/`: `gruposDoDetalhe(det)` lê o detalhe da rolagem ("2d20[14,7]"), `notacao` monta "2d20+3d8@14,7,..." (resultado fixo:
+o sorteio continua sendo o `rnd()` do site; só d4–d20, até 20 dados), `rolar` põe na fila, cor = `--acc`/`--accInk` resolvidas.
+`10-nucleo/095-dados-3d.js`: `dados3dMostra(det)` chamado em `show()` e em `sesPuxaRol` (rolagens dos outros na mesa, menos as secretas);
+liga/desliga em `PF.ef.dados3d` (perfil → Efeitos, ligado por padrão) e respeita "menos movimento". Teste `testes/dados3d.py` (SwiftShader).
+Cyberpunk ainda não: o detalhe das rolagens dele não tem o formato `NdX[...]` (fica para a conta do Cyberpunk, se quiser).
 **Fila:** comandos do companheiro (ação bônus) e Fúria Bestial, Animar Objetos, Círculo de Poder.

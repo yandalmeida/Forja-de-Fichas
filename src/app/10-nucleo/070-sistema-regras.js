@@ -227,7 +227,7 @@ function renderConta() {
       ` class="csep">Tamanho</label>${seg('tam', PF_TAM)}<p class="mute" style="font-size:13px;margin:6px 0 0">O mapa da mesa tem zoom próprio` +
       ` e não muda de tamanho.</p>`) +
     `</section>
- <section class="card"><h3>Efeitos</h3><div class="cfgl sw" style="margin:0">${chave('brasas', 'Brasas na tela principal', 'As fagulhas que sobem no fundo', brLig())}${chave('fx', 'Efeitos no mapa', 'Magias, clima e golpes animados na mesa', fxOn())}${chave('calmo', 'Menos movimento', 'Desliga as animações do site inteiro', !!e.calmo)}</div>` +
+ <section class="card"><h3>Efeitos</h3><div class="cfgl sw" style="margin:0">${chave('brasas', 'Brasas na tela principal', 'As fagulhas que sobem no fundo', brLig())}${chave('fx', 'Efeitos no mapa', 'Magias, clima e golpes animados na mesa', fxOn())}${chave('dados3d', 'Dados 3D', 'Os dados caem na tela quando alguém rola', (PF.ef || {}).dados3d !== false)}${chave('calmo', 'Menos movimento', 'Desliga as animações do site inteiro', !!e.calmo)}</div>` +
     `</section></div></div>
  <figure class="frase" aria-hidden="true"><blockquote>“Você pode ser melhor ou você pode ser perfeito…”</blockquote>` +
     `<figcaption>Nyckollas, O crítico</figcaption></figure><p class="mute" style="font-size:12px;text-align:center;margin:0 0 10px">Versão ${APP_VER}</p>`;

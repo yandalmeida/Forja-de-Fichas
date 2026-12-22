@@ -155,3 +155,7 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 @media(max-width:370px){.iet{grid-template-columns:repeat(2,minmax(0,1fr))}.iet button{grid-auto-flow:column;justify-content:start;min-height:46px;padding:4px 10px;gap:10px;font-size:13px;text-align:left}}
 @media(max-width:420px){.ie2{grid-template-columns:minmax(0,1fr)}.ie2.par{grid-template-columns:repeat(2,minmax(0,1fr))}.iebo>select{min-width:0}}
 @media(prefers-reduced-motion:reduce){.iesw input,.iesw input::after{transition:none}}
+/* dados 3D (src/mod/dados3d): palco por cima de tudo, abaixo do resultado; deixa os cliques passarem */
+#dados3d{position:fixed;inset:0;z-index:68;pointer-events:none;opacity:0;transition:opacity .35s}
+#dados3d.on{opacity:1}
+#dados3d canvas{width:100%!important;height:100%!important;display:block}

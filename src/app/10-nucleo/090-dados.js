@@ -412,6 +412,7 @@ function show(r) {
   hist.unshift({ l: r.label, t: r.total, d: r.det, c: cr ? 20 : r.nat });
   hist.length = Math.min(hist.length, 50);
   renderHist();
+  dados3dMostra(r.det);
   if (SES && typeof r.total === 'number' && !r.mudo) sesPublica(r);
   clearTimeout(toastT);
   toastT = setTimeout(() => el.classList.remove('show'), r.after || r.aplica || r.fica ? 12000 : 4500);
