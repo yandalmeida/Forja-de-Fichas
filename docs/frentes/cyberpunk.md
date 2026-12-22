@@ -1,6 +1,6 @@
 # Frente: Cyberpunk RED (ficha, criação, Oficina, importar, mesa e combate)
 
-Em andamento: conta 2 (branch claude/cpr-ficha), 22/12/2026 00:55
+Em andamento: ninguém
 
 - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
 roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
@@ -118,5 +118,8 @@ Barra lateral `cpLadoHTML` (reaproveita `.flay/.flado/.fl-b/.fl-st/.fl-rs` do D&
 `cpAplicaDano`, a mesma conta do "Receber dano" da aba Combate), Inic./Evasão/MOV/PB/Humanidade, 10 atributos para rolar, Sorte, Habilidade do Papel, PM e eb.
 Em tela < 1180 px some e abre no quadro "☰ Resumo" (`act.cpLadoAbre`); no largo, o cartão de PV do cabeçalho some (`.cphead-lado`). Cartões das abas recolhem
 pelo título (`cpCartoesRecolhem`, classe `.cprcl`, guardado em `forja.cpCardMin`, separado do D&D). Perícias em 2 colunas com a barra (`cpColunasDePericia`).
-**Falta:** perseguições; armas instaladas dos veículos como ataques na mesa; só um veículo da família por vez (hoje só o texto avisa); ramos da arquitetura e
+**Armas instaladas** (22/12): o token do veículo da ficha leva `dados.arm` [{k,cap,mun}] (`armasInstaladasDe`, tabela `ARMAS_INSTALADAS`); quem dirige vê no ataque
+"<arma> do veículo" (`cpArmasDoVeiculo`, índices −30−j; `gasta` → `cpVeicGastaMun` grava no token do veículo); "↻ Recarregar" no painel só com o veículo parado
+(`act.cpVeicRecarrega`). Só um veículo da família no mapa por jogador (`dados.fam`, `cpFamiliaNaMesa`).
+**Falta:** perseguições; ramos da arquitetura e
 netrunner inimigo (PNJ).

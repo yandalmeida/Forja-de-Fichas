@@ -87,6 +87,43 @@ function melhoriaServe(melhoria, item) {
   return !!onde && (melhoria[5] || !melhoriasDe(item).includes(melhoria[0]));
 }
 
+/* armas instaladas pelas melhorias: [arma do catálogo, munição] (0 = arma branca, sem munição) */
+const ARMAS_INSTALADAS = {metralhadora: ['fuzil_assalto', 30], lancachamas: ['lanca_chamas', 4], foguetes: ['lanca_foguetes', 3], lamina: ['branca_mpesada', 0]};
+function armasInstaladasDe(item) {
+  return melhoriasDe(item).filter(chave => ARMAS_INSTALADAS[chave]).map(chave => {
+    const [arma, municao] = ARMAS_INSTALADAS[chave];
+    return {k: arma, cap: municao, mun: municao};
+  });
+}
+
+/* armas do veículo que o token está dirigindo, no formato das armas da ficha (índices a partir de −30) */
+function cpArmasDoVeiculo(fonte) {
+  const veiculo = fonte && montDe(fonte);
+  const lista = veiculo && Array.isArray(veiculo.dados.arm) ? veiculo.dados.arm : [];
+  return lista.map((instalada, j) => {
+    const catalogo = ((window.CPR && CPR.ARMAS) || []).find(a => a[0] === instalada.k);
+    if (!catalogo) return null;
+    const arma = {n: catalogo[1].replace(/ \(.*\)$/, '') + ' do veículo (' + (instalada.cap ? instalada.mun + '/' + instalada.cap : 'fixa') + ')',
+      k: catalogo[0], dano: catalogo[2], per: catalogo[8], cdt: catalogo[5], tags: catalogo[9], vt: veiculo.id, vj: j,
+      ...(instalada.cap ? {cap: instalada.cap, mun: instalada.mun} : {})};
+    return [-30 - j, arma];
+  }).filter(Boolean);
+}
+
+/* já tem um veículo da família deste jogador no mapa? */
+function cpFamiliaNaMesa() {
+  return [...MP.toks.values()].some(t => t.dono === SBuser.id && t.dados && t.dados.fam);
+}
+
+/* gasta munição de uma arma instalada; só quem pode mexer no token do veículo grava */
+function cpVeicGastaMun(arma, quantas = 1) {
+  const veiculo = MP.toks.get(arma.vt);
+  if (!veiculo || !mpPode(veiculo)) return;
+  const lista = (veiculo.dados.arm || []).map((instalada, j) =>
+    j === arma.vj ? {...instalada, mun: Math.max(0, (+instalada.mun || 0) - quantas)} : instalada);
+  mpDadosSalva(veiculo, {arm: lista});
+}
+
 /* cada nível de Moto dá uma escolha: um veículo da família ou uma melhoria num veículo da família */
 function cpNomadeHTML(ficha) {
   const rank = ficha.cp.hab;
@@ -137,15 +174,18 @@ function cpVeicPainel(token, pode) {
     return `<div class="mpmont">Dirigindo <b>${esc(nomeVisto(veiculo))}</b> (MOV ${+veiculo.dados.mov || 20})${sair}
       <button class="btn sm ghost" data-a="montsel" data-v="${esc(veiculo.id)}">Selecionar veículo</button></div>`;
   }
+  const armas = Array.isArray((token.dados || {}).arm) ? token.dados.arm.filter(instalada => instalada.cap) : [];
+  const recarregar = pode && armas.length && !motorista ? `<div class="mpmont">Armas instaladas: ${armas.map(instalada => instalada.mun + '/' + instalada.cap).join(', ')}
+      <button class="btn sm ghost" data-a="cpVeicRecarrega" data-v="${esc(token.id)}">↻ Recarregar</button></div>` : '';
   if (motorista) {
     return `<div class="mpmont">Com <b>${esc(nomeVisto(motorista))}</b> no volante
       <button class="btn sm ghost" data-a="montsel" data-v="${esc(motorista.id)}">Selecionar motorista</button></div>`;
   }
   if (!pode) return '';
   const perto = [...MP.toks.values()].filter(x => (!x.oculto || SES.souMestre) && montPode(token, x));
-  return perto.length ? `<div class="mpmont">${perto.map(x =>
+  return recarregar + (perto.length ? `<div class="mpmont">${perto.map(x =>
     `<button class="btn sm" data-a="montar" data-v="${esc(token.id)}" data-m="${esc(x.id)}">Entrar em ${esc(nomeVisto(x))}</button>`).join('')}
-    <small class="mute">Entrar custa uma Ação; sair é só movimento.</small></div>` : '';
+    <small class="mute">Entrar custa uma Ação; sair é só movimento.</small></div>` : '');
 }
 
 /* batida: 6d6 no veículo e em cada alvo marcado; todos os envolvidos sofrem uma lesão crítica */
@@ -242,10 +282,26 @@ Object.assign(act, {
     const item = ficha && ficha.cp.veic[+botao.dataset.f];
     const tamanho = veiculo[0] === 'moto' || veiculo[0] === 'superbike' || veiculo[0] === 'jetski' ? 1 : 2;
     const pde = item ? item.pde : veiculo[3];
+    if (item && item.fam && cpFamiliaNaMesa()) {
+      sesAvisoTxt('Só um veículo da família fica com você de cada vez: tire o outro do mapa primeiro.');
+      return;
+    }
+    const armas = item ? armasInstaladasDe(item) : [];
     const dados = {veic: veiculo[0], cob: {m: 'aco'}, hp: pde, max: item ? item.max : veiculo[3], ca: 0, mov: veiculo[5],
-      ...(item && melhoriasDe(item).includes('blindado') ? {pb: 13} : {})};
+      ...(item && melhoriasDe(item).includes('blindado') ? {pb: 13} : {}),
+      ...(item && item.fam ? {fam: 1} : {}), ...(armas.length ? {arm: armas} : {})};
     const criou = await mpNovoTok({dono: SBuser.id, nome: item ? item.n : veiculo[1], cor: '#475569', tam: tamanho, dados});
     if (criou) closeModal();
+  },
+  /* recarregar as armas instaladas: só com o veículo parado (ninguém dirigindo) */
+  cpVeicRecarrega(botao) {
+    const veiculo = MP.toks.get(botao.dataset.v);
+    if (!veiculo || !mpPode(veiculo) || !Array.isArray(veiculo.dados.arm)) return;
+    if (cavDe(veiculo)) {
+      sesAvisoTxt('As armas do veículo não recarregam com ele andando: saia do veículo primeiro.');
+      return;
+    }
+    mpDadosSalva(veiculo, {arm: veiculo.dados.arm.map(instalada => ({...instalada, mun: instalada.cap}))});
   },
   cpVeicBate() {
     const fonte = cpAtqFonte();
