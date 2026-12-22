@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | livre |
 | conteudo-2014 | livre |
-| cyberpunk | livre |
+| cyberpunk | conta 2 · claude/cpr-net-combate · 22/12/2026 06:05 (90-cyberpunk, src/mod/net, 36-cpr-ficha.css; 1 linha em 20-mesa/020-mapa-sessao.js: botão ⚡ na barra do mapa) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
