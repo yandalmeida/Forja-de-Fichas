@@ -112,8 +112,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - Dividir o trabalho em etapas ("levas") e, quando fizer sentido, usar agentes com funções separadas (design, verificador de código,
   quem corrige, quem procura melhorias). Economizar tokens sem perder qualidade: o objetivo é efetividade.
 - Testes: rodar localmente só os da área mexida; o GitHub roda a suíte inteira.
-- Ele autorizou seguir direto, sem pedir confirmação a cada passo. **Publicar no `main` é em lote** (ver "Publicar em lotes"):
-  quando ele pedir, ou ao pausar/parar, com os testes do GitHub passando. Mudanças no banco continuam precisando do ok dele.
+- Ele autorizou seguir direto, sem pedir confirmação a cada passo, e **publicar sozinho no `main`, em lote**, ao fim de cada etapa
+  grande, com os testes do GitHub passando (ver "Publicar em lotes"). Mudanças no banco continuam precisando do ok dele.
 - Textos de regras sempre em português e com palavras próprias (nunca copiar livros).
 - Ao terminar cada pedido: mostrar o resultado (capturas de tela quando é visual) e propor os próximos passos.
 
@@ -134,18 +134,25 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
    ao `main`). Envie o branch (de graça: só roda os testes do GitHub) e mostre ao dono as capturas e o comando da prévia local.
    Commits em português, curtos, descrevendo o resultado.
 6. Para publicar (em lote, ver abaixo): `git fetch origin main && git rebase origin/main`, crie **uma** versão para o lote (passo 3),
-   envie o branch e, com os testes do GitHub passando, junte ao `main` (a Vercel publica o `main`). Ao fim da frente, tire a
-   marcação em `coordenacao`. Lembre o dono de aplicar no Supabase qualquer SQL novo de `banco/`.
+   envie o branch e, com os testes do GitHub passando, junte ao `main` (a Vercel publica o `main`), sem esperar o dono pedir.
+   Ao fim da frente, tire a marcação em `coordenacao`. Lembre o dono de aplicar no Supabase qualquer SQL novo de `banco/`.
 
 ## Publicar em lotes (cota da Vercel)
 
 - As levas se acumulam no branch da frente (cada envio ao branch roda os testes do GitHub e não gasta cota).
-- Vai ao `main` só: quando o dono pedir (depois de ver a prévia local), ao pausar/parar a sessão, ou se o lote passar de
-  ~3 horas. Um envio ao `main` = uma publicação, não importa quantos commits leve. Meta: **até ~20 publicações por dia por conta**.
+- Vai ao `main` ao fim de cada etapa grande (sem esperar o dono pedir), quando o dono pedir, ao pausar/parar a sessão, ou se o lote
+  passar de ~3 horas (rede de segurança). Um envio ao `main` = uma publicação, não importa quantos commits leve.
+  Meta: **até ~20 publicações por dia por conta**.
+- **Rebase frequente** (não gasta cota): a cada leva e sempre que a outra conta publicar, `git fetch origin main && git rebase origin/main`,
+  para os conflitos ficarem pequenos mesmo com o branch longe do `main` por mais tempo.
+- **Prévia para o dono sem cota:** além da prévia local, dá para montar o branch (`node construir.js`) e mandar `publico/` como um
+  artifact só dele (todos os arquivos, mesmo caminho); abre pelo link no navegador ou no celular. O login não funciona ali (o artifact
+  não fala com o Supabase): serve para ver telas e fichas sem conta.
 - Nada de envio ao `main` só com `docs/`, medição, registro ou marcação de frente.
 - Se o `main` mudou durante os testes, rebase e espere os testes de novo **sem criar outra publicação no meio**.
-- Cota esgotada (a Vercel recusa com `api-deployments-free-per-day`): pare de enviar ao `main`, siga trabalhando no branch e avise o dono
-  (a cota volta 24 h depois das publicações mais antigas). Dá para ver as publicações recentes pelo conector da Vercel (`list_deployments`).
+- Cota esgotada (a Vercel recusa com `api-deployments-free-per-day`): não envie de novo para tentar; siga trabalhando no branch e avise
+  o dono (a cota volta 24 h depois das publicações mais antigas). Um lote pronto pode entrar no `main` assim mesmo: a próxima
+  publicação que der certo (de qualquer conta) leva tudo o que estiver no `main`. Dá para ver as publicações recentes pelo conector da Vercel (`list_deployments`).
 
 ## Modernização (aos poucos, junto com o trabalho de cada frente)
 
