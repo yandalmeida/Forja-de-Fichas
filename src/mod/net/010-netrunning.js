@@ -246,7 +246,7 @@ Object.assign(act, {
 .netand.aqui{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:6px 8px}
 .netand input{flex:1 1 120px;min-width:0}.netand select{flex:0 0 150px}.netn{width:26px;text-align:center;font-family:var(--ff)}
 .netice{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin-right:8px}.netice.fora{text-decoration:line-through;opacity:.6}
-.netacs{gap:6px;margin-left:auto}.netext{grid-column:2/-1}.netext select{width:100%}.netvir input{flex:1}.netand.m{display:grid;grid-template-columns:26px minmax(100px,140px) 80px minmax(0,1fr) 30px;gap:6px}.netand.m>*{min-width:0;flex:none}
+.netand.ramo{margin-left:22px;padding-left:10px;border-left:2px solid var(--sup)}.netacs{gap:6px;margin-left:auto}.netext{grid-column:2/-1}.netext select{width:100%}.netvir input{flex:1}.netand.m{display:grid;grid-template-columns:26px minmax(100px,140px) 80px minmax(0,1fr) 30px;gap:6px}.netand.m>*{min-width:0;flex:none}
 .netand.m .netquem{grid-column:1/-1}.netcfg select{flex:0 0 130px}.netquem{color:var(--acc);width:100%;padding-left:34px}`;
   document.head.appendChild(estilo);
 }

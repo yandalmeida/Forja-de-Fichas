@@ -133,5 +133,9 @@ abrem a escolha daquela parte (`data-a=cpCyNovo`). Layout: caixas dos lados alin
 "Manter o controle (DV 10)" quando a base é até 9 e as manobras (`act.cpManobraMesa`); errar avisa "perdeu o controle". `cpVeicTeste` da ficha
 usa a mesma conta. Encarada (`act.cpEncarada`): FRI + Reputação + 1d10; com um PNJ do catálogo marcado na mesa, rola os dois lados e diz quem perdeu.
 Botões na aba Combate (Turno) e no quadro de ataque da mesa.
-**Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); ramos da arquitetura e
-netrunner inimigo (PNJ).
+**NET, leva 3** (22/12, `src/mod/net/020-net-na-mesa.js`): ramos na arquitetura. Cada andar pode guardar `p` (o andar acima; sem `p`, o anterior
+da lista): `acimaDe`, `abaixoDe`, `ordemDeLeitura` (Pathfinder revela por nível), `ultimoAndar` (ponta mais funda: só lá cabe o vírus), `foiVisto`
+(estado `vt` = andares visitados; estados antigos continuam valendo). `gerarAndares` ramifica pelo livro (`ramificar`: 1d10 ≥ 7 por ramo, só depois do
+2º andar, principal mais longo). Mestre escolhe "Abaixo do N" em cada andar; tirar um andar remapeia os ramos. Netrunner: "Descer para o andar N (ramo)",
+`act.netSobe`. Netrunner inimigo: andar `runner` (Interface no campo DV, PV 25, nome na nota), usa o mesmo combate do demônio (`inimigoDoAndar`).
+**Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.
