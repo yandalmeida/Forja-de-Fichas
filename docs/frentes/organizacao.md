@@ -11,6 +11,14 @@ Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
   - Custo: o código do aplicativo ficou ~9% maior depois de comprimido (indentação); a construção não minifica. Se pesar, o próximo passo
     é tirar o espaço do começo das linhas no `construir.js` (cuidado com textos entre crases).
   - Próximo: módulos (Tomo como `src/mod/tomo/`), e nomes curtos virando nomes que se entendem, aos poucos.
+- **Cyberpunk em módulos, leva M1 (22/12, conta 2, branch `claude/cpr-modulos`)**: de 68,1% para 68,5%.
+  - Mercado Noturno virou `src/mod/cpr-mercado/` (só abre pelo botão; no app fica `act.cmkAbre`, que baixa o módulo e segue o pedido).
+  - Abas Cyberware (esqueleto), Equipamento e Fluxovida viraram `src/mod/cpr-abas/`. No app ficam as caixas do cyberware (`CP_SLOTS`, `CPY`,
+    `cpSlotDe`, `cpEhBase`, usados pelo combate) e `cpAbaDoModulo` (018), que mostra "Carregando…" se o módulo ainda não chegou; o módulo é pedido
+    toda vez que uma ficha de Cyberpunk é desenhada (`cpAbasCarrega` no `cpRenderFicha`), então quase sempre já está lá ao tocar na aba.
+  - Os dois módulos novos estão no formato do Prettier (`.prettierignore`). Nomes do app que só os módulos usam levam `/* exported */` no arquivo.
+  - Próximo do Cyberpunk: Oficina de Cyberpunk e criação (presos a nomes globais: `cpHbInject` no núcleo, `CPI/CPO` no combate), perseguição,
+    veículos e token (painéis desenhados na hora pelo mapa), aba Papel com a NET.
 - **Modernização, leva 2 (22/12, conta 1, branch `claude/moderniza2`)**: de 60,0% para 65,2%.
   - Tomo das Brasas virou módulo (`src/mod/tomo/`, 69 KB a menos na primeira carga). No app ficam `renderTomo` (abre o módulo e
     mostra "Abrindo o Tomo…" na primeira vez) e `tmFicha` (ficha-modelo usada pelo módulo e pelos testes). `testes/tomo.py` carrega o
@@ -125,3 +133,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk: NET no mapa e regras automáticas | 67,4% | 81,8% | 10,9% | 56/61 | 60/60 |
 | 22/12/2026 | Leva 4: Oficina dividida, compartilhar em módulo, nomes novos, correções | 67,3% | 81,7% | 10,8% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: NET como combate | 68,1% | 82,1% | 13,2% | 56/61 | 60/60 |
+| 22/12/2026 | Cyberpunk em módulos (M1): Mercado Noturno e abas da ficha | 68,5% | 82,3% | 14,5% | 56/61 | 60/60 |

@@ -78,7 +78,7 @@ function cpD10(n){const b=$('#d10wrap');n=n||1+Math.floor(Math.random()*10);b.cl
 /* ---------- tela da ficha ---------- */
 const cpIn=(path,v,o={})=>`<input data-cp="${path}" value="${esc(v)}"${o.n?' type="number" inputmode="numeric"':''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.lab?` aria-label="${esc(o.lab)}"`:''}${o.st?` style="${o.st}"`:''}${RO?' disabled':''}>`;
 const cpBtn=(a,txt,extra='',cls='btn sm')=>`<button class="${cls}" data-a="${a}" ${extra}>${txt}</button>`;
-function cpRenderFicha(){const f=F();if(!f){go('inicio');return}aplicaTema(f);const c=cpCalc(f),C=window.CPR,P=C.PAPEIS[f.cp.papel],x=f.cp,pv=+f.pv.atual;
+function cpRenderFicha(){const f=F();if(!f){go('inicio');return}cpAbasCarrega();aplicaTema(f);const c=cpCalc(f),C=window.CPR,P=C.PAPEIS[f.cp.papel],x=f.cp,pv=+f.pv.atual;
  const at=C.AT.map(([k,s,n])=>{const ef=c.at[k],bs=x.at[k];return`<div class="card cpat"><button class="cpatb" data-a="cpRola" data-k="@${k}" aria-label="Rolar ${n}" title="${esc(CP_ATDESC[k]||'')}"><span class="ttl">${s}</span><span class="big">${ef}</span>${ef!==bs?`<span class="sm">base ${bs}</span>`:`<span class="sm">${n}</span>`}</button>${cpIn('at.'+k,bs,{n:1,lab:n+' (base)'})}</div>`}).join('');
  const perB=Object.entries(C.G).map(([g,gn])=>{const L=C.PER.filter(p=>p[2]===g);return[L.length+1+x.perE.filter(e=>L.some(p=>p[0]===e.k)).length,`<details class="card cpper" open data-g="${g}"><summary><h3>${gn}</h3></summary>${L.map(p=>{const k=p[0];
    if(CP_MULTI.has(k)){const it=x.perE.map((e,i)=>[e,i]).filter(([e])=>e.k===k);return`<div class="cpperm"><div class="mute cpsub" title="${esc(p[6])}">${esc(p[1])} (${p[3].toUpperCase()})${p[4]?' ×2':''}${CPB.desc?` <small class="cpdx">${esc(p[6])}</small>`:''} ${cpBtn('cpAdd','+','data-t="perE" data-k="'+k+'" aria-label="Adicionar '+esc(p[1])+'"','btn sm ghost')}</div>${it.map(([e,i])=>`<div class="cpl" data-n="${esc(semAc(p[1]+' '+e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>${cpIn('perE.'+i+'.d',e.d,{ph:'Qual?',lab:'Qual '+p[1]})}${cpIn('perE.'+i+'.nv',e.nv,{n:1,lab:'Nível'})}<b class="cpb">${c.at[p[3]]+e.nv}</b>${cpBtn('cpDel','✕','data-t="perE" data-i="'+i+'" aria-label="Tirar"','btn sm ghost')}</div>`).join('')}</div>`}
@@ -108,10 +108,10 @@ function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===c
  <div class="cpsec"><h2 class="cph">Perícias</h2><input type="search" id="cpBusca" class="cpbusca" value="${esc(CPB.q)}" placeholder="Buscar perícia… (Enter rola a primeira)" aria-label="Buscar perícia" autocomplete="off"><button class="btn sm ghost" data-a="cpDesc" aria-pressed="${CPB.desc}">${CPB.desc?'Esconder descrições':'Mostrar descrições'}</button><span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ${cpIn('pm',x.pm,{n:1,lab:'Pontos de Melhoria'})}</label></div><div class="cpperg">${H.perG}</div><p class="mute cpvazio" hidden>Nenhuma perícia com esse nome.</p>`;
  if(cpTab==='combate')return cpCombateHTML(f,c,H,sel);
  if(cpTab==='papel')return cpPapelHTML(f,c);
- if(cpTab==='equip')return cpEquipHTML(f,H,sel);
+ if(cpTab==='equip')return cpAbaDoModulo('cpEquipHTML',f,H,sel);
  if(cpTab==='cyber'){const tot=x.cyber.reduce((s,y)=>s+(+y.hum||0),0);return`<div class="cpchips" style="margin-top:4px"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b> (base ${x.at.emp})</span><span class="chip">Perdida com cyberware <b>${tot}</b></span></div>
  <p class="mute cpdica" style="margin:6px 0 12px">A Humanidade perdida de cada peça sai da Humanidade (EMP × 10); o EMP atual acompanha.</p>
- ${cpCyberHTML(f)}
+ ${cpAbaDoModulo('cpCyberHTML',f)}
  ${sel('cpCyberSel','Cyberware do catálogo',`<option value="">Outro jeito: cyberware do catálogo (ou em branco)…</option>${CP_PARTES.map(q=>{const L=C.CYBER.filter(y=>y[2]===q&&cpFok(x.fontes,y[0]));return L.length?`<optgroup label="${q}">${L.map(y=>`<option value="${y[0]}">${esc(y[1])} · ${y[4]} eb · Hum. ${y[5]}</option>`).join('')}</optgroup>`:''}).join('')}`,cpBtn('cpAdd','+ Cyberware','data-t="cyber"'))}
  ${cpTemKit(f)?`<div class="card cpbox" style="margin-top:14px"><h3>Incidentes de Humanidade ${CP_KIT_TAG}</h3><p class="mute" style="margin:0;font-size:13px">${esc(CPR.HUM_REGRA)}</p>
   <div class="cpinc">${[['Perda',CPR.HUM_PERDA,0],['Ganho',CPR.HUM_GANHO,1]].map(([n,T,g])=>`<div><b>${n}</b>${T.map(([d,tx])=>`<div class="cpincl">${cpBtn('cpHumInc','🎲 '+d,'data-d="'+d+'" data-g="'+g+'" aria-label="'+n+' de '+d+' de Humanidade"','btn sm'+(g?' ghost':''))}<span class="mute">${esc(tx)}</span></div>`).join('')}</div>`).join('')}</div></div>`:''}
@@ -119,7 +119,7 @@ function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===c
   <div class="row cphumr"><input id="cpHumV" aria-label="Quantos pontos de Humanidade" type="number" min="1" max="99" inputmode="numeric" placeholder="Pontos" value=""><input id="cpHumM" type="text" maxlength="80" placeholder="Motivo (opcional)" aria-label="Motivo"><button class="btn sm" data-a="cpHumAj" data-g="0">− Perder</button><button class="btn sm ghost" data-a="cpHumAj" data-g="1">+ Ganhar</button></div>
   <p class="mute" style="margin:6px 0 0;font-size:13px">Saldo fora do cyberware: <b>${x.humOutro>0?'−'+x.humOutro+' (perdidos)':x.humOutro<0?'+'+(-x.humOutro)+' (recuperados)':'0'}</b>${x.humOutro?` · ${cpBtn('cpHumZera','Zerar saldo','','btn sm ghost')}`:''}</p></div>`}
  if(cpTab==='perso')return cpPersoHTML(f);
- if(cpTab==='fluxo')return cpFluxoHTML(f);
+ if(cpTab==='fluxo')return cpAbaDoModulo('cpFluxoHTML',f);
  return`<div class="cpduas"><div><h2 class="cph">Notas</h2><textarea data-cp="notas" aria-label="Notas" style="min-height:300px"${RO?' disabled':''}>${esc(x.notas)}</textarea></div><div><h2 class="cph">Evolução</h2>${cpPmHTML(f)}</div></div>`}
 /* aba Combate: vida, dano recebido pela armadura, iniciativa, ataques, lesões e Resistência à Morte */
 const CP_BRIGA=t=>t<=4?1:t<=6?2:t<=10?3:4;

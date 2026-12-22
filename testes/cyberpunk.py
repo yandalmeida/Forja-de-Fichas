@@ -389,7 +389,7 @@ with sync_playwright() as p:
     E("$('#cmk-q').value='agente';$('#cmk-q').dispatchEvent(new Event('input',{bubbles:true}))");g.wait_for_timeout(100)
     ok('busca acha o Agente com o preço do livro','100 eb' in E("document.querySelector('#cmk-grade').innerText") and 'Agente' in E("document.querySelector('#cmk-grade').innerText"))
     E("['m:agente','d:kevlar','c:kerenzikov','g:exp','g:exp','a:pistola_p'].forEach(v=>act.cmkAdd({dataset:{v}}));document.querySelector('[data-cmkloc]').value='cabeca';document.querySelector('[data-cmkloc]').dispatchEvent(new Event('change',{bubbles:true}))")
-    ok('cesta soma o total',E("cmkTot()")==100+50+500+200+100,E("cmkTot()"))
+    T=E("(async()=>(await modulo('cpr-mercado')).cmkTot())()");ok('cesta soma o total',T==100+50+500+200+100,T)
     g.screenshot(path=os.path.join(SAIDA,'cpr_mercado.png'))
     E("document.querySelector('[data-a=cmkOk]').click()");g.wait_for_timeout(200)
     r=json.loads(E("JSON.stringify((x=>[x.eb,x.armad.cabeca.k,x.cyber.map(c=>c.n+':'+c.hum).join(),x.gran.exp,x.equip,x.armas.map(a=>a.n).join()])(F().cp))"))

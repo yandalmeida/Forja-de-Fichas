@@ -178,6 +178,8 @@ Dificuldade "Simples" (2 a 4 andares, números da Básica) e tamanho crescente (
 3d6 em todas). Arquitetura "Pública": quem não é netrunner acompanha ao vivo pelo ⚡ (`vistaPublicaHTML`); sem isso, só netrunners veem as arquiteturas.
 Trocar o tipo do andar limpa ICE, demônio e token antigos. Ficha no painel ao lado do mapa: perícias e cyberware em uma coluna (o painel estreito
 quebrava as letras). Testes: `testes/cyberpunk_mesa.py` (184).
+**Módulos** (22/12): Mercado Noturno em `src/mod/cpr-mercado/` e abas Cyberware/Equipamento/Fluxovida em `src/mod/cpr-abas/` (ver
+`organizacao.md`, leva M1). Testes chamam `cmkTot` por `modulo('cpr-mercado')`.
 **Falta da NET:** netrunner inimigo com programas (Superglue, Hellbolt...), "Ação Carnal" detectada também no movimento de corrida e em outras ações
 do painel do turno, alcance do Scanner pela distância (hoje o mapa inteiro).
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.
