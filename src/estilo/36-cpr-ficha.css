@@ -1,0 +1,30 @@
+/* Ficha de Cyberpunk no desenho da ficha de D&D: barra lateral (.cplado sobre .flado) e cartões que recolhem (.cprcl).
+   O layout em duas colunas (.flay) e a caixa .fl-b vêm de 20-cabecalho.css; aqui só o que é próprio do modo. */
+.cplado .fl-b{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,var(--sup)) 0%,var(--panel) 60%);position:relative;overflow:hidden}
+.cplado .fl-b::before{content:'';position:absolute;inset:0 auto auto 0;width:36px;height:2px;background:var(--sup);opacity:.8}
+.cplado .fl-b h4 small{font-weight:600}
+.cplv-pv .cphpbar{margin:6px 0 4px}.cplv-gf{display:block;margin-bottom:8px}
+.cplv-hp{grid-template-columns:repeat(3,1fr)}.cplv-hp select{grid-column:1/-1;min-height:36px;padding:4px 10px;font-size:14px}
+.cplado .fl-st>*{background:var(--panel)}.cplado .fl-st b{color:var(--sup)}.cplado .fl-st button:hover{border-color:var(--sup)}
+.cplv-ats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.cplv-at{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;cursor:pointer}
+.cplv-at span{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--mute)}.cplv-at b{font:800 19px/1.1 var(--ff,inherit)}
+.cplv-at:hover{border-color:var(--sup);box-shadow:0 0 0 1px var(--sup) inset}.cplv-at.mud b{color:var(--gold)}
+.cplado .fl-rs b i{font-style:normal;font-size:12px}
+@media (min-width:1180px){.cphead-lado{grid-template-columns:1fr}.cphead-lado .cppv{display:none}}
+.cpflay{margin-top:4px}.cpmain{min-width:0}.cpmain>.tabs{margin-top:0}
+/* cartões que recolhem tocando no título */
+.card.cprcl{position:relative}.card.cprcl>h3{cursor:pointer;user-select:none;padding-right:26px}
+.card.cprcl>h3::after{content:'';position:absolute;right:20px;top:22px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;opacity:.6}
+.card.cprcl>h3:hover::after{opacity:1}.card.cprcl.min>h3::after{transform:rotate(-45deg)}
+.card.cprcl>h3:focus-visible{outline:2px solid var(--sup);outline-offset:3px;border-radius:6px}
+.cplado .fl-st.cplv-st{grid-template-columns:repeat(3,1fr)}
+.cpflay .cpats{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:520px){.cpflay .cpats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cpflay .cpperg.cpperg{grid-template-columns:repeat(var(--cpcols,2),minmax(0,1fr))}@media(min-width:1001px) and (max-width:1179px){.cpflay .cpperg.cpperg{--cpcols:3}}
+@media(max-width:640px){.cpflay .cpperg.cpperg{grid-template-columns:1fr}}
+.cphead-lado{margin-bottom:6px}
+/* cabeçalho como o da ficha de D&D: nome grande sem caixa (a caixa aparece ao passar o mouse ou editar) */
+.cphead-lado .cpidl>input{background:transparent;border-color:transparent;padding-left:4px}
+.cphead-lado .cpidl>input:hover,.cphead-lado .cpidl>input:focus{border-color:var(--line);background:var(--panel)}
+@media (min-width:1180px){.cphead-lado{margin-bottom:14px}}
+.cpmain>.cptabs{flex-wrap:wrap;row-gap:2px}.cpmain>.cptabs button{padding-inline:12px}

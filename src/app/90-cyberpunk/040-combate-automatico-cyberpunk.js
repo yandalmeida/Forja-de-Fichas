@@ -262,10 +262,12 @@ Object.assign(act,{
  cpIni(){const f=F(),c=cpCalc(f),d=1+Math.floor(Math.random()*10),b=cpIniBonus(f),s=f.cp.papel==='solo'?f.cp.sol.ini||0:0,T=[['REF',c.at.ref],...(b?[['Kerenzikov',b]]:[]),...(s?[['Reação de Iniciativa',s]]:[])];
   show({label:'Iniciativa',total:c.at.ref+b+s+d,det:cpConta({d:[d],total:c.at.ref+b+s+d},T)+'<br><small class="cpnota">Na iniciativa o d10 não explode nem implode.</small>'})},
  cpDanoBriga(){const f=F();cpDanoRola({n:'Briga',dano:cpBrigaDano(f)})},
- cpRecebe(){if(RO)return;const f=F(),x=f.cp,v=Math.max(0,+(($('#cpDanoV')||{}).value)||0),l=($('#cpDanoL')||{}).value||'corpo',br=($('#cpDanoB')||{}).checked;if(!v)return;
-  let pass=v,txt='';if(l!=='direto'){const a=x.armad[l],pb=a&&a.k?a.pbAt:0,ef=br?Math.ceil(pb/2):pb;pass=Math.max(0,v-ef);if(pass&&a&&a.k&&a.pbAt>0)a.pbAt--;if(l==='cabeca')pass*=2;
-   txt=v+' contra PB '+ef+(br?' (metade, arma branca)':'')+(l==='cabeca'?' na cabeça, ×2':'')+(pass&&a&&a.k?'; a armadura perde 1':'')}else txt=v+' direto nos PV';
-  f.pv.atual=Math.max(-99,(+f.pv.atual||0)-pass);cpSalva(f);show({label:'Dano recebido',total:'−'+pass,det:esc(txt)})},
+ cpRecebe() {
+  if (RO) return;
+  const valor = Math.max(0, +(($('#cpDanoV') || {}).value) || 0);
+  if (!valor) return;
+  cpAplicaDano(F(), valor, ($('#cpDanoL') || {}).value || 'corpo', !!($('#cpDanoB') || {}).checked);
+ },
  cpCura(){if(RO)return;const f=F(),v=Math.max(0,+(($('#cpDanoV')||{}).value)||0);if(!v)return;f.pv.atual=Math.min(cpCalc(f).pv,(+f.pv.atual||0)+v);cpSalva(f)},
  cpCritRola(b){if(RO)return;const f=F(),l=b.dataset.k==='cabeca'?'cabeca':'corpo',T=CPR.CRIT[l],tem=new Set(f.cp.crit.map(y=>y.n));let i,n=0;
   do{i=Math.floor(Math.random()*6)+Math.floor(Math.random()*6);n++}while(tem.has(T[i][0])&&n<50);const z=T[i];

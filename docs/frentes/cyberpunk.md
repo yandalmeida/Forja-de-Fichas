@@ -113,5 +113,10 @@ como se fosse o token (`cpAtqFonte` respeita `MP.cpFonte`; sem gastar a ação d
 em `ferramentas/cpr/veiculos.py`. Cartão na aba Papel (`cpNomadeHTML`): pega veículo da família (`f.cp.veic[i].fam`) e põe melhorias (`f.cp.veic[i].up`), contador
 escolhas/nível; `melhoriaServe` filtra por tipo de veículo; chassis pesado soma 20 PDE; chassis blindado dá `dados.pb:13` ao token (o PB sai antes do ponto fraco
 dobrar, `cpCobDano`); "Mais assentos" soma 2 lugares no cartão. Moto soma nos testes de veículo (`cpVeicTeste`).
+**Ficha no desenho da de D&D** (22/12, pedido do dono): `src/app/90-cyberpunk/012-ficha-lateral.js` (estilo novo) e `src/estilo/36-cpr-ficha.css`.
+Barra lateral `cpLadoHTML` (reaproveita `.flay/.flado/.fl-b/.fl-st/.fl-rs` do D&D): PV com barra e Dano/Cura por local (`act.cpLadoPv`, que usa
+`cpAplicaDano`, a mesma conta do "Receber dano" da aba Combate), Inic./Evasão/MOV/PB/Humanidade, 10 atributos para rolar, Sorte, Habilidade do Papel, PM e eb.
+Em tela < 1180 px some e abre no quadro "☰ Resumo" (`act.cpLadoAbre`); no largo, o cartão de PV do cabeçalho some (`.cphead-lado`). Cartões das abas recolhem
+pelo título (`cpCartoesRecolhem`, classe `.cprcl`, guardado em `forja.cpCardMin`, separado do D&D). Perícias em 2 colunas com a barra (`cpColunasDePericia`).
 **Falta:** perseguições; armas instaladas dos veículos como ataques na mesa; só um veículo da família por vez (hoje só o texto avisa); ramos da arquitetura e
 netrunner inimigo (PNJ).
