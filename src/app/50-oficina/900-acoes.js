@@ -43,5 +43,18 @@ Object.assign(act,{
  crver(b){let i=b.dataset.id;try{i=decodeURIComponent(i)}catch(e){}crAbre(b.dataset.u,i)},
  async crguarda(b){b.disabled=true;await crGuarda(b.dataset.v==='at')},
  tkgof(){modal(`<h3>🧩 Escolha um token genérico</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Ele vira a base: depois você troca nome, imagem, pasta, tamanho, PV e CA.</p>`+tkGenHTML().replace('<details id="tk-gen" style="margin-bottom:12px">','<details id="tk-gen" open style="margin-bottom:12px">').replace(/data-a="tkgcria"/g,'data-a="tkgofusa"').replace(/<button class="tkgs"[^>]*>⭐<\/button>/g,'').replace('Usa a quantidade e o "ocultar" abaixo. ⭐ guarda na sua biblioteca para personalizar.','')+'<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button></div>')},
- async mptoksrd(b){const h=srdMon(b.dataset.id);if(!h)return;return tokMonCria(b,h)}
+ async mptoksrd(b){const h=srdMon(b.dataset.id);if(!h)return;return tokMonCria(b,h)},
+ /* lixeira no cartão da Oficina: pede confirmação antes de apagar */
+ ofapagar(b){
+   const h=HB[b.dataset.id];if(!h)return;
+   const usado=h.tipo==='tok'?'Mesas que já têm este token no mapa continuam com ele; ele só sai da biblioteca.':'Fichas que já usam este item podem perder a referência a ele.';
+   modal(`<h3>🗑 Apagar “${esc(h.nome||'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
+     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofapagarok" data-id="${esc(h.id)}">Apagar</button></div>`);
+ },
+ ofapagarok(b){
+   const h=HB[b.dataset.id];if(!h)return;
+   h.deleted=true;h.updatedAt=Date.now();
+   persistHB();pushHB(h.id);injectHB();closeModal();renderOficina();
+   show({label:'Oficina',total:'🗑',det:esc(h.nome||'Item')+' foi apagado.'});
+ }
 });

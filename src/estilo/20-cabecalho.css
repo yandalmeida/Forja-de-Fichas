@@ -47,6 +47,10 @@ html:not(.dicas) .dica{display:none!important}
 .ofpt{display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;font-size:16px;cursor:pointer;padding:8px;min-height:44px;flex:1;text-align:left}.ofpt .car{width:14px;color:var(--mute)}.ofpt i{font-style:normal;font-size:12px;font-weight:700;background:var(--line);border-radius:99px;padding:1px 8px}.ofpt small{font-size:12px}
 .ofpac{display:flex;align-items:center;gap:4px}.ofpc{padding:0 14px 6px}.ofpc>.list{margin:6px 0 10px}.ofvaz{font-size:13px;margin:4px 0 12px}
 .ofsol{margin:18px 0 -8px;font-size:15px;display:flex;gap:8px;align-items:center}.ofsol i{font-style:normal;font-size:12px;background:var(--line);border-radius:99px;padding:1px 8px}
+/* botões do cartão da Oficina, da direita para a esquerda: compartilhar (se houver), mover para pasta, apagar */
+.card.fc .ofdel{right:48px;font-size:16px;opacity:.75}.card.fc .ofdel:has(+ .ofmv + [data-a=crshare]){right:88px}.card.fc:hover .ofdel{opacity:1}
+.card.fc .ofdel:hover,.card.fc .ofdel:focus-visible{color:var(--acc)}
+.card.fc:has(.ofdel)>div:last-child{padding-right:84px}.card.fc:has(.ofdel + .ofmv + [data-a=crshare])>div:last-child{padding-right:124px}
 .card.fc .ofmv{right:8px;font-size:16px;opacity:.75}.card.fc .ofmv:has(+ [data-a=crshare]){right:48px}.card.fc:hover .ofmv{opacity:1}.card.fc.arr{opacity:.5}
 .fcmenu{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer}.fcmenu:hover,.fcmenu:focus-visible{border-color:var(--line);background:var(--panel2);color:var(--ink)}
 .fc h3{padding-right:34px}
