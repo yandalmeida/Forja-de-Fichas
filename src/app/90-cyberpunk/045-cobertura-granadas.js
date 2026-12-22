@@ -30,7 +30,7 @@ function cpCobDano(t,v,de,q){const d=t.dados||{},fraco=!!(d.veic&&q&&q.loc==='ca
  const st=(hp?hp+'/'+(+d.max||hp0)+(d.veic?' PDE':' PV'):d.veic?'destruído':'destruída')+(fraco?' · ponto fraco: dano ×2':'');sesAvisoTxt('🧱 '+mpInfo(t).nome+': '+tx+' ('+st+')'+(hp?'':'. Quem estava atrás dela fica exposto.'));
  sesPublica({label:'🧱 '+mpInfo(t).nome+(hp?' levou dano':' foi destruída'),total:tira,det:esc(v+' de dano'+(de?' de '+de:'')+' · '+st),mudo:false})}
 /* bloco do modal "Novo token" (só mestre, mesa de Cyberpunk) */
-function cpCobModalHTML(){return`<details class="cpcobm"><summary>🧱 Cobertura (objeto que para balas)</summary>
+function cpCobModalHTML(){return cpGeradorBotaoHTML()+`<details class="cpcobm"><summary>🧱 Cobertura (objeto que para balas)</summary>
  <div class="row cpcobx">${CP_COB_EX.map((x,i)=>`<button class="chip" data-a="cpCobPre" data-v="${i}">${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join('')}</div>
  <div class="cpof"><label>Nome<input id="cb-n" value="Barricada de concreto" maxlength="40"></label><label>Material<select id="cb-m">${CP_COB_MAT.map(m=>`<option value="${m[0]}"${m[0]==='concreto'?' selected':''}>${m[1]}</option>`).join('')}</select></label>
  <label>Espessura<select id="cb-e"><option value="g">Grossa</option><option value="f">Fina</option></select></label><label>PV<input id="cb-hp" type="number" inputmode="numeric" min="1" value="25"></label>

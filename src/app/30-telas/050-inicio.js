@@ -105,7 +105,7 @@ function retPinta(L) {
   el.innerHTML =
     `<div class="ret" style="--cf:${corFicha(f)}">${avFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p>` +
     `<h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calc(f))}</div></div><div class="cta" style="margin-bottom:10px">` +
-    `<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${SES && SBuser && !ehCpr(f) && SES && sesCpr(SES) === (modoSis() === 'cpr') ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome || '')}</span></a>` : ''}</div>`;
+    `<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>${SES && SBuser && sesMundo(SES) === modoSis() ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SES.nome || '')}</span></a>` : ''}</div>`;
 }
 function renderHome() {
   brIni();

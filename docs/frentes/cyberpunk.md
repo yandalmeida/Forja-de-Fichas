@@ -209,3 +209,11 @@ testes chamam por dentro (`cw*`, `cpCria`) e o resto do site usa (`cw`, `cwLinha
 **Falta da NET:** "Ação Carnal" detectada também no movimento de corrida e em outras ações
 do painel do turno, alcance do Scanner pela distância (hoje o mapa inteiro).
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.
+
+**Inimigos rápidos e editáveis** (22/12, pedido do dono): módulo `src/mod/cpr-inimigos/`. No Novo token (mestre) o botão "🎲 Gerar inimigos
+rápido…" (`cpGeradorBotaoHTML`, posto pelo `cpCobModalHTML`) abre o gerador: nível, tipo ou sortear, quantos e escondidos; os tokens nascem em
+fileiras com os números dos inimigos do livro ou dos PNJs da Oficina (`dadosDoModelo`) e um apelido. No painel de qualquer token sem jogador,
+"✏️ Editar inimigo" (`cpInimigoPainelHTML`, via `cpVeicPainel`) muda nome, PV, PB, REF, Evasão, MOV, TCO, até 4 armas e nota; "Salvar e guardar
+na Oficina" cria um PNJ `cpr_pnj` que volta no gerador com ✦. Entradas globais em `90-cyberpunk/080-inimigos-rapidos.js`.
+**Voltar à mesa** na tela inicial do Cyberpunk (a condição de `retPinta` em `30-telas/050-inicio.js` agora compara `sesMundo(SES)` com `modoSis()`).
+

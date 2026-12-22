@@ -20,4 +20,6 @@
 !src/mod/cpr-importar/*.js
 !src/mod/cpr-oficina/
 !src/mod/cpr-oficina/*.js
+!src/mod/cpr-inimigos/
+!src/mod/cpr-inimigos/*.js
 src/app/90-cyberpunk/

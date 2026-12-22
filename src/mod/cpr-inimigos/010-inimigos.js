@@ -1,0 +1,295 @@
+/* ================= INIMIGOS RÁPIDOS E EDITÁVEIS (Cyberpunk RED) =================
+   Gerador: o mestre escolhe o nível (capanga, tenente, mini-chefe, chefe), o tipo ou "qualquer um" e quantos; os tokens
+   nascem no mapa com os números dos inimigos prontos do livro (cpr_inimigos.js) ou dos PNJs da Oficina, cada um com um
+   apelido para diferenciar. Editor: depois, qualquer inimigo do mapa pode ser ajustado (PV, PB, REF, Evasão, armas, nota)
+   e, se quiser, guardado na Oficina como PNJ para usar de novo. */
+
+const NIVEIS = [
+  ['capanga', 'Capanga'],
+  ['tenente', 'Tenente'],
+  ['mini', 'Mini-chefe'],
+  ['chefe', 'Chefe']
+];
+const APELIDOS = [
+  'Faísca',
+  'Cromo',
+  'Vidro',
+  'Ruído',
+  'Cinza',
+  'Bala',
+  'Pixel',
+  'Brasa',
+  'Corvo',
+  'Glitch',
+  'Fumaça',
+  'Neon',
+  'Lâmina',
+  'Estática',
+  'Ferrugem',
+  'Sombra',
+  'Trovão',
+  'Jaguar',
+  'Agulha',
+  'Fantasma',
+  'Doze',
+  'Sete',
+  'Tinta',
+  'Zero',
+  'Faro',
+  'Mosca',
+  'Dente',
+  'Cobra'
+];
+const MAXIMO_DE_ARMAS = 4;
+const gerador = { nivel: 'capanga', tipo: '', quantos: 3, escondidos: false };
+
+const modelos = () => window.CPR_INI || [];
+const modelosDoNivel = nivel => modelos().filter(x => !nivel || x.nivel === nivel);
+const sorteia = lista => lista[Math.floor(Math.random() * lista.length)];
+
+/* dados do token a partir de um inimigo pronto (os mesmos campos que o Novo token preenche) */
+function dadosDoModelo(modelo) {
+  return {
+    hp: modelo.pv,
+    max: modelo.pv,
+    ca: modelo.pb.corpo,
+    cab: modelo.pb.cab,
+    esq: modelo.esq,
+    mov: modelo.at.mov,
+    ref: modelo.at.ref,
+    ini: modelo.k,
+    ...(modelo.at.tco != null ? { tco: modelo.at.tco } : {}),
+    ...(modelo.aut ? { aut: modelo.aut } : {}),
+    armas: modelo.armas.map(arma => ({ ...arma })),
+    ...(modelo.nota ? { nota: modelo.nota } : {}),
+    temp: 0,
+    cond: [],
+    pub: false
+  };
+}
+
+/* ---------- gerador ---------- */
+function geradorHTML() {
+  const niveis = [['', 'Qualquer'], ...NIVEIS]
+    .map(
+      ([k, n]) => `<button class="chip${gerador.nivel === k ? ' on' : ''}" data-a="cpgNivel" data-v="${k}" aria-pressed="${gerador.nivel === k}">${n}</button>`
+    )
+    .join('');
+  const lista = modelosDoNivel(gerador.nivel);
+  if (gerador.tipo && !lista.some(x => x.k === gerador.tipo)) gerador.tipo = '';
+  const tipos = [['', 'Sortear entre eles']]
+    .concat(lista.map(x => [x.k, x.n + (x.hb ? ' ✦' : '')]))
+    .map(
+      ([k, n]) =>
+        `<button class="chip${gerador.tipo === k ? ' on' : ''}" data-a="cpgTipo" data-v="${k}" aria-pressed="${gerador.tipo === k}">${esc(n)}</button>`
+    )
+    .join('');
+  const escolhido = gerador.tipo && cpIniDe(gerador.tipo);
+  return (
+    `<div class="cpger"><h3>🎲 Gerar inimigos</h3><p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro (e dos PNJs da sua Oficina, marcados com ✦).` +
+    ` Cada um ganha um apelido. Depois, toque num token e use <b>Editar inimigo</b> para ajustar.</p>` +
+    `<label>Nível</label><div class="chips">${niveis}</div><label style="margin-top:10px">Tipo</label><div class="chips cpgtipos">${tipos}</div>` +
+    `<p class="mute cpgres">${escolhido ? cpIniResumo(escolhido.k) : lista.length + ' tipos nesse nível: cada token sorteia um.'}</p>` +
+    `<div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label>Quantos<input id="cpg-q" type="number" min="1" max="12" value="${gerador.quantos}"` +
+    ` inputmode="numeric" style="width:90px"></label><label class="row" style="gap:6px;align-items:center"><input type="checkbox" id="cpg-oc"${gerador.escondidos ? ' checked' : ''}>` +
+    ` Escondidos dos jogadores</label></div>` +
+    `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-a="fechamodal">Fechar</button>` +
+    `<button class="btn pri" data-a="cpgGera"${lista.length ? '' : ' disabled'}>🎲 Gerar e pôr no mapa</button></div></div>`
+  );
+}
+function abrirGerador() {
+  if (!SES || !SES.souMestre) return;
+  modal(geradorHTML());
+}
+async function gerar() {
+  const quantos = Math.max(1, Math.min(12, Math.round(+($('#cpg-q') || {}).value || gerador.quantos)));
+  gerador.quantos = quantos;
+  gerador.escondidos = !!($('#cpg-oc') || {}).checked;
+  const lista = gerador.tipo ? [cpIniDe(gerador.tipo)].filter(Boolean) : modelosDoNivel(gerador.nivel);
+  if (!lista.length) return;
+  const centro = mpCentro();
+  const celula = mpCel();
+  const apelidos = [...APELIDOS].sort(() => Math.random() - 0.5);
+  let feitos = 0;
+  for (let i = 0; i < quantos; i++) {
+    const modelo = sorteia(lista);
+    const ok = await mpNovoTok({
+      dono: SBuser.id,
+      nome: (modelo.n + ' · ' + apelidos[i % apelidos.length]).slice(0, 40),
+      cor: '#ff3355',
+      tam: 1,
+      oculto: gerador.escondidos,
+      /* em fileiras de 4 a partir do centro da tela */
+      x: centro.x + (i % 4) * celula,
+      y: centro.y + Math.floor(i / 4) * celula,
+      dados: dadosDoModelo(modelo)
+    });
+    if (ok) feitos++;
+  }
+  closeModal();
+  sesAvisoTxt(feitos + (feitos === 1 ? ' inimigo posto' : ' inimigos postos') + ' no mapa. Toque num deles e use Editar inimigo para ajustar.');
+}
+
+/* ---------- editor de um inimigo do mapa ---------- */
+const TIPOS_DE_ARMA = () => [...Object.entries(CP_DVT), ...Object.entries(CP_CC)];
+function campo(id, rotulo, valor, tipo = 'number', extra = '') {
+  return `<label>${rotulo}<input id="cpe-${id}" type="${tipo}" value="${esc(String(valor ?? ''))}"${tipo === 'number' ? ' inputmode="numeric"' : ''}${extra}></label>`;
+}
+function armaHTML(arma, i) {
+  const tipos = TIPOS_DE_ARMA()
+    .map(([k, v]) => `<option value="${k}"${(arma.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`)
+    .join('');
+  return (
+    `<div class="cpe-arma">${campo('w' + i + 'n', 'Arma ' + (i + 1), arma.n || '', 'text', ' placeholder="Nome (vazio = sem arma)" maxlength="60"')}` +
+    `<label>Tipo<select id="cpe-w${i}t">${tipos}</select></label>${campo('w' + i + 'd', 'Dano', arma.dano || '', 'text', ' placeholder="2d6" maxlength="20"')}` +
+    `${campo('w' + i + 'b', 'Base', arma.base ?? '')}${campo('w' + i + 'r', 'CDT', arma.cdt ?? 1)}${campo('w' + i + 'c', 'Pente', arma.cap ?? '')}</div>`
+  );
+}
+function editorHTML(token) {
+  const dados = token.dados || {};
+  const nivelAtual = (cpIniDe(dados.ini) || {}).nivel || 'capanga';
+  const armas = [...(dados.armas || [])];
+  while (armas.length < MAXIMO_DE_ARMAS) armas.push({});
+  const niveis = NIVEIS.map(([k, n]) => `<option value="${k}"${nivelAtual === k ? ' selected' : ''}>${n}</option>`).join('');
+  return (
+    `<div class="cpger"><h3>✏ Editar inimigo</h3><div class="cpe-grade">${campo('nome', 'Nome', mpInfo(token).nome, 'text', ' maxlength="40"')}` +
+    `${campo('hp', 'PV agora', dados.hp ?? dados.max ?? '')}${campo('max', 'PV máximo', dados.max ?? '')}${campo('ca', 'PB do corpo', dados.ca ?? '')}` +
+    `${campo('cab', 'PB da cabeça', dados.cab ?? '')}${campo('ref', 'REF', dados.ref ?? '')}${campo('esq', 'Evasão (base)', dados.esq ?? '')}` +
+    `${campo('mov', 'MOV', dados.mov ?? '')}${campo('tco', 'TCO', dados.tco ?? '')}<label>Nível (se guardar como PNJ)<select id="cpe-nivel">${niveis}</select></label></div>` +
+    `<h4 style="margin:14px 0 6px">Armas</h4>${armas.slice(0, MAXIMO_DE_ARMAS).map(armaHTML).join('')}` +
+    `<label style="margin-top:10px">Nota<textarea id="cpe-nota" maxlength="300" rows="2">${esc(dados.nota || '')}</textarea></label>` +
+    `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `<button class="btn" data-a="cpeOficina" data-v="${esc(token.id)}">💾 Salvar e guardar na Oficina</button>` +
+    `<button class="btn pri" data-a="cpeSalva" data-v="${esc(token.id)}">Salvar</button></div></div>`
+  );
+}
+function abrirEditor(idDoToken) {
+  const token = MP.toks.get(idDoToken);
+  if (!token || !SES || !SES.souMestre) return;
+  modal(editorHTML(token));
+}
+/* lê o formulário; número vazio fica de fora (não apaga o que o token tinha) */
+function lerEditor() {
+  const texto = id => (($('#cpe-' + id) || {}).value || '').trim();
+  const numero = (id, minimo, maximo) => {
+    const bruto = texto(id);
+    if (bruto === '') return undefined;
+    return Math.max(minimo, Math.min(maximo, Math.round(+bruto) || 0));
+  };
+  const armas = [];
+  for (let i = 0; i < MAXIMO_DE_ARMAS; i++) {
+    const nome = texto('w' + i + 'n');
+    if (!nome) continue;
+    const pente = numero('w' + i + 'c', 0, 999);
+    armas.push({
+      n: nome.slice(0, 60),
+      tp: texto('w' + i + 't') || 'pistola',
+      dano: texto('w' + i + 'd').slice(0, 20) || '2d6',
+      base: numero('w' + i + 'b', 0, 40) ?? 10,
+      cdt: numero('w' + i + 'r', 1, 9) ?? 1,
+      ...(pente ? { cap: pente, mun: pente } : {})
+    });
+  }
+  const valores = {
+    nome: texto('nome').slice(0, 40),
+    max: numero('max', 1, 999),
+    hp: numero('hp', 0, 999),
+    ca: numero('ca', 0, 30),
+    cab: numero('cab', 0, 30),
+    ref: numero('ref', 0, 20),
+    esq: numero('esq', 0, 40),
+    mov: numero('mov', 0, 20),
+    tco: numero('tco', 0, 20),
+    nivel: texto('nivel') || 'capanga',
+    nota: texto('nota').slice(0, 300),
+    armas
+  };
+  if (valores.max != null && valores.hp != null) valores.hp = Math.min(valores.hp, valores.max);
+  return valores;
+}
+async function salvarToken(idDoToken) {
+  const token = MP.toks.get(idDoToken);
+  if (!token) return null;
+  const valores = lerEditor();
+  const antes = token.dados || {};
+  /* a munição que sobrou continua, a não ser que o pente tenha mudado */
+  const armas = valores.armas.map(arma => {
+    const velha = (antes.armas || []).find(a => a.n === arma.n);
+    return velha && arma.cap && velha.cap === arma.cap && velha.mun != null ? { ...arma, mun: Math.min(velha.mun, arma.cap) } : arma;
+  });
+  const mudanca = { armas, nota: valores.nota };
+  ['hp', 'max', 'ca', 'cab', 'ref', 'esq', 'mov', 'tco'].forEach(k => {
+    if (valores[k] !== undefined) mudanca[k] = valores[k];
+  });
+  await mpDadosSalva(token, mudanca);
+  if (valores.nome && valores.nome !== token.nome) {
+    const r = await tokCols(token.id, { nome: valores.nome });
+    if (!(r && r.error)) token.nome = valores.nome;
+    if (typeof mpToksRender === 'function') mpToksRender();
+  }
+  return valores;
+}
+/* guarda como PNJ da Oficina (tipo cpr_pnj): volta no gerador e no Novo token com ✦ */
+function guardarNaOficina(valores) {
+  const id = uid();
+  HB[id] = {
+    id,
+    tipo: 'cpr_pnj',
+    nome: valores.nome || 'Inimigo',
+    nivel: valores.nivel,
+    pv: valores.max ?? valores.hp ?? 20,
+    pb: valores.ca ?? 0,
+    pbc: valores.cab ?? 0,
+    ref: valores.ref ?? 6,
+    mov: valores.mov ?? 4,
+    esq: valores.esq ?? 0,
+    tx: valores.nota,
+    armas: valores.armas.slice(0, 3).map(arma => ({ n: arma.n, tp: arma.tp, dano: arma.dano, base: arma.base, cap: arma.cap || 0, cdt: arma.cdt, tags: '' })),
+    updatedAt: Date.now()
+  };
+  persistHB();
+  pushHB(id);
+  injectHB();
+}
+
+Object.assign(act, {
+  cpgNivel(botao) {
+    gerador.nivel = botao.dataset.v;
+    gerador.tipo = '';
+    modal(geradorHTML());
+  },
+  cpgTipo(botao) {
+    gerador.tipo = botao.dataset.v;
+    modal(geradorHTML());
+  },
+  async cpgGera(botao) {
+    botao.disabled = true;
+    await gerar();
+  },
+  async cpeSalva(botao) {
+    if (await salvarToken(botao.dataset.v)) {
+      closeModal();
+      sesAvisoTxt('Inimigo atualizado.');
+    }
+  },
+  async cpeOficina(botao) {
+    const valores = await salvarToken(botao.dataset.v);
+    if (!valores) return;
+    guardarNaOficina(valores);
+    closeModal();
+    sesAvisoTxt('“' + (valores.nome || 'Inimigo') + '” guardado na Oficina como PNJ: aparece no gerador e no Novo token com ✦.');
+  }
+});
+
+{
+  const estilo = document.createElement('style');
+  estilo.textContent = `.cpger label{display:grid;gap:4px;font-size:13px}.cpger label.row{display:flex}.cpger input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:0}.cpger .chips{gap:6px;flex-wrap:wrap}.cpgres{font-size:13px;margin:10px 0}
+.cpe-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cpe-arma{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:end}
+.cpe-arma>label:nth-child(1),.cpe-arma>label:nth-child(2){grid-column:span 2}
+@media (max-width:640px){.cpe-arma{grid-template-columns:1fr 1fr}.cpe-arma>label:nth-child(1),.cpe-arma>label:nth-child(2){grid-column:1/-1}}`;
+  document.head.appendChild(estilo);
+}
+
+/* o que o resto do site usa deste módulo */
+export { abrirGerador, abrirEditor, dadosDoModelo };
