@@ -1,6 +1,6 @@
 # Frente: SW5e (Star Wars 5e)
 
-Em andamento: conta 1 (branch claude/sw5e-e1c), 22/12/2026 00:20
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`. SW5e usa o motor de D&D (regras de 2014) com outro conteúdo;
 poderes de Força/Tecnologia pagos com pontos.
@@ -42,8 +42,11 @@ poderes de Força/Tecnologia pagos com pontos.
   - Antecedentes oferecem 8 talentos (`P14.BGS[k].talentos`); ao terminar a criação de SW5e abre `ftPick({src, so})` com a lista
     (`so` filtra por chave; sem filtro de categoria nem nome de livro na ficha de SW5e).
   - Espécies: visão no escuro (`dv`) e resistências (`res`) vão para `TRACOS` (o cálculo e a mesa já usam).
-- **Falta:** traços que mudam a CA (Wookiee: 13 + DES), armas naturais e proficiência em iniciativa do Alerta no cálculo; conteúdo expandido
-  (EC) como pacote opcional `sw5e_ec`; créditos no lugar de peças de ouro.
+- **E1c ✅ (22/12):** armadura natural (`caBase`: Wookiee e Weequay 13, Nautolano e Trandoshano 12) e armas naturais (`nat`: garras,
+  Lutador Desarmado) extraídas das espécies (`extrai.py`, nomes em PT pela ordem `ordem_tr`); Alerta do SW5e = `fx.ini:'pb'`;
+  créditos: a ficha de SW5e mostra um campo só, "Créditos (cr)", guardado em `moedas.po`.
+- **Falta (conteúdo):** conteúdo expandido (EC: 111 espécies, 96 arquétipos, 41 antecedentes, ~97 talentos) como pacote opcional
+  `sw5e_ec`, com textos próprios (mesmo fluxo: extrai → pt → gera). Fica para depois de E2–E4.
 - **Depois:** E2 poderes (pontos de Força/Tecnologia, `forca`/`tec` de cada classe já estão no catálogo), E3 equipamento, E4 mesa e consulta.
 
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;

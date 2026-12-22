@@ -80,6 +80,12 @@ with sync_playwright() as p:
     g.click('#v-ficha [data-a=tab][data-v=carac]'); W(300)
     ok('características: habilidades de classe e do arquétipo em português','Canalizar a Força' in g.inner_text('#v-ficha') and 'Soresu' in g.inner_text('#v-ficha'))
     g.screenshot(path=os.path.join(SAIDA,'sw5e_caracteristicas.png'))
+    ok('Wookiee: garras como arma natural, com botão para pôr na ficha','Ataques naturais' in g.inner_text('#v-ficha') and g.locator('#v-ficha [data-a=espnat]').count()>=1)
+    g.locator('#v-ficha [data-a=espnat]').first.click(); W(300)
+    ok('as garras entram nas armas (1d4 cinético)',E("F().armas.some(w=>w.nome==='Garras'&&w.dado==='1d4'&&w.tipo==='cinético')"),E("JSON.stringify(F().armas)"))
+    ok('Wookiee: CA 13 + DES sem armadura',E("calc(F()).ca")==13+E("Math.floor((calc(F()).at.des-10)/2)"))
+    g.click('#v-ficha [data-a=tab][data-v=inv]'); W(300)
+    ok('inventário: créditos no lugar das moedas de D&D','Créditos (cr)' in g.inner_text('#v-ficha') and 'Ouro (PO)' not in g.inner_text('#v-ficha'))
     E("location.hash='#inicio'"); W(300)
     # o D&D continua sem nada do SW5e
     E("poeModo('dnd')"); W(300); g.click('.cta [data-a=nova]'); W(300)

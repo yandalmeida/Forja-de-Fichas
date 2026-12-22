@@ -19,7 +19,9 @@ function swRegistraConteudo(S){
   }
   for(const [chave,especie] of Object.entries(S.RACAS)){
     P14.RACAS[chave]={n:especie.n,m:especie.m,a:especie.a,esc:especie.esc,sk:especie.sk,idi:especie.idi,nota:especie.nota,pk:'sw5e'};
-    window.TRACOS[chave]={tr:especie.tr,...(especie.dv?{dv:especie.dv}:{}),...(especie.res&&especie.res.length?{res:especie.res}:{})};
+    /* traços que o cálculo e a ficha já entendem: visão no escuro, resistências, armadura natural (CA base + DES) e armas naturais */
+    window.TRACOS[chave]={tr:especie.tr,...(especie.dv?{dv:especie.dv}:{}),...(especie.res&&especie.res.length?{res:especie.res}:{}),
+      ...(especie.caBase?{caBase:especie.caBase}:{}),...(especie.nat?{nat:especie.nat}:{})};
   }
   /* talentos: chave 'sw5e_<talento>' em TL.T, categoria geral (servem no aumento de atributo e no antecedente) */
   for(const [chave,t] of Object.entries(S.TALENTOS||{})){

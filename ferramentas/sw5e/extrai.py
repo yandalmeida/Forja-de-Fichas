@@ -150,6 +150,17 @@ for k,e in base['especies'].items():
     dv=next((round(int(m.group(1))*0.3) for n,t in txt.items() if 'Darkvision' in n for m in [re.search(r'(\d+) feet',t)] if m),0)
     res=sorted({DANO[w.lower()] for t in txt.values() for m in re.finditer(r'resistan(?:ce|t) to ([a-z ,and]+?) damage',t) for w in re.findall(r'[a-z]+',m.group(1)) if w.lower() in DANO})
     e['dv']=dv;e['res']=res
+    # armadura natural ("your AC is 13 + your Dexterity modifier") e armas naturais ("1d4 kinetic damage" em garras, mordida, chifres...)
+    ca=next((int(m.group(1)) for t in txt.values() for m in [re.search(r'AC (?:is|equals|of) (\d+) \+ your Dexterity modifier',t)] if m),0)
+    if ca:e['caBase']=ca
+    nat=[]
+    for i,(n,t) in enumerate(txt.items()):
+        if n in ('Languages',):continue
+        m=re.search(r'(\d+d\d+) (kinetic|energy|ion|sonic|poison|fire|cold|acid|lightning|necrotic|psychic)? ?damage',t)
+        if m and re.search(r'natural weapon|unarmed strike',t,re.I):
+            nat.append({'hab':n,'dado':m.group(1),'tipo':DANO.get((m.group(2) or 'kinetic').lower(),'cinético')})
+    if nat:e['nat']=nat
+    e['ordem_tr']=[n for n in txt if n in e['hab'] or n=='Languages']   # ordem dos traços em pt/especies.json (tr)
 
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)

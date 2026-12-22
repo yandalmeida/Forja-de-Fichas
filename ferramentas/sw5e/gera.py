@@ -24,6 +24,11 @@ for k,c in base['classes'].items():
         sub[ak]={'n':A.get('nome',a['nome']),'f':[[int(x[0]),x[1],x[2]] for x in ah],'r':A.get('resumo','')}
     CLASSES[k]={'n':P.get('nome',c['nome']),'r':P.get('resumo',''),'d':c['dado'],'sv':c['sv'],'k':c['pericias']['n'],'sk':c['pericias']['de'],
         'asi':c['asi'],'forca':c['forca'],'tec':c['tec'],'f':[[int(x[0]),x[1],x[2]] for x in hab],'sub':sub}
+def nome_pt(P,e,hab_en):
+    """nome em português de um traço: tr (pt/especies.json) segue a ordem de e['ordem_tr']"""
+    ordem=e.get('ordem_tr',[]);tr=P.get('tr',[])
+    if hab_en in ordem and ordem.index(hab_en)<len(tr):return tr[ordem.index(hab_en)][0]
+    return hab_en
 RACAS={}
 for k,e in base['especies'].items():
     P=texto(k,'espécie '+k) or {}
@@ -31,11 +36,13 @@ for k,e in base['especies'].items():
     if e['esc']:esc={'n':e['esc']['q'],'v':e['esc']['v'],**({'de':e['esc']['de']} if e['esc'].get('de') else {'not':list(e['a'])})}
     IDI_PT={'Galactic Basic':'Básico Galáctico','Binary':'Binário'}
     RACAS[k]={'n':P.get('nome',e['nome']),'m':e['m'],'a':e['a'],'dv':e.get('dv',0),'res':e.get('res',[]),'sk':e.get('pericias',[]),'idi':[IDI_PT.get(x,x) for x in e.get('idiomas',[])],**({'esc':esc} if esc else {}),'tam':e['tamanho'],'nota':P.get('nota',''),'bio':P.get('bio',''),
-        'tr':P.get('tr',[[n,''] for n in e['hab']])}
+        'tr':P.get('tr',[[n,''] for n in e['hab']]),**({'caBase':e['caBase']} if e.get('caBase') else {}),
+        # armas naturais com o nome em português do traço correspondente (a lista de traços segue a ordem das habilidades)
+        **({'nat':[{'n':nome_pt(P,e,x['hab']),'dado':x['dado'],'tipo':x['tipo'],'attr':'f'} for x in e['nat']]} if e.get('nat') else {})}
 # talentos: efeitos que o motor já aplica sozinho (mesmos campos dos talentos de 2014: ini, pvNivel, pas)
 # conferidos no texto do SW5e (os nomes enganam: no SW5e o Alerta dá proficiência em iniciativa, não +5, e quem dá +2 PV por nível
 # é o Durável, não o Robusto)
-FX_TAL={'durable':{'pvNivel':2},'observant':{'pas':5},'mobile':{'desl':3},'resilient':{'saveAttr':1}}
+FX_TAL={'alert':{'ini':'pb'},'durable':{'pvNivel':2},'observant':{'pas':5},'mobile':{'desl':3},'resilient':{'saveAttr':1}}
 TALENTOS={}
 PT_TAL=pt.get('talentos',{})
 for k,t in base.get('talentos',{}).items():

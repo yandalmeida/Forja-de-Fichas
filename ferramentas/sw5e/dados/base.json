@@ -3037,7 +3037,16 @@
    ],
    "mundo": "Clak'dor VII",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Detail Oriented",
+    "Keen Hearing and Smell",
+    "Languages",
+    "Musician",
+    "Programmer",
+    "Sonic Sensitivity",
+    "Trance"
+   ]
   },
   "bothan": {
    "nome": "Bothan",
@@ -3060,7 +3069,13 @@
    ],
    "mundo": "Bothawui",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Languages",
+    "Naturally Stealthy",
+    "Nimble Escape",
+    "Shrewd"
+   ]
   },
   "cathar": {
    "nome": "Cathar",
@@ -3088,7 +3103,23 @@
    ],
    "mundo": "Cathar",
    "dv": 18,
-   "res": []
+   "res": [],
+   "nat": [
+    {
+     "hab": "Cat's Claws",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Cat's Claws",
+    "Cat's Talent",
+    "Darkvision",
+    "Languages",
+    "Leonine Agility",
+    "Silent Step",
+    "Treeclimber"
+   ]
   },
   "cerean": {
    "nome": "Cerean",
@@ -3116,7 +3147,18 @@
    ],
    "mundo": "Cerea",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Closed Mind",
+    "Intuitive Initiative",
+    "Languages",
+    "Natural Instinct",
+    "Perceptive",
+    "Prediction",
+    "Second Heart",
+    "Strong-Legged",
+    "Trance"
+   ]
   },
   "chiss": {
    "nome": "Chiss",
@@ -3143,7 +3185,15 @@
    ],
    "mundo": "Csilla",
    "dv": 36,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Languages",
+    "Martial Proficiency",
+    "Politically Minded",
+    "Superior Darkvision",
+    "Tech Resistance"
+   ]
   },
   "devaronian": {
    "nome": "Devaronian",
@@ -3169,7 +3219,16 @@
    ],
    "mundo": "Devaron",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Curiosity",
+    "Heat Adaptation",
+    "Jungle Dweller",
+    "Languages",
+    "Silver Tongue",
+    "Tech Resistance",
+    "Two Livered"
+   ]
   },
   "droid_class_i": {
    "nome": "Droid, Class I",
@@ -3208,6 +3267,18 @@
     "necrótico",
     "psíquico",
     "veneno"
+   ],
+   "ordem_tr": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Knowledge Protocol",
+    "Languages",
+    "Maintenance Mode",
+    "Rapid Reconstruction",
+    "Type"
    ]
   },
   "droid_class_ii": {
@@ -3249,6 +3320,20 @@
     "necrótico",
     "psíquico",
     "veneno"
+   ],
+   "ordem_tr": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Integrated Engineering",
+    "Languages",
+    "Maintenance Mode",
+    "Rapid Reconstruction",
+    "Skill Protocol",
+    "Type",
+    "Undersized"
    ]
   },
   "droid_class_iii": {
@@ -3290,6 +3375,18 @@
     "necrótico",
     "psíquico",
     "veneno"
+   ],
+   "ordem_tr": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Knowledge Protocol",
+    "Languages",
+    "Maintenance Mode",
+    "Rapid Reconstruction",
+    "Type"
    ]
   },
   "droid_class_iv": {
@@ -3329,6 +3426,18 @@
     "necrótico",
     "psíquico",
     "veneno"
+   ],
+   "ordem_tr": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Languages",
+    "Maintenance Mode",
+    "Martial Protocol",
+    "Rapid Reconstruction",
+    "Type"
    ]
   },
   "droid_class_v": {
@@ -3369,6 +3478,19 @@
     "necrótico",
     "psíquico",
     "veneno"
+   ],
+   "ordem_tr": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Languages",
+    "Maintenance Mode",
+    "Manual Laborer",
+    "Powerful Build",
+    "Rapid Reconstruction",
+    "Type"
    ]
   },
   "duros": {
@@ -3395,7 +3517,16 @@
    ],
    "mundo": "Duro",
    "dv": 18,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Galactic Traveler",
+    "Languages",
+    "Navigators",
+    "Pilot",
+    "Superior Memory",
+    "Tech Resistance"
+   ]
   },
   "ewok": {
    "nome": "Ewok",
@@ -3422,7 +3553,17 @@
    ],
    "mundo": "Forest Moon of Endor",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Crude Weapon Specialists",
+    "Keen Smell",
+    "Languages",
+    "Mask of the Wild",
+    "Musical Culture",
+    "Natural Survivalist",
+    "Treeclimber",
+    "Undersized"
+   ]
   },
   "gamorrean": {
    "nome": "Gamorrean",
@@ -3445,7 +3586,13 @@
    ],
    "mundo": "Gamorr",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Gamorrean Toughness",
+    "Gamorrean Weaponry",
+    "Languages",
+    "Savage Attacks"
+   ]
   },
   "gungan": {
    "nome": "Gungan",
@@ -3472,7 +3619,17 @@
    ],
    "mundo": "Naboo",
    "dv": 18,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Amphibious",
+    "Darkvision",
+    "Flexible",
+    "Heat Sensitivity",
+    "Languages",
+    "Martial Proficiency",
+    "Strong-Legged",
+    "Swim"
+   ]
   },
   "human": {
    "nome": "Human",
@@ -3494,7 +3651,13 @@
    ],
    "mundo": "Coruscant",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Defiant",
+    "Human Versatility",
+    "Languages",
+    "Proficiency"
+   ]
   },
   "ithorian": {
    "nome": "Ithorian",
@@ -3523,6 +3686,14 @@
    "dv": 0,
    "res": [
     "sônico"
+   ],
+   "ordem_tr": [
+    "Call for Peace",
+    "Hold Breath",
+    "Languages",
+    "Law of Life",
+    "Sonic Resistance",
+    "Sonic Scream"
    ]
   },
   "jawa": {
@@ -3553,7 +3724,18 @@
    ],
    "mundo": "Tatooine",
    "dv": 18,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Grovel, Cower, and Beg",
+    "Heat Adaptation",
+    "Languages",
+    "Tech Dabbler",
+    "Thieves",
+    "Thieving",
+    "Tinker",
+    "Undersized"
+   ]
   },
   "kel_dor": {
    "nome": "Kel Dor",
@@ -3579,6 +3761,13 @@
    "dv": 18,
    "res": [
     "necrótico"
+   ],
+   "ordem_tr": [
+    "Darkvision",
+    "Foreign Biology",
+    "Languages",
+    "Life in the Void",
+    "Telepathy"
    ]
   },
   "mon_calamari": {
@@ -3610,7 +3799,15 @@
    ],
    "mundo": "Mon Cala",
    "dv": 18,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Amphibious",
+    "Darkvision",
+    "Languages",
+    "Mon Calamari Resistance",
+    "Musical",
+    "Swim"
+   ]
   },
   "nautolan": {
    "nome": "Nautolan",
@@ -3637,7 +3834,18 @@
    ],
    "mundo": "Glee Anselm",
    "dv": 18,
-   "res": []
+   "res": [],
+   "caBase": 12,
+   "ordem_tr": [
+    "Acute Smell",
+    "Amphibious",
+    "Darkvision",
+    "Hide",
+    "Insightful",
+    "Languages",
+    "Natural Empathy",
+    "Swim"
+   ]
   },
   "rodian": {
    "nome": "Rodian",
@@ -3662,7 +3870,15 @@
    ],
    "mundo": "Rodia",
    "dv": 18,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Adept Climbers",
+    "Darkvision",
+    "Hunter",
+    "Keen Hearing and Smell",
+    "Languages",
+    "Stalking Hunter"
+   ]
   },
   "sith_pureblood": {
    "nome": "Sith Pureblood",
@@ -3696,7 +3912,15 @@
    ],
    "mundo": "Korriban",
    "dv": 18,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Force-Sensitive",
+    "Keen Senses",
+    "Languages",
+    "Menacing",
+    "Sadistic"
+   ]
   },
   "togruta": {
    "nome": "Togruta",
@@ -3728,7 +3952,14 @@
    ],
    "mundo": "Shili",
    "dv": 18,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Languages",
+    "Mask of the Wild",
+    "Montral Reception",
+    "Wild Hunters"
+   ]
   },
   "trandoshan": {
    "nome": "Trandoshan",
@@ -3754,7 +3985,24 @@
    ],
    "mundo": "Trandosha",
    "dv": 18,
-   "res": []
+   "res": [],
+   "caBase": 12,
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Darkvision",
+    "Hide",
+    "Hold Breath",
+    "Languages",
+    "Regenerative",
+    "Saving Face"
+   ]
   },
   "tusken": {
    "nome": "Tusken",
@@ -3791,7 +4039,18 @@
    ],
    "mundo": "Tatooine",
    "dv": 0,
-   "res": []
+   "res": [],
+   "ordem_tr": [
+    "Aggressive",
+    "Animal Handler",
+    "Desert Protection",
+    "Fearsome Roar",
+    "Intimidating Roar",
+    "Languages",
+    "Survivors of the Sands",
+    "Tech-Impaired",
+    "Tusken Weaponry"
+   ]
   },
   "twi_lek": {
    "nome": "Twi'lek",
@@ -3818,7 +4077,22 @@
    ],
    "mundo": "Ryloth",
    "dv": 18,
-   "res": []
+   "res": [],
+   "nat": [
+    {
+     "hab": "Unarmed Combatant",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Charismatic",
+    "Darkvision",
+    "Elegant Dancers",
+    "Languages",
+    "Natural Antitoxins",
+    "Unarmed Combatant"
+   ]
   },
   "weequay": {
    "nome": "Weequay",
@@ -3850,7 +4124,17 @@
    ],
    "mundo": "Sriluur",
    "dv": 18,
-   "res": []
+   "res": [],
+   "caBase": 13,
+   "ordem_tr": [
+    "Charming",
+    "Darkvision",
+    "Keen Smell",
+    "Languages",
+    "Savage Attacks",
+    "Tanned",
+    "Weapon Training"
+   ]
   },
   "wookiee": {
    "nome": "Wookiee",
@@ -3878,7 +4162,24 @@
    ],
    "mundo": "Kashyyyk",
    "dv": 18,
-   "res": []
+   "res": [],
+   "caBase": 13,
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Darkvision",
+    "Hide",
+    "Languages",
+    "Menacing",
+    "Powerful Build",
+    "Treeclimber"
+   ]
   },
   "zabrak": {
    "nome": "Zabrak",
@@ -3910,7 +4211,23 @@
    ],
    "mundo": null,
    "dv": 18,
-   "res": []
+   "res": [],
+   "nat": [
+    {
+     "hab": "Unarmed Combatant",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Coercive",
+    "Crafters",
+    "Darkvision",
+    "Languages",
+    "Second Heart",
+    "Toughness",
+    "Unarmed Combatant"
+   ]
   }
  },
  "antecedentes": {
