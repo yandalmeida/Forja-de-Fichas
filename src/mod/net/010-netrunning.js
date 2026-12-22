@@ -239,8 +239,15 @@ Object.assign(act, {
   estilo.textContent = `.cpnetp{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
 .cpnetp.on .cpnetpn>b{color:var(--acc)}.cpnetpn{display:grid;gap:2px;flex:1 1 260px;min-width:0}.cpnetpn small{font-size:12.5px}
 .cpnetpa{gap:6px;align-items:center;flex-wrap:wrap}.cpnetrez{font-size:13px}.cpnetbon{color:var(--acc);font-size:11.5px}
-.cpnetav{color:var(--acc);font-weight:700;margin:6px 0}.cpnetadd{gap:6px;flex-wrap:wrap;margin:10px 0 6px}.cpnetadd select{flex:1 1 180px;min-width:0}`;
+.cpnetav{color:var(--acc);font-weight:700;margin:6px 0}.cpnetadd{gap:6px;flex-wrap:wrap;margin:10px 0 6px}.cpnetadd select{flex:1 1 180px;min-width:0}
+#netm .netarq{margin:10px 0;padding:12px}.nettop{gap:8px;align-items:center;flex-wrap:wrap}.nettop h4{margin:0;flex:1}
+.netcfg{gap:6px;flex-wrap:wrap;margin:8px 0}.netcfg input{flex:1 1 160px}
+.netand{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}.netand.oculto{opacity:.55}
+.netand.aqui{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:6px 8px}
+.netand input{flex:1 1 120px;min-width:0}.netand select{flex:0 0 150px}.netn{width:26px;text-align:center;font-family:var(--ff)}
+.netice{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin-right:8px}.netice.fora{text-decoration:line-through;opacity:.6}
+.netacs{gap:6px;margin-left:auto}.netand.m{display:grid;grid-template-columns:26px minmax(100px,140px) 80px minmax(0,1fr) 30px;gap:6px}.netand.m>*{min-width:0;flex:none}
+.netand.m .netquem{grid-column:1/-1}.netcfg select{flex:0 0 130px}.netquem{color:var(--acc);width:100%;padding-left:34px}`;
   document.head.appendChild(estilo);
 }
 
-export {netHTML, espacosTotais, espacosUsados, acoesNaNet, velocidadeDe};

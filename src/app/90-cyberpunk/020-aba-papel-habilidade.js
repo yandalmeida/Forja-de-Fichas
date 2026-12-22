@@ -21,6 +21,12 @@ function cpNetPinta(){
  if(!$('#cpnet'))return;
  modulo('net').then(net=>{cpNetModulo=net;const caixa=$('#cpnet'),ficha=caixa&&(fichas[caixa.dataset.id]||F());if(caixa&&ficha)caixa.innerHTML=net.netHTML(ficha)})
   .catch(()=>{const caixa=$('#cpnet');if(caixa)caixa.innerHTML='<p class="mute">Não deu para carregar a NET. Recarregue a página.</p>'})}
+/* NET na mesa: cartão na aba Mesa das mesas de Cyberpunk; o quadro vem do mesmo módulo */
+function cpNetMesaCard(){return`<div class="card cpnetmc"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+ <div><b>⚡ NET</b><div class="mute" style="font-size:13px">${SES.souMestre?'Monte as arquiteturas que os netrunners vão invadir.':'Conecte numa arquitetura e invada andar por andar.'}</div></div>
+ <button class="btn pri" data-a="cpNetMesa">Abrir a NET</button></div></div>`}
+function cpNetMesaRepinta(){if(cpNetModulo&&$('#netm'))cpNetModulo.mesaRepinta()}
+Object.assign(act,{cpNetMesa(){modulo('net').then(net=>{cpNetModulo=net;net.mesaAbre()}).catch(()=>sesAvisoTxt('Não deu para carregar a NET. Recarregue a página.'))}});
 /* faixas de nível com o que muda (resumos próprios do livro) */
 const CP_FAIXAS={
  rockerboy:[[1,'Toca em pequenos clubes locais. Um fã faz um pequeno favor (DV8); um grupo de até 6 pede autógrafos e vira amigo (DV10); ainda não há grandes grupos.'],[3,'Clubes conhecidos. Um fã faz um grande favor (DV8); um grupo anda com você e dá bebidas e favores (DV10); seguidores locais compram suas músicas (DV12).'],
