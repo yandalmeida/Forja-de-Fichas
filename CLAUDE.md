@@ -203,7 +203,7 @@ O dono trabalha com duas contas do Claude no mesmo repositório. Para não se at
 - `ficha.md`: repaginada da ficha de D&D.
 - `conteudo-2014.md`: conferência do conteúdo de 2014 no wikidot (próximo: espécies).
 - `importar-pdf.md`: importar ficha de PDF.
-- `sw5e.md`: SW5e (Star Wars 5e) sobre o motor de D&D; ficha completa (E0 a E3); falta mesa, consulta (Holocron) e conteúdo expandido.
+- `sw5e.md`: SW5e (Star Wars 5e) sobre o motor de D&D; ficha completa (E0 a E3), proficiências e Holocron (Tomo do SW5e, `src/mod/holocron/`); falta mesa e conteúdo expandido.
 - Versão publicada: a mais nova de `novidades/` (`ls novidades | tail -1`), se a Vercel aceitou a publicação. Para conferir:
   `gh api repos/yandalmeida/Forja-de-Fichas/commits/<sha>/statuses` ("rate limited" = cota do dia esgotada; publique de novo depois).
 

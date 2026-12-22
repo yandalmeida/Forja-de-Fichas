@@ -81,7 +81,12 @@ poderes de Força/Tecnologia pagos com pontos.
   Multiclasse e arquétipos que dão armas (ex.: Tático do Erudito) ainda não somam: marca-se na arma.
 - **Falta no equipamento:** propriedades especiais do SW5e
   (oculta, luminosa, queima...) só como texto; não há riqueza inicial no livro, então os créditos iniciais são combinados com o mestre.
-- **Depois:** E4 mesa e consulta (inimigos, Holocron/Tomo do SW5e, manobras e formas de sabre), conteúdo expandido.
+- **Holocron ✅ (2026.12.24-h):** o Tomo do modo SW5e, módulo `src/mod/holocron/` (renderTomo em 70-tomo carrega no SW5e). Seções
+  classes (com arquétipos e regras de armas em texto, `armaRegraTexto`), espécies, antecedentes, talentos, poderes (filtros por tipo e
+  círculo) e equipamento (ids `a_`/`d_`/`i_` para arma/armadura/item). Endereços `#tomo/<seção>/<chave>`; busca por nome e texto.
+  Estilo `.hc-*` em `35-sw5e.css`. Testes em `sw5e.py`. Falta: links entre verbetes nos textos, manobras e formas de sabre (ainda não
+  extraídas), inimigos.
+- **Depois:** E4 mesa (inimigos como tokens, combate com poderes), manobras e formas de sabre (dados + Holocron), conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

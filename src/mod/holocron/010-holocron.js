@@ -1,0 +1,245 @@
+/* ================= HOLOCRON: a enciclopédia do SW5e =================
+   O "Tomo" do modo SW5e: tudo o que está no catálogo window.SW5E (classes e arquétipos, espécies, antecedentes, talentos,
+   poderes de Força e de Tecnologia, armas, armaduras e itens), com busca e uma página por verbete.
+   Módulo baixado na primeira vez que alguém abre o Tomo no SW5e (entrada em 70-tomo/010-tomo.js, renderTomo).
+   Endereços: #tomo (capa), #tomo/<seção> (lista) e #tomo/<seção>/<chave> (verbete). O estilo fica em src/estilo/35-sw5e.css (.hc-). */
+
+const SECOES = [
+  ['classes', 'Classes', '⚔', 'As dez classes e seus arquétipos'],
+  ['especies', 'Espécies', '🧬', 'Povos da galáxia'],
+  ['antecedentes', 'Antecedentes', '📜', 'De onde o personagem vem'],
+  ['talentos', 'Talentos', '★', 'Talentos do livro básico'],
+  ['poderes', 'Poderes', '✦', 'Poderes da Força e de Tecnologia'],
+  ['equipamento', 'Equipamento', '🔧', 'Armas, armaduras, escudos e itens']
+];
+const NOME_PERICIA = k => (SK.find(x => x[0] === k) || [k, k])[1]; // no SW5e, SK já tem os nomes do SW5e (periciasDoModo)
+const NOME_ATRIBUTO = a => AB[a] || String(a).toUpperCase();
+const PROGRESSAO = { full: 'conjurador completo', '3/4': 'três quartos de conjurador', half: 'meio conjurador', arch: 'pelo arquétipo', none: '' };
+const GRUPO_ARMA = { blaster: 'Blaster', vibro: 'Vibroarma', sabre: 'Arma de luz' };
+const TIPO_ARMADURA = { l: 'leve', m: 'média', p: 'pesada', e: 'escudo' };
+const busca = { q: '', circulo: '', escola: '' };
+const normal = t =>
+  semAc(String(t || ''))
+    .toLowerCase()
+    .trim();
+
+/* ---------- os verbetes: cada seção vira uma lista de {sec, id, n, sub (linha de baixo), texto (para a busca), corpo()} ---------- */
+function verbetes() {
+  const S = window.SW5E;
+  const L = [];
+  for (const [id, c] of Object.entries(S.CLASSES)) {
+    L.push({ sec: 'classes', id, n: c.n, sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`, texto: c.r, corpo: () => classeHTML(id, c) });
+  }
+  for (const [id, e] of Object.entries(S.RACAS)) {
+    L.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
+  }
+  for (const [id, b] of Object.entries(S.BGS)) {
+    L.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, texto: b.r, corpo: () => antecedenteHTML(b) });
+  }
+  for (const [id, t] of Object.entries(S.TALENTOS)) {
+    L.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', texto: t.r, corpo: () => talentoHTML(t) });
+  }
+  for (const [id, p] of Object.entries(S.PODERES)) {
+    L.push({ sec: 'poderes', id, n: p.n, sub: (p.nv ? p.nv + 'º círculo' : 'À vontade') + ' · ' + p.esc, texto: p.res, poder: p, corpo: () => poderHTML(p) });
+  }
+  const E = S.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
+  for (const [id, a] of Object.entries(E.ARMAS)) {
+    L.push({ sec: 'equipamento', id: 'a_' + id, n: a.n, sub: `${GRUPO_ARMA[a.grupo]} ${a.cat} · ${a.dado} ${a.tipo}`, texto: a.ptxt, corpo: () => armaHTML(a) });
+  }
+  for (const [id, a] of Object.entries(E.ARMADURAS)) {
+    const sub = a.tipo === 'e' ? `Escudo · +${a.ca} na CA` : `Armadura ${TIPO_ARMADURA[a.tipo]} · CA ${a.ca}`;
+    L.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, texto: '', corpo: () => armaduraHTML(a) });
+  }
+  for (const [id, it] of Object.entries(E.ITENS)) {
+    L.push({ sec: 'equipamento', id: 'i_' + id, n: it.n, sub: 'Item · ' + creditos(it.preco), texto: it.r, corpo: () => itemHTML(it) });
+  }
+  return L;
+}
+let INDICE = null;
+const indice = () => (INDICE = INDICE || verbetes());
+const creditos = v => (v ? String(v).replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.') + ' cr' : '—');
+const atributosTexto = a =>
+  Object.entries(a || {})
+    .map(([k, v]) => `${NOME_ATRIBUTO(k)} +${v}`)
+    .join(', ');
+
+/* ---------- pedaços de página ---------- */
+const fatos = L =>
+  `<dl class="hc-fatos">${L.filter(([, v]) => v !== '' && v != null)
+    .map(([r, v]) => `<div><dt>${r}</dt><dd>${v}</dd></div>`)
+    .join('')}</dl>`;
+const caracteristicas = (L, de) =>
+  L.map(([nv, n, t]) => `<div class="hc-car"><span class="hc-nv">${nv}º</span><div><b>${esc(n)}</b>${de ? ` <small>${esc(de)}</small>` : ''}<p>${esc(t)}</p></div></div>`).join('');
+const link = (sec, id, n) => `<a href="#tomo/${sec}/${encodeURIComponent(id)}">${esc(n)}</a>`;
+
+function classeHTML(id, c) {
+  const conjura = [c.forca !== 'none' && 'Força: ' + PROGRESSAO[c.forca], c.tec !== 'none' && 'Tecnologia: ' + PROGRESSAO[c.tec]].filter(Boolean).join(' · ');
+  const arquetipos = Object.entries(c.sub || {});
+  return (
+    `<p class="hc-lead">${esc(c.r)}</p>` +
+    fatos([
+      ['Dado de vida', 'd' + c.d],
+      ['Salvaguardas', c.sv.map(NOME_ATRIBUTO).join(', ')],
+      ['Perícias', `${c.k} entre ${c.sk.map(NOME_PERICIA).join(', ')}`],
+      ['Armas', (c.armas || []).map(armaRegraTexto).join('; ')],
+      ['Poderes', conjura || 'Não conjura (alguns arquétipos sim)'],
+      ['Aumentos de atributo', c.asi.map(n => n + 'º').join(', ')]
+    ]) +
+    `<h2>Características</h2>${caracteristicas(c.f)}` +
+    `<h2>Arquétipos</h2><div class="hc-arqs">${arquetipos
+      .map(([ak, a]) => `<details class="hc-arq"><summary><b>${esc(a.n)}</b>${a.r ? `<span>${esc(a.r)}</span>` : ''}</summary>${caracteristicas(a.f)}</details>`)
+      .join('')}</div>`
+  );
+}
+/* "vibro:marcial:+fin" → "vibroarmas marciais com acuidade" */
+function armaRegraTexto(regra) {
+  const [grupo, cat, cond] = regra.split(':');
+  const nome = { blaster: 'blasters', vibro: 'vibroarmas', sabre: 'armas de luz' }[grupo];
+  const categoria = cat === '*' ? 'todos os' : cat === 'simples' ? '' : 'marciais';
+  const PROPS = { fin: 'acuidade', dex: 'Destreza', hvy: 'pesada', spc: 'especial', two: 'duas mãos', str: 'Força', aut: 'automática' };
+  const resto = !cond ? '' : cond[0] === '+' ? ' com ' + PROPS[cond.slice(1)] : ' sem ' + cond.slice(1).split(',').map(p => PROPS[p]).join(', ');
+  if (cat === '*') return `todas as ${nome}`.replace('todas as blasters', 'todos os blasters');
+  return `${nome} ${cat === 'simples' ? 'simples' : categoria}${resto}`.trim();
+}
+function especieHTML(e) {
+  return (
+    `<p class="hc-lead">${esc(e.bio || '')}</p>` +
+    fatos([
+      ['Atributos', atributosTexto(e.a)],
+      ['Tamanho', e.tam],
+      ['Deslocamento', String(e.m).replace('.', ',') + ' m'],
+      ['Visão no escuro', e.dv ? e.dv + ' m' : ''],
+      ['Perícias', (e.sk || []).map(NOME_PERICIA).join(', ')],
+      ['Idiomas', (e.idi || []).join(', ')]
+    ]) +
+    `<h2>Traços</h2>${(e.tr || []).map(([n, t]) => `<div class="hc-car"><div><b>${esc(n)}</b><p>${esc(t)}</p></div></div>`).join('')}`
+  );
+}
+function antecedenteHTML(b) {
+  const tal = (b.talentos || []).map(k => window.SW5E.TALENTOS[k] && link('talentos', k, window.SW5E.TALENTOS[k].n)).filter(Boolean);
+  return (
+    `<p class="hc-lead">${esc(b.r)}</p>` +
+    fatos([
+      ['Perícias', (b.skQ < b.sk.length ? `${b.skQ} entre ` : '') + b.sk.map(NOME_PERICIA).join(', ')],
+      ['Ferramentas', esc(b.fer)],
+      ['Idiomas', esc(b.idi)],
+      ['Equipamento', esc(b.equip)],
+      ['Talento (escolha um)', tal.join(', ')]
+    ]) +
+    `<h2>${esc(b.caract)}</h2><p>${esc(b.caract_txt)}</p>`
+  );
+}
+function talentoHTML(t) {
+  return fatos([['Pré-requisito', esc(t.req)], ['Atributo', (t.a || []).length ? '+1 em ' + t.a.map(NOME_ATRIBUTO).join(' ou ') : '']]) + `<p>${esc(t.r)}</p>`;
+}
+function poderHTML(p) {
+  return (
+    fatos([
+      ['Círculo', p.nv ? p.nv + 'º' : 'À vontade'],
+      ['Tipo', p.esc === 'Tecnologia' ? 'Poder de Tecnologia' : 'Poder da Força · ' + p.esc],
+      ['Tempo', esc(p.t)],
+      ['Alcance', esc(p.a)],
+      ['Duração', (p.conc ? 'Concentração, ' : '') + esc(p.dur)],
+      ['Pré-requisito', esc(p.req || '')]
+    ]) + `<p>${esc(p.res)}</p>${p.up ? `<p><b>Em círculos maiores.</b> ${esc(p.up)}</p>` : ''}`
+  );
+}
+function armaHTML(a) {
+  return fatos([
+    ['Tipo', `${GRUPO_ARMA[a.grupo]} ${a.cat}`],
+    ['Dano', `${a.dado} ${a.tipo}`],
+    ['Propriedades', esc(a.ptxt)],
+    ['Alcance', esc(a.alc || '')],
+    ['Preço', creditos(a.preco)],
+    ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
+  ]);
+}
+function armaduraHTML(a) {
+  return fatos([
+    ['Tipo', a.tipo === 'e' ? 'Escudo' : 'Armadura ' + TIPO_ARMADURA[a.tipo]],
+    ['CA', a.tipo === 'e' ? '+' + a.ca : a.ca + (a.tipo === 'l' ? ' + DES' : a.tipo === 'm' ? ' + DES (até 2)' : '')],
+    ['Furtividade', a.furt ? 'desvantagem' : ''],
+    ['Preço', creditos(a.preco)],
+    ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
+  ]);
+}
+function itemHTML(it) {
+  return fatos([['Preço', creditos(it.preco)], ['Peso', it.kg ? String(it.kg).replace('.', ',') + ' kg' : '']]) + `<p>${esc(it.r || '')}</p>`;
+}
+
+/* ---------- telas ---------- */
+const topo = (titulo, volta) =>
+  `<header class="hc-topo"><div><p class="hc-selo">Holocron</p><h1>${titulo}</h1></div>${volta ? `<a class="btn" href="${volta}">← Voltar</a>` : '<a class="btn" href="#inicio">← Início</a>'}</header>`;
+const caixaBusca = () =>
+  `<input id="hcq" class="hc-busca" type="search" placeholder="Procurar no Holocron (ex.: wookiee, sabre, empurrão da Força)" value="${esc(busca.q)}" autocomplete="off" aria-label="Procurar no Holocron">`;
+const linha = v => `<a class="hc-item" href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}</small></a>`;
+
+function capaHTML() {
+  const L = indice();
+  const conta = sec => L.filter(v => v.sec === sec).length;
+  return (
+    topo('Saber da galáxia') +
+    caixaBusca() +
+    `<div id="hcres">${busca.q ? resultadosHTML() : ''}</div>` +
+    `<div class="hc-secoes">${SECOES.map(([k, n, ic, d]) => `<a class="hc-secao" href="#tomo/${k}"><span aria-hidden="true">${ic}</span><b>${n}</b><small>${d}</small><i>${conta(k)}</i></a>`).join('')}</div>`
+  );
+}
+function resultadosHTML() {
+  const q = normal(busca.q);
+  if (!q) return '';
+  const achados = indice().filter(v => normal(v.n).includes(q) || normal(v.texto).includes(q));
+  achados.sort((a, b) => (normal(b.n).includes(q) ? 1 : 0) - (normal(a.n).includes(q) ? 1 : 0));
+  if (!achados.length) return '<p class="mute">Nada encontrado.</p>';
+  return `<div class="hc-lista">${achados.slice(0, 60).map(linha).join('')}</div>${achados.length > 60 ? `<p class="mute">Mostrando 60 de ${achados.length}.</p>` : ''}`;
+}
+function listaHTML(sec) {
+  const [, nome] = SECOES.find(s => s[0] === sec) || [];
+  if (!nome) return semVerbete();
+  let L = indice().filter(v => v.sec === sec);
+  let filtros = '';
+  if (sec === 'poderes') {
+    filtros =
+      `<div class="hc-filtros"><select id="hc-esc" aria-label="Tipo de poder"><option value="">Todos os poderes</option>${['Universal', 'Luz', 'Sombra', 'Tecnologia']
+        .map(e => `<option${busca.escola === e ? ' selected' : ''}>${e}</option>`)
+        .join('')}</select>` +
+      `<select id="hc-cir" aria-label="Círculo"><option value="">Todos os círculos</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .map(n => `<option value="${n}"${busca.circulo === String(n) ? ' selected' : ''}>${n ? n + 'º círculo' : 'À vontade'}</option>`)
+        .join('')}</select></div>`;
+    L = L.filter(v => (!busca.escola || v.poder.esc === busca.escola) && (busca.circulo === '' || String(v.poder.nv) === busca.circulo));
+    L.sort((a, b) => a.poder.nv - b.poder.nv || a.n.localeCompare(b.n, 'pt'));
+  } else L.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  return topo(nome, '#tomo') + filtros + `<p class="mute">${L.length} verbetes</p><div class="hc-lista">${L.map(linha).join('')}</div>`;
+}
+function verbeteHTML(sec, id) {
+  const v = indice().find(x => x.sec === sec && x.id === id);
+  if (!v) return semVerbete();
+  const [, nomeSecao] = SECOES.find(s => s[0] === sec);
+  return topo(esc(v.n), '#tomo/' + sec) + `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}</p><article class="hc-verbete">${v.corpo()}</article>`;
+}
+const semVerbete = () => topo('Verbete não encontrado', '#tomo') + '<p>Esse verbete não existe no Holocron.</p>';
+
+function renderHolocron() {
+  const tela = $('#v-tomo');
+  const [, sec, id] = location.hash.replace(/^#/, '').split('/');
+  let chave = id;
+  try {
+    chave = decodeURIComponent(id || '');
+  } catch (e) {}
+  tela.innerHTML = `<div class="hc">${!sec ? capaHTML() : chave ? verbeteHTML(sec, chave) : listaHTML(sec)}</div>`;
+}
+
+/* busca e filtros (só valem com o Holocron na tela) */
+document.addEventListener('input', e => {
+  if (e.target.id !== 'hcq') return;
+  busca.q = e.target.value;
+  const res = $('#hcres');
+  if (res) res.innerHTML = resultadosHTML();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'hc-esc') busca.escola = e.target.value;
+  else if (e.target.id === 'hc-cir') busca.circulo = e.target.value;
+  else return;
+  renderHolocron();
+});
+
+export { renderHolocron, indice as indiceDoHolocron };

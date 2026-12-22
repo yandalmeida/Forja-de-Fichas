@@ -3,11 +3,17 @@
    Aqui ficam só a entrada da tela (chamada pelo roteador) e a ficha-modelo, que os testes e o módulo usam. */
 
 /* Cyberpunk e SW5e têm telas próprias; no D&D, mostra um aviso enquanto o módulo chega e depois desenha o Tomo */
-let tomoCarregado = false;
+let tomoCarregado = false,
+  holocronCarregado = false;
 function renderTomo() {
   if (modoSis() === 'cpr') return cpTomo();
   if (modoSis() === 'sw5e') {
-    $('#v-tomo').innerHTML = swObrasHTML('tomo');
+    // no SW5e, o Tomo é o Holocron (módulo src/mod/holocron/)
+    if (!holocronCarregado) $('#v-tomo').innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Abrindo o Holocron…</p>';
+    modulo('holocron').then(holocron => {
+      holocronCarregado = true;
+      if (view === 'tomo' && modoSis() === 'sw5e') holocron.renderHolocron();
+    });
     return;
   }
   if (!tomoCarregado) $('#v-tomo').innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Abrindo o Tomo…</p>';
