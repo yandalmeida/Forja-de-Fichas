@@ -166,7 +166,7 @@ function chatRender(){['sesChatL','dockChatL'].forEach(id=>{const el=$('#'+id);i
 async function chatEnvia(txt,para){txt=String(txt||'').trim().slice(0,1000);if(!txt||!SES||sesChatOff)return;const mf=(sesMembros.find(m=>m.user_id===SBuser.id)||{}).ficha_id;
  const r=await SB.from('sessao_chat').insert({sessao:SES.id,user_id:SBuser.id,nick:sesNick(),personagem:(fichas[mf]&&fichas[mf].nome)||'',texto:txt,...(para?{para}:{})});
  if(r&&r.error){if(para){sesAvisoTxt('Mensagem privada não enviada: '+(/row-level|policy/i.test(r.error.message||'')?'essa pessoa não está mais na mesa.':esc(r.error.message||'')));return}if(/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message||'')){sesChatOff=true;chatRender()}else sesAvisoTxt('Mensagem não enviada: '+r.error.message);return}sesPuxaChat()}
-function sesDock(){if(view==='inicio')retPinta();let fab=$('#chatFab'),dock=$('#chatDock');const on=!!(SES&&SBuser&&view!=='sessao'&&sesCpr(SES)===(modoSis()==='cpr'));
+function sesDock(){if(view==='inicio')retPinta();let fab=$('#chatFab'),dock=$('#chatDock');const on=!!(SES&&SBuser&&view!=='sessao'&&sesMundo(SES)===modoSis());
  if(!on){if(fab)fab.hidden=true;if(dock)dock.hidden=true;document.body.classList.remove('comchat');return}
  if(!fab){fab=document.createElement('button');fab.id='chatFab';fab.dataset.a='chatdock';document.body.appendChild(fab)}
  document.body.classList.add('comchat');fab.hidden=false;fab.setAttribute('aria-label','Chat da sessão'+(sesNaoLidas?`, ${sesNaoLidas} novas`:''));fab.innerHTML=`💬${sesNaoLidas?`<span>${sesNaoLidas>9?'9+':sesNaoLidas}</span>`:''}`;
@@ -180,6 +180,6 @@ async function verMembro(u){if(!SES||!SB){location.hash='sessao';return}
  view='ficha';['inicio','nova','ficha','oficina','tomo','sessoes','sessao','novidades','conta'].forEach(v=>$('#v-'+v).hidden=v!=='ficha');document.body.dataset.view='ficha';
  $('#v-ficha').innerHTML='<div class="info" style="margin-top:20px">Carregando ficha…</div>';
  try{const r=await SB.rpc('ficha_da_sessao',{p_sessao:SES.id,p_user:u});if(r.error)throw r.error;const d=r.data;if(!d||d.deleted)throw 0;
-  RO=true;RO_INFO={dono:m.nick||'',volta:'sessao'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;if(ehCpr(f)!==(modoSis()==='cpr')){PF.sis=ehCpr(f)?'cpr':'dnd';try{localStorage.setItem(PF_K,JSON.stringify(PF))}catch(e){}document.documentElement.dataset.sis=modoSis()}document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
+  RO=true;RO_INFO={dono:m.nick||'',volta:'sessao'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;cur=RO_ID;if(mundoDe(f)!==modoSis()){PF.sis=mundoDe(f);try{localStorage.setItem(PF_K,JSON.stringify(PF))}catch(e){}document.documentElement.dataset.sis=modoSis()}document.body.classList.add('ro');tab='geral';renderFicha();scrollTo(0,0)}
  catch(e){RO_INFO={volta:'sessao'};$('#v-ficha').innerHTML=`<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Voltar à sessão</button></div>`}}
 

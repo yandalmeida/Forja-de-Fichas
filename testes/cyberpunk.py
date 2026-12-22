@@ -394,7 +394,7 @@ with sync_playwright() as p:
     g,er,E=abrir(b)
     cor=lambda v:E("getComputedStyle(document.documentElement).getPropertyValue('%s').trim()"%v)
     acc0,h10=cor('--acc'),E("[...document.querySelectorAll('#hero h1')].filter(e=>e.offsetParent).map(e=>e.innerText).join()")
-    ok('seletor de sistema na tela inicial',E("document.querySelectorAll('#hero [data-a=sis]').length")==2 and E("document.querySelector('#hero [data-a=sis][data-v=dnd]').getAttribute('aria-pressed')")=='true')
+    ok('seletor de sistema na tela inicial',E("document.querySelectorAll('#hero [data-a=sis]').length")==3 and E("document.querySelector('#hero [data-a=sis][data-v=dnd]').getAttribute('aria-pressed')")=='true')
     E("document.querySelector('#hero [data-a=sis][data-v=cpr]').click()");g.wait_for_timeout(400)
     ok('tema cpr: cor neon e fonte futurista',cor('--acc').lower()=='#ff3355' and 'Orbitron' in cor('--ff'),[cor('--acc'),cor('--ff')])
     ok('tema cpr: tela inicial fala de Cyberpunk e troca o d20 pelo d10',('edgerunner' in E("document.querySelector('#hero').innerText").lower()) and E("document.querySelector('#d20wrap').offsetParent===null") and E("document.querySelector('#d10wrap').offsetParent!==null"))

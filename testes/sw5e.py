@@ -1,0 +1,89 @@
+"""Modo SW5e (etapa E0): terceiro sistema na tela inicial, tema próprio, d20 holográfico, céu com salto para o hiperespaço,
+fichas e mesas separadas por sistema (mundo) e telas em construção. Uso: python testes/sw5e.py"""
+import os,sys
+from playwright.sync_api import sync_playwright
+AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(AQUI);SAIDA=os.path.join(AQUI,'saida');os.makedirs(SAIDA,exist_ok=True)
+h=open(os.environ.get('HTML') or os.path.join(RAIZ,'index.html'),encoding='utf8').read()
+i=h.rindex('\nroute();\n}'); h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
+F=[0,0]
+def ok(n,c,x=''):
+    F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
+
+with sync_playwright() as p:
+    b=p.chromium.launch(); cx=b.new_context(viewport={'width':1300,'height':860}); erros=[]
+    cx.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('?')[0].split('#')[0]=='http://forja.test/' else r.abort())
+    cx.add_init_script("localStorage.setItem('forja.semconta','1')")
+    g=cx.new_page(); g.on('pageerror',lambda e:erros.append(str(e)))
+    g.goto('http://forja.test/'); g.wait_for_timeout(500)
+    E=lambda s:g.evaluate('s=>window.__ev(s)',s); W=lambda n=300:g.wait_for_timeout(n)
+    vis=lambda sel:g.locator(sel).first.is_visible()
+
+    ok('três sistemas na tela inicial',g.locator('.sisSel [data-a=sis]').all_inner_texts()==['D&D','SW5e','Cyberpunk RED'],g.locator('.sisSel [data-a=sis]').all_inner_texts())
+    ok('D&D é o padrão e não mostra nada do SW5e',E("modoSis()")=='dnd' and vis('#d20wrap') and not vis('#swholo') and not vis('.apres.so-sw5e'))
+
+    g.click('.sisSel [data-v=sw5e]'); W(600)
+    ok('troca para SW5e',E("modoSis()")=='sw5e' and E("document.documentElement.dataset.sis")=='sw5e')
+    ok('tela do SW5e: texto, d20 holográfico, sem d20 de D&D nem d10',vis('.apres.so-sw5e') and vis('#swholo') and not vis('#d20wrap') and not vis('#d10wrap') and not vis('.apres.so-dnd'))
+    ok('tema próprio: fundo escuro e destaque âmbar',E("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")=='#ffb627' and E("getComputedStyle(document.documentElement).colorScheme")=='dark')
+    ok('céu animado ligado só no SW5e',E("$('#swfundo').classList.contains('on')&&!$('#brasas').classList.contains('on')&&!$('#cpfundo').classList.contains('on')"))
+    ok('botão de efeitos fala das estrelas',g.inner_text('#brBt')=='Desligar as estrelas',g.inner_text('#brBt'))
+    ok('atalhos do SW5e (sessões, oficina, tomo, notícias)',[x for x in g.locator('.atalhos > *').all() if x.is_visible()].__len__()==4)
+    ok('crédito do SW5e no rodapé',vis('.creditos .so-sw5e') and not vis('.creditos .so-dnd'))
+    g.screenshot(path=os.path.join(SAIDA,'sw5e_inicio.png'))
+
+    # d20 holográfico: um 20 forçado (o sorteio usa crypto.getRandomValues: 19 % 20 + 1 = 20) liga o hiperespaço
+    E("window.__rv=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>{a[0]=19;return a}")
+    g.click('#swholo'); W(250)
+    ok('rolando, o holograma gira',E("$('#swholo').classList.contains('gira')"))
+    W(700)
+    ok('20 natural: número, aviso e salto para o hiperespaço',g.text_content('#swn')=='20' and E("document.body.dataset.sw")=='vinte' and E("CEU.saltoAte>performance.now()") and 'hiperespaço' in g.inner_text('#d20fala'))
+    W(400); g.screenshot(path=os.path.join(SAIDA,'sw5e_hiperespaco.png'))
+    E("crypto.getRandomValues=a=>{a[0]=0;return a}"); W(1600); g.click('#swholo'); W(1000)
+    ok('1 natural: o holograma falha',g.text_content('#swn')=='1' and E("document.body.dataset.sw")=='um')
+    E("crypto.getRandomValues=window.__rv")
+
+    # telas sem conteúdo ainda
+    g.click('.cta [data-a=nova]'); W(200)
+    ok('Nova ficha avisa que a criação chega na próxima etapa',g.locator('#modalroot').inner_text().find('próxima atualização')>=0); E("closeModal()")
+    E("location.hash='#tomo'"); W(300); ok('Tomo: em construção (Holocron)','Holocron' in g.inner_text('#v-tomo'))
+    E("location.hash='#oficina'"); W(300); ok('Oficina: em construção','Oficina do SW5e' in g.inner_text('#v-oficina'))
+    E("location.hash='#inicio'"); W(300)
+
+    # fichas separadas por sistema: uma de D&D e uma de SW5e (motor do D&D, regras de 2014, mundo sw5e)
+    E("""(()=>{exemplo();const a=Object.values(fichas).find(f=>!f.deleted);a.nome='Paladino de D&D';save(a);
+      const s=norm(clone(a));s.id='swteste';s.nome='Jedi de Teste';s.mundo='sw5e';s.sis='2014';s.ordem=0;fichas[s.id]=s;save(s)})()""");W(300)
+    E("poeModo('sw5e');location.hash='#inicio'");W(500)
+    nomes=lambda:[x.strip() for x in g.locator('#lista .fc h3').all_inner_texts()]
+    ok('no SW5e a lista mostra só a ficha de SW5e',nomes()==['Jedi de Teste'],nomes())
+    ok('mundo de cada ficha',E("[mundoDe(fichas.swteste),mundoDe(Object.values(fichas).find(f=>f.nome==='Paladino de D&D')),mundoDe({sis:'cpr'})].join()")=='sw5e,dnd,cpr')
+    g.click('.sisSel [data-v=dnd]'); W(400)
+    ok('no D&D a lista não mostra a de SW5e',nomes()==['Paladino de D&D'],nomes())
+    E("openFicha('swteste')"); W(500)
+    ok('abrir a ficha de SW5e põe o site no modo SW5e',E("modoSis()")=='sw5e' and vis('#v-ficha'))
+    ok('a ficha de SW5e usa o motor do D&D (regras de 2014)',E("calc(fichas.swteste).pb")>=2 and E("fichas.swteste.sis")=='2014')
+    E("location.hash='#inicio'"); W(300)
+
+    # mesas: o sistema fica no tema da mesa
+    ok('mesa de SW5e e de D&D',E("[sesMundo({tema:{sis:'sw5e'}}),sesMundo({tema:{}}),sesMundo(null),sesMundo({tema:{sis:'cpr'}})].join()")=='sw5e,dnd,dnd,cpr')
+
+    # botão do cabeçalho: D&D → SW5e → Cyberpunk → D&D
+    E("poeModo('dnd')"); W(200); seq=[]
+    for _ in range(3): g.click('#sisBt'); W(250); seq.append(E("modoSis()"))
+    ok('botão do cabeçalho passa pelos três sistemas',seq==['sw5e','cpr','dnd'],seq)
+
+    # a escolha fica guardada
+    g.click('.sisSel [data-v=sw5e]'); W(200); g.reload(); W(600)
+    ok('o modo SW5e continua depois de recarregar',E("modoSis()")=='sw5e' and vis('#swholo'))
+
+    # celular
+    g.set_viewport_size({'width':390,'height':844}); W(400)
+    ok('celular: cabe na tela',E("document.documentElement.scrollWidth<=innerWidth"))
+    g.screenshot(path=os.path.join(SAIDA,'sw5e_celular.png'),full_page=True)
+
+    # menos movimento: sem céu animado e o dado rola sem girar
+    E("document.documentElement.classList.add('calmo');PF.ef={...(PF.ef||{}),calmo:true};PFsalva()"); W(300)
+    ok('menos movimento: sem céu animado',not E("$('#swfundo').classList.contains('on')"))
+
+    ok('nenhum erro na página',not erros,erros[:3])
+    b.close()
+print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

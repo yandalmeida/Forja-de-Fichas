@@ -1,6 +1,6 @@
 /* ---- ações das telas (início, assistente): o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 Object.assign(act,{
- nova(){if(modoSis()==='cpr'){cw=cpNovoRasc();go('nova');return}w=newDraft();go('nova')},
+ nova(){if(modoSis()==='sw5e'){swObrasModal('ficha');return}if(modoSis()==='cpr'){cw=cpNovoRasc();go('nova');return}w=newDraft();go('nova')},
  abrir(b){openFicha(b.dataset.id)},
  foraenv(b){const f=fichas[b.dataset.id];if(!f||!ME)return;f.dono=ME;save(f);renderHome()},
  foradel(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';return}delete fichas[b.dataset.id];persist();renderHome()},
@@ -28,7 +28,7 @@ Object.assign(act,{
  ske(b){const k=b.dataset.v,i=w.skE.indexOf(k);i<0?w.skE.push(k):w.skE.splice(i,1);renderWz()},
  warma(b){const k=+b.dataset.v,i=w.armas.indexOf(k);i<0?w.armas.push(k):w.armas.splice(i,1);renderWz()},
  d20(){d20Rola()},
- sis(b){poeModo(b.dataset.v||(modoSis()==='cpr'?'dnd':'cpr'))},
+ sis(b){poeModo(b.dataset.v||SISTEMAS[modoSis()].proximo)},
  d10(){cpD10()},
  brasas(){const v=brLig();BR.lig=!v;try{localStorage.brasasOff=v?'1':'0'}catch(e){}PF.ef={...(PF.ef||{}),brasas:!v};PFsalva()},
  importar(){modal(`<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label><input id="impf" type="file" accept=".pdf,.json,application/pdf,application/json,text/plain"><p class="mute" style="font-size:14px;margin:8px 0 0"><b>PDF:</b> ${modoSis()==='cpr'?'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.':'a ficha preenchida no computador ou exportada do D&D Beyond.'} O site lê, você confere e ele cria a ficha. O arquivo não sai do seu aparelho.<br><b>.json:</b> uma ficha exportada da Forja.</p></div><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Colar o texto exportado da Forja</summary><label for="imp" class="so-leitor">Texto exportado</label><textarea id="imp" style="min-height:140px;font-size:13px"></textarea></details><p id="imperr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="doimport">Importar</button></div>`)},

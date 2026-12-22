@@ -1,0 +1,53 @@
+/* ================= SW5e: tema do modo (ponte de nave: espaço profundo, holograma azul, destaques em âmbar) =================
+   Vale quando <html data-sis="sw5e">. Elementos .so-sw5e só aparecem neste modo; os .so-dnd somem nele. */
+:root[data-sis=sw5e],:root[data-sis=sw5e][data-theme]{color-scheme:dark;--bg:#04060d;--panel:#0b1120;--panel2:#121b31;--ink:#e6eeff;--mute:#93a3c4;
+  --line:#22304f;--acc:#ffb627;--accInk:#141005;--sup:#5ccfff;--gold:#ffd36b;--ff:Ic,'Oxanium','Arial Black',system-ui,sans-serif}
+[data-sis=sw5e] .so-dnd,:root:not([data-sis=sw5e]) .so-sw5e{display:none!important}
+
+/* céu fixo: um brilho distante e algumas estrelas paradas; as que cintilam são desenhadas no canvas #swfundo (só na tela inicial) */
+[data-sis=sw5e] body{background-color:var(--bg);background-attachment:fixed;background-image:
+  radial-gradient(ellipse 60% 45% at 85% 0%,rgb(92 207 255/.12),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 0% 100%,rgb(255 182 39/.07),transparent 70%),
+  radial-gradient(1px 1px at 12% 22%,rgb(255 255 255/.55),transparent),radial-gradient(1px 1px at 37% 71%,rgb(255 255 255/.4),transparent),
+  radial-gradient(1.5px 1.5px at 64% 38%,rgb(255 255 255/.5),transparent),radial-gradient(1px 1px at 82% 63%,rgb(255 255 255/.35),transparent),
+  radial-gradient(1px 1px at 91% 12%,rgb(255 255 255/.45),transparent),radial-gradient(1.5px 1.5px at 23% 88%,rgb(255 255 255/.3),transparent)}
+#swfundo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
+[data-sis=sw5e] body[data-view=inicio] #swfundo.on{display:block}
+
+/* textos da tela inicial */
+[data-sis=sw5e] .hero h1{text-shadow:0 0 22px rgb(92 207 255/.35)}
+[data-sis=sw5e] .hero .eyebrow{color:var(--acc);letter-spacing:.16em}
+.swobra{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:-8px 0 20px;padding:8px 12px;border-radius:10px;font-size:14px;
+  color:var(--mute);background:rgb(92 207 255/.07);border:1px solid rgb(92 207 255/.25)}
+.swobra b{color:var(--sup);font:700 12px var(--ff);letter-spacing:.14em;text-transform:uppercase}
+
+/* d20 holográfico: um projetor embaixo, o cone de luz e o dado feito de luz (com linhas de varredura) */
+.swholo{justify-self:center;align-self:center;width:min(100%,280px);padding:0;border:0;background:none;color:var(--sup);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;border-radius:24px}
+.swholo svg{display:block;width:100%;overflow:visible}
+.swholo .swdado{filter:drop-shadow(0 0 8px rgb(92 207 255/.7));animation:swpisca 7s steps(1) infinite,swflutua 5s ease-in-out infinite;transform-origin:100px 100px}
+.swholo .swluz{animation:swluz 3.2s ease-in-out infinite}
+.swholo text{font:800 40px var(--ff);fill:var(--ink)}
+.hero.temfichas .swholo{max-width:220px}
+@media(max-width:700px){.hero.temfichas .swholo{display:none}}
+@keyframes swpisca{0%,100%{opacity:.95}46%{opacity:.95}47%{opacity:.55}48%{opacity:.95}83%{opacity:.95}84%{opacity:.7}85%{opacity:.95}}
+@keyframes swflutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes swluz{0%,100%{opacity:.75}50%{opacity:1}}
+/* rolando: o holograma gira e se refaz */
+.swholo.gira .swdado{animation:swgira .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes swgira{0%{transform:scaleX(1);opacity:1}25%{transform:scaleX(.1) skewY(6deg);opacity:.5}50%{transform:scaleX(-1);opacity:.85}75%{transform:scaleX(.1) skewY(-6deg);opacity:.5}100%{transform:none;opacity:1}}
+/* 20 natural: o dado acende em âmbar e o céu salta para o hiperespaço (no canvas) */
+body[data-sw=vinte] .swholo{color:var(--acc)}
+body[data-sw=vinte] .swholo .swdado{filter:drop-shadow(0 0 18px rgb(255 182 39/.9)) drop-shadow(0 0 42px rgb(92 207 255/.5))}
+/* 1 natural: o holograma falha (cor de alerta, tremido) */
+body[data-sw=um] .swholo{color:#ff5a5f}
+body[data-sw=um] .swholo .swdado{animation:swfalha .6s steps(2) 2}
+@keyframes swfalha{0%{transform:translate(0)}25%{transform:translate(-5px,1px) skewX(10deg);opacity:.4}50%{transform:translate(4px,-2px);opacity:.9}75%{transform:translate(-2px,2px) skewX(-8deg);opacity:.5}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.swholo .swdado,.swholo .swluz,.swholo.gira .swdado,body[data-sw] .swholo .swdado{animation:none}}
+:root.calmo .swholo .swdado,:root.calmo .swholo .swluz,:root.calmo .swholo.gira .swdado,:root.calmo body[data-sw] .swholo .swdado{animation:none}
+
+/* telas que ainda não têm conteúdo de SW5e */
+.swobras{max-width:640px;margin:28px auto;text-align:center;padding:28px 22px}
+.swobras h1{font-size:clamp(24px,5vw,34px);margin:6px 0 10px}
+.swobras p{color:var(--mute);margin:0 auto 16px;max-width:52ch}
+.swobras .ic{font-size:40px;color:var(--sup)}

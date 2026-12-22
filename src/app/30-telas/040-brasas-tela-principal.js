@@ -6,7 +6,7 @@ const BR={raf:0,ps:[],t:0,w:0,h:0,k:1,sp:null,esc:null,i:1,n:0};
 const brAlvo=()=>({fogo:2.4,gelo:0})[document.body.dataset.d20]??1;
 const brCalmo=matchMedia('(prefers-reduced-motion:reduce)');
 function brLig(){try{return localStorage.brasasOff!=='1'}catch(e){return BR.lig!==false}}
-function brPode(){return view==='inicio'&&modoSis()!=='cpr'&&!document.hidden&&!brQuieto()&&brLig()&&!$('#loginTela')}
+function brPode(){return view==='inicio'&&modoSis()==='dnd'&&!document.hidden&&!brQuieto()&&brLig()&&!$('#loginTela')}
 function brEscuro(){const m=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).map(Number);return(m[0]*3+m[1]*6+m[2])/10<128}
 /* quatro temperaturas, da mais quente (recém-saída do fogo) à que está apagando */
 function brSprites(esc){const C=esc?[[255,206,112],[255,154,54],[244,96,36],[168,42,28]]:[[244,138,20],[232,100,12],[208,58,22],[150,44,34]];
@@ -28,8 +28,12 @@ function brPasso(t){BR.raf=0;if(!brPode()){brPara();return}BR.raf=requestAnimati
   x.globalAlpha=Math.min(1,q*9,(1-q)*2.4)*(.72+.28*Math.sin(p.f+p.t*(5+p.o*4)));x.drawImage(BR.sp[q<.22?0:q<.5?1:q<.78?2:3],X-r,p.y-r,r*2,r*2)}
  x.globalAlpha=1}
 function brPara(){if(BR.raf)cancelAnimationFrame(BR.raf);BR.raf=0;$('#brasas').classList.remove('on')}
-function brIni(){const b=$('#brBt'),cp=modoSis()==='cpr';b.hidden=brQuieto();b.textContent=cp?(brLig()?'Desligar a chuva neon':'Ligar a chuva neon'):brLig()?'Desligar as brasas animadas':'Ligar as brasas animadas';
- if(cp){brPara();if(typeof cfIni==='function')cfIni();return}if(typeof cfPara==='function')cfPara();   /* a chuva do Cyberpunk fica em 90-cyberpunk */
+function brIni(){const b=$('#brBt'),modo=modoSis(),cp=modo==='cpr',sw=modo==='sw5e';b.hidden=brQuieto();
+ const efeito=cp?'a chuva neon':sw?'as estrelas':'as brasas animadas';b.textContent=(brLig()?'Desligar ':'Ligar ')+efeito;
+ /* cada modo tem o seu fundo animado: a chuva do Cyberpunk fica em 90-cyberpunk, o céu do SW5e em 95-sw5e */
+ if(!sw&&typeof ceuPara==='function')ceuPara();
+ if(sw){brPara();if(typeof cfPara==='function')cfPara();if(typeof ceuIni==='function')ceuIni();return}
+ if(cp){brPara();if(typeof cfIni==='function')cfIni();return}if(typeof cfPara==='function')cfPara();
  if(!brPode()){brPara();return}const esc=brEscuro();if(!BR.sp||BR.esc!==esc){BR.sp=brSprites(esc);BR.esc=esc}
  brMede();const n=Math.round(Math.max(22,Math.min(76,BR.w*BR.h/14000)));while(BR.ps.length<n)BR.ps.push(brNasce({},true));BR.ps.length=n;BR.n=n;BR.i=brAlvo();
  $('#brasas').classList.add('on');if(!BR.raf){BR.t=performance.now();BR.raf=requestAnimationFrame(brPasso)}}

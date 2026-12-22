@@ -1,13 +1,41 @@
-/* ================= SISTEMA DE REGRAS (D&D ou Cyberpunk RED) =================
-   PF.sis guarda o modo ('dnd' padrão, 'cpr'). Fichas de Cyberpunk têm f.sis==='cpr' e nunca passam pelos cálculos do D&D. */
+/* ================= SISTEMA DE REGRAS (D&D, SW5e ou Cyberpunk RED) =================
+   PF.sis guarda o modo do site: 'dnd' (padrão), 'sw5e' ou 'cpr'. Cada modo tem o seu tema, a sua tela inicial e as suas fichas.
+   - Cyberpunk tem motor próprio: fichas com f.sis==='cpr' nunca passam pelos cálculos do D&D (ehCpr protege).
+   - SW5e usa o motor do D&D (regras de 2014): a ficha tem f.sis==='2014' e f.mundo==='sw5e' (o mundo diz o conteúdo).
+   O "mundo" de uma ficha ou de uma mesa é o modo a que ela pertence: a lista, a mesa e o "continuar com" mostram só o do modo atual. */
+const SISTEMAS={
+  dnd: {nome:'D&D',          motor:'5e',  icone:'⚔', proximo:'sw5e'},
+  sw5e:{nome:'SW5e',         motor:'5e',  icone:'★', proximo:'cpr', temaFixo:true, fonte:'Oxanium:wght@600;800'},
+  cpr: {nome:'Cyberpunk RED',motor:'cpr', icone:'⚡', proximo:'dnd',  temaFixo:true, fonte:'Orbitron:wght@600;800'},
+};
 function ehCpr(f){return!!f&&typeof f==='object'&&f.sis==='cpr'}
-/* sessão de Cyberpunk: o sistema fica no tema da sessão (tema.sis='cpr') */
-function sesCpr(s){return!!(s&&s.tema&&s.tema.sis==='cpr')}
-function modoSis(){return PF&&PF.sis==='cpr'?'cpr':'dnd'}
-function fichasDoModo(L){const c=modoSis()==='cpr';return L.filter(f=>ehCpr(f)===c)}
-function poeModo(m){m=m==='cpr'?'cpr':'dnd';const mudou=modoSis()!==m;PF.sis=m;PFsalva();if(mudou&&m==='dnd'&&typeof dadosCarrega==='function')dadosCarrega();if(mudou&&typeof route==='function'&&view!=='ficha')route()}
+function ehSw(f){return!!f&&typeof f==='object'&&f.mundo==='sw5e'&&!ehCpr(f)}
+/* a que modo pertence uma ficha: 'cpr', 'sw5e' ou 'dnd' */
+function mundoDe(f){
+  if(ehCpr(f))return 'cpr';
+  if(ehSw(f))return 'sw5e';
+  return 'dnd';
+}
+/* o sistema de uma mesa fica no tema dela (tema.sis = 'cpr' ou 'sw5e'; sem nada é D&D) */
+function sesMundo(s){
+  const sis=s&&s.tema&&s.tema.sis;
+  return SISTEMAS[sis]?sis:'dnd';
+}
+function sesCpr(s){return sesMundo(s)==='cpr'}
+function modoSis(){return PF&&SISTEMAS[PF.sis]?PF.sis:'dnd'}
+function fichasDoModo(L){const modo=modoSis();return L.filter(f=>mundoDe(f)===modo)}
+function poeModo(m){
+  if(!SISTEMAS[m])m='dnd';
+  const antes=modoSis(),mudou=antes!==m;
+  PF.sis=m;PFsalva();
+  /* os catálogos pesados de D&D (textos de magias, monstros) ficam de fora no Cyberpunk; ao voltar para um modo do motor 5e eles chegam */
+  if(mudou&&SISTEMAS[m].motor==='5e'&&SISTEMAS[antes].motor!=='5e'&&typeof dadosCarrega==='function')dadosCarrega();
+  if(mudou&&typeof route==='function'&&view!=='ficha')route();
+}
 function PFaplica(){document.documentElement.classList.toggle('dicas',!!PF.dicas);const r=document.documentElement,t=TEXTOS.find(x=>x[0]===PF.texto),e=PF.ef||{};if(t&&PF.texto){fonteVem(t);r.style.setProperty('--fb',t[2])}else r.style.removeProperty('--fb');
- if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();{const cp=modoSis()==='cpr';if(cp)fonteVem(['','','','Orbitron:wght@600;800']);document.querySelectorAll('[data-a=sis][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===modoSis())));const sb=document.getElementById('sisBt');if(sb){sb.textContent=cp?'⚔':'⚡';sb.title=cp?'Voltar para D&D':'Ir para Cyberpunk RED';sb.setAttribute('aria-label',sb.title)}}
+ if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();{const S=SISTEMAS[modoSis()],prox=SISTEMAS[S.proximo];if(S.fonte)fonteVem(['','','',S.fonte]);
+  document.querySelectorAll('[data-a=sis][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===modoSis())));
+  const sb=document.getElementById('sisBt');if(sb){sb.textContent=prox.icone;sb.title='Ir para '+prox.nome;sb.setAttribute('aria-label',sb.title)}}
  try{if(e.brasas!==undefined)localStorage.brasasOff=e.brasas?'0':'1';if(e.fx!==undefined)localStorage.fxOff=e.fx?'0':'1'}catch(x){}
  aplicaTema(view==='ficha'?F():null);contaPinta();if(view==='inicio')brIni()}
 function PFsalva(){PF.updatedAt=Date.now();if(SBuser)PF.dono=SBuser.id;try{localStorage.setItem(PF_K,JSON.stringify(PF))}catch(e){}PFaplica();clearTimeout(pfT);if(SBuser)pfT=setTimeout(PFenvia,700)}
@@ -45,11 +73,11 @@ document.addEventListener('change',async e=>{if(e.target.id==='pf-hex'){PF.tema=
 /* corta no meio e reduz: a foto inteira ocupa uns 10 KB */
 async function imgQuadrada(file,t){const u=await imgComprime(file,900,.9),im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Não foi possível abrir essa imagem.'));i.src=u}),m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=t;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2.6,m,m,0,0,t,t);return c.toDataURL('image/jpeg',.82)}
 /* o tema do site vale em tudo; numa ficha, o que ela tiver de próprio passa na frente */
-function aplicaTema(f){const r=document.documentElement,st=r.style,cp=modoSis()==='cpr',T={...(cp?{}:PF.tema||{}),...Object.fromEntries(Object.entries((f&&f.tema)||{}).filter(x=>x[1]&&!(cp&&['modo','fundo','fonte'].includes(x[0]))))};
+function aplicaTema(f){const r=document.documentElement,st=r.style,cp=!!SISTEMAS[modoSis()].temaFixo,T={...(cp?{}:PF.tema||{}),...Object.fromEntries(Object.entries((f&&f.tema)||{}).filter(x=>x[1]&&!(cp&&['modo','fundo','fonte'].includes(x[0]))))};
  ['--acc','--accInk','--bg','--panel','--panel2','--line','--ff','--gold'].forEach(v=>st.removeProperty(v));r.removeAttribute('data-theme');document.body.style.removeProperty('background-image');
  if(T.modo)r.setAttribute('data-theme',T.modo);temaVars(st,T);
  if(T.fundo==='noite')document.body.style.backgroundImage='radial-gradient(1px 1px at 20% 30%,rgb(255 255 255/.35),transparent),radial-gradient(1px 1px at 70% 80%,rgb(255 255 255/.25),transparent),radial-gradient(1.5px 1.5px at 40% 60%,rgb(255 255 255/.2),transparent)';
- if(cp&&T.cpf&&CP_FUNDOS.some(z=>z[0]===T.cpf))r.dataset.cpf=T.cpf;else delete r.dataset.cpf;
+ if(modoSis()==='cpr'&&T.cpf&&CP_FUNDOS.some(z=>z[0]===T.cpf))r.dataset.cpf=T.cpf;else delete r.dataset.cpf;
  const fo=FONTES.find(x=>x[0]===T.fonte);if(fo&&T.fonte){fonteVem(fo);st.setProperty('--ff','Ic,'+fo[2])}}
 function temaVars(st,T){
  const c=T.cor==='custom'?T.hex:(CORES.find(x=>x[0]===T.cor)||[])[2];

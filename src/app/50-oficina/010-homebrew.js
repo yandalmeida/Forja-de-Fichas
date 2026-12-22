@@ -104,7 +104,7 @@ document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.clo
 document.addEventListener('dragend',e=>{document.querySelectorAll('[data-ofid].arr,.ofalvo').forEach(x=>x.classList.remove('arr','ofalvo'))});
 document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-ofdrop]');if(z&&e.dataTransfer&&[...e.dataTransfer.types].includes('text/x-ofid')){e.preventDefault();document.querySelectorAll('.ofalvo').forEach(x=>x!==z&&x.classList.remove('ofalvo'));z.classList.add('ofalvo')}});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-ofdrop]');if(!z||!e.dataTransfer)return;const id=e.dataTransfer.getData('text/x-ofid');if(!id)return;e.preventDefault();ofMove(id,z.dataset.ofdrop);renderOficina()});
-function renderOficina(){if(modoSis()==='cpr')return cpOficina();
+function renderOficina(){if(modoSis()==='cpr')return cpOficina();if(modoSis()==='sw5e'){$('#v-oficina').innerHTML=swObrasHTML('oficina');return}
  const l=Object.values(HB).filter(h=>h&&!h.deleted&&h.tipo===ofTipo).sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||'')));
  const nova=['Magia','Subclasse','Arma','Armadura','Tabela','Raça/espécie'].includes(TIPOS[ofTipo][0]),cria=`<button class="btn pri" data-a="hbnovo">+ ${nova?'Nova':'Novo'} ${TIPOS[ofTipo][0].toLowerCase()}</button>${ofTipo==='mon'&&Object.keys(srdm()).length?'<button class="btn" data-a="srdcat">📖 Monstros do SRD</button>':''}${ofTipo==='tok'?'<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>':''}`;
  const qt=k=>Object.values(HB).filter(h=>h&&!h.deleted&&h.tipo===k).length,OK_=OF_GRP.map(([g,ks])=>[g,ks.filter(k=>TIPOS[k])]);

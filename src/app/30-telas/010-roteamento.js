@@ -12,7 +12,7 @@ function route(){
  if(h.startsWith('sessao/')){sesCodIn=(h.split('/')[1]||'').toUpperCase();h=SES&&SES.id===sesCodIn?'sessao':'sessoes';if(h==='sessao')sesCodIn=''}
  if(h.startsWith('tomo/'))h='tomo';view=(h==='ficha'&&!(cur&&fichas[cur]&&!fichas[cur].deleted))?'inicio':['inicio','nova','ficha','oficina','tomo','sessoes','sessao','novidades','conta'].includes(h)?h:'inicio';
  /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
- if(view==='sessao'&&SES&&sesCpr(SES)!==(modoSis()==='cpr')){PF.sis=sesCpr(SES)?'cpr':'dnd';PFsalva()}
+ if(view==='sessao'&&SES&&sesMundo(SES)!==modoSis()){PF.sis=sesMundo(SES);PFsalva()}
  ['inicio','nova','ficha','oficina','tomo','sessoes','sessao','novidades','conta'].forEach(v=>$('#v-'+v).hidden=v!==view);document.body.dataset.view=view;
  if(view!=='ficha')aplicaTema(null);
  sesDock();mesaAplica();

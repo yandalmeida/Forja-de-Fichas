@@ -57,7 +57,7 @@ Object.assign(act,{cancelar(){w=null;go('inicio')},exemplo,
  ipuse(b){pwUsa(b.dataset.v)},
  lermais(b,e){if(e)e.stopPropagation();const el=b.previousElementSibling;if(!el)return;const k=el.dataset.ck;clampAbertos.has(k)?clampAbertos.delete(k):clampAbertos.add(k);ajustaClamps()},
  mptp(){if(!SES.souMestre)return;const on=!MP.tpAb;mpFerrFecha('tpAb');MP.tpAb=on;MP.tpA=null;const bx=$('#mpAreaBox');if(bx)bx.innerHTML=on?tpBoxHTML():'';if(!MO.last)moCarrega();tpRender();renderSessaoBar()},
- async rgcria(b){const{n,fi}=CB.rgN||{};if(!n)return;const tema=modoSis()==='cpr'?{sis:'cpr'}:{rg:rgLe()};b.disabled=true;
+ async rgcria(b){const{n,fi}=CB.rgN||{};if(!n)return;const tema=modoSis()==='cpr'?{sis:'cpr'}:modoSis()==='sw5e'?{rg:rgLe(),sis:'sw5e'}:{rg:rgLe()};b.disabled=true;
   let id='',err=null;for(let k=0;k<4;k++){id=sesCodigo();const r=await SB.from('sessoes').insert({id,nome:n,mestre:SBuser.id,tema});err=r&&r.error;if(!err)break;if(!/duplicate|unique/i.test(err.message||''))break}
   closeModal();if(err){sesMsg='Não foi possível criar a sessão. Confira se o SQL de sessões foi rodado no Supabase. Detalhe: '+(err.message||err);renderSessao();return}
   const j=await SB.rpc('entrar_sessao',{p_sessao:id,p_nick:sesNick(),p_ficha:fi});if(j.error){sesMsg='Detalhe: '+j.error.message;renderSessao();return}

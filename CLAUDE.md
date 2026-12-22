@@ -9,7 +9,8 @@ arquivos separados, para que **duas contas trabalhando ao mesmo tempo não edite
 
 ## O que é
 
-Site em português (Brasil) para jogar D&D 5e (regras de 2014 e de 2024) e, desde a versão 2026.12.21-k, **Cyberpunk RED**.
+Site em português (Brasil) para jogar D&D 5e (regras de 2014 e de 2024), **Cyberpunk RED** (desde a versão 2026.12.21-k) e,
+em construção, **SW5e** (Star Wars sobre o 5e).
 Nome na interface: "A Forja". Na tela inicial a pessoa escolhe o sistema (D&D ou Cyberpunk RED) e o site inteiro muda.
 - **Fichas**: classes, subclasses, espécies, talentos, magias e itens das duas edições (PHB, Xanathar, Tasha,
   Mordenkainen, Costa da Espada, conteúdo de Warcraft e outros), subir/descer de nível, classes em paralelo
@@ -30,7 +31,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   - `src/catalogos/<nome>.js`: um arquivo por catálogo (tracos, regras, magias, phb14, livros*, xge, tce, almanaque, cpr...).
   - `src/app/<NN-pasta>/<NNN-assunto>.js`: o aplicativo. **Cada pasta é um `<script>` próprio** (na versão publicada, um arquivo
     próprio que o navegador guarda: uma versão nova só faz baixar de novo as pastas que mudaram). Pastas, em ordem: 10-nucleo,
-    20-mesa, 30-telas, 40-ficha, 50-oficina, 60-acoes, 70-tomo, 80-importar, 90-cyberpunk. As constantes de topo valem em todas
+    20-mesa, 30-telas, 40-ficha, 50-oficina, 60-acoes, 70-tomo, 80-importar, 90-cyberpunk, 95-sw5e. As constantes de topo valem em todas
     as pastas seguintes, como se fosse um arquivo só.
   - **Ordem de carregamento:** uma função só existe depois que o script da pasta dela rodou. Código que roda ao carregar
     (fora de funções) não pode chamar função de pasta posterior: use `aoIniciar(fn)` (`10-nucleo/001-inicio.js`, roda depois
@@ -79,6 +80,18 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - Fontes: https://cyberpunkred.wikidot.com (perícias, papéis, armas, armaduras), livro básico traduzido no Drive (pasta
   "Cyberpunk", PDF de 27 MB: o conector só lê até a página ~79 e não baixa arquivos acima de 10 MB) e o kit
   "Edgerunners Mission Kit" (lesões críticas, limiares de ferimento). Termos da ficha preenchível em português.
+
+## SW5e (terceiro modo, motor do D&D)
+
+- Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`; estado: `docs/frentes/sw5e.md`.
+- `SISTEMAS` (`10-nucleo/070-sistema-regras.js`) lista os modos (`dnd`, `sw5e`, `cpr`) com motor, ícone, próximo e fonte.
+  `modoSis()` devolve um dos três. Ficha de SW5e: `f.sis='2014'` + `f.mundo='sw5e'` (passa pelos cálculos do D&D).
+  `mundoDe(f)` e `sesMundo(s)` dizem a que modo pertence uma ficha ou mesa (`tema.sis='sw5e'`); a lista, a mesa e o
+  "continuar com" comparam com `modoSis()`. `modoSis()==='cpr'` continua sendo o teste do motor do Cyberpunk.
+- **Cada modo novo precisa da sua tela temática** no padrão das que existem: selo, título e texto próprios, um dado-símbolo
+  animado que reage ao 20 e ao 1, paleta e fonte em `:root[data-sis=...]`, fundo animado (liga com o botão de efeitos e
+  respeita "menos movimento") e crédito no rodapé. Classes `.so-<modo>` mostram um elemento só naquele modo.
+- Tema e tela inicial: `src/estilo/35-sw5e.css` e `src/app/95-sw5e/`. Teste: `testes/sw5e.py`.
 
 ## Preferências do dono (como ele gosta de trabalhar)
 

@@ -22,6 +22,7 @@ app/                 o aplicativo, em ordem
   70-tomo/           Tomo das Brasas
   80-importar/       importar ficha: só a escolha do arquivo; o leitor de PDF está em mod/importar/
   90-cyberpunk/      tudo do modo Cyberpunk RED
+  95-sw5e/           modo SW5e: tela inicial (céu, d20 holográfico), telas em construção; depois classes, poderes...
 mod/                 módulos de verdade (import/export), baixados só quando o código pede
   importar/          leitor de PDF de D&D (também usado pelo de Cyberpunk)
 ```
