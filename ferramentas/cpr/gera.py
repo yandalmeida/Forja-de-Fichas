@@ -168,10 +168,11 @@ exec(open(os.path.join(AQ,'pacotes.py'),encoding='utf8').read())
 exec(open(os.path.join(AQ,'cemk.py'),encoding='utf8').read())
 exec(open(os.path.join(AQ,'mercado.py'),encoding='utf8').read())
 exec(open(os.path.join(AQ,'net.py'),encoding='utf8').read())
+exec(open(os.path.join(AQ,'veiculos.py'),encoding='utf8').read())
 ARMAS+=[a for a in ARMAS_EX if a[0] not in {x[0] for x in ARMAS}]
 REGRAS={'pvBase':10,'pvMult':5,'habIni':4,'ptsAtr':62,'atrMin':2,'atrMax':8,'perMax':6,'ebPacote':2550,'ebModa':800,'ebExtra':500,'gfPen':-2,'mortalPen':-4,'mortalMov':-6}
 CPR={'AT':AT,'G':G,'PER':PER,'PAPEIS':{k:{'n':v[0],'hab':v[1],'habTx':v[2],'tx':v[3]} for k,v in PAPEIS.items()},'MODELOS':MOD,'ARMAS':ARMAS,'ARMAD':ARMAD,
-     'CRIT':CRIT,'CYBER':CYBER,'PACOTES':PACOTES,'FONTES':FONTES,'SRC':SRC,'ITENS0':ITENS0,'ITENS':list(ITENS0),'QUICKHACKS':QUICKHACKS,'QH_REGRA':QH_REGRA,'HUM_PERDA':HUM_PERDA,'HUM_GANHO':HUM_GANHO,'HUM_REGRA':HUM_REGRA,'REL_CEMK':REL_CEMK,'FLUXO':FLUXO,'REL':REL,'PAPFLUXO':PAPFLUXO,'REGRAS':REGRAS,'MERCADO':MERCADO,'MERCADO_CAT':MERCADO_CAT,'PROGS':PROGS,'HW':HW,'DEMONIOS':DEMONIOS}
+     'CRIT':CRIT,'CYBER':CYBER,'PACOTES':PACOTES,'FONTES':FONTES,'SRC':SRC,'ITENS0':ITENS0,'ITENS':list(ITENS0),'QUICKHACKS':QUICKHACKS,'QH_REGRA':QH_REGRA,'HUM_PERDA':HUM_PERDA,'HUM_GANHO':HUM_GANHO,'HUM_REGRA':HUM_REGRA,'REL_CEMK':REL_CEMK,'FLUXO':FLUXO,'REL':REL,'PAPFLUXO':PAPFLUXO,'REGRAS':REGRAS,'MERCADO':MERCADO,'MERCADO_CAT':MERCADO_CAT,'PROGS':PROGS,'HW':HW,'DEMONIOS':DEMONIOS,'VEICULOS':VEICULOS,'MANOBRAS':MANOBRAS}
 js='/* cpr.js */\n/* Forja de Fichas — catálogo do Cyberpunk RED. Gerado por cpr/gera.py; resumos próprios. Fontes: cyberpunkred.wikidot.com,\n   livro básico traduzido (modelos de atributos, Fluxovida, habilidades de papel) e kit Edgerunners (lesões críticas). */\nwindow.CPR='+json.dumps(CPR,ensure_ascii=False,separators=(',',':'))+';\n'
 # grava o catálogo em src/catalogos/cpr.js (o montador põe no <script> da página)
 open(os.path.join(AQ,'..','..','src','catalogos','cpr.js'),'w',encoding='utf8').write(js)

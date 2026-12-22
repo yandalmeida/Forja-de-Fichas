@@ -1,6 +1,6 @@
 # Frente: Cyberpunk RED (ficha, criação, Oficina, importar, mesa e combate)
 
-Em andamento: conta 2 (branch claude/cpr-net), 21/12/2026 22:00
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
 roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
@@ -93,4 +93,8 @@ apaga quem digita). Netrunner: conectar, descer (senha bloqueia), Backdoor/Eye-D
 Black ICE (`netDesce`, `iceAcerta`: dano no cérebro direto nos PV via `danoAplica`, Armor tira 4), atacar ICE com Sword/Banhammer/Zap (`netContraIce`), turno do ICE
 (`netIceAtaca`). Mestre: nome, dificuldade, rolar andares, editar cada andar (tipo, DV ou ICE, nota), ver quem está em que andar.
 **Falta do netrunning:** ramos da arquitetura, demônios e defesas (nós de controle ligados a torretas/drones no mapa), vírus, netrunner inimigo (PNJ).
-**Próximo:** veículos.
+**Veículos** (21/12): `ferramentas/cpr/veiculos.py` → `CPR.VEICULOS` [k,nome,tipo,PDE,assentos,MOV,vel.,eb,desc] e `CPR.MANOBRAS`; `src/app/90-cyberpunk/060-veiculos.js`
+(estilo novo): `f.cp.veic=[{k,n,pde,max,nt}]`, cartão na aba Equipamento (`cpVeicHTML`: PDE, manobra REF + Dirigir/Pilotar contra DV, controle DV 10 se REF + perícia ≤ 9),
+Mercado Noturno (categoria Veículos), token de veículo no Novo token (`cpVeicModalHTML`: `dados.veic`, `cob:{m:'aco'}`, hp/max = PDE: serve de cobertura, não esquiva),
+ponto fraco = tiro mirado dobra o dano (`cpCobDano`), batida 6d6 em todos e lesão crítica (`cpVeicBater`, botão no ataque de um veículo do mestre).
+**Falta:** perseguições, motorista com o MOV do veículo na mesa, melhorias do Nômade (garagem por nível); no netrunning, ramos, demônios e defesas.

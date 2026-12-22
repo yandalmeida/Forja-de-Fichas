@@ -3,8 +3,8 @@
    na compra), granadas (CP_GRAN → f.cp.gran), CPR.MERCADO (equipamento, munição, acessórios, moda, drogas, serviços, moradia → texto do equipamento)
    e CPR.ITENS (kit e Oficina). Cesta: CMK.cesta=[{id,n,pr,q,loc}] (loc só em armadura). */
 const CMK={cat:'armas',q:'',cesta:[],pagar:true,ab:false};
-const CMK_IC={net:'⚡',armas:'⚔',armad:'🛡',cyber:'⚡',gran:'💥',equip:'🎒',mun:'🔫',aces:'🔧',moda:'✨',droga:'✦',serv:'🔧',vida:'🚪',itens:'🎒'};
-const cmkCats=()=>[['armas','Armas'],['armad','Armaduras'],['cyber','Cyberware'],['net','Programas e hardware'],['gran','Granadas'],...((window.CPR&&CPR.MERCADO_CAT)||[]),['itens','Outros itens']];
+const CMK_IC={veic:'⚙',net:'⚡',armas:'⚔',armad:'🛡',cyber:'⚡',gran:'💥',equip:'🎒',mun:'🔫',aces:'🔧',moda:'✨',droga:'✦',serv:'🔧',vida:'🚪',itens:'🎒'};
+const cmkCats=()=>[['armas','Armas'],['armad','Armaduras'],['cyber','Cyberware'],['net','Programas e hardware'],['veic','Veículos'],['gran','Granadas'],...((window.CPR&&CPR.MERCADO_CAT)||[]),['itens','Outros itens']];
 function cmkItens(f){const C=window.CPR,fo=f.cp.fontes,ok=k=>cpFok(fo,k),L=[];
  C.ARMAS.filter(a=>ok(a[0])).forEach(a=>L.push({id:'a:'+a[0],cat:'armas',n:a[1],r:[a[2],a[3]?'pente '+a[3]:'','CDT '+a[4],a[9]].filter(Boolean).join(' · '),pr:+a[7]||0}));
  C.ARMAD.filter(a=>ok(a[0])).forEach(a=>L.push({id:'d:'+a[0],cat:'armad',n:a[1],r:'PB '+a[2]+(a[3]?' · '+a[3]+' em REF, DES e MOV':''),pr:+a[4]||0}));
@@ -12,6 +12,7 @@ function cmkItens(f){const C=window.CPR,fo=f.cp.fontes,ok=k=>cpFok(fo,k),L=[];
  /* netrunning: programas e hardware vão para o cyberdeck */
  (C.PROGS||[]).forEach(p=>L.push({id:'p:'+p[0],cat:'net',n:p[1],r:p[6]+(p[2].startsWith('bice')?' Black ICE: ocupa 2 espaços.':''),pr:p[7]}));
  (C.HW||[]).forEach(h=>L.push({id:'h:'+h[0],cat:'net',n:h[1]+' (hardware)',r:h[4],pr:h[3]}));
+ (C.VEICULOS||[]).forEach(v=>L.push({id:'v:'+v[0],cat:'veic',n:v[1],r:v[8]+' '+v[3]+' PDE · MOV '+v[5]+' · '+v[4]+' lugares · '+v[6],pr:v[7]}));
  CP_GRAN.forEach(g=>L.push({id:'g:'+g[0],cat:'gran',n:'Granada '+g[1].toLowerCase(),r:(g[2]?g[2]+' · ':'')+g[3],pr:g[4]}));
  (C.MERCADO||[]).forEach(m=>L.push({id:'m:'+m[0],cat:m[3],n:m[1],r:m[4],pr:m[2]}));
  (C.ITENS||[]).filter(i=>ok(i[0])).forEach(i=>L.push({id:'i:'+i[0],cat:'itens',n:i[1],r:i[3]||'',pr:+i[2]||0}));
@@ -59,6 +60,7 @@ Object.assign(act,{
     else if(t==='c'){const c=C.CYBER.find(y=>y[0]===k);if(!c)continue;const h=cmkHum(c),it=cpCyberItem(c);it.hum=h.v;it.nt=(c[7]||'')+(h.tx?' Comprado no Mercado Noturno: perdeu '+h.tx+' de Humanidade.':'');x.cyber.push(it);if(h.tx)nota.push(c[1]+': −'+h.v+' de Humanidade ('+h.tx+').')}
     else if(t==='g'){x.gran[k]=Math.min(99,(+x.gran[k]||0)+1)}
     else if(t==='p'){const p=(C.PROGS||[]).find(y=>y[0]===k);if(p)x.deck.progs.push({k,rez:p[5],on:false})}
+    else if(t==='v'){const v=(C.VEICULOS||[]).find(y=>y[0]===k);if(v)x.veic.push({k,n:v[1],pde:v[3],max:v[3],nt:''})}
     else if(t==='h'){if((C.HW||[]).some(y=>y[0]===k))x.deck.hw.push(k)}
     else if(t==='m'&&/^deck_/.test(k)&&!x.deck.q)x.deck.q={deck_ruim:'ruim',deck_padrao:'padrao',deck_exc:'exc'}[k]}
    if(t==='m'||t==='i')linhas.push(l.n.replace(/ ✦$/,'')+(l.q>1?' ×'+l.q:''))}

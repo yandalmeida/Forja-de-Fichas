@@ -2,7 +2,7 @@
    Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js).
    f.cp: {at:{int..emp}, papel, hab, per:{chave:nível}, perE:[{k,d,nv}] (idioma, especialista local e afins),
           armas:[{n,k,dano,mun,cap,cdt,per,nt}], armad:{cabeca:{k,n,pb,pbAt},corpo:{...}}, cyber:[{n,parte,hum,custo,nt}],
-          crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRAN), deck:{q,progs:[{k,rez,on}],hw:[k]} (cyberdeck, mod/net), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
+          crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRAN), deck:{q,progs:[{k,rez,on}],hw:[k]} (cyberdeck, mod/net), veic:[{k,n,pde,max,nt}] (veículos), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
           med:{cir,farm,crio,drogas:[]} (Medtech), papelNt, fontes:['core','cemk'?], lista:[{n,t,nt}] (equipe, veículos, contatos…), pmLog:[{d,v,m}], apar:{apelido,jogador,idade,altura,peso,olhos,cabelo,pele,desc}, equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
 const CP_AT=['int','ref','des','tec','cool','fvo','sor','mov','tco','emp'];
 const CP_MULTI=new Set(['idioma','esp_local','ciencia','artes_marciais','instrumento']);
@@ -31,6 +31,7 @@ function cpNorm(f){seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp
  c.deck=cpO(c.deck);c.deck.q=['ruim','padrao','exc'].includes(c.deck.q)?c.deck.q:'';
  c.deck.progs=cpA(c.deck.progs).slice(0,20).map(p=>({k:cpS(p.k),rez:cpN(p.rez,0,99),on:!!p.on}));
  c.deck.hw=(Array.isArray(c.deck.hw)?c.deck.hw:[]).filter(k=>typeof k==='string').slice(0,12);
+ c.veic=cpA(c.veic).slice(0,20).map(v=>({k:cpS(v.k),n:cpS(v.n),pde:cpN(v.pde,0,999),max:cpN(v.max,1,999,50),nt:cpS(v.nt)}));
  c.gran=cpO(c.gran);for(const k of Object.keys(c.gran)){if(!/^[a-z]{2,6}$/.test(k))delete c.gran[k];else c.gran[k]=cpN(c.gran[k],0,99)}
  ['vicios','vida','casa'].forEach(k=>c[k]=cpS(c[k]));['notas','equip'].forEach(k=>c[k]=c[k]==null?'':String(c[k]).slice(0,4000));c.eb=cpN(c.eb,-9999999,99999999);c.rep=cpN(c.rep,0,10);c.pm=cpN(c.pm,0,99999);
  c.humOutro=cpN(c.humOutro,-999,999);c.sorUsada=cpN(c.sorUsada,0,20);c.morteN=cpN(c.morteN,0,30);c.morto=!!c.morto;c.morteVez=String(c.morteVez||'').slice(0,80);c.fluxo=cpO(c.fluxo);for(const k in c.fluxo)c.fluxo[k]=cpS(c.fluxo[k]);
@@ -139,6 +140,7 @@ function cpAbaHTML(f,c,H){const x=f.cp,C=window.CPR;if(!CP_ABAS.some(a=>a[0]===c
  if(cpTab==='papel')return cpPapelHTML(f,c);
  if(cpTab==='equip')return`${RO?'':`<div class="row cpmk0">${cpBtn('cmkAbre','💰 Mercado Noturno','','btn pri')}<span class="mute">Armas, armaduras, cyberware, granadas, equipamento e serviços com os preços do livro.</span></div>`}<h2 class="cph">Armas</h2>${H.armas?`<div class="cparmas">${H.armas}</div>`:'<p class="mute">Nenhuma arma.</p>'}${sel('cpArmaSel','Arma do catálogo',`<option value="">Arma do catálogo…</option>${C.ARMAS.filter(a=>cpFok(x.fontes,a[0])).map(a=>`<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`).join('')}`,cpBtn('cpAdd','+ Arma','data-t="arma"'))}
  <h2 class="cph">Armadura</h2><div class="grid cp2">${H.armad}</div>
+ ${cpVeicHTML(f)}
  <div class="cpduas"><div><h2 class="cph">Equipamento e roupas</h2>${(C.ITENS||[]).some(i=>cpFok(x.fontes,i[0]))&&!RO?sel('cpItemSel','Item',`<option value="">Item do catálogo…</option>${C.ITENS.filter(i=>cpFok(x.fontes,i[0])).map(i=>`<option value="${i[0]}">${esc(i[1])} · ${i[2]} eb</option>`).join('')}`,cpBtn('cpAdd','+ Item','data-t="item"')):''}<textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:180px"${RO?' disabled':''}>${esc(x.equip)}</textarea></div>
  <div><h2 class="cph">Recursos</h2><div class="card cpbox cprec"><label>Dinheiro (eb) ${cpIn('eb',x.eb,{n:1,lab:'Dinheiro'})}</label><label>Reputação ${cpIn('rep',x.rep,{n:1,lab:'Reputação'})}</label><label>Estilo de vida ${cpIn('vida',x.vida,{lab:'Estilo de vida'})}</label><label>Moradia ${cpIn('casa',x.casa,{lab:'Moradia'})}</label></div></div></div>`;
  if(cpTab==='cyber'){const tot=x.cyber.reduce((s,y)=>s+(+y.hum||0),0);return`<div class="cpchips" style="margin-top:4px"><span class="chip">Humanidade <b>${c.hum}</b> / ${x.at.emp*10}</span><span class="chip">EMP atual <b>${c.emp}</b> (base ${x.at.emp})</span><span class="chip">Perdida com cyberware <b>${tot}</b></span></div>
