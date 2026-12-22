@@ -2654,5 +2654,13 @@ Object.assign(act, {
     const f = F();
     closeModal();
     if (f) companheiroCria(f, b.dataset.v);
+  },
+  /* Passo Distante e Galhos da Árvore (190-subclasses-mesa) */
+  passodistante() {
+    passoDistante();
+  },
+  galhos() {
+    const f = F();
+    if (f) galhosDaArvore(f);
   }
 });

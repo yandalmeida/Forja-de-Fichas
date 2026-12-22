@@ -147,3 +147,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk: Ação Carnal no painel do turno, revisão dos inimigos | 71,1% | 84,0% | 19,1% | 58/61 | 60/60 |
 | 22/12/2026 | D&D: loja completa e mais subclasses na mesa | 71,1% | 84,1% | 19,0% | 58/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: ataque do combate em módulo, revisão de sessão completa | 71,5% | 84,5% | 19,9% | 58/61 | 60/60 |
+| 22/12/2026 | D&D: Galhos da Árvore, Passo Distante, Aljava Veloz | 71,5% | 84,5% | 19,8% | 58/61 | 60/60 |

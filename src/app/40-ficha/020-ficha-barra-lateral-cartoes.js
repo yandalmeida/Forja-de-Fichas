@@ -194,7 +194,7 @@ function renderFicha() {
     (`</div></section>
  ${pendSub.length ? `<div class="info" style="margin-bottom:12px;border-left:4px solid var(--gold)">${esc(pendSub.map(x => CL[x.c].n).join(' e '))} já ${pendSub.length > 1 ? 'podem' : 'pode'} ter` + ` subclasse. <button class="btn sm" data-a="escsub" data-v="${f.classes.indexOf(pendSub[0])}">Escolher subclasse</button>` + `</div>` : ''}
 ` +
-      ` ${f.conc ? `<div class="info row" style="margin-bottom:12px;border-left:4px solid var(--sup);justify-content:space-between">` + `<span>Concentrando em <b>${esc(f.conc)}</b></span><span class="row"><button class="btn sm" data-a="rconc">Teste de concentração</button>` + `<button class="btn sm ghost" data-a="endconc">Encerrar</button></span></div>` : ''}
+      ` ${f.conc ? `<div class="info row" style="margin-bottom:12px;border-left:4px solid var(--sup);justify-content:space-between">` + `<span>Concentrando em <b>${esc(f.conc)}</b></span><span class="row">${botaoDaMagiaAtivaHTML(f)}<button class="btn sm" data-a="rconc">Teste de concentração</button>` + `<button class="btn sm ghost" data-a="endconc">Encerrar</button></span></div>` : ''}
 ` +
       ` <div class="stats t-${tab}">
  <div class="stat">`) +

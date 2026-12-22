@@ -130,6 +130,11 @@ with sync_playwright() as p:
     # Orientação
     ok('Orientação: +1d4 nos testes enquanto durar', E("JSON.stringify(EF_MAG['orientação'])") == '{"cond":[],"quando":"sempre","eu":1,"dk":"1d4"}')
 
+    # Galhos da Árvore (6º), Passo Distante, Aljava Veloz
+    ok('Galhos da Árvore só a partir do 6º', E("(()=>{const f={...fichas.arvore,dmgX:{furia:true}};const b5=botoesDeSubclasseHTML(f,{id:'furia'},2).includes('galhos');const b6=botoesDeSubclasseHTML({...f,classes:[{c:'barbaro',n:6,sk:'arvore'}]},{id:'furia'},2).includes('galhos');return !b5&&b6})()"))
+    ok('Passo Distante: botão de teletransportar enquanto concentra', E("botaoDaMagiaAtivaHTML({conc:'Passo Distante'}).includes('passodistante')&&botaoDaMagiaAtivaHTML({conc:'Bênção'})===''"))
+    ok('Aljava Veloz: ação bônus com 2 ataques de arco', E("atkInfo({...fichas.arvore,conc:'Aljava Veloz',armas:[{nome:'Arco Longo'}]}).bo.some(x=>x.n==='Aljava Veloz'&&x.q===2)"))
+    ok('sem arco, nada de Aljava Veloz', E("!atkInfo({...fichas.arvore,id:'arvore2',conc:'Aljava Veloz',armas:[{nome:'Machado Grande'}]}).bo.some(x=>x.n==='Aljava Veloz')"))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

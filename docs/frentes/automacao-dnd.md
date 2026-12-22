@@ -60,5 +60,8 @@ Técnica da Mão Aberta (`maoab` em `ecoClasseHTML`/`ecoClasse` + `act.maoab`; E
 concentração de `concTeste`, 20-mesa/130); Rajada de Cura e Dano (botão Mão da Cura na linha `sb_raj`, sem Foco); Orientação (`EF_MAG['orientação']`
 com `dk:'1d4'`, novo campo de efeito lido por `vanTeste` nos testes); Escuridão, Muralha de Força e Muralha de Pedra como zonas (`ZON`; a Escuridão
 já entra na regra de visão por `NEV_RX`).
-**Fila:** Galhos da Árvore (reação de puxar), comandos do companheiro (ação bônus) e Fúria Bestial, Animar Objetos, Passo Distante e Aljava Veloz
-(ação bônus repetida), Círculo de Poder.
+**2026.12.24-z ✅:** Galhos da Árvore (bárbaro da Árvore do Mundo 6º, botão em fúria → `galhosDaArvore`: reação, alvo marcado a até 9 m, FOR
+CD 8+FOR+prof, quem falha fica com `vel0` até o fim do turno; o puxão é à mão); Passo Distante (`botaoDaMagiaAtivaHTML` na faixa "Concentrando em",
+`passoDistante` gasta a ação bônus e avisa); Aljava Veloz (`atkInfo` ganha o ataque bônus de 2 com arco/besta enquanto concentra; a chave do
+cache `ATQI` agora inclui `f.conc`).
+**Fila:** comandos do companheiro (ação bônus) e Fúria Bestial, Animar Objetos, Círculo de Poder.

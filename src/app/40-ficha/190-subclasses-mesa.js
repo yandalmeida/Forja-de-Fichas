@@ -97,8 +97,10 @@ function botoesDeSubclasseHTML(f, r, resta) {
       ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[f.estrela].n)}${nvCl(f, 'druida') >= 10 ? ' · trocar' : ''}</button>` +
         `<button class="btn sm" data-a="estreladesliga">Sair da forma</button>`
       : `<button class="btn sm" data-a="estrela"${des}>Forma Estrelada</button>`;
-  if (r.id === 'furia' && (f.dmgX || {}).furia && nvCl(f, 'barbaro') >= 3 && f.sis !== '2014' && skDe(f, 'barbaro') === 'arvore')
+  if (r.id === 'furia' && (f.dmgX || {}).furia && nvCl(f, 'barbaro') >= 3 && f.sis !== '2014' && skDe(f, 'barbaro') === 'arvore') {
     h += `<button class="btn sm" data-a="forcavital" title="Começo do turno: alguém a até 3 m ganha PV temporários">Força Vital</button>`;
+    if (nvCl(f, 'barbaro') >= 6) h += `<button class="btn sm" data-a="galhos" title="Reação: puxa quem começou o turno a até 9 m">Galhos da Árvore</button>`;
+  }
   if (r.id === 'marca' && f.sis !== '2014' && nvCl(f, 'patrulheiro') >= 3 && skDe(f, 'patrulheiro') === 'feras')
     h += `<button class="btn sm" data-a="companheiro" title="Põe a sua fera no mapa">Companheiro</button>`;
   if (RESERVAS_DE_CURA[r.id]) h += `<button class="btn sm" data-a="dadoscura" data-r="${r.id}"${des}>Curar</button>`;
@@ -232,4 +234,48 @@ function forcaVital(f) {
     v = Math.max(0, r.total);
   if (alvo) danoAplica(alvo.id, v, 'temp', 'Força Vital', true, true);
   show({ label: '🌿 Força Vital' + (alvo ? ' · ' + mpInfo(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
+}
+
+/* ---------- magias com ação bônus repetida enquanto durarem ----------
+   Passo Distante: a cada turno, ação bônus para se teletransportar de novo até 18 m (o token se move à mão).
+   Aljava Veloz: entra como ataque bônus de 2 ataques em atkInfo (20-mesa/050). */
+function botaoDaMagiaAtivaHTML(f) {
+  if (RO || !/^passo distante$/i.test(f.conc || '')) return '';
+  return `<button class="btn sm" data-a="passodistante" title="Ação bônus: teletransporte de até 18 m">Teletransportar de novo</button>`;
+}
+function passoDistante() {
+  const tk = SES ? tokDaFicha() : null;
+  const aviso = () => sesAvisoTxt('🌀 Passo Distante: teletransporte-se até 18 m para um espaço desocupado que você vê (arraste o seu token).');
+  if (!tk) return aviso();
+  ecoPede('bo', g => {
+    ecoGasta(g, tk);
+    aviso();
+  });
+}
+
+/* ---------- Galhos da Árvore (bárbaro da Árvore do Mundo de 2024, 6º) ----------
+   Reação em fúria, quando alguém que você vê começa o turno a até 9 m: FOR (CD 8 + FOR + proficiência) ou é puxado para perto de você
+   (o token se move à mão) e fica com deslocamento 0 até o fim do turno dele. */
+function galhosDaArvore(f) {
+  const tk = SES ? tokDaFicha() : null;
+  if (!tk) return sesAvisoTxt('Use na mesa, com o seu token no mapa.');
+  const marcados = [...MP.alvos].map(i => MP.toks.get(i)).filter(t => t && t.id !== tk.id);
+  if (marcados.length !== 1) return sesAvisoTxt('Marque a criatura que começou o turno a até 9 m.');
+  const alvo = marcados[0];
+  if (tokMetros(tk, alvo) > 9.01) return sesAvisoTxt('Galhos da Árvore: a criatura precisa estar a até 9 m.');
+  const c = calc(f),
+    cd = 8 + c.m.for + c.pb;
+  ecoPede('re', g => {
+    ecoGasta(g, tk);
+    svPedir({
+      alvos: [alvo.id],
+      at: 'for',
+      cd,
+      nome: 'Galhos da Árvore',
+      src: tk.id,
+      cond: [],
+      ef: { src: tk.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo' }
+    });
+    sesAvisoTxt('🌳 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, puxe o token dele para até 1,5 m de você; o deslocamento dele vira 0 neste turno.');
+  });
 }

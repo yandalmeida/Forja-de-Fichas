@@ -77,7 +77,7 @@ function contaAtq(n, t, lv) {
 }
 const ATQI = {};
 function atkInfo(f) {
-  const k = f.id + '|' + (f.updatedAt || 0) + '|' + (f.nAtk || '') + '|' + (f.armas || []).length;
+  const k = f.id + '|' + (f.updatedAt || 0) + '|' + (f.nAtk || '') + '|' + (f.armas || []).length + '|' + (f.conc || ''); // a concentração muda os ataques bônus (Aljava Veloz)
   if (ATQI[f.id] && ATQI[f.id].k === k) return ATQI[f.id].v;
   const v14 = f.sis === '2014',
     lvT = nvF(f),
@@ -137,6 +137,9 @@ function atkInfo(f) {
       de = [de, 'Talho'].filter(Boolean).join(' + ');
     } else bo.unshift({ n: 'Segunda arma leve', q: 1 });
   }
+  // Aljava Veloz: enquanto concentra nela, a ação bônus faz dois ataques com arco ou besta
+  if (/^aljava veloz$/i.test(f.conc || '') && (f.armas || []).some(w => /arco|besta/i.test(baseArma(w) || w.nome || '')))
+    bo.unshift({ n: 'Aljava Veloz', q: 2 });
   const mg = (f.classes || []).find(x => x.c === 'monge');
   if (mg) {
     bo.unshift({ n: 'Artes Marciais', q: 1 });
