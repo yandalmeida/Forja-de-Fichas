@@ -94,6 +94,11 @@ poderes de Força/Tecnologia pagos com pontos.
   "Dados de Superioridade (dX)" em `swRecursosDeCombate` (entra em allRes). `ESC.qtdDe` aceita `qtd` função; `escGrupos` aceita `max`
   função. O Tomo do D&D pula `g.sw`. Holocron ganhou a seção Combate (ids `m_`/`f_`/`e_`/`x_`).
   Falta: filtro por tipo na lista de manobras, efeitos automáticos (só texto), Iniciado nas Formas com mais de uma forma.
+- **Tema do Holocron ✅ (2026.12.24-k):** capa com o holocron (cubo 3D de luz girando, anel em órbita, feixe e projetor: `CUBO`
+  em `src/mod/holocron/`), arquivos como cristais de memória (cantos de mira, varredura, contagem "N registros", entrada em cascata
+  por `--i`), mesa holográfica em perspectiva no fundo (`.hc::before`), linhas de registro com barra de luz e verbetes que se
+  materializam. Variáveis `--holo`/`--holoA` em `.hc`; poderes do lado sombrio (`ladoDe`) trocam para vermelho (`data-lado=sombra`).
+  "Menos movimento" e prefers-reduced-motion desligam as animações. CSS em `35-sw5e.css`.
 - **Depois:** E4 mesa (inimigos como tokens, combate com poderes), links entre verbetes do Holocron, conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla

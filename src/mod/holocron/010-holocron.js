@@ -196,16 +196,24 @@ const topo = (titulo, volta) =>
   `<header class="hc-topo"><div><p class="hc-selo">Holocron</p><h1>${titulo}</h1></div>${volta ? `<a class="btn" href="${volta}">← Voltar</a>` : '<a class="btn" href="#inicio">← Início</a>'}</header>`;
 const caixaBusca = () =>
   `<input id="hcq" class="hc-busca" type="search" placeholder="Procurar no Holocron (ex.: wookiee, sabre, empurrão da Força)" value="${esc(busca.q)}" autocomplete="off" aria-label="Procurar no Holocron">`;
-const linha = v => `<a class="hc-item" href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}</small></a>`;
+const linha = v => `<a class="hc-item"${ladoDe(v) ? ` data-lado="${ladoDe(v)}"` : ''} href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}</small></a>`;
 
+/* capa: o holocron (um cubo de luz que gira sobre o projetor) e os arquivos como cristais de memória.
+   O cubo é só enfeite (aria-hidden); com "menos movimento" ele para (35-sw5e.css). */
+const CUBO = `<div class="hc-holo" aria-hidden="true"><div class="hc-feixe"></div><div class="hc-cubo">${'<i></i>'.repeat(6)}</div><div class="hc-projetor"></div></div>`;
 function capaHTML() {
   const L = indice();
   const conta = sec => L.filter(v => v.sec === sec).length;
+  const cristal = ([k, n, ic, d], i) =>
+    `<a class="hc-secao" href="#tomo/${k}" style="--i:${i}"><span class="hc-ic" aria-hidden="true">${ic}</span><b>${n}</b><small>${d}</small>` +
+    `<i>${conta(k)} registros</i></a>`;
   return (
-    topo('Saber da galáxia') +
+    `<header class="hc-capa"><div class="hc-capa-txt"><p class="hc-selo">Holocron</p><h1>Saber da galáxia</h1>` +
+    `<p class="hc-leitura">${L.length} registros em ${SECOES.length} arquivos de memória</p></div>${CUBO}` +
+    `<a class="btn hc-volta" href="#inicio">← Início</a></header>` +
     caixaBusca() +
     `<div id="hcres">${busca.q ? resultadosHTML() : ''}</div>` +
-    `<div class="hc-secoes">${SECOES.map(([k, n, ic, d]) => `<a class="hc-secao" href="#tomo/${k}"><span aria-hidden="true">${ic}</span><b>${n}</b><small>${d}</small><i>${conta(k)}</i></a>`).join('')}</div>`
+    `<div class="hc-secoes">${SECOES.map(cristal).join('')}</div>`
   );
 }
 function resultadosHTML() {
@@ -234,11 +242,18 @@ function listaHTML(sec) {
   } else L.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
   return topo(nome, '#tomo') + filtros + `<p class="mute">${L.length} verbetes</p><div class="hc-lista">${L.map(linha).join('')}</div>`;
 }
+/* lado da Força de um verbete: os poderes do lado sombrio projetam em vermelho, como um holocron Sith */
+const ladoDe = v => (v.poder && v.poder.esc === 'Sombra' ? 'sombra' : v.poder && v.poder.esc === 'Luz' ? 'luz' : '');
 function verbeteHTML(sec, id) {
   const v = indice().find(x => x.sec === sec && x.id === id);
   if (!v) return semVerbete();
   const [, nomeSecao] = SECOES.find(s => s[0] === sec);
-  return topo(esc(v.n), '#tomo/' + sec) + `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}</p><article class="hc-verbete">${v.corpo()}</article>`;
+  const lado = ladoDe(v);
+  return (
+    `<div class="hc-proj"${lado ? ` data-lado="${lado}"` : ''}>` +
+    topo(esc(v.n), '#tomo/' + sec) +
+    `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}</p><article class="hc-verbete">${v.corpo()}</article></div>`
+  );
 }
 const semVerbete = () => topo('Verbete não encontrado', '#tomo') + '<p>Esse verbete não existe no Holocron.</p>';
 
