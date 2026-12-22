@@ -12,16 +12,10 @@ function veiculoDoCatalogo(chave) {
 }
 
 /* teste de condução: REF + perícia do tipo do veículo + 1d10 contra o DV */
+/* teste de condução contra o DV (o Nômade soma Moto: ver cpBaseConducao) */
 function cpVeicTeste(ficha, item, rotulo, dv) {
-  const veiculo = veiculoDoCatalogo(item.k);
-  const pericia = PERICIA_DO_VEICULO[veiculo ? veiculo[2] : 'terra'];
-  const calculo = cpCalc(ficha);
-  const nivel = +ficha.cp.per[pericia] || 0;
-  const nomePericia = (cpPerDe(pericia) || [0, 'Condução'])[1];
-  /* Familiaridade com veículos: o Nômade soma o nível de Moto aos testes de dirigir e pilotar */
-  const moto = ficha.cp.papel === 'nomade' ? ficha.cp.hab : 0;
-  const partes = [['REF', calculo.at.ref], [nomePericia, nivel], ...(moto ? [['Moto', moto]] : [])];
-  cpMostra(rotulo + ' (DV ' + dv + ')', calculo.at.ref + nivel + moto, calculo.mod, partes);
+  const conducao = cpBaseConducao(ficha, item.k);
+  return cpTesteContraDV(rotulo, conducao.base, conducao.modificador, conducao.partes, +dv, 'perdeu o controle do veículo');
 }
 
 function cpVeicItemHTML(ficha, item, indice) {
@@ -172,7 +166,7 @@ function cpVeicPainel(token, pode) {
   if (veiculo) {
     const sair = pode ? `<button class="btn sm" data-a="desmontar" data-v="${esc(token.id)}">Sair do veículo</button>` : '';
     return `<div class="mpmont">Dirigindo <b>${esc(nomeVisto(veiculo))}</b> (MOV ${+veiculo.dados.mov || 20})${sair}
-      <button class="btn sm ghost" data-a="montsel" data-v="${esc(veiculo.id)}">Selecionar veículo</button></div>`;
+      <button class="btn sm ghost" data-a="montsel" data-v="${esc(veiculo.id)}">Selecionar veículo</button></div>${pode ? cpPerseguicaoHTML(token, veiculo) : ''}`;
   }
   const armas = Array.isArray((token.dados || {}).arm) ? token.dados.arm.filter(instalada => instalada.cap) : [];
   const recarregar = pode && armas.length && !motorista ? `<div class="mpmont">Armas instaladas: ${armas.map(instalada => instalada.mun + '/' + instalada.cap).join(', ')}

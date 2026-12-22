@@ -128,5 +128,10 @@ com falanges (`cpDedos`); o lado direito é o esquerdo espelhado. Grupos `.cpsk-
 abrem a escolha daquela parte (`data-a=cpCyNovo`). Layout: caixas dos lados alinhadas à altura do corpo e as gerais (interno, externo, moda, borgware) embaixo.
 **Equipamento e Fluxovida em cartões** (`018-abas-equipamento-fluxovida.js`): `cpEquipHTML`; Fluxovida em grupos `CP_FLUXO_GRUPOS` + "Do papel",
 `cpFluxoSorteia` (saiu do `act.cpFluxo` antigo) e "🎲 Rolar os vazios" por cartão (`act.cpFluxoVazios`).
-**Falta:** perseguições; ramos da arquitetura e
+**Perseguição e Encarada** (22/12, `070-perseguicao-encarada.js`, estilo novo): `cpTesteContraDV` (rola e diz se passou; superar o DV),
+`cpBaseConducao` (REF + perícia do tipo de veículo + Moto). Quem dirige vê no painel do token (`cpPerseguicaoHTML`, dentro de `cpVeicPainel`)
+"Manter o controle (DV 10)" quando a base é até 9 e as manobras (`act.cpManobraMesa`); errar avisa "perdeu o controle". `cpVeicTeste` da ficha
+usa a mesma conta. Encarada (`act.cpEncarada`): FRI + Reputação + 1d10; com um PNJ do catálogo marcado na mesa, rola os dois lados e diz quem perdeu.
+Botões na aba Combate (Turno) e no quadro de ataque da mesa.
+**Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); ramos da arquitetura e
 netrunner inimigo (PNJ).

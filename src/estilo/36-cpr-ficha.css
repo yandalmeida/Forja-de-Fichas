@@ -31,3 +31,4 @@
 .cpeq,.cpfluxos{display:grid;gap:14px}.cpeq .cpduas{gap:14px}.cpeq .cpbox>h3,.cpfluxos .cpbox>h3{margin:0}
 .cpeq .cpduas>.card{align-self:stretch}.cpmk0{margin-bottom:14px}
 .cpeq .cpbox,.cpfluxos .cpbox{align-content:start}
+.cpperse{display:grid;gap:6px}.cpperse select{min-height:34px;font-size:14px}
