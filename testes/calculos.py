@@ -104,6 +104,14 @@ with sync_playwright() as p:
     ok('patrulheiro 1 em 2014: ainda sem espaços',not any(c['slots'] or []),c['slots'])
     c=C({'classes':[cl('bruxo',11)]});ok('bruxo 11: 3 espaços de pacto de 5º nível',c['pact']=={'q':3,'lv':5},c['pact'])
     c=C({'classes':[cl('bruxo',1)]});ok('bruxo 1: 1 espaço de pacto de 1º nível',c['pact']=={'q':1,'lv':1},c['pact'])
+    c=C({'classes':[cl('mago',1)],'attr':{'for':10,'des':10,'con':8,'int':10,'sab':10,'car':10}})
+    ok('PV mago 1 com CON 8 = 5 (o dado inteiro menos 1)',c['pv']==5,c['pv'])
+    c=C({'classes':[cl('ladino',4)],'attr':{'for':10,'des':10,'con':10,'int':10,'sab':10,'car':10},'saves':{'des':1,'int':1}})
+    ok('salvaguarda proficiente no nível 4 = mod + 2 (INT +2)',c['sv']['int']==2,c['sv'])
+    c=C({'classes':[cl('clerigo',5)],'attr':{'for':10,'des':10,'con':10,'int':10,'sab':10,'car':10}})
+    ok('clérigo 5: espaços 4/3/2 e nada de pacto',c['slots'][:3]==[4,3,2] and not (c['pact'] or {}).get('q'),[c['slots'],c['pact']])
+    c=C({'classes':[cl('guerreiro',10)],'attr':{'for':10,'des':10,'con':10,'int':10,'sab':10,'car':10}})
+    ok('guerreiro 10 com CON 10: 10 + 9 × 6 = 64 PV',c['pv']==64,c['pv'])
 
     # SW5e: motor do D&D (regras de 2014) com o conteúdo do SW5e
     sw=lambda o:{'mundo':'sw5e','sis':'2014','packs':['sw5e'],'especie':'human',**o}
