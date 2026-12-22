@@ -116,7 +116,14 @@ poderes de Força/Tecnologia pagos com pontos.
   nomes e textos (Arquétipo, Poder, Inimigo...); editor de poder com tipo (universal/luz/sombra/tecnologia) e classes do SW5e;
   espécie e antecedente sempre de 2014. "Copiar" do bestiário cria inimigo do SW5e. As telas "em construção" do SW5e saíram.
   Teste: `sw5e_oficina.py` (grupo 2).
-- **Depois:** links entre verbetes do Holocron, conteúdo expandido.
+- **Opções de classe ✅ (2026.12.24-n):** as 220 "invocations" do livro básico (`extrai.py` → `opcoes.classe`, com classe, arquétipo
+  exigido e nível do requisito "Classe (Arquétipo) nível, item"; textos em `pt/opcoes_classe1|2.json`). `opcoesDeClasseSw()` em
+  `10-nucleo/026` cria um grupo por classe (`SW_OPCOES_DE_CLASSE`, quantidades das tabelas do Foundry); as do engenheiro só para
+  Armormecânico, Armeiro e Engenhoqueiro (`sub`), e cada opção de arquétipo só para ele (`fx.sub`, via `escOk`). Holocron: entram em
+  Combate (ids `c_`, "Quem usa" pela classe/arquétipo/nível). Itens que faltavam do livro básico (explosivos, jogos, implementos,
+  instrumentos: 24, `pt/equipamento2.json`).
+- **Conteúdo do livro básico completo.** Fora do livro básico (fica para "conteúdo expandido", se um dia): Expanded Content (EC),
+  Wretched Hives (itens aprimorados, modificações), Starships (naves). Automação da mesa do SW5e não é prioridade (pedido do dono).
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

@@ -1,0 +1,556 @@
+{
+ "opcoes": {
+  "classe": {
+   "boggdo_s_instinct": {
+    "nome": "Instinto do Boggdo",
+    "req": "",
+    "r": "Em fúria, você ganha deslocamento de voo igual ao de caminhada. Se terminar o turno no ar sem nada que o sustente, cai."
+   },
+   "rancor_s_instinct": {
+    "nome": "Instinto do Rancor",
+    "req": "",
+    "r": "Em fúria, criaturas hostis a até 1,5 m de você têm desvantagem em ataques contra qualquer alvo que não seja você (ou outro personagem com este instinto). Não afeta inimigos que não possam ver nem ouvir você ou que não possam ficar amedrontados."
+   },
+   "terentatek_s_instinct": {
+    "nome": "Instinto do Terentatek",
+    "req": "",
+    "r": "Quando precisar fazer uma salvaguarda contra um poder da Força, use sua reação para se mover até metade do deslocamento na direção de quem o lançou. Se terminar a até 1,5 m dele, faz um ataque corpo a corpo com arma como parte da mesma reação."
+   },
+   "varactyl_s_instinct": {
+    "nome": "Instinto do Varactyl",
+    "req": "",
+    "r": "Em fúria, você tem vantagem em testes de DES, seus ataques não sofrem desvantagem e cada nível de lento só reduz seu deslocamento em 1,5 m (a menos que o reduza a 0)."
+   },
+   "bantha_s_instinct": {
+    "nome": "Instinto do Bantha",
+    "req": "",
+    "r": "Sua capacidade de carga e o peso que consegue empurrar, arrastar ou erguer dobram (ou triplicam, se algo já os dobrasse). Você tem vantagem em testes de FOR para empurrar, puxar, erguer ou quebrar objetos."
+   },
+   "chirodactyl_s_instinct": {
+    "nome": "Instinto do Quirodáctilo",
+    "req": "",
+    "r": "Em fúria, você tem percepção às cegas de 9 m e vantagem em testes de SAB (Percepção) que dependem da audição, desde que não esteja surdo."
+   },
+   "hawk_s_instinct": {
+    "nome": "Instinto do Falcão",
+    "req": "",
+    "r": "Você enxerga sem dificuldade até 1,6 km e distingue detalhes finos como se estivessem a 30 m. Penumbra não dá desvantagem aos seus testes de SAB (Percepção)."
+   },
+   "tracker_s_instinct": {
+    "nome": "Instinto do Rastreador",
+    "req": "",
+    "r": "Você consegue rastrear criaturas viajando em ritmo rápido e se mover furtivamente viajando em ritmo normal."
+   },
+   "acklay_s_instinct": {
+    "nome": "Instinto do Acklay",
+    "req": "",
+    "r": "Em fúria, você tem vantagem em salvaguardas de CON."
+   },
+   "blurrg_s_instinct": {
+    "nome": "Instinto do Blurrg",
+    "req": "",
+    "r": "Montado ou a pé, seu ritmo de viagem dobra, assim como o de até dez companheiros a até 18 m de você, enquanto você não estiver incapacitado."
+   },
+   "dewback_s_instinct": {
+    "nome": "Instinto do Dewback",
+    "req": "",
+    "r": "Escolha três tipos de dano (menos dano verdadeiro). Em fúria, você tem resistência a eles."
+   },
+   "fighter_s_instinct": {
+    "nome": "Instinto do Lutador",
+    "req": "",
+    "r": "Você adota como especialidade um estilo de luta à escolha, entre as opções de Estilo de Luta."
+   },
+   "fyrnock_s_instinct": {
+    "nome": "Instinto do Fyrnock",
+    "req": "",
+    "r": "Em fúria, com uma ação bônus você salta até 9 m para um espaço vazio que possa ver e, ao aterrissar, causa dano cinético igual ao seu modificador de FOR a cada criatura a até 1,5 m. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso longo."
+   },
+   "katarn_s_instinct": {
+    "nome": "Instinto do Katarn",
+    "req": "",
+    "r": "Você ganha deslocamento de escalada igual ao seu deslocamento."
+   },
+   "loth_cat_s_instinct": {
+    "nome": "Instinto do Gato-Loth",
+    "req": "",
+    "r": "Em fúria, outras criaturas têm desvantagem em ataques de oportunidade contra você, e você pode usar Disparada como ação bônus no seu turno."
+   },
+   "predator_s_instinct": {
+    "nome": "Instinto do Predador",
+    "req": "",
+    "r": "Seu deslocamento aumenta em 3 m."
+   },
+   "tactician_s_instinct": {
+    "nome": "Instinto do Tático",
+    "req": "",
+    "r": "Ao usar Ataque Descuidado, você pode abrir mão da vantagem nos seus ataques do turno. Se fizer isso, aliados a até 1,5 m de uma criatura hostil que esteja a até 1,5 m de você têm vantagem nos ataques contra ela."
+   },
+   "careful_power": {
+    "nome": "Poder Cuidadoso",
+    "req": "",
+    "r": "Ao lançar um poder que pede salvaguarda de outras criaturas, gaste 1 ponto de Força a mais e escolha delas até seu modificador de SAB ou CAR (mínimo 1). As escolhidas passam automaticamente na salvaguarda."
+   },
+   "distant_power": {
+    "nome": "Poder Distante",
+    "req": "",
+    "r": "Gaste 1 ponto de Força a mais para dobrar o alcance de um poder com alcance de 1,5 m ou mais, ou para dar alcance de 9 m a um poder de toque."
+   },
+   "extended_power": {
+    "nome": "Poder Estendido",
+    "req": "",
+    "r": "Gaste 1 ponto de Força a mais para dobrar a duração de um poder que dure 1 minuto ou mais, até o máximo de 24 horas."
+   },
+   "heightened_power": {
+    "nome": "Poder Intensificado",
+    "req": "",
+    "r": "Ao lançar um poder que pede salvaguarda, gaste 3 pontos de Força a mais: um dos alvos tem desvantagem na primeira salvaguarda contra ele."
+   },
+   "improved_power": {
+    "nome": "Poder Aprimorado",
+    "req": "",
+    "r": "Ao rolar o dano de um poder, gaste 1 ponto de Força a mais para rolar de novo dados de dano até seu modificador de SAB ou CAR (mínimo 1), ficando com os novos resultados. Pode ser somado a outra opção de Conjuração Fortalecida no mesmo lançamento."
+   },
+   "lingering_power": {
+    "nome": "Poder Persistente",
+    "req": "",
+    "r": "Ao lançar um poder de concentração, gaste 3 pontos de Força a mais. Se perder a concentração, o poder só termina no fim do seu próximo turno."
+   },
+   "pinpoint_power": {
+    "nome": "Poder Certeiro",
+    "req": "",
+    "r": "Em vez de pedir salvaguarda às criaturas na área de um poder, gaste 1 ponto de Força e faça um ataque de Força à distância contra um único alvo dentro do alcance. Se acertar, ele sofre os efeitos como se tivesse falhado na salvaguarda."
+   },
+   "quickened_power": {
+    "nome": "Poder Acelerado",
+    "req": "",
+    "r": "Gaste 2 pontos de Força a mais para lançar com uma ação bônus um poder que normalmente exige uma ação."
+   },
+   "refocused_power": {
+    "nome": "Poder Reconcentrado",
+    "req": "",
+    "r": "Quando precisar fazer salvaguarda de CON para manter a concentração num poder, use sua reação e gaste 2 pontos de Força para passar automaticamente. Pode ser somado a outra opção de Conjuração Fortalecida no mesmo lançamento."
+   },
+   "seeking_power": {
+    "nome": "Poder Teleguiado",
+    "req": "",
+    "r": "Se errar um ataque com um poder da Força, gaste 2 pontos de Força para rolar o ataque de novo, ficando com o novo resultado. Pode ser somado a outra opção de Conjuração Fortalecida no mesmo lançamento."
+   },
+   "twinned_power": {
+    "nome": "Poder Gêmeo",
+    "req": "",
+    "r": "Ao lançar um poder de alvo único que não tenha alcance pessoal, gaste pontos de Força a mais iguais ao nível do poder (1, se for à vontade) para atingir também um segundo alvo dentro do alcance."
+   },
+   "advanced_power_fist": {
+    "nome": "Punho Potente Avançado",
+    "req": "Punho Potente Protótipo",
+    "r": "O ataque desarmado da armadura modificada passa a causar 1d8 de dano cinético, e sua margem de crítico com ataques desarmados aumenta em 1."
+   },
+   "sentient_armor": {
+    "nome": "Armadura Senciente",
+    "req": "Inteligência Artificial",
+    "r": "A IA controla a armadura sem você dentro, e ela vira alvo válido do poder de tecnologia Interface com Droide Rastreador. Agindo sozinha, usa seus atributos, salvaguardas e perícias e tem PV iguais ao seu nível de engenheiro; a 0 PV, cai no chão e só pode ser vestida de novo depois de um descanso longo."
+   },
+   "bonded_plates": {
+    "nome": "Placas Unidas",
+    "req": "",
+    "r": "Bônus na CA contra ataques corpo a corpo: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "collapsible_suit": {
+    "nome": "Traje Dobrável",
+    "req": "armadura",
+    "r": "A armadura modificada se recolhe numa maleta igual a uma comum, com um terço do peso. Com uma ação, você a veste ou tira, transformando-a conforme precisar."
+   },
+   "heavy_suit": {
+    "nome": "Traje Pesado",
+    "req": "armadura",
+    "r": "Com uma ação bônus, você trava ou destrava os pés no chão. Travado, seu deslocamento é 0, você tem vantagem em testes e salvaguardas de FOR, e sua capacidade de carga e o peso que pode empurrar, arrastar ou erguer dobram (ou triplicam, se algo já os dobrasse)."
+   },
+   "prototype_power_fist": {
+    "nome": "Punho Potente Protótipo",
+    "req": "Punho Potente",
+    "r": "O ataque desarmado da armadura modificada passa a causar 1d6 de dano cinético. Se você ou o alvo se moverem ao menos 3 m em linha reta logo antes, o primeiro ataque desarmado causa dano extra igual ao seu modificador de INT."
+   },
+   "reinforced_underlay": {
+    "nome": "Forro Reforçado",
+    "req": "",
+    "r": "Bônus na CA contra ataques à distância: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "sealed_suit": {
+    "nome": "Traje Selado",
+    "req": "armadura",
+    "r": "Com uma ação bônus, você veda a armadura: tem ar por até 1 hora e fica imune a veneno (sem curar um envenenamento que já tenha); recupera 1 minuto de ar por minuto sem vedação e fora d'água. Vestindo-a, você também está adaptado a frio e calor extremos e a grandes altitudes."
+   },
+   "artificially_intelligent": {
+    "nome": "Inteligência Artificial",
+    "req": "armadura",
+    "r": "Vestindo a armadura modificada, quando você fizer um teste de atributo, a IA dela pode usar a ação Ajudar. Quatro usos, mais um nos níveis 13 e 17; recupera todos no descanso longo."
+   },
+   "flight": {
+    "nome": "Voo",
+    "req": "armadura",
+    "r": "Vestindo a armadura modificada, você tem deslocamento de voo aprimorado de 9 m."
+   },
+   "absorption_shield": {
+    "nome": "Escudo de Absorção",
+    "req": "escudo físico",
+    "r": "Com uma ação bônus, ganha PV temporários iguais a 1d4 + seu modificador de INT, que duram 1 hora. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso longo."
+   },
+   "accelerated_movement": {
+    "nome": "Movimento Acelerado",
+    "req": "armadura",
+    "r": "Você ignora a exigência de FOR da armadura modificada e ela fica 7 kg mais leve. Vestindo-a, todos os seus deslocamentos aumentam em 3 m."
+   },
+   "adaptable_armor": {
+    "nome": "Armadura Adaptável",
+    "req": "armadura",
+    "r": "Vestindo a armadura modificada, você ganha deslocamentos de escalada e de natação iguais ao de caminhada e anda por paredes e de cabeça para baixo no teto com as mãos livres."
+   },
+   "darkvision_visor": {
+    "nome": "Visor de Visão no Escuro",
+    "req": "armadura",
+    "r": "Vestindo a armadura modificada, você tem visão no escuro de 18 m; se já tiver, o alcance dela aumenta em 9 m."
+   },
+   "electroshock_shield": {
+    "nome": "Escudo de Eletrochoque",
+    "req": "gerador de escudo",
+    "r": "Quando um inimigo errar um ataque corpo a corpo contra você, use sua reação para causar nele 1d4 + seu modificador de INT de dano elétrico."
+   },
+   "enhanced_endurance": {
+    "nome": "Vigor Aprimorado",
+    "req": "armadura",
+    "r": "Se cair a 0 PV vestindo a armadura modificada sem morrer na hora, você fica com 1 PV. Uma vez por descanso longo."
+   },
+   "grappling_harpoon": {
+    "nome": "Arpão de Punho",
+    "req": "armadura",
+    "r": "Um arpão no punho faz um ataque à distância com arma (alcance 9/18 m) contra superfície, objeto ou criatura, causando 1d6 de dano cinético; a criatura atingida fica presa a você por um cabo de 18 m (tirar o arpão exige uma ação e um teste de FOR). Com uma ação bônus, o carretel puxa você até o alvo se ele for maior que você, ou traz até você o que for do seu tamanho ou menor; soltar o cabo não custa ação. Depois de usar, é preciso recolher e recolocar o arpão com uma ação."
+   },
+   "infiltration_suit": {
+    "nome": "Traje de Infiltração",
+    "req": "armadura",
+    "r": "Um dispositivo de camuflagem com 2 cargas: com uma ação, gaste 1 carga para lançar Infiltrar em você mesmo. Recupera as cargas no descanso longo."
+   },
+   "magnetized_shield": {
+    "nome": "Escudo Magnetizado",
+    "req": "escudo físico",
+    "r": "Quando um ataque corpo a corpo com arma errar você por uma diferença menor ou igual ao bônus de CA do escudo, o atacante faz um teste de FOR contra sua CD de tecnologia; se falhar, a arma gruda no escudo. Ele pode repetir o teste com uma ação para soltá-la."
+   },
+   "overload_shield": {
+    "nome": "Escudo de Sobrecarga",
+    "req": "gerador de escudo",
+    "r": "Com uma ação, cada criatura Grande ou menor a até 1,5 m de você faz salvaguarda de DES ou FOR (à escolha dela); quem falhar é empurrado 1,5 m e fica caído. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso longo."
+   },
+   "power_fist": {
+    "nome": "Punho Potente",
+    "req": "armadura",
+    "r": "O ataque desarmado da armadura modificada passa a causar 1d4 de dano cinético. Quando usar a ação Atacar e fizer um ataque desarmado, pode fazer outro com uma ação bônus."
+   },
+   "resistance": {
+    "nome": "Resistência",
+    "req": "armadura",
+    "r": "Escolha dano ácido, de frio, de fogo, iônico, elétrico ou sônico: vestindo a armadura modificada, você tem resistência a ele. Pode ser escolhida várias vezes, com um tipo diferente a cada vez."
+   },
+   "shield_amplifier": {
+    "nome": "Amplificador de Escudo",
+    "req": "gerador de escudo",
+    "r": "Com uma ação bônus, até o início do seu próximo turno, cada criatura a até 1,5 m de você ganha na CA um bônus igual ao do seu escudo. Dois usos, mais um nos níveis 5, 9, 13 e 17; recupera todos no descanso longo."
+   },
+   "shield_anchor": {
+    "nome": "Âncora de Escudo",
+    "req": "escudo físico",
+    "r": "Com uma ação, você crava ou solta o escudo. Cravado, ele não ocupa a mão nem dá o bônus normal, mas serve de cobertura: um quarto (leve), meia (médio) ou três quartos (pesado)."
+   },
+   "tech_blast": {
+    "nome": "Rajada Tecnológica",
+    "req": "armadura",
+    "r": "Você embute no punho da armadura um blaster com que tem proficiência: usa INT no ataque e no dano, causa 1d8 de dano de energia e tem alcance 9/36 m."
+   },
+   "weapon_integration_armoring": {
+    "nome": "Arma Embutida na Armadura",
+    "req": "armadura",
+    "r": "Você embute na armadura uma arma de até 3,5 kg, que ganha a propriedade oculta. Você tem vantagem em salvaguardas de FOR para não ser desarmado."
+   },
+   "overcharge_weapon": {
+    "nome": "Arma Sobrecarregada",
+    "req": "Golpes Estrondosos",
+    "r": "Ao acertar com a arma, gaste o equivalente a um espaço de poder de tecnologia para causar dano extra do tipo da arma: 1d6 no 1º nível, +1d6 por nível acima, até 5d6. Se também usar Golpes Estrondosos, os danos extras se somam."
+   },
+   "truelight": {
+    "nome": "Luz Verdadeira",
+    "req": "Lanterna",
+    "r": "Com uma ação bônus, por 1 minuto a lanterna da arma dissipa ilusões e revela criaturas invisíveis, como visão verdadeira. Recarrega no descanso curto ou longo."
+   },
+   "accuracy_focus": {
+    "nome": "Foco de Precisão",
+    "req": "blaster",
+    "r": "Bônus nas jogadas de ataque com a arma: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "amplifying_barrel": {
+    "nome": "Cano Amplificador",
+    "req": "blaster",
+    "r": "Bônus nas jogadas de dano com a arma: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "booming_strikes": {
+    "nome": "Golpes Estrondosos",
+    "req": "",
+    "r": "Uma vez por turno, ao acertar com a arma, você pode causar 1d6 de dano extra. A arma dá um estrondo ouvido a 30 m e, se você estiver escondido, testes de INT (Investigação) e SAB (Percepção) que usem o som para achá-lo têm vantagem."
+   },
+   "contoured_grip": {
+    "nome": "Empunhadura Anatômica",
+    "req": "vibroarma",
+    "r": "Bônus nas jogadas de ataque com a arma: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "keen_oscillator": {
+    "nome": "Oscilador Afiado",
+    "req": "Oscilador Serrilhado",
+    "r": "A margem de crítico da arma aumenta em 1."
+   },
+   "neutronium_edge": {
+    "nome": "Gume de Neutrônio",
+    "req": "vibroarma",
+    "r": "Bônus nas jogadas de dano com a arma: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "tracker": {
+    "nome": "Rastreador",
+    "req": "",
+    "r": "Um rastreador com 3 cargas: com uma ação bônus, gaste 1 para lançar Mira Travada; com uma ação, gaste 2 para lançar Detectar Invisibilidade. Recupera as cargas no descanso longo."
+   },
+   "imbue_weapon": {
+    "nome": "Arma Carregada",
+    "req": "",
+    "r": "Durante um descanso curto, você lança um poder de tecnologia à vontade e o guarda na arma, liberando-o no próximo acerto. Se o poder pede ataque, faça um ataque de tecnologia; se pede salvaguarda, o alvo a faz normalmente; com acerto ou falha, ele sofre o efeito do poder."
+   },
+   "improved_burst_core": {
+    "nome": "Núcleo de Rajada Aprimorado",
+    "req": "Núcleo de Rajada",
+    "r": "O número de rajada da arma cai para metade do número de recarga."
+   },
+   "power_loop": {
+    "nome": "Circuito de Energia",
+    "req": "",
+    "r": "Ao acertar com a arma, você ganha PV temporários iguais à metade do dano causado. Uma vez por descanso longo."
+   },
+   "shocking_harpoon": {
+    "nome": "Arpão Eletrizante",
+    "req": "Carretel de Arpão",
+    "r": "Depois de acertar uma criatura com o arpão, use uma ação bônus para lançar nela, pelo cabo, um poder de tecnologia à vontade de alcance de toque. Se o poder pede ataque, você tem vantagem; se pede salvaguarda, o alvo tem desvantagem. Só pode repetir depois de recuperar o arpão."
+   },
+   "shocking_oscillator": {
+    "nome": "Oscilador Eletrizante",
+    "req": "vibroarma",
+    "r": "Ao acertar com a arma, cada criatura num cone de 4,5 m centrado no alvo faz salvaguarda de DES: sofre 1d8 de dano elétrico se falhar, ou metade se passar. Uma vez por descanso longo."
+   },
+   "snap_fire": {
+    "nome": "Disparo Reflexo",
+    "req": "blaster",
+    "r": "Quando um inimigo chegar a até 3 m de você, use sua reação para fazer um ataque de oportunidade com o blaster modificado, com desvantagem."
+   },
+   "venomous_oscillator": {
+    "nome": "Oscilador Venenoso",
+    "req": "vibroarma",
+    "r": "Com uma ação bônus, cubra a arma de veneno por 1 minuto. No próximo acerto, o alvo faz salvaguarda de CON contra sua CD de tecnologia; se falhar, sofre 1d10 de dano de veneno e fica envenenado por 1 minuto. Uma vez por descanso longo."
+   },
+   "bayonet": {
+    "nome": "Baioneta",
+    "req": "blaster",
+    "r": "Uma lâmina no cano permite atacar corpo a corpo com o blaster modificado: conta como vibroarma com acuidade, com proficiência, e causa 1d6 de dano cinético."
+   },
+   "burst_core": {
+    "nome": "Núcleo de Rajada",
+    "req": "blaster",
+    "r": "A arma ganha a propriedade rajada, com número de rajada igual ao número de recarga."
+   },
+   "celerity_oscillator": {
+    "nome": "Oscilador de Celeridade",
+    "req": "",
+    "r": "Uma vez por turno, ao causar dano com a arma, seu deslocamento de caminhada aumenta em 3 m até o início do seu próximo turno, e a criatura atingida não pode fazer ataques de oportunidade contra você pelo resto do turno."
+   },
+   "collapsible_frame": {
+    "nome": "Haste Retrátil",
+    "req": "vibroarma",
+    "r": "Um cabo extensível dá à arma modificada a propriedade alcance."
+   },
+   "compensation_oscillator": {
+    "nome": "Oscilador de Compensação",
+    "req": "vibroarma com a propriedade destreza",
+    "r": "Remove a propriedade destreza da vibroarma modificada."
+   },
+   "expanded_magazine": {
+    "nome": "Carregador Expandido",
+    "req": "blaster",
+    "r": "Você pode recarregar a arma uma vez sem gastar ação; só pode repetir depois de recarregá-la com uma ação."
+   },
+   "flashlight": {
+    "nome": "Lanterna",
+    "req": "",
+    "r": "Com uma ação bônus, você liga ou desliga uma lanterna na arma, que ilumina com luz plena um cone de 18 m."
+   },
+   "harpoon_reel": {
+    "nome": "Carretel de Arpão",
+    "req": "",
+    "r": "Um modo de disparo secundário lança um arpão num ataque à distância com arma (alcance 9/18 m) contra superfície, objeto ou criatura, causando 1d6 de dano cinético; a criatura atingida fica presa a você por um cabo de 18 m (tirar o arpão exige uma ação e um teste de FOR). Com uma ação bônus, o carretel puxa você até o alvo se ele for do seu tamanho ou maior, ou traz até você o que for menor; soltar o cabo não custa ação. Depois de usar, é preciso recolher e recolocar o arpão com uma ação."
+   },
+   "integrated_magazine": {
+    "nome": "Carregador Integrado",
+    "req": "Carregador Expandido",
+    "r": "Você pode recarregar a arma duas vezes sem gastar ação; só pode repetir depois de recarregá-la com uma ação."
+   },
+   "jagged_oscillator": {
+    "nome": "Oscilador Serrilhado",
+    "req": "vibroarma",
+    "r": "Num acerto crítico com a arma, você causa 1d8 de dano cinético extra."
+   },
+   "recoil_dampener": {
+    "nome": "Amortecedor de Recuo",
+    "req": "blaster com a propriedade força",
+    "r": "Remove a propriedade força do blaster modificado."
+   },
+   "returning_weapon_guard": {
+    "nome": "Guarda de Retorno",
+    "req": "vibroarma",
+    "r": "Uma corrente retrátil dá à arma a propriedade arremesso (alcance 6/18 m), se ainda não tiver, e a propriedade retorno."
+   },
+   "screening_weapon": {
+    "nome": "Arma Abafada",
+    "req": "",
+    "r": "Quando você ataca com a arma estando escondido, testes de Investigação e Percepção que usem o som para achá-lo têm desvantagem."
+   },
+   "shock_absorber": {
+    "nome": "Absorvedor de Choque",
+    "req": "",
+    "r": "Empunhando a arma modificada, você pode lançar o poder de tecnologia Absorver Energia, e o dano extra dele vale tanto para ataques corpo a corpo quanto à distância."
+   },
+   "siege_weapon": {
+    "nome": "Arma de Cerco",
+    "req": "",
+    "r": "A arma causa dano dobrado contra estruturas."
+   },
+   "staggering_oscillator": {
+    "nome": "Oscilador Desequilibrante",
+    "req": "vibroarma",
+    "r": "Ao acertar com a arma, você pode forçar o alvo a fazer salvaguarda de FOR; se falhar, é empurrado 3 m e fica caído. Recarrega no descanso curto ou longo."
+   },
+   "truesight_goggles": {
+    "nome": "Óculos de Visão Verdadeira",
+    "req": "Óculos de Visão no Escuro",
+    "r": "Com uma ação bônus, por 1 minuto os óculos dissipam ilusões e revelam criaturas invisíveis, como visão verdadeira. Recarrega no descanso curto ou longo."
+   },
+   "auto_injection_regenerator": {
+    "nome": "Regenerador de Autoinjeção",
+    "req": "",
+    "r": "Quando sofrer dano que não o deixe a 0 PV, use sua reação e gaste um Dado de Vida para recuperar PV com uma injeção de kolto do arnês."
+   },
+   "extended_tank": {
+    "nome": "Tanque Estendido",
+    "req": "mochila a jato",
+    "r": "Ativada, sua mochila a jato dura até 10 minutos."
+   },
+   "frailcasting_inhibitor": {
+    "nome": "Inibidor de Fragilidade",
+    "req": "",
+    "r": "Bônus na CD de tecnologia dos seus poderes que pedem salvaguarda de FOR ou CON: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "integrated_amplifier": {
+    "nome": "Amplificador Integrado",
+    "req": "",
+    "r": "Bônus em ataques de tecnologia corpo a corpo: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "integrated_rangefinder": {
+    "nome": "Telêmetro Integrado",
+    "req": "",
+    "r": "Bônus em ataques de tecnologia à distância: +1; sobe para +2 no nível 9 e +3 no 13."
+   },
+   "quick_start_engine": {
+    "nome": "Partida Rápida",
+    "req": "mochila a jato",
+    "r": "Você ativa a mochila a jato como interação com objeto, em vez de ação bônus."
+   },
+   "shocking_barrier": {
+    "nome": "Barreira Eletrizante",
+    "req": "",
+    "r": "Quando uma criatura protegida por uma barreira sua sofrer dano de alguém a até 1,5 m dela, pode rolar seu dado de Aptidão Potente e causar o resultado como dano elétrico ao agressor."
+   },
+   "flame_vents": {
+    "nome": "Exaustores de Chamas",
+    "req": "mochila a jato",
+    "r": "Você aprende o poder de tecnologia Varredura de Chamas e pode lançá-lo no 1º nível sem gastar pontos de tecnologia, uma vez por descanso curto ou longo. Com a mochila a jato ativa, pode lançá-lo com uma ação bônus em vez de uma ação."
+   },
+   "mimicker": {
+    "nome": "Imitador",
+    "req": "",
+    "r": "Um dispositivo no arnês projeta sua imagem perto de onde você está, dando desvantagem a ataques contra você. Para de funcionar por 1 minuto se você sofrer dano e fica desligado enquanto você estiver incapacitado, contido ou sem poder se mover."
+   },
+   "prototype_grounding_system": {
+    "nome": "Aterramento Protótipo",
+    "req": "Sistema de Aterramento",
+    "r": "Usando o arnês, você tem resistência a dano elétrico."
+   },
+   "shocking_hook": {
+    "nome": "Gancho Eletrizante",
+    "req": "Gancho de Pulso",
+    "r": "Depois de acertar uma criatura com o gancho, use uma ação bônus para lançar nela, pelo cabo, um poder de tecnologia à vontade de alcance de toque. Se o poder pede ataque, você tem vantagem; se pede salvaguarda, o alvo tem desvantagem. Só pode repetir depois de recuperar o gancho."
+   },
+   "autothrusters": {
+    "nome": "Autopropulsores",
+    "req": "mochila a jato",
+    "r": "Com a mochila a jato ativa, você pode usar Disparada e Desengajar como ação bônus."
+   },
+   "jet_pack": {
+    "nome": "Mochila a Jato",
+    "req": "",
+    "r": "Ligar ou desligar custa uma ação bônus; ligada, dá deslocamento de voo de 9 m por 1 minuto, e só liga de novo depois de um descanso curto ou longo. O voo sobe para 12 m no nível 5, 15 m no 9, 18 m no 13, 21 m no 17 e 24 m no 20."
+   },
+   "mechanical_arm": {
+    "nome": "Braço Mecânico",
+    "req": "",
+    "r": "Um braço mecânico preso ao ombro, que você usa de forma independente; ainda assim, só aproveita itens segurados por dois braços de cada vez. Pode ser escolhida duas vezes."
+   },
+   "miniaturized_hydraulics": {
+    "nome": "Hidráulica Miniaturizada",
+    "req": "",
+    "r": "Seu arnês carrega 9 kg de equipamento sem contar na sua carga."
+   },
+   "recycled_adrenals": {
+    "nome": "Adrenais Reciclados",
+    "req": "",
+    "r": "Você recarrega um adrenal que só você pode usar e só afeta você. Depois de usado, só volta a funcionar após um descanso longo."
+   },
+   "recycled_explosives": {
+    "nome": "Explosivos Reciclados",
+    "req": "",
+    "r": "Você recarrega um explosivo que só você pode usar, com sua CD de tecnologia no lugar da dele (se a dele for menor). Depois de usado, só volta a funcionar após um descanso longo."
+   },
+   "recycled_stimpacs": {
+    "nome": "Stimpacs Reciclados",
+    "req": "",
+    "r": "Você recarrega um stimpac que só você pode usar e só afeta você. Depois de usado, só volta a funcionar após um descanso longo."
+   },
+   "weapon_integration": {
+    "nome": "Arma Embutida",
+    "req": "",
+    "r": "Você embute no arnês uma arma de até 3,5 kg, que ganha as propriedades oculta e fixa."
+   },
+   "cover_strategist": {
+    "nome": "Estrategista de Cobertura",
+    "req": "",
+    "r": "Sua cobertura parcial conta um nível acima (um quarto vira meia; meia vira três quartos). Estando em cobertura, seus ataques reduzem em um nível a cobertura parcial do alvo."
+   },
+   "cunning_strategist": {
+    "nome": "Estrategista Astuto",
+    "req": "",
+    "r": "Escolha duas destas, que passa a fazer com ação bônus em vez de ação: aplicar veneno, Disparada, Desengajar, Guarda, Ajudar, Esconder, Procurar, arremessar granadas e armar minas, mandar a fera que monta fazer um ataque corpo a corpo, ou fazer uma ação do veículo em que está (sem repetir a mesma no turno)."
+   },
+   "enduring_strategist": {
+    "nome": "Estrategista Incansável",
+    "req": "",
+    "r": "Basta dormir 3 horas no descanso longo, em vez de 6, e um descanso longo interrompido só precisa ser completado, não reiniciado. Você tem vantagem em salvaguardas contra exaustão."
+   },
+   "lightweapon_strategist": {
+    "nome": "Estrategista de Armas de Luz",
+    "req": "",
+    "r": "Você ganha proficiência em todas as armas de luz e aprende uma forma de sabre de luz à escolha. Não precisa saber lançar poderes da Força para aprender recursos que dão formas de sabre de luz."
+   }
+  }
+ }
+}

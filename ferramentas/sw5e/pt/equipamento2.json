@@ -1,0 +1,100 @@
+{
+ "equipamento": {
+  "grenade_fragmentation": {
+   "nome": "Granada de Fragmentação",
+   "r": "Com uma ação, arme e arremesse a até 9 m + 1,5 m por modificador de FOR (explode no impacto ou no fim da rodada, na iniciativa 20). Quem estiver a até 3 m faz salvaguarda de DES CD 14: 2d10 de dano cinético, metade se passar."
+  },
+  "grenade_gas": {
+   "nome": "Granada de Gás",
+   "r": "Arremessada como as outras granadas, solta uma névoa tóxica em esfera de 3 m de raio que bloqueia a visão por 1 minuto (ou até um vento forte dispersar). Quem entra ou começa o turno nela faz salvaguarda de CON CD 14: 2d6 de dano de veneno, metade se passar."
+  },
+  "grenade_ion": {
+   "nome": "Granada de Íon",
+   "r": "Arremessada como as outras granadas; quem estiver a até 3 m faz salvaguarda de DES CD 14: 2d6 de dano de íon, metade se passar. Aparelhos eletrônicos na área desligam até serem reiniciados."
+  },
+  "grenade_plasma": {
+   "nome": "Granada de Plasma",
+   "r": "Arremessada como as outras granadas; quem estiver a até 3 m faz salvaguarda de DES CD 14: 2d10 de dano de energia, metade se passar."
+  },
+  "mine_fragmentation": {
+   "nome": "Mina de Fragmentação",
+   "r": "Com uma ação, instale numa superfície ao alcance; fica ativa no seu próximo turno e dispara por proximidade (até 4,5 m) ou detonador remoto. Quem estiver a até 4,5 m faz salvaguarda de DES CD 14: 2d10 de dano cinético, metade se passar."
+  },
+  "mine_gas": {
+   "nome": "Mina de Gás",
+   "r": "Instalada como as outras minas, dispara por proximidade ou detonador remoto e libera uma nuvem tóxica ao redor. Quem entra ou começa o turno na nuvem faz salvaguarda de CON CD 14 ou sofre dano de veneno (metade se passar)."
+  },
+  "mine_incendiary": {
+   "nome": "Mina Incendiária",
+   "r": "Instalada como as outras minas; ao disparar, incendeia o chão num raio de 4,5 m por 1 minuto, pegando fogo em objetos soltos. Quem entra ou começa o turno no fogo faz salvaguarda de DES CD 14: 2d8 de dano de fogo, metade se passar."
+  },
+  "thermal_detonator": {
+   "nome": "Detonador Térmico",
+   "r": "Explosivo poderoso que só pode ser desarmado por quem o ativou; é arremessado como uma granada. Quem estiver a até 6 m faz salvaguarda de DES CD 14: 2d6 de fogo mais 2d10 de dano cinético e cai derrubado se falhar; metade do dano, sem queda, se passar."
+  },
+  "chance_cubes": {
+   "nome": "Cubos da Sorte",
+   "r": "Par de dados usado em apostas rápidas pela galáxia; quem tem proficiência soma o bônus ao jogar ou trapacear com eles."
+  },
+  "dejarik_set": {
+   "nome": "Tabuleiro de Dejarik",
+   "r": "Jogo de estratégia com peças holográficas de criaturas que se enfrentam num tabuleiro circular; a proficiência vale para jogar e ler a tática do oponente."
+  },
+  "pazaak_deck": {
+   "nome": "Baralho de Pazaak",
+   "r": "Cartas do pazaak, jogo em que se tenta chegar perto de 20 sem passar, com um baralho lateral próprio; a proficiência vale para jogar e apostar."
+  },
+  "sabacc_deck": {
+   "nome": "Baralho de Sabacc",
+   "r": "Cartas eletrônicas cujos valores mudam durante a partida, base do jogo de azar mais famoso da galáxia; a proficiência vale para jogar, blefar e trapacear."
+  },
+  "armormech_s_implements": {
+   "nome": "Implementos de Armormecânico",
+   "r": "Ferramentas para fabricar, reparar e modificar armaduras e escudos; com proficiência, soma o bônus nesses testes."
+  },
+  "armstech_s_implements": {
+   "nome": "Implementos de Armeiro",
+   "r": "Ferramentas para fabricar, consertar e modificar armas blaster, vibroarmas e outras armas; com proficiência, soma o bônus nesses testes."
+  },
+  "artificer_s_implements": {
+   "nome": "Implementos de Artífice",
+   "r": "Ferramentas para criar e ajustar focos, cristais e objetos ligados à Força; com proficiência, soma o bônus nesses testes."
+  },
+  "astrotech_s_implements": {
+   "nome": "Implementos de Astrotécnico",
+   "r": "Ferramentas para manter, consertar e modificar droides; com proficiência, soma o bônus nesses testes."
+  },
+  "biotech_s_implements": {
+   "nome": "Implementos de Biotécnico",
+   "r": "Ferramentas para preparar medicamentos, estimulantes e outros compostos biológicos; com proficiência, soma o bônus nesses testes."
+  },
+  "cybertech_s_implements": {
+   "nome": "Implementos de Cibertécnico",
+   "r": "Ferramentas para instalar, consertar e modificar implantes cibernéticos e próteses; com proficiência, soma o bônus nesses testes."
+  },
+  "gadgeteer_s_implements": {
+   "nome": "Implementos de Engenhoqueiro",
+   "r": "Ferramentas para montar aparelhos, armadilhas e explosivos improvisados; com proficiência, soma o bônus nesses testes."
+  },
+  "tinker_s_implements": {
+   "nome": "Implementos de Faz-Tudo",
+   "r": "Ferramentas de uso geral para consertar e adaptar aparelhos e equipamentos do dia a dia; com proficiência, soma o bônus nesses testes."
+  },
+  "drum": {
+   "nome": "Tambor",
+   "r": "Instrumento de percussão; com proficiência, soma o bônus para tocar e se apresentar."
+  },
+  "flute": {
+   "nome": "Flauta",
+   "r": "Instrumento de sopro; com proficiência, soma o bônus para tocar e se apresentar."
+  },
+  "lute": {
+   "nome": "Alaúde",
+   "r": "Instrumento de cordas dedilhadas; com proficiência, soma o bônus para tocar e se apresentar."
+  },
+  "ommni_box": {
+   "nome": "Caixa Ommni",
+   "r": "Instrumento de teclas eletrônico, comum nas cantinas da galáxia; com proficiência, soma o bônus para tocar e se apresentar."
+  }
+ }
+}

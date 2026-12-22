@@ -10,7 +10,7 @@ const SECOES = [
   ['antecedentes', 'Antecedentes', '📜', 'De onde o personagem vem'],
   ['talentos', 'Talentos', '★', 'Talentos do livro básico'],
   ['poderes', 'Poderes', '✦', 'Poderes da Força e de Tecnologia'],
-  ['combate', 'Combate', '🗡', 'Manobras, formas de sabre, estilos e maestrias'],
+  ['combate', 'Combate', '🗡', 'Manobras, formas, estilos, maestrias e opções de classe'],
   ['equipamento', 'Equipamento', '🔧', 'Armas, armaduras, escudos e itens'],
   ['bestiario', 'Bestiário', '👾', 'Droides, soldados, feras e outras ameaças']
 ];
@@ -23,7 +23,8 @@ const OPCOES_DE_COMBATE = [
   ['manobras', 'm_', 'Manobra'],
   ['formas', 'f_', 'Forma de sabre de luz'],
   ['estilos', 'e_', 'Estilo de luta'],
-  ['maestrias', 'x_', 'Maestria de combate']
+  ['maestrias', 'x_', 'Maestria de combate'],
+  ['classe', 'c_', 'Opção de classe']
 ];
 const QUEM_USA = {
   Manobra: 'Guerreiro (do 2º nível), Erudito e Especialista Tático. Cada uma gasta um dado de superioridade.',
@@ -59,7 +60,7 @@ function verbetes() {
   /* opções de combate: chave com prefixo do grupo (m_ manobra, f_ forma, e_ estilo, x_ maestria) */
   for (const [grupo, prefixo, nome] of OPCOES_DE_COMBATE) {
     for (const [id, o] of Object.entries((S.OPCOES || {})[grupo] || {})) {
-      const sub = [nome + (o.tipo ? ' ' + o.tipo : ''), o.ativ].filter(Boolean).join(' · ');
+      const sub = o.cls ? quemUsaOpcao(o) : [nome + (o.tipo ? ' ' + o.tipo : ''), o.ativ].filter(Boolean).join(' · ');
       L.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, texto: o.r, corpo: () => opcaoHTML(o, nome) });
     }
   }
@@ -161,9 +162,16 @@ function antecedenteHTML(b) {
 function talentoHTML(t) {
   return fatos([['Pré-requisito', esc(t.req)], ['Atributo', (t.a || []).length ? '+1 em ' + t.a.map(NOME_ATRIBUTO).join(' ou ') : '']]) + `<p>${esc(t.r)}</p>`;
 }
+/* opção de classe: "Engenheiro (Engenharia Armormecânica) · 5º nível" */
+function quemUsaOpcao(o) {
+  const classe = (window.SW5E.CLASSES[o.cls] || {}).n || o.cls;
+  const arq = o.arq && ((window.SW5E.CLASSES[o.cls] || {}).sub || {})[o.arq];
+  return classe + (arq ? ' (' + arq.n + ')' : '') + (o.nv > 1 ? ' · ' + o.nv + 'º nível' : '');
+}
 function opcaoHTML(o, nome) {
   const tipo = o.tipo ? nome + ' ' + o.tipo : nome;
-  return fatos([['Tipo', esc(tipo)], ['Ativação', esc(o.ativ || '')], ['Pré-requisito', esc(o.req || '')], ['Quem usa', esc(QUEM_USA[nome] || '')]]) + `<p>${esc(o.r)}</p>`;
+  const quem = o.cls ? quemUsaOpcao(o) : QUEM_USA[nome] || '';
+  return fatos([['Tipo', esc(tipo)], ['Ativação', esc(o.ativ || '')], ['Pré-requisito', esc(o.req || '')], ['Quem usa', esc(quem)]]) + `<p>${esc(o.r)}</p>`;
 }
 function poderHTML(p) {
   return (

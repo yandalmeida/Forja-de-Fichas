@@ -234,12 +234,12 @@ for arq in sorted(glob.glob(os.path.join(SRC,'armor','**','*.json'),recursive=Tr
     base['equipamento']['armaduras'][k]={'nome':d['name'],'ca':int(ar.get('value') or 10),'tipo':{'light':'l','medium':'m','heavy':'p','shield':'e'}.get(ar.get('type'),'l'),
         'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight')),'furt':s_.get('stealth') in (True,'True'),'forca':int(num(s_.get('strength'),0))}
     textos['equipamento'][k]={'nome':d['name'],'tipo':'armadura'}
-for pasta in ['adventuringgear','kits','ammo']:
+for pasta in ['adventuringgear','kits','ammo','explosives','gamingsets','implements','musicalinstruments']:
     for arq in sorted(glob.glob(os.path.join(SRC,pasta,'**','*.json'),recursive=True)):
         d=le(arq);s_=d['system']
         if fonte(s_) not in LIVROS:continue
         k=chave(d['name'])
-        base['equipamento']['itens'][k]={'nome':d['name'],'grupo':{'adventuringgear':'equipamento','kits':'kit','ammo':'munição'}[pasta],'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
+        base['equipamento']['itens'][k]={'nome':d['name'],'grupo':{'adventuringgear':'equipamento','kits':'kit','ammo':'munição','explosives':'explosivo','gamingsets':'jogo','implements':'implemento','musicalinstruments':'instrumento'}[pasta],'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
         textos['equipamento'][k]={'nome':d['name'],'tipo':'item','texto':limpa(s_.get('description'))[:700]}
 
 # ---------- opções de combate: manobras, formas de sabre, estilos e maestrias de luta ----------
@@ -257,6 +257,22 @@ for pasta,grupo in (('maneuvers','manobras'),('lightsaberforms','formas'),('figh
         if s_.get('requirements'):b['req']=s_['requirements']
         base['opcoes'][grupo][k]=b
         textos['opcoes'][grupo][k]={**b,'texto':limpa(s_.get('description'))}
+
+# opções de classe (no Foundry, "invocations"): instintos do berserker, poderes potencializados do consular, modificações do
+# engenheiro, estratégias do guerreiro, auras do guardião, votos do monge, façanhas do operativo, descobertas do erudito,
+# rotinas do batedor e ideais da sentinela. O requisito vem como "Classe (Arquétipo) nível, item"
+base['opcoes']['classe']={};textos['opcoes']['classe']={}
+for arq in sorted(glob.glob(os.path.join(SRC,'invocations','**','*.json'),recursive=True)):
+    d=le(arq);s_=d['system']
+    if fonte(s_) not in LIVROS:continue
+    m=re.match(r'\s*(\w+)(?:\s*\(([^)]*)\))?\s*(\d+)?\s*(?:,\s*(.*))?$',s_.get('requirements') or '')
+    if not m or m.group(1).lower() not in CLASSE:continue
+    k=chave(d['name'])
+    b={'nome':d['name'],'cls':CLASSE[m.group(1).lower()],'nv':int(m.group(3) or 1)}
+    if m.group(2):b['arq']=chave(m.group(2))
+    if m.group(4):b['req']=m.group(4)
+    base['opcoes']['classe'][k]=b
+    textos['opcoes']['classe'][k]={**b,'texto':limpa(s_.get('description'))}
 
 # ---------- inimigos (bestiário do SW5e) ----------
 # Só números e nomes; os textos das habilidades vão para o arquivo em inglês (referência para os resumos em pt/inimigos*.json).

@@ -12710,6 +12710,150 @@
     "grupo": "munição",
     "preco": 325,
     "kg": 0.9
+   },
+   "grenade_fragmentation": {
+    "nome": "Grenade, fragmentation",
+    "grupo": "explosivo",
+    "preco": 100,
+    "kg": 0.5
+   },
+   "grenade_gas": {
+    "nome": "Grenade, gas",
+    "grupo": "explosivo",
+    "preco": 300,
+    "kg": 0.5
+   },
+   "grenade_ion": {
+    "nome": "Grenade, ion",
+    "grupo": "explosivo",
+    "preco": 250,
+    "kg": 0.5
+   },
+   "grenade_plasma": {
+    "nome": "Grenade, plasma",
+    "grupo": "explosivo",
+    "preco": 125,
+    "kg": 0.5
+   },
+   "mine_fragmentation": {
+    "nome": "Mine, fragmentation",
+    "grupo": "explosivo",
+    "preco": 200,
+    "kg": 0.9
+   },
+   "mine_gas": {
+    "nome": "Mine, gas",
+    "grupo": "explosivo",
+    "preco": 625,
+    "kg": 0.9
+   },
+   "mine_incendiary": {
+    "nome": "Mine, incendiary",
+    "grupo": "explosivo",
+    "preco": 550,
+    "kg": 0.9
+   },
+   "thermal_detonator": {
+    "nome": "Thermal detonator",
+    "grupo": "explosivo",
+    "preco": 2000,
+    "kg": 0.5
+   },
+   "chance_cubes": {
+    "nome": "Chance cubes",
+    "grupo": "jogo",
+    "preco": 1,
+    "kg": 0.0
+   },
+   "dejarik_set": {
+    "nome": "Dejarik set",
+    "grupo": "jogo",
+    "preco": 300,
+    "kg": 3.6
+   },
+   "pazaak_deck": {
+    "nome": "Pazaak deck",
+    "grupo": "jogo",
+    "preco": 100,
+    "kg": 0.0
+   },
+   "sabacc_deck": {
+    "nome": "Sabacc deck",
+    "grupo": "jogo",
+    "preco": 150,
+    "kg": 0.0
+   },
+   "armormech_s_implements": {
+    "nome": "Armormech's implements",
+    "grupo": "implemento",
+    "preco": 200,
+    "kg": 3.6
+   },
+   "armstech_s_implements": {
+    "nome": "Armstech's implements",
+    "grupo": "implemento",
+    "preco": 250,
+    "kg": 4.0
+   },
+   "artificer_s_implements": {
+    "nome": "Artificer's implements",
+    "grupo": "implemento",
+    "preco": 300,
+    "kg": 2.2
+   },
+   "astrotech_s_implements": {
+    "nome": "Astrotech's implements",
+    "grupo": "implemento",
+    "preco": 400,
+    "kg": 0.0
+   },
+   "biotech_s_implements": {
+    "nome": "Biotech's implements",
+    "grupo": "implemento",
+    "preco": 450,
+    "kg": 2.7
+   },
+   "cybertech_s_implements": {
+    "nome": "Cybertech's implements",
+    "grupo": "implemento",
+    "preco": 500,
+    "kg": 0.0
+   },
+   "gadgeteer_s_implements": {
+    "nome": "Gadgeteer's implements",
+    "grupo": "implemento",
+    "preco": 350,
+    "kg": 3.1
+   },
+   "tinker_s_implements": {
+    "nome": "Tinker's implements",
+    "grupo": "implemento",
+    "preco": 500,
+    "kg": 0.0
+   },
+   "drum": {
+    "nome": "Drum",
+    "grupo": "instrumento",
+    "preco": 60,
+    "kg": 1.4
+   },
+   "flute": {
+    "nome": "Flute",
+    "grupo": "instrumento",
+    "preco": 20,
+    "kg": 0.5
+   },
+   "lute": {
+    "nome": "Lute",
+    "grupo": "instrumento",
+    "preco": 350,
+    "kg": 0.9
+   },
+   "ommni_box": {
+    "nome": "Ommni box",
+    "grupo": "instrumento",
+    "preco": 250,
+    "kg": 0.0
    }
   }
  },
@@ -13619,6 +13763,1270 @@
    "versatile_mastery": {
     "nome": "Versatile Mastery",
     "ativ": ""
+   }
+  },
+  "classe": {
+   "boggdo_s_instinct": {
+    "nome": "Boggdo's Instinct",
+    "cls": "sw_berserker",
+    "nv": 13
+   },
+   "rancor_s_instinct": {
+    "nome": "Rancor's Instinct",
+    "cls": "sw_berserker",
+    "nv": 13
+   },
+   "terentatek_s_instinct": {
+    "nome": "Terentatek's Instinct",
+    "cls": "sw_berserker",
+    "nv": 13
+   },
+   "varactyl_s_instinct": {
+    "nome": "Varactyl's Instinct",
+    "cls": "sw_berserker",
+    "nv": 13
+   },
+   "bantha_s_instinct": {
+    "nome": "Bantha's Instinct",
+    "cls": "sw_berserker",
+    "nv": 7
+   },
+   "chirodactyl_s_instinct": {
+    "nome": "Chirodactyl's Instinct",
+    "cls": "sw_berserker",
+    "nv": 7
+   },
+   "hawk_s_instinct": {
+    "nome": "Hawk's Instinct",
+    "cls": "sw_berserker",
+    "nv": 7
+   },
+   "tracker_s_instinct": {
+    "nome": "Tracker's Instinct",
+    "cls": "sw_berserker",
+    "nv": 7
+   },
+   "acklay_s_instinct": {
+    "nome": "Acklay's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "blurrg_s_instinct": {
+    "nome": "Blurrg's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "dewback_s_instinct": {
+    "nome": "Dewback's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "fighter_s_instinct": {
+    "nome": "Fighter's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "fyrnock_s_instinct": {
+    "nome": "Fyrnock's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "katarn_s_instinct": {
+    "nome": "Katarn's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "loth_cat_s_instinct": {
+    "nome": "Loth-cat's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "predator_s_instinct": {
+    "nome": "Predator's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "tactician_s_instinct": {
+    "nome": "Tactician's Instinct",
+    "cls": "sw_berserker",
+    "nv": 1
+   },
+   "careful_power": {
+    "nome": "Careful Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "distant_power": {
+    "nome": "Distant Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "extended_power": {
+    "nome": "Extended Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "heightened_power": {
+    "nome": "Heightened Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "improved_power": {
+    "nome": "Improved Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "lingering_power": {
+    "nome": "Lingering Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "pinpoint_power": {
+    "nome": "Pinpoint Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "quickened_power": {
+    "nome": "Quickened Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "refocused_power": {
+    "nome": "Refocused Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "seeking_power": {
+    "nome": "Seeking Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "twinned_power": {
+    "nome": "Twinned Power",
+    "cls": "sw_consular",
+    "nv": 1
+   },
+   "advanced_power_fist": {
+    "nome": "Advanced Power Fist",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "armormech_engineering",
+    "req": "Prototype Power Fist"
+   },
+   "sentient_armor": {
+    "nome": "Sentient Armor",
+    "cls": "sw_engenheiro",
+    "nv": 13,
+    "arq": "armormech_engineering",
+    "req": "Artificially Intelligent"
+   },
+   "bonded_plates": {
+    "nome": "Bonded Plates",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armormech_engineering"
+   },
+   "collapsible_suit": {
+    "nome": "Collapsible Suit",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "heavy_suit": {
+    "nome": "Heavy Suit",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "prototype_power_fist": {
+    "nome": "Prototype Power Fist",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armormech_engineering",
+    "req": "Power Fist"
+   },
+   "reinforced_underlay": {
+    "nome": "Reinforced Underlay",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armormech_engineering"
+   },
+   "sealed_suit": {
+    "nome": "Sealed Suit",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "artificially_intelligent": {
+    "nome": "Artificially Intelligent",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "flight": {
+    "nome": "Flight",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "absorption_shield": {
+    "nome": "Absorption Shield",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Physical Shield"
+   },
+   "accelerated_movement": {
+    "nome": "Accelerated Movement",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "adaptable_armor": {
+    "nome": "Adaptable Armor",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "darkvision_visor": {
+    "nome": "Darkvision Visor",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "electroshock_shield": {
+    "nome": "Electroshock Shield",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Shield Generator"
+   },
+   "enhanced_endurance": {
+    "nome": "Enhanced Endurance",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "grappling_harpoon": {
+    "nome": "Grappling Harpoon",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "infiltration_suit": {
+    "nome": "Infiltration Suit",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "magnetized_shield": {
+    "nome": "Magnetized Shield",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Physical Shield"
+   },
+   "overload_shield": {
+    "nome": "Overload Shield",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Shield Generator"
+   },
+   "power_fist": {
+    "nome": "Power Fist",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "resistance": {
+    "nome": "Resistance",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "shield_amplifier": {
+    "nome": "Shield Amplifier",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Shield Generator"
+   },
+   "shield_anchor": {
+    "nome": "Shield Anchor",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Physical Shield"
+   },
+   "tech_blast": {
+    "nome": "Tech Blast",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "weapon_integration_armoring": {
+    "nome": "Weapon Integration Armoring",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armormech_engineering",
+    "req": "Armor"
+   },
+   "overcharge_weapon": {
+    "nome": "Overcharge Weapon",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "armstech_engineering",
+    "req": "Booming Strikes"
+   },
+   "truelight": {
+    "nome": "Truelight",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "armstech_engineering",
+    "req": "Flashlight"
+   },
+   "accuracy_focus": {
+    "nome": "Accuracy Focus",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armstech_engineering",
+    "req": "Blaster"
+   },
+   "amplifying_barrel": {
+    "nome": "Amplifying Barrel",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armstech_engineering",
+    "req": "Blaster"
+   },
+   "booming_strikes": {
+    "nome": "Booming Strikes",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armstech_engineering"
+   },
+   "contoured_grip": {
+    "nome": "Contoured Grip",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "keen_oscillator": {
+    "nome": "Keen Oscillator",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armstech_engineering",
+    "req": "Jagged Oscillator"
+   },
+   "neutronium_edge": {
+    "nome": "Neutronium Edge",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "tracker": {
+    "nome": "Tracker",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "armstech_engineering"
+   },
+   "imbue_weapon": {
+    "nome": "Imbue Weapon",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armstech_engineering"
+   },
+   "improved_burst_core": {
+    "nome": "Improved Burst Core",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armstech_engineering",
+    "req": "Burst Core"
+   },
+   "power_loop": {
+    "nome": "Power Loop",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armstech_engineering"
+   },
+   "shocking_harpoon": {
+    "nome": "Shocking Harpoon",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armstech_engineering",
+    "req": "Harpoon Reel"
+   },
+   "shocking_oscillator": {
+    "nome": "Shocking Oscillator",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "snap_fire": {
+    "nome": "Snap Fire",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armstech_engineering",
+    "req": "Blaster"
+   },
+   "venomous_oscillator": {
+    "nome": "Venomous Oscillator",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "bayonet": {
+    "nome": "Bayonet",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Blaster"
+   },
+   "burst_core": {
+    "nome": "Burst Core",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Blaster"
+   },
+   "celerity_oscillator": {
+    "nome": "Celerity Oscillator",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering"
+   },
+   "collapsible_frame": {
+    "nome": "Collapsible Frame",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "compensation_oscillator": {
+    "nome": "Compensation Oscillator",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon with the dexterity property"
+   },
+   "expanded_magazine": {
+    "nome": "Expanded Magazine",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Blaster"
+   },
+   "flashlight": {
+    "nome": "Flashlight",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering"
+   },
+   "harpoon_reel": {
+    "nome": "Harpoon Reel",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering"
+   },
+   "integrated_magazine": {
+    "nome": "Integrated Magazine",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Expanded Magazine"
+   },
+   "jagged_oscillator": {
+    "nome": "Jagged Oscillator",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "recoil_dampener": {
+    "nome": "Recoil Dampener",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Blaster with the strength property"
+   },
+   "returning_weapon_guard": {
+    "nome": "Returning Weapon Guard",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "screening_weapon": {
+    "nome": "Screening Weapon",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering"
+   },
+   "shock_absorber": {
+    "nome": "Shock Absorber",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering"
+   },
+   "siege_weapon": {
+    "nome": "Siege Weapon",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering"
+   },
+   "staggering_oscillator": {
+    "nome": "Staggering Oscillator",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "armstech_engineering",
+    "req": "Vibroweapon"
+   },
+   "truesight_goggles": {
+    "nome": "Truesight Goggles",
+    "cls": "sw_engenheiro",
+    "nv": 11,
+    "arq": "gadgeteer_engineering",
+    "req": "Darkvision Goggles"
+   },
+   "auto_injection_regenerator": {
+    "nome": "Auto-Injection Regenerator",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "gadgeteer_engineering"
+   },
+   "extended_tank": {
+    "nome": "Extended Tank",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "gadgeteer_engineering",
+    "req": "Jet Pack"
+   },
+   "frailcasting_inhibitor": {
+    "nome": "Frailcasting Inhibitor",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "gadgeteer_engineering"
+   },
+   "integrated_amplifier": {
+    "nome": "Integrated Amplifier",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "gadgeteer_engineering"
+   },
+   "integrated_rangefinder": {
+    "nome": "Integrated Rangefinder",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "gadgeteer_engineering"
+   },
+   "quick_start_engine": {
+    "nome": "Quick Start Engine",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "gadgeteer_engineering",
+    "req": "Jet Pack"
+   },
+   "shocking_barrier": {
+    "nome": "Shocking Barrier",
+    "cls": "sw_engenheiro",
+    "nv": 5,
+    "arq": "gadgeteer_engineering"
+   },
+   "flame_vents": {
+    "nome": "Flame Vents",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "gadgeteer_engineering",
+    "req": "Jet Pack"
+   },
+   "mimicker": {
+    "nome": "Mimicker",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "gadgeteer_engineering"
+   },
+   "prototype_grounding_system": {
+    "nome": "Prototype Grounding System",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "gadgeteer_engineering",
+    "req": "Grounding System"
+   },
+   "shocking_hook": {
+    "nome": "Shocking Hook",
+    "cls": "sw_engenheiro",
+    "nv": 9,
+    "arq": "gadgeteer_engineering",
+    "req": "Wrist-Mounted Grappling Hook"
+   },
+   "autothrusters": {
+    "nome": "Autothrusters",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering",
+    "req": "Jet Pack"
+   },
+   "jet_pack": {
+    "nome": "Jet Pack",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering"
+   },
+   "mechanical_arm": {
+    "nome": "Mechanical Arm",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering"
+   },
+   "miniaturized_hydraulics": {
+    "nome": "Miniaturized Hydraulics",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering"
+   },
+   "recycled_adrenals": {
+    "nome": "Recycled Adrenals",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering"
+   },
+   "recycled_explosives": {
+    "nome": "Recycled Explosives",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering"
+   },
+   "recycled_stimpacs": {
+    "nome": "Recycled Stimpacs",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering"
+   },
+   "weapon_integration": {
+    "nome": "Weapon Integration",
+    "cls": "sw_engenheiro",
+    "nv": 1,
+    "arq": "gadgeteer_engineering"
+   },
+   "cover_strategist": {
+    "nome": "Cover Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "cunning_strategist": {
+    "nome": "Cunning Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "enduring_strategist": {
+    "nome": "Enduring Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "lightweapon_strategist": {
+    "nome": "Lightweapon Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "maneuver_strategist": {
+    "nome": "Maneuver Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "mastery_strategist": {
+    "nome": "Mastery Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "skilled_strategist": {
+    "nome": "Skilled Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "style_strategist": {
+    "nome": "Style Strategist",
+    "cls": "sw_guerreiro",
+    "nv": 1
+   },
+   "aura_of_conquest": {
+    "nome": "Aura of Conquest",
+    "cls": "sw_guardiao",
+    "nv": 1
+   },
+   "aura_of_conviction": {
+    "nome": "Aura of Conviction",
+    "cls": "sw_guardiao",
+    "nv": 1
+   },
+   "aura_of_hatred": {
+    "nome": "Aura of Hatred",
+    "cls": "sw_guardiao",
+    "nv": 1
+   },
+   "aura_of_presence": {
+    "nome": "Aura of Presence",
+    "cls": "sw_guardiao",
+    "nv": 1
+   },
+   "aura_of_protection": {
+    "nome": "Aura of Protection",
+    "cls": "sw_guardiao",
+    "nv": 1
+   },
+   "aura_of_vigor": {
+    "nome": "Aura of Vigor",
+    "cls": "sw_guardiao",
+    "nv": 1
+   },
+   "aura_of_warding": {
+    "nome": "Aura of Warding",
+    "cls": "sw_guardiao",
+    "nv": 1
+   },
+   "vow_of_precision": {
+    "nome": "Vow of Precision",
+    "cls": "sw_monge",
+    "nv": 13
+   },
+   "vow_of_requital": {
+    "nome": "Vow of Requital",
+    "cls": "sw_monge",
+    "nv": 13
+   },
+   "vow_of_the_nemesis": {
+    "nome": "Vow of the Nemesis",
+    "cls": "sw_monge",
+    "nv": 13
+   },
+   "vow_of_fate": {
+    "nome": "Vow of Fate",
+    "cls": "sw_monge",
+    "nv": 7
+   },
+   "vow_of_fortitude": {
+    "nome": "Vow of Fortitude",
+    "cls": "sw_monge",
+    "nv": 7
+   },
+   "vow_of_the_limber": {
+    "nome": "Vow of the Limber",
+    "cls": "sw_monge",
+    "nv": 7
+   },
+   "vow_of_deflection": {
+    "nome": "Vow of Deflection",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_freedom": {
+    "nome": "Vow of Freedom",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_intuition": {
+    "nome": "Vow of Intuition",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_restoration": {
+    "nome": "Vow of Restoration",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_serenity": {
+    "nome": "Vow of Serenity",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_spirit": {
+    "nome": "Vow of Spirit",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_the_devoted": {
+    "nome": "Vow of the Devoted",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_the_fighter": {
+    "nome": "Vow of the Fighter",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_the_focused": {
+    "nome": "Vow of the Focused",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_the_open_mind": {
+    "nome": "Vow of the Open Mind",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_the_sentry": {
+    "nome": "Vow of the Sentry",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "vow_of_the_versatile": {
+    "nome": "Vow of the Versatile",
+    "cls": "sw_monge",
+    "nv": 1
+   },
+   "mentor_s_exploit": {
+    "nome": "Mentor's Exploit",
+    "cls": "sw_operativo",
+    "nv": 13
+   },
+   "fate_s_exploit": {
+    "nome": "Fate's Exploit",
+    "cls": "sw_operativo",
+    "nv": 7
+   },
+   "commander_s_exploit": {
+    "nome": "Commander's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "explorer_s_exploit": {
+    "nome": "Explorer's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "fighter_s_exploit": {
+    "nome": "Fighter's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "freedom_s_exploit": {
+    "nome": "Freedom's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "guerrilla_s_exploit": {
+    "nome": "Guerrilla's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "learner_s_exploit": {
+    "nome": "Learner's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "skill_s_exploit": {
+    "nome": "Skill's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "technologist_s_exploit": {
+    "nome": "Technologist's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "weaponmaster_s_exploit": {
+    "nome": "Weaponmaster's Exploit",
+    "cls": "sw_operativo",
+    "nv": 1
+   },
+   "feeling_the_pressure": {
+    "nome": "Feeling the Pressure",
+    "cls": "sw_erudito",
+    "nv": 13,
+    "arq": "gambler_pursuit"
+   },
+   "cold_read": {
+    "nome": "Cold Read",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "gambler_pursuit"
+   },
+   "the_magic_number": {
+    "nome": "The Magic Number",
+    "cls": "sw_erudito",
+    "nv": 7,
+    "arq": "gambler_pursuit"
+   },
+   "take_a_chance": {
+    "nome": "Take a Chance",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "gambler_pursuit"
+   },
+   "ace_up_your_sleeve": {
+    "nome": "Ace Up Your Sleeve",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "gambler_pursuit"
+   },
+   "against_the_house": {
+    "nome": "Against the House",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "gambler_pursuit"
+   },
+   "ante_up": {
+    "nome": "Ante Up",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "gambler_pursuit"
+   },
+   "calculated_bluff": {
+    "nome": "Calculated Bluff",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "gambler_pursuit"
+   },
+   "advanced_remote_healer": {
+    "nome": "Advanced Remote Healer",
+    "cls": "sw_erudito",
+    "nv": 11,
+    "arq": "physician_pursuit"
+   },
+   "patient_protector": {
+    "nome": "Patient Protector",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "physician_pursuit"
+   },
+   "surgical_precision": {
+    "nome": "Surgical Precision",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "physician_pursuit"
+   },
+   "from_the_brink": {
+    "nome": "From the Brink",
+    "cls": "sw_erudito",
+    "nv": 7,
+    "arq": "physician_pursuit"
+   },
+   "experimental_treatments": {
+    "nome": "Experimental Treatments",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "physician_pursuit"
+   },
+   "health_advisor": {
+    "nome": "Health Advisor",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "physician_pursuit"
+   },
+   "tend_the_wounded": {
+    "nome": "Tend the Wounded",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "physician_pursuit"
+   },
+   "dominating_presence": {
+    "nome": "Dominating Presence",
+    "cls": "sw_erudito",
+    "nv": 15,
+    "arq": "politician_pursuit"
+   },
+   "demanding_leader": {
+    "nome": "Demanding Leader",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "politician_pursuit"
+   },
+   "influencer": {
+    "nome": "Influencer",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "politician_pursuit"
+   },
+   "reliable_words": {
+    "nome": "Reliable Words",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "politician_pursuit"
+   },
+   "charming_feint": {
+    "nome": "Charming Feint",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "politician_pursuit"
+   },
+   "social_opportunist": {
+    "nome": "Social Opportunist",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "politician_pursuit"
+   },
+   "tyrant_s_ferocity": {
+    "nome": "Tyrant's Ferocity",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "politician_pursuit"
+   },
+   "master_s_advice": {
+    "nome": "Master's Advice",
+    "cls": "sw_erudito",
+    "nv": 11,
+    "req": "Expert's Advice"
+   },
+   "adaptive": {
+    "nome": "Adaptive",
+    "cls": "sw_erudito",
+    "nv": 15
+   },
+   "lingering_advice": {
+    "nome": "Lingering Advice",
+    "cls": "sw_erudito",
+    "nv": 5
+   },
+   "moderately_armored": {
+    "nome": "Moderately Armored",
+    "cls": "sw_erudito",
+    "nv": 5
+   },
+   "targeted_analysis": {
+    "nome": "Targeted Analysis",
+    "cls": "sw_erudito",
+    "nv": 5
+   },
+   "hardened_mind": {
+    "nome": "Hardened Mind",
+    "cls": "sw_erudito",
+    "nv": 9
+   },
+   "quick_analysis": {
+    "nome": "Quick Analysis",
+    "cls": "sw_erudito",
+    "nv": 9
+   },
+   "reliable_sources": {
+    "nome": "Reliable Sources",
+    "cls": "sw_erudito",
+    "nv": 9
+   },
+   "academic_memory": {
+    "nome": "Academic Memory",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "ambassador": {
+    "nome": "Ambassador",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "clever_applications": {
+    "nome": "Clever Applications",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "expert_s_advice": {
+    "nome": "Expert's Advice",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "lifelong_learning": {
+    "nome": "Lifelong Learning",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "malleable_maneuvering": {
+    "nome": "Malleable Maneuvering",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "mental_prowess": {
+    "nome": "Mental Prowess",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "perfect_maneuver": {
+    "nome": "Perfect Maneuver",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "rancor_s_discipline": {
+    "nome": "Rancor's Discipline",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "resolute": {
+    "nome": "Resolute",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "running_on_fumes": {
+    "nome": "Running on Fumes",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "survival_expert": {
+    "nome": "Survival Expert",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "tech_amateur": {
+    "nome": "Tech Amateur",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "universal_language": {
+    "nome": "Universal Language",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "versatile_maneuvers": {
+    "nome": "Versatile Maneuvers",
+    "cls": "sw_erudito",
+    "nv": 1
+   },
+   "unbound_commander": {
+    "nome": "Unbound Commander",
+    "cls": "sw_erudito",
+    "nv": 12,
+    "arq": "tactician_pursuit"
+   },
+   "commander_s_armor": {
+    "nome": "Commander's Armor",
+    "cls": "sw_erudito",
+    "nv": 5,
+    "arq": "tactician_pursuit"
+   },
+   "contingency_plan": {
+    "nome": "Contingency Plan",
+    "cls": "sw_erudito",
+    "nv": 9,
+    "arq": "tactician_pursuit"
+   },
+   "fighting_style": {
+    "nome": "Fighting Style",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "tactician_pursuit"
+   },
+   "firing_command": {
+    "nome": "Firing Command",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "tactician_pursuit"
+   },
+   "observant_leader": {
+    "nome": "Observant Leader",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "tactician_pursuit"
+   },
+   "studied_commander": {
+    "nome": "Studied Commander",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "tactician_pursuit"
+   },
+   "tactical_retreat": {
+    "nome": "Tactical Retreat",
+    "cls": "sw_erudito",
+    "nv": 1,
+    "arq": "tactician_pursuit"
+   },
+   "adaptability_routine": {
+    "nome": "Adaptability Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "maven_s_routine": {
+    "nome": "Maven's Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "mesmer_s_routine": {
+    "nome": "Mesmer's Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "nomad_s_routine": {
+    "nome": "Nomad's Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "responder_s_routine": {
+    "nome": "Responder's Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "sharpshooter_s_routine": {
+    "nome": "Sharpshooter's Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "strider_s_routine": {
+    "nome": "Strider's Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "warden_s_routine": {
+    "nome": "Warden's Routine",
+    "cls": "sw_batedor",
+    "nv": 1
+   },
+   "ideal_of_the_agile": {
+    "nome": "Ideal of the Agile",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_artisan": {
+    "nome": "Ideal of the Artisan",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_contender": {
+    "nome": "Ideal of the Contender",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_fighter": {
+    "nome": "Ideal of the Fighter",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_hunter": {
+    "nome": "Ideal of the Hunter",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_steadfast": {
+    "nome": "Ideal of the Steadfast",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_titan": {
+    "nome": "Ideal of the Titan",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_tranquil": {
+    "nome": "Ideal of the Tranquil",
+    "cls": "sw_sentinela",
+    "nv": 1
+   },
+   "ideal_of_the_vigorous": {
+    "nome": "Ideal of the Vigorous",
+    "cls": "sw_sentinela",
+    "nv": 1
    }
   }
  },

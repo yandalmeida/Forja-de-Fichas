@@ -1,0 +1,556 @@
+{
+ "opcoes": {
+  "classe": {
+   "maneuver_strategist": {
+    "nome": "Estrategista de Manobras",
+    "req": "",
+    "r": "Aprende duas manobras extras. Num descanso curto pode trocar uma delas por outra; num descanso longo, as duas."
+   },
+   "mastery_strategist": {
+    "nome": "Estrategista de Maestria",
+    "req": "",
+    "r": "Escolha uma das maestrias de combate (capítulo 6)."
+   },
+   "skilled_strategist": {
+    "nome": "Estrategista Habilidoso",
+    "req": "",
+    "r": "Ganha proficiência numa perícia e numa ferramenta, ou em duas ferramentas."
+   },
+   "style_strategist": {
+    "nome": "Estrategista de Estilos",
+    "req": "",
+    "r": "Adota um segundo estilo de luta (capítulo 6). Ao fim de um descanso longo pode trocá-lo por outro."
+   },
+   "aura_of_conquest": {
+    "nome": "Aura de Conquista",
+    "req": "",
+    "r": "Uma criatura amedrontada por você que começa o turno a até 1,5 m de você ganha 4 níveis de lento e sofre dano psíquico igual à metade do seu nível de guardião."
+   },
+   "aura_of_conviction": {
+    "nome": "Aura de Convicção",
+    "req": "",
+    "r": "Você e aliados a até 1,5 m têm vantagem nas salvaguardas contra ficar enfeitiçado ou amedrontado."
+   },
+   "aura_of_hatred": {
+    "nome": "Aura de Ódio",
+    "req": "",
+    "r": "Você e aliados a até 1,5 m somam seu modificador de CAR (mínimo +1) à primeira rolagem de dano de arma corpo a corpo de cada rodada."
+   },
+   "aura_of_presence": {
+    "nome": "Aura de Presença",
+    "req": "",
+    "r": "Quando você ou um aliado a até 1,5 m faz uma salvaguarda, pode somar seu modificador de SAB a ela."
+   },
+   "aura_of_protection": {
+    "nome": "Aura de Proteção",
+    "req": "",
+    "r": "Quando uma criatura a até 1,5 m sofre dano, você pode usar sua reação para sofrer esse dano no lugar dela. Só o dano é transferido (nenhum outro efeito) e ele não pode ser reduzido de forma alguma."
+   },
+   "aura_of_vigor": {
+    "nome": "Aura de Vigor",
+    "req": "",
+    "r": "Um aliado que começa o turno a até 1,5 m de você ganha PV temporários iguais ao seu modificador de SAB ou CAR (à sua escolha, mínimo 1)."
+   },
+   "aura_of_warding": {
+    "nome": "Aura de Guarda",
+    "req": "",
+    "r": "Você e aliados a até 1,5 m têm resistência ao dano de poderes da Força."
+   },
+   "vow_of_precision": {
+    "nome": "Voto da Precisão",
+    "req": "",
+    "r": "Sua margem de acerto crítico com ataques desarmados aumenta em 1."
+   },
+   "vow_of_requital": {
+    "nome": "Voto da Retribuição",
+    "req": "",
+    "r": "Se você usou a ação Esquivar e uma criatura a até 1,5 m erra um ataque contra você antes do seu próximo turno, pode usar a reação para fazer um ataque corpo a corpo contra ela com arma de monge ou ataque desarmado."
+   },
+   "vow_of_the_nemesis": {
+    "nome": "Voto da Nêmesis",
+    "req": "",
+    "r": "Ação bônus: uma criatura visível a até 9 m faz salvaguarda de SAB contra sua CD de foco; se passar, fica imune por 24 horas. Se falhar, por 1 minuto tem desvantagem em ataques contra outros que não você e precisa de nova salvaguarda de SAB para se mover a mais de 9 m de você (passando, se move livre naquele turno). Termina antes se você atacar ou mirar outra criatura hostil com poder ou recurso, se um aliado ferir ou mirar o alvo, ou se você usar este voto em outra criatura."
+   },
+   "vow_of_fate": {
+    "nome": "Voto do Destino",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, role 1d20 e anote. Uma vez antes do próximo descanso, pode trocar uma jogada de ataque, salvaguarda ou teste seu ou de criatura a até 1,5 m por esse valor, decidindo antes da rolagem."
+   },
+   "vow_of_fortitude": {
+    "nome": "Voto da Fortitude",
+    "req": "",
+    "r": "Com uma ação ou ação bônus, encerra em você um efeito que o deixa cego ou surdo."
+   },
+   "vow_of_the_limber": {
+    "nome": "Voto do Flexível",
+    "req": "",
+    "r": "No primeiro ataque desarmado do turno, pode gastar 1 ponto de foco para aumentar em 1,5 m o alcance dos seus ataques desarmados até o fim do turno."
+   },
+   "vow_of_deflection": {
+    "nome": "Voto da Deflexão",
+    "req": "",
+    "r": "Ao sofrer dano de um ataque com arma corpo a corpo, pode usar a reação para reduzi-lo em 1d10 + modificador de DES + seu nível de monge."
+   },
+   "vow_of_freedom": {
+    "nome": "Voto da Liberdade",
+    "req": "",
+    "r": "Ignora terreno difícil não aprimorado e pode usar uma ação bônus, em vez de uma ação, para se soltar de efeitos que o deixam agarrado ou contido."
+   },
+   "vow_of_intuition": {
+    "nome": "Voto da Intuição",
+    "req": "",
+    "r": "Não sofre mais desvantagem em ataques contra criaturas a até 3 m por não conseguir vê-las."
+   },
+   "vow_of_restoration": {
+    "nome": "Voto da Restauração",
+    "req": "",
+    "r": "No lugar de um ataque desarmado, pode gastar 1 ponto de foco para tocar uma criatura voluntária ao seu alcance: ela recupera PV iguais ao seu dado de Artes Marciais + modificador de SAB ou CAR (à sua escolha, mínimo +1)."
+   },
+   "vow_of_serenity": {
+    "nome": "Voto da Serenidade",
+    "req": "",
+    "r": "Seu máximo de foco aumenta na metade do seu modificador de SAB ou CAR (à sua escolha, mínimo +1)."
+   },
+   "vow_of_spirit": {
+    "nome": "Voto do Espírito",
+    "req": "",
+    "r": "Pode usar SAB ou CAR no lugar de FOR ou DES nas jogadas de ataque e dano de ataques desarmados e armas de monge, o mesmo modificador nas duas."
+   },
+   "vow_of_the_devoted": {
+    "nome": "Voto do Devoto",
+    "req": "",
+    "r": "Aprende 2 poderes da Força universais, mais um nos níveis 3, 5, 7, 9, 11, 13, 15 e 17, e os conjura gastando 1 ponto de foco por nível do poder, usando sua CD e ataque de foco. Nível máximo do poder: 1 (2 no 7, 3 no 13, 4 no 17); poder de 4º nível só uma vez por descanso longo."
+   },
+   "vow_of_the_fighter": {
+    "nome": "Voto do Lutador",
+    "req": "",
+    "r": "Escolha um estilo de luta (capítulo 6)."
+   },
+   "vow_of_the_focused": {
+    "nome": "Voto do Concentrado",
+    "req": "",
+    "r": "Escolha FOR, CON ou INT ao fazer o voto: ela substitui SAB ou CAR nos seus recursos de monge, exceto outros votos e os recursos de Tradição Monástica."
+   },
+   "vow_of_the_open_mind": {
+    "nome": "Voto da Mente Aberta",
+    "req": "",
+    "r": "Ganha proficiência numa perícia à sua escolha. Gastando 1 ponto de foco e 10 minutos meditando sobre uma perícia em que é proficiente, passa a somar SAB ou CAR aos testes dela (só uma perícia por vez)."
+   },
+   "vow_of_the_sentry": {
+    "nome": "Voto da Sentinela",
+    "req": "",
+    "r": "Ganha proficiência em armaduras leves e médias e mantém Artes Marciais e Movimento sem Armadura usando-as, desde que sem escudo."
+   },
+   "vow_of_the_versatile": {
+    "nome": "Voto do Versátil",
+    "req": "",
+    "r": "No ataque desarmado da ação bônus de Artes Marciais ou da Rajada de Golpes, pode atacar com uma arma de monge empunhada, usando seu dado de Artes Marciais como dano."
+   },
+   "mentor_s_exploit": {
+    "nome": "Truque do Mentor",
+    "req": "",
+    "r": "Uma vez por turno, quando você e um aliado a até 18 m que o vê e ouve fazem salvaguarda contra o mesmo efeito, você pode aceitar desvantagem para dar vantagem a ele. Vale antes ou depois das rolagens, mas antes do mestre anunciar o resultado."
+   },
+   "fate_s_exploit": {
+    "nome": "Truque do Destino",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, role 1d20 e anote. Uma vez antes do próximo descanso, pode trocar uma jogada de ataque, salvaguarda ou teste seu ou de criatura a até 1,5 m por esse valor, decidindo antes da rolagem."
+   },
+   "commander_s_exploit": {
+    "nome": "Truque do Comandante",
+    "req": "",
+    "r": "Ganha proficiência em armaduras médias."
+   },
+   "explorer_s_exploit": {
+    "nome": "Truque do Explorador",
+    "req": "",
+    "r": "Prende a respiração pelo dobro do tempo normal e sofre metade do dano de quedas."
+   },
+   "fighter_s_exploit": {
+    "nome": "Truque do Lutador",
+    "req": "",
+    "r": "Escolha um estilo de luta (capítulo 6)."
+   },
+   "freedom_s_exploit": {
+    "nome": "Truque da Liberdade",
+    "req": "",
+    "r": "Ignora terreno difícil não aprimorado e pode usar uma ação bônus, em vez de uma ação, para se soltar de efeitos que o deixam agarrado ou contido."
+   },
+   "guerrilla_s_exploit": {
+    "nome": "Truque do Guerrilheiro",
+    "req": "",
+    "r": "Precisa de só 3 horas de sono num descanso longo (em vez de 6) e, se o descanso for interrompido, basta completá-lo, sem recomeçar. Tem vantagem nas salvaguardas contra exaustão."
+   },
+   "learner_s_exploit": {
+    "nome": "Truque do Aprendiz",
+    "req": "",
+    "r": "Ganha proficiência numa perícia e numa ferramenta, ou em duas ferramentas. Pode ser escolhido várias vezes, com escolhas novas."
+   },
+   "skill_s_exploit": {
+    "nome": "Truque da Perícia",
+    "req": "",
+    "r": "Ao usar a ação Atacar, pode aplicar um truque de perícia que conheça (exige proficiência na perícia): 2 usos no total, +1 nos níveis 5, 9, 13 e 17, recuperados no descanso longo; pode ser escolhido várias vezes. Quase todos são uma disputa de perícia contra um alvo a até 9 m (Furtividade: +10 no próximo ataque; Intimidação: amedrontado; Persuasão: enfeitiçado; Enganação/Atuação: vantagem para os outros atacarem; Prestidigitação: cego até o fim do turno, a 4,5 m; Medicina: incapacitado; Atletismo: agarrado e contido; Acrobacia: move 3 m sem ataques de oportunidade; e outros para Percepção, Lidar com Animais, Natureza, Tecnologia, Investigação, Intuição, Sobrevivência, Pilotagem e Conhecimento). Falhar costuma impedir repetir no mesmo alvo por 1 hora."
+   },
+   "technologist_s_exploit": {
+    "nome": "Truque do Tecnólogo",
+    "req": "",
+    "r": "Aprende um poder de tecnologia de 1º nível e pode conjurá-lo uma vez por descanso longo, com INT, usando um wristpad. Pode ser escolhido várias vezes, com poderes diferentes."
+   },
+   "weaponmaster_s_exploit": {
+    "nome": "Truque do Mestre de Armas",
+    "req": "",
+    "r": "Ganha proficiência em três blasters ou vibroarmas sem as propriedades pesada e força. Pode ser escolhido várias vezes, com armas diferentes."
+   },
+   "feeling_the_pressure": {
+    "nome": "Sentindo a Pressão",
+    "req": "",
+    "r": "Ao tirar 4 ou mais em Risco e Recompensa, o alvo da sua Análise Crítica também tem desvantagem nos ataques contra você até o início do seu próximo turno."
+   },
+   "cold_read": {
+    "nome": "Leitura Fria",
+    "req": "",
+    "r": "Com uma ação, faz um teste de SAB (Intuição) contra CAR (Enganação) do alvo; se vencer, sabe a próxima ação que ele pretende fazer, se a situação não mudar muito."
+   },
+   "the_magic_number": {
+    "nome": "O Número Mágico",
+    "req": "",
+    "r": "Ao tirar 7 num teste ou salvaguarda, pode rolar de novo com vantagem."
+   },
+   "take_a_chance": {
+    "nome": "Arriscar",
+    "req": "",
+    "r": "Antes de um ataque, gaste um dado de superioridade: se errar, ele se perde sem efeito; se acertar, aplica ao alvo duas outras manobras que conhece sem gastar mais dados."
+   },
+   "ace_up_your_sleeve": {
+    "nome": "Ás na Manga",
+    "req": "",
+    "r": "Em testes de DES (Prestidigitação) ou CAR (Enganação), pode gastar um dado de superioridade e somá-lo ao total."
+   },
+   "against_the_house": {
+    "nome": "Contra a Banca",
+    "req": "",
+    "r": "Num teste de CAR (Persuasão) para pechinchar, pode desafiar o alvo num jogo de azar; se ele aceitar e você vencer o teste com um kit de jogo, a Persuasão é sucesso automático."
+   },
+   "ante_up": {
+    "nome": "Aposta Inicial",
+    "req": "",
+    "r": "Se, ao rolar iniciativa, não estiver surpreso e ficar em primeiro, ganha uma ação extra no seu primeiro turno do combate."
+   },
+   "calculated_bluff": {
+    "nome": "Blefe Calculado",
+    "req": "",
+    "r": "Em testes de CAR, pode usar o modificador de INT ou SAB no lugar."
+   },
+   "advanced_remote_healer": {
+    "nome": "Curandeiro Remoto Avançado",
+    "req": "",
+    "r": "O alcance de Curandeiro Remoto sobe para 18 m."
+   },
+   "patient_protector": {
+    "nome": "Protetor de Pacientes",
+    "req": "",
+    "r": "Criaturas a até 1,5 m do alvo da sua Análise Crítica também contam como alvos dela."
+   },
+   "surgical_precision": {
+    "nome": "Precisão Cirúrgica",
+    "req": "",
+    "r": "Seus ataques com arma que acertam o alvo da sua Análise Crítica causam dano extra igual ao seu modificador de DES."
+   },
+   "from_the_brink": {
+    "nome": "Da Beira do Abismo",
+    "req": "",
+    "r": "Se o alvo da sua Análise Crítica cairia a 0 PV, use a reação e encerre a análise para deixá-lo com 1 PV. Cada criatura só se beneficia de novo após um descanso longo."
+   },
+   "experimental_treatments": {
+    "nome": "Tratamentos Experimentais",
+    "req": "",
+    "r": "Logo após uma manobra sua fazer uma criatura recuperar PV ou ganhar PV temporários, pode rolar na tabela de Efeitos Colaterais; o efeito dura até ela fazer um descanso longo ou você usar isto de novo. 2 usos (+1 nos níveis 5, 9, 13 e 17), recuperados num descanso curto ou longo."
+   },
+   "health_advisor": {
+    "nome": "Conselheiro de Saúde",
+    "req": "",
+    "r": "Quando o alvo da sua Análise Crítica começa o turno, você pode usar a reação para dar a ele PV temporários iguais a 1/4 do seu nível de erudito + bônus de proficiência, até o início do próximo turno dele."
+   },
+   "tend_the_wounded": {
+    "nome": "Cuidar dos Feridos",
+    "req": "",
+    "r": "Você e aliados que você pode tocar recuperam 1d4 PV extras ao gastar Dados de Vida no fim de um descanso curto. O dado sobe para 1d6 no nível 5, 1d8 no 9, 1d10 no 13 e 1d12 no 17."
+   },
+   "dominating_presence": {
+    "nome": "Presença Dominadora",
+    "req": "",
+    "r": "Ação bônus: um humanoide que entende você e está enfeitiçado ou amedrontado por você faz salvaguarda de SAB contra sua CD de manobra; se falhar, até o fim do seu próximo turno só faz as ações que você escolher, e você pode usar sua reação para obrigá-lo a usar a dele. Uma vez por descanso curto ou longo."
+   },
+   "demanding_leader": {
+    "nome": "Líder Exigente",
+    "req": "",
+    "r": "O alcance das suas manobras aumenta em 3 m; as de toque passam a ter 3 m."
+   },
+   "influencer": {
+    "nome": "Influenciador",
+    "req": "",
+    "r": "O alcance de Diplomata Motivador sobe para 4,5 m."
+   },
+   "reliable_words": {
+    "nome": "Palavras Confiáveis",
+    "req": "",
+    "r": "Seus testes de CAR (Enganação, Intimidação ou Persuasão) ganham um valor mínimo de rolagem (capítulo 7)."
+   },
+   "charming_feint": {
+    "nome": "Finta Encantadora",
+    "req": "",
+    "r": "Aliados no alcance de Diplomata Motivador também somam ao dano metade do seu modificador de Análise Crítica."
+   },
+   "social_opportunist": {
+    "nome": "Oportunista Social",
+    "req": "",
+    "r": "Soma metade do bônus de proficiência aos testes de CAR que ainda não o incluem."
+   },
+   "tyrant_s_ferocity": {
+    "nome": "Ferocidade do Tirano",
+    "req": "",
+    "r": "Tem vantagem em ataques contra criaturas enfeitiçadas ou amedrontadas por você."
+   },
+   "master_s_advice": {
+    "nome": "Conselho de Mestre",
+    "req": "",
+    "r": "Ao usar Conselho Sábio, no primeiro teste da perícia escolhida cada alvo soma seu modificador de Análise Crítica inteiro. Exige Conselho de Especialista."
+   },
+   "adaptive": {
+    "nome": "Adaptável",
+    "req": "",
+    "r": "Quando o alvo da sua Análise Crítica cai a 0 PV, pode usar a reação para passar a análise a outra criatura no alcance."
+   },
+   "lingering_advice": {
+    "nome": "Conselho Duradouro",
+    "req": "",
+    "r": "Os alvos de Conselho Sábio mantêm o benefício pela duração inteira."
+   },
+   "moderately_armored": {
+    "nome": "Armadura Moderada",
+    "req": "",
+    "r": "Ganha proficiência em armaduras médias."
+   },
+   "targeted_analysis": {
+    "nome": "Análise Direcionada",
+    "req": "",
+    "r": "Seus ataques contra o alvo da sua Análise Crítica nunca têm desvantagem."
+   },
+   "hardened_mind": {
+    "nome": "Mente Endurecida",
+    "req": "",
+    "r": "Tem vantagem em salvaguardas contra ilusões e em testes de INT para percebê-las, e resistência a dano psíquico."
+   },
+   "quick_analysis": {
+    "nome": "Análise Rápida",
+    "req": "",
+    "r": "Ao rolar iniciativa sem estar surpreso, pode usar a reação para ativar a Análise Crítica."
+   },
+   "reliable_sources": {
+    "nome": "Fontes Confiáveis",
+    "req": "",
+    "r": "Testes de INT (Conhecimento) ou INT (Natureza) em que você soma proficiência ganham um valor mínimo de rolagem (capítulo 7)."
+   },
+   "academic_memory": {
+    "nome": "Memória Acadêmica",
+    "req": "",
+    "r": "Lembra de tudo o que leu e entendeu no último mês: livros, mapas, placas, listas e afins."
+   },
+   "ambassador": {
+    "nome": "Embaixador",
+    "req": "",
+    "r": "Aprende três idiomas à sua escolha. Pode ser escolhida várias vezes."
+   },
+   "clever_applications": {
+    "nome": "Aplicações Engenhosas",
+    "req": "",
+    "r": "Ganha proficiência com armas improvisadas, que têm acuidade para você e causam 1d6 de dano. Pelo Conselho Sábio pode dar essa proficiência a aliados, que a mantêm pela duração inteira."
+   },
+   "expert_s_advice": {
+    "nome": "Conselho de Especialista",
+    "req": "",
+    "r": "Ao usar Conselho Sábio, no primeiro teste da perícia escolhida cada alvo soma metade do seu modificador de Análise Crítica."
+   },
+   "lifelong_learning": {
+    "nome": "Aprendizado Constante",
+    "req": "",
+    "r": "Ganha proficiência numa perícia e numa ferramenta, ou em duas ferramentas. Pode ser escolhida várias vezes, com escolhas novas."
+   },
+   "malleable_maneuvering": {
+    "nome": "Manobras Maleáveis",
+    "req": "",
+    "r": "Aprende duas manobras extras. Num descanso curto pode trocar uma delas por outra; num descanso longo, as duas."
+   },
+   "mental_prowess": {
+    "nome": "Proeza Mental",
+    "req": "",
+    "r": "Em testes de FOR (Atletismo) ou DES (Acrobacia) para agarrar ou se livrar de agarrão, rede ou outra contenção, pode usar o modificador de Análise Crítica."
+   },
+   "perfect_maneuver": {
+    "nome": "Manobra Perfeita",
+    "req": "",
+    "r": "Seus dados de superioridade ganham um valor mínimo de rolagem (capítulo 7)."
+   },
+   "rancor_s_discipline": {
+    "nome": "Disciplina do Rancor",
+    "req": "",
+    "r": "Escolha SAB ou CAR: ela substitui INT nos seus recursos de erudito, exceto outras descobertas e os recursos de Busca Acadêmica."
+   },
+   "resolute": {
+    "nome": "Resoluto",
+    "req": "",
+    "r": "Soma seu modificador de INT às salvaguardas contra efeitos de enfeitiçar e amedrontar."
+   },
+   "running_on_fumes": {
+    "nome": "No Limite",
+    "req": "",
+    "r": "Precisa de só 3 horas de sono num descanso longo (em vez de 6) e, se o descanso for interrompido, basta completá-lo, sem recomeçar. Tem vantagem nas salvaguardas contra exaustão."
+   },
+   "survival_expert": {
+    "nome": "Especialista em Sobrevivência",
+    "req": "",
+    "r": "Pode usar o modificador de Análise Crítica no lugar de SAB em testes de Sobrevivência e tem vantagem nas salvaguardas contra veneno."
+   },
+   "tech_amateur": {
+    "nome": "Amador em Tecnologia",
+    "req": "",
+    "r": "Aprende um poder de tecnologia de 1º nível e pode conjurá-lo uma vez por descanso longo, com INT, usando um wristpad. Pode ser escolhida várias vezes, com poderes diferentes."
+   },
+   "universal_language": {
+    "nome": "Linguagem Universal",
+    "req": "",
+    "r": "Consegue passar ideias simples, com expressões e gestos, a qualquer criatura com INT 6 ou mais."
+   },
+   "versatile_maneuvers": {
+    "nome": "Manobras Versáteis",
+    "req": "",
+    "r": "Duas manobras que você conhece passam a contar como manobras gerais; ganha mais uma nos níveis 5, 9, 13 e 17. A cada nível de erudito, pode trocar uma delas por outra que conheça."
+   },
+   "unbound_commander": {
+    "nome": "Comandante sem Limites",
+    "req": "",
+    "r": "O alcance da sua Análise Crítica sobe para 36 m."
+   },
+   "commander_s_armor": {
+    "nome": "Armadura do Comandante",
+    "req": "",
+    "r": "Ganha proficiência em armaduras médias; se já a tiver, em armaduras pesadas."
+   },
+   "contingency_plan": {
+    "nome": "Plano de Contingência",
+    "req": "",
+    "r": "Quando o alvo da sua Análise Crítica faz um acerto crítico, pode usar a reação e gastar um dado de superioridade para torná-lo um acerto normal."
+   },
+   "fighting_style": {
+    "nome": "Estilo de Luta",
+    "req": "",
+    "r": "Escolha um estilo de luta (capítulo 6)."
+   },
+   "firing_command": {
+    "nome": "Comando de Fogo",
+    "req": "",
+    "r": "Pode usar a ação Ajudar como ação bônus; ao ajudar um aliado a atacar o alvo da sua Análise Crítica, a ajuda alcança 9 m."
+   },
+   "observant_leader": {
+    "nome": "Líder Observador",
+    "req": "",
+    "r": "Tem vantagem em testes de SAB (Percepção) que dependem da visão."
+   },
+   "studied_commander": {
+    "nome": "Comandante Estudado",
+    "req": "",
+    "r": "Em testes de INT (Conhecimento) ou INT (Tecnologia) sobre batalhas, táticas ou armamento, pode gastar um dado de superioridade e somá-lo."
+   },
+   "tactical_retreat": {
+    "nome": "Recuo Tático",
+    "req": "",
+    "r": "Ao usar a ação Disparada, ataques de oportunidade contra você têm desvantagem."
+   },
+   "adaptability_routine": {
+    "nome": "Rotina da Adaptabilidade",
+    "req": "",
+    "r": "No início de cada turno, escolha um atributo cuja salvaguarda você não tem proficiência: até seu próximo turno, soma metade do bônus de proficiência a ela. Pode, em vez disso, estender o benefício aos aliados a até 1,5 m."
+   },
+   "maven_s_routine": {
+    "nome": "Rotina do Especialista",
+    "req": "",
+    "r": "No início de cada turno, pode ganhar resistência ao dano de poderes de tecnologia até seu próximo turno. Pode, em vez disso, estender o benefício aos aliados a até 1,5 m."
+   },
+   "mesmer_s_routine": {
+    "nome": "Rotina do Hipnotizador",
+    "req": "",
+    "r": "No início de cada turno, pode ganhar vantagem nas salvaguardas contra efeitos que deixariam você incapacitado ou adormecido até seu próximo turno. Pode, em vez disso, estender o benefício aos aliados a até 1,5 m."
+   },
+   "nomad_s_routine": {
+    "nome": "Rotina do Nômade",
+    "req": "",
+    "r": "No início de cada turno, pode ganhar vantagem nas salvaguardas de CON contra exaustão de fontes não aprimoradas e ficar adaptado a calor e frio. Pode, em vez disso, estender o benefício aos aliados a até 1,5 m."
+   },
+   "responder_s_routine": {
+    "nome": "Rotina do Socorrista",
+    "req": "",
+    "r": "Ao rolar iniciativa, pode somar seu bônus de proficiência a ela e ter vantagem em ataques contra criaturas que ainda não agiram. Ou, em vez disso, aliados a até 1,5 m somam metade do bônus à iniciativa e têm vantagem no primeiro ataque contra quem ainda não agiu."
+   },
+   "sharpshooter_s_routine": {
+    "nome": "Rotina do Atirador",
+    "req": "",
+    "r": "No início de cada turno, pode somar seu modificador de INT ao primeiro ataque com arma até seu próximo turno. Ou, em vez disso, aliados a até 1,5 m somam metade do modificador ao primeiro ataque deles."
+   },
+   "strider_s_routine": {
+    "nome": "Rotina do Andarilho",
+    "req": "",
+    "r": "No início de cada turno, pode fazer cada nível de lento reduzir seu deslocamento em só 1,5 m (a menos que o zere) até seu próximo turno. Pode, em vez disso, estender o benefício aos aliados a até 1,5 m."
+   },
+   "warden_s_routine": {
+    "nome": "Rotina do Guarda",
+    "req": "",
+    "r": "No início de cada turno, pode ganhar deslocamento de rastejar, escalar e nadar igual ao de caminhada até seu próximo turno. Pode, em vez disso, estender o benefício aos aliados a até 1,5 m."
+   },
+   "ideal_of_the_agile": {
+    "nome": "Ideal do Ágil",
+    "req": "",
+    "r": "Ganha deslocamento de nado e escalada igual ao de caminhada; no salto em distância alcança até 0,3 m × o dobro do valor de SAB ou CAR, e no salto em altura 0,3 m × (3 + o dobro do modificador). Manifestação (ação bônus): por 1 minuto, ataques de oportunidade contra você têm desvantagem."
+   },
+   "ideal_of_the_artisan": {
+    "nome": "Ideal do Artesão",
+    "req": "",
+    "r": "Escolha uma perícia ou ferramenta em que é proficiente: soma metade do modificador de SAB ou CAR (mínimo 1) aos testes dela. Manifestação (ação): por 10 minutos o bônus vira o modificador inteiro e vale para uma segunda perícia ou ferramenta."
+   },
+   "ideal_of_the_contender": {
+    "nome": "Ideal do Competidor",
+    "req": "",
+    "r": "Seu dano desarmado sobe um passo (1 → d4 → d6 → d8) e os ataques desarmados ganham acuidade. Manifestação (ação bônus): por 1 minuto eles contam como aprimorados e você pode usar SAB ou CAR no lugar de FOR para agarrar ou escapar de agarrão."
+   },
+   "ideal_of_the_fighter": {
+    "nome": "Ideal do Lutador",
+    "req": "",
+    "r": "Escolha um estilo de luta (capítulo 6). Manifestação (ação bônus): por 1 minuto conhece a maestria correspondente a esse estilo, ou outra à sua escolha se já a tiver."
+   },
+   "ideal_of_the_hunter": {
+    "nome": "Ideal do Caçador",
+    "req": "",
+    "r": "Ganha visão no escuro de 18 m (ou +9 m se já tiver). Manifestação (ação bônus): por 1 minuto enxerga normalmente na escuridão aprimorada e tem percepção às cegas de 3 m."
+   },
+   "ideal_of_the_steadfast": {
+    "nome": "Ideal do Inabalável",
+    "req": "",
+    "r": "No lugar de um ataque corpo a corpo com arma, pode exigir salvaguarda de DES (CD 8 + seu bônus de ataque com a arma); vantagem sua vira desvantagem dele e vice-versa, e na falha ele sofre o dano e os efeitos de um acerto. Manifestação (ação bônus): por 1 minuto, quem passar sofre metade do dano, e quem tirar 1 sofre o dano máximo."
+   },
+   "ideal_of_the_titan": {
+    "nome": "Ideal do Titã",
+    "req": "",
+    "r": "Ganha proficiência em armaduras médias. Manifestação (ação bônus): por 1 minuto tem vantagem em testes e ataques que empurram criaturas à força, e a distância aumenta em 1,5 m."
+   },
+   "ideal_of_the_tranquil": {
+    "nome": "Ideal do Tranquilo",
+    "req": "",
+    "r": "Ao fim de um descanso curto ou longo, ganha pontos de Força temporários iguais à metade do modificador de SAB ou CAR (mínimo 1), gastos primeiro e perdidos no próximo descanso. Manifestação (ação): recupera pontos de Força iguais à metade desse modificador (mínimo 1)."
+   },
+   "ideal_of_the_vigorous": {
+    "nome": "Ideal do Vigoroso",
+    "req": "",
+    "r": "Ao rolar Dados de Vida para recuperar PV, pode usar SAB ou CAR no lugar de CON. Manifestação (ação): ganha PV temporários iguais à metade do seu nível de sentinela + modificador de SAB ou CAR (mínimo 1)."
+   }
+  }
+ }
+}

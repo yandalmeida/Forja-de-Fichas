@@ -60,6 +60,128 @@ function swOpcoesDoGrupo(grupo) {
     .sort((a, b) => a[1].localeCompare(b[1], 'pt'));
 }
 
+/* opções de cada classe (no Foundry, "invocations"): quantas a classe conhece por nível (tabelas das classes do SW5e).
+   As modificações do engenheiro dependem do arquétipo (armadura, arma ou arnês modificado). */
+const SW_OPCOES_DE_CLASSE = [
+  [
+    'sw_berserker',
+    'Instintos de Berserker',
+    [
+      [2, 2],
+      [7, 3],
+      [13, 4],
+      [17, 5]
+    ]
+  ],
+  [
+    'sw_consular',
+    'Conjuração Fortalecida',
+    [
+      [2, 2],
+      [9, 3],
+      [17, 4]
+    ]
+  ],
+  [
+    'sw_engenheiro',
+    'Modificações',
+    [
+      [3, 4],
+      [5, 5],
+      [9, 6],
+      [11, 7],
+      [13, 8],
+      [17, 9]
+    ],
+    /(armormech|armstech|gadgeteer)_engineering$/
+  ],
+  [
+    'sw_guerreiro',
+    'Estratégias de Guerreiro',
+    [
+      [3, 1],
+      [7, 2],
+      [13, 3],
+      [17, 4]
+    ]
+  ],
+  [
+    'sw_guardiao',
+    'Auras do Guardião',
+    [
+      [3, 1],
+      [10, 2],
+      [18, 3]
+    ]
+  ],
+  [
+    'sw_monge',
+    'Votos Monásticos',
+    [
+      [2, 2],
+      [7, 3],
+      [13, 4],
+      [17, 5]
+    ]
+  ],
+  [
+    'sw_operativo',
+    'Truques de Operativo',
+    [
+      [2, 2],
+      [7, 3],
+      [13, 4],
+      [17, 5]
+    ]
+  ],
+  [
+    'sw_erudito',
+    'Descobertas',
+    [
+      [2, 2],
+      [3, 4],
+      [5, 5],
+      [9, 6],
+      [11, 7],
+      [13, 8],
+      [17, 9]
+    ]
+  ],
+  [
+    'sw_batedor',
+    'Rotinas de Batedor',
+    [
+      [3, 1],
+      [7, 2],
+      [15, 3]
+    ]
+  ],
+  [
+    'sw_sentinela',
+    'Ideais do Sentinela',
+    [
+      [2, 2],
+      [6, 3],
+      [11, 4]
+    ]
+  ]
+];
+function opcoesDeClasseSw() {
+  const todas = Object.entries((window.SW5E && SW5E.OPCOES && SW5E.OPCOES.classe) || {});
+  return SW_OPCOES_DE_CLASSE.map(([classe, nome, qtd, sub]) => {
+    const opcoes = todas
+      .filter(([, o]) => o.cls === classe)
+      .map(([chave, o]) => {
+        // a opção que pede um arquétipo só aparece para ele (escOk lê fx.cls e fx.sub)
+        const fx = o.arq ? { cls: classe, sub: new RegExp('(^|_)' + o.arq + '$') } : null;
+        const resumo = o.r + (o.req ? ' Requer: ' + o.req + '.' : '');
+        return [chave, o.n, o.nv || 1, resumo, fx, null];
+      })
+      .sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1], 'pt'));
+    return { id: 'sw_cl_' + classe.slice(3), n: nome, cls: classe, ...(sub ? { sub } : {}), qtd, o: opcoes };
+  });
+}
+
 /* quantas vezes a ficha tem um talento (alguns do SW5e podem ser escolhidos várias vezes) */
 const swVezesDoTalento = (f, chave) => (f.tl || []).filter(t => t.k === chave).length;
 
@@ -111,5 +233,6 @@ const swVezesDoTalento = (f, chave) => (f.tl || []).filter(t => t.k === chave).l
       o: maestrias
     }
   ];
+  for (const grupo of opcoesDeClasseSw()) grupos.push(grupo);
   for (const grupo of grupos) ESC.G.push({ v: '*', sw: true, ...grupo });
 })();

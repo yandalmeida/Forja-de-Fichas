@@ -109,7 +109,8 @@ for g,itens in base.get('opcoes',{}).items():
         P=pt.get('opcoes',{}).get(g,{}).get(k)
         if not P:faltas.append(f'opção {g}.{k}');P={}
         OPCOES[g][k]={'n':P.get('nome',o['nome']),'r':P.get('r',''),**({'req':P['req']} if P.get('req') else {}),
-            **({'tipo':o['tipo']} if o.get('tipo') else {}),**({'ativ':o['ativ']} if o.get('ativ') else {})}
+            **({'tipo':o['tipo']} if o.get('tipo') else {}),**({'ativ':o['ativ']} if o.get('ativ') else {}),
+            **{c:o[c] for c in ('cls','arq','nv') if o.get(c)}}   # opções de classe: classe, arquétipo exigido e nível mínimo
 # inimigos: mesmo formato dos monstros do SRD (SRDMON, ver 50-oficina/080-monstros.js), para a mesa e a Oficina usarem igual
 DANO_PT={'kinetic':'Cinético','energy':'Energia','ion':'Íon','sonic':'Sônico','fire':'Fogo','cold':'Frio','lightning':'Elétrico','lightining':'Elétrico',
   'acid':'Ácido','poison':'Veneno','psychic':'Psíquico','necrotic':'Necrótico','force':'Força','true':'Verdadeiro','healing':'Cura','':''}

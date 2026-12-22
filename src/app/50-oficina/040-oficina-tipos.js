@@ -38,13 +38,13 @@ const NOMES_SW = {
 const TEXTOS_SW = {
   sub: ['🎭', 'Crie um arquétipo', 'Escolha a classe do SW5e e escreva as características de cada nível. Aparece nas fichas de SW5e.'],
   tal: ['⭐', 'Crie um talento', 'Atributo, perícia, PV, deslocamento ou só um texto. Aparece na escolha de talentos das fichas de SW5e.'],
-  esp: ['🧬', 'Crie uma espécie', 'Tamanho, deslocamento, traços e resistências. Aparece na escolha de espécie das fichas de SW5e.'],
+  esp: ['🧍', 'Crie uma espécie', 'Tamanho, deslocamento, traços e resistências. Aparece na escolha de espécie das fichas de SW5e.'],
   bg: ['📜', 'Crie um antecedente', 'Perícias, ferramentas e equipamento para a história do personagem na galáxia.'],
   mag: ['✨', 'Crie um poder', 'Da Força (luz, sombra ou universal) ou de tecnologia. Ele rola direto da ficha e gasta pontos, como os outros.'],
   arma: ['⚔', 'Crie uma arma', 'Blaster, vibroarma ou sabre: dado, tipo de dano e propriedades. Aparece em Adicionar e na loja das fichas de SW5e.'],
   armd: ['🛡', 'Crie uma armadura ou um escudo', 'Diga a categoria e a CA, e a ficha faz a conta.'],
   item: ['🎒', 'Crie um item', 'Equipamento com bônus na CA, nos ataques e nas salvaguardas, que entram sozinhos ao equipar.'],
-  mon: ['👾', 'Crie um inimigo', 'Monte do zero ou copie um do bestiário do SW5e. Na mesa, ele vira token com ficha, ataques e iniciativa.']
+  mon: ['🤖', 'Crie um inimigo', 'Monte do zero ou copie um do bestiário do SW5e. Na mesa, ele vira token com ficha, ataques e iniciativa.']
 };
 function tiposDoModo() {
   const sw = modoSis() === 'sw5e';
