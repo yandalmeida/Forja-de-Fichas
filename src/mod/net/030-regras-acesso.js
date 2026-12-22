@@ -10,18 +10,26 @@
    derrubado ou despistado com Slide; o REZ de um ICE vale para todos os netrunners (o menor registrado entre eles). */
 
 const ALCANCE_DO_ACESSO = 6;
+/* com o hardware Range Upgrade no deck, o alcance sobe para 8 m (livro) */
+function alcanceDe(ficha) {
+  return ficha && ficha.cp && ficha.cp.deck && (ficha.cp.deck.hw || []).includes('range') ? 8 : ALCANCE_DO_ACESSO;
+}
+const temHardware = (ficha, chave) => !!(ficha && ficha.cp && ficha.cp.deck && (ficha.cp.deck.hw || []).includes(chave));
 
 /* ---------- ponto de acesso ---------- */
-function pontosDeAcesso(idArquitetura) {
-  return [...MP.toks.values()].filter(t => t.dados && t.dados.netp === idArquitetura);
+/* ponto escondido (token oculto) só existe para o mestre até o Scanner de alguém revelar */
+function pontosDeAcesso(idArquitetura, inclusiveEscondidos) {
+  const veTudo = inclusiveEscondidos || (SES && SES.souMestre);
+  return [...MP.toks.values()].filter(t => t.dados && t.dados.netp === idArquitetura && (veTudo || !t.oculto));
 }
-function distanciaAoAcesso(token, idArquitetura) {
-  const pontos = pontosDeAcesso(idArquitetura);
+/* com parede no meio (porta aberta não conta) o ponto não serve para conectar */
+function distanciaAoAcesso(token, idArquitetura, {ignorarParede} = {}) {
+  const pontos = pontosDeAcesso(idArquitetura).filter(ponto => ignorarParede || typeof cpNetParedeEntre !== 'function' || !cpNetParedeEntre(token, ponto));
   if (!token || !pontos.length) return Infinity;
   return Math.min(...pontos.map(ponto => cpMetros(token, ponto)));
 }
-function noAlcance(token, idArquitetura) {
-  return distanciaAoAcesso(token, idArquitetura) <= ALCANCE_DO_ACESSO;
+function noAlcance(token, idArquitetura, ficha, opcoes) {
+  return distanciaAoAcesso(token, idArquitetura, opcoes) <= alcanceDe(ficha || minhaFichaDeNetrunner());
 }
 
 /* ---------- quem pode conectar ---------- */
@@ -30,9 +38,19 @@ function motivoParaNaoConectar(ficha, token, idArquitetura) {
   if (!ficha) return 'Escolha a sua ficha de Cyberpunk na aba Mesa.';
   if (ficha.cp.papel !== 'netrunner' || interfaceDe(ficha) < 1) return 'Só netrunners (com Interface) conectam na NET.';
   if (!ficha.cp.deck.q) return 'Sem cyberdeck não dá para conectar: escolha um na aba Papel.';
-  if (!pontosDeAcesso(idArquitetura).length) return 'O mestre ainda não pôs um ponto de acesso desta arquitetura no mapa.';
-  if (!noAlcance(token, idArquitetura)) {
-    return `Vá até o ponto de acesso no mapa: você está a ${distanciaAoAcesso(token, idArquitetura)} m e precisa estar a até ${ALCANCE_DO_ACESSO} m.`;
+  if (espacosUsados(ficha) > espacosTotais(ficha)) return 'O deck passou dos espaços: tire programas ou hardware na aba Papel antes de conectar.';
+  if (!pontosDeAcesso(idArquitetura).length) {
+    return pontosDeAcesso(idArquitetura, true).length ? 'Você não sabe onde fica o ponto de acesso: use o Scanner no painel do seu token.'
+      : 'O mestre ainda não pôs um ponto de acesso desta arquitetura no mapa.';
+  }
+  if (!noAlcance(token, idArquitetura, ficha) && noAlcance(token, idArquitetura, ficha, {ignorarParede: true})) {
+    return 'Uma parede fica entre você e o ponto de acesso: chegue por outro lado (porta aberta não atrapalha).';
+  }
+  if (!noAlcance(token, idArquitetura, ficha)) {
+    return `Vá até o ponto de acesso no mapa: você está a ${distanciaAoAcesso(token, idArquitetura, {ignorarParede: true})} m e precisa estar a até ${alcanceDe(ficha)} m.`;
+  }
+  if (combateLigado() && typeof cpNetCarnalNaRodada === 'function' && cpNetCarnalNaRodada()) {
+    return 'Você já fez uma Ação Carnal neste turno: conecte no próximo.';
   }
   const estado = estadoDo(token);
   if (estado && estado.a !== idArquitetura) return 'Você já está conectado em outra arquitetura: desconecte antes.';
@@ -44,9 +62,11 @@ function combateLigado() {
   const iniciativa = typeof iniObj === 'function' ? iniObj() : null;
   return iniciativa && iniciativa.dados && iniciativa.dados.on ? iniciativa : null;
 }
+/* rodada em combate (com o id do combate, para um combate novo não herdar o anterior) ou contador fora dele */
+const chaveDaRodada = (iniciativa, mais = 0) => 'r' + ((iniciativa.dados.r || 1) + mais) + '@' + (iniciativa.dados.cid || '');
 function chaveDoTurno(estado) {
   const iniciativa = combateLigado();
-  return iniciativa ? 'r' + (iniciativa.dados.r || 1) : 'livre' + ((estado.ac && estado.ac.livre) || 0);
+  return iniciativa ? chaveDaRodada(iniciativa) : 'livre' + ((estado.ac && estado.ac.livre) || 0);
 }
 function turnoDo(estado) {
   const chave = chaveDoTurno(estado);
@@ -54,11 +74,33 @@ function turnoDo(estado) {
   return {...atual, livre: (estado.ac && estado.ac.livre) || 0};
 }
 /* devolve o motivo do bloqueio, ou '' se pode */
+/* Ações na NET deste turno: pela Interface, menos 1 se um Wisp ou Vrizzbolt pegou (mínimo 2) */
+function acoesDoTurno(ficha, estado) {
+  const total = acoesNaNet(interfaceDe(ficha));
+  return estado && estado.menos && estado.menos === chaveDoTurno(estado) ? Math.max(2, total - 1) : total;
+}
+/* a chave do turno seguinte (para efeitos que valem "no próximo turno") */
+function proximaChave(estado) {
+  const iniciativa = combateLigado();
+  return iniciativa ? chaveDaRodada(iniciativa, 1) : 'livre' + (((estado.ac && estado.ac.livre) || 0) + 1);
+}
+/* número do turno (rodada em combate, contador fora dele): Kraken e Superglue valem até certo número */
+function numeroDoTurno(estado) {
+  const iniciativa = combateLigado();
+  return iniciativa ? iniciativa.dados.r || 1 : (estado.ac && estado.ac.livre) || 0;
+}
+function travado(estado) {
+  return !!(estado && estado.trava && estado.trava.ate >= numeroDoTurno(estado) && estado.trava.k === (combateLigado() ? 'r' : 'l'));
+}
 function motivoParaNaoAgir(ficha, estado, {programa, no, slide} = {}) {
   const token = meuTokenNaMesa();
   if (combateLigado() && !(typeof iniVezTok === 'function' && iniVezTok(token))) return 'Espere a sua vez na iniciativa.';
+  /* livro: no turno, ou uma Ação Carnal ou as Ações na NET (o movimento vale nos dois casos) */
+  if (combateLigado() && typeof cpNetCarnalNaRodada === 'function' && cpNetCarnalNaRodada()) {
+    return 'Você já fez uma Ação Carnal neste turno: as Ações na NET voltam no próximo.';
+  }
   const turno = turnoDo(estado);
-  if (turno.n >= acoesNaNet(interfaceDe(ficha))) return `Você já usou as ${turno.n} Ações na NET deste turno.`;
+  if (turno.n >= acoesDoTurno(ficha, estado)) return `Você já usou as ${turno.n} Ações na NET deste turno.`;
   if (programa && turno.p.includes(programa)) return 'Cada programa só pode ser usado uma vez por turno.';
   if (no != null && turno.nos.includes(no)) return 'Cada nó de controle só pode ser operado uma vez por turno.';
   if (slide && turno.sl) return 'Slide só uma vez por turno.';
@@ -86,12 +128,12 @@ async function usarAcao(ficha, extra = {}) {
 }
 function turnoHTML(ficha, estado) {
   const turno = turnoDo(estado);
-  const total = acoesNaNet(interfaceDe(ficha));
+  const total = acoesDoTurno(ficha, estado);
   const emCombate = !!combateLigado();
   const vez = !emCombate || (typeof iniVezTok === 'function' && iniVezTok(meuTokenNaMesa()));
   const novo = emCombate ? '' : '<button class="btn sm ghost" data-a="netNovoTurno" title="Fora de combate: começa outro turno">⟳ Novo turno</button>';
   return `<div class="row netturno"><span class="chip${turno.n >= total ? ' cpruim' : ''}">Ações na NET <b>${total - turno.n}</b> / ${total}</span>
-    <span class="mute">${emCombate ? (vez ? 'Sua vez' : 'Espere a sua vez') : 'Fora de combate'}</span>${novo}</div>`;
+    <span class="mute">${emCombate ? (vez ? 'Sua vez' : 'Espere a sua vez') : 'Fora de combate'}</span>${novo}</div>${efeitosHTML(estado)}`;
 }
 
 /* ---------- Black ICE compartilhado e perseguição ---------- */
@@ -171,7 +213,7 @@ function fichaDoToken(token) {
 
 /* ---------- desconexão insegura ---------- */
 let desconectando = false;
-async function desconexaoInsegura(motivo) {
+async function desconexaoInsegura(motivo, semEste) {
   const token = meuTokenNaMesa();
   const ficha = minhaFichaDeNetrunner();
   const estado = estadoDo(token);
@@ -179,7 +221,12 @@ async function desconexaoInsegura(motivo) {
   if (!token || !estado || desconectando) return;
   desconectando = true;
   try {
-    const efeitos = arquitetura && ficha ? iceAtras(arquitetura, estado).map(chave => iceAcerta(token, ficha, iceDaChave(arquitetura, chave))) : [];
+    const efeitos = [];
+    if (arquitetura && ficha) {
+      for (const chave of iceAtras(arquitetura, estado).filter(k => k !== semEste)) {
+        efeitos.push(await iceAcertaComEfeito(token, ficha, iceDaChave(arquitetura, chave), chave, {semDerrubar: true}));
+      }
+    }
     await gravarEstado(token, null);
     anunciar('⚡ Desconexão insegura: ' + mpInfo(token).nome, '', esc(motivo) + (efeitos.length ? '<br>' + efeitos.join('<br>') : '<br>Nenhum Black ICE atrás.'));
     mesaRepinta(true);
@@ -192,7 +239,9 @@ function vigiarDistancia() {
   const token = meuTokenNaMesa();
   const estado = estadoDo(token);
   if (!estado || !arquiteturaPorId(estado.a) || !pontosDeAcesso(estado.a).length) return;
-  if (!noAlcance(token, estado.a)) desconexaoInsegura('Saiu do alcance do ponto de acesso (mais de ' + ALCANCE_DO_ACESSO + ' m).');
+  const ficha = minhaFichaDeNetrunner();
+  /* conectado, só a distância conta (o livro fala de parede para conectar, não para quem já está dentro) */
+  if (!noAlcance(token, estado.a, ficha, {ignorarParede: true})) desconexaoInsegura('Saiu do alcance do ponto de acesso (mais de ' + alcanceDe(ficha) + ' m).');
 }
 
 /* conectar pelo painel do token no mapa: grava o estado e abre o quadro da arquitetura */
@@ -205,51 +254,28 @@ Object.assign(act, {
     if (combateLigado()) return;
     await mudarEstado(e => ({ac: {k: 'livre' + (((e.ac && e.ac.livre) || 0) + 1), n: 0, p: [], nos: [], sl: false, livre: ((e.ac && e.ac.livre) || 0) + 1}}));
   },
-  /* mestre põe um ponto de acesso da arquitetura no mapa (no centro da tela; depois é só arrastar) */
-  async netPontoNovo(botao) {
+  /* mestre põe um ponto de acesso: o quadro fecha e o próximo toque no mapa marca o lugar (075-net-no-mapa.js recebe o toque) */
+  netPontoPoe(botao) {
     const arquitetura = arquiteturaPorId(botao.dataset.id);
     if (!SES.souMestre || !arquitetura) return;
-    await mpNovoTok({nome: '⚡ ' + (arquitetura.dados.nome || 'Ponto de acesso'), cor: '#06b6d4', tam: 1, dados: {netp: arquitetura.id}});
-    sesAvisoTxt('Ponto de acesso no mapa: arraste até o lugar certo (um terminal, uma tomada de rede).');
+    const escondido = !!arquitetura.dados.peOc;
+    const dv = +arquitetura.dados.peDv || 13;
+    if (typeof cpNetComecaAPor === 'function') cpNetComecaAPor({a: arquitetura.id, nome: arquitetura.dados.nome || 'Ponto de acesso', oculto: escondido, dv});
+  },
+  /* mostrar ou esconder um ponto já posto (escondido, só o Scanner revela para os jogadores) */
+  async netPontoVer(botao) {
+    const ponto = MP.toks.get(botao.dataset.v);
+    if (!SES.souMestre || !ponto) return;
+    const r = await tokCols(ponto.id, {oculto: !ponto.oculto});
+    if (!(r && r.error)) ponto.oculto = !ponto.oculto;
+    if (typeof mpToksRender === 'function') mpToksRender();
     mesaRepinta(true);
   },
-  /* ataque do Black ICE que persegue um netrunner: ATK + 1d10 contra Interface + 1d10 do netrunner */
-  netMestreIce(botao) {
-    const token = MP.toks.get(botao.dataset.tok);
-    const estado = estadoDo(token);
-    const arquitetura = estado && arquiteturaPorId(estado.a);
-    const ficha = fichaDoToken(token);
-    const programa = arquitetura && iceDaChave(arquitetura, botao.dataset.k);
-    if (!SES.souMestre || !programa || !ficha) return;
-    const ataque = cpRola(programa[3]);
-    const defesa = cpRola(interfaceDe(ficha) + cpCalc(ficha).mod);
-    const acertou = ataque.total > defesa.total;
-    anunciar(programa[1] + ' ataca ' + mpInfo(token).nome, ataque.total, `ATK ${programa[3]} + 1d10 = ${ataque.total} contra Interface + 1d10 = ${defesa.total}<br>`
-      + (acertou ? iceAcerta(token, ficha, programa) : 'Aguentou.'));
-  },
-  /* Zap de um demônio ou do netrunner inimigo: Interface + 1d10 contra Interface + 1d10, 1d6 no cérebro (Armor ativo tira 4) */
-  netMestreZap(botao) {
-    const token = MP.toks.get(botao.dataset.tok);
-    const estado = estadoDo(token);
-    const arquitetura = estado && arquiteturaPorId(estado.a);
-    const ficha = fichaDoToken(token);
-    const dados = arquitetura && inimigoDoAndar(arquitetura.dados.andares[+botao.dataset.i]);
-    if (!SES.souMestre || !dados || !ficha) return;
-    const ataque = cpRola(dados[3]);
-    const defesa = cpRola(interfaceDe(ficha) + cpCalc(ficha).mod);
-    let detalhe = `Interface ${dados[3]} + 1d10 = ${ataque.total} contra Interface + 1d10 = ${defesa.total}<br>`;
-    if (ataque.total > defesa.total) {
-      const rolagem = cpDanoRolaTx(cpDanoLe('1d6'));
-      const dano = Math.max(0, rolagem.v - (boosterAtivo(ficha, 'armor') ? 4 : 0));
-      if (dano) danoAplica(token.id, dano, '', dados[1]);
-      detalhe += `<span class="cpconta">${rolagem.tx}</span>${boosterAtivo(ficha, 'armor') ? ' − 4 (Armor)' : ''} → <b>${dano}</b> no cérebro`;
-    } else {
-      detalhe += 'Aguentou.';
-    }
-    anunciar(dados[1] + ' usa Zap em ' + mpInfo(token).nome, ataque.total, detalhe);
+  async netPontoDv(botao) {
+    const ponto = MP.toks.get(botao.dataset.v);
+    if (!SES.souMestre || !ponto) return;
+    const valor = Math.max(1, Math.min(40, Math.round(+(($('#netpdv-' + ponto.id) || {}).value) || 13)));
+    await mpDadosSalva(ponto, {netdv: valor});
+    mesaRepinta(true);
   },
 });
-
-/* o que o resto do site usa deste módulo (pelo objeto que modulo('net') devolve) */
-export {netHTML, espacosTotais, espacosUsados, acoesNaNet, velocidadeDe, mesaNetHTML, mesaAbre, mesaRepinta, gerarAndares, ordemDeLeitura, ultimoAndar,
-  vigiarDistancia, conectarPeloMapa, pontosDeAcesso, noAlcance, motivoParaNaoConectar, ALCANCE_DO_ACESSO};

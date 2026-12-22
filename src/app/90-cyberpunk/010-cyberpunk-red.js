@@ -10,7 +10,7 @@ const CP_PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibe
 const cpO=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},cpA=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
 const cpN=(v,min,max,d=0)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):d};
 const cpS=v=>v==null?'':String(v).slice(0,400);
-function cpNorm(f){seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;f.nome=cpS(f.nome);f.tema=cpO(f.tema);
+function cpNorm(f){seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;c.efx=Array.isArray(c.efx)?c.efx.filter(e=>e&&typeof e==='object'&&(!e.ate||e.ate>Date.now())).slice(0,8):[];f.nome=cpS(f.nome);f.tema=cpO(f.tema);
  c.at=cpO(c.at);CP_AT.forEach(k=>c.at[k]=cpN(c.at[k],1,20,5));
  c.papel=window.CPR&&!CPR.PAPEIS[c.papel]?'':cpS(c.papel);c.hab=cpN(c.hab,0,10,4);
  c.per=cpO(c.per);for(const k in c.per)c.per[k]=cpN(c.per[k],0,10);
@@ -44,6 +44,8 @@ const cpArmadDe=k=>(window.CPR&&CPR.ARMAD.find(a=>a[0]===k))||null;
 function cpCalc(f){const c=f.cp,a=c.at,pv=10+5*Math.ceil((a.tco+a.fvo)/2),gf=Math.ceil(pv/2);
  const pen=Math.min(0,...['cabeca','corpo'].map(p=>{const x=(c.armad||{})[p];const d=x&&cpArmadDe(x.k);return d?d[3]:0}));
  const at={...a};['ref','des','mov'].forEach(k=>at[k]=Math.max(0,a[k]+pen));
+ /* efeitos que passam (Liche, Scorpion da NET): baixam o atributo por um tempo, mínimo 1 */
+ (c.efx||[]).filter(e=>e.at&&(!e.ate||e.ate>Date.now())).forEach(e=>Object.entries(e.at).forEach(([k,v])=>{if(at[k]!=null)at[k]=Math.max(1,at[k]+(+v||0))}));
  const hum=Math.max(-99,a.emp*10-(c.cyber||[]).reduce((s,x)=>s+(+x.hum||0),0)-(+c.humOutro||0));at.emp=Math.max(0,Math.min(a.emp,Math.floor(hum/10)));
  const atual=+((f.pv||{}).atual),ferido=Number.isFinite(atual)?(atual<=0?'mortal':atual<=gf?'grave':atual<pv?'leve':''):'';
  if(ferido==='mortal')at.mov=Math.max(1,at.mov-6);

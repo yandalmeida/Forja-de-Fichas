@@ -156,6 +156,28 @@ inimigos é do mestre ("Vez dos inimigos": `netMestreIce`, `netMestreZap`, com a
 Nó de controle: "Atacar com X" gasta Ação, uma vez por turno, e o ataque usa as perícias do netrunner (`cpPelaNet`, `cpRedeArmasHTML`, `cpRedeResolve`;
 munição gasta fica em `estado.mun`); abrir outro ataque desfaz o atirador pela NET. Mestre não muda nem apaga andares com alguém dentro. Quadro carrega
 os tokens se aberto antes do mapa; repintura não fecha listas. Testes: parte "NET na mesa" do `testes/cyberpunk_mesa.py` (reescrita).
-**Falta da NET:** efeitos de cada Black ICE além do dano (antiprograma tirando REZ de programa, fogo, Liche, Skunk no Slide), Superglue/Kraken
-impedindo a desconexão segura, parede entre o netrunner e o ponto de acesso, netrunner inimigo com programas.
+**NET como combate** (22/12, pedido do dono; `src/mod/net/040-net-combate.js`, agora o último arquivo do módulo e dono do `export`).
+Botão ⚡ na barra do mapa (`cpNetBotaoDoMapa` em `075-net-no-mapa.js`, chamado por `020-mapa-sessao.js`) abre o quadro da NET com fundo animado
+(símbolos subindo, `fundoDaNet`; para com "menos movimento" ou efeitos desligados). Ponto de acesso posto tocando no mapa (`act.netPontoPoe` →
+`cpNetComecaAPor`, toque capturado no `pointerdown`), com ícone de terminal em PNG (`cpNetIcone`; pontos antigos trocam sozinhos no app do mestre)
+e opção "Escondido" com DV (`dados.peOc`/`peDv` na arquitetura, `dados.netdv` no token). Scanner (Ação Carnal) no painel do próprio token
+(`act.cpNetScanner` grava `dados.scan`; o app do mestre revela os pontos com DV abaixo do resultado em `revelarPeloScanner`). Anel ⚡ no token conectado
+(classe `netlig`, uma linha em `030-invisibilidade-enxerga.js`). Parede entre o netrunner e o ponto bloqueia conectar (`cpNetParedeEntre` com `cruzaMuro`);
+Range Upgrade dá 8 m (`alcanceDe`). Deck acima dos espaços não conecta.
+Iniciativa: Black ICE que persegue e demônio de arquitetura com alguém conectado entram sozinhos no topo da fila (`sincronizarIniciativa`, entradas
+`ie-net-<arquitetura>-<chave>` com `dados.net = {a, k}`; netrunner inimigo entra quando alguém chega no andar); saem quando derrubados ou sem ninguém dentro.
+Na vez deles o mestre vê o painel `#netvez` com "Atacar X" (ICE ataca e passa a vez; demônio dá até as Ações na NET dele). O ataque do mestre grava um
+aviso `neta` para o alvo; o app do netrunner mostra o cartão `#netgolpecard` e o flash, e aplica o efeito na própria ficha (`efeitoDoIce`: Asp destrói
+programa, Giant derruba sem segurança (KRASH Barrier segura), Hellhound põe fogo (Fiação Isolada evita; 2 por turno até a Ação Carnal de apagar),
+Kraken trava descer e sair com segurança até o fim do próximo turno (`estado.trava`), Liche e Scorpion baixam atributos por 1 hora (`ficha.cp.efx`,
+aplicado em `cpCalc` e mostrado na barra lateral), Raven desliga um defensor, Skunk dá −2 no Slide enquanto vivo (`estado.sk`), Wisp tira 1 Ação no
+próximo turno (`estado.menos`)); antiprograma mira um programa ativo ao acaso (DEF + 1d10; Backup Drive guarda o destruído). Dano no cérebro: só os ICE
+com dano (`DANO_NO_CEREBRO`; antes Liche e Scorpion davam dano por engano). Ação Carnal ou Ações na NET: atirar (`cpGastaAtq`), Scanner e apagar fogo
+marcam a rodada (`cpNetPodeCarnal`); com Ações na NET usadas, não cabe Ação Carnal, e vice-versa. Chave do turno inclui o id do combate.
+Dificuldade "Simples" (2 a 4 andares, números da Básica) e tamanho crescente (Básica 3–8, Padrão 5–10, Incomum 6–14, Avançada 8–18; o livro sorteia
+3d6 em todas). Arquitetura "Pública": quem não é netrunner acompanha ao vivo pelo ⚡ (`vistaPublicaHTML`); sem isso, só netrunners veem as arquiteturas.
+Trocar o tipo do andar limpa ICE, demônio e token antigos. Ficha no painel ao lado do mapa: perícias e cyberware em uma coluna (o painel estreito
+quebrava as letras). Testes: `testes/cyberpunk_mesa.py` (184).
+**Falta da NET:** netrunner inimigo com programas (Superglue, Hellbolt...), "Ação Carnal" detectada também no movimento de corrida e em outras ações
+do painel do turno, alcance do Scanner pela distância (hoje o mapa inteiro).
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.

@@ -838,6 +838,8 @@ function mpBarHTML() {
         ` class="mpt${MP.selTool ? ' on' : ''}" data-a="mpseltool" data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar` +
         ` vários" aria-pressed="${!!MP.selTool}">`) +
       `<span class="ic">⬚</span></button>`) +
+    /* Cyberpunk: botão da NET (arquiteturas, pontos de acesso, quem está conectado) */
+    (typeof cpNetBotaoDoMapa === 'function' ? cpNetBotaoDoMapa() : '') +
     G.map(
       g =>
         `<button class="mpt${MP.grp === g.k ? ' on' : ''}${g.t.some(t => t.on) ? ' tem' : ''}" data-a="mpgrp" data-v="${g.k}" data-tip="${g.lb}"` +

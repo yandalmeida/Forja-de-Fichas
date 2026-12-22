@@ -9,7 +9,17 @@
    Regras (livro, pp. 199-211): Interface + 1d10 contra o DV; ao abrir um andar com Black ICE, corrida de Velocidade (Interface + bônus + 1d10
    contra VEL + 1d10): se o ICE ganhar, acerta na hora; Slide contra PER + 1d10; ataque do ICE: ATK + 1d10 contra Interface + 1d10. */
 
-const DIFICULDADES = {basica: ['Básica', 6], padrao: ['Padrão', 8], incomum: ['Incomum', 10], avancada: ['Avançada', 12]};
+/* DV de cada dificuldade (livro). "Simples" é da Forja: usa os números da Básica, para invasões rápidas fora de combate. */
+const DIFICULDADES = {simples: ['Simples', 6], basica: ['Básica', 6], padrao: ['Padrão', 8], incomum: ['Incomum', 10], avancada: ['Avançada', 12]};
+/* quantos andares: o livro sorteia 3d6 em qualquer nível; aqui o tamanho cresce com a dificuldade (escolha da Forja),
+   e a Avançada continua podendo chegar aos 18 andares do livro */
+const ANDARES_DA_DIFICULDADE = {
+  simples: () => 1 + d(3), /* 2 a 4 */
+  basica: () => 2 + d(6), /* 3 a 8 */
+  padrao: () => 4 + d(6), /* 5 a 10 */
+  incomum: () => 4 + d(6) + d(4), /* 6 a 14 */
+  avancada: () => 6 + d(6) + d(6), /* 8 a 18 */
+};
 const NOME_DO_ANDAR = {arquivo: 'Arquivo', senha: 'Senha', no: 'Nó de controle', ice: 'Black ICE', demonio: 'Demônio', runner: 'Netrunner inimigo', vazio: 'Vazio'};
 const demonio = chave => ((window.CPR && CPR.DEMONIOS) || []).find(x => x[0] === chave) || null;
 /* os dois primeiros andares (o "saguão"), rolados com 1d6 */
@@ -97,7 +107,8 @@ const blackIce = chave => programaDoCatalogo(chave);
 /* ---------- gerar uma arquitetura pelas tabelas do livro (um ramo só; o mestre ajusta à mão) ---------- */
 function gerarAndares(dificuldade) {
   const dv = DIFICULDADES[dificuldade][1];
-  const total = d(6) + d(6) + d(6);
+  const total = ANDARES_DA_DIFICULDADE[dificuldade]();
+  const tabela = ICE_POR_DIFICULDADE[dificuldade === 'simples' ? 'basica' : dificuldade];
   const andares = [];
   for (let i = 0; i < total; i++) {
     if (i < 2) {
@@ -107,7 +118,7 @@ function gerarAndares(dificuldade) {
     }
     const rolagem = d(6) + d(6) + d(6);
     const tipo = ANDAR_PELO_3D6[rolagem];
-    andares.push(tipo ? {t: tipo, dv, n: ''} : {t: 'ice', ice: ICE_POR_DIFICULDADE[dificuldade][rolagem].slice(), n: ''});
+    andares.push(tipo ? {t: tipo, dv, n: ''} : {t: 'ice', ice: tabela[rolagem].slice(), n: ''});
   }
   return ramificar(andares);
 }
@@ -223,18 +234,20 @@ function arquiteturaHTML(arquitetura) {
       <select data-netcampo="dif" data-id="${esc(arquitetura.id)}" aria-label="Dificuldade">${dificuldades}</select>
       <button class="btn sm" data-a="netGera" data-id="${esc(arquitetura.id)}">🎲 Rolar andares</button>
       <button class="btn sm" data-a="netAndarMais" data-id="${esc(arquitetura.id)}">+ Andar</button>
-      <button class="btn sm ghost" data-a="netApaga" data-id="${esc(arquitetura.id)}">Apagar</button>
-      <button class="btn sm" data-a="netPontoNovo" data-id="${esc(arquitetura.id)}">📍 Ponto de acesso no mapa</button></div>
-      <p class="mute netpontos">${pontosDeAcesso(arquitetura.id).length
-        ? pontosDeAcesso(arquitetura.id).length + ' ponto(s) de acesso no mapa: os netrunners conectam a até ' + ALCANCE_DO_ACESSO + ' m de um deles.'
-        : 'Sem ponto de acesso no mapa: ninguém consegue conectar. Toque em 📍 e arraste o ponto até o lugar.'}</p>
+      <button class="btn sm ghost" data-a="netApaga" data-id="${esc(arquitetura.id)}">Apagar</button></div>
+      <label class="row netpub"><input type="checkbox" data-netcampo="pub" data-id="${esc(arquitetura.id)}"${dados.pub ? ' checked' : ''}>
+        <span><b>Pública</b>: os outros jogadores acompanham a invasão pelo botão ⚡ do mapa (bom fora de combate, como abrir uma câmera)</span></label>
+      ${pontosDoMestreHTML(arquitetura)}
       ${inimigosParaMestreHTML(arquitetura)}
       ${dados.andares.map((andar, i) => andarParaMestreHTML(arquitetura, andar, i)).join('')}</div>`;
   }
   if (!conectado) {
-    const motivo = motivoParaNaoConectar(minhaFichaDeNetrunner(), meuToken, arquitetura.id);
-    return `<div class="card netarq">${cabecalho}${motivo ? `<p class="mute">${esc(motivo)}</p>`
-      : `<button class="btn pri" data-a="netConecta" data-id="${esc(arquitetura.id)}">⚡ Conectar (1 Ação na NET)</button>`}</div>`;
+    const ficha = minhaFichaDeNetrunner();
+    const netrunner = ficha && ficha.cp.papel === 'netrunner';
+    const motivo = netrunner ? motivoParaNaoConectar(ficha, meuToken, arquitetura.id) : '';
+    const conectar = !netrunner ? '' : motivo ? `<p class="mute">${esc(motivo)}</p>`
+      : `<button class="btn pri" data-a="netConecta" data-id="${esc(arquitetura.id)}">⚡ Conectar (1 Ação na NET)</button>`;
+    return `<div class="card netarq">${cabecalho}${conectar}${dados.pub ? vistaPublicaHTML(arquitetura) : ''}</div>`;
   }
   const fichaNet = minhaFichaDeNetrunner();
   const atual = dados.andares[estado.andar];
@@ -253,15 +266,43 @@ function arquiteturaHTML(arquitetura) {
       Diga o que ele faz (até 2 ações ou mudanças); o mestre dá o DV e quantas Ações na NET leva.</p>
       <div class="row" style="gap:6px"><input id="net-virus" placeholder="O que o vírus faz (ex.: abre todas as portas do andar 3)" aria-label="O que o vírus faz">
       <button class="btn sm pri" data-a="netVirus">Virus</button></div></div>` : fim ? '<p class="mute">Fim deste ramo: suba e procure outro caminho.</p>' : ''}
-    ${dados.andares.map((andar, i) => andarParaNetrunnerHTML(arquitetura, andar, i, estado)).join('')}</div>`;
+    <div class="nettorre">${dados.andares.map((andar, i) => andarParaNetrunnerHTML(arquitetura, andar, i, estado)).join('')}</div></div>`;
 }
 
+/* pontos de acesso da arquitetura (mestre): pôr tocando no mapa, escondido ou não, e o DV para o Scanner achar */
+function pontosDoMestreHTML(arquitetura) {
+  const id = esc(arquitetura.id);
+  const dados = arquitetura.dados;
+  const pontos = pontosDeAcesso(arquitetura.id, true);
+  const lista = pontos.map((ponto, i) => `<div class="row netponto">
+      <span>📌 Ponto ${i + 1} · ${ponto.oculto ? '<b>escondido</b>' : 'à vista'}</span>
+      <label class="netpdv">DV do Scanner <input id="netpdv-${esc(ponto.id)}" type="number" min="1" max="40" value="${+(ponto.dados.netdv) || 13}"
+        aria-label="DV para o Scanner achar o ponto ${i + 1}"></label>
+      <button class="btn sm ghost" data-a="netPontoDv" data-v="${esc(ponto.id)}">Gravar DV</button>
+      <button class="btn sm ghost" data-a="netPontoVer" data-v="${esc(ponto.id)}">${ponto.oculto ? '👁 Mostrar' : '🙈 Esconder'}</button></div>`).join('');
+  return `<div class="netpontos"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+      <button class="btn sm pri" data-a="netPontoPoe" data-id="${id}">📌 Pôr ponto de acesso no mapa</button>
+      <label class="row" style="gap:4px"><input type="checkbox" data-netcampo="peOc" data-id="${id}"${dados.peOc ? ' checked' : ''}> Escondido</label>
+      <label class="netpdv">DV <input type="number" min="1" max="40" data-netcampo="peDv" data-id="${id}" value="${+dados.peDv || 13}" aria-label="DV para o Scanner achar"></label></div>
+    <p class="mute">${pontos.length ? `Os netrunners conectam a até ${ALCANCE_DO_ACESSO} m de um ponto (8 m com Range Upgrade). Ponto escondido só aparece
+      para quem passar do DV com o Scanner.` : 'Sem ponto de acesso no mapa: ninguém consegue conectar. Toque em 📌 e depois no lugar do mapa.'}</p>${lista}</div>`;
+}
+
+/* o jogador que não é netrunner só vê as arquiteturas que o mestre deixou públicas */
+function arquiteturasVisiveis() {
+  if (SES.souMestre) return arquiteturas();
+  const ficha = minhaFichaDeNetrunner();
+  const netrunner = ficha && ficha.cp.papel === 'netrunner';
+  const meu = estadoDo(meuTokenNaMesa());
+  return arquiteturas().filter(o => netrunner || o.dados.pub || (meu && meu.a === o.id));
+}
 function mesaNetHTML() {
-  const lista = arquiteturas();
+  const lista = arquiteturasVisiveis();
   const meu = estadoDo(meuTokenNaMesa());
   const orfao = meu && !arquiteturaPorId(meu.a)
     ? '<div class="card netarq"><p>A arquitetura em que você estava foi apagada.</p><button class="btn" data-a="netSai">Desconectar</button></div>' : '';
-  const vazio = SES.souMestre ? 'Nenhuma arquitetura ainda. Crie uma para os netrunners invadirem.' : 'O mestre ainda não criou nenhuma arquitetura da NET.';
+  const vazio = SES.souMestre ? 'Nenhuma arquitetura ainda. Crie uma para os netrunners invadirem.'
+    : arquiteturas().length ? 'Nenhuma invasão aberta para acompanhar: o mestre pode deixar uma arquitetura pública.' : 'O mestre ainda não criou nenhuma arquitetura da NET.';
   return `<div id="netm"><h3>⚡ NET</h3>${SES.souMestre ? '<button class="btn pri" data-a="netNova">+ Nova arquitetura</button>' : ''}
     ${orfao}${lista.map(arquiteturaHTML).join('') || (orfao ? '' : `<p class="mute">${vazio}</p>`)}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div></div>`;
@@ -272,14 +313,16 @@ let ultimaAssinatura = '';
 function mesaRepinta(forcar) {
   const caixa = $('#netm');
   if (!caixa) return;
-  const assinatura = JSON.stringify([arquiteturas().map(o => [o.id, o.dados]), [...MP.toks.values()].map(t => estadoDo(t))]);
+  const assinatura = JSON.stringify([arquiteturas().map(o => [o.id, o.dados]), [...MP.toks.values()].map(t => [estadoDo(t), t.oculto, t.dados && t.dados.netdv]),
+    (minhaFichaDeNetrunner() || {cp: {}}).cp.efx, combateLigado() && combateLigado().dados.vez]);
   if (!forcar && assinatura === ultimaAssinatura) return;
   if (!forcar && document.activeElement && caixa.contains(document.activeElement) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
   ultimaAssinatura = assinatura;
   caixa.outerHTML = mesaNetHTML();
 }
 function mesaAbre() {
-  modal(mesaNetHTML());
+  modal('<canvas class="netfundo" aria-hidden="true"></canvas>' + mesaNetHTML());
+  ligarFundo();
   /* o modal foca o primeiro campo; sem tirar o foco, a repintura automática ficaria parada */
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   ultimaAssinatura = '';
@@ -308,23 +351,6 @@ function anunciar(rotulo, total, detalhe) {
   sesPublica({label: rotulo, total, det: detalhe, mudo: false});
 }
 
-/* ICE que pega o netrunner: efeito e, se tiver, dano no cérebro (direto nos PV; o programa Armor tira 4) */
-function iceAcerta(token, ficha, programa) {
-  let detalhe = esc(programa[1] + ': ' + programa[6]);
-  if (programa[8] && programa[2] === 'bice_pes') {
-    const rolagem = cpDanoRolaTx(cpDanoLe(programa[8]));
-    const armor = boosterAtivo(ficha, 'armor') ? 4 : 0;
-    const dano = Math.max(0, rolagem.v - armor);
-    detalhe += `<br><span class="cpconta">${rolagem.tx}</span>${armor ? ' − 4 (Armor)' : ''} → <b>${dano}</b> no cérebro`;
-    if (dano) danoAplica(token.id, dano, '', programa[1]);
-  }
-  if (programa[8] && programa[2] === 'bice_prog') {
-    const rolagem = cpDanoRolaTx(cpDanoLe(programa[8]));
-    detalhe += `<br><span class="cpconta">${rolagem.tx}</span> de REZ num programa ativo (tire na aba Papel; se zerar, ele é destruído)`;
-  }
-  return detalhe;
-}
-
 /* ---------- ações ---------- */
 function arquiteturaPorId(id) {
   const objeto = MO.m.get(id);
@@ -350,7 +376,8 @@ async function deslizar(chave, ficha, estado, objeto) {
   const programa = chave && iceDaChave(objeto, chave);
   if (!programa || !iceAtras(objeto, estado).includes(chave)) return;
   if (!(await usarAcao(ficha, {slide: true}))) return;
-  const minha = rolar('Slide', partesDaHabilidade(ficha, 'Slide'), ficha);
+  const skunks = skunksVivos(estado);
+  const minha = rolar('Slide', [...partesDaHabilidade(ficha, 'Slide'), ...(skunks ? [['Skunk', -2 * skunks]] : [])], ficha);
   const dele = cpRola(programa[9]);
   const escapou = minha.total > dele.total;
   if (escapou) await mudarEstado(e => ({perse: (e.perse || []).filter(k => k !== chave)}));
@@ -429,8 +456,14 @@ Object.assign(act, {
     const estado = estadoDo(token);
     if (!token || !estado) return;
     const ficha = minhaFichaDeNetrunner();
-    if (arquiteturaPorId(estado.a) && pontosDeAcesso(estado.a).length && !noAlcance(token, estado.a)) {
+    if (arquiteturaPorId(estado.a) && pontosDeAcesso(estado.a).length && !noAlcance(token, estado.a, ficha, {ignorarParede: true})) {
       await desconexaoInsegura('Desconectou fora do alcance do ponto de acesso.');
+      return;
+    }
+    if (travado(estado)) {
+      if (confirm(estado.trava.n + ' impede a desconexão segura até o fim do seu próximo turno. Desconectar assim mesmo, sem segurança (você sofre o efeito do Black ICE atrás de você)?')) {
+        await desconexaoInsegura('Desconectou à força, preso pelo ' + estado.trava.n + '.');
+      }
       return;
     }
     if (ficha && arquiteturaPorId(estado.a) && !(await usarAcao(ficha))) return;
@@ -460,23 +493,37 @@ Object.assign(act, {
     const atual = andares[estado.andar];
     const bloqueado = atual && atual.t === 'senha' && !(estado.passou || []).includes(estado.andar);
     if (!andar || bloqueado) return;
+    if (travado(estado)) {
+      sesAvisoTxt(estado.trava.n + ': até o fim do seu próximo turno você não desce na arquitetura.');
+      return;
+    }
     /* andares já visitados ficam à mostra (vt); estados antigos sem vt contam os andares até o atual */
     const visitados = e => e.vt || andares.map((_, i) => i).filter(i => i <= e.andar);
     await mudarEstado(e => ({andar: indice, vt: [...new Set([...visitados(e), indice])]}));
     if (andar.t !== 'ice') return;
     const linhas = [];
     const novos = [];
-    (andar.ice || []).forEach((chave, n) => {
-      const programa = blackIce(chave);
-      if (!programa || !iceVivo(estado, indice, n) || (estado.perse || []).includes(indice + '-' + n)) return;
-      novos.push(indice + '-' + n);
+    let pegouAlgum = false;
+    const iceDoAndar = andar.ice || [];
+    for (let n = 0; n < iceDoAndar.length; n++) {
+      const programa = blackIce(iceDoAndar[n]);
+      const chave = indice + '-' + n;
+      if (!programa || !iceVivo(estado, indice, n) || (estado.perse || []).includes(chave)) continue;
+      novos.push(chave);
+      await mudarEstado(e => ({perse: [...new Set([...(e.perse || []), chave])]}));
       const minha = rolar('Velocidade', [['Interface', interfaceDe(ficha)], ...(boosterAtivo(ficha, 'speedy') ? [['Speedy Gonzalvez', 2]] : [])], null);
       const dele = cpRola(programa[10]);
       const pegou = dele.total > minha.total;
-      linhas.push(`<b>${esc(programa[1])}</b>: sua Velocidade ${minha.total} contra ${dele.total}` + (pegou ? ' → <b>te pegou</b><br>' + iceAcerta(token, ficha, programa) : ' → você foi mais rápido'));
-    });
-    if (novos.length) await mudarEstado(e => ({perse: [...new Set([...(e.perse || []), ...novos])]}));
-    if (linhas.length) anunciar('⚠ Black ICE no andar ' + (indice + 1), '', linhas.join('<br>') + '<br><small>O ICE agora persegue você pela arquitetura.</small>');
+      pegouAlgum = pegouAlgum || pegou;
+      linhas.push(`Velocidade ${minha.total} contra ${dele.total} do ${esc(programa[1])}` + (pegou ? ' → <b>te pegou</b><br>' + (await iceAcertaComEfeito(token, ficha, programa, chave)) : ' → você foi mais rápido'));
+    }
+    if (linhas.length) {
+      const rotulo = '⚠ Black ICE no andar ' + (indice + 1);
+      const detalhe = linhas.join('<br>') + '<br><small>O ICE agora persegue você e entra na iniciativa.</small>';
+      if (pegouAlgum) mostrarGolpe(rotulo, '', detalhe);
+      else show({label: rotulo, total: '', det: detalhe, mudo: true, fica: true});
+      sesPublica({label: rotulo, total: '', det: detalhe, mudo: false});
+    }
   },
   /* Backdoor, Eye-Dee, Control, Slide e Pathfinder contra o que está no andar */
   async netRoda(botao) {
@@ -611,6 +658,14 @@ document.addEventListener('change', evento => {
   const objeto = arquiteturaPorId(evento.target.dataset.id);
   if (!objeto) return;
   const valor = evento.target.value;
+  if (campo === 'pub' || campo === 'peOc') {
+    gravarArquitetura(objeto, {[campo]: !!evento.target.checked});
+    return;
+  }
+  if (campo === 'peDv') {
+    gravarArquitetura(objeto, {peDv: Math.max(1, Math.min(40, Math.round(+valor) || 13))});
+    return;
+  }
   if (campo === 'nome' || campo === 'dif') {
     gravarArquitetura(objeto, {[campo]: campo === 'nome' ? valor.slice(0, 60) : valor});
     return;
@@ -619,6 +674,10 @@ document.addEventListener('change', evento => {
   const andar = andares[+evento.target.dataset.i];
   if (!andar) return;
   if (campo === 't') {
+    /* troca de tipo: limpa o que era do tipo anterior (ICE, demônio, token do nó) */
+    delete andar.ice;
+    delete andar.dem;
+    delete andar.tok;
     andar.t = valor;
     if (valor === 'ice') andar.ice = andar.ice || ['hellhound'];
     else if (valor === 'demonio') andar.dem = andar.dem || 'imp';

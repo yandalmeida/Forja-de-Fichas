@@ -786,6 +786,9 @@ function mpToksRender() {
     }
     el.style.fontSize = Math.max(9, cel * 0.2) + 'px';
     el.classList.toggle('oc', !!t.oculto);
+    /* Cyberpunk: anel da NET em quem está conectado e ícone de terminal no ponto de acesso */
+    el.classList.toggle('netlig', !!(t.dados && t.dados.net));
+    el.classList.toggle('netponto', !!(t.dados && t.dados.netp));
     el.classList.toggle('invis', inv);
     {
       const AU = pvis === 1 || SES.souMestre ? tokAuras(t) : [];

@@ -90,12 +90,39 @@ function cpLadoRecursosHTML(ficha, calculo) {
 
 function cpLadoHTML(ficha, calculo) {
   return `<aside class="flado cplado" aria-label="Resumo de ${esc(ficha.nome || '')}">
-    ${cpLadoPvHTML(ficha, calculo)}${cpLadoNumerosHTML(ficha, calculo)}${cpLadoAtributosHTML(ficha, calculo)}${cpLadoRecursosHTML(ficha, calculo)}
+    ${cpLadoPvHTML(ficha, calculo)}${cpLadoEfeitosHTML(ficha)}${cpLadoNumerosHTML(ficha, calculo)}${cpLadoAtributosHTML(ficha, calculo)}${cpLadoRecursosHTML(ficha, calculo)}
   </aside>`;
 }
 
+/* efeitos que passam (Liche, Scorpion, fogo do Hellhound): aparecem no topo da barra com o tempo que falta */
+function cpLadoEfeitosHTML(ficha) {
+  const ativos = (ficha.cp.efx || []).filter(e => !e.ate || e.ate > Date.now());
+  if (!ativos.length) return '';
+  const NOMES = {int: 'INT', ref: 'REF', des: 'DES', mov: 'MOV'};
+  const linhas = ativos.map((efeito, i) => {
+    const mudancas = Object.entries(efeito.at || {}).map(([k, v]) => `${NOMES[k] || k} ${v}`).join(', ');
+    const tempo = efeito.ate ? ` · ${Math.max(1, Math.round((efeito.ate - Date.now()) / 60000))} min` : '';
+    const texto = efeito.fogo ? '🔥 Pegando fogo: 2 de dano por turno' : `${esc(efeito.n)}: ${mudancas}${tempo}`;
+    const tirar = RO ? '' : `<button class="x" data-a="cpEfeitoTira" data-i="${i}" aria-label="Tirar o efeito ${esc(efeito.n)}">✕</button>`;
+    return `<div class="cpefx">${texto}${tirar}</div>`;
+  }).join('');
+  return `<div class="card cpefxs" aria-label="Efeitos em curso">${linhas}</div>`;
+}
+Object.assign(act, {
+  cpEfeitoTira(botao) {
+    const ficha = F();
+    if (!ficha || !ehCpr(ficha) || RO) return;
+    const ativos = (ficha.cp.efx || []).filter(e => !e.ate || e.ate > Date.now());
+    ativos.splice(+botao.dataset.i, 1);
+    ficha.cp.efx = ativos;
+    cpSalva(ficha);
+  },
+});
+
 /* perícias em 2 colunas quando a barra lateral ocupa a esquerda (ou em tela média); 3 só quando sobra largura */
 function cpColunasDePericia() {
+  /* no painel da ficha ao lado do mapa (estreito), uma coluna só */
+  if (typeof FR !== 'undefined' && FR.ab && view === 'sessao' && $('#fichaRapB')) return 1;
   const comBarra = matchMedia('(min-width:1180px)').matches;
   const media = matchMedia('(max-width:1000px)').matches;
   return comBarra || media ? 2 : 3;

@@ -121,7 +121,9 @@ async function cpAtqVai(){const src=cpAtqFonte();let alvos=[...MP.alvos].map(id=
   sesPublica({label:'Ataque · '+dados.de+' → '+dados.an,total:r.total,det:dados.det+(dados.res?'<br>'+esc(dados.res.dtx)+': '+(dados.res.hit?'<b>acertou</b>'+(arma.efe?' · '+esc(arma.efe):''):'errou'):'<br>'+esc(dados.an)+' vai '+(cc?'rolar a Evasão':'decidir se esquiva')+'…'),nat:r.implode?1:undefined});
   cpAtqMostra(MO.m.get(id))}return true}
 /* economia do turno: o primeiro ataque gasta a ação; com CDT 2 sobra um ataque na mesma ação */
-function cpGastaAtq(src,cdt){if(!ecoLig(src))return true;const e=ecoDe(src);if((+e.atq||0)>0){ecoSet(src,{atq:(+e.atq)-1});return true}
+function cpGastaAtq(src,cdt){/* netrunner: atirar é Ação Carnal; não cabe no turno em que já usou Ações na NET */
+ const meuT=typeof aoeMeuTok==='function'&&aoeMeuTok();if(meuT&&src&&src.id===meuT.id&&typeof cpNetPodeCarnal==='function'&&!cpNetPodeCarnal())return false;
+ if(!ecoLig(src))return true;const e=ecoDe(src);if((+e.atq||0)>0){ecoSet(src,{atq:(+e.atq)-1});return true}
  if(ecoTemAc(e)){ecoSet(src,{ac:(+e.ac||0)+1,atq:Math.max(0,cdt-1)});return true}
  if(SES.souMestre||!limOn()){sesAvisoTxt('⚠ '+mpInfo(src).nome+' já usou a ação neste turno.');return true}
  sesAvisoTxt('⏳ Você já usou a ação deste turno'+(cdt>1?'':' (essa arma faz um ataque por ação)')+'.');return false}

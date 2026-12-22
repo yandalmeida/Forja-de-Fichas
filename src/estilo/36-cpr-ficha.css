@@ -33,3 +33,22 @@
 .cpeq .cpbox,.cpfluxos .cpbox{align-content:start}
 .cpperse{display:grid;gap:6px}.cpperse select{min-height:34px;font-size:14px}
 .cpnetp{display:grid;gap:6px}.cpnetp .btn{justify-self:start}
+/* ficha de Cyberpunk no painel estreito ao lado do mapa: tudo em uma coluna */
+#fichaRapB .cpperg.cpperg{grid-template-columns:1fr}
+#fichaRapB .cpats{grid-template-columns:repeat(5,minmax(0,1fr))}
+#fichaRapB .cphead{grid-template-columns:1fr}
+#fichaRapB .cpcybw{grid-template-columns:1fr 1fr}#fichaRapB .cpskw{grid-column:1/-1;grid-row:1;position:relative;justify-self:center;width:170px}
+#fichaRapB .cpcybw>.cpscol:not(.cpskw){align-content:start}
+#fichaRapB .cpduas,#fichaRapB .cols{grid-template-columns:1fr}
+
+/* NET no mapa: anel de quem está conectado, ponto de acesso e o aviso de pôr ponto */
+#mapaToks .netlig .tkr{box-shadow:0 0 0 3px #00e5ff,0 0 14px 4px rgba(0,229,255,.7);animation:netpulso 1.8s ease-in-out infinite}
+#mapaToks .netponto .tkr{box-shadow:0 0 0 2px #00e5ff,0 0 10px rgba(0,229,255,.5)}
+#mapaToks .netponto.oc .tkr{box-shadow:0 0 0 2px rgba(0,229,255,.5);outline:2px dashed rgba(0,229,255,.6);outline-offset:3px}
+@keyframes netpulso{50%{box-shadow:0 0 0 3px #00e5ff,0 0 22px 8px rgba(0,229,255,.45)}}
+@media (prefers-reduced-motion:reduce){#mapaToks .netlig .tkr{animation:none}}
+#netpoe{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:70;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px);
+  padding:10px 14px;border-radius:12px;background:rgba(6,14,20,.95);border:1px solid #00e5ff;color:#e6faff;box-shadow:0 0 18px rgba(0,229,255,.35)}
+#netpoe span{opacity:.85;font-size:13px}
+.cpefxs{display:grid;gap:4px;padding:8px 10px;border-color:var(--acc)}.cpefx{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.cpefx .x{min-width:28px;min-height:28px}

@@ -124,3 +124,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Leva 3: frases e textos cortados, compara-telas, correções da ficha e da mesa | 67,2% | 81,7% | 10,3% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: NET no mapa e regras automáticas | 67,4% | 81,8% | 10,9% | 56/61 | 60/60 |
 | 22/12/2026 | Leva 4: Oficina dividida, compartilhar em módulo, nomes novos, correções | 67,3% | 81,7% | 10,8% | 56/61 | 60/60 |
+| 22/12/2026 | Cyberpunk: NET como combate | 68,0% | 82,1% | 12,7% | 56/61 | 60/60 |
