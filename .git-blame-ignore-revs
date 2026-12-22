@@ -1,4 +1,5 @@
 # Commits só de formatação: o git blame pula estes e mostra quem escreveu cada linha de verdade.
 # Uso: git config blame.ignoreRevsFile .git-blame-ignore-revs (o GitHub já lê este arquivo sozinho).
 71f0eebd40178eeb46e0c4aba4176a81c0cfb9eb
+068120aade6824d9f2af2c59df888bb8f3dd2e6b
 be6b3ca9895efc47fc4418cb2d73fe95c59a1a46
