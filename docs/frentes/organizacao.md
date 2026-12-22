@@ -70,4 +70,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | 2026.12.23-z (SW5e E3) | 22,0% | 24,7% | 7,4% | 4/61 | 41/60 |
 | 22/12/2026 | Cyberware, Equipamento e Fluxovida de Cyberpunk | 22,6% | 25,4% | 7,3% | 5/61 | 41/60 |
 | 22/12/2026 | Modernização em lote: Prettier, 51 avisos, +15 contas | 60,0% | 70,6% | 6,2% | 56/61 | 56/60 |
-| 22/12/2026 | Cyberpunk: perseguição, Encarada e ramos da NET | 22,9% | 25,8% | 7,6% | 5/61 | 41/60 |
+| 22/12/2026 | Cyberpunk: perseguição, Encarada e ramos da NET | 60,1% | 70,7% | 6,4% | 56/61 | 56/60 |
