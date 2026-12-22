@@ -11,4 +11,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
-| sw5e | conta 1 · claude/sw5e-oficina · 22/12/2026 13:55 (Oficina do SW5e: 50-oficina e 95-sw5e) |
+| sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
