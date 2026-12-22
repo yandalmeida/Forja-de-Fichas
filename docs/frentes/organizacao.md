@@ -57,3 +57,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | NET leva 2 e Oficina da Família (Cyberpunk) | 18,0% | 23,5% | 7,5% | 0/61 | 26/60 |
 | 22/12/2026 | 2026.12.23-x (SW5e E2) | 20,2% | 23,9% | 7,5% | 0/61 | 38/60 |
 | 22/12/2026 | ficha de Cyberpunk com barra lateral | 19,1% | 24,0% | 7,5% | 1/61 | 30/60 |
+| 22/12/2026 | ficha de Cyberpunk com barra lateral e armas de veículo | 19,2% | 24,1% | 7,5% | 1/61 | 30/60 |
