@@ -258,6 +258,7 @@ function verbeteHTML(sec, id) {
 const semVerbete = () => topo('Verbete não encontrado', '#tomo') + '<p>Esse verbete não existe no Holocron.</p>';
 
 function renderHolocron() {
+  poeEstiloDoHolocron();
   const tela = $('#v-tomo');
   const [, sec, id] = location.hash.replace(/^#/, '').split('/');
   let chave = id;

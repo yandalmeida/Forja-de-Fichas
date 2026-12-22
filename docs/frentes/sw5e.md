@@ -98,7 +98,7 @@ poderes de Força/Tecnologia pagos com pontos.
   em `src/mod/holocron/`), arquivos como cristais de memória (cantos de mira, varredura, contagem "N registros", entrada em cascata
   por `--i`), mesa holográfica em perspectiva no fundo (`.hc::before`), linhas de registro com barra de luz e verbetes que se
   materializam. Variáveis `--holo`/`--holoA` em `.hc`; poderes do lado sombrio (`ladoDe`) trocam para vermelho (`data-lado=sombra`).
-  "Menos movimento" e prefers-reduced-motion desligam as animações. CSS em `35-sw5e.css`.
+  "Menos movimento" e prefers-reduced-motion desligam as animações. O CSS fica no módulo (`020-estilo.js`, `poeEstiloDoHolocron`), fora da página inicial (o teste `construcao.py` limita a página a 200 KB).
 - **Depois:** E4 mesa (inimigos como tokens, combate com poderes), links entre verbetes do Holocron, conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
