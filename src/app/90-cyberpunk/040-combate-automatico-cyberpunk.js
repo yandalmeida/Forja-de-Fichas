@@ -302,8 +302,4 @@ Object.assign(act,{
   else if(t==='crit'){const k=b.dataset.k||($('#cpCritSel')||{}).value||'';if(!k)return;const[l,i]=k.split('.'),c=(CPR.CRIT[l]||[])[+i];if(!c)return;x.crit.push({n:c[0],tx:(l==='cabeca'?'Cabeça: ':'Corpo: ')+c[1]})}
   cpSalva(f)},
  cpDel(b){const f=F(),L=f.cp[b.dataset.t];if(Array.isArray(L))L.splice(+b.dataset.i,1);cpSalva(f)},
- cpFluxo(b){const f=F(),k=b.dataset.k,x=f.cp,d=n=>Math.floor(Math.random()*n);let v='';
-  if(k==='amigo'||k==='inimigo'||k==='amor'){const n=Math.max(0,1+d(10)-7);if(!n)v='Nenhum';else{const R=CPR.REL;v=Array.from({length:n},()=>k==='inimigo'?R.inimigo[d(10)]+' — '+R.causa[d(10)]+'; pode usar: '+R.recurso[d(10)]+'; vingança: '+R.vinganca[d(10)]:R[k][d(10)]).join(' | ')}}
-  else if(k.includes('.')){const[p,i]=k.split('.'),tb=(CPR.PAPFLUXO[p]||[])[+i];if(!tb)return;v=tb[2][d(tb[2].length)]}
-  else{const tb=CPR.FLUXO.find(t=>t[0]===k);if(!tb)return;v=tb[3][d(10)]}
-  x.fluxo[k]=v;cpSalva(f)}});
+});

@@ -58,7 +58,7 @@ function cpVeicHTML(ficha) {
   const opcoes = (CPR.VEICULOS || []).map(v => `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · ${v[7].toLocaleString('pt-BR')} eb</option>`).join('');
   const adicionar = RO ? '' : `<div class="row cpveica"><select id="cpVeicSel" aria-label="Veículo do catálogo"><option value="">Veículo do catálogo…</option>${opcoes}</select>
     ${cpBtn('cpVeicAdd', '+ Veículo', '', 'btn sm')}</div>`;
-  return `<h2 class="cph">Veículos</h2>${lista ? `<div class="grid cp2">${lista}</div>` : '<p class="mute">Nenhum veículo.</p>'}${adicionar}`;
+  return `<h3>Veículos</h3>${lista ? `<div class="grid cp2">${lista}</div>` : '<p class="mute">Nenhum veículo.</p>'}${adicionar}`;
 }
 
 /* ---------- Oficina da Família (habilidade Moto do Nômade) ---------- */

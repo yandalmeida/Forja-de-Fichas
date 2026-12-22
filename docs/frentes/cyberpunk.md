@@ -1,6 +1,6 @@
 # Frente: Cyberpunk RED (ficha, criação, Oficina, importar, mesa e combate)
 
-Em andamento: conta 2 (branch claude/cpr-cyber), 22/12/2026 01:40
+Em andamento: ninguém
 
 - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
 roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
@@ -121,5 +121,12 @@ pelo título (`cpCartoesRecolhem`, classe `.cprcl`, guardado em `forja.cpCardMin
 **Armas instaladas** (22/12): o token do veículo da ficha leva `dados.arm` [{k,cap,mun}] (`armasInstaladasDe`, tabela `ARMAS_INSTALADAS`); quem dirige vê no ataque
 "<arma> do veículo" (`cpArmasDoVeiculo`, índices −30−j; `gasta` → `cpVeicGastaMun` grava no token do veículo); "↻ Recarregar" no painel só com o veículo parado
 (`act.cpVeicRecarrega`). Só um veículo da família no mapa por jogador (`dados.fam`, `cpFamiliaNaMesa`).
+**Aba Cyberware repaginada** (22/12, pedido do dono: manter o esqueleto e deixá-lo anatômico): `017-cyberware-corpo.js` (estilo novo; saíram de 010
+`CP_SLOTS`, `CPY`, `cpSlotDe`, `cpEhBase`, `cpEsqueleto`, `cpCyberHTML`). Esqueleto em vista de frente (viewBox 240×520, cabeça ~1/7 da altura): crânio,
+órbitas, mandíbula com dentes, vértebras, 10 pares de costelas (`cpCostelas`), esterno, clavículas, pelve, ossos longos com epífises (`cpOssoLongo`), mãos e pés
+com falanges (`cpDedos`); o lado direito é o esquerdo espelhado. Grupos `.cpsk-<slot>` acendem (`.on`), brilham com o mouse na caixa (`.foco`) e, tocados,
+abrem a escolha daquela parte (`data-a=cpCyNovo`). Layout: caixas dos lados alinhadas à altura do corpo e as gerais (interno, externo, moda, borgware) embaixo.
+**Equipamento e Fluxovida em cartões** (`018-abas-equipamento-fluxovida.js`): `cpEquipHTML`; Fluxovida em grupos `CP_FLUXO_GRUPOS` + "Do papel",
+`cpFluxoSorteia` (saiu do `act.cpFluxo` antigo) e "🎲 Rolar os vazios" por cartão (`act.cpFluxoVazios`).
 **Falta:** perseguições; ramos da arquitetura e
 netrunner inimigo (PNJ).

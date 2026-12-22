@@ -28,3 +28,6 @@
 .cphead-lado .cpidl>input:hover,.cphead-lado .cpidl>input:focus{border-color:var(--line);background:var(--panel)}
 @media (min-width:1180px){.cphead-lado{margin-bottom:14px}}
 .cpmain>.cptabs{flex-wrap:wrap;row-gap:2px}.cpmain>.cptabs button{padding-inline:12px}
+.cpeq,.cpfluxos{display:grid;gap:14px}.cpeq .cpduas{gap:14px}.cpeq .cpbox>h3,.cpfluxos .cpbox>h3{margin:0}
+.cpeq .cpduas>.card{align-self:stretch}.cpmk0{margin-bottom:14px}
+.cpeq .cpbox,.cpfluxos .cpbox{align-content:start}
