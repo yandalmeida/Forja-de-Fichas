@@ -1,0 +1,93 @@
+"""Correções da ficha de D&D achadas por verificação (22/12/2026): armadura do pacote da classe nas fichas de 2024, cartão de PV
+aberto com 0 PV (testes contra a morte), talento que não somou nada não baixa o atributo ao sair, aumento de atributo obrigatório
+no assistente, descanso longo de 2014 devolve só metade dos dados de vida, dano com 0 PV e dano massivo.
+Uso: python testes/ficha_correcoes.py"""
+import json, os, sys
+from playwright.sync_api import sync_playwright
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
+h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
+i = h.rindex('\nroute();\n}')
+h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+F = [0, 0]
+
+
+def ok(nome, condicao, extra=''):
+    F[0 if condicao else 1] += 1
+    print(('ok   ' if condicao else 'FALHA') + ' ' + nome + ('' if condicao else '  >> ' + str(extra)))
+
+
+with sync_playwright() as p:
+    navegador = p.chromium.launch()
+    g = navegador.new_page(viewport={'width': 1300, 'height': 900})
+    erros = []
+    g.on('pageerror', lambda e: erros.append(str(e)))
+    g.route('**/*', lambda r: r.fulfill(body=h, content_type='text/html') if r.request.url.split('?')[0].split('#')[0] == 'http://forja.test/' else r.abort())
+    g.add_init_script("localStorage.setItem('forja.semconta','1')")
+    g.goto('http://forja.test/')
+    g.wait_for_timeout(400)
+    E = lambda s: g.evaluate('s=>window.__ev(s)', s)
+    W = g.wait_for_timeout
+
+    # 1. pacote da classe (2024): o Paladino nasce com cota de malha e escudo (CA 18)
+    E("poeModo('dnd');w=null;location.hash='#nova'")
+    W(300)
+    g.select_option('#w-cl', 'paladino')
+    W(100)
+    E("w.skC=CL[w.classe].sk.filter(k=>!bgPericias(w).includes(k)).slice(0,CL[w.classe].k);w.step=4;renderWz()")
+    W(200)
+    g.click('#v-nova [data-a=criar]')
+    W(600)
+    E('closeModal()')
+    r = json.loads(E("JSON.stringify({arm:F().armadura,esc:F().escudo,ca:calc(F()).ca})"))
+    ok('pacote do Paladino 2024: cota de malha e escudo, CA 18', r['ca'] == 18 and r['esc'] and r['arm'] != 'nenhuma', r)
+
+    # 2. com 0 PV, o cartão de PV abre e mostra os testes contra a morte (tela larga, onde ele começa recolhido)
+    E("upd(f=>{f.pv.atual=0});FR.ab=null;const b=document.querySelector('#v-ficha [data-a=tab][data-v=combate]');b&&b.click()")
+    W(300)
+    ok('0 PV: os testes contra a morte ficam à vista', g.locator('#v-ficha [data-a=rmorte]').first.is_visible())
+    E('upd(f=>{f.pv.atual=calc(f).pv})')
+
+    # 3. talento com +1 num atributo que já estava em 20: tirar o talento não baixa o atributo
+    r = (E("""(()=>{const f=clone(F());f.tl=[];f.attr.des=20;addFeat(f,Object.keys(TL.T).find(k=>{const t=TL.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
+      const meio=f.attr.des;rmFeat(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
+    ok('talento no atributo 20: continua 20 depois de tirar', r == {'meio': 20, 'fim': 20}, r)
+    r = (E("""(()=>{const f=clone(F());f.tl=[];f.attr.des=15;addFeat(f,Object.keys(TL.T).find(k=>{const t=TL.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
+      const meio=f.attr.des;rmFeat(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
+    ok('talento no atributo 15: sobe para 16 e volta para 15', r == {'meio': 16, 'fim': 15}, r)
+
+    # 4. assistente: aumento de atributo sem escolha não deixa seguir
+    E("w=null;location.hash='#nova'")
+    W(300)
+    g.select_option('#w-cl', 'mago')
+    g.select_option('#w-nv', '5')
+    W(100)
+    E('w.step=2;renderWz()')
+    W(200)
+    bloqueado = E("document.querySelector('#v-nova [data-a=wnext]').disabled")
+    ok('assistente: aumento de atributo do 4º nível precisa de escolha', bloqueado)
+    E("asiSlots(w);w.asis.forEach(a=>{a.t='2';a.a1='int'});renderWz()")
+    W(150)
+    ok('assistente: com o atributo escolhido, segue', not E("document.querySelector('#v-nova [data-a=wnext]').disabled"))
+    E("location.hash='#inicio'")
+    W(200)
+
+    # 5. descanso longo em 2014: volta metade dos dados de vida (mínimo 1), em 2024 voltam todos
+    r = E("JSON.stringify([dadosDeVidaAposDescanso({sis:'2014',classes:[{c:'guerreiro',n:6}],hd:{0:6}}),dadosDeVidaAposDescanso({sis:'2014',classes:[{c:'mago',n:1}],hd:{0:1}}),dadosDeVidaAposDescanso({sis:'2024',classes:[{c:'guerreiro',n:6}],hd:{0:6}})])")
+    ok('descanso longo: 2014 devolve 3 de 6 dados, 1 de 1; 2024 devolve todos', json.loads(r) == [{'0': 3}, {}, {}], r)
+
+    # 6. dano: com 0 PV conta uma falha; o que passa de 0 e chega ao máximo mata na hora
+    E("openFicha(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)).id)")
+    W(300)
+    E("upd(f=>{f.pv.atual=calc(f).pv;f.pv.temp=0;f.morte={s:0,f:0}});HPV_OV=999;act.hpd();HPV_OV=null")
+    W(200)
+    ok('dano massivo: morte instantânea (3 falhas)', E('F().morte.f') == 3, E('JSON.stringify(F().morte)'))
+    E("upd(f=>{f.pv.atual=0;f.morte={s:0,f:0}});HPV_OV=3;act.hpd();HPV_OV=null")
+    W(200)
+    ok('dano com 0 PV: uma falha', E('F().morte.f') == 1, E('JSON.stringify(F().morte)'))
+
+    ok('nenhum erro na página', not erros, erros[:3])
+    navegador.close()
+print(f'\n{F[0]} ok, {F[1]} falhas')
+sys.exit(1 if F[1] else 0)

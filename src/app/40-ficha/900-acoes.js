@@ -296,16 +296,30 @@ Object.assign(act, {
         if (!f0.conc || !v) show({ label: 'Dano sofrido', total: '−' + v, det: tx0 });
       }, 0);
     if (!v) return;
+    let avisoMorte = '';
     upd(f => {
       let d = v;
       const t = Math.min(+f.pv.temp || 0, d);
       f.pv.temp = (+f.pv.temp || 0) - t;
       d -= t;
-      const S0 = SES && f.pv.atual > 0 && d >= f.pv.atual && efSalva0(tk0);
+      const jaCaido = f.pv.atual <= 0,
+        S0 = SES && f.pv.atual > 0 && d >= f.pv.atual && efSalva0(tk0);
       if (S0) efSalvou(tk0, S0);
+      const sobra = d - f.pv.atual; // o que passa de 0 PV
       f.pv.atual = Math.max(S0 ? 1 : 0, f.pv.atual - d);
       if (f.pv.atual === 0 && f.conc) f.conc = '';
+      if (!d || S0 || ehCpr(f)) return;
+      f.morte = f.morte || { s: 0, f: 0 };
+      // regras de dano com 0 PV: o que sobra igual ou maior que o máximo de PV mata na hora; dano já caído conta uma falha
+      if (!jaCaido && sobra >= calc(f).pv) {
+        f.morte.f = 3;
+        avisoMorte = 'O dano que passou de 0 PV é igual ou maior que o máximo de PV: morte instantânea.';
+      } else if (jaCaido) {
+        f.morte.f = Math.min(3, (+f.morte.f || 0) + 1);
+        avisoMorte = 'Dano com 0 PV conta uma falha no teste contra a morte (um acerto crítico conta duas).';
+      }
     });
+    if (avisoMorte) setTimeout(() => show({ label: 'Dano sofrido', total: '−' + v, det: avisoMorte }), 0);
     const f = F();
     if (f.conc && !temTal(f, ['de_ferro'])) {
       const dc = Math.min(30, Math.max(10, Math.floor(v / 2)));
@@ -402,7 +416,7 @@ Object.assign(act, {
       f.pv.temp = 0;
       f.slots = {};
       f.pactUsed = 0;
-      f.hd = {};
+      f.hd = dadosDeVidaAposDescanso(f);
       f.morte = { s: 0, f: 0 };
       {
         const g = {};

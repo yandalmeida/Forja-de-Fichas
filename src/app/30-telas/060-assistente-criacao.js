@@ -493,6 +493,7 @@ function asiAplicar(d, o) {
         const fa = as.includes(e.fa) ? e.fa : as[0];
         if (fa) {
           const cap = T.cat === 'epica' ? 30 : 20;
+          e.somou = o[fa] < cap; // guardado para a ficha saber se tirar o talento deve baixar o atributo
           o[fa] = Math.min(cap, o[fa] + 1);
         }
       }
@@ -949,7 +950,18 @@ function renderWz() {
       ` ${ehSw(d) ? 'poderes' : 'magias'}.</div>`;
   }
   const bgFalta = d.step === 1 && bg.skQ && bg.skQ < bg.sk.length && bgPericias(d).length < bg.skQ;
-  const ok = (d.step !== 3 || d.skC.length === cl.k) && !bgFalta;
+  // aumento de atributo sem escolha (nível 4+): não deixa forjar a ficha sem o +2 ou o talento
+  const asiFalta =
+    d.step === 2 &&
+    asiSlots(d).some((x, i) => {
+      const e = d.asis[i] || {};
+      if (x.ep || e.t === 'tal') return !e.k;
+      if (e.t === '2') return !e.a1;
+      if (e.t === '11') return !e.a1 || !e.a2;
+      return false;
+    });
+  const ok = (d.step !== 3 || d.skC.length === cl.k) && !bgFalta && !asiFalta;
+  if (asiFalta) h += '<p class="mute" style="font-size:14px;margin:10px 0 0">Escolha o atributo (ou o talento) ' + 'de cada aumento de nível para seguir.</p>';
   h +=
     `<div class="nav"><button class="btn" data-a="${d.step ? 'wprev' : 'cancelar'}">${d.step ? '← Voltar' : 'Cancelar'}</button>` +
     `<button class="btn pri" data-a="${d.step < 4 ? 'wnext' : 'criar'}" ${ok ? '' : 'disabled style="opacity:.5"'}>${d.step < 4 ? 'Próximo →' : 'Forjar ficha ✦'}</button>` +
@@ -1065,6 +1077,10 @@ function criar() {
       f.armas = [];
       f.moedas.po += k ? k.ouro : 100;
     }
+    // o talento de origem (acima) já fez as contas e montou a Defesa com a armadura de antes do pacote: refaz com a do pacote
+    delete f.defesa;
+    f.defArm = '';
+    f.defEsc = '';
     if (ouroNivel(+d.nivel) && d.ouroUsar !== false && d.ouroExtra) f.moedas.po += +d.ouroExtra;
     const B = PROFS.bgx(d.sis, d.bg),
       itC = (n, q, kg) => f.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 });
@@ -1127,6 +1143,11 @@ function criar() {
       const sv = { ...f.attr };
       addFeat(f, e.k, { src: CL[x.c].n + ' ' + x.l, a: fa, ab: 'int' });
       f.attr = sv;
+      const novo = f.tl[f.tl.length - 1];
+      if (novo && novo.k === e.k) {
+        if (e.somou === false) novo.aSem = true;
+        else delete novo.aSem;
+      }
     }
   });
   {

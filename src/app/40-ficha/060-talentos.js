@@ -177,7 +177,9 @@ function addFeat(f, k, o) {
   const t = { k, n: d.n, src: o.src || '' };
   if (o.a && d.a) {
     t.a = o.a;
-    f.attr[o.a] = Math.min(d.cat === 'epica' ? 30 : 20, f.attr[o.a] + 1);
+    const teto = d.cat === 'epica' ? 30 : 20;
+    if (f.attr[o.a] >= teto) t.aSem = true; // já estava no teto: o talento não somou nada, e tirá-lo não pode baixar
+    f.attr[o.a] = Math.min(teto, f.attr[o.a] + 1);
   }
   if (d.fx && d.fx.saveAttr && o.a && !f.saves[o.a]) {
     f.saves[o.a] = 1;
@@ -202,11 +204,28 @@ function addFeat(f, k, o) {
 function rmFeat(f, i) {
   const t = f.tl[i];
   if (!t) return;
-  if (t.a) f.attr[t.a] = Math.max(1, f.attr[t.a] - 1);
+  if (t.a && !t.aSem) f.attr[t.a] = Math.max(1, f.attr[t.a] - 1);
   if (t.sv) delete f.saves[t.sv];
   if (t.ex && f.skills[t.ex] === 2) f.skills[t.ex] = 1;
   (t.sk || []).forEach(x => {
     if (f.skills[x] === 1) delete f.skills[x];
   });
   f.tl.splice(i, 1);
+}
+
+/* dados de vida gastos depois de um descanso longo: em 2024 voltam todos; nas regras de 2014 (e no SW5e) volta só metade do total
+   de dados (no mínimo 1), começando pelos dados maiores */
+function dadosDeVidaAposDescanso(f) {
+  if (f.sis !== '2014') return {};
+  const gastos = { ...(f.hd || {}) };
+  const nivelTotal = (f.classes || []).reduce((soma, x) => soma + (+x.n || 0), 0);
+  let volta = Math.max(1, Math.floor(nivelTotal / 2));
+  const porDado = (f.classes || []).map((x, i) => ({ i, dado: (CL[x.c] || {}).d || 8 })).sort((a, b) => b.dado - a.dado);
+  for (const { i } of porDado) {
+    const devolvidos = Math.min(volta, +gastos[i] || 0);
+    gastos[i] = (+gastos[i] || 0) - devolvidos;
+    if (!gastos[i]) delete gastos[i];
+    volta -= devolvidos;
+  }
+  return gastos;
 }

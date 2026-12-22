@@ -24,7 +24,12 @@ const CABRE = (() => {
 })();
 const CDEF = new Set(['combate|Pontos de Vida', 'geral|Atributos']),
   largo = () => matchMedia('(min-width:1180px)').matches;
-const cardMinDe = k => CMIN.has(k) || (CDEF.has(k) && largo() && !CABRE.has(k));
+/* com 0 PV o cartão de Pontos de Vida abre sozinho: é nele que ficam os testes contra a morte */
+const caido = () => {
+  const f = F();
+  return !!f && !ehCpr(f) && f.pv && +f.pv.atual <= 0;
+};
+const cardMinDe = k => (k === 'combate|Pontos de Vida' && caido() ? false : CMIN.has(k) || (CDEF.has(k) && largo() && !CABRE.has(k)));
 function cardRes(k) {
   const f = F();
   if (!f) return '';
