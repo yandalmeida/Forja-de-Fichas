@@ -1,0 +1,399 @@
+{
+ "poderes": {
+  "destroy_tech": {
+   "nome": "Destruir Tecnologia",
+   "req": "",
+   "r": "Ataque de tecnologia à distância: ao acertar, causa 4d8 de dano de íon. Se o alvo tiver pontos de tecnologia, faz salvaguarda de INT; na falha, perde 5 pontos de tecnologia. Em círculo maior: +1d8 de dano e +1 ponto perdido por círculo acima do 3º."
+  },
+  "diminish_tech": {
+   "nome": "Atenuar Tecnologia",
+   "req": "",
+   "r": "Escolha uma criatura, objeto ou efeito: todo poder de tecnologia de 3º círculo ou menor sobre ele termina. Para cada poder de 4º círculo ou maior, faz um teste com o atributo de conjuração de tecnologia (CD 10 + círculo do poder); no sucesso, ele termina. Em círculo maior: encerra automaticamente poderes de círculo igual ou menor ao usado."
+  },
+  "enhance_weapon": {
+   "nome": "Aprimorar Arma",
+   "req": "",
+   "r": "Uma arma não aprimorada tocada vira aprimorada: +1 nas jogadas de ataque e +1d4 de dano extra de um tipo à escolha (ácido, frio, energia, fogo, íon, cinético ou elétrico). Em círculo maior: no 5º ou 6º, +2 e 2d4; do 7º em diante, +3 e 3d4."
+  },
+  "explosion": {
+   "nome": "Explosão",
+   "req": "",
+   "r": "Explosão num ponto: cada criatura numa esfera de 6 m de raio faz salvaguarda de DES, sofrendo 8d6 de dano de fogo na falha ou metade no sucesso. O fogo contorna esquinas e incendeia objetos inflamáveis soltos. Em círculo maior: +1d6 por círculo acima do 3º."
+  },
+  "fabricate_trap": {
+   "nome": "Fabricar Armadilha",
+   "req": "",
+   "r": "Instala uma armadilha escondida (até 3 m de diâmetro) numa superfície ou num objeto que se abre ou liga; achá-la pede INT (Investigação) contra a CD de tecnologia. Você define o gatilho, quem a dispara e quem não (ex.: senha); só uma ativa por vez. Explosiva: esfera de 6 m de raio, salvaguarda de DES, 5d8 de dano (ácido, frio, fogo, elétrico ou sônico, à escolha) ou metade. De poder: guarda um poder de tecnologia de até 3º círculo, lançado contra quem a disparar (ou centrado nele). Em círculo maior: explosiva +1d8 por círculo acima do 3º; de poder guarda poderes até o círculo usado."
+  },
+  "greater_hologram": {
+   "nome": "Holograma Maior",
+   "req": "",
+   "r": "Cria uma imagem de até um cubo de 6 m, com som e outros sentidos, que parece real, mas não causa dano nem condições. Com uma ação, move a imagem dentro do alcance. Tocar revela a ilusão; uma criatura pode usar a ação e um teste de Investigação para percebê-la. Em círculo maior: no 6º ou acima, dura até ser dissipado, sem concentração."
+  },
+  "greater_light": {
+   "nome": "Luz Maior",
+   "req": "",
+   "r": "Esfera de luz plena de 18 m de raio a partir de um ponto ou objeto (move-se com o objeto), com mais 18 m de penumbra; cobrir o objeto bloqueia a luz. Dissipa escuridão aprimorada criada por poder de 3º círculo ou menor que se sobreponha à área."
+  },
+  "greater_translation_program": {
+   "nome": "Programa de Tradução Maior",
+   "req": "",
+   "r": "A criatura tocada entende qualquer idioma registrado falado que ouvir, e qualquer criatura que saiba ao menos um idioma registrado entende o que ela fala."
+  },
+  "invisibility_to_cameras": {
+   "nome": "Invisibilidade a Câmeras",
+   "req": "",
+   "r": "Até quatro criaturas à escolha (e o que carregam) ficam indetectáveis a sensores eletrônicos e câmeras, mas continuam visíveis a olho nu."
+  },
+  "kolto_cloud": {
+   "nome": "Nuvem de Kolto",
+   "req": "",
+   "r": "Até seis criaturas à escolha que você vê recuperam 1d4 + modificador de conjuração de tecnologia em PV. Não afeta droides nem constructos. Em círculo maior: +1d4 de cura por círculo acima do 3º."
+  },
+  "protection_from_energy": {
+   "nome": "Proteção contra Energia",
+   "req": "",
+   "r": "A criatura voluntária tocada ganha resistência a um tipo de dano à escolha: ácido, frio, fogo, elétrico ou sônico."
+  },
+  "read_memory": {
+   "nome": "Ler Memória",
+   "req": "",
+   "r": "Lê a memória de um droide ou constructo incapacitado com o núcleo de memória intacto. Pode fazer até cinco perguntas, respondidas com imagens, sons ou texto do que ele sabe ou presenciou; ele não cria informação nova nem prevê o futuro."
+  },
+  "remove_virus": {
+   "nome": "Remover Vírus",
+   "req": "",
+   "r": "Encerra todas as maldições tecnológicas sobre uma criatura ou objeto tocado. Num item aprimorado amaldiçoado, a maldição fica, mas a sintonia do dono se rompe para que possa descartá-lo."
+  },
+  "sabotage_charges": {
+   "nome": "Cargas de Sabotagem",
+   "req": "",
+   "r": "Cria seis pequenas cargas. Ao conjurar e, nos turnos seguintes, com ação bônus, arremessa até duas a pontos a até 36 m; cada uma explode ao chegar ou bater numa superfície. Criaturas a até 1,5 m fazem salvaguarda de DES: 2d6 de dano de fogo na falha ou metade no sucesso. Em círculo maior: +2 cargas por círculo acima do 3º."
+  },
+  "scramble_interface": {
+   "nome": "Embaralhar Interface",
+   "req": "",
+   "r": "Um droide ou constructo faz salvaguarda de INT (se pilotado por alguém não incapacitado, soma o modificador de INT do piloto). Na falha, trata todas as criaturas que vê como inimigas: escolhe alvos ao acaso entre as que estão ao alcance e faz todo ataque de oportunidade que puder. Repete a salvaguarda sempre que sofre dano, encerrando no sucesso."
+  },
+  "sending": {
+   "nome": "Mensagem",
+   "req": "",
+   "r": "Envia uma mensagem de até 25 palavras a uma criatura conhecida que tenha comunicador; ela reconhece você e pode responder na hora. Funciona a qualquer distância, até entre planetas, mas em outro planeta há 5% de chance de não chegar."
+  },
+  "slow_release_medpac": {
+   "nome": "Medpac de Liberação Lenta",
+   "req": "",
+   "r": "Cria uma aura de kolto de 9 m de raio centrada em você, que o acompanha. Com uma ação bônus, uma criatura na aura (você inclusive) recupera 2d6 PV. Não afeta droides nem constructos."
+  },
+  "tactical_advantage": {
+   "nome": "Vantagem Tática",
+   "req": "",
+   "r": "Uma criatura voluntária tem deslocamento dobrado, +2 na CA, vantagem em salvaguardas de DES e uma ação extra por turno, só para Atacar (um ataque com arma), Disparada, Desengajar, Esconder ou Usar um Objeto. Quando o poder acaba, ela não pode se mover nem agir até depois do próximo turno."
+  },
+  "tech_override": {
+   "nome": "Anulação Tecnológica",
+   "req": "",
+   "r": "Interrompe uma criatura que está conjurando um poder de tecnologia: se for de 3º círculo ou menor, falha; se for de 4º ou maior, faz um teste com o atributo de conjuração de tecnologia (CD 10 + círculo) e, no sucesso, ele falha. Em círculo maior: anula automaticamente poderes de círculo igual ou menor ao usado."
+  },
+  "tonal_translocate": {
+   "nome": "Translocação Tonal",
+   "req": "",
+   "r": "Teleporta-se para um espaço visível; um estrondo audível a 90 m força quem estiver a até 3 m do ponto de saída a salvaguarda de CON: 3d10 de dano sônico na falha ou metade. Leva o que puder carregar e uma criatura voluntária do seu tamanho ou menor a até 1,5 m (precisa de espaço livre a 1,5 m do destino). Em círculo maior: +1d10 por círculo acima do 3º."
+  },
+  "vertical_maneuvering": {
+   "nome": "Manobra Vertical",
+   "req": "",
+   "r": "Se conjurado como reação, interrompe sua queda. Enquanto estiver a até 9 m de uma superfície sólida, tem deslocamento de voo de 12 m, não pode ser derrubado e tem vantagem em salvaguardas contra efeitos que empurram ou puxam. Ao terminar, desce suavemente se estiver a até 9 m do chão."
+  },
+  "ballistic_shield": {
+   "nome": "Escudo Balístico",
+   "req": "",
+   "r": "Um escudo azul envolve você, concedendo resistência a dano cinético, de energia e de íon."
+  },
+  "cloaking_screen": {
+   "nome": "Tela de Camuflagem",
+   "req": "",
+   "r": "Você ou uma criatura tocada fica invisível, junto com o que veste ou carrega."
+  },
+  "corrosive_sphere": {
+   "nome": "Esfera Corrosiva",
+   "req": "",
+   "r": "Lança um glóbulo de ácido que explode numa esfera de 6 m de raio: salvaguarda de DES. Na falha, 10d4 de dano de ácido e mais 5d4 no fim do próximo turno da criatura; no sucesso, metade do dano inicial e nada depois. Em círculo maior: +2d4 no dano inicial por círculo acima do 4º."
+  },
+  "cryogenic_storm": {
+   "nome": "Tempestade Criogênica",
+   "req": "",
+   "r": "Cilindro de 6 m de raio e 12 m de altura: cada criatura faz salvaguarda de DES, sofrendo 2d8 de dano cinético e 4d6 de frio na falha, ou metade no sucesso. A área vira terreno difícil até o fim do seu próximo turno. Em círculo maior: +1d8 de dano cinético por círculo acima do 4º."
+  },
+  "defibrillate": {
+   "nome": "Desfibrilar",
+   "req": "",
+   "r": "Toca uma criatura morta há no máximo 1 minuto e a revive com 1 PV. Não funciona em morte por velhice nem repõe partes do corpo; falha se faltar algo vital (como a cabeça). A mesma criatura só pode ser revivida assim de novo depois de um descanso curto ou longo."
+  },
+  "elemental_accelerant": {
+   "nome": "Acelerante Elemental",
+   "req": "",
+   "r": "Escolha uma criatura e um tipo de dano (ácido, frio, fogo, elétrico ou sônico); ela faz salvaguarda de CON. Na falha, perde a resistência a esse tipo e, na primeira vez em cada turno que sofrer dano dele, sofre 2d6 extras. Em círculo maior: +1 alvo por círculo acima do 4º (a até 9 m uns dos outros)."
+  },
+  "holding_cell": {
+   "nome": "Cela de Contenção",
+   "req": "",
+   "r": "Uma esfera de energia envolve uma criatura ou objeto Grande ou menor (criatura relutante faz salvaguarda de DES para evitar). Nada atravessa a barreira, que é imune a dano; quem está dentro respira, mas não causa nem sofre dano de fora. A criatura pode rolar a esfera a metade do deslocamento com uma ação, e outros podem carregá-la. Desintegrar destrói a esfera sem ferir o conteúdo."
+  },
+  "illusory_terrain": {
+   "nome": "Terreno Ilusório",
+   "req": "",
+   "r": "Um cubo de até 45 m de lado parece, soa e cheira como outro tipo de terreno, mas o tato não muda. Quem examinar com atenção pode fazer INT (Investigação) contra a CD de tecnologia para desacreditar; quem percebe vê só uma imagem fraca sobreposta."
+  },
+  "kolto_reserve": {
+   "nome": "Reserva de Kolto",
+   "req": "",
+   "r": "A criatura tocada ganha uma reserva: na primeira vez que cairia a 0 PV por dano, fica com 1 PV, e o poder acaba. Se algo fosse matá-la instantaneamente sem causar dano, o efeito é anulado e o poder acaba. Não afeta droides nem constructos."
+  },
+  "radiation": {
+   "nome": "Radiação",
+   "req": "",
+   "r": "Luz esverdeada fraca preenche uma esfera de 9 m de raio, contornando esquinas. Quem entra na área pela primeira vez no turno ou começa o turno nela faz salvaguarda de CON: na falha, sofre 4d10 de dano necrótico, ganha um nível de exaustão e brilha (1,5 m), sem poder se beneficiar de invisibilidade. A luz e a exaustão somem quando o poder acaba."
+  },
+  "salvo": {
+   "nome": "Salva",
+   "req": "",
+   "r": "Dispara três projéteis a pontos visíveis; cada criatura a até 3 m de um ponto faz salvaguarda de DES: 3d6 de fogo e 3d6 cinético na falha, ou metade no sucesso (só é afetada uma vez). Danifica objetos e incendeia inflamáveis soltos. Em círculo maior: quatro projéteis no 6º e cinco no 8º."
+  },
+  "scan_area": {
+   "nome": "Varrer Área",
+   "req": "",
+   "r": "Programa no foco tecnológico uma criatura ou objeto conhecido: o sonar indica o caminho até ele se estiver a até 300 m, e a direção em que se move. Também acha o mais próximo de um tipo (ex.: um droide ou um bothano), desde que já tenha visto um de perto (até 9 m)."
+  },
+  "sensor_probe": {
+   "nome": "Sonda Sensora",
+   "req": "",
+   "r": "Cria uma pequena sonda invisível e flutuante que envia imagens para sua mente; vê em todas as direções e tem visão no escuro de 9 m. Com uma ação, move-a até 9 m, sem limite de distância de você; passa por aberturas de 2,5 cm, mas não por barreiras sólidas."
+  },
+  "synchronicity": {
+   "nome": "Sincronicidade",
+   "req": "",
+   "r": "A criatura tocada não sofre atrasos comuns (sinal sempre verde, elevador esperando), corre livre em multidões e ataques de oportunidade causados pelo movimento dela têm desvantagem. Tem vantagem em testes de Furtividade e de pilotar veículos. Se dois alvos do poder se opõem, fazem testes de CAR e vale o maior."
+  },
+  "wire_bind": {
+   "nome": "Amarra de Cabos",
+   "req": "",
+   "r": "Lança até 4 cabos contra criaturas à escolha (uma pode receber vários). Cada cabo exige salvaguarda de DES; na falha, a criatura fica contida e caída. Com uma ação, ela faz teste de FOR ou DES contra a CD de tecnologia para se livrar de um cabo. Cada cabo tem CA 15 e 10 PV e só sofre dano de armas corpo a corpo."
+  },
+  "cryogenic_spray": {
+   "nome": "Jato Criogênico",
+   "req": "",
+   "r": "Cone de 18 m: cada criatura faz salvaguarda de CON. Na falha, sofre 8d8 de dano de frio e ganha 1 nível de lentidão até o começo do seu próximo turno; no sucesso, metade do dano e sem lentidão. Quem morrer fica congelado em carbonita. Em círculo maior: +1d8 por círculo acima do 5º."
+  },
+  "friendly_fire": {
+   "nome": "Fogo Amigo",
+   "req": "",
+   "r": "Cada droide ou constructo numa esfera de 9 m de raio faz salvaguarda de INT (se pilotado por alguém não incapacitado, soma o modificador de INT do piloto). Na falha, trata todos que vê como inimigos: escolhe alvos ao acaso e faz todo ataque de oportunidade que puder. Repete a salvaguarda ao sofrer dano, encerrando no sucesso."
+  },
+  "greater_analyze": {
+   "nome": "Análise Maior",
+   "req": "",
+   "r": "Nomeie ou descreva uma pessoa, lugar ou objeto e receba um resumo das informações importantes sobre ele, mais detalhado quanto mais você já souber. Se não for conhecido fora de um único sistema planetário, não obtém nada."
+  },
+  "greater_translocate": {
+   "nome": "Translocação Maior",
+   "req": "",
+   "r": "Teleporta-se até 18 m para um espaço livre visível. Em cada turno seguinte, enquanto o poder durar, pode repetir com uma ação bônus."
+  },
+  "group_hologram": {
+   "nome": "Holograma em Grupo",
+   "req": "",
+   "r": "Muda a aparência (corpo, roupas e equipamento) de quantas criaturas quiser no alcance; relutantes fazem salvaguarda de CAR para evitar. Pode alterar a altura em até 30 cm e o porte, mas não a forma básica do corpo. O disfarce não resiste ao toque; com uma ação, uma criatura pode fazer INT (Investigação) contra a CD de tecnologia para perceber."
+  },
+  "immolate": {
+   "nome": "Imolar",
+   "req": "",
+   "r": "Uma criatura faz salvaguarda de DES: 8d6 de dano de fogo na falha ou metade no sucesso. Na falha, também pega fogo (luz plena de 9 m e penumbra de mais 9 m) e, no fim de cada turno, repete a salvaguarda: 4d6 de fogo na falha, e o poder acaba no sucesso. As chamas não se apagam por meios comuns; quem morrer vira cinzas."
+  },
+  "mass_repair_droid": {
+   "nome": "Reparo de Droides em Massa",
+   "req": "",
+   "r": "Até seis droides ou constructos numa esfera de 9 m de raio recuperam 3d8 + modificador de conjuração de tecnologia em PV. Só afeta droides e constructos. Em círculo maior: +1d8 por círculo acima do 5º."
+  },
+  "mislead": {
+   "nome": "Despistar",
+   "req": "",
+   "r": "Você fica invisível e um duplo ilusório aparece no seu lugar; a invisibilidade acaba se atacar ou conjurar. Com uma ação, move o duplo até o dobro do seu deslocamento e o faz agir e falar. Com ação bônus, alterna entre os sentidos dele e os seus (usando os dele, fica cego e surdo para o seu redor)."
+  },
+  "override_interface": {
+   "nome": "Sobrepor Interface",
+   "req": "",
+   "r": "Um droide ou constructo faz salvaguarda de INT (soma o INT do piloto, se houver; vantagem se você ou aliados lutam contra ele). Na falha, fica enfeitiçado e obedece a ordens simples pelo foco tecnológico, sem ação, no mesmo planeta; com uma ação, você o controla totalmente até o fim do próximo turno (reação dele gasta a sua). Repete a salvaguarda ao sofrer dano. Em círculo maior: dura 10 minutos no 6º, 1 hora no 7º e 8 horas do 8º em diante."
+  },
+  "paralyze_creature": {
+   "nome": "Paralisar Criatura",
+   "req": "",
+   "r": "Dispara um dardo: o alvo faz salvaguarda de CON ou fica envenenado e, enquanto assim, paralisado. Repete a salvaguarda no fim de cada turno, encerrando no sucesso. Em círculo maior: +1 alvo por círculo acima do 5º (a até 9 m uns dos outros)."
+  },
+  "reprogram_droid": {
+   "nome": "Reprogramar Droide",
+   "req": "",
+   "r": "Um droide faz salvaguarda de SAB ou fica enfeitiçado, cumprindo uma tarefa ou evitando uma ação que você mandar (nada suicida, senão o poder acaba). Se agir diretamente contra a ordem, sofre 5d10 de dano elétrico (no máximo uma vez por dia). Pode encerrar com uma ação; Remover Vírus também encerra. Em círculo maior: dura 1 ano no 7º ou 8º; no 9º, até Remover Vírus."
+  },
+  "rewrite_memory": {
+   "nome": "Reescrever Memória",
+   "req": "",
+   "r": "Um droide ou constructo faz salvaguarda de SAB (vantagem se você luta contra ele); na falha, fica enfeitiçado e incapacitado, ouvindo só você. Pode apagar, aguçar, mudar ou inventar a lembrança de um evento de até 10 minutos das últimas 24 horas; a mudança vale quando o poder termina. Dano ou outro poder sobre ele encerra sem alterar nada; Remover Vírus restaura a memória. Em círculo maior: evento de até 7 dias (6º), 30 dias (7º), 1 ano (8º) ou qualquer época (9º)."
+  },
+  "shutdown": {
+   "nome": "Desligamento",
+   "req": "",
+   "r": "Um pulso eletromagnético desliga todos os aparelhos eletrônicos no alcance (menos seu foco tecnológico); se um estiver nas mãos ou sob controle de uma criatura, ela faz salvaguarda de INT para mantê-lo ligado. Enquanto durar, nenhum aparelho no alcance pode ser ligado."
+  },
+  "toxic_cloud": {
+   "nome": "Nuvem Tóxica",
+   "req": "",
+   "r": "Névoa venenosa numa esfera de 6 m de raio, que contorna esquinas e deixa a área muito obscurecida. Quem entra pela primeira vez no turno ou começa o turno nela faz salvaguarda de CON: 5d8 de dano de veneno ou metade (prender a respiração não ajuda). A névoa se afasta 3 m de você no começo de cada turno seu e desce para lugares baixos; vento forte a dispersa. Em círculo maior: +1d8 por círculo acima do 5º."
+  },
+  "carbon_fog": {
+   "nome": "Névoa de Carbono",
+   "req": "",
+   "r": "Névoa gelada numa esfera de 6 m de raio, que contorna esquinas, deixa a área muito obscurecida e vira terreno difícil. Quem entra pela primeira vez no turno ou começa o turno nela sofre 4d6 de dano de frio e ganha 1 nível de lentidão até o fim do turno. Vento moderado (16 km/h) a dispersa."
+  },
+  "carbonite": {
+   "nome": "Carbonita",
+   "req": "",
+   "r": "Uma criatura faz salvaguarda de CON; na falha, fica contida enquanto endurece. No fim de cada turno dela repete a salvaguarda: com três sucessos o poder acaba; com três falhas, fica petrificada em carbonita (não precisam ser seguidos). Se mantiver a concentração pela duração inteira, fica congelada até alguém remover o efeito; partes quebradas continuam assim ao reverter."
+  },
+  "contingency": {
+   "nome": "Contingência",
+   "req": "",
+   "r": "Conjura junto um poder de tecnologia de até 5º círculo, de 1 ação, que possa mirar você (pagando os dois), e define uma circunstância. Quando ela acontecer pela primeira vez, o poder guardado age só em você, e a contingência acaba. Só uma por vez; acaba se o foco tecnológico sair de você."
+  },
+  "disintegrate": {
+   "nome": "Desintegrar",
+   "req": "",
+   "r": "O alvo faz salvaguarda de DES; na falha, sofre 10d6 + 40 de dano de ácido e, se cair a 0 PV, vira pó com tudo que carrega de não aprimorado (não pode ser revivido). Desintegra na hora um objeto não aprimorado Grande ou menor, ou um cubo de 3 m de um maior. Em círculo maior: +3d6 por círculo acima do 6º."
+  },
+  "disperse_energy": {
+   "nome": "Dispersar Energia",
+   "req": "",
+   "r": "Ganha resistência a ácido, frio, fogo, elétrico e sônico. Ao sofrer dano de um desses tipos, pode usar a reação para ficar imune a ele (inclusive a esse dano) até o fim do próximo turno; as resistências acabam e o poder termina então."
+  },
+  "find_the_path": {
+   "nome": "Encontrar o Caminho",
+   "req": "",
+   "r": "Calcula a rota mais curta e direta até um lugar fixo conhecido no mesmo planeta (falha se o destino se move ou é vago). Enquanto durar, sabe a distância e a direção, e em cada bifurcação sabe qual caminho é o mais direto (não necessariamente o mais seguro)."
+  },
+  "firestorm": {
+   "nome": "Tempestade de Fogo",
+   "req": "",
+   "r": "Num ponto do chão, cada criatura num raio de 4,5 m faz salvaguarda de DES: 8d8 de dano de fogo na falha ou metade no sucesso; criaturas Grandes ou menores são empurradas para a borda. Pode pôr uma criatura no centro: ela tem desvantagem na salvaguarda e, na falha, fica caída. Em círculo maior: +1d8 e +1,5 m de raio por círculo acima do 6º."
+  },
+  "kolto_infusion": {
+   "nome": "Infusão de Kolto",
+   "req": "",
+   "r": "Uma criatura recupera 70 PV e se cura de cegueira, surdez e doenças. Não afeta droides nem constructos. Em círculo maior: +10 PV por círculo acima do 6º."
+  },
+  "programmed_illusion": {
+   "nome": "Ilusão Programada",
+   "req": "",
+   "r": "Cria uma ilusão de até um cubo de 9 m, invisível até que uma condição visual ou sonora (a até 9 m) a ative; então age como roteirizado por até 5 minutos e repousa 10 minutos antes de poder voltar. Tocar revela a ilusão; com uma ação, INT (Investigação) contra a CD de tecnologia também."
+  },
+  "scrambling_barrier": {
+   "nome": "Barreira Embaralhadora",
+   "req": "",
+   "r": "Barreira imóvel de 3 m de raio ao seu redor: poderes de tecnologia de 5º círculo ou menor conjurados de fora não afetam nada dentro dela, mesmo com círculo maior, e as áreas deles excluem o interior. Em círculo maior: bloqueia poderes de um círculo a mais por círculo acima do 6º."
+  },
+  "security_protocols": {
+   "nome": "Protocolos de Segurança",
+   "req": "",
+   "r": "Protege até 230 m² (até 6 m de altura), em vários andares se quiser; você define quem é imune e uma senha. Corredores: névoa densa e, em cada bifurcação, 50% de chance do intruso achar que vai no sentido oposto. Portas: trancadas, e até dez disfarçadas de parede. Escadas: cheias de malha elétrica, que volta em 10 minutos. Extra à escolha: luzes móveis em quatro corredores, mensagem implantada em dois lugares ou gás debilitante em dois lugares. Atenuar Tecnologia remove só um efeito; conjurar todo dia por um ano torna permanente."
+  },
+  "superior_translation_program": {
+   "nome": "Programa de Tradução Superior",
+   "req": "",
+   "r": "Até quatro criaturas voluntárias entendem qualquer idioma registrado que leiam ou ouçam e podem falá-lo, se fisicamente capazes. Em círculo maior: +1 criatura por círculo acima do 6º."
+  },
+  "cage": {
+   "nome": "Jaula",
+   "req": "",
+   "r": "Uma prisão de energia invisível e imóvel surge: jaula de barras de até 6 m de lado, ou caixa sólida de até 3 m que bloqueia matéria e poderes. Criaturas totalmente dentro ficam presas; as parcialmente dentro são empurradas para fora. Não se sai por meios comuns; teleportar-se exige salvaguarda de CAR (na falha, desperdiça o efeito). Não pode ser dissipada."
+  },
+  "delayed_explosion": {
+   "nome": "Explosão Retardada",
+   "req": "",
+   "r": "Marca um ponto que explode quando o poder termina (concentração quebrada ou por sua escolha): esfera de 6 m de raio, salvaguarda de DES, dano de fogo acumulado na falha ou metade. Começa em 12d6 e ganha +1d6 a cada fim do seu turno sem explodir. Quem tocar o ponto faz salvaguarda de DES e, na falha, detona. Contorna esquinas e incendeia. Em círculo maior: +1d6 no dano base por círculo acima do 7º."
+  },
+  "greater_sabotage_charges": {
+   "nome": "Cargas de Sabotagem Maiores",
+   "req": "",
+   "r": "Cria seis cargas médias. Ao conjurar e, nos turnos seguintes, com ação bônus, arremessa até duas a pontos a até 36 m; cada uma explode ao chegar ou bater numa superfície. Criaturas a até 3 m fazem salvaguarda de DES: 4d6 de dano de fogo na falha ou metade. Em círculo maior: +2 cargas por círculo acima do 7º."
+  },
+  "neurotoxin": {
+   "nome": "Neurotoxina",
+   "req": "",
+   "r": "Dardos atingem quantas criaturas visíveis quiser; cada uma faz salvaguarda de CON e, na falha, sofre conforme os PV atuais: até 60, envenenada por 1 minuto; até 50, também surda; até 40, também cega, por 10 minutos; até 30, também atordoada, por 1 hora; até 20, morre na hora. Não afeta droides nem constructos."
+  },
+  "project_hologram": {
+   "nome": "Projetar Holograma",
+   "req": "",
+   "r": "Cria uma cópia ilusória e intangível de você em qualquer lugar já visto dentro do alcance; some se sofrer dano. Com uma ação, move-a até o dobro do seu deslocamento e a faz agir e falar; com ação bônus, alterna entre os sentidos dela e os seus (usando os dela, fica cego e surdo para o seu redor). Tocar revela a ilusão; com uma ação, INT (Investigação) contra a CD de tecnologia também."
+  },
+  "tactical_superiority": {
+   "nome": "Superioridade Tática",
+   "req": "",
+   "r": "Até duas criaturas voluntárias têm deslocamento dobrado, +2 na CA, vantagem em salvaguardas de DES e uma ação extra por turno, só para Atacar (um ataque com arma), Disparada, Desengajar, Esconder ou Usar um Objeto. Quando acaba, não podem se mover nem agir até depois do próximo turno. Em círculo maior: +1 criatura por círculo acima do 7º."
+  },
+  "antipathy_sympathy": {
+   "nome": "Antipatia/Simpatia",
+   "req": "",
+   "r": "Escolha um alvo (objeto ou criatura Enorme ou menor, ou área de até 60 m de lado) e um tipo de criatura inteligente. Antipatia: ao vê-lo ou chegar a 18 m, a criatura faz salvaguarda de SAB ou fica amedrontada e se afasta até não vê-lo. Simpatia: na falha, usa o movimento para chegar perto e não se afasta por vontade. Repete a salvaguarda ao terminar o turno longe (18 m e sem ver), se o alvo a ferir e a cada 24 horas; quem passa fica imune por 1 minuto."
+  },
+  "energizing_aura": {
+   "nome": "Aura Energizante",
+   "req": "",
+   "r": "Luz num raio de 9 m ao seu redor: as criaturas à escolha nesse raio ao conjurar têm vantagem em todas as salvaguardas, e outras criaturas têm desvantagem nas jogadas de ataque contra elas."
+  },
+  "incendiary_cloud": {
+   "nome": "Nuvem Incendiária",
+   "req": "",
+   "r": "Nuvem de fumaça e brasas numa esfera de 6 m de raio, que contorna esquinas e deixa a área muito obscurecida (vento de 16 km/h a dispersa). Ao surgir, e quando uma criatura entra pela primeira vez no turno ou termina o turno nela, salvaguarda de DES: 10d8 de dano de fogo ou metade. Move-se 3 m para longe de você, na direção escolhida, no começo de cada turno seu."
+  },
+  "scrambling_field": {
+   "nome": "Campo Embaralhador",
+   "req": "",
+   "r": "Esfera de 3 m de raio que o acompanha: lá dentro não se conjuram poderes e efeitos aprimorados (poderes ativos, itens aprimorados, áreas de outros poderes) ficam suprimidos, mas o tempo continua correndo. Poderes que miram algo dentro não funcionam, teleporte falha e criaturas criadas por poderes somem enquanto estiverem nela. Anulação Tecnológica e Atenuar Tecnologia não a afetam."
+  },
+  "stun_dart": {
+   "nome": "Dardo Atordoante",
+   "req": "",
+   "r": "Dispara um dardo: se o alvo tiver 150 PV ou menos, fica atordoado; senão, nada acontece. Faz salvaguarda de CON no fim de cada turno, encerrando no sucesso."
+  },
+  "carbonite_explosion": {
+   "nome": "Explosão de Carbonita",
+   "req": "",
+   "r": "Esfera de 18 m de raio: salvaguarda de CON. Na falha, 8d6 + 20 de dano de frio e fica contido em carbonita por 1 minuto; no sucesso, metade e contido até o fim do próximo turno. Com uma ação, o contido faz teste de FOR contra a CD de tecnologia para se soltar. Quem cair a 0 PV morre estilhaçado."
+  },
+  "greater_explosion": {
+   "nome": "Explosão Maior",
+   "req": "",
+   "r": "Esfera de 12 m de raio: cada criatura faz salvaguarda de DES, sofrendo 40d6 de dano de fogo e ficando caída na falha, ou metade (de pé) no sucesso. Contorna esquinas e incendeia objetos inflamáveis soltos."
+  },
+  "greater_salvo": {
+   "nome": "Salva Maior",
+   "req": "",
+   "r": "Dispara quatro projéteis a pontos visíveis; cada criatura a até 6 m de um ponto faz salvaguarda de DES: 15d6 de fogo e 15d6 cinético na falha, ou metade (só é afetada uma vez). Danifica objetos e incendeia inflamáveis soltos."
+  },
+  "invulnerability": {
+   "nome": "Invulnerabilidade",
+   "req": "",
+   "r": "Uma aura azul o envolve: fica imune a todo dano."
+  },
+  "kolto_waves": {
+   "nome": "Ondas de Kolto",
+   "req": "",
+   "r": "Distribui até 700 PV de cura entre quantas criaturas visíveis quiser, curando também doenças, cegueira e surdez. Não afeta droides nem constructos."
+  },
+  "predictive_ai": {
+   "nome": "IA Preditiva",
+   "req": "",
+   "r": "A criatura voluntária tocada ganha uma IA que antecipa o ambiente: não pode ser surpreendida, tem vantagem em jogadas de ataque, testes de atributo e salvaguardas, e outros têm desvantagem para atacá-la. Acaba se você conjurar de novo."
+  }
+ }
+}

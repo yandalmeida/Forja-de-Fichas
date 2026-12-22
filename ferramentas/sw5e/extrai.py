@@ -162,6 +162,45 @@ for k,e in base['especies'].items():
     if nat:e['nat']=nat
     e['ordem_tr']=[n for n in txt if n in e['hab'] or n=='Languages']   # ordem dos traços em pt/especies.json (tr)
 
+# ---------- poderes da Força e de Tecnologia ----------
+ESCOLA={'lgt':'Luz','drk':'Sombra','uni':'Universal','tec':'Tecnologia','enh':'Tecnologia'}
+ATIV={'action':'Ação','bonus':'Ação bônus','reaction':'Reação','minute':'minuto','hour':'hora'}
+DUR={'minute':'minuto','hour':'hora','round':'rodada','day':'dia'}
+def metros(v):
+    try:return ('%g'%round(float(v)*0.3,1)).replace('.',',')+' m'
+    except Exception:return ''
+def plural(n,pal):
+    n=int(n) if str(n).isdigit() else 1
+    return f'{n} {pal}'+('s' if n>1 and not pal.endswith('s') else '')
+base['poderes']={};textos['poderes']={}
+for arq in sorted(glob.glob(os.path.join(SRC,'forcepowers','**','*.json'),recursive=True)+glob.glob(os.path.join(SRC,'techpowers','**','*.json'),recursive=True)):
+    d=le(arq);s_=d['system']
+    if fonte(s_) not in LIVROS:continue
+    k=chave(d['name'])
+    at=pyval(s_.get('activation')) or {};rg=pyval(s_.get('range')) or {};du=pyval(s_.get('duration')) or {}
+    dm=pyval(s_.get('damage')) or {};sv=pyval(s_.get('save')) or {};sc=pyval(s_.get('scaling')) or {};cp=pyval(s_.get('components')) or {}
+    tipo_at=ATIV.get(at.get('type'),'Ação')
+    tempo=tipo_at if at.get('type') in ('action','bonus','reaction') else plural(at.get('cost') or 1,tipo_at)
+    un=rg.get('units')
+    alcance='Pessoal' if un=='self' else 'Toque' if un=='touch' else metros(rg.get('value')) if un=='ft' else ('%s km'%(rg.get('value'))) if un=='mi' else ''
+    duracao='Instantânea' if du.get('units') in ('inst','',None) else plural(du.get('value') or 1,DUR.get(du.get('units'),du.get('units')))
+    partes=dm.get('parts') or []
+    dado,tipo='',''
+    if partes and partes[0]:
+        dado=str(partes[0][0]).replace(' ','');tipo=DANO.get(str(partes[0][1]).lower(),str(partes[0][1]))
+    if '@' in dado or 'floor' in dado:   # dado que cresce com o nível (truque): fica o dado base; o motor já aumenta os truques
+        m=re.match(r'(\d+)d\(?(\d+)',dado);dado=f'{m.group(1)}d{m.group(2)}' if m else ''
+    if tipo not in DANO.values():tipo=''
+    acao=s_.get('actionType') or ''
+    kind='ATQ' if acao in ('rsak','msak','rwak','mwak') else AT.get(sv.get('ability'),'').upper() if acao=='save' and sv.get('ability') else 'CURA' if acao=='heal' else ''
+    if kind=='CURA':tipo=''
+    if kind and not dado and kind!='CURA':kind=kind if kind!='ATQ' else 'ATQ'
+    up=sc.get('formula') if sc.get('mode')=='level' and sc.get('formula') else ''
+    base['poderes'][k]={'nome':d['name'],'nv':int(s_.get('level') or 0),'escola':ESCOLA.get(s_.get('school'),'Universal'),'tempo':tempo,'alcance':alcance,
+        'duracao':duracao,'conc':bool(cp.get('concentration')),'kind':kind,'dado':dado,'tipo':tipo,'up':up.replace(' ','') if up else '',
+        'avontade':sc.get('mode')=='atwill','req':s_.get('requirements') or ''}
+    textos['poderes'][k]={'nome':d['name'],'nv':int(s_.get('level') or 0),'escola':ESCOLA.get(s_.get('school')),'req':s_.get('requirements') or '','texto':limpa(s_.get('description'))}
+
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 n=lambda c:len(base[c])

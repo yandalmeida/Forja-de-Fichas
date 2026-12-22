@@ -14,7 +14,7 @@ with sync_playwright() as p:
     E=lambda x:g.evaluate('s=>window.__ev(s)',x);W=lambda n=250:g.wait_for_timeout(n);ir=lambda u:(g.evaluate('u=>{location.hash=u}',u),W())
     # conteúdo: todo verbete abre nas duas edições, e todo link interno leva a algum lugar
     r=json.loads(E(r"""(()=>{const o={};for(const ed of['24','14']){const X=tmIdx(ed),c={},ru=[],mo=new Set();X.L.forEach(e=>{c[e.c]=(c[e.c]||0)+1;try{const C=tmCorpo(e,ed),t=C.h+C.fatos.map(f=>f[1]).join(' ');if(/undefined|NaN|\[object/.test(t.replace(/data-[a-z]+="[^"]*"/g,''))||!C.h.replace(/<[^>]+>/g,'').trim())ru.push(e.c+'/'+e.id);(t.match(/href="#tomo\/[^"]+"/g)||[]).forEach(u=>{const[,s,i,v]=u.slice(6,-1).split('/');if(i&&!tmGet(s,decodeURIComponent(i),v==='2014'?'14':'24'))mo.add(e.id+' -> '+u)})}catch(x){ru.push(e.c+'/'+e.id+' '+x.message)}});o[ed]={c,ru,mo:[...mo],rx:tmRx(ed).C.length,dup:X.L.length-new Set(X.L.map(e=>e.c+'/'+e.id)).size}}
-o.sub=Object.values(R.SUB).reduce((a,s)=>a+Object.values(s).filter(v=>okPk(tmF('24'),v)).length,0);o.mag=MG.lista.length;o.reg=almLe().length;return JSON.stringify(o)})()"""))
+o.sub=Object.values(R.SUB).reduce((a,s)=>a+Object.values(s).filter(v=>okPk(tmF('24'),v)).length,0);o.mag=MG.lista.filter(s=>s.pk!=='sw5e').length;o.reg=almLe().length;return JSON.stringify(o)})()"""))
     for ed in('24','14'):
         x=r[ed];ok('20%s: todo verbete abre'%ed,not x['ru'],x['ru'][:8]);ok('20%s: todo link leva a um verbete'%ed,not x['mo'],x['mo'][:8]);ok('20%s: sem chave repetida, 12 secoes, condicoes ligadas'%ed,x['dup']==0 and len(x['c'])==12 and x['rx']==21,x)
     ok('nada ficou de fora',r['24']['c']['subclasses']==r['sub'] and r['24']['c']['magias']==r['mag'] and r['24']['c']['regras']==r['reg'],r)

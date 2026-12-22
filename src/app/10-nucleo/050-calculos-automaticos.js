@@ -235,7 +235,7 @@ function calc(f){
  const slots=(tab&&lst.length===1?tab.slice():(FULL[Math.min(20,eff)]||[])).slice();
  if(window.EPICO)f.classes.forEach(cl=>{if(+cl.n<=20)return;const x=window.EPICO.slots(cl.c,+cl.n);for(const k in x){while(slots.length<+k)slots.push(0);slots[k-1]+=x[k]}});
  if(pact&&L('bruxo')>=22)pact.lv=6;
- return{tr,trArm,trEsc,penFD,forBaixa,forReq,furtDes,agon:IV.some(x=>x.fx&&x.fx.agon)?m.car:null,agonL,tf:TF,iniVant,wuju:wuju&&!f.escudo&&!['m','p'].includes((ARM[f.armadura]||ARM.nenhuma)[2])?wuju:0,lvl,pb,m,at,it,ft,sv,svP,sk,ca,pv,ini:m[f.iniA||'des']+ft.ini+jack+it.chk+xIni,desl,pas:10+sk.perc+ft.pas,casters,slots,pact,alerta,vigoroso,crit,jack,auto};
+ return{tr,trArm,trEsc,penFD,forBaixa,forReq,furtDes,agon:IV.some(x=>x.fx&&x.fx.agon)?m.car:null,agonL,tf:TF,iniVant,wuju:wuju&&!f.escudo&&!['m','p'].includes((ARM[f.armadura]||ARM.nenhuma)[2])?wuju:0,lvl,pb,m,at,it,ft,sv,svP,sk,ca,pv,ini:m[f.iniA||'des']+ft.ini+jack+it.chk+xIni,desl,pas:10+sk.perc+ft.pas,casters,slots,pact,alerta,vigoroso,crit,jack,auto,swp:ehSw(f)?swPoderesCalc(f,m,pb,it):null};   /* swp: pontos e poderes do SW5e (025) */
 }
 const IMTIPOS=[['maravilhoso','Item maravilhoso'],['arma','Arma'],['armadura','Armadura'],['escudo','Escudo'],['anel','Anel'],['varinha','Varinha, cajado ou bastão'],['pocao','Poção'],['pergaminho','Pergaminho']];
 const RARS=['comum','incomum','raro','muito raro','lendário','artefato'];

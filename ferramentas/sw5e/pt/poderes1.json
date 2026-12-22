@@ -1,0 +1,404 @@
+{
+ "poderes": {
+  "affect_mind": {
+   "nome": "Afetar Mente",
+   "req": "",
+   "r": "Alvo não hostil faz salvaguarda de SAB; se falhar, você tem vantagem em todos os testes de CAR contra ele. Se passar, não percebe a tentativa, mas fica imune a este poder por um dia. Não afeta droides nem constructos."
+  },
+  "battle_insight": {
+   "nome": "Percepção de Combate",
+   "req": "",
+   "r": "Concentra-se num alvo: no seu próximo turno, o primeiro ataque contra ele tem vantagem, se o poder ainda durar. Vale para mais ataques com o nível: 2 no 5º, 3 no 11º e 4 no 17º."
+  },
+  "burst": {
+   "nome": "Explosão de Terra",
+   "req": "",
+   "r": "O chão irrompe ao seu redor: cada criatura no alcance, exceto você, passa numa salvaguarda de DES ou sofre 1d8 de dano cinético (2d8 no 5º nível, 3d8 no 11º, 4d8 no 17º)."
+  },
+  "denounce": {
+   "nome": "Denunciar",
+   "req": "",
+   "r": "Alvo faz salvaguarda de CAR; se falhar, subtrai 1d4 da próxima jogada de ataque ou salvaguarda que fizer, e o poder acaba. O dado vira d6 no 5º nível, d8 no 11º e d10 no 17º."
+  },
+  "enfeeble": {
+   "nome": "Enfraquecer",
+   "req": "",
+   "r": "Energia sombria atinge uma criatura: se falhar numa salvaguarda de SAB, sofre 1d12 de dano necrótico se já tiver perdido PV, ou 1d8 se estiver com PV cheios. Ganha um dado a mais nos níveis 5, 11 e 17."
+  },
+  "feedback": {
+   "nome": "Retorno Psíquico",
+   "req": "",
+   "r": "Se o alvo puder ouvi-lo, passa numa salvaguarda de INT ou sofre 1d4 de dano psíquico e tem desvantagem na próxima jogada de ataque antes do fim do próximo turno dele (2d4 no 5º nível, 3d4 no 11º, 4d4 no 17º)."
+  },
+  "force_disarm": {
+   "nome": "Desarme da Força",
+   "req": "",
+   "r": "Escolha uma arma ou objeto que uma criatura Grande ou menor veste ou carrega. Ela faz salvaguarda de FOR ou DES (à escolha dela), com vantagem se o item estiver só sendo carregado. Se falhar, o item voa até você: pega-o se tiver uma mão livre, senão cai aos seus pés."
+  },
+  "force_imbuement": {
+   "nome": "Imbuir com a Força",
+   "req": "",
+   "r": "Uma arma de luz simples, vibroarma simples ou arma improvisada que você segura passa a usar seu atributo de conjuração no lugar de FOR nos ataques e no dano corpo a corpo, com dado de dano 1d8. Ela fica aprimorada e você ganha proficiência com ela. Acaba se conjurar de novo ou soltar a arma."
+  },
+  "force_leap": {
+   "nome": "Salto da Força",
+   "req": "",
+   "r": "Até o fim do seu próximo turno, usa o valor do atributo de conjuração no lugar de FOR para saltar e sempre conta como tendo corrido antes do salto."
+  },
+  "force_push_pull": {
+   "nome": "Empurrão/Puxão da Força",
+   "req": "",
+   "r": "Manipula objetos leves à distância (abrir porta, usar ferramenta simples, guardar ou pegar item, despejar um frasco) ou empurra/puxa uma criatura ou objeto Médio ou menor não carregado. Criatura faz salvaguarda de FOR (objeto falha) e se move: Miúdo 6 m, Pequeno 3 m, Médio 1,5 m. Se bater em algo, os dois fazem salvaguarda de DES (objeto falha) e sofrem 1d4 cinético na falha. No 5º nível: 9/6/3 m e 2d4; no 11º: Pequeno 9 m, Médio 6 m e 3d4; no 17º: Médio 9 m e 4d4."
+  },
+  "force_shunt": {
+   "nome": "Derrubada da Força",
+   "req": "",
+   "r": "Joga ao chão uma criatura que você vê: se falhar numa salvaguarda de FOR, sofre 1d4 de dano cinético e fica caída (2d4 no 5º nível, 3d4 no 11º, 4d4 no 17º)."
+  },
+  "force_technique": {
+   "nome": "Técnica da Força",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da conjuração (sem ele, o poder falha). Se acertar, além do efeito normal, o alvo fica envolto em energia até o começo do seu próximo turno; se ele se mover por vontade própria, sofre 1d8 de dano de força e o poder acaba. No 5º nível o ataque causa +1d8 de dano de força e o dano por mover vira 2d8; ambos sobem 1d8 no 11º e no 17º."
+  },
+  "force_whisper": {
+   "nome": "Sussurro da Força",
+   "req": "",
+   "r": "Leva uma mensagem com sua voz a uma criatura no alcance; só ela ouve e pode responder num sussurro que só você ouve. Atravessa obstáculos se você conhece o alvo e sabe onde ele está, contornando cantos; é bloqueado por silêncio aprimorado, 30 cm de pedra, 2,5 cm de metal comum, uma folha fina de chumbo ou 90 cm de madeira."
+  },
+  "give_life": {
+   "nome": "Doar Vida",
+   "req": "",
+   "r": "Com a mão sobre outra criatura, gasta e rola um dos seus dados de vida; ela recupera esse tanto de PV. Não afeta droides nem constructos."
+  },
+  "guidance": {
+   "nome": "Orientação",
+   "req": "",
+   "r": "Uma criatura voluntária tocada pode, uma vez antes do fim do poder, somar 1d4 a um teste de atributo à escolha dela; depois o poder acaba. O dado vira d6 no 5º nível, d8 no 11º e d10 no 17º."
+  },
+  "lightning_charge": {
+   "nome": "Carga de Relâmpago",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da conjuração (sem ele, o poder falha). Se acertar, além do efeito normal, o relâmpago salta para outra criatura à sua escolha a até 1,5 m do alvo, causando dano elétrico igual ao seu modificador de conjuração. No 5º nível o ataque causa +1d8 elétrico e o salto vira 1d8 + modificador; ambos sobem 1d8 no 11º e no 17º."
+  },
+  "mind_trick": {
+   "nome": "Truque Mental",
+   "req": "",
+   "r": "Alvo não hostil faz salvaguarda de SAB; se falhar, tem desvantagem em testes de SAB (Percepção) e INT (Investigação). Se passar, percebe a tentativa e fica hostil, podendo atacar ou se vingar de outro jeito, a critério do mestre. Não afeta droides nem constructos."
+  },
+  "necrotic_charge": {
+   "nome": "Carga Necrótica",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da conjuração (sem ele, o poder falha). Se acertar, além do efeito normal, pode causar até 1d8 de dano necrótico extra, que você também sofre, sem redução possível. No 5º nível o ataque causa +1d8 necrótico e o dano opcional pode ir a 2d8; ambos sobem 1d8 no 11º e no 17º."
+  },
+  "necrotic_touch": {
+   "nome": "Toque Necrótico",
+   "req": "",
+   "r": "Ataque corpo a corpo de Força: se acertar, causa 1d6 de dano necrótico e você ganha PV temporários iguais ao dano até o fim do seu próximo turno (2d6 no 5º nível, 3d6 no 11º, 4d6 no 17º)."
+  },
+  "psychic_charge": {
+   "nome": "Carga Psíquica",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da conjuração (sem ele, o poder falha). Se acertar, além do efeito normal, um véu violeta cobre a boca do alvo até o começo do seu próximo turno; se ele falar por vontade própria, sofre 1d8 de dano psíquico e o poder acaba. No 5º nível o ataque causa +1d8 psíquico e o dano por falar vira 2d8; ambos sobem 1d8 no 11º e no 17º."
+  },
+  "rebuke": {
+   "nome": "Repreensão",
+   "req": "",
+   "r": "Ataque corpo a corpo de Força: se acertar, causa dano de força conforme o alinhamento do alvo: 1d12 se sombrio, 1d10 se equilibrado ou sem alinhamento, 1d8 se luminoso. Ganha um dado a mais nos níveis 5, 11 e 17."
+  },
+  "resistance": {
+   "nome": "Resistência",
+   "req": "",
+   "r": "Uma criatura voluntária tocada pode, uma vez antes do fim do poder, somar 1d4 a uma salvaguarda à escolha dela; depois o poder acaba. O dado vira d6 no 5º nível, d8 no 11º e d10 no 17º."
+  },
+  "saber_reflect": {
+   "nome": "Reflexo do Sabre",
+   "req": "",
+   "r": "Ao ser atacado, apara com a arma: reduz o dano em 1d6. Se zerar o dano, estiver com arma de luz ou vibroarma e o dano for de energia ou íon, pode devolver o ataque na mesma reação: ataque à distância de Força (alcance 6/18 m) contra um alvo que vê, que sofre o dano normal do ataque original. A redução sobe para 2d6 no 5º nível, 3d6 no 11º e 4d6 no 17º."
+  },
+  "saber_throw": {
+   "nome": "Arremesso de Sabre",
+   "req": "",
+   "r": "Faz um ataque à distância de Força com arma de luz ou vibroarma como parte da conjuração (sem ele, o poder falha). Se acertar, causa 1d8 de dano do tipo da arma, que volta à sua mão. Atinge mais alvos com o nível (2 no 5º, 3 no 11º, 4 no 17º): cada um a até 9 m do anterior, uma jogada de ataque por alvo, o último a até 9 m de você e sem repetir o mesmo alvo em seguida."
+  },
+  "saber_ward": {
+   "nome": "Guarda do Sabre",
+   "req": "",
+   "r": "Assume postura defensiva: até o fim do seu próximo turno, tem resistência a dano cinético, de energia e de íon vindo de armas."
+  },
+  "seethe": {
+   "nome": "Fervilhar",
+   "req": "",
+   "r": "Deixa a raiva do lado sombrio fluir: como parte da conjuração, gasta um dos seus dados de vida para recuperar PV."
+  },
+  "shock": {
+   "nome": "Choque",
+   "req": "",
+   "r": "Ataque à distância de Força com um raio: se acertar, causa 1d10 de dano elétrico e incendeia objetos inflamáveis na área que ninguém veste ou carrega (2d10 no 5º nível, 3d10 no 11º, 4d10 no 17º)."
+  },
+  "slow": {
+   "nome": "Lentidão",
+   "req": "",
+   "r": "Uma criatura hostil faz salvaguarda de CON; se falhar, ganha 1 nível de lentidão enquanto o poder durar, repetindo a salvaguarda no fim de cada turno dela para encerrar. Afeta mais alvos com o nível: 2 no 5º, 3 no 11º e 4 no 17º."
+  },
+  "sonic_charge": {
+   "nome": "Carga Sônica",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da conjuração (sem ele, o poder falha). Se acertar, além do efeito normal, você emite um zumbido até o começo do seu próximo turno: criatura hostil que terminar o turno a até 1,5 m de você sofre 1d4 de dano sônico. No 5º nível o ataque causa +1d8 sônico e o zumbido +1d4; os dois sobem (1d8 e 1d4) no 11º e no 17º."
+  },
+  "sound_trick": {
+   "nome": "Truque Sonoro",
+   "req": "",
+   "r": "Cria um efeito à escolha: voz até três vezes mais alta e com tom alterado por 1 minuto; tremores inofensivos no chão por 1 minuto; um som instantâneo vindo de um ponto (trovão, pássaro, sussurros); falar como outra espécie por 1 minuto (ex.: um wookiee falando Básico); ou um efeito sensorial instantâneo e inofensivo (folhas caindo, sopro de vento, luz piscando). Uma criatura desconfiada pode usar a ação para um teste de INT (Investigação) contra sua CD e perceber a ilusão. Até três efeitos de 1 minuto ao mesmo tempo; dispensa um com uma ação."
+  },
+  "spare_the_dying": {
+   "nome": "Poupar o Moribundo",
+   "req": "",
+   "r": "Uma criatura viva tocada com 0 PV fica estável. Não afeta droides nem constructos."
+  },
+  "spirit_blade": {
+   "nome": "Lâmina Espiritual",
+   "req": "",
+   "r": "Conjura uma lâmina de energia espiritual e faz um ataque corpo a corpo de Força: se acertar, causa 1d10 de dano necrótico. Faz mais ataques com o nível (2 no 5º, 3 no 11º, 4 no 17º), contra o mesmo alvo ou outros, com jogada separada para cada."
+  },
+  "turbulence": {
+   "nome": "Turbulência",
+   "req": "",
+   "r": "Escolha uma criatura, ou duas a até 1,5 m uma da outra: cada uma passa numa salvaguarda de DES ou sofre 1d6 de dano de força. Ganha +1d6 nos níveis 5, 11 e 17."
+  },
+  "armor_of_abeloth": {
+   "nome": "Armadura de Abeloth",
+   "req": "",
+   "r": "Ganha 5 PV temporários enquanto durar; quem o acertar com ataque corpo a corpo enquanto tiver esses PV sofre 5 de dano psíquico. Em círculo maior: +5 PV temporários e +5 de dano por círculo acima do 1º."
+  },
+  "battle_precognition": {
+   "nome": "Precognição de Combate",
+   "req": "",
+   "r": "A Força o alerta do perigo: enquanto durar, sua CA base vira 13 + mod. de DES. Não funciona se estiver usando armadura."
+  },
+  "beast_trick": {
+   "nome": "Truque Animal",
+   "req": "",
+   "r": "Uma fera que você vê com INT 3 ou menos (se tiver 4 ou mais, o poder falha) passa numa salvaguarda de SAB ou fica enfeitiçada por você. Acaba se você ou um aliado a ferir. Em círculo maior: +1 fera por círculo acima do 1º."
+  },
+  "breath_control": {
+   "nome": "Controle da Respiração",
+   "req": "",
+   "r": "Desacelera o metabolismo: neutraliza um veneno que o afete (um que você saiba estar presente, ou um ao acaso). Enquanto durar, tem vantagem em salvaguardas contra ficar envenenado, resistência a dano venenoso e não precisa respirar."
+  },
+  "burst_of_speed": {
+   "nome": "Surto de Velocidade",
+   "req": "",
+   "r": "Uma criatura tocada ganha +3 m de deslocamento enquanto durar. Em círculo maior: +1 alvo por círculo acima do 1º."
+  },
+  "cloud_mind": {
+   "nome": "Nublar Mente",
+   "req": "",
+   "r": "Role 5d8: é o total de PV de criaturas afetadas a até 6 m de um ponto escolhido, da que tem menos PV atuais para a que tem mais; cada uma só é afetada se seus PV couberem no que sobrou, e então cai inconsciente. Acorda se o poder acabar, se sofrer dano ou se alguém usar uma ação para acordá-la. Não afeta droides nem constructos. Em círculo maior: +2d8 por círculo acima do 1º."
+  },
+  "comprehend_speech": {
+   "nome": "Compreender Fala",
+   "req": "",
+   "r": "Enquanto durar, entende o sentido literal de qualquer idioma falado que ouvir."
+  },
+  "curse": {
+   "nome": "Maldição",
+   "req": "Denunciar",
+   "r": "Até três criaturas que você vê fazem salvaguarda de CAR; quem falhar subtrai 1d4 da primeira jogada de ataque ou salvaguarda que fizer em cada turno enquanto o poder durar. Em círculo maior: +1 alvo a cada dois círculos acima do 1º; o dado vira d6 no 3º círculo, d8 no 6º e d10 no 9º."
+  },
+  "dark_side_tendrils": {
+   "nome": "Tentáculos do Lado Sombrio",
+   "req": "",
+   "r": "Tentáculos sombrios atingem cada criatura a até 3 m de você: salvaguarda de FOR; na falha, 2d6 de dano necrótico e não pode usar reações até o próximo turno dela; no sucesso, metade do dano e nada mais. Em círculo maior: +1d6 por círculo acima do 1º."
+  },
+  "disperse_force": {
+   "nome": "Dispersar Força",
+   "req": "Guarda do Sabre",
+   "r": "Ao ser atingido, espalha o impacto pelo corpo: tem resistência ao tipo de dano que provocou a reação e ganha 5 PV temporários, ambos até o começo do seu próximo turno. Em círculo maior: +5 PV temporários por círculo acima do 1º."
+  },
+  "dun_moch": {
+   "nome": "Dun Moch",
+   "req": "",
+   "r": "Provoca uma criatura que você vê a lutar com você: se falhar numa salvaguarda de SAB, tem desvantagem em ataques contra outros alvos e precisa passar numa salvaguarda de SAB para se mover a um espaço a mais de 9 m de você (no sucesso, fica livre naquele turno). Acaba se você atacar ou usar poder hostil contra outra criatura, se um aliado ferir o alvo ou se terminar o turno a mais de 9 m dele. Não afeta droides nem constructos."
+  },
+  "fear": {
+   "nome": "Medo",
+   "req": "",
+   "r": "Uma criatura que você vê passa numa salvaguarda de SAB ou fica amedrontada; com 25 PV ou menos, faz a salvaguarda com desvantagem. Repete a salvaguarda no fim de cada turno dela para encerrar. Não afeta droides nem constructos."
+  },
+  "force_blinding": {
+   "nome": "Cegueira da Força",
+   "req": "",
+   "r": "Role 6d10: é o total de PV de criaturas afetadas num cone de 4,5 m a partir de você, da que tem menos PV atuais para a que tem mais (ignora inconscientes e quem não enxerga); cada uma só é afetada se seus PV couberem no que sobrou, e então fica cega enquanto o poder durar. Em círculo maior: +2d10 por círculo acima do 1º."
+  },
+  "force_body": {
+   "nome": "Corpo da Força",
+   "req": "",
+   "r": "Enquanto durar, pode pagar até metade do custo de cada poder da Força com PV no lugar de pontos de Força; seus PV máximos caem no mesmo valor até um descanso longo. Pode encerrar quando quiser; se um poder fosse levá-lo a 0 PV, ele falha e o efeito acaba."
+  },
+  "force_focus": {
+   "nome": "Foco da Força",
+   "req": "Técnica da Força",
+   "r": "Enquanto durar, seus ataques com arma causam +1d4 de dano de força ao acertar."
+  },
+  "force_jump": {
+   "nome": "Pulo da Força",
+   "req": "Salto da Força",
+   "r": "Salta até 9 m para um espaço desocupado que você vê, se houver caminho direto até ele. Em círculo maior: +1,5 m por círculo acima do 1º."
+  },
+  "force_mask": {
+   "nome": "Máscara da Força",
+   "req": "Truque Mental",
+   "r": "Até o poder acabar ou você dispensá-lo com uma ação, disfarça a aparência (incluindo roupas e equipamento): pode parecer uns 30 cm mais alto ou mais baixo e mudar corpo e peso, mas não a estrutura básica. É só visual: o toque revela a forma real. Quem usar a ação para examiná-lo descobre com um teste de INT (Investigação) contra sua CD."
+  },
+  "force_propel": {
+   "nome": "Propulsão da Força",
+   "req": "Empurrão/Puxão da Força",
+   "r": "Lança criaturas ou objetos não carregados a até 18 m, somando até 7,5 kg, 18 m numa direção à sua escolha; se terminarem no ar, caem. Se colidirem com um alvo, ambos sofrem 3d8 de dano cinético (alvo criatura faz salvaguarda de DES para metade). Em círculo maior: +7,5 kg de peso e +1d8 por círculo acima do 1º."
+  },
+  "force_reflect": {
+   "nome": "Reflexo da Força",
+   "req": "Reflexo do Sabre",
+   "r": "Ao ser atacado, desvia com a Força: reduz o dano em 1d10. Se zerar o dano e ele for de energia, força, íon, cinético, elétrico, necrótico ou sônico, pode devolver o ataque na mesma reação: ataque à distância de Força (alcance 9/27 m) contra um alvo que vê, que sofre o dano normal do ataque original. Em círculo maior: +1d10 de redução por círculo acima do 1º."
+  },
+  "heal": {
+   "nome": "Curar",
+   "req": "",
+   "r": "Uma criatura tocada recupera 1d8 + mod. de conjuração em PV. Não afeta droides nem constructos. Em círculo maior: +1d8 por círculo acima do 1º."
+  },
+  "heroism": {
+   "nome": "Heroísmo",
+   "req": "",
+   "r": "Uma criatura voluntária tocada fica imune a ficar amedrontada e ganha PV temporários iguais ao seu mod. de conjuração no começo de cada turno dela; perde o que sobrar quando o poder acaba. Não afeta droides nem constructos. Em círculo maior: +1 alvo por círculo acima do 1º."
+  },
+  "hex": {
+   "nome": "Feitiço",
+   "req": "",
+   "r": "Amaldiçoa um oponente: enquanto durar, seus ataques que o acertam causam +1d6 de dano necrótico, e ele tem desvantagem em testes de um atributo escolhido por você. Se ele cair a 0 PV, pode usar uma ação bônus num turno seguinte para amaldiçoar outra criatura. Em círculo maior: 3º ou 4º permite manter a concentração por até 8 horas; 5º ou mais, por até 24 horas."
+  },
+  "improved_feedback": {
+   "nome": "Retorno Psíquico Aprimorado",
+   "req": "Retorno Psíquico",
+   "r": "Se o alvo puder ouvi-lo, faz salvaguarda de INT: na falha, sofre 3d6 de dano psíquico e usa a reação (se tiver) para se afastar o máximo que puder de você, evitando terreno claramente perigoso; no sucesso, metade do dano e não foge. Criatura surda passa automaticamente. Em círculo maior: +1d6 por círculo acima do 1º."
+  },
+  "malacia": {
+   "nome": "Malácia",
+   "req": "Truque Mental",
+   "r": "Uma criatura que você vê passa numa salvaguarda de SAB ou cai, ficando incapacitada e sem conseguir se levantar enquanto durar. Repete a salvaguarda no fim de cada turno dela e a cada vez que sofrer dano (com vantagem nesse caso); no sucesso, o poder acaba. Não afeta droides nem constructos."
+  },
+  "phasestrike": {
+   "nome": "Golpe Fásico",
+   "req": "",
+   "r": "Enquanto durar, seu movimento não provoca ataques de oportunidade. Uma vez, no seu turno, pode dar vantagem a um ataque com arma, que causa +1d8 de dano de força se acertar; acertando ou não, seu deslocamento a pé sobe 9 m até o fim desse turno."
+  },
+  "project": {
+   "nome": "Projetar",
+   "req": "",
+   "r": "Ergue três montes de destroços e os arremessa contra criaturas que você vê (todas no mesmo alvo ou em vários); cada monte acerta sem falhar e causa 1d4+1 de dano de força. Em círculo maior: +1 monte por círculo acima do 1º."
+  },
+  "sanctuary": {
+   "nome": "Santuário",
+   "req": "",
+   "r": "Quem tentar atingir a criatura protegida com ataque, poder nocivo ou ação hostil faz antes uma salvaguarda de SAB; se falhar, escolhe outro alvo ou perde a ação. Não protege de efeitos em área. Acaba se a criatura protegida atacar, usar poder contra um inimigo ou agir de forma hostil."
+  },
+  "sap_vitality": {
+   "nome": "Sugar Vitalidade",
+   "req": "",
+   "r": "Ataque corpo a corpo de Força contra uma criatura ao seu alcance: se acertar, causa 3d10 de dano necrótico. Em círculo maior: +1d10 por círculo acima do 1º."
+  },
+  "sense_emotion": {
+   "nome": "Sentir Emoção",
+   "req": "",
+   "r": "Ao conjurar e, depois, com sua ação a cada turno, foca num humanoide que você vê a até 9 m: descobre a emoção que domina nele (amor, raiva, dor, medo, calma...) e tem vantagem em testes de SAB (Intuição) contra ele. Se não for humanoide ou for imune a enfeitiçado, parece calmo."
+  },
+  "sense_force": {
+   "nome": "Sentir a Força",
+   "req": "",
+   "r": "Enquanto durar, percebe uso da Força ou sua presença em objetos a até 9 m. Ao sentir, pode usar a ação para descobrir a direção e, se estiver à vista, enxerga uma aura fraca na pessoa ou objeto. Em círculo maior: 18 m no 3º círculo, 150 m no 5º, 1,5 km no 7º e 15 km no 9º."
+  },
+  "shadow_sight": {
+   "nome": "Visão nas Sombras",
+   "req": "",
+   "r": "Enquanto durar, ganha visão no escuro de 18 m."
+  },
+  "slow_descent": {
+   "nome": "Queda Lenta",
+   "req": "",
+   "r": "Até cinco criaturas caindo no alcance descem a 18 m por rodada. Se pousarem antes do fim do poder, não sofrem dano de queda, caem de pé e o poder acaba para elas."
+  },
+  "sustained_lightning": {
+   "nome": "Relâmpago Contínuo",
+   "req": "Choque",
+   "r": "Ataque à distância de Força: se acertar, causa 1d12 de dano elétrico, e em cada turno seguinte pode usar a ação para causar 1d12 elétrico automático ao mesmo alvo. Acaba se usar a ação para outra coisa, se o alvo sair do alcance ou se tiver cobertura total. Em círculo maior: +1d12 no dano inicial por círculo acima do 1º."
+  },
+  "telemetry": {
+   "nome": "Telemetria",
+   "req": "",
+   "r": "Tocando um objeto durante toda a conjuração: se for aprimorado ou modificado, descobre propriedades, como usar, se exige sintonia, cargas e poderes que o afetam, ou qual poder o criou. Tocando uma criatura, descobre quais poderes da Força a afetam."
+  },
+  "tremor": {
+   "nome": "Tremor",
+   "req": "Explosão de Terra",
+   "r": "Cada criatura, exceto você, numa esfera de 1,5 m de raio no ponto escolhido faz salvaguarda de DES: na falha, 1d8 de dano cinético e fica caída; no sucesso, metade do dano. Se o chão for de terra solta ou pedra, vira terreno difícil até ser limpo (1 minuto por trecho de 1,5 m). Em círculo maior: +1d8 por círculo acima do 1º."
+  },
+  "valor": {
+   "nome": "Bravura",
+   "req": "Resistência",
+   "r": "Abençoa até três criaturas: enquanto durar, cada uma soma 1d4 às jogadas de ataque e salvaguardas. Em círculo maior: +1 alvo a cada dois círculos acima do 1º; o dado vira d6 no 3º círculo, d8 no 6º e d10 no 9º."
+  },
+  "wound": {
+   "nome": "Ferida",
+   "req": "",
+   "r": "Ataque à distância de Força: se acertar, causa 2d8 de dano necrótico e o alvo faz salvaguarda de CON; se falhar, também fica envenenado até o fim do seu próximo turno. Em círculo maior: +1d8 por círculo acima do 1º."
+  },
+  "affliction": {
+   "nome": "Aflição",
+   "req": "Lentidão",
+   "r": "Uma criatura que você vê faz salvaguarda de CON; se falhar, ganha 1 nível de lentidão, sofre -2 na CA e nas salvaguardas de DES, não usa reações, só usa ação ou ação bônus no turno (não ambas) e faz no máximo um ataque por turno. Se tentar conjurar poder de 1 ação, rola d20: com 11+, o poder só sai no próximo turno dela, usando a ação daquele turno, ou se perde. Repete a salvaguarda no fim de cada turno dela para encerrar."
+  },
+  "animate_weapon": {
+   "nome": "Animar Arma",
+   "req": "Desarme da Força",
+   "r": "Faz levitar uma arma de luz ou vibroarma que nenhuma outra criatura consciente carregue: ao conjurar, move-a até 6 m e faz um ataque corpo a corpo de Força contra criatura a até 1,5 m dela, causando 1d8 + mod. de conjuração do tipo de dano da arma. Nos turnos seguintes, repete com uma ação bônus. Um inimigo pode usar a ação para um teste de FOR (Atletismo) contra sua CD e tomar a arma, encerrando o poder. Pode encerrar e trazer a arma à mão a qualquer momento. Em círculo maior: +1d8 a cada dois círculos acima do 2º."
+  },
+  "battle_meditation": {
+   "nome": "Meditação de Combate",
+   "req": "",
+   "r": "Cria uma aura de 1,5 m: você e aliados nela somam 1d4 às jogadas de ataque e salvaguardas. Criatura hostil que entrar na aura ou começar o turno nela faz salvaguarda de CAR; se falhar, subtrai 1d4 de cada ataque e salvaguarda até o fim do seu próximo turno; se passar, fica imune por 1 dia."
+  },
+  "calm_emotions": {
+   "nome": "Acalmar Emoções",
+   "req": "Sentir Emoção",
+   "r": "Cada humanoide numa esfera de 6 m de raio faz salvaguarda de CAR (pode falhar de propósito). Em quem falhar, escolha: suprimir efeitos de enfeitiçado ou amedrontado (voltam ao fim do poder, se ainda valerem) ou deixá-lo indiferente a criaturas escolhidas que ele hostiliza (acaba se for atacado, ferido por poder ou vir um amigo ser ferido). Ao fim do poder, volta a ser hostil, salvo decisão do mestre."
+  },
+  "coerce_mind": {
+   "nome": "Coagir Mente",
+   "req": "Afetar Mente",
+   "r": "Sugere, em uma ou duas frases razoáveis, um curso de ação a uma criatura que você vê e que o ouve e entende (imunes a enfeitiçado não são afetadas; pedir que se fira anula o poder). Se falhar numa salvaguarda de SAB, cumpre a sugestão enquanto durar ou até concluí-la; pode ser uma ação condicionada a um gatilho. Acaba se você ou aliados a ferirem. Não afeta droides nem constructos."
+  },
+  "danger_sense": {
+   "nome": "Sentir o Perigo",
+   "req": "",
+   "r": "Sonda o futuro de uma ação e o mestre dá um presságio: Paz (sem perigo), Perigo (arriscado, mas talvez valha) ou Ruína (morte ou tragédia certa). Não considera mudanças futuras. A cada uso extra antes de um descanso longo, há 25% de chance cumulativa de resposta neutra."
+  },
+  "dark_shear": {
+   "nome": "Corte Sombrio",
+   "req": "",
+   "r": "Cria uma arma de energia invisível: arma de luz simples com proficiência, 2d6 de dano psíquico, propriedades acuidade, leve e arremesso (6/18 m), com vantagem ao atacar estando em penumbra ou escuridão. Se largada ou arremessada, some no fim do turno; uma ação bônus a traz de volta à mão. Em círculo maior: 3d6 no 3º ou 4º círculo, 4d6 no 5º ou 6º, 5d6 no 7º ou mais."
+  },
+  "darkness": {
+   "nome": "Escuridão",
+   "req": "",
+   "r": "Escuridão enche uma esfera de 4,5 m de raio a partir de um ponto, contornando cantos; visão no escuro não atravessa e luz comum não a ilumina. Se o ponto for um objeto solto ou que você segura, a escuridão se move com ele (cobri-lo com algo opaco a bloqueia). Dissipa luz criada por poder de 2º círculo ou menor que se sobreponha."
+  },
+  "drain_vitality": {
+   "nome": "Drenar Vitalidade",
+   "req": "Sugar Vitalidade",
+   "r": "Ataque à distância de Força: se acertar, causa 2d6 de dano necrótico e o alvo causa só metade do dano com ataques de arma que usam FOR enquanto durar. Ele faz salvaguarda de CON no fim de cada turno dele para encerrar. Em círculo maior: +1d6 por círculo acima do 2º."
+  },
+  "force_barrier": {
+   "nome": "Barreira da Força",
+   "req": "",
+   "r": "Até três criaturas no alcance ganham +5 nos PV máximos e atuais enquanto durar. Em círculo maior: +5 por círculo acima do 2º."
+  }
+ }
+}

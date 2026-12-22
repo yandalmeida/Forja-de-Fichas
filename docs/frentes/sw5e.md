@@ -1,6 +1,6 @@
 # Frente: SW5e (Star Wars 5e)
 
-Em andamento: conta 1 (branch claude/sw5e-e2), 22/12/2026 01:00
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`. SW5e usa o motor de D&D (regras de 2014) com outro conteúdo;
 poderes de Força/Tecnologia pagos com pontos.
@@ -47,8 +47,25 @@ poderes de Força/Tecnologia pagos com pontos.
   créditos: a ficha de SW5e mostra um campo só, "Créditos (cr)", guardado em `moedas.po`.
 - **Falta (conteúdo):** conteúdo expandido (EC: 111 espécies, 96 arquétipos, 41 antecedentes, ~97 talentos) como pacote opcional
   `sw5e_ec`, com textos próprios (mesmo fluxo: extrai → pt → gera). Fica para depois de E2–E4.
-- **Depois:** E2 poderes (pontos de Força/Tecnologia, `forca`/`tec` de cada classe já estão no catálogo), E3 equipamento, E4 mesa e consulta.
-
+- **E2 ✅ (22/12): poderes da Força e de Tecnologia.**
+  - 399 poderes do livro básico (200 da Força, 199 de Tecnologia) com textos próprios (`ferramentas/sw5e/pt/poderes1..5.json`, chave
+    "poderes"); mecânica da fonte (círculo, escola luz/sombra/universal/tecnologia, tempo, alcance, duração, concentração, salvaguarda,
+    dano, aumento por círculo). Entram em `MG.lista` com `pk:'sw5e'` e `swTipo` (forca/tec); nome igual a magia de D&D ganha sufixo
+    "(Força)"/"(Tecnologia)" (ex.: Curar (Força)).
+  - Regras: `SW_PODER` e `swPoderesCalc` em `10-nucleo/025` (tabelas de `module/config.mjs` do SW5e para Foundry: conhecidos, pontos por
+    nível full 4 / 3/4 3 / half 2 / arch 1, círculo máximo, limite de uma vez por descanso longo; multiclasse como `actor.mjs`: pontos
+    somam, Tecnologia pela metade, círculo pelo nível de conjurador combinado). `calc(f).swp` = {forca, tec}: max, usados, resta,
+    conhecidos, circuloMax, limite, escolas (CD/ataque por escola), altos. Arquétipos que conjuram (`sub[..].pc`): Saqueador, Enganador,
+    Especialista em Escudo.
+  - Ficha (`95-sw5e/020-poderes.js` + ganchos): aba "Poderes" com o quadro de pontos (`swPontosHTML`, ajuste −/+ `act.swpts`, atributo dos
+    universais `f.swUni` e dos pontos `f.swAtr`); conjurar = um botão por círculo até o máximo, custo círculo + 1 (`swOpcoesPontos`,
+    `doCast` modo `pontos` → `swGastaPontos`); CD/ataque pela escola (`spStats` → `swStats`); descanso longo devolve tudo, o curto os de
+    Tecnologia (`swDescanso`); catálogo abre filtrado na classe conjuradora (`swClasseConjuradora`). Na ficha: `f.swPts`, `f.swAlto`.
+  - Testes: `testes/calculos.py` (+8 contas de pontos), `testes/sw5e.py` (aba, catálogo, conjurar, descanso).
+- **Falta nos poderes:** opções que mexem nos poderes (Conjuração Fortalecida do Consular etc.) só como texto; pré-requisitos não são
+  conferidos; o limite de poderes conhecidos é só informado (como no D&D).
+- **Depois:** E3 equipamento (blasters, vibroarmas, sabres de luz, armaduras, kits, loja em créditos), E4 mesa e consulta (inimigos,
+  Holocron/Tomo do SW5e, manobras e formas de sabre), conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

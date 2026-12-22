@@ -26,7 +26,7 @@ with sync_playwright() as p:
     g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('?')[0]=='http://forja.test/' else r.abort())
     g.goto('http://forja.test/'); g.wait_for_timeout(400)
     g.evaluate('s=>window.__ev(s)',BASE)
-    def C(o): return g.evaluate('o=>{const c=window.__F(o);return JSON.parse(JSON.stringify({m:c.m,pb:c.pb,pv:c.pv,ca:c.ca,ini:c.ini,pas:c.pas,sv:c.sv,sk:c.sk,slots:c.slots,pact:c.pact}))}',o)
+    def C(o): return g.evaluate('o=>{const c=window.__F(o);return JSON.parse(JSON.stringify({m:c.m,pb:c.pb,pv:c.pv,ca:c.ca,ini:c.ini,pas:c.pas,sv:c.sv,sk:c.sk,slots:c.slots,pact:c.pact,swp:c.swp}))}',o)
     cl=lambda c,n,**k:dict(c=c,n=n,sk=k.get('sk',''),sub=k.get('sub',''))
 
     # bônus de proficiência pelo nível total
@@ -94,6 +94,21 @@ with sync_playwright() as p:
     ok('SW5e: Wookiee sem armadura tem CA 13 + DES (15)',c['ca']==15,c['ca'])
     c=C(sw({'classes':[cl('sw_guerreiro',5)],'attr':{'for':10,'des':14,'con':10,'int':10,'sab':10,'car':10},'tl':[{'k':'sw5e_alert','n':'Alerta'}]}))
     ok('SW5e: Alerta soma a proficiência na iniciativa (+2 +3 = +5)',c['ini']==5,c['ini'])
+    # SW5e: pontos de Força e de Tecnologia (tabelas oficiais do SW5e)
+    at10={'for':10,'des':10,'con':10,'int':14,'sab':14,'car':10}
+    P=C(sw({'classes':[cl('sw_consular',5)],'attr':at10}))['swp']['forca']
+    ok('SW5e: Consular 5 tem 4 × 5 + SAB = 22 pontos de Força, círculo máximo 3º, 17 conhecidos',(P['max'],P['circuloMax'],P['conhecidos'])==(22,3,17),P)
+    P=C(sw({'classes':[cl('sw_guardiao',5)],'attr':at10}))['swp']['forca']
+    ok('SW5e: Guardião 5 tem 2 × 5 + SAB = 12 pontos, círculo máximo 2º',(P['max'],P['circuloMax'])==(12,2),P)
+    P=C(sw({'classes':[cl('sw_sentinela',1)],'attr':at10}))['swp']['forca']
+    ok('SW5e: Sentinela 1 tem 3 + SAB = 5 pontos, círculo 1º',(P['max'],P['circuloMax'])==(5,1),P)
+    P=C(sw({'classes':[cl('sw_engenheiro',3)],'attr':at10}))['swp']['tec']
+    ok('SW5e: Engenheiro 3 tem 2 × 3 + INT = 8 pontos de Tecnologia, círculo 2º',(P['max'],P['circuloMax'])==(8,2),P)
+    ok('SW5e: Batedor 1 ainda não conjura; no 2º tem 2 + INT = 4 pontos',not C(sw({'classes':[cl('sw_batedor',1)],'attr':at10}))['swp'].get('tec') and C(sw({'classes':[cl('sw_batedor',2)],'attr':at10}))['swp']['tec']['max']==4)
+    P=C(sw({'classes':[cl('sw_consular',3),cl('sw_guardiao',2)],'attr':at10}))['swp']['forca']
+    ok('SW5e: multiclasse Consular 3 / Guardião 2: 12 + 4 + SAB = 18 pontos, círculo 2º',(P['max'],P['circuloMax'])==(18,2),P)
+    ok('SW5e: Berserker comum não conjura',not C(sw({'classes':[cl('sw_berserker',5)],'attr':at10}))['swp'])
+    ok('D&D: ficha de D&D não tem pontos do SW5e',C({'classes':[cl('mago',5)]})['swp'] is None)
     ok('nenhum erro na página',not erros,erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); raise SystemExit(1 if F[1] else 0)

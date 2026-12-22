@@ -1,0 +1,404 @@
+{
+ "poderes": {
+  "force_blind_deafen": {
+   "nome": "Cegar/Ensurdecer pela Força",
+   "req": "",
+   "r": "Uma criatura visível faz salvaguarda de CON; na falha, fica cega ou surda (à sua escolha). Repete a salvaguarda no fim de cada turno dela, encerrando o efeito no sucesso. Em círculo maior: +1 alvo por círculo acima do 2º."
+  },
+  "force_blur": {
+   "nome": "Borrão da Força",
+   "req": "Máscara da Força",
+   "r": "Uma ilusão deixa seus contornos tremidos: todos têm desvantagem nas jogadas de ataque contra você. Não afeta quem não depende da visão (percepção às cegas) ou enxerga através de ilusões (visão verdadeira)."
+  },
+  "force_camouflage": {
+   "nome": "Camuflagem da Força",
+   "req": "",
+   "r": "Fica invisível, junto com o que veste e carrega. O efeito acaba se você atacar, conjurar um poder ou fizer qualquer ação hostil."
+  },
+  "force_concealment": {
+   "nome": "Ocultação da Força",
+   "req": "",
+   "r": "Altera a aura de uma criatura voluntária ou objeto sem dono tocado. Escolha um ou os dois: Aura Falsa (parece ter ou não ter aura da Força para poderes de detecção, como sentir a Força) e Disfarce (muda a força e o lado aparentes da afinidade com a Força diante de visão da Força). Lançado no mesmo alvo, com o mesmo efeito, por 30 dias seguidos, dura até ser dissipado."
+  },
+  "force_confusion": {
+   "nome": "Confusão da Força",
+   "req": "",
+   "r": "Um humanoide visível faz salvaguarda de SAB; na falha, fica enfeitiçado e, antes de se mover, usa a ação para atacar corpo a corpo uma criatura que você escolher mentalmente (age normal se não houver alvo ao alcance). Você gasta sua ação a cada turno para manter o controle; o alvo repete a salvaguarda no fim de cada turno dele."
+  },
+  "force_enlightenment": {
+   "nome": "Iluminação da Força",
+   "req": "Orientação",
+   "r": "A criatura tocada ganha uma opção: FOR (vantagem em testes de FOR e capacidade de carga dobrada), DES (vantagem em testes de DES e sem dano de quedas de até 6 m), CON (vantagem em testes de CON e 2d6 PV temporários), INT, SAB ou CAR (vantagem nos testes desse atributo). Não afeta droides nem constructos. Em círculo maior: +1 alvo por círculo acima do 2º."
+  },
+  "force_sight": {
+   "nome": "Visão da Força",
+   "req": "Sentir a Força",
+   "r": "Enxerga pela Força: seres vivos brilham em azul (luz), vermelho (sombra) ou amarelo (neutros), mais forte quanto maior a ligação com a Força. Ganha percepção às cegas de 9 m e vantagem em SAB (Percepção) visual contra alvos vivos a até 9 m."
+  },
+  "force_throw": {
+   "nome": "Arremesso da Força",
+   "req": "Empurrão/Puxão da Força",
+   "r": "Uma criatura ou objeto solto Grande ou menor faz salvaguarda de FOR (objetos falham sempre); na falha, é lançado na direção que você quiser: Miúdo 27 m, Pequeno 18 m, Médio 9 m, Grande 3 m. Se bater em outra criatura ou objeto, os dois sofrem 2d8 de dano de Força. Em círculo maior: +3 m de distância (máx. 27 m) e +1d8 de dano por círculo acima do 2º."
+  },
+  "force_vision": {
+   "nome": "Visão do Futuro",
+   "req": "",
+   "r": "Você ou uma criatura voluntária pode encerrar o poder em si para rolar um d20 extra num teste de atributo, ataque ou salvaguarda e escolher o resultado; ou, quando for atacada, rolar um d20 e escolher entre ele e o do atacante. O d20 extra vem depois de vantagem/desvantagem. Em círculo maior: +1 alvo por círculo acima do 2º."
+  },
+  "hallucination": {
+   "nome": "Alucinação",
+   "req": "",
+   "r": "O alvo faz salvaguarda de SAB; na falha, vê e sente algo ilusório de até um cubo de 3 m que só ele percebe e trata como real. Com uma ação, pode fazer INT (Investigação) contra sua CD para desfazer. Se a ilusão puder causar dano, ela causa 1d6 de dano psíquico por rodada se o alvo estiver nela ou a 1,5 m. Não afeta droides nem constructos. Em círculo maior: +6 m de alcance e +1,5 m de tamanho por círculo acima do 2º, e +1 alvo a cada dois círculos."
+  },
+  "improved_saber_throw": {
+   "nome": "Arremesso de Sabre Aprimorado",
+   "req": "Arremesso de Sabre",
+   "r": "Faz um ataque de Força à distância com arma de luz ou vibroarma (senão o poder falha). Ao acertar: 2d8 de dano do tipo da arma e salvaguarda de CON. Na falha, ganha 1 nível de lentidão até o fim do próximo turno dele e o próximo ataque que o acertar nesse período causa +1d10 de dano de Força; no sucesso, só metade desse dano extra. A arma volta à sua mão. Em círculo maior: +1d10 de dano de Força por círculo acima do 2º."
+  },
+  "locate_object": {
+   "nome": "Localizar Objeto",
+   "req": "",
+   "r": "Sente a direção (e o movimento) de um objeto a até 300 m: um específico que você já viu a até 9 m, ou o mais próximo de um tipo. Qualquer camada de chumbo no caminho bloqueia."
+  },
+  "mind_spike": {
+   "nome": "Espeto Mental",
+   "req": "",
+   "r": "O alvo faz salvaguarda de SAB: 3d8 de dano psíquico na falha, metade no sucesso. Na falha, você sempre sabe onde ele está enquanto estiverem no mesmo planeta; ele não consegue se esconder de você nem se beneficiar de invisibilidade contra você. Não afeta droides nem constructos."
+  },
+  "phasewalk": {
+   "nome": "Passo de Fase",
+   "req": "",
+   "r": "Teleporta-se até 9 m para um espaço livre que consiga ver."
+  },
+  "rescue": {
+   "nome": "Resgate",
+   "req": "",
+   "r": "Puxa um aliado voluntário visível a até 9 m para um espaço livre a 1,5 m de você; ele precisa gastar a reação para aceitar."
+  },
+  "restoration": {
+   "nome": "Restauração",
+   "req": "",
+   "r": "A criatura tocada se livra de uma doença ou de uma condição: cego, surdo, paralisado ou envenenado. Não afeta droides nem constructos."
+  },
+  "stun_droid": {
+   "nome": "Atordoar Droide",
+   "req": "",
+   "r": "Um droide ou constructo visível faz salvaguarda de CON; na falha, fica paralisado e, no começo de cada turno dele, sofre dano de energia igual ao seu modificador de conjuração. Repete a salvaguarda no fim de cada turno, encerrando no sucesso."
+  },
+  "stun": {
+   "nome": "Atordoar",
+   "req": "",
+   "r": "Um humanoide visível faz salvaguarda de SAB; na falha, fica paralisado. Repete a salvaguarda no fim de cada turno dele, encerrando no sucesso."
+  },
+  "aura_of_vigor": {
+   "nome": "Aura de Vigor",
+   "req": "Valor",
+   "r": "Aura de 9 m de raio centrada em você: cada criatura não hostil nela (você incluído) causa +1d4 de dano com ataques de arma."
+  },
+  "beacon_of_hope": {
+   "nome": "Farol de Esperança",
+   "req": "Heroísmo",
+   "r": "Qualquer número de criaturas no alcance ganha vantagem em salvaguardas de SAB e contra a morte e recupera o máximo possível de PV de qualquer cura."
+  },
+  "bestow_curse": {
+   "nome": "Rogar Maldição",
+   "req": "Maldição",
+   "r": "A criatura tocada faz salvaguarda de SAB; na falha, escolha: desvantagem em testes e salvaguardas de um atributo; desvantagem nos ataques contra você; salvaguarda de SAB no início de cada turno ou perde a ação; ou seus ataques e poderes causam +1d8 de dano necrótico nela. Remover Maldição encerra. Não afeta droides nem constructos. Em círculo maior: 4º dura até 10 min (concentração); 5º, 8 h; 7º, 24 h; 9º, até ser dissipado (do 5º em diante, sem concentração)."
+  },
+  "call_lightning": {
+   "nome": "Invocar Relâmpago",
+   "req": "",
+   "r": "Surge uma nuvem de tempestade (cilindro de 3 m de altura e 18 m de raio) acima de você. Escolha um ponto sob ela: criaturas a até 1,5 m fazem salvaguarda de DES, 3d10 de dano elétrico na falha, metade no sucesso. Pode repetir com sua ação a cada turno. Ao ar livre numa tempestade, controla a dela e o dano sobe 1d10. Em círculo maior: +1d10 por círculo acima do 3º."
+  },
+  "choke": {
+   "nome": "Estrangular",
+   "req": "",
+   "r": "O alvo faz salvaguarda de CON: na falha, 5d8 de dano de Força e fica contido até o fim do seu próximo turno; no sucesso, metade e não fica contido. Com ação bônus, move o alvo contido até 1,5 m em qualquer direção. Em círculo maior: +1d8 por círculo acima do 3º."
+  },
+  "convulsion": {
+   "nome": "Convulsão",
+   "req": "Tremor",
+   "r": "Terra e pedra explodem num cubo de 6 m: salvaguarda de DES, 3d12 de dano cinético na falha, metade no sucesso. A área vira terreno difícil até ser limpa (1 min por quadrado de 1,5 m). Em círculo maior: +1d12 por círculo acima do 3º."
+  },
+  "dark_aura": {
+   "nome": "Aura Sombria",
+   "req": "Maldição Menor",
+   "r": "Seus ataques que acertam criaturas a até 3 m causam +1d8 de dano necrótico, e quem sofre esse dano não recupera PV até o início do seu próximo turno. Criaturas que você escolher que começam o turno a até 3 m de você ganham 1 nível de lentidão até o início do seu próximo turno. Em círculo maior: +1d8 a cada dois círculos acima do 3º."
+  },
+  "force_lightning": {
+   "nome": "Relâmpago da Força",
+   "req": "Choque",
+   "r": "Uma linha de 30 m por 1,5 m: salvaguarda de DES, 8d6 de dano elétrico na falha, metade no sucesso. Incendeia objetos inflamáveis soltos. Em círculo maior: +1d6 por círculo acima do 3º."
+  },
+  "force_repulse": {
+   "nome": "Repulsão da Força",
+   "req": "",
+   "r": "Explosão telecinética ao seu redor: criaturas a até 6 m fazem salvaguarda de DES; na falha, 8d6 de dano de Força e são empurradas 1,5 m; no sucesso, metade e sem empurrão. Objetos pequenos soltos também são empurrados. Em círculo maior: +1d6 por círculo acima do 3º."
+  },
+  "force_scream": {
+   "nome": "Grito da Força",
+   "req": "",
+   "r": "Criaturas que você escolher a até 4,5 m fazem salvaguarda de CON: na falha, 4d6 de dano psíquico mais 4d6 sônico e ficam surdas até o fim do próximo turno delas; no sucesso, metade e não ficam surdas."
+  },
+  "force_suppression": {
+   "nome": "Supressão da Força",
+   "req": "",
+   "r": "Encerra os poderes da Força de 3º círculo ou menor sobre uma criatura, objeto ou efeito. Para cada um de 4º ou mais, faça um teste com seu atributo de conjuração contra CD 10 + círculo do poder; no sucesso, ele termina. Em círculo maior: encerra automaticamente poderes de círculo igual ou menor ao usado."
+  },
+  "force_trance": {
+   "nome": "Transe da Força",
+   "req": "",
+   "r": "Até três criaturas voluntárias ficam inconscientes; acordam se sofrerem dano ou forem sacudidas com uma ação. Quem dorme o tempo todo ganha os benefícios de um descanso curto e não pode receber este poder de novo até um descanso longo. Não afeta droides nem constructos. Em círculo maior: +1 alvo por círculo acima do 3º."
+  },
+  "force_weapon": {
+   "nome": "Arma da Força",
+   "req": "Imbuir com a Força",
+   "r": "Uma arma comum em que você é proficiente vira aprimorada com +1 no ataque e no dano enquanto você a empunha, e você pode usar seu modificador de conjuração no lugar de FOR ou DES com ela. Em círculo maior: +2 no 5º círculo e +3 no 7º."
+  },
+  "horror": {
+   "nome": "Horror",
+   "req": "Medo",
+   "r": "Criaturas num cone de 9 m fazem salvaguarda de SAB; na falha, largam o que seguram e ficam amedrontadas, usando a ação Disparada para fugir de você pelo caminho mais seguro a cada turno. Se terminarem o turno sem linha de visão até você, repetem a salvaguarda. Não afeta droides nem constructos."
+  },
+  "improved_dark_side_tendrils": {
+   "nome": "Tentáculos Sombrios Aprimorados",
+   "req": "Tentáculos Sombrios",
+   "r": "Esfera de escuridão total com 6 m de raio: nenhuma luz ilumina, quem está dentro fica cego e é terreno difícil. Quem começa o turno nela sofre 2d6 de dano necrótico; quem termina o turno nela faz salvaguarda de FOR ou sofre 2d6 de dano de veneno."
+  },
+  "knight_speed": {
+   "nome": "Velocidade de Cavaleiro",
+   "req": "Explosão de Velocidade",
+   "r": "Uma criatura voluntária tem deslocamento dobrado, +2 na CA, vantagem em salvaguardas de DES e uma ação extra por turno (só Atacar com um ataque, Disparada, Desengajar, Esconder ou Usar Objeto). Quando o poder acaba, ela não pode se mover nem agir até depois do próximo turno."
+  },
+  "mass_malacia": {
+   "nome": "Malácia em Massa",
+   "req": "Malácia",
+   "r": "Criaturas num cubo de 9 m fazem salvaguarda de SAB; na falha, ficam enfeitiçadas, incapacitadas e com deslocamento 0. O efeito acaba para quem sofrer dano ou for sacudido com uma ação. Não afeta droides nem constructos."
+  },
+  "morichro": {
+   "nome": "Morichro",
+   "req": "Névoa Mental",
+   "r": "A criatura voluntária tocada entra num estado igual à morte para qualquer exame: fica cega, incapacitada, com deslocamento 0 e resistência a todo dano exceto psíquico; doenças e venenos ficam suspensos. Você pode encerrar com uma ação tocando-a. Não afeta droides nem constructos."
+  },
+  "plague": {
+   "nome": "Praga",
+   "req": "Aflição",
+   "r": "Até seis criaturas num cubo de 12 m fazem salvaguarda de CON; na falha, ganham 1 nível de lentidão, -2 na CA e em salvaguardas de DES, sem reações, só uma ação ou ação bônus por turno e no máximo um ataque. Ao conjurar poder de 1 ação, rolam d20: com 11+, ele só sai no turno seguinte (gastando a ação). Repetem a salvaguarda no fim de cada turno."
+  },
+  "plant_surge": {
+   "nome": "Surto Vegetal",
+   "req": "",
+   "r": "Com 1 ação, plantas num raio de 30 m crescem: cada 1,5 m percorrido custa 6 m de deslocamento (pode excluir áreas). Conjurado durante 8 horas, plantas num raio de ~800 m produzem o dobro de alimento por 1 ano."
+  },
+  "psychometry": {
+   "nome": "Psicometria",
+   "req": "Telemetria",
+   "r": "Pode \"conversar\" telepaticamente com objetos tocados: até cinco perguntas sobre o passado deles, respondidas por visões ou sons. O mestre decide quais objetos respondem e quanto."
+  },
+  "remove_curse": {
+   "nome": "Remover Maldição",
+   "req": "",
+   "r": "Encerra todas as maldições de uma criatura ou objeto tocado. Num item aprimorado amaldiçoado, a maldição fica, mas a sintonia do dono se rompe e ele pode descartá-lo."
+  },
+  "sever_force": {
+   "nome": "Cortar a Força",
+   "req": "",
+   "r": "Interrompe uma criatura conjurando um poder da Força: de 3º círculo ou menor, ele falha; de 4º ou mais, faça um teste com seu atributo de conjuração contra CD 10 + círculo para fazê-lo falhar. Em círculo maior: falha automaticamente se o círculo dele for igual ou menor ao usado."
+  },
+  "share_life": {
+   "nome": "Partilhar Vida",
+   "req": "Dar Vida",
+   "r": "Você sofre 4d8 de dano necrótico e uma criatura visível no alcance recupera PV igual ao dobro desse dano. Não afeta droides nem constructos. Em círculo maior: +1d8 por círculo acima do 3º."
+  },
+  "telekinetic_shield": {
+   "nome": "Escudo Telecinético",
+   "req": "Animar Arma",
+   "r": "Três montes de destroços flutuam ao seu redor: 3 montes dão cobertura de três quartos, 2 dão meia cobertura, 1 dá um quarto. Ao conjurar ou com uma ação depois, lança até dois montes em até duas criaturas a 9 m (ataque de Força à distância para cada): 2d6 de dano cinético mais 1d10 de Força; o monte se desfaz acertando ou não. Em círculo maior: +1 monte por círculo acima do 3º."
+  },
+  "telekinetic_storm": {
+   "nome": "Tempestade Telecinética",
+   "req": "Turbulência",
+   "r": "Campo de 4,5 m ao seu redor (você exclui quem quiser): quem estiver nele ganha 1 nível de lentidão e, ao entrar pela primeira vez no turno ou começar o turno ali, faz salvaguarda de CON, 3d8 de dano de Força na falha, metade no sucesso. Em círculo maior: +1d8 por círculo acima do 3º."
+  },
+  "aura_of_purity": {
+   "nome": "Aura de Pureza",
+   "req": "Restauração",
+   "r": "Aura de 9 m de raio centrada em você: criaturas não hostis nela (você incluído) não pegam doenças, têm resistência a veneno e vantagem em salvaguardas contra cego, enfeitiçado, surdo, amedrontado, paralisado, envenenado e atordoado."
+  },
+  "disable_droid": {
+   "nome": "Desativar Droides",
+   "req": "Atordoar Droide",
+   "r": "Cada droide ou constructo na área escolhida faz salvaguarda de CON; na falha, fica paralisado. No começo de cada turno dele, sofre dano de energia igual ao seu modificador de conjuração e repete a salvaguarda, encerrando no sucesso."
+  },
+  "dominate_beast": {
+   "nome": "Dominar Fera",
+   "req": "",
+   "r": "Uma fera visível faz salvaguarda de SAB (com vantagem se estiver lutando contra você ou aliados); na falha, fica enfeitiçada e obedece ordens simples por elo telepático no mesmo planeta. Com sua ação, controla totalmente as ações dela até o fim do seu próximo turno (reação dela gasta a sua). Repete a salvaguarda ao sofrer dano. Em círculo maior: até 10 min no 5º, 1 h no 6º e 8 h no 7º ou mais."
+  },
+  "drain_life": {
+   "nome": "Drenar Vida",
+   "req": "Drenar Vitalidade",
+   "r": "O alvo faz salvaguarda de CON: 8d8 de dano necrótico na falha, metade no sucesso. Se reduzir uma criatura hostil a 0 PV, ganha PV temporários iguais à metade do dano. Não afeta droides nem constructos. Em círculo maior: +1d8 por círculo acima do 4º."
+  },
+  "force_immunity": {
+   "nome": "Imunidade da Força",
+   "req": "",
+   "r": "Uma barreira cintilante se move com você: poderes da Força de 3º círculo ou menor lançados de fora não o afetam (mesmo se conjurados em círculo maior) e não alcançam a área dentro dela. Em círculo maior: bloqueia um círculo a mais por círculo acima do 4º."
+  },
+  "freedom_of_movement": {
+   "nome": "Liberdade de Movimento",
+   "req": "",
+   "r": "A criatura voluntária tocada ignora terreno difícil, e poderes e efeitos aprimorados não reduzem seu deslocamento nem a deixam paralisada ou contida. Gasta 1,5 m de deslocamento para escapar de amarras comuns e não sofre penalidades de movimento ou ataque debaixo d'água."
+  },
+  "grasping_vine": {
+   "nome": "Vinha Agarradora",
+   "req": "Surto Vegetal",
+   "r": "Uma vinha brota num espaço livre visível e chicoteia uma criatura visível a até 9 m dela: salvaguarda de DES ou é puxada 6 m em direção à vinha. Pode repetir com uma ação bônus a cada turno."
+  },
+  "hysteria": {
+   "nome": "Histeria",
+   "req": "Alucinação",
+   "r": "O alvo vê seus piores medos e faz salvaguarda de SAB; na falha, fica amedrontado. No fim de cada turno dele, faz nova salvaguarda de SAB: na falha, sofre 4d10 de dano psíquico; no sucesso, o poder acaba. Não afeta droides nem constructos. Em círculo maior: +1d10 por círculo acima do 4º."
+  },
+  "improved_force_camouflage": {
+   "nome": "Camuflagem da Força Aprimorada",
+   "req": "Camuflagem da Força",
+   "r": "Uma criatura voluntária tocada fica invisível, junto com o que veste e carrega, até o poder acabar (atacar não encerra)."
+  },
+  "locate_creature": {
+   "nome": "Localizar Criatura",
+   "req": "Localizar Objeto",
+   "r": "Sente a direção (e o movimento) de uma criatura a até 300 m: uma específica ou a mais próxima de um tipo, desde que já a tenha visto a até 9 m. Não funciona se ela estiver em outra forma nem através de água corrente com 3 m ou mais de largura."
+  },
+  "mind_trap": {
+   "nome": "Armadilha Mental",
+   "req": "Confusão da Força",
+   "r": "O alvo faz salvaguarda de CAR; na falha, fica incapacitado com a mente presa, sem perceber o mundo. Repete a salvaguarda ao sofrer dano. Não afeta droides nem constructos. Em círculo maior: no 6º ou mais, após 1 minuto de concentração passa a durar 24 horas sem concentração."
+  },
+  "shocking_shield": {
+   "nome": "Escudo Elétrico",
+   "req": "Choque",
+   "r": "Uma esfera de raios o envolve, com luz plena em 3 m e penumbra por mais 3 m (pode encerrar com uma ação). Quem estiver a até 1,5 m e o acertar com ataque corpo a corpo sofre 2d8 de dano elétrico."
+  },
+  "shroud_of_darkness": {
+   "nome": "Manto de Trevas",
+   "req": "Escuridão",
+   "r": "Você fica muito obscurecido: a até 3 m, penumbra vira escuridão e luz plena vira penumbra. Ganha resistência a dano de Força, e quem estiver a até 3 m e o acertar com um ataque sofre 2d8 de dano necrótico."
+  },
+  "control_pain": {
+   "nome": "Controlar a Dor",
+   "req": "Corpo da Força",
+   "r": "Não morre por dano nem por falhas em salvaguardas contra a morte, e a 0 PV continua agindo normalmente. Enquanto estiver a 0 PV, faz salvaguarda contra a morte no início de cada turno; cada falha dá -1 cumulativo em ataques, testes e salvaguardas até recuperar PV (20 natural ainda devolve 1 PV). Se estiver a 0 PV quando o poder acabar, morre na hora."
+  },
+  "dominate_mind": {
+   "nome": "Dominar Mente",
+   "req": "Dominar Fera",
+   "r": "Um humanoide visível faz salvaguarda de SAB (com vantagem se estiver lutando contra você ou aliados); na falha, fica enfeitiçado e obedece ordens simples por elo telepático a até 1,5 km. Com sua ação, controla totalmente as ações dele até o fim do seu próximo turno (reação dele gasta a sua). Repete a salvaguarda ao sofrer dano. Em círculo maior: 10 min no 6º, 1 h no 7º e 8 h no 8º ou mais."
+  },
+  "force_breach": {
+   "nome": "Ruptura da Força",
+   "req": "",
+   "r": "Encerra os poderes da Força de 5º círculo ou menor na área escolhida. Para cada um de 6º ou mais, faça um teste com seu atributo de conjuração contra CD 10 + círculo; no sucesso, ele termina. Em círculo maior: encerra automaticamente os de círculo igual ou menor ao usado."
+  },
+  "force_meld": {
+   "nome": "Fusão da Força",
+   "req": "Sussurro da Força",
+   "r": "Cria um elo telepático entre até oito criaturas voluntárias, que se comunicam sem idioma comum a qualquer distância no mesmo planeta. Droides, constructos e criaturas com INT 2 ou menos não são afetados."
+  },
+  "greater_feedback": {
+   "nome": "Retorno Maior",
+   "req": "Retorno Aprimorado",
+   "r": "Explosão psíquica numa esfera de 6 m de raio: salvaguarda de INT, 8d6 de dano psíquico na falha, metade no sucesso (criaturas com INT 2 ou menos são imunes). Na falha, por 1 minuto o alvo subtrai 1d6 de ataques, testes de atributo e salvaguardas de CON para manter concentração; repete a salvaguarda no fim de cada turno."
+  },
+  "greater_saber_throw": {
+   "nome": "Arremesso de Sabre Maior",
+   "req": "Arremesso de Sabre Aprimorado",
+   "r": "Faz um ataque de Força à distância com arma de luz ou vibroarma (senão o poder falha). Ao acertar: 6d8 de dano do tipo da arma e salvaguarda de CON. Conjurando com SAB: +4d6 de dano de Força e 4 níveis de lentidão até o fim do próximo turno dele; com CAR: +4d6 necrótico e não recupera PV até o fim do próximo turno dele. No sucesso, metade do extra e sem efeito. A arma volta. Em círculo maior: +1d6 por círculo acima do 5º."
+  },
+  "improved_battle_meditation": {
+   "nome": "Meditação de Batalha Aprimorada",
+   "req": "Meditação de Batalha",
+   "r": "Aura de 4,5 m: você e aliados nela somam 1d6 às jogadas de ataque e salvaguardas. Inimigos que entram ou começam o turno nela fazem salvaguarda de CAR; na falha, subtraem 1d6 de ataques e salvaguardas até o fim do seu próximo turno; no sucesso, ficam imunes por 1 dia."
+  },
+  "improved_force_barrier": {
+   "nome": "Barreira da Força Aprimorada",
+   "req": "Barreira da Força",
+   "r": "Até doze criaturas ficam imunes a veneno e doença (os já existentes continuam), imunes a ser amedrontadas por poderes e ganham 2d10 no máximo e no atual de PV. Dura 24 horas ou até o próximo descanso longo."
+  },
+  "improved_force_scream": {
+   "nome": "Grito da Força Aprimorado",
+   "req": "Grito da Força",
+   "r": "Criaturas que você escolher a até 9 m fazem salvaguarda de CON: na falha, 5d6 de dano psíquico mais 5d6 sônico, ficam surdas até o fim do próximo turno delas e caem; no sucesso, metade e nenhum outro efeito."
+  },
+  "improved_heal": {
+   "nome": "Cura Aprimorada",
+   "req": "Curar",
+   "r": "Até seis criaturas numa esfera de 9 m de raio recuperam 3d8 + seu modificador de conjuração PV. Não afeta droides nem constructos. Em círculo maior: +1d8 por círculo acima do 5º."
+  },
+  "improved_phasestrike": {
+   "nome": "Golpe de Fase Aprimorado",
+   "req": "Golpe de Fase",
+   "r": "Faz um ataque de Força corpo a corpo contra até cinco criaturas visíveis no alcance: 6d10 de dano de Força em cada uma que acertar. Depois, teleporta-se para um espaço livre a até 1,5 m de uma delas."
+  },
+  "improved_phasewalk": {
+   "nome": "Passo de Fase Aprimorado",
+   "req": "Passo de Fase",
+   "r": "Teleporta-se até 18 m para um espaço livre visível e pode repetir com uma ação bônus em cada turno enquanto o poder durar."
+  },
+  "improved_restoration": {
+   "nome": "Restauração Aprimorada",
+   "req": "Restauração",
+   "r": "A criatura tocada perde um nível de exaustão ou se livra de um efeito: um enfeitiçamento, uma maldição (inclusive sintonia com item amaldiçoado), uma redução de atributo ou uma redução de PV máximo."
+  },
+  "insanity": {
+   "nome": "Insanidade",
+   "req": "Horror",
+   "r": "Criaturas numa esfera de 9 m de raio ao seu redor fazem salvaguarda de SAB; na falha, perdem reações e rolam 1d8 no início de cada turno: 1, andam em direção aleatória sem agir; 2-6, não se movem nem agem; 7-8, atacam corpo a corpo uma criatura aleatória ao alcance. Repetem a salvaguarda no fim de cada turno. Não afeta droides nem constructos. Em círculo maior: +1,5 m de raio por círculo acima do 5º."
+  },
+  "mass_animation": {
+   "nome": "Animação em Massa",
+   "req": "Animar Arma",
+   "r": "Anima até dez objetos comuns soltos (Médio conta 2, Grande 4, Enorme 8), que voam a 9 m e ficam a até 30 m de você. Com ação bônus, comanda-os; agem no fim do seu turno e atacam corpo a corpo com dano cinético. Miúdo: 20 PV, CA 16, +6, 1d4+3; Pequeno: 25, 15, +6, 1d8+2; Médio: 40, 13, +5, 2d6+1; Grande: 50, 10, +6, 2d10+2; Enorme: 80, 10, +8, 2d12+4. Em círculo maior: +2 objetos por círculo acima do 5º."
+  },
+  "revitalize": {
+   "nome": "Revitalizar",
+   "req": "Estabilizar",
+   "r": "Traz de volta com 1 PV uma criatura tocada morta há até 10 minutos, se a alma quiser voltar; neutraliza venenos e doenças e fecha ferimentos, mas não repõe partes perdidas (falha sem órgão vital). Ela sofre -4 em ataques, salvaguardas e testes, reduzido em 1 a cada descanso longo. Não afeta droides nem constructos."
+  },
+  "siphon_life": {
+   "nome": "Sifão de Vida",
+   "req": "Drenar Vida",
+   "r": "O alvo faz salvaguarda de DES: no sucesso, 2d8 de dano necrótico e o poder acaba; na falha, 4d8, e você pode usar sua ação a cada turno para causar 4d8 automaticamente (acaba se fizer outra coisa, ele sair do alcance ou tiver cobertura total). Recupera PV igual à metade do dano causado. Em círculo maior: +1d8 por círculo acima do 5º."
+  },
+  "skill_empowerment": {
+   "nome": "Fortalecer Perícia",
+   "req": "",
+   "r": "A criatura voluntária tocada ganha especialização numa perícia em que é proficiente (dobra o bônus de proficiência nela), desde que essa perícia já não tenha um efeito que dobre o bônus."
+  },
+  "stasis": {
+   "nome": "Estase",
+   "req": "Atordoar",
+   "r": "Uma criatura visível faz salvaguarda de SAB; na falha, fica paralisada. Repete a salvaguarda no fim de cada turno dela, encerrando no sucesso. Não afeta droides nem constructos. Em círculo maior: +1 alvo por círculo acima do 5º (todos a até 9 m uns dos outros)."
+  },
+  "telekinesis": {
+   "nome": "Telecinese",
+   "req": "Arremesso da Força",
+   "r": "Ao conjurar e com sua ação a cada rodada, age sobre um alvo visível. Criatura Enorme ou menor: salvaguarda de FOR; na falha, você a move até 9 m (inclusive para cima) e ela fica contida até o fim do seu próximo turno. Objeto solto de até ~1.250 kg: move até 9 m, com controle fino (abrir portas, usar ferramentas simples). Em círculo maior: +1.250 kg por círculo acima do 5º."
+  },
+  "crush": {
+   "nome": "Esmagar",
+   "req": "Estrangular",
+   "r": "O alvo faz salvaguarda de CON: na falha, 10d8 de dano de Força e fica paralisado até o fim do seu próximo turno; no sucesso, metade e não fica paralisado. Com ação bônus, move o alvo paralisado até 3 m em qualquer direção. Em círculo maior: +1d8 por círculo acima do 6º."
+  },
+  "eruption": {
+   "nome": "Erupção",
+   "req": "Convulsão",
+   "r": "Até seis pilares de pedra (1,5 m de diâmetro, até 9 m de altura, CA 5, 30 PV) brotam do chão; destruídos, viram terreno difícil de 3 m de raio. Criatura Média ou menor sob um pilar faz salvaguarda de DES ou é erguida (pode falhar de propósito); se bater no teto, sofre 6d6 de dano cinético e fica contida, escapando com teste de FOR ou DES contra sua CD. Em círculo maior: +2 pilares por círculo acima do 6º."
+  },
+  "force_chain_lightning": {
+   "nome": "Relâmpago em Cadeia da Força",
+   "req": "Relâmpago da Força",
+   "r": "Um raio atinge um alvo visível e salta para até três outros a até 9 m dele (cada alvo só uma vez). Cada um faz salvaguarda de DES: 10d8 de dano elétrico na falha, metade no sucesso. Em círculo maior: +1 salto por círculo acima do 6º."
+  }
+ }
+}

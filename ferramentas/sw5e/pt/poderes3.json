@@ -1,0 +1,404 @@
+{
+ "poderes": {
+  "greater_heal": {
+   "nome": "Cura Maior",
+   "req": "Cura Aprimorada",
+   "r": "Uma criatura visível recupera 70 PV e fica livre de cegueira, surdez e doenças. Não afeta droides nem constructos. Em círculo maior: +10 PV por círculo acima do 6º."
+  },
+  "improved_force_immunity": {
+   "nome": "Imunidade à Força Aprimorada",
+   "req": "Imunidade à Força",
+   "r": "Cria ao seu redor uma barreira imóvel de 4,5 m de raio que se move com você. Poderes da Força de 5º círculo ou menor lançados de fora não afetam nada dentro dela (mesmo com espaço maior), e suas áreas não a alcançam. Em círculo maior: bloqueia poderes de um círculo acima por círculo acima do 6º."
+  },
+  "mass_coerce_mind": {
+   "nome": "Coagir Mentes em Massa",
+   "req": "Coagir Mente",
+   "r": "Sugere uma ação razoável (uma ou duas frases) a até 12 criaturas visíveis que ouçam e entendam você; cada uma faz salvaguarda de SAB e, na falha, cumpre a sugestão pela duração ou até concluí-la. Pode deixar uma condição como gatilho. Pedir que se machuquem anula o efeito; quem não pode ser enfeitiçado é imune; dano seu ou de aliados encerra o efeito naquela criatura. Não afeta droides nem constructos. Em círculo maior: dura 10 dias (7º), 30 dias (8º) ou um ano e um dia (9º)."
+  },
+  "master_malacia": {
+   "nome": "Malácia Mestra",
+   "req": "Malácia em Massa",
+   "r": "Uma criatura visível fica tonta e nauseada: gasta todo o movimento se contorcendo sem sair do lugar, tem desvantagem em jogadas de ataque e salvaguardas de DES, e ataques contra ela têm vantagem. Com uma ação, faz salvaguarda de SAB para encerrar. Imunes a enfeitiçado não são afetados, nem droides e constructos."
+  },
+  "mind_prison": {
+   "nome": "Prisão Mental",
+   "req": "Armadilha Mental",
+   "r": "Uma criatura visível faz salvaguarda de INT (imunes a enfeitiçado passam automaticamente). No sucesso, sofre 5d10 de dano psíquico e o poder acaba. Na falha, sofre 5d10 psíquico e fica contida numa ilusão ameaçadora que só ela percebe, sem ver nem ouvir nada além dela; se for tirada dali ou atravessar a ilusão com ataque ou parte do corpo, sofre 10d10 psíquico e o poder acaba. Não afeta droides nem constructos."
+  },
+  "rage": {
+   "nome": "Fúria Sombria",
+   "req": "",
+   "r": "Não pode conjurar poderes enquanto dura, mas ganha: 50 PV temporários; vantagem em ataques com armas de luz e vibroarmas; +2d12 de dano de força em cada acerto com arma; proficiência em todas as armaduras, armas de luz e vibroarmas e em salvaguardas de FOR e CON; e dois ataques na ação Atacar (se já não tiver Ataque Extra). Ao terminar, salvaguarda de CON CD 15 ou ganha um nível de exaustão."
+  },
+  "scourge": {
+   "nome": "Flagelo",
+   "req": "Praga",
+   "r": "Seus olhos viram um vazio sombrio. Uma criatura visível a até 18 m faz salvaguarda de CON ou sofre um efeito à sua escolha: Adormecida (inconsciente até sofrer dano ou ser sacudida), Em Pânico (amedrontada, usa Disparada para fugir de você; termina se ficar a 18 m sem ver você) ou Nauseada (desvantagem em ataques e testes de atributo; repete a salvaguarda no fim de cada turno). A cada turno, com sua ação, pode mirar outra criatura que ainda não tenha resistido."
+  },
+  "telekinetic_burst": {
+   "nome": "Explosão Telecinética",
+   "req": "Tempestade Telecinética",
+   "r": "Uma linha de 1,5 m por 18 m de energia da Força: salvaguarda de CON; na falha, 8d6 de dano de força e fica caída; no sucesso, metade e não cai. Pode repetir a rajada com sua ação a cada turno enquanto o poder durar. Em círculo maior: +2d6 por círculo acima do 6º."
+  },
+  "true_sight": {
+   "nome": "Visão Verdadeira",
+   "req": "Visão da Força",
+   "r": "Ganha visão verdadeira até 36 m e percebe portas secretas ocultas por poderes nesse alcance."
+  },
+  "wall_of_light": {
+   "nome": "Muralha de Luz",
+   "req": "",
+   "r": "Cria uma muralha de energia luminosa: reta de até 30 m de comprimento, 6 m de altura e 1,5 m de espessura, ou anel de até 18 m de diâmetro. Dá cobertura de três quartos e é terreno difícil. Quem entra nela pela primeira vez no turno ou começa o turno ali faz salvaguarda de DES: 6d10 de dano de força, metade no sucesso."
+  },
+  "wrack": {
+   "nome": "Suplício",
+   "req": "Praga",
+   "r": "Uma criatura visível faz salvaguarda de CON: 14d6 de dano necrótico, metade no sucesso, sem baixar de 1 PV. Na falha, seu máximo de PV cai pelo dano sofrido por 1 hora (efeitos que curam doença desfazem isso). Em círculo maior: +2d6 por círculo acima do 6º."
+  },
+  "destroy_droid": {
+   "nome": "Destruir Droide",
+   "req": "Desativar Droide",
+   "r": "Cada droide ou constructo no alcance escolhido faz salvaguarda de CON ou fica paralisado. No início de cada turno dele, sofre dano de energia igual ao dobro do seu modificador de conjuração e repete a salvaguarda, encerrando o efeito no sucesso."
+  },
+  "force_lightning_cone": {
+   "nome": "Cone de Relâmpago da Força",
+   "req": "Relâmpago em Cadeia da Força",
+   "r": "Raios saem das suas mãos num cone de 18 m: salvaguarda de DES, 12d6 de dano elétrico, metade no sucesso. Em círculo maior: +2d6 por círculo acima do 7º."
+  },
+  "force_mend": {
+   "nome": "Restauração da Força",
+   "req": "",
+   "r": "Uma criatura tocada recupera 4d8+15 PV e, enquanto durar, mais 1 PV no início de cada turno. Um membro decepado encostado no coto se reconecta na hora. Não afeta droides nem constructos."
+  },
+  "force_project": {
+   "nome": "Projeção da Força",
+   "req": "",
+   "r": "Cria uma cópia ilusória e intangível de você em qualquer lugar que já tenha visto; ela some (e o poder acaba) se sofrer dano. Com uma ação, move a cópia até o dobro do seu deslocamento e a faz falar e agir; com ação bônus, alterna entre os sentidos dela e os seus (usando os dela, fica cego e surdo para o seu redor). Tocar a revela; uma criatura pode descobri-la com teste de INT (Investigação) contra sua CD."
+  },
+  "improved_revitalize": {
+   "nome": "Revitalizar Aprimorado",
+   "req": "Revitalizar",
+   "r": "Traz de volta à vida, com todos os PV, uma criatura tocada morta há até 1 hora (se a alma quiser voltar). Neutraliza venenos e doenças, fecha ferimentos mortais e restaura partes perdidas. O alvo sofre -4 em jogadas de ataque, salvaguardas e testes de atributo, que diminui 1 a cada descanso longo. Não afeta droides nem constructos."
+  },
+  "master_saber_throw": {
+   "nome": "Arremesso de Sabre Mestre",
+   "req": "Arremesso de Sabre Maior",
+   "r": "Exige empunhar uma arma de luz ou vibroarma. Arremessa duas armas em duas linhas de 27 m por 1,5 m, ou uma arma numa linha que muda de direção para uma segunda linha igual. Cada criatura atingida faz salvaguarda de DES: 5d8 de dano do tipo da arma mais 5d8 de dano de força, metade no sucesso (cada criatura só é afetada uma vez). As armas voltam à sua mão. Em círculo maior: +1d8 de cada dano por círculo acima do 7º."
+  },
+  "master_speed": {
+   "nome": "Velocidade Mestra",
+   "req": "Velocidade de Cavaleiro",
+   "r": "Até duas criaturas voluntárias têm o deslocamento dobrado, +2 na CA, vantagem em salvaguardas de DES e uma ação extra por turno (só Atacar com um ataque, Disparada, Desengajar, Esconder ou Usar Objeto). Quando o poder acaba, cada alvo fica sem se mover nem agir até depois do próximo turno. Em círculo maior: +1 alvo por círculo acima do 7º."
+  },
+  "ruin": {
+   "nome": "Ruína",
+   "req": "Ferir",
+   "r": "Uma criatura visível com 100 PV ou menos é tomada por dor incapacitante (acima disso, nada acontece): deslocamento máximo de 3 m, desvantagem em jogadas de ataque, testes de atributo e salvaguardas exceto de CON, e precisa passar numa salvaguarda de CON para conjurar poderes (senão o poder se perde). Repete a salvaguarda de CON no fim de cada turno para encerrar."
+  },
+  "whirlwind": {
+   "nome": "Redemoinho",
+   "req": "",
+   "r": "Um redemoinho de 3 m de raio e 9 m de altura surge no chão; com sua ação, move-o até 9 m. Suga objetos Médios ou menores soltos. Quem entra nele ou é alcançado pela primeira vez no turno faz salvaguarda de DES: 10d6 de dano cinético, metade no sucesso; criaturas Grandes ou menores que falham fazem salvaguarda de FOR ou ficam contidas, subindo 1,5 m por turno e caindo quando o poder acaba. Com uma ação, a criatura contida faz teste de FOR ou DES contra sua CD para escapar, sendo lançada a 3d6×3 m em direção aleatória."
+  },
+  "death_field": {
+   "nome": "Campo da Morte",
+   "req": "Drenar Vida",
+   "r": "Drena a vida de um cubo de 9 m: cada criatura faz salvaguarda de CON, 10d8 de dano necrótico, metade no sucesso. Se reduzir uma criatura hostil a 0 PV, ganha PV temporários iguais à metade do dano causado. Não afeta droides nem constructos."
+  },
+  "dominate_monster": {
+   "nome": "Dominar Monstro",
+   "req": "Dominar Mente",
+   "r": "Uma criatura visível faz salvaguarda de SAB (com vantagem se você ou aliados estiverem lutando com ela) ou fica enfeitiçada. Você dá ordens telepáticas a até 1,5 km sem gastar ação; com sua ação, controla totalmente as ações dela até o fim do seu próximo turno (reações dela gastam a sua). Ela repete a salvaguarda sempre que sofre dano. Não afeta droides nem constructos. Em círculo 9º: concentração até 8 horas."
+  },
+  "earthquake": {
+   "nome": "Terremoto",
+   "req": "Erupção",
+   "r": "Um tremor sacode um círculo de 30 m de raio: o chão vira terreno difícil, quem está concentrado faz salvaguarda de CON ou perde a concentração, e ao conjurar e no fim de cada turno quem está no chão faz salvaguarda de DES ou fica caído. No seu turno seguinte, abrem-se 1d6 fendas (1d10×3 m de profundidade, 3 m de largura) em pontos escolhidos pelo mestre; quem está nelas faz salvaguarda de DES ou cai. Estruturas sofrem 50 de dano cinético ao conjurar e a cada turno; se desabarem, quem estiver perto faz salvaguarda de DES ou sofre 5d6 cinético, cai e fica soterrado (FOR (Atletismo) CD 20 para sair); no sucesso, metade."
+  },
+  "force_link": {
+   "nome": "Elo da Força",
+   "req": "Fusão da Força",
+   "r": "Cria um elo telepático com uma criatura voluntária que você conhece: os dois trocam palavras, imagens, sons e outras sensações na hora, e ela sabe que é você. Qualquer criatura com INT 1 ou mais entende o que você transmite. Não afeta droides nem constructos."
+  },
+  "maddening_darkness": {
+   "nome": "Escuridão Enlouquecedora",
+   "req": "Manto de Escuridão",
+   "r": "Escuridão aterradora enche uma esfera de 18 m de raio, contornando cantos; visão no escuro não a atravessa e só luz de poderes de 9º círculo a ilumina. Ouvem-se gritos e risadas loucas: quem começa o turno ali faz salvaguarda de SAB, 8d8 de dano psíquico, metade no sucesso."
+  },
+  "master_force_barrier": {
+   "nome": "Barreira da Força Mestra",
+   "req": "Barreira da Força Aprimorada",
+   "r": "Criaturas à sua escolha num raio de 9 m ganham: luz fraca em 1,5 m de raio; vantagem em todas as salvaguardas; desvantagem nos ataques contra elas; e uma criatura do lado sombrio que as acerte corpo a corpo faz salvaguarda de CON ou fica cega até o fim do poder."
+  },
+  "master_force_immunity": {
+   "nome": "Imunidade à Força Mestra",
+   "req": "Imunidade à Força Aprimorada",
+   "r": "Uma esfera de 3 m de raio centrada em você e que o acompanha anula poderes e efeitos aprimorados: não se conjura nada dentro dela, poderes ativos e itens aprimorados ficam suprimidos (o tempo conta na duração), efeitos de fora não afetam alvos nem áreas dentro dela, teletransporte falha e criaturas invocadas somem até sair. Armas aprimoradas usadas contra alvos dentro ou por atacantes dentro viram comuns. Poderes como Cortar a Força não afetam a esfera."
+  },
+  "master_force_scream": {
+   "nome": "Grito da Força Mestre",
+   "req": "Grito da Força Aprimorado",
+   "r": "Criaturas à sua escolha a até 18 m fazem salvaguarda de CON. Na falha, sofrem 6d6 de dano psíquico e 6d6 sônico, ficam caídas e surdas e cegas por 1 minuto; no sucesso, metade do dano e nada mais. A cegueira permite nova salvaguarda de CON no fim de cada turno."
+  },
+  "mind_blank": {
+   "nome": "Mente Vazia",
+   "req": "Armadilha Mental",
+   "r": "Uma criatura voluntária tocada fica imune a dano psíquico e sônico, à condição enfeitiçado e a efeitos que leiam seus pensamentos ou emoções; também frustra poderes que tentem afetar sua mente ou obter informações sobre ela."
+  },
+  "stasis_field": {
+   "nome": "Campo de Estase",
+   "req": "Estase",
+   "r": "Cada criatura num cubo de 9 m a partir de um ponto visível faz salvaguarda de SAB ou fica paralisada; repete a salvaguarda no fim de cada turno, encerrando no sucesso. Não afeta droides nem constructos. Em círculo 9º: o cubo passa a 12 m."
+  },
+  "telekinetic_wave": {
+   "nome": "Onda Telecinética",
+   "req": "Explosão Telecinética",
+   "r": "Afeta um raio de 18 m em torno de um ponto: salvaguarda de CON; na falha, 12d6 de dano de força, fica caída e é movida 1,5 m na direção que você quiser; no sucesso, metade do dano e nada mais. Em círculo 9º: +2d6."
+  },
+  "force_storm": {
+   "nome": "Tempestade da Força",
+   "req": "Cone de Relâmpago da Força",
+   "r": "Uma tempestade de raios com 18 m de diâmetro e 36 m de altura surge no local escolhido. Quem entra nela ou começa o turno ali faz salvaguarda de DES: 30d6 de dano elétrico, metade no sucesso. Danifica objetos e incendeia os inflamáveis que ninguém carrega."
+  },
+  "kill": {
+   "nome": "Matar",
+   "req": "Ruína",
+   "r": "Uma criatura visível com 100 PV ou menos morre instantaneamente; acima disso, nada acontece."
+  },
+  "mass_hysteria": {
+   "nome": "Histeria em Massa",
+   "req": "Histeria",
+   "r": "Cada criatura numa esfera de 9 m de raio vê seus piores pesadelos e fica amedrontada. No fim de cada turno, faz salvaguarda de SAB: na falha, sofre 5d10 de dano psíquico; no sucesso, o poder acaba para ela. Não afeta droides nem constructos."
+  },
+  "master_battle_meditation": {
+   "nome": "Meditação de Batalha Mestra",
+   "req": "Meditação de Batalha Aprimorada",
+   "r": "Emana uma aura de 9 m. Você e aliados nela somam 1d8 às jogadas de ataque e salvaguardas. Um inimigo que entra ou começa o turno na aura faz salvaguarda de CAR: na falha, subtrai 1d8 de cada jogada de ataque e salvaguarda até o fim do seu próximo turno; no sucesso, fica imune por 1 dia."
+  },
+  "master_feedback": {
+   "nome": "Retorno Mental Mestre",
+   "req": "Retorno Mental Maior",
+   "r": "Até dez criaturas visíveis (com INT 3 ou mais) fazem salvaguarda de INT: na falha, 14d6 de dano psíquico e ficam atordoadas; no sucesso, metade e não ficam atordoadas. A criatura atordoada faz salvaguarda de SAB no fim de cada turno para encerrar."
+  },
+  "master_heal": {
+   "nome": "Cura Mestra",
+   "req": "Cura Maior",
+   "r": "A criatura tocada recupera todos os PV e se livra de enfeitiçado, amedrontado, paralisado e atordoado; se estiver caída, pode usar a reação para se levantar. Não afeta droides nem constructos."
+  },
+  "master_revitalize": {
+   "nome": "Revitalizar Mestre",
+   "req": "Revitalizar Aprimorado",
+   "r": "Traz de volta à vida, com todos os PV, uma criatura tocada morta há até 1 dia (se a alma quiser voltar). Fecha todos os ferimentos, neutraliza venenos, cura doenças, remove maldições e regenera órgãos e membros. Não afeta droides nem constructos."
+  },
+  "precognition": {
+   "nome": "Precognição",
+   "req": "Sentir o Perigo",
+   "r": "Vê o futuro imediato: não pode ser surpreendido, tem vantagem em jogadas de ataque, testes de atributo e salvaguardas, e ataques contra você têm desvantagem."
+  },
+  "will_of_the_force": {
+   "nome": "Vontade da Força",
+   "req": "",
+   "r": "Reproduz qualquer poder da Força de luz ou universal de 8º círculo ou menor, sem requisitos. Ou escolhe: criar um objeto não aprimorado de até 250.000 créditos e 90 m; recuperar todos os PV de até 20 criaturas e encerrar nelas os efeitos de Restauração Aprimorada; dar a até 10 criaturas resistência a um tipo de dano ou imunidade a um poder ou efeito por 8 horas; ou forçar a rolagem de novo de qualquer jogada da última rodada (com vantagem ou desvantagem, escolhendo qual vale). Pedidos além disso ficam a critério do mestre e podem dar errado. Qualquer uso que não seja reproduzir poder cobra um preço: até um descanso longo, sofre 1d10 de dano necrótico por círculo de cada poder que conjurar; sua FOR cai para 3 por 2d4 dias (cada dia de repouso desconta 2); 33% de chance de nunca mais conjurá-lo; e se cair a 0 PV por esse dano ou antes de se recuperar, morre sem volta."
+  },
+  "acid_splash": {
+   "nome": "Respingo Ácido",
+   "req": "",
+   "r": "Uma criatura visível, ou duas a até 1,5 m uma da outra, fazem salvaguarda de DES ou sofrem 1d6 de dano ácido. Cresce nos níveis 5, 11 e 17 (2d6, 3d6, 4d6)."
+  },
+  "acidic_strike": {
+   "nome": "Golpe Ácido",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da ação (sem ele, o poder falha). No acerto, o alvo fica coberto de lodo ácido até o início do seu próximo turno; se for agarrado ou agarrar alguém nesse tempo, sofre 1d8 de dano ácido. No 5º nível, o ataque causa +1d8 ácido e o lodo 2d8; os dois sobem 1d8 nos níveis 11 e 17."
+  },
+  "assess_the_situation": {
+   "nome": "Avaliar a Situação",
+   "req": "",
+   "r": "Analisa as defesas de um alvo no alcance: tem vantagem na próxima jogada de ataque contra ele até o fim do seu próximo turno. Vale para 2 ataques no 5º nível, 3 no 11º e 4 no 17º."
+  },
+  "combustive_shot": {
+   "nome": "Disparo Combustivo",
+   "req": "",
+   "r": "Faz um ataque à distância com arma como parte da ação (sem ele, o poder falha). No acerto, o alvo fica em chamas (dano igual ao seu modificador de conjuração de tecnologia). No 5º nível, o ataque causa +1d6 de dano de fogo e as chamas passam a 1d4 + modificador; sobem 1d6 e 1d4 nos níveis 11 e 17."
+  },
+  "cryogenic_burst": {
+   "nome": "Rajada Criogênica",
+   "req": "",
+   "r": "Ataque de tecnologia à distância: no acerto, 1d8 de dano de frio e o alvo ganha 1 nível de lentidão até o início do seu próximo turno. Cresce nos níveis 5, 11 e 17 (2d8, 3d8, 4d8)."
+  },
+  "echo_blast": {
+   "nome": "Rajada de Eco",
+   "req": "",
+   "r": "Um alvo faz salvaguarda de SAB ou sofre 1d8 de dano sônico. Atinge alvos em sequência: 2 no 5º nível, 3 no 11º e 4 no 17º, cada um a até 9 m do anterior, o último a até 9 m de você, sem repetir a mesma criatura em seguida."
+  },
+  "electrical_burst": {
+   "nome": "Descarga Elétrica",
+   "req": "",
+   "r": "Cada outra criatura no alcance faz salvaguarda de DES ou sofre 1d6 de dano elétrico. Cresce nos níveis 5, 11 e 17 (2d6, 3d6, 4d6)."
+  },
+  "electroshock": {
+   "nome": "Eletrochoque",
+   "req": "",
+   "r": "Ataque de tecnologia corpo a corpo, com vantagem se o alvo for de metal ou usar armadura de metal: no acerto, 1d8 de dano elétrico e o alvo fica chocado até o início do próximo turno dele. Cresce nos níveis 5, 11 e 17 (2d8, 3d8, 4d8)."
+  },
+  "encrypted_message": {
+   "nome": "Mensagem Criptografada",
+   "req": "",
+   "r": "Sussurra uma mensagem para uma criatura no alcance que tenha comunicador; só ela ouve e pode responder só para você. As mensagens não podem ser interceptadas por meios comuns. Atravessa barreiras se você conhece o alvo e sabe onde está, mas 30 cm de pedra, 2,5 cm de metal comum, uma folha fina de chumbo ou 90 cm de madeira bloqueiam; contorna cantos e aberturas."
+  },
+  "extinguish": {
+   "nome": "Extintor",
+   "req": "",
+   "r": "Borrifa espuma num cubo de 1,5 m: apaga as chamas e impede que objetos ali peguem fogo por pelo menos 1 minuto. Criaturas na área fazem salvaguarda de CON ou sofrem 1d4 de dano de frio. Pode usar cubo de 3 m no 5º nível, 4,5 m no 11º e 6 m no 17º."
+  },
+  "haywire": {
+   "nome": "Pane",
+   "req": "",
+   "r": "Um alvo visível faz salvaguarda de INT ou sofre 1d6 de dano elétrico e se move 1,5 m em direção aleatória (1d4: norte, sul, leste, oeste), sem provocar ataques de oportunidade; se o caminho estiver bloqueado, não se move. Cresce nos níveis 5, 11 e 17 (2d6, 3d6, 4d6)."
+  },
+  "illusory_strike": {
+   "nome": "Golpe Ilusório",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da ação (sem ele, o poder falha). No acerto, cria uma cópia ilusória sua que só o alvo vê: ele tem desvantagem no próximo ataque contra você até o início do seu próximo turno. No 5º nível, 2 cópias e 2 ataques com desvantagem; 3 no 11º e 4 no 17º."
+  },
+  "ion_blast": {
+   "nome": "Rajada Iônica",
+   "req": "",
+   "r": "Uma criatura visível, ou duas a até 1,5 m uma da outra, fazem salvaguarda de DES ou sofrem 1d4 de dano de íon. Cresce nos níveis 5, 11 e 17 (2d4, 3d4, 4d4)."
+  },
+  "ionic_strike": {
+   "nome": "Golpe Iônico",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da ação (sem ele, o poder falha). No acerto, o alvo fica envolto em descarga iônica: se usar uma reação antes do início do seu próximo turno, sofre 1d6 de dano de íon e o poder acaba. No 5º nível, o ataque causa +1d6 de íon e a descarga 2d6; os dois sobem 1d6 nos níveis 11 e 17."
+  },
+  "jet_of_flame": {
+   "nome": "Jato de Chamas",
+   "req": "",
+   "r": "Uma chama na sua mão dá luz plena em 3 m e penumbra por mais 3 m, sem ferir você. Ao conjurar ou com uma ação depois, arremessa a chama numa criatura a até 9 m (ataque de tecnologia à distância): 1d8 de dano de fogo e incendeia objetos inflamáveis soltos; isso encerra o poder. Cresce nos níveis 5, 11 e 17 (2d8, 3d8, 4d8)."
+  },
+  "light": {
+   "nome": "Luz",
+   "req": "",
+   "r": "Um objeto tocado de até 3 m passa a emitir luz plena em 6 m e penumbra por mais 6 m, na cor que quiser. Cobri-lo com algo opaco bloqueia a luz. Se o objeto estiver com uma criatura hostil, ela evita com salvaguarda de DES."
+  },
+  "mending": {
+   "nome": "Remendo",
+   "req": "",
+   "r": "Conserta uma quebra ou rasgo de até 30 cm num objeto tocado sem deixar marca. Num droide ou constructo, ele pode gastar e rolar um dado de vida para recuperar PV."
+  },
+  "minor_defibrillation": {
+   "nome": "Desfibrilação Menor",
+   "req": "",
+   "r": "Ataque de tecnologia corpo a corpo: no acerto, 1d10 de dano elétrico. Se o alvo for uma criatura viva com 0 PV, em vez de dano ganha um sucesso em salvaguarda contra morte. Cresce nos níveis 5, 11 e 17 (2d10, 3d10, 4d10)."
+  },
+  "minor_hologram": {
+   "nome": "Holograma Menor",
+   "req": "",
+   "r": "Pequeno truque de tecnologia com um efeito à escolha: um efeito sensorial inofensivo (faíscas, brisa, notas, cheiro); acender ou apagar uma luz; limpar ou sujar um objeto pequeno; esfriar, esquentar ou dar sabor a até 30 cm³ de material não vivo por 1 hora; uma cor, marca ou símbolo numa superfície por 1 hora; ou uma bugiganga ou imagem que caiba na mão até o fim do seu próximo turno. Até três efeitos não instantâneos ao mesmo tempo, dispensáveis com uma ação."
+  },
+  "mobile_lights": {
+   "nome": "Luzes Móveis",
+   "req": "",
+   "r": "Cria até quatro esferas de luz flutuantes (ou uma forma humanoide Média), cada uma com penumbra em 3 m de raio. Com ação bônus, move as luzes até 18 m; cada uma precisa ficar a até 6 m de outra e some se sair do alcance."
+  },
+  "on_off": {
+   "nome": "Liga/Desliga",
+   "req": "",
+   "r": "Liga ou desliga qualquer aparelho eletrônico no alcance que não esteja sendo empunhado e tenha um controle simples de ligar e desligar acessível por fora. Não funciona em aparelhos que exigem sequência de software para ligar ou desligar."
+  },
+  "pheromone_burst": {
+   "nome": "Explosão de Feromônios",
+   "req": "",
+   "r": "Cada outra criatura no alcance faz salvaguarda de CAR ou sofre 1d4 de dano de veneno e fica amedrontada de você até o início do próximo turno dela (quem é imune a envenenado não fica amedrontado). Cresce nos níveis 5, 11 e 17 (2d4, 3d4, 4d4)."
+  },
+  "poison_spray": {
+   "nome": "Borrifo Venenoso",
+   "req": "",
+   "r": "Uma criatura visível faz salvaguarda de CON ou sofre 1d12 de dano de veneno. Cresce nos níveis 5, 11 e 17 (2d12, 3d12, 4d12)."
+  },
+  "pressure_crush": {
+   "nome": "Esmagamento",
+   "req": "",
+   "r": "Uma criatura tocada faz salvaguarda de FOR (com desvantagem se estiver agarrada ou contida por você ou efeito seu) ou sofre 1d12 de dano cinético. Cresce nos níveis 5, 11 e 17 (2d12, 3d12, 4d12)."
+  },
+  "reboot": {
+   "nome": "Reinicializar",
+   "req": "",
+   "r": "Um droide ou constructo Médio ou menor visível faz salvaguarda de CAR ou fica incapacitado até o início do seu próximo turno. Sempre que sofrer dano ou for alvo de um poder hostil nesse estado, repete a salvaguarda e encerra o efeito no sucesso."
+  },
+  "rime_shot": {
+   "nome": "Disparo Gélido",
+   "req": "",
+   "r": "Faz um ataque à distância com arma como parte da ação (sem ele, o poder falha). No acerto, o alvo ganha 1 nível de lentidão até o fim do turno dele. O ataque causa +1d6 de dano de frio no 5º nível, +2d6 no 11º e +3d6 no 17º."
+  },
+  "rime_strike": {
+   "nome": "Golpe Gélido",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da ação (sem ele, o poder falha). No acerto, o alvo ganha 1 nível de lentidão até o início do seu próximo turno; se não se mover pelo menos 1,5 m até lá, sofre 1d8 de dano de frio e o poder acaba. No 5º nível, o ataque causa +1d8 de frio e o dano por ficar parado 2d8; os dois sobem 1d8 nos níveis 11 e 17."
+  },
+  "short_circuit": {
+   "nome": "Curto-Circuito",
+   "req": "",
+   "r": "Ataque de tecnologia à distância: no acerto, 1d8 de dano elétrico; se o alvo for droide, constructo ou tiver foco de tecnologia, tem desvantagem no primeiro ataque contra você até o fim do seu próximo turno. Cresce nos níveis 5, 11 e 17 (2d8, 3d8, 4d8)."
+  },
+  "sonic_shot": {
+   "nome": "Disparo Sônico",
+   "req": "",
+   "r": "Faz um ataque à distância com arma como parte da ação (sem ele, o poder falha). No acerto, o alvo fica envolto numa barreira sônica até o início do seu próximo turno; se ele se mover por vontade própria, sofre dano sônico igual ao seu modificador de conjuração de tecnologia, fica surdo até o início do seu próximo turno e o poder acaba. No 5º nível, o ataque causa +1d6 sônico e a barreira 1d6 + modificador; ambos sobem 1d6 nos níveis 11 e 17."
+  },
+  "sonic_strike": {
+   "nome": "Golpe Sônico",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da ação (sem ele, o poder falha). No acerto, você emite um zumbido: um inimigo que termine o turno a até 1,5 m de você antes do início do seu próximo turno sofre 1d4 de dano sônico. No 5º nível, o ataque causa +1d8 sônico e o zumbido +1d4; sobem 1d8 e 1d4 nos níveis 11 e 17."
+  },
+  "spectrum_ray": {
+   "nome": "Raio Espectral",
+   "req": "",
+   "r": "Escolhe ácido, frio, fogo, elétrico, veneno ou sônico e faz um ataque de tecnologia à distância contra uma criatura visível: 1d8 de dano do tipo escolhido. Cresce nos níveis 5, 11 e 17 (2d8, 3d8, 4d8)."
+  },
+  "storming_shot": {
+   "nome": "Disparo Tempestuoso",
+   "req": "",
+   "r": "Faz um ataque à distância com arma como parte da ação (sem ele, o poder falha). No acerto, o alvo fica chocado até o fim do seu próximo turno; se outra criatura chocada estiver a até 9 m dele, um arco elétrico causa 1d6 de dano elétrico às duas (salta para a mais próxima). No 5º nível, o ataque e o arco causam +1d6 elétrico; sobem mais 1d6 nos níveis 11 e 17."
+  },
+  "targeting_shot": {
+   "nome": "Disparo de Mira",
+   "req": "",
+   "r": "Faz um ataque à distância com arma como parte da ação (sem ele, o poder falha). No acerto, marca o alvo: seu próximo ataque contra ele até o fim do seu próximo turno não pode ter desvantagem. O ataque causa +1d6 de dano (do tipo da arma) no 5º nível, +2d6 no 11º e +3d6 no 17º."
+  },
+  "temporary_boost": {
+   "nome": "Impulso Temporário",
+   "req": "",
+   "r": "Uma criatura voluntária tocada pode, uma vez durante o poder, rolar 1d4 e somar a um teste de atributo; depois o poder acaba. O dado vira d6 no 5º nível, d8 no 11º e d10 no 17º."
+  },
+  "venomous_strike": {
+   "nome": "Golpe Venenoso",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte da ação (sem ele, o poder falha). No acerto, se você estava escondido do alvo, ele sofre +1d4 de dano de veneno. No 5º nível, o ataque causa +1d8 de veneno e o bônus por estar escondido passa a 2d4; sobem 1d8 e 1d4 nos níveis 11 e 17."
+  },
+  "vortex_shot": {
+   "nome": "Disparo de Vórtice",
+   "req": "",
+   "r": "Faz um ataque à distância com arma como parte da ação (sem ele, o poder falha). No acerto, cada criatura Grande ou menor a até 3 m do alvo faz salvaguarda de FOR ou é puxada para o espaço livre mais próximo dele. O ataque causa +1d6 de dano (do tipo da arma) no 5º nível, +2d6 no 11º e +3d6 no 17º."
+  },
+  "ward": {
+   "nome": "Proteção",
+   "req": "",
+   "r": "Um campo de força dá resistência a dano cinético, de energia e de íon causado por ataques com arma até o fim do seu próximo turno."
+  },
+  "warding_shot": {
+   "nome": "Disparo Protetor",
+   "req": "",
+   "r": "Faz um ataque à distância com arma como parte da ação (sem ele, o poder falha). No acerto, uma barreira envolve o alvo: o primeiro dano que ele causar antes do início do seu próximo turno é reduzido em 1d6. A redução cresce nos níveis 5, 11 e 17 (2d6, 3d6, 4d6)."
+  },
+  "wire_line": {
+   "nome": "Cabo de Arpéu",
+   "req": "",
+   "r": "Ataque de tecnologia corpo a corpo com um cabo: no acerto, 1d6 de dano cinético e, se o alvo for Grande ou menor, puxa-o até 3 m para perto de você. Cresce nos níveis 5, 11 e 17 (2d6, 3d6, 4d6)."
+  },
+  "absorb_energy": {
+   "nome": "Absorver Energia",
+   "req": "",
+   "r": "Ao sofrer dano, ganha resistência a esse tipo de dano até o início do seu próximo turno, e o primeiro acerto corpo a corpo no seu próximo turno causa +1d6 de dano desse tipo. Em círculo maior: +1d6 por círculo acima do 1º."
+  }
+ }
+}

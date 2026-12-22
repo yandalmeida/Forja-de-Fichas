@@ -10,7 +10,8 @@
 function swRegistraConteudo(S){
   PACKS.sw5e='SW5e (livro básico)';
   for(const [chave,classe] of Object.entries(S.CLASSES)){
-    CL[chave]={n:classe.n,d:classe.d,sv:classe.sv,k:classe.k,sk:classe.sk,pk:'sw5e',resumo:classe.r};
+    CL[chave]={n:classe.n,d:classe.d,sv:classe.sv,k:classe.k,sk:classe.sk,pk:'sw5e',resumo:classe.r,
+      listaMag:(classe.forca&&classe.forca!=='none')||(classe.tec&&classe.tec!=='none')||Object.values(classe.sub||{}).some(a=>a.pc)};
     R.FEAT[chave]=classe.f;
     P14.FEAT[chave]=classe.f;
     P14.SUBNV[chave]=3;
@@ -42,3 +43,86 @@ if(window.SW5E){
   swRegistraConteudo(window.SW5E);
   SW_IDIOMAS.comuns=[...new Set(Object.values(window.SW5E.RACAS).flatMap(e=>e.idi||[]))].sort((a,b)=>a.localeCompare(b));
 }
+
+/* ================= SW5e: PODERES DA FORÇA E DE TECNOLOGIA =================
+   Em vez de espaços de magia, o SW5e usa pontos: conjurar um poder de círculo N custa N + 1 pontos (truques são à vontade).
+   Tabelas do sistema SW5e para Foundry (module/config.mjs: powersKnown, powerPointsBase, powerMaxLevel, powerLimit),
+   e a mesma conta de multiclasse dele (actor.mjs): os pontos de cada classe se somam (os de Tecnologia contam pela metade),
+   e com mais de uma classe conjuradora o círculo máximo sai do "nível de conjurador" combinado na tabela completa.
+   Progressões: full (Consular, Engenheiro), 3/4 (Sentinela), half (Guardião, Batedor), arch (arquétipos que conjuram). */
+const SW_PODER={
+  conhecidos:{
+    forca:{full:[0,9,11,13,15,17,19,21,23,25,26,28,29,31,32,34,35,37,38,39,40],'3/4':[0,7,9,11,13,15,17,18,19,21,22,24,25,26,28,29,30,32,33,34,35],
+      half:[0,5,7,9,10,12,13,14,15,17,18,19,20,22,23,24,25,27,28,29,30],arch:[0,0,0,4,6,7,8,10,11,12,13,14,15,17,18,19,20,22,23,24,25]},
+    tec:{full:[0,6,7,9,10,12,13,15,16,18,19,21,22,23,24,25,26,27,28,29,30],'3/4':[0,0,0,7,8,9,11,12,13,15,16,17,18,19,20,21,22,23,24,25,26],
+      half:[0,0,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23],arch:[0,0,0,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]},
+  },
+  pontosPorNivel:{full:4,'3/4':3,half:2,arch:1},
+  circuloMaximo:{full:[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,9,9],'3/4':[0,1,1,2,2,2,3,3,3,4,4,5,5,5,6,6,6,7,7,7,7],
+    half:[0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5],arch:[0,0,0,1,1,1,1,2,2,2,2,2,2,3,3,3,3,4,4,4,4]},
+  /* a partir deste círculo, cada círculo só pode ser conjurado uma vez por descanso longo */
+  limite:{full:6,'3/4':5,half:4,arch:4},
+};
+const SW_TIPO_DE_ESCOLA=esc=>esc==='Tecnologia'?'tec':'forca';
+
+/* progressão de poder de uma classe da ficha ('none' se não conjura): o arquétipo pode dar uma (Saqueador, Enganador...) */
+function swProgressao(cl,tipo){
+  const C=window.SW5E&&window.SW5E.CLASSES[cl.c];if(!C)return 'none';
+  const arq=cl.sk?C.sub[String(cl.sk).replace(/^sw5e_/,'')]:null;
+  const doArq=arq&&arq.pc&&arq.pc[tipo];
+  if(doArq&&doArq!=='none')return doArq;
+  return (tipo==='forca'?C.forca:C.tec)||'none';
+}
+
+/* pontos, poderes conhecidos, círculo máximo, limite, CD e ataque de cada tipo (forca, tec) da ficha */
+function swPoderesCalc(f,m,pb,it){
+  const out={};
+  for(const tipo of ['forca','tec']){
+    let classes=0,pontos=0,nivelConjurador=0,conhecidos=0,maiorNivel=0,progMaior=null;
+    for(const cl of f.classes||[]){
+      const prog=swProgressao(cl,tipo),n=+cl.n||0;
+      if(!SW_PODER.pontosPorNivel[prog]||n<1)continue;
+      if(prog==='half'&&tipo==='tec'&&n<2)continue;   /* o Batedor só começa a conjurar no 2º nível */
+      classes++;
+      conhecidos+=SW_PODER.conhecidos[tipo][prog][Math.min(20,n)];
+      pontos+=n*SW_PODER.pontosPorNivel[prog];
+      nivelConjurador+=n*(SW_PODER.circuloMaximo[prog][20]/9);
+      if(n>maiorNivel){maiorNivel=n;progMaior=prog}
+    }
+    if(!classes)continue;
+    if(tipo==='tec')pontos/=2;
+    nivelConjurador=Math.min(20,Math.round(nivelConjurador));
+    const circuloMax=classes===1?SW_PODER.circuloMaximo[progMaior][Math.min(20,maiorNivel)]:SW_PODER.circuloMaximo.full[nivelConjurador];
+    /* bônus nos pontos: SAB ou CAR (escolha) na Força, INT na Tecnologia */
+    const atrPontos=tipo==='tec'?'int':(f.swAtr==='sab'||f.swAtr==='car'?f.swAtr:(m.sab>=m.car?'sab':'car'));
+    const max=Math.max(0,Math.round(pontos)+m[atrPontos]);
+    const usados=Math.min(max,+((f.swPts||{})[tipo])||0);
+    /* CD e ataque: Força usa SAB na luz, CAR na sombra e o escolhido (ou o maior) nos universais; Tecnologia usa INT */
+    const atrUni=f.swUni==='sab'||f.swUni==='car'?f.swUni:(m.sab>=m.car?'sab':'car');
+    const por=atr=>({atr,cd:8+pb+m[atr]+((it&&it.cd)||0),atk:pb+m[atr]+((it&&it.atkMag)||0)});
+    out[tipo]={max,usados,resta:max-usados,conhecidos,circuloMax,limite:SW_PODER.limite[progMaior],atrPontos,
+      escolas:tipo==='tec'?{Tecnologia:por('int')}:{Luz:por('sab'),Sombra:por('car'),Universal:por(atrUni)},
+      altos:((f.swAlto||{})[tipo])||[]};
+  }
+  return out;
+}
+
+/* poderes no catálogo de magias do motor (aba, catálogo, rolagens e mesa usam MG); só fichas de SW5e os veem (pk 'sw5e') */
+function swRegistraPoderes(S){
+  if(!S.PODERES)return;
+  const conjuradores={forca:new Set(),tec:new Set()};
+  for(const [chave,C] of Object.entries(S.CLASSES)){
+    if(C.forca&&C.forca!=='none')conjuradores.forca.add(chave);
+    if(C.tec&&C.tec!=='none')conjuradores.tec.add(chave);
+    for(const a of Object.values(C.sub||{})){if(a.pc&&a.pc.forca!=='none')conjuradores.forca.add(chave);if(a.pc&&a.pc.tec!=='none')conjuradores.tec.add(chave)}
+  }
+  for(const [chave,p] of Object.entries(S.PODERES)){
+    const tipo=SW_TIPO_DE_ESCOLA(p.esc);
+    /* um poder com o mesmo nome de uma magia de D&D ganha um sufixo (a ficha acha a definição pelo nome) */
+    let nome=p.n;if(MG.porNome[nome.toLowerCase()])nome+=tipo==='tec'?' (Tecnologia)':' (Força)';
+    const s={id:'sw_'+chave,pk:'sw5e',n:nome,nv:p.nv,esc:p.esc,cl:[...conjuradores[tipo]],t:p.t,a:p.a,dur:p.dur,conc:!!p.conc,rit:false,raios:false,
+      kind:p.kind||'',dado:p.dado||'',tipo:p.tipo||'',up:p.up||'',res:p.res+(p.req?' (Pré-requisito: '+p.req+'.)':''),swTipo:tipo};
+    MG.lista.push(s);MG.porNome[nome.toLowerCase()]=s;if(MG.byId)MG.byId[s.id]=s;
+  }
+}
+if(window.SW5E)swRegistraPoderes(window.SW5E);

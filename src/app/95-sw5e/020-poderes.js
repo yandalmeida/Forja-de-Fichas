@@ -1,0 +1,103 @@
+/* ================= SW5e: PODERES NA FICHA =================
+   A ficha de SW5e usa a aba de magias do D&D (lista, catálogo, conjurar, rolagens, mesa) com três trocas:
+   - no lugar dos espaços de magia, o quadro de pontos de Força e de Tecnologia (swPontosHTML);
+   - conjurar gasta círculo + 1 pontos e permite potencializar até o círculo máximo (swOpcoesPontos, swGastaPontos);
+   - CD e ataque saem do atributo da escola do poder: SAB na luz, CAR na sombra, SAB ou CAR nos universais, INT na
+     tecnologia (swStats).
+   Os números vêm de swPoderesCalc (10-nucleo/025-sw5e-conteudo.js), que fica em calc(f).swp.
+   Na ficha: f.swPts {forca, tec} = pontos gastos; f.swAlto {forca:[círculos], tec:[...]} = círculos altos já usados desde o
+   descanso longo; f.swUni = atributo dos poderes universais; f.swAtr = atributo que soma nos pontos de Força. */
+
+const SW_NOME_TIPO={forca:'Força',tec:'Tecnologia'};
+
+/* tipo (forca/tec) de um poder da ficha, pela escola da definição */
+function swTipoDoPoder(f,sp){
+  const d=spDef(f,sp.nome);
+  return d&&d.swTipo?d.swTipo:(d&&d.esc==='Tecnologia'?'tec':'forca');
+}
+
+/* CD e ataque de um poder; devolve null se a ficha não conjura esse tipo (aí vale o cálculo normal do motor) */
+function swStats(f,c,sp){
+  const P=c.swp;if(!P)return null;
+  const d=spDef(f,sp.nome),tipo=swTipoDoPoder(f,sp),T=P[tipo];
+  if(!T)return null;
+  const esc=d&&T.escolas[d.esc]?d.esc:Object.keys(T.escolas)[0],x=T.escolas[esc];
+  return {ab:x.atr,md:c.m[x.atr],dc:x.cd,atk:x.atk,adv:false};
+}
+
+/* quadro de pontos da aba Poderes */
+function swPontosHTML(f,c){
+  const P=c.swp;if(!P)return '';
+  const tipos=Object.keys(P);
+  if(!tipos.length)return `<div class="info" style="margin-bottom:12px">Esta ficha não conjura poderes ainda. Consulares, Guardiões e Sentinelas usam a Força; Engenheiros e Batedores (a partir do 2º nível), a Tecnologia. Alguns arquétipos também conjuram.</div>`;
+  const conhecidos=tipo=>f.magias.filter(m=>{const d=spDef(f,m.nome);return d&&d.swTipo===tipo}).length;
+  return `<div class="cols swpts">${tipos.map(tipo=>{
+    const T=P[tipo],nome=SW_NOME_TIPO[tipo],nk=conhecidos(tipo);
+    const escolas=Object.entries(T.escolas).map(([e,x])=>`<div class="stat"><small>${e} · ${AB[x.atr]}</small><b>CD ${x.cd} · ${x.atk>=0?'+':''}${x.atk}</b></div>`).join('');
+    const altos=[];for(let n=T.limite;n<=T.circuloMax;n++)altos.push(`<span class="chip${T.altos.includes(n)?' on':''}" title="${T.altos.includes(n)?'Já usado: volta no descanso longo':'Disponível'}">${n}º</span>`);
+    return `<div class="card"><h3>Pontos de ${nome}</h3>
+      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn sm" data-a="swpts" data-k="${tipo}" data-v="1" aria-label="Gastar 1 ponto de ${nome}">−</button>
+        <b class="swptsn" style="font-size:28px;min-width:90px;text-align:center">${T.resta}<span class="mute" style="font-size:16px">/${T.max}</span></b>
+        <button class="btn sm" data-a="swpts" data-k="${tipo}" data-v="-1" aria-label="Recuperar 1 ponto de ${nome}">+</button>
+        <span class="mute" style="font-size:14px">volta no descanso ${tipo==='tec'?'curto ou longo':'longo'}</span></div>
+      <div class="mini" style="margin-top:10px">${escolas}</div>
+      <p style="margin:10px 0 0;font-size:14px">Círculo máximo <b>${T.circuloMax}º</b> · conhecidos <b style="color:${nk>T.conhecidos?'var(--acc)':'inherit'}">${nk}/${T.conhecidos}</b> · um poder de círculo N custa N + 1 pontos</p>
+      ${altos.length?`<p style="margin:6px 0 0;font-size:14px">Uma vez por descanso longo: <span class="chips" style="display:inline-flex">${altos.join('')}</span></p>`:''}
+      ${tipo==='forca'?`<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px">
+        <label class="row" style="gap:6px;margin:0">Universais com <select data-swset="swUni" style="width:auto;min-height:36px">${['sab','car'].map(a=>`<option value="${a}"${T.escolas.Universal.atr===a?' selected':''}>${AN[a]}</option>`).join('')}</select></label>
+        <label class="row" style="gap:6px;margin:0">Pontos somam <select data-swset="swAtr" style="width:auto;min-height:36px">${['sab','car'].map(a=>`<option value="${a}"${T.atrPontos===a?' selected':''}>${AN[a]}</option>`).join('')}</select></label></div>`:''}
+    </div>`}).join('')}</div>`;
+}
+
+/* botões do menu "Conjurar": um por círculo, do círculo do poder até o máximo (potencializar) */
+function swOpcoesPontos(f,c,i,nv){
+  const P=c.swp;if(!P)return [];
+  const sp=f.magias[i],tipo=swTipoDoPoder(f,sp),T=P[tipo];
+  if(!T)return [`<span class="mute">Esta ficha não conjura poderes de ${SW_NOME_TIPO[tipo]}.</span>`];
+  const op=[];
+  for(let n=nv;n<=T.circuloMax;n++){
+    const custo=n+1,usado=n>=T.limite&&T.altos.includes(n),pode=T.resta>=custo&&!usado;
+    op.push(`<button class="btn${n===nv?' pri':''}" data-a="docast" data-v="${i}" data-k="pontos" data-l="${n}" ${pode?'':'disabled'} title="${usado?'Círculo alto já usado: volta no descanso longo':''}">${n}º círculo <span style="opacity:.8">(${custo} pts)</span></button>`);
+  }
+  if(nv>T.circuloMax)op.push(`<span class="mute">Acima do seu círculo máximo (${T.circuloMax}º).</span>`);
+  return op;
+}
+
+/* gasta os pontos ao conjurar; devolve false se não der (sem pontos ou círculo alto já usado) */
+function swGastaPontos(f,c,sp,lv){
+  const P=c.swp,tipo=swTipoDoPoder(f,sp),T=P&&P[tipo];
+  if(!T)return false;
+  const custo=lv+1;
+  if(T.resta<custo){show({label:sp.nome,total:'—',det:`Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${T.resta}.`});return false}
+  if(lv>=T.limite&&T.altos.includes(lv)){show({label:sp.nome,total:'—',det:`O ${lv}º círculo só pode ser usado uma vez por descanso longo.`});return false}
+  f.swPts={...(f.swPts||{}),[tipo]:T.usados+custo};
+  if(lv>=T.limite)f.swAlto={...(f.swAlto||{}),[tipo]:[...T.altos,lv]};
+  return true;
+}
+
+/* descansos: o longo devolve tudo; o curto devolve os pontos de Tecnologia */
+function swDescanso(f,qual){
+  if(!ehSw(f))return;
+  if(qual==='longo'){f.swPts={};f.swAlto={};return}
+  f.swPts={...(f.swPts||{}),tec:0};
+}
+
+document.addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.swset;if(!k||!['swUni','swAtr'].includes(k))return;
+  upd(f=>{f[k]=e.target.value});
+});
+
+Object.assign(act,{
+  /* − gasta um ponto, + devolve um (ajuste à mão) */
+  swpts(b){
+    const tipo=b.dataset.k,d=+b.dataset.v;
+    upd(f=>{const T=(calc(f).swp||{})[tipo];if(!T)return;f.swPts={...(f.swPts||{}),[tipo]:Math.max(0,Math.min(T.max,T.usados+d))}});
+  },
+});
+
+/* classe da ficha que conjura poderes (para o catálogo abrir já filtrado nela) */
+function swClasseConjuradora(f){
+  const cl=(f.classes||[]).find(x=>swProgressao(x,'forca')!=='none'||swProgressao(x,'tec')!=='none');
+  return cl?cl.c:'';
+}
