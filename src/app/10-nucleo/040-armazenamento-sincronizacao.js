@@ -755,6 +755,64 @@ function supaDB(sb, uid) {
     }
   };
 }
+/* ---------- Esqueci minha senha ----------
+   O link do e-mail de recuperação volta para o site com "#...type=recovery" (ou com "#error=..." se venceu).
+   O Supabase lê esse endereço ao iniciar e já deixa a pessoa logada; então guardamos o aviso antes, para abrir
+   a tela de senha nova logo depois de entrar. */
+const RECUPERACAO_DE_SENHA = (() => {
+  const endereco = location.hash || '';
+  if (/type=recovery/.test(endereco)) return 'trocar';
+  if (/error_code=otp_expired|error=access_denied/.test(endereco)) return 'vencido';
+  return '';
+})();
+function senhaNovaModal() {
+  modal(
+    '<h3>Crie uma senha nova</h3><p class="mute" style="margin-top:0">Você entrou pelo link do e-mail. Escolha a senha que vai usar daqui em diante.</p>' +
+      '<label for="rs-s1">Nova senha</label><input id="rs-s1" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">' +
+      '<label for="rs-s2" style="margin-top:8px">Repita a nova senha</label><input id="rs-s2" type="password" autocomplete="new-password">' +
+      '<p id="rs-msg" class="mute" role="status" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>' +
+      '<div class="row" style="margin-top:8px"><button class="btn pri" data-a="salvasenhanova">Salvar a senha nova</button>' +
+      '<button class="btn ghost" data-a="fechamodal">Depois</button></div>'
+  );
+  setTimeout(() => {
+    const campo = $('#rs-s1');
+    if (campo) campo.focus();
+  }, 50);
+}
+/* tira o "#access_token..." do endereço, para não ficar na barra nem no histórico */
+function limparEnderecoDaRecuperacao() {
+  if (/access_token|type=recovery|error_code/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#inicio');
+}
+/* manda o e-mail com o link para criar senha nova (mesma resposta exista ou não a conta, para não revelar quem tem cadastro) */
+async function pedirNovaSenha() {
+  const campo = $('#cx-e');
+  const msg = $('#cx-msg');
+  const email = ((campo && campo.value) || '').trim().toLowerCase();
+  if (!msg) return;
+  if (!SB) {
+    msg.textContent = 'Sem conexão com o servidor. Verifique a internet.';
+    return;
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    msg.textContent = 'Escreva o e-mail da sua conta no campo acima e toque de novo em "Esqueci minha senha".';
+    if (campo) campo.focus();
+    return;
+  }
+  msg.textContent = 'Enviando…';
+  try {
+    const r = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (r && r.error) {
+      const detalhe = String(r.error.message || r.error.code || '');
+      msg.textContent = /security purposes|rate limit|after \d+ seconds/i.test(detalhe)
+        ? 'Pedido feito há pouco. Espere um minuto antes de pedir de novo.'
+        : 'Não foi possível enviar agora. Detalhe: ' + detalhe;
+      return;
+    }
+    msg.textContent = 'Se houver uma conta com esse e-mail, chega um link para criar uma senha nova. Confira também o spam.';
+  } catch (e) {
+    msg.textContent = 'Não foi possível conectar. Verifique a internet.';
+  }
+}
 async function iniciarSupa() {
   const N = window.NUVEM;
   if (!N || !N.url || !N.chave || (window.claude && claude.use)) return;
@@ -771,8 +829,19 @@ async function iniciarSupa() {
       )
     );
     const { data } = await SB.auth.getSession();
-    if (data && data.session) entrouSupa(data.session.user);
-    else {
+    if (data && data.session) {
+      entrouSupa(data.session.user);
+      if (RECUPERACAO_DE_SENHA === 'trocar') {
+        limparEnderecoDaRecuperacao();
+        senhaNovaModal();
+      }
+    } else if (RECUPERACAO_DE_SENHA === 'vencido') {
+      limparEnderecoDaRecuperacao();
+      lgModo = 'entrar';
+      loginTela();
+      const msg = $('#cx-msg');
+      if (msg) msg.textContent = 'O link para criar senha nova venceu ou já foi usado. Escreva seu e-mail e peça outro.';
+    } else {
       let sc = null;
       try {
         sc = localStorage.getItem('forja.semconta');
@@ -837,6 +906,7 @@ function loginTela() {
       ` <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status">`) +
     `</p>
  <button class="btn pri" data-a="${novo ? 'criarconta' : 'entrarconta'}">${novo ? 'Criar conta e entrar' : 'Entrar'}</button>` +
+    (novo ? '' : '<button class="btn ghost sm" data-a="esquecisenha">Esqueci minha senha</button>') +
     `<p class="mute" style="font-size:11px;margin:0;text-align:center">Versão ${APP_VER} · servidor ${esc(((window.NUVEM || {}).url || '').replace(/^https?:\/\//, '').split('.')[0] || '—')}</p>` +
     `</div>
  <div style="text-align:center"><button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button>` +
@@ -872,7 +942,8 @@ function contaModal() {
  <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>
  <div class="row" style="margin-top:8px">` +
       `<button class="btn pri" data-a="entrarconta">Entrar</button><button class="btn" data-a="criarconta">Criar conta</button>` +
-      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>` +
+      `<button class="btn ghost sm" data-a="esquecisenha" style="margin-top:8px">Esqueci minha senha</button>`
   );
 }
 async function authSupa(novo) {

@@ -409,6 +409,34 @@ Object.assign(act, {
   criarconta() {
     authSupa(true);
   },
+  esquecisenha() {
+    pedirNovaSenha();
+  },
+  /* senha nova depois de entrar pelo link do e-mail de recuperação */
+  async salvasenhanova() {
+    const senha = $('#rs-s1').value;
+    const repetida = $('#rs-s2').value;
+    const msg = $('#rs-msg');
+    if (senha.length < 6) {
+      msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
+      return;
+    }
+    if (senha !== repetida) {
+      msg.textContent = 'As duas senhas não são iguais.';
+      return;
+    }
+    msg.textContent = 'Salvando…';
+    try {
+      const r = await SB.auth.updateUser({ password: senha });
+      if (r.error) throw r.error;
+      closeModal();
+      show({ label: 'Senha nova', total: '✓', det: 'Pronto. Use a senha nova da próxima vez que entrar.' });
+    } catch (e) {
+      msg.textContent = /same|different/i.test(e.message || '')
+        ? 'A senha nova precisa ser diferente da antiga.'
+        : 'Não foi possível salvar. Detalhe: ' + (e.message || e);
+    }
+  },
   sairconta() {
     sairSupa();
   },
