@@ -10,8 +10,17 @@ const CP_DV_TEC=[['Barato/Quotidiano',9,'1 hora'],['Oneroso',13,'6 horas'],['Pre
 const CP_DROGAS=[['antibiotico','Antibiótico','Quem já está se curando recupera 2 PV a mais por dia durante uma semana.'],['rapidetox','Rapidetox','Limpa na hora os efeitos de drogas, venenos e intoxicantes.'],
  ['speedheal','Speedheal','Quem não está mortalmente ferido recupera TCO + FVO em PV. Uma dose por dia.'],['stim','Stim','Ignora as penalidades de Gravemente Ferido por uma hora. Uma dose por dia.'],['surge','Surge','Funciona 24 horas sem dormir. Uma dose por semana.']];
 const CP_CRIO=['Ganha uma Cryopump.','Vira técnico registrado de criotanques, com acesso a um tanque por vez em instalações médicas.','Ganha um criotanque instalado numa sala à sua escolha.','Ganha mais 2 criotanques; a Cryopump passa a 2 cargas e 2 pessoas.','Ganha mais 3 criotanques; a Cryopump passa a 3 cargas e 3 pessoas.'];
-const CP_NETHAB=[['Backdoor','Quebra senhas e outras barreiras da arquitetura.'],['Cloak','Esconde as suas ações na arquitetura antes de sair.'],['Control','Controla o que está ligado à arquitetura.'],['Eye-Dee','Descobre o que é um dado encontrado e quanto vale.'],
- ['Pathfinder','Revela o mapa da arquitetura.'],['Scanner','Acha onde ficam os sistemas numa área.'],['Slide','Foge de um Black ICE que o persegue.'],['Virus','Deixa um vírus próprio no núcleo da arquitetura.'],['Zap','Ataque básico contra programas e outros netrunners.']];
+/* netrunning: o cartão vem do módulo src/mod/net, baixado só quando alguém abre a aba Papel de um netrunner.
+   Depois do primeiro carregamento o módulo fica guardado e o cartão já sai pronto, sem piscar. */
+let cpNetModulo=null;
+function cpNetCaixa(f){
+ if(cpNetModulo)return`<div id="cpnet">${cpNetModulo.netHTML(f)}</div>`;
+ setTimeout(cpNetPinta,0);
+ return`<div id="cpnet" data-id="${esc(f.id)}"><p class="mute">Carregando a NET…</p></div>`}
+function cpNetPinta(){
+ if(!$('#cpnet'))return;
+ modulo('net').then(net=>{cpNetModulo=net;const caixa=$('#cpnet'),ficha=caixa&&(fichas[caixa.dataset.id]||F());if(caixa&&ficha)caixa.innerHTML=net.netHTML(ficha)})
+  .catch(()=>{const caixa=$('#cpnet');if(caixa)caixa.innerHTML='<p class="mute">Não deu para carregar a NET. Recarregue a página.</p>'})}
 /* faixas de nível com o que muda (resumos próprios do livro) */
 const CP_FAIXAS={
  rockerboy:[[1,'Toca em pequenos clubes locais. Um fã faz um pequeno favor (DV8); um grupo de até 6 pede autógrafos e vira amigo (DV10); ainda não há grandes grupos.'],[3,'Clubes conhecidos. Um fã faz um grande favor (DV8); um grupo anda com você e dá bebidas e favores (DV10); seguidores locais compram suas músicas (DV12).'],
@@ -57,7 +66,7 @@ function cpPapelHTML(f,c){const x=f.cp,P=CPR.PAPEIS[x.papel],rk=x.hab;if(!P)retu
   <div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpRolaX','🎲 Cirurgia ('+(c.at.tec+cir)+')','data-n="Cirurgia" data-v="'+cir+'"','btn sm')}${cpBtn('cpRolaX','🎲 Tecnologia Médica ('+(c.at.tec+tm)+')','data-n="Tecnologia Médica" data-v="'+tm+'"','btn sm')}</div></div>
   <div class="card cpbox"><h3>Fármacos (${m.drogas.length} de ${m.farm})</h3><p class="mute" style="margin:0;font-size:13px">Sintetiza com Tecnologia Médica contra DV13. Aplicar uma dose custa uma Ação.</p>${CP_DROGAS.map(([k,n,tx])=>{const on=m.drogas.includes(k);return`<label class="cpchk cpdrog"><input type="checkbox" data-a="cpDroga" data-k="${k}"${on?' checked':''}${(!on&&m.drogas.length>=m.farm)||RO?' disabled':''}><span><b>${n}</b> ${tx}</span></label>`}).join('')}</div>
   ${m.crio?`<div class="card cpbox"><h3>Criossistemas</h3><ul class="cprevl">${CP_CRIO.slice(0,m.crio).map((t,i)=>`<li><span>${t}</span><b>${i+1}</b></li>`).join('')}</ul></div>`:''}`}
- if(x.papel==='netrunner')corpo=`<div class="card cpbox"><h3>Habilidades de Interface</h3><p class="mute" style="margin:0;font-size:13px">Cada uma rola Interface ${rk} + 1d10.</p><div class="cpnet">${CP_NETHAB.map(([n,tx])=>`<button class="card cpnetb" data-a="cpRolaX" data-n="${n}" data-v="${rk}" data-semat="1"><b>${n}</b><span class="mute">${tx}</span></button>`).join('')}</div></div>`;
+ if(x.papel==='netrunner')corpo=cpNetCaixa(f);
  if(cpTemKit(f)&&(x.papel==='netrunner'||x.cyber.some(y=>/neuroport/i.test(y.n))))corpo+=cpQhHTML(f);
  if(x.papel==='policial')corpo=`<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Role 1d10: ${rk} ou menos, o reforço vem.</p>${cpBtn('cpReforco','🎲 Chamar reforço','','btn pri')}</div>`;
  return`<div class="cols cpcbt"><div class="grid"><div class="card cpbox cppapel"><span class="mute">Habilidade do Papel · ${esc(P.n)}</span><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="cpph">${esc(P.hab)} <b>${rk}</b></h3><span class="row" style="gap:6px">${cpBtn('cpRola','🎲 Rolar','data-k="@hab"','btn sm pri')}<button class="btn sm ghost" data-a="cpPM" data-k="@hab" title="Subir para ${rk+1} por ${cpCustoHab(rk+1)} PM"${x.pm<cpCustoHab(rk+1)||rk>=10||RO?' disabled':''}>↑ ${cpCustoHab(rk+1)} PM</button></span></div>

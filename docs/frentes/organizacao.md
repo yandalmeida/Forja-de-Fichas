@@ -47,3 +47,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | data | versão | total | legibilidade | módulos | avisos | testes |
 |---|---|---|---|---|---|---|
 | 21/12/2026 | 2026.12.23-m | 14,9% | 20,5% | 5,3% | 0/61 | 20/60 |
+| 21/12/2026 | netrunning (Cyberpunk) | 15,4% | 21,1% | 6,0% | 0/61 | 20/60 |

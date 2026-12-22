@@ -2,7 +2,7 @@
    Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js).
    f.cp: {at:{int..emp}, papel, hab, per:{chave:nível}, perE:[{k,d,nv}] (idioma, especialista local e afins),
           armas:[{n,k,dano,mun,cap,cdt,per,nt}], armad:{cabeca:{k,n,pb,pbAt},corpo:{...}}, cyber:[{n,parte,hum,custo,nt}],
-          crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRAN), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
+          crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRAN), deck:{q,progs:[{k,rez,on}],hw:[k]} (cyberdeck, mod/net), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
           med:{cir,farm,crio,drogas:[]} (Medtech), papelNt, fontes:['core','cemk'?], lista:[{n,t,nt}] (equipe, veículos, contatos…), pmLog:[{d,v,m}], apar:{apelido,jogador,idade,altura,peso,olhos,cabelo,pele,desc}, equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
 const CP_AT=['int','ref','des','tec','cool','fvo','sor','mov','tco','emp'];
 const CP_MULTI=new Set(['idioma','esp_local','ciencia','artes_marciais','instrumento']);
@@ -27,6 +27,10 @@ function cpNorm(f){seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp
  c.lista=cpA(c.lista).slice(0,60).map(y=>({n:cpS(y.n),t:cpS(y.t),nt:cpS(y.nt)}));c.pmLog=cpA(c.pmLog).slice(-200).map(y=>({d:cpS(y.d),v:cpN(y.v,-99999,99999),m:cpS(y.m)}));
  c.apar=cpO(c.apar);CP_APAR.forEach(([k])=>c.apar[k]=cpS(c.apar[k]));c.apar.desc=c.apar.desc==null?'':String(c.apar.desc).slice(0,4000);
  c.crit=cpA(c.crit).map(x=>({n:cpS(x.n),tx:cpS(x.tx)}));
+ /* cyberdeck: qualidade (espaços), programas pela chave de CPR.PROGS (REZ atual, ativo) e hardware pela chave de CPR.HW */
+ c.deck=cpO(c.deck);c.deck.q=['ruim','padrao','exc'].includes(c.deck.q)?c.deck.q:'';
+ c.deck.progs=cpA(c.deck.progs).slice(0,20).map(p=>({k:cpS(p.k),rez:cpN(p.rez,0,99),on:!!p.on}));
+ c.deck.hw=(Array.isArray(c.deck.hw)?c.deck.hw:[]).filter(k=>typeof k==='string').slice(0,12);
  c.gran=cpO(c.gran);for(const k of Object.keys(c.gran)){if(!/^[a-z]{2,6}$/.test(k))delete c.gran[k];else c.gran[k]=cpN(c.gran[k],0,99)}
  ['vicios','vida','casa'].forEach(k=>c[k]=cpS(c[k]));['notas','equip'].forEach(k=>c[k]=c[k]==null?'':String(c[k]).slice(0,4000));c.eb=cpN(c.eb,-9999999,99999999);c.rep=cpN(c.rep,0,10);c.pm=cpN(c.pm,0,99999);
  c.humOutro=cpN(c.humOutro,-999,999);c.sorUsada=cpN(c.sorUsada,0,20);c.morteN=cpN(c.morteN,0,30);c.morto=!!c.morto;c.morteVez=String(c.morteVez||'').slice(0,80);c.fluxo=cpO(c.fluxo);for(const k in c.fluxo)c.fluxo[k]=cpS(c.fluxo[k]);
