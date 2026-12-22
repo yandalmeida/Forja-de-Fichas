@@ -46,6 +46,8 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - **Gerados (no `.gitignore`, não edite):** `index.html`, `novidades.json` e `versao.json` da raiz, feitos por
   `node ferramentas/montar.js` (os testes de navegador abrem esse `index.html`; o `testes/grupo.sh` já monta). `publico/` é
   feito por `construir.js` (Vercel): monta `src/`, um arquivo com hash por pasta do app em `publico/d/`, a CSP e os JSON.
+  A Vercel só publica o `main` (`git.deploymentEnabled` no `vercel.json`): branches não ganham prévia, porque o plano gratuito
+  aceita só 100 publicações por dia e as prévias das duas contas esgotavam a cota.
 - `ferramentas/`: `montar.js` (src → index.html), `versao.js` (versão nova), `medir.py` (peso e tempo de abertura num celular
   com 4G lento), `dividir.js` (leva um branch antigo, de `index.html` único, para `src/`), `icones.py`, `cpr/` (geradores do Cyberpunk).
 - `package.json`: só atalhos (`npm run montar|construir|sintaxe|testar`); o site não tem dependências.
