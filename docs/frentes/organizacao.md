@@ -1,6 +1,16 @@
 # Frente: Organização do código
 
-Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
+Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
+
+- **Modernização em lote (22/12, conta 1, branch `claude/modernizar`)**: de 22,6% para 60,0%.
+  - Formatação automática com Prettier (`.prettierrc.json`: largura 160, aspas simples, sem mexer no conteúdo dos textos com crase) em todo
+    o `src/app/` menos `90-cyberpunk/` (`.prettierignore`). O commit de formatação está em `.git-blame-ignore-revs`.
+  - 51 avisos antigos do verificador corrigidos (variáveis sem uso, valores iniciais que ninguém lia, `[, k]` virou `[undefined, k]`,
+    duas funções antigas sem uso apagadas: `novoGrupoInvOld`, `ambBarHTML`). Sobram 5, todos no `90-cyberpunk/`.
+  - +15 contas de D&D em `testes/calculos.py` (armaduras, escudo, sem proficiência, PV, iniciativa, espaços de mais classes, pacto).
+  - Custo: o código do aplicativo ficou ~9% maior depois de comprimido (indentação); a construção não minifica. Se pesar, o próximo passo
+    é tirar o espaço do começo das linhas no `construir.js` (cuidado com textos entre crases).
+  - Próximo: módulos (Tomo como `src/mod/tomo/`), e nomes curtos virando nomes que se entendem, aos poucos.
 
 - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
 ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
@@ -59,3 +69,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | ficha de Cyberpunk com barra lateral e armas de veículo | 20,7% | 24,5% | 7,4% | 1/61 | 38/60 |
 | 22/12/2026 | 2026.12.23-z (SW5e E3) | 22,0% | 24,7% | 7,4% | 4/61 | 41/60 |
 | 22/12/2026 | Cyberware, Equipamento e Fluxovida de Cyberpunk | 22,6% | 25,4% | 7,3% | 5/61 | 41/60 |
+| 22/12/2026 | Modernização em lote: Prettier, 51 avisos, +15 contas | 60,0% | 70,6% | 6,2% | 56/61 | 56/60 |

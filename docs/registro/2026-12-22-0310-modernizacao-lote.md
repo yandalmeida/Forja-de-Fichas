@@ -1,0 +1,1 @@
+- Modernização em lote (conta 1): Prettier em src/app fora do Cyberpunk, 51 avisos antigos corrigidos, +15 contas de D&D nos testes. 22,6% → 60,0%.

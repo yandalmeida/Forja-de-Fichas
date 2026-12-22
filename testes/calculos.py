@@ -75,6 +75,36 @@ with sync_playwright() as p:
     c=C({'classes':[cl('paladino',5),cl('feiticeiro',3)],'sis':'2014'})
     ok('paladino 5 / feiticeiro 3 em 2014 (nível 5): 4/3/2',c['slots'][:3]==[4,3,2] and len([x for x in c['slots'] if x])==3,c['slots'])
 
+    # mais contas de D&D (protegem a ficha antes de reescrever os cálculos)
+    d16={'for':16,'des':16,'con':14,'int':10,'sab':12,'car':8}
+    arm=lambda k:{'defesa':[{'id':'a','t':'armadura','k':k,'n':k,'bonus':0}],'defArm':'a'}
+    c=C({'classes':[cl('guerreiro',1)],'attr':d16,**arm('couro')})
+    ok('CA couro (leve 11) + DES +3 = 14',c['ca']==14,c['ca'])
+    c=C({'classes':[cl('guerreiro',1)],'attr':d16,**arm('meia')})
+    ok('CA meia-armadura (média 15) + DES limitada a +2 = 17',c['ca']==17,c['ca'])
+    c=C({'classes':[cl('guerreiro',1)],'attr':d16,**arm('placas')})
+    ok('CA placas (pesada 18) ignora a DES',c['ca']==18,c['ca'])
+    esc={'defesa':[{'id':'a','t':'armadura','k':'couro','n':'Couro','bonus':0},{'id':'e','t':'escudo','n':'Escudo','base':2,'bonus':0}],'defArm':'a','defEsc':'e'}
+    c=C({'classes':[cl('guerreiro',1)],'attr':d16,**esc})
+    ok('CA couro + escudo = 16',c['ca']==16,c['ca'])
+    c=C({'classes':[cl('guerreiro',1)],'attr':d16})
+    ok('salvaguarda sem proficiência = modificador (DES +3)',c['sv']['des']==3,c['sv'])
+    ok('perícia sem proficiência = modificador (Atletismo +3)',c['sk']['atle']==3,c['sk'].get('atle'))
+    ok('Percepção passiva sem proficiência = 10 + SAB (11)',c['pas']==11,c['pas'])
+    ok('PV guerreiro 1 com CON 14 = 12',c['pv']==12,c['pv'])
+    c=C({'classes':[cl('guerreiro',1)],'attr':{'for':10,'des':8,'con':10,'int':10,'sab':10,'car':10}})
+    ok('iniciativa com DES 8 = -1',c['ini']==-1,c['ini'])
+    c=C({'classes':[cl('barbaro',5)],'attr':{'for':10,'des':10,'con':14,'int':10,'sab':10,'car':10}})
+    ok('PV bárbaro 5 com CON 14 = 14 + 4 × 9 = 50',c['pv']==50,c['pv'])
+    c=C({'classes':[cl('guerreiro',3),cl('mago',2)]})
+    ok('multiclasse guerreiro 3 / mago 2: proficiência pelo nível total (+3)',c['pb']==3,c['pb'])
+    for classe,n,esp in [('clerigo',1,[2]),('bardo',3,[4,2]),('druida',9,[4,3,3,3,1]),('feiticeiro',1,[2])]:
+        c=C({'classes':[cl(classe,n)]}); ok(f'{classe} {n}: espaços {"/".join(map(str,esp))}',c['slots'][:len(esp)]==esp and not any(c['slots'][len(esp):]),c['slots'])
+    c=C({'classes':[cl('patrulheiro',1)],'sis':'2014'})
+    ok('patrulheiro 1 em 2014: ainda sem espaços',not any(c['slots'] or []),c['slots'])
+    c=C({'classes':[cl('bruxo',11)]});ok('bruxo 11: 3 espaços de pacto de 5º nível',c['pact']=={'q':3,'lv':5},c['pact'])
+    c=C({'classes':[cl('bruxo',1)]});ok('bruxo 1: 1 espaço de pacto de 1º nível',c['pact']=={'q':1,'lv':1},c['pact'])
+
     # SW5e: motor do D&D (regras de 2014) com o conteúdo do SW5e
     sw=lambda o:{'mundo':'sw5e','sis':'2014','packs':['sw5e'],'especie':'human',**o}
     c=C(sw({'classes':[cl('sw_guardiao',5)],'attr':{'for':10,'des':10,'con':14,'int':10,'sab':10,'car':10}}))

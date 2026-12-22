@@ -160,7 +160,10 @@ O código antigo é denso (linhas longas, nomes curtos, tudo num espaço global)
 cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Roteiro e estado em `docs/frentes/organizacao.md`.
 - **Código novo** (e cada função antiga que for reescrita): nomes que se entendem sem contexto (`pontosDeForca`, não `pF`),
   uma ideia por linha, funções curtas que se leem de cima para baixo, comentário em português dizendo o porquê.
-  Linhas até ~160 caracteres. Não reformate o que não precisa mudar (estraga o histórico e dá conflito com a outra conta).
+  Linhas até ~160 caracteres.
+- **Formatação automática:** `src/app/` (menos `90-cyberpunk/`) está no formato do Prettier (`.prettierrc.json`, `.prettierignore`).
+  Ao mexer num arquivo, rode `npx prettier --write <arquivo>` (precisa de `npm i --no-save prettier@3`). Não reformate pastas inteiras
+  de novo sem combinar com a outra conta: dá conflito com o trabalho dela. Commit só de formatação vai para `.git-blame-ignore-revs`.
 - **Testes pequenos primeiro:** antes de reescrever uma conta da ficha, ponha o caso em `testes/calculos.py`; depois da
   reescrita o resultado tem de ser o mesmo.
 - **Verificador:** `node testes/lint.js` não deixa entrar aviso novo (nome não definido, variável esquecida...).
