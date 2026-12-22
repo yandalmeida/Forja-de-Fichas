@@ -81,7 +81,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
   `cpTomo`; a lista, o "continuar com", a mesa (`sesFichas`, `ftokMeus`) e o menu da ficha filtram por sistema.
   Qualquer código novo do D&D que percorra `fichas` precisa filtrar `!ehCpr(f)` (ou usar `fichasDoModo`).
 - Catálogo: `src/catalogos/cpr.js` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
-  o script; ele reescreve o arquivo). `src/catalogos/cpr_inimigos.js` vem de `ferramentas/cpr/inimigos.py`. O código do modo fica em `src/app/90-cyberpunk/` e, aos poucos, em módulos (`src/mod/net`, `src/mod/cpr-mercado`, `src/mod/cpr-abas`, `src/mod/cpr-datapool`: a consulta, chamada Data Pool). `ferramentas/cpr/modelos.json` tem os modelos de atributos lidos do livro.
+  o script; ele reescreve o arquivo). `src/catalogos/cpr_inimigos.js` vem de `ferramentas/cpr/inimigos.py`. O código do modo fica em `src/app/90-cyberpunk/` e, aos poucos, em módulos (`src/mod/net`, `src/mod/cpr-mercado`, `src/mod/cpr-abas`, `src/mod/cpr-datapool`: a consulta, chamada Data Pool; `src/mod/cpr-oficina`; `src/mod/cpr-importar`: PDF). `ferramentas/cpr/modelos.json` tem os modelos de atributos lidos do livro.
 - Testes: `testes/cyberpunk.py` (modo, convivência com o D&D, tema, catálogo, ficha, criação, Tomo, Oficina) e
   `testes/cyberpunk_pdf.py` (importar PDF e JSON).
 - Fontes: https://cyberpunkred.wikidot.com (perícias, papéis, armas, armaduras), livro básico traduzido no Drive (pasta
