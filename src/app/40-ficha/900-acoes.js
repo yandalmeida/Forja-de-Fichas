@@ -218,6 +218,7 @@ Object.assign(act, {
             gasta: X.gasta,
             off: X.off
           },
+          ...(baseArma(x) === 'Rede' ? redeExtra(f, c) : {}),
           ...penX(c, k.a)
         });
       },

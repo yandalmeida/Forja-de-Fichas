@@ -131,7 +131,8 @@ const WP = [
   ['Lança de montaria', '1d10', 'perfurante', ''],
   ['Zarabatana', '1', 'perfurante', 'r'],
   ['Mosquete', '1d12', 'perfurante', 'r'],
-  ['Pistola', '1d10', 'perfurante', 'r']
+  ['Pistola', '1d10', 'perfurante', 'r'],
+  ['Rede', '0', '', 'r'] // sem dano: prende o alvo (redeExtra, 40-ficha/170-itens)
 ];
 /* propriedades de cada arma básica, para usar como modelo */
 /* dado diferente nas regras de 2014 */
@@ -171,7 +172,8 @@ const WPP = {
   Pique: 'pesada alcance duas',
   Zarabatana: 'municao recarga',
   Mosquete: 'municao recarga duas',
-  Pistola: 'municao recarga'
+  Pistola: 'municao recarga',
+  Rede: 'arremesso'
 };
 const wpProps = n =>
   String(WPP[n] || '')

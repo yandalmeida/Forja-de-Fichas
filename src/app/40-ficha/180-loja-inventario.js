@@ -39,7 +39,8 @@ const PRECO_ARMAS = {
   'Lança de montaria': 10,
   Zarabatana: 10,
   Mosquete: 500,
-  Pistola: 250
+  Pistola: 250,
+  Rede: 1
 };
 const PRECO_ARMADURAS = {
   acolchoada: 5,
@@ -129,6 +130,7 @@ const CATEGORIAS_DA_LOJA = [
   ['armas', '⚔ Armas'],
   ['armad', '🛡 Armaduras e escudos'],
   ['equip', '🎒 Equipamento'],
+  ['montarias', '👣 Montarias e veículos'],
   ['pocoes', '⚗ Poções'],
   ['magicos', '✨ Itens mágicos'],
   ['alquimia', '⚗ Alquimia'],
@@ -147,6 +149,7 @@ const precoTexto = v => {
   );
 };
 function categoriaNaLoja(d, k) {
+  if (d.cat === 'Equipamento' && ['montaria', 'arreio', 'veiculo'].includes(d.grupo)) return 'montarias';
   if (d.cat === 'Equipamento') return /^p_/.test(k) ? 'pocoes' : 'equip';
   if (d.cat === 'Poção' || (d.cat === 'Mágico' && d.uso)) return 'pocoes';
   if (d.cat === 'Mágico') return 'magicos';
@@ -166,6 +169,7 @@ function itensDaLoja() {
       cat: 'armas',
       ic: '⚔',
       pr: PRECO_ARMAS[x[0]] ?? 1,
+      en: nomeEmIngles('arma', x[0]),
       kg: WPKG[x[0]] || 0,
       r:
         x[1] +
@@ -190,6 +194,7 @@ function itensDaLoja() {
         cat: 'armad',
         ic: '🛡',
         pr: PRECO_ARMADURAS[k] ?? 10,
+        en: nomeEmIngles('armadura', k),
         kg: ARMKG[k] || 0,
         r:
           'CA ' +
@@ -199,7 +204,7 @@ function itensDaLoja() {
           ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
       })
     );
-  L.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA' });
+  L.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA', en: nomeEmIngles('armadura', 'escudo') });
   Object.entries(TL.I).forEach(([k, d]) => {
     if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
     const cat = categoriaNaLoja(d, k),
@@ -212,6 +217,7 @@ function itensDaLoja() {
           : '',
       meia = d.uso || (d.cargas && !d.fx);
     let pr = PRECO_EQUIPAMENTO[k];
+    if (pr == null && d.preco != null) pr = +d.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
     if (pr == null) pr = rar ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
     const base = ARM_I.test(k) ? 'a' : d.arma !== undefined ? 'w' : ESC_I.test(k) ? '' : '';
     L.push({
@@ -236,10 +242,19 @@ function itensDaLoja() {
       pr,
       kg: +d.kg || 0,
       r: d.r || '',
+      en: nomeEmIngles('item', k),
       base
     });
   });
   return (LOJA.lista = L);
+}
+/* nome em inglês (SRD) para a busca da loja, como nas magias: catálogo equipamento.js */
+function nomeEmIngles(tipo, chave) {
+  const E = window.EQUIP_SRD;
+  if (!E) return '';
+  if (tipo === 'arma') return E.armas[chave] || '';
+  if (tipo === 'armadura') return E.armaduras[chave] || '';
+  return E.en[chave] || '';
 }
 function itensFiltradosDaLoja() {
   const q = semAc(LOJA.q.toLowerCase().trim());
@@ -247,7 +262,7 @@ function itensFiltradosDaLoja() {
     x =>
       (LOJA.cat === 'tudo' || x.cat === LOJA.cat || (LOJA.cat === 'armad' && x.kind === 'i' && x.base === 'a')) &&
       (!LOJA.rar || x.rar === LOJA.rar) &&
-      (!q || semAc((x.n + ' ' + x.r).toLowerCase()).includes(q))
+      (!q || semAc((x.n + ' ' + x.r + ' ' + (x.en || '')).toLowerCase()).includes(q))
   );
 }
 function moedasDaFicha(f) {
@@ -286,7 +301,7 @@ function totalDaCesta() {
 function cartaoDaLojaHTML(x) {
   return (
     `<div class="lj-it" data-rar="${esc(x.rar || '')}"><div class="lj-ic" aria-hidden="true">${x.ic}</div>` +
-    `<div><b>${esc(x.n)}</b>${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}${x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : ''}${x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : ''}</div>` +
+    `<div><b>${esc(x.n)}</b>${x.en ? ` <i class="mute" style="font-size:12.5px">${esc(x.en.split(' / ')[0])}</i>` : ''}${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}${x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : ''}${x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : ''}</div>` +
     (`</div><div class="lj-pe"><b>${x.pr ? precoTexto(x.pr) : '—'}</b><button class="btn sm pri" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr` +
       ` ${esc(x.n)} na cesta">+ Cesta</button>`) +
     `</div></div>`
@@ -362,7 +377,7 @@ function lojaHTML(f) {
       .join('')}</div>` +
     `<button class="x" data-a="fechamodal" aria-label="Fechar a loja">✕</button></div>
  <div class="lj-filt">` +
-    (`<input id="lj-q" type="search" placeholder="${ehSw(f) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item (ex.: espada, corda, poção, anel)'}"` +
+    (`<input id="lj-q" type="search" placeholder="${ehSw(f) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item, em português ou inglês (ex.: espada, rope, poção, net)'}"` +
       ` value="${esc(LOJA.q)}" autocomplete="off" aria-label="Pesquisar na loja">`) +
     (`<div class="lj-cats chips" role="group" aria-label="Categorias">${CATEGORIAS_DA_LOJA.filter(
       ([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(f)) || itensDaLoja().some(x => x.cat === k)

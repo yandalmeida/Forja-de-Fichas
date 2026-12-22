@@ -23,7 +23,8 @@ const ALC_D = {
     Zarabatana: [7.5, 30],
     Mosquete: [12, 36],
     Pistola: [9, 27],
-    Dardo: [6, 18]
+    Dardo: [6, 18],
+    Rede: [1.5, 4.5]
   },
   ALC_A = { Adaga: [6, 18], Azagaia: [9, 36], Machadinha: [6, 18], Lança: [6, 18], 'Martelo leve': [6, 18], Tridente: [6, 18] };
 const alcArma = w => {

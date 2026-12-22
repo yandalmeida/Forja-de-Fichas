@@ -1,0 +1,1363 @@
+{
+ "itens": [
+  {
+   "k": "acido",
+   "en": "Acid",
+   "en2": [
+    "Acid (vial)"
+   ],
+   "n": "Frasco de ácido",
+   "grupo": "aventura",
+   "preco": 25.0,
+   "kg": 0.5,
+   "r": "Troca um ataque por arremessar o frasco a até 6 m: o alvo faz salvaguarda de DES (CD 8 + DES + proficiência) ou sofre 2d6 de dano de ácido.",
+   "existe": "acido"
+  },
+  {
+   "k": "fogoalq",
+   "en": "Alchemist's Fire",
+   "en2": [
+    "Alchemist's fire (flask)"
+   ],
+   "n": "Fogo de alquimista",
+   "grupo": "aventura",
+   "preco": 25.0,
+   "kg": 0.5,
+   "r": "Troca um ataque por arremessar a até 6 m: salvaguarda de DES (CD 8 + DES + proficiência) ou 1d4 de dano de fogo e o alvo fica em chamas.",
+   "existe": "fogoalq"
+  },
+  {
+   "k": "simbolo",
+   "en": "Amulet",
+   "en2": [
+    "Holy Symbol"
+   ],
+   "n": "Símbolo sagrado",
+   "grupo": "foco",
+   "preco": 5.0,
+   "kg": 0.5,
+   "r": "Símbolo sagrado em forma de amuleto, usado no corpo; clérigos e paladinos o usam como foco de conjuração.",
+   "existe": "simbolo"
+  },
+  {
+   "k": "antitoxina",
+   "en": "Antitoxin",
+   "en2": [
+    "Antitoxin (vial)"
+   ],
+   "n": "Antitoxina",
+   "grupo": "aventura",
+   "preco": 50.0,
+   "kg": 0.5,
+   "r": "Beber é Ação Bônus: vantagem em salvaguardas para evitar ou encerrar a condição envenenado por 1 hora.",
+   "existe": "antitoxina"
+  },
+  {
+   "k": "flechas",
+   "en": "Arrows",
+   "en2": [
+    "Arrow"
+   ],
+   "n": "Flechas (20)",
+   "grupo": "municao",
+   "preco": 1.0,
+   "kg": 0.5,
+   "r": "",
+   "existe": "flechas"
+  },
+  {
+   "k": "mochila",
+   "en": "Backpack",
+   "en2": [],
+   "n": "Mochila",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 2.2,
+   "r": "Carrega até 15 kg; também serve de alforje.",
+   "existe": "mochila"
+  },
+  {
+   "k": "esferas",
+   "en": "Ball bearings",
+   "en2": [
+    "Ball bearings (bag of 1,000)"
+   ],
+   "n": "Esferas de metal (bolsa)",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.9,
+   "r": "Espalhadas num quadrado de 3 m a até 3 m de você: quem entra faz salvaguarda de DES CD 10 ou fica caído. Recolher leva 10 minutos.",
+   "existe": "esferas"
+  },
+  {
+   "k": "srd_barril",
+   "en": "Barrel",
+   "en2": [],
+   "n": "Barril",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 31.5,
+   "r": "Guarda cerca de 150 litros de líquido ou mais de 100 litros de carga seca.",
+   "existe": ""
+  },
+  {
+   "k": "srd_cesto",
+   "en": "Basket",
+   "en2": [],
+   "n": "Cesto",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 0.9,
+   "r": "Carrega até 18 kg.",
+   "existe": ""
+  },
+  {
+   "k": "saco",
+   "en": "Bedroll",
+   "en2": [],
+   "n": "Saco de dormir",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 11.2,
+   "r": "Dentro dele você passa automaticamente nas salvaguardas contra frio extremo.",
+   "existe": "saco"
+  },
+  {
+   "k": "srd_sino",
+   "en": "Bell",
+   "en2": [],
+   "n": "Sino",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.5,
+   "r": "Tocado com a ação Usar, é ouvido a até 18 m.",
+   "existe": ""
+  },
+  {
+   "k": "cobertor",
+   "en": "Blanket",
+   "en2": [],
+   "n": "Cobertor",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 1.4,
+   "r": "Enrolado nele, você tem vantagem em salvaguardas contra frio extremo.",
+   "existe": "cobertor"
+  },
+  {
+   "k": "srd_roldana",
+   "en": "Block and tackle",
+   "en2": [],
+   "n": "Roldana com polia",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 2.2,
+   "r": "Permite içar até quatro vezes o peso que você levantaria normalmente.",
+   "existe": ""
+  },
+  {
+   "k": "livro",
+   "en": "Book",
+   "en2": [],
+   "n": "Livro",
+   "grupo": "aventura",
+   "preco": 25.0,
+   "kg": 2.2,
+   "r": "Um livro de não ficção preciso dá +5 nos testes de INT (Arcanismo, História, Natureza ou Religião) sobre o assunto dele.",
+   "existe": "livro"
+  },
+  {
+   "k": "virotes",
+   "en": "Bolts",
+   "en2": [
+    "Crossbow bolt"
+   ],
+   "n": "Virotes (20)",
+   "grupo": "municao",
+   "preco": 1.0,
+   "kg": 0.7,
+   "r": "",
+   "existe": "virotes"
+  },
+  {
+   "k": "srd_garrafa",
+   "en": "Bottle, Glass",
+   "en2": [],
+   "n": "Garrafa de vidro",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 0.9,
+   "r": "Guarda cerca de 0,7 litro.",
+   "existe": ""
+  },
+  {
+   "k": "srd_balde",
+   "en": "Bucket",
+   "en2": [],
+   "n": "Balde",
+   "grupo": "aventura",
+   "preco": 0.05,
+   "kg": 0.9,
+   "r": "Guarda cerca de 14 litros.",
+   "existe": ""
+  },
+  {
+   "k": "balasfogo",
+   "en": "Bullets, Firearm",
+   "en2": [],
+   "n": "Balas de arma de fogo (10)",
+   "grupo": "municao",
+   "preco": 3.0,
+   "kg": 0.9,
+   "r": "",
+   "existe": "balasfogo"
+  },
+  {
+   "k": "balas",
+   "en": "Bullets, Sling",
+   "en2": [
+    "Sling bullet"
+   ],
+   "n": "Balas de funda (20)",
+   "grupo": "municao",
+   "preco": 0.04,
+   "kg": 0.7,
+   "r": "",
+   "existe": "balas"
+  },
+  {
+   "k": "srd_pac_assaltante",
+   "en": "Burglar's Pack",
+   "en2": [],
+   "n": "Pacote de Assaltante",
+   "grupo": "pacote",
+   "preco": 16.0,
+   "kg": 9.0,
+   "r": "Mochila, esferas de metal, sino, 10 velas, pé de cabra, lanterna coberta, 7 frascos de óleo, 5 dias de rações, corda, pederneira e odre.",
+   "existe": ""
+  },
+  {
+   "k": "estrepes",
+   "en": "Caltrops",
+   "en2": [],
+   "n": "Estrepes (bolsa)",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 0.9,
+   "r": "Espalhados num quadrado de 1,5 m ao seu lado: quem entra faz salvaguarda de DES CD 15 ou sofre 1 de dano perfurante e fica com deslocamento 0 até o próximo turno.",
+   "existe": "estrepes"
+  },
+  {
+   "k": "vela",
+   "en": "Candle",
+   "en2": [],
+   "n": "Vela",
+   "grupo": "aventura",
+   "preco": 0.01,
+   "kg": 0.0,
+   "r": "Acesa, dá luz plena num raio de 1,5 m e penumbra por mais 1,5 m durante 1 hora.",
+   "existe": "vela"
+  },
+  {
+   "k": "srd_estojo_virotes",
+   "en": "Case, Crossbow Bolt",
+   "en2": [],
+   "n": "Estojo de virotes",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.5,
+   "r": "Guarda até 20 virotes.",
+   "existe": ""
+  },
+  {
+   "k": "srd_estojo_mapas",
+   "en": "Case, Map or Scroll",
+   "en2": [],
+   "n": "Estojo de mapas ou pergaminhos",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.5,
+   "r": "Guarda até 10 folhas de papel ou 5 de pergaminho.",
+   "existe": ""
+  },
+  {
+   "k": "corrente",
+   "en": "Chain",
+   "en2": [
+    "Chain (10 feet)"
+   ],
+   "n": "Corrente (3 m)",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 2.7,
+   "r": "Prende uma criatura agarrada, incapacitada ou contida com teste de FOR (Atletismo) CD 13; de pernas presas, fica contida. Escapar: DES (Acrobacia) CD 18; arrebentar: FOR (Atletismo) CD 20.",
+   "existe": "corrente"
+  },
+  {
+   "k": "srd_bau",
+   "en": "Chest",
+   "en2": [],
+   "n": "Baú",
+   "grupo": "aventura",
+   "preco": 50.0,
+   "kg": 9.0,
+   "r": "Guarda cerca de 340 litros de coisas.",
+   "existe": ""
+  },
+  {
+   "k": "escalada",
+   "en": "Climber's Kit",
+   "en2": [],
+   "n": "Kit de escalada",
+   "grupo": "aventura",
+   "preco": 25.0,
+   "kg": 3.6,
+   "r": "Com a ação Usar você se ancora: não cai mais de 7,5 m do ponto de apoio nem se afasta mais que isso sem soltar a âncora (Ação Bônus).",
+   "existe": "escalada"
+  },
+  {
+   "k": "srd_roupas_finas",
+   "en": "Clothes, Fine",
+   "en2": [],
+   "n": "Roupas finas",
+   "grupo": "roupa",
+   "preco": 15.0,
+   "kg": 1.4,
+   "r": "Tecidos caros e acabamento caprichado; alguns eventos e lugares só recebem quem as veste.",
+   "existe": ""
+  },
+  {
+   "k": "srd_roupas_viajante",
+   "en": "Clothes, Traveler's",
+   "en2": [],
+   "n": "Roupas de viajante",
+   "grupo": "roupa",
+   "preco": 5.0,
+   "kg": 1.8,
+   "r": "Roupas resistentes, feitas para viajar em qualquer clima.",
+   "existe": ""
+  },
+  {
+   "k": "componentes",
+   "en": "Component Pouch",
+   "en2": [],
+   "n": "Bolsa de componentes",
+   "grupo": "foco",
+   "preco": 2.0,
+   "kg": 0.5,
+   "r": "Bolsa à prova d'água com compartimentos para todos os componentes materiais sem custo das suas magias.",
+   "existe": "componentes"
+  },
+  {
+   "k": "srd_fantasia",
+   "en": "Costume",
+   "en2": [
+    "Clothes, costume"
+   ],
+   "n": "Fantasia",
+   "grupo": "roupa",
+   "preco": 5.0,
+   "kg": 1.8,
+   "r": "Vestido com ela, você tem vantagem nos testes para se passar pela pessoa ou tipo de pessoa que ela representa.",
+   "existe": ""
+  },
+  {
+   "k": "pecabra",
+   "en": "Crowbar",
+   "en2": [],
+   "n": "Pé de cabra",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 2.2,
+   "r": "Dá vantagem em testes de FOR em que a alavanca ajude.",
+   "existe": "pecabra"
+  },
+  {
+   "k": "srd_foco_cristal",
+   "en": "Crystal",
+   "en2": [],
+   "n": "Foco arcano (cristal)",
+   "grupo": "foco",
+   "preco": 10.0,
+   "kg": 0.5,
+   "r": "Feiticeiros, bruxos e magos o usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "srd_pac_diplomata",
+   "en": "Diplomat's Pack",
+   "en2": [],
+   "n": "Pacote de Diplomata",
+   "grupo": "pacote",
+   "preco": 39.0,
+   "kg": 9.0,
+   "r": "Baú, roupas finas, tinta, 5 penas, lamparina, 2 estojos de mapas, 4 frascos de óleo, 5 folhas de papel, 5 de pergaminho, perfume e pederneira.",
+   "existe": ""
+  },
+  {
+   "k": "disfarce",
+   "en": "Disguise Kit",
+   "en2": [],
+   "n": "Kit de disfarce",
+   "grupo": "ferramenta",
+   "preco": 25.0,
+   "kg": 1.4,
+   "r": "Maquiagem, tintas para cabelo e acessórios para mudar a aparência; usa CAR.",
+   "existe": "disfarce"
+  },
+  {
+   "k": "pac_masmorra",
+   "en": "Dungeoneer's Pack",
+   "en2": [],
+   "n": "Pacote de Aventureiro de Masmorra",
+   "grupo": "pacote",
+   "preco": 12.0,
+   "kg": 24.8,
+   "r": "Mochila, estrepes, pé de cabra, 2 frascos de óleo, 10 dias de rações, corda, pederneira, 10 tochas e odre.",
+   "existe": "pac_masmorra"
+  },
+  {
+   "k": "srd_emblema",
+   "en": "Emblem",
+   "en2": [],
+   "n": "Símbolo sagrado (emblema)",
+   "grupo": "foco",
+   "preco": 5.0,
+   "kg": 0.0,
+   "r": "Símbolo sagrado pintado ou gravado num escudo ou tecido; clérigos e paladinos o usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "srd_pac_artista",
+   "en": "Entertainer's Pack",
+   "en2": [],
+   "n": "Pacote de Artista",
+   "grupo": "pacote",
+   "preco": 40.0,
+   "kg": 26.3,
+   "r": "Mochila, saco de dormir, sino, lanterna de foco, 3 fantasias, espelho, 8 frascos de óleo, 9 dias de rações, pederneira e odre.",
+   "existe": ""
+  },
+  {
+   "k": "pac_explorador",
+   "en": "Explorer's Pack",
+   "en2": [],
+   "n": "Pacote de Explorador",
+   "grupo": "pacote",
+   "preco": 10.0,
+   "kg": 24.8,
+   "r": "Mochila, saco de dormir, 2 frascos de óleo, 10 dias de rações, corda, pederneira, 10 tochas e odre.",
+   "existe": "pac_explorador"
+  },
+  {
+   "k": "srd_frasco",
+   "en": "Flask",
+   "en2": [
+    "Flask or tankard"
+   ],
+   "n": "Frasco",
+   "grupo": "aventura",
+   "preco": 0.02,
+   "kg": 0.5,
+   "r": "Guarda cerca de meio litro.",
+   "existe": ""
+  },
+  {
+   "k": "arpeu",
+   "en": "Grappling Hook",
+   "en2": [],
+   "n": "Arpéu",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 1.8,
+   "r": "Arremessado a até 15 m, prende numa borda com teste de DES (Acrobacia) CD 13; com uma corda amarrada, dá para escalar.",
+   "existe": "arpeu"
+  },
+  {
+   "k": "kitcura",
+   "en": "Healer's Kit",
+   "en2": [],
+   "n": "Kit de curandeiro (10 usos)",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 1.4,
+   "r": "Dez usos. Com a ação Usar, gasta um para estabilizar uma criatura com 0 PV sem teste de SAB (Medicina).",
+   "existe": "kitcura"
+  },
+  {
+   "k": "aguabenta",
+   "en": "Holy Water",
+   "en2": [
+    "Holy water (flask)"
+   ],
+   "n": "Água benta",
+   "grupo": "aventura",
+   "preco": 25.0,
+   "kg": 0.5,
+   "r": "Troca um ataque por arremessar a até 6 m: salvaguarda de DES (CD 8 + DES + proficiência) ou 2d8 de dano radiante, se o alvo for corruptor ou morto-vivo.",
+   "existe": "aguabenta"
+  },
+  {
+   "k": "srd_armadilha_cacador",
+   "en": "Hunting Trap",
+   "en2": [],
+   "n": "Armadilha de caçador",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 11.2,
+   "r": "Quem pisa faz salvaguarda de DES CD 13 ou sofre 1d4 de dano perfurante e fica preso; soltar-se pede teste de FOR (Atletismo) CD 13.",
+   "existe": ""
+  },
+  {
+   "k": "srd_tinta",
+   "en": "Ink",
+   "en2": [
+    "Ink (1 ounce bottle)"
+   ],
+   "n": "Tinta (vidro)",
+   "grupo": "aventura",
+   "preco": 10.0,
+   "kg": 0.0,
+   "r": "Um vidrinho rende cerca de 500 páginas escritas.",
+   "existe": ""
+  },
+  {
+   "k": "srd_pena",
+   "en": "Ink Pen",
+   "en2": [],
+   "n": "Pena de escrever",
+   "grupo": "aventura",
+   "preco": 0.02,
+   "kg": 0.0,
+   "r": "Com tinta, serve para escrever e desenhar.",
+   "existe": ""
+  },
+  {
+   "k": "srd_jarro",
+   "en": "Jug",
+   "en2": [
+    "Jug or pitcher"
+   ],
+   "n": "Jarro",
+   "grupo": "aventura",
+   "preco": 0.02,
+   "kg": 1.8,
+   "r": "Guarda cerca de 4 litros.",
+   "existe": ""
+  },
+  {
+   "k": "srd_escada",
+   "en": "Ladder",
+   "en2": [
+    "Ladder (10-foot)"
+   ],
+   "n": "Escada (3 m)",
+   "grupo": "aventura",
+   "preco": 0.1,
+   "kg": 11.2,
+   "r": "Subir ou descer por ela conta como escalar.",
+   "existe": ""
+  },
+  {
+   "k": "srd_lamparina",
+   "en": "Lamp",
+   "en2": [],
+   "n": "Lamparina",
+   "grupo": "aventura",
+   "preco": 0.5,
+   "kg": 0.5,
+   "r": "Queima óleo: luz plena num raio de 4,5 m e penumbra por mais 9 m.",
+   "existe": ""
+  },
+  {
+   "k": "srd_lanterna_foco",
+   "en": "Lantern, Bullseye",
+   "en2": [],
+   "n": "Lanterna de foco",
+   "grupo": "aventura",
+   "preco": 10.0,
+   "kg": 0.9,
+   "r": "Queima óleo: luz plena num cone de 18 m e penumbra por mais 18 m.",
+   "existe": ""
+  },
+  {
+   "k": "lanterna",
+   "en": "Lantern, Hooded",
+   "en2": [],
+   "n": "Lanterna coberta",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 0.9,
+   "r": "Queima óleo: luz plena num raio de 9 m e penumbra por mais 9 m. Com Ação Bônus, baixa a cobertura e fica só penumbra de 1,5 m.",
+   "existe": "lanterna"
+  },
+  {
+   "k": "srd_cadeado",
+   "en": "Lock",
+   "en2": [],
+   "n": "Cadeado",
+   "grupo": "aventura",
+   "preco": 10.0,
+   "kg": 0.5,
+   "r": "Vem com chave; sem ela, abre com ferramentas de ladrão e teste de DES (Prestidigitação) CD 15.",
+   "existe": ""
+  },
+  {
+   "k": "lupa",
+   "en": "Magnifying Glass",
+   "en2": [],
+   "n": "Lupa",
+   "grupo": "aventura",
+   "preco": 100.0,
+   "kg": 0.0,
+   "r": "Vantagem em testes para avaliar ou examinar um objeto cheio de detalhes. Acende fogo sob sol forte em cerca de 5 minutos.",
+   "existe": "lupa"
+  },
+  {
+   "k": "algemas",
+   "en": "Manacles",
+   "en2": [],
+   "n": "Algemas",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 2.7,
+   "r": "Prende criatura Pequena ou Média agarrada, incapacitada ou contida com DES (Prestidigitação) CD 13; algemada, tem desvantagem nos ataques. Escapar: DES (Prestidigitação) CD 20.",
+   "existe": "algemas"
+  },
+  {
+   "k": "srd_mapa",
+   "en": "Map",
+   "en2": [],
+   "n": "Mapa",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.0,
+   "r": "Um mapa preciso dá +5 nos testes de SAB (Sobrevivência) para se orientar no lugar que ele mostra.",
+   "existe": ""
+  },
+  {
+   "k": "espelho",
+   "en": "Mirror",
+   "en2": [
+    "Mirror, steel"
+   ],
+   "n": "Espelho de aço",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 0.2,
+   "r": "Espelho de mão; serve para espiar esquinas e fazer sinais com a luz.",
+   "existe": "espelho"
+  },
+  {
+   "k": "agulhas",
+   "en": "Needles",
+   "en2": [
+    "Blowgun needle"
+   ],
+   "n": "Agulhas de zarabatana (50)",
+   "grupo": "municao",
+   "preco": 1.0,
+   "kg": 0.5,
+   "r": "",
+   "existe": "agulhas"
+  },
+  {
+   "k": "srd_rede",
+   "en": "Net",
+   "en2": [],
+   "n": "Rede",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 1.4,
+   "r": "Troca um ataque por arremessar a até 4,5 m: salvaguarda de DES (CD 8 + DES + proficiência) ou fica contido (Enorme ou maior escapa sozinho). Soltar: ação e FOR (Atletismo) CD 10.",
+   "existe": ""
+  },
+  {
+   "k": "oleo",
+   "en": "Oil",
+   "en2": [
+    "Oil (flask)"
+   ],
+   "n": "Frasco de óleo",
+   "grupo": "aventura",
+   "preco": 0.1,
+   "kg": 0.5,
+   "r": "Troca um ataque por arremessar a até 6 m: salvaguarda de DES ou fica coberto de óleo e sofre 5 de fogo extra se pegar fogo em 1 minuto. Também é combustível de lamparina e lanterna.",
+   "existe": "oleo"
+  },
+  {
+   "k": "foco",
+   "en": "Orb",
+   "en2": [],
+   "n": "Foco arcano (orbe)",
+   "grupo": "foco",
+   "preco": 20.0,
+   "kg": 1.4,
+   "r": "Feiticeiros, bruxos e magos o usam como foco de conjuração.",
+   "existe": "foco"
+  },
+  {
+   "k": "srd_papel",
+   "en": "Paper",
+   "en2": [
+    "Paper (one sheet)"
+   ],
+   "n": "Papel (folha)",
+   "grupo": "aventura",
+   "preco": 0.2,
+   "kg": 0.0,
+   "r": "Uma folha comporta cerca de 250 palavras escritas à mão.",
+   "existe": ""
+  },
+  {
+   "k": "srd_pergaminho",
+   "en": "Parchment",
+   "en2": [
+    "Parchment (one sheet)"
+   ],
+   "n": "Pergaminho (folha)",
+   "grupo": "aventura",
+   "preco": 3.0,
+   "kg": 0.0,
+   "r": "Uma folha comporta cerca de 250 palavras escritas à mão.",
+   "existe": ""
+  },
+  {
+   "k": "srd_perfume",
+   "en": "Perfume",
+   "en2": [
+    "Perfume (vial)"
+   ],
+   "n": "Perfume",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 0.0,
+   "r": "Por 1 hora depois de usar, vantagem em testes de CAR (Persuasão) para influenciar quem é indiferente a você.",
+   "existe": ""
+  },
+  {
+   "k": "srd_veneno",
+   "en": "Poison, Basic",
+   "en2": [
+    "Poison, basic (vial)"
+   ],
+   "n": "Veneno básico (frasco)",
+   "grupo": "aventura",
+   "preco": 100.0,
+   "kg": 0.0,
+   "r": "Com Ação Bônus, cobre uma arma ou até 3 munições: o próximo dano perfurante ou cortante soma 1d4 de dano de veneno (dura 1 minuto).",
+   "existe": ""
+  },
+  {
+   "k": "srd_vara",
+   "en": "Pole",
+   "en2": [
+    "Pole (10-foot)"
+   ],
+   "n": "Vara (3 m)",
+   "grupo": "aventura",
+   "preco": 0.05,
+   "kg": 3.1,
+   "r": "Alcança coisas a até 3 m; usada como apoio, dá vantagem no teste de FOR (Atletismo) de salto.",
+   "existe": ""
+  },
+  {
+   "k": "srd_panela",
+   "en": "Pot, Iron",
+   "en2": [],
+   "n": "Panela de ferro",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 4.5,
+   "r": "Guarda cerca de 4 litros.",
+   "existe": ""
+  },
+  {
+   "k": "srd_pocao_cura",
+   "en": "Potion of Healing",
+   "en2": [],
+   "n": "Poção de cura",
+   "grupo": "aventura",
+   "preco": 50.0,
+   "kg": 0.2,
+   "r": "Item mágico. Com Ação Bônus, você bebe ou dá a alguém a até 1,5 m: recupera 2d4 + 2 PV.",
+   "existe": ""
+  },
+  {
+   "k": "srd_bolsa",
+   "en": "Pouch",
+   "en2": [],
+   "n": "Bolsa",
+   "grupo": "aventura",
+   "preco": 0.5,
+   "kg": 0.5,
+   "r": "Carrega até 3 kg.",
+   "existe": ""
+  },
+  {
+   "k": "pac_sacerdote",
+   "en": "Priest's Pack",
+   "en2": [],
+   "n": "Pacote de Sacerdote",
+   "grupo": "pacote",
+   "preco": 33.0,
+   "kg": 13.1,
+   "r": "Mochila, cobertor, água benta, lamparina, 7 dias de rações, manto e pederneira.",
+   "existe": "pac_sacerdote"
+  },
+  {
+   "k": "aljava",
+   "en": "Quiver",
+   "en2": [],
+   "n": "Aljava",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.5,
+   "r": "Guarda até 20 flechas.",
+   "existe": "aljava"
+  },
+  {
+   "k": "srd_ariete",
+   "en": "Ram, Portable",
+   "en2": [],
+   "n": "Aríete portátil",
+   "grupo": "aventura",
+   "preco": 4.0,
+   "kg": 15.8,
+   "r": "+4 no teste de FOR para arrombar portas; com ajuda de mais alguém, também tem vantagem.",
+   "existe": ""
+  },
+  {
+   "k": "racoes",
+   "en": "Rations",
+   "en2": [
+    "Rations (1 day)"
+   ],
+   "n": "Ração (1 dia)",
+   "grupo": "comida",
+   "preco": 0.5,
+   "kg": 0.9,
+   "r": "Comida de viagem (carne seca, frutas secas, biscoito duro e castanhas) para um dia.",
+   "existe": "racoes"
+  },
+  {
+   "k": "srd_relicario",
+   "en": "Reliquary",
+   "en2": [],
+   "n": "Símbolo sagrado (relicário)",
+   "grupo": "foco",
+   "preco": 5.0,
+   "kg": 0.9,
+   "r": "Pequena caixa com uma relíquia sagrada; clérigos e paladinos a usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "srd_manto",
+   "en": "Robe",
+   "en2": [
+    "Robes"
+   ],
+   "n": "Manto",
+   "grupo": "roupa",
+   "preco": 1.0,
+   "kg": 0.5,
+   "r": "Veste cerimonial ou de ofício; alguns lugares só recebem quem usa certas cores ou símbolos.",
+   "existe": ""
+  },
+  {
+   "k": "srd_foco_bastao",
+   "en": "Rod",
+   "en2": [],
+   "n": "Foco arcano (bastão)",
+   "grupo": "foco",
+   "preco": 10.0,
+   "kg": 0.9,
+   "r": "Feiticeiros, bruxos e magos o usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "corda",
+   "en": "Rope",
+   "en2": [
+    "Rope, hempen (50 feet)"
+   ],
+   "n": "Corda (15 m)",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 2.2,
+   "r": "Dar nó: DES (Prestidigitação) CD 10. Amarra criatura agarrada, incapacitada ou contida; escapar pede DES (Acrobacia) CD 15 e arrebentar, FOR (Atletismo) CD 20.",
+   "existe": "corda"
+  },
+  {
+   "k": "srd_saco",
+   "en": "Sack",
+   "en2": [],
+   "n": "Saco",
+   "grupo": "aventura",
+   "preco": 0.01,
+   "kg": 0.5,
+   "r": "Carrega até 15 kg.",
+   "existe": ""
+  },
+  {
+   "k": "pac_estudioso",
+   "en": "Scholar's Pack",
+   "en2": [],
+   "n": "Pacote de Estudioso",
+   "grupo": "pacote",
+   "preco": 40.0,
+   "kg": 9.9,
+   "r": "Mochila, cobertor, livro, tinta, pena, lamparina, 10 frascos de óleo, 10 folhas de pergaminho e pederneira.",
+   "existe": "pac_estudioso"
+  },
+  {
+   "k": "srd_pa",
+   "en": "Shovel",
+   "en2": [],
+   "n": "Pá",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 2.2,
+   "r": "Em 1 hora de trabalho, cava um buraco de 1,5 m de lado em terra.",
+   "existe": ""
+  },
+  {
+   "k": "srd_apito",
+   "en": "Signal Whistle",
+   "en2": [],
+   "n": "Apito de sinal",
+   "grupo": "aventura",
+   "preco": 0.05,
+   "kg": 0.0,
+   "r": "Soprado com a ação Usar, é ouvido a até 180 m.",
+   "existe": ""
+  },
+  {
+   "k": "grimorio",
+   "en": "Spellbook",
+   "en2": [],
+   "n": "Grimório",
+   "grupo": "foco",
+   "preco": 50.0,
+   "kg": 1.4,
+   "r": "Livro de couro com 100 páginas para registrar magias; essencial para magos.",
+   "existe": "grimorio"
+  },
+  {
+   "k": "srd_pergaminho_truque",
+   "en": "Spell Scroll, Cantrip",
+   "en2": [],
+   "n": "Pergaminho de magia (truque)",
+   "grupo": "aventura",
+   "preco": 30.0,
+   "kg": 0.0,
+   "r": "Item mágico com um truque; se estiver na sua lista, você conjura sem componentes materiais (CD 13, ataque +5). Desfaz-se depois.",
+   "existe": ""
+  },
+  {
+   "k": "srd_pergaminho_1",
+   "en": "Spell Scroll, Level 1",
+   "en2": [],
+   "n": "Pergaminho de magia (1º círculo)",
+   "grupo": "aventura",
+   "preco": 50.0,
+   "kg": 0.0,
+   "r": "Item mágico com uma magia de 1º círculo; se estiver na sua lista, você conjura sem componentes materiais (CD 13, ataque +5). Desfaz-se depois.",
+   "existe": ""
+  },
+  {
+   "k": "srd_cravos",
+   "en": "Spikes, Iron",
+   "en2": [
+    "Spike, iron"
+   ],
+   "n": "Cravos de ferro (10)",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.9,
+   "r": "Martelados na madeira ou na terra, travam uma porta ou servem de ponto para amarrar corda ou corrente.",
+   "existe": ""
+  },
+  {
+   "k": "srd_visco",
+   "en": "Sprig of Mistletoe",
+   "en2": [],
+   "n": "Ramo de visco",
+   "grupo": "foco",
+   "preco": 1.0,
+   "kg": 0.0,
+   "r": "Druidas e patrulheiros o usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "luneta",
+   "en": "Spyglass",
+   "en2": [],
+   "n": "Luneta",
+   "grupo": "aventura",
+   "preco": 1000.0,
+   "kg": 0.5,
+   "r": "Mostra o que você olha com o dobro do tamanho.",
+   "existe": "luneta"
+  },
+  {
+   "k": "srd_cajado_foco",
+   "en": "Staff",
+   "en2": [
+    "Quarterstaff",
+    "Wooden staff"
+   ],
+   "n": "Cajado (foco)",
+   "grupo": "foco",
+   "preco": 5.0,
+   "kg": 1.8,
+   "r": "Foco de conjuração arcano ou druídico; também pode ser usado como bordão.",
+   "existe": ""
+  },
+  {
+   "k": "srd_barbante",
+   "en": "String",
+   "en2": [
+    "String (10 feet)"
+   ],
+   "n": "Barbante (3 m)",
+   "grupo": "aventura",
+   "preco": 0.1,
+   "kg": 0.0,
+   "r": "Dá para dar nó com a ação Usar.",
+   "existe": ""
+  },
+  {
+   "k": "barraca",
+   "en": "Tent",
+   "en2": [
+    "Tent, two-person"
+   ],
+   "n": "Barraca",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 9.0,
+   "r": "Abriga até duas criaturas Pequenas ou Médias.",
+   "existe": "barraca"
+  },
+  {
+   "k": "pederneira",
+   "en": "Tinderbox",
+   "en2": [],
+   "n": "Pederneira (kit de fogo)",
+   "grupo": "aventura",
+   "preco": 0.5,
+   "kg": 0.5,
+   "r": "Acender vela, lamparina, lanterna ou tocha é Ação Bônus; outro fogo leva 1 minuto.",
+   "existe": "pederneira"
+  },
+  {
+   "k": "tocha",
+   "en": "Torch",
+   "en2": [],
+   "n": "Tocha",
+   "grupo": "aventura",
+   "preco": 0.01,
+   "kg": 0.5,
+   "r": "Queima 1 hora: luz plena num raio de 6 m e penumbra por mais 6 m. Como arma simples, causa 1 de dano de fogo.",
+   "existe": "tocha"
+  },
+  {
+   "k": "srd_frasquinho",
+   "en": "Vial",
+   "en2": [],
+   "n": "Frasquinho",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 0.0,
+   "r": "Guarda cerca de 120 ml.",
+   "existe": ""
+  },
+  {
+   "k": "srd_foco_varinha",
+   "en": "Wand",
+   "en2": [],
+   "n": "Foco arcano (varinha)",
+   "grupo": "foco",
+   "preco": 10.0,
+   "kg": 0.5,
+   "r": "Feiticeiros, bruxos e magos a usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "odre",
+   "en": "Waterskin",
+   "en2": [],
+   "n": "Odre (cheio)",
+   "grupo": "aventura",
+   "preco": 0.2,
+   "kg": 2.2,
+   "r": "Guarda cerca de 2 litros de água; beber pouco leva à desidratação.",
+   "existe": "odre"
+  },
+  {
+   "k": "srd_varinha_teixo",
+   "en": "Yew Wand",
+   "en2": [],
+   "n": "Varinha de teixo",
+   "grupo": "foco",
+   "preco": 10.0,
+   "kg": 0.5,
+   "r": "Druidas e patrulheiros a usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "srd_abaco",
+   "en": "Abacus",
+   "en2": [],
+   "n": "Ábaco",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 0.9,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_caixa_esmolas",
+   "en": "Alms box",
+   "en2": [],
+   "n": "Caixa de esmolas",
+   "grupo": "aventura",
+   "preco": 0.0,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_incenso",
+   "en": "Block of incense",
+   "en2": [],
+   "n": "Incenso (bloco)",
+   "grupo": "aventura",
+   "preco": 0.0,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_incensario",
+   "en": "Censer",
+   "en2": [],
+   "n": "Incensário",
+   "grupo": "aventura",
+   "preco": 0.0,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_giz",
+   "en": "Chalk (1 piece)",
+   "en2": [],
+   "n": "Giz",
+   "grupo": "aventura",
+   "preco": 0.01,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_roupas_comuns",
+   "en": "Clothes, common",
+   "en2": [],
+   "n": "Roupas comuns",
+   "grupo": "roupa",
+   "preco": 0.5,
+   "kg": 1.4,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_totem",
+   "en": "Totem",
+   "en2": [],
+   "n": "Totem druídico",
+   "grupo": "foco",
+   "preco": 1.0,
+   "kg": 0.0,
+   "r": "Objeto com penas, pelo, ossos ou dentes de animais sagrados; druidas o usam como foco de conjuração.",
+   "existe": ""
+  },
+  {
+   "k": "srd_pesca",
+   "en": "Fishing tackle",
+   "en2": [],
+   "n": "Equipamento de pesca",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 1.8,
+   "r": "Vara, linha, boias, anzóis, chumbadas, iscas e uma redinha.",
+   "existe": ""
+  },
+  {
+   "k": "srd_martelo",
+   "en": "Hammer",
+   "en2": [],
+   "n": "Martelo",
+   "grupo": "aventura",
+   "preco": 1.0,
+   "kg": 1.4,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_marreta",
+   "en": "Hammer, sledge",
+   "en2": [],
+   "n": "Marreta",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 4.5,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_ampulheta",
+   "en": "Hourglass",
+   "en2": [],
+   "n": "Ampulheta",
+   "grupo": "aventura",
+   "preco": 25.0,
+   "kg": 0.5,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_kit_refeicao",
+   "en": "Mess Kit",
+   "en2": [],
+   "n": "Kit de refeição",
+   "grupo": "aventura",
+   "preco": 0.2,
+   "kg": 0.5,
+   "r": "Caixa de lata com copo e talheres; abre em panela e prato.",
+   "existe": ""
+  },
+  {
+   "k": "srd_saco_areia",
+   "en": "Little bag of sand",
+   "en2": [],
+   "n": "Saquinho de areia",
+   "grupo": "aventura",
+   "preco": 0.0,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_picareta",
+   "en": "Pick, miner's",
+   "en2": [],
+   "n": "Picareta de mineiro",
+   "grupo": "aventura",
+   "preco": 2.0,
+   "kg": 4.5,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_grampo",
+   "en": "Piton",
+   "en2": [],
+   "n": "Grampo de escalada",
+   "grupo": "aventura",
+   "preco": 0.05,
+   "kg": 0.1,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_corda_seda",
+   "en": "Rope, silk (50 feet)",
+   "en2": [],
+   "n": "Corda de seda (15 m)",
+   "grupo": "aventura",
+   "preco": 10.0,
+   "kg": 2.2,
+   "r": "Mais leve que a de cânhamo; tem 2 PV e arrebenta com teste de FOR CD 17.",
+   "existe": ""
+  },
+  {
+   "k": "srd_balanca",
+   "en": "Scale, merchant's",
+   "en2": [],
+   "n": "Balança de mercador",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 1.4,
+   "r": "Pesa com precisão objetos pequenos (até 1 kg), como metais preciosos e mercadorias.",
+   "existe": ""
+  },
+  {
+   "k": "srd_lacre",
+   "en": "Sealing wax",
+   "en2": [],
+   "n": "Cera de lacre",
+   "grupo": "aventura",
+   "preco": 0.5,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_anel_sinete",
+   "en": "Signet ring",
+   "en2": [],
+   "n": "Anel de sinete",
+   "grupo": "aventura",
+   "preco": 5.0,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_faca",
+   "en": "Small knife",
+   "en2": [],
+   "n": "Faca pequena",
+   "grupo": "aventura",
+   "preco": 0.0,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_sabao",
+   "en": "Soap",
+   "en2": [],
+   "n": "Sabão",
+   "grupo": "aventura",
+   "preco": 0.02,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_vestes",
+   "en": "Vestments",
+   "en2": [],
+   "n": "Vestes religiosas",
+   "grupo": "roupa",
+   "preco": 0.0,
+   "kg": 0.0,
+   "r": "",
+   "existe": ""
+  },
+  {
+   "k": "srd_amolar",
+   "en": "Whetstone",
+   "en2": [],
+   "n": "Pedra de amolar",
+   "grupo": "aventura",
+   "preco": 0.01,
+   "kg": 0.5,
+   "r": "",
+   "existe": ""
+  }
+ ]
+}

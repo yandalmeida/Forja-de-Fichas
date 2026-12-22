@@ -201,6 +201,7 @@ function rollD20(label, bonus, extra) {
           if (!H.includes(t.id) && ATQ[t.id] && ATQ[t.id].c && ATQ[t.id].ca != null && (t.membro === SBuser.id || (t.membro && MP.rt)))
             rpManda({ k: 'er', id: 'er', e: t.id, a: src.id }, rpDono(t));
         });
+      if (src && extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alv, H);
       if (src && extra.mst)
         try {
           mstAplica(extra.mst, src, alv, H);
