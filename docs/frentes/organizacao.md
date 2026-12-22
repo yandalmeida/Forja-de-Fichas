@@ -58,4 +58,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | 2026.12.23-x (SW5e E2) | 20,2% | 23,9% | 7,5% | 0/61 | 38/60 |
 | 22/12/2026 | ficha de Cyberpunk com barra lateral e armas de veículo | 20,7% | 24,5% | 7,4% | 1/61 | 38/60 |
 | 22/12/2026 | 2026.12.23-z (SW5e E3) | 22,0% | 24,7% | 7,4% | 4/61 | 41/60 |
-| 22/12/2026 | Cyberware, Equipamento e Fluxovida de Cyberpunk | 21,3% | 25,3% | 7,4% | 2/61 | 38/60 |
+| 22/12/2026 | Cyberware, Equipamento e Fluxovida de Cyberpunk | 22,6% | 25,4% | 7,3% | 5/61 | 41/60 |
