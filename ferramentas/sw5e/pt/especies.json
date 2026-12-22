@@ -1,0 +1,1084 @@
+{
+ "bith": {
+  "nome": "Bith",
+  "nota": "Vantagem em Percepção por audição/olfato e em Investigação de perto; especialista em Tecnologia com computadores; dorme 3 h; sensível a som.",
+  "bio": "Craniópodes de cabeça enorme e olhos sem pálpebras, os bith são conhecidos como músicos e cientistas. Vêm de Clak'dor VII, mundo arrasado por guerras biológicas.",
+  "tr": [
+   [
+    "Atento aos Detalhes",
+    "Vantagem em testes de INT (Investigação) a até 1,5 m."
+   ],
+   [
+    "Audição e Olfato Aguçados",
+    "Vantagem em testes de SAB (Percepção) que envolvam audição ou olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Bith e mais um idioma à escolha."
+   ],
+   [
+    "Músico",
+    "Proficiência em um instrumento musical à escolha."
+   ],
+   [
+    "Programador",
+    "Em testes de INT (Tecnologia) ligados a computadores, conta como tendo especialização na perícia."
+   ],
+   [
+    "Sensibilidade Sônica",
+    "Desvantagem nas salvaguardas contra efeitos que causem dano sônico."
+   ],
+   [
+    "Transe",
+    "Precisa de só 3 horas de sono no descanso longo (em vez de 6). Se o descanso for interrompido, basta completá-lo, sem recomeçar."
+   ]
+  ]
+ },
+ "bothan": {
+  "nome": "Bothan",
+  "nota": "Proficiência em Intuição e Enganação; Desengajar ou Esconder como ação bônus; esconde-se atrás de criaturas do seu tamanho.",
+  "bio": "Pequenos humanoides peludos cujo pelo ondula com as emoções, os bothans são famosos espiões e negociadores. O planeta natal é Bothawui.",
+  "tr": [
+   [
+    "Idiomas",
+    "Básico Galáctico e Bothese (língua que ajudou a formar o Básico)."
+   ],
+   [
+    "Furtivo por Natureza",
+    "Pode tentar se esconder mesmo encoberto só por uma criatura do seu tamanho ou maior."
+   ],
+   [
+    "Fuga Ágil",
+    "Pode usar Desengajar ou Esconder como ação bônus em cada turno."
+   ],
+   [
+    "Astuto",
+    "Proficiência em Intuição e Enganação."
+   ]
+  ]
+ },
+ "cathar": {
+  "nome": "Cathar",
+  "nota": "Visão no escuro 18 m; garras 1d6 com acuidade; Percepção e Furtividade; escalada 9 m; dobra o deslocamento num turno.",
+  "bio": "Felinos de juba farta e garras retráteis, os cathar são combatentes corpo a corpo natos. Vêm do planeta Cathar.",
+  "tr": [
+   [
+    "Garras Felinas",
+    "Ataques desarmados causam 1d6 de dano cinético e têm a propriedade acuidade."
+   ],
+   [
+    "Talento Felino",
+    "Proficiência em Percepção e Furtividade."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Catharese."
+   ],
+   [
+    "Agilidade Leonina",
+    "Ao se mover no seu turno em combate, pode dobrar o deslocamento até o fim do turno. Só volta a usar depois de um turno em que não se mova."
+   ],
+   [
+    "Passo Silencioso",
+    "Proficiência em Furtividade."
+   ],
+   [
+    "Escalador",
+    "Deslocamento de escalada de 9 m; vantagem em salvaguardas de FOR e testes de FOR (Atletismo) para escalar."
+   ]
+  ]
+ },
+ "cerean": {
+  "nome": "Cerean",
+  "nota": "Vantagem em salvaguardas de SAB e CAR contra poderes da Força; Percepção; rerrola 1 natural; Segundo Coração; dorme 3 h.",
+  "bio": "Os cerean têm crânios altos que abrigam um cérebro binário, capaz de pesar dois lados de uma questão ao mesmo tempo. Vêm de Cerea, mundo que preza a vida em harmonia com a natureza.",
+  "tr": [
+   [
+    "Mente Fechada",
+    "Vantagem em salvaguardas de SAB e CAR contra poderes da Força."
+   ],
+   [
+    "Iniciativa Intuitiva",
+    "Pode rolar de novo a iniciativa, ficando com o novo resultado."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Cerean."
+   ],
+   [
+    "Instinto Natural",
+    "Proficiência em Natureza ou Percepção (à escolha)."
+   ],
+   [
+    "Perceptivo",
+    "Proficiência em Percepção."
+   ],
+   [
+    "Previsão",
+    "Ao tirar 1 numa jogada de ataque, teste de atributo ou salvaguarda, rola o dado de novo e fica com o novo resultado."
+   ],
+   [
+    "Segundo Coração",
+    "Ao cair a 0 PV sem morrer na hora, fica com 1 PV. Uma vez por descanso longo."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Transe",
+    "Precisa de só 3 horas de sono no descanso longo (em vez de 6). Se o descanso for interrompido, basta completá-lo, sem recomeçar."
+   ]
+  ]
+ },
+ "chiss": {
+  "nome": "Chiss",
+  "nota": "Visão no escuro 36 m; armaduras leve e média, pistola pesada e rifle de precisão; Intuição; vantagem contra poderes de tecnologia.",
+  "bio": "Quase humanos de pele azul e olhos vermelhos brilhantes, os chiss formam uma sociedade disciplinada e reservada. O mundo natal é o gelado Csilla, nas Regiões Desconhecidas.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 36 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Cheunh (difícil para quem não é chiss) e Minnisiat ou Sy Bisti, à escolha."
+   ],
+   [
+    "Treino Marcial",
+    "Proficiência em armaduras leves e médias, pistola pesada e rifle de precisão."
+   ],
+   [
+    "Mente Política",
+    "Proficiência em Intuição."
+   ],
+   [
+    "Visão no Escuro Superior",
+    "Enxerga na penumbra a até 36 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Resistência à Tecnologia",
+    "Vantagem nas salvaguardas de DES e INT contra poderes de tecnologia."
+   ]
+  ]
+ },
+ "devaronian": {
+  "nome": "Devaroniano",
+  "nota": "Resistência a veneno e vantagem contra veneno; vantagem contra poderes de tecnologia; Sobrevivência ou Investigação; Enganação ou Persuasão.",
+  "bio": "Mamíferos de chifres e corpo denso, os devaronianos surgiram como caçadores nas selvas de Devaron. Os machos costumam viajar pela galáxia, enquanto as fêmeas governam o planeta.",
+  "tr": [
+   [
+    "Curiosidade",
+    "Proficiência em Sobrevivência ou Investigação (à escolha)."
+   ],
+   [
+    "Adaptação ao Calor",
+    "Vantagem em salvaguardas de CON contra exaustão por calor extremo."
+   ],
+   [
+    "Filho da Selva",
+    "Selva não conta como terreno difícil."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Devaronês."
+   ],
+   [
+    "Língua de Prata",
+    "Proficiência em Enganação ou Persuasão (à escolha)."
+   ],
+   [
+    "Resistência à Tecnologia",
+    "Vantagem nas salvaguardas de DES e INT contra poderes de tecnologia."
+   ],
+   [
+    "Dois Fígados",
+    "Vantagem em salvaguardas contra veneno e resistência a dano venenoso."
+   ]
+  ]
+ },
+ "droid_class_i": {
+  "nome": "Droide (Classe I)",
+  "nota": "Droide: resistência a necrótico, veneno e psíquico; imune a veneno e doença; vulnerável a íon; não usa a Força; armadura só integrada. Duas perícias de INT, SAB ou CAR.",
+  "bio": "Droides de Classe I são feitos para pensar: médicos, analíticos e científicos, quase sempre de forma humanoide e com cerca de 1,8 m.",
+  "tr": [
+   [
+    "Armadura Integrada",
+    "Não veste armadura, mas pode tê-la integrada ao chassi durante um descanso longo, por alguém proficiente com ferramentas de astrotécnico. Precisa ter proficiência na armadura."
+   ],
+   [
+    "Resistências de Droide",
+    "Resistência a dano necrótico, venenoso e psíquico; imune a veneno e doença."
+   ],
+   [
+    "Sistemas de Droide",
+    "Não come, não bebe nem respira, e conjura poderes de tecnologia sem precisar de foco tecnológico."
+   ],
+   [
+    "Vulnerabilidades de Droide",
+    "Vulnerável a dano de íon e com desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+   ],
+   [
+    "Insensível à Força",
+    "Pode ser afetado por poderes da Força, mas não sente a Força: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Protocolo de Conhecimento",
+    "Proficiência em duas perícias de INT, SAB ou CAR à escolha."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Básico Galáctico e mais um idioma à escolha; entende Binário falado e escrito, mas não o fala."
+   ],
+   [
+    "Modo de Manutenção",
+    "Em vez de dormir, passa 3 horas em manutenção no descanso longo, com desvantagem em SAB (Percepção) nesse tempo. Se o descanso for interrompido, basta completá-lo."
+   ],
+   [
+    "Reparo Rápido",
+    "Como ação bônus, gasta um dado de vida para recuperar PV."
+   ],
+   [
+    "Tipo",
+    "Seu tipo de criatura é droide."
+   ]
+  ]
+ },
+ "droid_class_ii": {
+  "nome": "Droide (Classe II)",
+  "nota": "Droide: resistência a necrótico, veneno e psíquico; imune a veneno e doença; vulnerável a íon; não usa a Força; armadura só integrada. Pequeno; duas perícias à escolha; um kit de especialista embutido.",
+  "bio": "Droides de Classe II são pequenos e de forma funcional, feitos para engenharia, reparos e astromecânica.",
+  "tr": [
+   [
+    "Armadura Integrada",
+    "Não veste armadura, mas pode tê-la integrada ao chassi durante um descanso longo, por alguém proficiente com ferramentas de astrotécnico. Precisa ter proficiência na armadura."
+   ],
+   [
+    "Resistências de Droide",
+    "Resistência a dano necrótico, venenoso e psíquico; imune a veneno e doença."
+   ],
+   [
+    "Sistemas de Droide",
+    "Não come, não bebe nem respira, e conjura poderes de tecnologia sem precisar de foco tecnológico."
+   ],
+   [
+    "Vulnerabilidades de Droide",
+    "Vulnerável a dano de íon e com desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+   ],
+   [
+    "Insensível à Força",
+    "Pode ser afetado por poderes da Força, mas não sente a Força: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Engenharia Integrada",
+    "Proficiência num kit de especialista à escolha, embutido no chassi e impossível de remover enquanto estiver consciente."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Binário; entende Básico Galáctico e mais um idioma à escolha, mas não os fala."
+   ],
+   [
+    "Modo de Manutenção",
+    "Em vez de dormir, passa 3 horas em manutenção no descanso longo, com desvantagem em SAB (Percepção) nesse tempo. Se o descanso for interrompido, basta completá-lo."
+   ],
+   [
+    "Reparo Rápido",
+    "Como ação bônus, gasta um dado de vida para recuperar PV."
+   ],
+   [
+    "Protocolo de Perícias",
+    "Proficiência em duas perícias à escolha."
+   ],
+   [
+    "Tipo",
+    "Seu tipo de criatura é droide."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "droid_class_iii": {
+  "nome": "Droide (Classe III)",
+  "nota": "Droide: resistência a necrótico, veneno e psíquico; imune a veneno e doença; vulnerável a íon; não usa a Força; armadura só integrada. Saber; fala todos os idiomas registrados.",
+  "bio": "Droides de Classe III cuidam de protocolo, diplomacia e serviços; humanoides de passo lento e cerca de 1,8 m.",
+  "tr": [
+   [
+    "Armadura Integrada",
+    "Não veste armadura, mas pode tê-la integrada ao chassi durante um descanso longo, por alguém proficiente com ferramentas de astrotécnico. Precisa ter proficiência na armadura."
+   ],
+   [
+    "Resistências de Droide",
+    "Resistência a dano necrótico, venenoso e psíquico; imune a veneno e doença."
+   ],
+   [
+    "Sistemas de Droide",
+    "Não come, não bebe nem respira, e conjura poderes de tecnologia sem precisar de foco tecnológico."
+   ],
+   [
+    "Vulnerabilidades de Droide",
+    "Vulnerável a dano de íon e com desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+   ],
+   [
+    "Insensível à Força",
+    "Pode ser afetado por poderes da Força, mas não sente a Força: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Protocolo de Conhecimento",
+    "Proficiência em Saber."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve todos os idiomas registrados."
+   ],
+   [
+    "Modo de Manutenção",
+    "Em vez de dormir, passa 3 horas em manutenção no descanso longo, com desvantagem em SAB (Percepção) nesse tempo. Se o descanso for interrompido, basta completá-lo."
+   ],
+   [
+    "Reparo Rápido",
+    "Como ação bônus, gasta um dado de vida para recuperar PV."
+   ],
+   [
+    "Tipo",
+    "Seu tipo de criatura é droide."
+   ]
+  ]
+ },
+ "droid_class_iv": {
+  "nome": "Droide (Classe IV)",
+  "nota": "Droide: resistência a necrótico, veneno e psíquico; imune a veneno e doença; vulnerável a íon; não usa a Força; armadura só integrada. Armaduras leve e média e duas armas à escolha.",
+  "bio": "Droides de Classe IV são máquinas de guerra e segurança, de droides de batalha a droidekas, pintados com as cores de quem servem.",
+  "tr": [
+   [
+    "Armadura Integrada",
+    "Não veste armadura, mas pode tê-la integrada ao chassi durante um descanso longo, por alguém proficiente com ferramentas de astrotécnico. Precisa ter proficiência na armadura."
+   ],
+   [
+    "Resistências de Droide",
+    "Resistência a dano necrótico, venenoso e psíquico; imune a veneno e doença."
+   ],
+   [
+    "Sistemas de Droide",
+    "Não come, não bebe nem respira, e conjura poderes de tecnologia sem precisar de foco tecnológico."
+   ],
+   [
+    "Vulnerabilidades de Droide",
+    "Vulnerável a dano de íon e com desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+   ],
+   [
+    "Insensível à Força",
+    "Pode ser afetado por poderes da Força, mas não sente a Força: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Básico Galáctico e mais um idioma à escolha; entende Binário falado e escrito, mas não o fala."
+   ],
+   [
+    "Modo de Manutenção",
+    "Em vez de dormir, passa 3 horas em manutenção no descanso longo, com desvantagem em SAB (Percepção) nesse tempo. Se o descanso for interrompido, basta completá-lo."
+   ],
+   [
+    "Protocolo Marcial",
+    "Proficiência em armaduras leves e médias e em dois blasters ou vibroarmas, simples ou marciais, à escolha."
+   ],
+   [
+    "Reparo Rápido",
+    "Como ação bônus, gasta um dado de vida para recuperar PV."
+   ],
+   [
+    "Tipo",
+    "Seu tipo de criatura é droide."
+   ]
+  ]
+ },
+ "droid_class_v": {
+  "nome": "Droide (Classe V)",
+  "nota": "Droide: resistência a necrótico, veneno e psíquico; imune a veneno e doença; vulnerável a íon; não usa a Força; armadura só integrada. Atletismo e ferramentas de artesão; Compleição Poderosa.",
+  "bio": "Droides de Classe V fazem o trabalho pesado: carga, mineração e construção, muitas vezes maiores que um humano.",
+  "tr": [
+   [
+    "Armadura Integrada",
+    "Não veste armadura, mas pode tê-la integrada ao chassi durante um descanso longo, por alguém proficiente com ferramentas de astrotécnico. Precisa ter proficiência na armadura."
+   ],
+   [
+    "Resistências de Droide",
+    "Resistência a dano necrótico, venenoso e psíquico; imune a veneno e doença."
+   ],
+   [
+    "Sistemas de Droide",
+    "Não come, não bebe nem respira, e conjura poderes de tecnologia sem precisar de foco tecnológico."
+   ],
+   [
+    "Vulnerabilidades de Droide",
+    "Vulnerável a dano de íon e com desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+   ],
+   [
+    "Insensível à Força",
+    "Pode ser afetado por poderes da Força, mas não sente a Força: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Binário; entende Básico Galáctico e mais um idioma à escolha, mas não os fala."
+   ],
+   [
+    "Modo de Manutenção",
+    "Em vez de dormir, passa 3 horas em manutenção no descanso longo, com desvantagem em SAB (Percepção) nesse tempo. Se o descanso for interrompido, basta completá-lo."
+   ],
+   [
+    "Trabalhador Braçal",
+    "Proficiência em Atletismo e em um conjunto de ferramentas de artesão à escolha."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ],
+   [
+    "Reparo Rápido",
+    "Como ação bônus, gasta um dado de vida para recuperar PV."
+   ],
+   [
+    "Tipo",
+    "Seu tipo de criatura é droide."
+   ]
+  ]
+ },
+ "duros": {
+  "nome": "Duros",
+  "nota": "Visão no escuro 18 m; Pilotagem e Saber; ferramentas de agrimensor; bônus dobrado em Saber para lembrar; vantagem contra poderes de tecnologia.",
+  "bio": "De pele azul-esverdeada e olhos vermelhos, os duros foram dos primeiros a explorar as rotas do hiperespaço e são pilotos e navegadores lendários. O mundo natal é Duro.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Viajante Galáctico",
+    "Proficiência em Pilotagem e Saber."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Durese, língua comum entre viajantes e comerciantes."
+   ],
+   [
+    "Navegador",
+    "Proficiência em ferramentas de agrimensor."
+   ],
+   [
+    "Piloto",
+    "Proficiência em Pilotagem."
+   ],
+   [
+    "Memória Superior",
+    "Dobra o bônus de proficiência em testes de INT (Saber) para lembrar algo que aprendeu ou viveu."
+   ],
+   [
+    "Resistência à Tecnologia",
+    "Vantagem nas salvaguardas de DES e INT contra poderes de tecnologia."
+   ]
+  ]
+ },
+ "ewok": {
+  "nome": "Ewok",
+  "nota": "Pequeno; escalada 7,5 m; Natureza e Sobrevivência; esconde-se em fenômenos naturais; faz armas improvisadas; entende o Básico mas não o fala.",
+  "bio": "Pequenos e peludos, com cerca de um metro de altura, os ewoks vivem em aldeias nas árvores da lua florestal de Endor. São engenhosos e ferozes na defesa do lar.",
+  "tr": [
+   [
+    "Armas Improvisadas",
+    "Em 1 hora (pode ser num descanso curto), faz qualquer arma cinética simples com material solto; a arma tem -1 no dano."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Ewokês; entende o Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Máscara da Natureza",
+    "Pode tentar se esconder mesmo só levemente encoberto por folhagem, chuva forte, neve, névoa e fenômenos naturais parecidos."
+   ],
+   [
+    "Cultura Musical",
+    "Proficiência em um instrumento à escolha."
+   ],
+   [
+    "Sobrevivente Nato",
+    "Proficiência em Natureza e Sobrevivência."
+   ],
+   [
+    "Escalador",
+    "Deslocamento de escalada de 7,5 m; vantagem em salvaguardas de FOR e testes de FOR (Atletismo) para escalar."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "gamorrean": {
+  "nome": "Gamorreano",
+  "nota": "+1 PV por nível; vantagem em salvaguardas de CON; vibromachado, vibromaça e vibroespada; crítico corpo a corpo com dado extra.",
+  "bio": "Robustos, de pele verde e feições de porco, os gamorreanos vêm de Gamorr, onde a vida gira em torno de guerras entre clãs. São muito contratados como guardas e capangas.",
+  "tr": [
+   [
+    "Resistência Gamorreana",
+    "PV máximos +1, e mais +1 a cada nível. Vantagem em salvaguardas de CON."
+   ],
+   [
+    "Armas Gamorreanas",
+    "Proficiência com vibromachado, vibromaça e vibroespada."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Gamorrês (grunhidos e escrita pictográfica); entende o Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Ataques Selvagens",
+    "Num acerto crítico com ataque corpo a corpo com arma, rola mais um dos dados de dano da arma e soma ao dano extra do crítico."
+   ]
+  ]
+ },
+ "gungan": {
+  "nome": "Gungan",
+  "nota": "Anfíbio; natação 9 m; visão no escuro 18 m; armaduras leve e média, bastão técnico e vibrolança; saltos longos; sofre com calor.",
+  "bio": "Anfíbios de esqueleto cartilaginoso e pernas fortes, os gungans nadam e saltam com facilidade. Vivem em cidades submersas nos lagos e pântanos de Naboo.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Flexível",
+    "Vantagem em testes de DES (Acrobacia) que envolvam flexibilidade."
+   ],
+   [
+    "Sensível ao Calor",
+    "Desvantagem em salvaguardas de CON contra exaustão por calor extremo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Gungan (no Básico, costuma tropeçar nos tempos verbais)."
+   ],
+   [
+    "Treino Marcial",
+    "Proficiência em armaduras leves e médias, bastão técnico e vibrolança."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "human": {
+  "nome": "Humano",
+  "nota": "Atributos à escolha; uma perícia, uma ferramenta e uma arma à escolha; soma 1d4 a uma rolagem própria ou de aliado por descanso.",
+  "bio": "Os humanos são a espécie mais espalhada da galáxia, com origem atribuída a Coruscant. Adaptáveis, vivem em quase todo mundo habitado, de Naboo a Tatooine.",
+  "tr": [
+   [
+    "Teimosia",
+    "Quando você ou uma criatura que você veja (e que o veja e entenda) faz um teste de atributo, jogada de ataque ou salvaguarda, pode somar 1d4 à rolagem, sem gastar ação. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Versatilidade Humana",
+    "Proficiência em uma perícia, uma ferramenta e uma arma à escolha."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e mais um idioma à escolha."
+   ],
+   [
+    "Proficiência",
+    "Proficiência em uma perícia, uma ferramenta e uma arma à escolha."
+   ]
+  ]
+ },
+ "ithorian": {
+  "nome": "Ithoriano",
+  "nota": "Resistência a sônico; grito sônico em cone; Natureza e kit de bioanálise; atrapalha inimigos com apelo à paz; entende o Básico mas não o fala.",
+  "bio": "Com duas bocas e quatro gargantas, os ithorianos falam em estéreo e são conhecidos como pacifistas que veneram a natureza. Vêm de Ithor, mundo de florestas preservadas.",
+  "tr": [
+   [
+    "Apelo à Paz",
+    "Como ação, exige que os inimigos busquem a paz: até o fim do seu próximo turno, inimigos a até 3 m que o vejam têm desvantagem nos ataques contra seus aliados. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Fôlego Longo",
+    "Prende a respiração por até 15 minutos."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Ithorês; entende o Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Lei da Vida",
+    "Proficiência em Natureza e no kit de bioanálise."
+   ],
+   [
+    "Resistência Sônica",
+    "Resistência a dano sônico."
+   ],
+   [
+    "Grito Sônico",
+    "Como ação, solta um cone de 4,5 m: cada criatura faz salvaguarda de SAB (CD 8 + proficiência + mod. de CON) e sofre 2d6 de dano sônico se falhar, metade se passar (4d6 no 5º nível, 6d6 no 11º, 8d6 no 17º). Não afeta constructos. Usos iguais ao bônus de proficiência por descanso longo."
+   ]
+  ]
+ },
+ "jawa": {
+  "nome": "Jawa",
+  "nota": "Pequeno; visão no escuro 18 m; Prestidigitação; ferramentas de funileiro e engenhocas; poderes de tecnologia inatos; entende o Básico mas não o fala.",
+  "bio": "Pequenos, de mantos marrons e olhos amarelos brilhantes, os jawas vasculham os desertos de Tatooine atrás de sucata e droides para revender.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Rastejar, Encolher e Implorar",
+    "Como ação, se encolhe de forma patética: até o fim do seu próximo turno, aliados têm vantagem nos ataques contra inimigos a até 3 m de você que o vejam. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Adaptação ao Calor",
+    "Vantagem em salvaguardas de CON contra exaustão por calor extremo."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Jawês e a língua de comércio jawa; entende o Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Curioso da Tecnologia",
+    "Conhece o poder de tecnologia à vontade explosão iônica. No 3º nível, conjura consertar droide uma vez por descanso longo; no 5º, imobilizar droide uma vez por descanso longo. Usa INT e dispensa o wristpad."
+   ],
+   [
+    "Ladrões",
+    "Proficiência em Prestidigitação."
+   ],
+   [
+    "Gatuno",
+    "Proficiência em Prestidigitação."
+   ],
+   [
+    "Funileiro",
+    "Proficiência em ferramentas de funileiro. Com 1 hora e 100 créditos de material, monta uma engenhoca Miúda (CA 5, 1 PV); com a ação Usar Objeto ela faz uma pequena explosão, um barulho alto repetido por 1 minuto, fumaça por 1 minuto ou um pequeno incêndio elétrico. Mantém até seu bônus de proficiência em engenhocas; cada uma para após 24 h longe de você e pode ser desmontada para recuperar o material."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "kel_dor": {
+  "nome": "Kel Dor",
+  "nota": "Visão no escuro 18 m; telepatia 9 m; resistência a necrótico; sobrevive horas no vácuo; precisa de máscara em atmosfera de oxigênio.",
+  "bio": "Os kel dor usam máscara e óculos fora de casa, pois respiram a atmosfera de hélio de Dorin. Têm fama de justos e de manter a calma.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Biologia Estranha",
+    "Não respira oxigênio: usa uma máscara respiratória e, se ela for tirada num ambiente com oxigênio, fica inconsciente."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kel Dor."
+   ],
+   [
+    "Vida no Vácuo",
+    "Resistência a dano necrótico. No vácuo do espaço, sobrevive um número de horas igual ao mod. de CON (mínimo 1), em vez de rodadas."
+   ],
+   [
+    "Telepatia",
+    "Comunica-se por telepatia com criaturas a até 9 m com quem compartilhe um idioma."
+   ]
+  ]
+ },
+ "mon_calamari": {
+  "nome": "Mon Calamari",
+  "nota": "Anfíbio; natação 9 m; visão no escuro 18 m; resistência a frio; vantagem contra lentidão; um instrumento musical.",
+  "bio": "Anfíbios de cabeça abobadada e olhos grandes, os mon calamari são engenheiros navais e almirantes renomados. Vêm do mundo oceânico de Dac, também chamado Mon Cala.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Mon Cal e mais um idioma à escolha."
+   ],
+   [
+    "Resistência Mon Calamari",
+    "Vantagem em salvaguardas contra a condição lento e resistência a dano de frio."
+   ],
+   [
+    "Musical",
+    "Proficiência em um instrumento musical à escolha."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "nautolan": {
+  "nome": "Nautolano",
+  "nota": "Anfíbio; natação 9 m; visão no escuro 18 m; CA 12 + DES sem armadura; vantagem em Intuição para ler emoções; especialista em Percepção pelo olfato.",
+  "bio": "Anfíbios de tentáculos na cabeça que percebem o humor dos outros, os nautolanos são resistentes e ótimos nadadores. Vêm do mundo aquático de Glee Anselm.",
+  "tr": [
+   [
+    "Olfato Apurado",
+    "Em testes de SAB (Percepção) com olfato, conta como tendo especialização na perícia."
+   ],
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES."
+   ],
+   [
+    "Perspicaz",
+    "Vantagem em testes de SAB (Intuição) para perceber emoções."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Nautila (que só se pronuncia direito debaixo d'água)."
+   ],
+   [
+    "Empatia Natural",
+    "Vantagem em testes de SAB (Intuição) para perceber emoções de humanoides e feras a até 3 m."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "rodian": {
+  "nome": "Rodiano",
+  "nota": "Visão no escuro 18 m; escalada 9 m; Sobrevivência e Furtividade; vantagem em Percepção por audição e olfato.",
+  "bio": "De pele verde, olhos facetados e focinho comprido, os rodianos vêm de Rodia, onde a caça é tradição. Muitos viram caçadores de recompensa.",
+  "tr": [
+   [
+    "Bons Escaladores",
+    "Deslocamento de escalada de 9 m."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Caçador",
+    "Proficiência em Sobrevivência e Furtividade."
+   ],
+   [
+    "Audição e Olfato Aguçados",
+    "Vantagem em testes de SAB (Percepção) que envolvam audição ou olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Rodês; também se comunicam entre si por feromônios."
+   ],
+   [
+    "Caçador Espreitador",
+    "Proficiência em Sobrevivência e Furtividade."
+   ]
+  ]
+ },
+ "sith_pureblood": {
+  "nome": "Sith Puro-Sangue",
+  "nota": "Visão no escuro 18 m; Percepção e Intimidação; chicote-sabre, vibrochicote e rede; poderes da Força inatos (CAR).",
+  "bio": "Os sith são uma espécie orgulhosa e violenta de pele avermelhada, com muitos sensíveis à Força. Surgiram em Korriban, no isolado Abismo Estígio da Orla Exterior.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Sensível à Força",
+    "Conhece o poder da Força à vontade denunciar. No 3º nível, conjura maldição uma vez por descanso longo; no 5º, rogar maldição uma vez por descanso longo. Usa CAR para esses poderes."
+   ],
+   [
+    "Sentidos Aguçados",
+    "Proficiência em Percepção."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Sith."
+   ],
+   [
+    "Ameaçador",
+    "Proficiência em Intimidação."
+   ],
+   [
+    "Sádico",
+    "Proficiência com chicote-sabre, vibrochicote e rede."
+   ]
+  ]
+ },
+ "togruta": {
+  "nome": "Togruta",
+  "nota": "Visão no escuro 18 m; sentido sísmico 9 m; Sobrevivência; esconde-se em fenômenos naturais.",
+  "bio": "De pele colorida com listras brancas e montrais ocos na cabeça, os togruta sentem o espaço ao redor como caçadores em grupo. Vêm de Shili, planeta de savanas e matas.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Togruti."
+   ],
+   [
+    "Máscara da Natureza",
+    "Pode tentar se esconder mesmo só levemente encoberto por folhagem, chuva forte, neve, névoa e fenômenos naturais parecidos."
+   ],
+   [
+    "Percepção dos Montrais",
+    "Sentido sísmico de 9 m: localiza a origem de vibrações se você e a fonte tocam o mesmo chão ou material. Não detecta criaturas voando ou incorpóreas."
+   ],
+   [
+    "Caçadores Selvagens",
+    "Proficiência em Sobrevivência."
+   ]
+  ]
+ },
+ "trandoshan": {
+  "nome": "Trandoshano",
+  "nota": "Visão no escuro 18 m; garras 1d4; CA 12 + DES sem armadura; regenera com dado de vida como reação; bônus por aliados ao falhar.",
+  "bio": "Répteis grandes e de escamas duras, os trandoshanos veneram a caça e são caçadores de recompensa temidos. O mundo natal é Trandosha, vizinho de Kashyyyk.",
+  "tr": [
+   [
+    "Garras",
+    "Suas garras são armas naturais para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES."
+   ],
+   [
+    "Fôlego Longo",
+    "Prende a respiração por até 15 minutos."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Dosh."
+   ],
+   [
+    "Regenerativo",
+    "Ao sofrer dano que não o deixe a 0 PV, pode usar a reação e gastar um dado de vida para recuperar PV."
+   ],
+   [
+    "Manter a Pose",
+    "Ao errar uma jogada de ataque ou falhar num teste de atributo ou salvaguarda, soma um bônus igual ao número de aliados que vê a até 9 m (máximo +5). Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "tusken": {
+  "nome": "Tusken",
+  "nota": "Adestrar Animais e Sobrevivência; avança como ação bônus; medo 1/dia; rifle ciclador e vibromachado; não usa poderes de tecnologia.",
+  "bio": "Também chamados de Povo da Areia, os tusken vivem cobertos dos pés à cabeça e vagam pelos desertos de Tatooine em clãs nômades.",
+  "tr": [
+   [
+    "Agressivo",
+    "Como ação bônus, move-se até seu deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele."
+   ],
+   [
+    "Tratador de Animais",
+    "Proficiência em Adestrar Animais."
+   ],
+   [
+    "Proteção do Deserto",
+    "Vantagem em salvaguardas contra ficar cego."
+   ],
+   [
+    "Rugido Temível",
+    "Uma vez por dia, conjura o poder da Força medo, usando CAR."
+   ],
+   [
+    "Rugido Intimidador",
+    "Uma vez por dia, conjura o poder da Força medo, usando CAR."
+   ],
+   [
+    "Idiomas",
+    "Fala Tusken (sem escrita) e fala, lê e escreve Básico Galáctico; também usa a língua de sinais tusken."
+   ],
+   [
+    "Sobreviventes das Areias",
+    "Proficiência em Sobrevivência; deserto não é terreno difícil; vantagem em salvaguardas de CON contra exaustão por calor extremo."
+   ],
+   [
+    "Avesso à Tecnologia",
+    "Não usa poderes de tecnologia nem pega níveis em classes conjuradoras de tecnologia."
+   ],
+   [
+    "Armas Tusken",
+    "Proficiência com rifle ciclador e vibromachado."
+   ]
+  ]
+ },
+ "twi_lek": {
+  "nome": "Twi'lek",
+  "nota": "Visão no escuro 18 m; resistência a veneno e vantagem contra veneno e doença; Atuação; Enganação ou Persuasão; desarmado 1d4 com acuidade.",
+  "bio": "Os twi'leks têm dois lekku (tentáculos na cabeça) com que também se comunicam em silêncio. Vêm de Ryloth, mundo árido onde a comida é escassa.",
+  "tr": [
+   [
+    "Carismático",
+    "Proficiência em Enganação ou Persuasão (à escolha)."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Dançarinos Elegantes",
+    "Proficiência em Atuação."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Twi'leki; conversa com outros twi'leks pelo movimento dos lekku."
+   ],
+   [
+    "Antitoxinas Naturais",
+    "Vantagem em salvaguardas contra veneno e doença e resistência a dano venenoso."
+   ],
+   [
+    "Lutador Desarmado",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ]
+  ]
+ },
+ "weequay": {
+  "nome": "Weequay",
+  "nota": "Visão no escuro 18 m; CA 13 + DES sem armadura; vantagem contra calor; Enganação ou Persuasão; duas armas à escolha; crítico com dado extra.",
+  "bio": "De pele grossa e curtida, os weequays vêm do mundo desértico de Sriluur e são vistos com frequência como piratas e mercenários.",
+  "tr": [
+   [
+    "Encantador",
+    "Proficiência em Enganação ou Persuasão."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Sriluuriano; fala sem palavras com outros weequays a até 9 m por feromônios."
+   ],
+   [
+    "Ataques Selvagens",
+    "Num acerto crítico com ataque corpo a corpo com arma, rola mais um dos dados de dano da arma e soma ao dano extra do crítico."
+   ],
+   [
+    "Pele Curtida",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES. Vantagem em salvaguardas de CON contra exaustão por calor extremo."
+   ],
+   [
+    "Treino com Armas",
+    "Proficiência em duas vibroarmas ou blasters à escolha."
+   ]
+  ]
+ },
+ "wookiee": {
+  "nome": "Wookiee",
+  "nota": "Visão no escuro 18 m; garras 1d4; CA 13 + DES sem armadura; escalada 9 m; Intimidação; Compleição Poderosa; entende o Básico mas não o fala.",
+  "bio": "Gigantes peludos que passam dos 2,4 m, os wookiees são fortes, leais e ferozes quando irritados. Vivem nas árvores colossais de Kashyyyk.",
+  "tr": [
+   [
+    "Garras",
+    "Suas garras são armas naturais para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Pelagem Grossa",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES. Vantagem em salvaguardas de CON contra exaustão por frio extremo."
+   ],
+   [
+    "Idiomas",
+    "Fala, lê e escreve Shyriiwook; entende o Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Ameaçador",
+    "Proficiência em Intimidação."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ],
+   [
+    "Escalador",
+    "Deslocamento de escalada de 9 m; vantagem em salvaguardas de FOR e testes de FOR (Atletismo) para escalar."
+   ]
+  ]
+ },
+ "zabrak": {
+  "nome": "Zabrak",
+  "nota": "Visão no escuro 18 m; +1 PV por nível; Segundo Coração; Persuasão ou Intimidação; ferramentas de artesão; desarmado 1d4 com acuidade.",
+  "bio": "Quase humanos com uma coroa de chifres e tatuagens marcantes, os zabrak são determinados e independentes. O mundo de origem é Iridonia.",
+  "tr": [
+   [
+    "Coercivo",
+    "Proficiência em Persuasão ou Intimidação (à escolha)."
+   ],
+   [
+    "Artesãos",
+    "Proficiência em um conjunto de ferramentas de artesão à escolha."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Zabraki."
+   ],
+   [
+    "Segundo Coração",
+    "Ao cair a 0 PV sem morrer na hora, fica com 1 PV. Uma vez por descanso longo."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ],
+   [
+    "Lutador Desarmado",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ]
+  ]
+ }
+}

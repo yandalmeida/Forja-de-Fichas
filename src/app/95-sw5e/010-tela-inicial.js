@@ -106,7 +106,6 @@ function holoRola(){
 
 /* ---------- telas em construção ---------- */
 const SW_OBRAS={
-  ficha:  {titulo:'Fichas de SW5e',  texto:'A criação de personagens chega na próxima atualização: classes, arquétipos, espécies, antecedentes e talentos do SW5e, passo a passo como no D&D.'},
   oficina:{titulo:'Oficina do SW5e', texto:'Quando o conteúdo do SW5e chegar, a Oficina vai criar espécies, armas e poderes próprios para as suas mesas.'},
   tomo:   {titulo:'Holocron',        texto:'A enciclopédia do SW5e (classes, espécies, poderes da Força e de Tecnologia, equipamentos) chega junto com o conteúdo.'},
 };
@@ -115,7 +114,9 @@ function swObrasHTML(qual){
   return `<section class="card swobras"><span class="ic" aria-hidden="true">★</span><h1>${esc(o.titulo)}</h1><p>${esc(o.texto)}</p>
     <div class="row" style="justify-content:center;gap:8px"><a class="btn" href="#inicio">Voltar ao início</a><a class="btn ghost" href="#novidades">Ver novidades</a></div></section>`;
 }
-function swObrasModal(qual){
-  const o=SW_OBRAS[qual];
-  modal(`<h3>★ ${esc(o.titulo)}</h3><p>${esc(o.texto)}</p><div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Entendi</button></div>`);
+
+/* ---------- criação de ficha ---------- */
+/* o rascunho do assistente de criação do D&D, já no mundo SW5e (regras de 2014, só o pacote sw5e) */
+function swNovoRascunho(){
+  return {...newDraft(),sis:'2014',mundo:'sw5e',packs:['sw5e'],classe:'sw_guerreiro',sk:'',especie:'human',bg:'soldier',re:[],bgSk:[]};
 }

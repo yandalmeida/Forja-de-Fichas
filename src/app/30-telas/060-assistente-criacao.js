@@ -3,6 +3,13 @@ let w=null;
 function newDraft(){return{sis:'2024',packs:['xge'],step:0,nome:'',jogador:'',classe:'guerreiro',sub:'',sk:'',nivel:1,especie:'humano',bg:'soldado',bgModo:'21',p2:'for',p1:'con',metodo:'padrao',pool:[15,14,13,12,10,8],asg:{for:0,des:1,con:2,int:3,sab:4,car:5},pb:{for:8,des:8,con:8,int:8,sab:8,car:8},man:{for:10,des:10,con:10,int:10,sab:10,car:10},rolls:null,skC:[],skE:[],skH:[],armadura:'nenhuma',escudo:false,armas:[]}}
 function base(d){const o={};A.forEach(a=>o[a]=d.metodo==='compra'?d.pb[a]:d.metodo==='manual'?+d.man[a]:(d.metodo==='rolagem'?(d.rolls||[])[d.asg[a]]:d.pool[d.asg[a]])||8);return o}
 function bonusBg(d){const b={};const bg=bgOf(d);if(d.bgModo==='111')bg.a.forEach(a=>b[a]=1);else{b[d.p2]=2;b[d.p1]=(b[d.p1]||0)+1}return b}
+/* perícias que o antecedente dá: todas as da lista, ou as escolhidas (d.bgSk) quando ele manda escolher algumas (skQ, no SW5e) */
+function bgPericias(d){
+  const bg=bgOf(d);
+  if(!bg.skQ||bg.skQ>=bg.sk.length)return bg.sk;
+  d.bgSk=(d.bgSk||[]).filter(k=>bg.sk.includes(k)).slice(0,bg.skQ);
+  return d.bgSk;
+}
 function bonusRaca(d){const rc=spOf(d),o={...(rc.a||{})};if(rc.esc)(d.re||[]).slice(0,rc.esc.n).forEach(a=>o[a]=(o[a]||0)+(rc.esc.v||1));return o}
 function finalAttr(d){const b=base(d),bb=d.sis==='2014'?bonusRaca(d):bonusBg(d),o={};A.forEach(a=>o[a]=Math.min(20,b[a]+(bb[a]||0)));return o}
 const STEPS=['Conceito','Origem','Atributos','Perícias','Equipamento'];
@@ -59,7 +66,7 @@ function perChipsHTML(gs,sel,prof,act,exps){const usados=new Set(exps||[]),out=[
 const ferGrupo=de=>PROFS.FER.filter(x=>de.split('|').includes(x[3]));
 function ferFixos(d){const C=PROFS.CLS[d.classe]||{},B=PROFS.bgx(d.sis,d.bg)||{};return[...new Set([...(C.fixo||[]),...(B.fixo||[])])]}
 function ferWz(d){return[...new Set([...ferFixos(d),...(d.ferC||[]),...(d.ferB||[])])]}
-function idiFixos(d){const C=PROFS.CLS[d.classe]||{},S=SPT(d)[d.especie]||{};return[...new Set(['Comum',...(C.idi||[]),...(S.idi||[])])]}
+function idiFixos(d){const C=PROFS.CLS[d.classe]||{},S=SPT(d)[d.especie]||{};return[...new Set([...(ehSw(d)?[]:['Comum']),...(C.idi||[]),...(S.idi||[])])]}
 function idiQ(d){const C=PROFS.CLS[d.classe]||{},B=PROFS.bgx(d.sis,d.bg)||{},S=SPT(d)[d.especie]||{};return(d.sis==='2014'?(B.idi||0):2+(C.idiQ||0))+(+S.idiX||0)}
 function idiFerHTML(d){d.idi=d.idi||[];const C=PROFS.CLS[d.classe]||{},B=PROFS.bgx(d.sis,d.bg)||{},fx=idiFixos(d),qI=idiQ(d),fixT=ferFixos(d);
  d.ferC=(d.ferC||[]).filter(k=>C.de&&ferGrupo(C.de).some(x=>x[0]===k)&&!fixT.includes(k)).slice(0,C.q||0);
@@ -75,7 +82,7 @@ function idiFerHTML(d){d.idi=d.idi||[];const C=PROFS.CLS[d.classe]||{},B=PROFS.b
  if(!PROFS.bgx(d.sis,d.bg))h+=`<p class="mute" style="font-size:14px;margin:6px 0 0">Esse antecedente não tem ferramentas cadastradas: adicione na ficha, em Idiomas e ferramentas.</p>`;
  if(!fixT.length&&!C.q&&!B.esc)h+=`<p class="mute" style="font-size:14px;margin:4px 0 0">Nenhuma ferramenta da classe ou do antecedente.</p>`;
  return h+`<p class="mute" style="font-size:13px;margin:8px 0 0">Outras proficiências (de talentos ou combinadas com o mestre) podem ser adicionadas na ficha.</p>`}
-function draftF(d){return{sis:d.sis,packs:d.sis==='hb'?[]:d.packs,classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:''},...(d.mc||[]).filter(x=>x.c).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):''}))],esc:d.esc||(d.esc={}),inv:d.inv||(d.inv=[]),pacto:d.pacto||'',face:'donzela',skills:{},attr:{}}}
+function draftF(d){return{sis:d.sis,mundo:d.mundo,packs:d.sis==='hb'?[]:d.packs,classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:''},...(d.mc||[]).filter(x=>x.c).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):''}))],esc:d.esc||(d.esc={}),inv:d.inv||(d.inv=[]),pacto:d.pacto||'',face:'donzela',skills:{},attr:{}}}
 function estSlots(d){if(d.sis==='2014')return[];const out=[];[{c:d.classe,n:mainLv(d)},...(d.mc||[]).map(x=>({c:x.c,n:+x.n}))].forEach(({c,n})=>{if(c==='guerreiro'&&n>=1||((c==='paladino'||c==='patrulheiro')&&n>=2))out.push(c)});d.estilos=(d.estilos||[]).slice(0,out.length);return out}
 function escWzHTML(d){const df=draftF(d);let h='';
  const es=estSlots(d);if(es.length){const ops=Object.entries(TL.T).filter(([k,t])=>t.cat==='estilo'&&(t.pk==='hb'||okPk(d,t,true))).sort((a,b)=>a[1].n.localeCompare(b[1].n));
@@ -90,7 +97,7 @@ function escWzHTML(d){const df=draftF(d);let h='';
    const ops=Object.entries(window.INV).filter(([k,x])=>(x.v==='*'||v==='*'||x.v===v)&&invPk(df,x)&&(d.inv.includes(k)||!invPorque(df,k,x,n))).sort((a,b)=>a[1].n.localeCompare(b[1].n));
    h+=`<label style="margin-top:14px">Invocações Místicas (${d.inv.length}/${max})</label><p class="mute" style="font-size:13px;margin:0 0 6px">Só aparecem as que você já pode pegar; novas opções surgem conforme escolhe o pacto e outras invocações.</p><div class="chips">${ops.map(([k,x])=>{const on=d.inv.includes(k);return`<button class="chip ${on?'on':''}" data-a="winv" data-v="${k}" title="${esc(x.r)}" ${!on&&d.inv.length>=max?'disabled':''}>${esc(x.n)}</button>`}).join('')}</div>${d.inv.length?`<div class="info" style="margin-top:6px;font-size:14px">${d.inv.map(k=>`<b>${esc(window.INV[k].n)}</b>: ${esc(window.INV[k].r)}`).join('<br>')}</div>`:''}`}}
  return h?`<h3 style="margin:22px 0 0">Escolhas de classe</h3>`+h:''}
-function profWz(d){const bg=bgOf(d),sp=spOf(d),s=new Set([...bg.sk,...d.skC,...d.skE,...(d.sis==='2014'&&sp.sk?sp.sk:[])]);
+function profWz(d){const sp=spOf(d),s=new Set([...bgPericias(d),...d.skC,...d.skE,...(d.sis==='2014'&&sp.sk?sp.sk:[])]);
  if(d.sis!=='2014'&&(tOrig(d)==='habilidoso'||(temHum(d)&&tSlot(d,'hum')==='habilidoso')))d.skH.forEach(k=>s.add(k));
  ferWz(d).forEach(t=>s.add('t:'+t));
  ['tob','hob'].forEach(b=>{const T=d[b];if(!T)return;const sl=b==='tob'?'bg':'hum';if(tSlot(d,sl)==='hb'&&(sl==='bg'||temHum(d)))(T.sk||[]).forEach(k=>s.add(k))});return s}
@@ -158,7 +165,7 @@ function renderWz(){if(modoSis()==='cpr'&&cw)return cpWzRender();
  let h=`<div class="steps">${STEPS.map((s,i)=>`<span class="${i<=d.step?'on':''}"></span>`).join('')}</div><div class="mute" style="font-weight:700">Passo ${d.step+1} de 5 · ${STEPS[d.step]}</div>`;
  if(d.step===0){
   h+=`<h2>Quem é o seu personagem?</h2>${d.mesa&&SES&&SES.id===d.mesa?`<p class="mute" style="margin:8px 0 0">Para a mesa <b>${esc(SES.nome)}</b>: as regras dela já estão marcadas, e o personagem entra nela quando ficar pronto.</p>`:''}
-  <div style="margin-top:14px"><label>Sistema de regras</label><div class="seg" style="max-width:560px"><button data-a="wset" data-k="sis" data-v="2024" class="${d.sis==='2024'?'on':''}">D&amp;D 2024</button><button data-a="wset" data-k="sis" data-v="2014" class="${d.sis==='2014'?'on':''}">D&amp;D 5e (2014)</button><button data-a="wset" data-k="sis" data-v="hb" class="${d.sis==='hb'?'on':''}">Homebrew</button></div>
+  ${ehSw(d)?'<p class="mute" style="margin:8px 0 0">SW5e usa as regras do 5e (2014) com o conteúdo de Star Wars.</p>':''}<div style="margin-top:14px${ehSw(d)?';display:none':''}"><label>Sistema de regras</label><div class="seg" style="max-width:560px"><button data-a="wset" data-k="sis" data-v="2024" class="${d.sis==='2024'?'on':''}">D&amp;D 2024</button><button data-a="wset" data-k="sis" data-v="2014" class="${d.sis==='2014'?'on':''}">D&amp;D 5e (2014)</button><button data-a="wset" data-k="sis" data-v="hb" class="${d.sis==='hb'?'on':''}">Homebrew</button></div>
   ${d.sis==='hb'?`<p class="mute" style="font-size:14px;margin:8px 0 0">Todos os livros liberados, mais as suas criações da Oficina de Homebrew.</p>`:''}</div>
   <div class="f2">
   <div><label for="w-nome">Nome do personagem</label><input id="w-nome" data-w="nome" value="${esc(d.nome)}" placeholder="Ex.: Lyra Ventoleste"></div>
@@ -166,16 +173,18 @@ function renderWz(){if(modoSis()==='cpr'&&cw)return cpWzRender();
   <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${optsCl(d,d.classe,1)}</select></div>
   <div><label for="w-sk">Subclasse</label>${mainLv(d)>=R.subNv(d.classe,d.sis)?`<select id="w-sk" data-w="sk" data-r>${subOpts(d.classe,d.sk,d)}</select>${d.sk==='custom'?`<input data-w="sub" value="${esc(d.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">`:''}`:`<div class="info" style="min-height:44px">Escolhida no nível ${R.subNv(d.classe,d.sis)}</div>`}</div>
   <div><label for="w-nv">Nível</label><select id="w-nv" data-w="nivel" data-r>${Array.from({length:maxL(d)},(_,i)=>`<option${i+1==d.nivel?' selected':''}>${i+1}</option>`).join('')}</select></div>
-  <div><label for="w-sp">${d.sis==='2014'?'Raça':'Espécie'}</label><select id="w-sp" data-w="especie" data-r>${optsSp(d,d.especie)}</select></div>${(t=>t&&t.esc?`<div><label for="w-esp2">${t.esc.lab}</label><select id="w-esp2" data-w="espEsc" data-r><option value="">— escolher —</option>${Object.entries(t.esc.op).map(([k,v])=>`<option value="${k}"${d.espEsc===k?' selected':''}>${v[0]}${v[1]?` (${v[1]})`:''}</option>`).join('')}</select></div>`:'')(trOf(d))}</div>
+  <div><label for="w-sp">${d.sis==='2014'&&!ehSw(d)?'Raça':'Espécie'}</label><select id="w-sp" data-w="especie" data-r>${optsSp(d,d.especie)}</select></div>${(t=>t&&t.esc?`<div><label for="w-esp2">${t.esc.lab}</label><select id="w-esp2" data-w="espEsc" data-r><option value="">— escolher —</option>${Object.entries(t.esc.op).map(([k,v])=>`<option value="${k}"${d.espEsc===k?' selected':''}>${v[0]}${v[1]?` (${v[1]})`:''}</option>`).join('')}</select></div>`:'')(trOf(d))}</div>
   ${mcHTMLwz(d)}
-  <div class="info"><b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a=>AN[a]).join(' e ')} · escolhe ${cl.k} perícias${cl.cast?` · conjurador (${AN[cl.ca]})`:''}.<br><b>${esc(sp.n)}</b>: deslocamento ${String(sp.m).replace('.',',')} m${sp.nota?' · '+esc(sp.nota):''}.</div>${d.sis!=='hb'?`<details class="card wzliv" id="wzLiv"${wzLiv?' open':''}><summary><b>📚 Livros e homebrew</b> <span class="mute">${d.packs.length?d.packs.length+(d.packs.length>1?' livros extras liberados':' livro extra liberado'):'só o Livro do Jogador'}</span></summary>${packChips(d.packs,d.sis,'wpack')}</details>`:''}`;
+  <div class="info"><b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a=>AN[a]).join(' e ')} · escolhe ${cl.k} perícias${cl.cast?` · conjurador (${AN[cl.ca]})`:''}.<br><b>${esc(sp.n)}</b>: deslocamento ${String(sp.m).replace('.',',')} m${sp.nota?' · '+esc(sp.nota):''}.</div>${d.sis!=='hb'&&!ehSw(d)?`<details class="card wzliv" id="wzLiv"${wzLiv?' open':''}><summary><b>📚 Livros e homebrew</b> <span class="mute">${d.packs.length?d.packs.length+(d.packs.length>1?' livros extras liberados':' livro extra liberado'):'só o Livro do Jogador'}</span></summary>${packChips(d.packs,d.sis,'wpack')}</details>`:''}`;
  }else if(d.step===1&&d.sis==='2014'){
   const rb=bonusRaca(d);d.re=d.re||[];
-  h+=`<h2>Raça e antecedente</h2><p class="mute">No 5e (2014) os aumentos de atributo vêm da raça; o antecedente dá perícias.</p>
+  h+=ehSw(d)?`<h2>Espécie e antecedente</h2><p class="mute">No SW5e os aumentos de atributo vêm da espécie; o antecedente dá perícias.</p>`:`<h2>Raça e antecedente</h2><p class="mute">No 5e (2014) os aumentos de atributo vêm da raça; o antecedente dá perícias.</p>`;
+  h+=`
   <div class="info" style="margin:14px 0">${esc(sp.n)}: <b>${Object.entries(rb).filter(([,v])=>v).map(([a,v])=>'+'+v+' '+AB[a]).join(', ')||'escolha abaixo'}</b>${sp.nota?' · '+esc(sp.nota):''}</div>
-  ${sp.esc?`<label>+${sp.esc.v||1} em ${sp.esc.n} atributo${sp.esc.n>1?'s':''} à escolha (${d.re.length}/${sp.esc.n})</label><div class="chips" style="margin-bottom:16px">${A.filter(a=>!sp.esc.not.includes(a)).map(a=>`<button class="chip ${d.re.includes(a)?'on':''}" data-a="wre" data-v="${a}" ${!d.re.includes(a)&&d.re.length>=sp.esc.n?'disabled':''}>${AN[a]}</button>`).join('')}</div>`:''}
+  ${sp.esc?`<label>+${sp.esc.v||1} em ${sp.esc.n} atributo${sp.esc.n>1?'s':''} à escolha (${d.re.length}/${sp.esc.n})</label><div class="chips" style="margin-bottom:16px">${A.filter(a=>sp.esc.de?sp.esc.de.includes(a):!(sp.esc.not||[]).includes(a)).map(a=>`<button class="chip ${d.re.includes(a)?'on':''}" data-a="wre" data-v="${a}" ${!d.re.includes(a)&&d.re.length>=sp.esc.n?'disabled':''}>${AN[a]}</button>`).join('')}</div>`:''}
   <div class="f2"><div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${optsBg(d,d.bg)}</select></div></div>${bgcHTML(d)}
-  <div class="info">Perícias do antecedente: <b>${bg.sk.map(k=>SKN[k]).join(', ')}</b>${bg.r?'<br>'+esc(bg.r):''}${sp.talento?' · Você escolhe um talento ao terminar a ficha.':''}</div>`;
+  ${bg.skQ&&bg.skQ<bg.sk.length?`<label style="margin-top:12px">Perícias do antecedente: escolha ${bg.skQ} (${bgPericias(d).length}/${bg.skQ})</label><div class="chips">${bg.sk.map(k=>`<button class="chip ${bgPericias(d).includes(k)?'on':''}" data-a="wbgsk" data-v="${k}" aria-pressed="${bgPericias(d).includes(k)}" ${!bgPericias(d).includes(k)&&bgPericias(d).length>=bg.skQ?'disabled':''}>${SKN[k]}</button>`).join('')}</div>`:''}
+  <div class="info">${bg.skQ&&bg.skQ<bg.sk.length?'':`Perícias do antecedente: <b>${bg.sk.map(k=>SKN[k]).join(', ')}</b>`}${bg.r?(bg.skQ&&bg.skQ<bg.sk.length?'':'<br>')+esc(bg.r):''}${sp.talento?' · Você escolhe um talento ao terminar a ficha.':''}</div>`;
  }else if(d.step===1){
   if(d.bgModo==='21'){if(!bg.a.includes(d.p2))d.p2=bg.a[0];if(!bg.a.includes(d.p1)||d.p1===d.p2)d.p1=bg.a.find(a=>a!==d.p2)}
   h+=`<h2>Antecedente</h2><p class="mute">Nas regras 2024 os aumentos de atributo vêm do antecedente.</p><div class="f2"><div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${optsBg(d,d.bg)}</select></div></div>${bgcHTML(d)}
@@ -197,11 +206,11 @@ function renderWz(){if(modoSis()==='cpr'&&cw)return cpWzRender();
    else ctl='<span class="mute">—</span>';
    return`<div class="card ab"><div class="ttl">${AN[a]}</div>${ctl}<div class="big">${fin[a]}</div><div class="sm">mod ${sg(mod(fin[a]))}${bb[a]?` · +${bb[a]} ${orig}`:''}${fin[a]>pre[a]?` · +${fin[a]-pre[a]} níveis`:''}</div></div>`}).join('')}</div>`+asiHTML(d);
  }else if(d.step===3){
-  const fixed=new Set([...bg.sk,...(d.sis==='2014'&&sp.sk?sp.sk:[])]);
+  const fixed=new Set([...bgPericias(d),...(d.sis==='2014'&&sp.sk?sp.sk:[])]);
   d.skC=d.skC.filter(k=>cl.sk.includes(k)&&!fixed.has(k));
   d.skE=d.skE.filter(k=>!fixed.has(k)&&!d.skC.includes(k));
   h+=`<h2>Perícias</h2><p class="mute">As do antecedente já vêm marcadas. Escolha as da classe${sp.ex?' e da espécie':''}.</p>
-  <label>Antecedente (${esc(bg.n)})</label><div class="chips" style="margin-bottom:18px">${bg.sk.map(k=>`<span class="chip lock" style="display:inline-flex;align-items:center">${SKN[k]}</span>`).join('')}</div>
+  <label>Antecedente (${esc(bg.n)})</label><div class="chips" style="margin-bottom:18px">${bgPericias(d).map(k=>`<span class="chip lock" style="display:inline-flex;align-items:center">${SKN[k]}</span>`).join('')}</div>
   <label>${esc(cl.n)}: escolha ${cl.k} (${d.skC.length}/${cl.k})</label><div class="chips" style="margin-bottom:18px">${cl.sk.map(k=>fixed.has(k)?'':`<button class="chip ${d.skC.includes(k)?'on':''}" data-a="skc" data-v="${k}" ${!d.skC.includes(k)&&(d.skC.length>=cl.k||d.skE.includes(k))?'disabled':''}>${SKN[k]}</button>`).join('')}</div>`;
   if(sp.ex){const of=sp.ex.of||ALLSK;h+=`<label>${esc(sp.n)}: escolha ${sp.ex.k} (${d.skE.length}/${sp.ex.k})</label><div class="chips">${of.map(k=>fixed.has(k)||d.skC.includes(k)?'':`<button class="chip ${d.skE.includes(k)?'on':''}" data-a="ske" data-v="${k}" ${!d.skE.includes(k)&&d.skE.length>=sp.ex.k?'disabled':''}>${SKN[k]}</button>`).join('')}</div>`}
   if(d.sis!=='2014'&&(tOrig(d)==='habilidoso'||(temHum(d)&&tSlot(d,'hum')==='habilidoso'))){d.skH=d.skH.filter(k=>!fixed.has(k)&&!d.skC.includes(k)&&!d.skE.includes(k));h+=`<label style="margin-top:18px">Talento Habilidoso: escolha 3 (${d.skH.length}/3)</label><div class="chips">${ALLSK.map(k=>fixed.has(k)||d.skC.includes(k)||d.skE.includes(k)?'':`<button class="chip ${d.skH.includes(k)?'on':''}" data-a="skh" data-v="${k}" ${!d.skH.includes(k)&&d.skH.length>=3?'disabled':''}>${SKN[k]}</button>`).join('')}</div>`}
@@ -216,15 +225,16 @@ function renderWz(){if(modoSis()==='cpr'&&cw)return cpWzRender();
   ${(d.mc||[]).length&&mcReqFalta(d).length?`<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(mcReqFalta(d).join('; '))}. A ficha será criada mesmo assim.</div>`:''}
   <div class="info" style="margin-top:18px">Tudo pode ser ajustado depois na ficha: atributos, perícias, nível, multiclasse, armas e magias.</div>`;
  }
- const ok=d.step!==3||d.skC.length===cl.k;
+ const bgFalta=d.step===1&&bg.skQ&&bg.skQ<bg.sk.length&&bgPericias(d).length<bg.skQ;
+ const ok=(d.step!==3||d.skC.length===cl.k)&&!bgFalta;
  h+=`<div class="nav"><button class="btn" data-a="${d.step?'wprev':'cancelar'}">${d.step?'← Voltar':'Cancelar'}</button><button class="btn pri" data-a="${d.step<4?'wnext':'criar'}" ${ok?'':'disabled style="opacity:.5"'}>${d.step<4?'Próximo →':'Forjar ficha ✦'}</button></div>`;
  $('#v-nova').innerHTML=h;
 }
 function criar(){
  const d=w,cl=CL[d.classe],bg=bgOf(d);
- const f={id:uid(),v:1,sis:d.sis,packs:d.sis==='hb'?[]:[...d.packs],nome:d.nome.trim()||'Aventureiro sem nome',jogador:d.jogador,especie:d.especie,bg:d.bg,bgc:d.bg==='custom'?JSON.parse(JSON.stringify(d.bgc||{})):undefined,alinhamento:'',classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:'',sub:mainLv(d)>=R.subNv(d.classe,d.sis)?subNome(d.classe,d.sk,d.sub):''},...(d.mc||[]).filter(x=>x.c&&+x.n>0).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):'',sub:+x.n>=R.subNv(x.c,d.sis)?subNome(x.c,x.sk||'',''):''}))],res:{},feats:[],attr:asiAplicar(d,finalAttr(d)),saves:{},skills:{},armadura:d.armadura,escudo:d.escudo,caBonus:0,pv:{atual:0,temp:0,bonus:0},hd:{},morte:{s:0,f:0},insp:false,armas:d.armas.map(i=>({nome:WP[i][0],dado:WP[i][1],tipo:WP[i][2],flag:WP[i][3],prof:true,bonus:0,attr:'auto'})),slots:{},pactUsed:0,magias:[],talentos:bg.t,equip:'',notas:'',moedas:{pc:0,pp:0,po:0}};
+ const f={id:uid(),v:1,sis:d.sis,...(d.mundo?{mundo:d.mundo}:{}),packs:d.sis==='hb'?[]:[...d.packs],nome:d.nome.trim()||'Aventureiro sem nome',jogador:d.jogador,especie:d.especie,bg:d.bg,bgc:d.bg==='custom'?JSON.parse(JSON.stringify(d.bgc||{})):undefined,alinhamento:'',classes:[{c:d.classe,n:mainLv(d),sk:mainLv(d)>=R.subNv(d.classe,d.sis)?d.sk:'',sub:mainLv(d)>=R.subNv(d.classe,d.sis)?subNome(d.classe,d.sk,d.sub):''},...(d.mc||[]).filter(x=>x.c&&+x.n>0).map(x=>({c:x.c,n:+x.n,sk:+x.n>=R.subNv(x.c,d.sis)?(x.sk||''):'',sub:+x.n>=R.subNv(x.c,d.sis)?subNome(x.c,x.sk||'',''):''}))],res:{},feats:[],attr:asiAplicar(d,finalAttr(d)),saves:{},skills:{},armadura:d.armadura,escudo:d.escudo,caBonus:0,pv:{atual:0,temp:0,bonus:0},hd:{},morte:{s:0,f:0},insp:false,armas:d.armas.map(i=>({nome:WP[i][0],dado:WP[i][1],tipo:WP[i][2],flag:WP[i][3],prof:true,bonus:0,attr:'auto'})),slots:{},pactUsed:0,magias:[],talentos:bg.t,equip:'',notas:'',moedas:{pc:0,pp:0,po:0}};
  cl.sv.forEach(a=>f.saves[a]=1);
- [...bg.sk,...d.skC,...d.skE,...(d.sis==='2014'&&spOf(d).sk||[]),...(spOf(d).skF||[])].forEach(k=>f.skills[k]=1);
+ [...bgPericias(d),...d.skC,...d.skE,...(d.sis==='2014'&&spOf(d).sk||[]),...(spOf(d).skF||[])].forEach(k=>f.skills[k]=1);
  f.tl=[];f.itens=[];f.conc='';f.talentos='';
  const addOrig=(sl,src)=>{let bk=tSlot(d,sl);const T=d[ORIG_SLOTS[sl].b]||{};
   if(bk==='hb'){const id=uid();HB[id]={id,tipo:'tal',nome:(T.nome||'').trim()||'Talento de origem homebrew',cat:'origem',a:T.a?[T.a]:[],ini:!!T.ini,pvn:+T.pvn||0,desl:+T.desl||0,ca:+T.ca||0,pas:+T.pas||0,sk:T.sk||[],r:T.r||'',updatedAt:Date.now()};persistHB();injectHB();bk='hb_'+id;addFeat(f,bk,{src,a:T.a||undefined,sk:T.sk||[]})}

@@ -1,6 +1,6 @@
 # Frente: SW5e (Star Wars 5e)
 
-Em andamento: conta 1 (branch claude/sw5e-e1), 21/12/2026 22:00
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`. SW5e usa o motor de D&D (regras de 2014) com outro conteúdo;
 poderes de Força/Tecnologia pagos com pontos.
@@ -15,10 +15,31 @@ poderes de Força/Tecnologia pagos com pontos.
   (fundo #04060d, painéis azul-escuros, `--acc` âmbar #ffb627, `--sup` azul holograma #5ccfff, fonte Oxanium).
   Nova ficha, Oficina e Tomo no modo SW5e mostram "em construção" (`SW_OBRAS`, `swObrasHTML`, `swObrasModal` em `95-sw5e/010-tela-inicial.js`).
   Teste: `testes/sw5e.py` (26 verificações, grupo 3).
-- **Próximo: E1 (personagem).** Gerador `ferramentas/sw5e/gera.py` + catálogos; trocar `swObrasModal('ficha')` pela criação de verdade
-  (assistente do D&D com `f.mundo='sw5e'`, `f.sis='2014'`), filtrar classes/espécies/antecedentes/talentos pelo mundo da ficha.
-  Grande e isolado: o leitor de dados pode nascer como módulo (`src/mod/sw5e/`), regra de modernização.
-- Fonte de dados: sistema SW5e para Foundry VTT, github.com/JavaShipped/sw5e (GPL-3.0), `packs/src`: 10 classes, 136 arquétipos,
-  141 espécies, 233 poderes de Força, 232 de Tecnologia, 162 talentos, 61 antecedentes, 272 monstros, 119 manobras, 20 formas de sabre.
-  Clonar só para leitura: `git clone --depth 1 --filter=blob:none --sparse https://github.com/JavaShipped/sw5e && git sparse-checkout set packs`.
-  Cada poder traz `system.level/school(lgt|drk|uni|tec)/activation/range/duration/damage.parts/save/components.concentration`.
+- **E1a ✅ (21/12, versão 2026.12.23-n): criação de personagem com o livro básico (PHB) do SW5e.**
+  - Dados: `ferramentas/sw5e/extrai.py <clone>/packs/src` grava `ferramentas/sw5e/dados/base.json` (só números e nomes: dado, salvaguardas,
+    perícias, níveis de aumento, habilidades por nível, arquétipos, espécies com atributos/deslocamento/perícias/idiomas, antecedentes) e o texto
+    em inglês só em /tmp (referência). Textos em português, com palavras próprias, em `ferramentas/sw5e/pt/*.json` (escritos por agentes com
+    o guia de estilo e glossário que está no fim deste arquivo). `ferramentas/sw5e/gera.py` junta os dois e grava `src/catalogos/sw5e.js`
+    (window.SW5E: CLASSES, RACAS, BGS; 10 classes/214 habilidades, 40 arquétipos/341, 30 espécies/218 traços, 20 antecedentes; ~160 KB).
+    O gerador falha se faltar texto em português (`--rascunho` gera mesmo assim).
+  - Motor: `10-nucleo/025-sw5e-conteudo.js` (`swRegistraConteudo`) põe o catálogo nas tabelas do D&D 2014 como pacote `pk:'sw5e'`
+    (CL, R.FEAT/P14.FEAT, P14.ASI, P14.SUBNV=3, loadPack → R.SUB[classe]['sw5e_<arq>'], P14.RACAS, TRACOS, P14.BGS, PROFS.BGX). Chaves das
+    classes: sw_berserker, sw_consular, sw_engenheiro, sw_guerreiro, sw_guardiao, sw_monge, sw_operativo, sw_erudito, sw_batedor, sw_sentinela.
+  - Filtro por mundo: `allowed`, `okPk` (010) e `spOk` (020): ficha de SW5e só vê pacotes `sw5e*`; ficha de D&D nunca vê. `optsSelo` sem
+    grupos nem nome de livro e `seloHTML` sem selo para o SW5e.
+  - Perícias: `SW_PERICIAS` (070): Arcanismo→Tecnologia, História→Saber, Religião→Piedade (SAB); `periciasDoModo()` troca os nomes (e a lista de
+    idiomas, `SW_IDIOMAS` em 025) no modo SW5e; `calc` usa o atributo do SW5e quando `ehSw(f)`.
+  - Assistente (060): `swNovoRascunho()` (95-sw5e) cria o rascunho com `mundo:'sw5e'`, `sis:'2014'`, `packs:['sw5e']`; sem escolha de edição nem
+    de livros; "Espécie e antecedente"; escolha de atributo restrita (`esc.de`, ex. droides "SAB ou CAR"); antecedente com escolha de perícias
+    (`skQ`, `bgPericias(d)`, `act.wbgsk`; não avança sem escolher); idiomas sem o Comum. `draftF`/`criar` gravam `f.mundo`.
+  - Ficha: o padrão da de D&D; aba Magias escondida nas fichas de SW5e (poderes na E2).
+  - Testes: `testes/sw5e.py` (40), `testes/calculos.py` (+6 contas do SW5e).
+- **Falta na E1 (E1b):** talentos do SW5e (os antecedentes dão um talento; hoje a opção "Talento" no aumento de atributo fica vazia),
+  conteúdo expandido (EC: 111 espécies, 96 arquétipos, 41 antecedentes) como pacote opcional `sw5e_ec`, automação dos traços de espécie
+  (ex.: CA 13 + DES do Wookiee, armas naturais), créditos no lugar de peças de ouro.
+- **Depois:** E2 poderes (pontos de Força/Tecnologia, `forca`/`tec` de cada classe já estão no catálogo), E3 equipamento, E4 mesa e consulta.
+
+**Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
+mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
+(FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de
+superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dano cinético/energia/íon/sônico, Saber, Tecnologia, Piedade.

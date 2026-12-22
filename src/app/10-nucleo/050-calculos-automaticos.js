@@ -177,7 +177,7 @@ function calc(f){
  if(aura)auto.push('Aura de Proteção +'+aura+' nas salvaguardas');
  // perícias (Pau para Toda Obra)
  const jack=L('bardo')>=2&&!S('bardo',/^(pau para toda obra|versatilidade)/i)?Math.floor(pb/2):0;
- const fey=f.sis!=='2014'&&f.classes.some(x=>x.c==='patrulheiro'&&x.sk==='feerico'&&+x.n>=3)&&!S('patrulheiro',/^glamour sobrenatural/i)?Math.max(1,m.sab):0;if(fey)auto.push('Glamour Sobrenatural: +'+fey+' nas perícias de Carisma');const spSk=new Set(sp.skHB||[]);const sk={};SK.forEach(([k,,a0])=>{const a=(f.skA||{})[k]||a0;const p=Math.max(f.skills[k]||0,ft.todas||invSk.has(k)||spSk.has(k)?1:0);sk[k]=m[a]+(p?p*pb:jack)+it.chk+(it.sk[k]||0)+(a==='car'?fey:0);const X=(f.skX||{})[k];if(X&&(X.a||+X.b)){const v=(X.a&&m[X.a]!=null?m[X.a]:0)+(+X.b||0);sk[k]+=v;auto.push(SKN[k]+': '+skXTx(X)+' (bônus próprio)')}});
+ const fey=f.sis!=='2014'&&f.classes.some(x=>x.c==='patrulheiro'&&x.sk==='feerico'&&+x.n>=3)&&!S('patrulheiro',/^glamour sobrenatural/i)?Math.max(1,m.sab):0;if(fey)auto.push('Glamour Sobrenatural: +'+fey+' nas perícias de Carisma');const spSk=new Set(sp.skHB||[]);const sk={};SK.forEach(([k,,a0])=>{const a=(f.skA||{})[k]||(ehSw(f)&&SW_PERICIAS[k]?SW_PERICIAS[k][1]:a0);const p=Math.max(f.skills[k]||0,ft.todas||invSk.has(k)||spSk.has(k)?1:0);sk[k]=m[a]+(p?p*pb:jack)+it.chk+(it.sk[k]||0)+(a==='car'?fey:0);const X=(f.skX||{})[k];if(X&&(X.a||+X.b)){const v=(X.a&&m[X.a]!=null?m[X.a]:0)+(+X.b||0);sk[k]+=v;auto.push(SKN[k]+': '+skXTx(X)+' (bônus próprio)')}});
  EO.forEach(([o])=>{const e=o[4]||{};if(e.skAdd)for(const k in e.skAdd)sk[k]+=Math.max(1,m[e.skAdd[k]])});
  // CA
  const TF=tfAtiva(f);

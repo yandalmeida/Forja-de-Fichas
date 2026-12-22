@@ -1,0 +1,642 @@
+{
+ "sw_monge": {
+  "nome": "Monge",
+  "resumo": "Lutador desarmado e ágil que gasta pontos de foco em golpes rápidos, defesas e movimentos extraordinários.",
+  "hab": [
+   [
+    1,
+    "Artes Marciais",
+    "Sem armadura e sem escudo, desarmado ou só com armas de monge (vibroarmas proficientes sem as propriedades destreza, pesada, especial e de duas mãos): os golpes ganham acuidade; usa o dado de Artes Marciais (d4, sobe com o nível) no lugar do dano normal; pode usar DES em vez de FOR para agarrar, empurrar ou derrubar; após Atacar com elas, faz um golpe desarmado como ação bônus; pode Disparar ou Desengajar como ação bônus."
+   ],
+   [
+    1,
+    "Defesa sem Armadura",
+    "Sem armadura e sem escudo, a CA é 10 + DES + SAB ou CAR (à escolha)."
+   ],
+   [
+    2,
+    "Rajada de Golpes",
+    "Ao fazer o golpe bônus de Artes Marciais, gasta 1 ponto de foco para um golpe desarmado extra, sem custo de ação (no 11º nível, pode gastar 2 pontos para dois golpes extras)."
+   ],
+   [
+    2,
+    "Foco",
+    "Ganha pontos de foco (quantidade pela tabela do monge), recuperados num descanso curto ou longo com pelo menos 30 minutos de meditação. Atributo de foco: SAB ou CAR (à escolha); CD = 8 + proficiência + esse atributo; ataque = proficiência + esse atributo. Começa com Rajada de Golpes, Defesa Paciente e Passo do Vento."
+   ],
+   [
+    2,
+    "Votos Monásticos",
+    "Faz dois votos à escolha (descritos no fim da classe) e mais um no 7º, 13º e 17º nível."
+   ],
+   [
+    2,
+    "Defesa Paciente",
+    "Ao Desengajar com ação bônus, gasta 1 ponto de foco para também Esquivar (no 11º nível, 2 pontos para Esquivar e ganhar uma reação extra até o começo do próximo turno; ainda só uma reação por turno)."
+   ],
+   [
+    2,
+    "Passo do Vento",
+    "Ao Disparar com ação bônus, gasta 1 ponto de foco para dobrar a distância de salto no turno (no 11º nível, 2 pontos para ganhar deslocamento de voo igual ao de caminhada até o fim do turno; cai se terminar no ar sem apoio)."
+   ],
+   [
+    3,
+    "Desviar Projéteis",
+    "Com a reação, ao sofrer dano de ataque à distância, reduz o dano em 1d10 + DES + nível de monge. Se zerar um dano cinético, de energia ou de íon e tiver uma arma capaz disso, pode gastar 1 ponto de foco para devolver o tiro na mesma reação (alcance 6/18 m, com proficiência, conta como arma de monge)."
+   ],
+   [
+    3,
+    "Ordem Monástica",
+    "Escolhe uma ordem monástica (descrita no fim da classe), que dá habilidades no 3º, 6º, 11º e 17º nível."
+   ],
+   [
+    3,
+    "Movimento sem Armadura",
+    "Sem armadura e sem escudo, o deslocamento aumenta 3 m (o bônus cresce com o nível, pela tabela do monge)."
+   ],
+   [
+    4,
+    "Queda Lenta",
+    "Com a reação ao cair, reduz o dano de queda em 5 × nível de monge."
+   ],
+   [
+    5,
+    "Ataque Extra",
+    "Ataca duas vezes com a ação Atacar."
+   ],
+   [
+    5,
+    "Golpe Atordoante",
+    "Ao acertar um ataque corpo a corpo com arma, gasta 1 ponto de foco: o alvo faz salvaguarda de CON ou fica atordoado até o fim do seu próximo turno."
+   ],
+   [
+    6,
+    "Golpes Aprimorados",
+    "Os golpes desarmados contam como aprimorados para vencer resistência e imunidade a ataques e dano não aprimorados."
+   ],
+   [
+    6,
+    "Ordem Monástica",
+    "Ganha a habilidade de 6º nível da sua ordem monástica."
+   ],
+   [
+    7,
+    "Evasão",
+    "Em efeitos com salvaguarda de DES para metade do dano, não sofre dano se passar e sofre só metade se falhar."
+   ],
+   [
+    7,
+    "Votos Monásticos",
+    "Faz mais um voto monástico."
+   ],
+   [
+    7,
+    "Mente Tranquila",
+    "Com a ação ou ação bônus, encerra um efeito que o deixa enfeitiçado ou amedrontado."
+   ],
+   [
+    9,
+    "Movimento sem Armadura",
+    "Passa a se mover por superfícies verticais e por cima de líquidos no seu turno sem cair durante o movimento."
+   ],
+   [
+    11,
+    "Rajada de Golpes",
+    "Pode gastar 2 pontos de foco para fazer dois golpes desarmados extras em vez de um."
+   ],
+   [
+    11,
+    "Foco",
+    "As três habilidades básicas de foco melhoram: Rajada de Golpes, Defesa Paciente e Passo do Vento ganham a versão de 2 pontos."
+   ],
+   [
+    11,
+    "Ordem Monástica",
+    "Ganha a habilidade de 11º nível da sua ordem monástica."
+   ],
+   [
+    11,
+    "Defesa Paciente",
+    "Pode gastar 2 pontos de foco para Esquivar e ganhar uma reação extra até o começo do seu próximo turno."
+   ],
+   [
+    11,
+    "Passo do Vento",
+    "Pode gastar 2 pontos de foco para ganhar deslocamento de voo igual ao de caminhada até o fim do turno (cai se terminar no ar sem apoio)."
+   ],
+   [
+    13,
+    "Votos Monásticos",
+    "Faz mais um voto monástico."
+   ],
+   [
+    13,
+    "Pureza Corporal",
+    "Imune a doenças e veneno e resistente a dano de veneno."
+   ],
+   [
+    14,
+    "Alma de Diamante",
+    "Ganha proficiência em todas as salvaguardas; ao falhar numa, pode gastar 1 ponto de foco para rolar de novo e ficar com o novo resultado."
+   ],
+   [
+    15,
+    "Corpo Atemporal",
+    "Não sofre os males da velhice nem pode ser envelhecido por meios anormais (mas ainda morre de velhice). Ao terminar um descanso curto, pode gastar um dado de vida para remover 1 nível de exaustão ou de lentidão."
+   ],
+   [
+    17,
+    "Ordem Monástica",
+    "Ganha a habilidade de 17º nível da sua ordem monástica."
+   ],
+   [
+    17,
+    "Votos Monásticos",
+    "Faz mais um voto monástico."
+   ],
+   [
+    18,
+    "Corpo Vazio",
+    "Com uma ação e 4 pontos de foco, fica invisível por 1 minuto e, nesse tempo, resistente a todo dano exceto de força."
+   ],
+   [
+    20,
+    "Ser Perfeito",
+    "DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também sobe 2. Ao rolar iniciativa com menos de 6 pontos de foco, recupera até 6."
+   ]
+  ]
+ },
+ "sw_operativo": {
+  "nome": "Operativo",
+  "resumo": "Especialista furtivo e habilidoso que causa dano extra com ataques furtivos e domina perícias.",
+  "hab": [
+   [
+    1,
+    "Especialização",
+    "Escolhe duas proficiências (perícias, ferramentas ou uma de cada) e dobra o bônus de proficiência nelas; mais duas no 6º nível."
+   ],
+   [
+    1,
+    "Ataque Furtivo",
+    "Uma vez por turno, causa 1d6 de dano extra (do mesmo tipo da arma) a uma criatura que acertar com arma de acuidade ou à distância, se tiver vantagem, ou se outro inimigo do alvo, não incapacitado, estiver a 1,5 m dele e você não tiver desvantagem. O dano extra cresce com o nível, pela tabela do operativo."
+   ],
+   [
+    2,
+    "Ação Ardilosa",
+    "Pode Disparar, Desengajar ou Esconder-se como ação bônus."
+   ],
+   [
+    2,
+    "Truques de Operativo",
+    "Adota dois truques (descritos no fim da classe) e mais um no 7º, 13º e 17º nível."
+   ],
+   [
+    3,
+    "Mau Pressentimento",
+    "Ao rolar iniciativa, pode se mover até o seu deslocamento antes de a ordem de iniciativa ser definida. Uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Prática de Operativo",
+    "Escolhe uma prática (descrita no fim da classe), que dá habilidades no 3º, 9º, 13º e 17º nível."
+   ],
+   [
+    5,
+    "Esquiva Sobrenatural",
+    "Com a reação, quando um atacante que você vê o acerta, reduz o dano desse ataque à metade."
+   ],
+   [
+    6,
+    "Especialização",
+    "Escolhe mais duas proficiências (perícias ou ferramentas) para dobrar o bônus de proficiência."
+   ],
+   [
+    7,
+    "Evasão",
+    "Em efeitos com salvaguarda de DES para metade do dano, não sofre dano se passar e sofre só metade se falhar."
+   ],
+   [
+    7,
+    "Truques de Operativo",
+    "Adota mais um truque."
+   ],
+   [
+    9,
+    "Prática de Operativo",
+    "Ganha a habilidade de 9º nível da sua prática."
+   ],
+   [
+    11,
+    "Talento Confiável",
+    "Testes de atributo em que soma o bônus de proficiência ganham um resultado mínimo garantido no d20 (regra do capítulo 7)."
+   ],
+   [
+    13,
+    "Truques de Operativo",
+    "Adota mais um truque."
+   ],
+   [
+    13,
+    "Prática de Operativo",
+    "Ganha a habilidade de 13º nível da sua prática."
+   ],
+   [
+    14,
+    "Sentido Cego",
+    "Se puder ouvir, sabe onde está qualquer criatura escondida ou invisível a até 3 m."
+   ],
+   [
+    15,
+    "Mente Escorregadia",
+    "Ganha proficiência em salvaguardas de SAB."
+   ],
+   [
+    17,
+    "Truques de Operativo",
+    "Adota mais um truque."
+   ],
+   [
+    17,
+    "Prática de Operativo",
+    "Ganha a habilidade de 17º nível da sua prática."
+   ],
+   [
+    18,
+    "Esquivo",
+    "Enquanto não estiver incapacitado, nenhuma jogada de ataque contra você tem vantagem."
+   ],
+   [
+    20,
+    "Golpe de Sorte",
+    "DES e INT sobem 2, e o máximo delas também. Uma vez por descanso curto ou longo, transforma um ataque errado contra alvo ao alcance em acerto, ou trata como 20 o d20 de um teste de atributo que falhou."
+   ]
+  ]
+ },
+ "sw_erudito": {
+  "nome": "Erudito",
+  "resumo": "Estrategista intelectual que analisa alvos, usa manobras com dados de superioridade e apoia os aliados com conhecimento.",
+  "hab": [
+   [
+    1,
+    "Superioridade Acadêmica",
+    "Aprende manobras (lista no capítulo 13) movidas a dados de superioridade: começa com 1 manobra e 3 dados d4, e a quantidade e o tamanho crescem pela tabela do erudito. Uma manobra por ataque e cada uma só uma vez por turno; os dados voltam num descanso curto ou longo. CD = 8 + proficiência + atributo da manobra."
+   ],
+   [
+    1,
+    "Análise Crítica",
+    "Com ação bônus, analisa uma criatura que vê a até 18 m por 1 minuto (ou até analisar outra). Inimigo: usa INT em vez de FOR ou DES no ataque e no dano com armas de acuidade ou blasters contra ele (o mesmo nos dois). Aliado: ele pode encerrar a análise para somar sua INT a uma jogada de ataque, teste de atributo ou salvaguarda, uma vez por descanso curto ou longo."
+   ],
+   [
+    1,
+    "Atributo de Manobra",
+    "Manobras físicas usam FOR, DES ou CON; mentais, INT, SAB ou CAR; gerais, qualquer atributo (sempre à escolha). Esse atributo define a CD: 8 + proficiência + modificador."
+   ],
+   [
+    1,
+    "Manobras Conhecidas",
+    "Começa com uma manobra e aprende mais conforme a tabela do erudito. Só uma manobra por ataque e cada uma uma vez por turno; ao aprender novas, pode trocar uma que já conhece."
+   ],
+   [
+    1,
+    "Dados de Superioridade",
+    "Tem três dados de superioridade d4; a quantidade e o tamanho crescem pela tabela do erudito. Cada dado é gasto ao usar e todos voltam num descanso curto ou longo."
+   ],
+   [
+    2,
+    "Descobertas",
+    "Domina duas descobertas à escolha (descritas no fim da classe) e ganha mais conforme a tabela. Ao subir de nível na classe, pode trocar uma por outra disponível nesse nível."
+   ],
+   [
+    2,
+    "Conselho Sábio",
+    "Em 1 minuto, escolhe uma perícia ou ferramenta em que é proficiente e até INT aliados a 9 m que o ouçam e entendam: na próxima hora, no próximo teste com ela, cada um soma o bônus de proficiência se não for proficiente (cada criatura só se beneficia uma vez). Uma vez por descanso longo (curto ou longo a partir do 13º nível)."
+   ],
+   [
+    3,
+    "Busca Acadêmica",
+    "Escolhe uma busca acadêmica (descrita no fim da classe), que dá habilidades no 3º, 6º, 9º e 17º nível."
+   ],
+   [
+    3,
+    "Especialização",
+    "Escolhe duas proficiências (perícias, ferramentas ou uma de cada) e dobra o bônus de proficiência nelas; mais duas no 10º nível."
+   ],
+   [
+    5,
+    "Multitarefa",
+    "Ganha uma segunda reação por rodada. Quando um aliado que vê e que o ouve precisa fazer uma salvaguarda, pode usar a reação para aplicar Análise Crítica nele."
+   ],
+   [
+    6,
+    "Busca Acadêmica",
+    "Ganha a habilidade de 6º nível da sua busca acadêmica."
+   ],
+   [
+    9,
+    "Busca Acadêmica",
+    "Ganha a habilidade de 9º nível da sua busca acadêmica."
+   ],
+   [
+    10,
+    "Especialização",
+    "Escolhe mais duas proficiências (perícias ou ferramentas) para dobrar o bônus de proficiência."
+   ],
+   [
+    13,
+    "Conselho Sábio",
+    "Passa a recuperar o Conselho Sábio num descanso curto ou longo."
+   ],
+   [
+    14,
+    "Calmo e Controlado",
+    "Numa salvaguarda contra efeito que consegue ver, pode somar a INT ao resultado. 5 usos por descanso longo (6 no 17º nível)."
+   ],
+   [
+    17,
+    "Busca Acadêmica",
+    "Ganha a habilidade de 17º nível da sua busca acadêmica."
+   ],
+   [
+    17,
+    "Calmo e Controlado",
+    "Ganha um uso extra de Calmo e Controlado (6 por descanso longo)."
+   ],
+   [
+    18,
+    "Intelecto Adaptável",
+    "Ao fim de um descanso longo, pode trocar uma descoberta conhecida por outra que poderia aprender nesse nível."
+   ],
+   [
+    20,
+    "Conhecimento sem Limites",
+    "INT sobe 4, e o máximo dela também. Pode usar qualquer manobra conhecida sem gastar dado de superioridade, rolando um d4 no lugar."
+   ]
+  ]
+ },
+ "sw_batedor": {
+  "nome": "Batedor",
+  "resumo": "Caçador e explorador que marca presas, domina terrenos selvagens e combina armas com poderes de tecnologia.",
+  "hab": [
+   [
+    1,
+    "Desbravador",
+    "Ignora terreno difícil. Viajando por uma hora ou mais: terreno difícil não atrasa o grupo (se o virem e ouvirem); não se perde por meios não aprimorados; fica alerta ao perigo mesmo fazendo outra tarefa; sozinho, anda furtivo em ritmo normal; acha o dobro de comida ao forragear; tem vantagem em testes de Sobrevivência."
+   ],
+   [
+    1,
+    "Presa do Caçador",
+    "Uma vez por turno, sem gastar ação, marca como presa uma criatura que vê a até 36 m, por 1 hora: uma vez por turno, ao acertá-la com arma, causa 1d4 de dano extra do tipo da arma (o dado cresce pela tabela do batedor), e tem vantagem em testes de Percepção ou Sobrevivência para achá-la no mesmo planeta. Só uma presa por vez."
+   ],
+   [
+    2,
+    "Estilo de Luta",
+    "Escolhe um estilo de luta (capítulo 6) como especialidade."
+   ],
+   [
+    2,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes de tecnologia (gastando mais pontos) até o nível máximo da tabela do batedor. Poderes de 4º e 5º nível só uma vez cada por descanso longo."
+   ],
+   [
+    2,
+    "Pontos de Tecnologia",
+    "Tem pontos de tecnologia iguais ao nível de batedor + INT, para conjurar poderes de tecnologia; todos voltam num descanso curto ou longo."
+   ],
+   [
+    2,
+    "Poderes de Tecnologia Conhecidos",
+    "Aprende 4 poderes de tecnologia à escolha e mais conforme a tabela do batedor, nunca acima do seu nível máximo de poder."
+   ],
+   [
+    2,
+    "Atributo de Conjuração Tecnológica",
+    "Usa INT para os poderes de tecnologia. CD = 8 + proficiência + INT; ataque = proficiência + INT."
+   ],
+   [
+    2,
+    "Foco de Conjuração Tecnológica",
+    "Usa um wristpad (capítulo 5) como foco para os poderes de tecnologia."
+   ],
+   [
+    2,
+    "Conjuração Tecnológica",
+    "Conjura poderes de tecnologia (regras no capítulo 10, lista no 12) com o wristpad: 4 poderes conhecidos de início, pontos de tecnologia = nível de batedor + INT (voltam num descanso curto ou longo), INT como atributo e nível máximo de poder pela tabela."
+   ],
+   [
+    3,
+    "Rotina de Batedor",
+    "Desenvolve uma rotina (descrita no fim da classe) e ganha mais pela tabela do batedor. A rotina tem raio de 1,5 m, que cresce com o nível."
+   ],
+   [
+    3,
+    "Técnica de Batedor",
+    "Escolhe uma técnica de batedor (descrita no fim da classe), que dá habilidades no 3º, 7º, 11º e 15º nível."
+   ],
+   [
+    5,
+    "Ataque Extra",
+    "Ataca duas vezes com a ação Atacar."
+   ],
+   [
+    5,
+    "Presa do Caçador",
+    "Pode usar a reação para marcar uma criatura como presa quando ela entra na sua linha de visão, se estiver dentro do alcance."
+   ],
+   [
+    6,
+    "Especialização",
+    "Escolhe duas proficiências (perícias, ferramentas ou uma de cada) e dobra o bônus de proficiência nelas; mais duas no 14º nível."
+   ],
+   [
+    7,
+    "Rotina de Batedor",
+    "Desenvolve mais uma rotina (outra no 15º nível)."
+   ],
+   [
+    7,
+    "Técnica de Batedor",
+    "Ganha a habilidade de 7º nível da sua técnica."
+   ],
+   [
+    9,
+    "Presa do Caçador",
+    "A marca de presa passa a durar 8 horas."
+   ],
+   [
+    9,
+    "Rotina de Batedor",
+    "O alcance das rotinas sobe para 4,5 m."
+   ],
+   [
+    10,
+    "Comando",
+    "Pode Disparar ou Esconder-se como ação bônus. Ao tentar se esconder sem se mover no turno, quem tenta detectá-lo sofre -10 em Percepção até o seu próximo turno (perde isso se se mover ou cair; pode manter imóvel turno a turno enquanto não for detectado). Não pode ser rastreado por meios não aprimorados, a menos que queira."
+   ],
+   [
+    11,
+    "Técnica de Batedor",
+    "Ganha a habilidade de 11º nível da sua técnica."
+   ],
+   [
+    14,
+    "Tecnologia de Combate",
+    "Ao usar a ação para conjurar um poder de tecnologia, pode fazer um ataque com arma como ação bônus."
+   ],
+   [
+    14,
+    "Especialização",
+    "Escolhe mais duas proficiências (perícias ou ferramentas) para dobrar o bônus de proficiência."
+   ],
+   [
+    15,
+    "Rotina de Batedor",
+    "Desenvolve mais uma rotina."
+   ],
+   [
+    15,
+    "Técnica de Batedor",
+    "Ganha a habilidade de 15º nível da sua técnica."
+   ],
+   [
+    17,
+    "Presa do Caçador",
+    "A marca de presa passa a durar 24 horas."
+   ],
+   [
+    17,
+    "Rotina de Batedor",
+    "O alcance das rotinas sobe para 9 m."
+   ],
+   [
+    18,
+    "Percepção Suprema",
+    "Não sofre desvantagem por não ver o alvo ao atacar. Sabe onde está qualquer criatura invisível a até 9 m, se ela não estiver escondida e você não estiver cego ou surdo."
+   ],
+   [
+    20,
+    "Matador de Inimigos",
+    "FOR ou DES sobe 2 e INT sobe 2, e o máximo delas também. Uma vez por turno, soma INT à jogada de ataque ou ao dano de um ataque."
+   ]
+  ]
+ },
+ "sw_sentinela": {
+  "nome": "Sentinela",
+  "resumo": "Guerreiro versátil da Força que mistura armas, poderes da Força e efeitos de combate cinético guiados por seus ideais.",
+  "hab": [
+   [
+    1,
+    "Pontos de Força",
+    "Tem pontos de Força iguais a 3 × nível de sentinela + SAB ou CAR (à escolha), para conjurar poderes da Força; todos voltam num descanso longo."
+   ],
+   [
+    1,
+    "Poderes da Força Conhecidos",
+    "Aprende 7 poderes da Força à escolha e mais conforme a tabela do sentinela, nunca acima do nível máximo de poder; pode aprender um poder junto com o seu pré-requisito."
+   ],
+   [
+    1,
+    "Atributo de Conjuração da Força",
+    "Usa SAB para poderes da luz, CAR para os da sombra e SAB ou CAR (à escolha) para os universais. CD = 8 + proficiência + atributo; ataque = proficiência + atributo."
+   ],
+   [
+    1,
+    "Conjuração da Força",
+    "Conjura poderes da Força (regras no capítulo 10, lista no 11): 7 poderes conhecidos de início, pontos de Força = 3 × nível + SAB ou CAR (voltam num descanso longo), atributo conforme o alinhamento do poder e nível máximo de poder pela tabela."
+   ],
+   [
+    1,
+    "Guiado pela Força",
+    "Soma metade do bônus de proficiência a qualquer teste de atributo que ainda não inclua o bônus de proficiência."
+   ],
+   [
+    1,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes da Força (gastando mais pontos) até o nível máximo da tabela do sentinela. Poderes de 5º, 6º e 7º nível só uma vez cada por descanso longo."
+   ],
+   [
+    2,
+    "Deflexão",
+    "Ao ser alvo de um ataque, sem gastar ação, gasta 1 ponto de Força e soma um dado de Combate Cinético à CA; pode decidir antes ou depois da jogada, mas antes de o mestre dizer se acertou. Uma vez por rodada."
+   ],
+   [
+    2,
+    "Golpe Duplo",
+    "Ao acertar uma criatura com ataque de arma, gasta 1 ponto de Força e causa dano extra do mesmo tipo igual a um dado de Combate Cinético. Uma vez por rodada."
+   ],
+   [
+    2,
+    "Corpo Fortalecido pela Força",
+    "Aprende três efeitos: Deflexão, Golpe Duplo e Tempo Lento. Cada um custa 1 ponto de Força, usa o dado de Combate Cinético (d4, cresce pela tabela do sentinela) e só pode ser usado uma vez por rodada."
+   ],
+   [
+    2,
+    "Ideais do Sentinela",
+    "Adota dois ideais à escolha (descritos no fim da classe) e mais conforme a tabela. Pode manifestá-los 2 vezes no total (mais em níveis altos, pela tabela); os usos voltam num descanso longo."
+   ],
+   [
+    2,
+    "Tempo Lento",
+    "Ao se mover no seu turno, gasta 1 ponto de Força e rola um dado de Combate Cinético: o deslocamento aumenta 1,5 m × o resultado até o fim do turno. Uma vez por rodada."
+   ],
+   [
+    3,
+    "Chamado do Sentinela",
+    "Escolhe um chamado (descrito no fim da classe), que dá habilidades no 3º, 7º, 13º e 18º nível."
+   ],
+   [
+    5,
+    "Ataque Extra",
+    "Ataca duas vezes com a ação Atacar."
+   ],
+   [
+    6,
+    "Ideais do Sentinela",
+    "Adota mais ideais e ganha mais manifestações, conforme a tabela do sentinela."
+   ],
+   [
+    7,
+    "Chamado do Sentinela",
+    "Ganha a habilidade de 7º nível do seu chamado."
+   ],
+   [
+    9,
+    "Ideais do Sentinela",
+    "Adota mais ideais e ganha mais manifestações, conforme a tabela do sentinela."
+   ],
+   [
+    10,
+    "Prontidão de Batalha",
+    "Ao Esquivar, Desengajar ou usar a ação para conjurar um poder da Força, pode fazer um ataque com arma como ação bônus."
+   ],
+   [
+    11,
+    "Ideais do Sentinela",
+    "Adota mais ideais e ganha mais manifestações, conforme a tabela do sentinela."
+   ],
+   [
+    13,
+    "Chamado do Sentinela",
+    "Ganha a habilidade de 13º nível do seu chamado."
+   ],
+   [
+    15,
+    "Evasão Iluminada",
+    "Ao fazer uma salvaguarda, pode gastar 2 pontos de Força para somar SAB ou CAR (à escolha, mínimo 1); nesse caso, não sofre dano se passar e sofre só metade se falhar."
+   ],
+   [
+    17,
+    "Ideais do Sentinela",
+    "Adota mais ideais e ganha mais manifestações, conforme a tabela do sentinela."
+   ],
+   [
+    18,
+    "Chamado do Sentinela",
+    "Ganha a habilidade de 18º nível do seu chamado."
+   ],
+   [
+    20,
+    "Centro da Força",
+    "DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Uma vez por turno, em vez de rolar um dado de Combate Cinético, pode usar o valor máximo."
+   ]
+  ]
+ }
+}

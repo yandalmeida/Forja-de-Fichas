@@ -1,6 +1,6 @@
 /* ---- ações das telas (início, assistente): o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 Object.assign(act,{
- nova(){if(modoSis()==='sw5e'){swObrasModal('ficha');return}if(modoSis()==='cpr'){cw=cpNovoRasc();go('nova');return}w=newDraft();go('nova')},
+ nova(){if(modoSis()==='sw5e'){w=swNovoRascunho();go('nova');return}if(modoSis()==='cpr'){cw=cpNovoRasc();go('nova');return}w=newDraft();go('nova')},
  abrir(b){openFicha(b.dataset.id)},
  foraenv(b){const f=fichas[b.dataset.id];if(!f||!ME)return;f.dono=ME;save(f);renderHome()},
  foradel(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';return}delete fichas[b.dataset.id];persist();renderHome()},
@@ -11,6 +11,7 @@ Object.assign(act,{
  wbgcsk(b){const c=w.bgc,k=b.dataset.v;c.sk=c.sk.includes(k)?c.sk.filter(x=>x!==k):c.sk.length<2?[...c.sk,k]:c.sk;renderWz()},
  wset(b){const k=b.dataset.k;w[k]=k==='escudo'?!!b.dataset.v:b.dataset.v;if(k==='sis'){w.sk='';if(!SPT(w)[w.especie])w.especie='humano';if(!BGT(w)[w.bg]&&w.bg!=='custom')w.bg='soldado';w.re=[]}renderWz()},
  wre(b){const a=b.dataset.v;w.re=w.re||[];const i=w.re.indexOf(a);i<0?w.re.push(a):w.re.splice(i,1);renderWz()},
+ wbgsk(b){const k=b.dataset.v;w.bgSk=bgPericias(w).slice();const i=w.bgSk.indexOf(k);i<0?w.bgSk.push(k):w.bgSk.splice(i,1);renderWz()},
  pb(b){const a=b.dataset.k,v=w.pb[a]+ +b.dataset.v;if(v>=8&&v<=15)w.pb[a]=v;renderWz()},
  rolarattr(){w.rolls=Array.from({length:6},()=>{const r=[rnd(6),rnd(6),rnd(6),rnd(6)].sort((a,b)=>b-a);return r[0]+r[1]+r[2]}).sort((a,b)=>b-a);w.asg={for:0,des:1,con:2,int:3,sab:4,car:5};renderWz()},
  skc(b){const k=b.dataset.v,i=w.skC.indexOf(k);i<0?w.skC.push(k):w.skC.splice(i,1);renderWz()},

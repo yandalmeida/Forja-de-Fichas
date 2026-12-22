@@ -1,0 +1,4248 @@
+{
+ "classes": {
+  "sw_berserker": {
+   "nome": "Berserker",
+   "dado": 12,
+   "sv": [
+    "for",
+    "con"
+   ],
+   "pericias": {
+    "n": 2,
+    "de": [
+     "ades",
+     "atle",
+     "inti",
+     "natu",
+     "perc",
+     "sobr"
+    ]
+   },
+   "forca": "none",
+   "tec": "none",
+   "asi": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Rage"
+    ],
+    [
+     1,
+     "Unarmored Defense"
+    ],
+    [
+     2,
+     "Berserker Instincts"
+    ],
+    [
+     2,
+     "Reckless Attack"
+    ],
+    [
+     3,
+     "Berserker Approach"
+    ],
+    [
+     3,
+     "Danger Sense"
+    ],
+    [
+     5,
+     "Extra Attack"
+    ],
+    [
+     6,
+     "Berserker Approach"
+    ],
+    [
+     7,
+     "Feral Impulse"
+    ],
+    [
+     9,
+     "Brutal Critical"
+    ],
+    [
+     10,
+     "Berserker Approach"
+    ],
+    [
+     11,
+     "Relentless Rage"
+    ],
+    [
+     13,
+     "Brutal Critical"
+    ],
+    [
+     14,
+     "Berserker Approach"
+    ],
+    [
+     15,
+     "Persistent Rage"
+    ],
+    [
+     17,
+     "Brutal Critical"
+    ],
+    [
+     18,
+     "Indomitable Might"
+    ],
+    [
+     20,
+     "Primal Champion"
+    ]
+   ],
+   "arquetipos": {
+    "ballistic_approach": {
+     "nome": "Ballistic Approach",
+     "hab": [
+      [
+       3,
+       "Explosive"
+      ],
+      [
+       3,
+       "Firestorm"
+      ],
+      [
+       6,
+       "Rampage"
+      ],
+      [
+       9,
+       "Explosive"
+      ],
+      [
+       10,
+       "Down, Not Out"
+      ],
+      [
+       14,
+       "Brawn"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "cyclone_approach": {
+     "nome": "Cyclone Approach",
+     "hab": [
+      [
+       3,
+       "Double Swing"
+      ],
+      [
+       3,
+       "Dual Wielder"
+      ],
+      [
+       6,
+       "Twisting Winds"
+      ],
+      [
+       10,
+       "Mighty Leap"
+      ],
+      [
+       14,
+       "Tornado"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "juggernaut_approach": {
+     "nome": "Juggernaut Approach",
+     "hab": [
+      [
+       3,
+       "Armored Brute"
+      ],
+      [
+       3,
+       "Unstoppable Force"
+      ],
+      [
+       6,
+       "Raging Bulwark"
+      ],
+      [
+       10,
+       "Overwhelming Cleave"
+      ],
+      [
+       14,
+       "Relentless Assault"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "marauder_approach": {
+     "nome": "Marauder Approach",
+     "hab": [
+      [
+       3,
+       "Force Points"
+      ],
+      [
+       3,
+       "Force Powers Known"
+      ],
+      [
+       3,
+       "Forcecasting Ability"
+      ],
+      [
+       3,
+       "Forcecasting"
+      ],
+      [
+       3,
+       "Furious Force"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       6,
+       "Reckless Power"
+      ],
+      [
+       10,
+       "Powerful Presence"
+      ],
+      [
+       14,
+       "Force Storm"
+      ]
+     ],
+     "poder": {
+      "force": "arch",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_consular": {
+   "nome": "Consular",
+   "dado": 6,
+   "sv": [
+    "sab",
+    "car"
+   ],
+   "pericias": {
+    "n": 2,
+    "de": [
+     "enga",
+     "intu",
+     "inti",
+     "inve",
+     "hist",
+     "medi",
+     "pers"
+    ]
+   },
+   "forca": "full",
+   "tec": "none",
+   "asi": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Force Points"
+    ],
+    [
+     1,
+     "Force Powers Known"
+    ],
+    [
+     1,
+     "Force Recovery"
+    ],
+    [
+     1,
+     "Forcecasting Ability"
+    ],
+    [
+     1,
+     "Forcecasting"
+    ],
+    [
+     1,
+     "Max Power Level"
+    ],
+    [
+     2,
+     "Force-Empowered Casting"
+    ],
+    [
+     2,
+     "Force Shield"
+    ],
+    [
+     3,
+     "Ashla"
+    ],
+    [
+     3,
+     "Bendu"
+    ],
+    [
+     3,
+     "Bogan"
+    ],
+    [
+     3,
+     "Consular Tradition"
+    ],
+    [
+     3,
+     "Force Affinity"
+    ],
+    [
+     6,
+     "Consular Tradition"
+    ],
+    [
+     9,
+     "Force-Empowered Casting"
+    ],
+    [
+     10,
+     "Consular Tradition"
+    ],
+    [
+     14,
+     "Consular Tradition"
+    ],
+    [
+     17,
+     "Force-Empowered Casting"
+    ],
+    [
+     18,
+     "Consular Tradition"
+    ],
+    [
+     20,
+     "One with the Force"
+    ]
+   ],
+   "arquetipos": {
+    "way_of_balance": {
+     "nome": "Way of Balance",
+     "hab": [
+      [
+       3,
+       "Force Barrier"
+      ],
+      [
+       6,
+       "Projected Barrier"
+      ],
+      [
+       10,
+       "At-Will Barrier"
+      ],
+      [
+       14,
+       "Improved Suppression"
+      ],
+      [
+       18,
+       "Force Resistance"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_lightning": {
+     "nome": "Way of Lightning",
+     "hab": [
+      [
+       3,
+       "Shocking Affinity"
+      ],
+      [
+       6,
+       "Potent Lightning"
+      ],
+      [
+       10,
+       "Blistering Rebuke"
+      ],
+      [
+       13,
+       "Blistering Rebuke"
+      ],
+      [
+       14,
+       "Electric Attunement"
+      ],
+      [
+       17,
+       "Blistering Rebuke"
+      ],
+      [
+       18,
+       "Unlimited Power"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_suggestion": {
+     "nome": "Way of Suggestion",
+     "hab": [
+      [
+       3,
+       "Subtle Control"
+      ],
+      [
+       6,
+       "Out of Mind"
+      ],
+      [
+       10,
+       "Delicate Potency"
+      ],
+      [
+       13,
+       "Delicate Potency"
+      ],
+      [
+       14,
+       "Delayed Effect"
+      ],
+      [
+       17,
+       "Delicate Potency"
+      ],
+      [
+       18,
+       "Cloak of Fright"
+      ],
+      [
+       18,
+       "Cloak of Invisibility"
+      ],
+      [
+       18,
+       "Cloak of Memory"
+      ],
+      [
+       18,
+       "Subtle Presence"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "way_of_the_sage": {
+     "nome": "Way of the Sage",
+     "hab": [
+      [
+       3,
+       "Disciple of Life"
+      ],
+      [
+       6,
+       "Preserve Life"
+      ],
+      [
+       9,
+       "Preserve Life"
+      ],
+      [
+       10,
+       "Blessed Healer"
+      ],
+      [
+       13,
+       "Preserve Life"
+      ],
+      [
+       14,
+       "Blessed by the Force"
+      ],
+      [
+       17,
+       "Preserve Life"
+      ],
+      [
+       18,
+       "Supreme Healing"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_engenheiro": {
+   "nome": "Engineer",
+   "dado": 8,
+   "sv": [
+    "con",
+    "int"
+   ],
+   "pericias": {
+    "n": 3,
+    "de": [
+     "inve",
+     "hist",
+     "medi",
+     "natu",
+     "reli",
+     "arca"
+    ]
+   },
+   "forca": "none",
+   "tec": "full",
+   "asi": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Max Power Level"
+    ],
+    [
+     1,
+     "Potent Aptitude"
+    ],
+    [
+     1,
+     "Tech Points"
+    ],
+    [
+     1,
+     "Tech Powers Known"
+    ],
+    [
+     1,
+     "Techcasting Ability"
+    ],
+    [
+     1,
+     "Techcasting Focus"
+    ],
+    [
+     1,
+     "Techcasting"
+    ],
+    [
+     2,
+     "Infuse Item"
+    ],
+    [
+     2,
+     "Tool Expertise"
+    ],
+    [
+     3,
+     "Engineering Discipline"
+    ],
+    [
+     6,
+     "Engineering Discipline"
+    ],
+    [
+     14,
+     "Engineering Discipline"
+    ],
+    [
+     18,
+     "Engineering Discipline"
+    ],
+    [
+     20,
+     "Tech Mastery"
+    ]
+   ],
+   "arquetipos": {
+    "armormech_engineering": {
+     "nome": "Armormech Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Damage Absorption"
+      ],
+      [
+       3,
+       "Modified Armor"
+      ],
+      [
+       6,
+       "Extra Attack"
+      ],
+      [
+       14,
+       "Armormech's Celerity"
+      ],
+      [
+       17,
+       "Armormech's Celerity"
+      ],
+      [
+       18,
+       "Suit Reliability"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "armstech_engineering": {
+     "nome": "Armstech Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Close Call"
+      ],
+      [
+       3,
+       "Modified Weaponry"
+      ],
+      [
+       6,
+       "Armstech's Strike"
+      ],
+      [
+       14,
+       "Targeting Matrix"
+      ],
+      [
+       17,
+       "Targeting Matrix"
+      ],
+      [
+       18,
+       "Armstech's Salvo"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "gadgeteer_engineering": {
+     "nome": "Gadgeteer Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Environmental Barrier"
+      ],
+      [
+       3,
+       "Gadgeteer Harness"
+      ],
+      [
+       3,
+       "Physical Barrier"
+      ],
+      [
+       3,
+       "Projected Barrier"
+      ],
+      [
+       6,
+       "Versatile Direction"
+      ],
+      [
+       9,
+       "Versatile Direction"
+      ],
+      [
+       13,
+       "Versatile Direction"
+      ],
+      [
+       14,
+       "Reinforced Barriers"
+      ],
+      [
+       17,
+       "Versatile Direction"
+      ],
+      [
+       18,
+       "Adaptive Barrier"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "unstable_engineering": {
+     "nome": "Unstable Engineering",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Modified Tinkercannon"
+      ],
+      [
+       3,
+       "Unstable Volley"
+      ],
+      [
+       6,
+       "Creative Destruction"
+      ],
+      [
+       9,
+       "Modified Tinkercannon"
+      ],
+      [
+       9,
+       "Unstable Volley"
+      ],
+      [
+       14,
+       "Experimental Overrides"
+      ],
+      [
+       17,
+       "Modified Tinkercannon"
+      ],
+      [
+       17,
+       "Unstable Volley"
+      ],
+      [
+       18,
+       "Engineering Bombardment"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_guerreiro": {
+   "nome": "Fighter",
+   "dado": 10,
+   "sv": [
+    "for",
+    "con"
+   ],
+   "pericias": {
+    "n": 2,
+    "de": [
+     "acro",
+     "ades",
+     "atle",
+     "hist",
+     "intu",
+     "inti",
+     "perc",
+     "sobr"
+    ]
+   },
+   "forca": "none",
+   "tec": "none",
+   "asi": [
+    4,
+    6,
+    8,
+    12,
+    14,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Fighting Style"
+    ],
+    [
+     1,
+     "Second Wind"
+    ],
+    [
+     2,
+     "Action Surge"
+    ],
+    [
+     2,
+     "Combat Superiority"
+    ],
+    [
+     2,
+     "Maneuver Ability"
+    ],
+    [
+     2,
+     "Maneuvers Known"
+    ],
+    [
+     2,
+     "Superiority Dice"
+    ],
+    [
+     3,
+     "Fighter Specialty"
+    ],
+    [
+     3,
+     "Fighter Strategies"
+    ],
+    [
+     5,
+     "Extra Attack"
+    ],
+    [
+     7,
+     "Fighter Specialty"
+    ],
+    [
+     9,
+     "Indomitable"
+    ],
+    [
+     10,
+     "Fighter Specialty"
+    ],
+    [
+     11,
+     "Greater Extra Attack"
+    ],
+    [
+     15,
+     "Fighter Specialty"
+    ],
+    [
+     18,
+     "Fighter Specialty"
+    ],
+    [
+     20,
+     "Master of Combat"
+    ]
+   ],
+   "arquetipos": {
+    "assault_specialist": {
+     "nome": "Assault Specialist",
+     "hab": [
+      [
+       3,
+       "Brute Force"
+      ],
+      [
+       3,
+       "Improved Critical"
+      ],
+      [
+       3,
+       "Remarkable Athlete"
+      ],
+      [
+       5,
+       "Brute Force"
+      ],
+      [
+       7,
+       "Brutish Durability"
+      ],
+      [
+       7,
+       "Remarkable Athlete"
+      ],
+      [
+       9,
+       "Brute Force"
+      ],
+      [
+       10,
+       "Additional Fighting Style"
+      ],
+      [
+       10,
+       "Brute Force"
+      ],
+      [
+       10,
+       "Brutish Durability"
+      ],
+      [
+       13,
+       "Brute Force"
+      ],
+      [
+       13,
+       "Brutish Durability"
+      ],
+      [
+       15,
+       "Devastating Critical"
+      ],
+      [
+       16,
+       "Brute Force"
+      ],
+      [
+       17,
+       "Brute Force"
+      ],
+      [
+       17,
+       "Brutish Durability"
+      ],
+      [
+       18,
+       "Survivor"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "blademaster_specialist": {
+     "nome": "Blademaster Specialist",
+     "hab": [
+      [
+       3,
+       "Adaptive Fighting"
+      ],
+      [
+       3,
+       "Change Up"
+      ],
+      [
+       3,
+       "Draw"
+      ],
+      [
+       3,
+       "Stow"
+      ],
+      [
+       3,
+       "Unarmored Defense"
+      ],
+      [
+       7,
+       "Dervish"
+      ],
+      [
+       10,
+       "Resilient Fighting"
+      ],
+      [
+       15,
+       "Adrenaline Rush"
+      ],
+      [
+       18,
+       "Bladestorm"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "shield_specialist": {
+     "nome": "Shield Specialist",
+     "hab": [
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       3,
+       "Stay in Formation"
+      ],
+      [
+       3,
+       "Tech Points"
+      ],
+      [
+       3,
+       "Tech Powers Known"
+      ],
+      [
+       3,
+       "Techcasting Ability"
+      ],
+      [
+       3,
+       "Techcasting Focus"
+      ],
+      [
+       3,
+       "Techcasting"
+      ],
+      [
+       7,
+       "Rallying Cry"
+      ],
+      [
+       10,
+       "Inspiring Surge"
+      ],
+      [
+       15,
+       "Bulwark"
+      ],
+      [
+       18,
+       "Greater Inspiring Surge"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "arch",
+      "techOverride": ""
+     }
+    },
+    "tactical_specialist": {
+     "nome": "Tactical Specialist",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Improved Combat Superiority"
+      ],
+      [
+       3,
+       "Improved Maneuvers"
+      ],
+      [
+       3,
+       "Improved Superiority Dice"
+      ],
+      [
+       3,
+       "Maneuver Versatility"
+      ],
+      [
+       3,
+       "Signature Maneuver"
+      ],
+      [
+       7,
+       "Know Your Enemy"
+      ],
+      [
+       10,
+       "Greater Signature Maneuver"
+      ],
+      [
+       10,
+       "Maneuver Adept"
+      ],
+      [
+       15,
+       "Relentless"
+      ],
+      [
+       18,
+       "Maneuver Mastery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_guardiao": {
+   "nome": "Guardian",
+   "dado": 10,
+   "sv": [
+    "con",
+    "car"
+   ],
+   "pericias": {
+    "n": 2,
+    "de": [
+     "acro",
+     "atle",
+     "enga",
+     "intu",
+     "inti",
+     "hist",
+     "perc",
+     "pers",
+     "reli"
+    ]
+   },
+   "forca": "half",
+   "tec": "none",
+   "asi": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Cause Harm"
+    ],
+    [
+     1,
+     "Channel the Force"
+    ],
+    [
+     1,
+     "Force Points"
+    ],
+    [
+     1,
+     "Force Powers Known"
+    ],
+    [
+     1,
+     "Forcecasting Ability"
+    ],
+    [
+     1,
+     "Forcecasting"
+    ],
+    [
+     1,
+     "Lend Aid"
+    ],
+    [
+     1,
+     "Max Power Level"
+    ],
+    [
+     2,
+     "Fighting Style"
+    ],
+    [
+     2,
+     "Force-Empowered Strikes"
+    ],
+    [
+     3,
+     "Guardian Aura"
+    ],
+    [
+     3,
+     "Guardian Focus"
+    ],
+    [
+     5,
+     "Extra Attack"
+    ],
+    [
+     6,
+     "Force Purity"
+    ],
+    [
+     7,
+     "Guardian Focus"
+    ],
+    [
+     9,
+     "Guardian Aura"
+    ],
+    [
+     10,
+     "Guardian Aura"
+    ],
+    [
+     11,
+     "Improved Force-Empowered Strikes"
+    ],
+    [
+     14,
+     "Cleansing Touch"
+    ],
+    [
+     15,
+     "Guardian Focus"
+    ],
+    [
+     17,
+     "Guardian Aura"
+    ],
+    [
+     18,
+     "Guardian Aura"
+    ],
+    [
+     20,
+     "Guardian Focus"
+    ]
+   ],
+   "arquetipos": {
+    "makashi_form": {
+     "nome": "Makashi Form",
+     "hab": [
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "Makashi Riposte"
+      ],
+      [
+       3,
+       "The Way of the Ysalamiri"
+      ],
+      [
+       7,
+       "Force-Empowered Reflexes"
+      ],
+      [
+       7,
+       "Shatterpoint"
+      ],
+      [
+       15,
+       "Glancing Blow"
+      ],
+      [
+       20,
+       "Master of Contention"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "niman_form": {
+     "nome": "Niman Form",
+     "hab": [
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "Telekinetic Slash"
+      ],
+      [
+       3,
+       "The Way of the Rancor"
+      ],
+      [
+       7,
+       "Enlightenment"
+      ],
+      [
+       15,
+       "Redirect"
+      ],
+      [
+       20,
+       "Master of Moderation"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "shien_djem_so_form": {
+     "nome": "Shien/Djem So Form",
+     "hab": [
+      [
+       3,
+       "Blade Barrier"
+      ],
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Falling Avalanche"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "The Way of the Krayt Dragon"
+      ],
+      [
+       7,
+       "Aggressive Negotiations"
+      ],
+      [
+       7,
+       "Determination"
+      ],
+      [
+       7,
+       "Reliable Vigor"
+      ],
+      [
+       15,
+       "Brutal Strikes"
+      ],
+      [
+       15,
+       "Precise Reflection"
+      ],
+      [
+       15,
+       "Presence"
+      ],
+      [
+       20,
+       "Master of Perseverance"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "soresu_form": {
+     "nome": "Soresu Form",
+     "hab": [
+      [
+       3,
+       "Advancing Defender"
+      ],
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Channel the Force"
+      ],
+      [
+       3,
+       "Form Basics"
+      ],
+      [
+       3,
+       "The Way of the Mynock"
+      ],
+      [
+       7,
+       "Circle of Shelter"
+      ],
+      [
+       9,
+       "Circle of Shelter"
+      ],
+      [
+       13,
+       "Circle of Shelter"
+      ],
+      [
+       15,
+       "Stand Against the Tide"
+      ],
+      [
+       17,
+       "Circle of Shelter"
+      ],
+      [
+       20,
+       "Master of Resilience"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_monge": {
+   "nome": "Monk",
+   "dado": 8,
+   "sv": [
+    "for",
+    "des"
+   ],
+   "pericias": {
+    "n": 2,
+    "de": [
+     "acro",
+     "atle",
+     "intu",
+     "hist",
+     "perc",
+     "furt"
+    ]
+   },
+   "forca": "none",
+   "tec": "none",
+   "asi": [
+    4,
+    8,
+    10,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Martial Arts"
+    ],
+    [
+     1,
+     "Unarmored Defense"
+    ],
+    [
+     2,
+     "Flurry of Blows"
+    ],
+    [
+     2,
+     "Focus"
+    ],
+    [
+     2,
+     "Monastic Vows"
+    ],
+    [
+     2,
+     "Patient Defense"
+    ],
+    [
+     2,
+     "Step of the Wind"
+    ],
+    [
+     3,
+     "Deflect Missiles"
+    ],
+    [
+     3,
+     "Monastic Order"
+    ],
+    [
+     3,
+     "Unarmored Movement"
+    ],
+    [
+     4,
+     "Slow Fall"
+    ],
+    [
+     5,
+     "Extra Attack"
+    ],
+    [
+     5,
+     "Stunning Strike"
+    ],
+    [
+     6,
+     "Enhanced Strikes"
+    ],
+    [
+     6,
+     "Monastic Order"
+    ],
+    [
+     7,
+     "Evasion"
+    ],
+    [
+     7,
+     "Monastic Vows"
+    ],
+    [
+     7,
+     "Stillness of Mind"
+    ],
+    [
+     9,
+     "Unarmored Movement"
+    ],
+    [
+     11,
+     "Flurry of Blows"
+    ],
+    [
+     11,
+     "Focus"
+    ],
+    [
+     11,
+     "Monastic Order"
+    ],
+    [
+     11,
+     "Patient Defense"
+    ],
+    [
+     11,
+     "Step of the Wind"
+    ],
+    [
+     13,
+     "Monastic Vows"
+    ],
+    [
+     13,
+     "Purity of Body"
+    ],
+    [
+     14,
+     "Diamond Soul"
+    ],
+    [
+     15,
+     "Timeless Vessel"
+    ],
+    [
+     17,
+     "Monastic Order"
+    ],
+    [
+     17,
+     "Monastic Vows"
+    ],
+    [
+     18,
+     "Empty Body"
+    ],
+    [
+     20,
+     "Perfect Self"
+    ]
+   ],
+   "arquetipos": {
+    "crimson_order": {
+     "nome": "Crimson Order",
+     "hab": [
+      [
+       3,
+       "Crimson Armaments"
+      ],
+      [
+       6,
+       "Crimson Squall"
+      ],
+      [
+       11,
+       "Crimson Squall"
+      ],
+      [
+       11,
+       "Vigilant Sentinel"
+      ],
+      [
+       17,
+       "Crimson Squall"
+      ],
+      [
+       17,
+       "Sovereign Protector"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "echani_order": {
+     "nome": "Echani Order",
+     "hab": [
+      [
+       3,
+       "Agile Parry"
+      ],
+      [
+       3,
+       "Echani Weapons"
+      ],
+      [
+       3,
+       "Echani's Shot"
+      ],
+      [
+       6,
+       "Deft Strike"
+      ],
+      [
+       6,
+       "Enhanced Echani Weapons"
+      ],
+      [
+       6,
+       "One with the Blade"
+      ],
+      [
+       11,
+       "Sharpen the Blade"
+      ],
+      [
+       17,
+       "Unerring Accuracy"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "matukai_order": {
+     "nome": "Matukai Order",
+     "hab": [
+      [
+       3,
+       "Force-Enhanced Strikes"
+      ],
+      [
+       6,
+       "Instinctive Leap"
+      ],
+      [
+       11,
+       "Absorb Damage"
+      ],
+      [
+       13,
+       "Absorb Damage"
+      ],
+      [
+       17,
+       "Absorb Damage"
+      ],
+      [
+       17,
+       "Control the Field"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "nightsister_order": {
+     "nome": "Nightsister Order",
+     "hab": [
+      [
+       3,
+       "Ichor Lightning"
+      ],
+      [
+       6,
+       "Dark Magick"
+      ],
+      [
+       11,
+       "Mastery of Death"
+      ],
+      [
+       17,
+       "Spirit Blade Assault"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_operativo": {
+   "nome": "Operative",
+   "dado": 8,
+   "sv": [
+    "des",
+    "int"
+   ],
+   "pericias": {
+    "n": 4,
+    "de": [
+     "acro",
+     "ades",
+     "atle",
+     "enga",
+     "intu",
+     "inti",
+     "inve",
+     "hist",
+     "medi",
+     "natu",
+     "perc",
+     "atua",
+     "pers",
+     "reli",
+     "pres",
+     "furt",
+     "sobr",
+     "arca"
+    ]
+   },
+   "forca": "none",
+   "tec": "none",
+   "asi": [
+    4,
+    8,
+    10,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Expertise"
+    ],
+    [
+     1,
+     "Sneak Attack"
+    ],
+    [
+     2,
+     "Cunning Action"
+    ],
+    [
+     2,
+     "Operative Exploits"
+    ],
+    [
+     3,
+     "Bad Feeling"
+    ],
+    [
+     3,
+     "Operative Practice"
+    ],
+    [
+     5,
+     "Uncanny Dodge"
+    ],
+    [
+     6,
+     "Expertise"
+    ],
+    [
+     7,
+     "Evasion"
+    ],
+    [
+     7,
+     "Operative Exploits"
+    ],
+    [
+     9,
+     "Operative Practice"
+    ],
+    [
+     11,
+     "Reliable Talent"
+    ],
+    [
+     13,
+     "Operative Exploits"
+    ],
+    [
+     13,
+     "Operative Practice"
+    ],
+    [
+     14,
+     "Blindsense"
+    ],
+    [
+     15,
+     "Slippery Mind"
+    ],
+    [
+     17,
+     "Operative Exploits"
+    ],
+    [
+     17,
+     "Operative Practice"
+    ],
+    [
+     18,
+     "Elusive"
+    ],
+    [
+     20,
+     "Stroke of Luck"
+    ]
+   ],
+   "arquetipos": {
+    "acquisitions_practice": {
+     "nome": "Acquisitions Practice",
+     "hab": [
+      [
+       3,
+       "Deft Hands"
+      ],
+      [
+       3,
+       "Fast and Agile"
+      ],
+      [
+       3,
+       "Hinder"
+      ],
+      [
+       3,
+       "Pilfer"
+      ],
+      [
+       3,
+       "Tumble"
+      ],
+      [
+       9,
+       "Supreme Sneak"
+      ],
+      [
+       13,
+       "Aerial Agility"
+      ],
+      [
+       17,
+       "Thief's Reflexes"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "beguiler_practice": {
+     "nome": "Beguiler Practice",
+     "hab": [
+      [
+       3,
+       "Fascinating Display"
+      ],
+      [
+       3,
+       "Force Points"
+      ],
+      [
+       3,
+       "Force Powers Known"
+      ],
+      [
+       3,
+       "Forcecasting Ability"
+      ],
+      [
+       3,
+       "Forcecasting"
+      ],
+      [
+       3,
+       "Max Power Level"
+      ],
+      [
+       9,
+       "Mesmerizing Presence"
+      ],
+      [
+       13,
+       "Enthralling Vigor"
+      ],
+      [
+       17,
+       "Distracting Countenance"
+      ]
+     ],
+     "poder": {
+      "force": "arch",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "lethality_practice": {
+     "nome": "Lethality Practice",
+     "hab": [
+      [
+       3,
+       "Assassinate"
+      ],
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Lethal Strikes"
+      ],
+      [
+       3,
+       "Priming Attack"
+      ],
+      [
+       3,
+       "Target Assessment"
+      ],
+      [
+       3,
+       "Vulnerable Strike"
+      ],
+      [
+       9,
+       "Infiltrator"
+      ],
+      [
+       9,
+       "Poisoner"
+      ],
+      [
+       13,
+       "Bushmaster"
+      ],
+      [
+       13,
+       "Impostor"
+      ],
+      [
+       17,
+       "Death Strike"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "sharpshooter_practice": {
+     "nome": "Sharpshooter Practice",
+     "hab": [
+      [
+       3,
+       "Assume the Position"
+      ],
+      [
+       3,
+       "Disarming Shot"
+      ],
+      [
+       3,
+       "Penetrating Shot"
+      ],
+      [
+       3,
+       "Placed Shots"
+      ],
+      [
+       3,
+       "Suppressive Shot"
+      ],
+      [
+       9,
+       "Head Shot"
+      ],
+      [
+       13,
+       "Distracting Shot"
+      ],
+      [
+       17,
+       "Double Tap"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_erudito": {
+   "nome": "Scholar",
+   "dado": 8,
+   "sv": [
+    "int",
+    "sab"
+   ],
+   "pericias": {
+    "n": 3,
+    "de": [
+     "enga",
+     "intu",
+     "inti",
+     "inve",
+     "hist",
+     "medi",
+     "natu",
+     "pers",
+     "sobr"
+    ]
+   },
+   "forca": "none",
+   "tec": "none",
+   "asi": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Academic Superiority"
+    ],
+    [
+     1,
+     "Critical Analysis"
+    ],
+    [
+     1,
+     "Maneuver Ability"
+    ],
+    [
+     1,
+     "Maneuvers Known"
+    ],
+    [
+     1,
+     "Superiority Dice"
+    ],
+    [
+     2,
+     "Discovery"
+    ],
+    [
+     2,
+     "Sage Advice"
+    ],
+    [
+     3,
+     "Academic Pursuit"
+    ],
+    [
+     3,
+     "Expertise"
+    ],
+    [
+     5,
+     "Multitasker"
+    ],
+    [
+     6,
+     "Academic Pursuit"
+    ],
+    [
+     9,
+     "Academic Pursuit"
+    ],
+    [
+     10,
+     "Expertise"
+    ],
+    [
+     13,
+     "Sage Advice"
+    ],
+    [
+     14,
+     "Calm and Collected"
+    ],
+    [
+     17,
+     "Academic Pursuit"
+    ],
+    [
+     17,
+     "Calm and Collected"
+    ],
+    [
+     18,
+     "Adaptable Intellectual"
+    ],
+    [
+     20,
+     "Knowledge Unbound"
+    ]
+   ],
+   "arquetipos": {
+    "gambler_pursuit": {
+     "nome": "Gambler Pursuit",
+     "hab": [
+      [
+       3,
+       "Gambler's Aptitude"
+      ],
+      [
+       3,
+       "Risk versus Reward"
+      ],
+      [
+       6,
+       "Lucky Number 7"
+      ],
+      [
+       9,
+       "Risk versus Reward"
+      ],
+      [
+       9,
+       "Tell Me the Odds"
+      ],
+      [
+       13,
+       "Risk versus Reward"
+      ],
+      [
+       13,
+       "Tell Me the Odds"
+      ],
+      [
+       17,
+       "Borrowed Luck"
+      ],
+      [
+       17,
+       "Risk versus Reward"
+      ],
+      [
+       17,
+       "Tell Me the Odds"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "physician_pursuit": {
+     "nome": "Physician Pursuit",
+     "hab": [
+      [
+       3,
+       "Medical Practitioner"
+      ],
+      [
+       3,
+       "Remote Healer"
+      ],
+      [
+       6,
+       "Field Surgeon"
+      ],
+      [
+       9,
+       "Resuscitate"
+      ],
+      [
+       11,
+       "Field Surgeon"
+      ],
+      [
+       17,
+       "Panacea"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "politician_pursuit": {
+     "nome": "Politician Pursuit",
+     "hab": [
+      [
+       3,
+       "Motivating Diplomat"
+      ],
+      [
+       3,
+       "Silver Tongue"
+      ],
+      [
+       6,
+       "Force of Personality"
+      ],
+      [
+       9,
+       "Reassemble"
+      ],
+      [
+       17,
+       "Beguiling Presence"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "tactician_pursuit": {
+     "nome": "Tactician Pursuit",
+     "hab": [
+      [
+       3,
+       "Battle Display"
+      ],
+      [
+       3,
+       "Tactical Mastery"
+      ],
+      [
+       6,
+       "Fire as One"
+      ],
+      [
+       9,
+       "Battlefield Survey"
+      ],
+      [
+       17,
+       "All-Out Attack"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_batedor": {
+   "nome": "Scout",
+   "dado": 10,
+   "sv": [
+    "for",
+    "des"
+   ],
+   "pericias": {
+    "n": 3,
+    "de": [
+     "ades",
+     "atle",
+     "intu",
+     "inve",
+     "perc",
+     "reli",
+     "furt",
+     "sobr",
+     "arca"
+    ]
+   },
+   "forca": "none",
+   "tec": "half",
+   "asi": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Pathfinder"
+    ],
+    [
+     1,
+     "Ranger's Quarry"
+    ],
+    [
+     2,
+     "Fighting Style"
+    ],
+    [
+     2,
+     "Max Power Level"
+    ],
+    [
+     2,
+     "Tech Points"
+    ],
+    [
+     2,
+     "Tech Powers Known"
+    ],
+    [
+     2,
+     "Techcasting Ability"
+    ],
+    [
+     2,
+     "Techcasting Focus"
+    ],
+    [
+     2,
+     "Techcasting"
+    ],
+    [
+     3,
+     "Scout Routine"
+    ],
+    [
+     3,
+     "Scout Technique"
+    ],
+    [
+     5,
+     "Extra Attack"
+    ],
+    [
+     5,
+     "Ranger's Quarry"
+    ],
+    [
+     6,
+     "Expertise"
+    ],
+    [
+     7,
+     "Scout Routine"
+    ],
+    [
+     7,
+     "Scout Technique"
+    ],
+    [
+     9,
+     "Ranger's Quarry"
+    ],
+    [
+     9,
+     "Scout Routine"
+    ],
+    [
+     10,
+     "Commando"
+    ],
+    [
+     11,
+     "Scout Technique"
+    ],
+    [
+     14,
+     "Combat Tech"
+    ],
+    [
+     14,
+     "Expertise"
+    ],
+    [
+     15,
+     "Scout Routine"
+    ],
+    [
+     15,
+     "Scout Technique"
+    ],
+    [
+     17,
+     "Ranger's Quarry"
+    ],
+    [
+     17,
+     "Scout Routine"
+    ],
+    [
+     18,
+     "Supreme Awareness"
+    ],
+    [
+     20,
+     "Foe Slayer"
+    ]
+   ],
+   "arquetipos": {
+    "bulwark_technique": {
+     "nome": "Bulwark Technique",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Mark of the Bulwark"
+      ],
+      [
+       3,
+       "Personal Barrier"
+      ],
+      [
+       7,
+       "Projected Barrier"
+      ],
+      [
+       7,
+       "Projected Maelstrom"
+      ],
+      [
+       7,
+       "Projected Sphere"
+      ],
+      [
+       7,
+       "Projected Wave"
+      ],
+      [
+       11,
+       "Projected Barrier"
+      ],
+      [
+       11,
+       "Projected Maelstrom"
+      ],
+      [
+       11,
+       "Projected Sphere"
+      ],
+      [
+       11,
+       "Projected Wave"
+      ],
+      [
+       11,
+       "Regenerative Shielding"
+      ],
+      [
+       15,
+       "Adaptive Barrier"
+      ],
+      [
+       17,
+       "Projected Barrier"
+      ],
+      [
+       17,
+       "Projected Maelstrom"
+      ],
+      [
+       17,
+       "Projected Sphere"
+      ],
+      [
+       17,
+       "Projected Wave"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "hunter_technique": {
+     "nome": "Hunter Technique",
+     "hab": [
+      [
+       3,
+       "Colossus Slayer"
+      ],
+      [
+       3,
+       "Giant Killer"
+      ],
+      [
+       3,
+       "Horde Breaker"
+      ],
+      [
+       3,
+       "Hunter's Prey"
+      ],
+      [
+       3,
+       "Mark of the Hunter"
+      ],
+      [
+       7,
+       "Defensive Tactics"
+      ],
+      [
+       7,
+       "Escape the Horde"
+      ],
+      [
+       7,
+       "Multiattack Defense"
+      ],
+      [
+       7,
+       "Steel Will"
+      ],
+      [
+       11,
+       "Multiattack"
+      ],
+      [
+       11,
+       "Volley"
+      ],
+      [
+       11,
+       "Whirlwind Attack"
+      ],
+      [
+       15,
+       "Evasion"
+      ],
+      [
+       15,
+       "Stand Against the Tide"
+      ],
+      [
+       15,
+       "Superior Hunter's Defense"
+      ],
+      [
+       15,
+       "Uncanny Dodge"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "slayer_technique": {
+     "nome": "Slayer Technique",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Mark of the Slayer"
+      ],
+      [
+       3,
+       "Slayer's Pride"
+      ],
+      [
+       7,
+       "Supernatural Defense"
+      ],
+      [
+       11,
+       "Nemesis"
+      ],
+      [
+       15,
+       "Slayer's Counter"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "stalker_technique": {
+     "nome": "Stalker Technique",
+     "hab": [
+      [
+       3,
+       "Accomplished Ambusher"
+      ],
+      [
+       3,
+       "Mark of the Stalker"
+      ],
+      [
+       7,
+       "Concealment"
+      ],
+      [
+       9,
+       "Concealment"
+      ],
+      [
+       11,
+       "Stalker's Flurry"
+      ],
+      [
+       13,
+       "Concealment"
+      ],
+      [
+       15,
+       "Stalker's Dodge"
+      ],
+      [
+       17,
+       "Concealment"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  },
+  "sw_sentinela": {
+   "nome": "Sentinel",
+   "dado": 8,
+   "sv": [
+    "des",
+    "car"
+   ],
+   "pericias": {
+    "n": 3,
+    "de": [
+     "acro",
+     "ades",
+     "intu",
+     "inti",
+     "perc",
+     "pers",
+     "reli",
+     "furt",
+     "arca"
+    ]
+   },
+   "forca": "3/4",
+   "tec": "none",
+   "asi": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ],
+   "hab": [
+    [
+     1,
+     "Force Points"
+    ],
+    [
+     1,
+     "Force Powers Known"
+    ],
+    [
+     1,
+     "Forcecasting Ability"
+    ],
+    [
+     1,
+     "Forcecasting"
+    ],
+    [
+     1,
+     "Led by the Force"
+    ],
+    [
+     1,
+     "Max Power Level"
+    ],
+    [
+     2,
+     "Deflection"
+    ],
+    [
+     2,
+     "Double Strike"
+    ],
+    [
+     2,
+     "Force-Empowered Self"
+    ],
+    [
+     2,
+     "Sentinel Ideals"
+    ],
+    [
+     2,
+     "Slow Time"
+    ],
+    [
+     3,
+     "Sentinel Calling"
+    ],
+    [
+     5,
+     "Extra Attack"
+    ],
+    [
+     6,
+     "Sentinel Ideals"
+    ],
+    [
+     7,
+     "Sentinel Calling"
+    ],
+    [
+     9,
+     "Sentinel Ideals"
+    ],
+    [
+     10,
+     "Battle Readiness"
+    ],
+    [
+     11,
+     "Sentinel Ideals"
+    ],
+    [
+     13,
+     "Sentinel Calling"
+    ],
+    [
+     15,
+     "Enlightened Evasion"
+    ],
+    [
+     17,
+     "Sentinel Ideals"
+    ],
+    [
+     18,
+     "Sentinel Calling"
+    ],
+    [
+     20,
+     "Center of the Force"
+    ]
+   ],
+   "arquetipos": {
+    "path_of_focus": {
+     "nome": "Path of Focus",
+     "hab": [
+      [
+       3,
+       "Blade Dance"
+      ],
+      [
+       3,
+       "Focused Burst"
+      ],
+      [
+       7,
+       "Blade Storm"
+      ],
+      [
+       13,
+       "Focused Flow"
+      ],
+      [
+       18,
+       "Master Strike"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_shadows": {
+     "nome": "Path of Shadows",
+     "hab": [
+      [
+       3,
+       "Cloak of Shadows"
+      ],
+      [
+       3,
+       "Dead Silence"
+      ],
+      [
+       7,
+       "Shadow Strike"
+      ],
+      [
+       13,
+       "Shadow Step"
+      ],
+      [
+       18,
+       "Shadow's Wrath"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_the_corsair": {
+     "nome": "Path of the Corsair",
+     "hab": [
+      [
+       3,
+       "Bonus Proficiencies"
+      ],
+      [
+       3,
+       "Corsair Munitions"
+      ],
+      [
+       3,
+       "Corsair Weapons"
+      ],
+      [
+       3,
+       "Force-Empowered Detonators"
+      ],
+      [
+       3,
+       "Scavenger's Reach"
+      ],
+      [
+       5,
+       "Force-Empowered Detonators"
+      ],
+      [
+       7,
+       "Force-Empowered Detonators"
+      ],
+      [
+       7,
+       "Remote Start"
+      ],
+      [
+       9,
+       "Force-Empowered Detonators"
+      ],
+      [
+       13,
+       "Energized Kinetics"
+      ],
+      [
+       13,
+       "Force-Empowered Detonators"
+      ],
+      [
+       17,
+       "Force-Empowered Detonators"
+      ],
+      [
+       18,
+       "Disorienting Detonations"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    },
+    "path_of_the_forceblade": {
+     "nome": "Path of the Forceblade",
+     "hab": [
+      [
+       3,
+       "Forceblade Bond"
+      ],
+      [
+       3,
+       "Phasethrow"
+      ],
+      [
+       7,
+       "Twin Saber Throw"
+      ],
+      [
+       9,
+       "Twin Saber Throw"
+      ],
+      [
+       13,
+       "Disruptive Throw"
+      ],
+      [
+       13,
+       "Twin Saber Throw"
+      ],
+      [
+       17,
+       "Twin Saber Throw"
+      ],
+      [
+       18,
+       "Forceblade Mastery"
+      ]
+     ],
+     "poder": {
+      "force": "none",
+      "forceOverride": "",
+      "tech": "none",
+      "techOverride": ""
+     }
+    }
+   }
+  }
+ },
+ "especies": {
+  "bith": {
+   "nome": "Bith",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Bith"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Detail Oriented",
+    "Keen Hearing and Smell",
+    "Musician",
+    "Programmer",
+    "Sonic Sensitivity",
+    "Trance"
+   ],
+   "mundo": "Clak'dor VII"
+  },
+  "bothan": {
+   "nome": "Bothan",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Bothese"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Naturally Stealthy",
+    "Nimble Escape",
+    "Shrewd"
+   ],
+   "mundo": "Bothawui"
+  },
+  "cathar": {
+   "nome": "Cathar",
+   "pericias": [
+    "furt"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Catharese"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Cat's Claws",
+    "Cat's Talent",
+    "Darkvision",
+    "Leonine Agility",
+    "Silent Step",
+    "Treeclimber"
+   ],
+   "mundo": "Cathar"
+  },
+  "cerean": {
+   "nome": "Cerean",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Cerean"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Closed Mind",
+    "Intuitive Initiative",
+    "Natural Instinct",
+    "Perceptive",
+    "Prediction",
+    "Second Heart",
+    "Strong-Legged",
+    "Trance"
+   ],
+   "mundo": "Cerea"
+  },
+  "chiss": {
+   "nome": "Chiss",
+   "pericias": [
+    "intu"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Cheunh"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Martial Proficiency",
+    "Politically Minded",
+    "Superior Darkvision",
+    "Tech Resistance"
+   ],
+   "mundo": "Csilla"
+  },
+  "devaronian": {
+   "nome": "Devaronian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Devaronese"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Curiosity",
+    "Heat Adaptation",
+    "Jungle Dweller",
+    "Silver Tongue",
+    "Tech Resistance",
+    "Two Livered"
+   ],
+   "mundo": "Devaron"
+  },
+  "droid_class_i": {
+   "nome": "Droid, Class I",
+   "pericias": [],
+   "idiomas": [
+    "Binary",
+    "Galactic Basic"
+   ],
+   "m": 7.5,
+   "a": {
+    "int": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "sab",
+     "car"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Knowledge Protocol",
+    "Maintenance Mode",
+    "Rapid Reconstruction",
+    "Type"
+   ],
+   "mundo": null
+  },
+  "droid_class_ii": {
+   "nome": "Droid, Class II",
+   "pericias": [],
+   "idiomas": [
+    "Binary",
+    "Galactic Basic"
+   ],
+   "m": 7.5,
+   "a": {
+    "int": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "des",
+     "sab"
+    ]
+   },
+   "tamanho": "Pequeno",
+   "hab": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Integrated Engineering",
+    "Maintenance Mode",
+    "Rapid Reconstruction",
+    "Skill Protocol",
+    "Type",
+    "Undersized"
+   ],
+   "mundo": null
+  },
+  "droid_class_iii": {
+   "nome": "Droid, Class III",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Binary",
+    "Galactic Basic"
+   ],
+   "m": 7.5,
+   "a": {
+    "car": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "int",
+     "sab"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Knowledge Protocol",
+    "Maintenance Mode",
+    "Rapid Reconstruction",
+    "Type"
+   ],
+   "mundo": null
+  },
+  "droid_class_iv": {
+   "nome": "Droid, Class IV",
+   "pericias": [],
+   "idiomas": [
+    "Binary",
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "for",
+     "des"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Maintenance Mode",
+    "Martial Protocol",
+    "Rapid Reconstruction",
+    "Type"
+   ],
+   "mundo": null
+  },
+  "droid_class_v": {
+   "nome": "Droid, Class V",
+   "pericias": [],
+   "idiomas": [
+    "Binary",
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "des",
+     "con"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Armor Integration",
+    "Droid Resistances",
+    "Droid Systems",
+    "Droid Vulnerabilities",
+    "Force-Insensitive",
+    "Maintenance Mode",
+    "Manual Laborer",
+    "Powerful Build",
+    "Rapid Reconstruction",
+    "Type"
+   ],
+   "mundo": null
+  },
+  "duros": {
+   "nome": "Duros",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Durese"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Galactic Traveler",
+    "Navigators",
+    "Pilot",
+    "Superior Memory",
+    "Tech Resistance"
+   ],
+   "mundo": "Duro"
+  },
+  "ewok": {
+   "nome": "Ewok",
+   "pericias": [],
+   "idiomas": [
+    "Ewokese",
+    "Galactic Basic"
+   ],
+   "m": 7.5,
+   "a": {
+    "des": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Crude Weapon Specialists",
+    "Keen Smell",
+    "Mask of the Wild",
+    "Musical Culture",
+    "Natural Survivalist",
+    "Treeclimber",
+    "Undersized"
+   ],
+   "mundo": "Forest Moon of Endor"
+  },
+  "gamorrean": {
+   "nome": "Gamorrean",
+   "pericias": [],
+   "idiomas": [
+    "Gamorrese",
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Gamorrean Toughness",
+    "Gamorrean Weaponry",
+    "Savage Attacks"
+   ],
+   "mundo": "Gamorr"
+  },
+  "gungan": {
+   "nome": "Gungan",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Gungan"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Darkvision",
+    "Flexible",
+    "Heat Sensitivity",
+    "Martial Proficiency",
+    "Strong-Legged",
+    "Swim"
+   ],
+   "mundo": "Naboo"
+  },
+  "human": {
+   "nome": "Human",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {},
+   "esc": {
+    "q": 2,
+    "v": 1
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Defiant",
+    "Human Versatility",
+    "Proficiency"
+   ],
+   "mundo": "Coruscant"
+  },
+  "ithorian": {
+   "nome": "Ithorian",
+   "pericias": [
+    "natu"
+   ],
+   "idiomas": [
+    "Ithorese",
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Call for Peace",
+    "Hold Breath",
+    "Law of Life",
+    "Sonic Resistance",
+    "Sonic Scream"
+   ],
+   "mundo": "Ithor"
+  },
+  "jawa": {
+   "nome": "Jawa",
+   "pericias": [
+    "pres"
+   ],
+   "idiomas": [
+    "Jawaese",
+    "Galactic Basic"
+   ],
+   "m": 7.5,
+   "a": {
+    "des": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Darkvision",
+    "Grovel, Cower, and Beg",
+    "Heat Adaptation",
+    "Tech Dabbler",
+    "Thieves",
+    "Thieving",
+    "Tinker",
+    "Undersized"
+   ],
+   "mundo": "Tatooine"
+  },
+  "kel_dor": {
+   "nome": "Kel Dor",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Kel Dor"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Foreign Biology",
+    "Life in the Void",
+    "Telepathy"
+   ],
+   "mundo": "Dorin"
+  },
+  "mon_calamari": {
+   "nome": "Mon Calamari",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Mon Cal"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "int",
+     "sab"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Darkvision",
+    "Mon Calamari Resistance",
+    "Musical",
+    "Swim"
+   ],
+   "mundo": "Mon Cala"
+  },
+  "nautolan": {
+   "nome": "Nautolan",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Nautila"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Acute Smell",
+    "Amphibious",
+    "Darkvision",
+    "Hide",
+    "Insightful",
+    "Natural Empathy",
+    "Swim"
+   ],
+   "mundo": "Glee Anselm"
+  },
+  "rodian": {
+   "nome": "Rodian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Rodese"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Adept Climbers",
+    "Darkvision",
+    "Hunter",
+    "Keen Hearing and Smell",
+    "Stalking Hunter"
+   ],
+   "mundo": "Rodia"
+  },
+  "sith_pureblood": {
+   "nome": "Sith Pureblood",
+   "pericias": [
+    "inti",
+    "perc"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Sith"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "for",
+     "des"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Force-Sensitive",
+    "Keen Senses",
+    "Menacing",
+    "Sadistic"
+   ],
+   "mundo": "Korriban"
+  },
+  "togruta": {
+   "nome": "Togruta",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Togruti"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "for",
+     "des"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Mask of the Wild",
+    "Montral Reception",
+    "Wild Hunters"
+   ],
+   "mundo": "Shili"
+  },
+  "trandoshan": {
+   "nome": "Trandoshan",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Dosh"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Darkvision",
+    "Hide",
+    "Hold Breath",
+    "Regenerative",
+    "Saving Face"
+   ],
+   "mundo": "Trandosha"
+  },
+  "tusken": {
+   "nome": "Tusken",
+   "pericias": [
+    "ades",
+    "sobr"
+   ],
+   "idiomas": [
+    "Tusken",
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "for",
+     "car"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Aggressive",
+    "Animal Handler",
+    "Desert Protection",
+    "Fearsome Roar",
+    "Intimidating Roar",
+    "Survivors of the Sands",
+    "Tech-Impaired",
+    "Tusken Weaponry"
+   ],
+   "mundo": "Tatooine"
+  },
+  "twi_lek": {
+   "nome": "Twi'lek",
+   "pericias": [
+    "atua"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Twi'leki"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Charismatic",
+    "Darkvision",
+    "Elegant Dancers",
+    "Natural Antitoxins",
+    "Unarmed Combatant"
+   ],
+   "mundo": "Ryloth"
+  },
+  "weequay": {
+   "nome": "Weequay",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Sriluurian"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "sab",
+     "car"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Charming",
+    "Darkvision",
+    "Keen Smell",
+    "Savage Attacks",
+    "Tanned",
+    "Weapon Training"
+   ],
+   "mundo": "Sriluur"
+  },
+  "wookiee": {
+   "nome": "Wookiee",
+   "pericias": [
+    "inti"
+   ],
+   "idiomas": [
+    "Shyriiwook",
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Darkvision",
+    "Hide",
+    "Menacing",
+    "Powerful Build",
+    "Treeclimber"
+   ],
+   "mundo": "Kashyyyk"
+  },
+  "zabrak": {
+   "nome": "Zabrak",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Zabraki"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "for",
+     "des"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Coercive",
+    "Crafters",
+    "Darkvision",
+    "Second Heart",
+    "Toughness",
+    "Unarmed Combatant"
+   ],
+   "mundo": null
+  }
+ },
+ "antecedentes": {
+  "agent": {
+   "nome": "Agent",
+   "pericias": [
+    "enga",
+    "inve",
+    "hist",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Safe Haven",
+   "talentos": [
+    "Silver-Tongued",
+    "Investigator",
+    "Loremaster",
+    "Charmer",
+    "Linguist",
+    "Alert",
+    "Observant",
+    "Practiced"
+   ]
+  },
+  "bounty_hunter": {
+   "nome": "Bounty Hunter",
+   "pericias": [
+    "enga",
+    "intu",
+    "pers",
+    "furt"
+   ],
+   "escolhe": 2,
+   "caract": "Ear to the Ground",
+   "talentos": [
+    "Silver-Tongued",
+    "Empathic",
+    "Charmer",
+    "Stealthy",
+    "Specialist",
+    "Linguist",
+    "Alert",
+    "Athlete"
+   ]
+  },
+  "criminal": {
+   "nome": "Criminal",
+   "pericias": [
+    "enga",
+    "inti",
+    "pres",
+    "furt"
+   ],
+   "escolhe": 2,
+   "caract": "Criminal Contact",
+   "talentos": [
+    "Silver-Tongued",
+    "Threatening",
+    "Quick-Fingered",
+    "Stealthy",
+    "Competitor",
+    "Specialist",
+    "Feigned Confidence",
+    "Observant"
+   ]
+  },
+  "entertainer": {
+   "nome": "Entertainer",
+   "pericias": [
+    "acro",
+    "intu",
+    "atua",
+    "pres"
+   ],
+   "escolhe": 2,
+   "caract": "By Popular Demand",
+   "talentos": [
+    "Acrobat",
+    "Empathic",
+    "Performer",
+    "Quick-Fingered",
+    "Specialist",
+    "Entertainer",
+    "Practiced",
+    "Actor"
+   ]
+  },
+  "force_adept": {
+   "nome": "Force Adept",
+   "pericias": [
+    "enga",
+    "intu",
+    "perc",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Guided by the Force",
+   "talentos": [
+    "Silver-Tongued",
+    "Empathic",
+    "Perceptive",
+    "Charmer",
+    "Crafter",
+    "Competitor",
+    "Entertainer",
+    "Force-Sensitive"
+   ]
+  },
+  "gambler": {
+   "nome": "Gambler",
+   "pericias": [
+    "enga",
+    "intu",
+    "inti",
+    "pres"
+   ],
+   "escolhe": 2,
+   "caract": "Let's Make It Interesting",
+   "talentos": [
+    "Silver-Tongued",
+    "Empathic",
+    "Threatening",
+    "Quick-Fingered",
+    "Competitor",
+    "Keen Mind",
+    "Observant",
+    "Practiced"
+   ]
+  },
+  "investigator": {
+   "nome": "Investigator",
+   "pericias": [
+    "intu",
+    "inve",
+    "perc",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Watcher's Eye",
+   "talentos": [
+    "Empathic",
+    "Investigator",
+    "Perceptive",
+    "Survivalist",
+    "Linguist",
+    "Alert",
+    "Observant",
+    "Keen Mind"
+   ]
+  },
+  "jedi": {
+   "nome": "Jedi",
+   "pericias": [
+    "intu",
+    "inve",
+    "hist",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Shelter of the Faithful",
+   "talentos": [
+    "Empathic",
+    "Investigator",
+    "Loremaster",
+    "Charmer",
+    "Linguist",
+    "Crafter",
+    "Formfighting Dabbler",
+    "Force-Sensitive"
+   ]
+  },
+  "mandalorian": {
+   "nome": "Mandalorian",
+   "pericias": [
+    "atle",
+    "inti",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Child of Mandalore",
+   "talentos": [
+    "Brawny",
+    "Threatening",
+    "Ace Pilot",
+    "Survivalist",
+    "Crafter",
+    "Durable",
+    "Weapon Expert",
+    "Athlete"
+   ]
+  },
+  "mercenary": {
+   "nome": "Mercenary",
+   "pericias": [
+    "atle",
+    "inve",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Mercenary Life",
+   "talentos": [
+    "Brawny",
+    "Investigator",
+    "Charmer",
+    "Ace Pilot",
+    "Competitor",
+    "Linguist",
+    "Weapon Expert",
+    "Durable"
+   ]
+  },
+  "noble": {
+   "nome": "Noble",
+   "pericias": [
+    "enga",
+    "intu",
+    "hist",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Position of Privilege",
+   "talentos": [
+    "Silver-Tongued",
+    "Empathic",
+    "Loremaster",
+    "Charmer",
+    "Competitor",
+    "Linguist",
+    "Inspiring Leader",
+    "Observant"
+   ]
+  },
+  "nomad": {
+   "nome": "Nomad",
+   "pericias": [
+    "ades",
+    "atle",
+    "medi",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Wanderer",
+   "talentos": [
+    "Animal Handler",
+    "Brawny",
+    "Medic",
+    "Survivalist",
+    "Entertainer",
+    "Linguist",
+    "Dungeon Delver",
+    "Observant"
+   ]
+  },
+  "outlaw": {
+   "nome": "Outlaw",
+   "pericias": [
+    "acro",
+    "atle",
+    "intu",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Notorious",
+   "talentos": [
+    "Acrobat",
+    "Brawny",
+    "Empathic",
+    "Survivalist",
+    "Specialist",
+    "Linguist",
+    "Alert",
+    "Observant"
+   ]
+  },
+  "pirate": {
+   "nome": "Pirate",
+   "pericias": [
+    "atle",
+    "enga",
+    "inti"
+   ],
+   "escolhe": 2,
+   "caract": "Galactic Scourge",
+   "talentos": [
+    "Brawny",
+    "Silver-Tongued",
+    "Threatening",
+    "Ace Pilot",
+    "Competitor",
+    "Specialist",
+    "Feigned Confidence",
+    "Force of Personality"
+   ]
+  },
+  "scientist": {
+   "nome": "Scientist",
+   "pericias": [
+    "hist",
+    "medi",
+    "natu",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Scientific Method",
+   "talentos": [
+    "Loremaster",
+    "Medic",
+    "Naturalist",
+    "Techie",
+    "Crafter",
+    "Linguist",
+    "Tech Dabbler",
+    "Keen Mind"
+   ]
+  },
+  "scoundrel": {
+   "nome": "Scoundrel",
+   "pericias": [
+    "enga",
+    "intu",
+    "atua",
+    "pres"
+   ],
+   "escolhe": 2,
+   "caract": "False Identity",
+   "talentos": [
+    "Silver-Tongued",
+    "Empathic",
+    "Performer",
+    "Quick-Fingered",
+    "Specialist",
+    "Force of Personality",
+    "Snappy Interjection",
+    "Actor"
+   ]
+  },
+  "sith": {
+   "nome": "Sith",
+   "pericias": [
+    "enga",
+    "intu",
+    "inti",
+    "hist"
+   ],
+   "escolhe": 2,
+   "caract": "Feared",
+   "talentos": [
+    "Silver-Tongued",
+    "Empathic",
+    "Threatening",
+    "Loremaster",
+    "Linguist",
+    "Crafter",
+    "Formfighting Dabbler",
+    "Force-Sensitive"
+   ]
+  },
+  "smuggler": {
+   "nome": "Smuggler",
+   "pericias": [
+    "enga",
+    "pres",
+    "furt"
+   ],
+   "escolhe": 2,
+   "caract": "Careful Selection",
+   "talentos": [
+    "Silver-Tongued",
+    "Ace Pilot",
+    "Quick-Fingered",
+    "Stealthy",
+    "Competitor",
+    "Specialist",
+    "Feigned Confidence",
+    "Force of Personality"
+   ]
+  },
+  "soldier": {
+   "nome": "Soldier",
+   "pericias": [
+    "atle",
+    "inti",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Military Rank",
+   "talentos": [
+    "Brawny",
+    "Threatening",
+    "Charmer",
+    "Ace Pilot",
+    "Competitor",
+    "Linguist",
+    "Weapon Expert",
+    "Healer"
+   ]
+  },
+  "spacer": {
+   "nome": "Spacer",
+   "pericias": [
+    "intu",
+    "inve",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Well-Traveled",
+   "talentos": [
+    "Empathic",
+    "Investigator",
+    "Ace Pilot",
+    "Techie",
+    "Specialist",
+    "Competitor",
+    "Galvanizing Presence",
+    "Inspiring Leader"
+   ]
+  }
+ }
+}

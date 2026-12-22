@@ -1,0 +1,972 @@
+{
+ "sw_berserker/ballistic_approach": {
+  "nome": "Abordagem Balística",
+  "resumo": "Berserker que entra em fúria de blaster na mão, atirando à queima-roupa e usando a arma até como porrete.",
+  "hab": [
+   [
+    3,
+    "Explosivo",
+    "Em fúria: ao tirar 1 ou 2 num dado de dano de ataque com blaster, rola de novo e fica com o novo resultado; e soma o dano da fúria aos ataques à distância feitos com FOR."
+   ],
+   [
+    3,
+    "Tempestade de Fogo",
+    "Ganha proficiência em blasters marciais com a propriedade rajada ou rápida. Com um blaster em que é proficiente, usa FOR ou DES (a mesma nas duas jogadas) no ataque e no dano contra alvos a até 9 m, e é proficiente ao usar o blaster como arma improvisada."
+   ],
+   [
+    6,
+    "Fúria Desenfreada",
+    "Em fúria, ao causar dano com blaster proficiente somando FOR ao dano, pode usar a ação bônus para se mover até metade do deslocamento em direção ao alvo, terminando mais perto dele; se parar a até 1,5 m, faz um ataque corpo a corpo com o blaster na mesma ação bônus."
+   ],
+   [
+    9,
+    "Explosivo Aprimorado",
+    "Em fúria, as jogadas de dano com blaster ganham um valor mínimo por dado (regra de limite mínimo de rolagem) e, quando uma criatura tira 1 na salvaguarda contra sua propriedade rajada ou rápida, soma os dados do Crítico Brutal ao dano."
+   ],
+   [
+    10,
+    "Caído, Mas Não Fora",
+    "Ao ser atingido por um ataque de criatura a até 9 m, pode usar a reação para fazer um ataque com um blaster em que é proficiente contra ela."
+   ],
+   [
+    14,
+    "Brutalidade",
+    "Ao usar a propriedade rajada de um blaster proficiente, aplica o bônus de dano da fúria a todos os alvos atingidos, não só a um. Criatura que falha na salvaguarda contra sua rajada ou tiro rápido fica caída."
+   ]
+  ]
+ },
+ "sw_berserker/cyclone_approach": {
+  "nome": "Abordagem do Ciclone",
+  "resumo": "Berserker que luta com uma arma em cada mão, girando entre os inimigos como um redemoinho.",
+  "hab": [
+   [
+    3,
+    "Golpe Duplo",
+    "Uma vez por turno, em fúria, ao errar um ataque, faz na hora um ataque corpo a corpo com a arma da outra mão."
+   ],
+   [
+    3,
+    "Ambidestro",
+    "Ao lutar com duas armas, soma FOR ou DES (à escolha) ao dano do ataque da segunda arma, se ele ainda não tiver esse modificador."
+   ],
+   [
+    6,
+    "Ventos Retorcidos",
+    "Soma FOR ou DES (à escolha) às salvaguardas e testes de atributo para evitar ser derrubado, empurrado, agarrado ou contido."
+   ],
+   [
+    10,
+    "Salto Poderoso",
+    "A distância dos saltos dobra, e sair do alcance de um inimigo saltando não provoca ataques de oportunidade."
+   ],
+   [
+    14,
+    "Tornado",
+    "Na ação Atacar, troca um dos ataques por um ataque corpo a corpo contra qualquer número de criaturas a até 1,5 m (uma jogada para cada). Com uma arma corpo a corpo em cada mão, cada acerto causa os dados das duas armas + modificador + bônus. Usos iguais ao modificador de FOR (mínimo 1) por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_berserker/juggernaut_approach": {
+  "nome": "Abordagem do Colosso",
+  "resumo": "Berserker de armadura pesada que usa o próprio peso para atropelar inimigos e servir de escudo aos aliados.",
+  "hab": [
+   [
+    3,
+    "Bruto Blindado",
+    "Ganha proficiência em armadura pesada e pode entrar em fúria e manter seus benefícios vestindo armadura pesada."
+   ],
+   [
+    3,
+    "Força Imparável",
+    "Em fúria, pode atravessar o espaço de um inimigo de qualquer tamanho com um teste de FOR (Atletismo) contra o FOR (Atletismo) dele (desvantagem para o alvo do seu tamanho ou menor se você andou 3 m antes). Se vencer, o espaço não conta como terreno difícil, o alvo é empurrado 1,5 m para onde quiser e não provoca ataques de oportunidade dele até o fim do turno."
+   ],
+   [
+    6,
+    "Baluarte Furioso",
+    "Quando um aliado visível é alvo de ataque à distância ou precisa fazer salvaguarda de DES e você vê a origem, usa a reação para andar até metade do deslocamento rumo a ele; terminando entre os dois, dá cobertura. Você dá três quartos de cobertura a criaturas do seu tamanho e cobertura total às uma categoria menores."
+   ],
+   [
+    10,
+    "Talho Esmagador",
+    "Em fúria, criatura que você empurra contra uma superfície ou outra criatura sofre dano cinético igual ao dano da fúria. E no primeiro acerto corpo a corpo com FOR em cada turno, outra criatura a até 1,5 m do alvo e no seu alcance sofre dano igual ao modificador de FOR (do mesmo tipo) se a jogada também a atingiria."
+   ],
+   [
+    14,
+    "Investida Implacável",
+    "Como ação, avança até o dobro do deslocamento em linha reta sem provocar ataques de oportunidade. Cada criatura a até 1,5 m do caminho faz salvaguarda de FOR ou DES (à escolha dela; CD 8 + proficiência + FOR; menores que você com desvantagem): falha = dano de FOR + bônus da fúria e é empurrada 1,5 m. No fim, faz um ataque corpo a corpo grátis que causa dano extra igual ao seu nível de berserker. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_berserker/marauder_approach": {
+  "nome": "Abordagem do Saqueador",
+  "resumo": "Berserker que liberta a Força de dentro da própria fúria e conjura poderes no meio do combate.",
+  "hab": [
+   [
+    3,
+    "Pontos de Força",
+    "Tem pontos de Força iguais ao nível de berserker (coluna da tabela do arquétipo) + SAB ou CAR (à escolha), usados para conjurar poderes da Força; recupera todos num descanso longo."
+   ],
+   [
+    3,
+    "Poderes da Força Conhecidos",
+    "Aprende 4 poderes da Força à escolha e mais conforme a tabela do arquétipo, sem passar do nível máximo de poder; pode aprender um poder junto com seu pré-requisito."
+   ],
+   [
+    3,
+    "Atributo de Conjuração",
+    "Usa SAB para poderes da luz, CAR para os da sombra e SAB ou CAR para os universais. CD = 8 + proficiência + modificador; ataque com poder = proficiência + modificador."
+   ],
+   [
+    3,
+    "Conjuração de Poderes da Força",
+    "Conjura poderes da Força pela ligação primal com ela: conhece 4 poderes (mais pela tabela), tem pontos de Força iguais ao nível + SAB ou CAR, pode ampliar poderes até o nível máximo da tabela e só conjura um poder de 4º nível uma vez por descanso longo. Atributo: SAB (luz), CAR (sombra), à escolha (universal)."
+   ],
+   [
+    3,
+    "Força Furiosa",
+    "Conjura poderes em fúria se o tempo for no máximo 1 ação, não exigirem concentração e você não usar armadura pesada. Soma o dano da fúria ao dano de um alvo de poderes com ataque ou salvaguarda. Conjurar conta como atacar para manter a fúria, e o Ataque Descuidado dá vantagem em ataques com poder."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode ampliar poderes da Força gastando mais pontos até o nível máximo da tabela do arquétipo; poderes de 4º nível só uma vez por descanso longo."
+   ],
+   [
+    6,
+    "Poder Descuidado",
+    "Em fúria, ao usar a ação para conjurar um poder da Força, pode fazer um ataque corpo a corpo com arma como ação bônus."
+   ],
+   [
+    10,
+    "Presença Poderosa",
+    "Como ação bônus, dá um grito de guerra: até dez criaturas a até 18 m que ouçam. Aliados têm vantagem em jogadas de ataque e salvaguardas até o começo do seu próximo turno; inimigos, desvantagem até o fim do seu próximo turno. Uma vez por descanso longo."
+   ],
+   [
+    14,
+    "Tempestade da Força",
+    "Como ação, encerra a fúria antes da hora: cada criatura a até 4,5 m faz salvaguarda de DES contra sua CD universal, sofrendo 1d12 de dano de Força por rodada que você passou em fúria (metade se passar)."
+   ]
+  ]
+ },
+ "sw_consular/way_of_balance": {
+  "nome": "Caminho do Equilíbrio",
+  "resumo": "Consular que usa a Força para equilibrar a batalha, protegendo aliados com uma barreira.",
+  "hab": [
+   [
+    3,
+    "Barreira da Força",
+    "Ao conjurar um poder universal de 1º nível ou mais, cria uma barreira em si que dura até o descanso longo, com PV máximos de 2× nível de consular + SAB ou CAR. Ela absorve o dano antes de você; a 0 PV não absorve, mas cada poder universal de 1º nível ou mais restaura 2× o nível do poder. Uma vez por descanso longo."
+   ],
+   [
+    6,
+    "Barreira Projetada",
+    "Quando uma criatura visível a até 9 m sofre dano, usa a reação para a Barreira da Força absorver esse dano; o que passar de 0 PV vai para a criatura."
+   ],
+   [
+    10,
+    "Barreira à Vontade",
+    "Cada poder universal à vontade conjurado restaura 1 PV da barreira, até metade do máximo dela."
+   ],
+   [
+    14,
+    "Supressão Aprimorada",
+    "Soma o bônus de proficiência aos testes de atributo exigidos por poderes da Força (como cortar a Força ou supressão da Força)."
+   ],
+   [
+    18,
+    "Resistência à Força",
+    "Tem vantagem em salvaguardas contra poderes da Força e resistência ao dano deles."
+   ]
+  ]
+ },
+ "sw_consular/way_of_lightning": {
+  "nome": "Caminho do Relâmpago",
+  "resumo": "Consular que domina o relâmpago da Força, a mais espetacular e devastadora das artes sombrias.",
+  "hab": [
+   [
+    3,
+    "Afinidade Chocante",
+    "Poderes que causam dano elétrico podem usar SAB ou CAR. E, ao conjurar um poder de dano com ataque ou salvaguarda, pode trocar o dano por elétrico (a salvaguarda vira de DES); quem for atingido ou falhar fica eletrocutado até o começo do seu próximo turno. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    6,
+    "Relâmpago Potente",
+    "Soma o modificador do atributo de conjuração (mínimo +1) ao dano dos poderes da Força que causam dano elétrico, se ainda não somarem."
+   ],
+   [
+    10,
+    "Repreensão Escaldante",
+    "Quando uma criatura visível a até 1,5 m o acerta, usa a reação: ela faz salvaguarda de DES contra sua CD universal. Falha = 1d10 + nível de consular de dano elétrico, é empurrada 3 m e fica eletrocutada até o fim do próximo turno dela; sucesso = metade do dano, sem outros efeitos. 4 usos por descanso longo."
+   ],
+   [
+    13,
+    "Repreensão Escaldante (5 usos)",
+    "A Repreensão Escaldante passa a ter 5 usos por descanso longo."
+   ],
+   [
+    14,
+    "Sintonia Elétrica",
+    "Ganha resistência a dano elétrico, e seus poderes da Força ignoram resistência a dano elétrico."
+   ],
+   [
+    17,
+    "Repreensão Escaldante (6 usos)",
+    "A Repreensão Escaldante passa a ter 6 usos por descanso longo."
+   ],
+   [
+    18,
+    "Poder Ilimitado",
+    "Ao conjurar um poder de 1º a 6º nível que cause dano elétrico, pode causar o dano máximo. Sem custo um número de vezes igual a SAB ou CAR (mínimo 1) por descanso longo; além disso, sofre 2d12 de dano verdadeiro por nível do poder logo após conjurá-lo, +1d12 a cada uso extra."
+   ]
+  ]
+ },
+ "sw_consular/way_of_suggestion": {
+  "nome": "Caminho da Sugestão",
+  "resumo": "Consular de toque sutil que manipula mentes e esconde o próprio uso da Força.",
+  "hab": [
+   [
+    3,
+    "Controle Sutil",
+    "Como ação, uma criatura visível a até 9 m faz salvaguarda de SAB contra sua CD universal; se falhar, acredita ou esquece um detalhe de algo que viveu com você nos últimos 10 minutos. Passando ou não, só pode ser alvo de novo após um descanso longo. Quem tenta detectar seu uso da Força tem desvantagem, e quem usa sentir a Força ou visão da Força precisa vencer sua CD num teste de conjuração universal."
+   ],
+   [
+    6,
+    "Longe da Mente",
+    "Como ação bônus, uma criatura a até 18 m que você percebe faz salvaguarda de SAB contra sua CD universal; se falhar, você fica invisível para ela por 1 minuto ou até causar dano a ela. Uma vez por descanso curto ou longo."
+   ],
+   [
+    10,
+    "Potência Delicada",
+    "Ao conjurar nublar mente, dominar mente, coagir mentes em massa ou dominar monstro, pode tratá-lo como conjurado no seu nível máximo de poder. 4 usos por descanso longo."
+   ],
+   [
+    13,
+    "Potência Delicada (5 usos)",
+    "A Potência Delicada passa a ter 5 usos por descanso longo."
+   ],
+   [
+    14,
+    "Efeito Retardado",
+    "Ao conjurar um poder da Força, pode atrasar o efeito por até metade do seu nível de consular em rodadas; ele acontece no começo do seu turno após esse prazo. Uma vez por descanso longo."
+   ],
+   [
+    17,
+    "Potência Delicada (6 usos)",
+    "A Potência Delicada passa a ter 6 usos por descanso longo."
+   ],
+   [
+    18,
+    "Manto do Medo",
+    "Cada criatura escolhida a até 18 m faz salvaguarda de SAB contra sua CD universal ou fica amedrontada por 1 minuto, repetindo a salvaguarda no fim de cada turno dela."
+   ],
+   [
+    18,
+    "Manto da Invisibilidade",
+    "Você e o que veste ou carrega ficam invisíveis para as criaturas escolhidas. Se causar dano ou afetar uma delas com poder, ela faz salvaguarda de SAB contra sua CD universal e, se passar, volta a vê-lo."
+   ],
+   [
+    18,
+    "Manto da Memória",
+    "Quem vê você ou aliados a até 9 m não consegue lembrar aparência, trejeitos ou outros traços. Quem interage com você faz salvaguarda de SAB contra sua CD universal ao fim da interação (pode excluir alguém); se falhar, esquece os detalhes e inventa uma explicação para o resultado."
+   ],
+   [
+    18,
+    "Presença Sutil",
+    "Como ação, concentra a Força por 10 minutos e ganha um manto à escolha: Medo, Invisibilidade ou Memória. Cada manto pode ser usado uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_consular/way_of_the_sage": {
+  "nome": "Caminho do Sábio",
+  "resumo": "Consular mestre na cura pela Força, que restaura aliados com uma série de poderes de cura.",
+  "hab": [
+   [
+    3,
+    "Discípulo da Vida",
+    "Poderes que restauram PV podem usar SAB ou CAR. Poderes de 1º nível ou mais que curam fazem o alvo recuperar 2 + o nível do poder de PV extras."
+   ],
+   [
+    6,
+    "Preservar a Vida",
+    "Como ação, distribui PV iguais a 5× o nível de consular entre criaturas a até 9 m, sem levar nenhuma acima de metade dos PV máximos; não funciona em droides nem constructos. 3 usos por descanso longo."
+   ],
+   [
+    9,
+    "Preservar a Vida (4 usos)",
+    "Preservar a Vida passa a ter 4 usos por descanso longo."
+   ],
+   [
+    10,
+    "Curador Abençoado",
+    "Ao conjurar um poder que restaura PV de outra criatura, também recupera 2 + o nível do poder de PV."
+   ],
+   [
+    13,
+    "Preservar a Vida (5 usos)",
+    "Preservar a Vida passa a ter 5 usos por descanso longo."
+   ],
+   [
+    14,
+    "Abençoado pela Força",
+    "Como ação bônus, estando com menos da metade dos PV, recupera metade dos PV máximos. Uma vez por descanso longo."
+   ],
+   [
+    17,
+    "Preservar a Vida (6 usos)",
+    "Preservar a Vida passa a ter 6 usos por descanso longo."
+   ],
+   [
+    18,
+    "Cura Suprema",
+    "Quando rolaria dados para restaurar PV com um poder, usa o valor máximo de cada dado (2d6 vira 12)."
+   ]
+  ]
+ },
+ "sw_engenheiro/armormech_engineering": {
+  "nome": "Engenharia de Armaduras",
+  "resumo": "Engenheiro que trabalha metais e escudos eletrônicos para construir e aprimorar armaduras e escudos.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em ferramentas de armeiro de armaduras, armadura média e pesada, e fabrica com essas ferramentas no dobro da velocidade."
+   ],
+   [
+    3,
+    "Absorção de Dano",
+    "Ao sofrer dano, usa a reação e gasta um uso da Aptidão Potente: reduz o dano pelo valor do dado + INT (mínimo +1). Exige estar com a armadura ou o escudo modificado."
+   ],
+   [
+    3,
+    "Armadura Modificada",
+    "Num descanso longo, com as ferramentas, modifica uma armadura ou escudo não aprimorado: vira aprimorado, exige sintonia, só você usa e serve de foco tecnológico. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, troca até INT (mínimo 1) modificações; salvaguardas usam sua CD de tecnologia. No 9º nível, mantém uma armadura e um escudo modificados."
+   ],
+   [
+    6,
+    "Ataque Extra",
+    "Ataca duas vezes com a ação Atacar, desde que vista a armadura ou empunhe o escudo modificado."
+   ],
+   [
+    14,
+    "Celeridade do Armeiro",
+    "Ao usar a ação Atacar ou conjurar um poder de tecnologia de 1º nível ou mais com a ação, faz um ataque com arma como ação bônus. 5 usos por descanso longo."
+   ],
+   [
+    17,
+    "Celeridade do Armeiro (6 usos)",
+    "A Celeridade do Armeiro passa a ter 6 usos por descanso longo."
+   ],
+   [
+    18,
+    "Traje Confiável",
+    "Com a armadura ou o escudo modificado, testes de atributo e salvaguardas de FOR, DES e CON ganham um valor mínimo de rolagem (regra de limite mínimo)."
+   ]
+  ]
+ },
+ "sw_engenheiro/armstech_engineering": {
+  "nome": "Engenharia de Armas",
+  "resumo": "Engenheiro especializado em construir e modificar blasters e vibroarmas.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em ferramentas de armeiro de armas, armadura média, blasters marciais e vibroarmas marciais, e fabrica com essas ferramentas no dobro da velocidade."
+   ],
+   [
+    3,
+    "Por um Triz",
+    "Ao errar uma jogada de ataque com a arma modificada, gasta um uso da Aptidão Potente e soma o dado à jogada, podendo transformar o erro em acerto."
+   ],
+   [
+    3,
+    "Arma Modificada",
+    "Num descanso longo, com as ferramentas, modifica uma arma não aprimorada em que é proficiente: vira aprimorada, exige sintonia, só você usa e serve de foco tecnológico. Tem 4 espaços de modificação (mais pela tabela); cada modificação além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, troca até INT (mínimo 1) modificações; salvaguardas usam sua CD de tecnologia. No 9º nível, mantém duas armas modificadas."
+   ],
+   [
+    6,
+    "Golpe do Armeiro",
+    "Uma vez por rodada, ao causar dano com a arma modificada, soma 1d6 do mesmo tipo (2d6 no 11º nível, 3d6 no 17º)."
+   ],
+   [
+    14,
+    "Matriz de Mira",
+    "Ao conjurar um poder de tecnologia que pede salvaguarda numa área, pode em vez disso fazer uma jogada de ataque com a arma modificada contra um único alvo no alcance; se acertar, ele sofre o efeito como se tivesse falhado (só ele é afetado). 5 usos por descanso longo."
+   ],
+   [
+    17,
+    "Matriz de Mira (6 usos)",
+    "A Matriz de Mira passa a ter 6 usos por descanso longo."
+   ],
+   [
+    18,
+    "Salva do Armeiro",
+    "Ao usar a Matriz de Mira num poder que afetaria várias criaturas, pode atacar cada uma delas no alcance, com uma jogada separada; cada acerto aplica o efeito como falha na salvaguarda."
+   ]
+  ]
+ },
+ "sw_engenheiro/gadgeteer_engineering": {
+  "nome": "Engenharia de Engenhocas",
+  "resumo": "Engenheiro que fabrica engenhocas e consumíveis reutilizáveis para reforçar sua conjuração tecnológica.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em ferramentas de engenhoqueiro e fabrica com elas no dobro da velocidade."
+   ],
+   [
+    3,
+    "Barreira Ambiental",
+    "Barreira que dura até o fim do próximo descanso curto ou longo, com PV iguais ao dado da Aptidão Potente + nível de engenheiro. Absorve o dano do tipo escolhido ao ativar (ácido, frio, fogo, Força, elétrico, necrótico, veneno, psíquico ou sônico); o que passar de 0 PV vai para a criatura."
+   ],
+   [
+    3,
+    "Arnês de Engenhocas",
+    "Num descanso longo, com as ferramentas, cria um arnês modificado: aprimorado, exige sintonia, só você usa e serve de foco tecnológico. Tem 4 espaços para engenhocas (mais pela tabela); cada uma além do bônus de proficiência tira 1 ponto de tecnologia máximo. Por descanso longo, troca até INT (mínimo 1) modificações; salvaguardas usam sua CD de tecnologia."
+   ],
+   [
+    3,
+    "Barreira Física",
+    "Barreira que dura até o fim do próximo descanso curto ou longo, com PV iguais ao dado da Aptidão Potente + metade do nível de engenheiro. Absorve o dano do tipo escolhido ao ativar (energia, íon ou cinético); o que passar de 0 PV vai para a criatura."
+   ],
+   [
+    3,
+    "Barreira Projetada",
+    "Como ação bônus, usando o arnês, gasta um uso da Aptidão Potente para pôr uma barreira (Ambiental ou Física) num aliado visível a até 9 m. Cada criatura só tem uma barreira por vez."
+   ],
+   [
+    6,
+    "Direção Versátil",
+    "Pode fazer uma segunda ação bônus no turno. 3 usos por descanso longo."
+   ],
+   [
+    9,
+    "Direção Versátil (4 usos)",
+    "A Direção Versátil passa a ter 4 usos por descanso longo."
+   ],
+   [
+    13,
+    "Direção Versátil (5 usos)",
+    "A Direção Versátil passa a ter 5 usos por descanso longo."
+   ],
+   [
+    14,
+    "Barreiras Reforçadas",
+    "Ao conjurar um poder de tecnologia, restaura PV de barreiras suas a até 9 m: 2× o nível do poder (1 PV se for à vontade), dividindo como quiser, sem passar dos PV iniciais."
+   ],
+   [
+    17,
+    "Direção Versátil (6 usos)",
+    "A Direção Versátil passa a ter 6 usos por descanso longo."
+   ],
+   [
+    18,
+    "Barreira Adaptável",
+    "Quando uma criatura visível a até 9 m com uma barreira sua sofre dano de um tipo que a barreira cobre, usa a reação para dar resistência a esse dano (imunidade se for o tipo escolhido da barreira); a barreira cai a 0 PV."
+   ]
+  ]
+ },
+ "sw_engenheiro/unstable_engineering": {
+  "nome": "Engenharia Instável",
+  "resumo": "Engenheiro que usa combinações não testadas, com efeitos poderosos e muitas vezes imprevisíveis.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em ferramentas de artesão à escolha e fabrica com ferramentas de funileiro no dobro da velocidade."
+   ],
+   [
+    3,
+    "Canhão de Funileiro Modificado",
+    "Num descanso longo, transforma as ferramentas de funileiro num arnês com canhão. Ao conjurar poder de tecnologia de 1º nível ou mais com ele, o mestre pode pedir um d20: no 1, rola na tabela de Surto de Engenharia Instável. Tem 4 anulações (mais pela tabela) para rolar de novo os dados do surto (uma por surto, fica com o novo); cada uma além do bônus de proficiência tira 1 ponto de tecnologia máximo até o descanso longo, que recupera todas."
+   ],
+   [
+    3,
+    "Saraivada Instável",
+    "Com o canhão, como ação bônus, gasta um uso da Aptidão Potente para grudar energia instável numa superfície visível a até 9 m; ela explode após 1 minuto ou antes, com ação bônus. Cada criatura a até 1,5 m faz salvaguarda de DES contra sua CD de tecnologia: 1d6 de dano elétrico (metade se passar). Dano 2d6 no 5º nível, 3d6 no 11º e 4d6 no 17º."
+   ],
+   [
+    6,
+    "Destruição Criativa",
+    "Soma o modificador do atributo de conjuração (mínimo +1) ao dano de poderes de tecnologia e recursos de classe que ainda não o somam (só a um alvo, se forem vários). Se fizer isso, o mestre pode pedir uma rolagem na tabela de surto."
+   ],
+   [
+    9,
+    "Canhão de Funileiro Modificado (9º)",
+    "O canhão ganha mais anulações, conforme a coluna de espaços de modificação da tabela do engenheiro."
+   ],
+   [
+    9,
+    "Saraivada Instável (18 m)",
+    "O alcance da Saraivada Instável sobe para 18 m."
+   ],
+   [
+    14,
+    "Anulações Experimentais",
+    "Ao usar uma anulação num surto, escolhe qual dos dois resultados vale."
+   ],
+   [
+    17,
+    "Canhão de Funileiro Modificado (17º)",
+    "O canhão ganha mais anulações, conforme a coluna de espaços de modificação da tabela do engenheiro."
+   ],
+   [
+    17,
+    "Saraivada Instável (36 m)",
+    "O alcance da Saraivada Instável sobe para 36 m e o dano para 4d6."
+   ],
+   [
+    18,
+    "Bombardeio de Engenharia",
+    "Ao rolar dano de um poder de tecnologia ou recurso de classe e tirar o valor máximo num dado, rola esse dado de novo e soma os dois. Uma vez por poder ou recurso."
+   ]
+  ]
+ },
+ "sw_guerreiro/assault_specialist": {
+  "nome": "Especialista de Assalto",
+  "resumo": "Guerreiro que lapida força física bruta até a perfeição mortal com treino rigoroso.",
+  "hab": [
+   [
+    3,
+    "Força Bruta",
+    "Ganha +2 nas jogadas de dano de ataques com arma (+3 no 10º nível, +4 no 16º)."
+   ],
+   [
+    3,
+    "Crítico Aprimorado",
+    "A margem de acerto crítico com armas aumenta em 1."
+   ],
+   [
+    3,
+    "Atleta Notável",
+    "Soma metade do bônus de proficiência a testes de FOR, DES ou CON que ainda não usem a proficiência."
+   ],
+   [
+    5,
+    "Força Bruta (dado extra)",
+    "Uma vez por turno, ao causar dano com arma, causa 1d4 extra do mesmo tipo (a um só alvo); 1d6 no 5º nível, 1d8 no 9º, 1d10 no 13º e 1d12 no 17º."
+   ],
+   [
+    7,
+    "Durabilidade Bruta",
+    "Uma vez por rodada, soma 1d6 a uma salvaguarda, antes ou depois de rolar mas antes de saber o resultado. Se isso levar uma salvaguarda contra a morte a 20 ou mais, conta como um 20 natural."
+   ],
+   [
+    7,
+    "Atleta Notável (7º)",
+    "Soma metade do bônus de proficiência a testes de FOR, DES ou CON que ainda não usem a proficiência."
+   ],
+   [
+    9,
+    "Força Bruta (1d8)",
+    "O dano extra da Força Bruta passa a 1d8."
+   ],
+   [
+    10,
+    "Estilo de Luta Adicional",
+    "Escolhe um segundo estilo de luta."
+   ],
+   [
+    10,
+    "Força Bruta (+3)",
+    "O bônus de dano da Força Bruta sobe para +3."
+   ],
+   [
+    10,
+    "Durabilidade Bruta (d8)",
+    "Uma vez por rodada, soma 1d8 a uma salvaguarda; numa salvaguarda contra a morte, chegar a 20 ou mais conta como 20 natural. Dado d10 no 13º nível e d12 no 17º."
+   ],
+   [
+    13,
+    "Força Bruta (1d10)",
+    "O dano extra da Força Bruta passa a 1d10."
+   ],
+   [
+    13,
+    "Durabilidade Bruta (d10)",
+    "O dado da Durabilidade Bruta passa a d10."
+   ],
+   [
+    15,
+    "Crítico Devastador",
+    "Ao acertar um crítico com arma, soma ao dano um bônus igual ao nível de guerreiro."
+   ],
+   [
+    16,
+    "Força Bruta (+4)",
+    "O bônus de dano da Força Bruta sobe para +4."
+   ],
+   [
+    17,
+    "Força Bruta (1d12)",
+    "O dano extra da Força Bruta passa a 1d12."
+   ],
+   [
+    17,
+    "Durabilidade Bruta (d12)",
+    "O dado da Durabilidade Bruta passa a d12."
+   ],
+   [
+    18,
+    "Sobrevivente",
+    "No começo de cada turno, se tiver no máximo metade dos PV (e mais de 0), recupera 5 + CON PV."
+   ]
+  ]
+ },
+ "sw_guerreiro/blademaster_specialist": {
+  "nome": "Especialista Mestre das Lâminas",
+  "resumo": "Guerreiro tão sintonizado com suas lâminas que elas viram arma e defesa ao mesmo tempo.",
+  "hab": [
+   [
+    3,
+    "Luta Adaptável",
+    "Adapta o estilo no meio da luta com três efeitos: Mudança, Sacar e Guardar. 2 usos (+1 no 5º, 9º, 13º e 17º nível) por descanso curto ou longo."
+   ],
+   [
+    3,
+    "Mudança",
+    "Com a interação com objeto e um uso de Luta Adaptável, troca o estilo de luta dado pela classe."
+   ],
+   [
+    3,
+    "Sacar",
+    "Ao sacar armas com a interação com objeto, gasta um uso de Luta Adaptável (sem ação) para aumentar em 1 a margem de crítico com elas até o começo do seu próximo turno."
+   ],
+   [
+    3,
+    "Guardar",
+    "Ao guardar uma arma com a interação com objeto, gasta um uso de Luta Adaptável (sem ação) para fazer a ação Desengajar."
+   ],
+   [
+    3,
+    "Defesa sem Armadura",
+    "Sem armadura e sem escudo, a CA é 10 + DES + FOR."
+   ],
+   [
+    7,
+    "Dervixe",
+    "Ao acertar um crítico com ataque corpo a corpo, recupera um uso de Luta Adaptável."
+   ],
+   [
+    10,
+    "Luta Resiliente",
+    "Ao gastar um uso de Luta Adaptável, ganha resistência a dano de energia e cinético de armas até o começo do seu próximo turno."
+   ],
+   [
+    15,
+    "Surto de Adrenalina",
+    "Ao usar o Surto de Ação, ganha também uma ação bônus extra."
+   ],
+   [
+    18,
+    "Tempestade de Lâminas",
+    "Como ação, faz um ataque corpo a corpo contra cada criatura no alcance, com jogadas separadas: +1 no primeiro e +1 cumulativo a cada seguinte (máximo +6). Com duas armas leves ou vibroarmas, ou arma dupla, soma esse bônus também ao dano e pode lutar com duas armas como ação bônus. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_guerreiro/shield_specialist": {
+  "nome": "Especialista Escudeiro",
+  "resumo": "Guerreiro que protege e inspira os aliados, apoiado por poderes de tecnologia.",
+  "hab": [
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes de tecnologia gastando mais pontos até o nível máximo da tabela do arquétipo; poderes de 4º nível só uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Manter a Formação",
+    "Pode usar a ação Guardar como ação bônus."
+   ],
+   [
+    3,
+    "Pontos de Tecnologia",
+    "Tem pontos de tecnologia iguais a metade do nível de guerreiro (tabela do arquétipo) + INT; recupera todos num descanso curto ou longo."
+   ],
+   [
+    3,
+    "Poderes de Tecnologia Conhecidos",
+    "Aprende 3 poderes de tecnologia à escolha e mais conforme a tabela do arquétipo, sem passar do nível máximo de poder."
+   ],
+   [
+    3,
+    "Atributo de Conjuração",
+    "Usa INT para poderes de tecnologia. CD = 8 + proficiência + INT; ataque com poder = proficiência + INT."
+   ],
+   [
+    3,
+    "Foco de Conjuração",
+    "Usa um bracelete de pulso (wristpad) como foco tecnológico."
+   ],
+   [
+    3,
+    "Conjuração de Poderes de Tecnologia",
+    "Conjura poderes de tecnologia com esquemas no bracelete de pulso: conhece 3 (mais pela tabela), tem pontos iguais a metade do nível de guerreiro + INT (voltam no descanso curto ou longo), pode sobrecarregar até o nível máximo da tabela e só usa 4º nível uma vez por descanso longo. Atributo: INT."
+   ],
+   [
+    7,
+    "Grito de União",
+    "Ao usar o Retomar Fôlego, até três aliados a até 18 m que o vejam ou ouçam recuperam PV iguais ao seu nível de guerreiro (+1 aliado no 9º, 13º e 17º nível)."
+   ],
+   [
+    10,
+    "Surto Inspirador",
+    "Ao usar o Surto de Ação, um aliado a até 18 m que o veja ou ouça pode fazer um ataque com arma, corpo a corpo ou à distância, com a reação."
+   ],
+   [
+    15,
+    "Baluarte",
+    "Ao usar Indomável para repetir uma salvaguarda de INT, SAB ou CAR (sem estar incapacitado), um aliado a até 18 m que falhou contra o mesmo efeito e o veja ou ouça também repete a dele, ficando com o novo resultado."
+   ],
+   [
+    18,
+    "Surto Inspirador Maior",
+    "O Surto Inspirador passa a valer para dois aliados a até 18 m."
+   ]
+  ]
+ },
+ "sw_guerreiro/tactical_specialist": {
+  "nome": "Especialista Tático",
+  "resumo": "Guerreiro que trata o combate como ciência, com técnicas marciais passadas por gerações.",
+  "hab": [
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em ferramentas de artesão à escolha."
+   ],
+   [
+    3,
+    "Superioridade em Combate Aprimorada",
+    "Melhora a Superioridade em Combate: conhece 4 manobras em vez de 2 e tem 4 dados de superioridade em vez de 2, ganhando mais conforme a tabela de Superioridade Tática."
+   ],
+   [
+    3,
+    "Manobras Aprimoradas",
+    "Conhece 4 manobras à escolha (em vez de 2), até 24 no 20º nível conforme a tabela de Superioridade Tática."
+   ],
+   [
+    3,
+    "Dados de Superioridade Aprimorados",
+    "Tem 4 dados de superioridade (em vez de 2), até 12 no 20º nível conforme a tabela de Superioridade Tática."
+   ],
+   [
+    3,
+    "Versatilidade de Manobras",
+    "Pode usar cada manobra duas vezes por turno. Escolhe 2 manobras conhecidas que contam como manobras gerais (+1 no 5º, 9º, 13º e 17º nível) e pode trocar uma delas a cada nível."
+   ],
+   [
+    3,
+    "Manobra Assinatura",
+    "Escolhe uma manobra conhecida da classe; uma vez por rodada, pode usá-la sem gastar dado de superioridade."
+   ],
+   [
+    7,
+    "Conheça Seu Inimigo",
+    "Após 1 minuto observando ou interagindo com uma criatura fora de combate, o mestre diz se ela é igual, superior ou inferior a você em duas destas: FOR, DES, CON, CA, PV atuais, total de níveis de classe ou níveis de guerreiro."
+   ],
+   [
+    10,
+    "Manobra Assinatura Maior",
+    "Escolhe uma segunda manobra assinatura."
+   ],
+   [
+    10,
+    "Adepto das Manobras",
+    "Uma vez por turno, as rolagens de dados de superioridade ganham um valor mínimo (regra de limite mínimo de rolagem)."
+   ],
+   [
+    15,
+    "Implacável",
+    "Ao rolar iniciativa sem dados de superioridade, recupera 1."
+   ],
+   [
+    18,
+    "Maestria em Manobras",
+    "Uma vez por rodada, em vez de rolar um dado de superioridade, usa o valor máximo."
+   ]
+  ]
+ },
+ "sw_guardiao/makashi_form": {
+  "nome": "Forma Makashi",
+  "resumo": "Guardião da Forma da Disputa, que prefere precisão e eficiência, com estocadas, aparos e cortes leves.",
+  "hab": [
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Contra-ataque Makashi."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Makashi; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "Contra-ataque Makashi",
+    "Ao sofrer dano de um ataque corpo a corpo, gasta um uso de Canalizar a Força e a reação para reduzir o dano em 1d10 + DES + nível de guardião. Se zerar o dano, faz na mesma reação um ataque corpo a corpo contra o atacante."
+   ],
+   [
+    3,
+    "O Caminho do Ysalamiri",
+    "Como ação bônus, assume postura ofensiva por 1 minuto: soma SAB ou CAR (à escolha) à jogada de ataque e ao dano do primeiro ataque corpo a corpo de cada turno. Termina se ficar incapacitado. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Reflexos Fortalecidos pela Força",
+    "Pode usar uma segunda reação a cada rodada."
+   ],
+   [
+    7,
+    "Ponto de Ruptura",
+    "Após 1 minuto observando ou interagindo com uma criatura fora de combate, o mestre diz se ela é igual, superior ou inferior a você em duas destas: FOR, DES, SAB, CAR, CA, PV atuais, total de níveis de classe ou níveis de conjurador da Força."
+   ],
+   [
+    15,
+    "Golpe de Raspão",
+    "Quando um atacante visível o acerta, usa a reação para reduzir o dano à metade."
+   ],
+   [
+    20,
+    "Mestre da Disputa",
+    "DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Como ação, por 1 minuto: resistência a dano cinético e de energia e ignora essas resistências nos alvos; ataques corpo a corpo contra você têm desvantagem; seus ataques corpo a corpo causam um dado de dano extra. Termina se ficar incapacitado. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/niman_form": {
+  "nome": "Forma Niman",
+  "resumo": "Guardião da Forma da Moderação, que mescla golpes de sabre com poderes da Força.",
+  "hab": [
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Corte Telecinético."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Niman; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "Corte Telecinético",
+    "Ao causar dano com poder da Força à vontade que pede ataque ou salvaguarda, gasta um uso de Canalizar a Força e pontos de Força: +1d8 do mesmo tipo por ponto, até o limite da coluna Golpes Focados da tabela do guardião."
+   ],
+   [
+    3,
+    "O Caminho do Rancor",
+    "Como ação bônus, assume postura equilibrada por 1 minuto: nessa ação bônus e nas seguintes, se usou a ação para conjurar um poder da Força, faz um ataque corpo a corpo. Também usa SAB ou CAR no lugar de FOR ou DES no ataque e no dano corpo a corpo (o mesmo nos dois). Termina se ficar incapacitado. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Iluminação",
+    "Ao levar um inimigo a 0 PV com poder da Força, ou curar com poder um aliado que estava a 0 PV, ganha pontos de Força temporários iguais a SAB ou CAR (mínimo 1). Uma vez por descanso curto ou longo."
+   ],
+   [
+    15,
+    "Redirecionar",
+    "Quando uma arma ou poder que só afeta você pede salvaguarda de DES ou jogada de ataque, usa a reação para redirecioná-lo a outro alvo a até 9 m: faz um ataque da Força corpo a corpo ou à distância, ou o novo alvo faz salvaguarda de DES contra sua CD universal. Uma vez por descanso curto ou longo."
+   ],
+   [
+    20,
+    "Mestre da Moderação",
+    "DES e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Como ação, por 1 minuto: resistência a dano cinético e de energia de armas não aprimoradas; vantagem nas salvaguardas e resistência ao dano de poderes da Força; poderes à vontade de alvo único podem atingir mais uma criatura a até 1,5 m do alvo e no alcance. Termina se ficar incapacitado. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_guardiao/soresu_form": {
+  "nome": "Forma Soresu",
+  "resumo": "Guardião da Forma da Resiliência, com defesa fechada e esquivas sutis contra disparos.",
+  "hab": [
+   [
+    3,
+    "Defensor em Avanço",
+    "Ao conjurar o poder refletir com sabre, gasta um uso de Canalizar a Força para se mover até 3 m na mesma reação, sem provocar ataques de oportunidade."
+   ],
+   [
+    3,
+    "Proficiências Adicionais",
+    "Ganha proficiência em armadura pesada."
+   ],
+   [
+    3,
+    "Canalizar a Força",
+    "Ganha a opção de Canalizar a Força Defensor em Avanço."
+   ],
+   [
+    3,
+    "Fundamentos da Forma",
+    "Aprende a forma de sabre de luz Soresu; se já a conhecer, escolhe outra forma."
+   ],
+   [
+    3,
+    "O Caminho do Mynock",
+    "Como ação bônus, assume postura defensiva por 1 minuto: nessa ação bônus e nas seguintes, conjura proteção com sabre e ganha reações especiais iguais ao bônus de proficiência, só para conjurar refletir com sabre. Termina se ficar incapacitado. Uma vez por descanso longo."
+   ],
+   [
+    7,
+    "Círculo de Abrigo",
+    "Empunhando arma corpo a corpo ou escudo, quando você ou uma criatura visível a até 1,5 m é atingido, usa a reação: soma 1d8 à CA do alvo contra esse ataque e, se ainda acertar, ele tem resistência ao dano. 3 usos por descanso longo."
+   ],
+   [
+    9,
+    "Círculo de Abrigo (4 usos)",
+    "O Círculo de Abrigo passa a ter 4 usos por descanso longo."
+   ],
+   [
+    13,
+    "Círculo de Abrigo (5 usos)",
+    "O Círculo de Abrigo passa a ter 5 usos por descanso longo."
+   ],
+   [
+    15,
+    "Firme Contra a Maré",
+    "Quando um inimigo erra você num ataque corpo a corpo, usa a reação para obrigá-lo a repetir o ataque contra outra criatura que você escolher (não ele mesmo)."
+   ],
+   [
+    17,
+    "Círculo de Abrigo (6 usos)",
+    "O Círculo de Abrigo passa a ter 6 usos por descanso longo."
+   ],
+   [
+    20,
+    "Mestre da Resiliência",
+    "CON e SAB ou CAR (à escolha) sobem 2, e o máximo delas também. Como ação, por 1 minuto: resistência a dano cinético e de energia de armas não aprimoradas; ao usar refletir com sabre, faz um ataque corpo a corpo contra inimigo a até 1,5 m na mesma reação; você e aliados a até 9 m têm vantagem em salvaguardas de DES. Termina se ficar incapacitado. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "sw_monge/crimson_order": {
+  "nome": "Ordem Carmesim",
+  "resumo": "Monge de determinação inabalável, jurado a servir uma entidade ou crença com solenidade.",
+  "hab": [
+   [
+    3,
+    "Armamentos Carmesins",
+    "Ganha proficiência em armadura leve e média (ou pesada, se já tiver) e mantém Artes Marciais e Movimento sem Armadura de armadura, desde que sem escudo. Com 1 hora de kata (pode ser num descanso curto), fica proficiente numa arma à escolha, que vira arma de monge; só uma por vez, e trocar faz perder a anterior."
+   ],
+   [
+    6,
+    "Rajada Carmesim",
+    "Como ação bônus, com arma de monge, gasta 1 ponto de foco: por 1 minuto, a área a até 1,5 m de você (que se move junto) vira terreno difícil para inimigos, e eles não podem fazer ataques de oportunidade nela. Área de 4,5 m no 11º nível e 9 m no 17º."
+   ],
+   [
+    11,
+    "Rajada Carmesim (4,5 m)",
+    "A área da Rajada Carmesim passa a 4,5 m."
+   ],
+   [
+    11,
+    "Sentinela Vigilante",
+    "Se não se mover no turno, ganha +10 nos testes de SAB (Percepção) até o começo do próximo turno; perde o bônus se se mover ou ficar caído."
+   ],
+   [
+    17,
+    "Rajada Carmesim (9 m)",
+    "A área da Rajada Carmesim passa a 9 m."
+   ],
+   [
+    17,
+    "Protetor Soberano",
+    "Como ação bônus, por 1 minuto: deslocamento dobrado, +2 na CA, vantagem em salvaguardas de DES e uma ação extra por turno só para Atacar (um ataque), Disparada, Desengajar, Esconder ou Usar um Objeto. Termina se ficar incapacitado. Uma vez por descanso longo."
+   ]
+  ]
+ }
+}

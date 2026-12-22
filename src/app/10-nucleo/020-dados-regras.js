@@ -109,5 +109,5 @@ const optsCl=(o,sel,semPrest)=>optsSelo(Object.entries(CL).filter(([k,v])=>(spOk
 {const nomes=new Set(Object.values(LV.ITM).map(v=>v.n.toLowerCase()));for(const k in TL.I){const v=TL.I[k];if(v.cat==='Mágico'&&nomes.has(v.n.toLowerCase()))v.oculto=1}
  for(const k in window.LIVROS4.ALQ){const v=window.LIVROS4.ALQ[k];TL.I[k]={...v,cat:'Alquímico',pk:'alq'}}
  for(const k in LV.ITM){const v=LV.ITM[k];TL.I['m_'+k]={...v,cat:'Mágico',pk:v.pk||'dmg',fx:v.fx||null,cargas:v.cargas||0}}}
-const spOk=(o,v)=>!v.pk||v.pk==='hb'||(o&&o.sis==='hb')||((o&&o.packs)||[]).includes(v.pk);
+const spOk=(o,v)=>ehSw(o)?ehPacoteSw(v.pk)&&allowed(o).has(v.pk):ehPacoteSw(v.pk)?false:!v.pk||v.pk==='hb'||(o&&o.sis==='hb')||((o&&o.packs)||[]).includes(v.pk);
 const optsSp=(o,sel)=>optsSelo(Object.entries(SPT(o)).filter(([k,v])=>spOk(o,v)||k===sel),sel,o);

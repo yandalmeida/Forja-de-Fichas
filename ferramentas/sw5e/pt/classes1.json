@@ -1,0 +1,492 @@
+{
+ "sw_berserker": {
+  "nome": "Berserker",
+  "resumo": "Combatente corpo a corpo movido pela fúria, que aguenta muito dano e bate forte com FOR.",
+  "hab": [
+   [
+    1,
+    "Fúria",
+    "Com ação bônus, sem armadura pesada, entra em fúria por 1 minuto: vantagem em testes e salvaguardas de FOR, bônus de dano de fúria em ataques corpo a corpo com FOR e resistência a dano cinético e de energia. Não conjura nem mantém concentração em poderes. Acaba se cair inconsciente, vestir armadura pesada ou passar um turno sem atacar nem sofrer dano; usos por descanso longo conforme a tabela."
+   ],
+   [
+    1,
+    "Defesa sem Armadura",
+    "Sem armadura, a CA é 10 + DES + CON; pode usar escudo e manter o benefício."
+   ],
+   [
+    2,
+    "Instintos de Berserker",
+    "Escolhe dois instintos de berserker (lista no fim da classe) e ganha mais conforme a tabela da classe."
+   ],
+   [
+    2,
+    "Ataque Descuidado",
+    "No primeiro ataque do turno, pode atacar sem se proteger: vantagem nos ataques corpo a corpo com FOR neste turno, mas ataques contra você têm vantagem até o seu próximo turno."
+   ],
+   [
+    3,
+    "Abordagem de Berserker",
+    "Escolhe a abordagem que molda sua fúria; ela dá habilidades nos níveis 3, 6, 10 e 14."
+   ],
+   [
+    3,
+    "Sentido de Perigo",
+    "Vantagem em salvaguardas de DES contra efeitos que consegue ver, como armadilhas e poderes, desde que não esteja cego, surdo ou incapacitado."
+   ],
+   [
+    5,
+    "Ataque Extra",
+    "Ataca duas vezes com a ação Atacar."
+   ],
+   [
+    6,
+    "Abordagem de Berserker",
+    "Ganha a habilidade de 6º nível da sua abordagem."
+   ],
+   [
+    7,
+    "Impulso Feroz",
+    "Vantagem em iniciativa. Se for surpreendido e não estiver incapacitado, age normalmente no primeiro turno, desde que entre em fúria antes de qualquer outra coisa."
+   ],
+   [
+    9,
+    "Crítico Brutal",
+    "Rola um dado de dano da arma a mais nos críticos corpo a corpo (2 dados no 13º nível, 3 no 17º)."
+   ],
+   [
+    10,
+    "Abordagem de Berserker",
+    "Ganha a habilidade de 10º nível da sua abordagem."
+   ],
+   [
+    11,
+    "Fúria Implacável",
+    "Se cair a 0 PV em fúria sem morrer na hora, faz salvaguarda de CON CD 10: no sucesso, fica com 1 PV. A CD sobe 5 a cada uso e volta a 10 após descanso curto ou longo."
+   ],
+   [
+    13,
+    "Crítico Brutal",
+    "Agora são 2 dados extras de dano nos críticos corpo a corpo."
+   ],
+   [
+    14,
+    "Abordagem de Berserker",
+    "Ganha a habilidade de 14º nível da sua abordagem."
+   ],
+   [
+    15,
+    "Fúria Persistente",
+    "A fúria só acaba antes do tempo se ficar inconsciente ou se decidir encerrá-la."
+   ],
+   [
+    17,
+    "Crítico Brutal",
+    "Agora são 3 dados extras de dano nos críticos corpo a corpo."
+   ],
+   [
+    18,
+    "Força Indomável",
+    "Se o total de um teste de FOR ficar abaixo do seu valor de FOR, usa o valor no lugar do total."
+   ],
+   [
+    20,
+    "Campeão Primal",
+    "FOR ou DES +2 e CON +2, com o máximo desses valores subindo 2. Fúrias ilimitadas, e entrar em fúria não gasta mais a ação bônus."
+   ]
+  ]
+ },
+ "sw_consular": {
+  "nome": "Consular",
+  "resumo": "Mestre da Força que vive de conjurar poderes, com a maior reserva de pontos de Força e muitas formas de moldá-los.",
+  "hab": [
+   [
+    1,
+    "Pontos de Força",
+    "Tem pontos de Força iguais a 4 × nível de consular + SAB ou CAR (à escolha), gastos para conjurar poderes da Força. Recupera tudo no descanso longo."
+   ],
+   [
+    1,
+    "Poderes da Força Conhecidos",
+    "Conhece 9 poderes da Força e aprende mais conforme a tabela. Nenhum acima do nível máximo de poder; pode aprender um poder junto com seu pré-requisito."
+   ],
+   [
+    1,
+    "Recuperação da Força",
+    "Ao terminar um descanso curto, recupera pontos de Força iguais a metade do nível de consular + SAB ou CAR (mínimo 1). Uma vez por descanso longo."
+   ],
+   [
+    1,
+    "Atributo de Conjuração",
+    "Usa SAB para poderes da luz, CAR para os da sombra e SAB ou CAR para os universais. CD de salvaguarda = 8 + bônus de proficiência + esse atributo; ataque com poder = bônus de proficiência + esse atributo."
+   ],
+   [
+    1,
+    "Conjuração de Poderes da Força",
+    "Conjura poderes da Força: conhece 9 (mais pela tabela), gasta pontos de Força (4 × nível + SAB ou CAR, recuperados no descanso longo) e pode reforçar poderes até o nível máximo da tabela. Atributo: SAB (luz), CAR (sombra), qualquer um dos dois (universal); CD = 8 + proficiência + atributo."
+   ],
+   [
+    1,
+    "Nível Máximo de Poder",
+    "Pode reforçar poderes gastando mais pontos de Força, até o nível máximo da tabela. Poderes de 6º, 7º, 8º e 9º nível só podem ser conjurados uma vez cada por descanso longo."
+   ],
+   [
+    2,
+    "Conjuração Fortalecida",
+    "Ao conjurar um poder da Força, gasta pontos extras para modificá-lo. Escolhe duas opções (lista no fim da classe) e ganha mais com o nível; só uma opção por poder, salvo indicação."
+   ],
+   [
+    2,
+    "Escudo da Força",
+    "Ao ser atingido por um ataque, usa a reação para somar SAB ou CAR (mínimo +1) à CA até o começo do seu próximo turno, inclusive contra o ataque que provocou. 2 usos (+1 nos níveis 5, 9, 13 e 17), recuperados no descanso longo."
+   ],
+   [
+    3,
+    "Ashla",
+    "Ao conjurar com sucesso um poder da luz, você ou o alvo ganha PV máximos e atuais iguais ao nível do poder por 1 minuto; só um efeito desses ativo por vez."
+   ],
+   [
+    3,
+    "Bendu",
+    "Soma SAB e CAR (os dois) aos pontos de Força máximos, em vez de só um."
+   ],
+   [
+    3,
+    "Bogan",
+    "As rolagens de dano dos poderes da sombra ganham um valor mínimo por dado (regra de limiar mínimo de rolagem)."
+   ],
+   [
+    3,
+    "Tradição Consular",
+    "Escolhe a tradição consular, que dá habilidades nos níveis 3, 6, 10, 14 e 18."
+   ],
+   [
+    3,
+    "Afinidade com a Força",
+    "Escolhe um dos três aspectos da Força. Ashla: poderes da luz dão PV máximos e atuais iguais ao nível do poder por 1 minuto. Bendu: soma SAB e CAR aos pontos de Força. Bogan: dano dos poderes da sombra tem rolagem mínima."
+   ],
+   [
+    6,
+    "Tradição Consular",
+    "Ganha a habilidade de 6º nível da sua tradição."
+   ],
+   [
+    9,
+    "Conjuração Fortalecida",
+    "Aprende mais uma opção de Conjuração Fortalecida."
+   ],
+   [
+    10,
+    "Tradição Consular",
+    "Ganha a habilidade de 10º nível da sua tradição."
+   ],
+   [
+    14,
+    "Tradição Consular",
+    "Ganha a habilidade de 14º nível da sua tradição."
+   ],
+   [
+    17,
+    "Conjuração Fortalecida",
+    "Aprende mais uma opção de Conjuração Fortalecida."
+   ],
+   [
+    18,
+    "Tradição Consular",
+    "Ganha a habilidade de 18º nível da sua tradição."
+   ],
+   [
+    20,
+    "Um com a Força",
+    "SAB ou CAR +4, com o máximo subindo 4. Escolhe um poder da Força de 3º nível que conhece como poder assinatura: conjura-o no 3º nível sem gastar pontos uma vez por descanso curto ou longo (em nível maior, paga normalmente)."
+   ]
+  ]
+ },
+ "sw_engenheiro": {
+  "nome": "Engenheiro",
+  "resumo": "Especialista em tecnologia que conjura poderes de tecnologia, aprimora equipamentos e reforça os aliados.",
+  "hab": [
+   [
+    1,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes de tecnologia gastando mais pontos, até o nível máximo da tabela. Poderes de 6º, 7º, 8º e 9º nível só podem ser conjurados uma vez cada por descanso longo."
+   ],
+   [
+    1,
+    "Aptidão Potente",
+    "Com ação bônus, dá a uma criatura (não você) a até 18 m que o ouça um dado de Aptidão Potente (d4, aumenta pela tabela). Nos 10 minutos seguintes, ela pode somá-lo a um teste de atributo, jogada de ataque ou salvaguarda; só um dado por criatura. 2 usos (+1 nos níveis 5, 9, 13 e 17), recuperados no descanso curto ou longo."
+   ],
+   [
+    1,
+    "Pontos de Tecnologia",
+    "Tem pontos de tecnologia iguais a 2 × nível de engenheiro + INT, gastos para conjurar poderes de tecnologia. Recupera tudo no descanso curto ou longo."
+   ],
+   [
+    1,
+    "Poderes de Tecnologia Conhecidos",
+    "Conhece 6 poderes de tecnologia e aprende mais conforme a tabela, nenhum acima do nível máximo de poder."
+   ],
+   [
+    1,
+    "Atributo de Conjuração",
+    "INT é o atributo dos poderes de tecnologia. CD de salvaguarda = 8 + bônus de proficiência + INT; ataque com poder = bônus de proficiência + INT."
+   ],
+   [
+    1,
+    "Foco de Tecnologia",
+    "Usa um wristpad (computador de pulso) ou as ferramentas em que a classe dá proficiência como foco dos poderes de tecnologia."
+   ],
+   [
+    1,
+    "Conjuração de Poderes de Tecnologia",
+    "Conjura poderes de tecnologia com INT: conhece 6 (mais pela tabela), gasta pontos de tecnologia (2 × nível + INT, recuperados no descanso curto ou longo) e pode sobrecarregar até o nível máximo. CD = 8 + proficiência + INT; foco: wristpad ou ferramentas da classe."
+   ],
+   [
+    2,
+    "Infundir Item",
+    "No fim de um descanso longo, toca uma armadura, escudo ou arma simples ou marcial não aprimorada: até o próximo descanso longo ela dá +1 na CA (armadura/escudo) ou +1 no ataque e dano (arma). +2 no 10º nível e +3 no 15º."
+   ],
+   [
+    2,
+    "Especialização em Ferramentas",
+    "Ganha especialização (dobra a proficiência) nas ferramentas em que a classe dá proficiência."
+   ],
+   [
+    3,
+    "Disciplina de Engenharia",
+    "Escolhe a disciplina de engenharia, que dá habilidades nos níveis 3, 6, 14 e 18."
+   ],
+   [
+    6,
+    "Disciplina de Engenharia",
+    "Ganha a habilidade de 6º nível da sua disciplina."
+   ],
+   [
+    14,
+    "Disciplina de Engenharia",
+    "Ganha a habilidade de 14º nível da sua disciplina."
+   ],
+   [
+    18,
+    "Disciplina de Engenharia",
+    "Ganha a habilidade de 18º nível da sua disciplina."
+   ],
+   [
+    20,
+    "Domínio Tecnológico",
+    "CON e INT +2, com o máximo desses valores subindo 2. Ao rolar iniciativa sem usos de Aptidão Potente, recupera um."
+   ]
+  ]
+ },
+ "sw_guerreiro": {
+  "nome": "Guerreiro",
+  "resumo": "Mestre das armas e das manobras de combate, versátil e resistente, que ataca mais vezes que qualquer outra classe.",
+  "hab": [
+   [
+    1,
+    "Estilo de Luta",
+    "Escolhe um estilo de luta como especialidade (lista de estilos de luta)."
+   ],
+   [
+    1,
+    "Retomar o Fôlego",
+    "Com ação bônus, recupera 1d10 + nível de guerreiro em PV. Uma vez por descanso curto ou longo."
+   ],
+   [
+    2,
+    "Surto de Ação",
+    "No seu turno, faz uma ação extra. Uma vez por descanso curto ou longo; a partir do 17º nível, duas vezes por descanso, mas só uma por turno."
+   ],
+   [
+    2,
+    "Superioridade em Combate",
+    "Aprende manobras movidas por dados de superioridade: começa com 1 manobra e 2 dados (d4), ganhando mais e maiores pela tabela; recupera os dados no descanso curto ou longo. Uma manobra por ataque e cada uma só uma vez por turno. Atributo: FOR, DES ou CON (físicas), INT, SAB ou CAR (mentais), qualquer um (gerais); CD = 8 + proficiência + atributo."
+   ],
+   [
+    2,
+    "Atributo de Manobra",
+    "Usa FOR, DES ou CON nas manobras físicas, INT, SAB ou CAR nas mentais e qualquer atributo nas gerais. CD de salvaguarda da manobra = 8 + bônus de proficiência + esse atributo."
+   ],
+   [
+    2,
+    "Manobras Conhecidas",
+    "Conhece 1 manobra e aprende mais conforme a tabela. Só uma manobra por ataque e cada uma só uma vez por turno; ao aprender novas, pode trocar uma que já conhece."
+   ],
+   [
+    2,
+    "Dados de Superioridade",
+    "Tem 2 dados de superioridade (d4); a quantidade e o tamanho do dado aumentam pela tabela. Cada dado some ao ser usado e todos voltam no descanso curto ou longo."
+   ],
+   [
+    3,
+    "Especialidade de Guerreiro",
+    "Escolhe a especialidade de guerreiro, que dá habilidades nos níveis 3, 7, 10, 15 e 18."
+   ],
+   [
+    3,
+    "Estratégias de Guerreiro",
+    "Adota uma estratégia de guerreiro (lista no fim da classe) e ganha mais conforme a tabela."
+   ],
+   [
+    5,
+    "Ataque Extra",
+    "Ataca duas vezes com a ação Atacar."
+   ],
+   [
+    7,
+    "Especialidade de Guerreiro",
+    "Ganha a habilidade de 7º nível da sua especialidade."
+   ],
+   [
+    9,
+    "Indomável",
+    "Rola de novo uma salvaguarda que falhou e fica com o novo resultado. Uma vez por descanso longo (2 vezes no 13º nível, 3 no 17º)."
+   ],
+   [
+    10,
+    "Especialidade de Guerreiro",
+    "Ganha a habilidade de 10º nível da sua especialidade."
+   ],
+   [
+    11,
+    "Ataque Extra Aprimorado",
+    "Ataca três vezes com a ação Atacar. Ao usar a ação bônus para lutar com arma dupla ou duas armas, faz dois ataques em vez de um."
+   ],
+   [
+    15,
+    "Especialidade de Guerreiro",
+    "Ganha a habilidade de 15º nível da sua especialidade."
+   ],
+   [
+    18,
+    "Especialidade de Guerreiro",
+    "Ganha a habilidade de 18º nível da sua especialidade."
+   ],
+   [
+    20,
+    "Mestre do Combate",
+    "FOR ou DES +2 e CON +2, com o máximo desses valores subindo 2. Ataca quatro vezes com a ação Atacar."
+   ]
+  ]
+ },
+ "sw_guardiao": {
+  "nome": "Guardião",
+  "resumo": "Guerreiro da Força que une sabre de luz e poderes, com golpes fortalecidos, auras de proteção e cura.",
+  "hab": [
+   [
+    1,
+    "Causar Dano",
+    "Com uma ação, gasta um uso de Canalizar a Força contra um inimigo visível a até 18 m: salvaguarda de CON; na falha, sofre dano necrótico igual a nível de guardião + CAR (mínimo +1), metade no sucesso."
+   ],
+   [
+    1,
+    "Canalizar a Força",
+    "Canaliza a Força para criar efeitos: começa com Causar Dano ou Prestar Auxílio (à escolha) e ganha outro com o Foco do Guardião no 3º nível. CD dos efeitos = CD de poderes universais. 2 usos (+1 nos níveis 5, 9, 13 e 17), recuperados no descanso curto ou longo."
+   ],
+   [
+    1,
+    "Pontos de Força",
+    "Tem pontos de Força iguais a 2 × nível de guardião + SAB ou CAR (à escolha), gastos para conjurar poderes da Força. Recupera tudo no descanso longo."
+   ],
+   [
+    1,
+    "Poderes da Força Conhecidos",
+    "Conhece 5 poderes da Força e aprende mais conforme a tabela. Nenhum acima do nível máximo de poder; pode aprender um poder junto com seu pré-requisito."
+   ],
+   [
+    1,
+    "Atributo de Conjuração",
+    "Usa SAB para poderes da luz, CAR para os da sombra e SAB ou CAR para os universais. CD de salvaguarda = 8 + bônus de proficiência + esse atributo; ataque com poder = bônus de proficiência + esse atributo."
+   ],
+   [
+    1,
+    "Conjuração de Poderes da Força",
+    "Conjura poderes da Força: conhece 5 (mais pela tabela), gasta pontos de Força (2 × nível + SAB ou CAR, recuperados no descanso longo) e pode reforçar poderes até o nível máximo da tabela. Atributo: SAB (luz), CAR (sombra), qualquer um dos dois (universal); CD = 8 + proficiência + atributo."
+   ],
+   [
+    1,
+    "Prestar Auxílio",
+    "Com ação bônus, gasta um uso de Canalizar a Força e toca uma fera ou humanoide a até 1,5 m: ela recupera PV iguais a nível de guardião + SAB (mínimo +1). Em vez disso, pode neutralizar um veneno ou doença que a aflige (um conhecido à escolha ou um aleatório)."
+   ],
+   [
+    1,
+    "Nível Máximo de Poder",
+    "Pode reforçar poderes gastando mais pontos de Força, até o nível máximo da tabela. Poderes de 4º e 5º nível só podem ser conjurados uma vez cada por descanso longo."
+   ],
+   [
+    2,
+    "Estilo de Luta",
+    "Escolhe um estilo de luta como especialidade (lista de estilos de luta)."
+   ],
+   [
+    2,
+    "Golpes Fortalecidos pela Força",
+    "Ao acertar um ataque corpo a corpo com arma, gasta pontos de Força para causar 1d8 de dano extra por ponto, do mesmo tipo da arma, até o limite da coluna Golpes Focados da tabela."
+   ],
+   [
+    3,
+    "Aura do Guardião",
+    "Ganha uma aura à escolha (lista no fim da classe), com raio de 1,5 m, e mais auras conforme a tabela."
+   ],
+   [
+    3,
+    "Foco do Guardião",
+    "Escolhe uma forma de sabre de luz como foco, que dá habilidades nos níveis 3, 7, 15 e 20."
+   ],
+   [
+    5,
+    "Ataque Extra",
+    "Ataca duas vezes com a ação Atacar."
+   ],
+   [
+    6,
+    "Pureza da Força",
+    "Fica imune a veneno e doença."
+   ],
+   [
+    7,
+    "Foco do Guardião",
+    "Ganha a habilidade de 7º nível do seu foco."
+   ],
+   [
+    9,
+    "Aura do Guardião",
+    "O raio das auras aumenta para 4,5 m."
+   ],
+   [
+    10,
+    "Aura do Guardião",
+    "Ganha mais uma aura à escolha."
+   ],
+   [
+    11,
+    "Golpes Fortalecidos Aprimorados",
+    "Todo ataque corpo a corpo com arma que acerta causa 1d8 de dano extra, do mesmo tipo da arma."
+   ],
+   [
+    14,
+    "Toque Purificador",
+    "Com uma ação e um uso de Canalizar a Força, encerra um poder da Força em você ou numa criatura voluntária que tocar."
+   ],
+   [
+    15,
+    "Foco do Guardião",
+    "Ganha a habilidade de 15º nível do seu foco."
+   ],
+   [
+    17,
+    "Aura do Guardião",
+    "O raio das auras aumenta para 9 m."
+   ],
+   [
+    18,
+    "Aura do Guardião",
+    "Ganha mais uma aura à escolha."
+   ],
+   [
+    20,
+    "Foco do Guardião",
+    "Ganha a habilidade de 20º nível do seu foco."
+   ]
+  ]
+ }
+}

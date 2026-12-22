@@ -1,0 +1,21 @@
+{
+ "sw_guardiao/shien_djem_so_form": {
+  "nome": "Forma Shien/Djem So",
+  "resumo": "Guardiões da forma da Perseverança, que usam força ampliada pela Força para abrir a guarda do inimigo em vez de esperar a chance.",
+  "hab": [
+   [3, "Barreira de Lâmina (Shien)", "No seu turno, ao causar dano corpo a corpo com arma que soma FOR, abre mão da FOR no dano, gasta um uso de Canalizar a Força (sem ação) e reduz o deslocamento à metade: até o fim do seu próximo turno, o dano cinético e de energia de armas que você sofre cai em um valor igual a FOR. Não pode usar se já andou mais da metade do deslocamento no turno."],
+   [3, "Proficiências Extras", "Ganha proficiência em armadura pesada."],
+   [3, "Canalizar a Força", "Ganha uma opção de Canalizar a Força: Barreira de Lâmina, se seguir o Shien, ou Avalanche, se seguir o Djem So."],
+   [3, "Avalanche (Djem So)", "No seu turno, gasta um uso de Canalizar a Força (sem ação) e reduz o deslocamento à metade para ter vantagem no próximo teste de atributo ou jogada de ataque com FOR até o fim do seu próximo turno. Não pode usar se já andou mais da metade do deslocamento no turno."],
+   [3, "Fundamentos da Forma", "Aprende a forma de sabre de luz Shien ou Djem So. Se já conhece a escolhida, pode pegar outra forma."],
+   [3, "O Caminho do Dragão Krayt", "Ação bônus: assume uma postura ameaçadora por 1 minuto. Na primeira vez em cada turno que acertar um ataque corpo a corpo com FOR, pode somar FOR ao dano, ou tentar passar esse dano extra a outra criatura a até 1,5 m do alvo e ao seu alcance (ela sofre o dano se a mesma jogada a acertaria). O dano é do mesmo tipo do ataque. Acaba se ficar incapacitado. Uma vez por descanso longo."],
+   [7, "Negociação Agressiva (Shien)", "Ganha proficiência em Intimidação ou Persuasão. Empunhando uma arma em que é proficiente, não tem desvantagem em testes de CAR (Intimidação ou Persuasão), e quem disputar o teste com você não tem vantagem."],
+   [7, "Determinação", "Ganha uma característica: Negociação Agressiva, se seguir o Shien, ou Vigor Confiável, se seguir o Djem So."],
+   [7, "Vigor Confiável (Djem So)", "Se o d20 de um teste ou salvaguarda de FOR sair menor que o seu nível de guardião, use o nível no lugar do resultado. Três usos (mais um no 9º, 13º e 17º nível), recuperados num descanso longo."],
+   [15, "Golpes Brutais (Djem So)", "As rolagens de dano dos Golpes Fortalecidos pela Força (e da versão aprimorada) ganham um valor mínimo por dado. Ao gastar pontos de Força nesses golpes, ganha PV temporários iguais ao dobro dos pontos gastos."],
+   [15, "Reflexo Preciso (Shien)", "Ao acertar um ataque devolvido com o poder Reflexo do Sabre, pode gastar pontos de Força para causar 1d8 de dano extra por ponto, do tipo da arma, até o limite da coluna Golpes Focados da tabela do guardião."],
+   [15, "Presença", "Ganha uma característica: Reflexo Preciso, se seguir o Shien, ou Golpes Brutais, se seguir o Djem So."],
+   [20, "Mestre da Perseverança", "FOR e CON sobem 2, e o máximo delas também. Com uma ação, por 1 minuto: resistência a dano cinético e de energia de armas comuns; uma vez por turno, ao acertar um ataque corpo a corpo com FOR, usa Golpes Fortalecidos pela Força como 1º nível sem gastar pontos e ganha PV temporários iguais ao dano extra; e, quando alguém a até 1,5 m o ataca, pode usar a reação para atacar essa criatura com vantagem e, se acertar, impor desvantagem no ataque dela. Acaba se ficar incapacitado. Uma vez por descanso longo."]
+  ]
+ }
+}

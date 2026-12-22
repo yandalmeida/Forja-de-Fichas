@@ -8,6 +8,19 @@ const SISTEMAS={
   sw5e:{nome:'SW5e',         motor:'5e',  icone:'★', proximo:'cpr', temaFixo:true, fonte:'Oxanium:wght@600;800'},
   cpr: {nome:'Cyberpunk RED',motor:'cpr', icone:'⚡', proximo:'dnd',  temaFixo:true, fonte:'Orbitron:wght@600;800'},
 };
+/* SW5e troca três perícias do D&D: Arcanismo vira Tecnologia, História vira Saber e Religião vira Piedade (de SAB).
+   As chaves continuam as mesmas (arca, hist, reli); no modo SW5e os nomes da tela mudam (periciasDoModo) e o cálculo da
+   ficha usa o atributo daqui quando a ficha é de SW5e (050-calculos-automaticos). */
+const SW_PERICIAS={arca:['Tecnologia','int'],hist:['Saber','int'],reli:['Piedade','sab']};
+const PERICIAS_DND=SK.map(s=>[...s]);
+const IDIOMAS_DND={comuns:[...PROFS.IDI.comuns],raros:[...PROFS.IDI.raros]};
+function periciasDoModo(){
+  const sw=modoSis()==='sw5e';
+  SK.forEach((s,i)=>{const troca=sw&&SW_PERICIAS[s[0]];s[1]=troca?troca[0]:PERICIAS_DND[i][1];s[2]=troca?troca[1]:PERICIAS_DND[i][2];SKN[s[0]]=s[1]});
+  /* a lista de idiomas para escolher também muda (SW_IDIOMAS em 025-sw5e-conteudo) */
+  const idiomas=sw&&typeof SW_IDIOMAS!=='undefined'?SW_IDIOMAS:IDIOMAS_DND;
+  PROFS.IDI.comuns=[...idiomas.comuns];PROFS.IDI.raros=[...idiomas.raros];
+}
 function ehCpr(f){return!!f&&typeof f==='object'&&f.sis==='cpr'}
 function ehSw(f){return!!f&&typeof f==='object'&&f.mundo==='sw5e'&&!ehCpr(f)}
 /* a que modo pertence uma ficha: 'cpr', 'sw5e' ou 'dnd' */
@@ -33,7 +46,7 @@ function poeModo(m){
   if(mudou&&typeof route==='function'&&view!=='ficha')route();
 }
 function PFaplica(){document.documentElement.classList.toggle('dicas',!!PF.dicas);const r=document.documentElement,t=TEXTOS.find(x=>x[0]===PF.texto),e=PF.ef||{};if(t&&PF.texto){fonteVem(t);r.style.setProperty('--fb',t[2])}else r.style.removeProperty('--fb');
- if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();{const S=SISTEMAS[modoSis()],prox=SISTEMAS[S.proximo];if(S.fonte)fonteVem(['','','',S.fonte]);
+ if(PF_TAM.some(x=>x[0]&&x[0]===PF.tam))r.style.setProperty('--zt',PF.tam);else r.style.removeProperty('--zt');r.classList.toggle('calmo',!!e.calmo);r.dataset.sis=modoSis();periciasDoModo();{const S=SISTEMAS[modoSis()],prox=SISTEMAS[S.proximo];if(S.fonte)fonteVem(['','','',S.fonte]);
   document.querySelectorAll('[data-a=sis][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===modoSis())));
   const sb=document.getElementById('sisBt');if(sb){sb.textContent=prox.icone;sb.title='Ir para '+prox.nome;sb.setAttribute('aria-label',sb.title)}}
  try{if(e.brasas!==undefined)localStorage.brasasOff=e.brasas?'0':'1';if(e.fx!==undefined)localStorage.fxOff=e.fx?'0':'1'}catch(x){}

@@ -1,0 +1,132 @@
+"""Lê o sistema SW5e para Foundry VTT (github.com/JavaShipped/sw5e, licença GPL-3.0) e separa o que a Forja precisa.
+Uso: python ferramentas/sw5e/extrai.py <pasta packs/src do clone> [pasta para os textos em inglês]
+  - ferramentas/sw5e/dados/base.json: só números e nomes (dado de vida, salvaguardas, perícias, níveis, deslocamento...).
+    Fica no repositório, para as próximas sessões não precisarem do clone.
+  - <pasta>/textos_en.json (padrão /tmp/sw5e_en): o texto em inglês de cada habilidade, só como referência para escrever
+    os resumos em português com palavras próprias (ferramentas/sw5e/pt/*.json). NÃO vai para o repositório nem para o site.
+Por enquanto lê o livro básico (source PHB); o conteúdo expandido (EC) entra depois como pacote opcional."""
+import json,os,re,sys,glob,html
+SRC=sys.argv[1];EN=sys.argv[2] if len(sys.argv)>2 else '/tmp/sw5e_en'
+AQUI=os.path.dirname(os.path.abspath(__file__));os.makedirs(os.path.join(AQUI,'dados'),exist_ok=True);os.makedirs(EN,exist_ok=True)
+LIVROS={'PHB'}
+
+def le(p):return json.load(open(p,encoding='utf8'))
+def fonte(s):
+    v=s.get('source');return v.get('book') if isinstance(v,dict) else v
+def limpa(t):
+    """HTML → texto simples (para leitura humana)"""
+    if isinstance(t,dict):t=t.get('value') or ''
+    t=t or ''
+    t=re.sub(r'@(?:Compendium|UUID)\[[^\]]*\]\{([^}]*)\}',r'\1',t)
+    t=re.sub(r'@(?:Compendium|UUID)\[[^\]]*\]','',t)
+    t=re.sub(r'\[\[/r ([^\]]*)\]\]',r'\1',t)
+    t=re.sub(r'<img[^>]*>','',t)
+    t=re.sub(r'<(br|/p|/li|/h\d|/tr)[^>]*>','\n',t)
+    t=re.sub(r'<li[^>]*>','- ',t)
+    t=re.sub(r'<[^>]+>','',t)
+    t=html.unescape(t)
+    t=re.sub(r'[ \t]+',' ',t);t=re.sub(r'\n\s*\n+','\n',t)
+    return t.strip()
+
+# perícias do SW5e → chaves do motor do D&D (Tecnologia ocupa Arcanismo, Saber ocupa História, Piedade ocupa Religião)
+PER={'acr':'acro','ani':'ades','ath':'atle','dec':'enga','ins':'intu','itm':'inti','inv':'inve','lor':'hist','med':'medi','nat':'natu',
+     'prc':'perc','prf':'atua','per':'pers','pil':'reli','slt':'pres','ste':'furt','sur':'sobr','tec':'arca'}
+PER_EN={'acrobatics':'acro','animal handling':'ades','athletics':'atle','deception':'enga','insight':'intu','intimidation':'inti',
+     'investigation':'inve','lore':'hist','medicine':'medi','nature':'natu','perception':'perc','performance':'atua','persuasion':'pers',
+     'piety':'reli','sleight of hand':'pres','stealth':'furt','survival':'sobr','technology':'arca'}
+AT={'str':'for','dex':'des','con':'con','int':'int','wis':'sab','cha':'car'}
+AT_EN={'strength':'for','dexterity':'des','constitution':'con','intelligence':'int','wisdom':'sab','charisma':'car'}
+CLASSE={'berserker':'sw_berserker','consular':'sw_consular','engineer':'sw_engenheiro','fighter':'sw_guerreiro','guardian':'sw_guardiao',
+        'monk':'sw_monge','operative':'sw_operativo','scholar':'sw_erudito','scout':'sw_batedor','sentinel':'sw_sentinela'}
+IDIOMAS={'bith':['Galactic Basic','Bith'],'bothan':['Galactic Basic','Bothese'],'cathar':['Galactic Basic','Catharese'],'cerean':['Galactic Basic','Cerean'],
+ 'chiss':['Galactic Basic','Cheunh'],'devaronian':['Galactic Basic','Devaronese'],'droid_class_i':['Binary','Galactic Basic'],'droid_class_ii':['Binary','Galactic Basic'],
+ 'droid_class_iii':['Binary','Galactic Basic'],'droid_class_iv':['Binary','Galactic Basic'],'droid_class_v':['Binary','Galactic Basic'],'duros':['Galactic Basic','Durese'],
+ 'ewok':['Ewokese','Galactic Basic'],'gamorrean':['Gamorrese','Galactic Basic'],'gungan':['Galactic Basic','Gungan'],'human':['Galactic Basic'],'ithorian':['Ithorese','Galactic Basic'],
+ 'jawa':['Jawaese','Galactic Basic'],'kel_dor':['Galactic Basic','Kel Dor'],'mon_calamari':['Galactic Basic','Mon Cal'],'nautolan':['Galactic Basic','Nautila'],
+ 'rodian':['Galactic Basic','Rodese'],'sith_pureblood':['Galactic Basic','Sith'],'togruta':['Galactic Basic','Togruti'],'trandoshan':['Galactic Basic','Dosh'],
+ 'tusken':['Tusken','Galactic Basic'],'twi_lek':['Galactic Basic',"Twi'leki"],'weequay':['Galactic Basic','Sriluurian'],'wookiee':['Shyriiwook','Galactic Basic'],
+ 'zabrak':['Galactic Basic','Zabraki']}
+def chave(nome):return re.sub(r'[^a-z0-9]+','_',nome.lower()).strip('_')
+def pyval(x):
+    """alguns campos vêm como texto no formato do Python (aspas simples): converte"""
+    if isinstance(x,str):
+        try:return json.loads(x.replace("'",'"').replace('None','null').replace('True','true').replace('False','false'))
+        except Exception:return x
+    return x
+
+base={'classes':{},'especies':{},'antecedentes':{}};textos={'classes':{},'arquetipos':{},'especies':{},'antecedentes':{}}
+
+# ---------- classes e arquétipos ----------
+for arq in sorted(glob.glob(os.path.join(SRC,'classes','*.json'))):
+    d=le(arq);s=d['system'];ide=s['identifier'];k=CLASSE[ide]
+    sk=pyval(s['skills']);sv=pyval(s['saves']);pc=pyval(s.get('powercasting'))
+    feats=[];asi=[]
+    for f in sorted(glob.glob(os.path.join(SRC,'classfeatures',ide,'*','*.json'))):
+        nv=int(f.split(os.sep)[-2]);x=le(f)
+        if x['name'].lower().startswith('ability score improvement'):asi.append(nv);continue
+        feats.append([nv,x['name']]);textos['classes'].setdefault(k,[]).append([nv,x['name'],limpa(x['system']['description'])])
+    feats.sort(key=lambda z:z[0]);textos['classes'][k].sort(key=lambda z:z[0])
+    arqs={}
+    for a in sorted(glob.glob(os.path.join(SRC,'archetypes',ide,'*.json'))):
+        y=le(a)
+        if fonte(y['system']) not in LIVROS:continue
+        ak=chave(y['name']);norm_=lambda q:re.sub('[^a-z0-9]','',q.lower())
+        achadas=[q for q in os.listdir(os.path.join(SRC,'archetypefeatures')) if norm_(q)==norm_(y['name'])]   # o nome da pasta nem sempre é igual
+        pasta=os.path.join(SRC,'archetypefeatures',achadas[0] if achadas else y['name'].lower())
+        af=[]
+        for f in sorted(glob.glob(os.path.join(pasta,'**','*.json'),recursive=True)):
+            z=le(f);partes=f.split(os.sep);nv=next((int(p) for p in reversed(partes[:-1]) if p.isdigit()),3)
+            af.append([nv,z['name']]);textos['arquetipos'].setdefault(k+'/'+ak,{'nome':y['name'],'resumo':limpa(y['system']['description'])[:1500],'hab':[]})['hab'].append([nv,z['name'],limpa(z['system']['description'])])
+        af.sort(key=lambda z:z[0])
+        if k+'/'+ak in textos['arquetipos']:textos['arquetipos'][k+'/'+ak]['hab'].sort(key=lambda z:z[0])
+        arqs[ak]={'nome':y['name'],'hab':af,'poder':pyval(y['system'].get('powercasting')) if y['system'].get('powercasting') else None}
+    base['classes'][k]={'nome':d['name'],'dado':int(s['hitDice'].lstrip('d')),'sv':[AT[a] for a in sv],'pericias':{'n':sk['number'],'de':(list(PER.values()) if 'any' in sk['choices'] else [PER[p] for p in sk['choices']])},
+        'forca':pc.get('force','none') if isinstance(pc,dict) else 'none','tec':pc.get('tech','none') if isinstance(pc,dict) else 'none','asi':sorted(asi),'hab':feats,'arquetipos':arqs}
+
+# ---------- espécies ----------
+for arq in sorted(glob.glob(os.path.join(SRC,'species','*.json'))):
+    d=le(arq);s=d['system']
+    if fonte(s) not in LIVROS:continue
+    k=chave(d['name'])
+    pastas=[q for q in os.listdir(os.path.join(SRC,'speciesfeatures')) if re.sub('[^a-z0-9]','',q.lower())==re.sub('[^a-z0-9]','',k)]   # o nome da pasta nem sempre é igual ao da espécie
+    pasta=os.path.join(SRC,'speciesfeatures',pastas[0] if pastas else d['name'].lower())
+    hab={};
+    for f in sorted(glob.glob(os.path.join(pasta,'*.json'))):
+        z=le(f);hab[z['name']]=limpa(z['system']['description'])
+    asi=hab.get('Ability Score Increase','');vel=hab.get('Speed','');tam=hab.get('Size','')
+    fixos={};escolha=None
+    m=re.search(r'(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) or (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) score increases by (\d)',asi)
+    if m:   # "Sabedoria ou Carisma +1": vira uma escolha entre os dois
+        escolha={'q':1,'v':int(m.group(3)),'de':[AT_EN[m.group(1).lower()],AT_EN[m.group(2).lower()]]};asi_resto=asi.replace(m.group(0),'')
+    else:asi_resto=asi
+    for m in re.finditer(r'(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) score(?:s)? (?:each )?increases? by (\d)',asi_resto):fixos[AT_EN[m.group(1).lower()]]=int(m.group(2))
+    for m in re.finditer(r'(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma),? and (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) scores? (?:each )?increase by (\d)',asi):
+        fixos[AT_EN[m.group(1).lower()]]=int(m.group(3));fixos[AT_EN[m.group(2).lower()]]=int(m.group(3))
+    m=re.search(r'(one|two) other ability scores? of your choice (?:each )?increases? by (\d)',asi)
+    if m:escolha={'q':1 if m.group(1)=='one' else 2,'v':int(m.group(2))}
+    mv=re.search(r'(\d+) feet',vel);metros=round(int(mv.group(1))*0.3,1) if mv else 9
+    # perícias que a espécie dá ("proficiency in the Intimidation skill") e idiomas (nomes próprios no texto de Languages)
+    pericias=sorted({PER_EN[m.group(1).lower()] for t in hab.values() for m in re.finditer(r'proficiency in the ([A-Z][a-z]+(?: [a-z]+ [A-Z][a-z]+| [A-Z][a-z]+)?) skill',t) if m.group(1).lower() in PER_EN})
+    # idiomas de cada espécie do livro básico (o texto varia demais para ler sozinho; conferido à mão no texto de Languages)
+    idiomas=IDIOMAS.get(k,['Galactic Basic'])
+    base['especies'][k]={'nome':d['name'],'pericias':pericias,'idiomas':idiomas,'m':metros,'a':fixos,'esc':escolha,'tamanho':'Pequeno' if 'Small' in tam else 'Médio',
+        'hab':[n for n in hab if n not in ('Ability Score Increase','Age','Alignment','Size','Speed','Languages')],'mundo':pyval(s.get('homeworld',{})).get('value') if isinstance(pyval(s.get('homeworld',{})),dict) else ''}
+    textos['especies'][k]={'nome':d['name'],'asi':asi,'hab':{n:t for n,t in hab.items() if n not in ('Age','Alignment','Size','Speed')},'bio':limpa(s.get('description'))[:1200]}
+
+# ---------- antecedentes ----------
+for arq in sorted(glob.glob(os.path.join(SRC,'backgrounds','*.json'))):
+    d=le(arq);s=d['system']
+    if fonte(s) not in LIVROS:continue
+    k=chave(d['name']);g=lambda c:limpa(pyval(s.get(c,{})))
+    skt=g('skillProficiencies');sks=[v for n,v in PER_EN.items() if re.search(r'\b'+n+r'\b',skt,re.I)]
+    escolhe=re.search(r'choose (one|two)',skt,re.I)
+    base['antecedentes'][k]={'nome':d['name'],'pericias':sks,'escolhe':({'one':1,'two':2}[escolhe.group(1).lower()] if escolhe else 0),
+        'caract':g('featureName'),'talentos':[o['name'] for o in (pyval(s.get('featOptions')) or {}).get('value',[]) or []]}
+    textos['antecedentes'][k]={'nome':d['name'],'pericias':skt,'ferramentas':g('toolProficiencies'),'idiomas':g('languages'),'equip':g('equipment'),
+        'caract':g('featureName'),'caract_txt':g('featureText'),'bio':limpa(s.get('description'))[:800]}
+
+json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
+json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
+n=lambda c:len(base[c])
+print(f"classes {n('classes')}, arquétipos {sum(len(c['arquetipos']) for c in base['classes'].values())}, espécies {n('especies')}, antecedentes {n('antecedentes')}")
+print('habilidades: classe',sum(len(c['hab']) for c in base['classes'].values()),'arquétipo',sum(len(a['hab']) for c in base['classes'].values() for a in c['arquetipos'].values()),'espécie',sum(len(e['hab']) for e in base['especies'].values()))

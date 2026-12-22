@@ -1,0 +1,906 @@
+{
+ "sw_monge/echani_order": {
+  "nome": "Ordem Echani",
+  "resumo": "Monges que treinam com e sem armas até a arma virar extensão do corpo, partindo da esgrima para dominar várias armas.",
+  "hab": [
+   [
+    3,
+    "Guarda Ágil",
+    "Ao dar um ataque desarmado como parte da ação Atacar empunhando uma arma Echani corpo a corpo, ganha +2 na CA até o começo do seu próximo turno, enquanto segurar a arma e não estiver incapacitado."
+   ],
+   [
+    3,
+    "Armas Echani",
+    "Escolhe dois tipos de arma Echani: uma vibroarma e um blaster, simples ou marciais e sem a propriedade especial. Ganha proficiência com elas e elas contam como armas de monge. Escolhe mais um tipo no 6º, 11º e 17º nível."
+   ],
+   [
+    3,
+    "Tiro Echani",
+    "Com uma ação bônus, até o fim do turno cada ataque à distância com arma Echani que acertar causa 1d4 de dano extra do tipo da arma."
+   ],
+   [
+    6,
+    "Golpe Hábil",
+    "Ao acertar com arma Echani, pode gastar 1 ponto de foco para somar ao dano um dado de Artes Marciais. Uma vez por turno."
+   ],
+   [
+    6,
+    "Armas Echani Aprimoradas",
+    "Ataques com armas Echani contam como aprimorados para superar resistência e imunidade a ataques e dano não aprimorados."
+   ],
+   [
+    6,
+    "Um com a Lâmina",
+    "Estende o foco às armas Echani: elas passam a contar como aprimoradas e ganha Golpe Hábil (1 ponto de foco para somar um dado de Artes Marciais ao dano, uma vez por turno)."
+   ],
+   [
+    11,
+    "Afiar a Lâmina",
+    "Com uma ação bônus, gasta até 3 pontos de foco para dar a uma arma Echani tocada um bônus igual aos pontos gastos nas jogadas de ataque e dano, por 1 minuto ou até usar de novo. Não afeta arma aprimorada que já tenha bônus."
+   ],
+   [
+    17,
+    "Precisão Infalível",
+    "Uma vez por turno, ao errar uma jogada de ataque com arma de monge no seu turno, pode jogar de novo."
+   ]
+  ]
+ },
+ "sw_monge/matukai_order": {
+  "nome": "Ordem Matukai",
+  "resumo": "Monges que buscam a harmonia entre a Força e o corpo, usando o exercício como meditação e canalizando a Força pelos músculos.",
+  "hab": [
+   [
+    3,
+    "Golpes Fortalecidos pela Força",
+    "Ao acertar uma criatura com ataque desarmado ou arma de monge corpo a corpo, pode gastar 1 ponto de foco: ela faz salvaguarda de FOR contra sua CD de foco; se falhar, sofre 2d6 de dano de Força e é empurrada até 4,5 m; se passar, sofre metade e não é empurrada."
+   ],
+   [
+    6,
+    "Salto Instintivo",
+    "Quando uma criatura hostil chega a 1,5 m de você, pode usar a reação para se desvencilhar e saltar até metade do deslocamento. Se terminar no ar, cai na hora."
+   ],
+   [
+    11,
+    "Absorver Dano",
+    "Com uma ação bônus, canaliza a Força pelo corpo e ganha resistência a dano cinético e de energia até o começo do seu próximo turno. 4 usos por descanso longo (5 no 13º nível e 6 no 17º)."
+   ],
+   [
+    13,
+    "Absorver Dano",
+    "Com uma ação bônus, canaliza a Força pelo corpo e ganha resistência a dano cinético e de energia até o começo do seu próximo turno. Passa a ter 5 usos por descanso longo (6 no 17º nível)."
+   ],
+   [
+    17,
+    "Absorver Dano",
+    "Com uma ação bônus, canaliza a Força pelo corpo e ganha resistência a dano cinético e de energia até o começo do seu próximo turno. Passa a ter 6 usos por descanso longo."
+   ],
+   [
+    17,
+    "Controlar o Campo",
+    "O Salto Instintivo passa a cobrir todo o deslocamento. Ao aterrissar, na mesma reação, pode dar um ataque desarmado com vantagem contra uma criatura a 1,5 m; se acertar, causa 2d6 de dano de Força extra."
+   ]
+  ]
+ },
+ "sw_monge/nightsister_order": {
+  "nome": "Ordem das Irmãs da Noite",
+  "resumo": "Monges sensíveis à Força que se ligam à morte e drenam a vida dos inimigos para prolongar a própria; os homens são chamados Irmãos da Noite.",
+  "hab": [
+   [
+    3,
+    "Relâmpago de Icor",
+    "Nova opção de ataque na ação Atacar: ataque de foco à distância (9 m), com proficiência, somando o modificador de foco ao ataque e ao dano; o dano é necrótico, usa o dado de Artes Marciais e conta como ataque desarmado. Pode substituir os ataques desarmados da ação bônus de Artes Marciais ou da Rajada de Golpes. Ao levar uma criatura a 0 PV com ele, ganha PV temporários iguais ao modificador de foco (mín. 1) + nível de monge."
+   ],
+   [
+    6,
+    "Magia Sombria",
+    "Com uma ação, cada criatura a até 9 m que possa ver você faz salvaguarda de SAB contra sua CD de foco ou fica enfeitiçada ou amedrontada (à sua escolha) por você até o fim do seu próximo turno."
+   ],
+   [
+    11,
+    "Domínio da Morte",
+    "Ao cair a 0 PV, pode gastar 1 ponto de foco (sem ação) para ficar com 1 PV."
+   ],
+   [
+    17,
+    "Investida da Lâmina Espiritual",
+    "Com uma ação, conjura uma lâmina espiritual e golpeia uma criatura a 1,5 m, gastando de 1 a 10 pontos de foco. Ela faz salvaguarda de CON: sofre 2d10 de dano necrótico por ponto gasto se falhar, ou metade se passar."
+   ]
+  ]
+ },
+ "sw_operativo/acquisitions_practice": {
+  "nome": "Prática de Aquisições",
+  "resumo": "Ladrões de elite que driblam a segurança mais pesada para levar riquezas e artefatos, por lucro ou por esporte.",
+  "hab": [
+   [
+    3,
+    "Mãos Hábeis",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para fazer uma manobra de mãos hábeis (CD = 8 + bônus de proficiência + mod. de DES): Atrapalhar (CON: lentidão e desvantagem na próxima salvaguarda de DES), Surrupiar (SAB: vantagem no próximo teste de Prestidigitação contra o alvo) ou Rolar (move 3 m; DES: o movimento não provoca ataque de oportunidade dele)."
+   ],
+   [
+    3,
+    "Rápido e Ágil",
+    "A ação bônus da Ação Ardilosa também serve para teste de DES (Prestidigitação), usar kit de demolição ou de segurança para desarmar armadilha ou abrir fechadura, ou Usar um Objeto. Escalar não custa deslocamento extra e, ao se mover, pode fazer dois saltos em voo de metade do deslocamento cada, terminando cada um sobre algo sólido (senão cai). Disparada soma ao deslocamento normal, não a esses saltos."
+   ],
+   [
+    3,
+    "Atrapalhar",
+    "Manobra de Mãos Hábeis: o alvo faz salvaguarda de CON; se falhar, ganha 1 nível de lentidão até o fim do próximo turno dele e tem desvantagem na primeira salvaguarda de DES até lá."
+   ],
+   [
+    3,
+    "Surrupiar",
+    "Manobra de Mãos Hábeis: o alvo faz salvaguarda de SAB; se falhar, você tem vantagem no primeiro teste de DES (Prestidigitação) contra ele até o fim do seu próximo turno."
+   ],
+   [
+    3,
+    "Rolar",
+    "Manobra de Mãos Hábeis: move 3 m na hora para onde quiser; o alvo faz salvaguarda de DES e, se falhar, esse movimento não provoca ataque de oportunidade dele."
+   ],
+   [
+    9,
+    "Furtividade Suprema",
+    "Vantagem em testes de DES (Furtividade) se mover no máximo metade do deslocamento no turno. Se não estiver incapacitado, não sofre dano de quedas de menos de 30 m e tem resistência a dano de queda."
+   ],
+   [
+    13,
+    "Agilidade Aérea",
+    "Ao se mover, pode fazer 3 saltos curtos em voo em vez de 2. Ao terminar um salto a até 1,5 m de uma superfície escalável, pode se agarrar a ela como se estivesse escalando."
+   ],
+   [
+    17,
+    "Reflexos de Ladrão",
+    "Na primeira rodada de combate age duas vezes: na sua iniciativa e na iniciativa −10 (não vale se surpreso). Além disso, ao cair 15 m ou mais e aterrissar a 1,5 m de um inimigo, pode usar a reação para atacá-lo com uma arma; se for Ataque Furtivo, soma três dados extras da arma e o alvo faz salvaguarda de DES ou fica caído."
+   ]
+  ]
+ },
+ "sw_operativo/beguiler_practice": {
+  "nome": "Prática do Enganador",
+  "resumo": "Operativos que somam o charme natural a um uso sutil da Força para nublar a mente dos inimigos, distraí-los e então abatê-los.",
+  "hab": [
+   [
+    3,
+    "Exibição Fascinante",
+    "Gasta 1 minuto distraindo quem está em volta: até um número de humanoides igual ao mod. de CAR (mín. 1), a até 18 m e que assistiram tudo, fazem salvaguarda de SAB (CD 8 + bônus de proficiência + mod. de CAR) ou ficam enfeitiçados: idolatram você e atrapalham seus opositores, evitando violência. Dura 1 hora ou até sofrerem dano ou verem você atacar aliados deles; quem passa não percebe a tentativa. Uma vez por descanso longo."
+   ],
+   [
+    3,
+    "Pontos de Força",
+    "Pontos de Força = nível de operativo (tabela de conjuração da Prática do Enganador) + mod. de SAB ou CAR, à sua escolha; recupera todos no descanso longo."
+   ],
+   [
+    3,
+    "Poderes da Força Conhecidos",
+    "Conhece 4 poderes da Força e aprende mais conforme a tabela da Prática do Enganador, sem passar do nível máximo de poder; pode aprender um poder junto com seu pré-requisito."
+   ],
+   [
+    3,
+    "Atributo de Conjuração da Força",
+    "Usa SAB para poderes da luz, CAR para os da sombra e SAB ou CAR para os universais. CD de poder da Força = 8 + bônus de proficiência + esse mod.; ataque com poder = bônus de proficiência + esse mod."
+   ],
+   [
+    3,
+    "Conjuração da Força",
+    "Ganha conjuração de poderes da Força pela ligação emocional com ela. Conhece 4 poderes da Força e aprende mais conforme a tabela da Prática do Enganador, sem passar do nível máximo de poder; pode aprender um poder junto com seu pré-requisito. Pontos de Força = nível de operativo (tabela de conjuração da Prática do Enganador) + mod. de SAB ou CAR, à sua escolha; recupera todos no descanso longo."
+   ],
+   [
+    3,
+    "Nível Máximo de Poder",
+    "Pode sobrecarregar poderes até o nível máximo da tabela da Prática do Enganador. Poderes de 4º nível só uma vez por descanso longo."
+   ],
+   [
+    9,
+    "Presença Hipnotizante",
+    "Vantagem nas jogadas de ataque contra criaturas enfeitiçadas por você."
+   ],
+   [
+    13,
+    "Vigor Encantador",
+    "Quando uma criatura falha numa salvaguarda de SAB ou CAR contra um poder ou habilidade sua, pode ganhar PV temporários iguais a metade do nível de operativo + mod. de CAR (mín. +1). 5 usos (6 no 17º nível) por descanso curto ou longo."
+   ],
+   [
+    17,
+    "Semblante Desconcertante",
+    "Com uma ação bônus, cobre-se com a Força por 1 minuto ou até ficar incapacitado. A primeira vez em cada turno que alguém tenta atacar você, faz salvaguarda de CAR (CD 8 + bônus de proficiência + mod. de CAR): se falhar, não pode atacar você neste turno e precisa trocar de alvo ou perde o ataque; se passar, ataca, mas tem desvantagem nas salvaguardas contra seus poderes no seu próximo turno. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_operativo/lethality_practice": {
+  "nome": "Prática da Letalidade",
+  "resumo": "Operativos que lapidam a arte de matar com golpes precisos e surpreendentes.",
+  "hab": [
+   [
+    3,
+    "Assassinar",
+    "Ao acertar com arma uma criatura da qual está escondido, pode tornar o acerto crítico. Se a derrubar a 0 PV, não se revela sozinho: faz DES (Furtividade) contra SAB (Percepção) dos demais para continuar escondido (com vantagem se já pudesse fazer o teste). 1 uso (2 no 9º nível, 3 no 17º) por descanso longo."
+   ],
+   [
+    3,
+    "Proficiências Extras",
+    "Ganha proficiência com kit de disfarce e kit de envenenador."
+   ],
+   [
+    3,
+    "Golpes Letais",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um golpe letal (CD = 8 + bônus de proficiência + mod. de DES): Ataque Preparatório (+4 dados de Ataque Furtivo no próximo), Avaliar o Alvo (descobre duas características do alvo) ou Golpe na Brecha (troca a próxima jogada de ataque por uma salvaguarda à sua escolha)."
+   ],
+   [
+    3,
+    "Ataque Preparatório",
+    "Golpe letal: o alvo faz salvaguarda de DES, CON ou SAB (à sua escolha); se falhar, na próxima vez que você causar Ataque Furtivo nele até o fim do seu próximo turno, joga 4 dados extras de Ataque Furtivo."
+   ],
+   [
+    3,
+    "Avaliar o Alvo",
+    "Golpe letal: o alvo faz salvaguarda de CAR; se falhar, o mestre revela duas destas, à sua escolha: maior atributo, menor atributo, salvaguarda mais forte, salvaguarda mais fraca."
+   ],
+   [
+    3,
+    "Golpe na Brecha",
+    "Golpe letal: o alvo faz salvaguarda de SAB; se falhar, na próxima jogada de ataque contra ele até o fim do seu próximo turno, pode obrigá-lo a uma salvaguarda do atributo que escolher. Se falhar, sofre o dano normal da arma, os efeitos de acerto e o seu Ataque Furtivo."
+   ],
+   [
+    9,
+    "Infiltrador",
+    "Quando você ou uma criatura a até 1,5 m falha num teste de DES (Furtividade), pode usar a reação para deixar que jogue de novo, ficando com o novo resultado."
+   ],
+   [
+    9,
+    "Envenenador",
+    "Aplica veneno com ação bônus e tem vantagem em DES (Prestidigitação) para disfarçar a aplicação. Uma vez por descanso longo, com kit de envenenador, potencializa uma dose ao alcance: se aplicada até o fim do próximo descanso, o alvo tem desvantagem na salvaguarda contra ela."
+   ],
+   [
+    13,
+    "Mestre da Emboscada",
+    "Vantagem nas jogadas de iniciativa. A primeira criatura que você acertar na primeira rodada de combate fica exposta: ataques contra ela têm vantagem até o começo do seu próximo turno."
+   ],
+   [
+    13,
+    "Impostor",
+    "Após estudar por pelo menos 1 minuto a fala, a escrita e os trejeitos de alguém, imita essa pessoa sem falhas (só os aspectos que estudou). Observadores casuais não percebem; se alguém desconfiar, tem vantagem em CAR (Enganação) para não ser descoberto."
+   ],
+   [
+    17,
+    "Golpe Mortal",
+    "Ao causar dano com arma a uma criatura surpresa, ela faz salvaguarda de CON contra a CD dos golpes letais; se falhar, o dano do ataque dobra."
+   ]
+  ]
+ },
+ "sw_operativo/sharpshooter_practice": {
+  "nome": "Prática do Atirador de Elite",
+  "resumo": "Operativos que atiram de longe com precisão para controlar o campo de batalha e derrubar alvos rapidamente.",
+  "hab": [
+   [
+    3,
+    "Assumir Posição",
+    "Não precisa de vantagem para o Ataque Furtivo se o alvo estiver a mais de 9 m e nenhum inimigo estiver a 1,5 m de você. Levantar-se de caído custa só 1,5 m de deslocamento. Ganha proficiência com dois blasters marciais à escolha."
+   ],
+   [
+    3,
+    "Tiro Desarmante",
+    "Tiro calculado: o alvo faz salvaguarda de FOR ou larga um item que esteja segurando, à sua escolha, que cai aos pés dele."
+   ],
+   [
+    3,
+    "Tiro Perfurante",
+    "Tiro calculado: escolha um segundo alvo até 4,5 m logo atrás do primeiro; se a jogada de ataque original o acertaria, ele sofre dois dados de Ataque Furtivo, do mesmo tipo de dano do ataque."
+   ],
+   [
+    3,
+    "Tiros Calculados",
+    "Ao causar dano de Ataque Furtivo, pode abrir mão de 2 dados dele para um tiro calculado (CD = 8 + bônus de proficiência + mod. de DES): Tiro Desarmante (FOR ou larga um item), Tiro Perfurante (atinge quem está até 4,5 m atrás) ou Tiro de Supressão (SAB ou fica amedrontado)."
+   ],
+   [
+    3,
+    "Tiro de Supressão",
+    "Tiro calculado: o alvo faz salvaguarda de SAB ou fica amedrontado por você até o fim do próximo turno dele."
+   ],
+   [
+    9,
+    "Tiro na Cabeça",
+    "Vantagem nas jogadas de ataque contra criaturas que ainda não agiram no combate. Todo acerto contra criatura surpresa é crítico."
+   ],
+   [
+    13,
+    "Tiro de Distração",
+    "Quando um aliado visível dentro do alcance normal da sua arma é alvo de um ataque à distância ou precisa fazer uma salvaguarda, e a origem também está no alcance, pode usar a reação para atirar nela. Se acertar, em vez de dano, a origem tem desvantagem no ataque contra o aliado, ou o aliado tem vantagem na salvaguarda."
+   ],
+   [
+    17,
+    "Tiro Duplo",
+    "Ao usar a ação Atacar com vantagem, pode abrir mão da vantagem para fazer um ataque extra contra o mesmo alvo ou outra criatura a até 1,5 m dele (sem ação). Os dois ataques podem receber o Ataque Furtivo."
+   ]
+  ]
+ },
+ "sw_erudito/gambler_pursuit": {
+  "nome": "Vocação do Apostador",
+  "resumo": "Eruditos que usam inteligência e ousadia nos cassinos da galáxia e levam o gosto pelo risco para o combate.",
+  "hab": [
+   [
+    3,
+    "Aptidão de Apostador",
+    "Ganha proficiência com um kit de jogo e com uma perícia entre Intuição, Enganação, Persuasão ou Prestidigitação; nunca tem desvantagem em testes com elas."
+   ],
+   [
+    3,
+    "Risco e Recompensa",
+    "No primeiro ataque do turno contra o alvo da Análise Crítica, pode apostar jogando um dado: 4 ou mais dá vantagem nos ataques contra ele até o começo do seu próximo turno; 3 ou menos dá a ele vantagem nos ataques contra você. O dado é d6 (d8 no 9º nível, d10 no 13º e d12 no 17º)."
+   ],
+   [
+    6,
+    "Número da Sorte 7",
+    "Ao tirar 7 numa jogada de ataque contra o alvo da Análise Crítica, acerta automaticamente e recupera um dado de superioridade gasto. Com vantagem ou desvantagem, basta um dos dados dar 7; se os dois derem 7, é crítico."
+   ],
+   [
+    9,
+    "Risco e Recompensa",
+    "No primeiro ataque do turno contra o alvo da Análise Crítica, pode apostar jogando um dado: 4 ou mais dá vantagem nos ataques contra ele até o começo do seu próximo turno; 3 ou menos dá a ele vantagem nos ataques contra você. O dado passa a ser d8 (d10 no 13º nível e d12 no 17º)."
+   ],
+   [
+    9,
+    "Diga as Chances",
+    "Quando o alvo da Análise Crítica acerta você com ataque de arma, pode usar a reação para jogar um dado: com 4 ou mais, impõe desvantagem na jogada; se ele já tinha desvantagem, ele joga de novo um dos dados, à sua escolha. O dado é d8 (d10 no 13º nível e d12 no 17º)."
+   ],
+   [
+    13,
+    "Risco e Recompensa",
+    "No primeiro ataque do turno contra o alvo da Análise Crítica, pode apostar jogando um dado: 4 ou mais dá vantagem nos ataques contra ele até o começo do seu próximo turno; 3 ou menos dá a ele vantagem nos ataques contra você. O dado passa a ser d10 (d12 no 17º nível)."
+   ],
+   [
+    13,
+    "Diga as Chances",
+    "Quando o alvo da Análise Crítica acerta você com ataque de arma, pode usar a reação para jogar um dado: com 4 ou mais, impõe desvantagem na jogada; se ele já tinha desvantagem, ele joga de novo um dos dados, à sua escolha. O dado passa a ser d10 (d12 no 17º nível)."
+   ],
+   [
+    17,
+    "Sorte Emprestada",
+    "Uma vez por rodada, após uma jogada de ataque, salvaguarda ou teste de atributo sua ou de criatura visível, pode trocar o resultado do d20 por 7 e guardar o número trocado como sorte emprestada. Depois, pode gastá-la para substituir o d20 de qualquer teste, ataque ou salvaguarda sua ou de criatura visível. Só guarda uma por vez e a perde no descanso curto ou longo."
+   ],
+   [
+    17,
+    "Risco e Recompensa",
+    "No primeiro ataque do turno contra o alvo da Análise Crítica, pode apostar jogando um dado: 4 ou mais dá vantagem nos ataques contra ele até o começo do seu próximo turno; 3 ou menos dá a ele vantagem nos ataques contra você. O dado passa a ser d12."
+   ],
+   [
+    17,
+    "Diga as Chances",
+    "Quando o alvo da Análise Crítica acerta você com ataque de arma, pode usar a reação para jogar um dado: com 4 ou mais, impõe desvantagem na jogada; se ele já tinha desvantagem, ele joga de novo um dos dados, à sua escolha. O dado passa a ser d12."
+   ]
+  ]
+ },
+ "sw_erudito/physician_pursuit": {
+  "nome": "Vocação do Médico",
+  "resumo": "Eruditos das ciências médicas e biológicas que tratam aliados em campo e desferem golpes com precisão cirúrgica.",
+  "hab": [
+   [
+    3,
+    "Prática Médica",
+    "Ganha proficiência com kit de bioquímico e com Medicina ou Natureza (à escolha); nunca tem desvantagem em testes com eles."
+   ],
+   [
+    3,
+    "Cura a Distância",
+    "Manobras que miram um aliado que seja o alvo da Análise Crítica passam a ter alcance de 9 m."
+   ],
+   [
+    6,
+    "Cirurgião de Campo",
+    "Ao gastar dados de superioridade para curar ou dar PV temporários, soma um dado extra: d6 (d8 no 9º nível, d10 no 13º e d12 no 17º). Se o alvo for o da Análise Crítica, pode em vez disso usar o valor máximo dos dois dados, uma vez por descanso curto ou longo (duas no 11º nível, no máximo uma por turno)."
+   ],
+   [
+    9,
+    "Ressuscitar",
+    "Com uma ação bônus, estabiliza uma criatura tocada com 0 PV. Uma vez por descanso curto ou longo, com uma ação, trata uma criatura tocada que morreu desde o fim do seu último turno: ela volta com 1 PV, estável."
+   ],
+   [
+    11,
+    "Cirurgião de Campo",
+    "Ao gastar dados de superioridade para curar ou dar PV temporários, soma um dado extra: d6 (d8 no 9º nível, d10 no 13º e d12 no 17º). Se o alvo for o da Análise Crítica, pode em vez disso usar o valor máximo dos dois dados, agora duas vezes por descanso curto ou longo, no máximo uma por turno."
+   ],
+   [
+    17,
+    "Panaceia",
+    "Em 10 minutos e com 1.000 créditos de suprimentos médicos raros, prepara uma seringa de panaceia que dura 24 horas. Usá-la em si é ação bônus; aplicar em outra criatura a 1,5 m é uma ação. O alvo perde um nível de exaustão, recupera todos os PV e encerra doença, envenenado, paralisado e atordoado. Uma por descanso longo."
+   ]
+  ]
+ },
+ "sw_erudito/politician_pursuit": {
+  "nome": "Vocação do Político",
+  "resumo": "Eruditos das ciências sociais e políticas que sabem se apresentar para manipular multidões e abrir caminho para os aliados.",
+  "hab": [
+   [
+    3,
+    "Diplomata Motivador",
+    "Quando você é o alvo da própria Análise Crítica, você e os aliados a até 3 m ganham na CA um bônus igual a metade do mod. do atributo da Análise Crítica."
+   ],
+   [
+    3,
+    "Língua de Prata",
+    "Aprende dois idiomas e uma perícia de CAR à escolha; nunca tem desvantagem em testes com essa perícia."
+   ],
+   [
+    6,
+    "Força da Personalidade",
+    "Com uma ação, sugere um curso de ação razoável (uma ou duas frases) a uma criatura visível que ouça e entenda você; ela faz salvaguarda de SAB contra sua CD de manobra ou fica enfeitiçada e cumpre a sugestão por até 24 horas (pode ter uma condição de gatilho). Pedidos claramente nocivos ou dano seu ou dos aliados encerram o efeito; quem não pode ser enfeitiçado é imune. 3 usos por descanso longo (+1 no 9º, 13º e 17º nível)."
+   ],
+   [
+    9,
+    "Reagrupar",
+    "Com uma ação bônus, escolha até um número de criaturas visíveis a até 18 m igual ao mod. do atributo da Análise Crítica (mín. 1): cada uma pode usar a reação para se mover até seu deslocamento sem provocar ataques de oportunidade, terminando mais perto de você. Uma vez por descanso curto ou longo."
+   ],
+   [
+    17,
+    "Presença Sedutora",
+    "Humanoides a até 18 m têm desvantagem nas salvaguardas contra efeitos de enfeitiçar ou de medo vindos de você."
+   ]
+  ]
+ },
+ "sw_erudito/tactician_pursuit": {
+  "nome": "Vocação do Estrategista",
+  "resumo": "Eruditos da estratégia e da guerra que treinam a si e aos aliados em manobras para eliminar inimigos com posicionamento e ataques na hora certa.",
+  "hab": [
+   [
+    3,
+    "Postura de Combate",
+    "Ganha proficiência com blasters marciais e vibroarmas marciais."
+   ],
+   [
+    3,
+    "Domínio Tático",
+    "O alcance da Análise Crítica sobe para 27 m."
+   ],
+   [
+    6,
+    "Fogo em Conjunto",
+    "Uma vez por rodada, quando o alvo da Análise Crítica é atacado por outra criatura, pode usar a reação para fazer um ataque com arma contra ele."
+   ],
+   [
+    9,
+    "Reconhecimento do Campo",
+    "Após observar por 10 minutos uma área a até 36 m (ou estudar um mapa detalhado), escolhe até um número de aliados igual ao mod. do atributo da Análise Crítica. Você e eles ignoram terreno difícil não aprimorado e têm vantagem em DES (Furtividade) nessa área."
+   ],
+   [
+    17,
+    "Ataque Total",
+    "Com uma ação, escolha até um número de aliados igual ao mod. do atributo da Análise Crítica, a até 18 m e que possam ver ou ouvir você: cada um usa a reação para fazer um ataque com arma contra o alvo que você escolher para ele. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_batedor/bulwark_technique": {
+  "nome": "Técnica do Baluarte",
+  "resumo": "Batedores que se embrenham nos ermos para defender quem não pode se defender, usando barreiras de tecnologia avançada.",
+  "hab": [
+   [
+    3,
+    "Proficiências Extras",
+    "Ganha proficiência com armadura pesada."
+   ],
+   [
+    3,
+    "Marca do Baluarte",
+    "Quando o alvo da sua Presa do Batedor faz ataque corpo a corpo contra um aliado a até 1,5 m de você, pode usar a reação para atrair o ataque para si. Se acertar e sua Barreira Pessoal tiver PV, o atacante sofre dano extra igual ao seu dado de dano da Presa."
+   ],
+   [
+    3,
+    "Barreira Pessoal",
+    "A cada descanso curto ou longo, cria em si uma barreira com PV = 2 × nível de batedor + mod. de INT (esse é também o máximo). Ela absorve o dano que você sofreria; o excedente passa para você. Ao conjurar um poder de tecnologia de 1º nível ou maior, a barreira recupera PV iguais aos pontos de tecnologia gastos. Enquanto tiver PV, você conta como proficiente em salvaguardas de CON para manter concentração em poderes de tecnologia, e quem acerta você corpo a corpo sofre dano de energia igual ao mod. de INT (mín. 1)."
+   ],
+   [
+    7,
+    "Barreira Projetada",
+    "Com uma ação, gasta 3 PV da barreira para criar um efeito (CD = sua CD de poder de tecnologia; os efeitos acabam se a barreira chegar a 0 PV): Esfera Projetada (cobertura de três quartos), Turbilhão Projetado (dano de energia numa área) ou Onda Projetada (cone que causa dano e empurra)."
+   ],
+   [
+    7,
+    "Turbilhão Projetado",
+    "Num cubo de 1,5 m num ponto visível a até 9 m, cria um turbilhão até o começo do seu próximo turno: quem entra nele pela primeira vez no turno ou começa o turno lá sofre 4d4 de dano de energia (5d4 no 11º nível, 6d4 no 17º). Mantém gastando 1 PV da barreira no começo de cada turno (sem ação)."
+   ],
+   [
+    7,
+    "Esfera Projetada",
+    "Numa esfera de 1,5 m de raio num ponto visível a até 9 m, cria uma barreira até o começo do seu próximo turno: quem está dentro tem cobertura de três quartos contra ataques vindos de fora. Mantém gastando 1 PV da barreira no começo de cada turno (sem ação)."
+   ],
+   [
+    7,
+    "Onda Projetada",
+    "Cone de 4,5 m: cada criatura faz salvaguarda de DES; se falhar, sofre 2d6 de dano de energia (3d6 no 11º nível, 4d6 no 17º) e é empurrada até a borda do cone; se passar, sofre metade e não é empurrada."
+   ],
+   [
+    11,
+    "Barreira Projetada",
+    "Com uma ação, gasta 3 PV da barreira para criar um efeito (CD = sua CD de poder de tecnologia; os efeitos acabam se a barreira chegar a 0 PV): Esfera Projetada (cobertura de três quartos), Turbilhão Projetado (dano de energia numa área) ou Onda Projetada (cone que causa dano e empurra). O dano do Turbilhão e da Onda aumenta neste nível."
+   ],
+   [
+    11,
+    "Turbilhão Projetado",
+    "Num cubo de 1,5 m num ponto visível a até 9 m, cria um turbilhão até o começo do seu próximo turno: quem entra nele pela primeira vez no turno ou começa o turno lá sofre 5d4 de dano de energia (6d4 no 17º nível). Mantém gastando 1 PV da barreira no começo de cada turno (sem ação)."
+   ],
+   [
+    11,
+    "Esfera Projetada",
+    "Numa esfera de 1,5 m de raio num ponto visível a até 9 m, cria uma barreira até o começo do seu próximo turno: quem está dentro tem cobertura de três quartos contra ataques vindos de fora. Mantém gastando 1 PV da barreira no começo de cada turno (sem ação)."
+   ],
+   [
+    11,
+    "Onda Projetada",
+    "Cone de 4,5 m: cada criatura faz salvaguarda de DES; se falhar, sofre 3d6 de dano de energia (4d6 no 17º nível) e é empurrada até a borda do cone; se passar, sofre metade e não é empurrada."
+   ],
+   [
+    11,
+    "Escudo Regenerativo",
+    "Quando uma criatura hostil força você a uma salvaguarda e você passa, a Barreira Pessoal recupera PV iguais ao seu mod. de INT."
+   ],
+   [
+    15,
+    "Barreira Adaptável",
+    "Quando a Barreira Pessoal sofre dano, pode ganhar resistência àquele tipo de dano até o começo do seu próximo turno (sem ação); com vários tipos ao mesmo tempo, escolhe um. Só uma resistência por vez."
+   ],
+   [
+    17,
+    "Barreira Projetada",
+    "Com uma ação, gasta 3 PV da barreira para criar um efeito (CD = sua CD de poder de tecnologia; os efeitos acabam se a barreira chegar a 0 PV): Esfera Projetada (cobertura de três quartos), Turbilhão Projetado (dano de energia numa área) ou Onda Projetada (cone que causa dano e empurra). O dano do Turbilhão e da Onda chega ao máximo neste nível."
+   ],
+   [
+    17,
+    "Turbilhão Projetado",
+    "Num cubo de 1,5 m num ponto visível a até 9 m, cria um turbilhão até o começo do seu próximo turno: quem entra nele pela primeira vez no turno ou começa o turno lá sofre 6d4 de dano de energia. Mantém gastando 1 PV da barreira no começo de cada turno (sem ação)."
+   ],
+   [
+    17,
+    "Esfera Projetada",
+    "Numa esfera de 1,5 m de raio num ponto visível a até 9 m, cria uma barreira até o começo do seu próximo turno: quem está dentro tem cobertura de três quartos contra ataques vindos de fora. Mantém gastando 1 PV da barreira no começo de cada turno (sem ação)."
+   ],
+   [
+    17,
+    "Onda Projetada",
+    "Cone de 4,5 m: cada criatura faz salvaguarda de DES; se falhar, sofre 4d6 de dano de energia e é empurrada até a borda do cone; se passar, sofre metade e não é empurrada."
+   ]
+  ]
+ },
+ "sw_batedor/hunter_technique": {
+  "nome": "Técnica do Caçador",
+  "resumo": "Batedores que dominam técnicas de luta especializadas contra as ameaças mais terríveis, de hordas a monstros gigantes.",
+  "hab": [
+   [
+    3,
+    "Matador de Colossos",
+    "Uma vez por turno, ao acertar com ataque de arma uma criatura que esteja abaixo do PV máximo, causa 1d8 de dano extra do tipo da arma."
+   ],
+   [
+    3,
+    "Matador de Gigantes",
+    "Quando uma criatura Grande ou maior a até 1,5 m acerta ou erra um ataque contra você, pode usar a reação para atacá-la logo em seguida, se puder vê-la."
+   ],
+   [
+    3,
+    "Quebra-Hordas",
+    "Uma vez por turno, ao atacar com arma, pode fazer outro ataque com a mesma arma contra outra criatura a até 1,5 m do alvo original e dentro do alcance (sem ação)."
+   ],
+   [
+    3,
+    "Presa do Caçador",
+    "Escolhe uma: Matador de Colossos (+1d8 contra feridos, uma vez por turno), Matador de Gigantes (reação para atacar criatura Grande ou maior que atacou você) ou Quebra-Hordas (ataque extra contra criatura vizinha ao alvo, uma vez por turno)."
+   ],
+   [
+    3,
+    "Marca do Caçador",
+    "Com a Presa do Batedor ativa, no primeiro ataque com arma ou poder de tecnologia de cada turno contra o alvo dela, joga o dado da Presa e soma à jogada de ataque."
+   ],
+   [
+    7,
+    "Táticas Defensivas",
+    "Escolhe uma: Escapar da Horda (ataques de oportunidade contra você com desvantagem), Defesa contra Ataques Múltiplos (+4 na CA contra a criatura que o acertou, até o fim do turno) ou Vontade de Aço (vantagem contra ficar amedrontado)."
+   ],
+   [
+    7,
+    "Escapar da Horda",
+    "Ataques de oportunidade contra você têm desvantagem."
+   ],
+   [
+    7,
+    "Defesa contra Ataques Múltiplos",
+    "Quando uma criatura acerta você, ganha +4 na CA contra os ataques seguintes dela até o fim do turno."
+   ],
+   [
+    7,
+    "Vontade de Aço",
+    "Vantagem nas salvaguardas contra ficar amedrontado."
+   ],
+   [
+    11,
+    "Ataque Múltiplo",
+    "Escolhe uma: Saraivada (ataque à distância contra todas as criaturas a até 3 m de um ponto) ou Ataque Giratório (ataque corpo a corpo contra todas as criaturas a 1,5 m)."
+   ],
+   [
+    11,
+    "Saraivada",
+    "Com uma ação, faz um ataque à distância contra qualquer número de criaturas a até 3 m de um ponto visível dentro do alcance da arma, com munição para cada alvo e uma jogada de ataque para cada."
+   ],
+   [
+    11,
+    "Ataque Giratório",
+    "Com uma ação, faz um ataque corpo a corpo contra qualquer número de criaturas a até 1,5 m, com uma jogada de ataque para cada."
+   ],
+   [
+    15,
+    "Evasão",
+    "Em efeitos que pedem salvaguarda de DES para sofrer metade do dano, não sofre dano se passar e sofre só metade se falhar."
+   ],
+   [
+    15,
+    "Resistir à Maré",
+    "Quando uma criatura hostil erra um ataque corpo a corpo contra você, pode usar a reação para obrigá-la a repetir o ataque contra outra criatura à sua escolha (não ela mesma)."
+   ],
+   [
+    15,
+    "Defesa Superior do Caçador",
+    "Escolhe uma: Evasão (nada de dano ao passar em salvaguarda de DES, metade ao falhar), Resistir à Maré (reação para redirecionar um ataque corpo a corpo que errou) ou Esquiva Sobrenatural (reação para reduzir à metade o dano de um ataque)."
+   ],
+   [
+    15,
+    "Esquiva Sobrenatural",
+    "Quando um atacante que você vê o acerta, pode usar a reação para reduzir à metade o dano desse ataque."
+   ]
+  ]
+ },
+ "sw_batedor/slayer_technique": {
+  "nome": "Técnica do Exterminador",
+  "resumo": "Batedores que estudam as forças e fraquezas da presa e usam esse conhecimento para derrotá-la.",
+  "hab": [
+   [
+    3,
+    "Proficiências Extras",
+    "Ganha proficiência com armadura pesada."
+   ],
+   [
+    3,
+    "Marca do Exterminador",
+    "Descobre na hora as imunidades, resistências e vulnerabilidades a dano do alvo da sua Presa do Batedor. A primeira vez em cada turno que o acertar com ataque de arma, causa dano extra igual ao dado de dano da Presa, do tipo da arma."
+   ],
+   [
+    3,
+    "Orgulho do Exterminador",
+    "Vantagem nas salvaguardas contra ficar amedrontado."
+   ],
+   [
+    7,
+    "Defesa Sobrenatural",
+    "Quando o alvo da Presa do Batedor força você a uma salvaguarda, ou quando faz teste para escapar do agarrão dele, pode usar a reação para jogar o dado de dano da Presa e somar ao resultado."
+   ],
+   [
+    11,
+    "Nêmesis",
+    "Ao fazer um crítico ou levar uma criatura a 0 PV no seu turno, pode usar a ação bônus para que uma criatura visível a até 9 m faça salvaguarda de SAB contra sua CD de poder de tecnologia ou fique amedrontada por você por 1 minuto, repetindo a salvaguarda no fim de cada turno dela."
+   ],
+   [
+    15,
+    "Contra-ataque do Exterminador",
+    "Quando o alvo da Presa do Batedor força você a uma salvaguarda, pode usar a reação para fazer um ataque com arma contra ele antes de jogar; se acertar, além do efeito normal, passa automaticamente na salvaguarda."
+   ]
+  ]
+ },
+ "sw_batedor/stalker_technique": {
+  "nome": "Técnica do Espreitador",
+  "resumo": "Batedores movidos pela emoção da caçada, que rastreiam e emboscam com camuflagem e furtividade, ouvidos mas nunca vistos.",
+  "hab": [
+   [
+    3,
+    "Emboscador Experiente",
+    "Ao usar a ação Atacar contra uma criatura surpresa, faz um ataque extra contra ela na mesma ação."
+   ],
+   [
+    3,
+    "Marca do Espreitador",
+    "Escondido do alvo da sua Presa do Batedor, o primeiro ataque da rodada contra ele não revela você sozinho: faz DES (Furtividade) contra SAB (Percepção) dele para continuar escondido, com desvantagem se estiver a menos de 9 m."
+   ],
+   [
+    7,
+    "Ocultação",
+    "No escuro, é invisível para quem depende de visão no escuro para enxergar você ali. Ao acertar um ataque à distância com arma enquanto escondido, pode obrigar o alvo a uma salvaguarda de DES contra sua CD de poder de tecnologia; se falhar, o deslocamento dele vira 0 até o fim do seu próximo turno. 3 usos por descanso curto ou longo (+1 no 9º, 13º e 17º nível)."
+   ],
+   [
+    9,
+    "Ocultação",
+    "No escuro, é invisível para quem depende de visão no escuro para enxergar você ali. Ao acertar um ataque à distância com arma enquanto escondido, pode obrigar o alvo a uma salvaguarda de DES contra sua CD de poder de tecnologia; se falhar, o deslocamento dele vira 0 até o fim do seu próximo turno. Passa a ter 4 usos por descanso curto ou longo (+1 no 13º e 17º nível)."
+   ],
+   [
+    11,
+    "Rajada do Espreitador",
+    "Se tiver vantagem num ataque com arma no seu turno, pode abrir mão dela para fazer logo um ataque extra com arma contra o mesmo alvo, como ação bônus."
+   ],
+   [
+    13,
+    "Ocultação",
+    "No escuro, é invisível para quem depende de visão no escuro para enxergar você ali. Ao acertar um ataque à distância com arma enquanto escondido, pode obrigar o alvo a uma salvaguarda de DES contra sua CD de poder de tecnologia; se falhar, o deslocamento dele vira 0 até o fim do seu próximo turno. Passa a ter 5 usos por descanso curto ou longo (6 no 17º nível)."
+   ],
+   [
+    15,
+    "Esquiva do Espreitador",
+    "Quando uma criatura sem vantagem ataca você, pode usar a reação para impor desvantagem nessa jogada, antes ou depois de ela jogar, mas antes de saber o resultado."
+   ],
+   [
+    17,
+    "Ocultação",
+    "No escuro, é invisível para quem depende de visão no escuro para enxergar você ali. Ao acertar um ataque à distância com arma enquanto escondido, pode obrigar o alvo a uma salvaguarda de DES contra sua CD de poder de tecnologia; se falhar, o deslocamento dele vira 0 até o fim do seu próximo turno. Passa a ter 6 usos por descanso curto ou longo."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_focus": {
+  "nome": "Caminho do Foco",
+  "resumo": "Sentinelas que encontram a Força na concentração intensa e esgotam os inimigos com rajadas de golpes de sabre de luz e poderes.",
+  "hab": [
+   [
+    3,
+    "Dança da Lâmina",
+    "Ao causar dano a uma criatura a até 1,5 m, pode se mover até 3 m sem provocar ataques de oportunidade."
+   ],
+   [
+    3,
+    "Rajada Focada",
+    "Aprende o poder da Força Explosão (burst), sem contar no total de poderes conhecidos. Ao conjurá-lo como ação, pode usar as opções de Golpe Duplo do Eu Fortalecido pela Força (só uma criatura sofre o dano extra), soma mod. de SAB ou CAR (mín. +1) ao dano e quem passa na salvaguarda sofre metade em vez de nada."
+   ],
+   [
+    7,
+    "Tempestade de Lâminas",
+    "Uma vez no seu turno, quando uma criatura sofre dano seu pela segunda vez, pode fazer logo um ataque extra contra ela (sem ação), usando o dado de Combate Cinético no lugar do dado da arma."
+   ],
+   [
+    13,
+    "Fluxo Focado",
+    "Ao usar uma opção do Eu Fortalecido pela Força, pode não gastar pontos de Força e jogar um d4 no lugar do dado de Combate Cinético."
+   ],
+   [
+    18,
+    "Golpe de Mestre",
+    "Uma vez no seu turno, quando uma criatura sofre dano seu pela terceira vez, ela faz salvaguarda de CON contra sua CD de poder universal ou fica atordoada até o fim do próximo turno dela."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_shadows": {
+  "nome": "Caminho das Sombras",
+  "resumo": "Sentinelas que buscam proteção na escuridão e preferem o flanco vulnerável ao ataque frontal, mestres da furtividade e da emboscada.",
+  "hab": [
+   [
+    3,
+    "Manto de Sombras",
+    "Pode usar Esconder como ação bônus e pode tentar se esconder quando estiver levemente obscurecido para quem o procura."
+   ],
+   [
+    3,
+    "Silêncio Mortal",
+    "Aprende o poder da Força Carga Psíquica (psychic charge), sem contar no total de poderes conhecidos, e pode usar SAB ou CAR para ele. Se o alvo atingido tentar falar, sofre dano extra igual ao mod. de SAB ou CAR (mín. +1) e fica sem voz até o fim do seu próximo turno."
+   ],
+   [
+    7,
+    "Golpe das Sombras",
+    "Uma vez por turno, ao acertar um ataque feito com vantagem, causa 1d6 de dano extra (2d6 no 11º nível, 3d6 no 17º)."
+   ],
+   [
+    13,
+    "Passo das Sombras",
+    "Em penumbra ou escuridão, com uma ação bônus, teleporta-se até 18 m para um espaço livre e visível também na penumbra ou escuridão, e tem vantagem no primeiro ataque corpo a corpo até o fim do turno."
+   ],
+   [
+    18,
+    "Ira das Sombras",
+    "Escondido do alvo, o primeiro ataque de cada rodada não revela você sozinho: faz DES (Furtividade) contra SAB (Percepção) dele para continuar escondido (e invisível, se estava)."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_the_corsair": {
+  "nome": "Caminho do Corsário",
+  "resumo": "Sentinelas que, encurralados ou caçados, escondem que usam a Força e recorrem a armas alternativas como blasters e explosivos.",
+  "hab": [
+   [
+    3,
+    "Proficiências Extras",
+    "Ganha proficiência com kit de demolição e com três blasters à escolha."
+   ],
+   [
+    3,
+    "Munições do Corsário",
+    "Arremessa granadas e arma minas com ação bônus em vez de ação. Pode usar SAB ou CAR no lugar de FOR para o alcance do arremesso de granadas e, para cargas, granadas, minas, mísseis e foguetes que controla, pode usar sua CD de poder universal se for maior que a do item."
+   ],
+   [
+    3,
+    "Armas do Corsário",
+    "Ao segurar uma arma sem proficiência, pode gastar 1 ponto de Força (sem ação) para ser proficiente com ela até o fim do próximo descanso longo. Também pode usar SAB ou CAR no lugar de FOR para o alcance de arremesso de granadas."
+   ],
+   [
+    3,
+    "Detonadores Fortalecidos pela Força",
+    "Num descanso curto ou longo, com kit de demolição, fabrica granadas que só você usa e que perdem a força no fim do próximo descanso. Com uma ação, arma e arremessa uma num ponto visível a até 9 m + 1,5 m por ponto de mod. de FOR (explode no impacto ou na contagem de iniciativa 20). Quem está a até 1,5 m faz salvaguarda de DES, CON ou SAB (escolhida ao fabricar) contra sua CD de poder universal: sofre dado de Combate Cinético + mod. de SAB ou CAR (dano de Força, necrótico ou psíquico, conforme a salvaguarda), ou metade se passar. Fabrica 2 granadas (3 no 5º nível, 4 no 9º, 5 no 13º e 6 no 17º)."
+   ],
+   [
+    3,
+    "Alcance do Saqueador",
+    "Aprende o poder da Força Desarme da Força (force disarm), sem contar no total de poderes conhecidos. Ao conjurá-lo como ação e o alvo falhar, pode usar o Golpe Duplo do Eu Fortalecido pela Força para causar dano cinético. Se desarmar um blaster e pegá-lo, pode recarregá-lo na mesma ação."
+   ],
+   [
+    5,
+    "Detonadores Fortalecidos pela Força",
+    "Num descanso curto ou longo, com kit de demolição, fabrica granadas que só você usa e que perdem a força no fim do próximo descanso. Com uma ação, arma e arremessa uma num ponto visível a até 9 m + 1,5 m por ponto de mod. de FOR (explode no impacto ou na contagem de iniciativa 20). Quem está a até 1,5 m faz salvaguarda de DES, CON ou SAB (escolhida ao fabricar) contra sua CD de poder universal: sofre dado de Combate Cinético + mod. de SAB ou CAR (dano de Força, necrótico ou psíquico, conforme a salvaguarda), ou metade se passar. Passa a fabricar 3 granadas (4 no 9º nível, 5 no 13º e 6 no 17º)."
+   ],
+   [
+    7,
+    "Detonadores Fortalecidos pela Força",
+    "Num descanso curto ou longo, imbui com a Força um número de detonadores igual ao mod. de SAB ou CAR (mín. 1), que só você usa e que perdem a força no fim do próximo descanso. Com uma ação bônus por turno, arremessa um (alcance 9 m + 1,5 m por ponto de mod. de SAB ou CAR) com ataque de Força universal à distância: se acertar, gruda no alvo e empurra 1,5 m criatura Grande ou menor. Acertando ou não, explode: o alvo e quem está a 1,5 m fazem salvaguarda de DES contra sua CD de poder universal (com desvantagem se grudou) e sofrem dado de Combate Cinético + mod. de SAB ou CAR de dano de Força, ou metade se passarem."
+   ],
+   [
+    7,
+    "Ignição Remota",
+    "Com uma ação bônus, detona um explosivo armado visível a até 18 m. Ou, ao usar a ação Atacar com um blaster em que é proficiente, pode atirar no explosivo em vez disso, se não tiver desvantagem. Ele explode na hora e você tem vantagem na jogada de dano dele."
+   ],
+   [
+    9,
+    "Detonadores Fortalecidos pela Força",
+    "Num descanso curto ou longo, com kit de demolição, fabrica granadas que só você usa e que perdem a força no fim do próximo descanso. Com uma ação, arma e arremessa uma num ponto visível a até 9 m + 1,5 m por ponto de mod. de FOR (explode no impacto ou na contagem de iniciativa 20). Quem está a até 1,5 m faz salvaguarda de DES, CON ou SAB (escolhida ao fabricar) contra sua CD de poder universal: sofre dado de Combate Cinético + mod. de SAB ou CAR (dano de Força, necrótico ou psíquico, conforme a salvaguarda), ou metade se passar. Passa a fabricar 4 granadas (5 no 13º nível e 6 no 17º)."
+   ],
+   [
+    13,
+    "Cinética Energizada",
+    "Uma vez por turno, ao causar dano com um Detonador Fortalecido pela Força ou com o Golpe Duplo, soma um dado de Combate Cinético de dano de Força, elétrico, necrótico ou psíquico (à sua escolha)."
+   ],
+   [
+    13,
+    "Detonadores Fortalecidos pela Força",
+    "Num descanso curto ou longo, com kit de demolição, fabrica granadas que só você usa e que perdem a força no fim do próximo descanso. Com uma ação, arma e arremessa uma num ponto visível a até 9 m + 1,5 m por ponto de mod. de FOR (explode no impacto ou na contagem de iniciativa 20). Quem está a até 1,5 m faz salvaguarda de DES, CON ou SAB (escolhida ao fabricar) contra sua CD de poder universal: sofre dado de Combate Cinético + mod. de SAB ou CAR (dano de Força, necrótico ou psíquico, conforme a salvaguarda), ou metade se passar. Passa a fabricar 5 granadas (6 no 17º nível)."
+   ],
+   [
+    17,
+    "Detonadores Fortalecidos pela Força",
+    "Num descanso curto ou longo, com kit de demolição, fabrica granadas que só você usa e que perdem a força no fim do próximo descanso. Com uma ação, arma e arremessa uma num ponto visível a até 9 m + 1,5 m por ponto de mod. de FOR (explode no impacto ou na contagem de iniciativa 20). Quem está a até 1,5 m faz salvaguarda de DES, CON ou SAB (escolhida ao fabricar) contra sua CD de poder universal: sofre dado de Combate Cinético + mod. de SAB ou CAR (dano de Força, necrótico ou psíquico, conforme a salvaguarda), ou metade se passar. Passa a fabricar 6 granadas."
+   ],
+   [
+    18,
+    "Detonações Desnorteantes",
+    "Quando uma criatura falha na salvaguarda dos seus Detonadores Fortalecidos pela Força, pode gastar 2 pontos de Força para aplicar o efeito de um destes poderes: Aflição (affliction), Cegar/Ensurdecer (force blind/deafen), Atordoar (stun) ou Atordoar Droide (stun droid). Ela falha automaticamente na salvaguarda do poder, mas o efeito dura só até o fim do seu próximo turno."
+   ]
+  ]
+ },
+ "sw_sentinela/path_of_the_forceblade": {
+  "nome": "Caminho da Lâmina da Força",
+  "resumo": "Sentinelas que canalizam a Força na própria arma e criam com ela um vínculo único, controlando-a com a mente.",
+  "hab": [
+   [
+    3,
+    "Vínculo da Lâmina da Força",
+    "Num ritual de 1 hora (pode ser num descanso curto), vincula-se a uma arma de luz ou vibroarma: não pode ser desarmado dela enquanto consciente; com uma ação bônus, chama-a de até 18 m se puder vê-la (pega se tiver a mão livre, senão cai aos seus pés); e pode usar SAB ou CAR no lugar de FOR ou DES no ataque e no dano. Pode ter duas armas vinculadas e chamar as duas com a mesma ação bônus."
+   ],
+   [
+    3,
+    "Arremesso de Fase",
+    "Aprende o poder da Força Arremesso de Sabre (saber throw), sem contar no total de poderes conhecidos. Não tem desvantagem nele com inimigo a 1,5 m, pode usar as opções de Golpe Duplo do Eu Fortalecido pela Força ao conjurá-lo como ação e acertar, e soma ao dano metade do mod. de SAB ou CAR (mín. +1), se ainda não somar esse mod."
+   ],
+   [
+    7,
+    "Arremesso Duplo de Sabre",
+    "Ao conjurar Arremesso de Sabre empunhando sua lâmina da Força, pode atacar o mesmo alvo várias vezes. Ao causar dano com ela a uma criatura a até 9 m, pode usar a ação bônus para se teleportar a 1,5 m dela e fazer um ataque corpo a corpo com arma, usando o dado de Combate Cinético no lugar do dado da arma. 3 usos por descanso longo (+1 no 9º, 13º e 17º nível)."
+   ],
+   [
+    9,
+    "Arremesso Duplo de Sabre",
+    "Ao conjurar Arremesso de Sabre empunhando sua lâmina da Força, pode atacar o mesmo alvo várias vezes. Ao causar dano com ela a uma criatura a até 9 m, pode usar a ação bônus para se teleportar a 1,5 m dela e fazer um ataque corpo a corpo com arma, usando o dado de Combate Cinético no lugar do dado da arma. Passa a ter 4 usos por descanso longo (+1 no 13º e 17º nível)."
+   ],
+   [
+    13,
+    "Arremesso Disruptivo",
+    "Quando é alvo de um ataque à distância cuja origem está no alcance do seu Arremesso de Sabre, pode usar a reação para arremessar a lâmina da Força nela com ataque de Força à distância. Se acertar, causa dano com o dado de Combate Cinético no lugar do dado da arma e impõe desvantagem no ataque que provocou a reação."
+   ],
+   [
+    13,
+    "Arremesso Duplo de Sabre",
+    "Ao conjurar Arremesso de Sabre empunhando sua lâmina da Força, pode atacar o mesmo alvo várias vezes. Ao causar dano com ela a uma criatura a até 9 m, pode usar a ação bônus para se teleportar a 1,5 m dela e fazer um ataque corpo a corpo com arma, usando o dado de Combate Cinético no lugar do dado da arma. Passa a ter 5 usos por descanso longo (6 no 17º nível)."
+   ],
+   [
+    17,
+    "Arremesso Duplo de Sabre",
+    "Ao conjurar Arremesso de Sabre empunhando sua lâmina da Força, pode atacar o mesmo alvo várias vezes. Ao causar dano com ela a uma criatura a até 9 m, pode usar a ação bônus para se teleportar a 1,5 m dela e fazer um ataque corpo a corpo com arma, usando o dado de Combate Cinético no lugar do dado da arma. Passa a ter 6 usos por descanso longo."
+   ],
+   [
+    18,
+    "Domínio da Lâmina da Força",
+    "Com uma ação, controla a lâmina da Força por telecinese e golpeia qualquer número de criaturas a até 3 m, gastando 1 ponto de Força por alvo. Cada uma faz salvaguarda de DES (CD = 8 + seu bônus de ataque com essa arma); se falhar, sofre dado de Combate Cinético + metade do nível de sentinela, é empurrada 3 m e fica caída."
+   ]
+  ]
+ }
+}

@@ -10,12 +10,16 @@ const OF24=['fr24','ef24','rv24','au24','dd24','ww24','as24','lw24','pl24'],OF14
 const SELO={of:['Oficial','Publicado pela Wizards of the Coast'],ua:['Teste (UA)','Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],hb:['Homebrew','Conteúdo de fãs ou de terceiros. Confirme com o mestre']};
 const baseP=p=>PACKS[p]&&/14$/.test(p)&&p!=='phb14'?p.slice(0,-2):p;
 const seloDe=pk=>{const p=baseP(pk||'phb24');return['phb24','phb14','phb','dmg'].includes(p)||OF24.includes(p)||OF14.includes(p)?'of':UAP.includes(p)?'ua':'hb'};
-const seloHTML=pk=>{const k=seloDe(pk);return`<span class="selo s-${k}" title="${SELO[k][1]}">${SELO[k][0]}</span>`};
+const seloHTML=pk=>{if(/^sw5e/.test(pk||''))return'';   /* na ficha de SW5e todo o conteúdo é do SW5e: sem selo de livro */
+ const k=seloDe(pk);return`<span class="selo s-${k}" title="${SELO[k][1]}">${SELO[k][0]}</span>`};
 const livroN=pk=>String(PACKS[pk]||'').replace(/ \((homebrew|UA)\)$/,'');
 /* nome do livro para a lista; em ficha que não é de 2014, marca o que veio das regras de 2014 */
 const livroTag=(pk,o)=>!pk||pk==='phb24'||pk==='phb14'?'':pk==='hb'?'':' · '+livroN(pk)+(OF14.includes(pk)&&!(o&&o.sis==='2014')&&!/2014$/.test(PACKS[pk])?' (2014)':'');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
-const optsSelo=(L,sel,o)=>{const G={of:[],ua:[],hb:[],meu:[]};L.forEach(([k,v])=>G[v.pk==='hb'?'meu':seloDe(v.pk)].push([k,v]));
+const optsSelo=(L,sel,o)=>{
+ /* ficha de SW5e: só há o conteúdo do SW5e, então a lista vem sem grupos (Oficial/Homebrew) e sem nome de livro */
+ if(ehSw(o))return L.map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n)}</option>`).join('');
+ const G={of:[],ua:[],hb:[],meu:[]};L.forEach(([k,v])=>G[v.pk==='hb'?'meu':seloDe(v.pk)].push([k,v]));
  return[['of','Oficial'],['ua','Teste (Unearthed Arcana e Plane Shift)'],['hb','Homebrew (não oficial)'],['meu','Suas criações']].filter(([g])=>G[g].length).map(([g,n])=>`<optgroup label="${n}">${G[g].map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v.n+(v.prest?' · prestígio':'')+(livroN(v.pk)===v.n?'':livroTag(v.pk,o)))}</option>`).join('')}</optgroup>`).join('')};
 const P14=window.PHB14;
 /* o que muda em 2014 no tempo, alcance, duração, concentração e dados (conferido com o SRD 5.1) */
@@ -93,5 +97,7 @@ loadPack({id:'phb14',nativo2024:true,sub:P14.SUB});[window.PACK_XGE,window.PACK_
 
 for(const k in P14.TAL)TL.T[k]={...P14.TAL[k],pk:'phb14'};
 const spDef=(f,n)=>{const k=String(n).toLowerCase(),d=MG.porNome[k],o=f&&f.sis==='2014'&&P14.MAG[k];if(!d&&f&&f.magias){const sp=f.magias.find(x=>x.def&&String(x.nome).toLowerCase()===k);if(sp)return{n:sp.nome,nv:+sp.nv||0,esc:'Personalizada',cl:[],raios:false,rit:false,t:'Ação',a:'—',dur:'Instantânea',...sp.def,dado:sp.def.dado||sp.dano||''}}return d&&o?{...d,...o}:d};
-const allowed=f=>new Set((f&&f.sis)==='hb'?Object.keys(PACKS).filter(k=>!k.endsWith('14')):(f&&f.sis)==='2014'?['phb14',...((f&&f.packs)||[]).filter(p=>p!=='yan').map(p=>p+'14')]:['phb24',...((f&&f.packs)||[])]);
-const okPk=(f,x,lax)=>{const pk=(x&&x.pk)||'phb24';if(lax){if(pk==='dmg'||(f&&f.sis==='hb'))return true;if(f&&f.sis==='2014'&&pk==='phb24')return true;if(((f&&f.packs)||[]).includes(pk))return true}return allowed(f).has(pk)};
+/* pacotes do SW5e (pk 'sw5e...') só valem em fichas de SW5e (f.mundo==='sw5e'), e só eles valem nelas (ehSw em 070-sistema-regras) */
+const ehPacoteSw=pk=>/^sw5e/.test(pk||'');
+const allowed=f=>ehSw(f)?new Set(['sw5e',...((f&&f.packs)||[]).filter(ehPacoteSw)]):new Set((f&&f.sis)==='hb'?Object.keys(PACKS).filter(k=>!k.endsWith('14')):(f&&f.sis)==='2014'?['phb14',...((f&&f.packs)||[]).filter(p=>p!=='yan').map(p=>p+'14')]:['phb24',...((f&&f.packs)||[])]);
+const okPk=(f,x,lax)=>{const pk=(x&&x.pk)||'phb24';if(ehSw(f)||ehPacoteSw(pk))return allowed(f).has(pk);if(lax){if(pk==='dmg'||(f&&f.sis==='hb'))return true;if(f&&f.sis==='2014'&&pk==='phb24')return true;if(((f&&f.packs)||[]).includes(pk))return true}return allowed(f).has(pk)};
