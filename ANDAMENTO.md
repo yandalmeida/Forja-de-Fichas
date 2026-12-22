@@ -11,4 +11,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
-| sw5e | conta 1 · claude/sw5e-holocron · 22/12/2026 12:40 (tema do Holocron; depois mesa do SW5e) |
+| sw5e | livre |
