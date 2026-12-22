@@ -64,7 +64,7 @@ poderes de Força/Tecnologia pagos com pontos.
   - Testes: `testes/calculos.py` (+8 contas de pontos), `testes/sw5e.py` (aba, catálogo, conjurar, descanso).
 - **Falta nos poderes:** opções que mexem nos poderes (Conjuração Fortalecida do Consular etc.) só como texto; pré-requisitos não são
   conferidos; o limite de poderes conhecidos é só informado (como no D&D).
-- **E3 equipamento ✅ (2026.12.23-y):** 63 armas, 8 armaduras, 6 escudos e 78 itens do livro básico.
+- **E3 equipamento ✅ (2026.12.23-z):** 63 armas, 8 armaduras, 6 escudos e 78 itens do livro básico.
   - Dados: `extrai.py` → `base.json['equipamento']`; textos em `pt/equipamento.json`; `gera.py` → `SW5E.EQUIP` {ARMAS, ARMADURAS, ITENS}
     (props com rótulo em português `ptxt` e no motor `props`: leve, pesada, duas, versatil, alcance, arremesso, municao, recarga).
   - Motor (`10-nucleo/025`, `swRegistraEquipamento`): armaduras em `ARM['sw_<k>']` (a CA usa o cálculo de sempre); escudos em

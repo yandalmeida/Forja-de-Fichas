@@ -1,1 +1,1 @@
-- SW5e E3: equipamento (armas, armaduras, escudos, itens) na ficha, na loja em créditos e no assistente; 3 avisos antigos corrigidos. Modernização 21,5%.
+- SW5e E3: equipamento (armas, armaduras, escudos, itens) na ficha, na loja em créditos e no assistente; 3 avisos antigos corrigidos. Modernização 22,0%.
