@@ -5,7 +5,7 @@ set -u
 node ferramentas/montar.js || exit 1   # os testes abrem o index.html montado de src/
 case "$1" in
   1) L="calculos mesa! cyberpunk_mesa! inicio conta_senha catalogo ficha_correcoes";;
-  2) L="reacoes! janela! preparar! oportunidades! sw5e_oficina";;
+  2) L="reacoes! janela! preparar! oportunidades! sw5e_oficina subclasses_mesa";;
   3) L="sw5e cyberpunk sessoes desfazer! altura! combate! oficina mapa! injecao tomo! sons! sincronia pastas mesa_sistemas";;
   4) L="andares! pdf! nivel construcao diario! item conta almanaque cyberpunk_pdf magias montaria loja oficina_apagar sistemas_separados";;
   *) echo "grupo desconhecido: $1"; exit 2;;

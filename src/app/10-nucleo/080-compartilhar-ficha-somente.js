@@ -425,6 +425,7 @@ const SIT = {
   colosso: { t: 1, ferido: 1 },
   terrivel: { t: 1 },
   temiveis: { t: 1 },
+  maodano: { t: 1 },
   planar: { t: 1 },
   presa: { t: 1 },
   smite: {},
@@ -553,6 +554,7 @@ function sitOpcoes(f, w, src, alvos, van) {
       o.cd = cd;
       o.dados = Math.ceil(lad / 2);
     }
+    if (d.medico) o.medico = 1;
     if (d.id === 'manobra') {
       const mk = (f.esc || {}).manobras || [];
       o.mn = MAN_SV.filter(x => mk.includes(x.k)).map(x => x.k);
@@ -719,6 +721,8 @@ function sitAplica(p, q) {
       sitMarca(src, o.id);
       if (o.id === 'smite' && f && f.sis !== '2014' && ecoK(src)) ecoSet(src, { bo: 1 });
     }
+    if (o.id === 'maodano' && o.medico && src && p.alvos.length)
+      condPede(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
     if (o.id === 'manobra' && z.mn) {
       const M = MAN_SV.find(x => x.k === z.mn),
         gr = p.alvos.filter(id => {
@@ -1015,6 +1019,23 @@ function DMGX(f, c) {
     if (s === 'exterminador') add({ id: 'presa', n: 'Presa do Exterminador', e: '1d6', q: '1×/turno contra a presa' });
     if (s === 'horizonte') add({ id: 'planar', n: 'Guerreiro Planar', e: (n >= 11 ? 2 : 1) + 'd8', q: '1×/turno · energia' });
   }
+  /* Mão do Dano do Guerreiro da Misericórdia (monge 3º; 2014 no Tasha): 1 ponto, dado de Artes Marciais + SAB necrótico.
+     No 6º, o Toque do Médico deixa o alvo envenenado (sitAplica) */
+  if (ehMonjeMisericordia(f)) {
+    const medico = nvCl(f, 'monge') >= 6;
+    add({
+      id: 'maodano',
+      n: 'Mão do Dano',
+      e: dadoArtesMarciais(f) + sg(c.m.sab),
+      gasta: pontoDoMonge(f),
+      medico,
+      w: W => W.corpo,
+      q:
+        '1×/turno, golpe desarmado · necrótico · gasta 1 ponto de ' +
+        (f.sis === '2014' ? 'ki' : 'Foco') +
+        (medico ? ' · Toque do Médico: alvo envenenado até o fim do seu próximo turno' : '')
+    });
+  }
   let r = res('sup');
   if (r && r.roll) add({ id: 'manobra', n: 'Manobra', e: r.roll, gasta: 'sup', q: 'gasta 1 dado de superioridade ao rolar o dano e desliga sozinha' });
   if (nvCl(f, 'guerreiro') && skDe(f, 'guerreiro') === 'psiquico' && (r = res('psi') || res('sub_guerreiro_tce14_psiquico_0')) && r.roll)
@@ -1221,13 +1242,23 @@ function recDe(f, r) {
   if (r.id === 'astucia') return { pact: 1 };
   return null;
 }
+/* magia que uma característica deixa conjurar de graça: nome da magia (sem acento) → recurso(s) que pagam; vale o primeiro que a ficha tiver */
 const RES_MAG = {
   'destruicao divina': 'destgr',
   'encontrar montaria': 'corcel',
   'marca do cacador': 'marca',
   'contatar outro plano': 'patrono',
-  'encontrar familiar': 'forma'
+  'encontrar familiar': 'forma',
+  'passo nebuloso': ['sb_passo', 'sb_nev', 'sb_luar'], // Passos Feéricos (arquifada), Andarilho Nebuloso (feérico), Passo do Luar (Lua)
+  'raio guiador': 'sb_raio',
+  'invocar dragao': 'sb_drag',
+  telecinesia: 'sb_tele',
+  'invocar fada': ['sb_ref', 'sb_fant'],
+  'invocar fera': 'sb_fant'
 };
+/* o recurso que paga a magia grátis nesta ficha (ou null) */
+const resDaMagiaGratis = (f, c, nome) =>
+  [].concat(RES_MAG[semAc(String(nome)).toLowerCase().trim()] || []).find(id => allRes(f, c).some(x => x.id === id)) || null;
 const resLivre = (f, c, id) => {
   const R_ = allRes(f, c).find(x => x.id === id);
   return R_ ? Math.max(0, R_.max - (+(f.res || {})[id] || 0)) : 0;

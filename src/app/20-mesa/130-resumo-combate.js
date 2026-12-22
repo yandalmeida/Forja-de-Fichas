@@ -412,7 +412,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
   }
   const c = calc(f);
   const rd = cura ? 0 : Math.min(v, redDe(f, c) + redPesada(f, c, tipo)),
-    R_ = cura ? { v, txt: '' } : danoCalc(defDe(MP.toks.get(t.id) || t), tipo, Math.max(0, v - rd)),
+    R_ = cura ? { v, txt: '' } : protecaoArcanaAbsorve(f, c, danoCalc(defDe(MP.toks.get(t.id) || t), tipo, Math.max(0, v - rd))),
     val = R_.v;
   R_.txt = esc(R_.txt);
   if (rd) R_.txt = (R_.txt ? R_.txt + ' · ' : '') + esc(redDe(f, c) ? redNome(f) : 'Armadura pesada') + ' −' + rd;

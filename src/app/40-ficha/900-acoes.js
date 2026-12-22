@@ -299,6 +299,11 @@ Object.assign(act, {
     let avisoMorte = '';
     upd(f => {
       let d = v;
+      if (f.protArc) {
+        const P = protecaoArcanaAbsorve(f, calc(f), { v: d, txt: '' });
+        if (P.txt) setTimeout(() => sesAvisoTxt('🛡 ' + P.txt + '.'), 0);
+        d = P.v;
+      }
       const t = Math.min(+f.pv.temp || 0, d);
       f.pv.temp = (+f.pv.temp || 0) - t;
       d -= t;
@@ -431,6 +436,7 @@ Object.assign(act, {
       }
       f.conc = '';
       f.inataOn = false;
+      f.protArc = false; // a Proteção Arcana do abjurador some no descanso longo e volta ao conjurar uma abjuração
     });
     if (SES && MP.toks) {
       const fid = (F() || {}).id;
@@ -2543,5 +2549,58 @@ Object.assign(act, {
         `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
         `<button class="btn pri" data-a="doapagar">Apagar</button></div>`
     );
+  },
+  /* Mão da Cura (Guerreiro da Misericórdia, 190-subclasses-mesa): 1 ponto, cura dado de Artes Marciais + SAB; no 6º tira uma condição */
+  maocura(b) {
+    const f = F();
+    if (!f) return;
+    const c = calc(f),
+      id = b.dataset.r,
+      { resta } = usosRestantes(f, c, id);
+    if (resta <= 0) return sesAvisoTxt('Sem pontos para a Mão da Cura.');
+    const tk = SES ? tokDaFicha() : null,
+      { alvo, erro } = tk ? alvoDaCura(tk) : {};
+    if (erro) return sesAvisoTxt(erro);
+    const rolagem = rollExpr(dadoArtesMarciais(f) + sg(c.m.sab)),
+      v = Math.max(0, rolagem.total);
+    gastaUsos(id, 1);
+    curaNoAlvo(f, c, alvo, v);
+    const tirou = alvo && nvCl(f, 'monge') >= 6 ? tiraCondicaoDoMedico(alvo) : '';
+    show({
+      label: '🤲 Mão da Cura' + (alvo && alvo !== tk ? ' · ' + mpInfo(alvo).nome : ''),
+      total: '+' + v,
+      det: esc(rolagem.det || '') + (tirou ? ' · Toque do Médico: tirou ' + esc(condNm(tirou)) : ''),
+      mudo: true
+    });
+  },
+  /* Luz Curativa e Guerreiro dos Deuses: escolher quantos dados gastar */
+  dadoscura(b) {
+    const f = F();
+    if (!f) return;
+    modal(reservaDeCuraHTML(f, calc(f), b.dataset.r));
+  },
+  dadoscurafaz(b) {
+    const f = F();
+    if (!f) return;
+    const c = calc(f),
+      id = b.dataset.r,
+      cfg = RESERVAS_DE_CURA[id],
+      { R_, resta } = usosRestantes(f, c, id),
+      q = Math.min(+b.dataset.v || 1, resta, cfg ? cfg.maxPorUso(f, c) : 0);
+    if (!cfg || !R_ || q <= 0) return;
+    const tk = SES ? tokDaFicha() : null,
+      { alvo, erro } = tk ? (cfg.outros ? alvoDaCura(tk) : { alvo: tk }) : {};
+    if (erro) return sesAvisoTxt(erro);
+    const rolagem = rollExpr(q + 'd' + cfg.lado),
+      v = Math.max(0, rolagem.total);
+    closeModal();
+    gastaUsos(id, q);
+    curaNoAlvo(f, c, alvo, v);
+    show({
+      label: '✨ ' + R_.n.replace(/ \(d\d+\)$/, '') + (alvo && alvo !== tk ? ' · ' + mpInfo(alvo).nome : ''),
+      total: '+' + v,
+      det: esc(rolagem.det || q + 'd' + cfg.lado) + ' · restam ' + (resta - q),
+      mudo: true
+    });
   }
 });

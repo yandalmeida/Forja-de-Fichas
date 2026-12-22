@@ -1200,7 +1200,7 @@ function castMenu(i, pronto) {
   {
     const rk =
         f.sis !== '2014' &&
-        (RES_MAG[semAc(String(sp.nome)).toLowerCase().trim()] ||
+        (resDaMagiaGratis(f, c, sp.nome) ||
           ((sp.cls || defCls(f, c)) === 'clerigo' && +sp.nv >= 1 && +sp.nv <= 5 && allRes(f, c).some(x => x.id === 'interv') ? 'interv' : null)),
       q = rk ? resLivre(f, c, rk) : 0;
     if (rk && allRes(f, c).some(x => x.id === rk))
@@ -1248,6 +1248,7 @@ function doCast(i, modo, lv) {
   if (modo === 'slot') f.slots[lv] = (+f.slots[lv] || 0) + 1;
   if (modo === 'pact') f.pactUsed = (+f.pactUsed || 0) + 1;
   if (modo === 'pontos' && !swGastaPontos(f, c, sp, lv)) return; /* SW5e */
+  if (modo === 'slot' || modo === 'pact') protecaoArcanaAoConjurar(f, c, spDef(f, sp.nome), lv); /* Abjurador (190-subclasses-mesa) */
   const cgX = modo === 'carga' && sp.def && sp.def.carga ? (f.itens || []).find(x => x.n === sp.def.carga) : null;
   if (modo === 'carga') {
     if (!cgX || !(+cgX.cg > 0)) {

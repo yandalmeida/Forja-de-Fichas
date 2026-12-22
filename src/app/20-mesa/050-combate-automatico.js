@@ -26,6 +26,8 @@ function regraDe(t) {
   const L = sesMembros.map(m => mpFicha(m.user_id).f).filter(Boolean);
   return L.length && L.every(x => x.sis === '2014') ? '2014' : '2024';
 }
+/* ataques bônus de característica que gastam um uso do recurso (o botão da ação bônus confere e gasta) */
+const RES_DO_ATAQUE_BONUS = { 'Sacerdote da Guerra': ['sacerdote'] };
 const tokDaFicha = () => {
   if (!SES || !MP.toks) return null;
   const f = F(),
@@ -118,7 +120,7 @@ function atkInfo(f) {
       !bo.some(b => b.n === a) &&
       !/^Artes Marciais$/i.test(a)
     )
-      bo.push({ n: a, q: 1 });
+      bo.push({ n: a, q: 1, ...(RES_DO_ATAQUE_BONUS[a] ? { res: RES_DO_ATAQUE_BONUS[a] } : {}) });
   });
   n += mais;
   const b = w => baseArma(w) || '',
