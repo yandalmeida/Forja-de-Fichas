@@ -5,7 +5,7 @@ Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só
 - **Repaginada da ficha** (2026.12.23-a/-b): barra lateral, cartões que recolhem, dicas, características em resumo, filtros de magias.
 Ideias seguintes, se o dono pedir: Inventário e Personagem no mesmo estilo; a mesma barra no painel rápido da mesa.
 
-**Loja e itens (2026.12.24-t):**
+**Loja e itens (2026.12.24-u):**
 - Faltavam itens do SRD: a loja tinha 57 itens de equipamento comum. `src/catalogos/equipamento.js` (`window.EQUIP_SRD`, gerado por
   `python3 ferramentas/equipamento/gera.py` a partir de 5e-bits/5e-database 2024 + o que só existe no de 2014; textos próprios em
   `ferramentas/equipamento/pt_*.json`) acrescenta 138 itens a `TALENTOS.I` sem trocar os existentes: equipamento de aventura, ferramentas de
