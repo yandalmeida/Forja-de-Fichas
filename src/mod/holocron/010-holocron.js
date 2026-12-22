@@ -10,6 +10,7 @@ const SECOES = [
   ['antecedentes', 'Antecedentes', '📜', 'De onde o personagem vem'],
   ['talentos', 'Talentos', '★', 'Talentos do livro básico'],
   ['poderes', 'Poderes', '✦', 'Poderes da Força e de Tecnologia'],
+  ['combate', 'Combate', '🗡', 'Manobras, formas de sabre, estilos e maestrias'],
   ['equipamento', 'Equipamento', '🔧', 'Armas, armaduras, escudos e itens']
 ];
 const NOME_PERICIA = k => (SK.find(x => x[0] === k) || [k, k])[1]; // no SW5e, SK já tem os nomes do SW5e (periciasDoModo)
@@ -17,6 +18,18 @@ const NOME_ATRIBUTO = a => AB[a] || String(a).toUpperCase();
 const PROGRESSAO = { full: 'conjurador completo', '3/4': 'três quartos de conjurador', half: 'meio conjurador', arch: 'pelo arquétipo', none: '' };
 const GRUPO_ARMA = { blaster: 'Blaster', vibro: 'Vibroarma', sabre: 'Arma de luz' };
 const TIPO_ARMADURA = { l: 'leve', m: 'média', p: 'pesada', e: 'escudo' };
+const OPCOES_DE_COMBATE = [
+  ['manobras', 'm_', 'Manobra'],
+  ['formas', 'f_', 'Forma de sabre de luz'],
+  ['estilos', 'e_', 'Estilo de luta'],
+  ['maestrias', 'x_', 'Maestria de combate']
+];
+const QUEM_USA = {
+  Manobra: 'Guerreiro (do 2º nível), Erudito e Especialista Tático. Cada uma gasta um dado de superioridade.',
+  'Forma de sabre de luz': 'Guardião dos arquétipos de forma (3º nível) e o talento Iniciado nas Formas.',
+  'Estilo de luta': 'Guerreiro (1º nível), Guardião e Batedor (2º nível) e o talento Estilista de Combate.',
+  'Maestria de combate': 'O talento Mestre de Combate.'
+};
 const busca = { q: '', circulo: '', escola: '' };
 const normal = t =>
   semAc(String(t || ''))
@@ -41,6 +54,13 @@ function verbetes() {
   }
   for (const [id, p] of Object.entries(S.PODERES)) {
     L.push({ sec: 'poderes', id, n: p.n, sub: (p.nv ? p.nv + 'º círculo' : 'À vontade') + ' · ' + p.esc, texto: p.res, poder: p, corpo: () => poderHTML(p) });
+  }
+  /* opções de combate: chave com prefixo do grupo (m_ manobra, f_ forma, e_ estilo, x_ maestria) */
+  for (const [grupo, prefixo, nome] of OPCOES_DE_COMBATE) {
+    for (const [id, o] of Object.entries((S.OPCOES || {})[grupo] || {})) {
+      const sub = [nome + (o.tipo ? ' ' + o.tipo : ''), o.ativ].filter(Boolean).join(' · ');
+      L.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, texto: o.r, corpo: () => opcaoHTML(o, nome) });
+    }
   }
   const E = S.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
   for (const [id, a] of Object.entries(E.ARMAS)) {
@@ -131,6 +151,10 @@ function antecedenteHTML(b) {
 }
 function talentoHTML(t) {
   return fatos([['Pré-requisito', esc(t.req)], ['Atributo', (t.a || []).length ? '+1 em ' + t.a.map(NOME_ATRIBUTO).join(' ou ') : '']]) + `<p>${esc(t.r)}</p>`;
+}
+function opcaoHTML(o, nome) {
+  const tipo = o.tipo ? nome + ' ' + o.tipo : nome;
+  return fatos([['Tipo', esc(tipo)], ['Ativação', esc(o.ativ || '')], ['Pré-requisito', esc(o.req || '')], ['Quem usa', esc(QUEM_USA[nome] || '')]]) + `<p>${esc(o.r)}</p>`;
 }
 function poderHTML(p) {
   return (

@@ -12712,5 +12712,914 @@
     "kg": 0.9
    }
   }
+ },
+ "opcoes": {
+  "manobras": {
+   "administer_aid_greater": {
+    "nome": "Administer Aid (Greater)",
+    "ativ": "reação",
+    "tipo": "mental",
+    "req": "Administer Aid (Improved) maneuver"
+   },
+   "administer_aid_improved": {
+    "nome": "Administer Aid (Improved)",
+    "ativ": "ação bônus",
+    "tipo": "mental",
+    "req": "Administer Aid maneuver"
+   },
+   "administer_aid": {
+    "nome": "Administer Aid",
+    "ativ": "ação",
+    "tipo": "mental",
+    "req": "Proficiency in Medicine"
+   },
+   "adrenaline_hit": {
+    "nome": "Adrenaline Hit",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Proficiency in Medicine"
+   },
+   "assist": {
+    "nome": "Assist",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Medicine"
+   },
+   "automatic_startup_sequence": {
+    "nome": "Automatic Startup Sequence",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast tech powers"
+   },
+   "body_over_bother": {
+    "nome": "Body Over Bother",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "call_the_guards": {
+    "nome": "Call the Guards",
+    "ativ": "reação",
+    "tipo": "mental",
+    "req": "Proficiency in Persuasion"
+   },
+   "call_to_arms_improved": {
+    "nome": "Call to Arms (Improved)",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Call to Arms (Improved) maneuver"
+   },
+   "call_to_arms": {
+    "nome": "Call to Arms",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Proficiency in Persuasion"
+   },
+   "calling_card": {
+    "nome": "Calling Card",
+    "ativ": "ação bônus",
+    "tipo": "física"
+   },
+   "charge": {
+    "nome": "Charge",
+    "ativ": "ação bônus",
+    "tipo": "mental",
+    "req": "Proficiency in Persuasion"
+   },
+   "charging_attack": {
+    "nome": "Charging Attack",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "charming_presence": {
+    "nome": "Charming Presence",
+    "ativ": "ação",
+    "tipo": "mental",
+    "req": "Proficiency in Persuasion"
+   },
+   "commander_s_strike_greater": {
+    "nome": "Commander's Strike (Greater)",
+    "ativ": "ação bônus",
+    "tipo": "física",
+    "req": "Commander's Strike (Improved) maneuver"
+   },
+   "commander_s_strike_improved": {
+    "nome": "Commander's Strike (Improved)",
+    "ativ": "",
+    "tipo": "física",
+    "req": "Commander's Strike maneuver"
+   },
+   "commander_s_strike": {
+    "nome": "Commander's Strike",
+    "ativ": "ação bônus",
+    "tipo": "física"
+   },
+   "conceal": {
+    "nome": "Conceal",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Stealth"
+   },
+   "crippling_blow": {
+    "nome": "Crippling Blow",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "deceive": {
+    "nome": "Deceive",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Deception"
+   },
+   "disarming_blow": {
+    "nome": "Disarming Blow",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "distracting_blow": {
+    "nome": "Distracting Blow",
+    "ativ": "",
+    "tipo": "mental"
+   },
+   "effective_flanking_greater": {
+    "nome": "Effective Flanking (Greater)",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Effective Flanking (Improved) maneuver"
+   },
+   "effective_flanking_improved": {
+    "nome": "Effective Flanking (Improved)",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Effective Flanking maneuver"
+   },
+   "effective_flanking": {
+    "nome": "Effective Flanking",
+    "ativ": "ação bônus",
+    "tipo": "mental"
+   },
+   "empathize": {
+    "nome": "Empathize",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Insight"
+   },
+   "encouraging_pace": {
+    "nome": "Encouraging Pace",
+    "ativ": "ação bônus",
+    "tipo": "mental"
+   },
+   "encouraging_speech": {
+    "nome": "Encouraging Speech",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Proficiency in Persuasion"
+   },
+   "enhancement_injection": {
+    "nome": "Enhancement Injection",
+    "ativ": "ação",
+    "tipo": "mental",
+    "req": "Proficiency in Medicine"
+   },
+   "evasive_footwork": {
+    "nome": "Evasive Footwork",
+    "ativ": "",
+    "tipo": "geral"
+   },
+   "exploit_weakness": {
+    "nome": "Exploit Weakness",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "fast_access_programs": {
+    "nome": "Fast Access Programs",
+    "ativ": "ação bônus",
+    "tipo": "mental",
+    "req": "The ability to cast tech powers"
+   },
+   "feinting_attack": {
+    "nome": "Feinting Attack",
+    "ativ": "ação bônus",
+    "tipo": "geral"
+   },
+   "firewall": {
+    "nome": "Firewall",
+    "ativ": "reação",
+    "tipo": "mental",
+    "req": "The ability to cast tech powers"
+   },
+   "flex": {
+    "nome": "Flex",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Athletics"
+   },
+   "flourish": {
+    "nome": "Flourish",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Sleight of Hand"
+   },
+   "force_resonance": {
+    "nome": "Force Resonance",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast force powers"
+   },
+   "fortune_and_glory": {
+    "nome": "Fortune and Glory",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast force powers"
+   },
+   "goading_attack": {
+    "nome": "Goading Attack",
+    "ativ": "",
+    "tipo": "mental"
+   },
+   "hacked_communications": {
+    "nome": "Hacked Communications",
+    "ativ": "ação",
+    "tipo": "mental",
+    "req": "Proficiency in Technology"
+   },
+   "handle_animal": {
+    "nome": "Handle Animal",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Animal Handling"
+   },
+   "heads_up": {
+    "nome": "Heads Up",
+    "ativ": "reação",
+    "tipo": "mental"
+   },
+   "incite": {
+    "nome": "Incite",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Proficiency in Persuasion"
+   },
+   "inner_strength": {
+    "nome": "Inner Strength",
+    "ativ": "ação",
+    "tipo": "geral"
+   },
+   "intimidating_presence": {
+    "nome": "Intimidating Presence",
+    "ativ": "ação",
+    "tipo": "mental",
+    "req": "Proficiency in Intimidation"
+   },
+   "investigate": {
+    "nome": "Investigate",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Investigation"
+   },
+   "lunging_attack": {
+    "nome": "Lunging Attack",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "maneuvering_attack": {
+    "nome": "Maneuvering Attack",
+    "ativ": "",
+    "tipo": "geral"
+   },
+   "menacing_attack": {
+    "nome": "Menacing Attack",
+    "ativ": "",
+    "tipo": "mental"
+   },
+   "mind_over_matter": {
+    "nome": "Mind Over Matter",
+    "ativ": "",
+    "tipo": "mental"
+   },
+   "naturalize": {
+    "nome": "Naturalize",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Nature"
+   },
+   "neuroblock": {
+    "nome": "Neuroblock",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Proficiency in Medicine"
+   },
+   "no_escape": {
+    "nome": "No Escape",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "one_step_ahead": {
+    "nome": "One Step Ahead",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "one_with_shadows": {
+    "nome": "One With Shadows",
+    "ativ": "ação",
+    "tipo": "geral",
+    "req": "Proficiency in Stealth"
+   },
+   "one_with_the_force": {
+    "nome": "One with the Force",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast force powers"
+   },
+   "overcapacity_powers": {
+    "nome": "Overcapacity Powers",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast tech powers"
+   },
+   "overwhelming_wit": {
+    "nome": "Overwhelming Wit",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast force powers"
+   },
+   "parry_improved": {
+    "nome": "Parry (Improved)",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Parry maneuver"
+   },
+   "parry": {
+    "nome": "Parry",
+    "ativ": "reação",
+    "tipo": "física"
+   },
+   "penetrating_shot": {
+    "nome": "Penetrating Shot",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "perceive": {
+    "nome": "Perceive",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Perception"
+   },
+   "perform": {
+    "nome": "Perform",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Performance"
+   },
+   "persuade": {
+    "nome": "Persuade",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Persuasion"
+   },
+   "pilot": {
+    "nome": "Pilot",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Piloting"
+   },
+   "precise_movements": {
+    "nome": "Precise Movements",
+    "ativ": "",
+    "tipo": "geral"
+   },
+   "precision_attack": {
+    "nome": "Precision Attack",
+    "ativ": "",
+    "tipo": "geral"
+   },
+   "program": {
+    "nome": "Program",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Technology"
+   },
+   "pure_sabacc": {
+    "nome": "Pure Sabacc",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "pushing_attack": {
+    "nome": "Pushing Attack",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "rally": {
+    "nome": "Rally",
+    "ativ": "ação bônus",
+    "tipo": "mental"
+   },
+   "rampage": {
+    "nome": "Rampage",
+    "ativ": "ação bônus",
+    "tipo": "física"
+   },
+   "rattle": {
+    "nome": "Rattle",
+    "ativ": "ação bônus",
+    "tipo": "física",
+    "req": "Proficiency in Intimidation"
+   },
+   "reassure": {
+    "nome": "Reassure",
+    "ativ": "ação",
+    "tipo": "mental",
+    "req": "Proficiency in Medicine"
+   },
+   "remove_toxins": {
+    "nome": "Remove Toxins",
+    "ativ": "ação",
+    "tipo": "mental",
+    "req": "Proficiency in Medicine"
+   },
+   "return_fire": {
+    "nome": "Return Fire",
+    "ativ": "reação",
+    "tipo": "física"
+   },
+   "riposte_improved": {
+    "nome": "Riposte (Improved)",
+    "ativ": "",
+    "tipo": "física",
+    "req": "Riposte maneuver"
+   },
+   "riposte": {
+    "nome": "Riposte",
+    "ativ": "reação",
+    "tipo": "física"
+   },
+   "runtime_extension": {
+    "nome": "Runtime Extension",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast tech powers"
+   },
+   "self_preservation": {
+    "nome": "Self-Preservation",
+    "ativ": "reação",
+    "tipo": "geral"
+   },
+   "short_round": {
+    "nome": "Short Round",
+    "ativ": "ação bônus",
+    "tipo": "mental",
+    "req": "The ability to cast force powers"
+   },
+   "steady_the_nerves": {
+    "nome": "Steady the Nerves",
+    "ativ": "ação",
+    "tipo": "geral",
+    "req": "Proficiency in Persuasion"
+   },
+   "strikeforce": {
+    "nome": "Strikeforce",
+    "ativ": "",
+    "tipo": "física",
+    "req": "The ability to cast force powers"
+   },
+   "study": {
+    "nome": "Study",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Lore"
+   },
+   "subtle_execution": {
+    "nome": "Subtle Execution",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "The ability to cast tech powers"
+   },
+   "survive": {
+    "nome": "Survive",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Survival"
+   },
+   "sweeping_attack_improved": {
+    "nome": "Sweeping Attack (Improved)",
+    "ativ": "",
+    "tipo": "física",
+    "req": "Sweeping Attack maneuver"
+   },
+   "sweeping_attack": {
+    "nome": "Sweeping Attack",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "targeted_strike": {
+    "nome": "Targeted Strike",
+    "ativ": "reação",
+    "tipo": "mental"
+   },
+   "tenacity": {
+    "nome": "Tenacity",
+    "ativ": "ação bônus",
+    "tipo": "física",
+    "req": "Proficiency in Stealth"
+   },
+   "threaten": {
+    "nome": "Threaten",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Intimidation"
+   },
+   "trip_attack": {
+    "nome": "Trip Attack",
+    "ativ": "",
+    "tipo": "física"
+   },
+   "tumble": {
+    "nome": "Tumble",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Proficiency in Acrobatics"
+   },
+   "tyrannical_strike": {
+    "nome": "Tyrannical Strike",
+    "ativ": "",
+    "tipo": "mental",
+    "req": "Proficiency with Intimidation"
+   },
+   "unrelenting_grasp": {
+    "nome": "Unrelenting Grasp",
+    "ativ": "",
+    "tipo": "física",
+    "req": "Proficiency in Athletics"
+   },
+   "vanity": {
+    "nome": "Vanity",
+    "ativ": "",
+    "tipo": "geral"
+   },
+   "weak_point_strike": {
+    "nome": "Weak Point Strike",
+    "ativ": "",
+    "tipo": "física",
+    "req": "Proficiency in Medicine"
+   },
+   "world_on_fire": {
+    "nome": "World on Fire",
+    "ativ": "ação bônus",
+    "tipo": "física"
+   },
+   "wrestle_and_drag": {
+    "nome": "Wrestle and Drag",
+    "ativ": "",
+    "tipo": "física",
+    "req": "Proficiency in Athletics"
+   },
+   "you_call_this_archaeology": {
+    "nome": "You Call This Archaeology?",
+    "ativ": "reação",
+    "tipo": "mental",
+    "req": "The ability to cast force powers"
+   }
+  },
+  "formas": {
+   "aqinos_form": {
+    "nome": "Aqinos Form",
+    "ativ": "ação bônus"
+   },
+   "ataru_form": {
+    "nome": "Ataru Form",
+    "ativ": "ação bônus"
+   },
+   "bakuuni_hand_form": {
+    "nome": "Bakuuni Hand Form",
+    "ativ": "reação"
+   },
+   "djem_so_form": {
+    "nome": "Djem So Form",
+    "ativ": ""
+   },
+   "drallig_form": {
+    "nome": "Drallig Form",
+    "ativ": "reação"
+   },
+   "ishu_form": {
+    "nome": "Ishu Form",
+    "ativ": ""
+   },
+   "jar_kai_form": {
+    "nome": "Jar'Kai Form",
+    "ativ": "ação bônus"
+   },
+   "juyo_form": {
+    "nome": "Juyo Form",
+    "ativ": ""
+   },
+   "makashi_form": {
+    "nome": "Makashi Form",
+    "ativ": "reação"
+   },
+   "niman_form": {
+    "nome": "Niman Form",
+    "ativ": "ação bônus"
+   },
+   "shien_form": {
+    "nome": "Shien Form",
+    "ativ": ""
+   },
+   "shii_cho_form": {
+    "nome": "Shii-Cho Form",
+    "ativ": "ação bônus"
+   },
+   "sokan_form": {
+    "nome": "Sokan Form",
+    "ativ": "reação"
+   },
+   "soresu_form": {
+    "nome": "Soresu Form",
+    "ativ": ""
+   },
+   "trakata_form": {
+    "nome": "Trakata Form",
+    "ativ": "ação bônus"
+   },
+   "trispzest_form": {
+    "nome": "Trispzest Form",
+    "ativ": ""
+   },
+   "twilight_form": {
+    "nome": "Twilight Form",
+    "ativ": "ação bônus"
+   },
+   "vaapad_form": {
+    "nome": "Vaapad Form",
+    "ativ": ""
+   },
+   "vonil_form": {
+    "nome": "Vonil Form",
+    "ativ": ""
+   },
+   "ysannanite_form": {
+    "nome": "Ysannanite Form",
+    "ativ": "ação bônus"
+   }
+  },
+  "estilos": {
+   "area_style": {
+    "nome": "Area Style",
+    "ativ": "ação bônus"
+   },
+   "assisting_style": {
+    "nome": "Assisting Style",
+    "ativ": "reação"
+   },
+   "berserk_style": {
+    "nome": "Berserk Style",
+    "ativ": ""
+   },
+   "blindfighting_style": {
+    "nome": "Blindfighting Style",
+    "ativ": "ação bônus"
+   },
+   "brawler_style": {
+    "nome": "Brawler Style",
+    "ativ": "ação bônus"
+   },
+   "counterstrike_style": {
+    "nome": "Counterstrike Style",
+    "ativ": "ação bônus"
+   },
+   "covert_style": {
+    "nome": "Covert Style",
+    "ativ": "reação"
+   },
+   "defense_style": {
+    "nome": "Defense Style",
+    "ativ": "ação bônus"
+   },
+   "disruption_style": {
+    "nome": "Disruption Style",
+    "ativ": "ação bônus"
+   },
+   "dual_wield_style": {
+    "nome": "Dual Wield Style",
+    "ativ": ""
+   },
+   "duelist_style": {
+    "nome": "Duelist Style",
+    "ativ": "ação bônus"
+   },
+   "equilibrium_style": {
+    "nome": "Equilibrium Style",
+    "ativ": "ação bônus"
+   },
+   "explosives_style": {
+    "nome": "Explosives Style",
+    "ativ": "reação"
+   },
+   "formation_style": {
+    "nome": "Formation Style",
+    "ativ": "reação"
+   },
+   "formfighting_style": {
+    "nome": "Formfighting Style",
+    "ativ": ""
+   },
+   "great_weapon_style": {
+    "nome": "Great Weapon Style",
+    "ativ": ""
+   },
+   "guerrilla_style": {
+    "nome": "Guerrilla Style",
+    "ativ": "reação"
+   },
+   "gunning_style": {
+    "nome": "Gunning Style",
+    "ativ": ""
+   },
+   "mounted_style": {
+    "nome": "Mounted Style",
+    "ativ": ""
+   },
+   "onslaught_style": {
+    "nome": "Onslaught Style",
+    "ativ": "reação"
+   },
+   "poisoner_style": {
+    "nome": "Poisoner Style",
+    "ativ": "reação"
+   },
+   "secured_style": {
+    "nome": "Secured Style",
+    "ativ": ""
+   },
+   "sentinel_style": {
+    "nome": "Sentinel Style",
+    "ativ": ""
+   },
+   "sharpshooter_style": {
+    "nome": "Sharpshooter Style",
+    "ativ": "ação bônus"
+   },
+   "shield_style": {
+    "nome": "Shield Style",
+    "ativ": "ação bônus"
+   },
+   "snapshot_style": {
+    "nome": "Snapshot Style",
+    "ativ": ""
+   },
+   "split_style": {
+    "nome": "Split Style",
+    "ativ": ""
+   },
+   "spotting_style": {
+    "nome": "Spotting Style",
+    "ativ": "reação"
+   },
+   "superiority_style": {
+    "nome": "Superiority Style",
+    "ativ": "especial"
+   },
+   "throwing_style": {
+    "nome": "Throwing Style",
+    "ativ": "ação bônus"
+   },
+   "twin_blade_style": {
+    "nome": "Twin-Blade Style",
+    "ativ": ""
+   },
+   "versatile_style": {
+    "nome": "Versatile Style",
+    "ativ": "ação bônus"
+   }
+  },
+  "maestrias": {
+   "area_mastery": {
+    "nome": "Area Mastery",
+    "ativ": ""
+   },
+   "assisting_mastery": {
+    "nome": "Assisting Mastery",
+    "ativ": ""
+   },
+   "berserk_mastery": {
+    "nome": "Berserk Mastery",
+    "ativ": "reação"
+   },
+   "blindfighting_mastery": {
+    "nome": "Blindfighting Mastery",
+    "ativ": ""
+   },
+   "brawler_mastery": {
+    "nome": "Brawler Mastery",
+    "ativ": ""
+   },
+   "counterstrike_mastery": {
+    "nome": "Counterstrike Mastery",
+    "ativ": ""
+   },
+   "covert_mastery": {
+    "nome": "Covert Mastery",
+    "ativ": ""
+   },
+   "defense_mastery": {
+    "nome": "Defense Mastery",
+    "ativ": "reação"
+   },
+   "disruption_mastery": {
+    "nome": "Disruption Mastery",
+    "ativ": ""
+   },
+   "dual_wield_mastery": {
+    "nome": "Dual Wield Mastery",
+    "ativ": "ação bônus"
+   },
+   "duelist_mastery": {
+    "nome": "Duelist Mastery",
+    "ativ": "reação"
+   },
+   "equilibrium_mastery": {
+    "nome": "Equilibrium Mastery",
+    "ativ": "reação"
+   },
+   "explosives_mastery": {
+    "nome": "Explosives Mastery",
+    "ativ": ""
+   },
+   "formation_mastery": {
+    "nome": "Formation Mastery",
+    "ativ": "reação"
+   },
+   "formfighting_mastery": {
+    "nome": "Formfighting Mastery",
+    "ativ": "ação bônus"
+   },
+   "great_weapon_mastery": {
+    "nome": "Great Weapon Mastery",
+    "ativ": "ação bônus"
+   },
+   "guerrilla_mastery": {
+    "nome": "Guerrilla Mastery",
+    "ativ": "reação"
+   },
+   "gunning_mastery": {
+    "nome": "Gunning Mastery",
+    "ativ": ""
+   },
+   "mounted_mastery": {
+    "nome": "Mounted Mastery",
+    "ativ": "reação"
+   },
+   "onslaught_mastery": {
+    "nome": "Onslaught Mastery",
+    "ativ": ""
+   },
+   "poisoner_mastery": {
+    "nome": "Poisoner Mastery",
+    "ativ": ""
+   },
+   "secured_mastery": {
+    "nome": "Secured Mastery",
+    "ativ": "reação"
+   },
+   "sentinel_mastery": {
+    "nome": "Sentinel Mastery",
+    "ativ": "ação bônus"
+   },
+   "sharpshooter_mastery": {
+    "nome": "Sharpshooter Mastery",
+    "ativ": ""
+   },
+   "shield_mastery": {
+    "nome": "Shield Mastery",
+    "ativ": "reação"
+   },
+   "snapshot_mastery": {
+    "nome": "Snapshot Mastery",
+    "ativ": "ação bônus"
+   },
+   "split_mastery": {
+    "nome": "Split Mastery",
+    "ativ": "ação bônus"
+   },
+   "spotting_mastery": {
+    "nome": "Spotting Mastery",
+    "ativ": ""
+   },
+   "superiority_mastery": {
+    "nome": "Superiority Mastery",
+    "ativ": "ação bônus"
+   },
+   "throwing_mastery": {
+    "nome": "Throwing Mastery",
+    "ativ": ""
+   },
+   "twin_blade_mastery": {
+    "nome": "Twin-Blade Mastery",
+    "ativ": ""
+   },
+   "versatile_mastery": {
+    "nome": "Versatile Mastery",
+    "ativ": ""
+   }
+  }
  }
 }

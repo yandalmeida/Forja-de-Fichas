@@ -84,9 +84,17 @@ poderes de Força/Tecnologia pagos com pontos.
 - **Holocron ✅ (2026.12.24-h):** o Tomo do modo SW5e, módulo `src/mod/holocron/` (renderTomo em 70-tomo carrega no SW5e). Seções
   classes (com arquétipos e regras de armas em texto, `armaRegraTexto`), espécies, antecedentes, talentos, poderes (filtros por tipo e
   círculo) e equipamento (ids `a_`/`d_`/`i_` para arma/armadura/item). Endereços `#tomo/<seção>/<chave>`; busca por nome e texto.
-  Estilo `.hc-*` em `35-sw5e.css`. Testes em `sw5e.py`. Falta: links entre verbetes nos textos, manobras e formas de sabre (ainda não
-  extraídas), inimigos.
-- **Depois:** E4 mesa (inimigos como tokens, combate com poderes), manobras e formas de sabre (dados + Holocron), conteúdo expandido.
+  Estilo `.hc-*` em `35-sw5e.css`. Testes em `sw5e.py`. Falta: links entre verbetes nos textos, inimigos.
+- **Opções de combate ✅ (2026.12.24-j):** 100 manobras, 20 formas de sabre, 32 estilos e 32 maestrias de luta do livro básico
+  (`extrai.py` → `base.json` `opcoes`; textos em `pt/manobras1|2.json`, `pt/formas_estilos.json`, `pt/maestrias.json`; catálogo
+  `SW5E.OPCOES`). `10-nucleo/026-sw5e-opcoes.js` registra grupos `sw:true` nas Escolhas de classe (`ESC.G`): estilo (guerreiro 1º,
+  +1 no Especialista de Assalto 10º; guardião e batedor 2º), manobras (`swManobrasConhecidas`: guerreiro pela metade a partir do 2º,
+  erudito e especialista tático inteiros, tabelas `SW_SUPERIORIDADE` do actor.mjs), forma (guardião de arquétipo `_form`, 3º) e os
+  talentos Estilista de Combate, Iniciado nas Formas e Mestre de Combate (`max` por quantas vezes o talento foi pego). Recurso
+  "Dados de Superioridade (dX)" em `swRecursosDeCombate` (entra em allRes). `ESC.qtdDe` aceita `qtd` função; `escGrupos` aceita `max`
+  função. O Tomo do D&D pula `g.sw`. Holocron ganhou a seção Combate (ids `m_`/`f_`/`e_`/`x_`).
+  Falta: filtro por tipo na lista de manobras, efeitos automáticos (só texto), Iniciado nas Formas com mais de uma forma.
+- **Depois:** E4 mesa (inimigos como tokens, combate com poderes), links entre verbetes do Holocron, conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

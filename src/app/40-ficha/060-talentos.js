@@ -13,6 +13,7 @@ const allRes = (f, c) => resEdita(f, c, allRes0(f, c));
 const allRes0 = (f, c) =>
   R.recursos(f, c).concat(
     escRes(f, c),
+    swRecursosDeCombate(f), // dados de superioridade do SW5e (10-nucleo/026-sw5e-opcoes.js)
     (f.tfs || []).filter(x => +x.usos > 0).map(x => ({ id: 'tf_' + x.id, n: x.n + ' (transformação)', max: +x.usos, rest: x.rest || 'longo' })),
     (f.tl || [])
       .map(t => {

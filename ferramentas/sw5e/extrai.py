@@ -242,6 +242,22 @@ for pasta in ['adventuringgear','kits','ammo']:
         base['equipamento']['itens'][k]={'nome':d['name'],'grupo':{'adventuringgear':'equipamento','kits':'kit','ammo':'munição'}[pasta],'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
         textos['equipamento'][k]={'nome':d['name'],'tipo':'item','texto':limpa(s_.get('description'))[:700]}
 
+# ---------- opções de combate: manobras, formas de sabre, estilos e maestrias de luta ----------
+ATIV={'action':'ação','bonus':'ação bônus','reaction':'reação','none':'','special':'especial','free':'livre'}
+TIPO_MAN={'physical':'física','mental':'mental','general':'geral'}
+base['opcoes']={};textos['opcoes']={}
+for pasta,grupo in (('maneuvers','manobras'),('lightsaberforms','formas'),('fightingstyles','estilos'),('fightingmasteries','maestrias')):
+    base['opcoes'][grupo]={};textos['opcoes'][grupo]={}
+    for arq in sorted(glob.glob(os.path.join(SRC,pasta,'*.json'))):
+        d=le(arq);s_=d['system']
+        if fonte(s_) not in LIVROS:continue
+        k=chave(d['name']);at=(s_.get('activation') or {}).get('type') or 'none'
+        b={'nome':d['name'],'ativ':ATIV.get(at,at)}
+        if grupo=='manobras':b['tipo']=TIPO_MAN.get(s_.get('maneuverType'),'geral')
+        if s_.get('requirements'):b['req']=s_['requirements']
+        base['opcoes'][grupo][k]=b
+        textos['opcoes'][grupo][k]={**b,'texto':limpa(s_.get('description'))}
+
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 n=lambda c:len(base[c])

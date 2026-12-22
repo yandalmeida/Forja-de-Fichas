@@ -1,0 +1,256 @@
+{
+ "opcoes": {
+  "manobras": {
+   "administer_aid_greater": {
+    "nome": "Prestar Socorro (Maior)",
+    "req": "manobra Prestar Socorro (Aprimorado)",
+    "r": "Você pode usar Prestar Socorro no seu turno como ação, ação bônus ou reação."
+   },
+   "administer_aid_improved": {
+    "nome": "Prestar Socorro (Aprimorado)",
+    "req": "manobra Prestar Socorro",
+    "r": "Você pode usar Prestar Socorro como ação ou como ação bônus."
+   },
+   "administer_aid": {
+    "nome": "Prestar Socorro",
+    "req": "Proficiência em Medicina",
+    "r": "Com uma ação, você cuida de uma criatura ao seu alcance de toque. Ela recupera PV iguais ao valor do dado de superioridade + o modificador do atributo de manobra."
+   },
+   "adrenaline_hit": {
+    "nome": "Dose de Adrenalina",
+    "req": "Proficiência em Medicina",
+    "r": "Com uma ação, você aplica um remédio regenerativo numa criatura ao seu alcance de toque, que recupera PV iguais ao valor do dado de superioridade. Até o começo do seu próximo turno, todo dano que ela sofrer é reduzido pelo modificador do atributo de manobra."
+   },
+   "assist": {
+    "nome": "Auxiliar",
+    "req": "Proficiência em Medicina",
+    "r": "Ao fazer um teste de Medicina, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "automatic_startup_sequence": {
+    "nome": "Sequência de Inicialização Automática",
+    "req": "Saber conjurar poderes de tecnologia",
+    "r": "Quando uma criatura faz uma salvaguarda contra um poder de tecnologia seu, role o dado de superioridade e subtraia o valor do total dela."
+   },
+   "body_over_bother": {
+    "nome": "Corpo Acima do Incômodo",
+    "req": "",
+    "r": "Quando precisar fazer uma salvaguarda de FOR, DES ou CON, você pode usar o modificador do atributo de manobra no lugar do atributo pedido."
+   },
+   "call_the_guards": {
+    "nome": "Chamar a Guarda",
+    "req": "Proficiência em Persuasão",
+    "r": "Reação quando uma criatura faz uma jogada de ataque contra você: um aliado disposto a até 1,5 m dela usa a reação dele para se pôr na frente, e o ataque passa a mirar o aliado. Se o ataque errar, o aliado faz na hora um ataque com arma contra a criatura, somando o dado de superioridade à jogada de ataque."
+   },
+   "call_to_arms_improved": {
+    "nome": "Chamado às Armas (Aprimorado)",
+    "req": "manobra Chamado às Armas",
+    "r": "Ao usar Chamado às Armas, role o dado de superioridade: o benefício se estende a um número de aliados até o valor rolado, desde que possam ver ou ouvir você."
+   },
+   "call_to_arms": {
+    "nome": "Chamado às Armas",
+    "req": "Proficiência em Persuasão",
+    "r": "Se você for surpreendido no começo do combate e não estiver incapacitado, pode agir normalmente."
+   },
+   "calling_card": {
+    "nome": "Cartão de Visita",
+    "req": "",
+    "r": "Com uma ação bônus, você arremessa uma carga sônica num alvo que veja a até 9 m. Ele e as criaturas que você escolher a até 1,5 m dele fazem uma salvaguarda de DES; quem falhar sofre dano sônico igual ao valor do dado de superioridade."
+   },
+   "charge": {
+    "nome": "Avançar!",
+    "req": "Proficiência em Persuasão",
+    "r": "Com uma ação bônus no seu turno, você incita seus aliados. Até o começo do seu próximo turno, as criaturas que você escolher a até 3 m e que possam ver ou ouvir você ganham, no turno delas, deslocamento extra de 1,5 m vezes o valor do dado de superioridade e ignoram terreno difícil não aprimorado."
+   },
+   "charging_attack": {
+    "nome": "Ataque em Investida",
+    "req": "",
+    "r": "Se você se mover ao menos 3 m em direção ao alvo antes de acertá-lo com um ataque corpo a corpo, some o dado de superioridade ao dano. O alvo faz uma salvaguarda de FOR e, se falhar, fica caído."
+   },
+   "charming_presence": {
+    "nome": "Presença Encantadora",
+    "req": "Proficiência em Persuasão",
+    "r": "Com uma ação, faça um teste de CAR (Persuasão) somando o dado de superioridade contra um humanoide a até 18 m que possa ver ou ouvir você; ele resiste com um teste de SAB (Intuição). Se você vencer, ele fica enfeitiçado por você até o fim do seu próximo turno."
+   },
+   "commander_s_strike_greater": {
+    "nome": "Golpe do Comandante (Maior)",
+    "req": "manobra Golpe do Comandante (Aprimorado)",
+    "r": "Ao usar Golpe do Comandante, você escolhe entre abrir mão de um ataque ou gastar a ação bônus, em vez de fazer os dois. O resto da manobra continua igual."
+   },
+   "commander_s_strike_improved": {
+    "nome": "Golpe do Comandante (Aprimorado)",
+    "req": "manobra Golpe do Comandante",
+    "r": "Ao usar Golpe do Comandante, você não precisa mais abrir mão de um ataque. O resto da manobra continua igual."
+   },
+   "commander_s_strike": {
+    "nome": "Golpe do Comandante",
+    "req": "",
+    "r": "Na ação de Ataque, abra mão de um dos ataques e use uma ação bônus para mandar um aliado que possa ver ou ouvir você atacar. Ele usa a reação para fazer um ataque com arma na hora, somando o dado de superioridade ao dano."
+   },
+   "conceal": {
+    "nome": "Ocultar-se",
+    "req": "Proficiência em Furtividade",
+    "r": "Ao fazer um teste de Furtividade, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "crippling_blow": {
+    "nome": "Golpe Incapacitante",
+    "req": "",
+    "r": "Ao acertar uma criatura com um ataque com arma, some o dado de superioridade ao dano. A criatura ganha 1 nível de lento até o fim do próximo turno dela."
+   },
+   "deceive": {
+    "nome": "Enganar",
+    "req": "Proficiência em Enganação",
+    "r": "Ao fazer um teste de Enganação, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "disarming_blow": {
+    "nome": "Golpe Desarmante",
+    "req": "",
+    "r": "Ao acertar uma criatura com um ataque com arma, some o dado de superioridade ao dano; ela faz uma salvaguarda de FOR e, se falhar, solta um item que esteja segurando, à sua escolha. Se você tiver uma mão livre e estiver a até 1,5 m, pode pegar o item; senão, ele cai aos pés dela."
+   },
+   "distracting_blow": {
+    "nome": "Golpe de Distração",
+    "req": "",
+    "r": "Ao acertar uma criatura com um ataque com arma, some o dado de superioridade ao dano. O próximo ataque contra ela feito por outra pessoa antes do começo do seu próximo turno tem vantagem."
+   },
+   "effective_flanking_greater": {
+    "nome": "Flanco Eficaz (Maior)",
+    "req": "manobra Flanco Eficaz (Aprimorado)",
+    "r": "Ao usar Flanco Eficaz, o primeiro ataque contra a criatura antes do começo do seu próximo turno também soma o modificador do atributo de manobra à jogada de ataque e ao dano."
+   },
+   "effective_flanking_improved": {
+    "nome": "Flanco Eficaz (Aprimorado)",
+    "req": "manobra Flanco Eficaz",
+    "r": "Ao usar Flanco Eficaz, o valor do dado de superioridade soma tanto na jogada de ataque quanto no dano do primeiro ataque contra a criatura antes do começo do seu próximo turno."
+   },
+   "effective_flanking": {
+    "nome": "Flanco Eficaz",
+    "req": "",
+    "r": "Com uma ação bônus, escolha um alvo que veja a até 9 m; ele faz uma salvaguarda de SAB. Se falhar, role o dado de superioridade e some à primeira jogada de ataque feita contra ele antes do começo do seu próximo turno."
+   },
+   "empathize": {
+    "nome": "Ter Empatia",
+    "req": "Proficiência em Intuição",
+    "r": "Ao fazer um teste de Intuição, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "encouraging_pace": {
+    "nome": "Ritmo Encorajador",
+    "req": "",
+    "r": "Com uma ação bônus, role o dado de superioridade. Uma quantidade de aliados igual ao modificador do atributo de manobra pode usar a reação para se mover 1,5 m vezes o valor rolado."
+   },
+   "encouraging_speech": {
+    "nome": "Discurso Encorajador",
+    "req": "Proficiência em Persuasão",
+    "r": "Você passa 1 minuto animando o grupo: dois aliados ganham PV temporários iguais ao valor do dado de superioridade + o modificador do atributo de manobra. Vira três aliados no 5º nível, quatro no 9º, cinco no 13º e seis no 17º."
+   },
+   "enhancement_injection": {
+    "nome": "Injeção de Reforço",
+    "req": "Proficiência em Medicina",
+    "r": "Com uma ação, você injeta reforços numa criatura ao seu alcance de toque: ela ganha PV temporários iguais ao dado de superioridade + o modificador do atributo de manobra, por 1 minuto. Enquanto tiver esses PV, soma o modificador do atributo de manobra aos testes e salvaguardas de FOR e CON."
+   },
+   "evasive_footwork": {
+    "nome": "Passos Evasivos",
+    "req": "",
+    "r": "Ao se mover, role o dado de superioridade e some o valor à sua CA até parar de se mover."
+   },
+   "exploit_weakness": {
+    "nome": "Explorar Fraqueza",
+    "req": "",
+    "r": "Ao acertar uma criatura com um ataque com arma, ela sofre dano verdadeiro extra igual ao valor do dado de superioridade."
+   },
+   "fast_access_programs": {
+    "nome": "Programas de Acesso Rápido",
+    "req": "Saber conjurar poderes de tecnologia",
+    "r": "Ao conjurar um poder de tecnologia de 1º nível ou maior que leva 1 ação, você pode conjurá-lo com uma ação bônus desta vez."
+   },
+   "feinting_attack": {
+    "nome": "Ataque Fingido",
+    "req": "",
+    "r": "Com uma ação bônus no seu turno, você finta uma criatura a até 1,5 m e tem vantagem no próximo ataque contra ela neste turno. Se acertar, some o dado de superioridade ao dano."
+   },
+   "firewall": {
+    "nome": "Firewall",
+    "req": "Saber conjurar poderes de tecnologia",
+    "r": "Reação quando você ou um aliado que veja a até 18 m faz uma salvaguarda contra um poder de tecnologia: some o valor do dado de superioridade ao resultado."
+   },
+   "flex": {
+    "nome": "Mostrar Força",
+    "req": "Proficiência em Atletismo",
+    "r": "Ao fazer um teste de Atletismo, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "flourish": {
+    "nome": "Floreio",
+    "req": "Proficiência em Prestidigitação",
+    "r": "Ao fazer um teste de Prestidigitação, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "force_resonance": {
+    "nome": "Ressonância da Força",
+    "req": "Saber conjurar poderes da Força",
+    "r": "Logo depois de causar dano com um ataque da Força, escolha uma segunda criatura que veja a até 9 m do primeiro alvo. Ela sofre dano de força igual ao dado de superioridade + o seu modificador de conjuração da Força."
+   },
+   "fortune_and_glory": {
+    "nome": "Fortuna e Glória",
+    "req": "Saber conjurar poderes da Força",
+    "r": "Em vez de fazer um ataque com arma contra um alvo a até 9 m, use a Força para um teste de Prestidigitação com o seu atributo universal de conjuração da Força, somando o dado de superioridade. Serve para plantar ou esconder algo nele, ou pegar a bolsa ou algo do bolso dele."
+   },
+   "goading_attack": {
+    "nome": "Ataque Provocador",
+    "req": "",
+    "r": "Ao acertar uma criatura com um ataque com arma, some o dado de superioridade ao dano; ela faz uma salvaguarda de SAB. Se falhar, tem desvantagem nos ataques contra qualquer alvo que não seja você até o fim do seu próximo turno."
+   },
+   "hacked_communications": {
+    "nome": "Comunicações Invadidas",
+    "req": "Proficiência em Tecnologia",
+    "r": "Com uma ação, escolha quantas criaturas quiser que veja a até 18 m e que usem comunicadores ou aparelhos parecidos. Cada uma faz uma salvaguarda de CON; quem falhar sofre dano sônico igual ao dado de superioridade + o modificador do atributo de manobra (mínimo 1) e fica com o aparelho desligado até reiniciá-lo."
+   },
+   "handle_animal": {
+    "nome": "Lidar com Animal",
+    "req": "Proficiência em Lidar com Animais",
+    "r": "Ao fazer um teste de Lidar com Animais, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "heads_up": {
+    "nome": "Cuidado!",
+    "req": "",
+    "r": "Reação quando um aliado que possa ver ou ouvir você faz uma salvaguarda: some o valor do dado de superioridade ao resultado."
+   },
+   "incite": {
+    "nome": "Incitar",
+    "req": "Proficiência em Persuasão",
+    "r": "Com uma ação no seu turno, você inflama um aliado a até 9 m que possa ver ou ouvir você. Até o começo do seu próximo turno, ele soma o modificador do atributo de manobra a todas as jogadas de dano."
+   },
+   "inner_strength": {
+    "nome": "Força Interior",
+    "req": "",
+    "r": "Com uma ação, role o dado de superioridade e ganhe PV temporários iguais ao valor + o modificador do atributo de manobra."
+   },
+   "intimidating_presence": {
+    "nome": "Presença Intimidadora",
+    "req": "Proficiência em Intimidação",
+    "r": "Com uma ação, faça um teste de CAR (Intimidação) somando o dado de superioridade contra um humanoide a até 18 m que possa ver ou ouvir você; ele resiste com um teste de SAB (Intuição). Se você vencer, ele fica amedrontado por você até o fim do seu próximo turno."
+   },
+   "investigate": {
+    "nome": "Investigar",
+    "req": "Proficiência em Investigação",
+    "r": "Ao fazer um teste de Investigação, role o dado de superioridade e some ao d20. Dá para decidir depois de ver o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "lunging_attack": {
+    "nome": "Ataque Estendido",
+    "req": "",
+    "r": "Ao fazer um ataque corpo a corpo com arma no seu turno, seu alcance aumenta 1,5 m nesse ataque. Se acertar, some o dado de superioridade ao dano."
+   },
+   "maneuvering_attack": {
+    "nome": "Ataque de Manobra",
+    "req": "",
+    "r": "Ao acertar uma criatura com um ataque com arma, some o dado de superioridade ao dano e escolha um aliado que possa ver ou ouvir você. Ele pode usar a reação para se mover até metade do deslocamento sem provocar ataques de oportunidade do alvo."
+   },
+   "menacing_attack": {
+    "nome": "Ataque Ameaçador",
+    "req": "",
+    "r": "Ao acertar uma criatura com um ataque com arma, some o dado de superioridade ao dano; ela faz uma salvaguarda de SAB. Se falhar, fica amedrontada por você até o fim do seu próximo turno."
+   },
+   "mind_over_matter": {
+    "nome": "Mente Acima da Matéria",
+    "req": "",
+    "r": "Quando precisar fazer uma salvaguarda de INT, SAB ou CAR, você pode usar o modificador do atributo de manobra no lugar do atributo pedido."
+   }
+  }
+ }
+}

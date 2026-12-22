@@ -1,0 +1,268 @@
+{
+ "opcoes": {
+  "formas": {
+   "aqinos_form": {
+    "nome": "Forma Aqinos",
+    "req": "Conjurar poderes de tecnologia",
+    "r": "Na mesma ação bônus em que adota a forma, se você usou sua ação para conjurar um poder de tecnologia de nível 1 ou mais, sem passar da metade do seu nível máximo de poder, pode fazer um ataque corpo a corpo com arma."
+   },
+   "ataru_form": {
+    "nome": "Forma Ataru",
+    "req": "",
+    "r": "Ao adotar a forma com a ação bônus, você pode saltar até 4,5 m para um espaço desocupado que consiga ver."
+   },
+   "bakuuni_hand_form": {
+    "nome": "Forma Mão Bakuuni",
+    "req": "",
+    "r": "Se você usou a ação de Ataque e poderia fazer um ataque desarmado com a ação bônus, ele sai junto com a ação bônus de adotar a forma. Até o começo do seu próximo turno, quando uma criatura entra no seu alcance ou se move dentro dele, você pode usar a reação para tentar empurrá-la; se conseguir, pode empurrá-la 1,5 m a mais."
+   },
+   "djem_so_form": {
+    "nome": "Forma Djem So",
+    "req": "",
+    "r": "Até o fim do seu próximo turno, some metade do seu modificador de SAB ou CAR (à escolha, mínimo +1) a um teste ou jogada de ataque que use FOR."
+   },
+   "drallig_form": {
+    "nome": "Forma Drallig",
+    "req": "",
+    "r": "Até o começo do seu próximo turno, você ganha uma reação especial: quando uma criatura entra no seu alcance ou se move dentro dele, você salta para um espaço desocupado visível a até 3 m, sem provocar ataques de oportunidade dessa criatura."
+   },
+   "ishu_form": {
+    "nome": "Forma Ishu",
+    "req": "",
+    "r": "Se houver um aliado a até 4,5 m, você pode se mover até 3 m sem provocar ataques de oportunidade, terminando o movimento a até 1,5 m desse aliado."
+   },
+   "jar_kai_form": {
+    "nome": "Forma Jar'Kai",
+    "req": "",
+    "r": "Se você usou a ação de Ataque, a ação bônus de adotar a forma também permite lutar com duas armas ou com arma dupla. Neste turno, cada acerto deixa você se mover até 1,5 m sem provocar ataques de oportunidade da criatura atingida."
+   },
+   "juyo_form": {
+    "nome": "Forma Juyo",
+    "req": "",
+    "r": "Até o começo do seu próximo turno, sua margem de acerto crítico com armas aumenta em 1."
+   },
+   "makashi_form": {
+    "nome": "Forma Makashi",
+    "req": "",
+    "r": "Até o começo do seu próximo turno, você ganha uma reação especial: quando uma criatura erra um ataque corpo a corpo com arma contra você, você pode fazer um ataque de oportunidade contra ela."
+   },
+   "niman_form": {
+    "nome": "Forma Niman",
+    "req": "",
+    "r": "Se você usou a ação de Ataque, a ação bônus de adotar a forma também permite lutar com duas armas ou com arma dupla. Até o fim do seu próximo turno, seus ataques corpo a corpo com arma podem usar SAB ou CAR no lugar de FOR ou DES, o mesmo atributo para o ataque e o dano."
+   },
+   "shien_form": {
+    "nome": "Forma Shien",
+    "req": "",
+    "r": "Até o fim do seu próximo turno, contra um único ataque, some à sua CA metade do seu modificador de SAB ou CAR (à escolha, mínimo +1)."
+   },
+   "shii_cho_form": {
+    "nome": "Forma Shii-Cho",
+    "req": "",
+    "r": "Se você usou a ação de Ataque, a ação bônus de adotar a forma também permite lutar com duas armas ou com arma dupla. Até o fim do seu próximo turno, no primeiro acerto com arma numa criatura Grande ou menor a até 1,5 m, ela faz uma salvaguarda de FOR (CD 8 + seu bônus de ataque com a arma). Se falhar, é empurrada 1,5 m e você pode ocupar o espaço que ela deixou, sem provocar ataques de oportunidade."
+   },
+   "sokan_form": {
+    "nome": "Forma Sokan",
+    "req": "",
+    "r": "Até o começo do seu próximo turno, você ignora terreno difícil. Quando uma criatura hostil faz um ataque corpo a corpo com arma contra você, pode usar a reação para ir a outro espaço a até 1,5 m dela, sem provocar ataques de oportunidade, e o ataque sofre desvantagem."
+   },
+   "soresu_form": {
+    "nome": "Forma Soresu",
+    "req": "",
+    "r": "Até o fim do seu próximo turno, a primeira vez que você sofrer dano cinético, de energia ou de íons vindo de uma arma, esse dano cai pela metade."
+   },
+   "trakata_form": {
+    "nome": "Forma Trakata",
+    "req": "",
+    "r": "Ao adotar a forma com a ação bônus, você gira a arma para distrair uma criatura visível a até 1,5 m: faça um teste de DES (Prestidigitação) ou CAR (Enganação) contra o teste de SAB (Percepção) dela. Se vencer, ela tem desvantagem na próxima jogada de ataque contra você."
+   },
+   "trispzest_form": {
+    "nome": "Forma Trispzest",
+    "req": "",
+    "r": "Uma vez antes do começo do seu próximo turno, você tem vantagem num ataque corpo a corpo com arma contra uma criatura amedrontada por você."
+   },
+   "twilight_form": {
+    "nome": "Forma Crepúsculo",
+    "req": "",
+    "r": "Ao adotar a forma com a ação bônus, você usa a Força para tentar se esconder de uma criatura visível a até 1,5 m: faça um teste de DES (Furtividade) contra o teste de SAB (Percepção) dela. Se vencer, fica invisível para ela até o começo do seu próximo turno ou até atacar, conjurar um poder ou agir de forma hostil contra ela."
+   },
+   "vaapad_form": {
+    "nome": "Forma Vaapad",
+    "req": "",
+    "r": "Uma vez antes do começo do seu próximo turno, quando teria vantagem num ataque corpo a corpo com arma, você pode abrir mão dela para fazer dois ataques sem vantagem: o original e mais um contra o mesmo alvo, sem gastar ação."
+   },
+   "vonil_form": {
+    "nome": "Forma Vonil",
+    "req": "",
+    "r": "Se você usou a ação de Ataque antes de adotar a forma, pode mandar um aliado golpear uma criatura que você acertou. O aliado precisa ver ou ouvir você e estar a até 1,5 m do alvo; ele usa a reação para fazer um ataque com arma contra essa criatura."
+   },
+   "ysannanite_form": {
+    "nome": "Forma Ysannanite",
+    "req": "",
+    "r": "Se você usou a ação de Ataque, a ação bônus de adotar a forma também permite lutar com duas armas ou com arma dupla. Até o fim do seu próximo turno, ter uma criatura hostil a até 1,5 m não impõe desvantagem aos seus ataques à distância com arma."
+   }
+  },
+  "estilos": {
+   "area_style": {
+    "nome": "Estilo de Área",
+    "req": "",
+    "r": "Quando uma criatura passa na salvaguarda contra seu cartucho projetor, você pode usar a ação bônus para obrigá-la a repetir. Se ela tirar 1 nessa salvaguarda, sofre o dano máximo do efeito."
+   },
+   "assisting_style": {
+    "nome": "Estilo de Assistência",
+    "req": "",
+    "r": "Você pode Ajudar com ação bônus (ou com reação no seu turno, se já podia com ação bônus). Quem recebe sua Ajuda não pode ter desvantagem no teste ou ataque ajudado."
+   },
+   "berserk_style": {
+    "nome": "Estilo Berserker",
+    "req": "",
+    "r": "Seus ataques corpo a corpo com arma usando FOR causam dano extra igual ao seu modificador de FOR contra quem causou dano a você desde o começo do seu último turno. Quando você aceita ser atingido por um ataque que erraria, o atacante rola o dano normalmente em vez de usar o máximo."
+   },
+   "blindfighting_style": {
+    "nome": "Estilo de Luta às Cegas",
+    "req": "",
+    "r": "Você ganha percepção às cegas de 3 m (ou +3 m, se já tinha). Com a ação bônus, dobra esse alcance até o começo do seu próximo turno."
+   },
+   "brawler_style": {
+    "nome": "Estilo Brigão",
+    "req": "",
+    "r": "Você tem proficiência com armas improvisadas, e o dado de dano dos ataques desarmados e armas naturais sobe um passo (1 para d4, d4 para d6, d6 para d8). Quando usa a ação de Ataque para agarrar, empurrar, derrubar ou atacar com golpe desarmado ou arma de uma mão, pode usar a ação bônus para repetir uma dessas manobras ou um golpe desarmado contra a mesma criatura."
+   },
+   "counterstrike_style": {
+    "nome": "Estilo de Contragolpe",
+    "req": "",
+    "r": "Quando você provocaria um ataque de oportunidade no seu turno, pode usar a ação bônus para obrigar a criatura a fazê-lo, se puder. Quem faz ataque de oportunidade contra você provoca um ataque de oportunidade seu."
+   },
+   "covert_style": {
+    "nome": "Estilo Furtivo",
+    "req": "",
+    "r": "Você pode se Esconder com ação bônus (ou com reação no seu turno, se já podia com ação bônus). Criaturas que você feriu desde o começo do seu último turno têm desvantagem em testes de SAB (Percepção) para achar você."
+   },
+   "defense_style": {
+    "nome": "Estilo de Defesa",
+    "req": "",
+    "r": "De armadura média ou pesada em que tenha proficiência, você usa a ação bônus para marcar uma criatura visível a até 9 m até o fim do seu próximo turno: o dano dela contra você cai em metade do seu modificador de FOR ou CON (mínimo 1), mas nunca abaixo de 1. Só uma criatura marcada por vez; você também tem vantagem em testes e salvaguardas de FOR para não ser movido."
+   },
+   "disruption_style": {
+    "nome": "Estilo de Interrupção",
+    "req": "",
+    "r": "Escolha conjuradores de Força ou de tecnologia. Se um deles passar na salvaguarda de CON para manter concentração no seu turno, você pode usar a ação bônus para obrigá-lo a rolar de novo. Uma vez por rodada, um inimigo desse tipo a até 1,5 m que tente conjurar faz antes uma salvaguarda de CON (CD 10 + nível do poder); se falhar, o poder não sai e os pontos são perdidos."
+   },
+   "dual_wield_style": {
+    "nome": "Estilo de Duas Armas",
+    "req": "",
+    "r": "Ao lutar com duas armas, você soma seu modificador de atributo ao dano do ataque extra, se ele ainda não estiver somado. Você saca ou guarda duas armas quando normalmente só poderia uma."
+   },
+   "duelist_style": {
+    "nome": "Estilo de Duelista",
+    "req": "",
+    "r": "Com uma arma de uma mão em que tenha proficiência e nenhuma outra, você pode usar a ação bônus para fintar (DES (Prestidigitação) ou CAR (Enganação) contra SAB (Intuição) do alvo; se vencer, tem vantagem no primeiro ataque contra ele até seu próximo turno) ou para repetir um ataque que errou no seu turno, com os mesmos modificadores. Uma vez por turno, sacar ou guardar uma arma de uma mão não gasta sua interação com objeto."
+   },
+   "equilibrium_style": {
+    "nome": "Estilo de Equilíbrio",
+    "req": "",
+    "r": "De armadura leve ou sem armadura e sem escudo, você usa a ação bônus para marcar uma criatura visível a até 9 m até o fim do seu próximo turno: ganha bônus na CA e nas salvaguardas de DES contra efeitos dela igual a metade do seu modificador de DES (mínimo +1). Só uma criatura marcada por vez; você também tem vantagem em testes e salvaguardas de DES para não ser movido."
+   },
+   "explosives_style": {
+    "nome": "Estilo de Explosivos",
+    "req": "",
+    "r": "Você arremessa granadas e arma minas com ação bônus (ou com reação no seu turno, se já podia com ação bônus). Quem tirar 1 na salvaguarda contra sua granada, mina ou míssil sofre o dano máximo do efeito."
+   },
+   "formation_style": {
+    "nome": "Estilo de Formação",
+    "req": "",
+    "r": "Você pode Proteger com ação bônus (ou com reação no seu turno, se já podia com ação bônus), e quando aceita receber o ataque que atingiria o aliado protegido, o atacante rola o dano normalmente em vez de usar o máximo. Ao se mover no seu turno, pode usar a ação bônus para levar junto um aliado voluntário a até 1,5 m, que termina a até 1,5 m de você e não passa do próprio deslocamento."
+   },
+   "formfighting_style": {
+    "nome": "Estilo de Luta com Formas",
+    "req": "Conjurar poderes de Força",
+    "r": "Você aprende três formas de sabre de luz. Uma vez por turno, sacar ou guardar uma arma de luz não gasta sua interação com objeto."
+   },
+   "great_weapon_style": {
+    "nome": "Estilo de Arma Grande",
+    "req": "",
+    "r": "Com uma arma de luz ou vibroarma de duas mãos em que tenha proficiência, suas rolagens de dano ganham um valor mínimo por dado. Segurar com a outra mão uma arma de duas mãos que você empunha com uma só não gasta sua interação com objeto."
+   },
+   "guerrilla_style": {
+    "nome": "Estilo de Guerrilha",
+    "req": "",
+    "r": "Você pode Desengajar com ação bônus (ou com reação no seu turno, se já podia com ação bônus). Ao Desengajar, ignora terreno difícil comum e tem vantagem no primeiro teste ou salvaguarda, até seu próximo turno, contra efeitos que reduzam seu deslocamento ou forcem você a se mover."
+   },
+   "gunning_style": {
+    "nome": "Estilo de Artilheiro",
+    "req": "",
+    "r": "Quem tirar 1 na salvaguarda contra suas propriedades rajada ou rápida sofre o dano máximo. Ao usar rajada, pode varrer uma linha de 6 m por 1,5 m em vez da área normal; ao usar rápida, pode dobrar um dos conjuntos de dados de dano em vez de somar os dois."
+   },
+   "mounted_style": {
+    "nome": "Estilo Montado",
+    "req": "",
+    "r": "Montar num veículo ou animal ao seu alcance gasta só 1,5 m do deslocamento. Você pode desviar para si um ataque contra sua montaria, se for um alvo válido para ele."
+   },
+   "onslaught_style": {
+    "nome": "Estilo de Investida",
+    "req": "",
+    "r": "Você pode Disparar com ação bônus (ou com reação no seu turno, se já podia com ação bônus). Para empurrar ou derrubar, pode trocar a disputa por um ataque corpo a corpo com arma contra a CA do alvo, com vantagem se empunhar a arma com duas mãos."
+   },
+   "poisoner_style": {
+    "nome": "Estilo Envenenador",
+    "req": "",
+    "r": "Você aplica venenos com ação bônus (ou com reação no seu turno, se já podia com ação bônus). Quem tirar 1 na salvaguarda contra seu veneno sofre o dano máximo do efeito."
+   },
+   "secured_style": {
+    "nome": "Estilo Fixo",
+    "req": "",
+    "r": "No começo de cada turno com uma arma fixa, você pode tratá-la como escudo leve até o próximo turno, sem atacar com ela nesse tempo. Você aproveita armas fixas mesmo com a mão ocupada."
+   },
+   "sentinel_style": {
+    "nome": "Estilo Sentinela",
+    "req": "",
+    "r": "Criaturas provocam ataque de oportunidade seu ao entrar no seu alcance ou ao se mover 1,5 m ou mais dentro dele. Se o ataque de oportunidade acertar uma criatura de no máximo um tamanho acima do seu, ela recebe 4 níveis de lento até o fim do turno."
+   },
+   "sharpshooter_style": {
+    "nome": "Estilo Atirador de Elite",
+    "req": "",
+    "r": "Com a ação bônus, marque uma criatura visível a mais de 9 m: se ela se mover 1,5 m ou mais até seu próximo turno, provoca um ataque de oportunidade seu, que pode ser à distância com blaster. Contra alvos a mais de 9 m, seus ataques à distância reduzem a cobertura um passo (três quartos para metade, metade para um quarto, um quarto some). Segurar com a outra mão uma arma de duas mãos não gasta sua interação com objeto."
+   },
+   "shield_style": {
+    "nome": "Estilo de Escudo",
+    "req": "",
+    "r": "Com escudo pesado, você não fica limitado a armas leves, e pode usar a ação bônus para tentar empurrar ou derrubar com o escudo uma criatura a até 1,5 m. Você tem proficiência em atacar com o escudo como arma improvisada: o leve conta como arma leve e fixa, o pesado como arma pesada."
+   },
+   "snapshot_style": {
+    "nome": "Estilo de Tiro Rápido",
+    "req": "",
+    "r": "Ter uma criatura hostil a até 1,5 m não impõe desvantagem aos seus ataques à distância. Contra alvos a até 9 m, seus ataques à distância reduzem a cobertura um passo (um quarto some) e o dano de blaster ganha um valor mínimo por dado. Segurar com a outra mão uma arma de duas mãos não gasta sua interação com objeto."
+   },
+   "split_style": {
+    "nome": "Estilo Dividido",
+    "req": "",
+    "r": "Ao lutar com arma dupla, você soma seu modificador de atributo à jogada de ataque do ataque extra; ao lutar com duas armas, soma-o ao dano do ataque extra (nos dois casos, se ainda não estiver somado)."
+   },
+   "spotting_style": {
+    "nome": "Estilo de Observação",
+    "req": "",
+    "r": "Você pode Procurar com ação bônus (ou com reação no seu turno, se já podia com ação bônus). Tem vantagem em testes e salvaguardas para perceber ilusões; se já tivesse vantagem, pode rolar de novo um dos dados uma vez."
+   },
+   "superiority_style": {
+    "nome": "Estilo de Superioridade",
+    "req": "",
+    "r": "Você aprende uma manobra (atributo: FOR, DES ou CON para físicas; INT, SAB ou CAR para mentais; qualquer um para gerais) e ganha um dado de superioridade d4, que vira d6 no 5º nível, d8 no 9º, d10 no 13º e d12 no 17º. O dado volta após um descanso curto ou longo."
+   },
+   "throwing_style": {
+    "nome": "Estilo de Arremesso",
+    "req": "",
+    "r": "Cada ataque com arma de arremesso deixa você sacar outra arma na hora e se mover até 1,5 m sem provocar ataques de oportunidade. Se errar, pode usar a ação bônus para repetir o ataque contra uma criatura a até 4,5 m atrás do alvo original, com os mesmos modificadores."
+   },
+   "twin_blade_style": {
+    "nome": "Estilo de Lâmina Dupla",
+    "req": "",
+    "r": "Ao lutar com arma dupla, você soma seu modificador de atributo à jogada de ataque do ataque extra, se ainda não estiver somado. Segurar com a outra mão uma arma dupla que empunha com uma só não gasta sua interação com objeto."
+   },
+   "versatile_style": {
+    "nome": "Estilo Versátil",
+    "req": "",
+    "r": "Com uma arma versátil em que tenha proficiência, ao errar um ataque corpo a corpo no seu turno você pode usar a ação bônus para repetir o ataque com uma mão (se a empunhava com duas) ou tentar empurrar ou derrubar o alvo (se a empunhava com uma), mantendo os mesmos modificadores. Segurar a arma versátil com a outra mão não gasta sua interação com objeto."
+   }
+  }
+ }
+}

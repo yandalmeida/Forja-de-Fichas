@@ -9,7 +9,7 @@ function escGrupos(f) {
     if (!(g.v === '*' || v === '*' || g.v === v)) return;
     if (v === '*' && g.v !== '*' && E.G.some(h => h !== g && h.n === g.n && h.cls === g.cls && h.v === '14') && g.v === '24') return;
     if (g.feat) {
-      if ((f.tl || []).some(t => t.k === g.feat)) out.push({ g, cl: null, n: 20, max: g.max || 1 });
+      if ((f.tl || []).some(t => t.k === g.feat)) out.push({ g, cl: null, n: 20, max: typeof g.max === 'function' ? g.max(f) : g.max || 1 });
       return;
     }
     f.classes.forEach(cl => {

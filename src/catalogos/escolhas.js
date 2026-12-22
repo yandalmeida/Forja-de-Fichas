@@ -150,6 +150,6 @@ const G=[
   ['versmarcial','Versatilidade Marcial',4,'A cada Aumento de Atributo, pode trocar um estilo de luta que conheça por outro da classe.',null,'tce'],
   ['veunat','Véu da Natureza',10,'Ação bônus: você e o que veste e carrega ficam invisíveis até o começo do seu próximo turno. Usos iguais à proficiência por descanso longo. Substitui Mimetismo.',{tira:/^mimetismo$/i,rs:{n:'Véu da Natureza',max:'pb',rest:'longo'}},'tce']]}
 ];
-const qtdDe=(g,n,sk)=>{let r=0;g.qtd.forEach(([l,v])=>{if(n>=l)r=v});if(g.qtdSub&&g.qtdSub.re.test(sk||'')&&n>=g.qtdSub.lv)r++;return r};
+const qtdDe=(g,n,sk)=>{if(typeof g.qtd==='function')return g.qtd(n,sk);let r=0;g.qtd.forEach(([l,v])=>{if(n>=l)r=v});if(g.qtdSub&&g.qtdSub.re.test(sk||'')&&n>=g.qtdSub.lv)r++;return r};
 return{G,qtdDe}})();
 

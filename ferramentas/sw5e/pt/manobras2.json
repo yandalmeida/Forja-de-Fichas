@@ -1,0 +1,256 @@
+{
+ "opcoes": {
+  "manobras": {
+   "naturalize": {
+    "nome": "Naturalizar",
+    "req": "Proficiência em Natureza",
+    "r": "Some o dado de superioridade a um teste de Natureza. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "neuroblock": {
+    "nome": "Neurobloqueio",
+    "req": "Proficiência em Medicina",
+    "r": "Some o dado de superioridade a uma jogada de ataque. Se acertar, o próximo ataque do alvo tem desvantagem e ele não recupera PV até o início do seu próximo turno."
+   },
+   "no_escape": {
+    "nome": "Sem Saída",
+    "req": "",
+    "r": "Quando você ou um aliado que você vê faz um ataque de oportunidade. Se acertar, some o dado de superioridade ao dano, e o alvo ganha 4 níveis de lentidão até o início do próximo turno dele."
+   },
+   "one_step_ahead": {
+    "nome": "Um Passo à Frente",
+    "req": "",
+    "r": "Ao rolar iniciativa sem estar surpreso, some o dado de superioridade ao teste de iniciativa."
+   },
+   "one_with_shadows": {
+    "nome": "Um com as Sombras",
+    "req": "Proficiência em Furtividade",
+    "r": "Como ação, estando em penumbra ou escuridão, você fica invisível até se mover ou fazer algo hostil."
+   },
+   "one_with_the_force": {
+    "nome": "Um com a Força",
+    "req": "Saber conjurar poderes da Força",
+    "r": "Uma vez por turno, some o dado de superioridade a uma salvaguarda de CON para manter a concentração num poder da Força."
+   },
+   "overcapacity_powers": {
+    "nome": "Poderes em Sobrecarga",
+    "req": "Saber conjurar poderes de tecnologia",
+    "r": "Ao conjurar um poder de tecnologia de 1º nível ou mais, role o dado de superioridade e some ao nível do poder. Você pode conjurá-lo nesse nível ou em qualquer um abaixo, sem passar do seu nível máximo de poder."
+   },
+   "overwhelming_wit": {
+    "nome": "Perspicácia Avassaladora",
+    "req": "Saber conjurar poderes da Força",
+    "r": "Uma vez por rodada, quando uma criatura passa numa salvaguarda de SAB ou CAR contra um poder da Força ou recurso de classe seu, faça um teste universal de conjuração da Força com proficiência. O resultado vira a nova CD daquele efeito."
+   },
+   "parry_improved": {
+    "nome": "Aparar (Aprimorado)",
+    "req": "manobra Aparar",
+    "r": "Aparar passa a ser, para você, uma manobra geral."
+   },
+   "parry": {
+    "nome": "Aparar",
+    "req": "",
+    "r": "Reação quando uma criatura causa dano a você com um ataque corpo a corpo: reduza o dano no valor do dado de superioridade + o modificador do atributo de manobra."
+   },
+   "penetrating_shot": {
+    "nome": "Tiro Perfurante",
+    "req": "",
+    "r": "Ao acertar um ataque à distância com arma, escolha até duas criaturas a até 4,5 m logo atrás do alvo. Se a jogada de ataque original acertaria a CA delas, cada uma sofre dano igual ao dado de superioridade, do mesmo tipo do ataque."
+   },
+   "perceive": {
+    "nome": "Perceber",
+    "req": "Proficiência em Percepção",
+    "r": "Some o dado de superioridade a um teste de Percepção. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "perform": {
+    "nome": "Atuar",
+    "req": "Proficiência em Atuação",
+    "r": "Some o dado de superioridade a um teste de Atuação. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "persuade": {
+    "nome": "Persuadir",
+    "req": "Proficiência em Persuasão",
+    "r": "Some o dado de superioridade a um teste de Persuasão. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "pilot": {
+    "nome": "Pilotar",
+    "req": "Proficiência em Pilotagem",
+    "r": "Some o dado de superioridade a um teste de Pilotagem. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "precise_movements": {
+    "nome": "Movimentos Precisos",
+    "req": "",
+    "r": "Quando você, ou uma criatura aliada que você vê e que pode ver ou ouvir você, se move, você a orienta em voz alta. Role o dado de superioridade: o deslocamento dela aumenta em 1,5 m vezes o resultado, e ela pode atravessar o espaço de inimigos como se fosse terreno difícil."
+   },
+   "precision_attack": {
+    "nome": "Ataque Preciso",
+    "req": "",
+    "r": "Some o dado de superioridade a uma jogada de ataque com arma. Pode decidir antes ou depois de rolar, mas antes de aplicar os efeitos do ataque."
+   },
+   "program": {
+    "nome": "Programar",
+    "req": "Proficiência em Tecnologia",
+    "r": "Some o dado de superioridade a um teste de Tecnologia. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "pure_sabacc": {
+    "nome": "Sabacc Puro",
+    "req": "",
+    "r": "Ao tirar um acerto crítico com arma, role o dado de superioridade. Com 4 ou mais, o dano da arma (incluindo o dado) é o máximo; com 3 ou menos, é o mínimo."
+   },
+   "pushing_attack": {
+    "nome": "Ataque Empurrão",
+    "req": "",
+    "r": "Ao acertar um ataque com arma, some o dado de superioridade ao dano. Se o alvo for Grande ou menor, faz uma salvaguarda de FOR; se falhar, você o empurra até 4,5 m para longe."
+   },
+   "rally": {
+    "nome": "Reunir",
+    "req": "",
+    "r": "Ação bônus no seu turno: uma criatura aliada que possa ver ou ouvir você ganha PV temporários iguais ao dado de superioridade + o modificador do atributo de manobra."
+   },
+   "rampage": {
+    "nome": "Fúria Desenfreada",
+    "req": "",
+    "r": "Ação bônus quando você reduz uma criatura a 0 PV: mova-se até metade do seu deslocamento. Se terminar a até 1,5 m de uma criatura, faça um ataque corpo a corpo com arma contra ela, somando o dado de superioridade à jogada."
+   },
+   "rattle": {
+    "nome": "Abalar",
+    "req": "Proficiência em Intimidação",
+    "r": "Ação bônus no seu turno, ao acertar um ataque com arma: o alvo sofre dano psíquico extra igual ao dado de superioridade e faz uma salvaguarda de SAB; se falhar, fica amedrontado de você até o fim do seu próximo turno."
+   },
+   "reassure": {
+    "nome": "Tranquilizar",
+    "req": "Proficiência em Medicina",
+    "r": "Como ação, chame uma criatura a até 18 m que possa ver ou ouvir você e esteja enfeitiçada, amedrontada ou atordoada. Ela repete a salvaguarda na hora, somando o dado de superioridade."
+   },
+   "remove_toxins": {
+    "nome": "Remover Toxinas",
+    "req": "Proficiência em Medicina",
+    "r": "Como ação, toque uma criatura: ela recupera PV iguais ao dado de superioridade e você neutraliza um veneno ou doença dela (um que você saiba que está ali, ou um ao acaso se houver vários)."
+   },
+   "return_fire": {
+    "nome": "Revidar Fogo",
+    "req": "",
+    "r": "Reação quando uma criatura erra você com um ataque à distância: faça um ataque à distância com arma contra ela. Se acertar, some o dado de superioridade ao dano."
+   },
+   "riposte_improved": {
+    "nome": "Contra-ataque (Aprimorado)",
+    "req": "manobra Contra-ataque",
+    "r": "Quando uma criatura erra um ataque corpo a corpo num aliado que você vê a até 9 m, e ele pode ver ou ouvir você, gaste o dado sem usar ação: o aliado usa a reação dele para atacar a criatura corpo a corpo com arma, somando o dado de superioridade ao dano se acertar."
+   },
+   "riposte": {
+    "nome": "Contra-ataque",
+    "req": "",
+    "r": "Reação quando uma criatura erra você com um ataque corpo a corpo: faça um ataque corpo a corpo com arma contra ela. Se acertar, some o dado de superioridade ao dano."
+   },
+   "runtime_extension": {
+    "nome": "Extensão de Execução",
+    "req": "Saber conjurar poderes de tecnologia",
+    "r": "Quando um poder de tecnologia seu com duração de 1 minuto ou mais está para acabar, ele dura mais um número de rodadas igual ao dado de superioridade."
+   },
+   "self_preservation": {
+    "nome": "Autopreservação",
+    "req": "",
+    "r": "Reação ao fazer uma salvaguarda contra um efeito que você vê: some o dado de superioridade ao resultado. Pode decidir antes ou depois de rolar, mas antes de os efeitos serem definidos."
+   },
+   "short_round": {
+    "nome": "Disparo Curto",
+    "req": "Saber conjurar poderes da Força",
+    "r": "Ao conjurar um poder da Força de 1º nível ou mais que leva 1 ação, você o conjura como ação bônus desta vez."
+   },
+   "steady_the_nerves": {
+    "nome": "Acalmar os Nervos",
+    "req": "Proficiência em Persuasão",
+    "r": "Como ação, role o dado de superioridade: até o fim do seu próximo turno, você e os aliados a até 1,5 m de você nesse momento somam o resultado às salvaguardas."
+   },
+   "strikeforce": {
+    "nome": "Golpe de Força",
+    "req": "Saber conjurar poderes da Força",
+    "r": "Some o dado de superioridade a um ataque corpo a corpo com arma. Se acertar, o alvo sofre também dano de força igual ao resultado."
+   },
+   "study": {
+    "nome": "Estudar",
+    "req": "Proficiência em Conhecimento",
+    "r": "Some o dado de superioridade a um teste de Conhecimento. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "subtle_execution": {
+    "nome": "Execução Sutil",
+    "req": "Saber conjurar poderes de tecnologia",
+    "r": "Você conjura um poder de tecnologia sem nenhum sinal visual ou sonoro. Testes de INT (Investigação) ou SAB (Percepção) para descobrir quem conjurou têm desvantagem."
+   },
+   "survive": {
+    "nome": "Sobreviver",
+    "req": "Proficiência em Sobrevivência",
+    "r": "Some o dado de superioridade a um teste de Sobrevivência. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "sweeping_attack_improved": {
+    "nome": "Ataque Varredor (Aprimorado)",
+    "req": "manobra Ataque Varredor",
+    "r": "Ao usar Ataque Varredor, some o modificador do atributo de manobra ao dano da segunda criatura."
+   },
+   "sweeping_attack": {
+    "nome": "Ataque Varredor",
+    "req": "",
+    "r": "Ao acertar um ataque corpo a corpo com arma, escolha outra criatura a até 1,5 m do alvo e ao seu alcance. Se a jogada de ataque original acertaria a CA dela, ela sofre dano igual ao dado de superioridade, do mesmo tipo do ataque."
+   },
+   "targeted_strike": {
+    "nome": "Golpe Direcionado",
+    "req": "",
+    "r": "Reação quando um aliado que pode ver ou ouvir você ataca uma criatura: some o dado de superioridade à jogada de ataque e, se acertar, ao dano. Use antes ou depois da rolagem, mas antes de o mestre dizer se acertou."
+   },
+   "tenacity": {
+    "nome": "Tenacidade",
+    "req": "Proficiência em Furtividade",
+    "r": "Ação bônus: role o dado de superioridade e mova-se até 1,5 m vezes o resultado para um espaço livre que você vê. Se começar escondido de uma criatura e terminar num lugar onde poderia se esconder dela, o movimento não revela você."
+   },
+   "threaten": {
+    "nome": "Ameaçar",
+    "req": "Proficiência em Intimidação",
+    "r": "Some o dado de superioridade a um teste de Intimidação. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "trip_attack": {
+    "nome": "Ataque Derrubada",
+    "req": "",
+    "r": "Ao acertar um ataque com arma, some o dado de superioridade ao dano. Se o alvo for Grande ou menor, faz uma salvaguarda de FOR; se falhar, fica caído."
+   },
+   "tumble": {
+    "nome": "Acrobacia",
+    "req": "Proficiência em Acrobacia",
+    "r": "Some o dado de superioridade a um teste de Acrobacia. Pode decidir depois de rolar o d20, mas antes de o mestre dizer se deu certo."
+   },
+   "tyrannical_strike": {
+    "nome": "Golpe Tirânico",
+    "req": "Proficiência em Intimidação",
+    "r": "Ao acertar um ataque com arma, use sua reação para dar uma ordem de uma palavra a uma criatura que possa ver ou ouvir você, e some o dado de superioridade ao dano. O alvo faz uma salvaguarda de SAB; se falhar, cumpre a ordem no próximo turno (passa direto se for imune a enfeitiçado, não entender sua língua ou se a ordem o prejudicar diretamente)."
+   },
+   "unrelenting_grasp": {
+    "nome": "Agarrão Implacável",
+    "req": "Proficiência em Atletismo",
+    "r": "Ao acertar um ataque de oportunidade numa criatura a até 1,5 m, ela sofre dano extra igual ao dado de superioridade e você pode tentar agarrá-la na mesma reação."
+   },
+   "vanity": {
+    "nome": "Vaidade",
+    "req": "",
+    "r": "Ao reduzir uma criatura hostil a 0 PV, sem usar ação, recupere PV iguais ao dado de superioridade + o modificador do atributo de manobra."
+   },
+   "weak_point_strike": {
+    "nome": "Golpe no Ponto Fraco",
+    "req": "Proficiência em Medicina",
+    "r": "Ao acertar um ataque com arma, some o dado de superioridade ao dano. O alvo faz uma salvaguarda de CON; se falhar, fica atordoado até o fim do próximo turno dele."
+   },
+   "world_on_fire": {
+    "nome": "Mundo em Chamas",
+    "req": "",
+    "r": "Ação bônus no seu turno, ao acertar um ataque com arma: pó fosforescente queima o alvo, causando dano de fogo extra igual ao dado de superioridade. Até o fim do seu próximo turno, ele emite penumbra num raio de 1,5 m e não pode ficar invisível (se estava, deixa de estar)."
+   },
+   "wrestle_and_drag": {
+    "nome": "Lutar e Arrastar",
+    "req": "Proficiência em Atletismo",
+    "r": "Ao fazer um teste de FOR (Atletismo) para agarrar ou empurrar, até o fim do seu turno você arrasta a criatura agarrada sem reduzir seu deslocamento à metade. Se ela for movida pelo menos 1,5 m, sofre dano cinético igual ao dado de superioridade."
+   },
+   "you_call_this_archaeology": {
+    "nome": "Você Chama Isso de Arqueologia?",
+    "req": "Saber conjurar poderes da Força",
+    "r": "Reação quando você ou um aliado que você vê reduz uma criatura hostil a 0 PV: você ou esse aliado ganha PV temporários iguais ao dado de superioridade + o modificador universal de conjuração da Força."
+   }
+  }
+ }
+}

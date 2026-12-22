@@ -7,7 +7,9 @@ base=json.load(open(os.path.join(AQUI,'dados','base.json'),encoding='utf8'))
 pt={}
 for f in sorted(glob.glob(os.path.join(AQUI,'pt','*.json'))):
     for k,v in json.load(open(f,encoding='utf8')).items():
-        if k in ('talentos','poderes','equipamento') and k in pt:pt[k].update(v)   # vários lotes com a mesma chave de topo se somam
+        if k=='opcoes':   # opções de combate: cada grupo (manobras, formas...) pode vir em vários arquivos
+            for g,itens in v.items():pt.setdefault('opcoes',{}).setdefault(g,{}).update(itens)
+        elif k in ('talentos','poderes','equipamento') and k in pt:pt[k].update(v)   # vários lotes com a mesma chave de topo se somam
         else:pt[k]=v
 faltas=[]
 def texto(chave,quem):
@@ -98,10 +100,20 @@ for k,b in base['antecedentes'].items():
     P=texto(k,'antecedente '+k) or {}
     BGS[k]={'n':P.get('nome',b['nome']),'sk':b['pericias'],'skQ':b['escolhe'] or len(b['pericias']),'r':P.get('resumo',''),
         'caract':P.get('caract',b['caract']),'caract_txt':P.get('caract_txt',''),'fer':P.get('ferramentas',''),'idi':P.get('idiomas',''),'equip':P.get('equip',''),'talentos':b.get('talentos',[])}
+# opções de combate (manobras, formas de sabre, estilos e maestrias de luta): nome, requisito e resumo em português;
+# tipo (física, mental, geral) e ativação (ação, ação bônus, reação) vêm da base
+OPCOES={}
+for g,itens in base.get('opcoes',{}).items():
+    OPCOES[g]={}
+    for k,o in itens.items():
+        P=pt.get('opcoes',{}).get(g,{}).get(k)
+        if not P:faltas.append(f'opção {g}.{k}');P={}
+        OPCOES[g][k]={'n':P.get('nome',o['nome']),'r':P.get('r',''),**({'req':P['req']} if P.get('req') else {}),
+            **({'tipo':o['tipo']} if o.get('tipo') else {}),**({'ativ':o['ativ']} if o.get('ativ') else {})}
 if faltas and '--rascunho' not in sys.argv:
     print('Faltam textos em português:');[print('  -',x) for x in faltas];sys.exit(1)
 js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico. GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
     '   Números e nomes vêm do sistema SW5e para Foundry VTT (licença GPL-3.0); os textos são resumos próprios em português. */\n'
-    'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS,'PODERES':PODERES,'EQUIP':{'ARMAS':ARMAS,'ARMADURAS':ARMADURAS,'ITENS':ITENS}},ensure_ascii=False,separators=(',',':'))+';\n')
+    'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS,'PODERES':PODERES,'EQUIP':{'ARMAS':ARMAS,'ARMADURAS':ARMADURAS,'ITENS':ITENS},'OPCOES':OPCOES},ensure_ascii=False,separators=(',',':'))+';\n')
 open(os.path.join(RAIZ,'src','catalogos','sw5e.js'),'w',encoding='utf8').write(js)
-print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))
+print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {sum(len(v) for v in OPCOES.values())} opções de combate, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))

@@ -1,0 +1,166 @@
+{
+ "opcoes": {
+  "maestrias": {
+   "area_mastery": {
+    "nome": "Maestria de Área",
+    "req": "",
+    "r": "A CD dos seus cartuchos projetores pode ser 8 + bônus de proficiência + INT, se for maior que a do item. Eles reduzem a cobertura em um passo (três quartos vira metade, metade vira um quarto, e um quarto é ignorada). Em cartuchos com salvaguarda e dano, você pode baixar a CD pelo seu bônus de proficiência para somar o mesmo valor ao dano."
+   },
+   "assisting_mastery": {
+    "nome": "Maestria de Assistência",
+    "req": "",
+    "r": "A ação Ajudar alcança 1,5 m × seu bônus de proficiência. Abrindo mão de até metade do deslocamento (se não tiver andado mais que isso no turno), o aliado ajudado pode rolar de novo um dos dados da vantagem no teste, ou, se você mirou um inimigo, no ataque contra ele."
+   },
+   "berserk_mastery": {
+    "nome": "Maestria Berserker",
+    "req": "",
+    "r": "Quem te acerta um crítico sofre seu próximo ataque com vantagem até o fim do seu próximo turno (se já tiver vantagem, rola de novo um dado). Vantagem em salvaguardas contra ficar amedrontado, ser forçado a agir contra a vontade ou ser impedido de atacar. Como reação, quando uma criatura a até 1,5 m te causa dano com arma ou ataque desarmado, você ataca de volta corpo a corpo e soma seu bônus de proficiência ao dano se acertar."
+   },
+   "blindfighting_mastery": {
+    "nome": "Maestria de Luta às Cegas",
+    "req": "",
+    "r": "Você ganha percepção às cegas de 1,5 m × seu bônus de proficiência (ou aumenta a que já tem nesse valor). Uma vez por rodada, quem ataca você com desvantagem por estar cego rola de novo um dos dados, e você pode rolar de novo um dado da sua vantagem contra um alvo cego."
+   },
+   "brawler_mastery": {
+    "nome": "Maestria de Briga",
+    "req": "",
+    "r": "Armas improvisadas causam d6 e ganham versátil (2d4); o dado dos ataques desarmados e armas naturais sobe um passo (1→d4→d6→d8). Carregar uma criatura agarrada do seu tamanho ou menor não corta seu deslocamento. Uma vez no seu turno, ao acertar com ataque desarmado ou arma de uma mão, você faz outro ataque desarmado no mesmo alvo sem o bônus de proficiência, sem gastar ação."
+   },
+   "counterstrike_mastery": {
+    "nome": "Maestria de Contra-ataque",
+    "req": "",
+    "r": "Ataques de oportunidade contra você rolam dano com desvantagem, e os seus com vantagem; dados que você rola para reduzir dano de arma também têm vantagem. Uma vez por rodada, ganha uma reação extra só para um ataque de oportunidade (sem o bônus de proficiência). Quando for alvo de um ataque com arma, pode usar a reação para atacar o agressor primeiro sem o bônus de proficiência: se acertar, ele sofre o efeito e o ataque dele tem desvantagem."
+   },
+   "covert_mastery": {
+    "nome": "Maestria Furtiva",
+    "req": "",
+    "r": "Você pode se esconder com só leve obscurecimento, e penumbra não atrapalha seus testes de SAB (Percepção) visuais. Errar um ataque escondido não revela sua posição. Uma vez por turno, ao causar dano escondido com arma ou ataque desarmado, soma seu bônus de proficiência ao dano."
+   },
+   "defense_mastery": {
+    "nome": "Maestria de Defesa",
+    "req": "",
+    "r": "Você veste e tira armadura na metade do tempo. Com armadura média ou pesada proficiente, o dano de armas que você sofre cai pelo seu bônus de proficiência (mínimo 1), e, como reação a um ataque corpo a corpo de quem está no seu alcance (acertando ou não), você tenta empurrá-lo até 3 m."
+   },
+   "disruption_mastery": {
+    "nome": "Maestria de Interrupção",
+    "req": "",
+    "r": "Escolha poderes da Força ou de tecnologia. Quem lança um poder desse tipo a até 9 m e à sua vista provoca ataque de oportunidade seu, e a CD das salvaguardas de concentração que você impõe sobe pelo seu bônus de proficiência. Você tem vantagem em salvaguardas contra poderes de quem você feriu desde o início do seu último turno."
+   },
+   "dual_wield_mastery": {
+    "nome": "Maestria de Duas Armas",
+    "req": "",
+    "r": "Luta com duas armas mesmo sem a propriedade leve, recarrega as duas de uma vez sem mão livre e, uma vez por rodada, ataca com ambas num ataque de oportunidade. Na ação bônus de duas armas, cada ataque que abrir mão dá +1 na CA até seu próximo turno; ou, abrindo mão do bônus de proficiência, faz um ataque extra também sem ele (só um ataque perde o bônus se já fizesse vários)."
+   },
+   "duelist_mastery": {
+    "nome": "Maestria de Duelista",
+    "req": "",
+    "r": "Vantagem em testes e salvaguardas para não ser desarmado. Com uma arma proficiente numa só mão e nenhuma outra, você pode atacar sem o bônus de proficiência e usar a reação para um ataque extra também sem ele; ou, como reação ao ser atingido corpo a corpo, somar seu bônus de proficiência à CA contra aquele ataque."
+   },
+   "equilibrium_mastery": {
+    "nome": "Maestria de Equilíbrio",
+    "req": "",
+    "r": "Se for desarmado, pode pegar a arma no ar com a reação. Com armadura leve ou nenhuma e sem escudo, quando um ataque com arma erra você, a reação permite revidar sem o bônus de proficiência; quando acerta, a reação impõe uma penalidade igual ao seu bônus de proficiência na jogada, podendo fazê-la errar."
+   },
+   "explosives_mastery": {
+    "nome": "Maestria de Explosivos",
+    "req": "",
+    "r": "A CD das suas granadas, minas e mísseis pode ser 8 + bônus de proficiência + INT, se for maior que a do item, e você tem vantagem nas salvaguardas contra os próprios explosivos. Nos que pedem salvaguarda e causam dano, pode baixar a CD pelo seu bônus de proficiência para somar o mesmo valor ao dano."
+   },
+   "formation_mastery": {
+    "nome": "Maestria de Formação",
+    "req": "",
+    "r": "O aliado que você protege com a ação Guardar tem vantagem nas salvaguardas de DES que afetem só ele. Como reação, quando um ataque com arma erra um aliado a até 1,5 m, você ataca o agressor sem o bônus de proficiência; quando acerta, você impõe uma penalidade igual ao seu bônus de proficiência, podendo fazê-lo errar."
+   },
+   "formfighting_mastery": {
+    "nome": "Maestria das Formas",
+    "req": "Capacidade de lançar poderes da Força",
+    "r": "Você aprende três formas de sabre de luz (ou sete, se já conhecer três). Uma vez no seu turno, abrindo mão do bônus de proficiência num ataque corpo a corpo, pode usar uma forma sem gastar a ação bônus (o ataque da forma também fica sem o bônus). Outra vez no turno, também abrindo mão do bônus, se acertar, uma segunda criatura a até 1,5 m do alvo, que a jogada também atingiria, sofre dano igual ao dobro do seu bônus de proficiência."
+   },
+   "great_weapon_mastery": {
+    "nome": "Maestria de Arma Grande",
+    "req": "",
+    "r": "Ao fazer um crítico ou derrubar uma criatura a 0 PV corpo a corpo no seu turno, ganha um ataque corpo a corpo como ação bônus; vantagem em testes e salvaguardas para não ser desarmado. Com vibroarma ou arma de luz de duas mãos proficiente, pode atacar sem o bônus de proficiência para somar o dobro dele ao dano, e ao errar pode repetir o ataque com a ação bônus (mesmas condições), causando dano cinético igual à sua FOR se acertar."
+   },
+   "guerrilla_mastery": {
+    "nome": "Maestria de Guerrilha",
+    "req": "",
+    "r": "Você atravessa o espaço de inimigos de qualquer tamanho e, ao acertar um ataque de oportunidade, anda até metade do deslocamento sem provocar desse alvo. Como reação, quando um inimigo chega a 1,5 m, você Desengaja e anda até metade do deslocamento. Uma vez por turno, se outro inimigo do alvo, não incapacitado, estiver a 1,5 m dele, seu ataque com arma causa dano extra igual ao dobro do seu bônus de proficiência."
+   },
+   "gunning_mastery": {
+    "nome": "Maestria de Artilharia",
+    "req": "",
+    "r": "Quem passa na salvaguarda contra rajada (burst) ou disparo rápido (rapid) da sua arma ainda sofre dano igual ao modificador que a arma usa. A exigência de força das armas cai um passo para você (19→17→15→13→11; 11 é ignorada). Tirando o bônus de proficiência da CD, a rajada causa seu bônus de proficiência a mais em quem falhar, e o disparo rápido causa o dobro dele."
+   },
+   "mounted_mastery": {
+    "nome": "Maestria Montada",
+    "req": "",
+    "r": "Como reação, sua montaria não sofre dano ao passar numa salvaguarda de DES de metade do dano, e só metade se falhar. Com a ação bônus, sua besta controlada faz um ataque corpo a corpo, ou você realiza uma ação de veículo (se já podia fazer isso como ação bônus, passa a usar a reação no seu turno; nunca a mesma ação duas vezes). Uma vez por turno, tem vantagem num ataque corpo a corpo contra alguém a pé menor que a montaria e soma seu bônus de proficiência ao dano se acertar."
+   },
+   "onslaught_mastery": {
+    "nome": "Maestria de Investida",
+    "req": "",
+    "r": "Criaturas a até 1,5 m que caem ou tentam se levantar provocam ataque de oportunidade seu, e você rola de novo um dado da vantagem contra alvos caídos. Uma vez no seu turno, se andar ao menos 3 m em linha reta até o alvo logo antes de acertá-lo corpo a corpo, soma seu bônus de proficiência ao dano."
+   },
+   "poisoner_mastery": {
+    "nome": "Maestria de Venenos",
+    "req": "",
+    "r": "A CD dos seus venenos pode ser 8 + bônus de proficiência + INT, se for maior que a do item, e cada aplicação em arma ou munição vale para um acerto ou munição a mais. Criaturas envenenadas têm desvantagem nas salvaguardas contra seus venenos. Nos que pedem salvaguarda e causam dano, pode baixar a CD pelo seu bônus de proficiência para somar o dobro dele ao dano."
+   },
+   "secured_mastery": {
+    "nome": "Maestria de Armas Fixas",
+    "req": "",
+    "r": "Você carrega em cada antebraço itens iguais à sua FOR inteira (não metade) e recarrega armas fixas com a reação ou a interação com objeto (ou, se já podia, uma vez por turno de graça, com uma mão livre). Uma vez no seu turno, ao errar com uma arma não fixa, ataca o mesmo alvo com uma fixa sem o bônus de proficiência, de graça; e, uma vez no turno, pode trocar um ataque com arma fixa por somar seu bônus de proficiência à CA contra um ataque até seu próximo turno."
+   },
+   "sentinel_mastery": {
+    "nome": "Maestria de Sentinela",
+    "req": "",
+    "r": "Criaturas no seu alcance provocam ataque de oportunidade mesmo usando Desengajar. Ao usar Esquivar, uma vez por rodada pode ter duas reações no mesmo turno (uma por gatilho). Com a ação bônus, entra numa postura defensiva até seu próximo turno, com reações extras iguais ao seu bônus de proficiência, só para ataques de oportunidade."
+   },
+   "sharpshooter_mastery": {
+    "nome": "Maestria de Atirador de Elite",
+    "req": "",
+    "r": "Longo alcance não dá desvantagem nos seus ataques à distância. Contra alvos a mais de 9 m, seus ataques à distância reduzem a cobertura em um passo (um quarto é ignorada) e, com blaster proficiente, você pode atacar sem o bônus de proficiência para somar o dobro dele ao dano."
+   },
+   "shield_mastery": {
+    "nome": "Maestria de Escudo",
+    "req": "",
+    "r": "Se não estiver incapacitado, soma o bônus de CA do escudo às salvaguardas de DES contra poderes e outros efeitos nocivos. Com escudo proficiente, pode usar a reação para não sofrer dano ao passar numa salvaguarda de DES de metade do dano, ou para reduzir o dano de uma criatura visível pelo seu bônus de proficiência."
+   },
+   "snapshot_mastery": {
+    "nome": "Maestria de Tiro Rápido",
+    "req": "",
+    "r": "Contra alvos a até 9 m, seus ataques à distância reduzem a cobertura em um passo (um quarto é ignorada). Quem se aproxima a até 9 m de você provoca ataque de oportunidade, que você pode fazer com blaster. Ao atacar alguém a até 9 m com blaster proficiente, pode tirar o bônus de proficiência e fazer um ataque extra com a ação bônus, também sem ele."
+   },
+   "split_mastery": {
+    "nome": "Maestria de Armas Separáveis",
+    "req": "",
+    "r": "Uma vez por turno, separar ou juntar sua arma encaixável não gasta a interação com objeto, e você luta com arma dupla ou duas armas mesmo sem a propriedade leve. Com uma arma proficiente em cada mão, pode atacar corpo a corpo sem o bônus de proficiência para somá-lo ao dano. Na ação bônus de arma dupla, abrindo mão do bônus, ganha um ataque extra também sem ele."
+   },
+   "spotting_mastery": {
+    "nome": "Maestria de Observação",
+    "req": "",
+    "r": "Leve obscurecimento até 36 m não dá desvantagem na sua SAB (Percepção), e quem tenta desviar seu ataque para uma duplicata ilusória rola com desvantagem. Ao Procurar, ninguém percebe sua atenção, você tem vantagem em testes, ataques e salvaguardas da busca num raio de 1,5 m × seu bônus de proficiência, e quem você encontrar tem desvantagem para se esconder de você até seu próximo turno."
+   },
+   "superiority_mastery": {
+    "nome": "Maestria de Superioridade",
+    "req": "",
+    "r": "Você aprende uma manobra (ou três, se já conhecer alguma) e ganha um dado de superioridade (ou dois a mais, se já tiver), d4 que vira d6 no 5º nível, d8 no 9º, d10 no 13º e d12 no 17º, recuperados em descanso curto ou longo. Com a ação bônus, rola com vantagem o dado de uma manobra no seu turno. Escolha uma manobra: ela pode usar um d4 sem gastar dado, um número de vezes igual ao seu bônus de proficiência por descanso longo."
+   },
+   "throwing_mastery": {
+    "nome": "Maestria de Arremesso",
+    "req": "",
+    "r": "Longo alcance não dá desvantagem com armas de arremesso, e você saca uma delas por turno sem gastar a interação com objeto. Acertar uma criatura com arremesso dá vantagem no seu próximo ataque corpo a corpo contra ela até o fim do seu próximo turno. Uma vez no seu turno, faz um arremesso extra contra um alvo no alcance normal sem o bônus de proficiência, sem gastar ação."
+   },
+   "twin_blade_mastery": {
+    "nome": "Maestria de Lâmina Dupla",
+    "req": "",
+    "r": "Você luta com arma dupla mesmo sem a propriedade leve, e tirar o máximo num dado de dano com ela dá +1 no próximo ataque contra aquela criatura até o fim do seu próximo turno. Abrindo mão do bônus de proficiência num ataque corpo a corpo com arma dupla, soma ao dano 1,5 vez esse bônus se estiver com as duas mãos, ou o bônus inteiro com uma mão."
+   },
+   "versatile_mastery": {
+    "nome": "Maestria Versátil",
+    "req": "",
+    "r": "Uma vez por turno, ao acertar com arma em duas mãos, o alvo faz salvaguarda de FOR (CD 8 + seu bônus de ataque com a arma) ou é empurrado 1,5 m, e você ocupa o espaço sem provocar ataques de oportunidade; com arma numa mão e a outra livre, pode puxar o escudo do alvo para anular a CA dele naquele ataque. Abrindo mão do bônus de proficiência com arma versátil, soma ao dano 1,5 vez esse bônus em duas mãos, ou o bônus inteiro em uma."
+   }
+  }
+ }
+}

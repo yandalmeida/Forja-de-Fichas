@@ -1,0 +1,115 @@
+/* ================= SW5e: OPÇÕES DE COMBATE =================
+   Manobras, formas de sabre de luz, estilos e maestrias de luta do SW5e (window.SW5E.OPCOES, gerado por ferramentas/sw5e/gera.py)
+   entram como grupos das "Escolhas de classe" do D&D (window.ESC.G, ver 40-ficha/130-escolhas-classe.js). Cada grupo é
+   preso a uma classe do SW5e (cls 'sw_...') ou a um talento 'sw5e_...', então nunca aparece numa ficha de D&D; o Tomo do D&D
+   pula os grupos marcados com sw:true.
+   Os dados de superioridade seguem a conta do sistema SW5e para Foundry (actor.mjs, _prepareBaseSuperiority): o guerreiro
+   progride pela metade, o erudito e o especialista tático por inteiro; com duas classes as quantidades se somam. */
+
+/* tabelas do SW5e por "nível de superioridade" (índice 0 = sem superioridade) */
+const SW_SUPERIORIDADE = {
+  manobrasConhecidas: [0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24],
+  quantidadeDeDados: [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12],
+  tamanhoDoDado: ['', 'd4', 'd4', 'd4', 'd4', 'd6', 'd6', 'd6', 'd6', 'd8', 'd8', 'd8', 'd8', 'd10', 'd10', 'd10', 'd10', 'd12', 'd12', 'd12', 'd12']
+};
+
+/* quanto da progressão de superioridade uma classe da ficha dá: 1 (inteira), 0,5 (metade) ou 0 */
+function swProgressaoDeSuperioridade(classe) {
+  if (classe.c === 'sw_erudito') return 1;
+  if (classe.c !== 'sw_guerreiro') return 0;
+  if (+classe.n < 2) return 0; // a Superioridade em Combate do guerreiro chega no 2º nível
+  const especialistaTatico = /tactical_specialist$/.test(classe.sk || '') && +classe.n >= 3;
+  return especialistaTatico ? 1 : 0.5;
+}
+
+function swManobrasConhecidas(classe) {
+  const nivel = Math.min(20, +classe.n || 0);
+  return SW_SUPERIORIDADE.manobrasConhecidas[Math.round(nivel * swProgressaoDeSuperioridade(classe))] || 0;
+}
+
+/* recurso "Dados de Superioridade" da ficha (entra em allRes, 40-ficha/060-talentos.js) */
+function swRecursosDeCombate(f) {
+  if (!ehSw(f)) return [];
+  let dados = 0,
+    niveis = 0;
+  for (const classe of f.classes || []) {
+    const progressao = swProgressaoDeSuperioridade(classe);
+    if (!progressao) continue;
+    const nivel = Math.min(20, +classe.n || 0);
+    niveis += nivel;
+    dados += Math.round(SW_SUPERIORIDADE.quantidadeDeDados[nivel] * progressao);
+  }
+  if (!dados) return [];
+  const dado = SW_SUPERIORIDADE.tamanhoDoDado[Math.min(20, niveis)];
+  return [{ id: 'sw_superioridade', n: 'Dados de Superioridade (' + dado + ')', max: dados, rest: 'curto', roll: '1' + dado }];
+}
+
+/* texto curto de uma opção na lista de escolha: "Física · reação. <resumo> Requer: ..." */
+function swResumoDaOpcao(opcao) {
+  const tipo = opcao.tipo ? opcao.tipo[0].toUpperCase() + opcao.tipo.slice(1) : '';
+  // a ativação só entra no começo se o resumo já não fala dela ("Ação bônus no seu turno...")
+  const ativacao = opcao.ativ && !opcao.r.toLowerCase().includes(opcao.ativ) ? opcao.ativ : '';
+  const cabeca = [tipo, ativacao].filter(Boolean).join(' · ');
+  return (cabeca ? cabeca + '. ' : '') + opcao.r + (opcao.req ? ' Requer: ' + opcao.req + '.' : '');
+}
+
+function swOpcoesDoGrupo(grupo) {
+  const itens = (window.SW5E && SW5E.OPCOES && SW5E.OPCOES[grupo]) || {};
+  return Object.entries(itens)
+    .map(([chave, opcao]) => [chave, opcao.n, 1, swResumoDaOpcao(opcao), null, null])
+    .sort((a, b) => a[1].localeCompare(b[1], 'pt'));
+}
+
+/* quantas vezes a ficha tem um talento (alguns do SW5e podem ser escolhidos várias vezes) */
+const swVezesDoTalento = (f, chave) => (f.tl || []).filter(t => t.k === chave).length;
+
+(function swRegistraOpcoesDeCombate() {
+  if (!window.ESC || !window.SW5E || !SW5E.OPCOES) return;
+  const manobras = swOpcoesDoGrupo('manobras'),
+    estilos = swOpcoesDoGrupo('estilos'),
+    formas = swOpcoesDoGrupo('formas'),
+    maestrias = swOpcoesDoGrupo('maestrias');
+  const dicaManobras =
+    'Cada manobra gasta um Dado de Superioridade (veja Recursos). Físicas usam FOR, DES ou CON; mentais, INT, SAB ou CAR; ' +
+    'gerais, qualquer atributo. CD = 8 + proficiência + esse atributo.';
+  const dicaEstilo = 'Escolha a sua especialidade de combate.';
+  const grupos = [
+    { id: 'sw_estG', n: 'Estilo de Luta', cls: 'sw_guerreiro', qtd: [[1, 1]], qtdSub: { re: /assault_specialist$/, lv: 10 }, dica: dicaEstilo, o: estilos },
+    { id: 'sw_estD', n: 'Estilo de Luta', cls: 'sw_guardiao', qtd: [[2, 1]], dica: dicaEstilo, o: estilos },
+    { id: 'sw_estB', n: 'Estilo de Luta', cls: 'sw_batedor', qtd: [[2, 1]], dica: dicaEstilo, o: estilos },
+    { id: 'sw_manG', n: 'Manobras', cls: 'sw_guerreiro', qtd: (n, sk) => swManobrasConhecidas({ c: 'sw_guerreiro', n, sk }), dica: dicaManobras, o: manobras },
+    { id: 'sw_manE', n: 'Manobras', cls: 'sw_erudito', qtd: n => swManobrasConhecidas({ c: 'sw_erudito', n }), dica: dicaManobras, o: manobras },
+    {
+      id: 'sw_formas',
+      n: 'Forma de Sabre de Luz',
+      cls: 'sw_guardiao',
+      sub: /_form$/,
+      qtd: [[3, 1]],
+      dica: 'A forma do seu arquétipo (ou outra, se já conhecer essa). Adotar uma forma costuma custar uma ação bônus.',
+      o: formas
+    },
+    {
+      id: 'sw_estT',
+      n: 'Estilo de Luta (Estilista de Combate)',
+      feat: 'sw5e_fighting_stylist',
+      max: f => swVezesDoTalento(f, 'sw5e_fighting_stylist'),
+      o: estilos
+    },
+    {
+      id: 'sw_formasT',
+      n: 'Formas de Sabre (Iniciado nas Formas)',
+      feat: 'sw5e_formfighting_dabbler',
+      max: () => 1,
+      dica: 'Quem já conhece formas aprende mais com este talento (veja o texto do talento).',
+      o: formas
+    },
+    {
+      id: 'sw_maestrias',
+      n: 'Maestrias de Combate',
+      feat: 'sw5e_fighting_master',
+      max: f => swVezesDoTalento(f, 'sw5e_fighting_master'),
+      o: maestrias
+    }
+  ];
+  for (const grupo of grupos) ESC.G.push({ v: '*', sw: true, ...grupo });
+})();

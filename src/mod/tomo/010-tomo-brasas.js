@@ -206,7 +206,7 @@ function indiceDoTomo(ed) {
       });
     };
   ESC.G.forEach(g => {
-    if (/^maest/.test(g.id) || !OPV(g.v)) return;
+    if (g.sw || /^maest/.test(g.id) || !OPV(g.v)) return; // grupos do SW5e ficam no Holocron
     ((ed === '24' && g.o24) || g.o).forEach(o => opa(g.id + '.' + o[0], o[1], g.n, g.cls, o[2], o[3], o[5], o[4]));
   });
   Object.entries(window.INV || {}).forEach(([k, v]) => {
