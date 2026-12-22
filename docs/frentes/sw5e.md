@@ -15,7 +15,7 @@ poderes de Força/Tecnologia pagos com pontos.
   (fundo #04060d, painéis azul-escuros, `--acc` âmbar #ffb627, `--sup` azul holograma #5ccfff, fonte Oxanium).
   Nova ficha, Oficina e Tomo no modo SW5e mostram "em construção" (`SW_OBRAS`, `swObrasHTML`, `swObrasModal` em `95-sw5e/010-tela-inicial.js`).
   Teste: `testes/sw5e.py` (26 verificações, grupo 3).
-- **E1a ✅ (21/12, versão 2026.12.23-p): criação de personagem com o livro básico (PHB) do SW5e.**
+- **E1a ✅ (21/12, versão 2026.12.23-q): criação de personagem com o livro básico (PHB) do SW5e.**
   - Dados: `ferramentas/sw5e/extrai.py <clone>/packs/src` grava `ferramentas/sw5e/dados/base.json` (só números e nomes: dado, salvaguardas,
     perícias, níveis de aumento, habilidades por nível, arquétipos, espécies com atributos/deslocamento/perícias/idiomas, antecedentes) e o texto
     em inglês só em /tmp (referência). Textos em português, com palavras próprias, em `ferramentas/sw5e/pt/*.json` (escritos por agentes com
