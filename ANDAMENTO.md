@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 1 · claude/dnd-subclasses-4 · 22/12/2026 18:30 (fila de subclasses e magias com duração) |
+| automacao-dnd | conta 1 · claude/dnd-subclasses-5 · 22/12/2026 19:15 (fila: Animar Objetos, Galhos, companheiro, Passo Distante) |
 | conteudo-2014 | livre |
 | cyberpunk | livre |
 | ficha | livre |
