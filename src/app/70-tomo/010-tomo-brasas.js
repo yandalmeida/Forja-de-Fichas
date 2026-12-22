@@ -40,7 +40,7 @@ const tmNum = n => String(n).replace('.', ','),
   tmM = n => tmNum(n) + ' m',
   tmLista = L => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1]);
 const tmA = a => (Array.isArray(a) ? a.filter(x => AB[x]) : AB[a] ? [a] : a ? A.slice() : []);
-const tmSk = k => (SK.find(x => x[0] === k) || [, k])[1];
+const tmSk = k => (SK.find(x => x[0] === k) || [undefined, k])[1];
 /* nome do livro de onde veio o verbete */
 const tmLivro = (pk, ed) => (pk === 'hb' ? 'Sua criação' : livroN(pk || (ed === '14' ? 'phb14' : 'phb24')) || 'Livro do Jogador 20' + ed);
 const tmRest = { curto: 'descanso curto ou longo', curto1: '1 no descanso curto, todos no longo', longo: 'descanso longo', combate: 'fim do combate' };
@@ -271,7 +271,7 @@ function tmIdx(ed) {
       go: i < 13 ? 0 : 1,
       m: wpDado(w, F.sis) + ' ' + w[2],
       r: wpProps(w[0])
-        .map(k => (WPROPS.find(x => x[0] === k) || [, k])[1])
+        .map(k => (WPROPS.find(x => x[0] === k) || [undefined, k])[1])
         .concat(w[3] === 'f' ? ['Acuidade'] : [])
         .join(', '),
       w,
@@ -664,8 +664,7 @@ function tmClasse(e, ed) {
       ...E.K.map(([q]) => (o.r[q] == null ? '—' : esc(o.r[q]))),
       ...(E.pact ? [o.pact ? o.pact.q : '—', o.pact ? o.pact.lv + 'º' : '—'] : Array.from({ length: E.mx || 0 }, (_, j) => o.slots[j] || '—'))
     ]);
-  const G = ESC.G.filter(g => g.cls === k && !/^maest/.test(g.id) && (g.v === '*' || g.v === ed)),
-    op = tmIdx(ed).L.filter(x => x.c === 'opcoes' && x.cls.includes(k)),
+  const op = tmIdx(ed).L.filter(x => x.c === 'opcoes' && x.cls.includes(k)),
     gn = [...new Set(op.map(x => x.gr))],
     nm = tmIdx(ed).L.filter(x => x.c === 'magias' && x.cls.includes(k)).length;
   const tri = tmTrilha(L, max, 1),
@@ -793,7 +792,7 @@ function tmBg(e, ed) {
     B = PROFS.bgx('20' + ed, e.id) || {},
     fa = [],
     it = (B.it || []).map(x => (Array.isArray(x) ? x[0] + (x[1] > 1 ? ' (' + x[1] + ')' : '') : (TL.I[x] || {}).n || x)),
-    fe = (B.fixo || []).map(k => (PROFS.FN[k] || [, k])[1]);
+    fe = (B.fixo || []).map(k => (PROFS.FN[k] || [undefined, k])[1]);
   if (B.esc) fe.push((B.esc.q || 1) + ' de ' + B.esc.de + ' à escolha');
   if ((v.a || []).length) fa.push(['Atributos', v.a.map(a => AN[a]).join(', ')]);
   fa.push(['Perícias', (v.sk || []).map(tmSk).join(', ')]);
@@ -897,7 +896,7 @@ function tmMagia(e, ed) {
 }
 function tmEquip(e, ed) {
   const fa = [];
-  let h = '';
+  let h;
   if (e.w) {
     const w = e.w,
       al = ALC_D[w[0]],
@@ -923,7 +922,7 @@ function tmEquip(e, ed) {
       },
       P = pr.concat(w[3] === 'f' && !pr.includes('acuidade') ? ['acuidade'] : []);
     h = P.length
-      ? `<h2>Propriedades</h2>${P.map(k => tmFt(0, (WPROPS.find(x => x[0] === k) || [, 'Acuidade'])[1], k === 'acuidade' ? 'Pode usar FOR ou DES no ataque e no dano, o mesmo para os dois.' : PX[k])).join('')}`
+      ? `<h2>Propriedades</h2>${P.map(k => tmFt(0, (WPROPS.find(x => x[0] === k) || [undefined, 'Acuidade'])[1], k === 'acuidade' ? 'Pode usar FOR ou DES no ataque e no dano, o mesmo para os dois.' : PX[k])).join('')}`
       : '<p class="mute">Nenhuma propriedade especial.</p>';
   } else if (e.a) {
     const a = e.a;
@@ -1128,8 +1127,7 @@ function tmVerb(e, ed) {
     v = tmFiltra(e.c, ed),
     i = v.indexOf(e),
     a = v[i - 1],
-    p = v[i + 1],
-    of = seloDe(e.pk);
+    p = v[i + 1];
   return `<article class="tmverb" data-tmk="${esc(k)}"><header class="tmcab"><div><p class="tmmg"><a href="#tomo/${e.c}">${esc(S[1])}</a></p><h1>${esc(e.n)}</h1>${e.en && e.c !== 'regras' && e.be !== e.bn ? `<p class="mute tmen">${esc(e.en)}</p>` : ''}<p class="tmor">${e.c === 'criaturas' && !e.pk ? seloHTML('') + ' SRD 5.2.1' : seloHTML(e.pk || (ed === '14' ? 'phb14' : '')) + ' ' + esc(tmLivro(e.pk, ed))}</p></div>
  <div class="tmac"><button class="btn sm" data-a="tmfav" aria-pressed="${fv}">${fv ? '★ Nos favoritos' : '⭐ Favoritar'}</button>${e.c === 'regras' || e.c === 'divindades' ? '' : `<button class="btn sm" data-a="tmcmp">⇄ Comparar</button>`}<button class="btn sm" data-a="tmlink">🔗 Copiar link</button></div></header>
  ${o ? `<p class="tmout">Você está lendo a versão de 20${ed}. <a href="${esc(tmUrl(o.c, o.id, o.ed))}">Ver ${o.n === e.n ? '' : esc(o.n) + ' '}em 20${o.ed}</a></p>` : ''}
@@ -1141,7 +1139,7 @@ function tmCompHTML(a, b, ed) {
     ks = [...new Set(X.flatMap(x => x.C.fatos.map(f => f[0])))];
   return `<header class="tmcab"><div><p class="tmmg"><a href="#tomo/${a.c}">${esc(tmS(a.c)[1])}</a></p><h1>Lado a lado</h1></div></header>${tmTab(
     ['', ...X.map(x => `<a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a>`)],
-    ks.map(k => [`<b>${esc(k)}</b>`, ...X.map(x => (x.C.fatos.find(f => f[0] === k) || [, '—'])[1])]),
+    ks.map(k => [`<b>${esc(k)}</b>`, ...X.map(x => (x.C.fatos.find(f => f[0] === k) || [undefined, '—'])[1])]),
     'cp'
   )}<div class="tmlado">${X.map(x => `<section><h2 class="tmh"><a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a></h2><p class="tmor">${seloHTML(x.e.pk)} ${esc(tmLivro(x.e.pk, x.e.ed))}</p><div class="tmco">${x.C.h}</div></section>`).join('')}</div>`;
 }
@@ -1196,7 +1194,7 @@ function renderTomo() {
     s.textContent = TM_CSS;
     document.head.appendChild(s);
   }
-  const [c, id, x, y] = tmRota();
+  const [c, id, x] = tmRota();
   if (id && c !== 'comparar') TM.ed = x === '2014' ? '14' : tmGet(c, id, '24') ? '24' : tmGet(c, id, '14') ? '14' : '24';
   const ed = tmEd();
   if (c !== TM.c) {

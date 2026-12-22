@@ -1238,7 +1238,6 @@ Object.assign(act, {
   },
   invmag(b) {
     const f = F(),
-      c = calc(f),
       n = b.dataset.v,
       d = MG.porNome[n.toLowerCase()],
       inv = (window.INV || {})[String(b.dataset.k).split('#')[0]] || {},
@@ -2075,7 +2074,6 @@ Object.assign(act, {
     upd(f => (f.conc = ''));
   },
   rconc() {
-    const v = 0;
     rollConc(10);
   },
   itadd() {

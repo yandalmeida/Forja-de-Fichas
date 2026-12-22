@@ -799,8 +799,7 @@ function zonaModalHTML(o) {
    q = dados do ataque {t:total, n:dado, ca, c:corpo a corpo, s:token atacante} */
 const ELEM = ['acido', 'frio', 'fogo', 'eletrico', 'trovejante'];
 function feitosDe(f) {
-  const L = [],
-    lv = nvF(f);
+  const L = [];
   (f.classes || []).forEach(x => {
     const l = Math.min(30, +x.n || 0);
     for (let i = 1; i <= l; i++) {
@@ -1021,7 +1020,7 @@ function reacSegura(t, v, tipo, de, cr, q, u) {
     s: CB.fonte || null,
     ts: Date.now()
   };
-  let O = [];
+  let O;
   try {
     O = reacOpc(it);
   } catch (e) {

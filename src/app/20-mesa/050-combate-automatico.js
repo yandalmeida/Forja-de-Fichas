@@ -5,7 +5,7 @@ const cbOn = k => cbTrava() && cbCfg()[k] !== false;
 const iniEntDe = t => (t ? iniEnts().find(e => entTem(e, t)) || null : null);
 const condDe = t => (t ? mpInfo(t).cond : []);
 const efsDe = t => (t && t.dados && t.dados.efs) || [];
-const condNm = k => (MP_COND.find(c => c[0] === k) || [, , k])[2].split(' (')[0];
+const condNm = k => (MP_COND.find(c => c[0] === k) || [undefined, undefined, k])[2].split(' (')[0];
 const mtTxt = n => String(Math.round(n * 10) / 10).replace('.', ',') + ' m';
 const SEM_ACAO = ['incapacitado', 'atordoado', 'paralisado', 'petrificado', 'inconsciente', 'morto'];
 const incapDe = t => {

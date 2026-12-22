@@ -87,7 +87,7 @@ function mpFicha(u) {
   if (!src) return { m };
   const k = (loc ? 'L' : '') + (src.updatedAt || 0) + ':' + (src.id || '');
   if (mpFC[u] && mpFC[u].k === k) return mpFC[u];
-  let f = null,
+  let f,
     c = null;
   try {
     f = norm(clone(src));
@@ -702,8 +702,7 @@ function mpTick() {
 function mapaAbaHTML() {
   if (MP.off)
     return '<div class="info" style="margin-top:12px">O mapa ainda não foi ativado no banco. Peça para quem cuida do Supabase rodar o arquivo <b>supabase_mapa.sql</b>.</div>';
-  const m = SES.souMestre,
-    temMeu = [...MP.toks.values()].some(t => t.membro === SBuser.id);
+  const m = SES.souMestre;
   return `<div id="mapaWrap" class="${MP.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mpBarHTML()}<div class="mppan"><div id="mpFly">${mpFlyHTML()}</div><div id="mpAoeBox">${aoeBoxHTML()}</div><div id="mpMselBox">${mselBoxHTML()}</div><div id="mpGradeBox">${m && MP.gradeAb ? mpGradeBoxHTML() : ''}</div><div id="mpFogBox">${m && MP.fogAb ? mpFogBoxHTML() : ''}</div><div id="mpAreaBox">${MP.areaAb ? mpAreaBoxHTML() : MP.desAb ? mpDesBoxHTML() : MP.notaAb ? mpNotaBoxHTML() : MP.murAb && m ? mpMurBoxHTML() : MP.tpAb && m ? tpBoxHTML() : MP.gatAb && m ? gatBoxHTML() : ''}</div><div id="mpSvBox">${cbExtraHTML() + svPainelHTML()}</div></div>
  <div class="mapa${MP.regua ? ' regua' : ''}${MP.selTool ? ' seltool' : ''}" id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom."><canvas id="mapaFx" aria-hidden="true"></canvas><div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden><svg id="mapaGrade" aria-hidden="true"></svg><canvas id="mapaFog" aria-hidden="true"></canvas><canvas id="mapaDin" aria-hidden="true" hidden></canvas><svg id="mapaObjs" aria-hidden="true"></svg><svg id="mapaTp" aria-hidden="true"></svg><div id="mapaToks"></div><div id="mapaNotas"></div><svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true"></svg><svg id="mapaMsel" aria-hidden="true"></svg><div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MP.iniAb ? '' : ' min'}" id="mpIni"${MP.iniAb || iniModo() ? '' : ' hidden'}>${iniHTML()}</div></div><div id="mapaSel"></div></div></div>`;
 }

@@ -145,14 +145,6 @@ document.addEventListener('input', e => {
 
 /* ---- ambiente: música, relógio, clima ---- */
 const ambO = k => SES && MO.m.get(k + '-' + SES.id);
-function ambBarHTML() {
-  if (!SES) return '';
-  const M = SES.souMestre,
-    so = ambO('som'),
-    tocando = so && so.dados && so.dados.play,
-    r = ambO('rel');
-  return `${M ? '<button class="btn sm" data-a="mpamb" title="Música, relógio e clima">🎭<span class="lb"> Ambiente</span></button>' : ''}<button class="btn sm" data-a="mptab" title="Tabelas aleatórias">📜<span class="lb"> Tabelas</span></button>${tocando ? `<button class="btn sm${SOM.ok ? '' : ' pri'}" data-a="somver" title="Música">${SOM.ok ? (SOM.mudo ? '🔇' : '🎵') : '🔊 Ouvir'}</button>` : ''}${r ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(relTxt(r.dados))}</span>` : ''}`;
-}
 /* música */
 const SOM = {
   a: null,

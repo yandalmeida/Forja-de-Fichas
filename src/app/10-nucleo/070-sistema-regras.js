@@ -791,8 +791,7 @@ function edtModal(tipo, i, g, pre) {
       )}</select></div><div id="ed-dw"${ft.g ? ' hidden' : ''}><label for="ed-o">Origem (opcional)</label><input id="ed-o" value="${esc(ft.de || '')}" placeholder="Ex.: Dádiva do mestre"></div></div><div style="margin-bottom:8px"><label for="ed-ca">Bônus de CA</label><input id="ed-ca" type="number" inputmode="numeric" value="${+ft.ca || 0}"></div><label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px"><input type="checkbox" id="ed-fu"${ft.u ? ' checked' : ''} style="width:20px;min-height:20px"> Tem usos limitados</label><div id="ed-uf"${ft.u ? '' : ' hidden'} style="margin-bottom:8px">${usoForm(f, ft.u)}</div>`;
   let extra = '';
   if (tipo === 'item') {
-    const x = f.itens[i],
-      d = TL.I[x.k] || {};
+    const x = f.itens[i];
     hb = !!(x.k && x.k.startsWith('hb_') && HB[x.k.slice(3)]);
     nome = x.n;
     txt = hb ? HB[x.k.slice(3)].r || '' : x.obs || '';

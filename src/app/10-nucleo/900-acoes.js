@@ -549,7 +549,6 @@ Object.assign(act, {
   },
   itrm(b) {
     upd(f => {
-      const old = calc(f).pv;
       f.itens.splice(+b.dataset.v, 1);
       if (f.pv.atual > calc(f).pv) f.pv.atual = calc(f).pv;
     });

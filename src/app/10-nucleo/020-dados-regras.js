@@ -276,7 +276,7 @@ function munModalHTML(f, i) {
 function wpInfoHTML(n, f) {
   if (!n) return 'Escolha uma arma básica para copiar dano, propriedades, alcance, proficiência e maestria.';
   const M = PROFS.MPROP[PROFS.MAEST[n]],
-    p = [...((WP.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []), ...wpProps(n).map(k => (WPROPS.find(x => x[0] === k) || [, k])[1])],
+    p = [...((WP.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []), ...wpProps(n).map(k => (WPROPS.find(x => x[0] === k) || [undefined, k])[1])],
     r = ALC_D[n] || ALC_A[n],
     tem = f && M && !!maestDe(f, n, { nome: n, base: n });
   return [

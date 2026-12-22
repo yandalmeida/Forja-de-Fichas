@@ -426,8 +426,6 @@ function dsfAplica(E_, volta) {
         delete c.y;
       }
       if (Object.keys(c).length) {
-        const x0 = t.x,
-          y0 = t.y;
         Object.assign(t, c);
         tokCols(id, { ...c, atualizado: new Date().toISOString() });
         if ('x' in c || 'y' in c) {

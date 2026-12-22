@@ -602,8 +602,7 @@ function ajOpc(E, t, it) {
     O = [],
     R_ = allRes(f, c),
     vis = new Set(),
-    lv = c.lvl,
-    P_ = n => O.some(o => o.n === n);
+    lv = c.lvl;
   const res = rx => {
     const r = R_.find(z => rx.test(z.n) && +z.max > 0);
     return r ? { id: r.id, r, sobra: r.max - (+(f.res || {})[r.id] || 0) } : null;

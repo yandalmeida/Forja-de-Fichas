@@ -266,7 +266,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target && (e.target.id === 'cx-e' || e.target.id === 'cx-s')) {
     e.preventDefault();
-    authSupa(!!$('#loginTela') ? lgModo === 'criar' : false);
+    authSupa($('#loginTela') ? lgModo === 'criar' : false);
     return;
   }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.fc')) {

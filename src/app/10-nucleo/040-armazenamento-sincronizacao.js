@@ -686,8 +686,7 @@ function ligarNuvem(db, me) {
 let SB = null,
   SBuser = null;
 function supaDB(sb, uid) {
-  const kindOf = p => (p.includes('/lists/hb') ? 'hb' : 'ficha'),
-    timers = [];
+  const kindOf = p => (p.includes('/lists/hb') ? 'hb' : 'ficha');
   return {
     doc(p) {
       const id = p.split('/').pop(),

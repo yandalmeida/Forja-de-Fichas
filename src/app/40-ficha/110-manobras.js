@@ -65,7 +65,7 @@ function manUse(nm) {
   const r = allRes(f, c),
     sl = r.find(y => y.id === 'manobras'),
     sp = r.find(y => y.id === 'manpred');
-  let usado = '';
+  let usado;
   const predOk = sp && sp.max && f.man.pre === x[1] && (+f.res.manpred || 0) < sp.max;
   if (sl && (+f.res.manobras || 0) < sl.max) {
     f.res.manobras = (+f.res.manobras || 0) + 1;

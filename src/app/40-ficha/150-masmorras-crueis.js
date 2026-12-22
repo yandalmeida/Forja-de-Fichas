@@ -174,8 +174,7 @@ function psiHTML(f, c) {
   const P = psiInfo(f, c);
   if (!P) return '';
   f.psi = f.psi || { disc: [], tal: [], foco: '' };
-  const ps = f.psi,
-    tier = c.lvl >= 17 ? 4 : c.lvl >= 11 ? 3 : c.lvl >= 5 ? 2 : 1;
+  const ps = f.psi;
   const disc = ps.disc.filter(k => PS.D[k]),
     tal = ps.tal.filter(k => PS.T[k]);
   return `<div class="card" style="margin-bottom:12px"><h3>Psiônica <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">Inteligência</span></h3>

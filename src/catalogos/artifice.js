@@ -33,7 +33,6 @@ const LISTA=['Espirro Ácido','Lâmina Trovejante','Criar Fogueira','Luzes Danç
  'Piscar','Cochilo','Criar Alimentos e Água','Dissipar Magia','Arma Elemental','Flechas Flamejantes','Voo','Glifo de Proteção','Velocidade','Fortaleza do Intelecto','Proteção contra Energia','Revivificar','Servo Minúsculo','Respirar na Água','Andar na Água',
  'Olho Arcano','Ruína Elemental','Fabricar','Liberdade de Movimento','Baú Secreto','Cão Fiel','Santuário Particular','Esfera Resiliente','Moldar Rochas','Pele de Pedra','Invocar Constructo',
  'Animar Objetos','Mão Arcana','Criação','Restauração Maior','Fortalecer Perícia','Transmutar Rocha','Muralha de Pedra'];
-const N=t=>({nota:t});
 const INF=[['propulsao','Armadura de Propulsão Arcana',14,'Armadura: +1,5 m, punhos lançáveis (1d8 de energia, 6/18 m, voltam) e membros substituídos.'],
  ['forca','Armadura de Força Mágica',10,'Armadura com 6 cargas: gaste uma para somar INT a testes de FOR ou evitar cair.'],
  ['botas','Botas do Caminho Sinuoso',6,'Ação bônus: teletransporta até 4,5 m para um lugar onde esteve no turno.'],

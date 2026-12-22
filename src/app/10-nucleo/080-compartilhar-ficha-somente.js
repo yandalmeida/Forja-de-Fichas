@@ -66,16 +66,6 @@ function grupoAuto(x) {
   if (d.cat === 'Equipamento' || /pacote|mochila|corda|tocha|saco|barraca|roupa|robe/i.test(x.n)) return 'Equipamento';
   return 'Outros';
 }
-function novoGrupoInvOld(i) {
-  modal(
-    `<h3>Novo grupo</h3><div><label for="ig-n">Nome do grupo</label><input id="ig-n" placeholder="Ex.: Mochila do cavalo, Tesouro, Presentes"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="invgok" data-v="${i}">Criar e mover</button></div>`
-  );
-  setTimeout(() => {
-    const e = $('#ig-n');
-    if (e) e.focus();
-  }, 50);
-}
-/* Maestria em Armas (2024) na mesa: o que acontece depois do ataque com a arma */
 function mstDe(f, x, k, c) {
   try {
     if (f.sis === '2014') return null;
@@ -90,9 +80,7 @@ function mstDe(f, x, k, c) {
 }
 function mstAplica(M, src, alv, H) {
   if (!SES || !M) return;
-  const nm = M.n,
-    m2 = +mpG().m || 1.5,
-    E = { src: src.id, n: 1, anc: 'src' };
+  const E = { src: src.id, n: 1, anc: 'src' };
   if (M.k === 'raspao') {
     if (M.mod > 0)
       alv
@@ -473,7 +461,7 @@ function sitOpcoes(f, w, src, alvos, van) {
     if ((r.t || (d.id === 'smite' && !v14)) && sitUsou(src, d.id)) continue;
     if (r.furia && !(f.dmgX || {}).furia) continue;
     let mot = '',
-      ids = alvos;
+      ids;
     if (d.id === 'furtivo') {
       ids = [];
       for (const id of alvos) {

@@ -1063,7 +1063,7 @@ function mpSelPos() {
     mg = 8;
   box.style.maxHeight = '';
   const W = box.offsetWidth;
-  let H = box.offsetHeight,
+  let H,
     x,
     y,
     DW = sr.width;

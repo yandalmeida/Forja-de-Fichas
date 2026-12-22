@@ -60,7 +60,6 @@ const MAN=[
  ['varrer','Ataque Varredor (Tático)',3,'Ao acertar corpo a corpo: outra criatura a 1,5 m do alvo e ao seu alcance sofre dano igual ao dado, se o ataque também a acertaria.',S(TAT)],
  ['mirado','Ataque Mirado (Tático)',3,'Soma o dado a uma jogada de ataque com arma (antes ou depois de rolar).',S(TAT)],
  ['derrubar','Ataque Derrubador (Tático)',3,'Ao acertar com arma: soma o dado ao dano; alvo Grande ou menor faz FOR ou cai.',S(TAT)]];
-const N=t=>({nota:t}),SN=(re,t)=>({...S(re),nota:t});
 const DESC=[
  ['adaptavel','Adaptável',7,'Quando o alvo da Análise Crítica cai a 0 PV, reação para analisar outra criatura ao alcance.'],
  ['arcano','Amador Arcano',2,'Uma magia de 1º círculo da lista do mago, conjurada sem espaço 1×/descanso longo, com INT.',{rs:{n:'Amador Arcano',max:1,rest:'longo'}}],

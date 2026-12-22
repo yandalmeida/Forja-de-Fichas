@@ -42,8 +42,7 @@ function invHTML(f, c) {
   const n = +b.n,
     max = window.INV_N(f.sis, n);
   f.inv = f.inv || [];
-  const I = window.INV,
-    ps = pactoDe(f);
+  const I = window.INV;
   const pac =
     f.sis !== '2024' && n >= 3
       ? `<div style="margin-bottom:10px"><label>Dádiva do Pacto</label><div class="chips">${['lamina', 'corrente', 'tomo']

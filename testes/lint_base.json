@@ -1,80 +1,4 @@
 {
- "src/app/10-nucleo/020-dados-regras.js": {
-  "no-sparse-arrays": 1
- },
- "src/app/10-nucleo/040-armazenamento-sincronizacao.js": {
-  "no-unused-vars": 1
- },
- "src/app/10-nucleo/050-calculos-automaticos.js": {
-  "no-sparse-arrays": 2,
-  "no-useless-assignment": 1
- },
- "src/app/10-nucleo/070-sistema-regras.js": {
-  "no-unused-vars": 1
- },
- "src/app/10-nucleo/080-compartilhar-ficha-somente.js": {
-  "no-unused-vars": 3,
-  "no-useless-assignment": 1
- },
- "src/app/10-nucleo/090-dados.js": {
-  "no-unused-vars": 1
- },
- "src/app/10-nucleo/900-acoes.js": {
-  "no-unused-vars": 1
- },
- "src/app/20-mesa/020-mapa-sessao.js": {
-  "no-unused-vars": 1,
-  "no-useless-assignment": 1
- },
- "src/app/20-mesa/030-invisibilidade-enxerga.js": {
-  "no-useless-assignment": 1
- },
- "src/app/20-mesa/040-nevoa-fog-war.js": {
-  "no-unused-vars": 2
- },
- "src/app/20-mesa/050-combate-automatico.js": {
-  "no-sparse-arrays": 2
- },
- "src/app/20-mesa/060-altura-alcance-areas.js": {
-  "no-useless-assignment": 2
- },
- "src/app/20-mesa/080-dados-bonus-efeitos.js": {
-  "no-unused-vars": 1,
-  "no-useless-assignment": 1
- },
- "src/app/20-mesa/090-reacoes-entre-apps.js": {
-  "no-unused-vars": 1
- },
- "src/app/20-mesa/120-guardar-som-mestre.js": {
-  "no-unused-vars": 1
- },
- "src/app/40-ficha/110-manobras.js": {
-  "no-useless-assignment": 1
- },
- "src/app/40-ficha/140-invocacoes-misticas.js": {
-  "no-unused-vars": 1
- },
- "src/app/40-ficha/150-masmorras-crueis.js": {
-  "no-unused-vars": 1
- },
- "src/app/40-ficha/160-magias.js": {
-  "no-sparse-arrays": 2,
-  "no-unused-vars": 1
- },
- "src/app/40-ficha/900-acoes.js": {
-  "no-unused-vars": 2
- },
- "src/app/50-oficina/010-homebrew.js": {
-  "no-sparse-arrays": 1
- },
- "src/app/60-acoes/030-novidades.js": {
-  "no-extra-boolean-cast": 1
- },
- "src/app/70-tomo/010-tomo-brasas.js": {
-  "no-sparse-arrays": 5,
-  "no-unused-vars": 3,
-  "no-useless-assignment": 1
- },
  "src/app/90-cyberpunk/010-cyberpunk-red.js": {
   "no-unused-vars": 1
  },
@@ -83,20 +7,5 @@
  },
  "src/app/90-cyberpunk/050-criacao-ficha-cyberpunk.js": {
   "no-unused-vars": 2
- },
- "src/catalogos/academico.js": {
-  "no-unused-vars": 2
- },
- "src/catalogos/artifice.js": {
-  "no-unused-vars": 1
- },
- "src/catalogos/conteudo.js": {
-  "no-unused-vars": 1
- },
- "src/catalogos/regras.js": {
-  "no-unused-vars": 2
- },
- "src/mod/importar/010-ler-pdf.js": {
-  "no-control-regex": 1
  }
 }

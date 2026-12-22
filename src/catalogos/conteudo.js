@@ -921,7 +921,7 @@ const TAL={
  ].map(([k,n,c,a,r,x])=>['uat_'+k,[n,c,'uat',a,r.replace('por 1 minuto... 1d6','por 1 minuto, com 1d6'),x]]))
 };
 /* BGS: antecedentes de 2014. [nome, pacote, perícias, {fixo, esc, idi, po}, característica, nota] */
-const J=1,BG14={
+const BG14={
  espiao:['Espião','phb14',['enga','furt'],{fixo:['ladrao'],esc:'Jogos',po:15},'Contato Criminal','Variante do Criminoso.'],
  gladiador:['Gladiador','phb14',['acro','atua'],{fixo:['disfarce'],esc:'Instrumentos',po:15},'Por Aclamação Popular','Variante do Artista; leva uma arma exótica no lugar do instrumento.'],
  cavaleiro_bg:['Cavaleiro','phb14',['hist','pers'],{idi:1,esc:'Jogos',po:25},'Séquito: três seguidores leais','Variante do Nobre.'],

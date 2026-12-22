@@ -720,7 +720,7 @@ function efEdHTML(ef) {
 }
 function efTxt(ef) {
   if (!ef) return '';
-  const nm = k => (MP_COND.find(c => c[0] === k) || [, , k])[2];
+  const nm = k => (MP_COND.find(c => c[0] === k) || [undefined, undefined, k])[2];
   const p = [];
   if (ef.cond && ef.cond.length)
     p.push('Alvos: ' + ef.cond.map(nm).join(', ') + ({ falha: ' se falharem', acerto: ' se acertar', sempre: '' }[ef.quando || 'falha'] || ''));
@@ -1216,9 +1216,10 @@ function doCast(i, modo, lv) {
     f.conc = sp.nome;
   }
   const st = spStats(f, c, sp),
-    efM = efC ? efMolde(ef, d, sp, st, d ? d.kind : '') : null,
-    _r = efM && ef.retN ? (efM.ret = String(ef.retN * Math.max(1, +lv || 1))) : 0,
-    dm = dmgExpr(sp, d, c, st, lv),
+    efM = efC ? efMolde(ef, d, sp, st, d ? d.kind : '') : null;
+  /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
+  if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +lv || 1));
+  const dm = dmgExpr(sp, d, c, st, lv),
     lab = sp.nome + (nv && lv > nv ? ` (${lv}º)` : '');
   const kind = ef && ef.kd != null ? ef.kd : d ? d.kind : sp.dano ? 'AUTO' : '';
   if (kind === 'TEMP' && dm) {

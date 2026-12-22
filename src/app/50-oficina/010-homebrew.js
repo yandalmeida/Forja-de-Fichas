@@ -352,7 +352,7 @@ const hbDesc = h =>
               : h.tipo === 'tab'
                 ? tabLinhas(h).length + ' resultados'
                 : h.tipo === 'arma'
-                  ? [h.dado, h.tipo2, (h.props || []).map(k => (WPROPS.find(p => p[0] === k) || [, k])[1]).join(', ')].filter(Boolean).join(' · ')
+                  ? [h.dado, h.tipo2, (h.props || []).map(k => (WPROPS.find(p => p[0] === k) || [undefined, k])[1]).join(', ')].filter(Boolean).join(' · ')
                   : h.tipo === 'armd'
                     ? ({ l: 'Leve', m: 'Média', p: 'Pesada', e: 'Escudo' }[h.cat] || '') + ' · ' + (h.cat === 'e' ? '+' : 'CA ') + (+h.ca || 0)
                     : h.tipo === 'tok'

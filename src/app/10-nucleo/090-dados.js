@@ -323,8 +323,7 @@ function packChips(packs, sis, a) {
       [sis === '2014' ? 'Oficiais' : 'Oficiais de 2014 (adaptados)', OF14],
       ['Teste (Unearthed Arcana e Plane Shift)', UAP],
       ['Homebrew (não oficial)', L.filter(p => seloDe(p) === 'hb')]
-    ],
-    of = L.filter(p => seloDe(p) === 'of');
+    ];
   return `<div class="packs"><div class="row" style="gap:8px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(packs, sis, a + 'all')}<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button></div>${G.map(
     ([n, P], i) => {
       const q = P.filter(p => packs.includes(p)).length;

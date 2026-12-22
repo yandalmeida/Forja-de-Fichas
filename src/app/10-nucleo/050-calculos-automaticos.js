@@ -1534,7 +1534,7 @@ function eqPrev() {
   if (h.modo === 'add') EQR = h;
   const L = [],
     n = k => +h[k] || 0;
-  let sub = '',
+  let sub,
     ic = h.tp,
     pe = '';
   if (h.tp === 'arma') {
@@ -1550,7 +1550,7 @@ function eqPrev() {
         L.push(`<b>Com ${esc(f.nome || 'esta ficha')}</b> ${sg(k.hit)} para acertar, ${esc(k.dmg)} de dano`);
       } catch (e) {}
     }
-    const pr = [...(h.flag === 'f' ? ['Acuidade'] : []), ...h.props.map(k => (WPROPS.find(x => x[0] === k) || [, k])[1])];
+    const pr = [...(h.flag === 'f' ? ['Acuidade'] : []), ...h.props.map(k => (WPROPS.find(x => x[0] === k) || [undefined, k])[1])];
     if (pr.length) L.push(`<b>Propriedades</b> ${esc(pr.join(', ').toLowerCase())}`);
     if (h.base) {
       const inf = wpInfoHTML(h.base, f || null)
@@ -1562,7 +1562,7 @@ function eqPrev() {
   } else if (h.modo === 'hb') {
     const e = h.cat === 'e';
     ic = e ? 'escudo' : 'armadura';
-    sub = e ? 'Escudo' : 'Armadura ' + (EQ_CAT.find(x => x[0] === h.cat) || [, ''])[1].toLowerCase();
+    sub = e ? 'Escudo' : 'Armadura ' + (EQ_CAT.find(x => x[0] === h.cat) || [undefined, ''])[1].toLowerCase();
     L.push(`<b>CA</b> ${e ? sg(n('cab')) : n('cab') + (h.cat === 'l' ? ' + DES' : h.cat === 'm' ? ' + DES (até 2)' : '')}`);
     pe = 'Aparece em qualquer ficha, no inventário, em Adicionar.';
   } else if (h.tp === 'armadura') {

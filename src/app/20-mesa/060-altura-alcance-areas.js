@@ -844,9 +844,9 @@ function efDesvia(t, src, tot) {
   if (!e || (src && condDe(src).includes('cego'))) return '';
   const q = +e.img,
     r14 = regraDe(t) === '2014';
-  let des = false,
+  let des,
     some = true,
-    tx = '';
+    tx;
   if (r14) {
     const d = rnd(20),
       al = q >= 3 ? 6 : q === 2 ? 8 : 11;
