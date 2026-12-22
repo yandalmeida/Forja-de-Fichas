@@ -1,6 +1,6 @@
 # Quem está em qual frente
 
-Este branch só guarda a marcação das frentes (não publica nada na Vercel). Regras no CLAUDE.md, seção "Duas contas ao mesmo tempo".
+Este branch só guarda a marcação das frentes. O `vercel.json` daqui desliga a Vercel neste branch (sem ele, cada envio gastava uma publicação). Regras no CLAUDE.md, seção "Duas contas ao mesmo tempo".
 Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`git push origin coordenacao`). Ao terminar: volte para `livre`.
 
 | Frente | Situação |
