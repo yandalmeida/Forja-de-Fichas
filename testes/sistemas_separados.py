@@ -76,7 +76,7 @@ with sync_playwright() as p:
     W(300)
     armaduras = g.locator('#eq-add optgroup[label=Armaduras] option').evaluate_all('L=>L.map(o=>o.value)')
     ok('D&D, Adicionar: nenhuma armadura do SW5e', armaduras and not any(v.startswith('asw_') for v in armaduras), armaduras)
-    loja = E("LJ.lista=null;ljItens().filter(x=>/^asw_|^isw5e_/.test(x.id)).length")
+    loja = E("LOJA.lista=null;itensDaLoja().filter(x=>/^asw_|^isw5e_/.test(x.id)).length")
     ok('D&D, loja: nada do SW5e', loja == 0, loja)
     E("catMag({})")
     W(300)

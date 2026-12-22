@@ -1,7 +1,7 @@
 /* ================= LOJA DO INVENTÁRIO =================
    Catálogo de compra (armas, armaduras, equipamento, poções, itens mágicos, alquimia). Preços sugeridos em PO e editáveis na cesta.
    Ao levar: desconta das moedas (com troco entre PO/PP/PC) ou entra sem custo. */
-const LJ_WP = {
+const PRECO_ARMAS = {
   Adaga: 2,
   Azagaia: 0.5,
   Bordão: 0.2,
@@ -41,7 +41,7 @@ const LJ_WP = {
   Mosquete: 500,
   Pistola: 250
 };
-const LJ_AR = {
+const PRECO_ARMADURAS = {
   acolchoada: 5,
   couro: 10,
   couro_batido: 45,
@@ -56,7 +56,7 @@ const LJ_AR = {
   talas: 200,
   placas: 1500
 };
-const LJ_EQ = {
+const PRECO_EQUIPAMENTO = {
   mochila: 2,
   corda: 1,
   racoes: 0.5,
@@ -123,8 +123,8 @@ const LJ_EQ = {
   m_p_superior: 450,
   m_p_suprema: 1350
 };
-const LJ_RAR = { comum: 100, incomum: 400, raro: 4000, 'muito raro': 40000, lendário: 200000, artefato: 0 };
-const LJ_CATS = [
+const PRECO_POR_RARIDADE = { comum: 100, incomum: 400, raro: 4000, 'muito raro': 40000, lendário: 200000, artefato: 0 };
+const CATEGORIAS_DA_LOJA = [
   ['tudo', 'Tudo'],
   ['armas', '⚔ Armas'],
   ['armad', '🛡 Armaduras e escudos'],
@@ -134,9 +134,9 @@ const LJ_CATS = [
   ['alquimia', '⚗ Alquimia'],
   ['homebrew', '📜 Homebrew']
 ];
-const LJ_RARS = ['comum', 'incomum', 'raro', 'muito raro', 'lendário'];
-let LJ = { cat: 'tudo', q: '', rar: '', cesta: [], pagar: true };
-const ljPo = v => {
+const RARIDADES_DA_LOJA = ['comum', 'incomum', 'raro', 'muito raro', 'lendário'];
+let LOJA = { cat: 'tudo', q: '', rar: '', cesta: [], pagar: true };
+const precoTexto = v => {
   if (typeof F === 'function' && F() && ehSw(F())) return swCreditos(v);
   v = Math.round(v * 100) / 100;
   return (
@@ -146,16 +146,16 @@ const ljPo = v => {
     ) + (v >= 1 || v === 0 ? ' po' : '')
   );
 };
-function ljCatDe(d, k) {
+function categoriaNaLoja(d, k) {
   if (d.cat === 'Equipamento') return /^p_/.test(k) ? 'pocoes' : 'equip';
   if (d.cat === 'Poção' || (d.cat === 'Mágico' && d.uso)) return 'pocoes';
   if (d.cat === 'Mágico') return 'magicos';
   if (d.cat === 'Alquímico') return 'alquimia';
   return 'homebrew';
 }
-function ljItens() {
+function itensDaLoja() {
   if (F() && ehSw(F())) return swLojaItens(); /* SW5e: equipamento do SW5e em créditos */
-  if (LJ.lista) return LJ.lista;
+  if (LOJA.lista) return LOJA.lista;
   const L = [];
   WP.forEach((x, i) =>
     L.push({
@@ -165,7 +165,7 @@ function ljItens() {
       n: x[0],
       cat: 'armas',
       ic: '⚔',
-      pr: LJ_WP[x[0]] ?? 1,
+      pr: PRECO_ARMAS[x[0]] ?? 1,
       kg: WPKG[x[0]] || 0,
       r:
         x[1] +
@@ -189,7 +189,7 @@ function ljItens() {
         n: v[0],
         cat: 'armad',
         ic: '🛡',
-        pr: LJ_AR[k] ?? 10,
+        pr: PRECO_ARMADURAS[k] ?? 10,
         kg: ARMKG[k] || 0,
         r:
           'CA ' +
@@ -202,7 +202,7 @@ function ljItens() {
   L.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA' });
   Object.entries(TL.I).forEach(([k, d]) => {
     if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
-    const cat = ljCatDe(d, k),
+    const cat = categoriaNaLoja(d, k),
       nb = ARM_I.test(k) || ESC_I.test(k) ? +String(k).slice(-1) : +d.arma || 0,
       rar =
         cat === 'magicos' || (cat === 'pocoes' && d.cat === 'Mágico')
@@ -211,8 +211,8 @@ function ljItens() {
             : d.rar || 'incomum'
           : '',
       meia = d.uso || (d.cargas && !d.fx);
-    let pr = LJ_EQ[k];
-    if (pr == null) pr = rar ? Math.round((LJ_RAR[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
+    let pr = PRECO_EQUIPAMENTO[k];
+    if (pr == null) pr = rar ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
     const base = ARM_I.test(k) ? 'a' : d.arma !== undefined ? 'w' : ESC_I.test(k) ? '' : '';
     L.push({
       id: 'i' + k,
@@ -239,23 +239,23 @@ function ljItens() {
       base
     });
   });
-  return (LJ.lista = L);
+  return (LOJA.lista = L);
 }
-function ljFiltra() {
-  const q = semAc(LJ.q.toLowerCase().trim());
-  return ljItens().filter(
+function itensFiltradosDaLoja() {
+  const q = semAc(LOJA.q.toLowerCase().trim());
+  return itensDaLoja().filter(
     x =>
-      (LJ.cat === 'tudo' || x.cat === LJ.cat || (LJ.cat === 'armad' && x.kind === 'i' && x.base === 'a')) &&
-      (!LJ.rar || x.rar === LJ.rar) &&
+      (LOJA.cat === 'tudo' || x.cat === LOJA.cat || (LOJA.cat === 'armad' && x.kind === 'i' && x.base === 'a')) &&
+      (!LOJA.rar || x.rar === LOJA.rar) &&
       (!q || semAc((x.n + ' ' + x.r).toLowerCase()).includes(q))
   );
 }
-function ljMoedas(f) {
+function moedasDaFicha(f) {
   const m = f.moedas || {};
   return { po: +m.po || 0, pp: +m.pp || 0, pc: +m.pc || 0 };
 }
-const ljTotPc = M => M.po * 100 + M.pp * 10 + M.pc;
-function ljPaga(M, pc) {
+const totalEmCobre = M => M.po * 100 + M.pp * 10 + M.pc;
+function pagarComMoedas(M, pc) {
   M = { ...M };
   let need = Math.round(pc),
     g = 0;
@@ -280,37 +280,37 @@ function ljPaga(M, pc) {
   }
   return M;
 }
-function ljCestaTot() {
-  return LJ.cesta.reduce((a, l) => a + (+l.pr || 0) * l.q, 0);
+function totalDaCesta() {
+  return LOJA.cesta.reduce((a, l) => a + (+l.pr || 0) * l.q, 0);
 }
-function ljCardHTML(x) {
+function cartaoDaLojaHTML(x) {
   return (
     `<div class="lj-it" data-rar="${esc(x.rar || '')}"><div class="lj-ic" aria-hidden="true">${x.ic}</div>` +
     `<div><b>${esc(x.n)}</b>${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}${x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : ''}${x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : ''}</div>` +
-    (`</div><div class="lj-pe"><b>${x.pr ? ljPo(x.pr) : '—'}</b><button class="btn sm pri" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr` +
+    (`</div><div class="lj-pe"><b>${x.pr ? precoTexto(x.pr) : '—'}</b><button class="btn sm pri" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr` +
       ` ${esc(x.n)} na cesta">+ Cesta</button>`) +
     `</div></div>`
   );
 }
-function ljGradeHTML() {
-  const L = ljFiltra(),
+function gradeDaLojaHTML() {
+  const L = itensFiltradosDaLoja(),
     M = 180;
   return L.length
-    ? L.slice(0, M).map(ljCardHTML).join('') +
+    ? L.slice(0, M).map(cartaoDaLojaHTML).join('') +
         (L.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>` : '')
     : '<p class="lj-vazio" style="grid-column:1/-1">Nada encontrado com esse filtro.</p>';
 }
-function ljCestaHTML(f) {
-  const M = ljMoedas(f),
-    tot = ljCestaTot(),
-    tem = ljTotPc(M),
-    depois = LJ.pagar ? ljPaga(M, tot * 100) : M;
+function cestaHTML(f) {
+  const M = moedasDaFicha(f),
+    tot = totalDaCesta(),
+    tem = totalEmCobre(M),
+    depois = LOJA.pagar ? pagarComMoedas(M, tot * 100) : M;
   return (
-    `<h4><span>Cesta ${LJ.cesta.length ? `<span class="mute" style="font-size:13px">(${LJ.cesta.reduce((a, l) => a + l.q, 0)})</span>` : ''}</span>` +
-    `<button class="btn sm ghost" data-a="ljver" aria-expanded="${!!LJ.ab}">${LJ.ab ? 'Esconder' : 'Ver itens'}</button>` +
+    `<h4><span>Cesta ${LOJA.cesta.length ? `<span class="mute" style="font-size:13px">(${LOJA.cesta.reduce((a, l) => a + l.q, 0)})</span>` : ''}</span>` +
+    `<button class="btn sm ghost" data-a="ljver" aria-expanded="${!!LOJA.ab}">${LOJA.ab ? 'Esconder' : 'Ver itens'}</button>` +
     (`</h4><div class="lj-lista">${
-      LJ.cesta.length
-        ? LJ.cesta
+      LOJA.cesta.length
+        ? LOJA.cesta
             .map(
               (l, i) =>
                 `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
@@ -337,17 +337,17 @@ function ljCestaHTML(f) {
     }</div>
 ` +
       ` <div class="lj-fim">`) +
-    `<div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LJ.pagar ? 'on' : ''}">💰 Descontar das moedas</button>` +
-    `<button data-a="ljpag" data-v="0" class="${LJ.pagar ? '' : 'on'}">Pegar sem custo</button></div>
+    `<div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LOJA.pagar ? 'on' : ''}">💰 Descontar das moedas</button>` +
+    `<button data-a="ljpag" data-v="0" class="${LOJA.pagar ? '' : 'on'}">Pegar sem custo</button></div>
  <div class="lj-tot">` +
-    (`<span>Total</span><b>${ljPo(tot)}</b></div>${LJ.pagar ? `<div class="mute" style="font-size:12.5px">${depois ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc') : '<span style="color:var(--acc);font-weight:700">Faltam ' + ljPo((tot * 100 - tem) / 100) + '</span>'}</div>` : ''}
+    (`<span>Total</span><b>${precoTexto(tot)}</b></div>${LOJA.pagar ? `<div class="mute" style="font-size:12.5px">${depois ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc') : '<span style="color:var(--acc);font-weight:700">Faltam ' + precoTexto((tot * 100 - tem) / 100) + '</span>'}</div>` : ''}
 ` +
-      ` <button class="btn pri" data-a="ljok"${LJ.cesta.length && (!LJ.pagar || depois) ? '' : ' disabled'}>Levar para a ficha</button>`) +
+      ` <button class="btn pri" data-a="ljok"${LOJA.cesta.length && (!LOJA.pagar || depois) ? '' : ' disabled'}>Levar para a ficha</button>`) +
     `</div>`
   );
 }
-function ljHTML(f) {
-  const M = ljMoedas(f);
+function lojaHTML(f) {
+  const M = moedasDaFicha(f);
   return (
     `<div class="loja"><div class="lj-top"><div><h3>💰 Loja</h3><small class="mute">${esc(f.nome || 'Personagem')}</small>` +
     `</div><div class="lj-ouro" aria-label="Moedas">${(ehSw(f)
@@ -363,40 +363,40 @@ function ljHTML(f) {
     `<button class="x" data-a="fechamodal" aria-label="Fechar a loja">✕</button></div>
  <div class="lj-filt">` +
     (`<input id="lj-q" type="search" placeholder="${ehSw(f) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item (ex.: espada, corda, poção, anel)'}"` +
-      ` value="${esc(LJ.q)}" autocomplete="off" aria-label="Pesquisar na loja">`) +
-    (`<div class="lj-cats chips" role="group" aria-label="Categorias">${LJ_CATS.filter(
-      ([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(f)) || ljItens().some(x => x.cat === k)
+      ` value="${esc(LOJA.q)}" autocomplete="off" aria-label="Pesquisar na loja">`) +
+    (`<div class="lj-cats chips" role="group" aria-label="Categorias">${CATEGORIAS_DA_LOJA.filter(
+      ([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(f)) || itensDaLoja().some(x => x.cat === k)
     )
-      .map(([k, n]) => `<button class="chip${LJ.cat === k ? ' on' : ''}" data-a="ljcat" data-v="${k}" aria-pressed="${LJ.cat === k}">${n}</button>`)
+      .map(([k, n]) => `<button class="chip${LOJA.cat === k ? ' on' : ''}" data-a="ljcat" data-v="${k}" aria-pressed="${LOJA.cat === k}">${n}</button>`)
       .join(
         ''
-      )}</div>${LJ.cat === 'magicos' || LJ.cat === 'pocoes' ? `<div class="lj-cats chips" role="group" aria-label="Raridade"><button class="chip${!LJ.rar ? ' on' : ''}" data-a="ljrar" data-v="">Todas</button>${LJ_RARS.map(r => `<button class="chip${LJ.rar === r ? ' on' : ''}" data-a="ljrar" data-v="${r}">${r}</button>`).join('')}</div>` : ''}</div>
+      )}</div>${LOJA.cat === 'magicos' || LOJA.cat === 'pocoes' ? `<div class="lj-cats chips" role="group" aria-label="Raridade"><button class="chip${!LOJA.rar ? ' on' : ''}" data-a="ljrar" data-v="">Todas</button>${RARIDADES_DA_LOJA.map(r => `<button class="chip${LOJA.rar === r ? ' on' : ''}" data-a="ljrar" data-v="${r}">${r}</button>`).join('')}</div>` : ''}</div>
 ` +
       ` <div class="lj-corpo">`) +
-    `<div class="lj-grade" id="lj-grade">${ljGradeHTML()}</div><aside class="lj-cesta${LJ.ab ? ' ab' : ''}" id="lj-cesta" aria-label="Cesta">${ljCestaHTML(f)}</aside>` +
+    `<div class="lj-grade" id="lj-grade">${gradeDaLojaHTML()}</div><aside class="lj-cesta${LOJA.ab ? ' ab' : ''}" id="lj-cesta" aria-label="Cesta">${cestaHTML(f)}</aside>` +
     `</div></div>`
   );
 }
-function ljRender() {
+function desenhaLoja() {
   const f = F();
   if (!f) return;
-  modal(ljHTML(f));
+  modal(lojaHTML(f));
 }
-function ljCestaRender() {
+function desenhaCesta() {
   const f = F(),
     el = $('#lj-cesta');
-  if (f && el) el.innerHTML = ljCestaHTML(f);
+  if (f && el) el.innerHTML = cestaHTML(f);
 }
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'lj-q') {
-    LJ.q = t.value;
+    LOJA.q = t.value;
     const g = $('#lj-grade');
-    if (g) g.innerHTML = ljGradeHTML();
+    if (g) g.innerHTML = gradeDaLojaHTML();
     return;
   }
   if (t.dataset && t.dataset.ljpr != null) {
-    const l = LJ.cesta[+t.dataset.ljpr];
+    const l = LOJA.cesta[+t.dataset.ljpr];
     if (l) {
       l.pr = Math.max(0, +t.value || 0);
       const f = F(),
@@ -404,7 +404,7 @@ document.addEventListener('input', e => {
       if (f && el) {
         const fim = el.querySelector('.lj-fim');
         const tmp = document.createElement('div');
-        tmp.innerHTML = ljCestaHTML(f);
+        tmp.innerHTML = cestaHTML(f);
         fim.replaceWith(tmp.querySelector('.lj-fim'));
       }
     }
@@ -413,16 +413,16 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset && t.dataset.ljbase != null) {
-    const l = LJ.cesta[+t.dataset.ljbase];
+    const l = LOJA.cesta[+t.dataset.ljbase];
     if (!l) return;
     l.b = l.base === 'w' ? +t.value : t.value;
-    const x = ljItens().find(y => y.id === l.id);
-    if (x) l.pr = x.pr + (l.base === 'w' ? LJ_WP[WP[l.b][0]] || 0 : LJ_AR[l.b] || 0);
-    ljCestaRender();
+    const x = itensDaLoja().find(y => y.id === l.id);
+    if (x) l.pr = x.pr + (l.base === 'w' ? PRECO_ARMAS[WP[l.b][0]] || 0 : PRECO_ARMADURAS[l.b] || 0);
+    desenhaCesta();
   }
 });
-function ljLeva(f, l) {
-  const x = ljItens().find(y => y.id === l.id);
+function levarDaLoja(f, l) {
+  const x = itensDaLoja().find(y => y.id === l.id);
   if (!x) return;
   for (let n = 0; n < l.q; n++) {
     if (ehSw(f) && swLojaLeva(f, x)) continue;

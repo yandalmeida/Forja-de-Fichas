@@ -1713,81 +1713,81 @@ Object.assign(act, {
     else go();
   },
   ljabre() {
-    LJ.lista = null;
-    LJ.cesta = [];
-    LJ.q = '';
-    ljRender();
+    LOJA.lista = null;
+    LOJA.cesta = [];
+    LOJA.q = '';
+    desenhaLoja();
   },
   ljcat(b) {
-    LJ.cat = b.dataset.v;
-    if (LJ.cat !== 'magicos' && LJ.cat !== 'pocoes') LJ.rar = '';
-    ljRender();
+    LOJA.cat = b.dataset.v;
+    if (LOJA.cat !== 'magicos' && LOJA.cat !== 'pocoes') LOJA.rar = '';
+    desenhaLoja();
     const i = $('#lj-q');
     if (i && document.activeElement === i) i.blur();
   },
   ljrar(b) {
-    LJ.rar = b.dataset.v;
-    ljRender();
+    LOJA.rar = b.dataset.v;
+    desenhaLoja();
   },
   ljadd(b) {
-    const x = ljItens().find(y => y.id === b.dataset.v);
+    const x = itensDaLoja().find(y => y.id === b.dataset.v);
     if (!x) return;
-    const L = LJ.cesta.find(l => l.id === x.id && !x.base);
+    const L = LOJA.cesta.find(l => l.id === x.id && !x.base);
     if (L) L.q++;
     else {
       const bw = x.base === 'w' ? 17 : x.base === 'a' ? 'malha' : null;
-      LJ.cesta.push({
+      LOJA.cesta.push({
         id: x.id,
         n: x.n,
         q: 1,
         base: x.base || '',
         b: bw,
-        pr: x.pr + (x.base === 'w' ? LJ_WP[WP[17][0]] || 0 : x.base === 'a' ? LJ_AR.malha || 0 : 0)
+        pr: x.pr + (x.base === 'w' ? PRECO_ARMAS[WP[17][0]] || 0 : x.base === 'a' ? PRECO_ARMADURAS.malha || 0 : 0)
       });
     }
-    ljCestaRender();
+    desenhaCesta();
     b.textContent = '✓ Na cesta';
     setTimeout(() => {
       if (b.isConnected) b.textContent = '+ Cesta';
     }, 900);
   },
   ljq(b) {
-    const l = LJ.cesta[+b.dataset.v];
+    const l = LOJA.cesta[+b.dataset.v];
     if (!l) return;
     l.q = Math.max(0, l.q + +b.dataset.k);
-    if (!l.q) LJ.cesta.splice(+b.dataset.v, 1);
-    ljCestaRender();
+    if (!l.q) LOJA.cesta.splice(+b.dataset.v, 1);
+    desenhaCesta();
   },
   ljdel(b) {
-    LJ.cesta.splice(+b.dataset.v, 1);
-    ljCestaRender();
+    LOJA.cesta.splice(+b.dataset.v, 1);
+    desenhaCesta();
   },
   ljver() {
-    LJ.ab = !LJ.ab;
+    LOJA.ab = !LOJA.ab;
     const el = $('#lj-cesta');
-    if (el) el.classList.toggle('ab', LJ.ab);
-    ljCestaRender();
+    if (el) el.classList.toggle('ab', LOJA.ab);
+    desenhaCesta();
   },
   ljpag(b) {
-    LJ.pagar = b.dataset.v === '1';
-    ljCestaRender();
+    LOJA.pagar = b.dataset.v === '1';
+    desenhaCesta();
   },
   ljok() {
     const f = F();
-    if (!f || !LJ.cesta.length) return;
-    const tot = ljCestaTot();
+    if (!f || !LOJA.cesta.length) return;
+    const tot = totalDaCesta();
     let M = null;
-    if (LJ.pagar) {
-      M = ljPaga(ljMoedas(f), tot * 100);
+    if (LOJA.pagar) {
+      M = pagarComMoedas(moedasDaFicha(f), tot * 100);
       if (!M) {
         sesAvisoTxt('Moedas insuficientes.');
         return;
       }
     }
-    const C = LJ.cesta.slice(),
+    const C = LOJA.cesta.slice(),
       nItens = C.reduce((a, l) => a + l.q, 0);
     upd(g => {
-      C.forEach(l => ljLeva(g, l));
+      C.forEach(l => levarDaLoja(g, l));
       if (M) {
         g.moedas = g.moedas || {};
         g.moedas.po = M.po;
@@ -1795,12 +1795,12 @@ Object.assign(act, {
         g.moedas.pc = M.pc;
       }
     });
-    LJ.cesta = [];
+    LOJA.cesta = [];
     closeModal();
     show({
       label: '💰 Compra feita',
       total: nItens + (nItens > 1 ? ' itens' : ' item'),
-      det: esc(C.map(l => (l.q > 1 ? l.q + '× ' : '') + l.n).join(', ')) + (LJ.pagar ? ' · pagou ' + esc(ljPo(tot)) : ' · sem custo'),
+      det: esc(C.map(l => (l.q > 1 ? l.q + '× ' : '') + l.n).join(', ')) + (LOJA.pagar ? ' · pagou ' + esc(precoTexto(tot)) : ' · sem custo'),
       mudo: true
     });
   },
