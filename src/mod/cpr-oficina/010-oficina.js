@@ -1,0 +1,246 @@
+/* ================= OFICINA DO CYBERPUNK =================
+   Tela da Oficina no modo Cyberpunk (armas, armaduras, cyberware, itens, quickhacks, tokens e PNJs). As criações ficam em HB
+   (tipos cpr_*) e entram no catálogo pelo cpHbInject, que continua no app porque roda ao carregar. Este módulo é baixado
+   na primeira vez que a Oficina abre no modo Cyberpunk (no app fica cpOficina, que chama este módulo). */
+const CPO_T = {
+  cpr_arma: ['Arma', 'Armas', '⚔', 'Dano, munição, cadência e a perícia usada. Aparece na ficha e na criação.'],
+  cpr_armd: ['Armadura', 'Armaduras', '🛡', 'Poder de bloqueio (PB) e penalidade. Aparece na ficha e na criação.'],
+  cpr_cyber: ['Cyberware', 'Cyberware', '⚡', 'Parte do corpo, custo e Humanidade perdida. Aparece no catálogo de cyberware.'],
+  cpr_item: ['Item', 'Equipamentos', '🎒', 'Equipamento, roupas e outras coisas, com preço e descrição.'],
+  cpr_qh: [
+    'Quickhack',
+    'Quickhacks',
+    '💥',
+    'Nome, dificuldade (DV) e efeito. Aparece na lista de quickhacks das fichas que usam o Edgerunners Mission Kit e no Tomo.'
+  ],
+  cpr_tok: ['Token', 'Tokens', '👤', 'Imagem, moldura e cores do token dos seus personagens na mesa.'],
+  cpr_pnj: [
+    'PNJ',
+    'PNJs',
+    '👥',
+    'Inimigo ou aliado pronto para a mesa: PV, PB, REF, Evasão e até 3 armas. Aparece no Novo token das mesas de Cyberpunk, junto dos inimigos do livro.'
+  ]
+};
+const CPO_NIV = [
+  ['capanga', 'Capanga'],
+  ['tenente', 'Tenente'],
+  ['mini', 'Mini-chefe'],
+  ['chefe', 'Chefe']
+];
+const CPO = { t: 'cpr_arma', ed: null };
+const CPO_PER = ['armas_curtas', 'fuzil', 'automatica', 'armas_pesadas', 'arqueirismo', 'armas_brancas', 'briga', 'artes_marciais'];
+function cpoResumo(o) {
+  if (o.tipo === 'cpr_arma') return `${o.dano || '2d6'} · ${(cpPerDe(o.per) || [0, ''])[1]}${+o.cap ? ' · ' + o.cap + ' tiros' : ''} · ${+o.custo || 0} eb`;
+  if (o.tipo === 'cpr_armd') return `PB ${+o.pb || 0}${+o.pen ? ' · −' + Math.abs(+o.pen) + ' REF/DES/MOV' : ''} · ${+o.custo || 0} eb`;
+  if (o.tipo === 'cpr_cyber') return `${o.parte || 'Outro'} · Hum. ${+o.hum || 0}${o.dado ? ' (' + o.dado + ')' : ''} · ${+o.custo || 0} eb`;
+  if (o.tipo === 'cpr_qh') return `DV${+o.dv || 6}${o.tx ? ' · ' + o.tx.slice(0, 70) : ''}`;
+  if (o.tipo === 'cpr_pnj')
+    return `${(CPO_NIV.find(x => x[0] === o.nivel) || CPO_NIV[0])[1]} · PV ${+o.pv || 0} · PB ${+o.pbc || 0}/${+o.pb || 0} · REF ${+o.ref || 0}${(o.armas || []).length ? ' · ' + o.armas.map(w => w.n).join(', ') : ''}`;
+  return `${+o.custo || 0} eb${o.tx ? ' · ' + o.tx.slice(0, 60) : ''}`;
+}
+function cpoForm(o) {
+  const v = k => esc(o[k] == null ? '' : o[k]),
+    inp = (k, n, t = 'text', ex = '') =>
+      `<label>${n}<input id="cpo-${k}" type="${t}" value="${v(k)}"${t === 'number' ? ' inputmode="numeric"' : ''}${ex}></label>`;
+  let c = inp('nome', 'Nome');
+  if (o.tipo === 'cpr_arma')
+    c +=
+      inp('dano', 'Dano (ex.: 3d6)') +
+      `<label>Perícia<select id="cpo-per">${CPO_PER.map(k => `<option value="${k}"${o.per === k ? ' selected' : ''}>${esc(cpPerDe(k)[1])}</option>`).join('')}</select></label>` +
+      inp('cap', 'Munição (pente)', 'number') +
+      inp('cdt', 'Cadência (CDT)', 'number') +
+      `<label>Mãos<select id="cpo-maos"><option value="1">Uma</option><option value="2"${+o.maos === 2 ? ' selected' : ''}>Duas</option></select></label><label class="cpchk"><input type="checkbox" id="cpo-oc"${o.oc ? ' checked' : ''}> Dá para esconder</label>` +
+      inp('custo', 'Custo (eb)', 'number') +
+      inp('esp', 'Especial (fogo automático, explosivo…)');
+  if (o.tipo === 'cpr_armd')
+    c += inp('pb', 'Poder de bloqueio (PB)', 'number') + inp('pen', 'Penalidade em REF, DES e MOV', 'number') + inp('custo', 'Custo (eb)', 'number');
+  if (o.tipo === 'cpr_cyber')
+    c +=
+      `<label>Parte<select id="cpo-parte">${CP_PARTES.map(q => `<option${o.parte === q ? ' selected' : ''}>${q}</option>`).join('')}</select></label><label>Instalação<select id="cpo-inst">${['Loja', 'Clínica', 'Hospital'].map(q => `<option${(o.inst || 'Clínica') === q ? ' selected' : ''}>${q}</option>`).join('')}</select></label>` +
+      inp('custo', 'Custo (eb)', 'number') +
+      inp('hum', 'Humanidade perdida (na criação)', 'number') +
+      inp('dado', 'Dado depois da criação (ex.: 2d6)');
+  if (o.tipo === 'cpr_item') c += inp('custo', 'Custo (eb)', 'number');
+  if (o.tipo === 'cpr_pnj') {
+    const W = o.armas || [],
+      TP = [...Object.entries(CP_DVT), ...Object.entries(CP_CC)];
+    c +=
+      `<label>Nível<select id="cpo-nivel">${CPO_NIV.map(([k, t]) => `<option value="${k}"${o.nivel === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` +
+      inp('pv', 'PV', 'number') +
+      inp('pbc', 'PB da cabeça', 'number') +
+      inp('pb', 'PB do corpo', 'number') +
+      inp('ref', 'REF (iniciativa e esquiva de tiro com 8+)', 'number') +
+      inp('mov', 'MOV', 'number') +
+      inp('esq', 'Evasão (DES + Evasão)', 'number') +
+      inp('aut', 'Base da Automática (opcional)', 'number') +
+      `<div class="cpofull cpow"><b>Armas</b>${[0, 1, 2]
+        .map(i => {
+          const w = W[i] || {},
+            a = (k, n, t = 'text', ph = '') =>
+              `<label>${n}<input id="cpo-w${i}${k}" type="${t}" value="${esc(w[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]] == null ? '' : Array.isArray(w.tags) && k === 'g' ? w.tags.join(', ') : w[{ n: 'n', d: 'dano', b: 'base', c: 'cap', r: 'cdt', g: 'tags' }[k]])}"${t === 'number' ? ' inputmode="numeric"' : ''}${ph ? ' placeholder="' + ph + '"' : ''}></label>`;
+          return `<div class="cpowl">${a('n', 'Arma ' + (i + 1), 'text', 'Nome (vazio = sem arma)')}<label>Tipo<select id="cpo-w${i}t">${TP.map(([k, v]) => `<option value="${k}"${(w.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('')}</select></label>${a('d', 'Dano', 'text', '3d6')}${a('b', 'Base do ataque', 'number')}${a('c', 'Pente', 'number')}${a('r', 'CDT', 'number')}${a('g', 'Especial', 'text', 'Fogo automático (3), Fogo de supressão')}</div>`;
+        })
+        .join('')}</div>`;
+  }
+  if (o.tipo === 'cpr_qh')
+    c += `<label>Dificuldade<select id="cpo-dv">${[
+      [6, 'Simples'],
+      [8, 'Padrão'],
+      [10, 'Difícil'],
+      [12, 'Avançado']
+    ]
+      .map(([d, t]) => `<option value="${d}"${+(o.dv || 6) === d ? ' selected' : ''} title="Pede Interface ${d / 2 - 2}">DV${d} · ${t}</option>`)
+      .join('')}</select></label>`;
+  if (o.tipo !== 'cpr_armd') c += `<label class="cpofull">Descrição<textarea id="cpo-tx" style="min-height:90px">${v('tx')}</textarea></label>`;
+  return `<div class="card cpoed"><h3>${o.id && HB[o.id] ? 'Editar' : o.tipo === 'cpr_item' || o.tipo === 'cpr_qh' || o.tipo === 'cpr_pnj' ? 'Novo' : 'Nova'} ${o.tipo === 'cpr_pnj' ? 'PNJ' : CPO_T[o.tipo][0].toLowerCase()}</h3><div class="cpof">${c}</div><div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" data-a="cpoSalva">Salvar</button><button class="btn ghost" data-a="cpoFecha">Cancelar</button></div></div>`;
+}
+function cpOficina() {
+  const el = $('#v-oficina'),
+    T = CPO_T[CPO.t],
+    L = Object.values(HB)
+      .filter(o => o && !o.deleted && o.tipo === CPO.t)
+      .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))),
+    qt = k => Object.values(HB).filter(o => o && !o.deleted && o.tipo === k).length;
+  /* tema: bancada de um Tech de Night City (planta azul, faixa de perigo, gavetas de ferramenta) */
+  el.innerHTML = `<div class="cpofi"><section class="sum"><div><p class="cpofi-selo">// bancada do tech · night city</p><h1>Oficina</h1><div class="sub">Crie armas, armaduras, cyberware, equipamentos e quickhacks próprios para as suas fichas de Cyberpunk, e PNJs prontos para a mesa. Em Tokens, estilize o token dos seus personagens. Tudo fica salvo na sua conta.</div></div><div class="row"><a class="btn" href="#inicio">← Início</a></div></section>
+ <div class="ofg"><nav class="ofn" aria-label="O que criar">${Object.entries(CPO_T)
+   .map(
+     ([k, t]) =>
+       `<button data-a="cpoTipo" data-v="${k}" class="${CPO.t === k ? 'on' : ''}"${CPO.t === k ? ' aria-current="page"' : ''}><span class="ic">${t[2]}</span>${t[1]}${qt(k) ? `<i>${qt(k)}</i>` : ''}</button>`
+   )
+   .join('')}</nav>
+ <div><div class="ofs"><label for="cpo-s">O que você quer criar</label><select id="cpo-s" data-cpos>${Object.entries(CPO_T)
+   .map(([k, t]) => `<option value="${k}"${CPO.t === k ? ' selected' : ''}>${t[1]}${qt(k) ? ' (' + qt(k) + ')' : ''}</option>`)
+   .join('')}</select></div>
+ ${CPO.t === 'cpr_tok' ? cpTokListaHTML() : CPO.ed ? cpoForm(CPO.ed) : `<div class="row" style="gap:8px;margin-top:14px"><button class="btn pri" data-a="cpoNovo">+ ${CPO.t === 'cpr_item' || CPO.t === 'cpr_qh' || CPO.t === 'cpr_pnj' ? 'Novo' : 'Nova'} ${CPO.t === 'cpr_pnj' ? 'PNJ' : T[0].toLowerCase()}</button></div>`}
+ ${CPO.t === 'cpr_tok' ? '' : L.length ? `<div class="list cpol">${L.map(o => `<div class="card cpoi"><div><b>${esc(o.nome || 'Sem nome')}</b><small class="mute">${esc(cpoResumo(o))}</small></div><div class="row" style="gap:6px"><button class="btn sm" data-a="cpoEdita" data-id="${esc(o.id)}">Editar</button><button class="btn sm ghost" data-a="cpoApaga" data-id="${esc(o.id)}" aria-label="Apagar ${esc(o.nome || '')}">✕</button></div></div>`).join('')}</div>` : CPO.ed ? '' : `<div class="ofv"><p class="cpofi-vazio">bancada vazia · nenhum projeto em ${esc(T[1].toLowerCase())}</p><h2>${T[2]} ${T[1]}</h2><p>${T[3]}</p></div>`}</div></div></div>`;
+  CPO.foto = CPO.ed ? cpoValores() : '';
+}
+/* trocar de tipo com um formulário preenchido: pergunta antes de jogar fora o que foi digitado */
+/* "foto" dos campos quando o formulário abriu: só pergunta se algo mudou desde então (texto, número, lista ou caixa) */
+function cpoValores() {
+  return JSON.stringify([...document.querySelectorAll('#v-oficina .cpoed :is(input,select,textarea)')].map(i => (i.type === 'checkbox' ? i.checked : i.value)));
+}
+function cpoPodeLargar() {
+  if (!CPO.ed || cpoValores() === CPO.foto) return true;
+  return confirm('Largar o que você estava criando? O que foi digitado e não salvo se perde.');
+}
+document.addEventListener('change', e => {
+  if (e.target && e.target.dataset && e.target.dataset.cpos != null) {
+    if (!cpoPodeLargar()) {
+      e.target.value = CPO.t;
+      return;
+    }
+    CPO.t = e.target.value;
+    CPO.ed = null;
+    cpOficina();
+  }
+});
+
+Object.assign(act, {
+  cpoTipo(b) {
+    if (CPO_T[b.dataset.v] && cpoPodeLargar()) {
+      CPO.t = b.dataset.v;
+      CPO.ed = null;
+      cpOficina();
+    }
+  },
+  cpoNovo() {
+    CPO.ed = { tipo: CPO.t };
+    cpOficina();
+    const i = $('#cpo-nome');
+    if (i) i.focus();
+  },
+  cpoEdita(b) {
+    const o = HB[b.dataset.id];
+    if (!o || !cpoPodeLargar()) return;
+    CPO.ed = clone(o);
+    cpOficina();
+    scrollTo(0, 0);
+  },
+  cpoFecha() {
+    CPO.ed = null;
+    cpOficina();
+  },
+  cpoSalva() {
+    const o = CPO.ed;
+    if (!o) return;
+    const g = k => {
+      const i = $('#cpo-' + k);
+      return i ? (i.type === 'checkbox' ? i.checked : i.value) : undefined;
+    };
+    const nome = (g('nome') || '').trim();
+    if (!nome) {
+      show({ label: 'Oficina', total: '✋', det: 'Dê um nome antes de salvar.' });
+      return;
+    }
+    const id = o.id && HB[o.id] ? o.id : uid(),
+      n = { ...(HB[id] || {}), id, tipo: o.tipo, nome, updatedAt: Date.now() };
+    delete n.deleted;
+    [
+      'dano',
+      'per',
+      'cap',
+      'cdt',
+      'maos',
+      'oc',
+      'custo',
+      'esp',
+      'pb',
+      'pen',
+      'parte',
+      'inst',
+      'hum',
+      'dado',
+      'dv',
+      'tx',
+      'nivel',
+      'pbc',
+      'pv',
+      'ref',
+      'mov',
+      'esq',
+      'aut'
+    ].forEach(k => {
+      const v = g(k);
+      if (v !== undefined) n[k] = typeof v === 'string' ? v.trim().slice(0, 600) : v;
+    });
+    if (o.tipo === 'cpr_pnj')
+      n.armas = [0, 1, 2]
+        .map(i => ({
+          n: (g('w' + i + 'n') || '').trim().slice(0, 60),
+          tp: g('w' + i + 't') || 'pistola',
+          dano: (g('w' + i + 'd') || '').trim().slice(0, 20) || '2d6',
+          base: +g('w' + i + 'b') || 0,
+          cap: +g('w' + i + 'c') || 0,
+          cdt: +g('w' + i + 'r') || 1,
+          tags: (g('w' + i + 'g') || '').trim().slice(0, 200)
+        }))
+        .filter(w => w.n);
+    HB[id] = n;
+    persistHB();
+    pushHB(id);
+    injectHB();
+    CPO.ed = null;
+    cpOficina();
+    show({
+      label: 'Oficina',
+      total: '✓',
+      det: esc(nome) + (o.tipo === 'cpr_pnj' ? ' salvo. Já aparece no Novo token das mesas de Cyberpunk.' : ' salvo. Já aparece nas fichas.')
+    });
+  },
+  cpoApaga(b) {
+    const o = HB[b.dataset.id];
+    if (!o || !confirm('Apagar “' + (o.nome || '') + '”? Fichas que já usam continuam com a cópia delas.')) return;
+    o.deleted = true;
+    o.updatedAt = Date.now();
+    if (CPO.ed && CPO.ed.id === o.id) CPO.ed = null;
+    persistHB();
+    pushHB(o.id);
+    injectHB();
+    cpOficina();
+  }
+});
+
+/* o que o resto do site usa deste módulo */
+export { cpOficina, CPO };

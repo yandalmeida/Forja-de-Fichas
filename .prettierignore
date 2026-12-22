@@ -16,4 +16,8 @@
 !src/mod/cpr-abas/*.js
 !src/mod/cpr-datapool/
 !src/mod/cpr-datapool/*.js
+!src/mod/cpr-importar/
+!src/mod/cpr-importar/*.js
+!src/mod/cpr-oficina/
+!src/mod/cpr-oficina/*.js
 src/app/90-cyberpunk/

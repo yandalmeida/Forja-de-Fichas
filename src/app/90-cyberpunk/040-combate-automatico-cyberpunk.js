@@ -239,26 +239,6 @@ Object.assign(act,{
  cpHumZera(){if(RO)return;const f=F();f.cp.humOutro=0;cpSalva(f)},
  cpHumInc(b){if(RO)return;const f=F(),dado=b.dataset.d,ganho=b.dataset.g==='1',n=+dado[0];let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*6);f.cp.humOutro=(+f.cp.humOutro||0)+(ganho?-t:t);
   cpSalva(f);show({label:(ganho?'Ganho':'Perda')+' de Humanidade',total:(ganho?'+':'−')+t,det:esc(dado+' rolou '+t+' · Humanidade agora '+cpCalc(F()).hum)})},
- cpiCria(){const O=CPI.R;if(!O)return;const at={};CP_AT.forEach(k=>{const v=+(($('#cpi-'+k)||{}).value)||O.at[k]||5;at[k]=Math.max(1,Math.min(10,v))});
-  const perE=O.perE.filter(e=>e.k==='idioma'||e.k==='esp_local').length?O.perE:[{k:'idioma',d:'Linguagem das Ruas',nv:2},{k:'esp_local',d:'Sua casa',nv:2},...O.perE];
-  const cp={at,papel:$('#cpi-papel').value,hab:Math.max(0,Math.min(10,+$('#cpi-hab').value||4)),per:{...O.per},perE,notas:O.molde?O.notas:O.notas?'Importado do PDF:\n'+O.notas:''};
-  if(O.molde){Object.assign(cp,{armas:O.armas,armad:O.armad,cyber:O.cyber.map(({k,...y})=>y),equip:O.equip,eb:O.eb,pm:O.pm,rep:Math.min(10,O.rep),vida:O.vida,casa:O.casa,vicios:O.vicios,crit:O.crit,fluxo:O.fluxo,papelNt:O.papelNt,apar:O.apar,sorUsada:O.sorUsada||0});
-   if([...O.armas.map(a=>a.k),...O.cyber.map(y=>y.k)].some(k=>(CPR.SRC||{})[k]==='cemk'))cp.fontes=['core','cemk'];
-   cp.fluxo={...cpiPapelFluxo(cp.papel,O.papelNt),...O.fluxo}}
-  const f=norm({id:uid(),sis:'cpr',nome:($('#cpi-nome').value||'').trim()||'Importado',cp});
-  if(O.molde&&O.hum!=null){f.cp.humOutro=cpCalc(f).hum-O.hum;cpNorm(f)}
-  if(O.pv!=null)f.pv.atual=Math.min(cpCalc(f).pv,O.pv);closeModal();save(f);openFicha(f.id)},
- cpoTipo(b){if(CPO_T[b.dataset.v]&&cpoPodeLargar()){CPO.t=b.dataset.v;CPO.ed=null;cpOficina()}},
- cpoNovo(){CPO.ed={tipo:CPO.t};cpOficina();const i=$('#cpo-nome');if(i)i.focus()},
- cpoEdita(b){const o=HB[b.dataset.id];if(!o||!cpoPodeLargar())return;CPO.ed=clone(o);cpOficina();scrollTo(0,0)},
- cpoFecha(){CPO.ed=null;cpOficina()},
- cpoSalva(){const o=CPO.ed;if(!o)return;const g=k=>{const i=$('#cpo-'+k);return i?(i.type==='checkbox'?i.checked:i.value):undefined};
-  const nome=(g('nome')||'').trim();if(!nome){show({label:'Oficina',total:'✋',det:'Dê um nome antes de salvar.'});return}
-  const id=o.id&&HB[o.id]?o.id:uid(),n={...(HB[id]||{}),id,tipo:o.tipo,nome,updatedAt:Date.now()};delete n.deleted;
-  ['dano','per','cap','cdt','maos','oc','custo','esp','pb','pen','parte','inst','hum','dado','dv','tx','nivel','pbc','pv','ref','mov','esq','aut'].forEach(k=>{const v=g(k);if(v!==undefined)n[k]=typeof v==='string'?v.trim().slice(0,600):v});
-  if(o.tipo==='cpr_pnj')n.armas=[0,1,2].map(i=>({n:(g('w'+i+'n')||'').trim().slice(0,60),tp:g('w'+i+'t')||'pistola',dano:(g('w'+i+'d')||'').trim().slice(0,20)||'2d6',base:+g('w'+i+'b')||0,cap:+g('w'+i+'c')||0,cdt:+g('w'+i+'r')||1,tags:(g('w'+i+'g')||'').trim().slice(0,200)})).filter(w=>w.n);
-  HB[id]=n;persistHB();pushHB(id);injectHB();CPO.ed=null;cpOficina();show({label:'Oficina',total:'✓',det:esc(nome)+(o.tipo==='cpr_pnj'?' salvo. Já aparece no Novo token das mesas de Cyberpunk.':' salvo. Já aparece nas fichas.')})},
- cpoApaga(b){const o=HB[b.dataset.id];if(!o||!confirm('Apagar “'+(o.nome||'')+'”? Fichas que já usam continuam com a cópia delas.'))return;o.deleted=true;o.updatedAt=Date.now();if(CPO.ed&&CPO.ed.id===o.id)CPO.ed=null;persistHB();pushHB(o.id);injectHB();cpOficina()},
  cpPmTira(){if(RO)return;const f=F(),v=Math.abs(Math.round(+(($('#cpPmV')||{}).value)||0)),m=(($('#cpPmM')||{}).value||'').trim();if(!v)return;const t=Math.min(v,f.cp.pm);if(!t){sesAvisoTxt('Não há PM para tirar.');return}f.cp.pm-=t;f.cp.pmLog.push({d:cpHoje(),v:-t,m:m||'PM tirados'});cpSalva(f)},
  cpPmGanha(){if(RO)return;const f=F(),v=Math.abs(Math.round(+(($('#cpPmV')||{}).value)||0)),m=(($('#cpPmM')||{}).value||'').trim();if(!v)return;f.cp.pm=Math.max(0,f.cp.pm+v);f.cp.pmLog.push({d:cpHoje(),v,m:m||'PM ganhos'});cpSalva(f)},
  cpDesc(){CPB.desc=!CPB.desc;renderFicha()},

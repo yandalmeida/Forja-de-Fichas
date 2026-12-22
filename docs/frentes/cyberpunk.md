@@ -199,8 +199,13 @@ Superglue trava por 1d6 rodadas). Contra o jogador, Armor e Flak do inimigo tamb
 `cpDepoisDoClique`); idioma nativo zera se a origem mudar ao rolar de novo; trocar papel/método com escolhas feitas pergunta antes; perícia com
 especialização (Instrumento, Ciência, Artes Marciais) pede qual é; "Nova ficha" oferece continuar o rascunho; Oficina pergunta antes de largar um
 formulário só se algo mudou (`CPO.foto`/`cpoValores`), também ao tocar "Editar" em outro item; apagar o item aberto fecha o formulário.
-Pendente da revisão: editor de token (porcentagem da etapa engole o toque seguinte: código em 50-oficina, da outra conta) e comprar 2º idioma /
-outro Especialista Local no Pacote Completo.
+Pendente da revisão: editor de token (porcentagem da etapa engole o toque seguinte: código em 50-oficina, da outra conta).
+**Pacote Completo** (22/12): os 86 pontos compram até dois idiomas a mais e outro Especialista Local (`CW_EXTRA` idioma2, idioma3, local2;
+`cwTemEsp` pede qual é; `cpCria` grava em `perE`).
+**Módulos M2** (22/12): Oficina do Cyberpunk em `src/mod/cpr-oficina/` (tela, formulários e ações `cpo*`; no app ficam `cpHbInject`, que roda ao
+carregar, e `cpOficina`, que carrega o módulo) e importar PDF de Cyberpunk em `src/mod/cpr-importar/` (`CPI_*`, `cpPdfEntende`, `cpPdfTela`,
+`act.cpiCria`; no app ficam `cpiN`, usado no combate, e `cpPdfAbre`, que carrega o módulo). Próximo módulo: o assistente de criação (050), que os
+testes chamam por dentro (`cw*`, `cpCria`) e o resto do site usa (`cw`, `cwLinha`, `cwOpcNome`).
 **Falta da NET:** "Ação Carnal" detectada também no movimento de corrida e em outras ações
 do painel do turno, alcance do Scanner pela distância (hoje o mapa inteiro).
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.

@@ -1,3 +1,4 @@
+/* exported cpTokListaHTML */
 /* ================= TOKEN DE CYBERPUNK =================
    Mesmo modelo do token do D&D (f.tokImg, f.tokAnel {e: estilo, w: espessura, g: efeito, c2: segunda cor}, cor principal em f.tema.anel),
    então a mesa já desenha o token igual em qualquer sistema. Aqui só mudam o editor (Oficina de Cyberpunk e aba Personagem)

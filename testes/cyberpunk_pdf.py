@@ -68,7 +68,7 @@ with sync_playwright() as p:
     ok('modo cpr tem o atalho Importar',E("[...document.querySelectorAll('#hero .atalhos [data-a=importar]')].some(e=>e.offsetParent)"))
     def manda(d,nome='ficha.pdf'):
         E("act.importar()");g.set_input_files('#impf',{'name':nome,'mimeType':'application/pdf','buffer':d})
-        g.wait_for_function("()=>window.__ev('!!CPI.R||!!document.querySelector(\"#pist button\")')",timeout=20000);W(150)
+        g.wait_for_function("()=>window.__ev('!!document.querySelector(\"#cpi-nome\")||!!document.querySelector(\"#pist button\")')",timeout=20000);W(150)
     def cria():
         E("act.cpiCria()");W(400);return json.loads(E("JSON.stringify(F())"))
     manda(formulario())

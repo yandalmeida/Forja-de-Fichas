@@ -9,12 +9,16 @@ function cpNovoRasc(){return{passo:0,fontes:['core'],neuro:true,metodo:'',nome:'
 const cwD10=()=>1+Math.floor(Math.random()*10);
 function cwRolaRato(n){n=n||cwD10();const L=CPR.MODELOS[cw.papel][n-1];cw.rol=n;CP_AT.forEach((k,i)=>cw.at[k]=L[i])}
 function cwRolaEdge(ns){ns=ns||CP_AT.map(cwD10);cw.rol=ns;CP_AT.forEach((k,i)=>cw.at[k]=CPR.MODELOS[cw.papel][ns[i]-1][i])}
-const CW_EXTRA={rua:['Linguagem das Ruas','int',0,1],casa:['Especialista Local (sua casa)','int',0,1]};
+const CW_EXTRA={rua:['Linguagem das Ruas','int',0,1],casa:['Especialista Local (sua casa)','int',0,1],
+ /* no Pacote Completo os 86 pontos também compram outros idiomas e outras áreas que a pessoa conhece bem (livro) */
+ idioma2:['Outro idioma','int',0,0],idioma3:['Mais um idioma','int',0,0],local2:['Especialista Local (outro lugar)','int',0,0]};
+/* linhas que pedem especialização: as perícias múltiplas e os idiomas e lugares a mais */
+const cwTemEsp=k=>CP_MULTI.has(k)||/^(idioma|local)\d$/.test(k);
 const cwPac=()=>(CPR.PACOTES||{})[cw.papel]||null;
 /* linhas de perícia da etapa atual: [chave, nome, atributo, ×2, básica] */
 function cwLinha(k){if(CW_EXTRA[k]){const e=CW_EXTRA[k];return[k,e[0],e[1],e[2],e[3]]}const p=cpPerDe(k);return p?[k,p[1],p[3],p[4],p[5]]:null}
 function cwLinhas(){const P=cwPac();if(cw.metodo!=='pacote'&&P)return Object.keys(P.per).map(cwLinha).filter(Boolean);
- return['rua','casa',...CPR.PER.filter(p=>!['idioma','esp_local'].includes(p[0])).map(p=>p[0])].map(cwLinha)}
+ return['rua','casa','idioma2','idioma3','local2',...CPR.PER.filter(p=>!['idioma','esp_local'].includes(p[0])).map(p=>p[0])].map(cwLinha)}
 const cwMin=l=>cw.metodo==='pacote'?(l[4]?2:0):2;
 function cwPerIni(){cw.per={};const P=cwPac();if(cw.metodo==='rato'&&P){Object.assign(cw.per,P.per);return}cwLinhas().forEach(l=>{const m=cwMin(l);if(m)cw.per[l[0]]=m})}
 function cwGasto(){return Object.entries(cw.per).reduce((s,[k,v])=>{const l=cwLinha(k);return s+(+v||0)*(l&&l[3]?2:1)},0)}
@@ -29,7 +33,7 @@ function cwSobra(){return cwVerba()-cwCusto()}
 function cwErro(p){const R=CPR.REGRAS;
  if(p===0){if(!CW_MET[cw.metodo])return'Escolha como criar.';if(!CPR.PAPEIS[cw.papel])return'Escolha o papel.';return''}
  if(p===1){if(!CP_AT.every(k=>+cw.at[k]>0))return cw.metodo==='pacote'?'Distribua os pontos.':'Role os atributos.';if(cw.metodo==='pacote'){const t=CP_AT.reduce((s,k)=>s+cw.at[k],0);if(CP_AT.some(k=>cw.at[k]<R.atrMin||cw.at[k]>R.atrMax))return'Cada atributo vai de '+R.atrMin+' a '+R.atrMax+'.';if(t!==R.ptsAtr)return'Use exatamente '+R.ptsAtr+' pontos (agora: '+t+').'}return''}
- if(p===2){if(cw.metodo==='rato')return'';const L=cwLinhas();const semEsp=L.find(l=>CP_MULTI.has(l[0])&&(+cw.per[l[0]]||0)>0&&!(cw.espc[l[0]]||'').trim());if(semEsp)return'Diga qual é a especialização de '+((cpPerDe(semEsp[0])||[0,semEsp[0]])[1])+'.';if(L.some(l=>(+cw.per[l[0]]||0)>R.perMax))return'Nenhuma perícia passa de '+R.perMax+' na criação.';if(L.some(l=>(+cw.per[l[0]]||0)<cwMin(l)))return cw.metodo==='edge'?'As perícias do pacote ficam entre 2 e 6.':'As perícias básicas ficam pelo menos no 2.';const g=cwGasto();if(g>86)return'Passou de 86 pontos ('+g+').';return''}
+ if(p===2){if(cw.metodo==='rato')return'';const L=cwLinhas();const semEsp=L.find(l=>cwTemEsp(l[0])&&(+cw.per[l[0]]||0)>0&&!(cw.espc[l[0]]||'').trim());if(semEsp)return'Diga qual é a especialização de '+semEsp[1]+'.';if(L.some(l=>(+cw.per[l[0]]||0)>R.perMax))return'Nenhuma perícia passa de '+R.perMax+' na criação.';if(L.some(l=>(+cw.per[l[0]]||0)<cwMin(l)))return cw.metodo==='edge'?'As perícias do pacote ficam entre 2 e 6.':'As perícias básicas ficam pelo menos no 2.';const g=cwGasto();if(g>86)return'Passou de 86 pontos ('+g+').';return''}
  if(p===4){if(cwSobra()<0)return'O equipamento passa da verba.';return''}
  return''}
 function cwFluxoTudo(){const d=n=>Math.floor(Math.random()*n);CPR.FLUXO.forEach(t=>cw.fluxo[t[0]]=t[3][d(10)]);(CPR.PAPFLUXO[cw.papel]||[]).forEach((t,i)=>cw.fluxo[cw.papel+'.'+i]=t[2][d(t[2].length)]);
@@ -40,7 +44,7 @@ const CW_NOMES=['Kai','Rin','Mara','Dex','Yuki','Rafa','Tess','Vik','Lu','Nico',
  CW_APEL=['Ferrugem','Cromo','Faísca','Neon','Sombra','Agulha','Estática','Fantasma','Vidro','Bala','Ruído','Lâmina','Cinza','Pixel','Brasa','Trovão','Jaguar','Corvo','Glitch','Fumaça'];
 function cpCria(d){const at={};CP_AT.forEach(k=>at[k]=+d.at[k]||5);const per={},perE=[],esc=d.espc||{};
  perE.push({k:'idioma',d:'Linguagem das Ruas',nv:+(d.per||{}).rua||2},{k:'esp_local',d:'Sua casa',nv:+(d.per||{}).casa||2});
- for(const k in d.per){const v=+d.per[k];if(!v||k==='rua'||k==='casa')continue;if(CP_MULTI.has(k)){const p=cpPerDe(k);perE.push({k,d:esc[k]||'(escolha)',nv:v})}else per[k]=v}
+ for(const k in d.per){const v=+d.per[k];if(!v||k==='rua'||k==='casa')continue;if(/^idioma\d$/.test(k)){perE.push({k:'idioma',d:esc[k]||'Outro idioma',nv:v});continue}if(k==='local2'){perE.push({k:'esp_local',d:esc[k]||'Outro lugar',nv:v});continue}if(CP_MULTI.has(k)){const p=cpPerDe(k);perE.push({k,d:esc[k]||'(escolha)',nv:v})}else per[k]=v}
  const idi=d.idioma||cwIdiomas()[0]||'Idioma nativo';perE.push({k:'idioma',d:idi[0].toUpperCase()+idi.slice(1),nv:4});
  const K=cwKitEsc(d),arma=a=>({n:a[1].replace(/ \(.*\)$/,''),k:a[0],dano:a[2],mun:parseInt(a[3])||0,cap:parseInt(a[3])||0,cdt:a[4],per:a[8],nt:a[9]});
  const armas=[...K.armas,...d.armas].map(k=>CPR.ARMAS.find(a=>a[0]===k)).filter(Boolean).map(arma);
@@ -65,9 +69,9 @@ function cpWzRender(){const el=$('#v-nova'),p=cw.passo,P=CPR.PAPEIS[cw.papel],er
   ${cw.at.tco?(()=>{const pv=10+5*Math.ceil(((+cw.at.tco)+(+cw.at.fvo))/2);return`<div class="cpder">${[['PV',pv],['Gravemente ferido',Math.ceil(pv/2)],['Resistência à Morte',+cw.at.tco],['Humanidade',(+cw.at.emp)*10]].map(([n,v])=>`<div class="card"><span class="mute">${n}</span><b>${v}</b></div>`).join('')}</div>`})():''}`}
  if(p===2){const g=cwGasto(),L=cwLinhas(),rato=cw.metodo==='rato',P=cwPac();
   const txt=rato?'No Ratos de Rua as perícias vêm prontas do pacote do papel. O idioma nativo entra no 4 de graça.':cw.metodo==='edge'?'As 20 perícias do pacote do papel, cada uma entre 2 e 6, com 86 pontos. As marcadas ×2 custam o dobro. O idioma nativo entra no 4 de graça.':'86 pontos. As básicas começam no 2, nenhuma passa de 6 e as marcadas ×2 custam o dobro. O idioma nativo entra no 4 de graça.';
-  const linha=l=>{const v=+cw.per[l[0]]||0,m=cwMin(l),esp=CP_MULTI.has(l[0])&&v>0?`<input class="cpesp" data-cw="espc.${l[0]}" value="${esc(cw.espc[l[0]]||'')}" placeholder="${l[0]==='instrumento'?'Qual instrumento?':l[0]==='ciencia'?'Qual ciência?':'Qual estilo?'}" aria-label="Especialização de ${esc(l[1])}">`:'';
+  const linha=l=>{const v=+cw.per[l[0]]||0,m=cwMin(l),esp=cwTemEsp(l[0])&&v>0?`<input class="cpesp" data-cw="espc.${l[0]}" value="${esc(cw.espc[l[0]]||'')}" placeholder="${l[0]==='instrumento'?'Qual instrumento?':l[0]==='ciencia'?'Qual ciência?':/^idioma/.test(l[0])?'Qual idioma?':l[0]==='local2'?'Qual lugar?':'Qual estilo?'}" aria-label="Especialização de ${esc(l[1])}">`:'';
    return`<div class="cpl"><span class="cpn">${esc(l[1])} <small class="mute">${l[2].toUpperCase()}${l[3]?' ×2':''}</small>${esp}</span>${rato?'':`<button class="btn sm ghost" data-a="cwPer" data-k="${l[0]}" data-v="-1" aria-label="Tirar 1 de ${esc(l[1])}"${v<=m?' disabled':''}>−</button>`}<b class="cpb">${v}</b>${rato?'':`<button class="btn sm ghost" data-a="cwPer" data-k="${l[0]}" data-v="1" aria-label="Pôr 1 em ${esc(l[1])}"${v>=6?' disabled':''}>+</button>`}</div>`};
-  const grupo=k=>k==='rua'||k==='casa'?'edu':(cpPerDe(k)||[])[2];
+  const grupo=k=>CW_EXTRA[k]?'edu':(cpPerDe(k)||[])[2];
   c=`<h2>Perícias</h2><p class="mute">${txt}</p><p><span class="chip">Pontos: <b>${g}</b> / 86</span></p><div class="cpperg">${cpColunas(Object.entries(CPR.G).map(([gk,gn])=>{const G=L.filter(l=>grupo(l[0])===gk);return[G.length+1,G.length?`<div class="card cpper"><h3>${gn}</h3>${G.map(linha).join('')}</div>`:'']}).filter(b=>b[1]))}</div>`}
  if(p===3){const pf=CPR.PAPFLUXO[cw.papel]||[],idi=cwIdiomas(),T=Object.fromEntries(CPR.FLUXO.map(t=>[t[0],t[1]]));
   const campo=(k,t)=>`<label class="cpfx"><span>${esc(t)}</span><textarea rows="1" data-cw="fluxo.${k}">${esc(cw.fluxo[k]||'')}</textarea></label>`;

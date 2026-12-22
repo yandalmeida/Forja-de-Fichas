@@ -19,6 +19,8 @@ Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
   - Os dois módulos novos estão no formato do Prettier (`.prettierignore`). Nomes do app que só os módulos usam levam `/* exported */` no arquivo.
   - Próximo do Cyberpunk: Oficina de Cyberpunk e criação (presos a nomes globais: `cpHbInject` no núcleo, `CPI/CPO` no combate), perseguição,
     veículos e token (painéis desenhados na hora pelo mapa), aba Papel com a NET.
+- **Cyberpunk em módulos, leva M2 (22/12, conta 2, branch `claude/cpr-modulos2`)**: Oficina do Cyberpunk (`src/mod/cpr-oficina/`) e importar
+  PDF de Cyberpunk (`src/mod/cpr-importar/`), os dois no formato do Prettier. Antes, a consulta virou `src/mod/cpr-datapool/`.
 - **Modernização, leva 2 (22/12, conta 1, branch `claude/moderniza2`)**: de 60,0% para 65,2%.
   - Tomo das Brasas virou módulo (`src/mod/tomo/`, 69 KB a menos na primeira carga). No app ficam `renderTomo` (abre o módulo e
     mostra "Abrindo o Tomo…" na primeira vez) e `tmFicha` (ficha-modelo usada pelo módulo e pelos testes). `testes/tomo.py` carrega o
@@ -138,3 +140,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | SW5e: Holocron temático e bestiário na mesa | 68,7% | 82,3% | 15,0% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: Data Pool em módulo, Oficina temática, revisão de fluxos | 68,8% | 82,5% | 15,0% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: netrunner inimigo com programas, revisão da Oficina e da criação | 68,9% | 82,5% | 15,0% | 56/61 | 60/60 |
+| 22/12/2026 | Cyberpunk em módulos (M2): Oficina e importar PDF; idiomas no Pacote Completo | 70,0% | 83,5% | 17,7% | 56/61 | 60/60 |
