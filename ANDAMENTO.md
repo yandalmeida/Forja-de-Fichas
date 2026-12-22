@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | livre |
 | conteudo-2014 | livre |
-| cyberpunk | livre |
+| cyberpunk | conta 2 · claude/cpr-modulos2 · 22/12/2026 14:40 (idiomas no Pacote Completo; Oficina e criação do Cyberpunk em módulos) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre |
