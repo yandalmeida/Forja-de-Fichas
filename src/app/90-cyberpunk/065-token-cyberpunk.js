@@ -80,6 +80,10 @@ function cpTokEdHTML(id) {
       <input id="cptc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${okHex(anel.c2, '#ff2a6d')}" style="min-height:44px;padding:4px"></div></div>
     <label style="margin-top:8px">Espessura</label>${botoes('w', ANEL_W, anel.w || 'normal')}
     <label style="margin-top:8px">Efeito</label>${botoes('g', CP_MOLDURA_EFEITOS, anel.g)}
+    ${cpTokVeiculoHTML(f)}${cpTokVidaHTML(f)}
+    <div class="mini" style="margin-top:12px"><div><label for="cptt-${esc(id)}">Tamanho no mapa</label>
+      <select id="cptt-${esc(id)}" data-ftoktam="${esc(id)}">${[['', 'Normal (1 quadrado)'], ['2', 'Grande (2 × 2)'], ['3', 'Enorme (3 × 3)']].map(([v, n]) =>
+        `<option value="${v}"${String(f.tokTam || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div>
     <p class="mute" style="font-size:13px;margin:10px 0 0">Tudo salva na hora e aparece nas mesas em que você joga com ${esc(f.nome || 'o personagem')}.</p>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-a="fechamodal">Pronto</button></div></div>`;
 }
@@ -95,7 +99,42 @@ function cpTokAbre(id) {
   modal(cpTokEdHTML(id));
 }
 
+/* imagem dirigindo: a mesa troca o token por ela enquanto o personagem está num veículo (é a imagem "montado" do D&D) */
+function cpTokVeiculoHTML(f) {
+  const id = esc(f.id);
+  const trocar = `<label class="btn sm ghost" style="cursor:pointer">${f.tokImgMont ? 'Trocar imagem' : '+ Imagem'}<input type="file" accept="image/*" hidden data-ftokm="${id}"></label>`;
+  const tirar = f.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${id}" data-k="tokImgMont">Tirar</button>` : '';
+  return `<label style="margin-top:12px">Dirigindo um veículo</label>
+    <p class="mute" style="font-size:13px;margin:0 0 6px">Aparece no lugar do token, do tamanho do veículo, enquanto você estiver dentro de um carro, moto ou aerodyne na mesa.</p>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">${f.tokImgMont ? tokPrevHTML(f, 56, f.tokImgMont) : ''}${trocar}${tirar}</div>`;
+}
+
+/* etapas de vida: o token troca sozinho quando os PV chegam na porcentagem; atalhos para os estados de ferimento do Cyberpunk */
+function cpTokVidaHTML(f) {
+  const id = esc(f.id);
+  const etapas = (f.tokPv || []).map((etapa, k) => `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">
+    ${tokPrevHTML(f, 48, etapa.img || undefined)}
+    <label class="row" style="gap:6px;margin:0;font-size:14px">Com <input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${id}|${k}"
+      value="${+etapa.pct || 50}" style="width:70px" aria-label="Porcentagem de vida"> % dos PV ou menos</label>
+    <span class="row" style="gap:6px"><label class="btn sm" style="cursor:pointer">🖼 ${etapa.img ? 'Trocar' : 'Imagem'}<input type="file" accept="image/*" hidden data-ftokpv="${id}|${k}"></label>
+    <button class="x" data-a="ftokpvrm" data-id="${id}" data-v="${k}" aria-label="Tirar a etapa">×</button></span>
+    ${etapa.img ? '' : '<small style="color:var(--acc);flex-basis:100%">Escolha uma imagem para esta etapa valer.</small>'}</div>`).join('');
+  return `<label style="margin-top:12px">Aparência ao perder vida</label>
+    <p class="mute" style="font-size:13px;margin:0 0 6px">O token troca sozinho na mesa quando os PV chegam na porcentagem escolhida.</p>${etapas}
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn sm" data-a="cpTokEtapa" data-id="${id}" data-v="50">+ Gravemente ferido (metade dos PV)</button>
+      <button class="btn sm" data-a="cpTokEtapa" data-id="${id}" data-v="1">+ Mortalmente ferido (0 PV)</button>
+      <button class="btn sm ghost" data-a="ftokpvadd" data-id="${id}">+ Outra porcentagem</button></div>`;
+}
+
 Object.assign(act, {
+  cpTokEtapa(botao) {
+    const porcentagem = +botao.dataset.v;
+    ftokSet(botao.dataset.id, f => {
+      f.tokPv = f.tokPv || [];
+      if (!f.tokPv.some(etapa => +etapa.pct === porcentagem)) f.tokPv.push({id: uid(), pct: porcentagem, img: ''});
+    });
+  },
   cpTokEd(botao) {
     cpTokAbre(botao.dataset.id);
   },

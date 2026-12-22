@@ -52,13 +52,39 @@ function cpVeicHTML(ficha) {
   return `<h2 class="cph">Veículos</h2>${lista ? `<div class="grid cp2">${lista}</div>` : '<p class="mute">Nenhum veículo.</p>'}${adicionar}`;
 }
 
-/* bloco do modal "Novo token" da mesa: veículos do catálogo viram tokens com PDE e servem de cobertura */
+/* bloco do modal "Novo token" da mesa: os veículos da ficha (com os PDE atuais) e os do catálogo viram tokens com PDE e servem de cobertura */
 function cpVeicModalHTML() {
-  const chips = (CPR.VEICULOS || []).map(v =>
-    `<button class="chip" data-a="cpVeicToken" data-v="${v[0]}">${esc(v[1])} <span class="mute">${v[3]} PDE</span></button>`).join('');
+  const ficha = typeof minhaFicha === 'function' ? minhaFicha() : null;
+  const daFicha = ficha && ehCpr(ficha) ? ficha.cp.veic.map((item, i) =>
+    `<button class="chip on" data-a="cpVeicToken" data-v="${esc(item.k)}" data-f="${i}">${esc(item.n)} <span class="mute">seu · ${item.pde}/${item.max} PDE</span></button>`).join('') : '';
+  const chips = daFicha + (SES && SES.souMestre ? (CPR.VEICULOS || []).map(v =>
+    `<button class="chip" data-a="cpVeicToken" data-v="${v[0]}">${esc(v[1])} <span class="mute">${v[3]} PDE</span></button>`).join('') : '');
+  if (!chips) return '';
   return `<details class="cpcobm"><summary>Veículo (com PDE, serve de cobertura)</summary>
     <div class="row cpcobx">${chips}</div>
-    <p class="mute cpcobt">Não esquiva. Mire num ponto fraco (−8) para dobrar o dano. Com 0 PDE fica destruído e deixa de proteger.</p></details>`;
+    <p class="mute cpcobt">Não esquiva. Mire num ponto fraco (−8) para dobrar o dano. Com 0 PDE fica destruído e deixa de proteger.
+    Para dirigir, ponha o seu token ao lado e toque em Entrar no veículo.</p></details>`;
+}
+
+/* painel do token selecionado: entrar e sair de veículos usa o vínculo de montaria da mesa (dados.mont no motorista) */
+function cpVeicPainel(token, pode) {
+  if (MP.v2 === false) return '';
+  const veiculo = montDe(token);
+  const motorista = cavDe(token);
+  if (veiculo) {
+    const sair = pode ? `<button class="btn sm" data-a="desmontar" data-v="${esc(token.id)}">Sair do veículo</button>` : '';
+    return `<div class="mpmont">Dirigindo <b>${esc(nomeVisto(veiculo))}</b> (MOV ${+veiculo.dados.mov || 20})${sair}
+      <button class="btn sm ghost" data-a="montsel" data-v="${esc(veiculo.id)}">Selecionar veículo</button></div>`;
+  }
+  if (motorista) {
+    return `<div class="mpmont">Com <b>${esc(nomeVisto(motorista))}</b> no volante
+      <button class="btn sm ghost" data-a="montsel" data-v="${esc(motorista.id)}">Selecionar motorista</button></div>`;
+  }
+  if (!pode) return '';
+  const perto = [...MP.toks.values()].filter(x => (!x.oculto || SES.souMestre) && montPode(token, x));
+  return perto.length ? `<div class="mpmont">${perto.map(x =>
+    `<button class="btn sm" data-a="montar" data-v="${esc(token.id)}" data-m="${esc(x.id)}">Entrar em ${esc(nomeVisto(x))}</button>`).join('')}
+    <small class="mute">Entrar custa uma Ação; sair é só movimento.</small></div>` : '';
 }
 
 /* batida: 6d6 no veículo e em cada alvo marcado; todos os envolvidos sofrem uma lesão crítica */
@@ -116,9 +142,13 @@ Object.assign(act, {
   async cpVeicToken(botao) {
     const veiculo = veiculoDoCatalogo(botao.dataset.v);
     if (!veiculo) return;
+    /* veículo da ficha: entra com o nome e os PDE de agora */
+    const ficha = botao.dataset.f != null ? minhaFicha() : null;
+    const item = ficha && ficha.cp.veic[+botao.dataset.f];
     const tamanho = veiculo[0] === 'moto' || veiculo[0] === 'superbike' || veiculo[0] === 'jetski' ? 1 : 2;
-    const dados = {veic: veiculo[0], cob: {m: 'aco'}, hp: veiculo[3], max: veiculo[3], ca: 0, mov: veiculo[5]};
-    const criou = await mpNovoTok({dono: SBuser.id, nome: veiculo[1], cor: '#475569', tam: tamanho, dados});
+    const pde = item ? item.pde : veiculo[3];
+    const dados = {veic: veiculo[0], cob: {m: 'aco'}, hp: pde, max: item ? item.max : veiculo[3], ca: 0, mov: veiculo[5]};
+    const criou = await mpNovoTok({dono: SBuser.id, nome: item ? item.n : veiculo[1], cor: '#475569', tam: tamanho, dados});
     if (criou) closeModal();
   },
   cpVeicBate() {

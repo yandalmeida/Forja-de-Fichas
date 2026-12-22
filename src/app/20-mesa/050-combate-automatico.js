@@ -76,7 +76,7 @@ function ecoPede(tp,cb,o={}){const t=o.src||aoeMeuTok();if(CB.livre){CB.livre=fa
 /* tempo de conjuração → tipo de ação */
 const ecoMagTp=d=>{const t=String((d&&d.t)||'Ação');return/rea[çc]/i.test(t)?'re':/b[ôo]nus/i.test(t)?'bo':/^\s*(1\s*)?a[çc][ãa]o/i.test(t)?'ac':null};
 /* deslocamento que vale agora */
-function velDe(t){const i=mpInfo(t),c=t.membro?mpFicha(t.membro).c:null;let v=0;if(SES&&sesCpr(SES)){const L=i.cond||[];if(L.includes('morto'))return{v:0,mot:'Morto'};if(L.includes('agarrado'))return{v:0,mot:'Agarrado'};if(L.includes('caido'))return{v:0,mot:'Caído: use Levantar'};const mv=c&&c.at?c.at.mov:+((t.dados||{}).mov)||5;return{v:mv*2,mot:c&&c.ferido==='mortal'?'Mortalmente ferido (−6 MOV)':''}}
+function velDe(t){const i=mpInfo(t),c=t.membro?mpFicha(t.membro).c:null;let v=0;if(SES&&sesCpr(SES)){const L=i.cond||[];if(L.includes('morto'))return{v:0,mot:'Morto'};if(L.includes('agarrado'))return{v:0,mot:'Agarrado'};if(L.includes('caido'))return{v:0,mot:'Caído: use Levantar'};const vc=montDe(t);if(vc&&vc.dados&&vc.dados.veic)return{v:(+vc.dados.mov||20)*2,mot:'Dirigindo '+mpInfo(vc).nome+' (MOV do veículo)'};const mv=c&&c.at?c.at.mov:+((t.dados||{}).mov)||5;return{v:mv*2,mot:c&&c.ferido==='mortal'?'Mortalmente ferido (−6 MOV)':''}}
  if(c)v=Math.max(+c.desl||0,+c.voo||0);else if(i.mon)v=Math.max(0,...(String(i.mon.desl||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(',','.')));
  if(!v&&+((t.dados||{}).desl))v=+t.dados.desl;if(!v)v=9;efsDe(t).forEach(e=>{if(+e.vv)v=Math.max(v,+e.vv)});const L=i.cond,r14=regraDe(t)==='2014',z=['agarrado','contido','paralisado','petrificado','inconsciente','morto',...(r14?['atordoado']:[])].find(k=>L.includes(k));
  if(z)return{v:0,mot:condNm(z)};if(surpDe(t))return{v:0,mot:'Surpreso'};for(const e of efsDe(t)){if(e.vel0)return{v:0,mot:e.n};if(e.vel)v*=+e.vel;if(+e.vp)v+=+e.vp}const x=exaDe(t);if(x){if(r14){if(x>=5)return{v:0,mot:'Exausto '+x};if(x>=2)return{v:v/2,mot:'Exausto '+x}}else return{v:Math.max(0,v-1.5*x),mot:'Exausto '+x}}
@@ -98,10 +98,10 @@ function dragLimpa(){const D=MP.drag,t=D&&MP.toks.get(D.id);if(!t)return;D.P=[[D
 function levaPreso(t,dx,dy){if(Math.hypot(dx,dy)<1)return;ctPreso(t).forEach(x=>{if(mpPode(x))segue(x,dx,dy);else condPede([x.id],[],'Arrastado por '+mpInfo(t).nome,{src:t.id,seg:[Math.round(dx),Math.round(dy)]})})}
 function segue(t,dx,dy){const x0=t.x,y0=t.y;t.x=Math.max(0,Math.min(mpW(),t.x+dx));t.y=Math.max(0,Math.min(mpH(),t.y+dy));movGrava(t);zonaAndou(t,x0,y0)}
 /* ---- montar e desmontar ---- */
-function montPode(r,m){if(!r||!m||r===m||montDe(m)||montDe(r)||cavDe(r)||andDe(r)!==andDe(m))return false;const c=cavDe(m);if(c&&c!==r)return false;const tm=+m.tam||1,tr=+r.tam||1;if(tm<2||tm<=tr)return false;const pv=mpInfo(m).pv;if(pv&&pv[1]>0&&pv[0]<=0)return false;
+function montPode(r,m){if(!r||!m||r===m||montDe(m)||montDe(r)||cavDe(r)||andDe(r)!==andDe(m))return false;const c=cavDe(m);if(c&&c!==r)return false;const tm=+m.tam||1,tr=+r.tam||1,veic=!!(m.dados&&m.dados.veic);/* no Cyberpunk a "montaria" é um veículo, de qualquer tamanho */if(SES&&sesCpr(SES)&&!veic)return false;if(!veic&&(tm<2||tm<=tr))return false;const pv=mpInfo(m).pv;if(pv&&pv[1]>0&&pv[0]<=0)return false;
  const F_=r.membro?mpFicha(r.membro):{};if(!(SES.souMestre||mpPode(m)||(F_.f&&m.dados&&m.dados.corcelDe===F_.f.id)))return false;return Math.max(Math.abs(r.x-m.x),Math.abs(r.y-m.y))/mpCel()-(tm+tr)/2<=.3}
 /* custo de montar/desmontar no turno: metade do deslocamento; -1 = não sobra */
-function montCusto(r){if(!ecoLig(r)||!iniVezTok(r)||(SES.souMestre&&r.membro&&r.membro!==SBuser.id))return 0;const h=velDe(r).v/2,ja=+ecoDe(r).mv||0;return movLim(r)-ja+.05<h?-1:h}
+function montCusto(r){if(SES&&sesCpr(SES))return 0;if(!ecoLig(r)||!iniVezTok(r)||(SES.souMestre&&r.membro&&r.membro!==SBuser.id))return 0;const h=velDe(r).v/2,ja=+ecoDe(r).mv||0;return movLim(r)-ja+.05<h?-1:h}
 function montLivre(r,m){const c=mpCel(),tr=+r.tam||1,D=(tr+(+m.tam||1))/2*c,L=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>{const q={x:m.x+a*D,y:m.y+b*D,tam:tr};mpSnap(q);q.x=Math.max(0,Math.min(mpW(),q.x));q.y=Math.max(0,Math.min(mpH(),q.y));return q});
  const ocup=q=>[...MP.toks.values()].some(o=>o!==r&&o!==m&&andDe(o)===andDe(r)&&Math.abs(o.x-q.x)<((+o.tam||1)+tr)/2*c-1&&Math.abs(o.y-q.y)<((+o.tam||1)+tr)/2*c-1);
  return L.find(q=>!ocup(q)&&!cruzaMuro(m.x,m.y,q.x,q.y,andDe(r)))||L.find(q=>!ocup(q))||L[0]}
@@ -116,7 +116,7 @@ async function montCai(r,m){const nm=mpInfo(r).nome,mn=mpInfo(m).nome;await desm
 function montVigia(){if(!SES||MP.v2===false)return;MP.montQ=MP.montQ||new Set();MP.toks.forEach(r=>{const id=r.dados&&r.dados.mont;if(!id||MP.montQ.has(r.id)||!montResp(r))return;const m=MP.toks.get(id),fim=()=>MP.montQ.delete(r.id);
  if(!m){MP.montQ.add(r.id);mpDadosSalva(r,{mont:undefined}).finally(fim);sesAvisoTxt('♞ '+mpInfo(r).nome+' desmontou: a montaria saiu do mapa.');return}
  const pv=mpInfo(m).pv;if(pv&&pv[1]>0&&pv[0]<=0){MP.montQ.add(r.id);montCai(r,m).finally(fim)}})}
-function montPainel(t,pode){if(SES&&sesCpr(SES))return'';return corcelHTML(t,pode)+montPainel0(t,pode)}
+function montPainel(t,pode){if(SES&&sesCpr(SES))return cpVeicPainel(t,pode);return corcelHTML(t,pode)+montPainel0(t,pode)}
 function montPainel0(t,pode){if(MP.v2===false)return'';const m=montDe(t),cv=cavDe(t);
  if(m)return`<div class="mpmont">♞ Montado em <b>${esc(nomeVisto(m))}</b>${pode?`<button class="btn sm" data-a="desmontar" data-v="${esc(t.id)}">Desmontar</button>`:''}<button class="btn sm ghost" data-a="montsel" data-v="${esc(m.id)}">Selecionar montaria</button></div>`;
  if(cv)return`<div class="mpmont">♞ Levando <b>${esc(nomeVisto(cv))}</b><button class="btn sm ghost" data-a="montsel" data-v="${esc(cv.id)}">Selecionar cavaleiro</button></div>`;

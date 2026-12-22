@@ -1,6 +1,6 @@
 # Frente: Cyberpunk RED (ficha, criação, Oficina, importar, mesa e combate)
 
-Em andamento: conta 2 (branch claude/cpr-token2), 21/12/2026 23:30
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
 roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
@@ -102,4 +102,8 @@ ponto fraco = tiro mirado dobra o dano (`cpCobDano`), batida 6d6 em todos e les�
 solido, sem) viram as classes `.tkr.an-<estilo>` (estilo injetado pelo script). Editor `cpTokEdHTML`/`cpTokAbre` (moldura neon por padrão) na Oficina de Cyberpunk
 (aba Tokens, `CPO.t==='cpr_tok'`, `cpTokListaHTML`) e no botão "Estilizar token" da aba Personagem; reaproveita `ftokan`/`ftokrm`/`data-ftok`/`data-ftokcor*`,
 e `ftokSet` (50-oficina) repinta `#cpTokEd`.
+Leva 2 do token (22/12): etapas de vida (`cpTokVidaHTML`, atalhos `act.cpTokEtapa` 50% e 1%; `tokPvEst` usa `cpCalc` em ficha de Cyberpunk), tamanho no mapa
+(`data-ftoktam`) e imagem "dirigindo" (`f.tokImgMont`, `cpTokVeiculoHTML`). **Entrar em veículo** usa o vínculo de montaria da mesa: `montPode` só aceita veículo
+(`dados.veic`) no Cyberpunk e sem limite de tamanho, `montCusto` 0, `montPainel` → `cpVeicPainel` (Entrar/Sair), `velDe` dá MOV do veículo × 2 a quem dirige.
+Jogador põe na mesa os veículos da própria ficha (Novo token, `data-f`), com os PDE atuais.
 **Falta:** perseguições, motorista com o MOV do veículo na mesa, melhorias do Nômade (garagem por nível); no netrunning, ramos, demônios e defesas.
