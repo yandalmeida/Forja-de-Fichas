@@ -57,11 +57,11 @@ async function renderNov() {
         dia = x.data;
         return (
           h +
-          `<details${i < 3 || nova ? ' open' : ''}><summary><b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}<small class="mute">${esc(x.v)}</small></summary><div class="corpo">${NOV_T.filter(
-            ([k]) => (x[k] || []).length
-          )
-            .map(([k, n]) => `<h3>${n}</h3><ul>${x[k].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)
-            .join('')}</div></details>`
+          (`<details${i < 3 || nova ? ' open' : ''}><summary><b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}<small class="mute">${esc(x.v)}</small>` +
+            `</summary><div class="corpo">${NOV_T.filter(([k]) => (x[k] || []).length)
+              .map(([k, n]) => `<h3>${n}</h3><ul>${x[k].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)
+              .join('')}</div>` +
+            `</details>`)
         );
       })
       .join('');
@@ -101,7 +101,9 @@ function verMostra() {
     b.setAttribute('role', 'status');
     document.body.appendChild(b);
   }
-  b.innerHTML = `<span><b>✨ Versão nova${VER.tit ? ': ' + esc(VER.tit) : ' do site'}</b><br><small>${SES && iniLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.'}</small></span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;
+  b.innerHTML =
+    `<span><b>✨ Versão nova${VER.tit ? ': ' + esc(VER.tit) : ' do site'}</b><br><small>${SES && iniLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.'}</small>` +
+    `</span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;
   requestAnimationFrame(() => b.classList.add('on'));
 }
 /* na mesa, cada app diz a sua versão; o mestre vê quem está com a página antiga */
@@ -977,12 +979,23 @@ function fotoImg(f, st, cls, alt, src) {
   const p = fotoP(f),
     c = cls ? ` class="${cls}"` : '';
   if (!p || p.z <= 1) return `<img src="${src}" alt="${alt || ''}"${c} style="${st}${st && !/;$/.test(st) ? ';' : ''}${fotoEst(f, p)}">`;
-  return `<span${c} role="img" aria-label="${alt || ''}" style="${st}${st && !/;$/.test(st) ? ';' : ''}display:inline-block;overflow:hidden;box-sizing:content-box"><img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;${fotoEst(f, p)}"></span>`;
+  return (
+    `<span${c} role="img" aria-label="${alt || ''}" style="${st}${st && !/;$/.test(st) ? ';' : ''}display:inline-block;overflow:hidden;box-sizing:content-box">` +
+    `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;${fotoEst(f, p)}">` +
+    `</span>`
+  );
 }
 function fotoAjHTML(f) {
   if (!f.foto || FAJ !== f.id) return '';
   const p = fotoP(f) || { x: 50, y: 50, z: 1 };
-  return `<div class="fotoaj"><div class="fotoajq" id="fotoAj" title="Arraste para mover"><img id="fotoAjI" src="${f.foto}" alt="" draggable="false" style="${fotoEst(f, fotoP(f) || { x: 50, y: 50, z: 1 })}"></div><div class="grid" style="gap:8px;flex:1;min-width:160px"><label style="margin:0">Zoom <b id="fotoAjN">${(p.z || 1).toFixed(1)}×</b><input type="range" id="fotoAjZ" min="1" max="3" step="0.05" value="${p.z || 1}" style="width:100%"></label><div class="row" style="gap:8px"><button class="btn ghost sm" data-a="fotoajc">Centralizar</button><button class="btn sm" data-a="fotoaj">Pronto</button></div><p class="mute" style="font-size:13px;margin:0">Arraste a imagem para escolher o que aparece no retrato, na lista e no token.</p></div></div>`;
+  return (
+    `<div class="fotoaj"><div class="fotoajq" id="fotoAj" title="Arraste para mover"><img id="fotoAjI" src="${f.foto}" alt="" draggable="false" style="${fotoEst(f, fotoP(f) || { x: 50, y: 50, z: 1 })}">` +
+    `</div><div class="grid" style="gap:8px;flex:1;min-width:160px"><label style="margin:0">Zoom <b id="fotoAjN">${(p.z || 1).toFixed(1)}×</b>` +
+    `<input type="range" id="fotoAjZ" min="1" max="3" step="0.05" value="${p.z || 1}" style="width:100%"></label>` +
+    `<div class="row" style="gap:8px"><button class="btn ghost sm" data-a="fotoajc">Centralizar</button><button class="btn sm" data-a="fotoaj">Pronto</button>` +
+    `</div><p class="mute" style="font-size:13px;margin:0">Arraste a imagem para escolher o que aparece no retrato, na lista e no token.</p>` +
+    `</div></div>`
+  );
 }
 function fotoAjPos() {
   const f = F();

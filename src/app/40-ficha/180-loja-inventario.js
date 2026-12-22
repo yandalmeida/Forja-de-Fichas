@@ -284,7 +284,12 @@ function ljCestaTot() {
   return LJ.cesta.reduce((a, l) => a + (+l.pr || 0) * l.q, 0);
 }
 function ljCardHTML(x) {
-  return `<div class="lj-it" data-rar="${esc(x.rar || '')}"><div class="lj-ic" aria-hidden="true">${x.ic}</div><div><b>${esc(x.n)}</b>${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}${x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : ''}${x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : ''}</div></div><div class="lj-pe"><b>${x.pr ? ljPo(x.pr) : '—'}</b><button class="btn sm pri" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`;
+  return (
+    `<div class="lj-it" data-rar="${esc(x.rar || '')}"><div class="lj-ic" aria-hidden="true">${x.ic}</div>` +
+    `<div><b>${esc(x.n)}</b>${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}${x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : ''}${x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : ''}</div>` +
+    `</div><div class="lj-pe"><b>${x.pr ? ljPo(x.pr) : '—'}</b><button class="btn sm pri" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button>` +
+    `</div></div>`
+  );
 }
 function ljGradeHTML() {
   const L = ljFiltra(),
@@ -299,51 +304,70 @@ function ljCestaHTML(f) {
     tot = ljCestaTot(),
     tem = ljTotPc(M),
     depois = LJ.pagar ? ljPaga(M, tot * 100) : M;
-  return `<h4><span>Cesta ${LJ.cesta.length ? `<span class="mute" style="font-size:13px">(${LJ.cesta.reduce((a, l) => a + l.q, 0)})</span>` : ''}</span><button class="btn sm ghost" data-a="ljver" aria-expanded="${!!LJ.ab}">${LJ.ab ? 'Esconder' : 'Ver itens'}</button></h4><div class="lj-lista">${
-    LJ.cesta.length
-      ? LJ.cesta
-          .map(
-            (l, i) =>
-              `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b><button class="x" data-a="ljdel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>${
-                l.base === 'w'
-                  ? `<select data-ljbase="${i}" aria-label="Arma base">${WP.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('')}</select>`
-                  : l.base === 'a'
-                    ? `<select data-ljbase="${i}" aria-label="Armadura base">${Object.entries(ARM)
-                        .filter(([q]) => q !== 'nenhuma')
-                        .map(([q, v]) => `<option value="${q}"${l.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
-                        .join('')}</select>`
-                    : ''
-              }<div class="row" style="justify-content:space-between"><span class="lj-q"><button data-a="ljq" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span><button data-a="ljq" data-v="${i}" data-k="1" aria-label="Mais">+</button></span><label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)"><input type="number" min="0" step="0.01" inputmode="decimal" data-ljpr="${i}" value="${+l.pr || 0}" aria-label="Preço de ${esc(l.n)} em ${ehSw(f) ? 'créditos' : 'PO'}"> ${ehSw(f) ? 'cr' : 'po'}</label></div></div>`
-          )
-          .join('')
-      : '<p class="lj-vazio">Toque em “+ Cesta” nos itens que quer levar. Dá para mudar o preço de cada um aqui.</p>'
-  }</div>
- <div class="lj-fim"><div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LJ.pagar ? 'on' : ''}">💰 Descontar das moedas</button><button data-a="ljpag" data-v="0" class="${LJ.pagar ? '' : 'on'}">Pegar sem custo</button></div>
- <div class="lj-tot"><span>Total</span><b>${ljPo(tot)}</b></div>${LJ.pagar ? `<div class="mute" style="font-size:12.5px">${depois ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc') : '<span style="color:var(--acc);font-weight:700">Faltam ' + ljPo((tot * 100 - tem) / 100) + '</span>'}</div>` : ''}
- <button class="btn pri" data-a="ljok"${LJ.cesta.length && (!LJ.pagar || depois) ? '' : ' disabled'}>Levar para a ficha</button></div>`;
+  return (
+    `<h4><span>Cesta ${LJ.cesta.length ? `<span class="mute" style="font-size:13px">(${LJ.cesta.reduce((a, l) => a + l.q, 0)})</span>` : ''}</span>` +
+    `<button class="btn sm ghost" data-a="ljver" aria-expanded="${!!LJ.ab}">${LJ.ab ? 'Esconder' : 'Ver itens'}</button>` +
+    `</h4><div class="lj-lista">${
+      LJ.cesta.length
+        ? LJ.cesta
+            .map(
+              (l, i) =>
+                `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
+                `<button class="x" data-a="ljdel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>${
+                  l.base === 'w'
+                    ? `<select data-ljbase="${i}" aria-label="Arma base">${WP.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('')}</select>`
+                    : l.base === 'a'
+                      ? `<select data-ljbase="${i}" aria-label="Armadura base">${Object.entries(ARM)
+                          .filter(([q]) => q !== 'nenhuma')
+                          .map(([q, v]) => `<option value="${q}"${l.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
+                          .join('')}</select>`
+                      : ''
+                }<div class="row" style="justify-content:space-between">` +
+                `<span class="lj-q"><button data-a="ljq" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span>` +
+                `<button data-a="ljq" data-v="${i}" data-k="1" aria-label="Mais">+</button></span><label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)">` +
+                `<input type="number" min="0" step="0.01" inputmode="decimal" data-ljpr="${i}" value="${+l.pr || 0}" aria-label="Preço de ${esc(l.n)} em ${ehSw(f) ? 'créditos' : 'PO'}"> ${ehSw(f) ? 'cr' : 'po'}</label>` +
+                `</div></div>`
+            )
+            .join('')
+        : '<p class="lj-vazio">Toque em “+ Cesta” nos itens que quer levar. Dá para mudar o preço de cada um aqui.</p>'
+    }</div>
+ <div class="lj-fim">` +
+    `<div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LJ.pagar ? 'on' : ''}">💰 Descontar das moedas</button>` +
+    `<button data-a="ljpag" data-v="0" class="${LJ.pagar ? '' : 'on'}">Pegar sem custo</button></div>
+ <div class="lj-tot">` +
+    `<span>Total</span><b>${ljPo(tot)}</b></div>${LJ.pagar ? `<div class="mute" style="font-size:12.5px">${depois ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc') : '<span style="color:var(--acc);font-weight:700">Faltam ' + ljPo((tot * 100 - tem) / 100) + '</span>'}</div>` : ''}
+ <button class="btn pri" data-a="ljok"${LJ.cesta.length && (!LJ.pagar || depois) ? '' : ' disabled'}>Levar para a ficha</button>` +
+    `</div>`
+  );
 }
 function ljHTML(f) {
   const M = ljMoedas(f);
-  return `<div class="loja"><div class="lj-top"><div><h3>💰 Loja</h3><small class="mute">${esc(f.nome || 'Personagem')}</small></div><div class="lj-ouro" aria-label="Moedas">${(ehSw(
-    f
-  )
-    ? [['po', '#7fd4ff', 'cr']]
-    : [
-        ['po', '#e0b23a'],
-        ['pp', '#b9c0c9'],
-        ['pc', '#c47a3d']
-      ]
-  )
-    .map(([k, c, rot]) => `<span class="lj-moeda" style="--c:${c}"><i></i>${M[k]} ${rot || k}</span>`)
-    .join('')}</div><button class="x" data-a="fechamodal" aria-label="Fechar a loja">✕</button></div>
- <div class="lj-filt"><input id="lj-q" type="search" placeholder="${ehSw(f) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item (ex.: espada, corda, poção, anel)'}" value="${esc(LJ.q)}" autocomplete="off" aria-label="Pesquisar na loja"><div class="lj-cats chips" role="group" aria-label="Categorias">${LJ_CATS.filter(
-   ([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(f)) || ljItens().some(x => x.cat === k)
- )
-   .map(([k, n]) => `<button class="chip${LJ.cat === k ? ' on' : ''}" data-a="ljcat" data-v="${k}" aria-pressed="${LJ.cat === k}">${n}</button>`)
-   .join(
-     ''
-   )}</div>${LJ.cat === 'magicos' || LJ.cat === 'pocoes' ? `<div class="lj-cats chips" role="group" aria-label="Raridade"><button class="chip${!LJ.rar ? ' on' : ''}" data-a="ljrar" data-v="">Todas</button>${LJ_RARS.map(r => `<button class="chip${LJ.rar === r ? ' on' : ''}" data-a="ljrar" data-v="${r}">${r}</button>`).join('')}</div>` : ''}</div>
- <div class="lj-corpo"><div class="lj-grade" id="lj-grade">${ljGradeHTML()}</div><aside class="lj-cesta${LJ.ab ? ' ab' : ''}" id="lj-cesta" aria-label="Cesta">${ljCestaHTML(f)}</aside></div></div>`;
+  return (
+    `<div class="loja"><div class="lj-top"><div><h3>💰 Loja</h3><small class="mute">${esc(f.nome || 'Personagem')}</small>` +
+    `</div><div class="lj-ouro" aria-label="Moedas">${(ehSw(f)
+      ? [['po', '#7fd4ff', 'cr']]
+      : [
+          ['po', '#e0b23a'],
+          ['pp', '#b9c0c9'],
+          ['pc', '#c47a3d']
+        ]
+    )
+      .map(([k, c, rot]) => `<span class="lj-moeda" style="--c:${c}"><i></i>${M[k]} ${rot || k}</span>`)
+      .join('')}</div>` +
+    `<button class="x" data-a="fechamodal" aria-label="Fechar a loja">✕</button></div>
+ <div class="lj-filt">` +
+    `<input id="lj-q" type="search" placeholder="${ehSw(f) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item (ex.: espada, corda, poção, anel)'}" value="${esc(LJ.q)}" autocomplete="off" aria-label="Pesquisar na loja">` +
+    `<div class="lj-cats chips" role="group" aria-label="Categorias">${LJ_CATS.filter(
+      ([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(f)) || ljItens().some(x => x.cat === k)
+    )
+      .map(([k, n]) => `<button class="chip${LJ.cat === k ? ' on' : ''}" data-a="ljcat" data-v="${k}" aria-pressed="${LJ.cat === k}">${n}</button>`)
+      .join(
+        ''
+      )}</div>${LJ.cat === 'magicos' || LJ.cat === 'pocoes' ? `<div class="lj-cats chips" role="group" aria-label="Raridade"><button class="chip${!LJ.rar ? ' on' : ''}" data-a="ljrar" data-v="">Todas</button>${LJ_RARS.map(r => `<button class="chip${LJ.rar === r ? ' on' : ''}" data-a="ljrar" data-v="${r}">${r}</button>`).join('')}</div>` : ''}</div>
+ <div class="lj-corpo">` +
+    `<div class="lj-grade" id="lj-grade">${ljGradeHTML()}</div><aside class="lj-cesta${LJ.ab ? ' ab' : ''}" id="lj-cesta" aria-label="Cesta">${ljCestaHTML(f)}</aside>` +
+    `</div></div>`
+  );
 }
 function ljRender() {
   const f = F();

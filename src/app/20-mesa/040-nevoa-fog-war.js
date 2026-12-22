@@ -149,13 +149,24 @@ function mpFogSalva() {
 function mpFogBoxHTML() {
   const F = MP.fog,
     f = MP.fogFer;
-  return `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
- <label class="row" style="gap:8px;cursor:pointer;margin:0"><input type="checkbox" data-a="mpfogon"${F && F.on ? ' checked' : ''} style="width:20px;min-height:20px"> <b>Névoa ativa</b></label>
- <div class="seg" style="width:auto"><button data-a="mpfogf" data-k="m" data-v="rev" class="${f.m === 'rev' ? 'on' : ''}">Revelar</button><button data-a="mpfogf" data-k="m" data-v="esc" class="${f.m === 'esc' ? 'on' : ''}">Esconder</button></div>
- <div class="seg" style="width:auto"><button data-a="mpfogf" data-k="f" data-v="pin" class="${f.f === 'pin' ? 'on' : ''}">Pincel</button><button data-a="mpfogf" data-k="f" data-v="ret" class="${f.f === 'ret' ? 'on' : ''}">Retângulo</button></div>
+  return (
+    `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+ <label class="row" style="gap:8px;cursor:pointer;margin:0">` +
+    `<input type="checkbox" data-a="mpfogon"${F && F.on ? ' checked' : ''} style="width:20px;min-height:20px"> <b>Névoa ativa</b>` +
+    `</label>
+ <div class="seg" style="width:auto"><button data-a="mpfogf" data-k="m" data-v="rev" class="${f.m === 'rev' ? 'on' : ''}">Revelar</button>` +
+    `<button data-a="mpfogf" data-k="m" data-v="esc" class="${f.m === 'esc' ? 'on' : ''}">Esconder</button>` +
+    `</div>
+ <div class="seg" style="width:auto"><button data-a="mpfogf" data-k="f" data-v="pin" class="${f.f === 'pin' ? 'on' : ''}">Pincel</button>` +
+    `<button data-a="mpfogf" data-k="f" data-v="ret" class="${f.f === 'ret' ? 'on' : ''}">Retângulo</button>` +
+    `</div>
  ${f.f === 'pin' ? `<div class="seg" style="width:auto" aria-label="Tamanho do pincel">${[1, 2, 3].map(n => `<button data-a="mpfogf" data-k="r" data-v="${n}" class="${+f.r === n ? 'on' : ''}">${n === 1 ? '1 quadrado' : n === 2 ? '3×3' : '5×5'}</button>`).join('')}</div>` : ''}
- <span style="flex:1"></span><button class="btn sm ghost" data-a="mpfogtudo" data-v="1">Revelar tudo</button><button class="btn sm ghost" data-a="mpfogtudo" data-v="0">Esconder tudo</button><button class="btn sm pri" data-a="mpfog">Pronto</button></div>
- <p class="mute" style="font-size:13px;margin:8px 0 0">Com a névoa aberta, arrastar no mapa pinta a névoa em vez de mover a visão. Você vê a névoa transparente; os jogadores veem preto, e tokens dentro dela somem para eles. Salva sozinho.</p></div>`;
+ <span style="flex:1">` +
+    `</span><button class="btn sm ghost" data-a="mpfogtudo" data-v="1">Revelar tudo</button><button class="btn sm ghost" data-a="mpfogtudo" data-v="0">Esconder tudo</button>` +
+    `<button class="btn sm pri" data-a="mpfog">Pronto</button></div>
+ <p class="mute" style="font-size:13px;margin:8px 0 0">Com a névoa aberta, arrastar no mapa pinta a névoa em vez de mover a visão. Você vê a névoa transparente; os jogadores veem preto, e tokens dentro dela somem para eles. Salva sozinho.</p>` +
+    `</div>`
+  );
 }
 async function mpTrocaImg(tk, u) {
   MP.imgs[tk.id] = u || '';
@@ -558,7 +569,10 @@ function dsfVolta(n) {
 function dsfModal() {
   const L = SES && SES.souMestre && DSF.sid === SES.id ? [...DSF.L].reverse() : [];
   modal(
-    `<h3>🕘 Últimas mudanças</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Da mais nova para a mais antiga. Desfazer uma antiga desfaz também as que vieram depois dela.</p><div class="cfgl" style="max-height:55vh;overflow:auto">${L.map((E_, i) => `<button class="cfgi" data-a="dsfate" data-v="${i + 1}"><b>${esc(dsfTx(E_))}</b><i>${new Date(E_.h).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</i><small>${i ? 'Desfazer estas ' + (i + 1) : 'Desfazer só esta'}</small></button>`).join('') || '<p class="mute">Nenhuma mudança nesta sessão ainda.</p>'}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+    `<h3>🕘 Últimas mudanças</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Da mais nova para a mais antiga. Desfazer uma antiga desfaz também as que vieram depois dela.</p>` +
+      `<div class="cfgl" style="max-height:55vh;overflow:auto">${L.map((E_, i) => `<button class="cfgi" data-a="dsfate" data-v="${i + 1}"><b>${esc(dsfTx(E_))}</b><i>${new Date(E_.h).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</i>` + `<small>${i ? 'Desfazer estas ' + (i + 1) : 'Desfazer só esta'}</small></button>`).join('') || '<p class="mute">Nenhuma mudança nesta sessão ainda.</p>'}</div>` +
+      `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button>` +
+      `</div>`
   );
 }
 /* no app do jogador: guarda como a ficha estava em volta de cada dano recebido, para poder voltar */
@@ -1055,7 +1069,9 @@ function cbPode(go) {
     const prep = iniModo(),
       semIni = prep && !iniEnts().some(e => e.dados.u === SBuser.id) && !!mpFicha(SBuser.id).c;
     modal(
-      `<h3>⚔ Fora de combate</h3><p>${prep ? 'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.' : 'Ataques, magias ofensivas e pedidos de salvaguarda só valem com o combate ativo. Peça ao mestre para ativar o modo combate.'}</p><div class="row" style="justify-content:flex-end;gap:8px">${semIni ? '<button class="btn pri" data-a="inimeum">🎲 Rolar iniciativa</button>' : ''}<button class="btn" data-a="fechamodal">Ok</button></div>`
+      `<h3>⚔ Fora de combate</h3><p>${prep ? 'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.' : 'Ataques, magias ofensivas e pedidos de salvaguarda só valem com o combate ativo. Peça ao mestre para ativar o modo combate.'}</p>` +
+        `<div class="row" style="justify-content:flex-end;gap:8px">${semIni ? '<button class="btn pri" data-a="inimeum">🎲 Rolar iniciativa</button>' : ''}<button class="btn" data-a="fechamodal">Ok</button>` +
+        `</div>`
     );
     return false;
   }
@@ -1063,12 +1079,16 @@ function cbPode(go) {
   CB.go = go;
   if (SES && sesCpr(SES)) {
     modal(
-      `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button></div>`
+      `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
+        `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button>` +
+        `</div>`
     );
     return false;
   }
   modal(
-    `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como um ataque de oportunidade.</p><p class="mute" style="margin:0 0 10px">${incapDe(aoeMeuTok()) ? '🚫 Você está ' + condNm(incapDe(aoeMeuTok())) + ' e não pode usar reações.' : cbReacUsada() ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.' : '⚡ Reação disponível.'}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>${cbReacUsada() || incapDe(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>'}</div>`
+    `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como um ataque de oportunidade.</p>` +
+      `<p class="mute" style="margin:0 0 10px">${incapDe(aoeMeuTok()) ? '🚫 Você está ' + condNm(incapDe(aoeMeuTok())) + ' e não pode usar reações.' : cbReacUsada() ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.' : '⚡ Reação disponível.'}</p>` +
+      `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>${cbReacUsada() || incapDe(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>'}</div>`
   );
   return false;
 }
@@ -1300,7 +1320,7 @@ function dsfBarra(M) {
   const u = hzUlt(),
     r = HZR && HZR.sid === SES.id && (!u || u.t <= HZR.t) ? HZR : null;
   if (!u && !r) return '';
-  return `<div class="dsfb">${u ? `<button class="dsfu" data-a="dsfvai" title="Desfazer (Ctrl+Z): ${esc(u.tx)}" aria-label="Desfazer: ${esc(u.tx)}"><span class="ic">↶</span><span><small>Desfazer</small>${esc(u.tx)}</span></button>` : ''}${r ? `<button class="dsfu re" data-a="dsfrefaz" title="Refazer: ${esc(r.tx)}" aria-label="Refazer: ${esc(r.tx)}"><span class="ic">↷</span><span><small>Refazer</small>${esc(r.tx)}</span></button>` : ''}${M && DSF.L.length > 1 ? '<button class="dsfh" data-a="dsfhist" aria-label="Últimas mudanças" title="Últimas mudanças">🕘</button>' : ''}</div>`;
+  return `<div class="dsfb">${u ? `<button class="dsfu" data-a="dsfvai" title="Desfazer (Ctrl+Z): ${esc(u.tx)}" aria-label="Desfazer: ${esc(u.tx)}">` + `<span class="ic">↶</span><span><small>Desfazer</small>${esc(u.tx)}</span></button>` : ''}${r ? `<button class="dsfu re" data-a="dsfrefaz" title="Refazer: ${esc(r.tx)}" aria-label="Refazer: ${esc(r.tx)}">` + `<span class="ic">↷</span><span><small>Refazer</small>${esc(r.tx)}</span></button>` : ''}${M && DSF.L.length > 1 ? '<button class="dsfh" data-a="dsfhist" aria-label="Últimas mudanças" title="Últimas mudanças">🕘</button>' : ''}</div>`;
 }
 function iniHTML() {
   if (!SES) return '';
@@ -1316,7 +1336,10 @@ function iniHTML() {
     return '';
   }
   if (MO.off)
-    return `<div class="mpovh"><b>⚔ Iniciativa</b><button class="x" data-a="mpini" aria-label="Fechar">×</button></div><p class="mute" style="font-size:13px;margin:6px 10px 10px">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar a iniciativa.</p>`;
+    return (
+      `<div class="mpovh"><b>⚔ Iniciativa</b><button class="x" data-a="mpini" aria-label="Fechar">×</button>` +
+      `</div><p class="mute" style="font-size:13px;margin:6px 10px 10px">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar a iniciativa.</p>`
+    );
   const L = iniEnts(),
     vez = on ? I.dados.vez : null,
     meu = L.find(e => e.dados.u === SBuser.id),
@@ -1328,38 +1351,49 @@ function iniHTML() {
   const lin = e => {
     const pode = moPode(e),
       X = iniInfo(e);
-    return `<div class="inil${e.id === vez ? ' on' : ''}${e.oculto ? ' oc' : ''}"><span class="iniv">${pode && M ? `<input type="number" inputmode="numeric" data-iev="${esc(e.id)}" value="${esc(e.dados.v)}" aria-label="Iniciativa de ${esc(e.dados.n)}">` : esc(e.dados.v)}</span><button class="iniq" data-a="inifoca" data-id="${X.t ? esc(X.t.id) : ''}"${X.t ? ' title="Mostrar no mapa"' : ' disabled'}>${e.id === vez ? '▶ ' : ''}${esc(e.dados.n || '?')}${e.oculto ? ' <span class="mute">(oculto)</span>' : ''}${e.dados.sur && (!on || (+I.dados.r || 1) === 1) ? ' <small class="surp">surpreso</small>' : ''}${(() => {
-      const f = e.dados.u && mpFicha(e.dados.u).f;
-      if (!f || (+f.pv.atual || 0) > 0) return '';
-      if (ehCpr(f)) return f.cp.morto ? ' 💀' : ' <small class="mute">⚠ mortalmente ferido</small>';
-      const m = f.morte || {};
-      return m.f >= 3 ? ' 💀' : m.s >= 3 ? ' <small class="mute">💤 estável</small>' : ` <small class="mute">💤 ✓${+m.s || 0} ✗${+m.f || 0}</small>`;
-    })()}${X.re}${X.hp}</button><span class="inix">${M && (!on || (+I.dados.r || 1) === 1) && X.t ? `<button class="x surb${e.dados.sur ? ' on' : ''}" data-a="inisur" data-v="${esc(e.id)}" aria-pressed="${!!e.dados.sur}" title="${e.dados.sur ? 'Está surpreso. Toque para tirar' : 'Marcar como surpreso'}" aria-label="Surpreso: ${esc(e.dados.n)}">!</button>` : ''}${pode && (M || !on) ? `<button class="x" data-a="inirm" data-v="${esc(e.id)}" aria-label="Tirar ${esc(e.dados.n)} da iniciativa">×</button>` : ''}</span></div>`;
+    return (
+      `<div class="inil${e.id === vez ? ' on' : ''}${e.oculto ? ' oc' : ''}"><span class="iniv">${pode && M ? `<input type="number" inputmode="numeric" data-iev="${esc(e.id)}" value="${esc(e.dados.v)}" aria-label="Iniciativa de ${esc(e.dados.n)}">` : esc(e.dados.v)}</span>` +
+      `<button class="iniq" data-a="inifoca" data-id="${X.t ? esc(X.t.id) : ''}"${X.t ? ' title="Mostrar no mapa"' : ' disabled'}>${e.id === vez ? '▶ ' : ''}${esc(e.dados.n || '?')}${e.oculto ? ' <span class="mute">(oculto)</span>' : ''}${e.dados.sur && (!on || (+I.dados.r || 1) === 1) ? ' <small class="surp">surpreso</small>' : ''}${(() => {
+        const f = e.dados.u && mpFicha(e.dados.u).f;
+        if (!f || (+f.pv.atual || 0) > 0) return '';
+        if (ehCpr(f)) return f.cp.morto ? ' 💀' : ' <small class="mute">⚠ mortalmente ferido</small>';
+        const m = f.morte || {};
+        return m.f >= 3 ? ' 💀' : m.s >= 3 ? ' <small class="mute">💤 estável</small>' : ` <small class="mute">💤 ✓${+m.s || 0} ✗${+m.f || 0}</small>`;
+      })()}${X.re}${X.hp}</button>` +
+      `<span class="inix">${M && (!on || (+I.dados.r || 1) === 1) && X.t ? `<button class="x surb${e.dados.sur ? ' on' : ''}" data-a="inisur" data-v="${esc(e.id)}" aria-pressed="${!!e.dados.sur}" title="${e.dados.sur ? 'Está surpreso. Toque para tirar' : 'Marcar como surpreso'}" aria-label="Surpreso: ${esc(e.dados.n)}">!</button>` : ''}${pode && (M || !on) ? `<button class="x" data-a="inirm" data-v="${esc(e.id)}" aria-label="Tirar ${esc(e.dados.n)} da iniciativa">×</button>` : ''}</span>` +
+      `</div>`
+    );
   };
   const est = on ? `Rodada ${I.dados.r || 1}` : prep ? 'Preparando' : 'Fora de combate';
   const X_ = '<button class="x" data-a="mpini" aria-label="Esconder painel" title="Esconder painel">×</button>';
   const cab = cfg
     ? `<div class="mpovh"><button class="mpvolta" data-a="inicfg">‹ Combate</button><b>Ajustes</b><span style="flex:1"></span>${X_}</div>`
-    : `<div class="mpovh"><b>⚔<span class="frx"> Combate</span></b><span class="inist${on ? ' on' : prep ? ' prep' : ''}">${est}</span><span style="flex:1"></span>${M ? '<button class="x" data-a="inicfg" aria-label="Ajustes do combate automático" title="Ajustes do combate automático">⚙</button>' : ''}${X_}</div>${dsfBarra(M)}`;
+    : `<div class="mpovh"><b>⚔<span class="frx"> Combate</span></b><span class="inist${on ? ' on' : prep ? ' prep' : ''}">${est}</span>` +
+      `<span style="flex:1"></span>${M ? '<button class="x" data-a="inicfg" aria-label="Ajustes do combate automático" title="Ajustes do combate automático">⚙</button>' : ''}${X_}</div>${dsfBarra(M)}`;
   if (cfg)
     return (
       cab +
-      `<div class="inicorpo"><button class="cfgi geral" data-a="cbtrava" aria-pressed="${trava}" title="Com isto ligado, jogadores só atacam e conjuram no combate, na própria vez (ou com a reação)"><b>🤖 Combate automático</b><i class="lig" aria-label="${trava ? 'Ligado' : 'Desligado'}"></i><small>O site cuida de turnos, ações, vantagens e efeitos</small></button>${
-        trava
-          ? CB_GRP.map(([g, ks0]) => {
-              const ks = sesCpr(SES) ? ks0.filter(q => ['eco', 'lim', 'par', 'luz', 'grp', 'pvp'].includes(q)) : ks0;
-              return ks.length
-                ? `<h4 class="cfgt">${g}</h4><div class="cfgl sw">${ks
-                    .map(q => {
-                      const [k, n, tt] = CB_OPC.find(x => x[0] === q),
-                        l = cbLig(k);
-                      return `<button class="cfgi" data-a="cbopt" data-v="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}"></i><small>${tt}</small></button>`;
-                    })
-                    .join('')}</div>`
-                : '';
-            }).join('')
-          : ''
-      }</div>`
+      (`<div class="inicorpo"><button class="cfgi geral" data-a="cbtrava" aria-pressed="${trava}" title="Com isto ligado, jogadores só atacam e conjuram no combate, na própria vez (ou com a reação)">` +
+        `<b>🤖 Combate automático</b><i class="lig" aria-label="${trava ? 'Ligado' : 'Desligado'}"></i><small>O site cuida de turnos, ações, vantagens e efeitos</small>` +
+        `</button>${
+          trava
+            ? CB_GRP.map(([g, ks0]) => {
+                const ks = sesCpr(SES) ? ks0.filter(q => ['eco', 'lim', 'par', 'luz', 'grp', 'pvp'].includes(q)) : ks0;
+                return ks.length
+                  ? `<h4 class="cfgt">${g}</h4><div class="cfgl sw">${ks
+                      .map(q => {
+                        const [k, n, tt] = CB_OPC.find(x => x[0] === q),
+                          l = cbLig(k);
+                        return (
+                          `<button class="cfgi" data-a="cbopt" data-v="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
+                          `</i><small>${tt}</small></button>`
+                        );
+                      })
+                      .join('')}</div>`
+                  : '';
+              }).join('')
+            : ''
+        }</div>`)
     );
   const pe = M
     ? on
@@ -1375,13 +1409,16 @@ function iniHTML() {
   return (
     cab +
     (on
-      ? `<div class="initabs" role="group" aria-label="Mostrar"><button data-a="initab" data-v="turno" class="${tab === 'turno' ? 'on' : ''}" aria-pressed="${tab === 'turno'}">Turno</button><button data-a="initab" data-v="ordem" class="${tab === 'ordem' ? 'on' : ''}" aria-pressed="${tab === 'ordem'}">Ordem (${L.length})</button></div>`
+      ? `<div class="initabs" role="group" aria-label="Mostrar"><button data-a="initab" data-v="turno" class="${tab === 'turno' ? 'on' : ''}" aria-pressed="${tab === 'turno'}">Turno</button>` +
+        `<button data-a="initab" data-v="ordem" class="${tab === 'ordem' ? 'on' : ''}" aria-pressed="${tab === 'ordem'}">Ordem (${L.length})</button>` +
+        `</div>`
       : '') +
-    `<div class="inicorpo" data-tab="${tab}">
+    (`<div class="inicorpo" data-tab="${tab}">
  ${on ? `<div class="sec-turno">${pendHTML()}${M ? covHTML() : ''}${M ? (eco ? '' : `<div class="inivez">Vez de <b>${esc(cbVezNome())}</b></div>`) : `<div class="inivez${mv ? ' minha' : ''}">${mv ? '⚔ <b>Sua vez!</b>' : '⏳ Vez de <b>' + esc(cbVezNome()) + '</b>' + (trava ? '. Você age só com a reação.' : '')}</div>`}${eco}${!M && !eco ? `<p class="mute" style="font-size:12px;margin:6px 0 0">${cbReacUsada() ? '⚡ Reação usada' : '⚡ Reação disponível'}</p>` : ''}</div>` : ''}
  <div class="sec-ordem">${on || prep || L.length ? `<div class="inilst">${L.map(lin).join('') || '<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>'}</div>` : `<p class="mute" style="font-size:13px;margin:6px 0 0">${M ? 'Ative o modo combate: os jogadores rolam a iniciativa, você rola a dos monstros e começa o combate.' : trava ? 'Ataques e magias ofensivas ficam liberados quando o mestre começar o combate, cada um na sua vez.' : 'Nenhum combate em andamento.'}</p>`}
  ${temFicha && !on && (M ? 1 : prep ? meu : !trava) ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-a="inimeu">🎲 ${meu ? 'Rolar de novo' : 'Rolar minha iniciativa'}</button></div>` : ''}
- ${M && (on || prep) ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button><button class="btn sm" data-a="iniaddab" aria-expanded="${!!MP.iniAdd}">+ Outro</button>${sesCpr(SES) ? '' : '<button class="btn sm" data-a="covabre" title="Ações de covil: agem na iniciativa 20">+ Covil</button>'}</div>${MP.iniAdd ? `<div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40"><input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px"><button class="btn sm" data-a="iniadd" aria-label="Adicionar à iniciativa">+</button></div>` : ''}${on ? '<button class="btn sm ghost" data-a="inifim" style="color:var(--acc);margin-top:8px">Encerrar combate</button>' : ''}` : ''}</div></div>${pe ? `<div class="inipe">${pe}</div>` : ''}`
+ ${M && (on || prep) ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button>` + `<button class="btn sm" data-a="iniaddab" aria-expanded="${!!MP.iniAdd}">+ Outro</button>${sesCpr(SES) ? '' : '<button class="btn sm" data-a="covabre" title="Ações de covil: agem na iniciativa 20">+ Covil</button>'}</div>${MP.iniAdd ? `<div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40">` + `<input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px">` + `<button class="btn sm" data-a="iniadd" aria-label="Adicionar à iniciativa">+</button></div>` : ''}${on ? '<button class="btn sm ghost" data-a="inifim" style="color:var(--acc);margin-top:8px">Encerrar combate</button>' : ''}` : ''}</div>` +
+      `</div>${pe ? `<div class="inipe">${pe}</div>` : ''}`)
   );
 }
 /* ---- ações de covil: iniciativa 20, perdem empates. A lista fica num objeto oculto, só do mestre ---- */
@@ -1393,12 +1430,22 @@ function covHTML() {
   if (!I || !I.dados || I.dados.vez !== covEnt()) return '';
   const L = (o && o.dados.L) || [],
     r = +I.dados.r || 1;
-  return `<div class="card" style="margin:8px 0"><b>Ações de covil</b><p class="mute" style="font-size:13px;margin:4px 0 8px">Uma por rodada, sem repetir a da rodada anterior.</p><div class="cfgl">${L.map((x, i) => `<button class="cfgi" data-a="covusa" data-v="${i}"${(o.dados.u === i && o.dados.r === r - 1) || o.dados.r === r ? ' disabled' : ''}><b>${esc(x.n)}</b>${x.t ? `<small>${esc(x.t)}</small>` : ''}</button>`).join('') || '<p class="mute">Nenhuma ação escrita.</p>'}</div><button class="btn sm ghost" data-a="covabre" style="margin-top:6px">Editar lista</button></div>`;
+  return (
+    `<div class="card" style="margin:8px 0"><b>Ações de covil</b><p class="mute" style="font-size:13px;margin:4px 0 8px">Uma por rodada, sem repetir a da rodada anterior.</p>` +
+    `<div class="cfgl">${L.map((x, i) => `<button class="cfgi" data-a="covusa" data-v="${i}"${(o.dados.u === i && o.dados.r === r - 1) || o.dados.r === r ? ' disabled' : ''}>` + `<b>${esc(x.n)}</b>${x.t ? `<small>${esc(x.t)}</small>` : ''}</button>`).join('') || '<p class="mute">Nenhuma ação escrita.</p>'}</div>` +
+    `<button class="btn sm ghost" data-a="covabre" style="margin-top:6px">Editar lista</button></div>`
+  );
 }
 function covModal() {
   const o = covObj(),
     L = (o && o.dados.L) || [];
-  return `<h3>Ações de covil</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O covil entra na iniciativa 20 e perde empates. Só você vê esta lista.</p><label for="cov-t">Uma ação por linha, no formato <b>Nome: efeito</b></label><textarea id="cov-t" rows="7" maxlength="3000" placeholder="Tremor: todos no chão fazem DES CD 15 ou ficam caídos&#10;Névoa: uma nuvem de 6 m de raio cobre um ponto">${esc(L.map(x => x.n + (x.t ? ': ' + x.t : '')).join('\n'))}</textarea><div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">${iniEnts().some(e => e.id === covEnt()) ? '<button class="btn ghost" data-a="covtira" style="color:var(--acc)">Tirar do combate</button>' : '<span></span>'}<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="covok">Salvar</button></span></div>`;
+  return (
+    `<h3>Ações de covil</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O covil entra na iniciativa 20 e perde empates. Só você vê esta lista.</p>` +
+    `<label for="cov-t">Uma ação por linha, no formato <b>Nome: efeito</b></label><textarea id="cov-t" rows="7" maxlength="3000" placeholder="Tremor: todos no chão fazem DES CD 15 ou ficam caídos&#10;Névoa: uma nuvem de 6 m de raio cobre um ponto">${esc(L.map(x => x.n + (x.t ? ': ' + x.t : '')).join('\n'))}</textarea>` +
+    `<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">${iniEnts().some(e => e.id === covEnt()) ? '<button class="btn ghost" data-a="covtira" style="color:var(--acc)">Tirar do combate</button>' : '<span></span>'}<span class="row" style="gap:8px">` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="covok">Salvar</button>` +
+    `</span></div>`
+  );
 }
 /* ---- montar encontro: XP por personagem de 2024 (baixa, moderada, alta) e de 2014 (fácil a mortal, com multiplicador) ---- */
 const ENC_XP = {
@@ -1521,7 +1568,8 @@ function encBuscaHTML() {
   return (
     L.map(
       ([k, h, meu]) =>
-        `<button class="enci" data-a="encmais" data-v="${esc(k)}"><b>${esc(h.nome)}</b><small>ND ${esc(h.nd)} · ${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP${meu ? ' · sua' : ''}</small><span aria-hidden="true">+</span></button>`
+        `<button class="enci" data-a="encmais" data-v="${esc(k)}"><b>${esc(h.nome)}</b><small>ND ${esc(h.nd)} · ${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP${meu ? ' · sua' : ''}</small>` +
+        `<span aria-hidden="true">+</span></button>`
     ).join('') || '<p class="mute" style="font-size:14px">Nenhuma criatura com isso.</p>'
   );
 }
@@ -1531,13 +1579,24 @@ function encResHTML() {
     T = ENC_XP[ENC.sis],
     mx = Math.max(C.lim[C.lim.length - 1] * 1.15, C.aj) || 1,
     fx = v => v.toLocaleString('pt-BR');
-  return `<div class="encr"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><b class="encd d${C.n ? Math.max(0, C.d) + (ENC.sis === '2014' ? 0 : 1) : 'n'}">${C.nome || 'Sem criaturas'}</b><span class="mute">${C.n ? fx(C.aj) + ' XP' + (C.m !== 1 ? ' (×' + String(C.m).replace('.', ',') + ')' : '') : ''}</span></div><div class="encb"><i style="width:${Math.min(100, (C.aj / mx) * 100)}%"></i>${C.lim.map((v, i) => `<u style="left:${(v / mx) * 100}%" title="${T.n[i]}: ${fx(v)} XP"></u>`).join('')}</div><div class="encl">${C.lim.map((v, i) => `<span>${T.n[i]} <b>${fx(v)}</b></span>`).join('')}</div>${C.n ? `<p class="mute" style="font-size:13px;margin:6px 0 0">${C.n} criatura${C.n > 1 ? 's' : ''}. Cada personagem ganha ${fx(C.cada)} XP na vitória.</p>` : ''}</div>`;
+  return (
+    `<div class="encr"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">` +
+    `<b class="encd d${C.n ? Math.max(0, C.d) + (ENC.sis === '2014' ? 0 : 1) : 'n'}">${C.nome || 'Sem criaturas'}</b>` +
+    `<span class="mute">${C.n ? fx(C.aj) + ' XP' + (C.m !== 1 ? ' (×' + String(C.m).replace('.', ',') + ')' : '') : ''}</span>` +
+    `</div><div class="encb"><i style="width:${Math.min(100, (C.aj / mx) * 100)}%"></i>${C.lim.map((v, i) => `<u style="left:${(v / mx) * 100}%" title="${T.n[i]}: ${fx(v)} XP"></u>`).join('')}</div>` +
+    `<div class="encl">${C.lim.map((v, i) => `<span>${T.n[i]} <b>${fx(v)}</b></span>`).join('')}</div>${C.n ? `<p class="mute" style="font-size:13px;margin:6px 0 0">${C.n} criatura${C.n > 1 ? 's' : ''}. Cada personagem ganha ${fx(C.cada)} XP na vitória.</p>` : ''}</div>`
+  );
 }
 function encMeioHTML() {
   return `${
     ENC.L.map((x, i) => {
       const h = encMon(x.k);
-      return `<div class="encx"><span><b>${esc(h ? h.nome : 'Criatura apagada')}</b> <small class="mute">ND ${esc(h ? h.nd : '?')}</small></span><button class="btn sm ghost" data-a="encq" data-i="${i}" data-v="-1" aria-label="Menos um">−</button><b>${x.q}</b><button class="btn sm ghost" data-a="encq" data-i="${i}" data-v="1" aria-label="Mais um">+</button></div>`;
+      return (
+        `<div class="encx"><span><b>${esc(h ? h.nome : 'Criatura apagada')}</b> <small class="mute">ND ${esc(h ? h.nd : '?')}</small>` +
+        `</span><button class="btn sm ghost" data-a="encq" data-i="${i}" data-v="-1" aria-label="Menos um">−</button>` +
+        `<b>${x.q}</b><button class="btn sm ghost" data-a="encq" data-i="${i}" data-v="1" aria-label="Mais um">+</button>` +
+        `</div>`
+      );
     }).join('') || '<p class="mute" style="font-size:14px;margin:4px 0">Toque nas criaturas para montar o encontro.</p>'
   }${encResHTML()}`;
 }
@@ -1552,11 +1611,22 @@ function encHTML() {
         : '2024';
   if (!ENC.pcs) ENC.pcs = encPcs();
   const S = [...MO.m.values()].filter(o => o.tipo === 'enc' && o.dados).sort((a, b) => String(a.dados.n).localeCompare(String(b.dados.n)));
-  return `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h3 style="margin:0">Montar encontro</h3><button class="x" data-a="fechamodal" aria-label="Fechar">×</button></div>
- <div class="row" style="gap:10px;align-items:flex-end;margin:10px 0"><div style="flex:1;min-width:200px"><label for="enc-p">Níveis do grupo</label><input id="enc-p" inputmode="numeric" value="${esc(ENC.pcs.join(', '))}" placeholder="Ex.: 5, 5, 4, 5"></div><div class="seg" style="width:auto">${['2014', '2024'].map(s => `<button data-a="encsis" data-v="${s}" class="${ENC.sis === s ? 'on' : ''}" aria-pressed="${ENC.sis === s}">${s}</button>`).join('')}</div></div>
+  return (
+    `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h3 style="margin:0">Montar encontro</h3>` +
+    `<button class="x" data-a="fechamodal" aria-label="Fechar">×</button></div>
+ <div class="row" style="gap:10px;align-items:flex-end;margin:10px 0">` +
+    `<div style="flex:1;min-width:200px"><label for="enc-p">Níveis do grupo</label><input id="enc-p" inputmode="numeric" value="${esc(ENC.pcs.join(', '))}" placeholder="Ex.: 5, 5, 4, 5">` +
+    `</div><div class="seg" style="width:auto">${['2014', '2024'].map(s => `<button data-a="encsis" data-v="${s}" class="${ENC.sis === s ? 'on' : ''}" aria-pressed="${ENC.sis === s}">${s}</button>`).join('')}</div>` +
+    `</div>
  ${S.length ? `<div class="chips" style="margin-bottom:10px">${S.map(o => `<button class="chip${ENC.id === o.id ? ' on' : ''}" data-a="encabre" data-v="${esc(o.id)}">${esc(o.dados.n)}</button>`).join('')}</div>` : ''}
- <div class="encg"><div><input id="enc-q" type="search" value="${esc(ENC.q)}" placeholder="Buscar: goblin, morto-vivo, nd 3" aria-label="Buscar criatura"><div class="encs" id="encS">${encBuscaHTML()}</div></div><div id="encM">${encMeioHTML()}</div></div>
- <div class="row" style="gap:8px;align-items:flex-end;margin-top:12px"><div style="flex:1;min-width:160px"><label for="enc-n">Nome para guardar</label><input id="enc-n" maxlength="60" value="${esc(ENC.nome)}" placeholder="Ex.: Emboscada na ponte"></div>${ENC.id ? `<button class="btn ghost" data-a="encapaga" style="color:var(--acc)">Apagar</button>` : ''}<button class="btn" data-a="encguarda">Guardar</button><button class="btn pri" data-a="encmapa">Pôr no mapa, escondidas</button></div>`;
+ <div class="encg">` +
+    `<div><input id="enc-q" type="search" value="${esc(ENC.q)}" placeholder="Buscar: goblin, morto-vivo, nd 3" aria-label="Buscar criatura">` +
+    `<div class="encs" id="encS">${encBuscaHTML()}</div></div><div id="encM">${encMeioHTML()}</div></div>
+ <div class="row" style="gap:8px;align-items:flex-end;margin-top:12px">` +
+    `<div style="flex:1;min-width:160px"><label for="enc-n">Nome para guardar</label><input id="enc-n" maxlength="60" value="${esc(ENC.nome)}" placeholder="Ex.: Emboscada na ponte">` +
+    `</div>${ENC.id ? `<button class="btn ghost" data-a="encapaga" style="color:var(--acc)">Apagar</button>` : ''}<button class="btn" data-a="encguarda">Guardar</button>` +
+    `<button class="btn pri" data-a="encmapa">Pôr no mapa, escondidas</button></div>`
+  );
 }
 function encAbre() {
   modal(encHTML());

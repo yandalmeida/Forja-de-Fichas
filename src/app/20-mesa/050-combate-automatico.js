@@ -196,7 +196,9 @@ function recPode(f, w, go) {
   if (!((+e.atq || 0) > 0) || (e.rcs || []).filter(n => n === w.nome).length < Math.max(1, +w.q || 1)) return true;
   CB.rec = { go, t: t.id };
   modal(
-    `<h3>🔫 ${esc(w.nome)} precisa recarregar</h3><p>Armas com Recarga disparam uma vez por ação. Você ainda tem ${+e.atq} ataque(s) nesta ação para usar com outra arma.</p><div style="display:grid;gap:8px">${ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : ''}${SES.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : ''}<button class="btn ghost" data-a="fechamodal">Escolher outra arma</button></div>`
+    `<h3>🔫 ${esc(w.nome)} precisa recarregar</h3><p>Armas com Recarga disparam uma vez por ação. Você ainda tem ${+e.atq} ataque(s) nesta ação para usar com outra arma.</p>` +
+      `<div style="display:grid;gap:8px">${ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : ''}${SES.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : ''}<button class="btn ghost" data-a="fechamodal">Escolher outra arma</button>` +
+      `</div>`
   );
   return false;
 }
@@ -301,7 +303,8 @@ function ecoPede(tp, cb, o = {}) {
   const bt = (v, n, pri, k) =>
     `<button class="btn${pri ? ' pri' : ''}" data-a="ecoesc" data-v="${v}"${k !== undefined ? ` data-k="${k}"` : ''} style="width:100%">${n}</button>`;
   modal(
-    `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">${!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : ''}${!inc && acao && !e.bo && !bos.length ? bt('bo', tp === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}${!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : ''}${!inc && acao && (M || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : ''}${M || !lim ? bt('livre', M ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada') : '<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? O mestre pode liberar no painel de combate.</p>'}<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+    `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">${!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : ''}${!inc && acao && !e.bo && !bos.length ? bt('bo', tp === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}${!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : ''}${!inc && acao && (M || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : ''}${M || !lim ? bt('livre', M ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada') : '<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? O mestre pode liberar no painel de combate.</p>'}<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+      `</div>`
   );
 }
 /* tempo de conjuração → tipo de ação */
@@ -581,9 +584,15 @@ function montPainel0(t, pode) {
   const m = montDe(t),
     cv = cavDe(t);
   if (m)
-    return `<div class="mpmont">♞ Montado em <b>${esc(nomeVisto(m))}</b>${pode ? `<button class="btn sm" data-a="desmontar" data-v="${esc(t.id)}">Desmontar</button>` : ''}<button class="btn sm ghost" data-a="montsel" data-v="${esc(m.id)}">Selecionar montaria</button></div>`;
+    return (
+      `<div class="mpmont">♞ Montado em <b>${esc(nomeVisto(m))}</b>${pode ? `<button class="btn sm" data-a="desmontar" data-v="${esc(t.id)}">Desmontar</button>` : ''}<button class="btn sm ghost" data-a="montsel" data-v="${esc(m.id)}">Selecionar montaria</button>` +
+      `</div>`
+    );
   if (cv)
-    return `<div class="mpmont">♞ Levando <b>${esc(nomeVisto(cv))}</b><button class="btn sm ghost" data-a="montsel" data-v="${esc(cv.id)}">Selecionar cavaleiro</button></div>`;
+    return (
+      `<div class="mpmont">♞ Levando <b>${esc(nomeVisto(cv))}</b><button class="btn sm ghost" data-a="montsel" data-v="${esc(cv.id)}">Selecionar cavaleiro</button>` +
+      `</div>`
+    );
   if (!pode) return '';
   const L = [...MP.toks.values()].filter(x => (!x.oculto || SES.souMestre) && montPode(t, x));
   return L.length
@@ -604,14 +613,16 @@ const COR_T = {
 };
 /* Encontrar Montaria (2024): escolher o tipo do corcel antes de ele surgir */
 function corcelTipoHTML(f, lv) {
-  return `<h3>♞ Que corcel atende ao chamado?</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Corcel sobrenatural do ${lv}º círculo: CA ${10 + lv}, ${5 + 10 * lv} PV, 18 m de deslocamento${lv >= 4 ? ' e 18 m de voo' : ''}. Investida: ataque com o seu bônus de magia, 1d8+${lv} de dano do tipo do corcel. Cada tipo tem uma ação bônus que volta no descanso longo.</p><div class="grid" style="display:grid;gap:8px">${Object.entries(
-    COR_T
-  )
-    .map(
-      ([k, x]) =>
-        `<button class="btn${f.corcelTipo === k ? ' pri' : ''}" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="corceltipo" data-v="${k}" data-l="${lv}"><b>${x[3]} ${x[0]}</b> · dano ${x[1]}<br><small class="mute">${esc(x[2])}: ${esc(x[4])}</small></button>`
-    )
-    .join('')}</div>`;
+  return (
+    `<h3>♞ Que corcel atende ao chamado?</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Corcel sobrenatural do ${lv}º círculo: CA ${10 + lv}, ${5 + 10 * lv} PV, 18 m de deslocamento${lv >= 4 ? ' e 18 m de voo' : ''}. Investida: ataque com o seu bônus de magia, 1d8+${lv} de dano do tipo do corcel. Cada tipo tem uma ação bônus que volta no descanso longo.</p>` +
+    `<div class="grid" style="display:grid;gap:8px">${Object.entries(COR_T)
+      .map(
+        ([k, x]) =>
+          `<button class="btn${f.corcelTipo === k ? ' pri' : ''}" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="corceltipo" data-v="${k}" data-l="${lv}">` +
+          `<b>${x[3]} ${x[0]}</b> · dano ${x[1]}<br><small class="mute">${esc(x[2])}: ${esc(x[4])}</small></button>`
+      )
+      .join('')}</div>`
+  );
 }
 async function corcelCria(f, lv, tipo) {
   const eu = aoeMeuTok();
@@ -870,7 +881,9 @@ function movConta(t, x0, y0, P) {
     mpSend('mv', { id: t.id, x: t.x, y: t.y });
     CB.mov = { t: t.id, x, y, x0, y0, S, d: limOn() ? Math.min(d, lim - ja) : d };
     modal(
-      `<h3>⚡ Isso provoca ataque de oportunidade</h3><p>Você sai do alcance de <b>${oaL.map(E => esc(nomeVisto(E))).join(', ')}</b>, que pode atacar com a reação.</p><div style="display:grid;gap:8px"><button class="btn pri" data-a="movok" data-v="oa">Mover mesmo assim</button>${(ecoTemAc(e) || acRapida(t, 'des') === 'bo') && !incapDe(t) ? '<button class="btn" data-a="movok" data-v="des">💨 Desengajar antes (gasta a ação' + (acRapida(t, 'des') === 'bo' ? ' bônus' : '') + ')</button>' : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+      `<h3>⚡ Isso provoca ataque de oportunidade</h3><p>Você sai do alcance de <b>${oaL.map(E => esc(nomeVisto(E))).join(', ')}</b>, que pode atacar com a reação.</p>` +
+        `<div style="display:grid;gap:8px"><button class="btn pri" data-a="movok" data-v="oa">Mover mesmo assim</button>${(ecoTemAc(e) || acRapida(t, 'des') === 'bo') && !incapDe(t) ? '<button class="btn" data-a="movok" data-v="des">💨 Desengajar antes (gasta a ação' + (acRapida(t, 'des') === 'bo' ? ' bônus' : '') + ')</button>' : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+        `</div>`
     );
     return false;
   }
@@ -896,7 +909,9 @@ function movConta(t, x0, y0, P) {
   mpSend('mv', { id: t.id, x: t.x, y: t.y });
   CB.mov = { t: t.id, x, y, x0, y0, S, d };
   modal(
-    `<h3>👣 ${V.v ? 'Movimento insuficiente' : 'Você não pode se mover'}</h3><p>${V.v ? `Esse caminho gasta <b>${mtTxt(d)}</b>${condDe(t).includes('caido') ? ' (rastejando custa mais)' : ''}${movArr(t) ? ' (arrastando alguém custa mais)' : ''} e restam <b>${mtTxt(Math.max(0, lim - ja))}</b>.` : `Seu deslocamento é 0: você está <b>${esc(V.mot)}</b>.`}</p><div style="display:grid;gap:8px">${dash ? '<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar ' + (sesCpr(SES) ? 'Correr' : 'Disparada') + ' (gasta a ação' + (acRapida(t, 'dash') === 'bo' ? ' bônus' : '') + ')</button>' : ''}${SES.souMestre || !limOn() ? `<button class="btn" data-a="movok" data-v="livre">${SES.souMestre ? '🔓 Liberar este movimento' : 'Mover mesmo assim'}</button>` : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+    `<h3>👣 ${V.v ? 'Movimento insuficiente' : 'Você não pode se mover'}</h3><p>${V.v ? `Esse caminho gasta <b>${mtTxt(d)}</b>${condDe(t).includes('caido') ? ' (rastejando custa mais)' : ''}${movArr(t) ? ' (arrastando alguém custa mais)' : ''} e restam <b>${mtTxt(Math.max(0, lim - ja))}</b>.` : `Seu deslocamento é 0: você está <b>${esc(V.mot)}</b>.`}</p>` +
+      `<div style="display:grid;gap:8px">${dash ? '<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar ' + (sesCpr(SES) ? 'Correr' : 'Disparada') + ' (gasta a ação' + (acRapida(t, 'dash') === 'bo' ? ' bônus' : '') + ')</button>' : ''}${SES.souMestre || !limOn() ? `<button class="btn" data-a="movok" data-v="livre">${SES.souMestre ? '🔓 Liberar este movimento' : 'Mover mesmo assim'}</button>` : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+      `</div>`
   );
   return false;
 }
@@ -930,14 +945,20 @@ function cpEcoHTML(t, M) {
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
     acOk = ecoTemAc(e);
   const b = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(t.id)}" title="${tt}">${n}</button>`;
-  return `<div class="ecob cpeco">${M || t.membro !== SBuser.id ? `<div class="cpecot">Turno de ${esc(mpInfo(t).nome)}</div>` : ''}
- <div class="ecol"><button class="ecoc${acOk ? '' : ' us'}" data-a="ecotog" data-v="ac" data-id="${esc(t.id)}" aria-pressed="${!acOk}" title="${acOk ? 'Disponível. Toque para marcar como usada' : 'Usada. Toque para devolver'}">⚔ Ação</button><button class="btn sm${acOk || +e.atq > 0 ? ' pri' : ''}" data-a="cpatq"${acOk || +e.atq > 0 ? '' : ' disabled'}>🎯 Atacar${+e.atq > 0 ? ' (mais ' + e.atq + ')' : ''}</button></div>
+  return (
+    `<div class="ecob cpeco">${M || t.membro !== SBuser.id ? `<div class="cpecot">Turno de ${esc(mpInfo(t).nome)}</div>` : ''}
+ <div class="ecol">` +
+    `<button class="ecoc${acOk ? '' : ' us'}" data-a="ecotog" data-v="ac" data-id="${esc(t.id)}" aria-pressed="${!acOk}" title="${acOk ? 'Disponível. Toque para marcar como usada' : 'Usada. Toque para devolver'}">⚔ Ação</button>` +
+    `<button class="btn sm${acOk || +e.atq > 0 ? ' pri' : ''}" data-a="cpatq"${acOk || +e.atq > 0 ? '' : ' disabled'}>🎯 Atacar${+e.atq > 0 ? ' (mais ' + e.atq + ')' : ''}</button>` +
+    `</div>
  ${
    mv
-     ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${mtTxt(resta)} de ${mtTxt(lim)}</span><i><b style="width:${pct}%"></b></i></div>${V.mot ? `<div class="cpecot" style="margin:4px 0 0">${esc(V.mot)}</div>` : ''}
+     ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${mtTxt(resta)} de ${mtTxt(lim)}</span><i><b style="width:${pct}%">` +
+       `</b></i></div>${V.mot ? `<div class="cpecot" style="margin:4px 0 0">${esc(V.mot)}</div>` : ''}
  <div class="ecog">${acOk ? b('dash', '🏃 Correr', 'Gasta a ação para ter mais uma ação de movimento') : ''}${acOk && t.membro === SBuser.id ? b('estab', '➕ Estabilizar', 'Gasta a ação: TEC + Primeiros Socorros (ou Medicamentos) contra DV 10, 13 ou 15, num alvo marcado a 2 m ou em você') : ''}${acOk && t.membro === SBuser.id && cpRecArma(t) ? b('rec', '🎒 Recarregar', 'Gasta a ação para recarregar ' + esc(cpRecArma(t).n || 'a arma')) : ''}${condDe(t).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta a ação para se levantar') : ''}${(+e.mv || 0) > (+e.mb || 0) && e.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : ''}</div>`
      : ''
- }</div>`;
+ }</div>`
+  );
 }
 /* ações bônus de classe no painel do turno: Mira Firme (ladino 3), Defesa Paciente e Passo do Vento (monge 2) */
 function ecoClasseHTML(t, b) {
@@ -967,7 +988,11 @@ function ecoClasse(t, v) {
       cd = 8 + c.m.des + c.pb,
       al = [...MP.alvos].map(i => MP.toks.get(i)).filter(x => x && x.id !== t.id);
     modal(
-      `<h3>🎯 Golpe Ardiloso</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Tire 1d6 do Ataque Furtivo. CD ${cd}.${al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.'}</p><div style="display:grid;gap:8px"><button class="btn" data-a="ardil" data-v="ven" data-id="${esc(t.id)}">Veneno · CON ou Envenenado por 1 minuto</button><button class="btn" data-a="ardil" data-v="der" data-id="${esc(t.id)}">Derrubar · DES ou Caído (Grande ou menor)</button><button class="btn" data-a="ardil" data-v="rec" data-id="${esc(t.id)}">Recuar · mova metade do deslocamento sem provocar</button></div>`
+      `<h3>🎯 Golpe Ardiloso</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Tire 1d6 do Ataque Furtivo. CD ${cd}.${al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.'}</p>` +
+        `<div style="display:grid;gap:8px"><button class="btn" data-a="ardil" data-v="ven" data-id="${esc(t.id)}">Veneno · CON ou Envenenado por 1 minuto</button>` +
+        `<button class="btn" data-a="ardil" data-v="der" data-id="${esc(t.id)}">Derrubar · DES ou Caído (Grande ou menor)</button>` +
+        `<button class="btn" data-a="ardil" data-v="rec" data-id="${esc(t.id)}">Recuar · mova metade do deslocamento sem provocar</button>` +
+        `</div>`
     );
     return true;
   }
@@ -977,7 +1002,11 @@ function ecoClasse(t, v) {
       v14 = f.sis === '2014',
       al = [...MP.alvos].map(i => MP.toks.get(i)).filter(x => x && x.id !== t.id);
     modal(
-      `<h3>✋ Técnica da Mão Aberta</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Para quem você acertou com a Rajada de Golpes. CD ${cd}.${al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.'}</p><div style="display:grid;gap:8px"><button class="btn" data-a="maoab" data-v="emp" data-id="${esc(t.id)}">Empurrar · FOR ou é empurrado até 4,5 m</button><button class="btn" data-a="maoab" data-v="der" data-id="${esc(t.id)}">Derrubar · DES ou Caído</button><button class="btn" data-a="maoab" data-v="con" data-id="${esc(t.id)}">${v14 ? 'Sem reações · não pode usar reações até o fim do seu próximo turno' : 'Confundir · sem ataques de oportunidade até o começo do próximo turno dele'}</button></div>`
+      `<h3>✋ Técnica da Mão Aberta</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Para quem você acertou com a Rajada de Golpes. CD ${cd}.${al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.'}</p>` +
+        `<div style="display:grid;gap:8px"><button class="btn" data-a="maoab" data-v="emp" data-id="${esc(t.id)}">Empurrar · FOR ou é empurrado até 4,5 m</button>` +
+        `<button class="btn" data-a="maoab" data-v="der" data-id="${esc(t.id)}">Derrubar · DES ou Caído</button>` +
+        `<button class="btn" data-a="maoab" data-v="con" data-id="${esc(t.id)}">${v14 ? 'Sem reações · não pode usar reações até o fim do seu próximo turno' : 'Confundir · sem ataques de oportunidade até o começo do próximo turno dele'}</button>` +
+        `</div>`
     );
     return true;
   }
@@ -1060,11 +1089,12 @@ function ecoHTML() {
  ${mv ? atkLinha(t, e) : ''}${M && mv ? monEspHTML(t) : ''}
  ${
    mv
-     ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${mtTxt(resta)} de ${mtTxt(lim)}</span><i><b style="width:${pct}%"></b></i></div>${V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : ''}
+     ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${mtTxt(resta)} de ${mtTxt(lim)}</span><i><b style="width:${pct}%">` +
+       `</b></i></div>${V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : ''}
  <div class="ecog">${b('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}${b('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno')}${b('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno')}${b('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer')}${b('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque')}${b('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem')}${b('esc', '🙈 Esconder', 'Rola Furtividade para sumir da vista dos inimigos')}${ecoClasseHTML(t, b)}${condDe(t).includes('agarrado') ? b('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : ''}${condDe(t).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : ''}${(+e.mv || 0) > (+e.mb || 0) && e.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : ''}</div>`
      : ''
  }
- ${e.prep && e.prep.r && mpPode(t) ? `<div class="prepl"><span>⏳ <b>Preparado:</b> ${esc(prepTx(e.prep))}</span><span class="row" style="gap:6px">${e.re ? '' : b('solta', '⚡ Soltar agora', 'Use quando o gatilho acontecer e o site não perceber')}${b('prepx', 'Desistir', 'Perde a ação preparada')}</span></div>` : ''}
+ ${e.prep && e.prep.r && mpPode(t) ? `<div class="prepl"><span>⏳ <b>Preparado:</b> ${esc(prepTx(e.prep))}</span><span class="row" style="gap:6px">${e.re ? '' : b('solta', '⚡ Soltar agora', 'Use quando o gatilho acontecer e o site não perceber')}${b('prepx', 'Desistir', 'Perde a ação preparada')}</span>` + `</div>` : ''}
  ${e.esq || e.des || e.dx ? `<div class="mute" style="font-size:12px;margin-top:4px">${[e.esq && '🛡 Esquivando', e.des && '↩ Desengajado', e.dx && '🏃 Em disparada'].filter(Boolean).join(' · ')}</div>` : ''}
  ${
    efsDe(t).length

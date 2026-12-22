@@ -155,7 +155,11 @@ function pwLinhas(f, x) {
   return L.map(({ p, nome, on, falta }) => {
     const r = +p.max || 0,
       left = r - Math.min(r, +(f.res || {})['ip_' + p.id] || 0);
-    return `<div class="itpw"><span><b>✦ ${esc(p.n || nome)}</b> <small>${esc([pwAcTx(p), pwEfTx(p), r ? left + '/' + r + ' · ' + RESTL[p.rest || 'longo'] : 'à vontade'].filter(Boolean).join(' · '))}</small></span><button class="btn sm" data-a="ipuse" data-v="${esc(p.id)}"${on && (!r || left > 0) ? '' : ' disabled'}>${!on ? '⚠ ' + falta : r && left <= 0 ? 'Usada' : 'Usar'}</button></div>`;
+    return (
+      `<div class="itpw"><span><b>✦ ${esc(p.n || nome)}</b> <small>${esc([pwAcTx(p), pwEfTx(p), r ? left + '/' + r + ' · ' + RESTL[p.rest || 'longo'] : 'à vontade'].filter(Boolean).join(' · '))}</small>` +
+      `</span><button class="btn sm" data-a="ipuse" data-v="${esc(p.id)}"${on && (!r || left > 0) ? '' : ' disabled'}>${!on ? '⚠ ' + falta : r && left <= 0 ? 'Usada' : 'Usar'}</button>` +
+      `</div>`
+    );
   }).join('');
 }
 /* editor */
@@ -168,12 +172,17 @@ function pwEdHTML() {
   const op = (L, v) => L.map(([k, n]) => `<option value="${k}"${(v || '') === k ? ' selected' : ''}>${n}</option>`).join('');
   return (
     PWL.map(
-      (
-        p,
-        i
-      ) => `<div class="card" style="padding:10px;margin-bottom:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px"><input data-pw="${i}.n" value="${esc(p.n || '')}" maxlength="60" placeholder="Nome. Ex.: Recuperar espaço" aria-label="Nome da habilidade"><button class="x" data-a="pwrm" data-v="${i}" aria-label="Remover habilidade">×</button></div>
- <div class="mini"><div><label>O que faz</label><select data-pw="${i}.ef">${op(PW_EF, p.ef)}</select></div><div><label>Custa</label><select data-pw="${i}.ac">${op(PW_AC, p.ac)}</select></div></div>
- <div class="mini">${p.ef === 'slot' ? `<div><label>Até o círculo</label><select data-pw="${i}.nv"><option value="0">Qualquer</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${+p.nv === n ? ' selected' : ''}>${n}º</option>`).join('')}</select></div>` : p.ef ? `<div><label>Dado</label><input data-pw="${i}.v" value="${esc(p.v || '')}" placeholder="Ex.: 2d4+2"></div>` : ''}<div><label>Usos (0 = à vontade)</label><input type="number" min="0" max="99" inputmode="numeric" data-pw="${i}.max" value="${+p.max || 0}"></div><div><label>Recupera em</label><select data-pw="${i}.rest">${op(PW_RE, p.rest || 'longo')}</select></div></div></div>`
+      (p, i) =>
+        `<div class="card" style="padding:10px;margin-bottom:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
+        `<input data-pw="${i}.n" value="${esc(p.n || '')}" maxlength="60" placeholder="Nome. Ex.: Recuperar espaço" aria-label="Nome da habilidade">` +
+        `<button class="x" data-a="pwrm" data-v="${i}" aria-label="Remover habilidade">×</button></div>
+ <div class="mini">` +
+        `<div><label>O que faz</label><select data-pw="${i}.ef">${op(PW_EF, p.ef)}</select></div><div><label>Custa</label>` +
+        `<select data-pw="${i}.ac">${op(PW_AC, p.ac)}</select></div></div>
+ <div class="mini">${p.ef === 'slot' ? `<div><label>Até o círculo</label><select data-pw="${i}.nv"><option value="0">Qualquer</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${+p.nv === n ? ' selected' : ''}>${n}º</option>`).join('')}</select>` + `</div>` : p.ef ? `<div><label>Dado</label><input data-pw="${i}.v" value="${esc(p.v || '')}" placeholder="Ex.: 2d4+2"></div>` : ''}<div>` +
+        `<label>Usos (0 = à vontade)</label><input type="number" min="0" max="99" inputmode="numeric" data-pw="${i}.max" value="${+p.max || 0}">` +
+        `</div><div><label>Recupera em</label><select data-pw="${i}.rest">${op(PW_RE, p.rest || 'longo')}</select>` +
+        `</div></div></div>`
     ).join('') + `<button class="btn sm" data-a="pwadd">+ Habilidade</button>`
   );
 }
@@ -236,7 +245,8 @@ function pwUsa(id, esp) {
     if (!L.length) return nada('Nenhum espaço de magia gasto para recuperar.');
     if (L.length > 1) {
       modal(
-        `<h3>✦ ${esc(nome)}</h3><p>Qual espaço você recupera?</p><div style="display:grid;gap:8px">${L.map(([v, n, u]) => `<button class="btn pri" data-a="ipslot" data-v="${esc(id)}" data-k="${v}">${n} <span style="opacity:.8">(${u} gasto${u > 1 ? 's' : ''})</span></button>`).join('')}<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+        `<h3>✦ ${esc(nome)}</h3><p>Qual espaço você recupera?</p><div style="display:grid;gap:8px">${L.map(([v, n, u]) => `<button class="btn pri" data-a="ipslot" data-v="${esc(id)}" data-k="${v}">${n} <span style="opacity:.8">(${u} gasto${u > 1 ? 's' : ''})</span></button>`).join('')}<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+          `</div>`
       );
       return;
     }
@@ -315,7 +325,8 @@ function fxTxt(e) {
   return p.join(', ');
 }
 const defOps = v =>
-  `<option value="">—</option>${DTIPOS.map(n => `<option${v === n ? ' selected' : ''}>${n}</option>`).join('')}<option value="físico"${v === 'físico' ? ' selected' : ''}>dano físico</option><option value="todos"${v === 'todos' ? ' selected' : ''}>todo dano</option>${v && !DTIPOS.includes(v) && v !== 'físico' && v !== 'todos' ? `<option selected>${esc(v)}</option>` : ''}`;
+  `<option value="">—</option>${DTIPOS.map(n => `<option${v === n ? ' selected' : ''}>${n}</option>`).join('')}<option value="físico"${v === 'físico' ? ' selected' : ''}>dano físico</option>` +
+  `<option value="todos"${v === 'todos' ? ' selected' : ''}>todo dano</option>${v && !DTIPOS.includes(v) && v !== 'físico' && v !== 'todos' ? `<option selected>${esc(v)}</option>` : ''}`;
 const mclOps = v =>
   `<option value="">Todas as magias</option>` +
   Object.entries(CL)
@@ -328,7 +339,14 @@ function fxForm(p, e, noCa) {
     sv = sa ? e.set[sa] : 0,
     n = (id, l, v) =>
       `<div><label for="${p}-${id}">${l}</label><input id="${p}-${id}" type="number" min="0" max="30" inputmode="numeric" value="${+v || 0}"></div>`;
-  return `<label style="margin-top:8px">Outros bônus automáticos (enquanto em uso${'/'}sintonizado)</label><div class="mini">${noCa ? '' : n('ca', '+ CA', e.ca)}${n('sv', '+ salvaguardas', e.sv)}${n('chk', '+ testes de atributo', e.chk)}${n('am', '+ ataque mágico', e.atkMag)}${n('cd', '+ CD de magia', e.cd)}<div><label for="${p}-mcl">Ataque e CD valem para</label><select id="${p}-mcl">${mclOps(e.mcl)}</select></div><div><label for="${p}-res">Resistência a</label><select id="${p}-res">${defOps(e.res)}</select></div><div><label for="${p}-imu">Imunidade a</label><select id="${p}-imu">${defOps(e.imu)}</select></div><div><label for="${p}-sa">Fixa atributo em</label><select id="${p}-sa"><option value="">—</option>${A.map(a => `<option value="${a}"${a === sa ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select></div>${n('sv2', 'Valor do atributo', sv)}</div>`;
+  return (
+    `<label style="margin-top:8px">Outros bônus automáticos (enquanto em uso${'/'}sintonizado)</label><div class="mini">${noCa ? '' : n('ca', '+ CA', e.ca)}${n('sv', '+ salvaguardas', e.sv)}${n('chk', '+ testes de atributo', e.chk)}${n('am', '+ ataque mágico', e.atkMag)}${n('cd', '+ CD de magia', e.cd)}<div>` +
+    `<label for="${p}-mcl">Ataque e CD valem para</label><select id="${p}-mcl">${mclOps(e.mcl)}</select></div>` +
+    `<div><label for="${p}-res">Resistência a</label><select id="${p}-res">${defOps(e.res)}</select></div>` +
+    `<div><label for="${p}-imu">Imunidade a</label><select id="${p}-imu">${defOps(e.imu)}</select></div><div>` +
+    `<label for="${p}-sa">Fixa atributo em</label><select id="${p}-sa"><option value="">—</option>${A.map(a => `<option value="${a}"${a === sa ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
+    `</div>${n('sv2', 'Valor do atributo', sv)}</div>`
+  );
 }
 function fxLer(p, old) {
   const v = id => {
@@ -425,8 +443,12 @@ function itemRowHTML(f, x, i) {
   const d = TL.I[x.k] || {},
     fxI = itFx(x),
     rq = itReq(x);
-  return `<div class="rs"><div><b>${esc(x.n)}</b>${+x.q > 1 ? ` <span class="mute">×${x.q}</span>` : ''}<small>${[d.rar ? 'mágico ' + d.rar + (rq ? ', sintonização' : '') : rq ? 'requer sintonização' : d.cat, fxTxt(fxI), fxI && ((rq && !x.sint) || !x.eq) ? '⚠ bônus inativos: ' + (rq && !x.sint ? 'sintonize' : 'equipe') + ' para valer' : '', x.kg ? String(x.kg).replace('.', ',') + ' kg' : ''].filter(Boolean).map(esc).join(' · ')}</small></div>
-   <div class="ctl">${gselHTML(f, x.grupo, `data-igrp="${i}"`, x.n)}${fxI || itPw(x).length || itDef(x) ? `<button class="chip ${x.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${x.eq ? 'Equipado' : 'Guardado'}</button>` : ''}${rq ? `<button class="chip ${x.sint ? 'on' : ''}" data-a="itsint" data-v="${i}">${x.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : ''}${d.uso ? `<button class="btn sm pri" data-a="itusar" data-v="${i}">Beber</button>` : d.dano || d.cd ? `<button class="btn sm pri" data-a="italq" data-v="${i}">Usar</button>` : ''}${x.max ? `<div class="step"><button data-a="itcg" data-v="${i}" data-d="-1" aria-label="Gastar carga">−</button><b>${x.cg}/${x.max}</b><button data-a="itcg" data-v="${i}" data-d="1" aria-label="Recuperar carga">+</button></div>` : `<div class="step"><button data-a="itq" data-v="${i}" data-d="-1" aria-label="Menos">−</button><b>${x.q}</b><button data-a="itq" data-v="${i}" data-d="1" aria-label="Mais">+</button></div>`}<button class="x" data-a="edtx" data-t="item" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar item">✎</button><button class="x" data-a="itrm" data-v="${i}" aria-label="Remover">×</button></div>${pwLinhas(f, x)}${itDesc(x.obs, d.r)}</div>`;
+  return (
+    `<div class="rs"><div><b>${esc(x.n)}</b>${+x.q > 1 ? ` <span class="mute">×${x.q}</span>` : ''}<small>${[d.rar ? 'mágico ' + d.rar + (rq ? ', sintonização' : '') : rq ? 'requer sintonização' : d.cat, fxTxt(fxI), fxI && ((rq && !x.sint) || !x.eq) ? '⚠ bônus inativos: ' + (rq && !x.sint ? 'sintonize' : 'equipe') + ' para valer' : '', x.kg ? String(x.kg).replace('.', ',') + ' kg' : ''].filter(Boolean).map(esc).join(' · ')}</small>` +
+    `</div>
+   <div class="ctl">${gselHTML(f, x.grupo, `data-igrp="${i}"`, x.n)}${fxI || itPw(x).length || itDef(x) ? `<button class="chip ${x.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${x.eq ? 'Equipado' : 'Guardado'}</button>` : ''}${rq ? `<button class="chip ${x.sint ? 'on' : ''}" data-a="itsint" data-v="${i}">${x.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : ''}${d.uso ? `<button class="btn sm pri" data-a="itusar" data-v="${i}">Beber</button>` : d.dano || d.cd ? `<button class="btn sm pri" data-a="italq" data-v="${i}">Usar</button>` : ''}${x.max ? `<div class="step"><button data-a="itcg" data-v="${i}" data-d="-1" aria-label="Gastar carga">−</button>` + `<b>${x.cg}/${x.max}</b><button data-a="itcg" data-v="${i}" data-d="1" aria-label="Recuperar carga">+</button>` + `</div>` : `<div class="step"><button data-a="itq" data-v="${i}" data-d="-1" aria-label="Menos">−</button><b>${x.q}</b>` + `<button data-a="itq" data-v="${i}" data-d="1" aria-label="Mais">+</button></div>`}<button class="x" data-a="edtx" data-t="item" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar item">✎</button>` +
+    `<button class="x" data-a="itrm" data-v="${i}" aria-label="Remover">×</button></div>${pwLinhas(f, x)}${itDesc(x.obs, d.r)}</div>`
+  );
 }
 const TIPOS_INV = [
   ['arma', 'Armas'],
@@ -510,11 +532,19 @@ function grupoDe(f, en) {
 function gselHTML(f, cur, attr, nome) {
   if (f.invModo !== 'manual') return '';
   const ok = cur && f.invGrupos.some(g => g.id === cur);
-  return `<select ${attr} aria-label="Grupo de ${esc(nome)}" title="Mover para outro grupo" style="width:auto;max-width:140px;min-height:34px;font-size:13px;padding:2px 6px"><option value=""${ok ? '' : ' selected'}>Pelo tipo (auto)</option>${f.invGrupos.map(g => `<option value="${g.id}"${g.id === cur ? ' selected' : ''}>${esc(gNome(f, g))}</option>`).join('')}<option value="__novo">+ Novo grupo…</option></select>`;
+  return (
+    `<select ${attr} aria-label="Grupo de ${esc(nome)}" title="Mover para outro grupo" style="width:auto;max-width:140px;min-height:34px;font-size:13px;padding:2px 6px">` +
+    `<option value=""${ok ? '' : ' selected'}>Pelo tipo (auto)</option>${f.invGrupos.map(g => `<option value="${g.id}"${g.id === cur ? ' selected' : ''}>${esc(gNome(f, g))}</option>`).join('')}<option value="__novo">+ Novo grupo…</option>` +
+    `</select>`
+  );
 }
 const kgTxt = v => String(Math.round((+v || 0) * 10) / 10).replace('.', ',') + ' kg';
 function gHead(id, titulo, n, kg, fech, extra) {
-  return `<div class="row" style="gap:8px;flex-wrap:nowrap;align-items:center;margin:12px 0 4px"><button class="btn sm ghost" data-a="gtoggle" data-v="inv:${esc(id)}" aria-expanded="${!fech}" aria-label="${fech ? 'Abrir' : 'Fechar'} ${esc(titulo)}" style="width:34px;padding:0;flex:none">${fech ? '▸' : '▾'}</button><h4 style="margin:0;flex:1;min-width:0;overflow-wrap:anywhere">${esc(titulo)} <span class="mute" style="font-size:13px;font-weight:600">${n} · ${kgTxt(kg)}</span></h4>${extra || ''}</div>`;
+  return (
+    `<div class="row" style="gap:8px;flex-wrap:nowrap;align-items:center;margin:12px 0 4px"><button class="btn sm ghost" data-a="gtoggle" data-v="inv:${esc(id)}" aria-expanded="${!fech}" aria-label="${fech ? 'Abrir' : 'Fechar'} ${esc(titulo)}" style="width:34px;padding:0;flex:none">${fech ? '▸' : '▾'}</button>` +
+    `<h4 style="margin:0;flex:1;min-width:0;overflow-wrap:anywhere">${esc(titulo)} <span class="mute" style="font-size:13px;font-weight:600">${n} · ${kgTxt(kg)}</span>` +
+    `</h4>${extra || ''}</div>`
+  );
 }
 function invAutoHTML(f) {
   if (!f.itens.length) return '<p class="mute">Nenhum item ainda.</p>';
@@ -560,7 +590,7 @@ function invManualHTML(f, c) {
     const fech = gruposFechados.has('inv:' + g.id),
       [n, kg] = tot(g, 0),
       tp = (g.tipos || []).map(t => (TIPOS_INV.find(y => y[0] === t) || [0, t])[1]);
-    return `<div class="invg"${d ? ' style="margin-left:10px;padding-left:10px;border-left:2px solid var(--line)"' : ''}>${gHead(g.id, g.n, n, kg, fech, `<button class="x" data-a="invgedit" data-v="${g.id}" aria-label="Editar grupo ${esc(g.n)}" title="Editar grupo">✎</button><button class="x" data-a="invgrm" data-v="${g.id}" aria-label="Remover grupo ${esc(g.n)}" title="Remover grupo">×</button>`)}${tp.length ? `<p class="mute" style="font-size:12px;margin:-2px 0 4px 42px">Entra sozinho: ${esc(tp.join(', '))}</p>` : ''}${
+    return `<div class="invg"${d ? ' style="margin-left:10px;padding-left:10px;border-left:2px solid var(--line)"' : ''}>${gHead(g.id, g.n, n, kg, fech, `<button class="x" data-a="invgedit" data-v="${g.id}" aria-label="Editar grupo ${esc(g.n)}" title="Editar grupo">✎</button>` + `<button class="x" data-a="invgrm" data-v="${g.id}" aria-label="Remover grupo ${esc(g.n)}" title="Remover grupo">×</button>`)}${tp.length ? `<p class="mute" style="font-size:12px;margin:-2px 0 4px 42px">Entra sozinho: ${esc(tp.join(', '))}</p>` : ''}${
       fech
         ? ''
         : (por[g.id] || []).map(row).join('') +
@@ -605,14 +635,20 @@ function gDesc(f, id) {
 }
 function invgModal(f, g, mover) {
   const proib = g ? gDesc(f, g.id) : new Set();
-  modal(`<h3>${g ? 'Editar grupo' : 'Novo grupo'}</h3><div><label for="ig-n">Nome do grupo</label><input id="ig-n" placeholder="Ex.: Armas, Mochila do cavalo, Tesouro" value="${g ? esc(g.n) : ''}"></div>
+  modal(
+    `<h3>${g ? 'Editar grupo' : 'Novo grupo'}</h3><div><label for="ig-n">Nome do grupo</label><input id="ig-n" placeholder="Ex.: Armas, Mochila do cavalo, Tesouro" value="${g ? esc(g.n) : ''}">` +
+      `</div>
  <div><label for="ig-p">Dentro de</label><select id="ig-p"><option value="">Nenhum (grupo principal)</option>${f.invGrupos
    .filter(x => !proib.has(x.id))
    .map(x => `<option value="${x.id}"${g && g.pai === x.id ? ' selected' : ''}>${esc(gNome(f, x))}</option>`)
-   .join('')}</select></div>
+   .join('')}</select>` +
+      `</div>
  <label style="margin-top:8px">Que tipos de item entram sozinhos neste grupo</label><div class="chips">${TIPOS_INV.map(([k, n]) => `<label class="chip${g && (g.tipos || []).includes(k) ? ' on' : ''}" style="cursor:pointer"><input type="checkbox" class="igt" value="${k}"${g && (g.tipos || []).includes(k) ? ' checked' : ''} style="width:16px;min-height:16px;margin:0 6px 0 0">${n}</label>`).join('')}</div>
  <p class="mute" style="font-size:13px;margin:6px 0 0">Itens desses tipos, inclusive os que você adicionar depois, entram aqui automaticamente. Se um tipo estiver em mais de um grupo, vale o subgrupo mais específico. Você ainda pode mover um item à mão pelo seletor dele.</p>
- <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="invgok" data-g="${g ? g.id : ''}" data-m="${mover || ''}">${g ? 'Salvar' : mover ? 'Criar e mover' : 'Criar'}</button></div>`);
+ <div class="row" style="justify-content:flex-end;margin-top:12px">` +
+      `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="invgok" data-g="${g ? g.id : ''}" data-m="${mover || ''}">${g ? 'Salvar' : mover ? 'Criar e mover' : 'Criar'}</button>` +
+      `</div>`
+  );
   setTimeout(() => {
     const e = $('#ig-n');
     if (e && !g) e.focus();
@@ -624,12 +660,20 @@ function novoGrupoInv(mv) {
 function defRowHTML(f, x, i) {
   const arm = x.t === 'armadura',
     uso = arm ? x.id === f.defArm : x.id === f.defEsc;
-  return `<div class="rs"><div><b>${esc(x.n)}</b><small>${[arm ? `Armadura · CA ${(ARM[x.k] || [0, 0])[1]}${+x.bonus ? ' +' + x.bonus + ' mágico' : ''}` : `Escudo · +${escBase(x)} CA${+x.bonus ? ' +' + x.bonus + ' mágico = +' + (escBase(x) + (+x.bonus || 0)) : ''}`, fxTxt(x.fx), x.sintReq && !x.sint ? '⚠ sintonize para valer o bônus' : '', kgTxt(x.kg)].filter(Boolean).map(esc).join(' · ')}</small></div><div class="ctl">${gselHTML(f, x.grupo, `data-egrp="d:${i}"`, x.n)}<button class="chip ${uso ? 'on' : ''}" data-a="defuso" data-v="${i}">${uso ? (arm ? 'Vestida' : 'Empunhado') : arm ? 'Vestir' : 'Empunhar'}</button>${x.sintReq ? `<button class="chip ${x.sint ? 'on' : ''}" data-a="eqsint" data-t="d" data-v="${i}">${x.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : ''}<button class="x" data-a="defedit" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button><button class="x" data-a="defrm" data-v="${i}" aria-label="Remover ${esc(x.n)}">×</button></div>${pwLinhas(f, x)}${itDesc(x.obs)}</div>`;
+  return (
+    `<div class="rs"><div><b>${esc(x.n)}</b><small>${[arm ? `Armadura · CA ${(ARM[x.k] || [0, 0])[1]}${+x.bonus ? ' +' + x.bonus + ' mágico' : ''}` : `Escudo · +${escBase(x)} CA${+x.bonus ? ' +' + x.bonus + ' mágico = +' + (escBase(x) + (+x.bonus || 0)) : ''}`, fxTxt(x.fx), x.sintReq && !x.sint ? '⚠ sintonize para valer o bônus' : '', kgTxt(x.kg)].filter(Boolean).map(esc).join(' · ')}</small>` +
+    `</div><div class="ctl">${gselHTML(f, x.grupo, `data-egrp="d:${i}"`, x.n)}<button class="chip ${uso ? 'on' : ''}" data-a="defuso" data-v="${i}">${uso ? (arm ? 'Vestida' : 'Empunhado') : arm ? 'Vestir' : 'Empunhar'}</button>${x.sintReq ? `<button class="chip ${x.sint ? 'on' : ''}" data-a="eqsint" data-t="d" data-v="${i}">${x.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : ''}<button class="x" data-a="defedit" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button>` +
+    `<button class="x" data-a="defrm" data-v="${i}" aria-label="Remover ${esc(x.n)}">×</button></div>${pwLinhas(f, x)}${itDesc(x.obs)}</div>`
+  );
 }
 function armRowHTML(f, a, i, c) {
   const on = a.ativa !== false,
     k = atkOf(f, a, c);
-  return `<div class="rs"><div><b>${esc(a.nome)}</b><small>${[`Arma · ${a.dado || ''} ${a.tipo || ''} · acerto ${sg(k.hit)} · dano ${k.dmg}`, +a.bonus || bdOf(a) ? `mágica: +${+a.bonus || 0} acerto, +${bdOf(a)} dano` : '', fxTxt(a.fx), a.sintReq && !a.sint ? '⚠ sintonize para valer o bônus' : '', kgTxt(wpKg(a))].filter(Boolean).map(esc).join(' · ')}</small></div><div class="ctl">${gselHTML(f, a.grupo, `data-egrp="w:${i}"`, a.nome)}<button class="chip ${on ? 'on' : ''}" data-a="armativa" data-v="${i}" title="Armas ativas aparecem em Combate">${on ? 'Ativa' : 'Guardada'}</button>${a.sintReq ? `<button class="chip ${a.sint ? 'on' : ''}" data-a="eqsint" data-t="w" data-v="${i}">${a.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : ''}<button class="x" data-a="armedit" data-v="${i}" aria-label="Editar ${esc(a.nome)}" title="Editar">✎</button><button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(a.nome)}">×</button></div>${pwLinhas(f, a)}${itDesc(a.obs)}</div>`;
+  return (
+    `<div class="rs"><div><b>${esc(a.nome)}</b><small>${[`Arma · ${a.dado || ''} ${a.tipo || ''} · acerto ${sg(k.hit)} · dano ${k.dmg}`, +a.bonus || bdOf(a) ? `mágica: +${+a.bonus || 0} acerto, +${bdOf(a)} dano` : '', fxTxt(a.fx), a.sintReq && !a.sint ? '⚠ sintonize para valer o bônus' : '', kgTxt(wpKg(a))].filter(Boolean).map(esc).join(' · ')}</small>` +
+    `</div><div class="ctl">${gselHTML(f, a.grupo, `data-egrp="w:${i}"`, a.nome)}<button class="chip ${on ? 'on' : ''}" data-a="armativa" data-v="${i}" title="Armas ativas aparecem em Combate">${on ? 'Ativa' : 'Guardada'}</button>${a.sintReq ? `<button class="chip ${a.sint ? 'on' : ''}" data-a="eqsint" data-t="w" data-v="${i}">${a.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : ''}<button class="x" data-a="armedit" data-v="${i}" aria-label="Editar ${esc(a.nome)}" title="Editar">✎</button>` +
+    `<button class="x" data-a="rmarma" data-v="${i}" aria-label="Remover ${esc(a.nome)}">×</button></div>${pwLinhas(f, a)}${itDesc(a.obs)}</div>`
+  );
 }
 function eqRowsHTML(f, c) {
   const r = [...f.defesa.map((x, i) => defRowHTML(f, x, i)), ...f.armas.map((a, i) => armRowHTML(f, a, i, c))];
@@ -1145,22 +1189,28 @@ function ieRe(foco) {
   iePrev();
 }
 const ieNum = (k, rot, min, max) =>
-  `<span class="iest"><button data-a="iemais" data-k="${k}" data-d="-1" aria-label="Diminuir: ${rot}">−</button><input id="ie-${k}" data-ien="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${+hbe[k] || 0}" aria-label="${rot}"><button data-a="iemais" data-k="${k}" data-d="1" aria-label="Aumentar: ${rot}">+</button></span>`;
+  `<span class="iest"><button data-a="iemais" data-k="${k}" data-d="-1" aria-label="Diminuir: ${rot}">−</button>` +
+  `<input id="ie-${k}" data-ien="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${+hbe[k] || 0}" aria-label="${rot}">` +
+  `<button data-a="iemais" data-k="${k}" data-d="1" aria-label="Aumentar: ${rot}">+</button></span>`;
 function ieBonSec(h, eq) {
   const B = ieBons(h),
     on = B.filter(x => IEB.has(x[0])),
     off = B.filter(x => !IEB.has(x[0]));
   const linha = ([k, n, d]) =>
-    `<div class="iebo${k === 'setA' ? ' dois' : ''}"><span>${n}<small>${d}</small></span>${k === 'dres' || k === 'dimu' ? `<select id="ie-${k}" data-ie="${k}" aria-label="${n} a qual dano">${defOps(h[k]).replace('>—<', '>Escolha o dano<')}</select>` : k === 'setA' ? `<select id="ie-setA" data-ie="setA" aria-label="Qual atributo" style="min-width:0">${A.map(a => `<option value="${a}"${h.setA === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>${ieNum('setV', 'Valor do atributo', 1, 30)}` : ieNum(k, n, -5, 10)}<button class="x" data-a="iebrm" data-k="${k}" aria-label="Remover ${n}">×</button></div>`;
-  return `<section class="ies"><h4>${eq ? 'Outros bônus' : 'Bônus'}</h4><p>Entram sozinhos na ficha enquanto o item estiver em uso. Adicione só os que ele tiver.</p>${on.length ? `<div class="iel">${on.map(linha).join('')}${IEB.has('atkMag') || IEB.has('cdM') ? `<div class="iebo"><span>Ataque mágico e CD valem para</span><select id="ie-mcl" data-ie="mcl" aria-label="Ataque mágico e CD valem para">${mclOps(h.mcl)}</select></div>` : ''}</div>` : ''}${off.length ? `<div class="iead">${off.map(([k, n]) => `<button data-a="iebadd" data-k="${k}">+ ${n}</button>`).join('')}</div>` : ''}</section>`;
+    `<div class="iebo${k === 'setA' ? ' dois' : ''}"><span>${n}<small>${d}</small></span>${k === 'dres' || k === 'dimu' ? `<select id="ie-${k}" data-ie="${k}" aria-label="${n} a qual dano">${defOps(h[k]).replace('>—<', '>Escolha o dano<')}</select>` : k === 'setA' ? `<select id="ie-setA" data-ie="setA" aria-label="Qual atributo" style="min-width:0">${A.map(a => `<option value="${a}"${h.setA === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>${ieNum('setV', 'Valor do atributo', 1, 30)}` : ieNum(k, n, -5, 10)}<button class="x" data-a="iebrm" data-k="${k}" aria-label="Remover ${n}">×</button>` +
+    `</div>`;
+  return `<section class="ies"><h4>${eq ? 'Outros bônus' : 'Bônus'}</h4><p>Entram sozinhos na ficha enquanto o item estiver em uso. Adicione só os que ele tiver.</p>${on.length ? `<div class="iel">${on.map(linha).join('')}${IEB.has('atkMag') || IEB.has('cdM') ? `<div class="iebo"><span>Ataque mágico e CD valem para</span><select id="ie-mcl" data-ie="mcl" aria-label="Ataque mágico e CD valem para">${mclOps(h.mcl)}</select>` + `</div>` : ''}</div>` : ''}${off.length ? `<div class="iead">${off.map(([k, n]) => `<button data-a="iebadd" data-k="${k}">+ ${n}</button>`).join('')}</div>` : ''}</section>`;
 }
 const ieMag = (k, v, rot) =>
-  `<div class="tudo"><label>${rot}</label><div class="seg" role="group" aria-label="${rot}">${[0, 1, 2, 3].map(n => `<button data-a="iemag" data-k="${k}" data-v="${n}" class="${v === n ? 'on' : ''}" aria-pressed="${v === n}">${n ? '+' + n : 'Nenhum'}</button>`).join('')}</div></div>`;
+  `<div class="tudo"><label>${rot}</label><div class="seg" role="group" aria-label="${rot}">${[0, 1, 2, 3].map(n => `<button data-a="iemag" data-k="${k}" data-v="${n}" class="${v === n ? 'on' : ''}" aria-pressed="${v === n}">${n ? '+' + n : 'Nenhum'}</button>`).join('')}</div>` +
+  `</div>`;
 const ieSel = (k, rot, L, v) =>
-  `<div><label for="ie-${k}">${rot}</label><select id="ie-${k}" data-ie="${k}">${L.map(([a, n]) => `<option value="${esc(a)}"${String(v) === String(a) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
+  `<div><label for="ie-${k}">${rot}</label><select id="ie-${k}" data-ie="${k}">${L.map(([a, n]) => `<option value="${esc(a)}"${String(v) === String(a) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` +
+  `</div>`;
 const ieAD = h =>
   h._sep || +h.bt !== +h.bd || +h.bt > 3 || +h.bt < 0
-    ? `<div class="iel"><div class="iebo"><span>Acerto</span>${ieNum('bt', 'Bônus de acerto', -5, 10)}</div><div class="iebo"><span>Dano</span>${ieNum('bd', 'Bônus de dano', -5, 10)}</div></div>`
+    ? `<div class="iel"><div class="iebo"><span>Acerto</span>${ieNum('bt', 'Bônus de acerto', -5, 10)}</div>` +
+      `<div class="iebo"><span>Dano</span>${ieNum('bd', 'Bônus de dano', -5, 10)}</div></div>`
     : `<button class="lermais" data-a="iesep" style="justify-self:start">Usar valores diferentes para acerto e dano</button>`;
 function ieHTML() {
   if (hbe.tipo === 'eq') return eqHTML();
@@ -1176,7 +1226,9 @@ function ieHTML() {
         'Arma base',
         WP.map((x, i) => [i, x[0] + ' (' + x[1] + ')']),
         h.wb
-      )}<div class="ie2 par"><div><label for="ie-xd">Dano extra</label><input id="ie-xd" data-ie="_xd" value="${esc(h._xd || '')}" placeholder="1d6" autocomplete="off"></div>${sel(
+      )}<div class="ie2 par">` +
+      `<div><label for="ie-xd">Dano extra</label><input id="ie-xd" data-ie="_xd" value="${esc(h._xd || '')}" placeholder="1d6" autocomplete="off">` +
+      `</div>${sel(
         '_xt',
         'Tipo',
         [...DTIPOS, ...(DTIPOS.includes(h._xt) ? [] : [h._xt])].map(t => [t, t]),
@@ -1192,23 +1244,39 @@ function ieHTML() {
           h.ab
         )}${mag('ca', +h.ca || 0, 'Bônus mágico na CA')}</div>`
       : h.tp === 'escudo'
-        ? `<div class="iel"><div class="iebo"><span>CA do escudo<small>Sem contar o bônus mágico</small></span>${ieNum('eb', 'CA do escudo', 0, 10)}</div></div><div class="ie2">${mag('ca', +h.ca || 0, 'Bônus mágico na CA')}</div>`
+        ? `<div class="iel"><div class="iebo"><span>CA do escudo<small>Sem contar o bônus mágico</small></span>${ieNum('eb', 'CA do escudo', 0, 10)}</div>` +
+          `</div><div class="ie2">${mag('ca', +h.ca || 0, 'Bônus mágico na CA')}</div>`
         : h.tp === 'pocao'
           ? `<div><label for="ie-uso">Cura ao beber</label><input id="ie-uso" data-ie="uso" value="${esc(h.uso || '')}" placeholder="Ex.: 4d4+4" autocomplete="off"></div>`
           : '';
-  return `<div class="ie" data-rar="${esc(h.rar)}"><div class="ieh"><h3>${novo ? 'Criar item mágico' : 'Editar item'}</h3><button class="x" data-a="iefecha" aria-label="Fechar">×</button></div>
+  return (
+    `<div class="ie" data-rar="${esc(h.rar)}"><div class="ieh"><h3>${novo ? 'Criar item mágico' : 'Editar item'}</h3>` +
+    `<button class="x" data-a="iefecha" aria-label="Fechar">×</button></div>
  <div class="ieb"><div class="ief">
- <fieldset class="ies"><legend>O que é?</legend><div class="iet">${IMTIPOS.map(([k, n]) => `<button data-a="ietipo" data-v="${k}" class="${h.tp === k ? 'on' : ''}" aria-pressed="${h.tp === k}">${ieSvg(k)}${IE_TN[k] || n}</button>`).join('')}</div>
- <div><label for="ie-nome">Nome</label><input id="ie-nome" data-ie="nome" value="${esc(h.nome || '')}" maxlength="80" placeholder="Ex.: Amuleto do Corvo" autocomplete="off"></div>
- <div><label>Raridade</label><div class="ier" role="group" aria-label="Raridade">${RARS.map(r => `<button class="ie${h.rar === r ? ' on' : ''}" style="display:inline-flex;height:auto" data-rar="${r}" data-a="ierar" data-v="${r}" aria-pressed="${h.rar === r}"><i></i>${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div></div></fieldset>
+ <fieldset class="ies">` +
+    `<legend>O que é?</legend><div class="iet">${IMTIPOS.map(([k, n]) => `<button data-a="ietipo" data-v="${k}" class="${h.tp === k ? 'on' : ''}" aria-pressed="${h.tp === k}">${ieSvg(k)}${IE_TN[k] || n}</button>`).join('')}</div>
+ <div>` +
+    `<label for="ie-nome">Nome</label><input id="ie-nome" data-ie="nome" value="${esc(h.nome || '')}" maxlength="80" placeholder="Ex.: Amuleto do Corvo" autocomplete="off">` +
+    `</div>
+ <div><label>Raridade</label><div class="ier" role="group" aria-label="Raridade">${RARS.map(r => `<button class="ie${h.rar === r ? ' on' : ''}" style="display:inline-flex;height:auto" data-rar="${r}" data-a="ierar" data-v="${r}" aria-pressed="${h.rar === r}">` + `<i></i>${r[0].toUpperCase() + r.slice(1)}</button>`).join('')}</div>` +
+    `</div></fieldset>
  ${prop ? `<section class="ies"><h4>${{ arma: 'A arma', armadura: 'A armadura', escudo: 'O escudo', pocao: 'A poção' }[h.tp]}</h4>${prop}</section>` : ''}
  ${ieBonSec(h, eq)}
- <section class="ies"><h4>Habilidades</h4><p>O que o item faz quando você o ativa. Cada uma ganha um botão Usar na ficha.</p>${pwForm(null, h.pw)}${eq ? '' : `<div class="iel"><div class="iebo"><span>Cargas<small>Contador solto no inventário, para você gastar à mão</small></span>${ieNum('cargas', 'Cargas', 0, 99)}</div></div>`}</section>
- <section class="ies"><h4>Detalhes</h4><label class="iesw"><span>Requer sintonização<small>Os bônus só valem com o item sintonizado</small></span><input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>
- ${eq ? '' : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg ?? 0)}"></div>`}
- <div><label for="ie-r">Descrição</label><textarea id="ie-r" data-ie="r" style="min-height:110px" placeholder="Aparência, história e o que mais ele faz">${esc(h.r || '')}</textarea></div></section>
- </div><aside class="iep" aria-label="Como o item fica"><div class="iepc" id="iePrev"></div></aside></div>
- <div class="iefo"><p id="hberr" role="alert"></p>${novo ? '' : '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>'}<button class="btn" data-a="iefecha">Cancelar</button><button class="btn pri" data-a="iesalva">${novo ? (h._f ? 'Criar e adicionar' : 'Criar item') : 'Salvar'}</button></div></div>`;
+ <section class="ies">` +
+    `<h4>Habilidades</h4><p>O que o item faz quando você o ativa. Cada uma ganha um botão Usar na ficha.</p>${pwForm(null, h.pw)}${eq ? '' : `<div class="iel"><div class="iebo"><span>Cargas<small>Contador solto no inventário, para você gastar à mão</small>` + `</span>${ieNum('cargas', 'Cargas', 0, 99)}</div></div>`}</section>
+ <section class="ies">` +
+    `<h4>Detalhes</h4><label class="iesw"><span>Requer sintonização<small>Os bônus só valem com o item sintonizado</small>` +
+    `</span><input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>
+ ${eq ? '' : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg ?? 0)}">` + `</div>`}
+ <div>` +
+    `<label for="ie-r">Descrição</label><textarea id="ie-r" data-ie="r" style="min-height:110px" placeholder="Aparência, história e o que mais ele faz">${esc(h.r || '')}</textarea>` +
+    `</div></section>
+ </div><aside class="iep" aria-label="Como o item fica"><div class="iepc" id="iePrev">` +
+    `</div></aside></div>
+ <div class="iefo"><p id="hberr" role="alert"></p>${novo ? '' : '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>'}<button class="btn" data-a="iefecha">Cancelar</button>` +
+    `<button class="btn pri" data-a="iesalva">${novo ? (h._f ? 'Criar e adicionar' : 'Criar item') : 'Salvar'}</button>` +
+    `</div></div>`
+  );
 }
 function iePrevBon(h, L) {
   const n = k => +h[k] || 0,
@@ -1266,7 +1334,10 @@ function iePrev() {
         : h.tp === 'escudo'
           ? 'Entra no inventário, já empunhado.'
           : 'Entra no inventário da ficha.';
-  el.innerHTML = `<div class="iept"><span class="ieic">${ieSvg(h.tp)}</span><div><b>${esc(String(h.nome || '').trim() || 'Item sem nome')}</b><small>${esc([IE_TN[h.tp] || nt, base.toLowerCase(), h.rar, h.sint ? 'sintonização' : ''].filter(Boolean).join(', '))}</small></div></div>${L.length ? `<ul class="iepl">${L.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${String(h.r || '').trim() ? `<p class="iepd">${esc(h.r)}</p>` : ''}<p class="iepo">${h._f && !HB[h.id] ? onde + ' Também fica salvo na Oficina, para usar em outras fichas.' : 'Fica na Oficina. Adicione a uma ficha pelo inventário, em Homebrew.'}</p>`;
+  el.innerHTML =
+    `<div class="iept"><span class="ieic">${ieSvg(h.tp)}</span><div><b>${esc(String(h.nome || '').trim() || 'Item sem nome')}</b>` +
+    `<small>${esc([IE_TN[h.tp] || nt, base.toLowerCase(), h.rar, h.sint ? 'sintonização' : ''].filter(Boolean).join(', '))}</small>` +
+    `</div></div>${L.length ? `<ul class="iepl">${L.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${String(h.r || '').trim() ? `<p class="iepd">${esc(h.r)}</p>` : ''}<p class="iepo">${h._f && !HB[h.id] ? onde + ' Também fica salvo na Oficina, para usar em outras fichas.' : 'Fica na Oficina. Adicione a uma ficha pelo inventário, em Homebrew.'}</p>`;
 }
 function ieErro(sel, tx) {
   $('#hberr').textContent = tx;
@@ -1475,7 +1546,8 @@ function eqHTML() {
     hb = h.modo === 'hb',
     novo = h.modo === 'add' || (hb && !HB[h.id]),
     segs = (k, L, v, rot) =>
-      `<div class="tudo"><label>${rot}</label><div class="seg ieal" role="group" aria-label="${rot}">${L.map(([a, n, d]) => `<button data-a="eqset" data-k="${k}" data-v="${a}" class="${v === a ? 'on' : ''}" aria-pressed="${v === a}">${n}${d ? `<small>${d}</small>` : ''}</button>`).join('')}</div></div>`;
+      `<div class="tudo"><label>${rot}</label><div class="seg ieal" role="group" aria-label="${rot}">${L.map(([a, n, d]) => `<button data-a="eqset" data-k="${k}" data-v="${a}" class="${v === a ? 'on' : ''}" aria-pressed="${v === a}">${n}${d ? `<small>${d}</small>` : ''}</button>`).join('')}</div>` +
+      `</div>`;
   const tit = arma
     ? novo
       ? hb
@@ -1489,13 +1561,23 @@ function eqHTML() {
       : h.tp === 'armadura'
         ? 'Editar armadura'
         : 'Editar escudo';
-  const nome = `<div><label for="ie-nome">Nome</label><input id="ie-nome" data-ie="nome" value="${esc(h.nome)}" maxlength="80" placeholder="${arma ? 'Ex.: Lâmina Wuju' : h.tp === 'escudo' ? 'Ex.: Broquel do Javali' : 'Ex.: Cota de Escamas Negras'}" autocomplete="off"></div>`;
+  const nome =
+    `<div><label for="ie-nome">Nome</label><input id="ie-nome" data-ie="nome" value="${esc(h.nome)}" maxlength="80" placeholder="${arma ? 'Ex.: Lâmina Wuju' : h.tp === 'escudo' ? 'Ex.: Broquel do Javali' : 'Ex.: Cota de Escamas Negras'}" autocomplete="off">` +
+    `</div>`;
   const corpo = arma
-    ? `<section class="ies"><div><label for="ie-base">Arma modelo</label><select id="ie-base" data-ie="base">${wpOpts(h.base)}</select><p class="mute" id="ie-bi" style="font-size:14px;line-height:1.5;margin:8px 0 0">${h.base ? 'Dano, tipo, propriedades e peso vieram do modelo. Mude o que for diferente.' : 'Escolha uma arma parecida para preencher quase tudo sozinho, ou monte do zero.'}</p></div>${nome}</section>
- <section class="ies"><h4>Ataque</h4><div class="ie2">${segs('flag', EQ_AL, h.flag, 'Como ela ataca')}<div><label for="ie-dado">Dano</label><input id="ie-dado" data-ie="dado" value="${esc(h.dado)}" placeholder="1d8" autocomplete="off"></div>${ieSel('td', 'Tipo de dano', [...DTIPOS.map(t => [t, t]), ['outro', 'outro…']], h.td)}${h.td === 'outro' ? `<div class="tudo"><label for="ie-tdo">Qual tipo?</label><input id="ie-tdo" data-ie="tdo" value="${esc(h.tdo || '')}" placeholder="Ex.: sangue, ou cortante + fogo" autocomplete="off"></div>` : ''}${ieMag('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${ieAD(h)}
- <div><label>Propriedades</label><div class="iepr" role="group" aria-label="Propriedades">${WPROPS.map(([k, n]) => `<button data-a="eqprop" data-v="${k}" class="${h.props.includes(k) ? 'on' : ''}" aria-pressed="${h.props.includes(k)}">${n}</button>`).join('')}</div></div></section>`
+    ? `<section class="ies"><div><label for="ie-base">Arma modelo</label><select id="ie-base" data-ie="base">${wpOpts(h.base)}</select>` +
+      `<p class="mute" id="ie-bi" style="font-size:14px;line-height:1.5;margin:8px 0 0">${h.base ? 'Dano, tipo, propriedades e peso vieram do modelo. Mude o que for diferente.' : 'Escolha uma arma parecida para preencher quase tudo sozinho, ou monte do zero.'}</p>` +
+      `</div>${nome}</section>
+ <section class="ies"><h4>Ataque</h4><div class="ie2">${segs('flag', EQ_AL, h.flag, 'Como ela ataca')}<div>` +
+      `<label for="ie-dado">Dano</label><input id="ie-dado" data-ie="dado" value="${esc(h.dado)}" placeholder="1d8" autocomplete="off">` +
+      `</div>${ieSel('td', 'Tipo de dano', [...DTIPOS.map(t => [t, t]), ['outro', 'outro…']], h.td)}${h.td === 'outro' ? `<div class="tudo"><label for="ie-tdo">Qual tipo?</label><input id="ie-tdo" data-ie="tdo" value="${esc(h.tdo || '')}" placeholder="Ex.: sangue, ou cortante + fogo" autocomplete="off">` + `</div>` : ''}${ieMag('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${ieAD(h)}
+ <div>` +
+      `<label>Propriedades</label><div class="iepr" role="group" aria-label="Propriedades">${WPROPS.map(([k, n]) => `<button data-a="eqprop" data-v="${k}" class="${h.props.includes(k) ? 'on' : ''}" aria-pressed="${h.props.includes(k)}">${n}</button>`).join('')}</div>` +
+      `</div></section>`
     : hb
-      ? `<section class="ies">${nome}<div class="ie2">${segs('cat', EQ_CAT, h.cat, 'Tipo')}</div><div class="iel"><div class="iebo"><span>${h.cat === 'e' ? 'Bônus de CA' : 'CA base'}<small>${h.cat === 'e' ? 'Um escudo comum dá +2' : 'Couro é 11, cota de malha é 16'}</small></span>${ieNum('cab', h.cat === 'e' ? 'Bônus de CA' : 'CA base', 0, 30)}</div></div></section>`
+      ? `<section class="ies">${nome}<div class="ie2">${segs('cat', EQ_CAT, h.cat, 'Tipo')}</div><div class="iel">` +
+        `<div class="iebo"><span>${h.cat === 'e' ? 'Bônus de CA' : 'CA base'}<small>${h.cat === 'e' ? 'Um escudo comum dá +2' : 'Couro é 11, cota de malha é 16'}</small>` +
+        `</span>${ieNum('cab', h.cat === 'e' ? 'Bônus de CA' : 'CA base', 0, 30)}</div></div></section>`
       : `<section class="ies">${nome}${h.tp === 'escudo' ? `<div class="iel"><div class="iebo"><span>CA do escudo<small>Sem contar o bônus mágico</small></span>${ieNum('eb', 'CA do escudo', 0, 10)}</div></div>` : ''}<div class="ie2">${
           h.tp === 'armadura'
             ? ieSel(
@@ -1507,25 +1589,38 @@ function eqHTML() {
                 h.ab
               )
             : ''
-        }${ieMag('ca', +h.ca || 0, 'Bônus mágico na CA')}</div></section>`;
-  const det = `<section class="ies"><h4>Detalhes</h4>${
-    arma && !hb
-      ? `<div class="ie2">${segs(
-          'pm',
-          [
-            ['', 'Automática'],
-            ['1', 'Sim'],
-            ['0', 'Não']
-          ],
-          h.pm,
-          'Sou proficiente com ela?'
-        )}${ieSel('attr', 'Atributo do ataque', [['auto', 'Pelo tipo de ataque'], ...A.map(a => [a, AN[a]])], h.attr)}<div><label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}"></div></div>`
-      : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}"></div>`
-  }
- ${hb && !arma ? '' : `<label class="iesw"><span>Requer sintonização<small>O bônus mágico e os outros só valem com ela sintonizada</small></span><input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>`}
- <div><label for="ie-r">${hb ? 'Descrição' : 'Anotação'}</label><textarea id="ie-r" data-ie="r" style="min-height:90px" placeholder="Aparência, história e o que mais ela faz">${esc(h.r)}</textarea></div>${hb ? `<p>Para ter raridade, bônus e habilidades, crie na aba Itens, escolhendo o tipo ${arma ? 'Arma' : 'Armadura ou Escudo'}.</p>` : ''}</section>`;
-  return `<div class="ie"><div class="ieh"><h3>${tit}</h3><button class="x" data-a="iefecha" aria-label="Fechar">×</button></div><div class="ieb"><div class="ief">${corpo}${hb ? '' : ieBonSec(h, true) + `<section class="ies"><h4>Habilidades</h4><p>O que ela faz quando você a ativa. Cada uma ganha um botão Usar na ficha.</p>${pwForm(null, h.pw)}</section>`}${det}</div><aside class="iep" aria-label="Como fica"><div class="iepc" id="iePrev"></div></aside></div>
- <div class="iefo"><p id="hberr" role="alert"></p>${hb && !novo ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : ''}<button class="btn" data-a="iefecha">Cancelar</button><button class="btn pri" data-a="eqsalva">${novo ? (hb ? 'Criar' : 'Adicionar') : 'Salvar'}</button></div></div>`;
+        }${ieMag('ca', +h.ca || 0, 'Bônus mágico na CA')}</div>` + `</section>`;
+  const det =
+    `<section class="ies"><h4>Detalhes</h4>${
+      arma && !hb
+        ? `<div class="ie2">${segs(
+            'pm',
+            [
+              ['', 'Automática'],
+              ['1', 'Sim'],
+              ['0', 'Não']
+            ],
+            h.pm,
+            'Sou proficiente com ela?'
+          )}${ieSel('attr', 'Atributo do ataque', [['auto', 'Pelo tipo de ataque'], ...A.map(a => [a, AN[a]])], h.attr)}<div>` +
+          `<label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}">` +
+          `</div></div>`
+        : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}">` +
+          `</div>`
+    }
+ ${hb && !arma ? '' : `<label class="iesw"><span>Requer sintonização<small>O bônus mágico e os outros só valem com ela sintonizada</small>` + `</span><input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>`}
+ <div>` +
+    `<label for="ie-r">${hb ? 'Descrição' : 'Anotação'}</label><textarea id="ie-r" data-ie="r" style="min-height:90px" placeholder="Aparência, história e o que mais ela faz">${esc(h.r)}</textarea>` +
+    `</div>${hb ? `<p>Para ter raridade, bônus e habilidades, crie na aba Itens, escolhendo o tipo ${arma ? 'Arma' : 'Armadura ou Escudo'}.</p>` : ''}</section>`;
+  return (
+    `<div class="ie"><div class="ieh"><h3>${tit}</h3><button class="x" data-a="iefecha" aria-label="Fechar">×</button>` +
+    `</div><div class="ieb"><div class="ief">${corpo}${hb ? '' : ieBonSec(h, true) + `<section class="ies"><h4>Habilidades</h4><p>O que ela faz quando você a ativa. Cada uma ganha um botão Usar na ficha.</p>${pwForm(null, h.pw)}</section>`}${det}</div>` +
+    `<aside class="iep" aria-label="Como fica"><div class="iepc" id="iePrev"></div></aside></div>
+ <div class="iefo">` +
+    `<p id="hberr" role="alert"></p>${hb && !novo ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : ''}<button class="btn" data-a="iefecha">Cancelar</button>` +
+    `<button class="btn pri" data-a="eqsalva">${novo ? (hb ? 'Criar' : 'Adicionar') : 'Salvar'}</button></div>` +
+    `</div>`
+  );
 }
 function eqPrev() {
   const el = $('#iePrev'),
@@ -1577,7 +1672,9 @@ function eqPrev() {
   }
   if (h.modo !== 'hb') iePrevBon(h, L);
   if (n('kg')) L.push(`<b>Peso</b> ${String(n('kg')).replace('.', ',')} kg`);
-  el.innerHTML = `<div class="iept"><span class="ieic">${ieSvg(ic)}</span><div><b>${esc(String(h.nome || '').trim() || h.base || 'Sem nome')}</b><small>${esc(sub + (h.sint ? ', sintonização' : ''))}</small></div></div><ul class="iepl">${L.map(x => `<li>${x}</li>`).join('')}</ul>${String(h.r || '').trim() ? `<p class="iepd">${esc(h.r)}</p>` : ''}${pe ? `<p class="iepo">${pe}</p>` : ''}`;
+  el.innerHTML =
+    `<div class="iept"><span class="ieic">${ieSvg(ic)}</span><div><b>${esc(String(h.nome || '').trim() || h.base || 'Sem nome')}</b>` +
+    `<small>${esc(sub + (h.sint ? ', sintonização' : ''))}</small></div></div><ul class="iepl">${L.map(x => `<li>${x}</li>`).join('')}</ul>${String(h.r || '').trim() ? `<p class="iepd">${esc(h.r)}</p>` : ''}${pe ? `<p class="iepo">${pe}</p>` : ''}`;
 }
 /* confere o que é comum; false = problema já apontado na tela */
 function eqVale() {

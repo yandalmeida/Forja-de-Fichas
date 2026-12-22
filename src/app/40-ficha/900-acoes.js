@@ -108,7 +108,9 @@ Object.assign(act, {
     const v = $('#idi-s').value;
     if (v === '__outro') {
       modal(
-        `<h3>Outro idioma</h3><div><label for="idi-n">Nome do idioma</label><input id="idi-n"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="idisalva">Adicionar</button></div>`
+        `<h3>Outro idioma</h3><div><label for="idi-n">Nome do idioma</label><input id="idi-n"></div><div class="row" style="justify-content:flex-end;margin-top:12px">` +
+          `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="idisalva">Adicionar</button>` +
+          `</div>`
       );
       return;
     }
@@ -236,7 +238,9 @@ Object.assign(act, {
     const f = F();
     if (!f) return;
     const sel = (id, cur, def, lab, auto) =>
-      `<div><label for="${id.replace(':', '-')}">${esc(lab)}</label><select id="${id.replace(':', '-')}" data-sat="${id}"><option value="">${auto || 'Padrão (' + AN[def] + ')'}</option>${A.map(a => `<option value="${a}"${cur === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select></div>`;
+      `<div><label for="${id.replace(':', '-')}">${esc(lab)}</label><select id="${id.replace(':', '-')}" data-sat="${id}">` +
+      `<option value="">${auto || 'Padrão (' + AN[def] + ')'}</option>${A.map(a => `<option value="${a}"${cur === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
+      `</div>`;
     const ws = (f.armas || [])
       .map((x, i) => sel('w:' + i, x.attr && x.attr !== 'auto' ? x.attr : '', 'for', x.nome, 'Automático (FOR, ou DES em acuidade/distância)'))
       .join('');
@@ -246,16 +250,25 @@ Object.assign(act, {
         return sel('fer:' + k, (f.ferA || {})[k] || '', d[2], d[1]);
       })
       .join('');
-    modal(`<h2>Atributos dos testes</h2><p class="mute" style="font-size:13px">Troque o atributo que cada teste usa (ex.: Intimidação com Força). O que estiver diferente do padrão fica em dourado na ficha. O atributo de conjuração fica na aba Magias.</p>
-  <h3 style="margin-top:14px">Combate</h3><div class="f2">${sel('ini:x', f.iniA || '', 'des', 'Iniciativa')}</div>${ws ? `<div class="f2">${ws}</div>` : ''}
-  <h3 style="margin-top:14px">Perícias</h3><p class="mute" style="font-size:13px">Em cada perícia: o atributo principal, um segundo atributo para somar (ex.: Clérigo com SAB + INT em Religião) e um bônus fixo.</p><div class="skxg"><span></span><b>Atributo</b><b>+ Atributo</b><b>+ Bônus</b>${SK.map(
-    ([k, n, a]) => {
-      const X = (f.skX || {})[k] || {};
-      return `<span>${esc(n)}</span><select id="sk-${k}" data-sat="sk:${k}" aria-label="Atributo de ${esc(n)}"><option value="">Padrão (${AN[a]})</option>${A.map(x => `<option value="${x}"${(f.skA || {})[k] === x ? ' selected' : ''}>${AN[x]}</option>`).join('')}</select><select id="skx-${k}" data-sat="skx:${k}" aria-label="Atributo somado em ${esc(n)}"><option value="">—</option>${A.map(x => `<option value="${x}"${X.a === x ? ' selected' : ''}>+ ${AN[x]}</option>`).join('')}</select><input type="number" id="skb-${k}" data-sat="skb:${k}" value="${+X.b || ''}" placeholder="0" aria-label="Bônus fixo em ${esc(n)}">`;
-    }
-  ).join('')}</div>
+    modal(
+      `<h2>Atributos dos testes</h2><p class="mute" style="font-size:13px">Troque o atributo que cada teste usa (ex.: Intimidação com Força). O que estiver diferente do padrão fica em dourado na ficha. O atributo de conjuração fica na aba Magias.</p>
+  <h3 style="margin-top:14px">Combate</h3>` +
+        `<div class="f2">${sel('ini:x', f.iniA || '', 'des', 'Iniciativa')}</div>${ws ? `<div class="f2">${ws}</div>` : ''}
+  <h3 style="margin-top:14px">Perícias</h3>` +
+        `<p class="mute" style="font-size:13px">Em cada perícia: o atributo principal, um segundo atributo para somar (ex.: Clérigo com SAB + INT em Religião) e um bônus fixo.</p>` +
+        `<div class="skxg"><span></span><b>Atributo</b><b>+ Atributo</b><b>+ Bônus</b>${SK.map(([k, n, a]) => {
+          const X = (f.skX || {})[k] || {};
+          return (
+            `<span>${esc(n)}</span><select id="sk-${k}" data-sat="sk:${k}" aria-label="Atributo de ${esc(n)}"><option value="">Padrão (${AN[a]})</option>${A.map(x => `<option value="${x}"${(f.skA || {})[k] === x ? ' selected' : ''}>${AN[x]}</option>`).join('')}</select>` +
+            `<select id="skx-${k}" data-sat="skx:${k}" aria-label="Atributo somado em ${esc(n)}"><option value="">—</option>${A.map(x => `<option value="${x}"${X.a === x ? ' selected' : ''}>+ ${AN[x]}</option>`).join('')}</select>` +
+            `<input type="number" id="skb-${k}" data-sat="skb:${k}" value="${+X.b || ''}" placeholder="0" aria-label="Bônus fixo em ${esc(n)}">`
+          );
+        }).join('')}</div>
   ${fs ? `<h3 style="margin-top:14px">Ferramentas</h3><div class="f2">${fs}</div>` : ''}
-  <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><button class="btn ghost" data-a="atrreset">Voltar tudo ao padrão</button><button class="btn pri" data-a="fechamodal">Pronto</button></div>`);
+  <div class="row" style="justify-content:space-between;margin-top:14px;gap:8px">` +
+        `<button class="btn ghost" data-a="atrreset">Voltar tudo ao padrão</button><button class="btn pri" data-a="fechamodal">Pronto</button>` +
+        `</div>`
+    );
   },
   hpd() {
     const v0 = +hpvLe();
@@ -1105,9 +1118,9 @@ Object.assign(act, {
       `<h3>Imagem da forma</h3>${TKGEN_CATS.filter(c => c !== 'Marcadores')
         .map(
           c =>
-            `<b class="mute" style="font-size:13px">${esc(c.toUpperCase())}</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${TKGEN.map((x, i) => (x[0] === c ? `<button class="btn ghost" data-a="tfegenp" data-g="${i}" title="${esc(x[1])}" style="padding:4px;width:56px;height:56px;border-radius:50%"><img data-tka="${i}" alt="${esc(x[1])}" style="width:100%;height:100%;border-radius:50%"></button>` : '')).join('')}</div>`
+            `<b class="mute" style="font-size:13px">${esc(c.toUpperCase())}</b><div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 12px">${TKGEN.map((x, i) => (x[0] === c ? `<button class="btn ghost" data-a="tfegenp" data-g="${i}" title="${esc(x[1])}" style="padding:4px;width:56px;height:56px;border-radius:50%">` + `<img data-tka="${i}" alt="${esc(x[1])}" style="width:100%;height:100%;border-radius:50%"></button>` : '')).join('')}</div>`
         )
-        .join('')}<div class="row" style="justify-content:flex-end"><button class="btn" data-a="tfevolta">Voltar</button></div>`
+        .join('')}<div class="row" style="justify-content:flex-end">` + `<button class="btn" data-a="tfevolta">Voltar</button></div>`
     );
   },
   tfesalva() {
@@ -1403,7 +1416,9 @@ Object.assign(act, {
         .map(([lv]) => `<button class="btn sm" data-a="fonteOk" data-k="vira" data-v="${lv}">${lv}º círculo → ${lv} ponto${lv > 1 ? 's' : ''}</button>`)
         .join('');
     modal(
-      `<h3>✨ Fonte de Magia</h3><p class="mute" style="font-size:13px;margin:0 0 8px">${liv} de ${R_.max} pontos. Espaços criados somem no descanso longo.</p><b style="font-size:14px">Criar espaço (ação bônus)</b><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 12px">${cria || '<span class="mute">—</span>'}</div><b style="font-size:14px">Transformar espaço em pontos</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${vira || '<span class="mute">Sem espaços livres.</span>'}</div>`
+      `<h3>✨ Fonte de Magia</h3><p class="mute" style="font-size:13px;margin:0 0 8px">${liv} de ${R_.max} pontos. Espaços criados somem no descanso longo.</p>` +
+        `<b style="font-size:14px">Criar espaço (ação bônus)</b><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 12px">${cria || '<span class="mute">—</span>'}</div>` +
+        `<b style="font-size:14px">Transformar espaço em pontos</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${vira || '<span class="mute">Sem espaços livres.</span>'}</div>`
     );
   },
   metasel(b) {
@@ -1494,7 +1509,10 @@ Object.assign(act, {
       return;
     }
     modal(
-      `<h3>✨ Centelha Divina</h3><p class="mute" style="font-size:13px;margin:0 0 10px">${esc(R_.roll)} · alguém a até 9 m${SES ? ' (marque o alvo no mapa; sem alvo, cura você)' : ''}. Dano: Constituição CD ${8 + c.pb + c.m.sab} reduz à metade.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="centelhaV" data-v="cura">✨ Curar</button><button class="btn" data-a="centelhaV" data-v="radiante">☀ Dano radiante</button><button class="btn" data-a="centelhaV" data-v="necrótico">💀 Dano necrótico</button></div>`
+      `<h3>✨ Centelha Divina</h3><p class="mute" style="font-size:13px;margin:0 0 10px">${esc(R_.roll)} · alguém a até 9 m${SES ? ' (marque o alvo no mapa; sem alvo, cura você)' : ''}. Dano: Constituição CD ${8 + c.pb + c.m.sab} reduz à metade.</p>` +
+        `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="centelhaV" data-v="cura">✨ Curar</button>` +
+        `<button class="btn" data-a="centelhaV" data-v="radiante">☀ Dano radiante</button><button class="btn" data-a="centelhaV" data-v="necrótico">💀 Dano necrótico</button>` +
+        `</div>`
     );
   },
   expulsar() {
@@ -1587,7 +1605,9 @@ Object.assign(act, {
       return;
     }
     modal(
-      `<h3>${esc(R_.n)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha espaços gastos que somem até ${Q.orc} em círculos (nenhum acima do ${Q.max}º).</p>${gas.map(([lv, u]) => `<label class="row" style="gap:10px;margin:6px 0"><b style="min-width:80px">${lv}º círculo</b><input type="number" min="0" max="${u}" value="0" data-recl="${lv}" style="width:80px"><small class="mute">${u} gasto(s)</small></label>`).join('')}<p id="rec-err" style="color:var(--acc);margin:6px 0 0"></p><div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="recuperaOk" data-r="${esc(R_.id)}">Recuperar</button></div>`
+      `<h3>${esc(R_.n)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha espaços gastos que somem até ${Q.orc} em círculos (nenhum acima do ${Q.max}º).</p>${gas.map(([lv, u]) => `<label class="row" style="gap:10px;margin:6px 0"><b style="min-width:80px">${lv}º círculo</b><input type="number" min="0" max="${u}" value="0" data-recl="${lv}" style="width:80px">` + `<small class="mute">${u} gasto(s)</small></label>`).join('')}<p id="rec-err" style="color:var(--acc);margin:6px 0 0">` +
+        `</p><div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+        `<button class="btn pri" data-a="recuperaOk" data-r="${esc(R_.id)}">Recuperar</button></div>`
     );
   },
   inata() {
@@ -2051,23 +2071,30 @@ Object.assign(act, {
       al = SES && MP.alvos && [...MP.alvos].map(id => MP.toks.get(id)).find(Boolean),
       nmA = al ? mpInfo(al).nome : f.nome;
     modal(
-      `<h3>✋ Cura pelas Mãos</h3><p class="mute">Reserva: <b>${left}</b> de ${R_.max}. Toque numa criatura: ${al ? 'o alvo marcado no mapa' : 'você mesmo (marque um alvo no mapa para curar outra pessoa)'}.</p><label>Quanto curar<input id="maos-v" type="number" inputmode="numeric" min="0" max="${left}" value="${Math.min(left, 5)}"></label>${(() => {
-        const pal = (f.classes.find(x => x.c === 'paladino') || {}).n || 0,
-          L = [
-            ['envenenado', 'Envenenado'],
-            ...(f.sis !== '2014' && pal >= 14
-              ? [
-                  ['cego', 'Cego'],
-                  ['enfeiticado', 'Enfeitiçado'],
-                  ['surdo', 'Surdo'],
-                  ['amedrontado', 'Amedrontado'],
-                  ['paralisado', 'Paralisado'],
-                  ['atordoado', 'Atordoado']
-                ]
-              : [])
-          ];
-        return `<p class="mute" style="font-size:13px;margin:10px 0 4px">Tirar condições (5 pontos cada${f.sis !== '2014' && pal >= 14 ? ', Toque Restaurador' : ''}):</p><div class="row" style="gap:6px;flex-wrap:wrap">${L.map(([k, n]) => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-maosc="${k}" style="width:16px;min-height:16px"> ${n}</label>`).join('')}</div>`;
-      })()}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="maosCura" data-v="${al ? esc(al.id) : ''}">Curar ${esc(nmA)}</button></div>`
+      `<h3>✋ Cura pelas Mãos</h3><p class="mute">Reserva: <b>${left}</b> de ${R_.max}. Toque numa criatura: ${al ? 'o alvo marcado no mapa' : 'você mesmo (marque um alvo no mapa para curar outra pessoa)'}.</p>` +
+        `<label>Quanto curar<input id="maos-v" type="number" inputmode="numeric" min="0" max="${left}" value="${Math.min(left, 5)}">` +
+        `</label>${(() => {
+          const pal = (f.classes.find(x => x.c === 'paladino') || {}).n || 0,
+            L = [
+              ['envenenado', 'Envenenado'],
+              ...(f.sis !== '2014' && pal >= 14
+                ? [
+                    ['cego', 'Cego'],
+                    ['enfeiticado', 'Enfeitiçado'],
+                    ['surdo', 'Surdo'],
+                    ['amedrontado', 'Amedrontado'],
+                    ['paralisado', 'Paralisado'],
+                    ['atordoado', 'Atordoado']
+                  ]
+                : [])
+            ];
+          return (
+            `<p class="mute" style="font-size:13px;margin:10px 0 4px">Tirar condições (5 pontos cada${f.sis !== '2014' && pal >= 14 ? ', Toque Restaurador' : ''}):</p>` +
+            `<div class="row" style="gap:6px;flex-wrap:wrap">${L.map(([k, n]) => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-maosc="${k}" style="width:16px;min-height:16px"> ${n}</label>`).join('')}</div>`
+          );
+        })()}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="maosCura" data-v="${al ? esc(al.id) : ''}">Curar ${esc(nmA)}</button>` +
+        `</div>`
     );
   },
   endconc() {
@@ -2102,15 +2129,18 @@ Object.assign(act, {
         `<h3>${esc(d.n)}</h3><div><label for="ma-b">Armadura base</label><select id="ma-b">${armDoModo(F())
           .filter(([q]) => q !== 'nenhuma')
           .map(([q, v]) => `<option value="${q}">${v[0]} (CA ${v[1]})</option>`)
-          .join(
-            ''
-          )}</select></div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="maok" data-k="${k}">Adicionar</button></div>`
+          .join('')}</select>` +
+          `</div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+          `<button class="btn pri" data-a="maok" data-k="${k}">Adicionar</button></div>`
       );
       return;
     }
     if (d && d.arma !== undefined) {
       modal(
-        `<h3>${esc(d.n)}</h3><p class="mute" style="margin:0">${esc(d.r || '')}</p><div><label for="mw-b">Arma base</label><select id="mw-b">${WP.map((x, i) => `<option value="${i}">${x[0]} (${x[1]})</option>`).join('')}</select></div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mwok" data-k="${k}">Adicionar</button></div>`
+        `<h3>${esc(d.n)}</h3><p class="mute" style="margin:0">${esc(d.r || '')}</p><div><label for="mw-b">Arma base</label>` +
+          `<select id="mw-b">${WP.map((x, i) => `<option value="${i}">${x[0]} (${x[1]})</option>`).join('')}</select>` +
+          `</div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+          `<button class="btn pri" data-a="mwok" data-k="${k}">Adicionar</button></div>`
       );
       return;
     }
@@ -2472,12 +2502,17 @@ Object.assign(act, {
   exportar() {
     const j = JSON.stringify(F(), null, 1);
     modal(
-      `<h3>Exportar ficha</h3><p class="mute" style="margin:0">Copie o texto abaixo e guarde onde quiser. Use “Importar” na tela inicial para trazer de volta.</p><textarea id="exp" readonly style="min-height:220px;font-size:13px">${esc(j)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="copiar">Copiar</button></div>`
+      `<h3>Exportar ficha</h3><p class="mute" style="margin:0">Copie o texto abaixo e guarde onde quiser. Use “Importar” na tela inicial para trazer de volta.</p>` +
+        `<textarea id="exp" readonly style="min-height:220px;font-size:13px">${esc(j)}</textarea><div class="row" style="justify-content:flex-end">` +
+        `<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="copiar">Copiar</button>` +
+        `</div>`
     );
   },
   apagar() {
     modal(
-      `<h3>Apagar “${esc(F().nome)}”?</h3><p class="mute" style="margin:0">A ficha some de todos os seus aparelhos. Se quiser guardar uma cópia, exporte antes.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="doapagar">Apagar</button></div>`
+      `<h3>Apagar “${esc(F().nome)}”?</h3><p class="mute" style="margin:0">A ficha some de todos os seus aparelhos. Se quiser guardar uma cópia, exporte antes.</p>` +
+        `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+        `<button class="btn pri" data-a="doapagar">Apagar</button></div>`
     );
   }
 });

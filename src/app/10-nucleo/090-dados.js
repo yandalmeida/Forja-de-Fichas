@@ -324,12 +324,17 @@ function packChips(packs, sis, a) {
       ['Teste (Unearthed Arcana e Plane Shift)', UAP],
       ['Homebrew (não oficial)', L.filter(p => seloDe(p) === 'hb')]
     ];
-  return `<div class="packs"><div class="row" style="gap:8px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(packs, sis, a + 'all')}<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button></div>${G.map(
-    ([n, P], i) => {
+  return (
+    `<div class="packs"><div class="row" style="gap:8px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(packs, sis, a + 'all')}<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button>` +
+    `</div>${G.map(([n, P], i) => {
       const q = P.filter(p => packs.includes(p)).length;
-      return `<details data-pko="${i}${sis}"${PKO[i + sis] ? ' open' : ''}><summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span></summary><div class="row" style="gap:8px">${P.map(p => `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}" aria-pressed="${packs.includes(p)}">${esc(livroN(p))}</button>`).join('')}</div></details>`;
-    }
-  ).join('')}</div>`;
+      return (
+        `<details data-pko="${i}${sis}"${PKO[i + sis] ? ' open' : ''}><summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span>` +
+        `</summary><div class="row" style="gap:8px">${P.map(p => `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}" aria-pressed="${packs.includes(p)}">${esc(livroN(p))}</button>`).join('')}</div>` +
+        `</details>`
+      );
+    }).join('')}</div>`
+  );
 }
 function allBtn(packs, sis, a) {
   const all = optL(sis).every(p => packs.includes(p));
@@ -362,18 +367,21 @@ function show(r) {
         : r.nat === 1
           ? '<div class="tag" style="color:var(--acc)">1 natural</div>'
           : '';
-  el.innerHTML = `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button><div class="l">${esc(r.label)}</div><div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>${
-    r.aplica && MP.dnPend
-      ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MP.dnPend.alvos
-          .map(id => {
-            const t = MP.toks.get(id);
-            return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(mpInfo(t).nome)}</button>` : '';
-          })
-          .join(
-            ''
-          )}${MP.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MP.dnPend.cura && !MP.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MP.dnPend.cura ? ' hidden' : ''}>½</button><button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MP.dnPend.ig}" title="Este dano ignora resistências"${MP.dnPend.cura || !tipoLe(MP.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar resistência</button>${podeNL(MP.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MP.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`
-      : ''
-  }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button></div>` : ''}`;
+  el.innerHTML =
+    `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button><div class="l">${esc(r.label)}</div>` +
+    `<div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>${
+      r.aplica && MP.dnPend
+        ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MP.dnPend.alvos
+            .map(id => {
+              const t = MP.toks.get(id);
+              return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(mpInfo(t).nome)}</button>` : '';
+            })
+            .join(
+              ''
+            )}${MP.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MP.dnPend.cura && !MP.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MP.dnPend.cura ? ' hidden' : ''}>½</button>` +
+          `<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MP.dnPend.ig}" title="Este dano ignora resistências"${MP.dnPend.cura || !tipoLe(MP.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar resistência</button>${podeNL(MP.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MP.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`
+        : ''
+    }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
   pendingDmg = r.after ? { ...r.after, crit: cr } : null;
   {
     const bi = SES && r.nat != null && typeof r.total === 'number' && biMeu();

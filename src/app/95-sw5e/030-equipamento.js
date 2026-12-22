@@ -45,8 +45,12 @@ function swEquipAddHTML(f) {
   const escudos = Object.entries(SW_ESCUDOS)
     .map(([k, e]) => `<option value="S${k}">${esc(e.n)} (+${e.ca} CA)</option>`)
     .join('');
-  return `<div class="expr" style="margin:8px 0 4px"><select id="eq-add" aria-label="Escolher arma, armadura ou escudo">${armas}<option value="wcustom">Arma personalizada…</option>
-    <optgroup label="Armaduras">${armaduras}</optgroup><optgroup label="Escudos">${escudos}</optgroup></select><button class="btn" data-a="eqadd">Adicionar</button></div>`;
+  return (
+    `<div class="expr" style="margin:8px 0 4px"><select id="eq-add" aria-label="Escolher arma, armadura ou escudo">${armas}<option value="wcustom">Arma personalizada…</option>
+    <optgroup label="Armaduras">${armaduras}</optgroup>` +
+    `<optgroup label="Escudos">${escudos}</optgroup></select><button class="btn" data-a="eqadd">Adicionar</button>` +
+    `</div>`
+  );
 }
 /* "s" = arma do SW5e, "S" = escudo do SW5e (as armaduras usam o caminho normal, "a" + chave) */
 function swEqAdd(v) {
@@ -106,10 +110,13 @@ const swCreditos = v => String(Math.round(v)).replace(/(\d)(?=(\d{3})+(?!\d))/g,
 function swWizardEquipHTML(d) {
   const ar = armDoModo(d);
   d.swArmas = d.swArmas || [];
-  return `<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r><option value="nenhuma">Sem armadura (CA 10 + DES)</option>${ar.map(([k, v]) => `<option value="${k}"${d.armadura === k ? ' selected' : ''}>${esc(v[0])} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : ''})</option>`).join('')}</select></div>
+  return (
+    `<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r><option value="nenhuma">Sem armadura (CA 10 + DES)</option>${ar.map(([k, v]) => `<option value="${k}"${d.armadura === k ? ' selected' : ''}>${esc(v[0])} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : ''})</option>`).join('')}</select>` +
+    `</div>
     <div><label for="w-esc">Escudo</label><select id="w-esc" data-w="swEscudo" data-r><option value="">Sem escudo</option>${Object.entries(SW_ESCUDOS)
       .map(([k, e]) => `<option value="${k}"${d.swEscudo === k ? ' selected' : ''}>${esc(e.n)} (+${e.ca})</option>`)
-      .join('')}</select></div></div>
+      .join('')}</select>` +
+    `</div></div>
     <label>Armas (toque para adicionar)</label>${Object.entries(SW_GRUPO_ARMA)
       .map(
         ([g, rot]) =>
@@ -117,13 +124,17 @@ function swWizardEquipHTML(d) {
             .filter(([, a]) => a.grupo === g && a.cat !== 'exótica')
             .map(
               ([k, a]) =>
-                `<button class="chip ${d.swArmas.includes(k) ? 'on' : ''}" data-a="swwarma" data-v="${k}">${esc(a.n)} <span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado}</span></button>`
+                `<button class="chip ${d.swArmas.includes(k) ? 'on' : ''}" data-a="swwarma" data-v="${k}">${esc(a.n)} <span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado}</span>` +
+                `</button>`
             )
             .join('')}</div>`
       )
       .join('')}
-    <div style="margin-top:14px;max-width:260px"><label for="w-cr">Créditos iniciais</label><input id="w-cr" type="number" min="0" inputmode="numeric" data-w="swCreditos" value="${+d.swCreditos || 0}"></div>
-    <p class="mute" style="font-size:14px;margin:6px 0 0">Combine com o mestre quantos créditos o personagem começa; o resto do equipamento sai da loja da ficha.</p>`;
+    <div style="margin-top:14px;max-width:260px">` +
+    `<label for="w-cr">Créditos iniciais</label><input id="w-cr" type="number" min="0" inputmode="numeric" data-w="swCreditos" value="${+d.swCreditos || 0}">` +
+    `</div>
+    <p class="mute" style="font-size:14px;margin:6px 0 0">Combine com o mestre quantos créditos o personagem começa; o resto do equipamento sai da loja da ficha.</p>`
+  );
 }
 function swCriarEquip(f, d) {
   f.armadura = d.armadura && ARM[d.armadura] ? d.armadura : 'nenhuma';

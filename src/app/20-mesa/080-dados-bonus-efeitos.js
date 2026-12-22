@@ -193,7 +193,10 @@ function sanPode(src, go) {
     CB.confGo = go;
     CB.confSrc = src.id;
     modal(
-      `<h3>🛡 Santuário</h3><p><b>${esc(nomeVisto(t))}</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(R_.tx)}, CD ${cd}).</p><p class="mute" style="font-size:13px">Nada foi gasto. Escolha outro alvo ou perca o ataque.</p><div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button><button class="btn" data-a="fechamodal">Perder o ataque</button></div>`
+      `<h3>🛡 Santuário</h3><p><b>${esc(nomeVisto(t))}</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(R_.tx)}, CD ${cd}).</p>` +
+        `<p class="mute" style="font-size:13px">Nada foi gasto. Escolha outro alvo ou perca o ataque.</p><div style="display:grid;gap:8px">` +
+        `<button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button><button class="btn" data-a="fechamodal">Perder o ataque</button>` +
+        `</div>`
     );
     return false;
   }
@@ -224,14 +227,20 @@ function atkConf(alc, src, go, o = {}) {
       .slice(0, 12);
     if (!L.length) return true;
     modal(
-      `<h3>🎯 Em quem?</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Nenhum alvo marcado. Escolha um${o.varios ? ', ou cancele e marque vários com 🎯 nos tokens' : ''}.</p><div class="cfgl" style="max-height:50vh;overflow:auto">${L.map(x => `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${mtTxt(x.m)}</i>${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-a="confok">Rolar sem alvo</button><button class="btn" data-a="fechamodal">Cancelar</button></div>`
+      `<h3>🎯 Em quem?</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Nenhum alvo marcado. Escolha um${o.varios ? ', ou cancele e marque vários com 🎯 nos tokens' : ''}.</p>` +
+        `<div class="cfgl" style="max-height:50vh;overflow:auto">${L.map(x => `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${mtTxt(x.m)}</i>${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`).join('')}</div>` +
+        `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-a="confok">Rolar sem alvo</button>` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
     );
     return false;
   }
   const R_ = alv.map(t => [t, atkAviso(src, t, alc)]).filter(x => x[1]);
   if (!R_.length) return true;
   modal(
-    `<h3>⚠ Confira o alvo</h3>${R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('')}<p class="mute" style="font-size:13px">Nada foi gasto ainda.</p><div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button><button class="btn" data-a="confok">Seguir mesmo assim</button><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+    `<h3>⚠ Confira o alvo</h3>${R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('')}<p class="mute" style="font-size:13px">Nada foi gasto ainda.</p>` +
+      `<div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button>` +
+      `<button class="btn" data-a="confok">Seguir mesmo assim</button><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+      `</div>`
   );
   return false;
 }
@@ -251,16 +260,25 @@ function pendHTML() {
   const p = CB.pend,
     d = MP.dnPend && !MP.dnPend.ok ? MP.dnPend : null;
   if (d)
-    return `<div class="itpw" style="margin-top:8px"><span><b>💥 ${d.cura ? 'Cura' : 'Dano'} a aplicar: ${esc(d.v)}</b> <small>${esc(
-      d.alvos
-        .filter(id => !(d.foi || []).includes(id))
-        .map(id => nomeVisto(MP.toks.get(id)))
-        .join(', ')
-    )}</small></span><button class="btn sm pri" data-a="aplicadano" data-v="todos">Aplicar</button><button class="x" data-a="pendfora" aria-label="Descartar">×</button></div>`;
+    return (
+      `<div class="itpw" style="margin-top:8px"><span><b>💥 ${d.cura ? 'Cura' : 'Dano'} a aplicar: ${esc(d.v)}</b> <small>${esc(
+        d.alvos
+          .filter(id => !(d.foi || []).includes(id))
+          .map(id => nomeVisto(MP.toks.get(id)))
+          .join(', ')
+      )}</small>` +
+      `</span><button class="btn sm pri" data-a="aplicadano" data-v="todos">Aplicar</button><button class="x" data-a="pendfora" aria-label="Descartar">×</button>` +
+      `</div>`
+    );
   if (p && p.espera && ACW.has(p.espera))
-    return `<div class="itpw" style="margin-top:8px"><span><b>⏳ Esperando a reação</b> <small>${esc((p.alvos || []).map(id => nomeVisto(MP.toks.get(id))).join(', '))}</small></span><button class="btn sm" data-a="acsegue">Seguir sem esperar</button></div>`;
+    return (
+      `<div class="itpw" style="margin-top:8px"><span><b>⏳ Esperando a reação</b> <small>${esc((p.alvos || []).map(id => nomeVisto(MP.toks.get(id))).join(', '))}</small>` +
+      `</span><button class="btn sm" data-a="acsegue">Seguir sem esperar</button></div>`
+    );
   return p
-    ? `<div class="itpw" style="margin-top:8px"><span><b>🎲 Falta o dano</b> <small>${esc(p.label.replace(/^Dano · /, ''))} em ${esc((p.alvos || []).map(id => nomeVisto(MP.toks.get(id))).join(', '))}</small></span><button class="btn sm pri" data-a="pendrola">Rolar dano</button><button class="x" data-a="pendfora" aria-label="Descartar">×</button></div>`
+    ? `<div class="itpw" style="margin-top:8px"><span><b>🎲 Falta o dano</b> <small>${esc(p.label.replace(/^Dano · /, ''))} em ${esc((p.alvos || []).map(id => nomeVisto(MP.toks.get(id))).join(', '))}</small>` +
+        `</span><button class="btn sm pri" data-a="pendrola">Rolar dano</button><button class="x" data-a="pendfora" aria-label="Descartar">×</button>` +
+        `</div>`
     : '';
 }
 /* magias cujo dado é dano extra nos seus acertos: não causam dano ao conjurar */
@@ -310,7 +328,14 @@ const pcMorto = t => {
 function aqrModal(t) {
   const q = (t.dados || {}).aqr || { b: 4, d: '1d6+2', tp: 'cortante', al: 'cac' };
   modal(
-    `<h3>⚔ Ataque de ${esc(mpInfo(t).nome)}</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Fica guardado neste token.</p><div class="mini"><div><label for="aq-b">Bônus</label><input id="aq-b" type="number" inputmode="numeric" value="${esc(q.b)}"></div><div><label for="aq-d">Dano</label><input id="aq-d" value="${esc(q.d)}" placeholder="Ex.: 1d8+3"></div><div><label for="aq-t">Tipo</label><select id="aq-t">${DTIPOS.map(x => `<option${x === q.tp ? ' selected' : ''}>${x}</option>`).join('')}</select></div><div><label for="aq-a">Alcance</label><select id="aq-a"><option value="cac"${q.al === 'cac' ? ' selected' : ''}>Corpo a corpo (1,5 m)</option><option value="cac3"${q.al === 'cac3' ? ' selected' : ''}>Corpo a corpo (3 m)</option><option value="dist"${q.al === 'dist' ? ' selected' : ''}>À distância</option></select></div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="aqrola" data-v="${esc(t.id)}">Atacar</button></div>`
+    `<h3>⚔ Ataque de ${esc(mpInfo(t).nome)}</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Fica guardado neste token.</p>` +
+      `<div class="mini"><div><label for="aq-b">Bônus</label><input id="aq-b" type="number" inputmode="numeric" value="${esc(q.b)}">` +
+      `</div><div><label for="aq-d">Dano</label><input id="aq-d" value="${esc(q.d)}" placeholder="Ex.: 1d8+3">` +
+      `</div><div><label for="aq-t">Tipo</label><select id="aq-t">${DTIPOS.map(x => `<option${x === q.tp ? ' selected' : ''}>${x}</option>`).join('')}</select>` +
+      `</div><div><label for="aq-a">Alcance</label><select id="aq-a"><option value="cac"${q.al === 'cac' ? ' selected' : ''}>Corpo a corpo (1,5 m)</option>` +
+      `<option value="cac3"${q.al === 'cac3' ? ' selected' : ''}>Corpo a corpo (3 m)</option><option value="dist"${q.al === 'dist' ? ' selected' : ''}>À distância</option>` +
+      `</select></div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `<button class="btn pri" data-a="aqrola" data-v="${esc(t.id)}">Atacar</button></div>`
   );
 }
 /* ---- teste contra a morte ---- */
@@ -334,7 +359,8 @@ function mortePrompt() {
     V = moVan(f, t ? vanTeste(t, 'sv', '') : { v: [], d: [], dd: [] }),
     x = vanTxt(V);
   modal(
-    `<h3>💀 Teste contra a morte</h3><p><b>${esc(f.nome || 'Você')}</b> está com 0 PV. Sucessos: <b>${m.s}/3</b> · Falhas: <b>${m.f}/3</b></p>${x ? `<p style="font-size:13px">${x}</p>` : ''}<button class="btn pri" data-a="morterola" style="width:100%">🎲 Rolar</button>`
+    `<h3>💀 Teste contra a morte</h3><p><b>${esc(f.nome || 'Você')}</b> está com 0 PV. Sucessos: <b>${m.s}/3</b> · Falhas: <b>${m.f}/3</b>` +
+      `</p>${x ? `<p style="font-size:13px">${x}</p>` : ''}<button class="btn pri" data-a="morterola" style="width:100%">🎲 Rolar</button>`
   );
 }
 function morteRola() {
@@ -770,7 +796,9 @@ function zonaTxt(z) {
 function zonaModalHTML(o) {
   const z = o.dados.z || {},
     x = (z.tr || [])[0] || { w: ['ent', 'ini'] };
-  return `<h3>🌀 Efeito da área</h3><div><label for="zn-n">Nome</label><input id="zn-n" maxlength="60" value="${esc(z.n || o.dados.n || '')}" placeholder="Ex.: Lava, gás venenoso"></div>
+  return (
+    `<h3>🌀 Efeito da área</h3><div><label for="zn-n">Nome</label><input id="zn-n" maxlength="60" value="${esc(z.n || o.dados.n || '')}" placeholder="Ex.: Lava, gás venenoso">` +
+    `</div>
  <label style="margin-top:8px">Quando age</label><div class="chips" id="zn-w">${[
    ['ent', 'Ao entrar'],
    ['ini', 'Começo do turno'],
@@ -781,18 +809,28 @@ function zonaModalHTML(o) {
      ([k, n]) => `<button type="button" class="chip${x.w.includes(k) ? ' on' : ''}" data-a="efxc" data-v="${k}" aria-pressed="${x.w.includes(k)}">${n}</button>`
    )
    .join('')}</div>
- <div class="mini" style="margin-top:8px"><div><label for="zn-s">Salvaguarda</label><select id="zn-s"><option value="">Nenhuma (automático)</option>${A.map(a => `<option value="${a}"${x.sv === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select></div><div><label for="zn-c">CD</label><input id="zn-c" type="number" min="1" max="40" inputmode="numeric" value="${esc(x.cd || 13)}"></div><div><label for="zn-r">Dura (rodadas)</label><input id="zn-r" type="number" min="1" max="600" inputmode="numeric" value="${esc(z.rest ?? '')}" placeholder="sem prazo"></div></div>
- <div class="mini" style="margin-top:8px"><div><label for="zn-d">Dano</label><input id="zn-d" value="${esc((x.dano || {}).expr || '')}" placeholder="Ex.: 2d6"></div><div><label for="zn-t">Tipo</label><select id="zn-t"><option value="">—</option>${DTIPOS.map(t => `<option${(x.dano || {}).tipo === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div></div>
- <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" id="zn-m"${!x.dano || x.dano.metade ? ' checked' : ''} style="width:20px;min-height:20px"> Metade do dano se passar</label><label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0"><input type="checkbox" id="zn-f"${z.dif ? ' checked' : ''} style="width:20px;min-height:20px"> Terreno difícil</label>
- <label style="margin-top:8px">Condições (enquanto estiver na área)</label><div class="chips" id="zn-k">${MP_COND.filter(
-   c => !['morto', 'concentrando'].includes(c[0])
- )
-   .map(
-     c =>
-       `<button type="button" class="chip${(x.cond || []).includes(c[0]) ? ' on' : ''}" data-a="efxc" data-v="${c[0]}">${c[1]} ${c[2].split(' (')[0]}</button>`
-   )
-   .join('')}</div><p class="mute" id="zn-st" style="font-size:13px;margin:8px 0 0">Age só durante o combate, uma vez por turno em cada criatura.</p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">${o.dados.z ? `<button class="btn ghost" data-a="zonarm" data-v="${esc(o.id)}" style="color:var(--acc)">Tirar o efeito</button>` : '<span></span>'}<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="zonaok" data-v="${esc(o.id)}">Salvar</button></span></div>`;
+ <div class="mini" style="margin-top:8px">` +
+    `<div><label for="zn-s">Salvaguarda</label><select id="zn-s"><option value="">Nenhuma (automático)</option>${A.map(a => `<option value="${a}"${x.sv === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
+    `</div><div><label for="zn-c">CD</label><input id="zn-c" type="number" min="1" max="40" inputmode="numeric" value="${esc(x.cd || 13)}">` +
+    `</div><div><label for="zn-r">Dura (rodadas)</label><input id="zn-r" type="number" min="1" max="600" inputmode="numeric" value="${esc(z.rest ?? '')}" placeholder="sem prazo">` +
+    `</div></div>
+ <div class="mini" style="margin-top:8px"><div><label for="zn-d">Dano</label><input id="zn-d" value="${esc((x.dano || {}).expr || '')}" placeholder="Ex.: 2d6">` +
+    `</div><div><label for="zn-t">Tipo</label><select id="zn-t"><option value="">—</option>${DTIPOS.map(t => `<option${(x.dano || {}).tipo === t ? ' selected' : ''}>${t}</option>`).join('')}</select>` +
+    `</div></div>
+ <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" id="zn-m"${!x.dano || x.dano.metade ? ' checked' : ''} style="width:20px;min-height:20px"> Metade do dano se passar</label>` +
+    `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0"><input type="checkbox" id="zn-f"${z.dif ? ' checked' : ''} style="width:20px;min-height:20px"> Terreno difícil</label>
+ <label style="margin-top:8px">Condições (enquanto estiver na área)</label>` +
+    `<div class="chips" id="zn-k">${MP_COND.filter(c => !['morto', 'concentrando'].includes(c[0]))
+      .map(
+        c =>
+          `<button type="button" class="chip${(x.cond || []).includes(c[0]) ? ' on' : ''}" data-a="efxc" data-v="${c[0]}">${c[1]} ${c[2].split(' (')[0]}</button>`
+      )
+      .join('')}</div>` +
+    `<p class="mute" id="zn-st" style="font-size:13px;margin:8px 0 0">Age só durante o combate, uma vez por turno em cada criatura.</p>
+ <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">${o.dados.z ? `<button class="btn ghost" data-a="zonarm" data-v="${esc(o.id)}" style="color:var(--acc)">Tirar o efeito</button>` : '<span></span>'}<span class="row" style="gap:8px">` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="zonaok" data-v="${esc(o.id)}">Salvar</button>` +
+    `</span></div>`
+  );
 }
 
 /* ---- reações de defesa: oferecidas antes de o dano entrar ----
@@ -1086,7 +1124,9 @@ function reacMostra() {
       navigator.vibrate(60);
     } catch (e) {}
   reaCx(
-    `<div id="rcm" data-id="${esc(it.id)}"><h3>⚡ Usar a reação?</h3><p style="margin:0 0 4px"><b>${esc(mpInfo(t).nome)}</b> vai sofrer <b>${it.v}</b>${it.tipo ? ' de dano ' + esc(tipoTx(it.tipo)) : ' de dano'}${it.de ? ' · ' + esc(it.de) : ''}${it.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.</p>${it.q ? `<p class="mute" style="margin:0 0 10px;font-size:13px">Ataque: ${it.q.t}${it.q.n === 20 ? ' (20 natural)' : ''}</p>` : ''}${reaBts(O, fR, k => `data-a="reacusa" data-v="${k}"`)}<button class="btn ghost reanao" data-a="reacusa" data-v="-1">Não usar, sofrer o dano</button><p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em 1 minuto, o dano entra normalmente.</p></div>`
+    `<div id="rcm" data-id="${esc(it.id)}"><h3>⚡ Usar a reação?</h3><p style="margin:0 0 4px"><b>${esc(mpInfo(t).nome)}</b> vai sofrer <b>${it.v}</b>${it.tipo ? ' de dano ' + esc(tipoTx(it.tipo)) : ' de dano'}${it.de ? ' · ' + esc(it.de) : ''}${it.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.</p>${it.q ? `<p class="mute" style="margin:0 0 10px;font-size:13px">Ataque: ${it.q.t}${it.q.n === 20 ? ' (20 natural)' : ''}</p>` : ''}${reaBts(O, fR, k => `data-a="reacusa" data-v="${k}"`)}<button class="btn ghost reanao" data-a="reacusa" data-v="-1">Não usar, sofrer o dano</button>` +
+      `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em 1 minuto, o dano entra normalmente.</p>` +
+      `</div>`
   );
 }
 /* gasta a reação, o espaço e o uso, e deixa o efeito da magia */

@@ -345,14 +345,19 @@ function invMon(k, forma, lv, st) {
 }
 function invFormaHTML(k, lv, nome) {
   const D = INV_MAG[k];
-  return `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${lv}º círculo). Ele aparece ao seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p><div class="grid" style="display:grid;gap:8px">${Object.keys(
-    D.formas
-  )
-    .map(fm => {
-      const m = invMon(k, fm, lv, { atk: 0 });
-      return `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="invforma" data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${lv}" data-n="${esc(nome)}"><b>${esc(fm)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">${esc(m.ac.map(a => a.n + ' ' + a.dano + ' ' + a.td.toLowerCase()).join(' · '))}</small></button>`;
-    })
-    .join('')}</div>`;
+  return (
+    `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${lv}º círculo). Ele aparece ao seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p>` +
+    `<div class="grid" style="display:grid;gap:8px">${Object.keys(D.formas)
+      .map(fm => {
+        const m = invMon(k, fm, lv, { atk: 0 });
+        return (
+          `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="invforma" data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${lv}" data-n="${esc(nome)}">` +
+          `<b>${esc(fm)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">${esc(m.ac.map(a => a.n + ' ' + a.dano + ' ' + a.td.toLowerCase()).join(' · '))}</small>` +
+          `</button>`
+        );
+      })
+      .join('')}</div>`
+  );
 }
 async function invCria(f, lv, k, forma, nome) {
   const eu = aoeMeuTok(),

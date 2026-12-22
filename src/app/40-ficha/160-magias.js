@@ -563,28 +563,37 @@ function lamEscolhe(f, c, X, lab, ab, aviso, nome) {
     return;
   }
   modal(
-    `<h3>${esc(lab)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Escolha a arma do ataque.</p><div class="grid" style="gap:8px">${W.map(
-      ({ w, i }) => {
+    `<h3>${esc(lab)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Escolha a arma do ataque.</p>` +
+      `<div class="grid" style="gap:8px">${W.map(({ w, i }) => {
         const k = atkOf(f, w, c);
-        return `<button class="btn" data-a="lamatk" data-v="${i}" style="justify-content:space-between;width:100%"><b>${esc(w.nome)}</b><span class="mute">${sg(k.hit + (X.ab ? c.m[ab] - c.m[k.a] : 0))} · ${esc(k.dmg)}</span></button>`;
-      }
-    ).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+        return (
+          `<button class="btn" data-a="lamatk" data-v="${i}" style="justify-content:space-between;width:100%"><b>${esc(w.nome)}</b>` +
+          `<span class="mute">${sg(k.hit + (X.ab ? c.m[ab] - c.m[k.a] : 0))} · ${esc(k.dmg)}</span></button>`
+        );
+      }).join('')}</div>` +
+      `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+      `</div>`
   );
 }
 let catm = null;
 function catMag(o) {
   const dc0 = ehSw(F()) ? swClasseConjuradora(F()) : defCls(F(), calc(F()));
   catm = { q: '', cl: o.l || (o.livre && o.tag ? '' : dc0 === 'cacador' ? 'bruxo' : dc0) || '', nv: '', ab: o.ab || '', tag: o.tag || '', livre: !!o.livre };
-  modal(`<h3>${ehSw(F()) ? 'Catálogo de poderes' : 'Catálogo de magias'}${catm.tag ? ` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(catm.tag)}</span>` : ''}</h3>
- <label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px"><input type="checkbox" data-a="cmlivre" ${catm.livre ? 'checked' : ''} style="width:20px;min-height:20px"> Adicionar como grátis (sempre preparada, não conta no limite)</label>
+  modal(
+    `<h3>${ehSw(F()) ? 'Catálogo de poderes' : 'Catálogo de magias'}${catm.tag ? ` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(catm.tag)}</span>` : ''}</h3>
+ <label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px">` +
+      `<input type="checkbox" data-a="cmlivre" ${catm.livre ? 'checked' : ''} style="width:20px;min-height:20px"> Adicionar como grátis (sempre preparada, não conta no limite)</label>
  <input id="cmq" placeholder="Buscar pelo nome (português ou inglês)" aria-label="Buscar magia">
- <div class="mini"><select id="cmc" aria-label="Lista de classe"><option value="">Todas as classes</option>${Object.entries(CL)
-   .filter(([, v]) => (v.cast || v.listaMag) && spOk(F(), v))
-   .map(([k, v]) => `<option value="${k}"${catm.cl === k ? ' selected' : ''}>${esc(v.n)}</option>`)
-   .join(
-     ''
-   )}</select><select id="cmn" aria-label="Círculo"><option value="">Todos os círculos</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}">${n ? n + 'º círculo' : ehSw(F()) ? 'À vontade' : 'Truques'}</option>`).join('')}</select></div>
- <div id="cmres" class="grid" style="gap:8px"></div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`);
+ <div class="mini">` +
+      `<select id="cmc" aria-label="Lista de classe"><option value="">Todas as classes</option>${Object.entries(CL)
+        .filter(([, v]) => (v.cast || v.listaMag) && spOk(F(), v))
+        .map(([k, v]) => `<option value="${k}"${catm.cl === k ? ' selected' : ''}>${esc(v.n)}</option>`)
+        .join('')}</select>` +
+      `<select id="cmn" aria-label="Círculo"><option value="">Todos os círculos</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}">${n ? n + 'º círculo' : ehSw(F()) ? 'À vontade' : 'Truques'}</option>`).join('')}</select>` +
+      `</div>
+ <div id="cmres" class="grid" style="gap:8px"></div><div class="row" style="justify-content:flex-end">` +
+      `<button class="btn" data-a="fechamodal">Fechar</button></div>`
+  );
   renderCat();
 }
 function renderCat() {
@@ -602,7 +611,9 @@ function renderCat() {
               g
                 .map(
                   s =>
-                    `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><div><b>${esc(s.n)}</b>${MAG_EN[s.n] ? ` <i class="mute" style="font-size:13px">${esc(MAG_EN[s.n])}</i>` : ''} <span class="mute" style="font-size:13px">${seloDe(s.pk) !== 'of' ? seloHTML(s.pk) + ' ' : ''}${s.pk && PACKS[s.pk] && !ehSw(f) ? esc(livroN(s.pk)) + ' · ' : ''}${s.nv ? s.nv + 'º' : ehSw(f) ? 'À vontade' : 'Truque'} · ${esc(s.esc)} · ${esc(s.t)} · ${esc(s.a)}${s.conc ? ' · C' : ''}${s.rit ? ' · R' : ''}</span><div class="mute" style="font-size:14px">${esc(s.res)}</div>${magTxt(f, s.n) ? `<button class="lnk" data-a="cmdesc" data-v="${esc(s.n)}" aria-expanded="false">Descrição completa ▾</button><div hidden></div>` : ''}</div>${tem.has(s.n.toLowerCase()) ? '<span class="mute" style="font-weight:700">✓</span>' : `<button class="btn sm pri" data-a="cmadd" data-v="${esc(s.n)}" aria-label="Adicionar ${esc(s.n)}">+</button>`}</div>`
+                    `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` +
+                    `<div><b>${esc(s.n)}</b>${MAG_EN[s.n] ? ` <i class="mute" style="font-size:13px">${esc(MAG_EN[s.n])}</i>` : ''} <span class="mute" style="font-size:13px">${seloDe(s.pk) !== 'of' ? seloHTML(s.pk) + ' ' : ''}${s.pk && PACKS[s.pk] && !ehSw(f) ? esc(livroN(s.pk)) + ' · ' : ''}${s.nv ? s.nv + 'º' : ehSw(f) ? 'À vontade' : 'Truque'} · ${esc(s.esc)} · ${esc(s.t)} · ${esc(s.a)}${s.conc ? ' · C' : ''}${s.rit ? ' · R' : ''}</span>` +
+                    `<div class="mute" style="font-size:14px">${esc(s.res)}</div>${magTxt(f, s.n) ? `<button class="lnk" data-a="cmdesc" data-v="${esc(s.n)}" aria-expanded="false">Descrição completa ▾</button><div hidden></div>` : ''}</div>${tem.has(s.n.toLowerCase()) ? '<span class="mute" style="font-weight:700">✓</span>' : `<button class="btn sm pri" data-a="cmadd" data-v="${esc(s.n)}" aria-label="Adicionar ${esc(s.n)}">+</button>`}</div>`
                 )
                 .join('')
           : '';
@@ -690,7 +701,8 @@ const magTxt = (f, n) => {
 const magTxtHTML = (f, n) => {
   const x = magTxt(f, n);
   return x
-    ? `${x.c ? `<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>` : ''}<div class="mdmag">${x.h}</div><p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`
+    ? `${x.c ? `<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>` : ''}<div class="mdmag">${x.h}</div>` +
+        `<p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`
     : '';
 };
 function spTexto(f, d) {
@@ -709,14 +721,25 @@ function efEdHTML(ef) {
           `<button type="button" class="chip${arr.includes(key) ? ' on' : ''}" data-a="eftog" data-k="${k}" data-v="${key}" aria-pressed="${arr.includes(key)}">${ic} ${n.replace(' (desacordado)', '')}</button>`
       )
       .join('');
-  return `<details class="efed"${C.length || E.length || ef.vinv || ef.plano ? ' open' : ''}><summary><b>Outros efeitos</b> <span class="mute" style="font-size:13px">(condições, ver invisível, plano…)</span></summary>
+  return (
+    `<details class="efed"${C.length || E.length || ef.vinv || ef.plano ? ' open' : ''}><summary><b>Outros efeitos</b> <span class="mute" style="font-size:13px">(condições, ver invisível, plano…)</span>` +
+    `</summary>
  <label style="margin-top:8px">Condições nos alvos</label><div class="chips">${ch('cond', C)}</div>
- <div><label for="ef-q">Quando os alvos recebem</label><select id="ef-q" data-ef="quando"><option value="falha"${(ef.quando || 'falha') === 'falha' ? ' selected' : ''}>Se falharem na salvaguarda</option><option value="acerto"${ef.quando === 'acerto' ? ' selected' : ''}>Se o ataque acertar</option><option value="sempre"${ef.quando === 'sempre' ? ' selected' : ''}>Sempre (todos os alvos marcados)</option></select></div>
+ <div>` +
+    `<label for="ef-q">Quando os alvos recebem</label><select id="ef-q" data-ef="quando"><option value="falha"${(ef.quando || 'falha') === 'falha' ? ' selected' : ''}>Se falharem na salvaguarda</option>` +
+    `<option value="acerto"${ef.quando === 'acerto' ? ' selected' : ''}>Se o ataque acertar</option><option value="sempre"${ef.quando === 'sempre' ? ' selected' : ''}>Sempre (todos os alvos marcados)</option>` +
+    `</select></div>
  <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" data-a="efrep"${ef.rep ? ' checked' : ''} style="width:20px;min-height:20px"> Repete a salvaguarda no fim de cada turno</label>
- <label style="margin-top:8px">Condições em você (quem conjura)</label><div class="chips">${ch('condEu', E)}</div>
- <div class="mini"><div><label for="ef-vi">Você passa a ver invisível</label><select id="ef-vi" data-ef="vinv"><option value="">Não</option><option value="0"${ef.vinv === '0' ? ' selected' : ''}>Sim, sem limite</option>${[3, 9, 18, 36].map(r => `<option value="${r}"${ef.vinv === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('')}</select></div>
- <div><label for="ef-pl">Você vai para o plano</label><select id="ef-pl" data-ef="plano"><option value="">Não muda</option>${PLANOS.map(([k, n, ic]) => `<option value="${k}"${ef.plano === k ? ' selected' : ''}>${ic} ${n}</option>`).join('')}</select></div></div>
- <p class="mute" style="font-size:12px;margin:6px 0 0">Na mesa, isso é aplicado sozinho quando você conjura: condições vão para os tokens (os do mestre ele aplica pelo app dele) e o resto vai para o seu token. No combate automático, as condições dos alvos acabam sozinhas pela duração da magia (em rodadas, minutos ou horas) e quando você perde a concentração.</p></details>`;
+ <label style="margin-top:8px">Condições em você (quem conjura)</label>` +
+    `<div class="chips">${ch('condEu', E)}</div>
+ <div class="mini"><div><label for="ef-vi">Você passa a ver invisível</label>` +
+    `<select id="ef-vi" data-ef="vinv"><option value="">Não</option><option value="0"${ef.vinv === '0' ? ' selected' : ''}>Sim, sem limite</option>${[3, 9, 18, 36].map(r => `<option value="${r}"${ef.vinv === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('')}</select>` +
+    `</div>
+ <div><label for="ef-pl">Você vai para o plano</label><select id="ef-pl" data-ef="plano"><option value="">Não muda</option>${PLANOS.map(([k, n, ic]) => `<option value="${k}"${ef.plano === k ? ' selected' : ''}>${ic} ${n}</option>`).join('')}</select>` +
+    `</div></div>
+ <p class="mute" style="font-size:12px;margin:6px 0 0">Na mesa, isso é aplicado sozinho quando você conjura: condições vão para os tokens (os do mestre ele aplica pelo app dele) e o resto vai para o seu token. No combate automático, as condições dos alvos acabam sozinhas pela duração da magia (em rodadas, minutos ou horas) e quando você perde a concentração.</p>` +
+    `</details>`
+  );
 }
 function efTxt(ef) {
   if (!ef) return '';
@@ -876,50 +899,75 @@ function magCustomHTML(i) {
     d = (sp && sp.def) || {};
   const ed = !!sp;
   EFT = clone(d.ef || {});
-  return `<h3>${ed ? 'Editar magia personalizada' : 'Magia personalizada'}</h3>
- <div class="mini"><div style="grid-column:span 2"><label for="mc-n">Nome</label><input id="mc-n" maxlength="60" value="${esc(sp ? sp.nome : '')}" placeholder="Ex.: Lâmina Wuju"></div><div><label for="mc-l">Círculo</label><select id="mc-l">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${sp && +sp.nv === n ? ' selected' : ''}>${n ? n + 'º' : 'Truque'}</option>`).join('')}</select></div></div>
- <div class="mini"><div><label for="mc-t">Tempo</label><input id="mc-t" value="${esc(d.t || '')}" placeholder="Ação"></div><div><label for="mc-du">Duração</label><input id="mc-du" value="${esc(d.dur || '')}" placeholder="Instantânea"></div></div>
+  return (
+    `<h3>${ed ? 'Editar magia personalizada' : 'Magia personalizada'}</h3>
+ <div class="mini"><div style="grid-column:span 2">` +
+    `<label for="mc-n">Nome</label><input id="mc-n" maxlength="60" value="${esc(sp ? sp.nome : '')}" placeholder="Ex.: Lâmina Wuju">` +
+    `</div><div><label for="mc-l">Círculo</label><select id="mc-l">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${sp && +sp.nv === n ? ' selected' : ''}>${n ? n + 'º' : 'Truque'}</option>`).join('')}</select>` +
+    `</div></div>
+ <div class="mini"><div><label for="mc-t">Tempo</label><input id="mc-t" value="${esc(d.t || '')}" placeholder="Ação">` +
+    `</div><div><label for="mc-du">Duração</label><input id="mc-du" value="${esc(d.dur || '')}" placeholder="Instantânea">` +
+    `</div></div>
  ${(() => {
    const g = mcAlcGuess(d),
      it = (f.itens || []).filter(x => +x.max > 0);
-   return `<div class="mini"><div><label for="mc-at">Alcance</label><select id="mc-at" data-mcal>${[
-     ['pessoal', 'Pessoal'],
-     ['toque', 'Toque'],
-     ['dist', 'Distância'],
-     ['vista', 'Visão'],
-     ['ilim', 'Ilimitado']
-   ]
-     .map(([k, n]) => `<option value="${k}"${g.t === k ? ' selected' : ''}>${n}</option>`)
-     .join(
-       ''
-     )}</select></div><div id="mc-amw"${g.t === 'dist' ? '' : ' hidden'}><label for="mc-am">Metros</label><input id="mc-am" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.m || '')}" placeholder="18"></div></div>
- <div class="mini"><div><label for="mc-af">Área</label><select id="mc-af" data-mcal>${MC_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div id="mc-asw"${g.f ? '' : ' hidden'}><label for="mc-as" id="mc-asl">${MC_ALAB[g.f] || 'Tamanho (m)'}</label><input id="mc-as" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.as || '')}" placeholder="6"></div><div id="mc-aww"${g.f === 'linha' || g.f === 'muralha' ? '' : ' hidden'}><label for="mc-aw">Largura (m)</label><input id="mc-aw" type="number" inputmode="decimal" step="0.3" min="0" value="${esc(g.aw || '')}" placeholder="${g.f === 'muralha' ? '0,3' : '1,5'}"></div></div>
+   return (
+     `<div class="mini"><div><label for="mc-at">Alcance</label><select id="mc-at" data-mcal>${[
+       ['pessoal', 'Pessoal'],
+       ['toque', 'Toque'],
+       ['dist', 'Distância'],
+       ['vista', 'Visão'],
+       ['ilim', 'Ilimitado']
+     ]
+       .map(([k, n]) => `<option value="${k}"${g.t === k ? ' selected' : ''}>${n}</option>`)
+       .join('')}</select>` +
+     `</div><div id="mc-amw"${g.t === 'dist' ? '' : ' hidden'}><label for="mc-am">Metros</label><input id="mc-am" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.m || '')}" placeholder="18">` +
+     `</div></div>
+ <div class="mini"><div><label for="mc-af">Área</label><select id="mc-af" data-mcal>${MC_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('')}</select>` +
+     `</div><div id="mc-asw"${g.f ? '' : ' hidden'}><label for="mc-as" id="mc-asl">${MC_ALAB[g.f] || 'Tamanho (m)'}</label>` +
+     `<input id="mc-as" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.as || '')}" placeholder="6">` +
+     `</div><div id="mc-aww"${g.f === 'linha' || g.f === 'muralha' ? '' : ' hidden'}><label for="mc-aw">Largura (m)</label>` +
+     `<input id="mc-aw" type="number" inputmode="decimal" step="0.3" min="0" value="${esc(g.aw || '')}" placeholder="${g.f === 'muralha' ? '0,3' : '1,5'}">` +
+     `</div></div>
  <p class="mute" style="font-size:12px;margin:2px 0 6px">Com a área preenchida, a magia já abre a mira no mapa ao conjurar.</p>
- <div class="mini"><div><label for="mc-cd">CD fixa <span class="mute" style="font-weight:500">(opcional)</span></label><input id="mc-cd" type="number" inputmode="numeric" min="1" max="40" value="${esc(d.cd || '')}" placeholder="usa a sua CD"></div><div><label for="mc-cg">Gasta carga de</label><select id="mc-cg"><option value="">— nenhum item —</option>${it.map(x => `<option${d.carga === x.n ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}${d.carga && !it.some(x => x.n === d.carga) ? `<option selected>${esc(d.carga)}</option>` : ''}</select></div></div>
- ${it.length ? '' : '<p class="mute" style="font-size:12px;margin:0 0 6px">Para gastar cargas, o item precisa ter “Cargas máximas” no Inventário.</p>'}`;
+ <div class="mini">` +
+     `<div><label for="mc-cd">CD fixa <span class="mute" style="font-weight:500">(opcional)</span></label><input id="mc-cd" type="number" inputmode="numeric" min="1" max="40" value="${esc(d.cd || '')}" placeholder="usa a sua CD">` +
+     `</div><div><label for="mc-cg">Gasta carga de</label><select id="mc-cg"><option value="">— nenhum item —</option>${it.map(x => `<option${d.carga === x.n ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}${d.carga && !it.some(x => x.n === d.carga) ? `<option selected>${esc(d.carga)}</option>` : ''}</select>` +
+     `</div></div>
+ ${it.length ? '' : '<p class="mute" style="font-size:12px;margin:0 0 6px">Para gastar cargas, o item precisa ter “Cargas máximas” no Inventário.</p>'}`
+   );
  })()}
- <label class="row" style="gap:8px;cursor:pointer;margin:6px 0"><input type="checkbox" id="mc-c"${d.conc ? ' checked' : ''} style="width:20px;min-height:20px"> Concentração</label>
- <div class="mini"><div><label for="mc-k">Efeito principal</label><select id="mc-k">${[
-   ['', 'Nenhum (só utilidade)'],
-   ['ATQ', 'Ataque mágico'],
-   ['FOR', 'Salvaguarda de FOR'],
-   ['DES', 'Salvaguarda de DES'],
-   ['CON', 'Salvaguarda de CON'],
-   ['INT', 'Salvaguarda de INT'],
-   ['SAB', 'Salvaguarda de SAB'],
-   ['CAR', 'Salvaguarda de CAR'],
-   ['AUTO', 'Dano automático'],
-   ['CURA', 'Cura'],
-   ['TEMP', 'PV temporários']
- ]
-   .map(([k, n]) => `<option value="${k}"${(d.kind || (sp && sp.dano && !sp.def ? 'AUTO' : '')) === k ? ' selected' : ''}>${n}</option>`)
-   .join(
-     ''
-   )}</select></div><div><label for="mc-d">Dados</label><input id="mc-d" value="${esc(d.dado || (sp && sp.dano) || '')}" placeholder="3d8 ou 2d4+mod"></div><div><label for="mc-tp">Tipo de dano</label><input id="mc-tp" value="${esc(d.tipo || '')}" placeholder="fogo" list="mc-tps"><datalist id="mc-tps">${DTIPOS.map(x => `<option value="${x}">`).join('')}</datalist></div><div><label for="mc-up">Por círculo acima</label><input id="mc-up" value="${esc(d.up || '')}" placeholder="1d8"></div></div>
- <div><label for="mc-r">Descrição</label><textarea id="mc-r" style="min-height:90px" placeholder="O que a magia faz. Se for em área, escreva o formato e o tamanho (ex.: “Esfera de 6 m de raio”) que a mesa usa para mirar.">${esc(d.res || '')}</textarea></div>
+ <label class="row" style="gap:8px;cursor:pointer;margin:6px 0">` +
+    `<input type="checkbox" id="mc-c"${d.conc ? ' checked' : ''} style="width:20px;min-height:20px"> Concentração</label>
+ <div class="mini">` +
+    `<div><label for="mc-k">Efeito principal</label><select id="mc-k">${[
+      ['', 'Nenhum (só utilidade)'],
+      ['ATQ', 'Ataque mágico'],
+      ['FOR', 'Salvaguarda de FOR'],
+      ['DES', 'Salvaguarda de DES'],
+      ['CON', 'Salvaguarda de CON'],
+      ['INT', 'Salvaguarda de INT'],
+      ['SAB', 'Salvaguarda de SAB'],
+      ['CAR', 'Salvaguarda de CAR'],
+      ['AUTO', 'Dano automático'],
+      ['CURA', 'Cura'],
+      ['TEMP', 'PV temporários']
+    ]
+      .map(([k, n]) => `<option value="${k}"${(d.kind || (sp && sp.dano && !sp.def ? 'AUTO' : '')) === k ? ' selected' : ''}>${n}</option>`)
+      .join('')}</select>` +
+    `</div><div><label for="mc-d">Dados</label><input id="mc-d" value="${esc(d.dado || (sp && sp.dano) || '')}" placeholder="3d8 ou 2d4+mod">` +
+    `</div><div><label for="mc-tp">Tipo de dano</label><input id="mc-tp" value="${esc(d.tipo || '')}" placeholder="fogo" list="mc-tps">` +
+    `<datalist id="mc-tps">${DTIPOS.map(x => `<option value="${x}">`).join('')}</datalist></div><div><label for="mc-up">Por círculo acima</label>` +
+    `<input id="mc-up" value="${esc(d.up || '')}" placeholder="1d8"></div></div>
+ <div><label for="mc-r">Descrição</label>` +
+    `<textarea id="mc-r" style="min-height:90px" placeholder="O que a magia faz. Se for em área, escreva o formato e o tamanho (ex.: “Esfera de 6 m de raio”) que a mesa usa para mirar.">${esc(d.res || '')}</textarea>` +
+    `</div>
  ${efEdHTML(EFT)}
  <p class="mute" style="font-size:12px;margin:8px 0 0" id="mc-err"></p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">${ed ? `<button class="btn ghost" data-a="mgrm" data-v="${i}" style="color:var(--acc)">Tirar da ficha</button>` : '<span></span>'}<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mcsalva"${ed ? ` data-v="${i}"` : ''}>Salvar</button></span></div>`;
+ <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">${ed ? `<button class="btn ghost" data-a="mgrm" data-v="${i}" style="color:var(--acc)">Tirar da ficha</button>` : '<span></span>'}<span class="row" style="gap:8px">` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mcsalva"${ed ? ` data-v="${i}"` : ''}>Salvar</button>` +
+    `</span></div>`
+  );
 }
 function infoMag(i) {
   const f = F(),
@@ -928,24 +976,37 @@ function infoMag(i) {
     d = spDef(f, sp.nome),
     st = spStats(f, c, sp);
   const dm = dmgExpr(sp, d, c, st, +sp.nv);
-  modal(`<h3>${esc(sp.nome)}${sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : ''}</h3>${
-    d
-      ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
- <div class="mini"><div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div></div>${spTexto(f, d)}`
-      : '<p class="mute" style="margin:0">Magia personalizada.</p>'
-  }
+  modal(
+    `<h3>${esc(sp.nome)}${sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : ''}</h3>${
+      d
+        ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
+ <div class="mini">` +
+          `<div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div>` +
+          `</div>${spTexto(f, d)}`
+        : '<p class="mute" style="margin:0">Magia personalizada.</p>'
+    }
  <div class="info">${d && SVN[d.kind] ? `Salvaguarda de ${AN[SVN[d.kind]]} · CD ${st.dc}` : d && d.kind === 'ATQ' ? `Ataque mágico ${sg(st.atk)}` : `CD ${st.dc} · ataque ${sg(st.atk)}`}${dm ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}` : ''}${d && d.raios ? ` · ${tier(c.lvl)} raio(s)` : ''}</div>${d && d.ef && efTxt(d.ef) ? `<div class="info">🎭 ${esc(efTxt(d.ef))}</div>` : ''}
- ${c.casters.length > 1 && !sp.tag ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">${c.casters.map(x => `<option value="${x.c}"${(sp.cls || defCls(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select></div>` : ''}
- <div><label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}"><option value="">Padrão da classe</option>${A.map(a => `<option value="${a}"${sp.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select><p class="mute" style="font-size:13px;margin:4px 0 0">Para magias de talentos (Iniciado em Magia, Toque Feérico…) que usam outro atributo.</p></div>
- <div style="border-top:1px solid var(--line);padding-top:10px"><label>Usos sem gastar espaço</label><p class="mute" style="font-size:13px;margin:0 0 6px">Para magias de talentos, espécie ou itens que podem ser lançadas algumas vezes de graça.</p><div class="row" style="gap:8px"><input id="mu-max" type="number" min="0" max="20" inputmode="numeric" value="${sp.usos ? +sp.usos.max || 0 : 0}" aria-label="Quantidade de usos" style="max-width:90px"><select id="mu-r" aria-label="Quando recupera" style="max-width:220px">${[
-   ['longo', 'por descanso longo'],
-   ['curto', 'por descanso curto'],
-   ['dia', 'por dia (alvorada)'],
-   ['nunca', 'não recupera']
- ]
-   .map(([k, n]) => `<option value="${k}"${((sp.usos && sp.usos.r) || 'longo') === k ? ' selected' : ''}>${n}</option>`)
-   .join('')}</select><button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>
- <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">${+sp.nv ? 'Conjurar' : 'Usar'}</button></div>`);
+ ${c.casters.length > 1 && !sp.tag ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">${c.casters.map(x => `<option value="${x.c}"${(sp.cls || defCls(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>` + `</div>` : ''}
+ <div>` +
+      `<label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}"><option value="">Padrão da classe</option>${A.map(a => `<option value="${a}"${sp.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
+      `<p class="mute" style="font-size:13px;margin:4px 0 0">Para magias de talentos (Iniciado em Magia, Toque Feérico…) que usam outro atributo.</p>` +
+      `</div>
+ <div style="border-top:1px solid var(--line);padding-top:10px"><label>Usos sem gastar espaço</label>` +
+      `<p class="mute" style="font-size:13px;margin:0 0 6px">Para magias de talentos, espécie ou itens que podem ser lançadas algumas vezes de graça.</p>` +
+      `<div class="row" style="gap:8px"><input id="mu-max" type="number" min="0" max="20" inputmode="numeric" value="${sp.usos ? +sp.usos.max || 0 : 0}" aria-label="Quantidade de usos" style="max-width:90px">` +
+      `<select id="mu-r" aria-label="Quando recupera" style="max-width:220px">${[
+        ['longo', 'por descanso longo'],
+        ['curto', 'por descanso curto'],
+        ['dia', 'por dia (alvorada)'],
+        ['nunca', 'não recupera']
+      ]
+        .map(([k, n]) => `<option value="${k}"${((sp.usos && sp.usos.r) || 'longo') === k ? ' selected' : ''}>${n}</option>`)
+        .join('')}</select>` +
+      `<button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>
+ <div class="row" style="justify-content:flex-end">` +
+      `<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">${+sp.nv ? 'Conjurar' : 'Usar'}</button>` +
+      `</div>`
+  );
 }
 /* Metamagia: escolha antes de conjurar; gasta os Pontos de Feitiçaria ao conjurar */
 const METAL = () => {
@@ -971,12 +1032,14 @@ function metaHTML(f, sp) {
   const c = calc(f),
     R_ = allRes(f, c).find(x => x.id === 'pontos'),
     liv = R_ ? R_.max - (+(f.res || {}).pontos || 0) : 0;
-  return `<div style="margin:10px 0 4px"><small class="mute">Metamagia (${liv} ponto${liv === 1 ? '' : 's'})</small><div class="chips" style="margin-top:4px">${L.map(
-    k => {
+  return (
+    `<div style="margin:10px 0 4px"><small class="mute">Metamagia (${liv} ponto${liv === 1 ? '' : 's'})</small>` +
+    `<div class="chips" style="margin-top:4px">${L.map(k => {
       const x = METAL().find(y => y[0] === k);
       return `<button class="chip" data-a="metasel" data-v="${k}" data-n="${+sp.nv || 0}" title="${esc(x[3])}">${esc(x[1].replace('Magia ', ''))} · ${META_CUSTO(k, f, sp.nv)}</button>`;
-    }
-  ).join('')}</div></div>`;
+    }).join('')}</div>` +
+    `</div>`
+  );
 }
 function metaGasta(f, nv) {
   const S = CB.meta;
@@ -1021,7 +1084,10 @@ function castMenu(i, pronto) {
     if (Q && !(CB.tpE && CB.tpE.i === i && CB.tpE.ok)) {
       CB.tpE = null;
       modal(
-        `<h3>✦ ${esc(sp.nome)}</h3><p>${magOp(d) ? magOp(d).q : MAG_DEFESC[d.n.toLowerCase()] ? 'Proteger contra qual tipo?' : 'Qual tipo de dano?'}</p><div class="chips">${Q.map(t => `<button class="chip" data-a="magtipo" data-v="${i}" data-k="${t}">${t}</button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button></div>`
+        `<h3>✦ ${esc(sp.nome)}</h3><p>${magOp(d) ? magOp(d).q : MAG_DEFESC[d.n.toLowerCase()] ? 'Proteger contra qual tipo?' : 'Qual tipo de dano?'}</p>` +
+          `<div class="chips">${Q.map(t => `<button class="chip" data-a="magtipo" data-v="${i}" data-k="${t}">${t}</button>`).join('')}</div>` +
+          `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+          `</div>`
       );
       return;
     }
@@ -1068,7 +1134,9 @@ function castMenu(i, pronto) {
               : '';
       if (av) {
         modal(
-          `<h3>✦ Segunda magia no turno</h3><p>${av}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="castja" data-v="${i}">Conjurar mesmo assim</button></div>`
+          `<h3>✦ Segunda magia no turno</h3><p>${av}</p><div class="row" style="justify-content:flex-end;gap:8px">` +
+            `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="castja" data-v="${i}">Conjurar mesmo assim</button>` +
+            `</div>`
         );
         return;
       }
@@ -1091,12 +1159,14 @@ function castMenu(i, pronto) {
   });
   if (c.pact && c.pact.lv >= nv && c.pact.q - (+f.pactUsed || 0) > 0)
     op.push(
-      `<button class="btn" data-a="docast" data-v="${i}" data-k="pact" data-l="${c.pact.lv}">Pacto ${c.pact.lv}º <span class="mute">(${c.pact.q - (+f.pactUsed || 0)})</span></button>`
+      `<button class="btn" data-a="docast" data-v="${i}" data-k="pact" data-l="${c.pact.lv}">Pacto ${c.pact.lv}º <span class="mute">(${c.pact.q - (+f.pactUsed || 0)})</span>` +
+        `</button>`
     );
   if (d && d.rit) op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="free" data-rit="1" data-l="${nv}">Como ritual (+10 min)</button>`);
   if (cgIt)
     op.unshift(
-      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga" data-l="${nv}" ${+cgIt.cg > 0 ? '' : 'disabled'}>Usar 1 carga <span style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span></button>`
+      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga" data-l="${nv}" ${+cgIt.cg > 0 ? '' : 'disabled'}>Usar 1 carga <span style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span>` +
+        `</button>`
     );
   {
     const rk =
@@ -1106,18 +1176,24 @@ function castMenu(i, pronto) {
       q = rk ? resLivre(f, c, rk) : 0;
     if (rk && allRes(f, c).some(x => x.id === rk))
       op.unshift(
-        `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}" data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span style="opacity:.8">(${q} até o descanso longo)</span></button>`
+        `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}" data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span style="opacity:.8">(${q} até o descanso longo)</span>` +
+          `</button>`
       );
   }
   if (sp.usos && +sp.usos.max) {
     const lf = +sp.usos.max - (+sp.usos.u || 0);
     op.unshift(
-      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="uso" data-l="${nv}" ${lf > 0 ? '' : 'disabled'}>Uso sem espaço <span style="opacity:.8">(${lf}/${sp.usos.max})</span></button>`
+      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="uso" data-l="${nv}" ${lf > 0 ? '' : 'disabled'}>Uso sem espaço <span style="opacity:.8">(${lf}/${sp.usos.max})</span>` +
+        `</button>`
     );
   }
-  modal(`<h3>Conjurar ${esc(sp.nome)}</h3><p class="mute" style="margin:0">${d && d.up ? `Em círculo maior: +${esc(d.up)} por círculo acima do ${nv}º.` : ehSw(f) ? 'Escolha o círculo: cada um custa círculo + 1 pontos.' : 'Escolha de onde sai a energia.'}</p>
- ${metaHTML(f, sp)}<div class="row">${op.join('') || '<span style="color:var(--acc);font-weight:700">' + (ehSw(f) ? 'Sem pontos suficientes.' : 'Sem espaços disponíveis.') + '</span>'}</div>${SES && d && (SVN[d.kind] || (zonaDe(d, sp) && cbOn('zon'))) && areaSp(f, d, sp) ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0"><input type="checkbox" id="cm-area"${areaAuto() ? ' checked' : ''} data-cmarea style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa <span class="mute" style="font-size:12px">(${esc(areaSp(f, d, sp).lab)})</span></label>` : ''}
- <div class="row" style="justify-content:space-between"><button class="btn ghost" data-a="docast" data-v="${i}" data-k="free" data-l="${nv}">${ehSw(f) ? 'Sem gastar pontos' : 'Sem gastar espaço'}</button><button class="btn" data-a="fechamodal">Cancelar</button></div>`);
+  modal(
+    `<h3>Conjurar ${esc(sp.nome)}</h3><p class="mute" style="margin:0">${d && d.up ? `Em círculo maior: +${esc(d.up)} por círculo acima do ${nv}º.` : ehSw(f) ? 'Escolha o círculo: cada um custa círculo + 1 pontos.' : 'Escolha de onde sai a energia.'}</p>
+ ${metaHTML(f, sp)}<div class="row">${op.join('') || '<span style="color:var(--acc);font-weight:700">' + (ehSw(f) ? 'Sem pontos suficientes.' : 'Sem espaços disponíveis.') + '</span>'}</div>${SES && d && (SVN[d.kind] || (zonaDe(d, sp) && cbOn('zon'))) && areaSp(f, d, sp) ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0"><input type="checkbox" id="cm-area"${areaAuto() ? ' checked' : ''} data-cmarea style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa <span class="mute" style="font-size:12px">(${esc(areaSp(f, d, sp).lab)})</span>` + `</label>` : ''}
+ <div class="row" style="justify-content:space-between">` +
+      `<button class="btn ghost" data-a="docast" data-v="${i}" data-k="free" data-l="${nv}">${ehSw(f) ? 'Sem gastar pontos' : 'Sem gastar espaço'}</button>` +
+      `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
+  );
 }
 function doCast(i, modo, lv) {
   const cmA = CB.cmA != null ? CB.cmA : $('#cm-area') ? $('#cm-area').checked : null;

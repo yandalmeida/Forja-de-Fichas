@@ -182,8 +182,12 @@ const SW_OBRAS = {
 };
 function swObrasHTML(qual) {
   const o = SW_OBRAS[qual];
-  return `<section class="card swobras"><span class="ic" aria-hidden="true">★</span><h1>${esc(o.titulo)}</h1><p>${esc(o.texto)}</p>
-    <div class="row" style="justify-content:center;gap:8px"><a class="btn" href="#inicio">Voltar ao início</a><a class="btn ghost" href="#novidades">Ver novidades</a></div></section>`;
+  return (
+    `<section class="card swobras"><span class="ic" aria-hidden="true">★</span><h1>${esc(o.titulo)}</h1><p>${esc(o.texto)}</p>
+    <div class="row" style="justify-content:center;gap:8px">` +
+    `<a class="btn" href="#inicio">Voltar ao início</a><a class="btn ghost" href="#novidades">Ver novidades</a>` +
+    `</div></section>`
+  );
 }
 
 /* enquanto a Oficina do SW5e não chega, ela já mostra os tokens dos personagens de SW5e (a mesma tela do D&D) */

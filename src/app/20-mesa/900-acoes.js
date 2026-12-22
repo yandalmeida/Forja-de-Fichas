@@ -423,7 +423,9 @@ Object.assign(act, {
     CB.rgN = { n, fi };
     if (modoSis() === 'cpr') return act.rgcria(b || {});
     modal(
-      `<h3>Regras de ${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar personagem por ela já começa com elas.</p>${rgForm(RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgcria">Criar mesa</button></div>`
+      `<h3>Regras de ${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar personagem por ela já começa com elas.</p>${rgForm(RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+        `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgcria">Criar mesa</button>` +
+        `</div>`
     );
   },
   async sesentrar() {
@@ -506,7 +508,9 @@ Object.assign(act, {
   rgedita() {
     if (!SES || !SES.souMestre) return;
     modal(
-      `<h3>Regras da mesa</h3>${rgForm(rgDe() || RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgsalva">Salvar</button></div>`
+      `<h3>Regras da mesa</h3>${rgForm(rgDe() || RG0)}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+        `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgsalva">Salvar</button>` +
+        `</div>`
     );
   },
   async rgnivel(b) {
@@ -526,7 +530,8 @@ Object.assign(act, {
     const P = sesMembros.filter(m => m.user_id !== SES.mestre),
       v = b && b.dataset.v ? +b.dataset.v : '';
     modal(
-      `<h3>Dar XP</h3>${P.length ? `<div><label for="rgx-v">Quantidade de XP</label><input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450"></div><label style="margin-top:12px">Quem recebe</label>${P.map(m => `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)"><input type="checkbox" data-rgx="${esc(m.user_id)}" checked style="width:20px;min-height:20px;flex:none"> <span>${esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador')} <span class="mute">${nMil(rgXp(m.user_id))} XP</span></span></label>`).join('')}<label class="row" style="gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="rgx-d" checked style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label><p class="mute" style="font-size:13px;margin:6px 0 0">Um número negativo tira XP.</p>` : '<p>Ainda não há jogadores na mesa.</p>'}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>${P.length ? '<button class="btn pri" data-a="rgxpok">Dar XP</button>' : ''}</div>`
+      `<h3>Dar XP</h3>${P.length ? `<div><label for="rgx-v">Quantidade de XP</label><input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450">` + `</div><label style="margin-top:12px">Quem recebe</label>${P.map(m => `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)"><input type="checkbox" data-rgx="${esc(m.user_id)}" checked style="width:20px;min-height:20px;flex:none"> <span>${esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador')} <span class="mute">${nMil(rgXp(m.user_id))} XP</span>` + `</span></label>`).join('')}<label class="row" style="gap:8px;margin-top:10px;cursor:pointer">` + `<input type="checkbox" id="rgx-d" checked style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label>` + `<p class="mute" style="font-size:13px;margin:6px 0 0">Um número negativo tira XP.</p>` : '<p>Ainda não há jogadores na mesa.</p>'}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+        `<button class="btn ghost" data-a="fechamodal">Cancelar</button>${P.length ? '<button class="btn pri" data-a="rgxpok">Dar XP</button>' : ''}</div>`
     );
   },
   rgficha() {
@@ -1532,7 +1537,9 @@ Object.assign(act, {
     const o = MO.m.get(b.dataset.v);
     if (!o) return;
     modal(
-      `<h3>Nome do andar</h3><input id="and-n" maxlength="40" value="${esc(o.dados.n)}" aria-label="Nome do andar"><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="andabre">Voltar</button><button class="btn pri" data-a="andnomeok" data-v="${esc(o.id)}">Salvar</button></div>`
+      `<h3>Nome do andar</h3><input id="and-n" maxlength="40" value="${esc(o.dados.n)}" aria-label="Nome do andar">` +
+        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="andabre">Voltar</button>` +
+        `<button class="btn pri" data-a="andnomeok" data-v="${esc(o.id)}">Salvar</button></div>`
     );
   },
   async andleva(b) {
@@ -1872,7 +1879,10 @@ Object.assign(act, {
     const a = atkInfo(f);
     if (g) f.nAtk = g;
     modal(
-      `<h3>⚔ Ataques por ação</h3><p class="mute" style="margin:0 0 8px">Pela ficha de ${esc(f.nome || '')}: <b>${a.n}</b>${a.de ? ' (' + esc(a.de) + ')' : ''}. Mude só se uma regra da casa ou item der outro número.</p><label for="na-v">Quantidade (vazio = automático)</label><input id="na-v" type="number" min="1" max="20" inputmode="numeric" value="${esc(g || '')}" placeholder="${a.n}"><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="natkok">Salvar</button></div>`
+      `<h3>⚔ Ataques por ação</h3><p class="mute" style="margin:0 0 8px">Pela ficha de ${esc(f.nome || '')}: <b>${a.n}</b>${a.de ? ' (' + esc(a.de) + ')' : ''}. Mude só se uma regra da casa ou item der outro número.</p>` +
+        `<label for="na-v">Quantidade (vazio = automático)</label><input id="na-v" type="number" min="1" max="20" inputmode="numeric" value="${esc(g || '')}" placeholder="${a.n}">` +
+        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+        `<button class="btn pri" data-a="natkok">Salvar</button></div>`
     );
   },
   oanao(b) {
@@ -2255,7 +2265,8 @@ Object.assign(act, {
             ok = r.total > dv;
           const det =
             cpConta(r, [['TEC', c.at.tec], [P ? P[1] : ks[0], ks[1]], ...(c.mod ? [['ferimento', c.mod]] : [])]) +
-            `<div class="cpres${ok ? ' hit' : ''}"><span>DV ${dv} (${hp < 1 ? 'mortalmente' : hp <= Math.ceil(mx / 2) ? 'gravemente' : 'levemente'} ferido)</span><b>${ok ? 'estabilizou' : 'não conseguiu'}</b></div>` +
+            (`<div class="cpres${ok ? ' hit' : ''}"><span>DV ${dv} (${hp < 1 ? 'mortalmente' : hp <= Math.ceil(mx / 2) ? 'gravemente' : 'levemente'} ferido)</span>` +
+              `<b>${ok ? 'estabilizou' : 'não conseguiu'}</b></div>`) +
             (ok ? `<small class="cpnota cpnl">${hp < 1 ? 'Volta a 1 PV e sai do estado mortal. ' : ''}Agora cura TCO por dia de descanso.</small>` : '');
           if (ok && hp < 1) danoAplica(alvo.id, 1 - hp, '', f.nome, true);
           sesPublica({ label: 'Estabilizar · ' + mpInfo(alvo).nome, total: r.total, det, nat: r.implode ? 1 : undefined });
@@ -2360,7 +2371,9 @@ Object.assign(act, {
       }
       CB.ct = { t: t.id };
       modal(
-        `<h3>🤝 Ajudar contra quem?</h3><div class="cfgl">${L.map(x => `<button class="cfgi" data-a="ctajuda" data-v="${esc(x.id)}"><b>${esc(nomeVisto(x))}</b></button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
+        `<h3>🤝 Ajudar contra quem?</h3><div class="cfgl">${L.map(x => `<button class="cfgi" data-a="ctajuda" data-v="${esc(x.id)}"><b>${esc(nomeVisto(x))}</b></button>`).join('')}</div>` +
+          `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+          `</div>`
       );
       return;
     }
@@ -3003,7 +3016,8 @@ Object.assign(act, {
   somver() {
     if (!SES.souMestre) {
       modal(
-        `<h3>🎵 Música da mesa</h3>${somHTML()}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+        `<h3>🎵 Música da mesa</h3>${somHTML()}<div class="row" style="justify-content:flex-end;margin-top:12px">` +
+          `<button class="btn" data-a="fechamodal">Fechar</button></div>`
       );
       return;
     }
@@ -3513,7 +3527,10 @@ Object.assign(act, {
     const x = sesImgs.find(y => +y.id === +b.dataset.v);
     if (!x) return;
     $('#iv-h').innerHTML =
-      `<label for="iv-t">Título</label><input id="iv-t" maxlength="120" value="${esc(x.titulo || '')}"><label for="iv-l" style="margin-top:8px">Legenda</label><input id="iv-l" maxlength="300" value="${esc(x.legenda || '')}"><div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><span class="mute" id="iv-st" style="font-size:13px;flex:1"></span><button class="btn sm pri" data-a="imgedsalva" data-v="${x.id}">Salvar</button></div>`;
+      `<label for="iv-t">Título</label><input id="iv-t" maxlength="120" value="${esc(x.titulo || '')}"><label for="iv-l" style="margin-top:8px">Legenda</label>` +
+      `<input id="iv-l" maxlength="300" value="${esc(x.legenda || '')}"><div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">` +
+      `<span class="mute" id="iv-st" style="font-size:13px;flex:1"></span><button class="btn sm pri" data-a="imgedsalva" data-v="${x.id}">Salvar</button>` +
+      `</div>`;
     $('#iv-t').focus();
   },
   async imgdel(b) {
@@ -3570,12 +3587,14 @@ Object.assign(act, {
         .writeText(t)
         .then(ok, () =>
           modal(
-            `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+            `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px">` +
+              `<button class="btn" data-a="fechamodal">Fechar</button></div>`
           )
         );
     else
       modal(
-        `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+        `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px">` +
+          `<button class="btn" data-a="fechamodal">Fechar</button></div>`
       );
   },
   sestopo() {

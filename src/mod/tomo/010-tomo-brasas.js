@@ -509,7 +509,8 @@ const tmMagLk = (n, ed) => tmLk('magias', tmSlug(n), ed, n);
 
 /* ---------- corpo de cada tipo: {fatos:[[rótulo,html]], h:html} ---------- */
 const tmFt = (nv, n, t, x) =>
-  `<section class="tmft${x ? ' sb' : ''}"${nv ? ` data-nv="${nv}"` : ''}>${nv ? `<span class="tmnv">${nv}º</span>` : ''}<div><h3>${esc(n)}${x ? ` <small>${esc(x)}</small>` : ''}</h3><div class="tmx">${tmPar(t)}</div></div></section>`;
+  `<section class="tmft${x ? ' sb' : ''}"${nv ? ` data-nv="${nv}"` : ''}>${nv ? `<span class="tmnv">${nv}º</span>` : ''}<div>` +
+  `<h3>${esc(n)}${x ? ` <small>${esc(x)}</small>` : ''}</h3><div class="tmx">${tmPar(t)}</div></div></section>`;
 const tmPar = t =>
   String(t || '')
     .split(/\n+/)
@@ -517,7 +518,9 @@ const tmPar = t =>
     .map(p => `<p>${esc(p)}</p>`)
     .join('');
 const tmTab = (cab, L, cl) =>
-  `<div class="tmtb${cl ? ' ' + cl : ''}" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr>${cab.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${L.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  `<div class="tmtb${cl ? ' ' + cl : ''}" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr>${cab.map(x => `<th scope="col">${x}</th>`).join('')}</tr>` +
+  `</thead><tbody>${L.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>` +
+  `</div>`;
 /* trilha de níveis: quanto mais o nível dá, mais acesa a brasa */
 function tmTrilha(L, max, tem) {
   const q = n => L.filter(x => x.nv === n),
@@ -662,9 +665,9 @@ function tmClasse(e, ed) {
   );
   return {
     fatos,
-    h: `${SB.length ? `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub><option value="">Só a classe</option>${optsSelo(SB, sk, F)}</select></div>` : ''}${tri}
+    h: `${SB.length ? `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub>` + `<option value="">Só a classe</option>${optsSelo(SB, sk, F)}</select></div>` : ''}${tri}
  ${tb.length ? `<h2>Evolução</h2>${tmTab(cab, tb, 'ev')}` : ''}<h2>Características</h2>${asi.length ? `<p class="mute">Aumento no Valor de Atributo no ${tmLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>` : ''}${L.map(t => tmFt(t.nv, t.n, t.t, t.de)).join('')}
- ${gn.length || nm ? `<h2>Escolhas e magias</h2><div class="tmch">${gn.map(g => `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} <small>${op.filter(x => x.gr === g).length}</small></a>`).join('')}${nm ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${nm}</small></a>` : ''}</div>` : ''}
+ ${gn.length || nm ? `<h2>Escolhas e magias</h2><div class="tmch">${gn.map(g => `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} <small>${op.filter(x => x.gr === g).length}</small>` + `</a>`).join('')}${nm ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${nm}</small></a>` : ''}</div>` : ''}
  ${SB.length ? `<h2>Subclasses <small>${SB.length}</small></h2><div class="tmsb">${SB.map(([s, v]) => `<a href="${esc(tmUrl('subclasses', k + '.' + s, ed))}"><b>${esc(v.n)}</b><small>${esc(tmLivro(v.pk, ed))}</small></a>`).join('')}</div>` : ''}
  ${
    !pr && window.EPICO
@@ -694,7 +697,8 @@ function tmSub(e, ed) {
       ['Classe', tmLk('classes', c, ed)],
       ['Características no', tmLista([...new Set(L.map(x => x.nv + 'º'))]) + ' nível']
     ],
-    h: `${tmTrilha(L, Math.min(30, max))}<h2>Características</h2>${L.map(t => tmFt(t.nv, t.n, t.t)).join('')}
+    h:
+      `${tmTrilha(L, Math.min(30, max))}<h2>Características</h2>${L.map(t => tmFt(t.nv, t.n, t.t)).join('')}
  ${Object.keys(mg).length ? `<h2>Magias da subclasse</h2>${mt(mg)}` : ''}${
    S.terr
      ? `<h2>Magias por terreno</h2>${Object.entries(S.terr)
@@ -709,7 +713,9 @@ function tmSub(e, ed) {
        )}`
      : ''
  }
- <p class="tmir"><a class="btn sm" href="${esc(tmUrl('classes', c, ed))}" data-a="tmcom" data-c="${esc(c)}" data-v="${esc(k)}">Ver ${esc(CL[c].n)} com esta subclasse, nível a nível</a></p>`
+ <p class="tmir">` +
+      `<a class="btn sm" href="${esc(tmUrl('classes', c, ed))}" data-a="tmcom" data-c="${esc(c)}" data-v="${esc(k)}">Ver ${esc(CL[c].n)} com esta subclasse, nível a nível</a>` +
+      `</p>`
   };
 }
 function tmEsp(e, ed) {
@@ -783,7 +789,7 @@ function tmBg(e, ed) {
   const tl = v.t && tmIdx(ed).L.find(x => x.c === 'talentos' && x.n === String(v.t).split(/[.(]/)[0].trim());
   return {
     fatos: fa,
-    h: `${v.t ? `<h2>Talento de origem</h2><div class="tmx"><p>${tl ? tmLk('talentos', tl.id, ed, v.t) : esc(v.t)}</p></div>${tl ? `<div class="tmx"><p class="mute">${esc(tl.r)}</p></div>` : ''}` : ''}${v.r ? `<h2>Característica</h2><div class="tmx">${tmPar(v.r)}</div>` : ''}${it.length ? `<h2>Equipamento</h2><ul class="tmul">${it.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${!v.t && !v.r && !it.length ? '<p class="mute">Este antecedente só tem perícias cadastradas.</p>' : ''}`
+    h: `${v.t ? `<h2>Talento de origem</h2><div class="tmx"><p>${tl ? tmLk('talentos', tl.id, ed, v.t) : esc(v.t)}</p>` + `</div>${tl ? `<div class="tmx"><p class="mute">${esc(tl.r)}</p></div>` : ''}` : ''}${v.r ? `<h2>Característica</h2><div class="tmx">${tmPar(v.r)}</div>` : ''}${it.length ? `<h2>Equipamento</h2><ul class="tmul">${it.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${!v.t && !v.r && !it.length ? '<p class="mute">Este antecedente só tem perícias cadastradas.</p>' : ''}`
   };
 }
 function tmTal(e, ed) {
@@ -825,7 +831,7 @@ function tmOpc(e, ed) {
   const us = tmUsos([].concat(x.rs || []).filter(r => typeof r.max !== 'function'));
   return {
     fatos: fa,
-    h: `<div class="tmx tmgr">${tmPar(e.r)}</div>${e.op ? `<h2>Poderes</h2>${e.op.map(o => `<section class="tmft"><span class="tmnv">${esc(o[1])}</span><div><h3>${esc(o[0])}</h3><p class="mute">${esc([o[1] + ' pontos psi', o[2], o[3], o[4] && 'salvaguarda de ' + o[4], o[5]].filter(Boolean).join(' · '))}</p><div class="tmx">${tmPar(o[6])}</div></div></section>`).join('')}` : ''}${
+    h: `<div class="tmx tmgr">${tmPar(e.r)}</div>${e.op ? `<h2>Poderes</h2>${e.op.map(o => `<section class="tmft"><span class="tmnv">${esc(o[1])}</span><div><h3>${esc(o[0])}</h3><p class="mute">${esc([o[1] + ' pontos psi', o[2], o[3], o[4] && 'salvaguarda de ' + o[4], o[5]].filter(Boolean).join(' · '))}</p>` + `<div class="tmx">${tmPar(o[6])}</div></div></section>`).join('')}` : ''}${
       us.length
         ? `<h2>Usos e dados</h2>${tmTab(
             ['Recurso', 'Como funciona'],
@@ -1000,7 +1006,8 @@ const tmMuda = e => !['criaturas', 'divindades', 'itens'].includes(e.c) && !(e.c
 
 /* ---------- telas ---------- */
 const tmLinha = (e, ed, c) =>
-  `<a class="tmli" href="${esc(tmUrl(e.c, e.id, ed))}"><b>${esc(e.n)}${seloDe(e.pk) === 'of' || (e.c === 'criaturas' && !e.pk) ? '' : ' ' + seloHTML(e.pk)}</b><small>${c ? esc(e.cl && e.c === 'subclasses' ? 'Subclasse de ' + CL[e.cl].n : tmS(e.c)[2]) + (e.m ? ' · ' : '') : ''}${esc(e.m)}</small>${e.r ? `<span>${esc(tmIdx(ed).prox(e.r, 150))}</span>` : ''}</a>`;
+  `<a class="tmli" href="${esc(tmUrl(e.c, e.id, ed))}"><b>${esc(e.n)}${seloDe(e.pk) === 'of' || (e.c === 'criaturas' && !e.pk) ? '' : ' ' + seloHTML(e.pk)}</b>` +
+  `<small>${c ? esc(e.cl && e.c === 'subclasses' ? 'Subclasse de ' + CL[e.cl].n : tmS(e.c)[2]) + (e.m ? ' · ' : '') : ''}${esc(e.m)}</small>${e.r ? `<span>${esc(tmIdx(ed).prox(e.r, 150))}</span>` : ''}</a>`;
 function tmGrupos(L, ed, c) {
   const lim = TM.mais || 160,
     G = [];
@@ -1055,9 +1062,12 @@ function tmListaHTML(c, ed) {
     ],
     tp = c === 'criaturas' ? [...new Set(T.map(e => (e.h.tipoM || '').split(' (')[0]))].sort() : [];
   const sel = (id, lab, v, ops) =>
-      `<label class="tmfl">${lab}<select data-tmf="${id}"><option value="">${/^(Classe|Raridade)$/.test(lab) ? 'Todas' : 'Todos'}</option>${ops.map(([k, n]) => `<option value="${esc(k)}"${v === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`,
+      `<label class="tmfl">${lab}<select data-tmf="${id}"><option value="">${/^(Classe|Raridade)$/.test(lab) ? 'Todas' : 'Todos'}</option>${ops.map(([k, n]) => `<option value="${esc(k)}"${v === k ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` +
+      `</label>`,
     ord = ['of', 'ua', 'hb'].filter(k => q(k));
-  return `<header class="tmcab"><div><h1>${esc(S[1])}</h1><p class="mute">${esc(S[4])}. ${L.length === T.length ? T.length : L.length + ' de ' + T.length} verbete${T.length === 1 ? '' : 's'}.</p></div></header>
+  return (
+    `<header class="tmcab"><div><h1>${esc(S[1])}</h1><p class="mute">${esc(S[4])}. ${L.length === T.length ? T.length : L.length + ' de ' + T.length} verbete${T.length === 1 ? '' : 's'}.</p>` +
+    `</div></header>
  <div class="tmfi">${ord.length > 1 ? `<div class="seg" role="group" aria-label="Origem">${[['', 'Tudo'], ...ord.map(k => [k, SELO[k][0]])].map(([k, n]) => `<button data-a="tmsel" data-v="${k}" class="${TM.sel === k ? 'on' : ''}" aria-pressed="${TM.sel === k}">${n}</button>`).join('')}</div>` : ''}${
    cls.length > 1
      ? sel(
@@ -1095,7 +1105,8 @@ function tmListaHTML(c, ed) {
        )
      : ''
  }</div>
- ${L.length ? tmGrupos(L, ed) : '<p class="tmvz">Nenhum verbete com esses filtros. <button class="almln" data-a="tmlimpa">Limpar filtros</button></p>'}`;
+ ${L.length ? tmGrupos(L, ed) : '<p class="tmvz">Nenhum verbete com esses filtros. <button class="almln" data-a="tmlimpa">Limpar filtros</button></p>'}`
+  );
 }
 function tmVerb(e, ed) {
   const C = tmCorpo(e, ed);
@@ -1108,20 +1119,30 @@ function tmVerb(e, ed) {
     i = v.indexOf(e),
     a = v[i - 1],
     p = v[i + 1];
-  return `<article class="tmverb" data-tmk="${esc(k)}"><header class="tmcab"><div><p class="tmmg"><a href="#tomo/${e.c}">${esc(S[1])}</a></p><h1>${esc(e.n)}</h1>${e.en && e.c !== 'regras' && e.be !== e.bn ? `<p class="mute tmen">${esc(e.en)}</p>` : ''}<p class="tmor">${e.c === 'criaturas' && !e.pk ? seloHTML('') + ' SRD 5.2.1' : seloHTML(e.pk || (ed === '14' ? 'phb14' : '')) + ' ' + esc(tmLivro(e.pk, ed))}</p></div>
- <div class="tmac"><button class="btn sm" data-a="tmfav" aria-pressed="${fv}">${fv ? '★ Nos favoritos' : '⭐ Favoritar'}</button>${e.c === 'regras' || e.c === 'divindades' ? '' : `<button class="btn sm" data-a="tmcmp">⇄ Comparar</button>`}<button class="btn sm" data-a="tmlink">🔗 Copiar link</button></div></header>
+  return (
+    `<article class="tmverb" data-tmk="${esc(k)}"><header class="tmcab"><div><p class="tmmg"><a href="#tomo/${e.c}">${esc(S[1])}</a>` +
+    `</p><h1>${esc(e.n)}</h1>${e.en && e.c !== 'regras' && e.be !== e.bn ? `<p class="mute tmen">${esc(e.en)}</p>` : ''}<p class="tmor">${e.c === 'criaturas' && !e.pk ? seloHTML('') + ' SRD 5.2.1' : seloHTML(e.pk || (ed === '14' ? 'phb14' : '')) + ' ' + esc(tmLivro(e.pk, ed))}</p>` +
+    `</div>
+ <div class="tmac"><button class="btn sm" data-a="tmfav" aria-pressed="${fv}">${fv ? '★ Nos favoritos' : '⭐ Favoritar'}</button>${e.c === 'regras' || e.c === 'divindades' ? '' : `<button class="btn sm" data-a="tmcmp">⇄ Comparar</button>`}<button class="btn sm" data-a="tmlink">🔗 Copiar link</button>` +
+    `</div></header>
  ${o ? `<p class="tmout">Você está lendo a versão de 20${ed}. <a href="${esc(tmUrl(o.c, o.id, o.ed))}">Ver ${o.n === e.n ? '' : esc(o.n) + ' '}em 20${o.ed}</a></p>` : ''}
- <div class="tmg2${C.fatos.length ? '' : ' so'}"><div class="tmco">${C.h}</div>${C.fatos.length ? `<aside class="tmfa" aria-label="Resumo"><dl>${C.fatos.map(([n, x]) => `<div><dt>${esc(n)}</dt><dd>${x}</dd></div>`).join('')}</dl></aside>` : ''}</div>
- <nav class="tmpn" aria-label="Outros verbetes">${a ? `<a href="${esc(tmUrl(a.c, a.id, ed))}"><small>Anterior</small><b>${esc(a.n)}</b></a>` : '<span></span>'}${p ? `<a class="p" href="${esc(tmUrl(p.c, p.id, ed))}"><small>Próximo</small><b>${esc(p.n)}</b></a>` : ''}</nav></article>`;
+ <div class="tmg2${C.fatos.length ? '' : ' so'}">` +
+    `<div class="tmco">${C.h}</div>${C.fatos.length ? `<aside class="tmfa" aria-label="Resumo"><dl>${C.fatos.map(([n, x]) => `<div><dt>${esc(n)}</dt><dd>${x}</dd></div>`).join('')}</dl></aside>` : ''}</div>
+ <nav class="tmpn" aria-label="Outros verbetes">${a ? `<a href="${esc(tmUrl(a.c, a.id, ed))}"><small>Anterior</small><b>${esc(a.n)}</b></a>` : '<span></span>'}${p ? `<a class="p" href="${esc(tmUrl(p.c, p.id, ed))}"><small>Próximo</small><b>${esc(p.n)}</b></a>` : ''}</nav>` +
+    `</article>`
+  );
 }
 function tmCompHTML(a, b, ed) {
   const X = [a, b].map(e => ({ e, C: tmCorpo(e, e.ed) })),
     ks = [...new Set(X.flatMap(x => x.C.fatos.map(f => f[0])))];
-  return `<header class="tmcab"><div><p class="tmmg"><a href="#tomo/${a.c}">${esc(tmS(a.c)[1])}</a></p><h1>Lado a lado</h1></div></header>${tmTab(
-    ['', ...X.map(x => `<a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a>`)],
-    ks.map(k => [`<b>${esc(k)}</b>`, ...X.map(x => (x.C.fatos.find(f => f[0] === k) || [undefined, '—'])[1])]),
-    'cp'
-  )}<div class="tmlado">${X.map(x => `<section><h2 class="tmh"><a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a></h2><p class="tmor">${seloHTML(x.e.pk)} ${esc(tmLivro(x.e.pk, x.e.ed))}</p><div class="tmco">${x.C.h}</div></section>`).join('')}</div>`;
+  return (
+    `<header class="tmcab"><div><p class="tmmg"><a href="#tomo/${a.c}">${esc(tmS(a.c)[1])}</a></p><h1>Lado a lado</h1>` +
+    `</div></header>${tmTab(
+      ['', ...X.map(x => `<a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a>`)],
+      ks.map(k => [`<b>${esc(k)}</b>`, ...X.map(x => (x.C.fatos.find(f => f[0] === k) || [undefined, '—'])[1])]),
+      'cp'
+    )}<div class="tmlado">${X.map(x => `<section><h2 class="tmh"><a href="${esc(tmUrl(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a></h2><p class="tmor">${seloHTML(x.e.pk)} ${esc(tmLivro(x.e.pk, x.e.ed))}</p>` + `<div class="tmco">${x.C.h}</div></section>`).join('')}</div>`
+  );
 }
 const tmAcha = (k, ed) => {
   const i = k.indexOf('/');
@@ -1141,11 +1162,16 @@ function tmCapa(ed) {
       .map(k => tmAcha(k, ed))
       .filter(Boolean)
       .slice(0, 6);
-  return `<header class="tmcapa"><h1>Tomo das Brasas</h1><p>Tudo o que está na Forja, em ${X.L.length.toLocaleString('pt-BR')} verbetes para ler com calma.</p></header>
- <nav class="tmest" aria-label="Seções">${TM_S.map((s, i) => `<a href="#tomo/${s[0]}" style="--i:${i}" title="${esc(s[4])}"><span class="ic" aria-hidden="true">${s[3]}</span><b>${esc(s[1])}</b><small>${n(s[0])}</small></a>`).join('')}</nav>
- <div class="tmduo">${dia ? `<section><h2>Página aberta hoje</h2><a class="tmdia" href="${esc(tmUrl(dia.c, dia.id, ed))}"><b>${esc(dia.n)}</b><small>${esc(tmS(dia.c)[2])} · ${esc(dia.m)}</small><span>${esc(X.prox(dia.r, 260))}</span></a><button class="btn sm" data-a="tmsorte">🎲 Abrir numa página qualquer</button></section>` : ''}
- <section><h2>${rec.length ? 'Continue lendo' : 'Como estudar por aqui'}</h2>${rec.length ? `<div class="tmls um">${rec.map(e => tmLinha(e, e.ed, 1)).join('')}</div>` : `<ul class="tmul"><li>Busque por qualquer palavra, em português ou inglês: o nome, a classe ou um trecho do texto.</li><li>Toque nas palavras sublinhadas para ver a magia ou a regra sem sair da página.</li><li>Numa classe, escolha a subclasse para ver as duas juntas, nível a nível.</li></ul>`}</section></div>
- ${fav.length ? `<section class="tmg"><h2>Favoritos <small>${fav.length}</small></h2><div class="tmls">${fav.map(e => tmLinha(e, e.ed, 1)).join('')}</div></section>` : ''}`;
+  return (
+    `<header class="tmcapa"><h1>Tomo das Brasas</h1><p>Tudo o que está na Forja, em ${X.L.length.toLocaleString('pt-BR')} verbetes para ler com calma.</p>` +
+    `</header>
+ <nav class="tmest" aria-label="Seções">${TM_S.map((s, i) => `<a href="#tomo/${s[0]}" style="--i:${i}" title="${esc(s[4])}"><span class="ic" aria-hidden="true">${s[3]}</span>` + `<b>${esc(s[1])}</b><small>${n(s[0])}</small></a>`).join('')}</nav>
+ <div class="tmduo">${dia ? `<section><h2>Página aberta hoje</h2><a class="tmdia" href="${esc(tmUrl(dia.c, dia.id, ed))}"><b>${esc(dia.n)}</b>` + `<small>${esc(tmS(dia.c)[2])} · ${esc(dia.m)}</small><span>${esc(X.prox(dia.r, 260))}</span></a><button class="btn sm" data-a="tmsorte">🎲 Abrir numa página qualquer</button>` + `</section>` : ''}
+ <section>` +
+    `<h2>${rec.length ? 'Continue lendo' : 'Como estudar por aqui'}</h2>${rec.length ? `<div class="tmls um">${rec.map(e => tmLinha(e, e.ed, 1)).join('')}</div>` : `<ul class="tmul"><li>Busque por qualquer palavra, em português ou inglês: o nome, a classe ou um trecho do texto.</li>` + `<li>Toque nas palavras sublinhadas para ver a magia ou a regra sem sair da página.</li><li>Numa classe, escolha a subclasse para ver as duas juntas, nível a nível.</li>` + `</ul>`}</section>` +
+    `</div>
+ ${fav.length ? `<section class="tmg"><h2>Favoritos <small>${fav.length}</small></h2><div class="tmls">${fav.map(e => tmLinha(e, e.ed, 1)).join('')}</div></section>` : ''}`
+  );
 }
 function tmRota() {
   const p = location.hash
@@ -1183,7 +1209,11 @@ function renderTomo() {
   TM.man = 0;
   if (!id) TM.c = c;
   else if (c !== 'comparar') TM.c = c;
-  el.innerHTML = `<div class="tomo"><div class="tmto"><a class="tmvo" href="${c ? '#tomo' : '#inicio'}">‹ ${c ? 'Tomo das Brasas' : 'Início'}</a><div class="tmbu"><input type="search" id="tmq" value="${esc(TM.q)}" placeholder="${c && c !== 'comparar' ? 'Buscar no Tomo inteiro' : 'Buscar classe, magia, talento, regra…'}" aria-label="Buscar no Tomo" autocomplete="off"></div><div class="seg tmed" role="group" aria-label="Edição das regras">${['24', '14'].map(v => `<button data-a="tmed" data-v="${v}" class="${ed === v ? 'on' : ''}" aria-pressed="${ed === v}">20${v}</button>`).join('')}</div></div><div id="tmb" aria-live="off"></div></div>`;
+  el.innerHTML =
+    `<div class="tomo"><div class="tmto"><a class="tmvo" href="${c ? '#tomo' : '#inicio'}">‹ ${c ? 'Tomo das Brasas' : 'Início'}</a>` +
+    `<div class="tmbu"><input type="search" id="tmq" value="${esc(TM.q)}" placeholder="${c && c !== 'comparar' ? 'Buscar no Tomo inteiro' : 'Buscar classe, magia, talento, regra…'}" aria-label="Buscar no Tomo" autocomplete="off">` +
+    `</div><div class="seg tmed" role="group" aria-label="Edição das regras">${['24', '14'].map(v => `<button data-a="tmed" data-v="${v}" class="${ed === v ? 'on' : ''}" aria-pressed="${ed === v}">20${v}</button>`).join('')}</div>` +
+    `</div><div id="tmb" aria-live="off"></div></div>`;
   tmPinta();
 }
 function tmPinta() {
@@ -1200,14 +1230,18 @@ function tmPinta() {
     r.forEach(e => (ct[e.c] = (ct[e.c] || 0) + 1));
     const s = TM.qc && ct[TM.qc] ? TM.qc : '',
       l = s ? r.filter(e => e.c === s) : r;
-    b.innerHTML = `<header class="tmcab"><div><h1>${r.length ? r.length.toLocaleString('pt-BR') + ' resultado' + (r.length === 1 ? '' : 's') : 'Nada encontrado'}</h1><p class="mute">${r.length ? 'Para' : 'Nenhum verbete de 20' + ed + ' tem'} “${esc(TM.q.trim())}”${r.length ? ' nas regras de 20' + ed : ''}.</p></div></header>${
-      r.length
-        ? `<div class="tmch">${[['', `Tudo`, r.length], ...TM_S.filter(z => ct[z[0]]).map(z => [z[0], z[1], ct[z[0]]])].map(([k, n, q]) => `<button class="chip${s === k ? ' on' : ''}" data-a="tmqc" data-v="${k}" aria-pressed="${s === k}">${esc(n)} <small>${q}</small></button>`).join('')}</div><div class="tmls tmrs">${l
-            .slice(0, P)
-            .map(e => tmLinha(e, ed, !s))
-            .join('')}</div>${l.length > P ? `<p class="tmir"><button class="btn" data-a="tmmais">Mostrar mais</button></p>` : ''}`
-        : `<p class="tmvz">Tente uma palavra só, o nome em inglês, ou troque a edição das regras ali em cima.</p>`
-    }`;
+    b.innerHTML =
+      `<header class="tmcab"><div><h1>${r.length ? r.length.toLocaleString('pt-BR') + ' resultado' + (r.length === 1 ? '' : 's') : 'Nada encontrado'}</h1>` +
+      `<p class="mute">${r.length ? 'Para' : 'Nenhum verbete de 20' + ed + ' tem'} “${esc(TM.q.trim())}”${r.length ? ' nas regras de 20' + ed : ''}.</p>` +
+      `</div></header>${
+        r.length
+          ? `<div class="tmch">${[['', `Tudo`, r.length], ...TM_S.filter(z => ct[z[0]]).map(z => [z[0], z[1], ct[z[0]]])].map(([k, n, q]) => `<button class="chip${s === k ? ' on' : ''}" data-a="tmqc" data-v="${k}" aria-pressed="${s === k}">${esc(n)} <small>${q}</small></button>`).join('')}</div>` +
+            `<div class="tmls tmrs">${l
+              .slice(0, P)
+              .map(e => tmLinha(e, ed, !s))
+              .join('')}</div>${l.length > P ? `<p class="tmir"><button class="btn" data-a="tmmais">Mostrar mais</button></p>` : ''}`
+          : `<p class="tmvz">Tente uma palavra só, o nome em inglês, ou troque a edição das regras ali em cima.</p>`
+      }`;
     return;
   }
   if (!c) b.innerHTML = tmCapa(ed);
@@ -1271,7 +1305,10 @@ function tmPop(a) {
     const t = magTxt(tmF(ed), e.n);
     if (t) tx = `<div class="mdmag">${t.h}</div>`;
   } else if (e.c === 'regras') tx = tmCorpo(e, ed).h;
-  p.innerHTML = `<div class="tmph"><div><b>${esc(e.n)}</b><small>${esc(tmS(e.c)[2])}${e.m && e.c !== 'regras' ? ' · ' + esc(e.m) : ''}</small></div><button class="x" data-a="tmpx" aria-label="Fechar">×</button></div><div class="tmpc">${tx}</div><a class="btn sm pri" href="${esc(a.getAttribute('href'))}">Abrir verbete</a>`;
+  p.innerHTML =
+    `<div class="tmph"><div><b>${esc(e.n)}</b><small>${esc(tmS(e.c)[2])}${e.m && e.c !== 'regras' ? ' · ' + esc(e.m) : ''}</small>` +
+    `</div><button class="x" data-a="tmpx" aria-label="Fechar">×</button></div><div class="tmpc">${tx}</div>` +
+    `<a class="btn sm pri" href="${esc(a.getAttribute('href'))}">Abrir verbete</a>`;
   $('#v-tomo').appendChild(p);
   if (innerWidth > 700) {
     const r = a.getBoundingClientRect(),

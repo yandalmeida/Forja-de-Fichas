@@ -5,10 +5,16 @@ function linkFicha(f) {
 function compHTML(f) {
   if (f.id === RO_ID) return '';
   if (!SB || !SBuser)
-    return `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">${window.NUVEM ? 'Entre na sua conta (botão no topo) para gerar um link de visualização.' : 'Disponível no site com conta (banco de dados conectado).'}</p></div>`;
-  return `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta ficha. Eles podem olhar e rolar dados, mas não editam nada.</p>
- <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-a="compart" ${f.compartilhada ? 'checked' : ''} style="width:20px;min-height:20px"> Permitir visualização por link</label>
- ${f.compartilhada ? `<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(f))}" aria-label="Link da ficha"><button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para parar de compartilhar: o link deixa de funcionar.</p>` : ''}</div>`;
+    return (
+      `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">${window.NUVEM ? 'Entre na sua conta (botão no topo) para gerar um link de visualização.' : 'Disponível no site com conta (banco de dados conectado).'}</p>` +
+      `</div>`
+    );
+  return (
+    `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta ficha. Eles podem olhar e rolar dados, mas não editam nada.</p>
+ <label class="row" style="gap:8px;cursor:pointer">` +
+    `<input type="checkbox" data-a="compart" ${f.compartilhada ? 'checked' : ''} style="width:20px;min-height:20px"> Permitir visualização por link</label>
+ ${f.compartilhada ? `<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(f))}" aria-label="Link da ficha">` + `<button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para parar de compartilhar: o link deixa de funcionar.</p>` : ''}</div>`
+  );
 }
 async function verFicha(u, i) {
   view = 'ficha';
@@ -54,7 +60,8 @@ async function verFicha(u, i) {
     scrollTo(0, 0);
   } catch (e) {
     $('#v-ficha').innerHTML =
-      `<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha. O link pode estar errado ou o dono parou de compartilhar.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Ir para o início</button></div>`;
+      `<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha. O link pode estar errado ou o dono parou de compartilhar.<br>` +
+      `<button class="btn sm" data-a="versair" style="margin-top:8px">Ir para o início</button></div>`;
   }
 }
 function grupoAuto(x) {
@@ -269,11 +276,15 @@ function treinoHTML(f, c) {
       .map(n => `<button class="chip on" data-a="trarmrm" data-v="${esc(n)}" title="Toque para remover">✓ ${esc(n)} ✕</button>`)
       .join('');
   const opc = WP.map(w => w[0]).filter(n => !T.armas.has(n));
-  return `<div class="card"><h3>Treinamento com armas e armaduras</h3><p class="mute dica" style="font-size:13px;margin:0 0 8px">Calculado pelas suas classes, subclasse, escolhas, espécie e talentos. Marque à mão o que vier de outra fonte.</p>
+  return (
+    `<div class="card"><h3>Treinamento com armas e armaduras</h3><p class="mute dica" style="font-size:13px;margin:0 0 8px">Calculado pelas suas classes, subclasse, escolhas, espécie e talentos. Marque à mão o que vier de outra fonte.</p>
  <div class="chips">${item('s', 'Armas simples', A.s)}${item('m', 'Armas marciais', A.m)}${A.fl && !A.m && !X.m ? '<span class="chip on" style="cursor:default">✓ Marciais com Acuidade ou Leve</span>' : ''}${A.L && !A.m && !X.m ? '<span class="chip on" style="cursor:default">✓ Marciais Leves</span>' : ''}${esp}</div>
  <div class="chips" style="margin-top:6px">${item('l', 'Armadura leve', A.l)}${item('md', 'Armadura média', A.md)}${item('p', 'Armadura pesada', A.p)}${item('e', 'Escudo', A.e)}</div>
- ${opc.length ? `<div class="expr" style="margin-top:8px"><select id="tr-arma" aria-label="Arma específica">${opc.map(n => `<option>${esc(n)}</option>`).join('')}</select><button class="btn sm" data-a="trarmadd">+ Arma específica</button></div>` : ''}
- <details style="margin-top:8px"><summary class="mute" style="font-size:13px;cursor:pointer">De onde vem cada treinamento</summary><ul style="margin:6px 0 0;padding-left:18px;font-size:13px">${T.fontes.map(([fo, l]) => `<li><b>${esc(fo)}:</b> ${esc(l.join(', '))}</li>`).join('') || '<li>Nenhum</li>'}</ul>${T.auto ? '' : '<p class="mute" style="font-size:13px;margin:6px 0 0">Sua classe principal não tem esses dados aqui, então as penalidades não são aplicadas sozinhas. Marque à mão o que ela concede.</p>'}</details></div>`;
+ ${opc.length ? `<div class="expr" style="margin-top:8px"><select id="tr-arma" aria-label="Arma específica">${opc.map(n => `<option>${esc(n)}</option>`).join('')}</select>` + `<button class="btn sm" data-a="trarmadd">+ Arma específica</button></div>` : ''}
+ <details style="margin-top:8px">` +
+    `<summary class="mute" style="font-size:13px;cursor:pointer">De onde vem cada treinamento</summary><ul style="margin:6px 0 0;padding-left:18px;font-size:13px">${T.fontes.map(([fo, l]) => `<li><b>${esc(fo)}:</b> ${esc(l.join(', '))}</li>`).join('') || '<li>Nenhum</li>'}</ul>${T.auto ? '' : '<p class="mute" style="font-size:13px;margin:6px 0 0">Sua classe principal não tem esses dados aqui, então as penalidades não são aplicadas sozinhas. Marque à mão o que ela concede.</p>'}</details>` +
+    `</div>`
+  );
 }
 function treinoDe(f) {
   const v = f.sis === '2014' ? '2014' : '2024',
@@ -629,35 +640,46 @@ function sitDesenha() {
   const tt = $('#toast');
   if (tt) tt.classList.remove('show');
   const al = S.p.alvos.map(id => nomeVisto(MP.toks.get(id))).join(', ');
-  modal(`<h3>🎯 O que entra no dano?</h3><p class="mute" style="margin:0 0 10px">Você acertou <b>${esc(al)}</b>${S.p.crit ? ' com um <b style="color:var(--gold)">crítico</b>: os dados extras também dobram' : ''}.</p><div class="sitl">${S.p.sit
-    .map(o => {
-      const q = S.q[o.id];
-      return `<div class="sito${q.on ? ' on' : ''}"><button class="sitb" data-a="sitliga" data-v="${o.id}" aria-pressed="${q.on}"><i class="sitc">${q.on ? '✓' : ''}</i><span><b>${esc(o.n)}</b><small>${esc(o.mot)}</small></span><em>+${esc(sitTx(o, q))}</em></button>${q.on && o.op && o.op.length > 1 ? `<div class="chips">${o.op.map(x => `<button class="chip${q.v === x.v ? ' on' : ''}" data-a="sitesp" data-v="${o.id}" data-k="${x.v}">${esc(x.n)} · ${x.e}</button>`).join('')}</div>` : ''}${
-        q.on && o.mn && o.mn.length
-          ? `<div class="sitg"><small>Manobra junto com o dado (CD ${o.cdm}, opcional)</small><div class="chips">${o.mn
-              .map(k => {
-                const M = MAN_SV.find(x => x.k === k);
-                return `<button class="chip${q.mn === k ? ' on' : ''}" data-a="sitman" data-k="${k}" title="${esc(M.t)}">${esc(M.n)}</button>`;
-              })
-              .join('')}</div>${q.mn ? `<small class="mute">${esc(MAN_SV.find(x => x.k === q.mn).t)}</small>` : ''}</div>`
-          : ''
-      }${
-        q.on && o.gol && o.gol.length
-          ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${o.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small><div class="chips">${o.gol
-              .map(k => {
-                const g = SIT_GOLPES.find(x => x.k === k),
-                  on = q.g.includes(k),
-                  usado = q.g.reduce((a, z) => a + SIT_GOLPES.find(x => x.k === z).d, 0);
-                return `<button class="chip${on ? ' on' : ''}" data-a="sitgol" data-k="${k}" title="${esc(g.t)}"${!on && ((q.g.length >= o.gmax && o.gmax > 1) || (usado + g.d > o.dados && o.gmax > 1) || g.d > o.dados) ? ' disabled' : ''}>${esc(g.n)} −${g.d}d6</button>`;
-              })
-              .join(
-                ''
-              )}</div>${q.g.map(k => `<small>${esc(SIT_GOLPES.find(x => x.k === k).n)}: ${esc(SIT_GOLPES.find(x => x.k === k).t)} (CD ${o.cd})</small>`).join('')}</div>`
-          : ''
-      }<label class="sitm">Da próxima vez <select data-sitm="${o.id}">${sitSel(o.modo)}</select></label></div>`;
-    })
-    .join('')}</div>
- <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-a="sitvai" data-v="0">Só o dano normal</button><button class="btn pri" data-a="sitvai" data-v="1">Rolar dano</button></div>`);
+  modal(
+    `<h3>🎯 O que entra no dano?</h3><p class="mute" style="margin:0 0 10px">Você acertou <b>${esc(al)}</b>${S.p.crit ? ' com um <b style="color:var(--gold)">crítico</b>: os dados extras também dobram' : ''}.</p>` +
+      `<div class="sitl">${S.p.sit
+        .map(o => {
+          const q = S.q[o.id];
+          return (
+            `<div class="sito${q.on ? ' on' : ''}"><button class="sitb" data-a="sitliga" data-v="${o.id}" aria-pressed="${q.on}">` +
+            `<i class="sitc">${q.on ? '✓' : ''}</i><span><b>${esc(o.n)}</b><small>${esc(o.mot)}</small></span><em>+${esc(sitTx(o, q))}</em>` +
+            `</button>${q.on && o.op && o.op.length > 1 ? `<div class="chips">${o.op.map(x => `<button class="chip${q.v === x.v ? ' on' : ''}" data-a="sitesp" data-v="${o.id}" data-k="${x.v}">${esc(x.n)} · ${x.e}</button>`).join('')}</div>` : ''}${
+              q.on && o.mn && o.mn.length
+                ? `<div class="sitg"><small>Manobra junto com o dado (CD ${o.cdm}, opcional)</small><div class="chips">${o.mn
+                    .map(k => {
+                      const M = MAN_SV.find(x => x.k === k);
+                      return `<button class="chip${q.mn === k ? ' on' : ''}" data-a="sitman" data-k="${k}" title="${esc(M.t)}">${esc(M.n)}</button>`;
+                    })
+                    .join('')}</div>${q.mn ? `<small class="mute">${esc(MAN_SV.find(x => x.k === q.mn).t)}</small>` : ''}</div>`
+                : ''
+            }${
+              q.on && o.gol && o.gol.length
+                ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${o.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small>` +
+                  `<div class="chips">${o.gol
+                    .map(k => {
+                      const g = SIT_GOLPES.find(x => x.k === k),
+                        on = q.g.includes(k),
+                        usado = q.g.reduce((a, z) => a + SIT_GOLPES.find(x => x.k === z).d, 0);
+                      return `<button class="chip${on ? ' on' : ''}" data-a="sitgol" data-k="${k}" title="${esc(g.t)}"${!on && ((q.g.length >= o.gmax && o.gmax > 1) || (usado + g.d > o.dados && o.gmax > 1) || g.d > o.dados) ? ' disabled' : ''}>${esc(g.n)} −${g.d}d6</button>`;
+                    })
+                    .join(
+                      ''
+                    )}</div>${q.g.map(k => `<small>${esc(SIT_GOLPES.find(x => x.k === k).n)}: ${esc(SIT_GOLPES.find(x => x.k === k).t)} (CD ${o.cd})</small>`).join('')}</div>`
+                : ''
+            }<label class="sitm">Da próxima vez <select data-sitm="${o.id}">${sitSel(o.modo)}</select>` +
+            `</label></div>`
+          );
+        })
+        .join('')}</div>
+ <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+      `<button class="btn" data-a="sitvai" data-v="0">Só o dano normal</button><button class="btn pri" data-a="sitvai" data-v="1">Rolar dano</button>` +
+      `</div>`
+  );
 }
 const sitSel = m =>
   [
@@ -787,7 +809,9 @@ function sitErro(f, w, src, alvo, falta, refaz) {
     return;
   }
   modal(
-    `<h3>🎯 Errou por pouco</h3><p>O ataque contra <b>${esc(nomeVisto(alvo))}</b> quase acertou. Quer usar algo?</p><div style="display:grid;gap:8px">${L.map(x => `<button class="btn" data-a="siterro" data-v="${x.d.id}" style="justify-content:space-between"><span>${esc(x.d.n)}</span><b>${x.d.hit ? '+' + x.d.hit : '+' + x.d.hitD} <small class="mute">(restam ${x.q})</small></b></button>`).join('')}<button class="btn ghost" data-a="fechamodal">Deixar errar</button></div>`
+    `<h3>🎯 Errou por pouco</h3><p>O ataque contra <b>${esc(nomeVisto(alvo))}</b> quase acertou. Quer usar algo?</p>` +
+      `<div style="display:grid;gap:8px">${L.map(x => `<button class="btn" data-a="siterro" data-v="${x.d.id}" style="justify-content:space-between"><span>${esc(x.d.n)}</span>` + `<b>${x.d.hit ? '+' + x.d.hit : '+' + x.d.hitD} <small class="mute">(restam ${x.q})</small></b></button>`).join('')}<button class="btn ghost" data-a="fechamodal">Deixar errar</button>` +
+      `</div>`
   );
 }
 document.addEventListener('change', e => {
@@ -846,12 +870,18 @@ function reaCfgHTML(f, c) {
     L = reaLista(f, c);
   } catch (e) {}
   if (!L.length) return '';
-  return `<details class="pvmax reacfg" data-pko="reacfg"${PKO.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${L.filter(x => !x[1]).length} de ${L.length} prontas)</span></summary><p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com a iniciativa rolando, o site pergunta na hora certa: depois do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${L.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reaSel(n, reaModo(f, n))}</div>`).join('')}</details>`;
+  return (
+    `<details class="pvmax reacfg" data-pko="reacfg"${PKO.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${L.filter(x => !x[1]).length} de ${L.length} prontas)</span>` +
+    `</summary><p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com a iniciativa rolando, o site pergunta na hora certa: depois do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${L.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reaSel(n, reaModo(f, n))}</div>`).join('')}</details>`
+  );
 }
 function sitCfgHTML(f, c) {
   const L = DMGX(f, c).filter(d => SIT[d.id] || SIT_ERRO[d.id]);
   if (!L.length) return '';
-  return `<details class="pvmax sitcfg" data-pko="sitcfg"${PKO.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary><p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com o combate ligado, o site percebe quando cada recurso vale. Escolha o que ele faz.</p>${L.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${sitSel(sitModo(f, d.id))}</select></label>`).join('')}</details>`;
+  return (
+    `<details class="pvmax sitcfg" data-pko="sitcfg"${PKO.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
+    `<p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com o combate ligado, o site percebe quando cada recurso vale. Escolha o que ele faz.</p>${L.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${sitSel(sitModo(f, d.id))}</select>` + `</label>`).join('')}</details>`
+  );
 }
 
 /* ---------- Dano extra ligável (Ataque Furtivo, Fúria, Destruição Divina...) ---------- */
@@ -1250,7 +1280,10 @@ function dxHTML(f, c) {
     return `<button class="chip${on ? ' on' : ''}" data-a="dxtog" data-v="${d.id}" title="${esc(d.q)}">${on ? '✓ ' : ''}${esc(d.n)}${esc(ex)}</button>${d.cust ? `<button class="chip" data-a="dxrm" data-v="${d.id}" title="Apagar" aria-label="Apagar ${esc(d.n)}">✕</button>` : ''}`;
   }).join('');
   const ativos = L.filter(d => dxOn(f, d) && !d.slot);
-  return `<div style="margin-bottom:12px"><div class="mute dica" style="font-size:13px;margin-bottom:6px">Bônus de combate — ligue o que vale agora e o ataque e o dano já rolam com eles:</div><div class="chips">${chips}<button class="chip" data-a="dxnovo">+ Personalizado</button></div>${sitCfgHTML(f, c)}${reaCfgHTML(f, c)}${ativos.length ? `<ul class="mute" style="font-size:12px;margin:6px 0 0;padding-left:18px">${ativos.map(d => `<li><b>${esc(d.n)}</b>: ${esc(d.q)}</li>`).join('')}</ul>` : ''}</div>`;
+  return (
+    `<div style="margin-bottom:12px"><div class="mute dica" style="font-size:13px;margin-bottom:6px">Bônus de combate — ligue o que vale agora e o ataque e o dano já rolam com eles:</div>` +
+    `<div class="chips">${chips}<button class="chip" data-a="dxnovo">+ Personalizado</button></div>${sitCfgHTML(f, c)}${reaCfgHTML(f, c)}${ativos.length ? `<ul class="mute" style="font-size:12px;margin:6px 0 0;padding-left:18px">${ativos.map(d => `<li><b>${esc(d.n)}</b>: ${esc(d.q)}</li>`).join('')}</ul>` : ''}</div>`
+  );
 }
 function atkOf(f, w, c) {
   const fl = w.flag,

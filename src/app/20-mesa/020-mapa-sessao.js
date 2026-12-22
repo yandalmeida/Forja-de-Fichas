@@ -264,7 +264,13 @@ function condAneis(tid, cds, exa, sz) {
       [bg, fg] = COND_COR[c[0]] || ['#64748b', '#fff'],
       nm = (c[2].split(' (')[0] + (c[0] === 'exausto' && exa ? ' ' + exa : '')).toUpperCase(),
       id = `cr${String(tid).replace(/[^\w]/g, '')}_${k}`;
-    return `<circle r="${r}" fill="none" stroke="${bg}" stroke-width="${w}" stroke-opacity="${c[0] === 'invisivel' ? 0.55 : 0.92}"/><circle r="${r + w / 2}" fill="none" stroke="rgb(0 0 0/.35)" stroke-width=".8"/><path id="${id}t" d="M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0" fill="none"/><path id="${id}b" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" fill="none"/><text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif" dominant-baseline="central"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text><text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif" dominant-baseline="central"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text>`;
+    return (
+      `<circle r="${r}" fill="none" stroke="${bg}" stroke-width="${w}" stroke-opacity="${c[0] === 'invisivel' ? 0.55 : 0.92}"/>` +
+      `<circle r="${r + w / 2}" fill="none" stroke="rgb(0 0 0/.35)" stroke-width=".8"/><path id="${id}t" d="M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0" fill="none"/>` +
+      `<path id="${id}b" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" fill="none"/><text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif" dominant-baseline="central">` +
+      `<textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text><text fill="${fg}" font-size="${w * 0.7}" font-weight="800" letter-spacing=".6" font-family="system-ui,sans-serif" dominant-baseline="central">` +
+      `<textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text>`
+    );
   }).join('');
   return {
     h: `<svg class="tkcr" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" style="width:${2 * px}px;height:${2 * px}px;left:${sz / 2 - px}px;top:${sz / 2 - px}px" aria-hidden="true">${rings}</svg>${cds.length > 4 ? `<span class="tkcmais">+${cds.length - 4}</span>` : ''}`,
@@ -293,12 +299,19 @@ const tamDica = v => {
 function tamSel(at, val, pre, chave) {
   const v = +val || 0,
     cust = v > 0 && (!TAM_OP.some(x => x[0] === v) || (!!chave && TAMX === chave));
-  return `<select ${at} data-tams="${esc(chave || '')}">${pre ? `<option value="${pre[0]}"${!v ? ' selected' : ''}>${pre[1]}</option>` : ''}${TAM_OP.map(([k, n]) => `<option value="${k}"${!cust && v === k ? ' selected' : ''}>${n}</option>`).join('')}<option data-cust value="${v || 1}"${cust ? ' selected' : ''}>Personalizado…</option></select>`;
+  return (
+    `<select ${at} data-tams="${esc(chave || '')}">${pre ? `<option value="${pre[0]}"${!v ? ' selected' : ''}>${pre[1]}</option>` : ''}${TAM_OP.map(([k, n]) => `<option value="${k}"${!cust && v === k ? ' selected' : ''}>${n}</option>`).join('')}<option data-cust value="${v || 1}"${cust ? ' selected' : ''}>Personalizado…</option>` +
+    `</select>`
+  );
 }
 function tamCx(val, chave) {
   const v = +val || 1,
     cust = +val > 0 && (!TAM_OP.some(x => x[0] === v) || (!!chave && TAMX === chave));
-  return `<div class="tamx"${cust ? '' : ' hidden'}><input type="range" data-tamn min="${TAM_MIN}" max="${Math.max(8, Math.min(TAM_MAX, v))}" step="0.1" value="${v}" aria-label="Tamanho livre"><input type="number" data-tamn min="${TAM_MIN}" max="${TAM_MAX}" step="0.1" inputmode="decimal" value="${v}" aria-label="Tamanho em quadrados"><small>${tamDica(v)}</small></div>`;
+  return (
+    `<div class="tamx"${cust ? '' : ' hidden'}><input type="range" data-tamn min="${TAM_MIN}" max="${Math.max(8, Math.min(TAM_MAX, v))}" step="0.1" value="${v}" aria-label="Tamanho livre">` +
+    `<input type="number" data-tamn min="${TAM_MIN}" max="${TAM_MAX}" step="0.1" inputmode="decimal" value="${v}" aria-label="Tamanho em quadrados">` +
+    `<small>${tamDica(v)}</small></div>`
+  );
 }
 function tamSinc(cx, v, de) {
   cx.querySelectorAll('[data-tamn]').forEach(i => {
@@ -703,8 +716,21 @@ function mapaAbaHTML() {
   if (MP.off)
     return '<div class="info" style="margin-top:12px">O mapa ainda não foi ativado no banco. Peça para quem cuida do Supabase rodar o arquivo <b>supabase_mapa.sql</b>.</div>';
   const m = SES.souMestre;
-  return `<div id="mapaWrap" class="${MP.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mpBarHTML()}<div class="mppan"><div id="mpFly">${mpFlyHTML()}</div><div id="mpAoeBox">${aoeBoxHTML()}</div><div id="mpMselBox">${mselBoxHTML()}</div><div id="mpGradeBox">${m && MP.gradeAb ? mpGradeBoxHTML() : ''}</div><div id="mpFogBox">${m && MP.fogAb ? mpFogBoxHTML() : ''}</div><div id="mpAreaBox">${MP.areaAb ? mpAreaBoxHTML() : MP.desAb ? mpDesBoxHTML() : MP.notaAb ? mpNotaBoxHTML() : MP.murAb && m ? mpMurBoxHTML() : MP.tpAb && m ? tpBoxHTML() : MP.gatAb && m ? gatBoxHTML() : ''}</div><div id="mpSvBox">${cbExtraHTML() + svPainelHTML()}</div></div>
- <div class="mapa${MP.regua ? ' regua' : ''}${MP.selTool ? ' seltool' : ''}" id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom."><canvas id="mapaFx" aria-hidden="true"></canvas><div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden><svg id="mapaGrade" aria-hidden="true"></svg><canvas id="mapaFog" aria-hidden="true"></canvas><canvas id="mapaDin" aria-hidden="true" hidden></canvas><svg id="mapaObjs" aria-hidden="true"></svg><svg id="mapaTp" aria-hidden="true"></svg><div id="mapaToks"></div><div id="mapaNotas"></div><svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true"></svg><svg id="mapaMsel" aria-hidden="true"></svg><div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true"></canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MP.iniAb ? '' : ' min'}" id="mpIni"${MP.iniAb || iniModo() ? '' : ' hidden'}>${iniHTML()}</div></div><div id="mapaSel"></div></div></div>`;
+  return (
+    `<div id="mapaWrap" class="${MP.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mpBarHTML()}<div class="mppan">` +
+    `<div id="mpFly">${mpFlyHTML()}</div><div id="mpAoeBox">${aoeBoxHTML()}</div><div id="mpMselBox">${mselBoxHTML()}</div>` +
+    `<div id="mpGradeBox">${m && MP.gradeAb ? mpGradeBoxHTML() : ''}</div><div id="mpFogBox">${m && MP.fogAb ? mpFogBoxHTML() : ''}</div>` +
+    `<div id="mpAreaBox">${MP.areaAb ? mpAreaBoxHTML() : MP.desAb ? mpDesBoxHTML() : MP.notaAb ? mpNotaBoxHTML() : MP.murAb && m ? mpMurBoxHTML() : MP.tpAb && m ? tpBoxHTML() : MP.gatAb && m ? gatBoxHTML() : ''}</div>` +
+    `<div id="mpSvBox">${cbExtraHTML() + svPainelHTML()}</div></div>
+ <div class="mapa${MP.regua ? ' regua' : ''}${MP.selTool ? ' seltool' : ''}" id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom.">` +
+    `<canvas id="mapaFx" aria-hidden="true"></canvas><div class="mundo" id="mundo"><img id="mapaImg" alt="" draggable="false" hidden>` +
+    `<svg id="mapaGrade" aria-hidden="true"></svg><canvas id="mapaFog" aria-hidden="true"></canvas><canvas id="mapaDin" aria-hidden="true" hidden>` +
+    `</canvas><svg id="mapaObjs" aria-hidden="true"></svg><svg id="mapaTp" aria-hidden="true"></svg><div id="mapaToks">` +
+    `</div><div id="mapaNotas"></div><svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true">` +
+    `</svg><svg id="mapaMsel" aria-hidden="true"></svg><div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true">` +
+    `</canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MP.iniAb ? '' : ' min'}" id="mpIni"${MP.iniAb || iniModo() ? '' : ' hidden'}>${iniHTML()}</div>` +
+    `</div><div id="mapaSel"></div></div></div>`
+  );
 }
 function mpGrupos() {
   const m = SES.souMestre,
@@ -793,12 +819,17 @@ function mpBarHTML() {
   const mf = !!minhaFicha();
   const rail =
     (mf
-      ? `<button class="mpt${FR.ab ? ' on' : ''}" data-a="mpficha" data-tip="Minha ficha" aria-label="Minha ficha" aria-pressed="${FR.ab}"><span class="ic">🧾</span></button><button class="mpt${FR.ab && tab === 'notas' ? ' on' : ''}" data-a="mpnotas" data-tip="Anotações" aria-label="Anotações"><span class="ic">📝</span></button><hr>`
+      ? `<button class="mpt${FR.ab ? ' on' : ''}" data-a="mpficha" data-tip="Minha ficha" aria-label="Minha ficha" aria-pressed="${FR.ab}">` +
+        `<span class="ic">🧾</span></button><button class="mpt${FR.ab && tab === 'notas' ? ' on' : ''}" data-a="mpnotas" data-tip="Anotações" aria-label="Anotações">` +
+        `<span class="ic">📝</span></button><hr>`
       : '') +
-    `<button class="mpt" data-a="almabre" data-tip="Regras do jogo" aria-label="Regras do jogo"><span class="ic">📖</span></button>${SES.souMestre ? '<button class="mpt" data-a="sfxabre" data-tip="Efeitos sonoros" aria-label="Efeitos sonoros"><span class="ic">🔊</span></button>' : ''}<button class="mpt${MP.selTool ? ' on' : ''}" data-a="mpseltool" data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar vários" aria-pressed="${!!MP.selTool}"><span class="ic">⬚</span></button>` +
+    (`<button class="mpt" data-a="almabre" data-tip="Regras do jogo" aria-label="Regras do jogo"><span class="ic">📖</span>` +
+      `</button>${SES.souMestre ? '<button class="mpt" data-a="sfxabre" data-tip="Efeitos sonoros" aria-label="Efeitos sonoros"><span class="ic">🔊</span></button>' : ''}<button class="mpt${MP.selTool ? ' on' : ''}" data-a="mpseltool" data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar vários" aria-pressed="${!!MP.selTool}">` +
+      `<span class="ic">⬚</span></button>`) +
     G.map(
       g =>
-        `<button class="mpt${MP.grp === g.k ? ' on' : ''}${g.t.some(t => t.on) ? ' tem' : ''}" data-a="mpgrp" data-v="${g.k}" data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MP.grp === g.k}"><span class="ic">${g.ic}</span></button>`
+        `<button class="mpt${MP.grp === g.k ? ' on' : ''}${g.t.some(t => t.on) ? ' tem' : ''}" data-a="mpgrp" data-v="${g.k}" data-tip="${g.lb}" aria-label="${g.lb}" aria-expanded="${MP.grp === g.k}">` +
+        `<span class="ic">${g.ic}</span></button>`
     ).join('');
   const chips = `${
     andares().length
@@ -808,11 +839,18 @@ function mpBarHTML() {
             .map(o => [o.id, o.dados.n])
             .concat([['', 'Térreo']])
             .map(([k, n]) => `<option value="${esc(k)}"${(MP.and || '') === k ? ' selected' : ''}>${esc(n)}</option>`)
-            .join('')}</select></label>`
+            .join('')}</select>` + `</label>`
         : `<span class="cbchip">${esc(andNome(MP.and))}</span>`
       : ''
   }${alvoBarHTML()}${on ? `<span class="cbchip${cbMinhaVez() ? ' minha' : ''}">${cbMinhaVez() ? '⚔ Sua vez' : '⏳ Vez de ' + esc(cbVezNome())}</span>` : iniModo() ? '<span class="cbchip">🚩 Modo combate</span>' : ''}${sesSecreto ? '<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>' : ''}${tocando ? `<button class="mpt" data-a="somver" title="Música">${SOM.ok ? (SOM.mudo ? '🔇' : '🎵') : '🔊 Ouvir'}</button>` : sfxMesa().length || (!SES.souMestre && SFX.rec.length) ? '<button class="mpt" data-a="somver" title="Volume dos sons" aria-label="Volume dos sons">🔊</button>' : ''}${r ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(relTxt(r.dados))}</span>` : ''}`;
-  return `<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav><div class="mpdock">${chips.trim() ? `<div class="grp chips">${chips}</div>` : ''}<div class="grp"><button class="mpt${MP.trava ? ' on' : ''}" data-a="mptrava" aria-pressed="${MP.trava}" title="${MP.trava ? 'Visão travada (mova com o botão do meio ou Ctrl/Espaço + arrastar). Toque para destravar' : 'Travar a visão do mapa'}" aria-label="Travar visão">${MP.trava ? '🔒' : '🔓'}</button><button class="mpt" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button class="mpt" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button><button class="mpt" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button><button class="mpt" data-a="mptela" aria-label="${MP.cheio ? 'Sair do modo imersivo' : 'Modo imersivo'}" title="${MP.cheio ? 'Sair do modo imersivo (Esc)' : 'Modo imersivo: mapa em tela cheia'}">${MP.cheio ? '✕' : '⛶'}</button></div></div></div>`;
+  return (
+    `<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav><div class="mpdock">${chips.trim() ? `<div class="grp chips">${chips}</div>` : ''}<div class="grp">` +
+    `<button class="mpt${MP.trava ? ' on' : ''}" data-a="mptrava" aria-pressed="${MP.trava}" title="${MP.trava ? 'Visão travada (mova com o botão do meio ou Ctrl/Espaço + arrastar). Toque para destravar' : 'Travar a visão do mapa'}" aria-label="Travar visão">${MP.trava ? '🔒' : '🔓'}</button>` +
+    `<button class="mpt" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>` +
+    `<button class="mpt" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>` +
+    `<button class="mpt" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button><button class="mpt" data-a="mptela" aria-label="${MP.cheio ? 'Sair do modo imersivo' : 'Modo imersivo'}" title="${MP.cheio ? 'Sair do modo imersivo (Esc)' : 'Modo imersivo: mapa em tela cheia'}">${MP.cheio ? '✕' : '⛶'}</button>` +
+    `</div></div></div>`
+  );
 }
 /* ferramentas que abrem um submenu e a chave que guarda se está aberto */
 const MP_SUB = { mpgrade: 'gradeAb', mpfog: 'fogAb', mpmur: 'murAb', mptp: 'tpAb', mpgat: 'gatAb', mparea: 'areaAb', mpdes: 'desAb', mpnota: 'notaAb' };
@@ -826,11 +864,18 @@ function mpFlyHTML() {
   if (!g) return '';
   const ab = g.t.find(t => MP_SUB[t.a] && MP[MP_SUB[t.a]]);
   if (ab)
-    return `<div class="mpfly um" role="toolbar" aria-label="${g.lb}"><button class="mpt" data-a="mpsubvolta" aria-label="Voltar para ${g.lb}"><span class="ic">‹</span><span class="lb"><span class="sub">${g.lb} /</span> ${ab.lb}</span></button></div>`;
+    return (
+      `<div class="mpfly um" role="toolbar" aria-label="${g.lb}"><button class="mpt" data-a="mpsubvolta" aria-label="Voltar para ${g.lb}">` +
+      `<span class="ic">‹</span><span class="lb"><span class="sub">${g.lb} /</span> ${ab.lb}</span></button>` +
+      `</div>`
+    );
   return `<div class="mpfly" role="toolbar" aria-label="${g.lb}"><b class="t">${g.lb}</b>${g.t
     .map(t => {
       const [lb, es] = String(t.lb).split(/: (?=ligado$|desligado$|automático$)/);
-      return `<button class="mpt${t.on ? ' on' : ''}" data-a="${t.a}"${t.on !== undefined ? ` aria-pressed="${t.on}"` : ''}><span class="ic">${t.ic}</span><span class="lb">${lb}</span>${es ? ` <span class="est">${es === 'automático' ? 'ligado' : es}</span>` : ''}</button>`;
+      return (
+        `<button class="mpt${t.on ? ' on' : ''}" data-a="${t.a}"${t.on !== undefined ? ` aria-pressed="${t.on}"` : ''}>` +
+        `<span class="ic">${t.ic}</span><span class="lb">${lb}</span>${es ? ` <span class="est">${es === 'automático' ? 'ligado' : es}</span>` : ''}</button>`
+      );
     })
     .join('')}</div>`;
 }
@@ -871,15 +916,28 @@ addEventListener('blur', () => {
 });
 function mpGradeBoxHTML() {
   const g = mpG();
-  return `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
- <label class="row" style="gap:6px;cursor:pointer;margin:0"><input type="checkbox" data-mpg="on"${g.on ? ' checked' : ''} style="width:20px;min-height:20px"> Mostrar grade</label><label class="row" style="gap:6px;cursor:pointer;margin:0" title="Preferência sua: vale só para os tokens que você move. Segurar Alt ao soltar também solta do encaixe."><input type="checkbox" data-a="snaptog"${snapOn() ? ' checked' : ''} style="width:20px;min-height:20px"> 🧲 Encaixar tokens na grade</label>
- <div style="flex:2;min-width:180px"><label for="mpg-cel">Tamanho do quadrado: <b id="mpg-celv">${g.cel}</b> px</label><input id="mpg-cel" type="range" min="15" max="300" step="1" value="${g.cel}" data-mpg="cel" style="width:100%"></div>
- <div style="flex:1;min-width:120px"><label for="mpg-ox">Mover grade →</label><input id="mpg-ox" type="range" min="0" max="${g.cel}" value="${g.ox}" data-mpg="ox" style="width:100%"></div>
- <div style="flex:1;min-width:120px"><label for="mpg-oy">Mover grade ↓</label><input id="mpg-oy" type="range" min="0" max="${g.cel}" value="${g.oy}" data-mpg="oy" style="width:100%"></div>
- <div><label for="mpg-m">Metros por quadrado</label><input id="mpg-m" type="number" step="0.5" min="0.5" value="${g.m}" data-mpg="m" style="width:90px"></div>
- <div><label for="mpg-cor">Cor da grade</label><select id="mpg-cor" data-mpg="cor" style="width:auto"><option value="escura"${g.cor !== 'clara' ? ' selected' : ''}>Escura</option><option value="clara"${g.cor === 'clara' ? ' selected' : ''}>Clara</option></select></div>
+  return (
+    `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
+ <label class="row" style="gap:6px;cursor:pointer;margin:0">` +
+    `<input type="checkbox" data-mpg="on"${g.on ? ' checked' : ''} style="width:20px;min-height:20px"> Mostrar grade</label>` +
+    `<label class="row" style="gap:6px;cursor:pointer;margin:0" title="Preferência sua: vale só para os tokens que você move. Segurar Alt ao soltar também solta do encaixe.">` +
+    `<input type="checkbox" data-a="snaptog"${snapOn() ? ' checked' : ''} style="width:20px;min-height:20px"> 🧲 Encaixar tokens na grade</label>
+ <div style="flex:2;min-width:180px">` +
+    `<label for="mpg-cel">Tamanho do quadrado: <b id="mpg-celv">${g.cel}</b> px</label><input id="mpg-cel" type="range" min="15" max="300" step="1" value="${g.cel}" data-mpg="cel" style="width:100%">` +
+    `</div>
+ <div style="flex:1;min-width:120px"><label for="mpg-ox">Mover grade →</label><input id="mpg-ox" type="range" min="0" max="${g.cel}" value="${g.ox}" data-mpg="ox" style="width:100%">` +
+    `</div>
+ <div style="flex:1;min-width:120px"><label for="mpg-oy">Mover grade ↓</label><input id="mpg-oy" type="range" min="0" max="${g.cel}" value="${g.oy}" data-mpg="oy" style="width:100%">` +
+    `</div>
+ <div><label for="mpg-m">Metros por quadrado</label><input id="mpg-m" type="number" step="0.5" min="0.5" value="${g.m}" data-mpg="m" style="width:90px">` +
+    `</div>
+ <div><label for="mpg-cor">Cor da grade</label><select id="mpg-cor" data-mpg="cor" style="width:auto">` +
+    `<option value="escura"${g.cor !== 'clara' ? ' selected' : ''}>Escura</option><option value="clara"${g.cor === 'clara' ? ' selected' : ''}>Clara</option>` +
+    `</select></div>
  <button class="btn sm pri" data-a="mpgsalva">Salvar grade</button></div>
- <p class="mute" style="font-size:13px;margin:6px 0 0">Ajuste até as linhas baterem com os quadrados do mapa. Os jogadores veem a mudança quando você salvar.</p></div>`;
+ <p class="mute" style="font-size:13px;margin:6px 0 0">Ajuste até as linhas baterem com os quadrados do mapa. Os jogadores veem a mudança quando você salvar.</p>` +
+    `</div>`
+  );
 }
 /* ---- desenho ---- */
 function mpAplicaVista() {
@@ -973,6 +1031,8 @@ function mpGradeRender() {
   s.setAttribute('height', h);
   s.setAttribute('viewBox', `0 0 ${w} ${h}`);
   s.innerHTML = g.on
-    ? `<defs><pattern id="mpgp" width="${c}" height="${c}" patternUnits="userSpaceOnUse" x="${+g.ox || 0}" y="${+g.oy || 0}"><path d="M${c} 0H0V${c}" fill="none" stroke="${cor}" stroke-width="${Math.max(1, c / 45)}"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#mpgp)"/>`
+    ? `<defs><pattern id="mpgp" width="${c}" height="${c}" patternUnits="userSpaceOnUse" x="${+g.ox || 0}" y="${+g.oy || 0}">` +
+      `<path d="M${c} 0H0V${c}" fill="none" stroke="${cor}" stroke-width="${Math.max(1, c / 45)}"/></pattern>` +
+      `</defs><rect width="${w}" height="${h}" fill="url(#mpgp)"/>`
     : '';
 }

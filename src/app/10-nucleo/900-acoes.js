@@ -194,7 +194,13 @@ Object.assign(act, {
   },
   dxnovo() {
     modal(
-      `<h2>Dano extra personalizado</h2><p class="mute" style="font-size:13px">Para habilidades de homebrew, itens ou magias que somam dano aos ataques com arma.</p><label for="dx-n">Nome</label><input id="dx-n" placeholder="Ex.: Lâmina Flamejante"><label for="dx-e">Dano a somar</label><input id="dx-e" placeholder="Ex.: 1d6 ou 2d8+2"><label for="dx-s">Vale para</label><select id="dx-s"><option value="">Todas as armas</option><option value="corpo">Só corpo a corpo</option><option value="dist">Só à distância</option></select><label for="dx-q">Observação (opcional)</label><input id="dx-q" placeholder="Ex.: 1×/turno, fogo"><div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="dxsalva">Adicionar</button></div>`
+      `<h2>Dano extra personalizado</h2><p class="mute" style="font-size:13px">Para habilidades de homebrew, itens ou magias que somam dano aos ataques com arma.</p>` +
+        `<label for="dx-n">Nome</label><input id="dx-n" placeholder="Ex.: Lâmina Flamejante"><label for="dx-e">Dano a somar</label>` +
+        `<input id="dx-e" placeholder="Ex.: 1d6 ou 2d8+2"><label for="dx-s">Vale para</label><select id="dx-s">` +
+        `<option value="">Todas as armas</option><option value="corpo">Só corpo a corpo</option><option value="dist">Só à distância</option>` +
+        `</select><label for="dx-q">Observação (opcional)</label><input id="dx-q" placeholder="Ex.: 1×/turno, fogo">` +
+        `<div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+        `<button class="btn pri" data-a="dxsalva">Adicionar</button></div>`
     );
   },
   rmarma(b) {
@@ -598,7 +604,9 @@ Object.assign(act, {
       u = n && n.im && n.im[+b.dataset.k];
     if (!u) return;
     modal(
-      `<h3>${esc(n.t || 'Anotação')}</h3><img src="${okImg(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)"><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+      `<h3>${esc(n.t || 'Anotação')}</h3><img src="${okImg(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)">` +
+        `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
+        `</div>`
     );
   },
   nimgrm(b) {

@@ -178,7 +178,9 @@ Object.assign(act, {
     const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } };
     modal(
       monHTML(m) +
-        `<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><span class="row" style="gap:8px"><button class="btn" data-a="hbedit" data-id="${esc(h.id)}">Editar</button><button class="btn ghost" data-a="mondup" data-id="${esc(h.id)}">Duplicar</button></span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`
+        (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><span class="row" style="gap:8px">` +
+          `<button class="btn" data-a="hbedit" data-id="${esc(h.id)}">Editar</button><button class="btn ghost" data-a="mondup" data-id="${esc(h.id)}">Duplicar</button>` +
+          `</span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`)
     );
   },
   mondup(b) {
@@ -971,7 +973,12 @@ Object.assign(act, {
     const f = fichas[b.dataset.id];
     if (!f) return;
     modal(
-      `<h3>${esc(f.nome || 'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(ehCpr(f) ? cpLinha(f) : classLine(f))}</p><div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(f.id)}" style="justify-content:flex-start">📖 Abrir ficha</button><button class="btn" data-a="fcdup" data-id="${esc(f.id)}" style="justify-content:flex-start">⧉ Duplicar</button><button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button>${ehCpr(f) ? '' : `<button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button>`}<button class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+      `<h3>${esc(f.nome || 'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(ehCpr(f) ? cpLinha(f) : classLine(f))}</p>` +
+        `<div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(f.id)}" style="justify-content:flex-start">📖 Abrir ficha</button>` +
+        `<button class="btn" data-a="fcdup" data-id="${esc(f.id)}" style="justify-content:flex-start">⧉ Duplicar</button>` +
+        `<button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button>${ehCpr(f) ? '' : `<button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button>`}<button class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button>` +
+        `</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
+        `</div>`
     );
   },
   fcdup(b) {

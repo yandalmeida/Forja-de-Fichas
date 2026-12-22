@@ -51,7 +51,7 @@ document.addEventListener('change', e => {
   save(f);
 });
 const reaBts = (O, f, bt) =>
-  `<div class="reaos">${O.map((o, i) => `<div class="reao"><button class="btn${i ? '' : ' pri'}" ${bt(i)}><span>⚡ ${esc(o.n)}</span><small>${esc(o.d)}</small></button>${f ? reaSel(o.n.replace(/ (no ataque|no dano)$/, ''), reaModo(f, o.n)) : ''}</div>`).join('')}</div>`;
+  `<div class="reaos">${O.map((o, i) => `<div class="reao"><button class="btn${i ? '' : ' pri'}" ${bt(i)}><span>⚡ ${esc(o.n)}</span><small>${esc(o.d)}</small>` + `</button>${f ? reaSel(o.n.replace(/ (no ataque|no dano)$/, ''), reaModo(f, o.n)) : ''}</div>`).join('')}</div>`;
 /* escolha local, com prazo */
 let reaEsc = null;
 function reaEscolhe(tit, txt, O, f, seg = 45) {
@@ -72,7 +72,8 @@ function reaEscolhe(tit, txt, O, f, seg = 45) {
         };
       reaEsc = fim;
       reaCx(
-        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>${reaBts(O, f, i => `data-a="revai" data-v="${i}"`)}<button class="btn ghost reanao" data-a="revai" data-v="-1">Não usar</button></div>`
+        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>${reaBts(O, f, i => `data-a="revai" data-v="${i}"`)}<button class="btn ghost reanao" data-a="revai" data-v="-1">Não usar</button>` +
+          `</div>`
       );
     };
     abre();
@@ -234,7 +235,10 @@ function rpMostra() {
     nA = d.s && MP.toks.has(d.s) ? nomeVisto(MP.toks.get(d.s)) : 'Um ataque',
     eu = d.t === E.id;
   reaCx(
-    `<div id="rpm" data-id="${esc(k)}"><h3>${x.tp === 'ac' ? (eu ? '⚡ Usar a reação?' : '⚡ Impedir o ataque?') : x.tp === 'sv' ? '⚡ Ajudar na salvaguarda?' : cm ? '⚡ Interromper a magia?' : '🤝 Proteger ' + esc(nomeVisto(MP.toks.get(d.t))) + '?'}</h3><p style="margin:0 0 10px">${cm ? `<b>${esc(nomeVisto(MP.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).` : x.tp === 'ac' ? `<b>${esc(nA)}</b> acertou <b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: <b>${+d.q.t}</b>${d.q.ca != null && (eu || mpPode(MP.toks.get(d.t))) ? ' contra CA <b>' + +d.q.ca + '</b>' : ''}${d.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : ''}. O dano ainda não foi rolado.` : x.tp === 'sv' ? `<b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b> falhou na salvaguarda de ${AN[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${+d.tot}</b> contra CD <b>${+d.cd}</b>.` : `<b>${esc(nomeVisto(MP.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(tipoTx(d.tipo)) : ' de dano'}${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`} <b>${esc(mpInfo(E).nome)}</b> gasta a reação.</p>${reaBts(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao" data-a="rpusa" data-v="-1" data-k="${esc(k)}">${eu ? 'Não usar' : 'Deixar passar'}</button><p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em <b id="rpseg">${seg}</b> s, segue normalmente.</p></div>`
+    `<div id="rpm" data-id="${esc(k)}"><h3>${x.tp === 'ac' ? (eu ? '⚡ Usar a reação?' : '⚡ Impedir o ataque?') : x.tp === 'sv' ? '⚡ Ajudar na salvaguarda?' : cm ? '⚡ Interromper a magia?' : '🤝 Proteger ' + esc(nomeVisto(MP.toks.get(d.t))) + '?'}</h3>` +
+      `<p style="margin:0 0 10px">${cm ? `<b>${esc(nomeVisto(MP.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).` : x.tp === 'ac' ? `<b>${esc(nA)}</b> acertou <b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: <b>${+d.q.t}</b>${d.q.ca != null && (eu || mpPode(MP.toks.get(d.t))) ? ' contra CA <b>' + +d.q.ca + '</b>' : ''}${d.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : ''}. O dano ainda não foi rolado.` : x.tp === 'sv' ? `<b>${esc(mpInfo(MP.toks.get(d.t)).nome)}</b> falhou na salvaguarda de ${AN[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${+d.tot}</b> contra CD <b>${+d.cd}</b>.` : `<b>${esc(nomeVisto(MP.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(tipoTx(d.tipo)) : ' de dano'}${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`} <b>${esc(mpInfo(E).nome)}</b> gasta a reação.</p>${reaBts(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao" data-a="rpusa" data-v="-1" data-k="${esc(k)}">${eu ? 'Não usar' : 'Deixar passar'}</button>` +
+      `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em <b id="rpseg">${seg}</b> s, segue normalmente.</p>` +
+      `</div>`
   );
 }
 function rpUsa(i, k) {
@@ -883,7 +887,8 @@ function monCast(tid, i, livre) {
   if (!livre && !monMgLivre(t, x)) {
     CB.mon = () => monCast(tid, i, true);
     modal(
-      `<h3>⏳ Indisponível</h3><p>Os usos de ${esc(x.n)} acabaram.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>${SES.souMestre ? '<button class="btn pri" data-a="monlib">🔓 Usar mesmo assim</button>' : ''}</div>`
+      `<h3>⏳ Indisponível</h3><p>Os usos de ${esc(x.n)} acabaram.</p><div class="row" style="justify-content:flex-end;gap:8px">` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button>${SES.souMestre ? '<button class="btn pri" data-a="monlib">🔓 Usar mesmo assim</button>' : ''}</div>`
     );
     return;
   }
