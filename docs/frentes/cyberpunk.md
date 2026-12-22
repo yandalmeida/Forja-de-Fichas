@@ -1,6 +1,6 @@
 # Frente: Cyberpunk RED (ficha, criação, Oficina, importar, mesa e combate)
 
-Em andamento: conta 2 (branch claude/cpr-net2), 22/12/2026 00:05
+Em andamento: ninguém
 
 - **Cyberpunk RED, etapa 1 (ficha) entregue e completada com o livro** (2026.12.21-l): pacotes de perícias, armas, equipamento,
 roupas e cyberware dos 10 papéis (Ratos de Rua e Edgerunners) em `ferramentas/cpr/pacotes.py`, catálogo de cyberware (`CPR.CYBER`),
@@ -106,4 +106,12 @@ Leva 2 do token (22/12): etapas de vida (`cpTokVidaHTML`, atalhos `act.cpTokEtap
 (`data-ftoktam`) e imagem "dirigindo" (`f.tokImgMont`, `cpTokVeiculoHTML`). **Entrar em veículo** usa o vínculo de montaria da mesa: `montPode` só aceita veículo
 (`dados.veic`) no Cyberpunk e sem limite de tamanho, `montCusto` 0, `montPainel` → `cpVeicPainel` (Entrar/Sair), `velDe` dá MOV do veículo × 2 a quem dirige.
 Jogador põe na mesa os veículos da própria ficha (Novo token, `data-f`), com os PDE atuais.
-**Falta:** perseguições, motorista com o MOV do veículo na mesa, melhorias do Nômade (garagem por nível); no netrunning, ramos, demônios e defesas.
+**NET, leva 2** (22/12, `src/mod/net/020-net-na-mesa.js`): andar `demonio` (`CPR.DEMONIOS` imp/efreet/balron, Zap do netrunner `netContraDemonio`, chave de estado
+`'<andar>-d'`, Zap do demônio `netDemonioZap`); andar `no` pode ligar a um token do mapa (`tok`): "Atacar com X" (`netUsaNo`) põe `MP.cpFonte` e abre o ataque
+como se fosse o token (`cpAtqFonte` respeita `MP.cpFonte`; sem gastar a ação do token e sem gravar munição em token alheio); vírus no último andar (`netVirus`).
+**Oficina da Família do Nômade** (22/12, `060-veiculos.js`, estilo novo): `CPR.FAMILIA` (veículo e nível mínimo de Moto) e `CPR.UPGRADES` [k,nome,nível,onde,efeito,repete]
+em `ferramentas/cpr/veiculos.py`. Cartão na aba Papel (`cpNomadeHTML`): pega veículo da família (`f.cp.veic[i].fam`) e põe melhorias (`f.cp.veic[i].up`), contador
+escolhas/nível; `melhoriaServe` filtra por tipo de veículo; chassis pesado soma 20 PDE; chassis blindado dá `dados.pb:13` ao token (o PB sai antes do ponto fraco
+dobrar, `cpCobDano`); "Mais assentos" soma 2 lugares no cartão. Moto soma nos testes de veículo (`cpVeicTeste`).
+**Falta:** perseguições; armas instaladas dos veículos como ataques na mesa; só um veículo da família por vez (hoje só o texto avisa); ramos da arquitetura e
+netrunner inimigo (PNJ).

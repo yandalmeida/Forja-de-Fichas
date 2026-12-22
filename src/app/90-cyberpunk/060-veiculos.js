@@ -18,7 +18,10 @@ function cpVeicTeste(ficha, item, rotulo, dv) {
   const calculo = cpCalc(ficha);
   const nivel = +ficha.cp.per[pericia] || 0;
   const nomePericia = (cpPerDe(pericia) || [0, 'Condução'])[1];
-  cpMostra(rotulo + ' (DV ' + dv + ')', calculo.at.ref + nivel, calculo.mod, [['REF', calculo.at.ref], [nomePericia, nivel]]);
+  /* Familiaridade com veículos: o Nômade soma o nível de Moto aos testes de dirigir e pilotar */
+  const moto = ficha.cp.papel === 'nomade' ? ficha.cp.hab : 0;
+  const partes = [['REF', calculo.at.ref], [nomePericia, nivel], ...(moto ? [['Moto', moto]] : [])];
+  cpMostra(rotulo + ' (DV ' + dv + ')', calculo.at.ref + nivel + moto, calculo.mod, partes);
 }
 
 function cpVeicItemHTML(ficha, item, indice) {
@@ -26,7 +29,13 @@ function cpVeicItemHTML(ficha, item, indice) {
   const tipo = veiculo ? {terra: 'Terrestre', mar: 'Marítimo', ar: 'Aéreo'}[veiculo[2]] : 'Veículo';
   const pericia = PERICIA_DO_VEICULO[veiculo ? veiculo[2] : 'terra'];
   const base = cpCalc(ficha).at.ref + (+ficha.cp.per[pericia] || 0);
-  const dados = veiculo ? `${tipo} · MOV ${veiculo[5]} · ${veiculo[4]} lugares · ${veiculo[6]}` : tipo;
+  const assentos = veiculo ? veiculo[4] + 2 * melhoriasDe(item).filter(u => u === 'assentos').length : 0;
+  const pb = melhoriasDe(item).includes('blindado') ? ' · PB 13' : '';
+  const dados = veiculo ? `${item.fam ? 'Da família · ' : ''}${tipo} · MOV ${veiculo[5]} · ${assentos} lugares · ${veiculo[6]}${pb}` : tipo;
+  const melhorias = melhoriasDe(item).length ? `<ul class="cpveicup">${melhoriasDe(item).map(chave => {
+    const melhoria = melhoriaDoCatalogo(chave);
+    return melhoria ? `<li title="${esc(melhoria[4])}"><b>${esc(melhoria[1])}</b> <small class="mute">${esc(melhoria[4])}</small></li>` : '';
+  }).join('')}</ul>` : '';
   const manobras = (CPR.MANOBRAS || []).map(([nome, dv]) =>
     `<option value="${dv}|${esc(nome)}">${esc(nome)} (DV ${dv})</option>`).join('');
   const controle = base <= 9
@@ -34,7 +43,7 @@ function cpVeicItemHTML(ficha, item, indice) {
        ${cpBtn('cpVeicControle', '🎲 Manter o controle (DV 10)', `data-i="${indice}"`, 'btn sm')}` : '';
   return `<div class="card cpbox cpveic"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">
       <h3 style="margin:0">${esc(item.n)}</h3>${cpBtn('cpVeicDel', '✕', `data-i="${indice}" aria-label="Tirar ${esc(item.n)}"`, 'btn sm ghost')}</div>
-    <small class="mute">${dados}</small>
+    <small class="mute">${dados}</small>${melhorias}
     <div class="cpl"><span class="cpn">PDE</span><b class="cpb">${item.pde}</b><span class="mute">/ ${item.max}</span>
       ${cpBtn('cpVeicPde', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar 1 PDE"`, 'btn sm ghost')}
       ${cpBtn('cpVeicPde', '+', `data-i="${indice}" data-d="1" aria-label="Devolver 1 PDE"`, 'btn sm ghost')}
@@ -50,6 +59,58 @@ function cpVeicHTML(ficha) {
   const adicionar = RO ? '' : `<div class="row cpveica"><select id="cpVeicSel" aria-label="Veículo do catálogo"><option value="">Veículo do catálogo…</option>${opcoes}</select>
     ${cpBtn('cpVeicAdd', '+ Veículo', '', 'btn sm')}</div>`;
   return `<h2 class="cph">Veículos</h2>${lista ? `<div class="grid cp2">${lista}</div>` : '<p class="mute">Nenhum veículo.</p>'}${adicionar}`;
+}
+
+/* ---------- Oficina da Família (habilidade Moto do Nômade) ---------- */
+/* ficha antiga (ou ainda não normalizada) pode ter veículo sem a lista de melhorias */
+function melhoriasDe(item) {
+  return Array.isArray(item && item.up) ? item.up : [];
+}
+function melhoriaDoCatalogo(chave) {
+  return ((window.CPR && CPR.UPGRADES) || []).find(u => u[0] === chave) || null;
+}
+const VEICULOS_PEQUENOS = ['moto', 'superbike', 'jetski', 'girocoptero'];
+function melhoriaServe(melhoria, item) {
+  const veiculo = veiculoDoCatalogo(item.k);
+  if (!veiculo) return false;
+  const [chave, tipo] = [veiculo[0], veiculo[2]];
+  const onde = {
+    todos: true,
+    sem_peq: !VEICULOS_PEQUENOS.includes(chave),
+    terramar: tipo === 'terra' || tipo === 'mar',
+    terra: tipo === 'terra',
+    terramar_sem_moto: (tipo === 'terra' || tipo === 'mar') && !['moto', 'superbike', 'jetski'].includes(chave),
+    motos: chave === 'moto' || chave === 'superbike',
+    carros: ['carro', 'esportivo', 'supercarro'].includes(chave),
+    aloj: ['aerozep', 'av4', 'lancha_cab', 'iate', 'carro', 'esportivo', 'supercarro'].includes(chave),
+  }[melhoria[3]];
+  return !!onde && (melhoria[5] || !melhoriasDe(item).includes(melhoria[0]));
+}
+
+/* cada nível de Moto dá uma escolha: um veículo da família ou uma melhoria num veículo da família */
+function cpNomadeHTML(ficha) {
+  const rank = ficha.cp.hab;
+  const daFamilia = ficha.cp.veic.map((item, i) => [item, i]).filter(([item]) => item.fam);
+  const escolhas = daFamilia.length + daFamilia.reduce((soma, [item]) => soma + item.up.length, 0);
+  const permitidos = (CPR.FAMILIA || []).filter(([, minimo]) => minimo <= rank).map(([chave]) => veiculoDoCatalogo(chave)).filter(Boolean);
+  const pegarVeiculo = RO ? '' : `<div class="row cpveica"><select id="cpFamSel" aria-label="Veículo da família">${permitidos.map(v =>
+    `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · MOV ${v[5]}</option>`).join('')}</select>${cpBtn('cpFamAdd', '+ Veículo da família', '', 'btn sm')}</div>`;
+  const lista = daFamilia.map(([item, i]) => {
+    const opcoes = (CPR.UPGRADES || []).filter(m => m[2] <= rank && melhoriaServe(m, item));
+    const melhorar = RO || !opcoes.length ? '' : `<div class="row cpveicm"><select data-famup="${i}" aria-label="Melhoria para ${esc(item.n)}">${opcoes.map(m =>
+      `<option value="${m[0]}">${esc(m[1])} (Moto ${m[2]})</option>`).join('')}</select>${cpBtn('cpFamUp', '+ Melhoria', `data-i="${i}"`, 'btn sm')}</div>`;
+    const tirar = RO ? '' : item.up.map((chave, j) => cpBtn('cpFamUpTira', '✕ ' + esc((melhoriaDoCatalogo(chave) || ['', chave])[1]),
+      `data-i="${i}" data-j="${j}" aria-label="Tirar a melhoria"`, 'btn sm ghost')).join('');
+    return `<div class="cpfam"><b>${esc(item.n)}</b> <small class="mute">${item.pde}/${item.max} PDE</small>
+      ${tirar ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${tirar}</div>` : ''}${melhorar}</div>`;
+  }).join('');
+  return `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Oficina da Família</h3>
+      <span class="chip${escolhas > rank ? ' cpruim' : ''}">Escolhas <b>${escolhas}</b> / ${rank}</span></div>
+    <p class="mute" style="margin:0;font-size:13px">Cada nível de Moto dá uma escolha: um veículo emprestado pela família (até o seu nível) ou uma melhoria
+      num deles. Só um fica com você de cada vez; trocar leva até a manhã seguinte. Destruído, a família conserta em uma semana por 500 eb.
+      O nível de Moto também soma em Dirigir, Pilotar e nas Tecnologias de Veículo.</p>
+    ${pegarVeiculo}${lista || '<p class="mute" style="margin:0">Nenhum veículo da família ainda.</p>'}
+    <p class="mute" style="margin:0;font-size:12.5px">Os veículos da família aparecem também na aba Equipamento e podem ir para a mesa.</p></div>`;
 }
 
 /* bloco do modal "Novo token" da mesa: os veículos da ficha (com os PDE atuais) e os do catálogo viram tokens com PDE e servem de cobertura */
@@ -105,6 +166,40 @@ function cpVeicBater(veiculoToken) {
 }
 
 Object.assign(act, {
+  cpFamAdd() {
+    if (RO) return;
+    const ficha = F();
+    const veiculo = veiculoDoCatalogo(($('#cpFamSel') || {}).value || '');
+    if (!veiculo) return;
+    ficha.cp.veic.push({k: veiculo[0], n: veiculo[1] + ' (família)', pde: veiculo[3], max: veiculo[3], nt: '', fam: true, up: []});
+    cpSalva(ficha);
+  },
+  /* chassis pesado soma 20 PDE no máximo e no atual */
+  cpFamUp(botao) {
+    if (RO) return;
+    const ficha = F();
+    const item = ficha.cp.veic[+botao.dataset.i];
+    const melhoria = melhoriaDoCatalogo(($(`[data-famup="${botao.dataset.i}"]`) || {}).value || '');
+    if (!item || !melhoria || !melhoriaServe(melhoria, item)) return;
+    item.up.push(melhoria[0]);
+    if (melhoria[0] === 'pesado') {
+      item.max += 20;
+      item.pde += 20;
+    }
+    cpSalva(ficha);
+  },
+  cpFamUpTira(botao) {
+    if (RO) return;
+    const ficha = F();
+    const item = ficha.cp.veic[+botao.dataset.i];
+    if (!item) return;
+    const [chave] = item.up.splice(+botao.dataset.j, 1);
+    if (chave === 'pesado') {
+      item.max = Math.max(1, item.max - 20);
+      item.pde = Math.min(item.pde, item.max);
+    }
+    cpSalva(ficha);
+  },
   cpVeicAdd() {
     if (RO) return;
     const ficha = F();
@@ -147,7 +242,8 @@ Object.assign(act, {
     const item = ficha && ficha.cp.veic[+botao.dataset.f];
     const tamanho = veiculo[0] === 'moto' || veiculo[0] === 'superbike' || veiculo[0] === 'jetski' ? 1 : 2;
     const pde = item ? item.pde : veiculo[3];
-    const dados = {veic: veiculo[0], cob: {m: 'aco'}, hp: pde, max: item ? item.max : veiculo[3], ca: 0, mov: veiculo[5]};
+    const dados = {veic: veiculo[0], cob: {m: 'aco'}, hp: pde, max: item ? item.max : veiculo[3], ca: 0, mov: veiculo[5],
+      ...(item && melhoriasDe(item).includes('blindado') ? {pb: 13} : {})};
     const criou = await mpNovoTok({dono: SBuser.id, nome: item ? item.n : veiculo[1], cor: '#475569', tam: tamanho, dados});
     if (criou) closeModal();
   },

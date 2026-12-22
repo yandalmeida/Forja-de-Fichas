@@ -34,7 +34,8 @@ const cpPnjMod=d=>{const hp=+d.hp,mx=+d.max,lz=cpCritMods({crit:d.crit||[]}).tod
 const cpAtqs=()=>[...MO.m.values()].filter(o=>o.tipo==='cpa'&&o.dados);
 const cpDefs=id=>[...MO.m.values()].filter(o=>o.tipo==='cpd'&&o.dados&&o.dados.a===id);
 /* modal de ataque: o jogador escolhe a arma da ficha; o mestre ataca com o PNJ selecionado */
-function cpAtqFonte(){const M=SES.souMestre,s=MP.sel&&MP.toks.get(MP.sel);if(M&&s&&!s.membro)return s;return aoeMeuTok()}
+/* MP.cpFonte: token que o netrunner controla pela NET (torreta, drone); vale só para o ataque aberto pelo quadro da NET */
+function cpAtqFonte(){const M=SES.souMestre,s=MP.sel&&MP.toks.get(MP.sel),ctl=MP.cpFonte&&MP.toks.get(MP.cpFonte);if(ctl)return ctl;if(M&&s&&!s.membro)return s;return aoeMeuTok()}
 let cpTemSup=false;
 function cpAtqModalHTML(pre){cpTemSup=false;const src=cpAtqFonte(),f=minhaFicha(),alvos=[...MP.alvos].map(id=>MP.toks.get(id)).filter(t=>t&&(!src||t.id!==src.id));
  if(!src)return`<h3>🎯 Atacar</h3><p>${SES.souMestre?'Selecione no mapa o token do PNJ que vai atacar (ou ponha o seu token).':'Ponha o seu token no mapa primeiro (Tokens → Meu token).'}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`;
@@ -66,7 +67,7 @@ async function cpAtqVai(){const src=cpAtqFonte();let alvos=[...MP.alvos].map(id=
  if(!src.membro){const sd=src.dados||{},wi=$('#cpq-w')?+$('#cpq-w').value:-1,W=wi>=0?(sd.armas||[])[wi]:null,tp=$('#cpq-t').value,d=($('#cpq-d').value||'').trim()||'3d6',b=rajada&&sd.aut?+sd.aut:Math.round(+$('#cpq-b').value||0),pm=cpPnjMod(sd);
   if(W&&W.cap&&!(+W.mun>0)){sesAvisoTxt('Sem munição: recarregue a '+W.n+' no painel do PNJ.');return}
   arma={n:($('#cpq-n').value||'').trim()||(CP_DVT[tp]||CP_CC[tp])[0],tp,dano:d,meio:!!(CP_CC[tp]&&CP_CC[tp][1]),cdt:W&&+W.cdt?+W.cdt:CP_CC[tp]?2:1,M:cpModos(W||{},tp)};base=b+pm;termos=[[rajada&&sd.aut?'Automática':'base',b],...(pm?[['ferimento',pm]]:[])];
-  if(W&&W.cap){mun=+W.mun||0;gasta=(k=1)=>{const L=(sd.armas||[]).map((x,i)=>i===wi?{...x,mun:Math.max(0,(+x.mun||0)-k)}:x);mpDadosSalva(src,{armas:L})}}else if(!W)mpDadosSalva(src,{atq:b,dano:d})}
+  if(W&&W.cap){mun=+W.mun||0;if(mpPode(src))gasta=(k=1)=>{const L=(sd.armas||[]).map((x,i)=>i===wi?{...x,mun:Math.max(0,(+x.mun||0)-k)}:x);mpDadosSalva(src,{armas:L})}}else if(!W&&mpPode(src))mpDadosSalva(src,{atq:b,dano:d})}
  else{const f=minhaFicha();if(f&&f.cp&&f.cp.morto){sesAvisoTxt('💀 '+f.nome+' morreu: não pode atacar.');return}const c=cpCalc(f),i=+$('#cpq-i').value,a=i===-1?{n:'Briga (desarmado)',per:'briga',dano:cpBrigaDano(f)}:i<-1?(cpGranArmas(f).find(x=>x[0]===i)||[])[1]:f.cp.armas[i];if(!a)return;const tp=cpArmaTipo(a),p=cpPerDe(rajada?'automatica':a.per||(CP_CC[tp]?'armas_brancas':'armas_curtas'));if(!p){sesAvisoTxt('Escolha a perícia da arma na aba Equipamento.');return}
   if(!CP_CC[tp]&&a.cap){if(!(+a.mun>0)){sesAvisoTxt('Sem munição: recarregue a '+(a.n||'arma')+'.');return}mun=+a.mun||0;gasta=(k=1)=>{a.mun=Math.max(0,(+a.mun||0)-k);save(f)}}
   if(a.gk)gasta=()=>{f.cp.gran[a.gk]=Math.max(0,(+f.cp.gran[a.gk]||0)-1);save(f)};
@@ -84,7 +85,7 @@ async function cpAtqVai(){const src=cpAtqFonte();let alvos=[...MP.alvos].map(id=
  if(rajada&&mun!=null&&mun<10){sesAvisoTxt('Precisa de 10 balas no carregador para '+Mo[1].split(' (')[0].toLowerCase()+' (tem '+mun+').');return}
  if(cab)termos.push(['mirando na cabeça',-8]);
  /* fogo de supressão: sem alvo; todos a pé a 25 m testam Concentração contra a rolagem */
- if(modo==='sup'){if(!cpGastaAtq(src,1))return;if(gasta)gasta(10);closeModal();const r=cpRola(base),viz=[...MP.toks.values()].filter(t=>t.id!==src.id&&!t.oculto&&!cpCobEh(t)&&andDe(t)===andDe(src)&&cpMetros(src,t)<=25&&!cpCobEntre(src,t)).map(t=>mpInfo(t).nome);
+ if(modo==='sup'){if(MP.cpFonte!==src.id&&!cpGastaAtq(src,1))return;MP.cpFonte=null;if(gasta)gasta(10);closeModal();const r=cpRola(base),viz=[...MP.toks.values()].filter(t=>t.id!==src.id&&!t.oculto&&!cpCobEh(t)&&andDe(t)===andDe(src)&&cpMetros(src,t)<=25&&!cpCobEntre(src,t)).map(t=>mpInfo(t).nome);
   const det=cpConta(r,termos)+`<div class="cpres esp"><span>Fogo de supressão: ${viz.length?'<b>'+viz.map(esc).join(', ')+'</b>':'ninguém'} a até 25 m (a pé, fora de cobertura e à vista) rola VON + Concentração + 1d10 contra <b>${r.total}</b>. Quem perder usa o próximo movimento para se proteger.</span></div>`;
   sesPublica({label:'Supressão · '+mpInfo(src).nome,total:r.total,det,nat:r.implode?1:undefined});show({label:'Fogo de supressão',total:r.total,det,mudo:true,fica:true});return true}
  /* cobertura: o tiro (não corpo a corpo, não explosivo) em quem está atrás dela acerta a cobertura */
@@ -104,7 +105,7 @@ async function cpAtqVai(){const src=cpAtqFonte();let alvos=[...MP.alvos].map(id=
   /* quem está atrás de cobertura só leva a explosão se ela for destruída; a cobertura também leva o dano */
   const ref=!desv&&cpCobEntre(src,c0)?src:P;/* alvo atrás de cobertura: os vizinhos também contam a partir de quem atacou */
   for(const t of [...alvos]){if(cpCobEh(t))continue;const cv=cpCobEntre(!desv&&t.id===c0.id?src:ref,t);if(!cv)continue;cobDe.set(t.id,{id:cv.id,hp:+cv.dados.hp||0,n:mpInfo(cv).nome});if(!cv.oculto&&!alvos.some(x=>x.id===cv.id))alvos.push(cv)}}
- if(!cpGastaAtq(src,cab||modo||area?1:arma.cdt))return;if(gasta)gasta(modo==='auto'?10:1);closeModal();
+ const pelaNet=MP.cpFonte===src.id;if(!pelaNet&&!cpGastaAtq(src,cab||modo||area?1:arma.cdt))return;if(gasta)gasta(modo==='auto'?10:1);MP.cpFonte=null;closeModal();
  if(modo==='auto')arma={...arma,dano:'2d6',amax:Mo[2]};if(modo==='exp')arma={...arma,dano:'3d6'};delete arma.M;
  const g=modo==='exp'||area?'g'+uid():null;
  if(area){try{if(typeof fxPlay==='function')fxPlay({k:'burst',x:P.x,y:P.y,r:mpCel()*2.5,c:arma.gk==='fum'?'trovej':'fogo'})}catch(e){}
@@ -221,7 +222,7 @@ Object.assign(act,{
  cpCyNovo(b){const k=b.dataset.slot;CPY.add=CPY.add===k?'':k;CPY.ab=-1;renderFicha();const s=$(':is(#v-ficha,#fichaRapB) select[data-cyadd]');if(s)s.focus()},
  cpCyBase(b){if(RO)return;const f=F(),s=CP_SLOTS.find(z=>z[0]===b.dataset.slot);if(!s||!s[4])return;const i=f.cp.cyber.findIndex(y=>cpSlotDe(y)===s[0]&&cpEhBase(s,y));
   if(i>=0)f.cp.cyber.splice(i,1);else{const c=cpCyberDe(s[4]);if(c)f.cp.cyber.unshift({...cpCyberItem(c),parte:s[2],lado:s[3]})}CPY.ab=-1;cpSalva(f)},
- cpatq(){if(SES&&cbPode(()=>act.cpatq()))modal(cpAtqModalHTML())},
+ cpatq(){MP.cpFonte=null;if(SES&&cbPode(()=>act.cpatq()))modal(cpAtqModalHTML())},
  cpAtqVai(b){if(b)b.disabled=true;Promise.resolve(cpAtqVai()).then(ok=>{if(!ok&&b)b.disabled=false})},
  cpDanoMesa(b){cpDanoMesa(b.dataset.v)},
  cpDefRola(b){const o=MO.m.get(b.dataset.v);MP.cpDef=null;closeModal();if(o&&!cpDefs(o.id).length)cpDefGrava(o,b.dataset.e==='1')},
