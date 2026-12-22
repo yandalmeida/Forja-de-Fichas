@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Ficha e mesa mais certas",
+ "corrigido": [
+  "Na criação de personagem de 2024, a armadura e o escudo do pacote da classe agora entram na ficha (antes a CA ficava errada)",
+  "Com 0 PV, os testes contra a morte aparecem sozinhos na aba Combate; dano com 0 PV conta uma falha e dano muito alto mata na hora",
+  "Tirar um talento não baixa mais um atributo que já estava em 20; na criação, o aumento de atributo do 4º nível precisa ser escolhido",
+  "Nas regras de 2014, o descanso longo devolve metade dos dados de vida",
+  "Mesas de SW5e: regra própria, saque em créditos, poderes no Preparar e aviso certo ao entrar com personagem de outro sistema",
+  "Recarregar a página não troca mais o sistema escolhido quando uma mesa de outro sistema ficou aberta"
+ ]
+}
