@@ -3,6 +3,7 @@
   "private": true,
   "description": "A Forja: fichas e mesa virtual de D&D 5e e Cyberpunk RED. Sem dependências; só Node para montar.",
   "scripts": {
+    "previa": "node ferramentas/previa.js",
     "montar": "node ferramentas/montar.js",
     "construir": "node construir.js",
     "sintaxe": "node testes/sintaxe.js",
