@@ -1,0 +1,21 @@
+{
+ "data": "2026-12-22",
+ "titulo": "NET de Cyberpunk como combate de verdade",
+ "novo": [
+  "Botão ⚡ na barra do mapa abre a NET: o mestre monta a arquitetura e põe o ponto de acesso tocando no mapa",
+  "Ponto de acesso escondido: só aparece para quem usar o Scanner e passar do DV",
+  "Black ICE e demônios entram sozinhos na iniciativa; na vez deles o mestre ataca com um toque",
+  "Quem é atacado na NET vê o golpe na própria tela, com o efeito de cada Black ICE (fogo, atributos, programa destruído, travas)",
+  "Arquitetura pública: os outros jogadores acompanham a invasão ao vivo",
+  "Nível Simples, com 2 a 4 andares; as maiores crescem aos poucos até 18"
+ ],
+ "melhor": [
+  "Quadro da NET com fundo animado de símbolos subindo",
+  "No turno, o netrunner escolhe entre uma Ação Carnal e as Ações na NET, como manda o livro",
+  "Parede entre o netrunner e o ponto de acesso impede conectar; Range Upgrade aumenta o alcance para 8 m"
+ ],
+ "corrigido": [
+  "Ficha de Cyberpunk no painel ao lado do mapa: perícias e cyberware não ficam mais espremidos",
+  "Liche e Scorpion não dão mais dano no cérebro (eles baixam atributos)"
+ ]
+}
