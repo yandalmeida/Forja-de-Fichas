@@ -285,15 +285,16 @@ Object.assign(act, {
         `<button class="btn" data-a="ofmovernovo" data-id="${esc(h.id)}">Criar e mover</button></div>`
     );
   },
-  crshare(b) {
+  async crshare(b) {
     const h = HB[b.dataset.id];
     if (!h || !SBuser) return;
-    if (!h.compartilhada) crMarca(h.id, true);
-    modal(crShareHTML(h.id));
+    const cr = await modulo('compartilhar');
+    if (!h.compartilhada) cr.crMarca(h.id, true);
+    modal(cr.crShareHTML(h.id));
     if (view === 'oficina') renderOficina();
   },
-  crpara(b) {
-    crMarca(b.dataset.id, false);
+  async crpara(b) {
+    (await modulo('compartilhar')).crMarca(b.dataset.id, false);
     closeModal();
     if (view === 'oficina') renderOficina();
     show({ label: 'Compartilhamento', total: '✓', det: 'O link deixou de funcionar. Quem já guardou uma cópia continua com ela.' });
@@ -316,7 +317,7 @@ Object.assign(act, {
     const h = HB[b.dataset.id];
     if (!h || !SES) return;
     b.disabled = true;
-    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + crLink(SBuser.id, h.id));
+    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + (await modulo('compartilhar')).crLink(SBuser.id, h.id));
     b.textContent = '✓ Enviado para a mesa';
   },
   crver(b) {
@@ -328,7 +329,7 @@ Object.assign(act, {
   },
   async crguarda(b) {
     b.disabled = true;
-    await crGuarda(b.dataset.v === 'at');
+    await (await modulo('compartilhar')).crGuarda(b.dataset.v === 'at');
   },
   tkgof() {
     modal(

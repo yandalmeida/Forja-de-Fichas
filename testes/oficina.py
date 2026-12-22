@@ -40,6 +40,8 @@ with sync_playwright() as p:
     abre=lambda g,u,i:(E(g,"location.hash='criacao/%s/%s'"%(u,i)),W(g,1000))
     abre(G,'ana','esp1');ok('quem ja tem nao duplica sem querer','Você já tem' in m(G),m(G));E(A,"HB.esp1.r='Agora queima.';HB.esp1.updatedAt=Date.now()+5;persistHB();pushHB('esp1')");W(A);abre(G,'ana','esp1');ok('oferece a versao nova','Atualizar a minha cópia' in m(G));G.click('[data-v=at]');W(G);ok('atualiza a mesma copia',E(G,"Object.values(HB).filter(h=>h.nome==='Espada da Aurora').map(h=>h.r).join()")=='Agora queima.')
     abre(G,'ana','mon1');ok('nao abre o que nao foi compartilhado','não encontrada' in m(G),m(G))
+    # o compartilhamento é um módulo: carrega e deixa as funções à mão dos testes
+    for pg in (A,G): pg.evaluate("()=>modulo('compartilhar').then(m=>Object.assign(window,m))")
     E(A,"crMarca('bg1',true);crMarca('mon1',true)");W(A,900);abre(G,'ana','mon1');ok('monstro abre com a ficha','Lobo das Cinzas' in m(G) and 'CA' in m(G));G.screenshot(path=os.path.join(SAIDA,'criacao_mon.png'));G.click('[data-a=crguarda]');W(G)
     abre(G,'ana','bg1');G.click('[data-a=crguarda]');W(G,1200);ok('talento do antecedente vai junto',E(G,"(()=>{const b=Object.values(HB).find(h=>h.nome==='Ferreiro Rúnico'),t=Object.values(HB).find(h=>h.nome==='Pulso Firme');return !!b&&!!t&&b.tal==='hb_'+t.id&&t.id!=='tal1'})()"))
     E(A,"crMarca('esp1',false)");W(A);abre(G,'ana','esp1');ok('parar de compartilhar fecha o link','não encontrada' in m(G));E(G,"closeModal();ofTipo='mon';renderOficina()");W(G,300);ok('cartao mostra de quem e','de ana' in G.locator('#v-oficina').inner_text());G.screenshot(path=os.path.join(SAIDA,'oficina_mon.png'))

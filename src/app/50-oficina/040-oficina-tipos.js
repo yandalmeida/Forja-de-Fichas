@@ -1,5 +1,10 @@
 /* Tipos de criação da Oficina, grupos do menu e a descrição curta de cada criação */
 injectHB();
+/* exported ofTipoMuda */
+/* tipo de criação aberto na Oficina; o módulo de compartilhar troca por ofTipoMuda */
+function ofTipoMuda(tipo) {
+  ofTipo = tipo;
+}
 let ofTipo = 'sub',
   hbe = null;
 const OF_GRP = [

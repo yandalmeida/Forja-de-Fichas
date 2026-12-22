@@ -1,0 +1,211 @@
+/* Compartilhar criações da Oficina: o link abre a versão atual, e quem recebe guarda uma cópia sua.
+   Módulo baixado na primeira vez que alguém compartilha ou abre um link #criacao/... (entrada em 50-oficina/050-compartilhar.js). */
+const crLink = (u, i) => location.origin + location.pathname + '#criacao/' + u + '/' + encodeURIComponent(i);
+/* o que a criação usa de outra criação: talento do antecedente e magias próprias da espécie */
+function crDeps(h) {
+  const o = [];
+  if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) o.push(h.tal.slice(3));
+  if (h.tipo === 'esp')
+    (h.emag || []).forEach(x => {
+      const m = Object.values(HB).find(
+        y =>
+          y &&
+          !y.deleted &&
+          y.tipo === 'mag' &&
+          x &&
+          x.n &&
+          String(y.nome || '')
+            .trim()
+            .toLowerCase() === String(x.n).trim().toLowerCase()
+      );
+      if (m) o.push(m.id);
+    });
+  return [...new Set(o)].filter(i => HB[i] && !HB[i].deleted);
+}
+function crMarca(id, v) {
+  const h = HB[id];
+  if (!h) return;
+  if (v) {
+    h.compartilhada = true;
+    h.autor = String(nickDe(SBuser) || '').slice(0, 30);
+    h.deps = crDeps(h);
+    h.deps.forEach(i => {
+      if (!HB[i].compartilhada) crMarca(i, true);
+    });
+  } else {
+    delete h.compartilhada;
+    delete h.autor;
+    delete h.deps;
+  }
+  h.updatedAt = Date.now();
+  persistHB();
+  pushHB(id);
+}
+function crShareHTML(id) {
+  const h = HB[id],
+    l = crLink(SBuser.id, id),
+    dp = (h.deps || []).map(i => HB[i] && HB[i].nome).filter(Boolean);
+  return (
+    `<h3>Compartilhar ${esc(h.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link,` +
+    ` vê a criação e guarda uma cópia na própria Oficina. A sua continua só sua.${dp.length ? ' Vai junto: ' + esc(dp.join(', ')) + '.' : ''}</p>
+` +
+    ` <div class="expr">` +
+    `<input id="cr-l" readonly value="${esc(l)}" aria-label="Link da criação"><button class="btn pri" data-a="crcopia">Copiar link</button>` +
+    (`</div>${SES ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SES.nome)}</button>` : ''}
+` +
+      ` <p class="mute" style="font-size:13px;margin:10px 0 0">O link mostra sempre a versão mais nova. Quem já guardou uma cópia decide se` +
+      ` quer atualizar.</p>
+ <div class="row" style="justify-content:space-between;gap:8px;margin-top:14px">`) +
+    `<button class="btn ghost" data-a="crpara" data-id="${esc(id)}" style="color:var(--acc)">Parar de compartilhar</button>` +
+    `<button class="btn pri" data-a="fechamodal">Pronto</button></div>`
+  );
+}
+/* só passa o que a ficha daquele tipo conhece, com o formato certo: dados de outra pessoa não podem quebrar o site */
+function crLimpa(d) {
+  if (!d || typeof d !== 'object' || !TIPOS[d.tipo]) return null;
+  const M = { ...(d.tipo === 'mon' ? MON0() : {}), ...novoHB(d.tipo) },
+    lista = new Set(['feats', 'rs', 'cl', 'a', 'sk', 'props', 'pw', 'etr', 'nat', 'emag', 'res', 'imu', 'tr', 'ac', 'bo', 're', 'le', 'svP', 'skP', 'skE']),
+    o = { tipo: d.tipo };
+  for (const k in d) {
+    if (['id', 'deleted', 'compartilhada', 'autor', 'deps', 'origem', 'updatedAt', 'user_id'].includes(k) || k.startsWith('__')) continue;
+    const v = d[k],
+      m = M[k];
+    if (v == null) continue;
+    if (Array.isArray(m) || (m === undefined && Array.isArray(v))) {
+      if (Array.isArray(v)) o[k] = v.slice(0, 200).filter(x => x != null);
+    } else if (m && typeof m === 'object') {
+      if (typeof v === 'object' && !Array.isArray(v)) o[k] = v;
+    } else if (typeof v === 'object') {
+      if (k === 'dados' || k === 'ef' || (m === undefined && !lista.has(k))) o[k] = v;
+    } else if (typeof v === 'string') o[k] = /^(img|img2|foto)$/.test(k) ? okImg(v) : v.slice(0, 40000);
+    else if (typeof v === 'number' || typeof v === 'boolean') o[k] = v;
+  }
+  for (const k of lista) if (o[k] !== undefined && !Array.isArray(o[k]) && Array.isArray(M[k])) delete o[k];
+  ['feats', 'rs', 'etr', 'nat', 'emag', 'tr', 'bo', 're', 'le', 'pw'].forEach(k => {
+    if (Array.isArray(o[k])) o[k] = o[k].filter(x => typeof x === 'object');
+  });
+  if (d.tipo === 'mon' && Array.isArray(o.ac)) o.ac = o.ac.filter(x => typeof x === 'object');
+  o.nome = String(o.nome || 'Sem nome').slice(0, 120);
+  return seguro(clone(o));
+}
+async function crBusca(u, i) {
+  const r = await SB.rpc('criacao_compartilhada', { p_user: u, p_id: i });
+  if (r.error) throw r.error;
+  const d = r.data;
+  if (!d || !TIPOS[d.tipo]) throw new Error('nao');
+  return d;
+}
+const crCopia = (u, i) => Object.values(HB).find(h => h && !h.deleted && h.origem && h.origem.u === u && h.origem.i === i);
+function crVerHTML(h) {
+  const t = (a, b) => (b ? `<p style="margin:8px 0 0"><b>${esc(a)}.</b> ${esc(b)}</p>` : ''),
+    L = [];
+  if (h.tipo === 'mon') {
+    const m = { ...MON0(), ...h, id: 'cr', at: { ...MON0().at, ...(h.at || {}) } };
+    MONX.cr = m;
+    return monHTML(m);
+  }
+  if (h.img) L.push(`<img src="${okImg(h.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
+  (h.feats || []).forEach(x => L.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
+  (h.etr || []).forEach(x => L.push(t(x.n || '', x.t || ' ')));
+  if (h.tipo === 'tab')
+    L.push(
+      `<ol style="margin:8px 0 0;padding-left:22px">${tabLinhas(h)
+        .slice(0, 100)
+        .map(x => `<li>${esc(typeof x === 'string' ? x : x.t || x.n || x[1] || '')}</li>`)
+        .join('')}</ol>`
+    );
+  if (h.r) L.push(`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(h.r)}</p>`);
+  if (h.uso) L.push(t('Uso', h.uso));
+  return (
+    `<div class="cabecr"><h3 style="margin:0">${esc(h.nome)}</h3><p class="mute" style="margin:2px 0 0">${esc(TIPOS[h.tipo][0])} · ${esc(
+      (() => {
+        try {
+          return hbDesc(h);
+        } catch (e) {
+          return '';
+        }
+      })()
+    )}</p>` + `</div>${L.join('')}`
+  );
+}
+async function crAbre(u, i) {
+  crGuardaPendente([u, i]);
+  if (!window.NUVEM || !window.NUVEM.url) return;
+  if (!SBuser) {
+    setTimeout(() => {
+      if (!SBuser && CR_P && !$('#loginTela'))
+        modal(
+          '<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p><div ' +
+            'class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="fechamodal">Agora ' +
+            'não</button><button class="btn pri" data-a="conta">Entrar</button></div>'
+        );
+    }, 3000);
+    return;
+  }
+  crGuardaPendente(null);
+  if (u === SBuser.id && HB[i] && !HB[i].deleted) {
+    modal(
+      crVerHTML({ ...(HB[i].tipo === 'mon' ? MON0() : {}), ...HB[i] }) +
+        ('<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button ' +
+          'class="btn pri" data-a="fechamodal">Fechar</button></div>')
+    );
+    return;
+  }
+  modal('<p class="mute">Carregando a criação…</p>');
+  try {
+    const d = await crBusca(u, i),
+      h = crLimpa(d);
+    if (!h) throw 0;
+    CB.cr = { u, i, d };
+    const c = crCopia(u, i),
+      novo = c && (+d.updatedAt || 0) > (+c.origem.v || 0),
+      at = d.autor ? String(d.autor).slice(0, 30) : '';
+    modal(
+      crVerHTML(h) +
+        (`<p class="mute" style="margin:14px 0 0">${at ? 'Criação de <b>' + esc(at) + '</b>. ' : ''}<span class="selo s-hb">Homebrew</span>${c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : ''}</p>` +
+          (`<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Fechar</button>${c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : ''}<button` +
+            ` class="btn${c ? '' : ' pri'}" data-a="crguarda">${c ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button>`) +
+          `</div>`)
+    );
+  } catch (e) {
+    modal(
+      '<h3>Criação não encontrada</h3><p>O link pode estar errado, ou quem criou parou de ' +
+        'compartilhar.</p><div class="row" style="justify-content:flex-end"><button class="btn ' +
+        'pri" data-a="fechamodal">Fechar</button></div>'
+    );
+  }
+}
+async function crGuarda(at) {
+  const X = CB.cr;
+  if (!X) return;
+  const mapa = {},
+    poe = async (u, i, d, n) => {
+      const h = crLimpa(d);
+      if (!h) return null;
+      const c = at || n ? crCopia(u, i) : null,
+        id = c ? c.id : uid();
+      mapa[i] = id;
+      Object.assign(h, { id, updatedAt: Date.now(), origem: { u, i, v: +d.updatedAt || 0, n: String(d.autor || '').slice(0, 30) } });
+      if (n < 2)
+        for (const k of (Array.isArray(d.deps) ? d.deps : []).slice(0, 10)) {
+          if (typeof k !== 'string' || mapa[k]) continue;
+          try {
+            await poe(u, k, await crBusca(u, k), n + 1);
+          } catch (e) {}
+        }
+      if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) h.tal = mapa[h.tal.slice(3)] ? 'hb_' + mapa[h.tal.slice(3)] : '';
+      HB[id] = h;
+      pushHB(id);
+      return h;
+    };
+  const h = await poe(X.u, X.i, X.d, 0);
+  persistHB();
+  injectHB();
+  closeModal();
+  if (!h) return;
+  ofTipoMuda(h.tipo);
+  if (view === 'oficina') renderOficina();
+  show({ label: at ? 'Cópia atualizada' : 'Guardado na Oficina', total: '✓', det: esc(h.nome) + ' está em ' + TIPOS[h.tipo][1] + '.' });
+}
+
+export { crLink, crMarca, crShareHTML, crAbre, crGuarda, crLimpa, crVerHTML }; // crLimpa e crVerHTML: os testes conferem dados de fora
