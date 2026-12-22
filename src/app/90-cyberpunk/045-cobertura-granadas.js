@@ -1,3 +1,4 @@
+/* exported cpCobEntre, cpGranArmas, cpGranSelHTML, cpPtQuad */
 /* ===== Cobertura e granadas (mesa de Cyberpunk) =====
    Cobertura: token com dados.cob={m:material}, hp e max. Protege quem está colado nela (até 1 quadrado) do lado de
    quem ataca: ela precisa estar entre os dois, num ângulo de até 60°. Não esquiva e não tem PB; o dano tira PV dela.

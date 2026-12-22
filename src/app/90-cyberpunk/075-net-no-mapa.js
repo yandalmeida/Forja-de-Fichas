@@ -1,4 +1,4 @@
-/* exported cpNetCarnalNaRodada, cpNetComecaAPor */
+/* exported cpNetCarnalNaRodada, cpNetComecaAPor, cpPelaNet, cpRedeArmasHTML, cpRedeResolve */
 /* ================= NET NO MAPA =================
    O ponto de acesso de uma arquitetura é um token do mapa (dados.netp = id da arquitetura), posto pelo mestre no quadro da NET.
    Quem tem o token a até 6 m dele vê "Conectar à NET" no painel do próprio token; conectar abre o quadro da arquitetura.
@@ -34,6 +34,8 @@ const cpNetAlcanceDe = ficha => (ficha && ficha.cp.deck && (ficha.cp.deck.hw || 
 /* ---------- botão ⚡ na barra do mapa ---------- */
 function cpNetBotaoDoMapa() {
   if (!SES || typeof sesCpr !== 'function' || !sesCpr(SES)) return '';
+  /* a mesa de Cyberpunk abriu: já baixa a janela de ataque, para o primeiro tiro não esperar a rede */
+  if (!cpAtaqueMod) cpAtaqueCarrega().catch(() => {});
   const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
   const conectado = !!(meu && meu.dados && meu.dados.net);
   const publica = cpNetArquiteturas().some(o => o.dados.pub);

@@ -227,4 +227,6 @@ na Oficina" cria um PNJ `cpr_pnj` que volta no gerador com ✦. Entradas globais
 (`050`) ficam o rascunho `cw`, `cpNovoRasc`, as linhas de perícia (`cwLinha`, `cwOpcNome`, usadas pela ficha) e `cpWzRender`, que baixa o
 módulo e chama `cpWzDesenha`. O módulo não troca `cw` direto: chama `cpRascunhoLimpa()`. Os testes fazem `Object.assign(window,cpCriacaoMod)`.
 **Editor de token** (porcentagem da vida): mudar a % só grava, sem redesenhar a janela (o redesenho engolia o toque seguinte em Pronto).
-
+**Ataque em módulo** (22/12): `src/mod/cpr-ataque/010-ataque.js` tem `cpAtqModalHTML` e `cpAtqVai` (com `cpTemSup`). No app (`040`) ficam stubs com os
+mesmos nomes: `cpAtqModalHTML` devolve "Abrindo o ataque…" e troca pela janela quando o módulo chega; `cpAtqVai` espera o módulo. A mesa de Cyberpunk
+já baixa o módulo ao desenhar a barra do mapa (`cpNetBotaoDoMapa` chama `cpAtaqueCarrega`). Quem chama de fora (20-mesa, mod/net) não mudou.

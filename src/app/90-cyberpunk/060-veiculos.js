@@ -1,4 +1,4 @@
-/* exported cpVeicHTML */
+/* exported cpVeicHTML, cpArmasDoVeiculo, cpVeicGastaMun */
 /* ================= VEÍCULOS (Cyberpunk RED) =================
    Ficha: f.cp.veic = [{k, n, pde, max, nt}] (chave de CPR.VEICULOS, nome, pontos de dano estruturais atuais e máximos, notas).
    Mesa: veículo = token com dados.veic (chave), dados.cob = {m:'aco'} (serve de cobertura até ser destruído) e hp/max = PDE.
