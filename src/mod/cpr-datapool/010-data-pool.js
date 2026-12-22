@@ -278,5 +278,56 @@ Object.assign(act, {
   }
 });
 
+/* estilo do terminal: vem com o módulo (a página principal fica menor) */
+{
+  const estilo = document.createElement('style');
+  estilo.textContent = `/* ================= Data Pool: a consulta do Cyberpunk como um terminal de Night City ================= */
+.dp{position:relative;margin:14px 0 40px;padding:22px clamp(14px,3vw,30px) 28px;border:1px solid rgba(0,229,255,.28);border-radius:16px;overflow:hidden;
+ background:radial-gradient(120% 80% at 50% 0%,rgba(0,229,255,.08),transparent 60%),linear-gradient(180deg,#070b12,#05070b);
+ box-shadow:0 0 0 1px rgba(0,229,255,.06) inset,0 0 50px rgba(0,229,255,.08);animation:dpLiga .5s ease-out}
+/* linhas de monitor velho por cima de tudo */
+.dp::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+@keyframes dpLiga{0%{opacity:0;filter:brightness(2) saturate(0)}30%{opacity:1}45%{opacity:.6}60%{opacity:1;filter:none}}
+.dp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.dp-boot{margin:0 0 6px;font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#00ffaa;letter-spacing:.04em;opacity:.85}
+.dp-boot::after{content:'_';animation:dpCursor 1s steps(1) infinite}
+@keyframes dpCursor{50%{opacity:0}}
+.dp-tit{position:relative;margin:0;font:900 clamp(34px,7vw,64px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:#e9fbff;
+ text-shadow:0 0 18px rgba(0,229,255,.55)}
+.dp-tit::before,.dp-tit::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.dp-tit::before{color:#ff3355;transform:translate(2px,0);clip-path:inset(0 0 62% 0);animation:dpGlitch 4.2s infinite steps(1)}
+.dp-tit::after{color:#00e5ff;transform:translate(-2px,0);clip-path:inset(58% 0 0 0);animation:dpGlitch 3.1s infinite steps(1) reverse}
+@keyframes dpGlitch{0%,86%,100%{transform:none;opacity:0}88%{transform:translate(3px,-1px);opacity:.9}92%{transform:translate(-3px,1px);opacity:.8}96%{transform:translate(1px,0);opacity:.6}}
+.dp-sub{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.dp-cmd{display:flex;align-items:center;gap:10px;margin:18px 0 14px;padding:4px 14px;border:1px solid rgba(0,229,255,.4);border-radius:10px;background:rgba(0,0,0,.45);
+ box-shadow:0 0 16px rgba(0,229,255,.12) inset}
+.dp-cmd span{font:800 20px ui-monospace,monospace;color:#00ffaa}
+.dp-cmd input{flex:1;border:0;background:transparent;box-shadow:none;font:500 16px ui-monospace,SFMono-Regular,Menlo,monospace;color:#e9fbff;padding:10px 0;min-height:44px}
+.dp-cmd input:focus{outline:none}.dp-cmd:focus-within{border-color:#00e5ff;box-shadow:0 0 0 2px rgba(0,229,255,.25),0 0 16px rgba(0,229,255,.18) inset}
+.dp-dirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.dp-dir{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;
+ padding:10px 12px;border:1px solid rgba(0,229,255,.2);border-radius:10px;background:rgba(10,18,26,.8);color:var(--ink);cursor:pointer;min-height:56px;
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.dp-dir .dp-ic{grid-row:1/3;font-size:20px;color:#00e5ff}.dp-dir b{font-size:14.5px}
+.dp-dir small{font:12px ui-monospace,monospace;color:var(--mute)}
+.dp-dir:hover{border-color:#00e5ff;background:rgba(0,229,255,.08)}
+.dp-dir.on{border-color:#ff3355;background:rgba(255,51,85,.12);box-shadow:0 0 14px rgba(255,51,85,.25)}.dp-dir.on .dp-ic{color:#ff3355}
+.dp-fontes{margin:12px 0 6px}
+.dp-n{margin:14px 0 10px;font:600 13px ui-monospace,monospace;color:#00ffaa}
+.dp-h{margin:16px 0 8px;font:700 13px ui-monospace,monospace;color:#00ffaa;letter-spacing:.04em;text-transform:lowercase}
+.dp-inicio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.dp-inicio{grid-template-columns:1fr}}
+.dp-dicas{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--mute);font-size:14.5px}
+.dp-vazio{grid-column:1/-1;color:var(--mute);font-family:ui-monospace,monospace}
+/* cada verbete é um registro: barra de título com o número e o diretório */
+.dp .cptv{padding:0 0 12px;border:1px solid rgba(0,229,255,.22);background:rgba(8,13,20,.92);border-radius:10px;overflow:hidden}
+.dp .cptv>*:not(.dp-barra){margin-left:14px;margin-right:14px}
+.dp-barra{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;margin-bottom:10px;font:600 11px ui-monospace,monospace;letter-spacing:.06em;
+ color:#06070b;background:linear-gradient(90deg,#00e5ff,#00b8d4)}
+.dp .cptv h3{color:#e9fbff}.dp .cptv dt{color:#00e5ff;opacity:.8}
+@media (prefers-reduced-motion:reduce){.dp,.dp-tit::before,.dp-tit::after,.dp-boot::after{animation:none}.dp-tit::before,.dp-tit::after{display:none}}`;
+  document.head.appendChild(estilo);
+}
+
 /* o que o resto do site usa deste módulo */
 export { cpTomo, cptVerbetes, invalidar, CPT };
