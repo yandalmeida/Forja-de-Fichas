@@ -118,6 +118,18 @@ with sync_playwright() as p:
     ok('Fera do Céu: PV 4 + 4 × nível', E("companheiroMon(fichas.feras,calc(fichas.feras),'ceu').pv") == 24)
     ok('botão Companheiro na linha da Marca do Caçador', E("botoesDeSubclasseHTML(fichas.feras,{id:'marca'},2).includes('companheiro')"))
 
+    # Dragão (Forma Estrelada): d20 mínimo 10 em INT/SAB e concentração
+    ok('Dragão: mínimo 10 em INT, SAB e concentração, não em FOR', E("JSON.stringify([minimoDoDragao({estrela:'dragao'},'int'),minimoDoDragao({estrela:'dragao'},'conc'),minimoDoDragao({estrela:'dragao'},'for'),minimoDoDragao({estrela:'arqueiro'},'sab')])") == '[{"min":10},{"min":10},{},{}]')
+    E("window.__show=show;window.__ult=null;show=o=>{window.__ult=o};window.__rv=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>{a[0]=0;return a}")
+    E("rollD20('Teste de INT',2,{min:10})"); W(200)
+    ult = E("JSON.stringify(window.__ult)")
+    E("crypto.getRandomValues=window.__rv;show=window.__show")
+    ok('rolagem com mínimo: um 1 vira 10', ult and '"total":12' in ult.replace(' ', ''), ult)
+    # Rajada de Cura e Dano
+    ok('Mão da Cura pela Rajada (sb_raj), sem Foco', E("botoesDeSubclasseHTML({...fichas.monge,classes:[{c:'monge',n:11,sk:'misericordia'}]},{id:'sb_raj'},2).includes('data-r=\"sb_raj\"')"))
+    # Orientação
+    ok('Orientação: +1d4 nos testes enquanto durar', E("JSON.stringify(EF_MAG['orientação'])") == '{"cond":[],"quando":"sempre","eu":1,"dk":"1d4"}')
+
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

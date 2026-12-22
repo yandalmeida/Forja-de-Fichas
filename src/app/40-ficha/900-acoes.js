@@ -144,12 +144,12 @@ Object.assign(act, {
       c = calc(f),
       k = b.dataset.v,
       d = PROFS.FN[k] || [k, k, 'int'];
-    rollD20(d[1], ferBonus(f, c, k), vanX(tokDaFicha(), 'chk', '', penX(c, (f.ferA || {})[k] || d[2])));
+    rollD20(d[1], ferBonus(f, c, k), { ...vanX(tokDaFicha(), 'chk', '', penX(c, (f.ferA || {})[k] || d[2])), ...minimoDoDragao(f, (f.ferA || {})[k] || d[2]) });
   },
   chk(b) {
     const c = calc(F()),
       a = b.dataset.v;
-    rollD20('Teste de ' + AN[a], c.m[a] + c.it.chk, vanX(tokDaFicha(), 'chk', a, penX(c, a)));
+    rollD20('Teste de ' + AN[a], c.m[a] + c.it.chk, { ...vanX(tokDaFicha(), 'chk', a, penX(c, a)), ...minimoDoDragao(F(), a) });
   },
   svr(b) {
     const c = calc(F()),
@@ -163,7 +163,7 @@ Object.assign(act, {
       c = calc(f),
       k = b.dataset.v,
       sa = (f.skA || {})[k] || (SK.find(x => x[0] === k) || [])[2];
-    rollD20(SKN[k], c.sk[k], vanX(tokDaFicha(), 'chk', sa, penX(c, sa, k === 'furt' && c.furtDes)));
+    rollD20(SKN[k], c.sk[k], { ...vanX(tokDaFicha(), 'chk', sa, penX(c, sa, k === 'furt' && c.furtDes)), ...minimoDoDragao(f, sa) });
   },
   ini() {
     const f = F(),

@@ -419,6 +419,10 @@ function vanTeste(t, tipo, at) {
     efsDe(t).forEach(e => {
       if (e.ds) o.dd.push([e.ds, e.n]);
     });
+  if (tipo === 'chk')
+    efsDe(t).forEach(e => {
+      if (e.dk) o.dd.push([e.dk, e.n]); // dado nos testes (Orientação)
+    });
   if (!cbOn('van')) return o;
   const L = condDe(t),
     r14 = regraDe(t) === '2014',
@@ -512,6 +516,7 @@ const efNum = e =>
         e.ret ||
         e.da ||
         e.ds ||
+        e.dk ||
         e.dc ||
         e.ca ||
         e.vel ||
@@ -551,6 +556,7 @@ function efDetalhe(e) {
         : (e.per.cura ? 'cura ' : '') + e.per.e + (e.per.tp ? ' ' + e.per.tp : '') + ' no ' + (e.per.q === 'ini' ? 'começo' : 'fim') + ' do turno'
     );
   if (e.ca) p.push('CA ' + sg(+e.ca));
+  if (e.dk) p.push(e.dk + ' nos testes');
   if (e.da || e.ds) p.push((e.da || e.ds) + ' em ' + [e.da && 'ataques', e.ds && 'salvaguardas'].filter(Boolean).join(' e '));
   if (e.dc) p.push('quem ataca: ' + e.dc);
   if (e.bi) p.push('Inspiração de Bardo: soma ' + e.bi + ' a uma rolagem de d20');
@@ -599,6 +605,7 @@ function efMonta(t, conds, de, M) {
     'livre',
     'da',
     'ds',
+    'dk',
     'dc',
     'ca',
     'vel',
@@ -1033,6 +1040,7 @@ const EF_MAG = {
   invisibilidade: { cond: ['invisivel'], quando: 'sempre', eu: 1, atk: 2 },
   'invisibilidade maior': { cond: ['invisivel'], quando: 'sempre', eu: 1 },
   bênção: { cond: [], quando: 'sempre', eu: 1, da: '1d4', ds: '1d4' },
+  orientação: { cond: [], quando: 'sempre', eu: 1, dk: '1d4' },
   perdição: { cond: [], da: '-1d4', ds: '-1d4' },
   'escudo da fé': { cond: [], quando: 'sempre', eu: 1, ca: 2 },
   'escudo arcano': { cond: [], quando: 'sempre', eu: 2, ca: 5 },

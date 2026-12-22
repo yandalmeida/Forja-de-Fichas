@@ -112,14 +112,17 @@ function rollD20(label, bonus, extra) {
     duo = m !== 0 || mix;
   const bonM = bonus + (+extra.pen || 0) + (V0.pen || 0);
   bonus = bonM + D0.v;
-  const a = rnd(20),
-    b = duo ? rnd(20) : null,
+  // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
+  const piso = x => (extra.min ? Math.max(extra.min, x) : x),
+    a = piso(rnd(20)),
+    b = duo ? piso(rnd(20)) : null,
     nt = x => (x === 1 ? Math.max(a, b) : x === -1 ? Math.min(a, b) : a),
     nat = nt(m);
   const det =
     (m ? `2d20[${a},${b}] ${m > 0 ? 'maior' : 'menor'}` : mix ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
     (bonM ? ` ${bonM < 0 ? '−' : '+'}${Math.abs(bonM)}` : '') +
-    (D0.txt ? ' ' + D0.txt : '');
+    (D0.txt ? ' ' + D0.txt : '') +
+    (extra.min ? ` (d20 mínimo ${extra.min})` : '');
   const ct = extra.crit || 20;
   let after = extra.after,
     altxt = '',

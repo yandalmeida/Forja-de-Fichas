@@ -56,5 +56,9 @@ Técnica da Mão Aberta (`maoab` em `ecoClasseHTML`/`ecoClasse` + `act.maoab`; E
   resistências de `defFicha` com a fúria ligada).
 - Companheiro Primitivo (Mestre das Feras 2024): `COMPANHEIROS`, `companheiroMon`, `companheiroCria` em 20-mesa/150 (token com `dados.mon`,
   `compSrc`); botão na linha da Marca do Caçador.
-**Fila:** Rajada de Cura e Dano (misericórdia 11º), Dragão da Forma Estrelada no d20 (mínimo 10), Galhos da Árvore (reação de puxar), comandos
-do companheiro (ação bônus) e Fúria Bestial, magias com duração sem automação (Orientação, Escuridão, Piscar, Muralhas, Animar Objetos).
+**2026.12.24-x ✅:** Dragão da Forma Estrelada (`minimoDoDragao` → `extra.min` em `rollD20`, d20 mínimo 10 em testes de INT/SAB, ferramentas e na
+concentração de `concTeste`, 20-mesa/130); Rajada de Cura e Dano (botão Mão da Cura na linha `sb_raj`, sem Foco); Orientação (`EF_MAG['orientação']`
+com `dk:'1d4'`, novo campo de efeito lido por `vanTeste` nos testes); Escuridão, Muralha de Força e Muralha de Pedra como zonas (`ZON`; a Escuridão
+já entra na regra de visão por `NEV_RX`).
+**Fila:** Galhos da Árvore (reação de puxar), comandos do companheiro (ação bônus) e Fúria Bestial, Animar Objetos, Passo Distante e Aljava Veloz
+(ação bônus repetida), Círculo de Poder.

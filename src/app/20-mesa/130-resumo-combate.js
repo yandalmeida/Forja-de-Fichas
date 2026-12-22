@@ -484,8 +484,9 @@ function sconcRola(dc) {
     V = vanTeste(aoeMeuTok(), 'sv', 'con'),
     DD = ddRola(V.dd),
     vm = vanM(V, modo === 1, modo === -1),
-    a = rnd(20),
-    b = vm ? rnd(20) : null,
+    piso = minimoDoDragao(f, 'conc').min || 0, // Forma Estrelada (Dragão): 9 ou menos vale 10
+    a = Math.max(piso, rnd(20)),
+    b = vm ? Math.max(piso, rnd(20)) : null,
     nat = vm === 1 ? Math.max(a, b) : vm === -1 ? Math.min(a, b) : a,
     t = nat + c.sv.con + AB.v + V.pen + DD.v,
     ok = t >= dc,

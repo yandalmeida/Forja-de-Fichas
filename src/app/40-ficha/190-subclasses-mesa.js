@@ -7,7 +7,7 @@
      seguinte e absorve o dano antes dos PV temporários (danoNaFicha, 20-mesa/130). O recurso 'protecao' guarda os PV gastos.
    - Forma Estrelada (druida do Círculo das Estrelas): gasta uma Forma Selvagem e escolhe a constelação (f.estrela). Arqueiro vira uma arma
      temporária da ficha (ataque mágico com SAB, radiante, 18 m); Cálice soma a cura extra nas magias de cura com espaço (doCast);
-     Dragão fica como lembrete. No 10º o dado dobra e dá para trocar a constelação sem gastar.
+     Dragão põe o d20 mínimo 10 em testes de INT/SAB e na concentração (minimoDoDragao). No 10º o dado dobra e dá para trocar a constelação sem gastar.
    - Bárbaros de 2024 ao entrar em fúria (aoEntrarEmFuria, chamado em dxtog): Árvore do Mundo ganha PV temporários = nível de bárbaro e, a
      cada turno, dá d6 (quantos o bônus de dano de fúria) a quem estiver marcado (botão Força Vital); Coração Selvagem escolhe Águia, Lobo ou
      Urso (f.feraFuria; o Urso entra nas resistências em defFicha, 20-mesa/120).
@@ -87,6 +87,9 @@ function botoesDeSubclasseHTML(f, r, resta) {
   if (RO) return '';
   const des = resta > 0 ? '' : ' disabled';
   let h = '';
+  // Rajada de Cura e Dano (11º): a Mão da Cura sem gastar Foco, pagando com um uso da Rajada
+  if (r.id === 'sb_raj' && ehMonjeMisericordia(f))
+    h += `<button class="btn sm" data-a="maocura" data-r="sb_raj"${des} title="Na Rajada de Golpes, troca um golpe pela Mão da Cura sem Foco">Mão da Cura</button>`;
   if (r.id === pontoDoMonge(f) && ehMonjeMisericordia(f))
     h += `<button class="btn sm" data-a="maocura" data-r="${r.id}"${des} title="Ação: cura o dado de Artes Marciais + SAB">Mão da Cura</button>`;
   if (r.id === 'forma' && ehDruidaEstrelas(f))
@@ -140,6 +143,8 @@ const CONSTELACOES = {
   calice: { n: 'Cálice', t: 'Ao curar com magia que gasta espaço, você recupera também 1d8 + SAB (2d8 no 10º).' },
   dragao: { n: 'Dragão', t: 'Em testes de INT e SAB e em salvaguardas de concentração, um d20 de 9 ou menos vale 10. No 10º, voo de 6 m.' }
 };
+/* Dragão: em testes de INT e SAB e nas salvaguardas de concentração ('conc'), o d20 vale no mínimo 10 */
+const minimoDoDragao = (f, atributo) => (f && f.estrela === 'dragao' && ['int', 'sab', 'conc'].includes(atributo) ? { min: 10 } : {});
 const dadoDaEstrela = f => (nvCl(f, 'druida') >= 10 ? '2d8' : '1d8');
 function constelacaoHTML(f, trocando) {
   const botoes = Object.entries(CONSTELACOES)

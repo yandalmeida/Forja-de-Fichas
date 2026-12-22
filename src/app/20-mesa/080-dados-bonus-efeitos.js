@@ -437,6 +437,9 @@ const ZON = {
   'escuridão enlouquecedora': { w: 'ini', semSv: 1 },
   'presença régia': { w: 'ent fim', semSv: 1, em: 1, op: 1, cond: ['caido'], solto: 1 },
   silêncio: { w: '' },
+  escuridão: { w: '' }, // a zona escurece a área: quem está dentro ou do outro lado não é visto (NEV_RX, 20-mesa/060)
+  'muralha de força': { w: '' },
+  'muralha de pedra': { w: '' },
   'névoa obscurecente': { w: '' }
 };
 /* magias em que passar na salvaguarda evita todo o dano, e não só metade */
