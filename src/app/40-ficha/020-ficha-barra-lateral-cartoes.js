@@ -530,7 +530,7 @@ function renderFicha() {
         return W.length || E.length
           ? `<optgroup label="Homebrew (Oficina)">${W.map(h => `<option value="h${esc(h.id)}">⚔ ${esc(h.nome || 'Arma')} (${esc(h.dado || '')})</option>`).join('')}${E.map(h => `<option value="E${esc(h.id)}">🛡 ${esc(h.nome || 'Escudo')} (+${+h.ca || 2} CA)</option>`).join('')}</optgroup>`
           : '';
-      })()}<optgroup label="Armaduras">${Object.entries(ARM)
+      })()}<optgroup label="Armaduras">${armDoModo(f)
         .filter(([k]) => k !== 'nenhuma')
         .map(([k, v]) => `<option value="a${k}">${v[0]} (CA ${v[1]})</option>`)
         .join('')}</optgroup>` +
@@ -554,7 +554,7 @@ function renderFicha() {
       ]
         .map(([g, , fn]) => {
           const o = Object.entries(TL.I)
-            .filter(([, v]) => !v.oculto && fn(v) && (v.pk === 'hb' || okPk(f, v, 1)))
+            .filter(([, v]) => !v.oculto && fn(v) && (okHb(f, v) || okPk(f, v, 1)))
             .sort((a, b) => a[1].n.localeCompare(b[1].n));
           return o.length
             ? `<optgroup label="${g}">${o.map(([k, v]) => `<option value="${k}">${esc(v.n)}${v.sint ? ' (sint.)' : ''}</option>`).join('')}</optgroup>`
@@ -563,7 +563,7 @@ function renderFicha() {
         .join('')}</select>` +
       `<button class="btn" data-a="itadd">Adicionar</button></div></div></details><div class="grid" style="margin-top:10px">
   <div class="row" style="gap:8px;margin-bottom:10px">` +
-      `<button class="btn" data-a="imnovo">✦ Criar item mágico</button></div>
+      `${ehSw(f) ? '' : '<button class="btn" data-a="imnovo">✦ Criar item mágico</button>'}</div>
   <label>Item personalizado</label>` +
       `<div class="cr" style="grid-template-columns:minmax(0,1fr) 70px 80px 44px;margin:0"><input id="ic-n" placeholder="Nome" aria-label="Nome do item">` +
       `<input id="ic-q" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantidade"><input id="ic-kg" type="number" min="0" step="0.1" placeholder="kg" inputmode="decimal" aria-label="Peso em kg">` +
@@ -595,11 +595,14 @@ function renderFicha() {
       `</div>${fotoAjHTML(f)}<p class="mute" style="font-size:13px;margin:8px 0 0">A imagem é reduzida automaticamente para ocupar pouco espaço.</p>` +
       `<p class="mute" style="font-size:13px;margin:6px 0 0">${f.tokImg ? 'No mapa, o token usa uma imagem própria.' : 'No mapa, o retrato também vira o token.'} <button class="lnk" data-a="oftok">Editar o token na Oficina →</button>` +
       `</p></div>${temaHTML(f)}${compHTML(f)}<div class="card"><h3>Regras</h3>${
-        f.sis === '2014'
-          ? `<p style="margin:0"><b>D&amp;D 5e (2014)</b> <span class="mute">· raças, antecedentes, características e talentos da versão 2014</span>` +
-            `</p>${packChips(f.packs, '2014', 'fpack')}`
-          : `<div class="seg"><button data-a="fsis" data-v="2024" class="${f.sis === '2024' ? 'on' : ''}">D&amp;D 2024</button>` +
-            `<button data-a="fsis" data-v="hb" class="${f.sis === 'hb' ? 'on' : ''}">Homebrew</button></div>
+        ehSw(f)
+          ? '<p style="margin:0"><b>SW5e</b> <span class="mute">· regras do 5e (2014) com o conteúdo de Star Wars: espécies, classes, ' +
+            'arquétipos, antecedentes, talentos, poderes e equipamento</span></p>'
+          : f.sis === '2014'
+            ? `<p style="margin:0"><b>D&amp;D 5e (2014)</b> <span class="mute">· raças, antecedentes, características e talentos da versão 2014</span>` +
+              `</p>${packChips(f.packs, '2014', 'fpack')}`
+            : `<div class="seg"><button data-a="fsis" data-v="2024" class="${f.sis === '2024' ? 'on' : ''}">D&amp;D 2024</button>` +
+              `<button data-a="fsis" data-v="hb" class="${f.sis === 'hb' ? 'on' : ''}">Homebrew</button></div>
   ${f.sis === '2024' ? `${packChips(f.packs, '2024', 'fpack')}` : `<p class="mute" style="font-size:14px;margin:10px 0 0">Todos os livros e as criações da <a href="#oficina">Oficina de Homebrew</a>.</p>`}`
       }
   <p class="mute" style="font-size:13px;margin:8px 0 0">Define o que aparece nos catálogos. O que já está na ficha continua funcionando.</p>` +

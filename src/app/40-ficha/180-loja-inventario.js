@@ -179,7 +179,7 @@ function ljItens() {
           : '')
     })
   );
-  Object.entries(ARM)
+  armDoModo(F())
     .filter(([k]) => k !== 'nenhuma')
     .forEach(([k, v]) =>
       L.push({
@@ -201,7 +201,7 @@ function ljItens() {
     );
   L.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA' });
   Object.entries(TL.I).forEach(([k, d]) => {
-    if (!d || !d.n) return;
+    if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
     const cat = ljCatDe(d, k),
       nb = ARM_I.test(k) || ESC_I.test(k) ? +String(k).slice(-1) : +d.arma || 0,
       rar =
@@ -317,7 +317,7 @@ function ljCestaHTML(f) {
                   l.base === 'w'
                     ? `<select data-ljbase="${i}" aria-label="Arma base">${WP.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('')}</select>`
                     : l.base === 'a'
-                      ? `<select data-ljbase="${i}" aria-label="Armadura base">${Object.entries(ARM)
+                      ? `<select data-ljbase="${i}" aria-label="Armadura base">${armDoModo(F())
                           .filter(([q]) => q !== 'nenhuma')
                           .map(([q, v]) => `<option value="${q}"${l.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
                           .join('')}</select>`

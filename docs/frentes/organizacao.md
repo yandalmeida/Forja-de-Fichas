@@ -11,6 +11,21 @@ Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
   - Custo: o código do aplicativo ficou ~9% maior depois de comprimido (indentação); a construção não minifica. Se pesar, o próximo passo
     é tirar o espaço do começo das linhas no `construir.js` (cuidado com textos entre crases).
   - Próximo: módulos (Tomo como `src/mod/tomo/`), e nomes curtos virando nomes que se entendem, aos poucos.
+- **Modernização, leva 2 (22/12, conta 1, branch `claude/moderniza2`)**: de 60,0% para 65,2%.
+  - Tomo das Brasas virou módulo (`src/mod/tomo/`, 69 KB a menos na primeira carga). No app ficam `renderTomo` (abre o módulo e
+    mostra "Abrindo o Tomo…" na primeira vez) e `tmFicha` (ficha-modelo usada pelo módulo e pelos testes). `testes/tomo.py` carrega o
+    módulo com `modulo('tomo').then(T=>Object.assign(window,T))`.
+  - Módulo `importar` também no formato do Prettier (`testes/pdfs.py` lê o `PI_MOLDE` com espaço ao redor do `=`).
+  - `ferramentas/quebra-html.js`: corta textos longos de HTML com crase em pedaços ligados por `+`, só entre `>` e `<` (o HTML montado
+    é o mesmo). Rodado em `src/app` (menos Cyberpunk), `src/mod/importar` e `src/mod/tomo`: 260 textos. Depois, Prettier.
+  - Testes das contas: 60 de 60 (meta atingida).
+  - Correções de sistemas misturados (achadas por um agente verificador; teste novo `testes/sistemas_separados.py`, grupo 4):
+    Oficina de tokens por sistema (`ftokMeus` usa `mundoDe(f)===modoSis()`), lixeira no token do personagem (`ftokapagar`,
+    `TOK_CAMPOS`, `ftokTemEstilo`) e tokens na Oficina do SW5e (`swOficinaTokensHTML`); assistente sempre com rascunho do sistema aberto
+    (`renderWz`; `rgficha` em mesa de SW5e); subir de nível sugere classe do próprio mundo; loja, "Adicionar" e editores de D&D sem
+    armaduras e itens do SW5e (`armDoModo`, `ehPacoteSw`); homebrew do D&D fora das fichas de SW5e (`okHb`); catálogo de magias do D&D
+    não manda ligar o SW5e; Oficina e bônus de item sem classes do SW5e (`classesDnd`); textos de SW5e no poder personalizado e no
+    cartão de Regras.
 
 - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
 ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
@@ -71,3 +86,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberware, Equipamento e Fluxovida de Cyberpunk | 22,6% | 25,4% | 7,3% | 5/61 | 41/60 |
 | 22/12/2026 | Modernização em lote: Prettier, 51 avisos, +15 contas | 60,0% | 70,6% | 6,2% | 56/61 | 56/60 |
 | 22/12/2026 | Cyberpunk: perseguição, Encarada e ramos da NET | 60,1% | 70,7% | 6,4% | 56/61 | 56/60 |
+| 22/12/2026 | Leva 2: Tomo em módulo, HTML longo cortado, correções entre sistemas | 65,2% | 77,9% | 10,1% | 56/61 | 60/60 |

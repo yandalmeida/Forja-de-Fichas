@@ -15,6 +15,7 @@ function renderLu() {
     epic = nv === 19 && f.sis !== '2014';
   const gains = R.doNivel(cls, nv, sk, f.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
   const livres = Object.keys(CL).filter(k => !f.classes.some(x => x.c === k) && spOk(f, CL[k]));
+  if (livres.length && !livres.includes(lu.nc)) lu.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
   const attrOpts = sel => A.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${AN[a]} (${f.attr[a]})</option>`).join('');
   let h =
     `<h3>Subir para o nível ${c.lvl + 1}</h3>

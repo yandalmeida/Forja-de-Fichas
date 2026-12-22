@@ -537,8 +537,8 @@ Object.assign(act, {
   rgficha() {
     const r = rgDe();
     if (!r) return;
-    w = newDraft();
-    if (r.sis !== 'livre') {
+    w = sesMundo(SES) === 'sw5e' ? swNovoRascunho() : newDraft(); // mesa de SW5e cria ficha de SW5e
+    if (r.sis !== 'livre' && !ehSw(w)) {
       w.sis = r.sis;
       if (!BGT(w)[w.bg]) w.bg = 'soldado';
     }

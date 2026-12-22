@@ -622,7 +622,8 @@ function renderCat() {
     (l.length ? '' : '<p class="mute">Nenhuma magia encontrada.</p>') +
     (() => {
       if (!q) return '';
-      const fora = MG.lista.filter(s => !okPk(f, s, 1) && magBate(s, q));
+      // magias em livros desligados desta ficha (os poderes do SW5e e as magias do D&D nunca se misturam: não dá para ligar)
+      const fora = MG.lista.filter(s => !okPk(f, s, 1) && ehPacoteSw(s.pk) === ehSw(f) && magBate(s, q));
       const pks = [...new Set(fora.map(s => s.pk).filter(p => p && PACKS[p] && optL(f.sis).includes(p)))];
       return fora.length
         ? `<div class="info">${fora
@@ -900,10 +901,11 @@ function magCustomHTML(i) {
   const ed = !!sp;
   EFT = clone(d.ef || {});
   return (
-    `<h3>${ed ? 'Editar magia personalizada' : 'Magia personalizada'}</h3>
- <div class="mini"><div style="grid-column:span 2">` +
+    `<h3>${ehSw(F()) ? (ed ? 'Editar poder personalizado' : 'Poder personalizado') : ed ? 'Editar magia personalizada' : 'Magia personalizada'}</h3>
+ <div class="mini">` +
+    `<div style="grid-column:span 2">` +
     `<label for="mc-n">Nome</label><input id="mc-n" maxlength="60" value="${esc(sp ? sp.nome : '')}" placeholder="Ex.: Lâmina Wuju">` +
-    `</div><div><label for="mc-l">Círculo</label><select id="mc-l">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${sp && +sp.nv === n ? ' selected' : ''}>${n ? n + 'º' : 'Truque'}</option>`).join('')}</select>` +
+    `</div><div><label for="mc-l">Círculo</label><select id="mc-l">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${sp && +sp.nv === n ? ' selected' : ''}>${n ? n + 'º' : ehSw(F()) ? 'À vontade' : 'Truque'}</option>`).join('')}</select>` +
     `</div></div>
  <div class="mini"><div><label for="mc-t">Tempo</label><input id="mc-t" value="${esc(d.t || '')}" placeholder="Ação">` +
     `</div><div><label for="mc-du">Duração</label><input id="mc-du" value="${esc(d.dur || '')}" placeholder="Instantânea">` +
@@ -979,11 +981,11 @@ function infoMag(i) {
   modal(
     `<h3>${esc(sp.nome)}${sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : ''}</h3>${
       d
-        ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
+        ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : ehSw(f) ? 'À vontade' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
  <div class="mini">` +
           `<div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div>` +
           `</div>${spTexto(f, d)}`
-        : '<p class="mute" style="margin:0">Magia personalizada.</p>'
+        : `<p class="mute" style="margin:0">${ehSw(f) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`
     }
  <div class="info">${d && SVN[d.kind] ? `Salvaguarda de ${AN[SVN[d.kind]]} · CD ${st.dc}` : d && d.kind === 'ATQ' ? `Ataque mágico ${sg(st.atk)}` : `CD ${st.dc} · ataque ${sg(st.atk)}`}${dm ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}` : ''}${d && d.raios ? ` · ${tier(c.lvl)} raio(s)` : ''}</div>${d && d.ef && efTxt(d.ef) ? `<div class="info">🎭 ${esc(efTxt(d.ef))}</div>` : ''}
  ${c.casters.length > 1 && !sp.tag ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">${c.casters.map(x => `<option value="${x.c}"${(sp.cls || defCls(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>` + `</div>` : ''}

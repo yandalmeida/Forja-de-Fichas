@@ -114,7 +114,7 @@ function renderFtp() {
   if (!ftp.k) {
     const list = Object.entries(TL.T).filter(
       ([k, d]) =>
-        (d.pk === 'hb' || okPk(f, d)) &&
+        (okHb(f, d) || okPk(f, d)) &&
         (!ftp.cats || ftp.cats.includes(d.cat)) &&
         (!ftp.so || ftp.so.includes(k)) &&
         (!ftp.cat || d.cat === ftp.cat) &&
@@ -134,7 +134,7 @@ function renderFtp() {
       }</div>
   <div id="ftlist" class="grid" style="gap:8px">${list.map(([k, d]) => `<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"><b>${esc(d.n)}</b> ${seloHTML(d.pk)} <span class="mute" style="font-size:13px">${ehSw(f) ? '' : CATN[d.cat]}${ehSw(f) ? '' : esc(livroTag(d.pk, f))}${d.a ? (ehSw(f) ? '' : ' · ') + '+1 ' + (d.a === 'todos' ? 'qualquer atributo' : d.a.map(a => AB[a]).join('/')) : ''}</span>` + `<div class="mute" style="font-size:14px">${esc(d.r)}</div></button>`).join('') || '<p class="mute">Nada encontrado.</p>'}</div>
   <div class="row" style="justify-content:space-between">` +
-      `<button class="btn" data-a="hbtalnovo">+ Criar talento homebrew</button><button class="btn" data-a="fechamodal">Fechar</button>` +
+      `${ehSw(F()) ? '<span></span>' : '<button class="btn" data-a="hbtalnovo">+ Criar talento homebrew</button>'}<button class="btn" data-a="fechamodal">Fechar</button>` +
       `</div>`;
   } else {
     const d = TL.T[ftp.k],

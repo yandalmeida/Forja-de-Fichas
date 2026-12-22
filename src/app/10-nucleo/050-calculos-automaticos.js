@@ -327,9 +327,11 @@ function fxTxt(e) {
 const defOps = v =>
   `<option value="">—</option>${DTIPOS.map(n => `<option${v === n ? ' selected' : ''}>${n}</option>`).join('')}<option value="físico"${v === 'físico' ? ' selected' : ''}>dano físico</option>` +
   `<option value="todos"${v === 'todos' ? ' selected' : ''}>todo dano</option>${v && !DTIPOS.includes(v) && v !== 'físico' && v !== 'todos' ? `<option selected>${esc(v)}</option>` : ''}`;
+/* as classes do D&D, sem as do SW5e (a Oficina e os itens mágicos são do D&D) */
+const classesDnd = () => Object.fromEntries(Object.entries(CL).filter(([, classe]) => !ehPacoteSw(classe.pk)));
 const mclOps = v =>
   `<option value="">Todas as magias</option>` +
-  Object.entries(CL)
+  Object.entries(classesDnd())
     .sort((a, b) => a[1].n.localeCompare(b[1].n, 'pt'))
     .map(([k, x]) => `<option value="${k}"${v === k ? ' selected' : ''}>Só de ${esc(x.n)}</option>`)
     .join('');
@@ -1583,7 +1585,7 @@ function eqHTML() {
             ? ieSel(
                 'ab',
                 'Armadura base',
-                Object.entries(ARM)
+                armDoModo(null)
                   .filter(([k]) => k !== 'nenhuma')
                   .map(([k, v]) => [k, v[0] + ' (CA ' + v[1] + ')']),
                 h.ab

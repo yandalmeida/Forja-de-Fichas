@@ -365,7 +365,7 @@ function escWzHTML(d) {
   const es = estSlots(d);
   if (es.length) {
     const ops = Object.entries(TL.T)
-      .filter(([k, t]) => t.cat === 'estilo' && (t.pk === 'hb' || okPk(d, t, true)))
+      .filter(([k, t]) => t.cat === 'estilo' && (okHb(d, t) || okPk(d, t, true)))
       .sort((a, b) => a[1].n.localeCompare(b[1].n));
     es.forEach((c, i) => {
       const k = d.estilos[i],
@@ -512,8 +512,7 @@ function asiHTML(d) {
     Object.entries(TL.T)
       .filter(
         ([k, t]) =>
-          (d.sis === '2014' ? okPk(d, t) || t.pk === 'hb' : okPk(d, t, true)) &&
-          (ep ? t.cat === 'epica' : ['geral', 'origem', 'estilo', 'racial'].includes(t.cat))
+          (d.sis === '2014' ? okPk(d, t) || okHb(d, t) : okPk(d, t, true)) && (ep ? t.cat === 'epica' : ['geral', 'origem', 'estilo', 'racial'].includes(t.cat))
       )
       .sort((a, b) => a[1].n.localeCompare(b[1].n));
   const opA = (sel, dis) =>
@@ -720,8 +719,12 @@ document.addEventListener(
   true
 );
 function renderWz() {
-  if (modoSis() === 'cpr' && cw) return cpWzRender();
-  if (!w) w = newDraft();
+  if (modoSis() === 'cpr') {
+    if (!cw) cw = cpNovoRasc(); // #nova aberto direto no Cyberpunk: começa um rascunho do Cyberpunk, nunca o de D&D
+    return cpWzRender();
+  }
+  // o rascunho precisa ser do sistema aberto (link direto, recarregar ou "voltar" depois de trocar de sistema)
+  if (!w || mundoDe(w) !== modoSis()) w = modoSis() === 'sw5e' ? swNovoRascunho() : newDraft();
   const d = w,
     cl = CL[d.classe],
     bg = bgOf(d),

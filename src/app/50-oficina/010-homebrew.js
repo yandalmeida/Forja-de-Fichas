@@ -1276,7 +1276,7 @@ function renderHbe() {
   let x = `<h3>${HB[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
   if (h.tipo === 'sub') {
     x +=
-      `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opts(CL, h.classe)}</select>` +
+      `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opts(classesDnd(), h.classe)}</select>` +
       `</div>
   <label>Características</label>${h.feats.map((t, i) => `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` + `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` + `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` + `<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t" style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>` + `</div>`).join('')}
   <button class="btn sm" data-a="hbadd" data-k="feats">+ Característica</button>
@@ -1323,7 +1323,7 @@ function renderHbe() {
       `<div class="mini"><div><label for="hb-nv">Círculo</label><select id="hb-nv" data-hb="nv">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${+h.nv === n ? ' selected' : ''}>${n ? n + 'º' : 'Truque'}</option>`).join('')}</select>` +
       `</div>${inp('esc', 'Escola', { ph: 'Evocação' })}${inp('t', 'Tempo', { ph: 'Ação' })}${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}</div>
   <div>` +
-      `<label>Classes que têm a magia</label><div class="chips">${Object.entries(CL)
+      `<label>Classes que têm a magia</label><div class="chips">${Object.entries(classesDnd())
         .filter(([, v]) => v.cast || v.listaMag)
         .map(([k, v]) => tog('cl', k, v.n, h.cl.includes(k)))
         .join('')}</div>` +

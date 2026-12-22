@@ -251,7 +251,7 @@ Object.assign(act, {
       })
       .join('');
     modal(
-      `<h2>Atributos dos testes</h2><p class="mute" style="font-size:13px">Troque o atributo que cada teste usa (ex.: Intimidação com Força). O que estiver diferente do padrão fica em dourado na ficha. O atributo de conjuração fica na aba Magias.</p>
+      `<h2>Atributos dos testes</h2><p class="mute" style="font-size:13px">Troque o atributo que cada teste usa (ex.: Intimidação com Força). O que estiver diferente do padrão fica em dourado na ficha. O atributo de conjuração fica na aba ${ehSw(F()) ? 'Poderes' : 'Magias'}.</p>
   <h3 style="margin-top:14px">Combate</h3>` +
         `<div class="f2">${sel('ini:x', f.iniA || '', 'des', 'Iniciativa')}</div>${ws ? `<div class="f2">${ws}</div>` : ''}
   <h3 style="margin-top:14px">Perícias</h3>` +
@@ -427,7 +427,7 @@ Object.assign(act, {
     if (calc(f).lvl >= maxL(f)) return;
     lu = {
       ci: 0,
-      nc: Object.keys(CL).find(k => !f.classes.some(x => x.c === k)),
+      nc: Object.keys(CL).find(k => !f.classes.some(x => x.c === k) && spOk(f, CL[k])), // a mesma lista da tela (sem classes de outro mundo)
       hp: rgMeuNivel(f) !== null && rgDe().pv === 'rolar' ? 'rolar' : 'media',
       roll: null,
       sk: '',

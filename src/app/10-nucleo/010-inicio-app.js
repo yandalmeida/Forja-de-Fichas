@@ -416,3 +416,5 @@ const okPk = (f, x, lax) => {
   }
   return allowed(f).has(pk);
 };
+/* conteúdo da Oficina (homebrew) é do D&D: não entra nas fichas de SW5e */
+const okHb = (f, x) => !!x && x.pk === 'hb' && !ehSw(f);
