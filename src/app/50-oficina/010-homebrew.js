@@ -668,7 +668,7 @@ document.addEventListener('drop', e => {
 function renderOficina() {
   if (modoSis() === 'cpr') return cpOficina();
   if (modoSis() === 'sw5e') {
-    $('#v-oficina').innerHTML = swObrasHTML('oficina');
+    $('#v-oficina').innerHTML = swObrasHTML('oficina') + swOficinaTokensHTML();
     return;
   }
   const l = Object.values(HB)
@@ -688,15 +688,26 @@ function renderOficina() {
 }
 
 /* ---------- Token dos personagens (Oficina) ---------- */
+/* só os personagens do sistema aberto: no D&D não aparecem as fichas de SW5e (e vice-versa); o Cyberpunk tem a lista dele */
 function ftokMeus() {
   return Object.values(fichas)
-    .filter(f => !f.deleted && !ehCpr(f) && f.id !== RO_ID && (ME ? f.dono === ME : !f.dono))
+    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== RO_ID && (ME ? f.dono === ME : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
-function ftokHTML() {
+function ftokHTML(semBiblioteca) {
   const L = ftokMeus();
   if (!L.length) return '';
-  return `<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece em qualquer mesa em que você jogar com o personagem. Sem imagem própria, a mesa usa o retrato da ficha.</p><div class="list">${L.map(f => `<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">${tokPrevHTML(f, 64)}${f.tokImg2 ? tokPrevHTML(f, 40, f.tokImg2) : ''}<div style="min-width:0"><b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(spOf(f).n || '')} · ${f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem'}${(f.tokPv || []).filter(x => x.img).length ? ' · ' + (f.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : ''}${f.tokAnel && f.tokAnel.e && f.tokAnel.e !== 'solido' ? ' · anel ' + esc((ANEL_E.find(x => x[0] === f.tokAnel.e) || ['', ''])[1].toLowerCase()) : ''}</div><div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div></div>`).join('')}</div><h3 style="margin:18px 0 8px">Biblioteca de tokens</h3>`;
+  return `<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece em qualquer mesa em que você jogar com o personagem. Sem imagem própria, a mesa usa o retrato da ficha.</p><div class="list">${L.map(f => `<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">${tokPrevHTML(f, 64)}${f.tokImg2 ? tokPrevHTML(f, 40, f.tokImg2) : ''}<div style="min-width:0"><b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(spOf(f).n || '')} · ${f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem'}${(f.tokPv || []).filter(x => x.img).length ? ' · ' + (f.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : ''}${f.tokAnel && f.tokAnel.e && f.tokAnel.e !== 'solido' ? ' · anel ' + esc((ANEL_E.find(x => x[0] === f.tokAnel.e) || ['', ''])[1].toLowerCase()) : ''}</div><div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div>${ftokTemEstilo(f) ? `<button class="fcmenu ofdel so" data-a="ftokapagar" data-id="${esc(f.id)}" title="Apagar o token" aria-label="Apagar o token de ${esc(f.nome || '')}">🗑</button>` : ''}</div>`).join('')}</div>${semBiblioteca ? '' : '<h3 style="margin:18px 0 8px">Biblioteca de tokens</h3>'}`;
+}
+/* o personagem tem algo próprio no token (imagem, anel, estágios de vida, tamanho)? só então dá para apagar */
+const TOK_CAMPOS = ['tokImg', 'tokImg2', 'tokImgMont', 'tokImgCorcel', 'tokAnel', 'tokPv', 'tokTam'];
+function ftokTemEstilo(f) {
+  return TOK_CAMPOS.some(campo => {
+    const valor = f[campo];
+    if (Array.isArray(valor)) return valor.length > 0;
+    if (valor && typeof valor === 'object') return Object.keys(valor).length > 0;
+    return !!valor;
+  });
 }
 function ftokEdHTML(id) {
   const f = fichas[id];

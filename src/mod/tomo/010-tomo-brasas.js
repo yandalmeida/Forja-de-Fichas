@@ -533,26 +533,6 @@ function tmTrilha(L, max, tem) {
   }).join('')}</nav>`;
 }
 /* uma ficha de mentira por nível dá os espaços de magia e os usos exatamente como a ficha de verdade calcula */
-function tmFicha(c, n, sk, ed, v) {
-  const a = Object.fromEntries(A.map(k => [k, v]));
-  const f = norm({
-    ...draftF({ ...newDraft(), sis: '20' + ed }),
-    id: '_tm',
-    especie: 'humano',
-    packs: Object.keys(PACKS),
-    pv: { atual: 1, temp: 0, bonus: 0 }
-  });
-  f.classes = [{ c, n, sk: sk || '' }];
-  f.attr = a;
-  f.tl = [];
-  f.feats = [];
-  f.inv = [];
-  f.esc = {};
-  f.res = {};
-  f.itens = [];
-  f.magias = [];
-  return f;
-}
 function tmEvol(c, sk, ed, max) {
   const N = [],
     K = new Map();
@@ -1182,11 +1162,6 @@ function tmRota() {
   return p;
 }
 function renderTomo() {
-  if (modoSis() === 'cpr') return cpTomo();
-  if (modoSis() === 'sw5e') {
-    $('#v-tomo').innerHTML = swObrasHTML('tomo');
-    return;
-  }
   const el = $('#v-tomo');
   if (!TM.css) {
     TM.css = true;
@@ -1523,3 +1498,6 @@ const TM_CSS = `
 @media(prefers-reduced-motion:reduce){.tmest a{transition:none}.tmft.lume{animation:none;outline:2px solid var(--acc)}}
 `;
 /*fim-tomo*/
+
+/* o resto do site chega aqui por modulo('tomo'); os testes também usam as funções de busca e de verbete */
+export { renderTomo, tmF, tmIdx, tmGet, tmRx, tmEvol, tmCorpo };

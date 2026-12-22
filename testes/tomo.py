@@ -12,6 +12,8 @@ with sync_playwright() as p:
     cx.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('#')[0]=='http://forja.test/' else r.abort())
     g=cx.new_page();g.on('pageerror',lambda e:er.append(str(e)));g.goto('http://forja.test/');g.wait_for_timeout(500)
     E=lambda x:g.evaluate('s=>window.__ev(s)',x);W=lambda n=250:g.wait_for_timeout(n);ir=lambda u:(g.evaluate('u=>{location.hash=u}',u),W())
+    # o Tomo é um módulo: carrega e deixa as funções dele à mão dos testes abaixo
+    g.evaluate("()=>modulo('tomo').then(T=>Object.assign(window,T))")
     # conteúdo: todo verbete abre nas duas edições, e todo link interno leva a algum lugar
     r=json.loads(E(r"""(()=>{const o={};for(const ed of['24','14']){const X=tmIdx(ed),c={},ru=[],mo=new Set();X.L.forEach(e=>{c[e.c]=(c[e.c]||0)+1;try{const C=tmCorpo(e,ed),t=C.h+C.fatos.map(f=>f[1]).join(' ');if(/undefined|NaN|\[object/.test(t.replace(/data-[a-z]+="[^"]*"/g,''))||!C.h.replace(/<[^>]+>/g,'').trim())ru.push(e.c+'/'+e.id);(t.match(/href="#tomo\/[^"]+"/g)||[]).forEach(u=>{const[,s,i,v]=u.slice(6,-1).split('/');if(i&&!tmGet(s,decodeURIComponent(i),v==='2014'?'14':'24'))mo.add(e.id+' -> '+u)})}catch(x){ru.push(e.c+'/'+e.id+' '+x.message)}});o[ed]={c,ru,mo:[...mo],rx:tmRx(ed).C.length,dup:X.L.length-new Set(X.L.map(e=>e.c+'/'+e.id)).size}}
 o.sub=Object.values(R.SUB).reduce((a,s)=>a+Object.values(s).filter(v=>okPk(tmF('24'),v)).length,0);o.mag=MG.lista.filter(s=>s.pk!=='sw5e').length;o.reg=almLe().length;return JSON.stringify(o)})()"""))

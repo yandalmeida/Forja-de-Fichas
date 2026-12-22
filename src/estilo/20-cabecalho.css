@@ -50,6 +50,8 @@ html:not(.dicas) .dica{display:none!important}
 /* botões do cartão da Oficina, da direita para a esquerda: compartilhar (se houver), mover para pasta, apagar */
 .card.fc .ofdel{right:48px;font-size:16px;opacity:.75}.card.fc .ofdel:has(+ .ofmv + [data-a=crshare]){right:88px}.card.fc:hover .ofdel{opacity:1}
 .card.fc .ofdel:hover,.card.fc .ofdel:focus-visible{color:var(--acc)}
+/* token de personagem na Oficina: só a lixeira, no canto */
+.card.fc .ofdel.so{right:8px}.card.fc:has(.ofdel.so){padding-right:52px}
 .card.fc:has(.ofdel)>div:last-child{padding-right:84px}.card.fc:has(.ofdel + .ofmv + [data-a=crshare])>div:last-child{padding-right:124px}
 .card.fc .ofmv{right:8px;font-size:16px;opacity:.75}.card.fc .ofmv:has(+ [data-a=crshare]){right:48px}.card.fc:hover .ofmv{opacity:1}.card.fc.arr{opacity:.5}
 .fcmenu{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer}.fcmenu:hover,.fcmenu:focus-visible{border-color:var(--line);background:var(--panel2);color:var(--ink)}

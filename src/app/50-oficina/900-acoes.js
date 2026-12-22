@@ -340,6 +340,21 @@ Object.assign(act, {
     modal(`<h3>🗑 Apagar “${esc(h.nome || 'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
      <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofapagarok" data-id="${esc(h.id)}">Apagar</button></div>`);
   },
+  /* apagar o token de um personagem: a ficha fica, só o token volta ao retrato e ao anel padrão */
+  ftokapagar(b) {
+    const f = fichas[b.dataset.id];
+    if (!f) return;
+    modal(`<h3>🗑 Apagar o token de ${esc(f.nome || 'personagem')}?</h3><p>A ficha não é apagada. O token perde a imagem própria, o anel, os estágios de vida e o tamanho escolhido, e as mesas voltam a mostrar o retrato da ficha.</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
+     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ftokapagarok" data-id="${esc(f.id)}">Apagar o token</button></div>`);
+  },
+  ftokapagarok(b) {
+    const f = fichas[b.dataset.id];
+    if (!f) return;
+    ftokSet(f.id, ficha => TOK_CAMPOS.forEach(campo => delete ficha[campo]));
+    closeModal();
+    renderOficina();
+    show({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(f.nome || 'personagem') + ' voltou ao retrato da ficha.' });
+  },
   ofapagarok(b) {
     const h = HB[b.dataset.id];
     if (!h) return;

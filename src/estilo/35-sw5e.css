@@ -51,3 +51,5 @@ body[data-sw=um] .swholo .swdado{animation:swfalha .6s steps(2) 2}
 .swobras h1{font-size:clamp(24px,5vw,34px);margin:6px 0 10px}
 .swobras p{color:var(--mute);margin:0 auto 16px;max-width:52ch}
 .swobras .ic{font-size:40px;color:var(--sup)}
+/* Oficina do SW5e: por enquanto, os tokens dos personagens abaixo do aviso de "em breve" */
+.sw-tokens{max-width:1100px;margin:8px auto 40px;padding:0 4px}

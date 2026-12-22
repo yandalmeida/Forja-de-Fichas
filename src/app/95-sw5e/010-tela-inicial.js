@@ -173,13 +173,23 @@ function holoRola() {
 
 /* ---------- telas em construção ---------- */
 const SW_OBRAS = {
-  oficina: { titulo: 'Oficina do SW5e', texto: 'Quando o conteúdo do SW5e chegar, a Oficina vai criar espécies, armas e poderes próprios para as suas mesas.' },
+  oficina: {
+    titulo: 'Oficina do SW5e',
+    texto:
+      'Em breve a Oficina vai criar espécies, armas e poderes próprios para as suas mesas. Por enquanto, aqui você já estiliza o token dos seus personagens.'
+  },
   tomo: { titulo: 'Holocron', texto: 'A enciclopédia do SW5e (classes, espécies, poderes da Força e de Tecnologia, equipamentos) chega junto com o conteúdo.' }
 };
 function swObrasHTML(qual) {
   const o = SW_OBRAS[qual];
   return `<section class="card swobras"><span class="ic" aria-hidden="true">★</span><h1>${esc(o.titulo)}</h1><p>${esc(o.texto)}</p>
     <div class="row" style="justify-content:center;gap:8px"><a class="btn" href="#inicio">Voltar ao início</a><a class="btn ghost" href="#novidades">Ver novidades</a></div></section>`;
+}
+
+/* enquanto a Oficina do SW5e não chega, ela já mostra os tokens dos personagens de SW5e (a mesma tela do D&D) */
+function swOficinaTokensHTML() {
+  const lista = ftokHTML(true);
+  return lista ? `<section class="sw-tokens">${lista}</section>` : '';
 }
 
 /* ---------- criação de ficha ---------- */
