@@ -87,3 +87,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Modernização em lote: Prettier, 51 avisos, +15 contas | 60,0% | 70,6% | 6,2% | 56/61 | 56/60 |
 | 22/12/2026 | Cyberpunk: perseguição, Encarada e ramos da NET | 60,1% | 70,7% | 6,4% | 56/61 | 56/60 |
 | 22/12/2026 | Leva 2: Tomo em módulo, HTML longo cortado, correções entre sistemas | 65,2% | 77,9% | 10,1% | 56/61 | 60/60 |
+| 22/12/2026 | Cyberpunk: correções da revisão | 65,3% | 77,9% | 10,3% | 56/61 | 60/60 |
