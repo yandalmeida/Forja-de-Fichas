@@ -1,6 +1,6 @@
 # Frente: SW5e (Star Wars 5e)
 
-Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
+Em andamento: conta 1 (branch claude/sw5e-e1c), 22/12/2026 00:20
 
 Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`. SW5e usa o motor de D&D (regras de 2014) com outro conteúdo;
 poderes de Força/Tecnologia pagos com pontos.
