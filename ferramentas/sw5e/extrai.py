@@ -258,6 +258,64 @@ for pasta,grupo in (('maneuvers','manobras'),('lightsaberforms','formas'),('figh
         base['opcoes'][grupo][k]=b
         textos['opcoes'][grupo][k]={**b,'texto':limpa(s_.get('description'))}
 
+# ---------- inimigos (bestiário do SW5e) ----------
+# Só números e nomes; os textos das habilidades vão para o arquivo em inglês (referência para os resumos em pt/inimigos*.json).
+TAM={'tiny':'Miúdo','sm':'Pequeno','med':'Médio','lg':'Grande','huge':'Enorme','grg':'Imenso'}
+TIPO={'humanoid':'Humanoide','droid':'Droide','beast':'Fera','construct':'Constructo','aberration':'Aberração','plant':'Planta',
+      'undead':'Morto-vivo','force':'Entidade da Força','custom':'Criatura'}
+def nd_txt(cr):
+    cr=float(cr or 0);return {0.125:'1/8',0.25:'1/4',0.5:'1/2'}.get(cr,str(int(cr)) if cr==int(cr) else str(cr))
+TIPO_ITEM={'action':'acao','bonus':'bonus','reaction':'reacao','legendary':'lendaria'}
+base['inimigos']={};textos['inimigos']={}
+for arq in sorted(glob.glob(os.path.join(SRC,'monsters','**','*.json'),recursive=True)):
+    d=le(arq);s_=d['system'];k=chave(d['name']);a_=s_['attributes'];tr=s_['traits'];det=s_['details']
+    mv=a_.get('movement') or {}
+    desl={m:int(mv[m]) for m in ('walk','fly','swim','climb','burrow') if mv.get(m)}
+    sen=a_.get('senses') or {}
+    sentidos={x:int(sen[x]) for x in ('darkvision','blindsight','tremorsense','truesight') if sen.get(x)}
+    pas=re.search(r'passive Perception (\d+)',sen.get('special') or '')
+    pc=a_.get('powercasting') or ''
+    itens=[];txt_itens={};poderes=[]
+    for it in d.get('items',[]):
+        si=it.get('system') or {};tipo_at=(si.get('activation') or {}).get('type') or ''
+        if it['type']=='power':
+            poderes.append([chave(it['name']),int(si.get('level') or 0)]);continue
+        if it['type']=='equipment':continue
+        tipo=TIPO_ITEM.get(tipo_at,'traco') if it['type']=='feat' else 'acao'
+        ik=chave(it['name']);base_ik=ik;n_=2
+        while ik in txt_itens:ik=f'{base_ik}_{n_}';n_+=1
+        x={'k':ik,'tipo':tipo,'nome':it['name']}
+        rec=(si.get('recharge') or {}).get('value')
+        if rec:x['rec']=int(rec)
+        us=si.get('uses') or {}
+        if us.get('per') in ('day','lr','sr') and us.get('max'):x['usos']=[str(us['max']),us['per']]
+        desc=limpa(si.get('description'))
+        if it['type']=='weapon':
+            m=re.search(r'(?:Attack|Ataque)[^+\-]{0,20}([+-]\d+)',desc)
+            x['atk']=int(m.group(1)) if m else None
+            r=si.get('range') or {}
+            x['mel']=si.get('actionType')=='mwak'
+            x['alc']=[r.get('value'),r.get('long') or None]
+            x['dano']=[[p[0],p[1]] for p in ((si.get('damage') or {}).get('parts') or []) if p and p[0]]
+        else:
+            sv=si.get('save') or {}
+            if sv.get('ability') and sv.get('dc'):x['cd']=[AT.get(sv['ability'],sv['ability']),int(sv['dc'])]
+            dn=[[p[0],p[1]] for p in ((si.get('damage') or {}).get('parts') or []) if p and p[0]]
+            if dn:x['dano']=dn
+        itens.append(x)
+        txt_itens[ik]={'nome':it['name'],'tipo':tipo,'texto':desc[:900]}
+    base['inimigos'][k]={'nome':d['name'],'grupo':os.path.basename(os.path.dirname(arq)),'tam':TAM.get(tr.get('size'),'Médio'),
+        'tipo':TIPO.get((det.get('type') or {}).get('value'),'Criatura'),'ca':int((a_.get('ac') or {}).get('flat') or 10),
+        'caF':(a_.get('ac') or {}).get('formula') or '','pv':int((a_.get('hp') or {}).get('max') or 1),'pvD':(a_.get('hp') or {}).get('formula') or '',
+        'desl':desl,'at':{AT[x]:int(v.get('value') or 10) for x,v in s_['abilities'].items() if x in AT},'nd':nd_txt(det.get('cr')),
+        'sv':[AT[x] for x,v in s_['abilities'].items() if x in AT and v.get('proficient')],
+        'sk':[PER[x] for x,v in (s_.get('skills') or {}).items() if x in PER and (v.get('value') or 0)>=1],
+        'sent':sentidos,'pas':int(pas.group(1)) if pas else None,
+        'idi':list((tr.get('languages') or {}).get('value') or []),'idiC':(tr.get('languages') or {}).get('custom') or '',
+        **{c:list((tr.get(c) or {}).get('value') or []) for c in ('di','dr','dv','ci') if (tr.get(c) or {}).get('value')},
+        'itens':itens,**({'poderes':poderes,'conj':[pc,int(a_.get('powerdc') or 0)]} if poderes else {})}
+    textos['inimigos'][k]={'nome':d['name'],'tipo':base['inimigos'][k]['tipo'],'caF':base['inimigos'][k]['caF'],'idiC':base['inimigos'][k]['idiC'],'itens':txt_itens}
+
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 n=lambda c:len(base[c])

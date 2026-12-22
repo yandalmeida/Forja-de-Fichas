@@ -1,0 +1,1035 @@
+{
+ "inimigos": {
+  "b1_series_squad": {
+   "nome": "Esquadrão de Droides B1",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "battle_droid_swarm": {
+     "n": "Enxame de Droides de Combate",
+     "t": "Quando um aliado acerta com ataque de arma uma criatura hostil que o esquadrão vê, ele pode usar a reação para fazer um ataque de arma, com desvantagem, contra essa criatura."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "reactive": {
+     "n": "Reativo",
+     "t": "Pode usar uma reação em cada turno."
+    },
+    "squad": {
+     "n": "Esquadrão",
+     "t": "Pode ocupar o espaço de outra criatura (e vice-versa) e passar por aberturas onde caiba um droide Médio. É imune a poderes e efeitos que alterem sua forma."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz quatro ataques com o Rifle Blaster, ou dois se estiver com metade dos PV ou menos."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "massed_fire": {
+     "n": "Fogo Concentrado",
+     "t": "Mira um ponto a até 45 m: cada criatura escolhida numa esfera de 3 m de raio faz salvaguarda de DES CD 13. Falha: 36 (8d8) de energia, ou 18 (4d8) se o esquadrão estiver com metade dos PV ou menos; sucesso, metade."
+    }
+   }
+  },
+  "b2_series_b2_a": {
+   "nome": "Superdroide de Combate B2-A",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de arma, com Golpe ou Blaster de Pulso."
+    },
+    "strike": {
+     "n": "Golpe",
+     "t": ""
+    },
+    "wrist_blaster": {
+     "n": "Blaster de Pulso",
+     "t": ""
+    },
+    "wrist_blaster_volley_recharge_6": {
+     "n": "Rajada do Blaster de Pulso (recarga 6)",
+     "t": "Cobre de tiros um cubo de 3 m dentro do alcance normal. Cada criatura na área faz salvaguarda de DES CD 13 ou sofre o dano normal da arma."
+    }
+   }
+  },
+  "b2_series_b2_ha": {
+   "nome": "Superdroide de Combate B2-HA",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de arma, com Golpe ou Blaster de Pulso."
+    },
+    "strike": {
+     "n": "Golpe",
+     "t": ""
+    },
+    "wrist_blaster": {
+     "n": "Blaster de Pulso",
+     "t": ""
+    },
+    "wrist_blaster_volley_recharge_5_6": {
+     "n": "Rajada do Blaster de Pulso (recarga 5-6)",
+     "t": "Cobre de tiros um cubo de 3 m dentro do alcance normal. Cada criatura na área faz salvaguarda de DES CD 13 ou sofre o dano normal da arma."
+    },
+    "rocket_launcher_1_long_rest": {
+     "n": "Lança-Foguetes (1/descanso longo)",
+     "t": "Escolhe um ponto visível a até 45 m: cada criatura numa esfera de 6 m de raio faz salvaguarda de DES CD 13. Falha: 8d6 de fogo; sucesso, metade."
+    }
+   }
+  },
+  "bb_series_astromech_droid": {
+   "nome": "Droide Astromecânico Série BB",
+   "caN": "blindagem",
+   "idi": "fala binário e entende o Básico Galáctico",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Vantagem em testes de SAB (Percepção) que dependam de audição ou visão. Conjurador de tecnologia de 3º nível (CD 13, +5 para atingir, 15 pontos de tecnologia). À vontade: jato de chamas, consertar, holograma menor, liga/desliga. 1º nível: programa de decodificação, retirada acelerada, holograma, reparar droide, travar mira. 2º nível: translocar, impulso de motivador."
+    },
+    "shockprod": {
+     "n": "Bastão de Choque",
+     "t": ""
+    }
+   }
+  },
+  "blastromech_series_bt_1": {
+   "nome": "Blastromech BT-1",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher ter sucesso."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques com o Canhão Blaster."
+    },
+    "blaster_cannon": {
+     "n": "Canhão Blaster",
+     "t": "Cada criatura num cubo de 3 m centrado num ponto visível a até 30 m faz salvaguarda de DES CD 16; na falha sofre 9 (1d10+4) de energia."
+    },
+    "flamethrower_2_day": {
+     "n": "Lança-Chamas (2/dia)",
+     "t": "Cone de 9 m: salvaguarda de DES CD 16. Falha: 36 (8d8) de fogo; sucesso, metade. Incendeia objetos inflamáveis soltos na área."
+    },
+    "rocket_barrage_2_day": {
+     "n": "Salva de Foguetes (2/dia)",
+     "t": "Escolhe um ponto visível a até 45 m: cada criatura numa esfera de 6 m de raio faz salvaguarda de DES CD 16. Falha: 14 (4d6) cinético mais 14 (4d6) de fogo; sucesso, metade."
+    },
+    "attack": {
+     "n": "Ataque",
+     "t": "Faz um ataque com o Canhão Blaster."
+    },
+    "detect": {
+     "n": "Detectar",
+     "t": "Faz um teste de SAB (Percepção)."
+    },
+    "rocket_boost": {
+     "n": "Propulsão de Foguete",
+     "t": "Salta até 12 m em qualquer direção, sem provocar ataques de oportunidade."
+    }
+   }
+  },
+  "bx_series_bx_5c": {
+   "nome": "Superdroide Comando BX-5C",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "droid_synergy": {
+     "n": "Sinergia Droide",
+     "t": "Uma vez por turno, causa 7 (2d6) de dano extra a uma criatura que acerte com ataque de arma, se ela estiver a até 1,5 m de um aliado do droide que não esteja incapacitado."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de arma."
+    },
+    "blaster_carbine": {
+     "n": "Carabina Blaster",
+     "t": ""
+    },
+    "techblade": {
+     "n": "Tecnolâmina",
+     "t": ""
+    },
+    "stealth_field_generator": {
+     "n": "Gerador de Campo Furtivo",
+     "t": "Fica invisível, junto com o que carrega. Pode encerrar a invisibilidade como ação livre; ela também acaba se atacar."
+    }
+   }
+  },
+  "bx_series_bx_a": {
+   "nome": "Droide Comando BX-A",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "droid_synergy": {
+     "n": "Sinergia Droide",
+     "t": "Uma vez por turno, causa 3 (1d6) de dano extra a uma criatura que acerte com ataque de arma, se ela estiver a até 1,5 m de um aliado do droide que não esteja incapacitado."
+    },
+    "blaster_carbine": {
+     "n": "Carabina Blaster",
+     "t": ""
+    },
+    "techblade": {
+     "n": "Tecnolâmina",
+     "t": ""
+    },
+    "stealth_field_generator": {
+     "n": "Gerador de Campo Furtivo",
+     "t": "Fica invisível, junto com o que carrega. Pode encerrar a invisibilidade como ação livre; ela também acaba se atacar."
+    }
+   }
+  },
+  "c1_series_astromech_droid": {
+   "nome": "Droide Astromecânico Série C1",
+   "caN": "blindagem",
+   "idi": "fala binário e entende o Básico Galáctico",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Tem vantagem em testes de SAB (Percepção) que dependam de audição ou visão."
+    },
+    "rocket_boost_1_day": {
+     "n": "Propulsão de Foguete (1/dia)",
+     "t": "Salta até 12 m em qualquer direção."
+    },
+    "shockprod": {
+     "n": "Bastão de Choque",
+     "t": ""
+    }
+   }
+  },
+  "destroyer_droid": {
+   "nome": "Droide Destruidor",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "ball_form": {
+     "n": "Forma de Bola",
+     "t": "Com uma ação bônus, entra ou sai da forma de bola. Nela, seu deslocamento aumenta, mas não pode atacar."
+    },
+    "deflector_shield": {
+     "n": "Escudo Defletor",
+     "t": "Reação: soma 3 à CA contra um ataque que o acertaria. Precisa ver o atacante."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de arma."
+    },
+    "blaster_cannons": {
+     "n": "Canhões Blaster",
+     "t": ""
+    },
+    "blaster_volley": {
+     "n": "Rajada Blaster",
+     "t": "Cobre de tiros um cubo de 3 m dentro do alcance normal dos Canhões Blaster. Cada criatura na área faz salvaguarda de DES CD 15 ou sofre o dano normal da arma."
+    }
+   }
+  },
+  "drk_1_tracker_droid": {
+   "nome": "Droide Rastreador DRK-1",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "interfaced_tracking_protocol": {
+     "n": "Protocolo de Rastreio Ligado",
+     "t": "Quem estiver ligado a este droide pelo poder de tecnologia interface com droide rastreador, tem vantagem em testes de SAB (Sobrevivência) para rastrear um alvo que o droide também rastreia. Se já tiver vantagem, pode rolar de novo um dos dados uma vez."
+    },
+    "shockprod": {
+     "n": "Bastão de Choque",
+     "t": ""
+    }
+   }
+  },
+  "dsd1_dwarf_spider_droid": {
+   "nome": "Droide-Aranha Anão DSD1",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "spider_climb": {
+     "n": "Escalada de Aranha",
+     "t": "Escala superfícies difíceis, inclusive de cabeça para baixo no teto, sem precisar de teste."
+    },
+    "blaster_cannon": {
+     "n": "Canhão Blaster",
+     "t": ""
+    },
+    "burst": {
+     "n": "Rajada",
+     "t": "Cobre de tiros um cubo de 3 m dentro do alcance normal. Cada criatura na área faz salvaguarda de DES CD 13: falha, 9 (1d12+3) de energia; sucesso, metade."
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "self_destruct": {
+     "n": "Autodestruição",
+     "t": "Quando cai para metade dos PV máximos com uma criatura hostil a até 6 m, tenta se autodestruir: cada criatura a até 6 m faz salvaguarda de DES CD 13. Falha: 6d6 de fogo; sucesso, metade."
+    }
+   }
+  },
+  "dum_series_pit_droid": {
+   "nome": "Droide de Box Série DUM",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "crafter_protocol": {
+     "n": "Protocolo de Artesão",
+     "t": "Tem proficiência em três ferramentas, escolhidas quando é fabricado."
+    },
+    "interfaced_crafting_protocol": {
+     "n": "Protocolo de Fabricação Ligado",
+     "t": "Enquanto estiver ligado a este droide pelo poder de tecnologia interface com droide rastreador, você tem vantagem em testes com ferramentas em que o droide também é proficiente. Se já tiver vantagem, pode rolar de novo um dos dados uma vez."
+    },
+    "powerful_build": {
+     "n": "Constituição Poderosa",
+     "t": "Conta como um tamanho maior para capacidade de carga e para o peso que empurra, arrasta ou ergue."
+    },
+    "turtle_1_rest": {
+     "n": "Casco (1/descanso)",
+     "t": "Na primeira vez que cairia a 0 PV, fica com 1 PV, desliga e se dobra numa forma imóvel e resistente: CA 14 e paralisado. A criatura ligada a ele pode usar uma ação bônus para desfazer o casco."
+    },
+    "kick": {
+     "n": "Chute",
+     "t": ""
+    },
+    "repair_1_day": {
+     "n": "Reparo (1/dia)",
+     "t": "Gasta um uso de kit de reparo para devolver 2d4+2 PV a um droide ou constructo a até 1,5 m."
+    }
+   }
+  },
+  "gh_7_medical_analysis_unit": {
+   "nome": "Unidade de Análise Médica GH-7",
+   "caN": "",
+   "idi": "mais um à sua escolha",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "interfaced_healing_protocol": {
+     "n": "Protocolo de Cura Ligado",
+     "t": "Enquanto estiver ligado a este droide pelo poder de tecnologia interface com droide rastreador, ao devolver PV a uma criatura a até 1,5 m do droide, você rola os dados duas vezes e fica com o total que quiser."
+    },
+    "medkit_1_rest": {
+     "n": "Kit Médico (1/descanso)",
+     "t": "Gasta um uso de kit médico para estabilizar uma criatura com 0 PV, sem teste de SAB (Medicina)."
+    },
+    "medpac_1_day": {
+     "n": "Medpac (1/dia)",
+     "t": "Usa um medpac para devolver 2d4+2 PV a uma criatura a até 1,5 m."
+    },
+    "administer_antidote_1_rest": {
+     "n": "Aplicar Antídoto (1/descanso)",
+     "t": "Usa uma carga de kit de antídoto para curar um veneno do alvo ou dar a ele vantagem em salvaguardas contra veneno por 1 hora. Não funciona em droides nem constructos."
+    }
+   }
+  },
+  "gonk_droid": {
+   "nome": "Droide Gonk",
+   "caN": "blindagem de aço",
+   "idi": "",
+   "itens": {
+    "explosive_destruction": {
+     "n": "Destruição Explosiva",
+     "t": "Ao cair a 0 PV, explode: cada criatura a até 6 m faz salvaguarda de DES CD 13. Falha: 6d6 de fogo; sucesso, metade."
+    },
+    "kick": {
+     "n": "Chute",
+     "t": ""
+    }
+   }
+  },
+  "hk_series_hk_47": {
+   "nome": "HK-47",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "droid_synergy": {
+     "n": "Sinergia Droide",
+     "t": "Uma vez por turno, causa 14 (4d6) de dano extra a uma criatura que acerte com ataque de arma, se ela estiver a até 1,5 m de um aliado do droide que não esteja incapacitado."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher ter sucesso."
+    },
+    "reactive_shield_1_day": {
+     "n": "Escudo Reativo (1/dia)",
+     "t": "Reação: ganha +5 na CA até o início do próximo turno, valendo também contra o ataque que provocou a reação."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques de arma."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    },
+    "attack": {
+     "n": "Ataque",
+     "t": "Faz um ataque de arma."
+    },
+    "detect": {
+     "n": "Detectar",
+     "t": "Faz um teste de SAB (Percepção)."
+    },
+    "rocket_boost": {
+     "n": "Propulsão de Foguete",
+     "t": "Salta até 12 m em qualquer direção, sem provocar ataques de oportunidade."
+    }
+   }
+  },
+  "hyena_class_bomber": {
+   "nome": "Bombardeiro Classe Hiena",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "siege_monster": {
+     "n": "Máquina de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "deflector_shield": {
+     "n": "Escudo Defletor",
+     "t": "Reação: soma 3 à CA contra um ataque que o acertaria. Precisa ver o atacante."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com os Canhões Laser Leves ou dois com a Pancada."
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "light_laser_cannons": {
+     "n": "Canhões Laser Leves",
+     "t": ""
+    },
+    "concussion_missile_4_maintenance": {
+     "n": "Míssil de Concussão (4/manutenção)",
+     "t": ""
+    },
+    "proton_torpedo_4_maintenance": {
+     "n": "Torpedo de Prótons (4/manutenção)",
+     "t": ""
+    }
+   }
+  },
+  "id9_seeker_droid": {
+   "nome": "Droide Buscador ID9",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "shockprod": {
+     "n": "Bastão de Choque",
+     "t": ""
+    }
+   }
+  },
+  "ig_100_series": {
+   "nome": "MagnaGuarda IG-100",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "parry": {
+     "n": "Aparar",
+     "t": "Reação: soma 3 à CA contra um ataque corpo a corpo que o acertaria. Precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Eletrobastão."
+    },
+    "electrostaff": {
+     "n": "Eletrobastão",
+     "t": ""
+    },
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    }
+   }
+  },
+  "ig_227_hailfire_class_droid": {
+   "nome": "Droide Classe Granizo IG-227",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Canhão Laser Médio."
+    },
+    "crushing_stride": {
+     "n": "Avanço Esmagador",
+     "t": "Move-se até seu deslocamento em linha reta, podendo entrar no espaço de criaturas Grandes ou menores; cada uma faz salvaguarda de DES CD 18. Sucesso: é empurrada 1,5 m para fora do caminho. Falha: fica caída, sofre 28 (8d6) cinético e, se o droide parar no espaço dela, fica contida até ele sair; ela ou alguém a até 1,5 m pode fazer teste de FOR CD 18 para soltá-la num espaço livre a até 1,5 m."
+    },
+    "medium_laser_cannon": {
+     "n": "Canhão Laser Médio",
+     "t": ""
+    },
+    "missile_launchers_10_day": {
+     "n": "Lança-Mísseis (10/dia)",
+     "t": "Dispara três mísseis em pontos visíveis a até 72 m. Cada criatura numa esfera de 3 m de raio em volta de cada ponto faz salvaguarda de DES CD 18: falha, 21 (6d6) de fogo mais 21 (6d6) cinético; sucesso, metade (afetada uma vez só). Constructos e estruturas Grandes ou maiores têm desvantagem e, se falharem por 10 ou mais, sofrem mais 21 (6d6) de fogo e 21 (6d6) cinético."
+    }
+   }
+  },
+  "ig_series_model_86": {
+   "nome": "Droide Assassino IG-86",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "sneak_attack_1_turn": {
+     "n": "Ataque Furtivo (1/turno)",
+     "t": "Causa 7 (2d6) de dano extra ao acertar um ataque de arma com vantagem, ou quando o alvo está a até 1,5 m de um aliado não incapacitado e o ataque não tem desvantagem."
+    },
+    "sniper_rifle": {
+     "n": "Rifle de Precisão",
+     "t": ""
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    }
+   }
+  },
+  "ig_series_model_88": {
+   "nome": "IG-88",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher ter sucesso."
+    },
+    "sneak_attack_1_turn": {
+     "n": "Ataque Furtivo (1/turno)",
+     "t": "Causa 28 (8d6) de dano extra ao acertar um ataque de arma com vantagem, ou quando o alvo está a até 1,5 m de um aliado não incapacitado e o ataque não tem desvantagem."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques de arma."
+    },
+    "sniper_rifle": {
+     "n": "Rifle de Precisão",
+     "t": ""
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    },
+    "attack": {
+     "n": "Ataque",
+     "t": "Faz um ataque de arma."
+    },
+    "detect": {
+     "n": "Detectar",
+     "t": "Faz um teste de SAB (Percepção)."
+    }
+   }
+  },
+  "it_o_interrog_unit": {
+   "nome": "Unidade de Interrogatório IT-O",
+   "caN": "blindagem",
+   "idi": "entende o Básico, mas não fala",
+   "itens": {
+    "flyby": {
+     "n": "Voo Rasante",
+     "t": "Não provoca ataques de oportunidade ao sair voando do alcance de um inimigo."
+    },
+    "dart_launcher": {
+     "n": "Lança-Dardos",
+     "t": ""
+    }
+   }
+  },
+  "jk_13_security_droid": {
+   "nome": "Droide de Segurança JK-13",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "droid_encasement": {
+     "n": "Carcaça Droide",
+     "t": "Por dentro há uma enguia dashta. A 0 PV, a carcaça quebra e a enguia sai, perdendo as resistências a dano: fica com CA 12, 19 PV (3d8+6), FOR 8 (-1), deslocamento 4,5 m e sem ações de ataque."
+    },
+    "jedi_slayer": {
+     "n": "Matador de Jedi",
+     "t": "Vantagem em salvaguardas contra poderes da Força de criaturas a até 1,5 m. Quando um inimigo a até 1,5 m usa um poder da Força, pode fazer um ataque corpo a corpo contra ele como reação. Inimigos que ele fere têm desvantagem nas salvaguardas de concentração em poderes da Força."
+    },
+    "deflector_shield": {
+     "n": "Escudo Defletor",
+     "t": "Reação: soma 3 à CA contra um ataque que o acertaria. Precisa ver o atacante."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques, combinando como quiser Tentáculo Cortante e Tentáculo Atordoante."
+    },
+    "stunning_tentacle": {
+     "n": "Tentáculo Atordoante",
+     "t": ""
+    },
+    "slicing_tentacle": {
+     "n": "Tentáculo Cortante",
+     "t": ""
+    }
+   }
+  },
+  "junk_behemoth": {
+   "nome": "Colosso de Sucata",
+   "caN": "sucata de armadura",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Canhão Blaster ou dois com a Pancada."
+    },
+    "blaster_cannon": {
+     "n": "Canhão Blaster",
+     "t": ""
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    }
+   }
+  },
+  "junk_droid": {
+   "nome": "Droide de Sucata",
+   "caN": "sucata de armadura",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com a Carabina Blaster ou dois com a Vibrolâmina."
+    },
+    "blaster_carbine": {
+     "n": "Carabina Blaster",
+     "t": ""
+    },
+    "vibroblade": {
+     "n": "Vibrolâmina",
+     "t": ""
+    }
+   }
+  },
+  "kx_series_security_droid": {
+   "nome": "Droide de Segurança Série KX",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "strike": {
+     "n": "Golpe",
+     "t": ""
+    }
+   }
+  },
+  "lom_series": {
+   "nome": "Droide Série LOM",
+   "caN": "blindagem",
+   "idi": "todos os idiomas registrados",
+   "itens": {
+    "legendary_resistance_1_day": {
+     "n": "Resistência Lendária (1/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher ter sucesso."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Rifle Blaster."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    }
+   }
+  },
+  "marksman_h_remote": {
+   "nome": "Remoto de Treino Marksman-H",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "safety_restraints": {
+     "n": "Travas de Segurança",
+     "t": "Só causa dano não letal."
+    },
+    "interfaced_distraction_protocol": {
+     "n": "Protocolo de Distração Ligado",
+     "t": "Enquanto estiver ligado a este droide pelo poder de tecnologia interface com droide rastreador, você não provoca ataques de oportunidade ao sair do alcance de uma criatura que esteja a até 1,5 m do droide."
+    },
+    "stunner": {
+     "n": "Atordoador",
+     "t": ""
+    }
+   }
+  },
+  "melee_destroyer_droid": {
+   "nome": "Droide Destruidor Corpo a Corpo",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "ball_form": {
+     "n": "Forma de Bola",
+     "t": "Com uma ação bônus, entra ou sai da forma de bola. Nela, seu deslocamento aumenta, mas não pode atacar."
+    },
+    "deflector_shield": {
+     "n": "Escudo Defletor",
+     "t": "Reação: soma 2 à CA contra um ataque que o acertaria. Precisa ver o atacante."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de arma."
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    },
+    "rend": {
+     "n": "Dilacerar",
+     "t": "Uma criatura que ele agarra faz salvaguarda de FOR CD 15. Falha: 18 (4d6+4) cinético e fica atordoada até o fim do próximo turno do droide. Sucesso: sofre o dano normal da arma."
+    }
+   }
+  },
+  "nr_n99_persuader_class_enforcer": {
+   "nome": "Tanque Droide Persuasor NR-N99",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "heavy_durasteel_armor": {
+     "n": "Blindagem Pesada de Durasteel",
+     "t": "Não sofre dano de um único ataque ou efeito a menos que ele cause mais de 10 de dano; acima disso, sofre o dano normalmente."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz um Avanço Esmagador, um ataque com os Blasters Repetidores Pesados e um com os Canhões de Íon."
+    },
+    "ion_cannons": {
+     "n": "Canhões de Íon",
+     "t": ""
+    },
+    "heavy_repeating_blasters": {
+     "n": "Blasters Repetidores Pesados",
+     "t": ""
+    },
+    "crushing_stride": {
+     "n": "Avanço Esmagador",
+     "t": "Move-se até seu deslocamento em linha reta, podendo entrar no espaço de criaturas Grandes ou menores; cada uma faz salvaguarda de DES CD 18. Falha: fica caída, sofre 36 (8d8) cinético e, se o droide parar no espaço dela, fica contida até ele sair (ela ou alguém a até 1,5 m pode fazer teste de FOR CD 18 para soltá-la num espaço livre a até 1,5 m). Sucesso: metade do dano e é empurrada 1,5 m para fora do caminho."
+    },
+    "ram": {
+     "n": "Aríete",
+     "t": "Move-se até seu deslocamento em linha reta rumo a uma estrutura ou constructo. O alvo ao lado do qual terminar o turno faz salvaguarda de FOR CD 18: falha, 70 (10d12+5) cinético; sucesso, o droide e o alvo sofrem metade."
+    }
+   }
+  },
+  "pistoeka_sabotage_droid": {
+   "nome": "Droide Sabotador Pistoeka",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "magnetic_lock": {
+     "n": "Trava Magnética",
+     "t": "Escala superfícies difíceis, inclusive de cabeça para baixo no teto, sem precisar de teste."
+    },
+    "interfaced_damage_protocol": {
+     "n": "Protocolo de Dano Ligado",
+     "t": "Enquanto estiver ligado a este droide pelo poder de tecnologia interface com droide rastreador, ao tirar 1 ou 2 num dado de dano de poder de tecnologia com o droide a até 1,5 m, você rola de novo e fica com o novo resultado."
+    },
+    "pack_tactics": {
+     "n": "Táticas de Bando",
+     "t": "Vantagem em ataques contra uma criatura que tenha a até 1,5 m um aliado do droide não incapacitado."
+    },
+    "miniature_plasma_cutter": {
+     "n": "Cortador de Plasma em Miniatura",
+     "t": ""
+    }
+   }
+  },
+  "probe_killer_swarm": {
+   "nome": "Enxame de Droides Exterminadores",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz quatro ataques com o Corte de Pata se tiver mais da metade dos PV, ou dois se tiver metade ou menos."
+    },
+    "leg_slash": {
+     "n": "Corte de Pata",
+     "t": ""
+    }
+   }
+  },
+  "r2_series_astromech_droid": {
+   "nome": "Droide Astromecânico Série R2",
+   "caN": "blindagem",
+   "idi": "fala binário e entende o Básico Galáctico",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Tem vantagem em testes de SAB (Percepção) que dependam de audição ou visão."
+    },
+    "rocket_boost_1_day": {
+     "n": "Propulsão de Foguete (1/dia)",
+     "t": "Salta até 12 m em qualquer direção."
+    },
+    "tech_casting": {
+     "n": "Conjuração de Tecnologia",
+     "t": "Conjurador de tecnologia de 3º nível (CD 13, +5 para atingir, 15 pontos de tecnologia). À vontade: luz, consertar, holograma menor, liga/desliga. 1º nível: programa de decodificação, mancha de óleo, reparar droide, nuvem de fumaça, travar mira. 2º nível: trancar, liberar."
+    },
+    "shockprod": {
+     "n": "Bastão de Choque",
+     "t": ""
+    }
+   }
+  },
+  "sd_k4_assassin_droid": {
+   "nome": "Droide Assassino SD-K4",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "assassinate": {
+     "n": "Assassinar",
+     "t": "No primeiro turno, tem vantagem em ataques contra criaturas que ainda não agiram. Todo acerto contra uma criatura surpresa é crítico."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Tem vantagem em testes de SAB (Percepção) que dependam de audição ou visão."
+    },
+    "sneak_attack_1_turn": {
+     "n": "Ataque Furtivo (1/turno)",
+     "t": "Causa 7 (2d6) de dano extra ao acertar um ataque de arma com vantagem, ou quando o alvo está a até 1,5 m de um aliado não incapacitado e o ataque não tem desvantagem."
+    },
+    "swarm_transport": {
+     "n": "Transporte de Enxame",
+     "t": "Carrega até 1 Enxame de Droides Exterminadores, que solta com a ação Soltar Exterminadores."
+    },
+    "second_chance": {
+     "n": "Segunda Chance",
+     "t": "Reação: ao chegar a 0 PV, pode usar na hora a ação Soltar Exterminadores."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Corte de Pata."
+    },
+    "leg_slash": {
+     "n": "Corte de Pata",
+     "t": ""
+    },
+    "deploy_probe_killers": {
+     "n": "Soltar Exterminadores",
+     "t": "O Enxame de Droides Exterminadores aparece em qualquer espaço a até 1,5 m do droide."
+    }
+   }
+  },
+  "sith_probe_droid": {
+   "nome": "Droide Sonda Sith",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "flyby": {
+     "n": "Voo Rasante",
+     "t": "Não provoca ataques de oportunidade ao sair voando do alcance de um inimigo."
+    },
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Tem vantagem em testes de SAB (Percepção) que dependam de audição ou visão."
+    },
+    "shockprod": {
+     "n": "Bastão de Choque",
+     "t": ""
+    }
+   }
+  },
+  "super_tactical_droid": {
+   "nome": "Superdroide Tático",
+   "caN": "armadura de combate motorizada",
+   "idi": "",
+   "itens": {
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher ter sucesso."
+    },
+    "master_of_the_droid": {
+     "n": "Mestre dos Droides",
+     "t": "Droides aliados a até 9 m dele fazem salvaguardas com vantagem e recuperam 1d6 PV ao começar o turno ali."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "tactical_technology": {
+     "n": "Tecnologia Tática",
+     "t": "Ao usar um poder de tecnologia que cause dano ou exija salvaguarda, pode escolher a si e quantos aliados quiser para ficarem imunes ao dano e terem sucesso automático na salvaguarda."
+    },
+    "techcasting": {
+     "n": "Conjuração de Tecnologia",
+     "t": "Conjurador de tecnologia de 13º nível, com INT (CD 18, +10 para atingir) e 57 pontos de tecnologia. À vontade: avaliar a situação, mensagem criptografada, eletrochoque, jato de veneno, explosão criogênica, tiro combustivo. 1º: foguetes teleguiados, retirada acelerada, reparar droide. 2º: imagem espelhada, carregar célula de energia. 3º: explosão, vantagem tática. 4º: sonda sensora, sincronicidade. 5º: reparo em massa de droides, nuvem tóxica. 6º: protocolos de segurança. 7º: superioridade tática."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques com a Biopistola."
+    },
+    "biopistol": {
+     "n": "Biopistola",
+     "t": ""
+    },
+    "biopistol_2": {
+     "n": "Biopistola",
+     "t": "Faz um ataque com a Biopistola: +8 para acertar, alcance 1,5 m, um alvo; acerto: 7 (1d8+3) cinético mais 14 (4d6) de veneno."
+    },
+    "at_will": {
+     "n": "À Vontade",
+     "t": "Usa um poder de tecnologia à vontade."
+    },
+    "move": {
+     "n": "Mover",
+     "t": "Move-se até seu deslocamento sem provocar ataques de oportunidade."
+    },
+    "construct_droid_costs_3_actions": {
+     "n": "Construir Droides (custa 3 ações)",
+     "t": "Até cinco Droides de Sucata surgem em espaços livres a até 9 m e ficam até serem destruídos; rolam iniciativa e agem no próximo turno disponível. No máximo cinco desses droides por vez."
+    }
+   }
+  },
+  "t3_series_utility_droid": {
+   "nome": "Droide Utilitário Série T3",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "techcasting": {
+     "n": "Conjuração de Tecnologia",
+     "t": "Conjurador de tecnologia de 2º nível, com INT (CD 12, +4 para atingir) e 10 pontos de tecnologia. À vontade: eletrochoque, mensagem criptografada, consertar, liga/desliga. 1º nível: programa de decodificação, escudo de energia, disfarce holográfico, reparar droide, disparo rastreador."
+    },
+    "hold_out": {
+     "n": "Pistola de Bolso",
+     "t": ""
+    }
+   }
+  }
+ }
+}

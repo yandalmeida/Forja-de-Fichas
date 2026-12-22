@@ -18,7 +18,7 @@ Object.assign(act, {
     const naMesa = typeof SES !== 'undefined' && SES && MP && MP.toks;
     modal(
       monHTML(m) +
-        SRD_CRED +
+        creditoDoBestiario() +
         (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">${naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : ''}<button` +
           ` class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button>` +
           `</span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`)
@@ -38,9 +38,9 @@ Object.assign(act, {
   },
   srdcat() {
     modal(
-      `<h3>📖 Monstros do SRD 5.2</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p>` +
+      `<h3>📖 ${nomeDoBestiario()}</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p>` +
         `<input id="of-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD">` +
-        (`<span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}</div>${SRD_CRED}<div` +
+        (`<span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}</div>${creditoDoBestiario()}<div` +
           ` class="row" style="justify-content:flex-end;margin-top:10px">`) +
         `<button class="btn" data-a="fechamodal">Fechar</button></div>`
     );

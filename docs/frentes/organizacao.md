@@ -135,3 +135,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk: NET como combate | 68,1% | 82,1% | 13,2% | 56/61 | 60/60 |
 | 22/12/2026 | Cyberpunk em módulos (M1): Mercado Noturno e abas da ficha | 68,5% | 82,3% | 14,5% | 56/61 | 60/60 |
 | 22/12/2026 | SW5e: manobras, formas de sabre, estilos e maestrias | 68,6% | 82,3% | 14,5% | 56/61 | 60/60 |
+| 22/12/2026 | SW5e: Holocron temático e bestiário na mesa | 68,7% | 82,3% | 15,0% | 56/61 | 60/60 |

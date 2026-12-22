@@ -96,6 +96,21 @@ with sync_playwright() as p:
     pronto = E(A, "JSON.stringify(magPronta(fichas.fS,calc(fichas.fS),0))")
     ok('Preparar oferece o poder de 1º círculo pagando pontos', '"modo":"pontos"' in pronto, pronto)
 
+    # 6. bestiário: no SW5e, os inimigos do SW5e (módulo); no D&D, os monstros do SRD
+    E(A, "poeModo('sw5e')")
+    n = E(A, "carregaBestiarioSw().then(()=>Object.keys(srdm()).length)")
+    ok('mesa de SW5e: bestiário com os 272 inimigos do SW5e', n == 272, n)
+    sold = json.loads(E(A, "JSON.stringify(monstroDoSrd('sw5e_trooper_flame'))"))
+    ok('inimigo do SW5e pronto para virar token (ataque, dano e salvaguarda)', sold['nome'] == 'Soldado Lança-Chamas' and sold['ac'][0]['atk'] == 5
+       and sold['ac'][0]['td'] == 'Energia' and sold['ac'][2]['cd'] == 13, sold['ac'][:3])
+    lista = E(A, "srdListaHTML('tok')")
+    ok('lista do bestiário em português e sem monstros de D&D', 'Soldado Lança-Chamas' in lista and 'Aboleth' not in lista)
+    E(A, "act.srdver({dataset:{id:'sw5e_dark_lord_spirit'}})"); A.wait_for_timeout(300)
+    ok('ficha do inimigo do SW5e com poderes em português', 'Telecinese' in A.inner_text('#modalroot') or 'telecinese' in A.inner_text('#modalroot'), A.inner_text('#modalroot')[:300])
+    A.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'saida', 'sw5e_inimigo.png')); E(A, "$('#modalroot').innerHTML=''")
+    ok('título e crédito do bestiário do SW5e', E(A, 'nomeDoBestiario()') == 'Bestiário do SW5e' and 'SW5e' in E(A, 'creditoDoBestiario()'))
+    nd = E(A, "dadosCarrega().then(()=>{const antes=PF.sis;PF.sis='dnd';const r=[typeof SRDMON,modoSis(),Object.keys(srdm()).length,srdListaHTML('tok').includes('Aboleth')].join();PF.sis=antes;return r})")
+    ok('no D&D, os monstros do SRD', nd.endswith(',dnd,330,true'), nd)
     ok('nenhum erro na página', not erros, erros[:3])
     navegador.close()
 print(f'\n{F[0]} ok, {F[1]} falhas')

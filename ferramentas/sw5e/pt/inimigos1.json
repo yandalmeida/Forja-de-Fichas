@@ -1,0 +1,921 @@
+{
+ "inimigos": {
+  "battle_hydra": {
+   "nome": "Hidra de Batalha",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "reactive_heads": {
+     "n": "Cabeças Reativas",
+     "t": "Tem uma reação extra por rodada, usada só para ataques de oportunidade."
+    },
+    "two_heads": {
+     "n": "Duas Cabeças",
+     "t": "Vantagem em testes de SAB (Percepção) e nas salvaguardas contra ficar cego, enfeitiçado, surdo, amedrontado, atordoado ou inconsciente."
+    },
+    "wakeful": {
+     "n": "Sempre Alerta",
+     "t": "Enquanto uma cabeça dorme, a outra fica acordada."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques: dois com Mordida e um com Garras."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    },
+    "stinger": {
+     "n": "Ferrão",
+     "t": ""
+    }
+   }
+  },
+  "flesh_raider": {
+   "nome": "Saqueador de Carne",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "blade_strike": {
+     "n": "Golpe de Lâmina",
+     "t": ""
+    },
+    "feasting_bite_1_long_rest": {
+     "n": "Mordida Voraz (1/descanso longo)",
+     "t": ""
+    }
+   }
+  },
+  "flesh_raider_apprentice": {
+   "nome": "Aprendiz Saqueador de Carne",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjurador da Força de 4º nível, usa CAR (CD 12, +3 para acertar) e tem 13 pontos de Força. À vontade: denunciar, carga elétrica, reflexo do sabre, guarda do sabre; 1º: maldição, minar vitalidade; 2º: drenar vitalidade, camuflagem da Força."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Golpe de Sabre de Luz."
+    },
+    "lightsaber_strike": {
+     "n": "Golpe de Sabre de Luz",
+     "t": ""
+    },
+    "feasting_bite_1_long_rest": {
+     "n": "Mordida Voraz (1/descanso longo)",
+     "t": ""
+    }
+   }
+  },
+  "flesh_raider_berserker": {
+   "nome": "Saqueador de Carne Furioso",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "rage": {
+     "n": "Fúria",
+     "t": "Uma vez por dia, como ação bônus no seu turno, entra em fúria por 1 minuto: +2 no dano de todos os ataques corpo a corpo e resistência a dano cinético."
+    },
+    "blade_strike": {
+     "n": "Golpe de Lâmina",
+     "t": ""
+    },
+    "feasting_bite_1_long_rest": {
+     "n": "Mordida Voraz (1/descanso longo)",
+     "t": ""
+    }
+   }
+  },
+  "hssiss": {
+   "nome": "Hssiss",
+   "caN": "armadura natural",
+   "idi": "entende o Básico Galáctico e o Sith, mas não fala",
+   "itens": {
+    "amphibious": {
+     "n": "Anfíbio",
+     "t": "Respira ar e água."
+    },
+    "sith_born": {
+     "n": "Cria dos Sith",
+     "t": "Conjuradores do lado sombrio e Sith (espécie) têm vantagem em testes de Lidar com Animais contra ele."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques: um com Mordida e dois com Garras."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    },
+    "invisibility": {
+     "n": "Invisibilidade",
+     "t": "Fica invisível até atacar ou até perder a concentração (como se mantivesse um poder)."
+    }
+   }
+  },
+  "rakghoul": {
+   "nome": "Rakghoul",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "rakghoul_plague": {
+     "n": "Praga Rakghoul",
+     "t": "Quem tem contato com o rakghoul pode contrair a praga rakghoul, doença que transforma a vítima em rakghoul ao longo de 7d6 (24) horas. Só afeta humanoides."
+    },
+    "savage_leap": {
+     "n": "Salto Selvagem",
+     "t": "Se avançar ao menos 6 m em linha reta até uma criatura e acertá-la com as garras no mesmo turno, o alvo faz salvaguarda de FOR CD 12 ou fica caído. Contra alvo caído, pode dar uma mordida como ação bônus."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "rakghoul_hulking": {
+   "nome": "Rakghoul Brutamontes",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "rakghoul_plague": {
+     "n": "Praga Rakghoul",
+     "t": "Quem tem contato com o rakghoul pode contrair a praga rakghoul, doença que transforma a vítima em rakghoul ao longo de 7d6 (24) horas. Só afeta humanoides."
+    },
+    "savage_leap": {
+     "n": "Salto Selvagem",
+     "t": "Se avançar ao menos 6 m em linha reta até uma criatura e acertá-la com as garras no mesmo turno, o alvo faz salvaguarda de FOR CD 12 ou fica caído. Contra alvo caído, pode dar uma mordida como ação bônus."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Garras."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "starweird": {
+   "nome": "Estranho Estelar",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "space_borne": {
+     "n": "Nascido no Espaço",
+     "t": "Sobrevive no vácuo do espaço."
+    },
+    "devil_s_sight": {
+     "n": "Visão Sombria",
+     "t": "Escuridão criada por poderes da Força ou de tecnologia não atrapalha sua visão no escuro."
+    },
+    "force_resistance": {
+     "n": "Resistência à Força",
+     "t": "Vantagem nas salvaguardas contra poderes da Força."
+    },
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjurador da Força de 7º nível, usa SAB (CD 15, +7 para acertar) e tem 31 pontos de Força. À vontade: denunciar, empurrar/puxar, choque; 1º: maldição, minar vitalidade, sentir a Força; 2º: drenar vitalidade, visão da Força; 3º: estrangular, relâmpago da Força; 4º: drenar vida."
+    },
+    "phase_shift": {
+     "n": "Desvio de Fase",
+     "t": "Atravessa criaturas e objetos como se fossem terreno difícil. Sofre 1d10 (5) de dano cinético se terminar o turno dentro de um objeto."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Garra."
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "telepathic_scream_1_long_rest": {
+     "n": "Grito Telepático (1/descanso longo)",
+     "t": "Cada criatura à escolha a até 9 m que o perceba faz salvaguarda de SAB CD 15. Na falha, sofre 6d6 (21) de dano psíquico mais 6d6 (21) necrótico e fica amedrontada por 1 minuto (repete a salvaguarda no fim de cada turno); no sucesso, metade do dano e não fica amedrontada."
+    }
+   }
+  },
+  "1_4_fd_p_tower_turret": {
+   "nome": "Torre P-Tower 1.4 FD",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "gunner": {
+     "n": "Artilheiro",
+     "t": "Só age com um artilheiro ativo; se o artilheiro sofrer uma condição à qual a arma não é imune, ela também sofre. O artilheiro pode usar a própria ação ou uma das ações da arma."
+    },
+    "targeting_systems": {
+     "n": "Sistema de Mira",
+     "t": "Usa o modificador de INT nas jogadas de ataque, dano e iniciativa."
+    },
+    "laser_canon_recharge_4_6": {
+     "n": "Canhão Laser (Recarga 4-6)",
+     "t": "Dispara contra um alvo a até 180 m, que faz salvaguarda de DES CD 16 ou sofre 7d6+4 (28) de dano de energia. Constructos e estruturas Grandes ou maiores têm desvantagem e sofrem mais 7d6 (24) de energia se falharem por 10 ou mais."
+    }
+   }
+  },
+  "74_z_speeder_bike": {
+   "nome": "Speeder Bike 74-Z",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "comm_jammers": {
+     "n": "Bloqueador de Comunicação",
+     "t": "Suprime todos os aparelhos eletrônicos de comunicação a até 18 m."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto pode usar a própria ação ou uma das ações do veículo."
+    },
+    "redirect": {
+     "n": "Redirecionar",
+     "t": "Quando o piloto sofre dano de uma fonte que vê e percebe, o veículo pode usar a reação para receber esse dano no lugar dele."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Canhão Blaster."
+    },
+    "blaster_cannon": {
+     "n": "Canhão Blaster",
+     "t": ""
+    }
+   }
+  },
+  "aat": {
+   "nome": "AAT",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "operated": {
+     "n": "Tripulado",
+     "t": "Operado por um piloto e um artilheiro, cada um com a própria iniciativa."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto controla o deslocamento, o Atropelar e os Lança-Foguetes."
+    },
+    "gunner": {
+     "n": "Artilheiro",
+     "t": "Precisa de um artilheiro ativo para usar o armamento: ele controla o Canhão de Plasma e os Blasters de Repetição Médios."
+    },
+    "freedom_of_movement": {
+     "n": "Liberdade de Movimento",
+     "t": "Ignora terreno difícil e pode atravessar espaços ocupados por hostis."
+    },
+    "vulnerable_interior": {
+     "n": "Interior Vulnerável",
+     "t": "O interior do AAT é vulnerável a dano de granadas, minas e cargas (a menos que seja imune a esse dano). Efeitos desse tipo dentro dele fazem falhar automaticamente as salvaguardas de DES."
+    },
+    "pilot": {
+     "n": "Piloto",
+     "t": "O piloto pode usar Atropelar e fazer um ataque com os Lança-Foguetes."
+    },
+    "ram": {
+     "n": "Atropelar",
+     "t": "Cada criatura no caminho do deslocamento faz salvaguarda de DES CD 17: na falha, sofre 4d12 (26) de dano cinético e fica caída; no sucesso, metade do dano."
+    },
+    "rocket_launchers_6_long_rest_reload_1_turn": {
+     "n": "Lança-Foguetes (6/descanso longo, recarga de 1 turno)",
+     "t": "Alcance 30/120 m. O alvo e cada criatura a até 3 m dele fazem salvaguarda de DES, sofrendo 6d6 de dano cinético na falha ou metade no sucesso."
+    },
+    "gunner_2": {
+     "n": "Artilheiro",
+     "t": "O artilheiro faz dois ataques com os Blasters de Repetição Médios."
+    },
+    "medium_repeating_blasters": {
+     "n": "Blasters de Repetição Médios",
+     "t": ""
+    },
+    "plasma_cannon": {
+     "n": "Canhão de Plasma (Recarga 5-6)",
+     "t": "Lança um projétil a um ponto a 45/90 m (pelo menos 4,5 m do AAT) que explode num raio de 4,5 m. Cada criatura na área faz salvaguarda de DES CD 18, sofrendo 8d12 (52) de dano de fogo na falha ou metade no sucesso."
+    }
+   }
+  },
+  "at_at": {
+   "nome": "AT-AT",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "heavy_durasteel_armor": {
+     "n": "Blindagem Pesada de Durasteel",
+     "t": "Blindagem pesada: o AT-AT ignora todo o dano de um único ataque ou efeito que não passe de 30 pontos; a partir disso, sofre o dano normalmente."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto pode usar a própria ação ou uma das ações do veículo."
+    },
+    "towering": {
+     "n": "Gigante",
+     "t": "Criaturas Grandes ou menores podem ficar no espaço do AT-AT."
+    },
+    "troop_transport": {
+     "n": "Transporte de Tropas",
+     "t": "Carrega até 40 stormtroopers e cinco speeder bikes, que solta com a ação lendária Desembarcar Tropas; criaturas dentro do AT-AT podem enfrentá-los."
+    },
+    "vulnerable_interior": {
+     "n": "Interior Vulnerável",
+     "t": "O interior do AT-AT é vulnerável a dano de granadas, minas e cargas (a menos que seja imune a esse dano). Efeitos desse tipo dentro dele fazem falhar automaticamente as salvaguardas de DES."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Pode usar Presença Aterradora e depois faz três ataques: um com Salva de Canhões Laser e dois com Repetidores Médios."
+    },
+    "laser_cannon_volley": {
+     "n": "Salva de Canhões Laser",
+     "t": "Escolhe um ponto a até 96 m; a explosão ocupa um cubo de 4,5 m em volta dele. Cada criatura no cubo faz salvaguarda de DES CD 16, sofrendo 12d8 (54) de dano de energia na falha ou metade no sucesso."
+    },
+    "medium_repeaters": {
+     "n": "Repetidores Médios",
+     "t": ""
+    },
+    "stomp": {
+     "n": "Pisotear",
+     "t": "Cada criatura no espaço do AT-AT ou a até 1,5 m dele faz salvaguarda de DES CD 20, sofrendo 12d12 (78) de dano cinético na falha ou metade no sucesso."
+    },
+    "frightful_presence": {
+     "n": "Presença Aterradora",
+     "t": "Cada criatura à escolha a até 72 m que perceba o AT-AT faz salvaguarda de SAB CD 16 ou fica amedrontada por 1 minuto, repetindo a salvaguarda no fim de cada turno. Quem passar ou se livrar fica imune por 24 horas."
+    },
+    "stomp_2": {
+     "n": "Pisotear",
+     "t": "Usa o Pisotear."
+    },
+    "repeating_blasters": {
+     "n": "Blasters de Repetição",
+     "t": "Faz um ataque com os Repetidores Médios: +8 para acertar, alcance 72/108 m, 4d10 (22) de dano de energia."
+    },
+    "deploy_troops_costs_2_actions": {
+     "n": "Desembarcar Tropas (custa 2 ações)",
+     "t": "Solta 1d4+2 soldados e uma speeder bike 74-Z em espaços livres a até 3 m do AT-AT."
+    }
+   }
+  },
+  "at_rt": {
+   "nome": "AT-RT",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto pode usar a própria ação ou uma das ações do veículo."
+    },
+    "redirect": {
+     "n": "Redirecionar",
+     "t": "Quando o piloto sofre dano de uma fonte que vê e percebe, o veículo pode usar a reação para receber esse dano no lugar dele."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Canhão Blaster de Repetição ou usa o Lança-Morteiros."
+    },
+    "repeating_blaster_cannon": {
+     "n": "Canhão Blaster de Repetição",
+     "t": ""
+    },
+    "mortar_launcher": {
+     "n": "Lança-Morteiros",
+     "t": "Dispara num ponto visível a até 30 m. Cada criatura num raio de 6 m faz salvaguarda de DES CD 13, sofrendo 4d6 (14) de dano na falha ou metade no sucesso."
+    }
+   }
+  },
+  "at_st": {
+   "nome": "AT-ST",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "towering": {
+     "n": "Gigante",
+     "t": "Criaturas Médias ou menores podem ficar no espaço do AT-ST."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto pode usar a própria ação ou uma das ações do veículo."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "vulnerable_interior": {
+     "n": "Interior Vulnerável",
+     "t": "O interior do AT-ST é vulnerável a dano de granadas, minas e cargas (a menos que seja imune a esse dano). Efeitos desse tipo dentro dele fazem falhar automaticamente as salvaguardas de DES."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Pode usar Presença Aterradora e depois faz dois ataques com Blasters de Repetição Médios ou usa Pisotear."
+    },
+    "medium_repeating_blasters": {
+     "n": "Blasters de Repetição Médios",
+     "t": ""
+    },
+    "stomp": {
+     "n": "Pisotear",
+     "t": "Cada criatura no espaço do AT-ST ou a até 1,5 m dele faz salvaguarda de DES CD 18, sofrendo 6d12 (39) de dano cinético na falha ou metade no sucesso."
+    },
+    "frightful_presence": {
+     "n": "Presença Aterradora",
+     "t": "Cada criatura à escolha a até 24 m que perceba o AT-ST faz salvaguarda de SAB CD 15 ou fica amedrontada por 1 minuto, repetindo a salvaguarda no fim de cada turno. Quem passar ou se livrar fica imune por 24 horas."
+    }
+   }
+  },
+  "at_te": {
+   "nome": "AT-TE",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "electromagnetic_shielding": {
+     "n": "Blindagem Eletromagnética",
+     "t": "Imune a dano de íon."
+    },
+    "heavy_durasteel_armor": {
+     "n": "Blindagem Pesada de Durasteel",
+     "t": "Blindagem pesada: o AT-TE ignora todo o dano de um único ataque ou efeito que não passe de 15 pontos; a partir disso, sofre o dano normalmente."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto pode usar a própria ação ou uma das ações do veículo."
+    },
+    "towering": {
+     "n": "Gigante",
+     "t": "Criaturas Médias ou menores podem ficar no espaço do AT-TE."
+    },
+    "troop_transport": {
+     "n": "Transporte de Tropas",
+     "t": "Carrega até 20 stormtroopers e cinco speeder bikes, que solta com a ação lendária Desembarcar Tropas; criaturas dentro do AT-TE podem enfrentá-los."
+    },
+    "vulnerable_interior": {
+     "n": "Interior Vulnerável",
+     "t": "O interior do AT-TE é vulnerável a dano de granadas, minas e cargas (a menos que seja imune a esse dano). Efeitos desse tipo dentro dele fazem falhar automaticamente as salvaguardas de DES."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz quatro ataques: um com Salva de Canhão Laser e três com Repetidores Médios."
+    },
+    "laser_cannon_volley": {
+     "n": "Salva de Canhão Laser",
+     "t": "Escolhe um ponto a até 72 m; a explosão ocupa um cubo de 4,5 m em volta dele. Cada criatura no cubo faz salvaguarda de DES CD 16, sofrendo 6d10 (33) de dano de energia na falha ou metade no sucesso."
+    },
+    "medium_repeaters": {
+     "n": "Repetidores Médios",
+     "t": ""
+    },
+    "repeating_blasters": {
+     "n": "Blasters de Repetição",
+     "t": "Faz um ataque com os Repetidores Médios: +8 para acertar, alcance 36/72 m, 3d10+3 (19) de dano de energia."
+    },
+    "deploy_troops_costs_2_actions": {
+     "n": "Desembarcar Tropas (custa 2 ações)",
+     "t": "Solta 1d4+2 soldados em espaços livres a até 3 m do AT-TE."
+    }
+   }
+  },
+  "auto_turret": {
+   "nome": "Torre Automática",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "targeting_systems": {
+     "n": "Sistema de Mira",
+     "t": "Usa o modificador de INT nas jogadas de ataque, dano e iniciativa."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Blaster de Repetição."
+    },
+    "repeating_blaster": {
+     "n": "Blaster de Repetição",
+     "t": ""
+    }
+   }
+  },
+  "ax_108_sentry_gun": {
+   "nome": "Arma Sentinela Ax-108",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "targeting_systems": {
+     "n": "Sistema de Mira",
+     "t": "Usa o modificador de INT nas jogadas de ataque, dano e iniciativa."
+    },
+    "repeating_blaster_burst": {
+     "n": "Rajada de Blaster de Repetição",
+     "t": "Varre um cubo de 3 m a até 30 m. Cada criatura na área faz salvaguarda de DES CD 14, sofrendo 1d12+3 (9) de dano de energia na falha ou metade no sucesso."
+    }
+   }
+  },
+  "b_omarr_brain_walker": {
+   "nome": "Andador Cerebral B'omarr",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Usa Investida Mental duas vezes."
+    },
+    "mind_thrust": {
+     "n": "Investida Mental",
+     "t": "Uma criatura a até 18 m faz salvaguarda de SAB CD 13, sofrendo 4d6 (13) de dano psíquico na falha ou metade no sucesso."
+    }
+   }
+  },
+  "df_9_anti_infantry_turret": {
+   "nome": "Torre Anti-Infantaria DF.9",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "heavy_armor_shielding": {
+     "n": "Blindagem e Escudo Pesados",
+     "t": "Blindagem pesada: a torre ignora todo o dano de um único ataque ou efeito que não passe de 15 pontos; a partir disso, sofre o dano normalmente."
+    },
+    "gunner": {
+     "n": "Artilheiro",
+     "t": "Só age com um artilheiro ativo; se a torre sofrer uma condição à qual não é imune, o artilheiro também sofre. O artilheiro pode usar a própria ação ou uma das ações da torre."
+    },
+    "vulnerable_interior": {
+     "n": "Interior Vulnerável",
+     "t": "O interior da torre é vulnerável a dano de granadas, minas e cargas (a menos que seja imune a esse dano)."
+    },
+    "targeting_systems": {
+     "n": "Sistema de Mira",
+     "t": "Usa o modificador de INT nas jogadas de ataque, dano e iniciativa."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Canhão Laser."
+    },
+    "laser_canon": {
+     "n": "Canhão Laser",
+     "t": ""
+    }
+   }
+  },
+  "hidden_turret": {
+   "nome": "Torre Oculta",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "false_appearance": {
+     "n": "Aparência Falsa",
+     "t": "Desligada, não se distingue de um pedaço comum de chão, parede ou teto."
+    },
+    "targeting_systems": {
+     "n": "Sistema de Mira",
+     "t": "Usa o modificador de INT nas jogadas de ataque, dano e iniciativa. Testes de INT (Investigação) e SAB (Percepção) para notá-la desligada têm desvantagem."
+    },
+    "blaster_cannon": {
+     "n": "Canhão Blaster",
+     "t": ""
+    }
+   }
+  },
+  "lr1k_sonic_cannon": {
+   "nome": "Canhão Sônico LR1K",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "gunner": {
+     "n": "Artilheiro",
+     "t": "Só age com um artilheiro ativo; se o canhão sofrer uma condição à qual não é imune, o artilheiro também sofre. O artilheiro pode usar a própria ação ou uma das ações do canhão."
+    },
+    "sonic_blast": {
+     "n": "Rajada Sônica",
+     "t": "Cada criatura e constructo num cone de 18 m faz salvaguarda de CON CD 14: na falha, sofre 6d6+3 (24) de dano sônico e fica caído; no sucesso, metade do dano."
+    }
+   }
+  },
+  "swoop": {
+   "nome": "Swoop",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "quick_escape": {
+     "n": "Fuga Rápida",
+     "t": "O piloto pode usar Desengajar como ação bônus em cada turno contra inimigos que não estejam no veículo."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto pode usar a própria ação ou uma das ações do veículo."
+    },
+    "unstable": {
+     "n": "Instável",
+     "t": "Para usar ação, ação bônus ou reação enquanto pilota, o piloto precisa passar num teste de pilotagem CD 15; na falha, não consegue. Se falhar por 10 ou mais, perde o controle e bate na hora."
+    },
+    "redirect": {
+     "n": "Redirecionar",
+     "t": "Quando o piloto sofre dano de uma fonte que vê e percebe, o veículo pode usar a reação para receber esse dano no lugar dele."
+    },
+    "evade": {
+     "n": "Esquivar",
+     "t": "Quando o veículo ou o piloto é atingido por um ataque que o piloto percebe, ele pode usar a reação para somar 6 à CA do alvo, talvez fazendo o ataque errar."
+    },
+    "doubledash": {
+     "n": "Arrancada Dupla",
+     "t": "Como ação, percorre até o dobro do deslocamento, além do movimento normal."
+    }
+   }
+  },
+  "tx_225_occupier_tank": {
+   "nome": "Tanque de Ocupação TX-225",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "heavy_durasteel_armor": {
+     "n": "Blindagem Pesada de Durasteel",
+     "t": "Blindagem pesada: o tanque ignora todo o dano de um único ataque ou efeito que não passe de 15 pontos; a partir disso, sofre o dano normalmente."
+    },
+    "piloted": {
+     "n": "Pilotado",
+     "t": "Só age com um piloto ativo; se o piloto sofrer uma condição à qual o veículo não é imune, o veículo também sofre. O piloto pode usar a própria ação ou uma das ações do veículo."
+    },
+    "vulnerable_interior": {
+     "n": "Interior Vulnerável",
+     "t": "O interior do tanque é vulnerável a dano de granadas, minas e cargas (a menos que seja imune a esse dano). Efeitos desse tipo dentro dele fazem falhar automaticamente as salvaguardas de DES."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Canhão Laser."
+    },
+    "laser_cannon": {
+     "n": "Canhão Laser",
+     "t": ""
+    },
+    "blaster_cannon_volley_recharge_5_6": {
+     "n": "Salva de Canhão Blaster (Recarga 5-6)",
+     "t": "Bombardeia um ponto a até 36 m. Cada criatura a até 6 m dele faz salvaguarda de DES CD 15, sofrendo 5d6 (17) de dano de energia na falha ou metade no sucesso."
+    },
+    "frightful_presence": {
+     "n": "Presença Aterradora",
+     "t": "Cada criatura à escolha a até 24 m que perceba o tanque faz salvaguarda de SAB CD 12 ou fica amedrontada por 1 minuto, repetindo a salvaguarda no fim de cada turno. Quem passar ou se livrar fica imune por 24 horas."
+    }
+   }
+  },
+  "emperor_s_hand": {
+   "nome": "Mão do Imperador",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "assassinate": {
+     "n": "Assassinar",
+     "t": "No primeiro turno, tem vantagem nos ataques contra quem ainda não agiu, e todo acerto contra criatura surpresa é crítico."
+    },
+    "cunning_action": {
+     "n": "Ação Ardilosa",
+     "t": "Em cada turno, pode usar ação bônus para Disparar, Desengajar ou Esconder-se."
+    },
+    "legendary_resistance": {
+     "n": "Resistência Lendária",
+     "t": "Se falhar numa salvaguarda, pode escolher passar."
+    },
+    "sneak_attack": {
+     "n": "Ataque Furtivo e Conjuração",
+     "t": "Uma vez por turno, causa 5d6 (17) de dano extra ao acertar um ataque de arma com vantagem ou com um aliado a até 1,5 m do alvo. Tecnologia de 5º nível (CD 15, +7, 22 pontos): luz, spray venenoso, golpe venenoso; alarme, disfarce holográfico, dardo venenoso, tranquilizante; visão no escuro, infiltrar, paralisar humanoide, contrabandear, soro da verdade; invisibilidade a câmeras, sobrepor tecnologia. Força de 5º nível (CD 17, +9, 24 pontos): afetar a mente, desarmar, truque mental; controle da respiração, corpo da Força, salto da Força, sentir emoção, queda lenta; coagir mente, corte sombrio, confusão da Força; velocidade do cavaleiro, repulsão da Força."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques corpo a corpo ou três ataques à distância com arma."
+    },
+    "lightfoil": {
+     "n": "Sabre-Florete",
+     "t": "Faz um ataque com o sabre-florete."
+    },
+    "heavy_pistol": {
+     "n": "Pistola Pesada",
+     "t": ""
+    },
+    "uncanny_dodge": {
+     "n": "Esquiva Sobrenatural",
+     "t": "Reduz à metade o dano de um ataque que a acerte, desde que veja o atacante."
+    },
+    "move": {
+     "n": "Mover",
+     "t": "Anda até o deslocamento sem provocar ataques de oportunidade."
+    },
+    "casting": {
+     "n": "Conjurar",
+     "t": "Usa um poder à vontade."
+    }
+   }
+  },
+  "stintaril": {
+   "nome": "Stintaril",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "keen_smell": {
+     "n": "Faro Aguçado",
+     "t": "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+    },
+    "pack_tactics": {
+     "n": "Tática de Bando",
+     "t": "Vantagem no ataque contra uma criatura se um aliado não incapacitado estiver a até 1,5 m dela."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "tuk_ata": {
+   "nome": "Tuk'ata",
+   "caN": "",
+   "idi": "sith (por telepatia)",
+   "itens": {
+    "keen_senses": {
+     "n": "Sentidos Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção)."
+    },
+    "sith_born": {
+     "n": "Cria dos Sith",
+     "t": "Conjuradores do lado sombrio e Sith (espécie) têm vantagem em testes de Lidar com Animais contra ele."
+    },
+    "telepathy": {
+     "n": "Telepatia",
+     "t": "Comunica-se por telepatia com qualquer criatura na sua linha de visão."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Mordida e um com Garras ou Ferrões Venenosos."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    },
+    "poisonous_stingers": {
+     "n": "Ferrões Venenosos",
+     "t": ""
+    }
+   }
+  },
+  "uprising": {
+   "nome": "Revolta",
+   "caN": "",
+   "idi": "um idioma qualquer (em geral o Básico)",
+   "itens": {
+    "strength_in_numbers": {
+     "n": "Força nos Números",
+     "t": "Vantagem em testes e salvaguardas de FOR e CON."
+    },
+    "swarm": {
+     "n": "Multidão",
+     "t": "Pode ocupar o espaço de outra criatura e vice-versa, e passa por qualquer abertura em que caiba um humanoide Médio. Não recupera PV nem ganha PV temporários."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz quatro ataques com Armas Improvisadas."
+    },
+    "improvised_weapons": {
+     "n": "Armas Improvisadas",
+     "t": ""
+    }
+   }
+  },
+  "000_series_protocol_droid": {
+   "nome": "Droide de Protocolo Série 000",
+   "caN": "blindagem",
+   "idi": "todos os idiomas registrados",
+   "itens": {
+    "techcasting": {
+     "n": "Conjuração de Tecnologia",
+     "t": "Conjurador de tecnologia de 5º nível, usa INT (CD 13, +5 para acertar) e tem 22 pontos de tecnologia. À vontade: avaliar a situação, eletrochoque, golpe venenoso; 1º: dardo venenoso, achar a fraqueza, análise de toxinas, tranquilizante; 2º: paralisar humanoide, expurgar toxinas, soro da verdade; 3º: vantagem tática."
+    },
+    "tortuous_strike": {
+     "n": "Golpe Torturante",
+     "t": ""
+    }
+   }
+  },
+  "3p0_series": {
+   "nome": "Droide Série 3P0",
+   "caN": "blindagem",
+   "idi": "todos os idiomas registrados",
+   "itens": {
+    "strike": {
+     "n": "Golpe",
+     "t": ""
+    }
+   }
+  },
+  "b1_series_b1_a": {
+   "nome": "Droide B1-A",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "battle_droid_swarm": {
+     "n": "Enxame de Droides",
+     "t": "Quando um aliado acerta com ataque de arma uma criatura hostil que o droide vê, ele pode usar a reação para fazer um ataque de arma contra ela."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    }
+   }
+  },
+  "b1_series_b1_x": {
+   "nome": "Droide B1-X",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "battle_droid_swarm": {
+     "n": "Enxame de Droides",
+     "t": "Quando um aliado acerta com ataque de arma uma criatura hostil que o droide vê, ele pode usar a reação para fazer um ataque de arma contra ela."
+    },
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Desvantagem nas salvaguardas contra efeitos que causem dano de íon ou elétrico."
+    },
+    "redirect_attack": {
+     "n": "Redirecionar Ataque",
+     "t": "Quando uma criatura que ele vê o escolhe como alvo, troca de lugar com outro droide de combate a até 1,5 m, que vira o alvo."
+    },
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    }
+   }
+  }
+ }
+}

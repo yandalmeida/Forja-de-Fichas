@@ -11,7 +11,8 @@ const SECOES = [
   ['talentos', 'Talentos', '★', 'Talentos do livro básico'],
   ['poderes', 'Poderes', '✦', 'Poderes da Força e de Tecnologia'],
   ['combate', 'Combate', '🗡', 'Manobras, formas de sabre, estilos e maestrias'],
-  ['equipamento', 'Equipamento', '🔧', 'Armas, armaduras, escudos e itens']
+  ['equipamento', 'Equipamento', '🔧', 'Armas, armaduras, escudos e itens'],
+  ['bestiario', 'Bestiário', '👾', 'Droides, soldados, feras e outras ameaças']
 ];
 const NOME_PERICIA = k => (SK.find(x => x[0] === k) || [k, k])[1]; // no SW5e, SK já tem os nomes do SW5e (periciasDoModo)
 const NOME_ATRIBUTO = a => AB[a] || String(a).toUpperCase();
@@ -73,9 +74,17 @@ function verbetes() {
   for (const [id, it] of Object.entries(E.ITENS)) {
     L.push({ sec: 'equipamento', id: 'i_' + id, n: it.n, sub: 'Item · ' + creditos(it.preco), texto: it.r, corpo: () => itemHTML(it) });
   }
+  /* bestiário: os inimigos do SW5e (o mesmo do modo SW5e na mesa, srdm em 50-oficina/080-monstros.js), em módulo à parte */
+  if (bestiarioPronto) {
+    for (const m of Object.values(srdm())) {
+      const sub = `ND ${m.nd} · ${m.tam} · ${m.tipoM}`;
+      L.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => monHTML(monstroDoSrd(m.id) || m) });
+    }
+  }
   return L;
 }
 let INDICE = null;
+let bestiarioPronto = false;
 const indice = () => (INDICE = INDICE || verbetes());
 const creditos = v => (v ? String(v).replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.') + ' cr' : '—');
 const atributosTexto = a =>
@@ -259,6 +268,14 @@ const semVerbete = () => topo('Verbete não encontrado', '#tomo') + '<p>Esse ver
 
 function renderHolocron() {
   poeEstiloDoHolocron();
+  if (!bestiarioPronto) {
+    carregaBestiarioSw().then(() => {
+      if (bestiarioPronto || !Object.keys(srdm()).length) return;
+      bestiarioPronto = true;
+      INDICE = null;
+      if (view === 'tomo' && modoSis() === 'sw5e') renderHolocron();
+    });
+  }
   const tela = $('#v-tomo');
   const [, sec, id] = location.hash.replace(/^#/, '').split('/');
   let chave = id;

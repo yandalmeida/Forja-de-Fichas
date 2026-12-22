@@ -206,3 +206,8 @@ function swOficinaTokensHTML() {
 function swNovoRascunho() {
   return { ...newDraft(), sis: '2014', mundo: 'sw5e', packs: ['sw5e'], classe: 'sw_guerreiro', sk: '', especie: 'human', bg: 'soldier', re: [], bgSk: [] };
 }
+
+/* quem já abre o site no modo SW5e já baixa o bestiário (para a mesa ter os inimigos na hora) */
+aoIniciar(() => {
+  if (modoSis() === 'sw5e') carregaBestiarioSw();
+});

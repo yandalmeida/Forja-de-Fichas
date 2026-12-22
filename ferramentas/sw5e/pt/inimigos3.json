@@ -1,0 +1,916 @@
+{
+ "inimigos": {
+  "t_series_tactical_droid": {
+   "nome": "Droide Tático Série T",
+   "caN": "blindagem",
+   "idi": "mais dois",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causariam dano de íon ou elétrico."
+    },
+    "innate_tech_casting": {
+     "n": "Conjuração Tecnológica Inata",
+     "t": "Conjura de forma inata, com CD 14 para salvaguardas de tecnologia: Avaliar a Situação, Mensagem Criptografada, Liga/Desliga, Alarme, Elemento Surpresa (3/dia), Reparar Droide e Carta na Manga."
+    },
+    "predictive_ai": {
+     "n": "IA Preditiva",
+     "t": "Com uma ação, entra num modo de programação avançada por 1 hora, mantido com concentração. Nesse tempo não pode ser surpreendido, tem vantagem em ataques, testes e salvaguardas, e as outras criaturas têm desvantagem nos ataques contra ele."
+    },
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    }
+   }
+  },
+  "viper_probe_droid": {
+   "nome": "Droide Sonda Víbora",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causariam dano de íon ou elétrico."
+    },
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem de audição ou visão."
+    },
+    "blaster_cannon": {
+     "n": "Canhão Blaster",
+     "t": ""
+    },
+    "self_destruct": {
+     "n": "Autodestruição",
+     "t": "Ao cair para metade dos PV máximos, tenta se destruir: cada criatura a até 6 m faz salvaguarda de DES CD 13, sofrendo 6d6 de fogo se falhar ou metade se passar."
+    }
+   }
+  },
+  "vulture_class_droid": {
+   "nome": "Droide Classe Abutre",
+   "caN": "blindagem",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causariam dano de íon ou elétrico."
+    },
+    "mag_lock_limbs": {
+     "n": "Membros Magnéticos",
+     "t": "Escala superfícies de metal, até de cabeça para baixo no teto, sem precisar de teste."
+    },
+    "deflector_shield": {
+     "n": "Escudo Defletor",
+     "t": "Soma 3 à CA contra um ataque que o acertaria, desde que veja o atacante."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Pancada."
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "proton_torpedo_2_maintenance": {
+     "n": "Torpedo de Prótons (2/manutenção)",
+     "t": ""
+    }
+   }
+  },
+  "weaponized_gonk_droid": {
+   "nome": "Droide Gonk Armado",
+   "caN": "chapas de aço reforçado",
+   "idi": "",
+   "itens": {
+    "explosive_destruction": {
+     "n": "Destruição Explosiva",
+     "t": "Ao chegar a 0 PV, explode: cada criatura a até 6 m faz salvaguarda de DES CD 13, sofrendo 6d6 de fogo se falhar ou metade se passar."
+    },
+    "kick": {
+     "n": "Chute",
+     "t": ""
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    }
+   }
+  },
+  "z_58_series_security_droid": {
+   "nome": "Droide de Segurança Série Z-58",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "circuitry": {
+     "n": "Circuitos",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causariam dano de íon ou elétrico."
+    },
+    "security_protocol": {
+     "n": "Protocolo de Segurança",
+     "t": "Vem com proficiência em ferramentas de segurança e de fatiador (slicer)."
+    },
+    "interfaced_assistance_protocol": {
+     "n": "Protocolo de Assistência Conectada",
+     "t": "Quem está conectado a ele pelo poder Interface com Droide Rastreador e ganha vantagem num teste ou ataque porque o droide usou Ajudar pode rolar de novo um dos dados, uma vez."
+    },
+    "shockprod": {
+     "n": "Bastão de Choque",
+     "t": ""
+    },
+    "sentry_1_day": {
+     "n": "Sentinela (1/dia)",
+     "t": "Entra em modo de vigia e dá os efeitos do poder Alarme a uma criatura a até 3 m dele naquele momento. O efeito acaba se o droide se afastar mais de 18 m do local protegido."
+    }
+   }
+  },
+  "force_storm_eye": {
+   "nome": "Olho da Tempestade da Força",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "air_form": {
+     "n": "Forma de Ar",
+     "t": "Pode entrar e parar no espaço de uma criatura hostil e passa por frestas de 2,5 cm sem se espremer."
+    },
+    "flyby": {
+     "n": "Sobrevoo",
+     "t": "Não provoca ataques de oportunidade ao voar para fora do alcance de um inimigo."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher passar."
+    },
+    "siege_conditions": {
+     "n": "Força de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Pancada Trovejante."
+    },
+    "thunder_slam": {
+     "n": "Pancada Trovejante",
+     "t": ""
+    },
+    "lightning_storm_recharge_6": {
+     "n": "Tempestade de Raios (Recarga 6)",
+     "t": "Todas as outras criaturas a até 36 m fazem salvaguarda de DES CD 20: 27 (6d8) de dano elétrico se falharem, metade se passarem. Quem falhar por 5 ou mais também fica atordoado até o fim do próprio próximo turno."
+    },
+    "move": {
+     "n": "Mover",
+     "t": "Move-se até o seu deslocamento."
+    },
+    "lightning_strike_costs_2_actions": {
+     "n": "Raio (custa 2 ações)",
+     "t": "Faz cair um raio em qualquer ponto sob a sua tempestade: cada criatura a até 1,5 m dele faz salvaguarda de DES CD 20, sofrendo 16 (3d10) de dano elétrico se falhar ou metade se passar."
+    },
+    "screaming_gale_costs_3_actions": {
+     "n": "Vendaval Uivante (custa 3 ações)",
+     "t": "Solta uma linha de trovão e vento de 1,6 km de comprimento por 6 m de largura; objetos na área sofrem 22 (4d10) sônico. Cada criatura ali faz salvaguarda de DES CD 21 ou sofre 22 (4d10) sônico e é lançada até 18 m para longe da linha. Quem bate em algo fixo sofre 3 (1d6) cinético a cada 3 m voados; se bater em outra criatura, esta faz salvaguarda de DES CD 19 ou sofre o mesmo dano e fica caída."
+    }
+   }
+  },
+  "b_omarr_monk_initiate": {
+   "nome": "Monge B'omarr Iniciado",
+   "caN": "traje de combate",
+   "idi": "",
+   "itens": {
+    "hold_out_blaster": {
+     "n": "Blaster de Bolso",
+     "t": ""
+    }
+   }
+  },
+  "cantina_brawl": {
+   "nome": "Briga de Cantina",
+   "caN": "traje de combate",
+   "idi": "mais um idioma qualquer",
+   "itens": {
+    "liquid_courage_recharge_5_6": {
+     "n": "Coragem Líquida (Recarga 5-6)",
+     "t": "Com uma ação bônus, a turba bebe o que estiver à mão e ganha 7 (2d6) PV temporários por 1 minuto."
+    },
+    "swarm": {
+     "n": "Turba",
+     "t": "Pode ocupar o espaço de outra criatura e vice-versa, e passa por qualquer abertura em que caiba um humanoide Médio. Fora a Coragem Líquida, não recupera PV nem ganha PV temporários."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques corpo a corpo ou dois ataques de Dardos."
+    },
+    "stool_over_half_hp": {
+     "n": "Banquinho (acima da metade dos PV)",
+     "t": ""
+    },
+    "stool_half_hp_or_lower": {
+     "n": "Banquinho (metade dos PV ou menos)",
+     "t": ""
+    },
+    "broken_bottles_over_half_hp": {
+     "n": "Garrafas Quebradas (acima da metade dos PV)",
+     "t": ""
+    },
+    "broken_bottles_half_hp_or_lower": {
+     "n": "Garrafas Quebradas (metade dos PV ou menos)",
+     "t": ""
+    },
+    "darts_over_half_hp": {
+     "n": "Dardos (acima da metade dos PV)",
+     "t": ""
+    },
+    "darts_half_hp_or_lower": {
+     "n": "Dardos (metade dos PV ou menos)",
+     "t": ""
+    }
+   }
+  },
+  "cyborg_khagan": {
+   "nome": "Khagan Ciborgue",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "villainous_hit_points": {
+     "n": "PV de Vilão",
+     "t": "Tem várias reservas de PV, contadas à parte; dano e cura só afetam a reserva ativa, e só uma fica ativa por vez. Quando uma se esgota, ele passa automaticamente em todas as condições e efeitos em andamento e recupera as habilidades que se renovam; morre quando todas se esgotam. Num descanso longo, cura toda a reserva ativa e uma esgotada."
+    },
+    "villainous_exhaustion": {
+     "n": "Ações de Vilão",
+     "t": "Rola iniciativa com vantagem e começa com ações de vilão iguais ao seu multiplicador de vilão menos 1, perdendo uma a cada reserva de PV esgotada. Pode gastar uma depois do turno de qualquer outra criatura: é um turno completo (ação, ação bônus e deslocamento) e ele recupera a reação. Elas se renovam no início do turno dele; as que sobrarem se perdem."
+    },
+    "jedi_slayer": {
+     "n": "Matador de Jedi",
+     "t": "Vantagem em salvaguardas contra poderes da Força de inimigos a até 1,5 m; quando um deles conjura um poder da Força, pode atacá-lo corpo a corpo com a reação. Inimigo que ele fere tem desvantagem nas salvaguardas de concentração para manter poderes da Força."
+    },
+    "rage": {
+     "n": "Fúria",
+     "t": "Com uma ação bônus, entra em fúria por 1 minuto e pode fazer um ataque de sabre de luz ou desarmado. Em fúria, seus ataques causam +3 de dano, tem vantagem em testes e salvaguardas de FOR e resistência a cinético e energia, mas todos os ataques contra ele têm vantagem. Termina se ele encerrar com ação bônus, ficar inconsciente ou esgotar a reserva de PV atual."
+    },
+    "more_machine_than_man": {
+     "n": "Mais Máquina que Homem",
+     "t": "Tem desvantagem em salvaguardas contra efeitos que causariam dano de íon ou elétrico."
+    },
+    "cowardice": {
+     "n": "Covardia",
+     "t": "Com só uma reserva de PV restante, tem vantagem em testes de Furtividade e Acrobacia e pode usar Disparada ou Desengajar como ação bônus."
+    },
+    "parry": {
+     "n": "Aparar",
+     "t": "Quando é acertado por um ataque de alguém adjacente e está empunhando sabre de luz, reduz o dano em 1d10+15. Se o dano cair a 0, pode fazer um ataque de sabre de luz contra o atacante na mesma reação."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "No turno, usa Esmaguem-nos!, Presença Aterradora ou Avanço Giratório e depois faz um ataque de Pancada Desarmada, Sabre de Luz ou Pistola Blaster Pesada; ou então faz dois ataques."
+    },
+    "lightsaber": {
+     "n": "Sabre de Luz",
+     "t": ""
+    },
+    "unarmed_slam": {
+     "n": "Pancada Desarmada",
+     "t": ""
+    },
+    "heavy_blaster_pistol": {
+     "n": "Pistola Blaster Pesada",
+     "t": ""
+    },
+    "crush_them": {
+     "n": "Esmaguem-nos!",
+     "t": "Um aliado a até 9 m pode usar a reação para atacar; se acertar, causa 1d8 de dano extra."
+    },
+    "frightful_presence": {
+     "n": "Presença Aterradora",
+     "t": "Quantas criaturas quiser a até 24 m fazem salvaguarda de SAB CD 14 ou ficam amedrontadas por 1 minuto, repetindo a salvaguarda no fim de cada turno. Quem passar ou se livrar fica imune a esta presença por 24 horas."
+    },
+    "whirling_advance": {
+     "n": "Avanço Giratório",
+     "t": "Uma criatura a até 9 m faz salvaguarda de DES CD 19. Se falhar, é empurrada 3 m, ele entra no espaço onde ela estava sem provocar ataques de oportunidade e tem vantagem no próximo ataque contra ela neste combate. Se passar, ele vai para um espaço adjacente a ela e ataques de oportunidade contra ele nesse movimento têm desvantagem."
+    }
+   }
+  },
+  "death_trooper": {
+   "nome": "Soldado da Morte",
+   "caN": "armadura de batalha",
+   "idi": "mais um",
+   "itens": {
+    "skirmish": {
+     "n": "Escaramuça",
+     "t": "Pode usar Desengajar como ação bônus."
+    },
+    "precise_shot_3_day": {
+     "n": "Tiro Preciso (3/dia)",
+     "t": "Com uma ação bônus antes de um ataque à distância, mira num ponto vital e causa 7 (2d6) de energia extra se acertar."
+    },
+    "enhanced_sensors": {
+     "n": "Sensores Aprimorados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem de audição ou visão."
+    },
+    "enhanced_weapons": {
+     "n": "Armas Aprimoradas",
+     "t": "Seus ataques com arma são aprimorados."
+    },
+    "stealthy": {
+     "n": "Furtivo",
+     "t": "Pode usar Esconder como ação bônus."
+    },
+    "surprise_attack": {
+     "n": "Ataque Surpresa",
+     "t": "Se surpreender uma criatura e acertá-la na primeira rodada do combate, causa 10 (3d6) de dano extra."
+    },
+    "leadership_recharges_after_short_or_long_rest": {
+     "n": "Liderança (recarrega em descanso curto ou longo)",
+     "t": "Quando uma criatura não hostil que ele vê a até 9 m faz um ataque ou salvaguarda, ela soma 1d4 à rolagem se puder ouvi-lo e entendê-lo. Só um dado de Liderança por criatura de cada vez."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques corpo a corpo ou quatro à distância."
+    },
+    "techblade": {
+     "n": "Lâmina Tecnológica",
+     "t": ""
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "volley_recharge_5_6": {
+     "n": "Rajada (Recarga 5-6)",
+     "t": "Dispara uma chuva de tiros num cone de 9 m: cada criatura ali faz salvaguarda de DES CD 15, sofrendo 22 (4d8 + 4) de energia se falhar ou metade se passar."
+    }
+   }
+  },
+  "gamorrean_guard": {
+   "nome": "Guarda Gamorreano",
+   "caN": "armadura natural",
+   "idi": "entende o Básico Galáctico, mas não fala",
+   "itens": {
+    "reckless": {
+     "n": "Imprudente",
+     "t": "No início do turno, pode ganhar vantagem em todos os ataques corpo a corpo com arma naquele turno; em troca, ataques contra ele têm vantagem até o início do próximo turno dele."
+    },
+    "brutal_critical": {
+     "n": "Crítico Brutal",
+     "t": "Num acerto crítico corpo a corpo com arma, rola mais um dado de dano da arma e soma ao dano extra do crítico."
+    },
+    "vibroaxe": {
+     "n": "Vibromachado",
+     "t": ""
+    }
+   }
+  },
+  "gorax": {
+   "nome": "Gorax",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "keen_hearing": {
+     "n": "Audição Aguçada",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem de audição."
+    },
+    "stench": {
+     "n": "Fedor",
+     "t": "Criatura que não seja gorax e comece o turno a até 3 m dele faz salvaguarda de CON CD 15 ou fica envenenada até o início do próprio próximo turno. Quem passar fica imune ao fedor de qualquer gorax por 1 hora."
+    },
+    "sunlight_sensitivity": {
+     "n": "Sensibilidade à Luz do Sol",
+     "t": "Sob luz do sol, tem desvantagem em ataques e em testes de SAB (Percepção) que dependem de visão."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Clava Grande."
+    },
+    "stomp": {
+     "n": "Pisotear",
+     "t": ""
+    },
+    "greatclub": {
+     "n": "Clava Grande",
+     "t": ""
+    },
+    "rock": {
+     "n": "Pedra",
+     "t": ""
+    }
+   }
+  },
+  "grand_admiral": {
+   "nome": "Grão-Almirante",
+   "caN": "traje de combate pesado e gerador de escudo médio",
+   "idi": "mais três quaisquer",
+   "itens": {
+    "hardened_mind": {
+     "n": "Mente Blindada",
+     "t": "Soma o modificador de INT (+8) às salvaguardas contra ilusões e contra efeitos de enfeitiçar e amedrontar."
+    },
+    "hyper_intelligence": {
+     "n": "Hiperinteligência",
+     "t": "Conjura com INT (CD 22, +14 nos ataques de tecnologia). À vontade: Avaliar a Situação, Analisar, Programa de Decodificação, Detectar Aprimoramento, Apontar a Fraqueza, Detectar Invisibilidade, Detectar Armadilhas. 3/dia cada: Elemento Surpresa, Explosão, Vantagem Tática, Escudo Balístico, Salva, Fogo Amigo, Análise Maior. 1/dia cada: Contingência, Encontrar o Caminho, Superioridade Tática, Atordoar, IA Preditiva."
+    },
+    "leadership_1_rest": {
+     "n": "Liderança (1/descanso)",
+     "t": "Por 1 minuto, quando uma criatura não hostil que ele vê a até 9 m faz um ataque ou salvaguarda, ela soma 1d4 se puder ouvi-lo e entendê-lo. Só um dado de Liderança por criatura de cada vez; termina se ele ficar incapacitado."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher passar."
+    },
+    "sidearm_mastery": {
+     "n": "Domínio da Arma de Mão",
+     "t": "Seus ataques à distância ignoram meia cobertura contra alvos a até 4,5 m, e ganha +3 nos ataques com pistola."
+    },
+    "targeted_analysis": {
+     "n": "Análise do Alvo",
+     "t": "Seus ataques nunca sofrem desvantagem."
+    },
+    "tech_resistance": {
+     "n": "Resistência a Tecnologia",
+     "t": "Vantagem em salvaguardas contra poderes de tecnologia."
+    },
+    "calculated_timing": {
+     "n": "Momento Calculado",
+     "t": "Uma vez por rodada, quando uma criatura é atacada por outra pessoa, pode usar a reação para fazer um ataque com arma contra ela."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques corpo a corpo com arma ou três ataques à distância com arma."
+    },
+    "heavy_pistol": {
+     "n": "Pistola Pesada",
+     "t": ""
+    },
+    "techblade": {
+     "n": "Lâmina Tecnológica",
+     "t": ""
+    },
+    "unarmed_strike": {
+     "n": "Ataque Desarmado",
+     "t": ""
+    },
+    "all_out_attack_1_rest": {
+     "n": "Ataque Total (1/descanso)",
+     "t": "Escolhe até 8 aliados (o modificador de INT) a até 18 m que o vejam ou ouçam; cada um pode usar a reação na hora para fazer um ataque com arma contra um alvo que ele escolhe, um por ataque."
+    },
+    "move": {
+     "n": "Mover",
+     "t": "Move-se até o seu deslocamento sem provocar ataques de oportunidade."
+    },
+    "casting": {
+     "n": "Conjurar",
+     "t": "Conjura um poder que usa à vontade."
+    },
+    "attack": {
+     "n": "Atacar",
+     "t": "Faz um ataque de Pistola Pesada, Lâmina Tecnológica ou Ataque Desarmado."
+    }
+   }
+  },
+  "hutt_crime_lord": {
+   "nome": "Senhor do Crime Hutt",
+   "caN": "armadura natural, instinto de sobrevivência",
+   "idi": "",
+   "itens": {
+    "dominating_presence_1_long_rest": {
+     "n": "Presença Dominadora (1/descanso longo)",
+     "t": "Com uma ação bônus, dá ordens a um humanoide que o entende e está enfeitiçado ou amedrontado por ele; o alvo faz salvaguarda de SAB CD 16. Se falhar, até o fim do próximo turno do Hutt só faz as ações que ele escolher, e o Hutt pode usar a própria reação para obrigá-lo a gastar a reação dele."
+    },
+    "innate_tech_casting": {
+     "n": "Conjuração Tecnológica Inata",
+     "t": "Conjura com INT (CD 16). À vontade: Avaliar a Situação. 3/dia: Absorver Energia, Elemento Surpresa, Fabricar Armadilha, Mancha de Óleo, Contrabando, Apontar a Fraqueza, Carta na Manga, Barreira Tática. 1/dia: Nuvem de Kolto, Vantagem Tática."
+    },
+    "reassemble_1_long_rest": {
+     "n": "Reagrupar (1/descanso longo)",
+     "t": "Com uma ação bônus, chama aliados que vê a até 18 m, em número igual ao modificador de INT (mínimo 1). Eles podem usar a reação para ir direto até ele, até o próprio deslocamento, sem provocar ataques de oportunidade."
+    },
+    "survival_instinct": {
+     "n": "Instinto de Sobrevivência",
+     "t": "Ele e os aliados a até 3 m somam à CA metade do modificador de INT dele, arredondado para baixo (já incluído na CA)."
+    },
+    "tyrant_s_ferocity": {
+     "n": "Ferocidade do Tirano",
+     "t": "Vantagem em qualquer ataque contra criatura enfeitiçada ou amedrontada por ele."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher passar."
+    },
+    "call_the_guards": {
+     "n": "Chamar os Guardas",
+     "t": "Quando uma criatura o ataca, manda um aliado disposto a até 1,5 m dela usar a reação para se pôr no caminho: o ataque vai para o aliado. Se errar, o aliado pode, na mesma reação, fazer um ataque com arma com vantagem contra a criatura."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Pancada ou dois de Blaster de Bolso."
+    },
+    "hold_out_blaster": {
+     "n": "Blaster de Bolso",
+     "t": ""
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    },
+    "overwhelming_presence": {
+     "n": "Presença Esmagadora",
+     "t": "Faz um teste de CAR (Persuasão ou Intimidação) contra um humanoide a até 18 m que o veja ou ouça, resistido por SAB (Intuição) do alvo. Se vencer, o alvo fica enfeitiçado (Persuasão) ou amedrontado (Intimidação) até o fim do próximo turno dele."
+    },
+    "tech_casting_2_legendary_actions": {
+     "n": "Conjuração Tecnológica (custa 2 ações)",
+     "t": "Conjura um poder de tecnologia inato."
+    },
+    "hold_out": {
+     "n": "Blaster de Bolso",
+     "t": "Faz um ataque de Blaster de Bolso: +3 para acertar, alcance 9/36 m, um alvo; acerto: 1 (1d4-1) de energia."
+    },
+    "tail_2": {
+     "n": "Cauda",
+     "t": "Faz um ataque de Cauda: +6 para acertar, alcance 3 m, um alvo; acerto: 11 (2d8+2) de cinético."
+    }
+   }
+  },
+  "hutt_wrestler": {
+   "nome": "Lutador Hutt",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "physicality": {
+     "n": "Fisicalidade",
+     "t": "Usa o modificador de FOR em vez do de CAR nos testes de Intimidação."
+    },
+    "call_the_guards": {
+     "n": "Chamar os Guardas",
+     "t": "Quando uma criatura o ataca, manda um aliado disposto a até 1,5 m dela usar a reação para se pôr no caminho: o ataque vai para o aliado. Se errar, o aliado pode, na mesma reação, fazer um ataque com arma com vantagem contra a criatura."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Pancada."
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    },
+    "crush": {
+     "n": "Esmagar",
+     "t": "Uma criatura agarrada por ele faz salvaguarda de FOR CD 16 (com desvantagem se já estiver contida por ele). Se falhar, sofre 14 (2d8 + 5) de cinético e fica contida."
+    },
+    "overwhelming_presence": {
+     "n": "Presença Esmagadora",
+     "t": "Faz um teste de CAR (Persuasão ou Intimidação) contra um humanoide a até 18 m que o veja ou ouça, resistido por SAB (Intuição) do alvo. Se vencer, o alvo fica enfeitiçado (Persuasão) ou amedrontado (Intimidação) até o fim do próximo turno dele."
+    },
+    "tech_casting_2_legendary_actions": {
+     "n": "Conjuração Tecnológica (custa 2 ações)",
+     "t": "Conjura um poder de tecnologia inato."
+    },
+    "hold_out": {
+     "n": "Blaster de Bolso",
+     "t": "Faz um ataque de Blaster de Bolso: +3 para acertar, alcance 9/36 m, um alvo; acerto: 1 (1d4-1) de energia."
+    },
+    "tail_2": {
+     "n": "Cauda",
+     "t": "Faz um ataque de Cauda: +6 para acertar, alcance 3 m, um alvo; acerto: 11 (2d8+2) de cinético."
+    }
+   }
+  },
+  "imperial_guard_champion": {
+   "nome": "Campeão da Guarda Imperial",
+   "caN": "armadura pesada de durasteel",
+   "idi": "",
+   "itens": {
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjura de forma inata com SAB (CD 16, +8 nos ataques de poder). À vontade: Enfraquecer. 2/dia cada: Meditação de Combate, Medo, Precognição de Combate."
+    },
+    "choreography_of_belligerence": {
+     "n": "Coreografia de Combate",
+     "t": "Vantagem nos ataques contra uma criatura se outro Guarda Imperial não incapacitado estiver a até 1,5 m dela."
+    },
+    "rally_the_troops": {
+     "n": "Reunir as Tropas",
+     "t": "Com uma ação bônus, encerra as condições enfeitiçado e amedrontado em si e em quantas criaturas quiser que veja a até 9 m."
+    },
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria, se vir o atacante e empunhar arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz um ataque de Espada Dupla e um de Espada Dupla (Lâmina Secundária), ou um ataque de Pistola Blaster."
+    },
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    },
+    "doublesword": {
+     "n": "Espada Dupla",
+     "t": ""
+    },
+    "secondary_doublesword": {
+     "n": "Espada Dupla (Lâmina Secundária)",
+     "t": ""
+    }
+   }
+  },
+  "imperial_guard_sentinel": {
+   "nome": "Sentinela da Guarda Imperial",
+   "caN": "armadura de durasteel energizada",
+   "idi": "",
+   "itens": {
+    "choreography_of_belligerence": {
+     "n": "Coreografia de Combate",
+     "t": "Vantagem nos ataques contra uma criatura se outro Guarda Imperial não incapacitado estiver a até 1,5 m dela."
+    },
+    "force_pike": {
+     "n": "Lança de Força",
+     "t": ""
+    }
+   }
+  },
+  "imperial_knight_master": {
+   "nome": "Mestre Cavaleiro Imperial",
+   "caN": "armadura pesada de durasteel",
+   "idi": "",
+   "itens": {
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjura com SAB (CD 17, +9 nos ataques de poder, 42 pontos de Força). À vontade: Empurrão/Puxão da Força, Desarme da Força, Reflexo do Sabre. 1º: Surto de Velocidade, Pulo da Força, Arremesso da Força, Tremor, Golpe Fásico. 2º: Animar Arma, Passo de Fase, Resgate. 3º: Convulsão, Velocidade de Cavaleiro, Cortar a Força, Tempestade Telecinética. 4º: Liberdade de Movimento. 5º: Golpe de Fase Aprimorado, Passo de Fase Aprimorado, Telecinese."
+    },
+    "master_praetoria_vonil": {
+     "n": "Mestre do Praetoria Vonil",
+     "t": "Precisão e Força somam 3d8 ao dano dos golpes corpo a corpo (já incluído)."
+    },
+    "cortosis_gauntlet": {
+     "n": "Manopla de Cortosis",
+     "t": "Soma 3 à CA contra um ataque de arma de luz que o acertaria, se vir o atacante e puder interpor a mão. Se o bloqueio der certo, a arma de luz do atacante entra em curto e fica inutilizável até o próximo turno dele."
+    },
+    "praetoria_ishu": {
+     "n": "Praetoria Ishu",
+     "t": "Quando uma criatura que ele vê ataca outro alvo a até 1,5 m dele, pode usar a reação para impor desvantagem nesse ataque."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques de Sabre de Luz Marcial."
+    },
+    "martial_lightsaber": {
+     "n": "Sabre de Luz Marcial",
+     "t": ""
+    }
+   }
+  },
+  "imperial_royal_guard": {
+   "nome": "Guarda Real Imperial",
+   "caN": "armadura de batalha energizada",
+   "idi": "",
+   "itens": {
+    "choreography_of_belligerence": {
+     "n": "Coreografia de Combate",
+     "t": "Vantagem nos ataques contra uma criatura se outro Guarda Imperial não incapacitado estiver a até 1,5 m dela."
+    },
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria, se vir o atacante e empunhar arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques."
+    },
+    "vibroblade": {
+     "n": "Vibrolâmina",
+     "t": ""
+    },
+    "force_pike": {
+     "n": "Lança de Força",
+     "t": ""
+    }
+   }
+  },
+  "imperial_senate_guard": {
+   "nome": "Guarda do Senado Imperial",
+   "caN": "armadura de batalha e escudo pessoal",
+   "idi": "",
+   "itens": {
+    "choreography_of_belligerence": {
+     "n": "Coreografia de Combate",
+     "t": "Vantagem nos ataques contra uma criatura se outro Guarda Imperial não incapacitado estiver a até 1,5 m dela."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques."
+    },
+    "cortosis_staff": {
+     "n": "Bastão de Cortosis",
+     "t": ""
+    }
+   }
+  },
+  "imperial_shadow_guard": {
+   "nome": "Guarda Sombrio Imperial",
+   "caN": "armadura de batalha energizada",
+   "idi": "",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques."
+    },
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    },
+    "lightsaber_pike": {
+     "n": "Lança-Sabre de Luz",
+     "t": ""
+    }
+   }
+  },
+  "inquisitor_grand": {
+   "nome": "Grande Inquisidor",
+   "caN": "traje de combate pesado",
+   "idi": "mais dois à escolha",
+   "itens": {
+    "detect_force": {
+     "n": "Detectar a Força",
+     "t": "Sente a presença e a direção de criaturas capazes de conjurar poderes da Força a até 36 m."
+    },
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjurador da Força de 12º nível, com CAR (CD 18, +10 nos ataques de poder); recupera os pontos de Força num descanso longo. À vontade: Denunciar, Desarme da Força, Empurrão da Força, Truque Mental, Arremesso de Sabre, Lentidão. 1º a 5º nível (41 pontos de Força): Animar Arma, Dominar Mente, Tentáculos Sombrios Aprimorados, Estrangular, Supressão da Força, Horror, Pulo da Força, Sentir a Força, Cortar a Força, Sifão de Vida, Atordoar."
+    },
+    "force_resistance": {
+     "n": "Resistência à Força",
+     "t": "Vantagem em salvaguardas contra poderes da Força e resistência ao dano deles."
+    },
+    "war_casting": {
+     "n": "Conjuração de Guerra",
+     "t": "Quando usa uma ação para conjurar um poder da Força, pode fazer um ataque de Sabre Duplo Giratório com uma ação bônus."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques de Sabre Duplo Giratório."
+    },
+    "spinning_doublesaber": {
+     "n": "Sabre Duplo Giratório",
+     "t": ""
+    },
+    "dark_lightning": {
+     "n": "Relâmpago Sombrio",
+     "t": ""
+    }
+   }
+  },
+  "inquisitor_knight": {
+   "nome": "Inquisidor Cavaleiro",
+   "caN": "traje de combate pesado",
+   "idi": "mais um à escolha",
+   "itens": {
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjurador da Força de 5º nível, com CAR (CD 13, +5 nos ataques de poder); recupera os pontos de Força num descanso longo. À vontade: Denunciar, Desarme da Força, Arremesso de Sabre, Lentidão. 1º a 2º nível (18 pontos de Força): Tentáculos do Lado Sombrio, Medo, Pulo da Força, Visão da Força, Feitiço, Sentir a Força, Atordoar."
+    },
+    "force_resistance": {
+     "n": "Resistência à Força",
+     "t": "Vantagem em salvaguardas contra poderes da Força."
+    },
+    "war_casting": {
+     "n": "Conjuração de Guerra",
+     "t": "Quando usa uma ação para conjurar um poder da Força, pode fazer um ataque de Sabre Duplo com uma ação bônus."
+    },
+    "spinning_doublesaber": {
+     "n": "Sabre Duplo Giratório",
+     "t": ""
+    },
+    "doublesaber": {
+     "n": "Sabre Duplo",
+     "t": ""
+    }
+   }
+  },
+  "inquisitor_master": {
+   "nome": "Inquisidor Mestre",
+   "caN": "traje de combate pesado",
+   "idi": "mais dois à escolha",
+   "itens": {
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjurador da Força de 10º nível, com CAR (CD 14, +6 nos ataques de poder); recupera os pontos de Força num descanso longo. À vontade: Denunciar, Desarme da Força, Empurrão da Força, Truque Mental, Arremesso de Sabre, Lentidão. 1º a 4º nível (33 pontos de Força): Animar Arma, Tentáculos Sombrios Aprimorados, Estrangular, Drenar Vida, Visão da Força, Supressão da Força, Horror, Pulo da Força, Sentir a Força, Cortar a Força, Atordoar."
+    },
+    "force_resistance": {
+     "n": "Resistência à Força",
+     "t": "Vantagem em salvaguardas contra poderes da Força."
+    },
+    "war_casting": {
+     "n": "Conjuração de Guerra",
+     "t": "Quando usa uma ação para conjurar um poder da Força, pode fazer um ataque de Sabre Duplo com uma ação bônus."
+    },
+    "spinning_doublesaber": {
+     "n": "Sabre Duplo Giratório",
+     "t": ""
+    },
+    "doublesaber": {
+     "n": "Sabre Duplo",
+     "t": ""
+    },
+    "dark_lightning": {
+     "n": "Relâmpago Sombrio",
+     "t": ""
+    }
+   }
+  },
+  "isb_infiltrator": {
+   "nome": "Infiltrador do ISB",
+   "caN": "traje de combate pesado",
+   "idi": "mais um à escolha",
+   "itens": {
+    "cunning_action": {
+     "n": "Ação Ardilosa",
+     "t": "Em cada turno, pode usar Disparada, Desengajar ou Esconder como ação bônus."
+    },
+    "evasion": {
+     "n": "Evasão",
+     "t": "Contra efeitos com salvaguarda de DES para sofrer metade do dano, não sofre dano se passar e sofre metade se falhar."
+    },
+    "techcasting": {
+     "n": "Conjuração Tecnológica",
+     "t": "Conjurador tecnológico de 3º nível, com INT (CD 13, +5 nos ataques de tecnologia) e 15 pontos de tecnologia. À vontade: Descarga Elétrica, Mensagem Criptografada, Liga/Desliga. 1º: Disfarce Holográfico, Nuvem de Fumaça, Tranquilizante. 2º: Infiltrar, Raio Escaldante."
+    },
+    "uncanny_dodge": {
+     "n": "Esquiva Sobrenatural",
+     "t": "Reduz à metade o dano de um ataque que o acerta."
+    },
+    "blaster_carbine": {
+     "n": "Carabina Blaster",
+     "t": ""
+    }
+   }
+  },
+  "isb_officer": {
+   "nome": "Oficial do ISB",
+   "caN": "traje de combate leve, escudo médio",
+   "idi": "mais um à escolha",
+   "itens": {
+    "uncanny_dodge": {
+     "n": "Esquiva Sobrenatural",
+     "t": "Reduz à metade o dano de um ataque que o acerta."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques."
+    },
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    },
+    "rally_troops_recharge_5_6": {
+     "n": "Reunir as Tropas (Recarga 5-6)",
+     "t": "Todos os aliados a até 18 m ganham vantagem no próximo ataque."
+    }
+   }
+  },
+  "jawa_scrapper": {
+   "nome": "Jawa Sucateiro",
+   "caN": "",
+   "idi": "entende o Básico Galáctico, mas não fala",
+   "itens": {
+    "nimble_escape": {
+     "n": "Fuga Ágil",
+     "t": "Em cada turno, pode usar Desengajar ou Esconder como ação bônus."
+    },
+    "ion_blaster": {
+     "n": "Blaster de Íons",
+     "t": ""
+    },
+    "ion_grenade_3_day": {
+     "n": "Granada de Íons (3/dia)",
+     "t": "Arremessa num ponto que vê a até 6 m: cada criatura a até 3 m dele faz salvaguarda de DES CD 12, sofrendo 2d4 de íon se falhar ou metade se passar. Eletrônicos na área ficam desligados até serem reiniciados."
+    }
+   }
+  },
+  "jawa_shaman": {
+   "nome": "Jawa Xamã",
+   "caN": "",
+   "idi": "entende o Básico Galáctico, mas não fala",
+   "itens": {
+    "nimble_escape": {
+     "n": "Fuga Ágil",
+     "t": "Em cada turno, pode usar Desengajar ou Esconder como ação bônus."
+    },
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjurador da Força de 4º nível, com SAB (CD 12, +4 nos ataques de poder) e 18 pontos de Força. À vontade: Afetar Mente, Doar Vida, Poupar o Moribundo. 1º: Truque Animal, Curar, Heroísmo. 2º: Restauração, Atordoar."
+    },
+    "vibrostaff": {
+     "n": "Vibrobastão",
+     "t": ""
+    },
+    "grovel_cower_and_beg": {
+     "n": "Rastejar, Encolher e Implorar",
+     "t": "Encolhe-se de forma patética para distrair os inimigos: até o fim do próximo turno dele, os aliados têm vantagem nos ataques contra qualquer alvo a até 3 m do jawa."
+    }
+   }
+  }
+ }
+}

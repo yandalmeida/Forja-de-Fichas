@@ -1,0 +1,1109 @@
+{
+ "inimigos": {
+  "jawa_tinkerer": {
+   "nome": "Jawa Engenhoqueiro",
+   "caN": "",
+   "idi": "entende o Básico Galáctico, mas não fala",
+   "itens": {
+    "nimble_escape": {
+     "n": "Fuga Ágil",
+     "t": "Pode Desengajar ou Esconder-se como ação bônus em cada um dos seus turnos."
+    },
+    "tech_casting": {
+     "n": "Conjuração Tecnológica",
+     "t": "Conjurador de tecnologia de 1º nível, usa INT (CD 12, +4 para acertar ataques de poder), com 6 pontos de tecnologia. À vontade: eletrochoque, remendo, liga/desliga. 1º nível: mancha de óleo, sobrecarga, reparar droide."
+    },
+    "grovel_cower_and_beg": {
+     "n": "Rastejar, Encolher-se e Implorar",
+     "t": "Encolhe-se de forma patética para distrair os inimigos: até o fim do seu próximo turno, os aliados têm vantagem em jogadas de ataque contra qualquer alvo a até 3 m do jawa."
+    }
+   }
+  },
+  "kolkpravis_baatar": {
+   "nome": "Baatar Kolkpravis",
+   "caN": "armadura de batalha energizada",
+   "idi": "",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com a Espada Lig Maior ou com a Lança Shoni."
+    },
+    "greater_lig_sword": {
+     "n": "Espada Lig Maior",
+     "t": ""
+    },
+    "shoni_spear": {
+     "n": "Lança Shoni",
+     "t": ""
+    },
+    "soni_spear": {
+     "n": "Lança Shoni (arremesso)",
+     "t": ""
+    },
+    "leadership_recharges_after_a_short_or_long_rest": {
+     "n": "Liderança (recarrega em descanso curto ou longo)",
+     "t": "Por 1 minuto, quando uma criatura não hostil que o Baatar veja a até 9 m fizer jogada de ataque ou salvaguarda, pode somar 1d4 ao resultado se puder ouvir e entender o comando. Cada criatura só aproveita um dado de Liderança por vez. Termina se o Baatar ficar incapacitado."
+    }
+   }
+  },
+  "kolkpravis_blackarm": {
+   "nome": "Braço Negro Kolkpravis",
+   "caN": "armadura de batalha leve",
+   "idi": "",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques, com a Lança Shoni Maior ou com o Rifle das Terras Remotas, e usa Incitar Fúria se puder."
+    },
+    "lig_sword": {
+     "n": "Espada Lig",
+     "t": ""
+    },
+    "greater_shoni_spear": {
+     "n": "Lança Shoni Maior",
+     "t": ""
+    },
+    "greater_soni_spear": {
+     "n": "Lança Shoni Maior (arremesso)",
+     "t": ""
+    },
+    "outland_rifle": {
+     "n": "Rifle das Terras Remotas",
+     "t": ""
+    },
+    "incite_rampage_recharge_5_6": {
+     "n": "Incitar Fúria (recarga 5-6)",
+     "t": "Uma criatura que ele veja a até 9 m, que possa ouvi-lo e tenha o traço Fúria Destrutiva, pode usar a reação para fazer um ataque corpo a corpo."
+    }
+   }
+  },
+  "kolkpravis_khagan": {
+   "nome": "Khagan Kolkpravis",
+   "caN": "armadura de batalha energizada",
+   "idi": "",
+   "itens": {
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques corpo a corpo: um com a Lâmina da Praga e dois com a Lâmina da Dor."
+    },
+    "blade_of_plague": {
+     "n": "Lâmina da Praga",
+     "t": ""
+    },
+    "blade_of_pain": {
+     "n": "Lâmina da Dor",
+     "t": ""
+    },
+    "blade_of_pain_2": {
+     "n": "Lâmina da Dor",
+     "t": ""
+    },
+    "leadership_recharges_after_a_short_or_long_rest": {
+     "n": "Liderança (recarrega em descanso curto ou longo)",
+     "t": "Por 1 minuto, quando uma criatura não hostil que o Khagan veja a até 9 m fizer jogada de ataque ou salvaguarda, pode somar 1d4 ao resultado se puder ouvir e entender o comando. Cada criatura só aproveita um dado de Liderança por vez. Termina se o Khagan ficar incapacitado."
+    }
+   }
+  },
+  "kolkpravis_khan": {
+   "nome": "Khan Kolkpravis",
+   "caN": "armadura de batalha energizada",
+   "idi": "",
+   "itens": {
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques corpo a corpo com a Espada Lig ou com a Lança Shoni Maior."
+    },
+    "lig_sword": {
+     "n": "Espada Lig",
+     "t": ""
+    },
+    "greater_shoni_spear": {
+     "n": "Lança Shoni Maior",
+     "t": ""
+    },
+    "greater_soni_spear": {
+     "n": "Lança Shoni Maior (arremesso)",
+     "t": ""
+    },
+    "outland_rifle": {
+     "n": "Rifle das Terras Remotas",
+     "t": ""
+    },
+    "leadership_recharges_after_a_short_or_long_rest": {
+     "n": "Liderança (recarrega em descanso curto ou longo)",
+     "t": "Por 1 minuto, quando uma criatura não hostil que o Khan veja a até 9 m fizer jogada de ataque ou salvaguarda, pode somar 1d4 ao resultado se puder ouvir e entender o comando. Cada criatura só aproveita um dado de Liderança por vez. Termina se o Khan ficar incapacitado."
+    }
+   }
+  },
+  "kolkpravis_tarkhan": {
+   "nome": "Tarkhan Kolkpravis",
+   "caN": "armadura de batalha",
+   "idi": "",
+   "itens": {
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques corpo a corpo com a Lança Shoni Maior."
+    },
+    "lig_sword": {
+     "n": "Espada Lig",
+     "t": ""
+    },
+    "greater_shoni_spear": {
+     "n": "Lança Shoni Maior",
+     "t": ""
+    },
+    "greater_soni_spear": {
+     "n": "Lança Shoni Maior (arremesso)",
+     "t": ""
+    },
+    "outland_rifle": {
+     "n": "Rifle das Terras Remotas",
+     "t": ""
+    },
+    "battle_cry_1_day": {
+     "n": "Grito de Guerra (1/dia)",
+     "t": "Cada criatura escolhida a até 9 m que possa ouvi-lo e ainda não esteja sob este efeito ganha vantagem em jogadas de ataque até o início do próximo turno do Tarkhan. Depois, ele pode fazer um ataque como ação bônus."
+    }
+   }
+  },
+  "kolkpravis_warrior": {
+   "nome": "Guerreiro Kolkpravis",
+   "caN": "traje de combate pesado",
+   "idi": "",
+   "itens": {
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques corpo a corpo ou à distância com a Lança Shoni."
+    },
+    "lig_sword": {
+     "n": "Espada Lig",
+     "t": ""
+    },
+    "shoni_spear": {
+     "n": "Lança Shoni",
+     "t": ""
+    },
+    "shoni_spear_2": {
+     "n": "Lança Shoni (arremesso)",
+     "t": ""
+    },
+    "sudden_rush": {
+     "n": "Investida Súbita",
+     "t": "Até o fim do turno, o deslocamento aumenta em 18 m e ele não provoca ataques de oportunidade."
+    }
+   }
+  },
+  "mistryl_apprentice": {
+   "nome": "Aprendiz Mistryl",
+   "caN": "defesa sem armadura",
+   "idi": "",
+   "itens": {
+    "unarmored_defense": {
+     "n": "Defesa sem Armadura",
+     "t": "Sem armadura e sem escudo, soma o modificador de SAB à CA."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três Golpes Desarmados ou três ataques com Dardo."
+    },
+    "dart": {
+     "n": "Dardo",
+     "t": ""
+    },
+    "unarmored_strike": {
+     "n": "Golpe Desarmado",
+     "t": ""
+    }
+   }
+  },
+  "mistryl_master": {
+   "nome": "Mestra Mistryl",
+   "caN": "traje de combate pesado",
+   "idi": "",
+   "itens": {
+    "cunning_action": {
+     "n": "Ação Ardilosa",
+     "t": "Em cada turno, pode usar a ação bônus para Disparar, Desengajar ou Esconder-se."
+    },
+    "sneak_attack_1_turn": {
+     "n": "Ataque Furtivo (1/turno)",
+     "t": "Causa 14 (4d6) de dano extra ao acertar um ataque com arma tendo vantagem, ou quando um aliado não incapacitado está a até 1,5 m do alvo e o ataque não tem desvantagem."
+    },
+    "uncanny_dodge": {
+     "n": "Esquiva Sobrenatural",
+     "t": "Reduz à metade o dano de um ataque que a acerta, se puder ver o atacante."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques corpo a corpo com arma (Tecnolâmina) ou três à distância (Pistola de Bolso)."
+    },
+    "techblade": {
+     "n": "Tecnolâmina",
+     "t": ""
+    },
+    "holdout_blaster": {
+     "n": "Pistola de Bolso",
+     "t": ""
+    }
+   }
+  },
+  "mistryl_prime": {
+   "nome": "Mistryl Suprema",
+   "caN": "traje de combate pesado",
+   "idi": "",
+   "itens": {
+    "assassinate": {
+     "n": "Assassinar",
+     "t": "No primeiro turno, tem vantagem em ataques contra quem ainda não agiu; todo acerto contra criatura surpresa é crítico."
+    },
+    "cunning_action": {
+     "n": "Ação Ardilosa",
+     "t": "Em cada turno, pode usar a ação bônus para Disparar, Desengajar ou Esconder-se."
+    },
+    "sneak_attack_1_turn": {
+     "n": "Ataque Furtivo (1/turno)",
+     "t": "Causa 17 (5d6) de dano extra ao acertar um ataque com arma tendo vantagem, ou quando um aliado não incapacitado está a até 1,5 m do alvo e o ataque não tem desvantagem."
+    },
+    "tech_casting": {
+     "n": "Conjuração Tecnológica",
+     "t": "Conjuradora de tecnologia de 5º nível (CD 13, +5 para acertar ataques de poder, 22 pontos de tecnologia). À vontade: mensagem criptografada, luz, borrifo venenoso. 1º: alarme, programa de decodificação, disfarce holográfico. 2º: estrepes ocultos, infiltrar, paralisar humanoide. 3º: invisibilidade a câmeras, vantagem tática."
+    },
+    "uncanny_dodge": {
+     "n": "Esquiva Sobrenatural",
+     "t": "Reduz à metade o dano de um ataque que a acerta, se puder ver o atacante."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques corpo a corpo com arma (Tecnolâmina) ou dois à distância (Pistola de Bolso)."
+    },
+    "techblade": {
+     "n": "Tecnolâmina",
+     "t": ""
+    },
+    "holdout_blaster": {
+     "n": "Pistola de Bolso",
+     "t": ""
+    }
+   }
+  },
+  "mob": {
+   "nome": "Turba",
+   "caN": "",
+   "idi": "um idioma qualquer (geralmente o Básico Galáctico)",
+   "itens": {
+    "swarm": {
+     "n": "Enxame",
+     "t": "Pode ocupar o espaço de outra criatura e vice-versa e passar por qualquer abertura onde caiba um humanoide Médio. Não recupera PV nem ganha PV temporários."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Armas Improvisadas."
+    },
+    "improvised_weapons_melee_over_half_hp": {
+     "n": "Armas Improvisadas (corpo a corpo, acima da metade dos PV)",
+     "t": ""
+    },
+    "improvised_weapons_ranged_over_half_hp": {
+     "n": "Armas Improvisadas (à distância, acima da metade dos PV)",
+     "t": ""
+    },
+    "improvised_weapons_melee_half_hp_or_lower": {
+     "n": "Armas Improvisadas (corpo a corpo, metade dos PV ou menos)",
+     "t": ""
+    },
+    "improvised_weapons_ranged_half_hp_or_lower": {
+     "n": "Armas Improvisadas (à distância, metade dos PV ou menos)",
+     "t": ""
+    }
+   }
+  },
+  "navy_pilot": {
+   "nome": "Piloto da Marinha",
+   "caN": "traje de combate",
+   "idi": "",
+   "itens": {
+    "light_pistol": {
+     "n": "Pistola Leve",
+     "t": ""
+    }
+   }
+  },
+  "navy_trooper": {
+   "nome": "Soldado da Marinha",
+   "caN": "traje de combate",
+   "idi": "",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com a Carabina Blaster."
+    },
+    "blaster_carbine": {
+     "n": "Carabina Blaster",
+     "t": ""
+    }
+   }
+  },
+  "officer_junior": {
+   "nome": "Oficial Subalterno",
+   "caN": "traje de combate",
+   "idi": "",
+   "itens": {
+    "aura_of_command": {
+     "n": "Aura de Comando",
+     "t": "Criaturas amigas a até 9 m que possam vê-lo e ouvi-lo somam +1 às jogadas de ataque e de dano. Termina se ele ficar incapacitado."
+    },
+    "human_shield": {
+     "n": "Escudo Humano",
+     "t": "Quando é alvo de um ataque à distância com um aliado a até 1,5 m, usa a reação para que o aliado vire o alvo."
+    },
+    "blaster_carbine": {
+     "n": "Carabina Blaster",
+     "t": ""
+    },
+    "command_ally": {
+     "n": "Comandar Aliado",
+     "t": "Escolhe um aliado a até 9 m que possa ouvi-lo; ele pode usar a reação para fazer um ataque com arma, com vantagem."
+    },
+    "aura_of_command_core": {
+     "n": "Aura de Comando (base)",
+     "t": "A partir do 6º nível, quando ele ou uma criatura amiga a até 3 m fizer uma salvaguarda, ela soma o modificador de CAR dele (mínimo +1). Precisa estar consciente. No 18º nível o alcance sobe para 9 m."
+    }
+   }
+  },
+  "officer_senior": {
+   "nome": "Oficial Superior",
+   "caN": "armadura de batalha",
+   "idi": "",
+   "itens": {
+    "human_shield": {
+     "n": "Escudo Humano",
+     "t": "Quando é alvo de um ataque à distância com um aliado a até 1,5 m, usa a reação para que o aliado vire o alvo."
+    },
+    "blaster_carbine": {
+     "n": "Carabina Blaster",
+     "t": ""
+    },
+    "call_to_attack": {
+     "n": "Ordem de Ataque",
+     "t": "Até três aliados a até 36 m que possam ouvi-lo podem, cada um, usar a reação para fazer um ataque com arma."
+    },
+    "rally_allies": {
+     "n": "Reagrupar Aliados",
+     "t": "Até três aliados a até 36 m que possam ouvi-lo deixam de sofrer efeitos de medo ou de enfeitiçamento."
+    },
+    "superior_aura_of_command": {
+     "n": "Aura de Comando Superior",
+     "t": "A partir do 6º nível, quando ele ou uma criatura amiga a até 3 m fizer uma salvaguarda, ela soma o modificador de CAR dele (mínimo +1). Precisa estar consciente. No 18º nível o alcance sobe para 9 m."
+    }
+   }
+  },
+  "purge_trooper": {
+   "nome": "Soldado Expurgador",
+   "caN": "armadura de batalha",
+   "idi": "mais um",
+   "itens": {
+    "jedi_hunter": {
+     "n": "Caçador de Jedi",
+     "t": "Vantagem em testes de SAB (Sobrevivência) para rastrear humanoides que usam poderes da Força e em testes de INT (Saber) sobre Jedi e a Força."
+    },
+    "force_combat_training": {
+     "n": "Treino contra a Força",
+     "t": "Vantagem em salvaguardas contra poderes da Força."
+    },
+    "surprise_attack": {
+     "n": "Ataque Surpresa",
+     "t": "Se surpreender uma criatura e acertá-la na primeira rodada de combate, o alvo sofre 7 (2d6) de dano extra."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques corpo a corpo (Eletrobastão) ou três à distância (Rifle Blaster)."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "electrostaff": {
+     "n": "Eletrobastão",
+     "t": ""
+    },
+    "volley_recharge_6": {
+     "n": "Rajada (recarga 6)",
+     "t": "Faz um ataque à distância contra cada inimigo a até 3 m de um ponto que veja: +6 para acertar, alcance 30/120 m, 8 (1d8+4) de dano de energia."
+    }
+   }
+  },
+  "riot": {
+   "nome": "Motim",
+   "caN": "",
+   "idi": "um idioma qualquer (geralmente o Básico Galáctico)",
+   "itens": {
+    "strength_in_numbers": {
+     "n": "Força dos Números",
+     "t": "Vantagem em testes e salvaguardas de FOR e CON."
+    },
+    "swarm": {
+     "n": "Enxame",
+     "t": "Pode ocupar o espaço de outra criatura e vice-versa e passar por qualquer abertura onde caiba um humanoide Médio. Não recupera PV nem ganha PV temporários."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques com Armas Improvisadas."
+    },
+    "improvised_weapons_melee_over_half_hp": {
+     "n": "Armas Improvisadas (corpo a corpo, acima da metade dos PV)",
+     "t": ""
+    },
+    "improvised_weapons_ranged_over_half_hp": {
+     "n": "Armas Improvisadas (à distância, acima da metade dos PV)",
+     "t": ""
+    },
+    "improvised_weapons_melee_half_hp_or_lower": {
+     "n": "Armas Improvisadas (corpo a corpo, metade dos PV ou menos)",
+     "t": ""
+    },
+    "improvised_weapons_ranged_half_hp_or_lower": {
+     "n": "Armas Improvisadas (à distância, metade dos PV ou menos)",
+     "t": ""
+    }
+   }
+  },
+  "trandoshan_elite_warrior": {
+   "nome": "Guerreiro de Elite Trandoshano",
+   "caN": "traje de combate pesado",
+   "idi": "",
+   "itens": {
+    "brute": {
+     "n": "Bruto",
+     "t": "Causa 3 (1d6) de dano extra ao acertar com arma corpo a corpo (já incluído nos ataques)."
+    },
+    "frenzy": {
+     "n": "Frenesi",
+     "t": "Ao reduzir uma criatura a 0 PV com ataque corpo a corpo no seu turno, pode mover-se até metade do deslocamento e fazer um ataque com a Montante Trandoshana."
+    },
+    "infrared_vision": {
+     "n": "Visão Infravermelha",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "regeneration": {
+     "n": "Regeneração",
+     "t": "Recupera 10 PV no início do próprio turno se tiver pelo menos 1 PV."
+    },
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques com a Montante Trandoshana ou com o Slugthrower."
+    },
+    "trandoshan_greatsword": {
+     "n": "Montante Trandoshana",
+     "t": ""
+    },
+    "slugthrower": {
+     "n": "Slugthrower",
+     "t": ""
+    },
+    "burst": {
+     "n": "Rajada",
+     "t": "Varre de tiros um cubo de 3 m dentro do alcance normal; cada criatura nele faz salvaguarda de DES CD 14, sofrendo 7 (1d8+3) de dano cinético se falhar ou metade se passar."
+    }
+   }
+  },
+  "trandoshan_hunter": {
+   "nome": "Caçador Trandoshano",
+   "caN": "traje de combate",
+   "idi": "",
+   "itens": {
+    "hunter_s_eye_3_day": {
+     "n": "Olho do Caçador (3/dia)",
+     "t": "Com uma ação bônus, soma 1d10 à próxima jogada de ataque ou de dano com arma blaster."
+    },
+    "infrared_vision": {
+     "n": "Visão Infravermelha",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "regeneration": {
+     "n": "Regeneração",
+     "t": "Recupera 10 PV no início do próprio turno se tiver pelo menos 1 PV."
+    },
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques à distância com o Rifle Blaster."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "trandoshan_shortsword": {
+     "n": "Espada Curta Trandoshana",
+     "t": ""
+    }
+   }
+  },
+  "trandoshan_huntmaster": {
+   "nome": "Mestre de Caça Trandoshano",
+   "caN": "traje de combate pesado e escudo",
+   "idi": "",
+   "itens": {
+    "infrared_vision": {
+     "n": "Visão Infravermelha",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "regeneration": {
+     "n": "Regeneração",
+     "t": "Recupera 10 PV no início do próprio turno se tiver pelo menos 1 PV."
+    },
+    "martial_advantage": {
+     "n": "Vantagem Marcial",
+     "t": "Uma vez por turno, causa 14 (4d6) de dano extra a uma criatura que acertar com arma se houver um aliado dele não incapacitado a até 1,5 m dela."
+    },
+    "parry": {
+     "n": "Aparar",
+     "t": "Soma 3 à CA contra um ataque corpo a corpo que o acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques corpo a corpo com arma, ou dois ataques à distância com o Dardo de Arremesso."
+    },
+    "trandoshan_sword_one_hand": {
+     "n": "Espada Trandoshana (uma mão)",
+     "t": ""
+    },
+    "trandoshan_sword_two_hands": {
+     "n": "Espada Trandoshana (duas mãos)",
+     "t": ""
+    },
+    "javelin_ranged": {
+     "n": "Dardo de Arremesso (à distância)",
+     "t": ""
+    },
+    "shield_bash": {
+     "n": "Golpe de Escudo",
+     "t": ""
+    },
+    "leadership_recharges_after_a_short_or_long_rest": {
+     "n": "Liderança (recarrega em descanso curto ou longo)",
+     "t": "Por 1 minuto, quando uma criatura não hostil que o trandoshano veja a até 9 m fizer jogada de ataque ou salvaguarda, pode somar 1d4 ao resultado se puder ouvir e entender o comando. Cada criatura só aproveita um dado de Liderança por vez. Termina se o trandoshano ficar incapacitado."
+    }
+   }
+  },
+  "trandoshan_t_doshok": {
+   "nome": "T'doshok Trandoshano",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "commando": {
+     "n": "Comando",
+     "t": "Com uma ação bônus em cada turno, pode Disparar e Esconder-se."
+    },
+    "infrared_vision": {
+     "n": "Visão Infravermelha",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Se falhar numa salvaguarda, pode escolher passar."
+    },
+    "mortar_gun": {
+     "n": "Arma Morteiro",
+     "t": "Com uma ação bônus, alterna a arma entre o modo blaster e o modo lança-granadas."
+    },
+    "precision_shot_2_day": {
+     "n": "Tiro de Precisão (2/dia)",
+     "t": "Faz o próximo ataque à distância com vantagem."
+    },
+    "regeneration": {
+     "n": "Regeneração",
+     "t": "Recupera 15 PV no início do próprio turno se tiver pelo menos 1 PV."
+    },
+    "sharpshooting_mastery": {
+     "n": "Mestre Atirador",
+     "t": "Ataques à distância ignoram meia cobertura e três quartos de cobertura, e longo alcance não impõe desvantagem."
+    },
+    "dioxus_escape": {
+     "n": "Fuga de Dioxis",
+     "t": "Reação ao sofrer 20 ou mais de dano de um ataque corpo a corpo: move-se até seu deslocamento sem provocar ataques de oportunidade. Se a Granada de Dioxis estiver disponível, pode largá-la onde estava; ela explode quando ele termina de se mover."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques com Garra, ou dois ataques à distância com a Arma Morteiro (só no modo blaster)."
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "mortar_gun_blaster_form": {
+     "n": "Arma Morteiro (modo blaster)",
+     "t": ""
+    },
+    "mortar_gun_grenade_launcher_form": {
+     "n": "Arma Morteiro (modo lança-granadas)",
+     "t": ""
+    },
+    "dioxus_grenade_recharge_5_6": {
+     "n": "Granada de Dioxis (recarga 5-6)",
+     "t": "Arremessa a granada num ponto a até 13,5 m, criando uma esfera de gás de 4,5 m de raio que dura 1 rodada e deixa a área com escuridão densa. Quem entra na área ou começa o turno nela faz salvaguarda de CON CD 17: se falhar, sofre 22 (4d10) de dano de veneno e fica envenenado por 1 minuto; se passar, sofre metade e não fica envenenado."
+    },
+    "dioxus_grenade_costs_2_actions": {
+     "n": "Granada de Dioxis (custa 2 ações)",
+     "t": "Usa a Granada de Dioxis; se não estiver disponível, rola a recarga e, se conseguir, usa a granada."
+    },
+    "heavy_fire": {
+     "n": "Fogo Pesado",
+     "t": "Faz um ataque com a Arma Morteiro (1 ação lendária)."
+    },
+    "move": {
+     "n": "Mover",
+     "t": "Move-se até seu deslocamento sem provocar ataques de oportunidade (1 ação lendária)."
+    }
+   }
+  },
+  "trandoshan_warrior": {
+   "nome": "Guerreiro Trandoshano",
+   "caN": "armadura natural",
+   "idi": "dosh",
+   "itens": {
+    "infrared_vision": {
+     "n": "Visão Infravermelha",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "regeneration": {
+     "n": "Regeneração",
+     "t": "Recupera 10 PV no início do próprio turno se tiver pelo menos 1 PV."
+    },
+    "double_weapon": {
+     "n": "Arma Dupla",
+     "t": "Ao usar Ataques Múltiplos, pode fazer mais um ataque como ação bônus, sem somar o modificador de atributo ao dano."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com a Espada Dupla Trandoshana."
+    },
+    "trandoshan_double_sword": {
+     "n": "Espada Dupla Trandoshana",
+     "t": ""
+    },
+    "trandoshan_double_sword_bonus_action_attack": {
+     "n": "Espada Dupla Trandoshana (ataque com ação bônus)",
+     "t": ""
+    }
+   }
+  },
+  "trooper": {
+   "nome": "Soldado",
+   "caN": "armadura de batalha leve",
+   "idi": "mais um",
+   "itens": {
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    }
+   }
+  },
+  "trooper_captain": {
+   "nome": "Capitão dos Soldados",
+   "caN": "armadura de batalha",
+   "idi": "mais dois",
+   "itens": {
+    "brave": {
+     "n": "Bravo",
+     "t": "Vantagem em salvaguardas contra ficar amedrontado."
+    },
+    "leadership_recharges_after_short_or_long_rest": {
+     "n": "Liderança (recarrega em descanso curto ou longo)",
+     "t": "Quando uma criatura não hostil que o capitão veja a até 9 m fizer jogada de ataque ou salvaguarda, pode somar 1d4 ao resultado se puder ouvir e entender o comando. Cada criatura só aproveita um dado de Liderança por vez."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Rifle Blaster e arremessa uma Granada de Fragmentação, se tiver."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "fragmentation_grenade_3_long_rest": {
+     "n": "Granada de Fragmentação (3/descanso longo)",
+     "t": "Arremessa uma granada num ponto a até 12 m; cada criatura a até 3 m dele faz salvaguarda de DES CD 12, sofrendo 2d6 de dano cinético se falhar ou metade se passar."
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    }
+   }
+  },
+  "trooper_demolitions": {
+   "nome": "Soldado de Demolição",
+   "caN": "armadura de durasteel",
+   "idi": "mais um",
+   "itens": {
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    },
+    "set_mine_2_day": {
+     "n": "Armar Mina (2/dia)",
+     "t": "A mina projeta um laser invisível à visão normal de até 4,5 m. Quando o laser é cortado, explode: cada criatura a até 4,5 m faz salvaguarda de DES CD 13, sofrendo 3d6 de dano cinético se falhar ou metade se passar."
+    },
+    "breaching_charge_2_day": {
+     "n": "Carga de Arrombamento (2/dia)",
+     "t": "Leva pelo menos 30 segundos para fixar a carga numa superfície; explode com timer de 6 segundos ou por detonador remoto. Destrói um trecho de parede comum de até 3 m × 3 m × 1,5 m, e cada criatura a até 6 m faz salvaguarda de DES CD 15, sofrendo 3d6 de fogo e 3d6 cinético se falhar ou metade se passar. Constructos têm desvantagem; se a carga estiver presa ao constructo, ele falha automaticamente."
+    },
+    "fragmentation_grenade_3_long_rest": {
+     "n": "Granada de Fragmentação (3/descanso longo)",
+     "t": "Arremessa uma granada num ponto a até 12 m; cada criatura a até 3 m dele faz salvaguarda de DES CD 12, sofrendo 2d6 de dano cinético se falhar ou metade se passar."
+    }
+   }
+  },
+  "trooper_flame": {
+   "nome": "Soldado Lança-Chamas",
+   "caN": "armadura de durasteel",
+   "idi": "mais um",
+   "itens": {
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    },
+    "bash": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "flamethrower": {
+     "n": "Lança-Chamas",
+     "t": "Cada criatura num cone de 9 m faz salvaguarda de DES CD 13, sofrendo 13 (3d8) de dano de fogo se falhar ou metade se passar. Incendeia objetos inflamáveis na área que ninguém esteja vestindo ou carregando."
+    }
+   }
+  },
+  "trooper_headhunter": {
+   "nome": "Soldado Caçador de Cabeças",
+   "caN": "traje de combate",
+   "idi": "mais um",
+   "itens": {
+    "cunning_action": {
+     "n": "Ação Ardilosa",
+     "t": "Em cada turno, pode usar a ação bônus para Disparar, Desengajar ou Esconder-se."
+    },
+    "sneak_attack_1_turn": {
+     "n": "Ataque Furtivo (1/turno)",
+     "t": "Causa 7 (2d6) de dano extra ao acertar um ataque com arma tendo vantagem, ou quando um aliado não incapacitado está a até 1,5 m do alvo e o ataque não tem desvantagem."
+    },
+    "sniper_rifle": {
+     "n": "Rifle de Precisão",
+     "t": ""
+    },
+    "vibrodagger": {
+     "n": "Vibroadaga",
+     "t": ""
+    }
+   }
+  },
+  "trooper_heavy": {
+   "nome": "Soldado Pesado",
+   "caN": "armadura de durasteel energizada",
+   "idi": "mais um",
+   "itens": {
+    "assault_cannon": {
+     "n": "Canhão de Assalto",
+     "t": ""
+    },
+    "burst": {
+     "n": "Rajada",
+     "t": "Varre de tiros um cubo de 3 m dentro do alcance normal; cada criatura nele faz salvaguarda de DES CD 13, sofrendo 8 (1d10+3) de dano de energia se falhar ou metade se passar."
+    },
+    "bash": {
+     "n": "Pancada",
+     "t": ""
+    }
+   }
+  },
+  "trooper_jump": {
+   "nome": "Soldado Saltador",
+   "caN": "armadura de batalha leve",
+   "idi": "mais um",
+   "itens": {
+    "jetpack": {
+     "n": "Mochila a Jato",
+     "t": "Ligar ou desligar custa uma ação bônus; ligada, dá deslocamento de voo de 9 m, por no máximo 10 minutos."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com a Pistola Blaster e um com o Lançador de Pulso."
+    },
+    "blaster_pistol": {
+     "n": "Pistola Blaster",
+     "t": ""
+    },
+    "wrist_launcher": {
+     "n": "Lançador de Pulso",
+     "t": ""
+    }
+   }
+  },
+  "trooper_mounted": {
+   "nome": "Soldado Montado",
+   "caN": "",
+   "idi": "mais um",
+   "itens": {
+    "charge": {
+     "n": "Investida",
+     "t": "Se, montado, mover-se pelo menos 6 m em linha reta até uma criatura e acertá-la com a Vibrolança de Montaria no mesmo turno, pode fazer um ataque de Atropelar contra ela como ação bônus."
+    },
+    "locked_saddle": {
+     "n": "Sela Travada",
+     "t": "Montado, não pode ser derrubado (caído), desmontado nem movido contra a vontade."
+    },
+    "mounted_warrior": {
+     "n": "Guerreiro Montado",
+     "t": "Enquanto ele estiver montado, a montaria não pode ser enfeitiçada nem amedrontada."
+    },
+    "vibrolance": {
+     "n": "Vibrolança de Montaria",
+     "t": ""
+    },
+    "assault_cannon": {
+     "n": "Canhão de Assalto",
+     "t": ""
+    },
+    "trample_mounted_only": {
+     "n": "Atropelar (só montado)",
+     "t": ""
+    },
+    "flamethrower_recharges_after_a_short_or_long_rest": {
+     "n": "Lança-Chamas (recarrega em descanso curto ou longo)",
+     "t": "Cada criatura num cone de 4,5 m faz salvaguarda de DES CD 13, sofrendo 10 (3d6) de dano de fogo se falhar ou metade se passar."
+    }
+   }
+  },
+  "trooper_scout": {
+   "nome": "Soldado Batedor",
+   "caN": "armadura de batalha leve",
+   "idi": "mais um",
+   "itens": {
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da audição ou da visão."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com arma (Pistola de Bolso ou Vibroadaga)."
+    },
+    "hold_out_blaster": {
+     "n": "Pistola de Bolso",
+     "t": ""
+    },
+    "vibrodagger": {
+     "n": "Vibroadaga",
+     "t": ""
+    }
+   }
+  },
+  "trooper_shore": {
+   "nome": "Soldado Costeiro",
+   "caN": "armadura de batalha",
+   "idi": "mais dois",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Rifle Blaster ou com Coronhada."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "stock_strike": {
+     "n": "Coronhada",
+     "t": ""
+    },
+    "thermal_grenade_1_long_rest": {
+     "n": "Granada Térmica (1/descanso longo)",
+     "t": "Arremessa a granada num ponto a até 12 m; cada criatura a até 3 m faz salvaguarda de DES CD 14, sofrendo 2d6 de fogo e 2d6 cinético e ficando caída se falhar, ou metade do dano se passar."
+    }
+   }
+  },
+  "trooper_sniper": {
+   "nome": "Soldado Atirador de Elite",
+   "caN": "armadura de batalha leve",
+   "idi": "mais um",
+   "itens": {
+    "keen_hearing_and_sight": {
+     "n": "Audição e Visão Aguçadas",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da audição ou da visão."
+    },
+    "sniper_rifle": {
+     "n": "Rifle de Precisão",
+     "t": ""
+    },
+    "vibrodagger": {
+     "n": "Vibroadaga",
+     "t": ""
+    }
+   }
+  },
+  "trooper_squad": {
+   "nome": "Esquadrão de Soldados",
+   "caN": "armadura de batalha leve",
+   "idi": "mais um",
+   "itens": {
+    "squad": {
+     "n": "Esquadrão",
+     "t": "Pode ocupar o espaço de outra criatura e vice-versa e passar por aberturas onde caiba um humanoide Médio. Imune a poderes ou efeitos que alterem sua forma."
+    },
+    "reactive": {
+     "n": "Reativo",
+     "t": "Pode usar uma reação em cada turno."
+    },
+    "leadership_recharges_after_short_or_long_rest": {
+     "n": "Liderança (recarrega em descanso curto ou longo)",
+     "t": "Quando uma criatura não hostil que o esquadrão veja a até 9 m fizer jogada de ataque ou salvaguarda, pode somar 1d4 ao resultado se puder ouvir e entender o comando. Cada criatura só aproveita um dado de Liderança por vez."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz quatro ataques com o Rifle Blaster, ou dois se estiver com metade dos PV ou menos."
+    },
+    "blaster_rifle": {
+     "n": "Rifle Blaster",
+     "t": ""
+    },
+    "massed_fire": {
+     "n": "Fogo Concentrado",
+     "t": "Atira em massa num ponto a até 45 m: cada criatura escolhida numa esfera de 3 m de raio faz salvaguarda de DES CD 13, sofrendo 36 (8d8) de dano cinético se falhar, ou 18 (4d8) se o esquadrão estiver com metade dos PV ou menos; metade se passar."
+    }
+   }
+  },
+  "tusken_brute": {
+   "nome": "Tusken Brutamontes",
+   "caN": "traje de combate pesado",
+   "idi": "",
+   "itens": {
+    "aggressive": {
+     "n": "Agressivo",
+     "t": "Com uma ação bônus, move-se até seu deslocamento na direção de uma criatura hostil que possa ver."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Bastão Gaffi."
+    },
+    "gaffi_stick": {
+     "n": "Bastão Gaffi",
+     "t": ""
+    }
+   }
+  },
+  "tusken_chieftain": {
+   "nome": "Chefe Tusken",
+   "caN": "armadura de durasteel",
+   "idi": "",
+   "itens": {
+    "aggressive": {
+     "n": "Agressivo",
+     "t": "Com uma ação bônus, move-se até seu deslocamento na direção de uma criatura hostil que possa ver."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com o Bastão Gaffi."
+    },
+    "gaffi_stick": {
+     "n": "Bastão Gaffi",
+     "t": ""
+    },
+    "cycler_rifle": {
+     "n": "Rifle Cíclico",
+     "t": ""
+    },
+    "battle_cry_1_day": {
+     "n": "Grito de Guerra (1/dia)",
+     "t": "Cada criatura escolhida a até 9 m que possa ouvi-lo e ainda não esteja sob este efeito ganha vantagem em jogadas de ataque até o início do próximo turno do chefe. Depois, ele pode fazer um ataque como ação bônus."
+    }
+   }
+  },
+  "tusken_raider": {
+   "nome": "Saqueador Tusken",
+   "caN": "traje de combate",
+   "idi": "",
+   "itens": {
+    "aggressive": {
+     "n": "Agressivo",
+     "t": "Com uma ação bônus, move-se até seu deslocamento na direção de uma criatura hostil que possa ver."
+    },
+    "gaffi_stick": {
+     "n": "Bastão Gaffi",
+     "t": ""
+    },
+    "cycler_rifle": {
+     "n": "Rifle Cíclico",
+     "t": ""
+    }
+   }
+  },
+  "wookiee_berserker": {
+   "nome": "Wookiee Berserker",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "aggressive": {
+     "n": "Agressivo",
+     "t": "Com uma ação bônus, move-se até seu deslocamento na direção de uma criatura hostil que possa ver."
+    },
+    "reckless": {
+     "n": "Imprudente",
+     "t": "No início do turno, pode ganhar vantagem em todas as jogadas de ataque corpo a corpo com arma naquele turno, mas ataques contra ele têm vantagem até o início do seu próximo turno."
+    },
+    "blood_rage": {
+     "n": "Fúria Sangrenta",
+     "t": "Quando uma criatura a até 1,5 m o acerta com um ataque, pode usar a reação para fazer contra ela um ataque corpo a corpo com arma, com vantagem."
+    },
+    "vibroaxe": {
+     "n": "Vibromachado",
+     "t": ""
+    }
+   }
+  },
+  "wookiee_engineer": {
+   "nome": "Wookiee Engenheiro",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "brute": {
+     "n": "Bruto",
+     "t": "Armas corpo a corpo causam um dado de dano extra quando ele acerta (já incluído no ataque)."
+    },
+    "berserk_charge": {
+     "n": "Investida Furiosa",
+     "t": "Se surpreender uma criatura e acertá-la na primeira rodada de combate, o alvo sofre 7 (2d6) de dano extra."
+    },
+    "tech_casting": {
+     "n": "Conjuração Tecnológica",
+     "t": "Conjurador de tecnologia de 5º nível (CD 13, +5 para acertar ataques de tecnologia, 23 pontos de tecnologia). À vontade: descarga elétrica, remendo, liga/desliga. 1º: elemento surpresa, bolsa de kolto, reparar droide. 2º: imobilizar droide, superaquecer. 3º: aprimorar arma, fabricar armadilha."
+    },
+    "vibroaxe": {
+     "n": "Vibromachado",
+     "t": ""
+    }
+   }
+  }
+ }
+}

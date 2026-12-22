@@ -62,6 +62,8 @@ function poeModo(m) {
   PFsalva();
   /* os catálogos pesados de D&D (textos de magias, monstros) ficam de fora no Cyberpunk; ao voltar para um modo do motor 5e eles chegam */
   if (mudou && SISTEMAS[m].motor === '5e' && SISTEMAS[antes].motor !== '5e' && typeof dadosCarrega === 'function') dadosCarrega();
+  /* o bestiário do SW5e é um módulo: já começa a baixar ao entrar no modo (50-oficina/080-monstros.js) */
+  if (m === 'sw5e' && typeof carregaBestiarioSw === 'function') carregaBestiarioSw();
   if (mudou && typeof route === 'function' && view !== 'ficha') route();
 }
 function PFaplica() {

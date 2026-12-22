@@ -1,0 +1,1109 @@
+{
+ "inimigos": {
+  "wookiee_hunter": {
+   "nome": "Caçador Wookiee",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "brute": {
+     "n": "Brutamontes",
+     "t": "Armas corpo a corpo causam um dado de dano a mais quando acerta (já incluído no ataque)."
+    },
+    "precise_attacker": {
+     "n": "Atacante Preciso",
+     "t": "Ataques com arma dão crítico com 18 a 20 no dado; no crítico, rola os dados de dano três vezes em vez de duas."
+    },
+    "surprise_attack": {
+     "n": "Ataque Surpresa",
+     "t": "Se surpreender uma criatura na primeira rodada, tem vantagem no primeiro ataque contra ela; se acertar, é crítico."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com arma: ambos corpo a corpo ou ambos à distância."
+    },
+    "vibroblade_one_handed": {
+     "n": "Vibrolâmina (uma mão)",
+     "t": ""
+    },
+    "vibroblade_two_handed": {
+     "n": "Vibrolâmina (duas mãos)",
+     "t": ""
+    },
+    "bowcaster": {
+     "n": "Bowcaster",
+     "t": ""
+    },
+    "bowcaster_burst_recharge_5_6": {
+     "n": "Rajada de Bowcaster (Recarga 5-6)",
+     "t": "Cobre um cubo de 3 m a até 12 m. Cada criatura na área faz salvaguarda de DES CD 15; se falhar, sofre 9 (1d10 + 4) de energia."
+    }
+   }
+  },
+  "carnivorous_plant": {
+   "nome": "Planta Carnívora",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "corrode_metal": {
+     "n": "Corrói Metal",
+     "t": "Arma de metal sem aprimoramento que a acerta sofre, depois do dano, penalidade permanente e cumulativa de -1 no dano; chegando a -5, a arma se destrói. Atravessa 5 cm de metal comum em 1 rodada."
+    },
+    "false_appearance": {
+     "n": "Aparência Falsa",
+     "t": "Enquanto fica imóvel, não se distingue de uma planta comum."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "knobby_white_spider": {
+   "nome": "Aranha-Branca Nodosa",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "distress_spores": {
+     "n": "Esporos de Alerta",
+     "t": "Quando sofre dano, todas as outras aranhas a até 72 m sentem a dor dela."
+    },
+    "false_appearance": {
+     "n": "Aparência Falsa",
+     "t": "Enquanto fica imóvel, não se distingue de uma árvore retorcida comum."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Pancada."
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "pacifying_spores_3_day": {
+     "n": "Esporos Pacificadores (3/dia)",
+     "t": "Solta esporos num cone de 4,5 m. Cada criatura na área faz salvaguarda de CON CD 14 ou fica atordoada por 1 minuto; repete a salvaguarda no fim de cada turno dela, encerrando o efeito se passar."
+    },
+    "stinger": {
+     "n": "Ferrão",
+     "t": ""
+    }
+   }
+  },
+  "knobby_white_spiderling": {
+   "nome": "Filhote de Aranha-Branca Nodosa",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "distress_spores": {
+     "n": "Esporos de Alerta",
+     "t": "Quando sofre dano, todas as outras aranhas a até 72 m sentem a dor dela."
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    }
+   }
+  },
+  "sarlacc_adult": {
+   "nome": "Sarlacc Adulto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar."
+    },
+    "gargantuan_strengt": {
+     "n": "Força Colossal",
+     "t": "Seus ataques com arma contam como aprimorados."
+    },
+    "burried": {
+     "n": "Enterrado",
+     "t": "Resistência a dano vindo de mais de 18 m e imunidade a dano vindo de mais de 36 m."
+    },
+    "grasping_tentacles": {
+     "n": "Tentáculos Agarradores",
+     "t": "Tem até oito tentáculos (cada um: CA 18, 40 PV, imune a psíquico); também quebram com uma ação e teste de FOR CD 22. Destruir um não fere o sarlacc, que cria outro no turno seguinte, mas o obriga a gastar uma ação lendária sem efeito (se não tiver, recupera uma a menos no próximo turno), no máximo duas vezes assim."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques de Tentáculo; cada um pode ser trocado por uma Mordida."
+    },
+    "tentacle": {
+     "n": "Tentáculo",
+     "t": ""
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "swallow": {
+     "n": "Engolir",
+     "t": "Morde uma criatura Grande ou menor que esteja agarrando; se acertar, causa o dano da mordida, engole o alvo e encerra o agarrão. Engolido, fica cego e contido, com cobertura total, e sofre 35 (10d6) psíquico no início de cada turno do sarlacc (com 0 PV, para de sofrer e fica estável). Se sofrer 40 de dano ou mais num turno vindo de dentro, faz salvaguarda de CON CD 23 ou regurgita todos, caídos a até 3 m; se morrer, os engolidos saem gastando 3 m de deslocamento."
+    },
+    "pheromones_recharge_5_6": {
+     "n": "Feromônios (Recarga 5-6)",
+     "t": "Cada criatura num raio de 90 m faz salvaguarda de CON CD 22 ou fica enfeitiçada por 1 minuto, usando a ação para Disparada até ficar a 1,5 m do sarlacc. Repete a salvaguarda no fim de cada turno e ao sofrer dano; quem passa ou se livra tem vantagem contra este efeito por 24 horas."
+    },
+    "earth_shaking_movement": {
+     "n": "Tremor",
+     "t": "Onda de choque num raio de 36 m: a área vira terreno difícil por 1 rodada e cada criatura no chão faz salvaguarda de CON CD 22. Falha: 41 (6d10 + 8) sônico e caída; sucesso: metade, sem cair. Quem falha por 5 ou mais é puxado 4,5 m para baixo e em direção ao sarlacc."
+    },
+    "reel": {
+     "n": "Puxar",
+     "t": "Puxa cada criatura que agarra até 9 m em linha reta em sua direção."
+    },
+    "tentacle_2": {
+     "n": "Tentáculo",
+     "t": "Faz um ataque de Tentáculo."
+    },
+    "chomp_costs_2_actions": {
+     "n": "Abocanhar (custa 2 ações)",
+     "t": "Faz um ataque de Mordida ou usa Engolir."
+    }
+   }
+  },
+  "shrub": {
+   "nome": "Arbusto",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "false_appearance": {
+     "n": "Aparência Falsa",
+     "t": "Enquanto fica imóvel, não se distingue de um arbusto comum."
+    },
+    "rake": {
+     "n": "Arranhão",
+     "t": ""
+    }
+   }
+  },
+  "tree": {
+   "nome": "Árvore",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "false_appearance": {
+     "n": "Aparência Falsa",
+     "t": "Enquanto fica imóvel, não se distingue de uma árvore comum."
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    }
+   }
+  },
+  "vesuvague_tree": {
+   "nome": "Árvore Vesuvague",
+   "caN": "armadura natural",
+   "idi": "mais um",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Constrição por turno."
+    },
+    "constrict": {
+     "n": "Constrição",
+     "t": ""
+    }
+   }
+  },
+  "vines": {
+   "nome": "Trepadeiras",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "constrict": {
+     "n": "Constrição",
+     "t": "Criaturas agarradas pelas trepadeiras sofrem 4 (1d8) cinético no início de cada rodada."
+    },
+    "false_appearance": {
+     "n": "Aparência Falsa",
+     "t": "Enquanto ficam imóveis, não se distinguem de trepadeiras comuns."
+    },
+    "vines": {
+     "n": "Trepadeiras",
+     "t": ""
+    }
+   }
+  },
+  "dark_lord_spirit": {
+   "nome": "Espírito de Lorde Sombrio",
+   "caN": "armadura natural",
+   "idi": "todos; telepatia 36 m",
+   "itens": {
+    "innate_forcecasting": {
+     "n": "Conjuração Inata",
+     "t": "Usa CAR (CD 23 dos poderes da Força). À vontade: coerce mind, fear, improved feedback, sense force, sever force. 3/dia cada: darkness, dominate mind, force project, force suppression, sanctuary, telekinesis. 1/dia cada: dominate monster, improved force camouflage, mass animation."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar."
+    },
+    "tech_resistance": {
+     "n": "Resistência a Tecnologia",
+     "t": "Vantagem em salvaguardas contra poderes de tecnologia."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Sabre da Força."
+    },
+    "force_saber": {
+     "n": "Sabre da Força",
+     "t": ""
+    },
+    "teleport": {
+     "n": "Teleporte",
+     "t": "Teleporta-se até 36 m para um espaço desocupado que consiga ver."
+    },
+    "attack": {
+     "n": "Ataque",
+     "t": "Faz um ataque com Sabre da Força."
+    },
+    "dark_lightning": {
+     "n": "Relâmpago Sombrio",
+     "t": "Ataque à distância +13, alcance 18 m, um alvo: 14 (4d6) necrótico, e o alvo faz salvaguarda de FOR CD 23 ou fica chocado até o fim do próximo turno dele."
+    },
+    "sow_discord": {
+     "n": "Semear Discórdia",
+     "t": "Usa coerce mind ou fear."
+    },
+    "teleport_2": {
+     "n": "Teleporte",
+     "t": "Usa a ação Teleporte."
+    }
+   }
+  },
+  "dark_side_spirit": {
+   "nome": "Espírito do Lado Sombrio",
+   "caN": "",
+   "idi": "os idiomas que sabia em vida",
+   "itens": {
+    "incorporeal_movement": {
+     "n": "Movimento Incorpóreo",
+     "t": "Atravessa criaturas e objetos como terreno difícil; sofre 5 (1d10) de dano de força se terminar o turno dentro de um objeto."
+    },
+    "maddening_touch": {
+     "n": "Toque Enlouquecedor",
+     "t": ""
+    },
+    "whispers_of_madness": {
+     "n": "Sussurros da Loucura",
+     "t": "Escolhe até três criaturas que veja a até 18 m. Cada uma faz salvaguarda de SAB CD 14 ou sofre 7 (1d8 + 3) psíquico e usa a reação para um ataque corpo a corpo contra uma criatura escolhida pelo espírito."
+    },
+    "howling_babble_recharge_6": {
+     "n": "Balbucio Uivante (Recarga 6)",
+     "t": "Cada criatura a até 9 m que o ouça faz salvaguarda de SAB CD 14: falha, 12 (2d8 + 3) psíquico e atordoada até o fim do próximo turno dela; sucesso, metade e sem atordoar."
+    }
+   }
+  },
+  "manifestation_of_abeloth": {
+   "nome": "Manifestação de Abeloth",
+   "caN": "",
+   "idi": "todos; telepatia 36 m",
+   "itens": {
+    "innate_forcecasting": {
+     "n": "Conjuração Inata",
+     "t": "Usa CAR (CD 23 dos poderes da Força). À vontade: coerce mind, sense force. 3/dia cada: fear, force suppression, telekinesis. 1/dia cada: telekinetic wave, force lightning cone."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar."
+    },
+    "force_resistance": {
+     "n": "Resistência à Força",
+     "t": "Vantagem em salvaguardas contra poderes e efeitos da Força."
+    },
+    "enhanced_being": {
+     "n": "Ser Aprimorado",
+     "t": "Seus ataques com arma são aprimorados."
+    },
+    "one_with_the_force": {
+     "n": "Una com a Força",
+     "t": "Vantagem em salvaguardas para não ficar cega, surda, atordoada ou inconsciente."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Tentáculos."
+    },
+    "tentacles": {
+     "n": "Tentáculos",
+     "t": ""
+    },
+    "will": {
+     "n": "Vontade",
+     "t": "Mira uma criatura que veja a até 36 m, que faz salvaguarda de SAB CD 23; se não estiver incapacitada, pode desviar o olhar para passar automaticamente, mas não vê Abeloth até o início do próximo turno (se voltar a olhar, faz a salvaguarda na hora). Na falha, Abeloth escolhe ou sorteia: Vontade Sedutora (atordoado até o início do próximo turno dela) ou Vontade Hipnótica (enfeitiçado até lá, e ela controla ações, reações e deslocamento do alvo, mas não pode usar Vontade Enlouquecedora até seu próximo turno)."
+    },
+    "attack": {
+     "n": "Ataque",
+     "t": "Faz um ataque de Tentáculos."
+    },
+    "draining_lightning": {
+     "n": "Relâmpago Drenante",
+     "t": "Ataque à distância +17, alcance 4,5 m, um alvo: 20 (2d10 + 9) elétrico mais 11 (2d10) necrótico."
+    },
+    "maddening_will": {
+     "n": "Vontade Enlouquecedora",
+     "t": "Usa a ação Vontade, escolhendo o efeito Vontade Sedutora ou Vontade Insana."
+    }
+   }
+  },
+  "vessel_of_abeloth": {
+   "nome": "Receptáculo de Abeloth",
+   "caN": "escudo de Força",
+   "idi": "todos; telepatia 36 m",
+   "itens": {
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar."
+    },
+    "force_resistance": {
+     "n": "Resistência à Força",
+     "t": "Vantagem em salvaguardas contra poderes da Força."
+    },
+    "font_of_power": {
+     "n": "Fonte de Poder",
+     "t": "Ao rolar dano de um poder, pode gastar 1 ponto de Força extra para rolar de novo até 5 dados de dano (modificador de CAR), ficando com os novos resultados."
+    },
+    "pool_of_knowledge": {
+     "n": "Poço de Conhecimento",
+     "t": "Ao usar um poder com tempo de 1 ação, pode gastar 2 pontos de Força extras para usá-lo como ação bônus."
+    },
+    "forcecasting": {
+     "n": "Conjuração da Força",
+     "t": "Conjuradora de nível 18, usa CAR (CD 20, +12 para acertar), 77 pontos de Força. À vontade: burst, feedback, force push/pull, give life, saber reflect, shock. 1º: cloud mind, force mask, force throw, project. 2º: coerce mind, hallucination. 3º: force lightning, force repulse, knight speed, telekinetic storm. 4º: drain life, mind trap. 5º: dominate mind, greater feedback, siphon life. 6º: mass coerce mind, telekinetic burst. 7º: force project, whirlwind. 8º: death field, earthquake, telekinetic wave. 9º: master feedback."
+    },
+    "shotosaber": {
+     "n": "Shotosabre",
+     "t": ""
+    },
+    "teleport": {
+     "n": "Teleporte",
+     "t": "Teleporta-se até 36 m para um espaço desocupado que consiga ver."
+    },
+    "at_will_power": {
+     "n": "Poder à Vontade",
+     "t": "Usa um poder à vontade."
+    },
+    "attack": {
+     "n": "Ataque",
+     "t": "Faz um ataque com Shotosabre."
+    },
+    "teleport_2": {
+     "n": "Teleporte",
+     "t": "Usa a ação Teleporte."
+    }
+   }
+  },
+  "acklay_adolescent": {
+   "nome": "Acklay Adolescente",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "trampling_charge": {
+     "n": "Investida Atropeladora",
+     "t": "Se se mover ao menos 6 m em linha reta até uma criatura e acertá-la com Mordida no mesmo turno, o alvo faz salvaguarda de FOR CD 16 ou fica caído. Contra alvo caído, pode fazer um ataque de Garras como ação bônus."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "acklay_adult": {
+   "nome": "Acklay Adulto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "trampling_charge": {
+     "n": "Investida Atropeladora",
+     "t": "Se se mover ao menos 6 m em linha reta até uma criatura e acertá-la com Mordida no mesmo turno, o alvo faz salvaguarda de FOR CD 19 ou fica caído. Contra alvo caído, pode fazer um ataque de Garras como ação bônus."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "aiwha": {
+   "nome": "Aiwha",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "dive_attack": {
+     "n": "Ataque em Mergulho",
+     "t": "Se estiver voando e mergulhar ao menos 9 m em linha reta até um alvo e acertá-lo com Mordida, causa 10 (3d6) de dano extra."
+    },
+    "echolocation": {
+     "n": "Ecolocalização",
+     "t": "Não usa a percepção às cegas enquanto estiver surdo."
+    },
+    "hold_breath": {
+     "n": "Prender a Respiração",
+     "t": "Prende a respiração por 30 minutos."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "anooba": {
+   "nome": "Anooba",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "aryx": {
+   "nome": "Aryx",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "beak": {
+     "n": "Bico",
+     "t": ""
+    },
+    "talons": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "bantha_adolescent": {
+   "nome": "Bantha Adolescente",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "trampling_charge": {
+     "n": "Investida Atropeladora",
+     "t": "Se se mover ao menos 6 m em linha reta até uma criatura e acertá-la com Marrada no mesmo turno, o alvo faz salvaguarda de FOR CD 14 ou fica caído. Contra alvo caído, pode fazer um ataque de Garras como ação bônus."
+    },
+    "ram": {
+     "n": "Marrada",
+     "t": ""
+    },
+    "talons": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "bantha_adult": {
+   "nome": "Bantha Adulto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "trampling_charge": {
+     "n": "Investida Atropeladora",
+     "t": "Se se mover ao menos 6 m em linha reta até uma criatura e acertá-la com Marrada no mesmo turno, o alvo faz salvaguarda de FOR CD 18 ou fica caído. Contra alvo caído, pode fazer um ataque de Garras como ação bônus."
+    },
+    "ram": {
+     "n": "Marrada",
+     "t": ""
+    },
+    "talons": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "beggar_s_canyon_womp_rat": {
+   "nome": "Rato Womp do Cânion do Mendigo",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "keen_hearing_and_smell": {
+     "n": "Audição e Olfato Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem de audição ou olfato."
+    },
+    "pack_tactics": {
+     "n": "Táticas de Matilha",
+     "t": "Vantagem no ataque contra criatura agarrada por ao menos um aliado do rato."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "blurrg": {
+   "nome": "Blurrg",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "siege_monster": {
+     "n": "Monstro de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "sure_footed": {
+     "n": "Pé Firme",
+     "t": "Vantagem em salvaguardas de FOR e DES contra efeitos que o empurrariam ou derrubariam."
+    },
+    "beast_of_burden": {
+     "n": "Animal de Carga",
+     "t": "Conta como animal Enorme para calcular a capacidade de carga."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "boar_wolf": {
+   "nome": "Javali-Lobo",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "charge": {
+     "n": "Investida",
+     "t": "Se se mover ao menos 6 m até um alvo e acertá-lo com Presa no mesmo turno, causa 7 (2d6) cinético extra; se for criatura, faz salvaguarda de FOR CD 13 ou fica caída."
+    },
+    "keen_ears_and_nose": {
+     "n": "Audição e Olfato Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem de audição ou olfato."
+    },
+    "relentless_recharges_after_a_short_or_long_rest": {
+     "n": "Implacável (recarrega em descanso curto ou longo)",
+     "t": "Se sofrer 10 de dano ou menos que o levaria a 0 PV, fica com 1 PV."
+    },
+    "tusk": {
+     "n": "Presa",
+     "t": ""
+    }
+   }
+  },
+  "bogwing_greater": {
+   "nome": "Asa-de-Pântano Maior",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "beast_of_burden": {
+     "n": "Animal de Carga",
+     "t": "Conta como animal Grande para calcular a capacidade de carga."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Garras."
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "bogwing_lesser": {
+   "nome": "Asa-de-Pântano Menor",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "beast_of_burden": {
+     "n": "Animal de Carga",
+     "t": "Conta como animal Médio para calcular a capacidade de carga."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques de Garras."
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "bor_gullet": {
+   "nome": "Bor Gullet",
+   "caN": "armadura natural",
+   "idi": "entende o Básico Galáctico, mas não fala; telepatia 36 m",
+   "itens": {
+    "creature_sense": {
+     "n": "Sentir Criaturas",
+     "t": "Sabe onde estão as criaturas com INT 4 ou mais a até 1,6 km (distância, direção e valor de INT). Droides e quem estiver protegido por mind blank ou similar não são percebidos."
+    },
+    "fortified_mind": {
+     "n": "Mente Fortificada",
+     "t": "Vantagem em salvaguardas contra ficar enfeitiçado ou amedrontado; não pode ser posto para dormir."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar."
+    },
+    "psychic_link": {
+     "n": "Elo Psíquico",
+     "t": "Cria um elo com quem agarra com os tentáculos e percebe tudo o que o alvo sente (até dez elos, encerra quando quiser). O alvo pode usar uma ação para tentar romper com salvaguarda de INT CD 18; se passar, rompe e sofre 10 (3d6) psíquico. O elo também acaba se ficarem a mais de 1,6 km."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques de Tentáculo."
+    },
+    "tentacle": {
+     "n": "Tentáculo",
+     "t": ""
+    },
+    "mind_blast_recharge_5_6": {
+     "n": "Rajada Mental (Recarga 5-6)",
+     "t": "Criaturas escolhidas a até 18 m fazem salvaguarda de INT CD 18 ou sofrem 32 (5d10 + 5) psíquico e ficam atordoadas por 1 minuto; repetem a salvaguarda no fim de cada turno."
+    },
+    "sense_thoughts": {
+     "n": "Sentir Pensamentos",
+     "t": "Lê o estado emocional e os pensamentos mais fortes de uma criatura com elo. Pode ainda fazer teste de CAR (Enganação) com vantagem contra SAB (Intuição) do alvo para fazê-lo crer numa ideia ou sentir uma emoção por 1 hora ou até ver prova contrária."
+    },
+    "tentacle_2": {
+     "n": "Tentáculo",
+     "t": "Ataque corpo a corpo +8, alcance 6 m, um alvo: 6 (1d6 + 3) cinético e, se Grande ou menor, agarrado (CD 16 para escapar); enquanto agarrado, sofre 9 (1d8 + 5) psíquico no início de cada turno dele. Tem seis tentáculos."
+    },
+    "break_concentration": {
+     "n": "Quebrar Concentração",
+     "t": "Uma criatura com elo a até 36 m perde a concentração no poder que mantém e sofre 1d4 psíquico por nível do poder."
+    },
+    "psychic_pulse": {
+     "n": "Pulso Psíquico",
+     "t": "Escolhe uma criatura com elo a até 36 m; inimigos do bor gullet a até 3 m dela sofrem 10 (3d6) psíquico."
+    },
+    "sever_psychic_link": {
+     "n": "Cortar Elo",
+     "t": "Encerra o elo com uma criatura a até 36 m, que fica com desvantagem em testes, ataques e salvaguardas até o fim do próximo turno dela."
+    }
+   }
+  },
+  "brain_worm": {
+   "nome": "Verme Cerebral",
+   "caN": "",
+   "idi": "geonosiano (entende, mas não fala)",
+   "itens": {
+    "detect_sentience": {
+     "n": "Detectar Consciência",
+     "t": "Sente presença e posição de criaturas com INT 3 ou mais a até 90 m, mesmo através de barreiras, salvo quem estiver protegido por mind blank."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz um ataque de Entrar no Orifício e usa Consumir Mente."
+    },
+    "enter_orifice": {
+     "n": "Entrar no Orifício",
+     "t": ""
+    },
+    "consume_mind": {
+     "n": "Consumir Mente",
+     "t": "Uma criatura com cérebro que veja a até 3 m faz salvaguarda de INT CD 12 ou sofre 11 (2d10) psíquico; na falha, rola 3d6 e, se igualar ou passar a INT do alvo, ela cai a 0 e ele fica atordoado até recuperar ao menos 1 ponto."
+    },
+    "body_thief": {
+     "n": "Ladrão de Corpos",
+     "t": "Disputa de INT com um humanoide incapacitado a até 1,5 m; se vencer, entra no cérebro e controla o corpo, com cobertura total, mantendo INT, SAB, CAR e traços e usando o resto da ficha e o conhecimento do hospedeiro (poderes e idiomas inclusive). Se o hospedeiro sofrer 20 de frio numa rodada, o verme faz salvaguarda de CON CD 15 (com a própria CON) e, se falhar, sai para um espaço a até 1,5 m."
+    }
+   }
+  },
+  "cliff_wampa": {
+   "nome": "Wampa dos Penhascos",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "keen_smell": {
+     "n": "Olfato Aguçado",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem do olfato."
+    },
+    "rocky_camouflage": {
+     "n": "Camuflagem Rochosa",
+     "t": "Vantagem em testes de DES (Furtividade) para se esconder em terreno rochoso."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Garra e um com Mordida."
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "throw_boulder": {
+     "n": "Arremessar Rocha",
+     "t": ""
+    }
+   }
+  },
+  "clodhopper": {
+   "nome": "Clodhopper",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "standing_leap": {
+     "n": "Salto Parado",
+     "t": "Salta até 6 m em distância e 3 m em altura, com ou sem corrida."
+    },
+    "beak": {
+     "n": "Bico",
+     "t": ""
+    }
+   }
+  },
+  "condor_dragon": {
+   "nome": "Dragão-Condor",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "unhindered_movement": {
+     "n": "Movimento Livre",
+     "t": "O deslocamento não diminui ao carregar uma criatura agarrada."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques: dois com Garra e um com Mordida."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    }
+   }
+  },
+  "dewback_adolescent": {
+   "nome": "Dewback Adolescente",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "keen_smell": {
+     "n": "Olfato Aguçado",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem do olfato."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Mordida e um com Garra."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    }
+   }
+  },
+  "dewback_adult": {
+   "nome": "Dewback Adulto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "keen_smell": {
+     "n": "Olfato Aguçado",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem do olfato."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Mordida e um com Garra."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    }
+   }
+  },
+  "dianoga_adolescent": {
+   "nome": "Dianoga Adolescente",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "limited_amphibiousness": {
+     "n": "Anfíbio Limitado",
+     "t": "Respira ar e água, mas precisa ficar submerso ao menos uma vez a cada 4 horas para não sufocar."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Tentáculos e um com Mordida."
+    },
+    "tentacles": {
+     "n": "Tentáculos",
+     "t": ""
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "dianoga_adult": {
+   "nome": "Dianoga Adulto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "grasping_tendrils": {
+     "n": "Tentáculos Agarradores",
+     "t": "Tem até sete tentáculos (cada um: CA 20, 10 PV, imune a veneno e psíquico); também quebram com uma ação e teste de FOR CD 16. Destruir um não fere o dianoga, que cria outro no turno seguinte."
+    },
+    "limited_amphibiousness": {
+     "n": "Anfíbio Limitado",
+     "t": "Respira ar e água, mas precisa ficar submerso ao menos uma vez a cada 4 horas para não sufocar."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques: dois com Tentáculos e um com Mordida."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "tentacles": {
+     "n": "Tentáculos",
+     "t": ""
+    },
+    "tentacle_slam": {
+     "n": "Batida de Tentáculos",
+     "t": "Bate as criaturas que agarra umas nas outras ou numa superfície. Cada uma faz salvaguarda de CON CD 14: falha, 10 (2d6 + 3) cinético e atordoada até o fim do próximo turno do dianoga; sucesso, metade e sem atordoar."
+    }
+   }
+  },
+  "dragonsnake": {
+   "nome": "Serpente-Dragão",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "hold_breath": {
+     "n": "Prender a Respiração",
+     "t": "Prende a respiração por 1 hora."
+    },
+    "surprise_attack": {
+     "n": "Ataque Surpresa",
+     "t": "Se surpreender uma criatura e acertá-la na primeira rodada, causa 7 (2d6) de dano extra."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques: dois com Garras e um com Mordida."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "energy_spider": {
+   "nome": "Aranha de Energia",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "energy_absorption": {
+     "n": "Absorção de Energia",
+     "t": "Dano de energia não a fere: em vez disso, recupera PV iguais ao dano."
+    },
+    "sunlight_sensitivity": {
+     "n": "Sensibilidade à Luz Solar",
+     "t": "Sob luz do sol, tem desvantagem em ataques e em testes de SAB (Percepção) que dependem da visão."
+    },
+    "spider_climb": {
+     "n": "Escalada de Aranha",
+     "t": "Escala superfícies difíceis, até de cabeça para baixo no teto, sem teste."
+    },
+    "web_sense": {
+     "n": "Sentido da Teia",
+     "t": "Em contato com uma teia, sabe a posição exata de qualquer criatura tocando a mesma teia."
+    },
+    "web_walker": {
+     "n": "Andarilha da Teia",
+     "t": "Ignora restrições de movimento causadas por teias."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "web_recharges_on_5_6": {
+     "n": "Teia (Recarga 5-6)",
+     "t": "Ataque à distância +5, alcance 9/18 m, um alvo: fica contido pela teia. Com uma ação, o alvo faz teste de FOR CD 12 para romper; a teia também pode ser destruída (CA 10, 5 PV, vulnerável a fogo, imune a cinético, veneno e psíquico)."
+    }
+   }
+  },
+  "eopie": {
+   "nome": "Eopie",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "ewok_pony": {
+   "nome": "Pônei Ewok",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "hooves": {
+     "n": "Cascos",
+     "t": ""
+    }
+   }
+  },
+  "exogorth_adolescent": {
+   "nome": "Exogorth Adolescente",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "tunneler": {
+     "n": "Escavador",
+     "t": "Escava rocha sólida à metade do deslocamento de escavação, deixando um túnel de 1,5 m de diâmetro."
+    },
+    "legendary_resistance_1_long_rest": {
+     "n": "Resistência Lendária (1/descanso longo)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar; uma vez por descanso longo."
+    },
+    "huge_strength": {
+     "n": "Força Enorme",
+     "t": "Seus ataques corpo a corpo com arma contam como aprimorados."
+    },
+    "siege_monster": {
+     "n": "Monstro de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "space_borne": {
+     "n": "Nascido no Espaço",
+     "t": "Sobrevive no vácuo do espaço."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Mordida e um com Cauda."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    }
+   }
+  },
+  "exogorth_adult": {
+   "nome": "Exogorth Adulto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "tunneler": {
+     "n": "Escavador",
+     "t": "Escava rocha sólida à metade do deslocamento de escavação, deixando um túnel de 1,5 m de diâmetro."
+    },
+    "legendary_resistance_1_long_rest": {
+     "n": "Resistência Lendária (1/descanso longo)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar; uma vez por descanso longo."
+    },
+    "huge_strength": {
+     "n": "Força Enorme",
+     "t": "Seus ataques corpo a corpo com arma contam como aprimorados."
+    },
+    "siege_monster": {
+     "n": "Monstro de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "space_borne": {
+     "n": "Nascido no Espaço",
+     "t": "Sobrevive no vácuo do espaço."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Mordida e um com Cauda."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    }
+   }
+  },
+  "fambaa": {
+   "nome": "Fambaa",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "amphibious": {
+     "n": "Anfíbio",
+     "t": "Respira ar e água."
+    },
+    "siege_monster": {
+     "n": "Monstro de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "stomp": {
+     "n": "Pisotear",
+     "t": ""
+    }
+   }
+  },
+  "fambaa_howdah": {
+   "nome": "Fambaa com Liteira",
+   "caN": "armadura de durasteel",
+   "idi": "",
+   "itens": {
+    "amphibious": {
+     "n": "Anfíbio",
+     "t": "Respira ar e água."
+    },
+    "howdah": {
+     "n": "Liteira",
+     "t": "Carrega uma plataforma fortificada nas costas para até seis criaturas Médias, que têm três quartos de cobertura contra o que vem de fora. Se o fambaa morrer, elas vão para espaços a até 3 m dele."
+    },
+    "siege_monster": {
+     "n": "Monstro de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "stomp": {
+     "n": "Pisotear",
+     "t": ""
+    }
+   }
+  },
+  "fathier": {
+   "nome": "Fathier",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "keen_hearing": {
+     "n": "Audição Aguçada",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da audição."
+    },
+    "trampling_charge": {
+     "n": "Investida Atropeladora",
+     "t": "Se se mover ao menos 6 m em linha reta até uma criatura e acertá-la com Cascos no mesmo turno, o alvo faz salvaguarda de FOR CD 14 ou fica caído. Contra alvo caído, pode fazer outro ataque de Cascos como ação bônus."
+    },
+    "hooves": {
+     "n": "Cascos",
+     "t": ""
+    }
+   }
+  }
+ }
+}

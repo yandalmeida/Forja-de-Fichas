@@ -99,7 +99,16 @@ poderes de Força/Tecnologia pagos com pontos.
   por `--i`), mesa holográfica em perspectiva no fundo (`.hc::before`), linhas de registro com barra de luz e verbetes que se
   materializam. Variáveis `--holo`/`--holoA` em `.hc`; poderes do lado sombrio (`ladoDe`) trocam para vermelho (`data-lado=sombra`).
   "Menos movimento" e prefers-reduced-motion desligam as animações. O CSS fica no módulo (`020-estilo.js`, `poeEstiloDoHolocron`), fora da página inicial (o teste `construcao.py` limita a página a 200 KB).
-- **Depois:** E4 mesa (inimigos como tokens, combate com poderes), links entre verbetes do Holocron, conteúdo expandido.
+- **Bestiário (E4, parte 1) ✅ (2026.12.24-m):** 272 inimigos do SW5e (`extrai.py` → `base.json` `inimigos`: números de CA, PV,
+  atributos, ND, salvaguardas, perícias, sentidos, resistências e itens com ataque/dano/CD/recarga; textos em `pt/inimigos1..7.json`).
+  `gera.py` monta no formato dos monstros do SRD (SRDMON) e grava o **módulo** `src/mod/bestiario-sw5e/` (325 KB, fora da página
+  e do `sw5e.js`); a "Conjuração Inata" ganha os nomes dos poderes em português. `srdm()` (50-oficina/080) devolve o bestiário do modo
+  (`carregaBestiarioSw`, baixado ao entrar no SW5e por `poeModo` e `aoIniciar`); `nomeDoBestiario`/`creditoDoBestiario` trocam título e
+  crédito. Na mesa de SW5e o "Novo token" lista os inimigos e cria o token como os do SRD (ataques e salvaguardas automáticos). Holocron
+  ganhou a seção Bestiário (`monHTML`). Teste em `mesa_sistemas.py` e `sw5e.py`.
+  Falta: Oficina do SW5e (monstros próprios e cópia do bestiário), tipos de dano do SW5e nas resistências dos personagens, poderes dos
+  inimigos clicáveis na mesa.
+- **Depois:** links entre verbetes do Holocron, Oficina do SW5e, conteúdo expandido.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

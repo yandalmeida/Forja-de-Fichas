@@ -1,7 +1,7 @@
 """Gera src/catalogos/sw5e.js (window.SW5E) a partir de ferramentas/sw5e/dados/base.json (números e nomes, ver extrai.py)
 e dos textos em português de ferramentas/sw5e/pt/*.json (escritos com palavras próprias). Uso: python ferramentas/sw5e/gera.py
 O catálogo é registrado no motor do D&D por src/app/10-nucleo/025-sw5e-conteudo.js, como um "pacote" pk:'sw5e'."""
-import json,os,glob,sys
+import json,os,glob,sys,re
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.dirname(os.path.dirname(AQUI))
 base=json.load(open(os.path.join(AQUI,'dados','base.json'),encoding='utf8'))
 pt={}
@@ -9,7 +9,7 @@ for f in sorted(glob.glob(os.path.join(AQUI,'pt','*.json'))):
     for k,v in json.load(open(f,encoding='utf8')).items():
         if k=='opcoes':   # opções de combate: cada grupo (manobras, formas...) pode vir em vários arquivos
             for g,itens in v.items():pt.setdefault('opcoes',{}).setdefault(g,{}).update(itens)
-        elif k in ('talentos','poderes','equipamento') and k in pt:pt[k].update(v)   # vários lotes com a mesma chave de topo se somam
+        elif k in ('talentos','poderes','equipamento','inimigos') and k in pt:pt[k].update(v)   # vários lotes com a mesma chave de topo se somam
         else:pt[k]=v
 faltas=[]
 def texto(chave,quem):
@@ -110,10 +110,78 @@ for g,itens in base.get('opcoes',{}).items():
         if not P:faltas.append(f'opção {g}.{k}');P={}
         OPCOES[g][k]={'n':P.get('nome',o['nome']),'r':P.get('r',''),**({'req':P['req']} if P.get('req') else {}),
             **({'tipo':o['tipo']} if o.get('tipo') else {}),**({'ativ':o['ativ']} if o.get('ativ') else {})}
+# inimigos: mesmo formato dos monstros do SRD (SRDMON, ver 50-oficina/080-monstros.js), para a mesa e a Oficina usarem igual
+DANO_PT={'kinetic':'Cinético','energy':'Energia','ion':'Íon','sonic':'Sônico','fire':'Fogo','cold':'Frio','lightning':'Elétrico','lightining':'Elétrico',
+  'acid':'Ácido','poison':'Veneno','psychic':'Psíquico','necrotic':'Necrótico','force':'Força','true':'Verdadeiro','healing':'Cura','':''}
+COND_PT={'blinded':'Cego','charmed':'Enfeitiçado','deafened':'Surdo','frightened':'Amedrontado','grappled':'Agarrado','incapacitated':'Incapacitado',
+  'paralyzed':'Paralisado','petrified':'Petrificado','poisoned':'Envenenado','prone':'Caído','restrained':'Contido','stunned':'Atordoado',
+  'unconscious':'Inconsciente','exhaustion':'Exaustão','shocked':'Chocado','slowed':'Lento','weakened':'Enfraquecido','corroded':'Corroído',
+  'ignited':'Incendiado','invisible':'Invisível'}
+DESL_PT={'walk':'','fly':'Voo ','swim':'Natação ','climb':'Escalada ','burrow':'Escavação '}
+SENT_PT={'darkvision':'Visão no escuro','blindsight':'Percepção às cegas','tremorsense':'Sentido sísmico','truesight':'Visão verdadeira'}
+IDI_PT={'basic':'Básico Galáctico','binary':'Binário'}
+def m_(pes):
+    pes=float(str(pes).strip() or 0) if str(pes).strip().replace(".","",1).isdigit() else 0
+    v=round(pes*0.3,1);return (str(int(v)) if v==int(v) else str(v).replace('.',','))+' m'
+def lista_dano(L):return ', '.join(DANO_PT.get(x,x.capitalize()) for x in L)
+INIMIGOS=[]
+PT_INI=pt.get('inimigos',{})
+for k,m in base.get('inimigos',{}).items():
+    P=PT_INI.get(k)
+    if not P:faltas.append('inimigo '+k);P={}
+    PI=P.get('itens',{})
+    grupos={'traco':[],'acao':[],'bonus':[],'reacao':[],'lendaria':[]}
+    for it in m['itens']:
+        T=PI.get(it['k']) or {}
+        if not T:faltas.append(f'inimigo {k}.{it["k"]}')
+        nome=T.get('n',it['nome'])
+        if it.get('rec'):nome+=f' (recarga {it["rec"]}–6)' if it['rec']<6 else ' (recarga 6)'
+        if it.get('usos'):nome+=f' ({it["usos"][0]}/{"dia" if it["usos"][1]=="day" else "descanso longo" if it["usos"][1]=="lr" else "descanso curto"})'
+        x={'n':nome,'t':T.get('t','')}
+        if it.get('atk') is not None:
+            perto,longe=(it.get('alc') or [None,None])[:2]
+            x.update({'atk':it['atk'],'a':'for' if it.get('mel') else 'des','al':('alcance '+m_(perto or 5)) if it.get('mel') else ('distância '+((m_(perto or 30).replace(' m','')+'/'+m_(longe)) if longe and m_(longe)!='0 m' else m_(perto or 30)))})
+            if it.get('dano'):
+                x['dano']=it['dano'][0][0];x['td']=DANO_PT.get(it['dano'][0][1],it['dano'][0][1])
+                extra=[f'+ {d} de {DANO_PT.get(t,t).lower()}' for d,t in it['dano'][1:]]
+                if extra:x['t']=(' '.join(extra)+'. '+x['t']).strip()
+        else:
+            x['atk']=''
+            if it.get('cd'):x['sv'],x['cd']=it['cd']
+            if it.get('dano') and it['dano'][0][1]!='healing':x['dano']=it['dano'][0][0];x['td']=DANO_PT.get(it['dano'][0][1],it['dano'][0][1])
+        if it['tipo']=='traco':x={'n':x['n'],'t':x['t']}
+        grupos[it['tipo']].append(x)
+    if m.get('poderes'):
+        nomes=[(PODERES[pk]['n'] if pk in PODERES else pk.replace('_',' ').title(),nv) for pk,nv in m['poderes']]
+        por_nv={}
+        for n_,nv in nomes:por_nv.setdefault(nv,[]).append(n_)
+        tipo,cd=m.get('conj') or ['',0]
+        txt=('Conjuração inata' if tipo=='innate' else 'Conjuração')+(f' (CD {cd})' if cd else '')+'. '+'; '.join((f'{nv}º círculo: ' if nv else 'À vontade: ')+', '.join(sorted(L)) for nv,L in sorted(por_nv.items()))+'.'
+        conj=next((t for t in grupos['traco'] if 'onjura' in t['n']),None)   # junta à "Conjuração Inata" que o texto já tem
+        if conj:   # o texto lista os poderes em inglês: troca pelos nomes em português (o mais longo primeiro: "improved feedback" antes de "feedback")
+            for pk,_ in sorted(m['poderes'],key=lambda z:-len(base['poderes'].get(z[0],{}).get('nome',''))):
+                en=base['poderes'].get(pk,{}).get('nome')
+                if en and pk in PODERES:conj['t']=re.sub(r'(?<![\wÀ-ú])'+re.escape(en)+r'(?![\wÀ-ú])',PODERES[pk]['n'].lower(),conj['t'],flags=re.I)
+        else:grupos['traco'].append({'n':'Poderes','t':txt})
+    desl=', '.join(DESL_PT[t]+m_(v) for t,v in m['desl'].items()) or '0 m'
+    sent=', '.join(f'{SENT_PT[t]} {m_(v)}' for t,v in m['sent'].items())
+    idi=', '.join([IDI_PT.get(x,x.capitalize()) for x in m['idi']]+([P['idi']] if P.get('idi') else []))
+    INIMIGOS.append({'id':'sw5e_'+k,'nome':P.get('nome',m['nome']),'en':m['nome'],'tam':m['tam'],'tipoM':m['tipo'],'ali':'','ca':m['ca'],'caN':P.get('caN',''),
+        'pv':m['pv'],'pvD':m['pvD'],'desl':desl,'at':m['at'],'nd':m['nd'],'svP':m['sv'],'skP':m['sk'],'skE':[],
+        'vul':lista_dano(m.get('dv',[])),'res':lista_dano(m.get('dr',[])),'imu':lista_dano(m.get('di',[])),'imuC':', '.join(COND_PT.get(c,c) for c in m.get('ci',[])),
+        'sent':sent,**({'pas':m['pas']} if m.get('pas') else {}),'idi':idi,'tr':grupos['traco'],'ac':grupos['acao'],'bo':grupos['bonus'],'re':grupos['reacao'],
+        'le':grupos['lendaria'],'leN':3 if grupos['lendaria'] else 0,'r':''})
+INIMIGOS.sort(key=lambda x:x['nome'])
 if faltas and '--rascunho' not in sys.argv:
     print('Faltam textos em português:');[print('  -',x) for x in faltas];sys.exit(1)
 js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico. GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
     '   Números e nomes vêm do sistema SW5e para Foundry VTT (licença GPL-3.0); os textos são resumos próprios em português. */\n'
     'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS,'PODERES':PODERES,'EQUIP':{'ARMAS':ARMAS,'ARMADURAS':ARMADURAS,'ITENS':ITENS},'OPCOES':OPCOES},ensure_ascii=False,separators=(',',':'))+';\n')
 open(os.path.join(RAIZ,'src','catalogos','sw5e.js'),'w',encoding='utf8').write(js)
-print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {sum(len(v) for v in OPCOES.values())} opções de combate, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))
+# o bestiário é um módulo à parte (baixado só no modo SW5e, ver carregaBestiarioSw em 50-oficina/080-monstros.js)
+os.makedirs(os.path.join(RAIZ,'src','mod','bestiario-sw5e'),exist_ok=True)
+open(os.path.join(RAIZ,'src','mod','bestiario-sw5e','010-inimigos.js'),'w',encoding='utf8').write(
+    '/* Bestiário do SW5e. GERADO por ferramentas/sw5e/gera.py; não edite à mão. Mesmo formato dos monstros do SRD (SRDMON).\n'
+    '   Números do sistema SW5e para Foundry VTT (GPL-3.0); nomes e resumos em português com palavras próprias. */\n'
+    'const INIMIGOS = '+json.dumps(INIMIGOS,ensure_ascii=False,separators=(',',':'))+';\n\nexport { INIMIGOS };\n')
+print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {sum(len(v) for v in OPCOES.values())} opções de combate, {len(INIMIGOS)} inimigos, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))

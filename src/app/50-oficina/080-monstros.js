@@ -97,14 +97,45 @@ function MON0() {
     r: ''
   };
 }
-let monstrosDoSrdCache = null;
+/* Bestiário do modo: os monstros do SRD no D&D e os inimigos do SW5e no SW5e (mesmo formato).
+   O do SW5e é um módulo (src/mod/bestiario-sw5e/, gerado por ferramentas/sw5e/gera.py), baixado na primeira vez que o modo SW5e
+   precisa dele (carregaBestiarioSw); até chegar, a lista fica vazia. */
+const monstrosDoSrdCache = {};
+let bestiarioSw = null;
+let bestiarioSwPedido = null;
+function carregaBestiarioSw() {
+  if (bestiarioSw || bestiarioSwPedido) return bestiarioSwPedido || Promise.resolve();
+  bestiarioSwPedido = modulo('bestiario-sw5e')
+    .then(m => {
+      bestiarioSw = m.INIMIGOS;
+      delete monstrosDoSrdCache.sw5e;
+    })
+    .catch(() => (bestiarioSwPedido = null));
+  return bestiarioSwPedido;
+}
+const ehBestiarioSw = () => modoSis() === 'sw5e';
 const srdm = () => {
-  if (monstrosDoSrdCache) return monstrosDoSrdCache;
+  const modo = ehBestiarioSw() ? 'sw5e' : 'dnd';
+  if (monstrosDoSrdCache[modo]) return monstrosDoSrdCache[modo];
+  let lista;
+  if (modo === 'sw5e') {
+    if (!bestiarioSw) {
+      carregaBestiarioSw();
+      return {};
+    }
+    lista = bestiarioSw;
+  } else if (typeof SRDMON !== 'undefined') lista = SRDMON;
+  else return {};
   const o = {};
-  if (typeof SRDMON === 'undefined') return o;
-  SRDMON.forEach(m => (o[m.id] = m));
-  return (monstrosDoSrdCache = o);
+  lista.forEach(m => (o[m.id] = m));
+  return (monstrosDoSrdCache[modo] = o);
 };
+const nomeDoBestiario = () => (ehBestiarioSw() ? 'Bestiário do SW5e' : 'Monstros do SRD 5.2');
+const creditoDoBestiario = () =>
+  ehBestiarioSw()
+    ? '<p class="mute" style="font-size:11px;margin:6px 0 0">Inimigos do SW5e (sw5e.com, adaptação de fãs): números do sistema para Foundry ' +
+      '(GPL-3.0), textos resumidos em português.</p>'
+    : SRD_CRED;
 function monstroDoSrd(id) {
   const m = srdm()[id];
   if (!m) return null;

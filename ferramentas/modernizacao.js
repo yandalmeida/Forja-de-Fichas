@@ -2,7 +2,7 @@
 //   node ferramentas/modernizacao.js          mostra a porcentagem e de onde ela vem
 //   node ferramentas/modernizacao.js --curto  só a linha do total (para colar no resumo de cada atualização)
 // O número é sempre calculado do código, nunca estimado: qualquer conta que rodar no mesmo commit vê o mesmo valor.
-// Conta só o aplicativo (src/app/ e src/mod/); catálogos e CSS ficam de fora (são dados e estilo, não lógica).
+// Conta só o aplicativo (src/app/ e src/mod/); catálogos, dados gerados ("GERADO por" no começo) e CSS ficam de fora (são dados e estilo, não lógica).
 //
 // Componentes e pesos (somam 100%):
 //   Legibilidade 50%  parte do código (em bytes) que está em linhas de até 160 caracteres. O código antigo tem linhas de
@@ -30,6 +30,7 @@ function medir(){
   let total=0,legivel=0,emModulo=0;
   for(const arq of [...app,...mod]){
     const texto=fs.readFileSync(arq,'utf8');
+    if(/GERADO por/.test(texto.slice(0,400)))continue; // dados gerados por um script (ex.: bestiário do SW5e) contam como catálogo
     for(const linha of texto.split('\n')){
       const bytes=Buffer.byteLength(linha)+1;
       total+=bytes;

@@ -1,0 +1,869 @@
+{
+ "inimigos": {
+  "rathtar": {
+   "nome": "Rathtar",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "unhindered_movement": {
+     "n": "Movimento Livre",
+     "t": "Arrastar uma criatura agarrada não reduz seu deslocamento."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Usa Devorar e depois faz quatro ataques com Braços Agitados. Ou então faz quatro ataques: dois com Tentáculos Agarradores e depois dois com Mordida."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "flailing_arms": {
+     "n": "Braços Agitados",
+     "t": ""
+    },
+    "consume": {
+     "n": "Devorar",
+     "t": "Move-se até seu deslocamento e pode entrar no espaço de criaturas Grandes ou menores; na primeira vez que entra no espaço de uma, pode atacá-la com Mordida. Se o ataque errar, a criatura é empurrada 1,5 m para trás ou para o lado, sofre 9 (2d8) de dano cinético e fica caída."
+    },
+    "grasping_tentacles": {
+     "n": "Tentáculos Agarradores",
+     "t": ""
+    }
+   }
+  },
+  "rathtar_dwarf": {
+   "nome": "Rathtar Anão",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "spider_climb": {
+     "n": "Escalada de Aranha",
+     "t": "Escala superfícies difíceis, inclusive de cabeça para baixo no teto, sem teste."
+    },
+    "grasping_arms": {
+     "n": "Braços Agarradores",
+     "t": "Tem até oito braços. Cada braço pode ser atacado (CA 20, 10 PV, imune a veneno e psíquico); destruí-lo não fere o rathtar, que faz crescer outro no turno seguinte. Uma criatura também pode quebrar um braço com uma ação e um teste de FOR CD 15."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz quatro ataques com Braços Agitados, usa Puxar e faz um ataque com Mordida."
+    },
+    "flailing_arms": {
+     "n": "Braços Agitados",
+     "t": ""
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "reel": {
+     "n": "Puxar",
+     "t": "Arrasta cada criatura que estiver agarrando até 4,5 m em linha reta na sua direção."
+    }
+   }
+  },
+  "reek_adolescent": {
+   "nome": "Reek Adolescente",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "charge": {
+     "n": "Investida",
+     "t": "Se avançar ao menos 6 m em linha reta até o alvo e acertar com Chifrada no mesmo turno, causa 9 (2d8) de dano cinético extra. Alvo Grande ou menor faz salvaguarda de FOR CD 15 ou fica caído."
+    },
+    "gore": {
+     "n": "Chifrada",
+     "t": ""
+    }
+   }
+  },
+  "reek_adult": {
+   "nome": "Reek Adulto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "charge": {
+     "n": "Investida",
+     "t": "Se avançar ao menos 6 m em linha reta até o alvo e acertar com Chifrada no mesmo turno, causa 18 (4d8) de dano cinético extra. Alvo Enorme ou menor faz salvaguarda de FOR CD 15 ou fica caído."
+    },
+    "gore": {
+     "n": "Chifrada",
+     "t": ""
+    }
+   }
+  },
+  "rishi_eel": {
+   "nome": "Enguia de Rishi",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "tunneler": {
+     "n": "Escavadora",
+     "t": "Escava rocha sólida à metade do deslocamento de escavação, deixando um túnel de 3 m de diâmetro."
+    },
+    "parry": {
+     "n": "Aparar",
+     "t": "Reação: soma 3 à CA contra um ataque corpo a corpo que a acertaria; precisa ver o atacante e empunhar uma arma corpo a corpo."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "move": {
+     "n": "Mover",
+     "t": "Ação lendária: move-se até seu deslocamento sem provocar ataques de oportunidade."
+    },
+    "attack": {
+     "n": "Atacar",
+     "t": "Ação lendária: faz um ataque com arma."
+    },
+    "sole_leader_costs_3_actions": {
+     "n": "Líder Único (custa 3 ações)",
+     "t": "Brado que alcança aliados a até 18 m que possam ouvi-la ou vê-la. Até o fim da rodada, ela e cada aliado no alcance somam 1d8 às jogadas de ataque e salvaguardas."
+    }
+   }
+  },
+  "rock_wart": {
+   "nome": "Verruga-de-Pedra",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "ronto": {
+   "nome": "Ronto",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "trampling_charge": {
+     "n": "Investida Esmagadora",
+     "t": "Se avançar ao menos 6 m em linha reta até uma criatura e acertá-la com Pancada no mesmo turno, ela faz salvaguarda de FOR CD 12 ou fica caída. Contra alvo caído, pode fazer um ataque de Pisotear como ação bônus."
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "stomp": {
+     "n": "Pisotear",
+     "t": ""
+    }
+   }
+  },
+  "sando_aqua_monster": {
+   "nome": "Monstro Aquático de Sando",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "amphibious": {
+     "n": "Anfíbio",
+     "t": "Respira ar e água."
+    },
+    "freedom_of_movement": {
+     "n": "Liberdade de Movimento",
+     "t": "Ignora terreno difícil e nada reduz seu deslocamento. Gasta 1,5 m de movimento para escapar de quem o agarra."
+    },
+    "legendary_resistance_3_day": {
+     "n": "Resistência Lendária (3/dia)",
+     "t": "Quando falha numa salvaguarda, pode escolher passar."
+    },
+    "gargantan_strength": {
+     "n": "Força Colossal",
+     "t": "Seus ataques com arma contam como aprimorados."
+    },
+    "siege_monster": {
+     "n": "Monstro de Cerco",
+     "t": "Causa dano dobrado a objetos e estruturas."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Usa Presença Aterradora e faz três ataques: um com Mordida e dois com Garra. Pode trocar a Mordida por Engolir."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    },
+    "frightful_presence": {
+     "n": "Presença Aterradora",
+     "t": "Criaturas à escolha a até 36 m que o percebam fazem salvaguarda de SAB CD 20 ou ficam amedrontadas por 1 minuto, repetindo no fim de cada turno. Quem passa ou se livra fica imune por 24 horas."
+    },
+    "water_torrent_recharge_5_6": {
+     "n": "Torrente de Água (recarga 5-6)",
+     "t": "Cone de 36 m: salvaguarda de DES CD 24; falha sofre 42 (12d6) de dano cinético mais 42 (12d6) de frio, sucesso sofre metade."
+    },
+    "swallow": {
+     "n": "Engolir",
+     "t": "Ataque de Mordida contra criatura Grande ou menor que esteja agarrando; se acertar, causa o dano e a engole (o agarrão acaba). Engolida, fica cega e contida, tem cobertura total e sofre 42 (12d6) de ácido no início de cada turno do monstro. Se sofrer 50 ou mais de dano num turno vindo de dentro, faz salvaguarda de CON CD 25 ou regurgita todos, caídos a até 3 m; se morrer, a criatura sai gastando 9 m de movimento, caída."
+    },
+    "detect": {
+     "n": "Detectar",
+     "t": "Ação lendária: faz um teste de SAB (Percepção)."
+    },
+    "tail_attack": {
+     "n": "Ataque de Cauda",
+     "t": "Ação lendária: ataque com Cauda (+17, alcance 4,5 m), 19 (2d8+10) de dano cinético."
+    },
+    "whirlpool_costs_2_actions": {
+     "n": "Redemoinho (custa 2 ações)",
+     "t": "Cria um redemoinho: quem entra nele ou é alcançado pela primeira vez no turno faz salvaguarda de DES CD 21, sofrendo 6d8 de dano cinético (metade no sucesso). Criatura Grande ou menor que falha faz salvaguarda de FOR CD 21 ou fica contida, puxada 1,5 m mais fundo no início de cada turno; pode usar uma ação e um teste de FOR ou DES CD 21 para se soltar."
+    }
+   }
+  },
+  "scrange": {
+   "nome": "Scrange",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "ambusher": {
+     "n": "Emboscador",
+     "t": "Na primeira rodada de combate, tem vantagem nos ataques contra criaturas que surpreendeu."
+    },
+    "bioluminescent": {
+     "n": "Bioluminescente",
+     "t": "Emite penumbra em raio de 3 m, ou luz plena em 3 m e penumbra por mais 3 m; troca com ação bônus."
+    },
+    "mud_camouflage": {
+     "n": "Camuflagem na Lama",
+     "t": "Vantagem em testes de DES (Furtividade) para se esconder em terreno lamacento."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Mordida e um com Cauda, contra alvos diferentes."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    }
+   }
+  },
+  "scurrier": {
+   "nome": "Scurrier",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "keen_smell": {
+     "n": "Faro Aguçado",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem do olfato."
+    },
+    "pack_tactics": {
+     "n": "Táticas de Matilha",
+     "t": "Vantagem no ataque contra uma criatura se um aliado não incapacitado estiver a até 1,5 m dela."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "ram": {
+     "n": "Marrada",
+     "t": ""
+    }
+   }
+  },
+  "shaak": {
+   "nome": "Shaak",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "ram": {
+     "n": "Marrada",
+     "t": ""
+    }
+   }
+  },
+  "shyrack": {
+   "nome": "Shyrack",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "keen_hearing": {
+     "n": "Audição Aguçada",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da audição."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "shyrack_swarm": {
+   "nome": "Enxame de Shyracks",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "keen_hearing": {
+     "n": "Audição Aguçada",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da audição."
+    },
+    "swarm": {
+     "n": "Enxame",
+     "t": "Pode ocupar o espaço de outra criatura (e vice-versa) e passar por qualquer abertura onde caiba um shyrack pequeno. Não recupera PV nem ganha PV temporários."
+    },
+    "bite_melee_over_half_hp": {
+     "n": "Mordida (corpo a corpo, acima da metade dos PV)",
+     "t": ""
+    },
+    "bite_melee_half_hp_or_lower": {
+     "n": "Mordida (corpo a corpo, metade dos PV ou menos)",
+     "t": ""
+    }
+   }
+  },
+  "sibian_hound": {
+   "nome": "Cão Sibiano",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "keen_hearing_and_smell": {
+     "n": "Audição e Faro Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da audição ou do olfato."
+    },
+    "pack_tactics": {
+     "n": "Táticas de Matilha",
+     "t": "Vantagem no ataque contra uma criatura se um aliado não incapacitado estiver a até 1,5 m dela."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "sketto": {
+   "nome": "Sketto",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "blood_drain": {
+     "n": "Drenar Sangue",
+     "t": ""
+    }
+   }
+  },
+  "snow_wampa": {
+   "nome": "Wampa das Neves",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "fear_of_fire": {
+     "n": "Medo de Fogo",
+     "t": "Ao sofrer dano de fogo, tem desvantagem em jogadas de ataque e testes até o fim do próximo turno."
+    },
+    "keen_smell": {
+     "n": "Faro Aguçado",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem do olfato."
+    },
+    "snow_camouflage": {
+     "n": "Camuflagem na Neve",
+     "t": "Vantagem em testes de DES (Furtividade) para se esconder em terreno nevado."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Garra e um com Mordida."
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "spotlight_sloth": {
+   "nome": "Preguiça-Holofote",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "bioluminescent": {
+     "n": "Bioluminescente",
+     "t": "Emite luz plena em raio de 1,5 m e penumbra por mais 3 m."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Punho."
+    },
+    "fist": {
+     "n": "Punho",
+     "t": ""
+    },
+    "fling_mud": {
+     "n": "Arremessar Lama",
+     "t": ""
+    }
+   }
+  },
+  "steelpecker": {
+   "nome": "Bica-Aço",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "iron_scent": {
+     "n": "Faro de Ferro",
+     "t": "Localiza com precisão, pelo cheiro, metal a até 9 m."
+    },
+    "keen_sight_and_smell": {
+     "n": "Visão e Faro Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão ou do olfato."
+    },
+    "beak": {
+     "n": "Bico",
+     "t": ""
+    }
+   }
+  },
+  "steep": {
+   "nome": "Steep",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "amphibious": {
+     "n": "Anfíbio",
+     "t": "Respira ar e água."
+    },
+    "reckless": {
+     "n": "Imprudente",
+     "t": "No início do turno, pode ganhar vantagem em todos os ataques corpo a corpo com arma do turno; em troca, ataques contra ele têm vantagem até o início do próximo turno."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "stintaril_swarm": {
+   "nome": "Enxame de Stintarils",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "swarm": {
+     "n": "Enxame",
+     "t": "Pode ocupar o espaço de outra criatura (e vice-versa) e passar por qualquer abertura onde caiba um stintaril Miúdo. Não recupera PV nem ganha PV temporários."
+    },
+    "keen_smell": {
+     "n": "Sentidos Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão e do olfato."
+    },
+    "bite_melee_over_half_hp": {
+     "n": "Mordida (corpo a corpo, acima da metade dos PV)",
+     "t": ""
+    },
+    "bite_melee_half_hp_or_lower": {
+     "n": "Mordida (corpo a corpo, metade dos PV ou menos)",
+     "t": ""
+    }
+   }
+  },
+  "swamp_slug": {
+   "nome": "Lesma do Pântano",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "vile_stench": {
+     "n": "Fedor Repugnante",
+     "t": "Criatura que começa o turno a até 3 m faz salvaguarda de CON CD 15 ou sofre 9 (2d8) de dano de veneno."
+    },
+    "hold_breath": {
+     "n": "Prender a Respiração",
+     "t": "Fica até 1 hora sem respirar."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Mordida e um com Pancada."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "slam": {
+     "n": "Pancada",
+     "t": ""
+    },
+    "swallow": {
+     "n": "Engolir",
+     "t": "Ataque de Mordida contra criatura Média ou menor que esteja agarrando; se acertar, a engole (o agarrão acaba). Engolida, fica cega e contida, tem cobertura total e sofre 7 (2d6) cinético mais 7 (2d6) de ácido no início de cada turno da lesma. Só engole um por vez; se morrer, a criatura sai gastando 1,5 m de movimento, caída."
+    }
+   }
+  },
+  "swamp_wampa": {
+   "nome": "Wampa do Pântano",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "putrid_smell": {
+     "n": "Cheiro Pútrido",
+     "t": "Desvantagem em testes de DES (Furtividade). No início de cada turno do wampa, criaturas a até 1,5 m fazem salvaguarda de CON CD 14 ou sofrem 10 (4d4) de dano de veneno."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Garra e um com Mordida."
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "tauntaun": {
+   "nome": "Tauntaun",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "tusk_cat": {
+   "nome": "Gato-de-Presas",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "keen_sight_and_smell": {
+     "n": "Visão e Faro Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão e do olfato."
+    },
+    "trampling_charge": {
+     "n": "Investida Esmagadora",
+     "t": "Se avançar ao menos 6 m em linha reta até uma criatura e acertá-la com Presas no mesmo turno, ela faz salvaguarda de FOR CD 15 ou fica caída. Contra alvo caído, pode fazer um ataque de Cascos como ação bônus."
+    },
+    "hooves": {
+     "n": "Cascos",
+     "t": ""
+    },
+    "tusks": {
+     "n": "Presas",
+     "t": ""
+    }
+   }
+  },
+  "twirrl": {
+   "nome": "Twirrl",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "dive_attack": {
+     "n": "Ataque em Mergulho",
+     "t": "Se estiver voando e mergulhar ao menos 9 m em linha reta até o alvo e acertá-lo com Garras, causa 2 (1d4) de dano extra."
+    },
+    "keen_sight": {
+     "n": "Visão Aguçada",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "talons": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "varactyl_adolescent": {
+   "nome": "Varactyl Adolescente",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "trampling_charge": {
+     "n": "Investida Esmagadora",
+     "t": "Se avançar ao menos 6 m em linha reta até uma criatura e acertá-la com Mordida no mesmo turno, ela faz salvaguarda de FOR CD 14 ou fica caída. Contra alvo caído, pode fazer outro ataque de Mordida como ação bônus."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "varactyl_adult": {
+   "nome": "Varactyl Adulto",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "trampling_charge": {
+     "n": "Investida Esmagadora",
+     "t": "Se avançar ao menos 6 m em linha reta até uma criatura e acertá-la com Mordida no mesmo turno, ela faz salvaguarda de FOR CD 14 ou fica caída. Contra alvo caído, pode fazer outro ataque de Mordida como ação bônus."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "veermok": {
+   "nome": "Veermok",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques: um com Mordida e dois com Garra."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "claw": {
+     "n": "Garra",
+     "t": ""
+    },
+    "rock": {
+     "n": "Pedra",
+     "t": ""
+    }
+   }
+  },
+  "vornskr": {
+   "nome": "Vornskr",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "force_tracking": {
+     "n": "Rastrear a Força",
+     "t": "Sente criaturas e objetos ligados à Força a até 1,6 km; sabe a direção geral, não o local exato."
+    },
+    "keen_smell": {
+     "n": "Faro Aguçado",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem do olfato."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    }
+   }
+  },
+  "voxyn": {
+   "nome": "Voxyn",
+   "caN": "armadura natural",
+   "idi": "yuuzhan vong",
+   "itens": {
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz três ataques: dois com Mordida e um com Cauda."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "tail": {
+     "n": "Cauda",
+     "t": ""
+    },
+    "sonic_blast_recharge_5_6": {
+     "n": "Rajada Sônica (recarga 5-6)",
+     "t": "Criaturas a até 9 m fazem salvaguarda de CON CD 16. Na falha, sofrem 32 (5d10+5) de dano sônico e ficam atordoadas e surdas por 1 minuto, repetindo a salvaguarda no fim de cada turno; no sucesso, sofrem metade."
+    }
+   }
+  },
+  "vulptex": {
+   "nome": "Vulptex",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "keen_sight_and_smell": {
+     "n": "Visão e Faro Aguçados",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão ou do olfato."
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "whisper_bird": {
+   "nome": "Pássaro-Sussurro",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "flyby": {
+     "n": "Voo Rasante",
+     "t": "Não provoca ataques de oportunidade ao sair voando do alcance de um inimigo."
+    },
+    "keen_sight": {
+     "n": "Visão Aguçada",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "talons": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "woodoo": {
+   "nome": "Woodoo",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "charge": {
+     "n": "Investida",
+     "t": "Se avançar ao menos 6 m em linha reta até o alvo e acertá-lo com Bico no mesmo turno, causa 11 (2d10) de dano cinético extra; se for criatura, faz salvaguarda de FOR CD 13 ou fica caída."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Bico e um com Garras."
+    },
+    "beak": {
+     "n": "Bico",
+     "t": ""
+    },
+    "talons": {
+     "n": "Garras",
+     "t": ""
+    },
+    "shriek_recharge_6": {
+     "n": "Guincho (recarga 6)",
+     "t": "Cone de 18 m: quem ouvir faz salvaguarda de CON CD 13. Na falha, sofre 17 (5d6) de dano sônico e fica surdo por 1 minuto, repetindo no fim de cada turno; no sucesso, metade do dano e não fica surdo."
+    }
+   }
+  },
+  "worrt": {
+   "nome": "Worrt",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "stone_camouflage": {
+     "n": "Camuflagem nas Pedras",
+     "t": "Vantagem em testes de DES (Furtividade) para se esconder em terreno rochoso."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "tongue": {
+     "n": "Língua",
+     "t": "Alvo Pequeno ou menor que veja a até 4,5 m faz salvaguarda de FOR CD 12. Na falha, é puxado para um espaço livre a até 1,5 m e o worrt pode atacá-lo com Mordida como ação bônus."
+    }
+   }
+  },
+  "wraid": {
+   "nome": "Wraid",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "charge": {
+     "n": "Investida",
+     "t": "Se avançar ao menos 6 m em linha reta até o alvo e acertá-lo com Marrada no mesmo turno, causa 4 (2d8) de dano cinético extra; se for criatura, faz salvaguarda de FOR CD 10 ou fica caída."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques: um com Marrada e um com Garras."
+    },
+    "ram": {
+     "n": "Marrada",
+     "t": ""
+    },
+    "claws": {
+     "n": "Garras",
+     "t": ""
+    }
+   }
+  },
+  "wyyyschokk": {
+   "nome": "Wyyyschokk",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "pack_tactics": {
+     "n": "Táticas de Matilha",
+     "t": "Vantagem no ataque contra uma criatura se um aliado não incapacitado estiver a até 1,5 m dela."
+    },
+    "spider_climb": {
+     "n": "Escalada de Aranha",
+     "t": "Escala superfícies difíceis, inclusive de cabeça para baixo no teto, sem teste."
+    },
+    "web_walker": {
+     "n": "Andarilho da Teia",
+     "t": "Ignora restrições de movimento causadas por teias."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    },
+    "web_recharge_5_6": {
+     "n": "Teia (recarga 5-6)",
+     "t": ""
+    }
+   }
+  },
+  "ysalamir": {
+   "nome": "Ysalamir",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "force_nulify": {
+     "n": "Anular a Força",
+     "t": "Cria uma bolha de 3 m de raio que neutraliza a Força. O raio dobra para cada ysalamir dentro dela."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  },
+  "ysalamiri_swarm": {
+   "nome": "Enxame de Ysalamiri",
+   "caN": "",
+   "idi": "",
+   "itens": {
+    "swarm": {
+     "n": "Enxame",
+     "t": "Pode ocupar o espaço de outra criatura (e vice-versa) e passar por qualquer abertura onde caiba um ysalamir Pequeno. Não recupera PV nem ganha PV temporários."
+    },
+    "force_nullify": {
+     "n": "Anular a Força",
+     "t": "Cria uma bolha de 324 m de raio que neutraliza a Força; com metade dos PV ou menos, o raio cai para 24 m."
+    },
+    "bite_over_half_hp": {
+     "n": "Mordida (acima da metade dos PV)",
+     "t": ""
+    },
+    "bite_half_hp_or_lower": {
+     "n": "Mordida (metade dos PV ou menos)",
+     "t": ""
+    }
+   }
+  },
+  "zalaaca": {
+   "nome": "Zalaaca",
+   "caN": "armadura natural",
+   "idi": "",
+   "itens": {
+    "aggressive": {
+     "n": "Agressivo",
+     "t": "Ação bônus: move-se até seu deslocamento em direção a uma criatura hostil que veja."
+    },
+    "keen_sight": {
+     "n": "Visão Aguçada",
+     "t": "Vantagem em testes de SAB (Percepção) que dependem da visão."
+    },
+    "multiattack": {
+     "n": "Ataques Múltiplos",
+     "t": "Faz dois ataques com Mordida."
+    },
+    "bite": {
+     "n": "Mordida",
+     "t": ""
+    }
+   }
+  }
+ }
+}
