@@ -125,6 +125,32 @@ for arq in sorted(glob.glob(os.path.join(SRC,'backgrounds','*.json'))):
     textos['antecedentes'][k]={'nome':d['name'],'pericias':skt,'ferramentas':g('toolProficiencies'),'idiomas':g('languages'),'equip':g('equipment'),
         'caract':g('featureName'),'caract_txt':g('featureText'),'bio':limpa(s.get('description'))[:800]}
 
+# ---------- talentos ----------
+base['talentos']={};textos['talentos']={}
+for arq in sorted(glob.glob(os.path.join(SRC,'feats','**','*.json'),recursive=True)):
+    d=le(arq);s_=d['system']
+    if fonte(s_) not in LIVROS:continue
+    k=chave(d['name']);t=limpa(s_.get('description'))
+    # meio talento: "Increase your Dexterity or Wisdom score by 1" / "one ability score of your choice"
+    atr=[]
+    m=re.search(r'[Ii]ncrease your ((?:(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)(?:, | or |, or ))*(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)) score by 1',t)
+    if m:atr=[AT_EN[w.lower()] for w in re.findall(r'Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma',m.group(1))]
+    elif re.search(r'[Ii]ncrease (?:one|an) ability score of your choice by 1',t):atr=['for','des','con','int','sab','car']
+    base['talentos'][k]={'nome':d['name'],'a':atr,'req':s_.get('requirements') or ''}
+    textos['talentos'][k]={'nome':d['name'],'req':s_.get('requirements') or '','texto':t}
+# talentos que cada antecedente oferece (só os do livro básico)
+for k,b in base['antecedentes'].items():
+    b['talentos']=[chave(n) for n in b['talentos'] if chave(n) in base['talentos']]
+
+# ---------- visão no escuro e resistências das espécies (para o cálculo da ficha) ----------
+DANO={'kinetic':'cinético','energy':'energia','ion':'íon','sonic':'sônico','poison':'veneno','fire':'fogo','cold':'frio','acid':'ácido',
+      'lightning':'elétrico','necrotic':'necrótico','psychic':'psíquico'}
+for k,e in base['especies'].items():
+    txt=textos['especies'][k]['hab']
+    dv=next((round(int(m.group(1))*0.3) for n,t in txt.items() if 'Darkvision' in n for m in [re.search(r'(\d+) feet',t)] if m),0)
+    res=sorted({DANO[w.lower()] for t in txt.values() for m in re.finditer(r'resistan(?:ce|t) to ([a-z ,and]+?) damage',t) for w in re.findall(r'[a-z]+',m.group(1)) if w.lower() in DANO})
+    e['dv']=dv;e['res']=res
+
 json.dump(base,open(os.path.join(AQUI,'dados','base.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 json.dump(textos,open(os.path.join(EN,'textos_en.json'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
 n=lambda c:len(base[c])

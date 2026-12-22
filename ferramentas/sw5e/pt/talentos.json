@@ -1,0 +1,329 @@
+{
+ "talentos": {
+  "ace_pilot": {
+   "nome": "Piloto Ás",
+   "req": "",
+   "r": "+1 em INT. Ganha proficiência em Pilotagem (ou especialização, se já tiver). Testes de Investigação ou Percepção ligados a veículos e naves contam como se tivesse especialização."
+  },
+  "acrobat": {
+   "nome": "Acrobata",
+   "req": "",
+   "r": "+1 em DES. Ganha proficiência em Acrobacia (ou especialização, se já tiver). Como ação bônus, faz um teste de DES (Acrobacia) CD 15; se passar, terreno difícil não custa movimento extra até o fim do turno."
+  },
+  "actor": {
+   "nome": "Ator",
+   "req": "",
+   "r": "+1 em CAR. Vantagem em Enganação e Atuação para se passar por outra pessoa. Imita a fala de alguém ou o som de uma criatura que tenha ouvido por pelo menos 1 minuto; quem ouve percebe a farsa com Intuição contra sua Enganação."
+  },
+  "alert": {
+   "nome": "Alerta",
+   "req": "",
+   "r": "Ganha proficiência em iniciativa e não pode ser surpreendido enquanto estiver consciente. Criaturas que você não vê não ganham vantagem nos ataques contra você por isso."
+  },
+  "animal_handler": {
+   "nome": "Treinador de Animais",
+   "req": "",
+   "r": "+1 em SAB. Ganha proficiência em Adestrar Animais (ou especialização, se já tiver). Como ação bônus, comanda uma fera amiga a até 18 m que o ouça e não siga outra pessoa: define a ação e o movimento dela no próximo turno, ou dá uma ordem geral que dura 1 minuto (como vigiar uma área)."
+  },
+  "armor_expert": {
+   "nome": "Especialista em Armaduras",
+   "req": "",
+   "r": "+1 em FOR, DES ou CON. Ganha proficiência em armadura leve (se já tiver, +1,5 m de deslocamento com ela); se já tinha leve, ganha média (se já tiver, soma até +3 de DES na CA com DES 16+ e ignora a propriedade volumosa); se já tinha média, ganha pesada (se já tiver, críticos contra você viram acertos normais). Pode ser escolhido várias vezes."
+  },
+  "athlete": {
+   "nome": "Atleta",
+   "req": "",
+   "r": "+1 em FOR ou DES. Levantar-se de caído custa só 1,5 m de movimento e escalar não custa movimento extra. Saltos com corrida exigem só 1,5 m de corrida, em vez de 3 m."
+  },
+  "battle_scarred": {
+   "nome": "Marcado pela Guerra",
+   "req": "",
+   "r": "+1 em CON. Ao tirar 19 ou 20 numa salvaguarda contra a morte, recupera 1 PV. Uma vez por descanso longo, ao cair a 0 PV sem morrer na hora, pode ficar com 1 PV."
+  },
+  "bountiful_luck": {
+   "nome": "Sorte Generosa",
+   "req": "4º nível, talento Sortudo",
+   "r": "Quando um aliado visível a até 9 m tira 1 no d20 de um ataque, teste de atributo ou salvaguarda, pode gastar a reação e 1 ponto de sorte para ele rolar de novo e usar o novo resultado. Depois disso, não pode usar pontos de sorte até o fim do seu próximo turno."
+  },
+  "brawny": {
+   "nome": "Musculoso",
+   "req": "",
+   "r": "+1 em FOR. Ganha proficiência em Atletismo (ou especialização, se já tiver). Capacidade de carga e o peso que empurra, arrasta ou levanta dobram (ou triplicam, se já dobrassem)."
+  },
+  "charmer": {
+   "nome": "Encantador",
+   "req": "",
+   "r": "+1 em CAR. Ganha proficiência em Persuasão (ou especialização, se já tiver). Após 1 minuto conversando com alguém que o entenda, faz Persuasão contra a Intuição dele (falha automática se estiverem em combate com ele); se vencer, ele fica enfeitiçado enquanto estiver a até 18 m e por 1 minuto depois."
+  },
+  "climber": {
+   "nome": "Escalador",
+   "req": "",
+   "r": "+1 em FOR. Ganha deslocamento de escalada igual ao normal e vantagem em testes e salvaguardas para não cair enquanto escala. Gastando 5 minutos orientando, até seis criaturas amigas a até 9 m (incluindo você) somam 1d6 aos testes e salvaguardas dessa escalada."
+  },
+  "commando": {
+   "nome": "Comando",
+   "req": "",
+   "r": "+1 em DES. Ganha deslocamento rastejando igual ao normal e, caído, não sofre desvantagem em ataques à distância contra alvos a até 9 m. Ao se esconder caído e ficar parado no turno, conta como levemente obscurecido enquanto não se mover nem se levantar e não for detectado."
+  },
+  "competitor": {
+   "nome": "Competidor",
+   "req": "",
+   "r": "+1 em um atributo à escolha. Escolha um jogo: ganha proficiência nele (ou especialização, se já tiver). Após jogar por 1 minuto, não sofre desvantagem em testes de INT para jogar, de Enganação para blefar nem de Intuição para ler o adversário. Pode ser escolhido várias vezes, com jogos diferentes."
+  },
+  "crafter": {
+   "nome": "Artesão",
+   "req": "",
+   "r": "+1 em um atributo à escolha. Escolha uma ferramenta de artesão: ganha proficiência nela (ou especialização, se já tiver). Ao fabricar com ela, produz 50 créditos a mais de valor por dia (100 com especialização), e usá-la como ofício no tempo livre sustenta um estilo de vida um nível acima. Pode ser escolhido várias vezes, com ferramentas diferentes."
+  },
+  "dungeon_delver": {
+   "nome": "Explorador de Masmorras",
+   "req": "",
+   "r": "+1 em INT ou SAB. Vantagem em Percepção e Investigação para achar portas secretas e em salvaguardas contra armadilhas, além de resistência ao dano delas. Viajar em ritmo rápido não reduz sua Percepção passiva."
+  },
+  "durable": {
+   "nome": "Resistente",
+   "req": "",
+   "r": "+1 em CON. Ao rolar dados de vida para curar, recupera no mínimo o dobro do modificador de CON (mínimo 2). Os PV máximos sobem o dobro do seu nível ao pegar o talento e mais 2 a cada nível depois."
+  },
+  "empathic": {
+   "nome": "Empático",
+   "req": "",
+   "r": "+1 em SAB. Ganha proficiência em Intuição (ou especialização, se já tiver). Com uma ação, faz Intuição contra a Enganação de um humanoide visível a até 9 m; se vencer, tem vantagem em ataques e testes contra ele até o fim do seu próximo turno."
+  },
+  "entertainer": {
+   "nome": "Artista",
+   "req": "",
+   "r": "+1 em um atributo à escolha. Escolha um instrumento musical: ganha proficiência nele (ou especialização, se já tiver). Enquanto toca e até 1 minuto depois, tem vantagem em Intuição para ler as emoções de quem assistiu. Pode ser escolhido várias vezes, com instrumentos diferentes."
+  },
+  "fanatic": {
+   "nome": "Fanático",
+   "req": "4º nível",
+   "r": "Ao fazer um acerto crítico ou levar uma criatura a 0 PV, pode fazer um ataque com arma como ação bônus. Quando uma criatura visível a até 9 m cai a 0 PV, ganha 1d4 + mod. de CON em PV temporários."
+  },
+  "feigned_confidence": {
+   "nome": "Confiança Fingida",
+   "req": "",
+   "r": "+1 em CAR. Antes de um teste com perícia ou ferramenta sem proficiência, pode fazer Enganação CD 15; se passar, soma o bônus de proficiência ao teste. Usos iguais ao bônus de proficiência, recuperados em descanso curto ou longo."
+  },
+  "fighting_master": {
+   "nome": "Mestre de Combate",
+   "req": "4º nível",
+   "r": "Aprende uma maestria de combate à escolha. Pode ser escolhido várias vezes."
+  },
+  "fighting_stylist": {
+   "nome": "Estilista de Combate",
+   "req": "4º nível",
+   "r": "+1 em FOR, DES ou CON. Aprende um estilo de luta à escolha. Pode ser escolhido várias vezes."
+  },
+  "force_guidance": {
+   "nome": "Orientação da Força",
+   "req": "Conjurar poderes da Força",
+   "r": "+1 em SAB ou CAR. Escolha uma perícia ou ferramenta em que é proficiente: nos testes com ela, pode somar metade do mod. de SAB ou CAR (mínimo 1) se ele ainda não entra no teste. Usos iguais ao bônus de proficiência por descanso longo. Pode ser escolhido várias vezes, com perícias ou ferramentas diferentes."
+  },
+  "force_of_personality": {
+   "nome": "Força de Personalidade",
+   "req": "",
+   "r": "+1 em CAR. Usa CAR em vez de SAB nos testes de Intuição. Pode trocar uma salvaguarda de SAB por uma de CAR, um número de vezes igual ao bônus de proficiência por descanso longo."
+  },
+  "force_sensitive": {
+   "nome": "Sensível à Força",
+   "req": "Humanoide",
+   "r": "Conhece dois poderes da Força à vontade. No 3º nível aprende um poder de 1º nível e no 5º um de 2º nível, cada um usável uma vez por descanso longo. Conjura com SAB ou CAR (conforme o alinhamento do poder) e perde o traço Insensível à Força, se tiver."
+  },
+  "forceful_vigor": {
+   "nome": "Vigor Vigoroso",
+   "req": "",
+   "r": "+1 em FOR. Usa FOR em vez de CON nos testes de CON. Pode trocar uma salvaguarda de CON por uma de FOR, um número de vezes igual ao bônus de proficiência por descanso longo."
+  },
+  "formfighting_dabbler": {
+   "nome": "Iniciado nas Formas",
+   "req": "Conjurar poderes da Força",
+   "r": "+1 em um atributo à escolha. Aprende uma forma de sabre de luz; se já conhece ao menos uma, aprende três; se já conhece três, aprende sete; se já conhece dez, aprende todas as restantes."
+  },
+  "galvanizing_presence": {
+   "nome": "Presença Inspiradora",
+   "req": "",
+   "r": "+1 em CAR. Uma vez por descanso curto ou longo, como ação bônus, solta um grito de guerra que encerra amedrontado e enfeitiçado em você e num número de aliados que o ouçam igual ao mod. de CAR (mínimo 1)."
+  },
+  "haggler": {
+   "nome": "Pechincheiro",
+   "req": "",
+   "r": "+1 em CAR. Vantagem em Persuasão e Enganação ao negociar ou trocar. Sempre sabe o valor atual de itens comuns ou aprimorados comuns, e ao identificar um item tem uma ideia do quanto vale."
+  },
+  "healer": {
+   "nome": "Curandeiro",
+   "req": "",
+   "r": "+1 em INT ou SAB. Estabilizar alguém com kit de trauma também lhe devolve 1 PV. Com uma ação e um uso do kit de trauma, cura 1d6 + 4 mais o total de dados de vida da criatura; ela só pode ser curada assim de novo após um descanso curto ou longo."
+  },
+  "inspiring_leader": {
+   "nome": "Líder Inspirador",
+   "req": "CAR 13",
+   "r": "Com 10 minutos de discurso, até seis criaturas amigas a até 9 m que o vejam ou ouçam e o entendam (incluindo você) ganham PV temporários iguais ao seu nível + mod. de CAR. Cada criatura só recebe isso de novo após um descanso curto ou longo."
+  },
+  "investigator": {
+   "nome": "Investigador",
+   "req": "",
+   "r": "+1 em INT. Ganha proficiência em Investigação (ou especialização, se já tiver). Pode usar a ação Procurar como ação bônus."
+  },
+  "keen_mind": {
+   "nome": "Mente Afiada",
+   "req": "",
+   "r": "+1 em INT. Sempre sabe onde fica o norte e quantas horas faltam para o próximo nascer ou pôr do sol. Lembra com exatidão de tudo o que viu ou ouviu no último mês."
+  },
+  "linguist": {
+   "nome": "Linguista",
+   "req": "",
+   "r": "+1 em INT. Aprende três idiomas à escolha. Cria cifras que só se decifram se você ensinar, com um poder ou com um teste de INT de CD igual ao seu valor de INT + bônus de proficiência."
+  },
+  "loremaster": {
+   "nome": "Mestre do Saber",
+   "req": "",
+   "r": "+1 em INT. Ganha proficiência em Saber (ou especialização, se já tiver). Ao usar Ajudar num teste de atributo, pode fazer Saber CD 15; se passar, a criatura que o entende soma seu bônus de proficiência ao teste."
+  },
+  "lucky": {
+   "nome": "Sortudo",
+   "req": "4º nível",
+   "r": "Tem 3 pontos de sorte por descanso longo. Gasta um para rolar mais um d20 em ataque, teste ou salvaguarda (depois de rolar, antes do resultado) e escolhe qual dado vale; ou quando atacam você, para rolar um d20 e escolher qual vale. Se mais de uma criatura gastar sorte na mesma rolagem, os pontos se anulam."
+  },
+  "mariner": {
+   "nome": "Marinheiro",
+   "req": "",
+   "r": "+1 em CON. Ganha deslocamento de natação igual ao normal e vantagem em testes e salvaguardas ligados a nadar. Prende a respiração por 1 + o dobro do mod. de CON em minutos."
+  },
+  "medic": {
+   "nome": "Médico",
+   "req": "",
+   "r": "+1 em SAB. Ganha proficiência em Medicina (ou especialização, se já tiver). Num descanso curto, trata até seis feras ou humanoides voluntários com Medicina CD 15 cada; quem passar e gastar um dado de vida nesse descanso pode receber o máximo do dado em vez de rolar (uma vez por descanso)."
+  },
+  "mobile": {
+   "nome": "Ágil",
+   "req": "4º nível",
+   "r": "Deslocamento +3 m. Ao usar Disparada, terreno difícil não custa movimento extra no turno. Depois de atacar uma criatura corpo a corpo, acertando ou não, não provoca ataques de oportunidade dela pelo resto do turno."
+  },
+  "naturalist": {
+   "nome": "Naturalista",
+   "req": "",
+   "r": "+1 em INT. Ganha proficiência em Natureza (ou especialização, se já tiver). Aprende o poder de tecnologia varredura de toxinas e pode conjurá-lo uma vez por descanso longo sem pulseira tecnológica e sem gastar pontos de tecnologia."
+  },
+  "observant": {
+   "nome": "Observador",
+   "req": "",
+   "r": "+1 em INT ou SAB. Lê lábios de quem fala um idioma que você entende, se vir a boca da criatura. Ganha +5 na Percepção e na Investigação passivas (como se tivesse vantagem)."
+  },
+  "perceptive": {
+   "nome": "Perceptivo",
+   "req": "",
+   "r": "+1 em SAB. Ganha proficiência em Percepção (ou especialização, se já tiver). Área levemente obscurecida não lhe dá desvantagem em Percepção se puder ver e ouvir."
+  },
+  "performer": {
+   "nome": "Performático",
+   "req": "",
+   "r": "+1 em CAR. Ganha proficiência em Atuação (ou especialização, se já tiver). Enquanto se apresenta, pode distrair um humanoide visível que o veja e ouça: Atuação contra a Intuição dele; se vencer, ele tem desvantagem em Percepção e Investigação até você parar."
+  },
+  "power_adept": {
+   "nome": "Adepto de Poderes",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Escolha um tipo de dano entre ácido, frio, fogo, força, elétrico ou necrótico: seus poderes ignoram resistência a ele e tratam 1 nos dados de dano desse tipo como 2. Pode ser escolhido várias vezes, com tipos diferentes."
+  },
+  "power_channeling": {
+   "nome": "Canalização de Poderes",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Escolha Força ou tecnologia e um número de poderes conhecidos de 1º nível ou mais igual à metade do bônus de proficiência. Ao conjurar um deles, pode gastar 1 minuto extra por nível do poder, mantendo concentração, para pagar metade dos pontos (se a concentração quebrar, o poder se perde). Ao subir de nível numa classe desse tipo de conjuração, pode trocar um dos poderes escolhidos."
+  },
+  "practiced": {
+   "nome": "Experiente",
+   "req": "",
+   "r": "+1 em um atributo à escolha. Ganha proficiência em duas perícias ou ferramentas à escolha, em qualquer combinação."
+  },
+  "promising_commander": {
+   "nome": "Comandante Promissor",
+   "req": "",
+   "r": "+1 em CAR. Uma vez por descanso curto ou longo, com uma ação, ganha visão tática por 1 minuto: uma vez por turno, quando um aliado visível a até 9 m que o ouça e entenda faz ataque ou salvaguarda, ele soma 1d4 à rolagem (só um dado desses por vez)."
+  },
+  "quick_fingered": {
+   "nome": "Dedos Ligeiros",
+   "req": "",
+   "r": "+1 em DES. Ganha proficiência em Prestidigitação (ou especialização, se já tiver). Como ação bônus, faz Prestidigitação para plantar ou esconder algo em alguém, roubar uma bolsa ou tirar algo de um bolso."
+  },
+  "quick_witted": {
+   "nome": "Raciocínio Rápido",
+   "req": "",
+   "r": "+1 em INT. Usa INT em vez de DES na iniciativa. Pode trocar uma salvaguarda de DES por uma de INT, um número de vezes igual ao bônus de proficiência por descanso longo."
+  },
+  "resilient": {
+   "nome": "Resiliente",
+   "req": "4º nível",
+   "r": "+1 no atributo escolhido. Ganha proficiência nas salvaguardas desse atributo."
+  },
+  "shard_modification": {
+   "nome": "Modificação de Fragmento",
+   "req": "Droide",
+   "r": "+1 em um atributo à escolha. Droide adaptado para abrigar um fragmento (cristal vivo de Orax): perde o traço Insensível à Força e pode conjurar o poder sentir a Força uma vez por dia, com SAB ou CAR (à escolha)."
+  },
+  "silver_tongued": {
+   "nome": "Língua de Prata",
+   "req": "",
+   "r": "+1 em CAR. Ganha proficiência em Enganação (ou especialização, se já tiver). Ao usar Atacar, troca um ataque por Enganação contra a Intuição de um humanoide visível a até 9 m que o veja e ouça; se vencer, seu movimento não provoca ataques de oportunidade dele e você tem vantagem nos ataques contra ele até o fim do seu próximo turno (ou até usar isso em outro alvo). Se perder, não pode tentar de novo nele por 1 hora."
+  },
+  "snappy_interjection": {
+   "nome": "Aparte Certeiro",
+   "req": "",
+   "r": "+1 em CAR. Uma vez por descanso curto ou longo, quando um aliado faz ataque, teste de atributo ou salvaguarda, pode gastar a reação para dar vantagem na rolagem."
+  },
+  "specialist": {
+   "nome": "Especialista",
+   "req": "",
+   "r": "+1 em um atributo à escolha. Escolha um kit de especialista: ganha proficiência nele (ou especialização, se já tiver). Pode testar com ele mesmo sem o kit, com desvantagem; e, sem desvantagem, gastando 1 minuto, trata 9 ou menos no d20 como 10. Pode ser escolhido várias vezes, com kits diferentes."
+  },
+  "stealthy": {
+   "nome": "Furtivo",
+   "req": "",
+   "r": "+1 em DES. Ganha proficiência em Furtividade (ou especialização, se já tiver). Escondido, pode andar até 3 m em área aberta sem se revelar, se terminar num lugar onde não fica bem visível."
+  },
+  "supreme_accuracy": {
+   "nome": "Precisão Suprema",
+   "req": "4º nível; DES, INT, SAB ou CAR 13",
+   "r": "+1 em DES, INT, SAB ou CAR. Com vantagem num ataque que usa um desses atributos, pode rolar de novo um dos dados uma vez."
+  },
+  "supreme_aptitude": {
+   "nome": "Aptidão Suprema",
+   "req": "4º nível; FOR, DES, CON ou INT 13",
+   "r": "+1 em FOR, DES, CON ou INT. Com vantagem num teste de atributo que usa um desses atributos, pode rolar de novo um dos dados uma vez."
+  },
+  "supreme_durability": {
+   "nome": "Durabilidade Suprema",
+   "req": "4º nível; FOR, CON, SAB ou CAR 13",
+   "r": "+1 em FOR, CON, SAB ou CAR. Com vantagem numa salvaguarda que usa um desses atributos, pode rolar de novo um dos dados uma vez."
+  },
+  "survivalist": {
+   "nome": "Sobrevivente",
+   "req": "",
+   "r": "+1 em SAB. Ganha proficiência em Sobrevivência (ou especialização, se já tiver). Aprende o poder de tecnologia alarme e pode conjurá-lo uma vez por descanso longo sem pulseira tecnológica e sem gastar pontos de tecnologia."
+  },
+  "tech_dabbler": {
+   "nome": "Curioso em Tecnologia",
+   "req": "",
+   "r": "Conhece dois poderes de tecnologia à vontade. No 3º nível aprende um poder de 1º nível e no 5º um de 2º nível, cada um usável uma vez por descanso longo. Conjura com INT, precisa de pulseira tecnológica e perde o traço Inapto à Tecnologia, se tiver."
+  },
+  "techie": {
+   "nome": "Técnico",
+   "req": "",
+   "r": "+1 em INT. Ganha proficiência em Tecnologia (ou especialização, se já tiver). Aprende o poder de tecnologia consertar droide e pode conjurá-lo uma vez por descanso longo sem pulseira tecnológica e sem gastar pontos de tecnologia."
+  },
+  "threatening": {
+   "nome": "Ameaçador",
+   "req": "",
+   "r": "+1 em CAR. Ganha proficiência em Intimidação (ou especialização, se já tiver). Ao usar Atacar, troca um ataque por Intimidação contra a Intuição de um humanoide visível a até 9 m que o veja e ouça; se vencer, ele fica amedrontado até o fim do seu próximo turno; se perder, não pode tentar de novo nele por 1 hora."
+  },
+  "tough": {
+   "nome": "Robusto",
+   "req": "4º nível, talento Resistente",
+   "r": "+1 em CON. Ao usar Esquivar em combate, pode gastar um dado de vida e recuperar o resultado + mod. de CON em PV (mínimo 1)."
+  },
+  "weapon_expert": {
+   "nome": "Especialista em Armas",
+   "req": "",
+   "r": "+1 em FOR, DES ou CON. Ganha proficiência em todos os blasters, armas de luz e vibroarmas; para cada grupo em que já era proficiente, uma vez por turno pode rolar o dano de uma arma desse grupo com vantagem. Pode ser escolhido duas vezes."
+  }
+ }
+}
