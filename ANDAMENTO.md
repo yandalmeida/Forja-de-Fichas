@@ -10,5 +10,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | conta 2 · claude/cpr-leva3 · 22/12/2026 03:05 (só 90-cyberpunk, src/mod/net, ferramentas/cpr, src/estilo/36-cpr-ficha.css) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 1 · claude/modernizar · 22/12/2026 02:55 (formatação de src/app fora do Cyberpunk: não editar 10-nucleo..80-importar e 95-sw5e até eu publicar) |
+| organizacao | livre |
 | sw5e | livre |
