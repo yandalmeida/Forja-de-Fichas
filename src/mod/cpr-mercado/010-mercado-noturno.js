@@ -167,6 +167,66 @@ document.addEventListener('change', e => {
     if (l) l.loc = t.value;
   }
 });
+/* põe na ficha o que veio da cesta (ou de um saque do mestre): cada linha {id:'tipo:chave', n, q, loc}. Armas, armaduras, cyberware,
+   granadas, programas, veículos e o cyberdeck viram dados de verdade; o resto vira linha do equipamento. Devolve os avisos (trocas, Humanidade) */
+function entregar(f, cesta) {
+  const x = f.cp,
+    C = window.CPR;
+  const linhas = [],
+    nota = [];
+  for (const l of cesta) {
+    const i = l.id.indexOf(':'),
+      t = l.id.slice(0, i),
+      k = l.id.slice(i + 1);
+    for (let n = 0; n < l.q; n++) {
+      if (t === 'a') {
+        const a = C.ARMAS.find(y => y[0] === k);
+        if (a)
+          x.armas.push({
+            n: a[1].replace(/ \(.*\)$/, ''),
+            k,
+            dano: a[2],
+            mun: parseInt(a[3]) || 0,
+            cap: parseInt(a[3]) || 0,
+            cdt: a[4],
+            per: a[8],
+            nt: a[9]
+          });
+      } else if (t === 'd') {
+        const a = C.ARMAD.find(y => y[0] === k);
+        if (!a) continue;
+        (k === 'bodyweight' ? ['corpo', 'cabeca'] : [l.loc === 'cabeca' ? 'cabeca' : 'corpo']).forEach(q => {
+          const v = x.armad[q];
+          if (v && v.k) nota.push((q === 'cabeca' ? 'Cabeça' : 'Corpo') + ': ' + v.n + ' trocado por ' + a[1] + '.');
+          x.armad[q] = { k, n: a[1], pb: a[2], pbAt: a[2] };
+        });
+      } else if (t === 'c') {
+        const c = C.CYBER.find(y => y[0] === k);
+        if (!c) continue;
+        const h = cmkHum(c),
+          it = cpCyberItem(c);
+        it.hum = h.v;
+        it.nt = (c[7] || '') + (h.tx ? ' Comprado no Mercado Noturno: perdeu ' + h.tx + ' de Humanidade.' : '');
+        x.cyber.push(it);
+        if (h.tx) nota.push(c[1] + ': −' + h.v + ' de Humanidade (' + h.tx + ').');
+      } else if (t === 'g') {
+        x.gran[k] = Math.min(99, (+x.gran[k] || 0) + 1);
+      } else if (t === 'p') {
+        const p = (C.PROGS || []).find(y => y[0] === k);
+        if (p) x.deck.progs.push({ k, rez: p[5], on: false });
+      } else if (t === 'v') {
+        const v = (C.VEICULOS || []).find(y => y[0] === k);
+        if (v) x.veic.push({ k, n: v[1], pde: v[3], max: v[3], nt: '' });
+      } else if (t === 'h') {
+        if ((C.HW || []).some(y => y[0] === k)) x.deck.hw.push(k);
+      } else if (t === 'm' && /^deck_/.test(k)) x.deck.q = { deck_ruim: 'ruim', deck_padrao: 'padrao', deck_exc: 'exc' }[k];
+    }
+    if (t === 'm' || t === 'i') linhas.push(l.n.replace(/ ✦$/, '') + (l.q > 1 ? ' ×' + l.q : ''));
+  }
+  if (linhas.length) x.equip = (x.equip ? x.equip.replace(/\s+$/, '') + '\n' : '') + linhas.join('\n');
+  return nota;
+}
+
 Object.assign(act, {
   cmkAbre() {
     if (RO) return;
@@ -216,64 +276,12 @@ Object.assign(act, {
     const f = F();
     if (!f || !ehCpr(f) || !CMK.cesta.length) return;
     const x = f.cp,
-      C = window.CPR,
       tot = cmkTot();
     if (CMK.pagar && tot > (+x.eb || 0)) {
       show({ label: 'Mercado Noturno', total: '✋', det: 'Faltam ' + cmkEb(tot - (+x.eb || 0)) + '.' });
       return;
     }
-    const linhas = [],
-      nota = [];
-    for (const l of CMK.cesta) {
-      const i = l.id.indexOf(':'),
-        t = l.id.slice(0, i),
-        k = l.id.slice(i + 1);
-      for (let n = 0; n < l.q; n++) {
-        if (t === 'a') {
-          const a = C.ARMAS.find(y => y[0] === k);
-          if (a)
-            x.armas.push({
-              n: a[1].replace(/ \(.*\)$/, ''),
-              k,
-              dano: a[2],
-              mun: parseInt(a[3]) || 0,
-              cap: parseInt(a[3]) || 0,
-              cdt: a[4],
-              per: a[8],
-              nt: a[9]
-            });
-        } else if (t === 'd') {
-          const a = C.ARMAD.find(y => y[0] === k);
-          if (!a) continue;
-          (k === 'bodyweight' ? ['corpo', 'cabeca'] : [l.loc === 'cabeca' ? 'cabeca' : 'corpo']).forEach(q => {
-            const v = x.armad[q];
-            if (v && v.k) nota.push((q === 'cabeca' ? 'Cabeça' : 'Corpo') + ': ' + v.n + ' trocado por ' + a[1] + '.');
-            x.armad[q] = { k, n: a[1], pb: a[2], pbAt: a[2] };
-          });
-        } else if (t === 'c') {
-          const c = C.CYBER.find(y => y[0] === k);
-          if (!c) continue;
-          const h = cmkHum(c),
-            it = cpCyberItem(c);
-          it.hum = h.v;
-          it.nt = (c[7] || '') + (h.tx ? ' Comprado no Mercado Noturno: perdeu ' + h.tx + ' de Humanidade.' : '');
-          x.cyber.push(it);
-          if (h.tx) nota.push(c[1] + ': −' + h.v + ' de Humanidade (' + h.tx + ').');
-        } else if (t === 'g') {
-          x.gran[k] = Math.min(99, (+x.gran[k] || 0) + 1);
-        } else if (t === 'p') {
-          const p = (C.PROGS || []).find(y => y[0] === k);
-          if (p) x.deck.progs.push({ k, rez: p[5], on: false });
-        } else if (t === 'v') {
-          const v = (C.VEICULOS || []).find(y => y[0] === k);
-          if (v) x.veic.push({ k, n: v[1], pde: v[3], max: v[3], nt: '' });
-        } else if (t === 'h') {
-          if ((C.HW || []).some(y => y[0] === k)) x.deck.hw.push(k);
-        } else if (t === 'm' && /^deck_/.test(k)) x.deck.q = { deck_ruim: 'ruim', deck_padrao: 'padrao', deck_exc: 'exc' }[k];
-      }
-      if (t === 'm' || t === 'i') linhas.push(l.n.replace(/ ✦$/, '') + (l.q > 1 ? ' ×' + l.q : ''));
-    }
-    if (linhas.length) x.equip = (x.equip ? x.equip.replace(/\s+$/, '') + '\n' : '') + linhas.join('\n');
+    const nota = entregar(f, CMK.cesta);
     if (CMK.pagar) x.eb = (+x.eb || 0) - tot;
     const n = CMK.cesta.reduce((a, l) => a + l.q, 0);
     CMK.cesta = [];
@@ -295,4 +303,4 @@ Object.assign(act, {
 });
 
 /* o que o resto do site usa deste módulo */
-export { cmkTot };
+export { cmkTot, cmkItens, entregar };

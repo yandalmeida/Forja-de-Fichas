@@ -26,4 +26,6 @@
 !src/mod/cpr-criacao/*.js
 !src/mod/cpr-ataque/
 !src/mod/cpr-ataque/*.js
+!src/mod/cpr-saque/
+!src/mod/cpr-saque/*.js
 src/app/90-cyberpunk/

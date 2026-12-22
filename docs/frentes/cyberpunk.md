@@ -234,4 +234,9 @@ já baixa o módulo ao desenhar a barra do mapa (`cpNetBotaoDoMapa` chama `cpAta
 do kit (`deckDoKit` no `cpr-criacao`); Mercado troca a qualidade do deck ao comprar outro; rótulos das armas iguais aos do Mercado (Escopeta, Fuzil
 de assalto/precisão em `CP_DVT`); `cpAtqFonte` do mestre usa o PNJ da vez na iniciativa quando a seleção foi para o alvo; bandeja de dados no
 Cyberpunk sem Vantagem/Desvantagem e 4d6↓, d10 em destaque e rolado com `cpRola` (`085-bandeja-de-dados.js` embrulha `act.dado`); botão Saques
-escondido na mesa de Cyberpunk (CSS em `36-cpr-ficha.css`). **Falta:** saque próprio do Cyberpunk (eb em `cp.eb`, itens em `cp.equip`).
+escondido na mesa de Cyberpunk (CSS em `36-cpr-ficha.css`). 
+**Saque do Cyberpunk** (22/12): botão 🎁 do mestre no mapa (`cpSaqueBotaoHTML`, posto ao lado do ⚡ por `cpNetBotaoDoMapa`; `087-saque.js`) abre
+`src/mod/cpr-saque/`: nome, para (qualquer um, grupo com eb divididos, um jogador), eurodólares e itens com busca no catálogo do Mercado. Usa os
+objetos `saque`/`sqok` da mesa com `dados.sis='cpr'`; os eb vão como item `{n:'300 eb', eb:300}`. O jogador aceita na janela do D&D: `act.sqpega`
+embrulhado manda fichas de Cyberpunk para `pegar` (eb em `cp.eb`, itens do Mercado pela `entregar` exportada do `cpr-mercado`, que o `cmkOk` também
+usa; nomes soltos viram linhas de `cp.equip`).
