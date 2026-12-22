@@ -19,11 +19,18 @@ function swRegistraConteudo(S){
   }
   for(const [chave,especie] of Object.entries(S.RACAS)){
     P14.RACAS[chave]={n:especie.n,m:especie.m,a:especie.a,esc:especie.esc,sk:especie.sk,idi:especie.idi,nota:especie.nota,pk:'sw5e'};
-    window.TRACOS[chave]={tr:especie.tr};
+    window.TRACOS[chave]={tr:especie.tr,...(especie.dv?{dv:especie.dv}:{}),...(especie.res&&especie.res.length?{res:especie.res}:{})};
+  }
+  /* talentos: chave 'sw5e_<talento>' em TL.T, categoria geral (servem no aumento de atributo e no antecedente) */
+  for(const [chave,t] of Object.entries(S.TALENTOS||{})){
+    TL.T['sw5e_'+chave]={n:t.n,cat:'geral',pk:'sw5e',r:(t.req?'Pré-requisito: '+t.req+'. ':'')+t.r,...(t.a?{a:t.a}:{}),...(t.fx?{fx:t.fx}:{})};
   }
   for(const [chave,ant] of Object.entries(S.BGS)){
     const caracteristica=ant.caract?'Característica: '+ant.caract+(ant.caract_txt?'. '+ant.caract_txt:'')+' ':'';
-    P14.BGS[chave]={n:ant.n,sk:ant.sk,skQ:ant.skQ,pk:'sw5e',r:caracteristica+(ant.fer?'Ferramentas: '+ant.fer+'.':'')};
+    const talentos=(ant.talentos||[]).map(k=>'sw5e_'+k).filter(k=>S.TALENTOS&&S.TALENTOS[k.slice(5)]);
+    const nomesTal=talentos.map(k=>S.TALENTOS[k.slice(5)].n).join(', ');
+    P14.BGS[chave]={n:ant.n,sk:ant.sk,skQ:ant.skQ,pk:'sw5e',talentos,
+      r:caracteristica+(ant.fer?'Ferramentas: '+ant.fer+'. ':'')+(nomesTal?'Talento (escolhido ao terminar a ficha): '+nomesTal+'.':'')};
     PROFS.BGX['2014'][chave]={idi:1,it:[['Roupas comuns',1,1.5]],po:0};
   }
 }

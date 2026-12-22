@@ -30,17 +30,27 @@ for k,e in base['especies'].items():
     esc=None
     if e['esc']:esc={'n':e['esc']['q'],'v':e['esc']['v'],**({'de':e['esc']['de']} if e['esc'].get('de') else {'not':list(e['a'])})}
     IDI_PT={'Galactic Basic':'Básico Galáctico','Binary':'Binário'}
-    RACAS[k]={'n':P.get('nome',e['nome']),'m':e['m'],'a':e['a'],'sk':e.get('pericias',[]),'idi':[IDI_PT.get(x,x) for x in e.get('idiomas',[])],**({'esc':esc} if esc else {}),'tam':e['tamanho'],'nota':P.get('nota',''),'bio':P.get('bio',''),
+    RACAS[k]={'n':P.get('nome',e['nome']),'m':e['m'],'a':e['a'],'dv':e.get('dv',0),'res':e.get('res',[]),'sk':e.get('pericias',[]),'idi':[IDI_PT.get(x,x) for x in e.get('idiomas',[])],**({'esc':esc} if esc else {}),'tam':e['tamanho'],'nota':P.get('nota',''),'bio':P.get('bio',''),
         'tr':P.get('tr',[[n,''] for n in e['hab']])}
+# talentos: efeitos que o motor já aplica sozinho (mesmos campos dos talentos de 2014: ini, pvNivel, pas)
+# conferidos no texto do SW5e (os nomes enganam: no SW5e o Alerta dá proficiência em iniciativa, não +5, e quem dá +2 PV por nível
+# é o Durável, não o Robusto)
+FX_TAL={'durable':{'pvNivel':2},'observant':{'pas':5},'mobile':{'desl':3},'resilient':{'saveAttr':1}}
+TALENTOS={}
+PT_TAL=pt.get('talentos',{})
+for k,t in base.get('talentos',{}).items():
+    P=PT_TAL.get(k)
+    if not P:faltas.append('talento '+k);P={}
+    TALENTOS[k]={'n':P.get('nome',t['nome']),'req':P.get('req',''),'r':P.get('r',''),**({'a':'todos' if k=='resilient' else t['a']} if t['a'] else {}),**({'fx':FX_TAL[k]} if k in FX_TAL else {})}
 BGS={}
 for k,b in base['antecedentes'].items():
     P=texto(k,'antecedente '+k) or {}
     BGS[k]={'n':P.get('nome',b['nome']),'sk':b['pericias'],'skQ':b['escolhe'] or len(b['pericias']),'r':P.get('resumo',''),
-        'caract':P.get('caract',b['caract']),'caract_txt':P.get('caract_txt',''),'fer':P.get('ferramentas',''),'idi':P.get('idiomas',''),'equip':P.get('equip','')}
+        'caract':P.get('caract',b['caract']),'caract_txt':P.get('caract_txt',''),'fer':P.get('ferramentas',''),'idi':P.get('idiomas',''),'equip':P.get('equip',''),'talentos':b.get('talentos',[])}
 if faltas and '--rascunho' not in sys.argv:
     print('Faltam textos em português:');[print('  -',x) for x in faltas];sys.exit(1)
 js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico. GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
     '   Números e nomes vêm do sistema SW5e para Foundry VTT (licença GPL-3.0); os textos são resumos próprios em português. */\n'
-    'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS},ensure_ascii=False,separators=(',',':'))+';\n')
+    'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS},ensure_ascii=False,separators=(',',':'))+';\n')
 open(os.path.join(RAIZ,'src','catalogos','sw5e.js'),'w',encoding='utf8').write(js)
-print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))
+print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(js)//1024} KB'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))

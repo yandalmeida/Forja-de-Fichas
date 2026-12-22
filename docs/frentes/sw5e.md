@@ -1,6 +1,6 @@
 # Frente: SW5e (Star Wars 5e)
 
-Em andamento: conta 1 (branch claude/sw5e-e1b), 22/12/2026 02:40
+Em andamento: ninguém (ao começar, troque por `conta/branch, data` e envie só este arquivo ao main)
 
 Desenho: `docs/superpowers/specs/2026-12-21-sw5e-design.md`. SW5e usa o motor de D&D (regras de 2014) com outro conteúdo;
 poderes de Força/Tecnologia pagos com pontos.
@@ -34,9 +34,16 @@ poderes de Força/Tecnologia pagos com pontos.
     (`skQ`, `bgPericias(d)`, `act.wbgsk`; não avança sem escolher); idiomas sem o Comum. `draftF`/`criar` gravam `f.mundo`.
   - Ficha: o padrão da de D&D; aba Magias escondida nas fichas de SW5e (poderes na E2).
   - Testes: `testes/sw5e.py` (40), `testes/calculos.py` (+6 contas do SW5e).
-- **Falta na E1 (E1b):** talentos do SW5e (os antecedentes dão um talento; hoje a opção "Talento" no aumento de atributo fica vazia),
-  conteúdo expandido (EC: 111 espécies, 96 arquétipos, 41 antecedentes) como pacote opcional `sw5e_ec`, automação dos traços de espécie
-  (ex.: CA 13 + DES do Wookiee, armas naturais), créditos no lugar de peças de ouro.
+- **E1b ✅ (22/12): talentos e traços de espécie.**
+  - 65 talentos do livro básico (`ferramentas/sw5e/pt/talentos.json`, chave de topo "talentos") em `TL.T['sw5e_<chave>']`, categoria geral,
+    com o +1 de atributo dos meios talentos (`a`) e efeitos automáticos só onde o texto do SW5e bate com o motor (`FX_TAL` em gera.py:
+    Durável +2 PV/nível, Observador +5 passiva, Móvel +3 m, Resiliente salvaguarda). Atenção: no SW5e o Alerta dá proficiência em
+    iniciativa (não +5) e o Robusto não dá PV; não copie efeitos do D&D pelo nome.
+  - Antecedentes oferecem 8 talentos (`P14.BGS[k].talentos`); ao terminar a criação de SW5e abre `ftPick({src, so})` com a lista
+    (`so` filtra por chave; sem filtro de categoria nem nome de livro na ficha de SW5e).
+  - Espécies: visão no escuro (`dv`) e resistências (`res`) vão para `TRACOS` (o cálculo e a mesa já usam).
+- **Falta:** traços que mudam a CA (Wookiee: 13 + DES), armas naturais e proficiência em iniciativa do Alerta no cálculo; conteúdo expandido
+  (EC) como pacote opcional `sw5e_ec`; créditos no lugar de peças de ouro.
 - **Depois:** E2 poderes (pontos de Força/Tecnologia, `forca`/`tec` de cada classe já estão no catálogo), E3 equipamento, E4 mesa e consulta.
 
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;

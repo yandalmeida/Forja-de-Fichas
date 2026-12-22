@@ -3035,7 +3035,9 @@
     "Sonic Sensitivity",
     "Trance"
    ],
-   "mundo": "Clak'dor VII"
+   "mundo": "Clak'dor VII",
+   "dv": 0,
+   "res": []
   },
   "bothan": {
    "nome": "Bothan",
@@ -3056,7 +3058,9 @@
     "Nimble Escape",
     "Shrewd"
    ],
-   "mundo": "Bothawui"
+   "mundo": "Bothawui",
+   "dv": 0,
+   "res": []
   },
   "cathar": {
    "nome": "Cathar",
@@ -3082,7 +3086,9 @@
     "Silent Step",
     "Treeclimber"
    ],
-   "mundo": "Cathar"
+   "mundo": "Cathar",
+   "dv": 18,
+   "res": []
   },
   "cerean": {
    "nome": "Cerean",
@@ -3108,7 +3114,9 @@
     "Strong-Legged",
     "Trance"
    ],
-   "mundo": "Cerea"
+   "mundo": "Cerea",
+   "dv": 0,
+   "res": []
   },
   "chiss": {
    "nome": "Chiss",
@@ -3133,7 +3141,9 @@
     "Superior Darkvision",
     "Tech Resistance"
    ],
-   "mundo": "Csilla"
+   "mundo": "Csilla",
+   "dv": 36,
+   "res": []
   },
   "devaronian": {
    "nome": "Devaronian",
@@ -3157,7 +3167,9 @@
     "Tech Resistance",
     "Two Livered"
    ],
-   "mundo": "Devaron"
+   "mundo": "Devaron",
+   "dv": 0,
+   "res": []
   },
   "droid_class_i": {
    "nome": "Droid, Class I",
@@ -3190,7 +3202,13 @@
     "Rapid Reconstruction",
     "Type"
    ],
-   "mundo": null
+   "mundo": null,
+   "dv": 0,
+   "res": [
+    "necrótico",
+    "psíquico",
+    "veneno"
+   ]
   },
   "droid_class_ii": {
    "nome": "Droid, Class II",
@@ -3225,7 +3243,13 @@
     "Type",
     "Undersized"
    ],
-   "mundo": null
+   "mundo": null,
+   "dv": 0,
+   "res": [
+    "necrótico",
+    "psíquico",
+    "veneno"
+   ]
   },
   "droid_class_iii": {
    "nome": "Droid, Class III",
@@ -3260,7 +3284,13 @@
     "Rapid Reconstruction",
     "Type"
    ],
-   "mundo": null
+   "mundo": null,
+   "dv": 0,
+   "res": [
+    "necrótico",
+    "psíquico",
+    "veneno"
+   ]
   },
   "droid_class_iv": {
    "nome": "Droid, Class IV",
@@ -3293,7 +3323,13 @@
     "Rapid Reconstruction",
     "Type"
    ],
-   "mundo": null
+   "mundo": null,
+   "dv": 0,
+   "res": [
+    "necrótico",
+    "psíquico",
+    "veneno"
+   ]
   },
   "droid_class_v": {
    "nome": "Droid, Class V",
@@ -3327,7 +3363,13 @@
     "Rapid Reconstruction",
     "Type"
    ],
-   "mundo": null
+   "mundo": null,
+   "dv": 0,
+   "res": [
+    "necrótico",
+    "psíquico",
+    "veneno"
+   ]
   },
   "duros": {
    "nome": "Duros",
@@ -3351,7 +3393,9 @@
     "Superior Memory",
     "Tech Resistance"
    ],
-   "mundo": "Duro"
+   "mundo": "Duro",
+   "dv": 18,
+   "res": []
   },
   "ewok": {
    "nome": "Ewok",
@@ -3376,7 +3420,9 @@
     "Treeclimber",
     "Undersized"
    ],
-   "mundo": "Forest Moon of Endor"
+   "mundo": "Forest Moon of Endor",
+   "dv": 0,
+   "res": []
   },
   "gamorrean": {
    "nome": "Gamorrean",
@@ -3397,7 +3443,9 @@
     "Gamorrean Weaponry",
     "Savage Attacks"
    ],
-   "mundo": "Gamorr"
+   "mundo": "Gamorr",
+   "dv": 0,
+   "res": []
   },
   "gungan": {
    "nome": "Gungan",
@@ -3422,7 +3470,9 @@
     "Strong-Legged",
     "Swim"
    ],
-   "mundo": "Naboo"
+   "mundo": "Naboo",
+   "dv": 18,
+   "res": []
   },
   "human": {
    "nome": "Human",
@@ -3442,7 +3492,9 @@
     "Human Versatility",
     "Proficiency"
    ],
-   "mundo": "Coruscant"
+   "mundo": "Coruscant",
+   "dv": 0,
+   "res": []
   },
   "ithorian": {
    "nome": "Ithorian",
@@ -3467,7 +3519,11 @@
     "Sonic Resistance",
     "Sonic Scream"
    ],
-   "mundo": "Ithor"
+   "mundo": "Ithor",
+   "dv": 0,
+   "res": [
+    "sônico"
+   ]
   },
   "jawa": {
    "nome": "Jawa",
@@ -3495,7 +3551,9 @@
     "Tinker",
     "Undersized"
    ],
-   "mundo": "Tatooine"
+   "mundo": "Tatooine",
+   "dv": 18,
+   "res": []
   },
   "kel_dor": {
    "nome": "Kel Dor",
@@ -3517,7 +3575,11 @@
     "Life in the Void",
     "Telepathy"
    ],
-   "mundo": "Dorin"
+   "mundo": "Dorin",
+   "dv": 18,
+   "res": [
+    "necrótico"
+   ]
   },
   "mon_calamari": {
    "nome": "Mon Calamari",
@@ -3546,7 +3608,9 @@
     "Musical",
     "Swim"
    ],
-   "mundo": "Mon Cala"
+   "mundo": "Mon Cala",
+   "dv": 18,
+   "res": []
   },
   "nautolan": {
    "nome": "Nautolan",
@@ -3571,7 +3635,9 @@
     "Natural Empathy",
     "Swim"
    ],
-   "mundo": "Glee Anselm"
+   "mundo": "Glee Anselm",
+   "dv": 18,
+   "res": []
   },
   "rodian": {
    "nome": "Rodian",
@@ -3594,7 +3660,9 @@
     "Keen Hearing and Smell",
     "Stalking Hunter"
    ],
-   "mundo": "Rodia"
+   "mundo": "Rodia",
+   "dv": 18,
+   "res": []
   },
   "sith_pureblood": {
    "nome": "Sith Pureblood",
@@ -3626,7 +3694,9 @@
     "Menacing",
     "Sadistic"
    ],
-   "mundo": "Korriban"
+   "mundo": "Korriban",
+   "dv": 18,
+   "res": []
   },
   "togruta": {
    "nome": "Togruta",
@@ -3656,7 +3726,9 @@
     "Montral Reception",
     "Wild Hunters"
    ],
-   "mundo": "Shili"
+   "mundo": "Shili",
+   "dv": 18,
+   "res": []
   },
   "trandoshan": {
    "nome": "Trandoshan",
@@ -3680,7 +3752,9 @@
     "Regenerative",
     "Saving Face"
    ],
-   "mundo": "Trandosha"
+   "mundo": "Trandosha",
+   "dv": 18,
+   "res": []
   },
   "tusken": {
    "nome": "Tusken",
@@ -3715,7 +3789,9 @@
     "Tech-Impaired",
     "Tusken Weaponry"
    ],
-   "mundo": "Tatooine"
+   "mundo": "Tatooine",
+   "dv": 0,
+   "res": []
   },
   "twi_lek": {
    "nome": "Twi'lek",
@@ -3740,7 +3816,9 @@
     "Natural Antitoxins",
     "Unarmed Combatant"
    ],
-   "mundo": "Ryloth"
+   "mundo": "Ryloth",
+   "dv": 18,
+   "res": []
   },
   "weequay": {
    "nome": "Weequay",
@@ -3770,7 +3848,9 @@
     "Tanned",
     "Weapon Training"
    ],
-   "mundo": "Sriluur"
+   "mundo": "Sriluur",
+   "dv": 18,
+   "res": []
   },
   "wookiee": {
    "nome": "Wookiee",
@@ -3796,7 +3876,9 @@
     "Powerful Build",
     "Treeclimber"
    ],
-   "mundo": "Kashyyyk"
+   "mundo": "Kashyyyk",
+   "dv": 18,
+   "res": []
   },
   "zabrak": {
    "nome": "Zabrak",
@@ -3826,7 +3908,9 @@
     "Toughness",
     "Unarmed Combatant"
    ],
-   "mundo": null
+   "mundo": null,
+   "dv": 18,
+   "res": []
   }
  },
  "antecedentes": {
@@ -3841,14 +3925,14 @@
    "escolhe": 2,
    "caract": "Safe Haven",
    "talentos": [
-    "Silver-Tongued",
-    "Investigator",
-    "Loremaster",
-    "Charmer",
-    "Linguist",
-    "Alert",
-    "Observant",
-    "Practiced"
+    "silver_tongued",
+    "investigator",
+    "loremaster",
+    "charmer",
+    "linguist",
+    "alert",
+    "observant",
+    "practiced"
    ]
   },
   "bounty_hunter": {
@@ -3862,14 +3946,14 @@
    "escolhe": 2,
    "caract": "Ear to the Ground",
    "talentos": [
-    "Silver-Tongued",
-    "Empathic",
-    "Charmer",
-    "Stealthy",
-    "Specialist",
-    "Linguist",
-    "Alert",
-    "Athlete"
+    "silver_tongued",
+    "empathic",
+    "charmer",
+    "stealthy",
+    "specialist",
+    "linguist",
+    "alert",
+    "athlete"
    ]
   },
   "criminal": {
@@ -3883,14 +3967,14 @@
    "escolhe": 2,
    "caract": "Criminal Contact",
    "talentos": [
-    "Silver-Tongued",
-    "Threatening",
-    "Quick-Fingered",
-    "Stealthy",
-    "Competitor",
-    "Specialist",
-    "Feigned Confidence",
-    "Observant"
+    "silver_tongued",
+    "threatening",
+    "quick_fingered",
+    "stealthy",
+    "competitor",
+    "specialist",
+    "feigned_confidence",
+    "observant"
    ]
   },
   "entertainer": {
@@ -3904,14 +3988,14 @@
    "escolhe": 2,
    "caract": "By Popular Demand",
    "talentos": [
-    "Acrobat",
-    "Empathic",
-    "Performer",
-    "Quick-Fingered",
-    "Specialist",
-    "Entertainer",
-    "Practiced",
-    "Actor"
+    "acrobat",
+    "empathic",
+    "performer",
+    "quick_fingered",
+    "specialist",
+    "entertainer",
+    "practiced",
+    "actor"
    ]
   },
   "force_adept": {
@@ -3925,14 +4009,14 @@
    "escolhe": 2,
    "caract": "Guided by the Force",
    "talentos": [
-    "Silver-Tongued",
-    "Empathic",
-    "Perceptive",
-    "Charmer",
-    "Crafter",
-    "Competitor",
-    "Entertainer",
-    "Force-Sensitive"
+    "silver_tongued",
+    "empathic",
+    "perceptive",
+    "charmer",
+    "crafter",
+    "competitor",
+    "entertainer",
+    "force_sensitive"
    ]
   },
   "gambler": {
@@ -3946,14 +4030,14 @@
    "escolhe": 2,
    "caract": "Let's Make It Interesting",
    "talentos": [
-    "Silver-Tongued",
-    "Empathic",
-    "Threatening",
-    "Quick-Fingered",
-    "Competitor",
-    "Keen Mind",
-    "Observant",
-    "Practiced"
+    "silver_tongued",
+    "empathic",
+    "threatening",
+    "quick_fingered",
+    "competitor",
+    "keen_mind",
+    "observant",
+    "practiced"
    ]
   },
   "investigator": {
@@ -3967,14 +4051,14 @@
    "escolhe": 2,
    "caract": "Watcher's Eye",
    "talentos": [
-    "Empathic",
-    "Investigator",
-    "Perceptive",
-    "Survivalist",
-    "Linguist",
-    "Alert",
-    "Observant",
-    "Keen Mind"
+    "empathic",
+    "investigator",
+    "perceptive",
+    "survivalist",
+    "linguist",
+    "alert",
+    "observant",
+    "keen_mind"
    ]
   },
   "jedi": {
@@ -3988,14 +4072,14 @@
    "escolhe": 2,
    "caract": "Shelter of the Faithful",
    "talentos": [
-    "Empathic",
-    "Investigator",
-    "Loremaster",
-    "Charmer",
-    "Linguist",
-    "Crafter",
-    "Formfighting Dabbler",
-    "Force-Sensitive"
+    "empathic",
+    "investigator",
+    "loremaster",
+    "charmer",
+    "linguist",
+    "crafter",
+    "formfighting_dabbler",
+    "force_sensitive"
    ]
   },
   "mandalorian": {
@@ -4008,14 +4092,14 @@
    "escolhe": 2,
    "caract": "Child of Mandalore",
    "talentos": [
-    "Brawny",
-    "Threatening",
-    "Ace Pilot",
-    "Survivalist",
-    "Crafter",
-    "Durable",
-    "Weapon Expert",
-    "Athlete"
+    "brawny",
+    "threatening",
+    "ace_pilot",
+    "survivalist",
+    "crafter",
+    "durable",
+    "weapon_expert",
+    "athlete"
    ]
   },
   "mercenary": {
@@ -4028,14 +4112,14 @@
    "escolhe": 2,
    "caract": "Mercenary Life",
    "talentos": [
-    "Brawny",
-    "Investigator",
-    "Charmer",
-    "Ace Pilot",
-    "Competitor",
-    "Linguist",
-    "Weapon Expert",
-    "Durable"
+    "brawny",
+    "investigator",
+    "charmer",
+    "ace_pilot",
+    "competitor",
+    "linguist",
+    "weapon_expert",
+    "durable"
    ]
   },
   "noble": {
@@ -4049,14 +4133,14 @@
    "escolhe": 2,
    "caract": "Position of Privilege",
    "talentos": [
-    "Silver-Tongued",
-    "Empathic",
-    "Loremaster",
-    "Charmer",
-    "Competitor",
-    "Linguist",
-    "Inspiring Leader",
-    "Observant"
+    "silver_tongued",
+    "empathic",
+    "loremaster",
+    "charmer",
+    "competitor",
+    "linguist",
+    "inspiring_leader",
+    "observant"
    ]
   },
   "nomad": {
@@ -4070,14 +4154,14 @@
    "escolhe": 2,
    "caract": "Wanderer",
    "talentos": [
-    "Animal Handler",
-    "Brawny",
-    "Medic",
-    "Survivalist",
-    "Entertainer",
-    "Linguist",
-    "Dungeon Delver",
-    "Observant"
+    "animal_handler",
+    "brawny",
+    "medic",
+    "survivalist",
+    "entertainer",
+    "linguist",
+    "dungeon_delver",
+    "observant"
    ]
   },
   "outlaw": {
@@ -4091,14 +4175,14 @@
    "escolhe": 2,
    "caract": "Notorious",
    "talentos": [
-    "Acrobat",
-    "Brawny",
-    "Empathic",
-    "Survivalist",
-    "Specialist",
-    "Linguist",
-    "Alert",
-    "Observant"
+    "acrobat",
+    "brawny",
+    "empathic",
+    "survivalist",
+    "specialist",
+    "linguist",
+    "alert",
+    "observant"
    ]
   },
   "pirate": {
@@ -4111,14 +4195,14 @@
    "escolhe": 2,
    "caract": "Galactic Scourge",
    "talentos": [
-    "Brawny",
-    "Silver-Tongued",
-    "Threatening",
-    "Ace Pilot",
-    "Competitor",
-    "Specialist",
-    "Feigned Confidence",
-    "Force of Personality"
+    "brawny",
+    "silver_tongued",
+    "threatening",
+    "ace_pilot",
+    "competitor",
+    "specialist",
+    "feigned_confidence",
+    "force_of_personality"
    ]
   },
   "scientist": {
@@ -4132,14 +4216,14 @@
    "escolhe": 2,
    "caract": "Scientific Method",
    "talentos": [
-    "Loremaster",
-    "Medic",
-    "Naturalist",
-    "Techie",
-    "Crafter",
-    "Linguist",
-    "Tech Dabbler",
-    "Keen Mind"
+    "loremaster",
+    "medic",
+    "naturalist",
+    "techie",
+    "crafter",
+    "linguist",
+    "tech_dabbler",
+    "keen_mind"
    ]
   },
   "scoundrel": {
@@ -4153,14 +4237,14 @@
    "escolhe": 2,
    "caract": "False Identity",
    "talentos": [
-    "Silver-Tongued",
-    "Empathic",
-    "Performer",
-    "Quick-Fingered",
-    "Specialist",
-    "Force of Personality",
-    "Snappy Interjection",
-    "Actor"
+    "silver_tongued",
+    "empathic",
+    "performer",
+    "quick_fingered",
+    "specialist",
+    "force_of_personality",
+    "snappy_interjection",
+    "actor"
    ]
   },
   "sith": {
@@ -4174,14 +4258,14 @@
    "escolhe": 2,
    "caract": "Feared",
    "talentos": [
-    "Silver-Tongued",
-    "Empathic",
-    "Threatening",
-    "Loremaster",
-    "Linguist",
-    "Crafter",
-    "Formfighting Dabbler",
-    "Force-Sensitive"
+    "silver_tongued",
+    "empathic",
+    "threatening",
+    "loremaster",
+    "linguist",
+    "crafter",
+    "formfighting_dabbler",
+    "force_sensitive"
    ]
   },
   "smuggler": {
@@ -4194,14 +4278,14 @@
    "escolhe": 2,
    "caract": "Careful Selection",
    "talentos": [
-    "Silver-Tongued",
-    "Ace Pilot",
-    "Quick-Fingered",
-    "Stealthy",
-    "Competitor",
-    "Specialist",
-    "Feigned Confidence",
-    "Force of Personality"
+    "silver_tongued",
+    "ace_pilot",
+    "quick_fingered",
+    "stealthy",
+    "competitor",
+    "specialist",
+    "feigned_confidence",
+    "force_of_personality"
    ]
   },
   "soldier": {
@@ -4214,14 +4298,14 @@
    "escolhe": 2,
    "caract": "Military Rank",
    "talentos": [
-    "Brawny",
-    "Threatening",
-    "Charmer",
-    "Ace Pilot",
-    "Competitor",
-    "Linguist",
-    "Weapon Expert",
-    "Healer"
+    "brawny",
+    "threatening",
+    "charmer",
+    "ace_pilot",
+    "competitor",
+    "linguist",
+    "weapon_expert",
+    "healer"
    ]
   },
   "spacer": {
@@ -4234,15 +4318,503 @@
    "escolhe": 2,
    "caract": "Well-Traveled",
    "talentos": [
-    "Empathic",
-    "Investigator",
-    "Ace Pilot",
-    "Techie",
-    "Specialist",
-    "Competitor",
-    "Galvanizing Presence",
-    "Inspiring Leader"
+    "empathic",
+    "investigator",
+    "ace_pilot",
+    "techie",
+    "specialist",
+    "competitor",
+    "galvanizing_presence",
+    "inspiring_leader"
    ]
+  }
+ },
+ "talentos": {
+  "ace_pilot": {
+   "nome": "Ace Pilot",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "acrobat": {
+   "nome": "Acrobat",
+   "a": [
+    "des"
+   ],
+   "req": ""
+  },
+  "actor": {
+   "nome": "Actor",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "alert": {
+   "nome": "Alert",
+   "a": [],
+   "req": ""
+  },
+  "animal_handler": {
+   "nome": "Animal Handler",
+   "a": [
+    "sab"
+   ],
+   "req": ""
+  },
+  "armor_expert": {
+   "nome": "Armor Expert",
+   "a": [
+    "for",
+    "des",
+    "con"
+   ],
+   "req": ""
+  },
+  "athlete": {
+   "nome": "Athlete",
+   "a": [
+    "for",
+    "des"
+   ],
+   "req": ""
+  },
+  "battle_scarred": {
+   "nome": "Battle Scarred",
+   "a": [
+    "con"
+   ],
+   "req": ""
+  },
+  "bountiful_luck": {
+   "nome": "Bountiful Luck",
+   "a": [],
+   "req": "4th level, Lucky feat"
+  },
+  "brawny": {
+   "nome": "Brawny",
+   "a": [
+    "for"
+   ],
+   "req": ""
+  },
+  "charmer": {
+   "nome": "Charmer",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "climber": {
+   "nome": "Climber",
+   "a": [
+    "for"
+   ],
+   "req": ""
+  },
+  "commando": {
+   "nome": "Commando",
+   "a": [
+    "des"
+   ],
+   "req": ""
+  },
+  "competitor": {
+   "nome": "Competitor",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": ""
+  },
+  "crafter": {
+   "nome": "Crafter",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": ""
+  },
+  "dungeon_delver": {
+   "nome": "Dungeon Delver",
+   "a": [
+    "int",
+    "sab"
+   ],
+   "req": ""
+  },
+  "durable": {
+   "nome": "Durable",
+   "a": [
+    "con"
+   ],
+   "req": ""
+  },
+  "empathic": {
+   "nome": "Empathic",
+   "a": [
+    "sab"
+   ],
+   "req": ""
+  },
+  "entertainer": {
+   "nome": "Entertainer",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": ""
+  },
+  "fanatic": {
+   "nome": "Fanatic",
+   "a": [],
+   "req": "4th level"
+  },
+  "feigned_confidence": {
+   "nome": "Feigned Confidence",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "fighting_master": {
+   "nome": "Fighting Master",
+   "a": [],
+   "req": "4th level"
+  },
+  "fighting_stylist": {
+   "nome": "Fighting Stylist",
+   "a": [
+    "for",
+    "des",
+    "con"
+   ],
+   "req": "4th level"
+  },
+  "force_guidance": {
+   "nome": "Force Guidance",
+   "a": [
+    "sab",
+    "car"
+   ],
+   "req": "The ability to cast force powers"
+  },
+  "force_of_personality": {
+   "nome": "Force of Personality",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "force_sensitive": {
+   "nome": "Force-Sensitive",
+   "a": [],
+   "req": "Type humanoid"
+  },
+  "forceful_vigor": {
+   "nome": "Forceful Vigor",
+   "a": [
+    "for"
+   ],
+   "req": ""
+  },
+  "formfighting_dabbler": {
+   "nome": "Formfighting Dabbler",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "The ability to cast force powers"
+  },
+  "galvanizing_presence": {
+   "nome": "Galvanizing Presence",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "haggler": {
+   "nome": "Haggler",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "healer": {
+   "nome": "Healer",
+   "a": [
+    "int",
+    "sab"
+   ],
+   "req": ""
+  },
+  "inspiring_leader": {
+   "nome": "Inspiring Leader",
+   "a": [],
+   "req": "Charisma 13"
+  },
+  "investigator": {
+   "nome": "Investigator",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "keen_mind": {
+   "nome": "Keen Mind",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "linguist": {
+   "nome": "Linguist",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "loremaster": {
+   "nome": "Loremaster",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "lucky": {
+   "nome": "Lucky",
+   "a": [],
+   "req": "4th level"
+  },
+  "mariner": {
+   "nome": "Mariner",
+   "a": [
+    "con"
+   ],
+   "req": ""
+  },
+  "medic": {
+   "nome": "Medic",
+   "a": [
+    "sab"
+   ],
+   "req": ""
+  },
+  "mobile": {
+   "nome": "Mobile",
+   "a": [],
+   "req": "4th level"
+  },
+  "naturalist": {
+   "nome": "Naturalist",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "observant": {
+   "nome": "Observant",
+   "a": [
+    "int",
+    "sab"
+   ],
+   "req": ""
+  },
+  "perceptive": {
+   "nome": "Perceptive",
+   "a": [
+    "sab"
+   ],
+   "req": ""
+  },
+  "performer": {
+   "nome": "Performer",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "power_adept": {
+   "nome": "Power Adept",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
+  "power_channeling": {
+   "nome": "Power Channeling",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
+  "practiced": {
+   "nome": "Practiced",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": ""
+  },
+  "promising_commander": {
+   "nome": "Promising Commander",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "quick_fingered": {
+   "nome": "Quick-Fingered",
+   "a": [
+    "des"
+   ],
+   "req": ""
+  },
+  "quick_witted": {
+   "nome": "Quick-Witted",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "resilient": {
+   "nome": "Resilient",
+   "a": [],
+   "req": "4th level"
+  },
+  "shard_modification": {
+   "nome": "Shard Modification",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "Type droid"
+  },
+  "silver_tongued": {
+   "nome": "Silver-Tongued",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "snappy_interjection": {
+   "nome": "Snappy Interjection",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "specialist": {
+   "nome": "Specialist",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": ""
+  },
+  "stealthy": {
+   "nome": "Stealthy",
+   "a": [
+    "des"
+   ],
+   "req": ""
+  },
+  "supreme_accuracy": {
+   "nome": "Supreme Accuracy",
+   "a": [
+    "des",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "4th level; Dexterity, Intelligence, Wisdom, or Charisma 13"
+  },
+  "supreme_aptitude": {
+   "nome": "Supreme Aptitude",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int"
+   ],
+   "req": "4th level; Strength, Dexterity, Constitution, or Intelligence 13"
+  },
+  "supreme_durability": {
+   "nome": "Supreme Durability",
+   "a": [
+    "for",
+    "con",
+    "sab",
+    "car"
+   ],
+   "req": "4th level; Strength, Constitution, Wisdom, or Charisma 13"
+  },
+  "survivalist": {
+   "nome": "Survivalist",
+   "a": [
+    "sab"
+   ],
+   "req": ""
+  },
+  "tech_dabbler": {
+   "nome": "Tech Dabbler",
+   "a": [],
+   "req": ""
+  },
+  "techie": {
+   "nome": "Techie",
+   "a": [
+    "int"
+   ],
+   "req": ""
+  },
+  "threatening": {
+   "nome": "Threatening",
+   "a": [
+    "car"
+   ],
+   "req": ""
+  },
+  "tough": {
+   "nome": "Tough",
+   "a": [
+    "con"
+   ],
+   "req": "4th level, Durable feat"
+  },
+  "weapon_expert": {
+   "nome": "Weapon Expert",
+   "a": [
+    "for",
+    "des",
+    "con"
+   ],
+   "req": ""
   }
  }
 }

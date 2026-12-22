@@ -10,7 +10,7 @@ function talentosHTML(f,c){
  <label for="ft-notas" style="margin-top:12px">Anotações de talentos</label><textarea id="ft-notas" data-f="talentos" style="min-height:70px">${esc(f.talentos)}</textarea></div>`;
 }
 let ftp=null; // estado do seletor de talentos
-function ftPick(o){ftp={src:o&&o.src||'',cats:o&&o.cats||null,q:'',cat:'',k:null,a:'',sk:[],ex:'',ab:'int'};renderFtp()}
+function ftPick(o){ftp={src:o&&o.src||'',cats:o&&o.cats||null,so:o&&o.so||null,q:'',cat:'',k:null,a:'',sk:[],ex:'',ab:'int'};renderFtp()}
 let hbt=null;
 function renderHbt(){const T=hbt;modal(`<h3>Novo talento homebrew</h3><div class="f2" style="margin:0 0 10px"><div><label for="hbt-n">Nome</label><input id="hbt-n" data-hbt="nome" value="${esc(T.nome)}" placeholder="Ex.: Mestre das Sombras"></div>
  <div><label for="hbt-c">Categoria</label><select id="hbt-c" data-hbt="cat">${Object.entries(CATN).filter(([k])=>!['sombria','marca','pacto'].includes(k)).map(([k,n])=>`<option value="${k}"${T.cat===k?' selected':''}>${n}</option>`).join('')}</select></div>
@@ -27,10 +27,10 @@ function renderHbt(){const T=hbt;modal(`<h3>Novo talento homebrew</h3><div class
 function renderFtp(){
  const f=F();let h;
  if(!ftp.k){
-  const list=Object.entries(TL.T).filter(([k,d])=>(d.pk==='hb'||okPk(f,d))&&(!ftp.cats||ftp.cats.includes(d.cat))&&(!ftp.cat||d.cat===ftp.cat)&&(!ftp.q||d.n.toLowerCase().includes(ftp.q.toLowerCase()))&&!(f.tl||[]).some(t=>t.k===k&&k!=='habilidoso'));
+  const list=Object.entries(TL.T).filter(([k,d])=>(d.pk==='hb'||okPk(f,d))&&(!ftp.cats||ftp.cats.includes(d.cat))&&(!ftp.so||ftp.so.includes(k))&&(!ftp.cat||d.cat===ftp.cat)&&(!ftp.q||d.n.toLowerCase().includes(ftp.q.toLowerCase()))&&!(f.tl||[]).some(t=>t.k===k&&k!=='habilidoso'));
   h=`<h3>Escolher talento${ftp.src?` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(ftp.src)}</span>`:''}</h3>
-  <div class="expr"><input id="ftq" placeholder="Buscar talento" value="${esc(ftp.q)}" aria-label="Buscar talento"><select id="ftc" aria-label="Categoria"><option value="">Todas</option>${Object.entries(CATN).filter(([k])=>!ftp.cats||ftp.cats.includes(k)).map(([k,n])=>`<option value="${k}"${ftp.cat===k?' selected':''}>${n}</option>`).join('')}</select></div>
-  <div id="ftlist" class="grid" style="gap:8px">${list.map(([k,d])=>`<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"><b>${esc(d.n)}</b> ${seloHTML(d.pk)} <span class="mute" style="font-size:13px">${CATN[d.cat]}${esc(livroTag(d.pk,f))}${d.a?' · +1 '+(d.a==='todos'?'qualquer atributo':d.a.map(a=>AB[a]).join('/')):''}</span><div class="mute" style="font-size:14px">${esc(d.r)}</div></button>`).join('')||'<p class="mute">Nada encontrado.</p>'}</div>
+  <div class="expr"><input id="ftq" placeholder="Buscar talento" value="${esc(ftp.q)}" aria-label="Buscar talento">${ehSw(f)?'':`<select id="ftc" aria-label="Categoria"><option value="">Todas</option>${Object.entries(CATN).filter(([k])=>!ftp.cats||ftp.cats.includes(k)).map(([k,n])=>`<option value="${k}"${ftp.cat===k?' selected':''}>${n}</option>`).join('')}</select>`}</div>
+  <div id="ftlist" class="grid" style="gap:8px">${list.map(([k,d])=>`<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"><b>${esc(d.n)}</b> ${seloHTML(d.pk)} <span class="mute" style="font-size:13px">${ehSw(f)?'':CATN[d.cat]}${ehSw(f)?'':esc(livroTag(d.pk,f))}${d.a?(ehSw(f)?'':' · ')+'+1 '+(d.a==='todos'?'qualquer atributo':d.a.map(a=>AB[a]).join('/')):''}</span><div class="mute" style="font-size:14px">${esc(d.r)}</div></button>`).join('')||'<p class="mute">Nada encontrado.</p>'}</div>
   <div class="row" style="justify-content:space-between"><button class="btn" data-a="hbtalnovo">+ Criar talento homebrew</button><button class="btn" data-a="fechamodal">Fechar</button></div>`;
  }else{
   const d=TL.T[ftp.k],as=d.a==='todos'?A:d.a||[];
