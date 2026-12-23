@@ -184,4 +184,4 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 `swRegistraPesos`. Na página de teste o catálogo continua junto; `testes/construcao.py` testa o publicado. Primeira tela: 928 → 811 KB.
 
 | 23/12/2026 | Subclasses mais jogadas (A14/A15) e SW5e sob demanda (Q2) | 82,2% | 85,3% | 60,2% | 59/61 | 64/60 |
-| 23/12/2026 | Mais subclasses na mesa (2026.12.25-y) | 82,2% | 85,4% | 59,9% | 59/61 | 64/60 |
+| 23/12/2026 | Mais subclasses na mesa (2026.12.25-y) | 82,1% | 85,4% | 59,7% | 59/61 | 64/60 |
