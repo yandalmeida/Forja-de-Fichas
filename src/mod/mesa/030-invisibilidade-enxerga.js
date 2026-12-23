@@ -158,7 +158,6 @@ document.addEventListener('change', async e => {
     if (st) st.textContent = 'Não foi possível usar essa imagem. ' + (err.message || '');
   }
 });
-const planoN = p => PLANOS.find(x => x[0] === String(p).split('@')[0]) || PLANOS[0];
 const AURA_PRE = [
   ['Aura de Proteção', 3, '#f5c542', 'car'],
   ['Aura de Coragem', 3, '#f59e0b', ''],
@@ -272,43 +271,6 @@ const auraRaio = x => {
   const m = String(x.t).match(/(\d+(?:,\d+)?) m\b/);
   return m ? +m[1].replace(',', '.') : x.c === 'paladino' && x.l >= 18 ? 9 : 3;
 };
-function auraDef(t) {
-  const L = [];
-  try {
-    auraFontes(t).forEach(s => {
-      const de = ' de ' + mpInfo(s).nome,
-        f = mpInfo(s).f;
-      auraDados(s).forEach(a => {
-        if (a && a.on !== false && a.res && auraPerto(s, t, a.r))
-          L.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === t.id ? '' : de), on: true });
-      });
-      if (!f || s.id === t.id || (s.dados || {}).auraAutoOff) return;
-      feitosDe(f).forEach(x => {
-        const tx = String(x.t || '');
-        if (/^Tempestade Protetora$/i.test(x.n)) {
-          if ((f.dmgX || {}).furia && auraPerto(s, t, 3)) {
-            const T = [
-              ...new Set(
-                defFicha(f)
-                  .filter(z => /^Alma da Tempestade/i.test(z.n) && z.tp === 'res')
-                  .flatMap(z => z.t)
-              )
-            ];
-            if (T.length) L.push({ tp: 'res', t: T, n: x.n + de, on: true });
-          }
-          return;
-        }
-        if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx) || !auraPerto(s, t, auraRaio(x))) return;
-        defTexto(tx)
-          .filter(z => !z.sit && !z.esc && z.t.length)
-          .forEach(z => L.push({ ...z, n: x.n + de, on: true }));
-      });
-    });
-  } catch (e) {}
-  return L;
-}
-const AURA_TX = /\b(na|dentro da) aura\b|aliados (na aura|a até|a \d|num raio)/i,
-  AURA_COND = { amedrontado: /^Aura de Coragem|^Aura de Proteção e Coragem/i, enfeiticado: /^Aura de Devoção/i };
 function auraImune(t, k) {
   const rx = AURA_COND[k];
   if (!rx) return '';
@@ -323,20 +285,6 @@ function auraImune(t, k) {
     }
   } catch (e) {}
   return '';
-}
-function auraMinha() {
-  const t = aoeMeuTok();
-  return t ? auraSvBonus(t) : { v: 0, n: '' };
-}
-/* ---- efeitos animados de magias e ataques ---- */
-function fxOn() {
-  try {
-    if (localStorage.fxOff === '1') return false;
-    if (localStorage.fxOff === '0') return true;
-    return !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch (e) {
-    return true;
-  }
 }
 const FXC = {
   fogo: ['#ff5a00', '#ffd23f', '#ff1e00'],
@@ -595,23 +543,6 @@ function fxArea(A, tipo) {
     const L = Math.abs(A.b.x - A.a.x);
     fxPlay({ k: 'burst', x: (A.a.x + A.b.x) / 2, y: (A.a.y + A.b.y) / 2, r: L * 0.7, c });
   } else fxPlay({ k: 'burst', x: A.a.x, y: A.a.y, r: Math.max(cel * 0.6, Math.hypot(A.b.x - A.a.x, A.b.y - A.a.y)), c });
-}
-function fxAtaque(alvos, tipo, mag) {
-  const src = (MP.atkTok && MP.toks.get(MP.atkTok)) || (!SES.souMestre ? aoeMeuTok() : null);
-  const cel = mpCel();
-  alvos.forEach(t => {
-    if (!t) return;
-    const longe = src && Math.hypot(src.x - t.x, src.y - t.y) > cel * 1.6;
-    if (mag && src) fxPlay({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: fxCores(tipo) });
-    else if (longe) fxPlay({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: 'fis', seta: 1 });
-    else fxPlay({ k: 'slash', x: t.x, y: t.y, c: 'fis' });
-  });
-}
-function planoAtk() {
-  const a = MP.atkTok && MP.toks.get(MP.atkTok);
-  if (a) return planoDe(a);
-  if (SES && !SES.souMestre) return meuPlano();
-  return null;
 }
 function mpToksRender() {
   if (typeof cpNetMesaRepinta === 'function') cpNetMesaRepinta();

@@ -207,6 +207,12 @@ function carregaMesa() {
 // na página de teste (forja.test) a mesa já carrega junto, para os testes chamarem as funções dela direto; ?mesa=depois testa o
 // carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test' && !/mesa=depois/.test(location.search)) carregaMesa();
+// no site publicado a mesa não atrasa a primeira tela: é baixada com calma alguns segundos depois (quando o navegador está livre),
+// para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
+else
+  aoIniciar(() =>
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaMesa().catch(() => {})) : carregaMesa().catch(() => {})), 3000)
+  );
 function mesaChama(nome, args) {
   // as de entrada (abrir a lista de mesas, entrar numa mesa) devolvem a promessa: quem chama pode esperar
   if (MESA_SEMPRE.has(nome)) return carregaMesa().then(() => window[nome](...args));

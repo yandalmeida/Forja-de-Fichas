@@ -1,12 +1,6 @@
 const mtTxt = n => String(Math.round(n * 10) / 10).replace('.', ',') + ' m';
 const paraDe = t => incapDe(t) || (surpDe(t) ? 'surpreso' : '');
 const RES_DO_ATAQUE_BONUS = { 'Sacerdote da Guerra': ['sacerdote'] };
-function ecoSet(t, p) {
-  const k = ecoK(t);
-  if (!k || !mpPode(t)) return;
-  fhEco(t, (t.dados || {}).eco, { ...ecoDe(t), ...p, k });
-  return mpDadosSalva(t, { eco: { ...ecoDe(t), ...p, k } });
-}
 const ecoTemAc = e => (+e.ac || 0) < 1 + (+e.acx || 0);
 function cbReacUsada() {
   const t = aoeMeuTok();
@@ -116,50 +110,12 @@ function monMulti(m) {
   (t.match(/\b(um|uma|dois|duas|três|quatro|cinco|seis)(?= (?:ataques?|de|com) ?)/gi) || []).forEach(q => (n += NUMX[q.toLowerCase()] || 0));
   return { n: n || 99, usa: /\busa\b|pode usar/i.test(x.t || '') };
 }
-function ecoGasta(g, t) {
-  t = t || aoeMeuTok();
-  if (!g || !t || !ecoK(t)) return;
-  const e = ecoDe(t);
-  if (g.tp === 'atkc') {
-    ecoSet(t, { atq: Math.max(0, (+e.atq || 0) - 1) });
-    return;
-  }
-  if (g.tp === 'atk') {
-    const i = mpInfo(t);
-    ecoSet(t, { ac: (+e.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? nAtaques(i.f) : i.mon ? monMulti(i.mon).n : 100) - 1 });
-    return;
-  }
-  if (g.tp === 'ac') ecoSet(t, { ac: (+e.ac || 0) + 1 });
-  else if (g.tp === 'bo') ecoSet(t, { bo: 1, ...(g.q > 1 ? { atq: (+e.atq || 0) + g.q - 1 } : {}) });
-  else if (g.tp === 'usa') ecoSet(t, { mu: 1 });
-  else if (g.tp === 're') ecoSet(t, { re: 1 });
-}
-/* regra de Recarga: eco.rcs = armas com Recarga já disparadas nesta ação */
 const temRecarga = (f, w) =>
   !!w &&
   ((w.props || []).length ? w.props.includes('recarga') : wpProps(baseArma(w) || '').includes('recarga')) &&
   !/ignora (a )?recarga|sem recarga/i.test(w.obs || '') &&
   !(temTal(f, ['besteiro', 'besta14']) && /besta/i.test(baseArma(w) || w.nome)) &&
   !(temTal(f, ['t_atirador', 't_atirador_14']) && /pistola|mosquete|rifle|arma de fogo/i.test((baseArma(w) || '') + ' ' + w.nome));
-function recPode(f, w, go) {
-  const t = tokDaFicha();
-  if (CB.recJa) {
-    CB.recJa = false;
-    return true;
-  }
-  if (!cbTrava() || !cbLig('rec') || !ecoLig(t) || !iniVezTok(t) || CB.viaReac || !temRecarga(f, w)) return true;
-  const e = ecoDe(t);
-  if (!((+e.atq || 0) > 0) || (e.rcs || []).filter(n => n === w.nome).length < Math.max(1, +w.q || 1)) return true;
-  CB.rec = { go, t: t.id };
-  modal(
-    `<h3>🔫 ${esc(w.nome)} precisa recarregar</h3><p>Armas com Recarga disparam uma vez por ação. Você ainda tem ${+e.atq} ataque(s) nesta` +
-      ` ação para usar com outra arma.</p>` +
-      (`<div style="display:grid;gap:8px">${ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : ''}${SES.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : ''}<button` +
-        ` class="btn ghost" data-a="fechamodal">Escolher outra arma</button>`) +
-      `</div>`
-  );
-  return false;
-}
 function recMarca(g, f, w) {
   const t = tokDaFicha();
   if (!g || !t || !ecoK(t) || (g.tp !== 'atk' && g.tp !== 'atkc')) return;
@@ -168,110 +124,6 @@ function recMarca(g, f, w) {
   if (n.length || (ecoDe(t).rcs || []).length) ecoSet(t, { rcs: n });
 }
 /* pede uma ação. cb(g) roda quando puder seguir; g diz o que gastar (null = nada) */
-function ecoPede(tp, cb, o = {}) {
-  const t = o.src || aoeMeuTok();
-  if (CB.livre) {
-    CB.livre = false;
-    cb(null);
-    return;
-  }
-  if (!tp || !ecoLig(t)) {
-    cb(null);
-    return;
-  }
-  if (sesCpr(SES)) {
-    const e = ecoDe(t);
-    if (ecoTemAc(e)) {
-      cb({ tp: 'ac' });
-      return;
-    }
-    if (SES.souMestre || !limOn()) {
-      sesAvisoTxt('⚠ ' + mpInfo(t).nome + ' já usou a ação neste turno.');
-      cb(null);
-      return;
-    }
-    sesAvisoTxt('⏳ Você já usou a ação deste turno. Em Cyberpunk cada turno tem 1 ação e 1 movimento.');
-    return;
-  }
-  const M = SES.souMestre,
-    e = ecoDe(t),
-    inc = paraDe(t),
-    i = mpInfo(t),
-    quem = i.nome,
-    lim = limOn(),
-    meuT = t.membro === SBuser.id,
-    fora = M && !iniVezTok(t) && tp !== 're';
-  if (fora) tp = 're'; /* mestre agindo fora da vez da criatura = reação */
-  const temA = (+e.atq || 0) > 0,
-    mm = !t.membro && i.mon ? monMulti(i.mon) : null;
-  const g =
-    tp === 'atk'
-      ? temA
-        ? { tp: 'atkc' }
-        : ecoTemAc(e)
-          ? { tp: 'atk' }
-          : null
-      : tp === 'ac'
-        ? mm && (+e.ac || 0) > 0 && mm.usa && !e.mu
-          ? { tp: 'usa' }
-          : mm && (+e.ac || 0) > 0 && temA
-            ? { tp: 'atkc' }
-            : ecoTemAc(e)
-              ? { tp }
-              : null
-        : tp === 'bo'
-          ? e.bo
-            ? null
-            : { tp }
-          : e.re
-            ? null
-            : { tp };
-  if (g && !inc) {
-    if (fora) sesAvisoTxt('⚡ ' + quem + ' usou a reação.');
-    cb(g);
-    return;
-  }
-  if (!lim && M) {
-    sesAvisoTxt(
-      inc
-        ? '⚠ ' + quem + ' está ' + condNm(inc) + ' e não poderia agir.'
-        : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tp] + ' neste turno.'
-    );
-    cb(g);
-    return;
-  }
-  const f = meuT ? minhaFicha() : i.f,
-    c = f && calc(f),
-    su = meuT && f && allRes(f, c).find(x => x.id === 'surto'),
-    sl = su ? su.max - (+(f.res || {}).surto || 0) : 0,
-    acao = tp === 'atk' || tp === 'ac',
-    A_ = f ? atkInfo(f) : { bo: [] },
-    bos = tp === 'atk' && !e.bo ? A_.bo : [];
-  CB.eco = { cb, tp, t: t.id, bos };
-  const tit = inc ? (M ? quem + ' está ' : 'Você está ') + condNm(inc) : acao ? 'Ação já usada' : tp === 'bo' ? 'Ação bônus já usada' : 'Reação já usada';
-  const txt = inc
-    ? 'Nessa condição não dá para usar ações, ações bônus nem reações.'
-    : acao
-      ? tp === 'atk'
-        ? 'Todos os ataques da ação deste turno já foram feitos.'
-        : 'A ação deste turno já foi gasta.'
-      : tp === 'bo'
-        ? 'Só dá para usar uma ação bônus por turno.'
-        : 'Ela volta no começo do próximo turno.';
-  const bt = (v, n, pri, k) =>
-    `<button class="btn${pri ? ' pri' : ''}" data-a="ecoesc" data-v="${v}"${k !== undefined ? ` data-k="${k}"` : ''} style="width:100%">${n}</button>`;
-  modal(
-    `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">${!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : ''}${!inc && acao && !e.bo && !bos.length ? bt('bo', tp === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}${!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : ''}${!inc && acao && (M || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : ''}${M || !lim ? bt('livre', M ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada') : '<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? ' + 'O mestre pode liberar no painel de combate.</p>'}<button` +
-      ` class="btn ghost" data-a="fechamodal">Cancelar</button>` +
-      `</div>`
-  );
-}
-/* tempo de conjuração → tipo de ação */
-const ecoMagTp = d => {
-  const t = String((d && d.t) || 'Ação');
-  return /rea[çc]/i.test(t) ? 're' : /b[ôo]nus/i.test(t) ? 'bo' : /^\s*(1\s*)?a[çc][ãa]o/i.test(t) ? 'ac' : null;
-};
-/* deslocamento que vale agora */
 const movLim = t => velDe(t).v * (1 + (+ecoDe(t).dx || 0));
 /* quanto custa cada quadrado: rastejar e arrastar alguém somam 1 cada */
 const tamPos = t => {
@@ -616,21 +468,6 @@ async function corcelCria(f, lv, tipo) {
 }
 /* ações do corcel (2024): Investida pelo Atacar do token; a ação bônus do tipo volta no descanso longo */
 /* Vínculo Vital (Encontrar Montaria de 2024): quando o cavaleiro recupera PV de uma magia de 1º círculo ou mais, o corcel recupera o mesmo se estiver a até 1,5 m */
-function vinculoVital(ids, p, k) {
-  if (!SES || !MP.toks) return;
-  ids.forEach(id => {
-    const T = MP.toks.get(id),
-      F_ = T && T.membro && mpFicha(T.membro);
-    if (!F_ || !F_.f) return;
-    const S = [...MP.toks.values()].find(t => t.dados && t.dados.corcelDe === F_.f.id && t.dados.corTipo);
-    if (!S || p.alvos.includes(S.id) || (p.foi || []).includes(S.id) || tokQuad(S, T) > 1 || (+S.dados.hp || 0) >= (+S.dados.max || 0)) return;
-    const v = Math.floor(((p.vs || {})[id] ?? p.v) * (k || 1));
-    if (v > 0) {
-      danoAplica(S.id, v, '', 'Vínculo Vital', true);
-      sesAvisoTxt('♞ Vínculo Vital: ' + nomeVisto(S) + ' recupera ' + v + ' PV junto com ' + nomeVisto(T) + '.');
-    }
-  });
-}
 function corcelHTML(t, pode) {
   const d = t.dados || {},
     x = COR_T[d.corTipo];

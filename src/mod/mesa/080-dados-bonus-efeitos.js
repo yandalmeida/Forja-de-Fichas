@@ -103,100 +103,6 @@ function atkAviso(src, t, alc) {
   return o.av || '';
 }
 /* true = pode seguir; false = abriu uma pergunta e chama go() se a pessoa quiser */
-const sanJa = new Set();
-function sanPode(src, go) {
-  if (!SES || !src || !iniLigada() || !cbOn('efx') || CB.livre) return true;
-  for (const id of MP.alvos) {
-    const t = MP.toks.get(id),
-      e = t && efsDe(t).find(x => x.san);
-    if (!e || id === src.id) continue;
-    const k = src.id + '|' + id + '|' + sitTurno() + '|' + e.id;
-    if (sanJa.has(k)) continue;
-    const i = mpInfo(src),
-      cd = Math.max(1, +e.san || 13);
-    let R_;
-    if (i.f) {
-      const c = calc(i.f),
-        AB = auraSvBonus(src),
-        V = vanTeste(src, 'sv', 'sab'),
-        m = vanM(V),
-        a = rnd(20),
-        x = m ? rnd(20) : a,
-        n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-        b = c.sv.sab + AB.v + V.pen + ddRola(V.dd).v;
-      R_ = { ok: n + b >= cd, tx: 'd20[' + n + '] ' + sg(b) + ' = ' + (n + b) };
-    } else {
-      const d = src.dados || {},
-        mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
-        V = vanTeste(src, 'sv', 'sab'),
-        m = vanM(V),
-        a = rnd(20),
-        x = m ? rnd(20) : a,
-        n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-        b = (mon ? monSv(mon, 'sab') : +(d.sv || {}).sab || 0) + V.pen + ddRola(V.dd).v;
-      R_ = { ok: n + b >= cd, tx: 'd20[' + n + '] ' + sg(b) + ' = ' + (n + b) };
-    }
-    const tx = '🛡 Santuário protege ' + esc(nomeVisto(t)) + ': SAB CD ' + cd + ', ' + R_.tx;
-    sesAvisoTxt(tx + (R_.ok ? '. Pode atacar.' : '. Precisa escolher outro alvo.'));
-    if (R_.ok) {
-      sanJa.add(k);
-      continue;
-    }
-    CB.confGo = go;
-    CB.confSrc = src.id;
-    modal(
-      `<h3>🛡 Santuário</h3><p><b>${esc(nomeVisto(t))}</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(R_.tx)}, CD ${cd}).</p>` +
-        `<p class="mute" style="font-size:13px">Nada foi gasto. Escolha outro alvo ou perca o ataque.</p><div style="display:grid;gap:8px">` +
-        `<button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button><button class="btn" data-a="fechamodal">Perder o ataque</button>` +
-        `</div>`
-    );
-    return false;
-  }
-  return true;
-}
-function atkConf(alc, src, go, o = {}) {
-  if (!o.varios && !sanPode(src, go)) return false;
-  if (CB.conf) {
-    CB.conf = false;
-    return true;
-  }
-  if (!SES || !src || !iniLigada() || !cbOn('alc') || CB.oa || CB.viaReac || CB.livre || MP.v2 === false) return true;
-  CB.confGo = go;
-  CB.confSrc = src.id;
-  const alv = [...MP.alvos].map(id => MP.toks.get(id)).filter(Boolean);
-  if (!alv.length) {
-    const L = [...MP.toks.values()]
-      .filter(
-        t =>
-          t.id !== src.id &&
-          andDe(t) === andDe(src) &&
-          (SES.souMestre || (!t.oculto && tokVisto(t) && planoVis(t) && (t.dono === SBuser.id || !mpFogTapa(t.x, t.y)))) &&
-          !mpInfo(t).cond.includes('morto') &&
-          !(mpInfo(t).pv && mpInfo(t).pv[0] <= 0 && !t.membro)
-      )
-      .map(t => ({ t, m: tokMetros(src, t), op: opostos(t, src), av: atkAviso(src, t, alc) }))
-      .sort((a, b) => b.op - a.op || !!a.av - !!b.av || a.m - b.m)
-      .slice(0, 12);
-    if (!L.length) return true;
-    modal(
-      `<h3>🎯 Em quem?</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Nenhum alvo marcado. Escolha um${o.varios ? ', ou cancele e marque vários com 🎯 nos tokens' : ''}.</p>` +
-        `<div class="cfgl" style="max-height:50vh;overflow:auto">${L.map(x => `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${mtTxt(x.m)}</i>${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`).join('')}</div>` +
-        `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-a="confok">Rolar sem alvo</button>` +
-        `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
-    );
-    return false;
-  }
-  const R_ = alv.map(t => [t, atkAviso(src, t, alc)]).filter(x => x[1]);
-  if (!R_.length) return true;
-  modal(
-    `<h3>⚠ Confira o alvo</h3>${R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('')}<p class="mute"` +
-      ` style="font-size:13px">Nada foi gasto ainda.</p>` +
-      `<div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button>` +
-      `<button class="btn" data-a="confok">Seguir mesmo assim</button><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
-      `</div>`
-  );
-  return false;
-}
 const confSegue = () => {
   const g = CB.confGo;
   CB.confGo = null;
@@ -235,18 +141,6 @@ function pendHTML() {
     : '';
 }
 /* magias cujo dado é dano extra nos seus acertos: não causam dano ao conjurar */
-function curaAlvos() {
-  if (!SES || !MP.toks) return [];
-  const eu = tokDaFicha(),
-    ok = t => !eu || t.id === eu.id || !opostos(t, eu),
-    a = [...MP.alvos].filter(id => MP.toks.has(id)),
-    al = a.filter(id => ok(MP.toks.get(id)));
-  if (al.length) return al;
-  return [
-    ...new Set([...(eu ? [eu.id] : []), ...[...MP.toks.values()].filter(t => (t.membro || t.dono === SBuser.id) && ok(t) && !t.oculto).map(t => t.id), ...a])
-  ].slice(0, 8);
-}
-/* tira da iniciativa sem perder o lugar: se era a vez, passa antes */
 async function iniTira(ids) {
   ids = ids.filter(id => MO.m.has(id));
   if (!ids.length) return;
@@ -277,12 +171,6 @@ function aqrModal(t) {
 }
 /* ---- teste contra a morte ---- */
 /* vantagem nas salvaguardas contra a morte: Renascido e Durável */
-const moVan = (f, V) => {
-  const t = trOf(f);
-  if (t && t.mo) V.v.push(spOf(f).n);
-  if (temTal(f, ['duravel'])) V.v.push('Durável');
-  return V;
-};
 function mortePrompt() {
   const f = minhaFicha();
   if (f && ehCpr(f)) {
@@ -300,46 +188,6 @@ function mortePrompt() {
       `</p>${x ? `<p style="font-size:13px">${x}</p>` : ''}<button class="btn pri" data-a="morterola" style="width:100%">🎲 Rolar</button>`
   );
 }
-function morteRola() {
-  const f = minhaFicha();
-  if (!f || (+f.pv.atual || 0) > 0) return;
-  f.morte = f.morte || { s: 0, f: 0 };
-  const t = aoeMeuTok(),
-    V = moVan(f, t ? vanTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
-    m = vanM(V, modo === 1, modo === -1),
-    a = rnd(20),
-    b = m ? rnd(20) : a,
-    n = m > 0 ? Math.max(a, b) : Math.min(a, b),
-    D = ddRola(V.dd),
-    tot = n + V.pen + D.v;
-  let tx;
-  if (n === 20) {
-    f.pv.atual = 1;
-    f.morte = { s: 0, f: 0 };
-    tx = 'Recupera 1 PV e acorda!';
-  } else if (n === 1) {
-    f.morte.f = Math.min(3, f.morte.f + 2);
-    tx = 'Duas falhas';
-  } else if (tot >= 10) {
-    f.morte.s = Math.min(3, f.morte.s + 1);
-    tx = 'Sucesso';
-  } else {
-    f.morte.f = Math.min(3, f.morte.f + 1);
-    tx = 'Falha';
-  }
-  if (f.morte.f >= 3) tx += ' · 💀 morreu';
-  else if (f.morte.s >= 3) tx += ' · estável';
-  else if (n !== 20) tx += ` · ${f.morte.s} sucesso(s), ${f.morte.f} falha(s)`;
-  save(f);
-  const mb = sesMembros.find(x => x.user_id === SBuser.id);
-  if (mb) mb.ficha = clone(f);
-  if ((view === 'ficha' || FR.ab) && F() && F().id === f.id) renderFicha();
-  mpToksRender();
-  show({ label: 'Teste contra a morte', total: tot, det: `d20[${a}${m ? ',' + b : ''}]${D.txt ? ' ' + D.txt : ''} · ` + tx, nat: n });
-}
-
-/* ---- zonas: áreas que continuam agindo no mapa ----
-   dados.z = {n, tr:[{w:['ent','ini','fim','passo'],sv,cd,auto,dano:{expr,tipo,metade},cond,ef}], src, em, L, m, op, dif, mov, conc, mag, rest, q, anc} */
 const svParte = (d, tot) => (d.metade === 2 ? tot : d.metade ? Math.floor(tot / 2) : 0),
   metadeTx = m => (m === 2 ? ' (o mesmo se passar)' : m ? ' (metade se passar)' : '');
 const zonas = () => [...MO.m.values()].filter(o => o.tipo === 'area' && o.dados && o.dados.a && o.dados.b && o.dados.z);
@@ -379,50 +227,6 @@ const svCirculo = (t, sv) => {
   return !!(d.dano && d.dano.metade && (d.mg || d.dano.mg) && circuloDePoderProtege(t));
 };
 /* monta a zona de uma magia */
-function zonaMolde(f, d, sp, st, kind, dm) {
-  if (!SES || !cbOn('zon') || !d || /instant/i.test(d.dur || '')) return null;
-  const Z = zonaDe(d, sp),
-    mt = aoeMeuTok(),
-    z = { n: sp.nome, src: mt ? mt.id : null, tr: [] },
-    D = efDur(d.dur);
-  if (D) {
-    z.rest = D.n;
-    z.q = D.q;
-    z.anc = z.src;
-  }
-  if (d.conc) {
-    z.conc = 1;
-    z.mag = sp.nome;
-  }
-  if (!Z) return z;
-  ['em', 'op', 'dif', 'mov', 'cp'].forEach(k => {
-    if (Z[k]) z[k] = 1;
-  });
-  const w = String((f.sis === '2014' && Z.w14) || Z.w)
-    .split(' ')
-    .filter(Boolean);
-  if (w.length) {
-    const x = { w };
-    const ig = f.tl ? ignDe(f, { mag: 1 }) : '';
-    if (dm) x.dano = { expr: dm, tipo: d.tipo || '', metade: metadeDe(+sp.nv, d.n || sp.nome), mg: 1, ig };
-    if (Z.auto || Z.depois || !SVN[kind]) x.auto = 1;
-    else {
-      x.sv = SVN[kind];
-      x.cd = st.dc;
-    }
-    if (Z.cond) {
-      x.cond = Z.cond;
-      if (!Z.solto) x.ef = { src: z.src, zn: 1, ...(Z.dur || {}), ...(d.conc && !Z.dur ? { conc: 1, mag: sp.nome } : {}) };
-      if (Z.dur) delete x.ef.zn;
-    }
-    z.tr.push(x);
-  }
-  if (Z.mais) z.tr.push({ w: [Z.mais.w], sv: Z.mais.sv, cd: st.dc, dano: { expr: Z.mais.expr, tipo: Z.mais.tipo, metade: false, mg: 1 } });
-  z.semSv = Z.semSv ? 1 : 0;
-  z.cast = Z.cast ? 1 : 0;
-  return z;
-}
-/* uma vez por turno para cada zona e criatura */
 const ZFEZ = new Set();
 const zVez = () => {
   const I = iniObj();
@@ -741,7 +545,6 @@ function zonaModalHTML(o) {
 
 /* ---- reações de defesa: oferecidas antes de o dano entrar ----
    q = dados do ataque {t:total, n:dado, ca, c:corpo a corpo, s:token atacante} */
-const ELEM = ['acido', 'frio', 'fogo', 'eletrico', 'trovejante'];
 function magGasta(f, m) {
   const sp = f.magias[m.i];
   if (m.modo === 'slot') f.slots[m.lv] = (+f.slots[m.lv] || 0) + 1;
@@ -750,114 +553,6 @@ function magGasta(f, m) {
   else if (m.modo === 'pontos') swGastaPontos(f, calc(f), sp, m.lv);
 }
 /* opções do jogador. fx(v) devolve o novo dano */
-function reacFicha(f, c, t, v, tipo, q, de) {
-  const O = [],
-    ev = b => q && q.n !== 20 && q.t < (q.ca ?? c.ca) + b,
-    tp = semAc(tipo || ''),
-    ele = ELEM.some(e => tp.includes(e)),
-    ca = q ? (q.ca ?? c.ca) : c.ca;
-  const M = magBarata(f, c, 'escudo arcano');
-  if (M && (ev(5) || /mísseis mágicos/i.test(de || '')))
-    O.push({
-      n: 'Escudo Arcano',
-      d: q ? `CA ${ca + 5} contra ${q.t}: o ataque erra · gasta ${M.tx}` : 'anula os mísseis · gasta ' + M.tx,
-      fx: () => 0,
-      mag: M,
-      cast: 1,
-      ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
-    });
-  const F_ = feitosDe(f),
-    R_ = allRes(f, c),
-    vis = new Set(),
-    add = (x, d, fx, ac) => {
-      if (vis.has(x.n)) return;
-      const fe = feDe(f, x.k),
-        r = R_.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : semAc(z.n) === semAc(x.n)) && +z.max > 0);
-      if (r && r.max - (+(f.res || {})[r.id] || 0) < 1) return;
-      vis.add(x.n);
-      O.push({ n: x.n, d: d + (r ? ' · gasta 1 uso' : ''), fx, res: r && r.id, ...(ac ? { ac: 1 } : {}) });
-    };
-  F_.forEach(x => {
-    const s = x.t;
-    if (
-      !/rea[çc][ãa]o/i.test(s) ||
-      /aliado|acrobacia|crítico ou golpe|queda/i.test(s) ||
-      /^(Canalizar Divindade|Espíritos do Além|Manobra de Proteção)$/i.test(x.n)
-    )
-      return;
-    if (/^Defesa Superior do Caçador$/i.test(x.n) && f.sis === '2014' && !((f.esc || {}).cacador14 || []).includes('esquivasob')) return;
-    let m;
-    if (/^(Defletir Projéteis|Desviar Ataques)$/i.test(x.n)) {
-      if (!q || (/Projéteis/i.test(x.n) && q.c !== false) || (x.l < 13 && !/concuss|perfur|cortan/.test(tp) && tp)) return;
-      add(x, 'reduz 1d10' + sg(c.m.des + x.l), y => {
-        const r = rollExpr('1d10' + sg(c.m.des + x.l));
-        return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
-      });
-      return;
-    }
-    if (q && /metade/i.test(s) && /dano/i.test(s)) {
-      add(x, 'metade do dano: ' + Math.floor(v / 2), y => Math.floor(y / 2));
-      return;
-    }
-    if (/resistência/i.test(s) && /dano/i.test(s) && (!/elemental|ácido, elétrico/i.test(s) || ele) && (q || !/ataque/i.test(s))) {
-      add(x, 'resistência: ' + Math.floor(v / 2), y => Math.floor(y / 2));
-      return;
-    }
-    if ((m = s.match(/rea[çc][ãa]o:? \+(\d+) na CA/i)) && ev(+m[1])) {
-      add(x, `CA ${ca + +m[1]} contra ${q.t}: o ataque erra`, () => 0, 1);
-      return;
-    }
-    if ((/faz um ataque errar/i.test(s) || /^Eu Ilusório$/i.test(x.n)) && q) {
-      add(x, 'o ataque erra', () => 0, 1);
-    }
-  });
-  if (t) {
-    const A_ = ajOpc(t, t, { v, tipo, q, de });
-    A_.forEach(o => {
-      if (!vis.has(o.n)) {
-        vis.add(o.n);
-        O.push(o);
-      }
-    });
-  }
-  if (
-    temTal(f, ['duelista', 'duelista14']) &&
-    q &&
-    q.c !== false &&
-    ev(c.pb) &&
-    (f.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || W_ACUI.includes(baseArma(w))))
-  )
-    O.push({ n: 'Duelista Defensivo', d: `CA ${ca + c.pb} contra ${q.t}: o ataque erra`, fx: () => 0, ac: 1 });
-  {
-    const g = R_.find(z => z.id === 'sup'),
-      m = g && String(g.roll || '').match(/d(\d+)/),
-      n_ = g ? g.max - (+(f.res || {}).sup || 0) : 0;
-    if (q && q.c !== false && m && n_ > 0 && Object.values(f.esc || {}).some(L => Array.isArray(L) && L.includes('aparar'))) {
-      const b = f.sis === '2014' ? c.m.des : Math.max(c.m.des, c.m.for);
-      O.push({
-        n: 'Aparar',
-        d: 'reduz 1d' + m[1] + sg(b) + ' · gasta 1 dado de superioridade (' + n_ + ')',
-        res: 'sup',
-        fx: y => {
-          const r = rollExpr('1d' + m[1] + sg(b));
-          return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
-        }
-      });
-    }
-  }
-  const E_ = ele && magBarata(f, c, 'absorver elementos');
-  if (E_)
-    O.push({
-      n: 'Absorver Elementos',
-      d: 'resistência a ' + tipo + ': ' + Math.floor(v / 2) + ' · gasta ' + E_.tx,
-      fx: y => ({ v: Math.floor(y / 2), tx: `seu próximo acerto corpo a corpo causa +${E_.lv}d6 ${tipo}` }),
-      mag: E_
-    });
-  const I_ = q && q.s && MP.toks.has(q.s) && magBarata(f, c, 'repreensão infernal');
-  if (I_) O.push({ n: 'Repreensão Infernal', d: 'sofre o dano e revida contra ' + nomeVisto(MP.toks.get(q.s)), fx: y => y, depois: I_.i });
-  return O.filter(o => reaModo(f, o.n) !== 'n');
-}
-/* opções de monstro, para o mestre */
 function reacMon(t, v, q) {
   const m = mpInfo(t).mon,
     ca = q.ca ?? mpInfo(t).ca ?? 10,

@@ -87,6 +87,7 @@ const tipoTx = tipo => {
 };
 const tipoFl = (tipo, fl) => (tipo && !/;/.test(tipo) ? tipo + ';' + fl : tipo);
 /* depois de "!" vão os tipos que ignoram resistência ("*" = todos); "^fogo" = 1 no dado de fogo vale 2 */
+const igPoe = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
 const IGN_EL = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
   ignAdep = f => (f.tl || []).filter(x => x.k === 'elemental' || x.k === 'elemental14').length;
 function ignDe(f, o = {}) {
@@ -305,6 +306,68 @@ function defFicha(f) {
   return L;
 }
 /* lista de monstro ou token: "fogo; concussão e cortante não mágicos" */
+const defLista = (tx, tp, n) =>
+  String(tx || '')
+    .split(/[;.]/)
+    .filter(x => x.trim() && !/empunhad/i.test(x))
+    .map(x => ({ tp, t: tiposDe(x), nm: /n[ãa]o[- ]m[áa]gic/i.test(x), n, on: true }))
+    .filter(x => x.t.length);
+function defDe(t) {
+  const i = mpInfo(t),
+    d = (t && t.dados) || {},
+    L = t && t.x != null ? auraDef(t) : [];
+  if (i.f) L.push(...defFicha(i.f).filter(x => x.on));
+  else if (i.mon) ['res', 'imu', 'vul'].forEach(k => L.push(...defLista(i.mon[k], k, '')));
+  ['res', 'imu', 'vul'].forEach(k => L.push(...defLista(d[k], k, '')));
+  efsDe(t).forEach(e => {
+    ['res', 'imu', 'vul'].forEach(k => {
+      if (e[k]) L.push({ tp: k, t: tiposDe(e[k]), n: e.n, on: true });
+    });
+  });
+  if (i.cond.includes('petrificado')) {
+    L.push({ tp: 'res', t: DTIPOS, n: 'Petrificado', on: true });
+    if (regraDe(t) === '2014') L.push({ tp: 'imu', t: ['veneno'], n: 'Petrificado', on: true });
+  }
+  return L;
+}
+/* dano depois das defesas: {v, txt, m}. Cada tipo é calculado em separado; resistência e vulnerabilidade não acumulam com elas mesmas */
+function danoCalc(L, tipo, v) {
+  const q = tipoLe(tipo),
+    S = q.p.reduce((a, x) => a + x[1], 0) || 1,
+    tx = [];
+  let falta = v,
+    out = 0;
+  const bate = (x, n) => x.t.includes(n) && !(x.nm && q.m) && !(x.sp && !q.s);
+  q.p.forEach(([n, p], i) => {
+    const a = i === q.p.length - 1 ? falta : Math.min(falta, Math.round((v * p) / S));
+    falta -= a;
+    const g = k => L.find(x => x.tp === k && bate(x, n)),
+      de = x => (x && x.n ? ' (' + x.n + ')' : ''),
+      im = g('imu'),
+      re0 = g('res'),
+      ig = q.ig.includes('*') || q.ig.includes(n),
+      re = ig ? null : re0,
+      vu = g('vul');
+    if (ig && re0 && !im) tx.push((q.p.length > 1 ? n + ': ' : '') + 'ignora resistência');
+    let r = a;
+    if (im) {
+      r = 0;
+      tx.push((q.p.length > 1 ? n + ': ' : '') + 'imune' + de(im));
+    } else {
+      if (re) {
+        r = Math.floor(r / 2);
+        tx.push((q.p.length > 1 ? n + ': ' : '') + 'resistência' + de(re));
+      }
+      if (vu) {
+        r *= 2;
+        tx.push((q.p.length > 1 ? n + ': ' : '') + 'vulnerável' + de(vu));
+      }
+    }
+    out += r;
+  });
+  return { v: out, txt: tx.join(' · '), mudou: out !== v || tx.length > 0 };
+}
+/* Mestre em Armadura Pesada: só dano físico, vestindo armadura pesada */
 function redPesada(f, c, tipo) {
   const a = ARM[f.armadura];
   if (!a || a[2] !== 'p') return 0;
@@ -321,6 +384,34 @@ const DEF_N = { res: 'Resistência', imu: 'Imunidade', vul: 'Vulnerabilidade' },
       : TP_FIS.every(n => x.t.includes(n))
         ? ['dano físico', ...x.t.filter(n => !TP_FIS.includes(n))].join(', ')
         : x.t.join(', ');
+function defPainel(f) {
+  const L = defFicha(f),
+    on = L.filter(x => x.on && x.t.length),
+    ro = RO && f.id === RO_ID,
+    res = k => [...new Set(on.filter(x => x.tp === k).map(x => defTp(x) + (x.nm ? ' não mágico' : '') + (x.sp ? ' de magias' : '')))].join(', ');
+  const resumo = ['res', 'imu', 'vul']
+    .filter(res)
+    .map(k => DEF_N[k] + ': ' + res(k))
+    .join(' · ');
+  return (
+    `<details class="pvmax defd"${window._defOpen ? ' open' : ''}><summary>🛡 Defesas contra dano ${resumo ? `<span style="color:var(--gold)">· ${esc(resumo)}</span>` : '<span class="mute">(nenhuma)</span>'}${ignAdep(f) > (f.ignE || []).length ? ' <span style="color:var(--acc)">· ⚠ escolha o tipo do Adepto Elemental</span>' : ''}</summary>` +
+    (`<p class="mute" style="font-size:13px;margin:6px 0">O dano recebido na mesa já entra com estes cortes. As que dependem de ação, forma` +
+      ` ou duração começam desligadas: ligue quando valerem.</p>`) +
+    `<div style="display:grid;gap:8px">${L.map(x => `<div class="defl"><button class="chip${x.on ? ' on' : ''}" data-a="defliga" data-v="${esc(x.k)}" aria-pressed="${x.on}"${ro || (x.fur !== undefined && false) ? ' disabled' : ''}>${x.on ? '✓ ' : ''}${DEF_N[x.tp]}${x.t.length ? ': ' + esc(defTp(x)) : ''}${x.nm ? ' (não mágico)' : ''}${x.sp ? ' (só de magias)' : ''}</button>` + ` <small class="mute">${esc(x.n)}${x.fur !== undefined ? ' · junto com o bônus de Fúria' : x.sit && !x.on ? ' · ligue quando valer' : ''}</small>${x.man && !ro ? `<button class="x" data-a="defapaga" data-v="${esc(x.man)}" aria-label="Apagar ${esc(x.n)}">×</button>` : ''}${(x.esc || ((f.defE || {})[x.k] && f.defE[x.k].t)) && !ro ? `<div class="chips" style="margin-top:4px">${x.t.length ? '' : '<span style="color:var(--acc);font-size:13px">⚠ escolha o tipo:</span>'}${(x.op || DTIPOS).map(n => `<button class="chip${x.t.includes(n) ? ' on' : ''}" data-a="deftipo" data-v="${esc(x.k)}" data-k="${n}" data-n="${x.esc ? x.n2 || 1 : 1}"` + ` style="min-height:28px;font-size:12px">${n}</button>`).join('')}</div>` : ''}</div>`).join('') || '<p class="mute" style="margin:0;font-size:13px">Nada encontrado nas características, ' + 'espécie, talentos e itens em uso.</p>'}</div>${(() => {
+      const t = !ro && tokDaFicha(),
+        A_ = t ? auraDef(t) : [];
+      return A_.length
+        ? `<p style="margin:8px 0 0;font-size:14px">✨ <b>De auras por perto:</b> ${A_.map(x => esc(DEF_N[x.tp].toLowerCase() + ' a ' + defTp(x) + (x.sp ? ' (só de magias)' : '') + ' · ' + x.n)).join('; ')}</p>`
+        : '';
+    })()}${ignPainel(f, ro)}${ro ? '' : '<button class="btn sm" data-a="defnova2" style="margin-top:8px">+ Defesa</button>'}</details>`
+  );
+}
+function ignPainel(f, ro) {
+  const n = ignAdep(f),
+    S = (f.ignE || []).slice(0, n),
+    o = tipoLe('x;' + ignDe(f)).ig.filter(x => x[0] !== '^');
+  return `${n ? `<div style="margin-top:10px"><b>🔥 Adepto Elemental</b><p class="mute" style="font-size:13px;margin:2px 0 6px">${S.length ? 'Suas magias ignoram resistência a este tipo, e 1 no dado vale 2.' : '<span style="color:var(--acc)">⚠ Escolha o tipo' + (n > 1 ? ' (' + n + ')' : '') + ' para o talento funcionar.</span>'}</p>` + `<div class="chips">${IGN_EL.map(t => `<button class="chip${S.includes(t) ? ' on' : ''}" data-a="ignel" data-v="${t}" aria-pressed="${S.includes(t)}"${ro ? ' disabled' : ''}>${t}</button>`).join('')}</div>` + `</div>` : ''}${o.length ? `<p style="margin:8px 0 0;font-size:14px">🗡 <b>Seu dano ignora resistência a:</b> ${esc(o.includes('*') ? 'todo dano' : o.join(', '))}</p>` : ''}`;
+}
 const MAG_DEFESC = { 'proteção contra energia': ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'] },
   TP_CAOS = ['ácido', 'frio', 'fogo', 'energia', 'elétrico', 'veneno', 'psíquico', 'trovejante'];
 function tipoPergunta(d) {

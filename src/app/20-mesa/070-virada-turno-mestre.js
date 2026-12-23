@@ -1,5 +1,22 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
 const entToks = e => (e && e.dados ? [...MP.toks.values()].filter(t => entTem(e, t)) : []);
+let CONCA = null;
+function concMudou(f) {
+  if (!SES || !f || ehCpr(f)) return;
+  const m = minhaFicha();
+  if (!m || m.id !== f.id) return;
+  const k = f.id + '|' + (f.conc || '');
+  if (CONCA === k) return;
+  CONCA = k;
+  [60, 1700].forEach(ms =>
+    setTimeout(() => {
+      if (SES) {
+        concMinha();
+        zonaVigia();
+      }
+    }, ms)
+  );
+}
 const ladoBase = t => (t.dados || {}).lado || (t.membro || (t.dono && SES.mestre && t.dono !== SES.mestre) ? 'ali' : 'ini');
 /* combate só entre jogadores = cada um por si. O mestre pode forçar ou desligar (cfg.pvp) */
 const pvpAuto = () => {
@@ -39,6 +56,8 @@ function alcDe(t) {
     );
   return 1.5;
 }
+const jogoDePes = f => !!f && (f.classes || []).some(x => x.c === 'ladino' && /espadachim/.test(x.sk || '') && +x.n >= 3);
+/* quem ganha ataque de oportunidade se t for de (x0,y0) até (x1,y1) */
 const armaHaste = (w, f) => {
   if (!w || w.flag === 'r' || w.ativa === false) return false;
   const n = baseArma(w) || w.nome || '',

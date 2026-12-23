@@ -1,0 +1,43 @@
+"""A mesa virtual (src/mod/mesa) só é baixada quando alguém entra numa mesa. Com ?mesa=depois a página de teste faz como o site
+publicado: abre a tela inicial, a ficha, a Oficina e o Tomo sem a mesa, e conjurar ou subir de nível fora de uma mesa não quebra.
+Ao abrir a lista de mesas, o módulo carrega e as funções provisórias (ponte) viram as de verdade. Uso: python testes/mesa_preguicosa.py"""
+import os, sys
+from playwright.sync_api import sync_playwright
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); SAIDA = os.path.join(AQUI, 'saida'); os.makedirs(SAIDA, exist_ok=True)
+h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
+i = h.rindex('\nroute();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);route();\n}' + h[i + len('\nroute();\n}'):]
+F = [0, 0]
+def ok(n, c, x=''):
+    F[0 if c else 1] += 1; print(('ok   ' if c else 'FALHA') + ' ' + n + ('' if c else '  >> ' + str(x)))
+
+with sync_playwright() as p:
+    b = p.chromium.launch(); cx = b.new_context(viewport={'width': 1200, 'height': 850}); erros = []
+    cx.route('**/*', lambda r: r.fulfill(body=h, content_type='text/html') if r.request.url.split('?')[0].split('#')[0] == 'http://forja.test/' else r.abort())
+    cx.add_init_script("localStorage.setItem('forja.semconta','1')")
+    g = cx.new_page(); g.on('pageerror', lambda e: erros.append(str(e)))
+    g.goto('http://forja.test/?mesa=depois'); g.wait_for_timeout(800)
+    E = lambda s: g.evaluate('s=>window.__ev(s)', s); W = lambda n=400: g.wait_for_timeout(n)
+    carregada = lambda: E("typeof window.atkInfo === 'function'")
+    ok('a página abre sem baixar a mesa', not carregada())
+    ok('a ponte está no lugar (função provisória)', 'mesaChama' in E("String(window.efTira)"))
+    # ficha, conjurar e descansar fora de uma mesa
+    E("exemplo()"); W(300)
+    fid = E("Object.keys(fichas)[0]")
+    E(f"openFicha('{fid}')"); W(500)
+    ok('a ficha abre', E("!document.querySelector('#v-ficha').hidden"))
+    E("(()=>{const f=F();f.magias=[{nome:'Mísseis Mágicos',nv:1,prep:true},{nome:'Curar Ferimentos',nv:1,prep:true}];f.classes=[{c:'mago',n:3}];save(f)})()")
+    E("doCast(0,'slot',1)"); W(300); E("doCast(1,'slot',1)"); W(300)
+    E("act.curto()"); W(200); E("act.longo()"); W(300)
+    ok('conjurar e descansar fora da mesa não quebra', not erros, erros[:3])
+    for v in ['inicio', 'oficina', 'tomo', 'novidades']:
+        E(f"location.hash='#{v}'"); W(500)
+    ok('tela inicial, Oficina, Tomo e Novidades sem a mesa', not erros and not carregada(), erros[:3])
+    # entrar na lista de mesas carrega o módulo
+    E("location.hash='#sessoes'"); W(2000)
+    ok('a lista de mesas carrega o módulo da mesa', carregada())
+    ok('a ponte virou a função de verdade', 'mesaChama' not in E("String(window.efTira)"))
+    ok('a lista de mesas aparece', E("!document.querySelector('#v-sessoes').hidden && document.querySelector('#v-sessoes').innerText.trim().length>0"))
+    g.screenshot(path=os.path.join(SAIDA, 'mesa_preguicosa.png'))
+    ok('nenhum erro na página', not erros, erros[:3])
+    b.close()
+print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

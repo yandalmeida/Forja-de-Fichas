@@ -1,4 +1,103 @@
+const DSF = { L: [], g: null, mudo: 0, com: new Map(), vi: new Set(), sid: null, rt: 0 },
+  DSF_MAX = 40;
 const cpy = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const DSF_K = {
+  eco: 'ação ou movimento',
+  exa: 'exaustão',
+  plano: 'plano',
+  vinv: 'ver invisível',
+  auras: 'auras',
+  lado: 'lado',
+  mu: 'usos',
+  mon: 'ficha',
+  max: 'PV máximos',
+  ca: 'CA'
+};
+function dsfTx(E_) {
+  const P = [];
+  if (E_.ini) P.push('Turno: ' + E_.ini.de + ' → ' + E_.ini.pa);
+  const ids = [...new Set(E_.it.map(i => i.id))];
+  ids.forEach(id => {
+    const L = E_.it.filter(i => i.id === id),
+      q = [],
+      g = k => L.find(i => i.k === k);
+    const hp = g('hp'),
+      te = g('temp'),
+      co = g('cond'),
+      ef = g('efs');
+    if (hp) {
+      const v = (+hp.d || 0) - (+hp.a || 0);
+      q.push(hp.a === undefined ? 'PV definidos' : (v < 0 ? '−' + -v : '+' + v) + ' PV');
+    }
+    if (te && !hp) {
+      const v = (+te.d || 0) - (+te.a || 0);
+      q.push((v < 0 ? '−' + -v : '+' + v) + ' PV temp.');
+    }
+    if (co) {
+      const a = co.a || [],
+        d = co.d || [];
+      d.filter(k => !a.includes(k)).forEach(k => q.push('+ ' + condNm(k)));
+      a.filter(k => !d.includes(k)).forEach(k => q.push('− ' + condNm(k)));
+    } else if (ef) {
+      const a = ef.a || [],
+        d = ef.d || [],
+        n = d.filter(e => !a.some(x => x.id === e.id)),
+        s_ = a.filter(e => !d.some(x => x.id === e.id));
+      n.forEach(e => q.push('+ ' + e.n));
+      s_.forEach(e => q.push('− ' + e.n));
+      if (!n.length && !s_.length && !E_.ini) q.push('efeitos');
+    }
+    if (g('x') || g('y')) q.push('moveu');
+    if (g('tam')) q.push('tamanho');
+    if (g('oculto')) q.push(g('oculto').d ? 'ocultou' : 'mostrou');
+    if (!q.length) {
+      const o = [...new Set(L.map(i => DSF_K[i.k] || 'alteração'))];
+      if (!E_.ini) q.push(o.slice(0, 2).join(', '));
+    }
+    if (q.length) P.push(L[0].nm + ': ' + q.slice(0, 3).join(', '));
+  });
+  E_.pc.forEach(x => P.push(x.nm + ': ' + (x.cura ? '+' : '−') + x.v + ' PV'));
+  return P.slice(0, 3).join(' · ') + (P.length > 3 ? ' · mais ' + (P.length - 3) : '') || 'Alteração';
+}
+const dsfUlt = () => (SES && SES.souMestre && DSF.sid === SES.id ? DSF.L[DSF.L.length - 1] : null);
+function dsfVolta(n) {
+  if (!SES || !SES.souMestre || MO.avz) return;
+  const F_ = [];
+  let perd = [];
+  for (let i = 0; i < (n || 1); i++) {
+    const E_ = dsfUlt();
+    if (!E_ || (DSF.g && DSF.g === E_)) break;
+    DSF.L.pop();
+    perd = perd.concat(dsfAplica(E_, true));
+    rsDesfaz(E_);
+    F_.push(E_);
+  }
+  if (!F_.length) {
+    sesAvisoTxt('↶ Nada para desfazer.');
+    return;
+  }
+  dsfPinta();
+  const tx =
+      '↶ Desfeito: ' +
+      esc(F_.length > 1 ? F_.length + ' mudanças' : dsfTx(F_[0])) +
+      (perd.length ? ' <small>(não deu: ' + esc([...new Set(perd)].join(', ')) + ')</small>' : ''),
+    pode = F_.every(E_ => !E_.pc.length && !E_.objs.length);
+  desfaz(
+    tx,
+    () => {
+      if (!pode) return;
+      [...F_].reverse().forEach(E_ => {
+        dsfAplica(E_, false);
+        E_.t = 0;
+        DSF.L.push(E_);
+      });
+      dsfPinta();
+      sesAvisoTxt('↷ Refeito.');
+    },
+    9000,
+    pode ? 'Refazer' : ''
+  );
+}
 const OBH = { L: [], g: null, sid: null },
   obLe = () => {
     if (!SES) return [];
@@ -24,6 +123,50 @@ function cbMinhaVez() {
   if (!e || !e.dados) return false;
   if (e.dados.u === SBuser.id) return true;
   return [e.dados.tok, ...(e.dados.toks || [])].some(id => cbMeuTok(id && MP.toks.get(id)));
+}
+function cbPode(go) {
+  if (CB.passe) {
+    CB.passe = false;
+    return true;
+  }
+  if (!SES || SES.souMestre || !cbTrava()) return true;
+  if (!MO.last && !CB.carr) {
+    CB.carr = true;
+    moCarrega().then(() => {
+      CB.carr = false;
+      if (MO.last) go();
+    });
+    return false;
+  }
+  const I = iniObj();
+  if (!I || !I.dados || !I.dados.on) {
+    const prep = iniModo(),
+      semIni = prep && !iniEnts().some(e => e.dados.u === SBuser.id) && !!mpFicha(SBuser.id).c;
+    modal(
+      `<h3>⚔ Fora de combate</h3><p>${prep ? 'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.' : 'Ataques, magias ofensivas e pedidos de salvaguarda só valem com o combate ativo. ' + 'Peça ao mestre para ativar o modo combate.'}</p>` +
+        (`<div class="row" style="justify-content:flex-end;gap:8px">${semIni ? '<button class="btn pri" data-a="inimeum">🎲 Rolar iniciativa</button>' : ''}<button` +
+          ` class="btn" data-a="fechamodal">Ok</button>`) +
+        `</div>`
+    );
+    return false;
+  }
+  if (cbMinhaVez()) return true;
+  CB.go = go;
+  if (SES && sesCpr(SES)) {
+    modal(
+      `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
+        `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button>` +
+        `</div>`
+    );
+    return false;
+  }
+  modal(
+    `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como` +
+      ` um ataque de oportunidade.</p>` +
+      `<p class="mute" style="margin:0 0 10px">${incapDe(aoeMeuTok()) ? '🚫 Você está ' + condNm(incapDe(aoeMeuTok())) + ' e não pode usar reações.' : cbReacUsada() ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.' : '⚡ Reação disponível.'}</p>` +
+      `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>${cbReacUsada() || incapDe(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>'}</div>`
+  );
+  return false;
 }
 const iniEnts = () =>
   [...MO.m.values()]

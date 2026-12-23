@@ -12,6 +12,24 @@ const SES_K = 'forja.sessao';
    Abre a mesa como quem só assiste: vê o que os jogadores veem, sem controles, e nunca grava nada. */
 const TV = location.hash === '#tv';
 const sesNick = () => nickDe(SBuser) || String((SBuser && SBuser.email) || 'Jogador').split('@')[0];
+function sesAvisoEl() {
+  let el = $('#sesAv');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sesAv';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function sesAvisoTxt(t) {
+  const el = sesAvisoEl();
+  el.textContent = t;
+  el.className = 'show';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => (el.className = ''), 6000);
+}
 const RG0 = { sis: '2024', prog: 'marcos', nv: 1, pv: 'livre', atr: 'livre', hb: 'sim', txt: '' },
   RG_OP = {
     sis: [
@@ -86,6 +104,122 @@ let sesLista = null,
   sesListaT = 0;
 /* quando as fichas chegam da nuvem depois da tela de Sessões já desenhada (primeiro login, link de convite), a lista
    "Personagem que você vai usar" é refeita sem perder o que a pessoa já escolheu ou digitou */
+const ALM = { q: '', ed: '', cat: '', ab: new Set(), L: null };
+const almCpr = () => modoSis() === 'cpr';
+// no SW5e: as regras de 2014 do D&D sem o tema Magia (poderes usam pontos) e com o que o SW5e muda (almanaque_sw5e.js)
+const almSw = () => modoSis() === 'sw5e';
+function almTexto() {
+  if (almCpr()) return window.ALMTX_CPR || '';
+  const base = window.ALMTX || '';
+  if (!almSw()) return base;
+  const semMagia = base.replace(/^## Magia\|[^\n]*\n[\s\S]*?(?=^## )/m, '');
+  return semMagia + '\n' + (window.ALMTX_SW || '');
+}
+function almLe() {
+  const cp = modoSis();
+  if (ALM.L && ALM.Lcp === cp) return ALM.L;
+  ALM.Lcp = cp;
+  ALM.ab.clear();
+  const L = [];
+  let g = '',
+    ic = '',
+    e = null;
+  almTexto()
+    .split('\n')
+    .forEach(l => {
+      if (l.startsWith('## ')) {
+        [g, ic] = l.slice(3).split('|');
+        return;
+      }
+      if (l.startsWith('# ')) {
+        const [n, k] = l.slice(2).split(' ~ ');
+        e = { i: L.length, n, k: k || '', g, ic, tx: [], ver: [] };
+        L.push(e);
+        return;
+      }
+      if (!e || !l.trim()) return;
+      if (l.startsWith('> ')) {
+        e.ver = l
+          .slice(2)
+          .split(';')
+          .map(x => x.trim());
+        return;
+      }
+      const m = l.match(/^@(14|24) (.*)$/);
+      e.tx.push(m ? [m[1], m[2]] : ['', l]);
+    });
+  L.forEach(e => {
+    e.bn = semAc(e.n);
+    e.bk = semAc(e.k);
+    e.b24 = semAc(
+      e.tx
+        .filter(x => x[0] !== '14')
+        .map(x => x[1])
+        .join(' ')
+    );
+    e.b14 = semAc(
+      e.tx
+        .filter(x => x[0] !== '24')
+        .map(x => x[1])
+        .join(' ')
+    );
+    e.dif = e.tx.some(x => x[0]);
+  });
+  return (ALM.L = L);
+}
+/* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
+const almNeg = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function almCorpo(e, ed) {
+  const L = e.tx.filter(x => !x[0] || x[0] === ed);
+  let h = '',
+    ul = 0,
+    tb = null;
+  const fim = () => {
+    if (ul) {
+      h += '</ul>';
+      ul = 0;
+    }
+    if (tb) {
+      h +=
+        `<div class="almt"><table class="mdt">${tb.map((r, i) => `<tr>${r.map(c => (i ? `<td>${almNeg(c)}</td>` : `<th>${almNeg(c)}</th>`)).join('')}</tr>`).join('')}</table>` +
+        `</div>`;
+      tb = null;
+    }
+  };
+  L.forEach(([q, l]) => {
+    if (l.startsWith('|')) {
+      if (ul) fim();
+      const r = l
+        .split('|')
+        .slice(1, -1)
+        .map(x => x.trim());
+      if (tb && tb[0].length !== r.length) fim();
+      (tb = tb || []).push(r);
+      return;
+    }
+    if (tb) fim();
+    if (l.startsWith('- ')) {
+      if (!ul) {
+        h += '<ul>';
+        ul = 1;
+      }
+      h += `<li>${almNeg(l.slice(2))}</li>`;
+      return;
+    }
+    fim();
+    h += `<p>${almNeg(l)}</p>`;
+  });
+  fim();
+  if (e.dif && !almSw())
+    h +=
+      `<p class="almd">Texto das regras de 20${ed}. <button class="almln" data-a="almed" data-v="${ed === '24' ? '14' : '24'}">Ver como é em` +
+      ` 20${ed === '24' ? '14' : '24'}</button>` +
+      `</p>`;
+  if (e.ver.length)
+    h += `<p class="almv">Veja também: ${e.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ')}</p>`;
+  return h;
+}
+/* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */
 let sesImgSemTit = false,
   imgQ = '',
   sesImgs = [],

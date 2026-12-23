@@ -141,23 +141,6 @@ function concMinha() {
   invVigia(mt, f);
 }
 /* chamada a cada gravação da ficha: se a concentração mudou, confere os efeitos na hora em vez de esperar o próximo ciclo */
-let CONCA = null;
-function concMudou(f) {
-  if (!SES || !f || ehCpr(f)) return;
-  const m = minhaFicha();
-  if (!m || m.id !== f.id) return;
-  const k = f.id + '|' + (f.conc || '');
-  if (CONCA === k) return;
-  CONCA = k;
-  [60, 1700].forEach(ms =>
-    setTimeout(() => {
-      if (SES) {
-        concMinha();
-        zonaVigia();
-      }
-    }, ms)
-  );
-}
 function concVigia() {
   concMinha();
   zonaVigia();
@@ -315,8 +298,6 @@ const semOport = t => {
   const m = mpInfo(t).mon;
   return !!(m && (m.tr || []).some(x => /não provoca(m)? ataques? de oportunidade/i.test(x.t || '')));
 };
-const jogoDePes = f => !!f && (f.classes || []).some(x => x.c === 'ladino' && /espadachim/.test(x.sk || '') && +x.n >= 3);
-/* quem ganha ataque de oportunidade se t for de (x0,y0) até (x1,y1) */
 function oaQuem(t, x0, y0, x1, y1, a0) {
   if (SES && sesCpr(SES)) return [];
   const a1 = altDe(t);
