@@ -12,4 +12,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | importar-pdf | livre |
 | organizacao | livre (catálogo do Cyberpunk sob demanda publicado: 2026.12.26-b) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
-| hub | conta 2 · claude/hub · 23/12/2026 14:35 (desenho do hub) |
+| hub | livre (hub publicado: 2026.12.26-f; ver docs/frentes/hub.md) |
