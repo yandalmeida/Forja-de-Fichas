@@ -1,0 +1,43 @@
+# Plano de padronização do Forja (a partir de 22/12/2026)
+
+Objetivo do dono: **todos os modos (D&D, SW5e, Cyberpunk RED) seguem o mesmo padrão** — as mesmas funções e telas em todo o Forja;
+muda só o que é regra de cada sistema e o visual. Junto, terminar a modulação do código.
+
+A análise completa (com os códigos de cada item: B = quebrado, P = paridade entre modos, A = automação D&D, S = SW5e, C = Cyberpunk,
+D = conteúdo D&D, Q = qualidade/modernização) está no documento "Forja de Fichas: análise completa" do dono, no Claude.
+Este arquivo é a versão de trabalho: cada conta marca aqui o que terminou (`✅ versão`), no mesmo commit do trabalho.
+
+## Divisão entre as contas
+
+- **Conta 1:** D&D, SW5e, a parte comum dos modos (telas, mesa, ficha, núcleo, `pagina.html`, CSS base) e a modulação.
+- **Conta 2:** Cyberpunk, só dentro das pastas dele: `src/app/90-cyberpunk/`, `src/mod/cpr-*`, `src/mod/net`, `src/catalogos/cpr*.js`, `ferramentas/cpr/`.
+- Precisa de algo fora das suas pastas? Anote em "Pedidos entre contas" (abaixo) e quem cuida daquela pasta faz.
+- Nomes globais que o Cyberpunk usa (funções da mesa, do núcleo, da ficha) só mudam combinando antes, por este arquivo.
+
+### Durante a etapa de módulos de mesa, ficha e núcleo (leva 8b)
+
+A conta 1 vai reorganizar o estado da mesa e mover mesa, ficha e núcleo para `src/mod/`. Enquanto isso, a conta 2:
+- segue no que vive só dentro do Cyberpunk (cyberware com efeito, munição, ciberpsicose/terapia/drogas, Data Pool com o Mercado,
+  ficha no celular, inimigos e conteúdo, Prettier nas pastas dele);
+- deixa para depois o que mexe em combate e mapa (tiro mirado, agarrar, tokens do reforço do Policial, encontros, Regras da mesa);
+- faz rebase a cada leva para pegar as mudanças de nome.
+A conta 1 avisa aqui quando a etapa começar e quando acabar.
+
+## Levas (em ordem)
+
+| Leva | O que entra | Itens da análise | Conta | Situação |
+|---|---|---|---|---|
+| 1. Urgentes | talentos repetidos; CSS fora da página (limite de 200 KB); ficha do Cyberpunk com volta à sessão e aviso de somente leitura; Fúria e "zera ao fim do combate"; Atirador de Elite; Conjurador de Guerra; exaustão; CA sem armadura do SW5e; textos vencidos do SW5e; botão desligado com cara de ligado; nome em inglês da Bolsa | B1, Q1, P1/B2, A1, A2, A4, A5, A9, S1, P6, B5, D4 | 1 | em andamento |
+| 2. Base comum dos modos | registro de ganchos por modo em `SISTEMAS`; menu da tela inicial único; biblioteca de tokens, compartilhar e desfazer no Cyberpunk; opções de tema que não fazem nada; mesmo texto e posição para a mesma coisa; ficha do Cyberpunk no celular; palavras do D&D no SW5e | Q5, P14, P2, P4, P5, P7, P13, B6, B8 | 1 (2 na ficha do Cyberpunk) | |
+| 3. Paridade de telas | almanaque e importar PDF do SW5e; condições de cada sistema; Regras da mesa, descanso e cura no Cyberpunk; consulta igual nos três; encontros e sons por sistema | P3, P8, P10, P11/S5, P12, P15, P16, C10 | 1 e 2 | |
+| 4. Automação D&D | dano extra preso à concentração; Destruições; empurrões; "usar de novo"; truques; Auxílio, Dissipar, Revivificar; subclasses, talentos de 2024, varinhas e poções | A3, A6–A8, A10–A18 | 1 | |
+| 5. Automação SW5e | recursos de classe, tipos de dano, bestiário corrigido, poderes, propriedades das armas | S2–S4, S6, S9–S13 | 1 | |
+| 6. Mecânica do Cyberpunk | cyberware, munição, tiro mirado, agarrar, papéis, Tech, ciberpsicose, terapia, drogas, Data Pool | C1–C9, B7, C11–C20 | 2 | pode começar já (só dentro das pastas dele) |
+| 7. Conteúdo D&D | conferência de 2014; itens mágicos; magias de 2014; magias de subclasse; Artífice 2024; almanaque | D1–D3, D5–D13 | 1 | |
+| 8a. Desempenho e módulos leves | SW5e e Cyberpunk carregados só por quem usa; Oficina, telas e consulta em módulo; testes estáveis; aviso de armazenamento cheio; injeção nos três modos; código morto; nomes de arquivo | Q2, Q4, Q7–Q11, B13 (Q3: conta 2) | 1 e 2 | |
+| 8b. Módulos de mesa, ficha e núcleo | separar o estado da mesa; mesa, ficha e núcleo em `src/mod/` | Q6 | 1 (conta 2 segue as regras acima) | |
+| 9. Suplementos do SW5e | Expanded Content, Wretched Hives, Starships | — | 1 | |
+
+## Pedidos entre contas
+
+(uma linha por pedido: data · quem pede · o que · arquivo)
