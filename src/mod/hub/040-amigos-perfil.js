@@ -155,14 +155,16 @@ function amigosHTML() {
   const conversar = a =>
     `<span class="hubConta"><button data-a="dmconversa" data-v="${a.user_id}" data-k="${esc(a.nome)}">Mensagem</button></span>`;
   const presencaTx = a => (a.presenca === 'ausente' ? 'ausente' : a.online ? 'online agora' : quandoVisto(a.visto) || 'offline');
-  const lista = aceitos.map(a => linha(a, conversar(a), presencaTx(a))).join('');
+  const lista = listaAgrupadaHTML(aceitos, a => linha(a, conversar(a), presencaTx(a))); // 045-grupos-amigos.js
   const esperando = enviados.length ? `<p class="hubNota">${enviados.length} pedido${enviados.length > 1 ? 's' : ''} esperando resposta.</p>` : '';
   const vazio = !aceitos.length && !recebidos.length ? '<p>Ainda sem amigos por aqui. Passe o seu código para quem joga com você.</p>' : '';
   return (
     `<section class="hubVidro hubSecao"><h2>Amigos${online ? ` <span class="hubSelo2">${online} online</span>` : ''}</h2>` +
     meuCartaoHTML() +
     `${vazio}<div class="hubAmigos">${pedidos}${lista}</div>${esperando}` +
-    `<div class="hubConta">${botaoMensagensHTML()}<button class="btn hubSec" data-a="amigoadd">Adicionar amigo</button></div>` +
+    `<div class="hubConta">${botaoMensagensHTML()}<button class="btn hubSec" data-a="amigoadd">Adicionar amigo</button>` +
+    (aceitos.length ? '<button class="btn hubSec" data-a="gruposorganiza">Grupos</button>' : '') +
+    '</div>' +
     `<button class="hubCodigo" data-a="codigocopia" title="Copiar">Seu código de amizade <b>${esc(amigos.perfil.codigo)}</b></button></section>`
   );
 }

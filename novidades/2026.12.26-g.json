@@ -1,6 +1,9 @@
 {
  "data": "2026-12-23",
- "titulo": "Mundos à vista",
+ "titulo": "Mundos à vista e grupos de amigos",
+ "novo": [
+  "Grupos de amigos: no bloco Amigos, o botão Grupos cria grupos como \"Família\" ou \"Mesa de sábado\". Cada grupo aparece separado e pode ser minimizado. Só você vê os seus grupos."
+ ],
  "melhor": [
   "Na página principal, os três mundos (D&D, SW5e e Cyberpunk RED) agora ficam logo no topo, com um botão Abrir, para chegar mais rápido aos seus personagens."
  ],

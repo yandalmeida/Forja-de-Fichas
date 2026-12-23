@@ -58,3 +58,6 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 - Mundos saíram do pé da página para o topo (`section.hubMundosTopo` em `desenhaHub`, antes da `.hubGrade`), com cartões maiores na cor
   do sistema e um "Abrir" (`::before`); no celular ficam compactos. Contagem passou a dizer "personagens".
 - `avatarHTML(pessoa, presenca, foto)`: o meu cartão e o meu perfil usam `pfFoto()` (a foto da conta, a mesma do topo); amigos seguem com iniciais.
+- Grupos de amigos (`src/mod/hub/045-grupos-amigos.js`): `PF.gruposAmigos=[{id,nome,membros,fechado}]` (vai para a conta com o perfil,
+  sem banco); `PF.outrosFechado` para "Outros amigos". `listaAgrupadaHTML` monta os blocos; caixa "Grupos" (`gruposorganiza`) cria,
+  renomeia, apaga e escolhe o grupo de cada amigo (um grupo por amigo, até 12 grupos).

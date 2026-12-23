@@ -349,3 +349,23 @@ body[data-visitante] .fab,body[data-visitante] .tray{display:none}
 .hubAv img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 @media (max-width:600px){.hubMundosTopo .hubMundo{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 14px}
   .hubMundosTopo .hubMundo svg{width:44px;height:44px}.hubMundosTopo .hubMundo b{font-size:18px}}
+
+/* grupos de amigos: cabeçalho que abre e fecha */
+.hubGrupo{border-top:1px solid var(--hubLinha);padding-top:4px}
+.hubGrupo:first-child{border-top:0}
+.hubGrupoTopo{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;padding:10px 2px;border-radius:8px}
+.hubGrupoTopo:focus-visible{outline:2px solid var(--hubForja);outline-offset:2px}
+.hubGrupoTopo i{font-style:normal;font-size:11px;color:var(--hubMudo);transition:transform .15s;transform:rotate(90deg)}
+.hubGrupo[data-fechado] .hubGrupoTopo i{transform:none}
+.hubGrupoTopo b{font-size:15px}
+.hubGrupoTopo small{color:var(--hubMudo);margin-left:auto;font-size:13px}
+.hubGrupo[data-fechado] .hubGrupoCorpo{display:none}
+.hubGrupoCorpo .hubNota{margin:0 0 8px}
+.grupoLinha{display:flex;gap:8px;align-items:center;margin:6px 0}
+.grupoLinha input{flex:1;min-width:0}
+.grupoAmigos{display:flex;flex-direction:column;gap:6px}
+label.grupoAmigo{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px}
+label.grupoAmigo select{max-width:46vw}
+@media (prefers-reduced-motion:reduce){.hubGrupoTopo i{transition:none}}
+label.grupoAmigo{font-size:15px;text-transform:none;letter-spacing:0;color:var(--hubTexto,inherit);margin:0}
+label.grupoAmigo .hubAv{display:grid;place-items:center;line-height:1}
