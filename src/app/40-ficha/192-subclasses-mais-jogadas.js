@@ -248,7 +248,7 @@ function espiritoDoUrso() {
   const alvos = marcados.length ? marcados : aliadosPerto(9);
   alvos.forEach(t => danoDe(eu.id, t.id, valor, 'temp', 'Espírito do Urso', true));
   sesAvisoTxt(
-    '🐻 Espírito do Urso: ' +
+    '✨ Espírito do Urso: ' +
       valor +
       ' PV temporários para ' +
       esc(alvos.map(t => nomeVisto(t)).join(', ')) +
