@@ -17,7 +17,7 @@ with sync_playwright() as p:
     g = cx.new_page(); g.on('pageerror', lambda e: erros.append(str(e)))
     g.goto('http://forja.test/?mesa=depois'); g.wait_for_timeout(800)
     E = lambda s: g.evaluate('s=>window.__ev(s)', s); W = lambda n=400: g.wait_for_timeout(n)
-    carregada = lambda: E("typeof window.atkInfo === 'function'")
+    carregada = lambda: E("!!window.mesaCarregada")
     ok('a página abre sem baixar a mesa', not carregada())
     ok('a ponte está no lugar (função provisória)', 'mesaChama' in E("String(window.efTira)"))
     # ficha, conjurar e descansar fora de uma mesa
