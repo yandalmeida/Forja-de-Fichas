@@ -5,10 +5,10 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | livre · passa para a conta 2 (leva 4 começada em claude/leva2b) |
+| automacao-dnd | conta 2 · claude/leva2b · 23/12/2026 02:10 (leva 4: concentração, empurrões, A6, A7, A10–A18) |
 | conteudo-2014 | livre |
 | cyberpunk | livre · passa para a conta 1 (pendente: claude/cpr-armas-qualidade pronto p/ publicar; claude/cpr-escudo-wip; ver docs/frentes/cyberpunk.md no branch) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | livre · passa para a conta 2 (continuar do branch claude/leva2b; ver "Passagem de bastão" no plano) |
+| organizacao | conta 2 · claude/leva2b · 23/12/2026 02:10 (comum dos modos e modulação; publicar Holocron e leva 4) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
