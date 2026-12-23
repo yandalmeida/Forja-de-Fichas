@@ -82,3 +82,8 @@ que zera o dano em `svDanoDe` quando passa numa salvaguarda de meio dano). Anima
 o descanso curto também zera `rest:'combate'`; `exaustaoAposDescansoLongo` tira 1 nível do token. `conjuradorDeGuerra` (vantagem em `sconcRola` e
 `rollConc`); Atirador de Elite e Atirador Mágico ignoram três quartos de cobertura (`cobertura`, 20-mesa/080).
 **Fila:** Animar Objetos de 2014, outras magias de duração sem automação (ver auditoria), subclasses restantes da auditoria.
+**Leva 4, parte 1 (2026.12.25-p, publicada pela conta 2):** dano extra preso à concentração (Marca do Caçador, Bruxaria e Favor Divino de 2014:
+`o.conc` em `DMGX` + `dxOn`, 10-nucleo/080; `doCast` limpa o desligado ao conjurar); Bênção fora do `DMGX` na mesa (o efeito do token já soma);
+empurrões automáticos (Mão Aberta e manobra Empurrão `ef:{emp,mt:4.5}`; Explosão Repulsiva `explosaoRepulsiva` em 40-ficha/160; Onda Trovejante
+em `EF_MAG` com `emp`/`mt` em `efMolde` e `efNum`); aviso de `empurra` com a distância certa. Testes em `testes/subclasses_mesa.py`.
+**Fila da leva 4:** Destruições (A6), "usar de novo" (A7), truques e Auxílio/Dissipar/Revivificar, subclasses, talentos de 2024, varinhas e poções (A10–A18).
