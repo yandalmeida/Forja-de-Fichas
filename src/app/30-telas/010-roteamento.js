@@ -47,7 +47,7 @@ function route() {
   view =
     h === 'ficha' && !(cur && fichas[cur] && !fichas[cur].deleted)
       ? 'inicio'
-      : ['inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].includes(h)
+      : ['entrada', 'hub', 'inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].includes(h)
         ? h
         : 'inicio';
   /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
@@ -85,12 +85,14 @@ function route() {
     );
     return;
   }
-  ['inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].forEach(v => ($('#v-' + v).hidden = v !== view));
+  ['entrada', 'hub', 'inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].forEach(v => ($('#v-' + v).hidden = v !== view));
   document.body.dataset.view = view;
   if (view !== 'ficha') aplicaTema(null);
   sesDock();
   mesaAplica();
-  if (view === 'inicio') renderHome();
+  if (view === 'entrada') renderEntrada();
+  else if (view === 'hub') renderHub();
+  else if (view === 'inicio') renderHome();
   else if (view === 'nova') renderWz();
   else if (view === 'oficina') renderOficina();
   else if (view === 'tomo') renderTomo();

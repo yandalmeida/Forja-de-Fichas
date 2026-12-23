@@ -12,8 +12,10 @@ function brLig() {
     return BR.lig !== false;
   }
 }
+/* as telas da Forja (apresentação e página principal, 015-hub) têm brasas em qualquer sistema */
+const naForja = () => view === 'entrada' || view === 'hub';
 function brPode() {
-  return view === 'inicio' && modoSis() === 'dnd' && !document.hidden && !brQuieto() && brLig() && !$('#loginTela');
+  return ((view === 'inicio' && modoSis() === 'dnd') || naForja()) && !document.hidden && !brQuieto() && brLig() && !$('#loginTela');
 }
 function brEscuro() {
   const m = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
@@ -118,7 +120,7 @@ function brPara() {
 }
 function brIni() {
   const b = $('#brBt'),
-    modo = modoSis(),
+    modo = naForja() ? 'dnd' : modoSis(),
     cp = modo === 'cpr',
     sw = modo === 'sw5e';
   b.hidden = brQuieto();
@@ -163,11 +165,11 @@ addEventListener('resize', () => {
   if (BR.raf) brIni();
 });
 document.addEventListener('visibilitychange', () => {
-  if (view === 'inicio') brIni();
+  if (view === 'inicio' || naForja()) brIni();
 });
 brCalmo.addEventListener('change', () => {
-  if (view === 'inicio') brIni();
+  if (view === 'inicio' || naForja()) brIni();
 });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => {
-  if (view === 'inicio') brIni();
+  if (view === 'inicio' || naForja()) brIni();
 });

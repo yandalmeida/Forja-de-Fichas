@@ -862,7 +862,9 @@ async function iniciarSupa() {
       try {
         sc = localStorage.getItem('forja.semconta');
       } catch (e) {}
-      if (!sc && !location.hash.startsWith('#ver/')) loginTela();
+      // visitante novo vê a apresentação da Forja (30-telas/015-hub); a caixa de entrar abre pelo "Começar a forjar"
+      if (!sc && !location.hash.slice(1)) go('entrada');
+      else if (!sc && !location.hash.startsWith('#ver/') && location.hash !== '#entrada') loginTela();
     }
   } catch (e) {
     setSync('erro');
@@ -891,6 +893,9 @@ function entrouSupa(u) {
       if (view === 'sessao' || view === 'sessoes') renderSessao();
     });
   else if (view === 'sessao' || view === 'sessoes') renderSessao();
+  // quem tem conta começa na página principal da Forja (30-telas/015-hub), a menos que o endereço peça outra tela
+  if (!location.hash.slice(1) || view === 'entrada') go('hub');
+  else if (view === 'hub') renderHub();
 }
 let lgModo = 'entrar'; /* APP_VER fica em src/app/00-versao/010-versao.js */
 function loginTela() {

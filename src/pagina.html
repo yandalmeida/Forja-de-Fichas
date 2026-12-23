@@ -17,7 +17,7 @@
 <!--@style estilo/20-cabecalho.css-->
 <claude-header>
 <div class="wrap top">
-<a class="logo" href="#inicio" aria-label="Início">
+<a class="logo" href="#hub" aria-label="Página principal da Forja">
 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/></svg>
 <b>A Forja</b></a>
 <span class="sync" id="sync"><i></i><span>Salvo neste aparelho</span></span>
@@ -28,10 +28,44 @@
 </div>
 </claude-header>
 
+<!--@style estilo/25-hub.css-->
 <!--@style estilo/30-inicio.css-->
 <!--@style estilo/35-sw5e.css-->
 <!--@style estilo/36-cpr-ficha.css-->
 <div id="clarao" aria-hidden="true"></div><canvas id="brasas" aria-hidden="true"></canvas><canvas id="cpfundo" aria-hidden="true"></canvas><canvas id="swfundo" aria-hidden="true"></canvas>
+<main id="v-entrada" hidden>
+<section class="hubHero entrada">
+<div class="hubHeroTx">
+<p class="hubEyebrow rv" style="--d:0">D&amp;D · SW5e · Cyberpunk RED</p>
+<h1 class="hubTitulo"><span class="rv" style="--d:1">Toda história</span> <span class="rv hubBrasa" style="--d:2">começa na forja.</span></h1>
+<p class="hubLead rv" style="--d:3">Fichas que fazem as contas por você, uma mesa virtual com mapa e combate automático, regras para consultar na hora
+e, em breve, um lugar para achar grupo e jogar com amigos. Tudo em português, no computador e no celular.</p>
+<div class="hubCta rv" style="--d:4"><button class="btn big hubBt" data-a="forjar">Começar a forjar</button><button class="btn big ghost" data-a="conta">Já tenho conta</button></div>
+</div>
+<div class="hubSelo rv" style="--d:2" aria-hidden="true">
+<svg viewBox="0 0 200 200" fill="none" stroke-linejoin="round">
+<defs><radialGradient id="hubCalor" cx="50%" cy="58%" r="55%"><stop offset="0" stop-color="#ffd28a"/><stop offset=".35" stop-color="#ff8a2a"/><stop offset=".75" stop-color="#b8321b"/><stop offset="1" stop-color="#4a1610"/></radialGradient>
+<linearGradient id="hubAco" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dde3"/><stop offset=".5" stop-color="#7c838d"/><stop offset="1" stop-color="#2f343a"/></linearGradient></defs>
+<path class="hubSeloBrilho" d="M100 8 179.7 54v92L100 192 20.3 146V54Z" fill="url(#hubCalor)"/>
+<path d="M100 8 179.7 54v92L100 192 20.3 146V54Z" stroke="url(#hubAco)" stroke-width="7"/>
+<path d="M100 40 152 130H48Z" stroke="#2a0d08" stroke-opacity=".55" stroke-width="5"/>
+<path d="M100 8v32M179.7 54 152 130M20.3 54 48 130M100 192v-62M48 130 20.3 146M152 130l27.7 16" stroke="#2a0d08" stroke-opacity=".4" stroke-width="3"/>
+</svg>
+</div>
+</section>
+<section class="hubPortas" aria-label="Sistemas">
+<button class="hubPorta" data-a="hubsis" data-v="dnd"><b>D&amp;D 5e</b><span>Regras de 2014 e de 2024, Xanathar, Tasha e muito mais.</span></button>
+<button class="hubPorta" data-a="hubsis" data-v="sw5e"><b>SW5e</b><span>Star Wars nas regras do 5e: Força, tecnologia e a galáxia.</span></button>
+<button class="hubPorta" data-a="hubsis" data-v="cpr"><b>Cyberpunk RED</b><span>Night City, 2045. Edgerunners, cyberware e a NET.</span></button>
+</section>
+<section class="hubFaz" aria-label="O que dá para fazer">
+<div><i>📜</i><b>Fichas</b><span>Passo a passo, com tudo calculado e qualquer valor virando rolagem.</span></div>
+<div><i>🗺</i><b>Mesa virtual</b><span>Mapa, névoa, tokens e combate que resolve ataques e efeitos.</span></div>
+<div><i>📚</i><b>Consulta</b><span>Almanaque de regras e enciclopédia do conteúdo, sempre à mão.</span></div>
+<div><i>👥</i><b>Encontrar mesas</b><span>Amigos, mensagens e mesas abertas para entrar. Em breve.</span></div>
+</section>
+</main>
+<main id="v-hub" class="wrap" hidden></main>
 <main id="v-inicio" class="wrap" hidden>
 <section class="hero entrada" id="hero">
 <div class="herotx">

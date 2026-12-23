@@ -1,0 +1,76 @@
+/* ================= HUB: APRESENTAÇÃO (#entrada) E PÁGINA PRINCIPAL (#hub) =================
+   Identidade da Forja, neutra entre os três sistemas: carvão, aço e brasa. As variáveis valem só nessas duas telas,
+   por cima do tema do sistema escolhido (data-sis). */
+body[data-view=entrada],body[data-view=hub]{
+  --hubBg:#120d0b;--hubPainel:#1c1512;--hubPainel2:#261c18;--hubTinta:#f4ebe2;--hubMudo:#b7a89c;--hubLinha:#3a2c26;
+  --hubBrasa:#ff7a1f;--hubBrasa2:#ffb347;--hubAco:#aeb4bc;
+  min-height:100vh;background:radial-gradient(1200px 700px at 75% 10%,#2a1610 0%,transparent 60%) fixed,var(--hubBg);color:var(--hubTinta)}
+body[data-view=entrada] #sisBt,body[data-view=hub] #sisBt,body[data-view=entrada] .fab,body[data-view=entrada] .tray{display:none}
+body[data-view=entrada] #brasas.on,body[data-view=hub] #brasas.on{display:block}
+
+/* ---- apresentação ---- */
+#v-entrada{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+.hubHero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center;min-height:min(78vh,720px);padding:24px 0}
+.hubEyebrow{font:800 13px/1 Manrope,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--hubBrasa2);margin:0 0 18px}
+.hubTitulo{font-family:Ic,'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(40px,6.4vw,84px);line-height:1.02;letter-spacing:-.01em;margin:0 0 22px}
+.hubTitulo span{display:block}
+.hubBrasa{background:linear-gradient(100deg,#ffd28a 0%,var(--hubBrasa) 45%,#d8401f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hubLead{font-size:clamp(17px,1.6vw,20px);line-height:1.6;color:var(--hubMudo);max-width:38em;margin:0 0 30px}
+.hubCta{display:flex;gap:12px;flex-wrap:wrap}
+.hubBt{background:linear-gradient(180deg,var(--hubBrasa2),var(--hubBrasa) 55%,#d4521a);color:#1b0b04;border:0;font-weight:800;
+  box-shadow:0 10px 30px -8px rgba(255,122,31,.65),inset 0 1px 0 rgba(255,255,255,.45)}
+.hubBt:hover{filter:brightness(1.08);transform:translateY(-1px)}
+body[data-view=entrada] .btn.ghost{color:var(--hubTinta);border-color:var(--hubLinha)}
+.hubSelo{display:grid;place-items:center}
+.hubSelo svg{width:min(100%,380px);filter:drop-shadow(0 0 60px rgba(255,122,31,.35))}
+.hubSeloBrilho{animation:hubPulsa 4.5s ease-in-out infinite;transform-origin:center}
+@keyframes hubPulsa{0%,100%{opacity:.82}50%{opacity:1}}
+
+.hubPortas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 48px}
+.hubPorta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:16px;
+  background:linear-gradient(180deg,var(--hubPainel2),var(--hubPainel));border:1px solid var(--hubLinha);transition:transform .2s,border-color .2s,box-shadow .2s}
+.hubPorta b{font-family:Ic,'Cinzel',Georgia,serif;font-size:22px}
+.hubPorta span{color:var(--hubMudo);line-height:1.5}
+.hubPorta:hover,.hubPorta:focus-visible{transform:translateY(-3px);border-color:var(--hubBrasa);box-shadow:0 14px 40px -18px rgba(255,122,31,.6)}
+.hubPorta[data-v=dnd] b{color:#f0647a}.hubPorta[data-v=sw5e] b{color:#ffd54a}.hubPorta[data-v=cpr] b{color:#37f1e8}
+
+.hubFaz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-top:1px solid var(--hubLinha);padding-top:32px}
+.hubFaz div{display:flex;flex-direction:column;gap:6px}
+.hubFaz i{font-style:normal;font-size:26px}
+.hubFaz b{font-size:17px}
+.hubFaz span{color:var(--hubMudo);line-height:1.5;font-size:15px}
+
+/* ---- página principal ---- */
+#v-hub{padding-top:20px;padding-bottom:56px}
+.hubOla{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 24px}
+.hubOla h1{font-family:Ic,'Cinzel',Georgia,serif;font-size:clamp(28px,4vw,42px);margin:0}
+.hubOla p{margin:4px 0 0;color:var(--hubMudo)}
+.hubGrade{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.hubBloco{background:linear-gradient(180deg,var(--hubPainel2),var(--hubPainel));border:1px solid var(--hubLinha);border-radius:16px;padding:20px}
+.hubBloco+.hubBloco{margin-top:20px}
+.hubBloco h2{font:800 13px/1 Manrope,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--hubBrasa2);margin:0 0 14px}
+.hubBloco p{color:var(--hubMudo)}
+.hubMesas{display:flex;flex-direction:column;gap:10px}
+.hubMesa{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;
+  border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--hubLinha)}
+.hubMesa:hover,.hubMesa:focus-visible{border-color:var(--hubBrasa)}
+.hubMesa .hubSis{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:800 13px/1 Manrope,system-ui,sans-serif}
+.hubSis[data-s=dnd]{background:rgba(240,100,122,.16);color:#f0647a}.hubSis[data-s=sw5e]{background:rgba(255,213,74,.14);color:#ffd54a}
+.hubSis[data-s=cpr]{background:rgba(55,241,232,.12);color:#37f1e8}
+.hubMesa b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubMesa small{color:var(--hubMudo)}
+.hubMesa em{font-style:normal;font-weight:700;color:var(--hubBrasa2)}
+.hubSistemas{display:grid;gap:10px}
+.hubSistemas .hubPorta{padding:16px}
+.hubSistemas .hubPorta b{font-size:19px}
+.hubPix{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.hubPix canvas,.hubPix img{width:120px;height:120px;background:#fff;border-radius:10px;padding:6px}
+
+@media (max-width:860px){
+  .hubHero{grid-template-columns:1fr;min-height:0;padding-top:12px;text-align:left}
+  .hubSelo{order:-1}.hubSelo svg{width:180px}
+  .hubPortas{grid-template-columns:1fr}
+  .hubFaz{grid-template-columns:1fr 1fr}
+  .hubGrade{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.hubSeloBrilho{animation:none}.hubPorta{transition:none}}
