@@ -152,11 +152,16 @@ function ctHTML(t) {
 function empurra(t, sid, mt) {
   const s = MP.toks.get(sid);
   if (!t || !s) return;
-  const c = mpCel() * Math.max(1, Math.round((+mt || 1.5) / (+mpG().m || 1.5))),
+  // metros negativos puxam para perto de quem causou (Chicote de Espinhos), sem passar por cima dele
+  const puxa = +mt < 0,
     dx = t.x - s.x,
     dy = t.y - s.y,
     m = Math.max(Math.abs(dx), Math.abs(dy)) || 1,
-    x = t.x + (Math.abs(dx) > m * 0.4 ? Math.sign(dx) * c : 0),
+    passos0 = Math.max(1, Math.round(Math.abs(+mt || 1.5) / (+mpG().m || 1.5))),
+    passos = puxa ? Math.min(passos0, Math.round(m / mpCel()) - 1) : passos0,
+    c = mpCel() * passos * (puxa ? -1 : 1);
+  if (passos <= 0) return;
+  const x = t.x + (Math.abs(dx) > m * 0.4 ? Math.sign(dx) * c : 0),
     y = t.y + (Math.abs(dy) > m * 0.4 ? Math.sign(dy) * c : 0);
   if (
     x < 0 ||
@@ -174,7 +179,7 @@ function empurra(t, sid, mt) {
   t.y = y;
   movGrava(t);
   zonaAndou(t, x0, y0);
-  sesAvisoTxt('✊ ' + esc(mpInfo(t).nome) + ' foi empurrado ' + mtTxt(+mt || 1.5) + '.');
+  sesAvisoTxt('✊ ' + esc(mpInfo(t).nome) + (puxa ? ' foi puxado ' : ' foi empurrado ') + mtTxt(Math.abs(+mt || 1.5)) + '.');
 }
 function ctResolve(t, a, v) {
   const N = { aga: 'Agarrar', der: 'Derrubar', emp: 'Empurrar' }[v],
@@ -534,6 +539,8 @@ const efNum = e =>
         e.vul ||
         e.vx ||
         e.emp ||
+        e.sr ||
+        e.scura ||
         e.bi)
     ),
   efTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efNum(e)));
@@ -572,6 +579,8 @@ function efDetalhe(e) {
   if (e.vx) p.push('vantagem no próximo ataque de ' + nomeVisto(MP.toks.get(e.src)));
   if (e.vel) p.push('deslocamento ×' + String(e.vel).replace('.', ','));
   if (e.vel0) p.push('deslocamento 0');
+  if (e.sr) p.push('sem reações');
+  if (e.scura) p.push('não recupera PV');
   if (e.due) p.push('desvantagem para atacar outros' + (e.src ? ' que não ' + nomeVisto(MP.toks.get(e.src)) : ''));
   if (e.san) p.push('quem atacar faz SAB' + (e.san > 1 ? ' CD ' + e.san : ''));
   if (e.vp) p.push('deslocamento ' + sg(+e.vp) + ' m');
@@ -645,6 +654,8 @@ function efMonta(t, conds, de, M) {
     'imu',
     'vul',
     'vx',
+    'sr',
+    'scura',
     'bi'
   ].forEach(k => {
     if (M[k]) e[k] = M[k];
@@ -1044,6 +1055,12 @@ const EF_MAG = {
   'muralha de luz': { cond: ['cego'], rep: 1, dur: { n: 10, q: 'ini', anc: 'src' }, semConc: 1 },
   'grito psíquico': { cond: ['atordoado'], rep: 1 },
   'zombaria viciosa': { cond: [], aa: -1, atk: 1, dur: EFA },
+  // efeitos secundários dos truques
+  'toque chocante': { cond: [], quando: 'acerto', sr: 1, dur: { n: 1, q: 'ini', anc: 'alvo' } },
+  'raio de gelo': { cond: [], quando: 'acerto', vp: -3, dur: { n: 1, q: 'ini', anc: 'src' } },
+  'toque arrepiante': { cond: [], quando: 'acerto', scura: 1, dur: EF1, v14: { dur: { n: 1, q: 'ini', anc: 'src' } } },
+  'chicote de espinhos': { cond: [], quando: 'acerto', emp: 1, mt: -3 },
+  'lasca mental': { cond: [], ds: '-1d4', dur: EF1 },
   'raio guiador': { cond: [], ac: 1, uma: 1, quando: 'acerto', dur: EF1 },
   'flecha ácida': { cond: [], per: { q: 'fim', e: '2d4', tp: 'ácido' }, quando: 'acerto', dur: EFA },
   invisibilidade: { cond: ['invisivel'], quando: 'sempre', eu: 1, atk: 2 },
