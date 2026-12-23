@@ -886,15 +886,21 @@ function efTira(tid, ids) {
   else moSalva({ id: 'cn' + uid(), tipo: 'cnd', dados: { tok: tid, mb: t.membro || null, add: [], rm: ids, de: sesNick(), ts: Date.now() } });
 }
 /* o mestre adiantou o relógio (relmais): efeitos com duração em rodadas (10 por minuto) passam o tempo e os vencidos saem */
+/* o que muda num token depois de `minutos`: { vencidos: ids, patch } (patch = null se nada muda) */
+function efeitosDepoisDe(t, minutos) {
+  const L = efsDe(t).filter(e => e.rest != null);
+  if (!L.length) return { vencidos: [], patch: null };
+  const vencidos = L.filter(e => +e.rest <= minutos * 10).map(e => e.id);
+  const restantes = efsDe(t).map(e => (e.rest != null && !vencidos.includes(e.id) ? { ...e, rest: +e.rest - minutos * 10 } : e));
+  return { vencidos, patch: vencidos.length ? efTiraPat({ ...t, dados: { ...t.dados, efs: restantes } }, vencidos) : { efs: restantes } };
+}
 function efeitosPassamTempo(minutos) {
   if (!SES || !(minutos > 0)) return 0;
   let tirados = 0;
   for (const t of MP.toks.values()) {
-    const L = efsDe(t).filter(e => e.rest != null);
-    if (!L.length) continue;
-    const vencidos = L.filter(e => +e.rest <= minutos * 10).map(e => e.id);
-    const restantes = efsDe(t).map(e => (e.rest != null && !vencidos.includes(e.id) ? { ...e, rest: +e.rest - minutos * 10 } : e));
-    if (mpPode(t)) mpDadosSalva(t, vencidos.length ? { ...efTiraPat({ ...t, dados: { ...t.dados, efs: restantes } }, vencidos) } : { efs: restantes });
+    const { vencidos, patch } = efeitosDepoisDe(t, minutos);
+    if (!patch) continue;
+    if (mpPode(t)) mpDadosSalva(t, patch);
     else if (vencidos.length) efTira(t.id, vencidos);
     tirados += vencidos.length;
   }

@@ -237,9 +237,8 @@ with sync_playwright() as p:
       const r=[veFonteDoMedo({id:'x',dados:{}}),veFonteDoMedo(t('sumiu')),veFonteDoMedo(t('medo1')),veFonteDoMedo(t('medo2'))];
       MP.toks.delete('medo1');MP.toks.delete('medo2');return JSON.stringify(r)})()""")
     ok('Amedrontado: sem ver quem causou o medo (invisível), o ataque não tem desvantagem', r == '[true,true,false,true]', r)
-    r = E("""(()=>{const s=SES,ms=mpDadosSalva,av=sesAvisoTxt,P=[];SES={id:'x',souMestre:true};mpDadosSalva=(t,p)=>P.push(p);sesAvisoTxt=()=>{};
-      MP.toks.set('tt',{id:'tt',dados:{cond:['cego'],efs:[{id:'a',rest:10,cond:['cego']},{id:'b',rest:600},{id:'c'}]}});const n=efeitosPassamTempo(30);
-      SES=s;mpDadosSalva=ms;sesAvisoTxt=av;MP.toks.delete('tt');return JSON.stringify([n,P[0].efs.map(e=>e.id+':'+(e.rest??'-')),P[0].cond])})()""")
+    r = E("""(()=>{const t={id:'tt',dados:{cond:['cego'],efs:[{id:'a',rest:10,cond:['cego']},{id:'b',rest:600},{id:'c'}]}};const x=efeitosDepoisDe(t,30);
+      return JSON.stringify([x.vencidos.length,x.patch.efs.map(e=>e.id+':'+(e.rest??'-')),x.patch.cond])})()""")
     ok('Relógio do mestre: +30 min tira o efeito de 1 minuto (e a condição dele) e desconta do de 1 hora', r == '[1,["b:300","c:-"],[]]', r)
     r = E("""(()=>{const s=SES,mf=minhaFicha;SES={id:'sx',souMestre:false};localStorage.removeItem('forja.desc.sx');
       MO.m.set('rel-sx',{id:'rel-sx',tipo:'rel',dados:{min:600,desc:{t:'longo',id:'p1',ts:Date.now()}}});minhaFicha=()=>fichas.feras;descansoDoGrupoConfere();
