@@ -34,6 +34,12 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   `criada` pela hora do banco nos limites, formato do anúncio, `for update` nas vagas, `ha_bloqueio` fechada, `medalhas_de` respeita bloqueio.
   `testes/banco_falso.js` começa em `#inicio` quando não há endereço (os testes antigos esperam a tela do sistema).
 
+- Ajustes pedidos pelo dono (23/12, depois da versão f): a caixa de entrar ficou no visual da apresentação, por cima dela
+  (com ✕ para fechar); sair da conta volta a `#entrada`. Novidades e Conta abertas pelo hub ficam no visual do hub
+  (`30-telas/016-visual-do-hub.js`: `marcaContextoDaForja`, `body[data-forja]`, `PF.temaHub` = {pal, fundo, fonte}, "Visual do hub"
+  na Conta). Cartão do próprio perfil no bloco de amigos com status online/ausente/invisível (`banco/2026-12-23_status.sql`,
+  `meu_status()`, `meus_amigos().presenca`; teste `testes/banco_status.mjs`).
+
 ## Falta
 - ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
 - Publicar (versão 2026.12.26-f pronta). Depois: notificações fora do hub (mensagem nova, pedido de mesa), foto no perfil, idioma quando houver a versão em inglês.

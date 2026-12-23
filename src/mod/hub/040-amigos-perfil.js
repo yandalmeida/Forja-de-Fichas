@@ -33,8 +33,34 @@ const iniciais = nome =>
     .toUpperCase();
 const corDoNome = nome => ['dnd', 'sw5e', 'cpr'][[...String(nome || '')].reduce((soma, c) => soma + c.charCodeAt(0), 0) % 3];
 
-function avatarHTML(pessoa, online) {
-  return `<span class="hubAv" data-s="${corDoNome(pessoa.nome)}"${online ? ' data-on' : ''}>${esc(iniciais(pessoa.nome))}</span>`;
+/* presença: true/'online' = verde, 'ausente' = amarelo, o resto sem bolinha */
+function avatarHTML(pessoa, presenca) {
+  const marca = presenca === true || presenca === 'online' ? ' data-on' : presenca === 'ausente' ? ' data-ausente' : '';
+  return `<span class="hubAv" data-s="${corDoNome(pessoa.nome)}"${marca}>${esc(iniciais(pessoa.nome))}</span>`;
+}
+
+const STATUS_TX = { online: 'Online', ausente: 'Ausente', invisivel: 'Invisível' };
+const STATUS_DICA = {
+  online: 'Seus amigos veem que você está online.',
+  ausente: 'Aparece como ausente, mesmo com o site aberto.',
+  invisivel: 'Aparece offline para todos; você continua vendo quem está online.'
+};
+
+/* o seu cartão no topo do bloco de amigos: como os amigos te veem, o status e o atalho para configurar */
+function meuCartaoHTML() {
+  const p = amigos.perfil;
+  const status = p.status || 'online';
+  const botoes = Object.entries(STATUS_TX)
+    .map(([k, t]) => `<button data-a="perfilstatus" data-v="${k}" class="${status === k ? 'on' : ''}" aria-pressed="${status === k}"><i data-st="${k}"></i>${t}</button>`)
+    .join('');
+  const sistemas = (p.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
+  return (
+    `<div class="meuCartao"><div class="meuTopo">${avatarHTML(p, status === 'invisivel' ? '' : status)}<div><b>${esc(p.nome)}</b>` +
+    `<small>${esc(p.frase || PAPEL_TX[p.papel] || 'Sem frase ainda')}</small></div>` +
+    '<button class="btn sm hubSec" data-a="perfilmeu">Configurar</button></div>' +
+    (sistemas ? `<div class="hubTags">${sistemas}</div>` : '') +
+    `<div class="meuStatus" role="group" aria-label="Seu status">${botoes}</div><p class="hubNota">${STATUS_DICA[status]}</p></div>`
+  );
 }
 
 function quandoVisto(visto) {
@@ -65,7 +91,9 @@ async function carregaPerfil() {
     // o código de amizade só sai pela função do banco (ninguém lista o código dos outros)
     const codigo = await SB.rpc('meu_codigo');
     if (!codigo || codigo.error || !codigo.data) throw new Error('sem código');
-    amigos.perfil = { ...resposta.data, codigo: codigo.data };
+    // o status (online, ausente, invisível) só a própria pessoa lê; sem a coluna no banco, fica "online"
+    const status = await SB.rpc('meu_status').then(r => (r && !r.error && r.data) || 'online', () => 'online');
+    amigos.perfil = { ...resposta.data, codigo: codigo.data, status };
     ligaVisto();
     await carregaAmigos();
   } catch (e) {
@@ -110,7 +138,7 @@ function amigosHTML() {
   const enviados = amigos.lista.filter(a => a.estado === 'pedido' && a.eu_pedi);
   const online = aceitos.filter(a => a.online).length;
   const linha = (a, direita, sub) =>
-    `<div class="hubAmigo">${avatarHTML(a, a.online)}<button class="hubAmigoNome" data-a="perfilver" data-v="${a.user_id}"><b>${esc(a.nome)}</b>` +
+    `<div class="hubAmigo">${avatarHTML(a, a.presenca || a.online)}<button class="hubAmigoNome" data-a="perfilver" data-v="${a.user_id}"><b>${esc(a.nome)}</b>` +
     `<small>${esc(sub)}</small></button>${direita}</div>`;
   const pedidos = recebidos
     .map(a =>
@@ -124,14 +152,15 @@ function amigosHTML() {
     .join('');
   const conversar = a =>
     `<span class="hubConta"><button data-a="dmconversa" data-v="${a.user_id}" data-k="${esc(a.nome)}">Mensagem</button></span>`;
-  const lista = aceitos.map(a => linha(a, conversar(a), a.online ? 'online agora' : quandoVisto(a.visto))).join('');
+  const presencaTx = a => (a.presenca === 'ausente' ? 'ausente' : a.online ? 'online agora' : quandoVisto(a.visto) || 'offline');
+  const lista = aceitos.map(a => linha(a, conversar(a), presencaTx(a))).join('');
   const esperando = enviados.length ? `<p class="hubNota">${enviados.length} pedido${enviados.length > 1 ? 's' : ''} esperando resposta.</p>` : '';
   const vazio = !aceitos.length && !recebidos.length ? '<p>Ainda sem amigos por aqui. Passe o seu código para quem joga com você.</p>' : '';
   return (
     `<section class="hubVidro hubSecao"><h2>Amigos${online ? ` <span class="hubSelo2">${online} online</span>` : ''}</h2>` +
+    meuCartaoHTML() +
     `${vazio}<div class="hubAmigos">${pedidos}${lista}</div>${esperando}` +
-    `<div class="hubConta">${botaoMensagensHTML()}<button class="btn hubSec" data-a="amigoadd">Adicionar amigo</button>` +
-    '<button class="btn hubSec" data-a="perfilmeu">Meu perfil</button></div>' +
+    `<div class="hubConta">${botaoMensagensHTML()}<button class="btn hubSec" data-a="amigoadd">Adicionar amigo</button></div>` +
     `<button class="hubCodigo" data-a="codigocopia" title="Copiar">Seu código de amizade <b>${esc(amigos.perfil.codigo)}</b></button></section>`
   );
 }
@@ -272,6 +301,18 @@ Object.assign(act, {
   },
   perfilsalva() {
     salvaPerfil();
+  },
+  async perfilstatus(b) {
+    const status = b.dataset.v;
+    const antes = amigos.perfil.status;
+    amigos.perfil.status = status;
+    desenhaHub();
+    const resposta = await SB.from('perfis').update({ status }).eq('user_id', SBuser.id);
+    if (resposta.error) {
+      amigos.perfil.status = antes;
+      desenhaHub();
+      avisoHub('Não deu para mudar o status agora.');
+    }
   },
   async codigocopia() {
     try {

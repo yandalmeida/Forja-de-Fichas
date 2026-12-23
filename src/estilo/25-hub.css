@@ -1,12 +1,12 @@
 /* ================= HUB: APRESENTAÇÃO (#entrada) E PÁGINA PRINCIPAL (#hub) =================
    Identidade da Forja, neutra entre os três sistemas: carvão, aço e brasa. As variáveis valem só nessas duas telas,
    por cima do tema do sistema escolhido (data-sis). */
-body[data-view=entrada],body[data-view=hub]{
+body[data-view=entrada],body[data-forja]{
   --hubBg:#120d0b;--hubPainel:#1c1512;--hubPainel2:#261c18;--hubTinta:#f4ebe2;--hubMudo:#b7a89c;--hubLinha:#3a2c26;
   --hubBrasa:#ff7a1f;--hubBrasa2:#ffb347;--hubAco:#aeb4bc;
   min-height:100vh;background:radial-gradient(1200px 700px at 75% 10%,#2a1610 0%,transparent 60%) fixed,var(--hubBg);color:var(--hubTinta)}
-body[data-view=entrada] #sisBt,body[data-view=hub] #sisBt,body[data-view=entrada] .fab,body[data-view=entrada] .tray{display:none}
-body[data-view=entrada] #brasas.on,body[data-view=hub] #brasas.on{display:block}
+body[data-view=entrada] #sisBt,body[data-forja] #sisBt,body[data-view=entrada] .fab,body[data-view=entrada] .tray{display:none}
+body[data-view=entrada] #brasas.on{display:block}
 
 /* ---- apresentação ---- */
 #v-entrada{max-width:1180px;margin:0 auto;padding:0 20px 64px}
@@ -41,20 +41,20 @@ body[data-view=entrada] .btn.ghost{color:var(--hubTinta);border-color:var(--hubL
 .hubFaz span{color:var(--hubMudo);line-height:1.5;font-size:15px}
 
 /* ---- página principal: identidade universal (céu índigo com as luzes dos três sistemas) ---- */
-body[data-view=hub]{--hubBg:#121126;--hubTinta:#eeeaf6;--hubMudo:#a7a1c2;--hubLinha:rgba(238,234,246,.10);--hubVidro:rgba(26,24,52,.55);
+body[data-forja]{--hubBg:#121126;--hubTinta:#eeeaf6;--hubMudo:#a7a1c2;--hubLinha:rgba(238,234,246,.10);--hubVidro:rgba(26,24,52,.55);
   --hubDnd:#ef5a6f;--hubSw:#f2c14e;--hubCpr:#2fe6de;--hubForja:#ff8a3d;--hubTit:'Bricolage Grotesque',Manrope,system-ui,sans-serif;
   background:var(--hubBg);
   /* as variáveis do site inteiro também mudam aqui, para caixas e botões abertos no hub seguirem o clima dele */
   --bg:#121126;--panel:#1d1b3a;--panel2:#262347;--ink:#eeeaf6;--mute:#a7a1c2;--line:rgba(238,234,246,.14);--acc:#ff8a3d;--accInk:#1d0d02;
   --ff:Ic,'Bricolage Grotesque',Manrope,system-ui,sans-serif}
-body[data-view=hub] #brasas.on{display:none}
+body[data-forja] #brasas.on{display:none}
 #hubFundo{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:
   radial-gradient(120% 80% at 50% 120%,#1b1840 0%,transparent 60%),var(--hubBg)}
-body[data-view=hub] #hubFundo{display:block}
+body[data-forja] #hubFundo{display:block}
 #hubFundo i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.38;mix-blend-mode:screen;will-change:transform}
-#hubFundo i:nth-child(1){background:var(--hubDnd);left:-18vmax;top:-22vmax;animation:hubDeriva1 46s ease-in-out infinite alternate}
-#hubFundo i:nth-child(2){background:var(--hubSw);right:-24vmax;top:8vmax;opacity:.26;animation:hubDeriva2 58s ease-in-out infinite alternate}
-#hubFundo i:nth-child(3){background:var(--hubCpr);left:18vmax;bottom:-34vmax;opacity:.30;animation:hubDeriva3 52s ease-in-out infinite alternate}
+#hubFundo i:nth-child(1){background:var(--luz1,#ef5a6f);left:-18vmax;top:-22vmax;animation:hubDeriva1 46s ease-in-out infinite alternate}
+#hubFundo i:nth-child(2){background:var(--luz2,#f2c14e);right:-24vmax;top:8vmax;opacity:.26;animation:hubDeriva2 58s ease-in-out infinite alternate}
+#hubFundo i:nth-child(3){background:var(--luz3,#2fe6de);left:18vmax;bottom:-34vmax;opacity:.30;animation:hubDeriva3 52s ease-in-out infinite alternate}
 #hubFundo::after{content:'';position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.55) .6px,transparent .7px);
   background-size:3px 3px;mask-image:linear-gradient(180deg,rgba(0,0,0,.35),transparent 70%)}
 @keyframes hubDeriva1{to{transform:translate(22vmax,14vmax) scale(1.15)}}
@@ -144,11 +144,11 @@ body[data-view=hub] #hubFundo{display:block}
 @media (prefers-reduced-motion:reduce){.hubSeloBrilho,#hubFundo i{animation:none}.hubPorta,.hubMundo::after{transition:none}}
 
 /* cabeçalho e rolador de dados no clima do hub (sem a cor de nenhum sistema) */
-body[data-view=hub] claude-header{background:rgba(18,17,38,.55);border-bottom-color:var(--hubLinha);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-body[data-view=hub] claude-header .logo{color:var(--hubTinta)}
-body[data-view=hub] claude-header .logo svg{color:var(--hubForja)}
-body[data-view=hub] claude-header .novbt,body[data-view=hub] #contaBtn{background:rgba(255,255,255,.04);border-color:var(--hubLinha);color:var(--hubTinta)}
-body[data-view=hub] .fab,body[data-view=hub] .tray{display:none}
+body[data-forja] claude-header{background:rgba(18,17,38,.55);border-bottom-color:var(--hubLinha);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body[data-forja] claude-header .logo{color:var(--hubTinta)}
+body[data-forja] claude-header .logo svg{color:var(--hubForja)}
+body[data-forja] claude-header .novbt,body[data-forja] #contaBtn{background:rgba(255,255,255,.04);border-color:var(--hubLinha);color:var(--hubTinta)}
+body[data-forja] .fab,body[data-forja] .tray{display:none}
 body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 
 /* ---- comunidade: amigos e mensagens (etapas 3 e 4) ---- */
@@ -246,7 +246,7 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 /* ---- mesas abertas: vitrine, busca, detalhes e anúncio ---- */
 .hubLink{all:unset;cursor:pointer;font-weight:700;color:var(--ink,var(--hubTinta));text-decoration:underline}
 .hubPedido{color:var(--hubForja);font-weight:700}
-.hubPedidos{border-color:rgba(255,138,61,.45)}
+.hubPedidos{border-color:rgba(255,138,61,.45);margin-bottom:24px}
 .hubChips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .hubChips button,.anDia span{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600}
 .hubChips button.on,.anDia input:checked+span{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
@@ -266,3 +266,57 @@ label.hubCheck input{width:20px;height:20px;min-height:20px;flex:none;margin:0;a
 label.hubCheck span{display:flex;flex-direction:column}
 label.hubCheck small{font-weight:400;color:var(--mute)}
 .anPublica{padding:12px 14px;margin:6px 0 12px!important;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+
+/* variações de fundo do hub (Conta aberta pelo hub, 30-telas/016) */
+body[data-hubf=calmo] #hubFundo i,body[data-hubparado] #hubFundo i{animation:none}
+body[data-hubf=liso] #hubFundo i,body[data-hubf=grade] #hubFundo i{display:none}
+body[data-hubf=liso] #hubFundo::after{display:none}
+body[data-hubf=grade] #hubFundo{background:
+  linear-gradient(rgba(238,234,246,.05) 1px,transparent 1px) 0 0/48px 48px,
+  linear-gradient(90deg,rgba(238,234,246,.05) 1px,transparent 1px) 0 0/48px 48px,
+  radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--hubForja) 18%,transparent),transparent 60%),var(--hubBg)}
+body[data-hubf=grade] #hubFundo::after{display:none}
+/* Novidades e Conta abertas pelo hub: cartões de vidro sobre as luzes */
+body[data-forja] #v-novidades,body[data-forja] #v-conta{position:relative}
+body[data-forja] #v-conta .card,body[data-forja] #v-novidades details{background:var(--hubVidro);border-color:var(--hubLinha);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body[data-forja] #v-conta h1,body[data-forja] #v-conta h3,body[data-forja] #v-novidades h1,body[data-forja] #v-novidades h2{font-family:var(--hubTit)}
+
+/* ---- caixa de entrar/criar conta: no visual da apresentação, por cima dela (10-nucleo/040 loginTela) ---- */
+#loginTela{--bg:#120d0b;--panel:rgba(28,21,18,.82);--panel2:#261c18;--ink:#f4ebe2;--mute:#b7a89c;--line:#3a2c26;--acc:#ff7a1f;--accInk:#1b0b04;
+  --ff:Ic,'Cinzel',Georgia,serif;color:#f4ebe2;color-scheme:dark;
+  background:radial-gradient(900px 520px at 50% 0%,rgba(255,122,31,.22),transparent 70%),rgba(10,7,6,.78);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#loginTela .lg{position:relative}
+#loginTela .marca svg{color:#ff8a2a;filter:drop-shadow(0 0 22px rgba(255,122,31,.55))}
+#loginTela .marca h1{font-family:Ic,'Cinzel',Georgia,serif}
+#loginTela .card{background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#loginTela .btn.pri{background:linear-gradient(180deg,#ffb347,#ff7a1f 55%,#d4521a);color:#1b0b04;border:0}
+#loginTela .seg button.on{background:rgba(255,122,31,.18);color:#ffcf9a;border-color:#ff7a1f}
+.lgFecha{position:absolute;top:-6px;right:0;all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--line);color:var(--mute)}
+#loginTela .lgFecha{position:absolute;top:-6px;right:0}
+.lgFecha:hover,.lgFecha:focus-visible{color:var(--ink);border-color:var(--acc)}
+
+/* cabeçalho da apresentação no carvão da forja (sem a cor clara do sistema) */
+body[data-view=entrada]{color-scheme:dark;--bg:#120d0b;--ink:#f4ebe2;--mute:#b7a89c;--line:#3a2c26;--panel:#1c1512;--panel2:#261c18}
+body[data-view=entrada] claude-header{background:rgba(18,13,11,.6);border-bottom-color:#3a2c26;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body[data-view=entrada] claude-header .logo{color:#f4ebe2}
+body[data-view=entrada] claude-header .novbt,body[data-view=entrada] #contaBtn{background:rgba(255,255,255,.04);border-color:#3a2c26;color:#f4ebe2}
+
+/* ---- o seu cartão no bloco de amigos, com o status ---- */
+.meuCartao{padding:14px;margin:4px 0 14px;border-radius:16px;border:1px solid var(--hubLinha);background:rgba(255,255,255,.035)}
+.meuTopo{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
+.meuTopo .hubAv{width:48px;height:48px;font-size:17px}
+.meuTopo b{display:block;font-family:var(--hubTit);font-size:18px}
+.meuTopo small{display:block;color:var(--hubMudo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meuStatus{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.meuStatus button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--hubLinha);
+  font-size:13px;font-weight:700}
+.meuStatus button.on{border-color:var(--hubForja);background:color-mix(in srgb,var(--hubForja) 16%,transparent)}
+.meuStatus button:focus-visible{outline:2px solid var(--hubForja);outline-offset:2px}
+.meuStatus i{width:9px;height:9px;border-radius:50%}
+.meuStatus i[data-st=online]{background:#46d68c}.meuStatus i[data-st=ausente]{background:#f2c14e}
+.meuStatus i[data-st=invisivel]{background:transparent;border:2px solid var(--hubMudo);box-sizing:border-box}
+.hubAv[data-ausente]::after{content:'';position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#f2c14e;border:2px solid #1a1834}
+.meuCartao .hubNota{margin:0}

@@ -21,8 +21,8 @@ MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SB=SB||{}
 # banco de mentira para as telas de amigos e perfil (sem rede)
 BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',frase:'Mestre de terça',sistemas:['dnd','cpr'],papel:'ambos',codigo:'FORJA-7K2QXM',msg_de:'amigos',criado:'2026-12-01'};
   const perfis={u1:eu,u2:{user_id:'u2',nome:'Luana Prado',frase:'Netrunner nas horas vagas',sistemas:['cpr'],papel:'jogador',criado:'2026-12-10'}};
-  const lista=[{user_id:'u2',nome:'Luana Prado',estado:'aceito',eu_pedi:true,online:true,visto:new Date().toISOString()},
-    {user_id:'u3',nome:'Thiago',estado:'aceito',eu_pedi:false,online:false,visto:new Date(Date.now()-7200000).toISOString()},
+  const lista=[{user_id:'u2',nome:'Luana Prado',estado:'aceito',eu_pedi:true,online:true,presenca:'online',visto:new Date().toISOString()},
+    {user_id:'u3',nome:'Thiago',estado:'aceito',eu_pedi:false,online:false,presenca:'ausente',visto:new Date(Date.now()-7200000).toISOString()},
     {user_id:'u4',nome:'Bia Souza',estado:'pedido',eu_pedi:false,online:false},{user_id:'u5',nome:'Rafa',estado:'pedido',eu_pedi:true,online:false}];
   const tabelas={sugestoes:[{id:1,tipo:'bug',texto:'A lista de magias some',estado:'nova',criada:'2026-12-23',contexto:{versao:'2026.12.26-b',tela:'ficha'}}],
     denuncias:[{id:7,de:'u2',alvo:'u3',tipo:'perfil',motivo:'Nome ofensivo',estado:'nova',criada:'2026-12-23'}],medalhas:[{user_id:'u2',chave:'achou_bug',dada:'2026-12-23'}],
@@ -31,7 +31,7 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
     delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
     update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:tab==='sessoes'?{id:'AAA111',nome:'Strahd',publica:false,vagas:null,entrada:'pedido',anuncio:{}}:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:tab==='mensagens'?{id:9,de:'u1',criada:new Date().toISOString(),...c.ins}:eu})},
     then(ok){ok({error:null,data:c.ins||c.upd?null:tab==='perfis'?Object.values(perfis):(tabelas[tab]||null)})}};return c};
-  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,meu_codigo:'FORJA-7K2QXM',dar_medalha:'Bia',
+  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,meu_codigo:'FORJA-7K2QXM',meu_status:'online',dar_medalha:'Bia',
       mesas_publicas:[{anuncio_id:'an1',nome:'Tumba da Aniquilação',sistema:'dnd',mestre:'u3',mestre_nome:'Thiago',vagas:5,jogadores:3,entrada:'pedido',
         anuncio:{dias:['sab'],horario:'20h',nivel:'5',iniciantes:true,fontes:'oficiais',descricao:'Masmorra mortal.'},sou_membro:false,meu_pedido:null},
         {anuncio_id:'an2',nome:'Contrato em Watson',sistema:'cpr',mestre:'u2',mestre_nome:'Luana Prado',vagas:4,jogadores:2,entrada:'livre',anuncio:{dias:['qua'],horario:'21h'},sou_membro:false,meu_pedido:null},
@@ -75,6 +75,24 @@ with sync_playwright() as p:
 
     g = abre('#entrada', reduced_motion='reduce')
     ok('menos movimento: sem brasas', not g.evaluate("document.querySelector('#brasas').classList.contains('on')"))
+    g.close()
+
+    # visual do hub nas Novidades e na Conta abertas pelo hub
+    g = abre('#hub')
+    g.click('#novBt')
+    g.wait_for_timeout(800)
+    ok('Novidades aberta pelo hub fica no visual do hub', g.evaluate('document.body.dataset.forja') == '1' and g.locator('#hubFundo').is_visible())
+    g.evaluate("go('conta')")
+    g.wait_for_timeout(800)
+    ok('Conta aberta pelo hub mostra o "Visual do hub"', 'Visual do hub' in g.inner_text('#v-conta'))
+    g.click('[data-a=pfhub][data-k=pal][data-v=oceano]')
+    g.wait_for_timeout(300)
+    ok('escolher a paleta muda o destaque do hub', g.evaluate("getComputedStyle(document.body).getPropertyValue('--hubForja').trim()") == '#38bdf8')
+    g.goto(URL + '#inicio')
+    g.wait_for_timeout(800)
+    g.evaluate("go('conta')")
+    g.wait_for_timeout(800)
+    ok('Conta aberta por um sistema continua no visual do sistema', not g.evaluate('document.body.dataset.forja') and 'Visual do hub' not in g.inner_text('#v-conta'))
     g.close()
 
     # página principal sem conta
@@ -131,6 +149,13 @@ with sync_playwright() as p:
     g.wait_for_timeout(1200)
     texto = g.inner_text('#v-hub')
     ok('amigos: lista os amigos e quem está online', 'Luana Prado' in texto and 'online agora' in texto and '1 online' in texto, texto[:300])
+    ok('meu cartão: nome, frase e status', g.locator('#v-hub .meuCartao').count() == 1 and 'Mestre de terça' in g.inner_text('#v-hub .meuCartao'))
+    ok('amigo ausente aparece como ausente', 'ausente' in g.inner_text('#v-hub .meuCartao ~ .hubAmigos'))
+    g.click('#v-hub [data-a=perfilstatus][data-v=invisivel]')
+    g.wait_for_timeout(300)
+    st = g.evaluate("__chamadas.filter(c=>c[0]==='update'&&c[1]==='perfis').pop()")
+    ok('escolher "Invisível" salva o status', st and st[2].get('status') == 'invisivel' and 'offline para todos' in g.inner_text('#v-hub .meuCartao'), st)
+    g.screenshot(path=os.path.join(SAIDA, 'hub_meu_cartao.png'))
     ok('amigos: pedido recebido com Aceitar e Recusar', g.locator('[data-a=amizaderesponde][data-v=u4]').count() == 2)
     ok('amigos: pedido enviado aparece como esperando', '1 pedido esperando resposta' in texto)
     ok('amigos: mostra o seu código de amizade', 'FORJA-7K2QXM' in texto)

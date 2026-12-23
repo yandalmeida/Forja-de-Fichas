@@ -329,7 +329,11 @@ function renderConta() {
     ['--acc', '--accInk', '--bg', '--panel', '--panel2', '--line'].forEach(v => b.style.setProperty(v, TEMA0[v]));
     temaVars(b.style, t);
   });
-  if (sistemaAtual().temaFixo) temaFixoNaConta(el);
+  // aberta pelo hub: o visual do hub no lugar dos temas do sistema (30-telas/016)
+  if (document.body.dataset.forja && typeof visualDoHubNaConta === 'function') {
+    aplicaVisualDoHub();
+    visualDoHubNaConta(el);
+  } else if (sistemaAtual().temaFixo) temaFixoNaConta(el);
   equilibra(el);
 }
 /* cores originais, para as prévias não herdarem o tema atual */

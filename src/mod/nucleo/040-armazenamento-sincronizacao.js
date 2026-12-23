@@ -48,5 +48,7 @@ async function sairSupa() {
   persistHB();
   injectHB();
   closeModal();
+  // quem sai da conta volta à apresentação da Forja (30-telas/015)
+  history.replaceState(null, '', location.pathname + location.search + '#entrada');
   location.reload();
 }

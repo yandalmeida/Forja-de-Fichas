@@ -87,6 +87,7 @@ function route() {
   }
   ['entrada', 'hub', 'inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].forEach(v => ($('#v-' + v).hidden = v !== view));
   document.body.dataset.view = view;
+  marcaContextoDaForja(view); // visual do hub no hub e nas Novidades/Conta abertas por ele (016)
   if (view !== 'ficha') aplicaTema(null);
   sesDock();
   mesaAplica();

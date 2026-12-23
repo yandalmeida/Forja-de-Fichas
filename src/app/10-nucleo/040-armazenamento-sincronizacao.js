@@ -913,8 +913,8 @@ function loginTela() {
     `<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">` +
     (`<path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4` +
       ` 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/>`) +
-    `</svg><h1>A Forja</h1><p>Fichas automáticas de D&amp;D, salvas na sua conta e abertas em qualquer aparelho.</p>` +
-    `</div>
+    `</svg><h1>A Forja</h1><p>Entre para ver suas mesas, amigos e fichas de D&amp;D, SW5e e Cyberpunk RED em qualquer aparelho.</p>` +
+    `</div><button class="lgFecha" data-a="lgfecha" aria-label="Fechar e voltar à apresentação">✕</button>
  <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo ? '' : 'on'}">Entrar</button>` +
     `<button data-a="lgmodo" data-v="criar" class="${novo ? 'on' : ''}">Criar conta</button></div>
  <div><label for="cx-e">E-mail</label>` +

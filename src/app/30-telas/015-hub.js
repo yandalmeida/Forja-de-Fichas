@@ -37,6 +37,10 @@ Object.assign(act, {
     if (SB) return loginTela();
     go('hub');
   },
+  /* fecha a caixa de entrar e fica na apresentação (ou onde estava) */
+  lgfecha() {
+    fecharLogin();
+  },
   hubsis(b) {
     closeModal();
     poeModo(b.dataset.v);
