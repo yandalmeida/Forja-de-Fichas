@@ -191,6 +191,71 @@ function iraDoMar() {
   });
 }
 
+/* Ajuda da Terra (druida da Terra de 2024, 3º): gasta Forma Selvagem; esfera de 3 m a até 18 m. Quem estiver nela faz CON:
+   2d6 necrótico (3d6 no 10º, 4d6 no 14º), metade se passar; um aliado à escolha na esfera recupera o mesmo número de dados em PV.
+   Na mesa: os inimigos marcados (🎯) fazem a salvaguarda; o aliado marcado (ou você) recebe a cura. */
+function ajudaDaTerra() {
+  const f = F();
+  if (!f || !ehSub(f, 'druida', 'terra', 99, 3)) return;
+  const c = calc(f);
+  const forma = allRes(f, c).find(r => r.id === 'forma');
+  if (!forma || (+(f.res || {}).forma || 0) >= forma.max) return toast2('Sem usos de Forma Selvagem.');
+  const nivel = nvCl(f, 'druida');
+  const dados = (nivel >= 14 ? 4 : nivel >= 10 ? 3 : 2) + 'd6';
+  const eu = SES && tokDaFicha();
+  if (!eu) {
+    gastaRecurso('forma');
+    return toast2('Ajuda da Terra: ' + dados + ' necrótico (CON, metade se passar) numa esfera de 3 m; um aliado nela recupera ' + dados + ' PV.');
+  }
+  const marcados = [...MP.alvos].map(id => MP.toks.get(id)).filter(Boolean);
+  const inimigos = marcados.filter(t => opostos(t, eu));
+  const aliado = marcados.find(t => !opostos(t, eu)) || eu;
+  if (!inimigos.length && aliado === eu && !marcados.length)
+    return toast2('Ajuda da Terra: marque (🎯) os inimigos na esfera e, se quiser, o aliado que recebe a cura.');
+  gastaRecurso('forma');
+  const cura = rollExpr(dados).total;
+  danoDe(eu.id, aliado.id, cura, '', 'Ajuda da Terra', true);
+  sesAvisoTxt('🌿 Ajuda da Terra: ' + esc(nomeVisto(aliado)) + ' recupera ' + cura + ' PV.');
+  if (inimigos.length)
+    svPedir({
+      alvos: inimigos.map(t => t.id),
+      at: 'con',
+      cd: 8 + c.pb + c.m.sab,
+      nome: 'Ajuda da Terra',
+      dano: { expr: dados, tipo: 'necrótico', metade: true },
+      cond: [],
+      src: eu.id
+    });
+}
+
+/* Espírito Totêmico do Urso (druida do Pastor, 2º, Xanathar): ação bônus, aura de 9 m por 1 minuto; as criaturas escolhidas
+   ganham 5 + nível de druida PV temporários (e vantagem em FOR, lembrada no aviso). Na mesa: os aliados marcados (🎯) ou,
+   sem marcação, os aliados a até 9 m de você. */
+function espiritoDoUrso() {
+  const f = F();
+  if (!f || !ehSub(f, 'druida', 'pastor', 2, 99)) return;
+  const espirito = recursoPorNome(f, ['Espírito Totêmico']);
+  if (!espirito || (+(f.res || {})[espirito.id] || 0) >= espirito.max) return toast2('O Espírito Totêmico já foi usado neste descanso.');
+  const valor = 5 + nvCl(f, 'druida');
+  gastaRecurso(espirito.id);
+  const eu = SES && tokDaFicha();
+  if (!eu) {
+    tempGanha(F(), valor, 'Espírito do Urso');
+    save(F());
+    return toast2('Espírito do Urso: ' + valor + ' PV temporários para quem você escolher na aura de 9 m; vantagem em FOR lá dentro.');
+  }
+  const marcados = [...MP.alvos].map(id => MP.toks.get(id)).filter(t => t && !opostos(t, eu));
+  const alvos = marcados.length ? marcados : aliadosPerto(9);
+  alvos.forEach(t => danoDe(eu.id, t.id, valor, 'temp', 'Espírito do Urso', true));
+  sesAvisoTxt(
+    '🐻 Espírito do Urso: ' +
+      valor +
+      ' PV temporários para ' +
+      esc(alvos.map(t => nomeVisto(t)).join(', ')) +
+      '. Na aura: vantagem em testes e salvaguardas de FOR.'
+  );
+}
+
 /* Santuário Crepuscular (clérigo Crepúsculo, Canalizar Divindade, 2º): esfera de 9 m por 1 minuto; quem termina o turno nela ganha
    1d6 + nível de clérigo de PV temporários (ou encerra amedrontado/enfeitiçado). Aqui: aplica na hora aos aliados a até 9 m;
    nos turnos seguintes, toque de novo (sem gastar) pelo botão "Usar de novo" do santuário. */
@@ -251,6 +316,45 @@ function totemDaAguiaProtege(b, oa) {
   return !!(oa && b && totemEmFuria(mpInfo(b).f, 'aguia'));
 }
 
+/* Inspiração em Combate (bardo do Colégio da Bravura, 3º): quem tem o dado dele pode somá-lo a uma rolagem de dano de arma.
+   Devolve o efeito de Inspiração do meu token se quem o deu é um bardo da Bravura. */
+function inspEmCombate() {
+  const e = biMeu();
+  const bardo = e && e.src && MP.toks.get(e.src);
+  const f = bardo && mpInfo(bardo).f;
+  return f && ehSub(f, 'bardo', 'bravura', 3, 3) ? e : null;
+}
+
+/* Inspiração em Combate, defesa: ao ser acertado, reação que rola o dado e soma à CA contra esse ataque (pode fazer errar) */
+function inspDefesaOpcao(t, c, q) {
+  if (!t || !q || q.t == null || q.n === 20) return null;
+  const e = efsDe(t).find(x => x.bi);
+  const bardo = e && e.src && MP.toks.get(e.src);
+  const fb = bardo && mpInfo(bardo).f;
+  if (!fb || !ehSub(fb, 'bardo', 'bravura', 3, 3)) return null;
+  const ca = q.ca ?? c.ca;
+  return {
+    n: 'Inspiração em Combate',
+    d: `rola ${e.bi} e soma à CA ${ca} contra ${q.t} · gasta a Inspiração`,
+    fx: v => {
+      const n = rollExpr('1' + e.bi).total;
+      efTira(t.id, [e.id]);
+      return q.t < ca + n ? { v: 0, tx: `CA ${ca + n}: o ataque errou` } : { v, tx: `somou ${n} à CA, mas não bastou` };
+    },
+    ac: 1
+  };
+}
+
+/* soma n ao primeiro tipo de um dano com partes ("cortante=7+fogo=3"); sem partes, o tipo não guarda valores */
+function tipoSomaPrimeiro(tipo, n) {
+  const [base, resto] = String(tipo || '').split(/(?=;)/);
+  if (!/=/.test(base)) return tipo;
+  const partes = base.split('+');
+  const [nome, valor] = partes[0].split('=');
+  partes[0] = nome + '=' + ((+valor || 0) + n);
+  return partes.join('+') + (resto || '');
+}
+
 /* botões a mais na linha de um recurso (recursosHTML, 030-recursos-classe) */
 function botoesExtrasDoRecurso(f, r, restam) {
   if (RO) return '';
@@ -266,12 +370,36 @@ function botoesExtrasDoRecurso(f, r, restam) {
     return `<button class="btn sm" data-a="espguerreiro"${desligado} title="Vantagem nos ataques e PV temporários">Usar</button>`;
   if (r.id === 'forma' && ehSub(f, 'druida', 'mar', 99, 3))
     return `<button class="btn sm" data-a="iramar"${desligado} title="Borrifo do mar: CON ou frio e empurrão">Ira do Mar</button>`;
+  if (r.id === 'forma' && ehSub(f, 'druida', 'terra', 99, 3))
+    return `<button class="btn sm" data-a="ajudaterra"${desligado} title="Esfera de 3 m: CON ou dano necrótico; um aliado nela se cura">Ajuda da Terra</button>`;
+  if (r.n === 'Espírito Totêmico' && ehSub(f, 'druida', 'pastor', 2, 99))
+    return `<button class="btn sm" data-a="espurso"${desligado} title="Urso: PV temporários para os aliados na aura">Urso</button>`;
   if (r.id === 'insp' && ehSub(f, 'bardo', 'glamour', 3, 3))
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
   return '';
 }
 
 Object.assign(act, {
+  espurso() {
+    espiritoDoUrso();
+  },
+  ajudaterra() {
+    ajudaDaTerra();
+  },
+  /* Inspiração em Combate: rola o dado, soma ao dano que está para ser aplicado e gasta a Inspiração */
+  bidano() {
+    const t = tokDaFicha();
+    const e = inspEmCombate();
+    const P = MP.dnPend;
+    if (!t || !e || !P) return;
+    const n = rollExpr('1' + e.bi).total;
+    efTira(t.id, [e.id]);
+    P.v += n;
+    P.tipo = tipoSomaPrimeiro(P.tipo, n);
+    Object.keys(P.vs || {}).forEach(id => (P.vs[id] += n));
+    Object.keys(P.tps || {}).forEach(id => (P.tps[id] = tipoSomaPrimeiro(P.tps[id], n)));
+    show({ label: 'Dano + Inspiração em Combate', total: P.v, det: esc('Somou ' + n + ' (' + e.bi + ') ao dano.'), aplica: true });
+  },
   preservarvida() {
     preservarVida();
   },
@@ -288,4 +416,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

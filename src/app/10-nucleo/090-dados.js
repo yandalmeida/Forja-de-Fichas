@@ -401,6 +401,15 @@ function show(r) {
       d.innerHTML = `<button class="btn sm" data-a="biusa">✨ Somar Inspiração (${esc(bi.bi)})</button>`;
       el.appendChild(d);
     }
+    // Inspiração em Combate (Colégio da Bravura): o dado também soma a uma rolagem de dano (40-ficha/192)
+    const bd = SES && r.aplica && MP.dnPend && !MP.dnPend.cura && typeof inspEmCombate === 'function' && inspEmCombate();
+    if (bd) {
+      const d = document.createElement('div');
+      d.className = 'row';
+      d.style.cssText = 'justify-content:center;margin-top:8px';
+      d.innerHTML = `<button class="btn sm" data-a="bidano">✨ Somar Inspiração ao dano (${esc(bd.bi)})</button>`;
+      el.appendChild(d);
+    }
   }
   if (typeof r.total === 'number' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const tt = $('#tt');

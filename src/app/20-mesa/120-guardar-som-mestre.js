@@ -251,6 +251,9 @@ function defFicha(f) {
       t: DTIPOS.filter(x => !['energia', 'necrótico', 'psíquico', 'radiante'].includes(x)),
       fur: true
     });
+  // Totem do Urso (bárbaro Totêmico de 2014, escolha 'totem'): em fúria, resistência a tudo menos psíquico
+  if (typeof totemEmFuria === 'function' && totemEmFuria(f, 'urso'))
+    add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: DTIPOS.filter(x => x !== 'psíquico'), fur: true });
   (T.tr || []).forEach(x => {
     if (x[2] > lv) return;
     const k = 'e:' + f.especie + ':' + x[0];
