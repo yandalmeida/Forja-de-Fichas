@@ -1197,7 +1197,8 @@ function castMenu(i, pronto) {
   if (d && d.rit) op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="free" data-rit="1" data-l="${nv}">Como ritual (+10 min)</button>`);
   if (cgIt)
     op.unshift(
-      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga" data-l="${nv}" ${+cgIt.cg > 0 ? '' : 'disabled'}>Usar 1 carga <span` +
+      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga" data-l="${nv}" ${+cgIt.cg >= custoDaCarga(sp) ? '' : 'disabled'}>` +
+        `Usar ${custoDaCarga(sp)} carga${custoDaCarga(sp) > 1 ? 's' : ''} <span` +
         ` style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span>` +
         `</button>`
     );
@@ -1269,11 +1270,11 @@ function doCast(i, modo, lv) {
   if (modo === 'slot' || modo === 'pact') protecaoArcanaAoConjurar(f, c, spDef(f, sp.nome), lv); /* Abjurador (190-subclasses-mesa) */
   const cgX = modo === 'carga' && sp.def && sp.def.carga ? (f.itens || []).find(x => x.n === sp.def.carga) : null;
   if (modo === 'carga') {
-    if (!cgX || !(+cgX.cg > 0)) {
+    if (!cgX || !(+cgX.cg >= custoDaCarga(sp))) {
       show({ label: sp.nome, total: '—', det: 'Sem cargas.' });
       return;
     }
-    cgX.cg = +cgX.cg - 1;
+    cgX.cg = +cgX.cg - custoDaCarga(sp);
   }
   if (!CB.semConj && SES && !deNovo) conjReage(tokDaFicha());
   const tkE = tokDaFicha(),
@@ -1474,7 +1475,7 @@ function doCast(i, modo, lv) {
         if (modo === 'pact') g.pactUsed = Math.max(0, (+g.pactUsed || 0) - 1);
         if (modo === 'carga') {
           const y = (g.itens || []).find(x => x.n === sp.def.carga);
-          if (y) y.cg = Math.min(+y.max, (+y.cg || 0) + 1);
+          if (y) y.cg = Math.min(+y.max, (+y.cg || 0) + custoDaCarga(sp));
         }
         save(g);
         if (FR.ab || view === 'ficha') renderFicha();
