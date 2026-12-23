@@ -61,7 +61,7 @@ function cpChamaReforco() {
   const texto = 'd10 ' + atende + ' contra nível ' + nivel + ': atenderam. Chega em ' + rodadas + (rodadas === 1 ? ' rodada' : ' rodadas') + ': ' +
     (grupos * quantos) + '× ' + nome + '. ' + chegada + extra;
   const botaoMestre = `<div class="row" style="margin-top:6px"><button class="btn sm" data-a="cpReforcoPoe" data-v="${faixa}" data-n="${grupos}">` +
-    '🚓 Pôr o reforço no mapa (mestre)</button></div>';
+    'Pôr o reforço no mapa (mestre)</button></div>';
   show({ label: 'Reforço', total: rodadas + (rodadas === 1 ? ' rodada' : ' rodadas'), det: esc(texto) });
   if (SES && typeof sesPublica === 'function') sesPublica({ label: ficha.nome + ' chama reforço', total: 'Vem!', det: esc(texto) + botaoMestre, mudo: false });
 }
