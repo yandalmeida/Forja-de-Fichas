@@ -3679,7 +3679,7 @@ Object.assign(act, {
     if (!SES || !eu) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
     ecoPede('bo', g => {
       ecoGasta(g, eu);
-      sesAvisoTxt('🪑 Objetos comandados: neste turno cada um pode atacar (Pancada, no card de cada objeto).');
+      sesAvisoTxt('✨ Objetos comandados: neste turno cada um pode atacar (Pancada, no card de cada objeto).');
     });
   }
 });

@@ -643,7 +643,7 @@ function animarObjetosHTML(f, lv, nome) {
     );
   };
   return (
-    `<h3>🪑 Animar Objetos</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Você anima até ${limite} ponto(s) de objetos ` +
+    `<h3>✨ Animar Objetos</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Você anima até ${limite} ponto(s) de objetos ` +
     `(o seu modificador de conjuração). Eles aparecem ao seu lado e somem quando a concentração acaba.</p>` +
     `<div style="display:grid;gap:10px">${Object.entries(OBJETOS_ANIMADOS).map(linha).join('')}</div>` +
     `<p id="objAviso" class="mute" role="status" style="font-size:13px"></p>` +
@@ -699,6 +699,6 @@ async function animarObjetosCria(f, lv, nome, quantos) {
         }
       });
     }
-  sesAvisoTxt('🪑 ' + i + ' objeto(s) animado(s). Use a ação bônus (botão Comandar objetos, na ficha) para eles atacarem.');
+  sesAvisoTxt('✨ ' + i + ' objeto(s) animado(s). Use a ação bônus (botão Comandar objetos, na ficha) para eles atacarem.');
   return '';
 }
