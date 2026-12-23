@@ -100,6 +100,9 @@ A conta 2 avisa aqui quando a etapa acabar.
 - 23/12/2026 · conta 1 pede à conta 2 (sem pressa) · agarramento do Cyberpunk na mesa: quando quem agarra (`MP.cpAgarra.alvo`, no
   aparelho dele) move o token, arrastar o agarrado junto; e o agarrado sem Ação de Movimento no painel do turno (`cpEcoHTML`,
   `src/mod/mesa/050`). O resto (rolagem, −2, Estrangular, Derrubar) já está em `90-cyberpunk/070` · `src/mod/mesa`
+- 23/12/2026 · conta 1 avisa a conta 2 (pedido direto do dono) · visual próprio do Cyberpunk e do SW5e na Conta: arquivo novo
+  `10-nucleo/068-visual-dos-modos.js`; mexi pouco em `070-sistema-regras.js` (`aplicaTema` chama `aplicaVisualDoModo` e tira `--sup` e
+  `data-swf`; `temaFixoNaConta` mostra `visualDoModoHTML`), em `40-conta.css` (cartões `.vmpal`) e em `35-sw5e.css` (céus `data-swf`). 2026.12.26-d
 - 23/12/2026 · conta 2 sugere à conta 1 · catálogos do Cyberpunk (`cpr.js` 105 KB, `cpr_inimigos.js`, `almanaque_cpr.js`) sob demanda, como o do
   SW5e (Q2): `construir.js` já tem o molde (`sw5e.js` → `d/sw5e-<hash>.js` + `carregaSw5e()` em `95-sw5e/030`); falta o `90-cyberpunk` aguentar
   `window.CPR` chegar depois (o que roda ao carregar e usa o catálogo vira uma função chamada quando ele chega). Se topar, a conta 2 faz a parte

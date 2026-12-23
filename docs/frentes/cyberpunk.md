@@ -339,3 +339,8 @@ cai de mais de 1 para menos de 0 estrangulado, avisa o desmaio na 3ª rodada e o
 `cpIniResumo`; `cpAgarrar` rola o lado do inimigo pronto sozinho e começa o agarramento se ganhar. Data Pool com página por registro
 (`#tomo/<diretório>/<nome>`, `verbeteDaRota`), favoritos no aparelho (`forja.datapool.fav`, `act.cptFav`, lista no início) e `act.cptLink`,
 como no Tomo das Brasas e no Holocron (C10/P12). Os livros de que dispomos (básico e kit) não têm mais inimigos prontos além dos 10.
+
+**Conta 1 (23/12/2026, versão 2026.12.26-d, pedido do dono):** visual próprio do Cyberpunk e do SW5e na Conta
+(`src/app/10-nucleo/068-visual-dos-modos.js`): `PALETAS_DOS_MODOS`, `FONTES_DOS_MODOS`, `FUNDOS_DO_SW5E` (CSS `data-swf` em `35-sw5e.css`),
+`visualDoModoHTML` (no lugar do aviso em `temaFixoNaConta`), `aplicaVisualDoModo` (chamado por `aplicaTema`; cor e fundo da ficha vencem),
+`act.pfsis`/`pfsisreset`. Escolhas em `PF.temaSis[modo]` = {pal, fundo, fonte}. Cartões das paletas em `40-conta.css` (`.vm-cpr`, `.vm-sw5e`).
