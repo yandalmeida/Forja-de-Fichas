@@ -691,5 +691,18 @@ with sync_playwright() as p:
     g,er,E=abrir(b,rm='reduce',sis='cpr')
     ok('movimento reduzido: sem chuva neon',not E("document.querySelector('#cpfundo').classList.contains('on')"))
     ok('movimento reduzido: nada anima no visual cpr',E("document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#d10wrap,.cpfundo')).length")==0);g.close()
+    g.close()
+    # catálogo do Cyberpunk sob demanda (001-catalogo): sem window.CPR, a ficha espera, não é estragada e aparece quando ele chega
+    g,er,E=abrir(b,sis='cpr')
+    E("""(()=>{const f=norm({id:'sd1',sis:'cpr',nome:'Demanda',cp:{papel:'tech',hab:4,per:{eletronica:6},at:{int:6,ref:6,des:6,tec:8,cool:6,fvo:6,sor:6,mov:6,tco:6,emp:6}}});fichas.sd1=f;save(f);
+      window.__cprGuardado=window.CPR;delete window.CPR;
+      window.CPR_URL=URL.createObjectURL(new Blob(['window.CPR=window.__cprGuardado'],{type:'text/javascript'}))})()""")
+    ok('sob demanda: sem o catálogo, falta para a ficha de Cyberpunk e não para a de D&D',E("faltaCpr(fichas.sd1)&&!faltaCpr({sis:'2024'})"))
+    E("fichas.sd1.cp.per.eletronica=6;cpNorm(fichas.sd1)")
+    ok('sob demanda: cpNorm sem o catálogo não mexe na ficha',E("fichas.sd1.cp.per.eletronica")==6)
+    E("cur='sd1';location.hash='#ficha';renderFicha()")
+    ok('sob demanda: a ficha mostra que está carregando',E("document.querySelector('#v-ficha').innerText.includes('Carregando o conteúdo do Cyberpunk')"))
+    g.wait_for_function("!!document.querySelector('#v-ficha .cpmain')",timeout=5000)
+    ok('sob demanda: quando o catálogo chega, a ficha aparece',E("!!document.querySelector('#v-ficha .cpmain')"))
     print(F);b.close()
 sys.exit(1 if F[1] else 0)

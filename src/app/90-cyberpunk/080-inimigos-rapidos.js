@@ -17,7 +17,7 @@ function cpInimigoPainelHTML(token) {
     `<button class="btn sm" data-a="cpInimigoDuplica" data-v="${id}">➕ Duplicar</button></div>`;
 }
 const cpInimigosModulo = () =>
-  modulo('cpr-inimigos').catch(() => {
+  moduloCpr('cpr-inimigos').catch(() => {
     sesAvisoTxt('Não deu para abrir o gerador de inimigos. Confira a internet.');
     return null;
   });

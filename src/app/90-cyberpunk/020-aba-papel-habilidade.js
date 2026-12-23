@@ -18,14 +18,14 @@ function cpNetCaixa(f){
  return`<div id="cpnet" data-id="${esc(f.id)}"><p class="mute">Carregando a NET…</p></div>`}
 function cpNetPinta(){
  if(!$('#cpnet'))return;
- modulo('net').then(net=>{cpNetModulo=net;const caixa=$('#cpnet'),ficha=caixa&&(fichas[caixa.dataset.id]||F());if(caixa&&ficha)caixa.innerHTML=net.netHTML(ficha)})
+ moduloCpr('net').then(net=>{cpNetModulo=net;const caixa=$('#cpnet'),ficha=caixa&&(fichas[caixa.dataset.id]||F());if(caixa&&ficha)caixa.innerHTML=net.netHTML(ficha)})
   .catch(()=>{const caixa=$('#cpnet');if(caixa)caixa.innerHTML='<p class="mute">Não deu para carregar a NET. Recarregue a página.</p>'})}
 /* NET na mesa: cartão na aba Mesa das mesas de Cyberpunk; o quadro vem do mesmo módulo */
 function cpNetMesaCard(){return`<div class="card cpnetmc"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
  <div><b>⚡ NET</b><div class="mute" style="font-size:13px">${SES.souMestre?'Monte as arquiteturas que os netrunners vão invadir.':'Conecte numa arquitetura e invada andar por andar.'}</div></div>
  <button class="btn pri" data-a="cpNetMesa">Abrir a NET</button></div></div>`}
 function cpNetMesaRepinta(){if(cpNetModulo&&$('#netm'))cpNetModulo.mesaRepinta();cpNetVigia()}
-Object.assign(act,{async cpNetMesa(){/* aberta pela aba Mesa, os tokens do mapa ainda podem não ter chegado */if(SES&&!MP.toks.size&&typeof mpCarregaToks==='function')await mpCarregaToks();modulo('net').then(net=>{cpNetModulo=net;net.mesaAbre()}).catch(()=>sesAvisoTxt('Não deu para carregar a NET. Recarregue a página.'))}});
+Object.assign(act,{async cpNetMesa(){/* aberta pela aba Mesa, os tokens do mapa ainda podem não ter chegado */if(SES&&!MP.toks.size&&typeof mpCarregaToks==='function')await mpCarregaToks();moduloCpr('net').then(net=>{cpNetModulo=net;net.mesaAbre()}).catch(()=>sesAvisoTxt('Não deu para carregar a NET. Recarregue a página.'))}});
 function cpSolGasto(s){return CP_SOL.reduce((t,o)=>t+(+s[o[0]]||0)*o[2],0)}
 const CP_ATDESC={int:'Inteligência: raciocínio, memória e percepção.',ref:'Reflexos: tempo de reação e pontaria com armas à distância.',des:'Destreza: agilidade, equilíbrio e combate corpo a corpo.',tec:'Técnica: jeito para consertar, fabricar e operar máquinas.',cool:'Frieza: calma sob pressão e presença social.',fvo:'Força de Vontade: determinação e resistência mental.',sor:'Sorte: pontos para gastar e somar nas rolagens; voltam no começo de cada sessão.',mov:'Movimento: velocidade; anda o dobro em metros por turno.',tco:'Tipo Corporal: força e resistência física; define os PV.',emp:'Empatia: entender e se ligar às pessoas; Humanidade = EMP × 10.'};
 /* ---------- aba Personagem: retrato, aparência e o visual da ficha ---------- */

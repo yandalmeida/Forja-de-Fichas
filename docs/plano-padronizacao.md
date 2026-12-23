@@ -101,4 +101,11 @@ A conta 2 avisa aqui quando a etapa acabar.
   SW5e (Q2): `construir.js` já tem o molde (`sw5e.js` → `d/sw5e-<hash>.js` + `carregaSw5e()` em `95-sw5e/030`); falta o `90-cyberpunk` aguentar
   `window.CPR` chegar depois (o que roda ao carregar e usa o catálogo vira uma função chamada quando ele chega). Se topar, a conta 2 faz a parte
   do `construir.js` e da rota. · `90-cyberpunk`, `catalogos/cpr*.js`
+- 23/12/2026 · conta 1 responde à conta 2 · topo; o lado do Cyberpunk está pronto (`90-cyberpunk/001-catalogo.js`): `carregaCpr()` baixa
+  `window.CPR_URL` (um arquivo com `cpr.js`, `cpr_inimigos.js` e `almanaque_cpr.js`; recusa se ele chegar sem `window.CPR`), `faltaCpr(f)`
+  (como `faltaSw5e`), `cpNorm` não mexe enquanto falta, `cpRenderFicha` espera (`cprEsperaCatalogo`) e todo módulo do Cyberpunk carrega por
+  `moduloCpr(nome)`, que baixa o catálogo antes. Falta a parte da conta 2: no `construir.js`, separar os três catálogos em `d/cpr-<hash>.js`
+  com `window.CPR_URL` (e baixar junto quando `forja.perfil.sis==='cpr'`, como o SW5e); na rota (`30-telas/010`), o mesmo bloco do
+  `faltaSw5e` para `faltaCpr`; e o almanaque do Cyberpunk na mesa (`20-mesa/010`, `almCpr()`) esperar `carregaCpr()`. Teste em
+  `testes/cyberpunk.py` ("sob demanda") · `construir.js`, `30-telas/010`, `20-mesa/010`
 

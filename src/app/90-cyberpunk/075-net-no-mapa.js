@@ -227,7 +227,7 @@ function cpNetVigia() {
   }
   if (cpNetCarregando) return;
   cpNetCarregando = true;
-  modulo('net').then(net => {
+  moduloCpr('net').then(net => {
     cpNetModulo = net;
     net.vigiar();
   }).catch(() => {}).finally(() => (cpNetCarregando = false));
@@ -340,10 +340,10 @@ Object.assign(act, {
     }, 20000);
   },
   cpNetApagaFogo() {
-    modulo('net').then(net => net.apagarFogo()).catch(() => {});
+    moduloCpr('net').then(net => net.apagarFogo()).catch(() => {});
   },
   cpNetConectaMapa(botao) {
-    modulo('net').then(net => {
+    moduloCpr('net').then(net => {
       cpNetModulo = net;
       net.conectarPeloMapa(botao.dataset.id);
     }).catch(() => sesAvisoTxt('Não deu para carregar a NET. Recarregue a página.'));

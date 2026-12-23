@@ -11,7 +11,7 @@ const CP_PARTES=['Neural','Ciberóptico','Ciberáudio','Interno','Externo','Cibe
 const cpO=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},cpA=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
 const cpN=(v,min,max,d=0)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):d};
 const cpS=v=>v==null?'':String(v).slice(0,400);
-function cpNorm(f){seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;c.efx=Array.isArray(c.efx)?c.efx.filter(e=>e&&typeof e==='object'&&(!e.ate||e.ate>Date.now())).slice(0,8):[];f.nome=cpS(f.nome);f.tema=cpO(f.tema);
+function cpNorm(f){if(faltaCpr(f))return f;/* sem o catálogo ainda: não mexe (001-catalogo) */seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp;c.efx=Array.isArray(c.efx)?c.efx.filter(e=>e&&typeof e==='object'&&(!e.ate||e.ate>Date.now())).slice(0,8):[];f.nome=cpS(f.nome);f.tema=cpO(f.tema);
  c.at=cpO(c.at);CP_AT.forEach(k=>c.at[k]=cpN(c.at[k],1,20,5));
  c.papel=window.CPR&&!CPR.PAPEIS[c.papel]?'':cpS(c.papel);c.hab=cpN(c.hab,0,10,4);
  c.per=cpO(c.per);for(const k in c.per)c.per[k]=cpN(c.per[k],0,10);
@@ -87,7 +87,7 @@ function cpD10(n){const b=$('#d10wrap');n=n||1+Math.floor(Math.random()*10);b.cl
 /* ---------- tela da ficha ---------- */
 const cpIn=(path,v,o={})=>`<input data-cp="${path}" value="${esc(v)}"${o.n?' type="number" inputmode="numeric"':''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.lab?` aria-label="${esc(o.lab)}"`:''}${o.st?` style="${o.st}"`:''}${RO?' disabled':''}>`;
 const cpBtn=(a,txt,extra='',cls='btn sm')=>`<button class="${cls}" data-a="${a}" ${extra}>${txt}</button>`;
-function cpRenderFicha(){const f=F();if(!f){go('inicio');return}cpAbasCarrega();aplicaTema(f);const c=cpCalc(f),C=window.CPR,P=C.PAPEIS[f.cp.papel],x=f.cp,pv=+f.pv.atual;
+function cpRenderFicha(){const f=F();if(!f){go('inicio');return}if(cprEsperaCatalogo($('#v-ficha'),renderFicha))return;cpAbasCarrega();aplicaTema(f);const c=cpCalc(f),C=window.CPR,P=C.PAPEIS[f.cp.papel],x=f.cp,pv=+f.pv.atual;
  const at=C.AT.map(([k,s,n])=>{const ef=c.at[k],bs=x.at[k];return`<div class="card cpat"><button class="cpatb" data-a="cpRola" data-k="@${k}" aria-label="Rolar ${n}" title="${esc(CP_ATDESC[k]||'')}"><span class="ttl">${s}</span><span class="big">${ef}</span>${ef!==bs?`<span class="sm">base ${bs}</span>`:`<span class="sm">${n}</span>`}</button>${cpIn('at.'+k,bs,{n:1,lab:n+' (base)'})}</div>`}).join('');
  const perB=Object.entries(C.G).map(([g,gn])=>{const L=C.PER.filter(p=>p[2]===g);return[L.length+1+x.perE.filter(e=>L.some(p=>p[0]===e.k)).length,`<details class="card cpper" open data-g="${g}"><summary><h3>${gn}</h3></summary>${L.map(p=>{const k=p[0];
    if(CP_MULTI.has(k)){const it=x.perE.map((e,i)=>[e,i]).filter(([e])=>e.k===k);return`<div class="cpperm"><div class="mute cpsub" title="${esc(p[6])}">${esc(p[1])} (${p[3].toUpperCase()})${p[4]?' ×2':''}${CPB.desc?` <small class="cpdx">${esc(p[6])}</small>`:''} ${cpBtn('cpAdd','+','data-t="perE" data-k="'+k+'" aria-label="Adicionar '+esc(p[1])+'"','btn sm ghost')}</div>${it.map(([e,i])=>`<div class="cpl" data-n="${esc(semAc(p[1]+' '+e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>${cpIn('perE.'+i+'.d',e.d,{ph:'Qual?',lab:'Qual '+p[1]})}${cpIn('perE.'+i+'.nv',e.nv,{n:1,lab:'Nível'})}<b class="cpb">${c.at[p[3]]+e.nv}</b>${cpBtn('cpDel','✕','data-t="perE" data-i="'+i+'" aria-label="Tirar"','btn sm ghost')}</div>`).join('')}</div>`}

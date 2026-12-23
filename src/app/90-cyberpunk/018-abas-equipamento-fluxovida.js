@@ -6,7 +6,7 @@ let cpAbasModulo = null;
 let cpAbasPedido = null;
 function cpAbasCarrega() {
   if (cpAbasModulo || cpAbasPedido) return;
-  cpAbasPedido = modulo('cpr-abas')
+  cpAbasPedido = moduloCpr('cpr-abas')
     .then(abas => {
       cpAbasModulo = abas;
       if (view === 'ficha' || $('#fichaRapB')) renderFicha();
@@ -24,7 +24,7 @@ function cpAbaDoModulo(nome, ...argumentos) {
    ele troca esta ação pela de verdade (Object.assign em act) e o pedido segue */
 act.cmkAbre = function cmkAbreCarregando(...pedido) {
   const estaAcao = act.cmkAbre;
-  modulo('cpr-mercado')
+  moduloCpr('cpr-mercado')
     .then(() => {
       if (act.cmkAbre !== estaAcao) act.cmkAbre(...pedido);
     })

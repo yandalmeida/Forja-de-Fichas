@@ -319,3 +319,8 @@ motorista, netrunner, tech: 6 linhas de atributos, perícias por nível, cyberwa
 (1d6 na linha, Lealdade 1d6+1); membros guardam `k` (cargo) e `l` (linha). Os cartões dos papéis sociais foram para o módulo
 (`src/mod/cpr-abas/040-papeis-sociais.js`); no app ficou só `cpNormEquipe` (`90-cyberpunk/088-equipe-executivo.js`). Durante a leva 8b
 (modularização pela conta 2) a conta 1 fica só nas pastas do Cyberpunk e deixa tiro mirado, agarrar e tokens de reforço para depois.
+
+**Conta 1 (23/12/2026, depois da 2026.12.25-y):** catálogo do Cyberpunk preparado para vir sob demanda (Q2, sugestão da conta 2):
+`90-cyberpunk/001-catalogo.js` com `carregaCpr`, `faltaCpr`, `cprEsperaCatalogo` e `moduloCpr` (todos os `modulo('cpr-*')`/`modulo('net')`
+do `90-cyberpunk` passam por ele); `cpNorm` sai sem mexer enquanto falta o catálogo; `cpRenderFicha` espera. Sem `window.CPR_URL` nada muda:
+o `construir.js` e a rota são da conta 2 (pedido no plano). Teste "sob demanda" no `testes/cyberpunk.py`.

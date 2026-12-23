@@ -41,7 +41,7 @@ function cpAtqFonte(){const M=SES.souMestre,s=MP.sel&&MP.toks.get(MP.sel),ctl=MP
  if(M){const daVez=[...MP.toks.values()].find(t=>!t.membro&&typeof iniVezTok==='function'&&iniVezTok(t));if(daVez)return daVez}return aoeMeuTok()}
 /* a janela de ataque e a rolagem do atacante ficam no módulo src/mod/cpr-ataque; a mesa de Cyberpunk já baixa ele ao abrir */
 let cpAtaqueMod=null;
-function cpAtaqueCarrega(){return modulo('cpr-ataque').then(m=>(cpAtaqueMod=m))}
+function cpAtaqueCarrega(){return moduloCpr('cpr-ataque').then(m=>(cpAtaqueMod=m))}
 function cpAtqModalHTML(pre){if(cpAtaqueMod)return cpAtaqueMod.cpAtqModalHTML(pre);
  cpAtaqueCarrega().then(m=>{if(document.querySelector('#cpatqcarrega'))modal(m.cpAtqModalHTML(pre))})
   .catch(()=>{const aviso=$('#cpatqcarrega');if(aviso)aviso.textContent='Não deu para abrir o ataque. Confira a internet e tente de novo.'});

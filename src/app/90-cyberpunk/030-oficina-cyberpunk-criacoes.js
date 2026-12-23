@@ -11,7 +11,7 @@ function cpHbInject(){if(!window.CPR)return;/* roda no carregamento, antes das c
 /* a tela da Oficina fica no módulo src/mod/cpr-oficina (baixado na primeira vez que ela abre no modo Cyberpunk) */
 let cpOficinaMod=null;
 function cpOficina(){if(cpOficinaMod){cpOficinaMod.cpOficina();return}const el=$('#v-oficina');if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center">Abrindo a bancada…</p>';
- modulo('cpr-oficina').then(m=>{cpOficinaMod=m;if(view==='oficina'&&modoSis()==='cpr')m.cpOficina()}).catch(()=>{if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a Oficina. Confira a internet.</p>'})}
+ moduloCpr('cpr-oficina').then(m=>{cpOficinaMod=m;if(view==='oficina'&&modoSis()==='cpr')m.cpOficina()}).catch(()=>{if(el)el.innerHTML='<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a Oficina. Confira a internet.</p>'})}
 const cpiN=s=>semAc(String(s||'').toLowerCase());
 /* importar PDF de Cyberpunk: o leitor fica no módulo src/mod/cpr-importar, baixado só quando alguém importa */
-async function cpPdfAbre(arq){try{const m=await modulo('cpr-importar');return m.cpPdfAbre(arq)}catch(e){show({label:'Importar',total:'!',det:'Não deu para abrir o leitor de PDF. Confira a internet e tente de novo.'})}}
+async function cpPdfAbre(arq){try{const m=await moduloCpr('cpr-importar');return m.cpPdfAbre(arq)}catch(e){show({label:'Importar',total:'!',det:'Não deu para abrir o leitor de PDF. Confira a internet e tente de novo.'})}}
