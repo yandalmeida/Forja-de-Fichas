@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | livre |
 | conteudo-2014 | livre |
-| cyberpunk | conta 1 · claude/cpr-inimigos · 23/12/2026 14:40 (mais inimigos do livro; Briga nos inimigos) |
+| cyberpunk | conta 1 · claude/cpr-datapool-briga · 23/12/2026 15:10 (Data Pool com favoritos; Briga nos inimigos) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre (catálogo do Cyberpunk sob demanda publicado: 2026.12.26-b) |
