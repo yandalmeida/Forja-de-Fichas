@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | conta 2 · claude/leva4 · 23/12/2026 03:40 (leva 4: concentração, empurrões, A6, A7, A10–A18) |
 | conteudo-2014 | livre |
-| cyberpunk | conta 1 · claude/cpr-papeis · 23/12/2026 03:05 (C5 habilidades de papel, C3/C4, escudo pelo equipamento) |
+| cyberpunk | conta 1 · claude/cpr-equipe · 23/12/2026 04:30 (só pastas do Cyberpunk durante a leva 8b; C3/C4 adiados) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | conta 2 · claude/leva4 · 23/12/2026 03:40 (comum dos modos e modulação; publicar Holocron e leva 4) |
