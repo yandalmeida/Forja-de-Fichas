@@ -25,13 +25,16 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
     {user_id:'u3',nome:'Thiago',estado:'aceito',eu_pedi:false,online:false,visto:new Date(Date.now()-7200000).toISOString()},
     {user_id:'u4',nome:'Bia Souza',estado:'pedido',eu_pedi:false,online:false},{user_id:'u5',nome:'Rafa',estado:'pedido',eu_pedi:true,online:false}];
   const tabelas={sugestoes:[{id:1,tipo:'bug',texto:'A lista de magias some',estado:'nova',criada:'2026-12-23',contexto:{versao:'2026.12.26-b',tela:'ficha'}}],
-    denuncias:[{id:7,de:'u2',alvo:'u3',tipo:'perfil',motivo:'Nome ofensivo',estado:'nova',criada:'2026-12-23'}],medalhas:[{user_id:'u2',chave:'achou_bug',dada:'2026-12-23'}]};
-  const q=(tab)=>{const c={f:{},ins:null,upd:null,select(){return c},order(){return c},limit(){return c},in(){return c},
+    denuncias:[{id:7,de:'u2',alvo:'u3',tipo:'perfil',motivo:'Nome ofensivo',estado:'nova',criada:'2026-12-23'}],medalhas:[{user_id:'u2',chave:'achou_bug',dada:'2026-12-23'}],
+    mensagens:[{id:1,de:'u2',para:'u1',texto:'Bora jogar sexta?',criada:new Date().toISOString()},{id:2,de:'u1',para:'u2',texto:'Fechado!',criada:new Date().toISOString()}]};
+  const q=(tab)=>{const c={f:{},ins:null,upd:null,select(){return c},order(){return c},limit(){return c},in(){return c},or(){return c},
     delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
-    update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:eu})},
+    update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:tab==='mensagens'?{id:9,de:'u1',criada:new Date().toISOString(),...c.ins}:eu})},
     then(ok){ok({error:null,data:c.ins||c.upd?null:tab==='perfis'?Object.values(perfis):(tabelas[tab]||null)})}};return c};
-  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true}[nome];
-    return Promise.resolve({data:r===undefined?null:r,error:null})}};
+  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,
+      minhas_conversas:[{user_id:'u2',nome:'Luana Prado',ultima:'Bora jogar sexta?',quando:new Date().toISOString(),minha:false,nao_lidas:2}]}[nome];
+    return Promise.resolve({data:r===undefined?null:r,error:null})},
+    channel:nome=>{const ch={on:(t,f,fn)=>{window.__ouvinte=fn;return ch},subscribe(){__chamadas.push(['canal',nome]);return ch}};return ch}};
   window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[];renderHub()}"""
 
 with sync_playwright() as p:
@@ -150,6 +153,24 @@ with sync_playwright() as p:
     g.click('#modalroot [data-a=fechamodal]') if g.locator('#modalroot [data-a=fechamodal]').count() else None
     g.evaluate("closeModal()")
     g.wait_for_timeout(300)
+    ok('mensagens: botão com as não lidas', '2' in g.inner_text('#v-hub [data-a=dmabre]'), g.inner_text('#v-hub [data-a=dmabre]'))
+    ok('mensagens: escuta as que chegam em tempo real', g.evaluate("__chamadas.some(c=>c[0]==='canal'&&c[1]==='dm-u1')"))
+    g.click('#v-hub [data-a=dmabre]')
+    g.wait_for_timeout(400)
+    ok('mensagens: lista as conversas', 'Bora jogar sexta?' in g.inner_text('#modalroot'))
+    g.click('#modalroot [data-a=dmconversa][data-v=u2]')
+    g.wait_for_timeout(500)
+    ok('conversa: mostra as duas mensagens, a minha à direita', g.locator('.dmBolha').count() == 2 and g.locator('.dmBolha.minha').count() == 1)
+    ok('conversa: marca como lidas ao abrir', g.evaluate("__chamadas.some(c=>c[1]==='marca_lidas'&&c[2].p_de==='u2')"))
+    g.fill('#dm-tx', 'Levo os dados!')
+    g.press('#dm-tx', 'Enter')
+    g.wait_for_timeout(300)
+    ok('conversa: Enter manda a mensagem', g.evaluate("__chamadas.some(c=>c[0]==='insert'&&c[1]==='mensagens'&&c[2].texto==='Levo os dados!'&&c[2].para==='u2')") and g.locator('.dmBolha').count() == 3)
+    g.evaluate("__ouvinte({new:{id:10,de:'u2',para:'u1',texto:'Perfeito',criada:new Date().toISOString()}})")
+    g.wait_for_timeout(300)
+    ok('conversa: a que chega aparece na hora', 'Perfeito' in g.inner_text('#dmBolhas'))
+    g.screenshot(path=os.path.join(SAIDA, 'hub_mensagens.png'))
+    g.evaluate("closeModal()")
     ok('dev: botão do painel aparece para o dev', g.locator('#v-hub [data-a=faledev]').count() == 1)
     g.click('#v-hub [data-a=faledev]')
     g.wait_for_timeout(500)

@@ -73,7 +73,9 @@ async function carregaPerfil() {
 async function carregaAmigos() {
   const resposta = await SB.rpc('meus_amigos');
   amigos.lista = resposta.error ? [] : resposta.data || [];
-  if (view === 'hub') desenhaHub();
+  await carregaConversas(); // 060-mensagens.js
+  escutaMensagens();
+  if (view === 'hub' && !$('#modalroot .modal')) desenhaHub();
 }
 
 function ligaVisto() {
@@ -111,13 +113,15 @@ function amigosHTML() {
       )
     )
     .join('');
-  const lista = aceitos.map(a => linha(a, '', a.online ? 'online agora' : quandoVisto(a.visto))).join('');
+  const conversar = a =>
+    `<span class="hubConta"><button data-a="dmconversa" data-v="${a.user_id}" data-k="${esc(a.nome)}">Mensagem</button></span>`;
+  const lista = aceitos.map(a => linha(a, conversar(a), a.online ? 'online agora' : quandoVisto(a.visto))).join('');
   const esperando = enviados.length ? `<p class="hubNota">${enviados.length} pedido${enviados.length > 1 ? 's' : ''} esperando resposta.</p>` : '';
   const vazio = !aceitos.length && !recebidos.length ? '<p>Ainda sem amigos por aqui. Passe o seu código para quem joga com você.</p>' : '';
   return (
     `<section class="hubVidro hubSecao"><h2>Amigos${online ? ` <span class="hubSelo2">${online} online</span>` : ''}</h2>` +
     `${vazio}<div class="hubAmigos">${pedidos}${lista}</div>${esperando}` +
-    '<div class="hubConta"><button class="btn hubPri" data-a="amigoadd">Adicionar amigo</button>' +
+    `<div class="hubConta">${botaoMensagensHTML()}<button class="btn hubSec" data-a="amigoadd">Adicionar amigo</button>` +
     '<button class="btn hubSec" data-a="perfilmeu">Meu perfil</button></div>' +
     `<button class="hubCodigo" data-a="codigocopia" title="Copiar">Seu código de amizade <b>${esc(amigos.perfil.codigo)}</b></button></section>`
   );
@@ -141,20 +145,20 @@ function medalhasHTML(lista) {
 }
 
 async function abrePerfil(userId) {
-  const resposta = await SB.from('perfis').select('user_id,nome,foto,frase,sistemas,papel,criado').eq('user_id', userId).maybeSingle();
+  const resposta = await SB.from('perfis').select('user_id,nome,foto,frase,sistemas,papel,msg_de,criado').eq('user_id', userId).maybeSingle();
   const pessoa = resposta.data;
   if (!pessoa) return avisoHub('Esse perfil não está disponível.');
   const medalhas = (await SB.rpc('medalhas_de', { p_user: userId })).data || [];
   const amizade = (amigos.lista || []).find(a => a.user_id === userId);
   const sou = userId === SBuser.id;
   const sistemas = (pessoa.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
+  const amigoAceito = amizade && amizade.estado === 'aceito';
+  const podeConversar = amigoAceito || pessoa.msg_de === 'todos';
+  const desfazer = amigoAceito ? 'Desfazer amizade' : amizade ? 'Cancelar pedido' : '';
   const acoes = sou
     ? '<button class="btn pri" data-a="perfilmeu">Editar meu perfil</button>'
-    : (amizade && amizade.estado === 'aceito'
-        ? `<button class="btn" data-a="amizadedesfaz" data-v="${userId}">Desfazer amizade</button>`
-        : amizade
-          ? `<button class="btn" data-a="amizadedesfaz" data-v="${userId}">Cancelar pedido</button>`
-          : '') +
+    : (podeConversar ? `<button class="btn pri" data-a="dmconversa" data-v="${userId}" data-k="${esc(pessoa.nome)}">Mensagem</button>` : '') +
+      (desfazer ? `<button class="btn" data-a="amizadedesfaz" data-v="${userId}">${desfazer}</button>` : '') +
       `<button class="btn ghost" data-a="perfilbloqueia" data-v="${userId}">Bloquear</button>` +
       `<button class="btn ghost" data-a="perfildenuncia" data-v="${userId}">Denunciar</button>`;
   modal(

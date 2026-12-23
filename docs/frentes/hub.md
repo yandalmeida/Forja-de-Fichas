@@ -19,6 +19,11 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   Banco: `banco/2026-12-23_perfis_amigos.sql` + `testes/banco_perfis_amigos.mjs` (59 ok). Mundos viraram uma faixa abaixo da grade.
   `avisoHub()` no lugar do `toast2` (que diz "Descanso").
 
+- Painel do dev com abas: Sugestões, Denúncias (marcar vista/resolvida, ver perfil) e Medalhas (dar por código, tirar): `050-painel-dev.js`.
+- Etapa 4 (código pronto, **SQL ainda não aplicado**): `060-mensagens.js` (conversas, não lidas no botão, conversa com Enter
+  para mandar, tempo real em `dm-<uid>`, "Mensagem" na lista de amigos e no perfil). Banco: `banco/2026-12-23_mensagens.sql`
+  + `testes/banco_mensagens_diretas.mjs` (24 ok).
+
 ## Falta
 - ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
-- Etapa 4: mensagem direta. Etapa 5: mesas públicas.
+- Etapa 5: mesas públicas.
