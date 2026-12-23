@@ -232,5 +232,12 @@ Object.assign(act, {
         `</div>`
     );
   },
-  nada() {}
+  nada() {},
+  /* sortear nome no assistente do D&D e do SW5e (030-telas/065) */
+  wnomesorte() {
+    if (!w) return;
+    w.nome = nomeSorteado(ehSw(w) ? 'sw5e' : 'dnd');
+    const i = $('#w-nome');
+    if (i) i.value = w.nome;
+  }
 });

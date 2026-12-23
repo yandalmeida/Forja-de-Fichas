@@ -50,8 +50,11 @@ A conta 1 avisa aqui quando a etapa começar e quando acabar.
 - Desfazer na ficha do Cyberpunk (PV e munição: `fhFoto.cm`, `fhPvMax`). "Continuar a ficha?" igual nos três modos, num quadro do site
   (`act.nova`/`novacont`/`novazero`; tirou o `confirm()` do Cyberpunk). Tomo com "← Início" como Holocron e Data Pool.
 - Palavras do D&D no SW5e: barra do celular, "Conhecidos", "Usar", "Arquétipo", "créditos" na loja.
-- Falta da leva 2: os outros ganchos por modo (criação, consulta, loja, saque), criar mesa com o mesmo passo nos três, encontros e saque no
-  mesmo lugar da barra, sortear nome no D&D e no SW5e, e os pedidos à conta 2 abaixo.
+- Parte 2 (2026.12.25-l): criar mesa com o mesmo botão e texto nos três ("Criar mesa"; no 5e as regras vêm no passo seguinte); barra da mesa
+  com "Montar encontro" no grupo Combate também no Cyberpunk (abre `cpGerador`) e Saques no grupo Tokens nos três (`act.mpsaque` desvia para
+  `cpSaque`); "🎲 Sortear" nome no assistente do D&D e do SW5e (`30-telas/065-nomes-sorteio.js`, `act.wnomesorte`).
+- Falta da leva 2: os outros ganchos por modo (criação, consulta, loja, saque) e os pedidos à conta 2 abaixo. As regras da mesa do
+  Cyberpunk (passo de regras ao criar mesa) entram com a leva 3 (P10).
 
 ## Pedidos entre contas
 
@@ -59,3 +62,4 @@ A conta 1 avisa aqui quando a etapa começar e quando acabar.
 - 23/12/2026 · conta 1 pede à conta 2 · ficha do Cyberpunk no celular no padrão do D&D (barra do pé com PV e abas, cabeçalho só uma vez, sem o "↑" solto, dado flutuante sem cobrir o PV) (B6) · `90-cyberpunk/010`, CSS `36-cpr-ficha.css`
 - 23/12/2026 · conta 1 pede à conta 2 · aba "Notas" → "Anotações" (`CP_ABAS`) e trocar os `confirm()` do navegador pelos quadros do site (rascunho, trocar papel, Oficina, NET) · `90-cyberpunk`, `src/mod/cpr-*`
 - 23/12/2026 · conta 1 avisa a conta 2 · `cpRenderFicha` agora começa com `faixaDaFichaHTML(f)` e o botão de desfazer `fhBt(f)`; `testes/cyberpunk.py`: linha 313 espera "Data Pool" nos atalhos e a 531 clica em `#atalhos [href="#sessoes"]` (os atalhos saem de `atalhosDoModoHTML`, sem classes .so-*)
+- 23/12/2026 · conta 1 pede à conta 2 · tirar o botão solto de Saque da barra (`cpSaqueBotaoHTML` em `075-net-no-mapa.js`) e o "Gerar inimigos rápido" de dentro do Novo token (`080-inimigos-rapidos.js`): os dois agora ficam no mesmo lugar dos outros sistemas (Tokens → Saques e Combate → Montar encontro) · `90-cyberpunk`

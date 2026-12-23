@@ -738,7 +738,11 @@ function sesListaEm(el) {
       `</div>
    <div><label for="ses-f2">Seu personagem (opcional)</label><select id="ses-f2">${ops('Nenhum (só mestrar)')}</select>` +
       `</div>
-   ${modoSis() === 'cpr' ? '<button class="btn pri" data-a="sescriar" style="margin-top:10px">Criar mesa de Cyberpunk</button><p ' + 'class="mute" style="font-size:14px;margin:8px 0 0">Você vira o mestre. Só entram ' + 'personagens de Cyberpunk RED.</p>' : '<button class="btn" data-a="sescriar" style="margin-top:10px">Escolher as regras</button><p ' + 'class="mute" style="font-size:14px;margin:8px 0 0">Você vira o mestre. As regras ' + 'podem mudar depois.</p>'}</div>` +
+   <button class="btn pri" data-a="sescriar" style="margin-top:10px">Criar mesa</button><p class="mute" style="font-size:14px;margin:8px 0 0">${
+     modoSis() === 'cpr'
+       ? 'Você vira o mestre. Só entram personagens de Cyberpunk RED.'
+       : 'Você vira o mestre e escolhe as regras no passo seguinte (dá para mudar depois). Só entram personagens de ' + esc(sistemaAtual().nome) + '.'
+   }</p></div>` +
       `</div>`);
   sesMsg = '';
 }

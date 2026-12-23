@@ -765,6 +765,7 @@ Object.assign(act, {
   },
   mpsaque() {
     if (!SES.souMestre) return;
+    if (sesCpr(SES) && typeof act.cpSaque === 'function') return act.cpSaque(); // mesmo botão (Tokens → Saques) nos três sistemas
     if (!MO.last) moCarrega();
     MP.sqItens = [{ n: '', q: 1 }];
     MP.sqF = {};

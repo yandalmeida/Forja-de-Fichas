@@ -498,7 +498,7 @@ with sync_playwright() as p:
     E(G,"closeModal();location.hash='sessoes'");G.wait_for_timeout(800)
     lt=E(G,"document.querySelector('#v-sessoes').innerText")
     ok('lista de mesas no modo Cyberpunk: so as de Cyberpunk, com aviso das outras','Night City' in lt and 'Mesa de D&D' not in lt and '1 mesa de outros sistemas' in lt,lt[:500])
-    ok('criar mesa no modo Cyberpunk nao pede as regras de D&D','Criar mesa de Cyberpunk' in lt)
+    ok('criar mesa no modo Cyberpunk nao pede as regras de D&D','Só entram personagens de Cyberpunk RED' in lt and 'escolhe as regras' not in lt)
     E(G,"document.querySelector('#ses-n').value='Afterlife';document.querySelector('[data-a=sescriar]').click()");G.wait_for_timeout(1500)
     ok('mesa nova nasce de Cyberpunk',E(G,"SES&&SES.nome")=='Afterlife' and E(G,"sesCpr(SES)") and E(G,"view")=='sessao',[E(G,"SES&&SES.nome"),E(G,"view")])
     # retomar a mesa pela tela inicial do Cyberpunk

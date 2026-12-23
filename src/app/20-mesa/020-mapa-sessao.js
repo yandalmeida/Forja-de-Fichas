@@ -796,7 +796,8 @@ function mpGrupos() {
         m && T('cbtrava', '🤖', cbTrava() ? 'Combate automático: ligado' : 'Combate automático: desligado', cbTrava()),
         m && !iniModo() && T('inimodo', '🚩', 'Ativar modo combate'),
         sesCpr(SES) && T('cpatq', '🎯', 'Atacar'),
-        m && !sesCpr(SES) && T('encabrir', '👥', 'Montar encontro'),
+        // mesmo botão nos três sistemas: no Cyberpunk, montar encontro abre o gerador de inimigos do livro
+        m && T(sesCpr(SES) ? 'cpGerador' : 'encabrir', '👥', 'Montar encontro'),
         !sesCpr(SES) && T('svnovo', '🛡', 'Pedir salvaguarda'),
         T('dsfvai', '↶', 'Desfazer a última mudança'),
         m && T('dsfhist', '🕘', 'Últimas mudanças'),

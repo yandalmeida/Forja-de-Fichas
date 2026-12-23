@@ -783,7 +783,8 @@ function renderWz() {
 ` +
         `  <div class="f2">
   <div>`) +
-      `<label for="w-nome">Nome do personagem</label><input id="w-nome" data-w="nome" value="${esc(d.nome)}" placeholder="Ex.: Lyra Ventoleste">` +
+      `<label for="w-nome">Nome do personagem</label><div class="expr"><input id="w-nome" data-w="nome" value="${esc(d.nome)}" placeholder="Ex.: Lyra Ventoleste">` +
+      `<button class="btn" data-a="wnomesorte" title="Sortear um nome">🎲 Sortear</button></div>` +
       `</div>
   <div><label for="w-jog">Jogador</label><input id="w-jog" data-w="jogador" value="${esc(d.jogador)}">` +
       `</div>

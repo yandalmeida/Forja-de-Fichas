@@ -54,6 +54,13 @@ with sync_playwright() as p:
     ok('D&D: também oferece continuar o rascunho', 'Elowen' in g.inner_text('#modalroot'))
     E("act.novazero()"); W(200); ok('começar outra zera o rascunho', E("w.step") == 0)
     E("poeModo('sw5e');go('inicio');act.nova()"); W(200); ok('SW5e: rascunho de D&D não é oferecido no SW5e', E("view") == 'nova' and E("w.mundo") == 'sw5e')
+    # sortear nome no assistente, como o do Cyberpunk
+    E("poeModo('dnd');w=newDraft();go('nova')"); W(300)
+    ok('D&D: botão Sortear no nome', g.locator('[data-a=wnomesorte]').count() == 1)
+    E("act.wnomesorte()"); n1 = E("w.nome")
+    ok('sortear preenche o nome', len(n1.split()) >= 2 and g.input_value('#w-nome') == n1, n1)
+    E("poeModo('sw5e');w=swNovoRascunho();go('nova')"); W(300); E("act.wnomesorte()")
+    ok('SW5e: nome sorteado da lista da galáxia', E("w.nome").split()[0] in E("NOMES_PARA_SORTEAR.sw5e.nomes.join(' ')"))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)
