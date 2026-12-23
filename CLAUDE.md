@@ -181,6 +181,11 @@ cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Ro
 
 ## Duas contas ao mesmo tempo
 
+**Plano em curso: `docs/plano-padronizacao.md`** (padronizar os três modos e terminar a modulação, em levas). Divisão: a **conta 1** cuida de
+D&D, SW5e, da parte comum (telas, mesa, ficha, núcleo, `pagina.html`, CSS base) e da modulação; a **conta 2** cuida do Cyberpunk, só nas pastas
+dele (`90-cyberpunk/`, `src/mod/cpr-*`, `src/mod/net`, `catalogos/cpr*.js`, `ferramentas/cpr/`). Precisou de algo na pasta da outra conta:
+anote em "Pedidos entre contas" no plano. Durante a etapa de módulos de mesa, ficha e núcleo, siga as regras da seção dela no plano.
+
 O dono trabalha com duas contas do Claude no mesmo repositório. Para não se atrapalharem:
 - **Uma frente por conta.** A marcação fica no branch `coordenacao` (arquivo `ANDAMENTO.md`, uma linha por frente), que não publica nada.
   Ao começar: `git fetch origin coordenacao`, confira que a frente está livre, troque a linha para `<conta> · <branch> · <data hora>` e envie
