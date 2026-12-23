@@ -206,6 +206,12 @@ with sync_playwright() as p:
         reaLivre({id:'q',dados:{efs:[{id:'e',sr:1}]}}),efDetalhe({sr:1,scura:1})])})()"""))
     ok('truques: Toque Chocante (sem reações), Raio de Gelo (−3 m), Toque Arrepiante (sem cura), Chicote (puxa 3 m), Lasca Mental (−1d4)',
        r[:5] == [['acerto', 1, 0, 0, 0, ''], ['acerto', 0, -3, 0, 0, ''], ['acerto', 0, 0, 1, 0, ''], ['acerto', 0, 0, 0, -3, ''], ['falha', 0, 0, 0, 0, '-1d4']] and r[5] is False and r[6] == 'sem reações · não recupera PV', r)
+    # Dissipar Magia: tira efeitos de magia de círculo até o do espaço; acima, teste contra CD 10 + círculo
+    r = json.loads(E("""(()=>{const s=SES,al=MP.alvos,et=efTira,av=sesAvisoTxt,T=[];SES=SES||{id:'x'};
+      MP.toks.set('dm1',{id:'dm1',dados:{efs:[{id:'a',n:'Bênção'},{id:'b',n:'Voo'},{id:'c',n:'Fúria'}]}});MP.alvos=new Set(['dm1']);
+      const sb=SBuser;SBuser=SBuser||{id:'eu'};efTira=(id,ids)=>T.push(ids);sesAvisoTxt=()=>{};const f=fichas.feras;dissiparMagia(f,calc(f),{nome:'Dissipar Magia',nv:3},3);
+      SES=s;MP.alvos=al;efTira=et;sesAvisoTxt=av;SBuser=sb;MP.toks.delete('dm1');return JSON.stringify(T)})()"""))
+    ok('Dissipar Magia (3º): Bênção sai; Voo (3º) sai; Fúria (não é magia) fica', r == [['a', 'b']], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

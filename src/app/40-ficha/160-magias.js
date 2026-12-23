@@ -1307,6 +1307,8 @@ function doCast(i, modo, lv) {
         );
     }
     if (SES && /^encontrar montaria$|^find steed$/.test(vn)) corcelCria(f, lv);
+    if (SES && /^dissipar magia$|^dispel magic$/.test(vn)) dissiparMagia(f, c, sp, lv); // 167-dissipar-reviver
+    if (SES && /^revivificar$|^revivify$/.test(vn)) revivificar(sp);
     if (SES && invChave(vn)) invCria(f, lv, invChave(vn), null, sp.nome);
     if (SES && /^animar objetos$|^animate objects$/.test(vn) && f.sis !== '2014' && $('#mapa')) setTimeout(() => modal(animarObjetosHTML(f, lv, sp.nome)), 80);
     if (SES && /^piscar$|^blink$/.test(vn)) {

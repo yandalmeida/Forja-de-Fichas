@@ -1055,6 +1055,8 @@ const EF_MAG = {
   'muralha de luz': { cond: ['cego'], rep: 1, dur: { n: 10, q: 'ini', anc: 'src' }, semConc: 1 },
   'grito psíquico': { cond: ['atordoado'], rep: 1 },
   'zombaria viciosa': { cond: [], aa: -1, atk: 1, dur: EFA },
+  'liberdade de movimento': { cond: [], quando: 'sempre', ic: 'contido', nt: 'ignora terreno difícil; magia não o deixa paralisado nem contido' },
+  'recuo acelerado': { cond: [], quando: 'sempre', eu: 1, nt: 'Disparada com a ação bônus' },
   // efeitos secundários dos truques
   'toque chocante': { cond: [], quando: 'acerto', sr: 1, dur: { n: 1, q: 'ini', anc: 'alvo' } },
   'raio de gelo': { cond: [], quando: 'acerto', vp: -3, dur: { n: 1, q: 'ini', anc: 'src' } },
