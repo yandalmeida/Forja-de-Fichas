@@ -78,7 +78,7 @@ const CP_PAPEL_REGRA = {
   executivo:
     'A corporação dá benefícios conforme o nível: no 1 um terno de grife, no 2 moradia corporativa (que melhora em níveis maiores), plano de saúde Trauma Team a partir do 6 e membros de equipe no 3, no 5 e no 9, cada um com Lealdade, um trabalho de fachada e um de verdade.',
   policial:
-    'Em perigo, role 1d10: se tirar o seu nível de Reforço ou menos, chega um grupo de colegas armados e blindados conforme a sua faixa. No 10, chegam dois grupos.',
+    'Em perigo, uma Ação e 1d10: tirando o seu nível de Reforço ou menos, colegas armados e blindados da sua faixa chegam em 1d6 rodadas (no 6, vem a faixa de cima; no nível 10, dois grupos).',
   fixer:
     'Consegue mercadorias e negócios no mercado negro do seu nível ou abaixo, circula entre as culturas da Rua (ganhando idiomas no 4 em níveis mais altos) e negocia com Negociação + Operador + 1d10.',
   nomade: 'Soma o nível de Moto aos testes de dirigir e pilotar. A cada nível, pega um veículo da família do seu nível ou abaixo, ou melhora um que já tem.'
@@ -168,7 +168,9 @@ function cpPapelHTML(f, c) {
   if (!corpo) corpo = cpPapelSocialHTML(f, c);
   if (cpTemKit(f) && (x.papel === 'netrunner' || x.cyber.some(y => /neuroport/i.test(y.n)))) corpo += cpQhHTML(f);
   if (x.papel === 'policial')
-    corpo = `<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Role 1d10: ${rk} ou menos, o reforço vem.</p>${cpBtn('cpReforco', '🎲 Chamar reforço', '', 'btn pri')}</div>`;
+    corpo = `<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Uma Ação: 1d10 até ${rk}, alguém atende.
+      Depois, 1d6 diz em quantas rodadas chega; um 6 traz o grupo da faixa acima. Na mesa, o mestre põe os tokens com um toque.</p>
+      ${cpBtn('cpReforco', '🎲 Chamar reforço', '', 'btn pri')}${cpReforcoTabelaHTML(rk)}</div>`;
   return `<div class="cols cpcbt"><div class="grid"><div class="card cpbox cppapel"><span class="mute">Habilidade do Papel · ${esc(P.n)}</span><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="cpph">${esc(P.hab)} <b>${rk}</b></h3><span class="row" style="gap:6px">${cpBtn('cpRola', '🎲 Rolar', 'data-k="@hab"', 'btn sm pri')}<button class="btn sm ghost" data-a="cpPM" data-k="@hab" title="Subir para ${rk + 1} por ${cpCustoHab(rk + 1)} PM"${x.pm < cpCustoHab(rk + 1) || rk >= 10 || RO ? ' disabled' : ''}>↑ ${cpCustoHab(rk + 1)} PM</button></span></div>
   <p>${esc(P.habTx)}</p><p class="mute" style="font-size:14px;margin:0">${esc(CP_PAPEL_REGRA[x.papel] || '')}</p>${cpTemKit(f) && CP_KIT_PAPEL[x.papel] ? `<p class="cpkitp">${CP_KIT_TAG} ${esc(CP_KIT_PAPEL[x.papel])}</p>` : ''}${fx ? `<div class="cpwinfo"><b>No nível ${rk}:</b> ${esc(fx[1])}</div>` : ''}</div>
   ${cpListaHTML(f)}<label class="cpfx"><span>Anotações do papel</span><textarea data-cp="papelNt" style="min-height:140px"${RO ? ' disabled' : ''}>${esc(x.papelNt)}</textarea></label></div>

@@ -249,6 +249,11 @@ with sync_playwright() as p:
     ok('Executivo: Lealdade 0 avisa que trabalha contra você',E("document.querySelector('#cpexec').innerText.includes('trabalha contra')"))
     r=json.loads(E("(()=>{const f={sis:'cpr',nome:'x',cp:{papel:'executivo',hab:3,lista:[{n:'Ana',t:'Motorista',nt:'manobrista'},{n:'Bob',t:'Chefe',nt:''}]}};cpNorm(f);return JSON.stringify({eq:f.cp.equipe,li:f.cp.lista.map(y=>y.n)})})()"))
     ok('Executivo: ficha antiga leva a equipe da lista para o cartão Equipe',r['eq'][0]['n']=='Ana' and r['eq'][0]['oculto']=='Motorista' and r['li']==['Bob'],r)
+    papel('policial',4)
+    ok('Policial: tabela de reforço com a faixa do nível acesa',E("document.querySelectorAll('#v-ficha .cprevl li:not(.mute)').length")==2 and 'Policiais de ronda' in E("document.querySelector('#v-ficha').innerText"))
+    E("window.__r=Math.random;let q=[.1,.99];Math.random=()=>q.length?q.shift():.5;act.cpReforco();Math.random=window.__r");g.wait_for_timeout(200)
+    t=g.locator('#toast').inner_text()
+    ok('Reforço: atendeu e o 6 no d6 traz a faixa de cima (Departamento do Xerife)','6 rodadas' in t and 'Departamento do Xerife' in t,t[:200])
     papel(orig[0],orig[1])
     # saúde e mente (C7–C9): descanso, terapia, drogas e fármacos
     E("cur='cy1';cpTab='combate';renderFicha()");g.wait_for_timeout(400)
