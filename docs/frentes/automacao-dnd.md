@@ -104,5 +104,10 @@ Liberdade de Movimento e Recuo Acelerado em `EF_MAG` (texto no token).
 inteiro duas vezes), Esmagador (empurra 1,5 m; crítico `ac:1`; sem conferir o tamanho), Perfurador (só o dado a mais no crítico; a rerrolagem de um dado não),
 Retalhador (`vp:-3`; crítico `aa:-1`), Mestre de Escudo (derrubar ou empurrar, `svPedir` FOR). Combate com Armas Grandes de 2024: `minimoDaArma` → `after.minArma`
 (090-dados) → `rolaPartes(..., minArma)` só na primeira parte. O de 2014 (rerrolar 1 e 2) ainda não.
-**Fila da leva 4:** talentos Combatente Montado, Investida, Agarrador, Líder Inspirador e Curandeiro; Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
+**Leva 4, parte 4 (2026.12.25-u):** Investida (`investida`/`investidaemp`, grupo por turno em `TALENTOS_DE_GOLPE`), Agarrador (`vanAtk`: vantagem contra
+quem tem efeito `agarrado` com `src` = você), Curandeiro (piso 2 no `rollExpr` da cura em doCast), Líder Inspirador (`liderInspirador` no fim de
+`curto`/`longo`: `danoDe(..., 'temp')` para até 6 aliados a 9 m). **A17** em parte: `40-ficha/175-varinhas-cajados.js` (`MAGIAS_DE_ITEM` por chave do
+catálogo, `magiasDosItens` em `norm` e `renderFicha` cria magias `tag:'item'` com `def.carga`/`def.custo`/`def.cd`; `custoDaCarga` no doCast, no estorno e
+no menu). Falta: poções com efeito e armas especiais (Espada Flamejante, Ladra de Vidas), mais cajados (Poder, Magos, Florestas).
+**Fila da leva 4:** Combatente Montado; Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
 varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.
