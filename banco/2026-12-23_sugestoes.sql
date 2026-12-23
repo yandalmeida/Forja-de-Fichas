@@ -55,6 +55,7 @@ end
 $$;
 drop trigger if exists sugestoes_limite on public.sugestoes;
 create trigger sugestoes_limite before insert on public.sugestoes for each row execute function public.sugestoes_limite();
+revoke execute on function public.sugestoes_limite() from public, anon, authenticated; -- só o gatilho usa
 
 -- o dono do site (troque o e-mail antes de rodar, se for outro)
 insert into public.devs (user_id) select id from auth.users where email = 'EMAIL_DO_DONO' on conflict do nothing;

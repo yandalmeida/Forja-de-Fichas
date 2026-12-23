@@ -220,6 +220,7 @@ end
 $$;
 drop trigger if exists denuncias_limite on public.denuncias;
 create trigger denuncias_limite before insert on public.denuncias for each row execute function public.denuncias_limite();
+revoke execute on function public.denuncias_limite() from public, anon, authenticated; -- só o gatilho usa
 
 -- ---------- medalhas ----------
 create table if not exists public.medalhas (
