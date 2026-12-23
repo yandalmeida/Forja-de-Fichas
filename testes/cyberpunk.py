@@ -544,7 +544,7 @@ with sync_playwright() as p:
     ok('mesa de D&D aberta: o endereco da mesa troca o site para D&D',E("view")=='sessao' and E("modoSis()")=='dnd',[E("view"),E("modoSis()")])
     E("SES=null;poeModo('cpr');location.hash='inicio'");g.wait_for_timeout(300)
     E("SES=null;SBuser=null;renderHome()");g.wait_for_timeout(150)
-    E("document.querySelector('#hero .so-cpr[href=\"#sessoes\"]').click()");g.wait_for_timeout(300)
+    E("document.querySelector('#atalhos [href=\"#sessoes\"]').click()");g.wait_for_timeout(300)
     ok('tema cpr: Sessoes abre a lista de mesas, ainda no modo Cyberpunk',E("view")=='sessoes' and E("modoSis()")=='cpr' and not er,[E("view"),er[:2]])
     E("location.hash='inicio'");g.wait_for_timeout(200)
     E("document.querySelector('#d10wrap').click()");g.wait_for_timeout(900)
