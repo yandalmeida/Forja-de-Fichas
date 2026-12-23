@@ -187,6 +187,7 @@ function faixaDaFichaHTML(f) {
 function renderFicha() {
   if (ehCpr(F())) return cpRenderFicha();
   const f = F();
+  magiasDosItens(f); // varinhas e cajados do inventário viram magias com carga (175-varinhas-cajados)
   if (FR.ab && view !== 'sessao') frFecha(true);
   if (!f) {
     if (FR.ab) {

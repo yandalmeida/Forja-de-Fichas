@@ -1520,7 +1520,7 @@ Object.assign(act, {
           }
           if (k === 'carga' && m.def) {
             const y = (f.itens || []).find(x => x.n === m.def.carga);
-            if (y) y.cg = Math.max(0, (+y.cg || 0) - 1);
+            if (y) y.cg = Math.max(0, (+y.cg || 0) - custoDaCarga(m));
           }
           efAtacou(tk, [], true);
           if (g && g.g) ecoGasta(g.g, tk);

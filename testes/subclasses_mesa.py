@@ -229,6 +229,9 @@ with sync_playwright() as p:
       const g=norm({...clone(fichas.feras),id:'lider',sis:'2024',tl:[{k:'lider'}]});g.pv.temp=0;fichas.lider=g;save(g);openFicha('lider');const s=SES;SES=null;liderInspirador();SES=s;
       const c=calc(F());return JSON.stringify([ids,F().pv.temp===c.lvl+Math.max(c.m.sab,c.m.car)])})()""")
     ok('Investida (+1d8 ou empurrar 3 m) e Líder Inspirador (PV temporários = nível + SAB/CAR)', r == '["investida,investidaemp",true]', r)
+    r = E("""(()=>{const f={magias:[{nome:'Luz',nv:0}],itens:[{k:'m_cajado_fogo',n:'Cajado do Fogo',cg:10,max:10}]};magiasDosItens(f);
+      const a=f.magias.filter(m=>m.tag==='item').map(m=>m.nome+':'+m.def.custo).join();f.itens=[];magiasDosItens(f);return JSON.stringify([a,f.magias.length,custoDaCarga({def:{custo:3}})])})()""")
+    ok('Cajado do Fogo: Mãos Flamejantes (1), Bola de Fogo (3), Muralha de Fogo (4); somem sem o item', r == '["Mãos Flamejantes:1,Bola de Fogo:3,Muralha de Fogo:4",1,3]', r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

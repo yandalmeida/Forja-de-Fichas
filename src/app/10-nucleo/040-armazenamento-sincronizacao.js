@@ -78,6 +78,7 @@ function norm(f) {
   f.res = f.res || {};
   f.feats = f.feats || [];
   f.itens = f.itens || [];
+  if (typeof magiasDosItens === 'function') magiasDosItens(f); // varinhas e cajados (40-ficha/175)
   f.conc = f.conc || '';
   if (!f.tl) {
     f.tl = [];
