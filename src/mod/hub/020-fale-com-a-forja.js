@@ -82,7 +82,7 @@ async function enviaRelato() {
   }
   fale.minhas = null;
   closeModal();
-  toast2(tipo === 'bug' ? 'Bug enviado. Obrigado por avisar!' : 'Sugestão enviada. Obrigado!');
+  avisoHub(tipo === 'bug' ? 'Bug enviado. Obrigado por avisar!' : 'Sugestão enviada. Obrigado!');
 }
 
 const dataCurta = quando => new Date(quando).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
@@ -132,8 +132,8 @@ async function responde(id, estado) {
   const texto = campo ? campo.value.trim() : '';
   const mudanca = { estado, ...(texto ? { resposta: texto, respondida: new Date().toISOString() } : {}) };
   const resposta = await SB.from('sugestoes').update(mudanca).eq('id', id);
-  if (resposta.error) return toast2('Não deu para salvar a resposta.');
-  toast2('Resposta salva.');
+  if (resposta.error) return avisoHub('Não deu para salvar a resposta.');
+  avisoHub('Resposta salva.');
   abrePainelDev();
 }
 

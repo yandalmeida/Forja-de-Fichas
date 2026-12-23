@@ -2,6 +2,9 @@
    A página principal universal da Forja, acima dos três sistemas. A base (src/app/30-telas/015-hub.js) cuida da rota
    e chama desenhaHub(). Desenho: docs/superpowers/specs/2026-12-23-hub-design.md */
 
+/* aviso rápido no canto (o toast2 antigo diz "Descanso" no título) */
+const avisoHub = texto => show({ label: 'A Forja', total: '✓', det: esc(texto) });
+
 /* símbolo de cada sistema (traço, herda a cor de --cor): d20 do D&D, holocron do SW5e, d10 do Cyberpunk */
 const HUB_SIMBOLO = {
   dnd:
@@ -79,17 +82,6 @@ function hubMundosHTML() {
     .join('');
 }
 
-/* o que vem por aí no hub (etapas 2 a 5 do desenho) */
-function hubComunidadeHTML() {
-  return (
-    '<section class="hubVidro hubSecao hubComunidade"><h2>Comunidade</h2><p>Chegando nas próximas versões.</p><ul>' +
-    '<li><span>👥</span><span><b>Amigos</b>: adicione pelo código de amizade e veja quem está online.</span></li>' +
-    '<li><span>💬</span><span><b>Mensagens</b>: converse direto com quem joga com você.</span></li>' +
-    '<li><span>🗺</span><span><b>Mesas abertas</b>: procure grupo por sistema, dia, horário e nível.</span></li>' +
-    '</ul></section>'
-  );
-}
-
 function hubNovidadeHTML() {
   const nova = (NOV || []).find(x => x && x.v <= APP_VER);
   if (!nova) return '';
@@ -110,9 +102,9 @@ function desenhaHub() {
     hubContinuaHTML() +
     `<section class="hubVidro hubSecao"><h2>Suas mesas</h2><p>De todos os sistemas.</p>${hubMesasHTML()}</section>` +
     '</div><div>' +
-    `<section class="hubVidro hubSecao"><h2>Mundos</h2><p>Abra um sistema para ver as fichas e mesas dele.</p><div class="hubMundos">${hubMundosHTML()}</div></section>` +
-    hubComunidadeHTML() +
+    amigosHTML() +
     '</div></div>' +
+    `<h2 class="hubTitulo2">Mundos</h2><div class="hubMundos hubMundosFaixa">${hubMundosHTML()}</div>` +
     `<div class="hubFala">${faleHTML()}${hubApoioHTML()}</div>` +
     hubNovidadeHTML();
   confereDev();

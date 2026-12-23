@@ -104,6 +104,9 @@ body[data-view=hub] #hubFundo{display:block}
 
 /* mundos: os três sistemas, cada um com o seu símbolo */
 .hubMundos{display:grid;gap:12px}
+.hubTitulo2{font-size:21px;font-weight:700;margin:32px 0 12px}
+.hubMundosFaixa{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hubMundosFaixa .hubMundo{background:var(--hubVidro);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .hubMundo{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;
   align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--hubLinha);background:rgba(255,255,255,.02)}
 .hubMundo svg{width:52px;height:52px;color:var(--cor)}
@@ -113,7 +116,7 @@ body[data-view=hub] #hubFundo{display:block}
   filter:blur(40px);transition:opacity .35s}
 .hubMundo:hover::after,.hubMundo:focus-visible::after{opacity:.22}
 .hubMundo:hover{border-color:color-mix(in srgb,var(--cor) 55%,transparent)}
-[data-s=dnd]{--cor:var(--hubDnd)}[data-s=sw5e]{--cor:var(--hubSw)}[data-s=cpr]{--cor:var(--hubCpr)}
+[data-s=dnd]{--cor:#ef5a6f}[data-s=sw5e]{--cor:#f2c14e}[data-s=cpr]{--cor:#2fe6de}
 
 .hubComunidade ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
 .hubComunidade li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;color:var(--hubMudo)}
@@ -130,6 +133,7 @@ body[data-view=hub] #hubFundo{display:block}
   .hubPortas{grid-template-columns:1fr}
   .hubFaz{grid-template-columns:1fr 1fr}
   .hubGrade{grid-template-columns:1fr}
+  .hubMundosFaixa{grid-template-columns:1fr}
   .hubContinua{grid-template-columns:1fr}.hubContinua svg{display:none}
 }
 @media (prefers-reduced-motion:reduce){.hubSeloBrilho,#hubFundo i{animation:none}.hubPorta,.hubMundo::after{transition:none}}
@@ -148,11 +152,15 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .hubAv{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#15132d;background:var(--cor,#c9c3e6)}
 .hubAv[data-on]::after{content:'';position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#46d68c;border:2px solid #1a1834}
 .hubAmigo b{display:block;font-size:15px}.hubAmigo small{color:var(--hubMudo)}
-.hubAmigo button{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;border:1px solid var(--hubLinha);font-size:13px;font-weight:700}
-.hubAmigo button:hover{border-color:var(--hubForja)}
+.hubAmigo .hubConta{gap:6px}
+.hubAmigo .hubConta button{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;border:1px solid var(--hubLinha);font-size:13px;font-weight:700}
+.hubAmigo .hubConta button:hover,.hubAmigo .hubConta button:focus-visible{border-color:var(--hubForja)}
+.hubAmigoNome{all:unset;cursor:pointer;min-width:0}
+.hubAmigoNome:hover b,.hubAmigoNome:focus-visible b{text-decoration:underline}
+.hubNota{font-size:14px;margin:0 0 12px}
 .hubConta{display:flex;gap:8px;flex-wrap:wrap}
 .hubSelo2{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--hubForja);color:#1d0d02;font-size:12px;font-weight:800;margin-left:6px}
-.hubCodigo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 14px;border-radius:12px;border:1px dashed var(--hubLinha);color:var(--hubMudo);font-size:14px}
+.hubCodigo{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 14px;border-radius:12px;border:1px dashed var(--hubLinha);color:var(--hubMudo);font-size:14px}
 .hubCodigo b{color:var(--hubTinta);letter-spacing:.06em}
 
 /* ---- mesas abertas (etapa 5) ---- */
@@ -187,3 +195,20 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .faleItem blockquote{margin:8px 0 0;padding:10px 12px;border-left:3px solid var(--acc);background:rgba(127,127,127,.08);border-radius:8px;white-space:pre-wrap}
 .faleItem blockquote b{display:block;font-size:13px;margin-bottom:4px}
 .faleItem textarea{margin:8px 0}
+
+/* ---- perfil e medalhas (caixas) ---- */
+.perfilTopo{display:flex;gap:14px;align-items:center}
+.perfilTopo .hubAv{width:64px;height:64px;font-size:22px}
+.perfilTopo h3{margin:0}.perfilTopo p{margin:4px 0 0}
+.perfilFrase{font-size:17px;margin:14px 0}
+.hubTags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hubTag{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;color:var(--cor);border:1px solid currentColor}
+.medalhas{display:flex;gap:8px;flex-wrap:wrap}
+.medalha{display:inline-flex;align-items:center;gap:8px;padding:8px 12px 8px 8px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.medalha i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.medalha b{font-size:14px}
+.medalha[data-nivel=bronze] i{background:linear-gradient(140deg,#e0a36f,#8a5a33)}
+.medalha[data-nivel=prata] i{background:linear-gradient(140deg,#eef1f5,#8b95a3)}
+.medalha[data-nivel=ouro] i{background:linear-gradient(140deg,#ffe08a,#c58b12)}
+.medalha[data-nivel=lenda] i{background:conic-gradient(from 200deg,#ef5a6f,#f2c14e,#2fe6de,#ef5a6f)}
+.medalha[data-nivel=lenda]{border-color:rgba(242,193,78,.55)}

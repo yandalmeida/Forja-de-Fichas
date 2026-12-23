@@ -93,7 +93,7 @@ Object.assign(act, {
     try {
       await navigator.clipboard.writeText(PIX_CODIGO);
       botao.textContent = 'Código copiado!';
-      toast2('Código Pix copiado. No app do banco, escolha "Pix Copia e Cola" e cole.');
+      avisoHub('Código Pix copiado. No app do banco, escolha "Pix Copia e Cola" e cole.');
     } catch (e) {
       modal(
         '<h3>Código Pix</h3><p class="mute">Copie o código abaixo e cole no app do banco, em "Pix Copia e Cola".</p>' +

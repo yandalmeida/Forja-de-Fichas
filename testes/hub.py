@@ -17,6 +17,20 @@ MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SB=SB||{}
   sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}},{id:'BBB222',nome:'Bespin',souMestre:false,tema:{sis:'sw5e'}},
   {id:'CCC333',nome:'Watson',souMestre:false,tema:{sis:'cpr'}}];renderHub()}"""
 
+
+# banco de mentira para as telas de amigos e perfil (sem rede)
+BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',frase:'Mestre de terça',sistemas:['dnd','cpr'],papel:'ambos',codigo:'FORJA-7K2QXM',msg_de:'amigos',criado:'2026-12-01'};
+  const perfis={u1:eu,u2:{user_id:'u2',nome:'Luana Prado',frase:'Netrunner nas horas vagas',sistemas:['cpr'],papel:'jogador',criado:'2026-12-10'}};
+  const lista=[{user_id:'u2',nome:'Luana Prado',estado:'aceito',eu_pedi:true,online:true,visto:new Date().toISOString()},
+    {user_id:'u3',nome:'Thiago',estado:'aceito',eu_pedi:false,online:false,visto:new Date(Date.now()-7200000).toISOString()},
+    {user_id:'u4',nome:'Bia Souza',estado:'pedido',eu_pedi:false,online:false},{user_id:'u5',nome:'Rafa',estado:'pedido',eu_pedi:true,online:false}];
+  const q=(tab)=>{const c={f:{},ins:null,upd:null,select(){return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
+    update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:eu})},
+    then(ok){ok({error:null,data:null})}};return c};
+  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido'}[nome];
+    return Promise.resolve({data:r===undefined?null:r,error:null})}};
+  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[];renderHub()}"""
+
 with sync_playwright() as p:
     navegador = p.chromium.launch()
 
@@ -92,6 +106,45 @@ with sync_playwright() as p:
     ok('o bug leva versão, tela e aparelho', enviado and all(k in enviado[1]['contexto'] for k in ('versao', 'tela', 'navegador', 'janela')), enviado)
     ok('fecha a caixa depois de enviar', g.locator('#fale-tx').count() == 0)
     ok('página principal sem erros', not g.erros, g.erros)
+    g.close()
+
+    # amigos, perfil e medalhas (etapa 3)
+    g = abre('#hub')
+    g.evaluate(BANCO_FALSO)
+    g.wait_for_timeout(1200)
+    texto = g.inner_text('#v-hub')
+    ok('amigos: lista os amigos e quem está online', 'Luana Prado' in texto and 'online agora' in texto and '1 online' in texto, texto[:300])
+    ok('amigos: pedido recebido com Aceitar e Recusar', g.locator('[data-a=amizaderesponde][data-v=u4]').count() == 2)
+    ok('amigos: pedido enviado aparece como esperando', '1 pedido esperando resposta' in texto)
+    ok('amigos: mostra o seu código de amizade', 'FORJA-7K2QXM' in texto)
+    g.click('[data-a=amizaderesponde][data-v=u4][data-k="1"]')
+    g.wait_for_timeout(300)
+    ok('aceitar chama responder_amizade', g.evaluate("__chamadas.some(c=>c[1]==='responder_amizade'&&c[2].p_de==='u4'&&c[2].p_aceita===true)"))
+    g.screenshot(path=os.path.join(SAIDA, 'hub_amigos.png'))
+    g.click('[data-a=amigoadd]')
+    g.fill('#am-cod', 'forja-abcdef')
+    g.click('[data-a=amigopede]')
+    g.wait_for_timeout(300)
+    ok('adicionar amigo manda o código', g.evaluate("__chamadas.some(c=>c[1]==='pedir_amizade'&&c[2].p_codigo==='forja-abcdef')"))
+    g.click('[data-a=perfilver][data-v=u2]')
+    g.wait_for_timeout(500)
+    modal_tx = g.inner_text('#modalroot')
+    ok('perfil do amigo: nome, frase, sistemas e medalhas', 'Netrunner nas horas vagas' in modal_tx and 'Desde o começo' in modal_tx and 'O Dev' in modal_tx, modal_tx[:300])
+    ok('perfil do amigo: desfazer, bloquear e denunciar', all(g.locator(f'#modalroot [data-a={a}]').count() for a in ('amizadedesfaz', 'perfilbloqueia', 'perfildenuncia')))
+    g.screenshot(path=os.path.join(SAIDA, 'hub_perfil.png'))
+    g.click('#modalroot [data-a=perfildenuncia]')
+    g.fill('#dn-tx', 'Mensagens ofensivas na mesa')
+    g.click('[data-a=perfildenunciasim]')
+    g.wait_for_timeout(300)
+    ok('denúncia vai para a tabela denuncias', g.evaluate("__chamadas.some(c=>c[0]==='insert'&&c[1]==='denuncias'&&c[2].alvo==='u2'&&c[2].tipo==='perfil')"))
+    g.click('#v-hub [data-a=perfilmeu]')
+    g.fill('#pf-frase', 'Mestre de sexta')
+    g.click('#modalroot [data-sis=sw5e]')
+    g.click('[data-a=perfilsalva]')
+    g.wait_for_timeout(300)
+    salvo = g.evaluate("__chamadas.filter(c=>c[0]==='update'&&c[1]==='perfis').pop()")
+    ok('editar perfil salva frase e sistemas', salvo and salvo[2]['frase'] == 'Mestre de sexta' and salvo[2]['sistemas'] == ['dnd', 'sw5e', 'cpr'], salvo)
+    ok('amigos sem erros', not g.erros, g.erros)
     g.close()
 
     # celular

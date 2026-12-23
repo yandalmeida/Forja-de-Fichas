@@ -14,7 +14,11 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 - Prévia local automática: `npm run previa-auto` (`ferramentas/previa.js --auto`). Para não quebrar o `--ff-only` dela,
   o `main` entra no `claude/hub` por **merge**, não por rebase.
 
+- Etapa 3 (código pronto, **SQL ainda não aplicado**): `src/mod/hub/040-amigos-perfil.js` (perfil criado na 1ª visita, amigos com
+  online por `marca_visto` a cada 2 min, pedir/aceitar/recusar/desfazer, perfil com medalhas, editar, bloquear, denunciar).
+  Banco: `banco/2026-12-23_perfis_amigos.sql` + `testes/banco_perfis_amigos.mjs` (59 ok). Mundos viraram uma faixa abaixo da grade.
+  `avisoHub()` no lugar do `toast2` (que diz "Descanso").
+
 ## Falta
 - ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
-- Etapa 3: perfil, código de amizade, amigos, medalhas (fundador: contas até 23/12/2026; "O Dev"), bloquear/denunciar.
 - Etapa 4: mensagem direta. Etapa 5: mesas públicas.
