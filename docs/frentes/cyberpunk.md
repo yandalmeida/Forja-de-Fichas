@@ -324,3 +324,13 @@ motorista, netrunner, tech: 6 linhas de atributos, perícias por nível, cyberwa
 `90-cyberpunk/001-catalogo.js` com `carregaCpr`, `faltaCpr`, `cprEsperaCatalogo` e `moduloCpr` (todos os `modulo('cpr-*')`/`modulo('net')`
 do `90-cyberpunk` passam por ele); `cpNorm` sai sem mexer enquanto falta o catálogo; `cpRenderFicha` espera. Sem `window.CPR_URL` nada muda:
 o `construir.js` e a rota são da conta 2 (pedido no plano). Teste "sob demanda" no `testes/cyberpunk.py`.
+
+**Conta 1 (23/12/2026, versão 2026.12.26-a):** C3 e C4 (livro p. 169 e 177). Tiro mirado: a caixa "Mirar na cabeça" virou o seletor
+`#cpq-mira` (`cpMiraSelectHTML`, `CP_MIRA_TERMO` no `cpr-ataque`), com cabeça, item na mão e perna (−8, só tiro único, 1 por Ação; veículo
+continua com a caixa do ponto fraco). O ataque leva `mira` até o dano (`q.cp.mira`); `cpMiraEfeito` (040) aplica: mão = aviso de que largou o
+item; perna = Perna Quebrada com +5 se passar 1 de dano da armadura do corpo (e ainda houver perna inteira), na ficha e no PNJ.
+Agarramento (`070-perseguicao-encarada.js`): `cpAgarrar` (DES + Briga + 1d10; o outro lado rola e quem venceu toca "Ganhei"), `MP.cpAgarra`
+{alvo, rodadas} no aparelho de quem agarra, efeito "Agarrando" com `mod:-2` (o `cpCalc` agora soma `efx.mod`), `cpAgarraGolpe`
+(Estrangular/Derrubar: TCO pelo `danoAplica` com `q.cp.direto`, que zera a armadura e não dá lesão; `cpAgarraNoDano` deixa com 1 PV quem
+cai de mais de 1 para menos de 0 estrangulado, avisa o desmaio na 3ª rodada e o "caído" do Derrubar). Botões na janela de ataque
+(`cpAgarraBotoesHTML`). Falta: arrastar o agarrado junto no movimento e o −2 automático em quem é agarrado (precisam da mesa, conta 2).

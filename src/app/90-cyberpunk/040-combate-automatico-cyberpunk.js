@@ -85,6 +85,16 @@ function cpCombProcessa(){if(!SES||!sesCpr(SES)||MO.off)return;cpNetMesaRepinta(
   sesPublica({label:'Defesa · '+d.an,total:R.dados.v,det:esc(R.dados.tx)+' → '+(hit?'<b>'+esc(d.de)+' acertou</b>':'<b>esquivou</b>'),mudo:false})})
  /* pedidos velhos somem */
  const velhos=cpAtqs().filter(o=>agora-o.dados.ts>15*60000&&(o.dono===me||M)).map(o=>o.id);if(velhos.length)moApaga([...velhos,...[...MO.m.values()].filter(x=>x.tipo==='cpd'&&velhos.includes(x.dados.a)).map(x=>x.id)])}
+/* golpes do agarramento (070): Estrangular de mais de 1 PV para menos de 0 deixa com 1 PV e desmaiado; 3 rodadas seguidas
+   estrangulando desmaia de qualquer jeito; Derrubar deixa caído e acaba o agarramento */
+function cpAgarraNoDano(q,pvAntes,pvDepois){
+  if(!q.direto)return{pv:pvDepois,txt:''};
+  let pv=pvDepois,txt=' · direto nos PV (sem armadura)';
+  if(q.estrangula&&pvAntes>1&&pvDepois<0){pv=1;txt+=' · estrangulado: fica com 1 PV e desmaia'}
+  else if(q.desmaia)txt+=' · 3 rodadas estrangulado: desmaia';
+  if(q.derruba)txt+=' · derrubado: caído, sem Movimento até levantar (gasta a Ação)';
+  return{pv,txt};
+}
 /* tiro mirado na mão ou na perna (livro p. 169): basta 1 de dano passar da armadura do corpo.
    Mão: o alvo larga o que segura. Perna: Perna Quebrada (com os +5 de toda lesão crítica), se ainda há perna inteira. */
 const CP_MIRA_ROTULO={cabeca:'cabeça',mao:'item na mão',perna:'perna'};
@@ -94,7 +104,7 @@ function cpMiraEfeito(q,passou,lesoesJaTem){
   if(q.mira!=='perna')return{lesao:'',txt:''};
   const pernasRuins=lesoesJaTem.filter(n=>n==='Perna Quebrada'||n==='Perna Desmembrada').length;
   if(pernasRuins>=2)return{lesao:'',txt:' · as duas pernas já estão quebradas'};
-  return{lesao:'Perna Quebrada',txt:' · 🦵 tiro na perna: Perna Quebrada (+5)'};
+  return{lesao:'Perna Quebrada',txt:' · tiro na perna: Perna Quebrada (+5)'};
 }
 /* armadura de Cyberpunk: tira o PB (metade contra arma branca), gasta 1 se passou, dobra na cabeça */
 function cpPassa(pb,v,q){const ef=q.meio?Math.ceil(pb/2):pb;let pass=Math.max(0,v-ef);const abl=pass>0&&pb>0&&!q.bor?(q.ap?2:1):0;if(q.loc==='cabeca')pass*=2;return{pass,abl,txt:v+' contra PB '+ef+(q.meio?' (metade)':'')+(q.loc==='cabeca'?', cabeça ×2':'')+(abl?'; a armadura perde '+abl:'')}}
@@ -103,13 +113,14 @@ function cpCritSorteia(L,tem){const T=CPR.CRIT[L];let i,n=0;do{i=Math.floor(Math
 function cpDanoAtqFicha(t,f,v,de,q){
  /* escudo erguido: leva o ataque inteiro (021) */
  {const esc_=typeof cpEscudoLevaDano==='function'?cpEscudoLevaDano(f,v):'';if(esc_){save(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha();show({label:'🛡 Escudo'+(de?' · de '+de:''),total:'−'+v,det:esc(f.nome+': '+esc_+'.')});sesPublica({label:mpInfo(t).nome+' bloqueou com o escudo',total:v,det:esc(esc_),mudo:false});return}}
- const x=f.cp,L=q.loc==='cabeca'?'cabeca':'corpo',a=x.armad[L],pb=a&&a.k?+a.pbAt||0:0,P=cpPassa(pb,v,q),a0=+f.pv.atual||0,mortal=cpCalc(f).ferido==='mortal';
+ const x=f.cp,L=q.loc==='cabeca'?'cabeca':'corpo',a=x.armad[L],pb=a&&a.k&&!q.direto?+a.pbAt||0:0,P=cpPassa(pb,v,q),a0=+f.pv.atual||0,mortal=cpCalc(f).ferido==='mortal';
  if(P.abl&&a&&a.k)a.pbAt=Math.max(0,pb-P.abl);let tot=P.pass,cr='',dfl='';
  {const n=x.papel==='solo'?+(x.sol||{}).defl||0:0,rd=cpRodada();if(n&&tot>0&&(!rd||x.deflR!==rd)){const m=Math.min(n,tot);tot-=m;dfl=' · Deflexão de Dano −'+m;if(rd)x.deflR=rd}}
- if(!q.bor&&(q.cr||(mortal&&P.pass>0))){const lesao=z=>x.crit.push({n:z[0],tx:(L==='cabeca'?'Cabeça: ':'Corpo: ')+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});const[i,z]=cpCritSorteia(L,new Set(x.crit.map(y=>y.n)));lesao(z);tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';
+ if(!q.bor&&!q.direto&&(q.cr||(mortal&&P.pass>0))){const lesao=z=>x.crit.push({n:z[0],tx:(L==='cabeca'?'Cabeça: ':'Corpo: ')+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});const[i,z]=cpCritSorteia(L,new Set(x.crit.map(y=>y.n)));lesao(z);tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';
   if(q.expm&&z[0]==='Objeto Estranho'){const[,z2]=cpCritSorteia(L,new Set(x.crit.map(y=>y.n)));lesao(z2);cr+=' e '+z2[0]+' (munição expansiva)'}}
  {const m=cpMiraEfeito(q,P.pass,x.crit.map(y=>y.n));if(m.lesao){const z=CPR.CRIT.corpo.find(y=>y[0]===m.lesao);x.crit.push({n:z[0],tx:'Corpo: '+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});tot+=5}cr+=m.txt}
  f.pv.atual=q.bor&&a0>=1?Math.max(1,a0-tot):a0-tot;
+ {const g=cpAgarraNoDano(q,a0,f.pv.atual);f.pv.atual=g.pv;cr+=g.txt}
  if(q.inc&&tot>0&&!(x.efx||[]).some(e=>e.fogo)){x.efx=[...(x.efx||[]),{n:'Fogo',fogo:true,k:''}];cr+=' · 🔥 pegando fogo: 2 por turno até gastar uma Ação para apagar'}
  if(q.bor)cr+=' · munição de borracha: sem lesão e sem gastar armadura';save(f);const m=sesMembros.find(y=>y.user_id===SBuser.id);if(m)m.ficha=clone(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha();mpToksRender();
  const tx='−'+tot,c=cpCalc(f);mpFloat(t.id,tx,'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:'#ef4444'});rsReg({tok:t.id,v:tot,cura:false,s:CB.fonte,ko:a0>0&&f.pv.atual<=0,oid:CB.ref||null});
@@ -117,12 +128,12 @@ function cpDanoAtqFicha(t,f,v,de,q){
  show({label:'Dano recebido'+(de?' · de '+de:''),total:tx,det:esc(f.nome+': '+P.txt+dfl+cr+' · '+f.pv.atual+'/'+c.pv+' PV'+fer)});
  sesPublica({label:mpInfo(t).nome+' levou dano',total:tot,det:esc(P.txt+dfl+cr+fer),mudo:false})}
 /* dano de ataque num PNJ (no app do mestre ou do dono): o PB fica em dados.ca */
-function cpDanoAtqTok(t,v,de,q){if(cpCobEh(t))return cpCobDano(t,v,de,q);const d=t.dados||{},cb=q.loc==='cabeca',semCab=cb&&(d.cab==null||d.cab===''),kc=cb?'cab':'ca',pb=semCab?0:+d[kc]||0,P=cpPassa(pb,v,q),hp0=+d.hp||0;let tot=P.pass,cr='';const mortal=+d.max&&hp0<1;
- let crit=Array.isArray(d.crit)?d.crit:null;if(!q.bor&&(q.cr||(mortal&&P.pass>0))){const[i,z]=cpCritSorteia(q.loc==='cabeca'?'cabeca':'corpo',new Set((d.crit||[]).map(x=>x.n)));tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';crit=[...(d.crit||[]),{n:z[0]}]}
+function cpDanoAtqTok(t,v,de,q){if(cpCobEh(t))return cpCobDano(t,v,de,q);const d=t.dados||{},cb=q.loc==='cabeca',semCab=cb&&(d.cab==null||d.cab===''),kc=cb?'cab':'ca',pb=semCab||q.direto?0:+d[kc]||0,P=cpPassa(pb,v,q),hp0=+d.hp||0;let tot=P.pass,cr='';const mortal=+d.max&&hp0<1;
+ let crit=Array.isArray(d.crit)?d.crit:null;if(!q.bor&&!q.direto&&(q.cr||(mortal&&P.pass>0))){const[i,z]=cpCritSorteia(q.loc==='cabeca'?'cabeca':'corpo',new Set((d.crit||[]).map(x=>x.n)));tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';crit=[...(d.crit||[]),{n:z[0]}]}
  if(q.expm&&crit&&/lesão crítica: Objeto Estranho/.test(cr)){const[,z2]=cpCritSorteia(q.loc==='cabeca'?'cabeca':'corpo',new Set(crit.map(x=>x.n)));crit=[...crit,{n:z2[0]}];cr+=' e '+z2[0]+' (munição expansiva)'}
  {const m=cpMiraEfeito(q,P.pass,(crit||d.crit||[]).map(x=>x.n));if(m.lesao){crit=[...(crit||d.crit||[]),{n:m.lesao}];tot+=5}cr+=m.txt}
  if(q.bor)cr+=' · munição de borracha: sem lesão e sem gastar armadura';if(q.inc&&tot>0)cr+=' · 🔥 pegando fogo: 2 de dano no fim de cada turno até gastar uma Ação para apagar';
- const hp=q.bor&&hp0>=1?Math.max(1,hp0-tot):hp0-tot,cond=[...(d.cond||[])];mpDadosSalva(t,{hp,...(crit?{crit}:{}),...(semCab?{}:{[kc]:P.abl?Math.max(0,pb-P.abl):d[kc]}),cond});const tx='−'+tot;mpFloat(t.id,tx,'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:'#ef4444'});
+ const g=cpAgarraNoDano(q,hp0,q.bor&&hp0>=1?Math.max(1,hp0-tot):hp0-tot);cr+=g.txt;const hp=g.pv,cond=[...(d.cond||[])];mpDadosSalva(t,{hp,...(crit?{crit}:{}),...(semCab?{}:{[kc]:P.abl?Math.max(0,pb-P.abl):d[kc]}),cond});const tx='−'+tot;mpFloat(t.id,tx,'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:'#ef4444'});
  rsReg({tok:t.id,v:tot,cura:false,s:CB.fonte,ko:hp0>0&&hp<=0});const st=+d.max?hp<1?' · 💀 Mortalmente ferido':hp<=Math.ceil(+d.max/2)?' · Gravemente ferido':'':'';
  sesAvisoTxt(mpInfo(t).nome+': '+tx+' PV ('+P.txt+cr+')'+st);sesPublica({label:mpInfo(t).nome+' levou dano',total:tot,det:esc(P.txt+cr+st),mudo:false})}
 /* rola o dano de um ataque que acertou */

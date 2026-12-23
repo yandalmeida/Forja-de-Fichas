@@ -90,7 +90,96 @@ function cpEncarada() {
   show({label: 'Encarada', total: minha.total + ' × ' + dele.total, det: `${linhaMinha}<br>${linhaDele}<br><b>${desfecho}</b>`});
 }
 
+/* ---------- Agarramento, Estrangular e Derrubar (livro p. 177) ----------
+   Agarrar: DES + Briga + 1d10 dos dois lados; quem agarra precisa de uma mão livre. Ganhando, os dois ficam com −2 em tudo
+   (efeito "Agarrando"/"Agarrado" em f.cp.efx com mod −2) e o defensor é arrastado quando o atacante se move.
+   Quem agarra pode, com uma Ação: Estrangular (TCO de dano direto nos PV, sem armadura; de mais de 1 PV para menos de 0, fica com 1 e
+   desmaia; 3 rodadas seguidas estrangulando também desmaia) ou Derrubar (TCO de dano direto, acaba o agarramento e o alvo fica caído).
+   O estado fica no aparelho de quem agarra (MP.cpAgarra = {alvo, rodadas}); o −2 de quem é agarrado vem no aviso da mesa. */
+const CP_EFEITO_AGARRANDO = 'Agarrando';
+
+function cpAgarrandoQuem() {
+  const agarra = MP && MP.cpAgarra;
+  return agarra && MP.toks.get(agarra.alvo) ? agarra : null;
+}
+
+function cpPoeEfeitoAgarrando(ficha, liga) {
+  ficha.cp.efx = (ficha.cp.efx || []).filter(e => e.n !== CP_EFEITO_AGARRANDO);
+  if (liga) ficha.cp.efx.push({ n: CP_EFEITO_AGARRANDO, mod: -2, k: 'agarra' });
+  cpSalva(ficha);
+}
+
+function cpAgarrar() {
+  const ficha = minhaFicha();
+  if (!ficha || !ehCpr(ficha) || !MP.alvos || MP.alvos.size !== 1) return;
+  const alvo = MP.toks.get([...MP.alvos][0]);
+  if (!alvo) return;
+  const calculo = cpCalc(ficha);
+  const meu = cpRola(cpBase(ficha, 'briga', calculo) + calculo.mod);
+  const partes = [['DES + Briga', cpBase(ficha, 'briga', calculo)]];
+  if (calculo.mod) partes.push(['penalidade', calculo.mod]);
+  const nome = nomeVisto(alvo);
+  closeModal();
+  const det = `<b>${esc(ficha.nome)}</b>: ${cpConta(meu, partes)}<br>${esc(nome)} rola DES + Briga + 1d10. Se ${esc(ficha.nome)} tirar mais, agarra (ou toma um objeto da mão dele).
+  <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" data-a="cpAgarraGanhou" data-v="${esc(alvo.id)}">Ganhei: agarrei</button></div>`;
+  show({ label: 'Agarrar ' + nome, total: meu.total, det, fica: true });
+  sesPublica({ label: ficha.nome + ' tenta agarrar ' + nome, total: meu.total, det: esc(nome + ' rola DES + Briga + 1d10 contra ' + meu.total + ' para não ser agarrado.'), mudo: false });
+}
+
+function cpAgarraComeca(alvoId) {
+  const ficha = minhaFicha();
+  const alvo = MP.toks.get(alvoId);
+  if (!ficha || !alvo) return;
+  MP.cpAgarra = { alvo: alvoId, rodadas: 0, rodada: '' };
+  cpPoeEfeitoAgarrando(ficha, true);
+  sesPublica({ label: ficha.nome + ' agarrou ' + nomeVisto(alvo), total: '−2', det: esc('Os dois ficam com −2 em tudo; ' + nomeVisto(alvo) + ' não usa o Movimento e é arrastado. Para escapar: Ação de Agarrar e vencer DES + Briga.'), mudo: false });
+}
+
+function cpAgarraSolta(aviso) {
+  const ficha = minhaFicha();
+  const agarra = cpAgarrandoQuem();
+  MP.cpAgarra = null;
+  if (ficha && ehCpr(ficha)) cpPoeEfeitoAgarrando(ficha, false);
+  if (aviso && agarra) sesAvisoTxt('Soltou ' + nomeVisto(MP.toks.get(agarra.alvo)) + '.');
+}
+
+/* Estrangular ou Derrubar: dano igual à TCO direto nos PV, sem armadura (o alvo resolve no aparelho dele, como todo dano) */
+function cpAgarraGolpe(tipo) {
+  const ficha = minhaFicha();
+  const agarra = cpAgarrandoQuem();
+  if (!ficha || !agarra) return;
+  const tco = cpCalc(ficha).at.tco;
+  const alvo = MP.toks.get(agarra.alvo);
+  const fonte = MP.toks.get(ficha.id) || [...MP.toks.values()].find(t => t.membro === SBuser.id);
+  if (fonte && typeof cpGastaAtq === 'function' && !cpGastaAtq(fonte, 1)) return;
+  closeModal();
+  const rodadaAgora = typeof cpRodada === 'function' ? cpRodada() : '';
+  if (tipo === 'estrangula') agarra.rodadas = rodadaAgora && agarra.rodada && agarra.rodada !== rodadaAgora ? agarra.rodadas + 1 : 1;
+  agarra.rodada = rodadaAgora;
+  const terceira = tipo === 'estrangula' && agarra.rodadas >= 3;
+  const q = { cp: { loc: 'corpo', direto: true, estrangula: tipo === 'estrangula', desmaia: terceira, derruba: tipo === 'derruba' } };
+  danoAplica(alvo.id, tco, '', ficha.nome, false, true, false, q);
+  if (tipo === 'derruba') cpAgarraSolta(false);
+}
+
 Object.assign(act, {
+  cpAgarrar() {
+    cpAgarrar();
+  },
+  cpAgarraGanhou(botao) {
+    cpAgarraComeca(botao.dataset.v);
+    closeModal();
+  },
+  cpEstrangular() {
+    cpAgarraGolpe('estrangula');
+  },
+  cpDerrubar() {
+    cpAgarraGolpe('derruba');
+  },
+  cpAgarraSoltar() {
+    closeModal();
+    cpAgarraSolta(true);
+  },
   cpConduz(botao) {
     const ficha = minhaFicha();
     if (!ficha || !ehCpr(ficha)) return;

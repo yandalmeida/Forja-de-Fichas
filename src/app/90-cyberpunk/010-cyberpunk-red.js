@@ -57,7 +57,7 @@ function cpCalc(f){const c=f.cp,a={...c.at,tco:typeof cpCyberTco==='function'?cp
  if(ferido==='mortal')at.mov=Math.max(1,at.mov-6);
  const lz=cpCritMods(c);if(lz.mov)at.mov=Math.max(1,at.mov+lz.mov);
  const semDor=typeof cpCyberSemDorGrave==='function'&&cpCyberSemDorGrave(f);
- const mod=(ferido==='mortal'?-4:ferido==='grave'&&!semDor?-2:0)+lz.todas;
+ const mod=(ferido==='mortal'?-4:ferido==='grave'&&!semDor?-2:0)+lz.todas+(c.efx||[]).reduce((t,e)=>t+(+e.mod||0),0);/* efx.mod: agarramento (−2, 070) */
  return{pv,gf,rm:a.tco,pen,at,hum,emp:at.emp,ferido,mod,lz}}
 /* efeitos das lesões críticas que mexem nas rolagens: MOV, todas as ações, ataques à distância, corpo a corpo, esquiva */
 const CP_CRIT_FX={'Pulmão Colapsado':{mov:-2},'Perna Quebrada':{mov:-4},'Perna Desmembrada':{mov:-6,semEsq:1},'Músculo Rompido':{cc:-2},'Olho Perdido':{dist:-4},'Olho Danificado':{dist:-2},'Lesão Cerebral':{todas:-2},'Concussão':{todas:-2}};

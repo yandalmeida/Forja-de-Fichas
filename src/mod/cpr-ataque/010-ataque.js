@@ -11,6 +11,18 @@ function cpMiraSelectHTML() {
   <option value="perna">Perna: se passar 1 de dano, Perna Quebrada</option></select></label>`;
 }
 
+/* agarramento (90-cyberpunk/070): Agarrar o alvo marcado, ou, se já o agarra, Estrangular, Derrubar ou Soltar */
+function cpAgarraBotoesHTML(ficha, alvo) {
+  const agarra = MP.cpAgarra;
+  const tco = cpCalc(ficha).at.tco;
+  if (agarra && agarra.alvo === alvo.id)
+    return `<div class="row cpatqb cpagarra"><span class="mute" style="font-size:13px">Agarrando ${esc(nomeVisto(alvo))} (−2 em tudo):</span>
+    <button class="btn sm" data-a="cpEstrangular" title="Dano igual à TCO direto nos PV">✋ Estrangular (${tco})</button>
+    <button class="btn sm" data-a="cpDerrubar" title="Dano igual à TCO direto nos PV; acaba o agarramento">⬇ Derrubar (${tco})</button>
+    <button class="btn sm ghost" data-a="cpAgarraSoltar">Soltar</button></div>`;
+  return `<div class="row cpatqb cpagarra"><button class="btn sm ghost" data-a="cpAgarrar" title="DES + Briga + 1d10 dos dois lados; precisa de uma mão livre">✋ Agarrar</button></div>`;
+}
+
 let cpTemSup = false;
 function cpAtqModalHTML(pre) {
   cpTemSup = false;
@@ -98,6 +110,7 @@ ${(() => {
 })()}${pnj ? cpGranSelHTML(true) : ''}
  ${um && um.dados && um.dados.veic ? '<label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar num ponto fraco <small>−8 no ataque; o dano no veículo é dobrado</small></span></label>' : cpMiraSelectHTML()}
  ${pnj && src.dados && src.dados.veic ? `<button class="btn" data-a="cpVeicBate"${alvos.length ? '' : ' disabled'}>💥 Bater nos alvos marcados (6d6 em todos)</button>` : ''}
+ ${!pnj && f && ehCpr(f) && um ? cpAgarraBotoesHTML(f, um) : ''}
  <div class="row cpatqb">${!pnj && f && ehCpr(f) && um ? '<button class="btn ghost" data-a="cpEncarada" title="FRI + Reputação + 1d10 dos dois lados">👁 Encarada</button>' : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"${(alvos.length || cpTemSup) && (pnj || armas.length) ? '' : ' disabled'}>🎯 Rolar ataque</button></div></div>`;
 }
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
