@@ -136,6 +136,7 @@ function rpTick() {
   }
 }
 function rpOuve(p) {
+  if (CB.foraDoAr) return; // testes: simula um aparelho que não responde (o mestre ou o jogador fora do ar)
   if (!p || !SES || p.u !== SBuser.id) return;
   const S = RP.ped.get(p.id);
   if (p.k === 'q') {

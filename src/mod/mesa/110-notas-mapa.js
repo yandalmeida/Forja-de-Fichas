@@ -1214,6 +1214,7 @@ async function sfxBaixa(id) {
   return pr;
 }
 async function sfxSoa(k, v) {
+  if (window.__soa) window.__soa.push([k, v]); // testes: registra cada som que tocou
   const c = sfxCx();
   if (!c) return;
   if (c.state !== 'running') {

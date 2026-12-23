@@ -82,7 +82,7 @@ with sync_playwright() as p:
     limpa();conj('Invisibilidade',2);usa(G,-1);ok('deixar passar: magia sai',E(P,"+F().slots[2]")==2,E(P,"F().slots"))
     limpa();E(P,"CB.mag=null;castMenu(0,true)");W(200);P.locator(f"{M_} [data-a=docast][data-k=slot][data-l='3']").click();W(600);ok('area so abre depois da resposta',not E(P,"!!MP.aoe") and 'Bola de Fogo' in pede(G));usa(G,-1);ok('e abre',E(P,"!!MP.aoe"))
     limpa();E(G,"(()=>{const t=MP.toks.get('tO');t.x+=70*14;return movGrava(t)})()");W(300);conj('Invisibilidade',2);ok('a mais de 18 m nao pergunta',not pede(G));E(G,"(()=>{const t=MP.toks.get('tO');t.x-=70*14;return movGrava(t)})()")
-    limpa();E(G,"window.__ou=rpOuve;rpOuve=()=>{}");ana("");conj('Invisibilidade',2);W(3500);ok('mestre fora do ar: segue em 3 s',E(P,"+F().slots[2]")==1 and P.locator(M_).inner_text()=='',(E(P,"F().slots"),P.locator(M_).inner_text()));E(G,"rpOuve=window.__ou")
+    limpa();E(G,"CB.foraDoAr=true");ana("");conj('Invisibilidade',2);W(3500);ok('mestre fora do ar: segue em 3 s',E(P,"+F().slots[2]")==1 and P.locator(M_).inner_text()=='',(E(P,"F().slots"),P.locator(M_).inner_text()));E(G,"CB.foraDoAr=false")
     # ===== monstro conjura, jogadora interrompe =====
     E(G,"localStorage.areaAuto='0'")
     mago('tO',1,14,'');vez('tO');E(P,"(()=>{const f=F();f.sis='2014';f.slots={};save(f)})()");W(800)
@@ -107,7 +107,7 @@ with sync_playwright() as p:
     limpa();ana("f.classes=[{c:'clerigo',n:9,sk:'luz',sub:'Luz'}]");bate(9,30,15,-1);ok('ataque ja com desvantagem: clarao nao aparece',not pede(P) and hp()==51,hp());limpa();bate(9,20,18,1,2);usa(P,0);ok('com vantagem vale o primeiro dado',hp()==60 and E(P,"+F().res.clarao")==1,(hp(),E(P,"F().res")))
     limpa();ana("");pv=PV();bate(5,20,18,1,2,12,'tA');tx=P.locator('#rcm').inner_text() if P.locator('#rcm').count() else '';ok('clarao protetor tambem em si','Clarão Protetor' in tx,tx);P.locator('#rcm [data-v="0"]').click();W(700);ok('e o ataque erra',PV()==pv,(pv,PV()))
     limpa();ana("");E(P,"modal('<p>outra janela</p>')");bate(9,30,15);ok('nao cobre outra janela','outra janela' in P.locator(M_).inner_text() and hp()==60);E(P,"closeModal()");W(700);ok('aparece quando ela fecha','Clarão' in pede(P));usa(P,-1)
-    limpa();E(P,"window.__ou=rpOuve;rpOuve=()=>{}");bate(9,30,15);W(3500);ok('jogador sem resposta: segue em 3 s',hp()==51,hp());E(P,"rpOuve=window.__ou")
+    limpa();E(P,"CB.foraDoAr=true");bate(9,30,15);W(3500);ok('jogador sem resposta: segue em 3 s',hp()==51,hp());E(P,"CB.foraDoAr=false")
     limpa();bate(9,30,15);ok('segurou',hp()==60 and E(G,"ajLe().length")==1);G.reload();W(1500);E(G,"sesAba='mapa';renderSessao()");W(1600);E(G,"moTick()");[W(400) for _ in range(25) if hp()==60];ok('recarregar nao perde o dano segurado',hp()==51 and E(G,"ajLe().length")==0,(hp(),E(G,"ajLe().length")))
     limpa();E(G,"mpDadosSalva(MP.toks.get('tG'),{lado:'ini'})");W(300);bate(9,30,15);ok('inimigo nao e protegido',not pede(P) and hp()==51,hp())
     ok('monstro com Escudo Arcano',E(G,"(()=>{const t=MP.toks.get('tO');t.dados.mon.re=["+RE+"];return reacMon(t,9,{t:14,n:8,ca:12}).map(x=>x.n).join()})()")=='Escudo Arcano')

@@ -48,7 +48,7 @@ with sync_playwright() as p:
     # todos os sons prontos: têm som, não estouram e acabam no silêncio
     r=E(G,"""(async()=>{const o=[];for(const k in SFXB){const b=await sfxDesenha(k),y=b.getChannelData(0);let p=0,s=0,bad=0;for(const v of y){if(!isFinite(v))bad++;p=Math.max(p,Math.abs(v));s+=v*v}let f=0;for(let i=y.length-320;i<y.length;i++)f=Math.max(f,Math.abs(y[i]));let em=Math.abs(y[0]-y[y.length-1]);o.push({k,g:SFXB[k][1],p,rms:Math.sqrt(s/y.length),bad,f,em,d:b.duration})}return o})()""")
     ok('sons prontos',len(r)>=38,len(r));ok('todos soam',all(x['p']>.4 and x['rms']>.008 and not x['bad'] for x in r),[(x['k'],x['p'],x['rms'],x['bad']) for x in r if not(x['p']>.4 and x['rms']>.008)]);ok('nenhum estoura',all(x['p']<=.86 for x in r));ok('terminam sem corte seco',all(x['f']<.06 for x in r if x['g']!='Contínuos'),[(x['k'],round(x['f'],3)) for x in r if x['g']!='Contínuos' and x['f']>=.06]);ok('continuos emendam',all(x['em']<.25 and x['d']==8 for x in r if x['g']=='Contínuos'),[(x['k'],x['em'],x['d']) for x in r if x['g']=='Contínuos'])
-    for q in(G,P,B):E(q,"window.__soa=[];const _o=sfxSoa;sfxSoa=(k,v)=>{window.__soa.push([k,v]);return _o(k,v)};0")
+    for q in(G,P,B):E(q,"window.__soa=[];0")
     E(G,"0");soa=lambda g:E(g,"window.__soa");zera=lambda:[E(q,"window.__soa=[];0") for q in(G,P,B)]
     for q in(G,P,B):q.mouse.click(5,5)
     # painel
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     G.fill('#sfx-q','dinheiro');W(150);ok('busca por sinonimo',G.locator('#sfxP .sfxi').all_inner_texts()[0].startswith('Moedas'),G.locator('#sfxP .sfxi').all_inner_texts());G.fill('#sfx-q','');W(100)
     # contínuos
     G.locator('#sfxP .sfxg button',has_text='Contínuos').click();W(100);G.locator('#sfxP .sfxi button',has_text='Chuva').click();W(900);ok('chuva na mesa toda',E(P,"[...SFX.loops.keys()].join()")=='chuva' and E(B,"SFX.loops.size")==1 and G.locator('#sfxP .sfxi.on').count()==1,(E(P,"[...SFX.loops.keys()]"),E(G,"sfxMesa()")))
-    P.reload();W(2500);P.mouse.click(5,5);E(P,"0");W(900);ok('quem volta continua ouvindo',E(P,"[...SFX.loops.keys()].join()")=='chuva',E(P,"[[...SFX.loops.keys()],view,!!SES]"));E(P,"window.__soa=[];const _o=sfxSoa;sfxSoa=(k,v)=>{window.__soa.push([k,v]);return _o(k,v)};0")
+    P.reload();W(2500);P.mouse.click(5,5);E(P,"0");W(900);ok('quem volta continua ouvindo',E(P,"[...SFX.loops.keys()].join()")=='chuva',E(P,"[[...SFX.loops.keys()],view,!!SES]"));E(P,"window.__soa=[];0")
     G.locator('#sfxP .sfxi button',has_text='Chuva').click();W(900);ok('desliga para todos',E(P,"SFX.loops.size")==0 and E(B,"SFX.loops.size")==0)
     G.locator('#sfxP .sfxi button',has_text='Mar').click();W(500);E(G,"act.somadd&&0");ok('nao mexe na musica',E(G,"JSON.stringify(ambO('som').dados)").find('"play":false')>0);G.click('#sfxP [data-a=sfxpara]');W(700);ok('parar tambem desliga os continuos',E(B,"SFX.loops.size")==0)
     # biblioteca própria

@@ -230,6 +230,7 @@ fs.writeFileSync(
   `/* GERADO por ferramentas/separa-mesa.js: troca as funções provisórias da ponte (src/app/20-mesa/000-ponte.js) pelas de verdade.
    As outras funções do módulo também ficam no window, com o mesmo nome: os testes e o console chamam qualquer uma (etapa de transição). */
 Object.assign(window, { ${[...doModulo].filter(n => instr[declaradoEm.get(n)].funcao || ehConst(n)).sort().join(', ')} });
+${[...doModulo].filter(n => { const st = instr[declaradoEm.get(n)].st; return st.type === 'VariableDeclaration' && st.kind !== 'const' && !instr[declaradoEm.get(n)].funcao; }).sort().map(n => `Object.defineProperty(window, '${n}', { get: () => ${n}, configurable: true });`).join('\n')}
 window.mesaCarregada = true;
 export const pronta = true;
 `
