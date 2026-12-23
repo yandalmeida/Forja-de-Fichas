@@ -410,6 +410,7 @@ Object.assign(act, {
       });
     });
     toast2('Descanso curto: espaços de pacto e recursos de descanso curto recuperados. Gaste dados de vida para curar.');
+    liderInspirador(); // 40-ficha/065
   },
   longo() {
     upd(f => {
@@ -448,6 +449,7 @@ Object.assign(act, {
       });
     }
     exaustaoAposDescansoLongo();
+    liderInspirador();
     toast2('Descanso longo: PV, dados de vida, magias e recursos restaurados.');
   },
   lvl() {
