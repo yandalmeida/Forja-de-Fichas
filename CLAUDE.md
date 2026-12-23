@@ -40,6 +40,10 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
     acrescenta as suas em `900-acoes.js` com `Object.assign(act,{...})` (ação nova vai para a pasta onde fica o botão).
     O despachante de cliques está em `60-acoes/030-novidades.js`.
   - `APP_VER` não fica em `src/`: o montador gera a partir do arquivo mais novo de `novidades/`.
+  - **Base + módulo (desde a leva 8b):** mesa, ficha, núcleo, Oficina, telas e ações estão partidas: o que o resto do site usa fica em
+    `src/app/<pasta>/`; o resto em `src/mod/mesa|ficha|nucleo|oficina|telas|acoes/`, baixado sob demanda. As pontes (`000-ponte.js`;
+    no núcleo, `007-ponte.js`; e `999-ponte.js` no fim de cada módulo) ligam os dois lados pelo mesmo nome. Antes de mexer, leia
+    "Pastas separadas em base + módulo" no `src/README.md`.
   - `src/mod/<nome>/`: **módulos** de verdade (`import`/`export`), baixados só quando o código chama `modulo('<nome>')`.
     O primeiro é `importar` (leitor de PDF). Regras em `src/README.md`, seção "Módulos".
   - Achar onde algo está: `grep -rn "nomeDaFuncao" src/` (ou `grep -rln`).
