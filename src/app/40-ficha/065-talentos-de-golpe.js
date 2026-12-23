@@ -16,21 +16,25 @@ const TALENTOS_DE_GOLPE = [
   { id: 'perfurador', tal: ['perfurador'], tipo: 'perfurante', n: 'Perfurador', mot: 'no crítico, um dado de dano a mais' },
   { id: 'retalhador', tal: ['retalhador'], tipo: 'cortante', n: 'Retalhador', mot: '−3 m de deslocamento do alvo (no crítico, desvantagem nos ataques dele)' },
   // Mestre de Escudo: com escudo, corpo a corpo; o alvo faz FOR ou cai / é empurrado 1,5 m (uma das duas por turno)
-  { id: 'escudo', tal: ['escudo'], escudo: true, n: 'Mestre de Escudo: derrubar', mot: 'FOR ou cai' },
-  { id: 'escudoemp', tal: ['escudo'], escudo: true, n: 'Mestre de Escudo: empurrar', mot: 'FOR ou é empurrado 1,5 m' }
+  { id: 'escudo', tal: ['escudo'], escudo: true, grupo: 'escudo', n: 'Mestre de Escudo: derrubar', mot: 'FOR ou cai' },
+  { id: 'escudoemp', tal: ['escudo'], escudo: true, grupo: 'escudo', n: 'Mestre de Escudo: empurrar', mot: 'FOR ou é empurrado 1,5 m' },
+  // Investida: depois de andar 3 m em linha reta (a pessoa confirma), +1d8 ou empurrar 3 m
+  { id: 'investida', tal: ['investida'], corpo: true, grupo: 'investida', n: 'Investida: +1d8', mot: 'se andou 3 m em linha reta até o alvo' },
+  { id: 'investidaemp', tal: ['investida'], corpo: true, grupo: 'investida', n: 'Investida: empurrar 3 m', mot: 'se andou 3 m em linha reta até o alvo' }
 ];
 function talentosDeGolpe(f, w, src) {
   if (f.sis === '2014') return [];
   const tipo = tipoDaArma(w);
-  const comEscudo = !!f.escudo && w.flag !== 'r';
-  const usouEscudo = sitUsou(src, 'escudo') || sitUsou(src, 'escudoemp');
-  const vale = x => (!x.tipo || x.tipo === tipo) && (!x.escudo || (comEscudo && !usouEscudo));
-  return TALENTOS_DE_GOLPE.filter(x => temTal(f, x.tal) && vale(x) && sitModo(f, x.id) !== 'n' && !sitUsou(src, x.id)).map(x => ({
+  const corpo = w.flag !== 'r';
+  // opções do mesmo grupo (as duas do Mestre de Escudo, as duas da Investida) valem uma vez por turno, juntas
+  const usou = x => sitUsou(src, x.id) || (!!x.grupo && TALENTOS_DE_GOLPE.some(y => y.grupo === x.grupo && sitUsou(src, y.id)));
+  const vale = x => (!x.tipo || x.tipo === tipo) && (!x.escudo || (f.escudo && corpo)) && (!x.corpo || corpo);
+  return TALENTOS_DE_GOLPE.filter(x => temTal(f, x.tal) && vale(x) && sitModo(f, x.id) !== 'n' && !usou(x)).map(x => ({
     id: x.id,
     n: x.n,
     tp: '',
     mot: x.mot,
-    livre: !x.escudo,
+    livre: !x.grupo,
     modo: sitModo(f, x.id)
   }));
 }
@@ -41,6 +45,8 @@ function talentoDeGolpeAplica(p, o, src) {
   if (src) sitMarca(src, o.id);
   const ate = src ? { src: src.id, n: 1, q: 'ini', anc: 'src' } : null;
   if (o.id === 'selvagem') p.selvagem = 1;
+  if (o.id === 'investida') return '1d8';
+  if (o.id === 'investidaemp' && src) p.alvos.forEach(id => empurra(MP.toks.get(id), src.id, 3));
   if (o.id === 'perfurador' && p.crit && dadoDaArma(p.expr)) return '1d' + dadoDaArma(p.expr);
   if (o.id === 'esmagador' && src) {
     p.alvos.forEach(id => empurra(MP.toks.get(id), src.id, 1.5));
@@ -90,4 +96,24 @@ function minimoDaArma(f, w) {
   const grande = ARMAS_DUAS_MAOS.includes(base) || ARMAS_VERSATEIS.includes(base) || props.some(x => /duas maos|versatil/.test(x));
   return grande ? 3 : 0;
 }
-/* exported talentosDeGolpe, talentoDeGolpeAplica, melhorDeDuas, minimoDaArma */
+/* Líder Inspirador (2024): ao terminar um descanso, até 6 aliados a até 9 m (você incluído) ganham PV temporários
+   iguais ao nível + o maior entre SAB e CAR (o atributo que o talento aumenta) */
+function liderInspirador() {
+  const f = F();
+  if (!f || f.sis === '2014' || !temTal(f, ['lider'])) return;
+  const c = calc(f);
+  const valor = c.lvl + Math.max(c.m.sab, c.m.car);
+  const eu = SES ? tokDaFicha() : null;
+  if (!eu) {
+    tempGanha(f, valor, 'Líder Inspirador');
+    save(f);
+    return;
+  }
+  const aliados = [...MP.toks.values()]
+    .filter(t => t.id === eu.id || (!opostos(t, eu) && ladoDe(t) !== 'neu' && tokMetros(eu, t) <= 9.01 && tokDePe(t)))
+    .sort((a, b) => (a.id === eu.id ? -1 : b.id === eu.id ? 1 : tokMetros(eu, a) - tokMetros(eu, b)))
+    .slice(0, 6);
+  aliados.forEach(t => danoDe(eu.id, t.id, valor, 'temp', 'Líder Inspirador', true));
+  sesAvisoTxt('📣 Líder Inspirador: ' + valor + ' PV temporários para ' + aliados.length + ' aliado(s).');
+}
+/* exported liderInspirador, talentosDeGolpe, talentoDeGolpeAplica, melhorDeDuas, minimoDaArma */

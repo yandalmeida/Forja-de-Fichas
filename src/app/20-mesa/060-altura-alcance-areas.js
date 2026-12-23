@@ -370,6 +370,9 @@ function vanAtk(a, b, pt, alc) {
       // 2014: acerto contra quem está surpreso é crítico
       if (criticoDoAssassino(i.f, b)) o.crit = true;
     }
+    // Agarrador (2024): vantagem contra quem você está agarrando
+    if (b && i.f && i.f.sis !== '2014' && temTal(i.f, ['agarrador']) && efsDe(b).some(e => (e.cond || []).includes('agarrado') && e.src === a.id))
+      o.v.push('Agarrador');
   }
   if (a) {
     const A_ = condDe(a),

@@ -1417,7 +1417,8 @@ function doCast(i, modo, lv) {
   }
   if (kind === 'CURA' && dm) {
     try {
-      const r = rollExpr(dm),
+      // Curandeiro (2024): 1 nos dados de cura vira 2 (rola de novo, aqui como piso)
+      const r = rollExpr(dm, false, f.sis !== '2014' && temTal(f, ['curandeiro']) ? 2 : 0),
         vd = skDe(f, 'clerigo') === 'vida' && nvCl(f, 'clerigo') >= (f.sis === '2014' ? 1 : 3) && +lv >= 1 ? 2 + +lv : 0,
         cv = vd && nvCl(f, 'clerigo') >= 6,
         tot = r.total + vd,
