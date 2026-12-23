@@ -51,6 +51,10 @@ with sync_playwright() as p:
     ok('página principal abre pelo módulo', g.locator('#v-hub .hubTopo h1').count() == 1, g.inner_text('#v-hub')[:200])
     ok('fundo próprio do hub (sem brasas)', g.locator('#hubFundo').is_visible() and not g.evaluate("document.querySelector('#brasas').classList.contains('on')"))
     ok('três mundos', g.locator('#v-hub .hubMundo').count() == 3)
+    ok('apoio: QR code do Pix aparece', g.locator('#v-hub .hubQr').count() == 1)
+    copiado = g.evaluate("""async()=>{let x=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{x=t;return Promise.resolve()}}});
+      act.hubpix(document.querySelector('[data-a=hubpix]'));await new Promise(r=>setTimeout(r,50));return x}""")
+    ok('apoio: copia o Pix copia e cola (BR Code com a chave)', bool(copiado) and copiado.startswith('000201') and 'br.gov.bcb.pix' in copiado and copiado[-8:-4] == '6304', copiado)
     ok('sem conta, convida a entrar', 'Entre na sua conta' in g.inner_text('#v-hub') or 'banco conectado' in g.inner_text('#v-hub'))
     ok('o logo leva à página principal', g.get_attribute('claude-header .logo', 'href') == '#hub')
 

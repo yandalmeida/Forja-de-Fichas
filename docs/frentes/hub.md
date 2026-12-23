@@ -15,6 +15,6 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   o `main` entra no `claude/hub` por **merge**, não por rebase.
 
 ## Falta
-- Pix (aguarda chave, nome e cidade do dono).
+- ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
 - Etapa 3: perfil, código de amizade, amigos, medalhas (fundador: contas até 23/12/2026; "O Dev"), bloquear/denunciar.
 - Etapa 4: mensagem direta. Etapa 5: mesas públicas.

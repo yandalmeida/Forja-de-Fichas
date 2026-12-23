@@ -90,16 +90,6 @@ function hubComunidadeHTML() {
   );
 }
 
-/* doação: só aparece quando houver chave Pix configurada (window.FORJA_PIX = {chave, nome, cidade}) */
-function hubApoioHTML() {
-  if (!window.FORJA_PIX || !window.FORJA_PIX.chave) return '';
-  return (
-    '<section class="hubVidro hubSecao"><h2>Apoiar a Forja</h2><p>A Forja é feita por uma pessoa só, nas horas vagas. ' +
-    'Um Pix de qualquer valor ajuda a manter o site no ar e crescendo.</p>' +
-    '<button class="btn hubPri" data-a="hubpix">Apoiar com Pix</button></section>'
-  );
-}
-
 function hubNovidadeHTML() {
   const nova = (NOV || []).find(x => x && x.v <= APP_VER);
   if (!nova) return '';
