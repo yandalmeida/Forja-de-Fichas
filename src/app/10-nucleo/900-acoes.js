@@ -48,11 +48,12 @@ Object.assign(act, {
       try {
         const mis = p.misto && p.misto.length,
           PT = p.partes && p.partes.length ? p.partes : partesDe(p.expr, p.tipo),
-          rola = c => {
+          rola1 = c => {
             const q = rolaPartes(PT, c, p.fl);
             if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = p.tipo || '';
             return q;
           },
+          rola = p.selvagem ? melhorDeDuas(rola1) : rola1, // Atacante Selvagem (40-ficha/065)
           r = rola(p.crit && !mis),
           rc = mis ? rola(true) : null,
           vs = {},

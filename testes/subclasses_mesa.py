@@ -212,6 +212,14 @@ with sync_playwright() as p:
       const sb=SBuser;SBuser=SBuser||{id:'eu'};efTira=(id,ids)=>T.push(ids);sesAvisoTxt=()=>{};const f=fichas.feras;dissiparMagia(f,calc(f),{nome:'Dissipar Magia',nv:3},3);
       SES=s;MP.alvos=al;efTira=et;sesAvisoTxt=av;SBuser=sb;MP.toks.delete('dm1');return JSON.stringify(T)})()"""))
     ok('Dissipar Magia (3º): Bênção sai; Voo (3º) sai; Fúria (não é magia) fica', r == [['a', 'b']], r)
+    # talentos de 2024 no golpe
+    r = json.loads(E("""(()=>{const f={...fichas.feras,tl:[{k:'atacante'},{k:'retalhador'},{k:'esmagador'}],armas:[{nome:'Espada longa'}]};
+      const ids=sitOpcoes(f,f.armas[0],{id:'srcg',dados:{}},['x'],()=>0).map(o=>o.id);
+      const m=melhorDeDuas((()=>{let n=0;return ()=>({total:[3,9][n++],det:''})})())(false);
+      return JSON.stringify([ids.includes('selvagem'),ids.includes('retalhador'),ids.includes('esmagador'),tipoDaArma({nome:'Maça'}),m.total,
+        talentoDeGolpeAplica({crit:true,expr:'1d8+3',alvos:[]},{id:'perfurador'},null),talentoDeGolpeAplica({crit:false,expr:'1d8+3',alvos:[]},{id:'perfurador'},null)])})()"""))
+    ok('talentos de 2024: Atacante Selvagem e Retalhador com espada; Esmagador não (não é concussão)', r[:3] == [True, True, False] and r[3] == 'concussão', r)
+    ok('Atacante Selvagem fica com o maior; Perfurador soma um dado no crítico', r[4] == 9 and r[5] == '1d8' and r[6] == '', r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

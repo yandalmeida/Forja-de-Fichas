@@ -569,6 +569,8 @@ function sitOpcoes(f, w, src, alvos, van) {
   }
   // Destruições em magia (Colérica, Cegante...): 40-ficha/165-destruicoes
   O.push(...destruicoesNoAcerto(f, c, W, src, sl));
+  // talentos de 2024 que mexem no golpe (Atacante Selvagem, Esmagador...): 40-ficha/065-talentos-de-golpe
+  O.push(...talentosDeGolpe(f, w, src));
   return O;
 }
 /* manobras do Mestre de Batalha que pedem salvaguarda (escolhidas em f.esc.manobras): CD 8 + bônus de proficiência + FOR ou DES */
@@ -758,7 +760,7 @@ function sitAplica(p, q) {
     nm = [];
   L.forEach(o => {
     const z = q[o.id],
-      e = sitTx(o, z);
+      e = TALENTOS_DE_GOLPE.some(x => x.id === o.id) ? talentoDeGolpeAplica(p, o, src) : sitTx(o, z);
     if (e && !/^0d/.test(e)) {
       ex.push(e);
       p.partes = [...(p.partes || partesDe(p.expr, p.tipo)), [e, o.tp || ((p.partes || [])[0] || [])[1] || p.tipo || '']];
