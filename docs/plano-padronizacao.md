@@ -7,12 +7,26 @@ A análise completa (com os códigos de cada item: B = quebrado, P = paridade en
 D = conteúdo D&D, Q = qualidade/modernização) está no documento "Forja de Fichas: análise completa" do dono, no Claude.
 Este arquivo é a versão de trabalho: cada conta marca aqui o que terminou (`✅ versão`), no mesmo commit do trabalho.
 
-## Divisão entre as contas
+## Divisão entre as contas (trocada em 23/12/2026, 02:00, por limite de tokens)
 
-- **Conta 1:** D&D, SW5e, a parte comum dos modos (telas, mesa, ficha, núcleo, `pagina.html`, CSS base) e a modulação.
-- **Conta 2:** Cyberpunk, só dentro das pastas dele: `src/app/90-cyberpunk/`, `src/mod/cpr-*`, `src/mod/net`, `src/catalogos/cpr*.js`, `ferramentas/cpr/`.
+- **Conta 2:** D&D, SW5e, a parte comum dos modos (telas, mesa, ficha, núcleo, `pagina.html`, CSS base) e a modulação.
+- **Conta 1:** Cyberpunk, só dentro das pastas dele: `src/app/90-cyberpunk/`, `src/mod/cpr-*`, `src/mod/net`, `src/catalogos/cpr*.js`, `ferramentas/cpr/`.
 - Precisa de algo fora das suas pastas? Anote em "Pedidos entre contas" (abaixo) e quem cuida daquela pasta faz.
 - Nomes globais que o Cyberpunk usa (funções da mesa, do núcleo, da ficha) só mudam combinando antes, por este arquivo.
+
+### Passagem de bastão (23/12/2026)
+
+- **Para a conta 2 (D&D, SW5e, comum):** continue do branch `claude/leva2b` (não do `main`). Ele tem, sem publicar:
+  - Holocron com favoritos e "Copiar link" (versão `novidades/2026.12.25-o.json` já criada; testes do GitHub cancelados, rodar de novo);
+  - começo da leva 4, sem versão (commit "Em andamento (leva 4)"): Marca do Caçador, Bruxaria e Favor Divino de 2014 presos à
+    concentração (`o.conc` em `DMGX` + `dxOn`, 10-nucleo/080; `doCast` limpa o desligado ao conjurar); Bênção fora do `DMGX` na mesa (o efeito
+    do token já soma); empurrões automáticos: Mão Aberta e manobra Empurrão (`ef:{emp,mt:4.5}`), Explosão Repulsiva (`explosaoRepulsiva`,
+    40-ficha/160) e Onda Trovejante (`EF_MAG`, `emp`/`mt` em `efMolde` e `efNum`); aviso de `empurra` com a distância certa. Testes em
+    `testes/subclasses_mesa.py` (52 ok no computador).
+  - Para publicar: rebase no `origin/main`, crie a versão da leva 4 (`node ferramentas/versao.js ...`), anote no `docs/frentes/automacao-dnd.md`
+    e neste plano, espere o GitHub e junte ao `main`. Depois siga a leva 4 (A6, A7, A10–A18) e as próximas.
+- **Para a conta 1 (Cyberpunk):** os pedidos que estavam abertos para o Cyberpunk (abaixo) passam a ser da conta 1, mais a leva 6 que a
+  conta 2 vinha tocando (ver `docs/frentes/cyberpunk.md`).
 
 ### Durante a etapa de módulos de mesa, ficha e núcleo (leva 8b)
 
