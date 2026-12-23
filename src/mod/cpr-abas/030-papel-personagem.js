@@ -165,7 +165,7 @@ function cpPapelHTML(f, c) {
   }
   if (x.papel === 'netrunner') corpo = cpNetCaixa(f);
   if (x.papel === 'nomade') corpo = cpNomadeHTML(f);
-  if (!corpo && typeof cpPapelSocialHTML === 'function') corpo = cpPapelSocialHTML(f, c);
+  if (!corpo) corpo = cpPapelSocialHTML(f, c);
   if (cpTemKit(f) && (x.papel === 'netrunner' || x.cyber.some(y => /neuroport/i.test(y.n)))) corpo += cpQhHTML(f);
   if (x.papel === 'policial')
     corpo = `<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Role 1d10: ${rk} ou menos, o reforço vem.</p>${cpBtn('cpReforco', '🎲 Chamar reforço', '', 'btn pri')}</div>`;

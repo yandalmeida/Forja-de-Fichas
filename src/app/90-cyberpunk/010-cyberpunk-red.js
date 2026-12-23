@@ -1,3 +1,4 @@
+/* exported cpBase */
 /* ================= CYBERPUNK RED =================
    Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js).
    f.cp: {at:{int..emp}, papel, hab, per:{chave:nível}, perE:[{k,d,nv}] (idioma, especialista local e afins),

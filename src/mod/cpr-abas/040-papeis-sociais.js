@@ -1,11 +1,11 @@
-/* exported cpPapelSocialHTML */
 /* ================= HABILIDADES DOS PAPÉIS SOCIAIS (Rockerboy, Mídia, Fixer, Executivo) =================
    Antes eram só texto na aba Papel. Aqui viram rolagens e tabelas que acompanham o nível do papel:
    - Rockerboy: Impacto Carismático contra DV 8, 10 ou 12, conforme o tamanho do público.
    - Mídia: teste de credibilidade (1d10 contra a chance do nível, com bônus por provas) e rumor ativo.
    - Fixer: pechincha (FRI + Negociação + nível + 1d10, resistida) e o alcance de compra do nível.
    - Executivo: equipe com Lealdade, pedidos fora do comum (1d6 contra a Lealdade) e benefícios da corporação.
-   Os textos são resumos próprios. A aba Papel (módulo cpr-abas) chama cpPapelSocialHTML(f, c). */
+   Os textos são resumos próprios. Faz parte do módulo cpr-abas: a aba Papel (030) chama cpPapelSocialHTML(f, c).
+   A normalização da equipe (cpNormEquipe) fica no app, em 90-cyberpunk/088, porque o cpNorm roda sem o módulo. */
 
 /* público do Rockerboy: [chave, nome, DV] */
 const CP_ROCK_PUBLICO = [
@@ -76,7 +76,6 @@ const CP_EXEC_LEALDADE = [
   ['Jogar a culpa nela diante da diretoria', -6],
   ['Abandoná-la sob fogo', -8]
 ];
-const CP_EXEC_MAX_EQUIPE = 3;
 
 /* quantos membros a corporação dá no nível */
 function cpExecVagas(nivel) {
@@ -84,6 +83,163 @@ function cpExecVagas(nivel) {
   if (nivel >= 5) return 2;
   if (nivel >= 3) return 1;
   return 0;
+}
+
+/* Equipe do Executivo pelo livro (p. 155-157): cada cargo tem 6 linhas de atributos (rola 1d6), perícias, cyberware e equipamento
+   que a empresa dá. Atributos na ordem do app: int, ref, des, tec, cool, fvo, mov, tco, emp. Perícias resumidas por nível. */
+const CP_EXEC_ATRIBUTOS = ['int', 'ref', 'des', 'tec', 'cool', 'fvo', 'mov', 'tco', 'emp'];
+const CP_EXEC_CARGOS = {
+  guarda: {
+    n: 'Guarda-costas',
+    fachada: 'Acompanhante, personal trainer',
+    funcao: 'Proteger você quando a coisa fica perigosa.',
+    linhas: [
+      [3, 7, 7, 4, 7, 6, 4, 8, 4],
+      [5, 8, 6, 2, 7, 8, 4, 8, 2],
+      [4, 8, 5, 3, 7, 8, 6, 6, 3],
+      [4, 7, 8, 4, 7, 7, 4, 7, 2],
+      [3, 8, 5, 2, 8, 7, 4, 6, 7],
+      [5, 7, 7, 2, 7, 6, 5, 7, 4]
+    ],
+    pericias: [
+      [6, 'Armas Curtas, Briga'],
+      [4, 'Atletismo, Evasão, Interrogatório, Percepção, Resistência à Tortura/Drogas, Estratégia'],
+      [2, 'Concentração, Conversação, Educação, Primeiros Socorros, Percepção Humana, Idioma (Gíria), Especialista Local, Persuasão, Furtividade']
+    ],
+    cyber: 'Anticorpos melhorados, armadura subdérmica (PB 11), Kit de Ciberáudio, Agente interno, rastreador',
+    equip: 'Agente, Blindagem Leve (PB 11), Pistola Muito Pesada, 50 balas básicas de Pistola Muito Pesada'
+  },
+  agente: {
+    n: 'Agente secreto',
+    fachada: 'Assistente pessoal, estilista',
+    funcao: 'Fazer o trabalho sujo para você não sujar as mãos.',
+    linhas: [
+      [4, 8, 5, 4, 6, 8, 5, 7, 3],
+      [3, 8, 6, 2, 8, 6, 6, 6, 5],
+      [6, 7, 5, 5, 7, 6, 3, 7, 4],
+      [5, 6, 5, 3, 6, 8, 7, 6, 4],
+      [3, 8, 4, 4, 8, 7, 4, 8, 4],
+      [5, 8, 3, 7, 7, 8, 3, 6, 3]
+    ],
+    pericias: [
+      [6, 'Armas Curtas, Furtividade'],
+      [4, 'Suborno, Burocracia, Negócios, Evasão, Percepção Humana, Arrombamento, Malandragem, Negociação, Roupa e Estilo'],
+      [2, 'Atletismo, Briga, Concentração, Conversação, Educação, Primeiros Socorros, Idioma (Gíria), Especialista Local, Percepção, Persuasão']
+    ],
+    cyber: 'Par de Ciberópticos (pouca luz/infravermelho/UV), Cor que muda, Ciberbraço com Mão-Gancho e arma embutida (Pistola Muito Pesada), Pele Realskinn',
+    equip: 'Agente, Blindagem Leve (PB 11), Pistola Muito Pesada, 50 balas básicas de Pistola Muito Pesada'
+  },
+  motorista: {
+    n: 'Motorista',
+    fachada: 'Manobrista, chofer',
+    funcao: 'Dirigir, pilotar e cuidar dos veículos da equipe.',
+    linhas: [
+      [5, 8, 6, 4, 6, 5, 6, 5, 5],
+      [5, 7, 7, 5, 5, 7, 4, 7, 3],
+      [6, 8, 8, 4, 7, 4, 5, 6, 2],
+      [8, 7, 4, 5, 4, 7, 5, 6, 4],
+      [7, 8, 3, 5, 7, 6, 4, 6, 4],
+      [6, 8, 6, 6, 8, 5, 3, 5, 3]
+    ],
+    pericias: [
+      [6, 'Dirigir Veículo Terrestre, Armas Curtas'],
+      [
+        4,
+        'Briga, Resistência, Evasão, Tecnologia de Veículo Terrestre, Pilotar Veículo Aéreo, Pilotar Veículo Marítimo, Tecnologia de Veículo Marítimo, Furtividade, Rastrear'
+      ],
+      [2, 'Atletismo, Concentração, Conversação, Educação, Primeiros Socorros, Percepção Humana, Idioma (Gíria), Especialista Local, Percepção, Persuasão']
+    ],
+    cyber: 'Radar/Sonar implantado, Kit de Ciberáudio, Agente interno, rastreador, Detector de radar',
+    equip: 'Blindagem Leve (PB 11), carro compacto com assento melhorado, Pistola Muito Pesada, 50 balas básicas de Pistola Muito Pesada'
+  },
+  netrunner: {
+    n: 'Netrunner',
+    fachada: 'Engenheiro de TI, pesquisador',
+    funcao: 'Entrar na NET e colher informação.',
+    linhas: [
+      [6, 7, 8, 7, 5, 4, 5, 5, 3],
+      [7, 8, 4, 6, 8, 3, 4, 6, 4],
+      [5, 6, 8, 8, 6, 6, 4, 4, 3],
+      [7, 8, 5, 6, 4, 4, 6, 5, 5],
+      [5, 8, 8, 5, 5, 3, 6, 4, 6],
+      [8, 7, 6, 6, 4, 7, 4, 4, 4]
+    ],
+    pericias: [
+      [
+        4,
+        'Tecnologia Básica, Criptografia, Cibertecnologia, Educação, Eletrônica/Tec. de Segurança (×2), Falsificação, Pesquisa em Biblioteca, Armas Curtas, Furtividade'
+      ],
+      [
+        2,
+        'Interface, Atletismo, Briga, Concentração, Conversação, Evasão, Primeiros Socorros, Percepção Humana, Idioma (Gíria), Especialista Local, Percepção, Persuasão'
+      ]
+    ],
+    cyber: 'Neural Link, Soquete de Chip, Editor de Dor, Plugues de Interface, Ciberópticos com Virtualidade',
+    equip: 'Agente, Blindagem Leve (PB 11), cyberdeck de 7 espaços (Espada ×2, Assassino, Verme ×2, Armadura), Pistola Muito Pesada, 50 balas básicas'
+  },
+  tech: {
+    n: 'Tech',
+    fachada: 'Engenheiro de TI, estagiário',
+    funcao: 'Consertar o equipamento e as armas da equipe.',
+    linhas: [
+      [8, 8, 5, 7, 3, 4, 4, 5, 6],
+      [8, 7, 6, 8, 3, 5, 5, 4, 4],
+      [8, 6, 5, 8, 4, 3, 3, 7, 6],
+      [8, 8, 5, 7, 4, 4, 4, 5, 5],
+      [7, 7, 3, 7, 5, 3, 6, 6, 3],
+      [7, 8, 5, 8, 6, 3, 3, 5, 5]
+    ],
+    pericias: [
+      [6, 'Tecnologia Básica, Cibertecnologia, Eletrônica/Tec. de Segurança (×2)'],
+      [4, 'Educação, Armas Curtas, Tecnologia de Armas (×2)'],
+      [
+        2,
+        'Atletismo, Briga, Concentração, Conversação, Evasão, Primeiros Socorros, Percepção Humana, Idioma (Gíria), Especialista Local, Percepção, Persuasão, Furtividade'
+      ]
+    ],
+    cyber: 'Ferramentas embutidas, Kit de Ciberáudio, Agente interno, Detector de escuta, Gravador de áudio',
+    equip: 'Blindagem Leve (PB 11), Pistola Muito Pesada, 50 balas básicas de Pistola Muito Pesada'
+  }
+};
+
+/* atributos de um membro gerado (ou null se não foi gerado pelo livro) */
+function cpExecAtributosDe(membro) {
+  const cargo = CP_EXEC_CARGOS[membro.k];
+  const linha = cargo && cargo.linhas[membro.l - 1];
+  if (!linha) return null;
+  const atributos = {};
+  CP_EXEC_ATRIBUTOS.forEach((chave, i) => (atributos[chave] = linha[i]));
+  return atributos;
+}
+/* PV como os dos personagens: 10 + 5 × (TCO + FVO) / 2 arredondado para cima */
+function cpExecPvDe(atributos) {
+  return 10 + 5 * Math.ceil((atributos.tco + atributos.fvo) / 2);
+}
+
+function cpExecFichaDoLivroHTML(membro) {
+  const cargo = CP_EXEC_CARGOS[membro.k];
+  const atributos = cpExecAtributosDe(membro);
+  if (!atributos) return '';
+  const rotulos = CP_EXEC_ATRIBUTOS.map(chave => {
+    const def = (CPR.AT || []).find(a => a[0] === chave);
+    return `<span class="chip">${def ? def[1] : chave} <b>${atributos[chave]}</b></span>`;
+  }).join('');
+  const pv = cpExecPvDe(atributos);
+  const pericias = cargo.pericias.map(([nivel, lista]) => `<li><span>${esc(lista)}</span><b>+${nivel}</b></li>`).join('');
+  return `<details class="cpexecliv"><summary>${esc(cargo.n)} do livro · linha ${membro.l} · PV ${pv} (gravemente ferido em ${Math.ceil(pv / 2)})</summary>
+  <p class="mute" style="margin:4px 0;font-size:13px">${esc(cargo.funcao)}</p>
+  <div class="row" style="gap:4px;flex-wrap:wrap">${rotulos}</div>
+  <ul class="cprevl">${pericias}</ul>
+  <p style="margin:4px 0;font-size:13px"><b>Cyberware:</b> ${esc(cargo.cyber)}</p>
+  <p style="margin:4px 0;font-size:13px"><b>Equipamento:</b> ${esc(cargo.equip)}</p></details>`;
+}
+
+function cpExecGerarHTML() {
+  const opcoes = Object.entries(CP_EXEC_CARGOS)
+    .map(([chave, cargo]) => `<option value="${chave}">${esc(cargo.n)}</option>`)
+    .join('');
+  return `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><label class="mute" for="cpExecCargo" style="font-size:13px">Gerar pelo livro:</label>
+  <select id="cpExecCargo" aria-label="Cargo do novo membro">${opcoes}</select>${cpBtn('cpExecGera', '🎲 Gerar membro', '', 'btn sm pri')}</div>`;
 }
 
 /* a lista de faixas até o nível atual, marcando a mais nova */
@@ -145,15 +301,16 @@ function cpExecHTML(f) {
       const traiu = membro.leal <= 0;
       return `<div class="cplis cpexec"><div class="cplisl">${cpIn('equipe.' + i + '.n', membro.n, { ph: 'Nome', lab: 'Nome' })}${cpIn('equipe.' + i + '.cargo', membro.cargo, { ph: 'Trabalho de fachada (assistente, manobrista…)', lab: 'Trabalho de fachada' })}${cpIn('equipe.' + i + '.oculto', membro.oculto, { ph: 'Trabalho de verdade (guarda-costas, netrunner…)', lab: 'Trabalho de verdade' })}</div>
       <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="chip${traiu ? ' cpruim' : ''}">Lealdade <b>${membro.leal}</b></span>${cpBtn('cpExecLeal', '−', 'data-i="' + i + '" data-v="-1" aria-label="Tirar Lealdade"', 'btn sm ghost')}${cpBtn('cpExecLeal', '+', 'data-i="' + i + '" data-v="1" aria-label="Dar Lealdade"', 'btn sm ghost')}${cpBtn('cpExecPedido', '🎲 Pedido fora do comum', 'data-i="' + i + '"', 'btn sm')}${cpBtn('cpExecTira', '✕', 'data-i="' + i + '" aria-label="Tirar da equipe"', 'btn sm ghost')}</div>
-      ${traiu ? '<p class="cpruim" style="margin:0;font-size:13px">Com Lealdade 0 ou menos, essa pessoa trabalha contra você.</p>' : ''}</div>`;
+      ${traiu ? '<p class="cpruim" style="margin:0;font-size:13px">Com Lealdade 0 ou menos, essa pessoa trabalha contra você.</p>' : ''}${cpExecFichaDoLivroHTML(membro)}</div>`;
     })
     .join('');
   const podeContratar = equipe.length < CP_EXEC_MAX_EQUIPE;
   const tabelaLeal = CP_EXEC_LEALDADE.map(([texto, valor]) => `<tr><td>${esc(texto)}</td><td>${valor > 0 ? '+' + valor : valor}</td></tr>`).join('');
   return `<div class="card cpbox" id="cpexec"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><h3>Equipe</h3><span class="chip">${equipe.length} de ${vagas} da corporação</span></div>
-  <p class="mute" style="margin:0;font-size:13px">Escolha o trabalho de verdade (guarda-costas, agente secreto, motorista, netrunner ou tech) e, se quiser, um de fachada. O mestre controla a equipe; ninguém ganha Pontos de Melhoria nem usa armadura além da Blindagem Leve. A Lealdade inicial é 1d6+1. Quem substitui um membro perdido começa com 1 e custa 200 eb ao RH. Entre sessões a Lealdade vai até 10; abaixo de 0 no fim da sessão, a pessoa vai embora.</p>
+  <p class="mute" style="margin:0;font-size:13px">Gere pelo livro (escolha o cargo; os atributos saem de 1d6 na tabela dele) ou crie em branco. O mestre controla a equipe; ninguém ganha Pontos de Melhoria nem usa armadura além da Blindagem Leve. A Lealdade inicial é 1d6+1. Quem substitui um membro perdido começa com 1 e custa 200 eb ao RH. Entre sessões a Lealdade vai até 10; abaixo de 0 no fim da sessão, a pessoa vai embora.</p>
   ${membros || '<p class="mute" style="margin:0">Ninguém na equipe ainda.</p>'}
-  ${podeContratar ? `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpExecAdd', '+ Novo membro (1d6+1)', '', 'btn sm')}${cpBtn('cpExecAdd', '+ Substituto (Lealdade 1)', 'data-v="1"', 'btn sm ghost')}</div>` : ''}</div>
+  ${podeContratar && !RO ? cpExecGerarHTML() : ''}
+  ${podeContratar ? `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpExecAdd', '+ Membro em branco (1d6+1)', '', 'btn sm ghost')}${cpBtn('cpExecAdd', '+ Substituto (Lealdade 1)', 'data-v="1"', 'btn sm ghost')}</div>` : ''}</div>
   <div class="card cpbox"><h3>O que muda a Lealdade</h3><table class="cptab"><tr><th>Atitude</th><th>Lealdade</th></tr>${tabelaLeal}</table></div>
   <div class="card cpbox"><h3>Benefícios da corporação</h3>${cpFaixasAteHTML(CP_EXEC_BENEFICIOS, nivel, faixa => esc(faixa[1]))}</div>`;
 }
@@ -166,28 +323,6 @@ function cpPapelSocialHTML(f, c) {
   if (papel === 'fixer') return cpFixerHTML(f, c);
   if (papel === 'executivo') return cpExecHTML(f);
   return '';
-}
-
-/* equipe do Executivo, normalizada junto com a ficha (cpNorm) */
-function cpNormEquipe(cp) {
-  if (!Array.isArray(cp.equipe)) cp.equipe = cpEquipeDaListaAntiga(cp);
-  const lista = cp.equipe;
-  cp.equipe = lista.slice(0, CP_EXEC_MAX_EQUIPE).map(membro => ({
-    n: String((membro && membro.n) || '').slice(0, 80),
-    cargo: String((membro && membro.cargo) || '').slice(0, 80),
-    oculto: String((membro && membro.oculto) || '').slice(0, 80),
-    leal: Math.max(-20, Math.min(30, Math.round(+(membro && membro.leal)) || 0))
-  }));
-}
-
-/* fichas antigas anotavam a equipe na lista do papel (tipo = cargo): leva esses nomes para o cartão Equipe uma vez */
-const CP_EXEC_CARGOS_ANTIGOS = ['Guarda-costas', 'Agente secreto', 'Motorista', 'Netrunner', 'Tech', 'Medtech'];
-function cpEquipeDaListaAntiga(cp) {
-  if (cp.papel !== 'executivo' || !Array.isArray(cp.lista)) return [];
-  const daEquipe = cp.lista.filter(item => item && CP_EXEC_CARGOS_ANTIGOS.includes(item.t));
-  if (!daEquipe.length) return [];
-  cp.lista = cp.lista.filter(item => !daEquipe.includes(item));
-  return daEquipe.slice(0, CP_EXEC_MAX_EQUIPE).map(item => ({ n: item.n, cargo: item.nt, oculto: item.t, leal: 4 }));
 }
 
 /* mostra uma rolagem d10 contra um DV, com a conta por extenso */
@@ -251,16 +386,32 @@ Object.assign(act, {
     save(f);
     renderFicha();
   },
+  cpExecGera() {
+    const f = cpFichaQueMudaPapel();
+    if (!f || f.cp.equipe.length >= CP_EXEC_MAX_EQUIPE) return;
+    const seletor = document.getElementById('cpExecCargo');
+    const chave = seletor && CP_EXEC_CARGOS[seletor.value] ? seletor.value : 'guarda';
+    const cargo = CP_EXEC_CARGOS[chave];
+    const linha = 1 + Math.floor(Math.random() * 6);
+    const lealdade = 2 + Math.floor(Math.random() * 6);
+    f.cp.equipe.push({ n: '', cargo: cargo.fachada.split(',')[0], oculto: cargo.n, leal: lealdade, k: chave, l: linha });
+    save(f);
+    renderFicha();
+  },
   cpExecTira(b) {
     const f = cpFichaQueMudaPapel();
     if (!f) return;
     const i = +b.dataset.i;
     const nome = (f.cp.equipe[i] && f.cp.equipe[i].n) || 'este membro';
-    cpConfirma('Tirar ' + nome + ' da equipe?', () => {
-      f.cp.equipe.splice(i, 1);
-      save(f);
-      renderFicha();
-    }, 'Tirar');
+    cpConfirma(
+      'Tirar ' + nome + ' da equipe?',
+      () => {
+        f.cp.equipe.splice(i, 1);
+        save(f);
+        renderFicha();
+      },
+      'Tirar'
+    );
   },
   cpExecLeal(b) {
     const f = cpFichaQueMudaPapel();
