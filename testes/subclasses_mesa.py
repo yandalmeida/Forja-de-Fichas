@@ -135,6 +135,18 @@ with sync_playwright() as p:
     ok('Passo Distante: botão de teletransportar enquanto concentra', E("botaoDaMagiaAtivaHTML({conc:'Passo Distante'}).includes('passodistante')&&botaoDaMagiaAtivaHTML({conc:'Bênção'})===''"))
     ok('Aljava Veloz: ação bônus com 2 ataques de arco', E("atkInfo({...fichas.arvore,conc:'Aljava Veloz',armas:[{nome:'Arco Longo'}]}).bo.some(x=>x.n==='Aljava Veloz'&&x.q===2)"))
     ok('sem arco, nada de Aljava Veloz', E("!atkInfo({...fichas.arvore,id:'arvore2',conc:'Aljava Veloz',armas:[{nome:'Machado Grande'}]}).bo.some(x=>x.n==='Aljava Veloz')"))
+    # Companheiro: comandar e Fúria Bestial
+    ok('botão Comandar ao lado do Companheiro', E("botoesDeSubclasseHTML(fichas.feras,{id:'marca'},2).includes('compcomanda')"))
+    ok('Fúria Bestial (11º): a fera faz dois ataques por ação', E("monMulti(companheiroMon({...fichas.feras,classes:[{c:'patrulheiro',n:11,sk:'feras'}]},calc(fichas.feras),'terra')).n") == 2 and E("monMulti(companheiroMon(fichas.feras,calc(fichas.feras),'terra')).n") == 1)
+    # Animar Objetos (2024)
+    m = json.loads(E("JSON.stringify(objetoAnimadoMon('grande',{atk:7,md:4},6))"))
+    ok('Objeto Animado Grande no 6º círculo: 20 PV, +7, 2d6+1d6+7', m['pv'] == 20 and m['ac'][0]['atk'] == 7 and m['ac'][0]['dano'] == '2d6+1d6+7', m['ac'])
+    ok('Objeto Animado Médio: 1d4+3 sem o modificador', E("objetoAnimadoMon('medio',{atk:7,md:4},5).ac[0].dano") == '1d4+3')
+    ok('escolha dos objetos com o limite do modificador', 'max="' in E("animarObjetosHTML(fichas.mago,5,'Animar Objetos')") and 'objanima' in E("animarObjetosHTML(fichas.mago,5,'Animar Objetos')"))
+    ok('botão Comandar objetos enquanto concentra', 'objcomanda' in E("botaoDaMagiaAtivaHTML({conc:'Animar Objetos'})"))
+    # Círculo de Poder
+    ok('Círculo de Poder é uma aura que acompanha quem conjurou', E("JSON.stringify(ZON['círculo de poder'])") == '{"w":"","em":1,"cp":1}')
+    ok('dentro do Círculo: passou na salvaguarda de meio dano, não sofre nada', E("svDanoDe({dano:{metade:true}},{ok:true,cp:1},10)") == 0 and E("svDanoDe({dano:{metade:true}},{ok:false,cp:1},10)") == 10 and E("svDanoDe({dano:{metade:true}},{ok:true},10)") == 5)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

@@ -3350,7 +3350,16 @@ Object.assign(act, {
     await moSalva({
       id: 'svr-' + sv.id + '-' + t.id,
       tipo: 'svr',
-      dados: { sv: sv.id, tok: t.id, t: tot, n, ok, ...(svEvasao(t, sv) ? { ev: 1 } : {}), ...(V.falha ? { vt: 'falha automática: ' + V.falha } : {}) }
+      dados: {
+        sv: sv.id,
+        tok: t.id,
+        t: tot,
+        n,
+        ok,
+        ...(svEvasao(t, sv) ? { ev: 1 } : {}),
+        ...(svCirculo(t, sv) ? { cp: 1 } : {}),
+        ...(V.falha ? { vt: 'falha automática: ' + V.falha } : {})
+      }
     });
     show({
       label: (por ? mpInfo(t).nome + ' · ' : '') + 'Salvaguarda de ' + AN[at] + ' · CD ' + sv.dados.cd,
@@ -3651,5 +3660,26 @@ Object.assign(act, {
       src: t.id
     });
     if (v === 'emp') sesAvisoTxt('✋ Empurrar: se ' + nomeVisto(al[0]) + ' falhar, arraste o token até 4,5 m para longe de você.');
+  },
+  /* Companheiro Primitivo e Animar Objetos (150-invocacoes) */
+  compcomanda() {
+    companheiroComanda();
+  },
+  async objanima(b) {
+    const f = (SES && minhaFicha()) || F();
+    if (!f) return;
+    const quantos = {};
+    document.querySelectorAll('#modalroot [data-obj]').forEach(i => (quantos[i.dataset.obj] = Math.max(0, Math.floor(+i.value || 0))));
+    const erro = await animarObjetosCria(f, +b.dataset.l, b.dataset.n, quantos);
+    if (erro) $('#objAviso').textContent = erro;
+    else closeModal();
+  },
+  objcomanda() {
+    const eu = aoeMeuTok();
+    if (!SES || !eu) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
+    ecoPede('bo', g => {
+      ecoGasta(g, eu);
+      sesAvisoTxt('🪑 Objetos comandados: neste turno cada um pode atacar (Pancada, no card de cada objeto).');
+    });
   }
 });

@@ -151,3 +151,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk: saque próprio (módulo) | 71,6% | 84,6% | 20,1% | 58/61 | 60/60 |
 | 22/12/2026 | Dados 3D na mesa (módulo dados3d) | 71,6% | 84,6% | 20,3% | 58/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: abas Papel, Personagem e Notas em módulo; ajustes de celular | 72,1% | 84,9% | 21,7% | 58/61 | 60/60 |
+| 22/12/2026 | D&D: companheiro, Animar Objetos, Círculo de Poder | 72,1% | 84,9% | 21,6% | 58/61 | 60/60 |

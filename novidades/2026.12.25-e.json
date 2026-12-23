@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Companheiro, Animar Objetos e Círculo de Poder",
+ "novo": [
+  "Patrulheiro Mestre das Feras: botão Comandar gasta a ação bônus e abre o golpe da fera; no 11º nível ela ataca duas vezes (Fúria Bestial)",
+  "Animar Objetos: ao conjurar na mesa você escolhe quantos objetos de cada tamanho animar; eles viram tokens que somem quando a concentração acaba, e o botão Comandar objetos gasta a ação bônus",
+  "Círculo de Poder: aura de 9 m que acompanha você; aliados dentro dela têm vantagem nas salvaguardas contra magia e não sofrem dano quando passam numa salvaguarda de meio dano"
+ ],
+ "corrigido": [
+  "Invocações (Invocar Fera, Fada etc.) agora fazem todos os ataques que a ficha delas permite na mesma ação"
+ ]
+}

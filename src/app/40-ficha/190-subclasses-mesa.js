@@ -102,7 +102,9 @@ function botoesDeSubclasseHTML(f, r, resta) {
     if (nvCl(f, 'barbaro') >= 6) h += `<button class="btn sm" data-a="galhos" title="Reação: puxa quem começou o turno a até 9 m">Galhos da Árvore</button>`;
   }
   if (r.id === 'marca' && f.sis !== '2014' && nvCl(f, 'patrulheiro') >= 3 && skDe(f, 'patrulheiro') === 'feras')
-    h += `<button class="btn sm" data-a="companheiro" title="Põe a sua fera no mapa">Companheiro</button>`;
+    h +=
+      `<button class="btn sm" data-a="companheiro" title="Põe a sua fera no mapa">Companheiro</button>` +
+      `<button class="btn sm" data-a="compcomanda" title="Ação bônus: a fera ataca">Comandar</button>`;
   if (RESERVAS_DE_CURA[r.id]) h += `<button class="btn sm" data-a="dadoscura" data-r="${r.id}"${des}>Curar</button>`;
   return h;
 }
@@ -240,6 +242,8 @@ function forcaVital(f) {
    Passo Distante: a cada turno, ação bônus para se teletransportar de novo até 18 m (o token se move à mão).
    Aljava Veloz: entra como ataque bônus de 2 ataques em atkInfo (20-mesa/050). */
 function botaoDaMagiaAtivaHTML(f) {
+  if (!RO && /^animar objetos$/i.test(f.conc || ''))
+    return `<button class="btn sm" data-a="objcomanda" title="Ação bônus: os objetos atacam neste turno">Comandar objetos</button>`;
   if (RO || !/^passo distante$/i.test(f.conc || '')) return '';
   return `<button class="btn sm" data-a="passodistante" title="Ação bônus: teletransporte de até 18 m">Teletransportar de novo</button>`;
 }

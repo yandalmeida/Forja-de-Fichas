@@ -632,6 +632,7 @@ function svExtra(V, t, sv) {
         if (x) vv(x.n);
       }
     }
+    if (mg && circuloDePoderProtege(t)) vv('Círculo de Poder');
     const cb = svCobre(t, sv);
     if (cb) {
       V.cobS = cb;
@@ -647,7 +648,7 @@ function svEvasao(t, sv) {
   const i = mpInfo(t);
   return i.f ? feitosDe(i.f).some(x => /^Evasão$/i.test(x.n)) : !!(i.mon && (i.mon.tr || []).some(x => /^evas[ãa]o/i.test(x.n || '')));
 }
-const svDanoDe = (d, r, tot) => (r && r.ev ? (r.ok ? 0 : Math.floor(tot / 2)) : r && r.ok ? svParte(d.dano, tot) : tot);
+const svDanoDe = (d, r, tot) => (r && r.cp && r.ok ? 0 : r && r.ev ? (r.ok ? 0 : Math.floor(tot / 2)) : r && r.ok ? svParte(d.dano, tot) : tot);
 /* o que a própria pessoa pode usar depois de falhar */
 function svOpc(f, c, at, r, ja) {
   const O = [],
@@ -812,6 +813,7 @@ function svRolaMon(sv, t) {
       n,
       ok: !V.falha && tot >= sv.dados.cd,
       ...(svEvasao(t, sv) ? { ev: 1 } : {}),
+      ...(svCirculo(t, sv) ? { cp: 1 } : {}),
       ...(vanTxt(V) || V.falha ? { vt: V.falha ? 'falha automática: ' + V.falha : vanTxt(V).replace(/&[^;]+;/g, '') } : {})
     }
   });

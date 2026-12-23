@@ -416,6 +416,7 @@ const ZON = {
   'esfera flamejante': { w: 'fim', semSv: 1, mov: 1 },
   'raio lunar': { w: 'ent fim', w14: 'ent ini', mov: 1 },
   'guardiões espirituais': { w: 'ent fim', w14: 'ent ini', semSv: 1, em: 1, op: 1, dif: 1 },
+  'círculo de poder': { w: '', em: 1, cp: 1 }, // aura de 9 m que acompanha quem conjurou (circuloDePoderProtege)
   'muralha de fogo': { w: 'ent fim', depois: 1 },
   'tempestade de granizo': { w: 'ent ini', semSv: 1, cond: ['caido'], dif: 1, solto: 1 },
   'conjurar seres da floresta': { w: 'ent fim', semSv: 1, em: 1, op: 1 },
@@ -487,6 +488,23 @@ const zonaTem = (G, t, x, y) => {
   }
   return false;
 };
+/* Círculo de Poder: quem conjurou e os aliados dentro da aura têm Vantagem nas salvaguardas contra magia e, numa salvaguarda
+   de meio dano, não sofrem nada se passarem. Lido por svExtra (vantagem) e pelo resultado da salvaguarda (cp, em svDanoDe). */
+function circuloDePoderProtege(t) {
+  if (!t || !SES) return '';
+  try {
+    for (const o of zonas()) {
+      const z = o.dados.z,
+        dono = z.cp && MP.toks.get(z.src);
+      if (dono && ladoDe(dono) === ladoDe(t) && zonaTem(areaGeo(o.dados), t)) return 'Círculo de Poder';
+    }
+  } catch (e) {} // mapa ainda montando: sem aura
+  return '';
+}
+const svCirculo = (t, sv) => {
+  const d = sv.dados || {};
+  return !!(d.dano && d.dano.metade && (d.mg || d.dano.mg) && circuloDePoderProtege(t));
+};
 /* monta a zona de uma magia */
 function zonaMolde(f, d, sp, st, kind, dm) {
   if (!SES || !cbOn('zon') || !d || /instant/i.test(d.dur || '')) return null;
@@ -504,7 +522,7 @@ function zonaMolde(f, d, sp, st, kind, dm) {
     z.mag = sp.nome;
   }
   if (!Z) return z;
-  ['em', 'op', 'dif', 'mov'].forEach(k => {
+  ['em', 'op', 'dif', 'mov', 'cp'].forEach(k => {
     if (Z[k]) z[k] = 1;
   });
   const w = String((f.sis === '2014' && Z.w14) || Z.w)

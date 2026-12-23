@@ -71,4 +71,10 @@ o sorteio continua sendo o `rnd()` do site; só d4–d20, até 20 dados), `rolar
 `10-nucleo/095-dados-3d.js`: `dados3dMostra(det)` chamado em `show()` e em `sesPuxaRol` (rolagens dos outros na mesa, menos as secretas);
 liga/desliga em `PF.ef.dados3d` (perfil → Efeitos, ligado por padrão) e respeita "menos movimento". Teste `testes/dados3d.py` (SwiftShader).
 Cyberpunk ainda não: o detalhe das rolagens dele não tem o formato `NdX[...]` (fica para a conta do Cyberpunk, se quiser).
-**Fila:** comandos do companheiro (ação bônus) e Fúria Bestial, Animar Objetos, Círculo de Poder.
+**Leva seguinte ✅:** comandar o Companheiro Primitivo (`companheiroComanda`, botão Comandar na linha da Marca: gasta a ação bônus e abre o Golpe
+da fera por `abreAtaqueDoToken`); Fúria Bestial (11º: "Ataques Múltiplos" nos traços da fera; `monMulti` agora lê também `mon.tr`, o que conserta
+o número de ataques das invocações); Animar Objetos 2024 (`OBJETOS_ANIMADOS`, `objetoAnimadoMon`, `animarObjetosHTML` ao conjurar na mesa,
+`act.objanima` → `animarObjetosCria`, tokens com `invMag` somem com a concentração; botão "Comandar objetos" em `botaoDaMagiaAtivaHTML`);
+Círculo de Poder (`ZON['círculo de poder']` com `em`+`cp`, `circuloDePoderProtege(t)`: vantagem em `svExtra` contra magia e `cp` no resultado,
+que zera o dano em `svDanoDe` quando passa numa salvaguarda de meio dano). Animar Objetos de 2014 (tabela antiga) ainda sem automação.
+**Fila:** Animar Objetos de 2014, outras magias de duração sem automação (ver auditoria), subclasses restantes da auditoria.

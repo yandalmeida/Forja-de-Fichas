@@ -521,7 +521,8 @@ function companheiroMon(f, c, tipo) {
         t:
           'Age no seu turno e só se esquiva, a não ser que você use a ação bônus para comandar uma ação ou troque um dos seus ataques pelo golpe dela' +
           (ataques > 1 ? '; ao comandar o golpe, ataca duas vezes (Fúria Bestial).' : '.')
-      }
+      },
+      ...(ataques > 1 ? [{ n: 'Ataques Múltiplos', t: 'Faz dois ataques de Golpe da Fera (Fúria Bestial).' }] : [])
     ],
     ac: [{ n: D.golpe.n, atk, a: 'mag', al: 'alcance 1,5 m', dano: D.golpe.d + '+' + (D.golpe.k + sab), td: D.golpe.td.split(' ')[0], t: D.golpe.td }],
     bo: [],
@@ -570,4 +571,134 @@ async function companheiroCria(f, tipo) {
   sesAvisoTxt(
     '🌿 ' + m.nome + ' está ao seu lado: CA ' + m.ca + ', ' + m.pv + ' PV, ' + m.desl + '. ' + m.ac[0].n + ' +' + m.ac[0].atk + ' (' + m.ac[0].dano + ').'
   );
+}
+
+/* ---- comandar o Companheiro Primitivo: gasta a sua ação bônus e abre o Golpe da Fera do token dela
+   (no 11º, Fúria Bestial: a ficha dela tem Ataques Múltiplos, então o golpe vale duas vezes na mesma ação). ---- */
+function companheiroDoMeuToken() {
+  const eu = aoeMeuTok();
+  return eu ? [...MP.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && mpPode(t)) : null;
+}
+function companheiroComanda() {
+  const eu = aoeMeuTok(),
+    fera = companheiroDoMeuToken();
+  if (!SES || !eu) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
+  if (!fera) return sesAvisoTxt('Chame o companheiro primeiro (botão Companheiro).');
+  ecoPede('bo', g => {
+    ecoGasta(g, eu);
+    abreAtaqueDoToken(fera, 0);
+  });
+}
+// abre o ataque i da ficha de monstro de um token seu, como se você clicasse no card dele
+function abreAtaqueDoToken(t, i) {
+  const mon = (t.dados || {}).mon;
+  if (!mon || !(mon.ac || [])[i]) return;
+  MONX['tk_' + t.id] = { ...MON0(), ...mon, id: 'tk_' + t.id, nome: nomeVisto(t) };
+  if (!MP.alvos || !MP.alvos.size) sesAvisoTxt('🌿 ' + nomeVisto(t) + ': marque o alvo (🎯) e use o ataque no card dela.');
+  else act.monatk({ dataset: { id: 'tk_' + t.id, g: 'ac', i: String(i) } });
+}
+
+/* ---- Animar Objetos (regras de 2024): até o seu modificador de conjuração em objetos (Médio ou menor = 1, Grande = 2, Enorme = 3).
+   Cada um vira um token com a ficha de Objeto Animado; somem quando a concentração acaba ou a 0 PV (invVigia, pelo invMag). ---- */
+const OBJETOS_ANIMADOS = {
+  medio: { n: 'Médio ou menor', tam: 'Médio', custo: 1, pv: 10, d: '1d4', soma: false, sobe: '1d4' },
+  grande: { n: 'Grande', tam: 'Grande', custo: 2, pv: 20, d: '2d6', soma: true, sobe: '1d6' },
+  enorme: { n: 'Enorme', tam: 'Enorme', custo: 3, pv: 40, d: '2d12', soma: true, sobe: '1d12' }
+};
+function objetoAnimadoMon(tamanho, st, lv) {
+  const D = OBJETOS_ANIMADOS[tamanho],
+    acima = Math.max(0, (+lv || 5) - 5),
+    extra = acima ? '+' + acima + D.sobe.slice(1) : '',
+    soma = 3 + (D.soma ? +st.md || 0 : 0);
+  return {
+    ...MON0(),
+    id: 'objeto_' + tamanho,
+    nome: 'Objeto Animado (' + D.tam + ')',
+    tam: D.tam,
+    tipoM: 'Constructo',
+    ali: 'Sem tendência',
+    ca: 15,
+    pv: D.pv,
+    desl: '9 m',
+    at: { for: 16, des: 10, con: 10, int: 3, sab: 3, car: 1 },
+    nd: '—',
+    imu: 'psíquico, veneno',
+    imuC: 'amedrontado, enfeiticado, envenenado, exaustão, paralisado',
+    sent: 'Percepção às cegas 9 m',
+    idi: 'entende os idiomas que você conhece',
+    tr: [{ n: 'Sob comando', t: 'Age logo depois de você. Sem comando (sua ação bônus), só se esquiva.' }],
+    ac: [{ n: 'Pancada', atk: +st.atk || 0, al: 'alcance 1,5 m', dano: D.d + extra + '+' + soma, td: 'Energia', t: 'Jogada de ataque corpo a corpo.' }],
+    r: 'Animar Objetos (' + (+lv || 5) + 'º círculo)'
+  };
+}
+function animarObjetosHTML(f, lv, nome) {
+  const st = animarObjetosStats(f, nome),
+    limite = Math.max(1, +st.md || 1);
+  const linha = ([k, D]) => {
+    const m = objetoAnimadoMon(k, st, lv);
+    return (
+      `<label class="row" style="justify-content:space-between;gap:10px"><span><b>${esc(D.n)}</b> (vale ${D.custo}) · ${m.pv} PV, CA 15<br>` +
+      `<small class="mute">Pancada +${m.ac[0].atk} · ${esc(m.ac[0].dano)} de energia</small></span>` +
+      `<input type="number" min="0" max="${limite}" value="${k === 'medio' ? limite : 0}" data-obj="${k}" style="width:64px" aria-label="Quantos ${esc(D.n)}"></label>`
+    );
+  };
+  return (
+    `<h3>🪑 Animar Objetos</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Você anima até ${limite} ponto(s) de objetos ` +
+    `(o seu modificador de conjuração). Eles aparecem ao seu lado e somem quando a concentração acaba.</p>` +
+    `<div style="display:grid;gap:10px">${Object.entries(OBJETOS_ANIMADOS).map(linha).join('')}</div>` +
+    `<p id="objAviso" class="mute" role="status" style="font-size:13px"></p>` +
+    `<button class="btn pri" data-a="objanima" data-l="${+lv || 5}" data-n="${esc(nome)}">Animar</button>`
+  );
+}
+function animarObjetosStats(f, nome) {
+  try {
+    const sp = (f.magias || []).find(m => String(m.nome).toLowerCase() === String(nome).toLowerCase()) || {};
+    return spStats(f, calc(f), sp);
+  } catch (e) {
+    return { atk: 0, md: 1 };
+  }
+}
+async function animarObjetosCria(f, lv, nome, quantos) {
+  const eu = aoeMeuTok();
+  if (!SES || !eu || !$('#mapa')) return sesAvisoTxt('Abra a mesa e ponha o seu token no mapa.');
+  const st = animarObjetosStats(f, nome),
+    limite = Math.max(1, +st.md || 1),
+    custo = Object.entries(quantos).reduce((s, [k, n]) => s + OBJETOS_ANIMADOS[k].custo * n, 0);
+  if (custo > limite) return 'Passou do limite: ' + custo + ' de ' + limite + '.';
+  if (!custo) return 'Escolha ao menos um objeto.';
+  const c = mpCel();
+  let i = 0;
+  for (const [k, n] of Object.entries(quantos))
+    for (let j = 0; j < n; j++) {
+      const m = objetoAnimadoMon(k, st, lv),
+        tam = MP_TAMV[m.tam] || 1,
+        angulo = (i++ * Math.PI) / 3,
+        q = { x: eu.x + Math.cos(angulo) * c * (1 + tam / 2), y: eu.y + Math.sin(angulo) * c * (1 + tam / 2), tam };
+      mpSnap(q);
+      await mpNovoTok({
+        dono: SBuser.id,
+        nome: m.nome + ' de ' + (f.nome || '?'),
+        cor: '#8a6d3b',
+        img: tkaMon(m),
+        tam,
+        x: Math.max(0, Math.min(mpW(), q.x)),
+        y: Math.max(0, q.y),
+        dados: {
+          mon: m,
+          hp: m.pv,
+          max: m.pv,
+          ca: m.ca,
+          temp: 0,
+          cond: [],
+          pub: true,
+          invDe: f.id,
+          invMag: nome,
+          invSrc: eu.id,
+          ts: Date.now(),
+          and: andDe(eu) || undefined
+        }
+      });
+    }
+  sesAvisoTxt('🪑 ' + i + ' objeto(s) animado(s). Use a ação bônus (botão Comandar objetos, na ficha) para eles atacarem.');
+  return '';
 }

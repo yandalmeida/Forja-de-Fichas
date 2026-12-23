@@ -1290,6 +1290,7 @@ function doCast(i, modo, lv) {
     }
     if (SES && /^encontrar montaria$|^find steed$/.test(vn)) corcelCria(f, lv);
     if (SES && invChave(vn)) invCria(f, lv, invChave(vn), null, sp.nome);
+    if (SES && /^animar objetos$|^animate objects$/.test(vn) && f.sis !== '2014' && $('#mapa')) setTimeout(() => modal(animarObjetosHTML(f, lv, sp.nome)), 80);
     if (SES && /^piscar$|^blink$/.test(vn)) {
       const mt = aoeMeuTok();
       if (mt)

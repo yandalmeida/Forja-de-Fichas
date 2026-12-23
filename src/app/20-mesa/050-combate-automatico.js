@@ -156,7 +156,8 @@ function atkInfo(f) {
 const nAtaques = f => atkInfo(f).n;
 /* monstros: soma o que está em Ataques Múltiplos */
 function monMulti(m) {
-  const x = ((m && m.ac) || []).find(a => /ataques? m[uú]ltiplos|multiataque/i.test(a.n || ''));
+  const multi = a => /ataques? m[uú]ltiplos|multiataque/i.test(a.n || '');
+  const x = ((m && m.ac) || []).find(multi) || ((m && m.tr) || []).find(multi); // invocações e companheiro guardam nos traços
   if (!x) return { n: 1, usa: false };
   const t = String(x.t || '')
     .split('.')[0]
