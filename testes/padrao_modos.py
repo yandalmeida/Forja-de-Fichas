@@ -61,6 +61,14 @@ with sync_playwright() as p:
     ok('sortear preenche o nome', len(n1.split()) >= 2 and g.input_value('#w-nome') == n1, n1)
     E("poeModo('sw5e');w=swNovoRascunho();go('nova')"); W(300); E("act.wnomesorte()")
     ok('SW5e: nome sorteado da lista da galáxia', E("w.nome").split()[0] in E("NOMES_PARA_SORTEAR.sw5e.nomes.join(' ')"))
+    # almanaque do SW5e: regras de 2014 sem o tema Magia, com Pontos de Força e Chocado, sem a escolha 2014/2024
+    E("poeModo('sw5e');ALM.L=null"); L = json.loads(E("JSON.stringify(almLe().map(e=>[e.g,e.n]))"))
+    nomes_alm = [n for g_, n in L]; temas = sorted(set(g_ for g_, n in L))
+    ok('almanaque do SW5e: Pontos de Força, Chocado e créditos; sem Espaços de magia', 'Pontos de Força e de Tecnologia' in nomes_alm and 'Chocado' in nomes_alm and 'Créditos' in nomes_alm and 'Espaços de magia' not in nomes_alm and 'Magia' not in temas, temas)
+    ok('almanaque do SW5e: sem a escolha de edição', E("almEdHTML()") == '' and E("almEd()") == '14')
+    E("poeModo('dnd');ALM.L=null"); ok('almanaque do D&D continua com Magia e a escolha de edição', 'Espaços de magia' in E("almLe().map(e=>e.n).join('|')") and 'almed' in E("almEdHTML()"))
+    # condição Chocado: só na mesa de SW5e
+    ok('Chocado não aparece fora da mesa de SW5e', 'chocado' not in E("condsDoSistema().map(c=>c[0]).join()"))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

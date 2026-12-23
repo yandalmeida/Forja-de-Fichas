@@ -81,7 +81,7 @@ function reaEscolhe(tit, txt, O, f, seg = 45) {
   });
 }
 /* pode reagir: no combate ligado, se a reação do turno ainda não foi gasta */
-const reaLivre = t => !(ecoLig(t) && ecoDe(t).re) && !paraDe(t);
+const reaLivre = t => !(ecoLig(t) && ecoDe(t).re) && !paraDe(t) && !condDe(t).includes('chocado'); // Chocado (SW5e): sem reações
 const RPT = 25000,
   RP = { ped: new Map(), fila: [], tm: null };
 const rpDono = t => t.membro || (SES && SES.mestre),

@@ -865,8 +865,17 @@ const ALM = { q: '', ed: '', cat: '', ab: new Set(), L: null };
 const ALM_IC = { d20: '🎲', sword: '⚔', bolt: '⚡', target: '🎯', heart: '❤', mask: '🎭', wand: '✨', map: '🗺', user: '👤' };
 /* numa mesa de Cyberpunk (ou no modo Cyberpunk) o almanaque é o de Cyberpunk RED */
 const almCpr = () => modoSis() === 'cpr';
+// no SW5e: as regras de 2014 do D&D sem o tema Magia (poderes usam pontos) e com o que o SW5e muda (almanaque_sw5e.js)
+const almSw = () => modoSis() === 'sw5e';
+function almTexto() {
+  if (almCpr()) return window.ALMTX_CPR || '';
+  const base = window.ALMTX || '';
+  if (!almSw()) return base;
+  const semMagia = base.replace(/^## Magia\|[^\n]*\n[\s\S]*?(?=^## )/m, '');
+  return semMagia + '\n' + (window.ALMTX_SW || '');
+}
 function almLe() {
-  const cp = almCpr();
+  const cp = modoSis();
   if (ALM.L && ALM.Lcp === cp) return ALM.L;
   ALM.Lcp = cp;
   ALM.ab.clear();
@@ -874,7 +883,7 @@ function almLe() {
   let g = '',
     ic = '',
     e = null;
-  String((cp ? window.ALMTX_CPR : window.ALMTX) || '')
+  almTexto()
     .split('\n')
     .forEach(l => {
       if (l.startsWith('## ')) {
@@ -920,6 +929,7 @@ function almLe() {
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
 function almEd() {
   if (almCpr()) return '24';
+  if (almSw()) return '14'; // SW5e usa as regras de 2014
   if (ALM.ed) return ALM.ed;
   const f = SES && minhaFicha();
   if (f) return f.sis === '2014' ? '14' : '24';
@@ -968,7 +978,7 @@ function almCorpo(e, ed) {
     h += `<p>${almNeg(l)}</p>`;
   });
   fim();
-  if (e.dif)
+  if (e.dif && !almSw())
     h +=
       `<p class="almd">Texto das regras de 20${ed}. <button class="almln" data-a="almed" data-v="${ed === '24' ? '14' : '24'}">Ver como é em` +
       ` 20${ed === '24' ? '14' : '24'}</button>` +
@@ -1032,7 +1042,7 @@ const almTemas = () => {
     .join('');
 };
 const almEdHTML = () =>
-  almCpr()
+  almCpr() || almSw()
     ? ''
     : ['24', '14']
         .map(v => `<button data-a="almed" data-v="${v}" class="${almEd() === v ? 'on' : ''}" aria-pressed="${almEd() === v}">20${v}</button>`)
@@ -1041,7 +1051,7 @@ function almHTML() {
   return (
     `<div class="alm"><div class="almtopo"><input type="search" class="almq" value="${esc(ALM.q)}" placeholder="${almCpr() ? 'Buscar uma regra: esquivar, cobertura, disparo automático…' : 'Buscar uma regra: agarrar, cobertura, concentração…'}"` +
     ` aria-label="Buscar uma regra" autocomplete="off">` +
-    `<div class="seg almed" role="group" aria-label="Edição das regras"${almCpr() ? ' hidden' : ''}>${almEdHTML()}</div>` +
+    `<div class="seg almed" role="group" aria-label="Edição das regras"${almCpr() || almSw() ? ' hidden' : ''}>${almEdHTML()}</div>` +
     `</div><div class="almg"><nav class="almnav" aria-label="Temas">${almTemas()}</nav><div class="almr" aria-live="polite">${almLista()}</div>` +
     `</div></div>`
   );

@@ -115,6 +115,9 @@ with sync_playwright() as p:
     faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:RO_ID,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[RO_ID];fichas[RO_ID]=f;cur=RO_ID;const ro=[RO,RO_INFO];"
               "RO=true;RO_INFO={dono:'Ana',volta:'sessao'};go('ficha');renderFicha();const t=$('#v-ficha').innerText;[RO,RO_INFO]=ro;if(antes)fichas[RO_ID]=antes;else delete fichas[RO_ID];poeModo('dnd');return t})()")
     ok('ficha do Cyberpunk aberta pelo mestre: somente leitura com Voltar à sessão', 'somente leitura' in faixa and 'Voltar à sessão' in faixa, faixa[:200])
+    ok('mesa de SW5e oferece a condição Chocado', E(A, "(()=>{const s0=SES;SES={...(SES||{}),tema:{sis:'sw5e'}};const r=condsDoSistema().some(c=>c[0]==='chocado');SES=s0;return r})()"))
+    tk = E(A, "(()=>{const t=[...MP.toks.values()][0];if(!t)return 'sem token';const c0=t.dados.cond;const v0=velDe(t).v;t.dados.cond=[...(c0||[]),'chocado'];const r=[velDe(t).v===v0/2,reaLivre(t)];t.dados.cond=c0;return JSON.stringify(r)})()")
+    ok('Chocado: metade do deslocamento e sem reação', tk == 'sem token' or tk == '[true,false]', tk)
     ok('nenhum erro na página', not erros, erros[:3])
     navegador.close()
 print(f'\n{F[0]} ok, {F[1]} falhas')

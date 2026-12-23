@@ -851,7 +851,8 @@ function zonaModalHTML(o) {
     (`<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0"><input type="checkbox" id="zn-f"${z.dif ? ' checked' : ''} style="width:20px;min-height:20px">` +
       ` Terreno difícil</label>
  <label style="margin-top:8px">Condições (enquanto estiver na área)</label>`) +
-    `<div class="chips" id="zn-k">${MP_COND.filter(c => !['morto', 'concentrando'].includes(c[0]))
+    `<div class="chips" id="zn-k">${condsDoSistema()
+      .filter(c => !['morto', 'concentrando'].includes(c[0]))
       .map(
         c =>
           `<button type="button" class="chip${(x.cond || []).includes(c[0]) ? ' on' : ''}" data-a="efxc" data-v="${c[0]}">${c[1]} ${c[2].split(' (')[0]}</button>`

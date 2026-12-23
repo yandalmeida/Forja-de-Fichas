@@ -958,7 +958,7 @@ function mpSelExtra(t, i, pode) {
   } else if (pode && i.ficha)
     h += `<p class="mute" style="font-size:13px;margin:8px 0 0">${CPM ? 'PV e PB vêm da ficha do personagem.' : 'PV, PV temporário e CA vêm da ficha do personagem.'}</p>`;
   h += montPainel(t, pode);
-  const cds = CPM ? MP_COND.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : MP_COND;
+  const cds = CPM ? MP_COND.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : condsDoSistema();
   if (pode)
     h +=
       `${

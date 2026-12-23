@@ -264,7 +264,8 @@ function efModalHTML(t) {
     ` <div>` +
     `<label for="efx-n">Nome</label><input id="efx-n" maxlength="60" placeholder="Ex.: Veneno da aranha"></div>
  <label style="margin-top:8px">Condições</label>` +
-    (`<div class="chips" id="efx-c">${MP_COND.filter(c => !['morto', 'concentrando'].includes(c[0]))
+    (`<div class="chips" id="efx-c">${condsDoSistema()
+      .filter(c => !['morto', 'concentrando'].includes(c[0]))
       .map(c => `<button type="button" class="chip" data-a="efxc" data-v="${c[0]}" aria-pressed="false">${c[1]} ${c[2].split(' (')[0]}</button>`)
       .join('')}</div>
 ` +

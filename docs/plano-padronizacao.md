@@ -29,7 +29,7 @@ A conta 1 avisa aqui quando a etapa começar e quando acabar.
 |---|---|---|---|---|
 | 1. Urgentes | talentos repetidos; CSS fora da página (limite de 200 KB); ficha do Cyberpunk com volta à sessão e aviso de somente leitura; Fúria e "zera ao fim do combate"; Atirador de Elite; Conjurador de Guerra; exaustão; CA sem armadura do SW5e; textos vencidos do SW5e; botão desligado com cara de ligado; nome em inglês da Bolsa | B1, Q1, P1/B2, A1, A2, A4, A5, A9, S1, P6, B5, D4 | 1 | ✅ 2026.12.25-g (A9: falta o PV máximo pela metade da exaustão 4 de 2014) |
 | 2. Base comum dos modos | registro de ganchos por modo em `SISTEMAS`; menu da tela inicial único; biblioteca de tokens, compartilhar e desfazer no Cyberpunk; opções de tema que não fazem nada; mesmo texto e posição para a mesma coisa; ficha do Cyberpunk no celular; palavras do D&D no SW5e | Q5, P14, P2, P4, P5, P7, P13, B6, B8 | 1 (2 na ficha do Cyberpunk) | parte 1 ✅ 2026.12.25-j (ver abaixo) |
-| 3. Paridade de telas | almanaque e importar PDF do SW5e; condições de cada sistema; Regras da mesa, descanso e cura no Cyberpunk; consulta igual nos três; encontros e sons por sistema | P3, P8, P10, P11/S5, P12, P15, P16, C10 | 1 e 2 | |
+| 3. Paridade de telas | almanaque e importar PDF do SW5e; condições de cada sistema; Regras da mesa, descanso e cura no Cyberpunk; consulta igual nos três; encontros e sons por sistema | P3, P8, P10, P11/S5, P12, P15, P16, C10 | 1 e 2 | parte 1 ✅ 2026.12.25-n: P8, P11/S5 (C10 ✅ conta 2) |
 | 4. Automação D&D | dano extra preso à concentração; Destruições; empurrões; "usar de novo"; truques; Auxílio, Dissipar, Revivificar; subclasses, talentos de 2024, varinhas e poções | A3, A6–A8, A10–A18 | 1 | |
 | 5. Automação SW5e | recursos de classe, tipos de dano, bestiário corrigido, poderes, propriedades das armas | S2–S4, S6, S9–S13 | 1 | |
 | 6. Mecânica do Cyberpunk | cyberware, munição, tiro mirado, agarrar, papéis, Tech, ciberpsicose, terapia, drogas, Data Pool | C1–C9, B7, C11–C20 | 2 | em andamento: B7 e C10 ✅ 2026.12.25-f; C6 ✅ 2026.12.25-h; Mercado aleatório ✅ 2026.12.25-i; C1 ✅ 2026.12.25-k; C2 e C7–C9 ✅ 2026.12.25-m |
@@ -55,6 +55,13 @@ A conta 1 avisa aqui quando a etapa começar e quando acabar.
   `cpSaque`); "🎲 Sortear" nome no assistente do D&D e do SW5e (`30-telas/065-nomes-sorteio.js`, `act.wnomesorte`).
 - Falta da leva 2: os outros ganchos por modo (criação, consulta, loja, saque) e os pedidos à conta 2 abaixo. As regras da mesa do
   Cyberpunk (passo de regras ao criar mesa) entram com a leva 3 (P10).
+
+### Leva 3, parte 1 (2026.12.25-n)
+
+- Almanaque do SW5e: `almanaque_sw5e.js` (`window.ALMTX_SW`: pontos de Força e Tecnologia, círculo máximo, escolas, tipos de dano, Chocado,
+  propriedades das armas, créditos, perícias trocadas); `almTexto()` junta o de 2014 sem o tema Magia; `almSw()` trava em 2014 e some a escolha.
+- Condição Chocado (SW5e): `MP_COND` + `condsDoSistema()` (só na mesa de SW5e, usada nas listas de condições); `velDe` divide o deslocamento,
+  `reaLivre` tira a reação.
 
 ## Pedidos entre contas
 

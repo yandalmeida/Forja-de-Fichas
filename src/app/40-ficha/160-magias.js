@@ -720,7 +720,8 @@ function efEdHTML(ef) {
   const C = ef.cond || [],
     E = ef.condEu || [];
   const ch = (k, arr) =>
-    MP_COND.filter(c => c[0] !== 'morto' && c[0] !== 'concentrando')
+    condsDoSistema()
+      .filter(c => c[0] !== 'morto' && c[0] !== 'concentrando')
       .map(
         ([key, ic, n]) =>
           `<button type="button" class="chip${arr.includes(key) ? ' on' : ''}" data-a="eftog" data-k="${k}" data-v="${key}" aria-pressed="${arr.includes(key)}">${ic} ${n.replace(' (desacordado)', '')}</button>`

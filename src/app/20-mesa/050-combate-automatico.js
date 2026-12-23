@@ -353,6 +353,8 @@ function velDe(t) {
     if (e.vel) v *= +e.vel;
     if (+e.vp) v += +e.vp;
   }
+  const chocado = L.includes('chocado'); // SW5e: metade do deslocamento
+  if (chocado) v /= 2;
   const x = exaDe(t);
   if (x) {
     if (r14) {
@@ -360,7 +362,7 @@ function velDe(t) {
       if (x >= 2) return { v: v / 2, mot: 'Exausto ' + x };
     } else return { v: Math.max(0, v - 1.5 * x), mot: 'Exausto ' + x };
   }
-  return { v, mot: '' };
+  return { v, mot: chocado ? 'Chocado' : '' };
 }
 const movLim = t => velDe(t).v * (1 + (+ecoDe(t).dx || 0));
 /* quanto custa cada quadrado: rastejar e arrastar alguém somam 1 cada */

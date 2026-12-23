@@ -230,10 +230,14 @@ const MP_COND = [
   ['paralisado', '🧊', 'Paralisado'],
   ['petrificado', '🗿', 'Petrificado'],
   ['surdo', '🙉', 'Surdo'],
+  ['chocado', '⚡', 'Chocado'], // só no SW5e (condsDoSistema): metade do deslocamento e sem reações
   ['concentrando', '🎯', 'Concentrando'],
   ['morto', '💀', 'Morto']
 ];
+/* condições que a mesa oferece: as do 5e, mais Chocado na mesa de SW5e */
+const condsDoSistema = () => MP_COND.filter(c => c[0] !== 'chocado' || (SES && sesMundo(SES) === 'sw5e'));
 const COND_COR = {
+  chocado: ['#38bdf8', '#0b1220'],
   amedrontado: ['#f8fafc', '#991b1b'],
   agarrado: ['#dc2626', '#fff'],
   atordoado: ['#facc15', '#1f2937'],

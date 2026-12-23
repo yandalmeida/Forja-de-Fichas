@@ -728,7 +728,8 @@ function gatModal(o) {
     `</div><div><label for="ga-p">Tipo</label><select id="ga-p">${op('', '—', !d.tp) + DTIPOS.map(x => op(x, x, d.tp === x)).join('')}</select>` +
     `</div><div><label for="ga-k">Condição</label><select id="ga-k">${
       op('', 'Nenhuma', !d.cond) +
-      MP_COND.filter(c => !['morto', 'concentrando'].includes(c[0]))
+      condsDoSistema()
+        .filter(c => !['morto', 'concentrando'].includes(c[0]))
         .map(c => op(c[0], c[2].split(' (')[0], d.cond === c[0]))
         .join('')
     }</select>` +
