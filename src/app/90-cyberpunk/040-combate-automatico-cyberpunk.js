@@ -108,8 +108,8 @@ function cpDanoAtqTok(t,v,de,q){if(cpCobEh(t))return cpCobDano(t,v,de,q);const d
 /* lê o dano da arma: 3d6, d6, 3d6+1, 3d6+1d6, 4d6x2 */
 function cpDanoLe(tx){const s=String(tx||'').replace(/\s/g,'').toLowerCase().replace(/×/g,'x'),m=s.match(/^([+-]?(?:\d*d\d+|\d+)(?:[+-](?:\d*d\d+|\d+))*)(?:x(\d+))?$/);if(!m)return null;
  const T=m[1].match(/[+-]?(?:\d*d\d+|\d+)/g).map(x=>{const g=+(x[0]!=='-')*2-1,y=x.replace(/^[+-]/,''),q=y.match(/^(\d*)d(\d+)$/);return q?{g,n:+(q[1]||1),s:+q[2]}:{g,b:+y}});return{T,x:+(m[2]||1)}}
-function cpDanoRolaTx(P){let v=0,seis=0;const p=[];P.T.forEach((t,i)=>{const sn=i?(t.g<0?' − ':' + '):(t.g<0?'−':'');if(t.b!=null){v+=t.g*t.b;p.push(sn+t.b);return}const L=Array.from({length:t.n},()=>1+Math.floor(Math.random()*t.s));if(t.s===6)seis+=L.filter(x=>x===6).length;v+=t.g*L.reduce((a,b)=>a+b,0);p.push(sn+t.n+'d'+t.s+' ('+L.map(x=>'<b>'+x+'</b>').join(' + ')+')')});
- const tot=Math.max(0,v*P.x);return{v:tot,cr:seis>=2,tx:p.join('')+(P.x>1?' × '+P.x:'')+' = <b>'+tot+'</b>'}}
+function cpDanoRolaTx(P){let v=0,seis=0;const p=[],marcas=[];P.T.forEach((t,i)=>{const sn=i?(t.g<0?' − ':' + '):(t.g<0?'−':'');if(t.b!=null){v+=t.g*t.b;p.push(sn+t.b);return}const L=Array.from({length:t.n},()=>1+Math.floor(Math.random()*t.s));if(t.s===6)seis+=L.filter(x=>x===6).length;v+=t.g*L.reduce((a,b)=>a+b,0);p.push(sn+t.n+'d'+t.s+' ('+L.map(x=>'<b>'+x+'</b>').join(' + ')+')');marcas.push(cpDadosMarca(t.s,L))});
+ const tot=Math.max(0,v*P.x);return{v:tot,cr:seis>=2,tx:p.join('')+(P.x>1?' × '+P.x:'')+' = <b>'+tot+'</b>'+marcas.join('')}}
 function cpDanoMesa(id){const o=MO.m.get(id);if(!o||!o.dados.res||!o.dados.res.hit||o.dados.dn)return;const d=o.dados,P=cpDanoLe(d.arma.dano);
  if(!P){sesAvisoTxt('Escreva o dano da arma como 3d6 (ou 3d6+1, 4d6x2).');return}
  if(d.arma.amax)P.x=Math.max(1,Math.min(d.arma.amax,d.tot-d.res.def));

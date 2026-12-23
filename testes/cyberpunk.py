@@ -224,6 +224,8 @@ with sync_playwright() as p:
     ok('netrunner criado pelo assistente já nasce com cyberdeck e os programas do kit',r[0]['q']=='padrao' and len(r[0]['progs'])>=4 and 'Programa:' not in r[1] and 'Cyberdeck' not in r[1],r)
     E("document.querySelector('#toast').textContent='';act.dado({dataset:{v:'10'}})")
     ok('bandeja de dados no Cyberpunk: o d10 rola como no livro',E("document.querySelector('#toast .l').textContent")=='d10' and E("!!document.querySelector('#toast .cpconta')"),E("document.querySelector('#toast').innerHTML")[:200])
+    r=json.loads(E("modulo('dados3d').then(m=>JSON.stringify(m.gruposDoDetalhe(document.querySelector('#toast .d').innerHTML)))"))
+    ok('rolagem do Cyberpunk leva o d10 para os dados 3D (sem aparecer na tela)',len(r)==1 and r[0]['faces']==10 and 1<=len(r[0]['valores'])<=2 and '[' not in E("document.querySelector('#toast .d').innerText"),r)
     ok('bandeja de dados no Cyberpunk: sem Vantagem/Desvantagem',E("getComputedStyle(document.querySelector('#modo')).display")=='none')
     ok('nova ficha no modo cpr abre a criacao de Cyberpunk',E("view")=='nova' and E("!!document.querySelector('#v-nova .cpwz')") and not er,er[:2])
     E("cw.metodo='rato';cw.papel='solo';cwRolaRato(6);cpWzRender()")

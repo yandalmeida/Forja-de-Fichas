@@ -247,3 +247,7 @@ passou para esse arquivo. No app (`020`) ficaram as tabelas que o combate usa e 
 `.cpslp`), caixas de marcar de 20 px, seletores de cor de 36 px, degradê na faixa de categorias do Mercado, abas fora do botão de dados, passos
 da criação só com o número (o atual com o nome), ↻ trocado por ↺ e ⋯ por … (fora da fonte de ícones). Esses estilos e os da bandeja e do Saques
 entram por `90-cyberpunk/086-estilo-cyberpunk.js` (a página inicial passava de 200 KB).
+**Dados 3D no Cyberpunk** (22/12): `cpConta` e `cpDanoRolaTx` acrescentam uma marca invisível `<span hidden>1d10[6,3]</span>` (`cpDadosMarca`
+em `010`), que o `dados3dMostra` do núcleo lê: toda rolagem do Cyberpunk (perícias, ataques, dano, bandeja) aparece com os dados 3D, também para
+quem vê pela mesa. A tela não mostra a marca; o resumo da mesa (texto) mostra no fim, como no D&D. Atalhos da tela inicial (Sessões, Oficina, Tomo,
+Importar) empilham ícone e nome até 1020 px, para não quebrar as palavras em tablet (`30-inicio.css`, vale nos três modos).

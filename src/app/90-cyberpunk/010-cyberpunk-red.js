@@ -59,12 +59,14 @@ function cpBase(f,k,c){c=c||cpCalc(f);const p=cpPerDe(k);return p?c.at[p[3]]+(+f
 /* d10: 10 rola mais um e soma; 1 rola mais um e subtrai (uma vez só) */
 function cpRola(base,rnd=Math.random,semImp=false){const d=()=>1+Math.min(9,Math.floor(rnd()*10)),a=d(),o={d:[a],explode:a===10,implode:a===1&&!semImp};
  let t=a;if(a===10){const b=d();o.d.push(b);t+=b}else if(a===1&&!semImp){const b=d();o.d.push(b);t-=b}o.total=t+(+base||0);return o}
+/* marca invisível "1d10[6,3]" para os dados 3D (o núcleo lê esse formato no detalhe da rolagem); quem lê a tela não vê */
+const cpDadosMarca=(faces,valores)=>valores.length?`<span hidden>${valores.length}d${faces}[${valores.join(',')}]</span>`:'';
 /* Mostra a conta inteira da rolagem: 1d10 (com explosão ou implosão) + cada bônus = total */
 function cpConta(r,termos){const sg=v=>v<0?' − ':' + ',num=v=>Math.abs(v),d0=r.d[0];
  let dado=r.explode?`(<b>10</b> + <b>${r.d[1]}</b>)`:r.implode?`(<b>1</b> − <b>${r.d[1]}</b>)`:`<b>${d0}</b>`;
  const ts=termos.map(([n,v],k)=>`${sg(v)}${esc(n)} <b>${num(v)}</b>`).join('');
  const nota=r.explode?'<br><small class="cpnota">Tirou 10 no d10: explodiu e rolou mais 1d10 para somar.</small>':r.implode?'<br><small class="cpnota">Tirou 1 no d10: implodiu e rolou mais 1d10 para tirar.</small>':'';
- return`<span class="cpconta">1d10 ${dado}${ts} = <b>${r.total}</b></span>${nota}`}
+ return`<span class="cpconta">1d10 ${dado}${ts} = <b>${r.total}</b></span>${nota}${cpDadosMarca(10,r.d)}`}
 function cpMostra(rotulo,base,mod,partes){const r=cpRola(base+mod);const termos=[...partes,...(mod?[[mod<0?'ferimento':'modificador',mod]]:[])];
  show({label:rotulo,total:r.total,det:cpConta(r,termos),isCrit:r.explode,critTxt:r.explode?'explodiu':'',nat:r.implode?1:undefined});return r}
 function cpDanoRola(a){const m=String(a.dano||'').match(/^(\d+)d(\d+)\s*([+-]\s*\d+)?$/);if(!m){show({label:'Dano: '+(a.n||'arma'),total:'?',det:'Escreva o dano como 3d6'});return}
