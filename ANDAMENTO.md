@@ -10,5 +10,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | conta 1 · claude/cpr-equipe · 23/12/2026 04:30 (só pastas do Cyberpunk durante a leva 8b; C3/C4 adiados) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 2 · claude/modulos-mesa · 23/12/2026 05:30 (leva 8b: mesa, ficha e núcleo em src/mod; conta 1: ver regras no plano) |
+| organizacao | livre (leva 8b concluída e publicada: 2026.12.25-v e -w; ver docs/frentes/organizacao.md) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
