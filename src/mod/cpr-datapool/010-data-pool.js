@@ -414,12 +414,66 @@ function filtrados() {
       (!q || semAc([e.n, e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(q))
   );
 }
-function registroHTML(e) {
+/* ---------- página de um registro, favoritos e "copiar link" (como no Tomo das Brasas e no Holocron) ----------
+   Cada registro tem endereço próprio: #tomo/<diretório>/<nome>. Os favoritos ficam neste aparelho. */
+const CHAVE_FAVORITOS = 'forja.datapool.fav';
+const chaveDe = e => e.c + '/' + e.n;
+const enderecoDe = e => '#tomo/' + e.c + '/' + encodeURIComponent(e.n);
+function favoritos() {
+  try {
+    const L = JSON.parse(localStorage.getItem(CHAVE_FAVORITOS) || '[]');
+    return Array.isArray(L) ? L : [];
+  } catch (e) {
+    return [];
+  }
+}
+function gravaFavoritos(L) {
+  try {
+    localStorage.setItem(CHAVE_FAVORITOS, JSON.stringify(L.slice(0, 60)));
+  } catch (e) {
+    /* sem espaço no aparelho: o favorito vale só até recarregar */
+  }
+}
+const ehFavorito = chave => favoritos().includes(chave);
+function botaoFavorito(e) {
+  const marcado = ehFavorito(chaveDe(e));
+  return `<button class="btn sm" data-a="cptFav" data-k="${esc(chaveDe(e))}" aria-pressed="${marcado}">${marcado ? '★ Nos favoritos' : '⭐ Favoritar'}</button>`;
+}
+/* o registro pedido no endereço (#tomo/papeis/Solo), ou null */
+function verbeteDaRota() {
+  const resto = location.hash.replace(/^#tomo\/?/, '');
+  const barra = resto.indexOf('/');
+  if (!resto || barra < 0) return null;
+  const diretorio = resto.slice(0, barra);
+  let nome = resto.slice(barra + 1);
+  try {
+    nome = decodeURIComponent(nome);
+  } catch (e) {
+    /* endereço mal formado: usa como veio */
+  }
+  return cptVerbetes().find(e => e.c === diretorio && e.n === nome) || null;
+}
+function favoritosHTML() {
+  const L = cptVerbetes();
+  const lista = favoritos()
+    .map(chave => L.find(e => chaveDe(e) === chave))
+    .filter(Boolean);
+  if (!lista.length) return '';
+  return `<div class="dp-fav"><h2 class="dp-h">&gt; favoritos</h2><ul class="dp-dicas">${lista
+    .map(e => `<li><a href="${enderecoDe(e)}">${esc(e.n)}</a> <small>/${esc(e.c)}</small></li>`)
+    .join('')}</ul></div>`;
+}
+
+function registroHTML(e, aberto) {
   const campos = (e.fx || []).length ? `<dl>${e.fx.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : '';
   const lista = e.lista ? `<ol>${e.lista.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '';
+  const titulo = aberto ? esc(e.n) : `<a class="dp-reg" href="${enderecoDe(e)}">${esc(e.n)}</a>`;
+  const acoes = aberto
+    ? `<div class="row" style="gap:8px;margin-top:10px">${botaoFavorito(e)}<button class="btn sm" data-a="cptLink">🔗 Copiar link</button></div>`
+    : '';
   return (
     `<article class="card cptv"><div class="dp-barra"><span>${e.reg}</span><span>/${esc(e.c)}</span></div>` +
-    `<h3>${esc(e.n)}${e.src === 'cemk' ? ' ' + CP_KIT_TAG : ''}</h3>${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}</article>`
+    `<h3>${titulo}${e.src === 'cemk' ? ' ' + CP_KIT_TAG : ''}</h3>${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}${acoes}</article>`
   );
 }
 /* registro em destaque: muda uma vez por dia */
@@ -432,11 +486,12 @@ function inicioHTML(L) {
   const destaque = destaqueDoDia(L);
   return (
     `<div class="dp-inicio"><section><h2 class="dp-h">&gt; registro em destaque</h2>${registroHTML(destaque)}</section>` +
-    '<section><h2 class="dp-h">&gt; como consultar</h2><ul class="dp-dicas">' +
+    `<section>${favoritosHTML()}<h2 class="dp-h">&gt; como consultar</h2><ul class="dp-dicas">` +
     '<li>Escreva na linha de comando: nome, perícia, dano, parte do texto. A busca ignora acento.</li>' +
     '<li>Toque num diretório para ver só aquele assunto; toque de novo para voltar.</li>' +
     '<li>As criações da sua Oficina entram aqui também, junto do livro.</li>' +
-    '<li>Tudo o que o Mercado Noturno vende está em /equip; o preço é o mesmo da loja.</li></ul></section></div>'
+    '<li>Tudo o que o Mercado Noturno vende está em /equip; o preço é o mesmo da loja.</li>' +
+    '<li>Toque no nome de um registro para abrir a página dele: ali dá para favoritar e copiar o link.</li></ul></section></div>'
   );
 }
 function cpTomo() {
@@ -454,8 +509,10 @@ function cpTomo() {
     .map(([k, n]) => `<button class="chip${CPT.f === k ? ' on' : ''}" data-a="cptFonte" data-v="${k}">${n}</button>`)
     .join('');
   const emInicio = !CPT.c && !CPT.q.trim() && !CPT.f;
-  const resultado =
-    CPT.c === 'noturno' && !CPT.q.trim()
+  const aberto = verbeteDaRota();
+  const resultado = aberto
+    ? `<p class="dp-n"><a href="#tomo">&lt; voltar ao Data Pool</a></p>${registroHTML(aberto, true)}`
+    : CPT.c === 'noturno' && !CPT.q.trim()
       ? geradorHTML()
       : emInicio
         ? inicioHTML(L)
@@ -490,6 +547,25 @@ Object.assign(act, {
   cptSorteia() {
     mercadoSorteado = sortearMercado();
     cpTomo();
+  },
+  cptFav(botao) {
+    const chave = botao.dataset.k;
+    const L = favoritos();
+    const i = L.indexOf(chave);
+    if (i < 0) L.unshift(chave);
+    else L.splice(i, 1);
+    gravaFavoritos(L);
+    botao.setAttribute('aria-pressed', String(i < 0));
+    botao.textContent = i < 0 ? '★ Nos favoritos' : '⭐ Favoritar';
+  },
+  cptLink() {
+    const url = location.href;
+    const avisa = () => show({ label: 'Link copiado', total: '🔗', det: 'Quem abrir vai direto a este registro do Data Pool.' });
+    try {
+      navigator.clipboard.writeText(url).then(avisa, () => show({ label: 'Link do registro', total: '🔗', det: esc(url) }));
+    } catch (e) {
+      show({ label: 'Link do registro', total: '🔗', det: esc(url) });
+    }
   },
   cptFonte(botao) {
     CPT.f = botao.dataset.v || '';
@@ -543,7 +619,7 @@ Object.assign(act, {
 .dp .cptv>*:not(.dp-barra){margin-left:14px;margin-right:14px}
 .dp-barra{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;margin-bottom:10px;font:600 11px ui-monospace,monospace;letter-spacing:.06em;
  color:#06070b;background:linear-gradient(90deg,#00e5ff,#00b8d4)}
-.dp .cptv h3{color:#e9fbff}.dp .cptv dt{color:#00e5ff;opacity:.8}
+.dp-fav a,.dp-n a{color:#00e5ff}.dp .cptv h3{color:#e9fbff}.dp .cptv h3 a.dp-reg{color:inherit;text-decoration:none}.dp .cptv h3 a.dp-reg:hover{color:#00e5ff;text-decoration:underline}.dp .cptv dt{color:#00e5ff;opacity:.8}
 @media (prefers-reduced-motion:reduce){.dp,.dp-tit::before,.dp-tit::after,.dp-boot::after{animation:none}.dp-tit::before,.dp-tit::after{display:none}}`;
   document.head.appendChild(estilo);
 }
