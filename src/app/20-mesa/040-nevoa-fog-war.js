@@ -1731,6 +1731,7 @@ function iniDoTok(t) {
   return { o: { id: 'ie-' + t.id, tipo: 'ie', oculto: !!t.oculto, dados: { n: mpInfo(t).nome, v: R_.v, d: h ? monM(h, 'des') : 0, tok: t.id } }, R_ };
 }
 function iniRender() {
+  if (typeof combateAcabouNaMinhaFicha === 'function') combateAcabouNaMinhaFicha(); // 40-ficha/195
   if (MP.sel) mpSelRender();
   const b = $('#mpIni');
   if (!b) return;

@@ -50,6 +50,19 @@ function fotoPosN(f) {
   const r = n(p.r, 0.05, 20, 0);
   if (r) f.fotoPos.r = r;
 }
+/* conserta fichas já gravadas com o erro antigo: talentos vindos do texto (src 'nota') de outra edição/mundo ou repetidos pelo nome */
+function limpaTalentosDeTexto(f) {
+  const vistos = new Set();
+  f.tl = f.tl.filter(t => {
+    const nome = String(t.n || '').toLowerCase();
+    if (t.src === 'nota') {
+      const d = TL.T[t.k];
+      if (!d || vistos.has(nome) || !(okHb(f, d) || okPk(f, d))) return false;
+    }
+    vistos.add(nome);
+    return true;
+  });
+}
 function norm(f) {
   if (ehCpr(f)) return typeof cpNorm === 'function' ? cpNorm(f) : f; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
   seguro(f);
@@ -70,11 +83,19 @@ function norm(f) {
     f.tl = [];
     const k = TL.BGTAL[f.bg];
     if (k) f.tl.push({ k, n: TL.T[k].n, src: 'bg' });
+    // talentos escritos só em texto: cada nome entra uma vez, e só a versão que vale nesta ficha (edição, pacotes e mundo).
+    // Antes entravam todas as homônimas (Alerta de 2024, de 2014 e do SW5e juntas: iniciativa +14 na ficha de exemplo).
     const txt = String(f.talentos || '').toLowerCase();
+    const nomesJa = new Set(f.tl.map(t => t.n.toLowerCase()));
     for (const key in TL.T) {
-      if (key !== k && txt.includes(TL.T[key].n.toLowerCase())) f.tl.push({ k: key, n: TL.T[key].n, src: 'nota' });
+      const d = TL.T[key],
+        nome = d.n.toLowerCase();
+      if (key === k || nomesJa.has(nome) || !txt.includes(nome) || !(okHb(f, d) || okPk(f, d))) continue;
+      nomesJa.add(nome);
+      f.tl.push({ k: key, n: d.n, src: 'nota' });
     }
   }
+  limpaTalentosDeTexto(f);
   f.hd = f.hd || {};
   f.slots = f.slots || {};
   f.magias = f.magias || [];

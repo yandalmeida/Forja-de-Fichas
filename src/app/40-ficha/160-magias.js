@@ -1534,12 +1534,18 @@ function doCast(i, modo, lv) {
   }
   show({ label: 'Conjurou', total: '✦', det: esc(lab) + (modo === 'slot' || modo === 'pact' ? ` · espaço de ${lv}º gasto` : '') + aviso });
 }
+/* Conjurador de Guerra (2014 e 2024): vantagem nas salvaguardas de CON para manter a concentração */
+function conjuradorDeGuerra(f, V) {
+  if (temTal(f, ['guerra', 'guerra14']) && !V.v.includes('Conjurador de Guerra')) V.v.push('Conjurador de Guerra');
+  return V;
+}
 function rollConc(dc) {
   const f = F(),
     c = calc(f),
+    vm = vanM(conjuradorDeGuerra(f, { v: [], d: [] }), modo === 1, modo === -1),
     a = rnd(20),
-    b = modo ? rnd(20) : null,
-    nat = modo === 1 ? Math.max(a, b) : modo === -1 ? Math.min(a, b) : a,
+    b = vm ? rnd(20) : null,
+    nat = vm === 1 ? Math.max(a, b) : vm === -1 ? Math.min(a, b) : a,
     t = nat + c.sv.con,
     ok = t >= dc;
   const nome = f.conc;

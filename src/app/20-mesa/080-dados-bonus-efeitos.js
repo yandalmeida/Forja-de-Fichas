@@ -129,7 +129,8 @@ function vanAlc(o, a, b, alc, pt) {
     if (k === 9) o.av = [o.av, 'sem linha de visão (parede no caminho)'].filter(Boolean).join(' · ');
     else if (
       k &&
-      !(temTal(f, ['atirador14']) || (k === 2 && (temTal(f, ['atirador']) || (alc.mag && temTal(f, ['atiradormagico', 'atiradormagico14']))))) &&
+      // Atirador de Elite (2014 e 2024) e Atirador Mágico (nas magias) ignoram meia e três quartos de cobertura
+      !(temTal(f, ['atirador14', 'atirador']) || (alc.mag && temTal(f, ['atiradormagico', 'atiradormagico14']))) &&
       (longe || k === 5 || tokQuad(a, b) > 1)
     )
       o.cob = k;

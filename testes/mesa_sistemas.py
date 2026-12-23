@@ -111,6 +111,10 @@ with sync_playwright() as p:
     ok('título e crédito do bestiário do SW5e', E(A, 'nomeDoBestiario()') == 'Bestiário do SW5e' and 'SW5e' in E(A, 'creditoDoBestiario()'))
     nd = E(A, "dadosCarrega().then(()=>{const antes=PF.sis;PF.sis='dnd';const r=[typeof SRDMON,modoSis(),Object.keys(srdm()).length,srdListaHTML('tok').includes('Aboleth')].join();PF.sis=antes;return r})")
     ok('no D&D, os monstros do SRD', nd.endswith(',dnd,330,true'), nd)
+    # ficha do Cyberpunk: a mesma faixa da ficha de D&D ("somente leitura · Voltar à sessão" / "Em sessão · Abrir sessão")
+    faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:RO_ID,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[RO_ID];fichas[RO_ID]=f;cur=RO_ID;const ro=[RO,RO_INFO];"
+              "RO=true;RO_INFO={dono:'Ana',volta:'sessao'};go('ficha');renderFicha();const t=$('#v-ficha').innerText;[RO,RO_INFO]=ro;if(antes)fichas[RO_ID]=antes;else delete fichas[RO_ID];poeModo('dnd');return t})()")
+    ok('ficha do Cyberpunk aberta pelo mestre: somente leitura com Voltar à sessão', 'somente leitura' in faixa and 'Voltar à sessão' in faixa, faixa[:200])
     ok('nenhum erro na página', not erros, erros[:3])
     navegador.close()
 print(f'\n{F[0]} ok, {F[1]} falhas')

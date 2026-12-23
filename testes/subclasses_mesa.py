@@ -147,6 +147,10 @@ with sync_playwright() as p:
     # Círculo de Poder
     ok('Círculo de Poder é uma aura que acompanha quem conjurou', E("JSON.stringify(ZON['círculo de poder'])") == '{"w":"","em":1,"cp":1}')
     ok('dentro do Círculo: passou na salvaguarda de meio dano, não sofre nada', E("svDanoDe({dano:{metade:true}},{ok:true,cp:1},10)") == 0 and E("svDanoDe({dano:{metade:true}},{ok:false,cp:1},10)") == 10 and E("svDanoDe({dano:{metade:true}},{ok:true},10)") == 5)
+    # fim do combate e descansos: Fúria desliga, recurso "zera ao fim do combate" (Ritmo da Lâmina Wuju) volta
+    r = json.loads(E("(()=>{const f={...fichas.arvore,classes:[{c:'guerreiro',n:3,sk:'yan_wuju'}],packs:['yan'],res:{},dmgX:{furia:true,armasag:true}};const rit=allRes(f,calc(f)).find(x=>x.rest==='combate');if(rit)f.res[rit.id]=2;const m=fimDeCombateNaFicha(f);return JSON.stringify([m,!!rit,rit?f.res[rit.id]:null,f.dmgX.furia,f.dmgX.armasag])})()"))
+    ok('fim do combate: Fúria e Arma Sagrada desligam; Ritmo (zera ao fim do combate) volta a 0', r == [True, True, 0, False, False], r)
+    ok('Conjurador de Guerra: vantagem para manter a concentração', E("conjuradorDeGuerra({tl:[{k:'guerra'}]},{v:[],d:[]}).v.includes('Conjurador de Guerra')") and not E("conjuradorDeGuerra({tl:[]},{v:[],d:[]}).v.length"))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

@@ -405,7 +405,7 @@ Object.assign(act, {
         if (m.usos && m.usos.r === 'curto') m.usos.u = 0;
       });
       allRes(f, calc(f)).forEach(r => {
-        if (r.rest === 'curto') f.res[r.id] = 0;
+        if (r.rest === 'curto' || r.rest === 'combate') f.res[r.id] = 0;
         else if (r.rest === 'curto1') f.res[r.id] = Math.max(0, (+f.res[r.id] || 0) - 1);
       });
     });
@@ -436,6 +436,7 @@ Object.assign(act, {
         f.res = g;
       }
       f.conc = '';
+      fimDeCombateNaFicha(f); // Fúria, Arma Sagrada e Voto de Inimizade não passam do descanso longo
       f.inataOn = false;
       f.protArc = false;
       if (f.estrela) poeConstelacao(f, ''); // a Forma Estrelada dura 10 minutos // a Proteção Arcana do abjurador some no descanso longo e volta ao conjurar uma abjuração
@@ -446,6 +447,7 @@ Object.assign(act, {
         if (t.dados && t.dados.corcelDe === fid && t.dados.corUso && mpPode(t)) mpDadosSalva(t, { corUso: 0 });
       });
     }
+    exaustaoAposDescansoLongo();
     toast2('Descanso longo: PV, dados de vida, magias e recursos restaurados.');
   },
   lvl() {

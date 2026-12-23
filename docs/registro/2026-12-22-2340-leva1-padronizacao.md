@@ -1,0 +1,1 @@
+Leva 1 do plano de padronização: talentos repetidos, CSS fora da página (17 KB), ficha do Cyberpunk com volta à sessão, fim de combate (Fúria, recursos), Conjurador de Guerra, Atirador, exaustão, CA do SW5e, textos do SW5e.

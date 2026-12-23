@@ -41,9 +41,15 @@ const cabeca=`${mapa?`<script type="importmap">${mapa}</script>\n`:''}<script>${
 ${uApp.map(u=>`<script src="${u}" defer></script>`).join('\n')}
 <link rel="preload" as="script" fetchpriority="low" href="${uSupa}">`;
 if(!antes.includes('<!--carga-->'))falha('não achei o lugar dos scripts');
-fs.writeFileSync(path.join(SAI,'index.html'),antes.replace(/(<meta charset[^>]*>)/i,(_,m)=>m+`\n<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace(/ onload="this\.media='all'"/,'').replace('<!--carga-->',()=>cabeca)+fora);
+// CSS: os <style> da página (os três sistemas, ~180 KB) viram um arquivo com hash, guardado pelo navegador entre versões.
+// A ordem dos blocos é mantida (a cascata fica igual); o <link> entra no lugar do primeiro bloco, ainda no <head>.
+let css='',primeiro=true;const tiraCss=t=>t.replace(/<style>([\s\S]*?)<\/style>/g,(_,c)=>{css+=c+'\n';if(primeiro){primeiro=false;return '<!--css-->'}return ''});
+const antesSemCss=tiraCss(antes),foraSemCss=tiraCss(fora);
+if(!css||!antesSemCss.includes('<!--css-->'))falha('não achei o CSS da página no <head>');
+const hCss=cripto.createHash('sha256').update(css).digest('hex').slice(0,10),uCss='d/estilo-'+hCss+'.css';fs.writeFileSync(path.join(SAI,uCss),css);
+fs.writeFileSync(path.join(SAI,'index.html'),antesSemCss.replace('<!--css-->',()=>`<link rel="stylesheet" href="${uCss}">`).replace(/(<meta charset[^>]*>)/i,(_,m)=>m+`\n<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace(/ onload="this\.media='all'"/,'').replace('<!--carga-->',()=>cabeca)+foraSemCss);
 fs.copyFileSync(path.join(RAIZ,'config.js'),path.join(SAI,'config.js'));
 fs.writeFileSync(path.join(SAI,'novidades.json'),JSON.stringify(NOVS));fs.writeFileSync(path.join(SAI,'versao.json'),JSON.stringify({v:NOVS[0].v,t:NOVS[0].titulo}));
 if(!/Content-Security-Policy/.test(fs.readFileSync(path.join(SAI,'index.html'),'utf8')))falha('a regra de segurança não entrou na página');
 const kb=f=>Math.round(fs.statSync(path.join(SAI,f)).size/1024)+' KB';
-console.log('publico/ pronto');['index.html',uCat,...uApp,...Object.values(uMod),uSupa,...uDep].forEach(f=>console.log(' ',f,kb(f)));
+console.log('publico/ pronto');['index.html',uCss,uCat,...uApp,...Object.values(uMod),uSupa,...uDep].forEach(f=>console.log(' ',f,kb(f)));

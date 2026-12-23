@@ -6,7 +6,7 @@
    - espécies em P14.RACAS e os traços em TRACOS; antecedentes em P14.BGS e PROFS.BGX['2014'].
    O filtro por mundo (allowed, okPk, spOk) faz uma ficha de SW5e ver só o pacote sw5e e uma de D&D nunca vê-lo.
    Fica aqui, antes de 040-armazenamento, para que as fichas de SW5e já achem as suas classes quando forem arrumadas (norm).
-   Os poderes de Força e de Tecnologia (pontos, não espaços de magia) chegam na etapa E2: por enquanto as classes não conjuram. */
+   Os poderes de Força e de Tecnologia usam pontos, não espaços de magia (95-sw5e e o cálculo swp em calc). */
 function swRegistraConteudo(S) {
   PACKS.sw5e = 'SW5e (livro básico)';
   for (const [chave, classe] of Object.entries(S.CLASSES)) {

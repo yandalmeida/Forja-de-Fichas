@@ -77,4 +77,8 @@ o número de ataques das invocações); Animar Objetos 2024 (`OBJETOS_ANIMADOS`,
 `act.objanima` → `animarObjetosCria`, tokens com `invMag` somem com a concentração; botão "Comandar objetos" em `botaoDaMagiaAtivaHTML`);
 Círculo de Poder (`ZON['círculo de poder']` com `em`+`cp`, `circuloDePoderProtege(t)`: vantagem em `svExtra` contra magia e `cp` no resultado,
 que zera o dano em `svDanoDe` quando passa numa salvaguarda de meio dano). Animar Objetos de 2014 (tabela antiga) ainda sem automação.
+**2026.12.25-g ✅ (leva 1 do plano de padronização):** `40-ficha/195-fim-de-combate.js`: `fimDeCombateNaFicha` (recursos `rest:'combate'` voltam;
+`dmgX` furia/armasag/votoini desligam), chamada por `combateAcabouNaMinhaFicha` (de `iniRender`, quando a iniciativa some) e no descanso longo;
+o descanso curto também zera `rest:'combate'`; `exaustaoAposDescansoLongo` tira 1 nível do token. `conjuradorDeGuerra` (vantagem em `sconcRola` e
+`rollConc`); Atirador de Elite e Atirador Mágico ignoram três quartos de cobertura (`cobertura`, 20-mesa/080).
 **Fila:** Animar Objetos de 2014, outras magias de duração sem automação (ver auditoria), subclasses restantes da auditoria.

@@ -153,3 +153,8 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Cyberpunk: abas Papel, Personagem e Notas em módulo; ajustes de celular | 72,1% | 84,9% | 21,7% | 58/61 | 60/60 |
 | 22/12/2026 | D&D: companheiro, Animar Objetos, Círculo de Poder | 72,1% | 84,9% | 21,6% | 58/61 | 60/60 |
 | 22/12/2026 | Cyberpunk: Data Pool completo | 72,2% | 85,0% | 21,7% | 58/61 | 60/60 |
+
+**CSS fora da página (2026.12.25-g, Q1 do plano):** `construir.js` junta todos os `<style>` da página, na mesma ordem, num arquivo
+`publico/d/estilo-<hash>.css` e põe um `<link rel="stylesheet">` no lugar do primeiro (no `<head>`). A página publicada caiu de ~199 KB para 17 KB;
+`testes/construcao.py` agora exige página < 60 KB, sem `<style>` e com o `estilo-*.css`. O `index.html` de teste (montar.js) continua com o CSS dentro.
+| 22/12/2026 | Leva 1 da padronização (CSS fora da página, consertos) | 72,1% | 84,9% | 21,6% | 58/61 | 60/60 |

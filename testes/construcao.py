@@ -9,8 +9,8 @@ le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
 src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj)
 falt=[m[:60] for a,m in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',src) if 'importmap' not in a and m.strip() and m.lstrip('\n') not in tudo];ok('nenhum script do index.html ficou de fora',not falt,falt)
 ok('cada módulo de src/mod/ vira um arquivo e entra no mapa de módulos',all(any(f.startswith('mod-'+n+'-') for f in dj) and '"mod/'+n+'"' in html for n in os.listdir(os.path.join(RAIZ,'src','mod'))) and '<script type="importmap">' in html)
-# a página leva o HTML e o CSS das telas dos três sistemas (~190 KB); o limite acusa se um catálogo vazar para dentro dela
-ok('página pequena, sem catálogo dentro',len(html)<200000 and 'SRDMON=[' not in html,len(html))
+# a página leva só o HTML das telas (o CSS vai num arquivo com hash); o limite acusa se um catálogo ou o CSS vazar para dentro dela
+ok('página pequena, sem catálogo nem CSS dentro',len(html)<60000 and '<style>' not in html and any(f.startswith('estilo-') and f.endswith('.css') for f in dj) and 'SRDMON=[' not in html,len(html))
 v=json.loads(le(RAIZ,'vercel.json'));ok('vercel aponta para a pasta certa',v['outputDirectory']=='publico' and v['buildCommand']=='node construir.js')
 ok('testes e banco não são publicados',sorted(os.listdir(PUB))==['config.js','d','index.html','novidades.json','versao.json'],os.listdir(PUB))
 MODO={'atraso':0,'cai':''};PED=[]
@@ -21,7 +21,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if 'srd' in p:time.sleep(MODO['atraso'])
         f=os.path.join(PUB,p)
         if (MODO['cai'] and MODO['cai'] in p) or not os.path.isfile(f):s.send_response(404);s.end_headers();return
-        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
+        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
         try:s.wfile.write(b)
         except OSError:pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{srv.server_port}/'

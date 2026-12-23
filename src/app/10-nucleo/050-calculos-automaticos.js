@@ -902,6 +902,9 @@ function calc(f) {
     if (L('barbaro') && !S('barbaro', /^defesa sem armadura/i)) ca = Math.max(ca, 10 + m.des + m.con);
     if (L('monge') && !f.escudo && !S('monge', /^defesa sem armadura/i)) ca = Math.max(ca, 10 + m.des + m.sab);
     if (L('ninja') && !S('ninja', /^esquiva ninja/i)) ca = Math.max(ca, 10 + m.des + m.int);
+    // SW5e: as classes se chamam sw_berserker e sw_monge (Defesa sem Armadura do livro do SW5e; o monge escolhe SAB ou CAR)
+    if (L('sw_berserker') && !S('sw_berserker', /^defesa sem armadura/i)) ca = Math.max(ca, 10 + m.des + m.con);
+    if (L('sw_monge') && !f.escudo && !S('sw_monge', /^defesa sem armadura/i)) ca = Math.max(ca, 10 + m.des + Math.max(m.sab, m.car));
     if (IV.some(x => x.fx && x.fx.ca13)) {
       const v = 13 + m.des;
       if (v > ca) {

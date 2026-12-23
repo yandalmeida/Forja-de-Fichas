@@ -165,6 +165,25 @@ function fladoHTML(f, c) {
  </aside>`
   );
 }
+/* faixa no topo da ficha, igual nos três modos: "somente leitura · Voltar à sessão" (ficha de outra pessoa) ou
+   "Em sessão · Abrir sessão" (a sua, com uma mesa aberta). Usada por renderFicha e pela ficha do Cyberpunk (cpRenderFicha). */
+function faixaDaFichaHTML(f) {
+  const caixa = conteudo =>
+    `<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">` +
+    conteudo +
+    `</div>`;
+  if (RO && f.id === RO_ID)
+    return caixa(
+      `<span>👁 Ficha de <b>${esc(RO_INFO.dono || 'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span>` +
+        `<button class="btn sm" data-a="versair">${RO_INFO.volta === 'sessao' ? 'Voltar à sessão' : 'Voltar às minhas fichas'}</button>`
+    );
+  if (SES && SBuser && view !== 'sessao')
+    return caixa(
+      `<span>🎲 Em sessão: <b>${esc(SES.nome)}</b>. Suas rolagens aparecem para a mesa${sesSecreto ? ' (modo escondido: só o mestre vê)' : ''}.</span>` +
+        `<a class="btn sm" href="#sessao">Abrir sessão</a>`
+    );
+  return '';
+}
 function renderFicha() {
   if (ehCpr(F())) return cpRenderFicha();
   const f = F();
@@ -717,19 +736,7 @@ function renderFicha() {
       `<button class="btn" data-a="exportar">Exportar ficha</button><button class="btn ghost" data-a="apagar" style="color:var(--acc)">Apagar ficha</button>` +
       `</div></div></div>`;
   }
-  if (RO && f.id === RO_ID)
-    h =
-      `<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">` +
-      `<span>👁 Ficha de <b>${esc(RO_INFO.dono || 'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span>` +
-      `<button class="btn sm" data-a="versair">${RO_INFO.volta === 'sessao' ? 'Voltar à sessão' : 'Voltar às minhas fichas'}</button>` +
-      `</div>` +
-      h;
-  else if (SES && SBuser && view !== 'sessao')
-    h =
-      `<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">` +
-      `<span>🎲 Em sessão: <b>${esc(SES.nome)}</b>. Suas rolagens aparecem para a mesa${sesSecreto ? ' (modo escondido: só o mestre vê)' : ''}.</span>` +
-      `<a class="btn sm" href="#sessao">Abrir sessão</a></div>` +
-      h;
+  h = faixaDaFichaHTML(f) + h;
   const alvoEl = FR.ab && view === 'sessao' && $('#fichaRapB') ? $('#fichaRapB') : $('#v-ficha');
   if (alvoEl.id !== 'fichaRapB') {
     const k = h.indexOf('<nav class="tabs">');

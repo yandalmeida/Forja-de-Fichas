@@ -154,6 +154,13 @@ with sync_playwright() as p:
     ok('SW5e: multiclasse Consular 3 / Guardião 2: 12 + 4 + SAB = 18 pontos, círculo 2º',(P['max'],P['circuloMax'])==(18,2),P)
     ok('SW5e: Berserker comum não conjura',not C(sw({'classes':[cl('sw_berserker',5)],'attr':at10}))['swp'])
     ok('D&D: ficha de D&D não tem pontos do SW5e',C({'classes':[cl('mago',5)]})['swp'] is None)
+    # talentos escritos só em texto: só a versão da edição da ficha, uma vez (antes somava Alerta de 2024 + 2014 + SW5e)
+    ok('talento em texto (2024): Alerta soma só o PB na iniciativa',C({'classes':[cl('guerreiro',1)],'tl':None,'talentos':'Alerta'})['ini']==2)
+    ok('talento em texto (2014): Alerta soma só +5',C({'classes':[cl('guerreiro',1)],'tl':None,'talentos':'Alerta','sis':'2014'})['ini']==5)
+    # SW5e: Defesa sem Armadura do Berserker (CON) e do Monge (SAB ou CAR)
+    at14={'for':10,'des':14,'con':16,'int':10,'sab':12,'car':18}
+    ok('SW5e: Berserker sem armadura = 10 + DES + CON',C(sw({'classes':[cl('sw_berserker',1)],'attr':at14}))['ca']==10+2+3)
+    ok('SW5e: Monge sem armadura = 10 + DES + o maior de SAB e CAR',C(sw({'classes':[cl('sw_monge',1)],'attr':at14}))['ca']==10+2+4)
     ok('nenhum erro na página',not erros,erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); raise SystemExit(1 if F[1] else 0)

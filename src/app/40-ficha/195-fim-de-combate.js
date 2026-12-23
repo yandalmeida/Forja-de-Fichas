@@ -1,0 +1,55 @@
+/* ================= FIM DO COMBATE NA FICHA =================
+   O que acaba sozinho quando o combate termina (o mestre encerra a iniciativa), num descanso curto ou num descanso longo:
+   - recursos marcados "zera ao fim do combate" (ex.: Ritmo da Lâmina Wuju) voltam;
+   - Fúria, Arma Sagrada e Voto de Inimizade desligam (duram no máximo 1 a 10 minutos e não passam de um combate para outro).
+   Cada aparelho cuida da própria ficha: iniRender (20-mesa) chama combateAcabouNaMinhaFicha quando vê a iniciativa sumir. */
+const EFEITOS_QUE_ACABAM_COM_O_COMBATE = ['furia', 'armasag', 'votoini'];
+
+function fimDeCombateNaFicha(f) {
+  let mudou = false;
+  f.res = f.res || {};
+  allRes(f, calc(f)).forEach(r => {
+    if (r.rest === 'combate' && +f.res[r.id]) {
+      f.res[r.id] = 0;
+      mudou = true;
+    }
+  });
+  const dx = f.dmgX || {};
+  EFEITOS_QUE_ACABAM_COM_O_COMBATE.forEach(k => {
+    if (dx[k]) {
+      dx[k] = false;
+      mudou = true;
+    }
+  });
+  return mudou;
+}
+
+// chamado a cada desenho da iniciativa: guarda se havia combate e, quando ele some, limpa a ficha deste aparelho
+let combateEmCurso = false;
+function combateAcabouNaMinhaFicha() {
+  if (!SES || MP.v2 === false) return;
+  const agora = iniLigada();
+  if (agora) {
+    combateEmCurso = true;
+    return;
+  }
+  if (!combateEmCurso) return;
+  combateEmCurso = false;
+  const f = minhaFicha();
+  if (!f || ehCpr(f) || RO) return;
+  if (fimDeCombateNaFicha(f)) {
+    save(f);
+    if (view === 'ficha' && F() && F().id === f.id) renderFicha();
+    sesAvisoTxt('🏁 Combate encerrado: Fúria e recursos de "fim do combate" da sua ficha foram renovados.');
+  }
+}
+
+// descanso longo na mesa: a exaustão do seu token cai 1 nível
+function exaustaoAposDescansoLongo() {
+  const t = SES && typeof tokDaFicha === 'function' ? tokDaFicha() : null;
+  if (!t || !mpPode(t) || !(condDe(t) || []).includes('exausto')) return;
+  const nivel = Math.max(1, +(t.dados || {}).exa || 1);
+  if (nivel > 1) mpDadosSalva(t, { exa: nivel - 1 });
+  else mpDadosSalva(t, { exa: undefined, cond: condDe(t).filter(c => c !== 'exausto') });
+  sesAvisoTxt('✨ Descanso longo: exaustão ' + (nivel > 1 ? 'agora no nível ' + (nivel - 1) : 'acabou') + '.');
+}

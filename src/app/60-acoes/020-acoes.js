@@ -683,9 +683,6 @@ Object.assign(act, {
       det: areaAuto() ? 'Ao conjurar uma magia em área, a mesa abre o modo de mirar.' : 'Magias em área não abrem mais o modo de mirar; use os alvos marcados.'
     });
   },
-  cpEmBreve() {
-    show({ label: 'Sessões', total: '⏳', det: 'A mesa de Cyberpunk RED chega na próxima etapa. Por enquanto, crie e use as fichas.' });
-  },
   fxtog() {
     try {
       localStorage.fxOff = fxOn() ? '1' : '0';

@@ -1,0 +1,19 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Consertos e padrão entre os sistemas",
+ "novo": [
+  "Ficha de Cyberpunk: quando o mestre abre a sua ficha aparece \"somente leitura · Voltar à sessão\", e durante uma mesa aparece \"Em sessão · Abrir sessão\", como no D&D e no SW5e"
+ ],
+ "melhor": [
+  "Fim do combate: a Fúria, a Arma Sagrada e o Voto de Inimizade desligam sozinhos, e recursos que zeram ao fim do combate (como o Ritmo da Lâmina Wuju) voltam",
+  "Conjurador de Guerra dá vantagem para manter a concentração; Atirador de Elite e Atirador Mágico ignoram também três quartos de cobertura",
+  "Descanso longo na mesa tira um nível de exaustão do seu token",
+  "O site abre mais leve: as cores e o visual vêm num arquivo que o navegador guarda entre versões"
+ ],
+ "corrigido": [
+  "Fichas com talentos escritos em texto ganhavam o mesmo talento de todas as edições e do SW5e (a ficha de exemplo ficava com iniciativa +14); agora entra só a versão certa, e as fichas já gravadas são consertadas ao abrir",
+  "SW5e: Berserker e Monge agora têm a Defesa sem Armadura na CA; a tela inicial não diz mais que está em construção",
+  "Botões desligados agora parecem desligados",
+  "A busca por \"bag of holding\" acha a Bolsa Devoradora"
+ ]
+}

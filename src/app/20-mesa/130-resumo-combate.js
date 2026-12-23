@@ -481,7 +481,7 @@ function sconcRola(dc) {
   if (!f) return;
   const c = calc(f),
     AB = auraMinha(),
-    V = vanTeste(aoeMeuTok(), 'sv', 'con'),
+    V = conjuradorDeGuerra(f, vanTeste(aoeMeuTok(), 'sv', 'con')),
     DD = ddRola(V.dd),
     vm = vanM(V, modo === 1, modo === -1),
     piso = minimoDoDragao(f, 'conc').min || 0, // Forma Estrelada (Dragão): 9 ou menos vale 10

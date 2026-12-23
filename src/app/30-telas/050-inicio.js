@@ -175,7 +175,7 @@ function renderHome() {
             })
             .join('')
         : modoSis() === 'sw5e'
-          ? '<div class="info">Nenhuma ficha de SW5e ainda. A criação de personagens chega na próxima atualização.</div>'
+          ? '<div class="info">Nenhuma ficha de SW5e ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro herói da galáxia.</div>'
           : modoSis() === 'cpr'
             ? '<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> ' + 'para criar o seu primeiro edgerunner.</div>'
             : '<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu ' +
