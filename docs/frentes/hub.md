@@ -36,4 +36,4 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 
 ## Falta
 - ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
-- Aplicar o SQL da etapa 5; revisão geral; publicar o hub inteiro numa versão (sem esquecer CLAUDE.md, organizacao.md, registro).
+- Publicar (versão 2026.12.26-f pronta). Depois: notificações fora do hub (mensagem nova, pedido de mesa), foto no perfil, idioma quando houver a versão em inglês.

@@ -11,7 +11,9 @@ arquivos separados, para que **duas contas trabalhando ao mesmo tempo não edite
 
 Site em português (Brasil) para jogar D&D 5e (regras de 2014 e de 2024), **Cyberpunk RED** (desde a versão 2026.12.21-k) e,
 em construção, **SW5e** (Star Wars sobre o 5e).
-Nome na interface: "A Forja". Na tela inicial a pessoa escolhe o sistema (D&D, SW5e ou Cyberpunk RED) e o site inteiro muda.
+Nome na interface: "A Forja". Acima dos sistemas fica o **hub** (`#entrada`, apresentação para quem chega; `#hub`, página principal de quem
+tem conta: mesas dos três sistemas, amigos, mensagens, mesas abertas, sugestões e bugs, Pix). Escolhendo um sistema (D&D, SW5e ou
+Cyberpunk RED), o site inteiro muda.
 - **Fichas**: classes, subclasses, espécies, talentos, magias e itens das duas edições (PHB, Xanathar, Tasha,
   Mordenkainen, Costa da Espada, conteúdo de Warcraft e outros), subir/descer de nível, classes em paralelo
   (gestalt), Oficina para conteúdo próprio, importar ficha de PDF.
@@ -213,12 +215,14 @@ O dono trabalha com duas contas do Claude no mesmo repositório. Para não se at
 - `ficha.md`: repaginada da ficha de D&D.
 - `conteudo-2014.md`: conferência do conteúdo de 2014 no wikidot (próximo: espécies).
 - `importar-pdf.md`: importar ficha de PDF.
+- `hub.md`: hub (página principal universal, amigos, mensagens, mesas abertas, sugestões/bugs, Painel do dev); módulo `src/mod/hub/`.
 - `sw5e.md`: SW5e (Star Wars 5e) sobre o motor de D&D; ficha completa (E0 a E3), proficiências e Holocron (Tomo do SW5e, `src/mod/holocron/`); falta mesa e conteúdo expandido.
 - Versão publicada: a mais nova de `novidades/` (`ls novidades | tail -1`), se a Vercel aceitou a publicação. Para conferir:
   `gh api repos/yandalmeida/Forja-de-Fichas/commits/<sha>/statuses` ("rate limited" = cota do dia esgotada; publique de novo depois).
 
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
-  `banco/` estão aplicadas**, até `2026-12-21_pv_publico.sql` (aplicadas pelo conector com o ok do dono em 21/12/2026: `objs_cyberpunk` libera `cpa`/`cpd`;
+  `banco/` estão aplicadas**, até `2026-12-23_hub_ajustes.sql` (as do hub, 23/12/2026: `sugestoes`, `perfis_amigos`, `mensagens`, `mesas_publicas` e
+  `hub_ajustes`, aplicadas pelo conector com o ok do dono; a de sugestões leva o e-mail do dono no lugar de `EMAIL_DO_DONO`. Antes, em 21/12/2026: `objs_cyberpunk` libera `cpa`/`cpd`;
   `pv_publico` põe `card.pv` = `data.pvPub` {a,m,t,ca} na `membros_sessao` para fichas privadas; `save(f)` grava `pvPub`, `mpInfo` usa `cd_.pv`).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
   (`execute_sql`). Mudanças no banco: só com o ok do dono, e sempre com o arquivo SQL e o teste no repositório.
