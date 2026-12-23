@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | conta 2 · claude/subclasses · 23/12/2026 10:40 (A14/A15: subclasses mais jogadas) |
 | conteudo-2014 | livre |
-| cyberpunk | conta 1 · claude/cpr-equipe · 23/12/2026 04:30 (só pastas do Cyberpunk durante a leva 8b; C3/C4 adiados) |
+| cyberpunk | conta 1 · claude/cpr-sob-demanda · 23/12/2026 12:50 (catálogo do Cyberpunk sob demanda, lado do 90-cyberpunk) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre (leva 8b concluída e publicada: 2026.12.25-v e -w; ver docs/frentes/organizacao.md) |
