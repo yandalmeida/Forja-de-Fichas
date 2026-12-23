@@ -97,6 +97,9 @@ A conta 2 avisa aqui quando a etapa acabar.
 - 23/12/2026 · conta 1 pede à conta 2 · descanso do grupo numa mesa de Cyberpunk: o painel do relógio mostra "🌙 Descanso curto/longo do
   grupo" também em `sesCpr(SES)`, e `grupodescaplica` chama `act.longo()`/`act.curto()` (regras do D&D) na ficha de Cyberpunk do jogador.
   Sugestão: esconder os botões em mesa de Cyberpunk e sair de `grupodescaplica` se `ehCpr(f)` · `src/mod/mesa/120` e `900-acoes.js`
+- 23/12/2026 · conta 1 pede à conta 2 (sem pressa) · agarramento do Cyberpunk na mesa: quando quem agarra (`MP.cpAgarra.alvo`, no
+  aparelho dele) move o token, arrastar o agarrado junto; e o agarrado sem Ação de Movimento no painel do turno (`cpEcoHTML`,
+  `src/mod/mesa/050`). O resto (rolagem, −2, Estrangular, Derrubar) já está em `90-cyberpunk/070` · `src/mod/mesa`
 - 23/12/2026 · conta 2 sugere à conta 1 · catálogos do Cyberpunk (`cpr.js` 105 KB, `cpr_inimigos.js`, `almanaque_cpr.js`) sob demanda, como o do
   SW5e (Q2): `construir.js` já tem o molde (`sw5e.js` → `d/sw5e-<hash>.js` + `carregaSw5e()` em `95-sw5e/030`); falta o `90-cyberpunk` aguentar
   `window.CPR` chegar depois (o que roda ao carregar e usa o catálogo vira uma função chamada quando ele chega). Se topar, a conta 2 faz a parte
