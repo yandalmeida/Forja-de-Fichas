@@ -5,10 +5,10 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | livre |
+| automacao-dnd | livre · passa para a conta 2 (leva 4 começada em claude/leva2b) |
 | conteudo-2014 | livre |
 | cyberpunk | conta 2 · claude/cpr-armas-qualidade · 23/12/2026 03:10 (qualidade e acessórios das armas: 90-cyberpunk/010 e 021, cpr-ataque) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 1 · claude/leva2b · 23/12/2026 00:55 (leva 2, parte 2: criar mesa, barra da mesa, sortear nome — 20-mesa, 30-telas) |
+| organizacao | livre · passa para a conta 2 (continuar do branch claude/leva2b; ver "Passagem de bastão" no plano) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
