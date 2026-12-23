@@ -99,5 +99,10 @@ doCast com `deNovo` não chama `conjReage`, não invoca, não cria zona, não re
 negativos puxa, sem passar de quem puxou; Lasca Mental `ds:'-1d4'`). **A13** em parte: `40-ficha/167-dissipar-reviver.js` (`dissiparMagia`: efeitos com nome de
 magia do catálogo, até o círculo do espaço saem, acima teste contra 10 + círculo; `revivificar`: cura 1 com o nome da magia, que passa por `curaMorto`);
 Liberdade de Movimento e Recuo Acelerado em `EF_MAG` (texto no token).
-**Fila da leva 4:** Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
+**Leva 4, parte 3 (2026.12.25-s):** **A16** em parte: `40-ficha/065-talentos-de-golpe.js` (`TALENTOS_DE_GOLPE`, `talentosDeGolpe` no fim de `sitOpcoes`,
+`talentoDeGolpeAplica` em `sitAplica`; `tipoDaArma` lê `w.tipo` ou a tabela `WP`): Atacante Selvagem (`p.selvagem` → `melhorDeDuas` em `act.dano`, rola o dano
+inteiro duas vezes), Esmagador (empurra 1,5 m; crítico `ac:1`; sem conferir o tamanho), Perfurador (só o dado a mais no crítico; a rerrolagem de um dado não),
+Retalhador (`vp:-3`; crítico `aa:-1`), Mestre de Escudo (derrubar ou empurrar, `svPedir` FOR). Combate com Armas Grandes de 2024: `minimoDaArma` → `after.minArma`
+(090-dados) → `rolaPartes(..., minArma)` só na primeira parte. O de 2014 (rerrolar 1 e 2) ainda não.
+**Fila da leva 4:** talentos Combatente Montado, Investida, Agarrador, Líder Inspirador e Curandeiro; Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
 varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.
