@@ -523,11 +523,17 @@ Object.assign(act, {
       muda = cw[k] !== v;
     if (
       muda &&
+      !b.dataset.ok &&
       (k === 'papel' || k === 'metodo') &&
-      (cw.rol || Object.keys(cw.per).length || Object.keys(cw.kit).length || Object.keys(cw.cyb).length) &&
-      !confirm('Trocar ' + (k === 'papel' ? 'o papel' : 'o jeito de criar') + ' recomeça atributos, perícias e escolhas do pacote. Trocar mesmo?')
-    )
+      (cw.rol || Object.keys(cw.per).length || Object.keys(cw.kit).length || Object.keys(cw.cyb).length)
+    ) {
+      cpConfirma(
+        'Trocar ' + (k === 'papel' ? 'o papel' : 'o jeito de criar') + ' recomeça atributos, perícias e escolhas do pacote. Trocar mesmo?',
+        () => act.cwSet({ dataset: { ...b.dataset, ok: '1' } }),
+        'Trocar'
+      );
       return;
+    }
     cw[k] = v;
     /* trocar papel ou método recomeça os atributos; o Pacote Completo começa com 6 em tudo e 7 em INT e REF (62) */
     if (muda && (k === 'papel' || k === 'metodo')) {

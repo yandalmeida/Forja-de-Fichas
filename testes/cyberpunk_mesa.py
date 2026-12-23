@@ -406,7 +406,7 @@ with sync_playwright() as p:
     E(P,"closeModal();document.querySelector('#sesAv').textContent='';act.ecoac({dataset:{v:'dash',id:'tA'}})");W(300)
     ok('depois de Ações na NET, Correr (Ação Carnal) fica para o próximo turno','Ações na NET' in E(P,"document.querySelector('#sesAv').textContent"),E(P,"document.querySelector('#sesAv').textContent")[:120])
     # saque do Cyberpunk: eurodólares, uma arma do Mercado e um item qualquer
-    ok('mesa de Cyberpunk tem o botão de saque do mestre',E(G,"!!document.querySelector('.mprail [data-a=cpSaque]')"))
+    ok('mesa de Cyberpunk: saque no mesmo lugar dos outros sistemas (Tokens → Saques), sem botão solto',E(G,"!document.querySelector('.mprail [data-a=cpSaque]') && typeof act.mpsaque==='function'"))
     E(G,"act.cpSaque()");G.wait_for_timeout(1200)
     arma=E(G,"CPR.ARMAS[0][1]");uid_p=E(P,"SBuser.id");eb0=E(P,"+minhaFicha().cp.eb||0");na0=E(P,"minhaFicha().cp.armas.length")
     E(G,"document.querySelector('#csq-n').value='Mala do fixer';(s=>{const o=[...s.options].find(o=>o.value==='%s')||s.options[2];if(o)s.value=o.value})(document.querySelector('#csq-p'));document.querySelector('#csq-eb').value='300';document.querySelector('[data-csqi=\"0\"][data-k=n]').value=%s;act.csqMais()"%(uid_p,json.dumps(arma)));G.wait_for_timeout(900)

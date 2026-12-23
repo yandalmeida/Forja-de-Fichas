@@ -1,10 +1,5 @@
-/* saque do Cyberpunk (eurodólares e equipamento): o botão do mestre no mapa e a entrega para o jogador.
-   A janela e a entrega ficam no módulo src/mod/cpr-saque; o saque do D&D continua como está (o botão dele fica escondido no Cyberpunk) */
-function cpSaqueBotaoHTML() {
-  if (!SES || !SES.souMestre) return '';
-  return '<button class="mpt" data-a="cpSaque" data-tip="Saque: eurodólares e equipamento" aria-label="Saque: eurodólares e equipamento">'
-    + '<span class="ic">🎁</span></button>';
-}
+/* saque do Cyberpunk (eurodólares e equipamento): a entrega para o jogador. O botão do mestre é o mesmo dos outros sistemas
+   (Tokens → Saques: act.mpsaque desvia para act.cpSaque na mesa de Cyberpunk). A janela e a entrega ficam no módulo src/mod/cpr-saque. */
 const cpSaqueModulo = () => modulo('cpr-saque').catch(() => {
   sesAvisoTxt('Não deu para abrir o saque. Confira a internet e tente de novo.');
   return null;

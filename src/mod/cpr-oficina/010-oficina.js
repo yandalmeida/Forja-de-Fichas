@@ -121,29 +121,31 @@ function cpOficina() {
 function cpoValores() {
   return JSON.stringify([...document.querySelectorAll('#v-oficina .cpoed :is(input,select,textarea)')].map(i => (i.type === 'checkbox' ? i.checked : i.value)));
 }
-function cpoPodeLargar() {
-  if (!CPO.ed || cpoValores() === CPO.foto) return true;
-  return confirm('Largar o que você estava criando? O que foi digitado e não salvo se perde.');
+// pergunta num quadro do site antes de largar o formulário mudado; sem mudança, segue direto
+function cpoPodeLargar(seguir) {
+  if (!CPO.ed || cpoValores() === CPO.foto) return seguir();
+  cpConfirma('Largar o que você estava criando? O que foi digitado e não salvo se perde.', seguir, 'Largar');
 }
 document.addEventListener('change', e => {
   if (e.target && e.target.dataset && e.target.dataset.cpos != null) {
-    if (!cpoPodeLargar()) {
-      e.target.value = CPO.t;
-      return;
-    }
-    CPO.t = e.target.value;
-    CPO.ed = null;
-    cpOficina();
+    const novo = e.target.value;
+    e.target.value = CPO.t;
+    cpoPodeLargar(() => {
+      CPO.t = novo;
+      CPO.ed = null;
+      cpOficina();
+    });
   }
 });
 
 Object.assign(act, {
   cpoTipo(b) {
-    if (CPO_T[b.dataset.v] && cpoPodeLargar()) {
-      CPO.t = b.dataset.v;
-      CPO.ed = null;
-      cpOficina();
-    }
+    if (CPO_T[b.dataset.v])
+      cpoPodeLargar(() => {
+        CPO.t = b.dataset.v;
+        CPO.ed = null;
+        cpOficina();
+      });
   },
   cpoNovo() {
     CPO.ed = { tipo: CPO.t };
@@ -153,10 +155,12 @@ Object.assign(act, {
   },
   cpoEdita(b) {
     const o = HB[b.dataset.id];
-    if (!o || !cpoPodeLargar()) return;
-    CPO.ed = clone(o);
-    cpOficina();
-    scrollTo(0, 0);
+    if (!o) return;
+    cpoPodeLargar(() => {
+      CPO.ed = clone(o);
+      cpOficina();
+      scrollTo(0, 0);
+    });
   },
   cpoFecha() {
     CPO.ed = null;
@@ -231,14 +235,20 @@ Object.assign(act, {
   },
   cpoApaga(b) {
     const o = HB[b.dataset.id];
-    if (!o || !confirm('Apagar “' + (o.nome || '') + '”? Fichas que já usam continuam com a cópia delas.')) return;
-    o.deleted = true;
-    o.updatedAt = Date.now();
-    if (CPO.ed && CPO.ed.id === o.id) CPO.ed = null;
-    persistHB();
-    pushHB(o.id);
-    injectHB();
-    cpOficina();
+    if (!o) return;
+    cpConfirma(
+      'Apagar “' + (o.nome || '') + '”? Fichas que já usam continuam com a cópia delas.',
+      () => {
+        o.deleted = true;
+        o.updatedAt = Date.now();
+        if (CPO.ed && CPO.ed.id === o.id) CPO.ed = null;
+        persistHB();
+        pushHB(o.id);
+        injectHB();
+        cpOficina();
+      },
+      'Apagar'
+    );
   }
 });
 

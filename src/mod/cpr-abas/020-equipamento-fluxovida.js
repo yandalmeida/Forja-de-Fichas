@@ -1,6 +1,38 @@
 /* ================= ABAS EQUIPAMENTO E FLUXOVIDA, em cartões =================
    Mesmo desenho das outras abas: cada assunto num cartão com título (que recolhe tocando nele). */
 
+/* ---------- estilo de vida: moradia e comida do Mercado (por mês); o custo sai do dinheiro com "Pagar o mês" ---------- */
+const itensDeVida = () => ((window.CPR && CPR.MERCADO) || []).filter(m => m[3] === 'vida');
+const ehMoradia = m => /\(aluguel\)/.test(m[1]);
+function precoDoMes(texto) {
+  const alvo = semAc(
+    String(texto || '')
+      .trim()
+      .toLowerCase()
+  );
+  const item = alvo && itensDeVida().find(m => semAc(m[1].toLowerCase()) === alvo);
+  return item ? item[2] : 0;
+}
+function custoDoMesHTML(dados) {
+  const listas =
+    `<datalist id="cpvida-dl">${itensDeVida()
+      .filter(m => !ehMoradia(m))
+      .map(m => `<option value="${esc(m[1])}">${m[2]} eb/mês</option>`)
+      .join('')}</datalist>` +
+    `<datalist id="cpcasa-dl">${itensDeVida()
+      .filter(ehMoradia)
+      .map(m => `<option value="${esc(m[1])}">${m[2]} eb/mês</option>`)
+      .join('')}</datalist>`;
+  const total = precoDoMes(dados.vida) + precoDoMes(dados.casa);
+  if (!total) return listas + '<p class="mute" style="margin:6px 0 0;font-size:13px">Escolha da lista para o site calcular o custo do mês.</p>';
+  return (
+    listas +
+    `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>Custo por mês: <b>${total.toLocaleString('pt-BR')} eb</b></span>` +
+    (RO ? '' : cpBtn('cpPagaMes', 'Pagar o mês', `data-v="${total}"`, 'btn sm')) +
+    '</div>'
+  );
+}
+
 /* ---------- Equipamento ---------- */
 function cpEquipHTML(ficha, partes, seletor) {
   const dados = ficha.cp;
@@ -32,8 +64,8 @@ function cpEquipHTML(ficha, partes, seletor) {
   const recursos = `<div class="card cpbox"><h3>Recursos</h3><div class="cprec">
     <label>Dinheiro (eb) ${cpIn('eb', dados.eb, { n: 1, lab: 'Dinheiro' })}</label>
     <label>Reputação ${cpIn('rep', dados.rep, { n: 1, lab: 'Reputação' })}</label>
-    <label>Estilo de vida ${cpIn('vida', dados.vida, { lab: 'Estilo de vida' })}</label>
-    <label>Moradia ${cpIn('casa', dados.casa, { lab: 'Moradia' })}</label></div></div>`;
+    <label>Estilo de vida (comida) <input data-cp="vida" list="cpvida-dl" value="${esc(dados.vida)}" aria-label="Estilo de vida"${desativa}></label>
+    <label>Moradia <input data-cp="casa" list="cpcasa-dl" value="${esc(dados.casa)}" aria-label="Moradia"${desativa}></label></div>${custoDoMesHTML(dados)}</div>`;
   return `${mercado}<div class="cpeq">${armas}${armadura}<div class="card cpbox cpeq-veic">${cpVeicHTML(ficha)}</div>
     <div class="cpduas">${equipamento}${recursos}</div></div>`;
 }
@@ -109,6 +141,19 @@ function cpFluxoHTML(ficha) {
 }
 
 Object.assign(act, {
+  cpPagaMes(botao) {
+    if (RO) return;
+    const f = F(),
+      valor = +botao.dataset.v || 0;
+    if (!valor) return;
+    f.cp.eb = (+f.cp.eb || 0) - valor;
+    cpSalva(f);
+    show({
+      label: 'Mês pago · ' + (f.nome || ''),
+      total: '−' + valor.toLocaleString('pt-BR'),
+      det: 'Moradia e comida do mês. Sobrou ' + f.cp.eb.toLocaleString('pt-BR') + ' eb.'
+    });
+  },
   cpFluxo(botao) {
     if (RO) return;
     const ficha = F();

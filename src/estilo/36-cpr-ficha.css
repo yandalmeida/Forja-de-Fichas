@@ -76,3 +76,5 @@
 .cpofi-vazio{margin:0 0 8px;font:600 11.5px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#00ffaa}
 .cpofi .cpoi{border-left:3px solid #f5e600}
 .mprail [data-a=cpNetMesa]{position:relative}.mprail [data-a=cpNetMesa].tem::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#00e5ff;box-shadow:0 0 8px #00e5ff}
+/* celular: as abas ficam na barra do pé (013-barra-pe.js), como na ficha de D&D */
+@media(max-width:700px){#v-ficha .cptabs{display:none!important}#v-ficha .cphead .cppv{display:none}} /* os PV já ficam na barra do pé e na aba Combate */

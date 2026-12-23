@@ -457,10 +457,15 @@ Object.assign(act, {
     await gravarArquitetura(objeto, {andares});
   },
   async netApaga(botao) {
-    if (SES.souMestre && confirmarMudanca(arquiteturaPorId(botao.dataset.id)) && confirm('Apagar esta arquitetura da NET?')) {
-      await moApaga([botao.dataset.id]);
-      mesaRepinta(true);
-    }
+    if (SES.souMestre && confirmarMudanca(arquiteturaPorId(botao.dataset.id)))
+      cpConfirma(
+        'Apagar esta arquitetura da NET?',
+        async () => {
+          await moApaga([botao.dataset.id]);
+          mesaRepinta(true);
+        },
+        'Apagar'
+      );
   },
   async netConecta(botao) {
     const token = meuTokenNaMesa();
@@ -494,9 +499,12 @@ Object.assign(act, {
       return;
     }
     if (travado(estado)) {
-      if (confirm(estado.trava.n + ' impede a desconexão segura até o fim do seu próximo turno. Desconectar assim mesmo, sem segurança (você sofre o efeito do Black ICE atrás de você)?')) {
-        await desconexaoInsegura('Desconectou à força, preso pelo ' + estado.trava.n + '.');
-      }
+      const trava = estado.trava.n;
+      cpConfirma(
+        trava + ' impede a desconexão segura até o fim do seu próximo turno. Desconectar assim mesmo, sem segurança (você sofre o efeito do Black ICE atrás de você)?',
+        () => desconexaoInsegura('Desconectou à força, preso pelo ' + trava + '.'),
+        'Desconectar assim mesmo'
+      );
       return;
     }
     if (ficha && arquiteturaPorId(estado.a) && !(await usarAcao(ficha))) return;

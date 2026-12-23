@@ -41,7 +41,7 @@ function cpNetBotaoDoMapa() {
   const publica = cpNetArquiteturas().some(o => o.dados.pub);
   const dica = SES.souMestre ? 'NET: montar arquiteturas e pôr pontos de acesso' : conectado ? 'NET: você está conectado' : 'NET: invasões da rede';
   return `<button class="mpt${conectado ? ' on' : ''}${publica && !SES.souMestre ? ' tem' : ''}" data-a="cpNetMesa" data-tip="${dica}" aria-label="${dica}">`
-    + '<span class="ic">⚡</span></button>' + (typeof cpSaqueBotaoHTML === 'function' ? cpSaqueBotaoHTML() : '');
+    + '<span class="ic">⚡</span></button>'; // o Saque fica em Tokens → Saques, como nos outros sistemas (act.mpsaque)
 }
 
 /* o botão ⚡ acende sem esperar a barra redesenhar: conectado (on) e, para quem não é mestre, invasão pública aberta (tem) */
