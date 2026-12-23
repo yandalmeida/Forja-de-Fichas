@@ -117,6 +117,8 @@ function almTexto() {
 }
 function almLe() {
   const cp = modoSis();
+  // no Cyberpunk, sem o catálogo (sob demanda, 90-cyberpunk/001) ainda não há texto: não guarda a lista vazia
+  if (almCpr() && !window.ALMTX_CPR) return [];
   if (ALM.L && ALM.Lcp === cp) return ALM.L;
   ALM.Lcp = cp;
   ALM.ab.clear();
