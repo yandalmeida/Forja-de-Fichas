@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | livre (leva 4 publicada até 2026.12.25-u; subclasses A14/A15 depois da 8b) |
+| automacao-dnd | conta 2 · claude/subclasses · 23/12/2026 10:40 (A14/A15: subclasses mais jogadas) |
 | conteudo-2014 | livre |
 | cyberpunk | conta 1 · claude/cpr-equipe · 23/12/2026 04:30 (só pastas do Cyberpunk durante a leva 8b; C3/C4 adiados) |
 | ficha | livre |
