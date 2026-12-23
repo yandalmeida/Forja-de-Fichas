@@ -22,7 +22,7 @@ function cpNorm(f){seguro(f);fotoPosN(f);f.sis='cpr';f.cp=cpO(f.cp);const c=f.cp
  c.sol=cpO(c.sol);CP_SOL.forEach(o=>c.sol[o[0]]=cpN(c.sol[o[0]],0,o[3]));
  c.esp=cpO(c.esp);CP_ESP.forEach(o=>c.esp[o[0]]=cpN(c.esp[o[0]],0,10));
  c.med=cpO(c.med);c.med.cir=cpN(c.med.cir,0,10);c.med.farm=cpN(c.med.farm,0,5);c.med.crio=cpN(c.med.crio,0,5);c.med.drogas=(Array.isArray(c.med.drogas)?c.med.drogas:[]).filter(d=>CP_DROGAS.some(x=>x[0]===d)).slice(0,5);
- c.papelNt=c.papelNt==null?'':String(c.papelNt).slice(0,4000);
+ c.papelNt=c.papelNt==null?'':String(c.papelNt).slice(0,4000);if(typeof cpNormEquipe==='function')cpNormEquipe(c);
  c.fontes=['core',...(Array.isArray(c.fontes)&&c.fontes.includes('cemk')?['cemk']:[])];
  c.lista=cpA(c.lista).slice(0,60).map(y=>({n:cpS(y.n),t:cpS(y.t),nt:cpS(y.nt)}));c.pmLog=cpA(c.pmLog).slice(-200).map(y=>({d:cpS(y.d),v:cpN(y.v,-99999,99999),m:cpS(y.m)}));
  c.apar=cpO(c.apar);CP_APAR.forEach(([k])=>c.apar[k]=cpS(c.apar[k]));c.apar.desc=c.apar.desc==null?'':String(c.apar.desc).slice(0,4000);

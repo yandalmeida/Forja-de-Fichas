@@ -1,7 +1,4 @@
 {
- "src/app/90-cyberpunk/010-cyberpunk-red.js": {
-  "no-unused-vars": 1
- },
  "src/app/90-cyberpunk/040-combate-automatico-cyberpunk.js": {
   "no-unused-vars": 2
  }

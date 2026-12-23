@@ -1,0 +1,1 @@
+23/12/2026 03:20 · conta 1 · Cyberpunk: habilidades de Rockerboy, Mídia, Fixer e Executivo viram rolagens e tabelas (088-papeis-sociais.js); escudo só com escudo no equipamento ou Escudo Embutido. Versão 2026.12.25-t.

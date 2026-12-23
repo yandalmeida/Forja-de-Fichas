@@ -162,3 +162,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 23/12/2026 | Cyberpunk: munição, saúde e mente | 72,3% | 85,1% | 22,2% | 58/61 | 60/60 |
 | 23/12/2026 | Leva 4 (parte 1): concentração, Destruições, talentos de 2024 | 72,3% | 85,1% | 22,1% | 58/61 | 64/60 |
 | 23/12/2026 | Leva 4 (parte 2): usar de novo, truques, Dissipar | 72,4% | 85,1% | 22,1% | 58/61 | 64/60 |
+| 23/12/2026 | Cyberpunk: papéis sociais (C5) e escudo pelo equipamento | 72,6% | 85,1% | 22,0% | 59/61 | 64/60 |

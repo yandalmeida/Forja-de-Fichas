@@ -129,12 +129,21 @@ Object.assign(act, {
 const CP_ESCUDO_PV = 10;
 function cpEscudoAtivo(ficha) {
   const e = ficha && ficha.cp && ficha.cp.escudo;
-  return !!(e && e.on && e.pv > 0);
+  return !!(e && e.on && e.pv > 0 && cpTemEscudo(ficha));
+}
+/* o escudo só aparece para quem tem um: no equipamento (texto com "escudo") ou o cyberware Escudo Embutido.
+   Quem já estava com o escudo erguido continua vendo o controle, para poder soltar. */
+function cpEscudoEmbutido(ficha) {
+  return typeof cpCyberContagem === 'function' && !!cpCyberContagem(ficha).escudo_emb;
+}
+function cpTemEscudo(ficha) {
+  const x = ficha.cp;
+  return cpEscudoEmbutido(ficha) || /escudo/i.test(x.equip || '') || !!(x.escudo && x.escudo.on);
 }
 function cpEscudoHTML(ficha) {
   const e = ficha.cp.escudo;
-  const temEmbutido = typeof cpCyberContagem === 'function' && cpCyberContagem(ficha).escudo_emb;
-  if (!e && !temEmbutido && RO) return '';
+  const temEmbutido = cpEscudoEmbutido(ficha);
+  if (!cpTemEscudo(ficha)) return '';
   const pv = e ? e.pv : CP_ESCUDO_PV,
     max = e ? e.max : CP_ESCUDO_PV;
   const estado = !e ? 'sem escudo' : e.on ? (e.pv > 0 ? 'erguido: os ataques acertam o escudo e você não esquiva' : 'quebrado') : 'guardado';
@@ -159,6 +168,7 @@ Object.assign(act, {
     if (RO) return;
     const f = F(),
       x = f.cp;
+    if (!cpTemEscudo(f)) return;
     x.escudo = x.escudo || { on: false, pv: CP_ESCUDO_PV, max: CP_ESCUDO_PV };
     const pedido = botao.dataset.v;
     if (pedido === 'erguer') x.escudo.on = true;

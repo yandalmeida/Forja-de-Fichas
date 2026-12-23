@@ -304,3 +304,12 @@ telescópica +1 a 51 m ou mais fora de rajada (não soma com a Lente de Aumento)
 `cpEscudoAtivo` em 021) e os pedidos de padronização: barra do pé no celular (`013-barra-pe.js`), `cpConfirma` (`005-confirma.js`) no lugar dos
 `confirm()`, aba "Anotações", Saque só em Tokens → Saques. Falta da leva 6: habilidades de Rockerboy, Mídia, Executivo e Fixer (C5), Upgrade/Fabricação
 do Tech além da Bancada, ciberpsicose (C7), mais inimigos, escudo só para quem tem o escudo no equipamento.
+
+**Conta 1 (23/12/2026, versão 2026.12.25-t):** C5 feito para os papéis sociais, conferido no livro básico traduzido (p. 154-161) que o dono
+mandou. `src/app/90-cyberpunk/088-papeis-sociais.js` tem as tabelas (`CP_ROCK_PUBLICO`, `cpMidiaChance`, `CP_MIDIA_PROVAS`, `CP_MIDIA_RUMOR`,
+`CP_FIXER_FAIXAS`, `CP_EXEC_BENEFICIOS`, `CP_EXEC_LEALDADE`), os cartões (`cpPapelSocialHTML`, chamado pela aba Papel em `cpr-abas/030`) e as ações
+`cpRockImpacto`, `cpMidiaCredito`, `cpMidiaPassivo`, `cpFixerPechincha`, `cpExecAdd/Tira/Leal/Pedido`. Equipe do Executivo em `f.cp.equipe`
+[{n,cargo,oculto,leal}] (`cpNormEquipe` no `cpNorm`; fichas antigas levam os nomes da lista com cargo de equipe para lá uma vez). A lista do
+Executivo virou "Contatos na corporação". Escudo: `cpTemEscudo(f)` (equipamento com "escudo", Escudo Embutido ou escudo já erguido) esconde o
+controle e bloqueia `act.cpEscudo` e `cpEscudoAtivo`. Falta da leva 6: Upgrade/Fabricação do Tech além da Bancada, ciberpsicose (C7), mais
+inimigos, tabelas de status dos membros da equipe do Executivo (o livro tem 5 cargos com 6 linhas cada), C3/C4 opcionais.

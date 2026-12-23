@@ -76,7 +76,7 @@ const CP_PAPEL_REGRA = {
   midia:
     'O mestre rola em segredo Credibilidade + 1d10 pelo menos duas vezes por semana e conta o melhor rumor que você ouviu (DV 7, 9, 11 ou 13). Ao publicar, o público acredita conforme a sua faixa; +1 com uma prova clara, +2 com mais de 4 provas. Sorte não vale aqui.',
   executivo:
-    'A corporação dá benefícios conforme o nível: no 1 um terno de grife, no 2 moradia corporativa (que melhora em níveis maiores), plano de saúde Trauma Team a partir do 6 e membros de equipe a partir do 3 (mais no 5, 7 e 9), com cargos visíveis e papéis secretos.',
+    'A corporação dá benefícios conforme o nível: no 1 um terno de grife, no 2 moradia corporativa (que melhora em níveis maiores), plano de saúde Trauma Team a partir do 6 e membros de equipe no 3, no 5 e no 9, cada um com Lealdade, um trabalho de fachada e um de verdade.',
   policial:
     'Em perigo, role 1d10: se tirar o seu nível de Reforço ou menos, chega um grupo de colegas armados e blindados conforme a sua faixa. No 10, chegam dois grupos.',
   fixer:
@@ -165,6 +165,7 @@ function cpPapelHTML(f, c) {
   }
   if (x.papel === 'netrunner') corpo = cpNetCaixa(f);
   if (x.papel === 'nomade') corpo = cpNomadeHTML(f);
+  if (!corpo && typeof cpPapelSocialHTML === 'function') corpo = cpPapelSocialHTML(f, c);
   if (cpTemKit(f) && (x.papel === 'netrunner' || x.cyber.some(y => /neuroport/i.test(y.n)))) corpo += cpQhHTML(f);
   if (x.papel === 'policial')
     corpo = `<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Role 1d10: ${rk} ou menos, o reforço vem.</p>${cpBtn('cpReforco', '🎲 Chamar reforço', '', 'btn pri')}</div>`;
@@ -219,11 +220,11 @@ const CP_LISTA = {
     'Suas matérias, investigações e as fontes que você protege.'
   ],
   executivo: [
-    'Equipe',
+    'Contatos na corporação',
     'Nome',
-    'Cargo',
-    ['Guarda-costas', 'Agente secreto', 'Motorista', 'Netrunner', 'Tech', 'Medtech', 'Outro'],
-    'Membros da equipe que a corporação te dá (a partir do nível 3, mais no 5, 7 e 9). Anote o cargo visível e o papel secreto.'
+    'Quem é',
+    ['Chefe', 'Colega', 'Rival', 'Contato no RH', 'Outro'],
+    'Gente da empresa que pode ajudar ou atrapalhar. A equipe com Lealdade fica no cartão Equipe.'
   ],
   policial: [
     'Parceiros e casos',
