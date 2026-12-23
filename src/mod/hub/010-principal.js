@@ -76,7 +76,7 @@ const HUB_MUNDO_LINHA = { dnd: 'Fantasia de 2014 e 2024', sw5e: 'Star Wars nas r
 
 function hubMundosHTML() {
   const conta = hubFichasPorSistema();
-  const fichasTx = n => n + (n > 1 ? ' fichas' : ' ficha');
+  const fichasTx = n => n + (n > 1 ? ' personagens' : ' personagem');
   return ['dnd', 'sw5e', 'cpr']
     .map(s => {
       const linha = conta[s] ? fichasTx(conta[s]) : HUB_MUNDO_LINHA[s];
@@ -101,6 +101,9 @@ function desenhaHub() {
     `<h1>${nome ? 'Olá, ' + esc(nome) + '.' : 'Bem-vindo à Forja.'}</h1><p>Suas mesas, seus mundos e quem joga com você, num lugar só.</p></div>` +
     '<div class="hubAcoes"><button class="btn hubPri" data-a="hubcriar">Criar mesa</button>' +
     '<button class="btn hubSec" data-a="hubcodigo">Entrar com código</button></div></header>' +
+    // os mundos logo no topo: é por eles que se chega às fichas e às mesas de cada sistema
+    `<section class="hubMundosTopo" aria-label="Mundos"><h2 class="hubTitulo2">Seus mundos</h2><p>Abra um sistema para ver os seus personagens e as mesas dele.</p>` +
+    `<div class="hubMundos hubMundosFaixa">${hubMundosHTML()}</div></section>` +
     '<div class="hubGrade"><div>' +
     pedidosMesaHTML() +
     hubContinuaHTML() +
@@ -109,7 +112,6 @@ function desenhaHub() {
     '</div><div>' +
     amigosHTML() +
     '</div></div>' +
-    `<h2 class="hubTitulo2">Mundos</h2><div class="hubMundos hubMundosFaixa">${hubMundosHTML()}</div>` +
     `<div class="hubFala">${faleHTML()}${hubApoioHTML()}</div>` +
     hubNovidadeHTML();
   confereDev();

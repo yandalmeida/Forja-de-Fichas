@@ -112,7 +112,9 @@ body[data-forja] #hubFundo{display:block}
 
 /* mundos: os três sistemas, cada um com o seu símbolo */
 .hubMundos{display:grid;gap:12px}
-.hubTitulo2{font-size:21px;font-weight:700;margin:32px 0 12px}
+.hubTitulo2{font-size:21px;font-weight:700;margin:0 0 4px}
+.hubMundosTopo{margin:0 0 24px}
+.hubMundosTopo>p{color:var(--hubMudo);margin:0 0 12px}
 .hubMundosFaixa{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hubMundosFaixa .hubMundo{background:var(--hubVidro);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .hubMundo{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;
@@ -335,3 +337,15 @@ body[data-visitante][data-view=novidades] #brasas.on{display:block}
 body[data-visitante] #v-novidades details{background:rgba(28,21,18,.72);border-color:#3a2c26}
 body[data-visitante] #v-novidades h1,body[data-visitante] #v-novidades h2{font-family:Ic,'Cinzel',Georgia,serif}
 body[data-visitante] .fab,body[data-visitante] .tray{display:none}
+
+/* mundos no topo: cartões maiores, com a cor do sistema e um "Abrir" à vista */
+.hubMundosTopo .hubMundo{grid-template-columns:64px minmax(0,1fr) auto;padding:18px 20px;border-color:color-mix(in srgb,var(--cor) 35%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--cor) 16%,transparent),var(--hubVidro) 70%)}
+.hubMundosTopo .hubMundo svg{width:64px;height:64px}
+.hubMundosTopo .hubMundo b{font-size:21px}
+.hubMundosTopo .hubMundo::before{content:'Abrir';grid-column:3;grid-row:1;align-self:center;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;
+  background:var(--cor);color:#15132d}
+.hubAv.comFoto{overflow:visible}
+.hubAv img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+@media (max-width:600px){.hubMundosTopo .hubMundo{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 14px}
+  .hubMundosTopo .hubMundo svg{width:44px;height:44px}.hubMundosTopo .hubMundo b{font-size:18px}}

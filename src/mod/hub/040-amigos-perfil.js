@@ -34,9 +34,11 @@ const iniciais = nome =>
 const corDoNome = nome => ['dnd', 'sw5e', 'cpr'][[...String(nome || '')].reduce((soma, c) => soma + c.charCodeAt(0), 0) % 3];
 
 /* presença: true/'online' = verde, 'ausente' = amarelo, o resto sem bolinha */
-function avatarHTML(pessoa, presenca) {
+function avatarHTML(pessoa, presenca, foto) {
   const marca = presenca === true || presenca === 'online' ? ' data-on' : presenca === 'ausente' ? ' data-ausente' : '';
-  return `<span class="hubAv" data-s="${corDoNome(pessoa.nome)}"${marca}>${esc(iniciais(pessoa.nome))}</span>`;
+  // foto: a da própria conta (a mesma do topo, pfFoto); os outros aparecem com as iniciais
+  const dentro = foto ? `<img src="${esc(foto)}" alt="">` : esc(iniciais(pessoa.nome));
+  return `<span class="hubAv${foto ? ' comFoto' : ''}" data-s="${corDoNome(pessoa.nome)}"${marca}>${dentro}</span>`;
 }
 
 const STATUS_TX = { online: 'Online', ausente: 'Ausente', invisivel: 'Invisível' };
@@ -55,7 +57,7 @@ function meuCartaoHTML() {
     .join('');
   const sistemas = (p.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
   return (
-    `<div class="meuCartao"><div class="meuTopo">${avatarHTML(p, status === 'invisivel' ? '' : status)}<div><b>${esc(p.nome)}</b>` +
+    `<div class="meuCartao"><div class="meuTopo">${avatarHTML(p, status === 'invisivel' ? '' : status, pfFoto())}<div><b>${esc(p.nome)}</b>` +
     `<small>${esc(p.frase || PAPEL_TX[p.papel] || 'Sem frase ainda')}</small></div>` +
     '<button class="btn sm hubSec" data-a="perfilmeu">Configurar</button></div>' +
     (sistemas ? `<div class="hubTags">${sistemas}</div>` : '') +
@@ -200,7 +202,7 @@ async function abrePerfil(userId) {
       `<button class="btn ghost" data-a="perfilbloqueia" data-v="${userId}">Bloquear</button>` +
       `<button class="btn ghost" data-a="perfildenuncia" data-v="${userId}">Denunciar</button>`;
   modal(
-    `<div class="perfilTopo">${avatarHTML(pessoa, amizade && amizade.online)}<div><h3>${esc(pessoa.nome)}</h3>` +
+    `<div class="perfilTopo">${avatarHTML(pessoa, amizade && amizade.online, sou ? pfFoto() : '')}<div><h3>${esc(pessoa.nome)}</h3>` +
       `<p class="mute">${esc(PAPEL_TX[pessoa.papel] || '')}${pessoa.papel ? ' · ' : ''}na Forja desde ${new Date(pessoa.criado).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</p></div></div>` +
       (pessoa.frase ? `<p class="perfilFrase">${esc(pessoa.frase)}</p>` : '') +
       (sistemas ? `<div class="hubTags">${sistemas}</div>` : '') +

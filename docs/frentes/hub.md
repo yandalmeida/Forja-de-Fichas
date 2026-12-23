@@ -53,3 +53,8 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 ## Falta
 - ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
 - Publicar (versão 2026.12.26-f pronta). Depois: notificações fora do hub (mensagem nova, pedido de mesa), foto no perfil, idioma quando houver a versão em inglês.
+
+## Ajustes depois do lançamento (2026.12.26-g)
+- Mundos saíram do pé da página para o topo (`section.hubMundosTopo` em `desenhaHub`, antes da `.hubGrade`), com cartões maiores na cor
+  do sistema e um "Abrir" (`::before`); no celular ficam compactos. Contagem passou a dizer "personagens".
+- `avatarHTML(pessoa, presenca, foto)`: o meu cartão e o meu perfil usam `pfFoto()` (a foto da conta, a mesma do topo); amigos seguem com iniciais.
