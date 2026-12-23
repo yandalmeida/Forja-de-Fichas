@@ -10,5 +10,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | conta 1 · claude/cpr-mirado · 23/12/2026 13:50 (C3 tiro mirado, C4 agarramento) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | livre (leva 8b concluída e publicada: 2026.12.25-v e -w; ver docs/frentes/organizacao.md) |
+| organizacao | conta 2 · claude/cpr-sob-demanda · 23/12/2026 13:50 (catálogo do Cyberpunk sob demanda) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
