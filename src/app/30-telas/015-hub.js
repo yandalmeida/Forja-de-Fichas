@@ -8,6 +8,24 @@ function renderEntrada() {
   brIni();
 }
 
+/* visitante: sem conta e sem ter escolhido "continuar sem conta" (o arranque, 10-nucleo/040, liga quando confirma que não há
+   sessão). Enquanto dura, o site fica na apresentação: Tomo, sistemas e mesas só depois de entrar ou escolher seguir sem conta;
+   as Novidades abrem no visual da apresentação e o logo volta para ela. */
+let visitante = false;
+function marcaVisitante(sim) {
+  visitante = !!sim;
+  if (visitante) document.body.dataset.visitante = '1';
+  else delete document.body.dataset.visitante;
+  const logo = $('claude-header .logo');
+  if (logo) logo.setAttribute('href', visitante ? '#entrada' : '#hub');
+}
+/* telas que o visitante pode abrir: a apresentação, as novidades e a lista de mesas quando veio de um convite (#sessao/CÓDIGO) */
+function telaDoVisitante(tela) {
+  if (!visitante || tela === 'entrada' || tela === 'novidades') return tela;
+  if (tela === 'sessoes' && sesCodIn) return tela;
+  return 'entrada';
+}
+
 /* a página principal é um módulo (src/mod/hub/): a base só desenha o esqueleto e pede o módulo */
 let hubModulo = null;
 function renderHub() {
@@ -44,6 +62,8 @@ Object.assign(act, {
   hubsis(b) {
     closeModal();
     poeModo(b.dataset.v);
+    // visitante: guarda o sistema escolhido e pede para entrar (ou seguir sem conta) antes de abrir
+    if (visitante) return SB ? loginTela() : go('inicio');
     go('inicio');
   }
 });

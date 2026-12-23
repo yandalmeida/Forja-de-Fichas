@@ -410,6 +410,9 @@ Object.assign(act, {
       localStorage.setItem('forja.semconta', '1');
     } catch (e) {}
     fecharLogin();
+    // saiu do modo visitante: da apresentação, segue para o sistema escolhido (30-telas/015)
+    marcaVisitante(false);
+    if (view === 'entrada') go('inicio');
     show({ label: 'Sem conta', total: '✓', det: 'Suas fichas ficam salvas neste navegador. Use o botão Entrar no topo quando quiser criar uma conta.' });
   },
   entrarconta() {

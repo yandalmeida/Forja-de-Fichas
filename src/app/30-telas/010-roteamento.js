@@ -44,6 +44,13 @@ function route() {
     if (h === 'sessao') sesCodIn = '';
   }
   if (h.startsWith('tomo/')) h = 'tomo';
+  {
+    const permitida = telaDoVisitante(h); // visitante fica na apresentação (015)
+    if (permitida !== h) {
+      history.replaceState(null, '', '#' + permitida);
+      h = permitida;
+    }
+  }
   view =
     h === 'ficha' && !(cur && fichas[cur] && !fichas[cur].deleted)
       ? 'inicio'

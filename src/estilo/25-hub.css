@@ -1,7 +1,7 @@
 /* ================= HUB: APRESENTAÇÃO (#entrada) E PÁGINA PRINCIPAL (#hub) =================
    Identidade da Forja, neutra entre os três sistemas: carvão, aço e brasa. As variáveis valem só nessas duas telas,
    por cima do tema do sistema escolhido (data-sis). */
-body[data-view=entrada],body[data-forja]{
+body[data-view=entrada],body[data-forja],body[data-visitante]{
   --hubBg:#120d0b;--hubPainel:#1c1512;--hubPainel2:#261c18;--hubTinta:#f4ebe2;--hubMudo:#b7a89c;--hubLinha:#3a2c26;
   --hubBrasa:#ff7a1f;--hubBrasa2:#ffb347;--hubAco:#aeb4bc;
   min-height:100vh;background:radial-gradient(1200px 700px at 75% 10%,#2a1610 0%,transparent 60%) fixed,var(--hubBg);color:var(--hubTinta)}
@@ -320,3 +320,15 @@ body[data-view=entrada] claude-header .novbt,body[data-view=entrada] #contaBtn{b
 .meuStatus i[data-st=invisivel]{background:transparent;border:2px solid var(--hubMudo);box-sizing:border-box}
 .hubAv[data-ausente]::after{content:'';position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#f2c14e;border:2px solid #1a1834}
 .meuCartao .hubNota{margin:0}
+
+/* visitante (sem conta): sem Tomo nem troca de sistema no topo; as Novidades no carvão da apresentação (30-telas/015) */
+body[data-visitante] #tomoBt,body[data-visitante] #sisBt{display:none}
+body[data-visitante]{color-scheme:dark;--bg:#120d0b;--ink:#f4ebe2;--mute:#b7a89c;--line:#3a2c26;--panel:#1c1512;--panel2:#261c18;--acc:#ff7a1f;--accInk:#1b0b04}
+body[data-visitante] claude-header{background:rgba(18,13,11,.6);border-bottom-color:#3a2c26;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+body[data-visitante] claude-header .logo{color:#f4ebe2}
+body[data-visitante] claude-header .logo svg{color:#ff7a1f}
+body[data-visitante] claude-header .novbt,body[data-visitante] #contaBtn{background:rgba(255,255,255,.04);border-color:#3a2c26;color:#f4ebe2}
+body[data-visitante][data-view=novidades] #brasas.on{display:block}
+body[data-visitante] #v-novidades details{background:rgba(28,21,18,.72);border-color:#3a2c26}
+body[data-visitante] #v-novidades h1,body[data-visitante] #v-novidades h2{font-family:Ic,'Cinzel',Georgia,serif}
+body[data-visitante] .fab,body[data-visitante] .tray{display:none}

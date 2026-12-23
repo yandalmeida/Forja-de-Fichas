@@ -40,6 +40,11 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   na Conta). Cartão do próprio perfil no bloco de amigos com status online/ausente/invisível (`banco/2026-12-23_status.sql`, **aplicado**,
   `meu_status()`, `meus_amigos().presenca`; teste `testes/banco_status.mjs`).
 
+- Visitante (sem conta e sem "seguir sem conta"; `marcaVisitante`/`telaDoVisitante` em `015-hub.js`, ligado no arranque de
+  `10-nucleo/040`): a rota só deixa abrir `#entrada`, `#novidades` e a lista de mesas de um convite; o topo esconde Tomo e troca
+  de sistema; o logo aponta para `#entrada`; as portas dos sistemas pedem para entrar (guardam o sistema); "seguir sem conta"
+  sai do modo visitante e abre o sistema escolhido. Novidades do visitante no visual da apresentação (`body[data-visitante]`).
+
 ## Falta
 - ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
 - Publicar (versão 2026.12.26-f pronta). Depois: notificações fora do hub (mensagem nova, pedido de mesa), foto no perfil, idioma quando houver a versão em inglês.

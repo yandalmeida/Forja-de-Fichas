@@ -56,6 +56,30 @@ with sync_playwright() as p:
         pagina.wait_for_timeout(1500)
         return pagina
 
+    # visitante (sem conta e sem "seguir sem conta"): fica na apresentação
+    g = abre('', semconta=False)
+    ok('visitante: começa na apresentação, sem Tomo no topo', g.evaluate('view') == 'entrada' and not g.locator('#tomoBt').is_visible())
+    ok('visitante: o logo volta para a apresentação', g.get_attribute('claude-header .logo', 'href') == '#entrada')
+    rotas = {}
+    for h in ('#tomo', '#inicio', '#hub', '#oficina'):
+        g.evaluate(f"location.hash='{h}'")
+        g.wait_for_timeout(300)
+        rotas[h] = g.evaluate('view')
+    ok('visitante: Tomo, sistema, hub e Oficina voltam para a apresentação', set(rotas.values()) == {'entrada'}, rotas)
+    g.evaluate("location.hash='#novidades'")
+    g.wait_for_timeout(500)
+    ok('visitante: Novidades abre no visual da apresentação', g.evaluate('view') == 'novidades' and g.evaluate('document.body.dataset.visitante') == '1' and not g.evaluate('document.body.dataset.forja'))
+    g.evaluate("location.hash='#entrada'")
+    g.wait_for_timeout(300)
+    g.click('.hubPortas [data-a=hubsis][data-v=sw5e]')
+    g.wait_for_timeout(400)
+    ok('visitante: a porta de um sistema pede para entrar', g.locator('#loginTela').count() == 1)
+    g.click('[data-a=semconta]')
+    g.wait_for_timeout(1200)
+    ok('seguir sem conta abre o sistema escolhido e libera o site', g.evaluate('view') == 'inicio' and g.evaluate('modoSis()') == 'sw5e' and not g.evaluate('visitante'))
+    ok('visitante sem erros', not g.erros, g.erros)
+    g.close()
+
     # apresentação
     g = abre('#entrada')
     ok('apresentação abre', g.locator('#v-entrada').is_visible() and g.locator('#v-entrada h1').count() == 1)

@@ -35,10 +35,12 @@ let contextoDaForja = false;
 function marcaContextoDaForja(tela) {
   if (tela === 'entrada' || tela === 'hub') contextoDaForja = true;
   else if (tela !== 'novidades' && tela !== 'conta') contextoDaForja = false;
-  const noHub = tela === 'hub' || ((tela === 'novidades' || tela === 'conta') && contextoDaForja);
+  // o visitante vê as Novidades no visual da apresentação (body[data-visitante], 015), não no do hub
+  const noHub = tela === 'hub' || ((tela === 'novidades' || tela === 'conta') && contextoDaForja && !visitante);
   if (noHub) document.body.dataset.forja = '1';
   else delete document.body.dataset.forja;
   aplicaVisualDoHub();
+  if (tela === 'novidades' && (visitante || noHub)) brIni(); // brasas atrás das Novidades do visitante; fora dele, desliga
 }
 
 function escolhaVisualDoHub() {

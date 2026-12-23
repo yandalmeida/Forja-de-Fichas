@@ -863,7 +863,10 @@ async function iniciarSupa() {
         sc = localStorage.getItem('forja.semconta');
       } catch (e) {}
       // visitante novo vê a apresentação da Forja (30-telas/015-hub); a caixa de entrar abre pelo "Começar a forjar"
+      if (!sc) marcaVisitante(true); // 30-telas/015: fica na apresentação até entrar ou seguir sem conta
       if (!sc && !location.hash.slice(1)) go('entrada');
+      else if (!sc && !location.hash.startsWith('#ver/') && telaDoVisitante(location.hash.slice(1).split('/')[0]) !== location.hash.slice(1).split('/')[0])
+        route();
       else if (!sc && !location.hash.startsWith('#ver/') && location.hash !== '#entrada') loginTela();
     }
   } catch (e) {
@@ -877,6 +880,7 @@ function entrouSupa(u) {
     return;
   }
   SBuser = u;
+  if (typeof marcaVisitante === 'function') marcaVisitante(false);
   if (CR_P)
     setTimeout(() => {
       if (CR_P) crAbre(...CR_P);
