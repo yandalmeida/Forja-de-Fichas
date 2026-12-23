@@ -242,6 +242,8 @@ function forcaVital(f) {
    Passo Distante: a cada turno, ação bônus para se teletransportar de novo até 18 m (o token se move à mão).
    Aljava Veloz: entra como ataque bônus de 2 ataques em atkInfo (20-mesa/050). */
 function botaoDaMagiaAtivaHTML(f) {
+  const deNovo = botaoMagiaDeNovoHTML(f); // Arma Espiritual, Raio de Bruxa... (166-magia-de-novo)
+  if (deNovo) return deNovo;
   if (!RO && /^animar objetos$/i.test(f.conc || ''))
     return `<button class="btn sm" data-a="objcomanda" title="Ação bônus: os objetos atacam neste turno">Comandar objetos</button>`;
   if (RO || !/^passo distante$/i.test(f.conc || '')) return '';

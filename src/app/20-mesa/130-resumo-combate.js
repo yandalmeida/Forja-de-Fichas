@@ -135,6 +135,11 @@ function danoDe(src, ...a) {
 async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
   const t = MP.toks.get(tid);
   if (!t || !v) return;
+  // Toque Arrepiante (efeito scura): não recupera PV enquanto durar
+  if (cura && efsDe(t).some(e => e.scura)) {
+    sesAvisoTxt('💀 ' + esc(mpInfo(t).nome) + ' não pode recuperar PV agora (Toque Arrepiante).');
+    return;
+  }
   if (cura)
     try {
       fxPlay({ k: 'cura', x: t.x, y: t.y, r: mpCel() * (+t.tam || 1) * 0.7, c: 'cura' });

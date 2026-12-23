@@ -1843,6 +1843,9 @@ Object.assign(act, {
     document.querySelectorAll('[data-a=mgk]').forEach(x => x.classList.toggle('on', x.dataset.v === MGF.k));
     mgFiltra();
   },
+  magiadenovo() {
+    usarMagiaDeNovo();
+  },
   atordoar(b) {
     const f = F();
     if (!f) return;

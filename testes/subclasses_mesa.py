@@ -192,6 +192,20 @@ with sync_playwright() as p:
     ok('Assassinar (2014): acerto contra surpreso é crítico (não em 2024)', r == '[true,false,false]', r)
     ok('Magia Elevada: o alvo escolhido tem desvantagem na salvaguarda', E("svExtra({v:[],d:[]},{id:'t1',dados:{}},{dados:{at:'des',elev:'t1'}}).d.includes('Magia Elevada')") and not E("svExtra({v:[],d:[]},{id:'t2',dados:{}},{dados:{at:'des',elev:'t1'}}).d.includes('Magia Elevada')"))
     ok('Magia Estendida (2024): vantagem para manter a concentração', E("conjuradorDeGuerra({tl:[],conc:'Voo',concEstendida:'Voo'},{v:[],d:[]}).v.includes('Magia Estendida')") and not E("conjuradorDeGuerra({tl:[],conc:'Voo',concEstendida:''},{v:[],d:[]}).v.length"))
+    # "Usar de novo" enquanto concentra: botão na faixa e uso sem gastar espaço (Raio de Bruxa vira 1d12 automático)
+    r = json.loads(E("""(()=>{const f=norm({...clone(fichas.feras),id:'bruxa',sis:'2024',classes:[{c:'mago',n:5}],magias:[{nome:'Raio de Bruxa',nv:1,prep:true}],
+        conc:'Raio de Bruxa',concNv:2,slots:{1:1},dmgX:{}});fichas.bruxa=f;save(f);openFicha('bruxa');
+      const bt=botaoDaMagiaAtivaHTML(f);const sh=show;let L=null;show=o=>{L=o};usarMagiaDeNovo();show=sh;const g=F();
+      return JSON.stringify([bt.includes('magiadenovo')&&bt.includes('ação bônus'),L&&L.label,L&&L.total>=1&&L.total<=12,g.slots[1],g.conc,
+        botaoDaMagiaAtivaHTML({...f,conc:'Bênção'})])})()"""))
+    ok('Usar de novo: botão "ação bônus" no Raio de Bruxa de 2024', r[0] and r[5] == '', r)
+    ok('Usar de novo: 1d12 sem gastar espaço e sem perder a concentração', r[2] and r[3] == 1 and r[4] == 'Raio de Bruxa', r)
+    # efeitos dos truques
+    r = json.loads(E("""(()=>{const m=n=>{const e=EF_MAG[n];return [e.quando||'falha',e.sr||0,e.vp||0,e.scura||0,e.mt||0,e.ds||'']};
+      return JSON.stringify([m('toque chocante'),m('raio de gelo'),m('toque arrepiante'),m('chicote de espinhos'),m('lasca mental'),
+        reaLivre({id:'q',dados:{efs:[{id:'e',sr:1}]}}),efDetalhe({sr:1,scura:1})])})()"""))
+    ok('truques: Toque Chocante (sem reações), Raio de Gelo (−3 m), Toque Arrepiante (sem cura), Chicote (puxa 3 m), Lasca Mental (−1d4)',
+       r[:5] == [['acerto', 1, 0, 0, 0, ''], ['acerto', 0, -3, 0, 0, ''], ['acerto', 0, 0, 1, 0, ''], ['acerto', 0, 0, 0, -3, ''], ['falha', 0, 0, 0, 0, '-1d4']] and r[5] is False and r[6] == 'sem reações · não recupera PV', r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

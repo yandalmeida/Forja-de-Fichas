@@ -1247,8 +1247,11 @@ function doCast(i, modo, lv) {
   const f = F(),
     c = calc(f),
     sp = f.magias[i],
+    // "Usar de novo" enquanto concentra (166-magia-de-novo): sem contramágica, invocação, zona nem nova concentração
+    deNovo = CB.deNovo && CB.deNovo.nome === sp.nome ? CB.deNovo : null,
     d = (() => {
-      const q = spDef(f, sp.nome),
+      const q0 = spDef(f, sp.nome),
+        q = q0 && deNovo && deNovo.d ? { ...q0, ...deNovo.d } : q0,
         e = CB.tpE && CB.tpE.i === i ? CB.tpE.t : null;
       CB.tpE = null;
       if (!q) return q;
@@ -1258,6 +1261,7 @@ function doCast(i, modo, lv) {
       return q;
     })(),
     nv = +sp.nv;
+  CB.deNovo = null;
   lv = +lv || nv;
   if (modo === 'slot') f.slots[lv] = (+f.slots[lv] || 0) + 1;
   if (modo === 'pact') f.pactUsed = (+f.pactUsed || 0) + 1;
@@ -1271,7 +1275,7 @@ function doCast(i, modo, lv) {
     }
     cgX.cg = +cgX.cg - 1;
   }
-  if (!CB.semConj && SES) conjReage(tokDaFicha());
+  if (!CB.semConj && SES && !deNovo) conjReage(tokDaFicha());
   const tkE = tokDaFicha(),
     gE = CB.mag && CB.mag.i === i ? CB.mag.g : null,
     raC = CB.rai,
@@ -1290,7 +1294,7 @@ function doCast(i, modo, lv) {
       }
     }
   }
-  {
+  if (!deNovo) {
     const vn = String(sp.nome || '').toLowerCase();
     if (SES && /forma et[ée]rea|etereidade|etherealness/.test(vn)) {
       const mt = aoeMeuTok();
@@ -1336,9 +1340,10 @@ function doCast(i, modo, lv) {
   efEu(ef, sp.nome);
   let aviso = '';
   if (ef && efTxt(ef)) aviso += ' · 🎭 ' + efTxt(ef);
-  if (d && d.conc) {
+  if (d && d.conc && !deNovo) {
     if (f.conc && f.conc !== sp.nome) aviso = ' · encerrou ' + f.conc;
     f.conc = sp.nome;
+    f.concNv = lv;
     f.concEstendida = CB.metaEstendida ? sp.nome : '';
     CB.metaEstendida = false;
     // dano extra preso a esta concentração (Marca do Caçador, Bruxaria...): conjurar de novo liga, mesmo se foi desligado à mão
@@ -1440,8 +1445,8 @@ function doCast(i, modo, lv) {
   }
   const svC = efC && efQ === 'falha' && SVN[kind] ? efC : null;
   const usaAr = cmA !== null ? cmA : areaAuto(),
-    zM = zonaMolde(f, d, sp, st, kind, dm),
-    zT = zonaDe(d, sp) && cbOn('zon');
+    zM = deNovo ? null : zonaMolde(f, d, sp, st, kind, dm),
+    zT = !deNovo && zonaDe(d, sp) && cbOn('zon');
   const ar = usaAr && (SVN[kind] || zT) && SES && $('#mapa') ? areaSp(f, d, sp) : null;
   if (
     ar &&
