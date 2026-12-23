@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | livre |
 | conteudo-2014 | livre |
-| cyberpunk | conta 1 · claude/cpr-reforco · 23/12/2026 20:20 (reforço do policial) |
+| cyberpunk | conta 1 · claude/cpr-pedidos · 23/12/2026 21:10 (descanso do grupo e agarramento na mesa) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre (catálogo do Cyberpunk sob demanda publicado: 2026.12.26-b) |
