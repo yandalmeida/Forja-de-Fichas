@@ -190,3 +190,4 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 | 23/12/2026 | Catálogo do Cyberpunk sob demanda (2026.12.26-b); D&D: primeira tela 811 → 777 KB | 82,3% | 85,4% | 60,2% | 59/61 | 64/60 |
 | 23/12/2026 | Cyberpunk: Data Pool com favoritos e link; Briga dos inimigos (2026.12.26-c) | 82,3% | 85,4% | 60,2% | 59/61 | 64/60 |
 | 23/12/2026 | Visual do Cyberpunk e do SW5e na Conta (2026.12.26-d) | 82,2% | 85,5% | 60,0% | 59/61 | 64/60 |
+| 23/12/2026 | Aparência própria nas fichas de Cyberpunk e SW5e (2026.12.26-e) | 82,2% | 85,5% | 59,9% | 59/61 | 64/60 |

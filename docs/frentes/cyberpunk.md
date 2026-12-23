@@ -344,3 +344,6 @@ como no Tomo das Brasas e no Holocron (C10/P12). Os livros de que dispomos (bás
 (`src/app/10-nucleo/068-visual-dos-modos.js`): `PALETAS_DOS_MODOS`, `FONTES_DOS_MODOS`, `FUNDOS_DO_SW5E` (CSS `data-swf` em `35-sw5e.css`),
 `visualDoModoHTML` (no lugar do aviso em `temaFixoNaConta`), `aplicaVisualDoModo` (chamado por `aplicaTema`; cor e fundo da ficha vencem),
 `act.pfsis`/`pfsisreset`. Escolhas em `PF.temaSis[modo]` = {pal, fundo, fonte}. Cartões das paletas em `40-conta.css` (`.vm-cpr`, `.vm-sw5e`).
+Fichas (2026.12.26-e): `visualDaFichaHTML(f)` (068) é a "Aparência da ficha" do Cyberpunk (`cpPersoHTML`, cpr-abas/030) e do SW5e (`temaHTML`,
+070): paleta `f.tema.pal`, fundo `cpf`/céu `swf`, letras `fsis`, cor própria e contorno. `aplicaVisualDoModo(raiz, estilo, temaDaFicha)` junta
+Conta e ficha (`visualEmVigor`); a cor própria da ficha vence a paleta.

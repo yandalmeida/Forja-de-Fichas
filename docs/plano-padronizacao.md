@@ -103,6 +103,7 @@ A conta 2 avisa aqui quando a etapa acabar.
 - 23/12/2026 · conta 1 avisa a conta 2 (pedido direto do dono) · visual próprio do Cyberpunk e do SW5e na Conta: arquivo novo
   `10-nucleo/068-visual-dos-modos.js`; mexi pouco em `070-sistema-regras.js` (`aplicaTema` chama `aplicaVisualDoModo` e tira `--sup` e
   `data-swf`; `temaFixoNaConta` mostra `visualDoModoHTML`), em `40-conta.css` (cartões `.vmpal`) e em `35-sw5e.css` (céus `data-swf`). 2026.12.26-d
+  E nas fichas (2026.12.26-e): `temaHTML` de ficha com `temaFixo` devolve `visualDaFichaHTML(f)` (068) no lugar do corte do `temaHTMLCompleto`.
 - 23/12/2026 · conta 2 sugere à conta 1 · catálogos do Cyberpunk (`cpr.js` 105 KB, `cpr_inimigos.js`, `almanaque_cpr.js`) sob demanda, como o do
   SW5e (Q2): `construir.js` já tem o molde (`sw5e.js` → `d/sw5e-<hash>.js` + `carregaSw5e()` em `95-sw5e/030`); falta o `90-cyberpunk` aguentar
   `window.CPR` chegar depois (o que roda ao carregar e usa o catálogo vira uma função chamada quando ele chega). Se topar, a conta 2 faz a parte

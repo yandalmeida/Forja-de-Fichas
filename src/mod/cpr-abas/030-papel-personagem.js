@@ -183,8 +183,7 @@ function cpPapelHTML(f, c) {
 }
 function cpPersoHTML(f) {
   const x = f.cp,
-    a = x.apar,
-    T = f.tema || {};
+    a = x.apar;
   return `<div class="cols cpcbt"><div class="grid">
  <div class="card cpbox"><h3>Retrato</h3><div class="row" style="gap:16px;align-items:center">${f.foto ? fotoImg(f, '', 'cpfoto', 'Retrato de ' + esc(f.nome)) : `<div class="cpfoto cpsemfoto">Sem foto</div>`}<div class="grid" style="gap:8px">${RO ? '' : `<label class="btn" style="cursor:pointer">${f.foto ? 'Trocar foto' : 'Escolher foto'}<input type="file" accept="image/*" id="fotoIn" hidden></label><button class="btn ghost" data-a="cpTokEd" data-id="${esc(f.id)}">✨ Estilizar token</button>${f.foto ? '<button class="btn ghost" data-a="fotoaj"' + (FAJ === f.id ? ' aria-pressed="true"' : '') + '>Ajustar enquadramento</button><button class="btn ghost" data-a="fotorm" style="color:var(--acc)">Remover</button>' : ''}`}</div></div>${RO ? '' : fotoAjHTML(f)}<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece no topo da ficha e na lista.</p></div>
  <div class="card cpbox"><h3>Identidade e aparência</h3><div class="cpapar">${CP_APAR.map(([k, n]) => `<label>${n}${cpIn('apar.' + k, a[k], { lab: n })}</label>`).join('')}</div>
@@ -197,11 +196,7 @@ function cpPersoHTML(f) {
        `<button class="chip${x.fontes.includes(k) ? ' on' : ''}" data-a="cpFonte" data-v="${k}" aria-pressed="${x.fontes.includes(k)}"${k === 'core' || RO ? ' disabled' : ''}>${n}</button>`
    )
    .join('')}</div></div>
-  <div class="card cpbox"><h3>Aparência da ficha</h3><p class="mute" style="font-size:13px;margin:0">Só muda o visual desta ficha.</p>
-  <label class="cpwl">Cor de destaque</label><div class="chips">${CORES.map(([k, n, c]) => `<button class="chip ${(T.cor || '') === k ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${k}" style="gap:6px"><i style="width:14px;height:14px;border-radius:50%;background:${k ? c : '#ff3355'};display:inline-block"></i>${k ? n : 'Neon (padrão)'}</button>`).join('')}<label class="chip ${T.cor === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-hex" value="${T.hex || '#ff3355'}" style="width:36px;height:36px;min-height:0;padding:0;border:0;background:none"></label></div>
-  <label class="cpwl">Contorno do retrato</label><div class="chips">${[['', 'Padrão', 'var(--gold)'], ...CORES.slice(1)].map(([k, n, c]) => `<button class="chip ${(T.anel || '') === k ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${k}" style="gap:6px"><i style="width:14px;height:14px;border-radius:50%;border:3px solid ${c};display:inline-block"></i>${n}</button>`).join('')}<label class="chip ${T.anel === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-anel" value="${T.anelHex || '#f5e600'}" style="width:36px;height:36px;min-height:0;padding:0;border:0;background:none"></label></div>
-  <label class="cpwl">Fundo</label><div class="chips">${CP_FUNDOS.map(([k, n]) => `<button class="chip ${(T.cpf || '') === k ? 'on' : ''}" data-a="tema" data-k="cpf" data-v="${k}">${n}</button>`).join('')}</div>
-  ${Object.keys(T).length ? '<button class="btn sm ghost" data-a="temareset">Voltar ao padrão</button>' : ''}</div></div></div>`;
+  ${visualDaFichaHTML(f) /* paleta, fundo, letras, cor e contorno: 10-nucleo/068 */}</div></div>`;
 }
 /* lista própria de cada papel: [título, rótulo do nome, rótulo do tipo, opções do tipo, dica] */
 const CP_LISTA = {

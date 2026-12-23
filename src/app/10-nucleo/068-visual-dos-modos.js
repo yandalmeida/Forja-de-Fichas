@@ -3,8 +3,8 @@
    SISTEMAS), então essas opções não valem lá. Em vez de nada, cada um ganha escolhas com a cara do seu mundo:
    - Cyberpunk: paletas de corporações e gangues de Night City, fundos da Rede e letras de terminal;
    - SW5e: paletas das facções da galáxia, céus diferentes e letras de painel de nave.
-   A escolha fica em PF.temaSis[modo] = {pal, fundo, fonte} (vai junto com o perfil, sem mudar o banco). Uma ficha com cor ou fundo
-   próprios continua passando na frente (aplicaTema, 070). */
+   A escolha fica em PF.temaSis[modo] = {pal, fundo, fonte} (vai junto com o perfil, sem mudar o banco). Cada ficha pode ter as suas
+   (f.tema.pal, fsis e cpf/swf, na "Aparência da ficha"), que passam na frente da Conta (aplicaTema, 070). */
 
 /* paletas: [chave, nome, frase, destaque (--acc), tinta sobre o destaque (--accInk), apoio (--sup), dourado (--gold)] */
 const PALETAS_DOS_MODOS = {
@@ -70,14 +70,27 @@ function escolhaVisualDoModo(modo) {
 const paletaDoModo = (modo, chave) => (PALETAS_DOS_MODOS[modo] || []).find(p => p[0] === (chave || '')) || null;
 const fonteDoModo = (modo, chave) => (FONTES_DOS_MODOS[modo] || []).find(x => x[0] === (chave || '')) || null;
 
-/* chamado por aplicaTema: põe a paleta, a fonte e o fundo do modo. corDaFicha: a ficha tem cor própria (ela vence a paleta). */
-function aplicaVisualDoModo(raiz, estilo, corDaFicha, fundoDaFicha) {
+/* o que vale agora no modo: a escolha da Conta, com o que a ficha aberta tiver de próprio por cima.
+   Na ficha, as chaves são pal (paleta), fsis (letras) e cpf (fundo do Cyberpunk) ou swf (céu do SW5e). */
+function visualEmVigor(modo, temaDaFicha) {
+  const conta = escolhaVisualDoModo(modo);
+  const T = temaDaFicha || {};
+  return {
+    pal: T.pal || conta.pal || '',
+    fonte: T.fsis || conta.fonte || '',
+    fundo: (modo === 'cpr' ? T.cpf : T.swf) || conta.fundo || ''
+  };
+}
+
+/* chamado por aplicaTema: põe a paleta, a fonte e o fundo do modo. Uma cor própria da ficha (T.cor) vence a paleta. */
+function aplicaVisualDoModo(raiz, estilo, temaDaFicha) {
   const modo = modoSis();
   delete raiz.dataset.swf;
   if (!temModoVisualProprio(modo)) return;
-  const escolha = escolhaVisualDoModo(modo);
+  const T = temaDaFicha || {};
+  const escolha = visualEmVigor(modo, T);
   const paleta = escolha.pal ? paletaDoModo(modo, escolha.pal) : null;
-  if (paleta && !corDaFicha) {
+  if (paleta && !T.cor) {
     estilo.setProperty('--acc', paleta[3]);
     estilo.setProperty('--accInk', paleta[4]);
     estilo.setProperty('--sup', paleta[5]);
@@ -88,9 +101,65 @@ function aplicaVisualDoModo(raiz, estilo, corDaFicha, fundoDaFicha) {
     fonteVem(fonte);
     estilo.setProperty('--ff', 'Ic,' + fonte[2]);
   }
-  const fundo = fundoDaFicha || escolha.fundo || '';
-  if (modo === 'cpr' && fundo && fundosDoModo('cpr').some(z => z[0] === fundo)) raiz.dataset.cpf = fundo;
+  const fundo = escolha.fundo;
+  const fundosCpr = typeof CP_FUNDOS !== 'undefined' ? CP_FUNDOS : [];
+  if (modo === 'cpr' && fundo && fundosCpr.some(z => z[0] === fundo)) raiz.dataset.cpf = fundo;
   if (modo === 'sw5e' && fundo && FUNDOS_DO_SW5E.some(z => z[0] === fundo)) raiz.dataset.swf = fundo;
+}
+
+/* cartões das paletas: na Conta (ação pfsis) e na ficha (ação tema, chave pal) */
+function cartoesDePaletaHTML(modo, marcada, acao, chave) {
+  return PALETAS_DOS_MODOS[modo]
+    .map(([valor, nome, frase, acc, tinta, sup, gold]) => {
+      const on = (marcada || '') === valor;
+      return (
+        `<button class="vmpal${on ? ' on' : ''}" data-a="${acao}" data-k="${chave}" data-v="${valor}" aria-pressed="${on}" ` +
+        `style="--p-acc:${acc};--p-ink:${tinta};--p-sup:${sup};--p-gold:${gold}">` +
+        `<span class="vmcores" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(nome)}</b><small>${esc(frase)}</small></button>`
+      );
+    })
+    .join('');
+}
+const chipVisual = (acao, chave, valor, marcado, nome, estiloExtra = '') =>
+  `<button class="chip${marcado === valor ? ' on' : ''}" data-a="${acao}" data-k="${chave}" data-v="${valor}" aria-pressed="${marcado === valor}"` +
+  `${estiloExtra ? ` style="${estiloExtra}"` : ''}>${esc(nome)}</button>`;
+
+/* aparência de uma ficha de Cyberpunk ou de SW5e: paleta, fundo, letras, cor própria e contorno do retrato */
+function visualDaFichaHTML(f) {
+  const modo = mundoDe(f);
+  if (!temModoVisualProprio(modo)) return '';
+  const T = f.tema || {};
+  const chaveFundo = modo === 'cpr' ? 'cpf' : 'swf';
+  const fundos = (modo === 'cpr' && typeof CP_FUNDOS !== 'undefined' ? CP_FUNDOS : FUNDOS_DO_SW5E)
+    .map(([valor, nome]) => chipVisual('tema', chaveFundo, valor, T[chaveFundo] || '', nome))
+    .join('');
+  const fontes = FONTES_DOS_MODOS[modo]
+    .map(([valor, nome, familia]) => chipVisual('tema', 'fsis', valor, T.fsis || '', nome, `font-family:${familia.replace(/"/g, "'")}`))
+    .join('');
+  const bola = cor => `<i style="width:14px;height:14px;border-radius:50%;background:${cor};display:inline-block"></i>`;
+  const cores = CORES.map(
+    ([valor, nome, cor]) =>
+      `<button class="chip ${(T.cor || '') === valor ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${valor}" style="gap:6px">` +
+      `${valor ? bola(cor) : ''}${valor ? esc(nome) : 'Da paleta'}</button>`
+  ).join('');
+  const aneis = [['', 'Padrão', 'var(--gold)'], ...CORES.slice(1)]
+    .map(
+      ([valor, nome, cor]) =>
+        `<button class="chip ${(T.anel || '') === valor ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${valor}" style="gap:6px">${bola(cor)}${esc(nome)}</button>`
+    )
+    .join('');
+  const pergunta = modo === 'cpr' ? 'Que cores este edgerunner veste?' : 'Por qual lado da galáxia este herói luta?';
+  return (
+    `<div class="card cpbox vmficha"><h3>Aparência da ficha</h3><p class="mute" style="font-size:13px;margin:0 0 8px">${pergunta} ` +
+    `Só muda esta ficha; sem escolha, vale o visual da sua Conta.</p>` +
+    `<div class="vmpals vm-${modo}">${cartoesDePaletaHTML(modo, T.pal, 'tema', 'pal')}</div>` +
+    `<label class="csep">${modo === 'cpr' ? 'Fundo' : 'Céu'}</label><div class="chips">${fundos}</div>` +
+    `<label class="csep">Letras dos títulos</label><div class="chips">${fontes}</div>` +
+    `<label class="csep">Cor de destaque própria</label><div class="chips">${cores}</div>` +
+    `<label class="csep">Contorno do retrato</label><div class="chips">${aneis}</div>` +
+    (Object.keys(T).length ? '<button class="btn sm ghost csep" data-a="temareset">Voltar ao padrão</button>' : '') +
+    '</div>'
+  );
 }
 
 /* a seção da Conta: paletas como cartões com as cores de cada uma, fundos e letras dos títulos */
@@ -98,23 +167,13 @@ function visualDoModoHTML() {
   const modo = modoSis();
   const S = sistemaAtual();
   const escolha = escolhaVisualDoModo(modo);
-  const cartoes = PALETAS_DOS_MODOS[modo]
-    .map(([chave, nome, frase, acc, tinta, sup, gold]) => {
-      const marcada = (escolha.pal || '') === chave;
-      return (
-        `<button class="vmpal${marcada ? ' on' : ''}" data-a="pfsis" data-k="pal" data-v="${chave}" aria-pressed="${marcada}" ` +
-        `style="--p-acc:${acc};--p-ink:${tinta};--p-sup:${sup};--p-gold:${gold}">` +
-        `<span class="vmcores" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(nome)}</b><small>${esc(frase)}</small></button>`
-      );
-    })
-    .join('');
-  const chip = (chaveCampo, chave, nome, estiloExtra = '') =>
-    `<button class="chip${(escolha[chaveCampo] || '') === chave ? ' on' : ''}" data-a="pfsis" data-k="${chaveCampo}" data-v="${chave}" ` +
-    `aria-pressed="${(escolha[chaveCampo] || '') === chave}"${estiloExtra ? ` style="${estiloExtra}"` : ''}>${esc(nome)}</button>`;
+  const cartoes = cartoesDePaletaHTML(modo, escolha.pal, 'pfsis', 'pal');
   const fundos = fundosDoModo(modo)
-    .map(([chave, nome]) => chip('fundo', chave, nome))
+    .map(([chave, nome]) => chipVisual('pfsis', 'fundo', chave, escolha.fundo || '', nome))
     .join('');
-  const fontes = FONTES_DOS_MODOS[modo].map(([chave, nome, familia]) => chip('fonte', chave, nome, `font-family:${familia.replace(/"/g, "'")}`)).join('');
+  const fontes = FONTES_DOS_MODOS[modo]
+    .map(([chave, nome, familia]) => chipVisual('pfsis', 'fonte', chave, escolha.fonte || '', nome, `font-family:${familia.replace(/"/g, "'")}`))
+    .join('');
   const textoPaleta = modo === 'cpr' ? 'De que lado da Rua você está?' : 'A que lado da galáxia você serve?';
   return (
     `<h3>Visual do ${esc(S.nome)}</h3><p class="mute cdica">${textoPaleta} Vale nas telas do ${esc(S.nome)}; ` +
