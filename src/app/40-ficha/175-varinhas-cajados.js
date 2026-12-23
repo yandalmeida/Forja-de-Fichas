@@ -50,5 +50,3 @@ function magiasDosItens(f) {
   }
 }
 /* cargas que um uso gasta */
-const custoDaCarga = sp => Math.max(1, +((sp && sp.def) || {}).custo || 1);
-/* exported magiasDosItens, custoDaCarga */

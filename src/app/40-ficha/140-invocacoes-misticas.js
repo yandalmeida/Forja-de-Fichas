@@ -2,9 +2,6 @@
 function invBruxo(f) {
   return f.classes.find(x => x.c === 'bruxo');
 }
-function invVer(f) {
-  return f.sis === '2014' ? '14' : f.sis === '2024' ? '24' : '*';
-}
 function invPk(f, x) {
   if (x.pk === 'phb') return true;
   if (f.sis === 'hb') return true;
@@ -81,24 +78,5 @@ function invHTML(f, c) {
       ` ${f.inv.length > max ? `<p style="color:var(--acc);font-size:14px;margin:8px 0 0">Você tem mais invocações do que o nível permite (${max}).</p>` : ''}
 ` +
       ` ${max ? `<button class="btn sm" style="margin-top:10px" data-a="invpick">+ Invocação</button>` : ''}</div>`)
-  );
-}
-function invPick() {
-  const f = F(),
-    b = invBruxo(f);
-  if (!b) return;
-  const n = +b.n,
-    v = invVer(f),
-    I = window.INV;
-  const all = Object.entries(I)
-    .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invPk(f, x))
-    .map(([k, x]) => [k, x, invPorque(f, k, x, n)])
-    .sort((a, b) => !!a[2] - !!b[2] || a[1].n.localeCompare(b[1].n));
-  const max = window.INV_N(f.sis, n);
-  modal(
-    `<h3>Invocações Místicas</h3><p class="mute" style="margin-top:0;font-size:14px">Bruxo ${n} · ${(f.inv || []).length}/${max} escolhidas.` +
-      ` Opções indisponíveis aparecem esmaecidas com o motivo.</p>` +
-      `<div class="grid">${all.map(([k, x, why]) => `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center${why ? ';opacity:.55' : ''}">` + `<div><b>${esc(x.n)}</b> <span class="mute" style="font-size:13px">${x.lv > 1 ? x.lv + 'º' : ''}${x.pacto ? ' · ' + PACTOS[x.pacto] : ''}${x.rq ? ' · ' + esc(x.rq) : ''}${x.pk !== 'phb' ? ' · ' + esc(PACKS[x.pk] || x.pk) : ''}${x.rep ? ' · repetível' : ''}</span>` + `<div class="mute" style="font-size:14px">${esc(x.r)}</div>${why ? `<div style="font-size:13px;color:var(--acc)">${esc(why)}</div>` : ''}</div>${why ? '' : `<button class="btn sm pri" data-a="invadd" data-v="${k}">Escolher</button>`}</div>`).join('')}</div>` +
-      `<div class="row" style="margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }

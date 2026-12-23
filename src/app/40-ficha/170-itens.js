@@ -70,9 +70,6 @@ const invPeso = f => f.itens.reduce((s, x) => s + (+x.kg || 0) * (+x.q || 1), 0)
    Não causa dano. 2014: ataque à distância (1,5/4,5 m); se acertar, uma criatura Grande ou menor fica contida.
    2024: troca um ataque; o alvo faz salvaguarda de DES (CD 8 + DES + proficiência) ou fica contido.
    Nos dois casos, escapar é uma ação com teste de FOR (Atletismo) CD 10, ou 5 de dano cortante na rede (CA 10). */
-function redeExtra(f, c) {
-  return { after: null, rede: { sis: f.sis === '2014' ? '2014' : '2024', cd: 8 + c.m.des + c.pb } };
-}
 function redeAplica(R, src, alvos, acertos) {
   const grandeOuMenor = id => (+(MP.toks.get(id) || {}).tam || 1) <= 2;
   const escapar = ' Para escapar: ação com teste de FOR (Atletismo) CD 10, ou 5 de dano cortante na rede.';

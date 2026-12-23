@@ -88,10 +88,3 @@ function destruicaoAplica(o, escolha, src, alvos) {
 }
 
 /* conjurada pela ficha fora do golpe: não rola dano agora; o próximo acerto leva (sem gastar outro espaço) */
-function destruicaoConjurada(f, sp, nivel) {
-  if (!destruicaoDe(sp.nome)) return false;
-  f.destPend = { n: sp.nome, nv: nivel };
-  save(f);
-  return true;
-}
-/* exported destruicoesNoAcerto, destruicaoAplica, destruicaoConjurada */

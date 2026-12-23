@@ -1,13 +1,6 @@
 /* ================= FORMA SELVAGEM (Guia de Bestas) ================= */
 const NDT = n => (n === 0.125 ? '1/8' : n === 0.25 ? '1/4' : n === 0.5 ? '1/2' : String(n));
 /* Forma Selvagem no mapa: o token ganha o nome e o tamanho da fera (usa o mesmo caminho das transformações) */
-function formaTok(f, B) {
-  if (!SES || !f || typeof tfToken !== 'function') return;
-  try {
-    if (B) tfToken(f, true, { id: 'ws', n: B[0], tam: { Grande: 2, Enorme: 3, Imensa: 4 }[B[1]] || 1 });
-    else tfToken(f, false);
-  } catch (e) {}
-}
 function formaLim(f) {
   const cl = f.classes.find(x => x.c === 'druida');
   if (!cl || +cl.n < 2) return null;

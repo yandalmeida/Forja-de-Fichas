@@ -1,0 +1,12 @@
+{
+ "pasta": "40-ficha",
+ "modulo": "ficha",
+ "nome": "Ficha",
+ "explica": "A maior parte da tela da ficha de D&D e SW5e é o módulo src/mod/ficha, baixado ao abrir uma ficha (ou com calma, logo depois da primeira tela).",
+ "semSessao": "nunca: sem a ficha baixada, a provisória carrega o módulo e chama a de verdade em seguida",
+ "condicao": "true",
+ "espera": 1,
+ "ficam": ["F","allRes","addItem","addFeat","aoEntrarEmFuria","condPede","dadoArtesMarciais","defCls","destruicaoAplica","destruicoesNoAcerto","ehMonjeMisericordia","equilibra","escGrupos","escOk","escOpts","invOf","invPk","invPorque","magTxt","magiasDosItens","mcMods","mcOf","melhorDeDuas","minimoDaArma","pontoDoMonge","redeAplica","resEsp","rmFeat","skXTx","talentoDeGolpeAplica","talentosDeGolpe","tempGanha","tfAtiva","upd","wpKg","infoMag","efEdHTML","faixaDaFichaHTML","frCab","ftPick","spStats","dmgExpr","tier","minimoDoDragao","conjuradorDeGuerra","protecaoArcanaAbsorve","rollConc"],
+ "instrucoesNaBase": [],
+ "carregamSempre": ["renderFicha","frAbre","renderLu","renderCat","renderFtp","renderPerp","tfeRender","invVer"]
+}

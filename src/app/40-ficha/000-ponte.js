@@ -1,0 +1,278 @@
+/* GERADO por ferramentas/separa-pasta.js ficha: não edite à mão.
+   A maior parte da tela da ficha de D&D e SW5e é o módulo src/mod/ficha, baixado ao abrir uma ficha (ou com calma, logo depois da primeira tela).
+   Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
+   Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem a ficha baixada, a provisória carrega o módulo e chama a de verdade em seguida), as que não estão em
+   FICHA_SEMPRE não fazem nada. */
+const FICHA_SEMPRE = new Set(['renderFicha', 'frAbre', 'renderLu', 'renderCat', 'renderFtp', 'renderPerp', 'tfeRender', 'invVer']);
+let fichaCarregando = null;
+function carregaFicha() {
+  return fichaCarregando || (fichaCarregando = modulo('ficha').catch(e => ((fichaCarregando = null), Promise.reject(e))));
+}
+/* ações (data-a) que vivem no módulo: o despachante de cliques carrega antes de chamar */
+for (const a of [
+  'abjurar',
+  'apagar',
+  'artmag',
+  'artmagt',
+  'atk',
+  'atordoar',
+  'atrtest',
+  'attr',
+  'bestatk',
+  'bidar',
+  'cast',
+  'castja',
+  'catmag',
+  'caxadd',
+  'caxold',
+  'caxon',
+  'caxrm',
+  'centelha',
+  'chk',
+  'cmadd',
+  'cmdesc',
+  'cmlivre',
+  'cmpack',
+  'companheiro',
+  'compcria',
+  'curto',
+  'dadoscura',
+  'dadoscurafaz',
+  'dicas',
+  'dmg',
+  'docast',
+  'edtx',
+  'efrep',
+  'eftog',
+  'endconc',
+  'eqadd',
+  'escadd',
+  'escdel',
+  'escpick',
+  'escroll',
+  'escsub',
+  'espmag',
+  'espnat',
+  'estpick',
+  'estrela',
+  'estreladesliga',
+  'estrelaliga',
+  'exportar',
+  'expulsar',
+  'fbmais',
+  'feradd',
+  'ferafuria',
+  'ferem',
+  'ferlv',
+  'ferr',
+  'ferrm',
+  'flabre',
+  'flhp',
+  'fonte',
+  'forcavital',
+  'formaentrar',
+  'formapv',
+  'formasair',
+  'frcompleta',
+  'frfecha',
+  'fsis',
+  'ftback',
+  'ftok',
+  'ftpick',
+  'ftrm',
+  'ftsel',
+  'ftset',
+  'ftsk',
+  'galhos',
+  'gest',
+  'glu',
+  'hbtalnovo',
+  'hbtsalvar',
+  'hbtset',
+  'hbtsk',
+  'hbtvoltar',
+  'hd',
+  'hpc',
+  'hpd',
+  'hpt',
+  'idiadd',
+  'idirm',
+  'imnovo',
+  'inata',
+  'infomag',
+  'ini',
+  'insp',
+  'interv14',
+  'invadd',
+  'invdel',
+  'invgnovo',
+  'invmag',
+  'invmodo',
+  'invpick',
+  'iranat',
+  'itadd',
+  'itcustom',
+  'lamatk',
+  'ldok',
+  'livre',
+  'ljabre',
+  'ljadd',
+  'ljcat',
+  'ljdel',
+  'ljok',
+  'ljpag',
+  'ljq',
+  'ljrar',
+  'ljver',
+  'longo',
+  'luok',
+  'luroll',
+  'luset',
+  'lvl',
+  'lvldesce',
+  'magiadenovo',
+  'magtipo',
+  'manadd',
+  'manpick',
+  'manpost',
+  'manrm',
+  'manuse',
+  'maocura',
+  'maosUsar',
+  'mcafl',
+  'mcafldel',
+  'mccura',
+  'mcdef',
+  'mcedit',
+  'mcest',
+  'mcfer',
+  'mcfercic',
+  'mcfertrat',
+  'mcles',
+  'mclesdel',
+  'mcnova',
+  'mcsalva',
+  'mcteste',
+  'metasel',
+  'mgk',
+  'mgrm',
+  'morte',
+  'musalva',
+  'musopip',
+  'oftok',
+  'pact',
+  'passodistante',
+  'perpok',
+  'petadd',
+  'petdel',
+  'petpick',
+  'petuse',
+  'prep',
+  'psiadd',
+  'psipick',
+  'psiq',
+  'psirm',
+  'psital',
+  'psiuse',
+  'pvreset',
+  'radiancia',
+  'rconc',
+  'recupera',
+  'res',
+  'resed',
+  'resq',
+  'resroll',
+  'rmclasse',
+  'rmmag',
+  'rmorte',
+  'save',
+  'semdesc',
+  'sentido',
+  'setface',
+  'setpacto',
+  'setsub',
+  'setterr',
+  'skill',
+  'skr',
+  'slot',
+  'spatk',
+  'svr',
+  'tab',
+  'talmag',
+  'tempf',
+  'tfatk',
+  'tfdmg',
+  'tfeadd',
+  'tfed',
+  'tfedel',
+  'tfegen',
+  'tfentra',
+  'tferm',
+  'tfesalva',
+  'tfesemimg',
+  'tfetog',
+  'tfnova',
+  'tfsai',
+  'togdesc'
+])
+  ACOES_SOB_DEMANDA.set(a, carregaFicha);
+// na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?ficha=depois testa
+// o carregamento sob demanda, como no site publicado
+if (location.hostname === 'forja.test') {
+  if (!/ficha=depois/.test(location.search)) carregaFicha();
+}
+// no site publicado o módulo não atrasa a primeira tela: é baixado com calma 1 s depois (quando o navegador está livre),
+// para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
+else
+  aoIniciar(() =>
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaFicha().catch(() => {})) : carregaFicha().catch(() => {})), 1000)
+  );
+function fichaChama(nome, args) {
+  // as de entrada devolvem a promessa: quem chama pode esperar
+  if (FICHA_SEMPRE.has(nome)) return carregaFicha().then(() => window[nome](...args));
+  carregaFicha().then(() => window[nome](...args));
+  return undefined;
+}
+function abateAvisa(...a) {
+  return fichaChama('abateAvisa', a);
+}
+function abateRecebe(...a) {
+  return fichaChama('abateRecebe', a);
+}
+function areaSp(...a) {
+  return fichaChama('areaSp', a);
+}
+function castMenu(...a) {
+  return fichaChama('castMenu', a);
+}
+function combateAcabouNaMinhaFicha(...a) {
+  return fichaChama('combateAcabouNaMinhaFicha', a);
+}
+function condProcessa(...a) {
+  return fichaChama('condProcessa', a);
+}
+function doCast(...a) {
+  return fichaChama('doCast', a);
+}
+function formaTok(...a) {
+  return fichaChama('formaTok', a);
+}
+function frAbre(...a) {
+  return fichaChama('frAbre', a);
+}
+function invVer(...a) {
+  return fichaChama('invVer', a);
+}
+function renderCat(...a) {
+  return fichaChama('renderCat', a);
+}
+function renderLu(...a) {
+  return fichaChama('renderLu', a);
+}
+function renderPerp(...a) {
+  return fichaChama('renderPerp', a);
+}
+function tfeRender(...a) {
+  return fichaChama('tfeRender', a);
+}
+/* exported carregaFicha, abateAvisa, abateRecebe, areaSp, castMenu, combateAcabouNaMinhaFicha, condProcessa, doCast, formaTok, frAbre, invVer, renderCat, renderLu, renderPerp, tfeRender */

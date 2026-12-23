@@ -1,4 +1,10 @@
 {
+ "pasta": "20-mesa",
+ "modulo": "mesa",
+ "nome": "Mesa",
+ "explica": "A maior parte da mesa virtual é o módulo src/mod/mesa, baixado só quando alguém entra numa mesa (ou com calma, alguns segundos depois da primeira tela).",
+ "semSessao": "sem SES (fora de uma mesa) e sem TV",
+ "condicao": "SES || TV",
  "ficam": [
   "semAc",
   "temTal",
@@ -196,5 +202,8 @@
  ],
  "instrucoesNaBase": [
   "mpReset();"
+ ],
+ "importa": [
+  "ficha"
  ]
 }

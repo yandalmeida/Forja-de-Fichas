@@ -38,7 +38,7 @@ A conta 2 está separando o estado da mesa e movendo mesa, ficha e núcleo para 
 Como ficou a mesa (passo 1): `src/app/20-mesa/` é só a **base** (estado `SES`, `MP`, `MO`, `CB`... e as funções que a ficha, o núcleo
 e as telas usam fora de uma mesa) mais `000-ponte.js` (gerado); o resto está em `src/mod/mesa/`, baixado ao entrar numa mesa ou alguns
 segundos depois da primeira tela. As funções do módulo continuam com o mesmo nome no `window` (o Cyberpunk chama como antes).
-Não edite à mão `000-ponte.js` nem `src/mod/mesa/999-ponte.js`: saem de `node ferramentas/separa-mesa.js` (ver o arquivo).
+Não edite à mão `000-ponte.js` nem `src/mod/mesa/999-ponte.js`: saem de `node ferramentas/separa-pasta.js mesa` (configuração em `ferramentas/separa/mesa.json`).
 A conta 2 avisa aqui quando a etapa acabar.
 
 ## Levas (em ordem)

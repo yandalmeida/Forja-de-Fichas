@@ -1,15 +1,16 @@
-// Separa a pasta src/app/20-mesa em duas partes:
-//   - a BASE, que continua sendo carregada com a página (estado da mesa: SES, MP, MO, CB...; e as funções que a ficha, o núcleo
-//     e as outras telas usam fora de uma mesa), em src/app/20-mesa/;
-//   - o resto, que vira o módulo src/mod/mesa/ e só é baixado quando alguém entra numa mesa (carregaMesa, na ponte).
-// Para o código que fica de fora continuar chamando as funções que foram para o módulo pelo mesmo nome, o script escreve
-// src/app/20-mesa/000-ponte.js: uma função provisória por nome, que carrega o módulo e chama a de verdade; quando o módulo
+// Separa uma pasta de src/app (a mesa, a ficha...) em duas partes:
+//   - a BASE, que continua sendo carregada com a página (estado e as funções que o resto do site usa fora dali), em src/app/<pasta>/;
+//   - o resto, que vira o módulo src/mod/<modulo>/ e só é baixado quando precisa (carrega<Nome>, na ponte).
+// Para o código de fora continuar chamando as funções que foram para o módulo pelo mesmo nome, o script escreve
+// src/app/<pasta>/000-ponte.js: uma função provisória por nome, que carrega o módulo e chama a de verdade; quando o módulo
 // carrega, ele troca as provisórias pelas de verdade (window[nome] = ...), no fim do módulo (999-ponte.js).
 //
-// Uso:  node ferramentas/separa-mesa.js            mostra o que iria para cada lado (nada muda)
-//       node ferramentas/separa-mesa.js --aplica   reescreve os arquivos
-// O que fica na base sai de ferramentas/mesa-base.json ("ficam": nomes) + tudo de que eles precisam, e de todo nome que não é
-// função e é usado fora da mesa (estado e tabelas).
+// Uso:  node ferramentas/separa-pasta.js mesa            mostra o que iria para cada lado (nada muda)
+//       node ferramentas/separa-pasta.js mesa --aplica   reescreve os arquivos
+//       --chamadas: funções da base que chamam funções do módulo (cada uma é um ponto em que, fora de uso, a provisória responde)
+// A configuração fica em ferramentas/separa/<modulo>.json: "pasta", "modulo", "nome" (para os nomes gerados), "condicao" (quando
+// a provisória carrega e chama a de verdade, além das de "carregamSempre"), "ficam" (nomes que ficam na base, com tudo de que
+// precisam), "instrucoesNaBase" (instruções sem nome que rodam com a página) e "carregamSempre".
 'use strict';
 const fs = require('fs'),
   path = require('path');
@@ -18,10 +19,18 @@ const acorn = require('acorn'),
 const RAIZ = path.join(__dirname, '..');
 const APP = path.join(RAIZ, 'src', 'app'),
   MOD = path.join(RAIZ, 'src', 'mod');
-const PASTA = path.join(APP, '20-mesa'),
-  DESTINO = path.join(MOD, 'mesa');
+const qual = process.argv[2];
+if (!qual || qual.startsWith('--')) {
+  console.error('Uso: node ferramentas/separa-pasta.js <mesa|ficha|...> [--aplica] [--chamadas]');
+  process.exit(1);
+}
+const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'separa', qual + '.json'), 'utf8'));
+const PASTA = path.join(APP, cfg.pasta),
+  DESTINO = path.join(MOD, cfg.modulo);
 const aplica = process.argv.includes('--aplica');
-const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'mesa-base.json'), 'utf8'));
+const N = cfg.nome; // Mesa → carregaMesa, mesaChama, MESA_SEMPRE...
+const n = N[0].toLowerCase() + N.slice(1);
+const NM = N.toUpperCase();
 
 const arquivosJs = d =>
   fs.existsSync(d)
@@ -86,11 +95,11 @@ function nomesUsadosEm(arqs, modulo) {
 }
 const fora = new Map(); // nome -> [onde]
 for (const d of fs.readdirSync(APP).sort()) {
-  if (d === '20-mesa' || !fs.statSync(path.join(APP, d)).isDirectory()) continue;
+  if (d === cfg.pasta || !fs.statSync(path.join(APP, d)).isDirectory()) continue;
   for (const n of nomesUsadosEm(arquivosJs(path.join(APP, d)), false)) if (topo.has(n)) fora.set(n, [...(fora.get(n) || []), d]);
 }
 for (const d of fs.readdirSync(MOD).sort()) {
-  if (d === 'mesa' || !fs.statSync(path.join(MOD, d)).isDirectory()) continue;
+  if (d === cfg.modulo || !fs.statSync(path.join(MOD, d)).isDirectory()) continue;
   for (const n of nomesUsadosEm(arquivosJs(path.join(MOD, d)), true)) if (topo.has(n)) fora.set(n, [...(fora.get(n) || []), 'mod/' + d]);
 }
 
@@ -192,47 +201,55 @@ for (const x of instr)
 const SEMPRE = cfg.carregamSempre || [];
 fs.writeFileSync(
   path.join(PASTA, '000-ponte.js'),
-  `/* GERADO por ferramentas/separa-mesa.js: não edite à mão.
-   A maior parte da mesa virtual é o módulo src/mod/mesa, baixado só quando alguém entra numa mesa. Estas funções provisórias
-   têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade. Quando o módulo
-   carrega, troca cada uma pela de verdade (fim do módulo). Fora de uma mesa (sem SES), as que não estão em MESA_SEMPRE não
-   fazem nada: não há mesa para mexer. */
-const MESA_SEMPRE = new Set(${JSON.stringify(SEMPRE)});
-/* ações (data-a) que vivem no módulo da mesa: o despachante de cliques carrega a mesa antes de chamar */
-const ACOES_DA_MESA = new Set(${JSON.stringify(acoes.sort())});
-let mesaCarregando = null;
-function carregaMesa() {
-  return mesaCarregando || (mesaCarregando = modulo('mesa').catch(e => ((mesaCarregando = null), Promise.reject(e))));
+  `/* GERADO por ferramentas/separa-pasta.js ${qual}: não edite à mão.
+   ${cfg.explica}
+   Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
+   Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (${cfg.semSessao}), as que não estão em
+   ${NM}_SEMPRE não fazem nada. */
+const ${NM}_SEMPRE = new Set(${JSON.stringify(SEMPRE)});
+let ${n}Carregando = null;
+function carrega${N}() {
+  return ${n}Carregando || (${n}Carregando = modulo('${cfg.modulo}').catch(e => ((${n}Carregando = null), Promise.reject(e))));
 }
-// na página de teste (forja.test) a mesa já carrega junto, para os testes chamarem as funções dela direto; ?mesa=depois testa o
-// carregamento sob demanda, como no site publicado
+/* ações (data-a) que vivem no módulo: o despachante de cliques carrega antes de chamar */
+for (const a of ${JSON.stringify(acoes.sort())}) ACOES_SOB_DEMANDA.set(a, carrega${N});
+// na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?${cfg.modulo}=depois testa
+// o carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test') {
-  if (!/mesa=depois/.test(location.search)) carregaMesa();
+  if (!/${cfg.modulo}=depois/.test(location.search)) carrega${N}();
 }
-// no site publicado a mesa não atrasa a primeira tela: é baixada com calma alguns segundos depois (quando o navegador está livre),
+// no site publicado o módulo não atrasa a primeira tela: é baixado com calma ${cfg.espera || 3} s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
 else
   aoIniciar(() =>
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaMesa().catch(() => {})) : carregaMesa().catch(() => {})), 3000)
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carrega${N}().catch(() => {})) : carrega${N}().catch(() => {})), ${(cfg.espera || 3) * 1000})
   );
-function mesaChama(nome, args) {
-  // as de entrada (abrir a lista de mesas, entrar numa mesa) devolvem a promessa: quem chama pode esperar
-  if (MESA_SEMPRE.has(nome)) return carregaMesa().then(() => window[nome](...args));
-  if (SES || TV) carregaMesa().then(() => window[nome](...args));
+function ${n}Chama(nome, args) {
+  // as de entrada devolvem a promessa: quem chama pode esperar
+  if (${NM}_SEMPRE.has(nome)) return carrega${N}().then(() => window[nome](...args));
+  ${cfg.condicao === 'true' ? '' : `if (${cfg.condicao}) `}carrega${N}().then(() => window[nome](...args));
   return undefined;
 }
-${ponte.map(n => `function ${n}(...a) {\n  return mesaChama('${n}', a);\n}`).join('\n')}
-/* exported carregaMesa, ACOES_DA_MESA, ${ponte.join(', ')} */
+${ponte.map(x => `function ${x}(...a) {\n  return ${n}Chama('${x}', a);\n}`).join('\n')}
+/* exported carrega${N}, ${ponte.join(', ')} */
 `
 );
 fs.writeFileSync(
   path.join(DESTINO, '999-ponte.js'),
-  `/* GERADO por ferramentas/separa-mesa.js: troca as funções provisórias da ponte (src/app/20-mesa/000-ponte.js) pelas de verdade.
-   As outras funções do módulo também ficam no window, com o mesmo nome: os testes e o console chamam qualquer uma (etapa de transição). */
-Object.assign(window, { ${[...doModulo].filter(n => instr[declaradoEm.get(n)].funcao || ehConst(n)).sort().join(', ')} });
-${[...doModulo].filter(n => { const st = instr[declaradoEm.get(n)].st; return st.type === 'VariableDeclaration' && st.kind !== 'const' && !instr[declaradoEm.get(n)].funcao; }).sort().map(n => `Object.defineProperty(window, '${n}', { get: () => ${n}, configurable: true });`).join('\n')}
-window.mesaCarregada = true;
+  `${(cfg.importa || []).map(m => `import 'mod/${m}'; // precisa deste módulo carregado antes\n`).join('')}/* GERADO por ferramentas/separa-pasta.js ${qual}: troca as funções provisórias da ponte (src/app/${cfg.pasta}/000-ponte.js) pelas de verdade.
+   As outras funções e constantes do módulo também ficam no window, com o mesmo nome, e as variáveis (let) podem ser lidas e trocadas:
+   os testes e o console chamam qualquer uma (etapa de transição). */
+Object.assign(window, { ${[...doModulo].filter(x => instr[declaradoEm.get(x)].funcao || ehConst(x)).sort().join(', ')} });
+${[...doModulo]
+  .filter(x => {
+    const st = instr[declaradoEm.get(x)].st;
+    return st.type === 'VariableDeclaration' && st.kind !== 'const' && !instr[declaradoEm.get(x)].funcao;
+  })
+  .sort()
+  .map(x => `Object.defineProperty(window, '${x}', { get: () => ${x}, set: v => {\n    ${x} = v;\n  }, configurable: true });`)
+  .join('\n')}
+window.${n}Carregada = true;
 export const pronta = true;
 `
 );
-console.log('Arquivos reescritos. Ações da mesa no módulo:', acoes.length);
+console.log('Arquivos reescritos. Ações no módulo:', acoes.length);

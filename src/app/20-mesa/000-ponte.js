@@ -1,11 +1,15 @@
-/* GERADO por ferramentas/separa-mesa.js: não edite à mão.
-   A maior parte da mesa virtual é o módulo src/mod/mesa, baixado só quando alguém entra numa mesa. Estas funções provisórias
-   têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade. Quando o módulo
-   carrega, troca cada uma pela de verdade (fim do módulo). Fora de uma mesa (sem SES), as que não estão em MESA_SEMPRE não
-   fazem nada: não há mesa para mexer. */
+/* GERADO por ferramentas/separa-pasta.js mesa: não edite à mão.
+   A maior parte da mesa virtual é o módulo src/mod/mesa, baixado só quando alguém entra numa mesa (ou com calma, alguns segundos depois da primeira tela).
+   Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
+   Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (sem SES (fora de uma mesa) e sem TV), as que não estão em
+   MESA_SEMPRE não fazem nada. */
 const MESA_SEMPRE = new Set(['renderSessoes', 'renderSessao', 'sesAbrir', 'verMembro', 'tvLiga', 'sesPuxaMembros']);
-/* ações (data-a) que vivem no módulo da mesa: o despachante de cliques carrega a mesa antes de chamar */
-const ACOES_DA_MESA = new Set([
+let mesaCarregando = null;
+function carregaMesa() {
+  return mesaCarregando || (mesaCarregando = modulo('mesa').catch(e => ((mesaCarregando = null), Promise.reject(e))));
+}
+/* ações (data-a) que vivem no módulo: o despachante de cliques carrega antes de chamar */
+for (const a of [
   'acsegue',
   'almabre',
   'almcat',
@@ -295,24 +299,21 @@ const ACOES_DA_MESA = new Set([
   'zonamove',
   'zonaok',
   'zonarm'
-]);
-let mesaCarregando = null;
-function carregaMesa() {
-  return mesaCarregando || (mesaCarregando = modulo('mesa').catch(e => ((mesaCarregando = null), Promise.reject(e))));
-}
-// na página de teste (forja.test) a mesa já carrega junto, para os testes chamarem as funções dela direto; ?mesa=depois testa o
-// carregamento sob demanda, como no site publicado
+])
+  ACOES_SOB_DEMANDA.set(a, carregaMesa);
+// na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?mesa=depois testa
+// o carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test') {
   if (!/mesa=depois/.test(location.search)) carregaMesa();
 }
-// no site publicado a mesa não atrasa a primeira tela: é baixada com calma alguns segundos depois (quando o navegador está livre),
+// no site publicado o módulo não atrasa a primeira tela: é baixado com calma 3 s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
 else
   aoIniciar(() =>
     setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaMesa().catch(() => {})) : carregaMesa().catch(() => {})), 3000)
   );
 function mesaChama(nome, args) {
-  // as de entrada (abrir a lista de mesas, entrar numa mesa) devolvem a promessa: quem chama pode esperar
+  // as de entrada devolvem a promessa: quem chama pode esperar
   if (MESA_SEMPRE.has(nome)) return carregaMesa().then(() => window[nome](...args));
   if (SES || TV) carregaMesa().then(() => window[nome](...args));
   return undefined;
@@ -713,4 +714,4 @@ function verMembro(...a) {
 function zonaVigia(...a) {
   return mesaChama('zonaVigia', a);
 }
-/* exported carregaMesa, ACOES_DA_MESA, acAbre, acQuem, ajudaFaz, alvoSet, andGrava, andModal, andares, animarObjetosHTML, aoeIniciar, atkAviso, atkInfo, atkReage, auraDados, auraFontes, auraPerto, auraPub, auraRaio, auraSvBonus, cbReacUsada, cbVezNome, cenasModalHTML, chatEnvia, cmOpc, cmPode, companheiroCria, companheiroHTML, concMinha, conjReage, corcelCria, cruzaMuro, dFeito, dFeitoAdd, danoAplica, danoDe, divPo, dsfAplica, dsfPinta, ecoTemAc, efDanoMuda, efDesvia, efPoe, efRevida, efTira, empurra, encAbre, fxCores, fxPlay, grpSem, imgGradeHTML, imgVer, iniAvanca, iniModo, iniRender, iniTira, invCria, mesaAplica, moApaga, moCarrega, moPode, moSalva, moVarios, monAntes, monMulti, monVolta, montPode, mpCarregaMeta, mpCarregaToks, mpCentro, mpDadosSalva, mpFerrFecha, mpFloat, mpFogTapa, mpGradeBoxHTML, mpMapaModalHTML, mpMundo, mpNovoTok, mpPingFx, mpRender, mpSelRender, mpSend, mpSnap, mpSubFecha, mpToksRender, mpTrocaImg, mpUnsub, mselRender, mtTxt, nAtaques, nickMembro, oaRecebe, obVolta, paraDe, recMarca, renderSessao, renderSessaoBar, renderSessoes, rgGrava, rgLe, rpDono, rpManda, rpPede, rsDesfaz, rsReg, saqueModalHTML, saques, sconcRola, sesAbrir, sesCodigo, sesDock, sesFichasAtualiza, sesPublica, sesPuxaMembros, sfxFecha, sfxPara, sqItensTxt, sqPegos, sqRecebeModal, svCon, svPedir, temRecarga, tkaPinta, tokCols, tokMonCria, tpBoxHTML, tpRender, tps, tvLiga, tvManda, usaEsc, vanAtk, verMembro, zonaVigia */
+/* exported carregaMesa, acAbre, acQuem, ajudaFaz, alvoSet, andGrava, andModal, andares, animarObjetosHTML, aoeIniciar, atkAviso, atkInfo, atkReage, auraDados, auraFontes, auraPerto, auraPub, auraRaio, auraSvBonus, cbReacUsada, cbVezNome, cenasModalHTML, chatEnvia, cmOpc, cmPode, companheiroCria, companheiroHTML, concMinha, conjReage, corcelCria, cruzaMuro, dFeito, dFeitoAdd, danoAplica, danoDe, divPo, dsfAplica, dsfPinta, ecoTemAc, efDanoMuda, efDesvia, efPoe, efRevida, efTira, empurra, encAbre, fxCores, fxPlay, grpSem, imgGradeHTML, imgVer, iniAvanca, iniModo, iniRender, iniTira, invCria, mesaAplica, moApaga, moCarrega, moPode, moSalva, moVarios, monAntes, monMulti, monVolta, montPode, mpCarregaMeta, mpCarregaToks, mpCentro, mpDadosSalva, mpFerrFecha, mpFloat, mpFogTapa, mpGradeBoxHTML, mpMapaModalHTML, mpMundo, mpNovoTok, mpPingFx, mpRender, mpSelRender, mpSend, mpSnap, mpSubFecha, mpToksRender, mpTrocaImg, mpUnsub, mselRender, mtTxt, nAtaques, nickMembro, oaRecebe, obVolta, paraDe, recMarca, renderSessao, renderSessaoBar, renderSessoes, rgGrava, rgLe, rpDono, rpManda, rpPede, rsDesfaz, rsReg, saqueModalHTML, saques, sconcRola, sesAbrir, sesCodigo, sesDock, sesFichasAtualiza, sesPublica, sesPuxaMembros, sfxFecha, sfxPara, sqItensTxt, sqPegos, sqRecebeModal, svCon, svPedir, temRecarga, tkaPinta, tokCols, tokMonCria, tpBoxHTML, tpRender, tps, tvLiga, tvManda, usaEsc, vanAtk, verMembro, zonaVigia */
