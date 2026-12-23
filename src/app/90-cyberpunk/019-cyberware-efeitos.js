@@ -1,3 +1,4 @@
+/* exported cpMunNoAtaque */
 /* ================= EFEITOS DO CYBERWARE (C1 da análise) =================
    O cyberware da ficha fica guardado pelo nome (f.cp.cyber[].n). Aqui o nome vira a chave do catálogo (CPR.CYBER) e cada chave
    vira efeito de verdade:
@@ -37,7 +38,7 @@ function cpCyberTco(ficha) {
   else if (tem.frame_sigma && base >= 6 && enxertos >= 1) tco = Math.max(tco, 12);
   return tco;
 }
-const cpCyberSemDorGrave = ficha => !!cpCyberContagem(ficha).editor_dor;
+const cpCyberSemDorGrave = ficha => !!cpCyberContagem(ficha).editor_dor || (ficha.cp.efx || []).some(e => e.semGrave);
 
 /* ---------- perícias ---------- */
 const CP_CYBER_PERICIAS = {
@@ -137,4 +138,92 @@ function cpCyberAplicaNovos(cp) {
       });
     }
   });
+}
+
+/* ================= TIPOS DE MUNIÇÃO (C2 da análise) =================
+   A arma guarda o tipo carregado em armas[].mt (vazio = básica). O tipo vai junto do ataque e muda o dano:
+   anti-blindagem gasta 2 de PB, borracha não fere de verdade, incendiária põe fogo, expansiva dobra o Objeto Estranho.
+   As de flecha (venenosa, biotoxina, sonífera) e a inteligente mostram o efeito para o mestre aplicar. */
+const CP_MUN_TIPOS = [
+  ['', 'Básica', 'mun_basica'],
+  ['ap', 'Anti-blindagem', 'mun_ap'],
+  ['exp', 'Expansiva', 'mun_exp'],
+  ['inc', 'Incendiária', 'mun_inc'],
+  ['borracha', 'Borracha', 'mun_borracha'],
+  ['smart', 'Inteligente', 'mun_smart'],
+  ['ven', 'Venenosa', 'mun_ven', 'flecha'],
+  ['bio', 'Biotoxina', 'mun_bio', 'flecha'],
+  ['sono', 'Sonífera', 'mun_sono', 'flecha']
+];
+const cpMunDe = chave => CP_MUN_TIPOS.find(m => m[0] === chave) || CP_MUN_TIPOS[0];
+const cpMunTexto = chave => ((window.CPR && CPR.MERCADO.find(m => m[0] === cpMunDe(chave)[2])) || [])[4] || '';
+/* tipos que cabem na arma: flechas só no arco; anti-blindagem não existe em cartucho de escopeta */
+function cpMunTiposDaArma(arma) {
+  const arco = arma.k === 'arco' || arma.per === 'arqueirismo';
+  return CP_MUN_TIPOS.filter(m => {
+    if (m[3] === 'flecha') return arco;
+    if (m[0] === 'ap' && arma.k === 'escopeta') return false;
+    return true;
+  });
+}
+/* o que a munição põe no ataque (lido em cpDanoMesa / cpDanoAtqFicha / cpDanoAtqTok) */
+function cpMunNoAtaque(arma) {
+  const tipo = cpMunDe(arma.mt || '');
+  if (!tipo[0]) return {};
+  const efeitos = { ap: { ap: 1 }, borracha: { bor: 1 }, inc: { inc: 1 }, exp: { expm: 1 } };
+  const soTexto = ['smart', 'ven', 'bio', 'sono'].includes(tipo[0]);
+  return { mt: tipo[0], mtn: tipo[1], ...(efeitos[tipo[0]] || {}), ...(soTexto ? { efe: 'Munição ' + tipo[1].toLowerCase() + ': ' + cpMunTexto(tipo[0]) } : {}) };
+}
+function cpMunSelectHTML(arma, i) {
+  if (!arma.cap || CP_CC[cpArmaTipo(arma)]) return '';
+  const opcoes = cpMunTiposDaArma(arma)
+    .map(m => `<option value="${m[0]}"${(arma.mt || '') === m[0] ? ' selected' : ''}>${m[1]}</option>`)
+    .join('');
+  return `<select class="cpmunt" data-cp="armas.${i}.mt" aria-label="Munição carregada em ${esc(arma.n || 'arma')}" title="${esc(cpMunTexto(arma.mt || ''))}"${RO ? ' disabled' : ''}>${opcoes}</select>`;
+}
+
+/* ================= DROGAS DE RUA E VÍCIOS (C7–C9; o cartão fica no módulo cpr-abas, 025-saude-mente) =================
+   efx: o que vale enquanto o efeito primário dura (o cpCalc aplica at; semGrave e per são lidos abaixo); vicio: o que pesa viciado,
+   quando a droga não está fazendo efeito. */
+const CP_DROGAS_RUA = {
+  blacklace: { n: 'Black Lace', dv: 17, efx: { semGrave: 1 }, hum: '2d6', vicio: { at: { ref: -2 } }, tx: 'ignora Gravemente Ferido' },
+  blueglass: { n: 'Blue Glass', dv: 15, efx: {}, vicio: {}, tx: 'alucina em surtos; às vezes perde a Ação do turno (o mestre avisa)' },
+  boost: { n: 'Boost', dv: 17, efx: { at: { int: 2 } }, vicio: { at: { int: -2 } }, tx: '+2 em INT' },
+  smash: {
+    n: 'Smash',
+    dv: 15,
+    efx: { per: { dancar: 2, contorcionismo: 2, oratoria: 2, perc_humana: 2, persuasao: 2, atuacao: 2 } },
+    vicio: { per: { dancar: -2, contorcionismo: -2, oratoria: -2, perc_humana: -2, persuasao: -2, atuacao: -2 } },
+    tx: '+2 em Dançar, Contorcionismo, Oratória, Percepção Humana, Persuasão e Atuação'
+  },
+  synthcoke: { n: 'Synthcoke', dv: 15, efx: { at: { ref: 1 } }, vicio: { at: { ref: -2 } }, tx: '+1 em REF e paranoia' }
+};
+const cpDrogaAtiva = (ficha, chave) => (ficha.cp.efx || []).some(e => e.droga === chave);
+/* o que as drogas e os vícios mudam nas perícias (lido pelo app em cpPericiaExtras) */
+function cpDrogasPericia(ficha, pericia) {
+  const lista = [];
+  (ficha.cp.efx || []).forEach(e => {
+    if (e.per && e.per[pericia]) lista.push([e.n, e.per[pericia]]);
+  });
+  (ficha.cp.vicio || []).forEach(k => {
+    const d = CP_DROGAS_RUA[k];
+    if (d && d.vicio.per && d.vicio.per[pericia] && !cpDrogaAtiva(ficha, k)) lista.push(['Vício em ' + d.n, d.vicio.per[pericia]]);
+  });
+  return lista;
+}
+/* atributos que o vício tira (quando a droga não está fazendo efeito) */
+function cpVicioAtributos(ficha) {
+  const at = {};
+  (ficha.cp.vicio || []).forEach(k => {
+    const d = CP_DROGAS_RUA[k];
+    if (!d || !d.vicio.at || cpDrogaAtiva(ficha, k)) return;
+    Object.entries(d.vicio.at).forEach(([a, v]) => (at[a] = (at[a] || 0) + v));
+  });
+  return at;
+}
+
+/* tudo o que soma ou tira numa perícia além do nível e do atributo: o maior bônus de cyberware, drogas ativas e vícios */
+function cpPericiaExtras(ficha, pericia) {
+  const cy = cpCyberBonusPericia(ficha, pericia);
+  return [...(cy ? [cy] : []), ...cpDrogasPericia(ficha, pericia)];
 }

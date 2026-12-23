@@ -194,6 +194,7 @@ async function cpAtqVai() {
       cdt: Math.max(1, +a.cdt || (CP_CC[tp] ? 2 : 1)),
       M: cpModos(a, tp),
       ...(a.gk ? { gk: a.gk } : {}),
+      ...(!a.gk && typeof cpMunNoAtaque === 'function' ? cpMunNoAtaque(a) : {}),
       forte: c.at.tco >= 10 || f.cp.cyber.some(y => /cyberbra|ciberbra/i.test(cpiN(y.n)))
     };
     const sor = Math.max(0, Math.min(f.cp.at.sor - f.cp.sorUsada, Math.round(+($('#cpq-s') || {}).value || 0)));

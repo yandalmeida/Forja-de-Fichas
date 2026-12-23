@@ -272,3 +272,15 @@ anotação), o maior de cada perícia, na base mostrada (⚡) e na rolagem; Edit
 Subdérmica como armadura escolhível (`CP_ARMAD_SUB`, `cpArmadDe` olha as duas listas); armas embutidas (`CP_CYBER_ARMAS`) viram arma da ficha.
 Item novo nasce com `fx:0` (`cpCyberItem`) e o `cpNorm` aplica uma vez (`cpCyberAplicaNovos`); item antigo ou importado vale como já aplicado.
 Smartgun Link é acessório de arma, não cyberware: fica com "qualidade de arma e acessórios" (C11–C20).
+**Tipos de munição** (23/12, C2): `armas[].mt` (vazio = básica; `ap`, `exp`, `inc`, `borracha`, `smart`, e só no arco `ven`, `bio`, `sono`), escolhida no
+cartão de Ataques (`cpMunSelectHTML`, em `019`; escopeta não aceita anti-blindagem). `cpMunNoAtaque` põe as marcas no ataque (cpr-ataque) e
+`cpMunFlags` leva ao dano (`040`): anti-blindagem gasta 2 de PB; borracha não gasta PB, não dá lesão e para em 1 PV; incendiária (também a granada
+incendiária) põe fogo na ficha atingida (`efx` fogo, que a NET já faz queimar 2 por turno) e avisa no PNJ; expansiva sorteia outra lesão quando cai
+Objeto Estranho. Inteligente e as de flecha mostram o efeito.
+**Saúde e mente** (23/12, C7–C9): cartão na aba Combate (`cpr-abas/025-saude-mente.js`, `cpSaudeHTML`): Humanidade e máximo com terapia (EMP × 10,
+−2 por peça que tirou Humanidade, −4 borgware), aviso de ciberpsicose abaixo de zero, terapias (Padrão 2d6, Extrema 4d6, Dependência tira um vício;
+o ganho sai de `humOutro`), um dia de descanso (TCO de PV com 1 PV ou mais; Anticorpos dobram; antibiótico +2 por 7 dias; subdérmica +1 PB), drogas
+de rua (`CP_DROGAS_RUA` em `019`: efeito primário em `efx` até "Acabou o efeito", que rola VON + Resistência à Tortura/Drogas contra o DV; falhou,
+`cp.vicio`; Black Lace perde 2d6 de Humanidade que volta se não viciar) e fármacos do Medtech (Speedheal, Stim, Surge, Rapidetox, Antibiótico).
+`cpCalc` aplica o vício nos atributos (`cpVicioAtributos`); `cpPericiaExtras` junta cyberware, drogas e vícios na perícia (base e rolagem); Stim e
+Black Lace usam `semGrave` (como o Editor de Dor). O tempo do jogo não é o do relógio: os efeitos ficam até o jogador encerrar.

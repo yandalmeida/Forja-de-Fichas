@@ -401,4 +401,4 @@ Object.assign(act, {
   }
 });
 
-export { cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersoHTML, cpPmHTML };
+export { cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersoHTML, cpPmHTML, cpSaudeHTML };
