@@ -194,7 +194,7 @@ Object.assign(act,{
   if(k==='@hab'){const P=CPR.PAPEIS[f.cp.papel];cpMostra(P.hab,f.cp.hab,c.mod,[[P.hab,f.cp.hab]]);return}
   if(k[0]==='@'){const a=k.slice(1),A=CPR.AT.find(x=>x[0]===a);cpMostra(A[2],c.at[a],c.mod,[[A[1],c.at[a]]]);return}
   if(k[0]==='#'){const e=f.cp.perE[+k.slice(1)],p=cpPerDe(e.k);cpMostra(p[1]+(e.d?' ('+e.d+')':''),c.at[p[3]]+e.nv,c.mod,[[p[3].toUpperCase(),c.at[p[3]]],['nível',e.nv]]);return}
-  const p=cpPerDe(k);if(!p)return;const nv=+f.cp.per[k]||0,so=f.cp.papel==='solo'?f.cp.sol:{},ex=[];if(k==='percepcao'&&so.amea)ex.push(['Detecção de Ameaça',so.amea]);if(b.dataset.atq&&so.prec)ex.push(['Ataque de Precisão',so.prec]);
+  const p=cpPerDe(k);if(!p)return;const nv=+f.cp.per[k]||0,so=f.cp.papel==='solo'?f.cp.sol:{},ex=[];if(k==='percepcao'&&so.amea)ex.push(['Detecção de Ameaça',so.amea]);if(b.dataset.atq&&so.prec)ex.push(['Ataque de Precisão',so.prec]);const cy=typeof cpCyberBonusPericia==='function'&&cpCyberBonusPericia(f,k);if(cy)ex.push(cy);
   cpMostra(b.dataset.atq?'Ataque: '+(b.dataset.nome||p[1]):p[1],c.at[p[3]]+nv+ex.reduce((s,e)=>s+e[1],0),c.mod,[[p[3].toUpperCase(),c.at[p[3]]],['nível',nv],...ex])},
  cpDano(b){const a=F().cp.armas[+b.dataset.i];if(!a)return;cpDanoRola(a)},
  cpTiro(b){const f=F(),a=f.cp.armas[+b.dataset.i];if(!a||a.mun<=0)return;a.mun--;cpSalva(f)},

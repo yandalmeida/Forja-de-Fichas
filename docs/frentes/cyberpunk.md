@@ -264,3 +264,11 @@ tirar o HTML). **Falta da leva 6 que depende de decisão:** Mercado aleatório (
 geradas em `CPR` pelo `gera.py`); diretório /noturno do Data Pool com `sortearMercado` (1d6 duas vezes sem repetir, 1d10 tipos, d100 por tipo sem
 repetir a linha) e `geradorHTML`. **Alcance do Scanner:** o livro (p. 198) deixa a distância com o mestre ("quanto mais alto o teste, mais longe"),
 que é o que o DV do ponto escondido já faz; fica como está. Livro básico traduzido e CEMK enviados pelo dono em 23/12 (PDFs no upload da sessão).
+**Efeitos do cyberware** (23/12, C1): `90-cyberpunk/019-cyberware-efeitos.js` liga o nome do item à chave do catálogo (`cpCyberChaveDoNome`,
+`cpCyberContagem`). Efeitos: TCO com Enxerto Muscular (+2 cada, até 10) e Frame Linear Sigma/Beta (12/14, com os requisitos), usada em PV,
+Gravemente Ferido, Resistência à Morte e dano de briga (`cpCalc`, `cpBrigaDano`); bônus de perícia (`CP_CYBER_PERICIAS`: Imagem Aprimorada,
+Analisador de Estresse, Aglutinador, Medscanner, Techscanner, Supercromo; Pigmentação + Techcabelo; 3 Tatuagens Luminosas; Chip de Perícia pela
+anotação), o maior de cada perícia, na base mostrada (⚡) e na rolagem; Editor de Dor sem penalidade de Gravemente Ferido; Malha e Armadura
+Subdérmica como armadura escolhível (`CP_ARMAD_SUB`, `cpArmadDe` olha as duas listas); armas embutidas (`CP_CYBER_ARMAS`) viram arma da ficha.
+Item novo nasce com `fx:0` (`cpCyberItem`) e o `cpNorm` aplica uma vez (`cpCyberAplicaNovos`); item antigo ou importado vale como já aplicado.
+Smartgun Link é acessório de arma, não cyberware: fica com "qualidade de arma e acessórios" (C11–C20).
