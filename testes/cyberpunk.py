@@ -700,8 +700,8 @@ with sync_playwright() as p:
     ok('sob demanda: sem o catálogo, falta para a ficha de Cyberpunk e não para a de D&D',E("faltaCpr(fichas.sd1)&&!faltaCpr({sis:'2024'})"))
     E("fichas.sd1.cp.per.eletronica=6;cpNorm(fichas.sd1)")
     ok('sob demanda: cpNorm sem o catálogo não mexe na ficha',E("fichas.sd1.cp.per.eletronica")==6)
-    E("cur='sd1';location.hash='#ficha';renderFicha()")
-    ok('sob demanda: a ficha mostra que está carregando',E("document.querySelector('#v-ficha').innerText.includes('Carregando o conteúdo do Cyberpunk')"))
+    # a mesma chamada desenha e confere: o arquivo do catálogo pode chegar logo em seguida
+    ok('sob demanda: a ficha mostra que está carregando',E("(()=>{cur='sd1';location.hash='#ficha';renderFicha();return document.querySelector('#v-ficha').textContent.includes('Carregando o conteúdo do Cyberpunk')})()"))
     g.wait_for_function("!!document.querySelector('#v-ficha .cpmain')",timeout=5000)
     ok('sob demanda: quando o catálogo chega, a ficha aparece',E("!!document.querySelector('#v-ficha .cpmain')"))
     print(F);b.close()
