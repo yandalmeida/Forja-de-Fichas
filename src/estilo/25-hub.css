@@ -92,6 +92,11 @@ body[data-view=hub] #hubFundo{display:block}
 .hubContinua svg{width:150px;height:150px;color:var(--cor);opacity:.9;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--cor) 55%,transparent))}
 
 .hubMesas{display:flex;flex-direction:column}
+.hubMesaLinha{display:flex;align-items:center;gap:8px;border-top:1px solid var(--hubLinha)}
+.hubMesaLinha:first-child{border-top:0}
+.hubMesaLinha .hubMesa{flex:1;border-top:0}
+.hubMesaAnuncio{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;color:var(--hubMudo);border:1px dashed var(--hubLinha)}
+.hubMesaAnuncio:hover,.hubMesaAnuncio:focus-visible{color:var(--hubForja);border-color:var(--hubForja)}
 .hubMesa{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:14px;align-items:center;
   padding:14px 6px;border-top:1px solid var(--hubLinha)}
 .hubMesa:first-child{border-top:0}
@@ -237,3 +242,27 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .painelMedalha:first-child{border-top:0}
 .painelMedalha button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700}
 .medalha b{white-space:nowrap}
+
+/* ---- mesas abertas: vitrine, busca, detalhes e anúncio ---- */
+.hubLink{all:unset;cursor:pointer;font-weight:700;color:var(--ink,var(--hubTinta));text-decoration:underline}
+.hubPedido{color:var(--hubForja);font-weight:700}
+.hubPedidos{border-color:rgba(255,138,61,.45)}
+.hubChips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.hubChips button,.anDia span{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600}
+.hubChips button.on,.anDia input:checked+span{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.anDia input{position:absolute;opacity:0;width:1px;height:1px}
+.anDia input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.hubAbertasBusca{max-height:52vh;overflow:auto;margin-top:8px}
+.mesaDetalhe .hubSisTx{color:var(--cor);font-weight:700;font-size:14px}
+.mesaDetalhe h3{margin:4px 0}
+.mesaFicha{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin:14px 0}
+.mesaFicha dt{font-size:12px;color:var(--mute)}.mesaFicha dd{margin:2px 0 0;font-weight:600}
+.mesaVagas{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.mesaVagas .hubVagas i{background:var(--line)}.mesaVagas .hubVagas i.ocupada{background:var(--cor)}
+.mesaAcao{display:flex;flex-direction:column;gap:8px}
+.anGrade{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+label.hubCheck{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;color:var(--ink);margin:0}
+label.hubCheck input{width:20px;height:20px;min-height:20px;flex:none;margin:0;accent-color:var(--acc)}
+label.hubCheck span{display:flex;flex-direction:column}
+label.hubCheck small{font-weight:400;color:var(--mute)}
+.anPublica{padding:12px 14px;margin:6px 0 12px!important;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}

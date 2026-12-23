@@ -74,6 +74,7 @@ async function carregaAmigos() {
   const resposta = await SB.rpc('meus_amigos');
   amigos.lista = resposta.error ? [] : resposta.data || [];
   await carregaConversas(); // 060-mensagens.js
+  await carregaVitrine(); // 070-mesas-abertas.js
   escutaMensagens();
   if (view === 'hub' && !$('#modalroot .modal')) desenhaHub();
 }
@@ -179,7 +180,7 @@ function editaPerfilHTML() {
     `<label for="pf-nome">Nome</label><input id="pf-nome" maxlength="40" value="${esc(p.nome)}">` +
     `<label for="pf-frase">Uma frase sobre você</label><input id="pf-frase" maxlength="160" value="${esc(p.frase || '')}" placeholder="Ex.: Mestre de terror nas sextas.">` +
     '<p class="mute" style="margin:12px 0 4px">Sistemas que você joga</p><div class="row" style="gap:12px;flex-wrap:wrap">' +
-    ['dnd', 'sw5e', 'cpr'].map(s => `<label class="row" style="gap:6px"><input type="checkbox" data-sis="${s}"${marca(s)}> ${SIGLA[s]}</label>`).join('') +
+    ['dnd', 'sw5e', 'cpr'].map(s => `<label class="hubCheck"><input type="checkbox" data-sis="${s}"${marca(s)}> ${SIGLA[s]}</label>`).join('') +
     '</div>' +
     '<label for="pf-papel">Você é mais…</label><select id="pf-papel"><option value="">Prefiro não dizer</option>' +
     Object.entries(PAPEL_TX)

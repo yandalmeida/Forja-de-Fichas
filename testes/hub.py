@@ -29,13 +29,18 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
     mensagens:[{id:1,de:'u2',para:'u1',texto:'Bora jogar sexta?',criada:new Date().toISOString()},{id:2,de:'u1',para:'u2',texto:'Fechado!',criada:new Date().toISOString()}]};
   const q=(tab)=>{const c={f:{},ins:null,upd:null,select(){return c},order(){return c},limit(){return c},in(){return c},or(){return c},
     delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
-    update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:tab==='mensagens'?{id:9,de:'u1',criada:new Date().toISOString(),...c.ins}:eu})},
+    update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:tab==='sessoes'?{id:'AAA111',nome:'Strahd',publica:false,vagas:null,entrada:'pedido',anuncio:{}}:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:tab==='mensagens'?{id:9,de:'u1',criada:new Date().toISOString(),...c.ins}:eu})},
     then(ok){ok({error:null,data:c.ins||c.upd?null:tab==='perfis'?Object.values(perfis):(tabelas[tab]||null)})}};return c};
   SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,
+      mesas_publicas:[{anuncio_id:'an1',nome:'Tumba da Aniquilação',sistema:'dnd',mestre:'u3',mestre_nome:'Thiago',vagas:5,jogadores:3,entrada:'pedido',
+        anuncio:{dias:['sab'],horario:'20h',nivel:'5',iniciantes:true,fontes:'oficiais',descricao:'Masmorra mortal.'},sou_membro:false,meu_pedido:null},
+        {anuncio_id:'an2',nome:'Contrato em Watson',sistema:'cpr',mestre:'u2',mestre_nome:'Luana Prado',vagas:4,jogadores:2,entrada:'livre',anuncio:{dias:['qua'],horario:'21h'},sou_membro:false,meu_pedido:null},
+        {anuncio_id:'an3',nome:'Cheia',sistema:'sw5e',mestre:'u2',mestre_nome:'Luana',vagas:2,jogadores:2,entrada:'pedido',anuncio:{},sou_membro:false,meu_pedido:null}],
+      pedidos_das_minhas_mesas:[{sessao:'AAA111',mesa:'Strahd',user_id:'u5',nome:'Rafa',mensagem:'Jogo há 2 anos'}],pedir_mesa:{estado:'pedido'},
       minhas_conversas:[{user_id:'u2',nome:'Luana Prado',ultima:'Bora jogar sexta?',quando:new Date().toISOString(),minha:false,nao_lidas:2}]}[nome];
     return Promise.resolve({data:r===undefined?null:r,error:null})},
     channel:nome=>{const ch={on:(t,f,fn)=>{window.__ouvinte=fn;return ch},subscribe(){__chamadas.push(['canal',nome]);return ch}};return ch}};
-  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[];renderHub()}"""
+  window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}}];renderHub()}"""
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()
@@ -171,6 +176,44 @@ with sync_playwright() as p:
     ok('conversa: a que chega aparece na hora', 'Perfeito' in g.inner_text('#dmBolhas'))
     g.screenshot(path=os.path.join(SAIDA, 'hub_mensagens.png'))
     g.evaluate("closeModal()")
+    ok('vitrine: mostra as mesas abertas com vaga (sem a cheia)', g.locator('#v-hub .hubAberta').count() == 2, g.locator('#v-hub .hubAberta').count())
+    ok('pedidos: o mestre vê quem pediu para entrar', 'Rafa' in g.inner_text('#v-hub .hubPedidos') and 'Jogo há 2 anos' in g.inner_text('#v-hub .hubPedidos'))
+    g.click('#v-hub .hubPedidos [data-a=mesaresponde][data-ok="1"]')
+    g.wait_for_timeout(300)
+    ok('pedidos: aceitar chama responder_pedido_mesa', g.evaluate("__chamadas.some(c=>c[1]==='responder_pedido_mesa'&&c[2].p_user==='u5'&&c[2].p_aceita===true)"))
+    g.click('#v-hub [data-a=mesaver][data-v=an1]')
+    g.wait_for_timeout(300)
+    tx = g.inner_text('#modalroot')
+    ok('detalhes: dias, horário, nível, fontes e iniciantes', all(x in tx for x in ('Sáb', '20h', '5', 'Só fontes oficiais', 'Bem-vindos', 'Masmorra mortal.')), tx[:300])
+    g.screenshot(path=os.path.join(SAIDA, 'hub_mesa_detalhe.png'))
+    g.fill('#ms-msg', 'Curto masmorras')
+    g.click('#modalroot [data-a=mesaentra]')
+    g.wait_for_timeout(300)
+    ok('pedir para entrar manda a mensagem', g.evaluate("__chamadas.some(c=>c[1]==='pedir_mesa'&&c[2].p_anuncio==='an1'&&c[2].p_mensagem==='Curto masmorras')"))
+    g.click('#v-hub [data-a=mesabusca]')
+    g.wait_for_timeout(200)
+    g.click('#modalroot [data-a=mesafiltro][data-v=cpr]')
+    ok('busca: filtra por sistema', g.locator('#modalroot .hubAberta').count() == 1 and 'Watson' in g.inner_text('#modalroot'))
+    g.click('#modalroot [data-a=mesafiltro][data-v=""]')
+    g.click('#modalroot [data-a=mesadia][data-v=sab]')
+    ok('busca: filtra por dia', g.locator('#modalroot .hubAberta').count() == 1 and 'Tumba' in g.inner_text('#modalroot'))
+    g.click('#modalroot [data-a=mesadia][data-v=""]')
+    g.click('#modalroot [data-a=mesavaga]')
+    ok('busca: sem "só com vaga" aparece a cheia', g.locator('#modalroot .hubAberta').count() == 3)
+    g.screenshot(path=os.path.join(SAIDA, 'hub_busca.png'))
+    g.evaluate("closeModal()")
+    g.click('#v-hub [data-a=mesaanuncio][data-v=AAA111]')
+    g.wait_for_timeout(400)
+    g.check('#an-pub')
+    g.select_option('#an-vagas', '4')
+    g.click('#modalroot [data-dia=sex] + span')
+    g.fill('#an-hora', '20h')
+    g.select_option('#an-ini', 'true')
+    g.screenshot(path=os.path.join(SAIDA, 'hub_anuncio.png'))
+    g.click('[data-a=anunciosalva]')
+    g.wait_for_timeout(300)
+    anuncio = g.evaluate("__chamadas.filter(c=>c[0]==='update'&&c[1]==='sessoes').pop()")
+    ok('anunciar salva pública, vagas, dias, horário e iniciantes', anuncio and anuncio[2]['publica'] is True and anuncio[2]['vagas'] == 4 and anuncio[2]['anuncio']['dias'] == ['sex'] and anuncio[2]['anuncio']['horario'] == '20h' and anuncio[2]['anuncio']['iniciantes'] is True, anuncio)
     ok('dev: botão do painel aparece para o dev', g.locator('#v-hub [data-a=faledev]').count() == 1)
     g.click('#v-hub [data-a=faledev]')
     g.wait_for_timeout(500)

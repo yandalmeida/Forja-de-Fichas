@@ -52,9 +52,12 @@ function hubMesaHTML(mesa) {
   const papel = mesa.souMestre ? 'você mestra' : 'você joga';
   const aberta = !!SES && SES.id === mesa.id;
   return (
-    `<button class="hubMesa" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}"><i></i>` +
+    `<div class="hubMesaLinha"><button class="hubMesa" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}"><i></i>` +
     `<span><b>${esc(mesa.nome || 'Mesa')}</b><small>${esc(SISTEMAS[sistema].nome)}, ${papel}</small></span>` +
-    `<em>${aberta ? 'Voltar' : 'Entrar'}</em></button>`
+    `<em>${aberta ? 'Voltar' : 'Entrar'}</em></button>` +
+    // o mestre anuncia a mesa (070-mesas-abertas.js)
+    (mesa.souMestre ? `<button class="hubMesaAnuncio" data-a="mesaanuncio" data-v="${esc(mesa.id)}" title="Deixar pública e anunciar">Anunciar</button>` : '') +
+    '</div>'
   );
 }
 
@@ -99,8 +102,10 @@ function desenhaHub() {
     '<div class="hubAcoes"><button class="btn hubPri" data-a="hubcriar">Criar mesa</button>' +
     '<button class="btn hubSec" data-a="hubcodigo">Entrar com código</button></div></header>' +
     '<div class="hubGrade"><div>' +
+    pedidosMesaHTML() +
     hubContinuaHTML() +
     `<section class="hubVidro hubSecao"><h2>Suas mesas</h2><p>De todos os sistemas.</p>${hubMesasHTML()}</section>` +
+    mesasAbertasHTML() +
     '</div><div>' +
     amigosHTML() +
     '</div></div>' +
