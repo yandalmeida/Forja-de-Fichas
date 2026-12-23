@@ -111,4 +111,5 @@ A conta 2 avisa aqui quando a etapa acabar.
   com `window.CPR_URL` (e baixar junto quando `forja.perfil.sis==='cpr'`, como o SW5e); na rota (`30-telas/010`), o mesmo bloco do
   `faltaSw5e` para `faltaCpr`; e o almanaque do Cyberpunk na mesa (`20-mesa/010`, `almCpr()`) esperar `carregaCpr()`. Teste em
   `testes/cyberpunk.py` ("sob demanda") · `construir.js`, `30-telas/010`, `20-mesa/010`
+- 23/12/2026 · conta 2 · feito: `construir.js` separa os três catálogos em `d/cpr-<hash>.js` (`window.CPR_URL`, vem junto com a página se o perfil está no Cyberpunk); a rota espera `carregaCpr()` (menos na ficha, que tem o próprio aviso); `almLe` não guarda a lista vazia. Testes em `testes/construcao.py`. ✅
 

@@ -43,8 +43,13 @@ with sync_playwright() as p:
     # Cyberpunk: os textos de magias e monstros do D&D só chegam quando alguém troca para o D&D
     cx=b.new_context(viewport={'width':1200,'height':900});g=cx.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.add_init_script("localStorage.setItem('forja.semconta','1');if(!localStorage.getItem('forja.perfil'))localStorage.setItem('forja.perfil',JSON.stringify({sis:'cpr'}))");del PED[:];g.goto(U);g.wait_for_timeout(2500)
     dd=[x for x in PED if x.startswith('d/')];ok('Cyberpunk: só as silhuetas dos tokens chegam sozinhas',any('tokarte' in x for x in dd) and not any(('srd' in x or 'magtxt' in x) for x in dd),dd)
+    ok('perfil no Cyberpunk: o catálogo do Cyberpunk vem junto e o modo abre',g.evaluate("!!window.CPR&&!!window.CPR_INI&&!!window.ALMTX_CPR") and g.evaluate("document.documentElement.dataset.sis")=='cpr' and any('d/cpr-' in x for x in dd) and not g.errs,(g.errs,[x for x in dd if 'cpr' in x]))
     g.click('[data-a=sis][data-v=dnd]');g.wait_for_timeout(2500);ok('ao trocar para o D&D, os textos chegam',g.evaluate("!!window.SRD52&&typeof SRDMON!=='undefined'") and not g.errs,g.errs);cx.close()
     # SW5e: o catálogo (528 KB) só chega para quem usa o SW5e
+    del PED[:];g=abre();ok('D&D: o catálogo do Cyberpunk não é baixado',not any('d/cpr-' in x for x in PED) and not g.evaluate("!!window.CPR"),[x for x in PED if 'cpr' in x])
+    g.click('[data-a=sis][data-v=cpr]');g.wait_for_timeout(2500)
+    ok('ao trocar para o Cyberpunk, o catálogo chega e a tela abre',g.evaluate("!!window.CPR&&document.documentElement.dataset.sis==='cpr'") and any('d/cpr-' in x for x in PED) and not g.errs,(g.errs,[x for x in PED if 'cpr' in x]))
+    g.evaluate("()=>{const f=norm({id:'cp1',sis:'cpr',nome:'Teste',cp:{papel:'tech',hab:4,per:{eletronica:6},at:{int:6,ref:6,des:6,tec:8,cool:6,fvo:6,sor:6,mov:6,tco:6,emp:6}}});fichas.cp1=f;save(f);cur='cp1';location.hash='#ficha'}");g.wait_for_timeout(1200);ok('e uma ficha de Cyberpunk abre',g.locator('#v-ficha .cpmain').count()>0 and not g.errs,g.errs);g.context.close()
     del PED[:];g=abre();ok('D&D: o catálogo do SW5e não é baixado',not any('d/sw5e-' in x for x in PED) and not g.evaluate("!!window.SW5E"),[x for x in PED if 'sw5e' in x])
     g.click('[data-a=sis][data-v=sw5e]');g.wait_for_timeout(2500)
     ok('ao trocar para o SW5e, o catálogo chega e entra no motor',g.evaluate("!!window.SW5E&&Object.keys(CL).some(k=>k.startsWith('sw_'))") and any('d/sw5e-' in x for x in PED) and not g.errs,(g.errs,[x for x in PED if 'sw5e' in x]))

@@ -70,6 +70,21 @@ function route() {
     );
     return;
   }
+  /* o mesmo para o Cyberpunk (90-cyberpunk/001), menos na ficha, que mostra o próprio "carregando" (cprEsperaCatalogo) */
+  if (view !== 'ficha' && faltaCpr(null)) {
+    document.body.dataset.carregando = 'cpr';
+    carregaCpr().then(
+      () => {
+        delete document.body.dataset.carregando;
+        route();
+      },
+      () => {
+        delete document.body.dataset.carregando;
+        toast2('Não deu para baixar o conteúdo do Cyberpunk. Confira a conexão e tente de novo.');
+      }
+    );
+    return;
+  }
   ['inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].forEach(v => ($('#v-' + v).hidden = v !== view));
   document.body.dataset.view = view;
   if (view !== 'ficha') aplicaTema(null);

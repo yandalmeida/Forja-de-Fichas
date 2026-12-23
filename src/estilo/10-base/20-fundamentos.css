@@ -53,3 +53,7 @@ label{font-size:13px;font-weight:700;color:var(--mute);display:block;margin-bott
 body[data-view=ficha]{padding-bottom:calc(190px + env(safe-area-inset-bottom))}body[data-view=ficha] .fab{bottom:calc(102px + env(safe-area-inset-bottom));width:58px;height:58px}body[data-view=ficha] #chatFab,body[data-view=ficha] #sesAv{bottom:calc(102px + env(safe-area-inset-bottom))}body[data-view=ficha] .toast{bottom:calc(172px + env(safe-area-inset-bottom))}body[data-view=ficha] #undoBar{bottom:calc(102px + env(safe-area-inset-bottom));transform:translate(-50%,400%)}body[data-view=ficha] #undoBar.on{transform:translate(-50%,0)}}
 /* botão desligado tem cara de desligado em todo o site (antes só alguns tinham; o "Continuar" do assistente do Cyberpunk parecia ligado) */
 .btn:disabled{opacity:.5;cursor:not-allowed;filter:saturate(.35)}
+
+/* rota esperando um catálogo sob demanda (SW5e, Cyberpunk): aviso discreto no topo (30-telas/010) */
+body[data-carregando]::after{content:'Carregando o conteúdo…';position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;
+  padding:8px 16px;border-radius:999px;background:var(--card,#222);color:var(--ink,#eee);border:1px solid var(--line,#444);font-size:14px}
