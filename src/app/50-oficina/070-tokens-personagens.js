@@ -83,4 +83,6 @@ function ftokSet(id, fn) {
   if (view === 'oficina') renderOficina();
   if ($('#ftokEd')) modal(ftokEdHTML(id));
   else if ($('#cpTokEd')) modal(cpTokEdHTML(id));
+  else if ($('#fichaTamEd')) modal(tamanhoDoPersonagemHTML(id));
+  if (view === 'ficha' && F() === f) renderFicha();
 }

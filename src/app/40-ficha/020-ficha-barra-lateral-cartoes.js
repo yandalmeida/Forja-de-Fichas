@@ -133,7 +133,9 @@ function fladoHTML(f, c) {
 ` +
       ` <div class="fl-st">`) +
     `<div><small>CA</small><b>${c.ca}</b></div><button data-a="ini"><small>Inic.</small><b>${sg(c.ini)}</b>` +
-    `</button><div><small>Desl.</small><b>${mv}<i>m</i></b></div><div><small>Prof.</small><b>${sg(c.pb)}</b>` +
+    `</button><div><small>Desl.</small><b>${mv}<i>m</i></b></div>` +
+    `<button data-a="fichatam" title="Mudar o tamanho"><small>Tam.</small><b class="fl-tam">${esc(tamanhoDoPersonagemTx(f))}</b></button>` +
+    `<div><small>Prof.</small><b>${sg(c.pb)}</b>` +
     (`</div><div title="Percepção passiva"><small>Pass.</small><b>${c.pas}</b></div>${f.conc ? `<div class="fl-conc" title="Concentrando"><small>Conc.</small><b>●</b></div>` : ''}</div>
 ` +
       ` <div class="fl-b">`) +
@@ -220,7 +222,7 @@ function renderFicha() {
    const mv = movDe(f),
      L = MOVN.filter(([q]) => mv[q]).map(([q, n]) => n.toLowerCase() + ' ' + String(mv[q]).replace('.', ','));
    return L.length ? `<small style="display:block;font-size:11px;margin-top:2px">${esc(L.join(' · '))} m</small>` : '';
- })()}</div>
+ })()}<button class="stTam" data-a="fichatam">Tamanho: ${esc(tamanhoDoPersonagemTx(f))}</button></div>
 ` +
       ` <div class="stat">`) +
     `<small>Proficiência</small><b>${sg(c.pb)}</b></div>

@@ -914,6 +914,7 @@ document.addEventListener('change', e => {
     ftokSet(e.target.dataset.ftoktam, f => {
       if (v) f.tokTam = +v;
       else delete f.tokTam;
+      tamanhoSegueNaMesa(f); // 40-ficha/195-tamanho-do-personagem.js
     });
     return;
   }

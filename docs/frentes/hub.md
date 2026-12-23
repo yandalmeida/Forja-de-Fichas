@@ -70,3 +70,5 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   `carregaMesa()` só para listar as mesas (eram ~750 KB de código). As mesas mestradas e as de membro são pedidas juntas. `carregaPerfil`
   pede perfil, código, status, medalhas, amigos, conversas e mesas abertas num `Promise.all` (antes eram 7 pedidos em fila).
   Medido com 4G lento e banco a 150 ms: amigos de 1,1 s para 0,2 s; "Suas mesas" de ~12 s (servidor sem compressão) para 0,2 s.
+- 2026.12.26-k: perfil de amigo mostra o código dele (`codigo_do_amigo(p_outro)`, `banco/2026-12-23_codigo_do_amigo.sql`, teste
+  `testes/banco_codigo_do_amigo.mjs`: só amigo aceito); `codigocopia` aceita `data-v`. Medalhas lendárias `gluglu` (🐟) e `critico` (🖌, ícone `brush` novo).

@@ -13,6 +13,8 @@ const MEDALHAS = {
   dev: { icone: '⚒', nome: 'O Dev', texto: 'Quem forja a Forja.', nivel: 'lenda' },
   fundador: { icone: '🔥', nome: 'Desde o começo', texto: 'Estava na Forja desde o começo.', nivel: 'lenda' },
   mecenas: { icone: '💰', nome: 'Mecenas', texto: 'Um apoio que fez diferença para a Forja.', nivel: 'lenda' },
+  gluglu: { icone: '🐟', nome: 'Gluglu', texto: 'Glu glu glu. Quem sabe, sabe.', nivel: 'lenda' },
+  critico: { icone: '🖌', nome: 'O Crítico', texto: 'Olho de pintor: nenhum detalhe passa sem comentário.', nivel: 'lenda' },
   mestre_lendario: { icone: '👑', nome: 'Mestre lendário', texto: 'Mesas que viraram lenda entre os jogadores.', nivel: 'lenda' },
   achou_bug: { icone: '💡', nome: 'Caçador de bugs', texto: 'Achou um bug importante.', nivel: 'ouro' },
   apoiador: { icone: '❤', nome: 'Apoiador', texto: 'Ajudou a manter a Forja no ar.', nivel: 'ouro' },
@@ -265,6 +267,13 @@ async function abrePerfil(userId) {
   const medalhas = (await SB.rpc('medalhas_de', { p_user: userId })).data || [];
   const amizade = (amigos.lista || []).find(a => a.user_id === userId);
   const sou = userId === SBuser.id;
+  // o código só sai para amigo aceito (codigo_do_amigo, banco/2026-12-23_codigo_do_amigo.sql); sem a função, o perfil abre sem ele
+  const codigo =
+    !sou && amizade && amizade.estado === 'aceito'
+      ? await SB.rpc('codigo_do_amigo', { p_outro: userId }).then(r => (r && !r.error && r.data) || '', () => '')
+      : sou
+        ? amigos.perfil && amigos.perfil.codigo
+        : '';
   const sistemas = (pessoa.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
   const amigoAceito = amizade && amizade.estado === 'aceito';
   const podeConversar = amigoAceito || pessoa.msg_de === 'todos';
@@ -281,6 +290,9 @@ async function abrePerfil(userId) {
       (pessoa.frase ? `<p class="perfilFrase">${esc(pessoa.frase)}</p>` : '') +
       (sistemas ? `<div class="hubTags">${sistemas}</div>` : '') +
       `<h4>Medalhas</h4>${medalhasHTML(medalhas)}` +
+      (codigo
+        ? `<button class="hubCodigo" data-a="codigocopia"${sou ? '' : ` data-v="${esc(codigo)}"`} title="Copiar">Código de amizade <b>${esc(codigo)}</b></button>`
+        : '') +
       `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:16px">${acoes}</div>`
   );
 }
@@ -393,12 +405,15 @@ Object.assign(act, {
       avisoHub('Não deu para mudar o status agora.');
     }
   },
-  async codigocopia() {
+  async codigocopia(b) {
+    // sem data-v: o meu código; com data-v: o código de um amigo, no perfil dele
+    const deAmigo = b && b.dataset && b.dataset.v;
+    const codigo = deAmigo || amigos.perfil.codigo;
     try {
-      await navigator.clipboard.writeText(amigos.perfil.codigo);
-      avisoHub('Código copiado. Mande para quem você quer adicionar.');
+      await navigator.clipboard.writeText(codigo);
+      avisoHub(deAmigo ? 'Código copiado.' : 'Código copiado. Mande para quem você quer adicionar.');
     } catch (e) {
-      avisoHub('Seu código: ' + amigos.perfil.codigo);
+      avisoHub((deAmigo ? 'Código: ' : 'Seu código: ') + codigo);
     }
   },
   perfilbloqueia(b) {

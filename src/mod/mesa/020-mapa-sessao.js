@@ -451,6 +451,12 @@ async function mpCarregaToks() {
     vis.add(t.id);
     gatVe(tokRecebe(t), t.x, t.y);
   });
+  // uma vez por mesa aberta: se a ficha do jogador tem tamanho escolhido, o token dele acompanha (40-ficha/195-tamanho-do-personagem.js)
+  if (MP.tamConferido !== SES.id && SBuser) {
+    MP.tamConferido = SES.id;
+    const minha = fichas[(sesMembros.find(m => m.user_id === SBuser.id) || {}).ficha_id];
+    if (minha && +minha.tokTam) tamanhoSegueNaMesa(minha);
+  }
   [...MP.toks.keys()].forEach(id => {
     if (!vis.has(id)) {
       MP.toks.delete(id);

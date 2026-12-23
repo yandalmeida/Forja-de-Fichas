@@ -31,7 +31,7 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
     delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
     update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:tab==='sessoes'?{id:'AAA111',nome:'Strahd',publica:false,vagas:null,entrada:'pedido',anuncio:{}}:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:tab==='mensagens'?{id:9,de:'u1',criada:new Date().toISOString(),...c.ins}:eu})},
     then(ok){ok({error:null,data:c.ins||c.upd?null:tab==='perfis'?Object.values(perfis):(tabelas[tab]||null)})}};return c};
-  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,meu_codigo:'FORJA-7K2QXM',meu_status:'online',dar_medalha:'Bia',
+  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,meu_codigo:'FORJA-7K2QXM',meu_status:'online',codigo_do_amigo:'FORJA-LUANA1',dar_medalha:'Bia',
       mesas_publicas:[{anuncio_id:'an1',nome:'Tumba da Aniquilação',sistema:'dnd',mestre:'u3',mestre_nome:'Thiago',vagas:5,jogadores:3,entrada:'pedido',
         anuncio:{dias:['sab'],horario:'20h',nivel:'5',iniciantes:true,fontes:'oficiais',descricao:'Masmorra mortal.'},sou_membro:false,meu_pedido:null},
         {anuncio_id:'an2',nome:'Contrato em Watson',sistema:'cpr',mestre:'u2',mestre_nome:'Luana Prado',vagas:4,jogadores:2,entrada:'livre',anuncio:{dias:['qua'],horario:'21h'},sou_membro:false,meu_pedido:null},
@@ -241,6 +241,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(500)
     modal_tx = g.inner_text('#modalroot')
     ok('perfil do amigo: nome, frase, sistemas e medalhas', 'Netrunner nas horas vagas' in modal_tx and 'Desde o começo' in modal_tx and 'O Dev' in modal_tx, modal_tx[:300])
+    ok('perfil do amigo mostra o código dele', 'FORJA-LUANA1' in modal_tx, modal_tx[-200:])
     ok('perfil do amigo: desfazer, bloquear e denunciar', all(g.locator(f'#modalroot [data-a={a}]').count() for a in ('amizadedesfaz', 'perfilbloqueia', 'perfildenuncia')))
     g.screenshot(path=os.path.join(SAIDA, 'hub_perfil.png'))
     g.click('#modalroot [data-a=perfildenuncia]')
@@ -328,7 +329,7 @@ with sync_playwright() as p:
     g.click('#modalroot [data-a=painelaba][data-v=medalhas]')
     g.wait_for_timeout(500)
     ok('dev: aba de medalhas lista as dadas', 'Caçador de bugs' in g.inner_text('#modalroot'))
-    ok('dev: a grade mostra todas as medalhas especiais', g.locator('#modalroot .medalhaEscolha').count() >= 20 and g.locator('#modalroot .medalhaEscolha[data-v=dev]').count() == 1)
+    ok('dev: a grade mostra todas as medalhas especiais', g.locator('#modalroot .medalhaEscolha').count() >= 20 and g.locator('#modalroot .medalhaEscolha[data-v=dev]').count() == 1 and g.locator('#modalroot .medalhaEscolha[data-v=gluglu]').count() == 1 and g.locator('#modalroot .medalhaEscolha[data-v=critico]').count() == 1)
     g.fill('#md-cod', 'FORJA-ABC123')
     g.click('#modalroot [data-a=medalhada]')
     ok('dev: pede para escolher a medalha', 'Escolha uma medalha' in g.inner_text('#md-aviso'))

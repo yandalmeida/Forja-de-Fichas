@@ -1,0 +1,1 @@
+- 23/12 21:05 · conta 2 · tamanho do personagem na ficha (token acompanha), código do amigo no perfil (SQL novo, falta aplicar), medalhas Gluglu e O Crítico (2026.12.26-k).
