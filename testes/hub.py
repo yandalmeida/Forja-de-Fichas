@@ -189,6 +189,11 @@ with sync_playwright() as p:
     g.evaluate("()=>{delete PF.foto;renderHub()}")
     g.wait_for_timeout(600)
     ok('amigo ausente aparece como ausente', 'ausente' in g.inner_text('#v-hub .meuCartao ~ .hubAmigos'))
+    g.click('#bugBt')
+    g.wait_for_timeout(500)
+    ok('inseto do topo abre o formulário já em bug', g.locator('#modalroot #fale-tx').count() == 1 and g.evaluate("document.querySelector('#fale-tipo').value") == 'bug')
+    g.keyboard.press('Escape')
+    g.wait_for_timeout(200)
     # grupos de amigos
     g.click('#v-hub [data-a=gruposorganiza]')
     g.fill('#gr-novo', 'Família')

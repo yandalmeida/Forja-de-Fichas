@@ -61,3 +61,4 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
 - Grupos de amigos (`src/mod/hub/045-grupos-amigos.js`): `PF.gruposAmigos=[{id,nome,membros,fechado}]` (vai para a conta com o perfil,
   sem banco); `PF.outrosFechado` para "Outros amigos". `listaAgrupadaHTML` monta os blocos; caixa "Grupos" (`gruposorganiza`) cria,
   renomeia, apaga e escolhe o grupo de cada amigo (um grupo por amigo, até 12 grupos).
+- Botão do inseto no topo (`#bugBt`, `act.relatar` na base `015-hub.js`): carrega o módulo do hub e abre `falenova` em "bug"; escondido para visitantes. Ícone 🐛 → `bug` em `ferramentas/icones.py`.

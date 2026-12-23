@@ -71,6 +71,13 @@ function renderHub() {
 }
 
 Object.assign(act, {
+  /* botão do inseto no topo: abre "Fale com a Forja" já em "bug", de qualquer tela (o formulário mora no módulo do hub) */
+  relatar() {
+    modulo('hub').then(
+      () => act.falenova({ dataset: { v: 'bug' } }),
+      () => show({ label: 'A Forja', total: '!', det: 'Não deu para abrir o formulário. Confira a conexão e tente de novo.' })
+    );
+  },
   /* "Começar a forjar": quem tem conta vai à página principal; quem não tem vê a caixa de entrar/criar conta */
   forjar() {
     if (SBuser) return go('hub');
