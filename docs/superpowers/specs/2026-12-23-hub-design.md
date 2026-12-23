@@ -104,7 +104,11 @@ nas mesas de quem bloqueou. Denúncias chegam ao painel do dev.
 - `medalhas` (user_id, chave, dada_em) só para as especiais (escrita só do dev); as conquistas são contadas por uma
   função a partir dos dados que já existem. "Dev" = função `eh_dev()` com o id do dono.
 
-## Etapas (cada uma funciona sozinha e vira uma versão)
+## Etapas
+
+Decisão do dono (23/12): o hub vai ao ar **só completo**, numa versão única. Até lá fica no branch `claude/hub`
+(rebase frequente no `main`), e o dono acompanha pela prévia local. As etapas abaixo são a ordem de trabalho.
+
 
 1. **Apresentação + página principal universal** — sem banco novo. Minhas mesas dos três sistemas (com os dados que
    já existem), portas dos sistemas, criar mesa privada escolhendo o sistema, Apoiar (link), Novidades, volta ao hub
