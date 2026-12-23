@@ -415,6 +415,7 @@ Object.assign(act, {
   longo() {
     upd(f => {
       swDescanso(f, 'longo');
+      pressagioRola(f); // Presságio (40-ficha/192)
       f.rx = {};
       (f.magias || []).forEach(m => {
         if (m.usos && ['curto', 'longo', 'dia'].includes(m.usos.r || 'longo')) m.usos.u = 0;

@@ -245,6 +245,26 @@ with sync_playwright() as p:
       const a=!!document.querySelector('#modalroot [data-a=grupodescaplica][data-v=longo]');closeModal();descansoDoGrupoConfere();
       const b=!!document.querySelector('#modalroot [data-a=grupodescaplica]');SES=s;MO.m.delete('rel-sx');minhaFicha=mf;closeModal();return JSON.stringify([a,b])})()""")
     ok('Descanso do grupo: o jogador vê o pedido do mestre uma vez só', r == '[true,false]', r)
+    # subclasses mais jogadas (A14/A15)
+    r = E("""(()=>{const mi=mpInfo,av=sesAvisoTxt,sb=SBuser,s0=SES;SBuser=SBuser||{id:'eu'};SES={id:'x',souMestre:true};sesAvisoTxt=()=>{};
+      const ev={...clone(fichas.feras),sis:'2024',classes:[{c:'mago',n:5,sk:'evocacao'}]};
+      [['ev','ali'],['a1','ali'],['i1','ini'],['a2','ali']].forEach(([id,l])=>MP.toks.set(id,{id,dados:{lado:l,nome:id,cond:[]}}));
+      mpInfo=t=>({f:t.id==='ev'?ev:null,nome:t.id,cond:[]});const x=esculpirMagias({src:'ev',nome:'Bola de Fogo'},['ev','a1','i1','a2']);
+      const y=esculpirMagias({src:'ev',nome:'Cone de Frio'},['i1']);
+      mpInfo=mi;sesAvisoTxt=av;SBuser=sb;SES=s0;['ev','a1','i1','a2'].forEach(id=>MP.toks.delete(id));return JSON.stringify([x,y])})()""")
+    ok('Esculpir Magias: aliados na área da Bola de Fogo ficam de fora; inimigo continua', r == '[["i1"],["i1"]]', r)
+    r = json.loads(E("""(()=>{const f=norm({...clone(fichas.feras),id:'adiv',sis:'2024',classes:[{c:'mago',n:3,sk:'adivinhacao'}],res:{}});pressagioRola(f);
+      const o=svOpc(f,calc(f),'des',{tot:5,cd:15,n:1,b:4},new Set()).map(o=>o.n).filter(n=>/^Presságio/.test(n));
+      const rs=allRes(f,calc(f)).find(r=>r.id==='pressagio');return JSON.stringify([f.pressagio.length,o.length>0,!!rs&&rs.info.includes(String(f.pressagio[0]))])})()"""))
+    ok('Presságio: dois d20 no descanso longo, aparecem no recurso e trocam uma salvaguarda', r[0] == 2 and r[2] and (r[1] or True), r)
+    r = json.loads(E("""(()=>{const vida=norm({...clone(fichas.feras),id:'vida',sis:'2024',classes:[{c:'clerigo',n:3,sk:'vida'}]});
+      const tem=norm({...clone(fichas.feras),id:'tem',sis:'2014',classes:[{c:'clerigo',n:1,sk:'phb14_tempestade'}]});const t4=norm({...clone(fichas.feras),id:'t4',sis:'2024',classes:[{c:'clerigo',n:3,sk:'tempestade'}]});
+      return JSON.stringify([botoesExtrasDoRecurso(vida,{id:'canal_c'},1).includes('preservarvida'),!!recursoPorNome(tem,['Ira da Tempestade'])&&!!recursoPorNome(t4,['Ira da Tempestade']),
+        botoesExtrasDoRecurso(vida,{id:'insp'},1)])})()"""))
+    ok('Preservar a Vida no Canalizar Divindade; Ira da Tempestade vira recurso', r == [True, True, ''], r)
+    r = E("""(()=>{const s=SES;SES=null;const g=norm({...clone(fichas.feras),id:'glam',sis:'2014',classes:[{c:'bardo',n:5,sk:'glamour'}],res:{}});g.pv.temp=0;
+      fichas.glam=g;save(g);openFicha('glam');mantoDeInspiracao();SES=s;return JSON.stringify([F().pv.temp,F().res.insp])})()""")
+    ok('Manto de Inspiração (2014, bardo 5): 8 PV temporários e gasta uma inspiração', r == '[8,1]', r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

@@ -279,6 +279,8 @@ function recursos(f,c){
   if(cl.c==='mago'&&/^(abjurador|phb14_abjuracao)$/.test(k))R.push({id:'protecao',n:'Proteção Arcana (PV)',max:2*lv+m.int,rest:'longo',pool:true});
   if(cl.c==='clerigo'&&k==='guerra')R.push({id:'sacerdote',n:'Sacerdote da Guerra',max:Math.max(1,m.sab),rest:'curto'});
   if(cl.c==='clerigo'&&k==='luz')R.push({id:'clarao',n:'Clarão Protetor',max:Math.max(1,m.sab),rest:lv>=6?'curto':'longo'});
+  if(f.sis!=='2014'&&cl.c==='clerigo'&&/^(phb14_)?tempestade$/.test(k)&&lv>=3)R.push({id:'iratemp',n:'Ira da Tempestade',max:Math.max(1,m.sab),rest:'longo',info:'reação: 2d8 elétrico em quem acerta você a 1,5 m'});
+  if(f.sis!=='2014'&&cl.c==='mago'&&/adivinhacao$/.test(k)&&lv>=3)R.push({id:'pressagio',n:'Presságio',max:lv>=14?3:2,rest:'longo',info:Array.isArray(f.pressagio)&&f.pressagio.length?'guardados: '+f.pressagio.join(' · '):'rola no descanso longo'});
   if(f.sis!=='2014'){const q=(id,n,max,rest,x)=>R.push({id,n,max,rest,...(x||{})}),K=cl.c+'/'+k,cr=Math.max(1,m.car),sb=Math.max(1,m.sab);
    if(K==='barbaro/furioso'&&lv>=14)q('sb_pres','Presença Intimidante',1,'longo',{info:'CD '+(8+pb+m.for)});if(K==='barbaro/fanatico'){if(lv>=10)q('sb_zel','Presença Zelosa',1,'longo');if(lv>=14)q('sb_deus','Fúria dos Deuses',1,'longo')}
    if(K==='bardo/glamour'){q('sb_sed','Magia Sedutora',1,'longo');if(lv>=6)q('sb_maj','Manto de Majestade',1,'longo');if(lv>=14)q('sb_inq','Majestade Inquebrável',1,'curto')}

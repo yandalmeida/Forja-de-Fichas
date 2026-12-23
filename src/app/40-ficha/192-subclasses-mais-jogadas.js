@@ -1,0 +1,165 @@
+/* ---------- Subclasses mais jogadas (leva 4, A14 e A15) ----------
+   Esculpir Magias (Evocação), Presságio (Adivinhação), Preservar a Vida (Vida), Manto de Inspiração (Glamour),
+   Surto de Magia Selvagem, Ira da Tempestade (Tempestade). Cada uma diz onde é chamada. */
+
+/* recurso da ficha pelo nome (em 2014 alguns vêm do texto da subclasse, com outro id: "Prodígio" é o Presságio de 2014) */
+const recursoPorNome = (f, nomes) => allRes(f, calc(f)).find(r => nomes.includes(r.n)) || null;
+const nomeDoPressagio = f => (f.sis === '2014' ? 'Prodígio' : 'Presságio');
+const ehSub = (f, classe, chave, nivel2014, nivel2024) =>
+  nvCl(f, classe) >= (f.sis === '2014' ? nivel2014 : nivel2024) && new RegExp(chave + '$').test(skDe(f, classe) || '');
+
+/* Esculpir Magias (mago Evocação, 2º em 2014 / 3º em 2024): numa magia de evocação com salvaguarda, até 1 + círculo criaturas
+   aliadas na área (você pode estar entre elas) passam sozinhas e não sofrem dano. Chamada por svPedir (mesa): tira essas da lista. */
+function esculpirMagias(p, alvos) {
+  const fonte = p.src && MP.toks.get(p.src);
+  const f = fonte ? mpInfo(fonte).f : null;
+  const magia = MG.porNome[String(p.nome || '').toLowerCase()];
+  if (!f || !magia || !/^evo/i.test(magia.esc || '') || !ehSub(f, 'mago', 'evocacao', 2, 3)) return alvos;
+  const limite = 1 + (+magia.nv || 0);
+  const aliados = alvos.filter(id => !opostos(fonte, MP.toks.get(id))).slice(0, limite);
+  if (!aliados.length) return alvos;
+  const nomes = aliados.map(id => nomeVisto(MP.toks.get(id))).join(', ');
+  sesAvisoTxt('✨ Esculpir Magias: ' + esc(nomes) + ' ficam de fora (passam e não sofrem dano).');
+  return alvos.filter(id => !aliados.includes(id));
+}
+
+/* Presságio (mago Adivinhação, 2º em 2014 / 3º em 2024): no descanso longo, rola dois d20 (três no 14º) e guarda.
+   Depois troca uma salvaguarda sua pelo valor guardado (svOpc). O recurso "Presságio" mostra os valores. */
+function pressagioRola(f) {
+  if (!ehSub(f, 'mago', 'adivinhacao', 2, 3)) return;
+  const quantos = nvCl(f, 'mago') >= 14 ? 3 : 2;
+  f.pressagio = Array.from({ length: quantos }, () => rnd(20));
+  const r = recursoPorNome(f, ['Presságio', 'Prodígio']);
+  if (r && f.res) delete f.res[r.id];
+  toast2(nomeDoPressagio(f) + ': ' + f.pressagio.join(' e ') + '. Dá para trocar uma rolagem de d20 por um desses valores.');
+}
+const pressagioLivres = f => (ehSub(f, 'mago', 'adivinhacao', 2, 3) && Array.isArray(f.pressagio) ? f.pressagio : []);
+function pressagioGasta(f, valor) {
+  const L = pressagioLivres(f).slice();
+  const i = L.indexOf(valor);
+  if (i >= 0) L.splice(i, 1);
+  f.pressagio = L;
+  const r = recursoPorNome(f, ['Presságio', 'Prodígio']);
+  if (!r) return;
+  f.res = f.res || {};
+  f.res[r.id] = (+f.res[r.id] || 0) + 1;
+}
+
+/* Ira da Tempestade (clérigo Tempestade, 1º em 2014 / 3º em 2024): reação quando alguém a até 1,5 m acerta você:
+   ele faz DES ou sofre 2d8 elétrico (metade se passar). Entra nas reações ao dano (reacFicha, 20-mesa/080). */
+function iraDaTempestadeOpcao(f, c, q) {
+  const fonte = q && q.s && MP.toks.get(q.s);
+  const eu = tokDaFicha();
+  const ira = recursoPorNome(f, ['Ira da Tempestade']); // 2024: iratemp; 2014: vem do texto da subclasse
+  if (!fonte || !eu || !ira || !ehSub(f, 'clerigo', 'tempestade', 1, 3) || (+(f.res || {})[ira.id] || 0) >= ira.max) return null;
+  if (tokMetros(eu, fonte) > 1.6) return null;
+  const cd = 8 + c.pb + c.m.sab;
+  return {
+    n: 'Ira da Tempestade',
+    d: '2d8 elétrico em ' + nomeVisto(fonte) + ' (DES, metade se passar) · sofre o dano',
+    res: ira.id,
+    fx: y => y,
+    apos: () => svPedir({ alvos: [fonte.id], at: 'des', cd, nome: 'Ira da Tempestade', dano: { expr: '2d8', tipo: 'elétrico', metade: true }, src: eu.id })
+  };
+}
+
+/* aliados a até `metros` do meu token (eu incluído), do mais perto ao mais longe */
+function aliadosPerto(metros) {
+  const eu = tokDaFicha();
+  if (!eu) return [];
+  return [...MP.toks.values()]
+    .filter(t => t.id === eu.id || (!opostos(t, eu) && ladoDe(t) !== 'neu' && tokMetros(eu, t) <= metros + 0.01 && tokDePe(t)))
+    .sort((a, b) => (a.id === eu.id ? -1 : b.id === eu.id ? 1 : tokMetros(eu, a) - tokMetros(eu, b)));
+}
+
+/* Preservar a Vida (clérigo Vida, Canalizar Divindade; 2º em 2014 / 3º em 2024): cura 5 × nível de clérigo, dividida entre
+   aliados a até 9 m que estão com menos da metade dos PV, cada um até a metade. Divide do mais ferido para o menos. */
+function preservarVida() {
+  const f = F();
+  if (!f || !ehSub(f, 'clerigo', 'vida', 2, 3)) return;
+  const c = calc(f);
+  const canal = allRes(f, c).find(r => r.id === 'canal_c');
+  if (!canal || (+(f.res || {}).canal_c || 0) >= canal.max) return toast2('Sem usos de Canalizar Divindade.');
+  if (!SES || !tokDaFicha()) return toast2('Preservar a Vida: use na mesa, com o seu token no mapa, para escolher quem recebe a cura.');
+  let sobra = 5 * nvCl(f, 'clerigo');
+  const feridos = aliadosPerto(9)
+    .map(t => ({ t, pv: mpInfo(t).pv }))
+    .filter(x => x.pv && x.pv[1] > 0 && x.pv[0] < x.pv[1] / 2)
+    .sort((a, b) => a.pv[0] / a.pv[1] - b.pv[0] / b.pv[1]);
+  if (!feridos.length) return toast2('Preservar a Vida: ninguém a até 9 m está com menos da metade dos PV.');
+  const curados = [];
+  for (const x of feridos) {
+    const cura = Math.min(sobra, Math.floor(x.pv[1] / 2) - x.pv[0]);
+    if (cura <= 0) continue;
+    danoDe(tokDaFicha().id, x.t.id, cura, '', 'Preservar a Vida', true);
+    curados.push(nomeVisto(x.t) + ' +' + cura);
+    sobra -= cura;
+    if (sobra <= 0) break;
+  }
+  upd(g => {
+    g.res = g.res || {};
+    g.res.canal_c = (+g.res.canal_c || 0) + 1;
+  });
+  sesAvisoTxt('✨ Preservar a Vida: ' + esc(curados.join(', ')) + '.');
+}
+
+/* Manto de Inspiração (bardo Glamour, 3º): ação bônus, gasta uma Inspiração de Bardo; até CAR criaturas a até 18 m (você incluído)
+   ganham PV temporários (2014: 5/8/11/14 pelo nível; 2024: duas vezes o dado de inspiração) e podem usar a reação para andar. */
+function mantoDeInspiracao() {
+  const f = F();
+  if (!f || !ehSub(f, 'bardo', 'glamour', 3, 3)) return;
+  const c = calc(f);
+  const insp = allRes(f, c).find(r => r.id === 'insp');
+  if (!insp || (+(f.res || {}).insp || 0) >= insp.max) return toast2('Sem Inspiração de Bardo.');
+  const nv = nvCl(f, 'bardo');
+  const valor = f.sis === '2014' ? (nv >= 15 ? 14 : nv >= 10 ? 11 : nv >= 5 ? 8 : 5) : rollExpr('2' + String(insp.roll).replace(/^1/, '')).total;
+  upd(g => {
+    g.res = g.res || {};
+    g.res.insp = (+g.res.insp || 0) + 1;
+  });
+  if (!SES || !tokDaFicha()) {
+    tempGanha(F(), valor, 'Manto de Inspiração');
+    save(F());
+    return toast2('Manto de Inspiração: ' + valor + ' PV temporários para até ' + Math.max(1, c.m.car) + ' criaturas a até 18 m.');
+  }
+  const alvos = aliadosPerto(18).slice(0, Math.max(1, c.m.car));
+  alvos.forEach(t => danoDe(tokDaFicha().id, t.id, valor, 'temp', 'Manto de Inspiração', true));
+  sesAvisoTxt(
+    '✨ Manto de Inspiração: ' + valor + ' PV temporários para ' + esc(alvos.map(t => nomeVisto(t)).join(', ')) + '. Quem ganhou pode usar a reação para andar.'
+  );
+}
+
+/* Surto de Magia Selvagem (feiticeiro Magia Selvagem, 1º em 2014 / 3º em 2024): depois de conjurar uma magia de 1º círculo ou mais
+   com espaço, rola um d20 (2024: o surto vem no 20; 2014: no 1, se o mestre pedir a rolagem). Chamada por doCast. */
+function surtoSelvagem(f) {
+  if (!ehSub(f, 'feiticeiro', 'selvagem', 1, 3)) return;
+  const v14 = f.sis === '2014';
+  const d20 = rnd(20);
+  const surto = v14 ? d20 === 1 : d20 === 20;
+  if (!surto) return toast2('Magia Selvagem: d20 = ' + d20 + ', sem surto.');
+  const d100 = rnd(100);
+  const tx = 'Surto de Magia Selvagem! d20 = ' + d20 + ' · d100 = ' + d100 + ': veja o efeito na tabela da subclasse.';
+  toast2(tx);
+  if (SES) sesAvisoTxt('🌀 ' + esc(f.nome || 'Feiticeiro') + ': ' + tx);
+}
+
+/* botões a mais na linha de um recurso (recursosHTML, 030-recursos-classe) */
+function botoesExtrasDoRecurso(f, r, restam) {
+  if (RO) return '';
+  const desligado = restam > 0 ? '' : ' disabled';
+  if (r.id === 'canal_c' && ehSub(f, 'clerigo', 'vida', 2, 3))
+    return `<button class="btn sm" data-a="preservarvida"${desligado} title="Cura 5 × nível entre aliados feridos a até 9 m">Preservar a Vida</button>`;
+  if (r.id === 'insp' && ehSub(f, 'bardo', 'glamour', 3, 3))
+    return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
+  return '';
+}
+
+Object.assign(act, {
+  preservarvida() {
+    preservarVida();
+  },
+  mantoinsp() {
+    mantoDeInspiracao();
+  }
+});
+/* exported esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

@@ -473,6 +473,8 @@ function reacFicha(f, c, t, v, tipo, q, de) {
     });
   const I_ = q && q.s && MP.toks.has(q.s) && magBarata(f, c, 'repreensão infernal');
   if (I_) O.push({ n: 'Repreensão Infernal', d: 'sofre o dano e revida contra ' + nomeVisto(MP.toks.get(q.s)), fx: y => y, depois: I_.i });
+  const ira = iraDaTempestadeOpcao(f, c, q); // 40-ficha/192
+  if (ira) O.push(ira);
   return O.filter(o => reaModo(f, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

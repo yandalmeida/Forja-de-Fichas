@@ -553,7 +553,8 @@ function danoProcessa() {
 const svs = () => [...MO.m.values()].filter(o => o.tipo === 'sv' && o.dados).sort((a, b) => (+a.dados.ts || 0) - (+b.dados.ts || 0));
 const svRes = id => [...MO.m.values()].filter(o => o.tipo === 'svr' && o.dados && o.dados.sv === id);
 async function svPedir(p) {
-  const alvos = (p.alvos || [...MP.alvos]).filter(id => MP.toks.has(id));
+  let alvos = (p.alvos || [...MP.alvos]).filter(id => MP.toks.has(id));
+  alvos = esculpirMagias(p, alvos); // Esculpir Magias (40-ficha/192): aliados na área ficam de fora
   if (!alvos.length) {
     sesAvisoTxt('Marque os alvos primeiro (🎯 no card do token ou na área).');
     return false;
@@ -725,10 +726,16 @@ async function svResgata(f, c, t, sv, r) {
     }
     if (o.rx) g.rx = { ...(g.rx || {}), [o.rx[0]]: o.rx[1] };
     if (o.insp) g.insp = false;
+    if (o.pressagio) pressagioGasta(g, o.pressagio);
     save(g);
     f = g;
     tx.push(o.n);
     if (o.passa) r.tot = Math.max(r.tot, r.cd);
+    else if (o.pressagio) {
+      r.tot += o.pressagio - r.n;
+      r.n = o.pressagio;
+      tx.push('Presságio: d20 vira ' + o.pressagio + ' = ' + r.tot);
+    }
     else if (o.vinte) {
       r.n = 20;
       r.tot = 20 + r.b;

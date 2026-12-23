@@ -749,6 +749,7 @@ function reacResolve(k) {
   else sesAvisoTxt('⚡ ' + nome + ' · ' + o.n + ': ' + tx);
   if (!t.oculto) sesPublica({ label: nome + ' · ⚡ ' + o.n, total: r.v <= 0 ? '0' : r.v, det: esc(tx) });
   iniRender();
+  if (o.apos) setTimeout(() => o.apos(it), 500); // revide depois do dano (Ira da Tempestade)
   if (o.depois !== undefined) {
     const f = minhaFicha();
     if (f && (+f.pv.atual || 0) > 0)
