@@ -844,6 +844,7 @@ async function iniciarSupa() {
         String(N.chave).trim()
       )
     );
+    if (typeof viradaDoHub === 'function') await viradaDoHub(); // 30-telas/015: uma saída geral no lançamento do hub
     const { data } = await SB.auth.getSession();
     if (data && data.session) {
       entrouSupa(data.session.user);

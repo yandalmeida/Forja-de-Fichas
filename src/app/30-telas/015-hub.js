@@ -26,6 +26,34 @@ function telaDoVisitante(tela) {
   return 'entrada';
 }
 
+/* "virada" do hub: na primeira visita depois do lançamento, cada aparelho sai da conta uma vez (só neste aparelho, sem apagar
+   fichas) e esquece o "continuar sem conta", para todo mundo conhecer a apresentação. Não vale nas páginas de teste
+   (arquivo, forja.test, 127.0.0.1) nem num link de senha nova, que precisa da sessão (fica para a próxima visita). */
+const VIRADA_DO_HUB = '2026.12.26-f';
+function precisaDaViradaDoHub(lugar = location) {
+  if (lugar.protocol === 'file:' || ['forja.test', '127.0.0.1'].includes(lugar.hostname)) return false;
+  if (/access_token|type=recovery|error_code/.test(lugar.hash || '')) return false;
+  try {
+    return localStorage.getItem('forja.virada') !== VIRADA_DO_HUB;
+  } catch (e) {
+    return false;
+  }
+}
+async function viradaDoHub() {
+  if (!precisaDaViradaDoHub()) return;
+  try {
+    localStorage.setItem('forja.virada', VIRADA_DO_HUB);
+    localStorage.removeItem('forja.semconta');
+    localStorage.removeItem(SES_K); // a mesa aberta da última vez também não reabre sozinha
+  } catch (e) {}
+  try {
+    await SB.auth.signOut({ scope: 'local' });
+  } catch (e) {}
+  if (/^#(ver|sessao|mesa|criacao)\//.test(location.hash)) return;
+  history.replaceState(null, '', location.pathname + location.search + '#entrada');
+  route(); // a primeira tela já tinha sido desenhada com o endereço antigo
+}
+
 /* a página principal é um módulo (src/mod/hub/): a base só desenha o esqueleto e pede o módulo */
 let hubModulo = null;
 function renderHub() {

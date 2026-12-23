@@ -80,6 +80,14 @@ with sync_playwright() as p:
     ok('visitante sem erros', not g.erros, g.erros)
     g.close()
 
+    # virada do hub: uma saída geral no lançamento, uma vez por aparelho, fora das páginas de teste
+    g = abre('#entrada')
+    v = g.evaluate("""()=>{const site={protocol:'https:',hostname:'forja-de-fichas.vercel.app',hash:''};localStorage.removeItem('forja.virada');
+      const a=precisaDaViradaDoHub(site);localStorage.setItem('forja.virada',VIRADA_DO_HUB);const b=precisaDaViradaDoHub(site);localStorage.removeItem('forja.virada');
+      return [a,b,precisaDaViradaDoHub({protocol:'file:',hostname:'',hash:''}),precisaDaViradaDoHub({...site,hash:'#access_token=x&type=recovery'})]}""")
+    ok('virada: no site, na primeira visita; depois, não; nunca nos testes nem no link de senha nova', v == [True, False, False, False], v)
+    g.close()
+
     # apresentação
     g = abre('#entrada')
     ok('apresentação abre', g.locator('#v-entrada').is_visible() and g.locator('#v-entrada h1').count() == 1)
