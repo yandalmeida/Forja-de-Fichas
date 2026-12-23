@@ -236,10 +236,19 @@ function totemDoLoboAjuda(a, b) {
   if (!a || !b || tokMetros(a, b) > 1.51) return false;
   for (const W of MP.toks.values()) {
     if (W.id === a.id || opostos(W, a) || !opostos(W, b) || tokMetros(W, b) > 1.51) continue;
-    const g = mpInfo(W).f;
-    if (g && g.sis === '2014' && (g.dmgX || {}).furia && ehSub(g, 'barbaro', 'totemico', 3, 99) && escolhaDe(g, 'totem') === 'lobo') return true;
+    if (totemEmFuria(mpInfo(W).f, 'lobo')) return true;
   }
   return false;
+}
+
+/* bárbaro Totêmico de 2014 em fúria com este animal escolhido */
+function totemEmFuria(f, animal) {
+  return !!(f && f.sis === '2014' && (f.dmgX || {}).furia && ehSub(f, 'barbaro', 'totemico', 3, 99) && escolhaDe(f, 'totem') === animal);
+}
+
+/* Totem da Águia: em fúria, ataques de oportunidade contra o bárbaro têm desvantagem (vanAtk, com oa = ataque de oportunidade) */
+function totemDaAguiaProtege(b, oa) {
+  return !!(oa && b && totemEmFuria(mpInfo(b).f, 'aguia'));
 }
 
 /* botões a mais na linha de um recurso (recursosHTML, 030-recursos-classe) */
@@ -279,4 +288,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported afinidadeElemental, totemDoLoboAjuda, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

@@ -278,9 +278,11 @@ with sync_playwright() as p:
       const lobo={sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['lobo']},dmgX:{furia:true}};const mi=mpInfo;mpInfo=t=>({f:t.id==='W'?lobo:null,nome:t.id});
       [['A',0,'ali'],['W',60,'ali'],['B',30,'ini']].forEach(([id,x,l])=>MP.toks.set(id,{id,x,y:0,dados:{lado:l}}));const g=mpG();
       const t1=totemDoLoboAjuda(MP.toks.get('A'),MP.toks.get('B'));lobo.dmgX={};const t2=totemDoLoboAjuda(MP.toks.get('A'),MP.toks.get('B'));
-      mpInfo=mi;['A','W','B'].forEach(id=>MP.toks.delete(id));return JSON.stringify([a,b,c.m.car,t1,t2,mpCel()])})()"""))
+      const ag={sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['aguia']},dmgX:{furia:true}};mpInfo=t=>({f:ag});const t3=totemDaAguiaProtege(MP.toks.get('A'),true),t4=totemDaAguiaProtege(MP.toks.get('A'),false);
+      mpInfo=mi;['A','W','B'].forEach(id=>MP.toks.delete(id));return JSON.stringify([a,b,c.m.car,t1,t2,t3,t4])})()"""))
     ok('Afinidade Elemental: soma o CAR ao dano do tipo do dragão, e só dele', r[0] == '8d6+' + str(r[2]) and r[1] == '8d6', r)
     ok('Totem do Lobo: aliado em fúria ao lado do inimigo dá vantagem; sem fúria, não', r[3] is True and r[4] is False, r)
+    ok('Totem da Águia: desvantagem só no ataque de oportunidade', r[5] is True and r[6] is False, r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)
