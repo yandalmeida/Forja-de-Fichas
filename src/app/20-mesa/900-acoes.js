@@ -3083,9 +3083,21 @@ Object.assign(act, {
     if (b) b.textContent = SOM.mudo ? '🔇 Mudo' : '🔊';
     renderSessaoBar();
   },
+  grupodesc(b) {
+    descansoDoGrupo(b.dataset.v === 'longo' ? 'longo' : 'curto');
+  },
+  grupodescaplica(b) {
+    closeModal();
+    const f = minhaFicha();
+    if (!f) return;
+    cur = f.id; // o descanso age na ficha aberta (F())
+    if (b.dataset.v === 'longo') act.longo();
+    else act.curto();
+  },
   relmais(b) {
     const r = ambO('rel');
     relGrava(((r && +r.dados.min) || 480) + +b.dataset.v).then(() => modal(ambModalHTML()));
+    efeitosPassamTempo(+b.dataset.v); // efeitos de minutos e horas vencem fora do combate (060)
   },
   relsalva() {
     const hm = ($('#rel-h').value || '').trim().match(/^(\d{1,2})(?:[:h](\d{1,2}))?$/),
