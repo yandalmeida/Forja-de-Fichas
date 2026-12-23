@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | livre
+| automacao-dnd | livre |
 | conteudo-2014 | livre |
 | cyberpunk | conta 1 · claude/cpr-mirado · 23/12/2026 13:50 (C3 tiro mirado, C4 agarramento) |
 | ficha | livre |
