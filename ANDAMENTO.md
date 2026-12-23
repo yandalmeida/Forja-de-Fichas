@@ -5,10 +5,10 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 2 · claude/leva4 · 23/12/2026 03:40 (leva 4: concentração, empurrões, A6, A7, A10–A18) |
+| automacao-dnd | livre (leva 4 publicada até 2026.12.25-u; subclasses A14/A15 depois da 8b) |
 | conteudo-2014 | livre |
 | cyberpunk | conta 1 · claude/cpr-equipe · 23/12/2026 04:30 (só pastas do Cyberpunk durante a leva 8b; C3/C4 adiados) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 2 · claude/leva4 · 23/12/2026 03:40 (comum dos modos e modulação; publicar Holocron e leva 4) |
+| organizacao | conta 2 · claude/modulos-mesa · 23/12/2026 05:30 (leva 8b: mesa, ficha e núcleo em src/mod; conta 1: ver regras no plano) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
