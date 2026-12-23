@@ -143,12 +143,96 @@ function surtoSelvagem(f) {
   if (SES) sesAvisoTxt('🌀 ' + esc(f.nome || 'Feiticeiro') + ': ' + tx);
 }
 
+/* gasta um uso de um recurso (pelo id) na ficha aberta */
+function gastaRecurso(id) {
+  upd(g => {
+    g.res = g.res || {};
+    g.res[id] = (+g.res[id] || 0) + 1;
+  });
+}
+
+/* Espírito Guerreiro (guerreiro Samurai, 3º): ação bônus; vantagem nos ataques com arma até o fim do turno e 5 PV temporários
+   (10 no 10º, 15 no 15º). Usa o recurso "Espírito Guerreiro" (vem do catálogo). */
+function espiritoGuerreiro() {
+  const f = F();
+  const r = f && recursoPorNome(f, ['Espírito Guerreiro']);
+  if (!r || (+(f.res || {})[r.id] || 0) >= r.max) return toast2('Sem usos de Espírito Guerreiro.');
+  const nv = nvCl(f, 'guerreiro');
+  const temp = nv >= 15 ? 15 : nv >= 10 ? 10 : 5;
+  gastaRecurso(r.id);
+  tempGanha(F(), temp, 'Espírito Guerreiro');
+  save(F());
+  const eu = SES && tokDaFicha();
+  if (eu) condPede([eu.id], [], 'Espírito Guerreiro', { src: eu.id, aa: 1, n: 1, q: 'fim', anc: 'src' });
+  toast2('Espírito Guerreiro: vantagem nos ataques com arma até o fim do turno e ' + temp + ' PV temporários.');
+}
+
+/* Ira do Mar (druida do Mar, 2024, 3º): ação bônus, gasta uma Forma Selvagem; um alvo marcado a até 1,5 m faz CON ou sofre
+   SAB d6 de frio (mínimo 1d6) e é empurrado 4,5 m; quem passa não sofre nada. */
+function iraDoMar() {
+  const f = F();
+  if (!f || !ehSub(f, 'druida', 'mar', 99, 3)) return;
+  const c = calc(f);
+  const forma = allRes(f, c).find(r => r.id === 'forma');
+  if (!forma || (+(f.res || {}).forma || 0) >= forma.max) return toast2('Sem usos de Forma Selvagem.');
+  const eu = SES && tokDaFicha();
+  const alvos = eu ? [...MP.alvos].filter(id => MP.toks.has(id) && tokMetros(eu, MP.toks.get(id)) <= 1.6) : [];
+  gastaRecurso('forma');
+  if (!eu || !alvos.length) return toast2('Ira do Mar: o borrifo fica a até 1,5 m de você por 10 minutos. Na mesa, marque (🎯) quem está nele antes de usar.');
+  svPedir({
+    alvos: alvos.slice(0, 1),
+    at: 'con',
+    cd: 8 + c.pb + c.m.sab,
+    nome: 'Ira do Mar',
+    dano: { expr: Math.max(1, c.m.sab) + 'd6', tipo: 'frio', metade: false },
+    cond: [],
+    src: eu.id,
+    ef: { src: eu.id, emp: 1, mt: 4.5 }
+  });
+}
+
+/* Santuário Crepuscular (clérigo Crepúsculo, Canalizar Divindade, 2º): esfera de 9 m por 1 minuto; quem termina o turno nela ganha
+   1d6 + nível de clérigo de PV temporários (ou encerra amedrontado/enfeitiçado). Aqui: aplica na hora aos aliados a até 9 m;
+   nos turnos seguintes, toque de novo (sem gastar) pelo botão "Usar de novo" do santuário. */
+function santuarioCrepuscular(deNovo) {
+  const f = F();
+  if (!f || !ehSub(f, 'clerigo', 'crepusculo', 2, 3)) return;
+  const c = calc(f);
+  const canal = allRes(f, c).find(r => r.id === 'canal_c');
+  if (!deNovo) {
+    if (!canal || (+(f.res || {}).canal_c || 0) >= canal.max) return toast2('Sem usos de Canalizar Divindade.');
+    gastaRecurso('canal_c');
+  }
+  const valor = () => rnd(6) + nvCl(f, 'clerigo');
+  if (!SES || !tokDaFicha()) {
+    const v = valor();
+    tempGanha(F(), v, 'Santuário Crepuscular');
+    save(F());
+    return toast2('Santuário Crepuscular: ' + v + ' PV temporários (quem termina o turno na esfera de 9 m ganha 1d6 + ' + nvCl(f, 'clerigo') + ').');
+  }
+  const lista = aliadosPerto(9).map(t => {
+    const v = valor();
+    danoDe(tokDaFicha().id, t.id, v, 'temp', 'Santuário Crepuscular', true);
+    return nomeVisto(t) + ' ' + v;
+  });
+  sesAvisoTxt('🌙 Santuário Crepuscular: PV temporários para ' + esc(lista.join(', ')) + '.');
+}
+
 /* botões a mais na linha de um recurso (recursosHTML, 030-recursos-classe) */
 function botoesExtrasDoRecurso(f, r, restam) {
   if (RO) return '';
   const desligado = restam > 0 ? '' : ' disabled';
   if (r.id === 'canal_c' && ehSub(f, 'clerigo', 'vida', 2, 3))
     return `<button class="btn sm" data-a="preservarvida"${desligado} title="Cura 5 × nível entre aliados feridos a até 9 m">Preservar a Vida</button>`;
+  if (r.id === 'canal_c' && ehSub(f, 'clerigo', 'crepusculo', 2, 3))
+    return (
+      `<button class="btn sm" data-a="santuario"${desligado} title="PV temporários para aliados a até 9 m">Santuário</button>` +
+      `<button class="btn sm" data-a="santuario" data-v="1" title="Mais uma rodada do santuário (sem gastar)">De novo</button>`
+    );
+  if (r.n === 'Espírito Guerreiro' && /samurai$/.test(skDe(f, 'guerreiro') || ''))
+    return `<button class="btn sm" data-a="espguerreiro"${desligado} title="Vantagem nos ataques e PV temporários">Usar</button>`;
+  if (r.id === 'forma' && ehSub(f, 'druida', 'mar', 99, 3))
+    return `<button class="btn sm" data-a="iramar"${desligado} title="Borrifo do mar: CON ou frio e empurrão">Ira do Mar</button>`;
   if (r.id === 'insp' && ehSub(f, 'bardo', 'glamour', 3, 3))
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
   return '';
@@ -160,6 +244,15 @@ Object.assign(act, {
   },
   mantoinsp() {
     mantoDeInspiracao();
+  },
+  espguerreiro() {
+    espiritoGuerreiro();
+  },
+  iramar() {
+    iraDoMar();
+  },
+  santuario(b) {
+    santuarioCrepuscular(b.dataset.v === '1');
   }
 });
 /* exported esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

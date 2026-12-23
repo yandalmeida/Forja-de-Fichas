@@ -183,3 +183,4 @@ numa mesa de SW5e (`route` e `renderFicha` esperam; `faltaSw5e(f)`), e `swRegist
 de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções: `swRegistraIdiomas`, `swRegistraOpcoesDeCombate`,
 `swRegistraPesos`. Na página de teste o catálogo continua junto; `testes/construcao.py` testa o publicado. Primeira tela: 928 → 811 KB.
 
+| 23/12/2026 | Subclasses mais jogadas (A14/A15) e SW5e sob demanda (Q2) | 82,2% | 85,3% | 60,2% | 59/61 | 64/60 |

@@ -265,6 +265,14 @@ with sync_playwright() as p:
     r = E("""(()=>{const s=SES;SES=null;const g=norm({...clone(fichas.feras),id:'glam',sis:'2014',classes:[{c:'bardo',n:5,sk:'glamour'}],res:{}});g.pv.temp=0;
       fichas.glam=g;save(g);openFicha('glam');mantoDeInspiracao();SES=s;return JSON.stringify([F().pv.temp,F().res.insp])})()""")
     ok('Manto de Inspiração (2014, bardo 5): 8 PV temporários e gasta uma inspiração', r == '[8,1]', r)
+    r = json.loads(E("""(()=>{const s=SES;SES=null;const sam=norm({...clone(fichas.feras),id:'sam',sis:'2014',classes:[{c:'guerreiro',n:3,sk:'xge_samurai'}],res:{}});sam.pv.temp=0;
+      fichas.sam=sam;save(sam);openFicha('sam');const rid=recursoPorNome(sam,['Espírito Guerreiro']);const bt=botoesExtrasDoRecurso(sam,rid||{},1);espiritoGuerreiro();
+      const a=[F().pv.temp,rid?F().res[rid.id]:null,bt.includes('espguerreiro')];
+      const cre=norm({...clone(fichas.feras),id:'cre',sis:'2014',classes:[{c:'clerigo',n:2,sk:'crepusculo'}],res:{}});cre.pv.temp=0;fichas.cre=cre;save(cre);openFicha('cre');
+      santuarioCrepuscular(false);const b=[F().pv.temp>=3&&F().pv.temp<=8,F().res.canal_c,botoesExtrasDoRecurso(cre,{id:'canal_c'},1).includes('santuario')];
+      SES=s;return JSON.stringify([a,b])})()"""))
+    ok('Espírito Guerreiro (Samurai): 5 PV temporários e gasta um uso', r[0] == [5, 1, True], r)
+    ok('Santuário Crepuscular: 1d6 + nível de PV temporários e gasta Canalizar Divindade', r[1] == [True, 1, True], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

@@ -115,3 +115,14 @@ vencidos); descanso do grupo (`descansoDoGrupo` em 120 grava `dados.desc` no obj
 `relAtualiza` mostra o pedido uma vez por id, guardado em `localStorage`; `act.grupodescaplica` roda `act.curto`/`act.longo` na ficha da mesa).
 **Fila da leva 4:** Combatente Montado; Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
 varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.
+**Leva 4, parte 5 (2026.12.25-x): subclasses mais jogadas (A14/A15, em parte).** `40-ficha/192-subclasses-mais-jogadas.js` (base):
+`ehSub(f, classe, chave, nível2014, nível2024)`, `recursoPorNome` (em 2014 vários recursos vêm do texto da subclasse com id `sub_<classe>_<chave>_N`).
+Esculpir Magias (`esculpirMagias` no começo de `svPedir`: até 1 + círculo aliados saem da salvaguarda de evocação); Presságio/Prodígio
+(`pressagioRola` no `act.longo`, `f.pressagio`; opção no `svOpc`, aplicada com `o.pressagio`; recurso `pressagio` em 2024 com os valores);
+Preservar a Vida e Santuário Crepuscular (botões no Canalizar Divindade); Manto de Inspiração (botão na Inspiração de Bardo);
+Espírito Guerreiro do Samurai (efeito `aa:1` + PV temporários); Ira do Mar (2024, botão na Forma Selvagem: CON, SAB d6 de frio, empurra 4,5 m);
+Surto de Magia Selvagem (`surtoSelvagem` depois de conjurar com espaço: d20, e d100 no surto); Ira da Tempestade (reação ao dano em
+`reacFicha` com `apos`, que `reacResolve` chama depois do dano; recurso `iratemp` em 2024). Botões: `botoesExtrasDoRecurso` em `recursosHTML`.
+Falta: Totêmico (o animal não fica guardado na ficha), Cavaleiro, Pastor, Inspiração em Combate, Ajuda da Terra, Afinidade Elemental (falta
+escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio para rolagens dos outros.
+
