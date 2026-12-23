@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | conta 2 · claude/leva2b · 23/12/2026 02:10 (leva 4: concentração, empurrões, A6, A7, A10–A18) |
 | conteudo-2014 | livre |
-| cyberpunk | livre · passa para a conta 1 (pendente: claude/cpr-armas-qualidade pronto p/ publicar; claude/cpr-escudo-wip; ver docs/frentes/cyberpunk.md no branch) |
+| cyberpunk | conta 1 · claude/cpr-conta1 · 23/12/2026 02:10 (publicar qualidade das armas + escudo; pedidos B6, Anotações, confirm, botões duplicados; leva 6) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | conta 2 · claude/leva2b · 23/12/2026 02:10 (comum dos modos e modulação; publicar Holocron e leva 4) |
