@@ -233,3 +233,7 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .dmVazio{margin:auto}
 .dmEscreve{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
 .dmEscreve textarea{flex:1;resize:none;min-height:44px;max-height:140px}
+.painelMedalha{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.painelMedalha:first-child{border-top:0}
+.painelMedalha button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700}
+.medalha b{white-space:nowrap}

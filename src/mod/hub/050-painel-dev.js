@@ -54,7 +54,7 @@ async function abaMedalhas() {
         .map(m => {
           const d = MEDALHAS[m.chave] || { icone: '★', nome: m.chave };
           return (
-            `<div class="hubAmigo"><span class="medalha"><i>${d.icone}</i><b>${esc(d.nome)}</b></span>` +
+            `<div class="painelMedalha"><span class="medalha" data-nivel="${d.nivel || 'ouro'}"><i>${d.icone}</i><b>${esc(d.nome)}</b></span>` +
             `<span>${esc((nomes[m.user_id] || {}).nome || '?')}</span>` +
             `<span class="hubConta"><button data-a="medalhatira" data-v="${m.user_id}" data-k="${esc(m.chave)}">Tirar</button></span></div>`
           );
