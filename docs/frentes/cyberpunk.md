@@ -347,3 +347,11 @@ como no Tomo das Brasas e no Holocron (C10/P12). Os livros de que dispomos (bás
 Fichas (2026.12.26-e): `visualDaFichaHTML(f)` (068) é a "Aparência da ficha" do Cyberpunk (`cpPersoHTML`, cpr-abas/030) e do SW5e (`temaHTML`,
 070): paleta `f.tema.pal`, fundo `cpf`/céu `swf`, letras `fsis`, cor própria e contorno. `aplicaVisualDoModo(raiz, estilo, temaDaFicha)` junta
 Conta e ficha (`visualEmVigor`); a cor própria da ficha vence a paleta.
+
+**Conta 1 (23/12/2026, versão 2026.12.26-h, decisões do dono):** inimigos criados pela Forja em `ferramentas/cpr/inimigos_forja.json` (7, `forja:true`,
+lidos pelo `inimigos.py`; etiqueta FORJA no Data Pool, ◆ no gerador). Encontros prontos no gerador (`ENCONTROS`, `encontrosHTML`, `gerarEncontro`,
+`porNoMapa` em `cpr-inimigos`). Visibilidade no ataque (`cpVisibilidadeSelectHTML`, `CP_VISIBILIDADE` no `cpr-ataque`): −1 pouca luz, −4 escuro/
+fumaça/névoa, `luz_baixa` ignora (livro, modificadores). Escuridão do mapa e surpresa ficaram de fora: o Cyberpunk RED não tem rodada de surpresa,
+e a escuridão do mapa é da mesa comum. Alcance do Scanner: `ALCANCE_PADRAO_DO_SCANNER` = 20 m, `alcanceDoScanner(arq)` com `dados.scanM` da
+arquitetura (campo "Alcance do Scanner" no painel de pontos do mestre); `revelarPeloScanner` só acha pontos dentro do alcance.
+Pendências antigas conferidas: Mercado Noturno aleatório já existe (Data Pool), ciberpsicose feita (C7), Escudo Embutido usa o mesmo escudo.

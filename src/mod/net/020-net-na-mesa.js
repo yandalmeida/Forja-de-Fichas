@@ -293,9 +293,11 @@ function pontosDoMestreHTML(arquitetura) {
   return `<div class="netpontos"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
       <button class="btn sm pri" data-a="netPontoPoe" data-id="${id}">📌 Pôr ponto de acesso no mapa</button>
       <label class="row" style="gap:4px"><input type="checkbox" data-netcampo="peOc" data-id="${id}"${dados.peOc ? ' checked' : ''}> Escondido</label>
-      <label class="netpdv">DV <input type="number" min="1" max="40" data-netcampo="peDv" data-id="${id}" value="${+dados.peDv || 13}" aria-label="DV para o Scanner achar"></label></div>
+      <label class="netpdv">DV <input type="number" min="1" max="40" data-netcampo="peDv" data-id="${id}" value="${+dados.peDv || 13}" aria-label="DV para o Scanner achar"></label>
+      <label class="netpdv">Alcance do Scanner <input type="number" min="5" max="200" step="5" data-netcampo="scanM" data-id="${id}" value="${alcanceDoScanner(arquitetura.id)}"
+        aria-label="Alcance do Scanner em metros"> m</label></div>
     <p class="mute">${pontos.length ? `Os netrunners conectam a até ${ALCANCE_DO_ACESSO} m de um ponto (8 m com Range Upgrade). Ponto escondido só aparece
-      para quem passar do DV com o Scanner.` : 'Sem ponto de acesso no mapa: ninguém consegue conectar. Toque em 📌 e depois no lugar do mapa.'}</p>${lista}</div>`;
+      para quem passar do DV com o Scanner e estiver a até ${alcanceDoScanner(arquitetura.id)} m dele.` : 'Sem ponto de acesso no mapa: ninguém consegue conectar. Toque em 📌 e depois no lugar do mapa.'}</p>${lista}</div>`;
 }
 
 /* o jogador que não é netrunner só vê as arquiteturas que o mestre deixou públicas */
@@ -712,6 +714,10 @@ document.addEventListener('change', evento => {
   const valor = evento.target.value;
   if (campo === 'pub' || campo === 'peOc') {
     gravarArquitetura(objeto, {[campo]: !!evento.target.checked});
+    return;
+  }
+  if (campo === 'scanM') {
+    gravarArquitetura(objeto, {scanM: Math.max(5, Math.min(200, Math.round(+valor) || ALCANCE_PADRAO_DO_SCANNER))});
     return;
   }
   if (campo === 'peDv') {

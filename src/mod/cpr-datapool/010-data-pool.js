@@ -336,13 +336,16 @@ function veiculos(C, L) {
       lista: C.MANOBRAS.map(([n, dv]) => n + ': DV ' + dv)
     });
 }
+/* inimigos criados pela Forja no formato do livro (ferramentas/cpr/inimigos_forja.json) */
+const ETIQUETA_DA_FORJA =
+  '<span class="cpforja" style="display:inline-block;vertical-align:middle;font:800 10px/1 var(--ff);letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--sup);color:#111;margin-left:4px" title="Criado pela Forja no formato do livro, não é do livro oficial">FORJA</span>';
 const NIVEL_DE_INIMIGO = { capanga: 'Capanga', tenente: 'Tenente', mini: 'Mini-chefe', chefe: 'Chefe' };
 function inimigos(L) {
   (window.CPR_INI || []).forEach(m => {
     const at = m.at || {};
     L.push({
       c: 'inimigos',
-      src: m.hb ? 'oficina' : undefined,
+      src: m.hb ? 'oficina' : m.forja ? 'forja' : undefined,
       n: m.n,
       tx: m.nota || '',
       fx: [
@@ -473,7 +476,7 @@ function registroHTML(e, aberto) {
     : '';
   return (
     `<article class="card cptv"><div class="dp-barra"><span>${e.reg}</span><span>/${esc(e.c)}</span></div>` +
-    `<h3>${titulo}${e.src === 'cemk' ? ' ' + CP_KIT_TAG : ''}</h3>${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}${acoes}</article>`
+    `<h3>${titulo}${e.src === 'cemk' ? ' ' + CP_KIT_TAG : ''}${e.src === 'forja' ? ' ' + ETIQUETA_DA_FORJA : ''}</h3>${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}${acoes}</article>`
   );
 }
 /* registro em destaque: muda uma vez por dia */
