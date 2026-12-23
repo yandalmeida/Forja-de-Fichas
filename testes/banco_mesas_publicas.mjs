@@ -78,7 +78,8 @@ await confere('Bia pede', 3, `select pedir_mesa('${PUB}')`, true, true);
 await confere('o mestre recusa', 1, `select responder_pedido_mesa('PUB001','${u(3)}',false)`, true, true);
 await confere('recusada NAO pede de novo', 3, `select pedir_mesa('${PUB}')`, false);
 await confere('Duda pede', 5, `select pedir_mesa('${PUB}')`, true, true);
-await confere('Duda desiste', 5, "delete from pedidos_mesa where user_id=auth.uid()", true, true);
+await confere('Duda desiste', 5, `select desistir_mesa('${PUB}')`, true, true);
+await confere('o pedido da Duda sumiu', 1, "select 1 from pedidos_das_minhas_mesas() where nome='Duda'", false);
 
 const [l1] = await confere('entrada livre: entra na hora', 3, `select pedir_mesa('${LIV}') as r`, true, true);
 total++;

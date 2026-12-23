@@ -125,6 +125,13 @@ begin
 end
 $$;
 
+-- quem pediu desiste (só conhece o anuncio_id, não o código da mesa)
+create or replace function public.desistir_mesa(p_anuncio uuid) returns void
+language sql volatile security definer set search_path to 'public' as $$
+  delete from public.pedidos_mesa q using public.sessoes s
+  where q.sessao = s.id and s.anuncio_id = p_anuncio and q.user_id = auth.uid() and q.estado = 'pedido'
+$$;
+
 -- os pedidos esperando resposta nas mesas que eu mestro, com o perfil de quem pediu
 create or replace function public.pedidos_das_minhas_mesas()
 returns table (sessao text, mesa text, user_id uuid, nome text, mensagem text, criado timestamptz)
@@ -138,7 +145,7 @@ $$;
 do $$
 declare f text;
 begin
-  foreach f in array array['mesas_publicas()', 'pedir_mesa(uuid, text)', 'responder_pedido_mesa(text, uuid, boolean)', 'pedidos_das_minhas_mesas()'] loop
+  foreach f in array array['mesas_publicas()', 'pedir_mesa(uuid, text)', 'responder_pedido_mesa(text, uuid, boolean)', 'pedidos_das_minhas_mesas()', 'desistir_mesa(uuid)'] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
