@@ -291,3 +291,11 @@ tambor trocam a capacidade pela `CP_PENTES` do livro; Link Inteligente +1 com Pl
 telescópica +1 a 51 m ou mais fora de rajada (não soma com a Lente de Aumento). `cpArmaExtrasAtaque` e `cpArmaEncrava` são chamados no `cpr-ataque`.
 **Estilo de vida** (23/12): moradia e comida com a lista do Mercado (`vida_*`) mostram o custo do mês e "Pagar o mês" tira do dinheiro
 (`custoDoMesHTML`, `act.cpPagaMes` em `cpr-abas/020`). **Falta:** escudos, habilidades de Rockerboy/Mídia/Executivo/Fixer, mais inimigos.
+**Passagem para a conta 1 (23/12/2026, 02:05).** O que a conta 2 deixou sem publicar:
+- `claude/cpr-armas-qualidade` (versão `2026.12.25-o`, pronta e testada no computador: 290 ok no `cyberpunk.py`, 203 no `cyberpunk_mesa.py`):
+  qualidade e acessórios das armas e custo do mês. Os testes do GitHub estavam rodando; falta conferir, fazer rebase no `main` (a versão
+  `2026.12.25-o` também existe no `claude/leva2b`: quem publicar depois renumera) e juntar.
+- `claude/cpr-escudo-wip` (em cima do anterior): escudo balístico (`cpEscudoHTML`, `cpEscudoLevaDano`, `cpEscudoAtivo` em `021`; `cpDefDe` sem
+  esquiva com o escudo erguido; `cpDanoAtqFicha` manda o ataque para o escudo; teste novo em `cyberpunk.py`). Os testes ainda não rodaram.
+- Falta da leva 6: habilidades de Rockerboy, Mídia, Executivo e Fixer; mais inimigos; Escudo Embutido do cyberware usar o mesmo escudo; os pedidos
+  da conta 1 no plano (ficha no celular B6, "Anotações", quadros no lugar de `confirm()`, botões de Saque e Montar encontro).
