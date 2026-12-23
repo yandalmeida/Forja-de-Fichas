@@ -283,6 +283,29 @@ with sync_playwright() as p:
     ok('Afinidade Elemental: soma o CAR ao dano do tipo do dragão, e só dele', r[0] == '8d6+' + str(r[2]) and r[1] == '8d6', r)
     ok('Totem do Lobo: aliado em fúria ao lado do inimigo dá vantagem; sem fúria, não', r[3] is True and r[4] is False, r)
     ok('Totem da Águia: desvantagem só no ataque de oportunidade', r[5] is True and r[6] is False, r)
+    r = json.loads(E("""(()=>{const f=norm({...clone(fichas.feras),id:'urs',sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['urso']},dmgX:{furia:true}});
+      const L=()=>defFicha(f).filter(x=>x.k==='totem.urso'&&x.on).map(x=>x.t);const a=L();f.dmgX={};const b=L();return JSON.stringify([a,b])})()"""))
+    ok('Totem do Urso: em fúria resiste a tudo menos psíquico; sem fúria, nada', len(r[0]) == 1 and 'psíquico' not in r[0][0] and 'fogo' in r[0][0] and r[1] == [], r)
+    r = json.loads(E("""(()=>{const bv={sis:'2014',classes:[{c:'bardo',n:3,sk:'phb14_bravura'}]};const mi=mpInfo;mpInfo=t=>({f:t.id==='BV'?bv:null,nome:t.id});
+      MP.toks.set('BV',{id:'BV',x:0,y:0,dados:{lado:'ali'}});MP.toks.set('AL',{id:'AL',x:30,y:0,dados:{lado:'ali',efs:[{id:'e1',bi:'d6',src:'BV'}]}});
+      const rx=rollExpr;rollExpr=()=>({total:4});const tira=efTira;let tirou=0;efTira=()=>{tirou++};
+      const o=inspDefesaOpcao(MP.toks.get('AL'),{ca:14},{t:16,n:12});const res=o&&o.fx(9);
+      const o2=inspDefesaOpcao(MP.toks.get('AL'),{ca:14},{t:20,n:12});const res2=o2&&o2.fx(9);
+      const ts=tipoSomaPrimeiro('cortante=7+fogo=3;m',4),ts2=tipoSomaPrimeiro('cortante',4);
+      bv.classes[0].sk='phb14_conhecimento';const o3=inspDefesaOpcao(MP.toks.get('AL'),{ca:14},{t:16,n:12});
+      mpInfo=mi;rollExpr=rx;efTira=tira;MP.toks.delete('BV');MP.toks.delete('AL');
+      return JSON.stringify([res,res2,tirou,ts,ts2,o3])})()"""))
+    ok('Inspiração em Combate (defesa): +4 na CA 14 faz o 16 errar; o 20 ainda acerta; gasta o dado', r[0]['v'] == 0 and r[1]['v'] == 9 and r[2] == 2, r)
+    ok('Inspiração em Combate (dano): soma ao primeiro tipo', r[3] == 'cortante=11+fogo=3;m' and r[4] == 'cortante', r)
+    ok('Inspiração em Combate: só com bardo da Bravura', r[5] is None, r)
+    r = json.loads(E("""(()=>{const s=SES;SES=null;const t=norm({...clone(fichas.feras),id:'ter',sis:'2024',classes:[{c:'druida',n:10,sk:'terra'}],res:{}});
+      fichas.ter=t;save(t);openFicha('ter');const bt=botoesExtrasDoRecurso(t,{id:'forma'},1);ajudaDaTerra();const g=F().res.forma;SES=s;
+      return JSON.stringify([bt.includes('ajudaterra'),g,/3d6/.test(document.querySelector('#toast2,.toast2')?.textContent||document.body.textContent)])})()"""))
+    ok('Ajuda da Terra (druida 10 de 2024): botão na Forma Selvagem, gasta um uso, 3d6', r[0] is True and r[1] == 1, r)
+    r = json.loads(E("""(()=>{const s=SES;SES=null;const t=norm({...clone(fichas.feras),id:'pas',sis:'2014',classes:[{c:'druida',n:2,sk:'xge14_pastor'}],res:{}});t.pv.temp=0;
+      fichas.pas=t;save(t);openFicha('pas');const rid=recursoPorNome(t,['Espírito Totêmico']);const bt=botoesExtrasDoRecurso(t,rid||{},1);espiritoDoUrso();
+      const a=[F().pv.temp,rid?F().res[rid.id]:null,bt.includes('espurso')];SES=s;return JSON.stringify(a)})()"""))
+    ok('Espírito do Urso (Pastor, druida 2): 7 PV temporários e gasta o espírito', r == [7, 1, True], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

@@ -128,3 +128,4 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
 
 
 - Parte 5b: escolhas `totem` e `dragao` (`escolhas.js`); `escolhaDe(f,grupo)`, `afinidadeElemental` (no `dm` de `160-magias`) e `totemDoLoboAjuda` (em `vanAtk`), em `40-ficha/192`. `totemDaAguiaProtege` (desvantagem em oportunidade). Falta: Urso (resistências já vêm do texto?), Alce, Tigre.
+- Parte 6 (2026.12.25-y): Totem do Urso em `defFicha` (`totem.urso`); Inspiração em Combate: `inspEmCombate` + botão `bidano` no `show` (soma ao `MP.dnPend`, `tipoSomaPrimeiro`) e `inspDefesaOpcao` em `reacFicha`; `ajudaDaTerra` (forma, 2024) e `espiritoDoUrso` (Pastor 2014, sk `xge14_pastor`). Falta: Sintonia Totêmica (14º), Falcão/Unicórnio do Pastor, Cavaleiro Arcano, tabela da Magia Selvagem.
