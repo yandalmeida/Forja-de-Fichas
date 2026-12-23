@@ -24,7 +24,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   para mandar, tempo real em `dm-<uid>`, "Mensagem" na lista de amigos e no perfil). Banco: `banco/2026-12-23_mensagens.sql`
   + `testes/banco_mensagens_diretas.mjs` (24 ok).
 
-- Etapa 5 (código pronto, **SQL ainda não aplicado**): `070-mesas-abertas.js` (vitrine na página, busca por sistema/dia/
+- Etapa 5 (**SQL aplicado em 23/12/2026**; as 6 mesas que existiam continuam privadas): `070-mesas-abertas.js` (vitrine na página, busca por sistema/dia/
   iniciantes/vaga, detalhes, pedir com mensagem, entrar direto se livre, desistir; "Anunciar" nas mesas do mestre; pedidos no topo).
   Banco: `banco/2026-12-23_mesas_publicas.sql` (colunas novas em `sessoes` com padrão privado, `pedidos_mesa`, funções; a vitrine
   não entrega o código da mesa: entra-se por `pedir_mesa(anuncio_id)`) + `testes/banco_mesas_publicas.mjs` (35 ok).
