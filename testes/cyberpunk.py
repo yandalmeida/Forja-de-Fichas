@@ -718,6 +718,16 @@ with sync_playwright() as p:
     ok('céu do SW5e escolhido na Conta',E("document.documentElement.dataset.swf")=='hiperespaco')
     E("poeModo('dnd');location.hash='inicio'");g.wait_for_timeout(300);E("location.hash='conta'");g.wait_for_timeout(600)
     ok('D&D continua com os temas do site e sem as paletas dos outros',E("!!document.querySelector('#v-conta .temas')") and not E("!!document.querySelector('#v-conta .vmpal')") and not E("document.documentElement.dataset.swf"))
+    # a ficha também escolhe paleta, fundo e letras do próprio sistema e passa na frente da Conta
+    E("poeModo('cpr');PF.temaSis={cpr:{pal:'netrunner'}};PFsalva();const f=norm({id:'vf1',sis:'cpr',nome:'Vex',cp:{papel:'solo',hab:4},tema:{pal:'militech',fsis:'terminal',cpf:'chuva'}});fichas.vf1=f;save(f);cur='vf1';cpTab='perso';location.hash='ficha'");g.wait_for_timeout(1200)
+    ok('ficha de Cyberpunk: paletas, fundos e letras na Aparência da ficha',E("document.querySelectorAll('#v-ficha .vmficha .vmpal').length")==7 and E("!!document.querySelector('#v-ficha .vmficha [data-k=fsis][data-v=terminal].on')"))
+    ok('a paleta da ficha vence a da Conta',E("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")=='#ffb000' and E("document.documentElement.dataset.cpf")=='chuva')
+    E("act.tema({dataset:{k:'cor',v:'azul'}})");g.wait_for_timeout(300)
+    ok('cor própria da ficha vence a paleta',E("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")!='#ffb000')
+    E("location.hash='inicio'");g.wait_for_timeout(400)
+    ok('fora da ficha volta o visual da Conta',E("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")=='#00ff9c')
+    r=E("(()=>{const h=temaHTML({id:'s',sis:'2014',mundo:'sw5e',nome:'K',tema:{pal:'sith'}});return [h.includes('Ordem Jedi'),h.includes('data-k=\"swf\"'),h.includes('Claro')]})()")
+    ok('ficha de SW5e: facções, céus e sem o claro/escuro do D&D',r==[True,True,False],r)
     ok('sem erros na troca de visual',not er,er[:2])
     g.close()
     # catálogo do Cyberpunk sob demanda (001-catalogo): sem window.CPR, a ficha espera, não é estragada e aparece quando ele chega

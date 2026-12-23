@@ -33,3 +33,7 @@
 .vm-sw5e .vmpal b{letter-spacing:.04em;text-shadow:0 0 12px color-mix(in srgb,var(--p-acc) 45%,transparent)}
 @media (prefers-reduced-motion:reduce){.vmpal{transition:none}.vmpal:hover{transform:none}}
 :root.calmo .vmpal{transition:none}
+/* "Aparência da ficha" do Cyberpunk e do SW5e: os mesmos cartões, um pouco menores */
+.vmficha .csep{display:block;margin-top:14px}
+.vmficha .vmpals{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.vmficha .vmpal{min-height:0;padding:10px}.vmficha .vmpal small{display:none}

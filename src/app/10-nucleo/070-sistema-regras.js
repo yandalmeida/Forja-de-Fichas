@@ -398,7 +398,7 @@ function aplicaTema(f) {
   if (modoSis() === 'cpr' && T.cpf && CP_FUNDOS.some(z => z[0] === T.cpf)) r.dataset.cpf = T.cpf;
   else delete r.dataset.cpf;
   /* Cyberpunk e SW5e: paleta, fundo e letras escolhidos na Conta (068); a cor e o fundo da ficha vencem */
-  if (cp) aplicaVisualDoModo(r, st, !!T.cor, T.cpf || '');
+  if (cp) aplicaVisualDoModo(r, st, T);
   const fo = FONTES.find(x => x[0] === T.fonte);
   if (fo && T.fonte) {
     fonteVem(fo);
@@ -438,12 +438,9 @@ function temaVars(st, T) {
   }
 }
 function temaHTML(f) {
-  const h = temaHTMLCompleto(f);
-  // SW5e e Cyberpunk (temaFixo): modo, fundo e fonte dos títulos não valem (aplicaTema); ficam só cor e contorno do retrato
-  if (!(SISTEMAS[mundoDe(f)] || {}).temaFixo) return h;
-  const ini = h.indexOf('<label style="margin-top:10px">Modo</label>'),
-    fim = h.search(/<button class="btn sm ghost" data-a="temareset"|<\/div>\s*$/);
-  return ini > 0 && fim > ini ? h.slice(0, ini) + h.slice(fim) : h;
+  // SW5e e Cyberpunk (temaFixo): os temas do D&D não valem; a ficha escolhe paleta, fundo e letras do próprio sistema (068)
+  if ((SISTEMAS[mundoDe(f)] || {}).temaFixo) return visualDaFichaHTML(f);
+  return temaHTMLCompleto(f);
 }
 function temaHTMLCompleto(f) {
   const T = f.tema || {};
