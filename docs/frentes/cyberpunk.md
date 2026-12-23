@@ -260,3 +260,7 @@ perícia técnica, item (com o preço tirado do catálogo: Mercado, armas, armad
 (Fabricação: o preço da categoria abaixo). `act.tecRola` rola TEC + perícia + especialidade + 1d10 contra o DV e, se passar, põe o trabalho na lista
 de Projetos. **Correção:** a Evasão automática do PNJ mostrava a marca dos dados 3D ("1d10[6]") no texto do resultado (`040`, a marca sai antes de
 tirar o HTML). **Falta da leva 6 que depende de decisão:** Mercado aleatório (precisa das tabelas do livro) e alcance do Scanner (número a escolher).
+**Gerador do Mercado Noturno** (23/12, C11–C20): tabelas do livro em `ferramentas/cpr/noturno.py` (`NOTURNO_CAT`, `NOTURNO` 20×6, `NOTURNO_MEIANOITE`,
+geradas em `CPR` pelo `gera.py`); diretório /noturno do Data Pool com `sortearMercado` (1d6 duas vezes sem repetir, 1d10 tipos, d100 por tipo sem
+repetir a linha) e `geradorHTML`. **Alcance do Scanner:** o livro (p. 198) deixa a distância com o mestre ("quanto mais alto o teste, mais longe"),
+que é o que o DV do ponto escondido já faz; fica como está. Livro básico traduzido e CEMK enviados pelo dono em 23/12 (PDFs no upload da sessão).

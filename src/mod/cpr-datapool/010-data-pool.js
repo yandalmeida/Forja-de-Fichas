@@ -15,6 +15,7 @@ const CPT_CAT = [
   ['net', 'NET: programas e ICE', '👻'],
   ['veiculos', 'Veículos', '🏁'],
   ['inimigos', 'Inimigos', '💀'],
+  ['noturno', 'Gerador do Mercado Noturno', '🎲'],
   ['pacotes', 'Pacotes dos papéis', '📦'],
   ['lesoes', 'Lesões críticas', '🗡'],
   ['fluxovida', 'Fluxovida', '🎲'],
@@ -355,6 +356,54 @@ function inimigos(L) {
   });
 }
 
+/* ---------- Gerador do Mercado Noturno (tabelas do livro) ----------
+   1d6 duas vezes, sem repetir: as duas categorias do mercado de hoje. Para cada uma, 1d10 tipos de artigo, cada um de um d100
+   na coluna da categoria, sem repetir a linha. */
+let mercadoSorteado = null;
+const rolarDado = lados => 1 + Math.floor(Math.random() * lados);
+function sortearMercado() {
+  const C = CPR;
+  const categorias = [];
+  while (categorias.length < 2) {
+    const d6 = rolarDado(6);
+    if (!categorias.some(c => c.d6 === d6)) categorias.push({ d6, coluna: d6 - 1 });
+  }
+  return categorias.map(({ d6, coluna }) => {
+    const quantos = rolarDado(10);
+    const linhas = [];
+    while (linhas.length < quantos) {
+      const d100 = rolarDado(100);
+      const linha = d100 <= 5 ? 0 : Math.min(19, Math.ceil(d100 / 5) - 1);
+      if (!linhas.some(l => l.linha === linha)) linhas.push({ d100, linha });
+    }
+    linhas.sort((a, b) => a.linha - b.linha);
+    const [, nome, descricao] = C.NOTURNO_CAT[coluna];
+    return { d6, quantos, nome, descricao, itens: linhas.map(l => ({ d100: l.d100, n: C.NOTURNO[l.linha][coluna] })) };
+  });
+}
+function geradorHTML() {
+  const C = CPR;
+  if (!C.NOTURNO) return '<p class="dp-vazio">As tabelas do gerador não chegaram. Recarregue a página.</p>';
+  const resultado = mercadoSorteado
+    ? mercadoSorteado
+        .map(
+          cat =>
+            `<article class="card cptv"><div class="dp-barra"><span>1d6 = ${cat.d6}</span><span>${cat.quantos} tipo${cat.quantos > 1 ? 's' : ''} (1d10)</span></div>` +
+            `<h3>${esc(cat.nome)}</h3><p>${esc(cat.descricao)}</p>` +
+            `<ol>${cat.itens.map(item => `<li>${esc(item.n)} <small class="mute">(d100: ${item.d100})</small></li>`).join('')}</ol></article>`
+        )
+        .join('')
+    : '';
+  return (
+    `<div class="dp-gerador"><p class="dp-n">&gt; mercado noturno: o que abriu hoje</p>` +
+    `<p class="dp-sub" style="margin-top:0">Sorteia as duas categorias do mercado (1d6 duas vezes) e, em cada uma, quantos tipos de artigo há (1d10) ` +
+    `e quais são (d100 na tabela do livro). Não é o estoque inteiro: é o que chama a atenção nas bancas. Os preços valem no Mercado Noturno da ficha.</p>` +
+    `<button class="btn pri" data-a="cptSorteia">🎲 Sortear o mercado de hoje</button>` +
+    `<div class="cptl" style="margin-top:12px">${resultado}</div>` +
+    `<p class="mute" style="font-size:13.5px">${esc(C.NOTURNO_MEIANOITE || '')}</p></div>`
+  );
+}
+
 /* ---------- desenho ---------- */
 function filtrados() {
   const q = semAc(CPT.q.trim());
@@ -395,20 +444,23 @@ function cpTomo() {
   if (!el) return;
   const L = cptVerbetes();
   const l = filtrados();
-  const conta = c => L.filter(e => e.c === c).length;
+  const conta = c => (c === 'noturno' ? (CPR.NOTURNO || []).length : L.filter(e => e.c === c).length);
   const diretorios = CPT_CAT.map(
     ([k, n, ic]) =>
       `<button class="dp-dir${CPT.c === k ? ' on' : ''}" data-a="cptCat" data-v="${CPT.c === k ? '' : k}" aria-pressed="${CPT.c === k}">` +
-      `<span class="dp-ic" aria-hidden="true">${ic}</span><b>${n}</b><small>/${k} · ${conta(k)} reg.</small></button>`
+      `<span class="dp-ic" aria-hidden="true">${ic}</span><b>${n}</b><small>/${k} · ${conta(k)} ${k === 'noturno' ? 'linhas' : 'reg.'}</small></button>`
   ).join('');
   const fontes = [['', 'Todas as fontes'], ...Object.entries(CPR.FONTES)]
     .map(([k, n]) => `<button class="chip${CPT.f === k ? ' on' : ''}" data-a="cptFonte" data-v="${k}">${n}</button>`)
     .join('');
   const emInicio = !CPT.c && !CPT.q.trim() && !CPT.f;
-  const resultado = emInicio
-    ? inicioHTML(L)
-    : `<p class="dp-n" id="cptn">&gt; ${l.length} ${l.length === 1 ? 'registro' : 'registros'}${CPT.c ? ' em /' + CPT.c : ''}${CPT.q.trim() ? ' para “' + esc(CPT.q.trim()) + '”' : ''}</p>` +
-      `<div class="cptl">${l.map(registroHTML).join('') || '<p class="dp-vazio">Nada no Data Pool com isso. Tente outra palavra.</p>'}</div>`;
+  const resultado =
+    CPT.c === 'noturno' && !CPT.q.trim()
+      ? geradorHTML()
+      : emInicio
+        ? inicioHTML(L)
+        : `<p class="dp-n" id="cptn">&gt; ${l.length} ${l.length === 1 ? 'registro' : 'registros'}${CPT.c ? ' em /' + CPT.c : ''}${CPT.q.trim() ? ' para “' + esc(CPT.q.trim()) + '”' : ''}</p>` +
+          `<div class="cptl">${l.map(registroHTML).join('') || '<p class="dp-vazio">Nada no Data Pool com isso. Tente outra palavra.</p>'}</div>`;
   el.innerHTML =
     `<div class="dp"><header class="dp-top"><div><p class="dp-boot">NCDP://data-pool.nightcity · conexão anônima · ${L.length} registros</p>` +
     `<h1 class="dp-tit" data-t="DATA POOL">DATA POOL</h1><p class="dp-sub">A rede pública de Night City: papéis, perícias, equipamento e regras que a ficha usa.</p></div>` +
@@ -434,6 +486,10 @@ Object.assign(act, {
     CPT.c = botao.dataset.v;
     cpTomo();
     scrollTo(0, 0);
+  },
+  cptSorteia() {
+    mercadoSorteado = sortearMercado();
+    cpTomo();
   },
   cptFonte(botao) {
     CPT.f = botao.dataset.v || '';
