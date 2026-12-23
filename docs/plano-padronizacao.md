@@ -94,3 +94,8 @@ A conta 2 avisa aqui quando a etapa acabar.
   CSS esconde `.cptabs` e o PV do cabeçalho no celular); "Anotações"; `cpConfirma` (`005-confirma.js`) no lugar dos `confirm()` da criação, da
   Oficina e da NET; Saque sem o botão solto (fica em Tokens → Saques). O "Gerar inimigos rápido" continua também no Novo token (como a lista
   do bestiário no D&D), além do Montar encontro da barra.
+- 23/12/2026 · conta 2 sugere à conta 1 · catálogos do Cyberpunk (`cpr.js` 105 KB, `cpr_inimigos.js`, `almanaque_cpr.js`) sob demanda, como o do
+  SW5e (Q2): `construir.js` já tem o molde (`sw5e.js` → `d/sw5e-<hash>.js` + `carregaSw5e()` em `95-sw5e/030`); falta o `90-cyberpunk` aguentar
+  `window.CPR` chegar depois (o que roda ao carregar e usa o catálogo vira uma função chamada quando ele chega). Se topar, a conta 2 faz a parte
+  do `construir.js` e da rota. · `90-cyberpunk`, `catalogos/cpr*.js`
+
