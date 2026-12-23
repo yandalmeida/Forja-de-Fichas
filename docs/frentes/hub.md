@@ -62,3 +62,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   sem banco); `PF.outrosFechado` para "Outros amigos". `listaAgrupadaHTML` monta os blocos; caixa "Grupos" (`gruposorganiza`) cria,
   renomeia, apaga e escolhe o grupo de cada amigo (um grupo por amigo, até 12 grupos).
 - Botão do inseto no topo (`#bugBt`, `act.relatar` na base `015-hub.js`): carrega o módulo do hub e abre `falenova` em "bug"; escondido para visitantes. Ícone 🐛 → `bug` em `ferramentas/icones.py`.
+- Medalhas (2026.12.26-h): catálogo `MEDALHAS` em `040-amigos-perfil.js` com 22 especiais (dadas pelo dev) e as 8 automáticas (`auto:true`,
+  com `como`); `NIVEIS` ordena. O Painel mostra uma grade por nível (`medalhaescolhe` → `#md-chave`), sem banco novo: `dar_medalha` aceita
+  qualquer chave. Meu cartão mostra até 4 (`minhasMedalhasCartaoHTML`, de `amigos.minhasMedalhas` = `medalhas_de(eu)`), e "Ver todas"
+  (`medalhasminhas`) abre as ganhas com a data e as automáticas que faltam. Medalha nova = uma linha em `MEDALHAS` (ícone de `icones.py`).

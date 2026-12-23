@@ -6,20 +6,49 @@
 
 const amigos = { perfil: undefined, lista: null, erro: '', vistoLigado: false };
 
-/* o desenho de cada medalha; as chaves vêm de medalhas_de() no banco */
+/* o desenho de cada medalha. "auto": o banco conta sozinho (medalhas_de); as outras o dev dá pelo Painel.
+   "como": o que a pessoa faz para ganhar (aparece apagada em "Minhas medalhas" enquanto não tem). */
 const MEDALHAS = {
+  // dadas pelo dev
   dev: { icone: '⚒', nome: 'O Dev', texto: 'Quem forja a Forja.', nivel: 'lenda' },
   fundador: { icone: '🔥', nome: 'Desde o começo', texto: 'Estava na Forja desde o começo.', nivel: 'lenda' },
+  mecenas: { icone: '💰', nome: 'Mecenas', texto: 'Um apoio que fez diferença para a Forja.', nivel: 'lenda' },
+  mestre_lendario: { icone: '👑', nome: 'Mestre lendário', texto: 'Mesas que viraram lenda entre os jogadores.', nivel: 'lenda' },
   achou_bug: { icone: '💡', nome: 'Caçador de bugs', texto: 'Achou um bug importante.', nivel: 'ouro' },
-  mestre_1: { icone: '👑', nome: 'Primeira mesa', texto: 'Mestrou a primeira mesa.', nivel: 'bronze' },
-  mestre_5: { icone: '👑', nome: 'Mestre de cinco mesas', texto: 'Criou e mestrou cinco mesas.', nivel: 'prata' },
-  mestre_20: { icone: '👑', nome: 'Mestre veterano', texto: 'Vinte mesas mestradas.', nivel: 'ouro' },
-  jogador_3: { icone: '🎲', nome: 'Aventureiro', texto: 'Jogou em três mesas.', nivel: 'bronze' },
-  jogador_10: { icone: '🎲', nome: 'Rodado', texto: 'Jogou em dez mesas.', nivel: 'prata' },
-  fichas_5: { icone: '📜', nome: 'Elenco', texto: 'Criou cinco personagens.', nivel: 'bronze' },
-  fichas_20: { icone: '📚', nome: 'Galeria', texto: 'Criou vinte personagens.', nivel: 'prata' },
-  artesao: { icone: '🧱', nome: 'Artesão', texto: 'Compartilhou uma criação da Oficina.', nivel: 'prata' }
+  apoiador: { icone: '❤', nome: 'Apoiador', texto: 'Ajudou a manter a Forja no ar.', nivel: 'ouro' },
+  contador: { icone: '📜', nome: 'Contador de histórias', texto: 'Escreveu uma história que ficou na memória da mesa.', nivel: 'ouro' },
+  heroi: { icone: '🗡', nome: 'Herói da mesa', texto: 'Salvou a sessão quando tudo parecia perdido.', nivel: 'ouro' },
+  campeao: { icone: '🏁', nome: 'Campeão de evento', texto: 'Venceu um evento da Forja.', nivel: 'ouro' },
+  veterano: { icone: '⭐', nome: 'Veterano', texto: 'Anos de mesa e de Forja.', nivel: 'ouro' },
+  ideia: { icone: '💫', nome: 'Boa ideia', texto: 'Deu uma sugestão que virou parte da Forja.', nivel: 'prata' },
+  testador: { icone: '🧩', nome: 'Testador', texto: 'Experimentou as novidades antes de todo mundo.', nivel: 'prata' },
+  guardiao: { icone: '🛡', nome: 'Guardião', texto: 'Ajudou a deixar a comunidade segura e acolhedora.', nivel: 'prata' },
+  amigo_forja: { icone: '🤝', nome: 'Amigo da Forja', texto: 'Trouxe gente nova para jogar.', nivel: 'prata' },
+  artista: { icone: '🎨', nome: 'Artista', texto: 'Fez artes ou mapas para a comunidade.', nivel: 'prata' },
+  cartografo: { icone: '🗺', nome: 'Cartógrafo', texto: 'Desenhou mapas que todo mundo quis usar.', nivel: 'prata' },
+  sortudo: { icone: '🎲', nome: 'Sortudo', texto: 'Tirou 20 quando mais precisava.', nivel: 'bronze' },
+  azarado: { icone: '💀', nome: 'Azarado com estilo', texto: 'Tirou 1 na pior hora, e riu junto.', nivel: 'bronze' },
+  bardo: { icone: '🎵', nome: 'Alma de bardo', texto: 'Trouxe música e alegria para a mesa.', nivel: 'bronze' },
+  lanche: { icone: '🍲', nome: 'Lanche da mesa', texto: 'Nunca deixou o grupo com fome.', nivel: 'bronze' },
+  fantasma: { icone: '👻', nome: 'Fantasma', texto: 'Sumiu da mesa e voltou como se nada fosse.', nivel: 'bronze' },
+  natal: { icone: '🎁', nome: 'Natal na Forja', texto: 'Esteve na Forja no Natal de 2026.', nivel: 'bronze' },
+  // contadas pelo banco
+  mestre_1: { icone: '👑', nome: 'Primeira mesa', texto: 'Mestrou a primeira mesa.', nivel: 'bronze', auto: true, como: 'Crie e mestre uma mesa.' },
+  mestre_5: { icone: '👑', nome: 'Mestre de cinco mesas', texto: 'Criou e mestrou cinco mesas.', nivel: 'prata', auto: true, como: 'Mestre cinco mesas.' },
+  mestre_20: { icone: '👑', nome: 'Mestre veterano', texto: 'Vinte mesas mestradas.', nivel: 'ouro', auto: true, como: 'Mestre vinte mesas.' },
+  jogador_3: { icone: '🎲', nome: 'Aventureiro', texto: 'Jogou em três mesas.', nivel: 'bronze', auto: true, como: 'Jogue em três mesas.' },
+  jogador_10: { icone: '🎲', nome: 'Rodado', texto: 'Jogou em dez mesas.', nivel: 'prata', auto: true, como: 'Jogue em dez mesas.' },
+  fichas_5: { icone: '📜', nome: 'Elenco', texto: 'Criou cinco personagens.', nivel: 'bronze', auto: true, como: 'Crie cinco personagens.' },
+  fichas_20: { icone: '📚', nome: 'Galeria', texto: 'Criou vinte personagens.', nivel: 'prata', auto: true, como: 'Crie vinte personagens.' },
+  artesao: { icone: '🧱', nome: 'Artesão', texto: 'Compartilhou uma criação da Oficina.', nivel: 'prata', auto: true, como: 'Compartilhe uma criação da Oficina.' }
 };
+const NIVEIS = [
+  ['lenda', 'Lenda'],
+  ['ouro', 'Ouro'],
+  ['prata', 'Prata'],
+  ['bronze', 'Bronze']
+];
+const ordemDoNivel = chave => NIVEIS.findIndex(([n]) => n === (MEDALHAS[chave] || {}).nivel);
 const PAPEL_TX = { mestre: 'Mais mestre', jogador: 'Mais jogador', ambos: 'Mestre e jogador' };
 const SIGLA = { dnd: 'D&D', sw5e: 'SW5e', cpr: 'Cyberpunk' };
 
@@ -61,7 +90,8 @@ function meuCartaoHTML() {
     `<small>${esc(p.frase || PAPEL_TX[p.papel] || 'Sem frase ainda')}</small></div>` +
     '<button class="btn sm hubSec" data-a="perfilmeu">Configurar</button></div>' +
     (sistemas ? `<div class="hubTags">${sistemas}</div>` : '') +
-    `<div class="meuStatus" role="group" aria-label="Seu status">${botoes}</div><p class="hubNota">${STATUS_DICA[status]}</p></div>`
+    `<div class="meuStatus" role="group" aria-label="Seu status">${botoes}</div><p class="hubNota">${STATUS_DICA[status]}</p>` +
+    `${minhasMedalhasCartaoHTML()}</div>`
   );
 }
 
@@ -96,6 +126,7 @@ async function carregaPerfil() {
     // o status (online, ausente, invisível) só a própria pessoa lê; sem a coluna no banco, fica "online"
     const status = await SB.rpc('meu_status').then(r => (r && !r.error && r.data) || 'online', () => 'online');
     amigos.perfil = { ...resposta.data, codigo: codigo.data, status };
+    amigos.minhasMedalhas = await SB.rpc('medalhas_de', { p_user: SBuser.id }).then(r => (r && !r.error && r.data) || [], () => []);
     ligaVisto();
     await carregaAmigos();
   } catch (e) {
@@ -171,18 +202,48 @@ function amigosHTML() {
 
 /* ---------- caixas ---------- */
 
+const medalhaHTML = (chave, extra = '') => {
+  const d = MEDALHAS[chave];
+  return `<span class="medalha" data-nivel="${d.nivel}" title="${esc(d.texto)}"${extra}><i>${d.icone}</i><b>${esc(d.nome)}</b></span>`;
+};
+const conhecidas = lista => lista.filter(m => MEDALHAS[m.chave]).sort((a, b) => ordemDoNivel(a.chave) - ordemDoNivel(b.chave));
+
 function medalhasHTML(lista) {
-  if (!lista.length) return '<p class="mute">Nenhuma medalha ainda.</p>';
+  const minhas = conhecidas(lista);
+  if (!minhas.length) return '<p class="mute">Nenhuma medalha ainda.</p>';
+  return `<div class="medalhas">${minhas.map(m => medalhaHTML(m.chave)).join('')}</div>`;
+}
+
+/* no meu cartão: as medalhas mais brilhantes, e o resto em "Minhas medalhas" */
+function minhasMedalhasCartaoHTML() {
+  const minhas = conhecidas(amigos.minhasMedalhas || []);
+  const mostra = minhas.slice(0, 4).map(m => `<span class="medalhaMini" data-nivel="${MEDALHAS[m.chave].nivel}" title="${esc(MEDALHAS[m.chave].nome)}">${MEDALHAS[m.chave].icone}</span>`);
+  const resto = minhas.length > 4 ? `<small>+${minhas.length - 4}</small>` : '';
+  const rotulo = minhas.length ? `${minhas.length} medalha${minhas.length > 1 ? 's' : ''}` : 'Nenhuma medalha ainda';
+  return `<button class="meuMedalhas" data-a="medalhasminhas"><span>${mostra.join('')}${resto}</span><b>${rotulo}</b><em>Ver todas</em></button>`;
+}
+
+/* caixa "Minhas medalhas": as que eu tenho, com a data, e as que dá para ganhar jogando */
+function minhasMedalhasHTML() {
+  const minhas = conhecidas(amigos.minhasMedalhas || []);
+  const tenho = new Set(minhas.map(m => m.chave));
+  const quando = m => (m.desde ? ` · desde ${new Date(m.desde).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}` : '');
+  const ganhas = minhas.length
+    ? minhas
+        .map(m => `<div class="medalhaItem">${medalhaHTML(m.chave)}<small>${esc(MEDALHAS[m.chave].texto)}${quando(m)}</small></div>`)
+        .join('')
+    : '<p class="mute">Você ainda não tem medalhas. Jogue, mestre e crie personagens para ganhar as primeiras.</p>';
+  const faltam = Object.keys(MEDALHAS)
+    .filter(k => MEDALHAS[k].auto && !tenho.has(k))
+    .map(k => `<div class="medalhaItem" data-falta>${medalhaHTML(k)}<small>${esc(MEDALHAS[k].como)}</small></div>`)
+    .join('');
   return (
-    '<div class="medalhas">' +
-    lista
-      .filter(m => MEDALHAS[m.chave])
-      .map(m => {
-        const d = MEDALHAS[m.chave];
-        return `<span class="medalha" data-nivel="${d.nivel}" title="${esc(d.texto)}"><i>${d.icone}</i><b>${esc(d.nome)}</b></span>`;
-      })
-      .join('') +
-    '</div>'
+    '<h3>Minhas medalhas</h3><div class="medalhaCaixa">' +
+    `<div class="medalhaLista">${ganhas}</div>` +
+    (faltam ? `<h4>Para ganhar jogando</h4><div class="medalhaLista">${faltam}</div>` : '') +
+    '</div>' +
+    '<p class="hubNota">Há também medalhas especiais, dadas pelo dev a quem ajuda a Forja e a comunidade.</p>' +
+    '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" data-a="fechamodal">Fechar</button></div>'
   );
 }
 
@@ -298,6 +359,9 @@ Object.assign(act, {
   },
   perfilver(b) {
     abrePerfil(b.dataset.v);
+  },
+  medalhasminhas() {
+    modal(minhasMedalhasHTML());
   },
   perfilmeu() {
     if (!amigos.perfil) return;

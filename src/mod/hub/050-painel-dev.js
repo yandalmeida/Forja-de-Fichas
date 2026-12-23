@@ -45,10 +45,14 @@ async function abaMedalhas() {
   const resposta = await SB.from('medalhas').select('*').order('dada', { ascending: false }).limit(200);
   const lista = resposta.data || [];
   const nomes = await nomesDe(lista.map(m => m.user_id));
-  const opcoes = Object.entries(MEDALHAS)
-    .filter(([chave]) => !['dev', 'fundador'].includes(chave) && !/^(mestre|jogador|fichas)_|^artesao$/.test(chave))
-    .map(([chave, d]) => `<option value="${chave}">${d.icone} ${esc(d.nome)}</option>`)
-    .join('');
+  // todas as medalhas que o dev pode dar, por nível; as automáticas o banco conta sozinho
+  const grade = NIVEIS.map(([nivel, titulo]) => {
+    const doNivel = Object.keys(MEDALHAS).filter(k => !MEDALHAS[k].auto && MEDALHAS[k].nivel === nivel);
+    const botoes = doNivel
+      .map(k => `<button type="button" class="medalhaEscolha" data-a="medalhaescolhe" data-v="${k}" aria-pressed="false">${medalhaHTML(k)}</button>`)
+      .join('');
+    return `<h5>${titulo}</h5><div class="medalhaGrade">${botoes}</div>`;
+  }).join('');
   const dadas = lista.length
     ? lista
         .map(m => {
@@ -63,7 +67,8 @@ async function abaMedalhas() {
     : '<p class="mute">Nenhuma medalha especial dada ainda.</p>';
   return (
     '<label for="md-cod">Código de amizade da pessoa</label><input id="md-cod" placeholder="FORJA-XXXXXX" autocomplete="off" style="text-transform:uppercase">' +
-    `<label for="md-chave">Medalha</label><select id="md-chave">${opcoes}</select>` +
+    '<input type="hidden" id="md-chave" value=""><p class="mute" style="margin:12px 0 4px">Escolha a medalha:</p>' +
+    `<div class="medalhaPainel">${grade}</div><p id="md-escolhida" class="hubNota">Nenhuma escolhida.</p>` +
     '<p id="md-aviso" class="mute" role="status"></p><button class="btn pri" data-a="medalhada">Dar medalha</button>' +
     `<h4>Já dadas</h4><div class="hubAmigos">${dadas}</div>`
   );
@@ -85,10 +90,13 @@ async function daMedalha() {
   const codigo = $('#md-cod').value.trim();
   const aviso = $('#md-aviso');
   if (!codigo) return (aviso.textContent = 'Cole o código de amizade da pessoa.');
+  if (!$('#md-chave').value) return (aviso.textContent = 'Escolha uma medalha na grade.');
   // dar_medalha(): só o dev, e o código só é procurado pelo banco (ninguém lista os códigos dos outros)
   const resposta = await SB.rpc('dar_medalha', { p_codigo: codigo, p_chave: $('#md-chave').value });
   if (resposta.error) return (aviso.textContent = resposta.error.message || 'Não deu para dar a medalha.');
   avisoHub('Medalha dada a ' + resposta.data + '.');
+  // se o dev deu a si mesmo, o cartão dele já mostra
+  amigos.minhasMedalhas = await SB.rpc('medalhas_de', { p_user: SBuser.id }).then(r => (r && !r.error && r.data) || amigos.minhasMedalhas, () => amigos.minhasMedalhas);
   abrePainelDev();
 }
 
@@ -100,6 +108,13 @@ Object.assign(act, {
   async denunciaestado(b) {
     await SB.from('denuncias').update({ estado: b.dataset.k }).eq('id', +b.dataset.v);
     abrePainelDev();
+  },
+  medalhaescolhe(b) {
+    $('#md-chave').value = b.dataset.v;
+    document.querySelectorAll('#modalroot .medalhaEscolha').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const d = MEDALHAS[b.dataset.v];
+    $('#md-escolhida').textContent = `${d.nome}: ${d.texto}`;
+    $('#md-aviso').textContent = '';
   },
   medalhada() {
     daMedalha();
