@@ -587,15 +587,6 @@ function usoQtd(f, c, q, base) {
                 : base;
   return Math.max(0, Math.min(999, n || 0));
 }
-const usoOk = r => {
-  try {
-    parse(r);
-    return true;
-  } catch (e) {
-    return false;
-  }
-};
-/* aplica as mudanças da ficha nos recursos e soma os contadores criados pelo jogador */
 function resEdita(f, c, L) {
   const X = f.rsx || {};
   L = feResFora(f, L).map(r => {
@@ -657,19 +648,6 @@ function usoForm(f, u, auto) {
   );
 }
 /* lê o formulário; null = dado inválido (já avisado) */
-function usoLe() {
-  const m = $('#us-m').value,
-    v = Math.floor(+$('#us-v').value || 0),
-    roll = $('#us-d').value.trim();
-  if (roll && !usoOk(roll)) {
-    $('#us-d').style.borderColor = 'var(--acc)';
-    $('#us-d').focus();
-    return null;
-  }
-  const q = m === 'auto' ? { m } : m.startsWith('cl:') ? { m: 'cl', c: m.slice(3), v } : { m, v };
-  if (m === 'fixo') q.v = Math.max(0, v);
-  return { q, rest: $('#us-r').value, roll };
-}
 const usoDeRes = (f, r) => {
   const e = (f.rsx || {})[r.id] || {};
   return { q: e.q || { m: 'auto' }, rest: e.rest || r.rest || 'longo', roll: e.roll !== undefined ? e.roll : r.roll || '' };
@@ -736,18 +714,6 @@ function resModal(id) {
   );
 }
 /* grava mudança num recurso existente, guardando só o que difere do original */
-function rsxGrava(f, o, nome, u) {
-  const e = {};
-  if (nome && nome !== o.n) e.n = nome;
-  if (u.q.m !== 'auto') e.q = u.q;
-  if (u.rest !== (o.rest || 'longo')) e.rest = u.rest;
-  if (u.roll !== (o.roll || '')) e.roll = u.roll;
-  f.rsx = f.rsx || {};
-  if (Object.keys(e).length) f.rsx[o.id] = e;
-  else delete f.rsx[o.id];
-}
-/* características adicionadas pelo jogador: t.g = 'c:classe' | 's:classe' (subclasse) | 'e:espécie' | '' (solta) */
-/* nível do personagem: a soma das classes ou, com classes em paralelo (gestalt), a maior delas */
 function nvF(f) {
   const L = (f.classes || []).map(x => +x.n || 0);
   return f.gest && L.length > 1 ? Math.max(...L) : L.reduce((a, x) => a + x, 0);
@@ -903,63 +869,6 @@ function feRemHTML(f, dono) {
 const feAvisaRem = n =>
   show({ label: 'Característica removida', total: '✓', det: esc(n) + ' saiu da ficha. Para trazer de volta, toque no nome em “Removidas”, no fim do cartão.' });
 /* acervo: características de qualquer classe, subclasse ou espécie liberada na ficha */
-function feAcervo(f) {
-  const L = [],
-    ja = new Set(),
-    add = (o, n, t, nv, q) => {
-      const k = o + '|' + n + '|' + t;
-      if (ja.has(k)) return;
-      ja.add(k);
-      L.push({ o, n, t, nv, q: semAc(o + ' ' + n) });
-    };
-  for (const c in CL)
-    for (const k of ['', ...Object.keys(R.SUB[c] || {}).filter(k => okPk(f, R.SUB[c][k]))])
-      for (let l = 1; l <= 20; l++)
-        (R.doNivel(c, l, k, f.sis) || []).forEach(t => {
-          if (t.sub || /^Aumento no Valor|^Dádiva Épica/.test(t.n) || (k && !t.de)) return;
-          add(CL[c].n + (t.de ? ' · ' + t.de : ''), t.n, t.t, l);
-        });
-  const S = SPT(f);
-  for (const e in S) {
-    const t = trOf({ ...f, especie: e });
-    ((t && t.tr) || []).forEach(x => add('Espécie · ' + S[e].n, x[0], x[1], x[2] || ''));
-  }
-  return L;
-}
-let FAC = null;
-function feAcervoLista() {
-  const q = semAc($('#fac-q').value.trim()).split(/\s+/).filter(Boolean),
-    L = FAC.L.map((x, i) => [x, i]).filter(([x]) => q.every(w => x.q.includes(w))),
-    m = L.slice(0, 60);
-  $('#fac-l').innerHTML =
-    m
-      .map(
-        ([x, i]) =>
-          `<button class="cfgi" data-a="feusa" data-v="${i}"><b>${esc(x.n)}</b><i>${x.nv ? 'nível ' + x.nv : ''}</i>` +
-          `<small><b>${esc(x.o)}</b> — ${esc(String(x.t || '').slice(0, 160))}${String(x.t || '').length > 160 ? '…' : ''}</small>` +
-          `</button>`
-      )
-      .join('') +
-    (L.length > 60
-      ? `<p class="mute" style="font-size:13px">Mostrando 60 de ${L.length}. Escreva mais para filtrar.</p>`
-      : L.length
-        ? ''
-        : '<p class="mute">Nada encontrado.</p>');
-}
-function feAcervoModal(g) {
-  const f = F();
-  FAC = { g, L: feAcervo(f) };
-  modal(
-    `<h3>📖 Copiar do acervo</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Escolha uma característica de qualquer classe, subclasse` +
-      ` ou espécie. Você pode mudar tudo antes de salvar.</p>` +
-      `<label for="fac-q">Buscar</label><input id="fac-q" placeholder="Nome, classe ou espécie" autocomplete="off">` +
-      `<div id="fac-l" class="cfgl" style="max-height:50vh;overflow:auto"></div><div class="row" style="justify-content:flex-end;margin-top:12px">` +
-      `<button class="btn" data-a="novafeat" data-v="${esc(g)}">Voltar</button></div>`
-  );
-  feAcervoLista();
-  $('#fac-q').addEventListener('input', feAcervoLista);
-}
-
 function edtModal(tipo, i, g, pre) {
   const f = F(),
     ft = tipo === 'feat' ? (i < 0 ? { g, n: '', t: '', nv: /^[cs]:/.test(g) ? feNivel(f, { g }) || 1 : '', ...(pre || {}) } : f.feats[i]) : null;

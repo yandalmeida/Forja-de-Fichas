@@ -41,9 +41,12 @@ with sync_playwright() as p:
     ok('nenhum erro na página', not erros, erros[:3])
     # a ficha (src/mod/ficha) também só chega quando precisa
     g2 = cx.new_page(); g2.on('pageerror', lambda e: erros.append(str(e)))
-    g2.goto('http://forja.test/?mesa=depois&ficha=depois&oficina=depois'); g2.wait_for_timeout(800)
+    g2.goto('http://forja.test/?mesa=depois&ficha=depois&oficina=depois&nucleo=depois'); g2.wait_for_timeout(800)
     E2 = lambda s: g2.evaluate('s=>window.__ev(s)', s)
     ok('a tela inicial abre sem a ficha', not E2("!!window.fichaCarregada") and E2("!document.querySelector('#v-inicio').hidden"))
+    ok('nem o resto do núcleo (ações dos botões)', not E2("!!window.nucleoCarregada"))
+    E2("document.querySelector('[data-a=dado][data-v=\"20\"]').click()"); g2.wait_for_timeout(1200)
+    ok('rolar um d20 na bandeja baixa o núcleo e rola', E2("!!window.nucleoCarregada") and g2.locator('#toast').inner_text().strip() != '', g2.locator('#toast').inner_text())
     E2("exemplo()"); g2.wait_for_timeout(300)
     E2(f"openFicha(Object.keys(fichas)[0])"); g2.wait_for_timeout(1500)
     ok('a ficha abre já desenhada (a base da ficha vem com a página)', E2("document.querySelector('#v-ficha').innerText.length>200"))

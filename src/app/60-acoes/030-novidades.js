@@ -281,11 +281,6 @@ document.addEventListener('click', e => {
     return;
   }
   const fn = act[b.dataset.a];
-  // ação que vive num módulo ainda não baixado (src/mod/mesa...): carrega e chama
-  if (!fn && ACOES_SOB_DEMANDA.has(b.dataset.a)) {
-    ACOES_SOB_DEMANDA.get(b.dataset.a)().then(() => act[b.dataset.a] && act[b.dataset.a](b, e));
-    return;
-  }
   if (fn && !dadosEspera(b.dataset.a, () => fn(b, e))) fn(b, e);
 });
 document.addEventListener('keydown', e => {

@@ -8,7 +8,8 @@ let oficinaCarregando = null;
 function carregaOficina() {
   return oficinaCarregando || (oficinaCarregando = modulo('oficina').catch(e => ((oficinaCarregando = null), Promise.reject(e))));
 }
-/* ações (data-a) que vivem no módulo: o despachante de cliques carrega antes de chamar */
+/* ações (data-a) que vivem no módulo: até ele chegar, cada uma é provisória (carrega o módulo e chama a de verdade);
+   o módulo, ao carregar, põe as de verdade no lugar (Object.assign(act, ...)) */
 for (const a of [
   'crcopia',
   'crguarda',
@@ -51,7 +52,9 @@ for (const a of [
   'srdver',
   'tkgof'
 ])
-  ACOES_SOB_DEMANDA.set(a, carregaOficina);
+  act[a] = function provisoria(...args) {
+    return carregaOficina().then(() => (act[a] !== provisoria ? act[a](...args) : undefined));
+  };
 // na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?oficina=depois testa
 // o carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test') {

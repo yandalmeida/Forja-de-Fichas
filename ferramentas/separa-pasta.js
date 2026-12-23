@@ -42,7 +42,8 @@ const arquivosJs = d =>
     : [];
 
 // 1) a pasta inteira como um script, lembrando onde começa cada arquivo
-const arquivos = arquivosJs(PASTA).filter(a => !/000-ponte\.js$/.test(a));
+const PONTE = cfg.arquivoPonte || '000-ponte.js'; // o núcleo usa 007: precisa de act (005) e modulo (006) antes
+const arquivos = arquivosJs(PASTA).filter(a => !a.endsWith(path.sep + PONTE));
 let texto = '';
 const inicio = [];
 for (const a of arquivos) {
@@ -105,7 +106,8 @@ for (const d of fs.readdirSync(MOD).sort()) {
 
 // 4) a base: o que o arquivo de configuração pede + valores (não funções) usados fora + tudo de que eles precisam
 const base = new Set();
-const pede = [...cfg.ficam, ...[...fora.keys()].filter(n => !instr[declaradoEm.get(n)].funcao)];
+// "ficamTodosUsadosFora": tudo que alguém de fora usa fica na base (para pastas de que todo o site depende, como o núcleo)
+const pede = [...cfg.ficam, ...[...fora.keys()].filter(n => cfg.ficamTodosUsadosFora || !instr[declaradoEm.get(n)].funcao)];
 const fila = pede.filter(n => topo.has(n)).map(n => declaradoEm.get(n));
 const falta = pede.filter(n => !topo.has(n));
 if (falta.length) console.log('Aviso: não estão na pasta:', falta.join(', '));
@@ -121,7 +123,11 @@ while (fila.length) {
   }
 }
 // instruções sem nome (ouvintes, Object.assign(act...)) ficam no módulo, menos as que cfg.semNomeNaBase aponta (pelo arquivo)
-for (const x of instr) if (!x.nomes.length && (cfg.semNomeNaBase || []).some(f => x.arq.endsWith(f))) base.add(x.i);
+for (const x of instr)
+  if (!x.nomes.length && (cfg.semNomeNaBase || []).some(f => x.arq.endsWith(f))) {
+    base.add(x.i);
+    for (const n of x.usa) fila.push(declaradoEm.get(n));
+  }
 // instruções sem nome que precisam rodar com a página (cfg.instrucoesNaBase: o texto exato, ex.: "mpReset();")
 for (const x of instr)
   if (!x.nomes.length && (cfg.instrucoesNaBase || []).includes(texto.slice(x.st.range[0], x.st.range[1]).trim())) {
@@ -199,20 +205,32 @@ for (const x of instr)
     }
   }
 const SEMPRE = cfg.carregamSempre || [];
+const chama = ponte.length
+  ? `function ${n}Chama(nome, args) {
+  // as de entrada devolvem a promessa: quem chama pode esperar
+  if (${NM}_SEMPRE.has(nome)) return carrega${N}().then(() => window[nome](...args));
+  ${cfg.condicao === 'true' ? '' : `if (${cfg.condicao}) `}carrega${N}().then(() => window[nome](...args));
+  return undefined;
+}
+`
+  : '';
 fs.writeFileSync(
-  path.join(PASTA, '000-ponte.js'),
+  path.join(PASTA, PONTE),
   `/* GERADO por ferramentas/separa-pasta.js ${qual}: não edite à mão.
    ${cfg.explica}
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (${cfg.semSessao}), as que não estão em
    ${NM}_SEMPRE não fazem nada. */
-const ${NM}_SEMPRE = new Set(${JSON.stringify(SEMPRE)});
-let ${n}Carregando = null;
+${ponte.length ? `const ${NM}_SEMPRE = new Set(${JSON.stringify(SEMPRE)});\n` : ''}let ${n}Carregando = null;
 function carrega${N}() {
   return ${n}Carregando || (${n}Carregando = modulo('${cfg.modulo}').catch(e => ((${n}Carregando = null), Promise.reject(e))));
 }
-/* ações (data-a) que vivem no módulo: o despachante de cliques carrega antes de chamar */
-for (const a of ${JSON.stringify(acoes.sort())}) ACOES_SOB_DEMANDA.set(a, carrega${N});
+/* ações (data-a) que vivem no módulo: até ele chegar, cada uma é provisória (carrega o módulo e chama a de verdade);
+   o módulo, ao carregar, põe as de verdade no lugar (Object.assign(act, ...)) */
+for (const a of ${JSON.stringify(acoes.sort())})
+  act[a] = function provisoria(...args) {
+    return carrega${N}().then(() => (act[a] !== provisoria ? act[a](...args) : undefined));
+  };
 // na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?${cfg.modulo}=depois testa
 // o carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test') {
@@ -224,13 +242,7 @@ else
   aoIniciar(() =>
     setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carrega${N}().catch(() => {})) : carrega${N}().catch(() => {})), ${(cfg.espera || 3) * 1000})
   );
-function ${n}Chama(nome, args) {
-  // as de entrada devolvem a promessa: quem chama pode esperar
-  if (${NM}_SEMPRE.has(nome)) return carrega${N}().then(() => window[nome](...args));
-  ${cfg.condicao === 'true' ? '' : `if (${cfg.condicao}) `}carrega${N}().then(() => window[nome](...args));
-  return undefined;
-}
-${ponte.map(x => `function ${x}(...a) {\n  return ${n}Chama('${x}', a);\n}`).join('\n')}
+${chama}${ponte.map(x => `function ${x}(...a) {\n  return ${n}Chama('${x}', a);\n}`).join('\n')}
 /* exported carrega${N}, ${ponte.join(', ')} */
 `
 );

@@ -1,0 +1,26 @@
+{
+ "pasta": "10-nucleo",
+ "modulo": "nucleo",
+ "nome": "Nucleo",
+ "explica": "As partes do núcleo que só a própria pasta usa (ações dos botões, telas de configuração...) são o módulo src/mod/nucleo, baixado logo depois da primeira tela.",
+ "semSessao": "nunca: sem o módulo, a provisória carrega e chama a de verdade em seguida",
+ "condicao": "true",
+ "espera": 1,
+ "ficamTodosUsadosFora": true,
+ "ficam": [],
+ "instrucoesNaBase": [],
+ "carregamSempre": [],
+ "semNomeNaBase": [
+  "010-inicio-app.js",
+  "020-dados-regras.js",
+  "025-sw5e-conteudo.js",
+  "026-sw5e-opcoes.js",
+  "040-armazenamento-sincronizacao.js",
+  "050-calculos-automaticos.js",
+  "060-perfil-preferencias.js",
+  "070-sistema-regras.js",
+  "080-compartilhar-ficha-somente.js",
+  "090-dados.js"
+ ],
+ "arquivoPonte": "007-ponte.js"
+}

@@ -8,7 +8,8 @@ let mesaCarregando = null;
 function carregaMesa() {
   return mesaCarregando || (mesaCarregando = modulo('mesa').catch(e => ((mesaCarregando = null), Promise.reject(e))));
 }
-/* ações (data-a) que vivem no módulo: o despachante de cliques carrega antes de chamar */
+/* ações (data-a) que vivem no módulo: até ele chegar, cada uma é provisória (carrega o módulo e chama a de verdade);
+   o módulo, ao carregar, põe as de verdade no lugar (Object.assign(act, ...)) */
 for (const a of [
   'acsegue',
   'almabre',
@@ -300,7 +301,9 @@ for (const a of [
   'zonaok',
   'zonarm'
 ])
-  ACOES_SOB_DEMANDA.set(a, carregaMesa);
+  act[a] = function provisoria(...args) {
+    return carregaMesa().then(() => (act[a] !== provisoria ? act[a](...args) : undefined));
+  };
 // na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?mesa=depois testa
 // o carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test') {
