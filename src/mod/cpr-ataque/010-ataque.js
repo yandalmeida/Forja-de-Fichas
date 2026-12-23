@@ -1,6 +1,16 @@
 /* ================= ATAQUE DO COMBATE DE CYBERPUNK RED =================
    A janela de ataque (arma, modo, alvo, mira, supressão, granada) e a rolagem do atacante. Módulo baixado quando a mesa de Cyberpunk
    abre (ou no primeiro ataque); o resto do combate (defesa, dano, iniciativa) continua no app, em 90-cyberpunk/040. */
+
+/* tiro mirado (livro p. 169): −8 no ataque, só tiro único, uma vez por Ação. Item na mão e perna usam a armadura do corpo. */
+const CP_MIRA_TERMO = { cabeca: 'mirando na cabeça', mao: 'mirando no item da mão', perna: 'mirando na perna' };
+function cpMiraSelectHTML() {
+  return `<label class="cpatqw cpatqc">Tiro mirado (−8)<select id="cpq-mira"><option value="">Não mirar</option>
+  <option value="cabeca">Cabeça: o dano que passar do PB dobra</option>
+  <option value="mao">Item na mão: se passar 1 de dano, larga o item</option>
+  <option value="perna">Perna: se passar 1 de dano, Perna Quebrada</option></select></label>`;
+}
+
 let cpTemSup = false;
 function cpAtqModalHTML(pre) {
   cpTemSup = false;
@@ -86,7 +96,7 @@ ${(() => {
       ? `<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>${M.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('')}</select></label>`
       : '';
 })()}${pnj ? cpGranSelHTML(true) : ''}
- <label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>${um && um.dados && um.dados.veic ? 'Mirar num ponto fraco <small>−8 no ataque; o dano no veículo é dobrado</small>' : 'Mirar na cabeça <small>−8 no ataque; o dano que passar do PB é dobrado</small>'}</span></label>
+ ${um && um.dados && um.dados.veic ? '<label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar num ponto fraco <small>−8 no ataque; o dano no veículo é dobrado</small></span></label>' : cpMiraSelectHTML()}
  ${pnj && src.dados && src.dados.veic ? `<button class="btn" data-a="cpVeicBate"${alvos.length ? '' : ' disabled'}>💥 Bater nos alvos marcados (6d6 em todos)</button>` : ''}
  <div class="row cpatqb">${!pnj && f && ehCpr(f) && um ? '<button class="btn ghost" data-a="cpEncarada" title="FRI + Reputação + 1d10 dos dois lados">👁 Encarada</button>' : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"${(alvos.length || cpTemSup) && (pnj || armas.length) ? '' : ' disabled'}>🎯 Rolar ataque</button></div></div>`;
 }
@@ -102,7 +112,9 @@ async function cpAtqVai() {
     sesAvisoTxt('Um ataque vai em um alvo só: atacando ' + mpInfo(alvos[0]).nome + '.');
     alvos = alvos.slice(0, 1);
   }
-  const cab = !!($('#cpq-cab') || {}).checked;
+  /* tiro mirado (−8): cabeça, item na mão ou perna; no veículo, a caixa do ponto fraco conta como cabeça */
+  const mira = ($('#cpq-mira') || {}).value || (($('#cpq-cab') || {}).checked ? 'cabeca' : '');
+  const cab = mira === 'cabeca';
   let arma,
     base,
     termos,
@@ -249,15 +261,15 @@ async function cpAtqVai() {
     sesAvisoTxt('Essa arma não tem esse modo de disparo.');
     return;
   }
-  if ((modo || area) && cab) {
-    sesAvisoTxt((area ? 'Explosivo' : Mo[1].split(' (')[0]) + ' não permite mirar na cabeça.');
+  if ((modo || area) && mira) {
+    sesAvisoTxt((area ? 'Explosivo' : Mo[1].split(' (')[0]) + ' não permite tiro mirado.');
     return;
   }
   if (rajada && mun != null && mun < 10) {
     sesAvisoTxt('Precisa de 10 balas no carregador para ' + Mo[1].split(' (')[0].toLowerCase() + ' (tem ' + mun + ').');
     return;
   }
-  if (cab) termos.push(['mirando na cabeça', -8]);
+  if (mira) termos.push([CP_MIRA_TERMO[mira], -8]);
   /* fogo de supressão: sem alvo; todos a pé a 25 m testam Concentração contra a rolagem */
   if (modo === 'sup') {
     if (MP.cpFonte !== src.id && !cpGastaAtq(src, 1)) return;
@@ -334,7 +346,7 @@ async function cpAtqVai() {
     return true;
   });
   if (!alvos.length) return;
-  const r = cpRola(base + (cab ? -8 : 0), Math.random, semImp);
+  const r = cpRola(base + (mira ? -8 : 0), Math.random, semImp);
   /* arma de qualidade ruim encrava no 1 */
   const encravou = armaDaFicha && typeof cpArmaEncrava === 'function' ? cpArmaEncrava(fichaQueAtaca, armaDaFicha, r) : '';
   if (encravou) sesAvisoTxt('⚠ ' + encravou);
@@ -371,7 +383,7 @@ async function cpAtqVai() {
     }
   }
   const pelaNet = MP.cpFonte === src.id;
-  if (!pelaNet && !cpGastaAtq(src, cab || modo || area ? 1 : arma.cdt)) return;
+  if (!pelaNet && !cpGastaAtq(src, mira || modo || area ? 1 : arma.cdt)) return;
   if (gasta) gasta(modo === 'auto' ? 10 : 1);
   MP.cpFonte = null;
   closeModal();
@@ -425,6 +437,7 @@ async function cpAtqVai() {
       an: mpInfo(t).nome,
       arma,
       cab,
+      mira,
       m,
       dv,
       cc,

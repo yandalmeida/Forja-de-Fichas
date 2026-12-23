@@ -55,7 +55,7 @@ function cpGastaAtq(src,cdt){/* netrunner: atirar é Ação Carnal; não cabe no
  if(SES.souMestre||!limOn()){sesAvisoTxt('⚠ '+mpInfo(src).nome+' já usou a ação neste turno.');return true}
  sesAvisoTxt('⏳ Você já usou a ação deste turno'+(cdt>1?'':' (essa arma faz um ataque por ação)')+'.');return false}
 function cpAtqMostra(o){if(!o)return;const d=o.dados,R_=d.res;
- show({label:'Ataque em '+d.an+(d.cab?' (cabeça)':''),total:d.tot,det:d.det+(R_?`<div class="cpres${R_.hit?' hit':''}"><span>${esc(R_.dtx)}</span><b>${R_.hit?'acertou!':'errou'}</b></div>`+(R_.hit&&d.arma.efe?`<div class="cpres esp"><span>${esc(d.arma.efe)}</span></div>`:'')+(R_.hit&&d.cob?`<small class="cpnota cpnl">🧱 Atrás de ${esc(d.cob.n)}: ${d.arma.dano?'só leva o dano se a explosão passar de '+d.cob.hp+' PV.':'a cobertura fica inteira; o mestre decide se o efeito passa por ela.'}</small>`:'')+(R_.hit&&d.arma.dano?`<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`:''):`<div class="cpres esp"><span>${esc(d.an)} vai ${d.cc?'rolar a Evasão':'decidir se esquiva'}. Espere a resposta.</span></div>`),mudo:true,fica:true})}
+ show({label:'Ataque em '+d.an+(d.mira?' ('+(CP_MIRA_ROTULO[d.mira]||'mirado')+')':d.cab?' (cabeça)':''),total:d.tot,det:d.det+(R_?`<div class="cpres${R_.hit?' hit':''}"><span>${esc(R_.dtx)}</span><b>${R_.hit?'acertou!':'errou'}</b></div>`+(R_.hit&&d.arma.efe?`<div class="cpres esp"><span>${esc(d.arma.efe)}</span></div>`:'')+(R_.hit&&d.cob?`<small class="cpnota cpnl">🧱 Atrás de ${esc(d.cob.n)}: ${d.arma.dano?'só leva o dano se a explosão passar de '+d.cob.hp+' PV.':'a cobertura fica inteira; o mestre decide se o efeito passa por ela.'}</small>`:'')+(R_.hit&&d.arma.dano?`<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`:''):`<div class="cpres esp"><span>${esc(d.an)} vai ${d.cc?'rolar a Evasão':'decidir se esquiva'}. Espere a resposta.</span></div>`),mudo:true,fica:true})}
 /* defensor: o jogador escolhe; quem é dono de um PNJ rola na hora */
 function cpDefPrompt(o){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);if(!D)return;if(!d.cc&&(D.ref<8||D.semEsq)){if(!dFeito().has('cpns-'+o.id)){dFeitoAdd('cpns-'+o.id);cpDefGrava(o,false);show({label:'⚠ '+d.de+' atirou em você',total:'DV '+d.dv,det:esc('Tiro de '+d.arma.n+' a '+d.m+' m contra o DV '+d.dv+' da distância. '+(D.semEsq?'Sem a perna, você não pode esquivar.':'Esquivar de tiros exige REF 8 ou mais (o seu é '+D.ref+').')),mudo:true,fica:true})}return}if($('#modalroot').innerHTML&&!$('#cpdefm')){if(!dFeito().has('cpesp-'+o.id)){dFeitoAdd('cpesp-'+o.id);show({label:'⚠ '+d.de+' atacou você',total:'Defender',det:'Feche esta janela para escolher a defesa. Em '+Math.round(CP_DEF_MS/1000)+' s o site rola por você.',mudo:true,fica:true})}return}MP.cpDef=o.id;
  modal(`<div id="cpdefm"><h3>⚠ ${esc(d.de)} atacou ${esc(d.an)}</h3>
@@ -85,6 +85,17 @@ function cpCombProcessa(){if(!SES||!sesCpr(SES)||MO.off)return;cpNetMesaRepinta(
   sesPublica({label:'Defesa · '+d.an,total:R.dados.v,det:esc(R.dados.tx)+' → '+(hit?'<b>'+esc(d.de)+' acertou</b>':'<b>esquivou</b>'),mudo:false})})
  /* pedidos velhos somem */
  const velhos=cpAtqs().filter(o=>agora-o.dados.ts>15*60000&&(o.dono===me||M)).map(o=>o.id);if(velhos.length)moApaga([...velhos,...[...MO.m.values()].filter(x=>x.tipo==='cpd'&&velhos.includes(x.dados.a)).map(x=>x.id)])}
+/* tiro mirado na mão ou na perna (livro p. 169): basta 1 de dano passar da armadura do corpo.
+   Mão: o alvo larga o que segura. Perna: Perna Quebrada (com os +5 de toda lesão crítica), se ainda há perna inteira. */
+const CP_MIRA_ROTULO={cabeca:'cabeça',mao:'item na mão',perna:'perna'};
+function cpMiraEfeito(q,passou,lesoesJaTem){
+  if(!q.mira||passou<1)return{lesao:'',txt:''};
+  if(q.mira==='mao')return{lesao:'',txt:' · ✋ largou o item da mão (cai no chão à frente)'};
+  if(q.mira!=='perna')return{lesao:'',txt:''};
+  const pernasRuins=lesoesJaTem.filter(n=>n==='Perna Quebrada'||n==='Perna Desmembrada').length;
+  if(pernasRuins>=2)return{lesao:'',txt:' · as duas pernas já estão quebradas'};
+  return{lesao:'Perna Quebrada',txt:' · 🦵 tiro na perna: Perna Quebrada (+5)'};
+}
 /* armadura de Cyberpunk: tira o PB (metade contra arma branca), gasta 1 se passou, dobra na cabeça */
 function cpPassa(pb,v,q){const ef=q.meio?Math.ceil(pb/2):pb;let pass=Math.max(0,v-ef);const abl=pass>0&&pb>0&&!q.bor?(q.ap?2:1):0;if(q.loc==='cabeca')pass*=2;return{pass,abl,txt:v+' contra PB '+ef+(q.meio?' (metade)':'')+(q.loc==='cabeca'?', cabeça ×2':'')+(abl?'; a armadura perde '+abl:'')}}
 function cpCritSorteia(L,tem){const T=CPR.CRIT[L];let i,n=0;do{i=Math.floor(Math.random()*6)+Math.floor(Math.random()*6);n++}while(tem.has(T[i][0])&&n<50);return[i,T[i]]}
@@ -97,6 +108,7 @@ function cpDanoAtqFicha(t,f,v,de,q){
  {const n=x.papel==='solo'?+(x.sol||{}).defl||0:0,rd=cpRodada();if(n&&tot>0&&(!rd||x.deflR!==rd)){const m=Math.min(n,tot);tot-=m;dfl=' · Deflexão de Dano −'+m;if(rd)x.deflR=rd}}
  if(!q.bor&&(q.cr||(mortal&&P.pass>0))){const lesao=z=>x.crit.push({n:z[0],tx:(L==='cabeca'?'Cabeça: ':'Corpo: ')+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});const[i,z]=cpCritSorteia(L,new Set(x.crit.map(y=>y.n)));lesao(z);tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';
   if(q.expm&&z[0]==='Objeto Estranho'){const[,z2]=cpCritSorteia(L,new Set(x.crit.map(y=>y.n)));lesao(z2);cr+=' e '+z2[0]+' (munição expansiva)'}}
+ {const m=cpMiraEfeito(q,P.pass,x.crit.map(y=>y.n));if(m.lesao){const z=CPR.CRIT.corpo.find(y=>y[0]===m.lesao);x.crit.push({n:z[0],tx:'Corpo: '+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});tot+=5}cr+=m.txt}
  f.pv.atual=q.bor&&a0>=1?Math.max(1,a0-tot):a0-tot;
  if(q.inc&&tot>0&&!(x.efx||[]).some(e=>e.fogo)){x.efx=[...(x.efx||[]),{n:'Fogo',fogo:true,k:''}];cr+=' · 🔥 pegando fogo: 2 por turno até gastar uma Ação para apagar'}
  if(q.bor)cr+=' · munição de borracha: sem lesão e sem gastar armadura';save(f);const m=sesMembros.find(y=>y.user_id===SBuser.id);if(m)m.ficha=clone(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha();mpToksRender();
@@ -108,6 +120,7 @@ function cpDanoAtqFicha(t,f,v,de,q){
 function cpDanoAtqTok(t,v,de,q){if(cpCobEh(t))return cpCobDano(t,v,de,q);const d=t.dados||{},cb=q.loc==='cabeca',semCab=cb&&(d.cab==null||d.cab===''),kc=cb?'cab':'ca',pb=semCab?0:+d[kc]||0,P=cpPassa(pb,v,q),hp0=+d.hp||0;let tot=P.pass,cr='';const mortal=+d.max&&hp0<1;
  let crit=Array.isArray(d.crit)?d.crit:null;if(!q.bor&&(q.cr||(mortal&&P.pass>0))){const[i,z]=cpCritSorteia(q.loc==='cabeca'?'cabeca':'corpo',new Set((d.crit||[]).map(x=>x.n)));tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';crit=[...(d.crit||[]),{n:z[0]}]}
  if(q.expm&&crit&&/lesão crítica: Objeto Estranho/.test(cr)){const[,z2]=cpCritSorteia(q.loc==='cabeca'?'cabeca':'corpo',new Set(crit.map(x=>x.n)));crit=[...crit,{n:z2[0]}];cr+=' e '+z2[0]+' (munição expansiva)'}
+ {const m=cpMiraEfeito(q,P.pass,(crit||d.crit||[]).map(x=>x.n));if(m.lesao){crit=[...(crit||d.crit||[]),{n:m.lesao}];tot+=5}cr+=m.txt}
  if(q.bor)cr+=' · munição de borracha: sem lesão e sem gastar armadura';if(q.inc&&tot>0)cr+=' · 🔥 pegando fogo: 2 de dano no fim de cada turno até gastar uma Ação para apagar';
  const hp=q.bor&&hp0>=1?Math.max(1,hp0-tot):hp0-tot,cond=[...(d.cond||[])];mpDadosSalva(t,{hp,...(crit?{crit}:{}),...(semCab?{}:{[kc]:P.abl?Math.max(0,pb-P.abl):d[kc]}),cond});const tx='−'+tot;mpFloat(t.id,tx,'#ef4444');mpSend('fx',{tok:t.id,txt:tx,cor:'#ef4444'});
  rsReg({tok:t.id,v:tot,cura:false,s:CB.fonte,ko:hp0>0&&hp<=0});const st=+d.max?hp<1?' · 💀 Mortalmente ferido':hp<=Math.ceil(+d.max/2)?' · Gravemente ferido':'':'';
@@ -127,7 +140,7 @@ function cpDanoMesa(id){const o=MO.m.get(id);if(!o||!o.dados.res||!o.dados.res.h
  if(d.g){const G=cpAtqs().filter(x=>x.dados.g===d.g&&x.dados.res&&x.dados.res.hit&&!x.dados.dn&&x.id!==o.id);for(const x of G){moSalva({...x,dados:{...x.dados,dn:v,dnc:cr}});cpDanoGrupo(x.dados,v,cr)}if(G.length)sesAvisoTxt('💥 O mesmo dano ('+v+') vai em '+[d.an,...G.map(x=>x.dados.an)].join(', ')+'.')}
  moSalva({...o,dados:{...d,dn:v,dnc:cr}});
  show({label:'Dano · '+d.arma.n+' em '+d.an,total:v,det:`<span class="cpconta">${R_.tx}</span>`+(d.cab?'<small class="cpnota cpnl">Na cabeça: o que passar do PB dobra.</small>':'')+(cr?'<div class="cpres crit"><span>Dois 6: lesão crítica e +5 direto nos PV.</span></div>':''),isCrit:cr,critTxt:cr?'lesão crítica':'',fica:true});
- if(d.g)cpDanoGrupo(d,v,cr);else danoAplica(d.alvo,v,'',d.de,false,true,false,{cp:{loc:d.cab?'cabeca':'corpo',meio:!!d.arma.meio,cr,...cpMunFlags(d.arma)}})}
+ if(d.g)cpDanoGrupo(d,v,cr);else danoAplica(d.alvo,v,'',d.de,false,true,false,{cp:{loc:d.cab?'cabeca':'corpo',meio:!!d.arma.meio,cr,mira:d.mira||'',...cpMunFlags(d.arma)}})}
 /* o que a munição (ou a granada incendiária) muda no dano: anti-blindagem, borracha, fogo, expansiva */
 function cpMunFlags(a){a=a||{};return{...(a.ap?{ap:1}:{}),...(a.bor?{bor:1}:{}),...(a.inc||a.gk==='inc'?{inc:1}:{}),...(a.expm?{expm:1}:{})}}
 /* dano de explosivo: quem está atrás de cobertura só leva se a explosão destruir a cobertura */
