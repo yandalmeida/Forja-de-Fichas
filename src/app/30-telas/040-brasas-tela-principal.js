@@ -15,7 +15,8 @@ function brLig() {
 /* as telas da Forja (apresentação e página principal, 015-hub) têm brasas em qualquer sistema */
 const naForja = () => view === 'entrada' || view === 'hub';
 function brPode() {
-  return ((view === 'inicio' && modoSis() === 'dnd') || naForja()) && !document.hidden && !brQuieto() && brLig() && !$('#loginTela');
+  // na página principal (hub) o fundo é outro (#hubFundo, 25-hub.css): brasas só no início do D&D e na apresentação
+  return ((view === 'inicio' && modoSis() === 'dnd') || view === 'entrada') && !document.hidden && !brQuieto() && brLig() && !$('#loginTela');
 }
 function brEscuro() {
   const m = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
