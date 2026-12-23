@@ -221,7 +221,7 @@ O dono trabalha com duas contas do Claude no mesmo repositório. Para não se at
   `gh api repos/yandalmeida/Forja-de-Fichas/commits/<sha>/statuses` ("rate limited" = cota do dia esgotada; publique de novo depois).
 
 - Banco (Supabase, projeto "Forja de Fichas", id `erokmoennpnvsniqxpzz`, região sa-east-1): **todas as migrações da pasta
-  `banco/` estão aplicadas**, até `2026-12-23_hub_ajustes.sql` (as do hub, 23/12/2026: `sugestoes`, `perfis_amigos`, `mensagens`, `mesas_publicas` e
+  `banco/` estão aplicadas**, até `2026-12-23_status.sql` (as do hub, 23/12/2026: `sugestoes`, `perfis_amigos`, `mensagens`, `mesas_publicas`, `status` e
   `hub_ajustes`, aplicadas pelo conector com o ok do dono; a de sugestões leva o e-mail do dono no lugar de `EMAIL_DO_DONO`. Antes, em 21/12/2026: `objs_cyberpunk` libera `cpa`/`cpd`;
   `pv_publico` põe `card.pv` = `data.pvPub` {a,m,t,ca} na `membros_sessao` para fichas privadas; `save(f)` grava `pvPub`, `mpInfo` usa `cd_.pv`).
   Quando a sessão tem o conector do Supabase, dá para conferir objetos com consultas só de leitura
