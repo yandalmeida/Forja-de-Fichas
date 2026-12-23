@@ -361,3 +361,9 @@ Pendências antigas conferidas: Mercado Noturno aleatório já existe (Data Pool
 põe os tokens com Valor de Combate em ataque e defesa, REF 6 para não esquivar balas) e `cpReforcoTabelaHTML` na aba Papel. O `cpReforco` antigo
 (040) tinha a regra errada (faixa de cima quando o d10 era igual ao nível) e saiu. Fonte nova do dono: Cyberpunk Neon (Homebrewery), guia do jogador
 que resume o livro básico; os dois livros, a wiki e esse guia são todas as fontes do Cyberpunk.
+
+**Conta 1 (23/12/2026, versão 2026.12.26-l, pedido do dono para fechar os dois pedidos à conta 2):** descanso do grupo por sistema (`botoesDeDescansoDoGrupo`,
+`NOME_DO_DESCANSO`, `MINUTOS_DO_DESCANSO` em `src/mod/mesa/120`; `grupodescaplica` em `mesa/900` chama `cpsDescanso` do `cpr-abas` para ficha de
+Cyberpunk e recusa curto/longo nela). Agarramento: o token de quem agarra guarda `dados.agarra` (`cpMarcaAgarraNoToken`), `velDe` (20-mesa/050)
+zera o Movimento do agarrado, `cpAgarraVigia` (070, chamado pelo `cpCombProcessa`) faz o app do mestre arrastar o agarrado com o mesmo deslocamento,
+e `cpAgarrandoQuem` recupera o agarramento depois de recarregar.

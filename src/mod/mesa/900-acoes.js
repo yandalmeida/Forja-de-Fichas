@@ -3084,13 +3084,22 @@ Object.assign(act, {
     renderSessaoBar();
   },
   grupodesc(b) {
-    descansoDoGrupo(b.dataset.v === 'longo' ? 'longo' : 'curto');
+    const tipo = ['curto', 'longo', 'dia'].includes(b.dataset.v) ? b.dataset.v : 'curto';
+    descansoDoGrupo(tipo);
   },
-  grupodescaplica(b) {
+  async grupodescaplica(b) {
     closeModal();
     const f = minhaFicha();
     if (!f) return;
     cur = f.id; // o descanso age na ficha aberta (F())
+    /* Cyberpunk: um dia de descanso (cpr-abas/025); nunca o descanso curto ou longo do D&D numa ficha de Cyberpunk */
+    if (ehCpr(f)) {
+      if (b.dataset.v !== 'dia') return;
+      await moduloCpr('cpr-abas');
+      if (act.cpsDescanso) act.cpsDescanso();
+      return;
+    }
+    if (b.dataset.v === 'dia') return;
     if (b.dataset.v === 'longo') act.longo();
     else act.curto();
   },

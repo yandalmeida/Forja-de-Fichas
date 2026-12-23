@@ -95,12 +95,49 @@ function cpEncarada() {
    (efeito "Agarrando"/"Agarrado" em f.cp.efx com mod −2) e o defensor é arrastado quando o atacante se move.
    Quem agarra pode, com uma Ação: Estrangular (TCO de dano direto nos PV, sem armadura; de mais de 1 PV para menos de 0, fica com 1 e
    desmaia; 3 rodadas seguidas estrangulando também desmaia) ou Derrubar (TCO de dano direto, acaba o agarramento e o alvo fica caído).
-   O estado fica no aparelho de quem agarra (MP.cpAgarra = {alvo, rodadas}); o −2 de quem é agarrado vem no aviso da mesa. */
+   O estado fica no aparelho de quem agarra (MP.cpAgarra = {alvo, rodadas}) e no token dele (dados.agarra = id do alvo): com isso o
+   agarrado fica sem Movimento no painel do turno (velDe, 20-mesa/050) e o app do mestre arrasta o agarrado junto (cpAgarraVigia). */
 const CP_EFEITO_AGARRANDO = 'Agarrando';
 
+function cpMeuTokenNaMesa() {
+  return typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
+}
 function cpAgarrandoQuem() {
+  /* depois de recarregar a página, o agarramento volta pelo token (dados.agarra) */
+  if (MP && !MP.cpAgarra) {
+    const meu = cpMeuTokenNaMesa();
+    if (meu && meu.dados && meu.dados.agarra) MP.cpAgarra = { alvo: meu.dados.agarra, rodadas: 0, rodada: '' };
+  }
   const agarra = MP && MP.cpAgarra;
   return agarra && MP.toks.get(agarra.alvo) ? agarra : null;
+}
+/* marca no meu token quem eu agarro (null = ninguém) */
+function cpMarcaAgarraNoToken(alvoId) {
+  const meu = cpMeuTokenNaMesa();
+  if (meu && typeof mpDadosSalva === 'function') mpDadosSalva(meu, { agarra: alvoId || null });
+}
+
+/* app do mestre: quando o token de quem agarra anda, o agarrado anda junto (mesmo deslocamento) */
+const cpAgarraUltimaPosicao = new Map();
+function cpAgarraVigia() {
+  if (!SES || !SES.souMestre || !MP || !MP.toks) return;
+  for (const token of MP.toks.values()) {
+    const alvoId = token.dados && token.dados.agarra;
+    const alvo = alvoId && MP.toks.get(alvoId);
+    if (!alvo) {
+      cpAgarraUltimaPosicao.delete(token.id);
+      continue;
+    }
+    const antes = cpAgarraUltimaPosicao.get(token.id);
+    cpAgarraUltimaPosicao.set(token.id, { x: token.x, y: token.y });
+    if (!antes || (antes.x === token.x && antes.y === token.y)) continue;
+    const x = alvo.x + (token.x - antes.x);
+    const y = alvo.y + (token.y - antes.y);
+    alvo.x = x;
+    alvo.y = y;
+    tokCols(alvo.id, { x, y });
+    if (typeof mpToksRender === 'function') mpToksRender();
+  }
 }
 
 function cpPoeEfeitoAgarrando(ficha, liga) {
@@ -142,6 +179,7 @@ function cpAgarraComeca(alvoId) {
   if (!ficha || !alvo) return;
   MP.cpAgarra = { alvo: alvoId, rodadas: 0, rodada: '' };
   cpPoeEfeitoAgarrando(ficha, true);
+  cpMarcaAgarraNoToken(alvoId);
   sesPublica({ label: ficha.nome + ' agarrou ' + nomeVisto(alvo), total: '−2', det: esc('Os dois ficam com −2 em tudo; ' + nomeVisto(alvo) + ' não usa o Movimento e é arrastado. Para escapar: Ação de Agarrar e vencer DES + Briga.'), mudo: false });
 }
 
@@ -150,6 +188,7 @@ function cpAgarraSolta(aviso) {
   const agarra = cpAgarrandoQuem();
   MP.cpAgarra = null;
   if (ficha && ehCpr(ficha)) cpPoeEfeitoAgarrando(ficha, false);
+  cpMarcaAgarraNoToken(null);
   if (aviso && agarra) sesAvisoTxt('Soltou ' + nomeVisto(MP.toks.get(agarra.alvo)) + '.');
 }
 
