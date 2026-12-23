@@ -49,7 +49,7 @@ Object.assign(act, {
         const mis = p.misto && p.misto.length,
           PT = p.partes && p.partes.length ? p.partes : partesDe(p.expr, p.tipo),
           rola1 = c => {
-            const q = rolaPartes(PT, c, p.fl);
+            const q = rolaPartes(PT, c, p.fl, p.minArma);
             if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = p.tipo || '';
             return q;
           },

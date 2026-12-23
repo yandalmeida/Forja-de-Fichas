@@ -1128,10 +1128,11 @@ function partesDe(expr, tipo) {
   });
   return T.map((n, i) => [o[i].replace(/^\+/, ''), n]).filter(x => x[0]);
 }
-function rolaPartes(P, crit, fl) {
+// minArma: piso dos dados da primeira parte (a arma), como no Combate com Armas Grandes de 2024
+function rolaPartes(P, crit, fl, minArma) {
   const um = tipoLe('x;' + (fl || '')).ig,
-    R_ = P.map(([e, n]) => {
-      const r = rollExpr(e, crit, um.includes('^' + (tiposDe(n)[0] || '')) ? 2 : 0);
+    R_ = P.map(([e, n], i) => {
+      const r = rollExpr(e, crit, Math.max(um.includes('^' + (tiposDe(n)[0] || '')) ? 2 : 0, i === 0 ? +minArma || 0 : 0));
       if (r.total < 0) r.total = 0;
       return { r, n };
     }),

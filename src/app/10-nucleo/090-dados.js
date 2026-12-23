@@ -245,6 +245,7 @@ function rollD20(label, bonus, extra) {
         tipo: extra.tipo || after.tipo || '',
         de: label.replace(/^Ataque( mágico)? · /, '')
       };
+    if (after && extra.sitW && fichas[extra.sitF]) after.minArma = minimoDaArma(fichas[extra.sitF], extra.sitW); // 40-ficha/065
     if (after && extra.sitW && src && fichas[extra.sitF]) {
       const fS = fichas[extra.sitF];
       if (hits.length) {

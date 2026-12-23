@@ -220,6 +220,11 @@ with sync_playwright() as p:
         talentoDeGolpeAplica({crit:true,expr:'1d8+3',alvos:[]},{id:'perfurador'},null),talentoDeGolpeAplica({crit:false,expr:'1d8+3',alvos:[]},{id:'perfurador'},null)])})()"""))
     ok('talentos de 2024: Atacante Selvagem e Retalhador com espada; Esmagador não (não é concussão)', r[:3] == [True, True, False] and r[3] == 'concussão', r)
     ok('Atacante Selvagem fica com o maior; Perfurador soma um dado no crítico', r[4] == 9 and r[5] == '1d8' and r[6] == '', r)
+    r = E("""JSON.stringify([minimoDaArma({sis:'2024',tl:[{k:'armasduas'}]},{nome:'Espada grande'}),minimoDaArma({sis:'2024',tl:[{k:'armasduas'}]},{nome:'Espada curta'}),
+      minimoDaArma({sis:'2014',tl:[{k:'armasduas'}]},{nome:'Espada grande'}),Math.min(...Array.from({length:40},()=>rolaPartes([['1d4','cortante']],false,'',3).total))])""")
+    ok('Combate com Armas Grandes (2024): 1 e 2 contam como 3 em arma de duas mãos', r == '[3,0,0,3]', r)
+    r = E("""(()=>{const ids=esc=>{const f={...fichas.feras,tl:[{k:'escudo'}],defesa:esc?[{id:'e1',t:'escudo',k:'escudo'}]:[],defEsc:esc?'e1':'',escudo:esc,armas:[{nome:'Espada longa'}]};return sitOpcoes(f,f.armas[0],{id:'srce',dados:{}},['x'],()=>0).map(o=>o.id).filter(i=>/^escudo/.test(i)).join()};return JSON.stringify([ids(true),ids(false)])})()""")
+    ok('Mestre de Escudo: derrubar ou empurrar, só com escudo', r == '["escudo,escudoemp",""]', r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)
