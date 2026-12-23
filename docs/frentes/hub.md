@@ -45,7 +45,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   de sistema; o logo aponta para `#entrada`; as portas dos sistemas pedem para entrar (guardam o sistema); "seguir sem conta"
   sai do modo visitante e abre o sistema escolhido. Novidades do visitante no visual da apresentação (`body[data-visitante]`).
 
-- Selo da apresentação: as linhas do dado ficam dentro do núcleo (`clipPath #hubMiolo`; a borda de metal é desenhada por cima).
+- Selo da apresentação: as linhas do dado ficam dentro do núcleo (`clipPath #hubMiolo`) e param atrás do triângulo (`mask #hubForaDoTriangulo`); a borda de metal é desenhada por cima; a luz do núcleo respira (`.hubSeloRespira`, para em "menos movimento").
 - Virada do lançamento (`viradaDoHub`, `VIRADA_DO_HUB = '2026.12.26-f'` em `015-hub.js`, chamada em `iniciarSupa` antes do
   `getSession`): uma vez por aparelho sai da conta só ali (`signOut({scope:'local'})`, fichas ficam), esquece o "sem conta" e a mesa
   aberta e mostra `#entrada`. Não roda em file:, forja.test, 127.0.0.1 nem com link de senha nova. Para repetir numa versão futura, troque a constante.

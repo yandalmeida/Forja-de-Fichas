@@ -24,6 +24,9 @@ body[data-view=entrada] .btn.ghost{color:var(--hubTinta);border-color:var(--hubL
 .hubSelo{display:grid;place-items:center}
 .hubSelo svg{width:min(100%,380px);filter:drop-shadow(0 0 60px rgba(255,122,31,.35))}
 .hubSeloBrilho{animation:hubPulsa 4.5s ease-in-out infinite;transform-origin:center}
+/* a luz do núcleo respira: nasce no centro e se espalha até a borda, sem mudar o tamanho do selo (fica recortada no miolo) */
+.hubSeloRespira{transform-box:fill-box;transform-origin:center;mix-blend-mode:screen;animation:hubRespira 4.5s ease-in-out infinite}
+@keyframes hubRespira{0%,100%{transform:scale(.45);opacity:.85}50%{transform:scale(1.15);opacity:.25}}
 @keyframes hubPulsa{0%,100%{opacity:.82}50%{opacity:1}}
 
 .hubPortas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 48px}
@@ -141,7 +144,7 @@ body[data-forja] #hubFundo{display:block}
   .hubMundosFaixa{grid-template-columns:1fr}
   .hubContinua{grid-template-columns:1fr}.hubContinua svg{display:none}
 }
-@media (prefers-reduced-motion:reduce){.hubSeloBrilho,#hubFundo i{animation:none}.hubPorta,.hubMundo::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.hubSeloBrilho,.hubSeloRespira,#hubFundo i{animation:none}.hubPorta,.hubMundo::after{transition:none}}
 
 /* cabeçalho e rolador de dados no clima do hub (sem a cor de nenhum sistema) */
 body[data-forja] claude-header{background:rgba(18,17,38,.55);border-bottom-color:var(--hubLinha);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
