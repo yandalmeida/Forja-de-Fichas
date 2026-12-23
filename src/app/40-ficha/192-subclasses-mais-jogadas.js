@@ -218,6 +218,30 @@ function santuarioCrepuscular(deNovo) {
   sesAvisoTxt('🌙 Santuário Crepuscular: PV temporários para ' + esc(lista.join(', ')) + '.');
 }
 
+/* escolha de um grupo de escolhas de classe (escolhas.js), ex.: escolhaDe(f, 'totem') = 'lobo' */
+const escolhaDe = (f, grupo) => ((f && f.esc) || {})[grupo]?.[0] || '';
+const TIPO_DO_DRAGAO = { acido: 'ácido', eletrico: 'elétrico', fogo: 'fogo', veneno: 'veneno', frio: 'frio' };
+
+/* Afinidade Elemental (feiticeiro Dracônico, 6º): magia com dano do tipo do ancestral dracônico soma o CAR ao dano (uma rolagem) */
+function afinidadeElemental(f, c, d, expr) {
+  const tipo = TIPO_DO_DRAGAO[escolhaDe(f, 'dragao')];
+  if (!expr || !tipo || !d || !ehSub(f, 'feiticeiro', 'draconica', 6, 6)) return expr;
+  if (!tiposDe(d.tipo || '').includes(tipo) || !(c.m.car > 0)) return expr;
+  return expr + '+' + c.m.car;
+}
+
+/* Totem do Lobo (bárbaro Totêmico, 2014): em fúria, os aliados dele têm vantagem nos ataques corpo a corpo contra inimigos a até
+   1,5 m dele. Chamada por vanAtk (mesa) com o atacante a e o alvo b. */
+function totemDoLoboAjuda(a, b) {
+  if (!a || !b || tokMetros(a, b) > 1.51) return false;
+  for (const W of MP.toks.values()) {
+    if (W.id === a.id || opostos(W, a) || !opostos(W, b) || tokMetros(W, b) > 1.51) continue;
+    const g = mpInfo(W).f;
+    if (g && g.sis === '2014' && (g.dmgX || {}).furia && ehSub(g, 'barbaro', 'totemico', 3, 99) && escolhaDe(g, 'totem') === 'lobo') return true;
+  }
+  return false;
+}
+
 /* botões a mais na linha de um recurso (recursosHTML, 030-recursos-classe) */
 function botoesExtrasDoRecurso(f, r, restam) {
   if (RO) return '';
@@ -255,4 +279,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported afinidadeElemental, totemDoLoboAjuda, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

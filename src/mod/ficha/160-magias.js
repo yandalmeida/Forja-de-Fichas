@@ -612,7 +612,7 @@ function doCast(i, modo, lv) {
     efM = efC ? efMolde(ef, d, sp, st, d ? d.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
   if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +lv || 1));
-  const dm = dmgExpr(sp, d, c, st, lv),
+  const dm = afinidadeElemental(f, c, d, dmgExpr(sp, d, c, st, lv)), // Afinidade Elemental (40-ficha/192)
     lab = sp.nome + (nv && lv > nv ? ` (${lv}º)` : '');
   const kind = ef && ef.kd != null ? ef.kd : d ? d.kind : sp.dano ? 'AUTO' : '';
   if (kind === 'TEMP' && dm) {

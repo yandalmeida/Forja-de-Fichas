@@ -366,6 +366,7 @@ function vanAtk(a, b, pt, alc) {
     // Agarrador (2024): vantagem contra quem você está agarrando
     if (b && i.f && i.f.sis !== '2014' && temTal(i.f, ['agarrador']) && efsDe(b).some(e => (e.cond || []).includes('agarrado') && e.src === a.id))
       o.v.push('Agarrador');
+    if (b && totemDoLoboAjuda(a, b)) o.v.push('Totem do Lobo'); // 40-ficha/192
   }
   if (a) {
     const A_ = condDe(a),

@@ -273,6 +273,14 @@ with sync_playwright() as p:
       SES=s;return JSON.stringify([a,b])})()"""))
     ok('Espírito Guerreiro (Samurai): 5 PV temporários e gasta um uso', r[0] == [5, 1, True], r)
     ok('Santuário Crepuscular: 1d6 + nível de PV temporários e gasta Canalizar Divindade', r[1] == [True, 1, True], r)
+    r = json.loads(E("""(()=>{const dr=norm({...clone(fichas.feras),id:'dr',sis:'2024',classes:[{c:'feiticeiro',n:6,sk:'draconica'}],esc:{dragao:['fogo']}});const c=calc(dr);
+      const a=afinidadeElemental(dr,c,{tipo:'fogo'},'8d6'),b=afinidadeElemental(dr,c,{tipo:'frio'},'8d6');
+      const lobo={sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['lobo']},dmgX:{furia:true}};const mi=mpInfo;mpInfo=t=>({f:t.id==='W'?lobo:null,nome:t.id});
+      [['A',0,'ali'],['W',60,'ali'],['B',30,'ini']].forEach(([id,x,l])=>MP.toks.set(id,{id,x,y:0,dados:{lado:l}}));const g=mpG();
+      const t1=totemDoLoboAjuda(MP.toks.get('A'),MP.toks.get('B'));lobo.dmgX={};const t2=totemDoLoboAjuda(MP.toks.get('A'),MP.toks.get('B'));
+      mpInfo=mi;['A','W','B'].forEach(id=>MP.toks.delete(id));return JSON.stringify([a,b,c.m.car,t1,t2,mpCel()])})()"""))
+    ok('Afinidade Elemental: soma o CAR ao dano do tipo do dragão, e só dele', r[0] == '8d6+' + str(r[2]) and r[1] == '8d6', r)
+    ok('Totem do Lobo: aliado em fúria ao lado do inimigo dá vantagem; sem fúria, não', r[3] is True and r[4] is False, r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

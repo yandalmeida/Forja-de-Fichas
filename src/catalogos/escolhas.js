@@ -149,6 +149,19 @@ const G=[
   ['consprimal','Consciência Primal',3,'Aprende Falar com Animais (3º nível), Sentido das Feras (5º), Falar com Plantas (9º), Localizar Criatura (13º) e Comunhão com a Natureza (17º), fora do limite. Conjura cada uma 1×/descanso longo sem gastar espaço. Substitui Consciência Primitiva.',{tira:/^consciência primitiva$/i,rs:{n:'Consciência Primal (uma vez cada magia)',rest:'longo',max:(c,n)=>n>=17?5:n>=13?4:n>=9?3:n>=5?2:1}},'tce'],
   ['versmarcial','Versatilidade Marcial',4,'A cada Aumento de Atributo, pode trocar um estilo de luta que conheça por outro da classe.',null,'tce'],
   ['veunat','Véu da Natureza',10,'Ação bônus: você e o que veste e carrega ficam invisíveis até o começo do seu próximo turno. Usos iguais à proficiência por descanso longo. Substitui Mimetismo.',{tira:/^mimetismo$/i,rs:{n:'Véu da Natureza',max:'pb',rest:'longo'}},'tce']]}
+,
+ {id:'totem',n:'Espírito Totêmico',cls:'barbaro',sub:/(^|_)totemico$/,v:'14',qtd:[[3,1]],dica:'O animal escolhido no 3º nível vale enquanto você está em fúria.',o:[
+  ['urso','Urso',3,'Em fúria, resistência a todo dano, menos psíquico.'],
+  ['aguia','Águia',3,'Em fúria e sem armadura pesada, ataques de oportunidade contra você têm desvantagem, e Disparada vira ação bônus.'],
+  ['lobo','Lobo',3,'Em fúria, seus aliados têm vantagem nos ataques corpo a corpo contra inimigos a até 1,5 m de você.'],
+  ['alce','Alce',3,'Em fúria e sem armadura pesada, +4,5 m de deslocamento.'],
+  ['tigre','Tigre',3,'Em fúria, +3 m no salto em distância e +90 cm no salto em altura.']]},
+ {id:'dragao',n:'Ancestral Dracônico',cls:'feiticeiro',sub:/(^|_)draconica$/,v:'*',qtd:[[1,1]],dica:'Define o tipo de dano da Afinidade Elemental (no 6º nível): somar o CAR ao dano das magias desse tipo.',o:[
+  ['acido','Ácido (preto ou cobre)',1,'Afinidade Elemental com dano ácido.'],
+  ['eletrico','Elétrico (azul ou bronze)',1,'Afinidade Elemental com dano elétrico.'],
+  ['fogo','Fogo (latão, ouro ou vermelho)',1,'Afinidade Elemental com dano de fogo.'],
+  ['veneno','Veneno (verde)',1,'Afinidade Elemental com dano de veneno.'],
+  ['frio','Frio (prata ou branco)',1,'Afinidade Elemental com dano de frio.']]}
 ];
 const qtdDe=(g,n,sk)=>{if(typeof g.qtd==='function')return g.qtd(n,sk);let r=0;g.qtd.forEach(([l,v])=>{if(n>=l)r=v});if(g.qtdSub&&g.qtdSub.re.test(sk||'')&&n>=g.qtdSub.lv)r++;return r};
 return{G,qtdDe}})();
