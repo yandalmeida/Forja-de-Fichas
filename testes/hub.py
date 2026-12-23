@@ -1,0 +1,103 @@
+"""Hub: apresentação (#entrada), página principal universal (#hub, módulo src/mod/hub) e "Fale com a Forja". Uso: python testes/hub.py"""
+import os
+from playwright.sync_api import sync_playwright
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAIDA = os.environ.get('SAIDA') or os.path.join(RAIZ, 'testes', 'saida')
+os.makedirs(SAIDA, exist_ok=True)
+URL = 'file://' + os.path.join(RAIZ, 'index.html')
+falhas = [0, 0]
+
+
+def ok(nome, certo, extra=''):
+    falhas[0 if certo else 1] += 1
+    print(('ok   ' if certo else 'FALHA') + ' ' + nome + ('' if certo else '  >> ' + str(extra)[:300]))
+
+
+MESAS = """()=>{window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SB=SB||{};SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};
+  sesListaT=Date.now();sesLista=[{id:'AAA111',nome:'Strahd',souMestre:true,tema:{}},{id:'BBB222',nome:'Bespin',souMestre:false,tema:{sis:'sw5e'}},
+  {id:'CCC333',nome:'Watson',souMestre:false,tema:{sis:'cpr'}}];renderHub()}"""
+
+with sync_playwright() as p:
+    navegador = p.chromium.launch()
+
+    def abre(endereco, semconta=True, **extra):
+        pagina = navegador.new_page(viewport={'width': 1280, 'height': 860}, **extra)
+        pagina.erros = []
+        pagina.on('pageerror', lambda e: pagina.erros.append(str(e)))
+        if semconta:
+            pagina.add_init_script("localStorage.setItem('forja.semconta','1')")
+        pagina.goto(URL + endereco)
+        pagina.wait_for_timeout(1500)
+        return pagina
+
+    # apresentação
+    g = abre('#entrada')
+    ok('apresentação abre', g.locator('#v-entrada').is_visible() and g.locator('#v-entrada h1').count() == 1)
+    ok('tem o botão "Começar a forjar"', g.locator('[data-a=forjar]').is_visible())
+    ok('esconde o rolador de dados e a troca de sistema', not g.locator('.fab').is_visible() and not g.locator('#sisBt').is_visible())
+    ok('brasas acesas na apresentação', g.evaluate("document.querySelector('#brasas').classList.contains('on')"))
+    g.click('.hubPortas [data-a=hubsis][data-v=cpr]')
+    g.wait_for_timeout(1500)
+    ok('porta do Cyberpunk leva ao início do Cyberpunk', g.locator('#v-inicio').is_visible() and g.evaluate('document.documentElement.dataset.sis') == 'cpr')
+    ok('apresentação sem erros', not g.erros, g.erros)
+    g.close()
+
+    g = abre('#entrada', reduced_motion='reduce')
+    ok('menos movimento: sem brasas', not g.evaluate("document.querySelector('#brasas').classList.contains('on')"))
+    g.close()
+
+    # página principal sem conta
+    g = abre('#hub')
+    ok('página principal abre pelo módulo', g.locator('#v-hub .hubTopo h1').count() == 1, g.inner_text('#v-hub')[:200])
+    ok('fundo próprio do hub (sem brasas)', g.locator('#hubFundo').is_visible() and not g.evaluate("document.querySelector('#brasas').classList.contains('on')"))
+    ok('três mundos', g.locator('#v-hub .hubMundo').count() == 3)
+    ok('sem conta, convida a entrar', 'Entre na sua conta' in g.inner_text('#v-hub') or 'banco conectado' in g.inner_text('#v-hub'))
+    ok('o logo leva à página principal', g.get_attribute('claude-header .logo', 'href') == '#hub')
+
+    # com mesas
+    g.evaluate(MESAS)
+    g.wait_for_timeout(600)
+    ok('lista as mesas dos três sistemas', g.locator('#v-hub .hubMesa').count() == 3)
+    sistemas = g.eval_on_selector_all('#v-hub .hubMesa', 'els=>els.map(e=>e.dataset.s)')
+    ok('cada mesa com o seu sistema', sistemas == ['dnd', 'sw5e', 'cpr'], sistemas)
+    ok('destaque "continue de onde parou"', g.locator('#v-hub .hubContinua').count() == 1 and 'Strahd' in g.inner_text('#v-hub .hubContinua'))
+    g.screenshot(path=os.path.join(SAIDA, 'hub_principal.png'))
+
+    # criar mesa pede o sistema
+    g.click('#v-hub [data-a=hubcriar]')
+    ok('criar mesa pergunta o sistema', g.locator('#modalroot .hubMundo').count() == 3)
+    g.click('#modalroot [data-a=hubcriar][data-v=sw5e]')
+    g.wait_for_timeout(1200)
+    ok('e abre as mesas do sistema escolhido', g.locator('#v-sessoes').is_visible() and g.evaluate('document.documentElement.dataset.sis') == 'sw5e')
+
+    # fale com a Forja
+    g.goto(URL + '#hub')
+    g.wait_for_timeout(1200)
+    g.evaluate(MESAS)
+    g.click('#v-hub [data-a=falenova][data-v=bug]')
+    ok('relatar bug abre o formulário', g.locator('#fale-tx').is_visible() and 'Relatar um bug' in g.inner_text('#modalroot'))
+    g.fill('#fale-tx', 'oi')
+    g.click('[data-a=faleenvia]')
+    ok('texto curto demais é recusado com explicação', 'Escreva um pouco mais' in g.inner_text('#fale-msg'))
+    g.click('#modalroot [data-a=falenova][data-v=sugestao]')
+    ok('troca para sugestão sem perder o texto', g.input_value('#fale-tx') == 'oi' and 'Dar uma sugestão' in g.inner_text('#modalroot'))
+    enviado = g.evaluate("""async()=>{let pedido=null;SB={from:t=>({insert:x=>{pedido=[t,x];return Promise.resolve({error:null})}})};
+      document.querySelector('#fale-tx').value='Mapa com grade hexagonal';document.querySelector('#fale-tipo').value='bug';
+      act.faleenvia();await new Promise(r=>setTimeout(r,100));return pedido}""")
+    ok('envia para a tabela sugestoes', enviado and enviado[0] == 'sugestoes' and enviado[1]['tipo'] == 'bug' and enviado[1]['texto'] == 'Mapa com grade hexagonal', enviado)
+    ok('o bug leva versão, tela e aparelho', enviado and all(k in enviado[1]['contexto'] for k in ('versao', 'tela', 'navegador', 'janela')), enviado)
+    ok('fecha a caixa depois de enviar', g.locator('#fale-tx').count() == 0)
+    ok('página principal sem erros', not g.erros, g.erros)
+    g.close()
+
+    # celular
+    pagina = navegador.new_page(viewport={'width': 390, 'height': 844})
+    pagina.add_init_script("localStorage.setItem('forja.semconta','1')")
+    pagina.goto(URL + '#hub')
+    pagina.wait_for_timeout(1500)
+    ok('celular: sem rolagem lateral', pagina.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+    pagina.close()
+    navegador.close()
+
+print(falhas)
+raise SystemExit(1 if falhas[1] else 0)

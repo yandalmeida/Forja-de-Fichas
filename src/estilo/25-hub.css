@@ -43,7 +43,10 @@ body[data-view=entrada] .btn.ghost{color:var(--hubTinta);border-color:var(--hubL
 /* ---- página principal: identidade universal (céu índigo com as luzes dos três sistemas) ---- */
 body[data-view=hub]{--hubBg:#121126;--hubTinta:#eeeaf6;--hubMudo:#a7a1c2;--hubLinha:rgba(238,234,246,.10);--hubVidro:rgba(26,24,52,.55);
   --hubDnd:#ef5a6f;--hubSw:#f2c14e;--hubCpr:#2fe6de;--hubForja:#ff8a3d;--hubTit:'Bricolage Grotesque',Manrope,system-ui,sans-serif;
-  background:var(--hubBg)}
+  background:var(--hubBg);
+  /* as variáveis do site inteiro também mudam aqui, para caixas e botões abertos no hub seguirem o clima dele */
+  --bg:#121126;--panel:#1d1b3a;--panel2:#262347;--ink:#eeeaf6;--mute:#a7a1c2;--line:rgba(238,234,246,.14);--acc:#ff8a3d;--accInk:#1d0d02;
+  --ff:Ic,'Bricolage Grotesque',Manrope,system-ui,sans-serif}
 body[data-view=hub] #brasas.on{display:none}
 #hubFundo{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:
   radial-gradient(120% 80% at 50% 120%,#1b1840 0%,transparent 60%),var(--hubBg)}
@@ -164,10 +167,23 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .hubVagas i{width:18px;height:6px;border-radius:3px;background:var(--hubLinha)}.hubVagas i.ocupada{background:var(--cor)}
 
 /* ---- faixa final: falar com o dev e apoiar ---- */
-.hubFala{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.hubFala{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:24px}
 .hubFala .hubSecao{margin-top:0}
 .hubFala h2{font-size:21px;margin:0 0 4px}
 .hubFala p{color:var(--hubMudo);margin:0 0 16px}
 .hubPix{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
 .hubPix .hubQr{width:132px;height:132px;background:#fff;border-radius:14px;padding:8px}
-@media (max-width:860px){.hubFala{grid-template-columns:1fr}.hubPix{grid-template-columns:96px minmax(0,1fr)}.hubPix .hubQr{width:96px;height:96px}}
+@media (max-width:860px){.hubPix{grid-template-columns:96px minmax(0,1fr)}.hubPix .hubQr{width:96px;height:96px}}
+
+/* ---- caixas do "Fale com a Forja" (abrem por cima de qualquer tela) ---- */
+.faleLista{display:flex;flex-direction:column;gap:12px;margin-top:14px;max-height:62vh;overflow:auto}
+.faleItem{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+.faleItem header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.faleItem header small{color:var(--mute)}
+.faleEstado{margin-left:auto;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.faleItem[data-estado=feita] .faleEstado{color:#46d68c;border-color:currentColor}
+.faleItem[data-estado=recusada] .faleEstado{color:var(--mute)}
+.faleItem p{margin:8px 0;white-space:pre-wrap}
+.faleItem blockquote{margin:8px 0 0;padding:10px 12px;border-left:3px solid var(--acc);background:rgba(127,127,127,.08);border-radius:8px;white-space:pre-wrap}
+.faleItem blockquote b{display:block;font-size:13px;margin-bottom:4px}
+.faleItem textarea{margin:8px 0}

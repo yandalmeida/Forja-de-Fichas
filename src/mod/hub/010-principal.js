@@ -122,9 +122,10 @@ function desenhaHub() {
     '</div><div>' +
     `<section class="hubVidro hubSecao"><h2>Mundos</h2><p>Abra um sistema para ver as fichas e mesas dele.</p><div class="hubMundos">${hubMundosHTML()}</div></section>` +
     hubComunidadeHTML() +
-    hubApoioHTML() +
     '</div></div>' +
+    `<div class="hubFala">${faleHTML()}${hubApoioHTML()}</div>` +
     hubNovidadeHTML();
+  confereDev();
   if (!NOV) hubPuxaNovidades();
 }
 
@@ -168,4 +169,3 @@ Object.assign(act, {
   }
 });
 
-export { desenhaHub };
