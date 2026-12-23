@@ -183,6 +183,15 @@ with sync_playwright() as p:
       destruicaoAplica({n:'Destruição Trovejante'},{v:'1'},{id:'srcdm',dados:{}},['alvo1']);
       return new Promise(ok=>setTimeout(()=>{svPedir=sv;sesAvisoTxt=av;ok(JSON.stringify(P.map(x=>typeof x==='string'?x:[x.at,x.cond,x.ef&&x.ef.emp,x.ef&&x.ef.mt,x.alvos])))},700))})()"""))
     ok('Destruição Trovejante: pede FOR; quem falhar cai e é empurrado 3 m', r == [['for', ['caido'], 1, 3, ['alvo1']]], r)
+    # Golpe Atordoante de 2024: quem passa fica lento e exposto; Assassinar de 2014: crítico contra surpreso; Metamagia Elevada e Estendida
+    r = json.loads(E("""(()=>{const cp=condPede,P=[];condPede=(a,c,n,m)=>P.push([a,n,m.vel||0,m.ac||0]);
+      efeitoDeQuemPassou({alvos:['a','b'],nome:'Golpe Atordoante',efOk:[{rot:'lento',vel:.5},{rot:'exposto',ac:1,uma:1}]},new Map([['a',{ok:true}],['b',{ok:false}]]));
+      condPede=cp;return JSON.stringify(P)})()"""))
+    ok('Golpe Atordoante (2024): quem passou fica lento e o próximo ataque contra ele tem vantagem', r == [[['a'], 'Golpe Atordoante: lento', 0.5, 0], [['a'], 'Golpe Atordoante: exposto', 0, 1]], r)
+    r = E("JSON.stringify([[{sis:'2014'},true],[{sis:'2014'},false],[{sis:'2024'},true]].map(([x,sur])=>criticoDoAssassino({...x,classes:[{c:'ladino',n:3,sk:'assassino'}]},null,sur)))")
+    ok('Assassinar (2014): acerto contra surpreso é crítico (não em 2024)', r == '[true,false,false]', r)
+    ok('Magia Elevada: o alvo escolhido tem desvantagem na salvaguarda', E("svExtra({v:[],d:[]},{id:'t1',dados:{}},{dados:{at:'des',elev:'t1'}}).d.includes('Magia Elevada')") and not E("svExtra({v:[],d:[]},{id:'t2',dados:{}},{dados:{at:'des',elev:'t1'}}).d.includes('Magia Elevada')"))
+    ok('Magia Estendida (2024): vantagem para manter a concentração', E("conjuradorDeGuerra({tl:[],conc:'Voo',concEstendida:'Voo'},{v:[],d:[]}).v.includes('Magia Estendida')") and not E("conjuradorDeGuerra({tl:[],conc:'Voo',concEstendida:''},{v:[],d:[]}).v.length"))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

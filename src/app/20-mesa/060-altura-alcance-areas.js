@@ -338,6 +338,10 @@ function naoAgiu(t) {
     it = E_.findIndex(e => entTem(e, t));
   return it < 0 || iv < 0 || it > iv;
 }
+/* Assassinar (2014): acerto contra quem está surpreso é crítico */
+function criticoDoAssassino(f, alvo, surpreso = surpDe(alvo)) {
+  return f.sis === '2014' && nvCl(f, 'ladino') >= 3 && /assassino$/.test(skDe(f, 'ladino')) && surpreso;
+}
 function vanAtk(a, b, pt, alc) {
   const o = { v: [], d: [], pen: 0, crit: false, dd: [], db: [], cob: 0, av: '' };
   if (!SES) return o;
@@ -356,7 +360,11 @@ function vanAtk(a, b, pt, alc) {
     const i = mpInfo(a),
       t = i.f && trOf(i.f);
     if (t && t.fre && i.pv && i.pv[0] > 0 && i.pv[0] * 2 <= i.pv[1]) o.v.push('Frenesi Sangrento');
-    if (b && i.f && nvCl(i.f, 'ladino') >= 3 && /assassino$/.test(skDe(i.f, 'ladino')) && naoAgiu(b)) o.v.push('Assassinar');
+    if (b && i.f && nvCl(i.f, 'ladino') >= 3 && /assassino$/.test(skDe(i.f, 'ladino'))) {
+      if (naoAgiu(b)) o.v.push('Assassinar');
+      // 2014: acerto contra quem está surpreso é crítico
+      if (criticoDoAssassino(i.f, b)) o.crit = true;
+    }
   }
   if (a) {
     const A_ = condDe(a),

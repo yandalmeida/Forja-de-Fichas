@@ -1885,6 +1885,13 @@ Object.assign(act, {
       nome: 'Golpe Atordoante',
       cond: ['atordoado'],
       ef: { src: tk.id, n: 1, q: v14 ? 'fim' : 'ini', anc: 'src' },
+      // 2024: quem passa fica com o deslocamento pela metade e o próximo ataque contra ele tem vantagem, até o começo do seu turno
+      efOk: v14
+        ? null
+        : [
+            { src: tk.id, n: 1, q: 'ini', anc: 'src', vel: 0.5, rot: 'lento' },
+            { src: tk.id, n: 1, q: 'ini', anc: 'src', ac: 1, uma: 1, rot: 'exposto' }
+          ],
       src: tk.id
     });
   },

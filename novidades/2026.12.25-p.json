@@ -1,10 +1,17 @@
 {
  "data": "2026-12-23",
- "titulo": "Concentração e empurrões",
+ "titulo": "Destruições, concentração e empurrões",
  "melhor": [
   "D&D: Marca do Caçador, Bruxaria e Favor Divino (2014) param de somar dano quando a concentração acaba, e a Bênção não soma mais duas vezes na mesa."
  ],
  "novo": [
-  "D&D: empurrões automáticos na mesa: Mão Aberta, a manobra Empurrão, Explosão Repulsiva e Onda Trovejante empurram o token a distância certa."
+  "D&D: empurrões automáticos na mesa: Mão Aberta, a manobra Empurrão, Explosão Repulsiva e Onda Trovejante empurram o token a distância certa.",
+  "D&D: as Destruições em magia (Colérica, Cegante, Trovejante, Banidora, Resplandecente, Abrasadora, Atordoante) aparecem ao acertar na mesa: você escolhe o espaço, o dano entra no golpe e o alvo faz a salvaguarda do efeito.",
+  "D&D: Sortudo e Matador de Magos de 2024 na mesa (mais um d20 com a sorte; Mente Protegida vira uma falha em sucesso; quem o Matador fere mantém a concentração com desvantagem).",
+  "D&D: Golpe Atordoante de 2024: quem passa fica lento e o próximo ataque contra ele tem vantagem. Assassino de 2014: acerto contra surpreso é crítico.",
+  "D&D: Metamagia Elevada (o alvo tem desvantagem na salvaguarda) e Estendida de 2024 (vantagem para manter a concentração)."
+ ],
+ "corrigido": [
+  "D&D: Destruições conjuradas pela ficha não rolam mais o dano na hora, sem acertar ninguém: o próximo acerto leva o dano."
  ]
 }

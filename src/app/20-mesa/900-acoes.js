@@ -3413,6 +3413,7 @@ Object.assign(act, {
         condPede(fal, d.cond, d.nome, d.ef);
         out.push('🎭 ' + fal.length + ' com condição');
       }
+      efeitoDeQuemPassou(d, porT);
     }
     show({ label: (d.nome || 'Dano') + ' · ' + d.dano.expr, total: r.total, det: r.det + '<br>' + esc(out.join(' · ') || 'ninguém sofreu dano') });
     if (SES) sesPublica({ label: (d.nome || 'Dano') + ' · ' + d.dano.expr, total: r.total, det: out.join(' · ') });
@@ -3428,6 +3429,7 @@ Object.assign(act, {
         return rr && !rr.ok;
       });
     condPede(fal, d.cond, d.nome, d.ef);
+    efeitoDeQuemPassou(d, porT);
     show({
       label: d.nome || 'Condição',
       total: '🎭 ' + fal.length,

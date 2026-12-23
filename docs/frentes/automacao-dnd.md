@@ -86,4 +86,11 @@ o descanso curto também zera `rest:'combate'`; `exaustaoAposDescansoLongo` tira
 `o.conc` em `DMGX` + `dxOn`, 10-nucleo/080; `doCast` limpa o desligado ao conjurar); Bênção fora do `DMGX` na mesa (o efeito do token já soma);
 empurrões automáticos (Mão Aberta e manobra Empurrão `ef:{emp,mt:4.5}`; Explosão Repulsiva `explosaoRepulsiva` em 40-ficha/160; Onda Trovejante
 em `EF_MAG` com `emp`/`mt` em `efMolde` e `efNum`); aviso de `empurra` com a distância certa. Testes em `testes/subclasses_mesa.py`.
-**Fila da leva 4:** Destruições (A6), "usar de novo" (A7), truques e Auxílio/Dissipar/Revivificar, subclasses, talentos de 2024, varinhas e poções (A10–A18).
+Junto, na mesma versão: **A6** Sortudo e Matador de Magos de 2024 (`svOpc`: Sortudo nas duas edições, `Mente Protegida` com `passa`; `feridoPorMatadorDeMagos`
+→ `after.matador` → `sconcRola(dc, matador)` com desvantagem); **A7** Destruições em magia (`40-ficha/165-destruicoes.js`: `DESTRUICOES`, `destruicoesNoAcerto`
+entra no fim de `sitOpcoes` com ids `dm_*`, `destruicaoAplica` pede a salvaguarda e prende à concentração, `destruicaoConjurada` guarda `f.destPend` e o acerto
+usa a opção `v:'j'` sem gastar espaço); **A10** Golpe Atordoante de 2024 (`efOk` no `svPedir`, aplicado por `efeitoDeQuemPassou` em `svcond`/`svdano`;
+moldes com `rot` para não se substituírem), `criticoDoAssassino` (2014), Metamagia Elevada (`CB.metaElevada` → `dados.elev` → `svExtra`) e Estendida de
+2024 (`f.concEstendida` → `conjuradorDeGuerra`). Testes em `testes/subclasses_mesa.py` (62); `montaria.py` concentra na Marca antes de testar.
+**Fila da leva 4:** "usar de novo" enquanto concentra (A11), efeitos dos truques (A12), Auxílio/Dissipar/Revivificar (A13), subclasses (A14, A15),
+talentos de 2024 (A16), varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.

@@ -568,6 +568,12 @@ async function svPedir(p) {
     sesAvisoTxt('Marque os alvos primeiro (🎯 no card do token ou na área).');
     return false;
   }
+  // Magia Elevada escolhida há pouco (metaGasta): vale para esta salvaguarda
+  const elevada = Date.now() - (+CB.metaElevada || 0) < 120000;
+  if (elevada) {
+    CB.metaElevada = 0;
+    if (alvos.length > 1) sesAvisoTxt('✨ Magia Elevada: com vários alvos, combine com o mestre qual deles tem desvantagem.');
+  }
   const ok = await moSalva({
     id: 'sv' + uid(),
     tipo: 'sv',
@@ -579,6 +585,10 @@ async function svPedir(p) {
       dano: p.dano || null,
       cond: p.cond && (p.cond.length || p.ef) ? p.cond : null,
       ef: p.ef || null,
+      // Magia Elevada: um alvo tem desvantagem nesta salvaguarda (com vários alvos, o mestre escolhe; fica no aviso)
+      ...(elevada && alvos.length === 1 ? { elev: alvos[0] } : {}),
+      // efeito em quem PASSA (Golpe Atordoante de 2024: deslocamento pela metade e vantagem no próximo ataque contra ele)
+      ...(p.efOk ? { efOk: p.efOk } : {}),
       ...(p.mg ? { mg: 1 } : {}),
       ...(p.org ? { org: { x: Math.round(p.org.x), y: Math.round(p.org.y) } } : {}),
       src: p.src || danoAutor(),
@@ -615,6 +625,7 @@ function svExtra(V, t, sv) {
       (i.mon.tr || []).forEach(x => {
         if (mg && /^resist[êe]ncia [àa] magia/i.test(x.n || '')) vv(String(x.n).replace(/\s*\(.*/, ''));
       });
+    if (d.elev && d.elev === t.id) V.d.push('Magia Elevada');
     const f = i.f;
     if (f) {
       const T = trOf(f);
@@ -830,6 +841,14 @@ function svRolaMon(sv, t) {
       ...(vanTxt(V) || V.falha ? { vt: V.falha ? 'falha automática: ' + V.falha : vanTxt(V).replace(/&[^;]+;/g, '') } : {})
     }
   });
+}
+/* efeito para quem passou na salvaguarda (d.efOk: lista de moldes, cada um vira um efeito) */
+function efeitoDeQuemPassou(d, porT) {
+  if (!d.efOk) return;
+  const passaram = (d.alvos || []).filter(tid => (porT.get(tid) || {}).ok);
+  if (!passaram.length) return;
+  // nomes diferentes: dois efeitos com o mesmo nome e a mesma origem se substituem (condPede)
+  for (const molde of [].concat(d.efOk)) condPede(passaram, [], d.nome + (molde.rot ? ': ' + molde.rot : ' (passou)'), molde);
 }
 const SVC = new Set(); /* condições sem dano entram sozinhas depois que todos rolam */
 function svAutoCond() {

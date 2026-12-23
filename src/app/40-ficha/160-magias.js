@@ -1085,6 +1085,9 @@ function metaGasta(f, nv) {
   f.res = f.res || {};
   f.res.pontos = (+f.res.pontos || 0) + tot;
   if (S.has('acelerada') && CB.mag && CB.mag.g) CB.mag.g = { ...CB.mag.g, tp: 'bo' };
+  // Elevada: a próxima salvaguarda pedida (svPedir) dá desvantagem ao alvo; Estendida (2024): vantagem para manter esta concentração (doCast)
+  CB.metaElevada = S.has('elevada') ? Date.now() : 0;
+  CB.metaEstendida = S.has('estendida') && f.sis !== '2014';
   sesAvisoTxt(
     '✨ Metamagia: ' +
       L.map(k => METAL().find(x => x[0] === k)[1]).join(' + ') +
@@ -1336,6 +1339,8 @@ function doCast(i, modo, lv) {
   if (d && d.conc) {
     if (f.conc && f.conc !== sp.nome) aviso = ' · encerrou ' + f.conc;
     f.conc = sp.nome;
+    f.concEstendida = CB.metaEstendida ? sp.nome : '';
+    CB.metaEstendida = false;
     // dano extra preso a esta concentração (Marca do Caçador, Bruxaria...): conjurar de novo liga, mesmo se foi desligado à mão
     DMGX(f, c).forEach(o => {
       if (o.conc && f.dmgX && semAc(o.conc).toLowerCase() === semAc(sp.nome).toLowerCase()) delete f.dmgX[o.id];
@@ -1561,6 +1566,8 @@ function doCast(i, modo, lv) {
 /* Conjurador de Guerra (2014 e 2024): vantagem nas salvaguardas de CON para manter a concentração */
 function conjuradorDeGuerra(f, V) {
   if (temTal(f, ['guerra', 'guerra14']) && !V.v.includes('Conjurador de Guerra')) V.v.push('Conjurador de Guerra');
+  // Magia Estendida (2024): vantagem para manter a concentração na magia estendida
+  if (f.conc && f.concEstendida === f.conc && !V.v.includes('Magia Estendida')) V.v.push('Magia Estendida');
   return V;
 }
 function rollConc(dc) {

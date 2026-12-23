@@ -211,7 +211,7 @@ with sync_playwright() as p:
     ok('somou o dado e gastou a inspiração',11<=tt<=16 and not E(P,"!!biMeu()"),tt)
     # Marca do Caçador presa ao alvo
     E(P,"const f=minhaFicha();f.classes=[{c:'patrulheiro',n:2,sk:''}];f.dmgX={};f.marcaAlvo=null;f.armas=[{nome:'Espada longa',dado:'1d8',tipo:'cortante'}];save(f);cur=f.id");W(400)
-    E(P,"MP.alvos=new Set(['tU']);act.dxtog({dataset:{v:'marca'}})");W(600)
+    E(P,"MP.alvos=new Set(['tU']);act.dxtog({dataset:{v:'marca'}});minhaFicha().conc='Marca do Caçador'");W(600)
     ok('marca guarda o alvo',E(P,"minhaFicha().marcaAlvo")=='tU')
     X="(()=>{const f=F(),c=calc(f),x=f.armas[0];return xtraDe(f,c,x,atkOf(f,x,c)).labs.join()})()"
     com=E(P,X);E(P,"MP.alvos=new Set(['tA'])");sem=E(P,X)

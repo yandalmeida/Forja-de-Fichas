@@ -160,3 +160,4 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 22/12/2026 | Leva 1 da padronização (CSS fora da página, consertos) | 72,1% | 84,9% | 21,6% | 58/61 | 60/60 |
 | 23/12/2026 | Leva 2 da padronização (parte 1) | 72,2% | 85,0% | 21,7% | 58/61 | 60/60 |
 | 23/12/2026 | Cyberpunk: munição, saúde e mente | 72,3% | 85,1% | 22,2% | 58/61 | 60/60 |
+| 23/12/2026 | Leva 4 (parte 1): concentração, Destruições, talentos de 2024 | 72,3% | 85,1% | 22,1% | 58/61 | 64/60 |
