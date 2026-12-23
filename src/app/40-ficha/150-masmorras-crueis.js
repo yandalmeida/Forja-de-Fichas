@@ -157,6 +157,14 @@ function mcHTML(f, c) {
 }
 const PS = window.PSI,
   psiOpen = new Set();
+document.addEventListener(
+  'toggle',
+  e => {
+    const d = e.target;
+    if (d.dataset && d.dataset.psid) d.open ? psiOpen.add(d.dataset.psid) : psiOpen.delete(d.dataset.psid);
+  },
+  true
+);
 function psiInfo(f, c) {
   const cl = f.classes.find(x => x.c === 'mistico');
   if (!cl) return null;

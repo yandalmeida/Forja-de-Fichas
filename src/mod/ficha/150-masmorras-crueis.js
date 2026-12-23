@@ -14,14 +14,6 @@ function mcEst(f, c, v) {
   });
 }
 
-document.addEventListener(
-  'toggle',
-  e => {
-    const d = e.target;
-    if (d.dataset && d.dataset.psid) d.open ? psiOpen.add(d.dataset.psid) : psiOpen.delete(d.dataset.psid);
-  },
-  true
-);
 function psiDano(spec, cost, mn) {
   if (!spec) return '';
   const [a, ...rest] = spec.split(' '),

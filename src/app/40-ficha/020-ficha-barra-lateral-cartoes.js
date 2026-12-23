@@ -50,6 +50,27 @@ function cardsMin(raiz) {
     }
   });
 }
+document.addEventListener('click', e => {
+  const h3 = e.target.closest && e.target.closest('#v-ficha .card.rcl>h3');
+  if (!h3 || e.target.closest('button,a,input,select,label')) return;
+  const el = h3.parentElement,
+    k = cardKey(el);
+  if (!k) return;
+  if (cardMinDe(k)) {
+    CMIN.delete(k);
+    if (CDEF.has(k)) CABRE.add(k);
+  } else {
+    CMIN.add(k);
+    CABRE.delete(k);
+  }
+  el.classList.toggle('min', cardMinDe(k));
+  try {
+    localStorage.setItem('forja.cardMin', JSON.stringify([...CMIN]));
+    localStorage.setItem('forja.cardAbre', JSON.stringify([...CABRE]));
+  } catch (x) {}
+});
+
+/* filtros da ficha: busca nas características (FTQ) e na lista de magias (MGF) — escondem linhas já desenhadas */
 let FTQ = '',
   MGF = { q: '', k: '' };
 function ftFiltra() {
@@ -83,6 +104,21 @@ function mgFiltra() {
     if (L.length) g.hidden = [...L].every(w => w.hidden);
   });
 }
+document.addEventListener('input', e => {
+  if (e.target.id === 'ft-q') {
+    FTQ = e.target.value;
+    ftFiltra();
+  } else if (e.target.id === 'mg-q') {
+    MGF.q = e.target.value;
+    mgFiltra();
+  }
+});
+document.addEventListener('click', e => {
+  const p = e.target.closest && e.target.closest('#v-ficha .semdesc .ft p');
+  if (p && !e.target.closest('button,a')) {
+    act.togdesc(p);
+  }
+});
 function fladoHTML(f, c) {
   const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0)),
     rs = allRes(f, c).filter(r => r.max > 0),

@@ -2,6 +2,11 @@
 /* ================= HOMEBREW ================= */
 const HK = 'forja.hb.v1';
 let HB = {};
+try {
+  HB = JSON.parse(localStorage.getItem(HK) || '{}') || {};
+} catch (e) {
+  HB = {};
+}
 const persistHB = () => {
   try {
     localStorage.setItem(HK, JSON.stringify(HB));

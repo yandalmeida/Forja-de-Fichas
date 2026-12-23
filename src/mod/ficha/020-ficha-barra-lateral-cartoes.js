@@ -4,42 +4,6 @@
    Textos de ajuda têm a classe .dica e só aparecem com "Dicas" ligado (PF.dicas). */
 let HPV_OV = null;
 const hpvLe = () => (HPV_OV != null ? HPV_OV : ($('#hpv') || {}).value || '');
-document.addEventListener('click', e => {
-  const h3 = e.target.closest && e.target.closest('#v-ficha .card.rcl>h3');
-  if (!h3 || e.target.closest('button,a,input,select,label')) return;
-  const el = h3.parentElement,
-    k = cardKey(el);
-  if (!k) return;
-  if (cardMinDe(k)) {
-    CMIN.delete(k);
-    if (CDEF.has(k)) CABRE.add(k);
-  } else {
-    CMIN.add(k);
-    CABRE.delete(k);
-  }
-  el.classList.toggle('min', cardMinDe(k));
-  try {
-    localStorage.setItem('forja.cardMin', JSON.stringify([...CMIN]));
-    localStorage.setItem('forja.cardAbre', JSON.stringify([...CABRE]));
-  } catch (x) {}
-});
-
-/* filtros da ficha: busca nas características (FTQ) e na lista de magias (MGF) — escondem linhas já desenhadas */
-document.addEventListener('input', e => {
-  if (e.target.id === 'ft-q') {
-    FTQ = e.target.value;
-    ftFiltra();
-  } else if (e.target.id === 'mg-q') {
-    MGF.q = e.target.value;
-    mgFiltra();
-  }
-});
-document.addEventListener('click', e => {
-  const p = e.target.closest && e.target.closest('#v-ficha .semdesc .ft p');
-  if (p && !e.target.closest('button,a')) {
-    act.togdesc(p);
-  }
-});
 function frAbre() {
   const f = minhaFicha();
   if (!f) {

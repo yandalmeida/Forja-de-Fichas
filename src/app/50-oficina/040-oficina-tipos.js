@@ -1,3 +1,7 @@
+/* Tipos de criação da Oficina, grupos do menu e a descrição curta de cada criação */
+injectHB();
+/* exported ofTipoMuda */
+/* tipo de criação aberto na Oficina; o módulo de compartilhar troca por ofTipoMuda */
 function ofTipoMuda(tipo) {
   ofTipo = tipo;
 }
@@ -47,6 +51,9 @@ function tiposDoModo() {
   for (const k in NOMES_DND) TIPOS[k] = sw && NOMES_SW[k] ? NOMES_SW[k] : NOMES_DND[k];
   for (const k in TEXTOS_DND) TEXTOS_DOS_TIPOS[k] = sw && TEXTOS_SW[k] ? TEXTOS_SW[k] : TEXTOS_DND[k];
 }
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.ofs !== undefined) act.oftipo({ dataset: { v: e.target.value } });
+});
 const descricaoDaCriacao = h =>
   h.tipo === 'sub'
     ? `${CL[h.classe] ? CL[h.classe].n : ''} · ${(h.feats || []).filter(x => x.n).length} características`

@@ -128,6 +128,14 @@ for (const x of instr)
     base.add(x.i);
     for (const n of x.usa) fila.push(declaradoEm.get(n));
   }
+// "soAcoesNoModulo": das instruções sem nome, só Object.assign(act, ...) vai para o módulo; ouvintes de eventos e o que roda ao
+// carregar ficam na base (um campo da tela que já aparece não pode ficar sem quem o ouve)
+if (cfg.soAcoesNoModulo)
+  for (const x of instr)
+    if (!x.nomes.length && !/^Object\.assign\(act,/.test(texto.slice(x.st.range[0], x.st.range[1]))) {
+      base.add(x.i);
+      for (const n of x.usa) fila.push(declaradoEm.get(n));
+    }
 // instruções sem nome que precisam rodar com a página (cfg.instrucoesNaBase: o texto exato, ex.: "mpReset();")
 for (const x of instr)
   if (!x.nomes.length && (cfg.instrucoesNaBase || []).includes(texto.slice(x.st.range[0], x.st.range[1]).trim())) {
