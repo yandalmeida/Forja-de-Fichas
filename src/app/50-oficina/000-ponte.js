@@ -1,0 +1,78 @@
+/* GERADO por ferramentas/separa-pasta.js oficina: não edite à mão.
+   Os editores da Oficina (criar e editar conteúdo próprio) são o módulo src/mod/oficina, baixado ao abrir a Oficina (ou com calma, depois da primeira tela).
+   Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
+   Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem o módulo, a provisória carrega e chama a de verdade em seguida), as que não estão em
+   OFICINA_SEMPRE não fazem nada. */
+const OFICINA_SEMPRE = new Set(['renderOficina', 'renderHbe', 'crAbre']);
+let oficinaCarregando = null;
+function carregaOficina() {
+  return oficinaCarregando || (oficinaCarregando = modulo('oficina').catch(e => ((oficinaCarregando = null), Promise.reject(e))));
+}
+/* ações (data-a) que vivem no módulo: o despachante de cliques carrega antes de chamar */
+for (const a of [
+  'crcopia',
+  'crguarda',
+  'crmesa',
+  'crpara',
+  'crshare',
+  'crver',
+  'ftokan',
+  'ftokapagar',
+  'ftokapagarok',
+  'ftoked',
+  'ftokgen',
+  'ftokpick',
+  'ftokpvadd',
+  'ftokpvrm',
+  'ftokrm',
+  'hbadd',
+  'hbnovo',
+  'hbnovotok',
+  'hbrm',
+  'hbsave',
+  'hbset',
+  'hbtog',
+  'monatk',
+  'mondmg',
+  'monrol',
+  'monsk',
+  'monsv',
+  'mptoksrd',
+  'ofapagar',
+  'ofapagarok',
+  'ofmover',
+  'ofpdel',
+  'ofpnova',
+  'ofpren',
+  'ofpto',
+  'oftipo',
+  'srdcat',
+  'srdcopia',
+  'srdver',
+  'tkgof'
+])
+  ACOES_SOB_DEMANDA.set(a, carregaOficina);
+// na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?oficina=depois testa
+// o carregamento sob demanda, como no site publicado
+if (location.hostname === 'forja.test') {
+  if (!/oficina=depois/.test(location.search)) carregaOficina();
+}
+// no site publicado o módulo não atrasa a primeira tela: é baixado com calma 4 s depois (quando o navegador está livre),
+// para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
+else
+  aoIniciar(() =>
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaOficina().catch(() => {})) : carregaOficina().catch(() => {})), 4000)
+  );
+function oficinaChama(nome, args) {
+  // as de entrada devolvem a promessa: quem chama pode esperar
+  if (OFICINA_SEMPRE.has(nome)) return carregaOficina().then(() => window[nome](...args));
+  carregaOficina().then(() => window[nome](...args));
+  return undefined;
+}
+function crAbre(...a) {
+  return oficinaChama('crAbre', a);
+}
+function renderHbe(...a) {
+  return oficinaChama('renderHbe', a);
+}
+/* exported carregaOficina, crAbre, renderHbe */

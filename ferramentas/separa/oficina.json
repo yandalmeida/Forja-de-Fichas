@@ -1,0 +1,12 @@
+{
+ "pasta": "50-oficina",
+ "modulo": "oficina",
+ "nome": "Oficina",
+ "explica": "Os editores da Oficina (criar e editar conteúdo próprio) são o módulo src/mod/oficina, baixado ao abrir a Oficina (ou com calma, depois da primeira tela).",
+ "semSessao": "nunca: sem o módulo, a provisória carrega e chama a de verdade em seguida",
+ "condicao": "true",
+ "espera": 4,
+ "ficam": ["MON0","injectHB","persistHB","pushHB","novoHB","monHTML","monAtk","monDano","monSv","monPartes","tokPvEst","carregaBestiarioSw","ehHbSw","tokPrevHTML","ftokSet","okHex","hbDoModo","srdm","monstroDoSrd","descricaoDaCriacao","crGuardaPendente","tamTok","anelCls","anelVars","chatTx","creditoDoBestiario","filtraMonstrosDoToken","monIni","monM","monPV","monSk","ndPB","nomeDoBestiario","pastasDoTipo","srdFiltra","srdListaHTML","moverParaPasta","nomeDePasta","mudaPastasDoPerfil","ofTipoMuda","ftokEdHTML"],
+ "instrucoesNaBase": [],
+ "carregamSempre": ["renderOficina","renderHbe","crAbre"]
+}

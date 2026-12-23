@@ -7,8 +7,6 @@ function crGuardaPendente(v) {
 }
 /* o resto do compartilhamento (link, cópia, guardar) é o módulo src/mod/compartilhar/, baixado quando alguém usa: aqui ficam
    só a entrada de um link #criacao/... (roteador e login) e o botão do chat da mesa */
-const crAbre = (u, i) => modulo('compartilhar').then(m => m.crAbre(u, i));
-/* no chat, o link de criação vira botão */
 const chatTx = t =>
   esc(t).replace(
     /https?:\/\/[^\s]*?#criacao\/([0-9a-f-]{8,40}|[\w-]{1,40})\/([\w%-]{1,100})/g,
