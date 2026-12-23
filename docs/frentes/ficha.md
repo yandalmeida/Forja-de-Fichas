@@ -16,7 +16,7 @@ Ideias seguintes, se o dono pedir: Inventário e Personagem no mesmo estilo; a m
 - Busca em inglês na loja, como nas magias: `nomeEmIngles` lê `EQUIP_SRD.en` (itens, incluindo mágicos de `en_magicos.json`), `.armas` e
   `.armaduras`; o nome aparece em itálico no cartão. Teste: `testes/loja_itens.py`.
 
-## Tamanho do personagem (2026.12.26-k)
+## Tamanho do personagem (2026.12.26-l)
 - `src/app/40-ficha/195-tamanho-do-personagem.js`: botão "Tam." na barra lateral e "Tamanho: …" no cartão de deslocamento (`act.fichatam`)
   abrem `tamanhoDoPersonagemHTML` (o mesmo `data-ftoktam`/`f.tokTam` da aparência do token). `tamanhoSegueNaMesa(f)` muda o token do
   jogador (`membro` = eu) na mesa aberta; `mpCarregaToks` faz o mesmo uma vez ao abrir a mesa quando `f.tokTam` existe. Token transformado
