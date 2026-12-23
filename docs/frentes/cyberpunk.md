@@ -251,3 +251,7 @@ entram por `90-cyberpunk/086-estilo-cyberpunk.js` (a página inicial passava de 
 em `010`), que o `dados3dMostra` do núcleo lê: toda rolagem do Cyberpunk (perícias, ataques, dano, bandeja) aparece com os dados 3D, também para
 quem vê pela mesa. A tela não mostra a marca; o resumo da mesa (texto) mostra no fim, como no D&D. Atalhos da tela inicial (Sessões, Oficina, Tomo,
 Importar) empilham ícone e nome até 1020 px, para não quebrar as palavras em tablet (`30-inicio.css`, vale nos três modos).
+**Data Pool completo** (22/12, B7 e C10 da análise): /equip passa a ter tudo o que o Mercado Noturno vende (195 itens com categoria e preço) mais os
+itens do kit que não estão no Mercado; diretórios novos /net (programas, Black ICE com PER e VEL, hardware, demônios, quickhacks), /veiculos
+(veículos, melhorias do Nômade, manobras) e /inimigos (`CPR_INI`, com os PNJ da Oficina). Funções `netrunning`, `veiculos`, `inimigos` no
+`cpr-datapool`. "Espingarda" virou "Escopeta" nos inimigos (`ferramentas/cpr/inimigos.json`).

@@ -11,7 +11,10 @@ const CPT_CAT = [
   ['armas', 'Armas', '🔫'],
   ['armaduras', 'Armaduras', '🛡'],
   ['cyberware', 'Cyberware', '⚡'],
-  ['equip', 'Equipamentos', '🎒'],
+  ['equip', 'Mercado e equipamento', '🎒'],
+  ['net', 'NET: programas e ICE', '👻'],
+  ['veiculos', 'Veículos', '🏁'],
+  ['inimigos', 'Inimigos', '💀'],
   ['pacotes', 'Pacotes dos papéis', '📦'],
   ['lesoes', 'Lesões críticas', '🗡'],
   ['fluxovida', 'Fluxovida', '🎲'],
@@ -161,7 +164,26 @@ function cptVerbetes() {
     )
   );
   CPT_REGRAS.forEach(([n, tx]) => L.push({ c: 'regras', n, tx, fx: [] }));
-  (C.ITENS0 || []).forEach(i => L.push({ c: 'equip', src: 'cemk', n: i[1], tx: i[3], fx: [['Custo', i[2] + ' eb']] }));
+  /* equipamento: tudo o que o Mercado Noturno vende (com a categoria) e os itens do kit de missão que não estão nele */
+  const categoria = k => ((C.MERCADO_CAT || []).find(c => c[0] === k) || [k, k])[1];
+  const noMercado = new Set();
+  (C.MERCADO || []).forEach(m => {
+    noMercado.add(semAc(m[1]));
+    L.push({
+      c: 'equip',
+      src: (C.SRC || {})[m[0]],
+      n: m[1],
+      tx: m[4] || '',
+      fx: [
+        ['Categoria', categoria(m[3])],
+        ['Preço no Mercado Noturno', m[2] + ' eb']
+      ]
+    });
+  });
+  (C.ITENS0 || []).filter(i => !noMercado.has(semAc(i[1]))).forEach(i => L.push({ c: 'equip', src: 'cemk', n: i[1], tx: i[3], fx: [['Custo', i[2] + ' eb']] }));
+  netrunning(C, L);
+  veiculos(C, L);
+  inimigos(L);
   if (C.QH_REGRA) {
     L.push({
       c: 'regras',
@@ -191,6 +213,146 @@ function cptVerbetes() {
   L.forEach((e, i) => (e.reg = 'REG-' + String(i + 1).padStart(4, '0')));
   verbetesGuardados = L;
   return L;
+}
+
+/* ---------- diretórios da NET, dos veículos e dos inimigos ---------- */
+const TIPO_DE_PROGRAMA = {
+  booster: 'Programa: reforço',
+  defensor: 'Programa: defesa',
+  ataque_prog: 'Programa de ataque (contra programas)',
+  ataque_pes: 'Programa de ataque (contra netrunners)',
+  bice_pes: 'Black ICE (contra netrunners)',
+  bice_prog: 'Black ICE (contra programas)'
+};
+function netrunning(C, L) {
+  (C.PROGS || []).forEach(p => {
+    const ehIce = /^bice/.test(p[2]);
+    L.push({
+      c: 'net',
+      n: p[1],
+      tx: p[6],
+      fx: [
+        ['Tipo', TIPO_DE_PROGRAMA[p[2]] || p[2]],
+        ['ATK', String(p[3])],
+        ['DEF', String(p[4])],
+        ['REZ', String(p[5])],
+        ...(ehIce
+          ? [
+              ['PER', String(p[9])],
+              ['VEL', String(p[10])]
+            ]
+          : []),
+        ...(p[8] ? [['Dano', p[8]]] : []),
+        ['Custo', p[7] + ' eb']
+      ]
+    });
+  });
+  (C.HW || []).forEach(h =>
+    L.push({
+      c: 'net',
+      n: h[1],
+      tx: h[4],
+      fx: [
+        ['Tipo', 'Hardware do cyberdeck'],
+        ['Encaixes', String(h[2])],
+        ['Custo', h[3] + ' eb']
+      ]
+    })
+  );
+  (C.DEMONIOS || []).forEach(d =>
+    L.push({
+      c: 'net',
+      n: d[1],
+      tx: 'Demônio: programa que vigia a arquitetura e controla os nós dela (câmeras, torretas, portas) no lugar do netrunner.',
+      fx: [
+        ['Tipo', 'Demônio'],
+        ['REZ', String(d[2])],
+        ['Interface', String(d[3])],
+        ['Ações na NET', String(d[4])],
+        ['Valor de combate', String(d[5])]
+      ]
+    })
+  );
+  (C.QUICKHACKS || []).forEach(q =>
+    L.push({
+      c: 'net',
+      src: 'cemk',
+      n: q[0],
+      tx: q[2],
+      fx: [
+        ['Tipo', 'Quickhack pelo Neuroport'],
+        ['DV', String(q[1])]
+      ]
+    })
+  );
+}
+const TIPO_DE_VEICULO = { terra: 'Terrestre', mar: 'Aquático', ar: 'Aéreo' };
+const ONDE_VALE = {
+  todos: 'qualquer veículo',
+  sem_peq: 'qualquer um, menos moto, jet ski e girocóptero',
+  terramar: 'terrestres e aquáticos',
+  terra: 'terrestres',
+  terramar_sem_moto: 'terrestres e aquáticos, menos motos',
+  motos: 'motos',
+  carros: 'carros',
+  aloj: 'com espaço para morar (aerozepelim, AV-4, lancha com cabine, carros, iate)'
+};
+function veiculos(C, L) {
+  (C.VEICULOS || []).forEach(v =>
+    L.push({
+      c: 'veiculos',
+      n: v[1],
+      tx: v[8] || '',
+      fx: [
+        ['Tipo', TIPO_DE_VEICULO[v[2]] || v[2]],
+        ['PDE', String(v[3])],
+        ['Lugares', String(v[4])],
+        ['MOV em combate', String(v[5])],
+        ['Velocidade', v[6]],
+        ['Custo', v[7].toLocaleString('pt-BR') + ' eb']
+      ]
+    })
+  );
+  (C.UPGRADES || []).forEach(u =>
+    L.push({
+      c: 'veiculos',
+      n: u[1],
+      tx: u[4],
+      fx: [
+        ['Tipo', 'Melhoria do Nômade (Família)'],
+        ['Nível mínimo da Habilidade Moto', String(u[2])],
+        ['Vale para', ONDE_VALE[u[3]] || u[3]],
+        ...(u[5] ? [['Repete', 'sim']] : [])
+      ]
+    })
+  );
+  if ((C.MANOBRAS || []).length)
+    L.push({
+      c: 'veiculos',
+      n: 'Manobras',
+      tx: 'Dirigir em situação de risco pede um teste da perícia de direção do veículo contra a DV da manobra.',
+      fx: [],
+      lista: C.MANOBRAS.map(([n, dv]) => n + ': DV ' + dv)
+    });
+}
+const NIVEL_DE_INIMIGO = { capanga: 'Capanga', tenente: 'Tenente', mini: 'Mini-chefe', chefe: 'Chefe' };
+function inimigos(L) {
+  (window.CPR_INI || []).forEach(m => {
+    const at = m.at || {};
+    L.push({
+      c: 'inimigos',
+      src: m.hb ? 'oficina' : undefined,
+      n: m.n,
+      tx: m.nota || '',
+      fx: [
+        ['Nível', NIVEL_DE_INIMIGO[m.nivel] || m.nivel || '—'],
+        ['PV', String(m.pv)],
+        ['PB', m.pb ? m.pb.cab + ' cabeça · ' + m.pb.corpo + ' corpo' : '—'],
+        ['REF · MOV · Evasão', [at.ref, at.mov, m.esq].map(x => (x == null ? '—' : x)).join(' · ')]
+      ],
+      lista: [...(m.armas || []).map(a => a.n + ' (' + a.dano + ')'), ...(m.cyber || []), ...(m.equip || [])]
+    });
+  });
 }
 
 /* ---------- desenho ---------- */
@@ -224,7 +386,8 @@ function inicioHTML(L) {
     '<section><h2 class="dp-h">&gt; como consultar</h2><ul class="dp-dicas">' +
     '<li>Escreva na linha de comando: nome, perícia, dano, parte do texto. A busca ignora acento.</li>' +
     '<li>Toque num diretório para ver só aquele assunto; toque de novo para voltar.</li>' +
-    '<li>As criações da sua Oficina entram aqui também, junto do livro.</li></ul></section></div>'
+    '<li>As criações da sua Oficina entram aqui também, junto do livro.</li>' +
+    '<li>Tudo o que o Mercado Noturno vende está em /equip; o preço é o mesmo da loja.</li></ul></section></div>'
   );
 }
 function cpTomo() {

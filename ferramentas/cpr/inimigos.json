@@ -33,7 +33,7 @@
   },
   "armas": [
    {
-    "n": "Espingarda",
+    "n": "Escopeta",
     "tipo": "espingarda",
     "dano": "5d6",
     "cdt": 1,
@@ -360,7 +360,7 @@
   },
   "armas": [
    {
-    "n": "Espingarda",
+    "n": "Escopeta",
     "tipo": "espingarda",
     "dano": "5d6",
     "cdt": 1,
