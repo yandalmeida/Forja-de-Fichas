@@ -138,3 +138,36 @@ body[data-view=hub] claude-header .logo svg{color:var(--hubForja)}
 body[data-view=hub] claude-header .novbt,body[data-view=hub] #contaBtn{background:rgba(255,255,255,.04);border-color:var(--hubLinha);color:var(--hubTinta)}
 body[data-view=hub] .fab,body[data-view=hub] .tray{display:none}
 body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
+
+/* ---- comunidade: amigos e mensagens (etapas 3 e 4) ---- */
+.hubAmigos{display:flex;flex-direction:column;gap:4px;margin:4px 0 14px}
+.hubAmigo{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
+.hubAv{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#15132d;background:var(--cor,#c9c3e6)}
+.hubAv[data-on]::after{content:'';position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#46d68c;border:2px solid #1a1834}
+.hubAmigo b{display:block;font-size:15px}.hubAmigo small{color:var(--hubMudo)}
+.hubAmigo button{all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;border:1px solid var(--hubLinha);font-size:13px;font-weight:700}
+.hubAmigo button:hover{border-color:var(--hubForja)}
+.hubConta{display:flex;gap:8px;flex-wrap:wrap}
+.hubSelo2{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--hubForja);color:#1d0d02;font-size:12px;font-weight:800;margin-left:6px}
+.hubCodigo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 14px;border-radius:12px;border:1px dashed var(--hubLinha);color:var(--hubMudo);font-size:14px}
+.hubCodigo b{color:var(--hubTinta);letter-spacing:.06em}
+
+/* ---- mesas abertas (etapa 5) ---- */
+.hubAbertas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.hubAberta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;border:1px solid var(--hubLinha);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--cor) 14%,transparent),transparent 60%)}
+.hubAberta:hover,.hubAberta:focus-visible{border-color:color-mix(in srgb,var(--cor) 60%,transparent)}
+.hubAberta .hubSisTx{color:var(--cor);font-size:13px;font-weight:700}
+.hubAberta b{font-family:var(--hubTit);font-size:18px;line-height:1.15}
+.hubAberta small{color:var(--hubMudo);line-height:1.45}
+.hubVagas{display:flex;gap:4px;margin-top:auto}
+.hubVagas i{width:18px;height:6px;border-radius:3px;background:var(--hubLinha)}.hubVagas i.ocupada{background:var(--cor)}
+
+/* ---- faixa final: falar com o dev e apoiar ---- */
+.hubFala{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.hubFala .hubSecao{margin-top:0}
+.hubFala h2{font-size:21px;margin:0 0 4px}
+.hubFala p{color:var(--hubMudo);margin:0 0 16px}
+.hubPix{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
+.hubPix .hubQr{width:132px;height:132px;background:#fff;border-radius:14px;padding:8px}
+@media (max-width:860px){.hubFala{grid-template-columns:1fr}.hubPix{grid-template-columns:96px minmax(0,1fr)}.hubPix .hubQr{width:96px;height:96px}}
