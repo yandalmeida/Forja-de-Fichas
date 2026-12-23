@@ -193,3 +193,4 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 | 23/12/2026 | Aparência própria nas fichas de Cyberpunk e SW5e (2026.12.26-e) | 82,2% | 85,5% | 59,9% | 59/61 | 64/60 |
 | 23/12/2026 | Hub: apresentação, página principal, amigos, mensagens, mesas abertas (2026.12.26-f; módulo src/mod/hub) | 82,6% | 85,7% | 60,9% | 59/61 | 64/60 |
 | 23/12/2026 | Cyberpunk: inimigos da Forja, encontros, visibilidade, Scanner (2026.12.26-h) | 82,6% | 85,8% | 60,7% | 59/61 | 64/60 |
+| 23/12/2026 | Cyberpunk: reforço do policial (2026.12.26-k) | 82,6% | 85,9% | 60,7% | 59/61 | 64/60 |

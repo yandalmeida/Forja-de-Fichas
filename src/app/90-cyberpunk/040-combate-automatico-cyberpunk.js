@@ -209,7 +209,6 @@ Object.assign(act,{
  cpMed(b){if(RO)return;const f=F(),m=f.cp.med,k=b.dataset.k,d=+b.dataset.v,v=m[k]+d,mx=k==='cir'?5:5;if(v<0||v>mx||(d>0&&m.cir+m.farm+m.crio>=f.cp.hab))return;m[k]=v;if(k==='farm')m.drogas=m.drogas.slice(0,v);cpSalva(f)},
  cpDroga(b){if(RO)return;const f=F(),m=f.cp.med,k=b.dataset.k,i=m.drogas.indexOf(k);if(i>=0)m.drogas.splice(i,1);else if(m.drogas.length<m.farm)m.drogas.push(k);cpSalva(f)},
  cpRolaX(b){const f=F(),c=cpCalc(f),v=+b.dataset.v||0,sem=b.dataset.semat;cpMostra(b.dataset.n,sem?v:c.at.tec+v,c.mod,sem?[['nível',v]]:[['TEC',c.at.tec],['nível',v]])},
- cpReforco(){const f=F(),d=1+Math.floor(Math.random()*10),ok=d<=f.cp.hab;show({label:'Reforço',total:ok?'Vem!':'Ninguém',det:esc('d10 '+d+' contra nível '+f.cp.hab+(ok&&d===f.cp.hab&&f.cp.hab<10?' · veio o grupo da faixa acima':''))})},
  cpIni(){const f=F(),c=cpCalc(f),d=1+Math.floor(Math.random()*10),b=cpIniBonus(f),s=f.cp.papel==='solo'?f.cp.sol.ini||0:0,T=[['REF',c.at.ref],...(b?[['Kerenzikov',b]]:[]),...(s?[['Reação de Iniciativa',s]]:[])];
   show({label:'Iniciativa',total:c.at.ref+b+s+d,det:cpConta({d:[d],total:c.at.ref+b+s+d},T)+'<br><small class="cpnota">Na iniciativa o d10 não explode nem implode.</small>'})},
  cpDanoBriga(){const f=F();cpDanoRola({n:'Briga',dano:cpBrigaDano(f)})},

@@ -355,3 +355,9 @@ fumaça/névoa, `luz_baixa` ignora (livro, modificadores). Escuridão do mapa e 
 e a escuridão do mapa é da mesa comum. Alcance do Scanner: `ALCANCE_PADRAO_DO_SCANNER` = 20 m, `alcanceDoScanner(arq)` com `dados.scanM` da
 arquitetura (campo "Alcance do Scanner" no painel de pontos do mestre); `revelarPeloScanner` só acha pontos dentro do alcance.
 Pendências antigas conferidas: Mercado Noturno aleatório já existe (Data Pool), ciberpsicose feita (C7), Escudo Embutido usa o mesmo escudo.
+
+**Conta 1 (23/12/2026, versão 2026.12.26-k):** reforço do Policial pelo livro (p. 159), em `90-cyberpunk/089-reforco-policial.js`: `CP_REFORCOS` (6 faixas),
+`cpChamaReforco` (d10 até o nível; d6 rodadas; 6 = faixa de cima, ou dois grupos no 10), botão do mestre no registro (`act.cpReforcoPoe`, `cpPoeReforco`
+põe os tokens com Valor de Combate em ataque e defesa, REF 6 para não esquivar balas) e `cpReforcoTabelaHTML` na aba Papel. O `cpReforco` antigo
+(040) tinha a regra errada (faixa de cima quando o d10 era igual ao nível) e saiu. Fonte nova do dono: Cyberpunk Neon (Homebrewery), guia do jogador
+que resume o livro básico; os dois livros, a wiki e esse guia são todas as fontes do Cyberpunk.

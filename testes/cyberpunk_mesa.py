@@ -574,6 +574,9 @@ with sync_playwright() as p:
     E(G,"document.querySelector('[data-a=cpgEncontro][data-v=ncpd]').click()");G.wait_for_timeout(2000)
     r=json.loads(E(G,"JSON.stringify([...MP.toks.values()].filter(t=>/^Policial do NCPD/.test(t.nome||'')).map(t=>[t.dados.max,t.dados.ca,t.dados.ini]))"))
     ok('Batida do NCPD põe 3 policiais (inimigo da Forja, 35 PV, PB 11)',len(r)==antes+3 and all(x==[35,11,'ncpd'] for x in r),r)
+    E(G,"closeModal();act.cpReforcoPoe({dataset:{v:'2',n:'1'}})");G.wait_for_timeout(1500)
+    r=json.loads(E(G,"JSON.stringify([...MP.toks.values()].filter(t=>/^Departamento do Xerife/.test(t.nome||'')).map(t=>[t.dados.max,t.dados.ca,t.dados.ref,(t.dados.armas||[]).length]))"))
+    ok('mestre põe o reforço do policial no mapa (2 do Xerife, PV 35, PB 13, sem esquiva de balas)',len(r)==2 and all(x==[35,13,6,2] for x in r),r)
     TK=novos[0][0]
     ok('painel do inimigo tem Editar inimigo','cpInimigoEdita' in E(G,"cpVeicPainel(MP.toks.get('%s'),true)"%TK))
     E(G,"act.cpInimigoEdita({dataset:{v:'%s'}})"%TK);G.wait_for_timeout(900)
