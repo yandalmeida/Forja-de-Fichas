@@ -135,5 +135,5 @@ nomes de funções e arquivos.
 
 ## Pendências do dono
 
-- Chave Pix e/ou link do serviço de apoio (etapa 1 mostra o bloco só quando houver).
-- Data de corte da medalha "Estava desde o começo" (etapa 3).
+- Chave Pix, nome de quem recebe e cidade (etapa 1 mostra o bloco só quando houver; QR e "copia e cola" gerados no site).
+- ~~Data de corte da medalha "Estava desde o começo"~~ → contas criadas até 23/12/2026 (decidido pelo dono).
