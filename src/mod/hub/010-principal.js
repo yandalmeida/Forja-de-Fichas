@@ -18,7 +18,7 @@ const HUB_SIMBOLO = {
     '<path d="M6 26 32 34 58 26M32 34v26" stroke-opacity=".6"/><path d="M32 4 20 30M32 4l12 26" stroke-opacity=".35"/></svg>'
 };
 
-/* as mesas de todos os sistemas, guardadas pela mesa (sesListaPuxa, no módulo da mesa) */
+/* as mesas de todos os sistemas (sesListaPuxa, na base da mesa) */
 function hubSemMesas() {
   if (!window.NUVEM || !window.NUVEM.url) return 'As mesas funcionam no site com contas. Esta versão não tem banco conectado.';
   if (!SB || !SBuser) return 'entrar';
@@ -92,8 +92,9 @@ function hubNovidadeHTML() {
 }
 
 function desenhaHub() {
-  if (SB && SBuser && typeof carregaMesa === 'function' && (sesLista === null || Date.now() - sesListaT > 60000)) {
-    carregaMesa().then(() => window.sesListaPuxa().then(() => view === 'hub' && desenhaHub()));
+  // sesListaPuxa fica na base (20-mesa/010-sessao.js): não precisa baixar o módulo da mesa só para listar
+  if (SB && SBuser && Date.now() - sesListaT > (sesLista === null ? 1500 : 60000)) {
+    sesListaPuxa().then(() => view === 'hub' && desenhaHub());
   }
   const nome = SBuser ? sesNick() : '';
   $('#v-hub').innerHTML =

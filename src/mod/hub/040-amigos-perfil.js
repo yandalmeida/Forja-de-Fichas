@@ -112,23 +112,33 @@ async function carregaPerfil() {
   amigos.perfil = null; // carregando: não pede de novo a cada desenho
   try {
     const colunas = 'user_id,nome,foto,frase,sistemas,papel,msg_de,criado';
-    let resposta = await SB.from('perfis').select(colunas).eq('user_id', SBuser.id).maybeSingle();
+    const eu = SBuser.id;
+    const dados = r => (r && !r.error ? r.data : null);
+    // tudo o que o bloco Amigos precisa sai junto: cada pedido espera só a rede, não o anterior
+    const [perfil, codigo, status, medalhas] = await Promise.all([
+      SB.from('perfis').select(colunas).eq('user_id', eu).maybeSingle(),
+      SB.rpc('meu_codigo').then(dados, () => null), // o código de amizade só sai pela função do banco
+      SB.rpc('meu_status').then(dados, () => null), // online, ausente ou invisível: só a própria pessoa lê
+      SB.rpc('medalhas_de', { p_user: eu }).then(dados, () => null),
+      carregaAmigos(false) // amigos, conversas e mesas abertas, ao mesmo tempo
+    ]);
+    let resposta = perfil;
+    let meuCodigo = codigo;
     if (resposta && !resposta.error && !resposta.data) {
+      // primeira visita: cria o perfil com o nome da conta e os sistemas em que a pessoa tem fichas; o código nasce junto
       const sistemas = Object.entries(hubFichasPorSistema())
         .filter(([, n]) => n > 0)
         .map(([s]) => s);
       resposta = await SB.from('perfis').insert({ nome: (nickDe(SBuser) || 'Aventureiro').slice(0, 40), sistemas }).select(colunas).single();
+      meuCodigo = await SB.rpc('meu_codigo').then(dados, () => null);
     }
     if (!resposta || resposta.error || !resposta.data) throw new Error('sem perfil');
-    // o código de amizade só sai pela função do banco (ninguém lista o código dos outros)
-    const codigo = await SB.rpc('meu_codigo');
-    if (!codigo || codigo.error || !codigo.data) throw new Error('sem código');
-    // o status (online, ausente, invisível) só a própria pessoa lê; sem a coluna no banco, fica "online"
-    const status = await SB.rpc('meu_status').then(r => (r && !r.error && r.data) || 'online', () => 'online');
-    amigos.perfil = { ...resposta.data, codigo: codigo.data, status };
-    amigos.minhasMedalhas = await SB.rpc('medalhas_de', { p_user: SBuser.id }).then(r => (r && !r.error && r.data) || [], () => []);
+    if (!meuCodigo) throw new Error('sem código');
+    amigos.perfil = { ...resposta.data, codigo: meuCodigo, status: status || 'online' };
+    amigos.minhasMedalhas = medalhas || [];
     ligaVisto();
-    await carregaAmigos();
+    escutaMensagens();
+    if (view === 'hub' && !$('#modalroot .modal')) desenhaHub();
   } catch (e) {
     // sem perfil (banco fora do ar, ou sem as tabelas do hub): o bloco avisa e não tenta de novo nesta visita
     amigos.erro = 'Os amigos não estão disponíveis agora.';
@@ -137,11 +147,12 @@ async function carregaPerfil() {
   }
 }
 
-async function carregaAmigos() {
-  const resposta = await SB.rpc('meus_amigos');
+/* amigos, conversas (060-mensagens.js) e mesas abertas (070-mesas-abertas.js), pedidos juntos.
+   redesenha = false quando quem chamou (carregaPerfil) redesenha depois */
+async function carregaAmigos(redesenha = true) {
+  const [resposta] = await Promise.all([SB.rpc('meus_amigos'), carregaConversas(), carregaVitrine()]);
   amigos.lista = resposta.error ? [] : resposta.data || [];
-  await carregaConversas(); // 060-mensagens.js
-  await carregaVitrine(); // 070-mesas-abertas.js
+  if (!redesenha) return;
   escutaMensagens();
   if (view === 'hub' && !$('#modalroot .modal')) desenhaHub();
 }

@@ -102,6 +102,42 @@ function rgMeuNivel(f) {
 /* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
 let sesLista = null,
   sesListaT = 0;
+/* as mesas da pessoa, em todos os sistemas (a página principal e a tela de Sessões usam).
+   Fica na base para a página principal não precisar baixar o módulo da mesa inteiro só para listar as mesas.
+   As mesas em que eu jogo e as que eu mestro são pedidas ao mesmo tempo. */
+async function sesListaPuxa() {
+  if (!SB || !SBuser) return;
+  sesListaT = Date.now();
+  const eu = SBuser.id;
+  // sem a coluna "tema" (banco antigo), pede de novo sem ela
+  const comTema = async consulta => {
+    const resposta = await consulta('id,nome,mestre,criada,tema');
+    return resposta && resposta.error ? consulta('id,nome,mestre,criada') : resposta;
+  };
+  try {
+    const [membros, mestradas] = await Promise.all([
+      SB.from('sessao_membros').select('sessao,ficha_id').eq('user_id', eu),
+      comTema(colunas => SB.from('sessoes').select(colunas).eq('mestre', eu))
+    ]);
+    const souMembro = (membros && membros.data) || [];
+    const ids = [...new Set(souMembro.map(x => x.sessao))];
+    const jogadas = ids.length ? await comTema(colunas => SB.from('sessoes').select(colunas).in('id', ids)) : { data: [] };
+    const porId = new Map();
+    [...((jogadas && jogadas.data) || []), ...((mestradas && mestradas.data) || [])].forEach(x => porId.set(x.id, x));
+    sesLista = [...porId.values()]
+      .map(x => ({
+        ...x,
+        souMestre: x.mestre === eu,
+        ficha_id: (souMembro.find(y => y.sessao === x.id) || {}).ficha_id || '',
+        membro: souMembro.some(y => y.sessao === x.id)
+      }))
+      .sort((p, q) => String(q.criada || '').localeCompare(String(p.criada || '')));
+  } catch (e) {
+    sesLista = [];
+  }
+  const naTelaDeSessoes = view === 'sessoes' || (view === 'sessao' && !SES);
+  if (naTelaDeSessoes && $('#sesLst') && typeof window.minhasMesasHTML === 'function') $('#sesLst').innerHTML = window.minhasMesasHTML();
+}
 /* quando as fichas chegam da nuvem depois da tela de Sessões já desenhada (primeiro login, link de convite), a lista
    "Personagem que você vai usar" é refeita sem perder o que a pessoa já escolheu ou digitou */
 const ALM = { q: '', ed: '', cat: '', ab: new Set(), L: null };

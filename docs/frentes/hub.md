@@ -66,3 +66,7 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   com `como`); `NIVEIS` ordena. O Painel mostra uma grade por nível (`medalhaescolhe` → `#md-chave`), sem banco novo: `dar_medalha` aceita
   qualquer chave. Meu cartão mostra até 4 (`minhasMedalhasCartaoHTML`, de `amigos.minhasMedalhas` = `medalhas_de(eu)`), e "Ver todas"
   (`medalhasminhas`) abre as ganhas com a data e as automáticas que faltam. Medalha nova = uma linha em `MEDALHAS` (ícone de `icones.py`).
+- Velocidade (2026.12.26-j): `sesListaPuxa` saiu do módulo da mesa para a base (`src/app/20-mesa/010-sessao.js`), e o hub não chama mais
+  `carregaMesa()` só para listar as mesas (eram ~750 KB de código). As mesas mestradas e as de membro são pedidas juntas. `carregaPerfil`
+  pede perfil, código, status, medalhas, amigos, conversas e mesas abertas num `Promise.all` (antes eram 7 pedidos em fila).
+  Medido com 4G lento e banco a 150 ms: amigos de 1,1 s para 0,2 s; "Suas mesas" de ~12 s (servidor sem compressão) para 0,2 s.

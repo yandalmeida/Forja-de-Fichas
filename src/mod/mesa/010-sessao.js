@@ -523,36 +523,6 @@ function sesFichasAtualiza() {
       .join('');
   lista.value = escolhida;
 }
-async function sesListaPuxa() {
-  if (!SB || !SBuser) return;
-  sesListaT = Date.now();
-  try {
-    const m = await SB.from('sessao_membros').select('sessao,ficha_id').eq('user_id', SBuser.id);
-    const mb = (m && m.data) || [],
-      ids = [...new Set(mb.map(x => x.sessao))];
-    const cols = 'id,nome,mestre,criada,tema',
-      sel = async q => {
-        let r = await q(cols);
-        if (r && r.error) r = await q('id,nome,mestre,criada');
-        return r;
-      };
-    const a = ids.length ? await sel(c => SB.from('sessoes').select(c).in('id', ids)) : { data: [] },
-      b = await sel(c => SB.from('sessoes').select(c).eq('mestre', SBuser.id));
-    const map = new Map();
-    [...((a && a.data) || []), ...((b && b.data) || [])].forEach(x => map.set(x.id, x));
-    sesLista = [...map.values()]
-      .map(x => ({
-        ...x,
-        souMestre: x.mestre === SBuser.id,
-        ficha_id: (mb.find(y => y.sessao === x.id) || {}).ficha_id || '',
-        membro: mb.some(y => y.sessao === x.id)
-      }))
-      .sort((p, q) => String(q.criada || '').localeCompare(String(p.criada || '')));
-  } catch (e) {
-    sesLista = [];
-  }
-  if ((view === 'sessoes' || (view === 'sessao' && !SES)) && $('#sesLst')) $('#sesLst').innerHTML = minhasMesasHTML();
-}
 function minhasMesasHTML() {
   if (sesLista === null || Date.now() - sesListaT > 60000) {
     if (Date.now() - sesListaT > 1500) setTimeout(sesListaPuxa, 0);

@@ -1,0 +1,1 @@
+- 23/12 20:20 · conta 2 · hub: página principal mais rápida (mesas sem o módulo da mesa, pedidos do bloco Amigos em paralelo) (2026.12.26-j).
