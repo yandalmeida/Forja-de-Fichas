@@ -1,0 +1,899 @@
+/* ---- criar / salvar ---- */
+async function mpNovoTok(o, n) {
+  const c = mpCentro(),
+    cel = mpCel(),
+    rows = [];
+  for (let i = 0; i < (n || 1); i++) {
+    const t = {
+      id: uid(),
+      sessao: SES.id,
+      dono: o.dono || null,
+      membro: o.membro || null,
+      nome: o.nome || null,
+      cor: o.cor || null,
+      img: o.img || null,
+      x: o.x != null ? o.x + i * cel * (+o.tam || 1) : c.x + i * cel * (+o.tam || 1),
+      y: o.y != null ? o.y : c.y + (+o.oy || 0),
+      tam: +o.tam || 1,
+      oculto: !!o.oculto && !!SES.souMestre
+    };
+    if (o.dados && MP.v2 !== false) t.dados = clone(o.dados);
+    if (MP.and && MP.v2 !== false) t.dados = { ...(t.dados || {}), and: MP.and };
+    if (o.img2 && MP.v2 !== false) t.img2 = o.img2;
+    if (n > 1 && o.nome) t.nome = o.nome + ' ' + (i + 1);
+    mpSnap(t);
+    rows.push(t);
+  }
+  const r = await SB.from('sessao_tokens').insert(rows);
+  if (r && r.error) {
+    if (/dados/i.test(r.error.message || '')) {
+      MP.v2 = false;
+      rows.forEach(t => delete t.dados);
+      return mpNovoTok({ ...o, dados: null }, n);
+    }
+    if (mpErrTab(r.error)) {
+      MP.off = true;
+      renderSessao();
+    } else
+      sesAvisoTxt(
+        /row-level|policy|permission/i.test(r.error.message || '') && !SES.souMestre
+          ? 'Para jogadores criarem invocações, o mestre precisa rodar o arquivo supabase_mapa2.sql no Supabase.'
+          : 'Não foi possível criar o token: ' + r.error.message
+      );
+    return false;
+  }
+  rows.forEach(t => {
+    MP.imgs[t.id] = t.img || '';
+    if (t.img2) MP.imgs2[t.id] = t.img2;
+    const x = { ...t };
+    delete x.img;
+    delete x.img2;
+    MP.toks.set(t.id, x);
+  });
+  mpToksRender();
+  renderSessaoBar();
+  return true;
+}
+function renderSessaoBar() {
+  const fr = $('#fichaRap');
+  if (fr) fr.classList.toggle('cheio', !!MP.cheio);
+  if (view === 'sessao' && sesAba === 'mapa' && $('.mapabar')) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = mpBarHTML();
+    $('.mapabar').replaceWith(tmp.firstElementChild);
+    const f = $('#mpFly');
+    if (f) f.innerHTML = mpFlyHTML();
+  }
+}
+async function mpSalvaMapa(img, g = mpG()) {
+  const now = Date.now();
+  if (MP.and) {
+    const o = MO.m.get(MP.and);
+    if (!o || !(await andGrava({ id: o.id, dados: { ...o.dados, iv: now } }, img || ''))) throw new Error('o andar não foi salvo');
+    mpRender();
+    return;
+  }
+  let w = MP_DEF.w,
+    h = MP_DEF.h;
+  if (img) {
+    const im = await new Promise((ok, no) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => no(new Error('Imagem inválida'));
+      i.src = img;
+    });
+    w = im.naturalWidth;
+    h = im.naturalHeight;
+  }
+  const o = { sessao: SES.id, img: img || null, w, h, grade: g, v: now, iv: img ? now : 0 };
+  const r = await SB.from('sessao_mapa').upsert(o);
+  if (r && r.error) throw r.error;
+  MP.meta = { v: now, iv: o.iv, w, h, grade: g };
+  MP.img = img || null;
+  MP.vw.ok = false;
+  mpRender();
+  mpSend('mapa', {});
+}
+function mpMapaModalHTML() {
+  return (
+    `<h3>${MP.and ? 'Imagem de ' + esc(andNome(MP.and)) : 'Mapa da sessão'}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Os` +
+    ` tokens continuam onde estão. Depois ajuste a grade em <b>▦ Grade</b>.</p>
+ <label class="btn pri" style="cursor:pointer;width:100%">Enviar` +
+    ` imagem do mapa<input type="file" id="mp-f" accept="image/*" hidden>` +
+    (`</label>
+ <label class="btn" style="cursor:pointer;width:100%;margin-top:8px">Importar mapa com paredes<input type="file" id="mp-vtt"` +
+      ` accept=".dd2vtt,.uvtt,.df2vtt,.json" hidden>`) +
+    (`</label><p class="mute" style="font-size:13px;margin:6px 0 0">Aceita arquivos Universal VTT (.dd2vtt, .uvtt), como os do Dungeondraft` +
+      ` e do Dungeon Alchemist. Grade, paredes, portas e luzes entram prontas e substituem as atuais.</p>
+ ${sesImgs.length ? `<label style="margin-top:12px">Ou use uma imagem já enviada na sessão</label><div class="imggrid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:6px;max-height:260px;overflow:auto">${sesImgs.map(x => `<button class="imgcard" data-a="mpdaimg" data-v="${x.id}" title="${esc(x.titulo || x.legenda || '')}">` + `<img src="${okImg(x.mini)}" alt="${esc(x.titulo || x.legenda || 'Imagem')}">${x.titulo ? `<span><b>${esc(x.titulo)}</b></span>` : ''}</button>`).join('')}</div>` : ''}
+` +
+      ` <button class="btn ghost" data-a="mpbranco" style="width:100%;margin-top:12px">Usar grade em branco</button>
+ <p class="mute" id="mp-st"` +
+      ` style="font-size:13px;margin:8px 0 0">`) +
+    `</p>
+ <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button>` +
+    `</div>`
+  );
+}
+/* ---- galeria de tokens genéricos ---- */
+/* [pasta, nome, figura (TKA_P), tamanho, cor, cenário] */
+function tkaPinta() {
+  const L = [...document.querySelectorAll('img[data-tka]')].filter(e => e.offsetParent !== null);
+  if (!L.length) return;
+  const t = performance.now();
+  for (const e of L) {
+    const u = tkGenDe(TKGEN[+e.dataset.tka], 112);
+    if (u) e.src = u;
+    e.removeAttribute('data-tka');
+    if (performance.now() - t > 14) break;
+  }
+  requestAnimationFrame(tkaPinta);
+}
+document.addEventListener(
+  'toggle',
+  e => {
+    if (e.target.id === 'tk-gen' && e.target.open) tkaPinta();
+  },
+  true
+);
+/* h = monstro da Oficina ou do SRD. Fora de act: o clique manda o evento como segundo argumento */
+async function tokMonCria(b, h) {
+  const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } },
+    snap = clone(m);
+  delete snap.img;
+  delete snap.updatedAt;
+  const q = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1)),
+    pv = monPV(m);
+  b.disabled = true;
+  if (
+    await mpNovoTok(
+      {
+        dono: SBuser.id,
+        nome: m.nome,
+        cor: $('#tk-c') ? $('#tk-c').value : null,
+        img: okImg(m.img) || tkImg || tkaMon(m),
+        tam: MP_TAMV[m.tam] || 1,
+        oculto: !!($('#tk-o') && $('#tk-o').checked),
+        dados: { mon: snap, hp: pv, max: pv, ca: +m.ca || 10, temp: 0, cond: [], pub: !SES.souMestre }
+      },
+      q
+    )
+  )
+    closeModal();
+  else b.disabled = false;
+}
+function tkBibHTML() {
+  const L = Object.values(HB)
+    .filter(h => h && !h.deleted && h.tipo === 'tok')
+    .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
+  const P = [...new Set(L.map(h => h.pasta || 'Geral'))].sort();
+  return (
+    `<details id="tk-bib" style="margin-bottom:12px"${L.length ? ' open' : ''}><summary style="cursor:pointer;font-weight:600">⭐ Sua biblioteca` +
+    ` (${L.length})</summary>` +
+    (`<div style="margin-top:6px">${P.length > 1 ? `<div class="chips" style="gap:4px;margin-bottom:6px"><button class="chip on" data-a="tkbpasta" data-v="">Todas</button>${P.map(p => `<button class="chip" data-a="tkbpasta" data-v="${esc(p)}">📁 ${esc(p)}</button>`).join('')}</div>` : ''}
+` +
+      ` <div class="tkgrid" id="tk-bl">${L.map(h => `<div class="tkg" data-p="${esc(h.pasta || 'Geral')}"><button data-a="mptokbib" data-id="${esc(h.id)}" title="Colocar ${esc(h.nome)} no` + ` mapa">${h.img ? `<img class="tkgi" src="${okImg(h.img)}" alt="">` : `<span class="tkgi" style="background:${esc(h.cor || '#b3263a')}">${esc((h.nome || '?')[0])}</span>`}<span` + ` class="tkgn">${esc(h.nome || 'Token')}</span>` + `</button><button class="tkgs" data-a="tkbedit" data-id="${esc(h.id)}" title="Editar" aria-label="Editar ${esc(h.nome)}">✏</button>` + `</div>`).join('')}<div` +
+      ` class="tkg">`) +
+    `<button data-a="tkbedit" data-id="" title="Criar um token com sua imagem"><span class="tkgi" style="background:var(--panel2);color:var(--mute)">＋</span>` +
+    (`<span class="tkgn">Novo</span></button></div></div>
+ <p class="mute" style="font-size:12px;margin:6px 0 0">Seus tokens, com suas imagens,` +
+      ` organizados em pastas. Também dá para guardar um token do mapa pelo card dele (⭐ Biblioteca).</p>`) +
+    `</div></details>`
+  );
+}
+function tkgFiltra() {
+  const q = semAc(($('#tk-gq') || {}).value || '').trim(),
+    cb = document.querySelector('#tk-gen [data-a=tkgcat].on'),
+    c = cb ? cb.dataset.v : '';
+  document.querySelectorAll('#tk-gl .tkg').forEach(x => (x.hidden = (!!c && x.dataset.c !== c) || (!!q && !x.dataset.n.includes(q))));
+}
+function tkBibEdHTML(id) {
+  const h = id ? HB[id] : null,
+    P = [
+      ...new Set(
+        Object.values(HB)
+          .filter(x => x && !x.deleted && x.tipo === 'tok')
+          .map(x => x.pasta || 'Geral')
+      )
+    ];
+  TKB_IMG = h ? h.img || null : null;
+  return (
+    `<h3>${h ? 'Editar token' : 'Novo token na biblioteca'}</h3><div class="row" style="gap:10px;align-items:center;margin-bottom:8px">` +
+    `<span id="tkb-prev">${TKB_IMG ? `<img src="${okImg(TKB_IMG)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">` : '<span class="tkgi" style="width:56px;height:56px;background:var(--panel2)">?</span>'}</span>` +
+    `<label class="btn sm" style="cursor:pointer">🖼 ${TKB_IMG ? 'Trocar imagem' : 'Escolher imagem'}<input type="file" id="tkb-f" accept="image/*" hidden>` +
+    `</label>${TKB_IMG ? '<button class="btn sm ghost" data-a="tkbsemimg">Sem imagem</button>' : ''}</div>
+ <div class="mini">` +
+    `<div style="grid-column:span 2"><label for="tkb-n">Nome</label><input id="tkb-n" maxlength="40" value="${esc(h ? h.nome : '')}">` +
+    `</div><div><label for="tkb-p">Pasta</label><input id="tkb-p" maxlength="30" list="tkb-pl" value="${esc(h ? h.pasta || 'Geral' : 'Geral')}">` +
+    `<datalist id="tkb-pl">${P.map(p => `<option value="${esc(p)}">`).join('')}<option value="Montarias"><option value="Invocações">` +
+    `<option value="Monstros"><option value="Aliados"><option value="Objetos"></datalist></div></div>
+ <div class="mini">` +
+    `<div class="tamg"><label for="tkb-t">Tamanho</label>${tamSel('id="tkb-t"', h ? +h.tam || 1 : 1)}${tamCx(h ? +h.tam || 1 : 1)}</div>` +
+    `<div><label for="tkb-pv">PV</label><input id="tkb-pv" type="number" min="0" value="${esc(h ? h.pv || '' : '')}">` +
+    `</div><div><label for="tkb-ca">CA</label><input id="tkb-ca" type="number" min="0" value="${esc(h && h.ca != null ? h.ca : '')}">` +
+    `</div><div><label for="tkb-c">Cor</label><input id="tkb-c" type="color" value="${esc((h && h.cor) || '#b3263a')}" style="min-height:40px">` +
+    (`</div></div>
+ <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">${h ? `<button class="btn ghost" data-a="tkbrm" data-id="${esc(h.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>'}<span` +
+      ` class="row" style="gap:8px">`) +
+    `<button class="btn" data-a="mptoknovo">Voltar</button><button class="btn pri" data-a="tkbsalva" data-id="${esc(h ? h.id : '')}">Salvar</button>` +
+    `</span></div>`
+  );
+}
+let TKB_IMG = null;
+function mpTokModalHTML() {
+  const M = SES.souMestre,
+    CPM = sesCpr(SES),
+    sem = M ? sesMembros.filter(m => ![...MP.toks.values()].some(t => t.membro === m.user_id)) : [];
+  const mons = CPM
+    ? []
+    : Object.values(HB)
+        .filter(h => h && !h.deleted && h.tipo === 'mon' && hbDoModo(h)) // os inimigos da Oficina do SW5e só nas mesas de SW5e
+        .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
+  return (
+    `<h3>${M ? 'Novo token' : 'Nova invocação'}</h3>${M ? '' : '<p class="mute" style="font-size:13px;margin:0 0 10px">Para criaturas que você invoca ' + 'ou controla. Você pode mover e editar o token.</p>'}${CPM && M && window.CPR_INI ? `<label>Inimigos do livro</label><div class="row cpinil" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${CPR_INI.map(x => `<button class="chip${MP.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}" title="${esc(x.nota || '')}">${esc(x.n)} <span` + ` class="mute" style="font-size:11px">${{ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || ''}</span>` + `</button>`).join('')}</div>` + `<div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">${MP.tkIni ? cpIniResumo(MP.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>` : ''}${CPM ? (M ? cpCobModalHTML() : '') + cpVeicModalHTML() : ''}${
+      CPM
+        ? ''
+        : mons.length
+          ? `<label>Monstros da Oficina</label>${(() => {
+              const P = pastasDoTipo('mon');
+              return P.length
+                ? `<select id="tk-mp" aria-label="Pasta dos monstros" style="margin-bottom:6px"><option value="">Todas as pastas</option>${P.map(p => `<option value="${esc(p)}">${'\u00a0\u00a0'.repeat(p.split('/').length - 1)}📁 ${esc(p.split('/').pop())}</option>`).join('')}</select>`
+                : '';
+            })()}<input` +
+            ` id="tk-mq" type="search" placeholder="🔎 Procurar monstro" aria-label="Procurar monstro" style="margin-bottom:6px">` +
+            `<div class="row" id="tk-ml" style="gap:6px;flex-wrap:wrap;margin-bottom:12px;max-height:180px;overflow:auto">${mons.map(h => `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}" data-n="${esc(semAc(h.nome))}">${h.img ? `<img src="${okImg(h.img)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">` : ''}${esc(h.nome || 'Monstro')} <span` + ` class="mute" style="font-weight:500">ND ${esc(h.nd || '0')}</span>` + `</button>`).join('')}</div>` +
+            `<p class="mute" style="font-size:12px;margin:-6px 0 12px">Usa a quantidade e o "ocultar" abaixo. Já vem com PV, CA e a ficha do monstro.</p>`
+          : `<p class="mute" style="font-size:13px;margin:0 0 12px">Monstros que você criar na Oficina de Homebrew aparecem aqui.</p>`
+    }${!CPM && Object.keys(srdm()).length ? `<details id="tk-srd" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">📖 ${nomeDoBestiario()} (${Object.keys(srdm()).length})</summary>` + `<div style="margin-top:6px"><input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD" style="margin-bottom:4px">` + `<span class="srdc mute" style="font-size:12px"></span><div id="tk-sl" style="max-height:240px;overflow:auto">${srdListaHTML('tok')}</div>${creditoDoBestiario()}</div>` + `</details>` : ''}${CPM ? tkBibHTML() : tkGenHTML() + tkBibHTML()}${sem.length ? `<label>Personagens da mesa</label><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${sem.map(m => `<button class="btn sm" data-a="mpaddmembro" data-u="${esc(m.user_id)}">${esc((m.ficha && m.ficha.nome) || m.nick || 'Jogador')}</button>`).join('')}</div>` : ''}
+` +
+    ` <label style="margin-top:4px">Criatura ou objeto</label>
+ <div class="mini">` +
+    `<div><label for="tk-n">Nome</label><input id="tk-n" placeholder="${CPM ? 'Ex.: Booster, Segurança corporativo, Drone' : 'Ex.: Goblin, Baú, Dragão'}">` +
+    `</div><div><label for="tk-q">Quantidade</label><input id="tk-q" type="number" min="1" max="20" value="1" inputmode="numeric">` +
+    `</div><div class="tamg"><label for="tk-t">Tamanho</label>${tamSel('id="tk-t"', 1)}${tamCx(1)}</div></div>
+ <label style="margin-top:8px">Cor</label>` +
+    (`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${CORES_MESA.map((c, i) => `<button class="mtcor${i === 0 ? ' on' : ''}" data-a="tkcor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}<input` +
+      ` type="color" id="tk-c" value="${CORES_MESA[0]}" aria-label="Outra cor" style="width:44px;height:36px;padding:2px;min-height:36px">`) +
+    (`</div>
+ <div class="row" style="gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">Imagem` +
+      ` (opcional)<input type="file" id="tk-f" accept="image/*" hidden>`) +
+    (`</label><span class="mute" id="tk-fs" style="font-size:13px"></span></div>
+ ${M ? '<label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0"><input type="checkbox" ' + 'id="tk-o" style="width:20px;min-height:20px"> Ocultar dos jogadores (só você vê)</label>' : ''}<div` +
+      ` class="mini" style="margin-top:8px">`) +
+    `<div><label for="tk-pv">PV (opcional)</label><input id="tk-pv" type="number" inputmode="numeric" min="1">` +
+    `</div><div><label for="tk-ca">${CPM ? 'PB da armadura (opcional)' : 'CA (opcional)'}</label><input id="tk-ca" type="number" inputmode="numeric" min="0">` +
+    (`</div>${CPM ? '<div><label for="tk-ref">REF (iniciativa)</label><input id="tk-ref" type="number" ' + 'inputmode="numeric" min="0" max="15"></div>' : ''}</div>
+` +
+      ` <div class="row" style="justify-content:flex-end;margin-top:12px">`) +
+    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mptokcria">Colocar no mapa</button>` +
+    `</div>`
+  );
+}
+let tkImg = null;
+document.addEventListener('change', e => {
+  if (e.target.id === 'cpq-w') modal(cpAtqModalHTML({ w: +e.target.value }));
+  else if (e.target.id === 'cpq-i') modal(cpAtqModalHTML({ i: +e.target.value }));
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.mpg;
+  if (!k || !SES || !SES.souMestre) return;
+  if (!MP.meta) MP.meta = { w: MP_DEF.w, h: MP_DEF.h, grade: { ...MP_DEF.grade }, v: 0, iv: 0, local: true };
+  const g = (MP.meta.grade = mpG());
+  if (k === 'on') g.on = e.target.checked;
+  else if (k === 'cor') g.cor = e.target.value;
+  else g[k] = Math.max(0, +e.target.value || 0);
+  if (k === 'cel') {
+    g.cel = Math.max(15, g.cel);
+    const v = $('#mpg-celv');
+    if (v) v.textContent = g.cel;
+    ['ox', 'oy'].forEach(q => {
+      const el = $('#mpg-' + q);
+      if (el) {
+        el.max = g.cel;
+        if (g[q] > g.cel) {
+          g[q] = 0;
+          el.value = 0;
+        }
+      }
+    });
+  }
+  mpGradeRender();
+  mpToksRender();
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'mp-f' && t.files && t.files[0]) {
+    const st = $('#mp-st');
+    try {
+      if (st) st.textContent = 'Preparando o mapa…';
+      let u = await imgComprime(t.files[0], 2400, 0.82);
+      if (u.length > 3300000) u = await imgComprime(t.files[0], 1800, 0.72);
+      if (u.length > 3300000) u = await imgComprime(t.files[0], 1400, 0.65);
+      if (st) st.textContent = 'Enviando…';
+      await mpSalvaMapa(u);
+      closeModal();
+    } catch (err) {
+      if (st) st.textContent = 'Não foi possível usar essa imagem. ' + ((err && err.message) || '');
+    }
+  }
+  if (t.id === 'tkb-f' && t.files && t.files[0]) {
+    try {
+      TKB_IMG = await imgComprime(t.files[0], 160, 0.8);
+      const p = $('#tkb-prev');
+      if (p) p.innerHTML = `<img src="${TKB_IMG}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`;
+    } catch (err) {}
+    return;
+  }
+  if (t.dataset && t.dataset.mpimg1 && t.files && t.files[0]) {
+    const tk = MP.toks.get(t.dataset.mpimg1);
+    if (!tk) return;
+    try {
+      const u = await imgComprime(t.files[0], 160, 0.8);
+      mpTrocaImg(tk, u);
+    } catch (err) {
+      sesAvisoTxt('Não foi possível abrir essa imagem.');
+    }
+    return;
+  }
+  if (t.id === 'tk-f' && t.files && t.files[0]) {
+    try {
+      tkImg = await imgComprime(t.files[0], 160, 0.8);
+      const s = $('#tk-fs');
+      if (s) s.textContent = 'Imagem pronta.';
+    } catch (err) {
+      const s = $('#tk-fs');
+      if (s) s.textContent = 'Não foi possível abrir essa imagem.';
+    }
+  }
+  if (t.dataset && t.dataset.mpimg2 && t.files && t.files[0]) {
+    const tk = MP.toks.get(t.dataset.mpimg2);
+    if (!tk) return;
+    try {
+      const u = await imgComprime(t.files[0], 160, 0.8);
+      MP.imgs2[tk.id] = u;
+      mpDadosSalva(tk, {}, { i2: u });
+    } catch (err) {
+      sesAvisoTxt('Não foi possível abrir essa imagem.');
+    }
+    return;
+  }
+  if (t.dataset && t.dataset.luz) {
+    MP['luz' + (t.dataset.luz === 'r' ? 'R' : 'R2')] = Math.max(0, +t.value || 0);
+    return;
+  }
+  if (t.dataset && t.dataset.iev) {
+    const o = MO.m.get(t.dataset.iev);
+    if (o) {
+      const v = t.value === '' ? 0 : +t.value || 0;
+      t.blur();
+      moSalva({ ...o, dados: { ...o.dados, v } });
+    }
+    return;
+  }
+  if (t.dataset && t.dataset.mpst) {
+    const tk = MP.toks.get(t.dataset.id);
+    if (!tk) return;
+    const k = t.dataset.mpst,
+      v = k === 'nome2' ? t.value.trim().slice(0, 40) || undefined : t.value === '' ? undefined : Math.max(0, +t.value || 0);
+    const p = { [k]: v };
+    if (k === 'max' && v !== undefined && (tk.dados || {}).hp === undefined) p.hp = v;
+    mpDadosSalva(tk, p);
+    return;
+  }
+  if (t.dataset && t.dataset.mppub) {
+    const tk = MP.toks.get(t.dataset.mppub);
+    if (tk) mpDadosSalva(tk, { pub: t.checked ? 1 : undefined });
+    return;
+  }
+  if (t.id === 'hb-img' && t.files && t.files[0] && hbe) {
+    try {
+      hbe.img = await imgComprime(t.files[0], 160, 0.8);
+      renderHbe();
+    } catch (err) {}
+    return;
+  }
+  if (t.dataset && t.dataset.cmarea !== undefined) {
+    try {
+      localStorage.areaAuto = t.checked ? '1' : '0';
+    } catch (e) {}
+    return;
+  }
+  if (t.dataset && t.dataset.ef && EFT) {
+    EFT[t.dataset.ef] = t.value;
+    if (t.value === '') delete EFT[t.dataset.ef];
+    return;
+  }
+  if (t.dataset && t.dataset.mselplano !== undefined && t.value) {
+    const v = t.value;
+    mselItens()
+      .T.filter(mpPode)
+      .forEach(tk => mpDadosSalva(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined }));
+    t.value = '';
+    return;
+  }
+  if (t.dataset && t.dataset.mpplano) {
+    const tk = MP.toks.get(t.dataset.mpplano);
+    if (!tk) return;
+    const v = t.value;
+    mpDadosSalva(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined });
+    return;
+  }
+  if (t.dataset && t.dataset.aurapre && t.value) {
+    const tk = MP.toks.get(t.dataset.aurapre);
+    if (!tk) return;
+    const v = t.value;
+    t.value = '';
+    if (v === 'custom') {
+      modal(
+        `<h3>✨ Aura personalizada</h3><div class="mini"><div style="grid-column:span 2"><label for="au-n">Nome</label>` +
+          `<input id="au-n" maxlength="40" placeholder="Ex.: Aura de Gelo"></div><div><label for="au-r">Raio (m)</label>` +
+          `<input id="au-r" type="number" min="0.5" step="0.5" value="3"></div></div><div class="mini"><div><label for="au-c">Cor</label>` +
+          `<input id="au-c" type="color" value="#38bdf8" style="min-height:40px"></div><div><label for="au-s">Bônus nas salvaguardas de aliados dentro</label>` +
+          `<input id="au-s" type="number" min="0" max="10" value="0"></div><div><label for="au-d">Resistência para quem estiver dentro</label>` +
+          `<select id="au-d"><option value="">Nenhuma</option>${DTIPOS.map(x => `<option>${x}</option>`).join('')}<option value="físico">dano físico</option>` +
+          (`<option value="todos">todo dano</option></select></div></div><p class="mute" style="font-size:13px;margin:6px 0 0">Os bônus valem para` +
+            ` você e os aliados dentro dela.</p>`) +
+          `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+          `<button class="btn pri" data-a="auracria" data-v="${esc(tk.id)}">Criar</button></div>`
+      );
+      return;
+    }
+    const p = AURA_PRE[+v];
+    if (!p) return;
+    const L = [...((tk.dados || {}).auras || [])];
+    L.push({ n: p[0], r: p[1], cor: p[2], sv: p[3] || 0 });
+    mpDadosSalva(tk, { auras: L });
+    return;
+  }
+  if (t.dataset && t.dataset.mpbarra) {
+    const tk = MP.toks.get(t.dataset.mpbarra);
+    if (tk) mpDadosSalva(tk, { barra: t.checked ? true : undefined });
+    return;
+  }
+  if (t.dataset && t.dataset.mpvinv) {
+    const tk = MP.toks.get(t.dataset.mpvinv);
+    if (!tk) return;
+    const v = t.value;
+    mpDadosSalva(tk, { vinv: v === '' ? undefined : { on: true, r: +v || 0 } });
+    return;
+  }
+  if (t.dataset && t.dataset.mptam) {
+    const tk = MP.toks.get(t.dataset.mptam);
+    if (!tk) return;
+    tk.tam = +t.value || 1;
+    mpSnap(tk);
+    mpToksRender();
+    const r = await tokCols(tk.id, { tam: tk.tam, x: tk.x, y: tk.y });
+    if (r && r.error) sesAvisoTxt('Não foi possível mudar o tamanho: ' + r.error.message);
+  }
+});
+
+const DIA_CAT = ['Sessões', 'Missões', 'Personagens', 'Lugares', 'Mundo', 'Outros'];
+const diaL = () => [...MO.m.values()].filter(o => o.tipo === 'dia' && o.dados).sort((a, b) => (+b.dados.ts || 0) - (+a.dados.ts || 0));
+function diaMd(t) {
+  const il = s =>
+    esc(s)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[\s(])_(.+?)_(?=[\s.,;:)!?]|$)/g, '$1<i>$2</i>');
+  let h = '',
+    li = 0;
+  String(t || '')
+    .split('\n')
+    .forEach(l => {
+      const m = l.match(/^\s*[-•]\s+(.*)/);
+      if (m) {
+        h += (li ? '' : '<ul>') + '<li>' + il(m[1]) + '</li>';
+        li = 1;
+        return;
+      }
+      if (li) {
+        h += '</ul>';
+        li = 0;
+      }
+      const c = l.match(/^#{1,3}\s+(.*)/);
+      h += c ? '<h4>' + il(c[1]) + '</h4>' : l.trim() ? '<p>' + il(l) + '</p>' : '';
+    });
+  return h + (li ? '</ul>' : '');
+}
+function diaListaHTML() {
+  const q = semAc(DIA.q).trim(),
+    L = diaL().filter(o => !q || semAc(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
+    G = [...DIA_CAT, ...new Set(L.map(o => o.dados.c).filter(c => !DIA_CAT.includes(c)))];
+  return L.length
+    ? G.map(c => {
+        const X = L.filter(o => (o.dados.c || 'Outros') === c);
+        return X.length
+          ? `<h4>${esc(c)}</h4>${X.map(o => `<button class="diai${o.id === DIA.id ? ' on' : ''}" data-a="diaabre" data-v="${esc(o.id)}"><b>${esc(o.dados.t || 'Sem título')}</b>${o.oculto ? `<span class="diao">${o.dono === SES.mestre ? 'só o mestre' : 'reservada'}</span>` : ''}${o.dados.r ? `<small>${esc(o.dados.r)}</small>` : ''}</button>`).join('')}`
+          : '';
+      }).join('')
+    : `<p class="mute" style="font-size:14px;margin:8px 4px">${q ? 'Nenhuma página com isso.' : 'Nenhuma página ainda. Escreva o resumo da última sessão, um personagem que a mesa ' + 'conheceu ou um segredo só seu.'}</p>`;
+}
+function diaPagHTML() {
+  const M = SES.souMestre;
+  if (DIA.ed) {
+    const d = DIA.ed;
+    return (
+      `<div class="diaed"><label for="dia-t">Título</label><input id="dia-t" maxlength="100" value="${esc(d.t)}" placeholder="Ex.: Sessão 4, a ponte de Valdoro">` +
+      `<div class="mini" style="margin-top:8px"><div><label for="dia-c">Seção</label><select id="dia-c">${[...new Set([...DIA_CAT, d.c])].map(c => `<option${c === d.c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` +
+      `</div><div><label for="dia-o">Quem lê</label><select id="dia-o"><option value=""${d.o ? '' : ' selected'}>A mesa toda</option>` +
+      `<option value="1"${d.o ? ' selected' : ''}>${M ? 'Só o mestre' : 'Só eu e o mestre'}</option></select>` +
+      (`</div></div><label for="dia-x" style="margin-top:8px">Texto</label><textarea id="dia-x" maxlength="60000" placeholder="Escreva à vontade.` +
+        ` # vira título, - vira lista, **negrito** e _itálico_.">${esc(d.x)}</textarea>`) +
+      (`<p class="mute" id="dia-st" role="status" style="font-size:13px;margin:6px 0 0"></p><div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">${d.id ? `<button class="btn ghost" data-a="diaapaga" data-v="${esc(d.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>'}<span` +
+        ` class="row" style="gap:8px">`) +
+      `<button class="btn" data-a="diacancela">Cancelar</button><button class="btn pri" data-a="diasalva">Salvar</button>` +
+      `</span></div></div>`
+    );
+  }
+  const o = DIA.id && MO.m.get(DIA.id);
+  if (!o) return `<div class="diavz"><p>Escolha uma página para ler${diaL().length ? '' : ' ou comece a primeira'}.</p></div>`;
+  const d = o.dados,
+    c = DIA.tx.get(o.id),
+    ok = c && c.v === d.ts;
+  return (
+    `<article class="diap"><button class="btn sm ghost diavolta" data-a="diafecha">‹ Páginas</button><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap">` +
+    `<h3 style="margin:0">${esc(d.t || 'Sem título')}</h3>${moPode(o) && ok ? `<button class="btn sm" data-a="diaedita">Editar</button>` : ''}</div>` +
+    `<p class="mute" style="font-size:13px;margin:4px 0 12px">${esc(d.c || '')} · ${esc(nickMembro(o.dono))} · ${new Date(+d.ts || 0).toLocaleDateString('pt-BR')}${o.oculto ? ' · <b style="color:var(--gold)">' + (o.dono === SES.mestre ? 'só o mestre lê' : 'só ' + esc(nickMembro(o.dono)) + ' e o mestre leem') + '</b>' : ''}</p>` +
+    `<div class="diatx">${ok ? diaMd(c.x) || '<p class="mute">Página em branco.</p>' : DIA.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(o.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>` +
+    `</article>`
+  );
+}
+function diaHTML() {
+  if (MO.off) return '<div class="info" style="margin-top:12px">O diário precisa da parte nova da mesa no banco.</div>';
+  if (!MO.last) setTimeout(() => moCarrega().then(diaPinta), 0);
+  return (
+    `<div class="diag${DIA.id || DIA.ed ? ' lendo' : ''}" id="dia"><aside class="dial"><div class="row" style="gap:8px;flex-wrap:nowrap">` +
+    `<input type="search" id="dia-q" value="${esc(DIA.q)}" placeholder="Buscar" aria-label="Buscar no diário">` +
+    `<button class="btn pri" data-a="dianova">Nova página</button></div><div id="diaL">${diaListaHTML()}</div>` +
+    `</aside><section class="card diac" id="diaP" aria-live="polite">${diaPagHTML()}</section></div>`
+  );
+}
+/* repinta sem mexer no que está sendo escrito */
+function diaPinta(tudo) {
+  if (view !== 'sessao' || sesAba !== 'diario') return;
+  const l = $('#diaL'),
+    p = $('#diaP'),
+    g = $('#dia');
+  if (!l || !p) return;
+  const h = diaListaHTML();
+  if (l._h !== h) {
+    l.innerHTML = h;
+    l._h = h;
+  }
+  if (DIA.id && !MO.m.has(DIA.id) && !DIA.ed) DIA.id = '';
+  g.classList.toggle('lendo', !!(DIA.id || DIA.ed));
+  if (tudo || !DIA.ed) {
+    const o = DIA.id && MO.m.get(DIA.id),
+      c = o && DIA.tx.get(o.id);
+    if (o && !DIA.ed && (!c || c.v !== o.dados.ts) && DIA.car !== o.id + o.dados.ts && DIA.car !== 'erro') diaBaixa(o);
+    const x = diaPagHTML();
+    if (tudo || p._h !== x) {
+      p.innerHTML = x;
+      p._h = x;
+    }
+  }
+}
+async function diaBaixa(o) {
+  const k = o.id + o.dados.ts,
+    v = o.dados.ts;
+  DIA.car = k;
+  let r;
+  try {
+    r = await SB.from('sessao_objs').select('grande').eq('id', o.id).maybeSingle();
+  } catch (e) {
+    r = { error: e };
+  }
+  if (!SES) return;
+  if (!r || r.error || !r.data) DIA.car = 'erro';
+  else {
+    DIA.tx.set(o.id, { v, x: r.data.grande || '' });
+    if (DIA.car === k) DIA.car = '';
+  }
+  diaPinta();
+}
+async function diaGrava() {
+  const d = DIA.ed,
+    t = $('#dia-t').value.trim(),
+    x = $('#dia-x').value,
+    c = $('#dia-c').value,
+    oc = !!$('#dia-o').value,
+    st = $('#dia-st');
+  if (!t) {
+    st.textContent = 'Dê um título para a página.';
+    $('#dia-t').focus();
+    return;
+  }
+  const b = $('[data-a=diasalva]');
+  b.disabled = true;
+  st.textContent = 'Salvando…';
+  const ex = d.id && MO.m.get(d.id),
+    id = d.id || 'dia-' + uid(),
+    ts = Date.now(),
+    dados = { t, c, ts, r: x.replace(/[#*_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) },
+    o = { id, sessao: SES.id, tipo: 'dia', dono: ex ? ex.dono : SBuser.id, oculto: oc, dados };
+  let r;
+  try {
+    r = ex
+      ? await SB.from('sessao_objs').update({ dados, oculto: oc, grande: x, atualizado: new Date().toISOString() }).eq('id', id)
+      : await SB.from('sessao_objs').insert({ ...o, grande: x });
+  } catch (e) {
+    r = { error: e };
+  }
+  if (r && r.error) {
+    b.disabled = false;
+    st.textContent = 'Não foi possível salvar: ' + (r.error.message || r.error) + '. O texto continua aqui.';
+    return;
+  }
+  MO.m.set(id, o);
+  movMarca(id);
+  DIA.tx.set(id, { v: ts, x });
+  DIA.ed = null;
+  DIA.id = id;
+  if (!oc) mpSend('obj', { o });
+  else if (ex && !ex.oculto) mpSend('objdel', { id });
+  moRender();
+  diaPinta(true);
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'dia-q') {
+    DIA.q = e.target.value;
+    const l = $('#diaL');
+    if (l) {
+      l.innerHTML = diaListaHTML();
+      l._h = null;
+    }
+  }
+});
+/* ---------- chat da sessão ---------- */
+async function sesPuxaChat(ini) {
+  if (!SES || sesChatOff) return;
+  const q = SB.from('sessao_chat').select('*').eq('sessao', SES.id);
+  let r;
+  try {
+    r = ini ? await q.order('id', { ascending: false }).limit(60) : await q.gt('id', sesChatLast).order('id', { ascending: true }).limit(60);
+  } catch (e) {
+    return;
+  }
+  if (!r || !SES) return;
+  if (r.error) {
+    if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
+      sesChatOff = true;
+      chatRender();
+    }
+    return;
+  }
+  const L = (r.data || []).filter(x => +x.id > sesChatLast).sort((a, b) => a.id - b.id);
+  if (!L.length) return;
+  L.forEach(x => {
+    sesChatLast = Math.max(sesChatLast, +x.id);
+    sesChat.push(x);
+  });
+  sesChat = sesChat.slice(-150);
+  if (!ini) {
+    const out = L.filter(x => x.user_id !== SBuser.id);
+    if (out.length && view !== 'sessao' && !chatAberto) {
+      sesNaoLidas += out.length;
+      const m = out[out.length - 1];
+      const el = sesAvisoEl();
+      el.innerHTML = `💬 <b>${esc(m.nick || 'Jogador')}</b>${m.para ? ' (privada)' : ''}: ${esc(String(m.texto).slice(0, 140))}`;
+      el.className = 'show';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => (el.className = ''), 6000);
+    }
+  }
+  chatRender();
+}
+function chatMsgsHTML() {
+  if (sesChatOff)
+    return (
+      '<p class="mute" style="margin:0;font-size:14px">O chat ainda não foi ativado no banco. ' +
+      'Peça para quem cuida do Supabase rodar o arquivo <b>supabase_chat.sql</b>.</p>'
+    );
+  if (!sesChat.length) return '<p class="mute" style="margin:0;font-size:14px">Nenhuma mensagem ainda. Diga oi para a mesa!</p>';
+  let ant = '';
+  return sesChat
+    .map(x => {
+      const eu = x.user_id === SBuser.id,
+        mesmo = ant === x.user_id + (x.para || '');
+      ant = x.user_id + (x.para || '');
+      const mestre = SES && x.user_id === SES.mestre;
+      return (
+        `<div class="cmsg${eu ? ' eu' : ''}${mesmo ? ' seq' : ''}${x.para ? ' priv' : ''}">${mesmo ? '' : `<div class="cq"><b>${mestre ? '👑 ' : ''}${esc(x.nick || 'Jogador')}</b>${x.personagem ? ` <span>${esc(x.personagem)}</span>` : ''}${x.para ? ` <span class="cpv">${eu ? 'privada para ' + esc(chatQuem(x.para)) : 'só para você'}</span>` : ''} <time>${sesHora(x.criada)}</time>` + `</div>`}<div` +
+        ` class="cb">${chatTx(x.texto)}</div>` +
+        `</div>`
+      );
+    })
+    .join('');
+}
+/* para quem vai a próxima mensagem: '' = todos */
+const chatQuem = u => (u === SES.mestre ? 'Mestre' : nickMembro(u));
+function chatParaHTML() {
+  const L = sesMembros.filter(m => m.user_id !== SBuser.id);
+  if (chatPara && !L.some(m => m.user_id === chatPara)) chatPara = '';
+  return L.length
+    ? `<label class="cpara${chatPara ? ' on' : ''}">Para <select data-chatpara aria-label="Para quem vai a mensagem">` +
+        `<option value="">todos</option>${L.map(m => `<option value="${esc(m.user_id)}"${chatPara === m.user_id ? ' selected' : ''}>${esc(chatQuem(m.user_id))}</option>`).join('')}</select>${chatPara ? '<small>só vocês dois leem</small>' : ''}</label>`
+    : '';
+}
+document.addEventListener('change', e => {
+  if (!e.target.matches || !e.target.matches('[data-chatpara]')) return;
+  chatPara = e.target.value;
+  document.querySelectorAll('.cpara').forEach(x => {
+    x.outerHTML = chatParaHTML();
+  });
+  document.querySelectorAll('.chatf input').forEach(i => (i.placeholder = chatPh()));
+});
+const chatPh = () => (chatPara ? 'Mensagem privada para ' + chatQuem(chatPara) + '…' : 'Mensagem para a mesa…');
+function chatBoxHTML(id) {
+  return `<div class="chatbox"><div class="clist" id="${id}" aria-live="polite">${chatMsgsHTML()}</div>${sesChatOff ? '' : `${chatParaHTML()}<form class="chatf" autocomplete="off"><input name="m" maxlength="1000" placeholder="${esc(chatPh())}" aria-label="Mensagem">` + `<button class="btn pri" type="submit">Enviar</button></form>`}</div>`;
+}
+function chatRender() {
+  ['sesChatL', 'dockChatL'].forEach(id => {
+    const el = $('#' + id);
+    if (!el) return;
+    const perto = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    el.innerHTML = chatMsgsHTML();
+    if (perto || el.dataset.ini !== '1') {
+      el.scrollTop = el.scrollHeight;
+      el.dataset.ini = '1';
+    }
+  });
+  sesDock();
+}
+async function chatEnvia(txt, para) {
+  txt = String(txt || '')
+    .trim()
+    .slice(0, 1000);
+  if (!txt || !SES || sesChatOff) return;
+  const mf = (sesMembros.find(m => m.user_id === SBuser.id) || {}).ficha_id;
+  const r = await SB.from('sessao_chat').insert({
+    sessao: SES.id,
+    user_id: SBuser.id,
+    nick: sesNick(),
+    personagem: (fichas[mf] && fichas[mf].nome) || '',
+    texto: txt,
+    ...(para ? { para } : {})
+  });
+  if (r && r.error) {
+    if (para) {
+      sesAvisoTxt(
+        'Mensagem privada não enviada: ' + (/row-level|policy/i.test(r.error.message || '') ? 'essa pessoa não está mais na mesa.' : esc(r.error.message || ''))
+      );
+      return;
+    }
+    if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
+      sesChatOff = true;
+      chatRender();
+    } else sesAvisoTxt('Mensagem não enviada: ' + r.error.message);
+    return;
+  }
+  sesPuxaChat();
+}
+function sesDock() {
+  if (view === 'inicio') retPinta();
+  let fab = $('#chatFab'),
+    dock = $('#chatDock');
+  const on = !!(SES && SBuser && view !== 'sessao' && sesMundo(SES) === modoSis());
+  if (!on) {
+    if (fab) fab.hidden = true;
+    if (dock) dock.hidden = true;
+    document.body.classList.remove('comchat');
+    return;
+  }
+  if (!fab) {
+    fab = document.createElement('button');
+    fab.id = 'chatFab';
+    fab.dataset.a = 'chatdock';
+    document.body.appendChild(fab);
+  }
+  document.body.classList.add('comchat');
+  fab.hidden = false;
+  fab.setAttribute('aria-label', 'Chat da sessão' + (sesNaoLidas ? `, ${sesNaoLidas} novas` : ''));
+  fab.innerHTML = `💬${sesNaoLidas ? `<span>${sesNaoLidas > 9 ? '9+' : sesNaoLidas}</span>` : ''}`;
+  if (!chatAberto) {
+    if (dock) dock.hidden = true;
+    return;
+  }
+  if (!dock) {
+    dock = document.createElement('section');
+    dock.id = 'chatDock';
+    dock.setAttribute('aria-label', 'Chat da sessão');
+    document.body.appendChild(dock);
+  }
+  if (dock.hidden || !dock.dataset.s || dock.dataset.s !== SES.id) {
+    dock.dataset.s = SES.id;
+    dock.innerHTML =
+      `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="min-width:0;overflow-wrap:anywhere">💬` +
+      ` ${esc(SES.nome)}</b>` +
+      `<button class="x" data-a="chatdock" aria-label="Fechar chat">×</button></div>${chatBoxHTML('dockChatL')}`;
+    dock.hidden = false;
+    const l = $('#dockChatL');
+    if (l) {
+      l.scrollTop = l.scrollHeight;
+      l.dataset.ini = '1';
+    }
+  }
+}
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id !== 'mp-vtt' || !t.files || !t.files[0]) return;
+  const st = $('#mp-st'),
+    diz = x => {
+      if (st) st.textContent = x;
+    };
+  t.disabled = true;
+  try {
+    const V = await vttPoe(t.files[0], diz);
+    closeModal();
+    show({
+      label: 'Mapa importado',
+      total: V.W + ' × ' + V.H,
+      det:
+        V.paredes.length +
+        ' paredes, ' +
+        V.portas.length +
+        ' portas e ' +
+        V.luzes.length +
+        ' luzes.' +
+        (V.paredes.length ? ' A visão dinâmica foi ligada.' : '')
+    });
+  } catch (err) {
+    diz('Não foi possível importar: ' + (err instanceof SyntaxError ? 'não é um arquivo Universal VTT' : err.message || err) + '.');
+  }
+  t.disabled = false;
+  t.value = '';
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('.chatf');
+  if (!f) return;
+  e.preventDefault();
+  const i = f.querySelector('input');
+  const t = i.value;
+  i.value = '';
+  chatEnvia(t, chatPara);
+  i.focus();
+});
+async function verMembro(u) {
+  if (!SES || !SB) {
+    location.hash = 'sessao';
+    return;
+  }
+  const m = sesMembros.find(x => x.user_id === u) || {};
+  if (u === SBuser.id && m.ficha_id && fichas[m.ficha_id]) {
+    openFicha(m.ficha_id);
+    return;
+  }
+  view = 'ficha';
+  ['inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].forEach(v => ($('#v-' + v).hidden = v !== 'ficha'));
+  document.body.dataset.view = 'ficha';
+  $('#v-ficha').innerHTML = '<div class="info" style="margin-top:20px">Carregando ficha…</div>';
+  try {
+    const r = await SB.rpc('ficha_da_sessao', { p_sessao: SES.id, p_user: u });
+    if (r.error) throw r.error;
+    const d = r.data;
+    if (!d || d.deleted) throw 0;
+    RO = true;
+    RO_INFO = { dono: m.nick || '', volta: 'sessao' };
+    const f = norm(clone(d));
+    f.id = RO_ID;
+    fichas[RO_ID] = f;
+    cur = RO_ID;
+    if (mundoDe(f) !== modoSis()) {
+      PF.sis = mundoDe(f);
+      try {
+        localStorage.setItem(PF_K, JSON.stringify(PF));
+      } catch (e) {}
+      document.documentElement.dataset.sis = modoSis();
+    }
+    document.body.classList.add('ro');
+    tab = 'geral';
+    renderFicha();
+    scrollTo(0, 0);
+  } catch (e) {
+    RO_INFO = { volta: 'sessao' };
+    $('#v-ficha').innerHTML =
+      `<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Voltar` +
+      ` à sessão</button>` +
+      `</div>`;
+  }
+}

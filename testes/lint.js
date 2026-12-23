@@ -46,13 +46,19 @@ const CONFIG=[{languageOptions:{ecmaVersion:'latest',sourceType:'script',
 const linter=new Linter({configType:'flat'});
 const msgs=linter.verify(cod,CONFIG).map(x=>({...x,ond:local(x)}));
 // os módulos (src/mod/) são lidos como módulos: enxergam os nomes globais do site, mas os seus não vazam
-const globaisSite=Object.fromEntries(linter.getSourceCode().scopeManager.globalScope.variables.map(v=>[v.name,'readonly']));
+// let/var do site podem ser mudados pelos módulos (a mesa, em src/mod/mesa, muda SES, sesAba...); const e funções ficam só de leitura
+const globaisSite=Object.fromEntries(linter.getSourceCode().scopeManager.globalScope.variables.map(v=>[v.name,v.defs.some(d=>d.parent&&d.parent.kind!=='const')?'writable':'readonly']));
+const usadosPorModulos=new Set();
 for(const M of modulos()){
   const cfg=[{...CONFIG[0],languageOptions:{...CONFIG[0].languageOptions,sourceType:'module',globals:{...CONFIG[0].languageOptions.globals,...globaisSite}}}];
   const ml=[0];for(let i=0;i<M.cod.length;i++)if(M.cod[i]==='\n')ml.push(i+1);
-  for(const x of linter.verify(M.cod,cfg)){const off=ml[x.line-1]+(x.column||1)-1,p=M.partes.find(q=>off>=q.ini&&off<q.fim)||M.partes[M.partes.length-1];
+  const res=linter.verify(M.cod,cfg);
+  {const g=linter.getSourceCode().scopeManager.globalScope;for(const r of g.through)usadosPorModulos.add(r.identifier.name);for(const v of g.variables)if(v.references.length)usadosPorModulos.add(v.name)}
+  for(const x of res){const off=ml[x.line-1]+(x.column||1)-1,p=M.partes.find(q=>off>=q.ini&&off<q.fim)||M.partes[M.partes.length-1];
     msgs.push({...x,ond:`src/${p.arq}:${M.cod.slice(p.ini,off).split('\n').length}`})}
 }
+// um nome do site que só os módulos usam (a mesa, em src/mod/mesa) não está "sem uso"
+for(let i=msgs.length-1;i>=0;i--){const x=msgs[i],n=x.ruleId==='no-unused-vars'&&(x.message.match(/^'([^']+)' is (defined|assigned)/)||[])[1];if(n&&usadosPorModulos.has(n))msgs.splice(i,1)}
 const fatal=msgs.filter(x=>x.fatal);
 if(fatal.length){for(const x of fatal)console.log(x.ond,x.message);process.exit(1)}
 
