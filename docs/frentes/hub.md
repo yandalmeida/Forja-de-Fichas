@@ -29,6 +29,11 @@ Branch `claude/hub`; **vai ao ar só completo** (decisão do dono, 23/12/2026). 
   Banco: `banco/2026-12-23_mesas_publicas.sql` (colunas novas em `sessoes` com padrão privado, `pedidos_mesa`, funções; a vitrine
   não entrega o código da mesa: entra-se por `pedir_mesa(anuncio_id)`) + `testes/banco_mesas_publicas.mjs` (35 ok).
 
+- Revisão independente (23/12): correções na página e `banco/2026-12-23_hub_ajustes.sql` (**aplicado**; teste
+  `testes/banco_hub_ajustes.mjs`, 21 ok): pedidos sem leitura direta (o código da mesa vazava), `meu_codigo()`/`dar_medalha()`,
+  `criada` pela hora do banco nos limites, formato do anúncio, `for update` nas vagas, `ha_bloqueio` fechada, `medalhas_de` respeita bloqueio.
+  `testes/banco_falso.js` começa em `#inicio` quando não há endereço (os testes antigos esperam a tela do sistema).
+
 ## Falta
 - ~~Pix~~ feito (`src/mod/hub/030-apoie.js`: BR Code estático + QR em SVG gerado com segno; testes conferem).
 - Aplicar o SQL da etapa 5; revisão geral; publicar o hub inteiro numa versão (sem esquecer CLAUDE.md, organizacao.md, registro).
