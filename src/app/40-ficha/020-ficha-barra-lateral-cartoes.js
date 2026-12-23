@@ -527,7 +527,7 @@ function renderFicha() {
         ` autocomplete="off" aria-label="Procurar magia">`) +
       `<div class="chips">${[
         ['', 'Todas'],
-        ['prep', 'Preparadas'],
+        ['prep', termoDoModo('preparadas', f)],
         ['Ação$', 'Ação'],
         ['Ação bônus', 'Bônus'],
         ['Reação', 'Reação']
@@ -549,7 +549,7 @@ function renderFicha() {
                       ` class="dot livre ${m.livre ? 'on' : ''}" data-a="livre" data-v="${m.i}" aria-label="Sem custo" aria-pressed="${!!m.livre}" title="Sem` +
                       ` custo: não conta no limite de ${nv ? 'preparadas' : 'truques'}">` +
                       `</button><button class="rl2" data-a="infomag" data-v="${m.i}" style="min-height:40px"><b>${esc(m.nome)}</b>${m.usos && +m.usos.max ? `<span class="usos" aria-label="${+m.usos.max - (+m.usos.u || 0)} de ${m.usos.max} usos sem espaço">${Array.from({ length: +m.usos.max }, (_, j) => `<i class="${j < (+m.usos.u || 0) ? 'gasto' : ''}" data-a="musopip" data-v="${m.i}" data-k="${j}"></i>`).join('')}</span>` : ''}<small>${[d && d.conc ? 'Concentração' : '', d && d.rit ? 'Ritual' : '', m.tag || '', c.casters.length > 1 && m.cls && CL[m.cls] ? CL[m.cls].n : '', d ? esc(d.t) : m.dano ? esc(m.dano) : ''].filter(Boolean).join(' · ')}</small>` +
-                      `</button><button class="btn sm${nv ? ' pri' : ''}" data-a="cast" data-v="${m.i}">${nv ? 'Conjurar' : 'Usar'}</button>` +
+                      `</button><button class="btn sm${nv ? ' pri' : ''}" data-a="cast" data-v="${m.i}">${nv ? termoDoModo('conjurar', f) : 'Usar'}</button>` +
                       `<button class="x" data-a="rmmag" data-v="${m.i}" aria-label="Remover">×</button></div>`
                     );
                   })
@@ -722,7 +722,7 @@ function renderFicha() {
 ` +
         `  <div class="card">`) +
       `<h3>Classes e nível <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">nível ${c.lvl}</span>` +
-      (`</h3>${f.classes.map((x, i) => `<div class="cr"><div><label>Classe</label><select data-cl="c" data-i="${i}">${optsCl(f, x.c)}</select>` + `</div><div><label>Nível</label><input type="number" min="1" max="20" inputmode="numeric" data-cl="n" data-i="${i}" value="${x.n}">` + `</div><div><label>Subclasse</label>${+x.n >= R.subNv(x.c, f.sis) ? `<select data-cl="sk" data-i="${i}">${subOpts(x.c, x.sk, f)}</select>${x.sk === 'custom' ? `<input data-cl="sub" data-i="${i}" value="${esc(x.sub || '')}" placeholder="Nome" style="margin-top:6px" aria-label="Nome da subclasse">` : x.sk && R.subDe(x) ? `<div style="margin-top:4px">${seloHTML(R.subDe(x).pk)}</div>` : ''}` : `<div class="mute" style="min-height:44px;display:flex;align-items:center;font-size:14px">nível ${R.subNv(x.c, f.sis)}</div>`}</div>${i ? `<button class="x" data-a="rmclasse" data-v="${i}" aria-label="Remover classe">×</button>` : '<span></span>'}</div>`).join('')}
+      (`</h3>${f.classes.map((x, i) => `<div class="cr"><div><label>Classe</label><select data-cl="c" data-i="${i}">${optsCl(f, x.c)}</select>` + `</div><div><label>Nível</label><input type="number" min="1" max="20" inputmode="numeric" data-cl="n" data-i="${i}" value="${x.n}">` + `</div><div><label>${termoDoModo('subclasse', f)}</label>${+x.n >= R.subNv(x.c, f.sis) ? `<select data-cl="sk" data-i="${i}">${subOpts(x.c, x.sk, f)}</select>${x.sk === 'custom' ? `<input data-cl="sub" data-i="${i}" value="${esc(x.sub || '')}" placeholder="Nome" style="margin-top:6px" aria-label="Nome da subclasse">` : x.sk && R.subDe(x) ? `<div style="margin-top:4px">${seloHTML(R.subDe(x).pk)}</div>` : ''}` : `<div class="mute" style="min-height:44px;display:flex;align-items:center;font-size:14px">nível ${R.subNv(x.c, f.sis)}</div>`}</div>${i ? `<button class="x" data-a="rmclasse" data-v="${i}" aria-label="Remover classe">×</button>` : '<span></span>'}</div>`).join('')}
 ` +
         `  <div class="row" style="gap:8px;flex-wrap:wrap">${c.lvl < maxL(f) ? '<button class="btn sm pri" data-a="lvl">⬆ Subir de nível</button>' : ''}${c.lvl > 1 ? '<button class="btn sm ghost" data-a="lvldesce">⬇ Descer de nível</button>' : ''}${f.classes.length > 1 ? `<button class="chip${f.gest ? ' on' : ''}" data-a="gest" aria-pressed="${!!f.gest}" title="O nível do personagem passa a ser o da maior` + ` classe, e não a soma. PV por nível usam o maior dado de vida.">Classes em paralelo (gestalt)</button>` : ''}</div>
 ` +

@@ -322,7 +322,7 @@ with sync_playwright() as p:
     ok('Tomo filtra o conteudo do kit',E("document.querySelectorAll('#v-tomo .cptv').length")>=40 and E("[...document.querySelectorAll('#v-tomo .cptv h3')].every(h=>h.querySelector('.cpemk'))") and 'Sandevistan Experimental' in E("document.querySelector('#v-tomo').innerText"),E("document.querySelectorAll('#v-tomo .cptv').length"))
     E("act.cptFonte({dataset:{v:'core'}})");ok('Tomo so do livro basico nao mostra o kit',not E("!!document.querySelector('#v-tomo .cptv .cpemk')"))
     vai(g,E,'inicio');ordem=lambda m:E("poeModo('%s'),[...document.querySelectorAll('#hero .atalhos>*')].filter(e=>e.offsetParent).map(e=>e.querySelector('b').textContent).join('|')"%m)
-    ok('menu na mesma ordem nos dois modos',ordem('cpr')=='Sessões|Oficina|Tomo|Importar' and ordem('dnd')=='Sessões|Oficina|Tomo|Importar',[ordem('cpr'),ordem('dnd')]);E("poeModo('cpr')")
+    ok('menu na mesma ordem nos dois modos',ordem('cpr')=='Sessões|Oficina|Data Pool|Importar' and ordem('dnd')=='Sessões|Oficina|Tomo|Importar',[ordem('cpr'),ordem('dnd')]);E("poeModo('cpr')")
     E("document.querySelector('#hero [data-a=nova]').click()");g.wait_for_timeout(150)
     E("cw.fontes=['core','cemk'];cw.metodo='rato';cw.papel='solo';cwRolaRato(5);cw.passo=4;cpWzRender()")
     ok('equipamento do pacote legivel: lista sem fundo amarelo e opcoes com texto visivel',E("getComputedStyle(document.querySelector('#v-nova ul.cpkit')).backgroundColor") in ('rgba(0, 0, 0, 0)','transparent') and E("(b=>getComputedStyle(b).color!==getComputedStyle(b).backgroundColor)(document.querySelector('#v-nova [data-a=cwEsc]:not(.on)'))"))

@@ -212,8 +212,12 @@ const fhFoto = f => ({
   hd: fhK(f.hd),
   it: (f.itens || []).map(x => [x.n, +x.q || 0, +x.cg || 0]),
   mu: (f.magias || []).map(x => [x.nome, +(x.usos || {}).u || 0]),
-  nv: (f.classes || []).reduce((a, x) => a + (+x.n || 0), 0)
+  nv: (f.classes || []).reduce((a, x) => a + (+x.n || 0), 0),
+  // Cyberpunk: o desfazer também volta a munição de cada arma (f.cp.armas[].mun)
+  cm: ehCpr(f) ? ((f.cp || {}).armas || []).map(x => [x.n, +x.mun || 0]) : []
 });
+// PV máximo para o desfazer: o Cyberpunk tem conta própria (cpCalc)
+const fhPvMax = f => (ehCpr(f) && typeof cpCalc === 'function' ? cpCalc(f).pv : calc(f).pv);
 const fhIgual = (a, b) => JSON.stringify(a) === JSON.stringify(b),
   fhMesmos = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
 function fhSave(f) {
@@ -223,6 +227,7 @@ function fhSave(f) {
   if (!a || FH.mudo || CB.ref || a.nv !== n.nv || fhIgual(a, n)) return;
   const m = (x, y) => fhMesmos(x, y) || fhIgual(x, y);
   if (!m(a.it, n.it) && fhIgual({ ...a, it: 0 }, { ...n, it: 0 })) return;
+  if (!m(a.cm || [], n.cm || []) && fhIgual({ ...a, cm: 0 }, { ...n, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
   const t = Date.now(),
     u = FH.L[FH.L.length - 1];
   if (u && u.id === f.id && t - u.t < 500) {
@@ -262,6 +267,10 @@ function fhTx(E_) {
     a.mu.forEach((x, i) => {
       if (!fhIgual(x, d.mu[i])) P.push(x[0]);
     });
+  if (fhMesmos(a.cm || [], d.cm || []))
+    (a.cm || []).forEach((x, i) => {
+      if (x[1] !== d.cm[i][1]) P.push('munição de ' + x[0]);
+    });
   if (a.co !== d.co) P.push(d.co ? 'concentração em ' + d.co : 'fim da concentração');
   if (a.mo !== d.mo && !P.length) P.push('teste contra a morte');
   return P.slice(0, 3).join(', ') + (P.length > 3 ? ' e mais ' + (P.length - 3) : '') || 'mudança';
@@ -271,10 +280,23 @@ function fhAplica(E_, volta) {
   if (!f || f.deleted) return;
   const a = volta ? E_.a : E_.d,
     d = volta ? E_.d : E_.a,
-    c = calc(f),
     n = (cur, x, y) => Math.max(0, (+cur || 0) + x - y);
   f.pv = f.pv || {};
-  f.pv.atual = Math.min(c.pv, n(f.pv.atual, a.at, d.at));
+  f.pv.atual = Math.min(fhPvMax(f), n(f.pv.atual, a.at, d.at));
+  {
+    const armas = (f.cp || {}).armas || [];
+    if (
+      ehCpr(f) &&
+      fhMesmos(a.cm || [], d.cm || []) &&
+      fhMesmos(
+        a.cm || [],
+        armas.map(x => [x.n])
+      )
+    )
+      a.cm.forEach((x, i) => {
+        if (x[1] !== d.cm[i][1]) armas[i].mun = n(armas[i].mun, x[1], d.cm[i][1]);
+      });
+  }
   f.pv.temp = n(f.pv.temp, a.te, d.te);
   f.pactUsed = n(f.pactUsed, a.pu, d.pu);
   [

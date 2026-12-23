@@ -28,7 +28,7 @@ A conta 1 avisa aqui quando a etapa começar e quando acabar.
 | Leva | O que entra | Itens da análise | Conta | Situação |
 |---|---|---|---|---|
 | 1. Urgentes | talentos repetidos; CSS fora da página (limite de 200 KB); ficha do Cyberpunk com volta à sessão e aviso de somente leitura; Fúria e "zera ao fim do combate"; Atirador de Elite; Conjurador de Guerra; exaustão; CA sem armadura do SW5e; textos vencidos do SW5e; botão desligado com cara de ligado; nome em inglês da Bolsa | B1, Q1, P1/B2, A1, A2, A4, A5, A9, S1, P6, B5, D4 | 1 | ✅ 2026.12.25-g (A9: falta o PV máximo pela metade da exaustão 4 de 2014) |
-| 2. Base comum dos modos | registro de ganchos por modo em `SISTEMAS`; menu da tela inicial único; biblioteca de tokens, compartilhar e desfazer no Cyberpunk; opções de tema que não fazem nada; mesmo texto e posição para a mesma coisa; ficha do Cyberpunk no celular; palavras do D&D no SW5e | Q5, P14, P2, P4, P5, P7, P13, B6, B8 | 1 (2 na ficha do Cyberpunk) | |
+| 2. Base comum dos modos | registro de ganchos por modo em `SISTEMAS`; menu da tela inicial único; biblioteca de tokens, compartilhar e desfazer no Cyberpunk; opções de tema que não fazem nada; mesmo texto e posição para a mesma coisa; ficha do Cyberpunk no celular; palavras do D&D no SW5e | Q5, P14, P2, P4, P5, P7, P13, B6, B8 | 1 (2 na ficha do Cyberpunk) | parte 1 ✅ 2026.12.25-j (ver abaixo) |
 | 3. Paridade de telas | almanaque e importar PDF do SW5e; condições de cada sistema; Regras da mesa, descanso e cura no Cyberpunk; consulta igual nos três; encontros e sons por sistema | P3, P8, P10, P11/S5, P12, P15, P16, C10 | 1 e 2 | |
 | 4. Automação D&D | dano extra preso à concentração; Destruições; empurrões; "usar de novo"; truques; Auxílio, Dissipar, Revivificar; subclasses, talentos de 2024, varinhas e poções | A3, A6–A8, A10–A18 | 1 | |
 | 5. Automação SW5e | recursos de classe, tipos de dano, bestiário corrigido, poderes, propriedades das armas | S2–S4, S6, S9–S13 | 1 | |
@@ -38,6 +38,24 @@ A conta 1 avisa aqui quando a etapa começar e quando acabar.
 | 8b. Módulos de mesa, ficha e núcleo | separar o estado da mesa; mesa, ficha e núcleo em `src/mod/` | Q6 | 1 (conta 2 segue as regras acima) | |
 | 9. Suplementos do SW5e | Expanded Content, Wretched Hives, Starships | — | 1 | |
 
+### Leva 2, parte 1 (2026.12.25-j)
+
+- `SISTEMAS` (10-nucleo/070) virou o registro do que cada modo tem: `consulta` (nome da enciclopédia), `oficina`, `exemplo`, `pdf` e
+  `termos` (magias/poderes/programas, subclasse/arquétipo/papel, moedas, conjurar, preparadas). `sistemaAtual()`, `termoDoModo(chave, f)`.
+- Atalhos da tela inicial montados por `atalhosDoModoHTML()` (os mesmos quatro nos três modos; `#atalhos` em `pagina.html`); `telasDoModo()`
+  (chamado por `PFaplica`) acerta o botão da enciclopédia e a ficha de exemplo.
+- Importar no SW5e aceita só o arquivo da Forja (PDF de SW5e ainda não lê: P3 continua na leva 3).
+- Conta e aparência da ficha não mostram as opções de tema que o SW5e e o Cyberpunk ignoram (`temaFixoNaConta`, `temaHTML`).
+- Biblioteca de tokens também na mesa do Cyberpunk; "Compartilhar por link" no menu ⋯ de qualquer ficha (`act.fccomp`).
+- Desfazer na ficha do Cyberpunk (PV e munição: `fhFoto.cm`, `fhPvMax`). "Continuar a ficha?" igual nos três modos, num quadro do site
+  (`act.nova`/`novacont`/`novazero`; tirou o `confirm()` do Cyberpunk). Tomo com "← Início" como Holocron e Data Pool.
+- Palavras do D&D no SW5e: barra do celular, "Conhecidos", "Usar", "Arquétipo", "créditos" na loja.
+- Falta da leva 2: os outros ganchos por modo (criação, consulta, loja, saque), criar mesa com o mesmo passo nos três, encontros e saque no
+  mesmo lugar da barra, sortear nome no D&D e no SW5e, e os pedidos à conta 2 abaixo.
+
 ## Pedidos entre contas
 
 (uma linha por pedido: data · quem pede · o que · arquivo)
+- 23/12/2026 · conta 1 pede à conta 2 · ficha do Cyberpunk no celular no padrão do D&D (barra do pé com PV e abas, cabeçalho só uma vez, sem o "↑" solto, dado flutuante sem cobrir o PV) (B6) · `90-cyberpunk/010`, CSS `36-cpr-ficha.css`
+- 23/12/2026 · conta 1 pede à conta 2 · aba "Notas" → "Anotações" (`CP_ABAS`) e trocar os `confirm()` do navegador pelos quadros do site (rascunho, trocar papel, Oficina, NET) · `90-cyberpunk`, `src/mod/cpr-*`
+- 23/12/2026 · conta 1 avisa a conta 2 · `cpRenderFicha` agora começa com `faixaDaFichaHTML(f)` e o botão de desfazer `fhBt(f)`; `testes/cyberpunk.py` linha 313 espera "Data Pool" nos atalhos

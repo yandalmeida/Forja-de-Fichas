@@ -1233,7 +1233,7 @@ function renderTomo() {
   if (!id) TOMO.c = c;
   else if (c !== 'comparar') TOMO.c = c;
   el.innerHTML =
-    `<div class="tomo"><div class="tmto"><a class="tmvo" href="${c ? '#tomo' : '#inicio'}">‹ ${c ? 'Tomo das Brasas' : 'Início'}</a>` +
+    `<div class="tomo"><div class="tmto"><a class="tmvo" href="${c ? '#tomo' : '#inicio'}">← ${c ? 'Tomo das Brasas' : 'Início'}</a>` +
     (`<div class="tmbu"><input type="search" id="tmq" value="${esc(TOMO.q)}" placeholder="${c && c !== 'comparar' ? 'Buscar no Tomo inteiro' : 'Buscar classe, magia, talento, regra…'}"` +
       ` aria-label="Buscar no Tomo" autocomplete="off">`) +
     `</div><div class="seg tmed" role="group" aria-label="Edição das regras">${['24', '14'].map(v => `<button data-a="tmed" data-v="${v}" class="${ed === v ? 'on' : ''}" aria-pressed="${ed === v}">20${v}</button>`).join('')}</div>` +

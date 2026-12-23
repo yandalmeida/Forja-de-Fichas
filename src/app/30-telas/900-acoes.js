@@ -1,19 +1,28 @@
 /* ---- ações das telas (início, assistente): o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 Object.assign(act, {
+  /* Nova ficha, igual nos três sistemas: quem saiu no meio do assistente pode continuar de onde parou (antes só o Cyberpunk
+     oferecia, com o confirm() do navegador). O rascunho de cada sistema fica na memória: cw no Cyberpunk, w no D&D e no SW5e. */
   nova() {
-    if (modoSis() === 'sw5e') {
-      w = swNovoRascunho();
-      go('nova');
-      return;
-    }
-    if (modoSis() === 'cpr') {
-      /* quem saiu no meio do assistente pode continuar de onde parou */
-      const continuar = cw && cw.passo > 0 && confirm('Continuar a ficha de Cyberpunk que você estava criando? (Cancelar começa outra do zero.)');
-      if (!continuar) cw = cpNovoRasc();
-      go('nova');
-      return;
-    }
-    w = newDraft();
+    const m = modoSis(),
+      andamento = m === 'cpr' ? cw && cw.passo > 0 : w && w.step > 0 && (m === 'sw5e') === (w.mundo === 'sw5e');
+    if (!andamento) return act.novazero();
+    modal(
+      `<h3>Continuar a ficha?</h3><p class="mute" style="margin:0 0 12px">Você saiu do assistente no meio de uma ficha${
+        (m === 'cpr' ? cw.nome : w.nome) ? ' (<b>' + esc(m === 'cpr' ? cw.nome : w.nome) + '</b>)' : ''
+      }. Quer continuar de onde parou?</p>` +
+        `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="novazero">Começar outra</button>` +
+        `<button class="btn pri" data-a="novacont">Continuar</button></div>`
+    );
+  },
+  novacont() {
+    closeModal();
+    go('nova');
+  },
+  novazero() {
+    closeModal();
+    const m = modoSis();
+    if (m === 'cpr') cw = cpNovoRasc();
+    else w = m === 'sw5e' ? swNovoRascunho() : newDraft();
     go('nova');
   },
   abrir(b) {
@@ -209,9 +218,12 @@ Object.assign(act, {
   },
   importar() {
     modal(
-      `<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label><input id="impf" type="file" accept=".pdf,.json,application/pdf,application/json,text/plain">` +
-        (`<p class="mute" style="font-size:14px;margin:8px 0 0"><b>PDF:</b> ${modoSis() === 'cpr' ? 'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.' : 'a ficha preenchida no computador ou exportada do D&D Beyond.'} O` +
-          ` site lê, você confere e ele cria a ficha. O arquivo não sai do seu aparelho.<br>`) +
+      `<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label><input id="impf" type="file" accept="${sistemaAtual().pdf ? '.pdf,application/pdf,' : ''}.json,application/json,text/plain">` +
+        (`<p class="mute" style="font-size:14px;margin:8px 0 0">` +
+          (sistemaAtual().pdf
+            ? `<b>PDF:</b> ${modoSis() === 'cpr' ? 'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.' : 'a ficha preenchida no computador ou exportada do D&D Beyond.'} O` +
+              ` site lê, você confere e ele cria a ficha. O arquivo não sai do seu aparelho.<br>`
+            : '<b>PDF:</b> ainda não lê fichas de SW5e em PDF.<br>')) +
         (`<b>.json:</b> uma ficha exportada da Forja.</p></div><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Colar` +
           ` o texto exportado da Forja</summary>`) +
         `<label for="imp" class="so-leitor">Texto exportado</label><textarea id="imp" style="min-height:140px;font-size:13px">` +

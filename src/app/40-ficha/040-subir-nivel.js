@@ -30,7 +30,7 @@ function renderLu() {
     `</div>
  ${lu.hp === 'rolar' ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-a="luroll" data-v="${d}">${lu.roll ? 'Rolar de novo' : 'Rolar'}</button>${lu.roll ? `<span>Resultado <b>${lu.roll}</b> ${sg(c.m.con)} = <b>+${Math.max(1, lu.roll + c.m.con)} PV</b></span>` : ''}</div>` : ''}</section>`;
   if (needSub)
-    h += `<section><label for="lu-sk">Subclasse de ${esc(CL[cls].n)}</label><select id="lu-sk" data-lu="sk" data-r>${subOpts(cls, lu.sk, f)}</select>${lu.sk === 'custom' ? `<input data-lu="subTxt" value="${esc(lu.subTxt)}" placeholder="Nome da subclasse (ex.: Espadachim)" style="margin-top:6px" aria-label="Nome da subclasse">` : ''}${lu.err === 'sub' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha a subclasse.</p>' : ''}</section>`;
+    h += `<section><label for="lu-sk">${termoDoModo('subclasse', f)} de ${esc(CL[cls].n)}</label><select id="lu-sk" data-lu="sk" data-r>${subOpts(cls, lu.sk, f)}</select>${lu.sk === 'custom' ? `<input data-lu="subTxt" value="${esc(lu.subTxt)}" placeholder="Nome da subclasse (ex.: Espadachim)" style="margin-top:6px" aria-label="Nome da subclasse">` : ''}${lu.err === 'sub' ? '<p style="color:var(--acc);margin:4px 0 0">Escolha a subclasse.</p>' : ''}</section>`;
   if (asi)
     h +=
       `<section><label>Aumento no Valor de Atributo</label><div class="seg"><button data-a="luset" data-k="asi" data-v="2" class="${lu.asi === '2' ? 'on' : ''}">+2` +
@@ -160,7 +160,7 @@ function escSub(i) {
     x = f.classes[i],
     subs = Object.fromEntries(Object.entries(R.SUB[x.c] || {}).filter(([, v]) => okPk(f, v)));
   modal(
-    `<h3>Subclasse de ${esc(CL[x.c].n)}</h3>${Object.entries(subs)
+    `<h3>${termoDoModo('subclasse', f)} de ${esc(CL[x.c].n)}</h3>${Object.entries(subs)
       .map(
         ([k, s]) =>
           `<button class="card" data-a="setsub" data-k="${i}" data-v="${k}" style="text-align:left;cursor:pointer">` +

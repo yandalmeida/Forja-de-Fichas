@@ -1028,7 +1028,7 @@ function infoMag(i) {
         .join('')}</select>` +
       `<button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>
  <div class="row" style="justify-content:flex-end">` +
-      `<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">${+sp.nv ? 'Conjurar' : 'Usar'}</button>` +
+      `<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">${+sp.nv ? termoDoModo('conjurar', f) : 'Usar'}</button>` +
       `</div>`
   );
 }

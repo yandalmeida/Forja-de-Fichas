@@ -1,0 +1,18 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Os três sistemas no mesmo padrão",
+ "novo": [
+  "Tela inicial com os mesmos atalhos nos três sistemas: Sessões, Oficina, a enciclopédia de cada um (Tomo, Holocron ou Data Pool) e Importar",
+  "Compartilhar por link no menu ⋯ de qualquer ficha, inclusive de Cyberpunk",
+  "Ficha de Cyberpunk com o botão de desfazer (PV e munição)",
+  "Mesa de Cyberpunk com a sua biblioteca de tokens"
+ ],
+ "melhor": [
+  "Quem sai no meio da criação de uma ficha pode continuar de onde parou, nos três sistemas",
+  "SW5e fala a língua dele: Poderes, Arquétipo, Conhecidos e créditos",
+  "No SW5e e no Cyberpunk, a página da conta não mostra mais temas e fundos que só valem no D&D"
+ ],
+ "corrigido": [
+  "Importar no SW5e não cria mais uma ficha de D&D a partir de um PDF"
+ ]
+}

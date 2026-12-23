@@ -652,7 +652,7 @@ function mcHTMLwz(d) {
        `</div>
   <div><label for="mc-n${i}">Níveis</label><select id="mc-n${i}" data-mcw="n" data-i="${i}">${Array.from({ length: Math.min(cl.max || 20, +x.n + livre) }, (_, j) => `<option${j + 1 == x.n ? ' selected' : ''}>${j + 1}</option>`).join('')}</select>` +
        (`</div>
-  <div><label for="mc-s${i}">Subclasse</label>${+x.n >= nv ? `<select id="mc-s${i}" data-mcw="sk" data-i="${i}">${subOpts(x.c, x.sk || '', d)}</select>` : `<div class="info" style="min-height:44px">No nível ${nv}</div>`}</div>
+  <div><label for="mc-s${i}">${termoDoModo('subclasse')}</label>${+x.n >= nv ? `<select id="mc-s${i}" data-mcw="sk" data-i="${i}">${subOpts(x.c, x.sk || '', d)}</select>` : `<div class="info" style="min-height:44px">No nível ${nv}</div>`}</div>
 ` +
          `  <div>`) +
        `<button class="btn sm ghost" data-a="mcdel" data-v="${i}" style="color:var(--acc)">Remover</button></div>` +
@@ -789,7 +789,7 @@ function renderWz() {
       `</div>
   <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${optsCl(d, d.classe, 1)}</select>` +
       (`</div>
-  <div><label for="w-sk">Subclasse</label>${mainLv(d) >= R.subNv(d.classe, d.sis) ? `<select id="w-sk" data-w="sk" data-r>${subOpts(d.classe, d.sk, d)}</select>${d.sk === 'custom' ? `<input data-w="sub" value="${esc(d.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">` : ''}` : `<div class="info" style="min-height:44px">Escolhida no nível ${R.subNv(d.classe, d.sis)}</div>`}</div>
+  <div><label for="w-sk">${termoDoModo('subclasse')}</label>${mainLv(d) >= R.subNv(d.classe, d.sis) ? `<select id="w-sk" data-w="sk" data-r>${subOpts(d.classe, d.sk, d)}</select>${d.sk === 'custom' ? `<input data-w="sub" value="${esc(d.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">` : ''}` : `<div class="info" style="min-height:44px">Escolhida no nível ${R.subNv(d.classe, d.sis)}</div>`}</div>
 ` +
         `  <div>`) +
       `<label for="w-nv">Nível</label><select id="w-nv" data-w="nivel" data-r>${Array.from({ length: maxL(d) }, (_, i) => `<option${i + 1 == d.nivel ? ' selected' : ''}>${i + 1}</option>`).join('')}</select>` +

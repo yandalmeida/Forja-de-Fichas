@@ -3,11 +3,79 @@
    - Cyberpunk tem motor próprio: fichas com f.sis==='cpr' nunca passam pelos cálculos do D&D (ehCpr protege).
    - SW5e usa o motor do D&D (regras de 2014): a ficha tem f.sis==='2014' e f.mundo==='sw5e' (o mundo diz o conteúdo).
    O "mundo" de uma ficha ou de uma mesa é o modo a que ela pertence: a lista, a mesa e o "continuar com" mostram só o do modo atual. */
+/* Cada modo diz aqui o que tem e como chama as coisas; as telas comuns (atalhos da tela inicial, cabeçalho, textos) leem daqui.
+   Uma tela que um modo não tem fica visível neste registro, em vez de escondida num if espalhado (plano de padronização, Q5).
+   - consulta: nome da enciclopédia do modo (a rota #tomo abre a de cada um)
+   - oficina: o que a Oficina cria · exemplo: tem ficha de exemplo · pdf: importar PDF funciona
+   - termos: palavras que mudam entre os sistemas (use termoDoModo('magias') em vez de escrever "Magias") */
 const SISTEMAS = {
-  dnd: { nome: 'D&D', motor: '5e', icone: '⚔', proximo: 'sw5e' },
-  sw5e: { nome: 'SW5e', motor: '5e', icone: '★', proximo: 'cpr', temaFixo: true, fonte: 'Oxanium:wght@600;800' },
-  cpr: { nome: 'Cyberpunk RED', motor: 'cpr', icone: '⚡', proximo: 'dnd', temaFixo: true, fonte: 'Orbitron:wght@600;800' }
+  dnd: {
+    nome: 'D&D',
+    motor: '5e',
+    icone: '⚔',
+    proximo: 'sw5e',
+    consulta: { nome: 'Tomo das Brasas', curto: 'Tomo', desc: 'Enciclopédia' },
+    oficina: 'Crie homebrew',
+    exemplo: true,
+    pdf: true,
+    termos: { magias: 'Magias', magia: 'magia', subclasse: 'Subclasse', moedas: 'moedas', conjurar: 'Conjurar', preparadas: 'Preparadas' }
+  },
+  sw5e: {
+    nome: 'SW5e',
+    motor: '5e',
+    icone: '★',
+    proximo: 'cpr',
+    temaFixo: true,
+    fonte: 'Oxanium:wght@600;800',
+    consulta: { nome: 'Holocron', curto: 'Holocron', desc: 'Enciclopédia da galáxia' },
+    oficina: 'Crie conteúdo próprio',
+    exemplo: false,
+    pdf: false,
+    termos: { magias: 'Poderes', magia: 'poder', subclasse: 'Arquétipo', moedas: 'créditos', conjurar: 'Usar', preparadas: 'Conhecidos' }
+  },
+  cpr: {
+    nome: 'Cyberpunk RED',
+    motor: 'cpr',
+    icone: '⚡',
+    proximo: 'dnd',
+    temaFixo: true,
+    fonte: 'Orbitron:wght@600;800',
+    consulta: { nome: 'Data Pool', curto: 'Data Pool', desc: 'Consulta da Rede' },
+    oficina: 'Armas, cyberware e mais',
+    exemplo: false,
+    pdf: true,
+    termos: { magias: 'Programas', magia: 'programa', subclasse: 'Papel', moedas: 'eurodólares', conjurar: 'Usar', preparadas: 'Carregados' }
+  }
 };
+const sistemaAtual = () => SISTEMAS[modoSis()] || SISTEMAS.dnd;
+// palavra do sistema da ficha (ou do modo do site, sem ficha): termoDoModo('magias', f) → "Poderes" numa ficha de SW5e
+const termoDoModo = (chave, f) => ((f ? SISTEMAS[mundoDe(f)] : sistemaAtual()).termos || SISTEMAS.dnd.termos)[chave] || SISTEMAS.dnd.termos[chave];
+/* atalhos da tela inicial: os mesmos quatro em todos os modos, com o nome de cada sistema */
+function atalhosDoModoHTML() {
+  const S = sistemaAtual();
+  const item = (abre, ic, nome, desc) =>
+    (abre[0] === '#' ? `<a href="${abre}">` : `<button data-a="${abre}">`) +
+    `<span class="ic" aria-hidden="true">${ic}</span><span><b>${nome}</b><small>${desc}</small></span>` +
+    (abre[0] === '#' ? '</a>' : '</button>');
+  return (
+    item('#sessoes', '🎲', 'Sessões', 'Suas mesas') +
+    item('#oficina', '⚒', 'Oficina', esc(S.oficina)) +
+    item('#tomo', '📚', esc(S.consulta.curto), esc(S.consulta.desc)) +
+    item('importar', '📥', 'Importar', S.pdf ? 'PDF ou arquivo' : 'Arquivo da Forja')
+  );
+}
+// cabeçalho e tela inicial acompanham o modo (chamado por PFaplica)
+function telasDoModo() {
+  const S = sistemaAtual();
+  const nav = document.getElementById('atalhos');
+  if (nav) nav.innerHTML = atalhosDoModoHTML();
+  const tomo = document.getElementById('tomoBt');
+  if (tomo) {
+    tomo.title = S.consulta.nome + ' (enciclopédia)';
+    tomo.setAttribute('aria-label', S.consulta.nome + ', a enciclopédia');
+  }
+  document.querySelectorAll('[data-a=exemplo]').forEach(b => (b.hidden = !S.exemplo));
+}
 /* SW5e troca três perícias do D&D: Arcanismo vira Tecnologia, História vira Saber e Religião vira Piedade (de SAB).
    As chaves continuam as mesmas (arca, hist, reli); no modo SW5e os nomes da tela mudam (periciasDoModo) e o cálculo da
    ficha usa o atributo daqui quando a ficha é de SW5e (050-calculos-automaticos). */
@@ -80,6 +148,7 @@ function PFaplica() {
   r.classList.toggle('calmo', !!e.calmo);
   r.dataset.sis = modoSis();
   periciasDoModo();
+  telasDoModo();
   {
     const S = SISTEMAS[modoSis()],
       prox = SISTEMAS[S.proximo];
@@ -172,6 +241,26 @@ const D20_SVG =
   'aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" ' +
   'd="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 ' +
   '23m4.6-2.7L16 30l7.5-9.7"/></svg>';
+/* SW5e e Cyberpunk têm visual próprio (temaFixo): tema do site, claro/escuro, cor, fundo e fonte dos títulos não valem lá
+   (aplicaTema ignora). Em vez de mostrar opções que não fazem nada, a Conta diz isso e deixa só o que vale (letras, tamanho, efeitos). */
+function temaFixoNaConta(el) {
+  const temas = el.querySelector('.temas'),
+    secao = temas && temas.closest('section');
+  if (secao)
+    secao.innerHTML =
+      `<h3>Visual do ${esc(sistemaAtual().nome)}</h3><p class="mute cdica">Este sistema tem cores, fundo e letras de título próprios. ` +
+      `Os temas do site, o claro/escuro e os fundos valem no D&D; aqui ficam as letras dos textos, o tamanho e os efeitos.</p>`;
+  el.querySelectorAll('section.card').forEach(s => {
+    const h = s.querySelector('h3');
+    if (h && h.textContent.trim() === 'Ajuste fino') s.remove();
+  });
+  const titulos = [...el.querySelectorAll('section.card label')].find(l => l.textContent.trim() === 'Títulos');
+  if (titulos) {
+    const chips = titulos.nextElementSibling;
+    if (chips && chips.classList.contains('chips')) chips.remove();
+    titulos.remove();
+  }
+}
 function renderConta() {
   const el = $('#v-conta'),
     T = PF.tema || {},
@@ -237,6 +326,7 @@ function renderConta() {
     ['--acc', '--accInk', '--bg', '--panel', '--panel2', '--line'].forEach(v => b.style.setProperty(v, TEMA0[v]));
     temaVars(b.style, t);
   });
+  if (sistemaAtual().temaFixo) temaFixoNaConta(el);
   equilibra(el);
 }
 /* cores originais, para as prévias não herdarem o tema atual */
@@ -342,6 +432,14 @@ function temaVars(st, T) {
   }
 }
 function temaHTML(f) {
+  const h = temaHTMLCompleto(f);
+  // SW5e e Cyberpunk (temaFixo): modo, fundo e fonte dos títulos não valem (aplicaTema); ficam só cor e contorno do retrato
+  if (!(SISTEMAS[mundoDe(f)] || {}).temaFixo) return h;
+  const ini = h.indexOf('<label style="margin-top:10px">Modo</label>'),
+    fim = h.search(/<button class="btn sm ghost" data-a="temareset"|<\/div>\s*$/);
+  return ini > 0 && fim > ini ? h.slice(0, ini) + h.slice(fim) : h;
+}
+function temaHTMLCompleto(f) {
   const T = f.tema || {};
   return (
     `<div class="card"><h3>Aparência da ficha</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Só muda a aparência desta ficha.</p>

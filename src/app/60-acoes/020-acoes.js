@@ -975,11 +975,32 @@ Object.assign(act, {
       `<h3>${esc(f.nome || 'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(ehCpr(f) ? cpLinha(f) : classLine(f))}</p>` +
         `<div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(f.id)}" style="justify-content:flex-start">📖 Abrir ficha</button>` +
         `<button class="btn" data-a="fcdup" data-id="${esc(f.id)}" style="justify-content:flex-start">⧉ Duplicar</button>` +
+        `<button class="btn" data-a="fccomp" data-id="${esc(f.id)}" style="justify-content:flex-start">🔗 Compartilhar por link</button>` +
         (`<button class="btn" data-a="fcexp" data-id="${esc(f.id)}" style="justify-content:flex-start">⇪ Exportar</button>${ehCpr(f) ? '' : `<button class="btn" data-a="fctok" data-id="${esc(f.id)}" style="justify-content:flex-start">✨ Editar token</button>`}<button` +
           ` class="btn ghost" data-a="fcdel" data-id="${esc(f.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button>`) +
         `</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
         `</div>`
     );
+  },
+  // compartilhar por link pelo menu ⋯ da ficha: o mesmo cartão da aba Personagem do D&D, para os três sistemas
+  fccomp(b) {
+    const f = fichas[b.dataset.id];
+    if (!f) return;
+    cur = f.id;
+    modal(
+      compHTML(f).replace('data-a="compart"', 'data-a="fccompliga"') +
+        `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+    );
+  },
+  fccompliga(b) {
+    // sem upd(): ele redesenha a ficha mesmo fora dela (e a do Cyberpunk troca o tema da tela inicial)
+    const f = fichas[cur];
+    if (!f) return;
+    f.compartilhada = !!b.checked;
+    if (f.compartilhada) f.donoNick = nickDe(SBuser) || (SBuser && SBuser.email ? SBuser.email.split('@')[0] : '');
+    save(f);
+    if (view === 'ficha') renderFicha();
+    setTimeout(() => act.fccomp({ dataset: { id: cur } }), 50); // redesenha para mostrar (ou tirar) o link
   },
   fcdup(b) {
     const f = fichas[b.dataset.id];
