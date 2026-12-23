@@ -1,4 +1,4 @@
-/* exported cpArmaExtrasHTML, cpArmaExtrasAtaque, cpArmaEncrava */
+/* exported cpArmaExtrasHTML, cpArmaExtrasAtaque, cpArmaEncrava, cpEscudoHTML, cpEscudoLevaDano */
 /* ================= QUALIDADE E ACESSÓRIOS DAS ARMAS (C11–C20 da análise; livro básico, p. 342-344) =================
    armas[].q: '' (padrão), 'ruim' ou 'exc'. Excelente soma +1 no ataque. Ruim encrava quando o d10 do ataque dá 1
    (armas[].enc): até gastar uma Ação para desencravar, não atira.
@@ -120,5 +120,50 @@ Object.assign(act, {
     delete arma.enc;
     cpSalva(f);
     show({ label: (arma.n || 'Arma') + ' desencravada', total: '✓', det: 'Gastou uma Ação.' });
+  }
+});
+
+/* ================= ESCUDO BALÍSTICO (livro, p. 183) =================
+   f.cp.escudo = {on, pv, max}. Equipar ou soltar custa uma Ação. Com o escudo erguido e com PV, quem ataca acerta o escudo:
+   ele leva o dano inteiro nos PV dele (sem armadura) e a pessoa não pode esquivar. Com 0 PV quebra e não protege mais. */
+const CP_ESCUDO_PV = 10;
+function cpEscudoAtivo(ficha) {
+  const e = ficha && ficha.cp && ficha.cp.escudo;
+  return !!(e && e.on && e.pv > 0);
+}
+function cpEscudoHTML(ficha) {
+  const e = ficha.cp.escudo;
+  const temEmbutido = typeof cpCyberContagem === 'function' && cpCyberContagem(ficha).escudo_emb;
+  if (!e && !temEmbutido && RO) return '';
+  const pv = e ? e.pv : CP_ESCUDO_PV,
+    max = e ? e.max : CP_ESCUDO_PV;
+  const estado = !e ? 'sem escudo' : e.on ? (e.pv > 0 ? 'erguido: os ataques acertam o escudo e você não esquiva' : 'quebrado') : 'guardado';
+  const botoes = RO
+    ? ''
+    : (e && e.on ? cpBtn('cpEscudo', 'Soltar (Ação)', 'data-v="soltar"', 'btn sm ghost') : cpBtn('cpEscudo', '🛡 Erguer escudo (Ação)', 'data-v="erguer"', 'btn sm')) +
+      (e && e.pv < e.max ? cpBtn('cpEscudo', 'Consertar', 'data-v="consertar"', 'btn sm ghost') : '');
+  return (
+    `<div class="cpl" style="flex-wrap:wrap"><span class="cpn">Escudo balístico${temEmbutido ? ' (embutido)' : ''}</span>` +
+    `<b class="cpb">${pv}</b><span class="mute">/ ${max} PV · ${estado}</span>${botoes}</div>`
+  );
+}
+/* chamada no cpDanoAtqFicha: o escudo erguido leva o ataque inteiro; devolve o texto ou '' se não havia escudo */
+function cpEscudoLevaDano(ficha, valor) {
+  if (!cpEscudoAtivo(ficha)) return '';
+  const e = ficha.cp.escudo;
+  e.pv = Math.max(0, e.pv - valor);
+  return 'O escudo levou ' + valor + (e.pv > 0 ? ' (sobram ' + e.pv + ' PV)' : ' e quebrou');
+}
+Object.assign(act, {
+  cpEscudo(botao) {
+    if (RO) return;
+    const f = F(),
+      x = f.cp;
+    x.escudo = x.escudo || { on: false, pv: CP_ESCUDO_PV, max: CP_ESCUDO_PV };
+    const pedido = botao.dataset.v;
+    if (pedido === 'erguer') x.escudo.on = true;
+    else if (pedido === 'soltar') x.escudo.on = false;
+    else if (pedido === 'consertar') x.escudo.pv = x.escudo.max;
+    cpSalva(f);
   }
 });

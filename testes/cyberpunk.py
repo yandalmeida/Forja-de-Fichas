@@ -207,6 +207,11 @@ with sync_playwright() as p:
     ok('moradia e comida da lista mostram o custo do mês','600 eb' in E("document.querySelector('[data-a=cpPagaMes]').parentElement.innerText"))
     E("document.querySelector('[data-a=cpPagaMes]').click()");g.wait_for_timeout(200)
     ok('Pagar o mês tira do dinheiro',E("fichas.cy1.cp.eb")==4400)
+    # escudo balístico
+    E("cur='cy1';cpTab='combate';renderFicha();act.cpEscudo({dataset:{v:'erguer'}})");g.wait_for_timeout(200)
+    r=json.loads(E("(()=>{const f=fichas.cy1;const pv0=f.pv.atual;window.SBuser=window.SBuser||{id:'eu'};window.sesMembros=window.sesMembros||[];try{cpDanoAtqFicha({id:'tz',membro:'eu',dados:{}},f,7,'teste',{loc:'corpo'})}catch(e){};return JSON.stringify({pv0,pv:f.pv.atual,esc:f.cp.escudo})})()"))
+    ok('escudo erguido leva o ataque inteiro e o PV fica igual',r['pv']==r['pv0'] and r['esc']['pv']==3,r)
+    ok('cartão de Armadura mostra o escudo e o botão de soltar',E("!!document.querySelector('[data-a=cpEscudo][data-v=soltar]')"))
     # saúde e mente (C7–C9): descanso, terapia, drogas e fármacos
     E("cur='cy1';cpTab='combate';renderFicha()");g.wait_for_timeout(400)
     ok('aba Combate tem o cartão Saúde e mente',E("!!document.querySelector('.cpsaude [data-a=cpsDescanso]')"))

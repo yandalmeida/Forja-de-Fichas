@@ -28,7 +28,7 @@ function cpArmaTipo(a){const k=a.k||'',per=a.per||'',n=cpiN(a.n||'');if(a.tp==='
 const cpMetros=(a,b)=>Math.round(tokQuad(a,b)*(+mpG().m||2)*10)/10;
 function cpDV(tp,m){const T=CP_DVT[tp];if(!T)return null;const i=CP_FAIXA.findIndex(x=>m<=x);return i<0?0:T[1][i]}
 /* quem defende: dados para rolar a Evasão (ficha do jogador ou o PNJ) */
-function cpDefDe(t){if(cpCobEh(t))return{ref:0,semEsq:true,base:null,cob:true,txt:'Cobertura (não esquiva)'};if(t.membro){const F_=mpFicha(t.membro);if(!F_.f||!ehCpr(F_.f))return null;const c=F_.c,ev=+F_.f.cp.per.evasao||0;return{ref:c.at.ref,semEsq:!!c.lz.semEsq,base:c.at.des+ev+c.mod,txt:'DES '+c.at.des+' + Evasão '+ev+(c.mod?' − ferimento e lesões '+(-c.mod):'')}}
+function cpDefDe(t){if(cpCobEh(t))return{ref:0,semEsq:true,base:null,cob:true,txt:'Cobertura (não esquiva)'};if(t.membro){const F_=mpFicha(t.membro);if(!F_.f||!ehCpr(F_.f))return null;const c=F_.c,ev=+F_.f.cp.per.evasao||0;const escudo=typeof cpEscudoAtivo==='function'&&cpEscudoAtivo(F_.f);if(escudo)return{ref:c.at.ref,semEsq:true,base:null,txt:'Escudo erguido (não esquiva)'};return{ref:c.at.ref,semEsq:!!c.lz.semEsq,base:c.at.des+ev+c.mod,txt:'DES '+c.at.des+' + Evasão '+ev+(c.mod?' − ferimento e lesões '+(-c.mod):'')}}
  const d=t.dados||{},pm=cpPnjMod(d);return{ref:+d.ref||0,semEsq:!!cpCritMods({crit:d.crit||[]}).semEsq,base:d.esq!=null&&d.esq!==''?+d.esq+pm:null,txt:'Evasão do PNJ'+(pm?' − ferimento '+(-pm):'')}}
 /* PNJ gravemente ferido (metade dos PV) −2; mortalmente ferido −4 */
 const cpPnjMod=d=>{const hp=+d.hp,mx=+d.max,lz=cpCritMods({crit:d.crit||[]}).todas;if(!mx||!Number.isFinite(hp))return lz;return(hp<1?-4:hp<=Math.ceil(mx/2)?-2:0)+lz};/* + lesões críticas guardadas no token (dados.crit) */
@@ -89,7 +89,10 @@ function cpCombProcessa(){if(!SES||!sesCpr(SES)||MO.off)return;cpNetMesaRepinta(
 function cpPassa(pb,v,q){const ef=q.meio?Math.ceil(pb/2):pb;let pass=Math.max(0,v-ef);const abl=pass>0&&pb>0&&!q.bor?(q.ap?2:1):0;if(q.loc==='cabeca')pass*=2;return{pass,abl,txt:v+' contra PB '+ef+(q.meio?' (metade)':'')+(q.loc==='cabeca'?', cabeça ×2':'')+(abl?'; a armadura perde '+abl:'')}}
 function cpCritSorteia(L,tem){const T=CPR.CRIT[L];let i,n=0;do{i=Math.floor(Math.random()*6)+Math.floor(Math.random()*6);n++}while(tem.has(T[i][0])&&n<50);return[i,T[i]]}
 /* dano de ataque numa ficha de Cyberpunk (no app do dono) */
-function cpDanoAtqFicha(t,f,v,de,q){const x=f.cp,L=q.loc==='cabeca'?'cabeca':'corpo',a=x.armad[L],pb=a&&a.k?+a.pbAt||0:0,P=cpPassa(pb,v,q),a0=+f.pv.atual||0,mortal=cpCalc(f).ferido==='mortal';
+function cpDanoAtqFicha(t,f,v,de,q){
+ /* escudo erguido: leva o ataque inteiro (021) */
+ {const esc_=typeof cpEscudoLevaDano==='function'?cpEscudoLevaDano(f,v):'';if(esc_){save(f);if((view==='ficha'||FR.ab)&&F()&&F().id===f.id)renderFicha();show({label:'🛡 Escudo'+(de?' · de '+de:''),total:'−'+v,det:esc(f.nome+': '+esc_+'.')});sesPublica({label:mpInfo(t).nome+' bloqueou com o escudo',total:v,det:esc(esc_),mudo:false});return}}
+ const x=f.cp,L=q.loc==='cabeca'?'cabeca':'corpo',a=x.armad[L],pb=a&&a.k?+a.pbAt||0:0,P=cpPassa(pb,v,q),a0=+f.pv.atual||0,mortal=cpCalc(f).ferido==='mortal';
  if(P.abl&&a&&a.k)a.pbAt=Math.max(0,pb-P.abl);let tot=P.pass,cr='',dfl='';
  {const n=x.papel==='solo'?+(x.sol||{}).defl||0:0,rd=cpRodada();if(n&&tot>0&&(!rd||x.deflR!==rd)){const m=Math.min(n,tot);tot-=m;dfl=' · Deflexão de Dano −'+m;if(rd)x.deflR=rd}}
  if(!q.bor&&(q.cr||(mortal&&P.pass>0))){const lesao=z=>x.crit.push({n:z[0],tx:(L==='cabeca'?'Cabeça: ':'Corpo: ')+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});const[i,z]=cpCritSorteia(L,new Set(x.crit.map(y=>y.n)));lesao(z);tot+=5;cr=' · lesão crítica: '+z[0]+' (+5)';
