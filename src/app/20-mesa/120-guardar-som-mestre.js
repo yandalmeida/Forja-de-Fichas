@@ -345,6 +345,7 @@ function relTxt(d) {
   return `${ic} ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')} · ${(dia % dm) + 1} de ${ms[mes] || 'Mês ' + (mes + 1)}, ${ano}`;
 }
 function relAtualiza() {
+  descansoDoGrupoConfere();
   const c = $('#relChip'),
     r = ambO('rel');
   if (c && r) c.textContent = relTxt(r.dados);
@@ -364,6 +365,8 @@ function relHTML() {
  ]
    .map(([v, n]) => `<button class="btn sm" data-a="relmais" data-v="${v}">${n}</button>`)
    .join('')}</div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>` +
+    `<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button></div>
 ` +
     ` <div class="mini" style="margin-top:10px">` +
     `<div><label for="rel-h">Hora (HH:MM)</label><input id="rel-h" value="${String(Math.floor((d.min % 1440) / 60)).padStart(2, '0')}:${String(d.min % 60).padStart(2, '0')}">` +
@@ -378,10 +381,38 @@ function relHTML() {
     `</div><p class="mute" style="font-size:12px;margin:6px 0 0">A hora aparece na barra do mapa para toda a mesa.</p>`
   );
 }
-function relGrava(min) {
+function relGrava(min, extra) {
   const r = ambO('rel'),
-    d = { ...((r && r.dados) || { meses: MESES_PAD, dm: 30, ano: 1 }), min: Math.max(0, min) };
+    d = { ...((r && r.dados) || { meses: MESES_PAD, dm: 30, ano: 1 }), min: Math.max(0, min), ...(extra || {}) };
   return moSalva({ id: 'rel-' + SES.id, tipo: 'rel', dados: d });
+}
+/* Descanso do grupo: o mestre adianta o relógio (1 h ou 8 h) e deixa um pedido no próprio relógio (dados.desc);
+   cada jogador vê o pedido uma vez e escolhe aplicar o descanso na ficha (descansoDoGrupoConfere, a cada atualização) */
+function descansoDoGrupo(tipo) {
+  const r = ambO('rel');
+  const minutos = tipo === 'longo' ? 480 : 60;
+  relGrava(((r && +r.dados.min) || 480) + minutos, { desc: { t: tipo, id: uid(), ts: Date.now() } }).then(() => modal(ambModalHTML()));
+  efeitosPassamTempo(minutos);
+  sesAvisoTxt('🌙 Descanso ' + tipo + ' do grupo pedido: cada jogador confirma na própria ficha.');
+}
+function descansoDoGrupoConfere() {
+  const r = ambO('rel');
+  const pedido = r && r.dados && r.dados.desc;
+  if (!pedido || !SES || SES.souMestre || Date.now() - (+pedido.ts || 0) > 30 * 60 * 1000) return;
+  const chave = 'forja.desc.' + SES.id;
+  let visto = '';
+  try {
+    visto = localStorage.getItem(chave) || '';
+  } catch (e) {}
+  if (visto === pedido.id || !minhaFicha()) return;
+  try {
+    localStorage.setItem(chave, pedido.id);
+  } catch (e) {}
+  modal(
+    `<h3>🌙 Descanso ${pedido.t === 'longo' ? 'longo' : 'curto'}</h3><p>O mestre encerrou um descanso ${pedido.t === 'longo' ? 'longo' : 'curto'} do grupo. ` +
+      `Aplicar na sua ficha?</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Agora não</button>` +
+      `<button class="btn pri" data-a="grupodescaplica" data-v="${pedido.t === 'longo' ? 'longo' : 'curto'}">Aplicar</button></div>`
+  );
 }
 /* clima */
 const CLIMAS = [

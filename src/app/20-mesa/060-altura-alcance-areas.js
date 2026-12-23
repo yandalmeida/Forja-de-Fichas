@@ -343,6 +343,16 @@ function naoAgiu(t) {
     it = E_.findIndex(e => entTem(e, t));
   return it < 0 || iv < 0 || it > iv;
 }
+/* amedrontado só atrapalha o ataque enquanto vê quem causou o medo (sem parede no meio, mesmo andar, invisível só se enxerga o invisível);
+   sem saber a origem do medo, continua valendo */
+function veFonteDoMedo(t) {
+  const efeito = efsDe(t).find(e => (e.cond || []).includes('amedrontado') && e.src && e.src !== t.id);
+  const fonte = efeito && MP.toks.get(efeito.src);
+  if (!fonte) return true;
+  if (andDe(fonte) !== andDe(t)) return false;
+  if (condDe(fonte).includes('invisivel') && !veInv(t, fonte)) return false;
+  return !cruzaMuro(t.x, t.y, fonte.x, fonte.y, andDe(t));
+}
 /* Assassinar (2014): acerto contra quem está surpreso é crítico */
 function criticoDoAssassino(f, alvo, surpreso = surpDe(alvo)) {
   return f.sis === '2014' && nvCl(f, 'ladino') >= 3 && /assassino$/.test(skDe(f, 'ladino')) && surpreso;
@@ -377,9 +387,10 @@ function vanAtk(a, b, pt, alc) {
   if (a) {
     const A_ = condDe(a),
       r14 = regraDe(a) === '2014';
-    ['amedrontado', 'caido', 'cego', 'contido', 'envenenado'].forEach(k => {
+    ['caido', 'cego', 'contido', 'envenenado'].forEach(k => {
       if (A_.includes(k)) o.d.push(condNm(k));
     });
+    if (A_.includes('amedrontado') && veFonteDoMedo(a)) o.d.push(condNm('amedrontado'));
     if (!r14 && b && A_.includes('agarrado')) {
       const q = efsDe(a).find(e => (e.cond || []).includes('agarrado') && e.src);
       if (q && q.src !== b.id) o.d.push('Agarrado por outro');
@@ -873,6 +884,22 @@ function efTira(tid, ids) {
   if (!efsDe(t).some(e => ids.includes(e.id))) return;
   if (mpPode(t)) mpDadosSalva(t, efTiraPat(t, ids));
   else moSalva({ id: 'cn' + uid(), tipo: 'cnd', dados: { tok: tid, mb: t.membro || null, add: [], rm: ids, de: sesNick(), ts: Date.now() } });
+}
+/* o mestre adiantou o relógio (relmais): efeitos com duração em rodadas (10 por minuto) passam o tempo e os vencidos saem */
+function efeitosPassamTempo(minutos) {
+  if (!SES || !(minutos > 0)) return 0;
+  let tirados = 0;
+  for (const t of MP.toks.values()) {
+    const L = efsDe(t).filter(e => e.rest != null);
+    if (!L.length) continue;
+    const vencidos = L.filter(e => +e.rest <= minutos * 10).map(e => e.id);
+    const restantes = efsDe(t).map(e => (e.rest != null && !vencidos.includes(e.id) ? { ...e, rest: +e.rest - minutos * 10 } : e));
+    if (mpPode(t)) mpDadosSalva(t, vencidos.length ? { ...efTiraPat({ ...t, dados: { ...t.dados, efs: restantes } }, vencidos) } : { efs: restantes });
+    else if (vencidos.length) efTira(t.id, vencidos);
+    tirados += vencidos.length;
+  }
+  if (tirados) sesAvisoTxt('⏳ O tempo passou: ' + tirados + ' efeito(s) acabaram.');
+  return tirados;
 }
 /* Imagem Espelhada: 2024 rola 1d6 por duplicata (3+ desvia); 2014 rola 1d20 (6+, 8+ ou 11+ conforme sobram 3, 2 ou 1) e a duplicata tem CA 10 + DES */
 function efDesvia(t, src, tot) {

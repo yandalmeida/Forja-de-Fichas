@@ -1,8 +1,12 @@
 {
  "data": "2026-12-23",
- "titulo": "Varinhas, cajados e mais talentos",
+ "titulo": "Varinhas, cajados, talentos e descanso do grupo",
  "novo": [
   "D&D: varinhas e cajados no inventário põem as magias deles na lista de magias; ao conjurar, gastam as cargas do item (Bola de Fogo do Cajado do Fogo gasta 3, por exemplo).",
-  "D&D (2024): Investida (+1d8 ou empurrar 3 m), Agarrador (vantagem contra quem você agarra), Curandeiro (1 nos dados de cura vira 2) e Líder Inspirador (PV temporários para até 6 aliados ao descansar)."
+  "D&D (2024): Investida (+1d8 ou empurrar 3 m), Agarrador (vantagem contra quem você agarra), Curandeiro (1 nos dados de cura vira 2) e Líder Inspirador (PV temporários para até 6 aliados ao descansar).",
+  "Mesa: o mestre pode encerrar um descanso curto ou longo do grupo pelo relógio; cada jogador confirma e o descanso entra na ficha. Adiantar o relógio faz os efeitos de minutos e horas acabarem."
+ ],
+ "corrigido": [
+  "D&D: amedrontado só dá desvantagem no ataque enquanto você vê quem causou o medo."
  ]
 }

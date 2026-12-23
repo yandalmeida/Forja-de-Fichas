@@ -109,5 +109,9 @@ quem tem efeito `agarrado` com `src` = você), Curandeiro (piso 2 no `rollExpr` 
 `curto`/`longo`: `danoDe(..., 'temp')` para até 6 aliados a 9 m). **A17** em parte: `40-ficha/175-varinhas-cajados.js` (`MAGIAS_DE_ITEM` por chave do
 catálogo, `magiasDosItens` em `norm` e `renderFicha` cria magias `tag:'item'` com `def.carga`/`def.custo`/`def.cd`; `custoDaCarga` no doCast, no estorno e
 no menu). Falta: poções com efeito e armas especiais (Espada Flamejante, Ladra de Vidas), mais cajados (Poder, Magos, Florestas).
+**A18** em parte, na mesma versão: `veFonteDoMedo` (060: amedrontado só dá desvantagem com a fonte à vista: mesmo andar, sem parede, invisível só com
+visão do invisível); `efeitosPassamTempo` (060, chamado por `relmais` e pelo descanso do grupo: desconta 10 rodadas por minuto de `e.rest` e tira os
+vencidos); descanso do grupo (`descansoDoGrupo` em 120 grava `dados.desc` no objeto `rel` do relógio, sem tipo novo no banco; `descansoDoGrupoConfere` em
+`relAtualiza` mostra o pedido uma vez por id, guardado em `localStorage`; `act.grupodescaplica` roda `act.curto`/`act.longo` na ficha da mesa).
 **Fila da leva 4:** Combatente Montado; Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
 varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.

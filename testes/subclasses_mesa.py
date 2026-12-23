@@ -232,6 +232,20 @@ with sync_playwright() as p:
     r = E("""(()=>{const f={magias:[{nome:'Luz',nv:0}],itens:[{k:'m_cajado_fogo',n:'Cajado do Fogo',cg:10,max:10}]};magiasDosItens(f);
       const a=f.magias.filter(m=>m.tag==='item').map(m=>m.nome+':'+m.def.custo).join();f.itens=[];magiasDosItens(f);return JSON.stringify([a,f.magias.length,custoDaCarga({def:{custo:3}})])})()""")
     ok('Cajado do Fogo: Mãos Flamejantes (1), Bola de Fogo (3), Muralha de Fogo (4); somem sem o item', r == '["Mãos Flamejantes:1,Bola de Fogo:3,Muralha de Fogo:4",1,3]', r)
+    r = E("""(()=>{MP.toks.set('medo1',{id:'medo1',x:0,y:0,dados:{cond:['invisivel']}});MP.toks.set('medo2',{id:'medo2',x:50,y:0,dados:{}});
+      const t=src=>({id:'tm',x:100,y:0,dados:{cond:['amedrontado'],efs:[{id:'e',cond:['amedrontado'],src}]}});
+      const r=[veFonteDoMedo({id:'x',dados:{}}),veFonteDoMedo(t('sumiu')),veFonteDoMedo(t('medo1')),veFonteDoMedo(t('medo2'))];
+      MP.toks.delete('medo1');MP.toks.delete('medo2');return JSON.stringify(r)})()""")
+    ok('Amedrontado: sem ver quem causou o medo (invisível), o ataque não tem desvantagem', r == '[true,true,false,true]', r)
+    r = E("""(()=>{const s=SES,ms=mpDadosSalva,av=sesAvisoTxt,P=[];SES={id:'x',souMestre:true};mpDadosSalva=(t,p)=>P.push(p);sesAvisoTxt=()=>{};
+      MP.toks.set('tt',{id:'tt',dados:{cond:['cego'],efs:[{id:'a',rest:10,cond:['cego']},{id:'b',rest:600},{id:'c'}]}});const n=efeitosPassamTempo(30);
+      SES=s;mpDadosSalva=ms;sesAvisoTxt=av;MP.toks.delete('tt');return JSON.stringify([n,P[0].efs.map(e=>e.id+':'+(e.rest??'-')),P[0].cond])})()""")
+    ok('Relógio do mestre: +30 min tira o efeito de 1 minuto (e a condição dele) e desconta do de 1 hora', r == '[1,["b:300","c:-"],[]]', r)
+    r = E("""(()=>{const s=SES,mf=minhaFicha;SES={id:'sx',souMestre:false};localStorage.removeItem('forja.desc.sx');
+      MO.m.set('rel-sx',{id:'rel-sx',tipo:'rel',dados:{min:600,desc:{t:'longo',id:'p1',ts:Date.now()}}});minhaFicha=()=>fichas.feras;descansoDoGrupoConfere();
+      const a=!!document.querySelector('#modalroot [data-a=grupodescaplica][data-v=longo]');closeModal();descansoDoGrupoConfere();
+      const b=!!document.querySelector('#modalroot [data-a=grupodescaplica]');SES=s;MO.m.delete('rel-sx');minhaFicha=mf;closeModal();return JSON.stringify([a,b])})()""")
+    ok('Descanso do grupo: o jogador vê o pedido do mestre uma vez só', r == '[true,false]', r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)
