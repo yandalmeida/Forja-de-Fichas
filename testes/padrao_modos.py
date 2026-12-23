@@ -69,6 +69,15 @@ with sync_playwright() as p:
     E("poeModo('dnd');ALM.L=null"); ok('almanaque do D&D continua com Magia e a escolha de edição', 'Espaços de magia' in E("almLe().map(e=>e.n).join('|')") and 'almed' in E("almEdHTML()"))
     # condição Chocado: só na mesa de SW5e
     ok('Chocado não aparece fora da mesa de SW5e', 'chocado' not in E("condsDoSistema().map(c=>c[0]).join()"))
+    # Holocron com favoritos e copiar link, como o Tomo
+    E("poeModo('sw5e');localStorage.removeItem('forja.holocron.fav');location.hash='#tomo/talentos'"); W(1500)
+    link = E("(document.querySelector('#v-tomo .hc-item')||{}).getAttribute ? document.querySelector('#v-tomo .hc-item').getAttribute('href') : ''")
+    E(f"location.hash='{link}'"); W(800)
+    ok('verbete do Holocron tem Favoritar e Copiar link', g.locator('#v-tomo [data-a=hcfav]').count() == 1 and g.locator('#v-tomo [data-a=hclink]').count() == 1, link)
+    g.locator('#v-tomo [data-a=hcfav]').click(); W(200)
+    E("location.hash='#tomo'"); W(800)
+    ok('capa do Holocron mostra os favoritos', 'Favoritos' in g.inner_text('#v-tomo') and g.locator(f'#v-tomo .hc-lista a[href="{link}"]').count() == 1)
+    E("localStorage.removeItem('forja.holocron.fav');poeModo('dnd')")
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

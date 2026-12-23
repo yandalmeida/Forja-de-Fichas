@@ -230,7 +230,8 @@ function capaHTML() {
     `<a class="btn hc-volta" href="#inicio">← Início</a></header>` +
     caixaBusca() +
     `<div id="hcres">${busca.q ? resultadosHTML() : ''}</div>` +
-    `<div class="hc-secoes">${SECOES.map(cristal).join('')}</div>`
+    `<div class="hc-secoes">${SECOES.map(cristal).join('')}</div>` +
+    favoritosHTML()
   );
 }
 function resultadosHTML() {
@@ -269,10 +270,60 @@ function verbeteHTML(sec, id) {
   return (
     `<div class="hc-proj"${lado ? ` data-lado="${lado}"` : ''}>` +
     topo(esc(v.n), '#tomo/' + sec) +
-    `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}</p><article class="hc-verbete">${v.corpo()}</article></div>`
+    `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}</p>` +
+    `<div class="row hc-acoes" style="gap:8px;margin:0 0 12px">${botaoFavorito(sec + '/' + id)}<button class="btn sm" data-a="hclink">🔗 Copiar link</button></div>` +
+    `<article class="hc-verbete">${v.corpo()}</article></div>`
   );
 }
 const semVerbete = () => topo('Verbete não encontrado', '#tomo') + '<p>Esse verbete não existe no Holocron.</p>';
+
+/* favoritos e "copiar link", como no Tomo das Brasas (plano de padronização, P12). Os favoritos ficam neste aparelho. */
+const CHAVE_FAVORITOS = 'forja.holocron.fav';
+function favoritos() {
+  try {
+    const L = JSON.parse(localStorage.getItem(CHAVE_FAVORITOS) || '[]');
+    return Array.isArray(L) ? L : [];
+  } catch (e) {
+    return [];
+  }
+}
+function gravaFavoritos(L) {
+  try {
+    localStorage.setItem(CHAVE_FAVORITOS, JSON.stringify(L.slice(0, 60)));
+  } catch (e) {}
+}
+const ehFavorito = chave => favoritos().includes(chave);
+const botaoFavorito = chave =>
+  `<button class="btn sm" data-a="hcfav" data-k="${esc(chave)}" aria-pressed="${ehFavorito(chave)}">${ehFavorito(chave) ? '★ Nos favoritos' : '⭐ Favoritar'}</button>`;
+function favoritosHTML() {
+  const L = favoritos()
+    .map(k => {
+      const [sec, ...resto] = k.split('/');
+      return indice().find(v => v.sec === sec && v.id === resto.join('/'));
+    })
+    .filter(Boolean);
+  return L.length ? `<h2 class="hc-fav-t">★ Favoritos</h2><div class="hc-lista">${L.map(linha).join('')}</div>` : '';
+}
+Object.assign(act, {
+  hcfav(b) {
+    const k = b.dataset.k,
+      L = favoritos(),
+      i = L.indexOf(k);
+    i < 0 ? L.unshift(k) : L.splice(i, 1);
+    gravaFavoritos(L);
+    b.setAttribute('aria-pressed', String(i < 0));
+    b.textContent = i < 0 ? '★ Nos favoritos' : '⭐ Favoritar';
+  },
+  hclink() {
+    const url = location.href,
+      ok = () => show({ label: 'Link copiado', total: '🔗', det: 'Quem abrir vai direto a este verbete do Holocron.' });
+    try {
+      navigator.clipboard.writeText(url).then(ok, () => show({ label: 'Link do verbete', total: '🔗', det: esc(url) }));
+    } catch (e) {
+      show({ label: 'Link do verbete', total: '🔗', det: esc(url) });
+    }
+  }
+});
 
 function renderHolocron() {
   poeEstiloDoHolocron();
