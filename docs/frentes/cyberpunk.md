@@ -284,3 +284,10 @@ de rua (`CP_DROGAS_RUA` em `019`: efeito primário em `efx` até "Acabou o efeit
 `cp.vicio`; Black Lace perde 2d6 de Humanidade que volta se não viciar) e fármacos do Medtech (Speedheal, Stim, Surge, Rapidetox, Antibiótico).
 `cpCalc` aplica o vício nos atributos (`cpVicioAtributos`); `cpPericiaExtras` junta cyberware, drogas e vícios na perícia (base e rolagem); Stim e
 Black Lace usam `semGrave` (como o Editor de Dor). O tempo do jogo não é o do relógio: os efeitos ficam até o jogador encerrar.
+**Qualidade e acessórios das armas** (23/12, C11–C20; livro p. 342-344): `90-cyberpunk/021-armas-qualidade.js`. `armas[].q` ('', 'ruim', 'exc'):
+excelente +1 no ataque; ruim encrava no 1 do d10 (`armas[].enc`, botão "Encravada: desencravar" no cartão de Ataques; o ataque recusa até
+desencravar). `armas[].ac` (acessórios do Mercado `aces_*`, 3 espaços; Link Inteligente e acoplados ocupam 2; um carregador só): estendido e
+tambor trocam a capacidade pela `CP_PENTES` do livro; Link Inteligente +1 com Plugues de Interface, Empunhadura Subdérmica ou Neuroport; Luneta
+telescópica +1 a 51 m ou mais fora de rajada (não soma com a Lente de Aumento). `cpArmaExtrasAtaque` e `cpArmaEncrava` são chamados no `cpr-ataque`.
+**Estilo de vida** (23/12): moradia e comida com a lista do Mercado (`vida_*`) mostram o custo do mês e "Pagar o mês" tira do dinheiro
+(`custoDoMesHTML`, `act.cpPagaMes` em `cpr-abas/020`). **Falta:** escudos, habilidades de Rockerboy/Mídia/Executivo/Fixer, mais inimigos.

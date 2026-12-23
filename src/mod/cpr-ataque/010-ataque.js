@@ -108,7 +108,9 @@ async function cpAtqVai() {
     termos,
     gasta = null,
     mun = null,
-    semImp = false;
+    semImp = false,
+    armaDaFicha = null,
+    fichaQueAtaca = null;
   if (cpPelaNet(src)) {
     const r = cpRedeResolve(src, rajada);
     if (!r) return;
@@ -160,6 +162,12 @@ async function cpAtqVai() {
               ? (cpGranArmas(f).find(x => x[0] === i) || [])[1]
               : f.cp.armas[i];
     if (!a) return;
+    if (a.enc) {
+      sesAvisoTxt((a.n || 'A arma') + ' está encravada: desencrave no cartão de Ataques (gasta uma Ação).');
+      return;
+    }
+    armaDaFicha = a;
+    fichaQueAtaca = f;
     const tp = cpArmaTipo(a),
       p = cpPerDe(rajada ? 'automatica' : a.per || (CP_CC[tp] ? 'armas_brancas' : 'armas_curtas'));
     if (!p) {
@@ -208,6 +216,12 @@ async function cpAtqVai() {
         else save(f);
       };
     }
+    /* qualidade excelente, link inteligente e luneta (021) */
+    if (typeof cpArmaExtrasAtaque === 'function')
+      cpArmaExtrasAtaque(f, a, { rajada, metros: alvos[0] ? cpMetros(src, alvos[0]) : 0 }).forEach(([nome, valor]) => {
+        base += valor;
+        termos.push([nome, valor]);
+      });
     const lz = c.lz,
       lv = CP_CC[tp] ? lz.cc : lz.dist;
     if (lv) {
@@ -321,6 +335,9 @@ async function cpAtqVai() {
   });
   if (!alvos.length) return;
   const r = cpRola(base + (cab ? -8 : 0), Math.random, semImp);
+  /* arma de qualidade ruim encrava no 1 */
+  const encravou = armaDaFicha && typeof cpArmaEncrava === 'function' ? cpArmaEncrava(fichaQueAtaca, armaDaFicha, r) : '';
+  if (encravou) sesAvisoTxt('⚠ ' + encravou);
   /* área: se errar, cai num ponto perto do alvo (até 2 quadrados); só o mesmo andar e quem está à vista */
   let P = null,
     desv = false;
