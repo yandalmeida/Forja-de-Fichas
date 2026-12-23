@@ -92,5 +92,12 @@ entra no fim de `sitOpcoes` com ids `dm_*`, `destruicaoAplica` pede a salvaguard
 usa a opção `v:'j'` sem gastar espaço); **A10** Golpe Atordoante de 2024 (`efOk` no `svPedir`, aplicado por `efeitoDeQuemPassou` em `svcond`/`svdano`;
 moldes com `rot` para não se substituírem), `criticoDoAssassino` (2014), Metamagia Elevada (`CB.metaElevada` → `dados.elev` → `svExtra`) e Estendida de
 2024 (`f.concEstendida` → `conjuradorDeGuerra`). Testes em `testes/subclasses_mesa.py` (62); `montaria.py` concentra na Marca antes de testar.
-**Fila da leva 4:** "usar de novo" enquanto concentra (A11), efeitos dos truques (A12), Auxílio/Dissipar/Revivificar (A13), subclasses (A14, A15),
-talentos de 2024 (A16), varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.
+**Leva 4, parte 2 (2026.12.25-r):** **A11** "Usar de novo" (`40-ficha/166-magia-de-novo.js`: `MAGIA_DE_NOVO` com a ação por edição e o que muda,
+`botaoMagiaDeNovoHTML` na faixa de concentração via `botaoDaMagiaAtivaHTML`, `usarMagiaDeNovo` → `ecoPede` → `doCast(i,'free',f.concNv)` com `CB.deNovo`;
+doCast com `deNovo` não chama `conjReage`, não invoca, não cria zona, não recomeça a concentração; `f.concNv` guarda o círculo). **A12** truques em `EF_MAG`
+(Toque Chocante `sr` → `reaLivre`; Raio de Gelo `vp:-3`; Toque Arrepiante `scura` → `danoAplica` recusa cura; Chicote `emp` com `mt:-3`: `empurra` com metros
+negativos puxa, sem passar de quem puxou; Lasca Mental `ds:'-1d4'`). **A13** em parte: `40-ficha/167-dissipar-reviver.js` (`dissiparMagia`: efeitos com nome de
+magia do catálogo, até o círculo do espaço saem, acima teste contra 10 + círculo; `revivificar`: cura 1 com o nome da magia, que passa por `curaMorto`);
+Liberdade de Movimento e Recuo Acelerado em `EF_MAG` (texto no token).
+**Fila da leva 4:** Auxílio (precisa de PV máximo extra), Globo de Invulnerabilidade e Campo Antimagia (zonas), subclasses (A14, A15), talentos de 2024 (A16),
+varinhas e poções (A17), regras gerais (A18); Metamagia Cuidadosa, Potencializada e Duplicada ainda só em texto.

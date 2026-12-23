@@ -1,0 +1,40 @@
+/* ---------- Dissipar Magia e Revivificar na mesa ----------
+   Chamadas por doCast (160-magias) ao conjurar, com os alvos marcados no mapa. */
+
+/* Dissipar Magia: tira dos alvos marcados os efeitos de magia (efeitos com o nome de uma magia do catálogo).
+   Magia de círculo até o do espaço usado sai sozinha; acima disso, teste de atributo de conjuração contra CD 10 + círculo. */
+function dissiparMagia(f, c, sp, nivel) {
+  const alvos = [...MP.alvos].map(id => MP.toks.get(id)).filter(Boolean);
+  if (!alvos.length) return sesAvisoTxt('Dissipar Magia: marque a criatura (🎯) antes de conjurar.');
+  const modificador = spStats(f, c, sp).md;
+  const linhas = [];
+  for (const alvo of alvos) {
+    const sai = [];
+    for (const efeito of efsDe(alvo)) {
+      const magia = MG.porNome[String(efeito.mag || efeito.n || '').toLowerCase()];
+      if (!magia) continue;
+      const circulo = +magia.nv || 0;
+      if (circulo <= nivel) {
+        sai.push(efeito.id);
+        linhas.push(magia.n + ' em ' + nomeVisto(alvo));
+        continue;
+      }
+      const d20 = rnd(20);
+      const total = d20 + modificador;
+      const cd = 10 + circulo;
+      if (total >= cd) sai.push(efeito.id);
+      linhas.push(`${magia.n} em ${nomeVisto(alvo)}: d20[${d20}] ${sg(modificador)} = ${total} contra CD ${cd} · ${total >= cd ? 'acabou' : 'resistiu'}`);
+    }
+    if (sai.length) efTira(alvo.id, sai);
+  }
+  sesAvisoTxt('✨ Dissipar Magia: ' + (linhas.length ? linhas.map(esc).join(' · ') : 'nenhuma magia ativa nos alvos.'));
+}
+
+/* Revivificar: o alvo marcado volta com 1 PV (a cura com este nome passa pela trava de mortos, curaMorto) */
+function revivificar(sp) {
+  const eu = tokDaFicha();
+  const alvos = [...MP.alvos].filter(id => MP.toks.has(id));
+  if (alvos.length !== 1) return sesAvisoTxt('Revivificar: marque (🎯) quem morreu há até 1 minuto.');
+  danoDe(eu ? eu.id : null, alvos[0], 1, '', sp.nome, true);
+}
+/* exported dissiparMagia, revivificar */
