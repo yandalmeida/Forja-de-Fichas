@@ -79,7 +79,7 @@ function geradorHTML() {
   const lista = modelosDoNivel(gerador.nivel);
   if (gerador.tipo && !lista.some(x => x.k === gerador.tipo)) gerador.tipo = '';
   const tipos = [['', 'Sortear entre eles']]
-    .concat(lista.map(x => [x.k, x.n + (x.hb ? ' ✦' : '')]))
+    .concat(lista.map(x => [x.k, x.n + (x.hb ? ' ✦' : x.forja ? ' ◆' : '')]))
     .map(
       ([k, n]) =>
         `<button class="chip${gerador.tipo === k ? ' on' : ''}" data-a="cpgTipo" data-v="${k}" aria-pressed="${gerador.tipo === k}">${esc(n)}</button>`
@@ -87,8 +87,9 @@ function geradorHTML() {
     .join('');
   const escolhido = gerador.tipo && cpIniDe(gerador.tipo);
   return (
-    `<div class="cpger"><h3>🎲 Gerar inimigos</h3><p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro (e dos PNJs da sua Oficina, marcados com ✦).` +
+    `<div class="cpger"><h3>🎲 Gerar inimigos</h3><p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro, dos criados pela Forja no mesmo formato (◆) e dos PNJs da sua Oficina (✦).` +
     ` Cada um ganha um apelido. Depois, toque num token e use <b>Editar inimigo</b> para ajustar.</p>` +
+    `<label>Encontro pronto</label><div class="chips">${encontrosHTML()}</div>` +
     `<label>Nível</label><div class="chips">${niveis}</div><label style="margin-top:10px">Tipo</label><div class="chips cpgtipos">${tipos}</div>` +
     `<p class="mute cpgres">${escolhido ? cpIniResumo(escolhido.k) : lista.length + ' tipos nesse nível: cada token sorteia um.'}</p>` +
     `<div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label>Quantos<input id="cpg-q" type="number" min="1" max="12" value="${gerador.quantos}"` +
@@ -102,25 +103,68 @@ function abrirGerador() {
   if (!SES || !SES.souMestre) return;
   modal(geradorHTML());
 }
-async function gerar() {
-  const quantos = Math.max(1, Math.min(12, Math.round(+($('#cpg-q') || {}).value || gerador.quantos)));
-  gerador.quantos = quantos;
-  gerador.escondidos = !!($('#cpg-oc') || {}).checked;
-  const lista = gerador.tipo ? [cpIniDe(gerador.tipo)].filter(Boolean) : modelosDoNivel(gerador.nivel);
-  if (!lista.length) return;
+/* encontros prontos: grupos que fazem sentido em Night City, com os inimigos do livro e os da Forja */
+const ENCONTROS = [
+  ['ncpd', 'Batida do NCPD', [['ncpd', 3]]],
+  ['maelstrom', 'Bando da Maelstrom', [['maelstrom', 4]]],
+  ['estrada', 'Emboscada na estrada', [['gangue_estrada', 4]]],
+  [
+    'seguranca',
+    'Segurança corporativa',
+    [
+      ['seguranca', 3],
+      ['oficial_seguranca', 1]
+    ]
+  ],
+  [
+    'arasaka',
+    'Esquadrão da Arasaka',
+    [
+      ['agente_arasaka', 2],
+      ['seguranca', 2]
+    ]
+  ],
+  [
+    'tyger',
+    'Território dos Tyger Claws',
+    [
+      ['booster', 3],
+      ['tyger_claws', 1]
+    ]
+  ],
+  ['trauma', 'Resgate do Trauma Team', [['trauma_team', 3]]],
+  [
+    'nomades',
+    'Clã nômade',
+    [
+      ['nomade', 3],
+      ['batedor', 1]
+    ]
+  ],
+  ['psico', 'Ciberpsicose solta', [['ciberpsicopata', 1]]]
+];
+function encontrosHTML() {
+  return ENCONTROS.filter(([, , grupo]) => grupo.every(([k]) => cpIniDe(k)))
+    .map(([k, nome, grupo]) => {
+      const quem = grupo.map(([m, n]) => n + '× ' + cpIniDe(m).n).join(', ');
+      return `<button class="chip" data-a="cpgEncontro" data-v="${k}" title="${esc(quem)}">${esc(nome)}</button>`;
+    })
+    .join('');
+}
+/* põe no mapa os modelos dados, em fileiras de 4 a partir do centro da tela */
+async function porNoMapa(modelosParaPor, escondidos) {
   const centro = mpCentro();
   const celula = mpCel();
   const apelidos = [...APELIDOS].sort(() => Math.random() - 0.5);
   let feitos = 0;
-  for (let i = 0; i < quantos; i++) {
-    const modelo = sorteia(lista);
+  for (let i = 0; i < modelosParaPor.length; i++) {
+    const modelo = modelosParaPor[i];
     const ok = await mpNovoTok({
       dono: SBuser.id,
       nome: (modelo.n + ' · ' + apelidos[i % apelidos.length]).slice(0, 40),
       cor: '#ff3355',
       tam: 1,
-      oculto: gerador.escondidos,
-      /* em fileiras de 4 a partir do centro da tela */
+      oculto: escondidos,
       x: centro.x + (i % 4) * celula,
       y: centro.y + Math.floor(i / 4) * celula,
       dados: dadosDoModelo(modelo)
@@ -129,6 +173,23 @@ async function gerar() {
   }
   closeModal();
   sesAvisoTxt(feitos + (feitos === 1 ? ' inimigo posto' : ' inimigos postos') + ' no mapa. Toque num deles e use Editar inimigo para ajustar.');
+}
+async function gerarEncontro(chave) {
+  const encontro = ENCONTROS.find(x => x[0] === chave);
+  if (!encontro) return;
+  const modelosParaPor = encontro[2].flatMap(([k, n]) => Array(n).fill(cpIniDe(k))).filter(Boolean);
+  await porNoMapa(modelosParaPor, !!($('#cpg-oc') || {}).checked);
+}
+async function gerar() {
+  const quantos = Math.max(1, Math.min(12, Math.round(+($('#cpg-q') || {}).value || gerador.quantos)));
+  gerador.quantos = quantos;
+  gerador.escondidos = !!($('#cpg-oc') || {}).checked;
+  const lista = gerador.tipo ? [cpIniDe(gerador.tipo)].filter(Boolean) : modelosDoNivel(gerador.nivel);
+  if (!lista.length) return;
+  await porNoMapa(
+    Array.from({ length: quantos }, () => sorteia(lista)),
+    gerador.escondidos
+  );
 }
 
 /* ---------- editor de um inimigo do mapa ---------- */
@@ -327,6 +388,10 @@ Object.assign(act, {
   async cpgGera(botao) {
     botao.disabled = true;
     await gerar();
+  },
+  async cpgEncontro(botao) {
+    botao.disabled = true;
+    await gerarEncontro(botao.dataset.v);
   },
   async cpeSalva(botao) {
     if (await salvarToken(botao.dataset.v)) {

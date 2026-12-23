@@ -1,0 +1,487 @@
+[
+ {
+  "k": "ncpd",
+  "n": "Policial do NCPD",
+  "nivel": "capanga",
+  "at": {
+   "int": 4,
+   "ref": 6,
+   "des": 5,
+   "tec": 3,
+   "fri": 5,
+   "von": 5,
+   "mov": 4,
+   "tco": 5,
+   "emp": 4,
+   "sor": null
+  },
+  "pv": 35,
+  "grave": 18,
+  "rm": 5,
+  "pb": {
+   "cab": 7,
+   "corpo": 11
+  },
+  "armad": "Kevlar no capacete, Blindagem Leve no corpo",
+  "per": {
+   "evasao": 7,
+   "armas_curtas": 12,
+   "armas_longas": 10,
+   "briga": 9,
+   "percepcao": 8,
+   "concentracao": 8,
+   "interrogatorio": 9
+  },
+  "armas": [
+   {
+    "n": "Pistola Pesada",
+    "tipo": "pistola_p",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 12,
+    "mun": 8,
+    "tags": []
+   },
+   {
+    "n": "Espingarda",
+    "tipo": "espingarda",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 10,
+    "mun": 4,
+    "tags": []
+   },
+   {
+    "n": "Cassetete",
+    "tipo": "leve",
+    "dano": "1d6",
+    "cdt": 2,
+    "base": 9,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Agente interno",
+   "Kit de Ciberáudio (rádio)"
+  ],
+  "equip": [
+   "Algemas x2",
+   "Lanterna",
+   "Distintivo",
+   "Munição de pistola pesada x16"
+  ],
+  "nota": "Patrulheiro de viatura. Chega em dupla, pede reforço quando a coisa esquenta e foge de briga que não pode ganhar.",
+  "forja": true
+ },
+ {
+  "k": "executivo_corp",
+  "n": "Executivo de Corporação",
+  "nivel": "capanga",
+  "at": {
+   "int": 7,
+   "ref": 4,
+   "des": 4,
+   "tec": 4,
+   "fri": 7,
+   "von": 5,
+   "mov": 4,
+   "tco": 4,
+   "emp": 6,
+   "sor": null
+  },
+  "pv": 35,
+  "grave": 18,
+  "rm": 4,
+  "pb": {
+   "cab": 0,
+   "corpo": 11
+  },
+  "armad": "Traje corporal blindado (Blindagem Leve)",
+  "per": {
+   "evasao": 5,
+   "armas_curtas": 7,
+   "briga": 5,
+   "percepcao": 10,
+   "concentracao": 9,
+   "persuasao": 12,
+   "suborno": 11,
+   "negocios": 12
+  },
+  "armas": [
+   {
+    "n": "Pistola Média",
+    "tipo": "pistola_m",
+    "dano": "2d6",
+    "cdt": 2,
+    "base": 7,
+    "mun": 12,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Agente interno",
+   "Soquete de Chip com chip de idioma"
+  ],
+  "equip": [
+   "Agente",
+   "Cartão de crédito corporativo",
+   "Contrato pela metade"
+  ],
+  "nota": "Gerente de meio de carreira. Prefere negociar ou chamar a segurança; com uma arma na cara, entrega o que for preciso para sair vivo.",
+  "forja": true
+ },
+ {
+  "k": "nomade",
+  "n": "Nômade Aldecaldo",
+  "nivel": "capanga",
+  "at": {
+   "int": 5,
+   "ref": 7,
+   "des": 6,
+   "tec": 6,
+   "fri": 5,
+   "von": 6,
+   "mov": 6,
+   "tco": 5,
+   "emp": 5,
+   "sor": null
+  },
+  "pv": 40,
+  "grave": 20,
+  "rm": 5,
+  "pb": {
+   "cab": 7,
+   "corpo": 7
+  },
+  "armad": "Kevlar",
+  "per": {
+   "evasao": 9,
+   "armas_curtas": 11,
+   "armas_longas": 12,
+   "briga": 10,
+   "percepcao": 10,
+   "concentracao": 7,
+   "dirigir": 12,
+   "tecnologia_veiculo": 9
+  },
+  "armas": [
+   {
+    "n": "Espingarda",
+    "tipo": "espingarda",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 12,
+    "mun": 4,
+    "tags": []
+   },
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 11,
+    "mun": 8,
+    "tags": []
+   },
+   {
+    "n": "Faca",
+    "tipo": "leve",
+    "dano": "1d6",
+    "cdt": 2,
+    "base": 10,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Ciberolho com Luz Baixa / Infravermelho / UV"
+  ],
+  "equip": [
+   "Moto ou picape do clã",
+   "Kit de ferramentas",
+   "Munição de espingarda x12",
+   "Cobertor térmico"
+  ],
+  "nota": "Batedor de um clã nômade. Leal à família acima de tudo; se o grupo ameaça os seus, cerca o lugar com o resto do clã.",
+  "forja": true
+ },
+ {
+  "k": "maelstrom",
+  "n": "Gangue Maelstrom",
+  "nivel": "capanga",
+  "at": {
+   "int": 3,
+   "ref": 7,
+   "des": 6,
+   "tec": 5,
+   "fri": 4,
+   "von": 3,
+   "mov": 5,
+   "tco": 6,
+   "emp": 2,
+   "sor": null
+  },
+  "pv": 35,
+  "grave": 18,
+  "rm": 6,
+  "pb": {
+   "cab": 11,
+   "corpo": 11
+  },
+  "armad": "Armadura subdérmica",
+  "per": {
+   "evasao": 8,
+   "armas_curtas": 11,
+   "armas_brancas": 12,
+   "briga": 12,
+   "fogo_automatico": 10,
+   "percepcao": 6,
+   "concentracao": 4
+  },
+  "armas": [
+   {
+    "n": "SMG Pesada",
+    "tipo": "smg_p",
+    "dano": "3d6",
+    "cdt": 1,
+    "base": 11,
+    "mun": 30,
+    "tags": []
+   },
+   {
+    "n": "Ciberbraço com Lâminas",
+    "tipo": "media",
+    "dano": "2d6",
+    "cdt": 2,
+    "base": 12,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Ciberópticos vermelhos (Luz Baixa)",
+   "Ciberbraço com Lâminas",
+   "Armadura subdérmica"
+  ],
+  "equip": [
+   "Munição de SMG pesada x30",
+   "Dose de Black Lace"
+  ],
+  "nota": "Mais metal do que gente. Ataca em bando, grita no rádio e não negocia; com o Black Lace no sangue, ignora a dor até cair.",
+  "forja": true
+ },
+ {
+  "k": "agente_arasaka",
+  "n": "Agente da Arasaka",
+  "nivel": "tenente",
+  "at": {
+   "int": 6,
+   "ref": 8,
+   "des": 7,
+   "tec": 5,
+   "fri": 7,
+   "von": 6,
+   "mov": 6,
+   "tco": 6,
+   "emp": 3,
+   "sor": null
+  },
+  "pv": 40,
+  "grave": 20,
+  "rm": 6,
+  "pb": {
+   "cab": 11,
+   "corpo": 13
+  },
+  "armad": "Armorjack Médio",
+  "per": {
+   "evasao": 12,
+   "armas_curtas": 13,
+   "armas_longas": 14,
+   "armas_brancas": 12,
+   "briga": 12,
+   "fogo_automatico": 13,
+   "percepcao": 12,
+   "concentracao": 10,
+   "furtividade": 12
+  },
+  "armas": [
+   {
+    "n": "Fuzil de Assalto",
+    "tipo": "fuzil",
+    "dano": "5d6",
+    "cdt": 1,
+    "base": 14,
+    "mun": 25,
+    "tags": [
+     "Link inteligente"
+    ]
+   },
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 13,
+    "mun": 8,
+    "tags": []
+   },
+   {
+    "n": "Katana",
+    "tipo": "pesada",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 12,
+    "mun": null,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Kerenzikov",
+   "Link de Arma Inteligente",
+   "Ciberópticos com mira"
+  ],
+  "equip": [
+   "Granada de fumaça x2",
+   "Munição de fuzil x50",
+   "Credencial da Arasaka"
+  ],
+  "nota": "Operativo de campo. Entra com o plano pronto, usa fumaça para cobrir a retirada e nunca deixa testemunha que reconheça o rosto.",
+  "forja": true
+ },
+ {
+  "k": "trauma_team",
+  "n": "Paramédico do Trauma Team",
+  "nivel": "tenente",
+  "at": {
+   "int": 7,
+   "ref": 7,
+   "des": 6,
+   "tec": 7,
+   "fri": 6,
+   "von": 6,
+   "mov": 5,
+   "tco": 6,
+   "emp": 6,
+   "sor": null
+  },
+  "pv": 40,
+  "grave": 20,
+  "rm": 6,
+  "pb": {
+   "cab": 12,
+   "corpo": 12
+  },
+  "armad": "Blindagem Pesada do Trauma Team",
+  "per": {
+   "evasao": 10,
+   "armas_curtas": 11,
+   "armas_longas": 13,
+   "briga": 9,
+   "fogo_automatico": 13,
+   "percepcao": 10,
+   "concentracao": 10,
+   "paramedico": 14,
+   "medicina": 10
+  },
+  "armas": [
+   {
+    "n": "SMG Pesada",
+    "tipo": "smg_p",
+    "dano": "3d6",
+    "cdt": 1,
+    "base": 13,
+    "mun": 40,
+    "tags": []
+   },
+   {
+    "n": "Pistola Muito Pesada",
+    "tipo": "pistola_mp",
+    "dano": "4d6",
+    "cdt": 1,
+    "base": 11,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Ciberópticos com Luz Baixa",
+   "Kit de Ciberáudio (rádio do AV)"
+  ],
+  "equip": [
+   "Kit médico avançado",
+   "Speedheal x2",
+   "Munição de SMG pesada x40"
+  ],
+  "nota": "Chega de AV em minutos para salvar um cliente pagante. Atira primeiro em quem estiver entre ele e o paciente; o resto não é problema dele.",
+  "forja": true
+ },
+ {
+  "k": "tyger_claws",
+  "n": "Chefe dos Tyger Claws",
+  "nivel": "mini",
+  "at": {
+   "int": 6,
+   "ref": 8,
+   "des": 8,
+   "tec": 4,
+   "fri": 8,
+   "von": 7,
+   "mov": 6,
+   "tco": 6,
+   "emp": 4,
+   "sor": null
+  },
+  "pv": 45,
+  "grave": 23,
+  "rm": 6,
+  "pb": {
+   "cab": 11,
+   "corpo": 11
+  },
+  "armad": "Armorjack Leve",
+  "per": {
+   "evasao": 14,
+   "armas_curtas": 13,
+   "armas_brancas": 15,
+   "briga": 13,
+   "artes_marciais": 14,
+   "percepcao": 11,
+   "concentracao": 11,
+   "intimidacao": 13
+  },
+  "armas": [
+   {
+    "n": "Katana",
+    "tipo": "pesada",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 15,
+    "mun": null,
+    "tags": []
+   },
+   {
+    "n": "Pistola Pesada",
+    "tipo": "pistola_p",
+    "dano": "3d6",
+    "cdt": 2,
+    "base": 13,
+    "mun": 8,
+    "tags": []
+   }
+  ],
+  "cyber": [
+   "Sandevistan",
+   "Músculos e ossos melhorados",
+   "Tatuagem de luz"
+  ],
+  "equip": [
+   "Moto esportiva",
+   "Celular descartável",
+   "Munição de pistola pesada x16"
+  ],
+  "nota": "Manda num quarteirão de Japantown. Luta de katana na frente dos seus para mostrar quem manda e cobra caro qualquer desfeita.",
+  "forja": true
+ }
+]

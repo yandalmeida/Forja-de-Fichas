@@ -402,7 +402,9 @@ async function revelarPeloScanner() {
     const marca = 'netscan-' + token.id + '-' + scan.t;
     if (feitos.has(marca)) continue;
     dFeitoAdd(marca);
-    const achados = [...MP.toks.values()].filter(p => p.oculto && p.dados && p.dados.netp && scan.v > (+p.dados.netdv || DV_PADRAO_DO_PONTO));
+    /* acha o ponto escondido quem passar do DV dele e estiver dentro do alcance do Scanner daquela arquitetura */
+    const achados = [...MP.toks.values()].filter(p => p.oculto && p.dados && p.dados.netp && scan.v > (+p.dados.netdv || DV_PADRAO_DO_PONTO)
+      && cpMetros(token, p) <= alcanceDoScanner(p.dados.netp));
     for (const ponto of achados) {
       const r = await tokCols(ponto.id, {oculto: false});
       if (!(r && r.error)) ponto.oculto = false;
@@ -411,7 +413,7 @@ async function revelarPeloScanner() {
     sesPublica({
       label: '🔎 Scanner de ' + mpInfo(token).nome,
       total: scan.v,
-      det: achados.length ? 'Achou: ' + achados.map(p => esc(mpInfo(p).nome)).join(', ') : 'Nenhum ponto de acesso escondido ao alcance deste resultado.',
+      det: achados.length ? 'Achou: ' + achados.map(p => esc(mpInfo(p).nome)).join(', ') : 'Nenhum ponto de acesso escondido ao alcance (DV e distância do Scanner).',
       mudo: false,
     });
   }
@@ -691,4 +693,4 @@ Object.assign(act, {
 
 /* o que o resto do site usa deste módulo (pelo objeto que modulo('net') devolve) */
 export {netHTML, espacosTotais, espacosUsados, acoesNaNet, velocidadeDe, mesaNetHTML, mesaAbre, mesaRepinta, gerarAndares, ordemDeLeitura, ultimoAndar,
-  vigiarDistancia, vigiar, conectarPeloMapa, pontosDeAcesso, noAlcance, motivoParaNaoConectar, alcanceDe, ALCANCE_DO_ACESSO, apagarFogo, efeitosAtivos};
+  vigiarDistancia, vigiar, conectarPeloMapa, pontosDeAcesso, noAlcance, motivoParaNaoConectar, alcanceDe, ALCANCE_DO_ACESSO, alcanceDoScanner, apagarFogo, efeitosAtivos};

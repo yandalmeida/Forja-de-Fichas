@@ -514,7 +514,7 @@ with sync_playwright() as p:
     E("[['nome','Ciborgue'],['nivel','chefe'],['pv','50'],['pbc','11'],['pb','13'],['ref','8'],['mov','5'],['esq','12'],['w0n','Rifle Militech'],['w0d','5d6'],['w0b','15'],['w0c','25'],['w0g','Fogo automático (4)']].forEach(([k,v])=>document.querySelector('#cpo-'+k).value=v);document.querySelector('#cpo-w0t').value='rifle';document.querySelector('[data-a=cpoSalva]').click()");g.wait_for_timeout(150)
     x=json.loads(E("JSON.stringify(CPR_INI.find(x=>x.k.startsWith('hb_'))||null)") or 'null')
     ok('PNJ da Oficina entra na lista de inimigos da mesa',x and x['n']=='Ciborgue ✦' and x['pv']==50 and x['pb']=={'cab':11,'corpo':13} and x['armas'][0]['tp']=='rifle' and x['armas'][0]['mun']==25 and x['armas'][0]['tags']==['Fogo automático (4)'],x)
-    E("injectHB()");ok('reinjetar nao duplica o PNJ',E("CPR_INI.filter(x=>x.k.startsWith('hb_')).length")==1 and E("CPR_INI.length")==11)
+    E("injectHB()");ok('reinjetar nao duplica o PNJ',E("CPR_INI.filter(x=>x.k.startsWith('hb_')).length")==1 and E("CPR_INI.length")==E("CPR_INI.filter(x=>!x.k.startsWith('hb_')).length")+1)
     # Mercado Noturno
     E("const f=norm({id:'mk1',sis:'cpr',nome:'Compradora',cp:{papel:'solo',eb:3000}});fichas.mk1=f;save(f);openFicha('mk1');cpTab='equip';renderFicha()");g.wait_for_timeout(200)
     ok('aba Equipamento tem o Mercado Noturno',E("!!document.querySelector('[data-a=cmkAbre]')"))
@@ -645,6 +645,9 @@ with sync_playwright() as p:
     E("localStorage.removeItem('forja.datapool.fav');act.cptFav(document.querySelector('#v-tomo [data-a=cptFav]'))")
     ok('favoritar guarda no aparelho',json.loads(E("localStorage.getItem('forja.datapool.fav')"))==['papeis/Solo'])
     E("CPT.c='';CPT.q='';CPT.f='';location.hash='tomo'");g.wait_for_timeout(500)
+    E("CPT.c='inimigos';CPT.q='';CPT.f='';location.hash='tomo';cpTomo()");g.wait_for_timeout(500)
+    ok('Data Pool: inimigos da Forja com a etiqueta FORJA (Policial do NCPD)',E("[...document.querySelectorAll('#v-tomo .cptv')].some(a=>a.innerText.includes('Policial do NCPD')&&a.innerText.includes('FORJA'))"))
+    E("CPT.c='';location.hash='tomo';cpTomo()");g.wait_for_timeout(400)
     ok('favoritos aparecem no início do Data Pool',E("!!document.querySelector('#v-tomo .dp-fav a[href^=\"#tomo/papeis/\"]')"))
     g.screenshot(path=os.path.join(SAIDA,'cpr_datapool_favoritos.png'))
     E("CPT.c='';poeModo('dnd');location.hash='inicio'");g.wait_for_timeout(200);vai(g,E,'tomo');g.wait_for_timeout(500)

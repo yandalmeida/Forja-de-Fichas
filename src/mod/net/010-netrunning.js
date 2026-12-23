@@ -18,7 +18,7 @@ const HABILIDADES = [
   ['Control', 'Controla o que está ligado à arquitetura.'],
   ['Eye-Dee', 'Descobre o que é um dado encontrado e quanto vale.'],
   ['Pathfinder', 'Revela o mapa da arquitetura.'],
-  ['Scanner', 'Acha onde ficam os sistemas numa área.'],
+  ['Scanner', 'Acha pontos de acesso escondidos por perto (20 m, ou o que o mestre definir na arquitetura).'],
   ['Slide', 'Foge de um Black ICE que o persegue.'],
   ['Virus', 'Deixa um vírus próprio no núcleo da arquitetura.'],
   ['Zap', 'Ataque básico contra programas e outros netrunners.'],

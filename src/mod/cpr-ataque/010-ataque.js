@@ -2,6 +2,12 @@
    A janela de ataque (arma, modo, alvo, mira, supressão, granada) e a rolagem do atacante. Módulo baixado quando a mesa de Cyberpunk
    abre (ou no primeiro ataque); o resto do combate (defesa, dano, iniciativa) continua no app, em 90-cyberpunk/040. */
 
+/* visibilidade do alvo: quem tem o ciberóptico Luz Baixa / Infravermelho / UV ignora a penalidade */
+const CP_VISIBILIDADE = { pouca: 'pouca luz', escuro: 'escuro, fumaça ou névoa' };
+function cpVisibilidadeSelectHTML() {
+  return `<label class="cpatqw cpatqc">Visibilidade<select id="cpq-vis"><option value="">Boa</option>
+  <option value="pouca">Pouca luz ou noite (−1)</option><option value="escuro">Escuro, fumaça ou névoa (−4)</option></select></label>`;
+}
 /* tiro mirado (livro p. 169): −8 no ataque, só tiro único, uma vez por Ação. Item na mão e perna usam a armadura do corpo. */
 const CP_MIRA_TERMO = { cabeca: 'mirando na cabeça', mao: 'mirando no item da mão', perna: 'mirando na perna' };
 function cpMiraSelectHTML() {
@@ -109,6 +115,7 @@ ${(() => {
       : '';
 })()}${pnj ? cpGranSelHTML(true) : ''}
  ${um && um.dados && um.dados.veic ? '<label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar num ponto fraco <small>−8 no ataque; o dano no veículo é dobrado</small></span></label>' : cpMiraSelectHTML()}
+ ${cpVisibilidadeSelectHTML()}
  ${pnj && src.dados && src.dados.veic ? `<button class="btn" data-a="cpVeicBate"${alvos.length ? '' : ' disabled'}>💥 Bater nos alvos marcados (6d6 em todos)</button>` : ''}
  ${!pnj && f && ehCpr(f) && um ? cpAgarraBotoesHTML(f, um) : ''}
  <div class="row cpatqb">${!pnj && f && ehCpr(f) && um ? '<button class="btn ghost" data-a="cpEncarada" title="FRI + Reputação + 1d10 dos dois lados">👁 Encarada</button>' : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"${(alvos.length || cpTemSup) && (pnj || armas.length) ? '' : ' disabled'}>🎯 Rolar ataque</button></div></div>`;
@@ -283,6 +290,14 @@ async function cpAtqVai() {
     return;
   }
   if (mira) termos.push([CP_MIRA_TERMO[mira], -8]);
+  /* visibilidade (livro, modificadores): pouca luz −1; escuro, fumaça ou névoa −4; ciberóptico Luz Baixa ignora */
+  const visibilidade = ($('#cpq-vis') || {}).value;
+  if (visibilidade) {
+    const enxergaNoEscuro = !!fichaQueAtaca && typeof cpCyberContagem === 'function' && !!cpCyberContagem(fichaQueAtaca).luz_baixa;
+    const penalidade = enxergaNoEscuro ? 0 : visibilidade === 'pouca' ? -1 : -4;
+    base += penalidade;
+    termos.push([enxergaNoEscuro ? 'escuro (Luz Baixa ignora)' : CP_VISIBILIDADE[visibilidade], penalidade]);
+  }
   /* fogo de supressão: sem alvo; todos a pé a 25 m testam Concentração contra a rolagem */
   if (modo === 'sup') {
     if (MP.cpFonte !== src.id && !cpGastaAtq(src, 1)) return;

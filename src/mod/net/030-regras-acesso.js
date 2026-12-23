@@ -17,6 +17,14 @@ function alcanceDe(ficha) {
 const temHardware = (ficha, chave) => !!(ficha && ficha.cp && ficha.cp.deck && (ficha.cp.deck.hw || []).includes(chave));
 
 /* ---------- ponto de acesso ---------- */
+/* alcance do Scanner: o livro não dá um número. Padrão da Forja: 20 m (um andar de prédio); o mestre muda por arquitetura
+   (dados.scanM, de 5 a 200 m) no painel de pontos de acesso. */
+const ALCANCE_PADRAO_DO_SCANNER = 20;
+function alcanceDoScanner(idArquitetura) {
+  const arquitetura = typeof arquiteturaPorId === 'function' ? arquiteturaPorId(idArquitetura) : null;
+  const metros = arquitetura && +arquitetura.dados.scanM;
+  return metros > 0 ? metros : ALCANCE_PADRAO_DO_SCANNER;
+}
 /* ponto escondido (token oculto) só existe para o mestre até o Scanner de alguém revelar */
 /* ponto escondido nem chega ao app do jogador (o banco esconde o token oculto); quem revela é o app do mestre, pelo Scanner */
 function pontosDeAcesso(idArquitetura, inclusiveEscondidos) {

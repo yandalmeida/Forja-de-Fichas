@@ -1,0 +1,12 @@
+{
+  "data": "2026-12-23",
+  "titulo": "Inimigos novos, encontros prontos e visibilidade no Cyberpunk",
+  "novo": [
+    "7 inimigos novos criados no formato do livro: Policial do NCPD, Executivo de Corporação, Nômade Aldecaldo, Gangue Maelstrom, Agente da Arasaka, Paramédico do Trauma Team e Chefe dos Tyger Claws (marcados com FORJA)",
+    "Encontros prontos no gerador de inimigos: Batida do NCPD, Bando da Maelstrom, Esquadrão da Arasaka, Território dos Tyger Claws e outros",
+    "Visibilidade na janela de ataque: pouca luz −1; escuro, fumaça ou névoa −4 (o ciberóptico Luz Baixa ignora)"
+  ],
+  "melhor": [
+    "O Scanner da NET acha pontos escondidos a até 20 m; o mestre muda o alcance no painel de pontos de acesso"
+  ]
+}
