@@ -567,6 +567,8 @@ function sitOpcoes(f, w, src, alvos, van) {
     o.modo = sitModo(f, d.id);
     O.push(o);
   }
+  // Destruições em magia (Colérica, Cegante...): 40-ficha/165-destruicoes
+  O.push(...destruicoesNoAcerto(f, c, W, src, sl));
   return O;
 }
 /* manobras do Mestre de Batalha que pedem salvaguarda (escolhidas em f.esc.manobras): CD 8 + bônus de proficiência + FOR ou DES */
@@ -762,9 +764,10 @@ function sitAplica(p, q) {
       p.partes = [...(p.partes || partesDe(p.expr, p.tipo)), [e, o.tp || ((p.partes || [])[0] || [])[1] || p.tipo || '']];
     }
     nm.push(o.n);
-    if (o.op) g.push(z.v === 'g' ? { res: 'destgr' } : z.v[0] === 'p' ? { pacto: 1 } : { slot: +z.v });
+    if (o.op && z.v !== 'j') g.push(z.v === 'g' ? { res: 'destgr' } : z.v[0] === 'p' ? { pacto: 1 } : { slot: +z.v });
     else if (o.gasta) g.push(o.gasta === 'pacto' ? { pacto: 1 } : { res: o.gasta });
-    if (src && (SIT[o.id].t || o.id === 'smite')) {
+    if (/^dm_/.test(o.id)) destruicaoAplica(o, z, src, p.alvos);
+    if (src && SIT[o.id] && (SIT[o.id].t || o.id === 'smite')) {
       sitMarca(src, o.id);
       if (o.id === 'smite' && f && f.sis !== '2014' && ecoK(src)) ecoSet(src, { bo: 1 });
     }
@@ -902,7 +905,7 @@ function reaLista(f, c) {
             reacFicha(g, c, null, 9, tp, q, '').forEach(x => o.add(x.n));
           } catch (e) {}
       try {
-        svOpc(g, c, 'des', { tot: 5, cd: 15, n: 5, b: 20 }, new Set()).forEach(x => o.add(x.n));
+        for (const at of ['des', 'sab']) svOpc(g, c, at, { tot: 5, cd: 15, n: 5, b: 20 }, new Set()).forEach(x => o.add(x.n));
       } catch (e) {}
       if (magBarata(g, c, 'contramágica')) o.add('Contramágica');
       if ((g.magias || []).length && magBarata(g, c, 'repreensão infernal')) o.add('Repreensão Infernal');

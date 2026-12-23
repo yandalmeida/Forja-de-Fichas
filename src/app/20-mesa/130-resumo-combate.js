@@ -473,15 +473,22 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
     total: tx,
     det: `${esc(f.nome || '')}: ${f.pv.atual}/${c.pv} PV${f.pv.temp ? ' (+' + f.pv.temp + ' temp.)' : ''}${R_.txt ? ' · ' + R_.txt : ''}${conc ? ' · concentrando em ' + esc(f.conc) : ''}`,
-    after: conc ? { kind: 'sconc', dc: conc } : null
+    after: conc ? { kind: 'sconc', dc: conc, matador: feridoPorMatadorDeMagos() } : null
   });
 }
-function sconcRola(dc) {
+/* Matador de Magos (2014 e 2024): quem ele fere faz a salvaguarda de concentração com desvantagem */
+function feridoPorMatadorDeMagos() {
+  const fonte = CB.fonte && MP.toks.get(CB.fonte);
+  const atacante = fonte ? mpInfo(fonte).f : null;
+  return !!atacante && temTal(atacante, ['matamagos', 'matamagos14']);
+}
+function sconcRola(dc, matador) {
   const f = minhaFicha();
   if (!f) return;
   const c = calc(f),
     AB = auraMinha(),
-    V = conjuradorDeGuerra(f, vanTeste(aoeMeuTok(), 'sv', 'con')),
+    V0 = conjuradorDeGuerra(f, vanTeste(aoeMeuTok(), 'sv', 'con')),
+    V = matador ? { ...V0, d: [...V0.d, 'Matador de Magos'] } : V0,
     DD = ddRola(V.dd),
     vm = vanM(V, modo === 1, modo === -1),
     piso = minimoDoDragao(f, 'conc').min || 0, // Forma Estrelada (Dragão): 9 ou menos vale 10
@@ -683,7 +690,12 @@ function svOpc(f, c, at, r, ja) {
     });
   if (tem(/^Sorte do (Sombrio|Próprio Obscuro)$/i) && (+rx.sombrio || 0) < (v14 ? 1 : Math.max(1, c.m.car)) && r.tot + 10 >= r.cd)
     de('Sorte do Sombrio', 'soma 1d10 ao total ' + r.tot, { rx: ['sombrio', (+rx.sombrio || 0) + 1], soma: '1d10' });
-  if (v14 && temTal(f, ['sortudo14']) && (z = res(/sorte/i))) de('Sortudo', 'rola mais um d20 · gasta 1 ponto de sorte', { res: z.id, de_novo: 1, maior: 1 });
+  // Sortudo: em 2014 rola mais um d20 depois de ver; em 2024 dá vantagem (na prática, o mesmo: mais um d20, vale o maior)
+  if (temTal(f, v14 ? ['sortudo14'] : ['sortudo']) && (z = res(/^Pontos de Sorte/i)))
+    de('Sortudo', 'rola mais um d20 · vale o maior · gasta 1 ponto de sorte', { res: z.id, de_novo: 1, maior: 1 });
+  // Matador de Magos (2024), Mente Protegida: transforma uma falha de Inteligência, Sabedoria ou Carisma em sucesso
+  if (!v14 && ['int', 'sab', 'car'].includes(at) && temTal(f, ['matamagos']) && (z = res(/^Mente Protegida/i)))
+    de('Mente Protegida', 'passa na salvaguarda · 1× por descanso', { res: z.id, passa: 1 });
   if (!v14 && f.insp) de('Inspiração Heroica', 'rola o d20 de novo · vale o novo resultado', { insp: 1, de_novo: 1 });
   if (!v14 && tem(/^Golpe de Sorte$/i) && !rx.golpe && 20 + r.b >= r.cd) de('Golpe de Sorte', 'o d20 vira 20', { rx: ['golpe', 1], vinte: 1 });
   return O;
@@ -759,7 +771,8 @@ async function svResgata(f, c, t, sv, r) {
     save(g);
     f = g;
     tx.push(o.n);
-    if (o.vinte) {
+    if (o.passa) r.tot = Math.max(r.tot, r.cd);
+    else if (o.vinte) {
       r.n = 20;
       r.tot = 20 + r.b;
     } else if (o.soma) {

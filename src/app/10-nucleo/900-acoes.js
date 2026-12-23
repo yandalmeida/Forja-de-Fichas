@@ -40,7 +40,7 @@ Object.assign(act, {
     }
     if (p.kind === 'sconc') {
       pendingDmg = null;
-      sconcRola(p.dc);
+      sconcRola(p.dc, p.matador);
       return;
     }
     efDanoMuda(p);

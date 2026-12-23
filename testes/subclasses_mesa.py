@@ -158,6 +158,31 @@ with sync_playwright() as p:
     r = E("(()=>{const s=SES;SES={id:'x'};const a=explosaoRepulsiva({inv:['repuls']},{nome:'Rajada Mística',nv:0},{id:'t1'});const b=explosaoRepulsiva({inv:[]},{nome:'Rajada Mística',nv:0},{id:'t1'});SES=s;return JSON.stringify([a,b])})()")
     ok('Explosão Repulsiva: o acerto da Rajada Mística empurra 3 m', r == '[{"src":"t1","emp":1,"mt":3},null]', r)
     ok('Onda Trovejante: quem falhar é empurrado 3 m', E("JSON.stringify([EF_MAG['onda trovejante'].emp,EF_MAG['onda trovejante'].mt,efTemX(EF_MAG['onda trovejante'])])") == '[1,3,true]')
+    # talentos de 2024 na mesa: Sortudo e Matador de Magos (Mente Protegida e desvantagem na concentração)
+    r = json.loads(E("""(()=>{const op=(tl,at)=>{const f={...fichas.feras,tl,res:{}};return svOpc(f,calc(f),at,{tot:5,cd:15,n:5,b:0},new Set()).map(o=>o.n)};
+      return JSON.stringify([op([{k:'sortudo'}],'des').includes('Sortudo'),op([{k:'matamagos'}],'sab').includes('Mente Protegida'),
+        op([{k:'matamagos'}],'des').includes('Mente Protegida'),op([],'sab').includes('Mente Protegida')])})()"""))
+    ok('Sortudo e Mente Protegida (2024) aparecem quando a salvaguarda falha', r == [True, True, False, False], r)
+    r = json.loads(E("""(()=>{const mi=mpInfo,fo=CB.fonte;MP.toks.set('mmz',{id:'mmz',dados:{}});CB.fonte='mmz';
+      mpInfo=()=>({f:{tl:[{k:'matamagos'}]}});const a=feridoPorMatadorDeMagos();mpInfo=()=>({f:{tl:[]}});const b=feridoPorMatadorDeMagos();
+      mpInfo=mi;CB.fonte=fo;MP.toks.delete('mmz');return JSON.stringify([a,b])})()"""))
+    ok('Matador de Magos: quem ele fere mantém a concentração com desvantagem', r == [True, False], r)
+    # Destruições em magia: viram oportunidade de dano ao acertar (com o espaço escolhido) e, conjuradas antes pela ficha, não gastam outro
+    r = json.loads(E("""(()=>{const base=Object.values(fichas).find(x=>x.id==='feras');
+      const mk=(sis,armas)=>{const f=norm({...clone(base),id:'pal'+sis,sis,classes:[{c:'paladino',n:5}],magias:[{nome:'Destruição Colérica',nv:1,prep:true},{nome:'Destruição Cegante',nv:3,prep:true}],armas,slots:{},dmgX:{}});return f};
+      const src={id:'srcdm',dados:{}};const op=f=>sitOpcoes(f,f.armas[0],src,['x'],()=>0).filter(o=>/^dm_/.test(o.id));
+      const ivt=iniVezTok;const a=op(mk('2014',[{nome:'Espada Longa'}]));const b=op(mk('2014',[{nome:'Arco Longo',flag:'r'}]));
+      iniVezTok=()=>false;const c=op(mk('2024',[{nome:'Espada Longa'}]));iniVezTok=()=>true;const d=op(mk('2024',[{nome:'Espada Longa'}]));iniVezTok=ivt;
+      const g=mk('2014',[{nome:'Espada Longa'}]);destruicaoConjurada(g,g.magias[0],2);const e=op(g).find(o=>o.n==='Destruição Colérica');
+      return JSON.stringify([a.map(o=>o.n),a[0]&&a[0].op.map(x=>x.n+' '+x.e).join('|'),b.length,c.length,d.length,e&&e.op.map(x=>x.v+' '+x.e).join('|'),d[0]&&d[0].op.map(x=>x.n+' '+x.e).join('|')])})()"""))
+    ok('Destruições: Colérica ao acertar corpo a corpo (Cegante só com espaço de 3º); em 2014 não cresce, em 2024 cresce', r[0] == ['Destruição Colérica'] and r[1] == '1º 1d6|2º 1d6' and r[6] == '1º 1d6|2º 1d6+1d6', r)
+    ok('Destruições: nada com arco; em 2024 só na sua vez (ação bônus)', r[2] == 0 and r[3] == 0 and r[4] == 1, r)
+    ok('Destruição conjurada antes pela ficha: o acerto leva o dano sem gastar outro espaço', r[5] == 'j 1d6', r)
+    r = json.loads(E("""(()=>{const base=fichas.feras;const f=norm({...clone(base),id:'paldm',sis:'2024',classes:[{c:'paladino',n:5}],magias:[{nome:'Destruição Trovejante',nv:1,prep:true}],slots:{},dmgX:{}});
+      fichas.paldm=f;openFicha('paldm');const sv=svPedir,av=sesAvisoTxt,P=[];svPedir=x=>P.push(x);sesAvisoTxt=x=>P.push(x);
+      destruicaoAplica({n:'Destruição Trovejante'},{v:'1'},{id:'srcdm',dados:{}},['alvo1']);
+      return new Promise(ok=>setTimeout(()=>{svPedir=sv;sesAvisoTxt=av;ok(JSON.stringify(P.map(x=>typeof x==='string'?x:[x.at,x.cond,x.ef&&x.ef.emp,x.ef&&x.ef.mt,x.alvos])))},700))})()"""))
+    ok('Destruição Trovejante: pede FOR; quem falhar cai e é empurrado 3 m', r == [['for', ['caido'], 1, 3, ['alvo1']]], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

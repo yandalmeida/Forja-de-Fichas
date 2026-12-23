@@ -1142,7 +1142,7 @@ function castMenu(i, pronto) {
       tk &&
       d &&
       (d.kind === 'ATQ' ||
-        ((SVN[d.kind] || (d.kind === 'AUTO' && d.dado && !MAG_EXTRA.has(d.n.toLowerCase()) && !LAMX[d.n.toLowerCase()])) &&
+        ((SVN[d.kind] || (d.kind === 'AUTO' && d.dado && !MAG_EXTRA.has(d.n.toLowerCase()) && !LAMX[d.n.toLowerCase()] && !destruicaoDe(d.n))) &&
           !areaSp(f, d, sp) &&
           !zonaDe(d, sp))) &&
       !atkConf(d.kind === 'ATQ' || MP.alvos.size ? alcMagia(d) : null, tk, () => castMenu(i), { varios: d.kind !== 'ATQ' })
@@ -1512,6 +1512,14 @@ function doCast(i, modo, lv) {
         });
       } catch (e) {}
     } else show({ label: lab, total: 'CD ' + st.dc, det: 'Salvaguarda de ' + AN[SVN[kind]] + aviso });
+    return;
+  }
+  if (dm && d && destruicaoConjurada(f, sp, lv)) {
+    show({
+      label: 'Conjurou ' + lab,
+      total: '✦',
+      det: 'O próximo acerto corpo a corpo leva +' + esc(dm) + (d.tipo ? ' de ' + esc(d.tipo) : '') + ' e o efeito.' + aviso
+    });
     return;
   }
   if (dm && d && MAG_EXTRA.has(d.n.toLowerCase())) {
