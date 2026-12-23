@@ -114,6 +114,6 @@ function liderInspirador() {
     .sort((a, b) => (a.id === eu.id ? -1 : b.id === eu.id ? 1 : tokMetros(eu, a) - tokMetros(eu, b)))
     .slice(0, 6);
   aliados.forEach(t => danoDe(eu.id, t.id, valor, 'temp', 'Líder Inspirador', true));
-  sesAvisoTxt('📣 Líder Inspirador: ' + valor + ' PV temporários para ' + aliados.length + ' aliado(s).');
+  sesAvisoTxt('✨ Líder Inspirador: ' + valor + ' PV temporários para ' + aliados.length + ' aliado(s).');
 }
 /* exported liderInspirador, talentosDeGolpe, talentoDeGolpeAplica, melhorDeDuas, minimoDaArma */
