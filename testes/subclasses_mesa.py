@@ -151,6 +151,13 @@ with sync_playwright() as p:
     r = json.loads(E("(()=>{const f={...fichas.arvore,classes:[{c:'guerreiro',n:3,sk:'yan_wuju'}],packs:['yan'],res:{},dmgX:{furia:true,armasag:true}};const rit=allRes(f,calc(f)).find(x=>x.rest==='combate');if(rit)f.res[rit.id]=2;const m=fimDeCombateNaFicha(f);return JSON.stringify([m,!!rit,rit?f.res[rit.id]:null,f.dmgX.furia,f.dmgX.armasag])})()"))
     ok('fim do combate: Fúria e Arma Sagrada desligam; Ritmo (zera ao fim do combate) volta a 0', r == [True, True, 0, False, False], r)
     ok('Conjurador de Guerra: vantagem para manter a concentração', E("conjuradorDeGuerra({tl:[{k:'guerra'}]},{v:[],d:[]}).v.includes('Conjurador de Guerra')") and not E("conjuradorDeGuerra({tl:[]},{v:[],d:[]}).v.length"))
+    # dano extra de magia de concentração (Marca do Caçador): liga com a concentração e desliga quando ela acaba
+    r = json.loads(E("(()=>{const f={...fichas.feras,dmgX:{}};const o=DMGX(f,calc(f)).find(d=>d.id==='marca');const a=dxOn({...f,conc:'Marca do Caçador'},o);const b=dxOn({...f,conc:''},o);const c=dxOn({...f,conc:'Bênção',dmgX:{marca:true}},o);const d=dxOn({...f,conc:'Marca do Caçador',dmgX:{marca:false}},o);return JSON.stringify([!!o&&!!o.conc,a,b,c,d])})()"))
+    ok('Marca do Caçador: liga ao concentrar, desliga sem ela, e pode ser desligada à mão', r == [True, True, False, False, False], r)
+    # empurrões automáticos: Explosão Repulsiva, Onda Trovejante
+    r = E("(()=>{const s=SES;SES={id:'x'};const a=explosaoRepulsiva({inv:['repuls']},{nome:'Rajada Mística',nv:0},{id:'t1'});const b=explosaoRepulsiva({inv:[]},{nome:'Rajada Mística',nv:0},{id:'t1'});SES=s;return JSON.stringify([a,b])})()")
+    ok('Explosão Repulsiva: o acerto da Rajada Mística empurra 3 m', r == '[{"src":"t1","emp":1,"mt":3},null]', r)
+    ok('Onda Trovejante: quem falhar é empurrado 3 m', E("JSON.stringify([EF_MAG['onda trovejante'].emp,EF_MAG['onda trovejante'].mt,efTemX(EF_MAG['onda trovejante'])])") == '[1,3,true]')
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

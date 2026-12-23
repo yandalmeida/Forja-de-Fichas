@@ -3656,10 +3656,10 @@ Object.assign(act, {
       at: v === 'emp' ? 'for' : 'des',
       cd,
       nome: 'Mão Aberta: ' + (v === 'emp' ? 'Empurrar' : 'Derrubar'),
-      cond: v === 'der' ? ['caido'] : null,
+      cond: v === 'der' ? ['caido'] : [],
+      ef: v === 'emp' ? { src: t.id, emp: 1, mt: 4.5 } : null, // quem falhar é empurrado 4,5 m (empurra, 20-mesa/060)
       src: t.id
     });
-    if (v === 'emp') sesAvisoTxt('✋ Empurrar: se ' + nomeVisto(al[0]) + ' falhar, arraste o token até 4,5 m para longe de você.');
   },
   /* Companheiro Primitivo e Animar Objetos (150-invocacoes) */
   compcomanda() {

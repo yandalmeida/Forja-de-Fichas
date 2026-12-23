@@ -1228,6 +1228,16 @@ function castMenu(i, pronto) {
       `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
   );
 }
+/* Explosão Repulsiva: o acerto empurra o alvo 3 m (2014: cada raio da Rajada Mística; 2024: truque de bruxo com ataque).
+   Vira o efeito do acerto (extra.ef em rollD20 → condPede → empurra). */
+function explosaoRepulsiva(f, sp, tk) {
+  if (!SES || !tk) return null;
+  const inv = (f.inv || []).map(k => k.split('#')[0]),
+    nome = semAc(sp.nome || '').toLowerCase(),
+    rajada = nome === 'rajada mistica' || nome === 'eldritch blast';
+  const vale = (inv.includes('repuls') && rajada) || (inv.includes('repuls24') && +sp.nv === 0 && (sp.cls === 'bruxo' || rajada));
+  return vale ? { src: tk.id, emp: 1, mt: 3 } : null;
+}
 function doCast(i, modo, lv) {
   const cmA = CB.cmA != null ? CB.cmA : $('#cm-area') ? $('#cm-area').checked : null;
   CB.cmA = null;
@@ -1326,6 +1336,10 @@ function doCast(i, modo, lv) {
   if (d && d.conc) {
     if (f.conc && f.conc !== sp.nome) aviso = ' · encerrou ' + f.conc;
     f.conc = sp.nome;
+    // dano extra preso a esta concentração (Marca do Caçador, Bruxaria...): conjurar de novo liga, mesmo se foi desligado à mão
+    DMGX(f, c).forEach(o => {
+      if (o.conc && f.dmgX && semAc(o.conc).toLowerCase() === semAc(sp.nome).toLowerCase()) delete f.dmgX[o.id];
+    });
   }
   const st = spStats(f, c, sp),
     efM = efC ? efMolde(ef, d, sp, st, d ? d.kind : '') : null;
@@ -1369,7 +1383,8 @@ function doCast(i, modo, lv) {
   }
   if (kind === 'ATQ') {
     const XM = DMGX(f, c).filter(o => o.mag && dxOn(f, o)),
-      BM = bonAtk({ pA: XM });
+      BM = bonAtk({ pA: XM }),
+      repulsiva = explosaoRepulsiva(f, sp, tkE);
     rollD20('Ataque mágico · ' + lab + (nRai > 1 ? ` (raio ${iRai} de ${nRai})` : '') + (BM.txt ? ' (' + BM.txt + ')' : ''), st.atk + BM.v, {
       ...(st.adv ? { adv: true } : {}),
       ataque: true,
@@ -1379,8 +1394,8 @@ function doCast(i, modo, lv) {
       fxMag: true,
       tipo: (d && d.tipo) || '',
       crit: 20,
-      cond: efC && efQ !== 'sempre' ? efC : null,
-      ef: efM,
+      cond: efC && efQ !== 'sempre' ? efC : repulsiva ? [] : null,
+      ef: efM || repulsiva,
       efn: sp.nome,
       alc: { ...alcMagia(d), mag: 1 },
       after: dm ? { label: 'Dano · ' + lab, expr: dm, tipo: (d && d.tipo) || '', fl: 'ms' + ignDe(f, { mag: 1 }) } : null

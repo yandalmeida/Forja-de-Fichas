@@ -786,11 +786,11 @@ function sitAplica(p, q) {
             at: M.at,
             cd: o.cdm,
             nome: 'Manobra: ' + M.n,
-            cond: M.cond || null,
+            cond: M.cond || (M.push ? [] : null),
             src: src ? src.id : undefined,
-            ef: M.ef ? { src: src ? src.id : null, ...M.ef } : null
+            // Empurrão: quem falhar é empurrado 4,5 m sozinho (empurra, 20-mesa/060)
+            ef: M.push ? { src: src ? src.id : null, emp: 1, mt: 4.5 } : M.ef ? { src: src ? src.id : null, ...M.ef } : null
           });
-          if (M.push) sesAvisoTxt('Empurrão: quem falhar, arraste o token 4,5 m para longe de você.');
           if (M.k === 'desarme') sesAvisoTxt('Desarmante: quem falhar larga aos pés um item que você escolher.');
         }, 500);
     }
@@ -1029,9 +1029,23 @@ function DMGX(f, c) {
       q: 'sempre ativo em ataques corpo a corpo · radiante'
     });
   if (tem('Marca do Caçador') || (!v14 && nvCl(f, 'patrulheiro')))
-    add({ id: 'marca', n: 'Marca do Caçador', e: !v14 && nvCl(f, 'patrulheiro') >= 20 ? '1d10' : '1d6', q: 'contra o alvo marcado · energia' });
-  if (tem('Bruxaria')) add({ id: 'bruxaria', n: 'Bruxaria', e: '1d6', q: 'contra o alvo amaldiçoado · necrótico' });
-  if (tem('Favor Divino')) add({ id: 'favor', n: 'Favor Divino', e: '1d4', q: 'enquanto a magia durar · radiante' });
+    add({
+      id: 'marca',
+      n: 'Marca do Caçador',
+      e: !v14 && nvCl(f, 'patrulheiro') >= 20 ? '1d10' : '1d6',
+      conc: 'Marca do Caçador',
+      q: 'contra o alvo marcado · liga ao conjurar e desliga com a concentração · energia'
+    });
+  if (tem('Bruxaria'))
+    add({
+      id: 'bruxaria',
+      n: 'Bruxaria',
+      e: '1d6',
+      conc: 'Bruxaria',
+      q: 'contra o alvo amaldiçoado · liga ao conjurar e desliga com a concentração · necrótico'
+    });
+  // Favor Divino: concentração só em 2014 (em 2024 dura 1 minuto sem concentração)
+  if (tem('Favor Divino')) add({ id: 'favor', n: 'Favor Divino', e: '1d4', ...(v14 ? { conc: 'Favor Divino' } : {}), q: 'enquanto a magia durar · radiante' });
   n = nvCl(f, 'clerigo');
   s = skDe(f, 'clerigo');
   if (v14 && n >= 8 && temOpc(f, 'clerigo', 'golpesabenc')) add({ id: 'golpecl', n: 'Golpes Abençoados', e: '1d8', q: '1×/turno · radiante' });
@@ -1154,7 +1168,9 @@ function DMGX(f, c) {
     });
   if (nvCl(f, 'monge') >= 5 && temOpc(f, 'monge', 'mirafocada'))
     add({ id: 'mirafoc', n: 'Mira Focada', e: '', hit: 2, gastaAtk: 'ki', q: '+2 em um ataque · gasta 1 ponto de ki ao rolar e desliga sozinho' });
-  if (tem('Bênção')) add({ id: 'bencao', n: 'Bênção', e: '', hitD: '1d4', mag: true, q: 'enquanto a magia durar · +1d4 nos ataques (e salvaguardas)' });
+  // Bênção fora da mesa (na mesa, o efeito da magia no token já soma o 1d4: com os dois, somava duas vezes)
+  if (tem('Bênção') && !SES)
+    add({ id: 'bencao', n: 'Bênção', e: '', hitD: '1d4', mag: true, conc: 'Bênção', q: 'enquanto a magia durar · +1d4 nos ataques (e salvaguardas)' });
   r = res('sup');
   if (r && r.roll && /^(phb14_)?mestre$/.test(skDe(f, 'guerreiro')))
     add({
@@ -1170,8 +1186,14 @@ function DMGX(f, c) {
   );
   return L;
 }
+/* o.conc: dano extra de magia de concentração. Liga sozinho enquanto a ficha concentra nela (dá para desligar com o botão)
+   e desliga quando a concentração acaba. Sem concentrar nela, só vale se a pessoa ligou à mão fora da mesa (conjurada sem o site). */
 function dxOn(f, o) {
   const v = (f.dmgX || {})[o.id];
+  if (o.conc) {
+    const concentrando = semAc(String(f.conc || '')).toLowerCase() === semAc(o.conc).toLowerCase();
+    return concentrando ? v !== false : !SES && !!v && !f.conc;
+  }
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
 }
 function xtraDe(f, c, w, k) {

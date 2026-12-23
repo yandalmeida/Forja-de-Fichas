@@ -174,7 +174,7 @@ function empurra(t, sid, mt) {
   t.y = y;
   movGrava(t);
   zonaAndou(t, x0, y0);
-  sesAvisoTxt('✊ ' + esc(mpInfo(t).nome) + ' foi empurrado 1,5 m.');
+  sesAvisoTxt('✊ ' + esc(mpInfo(t).nome) + ' foi empurrado ' + mtTxt(+mt || 1.5) + '.');
 }
 function ctResolve(t, a, v) {
   const N = { aga: 'Agarrar', der: 'Derrubar', emp: 'Empurrar' }[v],
@@ -525,6 +525,7 @@ const efNum = e =>
         e.imu ||
         e.vul ||
         e.vx ||
+        e.emp ||
         e.bi)
     ),
   efTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efNum(e)));
@@ -1040,6 +1041,7 @@ const EF_MAG = {
   invisibilidade: { cond: ['invisivel'], quando: 'sempre', eu: 1, atk: 2 },
   'invisibilidade maior': { cond: ['invisivel'], quando: 'sempre', eu: 1 },
   bênção: { cond: [], quando: 'sempre', eu: 1, da: '1d4', ds: '1d4' },
+  'onda trovejante': { cond: [], quando: 'falha', emp: 1, mt: 3, semConc: 1 }, // quem falhar é empurrado 3 m
   orientação: { cond: [], quando: 'sempre', eu: 1, dk: '1d4' },
   perdição: { cond: [], da: '-1d4', ds: '-1d4' },
   'escudo da fé': { cond: [], quando: 'sempre', eu: 1, ca: 2 },
@@ -1148,7 +1150,9 @@ function efMolde(ef, d, sp, st, kind) {
     'pp',
     'res',
     'imu',
-    'vul'
+    'vul',
+    'emp', // empurrão: quem falhar é movido mt metros para longe (empurra)
+    'mt'
   ].forEach(k => {
     if (ef[k]) M[k] = ef[k] === '?' ? (d && d.tpE) || '' : ef[k];
   });
