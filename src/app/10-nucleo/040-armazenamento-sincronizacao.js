@@ -941,7 +941,7 @@ function loginTela() {
 function fecharLogin() {
   const el = $('#loginTela');
   if (el) el.remove();
-  if (view === 'inicio') brIni();
+  if (view === 'inicio' || view === 'entrada') brIni();
 }
 function contaModal() {
   if (!SB) {

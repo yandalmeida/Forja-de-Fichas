@@ -28,6 +28,12 @@ Object.assign(act, {
   /* "Começar a forjar": quem tem conta vai à página principal; quem não tem vê a caixa de entrar/criar conta */
   forjar() {
     if (SBuser) return go('hub');
+    // já escolheu "continuar sem conta": segue para o sistema, sem a caixa de entrar de novo
+    let semConta = null;
+    try {
+      semConta = localStorage.getItem('forja.semconta');
+    } catch (e) {}
+    if (semConta) return go('inicio');
     if (SB) return loginTela();
     go('hub');
   },

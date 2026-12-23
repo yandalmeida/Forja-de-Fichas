@@ -1,4 +1,4 @@
-window.__supaMock={createClient(){const uid=new URL(location.href).searchParams.get('u');const U={id:uid,email:uid+'@x.t',user_metadata:{nick:uid}};
+window.__supaMock={createClient(){if(!location.hash)history.replaceState(null,'','#inicio');/* sem endereço, quem tem conta iria ao hub (30-telas/015): os testes antigos começam no início */const uid=new URL(location.href).searchParams.get('u');const U={id:uid,email:uid+'@x.t',user_metadata:{nick:uid}};
 const load=()=>JSON.parse(localStorage.getItem('DB')||'{}'),sv=d=>localStorage.setItem('DB',JSON.stringify(d));
 const bc=new BroadcastChannel('db');const LOC=[];const LAT=()=>{const m=+window.__lat||0;return m?Math.random()*m:0};let fila=0;/* eco em ordem, tambem para quem gravou, com atraso */const emite=m=>{const j=JSON.stringify(m);bc.postMessage(JSON.parse(j));const em=Math.max(fila,performance.now()+LAT());fila=em;setTimeout(()=>LOC.forEach(f=>f({data:JSON.parse(j)})),em-performance.now())};
 /* imita a RLS de sessao_objs (banco/2026-12-16_seguranca.sql + 2026-12-21_objs_cyberpunk.sql): jogador só mexe no que é dele e só nos tipos de jogador */

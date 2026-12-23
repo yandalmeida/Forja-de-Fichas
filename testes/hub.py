@@ -31,10 +31,11 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
     delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
     update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:tab==='sessoes'?{id:'AAA111',nome:'Strahd',publica:false,vagas:null,entrada:'pedido',anuncio:{}}:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:tab==='mensagens'?{id:9,de:'u1',criada:new Date().toISOString(),...c.ins}:eu})},
     then(ok){ok({error:null,data:c.ins||c.upd?null:tab==='perfis'?Object.values(perfis):(tabelas[tab]||null)})}};return c};
-  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,
+  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true,meu_codigo:'FORJA-7K2QXM',dar_medalha:'Bia',
       mesas_publicas:[{anuncio_id:'an1',nome:'Tumba da Aniquilação',sistema:'dnd',mestre:'u3',mestre_nome:'Thiago',vagas:5,jogadores:3,entrada:'pedido',
         anuncio:{dias:['sab'],horario:'20h',nivel:'5',iniciantes:true,fontes:'oficiais',descricao:'Masmorra mortal.'},sou_membro:false,meu_pedido:null},
         {anuncio_id:'an2',nome:'Contrato em Watson',sistema:'cpr',mestre:'u2',mestre_nome:'Luana Prado',vagas:4,jogadores:2,entrada:'livre',anuncio:{dias:['qua'],horario:'21h'},sou_membro:false,meu_pedido:null},
+        {anuncio_id:'an4',nome:'Anúncio torto',sistema:'dnd',mestre:'u2',mestre_nome:'Luana',vagas:null,jogadores:0,entrada:'pedido',anuncio:{dias:'sab',horario:{a:1},nivel:['5']},sou_membro:false,meu_pedido:null},
         {anuncio_id:'an3',nome:'Cheia',sistema:'sw5e',mestre:'u2',mestre_nome:'Luana',vagas:2,jogadores:2,entrada:'pedido',anuncio:{},sou_membro:false,meu_pedido:null}],
       pedidos_das_minhas_mesas:[{sessao:'AAA111',mesa:'Strahd',user_id:'u5',nome:'Rafa',mensagem:'Jogo há 2 anos'}],pedir_mesa:{estado:'pedido'},
       minhas_conversas:[{user_id:'u2',nome:'Luana Prado',ultima:'Bora jogar sexta?',quando:new Date().toISOString(),minha:false,nao_lidas:2}]}[nome];
@@ -65,6 +66,11 @@ with sync_playwright() as p:
     g.wait_for_timeout(1500)
     ok('porta do Cyberpunk leva ao início do Cyberpunk', g.locator('#v-inicio').is_visible() and g.evaluate('document.documentElement.dataset.sis') == 'cpr')
     ok('apresentação sem erros', not g.erros, g.erros)
+    g.goto(URL + '#entrada')
+    g.wait_for_timeout(800)
+    g.click('[data-a=forjar]')
+    g.wait_for_timeout(800)
+    ok('sem conta escolhida: "Começar a forjar" vai ao sistema, sem a caixa de entrar', g.locator('#v-inicio').is_visible() and g.locator('#loginTela').count() == 0)
     g.close()
 
     g = abre('#entrada', reduced_motion='reduce')
@@ -176,7 +182,7 @@ with sync_playwright() as p:
     ok('conversa: a que chega aparece na hora', 'Perfeito' in g.inner_text('#dmBolhas'))
     g.screenshot(path=os.path.join(SAIDA, 'hub_mensagens.png'))
     g.evaluate("closeModal()")
-    ok('vitrine: mostra as mesas abertas com vaga (sem a cheia)', g.locator('#v-hub .hubAberta').count() == 2, g.locator('#v-hub .hubAberta').count())
+    ok('vitrine: mostra as mesas abertas com vaga (sem a cheia), mesmo com um anúncio torto', g.locator('#v-hub .hubAberta').count() == 3 and 'Anúncio torto' in g.inner_text('#v-hub'), g.locator('#v-hub .hubAberta').count())
     ok('pedidos: o mestre vê quem pediu para entrar', 'Rafa' in g.inner_text('#v-hub .hubPedidos') and 'Jogo há 2 anos' in g.inner_text('#v-hub .hubPedidos'))
     g.click('#v-hub .hubPedidos [data-a=mesaresponde][data-ok="1"]')
     g.wait_for_timeout(300)
@@ -199,7 +205,7 @@ with sync_playwright() as p:
     ok('busca: filtra por dia', g.locator('#modalroot .hubAberta').count() == 1 and 'Tumba' in g.inner_text('#modalroot'))
     g.click('#modalroot [data-a=mesadia][data-v=""]')
     g.click('#modalroot [data-a=mesavaga]')
-    ok('busca: sem "só com vaga" aparece a cheia', g.locator('#modalroot .hubAberta').count() == 3)
+    ok('busca: sem "só com vaga" aparece a cheia', g.locator('#modalroot .hubAberta').count() == 4)
     g.screenshot(path=os.path.join(SAIDA, 'hub_busca.png'))
     g.evaluate("closeModal()")
     g.click('#v-hub [data-a=mesaanuncio][data-v=AAA111]')

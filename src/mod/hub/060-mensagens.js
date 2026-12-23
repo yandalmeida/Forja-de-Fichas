@@ -28,7 +28,7 @@ async function chegouMensagem(mensagem) {
   if (conversa.com === mensagem.de && $('#dmConversa')) {
     conversa.mensagens.push(mensagem);
     desenhaConversa();
-    SB.rpc('marca_lidas', { p_de: mensagem.de });
+    SB.rpc('marca_lidas', { p_de: mensagem.de }).then(() => {}); // só envia no then
     return;
   }
   await carregaConversas();
@@ -102,6 +102,7 @@ async function abreConversa(userId, nome) {
     .or(`and(de.eq.${eu},para.eq.${userId}),and(de.eq.${userId},para.eq.${eu})`)
     .order('criada', { ascending: true })
     .limit(200);
+  if (conversa.com !== userId) return; // abriu outra conversa enquanto esta carregava
   conversa.mensagens = resposta.data || [];
   desenhaConversa();
   await SB.rpc('marca_lidas', { p_de: userId });

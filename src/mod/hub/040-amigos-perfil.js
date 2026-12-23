@@ -51,23 +51,29 @@ function quandoVisto(visto) {
 /* o próprio perfil: cria na primeira vez, com o nome da conta e os sistemas em que a pessoa tem fichas */
 async function carregaPerfil() {
   if (!SB || !SBuser || amigos.perfil !== undefined) return;
-  amigos.perfil = null;
-  const colunas = 'user_id,nome,foto,frase,sistemas,papel,codigo,msg_de,criado';
-  let resposta = await SB.from('perfis').select(colunas).eq('user_id', SBuser.id).maybeSingle();
-  if (!resposta.error && !resposta.data) {
-    const sistemas = Object.entries(hubFichasPorSistema())
-      .filter(([, n]) => n > 0)
-      .map(([s]) => s);
-    resposta = await SB.from('perfis').insert({ nome: sesNick().slice(0, 40), sistemas }).select(colunas).single();
+  amigos.perfil = null; // carregando: não pede de novo a cada desenho
+  try {
+    const colunas = 'user_id,nome,foto,frase,sistemas,papel,msg_de,criado';
+    let resposta = await SB.from('perfis').select(colunas).eq('user_id', SBuser.id).maybeSingle();
+    if (resposta && !resposta.error && !resposta.data) {
+      const sistemas = Object.entries(hubFichasPorSistema())
+        .filter(([, n]) => n > 0)
+        .map(([s]) => s);
+      resposta = await SB.from('perfis').insert({ nome: (nickDe(SBuser) || 'Aventureiro').slice(0, 40), sistemas }).select(colunas).single();
+    }
+    if (!resposta || resposta.error || !resposta.data) throw new Error('sem perfil');
+    // o código de amizade só sai pela função do banco (ninguém lista o código dos outros)
+    const codigo = await SB.rpc('meu_codigo');
+    if (!codigo || codigo.error || !codigo.data) throw new Error('sem código');
+    amigos.perfil = { ...resposta.data, codigo: codigo.data };
+    ligaVisto();
+    await carregaAmigos();
+  } catch (e) {
+    // sem perfil (banco fora do ar, ou sem as tabelas do hub): o bloco avisa e não tenta de novo nesta visita
+    amigos.erro = 'Os amigos não estão disponíveis agora.';
+    amigos.lista = [];
+    if (view === 'hub' && !$('#modalroot .modal')) desenhaHub();
   }
-  if (resposta.error) {
-    amigos.erro = 'Os amigos ainda não estão disponíveis.';
-    amigos.perfil = undefined;
-    return;
-  }
-  amigos.perfil = resposta.data;
-  ligaVisto();
-  await carregaAmigos();
 }
 
 async function carregaAmigos() {
@@ -82,7 +88,8 @@ async function carregaAmigos() {
 function ligaVisto() {
   if (amigos.vistoLigado) return;
   amigos.vistoLigado = true;
-  const marca = () => !document.hidden && SB && SBuser && SB.rpc('marca_visto');
+  // o construtor de pedidos do Supabase só envia no then: sem ele, nada sai
+  const marca = () => !document.hidden && SB && SBuser && SB.rpc('marca_visto').then(() => {});
   marca();
   setInterval(marca, 120000);
   setInterval(() => view === 'hub' && amigos.perfil && carregaAmigos(), 60000);
@@ -93,9 +100,10 @@ function ligaVisto() {
 function amigosHTML() {
   if (!SB || !SBuser)
     return '<section class="hubVidro hubSecao"><h2>Amigos</h2><p>Entre na sua conta para adicionar amigos e ver quem está online.</p></section>';
-  if (amigos.perfil === undefined || amigos.lista === null) {
+  if (amigos.erro) return `<section class="hubVidro hubSecao"><h2>Amigos</h2><p>${esc(amigos.erro)}</p></section>`;
+  if (!amigos.perfil || amigos.lista === null) {
     carregaPerfil();
-    return `<section class="hubVidro hubSecao"><h2>Amigos</h2><p>${esc(amigos.erro || 'Carregando…')}</p></section>`;
+    return '<section class="hubVidro hubSecao"><h2>Amigos</h2><p>Carregando…</p></section>';
   }
   const aceitos = amigos.lista.filter(a => a.estado === 'aceito').sort((a, b) => b.online - a.online || String(b.visto).localeCompare(String(a.visto)));
   const recebidos = amigos.lista.filter(a => a.estado === 'pedido' && !a.eu_pedi);

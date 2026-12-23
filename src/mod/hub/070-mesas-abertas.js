@@ -18,9 +18,23 @@ async function carregaVitrine() {
 
 const temVaga = m => m.vagas == null || m.jogadores < m.vagas;
 
+/* o anúncio vem do mestre: confere o formato antes de usar (texto vira texto, dias vira lista de dias conhecidos) */
+function anuncioDe(m) {
+  const a = m && m.anuncio && typeof m.anuncio === 'object' ? m.anuncio : {};
+  const texto = v => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, 500) : '');
+  return {
+    dias: Array.isArray(a.dias) ? a.dias.filter(d => d in DIAS) : [],
+    horario: texto(a.horario),
+    nivel: texto(a.nivel),
+    fontes: a.fontes === 'oficiais' || a.fontes === 'todas' ? a.fontes : '',
+    iniciantes: a.iniciantes === true || a.iniciantes === false ? a.iniciantes : undefined,
+    descricao: texto(a.descricao)
+  };
+}
+
 /* o resumo do anúncio numa linha: "Sáb, 20h · nível 5 · aceita iniciantes" */
 function resumoAnuncio(m) {
-  const a = m.anuncio || {};
+  const a = anuncioDe(m);
   const dias = (a.dias || []).map(d => DIAS[d]).filter(Boolean).join(', ');
   const partes = [
     [dias, a.horario].filter(Boolean).join(', '),
@@ -50,8 +64,8 @@ function filtraMesas(lista, filtro) {
   return lista.filter(m => {
     if (m.sou_membro) return false;
     if (filtro.sistema && m.sistema !== filtro.sistema) return false;
-    if (filtro.dia && !((m.anuncio || {}).dias || []).includes(filtro.dia)) return false;
-    if (filtro.iniciantes && (m.anuncio || {}).iniciantes !== true) return false;
+    if (filtro.dia && !anuncioDe(m).dias.includes(filtro.dia)) return false;
+    if (filtro.iniciantes && anuncioDe(m).iniciantes !== true) return false;
     if (filtro.comVaga && !temVaga(m)) return false;
     return true;
   });
@@ -115,7 +129,7 @@ function buscaHTML() {
 }
 
 function detalheHTML(m) {
-  const a = m.anuncio || {};
+  const a = anuncioDe(m);
   const linha = (rotulo, valor) => (valor ? `<div><dt>${rotulo}</dt><dd>${esc(valor)}</dd></div>` : '');
   const dias = (a.dias || []).map(d => DIAS[d]).join(', ');
   let acao;
@@ -148,7 +162,7 @@ async function anuncioHTML(sessaoId) {
   const resposta = await SB.from('sessoes').select('id,nome,publica,vagas,entrada,anuncio').eq('id', sessaoId).maybeSingle();
   const s = resposta.data;
   if (!s) return '<p>Não deu para abrir o anúncio desta mesa.</p>';
-  const a = s.anuncio || {};
+  const a = anuncioDe(s);
   const opcao = (valor, texto, atual) => `<option value="${valor}"${String(atual ?? '') === valor ? ' selected' : ''}>${texto}</option>`;
   return (
     `<h3>Anúncio de ${esc(s.nome)}</h3><input type="hidden" id="an-id" value="${esc(s.id)}">` +

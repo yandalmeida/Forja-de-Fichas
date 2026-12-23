@@ -11,7 +11,7 @@ const DENUNCIA_TX = { nova: 'Nova', vista: 'Vista', resolvida: 'Resolvida' };
 async function nomesDe(ids) {
   const unicos = [...new Set(ids.filter(Boolean))];
   if (!unicos.length) return {};
-  const resposta = await SB.from('perfis').select('user_id,nome,codigo').in('user_id', unicos);
+  const resposta = await SB.from('perfis').select('user_id,nome').in('user_id', unicos);
   return Object.fromEntries((resposta.data || []).map(p => [p.user_id, p]));
 }
 
@@ -82,14 +82,13 @@ async function abrePainelDev() {
 }
 
 async function daMedalha() {
-  const codigo = $('#md-cod').value.trim().toUpperCase();
-  const chave = $('#md-chave').value;
+  const codigo = $('#md-cod').value.trim();
   const aviso = $('#md-aviso');
-  const pessoa = (await SB.from('perfis').select('user_id,nome').eq('codigo', codigo).maybeSingle()).data;
-  if (!pessoa) return (aviso.textContent = 'Nenhum perfil com esse código.');
-  const resposta = await SB.from('medalhas').insert({ user_id: pessoa.user_id, chave });
-  if (resposta.error) return (aviso.textContent = /duplicate|unique/i.test(resposta.error.message) ? pessoa.nome + ' já tem essa medalha.' : 'Não deu para dar a medalha.');
-  avisoHub('Medalha dada a ' + pessoa.nome + '.');
+  if (!codigo) return (aviso.textContent = 'Cole o código de amizade da pessoa.');
+  // dar_medalha(): só o dev, e o código só é procurado pelo banco (ninguém lista os códigos dos outros)
+  const resposta = await SB.rpc('dar_medalha', { p_codigo: codigo, p_chave: $('#md-chave').value });
+  if (resposta.error) return (aviso.textContent = resposta.error.message || 'Não deu para dar a medalha.');
+  avisoHub('Medalha dada a ' + resposta.data + '.');
   abrePainelDev();
 }
 
