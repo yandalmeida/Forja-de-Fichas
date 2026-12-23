@@ -114,8 +114,8 @@ async function abreMinhas() {
   modal(`<h3>O que eu enviei</h3><div class="faleLista">${lista}</div>`);
 }
 
-async function abrePainelDev() {
-  modal('<h3>Painel do dev</h3><p class="mute">Carregando…</p>');
+/* aba "Sugestões" do Painel do dev (as outras abas ficam em 050-painel-dev.js) */
+async function abaSugestoes() {
   let consulta = SB.from('sugestoes').select('*').order('criada', { ascending: false }).limit(200);
   if (fale.filtro !== 'todas') consulta = consulta.eq('estado', fale.filtro);
   const resposta = await consulta;
@@ -124,7 +124,7 @@ async function abrePainelDev() {
     .map(f => `<button data-a="falefiltro" data-v="${f}" class="${fale.filtro === f ? 'on' : ''}">${f === 'todas' ? 'Todas' : ESTADO_TX[f]}</button>`)
     .join('');
   const lista = fale.todas.length ? fale.todas.map(r => relatoHTML(r, true)).join('') : '<p class="mute">Nada por aqui.</p>';
-  modal(`<h3>Painel do dev</h3><div class="seg" role="group" aria-label="Filtro">${filtros}</div><div class="faleLista">${lista}</div>`);
+  return `<div class="seg" role="group" aria-label="Filtro">${filtros}</div><div class="faleLista">${lista}</div>`;
 }
 
 async function responde(id, estado) {

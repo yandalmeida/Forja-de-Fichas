@@ -24,10 +24,13 @@ BANCO_FALSO = """()=>{window.__chamadas=[];const eu={user_id:'u1',nome:'Yan',fra
   const lista=[{user_id:'u2',nome:'Luana Prado',estado:'aceito',eu_pedi:true,online:true,visto:new Date().toISOString()},
     {user_id:'u3',nome:'Thiago',estado:'aceito',eu_pedi:false,online:false,visto:new Date(Date.now()-7200000).toISOString()},
     {user_id:'u4',nome:'Bia Souza',estado:'pedido',eu_pedi:false,online:false},{user_id:'u5',nome:'Rafa',estado:'pedido',eu_pedi:true,online:false}];
-  const q=(tab)=>{const c={f:{},ins:null,upd:null,select(){return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
+  const tabelas={sugestoes:[{id:1,tipo:'bug',texto:'A lista de magias some',estado:'nova',criada:'2026-12-23',contexto:{versao:'2026.12.26-b',tela:'ficha'}}],
+    denuncias:[{id:7,de:'u2',alvo:'u3',tipo:'perfil',motivo:'Nome ofensivo',estado:'nova',criada:'2026-12-23'}],medalhas:[{user_id:'u2',chave:'achou_bug',dada:'2026-12-23'}]};
+  const q=(tab)=>{const c={f:{},ins:null,upd:null,select(){return c},order(){return c},limit(){return c},in(){return c},
+    delete(){__chamadas.push(['delete',tab,c.f]);return c},eq(k,v){c.f[k]=v;return c},insert(x){c.ins=x;__chamadas.push(['insert',tab,x]);return c},
     update(x){c.upd=x;__chamadas.push(['update',tab,x]);return c},maybeSingle(){return Promise.resolve({data:perfis[c.f.user_id]||null})},single(){return Promise.resolve({data:eu})},
-    then(ok){ok({error:null,data:null})}};return c};
-  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido'}[nome];
+    then(ok){ok({error:null,data:c.ins||c.upd?null:tab==='perfis'?Object.values(perfis):(tabelas[tab]||null)})}};return c};
+  SB={from:q,rpc:(nome,args)=>{__chamadas.push(['rpc',nome,args]);const r={meus_amigos:lista,medalhas_de:[{chave:'fundador'},{chave:'mestre_1'},{chave:'dev'}],pedir_amizade:'pedido',eh_dev:true}[nome];
     return Promise.resolve({data:r===undefined?null:r,error:null})}};
   window.NUVEM=window.NUVEM||{};NUVEM.url=NUVEM.url||'x';SBuser={id:'u1',email:'yan@forja.test',user_metadata:{nick:'Yan'}};sesListaT=Date.now();sesLista=[];renderHub()}"""
 
@@ -144,6 +147,24 @@ with sync_playwright() as p:
     g.wait_for_timeout(300)
     salvo = g.evaluate("__chamadas.filter(c=>c[0]==='update'&&c[1]==='perfis').pop()")
     ok('editar perfil salva frase e sistemas', salvo and salvo[2]['frase'] == 'Mestre de sexta' and salvo[2]['sistemas'] == ['dnd', 'sw5e', 'cpr'], salvo)
+    g.click('#modalroot [data-a=fechamodal]') if g.locator('#modalroot [data-a=fechamodal]').count() else None
+    g.evaluate("closeModal()")
+    g.wait_for_timeout(300)
+    ok('dev: botão do painel aparece para o dev', g.locator('#v-hub [data-a=faledev]').count() == 1)
+    g.click('#v-hub [data-a=faledev]')
+    g.wait_for_timeout(500)
+    ok('dev: aba de sugestões mostra o bug', 'A lista de magias some' in g.inner_text('#modalroot'))
+    g.click('#modalroot [data-a=painelaba][data-v=denuncias]')
+    g.wait_for_timeout(500)
+    tx = g.inner_text('#modalroot')
+    ok('dev: aba de denúncias com o motivo e quem denunciou', 'Nome ofensivo' in tx and 'Luana Prado' in tx, tx[:300])
+    g.click('#modalroot [data-a=denunciaestado][data-k=resolvida]')
+    g.wait_for_timeout(300)
+    ok('dev: marca a denúncia como resolvida', g.evaluate("__chamadas.some(c=>c[0]==='update'&&c[1]==='denuncias'&&c[2].estado==='resolvida')"))
+    g.click('#modalroot [data-a=painelaba][data-v=medalhas]')
+    g.wait_for_timeout(500)
+    ok('dev: aba de medalhas lista as dadas', 'Caçador de bugs' in g.inner_text('#modalroot'))
+    g.screenshot(path=os.path.join(SAIDA, 'hub_painel_dev.png'))
     ok('amigos sem erros', not g.erros, g.erros)
     g.close()
 
