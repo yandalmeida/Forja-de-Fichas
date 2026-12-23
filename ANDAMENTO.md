@@ -10,5 +10,5 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | conta 2 · claude/cpr-cyberware · 23/12/2026 01:00 (leva 6, C1: efeitos do cyberware no cpCalc de 90-cyberpunk/010, armas embutidas) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | conta 1 · claude/leva2 · 23/12/2026 00:20 (leva 2 do plano: base comum dos modos — SISTEMAS, pagina.html, telas, CSS base) |
+| organizacao | conta 1 · claude/leva2b · 23/12/2026 00:55 (leva 2, parte 2: criar mesa, barra da mesa, sortear nome — 20-mesa, 30-telas) |
 | sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
