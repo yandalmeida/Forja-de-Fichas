@@ -65,7 +65,7 @@ function cpDefPrompt(o){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);if
  <p class="cpdefz">Sem resposta em ${CP_DEF_MS/1000} segundos, o site rola por você.</p></div>`)}
 async function cpDefGrava(o,esq,auto){const d=o.dados,t=MP.toks.get(d.alvo),D=t&&cpDefDe(t);let v,tx;
  /* corpo a corpo não tem DV: o defensor sempre rola; PNJ sem Evasão no painel rola só o d10 */
- if(d.cc||(esq&&D&&D.base!=null)||(d.dv==null&&!(auto&&!D&&t&&t.membro))){const sem=!D||D.base==null,b=sem?0:D.base,r=cpRola(b);v=r.total;tx=(d.cc?'Evasão':'Esquiva')+': '+cpConta(r,[['base',b]]).replace(/<br>/g,' · ').replace(/<[^>]+>/g,'')+(sem?(t&&t.membro?' (ficha privada e sem resposta: só o d10)':' (sem Evasão no painel do token: só o d10)'):'')}else{v=d.dv==null?10:d.dv;tx='Ficou com o DV '+v}
+ if(d.cc||(esq&&D&&D.base!=null)||(d.dv==null&&!(auto&&!D&&t&&t.membro))){const sem=!D||D.base==null,b=sem?0:D.base,r=cpRola(b);v=r.total;tx=(d.cc?'Evasão':'Esquiva')+': '+cpConta(r,[['base',b]]).replace(/<span hidden>[^<]*<\/span>/g,'').replace(/<br>/g,' · ').replace(/<[^>]+>/g,'')+(sem?(t&&t.membro?' (ficha privada e sem resposta: só o d10)':' (sem Evasão no painel do token: só o d10)'):'')}else{v=d.dv==null?10:d.dv;tx='Ficou com o DV '+v}
  await moSalva({id:'cpd-'+o.id+(auto?'-x':'-d'),tipo:'cpd',dados:{a:o.id,v,tx,esq:!!esq,auto:!!auto,ts:Date.now()}})}
 /* o atacante resolve; o mestre também resolve pedidos antigos de quem saiu */
 function cpCombProcessa(){if(!SES||!sesCpr(SES)||MO.off)return;cpNetMesaRepinta();const me=SBuser.id,M=SES.souMestre,fe=dFeito(),agora=Date.now();

@@ -129,6 +129,7 @@ function cpPapelHTML(f, c) {
     const v = x.esp[k] || 0;
     return `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">${cpBtn('cpEsp', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>${cpBtn('cpEsp', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div></div>`;
   }).join('')}</div>
+  <div class="card cpbox" id="tecbanc">${bancadaHTML(f)}</div>
   <div class="card cpbox"><h3>DV e tempo por categoria de preço</h3><table class="cptab"><tr><th>Categoria</th><th>DV</th><th>Tempo</th></tr>${CP_DV_TEC.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
   }
   if (x.papel === 'medtech') {
@@ -279,5 +280,125 @@ function cpPmHTML(f) {
  }</div>`;
 }
 
+/* ---------- Bancada do Tech: Upgrade, Fabricação e Invenção (C6) ----------
+   O teste é TEC + perícia técnica do item + nível da especialidade + 1d10 contra o DV da categoria de preço do item.
+   Fabricar pede material de uma categoria de preço abaixo; o tempo vem da mesma tabela. Deu certo: o trabalho entra na lista de Projetos. */
+const bancada = { trabalho: 'upgrade', pericia: 'tec_basica', item: '', preco: '' };
+const TRABALHOS_DO_TECH = [
+  ['upgrade', 'Upgrade'],
+  ['fabric', 'Fabricação'],
+  ['inven', 'Invenção']
+];
+const PERICIAS_DA_BANCADA = ['tec_basica', 'armeiro', 'cibertec', 'eletronica', 'tec_terrestre', 'tec_maritimo', 'tec_aereo', 'demolicoes'];
+/* categorias de preço do livro (eb): Barato 10, Quotidiano 20, Oneroso 50, Premium 100, Caro 500, Muito Caro 1.000, Luxuoso 5.000, Super Luxuoso 10.000+ */
+const PRECOS_DAS_CATEGORIAS = [10, 20, 50, 100, 500, 1000, 5000, 10000];
+function linhaDaTabela(preco) {
+  if (preco <= 20) return 0;
+  const limites = [50, 100, 500, 1000, 5000];
+  const i = limites.findIndex(limite => preco <= limite);
+  return i < 0 ? 6 : i + 1;
+}
+function materialDe(preco) {
+  const i = PRECOS_DAS_CATEGORIAS.findIndex(valor => preco <= valor);
+  if (i < 0) return Math.round(preco / 2);
+  return i === 0 ? PRECOS_DAS_CATEGORIAS[0] : PRECOS_DAS_CATEGORIAS[i - 1];
+}
+/* nome → preço, de tudo o que tem preço no catálogo */
+function precosDoCatalogo() {
+  const C = window.CPR || {};
+  const lista = [
+    ...(C.MERCADO || []).map(m => [m[1], m[2]]),
+    ...(C.ARMAS || []).map(a => [a[1], a[7]]),
+    ...(C.ARMAD || []).map(a => [a[1], a[4]]),
+    ...(C.CYBER || []).map(y => [y[1], y[4]]),
+    ...(C.PROGS || []).map(p => [p[1], p[7]]),
+    ...(C.VEICULOS || []).map(v => [v[1], v[7]])
+  ];
+  return new Map(lista.filter(([, preco]) => +preco > 0).map(([nome, preco]) => [nome, +preco]));
+}
+function bancadaHTML(f) {
+  const x = f.cp,
+    c = cpCalc(f);
+  const preco = Math.max(0, Math.round(+bancada.preco) || 0);
+  const linha = CP_DV_TEC[linhaDaTabela(preco)];
+  const pericia = cpPerDe(bancada.pericia);
+  const base = c.at.tec + (+x.per[bancada.pericia] || 0) + (+x.esp[bancada.trabalho] || 0) + c.mod;
+  const opcoes = (lista, atual) => lista.map(([v, n]) => `<option value="${v}"${v === atual ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  const nomes = [...precosDoCatalogo().keys()];
+  const resumo = preco
+    ? `${linha[0]}: DV <b>${linha[1]}</b> · tempo ${linha[2]}${bancada.trabalho === 'fabric' ? ` · material <b>${materialDe(preco).toLocaleString('pt-BR')} eb</b>` : ''}`
+    : 'Escolha o item (ou escreva o preço dele) para ver o DV e o tempo.';
+  return (
+    `<h3>Bancada</h3><p class="mute" style="margin:0 0 8px">Teste: TEC + perícia técnica + nível da especialidade + 1d10 contra o DV da categoria de preço do item.` +
+    `${bancada.trabalho === 'inven' ? ' Na Invenção, o mestre diz como o item novo funciona e quanto ele vale.' : ''}</p>` +
+    `<datalist id="tecbanc-dl">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` +
+    `<div class="mini"><div><label for="tb-t">Trabalho</label><select id="tb-t" data-tb="trabalho"${RO ? ' disabled' : ''}>${opcoes(TRABALHOS_DO_TECH, bancada.trabalho)}</select></div>` +
+    `<div><label for="tb-p">Perícia</label><select id="tb-p" data-tb="pericia"${RO ? ' disabled' : ''}>${opcoes(
+      PERICIAS_DA_BANCADA.map(k => [k, (cpPerDe(k) || [k, k])[1]]),
+      bancada.pericia
+    )}</select></div>` +
+    `<div><label for="tb-i">Item</label><input id="tb-i" data-tb="item" list="tecbanc-dl" value="${esc(bancada.item)}" placeholder="Ex.: Pistola Pesada"${RO ? ' disabled' : ''}></div>` +
+    `<div><label for="tb-v">Preço (eb)</label><input id="tb-v" data-tb="preco" type="number" min="0" inputmode="numeric" value="${esc(bancada.preco)}"${RO ? ' disabled' : ''}></div></div>` +
+    `<p id="tb-res" style="margin:8px 0">${resumo}</p>` +
+    `<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="mute">Base do teste: <b>${base}</b>` +
+    ` (TEC ${c.at.tec} + ${esc(pericia ? pericia[1] : '')} ${+x.per[bancada.pericia] || 0} + especialidade ${+x.esp[bancada.trabalho] || 0}${c.mod ? ' ' + c.mod : ''})</span>` +
+    `${RO ? '' : cpBtn('tecRola', '🎲 Rolar', preco ? '' : 'disabled', 'btn pri')}</div>`
+  );
+}
+function redesenhaBancada() {
+  const caixa = $('#tecbanc');
+  const f = typeof F === 'function' ? F() : null;
+  if (caixa && f && ehCpr(f)) caixa.innerHTML = bancadaHTML(f);
+}
+/* campos da bancada: guardam no estado e redesenham só a bancada; o item do catálogo já traz o preço */
+document.addEventListener('change', evento => {
+  const campo = evento.target && evento.target.closest && evento.target.closest('#tecbanc [data-tb]');
+  if (!campo) return;
+  bancada[campo.dataset.tb] = campo.value;
+  if (campo.dataset.tb === 'item') {
+    const preco = precosDoCatalogo().get(campo.value.trim());
+    if (preco) bancada.preco = String(preco);
+  }
+  redesenhaBancada();
+});
+
 /* o que o app pede por cpAbaDoModulo */
+Object.assign(act, {
+  tecRola() {
+    if (RO) return;
+    const f = F(),
+      x = f.cp,
+      c = cpCalc(f);
+    const preco = Math.max(0, Math.round(+bancada.preco) || 0);
+    if (!preco) return;
+    const [categoria, dv, tempo] = CP_DV_TEC[linhaDaTabela(preco)];
+    const trabalho = (TRABALHOS_DO_TECH.find(t => t[0] === bancada.trabalho) || [0, 'Trabalho'])[1];
+    const pericia = cpPerDe(bancada.pericia);
+    const termos = [
+      ['TEC', c.at.tec],
+      [pericia ? pericia[1] : 'perícia', +x.per[bancada.pericia] || 0],
+      [trabalho, +x.esp[bancada.trabalho] || 0],
+      ...(c.mod ? [['ferimento', c.mod]] : [])
+    ];
+    const rolagem = cpRola(termos.reduce((soma, [, v]) => soma + v, 0));
+    const deuCerto = rolagem.total >= dv;
+    const item = bancada.item.trim() || 'item de ' + preco + ' eb';
+    if (deuCerto) {
+      const material = bancada.trabalho === 'fabric' ? ` · material ${materialDe(preco).toLocaleString('pt-BR')} eb` : '';
+      x.lista = x.lista || [];
+      x.lista.push({ n: item, t: trabalho, nt: `Pronto em ${tempo} (${categoria}, DV ${dv}, tirou ${rolagem.total})${material}` });
+      cpSalva(f);
+    }
+    show({
+      label: trabalho + ' · ' + item,
+      total: rolagem.total,
+      det:
+        cpConta(rolagem, termos) +
+        `<br>DV ${dv} (${categoria}): ${deuCerto ? `<b>deu certo</b>, fica pronto em ${tempo}. Entrou na lista de Projetos.` : '<b>não deu certo</b>.'}`,
+      isCrit: rolagem.explode,
+      nat: rolagem.implode ? 1 : undefined
+    });
+  }
+});
+
 export { cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersoHTML, cpPmHTML };

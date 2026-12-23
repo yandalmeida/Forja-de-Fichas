@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-22",
+ "titulo": "Bancada do Tech",
+ "novo": [
+  "Cyberpunk: o Tech tem uma Bancada na aba Papel para Upgrade, Fabricação e Invenção: escolha o item e a perícia, veja o DV, o tempo e o material, role, e o trabalho que der certo entra nos Projetos."
+ ],
+ "corrigido": [
+  "Cyberpunk: a Esquiva automática do PNJ não mostra mais um código estranho (1d10[...]) no resultado do ataque."
+ ]
+}

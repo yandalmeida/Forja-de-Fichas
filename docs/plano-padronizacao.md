@@ -32,7 +32,7 @@ A conta 1 avisa aqui quando a etapa começar e quando acabar.
 | 3. Paridade de telas | almanaque e importar PDF do SW5e; condições de cada sistema; Regras da mesa, descanso e cura no Cyberpunk; consulta igual nos três; encontros e sons por sistema | P3, P8, P10, P11/S5, P12, P15, P16, C10 | 1 e 2 | |
 | 4. Automação D&D | dano extra preso à concentração; Destruições; empurrões; "usar de novo"; truques; Auxílio, Dissipar, Revivificar; subclasses, talentos de 2024, varinhas e poções | A3, A6–A8, A10–A18 | 1 | |
 | 5. Automação SW5e | recursos de classe, tipos de dano, bestiário corrigido, poderes, propriedades das armas | S2–S4, S6, S9–S13 | 1 | |
-| 6. Mecânica do Cyberpunk | cyberware, munição, tiro mirado, agarrar, papéis, Tech, ciberpsicose, terapia, drogas, Data Pool | C1–C9, B7, C11–C20 | 2 | pode começar já (só dentro das pastas dele) |
+| 6. Mecânica do Cyberpunk | cyberware, munição, tiro mirado, agarrar, papéis, Tech, ciberpsicose, terapia, drogas, Data Pool | C1–C9, B7, C11–C20 | 2 | em andamento: B7 e C10 ✅ 2026.12.25-f; C6 ✅ 2026.12.25-h |
 | 7. Conteúdo D&D | conferência de 2014; itens mágicos; magias de 2014; magias de subclasse; Artífice 2024; almanaque | D1–D3, D5–D13 | 1 | |
 | 8a. Desempenho e módulos leves | SW5e e Cyberpunk carregados só por quem usa; Oficina, telas e consulta em módulo; testes estáveis; aviso de armazenamento cheio; injeção nos três modos; código morto; nomes de arquivo | Q2, Q4, Q7–Q11, B13 (Q3: conta 2) | 1 e 2 | |
 | 8b. Módulos de mesa, ficha e núcleo | separar o estado da mesa; mesa, ficha e núcleo em `src/mod/` | Q6 | 1 (conta 2 segue as regras acima) | |

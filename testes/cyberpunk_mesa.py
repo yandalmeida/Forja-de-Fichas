@@ -112,7 +112,7 @@ with sync_playwright() as p:
     P.wait_for_function("()=>{const t=MP.toks.get('tB');return t&&t.dados&&+t.dados.ref===8&&+t.dados.esq===14}",timeout=8000);E(G,"window.__r=Math.random;Math.random=()=>.0")
     E(P,"ecoSet(MP.toks.get('tA'),{ac:0,atq:0});MP.alvos=new Set(['tB']);minhaFicha().cp.armas[0].mun=8;save(minhaFicha());act.cpatq()");W(300);E(P,"window.__r=Math.random;Math.random=()=>.5;act.cpAtqVai(document.querySelector('[data-a=cpAtqVai]'));Math.random=window.__r");G.wait_for_timeout(4000);E(G,"Math.random=window.__r");W(2500)
     o=json.loads(E(P,"JSON.stringify((cpAtqs().filter(o=>o.dados.alvo==='tB').sort((a,b)=>b.dados.ts-a.dados.ts)[0]||{}).dados||null)"))
-    ok('PNJ com REF 8 e Evasao esquiva sozinho no app do mestre',o and o.get('pede') and o.get('res') and o['res']['def']==14 and 'Esquiva' in o['res']['dtx'],o)
+    ok('PNJ com REF 8 e Evasao esquiva sozinho no app do mestre',o and o.get('pede') and o.get('res') and o['res']['def']==14 and 'Esquiva' in o['res']['dtx'] and '1d10[' not in o['res']['dtx'],o)
     hp0=E(G,"MP.toks.get('tB').dados.hp");E(G,"danoNoToken(MP.toks.get('tB'),5,'','teste',false,'gm',null)");G.wait_for_timeout(200)
     # o caso do print: corpo a corpo num PNJ sem Evasão no painel não pode ficar com "DV null"
     E(G,"mpDadosSalva(MP.toks.get('tB'),{esq:''})");G.wait_for_timeout(600)

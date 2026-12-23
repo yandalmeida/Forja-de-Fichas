@@ -255,3 +255,8 @@ Importar) empilham ícone e nome até 1020 px, para não quebrar as palavras em 
 itens do kit que não estão no Mercado; diretórios novos /net (programas, Black ICE com PER e VEL, hardware, demônios, quickhacks), /veiculos
 (veículos, melhorias do Nômade, manobras) e /inimigos (`CPR_INI`, com os PNJ da Oficina). Funções `netrunning`, `veiculos`, `inimigos` no
 `cpr-datapool`. "Espingarda" virou "Escopeta" nos inimigos (`ferramentas/cpr/inimigos.json`).
+**Bancada do Tech** (22/12, C6): na aba Papel do Tech, `bancadaHTML` (em `cpr-abas/030`) escolhe trabalho (Upgrade, Fabricação, Invenção),
+perícia técnica, item (com o preço tirado do catálogo: Mercado, armas, armaduras, cyberware, programas, veículos) e mostra DV, tempo e material
+(Fabricação: o preço da categoria abaixo). `act.tecRola` rola TEC + perícia + especialidade + 1d10 contra o DV e, se passar, põe o trabalho na lista
+de Projetos. **Correção:** a Evasão automática do PNJ mostrava a marca dos dados 3D ("1d10[6]") no texto do resultado (`040`, a marca sai antes de
+tirar o HTML). **Falta da leva 6 que depende de decisão:** Mercado aleatório (precisa das tabelas do livro) e alcance do Scanner (número a escolher).
