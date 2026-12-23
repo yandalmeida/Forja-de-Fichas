@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | livre · passa para a conta 2 (leva 4 começada em claude/leva2b) |
 | conteudo-2014 | livre |
-| cyberpunk | conta 2 · claude/cpr-armas-qualidade · 23/12/2026 03:10 (qualidade e acessórios das armas: 90-cyberpunk/010 e 021, cpr-ataque) |
+| cyberpunk | livre · passa para a conta 1 (pendente: claude/cpr-armas-qualidade pronto p/ publicar; claude/cpr-escudo-wip; ver docs/frentes/cyberpunk.md no branch) |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre · passa para a conta 2 (continuar do branch claude/leva2b; ver "Passagem de bastão" no plano) |
