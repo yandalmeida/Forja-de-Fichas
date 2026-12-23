@@ -64,3 +64,21 @@ O caminho para modernizar o código é ir passando as pastas para módulos, de f
 - Um módulo usa outro com `import {x} from 'mod/outro'` (o mapa de módulos da página diz onde está cada um).
 - Por ser baixado depois, o que roda ao carregar a página (rotas, `aoIniciar`, ouvintes de eventos da tela inicial) fica no app;
   o módulo guarda o trabalho pesado.
+
+### Pastas separadas em base + módulo (mesa, ficha, núcleo, Oficina, telas, ações)
+
+Desde a leva 8b, seis pastas do app foram partidas por `node ferramentas/separa-pasta.js <modulo> --aplica` (configuração em
+`ferramentas/separa/<modulo>.json`):
+- `src/app/<pasta>/` ficou só com a **base**: o estado (`SES`, `MP`, `CB`...), as funções que o resto do site usa e o que roda ao carregar;
+- `src/mod/<modulo>/` (`mesa`, `ficha`, `nucleo`, `oficina`, `telas`, `acoes`) tem o resto, baixado sob demanda: a mesa ao entrar numa
+  mesa, a Oficina ao editar, os outros logo depois da primeira tela (`carregaMesa()`, `carregaFicha()`...);
+- `src/app/<pasta>/000-ponte.js` (no núcleo, `007-ponte.js`) e `src/mod/<modulo>/999-ponte.js` são **gerados**: funções e ações (`act.x`)
+  provisórias com o nome das de verdade, que carregam o módulo e chamam; ao carregar, o módulo põe as de verdade no `window` e no `act`.
+  Todas as funções e constantes do módulo ficam no `window` com o mesmo nome (os testes e o Cyberpunk chamam direto); `let` do módulo
+  podem ser lidas e trocadas pelo `window`.
+- **Editar:** mexa no arquivo de `src/app/<pasta>/` ou `src/mod/<modulo>/` onde a função está (`grep -rn` acha). Uma função nova da
+  base que chama algo do módulo funciona pela ponte, mas fora de uso (sem mesa, por exemplo) a provisória não devolve nada: se a
+  base precisa da resposta, a função chamada também tem de ficar na base. Novo nome do módulo usado de fora: a provisória falta;
+  rode `node testes/lint.js` (acusa o nome sem definição) e acrescente-o à ponte (`000-ponte.js` e `999-ponte.js`, no mesmo formato).
+- Na página de teste (`forja.test`) os módulos carregam junto; `?mesa=depois&ficha=depois...` testa o carregamento sob demanda
+  (`testes/mesa_preguicosa.py`). Para os testes simularem um aparelho fora do ar: `CB.foraDoAr = true`.

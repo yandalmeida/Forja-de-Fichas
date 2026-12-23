@@ -28,7 +28,7 @@ Este arquivo é a versão de trabalho: cada conta marca aqui o que terminou (`�
 - **Para a conta 1 (Cyberpunk):** os pedidos que estavam abertos para o Cyberpunk (abaixo) passam a ser da conta 1, mais a leva 6 que a
   conta 2 vinha tocando (ver `docs/frentes/cyberpunk.md`).
 
-### Durante a etapa de módulos de mesa, ficha e núcleo (leva 8b) — EM ANDAMENTO (conta 2, desde 23/12/2026 05:30)
+### Etapa de módulos de mesa, ficha e núcleo (leva 8b) — CONCLUÍDA em 23/12/2026 (conta 2); as regras abaixo valem até ela ir para o main
 
 A conta 2 está separando o estado da mesa e movendo mesa, ficha e núcleo para `src/mod/`, em levas pequenas. Enquanto isso, a conta 1:
 - segue à vontade no que vive só nas pastas do Cyberpunk (`90-cyberpunk/`, `src/mod/cpr-*`, `src/mod/net`, `catalogos/cpr*.js`, `ferramentas/cpr/`);
@@ -38,7 +38,7 @@ A conta 2 está separando o estado da mesa e movendo mesa, ficha e núcleo para 
 Como ficou a mesa (passo 1): `src/app/20-mesa/` é só a **base** (estado `SES`, `MP`, `MO`, `CB`... e as funções que a ficha, o núcleo
 e as telas usam fora de uma mesa) mais `000-ponte.js` (gerado); o resto está em `src/mod/mesa/`, baixado ao entrar numa mesa ou alguns
 segundos depois da primeira tela. As funções do módulo continuam com o mesmo nome no `window` (o Cyberpunk chama como antes).
-Não edite à mão `000-ponte.js` nem `src/mod/mesa/999-ponte.js`: saem de `node ferramentas/separa-pasta.js mesa` (configuração em `ferramentas/separa/mesa.json`).
+As pontes (`000-ponte.js`, `src/mod/<modulo>/999-ponte.js`) foram feitas por `node ferramentas/separa-pasta.js` e agora são mantidas à mão; ver `src/README.md`, "Pastas separadas em base + módulo".
 A conta 2 avisa aqui quando a etapa acabar.
 
 ## Levas (em ordem)
@@ -53,7 +53,7 @@ A conta 2 avisa aqui quando a etapa acabar.
 | 6. Mecânica do Cyberpunk | cyberware, munição, tiro mirado, agarrar, papéis, Tech, ciberpsicose, terapia, drogas, Data Pool | C1–C9, B7, C11–C20 | 2 | em andamento: B7 e C10 ✅ 2026.12.25-f; C6 ✅ 2026.12.25-h; Mercado aleatório ✅ 2026.12.25-i; C1 ✅ 2026.12.25-k; C2 e C7–C9 ✅ 2026.12.25-m; qualidade e acessórios de arma, estilo de vida, escudo e ficha no celular ✅ 2026.12.25-q; C5 (papéis sociais) e escudo pelo equipamento ✅ 2026.12.25-t |
 | 7. Conteúdo D&D | conferência de 2014; itens mágicos; magias de 2014; magias de subclasse; Artífice 2024; almanaque | D1–D3, D5–D13 | 1 | |
 | 8a. Desempenho e módulos leves | SW5e e Cyberpunk carregados só por quem usa; Oficina, telas e consulta em módulo; testes estáveis; aviso de armazenamento cheio; injeção nos três modos; código morto; nomes de arquivo | Q2, Q4, Q7–Q11, B13 (Q3: conta 2) | 1 e 2 | |
-| 8b. Módulos de mesa, ficha e núcleo | separar o estado da mesa; mesa, ficha e núcleo em `src/mod/` | Q6 | 2 (conta 1 segue as regras acima) | em andamento: passo 1 (mesa em `src/mod/mesa`) |
+| 8b. Módulos de mesa, ficha e núcleo | separar o estado da mesa; mesa, ficha e núcleo em `src/mod/` | Q6 | 2 (conta 1 segue as regras acima) | ✅ 2026.12.25-v: mesa, ficha, núcleo, Oficina, telas e ações em base + módulo (`ferramentas/separa-pasta.js`) |
 | 9. Suplementos do SW5e | Expanded Content, Wretched Hives, Starships | — | 1 | |
 
 ### Leva 2, parte 1 (2026.12.25-j)

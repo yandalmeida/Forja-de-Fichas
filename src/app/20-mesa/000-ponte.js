@@ -1,4 +1,5 @@
-/* GERADO por ferramentas/separa-pasta.js mesa: não edite à mão.
+/* Feito por ferramentas/separa-pasta.js mesa ao separar a pasta; depois disso é mantido à mão (o script só roda uma vez,
+   sobre a pasta inteira): uma provisória por função do módulo que alguém de fora chama, no mesmo formato.
    A maior parte da mesa virtual é o módulo src/mod/mesa, baixado só quando alguém entra numa mesa (ou com calma, alguns segundos depois da primeira tela).
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (sem SES (fora de uma mesa) e sem TV), as que não estão em

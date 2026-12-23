@@ -1,4 +1,5 @@
-/* GERADO por ferramentas/separa-pasta.js ficha: não edite à mão.
+/* Feito por ferramentas/separa-pasta.js ficha ao separar a pasta; depois disso é mantido à mão (o script só roda uma vez,
+   sobre a pasta inteira): uma provisória por função do módulo que alguém de fora chama, no mesmo formato.
    A maior parte da tela da ficha de D&D e SW5e é o módulo src/mod/ficha, baixado ao abrir uma ficha (ou com calma, logo depois da primeira tela).
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem a ficha baixada, a provisória carrega o módulo e chama a de verdade em seguida), as que não estão em

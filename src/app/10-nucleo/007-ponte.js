@@ -1,4 +1,5 @@
-/* GERADO por ferramentas/separa-pasta.js nucleo: não edite à mão.
+/* Feito por ferramentas/separa-pasta.js nucleo ao separar a pasta; depois disso é mantido à mão (o script só roda uma vez,
+   sobre a pasta inteira): uma provisória por função do módulo que alguém de fora chama, no mesmo formato.
    As partes do núcleo que só a própria pasta usa (ações dos botões, telas de configuração...) são o módulo src/mod/nucleo, baixado logo depois da primeira tela.
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem o módulo, a provisória carrega e chama a de verdade em seguida), as que não estão em

@@ -163,3 +163,17 @@ no início e `cpNorm`/`cpHbInject` rodam ao carregar; o que roda cedo fica no ap
 | 23/12/2026 | Leva 4 (parte 1): concentração, Destruições, talentos de 2024 | 72,3% | 85,1% | 22,1% | 58/61 | 64/60 |
 | 23/12/2026 | Leva 4 (parte 2): usar de novo, truques, Dissipar | 72,4% | 85,1% | 22,1% | 58/61 | 64/60 |
 | 23/12/2026 | Cyberpunk: papéis sociais (C5) e escudo pelo equipamento | 72,6% | 85,1% | 22,0% | 59/61 | 64/60 |
+| 23/12/2026 | Leva 8b: mesa, ficha, núcleo, Oficina, telas e ações em base + módulo | 82,4% | 85,2% | 61,0% | 59/61 | 64/60 |
+
+**Leva 8b (módulos de mesa, ficha e núcleo), 23/12/2026, conta 2.** `ferramentas/separa-pasta.js <modulo>` (configuração em
+`ferramentas/separa/*.json`) partiu seis pastas: o que o resto do site usa fica em `src/app/<pasta>/` (base), o resto vai para
+`src/mod/<modulo>/` (mesa 699 KB, ficha 170, núcleo 55, Oficina 44, ações 31, telas 14). Pontes: `000-ponte.js` (núcleo: `007-ponte.js`)
+com funções e ações provisórias; `999-ponte.js` no fim de cada módulo põe tudo no `window`/`act`. Mesa: baixada ao entrar numa mesa,
+ou 3 s depois da primeira tela; os outros, 1 a 4 s depois. Página de teste (`forja.test`) carrega tudo junto; `?mesa=depois&...`
+testa o sob demanda (`testes/mesa_preguicosa.py`). `ferramentas/dependencias.js <pasta>` lista quem usa os nomes de uma pasta.
+Medição (`ferramentas/medir.py`, 4G lento): primeira tela de 1225 KB / 7,1 s para 928 KB / 5,6 s.
+Cuidados: a base que chama uma função do módulo recebe `undefined` enquanto ele não chega (fora de uma mesa, por exemplo):
+o que precisa de resposta fica na base (lista "ficam" de cada configuração). `lint.js` agora deixa os módulos mudarem `let` do site
+e não acusa "sem uso" um nome que só os módulos usam.
+Próximo: SW5e (catálogo de 528 KB) só para quem joga SW5e (Q2, leva 8a); diminuir a base da ficha e do núcleo aos poucos.
+

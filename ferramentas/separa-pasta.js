@@ -224,7 +224,8 @@ const chama = ponte.length
   : '';
 fs.writeFileSync(
   path.join(PASTA, PONTE),
-  `/* GERADO por ferramentas/separa-pasta.js ${qual}: não edite à mão.
+  `/* Feito por ferramentas/separa-pasta.js ${qual} ao separar a pasta; depois disso é mantido à mão (o script só roda uma vez,
+   sobre a pasta inteira): uma provisória por função do módulo que alguém de fora chama, no mesmo formato.
    ${cfg.explica}
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (${cfg.semSessao}), as que não estão em
