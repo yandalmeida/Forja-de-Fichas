@@ -160,7 +160,7 @@ function cpDanoGrupo(d,v,cr){if(d.cob&&v<d.cob.hp){sesAvisoTxt('🧱 '+d.an+' fi
 const cpRodada=()=>{const I=SES&&iniLigada()&&iniObj();return I&&I.dados&&I.dados.on?'r'+(I.dados.r||0):''};
 /* inimigos prontos do livro (bloco cpr_inimigos.js) */
 const cpIniDe=k=>(window.CPR_INI||[]).find(x=>x.k===k);
-function cpIniResumo(k){const x=cpIniDe(k);if(!x)return'';return`<b>${esc(x.n)}</b>: PV ${x.pv} · PB ${x.pb.cab}/${x.pb.corpo} · REF ${x.at.ref} · Evasão ${x.esq} · MOV ${x.at.mov}${x.armas.length?' · '+x.armas.map(w=>esc(w.n)).join(', '):''}${x.nota?`<br>${esc(x.nota)}`:''}`}
+function cpIniResumo(k){const x=cpIniDe(k);if(!x)return'';return`<b>${esc(x.n)}</b>: PV ${x.pv} · PB ${x.pb.cab}/${x.pb.corpo} · REF ${x.at.ref} · Evasão ${x.esq}${x.briga?` · Briga ${x.briga}`:""} · MOV ${x.at.mov}${x.armas.length?' · '+x.armas.map(w=>esc(w.n)).join(', '):''}${x.nota?`<br>${esc(x.nota)}`:''}`}
 function cpIniDados(){if(!SES||!sesCpr(SES)||!MP.tkIni)return{};const x=cpIniDe(MP.tkIni);if(!x)return{};return{cab:x.pb.cab,esq:x.esq,mov:x.at.mov,ini:x.k,...(x.at.tco!=null?{tco:x.at.tco}:{}),...(x.aut?{aut:x.aut}:{}),armas:x.armas.map(w=>({...w}))}}
 function cpMorteVez(){const f=minhaFicha();if(!f||!ehCpr(f)||cpCalc(f).ferido!=='mortal'||f.cp.morto)return;
  show({label:'Sua vez · Mortalmente ferido',total:'💀',det:`Role a Resistência à Morte antes de agir.<br><button class="btn sm pri" data-a="cpMorte" style="margin-top:8px">💀 Rolar Resistência à Morte</button>`,fica:true})}

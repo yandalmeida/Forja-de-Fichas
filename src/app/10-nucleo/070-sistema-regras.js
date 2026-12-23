@@ -241,15 +241,18 @@ const D20_SVG =
   'aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" ' +
   'd="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 ' +
   '23m4.6-2.7L16 30l7.5-9.7"/></svg>';
-/* SW5e e Cyberpunk têm visual próprio (temaFixo): tema do site, claro/escuro, cor, fundo e fonte dos títulos não valem lá
-   (aplicaTema ignora). Em vez de mostrar opções que não fazem nada, a Conta diz isso e deixa só o que vale (letras, tamanho, efeitos). */
+/* SW5e e Cyberpunk têm visual próprio (temaFixo): os temas do D&D (claro/escuro, cor, fundo e fonte dos títulos) não valem lá
+   (aplicaTema ignora). No lugar deles, a Conta mostra as escolhas do próprio sistema (068) e as que valem em todos (letras, tamanho, efeitos). */
 function temaFixoNaConta(el) {
   const temas = el.querySelector('.temas'),
     secao = temas && temas.closest('section');
-  if (secao)
-    secao.innerHTML =
-      `<h3>Visual do ${esc(sistemaAtual().nome)}</h3><p class="mute cdica">Este sistema tem cores, fundo e letras de título próprios. ` +
-      `Os temas do site, o claro/escuro e os fundos valem no D&D; aqui ficam as letras dos textos, o tamanho e os efeitos.</p>`;
+  if (secao) secao.innerHTML = visualDoModoHTML(); // paletas, fundos e letras do próprio sistema (068)
+  const efeito = EFEITO_DE_FUNDO_DOS_MODOS[modoSis()];
+  const chaveBrasas = efeito && el.querySelector('[data-a=pftog][data-k=brasas]');
+  if (chaveBrasas) {
+    chaveBrasas.querySelector('b').textContent = efeito[0];
+    chaveBrasas.querySelector('small').textContent = efeito[1];
+  }
   el.querySelectorAll('section.card').forEach(s => {
     const h = s.querySelector('h3');
     if (h && h.textContent.trim() === 'Ajuste fino') s.remove();
@@ -381,7 +384,8 @@ function aplicaTema(f) {
       ...(cp ? {} : PF.tema || {}),
       ...Object.fromEntries(Object.entries((f && f.tema) || {}).filter(x => x[1] && !(cp && ['modo', 'fundo', 'fonte'].includes(x[0]))))
     };
-  ['--acc', '--accInk', '--bg', '--panel', '--panel2', '--line', '--ff', '--gold'].forEach(v => st.removeProperty(v));
+  ['--acc', '--accInk', '--bg', '--panel', '--panel2', '--line', '--ff', '--gold', '--sup'].forEach(v => st.removeProperty(v));
+  delete r.dataset.swf;
   r.removeAttribute('data-theme');
   document.body.style.removeProperty('background-image');
   if (T.modo) r.setAttribute('data-theme', T.modo);
@@ -393,6 +397,8 @@ function aplicaTema(f) {
       '60%,rgb(255 255 255/.2),transparent)';
   if (modoSis() === 'cpr' && T.cpf && CP_FUNDOS.some(z => z[0] === T.cpf)) r.dataset.cpf = T.cpf;
   else delete r.dataset.cpf;
+  /* Cyberpunk e SW5e: paleta, fundo e letras escolhidos na Conta (068); a cor e o fundo da ficha vencem */
+  if (cp) aplicaVisualDoModo(r, st, !!T.cor, T.cpf || '');
   const fo = FONTES.find(x => x[0] === T.fonte);
   if (fo && T.fonte) {
     fonteVem(fo);

@@ -120,6 +120,16 @@ function cpAgarrar() {
   if (calculo.mod) partes.push(['penalidade', calculo.mod]);
   const nome = nomeVisto(alvo);
   closeModal();
+  /* inimigo pronto do catálogo: o lado dele rola sozinho (DES + Briga do livro) */
+  const inimigo = alvo.dados && alvo.dados.ini && typeof cpIniDe === 'function' ? cpIniDe(alvo.dados.ini) : null;
+  if (inimigo && inimigo.briga) {
+    const dele = cpRola(inimigo.briga);
+    const ganhei = meu.total > dele.total;
+    const linhas = `<b>${esc(ficha.nome)}</b>: ${cpConta(meu, partes)}<br><b>${esc(nome)}</b>: ${cpConta(dele, [['DES + Briga', inimigo.briga]])}`;
+    show({ label: 'Agarrar ' + nome, total: meu.total + ' × ' + dele.total, det: linhas + '<br><b>' + (ganhei ? 'Agarrou.' : 'Não conseguiu agarrar.') + '</b>' });
+    if (ganhei) cpAgarraComeca(alvo.id);
+    return;
+  }
   const det = `<b>${esc(ficha.nome)}</b>: ${cpConta(meu, partes)}<br>${esc(nome)} rola DES + Briga + 1d10. Se ${esc(ficha.nome)} tirar mais, agarra (ou toma um objeto da mão dele).
   <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" data-a="cpAgarraGanhou" data-v="${esc(alvo.id)}">Ganhei: agarrei</button></div>`;
   show({ label: 'Agarrar ' + nome, total: meu.total, det, fica: true });

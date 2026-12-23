@@ -47,3 +47,20 @@ body[data-sw=um] .swholo .swdado{animation:swfalha .6s steps(2) 2}
 :root.calmo .swholo .swdado,:root.calmo .swholo .swluz,:root.calmo .swholo.gira .swdado,:root.calmo body[data-sw] .swholo .swdado{animation:none}
 
 /* ---------- Holocron: o estilo fica no próprio módulo (src/mod/holocron/020-estilo.js), baixado só por quem abre o Tomo no SW5e ---------- */
+
+/* céus escolhidos na Conta (data-swf, 10-nucleo/068) */
+:root[data-sis=sw5e][data-swf=liso] body{background-image:none}
+:root[data-sis=sw5e][data-swf=nebulosa] body{background-image:
+  radial-gradient(ellipse 55% 40% at 20% 25%,color-mix(in srgb,var(--sup) 22%,transparent),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 80% 70%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),
+  radial-gradient(ellipse 40% 30% at 60% 15%,rgb(180 120 255/.14),transparent 70%),
+  radial-gradient(1px 1px at 12% 62%,rgb(255 255 255/.5),transparent),radial-gradient(1px 1px at 47% 41%,rgb(255 255 255/.4),transparent),
+  radial-gradient(1.5px 1.5px at 74% 22%,rgb(255 255 255/.5),transparent),radial-gradient(1px 1px at 88% 88%,rgb(255 255 255/.35),transparent)}
+:root[data-sis=sw5e][data-swf=hiperespaco] body{background-image:
+  radial-gradient(circle at 50% 50%,rgb(255 255 255/.10),transparent 18%),
+  repeating-conic-gradient(from 0deg at 50% 50%,rgb(160 210 255/.10) 0deg .6deg,transparent .6deg 7deg),
+  radial-gradient(circle at 50% 50%,transparent 8%,rgb(4 6 13/.9) 70%)}
+:root[data-sis=sw5e][data-swf=planeta] body{background-image:
+  radial-gradient(circle at 50% 175%,color-mix(in srgb,var(--acc) 40%,#0b1120) 0 48%,color-mix(in srgb,var(--sup) 35%,transparent) 49%,transparent 54%),
+  radial-gradient(1px 1px at 18% 20%,rgb(255 255 255/.5),transparent),radial-gradient(1px 1px at 66% 12%,rgb(255 255 255/.4),transparent),
+  radial-gradient(1.5px 1.5px at 83% 34%,rgb(255 255 255/.45),transparent),radial-gradient(1px 1px at 35% 40%,rgb(255 255 255/.35),transparent)}
