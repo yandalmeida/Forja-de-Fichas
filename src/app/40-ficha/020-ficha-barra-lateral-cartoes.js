@@ -180,6 +180,7 @@ function faixaDaFichaHTML(f) {
 }
 function renderFicha() {
   if (ehCpr(F())) return cpRenderFicha();
+  if (faltaSw5e(F())) return void carregaSw5e().then(renderFicha); // ficha de SW5e: o catálogo chega antes (95-sw5e/030)
   const f = F();
   magiasDosItens(f); // varinhas e cajados do inventário viram magias com carga (175-varinhas-cajados)
   if (FR.ab && view !== 'sessao') frFecha(true);

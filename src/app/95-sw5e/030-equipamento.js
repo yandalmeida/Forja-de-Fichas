@@ -7,12 +7,55 @@
 const SW_GRUPO_ARMA = { blaster: 'Blasters', vibro: 'Vibroarmas', sabre: 'Sabres de luz', hb: 'Da Oficina' };
 
 /* pesos e furtividade das armaduras do SW5e nas tabelas do motor (que só existem depois da pasta 40-ficha) */
-for (const [chave, a] of Object.entries(window.SW5E && window.SW5E.EQUIP ? window.SW5E.EQUIP.ARMADURAS : {})) {
-  if (a.tipo === 'e') continue;
-  ARMKG['sw_' + chave] = a.kg;
-  if (a.furt && !ARM_FURT.includes('sw_' + chave)) ARM_FURT.push('sw_' + chave);
+function swRegistraPesos() {
+  for (const [chave, a] of Object.entries(window.SW5E && window.SW5E.EQUIP ? window.SW5E.EQUIP.ARMADURAS : {})) {
+    if (a.tipo === 'e') continue;
+    ARMKG['sw_' + chave] = a.kg;
+    if (a.furt && !ARM_FURT.includes('sw_' + chave)) ARM_FURT.push('sw_' + chave);
+  }
+  for (const a of Object.values(SW_ARMAS)) WPKG[a.n] = a.kg;
 }
-for (const a of Object.values(SW_ARMAS)) WPKG[a.n] = a.kg;
+swRegistraPesos();
+
+/* ---------- o catálogo do SW5e (528 KB) só chega para quem usa o SW5e ----------
+   No site publicado (construir.js), src/catalogos/sw5e.js vira um arquivo à parte (window.SW5E_URL). A página o baixa junto
+   quando o perfil já está no modo SW5e; senão, carregaSw5e() baixa na hora (trocar para o modo SW5e, abrir uma ficha de SW5e)
+   e registra o conteúdo no motor (o mesmo que acontece no carregamento quando ele vem junto). Até lá, norm() não mexe nas
+   fichas de SW5e (sem as classes e talentos do catálogo, ela tiraria talentos que não reconhece). */
+let sw5eCarregando = null;
+function carregaSw5e() {
+  if (window.SW5E || !window.SW5E_URL) return Promise.resolve();
+  return (
+    sw5eCarregando ||
+    (sw5eCarregando = new Promise((pronto, falhou) => {
+      const s = document.createElement('script');
+      s.src = window.SW5E_URL;
+      s.onload = pronto;
+      s.onerror = () => {
+        sw5eCarregando = null;
+        falhou(new Error('não deu para baixar o SW5e'));
+      };
+      document.head.appendChild(s);
+    }).then(swRegistraTudo))
+  );
+}
+function swRegistraTudo() {
+  const S = window.SW5E;
+  if (!S) return;
+  swRegistraConteudo(S);
+  swRegistraIdiomas(S);
+  swRegistraPoderes(S);
+  swRegistraEquipamento(S);
+  swRegistraOpcoesDeCombate();
+  swRegistraPesos();
+  for (const id in fichas)
+    if (ehSw(fichas[id]))
+      try {
+        norm(fichas[id]);
+      } catch (e) {}
+}
+/* falta o SW5e para mostrar isto? (modo SW5e ou ficha de SW5e, sem o catálogo ainda) */
+const faltaSw5e = f => !window.SW5E && !!window.SW5E_URL && (f ? ehSw(f) : modoSis() === 'sw5e');
 
 /* proficiência com uma arma do SW5e pela classe com que o personagem começou (as regras de cada classe vêm do gerador:
    "grupo:categoria[:condição]", ver ferramentas/sw5e/gera.py, PROF_ARMAS). Classes de multiclasse não somam armas aqui:

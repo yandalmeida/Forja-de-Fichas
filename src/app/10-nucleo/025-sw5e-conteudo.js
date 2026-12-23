@@ -66,9 +66,12 @@ function swRegistraConteudo(S) {
 }
 /* idiomas da galáxia: os das espécies do catálogo e alguns muito falados; trocam com os de D&D no modo SW5e (070-sistema-regras) */
 const SW_IDIOMAS = { comuns: [], raros: ['Huttês', "Mando'a", 'Sith', 'Ryl'] };
+function swRegistraIdiomas(S) {
+  SW_IDIOMAS.comuns = [...new Set(Object.values(S.RACAS).flatMap(e => e.idi || []))].sort((a, b) => a.localeCompare(b));
+}
 if (window.SW5E) {
   swRegistraConteudo(window.SW5E);
-  SW_IDIOMAS.comuns = [...new Set(Object.values(window.SW5E.RACAS).flatMap(e => e.idi || []))].sort((a, b) => a.localeCompare(b));
+  swRegistraIdiomas(window.SW5E);
 }
 
 /* ================= SW5e: PODERES DA FORÇA E DE TECNOLOGIA =================

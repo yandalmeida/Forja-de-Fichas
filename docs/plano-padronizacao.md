@@ -52,7 +52,7 @@ A conta 2 avisa aqui quando a etapa acabar.
 | 5. Automação SW5e | recursos de classe, tipos de dano, bestiário corrigido, poderes, propriedades das armas | S2–S4, S6, S9–S13 | 1 | |
 | 6. Mecânica do Cyberpunk | cyberware, munição, tiro mirado, agarrar, papéis, Tech, ciberpsicose, terapia, drogas, Data Pool | C1–C9, B7, C11–C20 | 2 | em andamento: B7 e C10 ✅ 2026.12.25-f; C6 ✅ 2026.12.25-h; Mercado aleatório ✅ 2026.12.25-i; C1 ✅ 2026.12.25-k; C2 e C7–C9 ✅ 2026.12.25-m; qualidade e acessórios de arma, estilo de vida, escudo e ficha no celular ✅ 2026.12.25-q; C5 (papéis sociais) e escudo pelo equipamento ✅ 2026.12.25-t |
 | 7. Conteúdo D&D | conferência de 2014; itens mágicos; magias de 2014; magias de subclasse; Artífice 2024; almanaque | D1–D3, D5–D13 | 1 | |
-| 8a. Desempenho e módulos leves | SW5e e Cyberpunk carregados só por quem usa; Oficina, telas e consulta em módulo; testes estáveis; aviso de armazenamento cheio; injeção nos três modos; código morto; nomes de arquivo | Q2, Q4, Q7–Q11, B13 (Q3: conta 2) | 1 e 2 | |
+| 8a. Desempenho e módulos leves | SW5e e Cyberpunk carregados só por quem usa; Oficina, telas e consulta em módulo; testes estáveis; aviso de armazenamento cheio; injeção nos três modos; código morto; nomes de arquivo | Q2, Q4, Q7–Q11, B13 (Q3: conta 2) | 1 e 2 | Q2 ✅ 2026.12.25-w (catálogo do SW5e só para quem usa); Oficina e telas em módulo na 8b |
 | 8b. Módulos de mesa, ficha e núcleo | separar o estado da mesa; mesa, ficha e núcleo em `src/mod/` | Q6 | 2 (conta 1 segue as regras acima) | ✅ 2026.12.25-v: mesa, ficha, núcleo, Oficina, telas e ações em base + módulo (`ferramentas/separa-pasta.js`) |
 | 9. Suplementos do SW5e | Expanded Content, Wretched Hives, Starships | — | 1 | |
 

@@ -185,7 +185,7 @@ function opcoesDeClasseSw() {
 /* quantas vezes a ficha tem um talento (alguns do SW5e podem ser escolhidos várias vezes) */
 const swVezesDoTalento = (f, chave) => (f.tl || []).filter(t => t.k === chave).length;
 
-(function swRegistraOpcoesDeCombate() {
+function swRegistraOpcoesDeCombate() {
   if (!window.ESC || !window.SW5E || !SW5E.OPCOES) return;
   const manobras = swOpcoesDoGrupo('manobras'),
     estilos = swOpcoesDoGrupo('estilos'),
@@ -235,4 +235,5 @@ const swVezesDoTalento = (f, chave) => (f.tl || []).filter(t => t.k === chave).l
   ];
   for (const grupo of opcoesDeClasseSw()) grupos.push(grupo);
   for (const grupo of grupos) ESC.G.push({ v: '*', sw: true, ...grupo });
-})();
+}
+swRegistraOpcoesDeCombate();

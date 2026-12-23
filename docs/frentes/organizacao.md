@@ -176,4 +176,10 @@ Cuidados: a base que chama uma função do módulo recebe `undefined` enquanto e
 o que precisa de resposta fica na base (lista "ficam" de cada configuração). `lint.js` agora deixa os módulos mudarem `let` do site
 e não acusa "sem uso" um nome que só os módulos usam.
 Próximo: SW5e (catálogo de 528 KB) só para quem joga SW5e (Q2, leva 8a); diminuir a base da ficha e do núcleo aos poucos.
+**Q2 (leva 8a), 23/12/2026, conta 2:** o catálogo do SW5e (`src/catalogos/sw5e.js`, 528 KB) sai do pacote de catálogos no site publicado
+(`construir.js`: `d/sw5e-<hash>.js`, `window.SW5E_URL`). A página só o pede junto (`document.write` no código da página) quando o perfil
+já está no modo SW5e; senão `carregaSw5e()` (95-sw5e/030) baixa na hora em que alguém troca para o SW5e, abre uma ficha de SW5e ou entra
+numa mesa de SW5e (`route` e `renderFicha` esperam; `faltaSw5e(f)`), e `swRegistraTudo()` registra o conteúdo no motor e arruma as fichas
+de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções: `swRegistraIdiomas`, `swRegistraOpcoesDeCombate`,
+`swRegistraPesos`. Na página de teste o catálogo continua junto; `testes/construcao.py` testa o publicado. Primeira tela: 928 → 811 KB.
 

@@ -55,6 +55,21 @@ function route() {
     PF.sis = sesMundo(SES);
     PFsalva();
   }
+  /* modo SW5e (ou ficha de SW5e) sem o catálogo: baixa e volta aqui (95-sw5e/030) */
+  if (faltaSw5e(view === 'ficha' ? fichas[cur] : null) || faltaSw5e(null)) {
+    document.body.dataset.carregando = 'sw5e';
+    carregaSw5e().then(
+      () => {
+        delete document.body.dataset.carregando;
+        route();
+      },
+      () => {
+        delete document.body.dataset.carregando;
+        toast2('Não deu para baixar o conteúdo do SW5e. Confira a conexão e tente de novo.');
+      }
+    );
+    return;
+  }
   ['inicio', 'nova', 'ficha', 'oficina', 'tomo', 'sessoes', 'sessao', 'novidades', 'conta'].forEach(v => ($('#v-' + v).hidden = v !== view));
   document.body.dataset.view = view;
   if (view !== 'ficha') aplicaTema(null);
