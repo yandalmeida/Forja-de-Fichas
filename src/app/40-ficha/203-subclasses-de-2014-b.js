@@ -170,7 +170,7 @@ function disparoArcano(chave) {
   if (disparo.at)
     pedeSalvaguarda({ alvos: [alvos[0].id], at: disparo.at, cd, nome: disparo.n, cond: disparo.cond || [], src: eu.id, ef: { src: eu.id, ...disparo.ef } });
   else if (disparo.ef) pedeCondicoes([alvos[0].id], [], disparo.n, { src: eu.id, ...disparo.ef });
-  avisaNaMesa('🏹 ' + esc(ficha.nome || 'Arqueiro') + ' usa ' + disparo.n + (dano ? ' (' + dano[0] + ' ' + dano[1] + ')' : '') + '.');
+  avisaNaMesa('⚔ ' + esc(ficha.nome || 'Arqueiro') + ' usa ' + disparo.n + (dano ? ' (' + dano[0] + ' ' + dano[1] + ')' : '') + '.');
 }
 
 /* criaturas a até `metros` de um token (ele incluído) */

@@ -342,7 +342,7 @@ function palavrasPerturbadoras() {
   comAcaoDaMesa('bo', () => {
     gastaRecurso('insp');
     pedeCondicoes([alvo.id], [], 'Palavras Perturbadoras', { src: eu.id, ds: '-' + dado, n: 1, q: 'ini', anc: 'src' });
-    avisaNaMesa('🗣 Palavras Perturbadoras: ' + esc(nomeVisto(alvo)) + ' subtrai ' + dado + ' da próxima salvaguarda.');
+    avisaNaMesa('✨ Palavras Perturbadoras: ' + esc(nomeVisto(alvo)) + ' subtrai ' + dado + ' da próxima salvaguarda.');
   });
 }
 
@@ -532,7 +532,7 @@ function vinculoEncorajador() {
       'Vínculo Encorajador',
       molde
     );
-    avisaNaMesa('🕊 Vínculo Encorajador: ' + grupo.map(t => esc(nomeVisto(t))).join(', ') + ' somam 1d4 por 10 minutos.');
+    avisaNaMesa('✨ Vínculo Encorajador: ' + grupo.map(t => esc(nomeVisto(t))).join(', ') + ' somam 1d4 por 10 minutos.');
   });
 }
 
@@ -613,7 +613,7 @@ function simbiose() {
       f.dmgX = { ...(f.dmgX || {}), simbiose: true };
       ganhaPvTemporario(f, temporarios, 'Simbiose');
     });
-    avisaNaMesa('🍄 Simbiose: +' + temporarios + ' PV temporários; Halo com dois dados e +1d6 necrótico corpo a corpo por 10 minutos.');
+    avisaNaMesa('🌿 Simbiose: +' + temporarios + ' PV temporários; Halo com dois dados e +1d6 necrótico corpo a corpo por 10 minutos.');
   });
 }
 
