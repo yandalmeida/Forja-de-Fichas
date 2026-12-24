@@ -108,6 +108,10 @@ with sync_playwright() as p:
     r = J("""(()=>{const f=fichaAberta();f.itens=[{k:'m_anel_regeneracao',n:'Anel da Regeneração',q:1,eq:true,sint:true},{k:'m_botas_velocidade',n:'Botas da Velocidade',q:1,eq:true,sint:true}];
       f.pv.atual=1;salvaFicha(f);usaPoder('regen');const pv=fichaAberta().pv.atual;usaPoder('bvel');return JSON.stringify([pv,fichaAberta().res.ip_bvel])})()""")
     ok('Anel da Regeneração cura 1d6; Botas da Velocidade gastam o uso do dia', 2 <= r[0] <= 7 and r[1] == 1, r)
+    r = J("""(()=>{const f=fichaAberta();f.itens=[{k:'m_elmo_telepatia',n:'Elmo da Telepatia',q:1,sint:true},{k:'m_capa_saltimbanco',n:'Capa do Saltimbanco',q:1}];
+      f.magias=(f.magias||[]).filter(m=>m.tag!=='item');magiasDosItens(f);const m=n=>f.magias.find(x=>x.nome===n&&x.tag==='item');
+      return JSON.stringify([custoDaCarga(m('Detectar Pensamentos')),m('Detectar Pensamentos').def.cd,m('Sugestão').usos,m('Porta Dimensional').usos.max])})()""")
+    ok('Elmo da Telepatia (à vontade + 1×/dia com CD 13) e Capa do Saltimbanco (1×/dia)', r[0] == 0 and r[1] == 13 and r[2] == {'max': 1, 'u': 0, 'r': 'longo'} and r[3] == 1, r)
     g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()

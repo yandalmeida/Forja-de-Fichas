@@ -585,12 +585,12 @@ function menuDeConjurar(i, pronto) {
     );
   if (magiaDoLivro && magiaDoLivro.rit)
     op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="free" data-rit="1" data-l="${nv}">Como ritual (+10 min)</button>`);
-  if (cgIt)
+  if (cgIt && !magia.def.dia)
     op.unshift(
       `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga"` +
-        ` data-l="${nv}" ${+cgIt.cg >= custoDaCarga(magia) ? '' : 'disabled'}>` +
+        ` data-l="${nv}" ${!custoDaCarga(magia) || +cgIt.cg >= custoDaCarga(magia) ? '' : 'disabled'}>` +
         (custoDaCarga(magia) ? `Usar ${custoDaCarga(magia)} carga${custoDaCarga(magia) > 1 ? 's' : ''} ` : 'À vontade ') +
-        `<span style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span></button>`
+        `<span style="opacity:.8">(${cgIt.max ? (+cgIt.cg || 0) + '/' + cgIt.max + ' · ' : ''}${esc(cgIt.n)})</span></button>`
     );
   poeOpcaoGratis(i, ficha, contas, magia, nv, op);
   if (magia.usos && +magia.usos.max) {

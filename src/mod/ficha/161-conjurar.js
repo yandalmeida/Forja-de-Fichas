@@ -29,11 +29,11 @@ function pagaMagia({ modo, lv: nivel, ficha, contas, magia }) {
   if (comEspaco(modo)) protecaoArcanaAoConjurar(ficha, contas, magiaDoCatalogo(ficha, magia.nome), nivel); /* Abjurador (190-subclasses-mesa) */
   if (modo !== 'carga') return true;
   const item = magia.def && magia.def.carga ? (ficha.itens || []).find(x => x.n === magia.def.carga) : null;
-  if (!item || !(+item.cg >= custoDaCarga(magia))) {
+  if (!item || (custoDaCarga(magia) > 0 && !(+item.cg >= custoDaCarga(magia)))) {
     mostraRolagem({ label: magia.nome, total: '—', det: 'Sem cargas.' });
     return false;
   }
-  item.cg = +item.cg - custoDaCarga(magia);
+  if (custoDaCarga(magia) > 0) item.cg = +item.cg - custoDaCarga(magia);
   return true;
 }
 

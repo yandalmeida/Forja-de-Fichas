@@ -62,6 +62,14 @@ const MAGIAS_DE_ITEM = {
     ['Conjurar Elemental', 7, 0],
     ['Viagem Planar', 7, 0]
   ],
+  /* itens com magia à vontade (0) ou uma vez por dia ('dia') */
+  m_botas_levitacao: [['Levitação', 0, 0]],
+  m_capa_saltimbanco: [['Porta Dimensional', 'dia', 0]],
+  m_elmo_telepatia: [
+    ['Detectar Pensamentos', 0, 13],
+    ['Sugestão', 'dia', 13]
+  ],
+  m_chapeu_disfarce: [['Disfarçar-se', 0, 0]],
   m_cajado_bosque: [
     ['Passos sem Rastro', 0, 0],
     ['Amizade Animal', 1, 0],
@@ -79,7 +87,8 @@ function magiasDosItens(ficha) {
   for (const item of ficha.itens) {
     for (const [nome, custo, cd] of MAGIAS_DE_ITEM[item.k] || []) {
       const def = MAGIAS_DND.porNome[nome.toLowerCase()];
-      if (def) devem.push({ nome, nv: +def.nv || 0, item: item.n, custo, cd });
+      // custo 'dia' = uma vez por dia (volta no descanso longo), sem cargas
+      if (def) devem.push({ nome, nv: +def.nv || 0, item: item.n, custo: custo === 'dia' ? 0 : custo, cd, dia: custo === 'dia' });
     }
   }
   const chave = m => m.nome + '|' + m.item;
@@ -89,7 +98,14 @@ function magiasDosItens(ficha) {
   const tem = new Set(ficha.magias.filter(m => m.tag === 'item' && m.def).map(m => m.nome + '|' + m.def.carga));
   for (const x of devem) {
     if (tem.has(chave(x))) continue;
-    ficha.magias.push({ nome: x.nome, nv: x.nv, prep: true, tag: 'item', def: { carga: x.item, custo: x.custo, ...(x.cd ? { cd: x.cd } : {}) } });
+    ficha.magias.push({
+      nome: x.nome,
+      nv: x.nv,
+      prep: true,
+      tag: 'item',
+      ...(x.dia ? { usos: { max: 1, u: 0, r: 'longo' } } : {}),
+      def: { carga: x.item, custo: x.custo, ...(x.cd ? { cd: x.cd } : {}), ...(x.dia ? { dia: 1 } : {}) }
+    });
   }
 }
 /* cargas que um uso gasta */
