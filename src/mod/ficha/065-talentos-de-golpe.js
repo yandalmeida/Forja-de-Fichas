@@ -1,12 +1,12 @@
 function liderInspirador() {
-  const f = fichaAberta();
-  if (!f || f.sis === '2014' || !temTalento(f, ['lider'])) return;
-  const c = calcula(f);
+  const ficha = fichaAberta();
+  if (!ficha || ficha.sis === '2014' || !temTalento(ficha, ['lider'])) return;
+  const c = calcula(ficha);
   const valor = c.lvl + Math.max(c.m.sab, c.m.car);
   const eu = SESSAO ? tokenDaFichaAberta() : null;
   if (!eu) {
-    ganhaPvTemporario(f, valor, 'Líder Inspirador');
-    salvaFicha(f);
+    ganhaPvTemporario(ficha, valor, 'Líder Inspirador');
+    salvaFicha(ficha);
     return;
   }
   const aliados = [...MAPA.toks.values()]

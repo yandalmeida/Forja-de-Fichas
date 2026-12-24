@@ -1,9 +1,9 @@
 /* ================= D20 que acompanha o cursor ================= */
 (function () {
-  const w = $('#d20wrap'),
+  const elemento = $('#d20wrap'),
     d = $('#d20big'),
     hero = $('#hero');
-  if (!w || !d) return;
+  if (!elemento || !d) return;
   const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
   setTimeout(() => {
     hero.classList.remove('entrada');

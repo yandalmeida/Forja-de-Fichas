@@ -4,22 +4,22 @@ const historicoDeRolagens = [];
 let janelaDePvAberta = false;
 document.addEventListener(
   'toggle',
-  e => {
-    if (e.target.classList && e.target.classList.contains('mpconds')) {
-      window._cdOpen = e.target.open;
+  evento => {
+    if (evento.target.classList && evento.target.classList.contains('mpconds')) {
+      window._cdOpen = evento.target.open;
       return;
     }
-    if (e.target.classList && e.target.classList.contains('pvmax')) {
-      if (e.target.hasAttribute('data-cg')) cargaAberta = e.target.open;
-      else janelaDePvAberta = e.target.open;
+    if (evento.target.classList && evento.target.classList.contains('pvmax')) {
+      if (evento.target.hasAttribute('data-cg')) cargaAberta = evento.target.open;
+      else janelaDePvAberta = evento.target.open;
     }
   },
   true
 );
-const sorteiaFace = n => {
+const sorteiaFace = quantos => {
   const a = new Uint32Array(1);
   crypto.getRandomValues(a);
-  return (a[0] % n) + 1;
+  return (a[0] % quantos) + 1;
 };
 function leExpressao(expr) {
   const s = String(expr).toLowerCase().replace(/\s+/g, '');
@@ -85,14 +85,14 @@ function rolaD20(label, bonus, extra) {
   }
   if (extra.ataque && !extra.cbOk && !podeAgir(() => rolaD20(label + (SESSAO && !ehMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
   if (extra.ataque && !extra.ecoOk && SESSAO) {
-    const tk = extra.src && MAPA.toks.get(extra.src);
+    const token = extra.src && MAPA.toks.get(extra.src);
     pedeAcao(
-      tk && extra.eco !== 'nada' ? extra.eco || 'atk' : null,
+      token && extra.eco !== 'nada' ? extra.eco || 'atk' : null,
       g => {
-        gastaAcao(g, tk);
+        gastaAcao(g, token);
         rolaD20(label, bonus, { ...extra, cbOk: true, ecoOk: true });
       },
-      { src: tk || undefined }
+      { src: token || undefined }
     );
     return;
   }
@@ -145,34 +145,38 @@ function rolaD20(label, bonus, extra) {
     } catch (e) {}
     MAPA.atkTok = aT;
     altxt = alv
-      .map((t, k) => {
-        const i = infoDoToken(t),
-          ver = i.pub || podeMexerNoToken(t),
+      .map((token, k) => {
+        const info = infoDoToken(token),
+          ver = info.pub || podeMexerNoToken(token),
           n = nt(ms[k]),
           tot = n + bonus + DK[k].v,
-          ca = i.ca == null ? i.ca : i.ca + (VA[k].cob || 0),
+          ca = info.ca == null ? info.ca : info.ca + (VA[k].cob || 0),
           desc = ca == null || isNaN(ca),
           hit = n >= ct || (n !== 1 && !desc && tot >= ca);
-        if (pA && planoDe(t) !== pA) return `🎯 ${esc(nomeVisto(t))}: <b style="color:#a78bfa">🌀 em outro plano, não pode ser atingido</b>`;
-        ATQ[t.id] = {
+        if (pA && planoDe(token) !== pA) return `🎯 ${esc(nomeVisto(token))}: <b style="color:#a78bfa">🌀 em outro plano, não pode ser atingido</b>`;
+        ATQ[token.id] = {
           t: tot,
           n,
           m: ms[k],
           a,
           ca: desc ? null : ca,
           s: src ? src.id : null,
-          c: extra.alc ? extra.alc.t === 'cac' && !(src && !extra.oa && metrosEntre(src, t) > extra.alc.n + 0.01) : src ? metrosEntre(src, t) <= 3 : null
+          c: extra.alc
+            ? extra.alc.t === 'cac' && !(src && !extra.oa && metrosEntre(src, token) > extra.alc.n + 0.01)
+            : src
+              ? metrosEntre(src, token) <= 3
+              : null
         };
         let dup = '';
-        if (n !== 1 && (hit || desc) && regraLigada('efx')) dup = imagemDesvia(t, src, tot);
+        if (n !== 1 && (hit || desc) && regraLigada('efx')) dup = imagemDesvia(token, src, tot);
         const ok = n !== 1 && (hit || desc) && !dup,
           c = ok && (n >= ct || VA[k].crit);
-        if (ok) hits.push(t.id);
-        if (c) cr.push(t.id);
-        if (c && n < ct) critTxt = 'alvo ' + (condicoesDe(t).includes('paralisado') ? 'Paralisado' : 'Inconsciente') + ' e perto';
+        if (ok) hits.push(token.id);
+        if (c) cr.push(token.id);
+        if (c && n < ct) critTxt = 'alvo ' + (condicoesDe(token).includes('paralisado') ? 'Paralisado' : 'Inconsciente') + ' e perto';
         const vt = [mix || k > 0 ? textoDaVantagem(VA[k]) : '', DK[k].txt].filter(Boolean).join(' · ');
         return (
-          `🎯 ${esc(ver ? i.nome : nomeVisto(t))}${ver && !desc ? ' (CA ' + ca + ')' : ''}: ${mix || DK[k].v ? '<b>' + tot + '</b> ' : ''}` +
+          `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !desc ? ' (CA ' + ca + ')' : ''}: ${mix || DK[k].v ? '<b>' + tot + '</b> ' : ''}` +
           (n === 1
             ? '<b style="color:var(--acc)">ERROU</b>'
             : dup
@@ -253,9 +257,9 @@ function rolaD20(label, bonus, extra) {
     // Golpe Místico (Cavaleiro Arcano): quem foi acertado com arma tem desvantagem na próxima salvaguarda contra magia dele (40-ficha/192)
     if (extra.sitW && src && hits.length && fichas[extra.sitF] && typeof golpeMisticoMarca === 'function') golpeMisticoMarca(fichas[extra.sitF], src, hits);
     if (after && extra.sitW && src && fichas[extra.sitF]) {
-      const fS = fichas[extra.sitF];
+      const ficha = fichas[extra.sitF];
       if (hits.length) {
-        const O = situacaoOpcoes(fS, extra.sitW, src, hits, id => ms[alv.findIndex(t => t.id === id)] || 0);
+        const O = situacaoOpcoes(ficha, extra.sitW, src, hits, id => ms[alv.findIndex(t => t.id === id)] || 0);
         if (O.length) {
           after.sit = O;
           after.sitSrc = src.id;
@@ -266,12 +270,12 @@ function rolaD20(label, bonus, extra) {
         if (ca_ != null && ca_ > tt_)
           setTimeout(
             () =>
-              situacaoErro(fS, extra.sitW, src, alv[0], ca_ - tt_, (v, tx) => {
+              situacaoErro(ficha, extra.sitW, src, alv[0], ca_ - tt_, (v, tx) => {
                 const T2 = tt_ + v,
                   ok = T2 >= ca_,
                   af = ok ? { ...after, errou: false, alvos: [alv[0].id] } : undefined;
                 if (af) {
-                  const O = situacaoOpcoes(fS, extra.sitW, src, af.alvos, () => ms[0] || 0);
+                  const O = situacaoOpcoes(ficha, extra.sitW, src, af.alvos, () => ms[0] || 0);
                   if (O.length) {
                     af.sit = O;
                     af.sitSrc = src.id;
@@ -405,43 +409,43 @@ function mostraRolagem(r) {
     const bi = SESSAO && r.nat != null && typeof r.total === 'number' && inspiracaoDeBardo();
     if (bi) {
       ultimaInspiracao = { l: r.label, t: r.total };
-      const d = document.createElement('div');
-      d.className = 'row';
-      d.style.cssText = 'justify-content:center;margin-top:8px';
-      d.innerHTML = `<button class="btn sm" data-a="biusa">✨ Somar Inspiração (${esc(bi.bi)})</button>`;
-      el.appendChild(d);
+      const elemento = document.createElement('div');
+      elemento.className = 'row';
+      elemento.style.cssText = 'justify-content:center;margin-top:8px';
+      elemento.innerHTML = `<button class="btn sm" data-a="biusa">✨ Somar Inspiração (${esc(bi.bi)})</button>`;
+      el.appendChild(elemento);
     }
     // Inspiração em Combate (Colégio da Bravura): o dado também soma a uma rolagem de dano (40-ficha/192)
     const bd = SESSAO && r.aplica && MAPA.dnPend && !MAPA.dnPend.cura && typeof inspiracaoEmCombate === 'function' && inspiracaoEmCombate();
     if (bd) {
-      const d = document.createElement('div');
-      d.className = 'row';
-      d.style.cssText = 'justify-content:center;margin-top:8px';
-      d.innerHTML = `<button class="btn sm" data-a="bidano">✨ Somar Inspiração ao dano (${esc(bd.bi)})</button>`;
-      el.appendChild(d);
+      const elemento = document.createElement('div');
+      elemento.className = 'row';
+      elemento.style.cssText = 'justify-content:center;margin-top:8px';
+      elemento.innerHTML = `<button class="btn sm" data-a="bidano">✨ Somar Inspiração ao dano (${esc(bd.bi)})</button>`;
+      el.appendChild(elemento);
     }
     // Lamentos do Túmulo (ladino Fantasma): depois do Ataque Furtivo, dano necrótico em outra criatura perto (40-ficha/192)
     if (SESSAO && r.aplica && typeof lamentoPode === 'function' && lamentoPode()) {
-      const d = document.createElement('div');
-      d.className = 'row';
-      d.style.cssText = 'justify-content:center;margin-top:8px';
-      d.innerHTML = '<button class="btn sm" data-a="lamento">👻 Lamentos do Túmulo (marque outra criatura)</button>';
-      el.appendChild(d);
+      const elemento = document.createElement('div');
+      elemento.className = 'row';
+      elemento.style.cssText = 'justify-content:center;margin-top:8px';
+      elemento.innerHTML = '<button class="btn sm" data-a="lamento">👻 Lamentos do Túmulo (marque outra criatura)</button>';
+      el.appendChild(elemento);
     }
     // Sintonia Totêmica do Lobo: depois de acertar em fúria, ação bônus para derrubar (40-ficha/192)
     if (SESSAO && r.aplica && typeof sintoniaDoLoboAlvos === 'function' && sintoniaDoLoboAlvos().length) {
-      const d = document.createElement('div');
-      d.className = 'row';
-      d.style.cssText = 'justify-content:center;margin-top:8px';
-      d.innerHTML = '<button class="btn sm" data-a="loboderruba">🐺 Derrubar (ação bônus)</button>';
-      el.appendChild(d);
+      const elemento = document.createElement('div');
+      elemento.className = 'row';
+      elemento.style.cssText = 'justify-content:center;margin-top:8px';
+      elemento.innerHTML = '<button class="btn sm" data-a="loboderruba">🐺 Derrubar (ação bônus)</button>';
+      el.appendChild(elemento);
     }
   }
   if (typeof r.total === 'number' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    const tt = $('#tt');
+    const elemento = $('#tt');
     let i = 0;
     const iv = setInterval(() => {
-      tt.textContent = ++i > 8 ? r.total : sorteiaFace(20);
+      elemento.textContent = ++i > 8 ? r.total : sorteiaFace(20);
       if (i > 8) clearInterval(iv);
     }, 35);
   }

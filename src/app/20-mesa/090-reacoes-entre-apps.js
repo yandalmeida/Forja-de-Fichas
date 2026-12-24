@@ -6,12 +6,12 @@ const reacaoSelecionado = (n, v) =>
     .map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`)
     .join('') +
   `</select>`;
-async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
+async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
   prof = prof || 0;
   let L = [];
   try {
-    if (SESSAO && t && +nv > 0 && prof < 3 && regraLigada('aju') && economiaLigada(t))
-      L = [...MAPA.toks.values()].filter(E => podeContramagica(E, t, raiz || t.id) && opcoesDeContramagica(E).length);
+    if (SESSAO && token && +nv > 0 && prof < 3 && regraLigada('aju') && economiaLigada(token))
+      L = [...MAPA.toks.values()].filter(E => podeContramagica(E, token, raiz || token.id) && opcoesDeContramagica(E).length);
   } catch (e) {
     L = [];
   }
@@ -20,7 +20,7 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
     return;
   }
   fechaJanela();
-  const R = await pedeReacao('cm', { a: t.id, n: nome, nv: +nv, prof, raiz: raiz || t.id }, L, 'Conjurando ' + nome + '…');
+  const R = await pedeReacao('cm', { a: token.id, n: nome, nv: +nv, prof, raiz: raiz || token.id }, L, 'Conjurando ' + nome + '…');
   if (!SESSAO) return;
   if (!R) {
     go();
@@ -29,7 +29,7 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
   const r = R.r,
     E = MAPA.toks.get(R.e),
     quem = E ? nomeVisto(E) : '?',
-    nm = infoDoToken(t).nome;
+    nm = infoDoToken(token).nome;
   let parou,
     tot = '✖',
     det;
@@ -38,13 +38,13 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
     det = r.det;
     if (r.t != null) tot = r.t;
   } else {
-    const V = vantagemNoTeste(t, 'sv', 'con'),
+    const V = vantagemNoTeste(token, 'sv', 'con'),
       D = rolaDadosExtras(V.dd),
       m = juntaVantagem(V),
       a = sorteiaFace(20),
       b = m ? sorteiaFace(20) : a,
       n = m > 0 ? Math.max(a, b) : Math.min(a, b),
-      md = salvaguardaDeCon(t) + V.pen;
+      md = salvaguardaDeCon(token) + V.pen;
     tot = n + md + D.v;
     parou = !(tot >= +r.dc);
     det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${comSinal(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+r.dc}`;
@@ -60,22 +60,22 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
   mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: esc(det) + '<br><b>' + esc(tx) + '.</b>', mudo: 1 });
 }
 const esperasDaReacao = new Map();
-function opcoesDeAjuda(E, t, it) {
-  const K = E.membro ? fichaDoMembro(E.membro) : {},
+function opcoesDeAjuda(token, t, it) {
+  const K = token.membro ? fichaDoMembro(token.membro) : {},
     f = K.f,
     c = K.c;
   if (!f || !c || !(it.v > 0)) return [];
-  const eu = E.id === t.id,
-    d = eu ? 0 : metrosEntre(E, t),
+  const eu = token.id === t.id,
+    d = eu ? 0 : metrosEntre(token, t),
     q = it.q,
     ca = q && q.ca != null ? +q.ca : null,
     S = q && q.s && MAPA.toks.get(q.s),
     O = [],
-    R_ = recursosDaFicha(f, c),
+    recursos = recursosDaFicha(f, c),
     vis = new Set(),
     lv = c.lvl;
   const res = rx => {
-    const r = R_.find(z => rx.test(z.n) && +z.max > 0);
+    const r = recursos.find(z => rx.test(z.n) && +z.max > 0);
     return r ? { id: r.id, r, sobra: r.max - (+(f.res || {})[r.id] || 0) } : null;
   };
   const poe = (n, m, dd, fx, o = {}) => {
@@ -135,7 +135,7 @@ function opcoesDeAjuda(E, t, it) {
     else if (!eu && /^Escudo Espiritual$/i.test(n) && (f.dmgX || {}).furia) {
       const e = (l >= 14 ? 4 : l >= 10 ? 3 : 2) + 'd6';
       poe(n, 9, 'reduz ' + e, red(e));
-    } else if (/^Palavras (Cortantes|de Interrupção)$/i.test(n) && S && opostos(S, E) && metrosEntre(E, S) <= 18.01) {
+    } else if (/^Palavras (Cortantes|de Interrupção)$/i.test(n) && S && opostos(S, token) && metrosEntre(token, S) <= 18.01) {
       const g = res(/^Inspiração de Bardo/i),
         m = g && String(g.r.roll || '').match(/1d(\d+)/);
       if (m && g.sobra > 0 && !vis.has(n)) {
@@ -252,10 +252,10 @@ function monstroMagias(m) {
 }
 const monstroMagiaUso = (t, x) => +(usosDoToken(t).dia || {})['mg.' + x.k] || 0,
   monstroMagiaLivre = (t, x) => !x.max || monstroMagiaUso(t, x) < x.max;
-function monstroMagiaHTML(h) {
-  const t = tokenDoMonstro(h.id);
+function monstroMagiaHTML(criacao) {
+  const t = tokenDoMonstro(criacao.id);
   if (!t || !podeMexerNoToken(t)) return '';
-  const G = monstroMagias(h);
+  const G = monstroMagias(criacao);
   if (!G || !G.L.length) return '';
   return (
     `<div class="chips" style="margin:6px 0">` +

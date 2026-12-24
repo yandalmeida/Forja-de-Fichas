@@ -2,33 +2,33 @@
 function transformacaoAtiva(f) {
   return (f && f.tfAtiva && (f.tfs || []).find(x => x.id === f.tfAtiva)) || null;
 }
-function movimentoDe(f) {
-  const mv = { ...(especieDe(f).mov || {}) },
-    TF = transformacaoAtiva(f);
+function movimentoDe(ficha) {
+  const mv = { ...(especieDe(ficha).mov || {}) },
+    transformacao = transformacaoAtiva(ficha);
   {
-    const L = (f.tl || []).map(t => (TALENTOS_E_ITENS.T[t.k] || {}).fx || {});
-    if (L.some(e => e.nado)) mv.nado = Math.max(+mv.nado || 0, (+especieDe(f).m || 9) + L.reduce((a, e) => a + (+e.desl || 0), 0));
+    const L = (ficha.tl || []).map(t => (TALENTOS_E_ITENS.T[t.k] || {}).fx || {});
+    if (L.some(e => e.nado)) mv.nado = Math.max(+mv.nado || 0, (+especieDe(ficha).m || 9) + L.reduce((a, e) => a + (+e.desl || 0), 0));
   }
-  if (TF)
+  if (transformacao)
     TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {
-      if (+TF[q] > 0) mv[q] = Math.max(+mv[q] || 0, +TF[q]);
+      if (+transformacao[q] > 0) mv[q] = Math.max(+mv[q] || 0, +transformacao[q]);
     });
-  if (TF && TF.paira && mv.voo) mv.paira = true;
+  if (transformacao && transformacao.paira && mv.voo) mv.paira = true;
   // Sintonia Totêmica da Águia (bárbaro de 2014, 14º): em fúria, voa no deslocamento normal (40-ficha/192)
-  if (!TF && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(f)) mv.voo = Math.max(+mv.voo || 0, +especieDe(f).m || 9);
-  if (!TF && ehExploradorHabil(f) >= 6) {
-    const b = (+especieDe(f).m || 9) + 1.5;
+  if (!transformacao && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(ficha)) mv.voo = Math.max(+mv.voo || 0, +especieDe(ficha).m || 9);
+  if (!transformacao && ehExploradorHabil(ficha) >= 6) {
+    const b = (+especieDe(ficha).m || 9) + 1.5;
     mv.nado = Math.max(+mv.nado || 0, b);
     mv.escal = Math.max(+mv.escal || 0, b);
   }
   return mv;
 }
-function transformacaoHTML(f, c) {
-  const L = f.tfs || [],
-    A_ = transformacaoAtiva(f);
+function transformacaoHTML(ficha, contas) {
+  const L = ficha.tfs || [],
+    transformacao = transformacaoAtiva(ficha);
   return (
     `<div class="card"><h3>Transformações ` +
-    (A_ ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(A_.n)}</span>` : '') +
+    (transformacao ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(transformacao.n)}</span>` : '') +
     `</h3>` +
     (L.length
       ? ''
@@ -38,13 +38,13 @@ function transformacaoHTML(f, c) {
 ` +
     (` ` +
       L.map((x, i) => {
-        const on = f.tfAtiva === x.id,
+        const on = ficha.tfAtiva === x.id,
           rid = 'tf_' + x.id,
-          us = +x.usos > 0 ? Math.max(0, +x.usos - (+(f.res || {})[rid] || 0)) : null;
+          us = +x.usos > 0 ? Math.max(0, +x.usos - (+(ficha.res || {})[rid] || 0)) : null;
         return (
           `<div class="wp" style="grid-template-columns:auto minmax(0,1fr) auto;gap:10px;` +
           (on ? 'background:rgb(245 197 66/.12);border-radius:10px;padding:8px' : '') +
-          `">${tokenPreviaHTML(f, 44, x.img || undefined)}<div>` +
+          `">${tokenPreviaHTML(ficha, 44, x.img || undefined)}<div>` +
           (`<b>${esc(x.n || 'Forma')}</b><small class="mute" style="display:block">${esc(transformacaoResumo(x))}` +
             (us != null ? ` · ${us}/${x.usos} uso${+x.usos > 1 ? 's' : ''}` : '') +
             `</small>`) +
@@ -60,12 +60,12 @@ function transformacaoHTML(f, c) {
       `
 `) +
     (` ` +
-      (A_ && (A_.atq || []).filter(a => a.n && a.dado).length
+      (transformacao && (transformacao.atq || []).filter(a => a.n && a.dado).length
         ? `<div style="margin-top:8px"><b style="font-size:14px">Ataques da forma</b>` +
-          A_.atq
+          transformacao.atq
             .filter(a => a.n && a.dado)
             .map((a, j) => {
-              const k = contaDoAtaque(f, transformacaoArma(a), c);
+              const k = contaDoAtaque(ficha, transformacaoArma(a), contas);
               return (
                 `<div class="wp"><div><b>${esc(a.n)}</b><small>${esc(a.dado)} ${esc(a.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}</small>` +
                 `</div><button class="btn sm pri" data-a="tfatk" data-v="${j}">${comSinal(k.hit)}</button><button class="btn sm" data-a="tfdmg" data-v="${j}">${esc(k.dmg)}</button>` +
@@ -77,7 +77,7 @@ function transformacaoHTML(f, c) {
         : '') +
       `
 `) +
-    ` ${A_ && A_.efx ? `<p style="font-size:14px;margin:8px 0 0;white-space:pre-wrap">${esc(A_.efx)}</p>` : ''}
+    ` ${transformacao && transformacao.efx ? `<p style="font-size:14px;margin:8px 0 0;white-space:pre-wrap">${esc(transformacao.efx)}</p>` : ''}
  <button class="btn sm" style="margin-top:10px"` +
     ` data-a="tfnova">+ Nova transformação</button>` +
     `</div>`

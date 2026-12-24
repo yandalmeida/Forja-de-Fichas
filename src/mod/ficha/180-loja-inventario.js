@@ -10,11 +10,11 @@ const CATEGORIAS_DA_LOJA = [
   ['homebrew', '📜 Homebrew']
 ];
 const RARIDADES_DA_LOJA = ['comum', 'incomum', 'raro', 'muito raro', 'lendário'];
-function lojaHTML(f) {
-  const M = moedasDaFicha(f);
+function lojaHTML(ficha) {
+  const M = moedasDaFicha(ficha);
   return (
-    `<div class="loja"><div class="lj-top"><div><h3>💰 Loja</h3><small class="mute">${esc(f.nome || 'Personagem')}</small>` +
-    `</div><div class="lj-ouro" aria-label="Moedas">${(ehSw(f)
+    `<div class="loja"><div class="lj-top"><div><h3>💰 Loja</h3><small class="mute">${esc(ficha.nome || 'Personagem')}</small>` +
+    `</div><div class="lj-ouro" aria-label="Moedas">${(ehSw(ficha)
       ? [['po', '#7fd4ff', 'cr']]
       : [
           ['po', '#e0b23a'],
@@ -27,11 +27,11 @@ function lojaHTML(f) {
     `<button class="x" data-a="fechamodal" aria-label="Fechar a loja">✕</button></div>
  <div class="lj-filt">` +
     (`<input id="lj-q" type="search" placeholder="` +
-      (ehSw(f) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item, em português ou inglês (ex.: espada, rope, poção, net)') +
+      (ehSw(ficha) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item, em português ou inglês (ex.: espada, rope, poção, net)') +
       `"` +
       ` value="${esc(LOJA.q)}" autocomplete="off" aria-label="Pesquisar na loja">`) +
     (`<div class="lj-cats chips" role="group" aria-label="Categorias">` +
-      CATEGORIAS_DA_LOJA.filter(([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(f)) || itensDaLoja().some(x => x.cat === k))
+      CATEGORIAS_DA_LOJA.filter(([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(ficha)) || itensDaLoja().some(x => x.cat === k))
         .map(([k, n]) => `<button class="chip${LOJA.cat === k ? ' on' : ''}" data-a="ljcat" data-v="${k}" aria-pressed="${LOJA.cat === k}">${n}</button>`)
         .join('') +
       `</div>` +
@@ -44,7 +44,7 @@ function lojaHTML(f) {
 ` +
       ` <div class="lj-corpo">`) +
     (`<div class="lj-grade" id="lj-grade">${gradeDaLojaHTML()}</div><aside class="lj-cesta${LOJA.ab ? ' ab' : ''}" id="lj-cesta" aria-label="Cesta">` +
-      `${cestaHTML(f)}</aside>`) +
+      `${cestaHTML(ficha)}</aside>`) +
     `</div></div>`
   );
 }
@@ -53,18 +53,18 @@ function desenhaLoja() {
   if (!f) return;
   abreJanela(lojaHTML(f));
 }
-function levarDaLoja(f, l) {
+function levarDaLoja(ficha, l) {
   const x = itensDaLoja().find(y => y.id === l.id);
   if (!x) return;
   for (let n = 0; n < l.q; n++) {
-    if (ehSw(f) && swLojaLeva(f, x)) continue;
+    if (ehSw(ficha) && swLojaLeva(ficha, x)) continue;
     if (x.kind === 'w') {
       const w = ARMAS_DND[x.k];
-      f.armas.push({
+      ficha.armas.push({
         base: w[0],
         props: propriedadesDaArma(w[0]),
         nome: w[0],
-        dado: danoBaseDaArma(w, f.sis),
+        dado: danoBaseDaArma(w, ficha.sis),
         tipo: w[2],
         flag: w[3],
         prof: true,
@@ -76,50 +76,50 @@ function levarDaLoja(f, l) {
       continue;
     }
     if (x.kind === 'a') {
-      atualizaDefesas(f);
+      atualizaDefesas(ficha);
       const id = uid();
-      f.defesa.push({ id, t: 'armadura', k: x.k, n: ARMADURAS[x.k][0], bonus: 0, kg: PESO_DA_ARMADURA[x.k] || 0 });
-      if (!f.defArm) f.defArm = id;
-      sincronizaDefesa(f);
+      ficha.defesa.push({ id, t: 'armadura', k: x.k, n: ARMADURAS[x.k][0], bonus: 0, kg: PESO_DA_ARMADURA[x.k] || 0 });
+      if (!ficha.defArm) ficha.defArm = id;
+      sincronizaDefesa(ficha);
       continue;
     }
     if (x.kind === 'e') {
-      atualizaDefesas(f);
+      atualizaDefesas(ficha);
       const id = uid();
-      f.defesa.push({ id, t: 'escudo', n: 'Escudo', base: 2, bonus: 0, kg: 3 });
-      if (!f.defEsc) f.defEsc = id;
-      sincronizaDefesa(f);
+      ficha.defesa.push({ id, t: 'escudo', n: 'Escudo', base: 2, bonus: 0, kg: 3 });
+      if (!ficha.defEsc) ficha.defEsc = id;
+      sincronizaDefesa(ficha);
       continue;
     }
     const k = x.k,
       d = TALENTOS_E_ITENS.I[k];
     if (!d) continue;
     if (EH_ESCUDO_ANTIGO.test(k)) {
-      atualizaDefesas(f);
+      atualizaDefesas(ficha);
       const id = uid();
-      f.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
-      if (!f.defEsc) f.defEsc = id;
-      sincronizaDefesa(f);
+      ficha.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
+      if (!ficha.defEsc) ficha.defEsc = id;
+      sincronizaDefesa(ficha);
       continue;
     }
     if (EH_ARMADURA_ANTIGA.test(k)) {
-      atualizaDefesas(f);
+      atualizaDefesas(ficha);
       const q = l.b || 'malha',
         id = uid(),
         N = +d.fx.ca || 0;
-      f.defesa.push({ id, t: 'armadura', k: q, n: ARMADURAS[q][0] + ' +' + N, bonus: N, kg: PESO_DA_ARMADURA[q] || 0, sintReq: !!d.sint, sint: false });
-      if (!f.defArm) f.defArm = id;
-      sincronizaDefesa(f);
+      ficha.defesa.push({ id, t: 'armadura', k: q, n: ARMADURAS[q][0] + ' +' + N, bonus: N, kg: PESO_DA_ARMADURA[q] || 0, sintReq: !!d.sint, sint: false });
+      if (!ficha.defArm) ficha.defArm = id;
+      sincronizaDefesa(ficha);
       continue;
     }
     if (d.arma !== undefined) {
       const w = ARMAS_DND[l.b ?? 17] || ARMAS_DND[0],
         nm = d.arma ? `${w[0]} +${d.arma}` : `${d.n} (${w[0]})`;
       if (d.dano || d.cargas || d.cd) {
-        adicionaItem(f, k);
-        f.itens[f.itens.length - 1].n = nm;
+        adicionaItem(ficha, k);
+        ficha.itens[ficha.itens.length - 1].n = nm;
       }
-      f.armas.push({
+      ficha.armas.push({
         base: w[0],
         props: propriedadesDaArma(w[0]),
         nome: nm,
@@ -139,6 +139,6 @@ function levarDaLoja(f, l) {
       });
       continue;
     }
-    adicionaItem(f, k);
+    adicionaItem(ficha, k);
   }
 }

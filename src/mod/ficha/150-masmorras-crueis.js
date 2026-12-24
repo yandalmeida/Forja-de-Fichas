@@ -1,16 +1,16 @@
-function masmorraEstilo(f, c, v) {
-  const m = masmorraDe(f),
-    antes = +m.est || 0;
+function masmorraEstilo(ficha, contas, v) {
+  const masmorra = masmorraDe(ficha),
+    antes = +masmorra.est || 0;
   let g = +v;
-  if (g > 0) g = Math.max(0, g + masmorraStressMod(f, c));
-  m.est = Math.max(0, Math.min(250, antes + g));
-  const cruzou = [100, 150, 175].filter(t => antes < t && m.est >= t);
-  salvaFicha(f);
+  if (g > 0) g = Math.max(0, g + masmorraStressMod(ficha, contas));
+  masmorra.est = Math.max(0, Math.min(250, antes + g));
+  const cruzou = [100, 150, 175].filter(t => antes < t && masmorra.est >= t);
+  salvaFicha(ficha);
   desenhaFicha();
   mostraRolagem({
     label: g >= 0 ? 'Estresse +' + g : 'Estresse ' + g,
-    total: m.est,
-    det: (cruzou.length ? 'Passou de ' + cruzou.join(', ') + ': role uma Aflição. ' : '') + (m.est >= 200 ? 'Ponto de ruptura!' : '')
+    total: masmorra.est,
+    det: (cruzou.length ? 'Passou de ' + cruzou.join(', ') + ': role uma Aflição. ' : '') + (masmorra.est >= 200 ? 'Ponto de ruptura!' : '')
   });
 }
 
@@ -32,21 +32,21 @@ function danoPsionico(spec, cost, mn) {
   return { e, tipo };
 }
 function psionicoEscolhe(tp) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    P = contaDoPsionico(f, c);
-  if (!P) return;
-  const ps = f.psi;
+  const ficha = fichaAberta(),
+    c = calcula(ficha),
+    psionico = contaDoPsionico(ficha, c);
+  if (!psionico) return;
+  const ps = ficha.psi;
   const L =
     tp === 't'
       ? Object.entries(PSIONICA_DND.T).map(([k, t]) => [k, t[0], t[3]])
       : Object.entries(PSIONICA_DND.D)
           .map(([k, d]) => [k, d.n, PSIONICA_DND.ORD[d.o] + ' · ' + d.foco])
-          .sort((a, b) => (PSIONICA_DND.D[a[0]].o === P.ord ? 0 : 1) - (PSIONICA_DND.D[b[0]].o === P.ord ? 0 : 1) || a[1].localeCompare(b[1]));
+          .sort((a, b) => (PSIONICA_DND.D[a[0]].o === psionico.ord ? 0 : 1) - (PSIONICA_DND.D[b[0]].o === psionico.ord ? 0 : 1) || a[1].localeCompare(b[1]));
   const tem = new Set(tp === 't' ? ps.tal : ps.disc);
   abreJanela(
     `<h3>${tp === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas'}</h3>` +
-      (tp === 'd' && P.ord ? '<p class="mute" style="margin-top:0;font-size:14px">As da sua ordem aparecem primeiro.</p>' : '') +
+      (tp === 'd' && psionico.ord ? '<p class="mute" style="margin-top:0;font-size:14px">As da sua ordem aparecem primeiro.</p>' : '') +
       `<div` +
       (` class="grid">` +
         L.map(
@@ -64,43 +64,43 @@ function psionicoEscolhe(tp) {
   );
 }
 function usaPsionico(k, j) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    P = contaDoPsionico(f, c),
+  const ficha = fichaAberta(),
+    c = calcula(ficha),
+    psionico = contaDoPsionico(ficha, c),
     d = PSIONICA_DND.D[k],
     o = d && d.op[j];
-  if (!o || !P) return;
+  if (!o || !psionico) return;
   const rg = Array.isArray(o[1]),
     mn = rg ? o[1][0] : o[1];
   let cost = mn;
   if (rg) {
     const el = $('#psc-' + k + '-' + j);
-    cost = Math.max(mn, Math.min(o[1][1], P.lim, +(el && el.value) || mn));
+    cost = Math.max(mn, Math.min(o[1][1], psionico.lim, +(el && el.value) || mn));
   }
-  if (cost > P.left) {
-    mostraRolagem({ label: o[0], total: '—', det: `Pontos psi insuficientes (${P.left} restantes, precisa de ${cost}).` });
+  if (cost > psionico.left) {
+    mostraRolagem({ label: o[0], total: '—', det: `Pontos psi insuficientes (${psionico.left} restantes, precisa de ${cost}).` });
     return;
   }
-  f.res.psi = (+f.res.psi || 0) + cost;
+  ficha.res.psi = (+ficha.res.psi || 0) + cost;
   let aviso = ` · ${cost} psi gasto${cost > 1 ? 's' : ''}`;
   if (/^C/.test(o[3])) {
-    if (f.conc && f.conc !== o[0]) aviso += ' · encerrou ' + f.conc;
-    f.conc = o[0];
+    if (ficha.conc && ficha.conc !== o[0]) aviso += ' · encerrou ' + ficha.conc;
+    ficha.conc = o[0];
   }
   const dm = danoPsionico(o[5], cost, mn),
     lab = d.n + ': ' + o[0];
   if (o[4] === 'TEMP' && dm) {
     const r = rolaExpressao(dm.e),
-      g = ganhaPvTemporario(f, r.total, o[0]);
-    salvaFicha(f);
+      g = ganhaPvTemporario(ficha, r.total, o[0]);
+    salvaFicha(ficha);
     desenhaFicha();
     mostraRolagem({ label: lab + ' · PV temporários', total: g.ok ? '+' + r.total : r.total, det: r.det + ' · ' + g.txt + aviso });
     return;
   }
-  salvaFicha(f);
+  salvaFicha(ficha);
   desenhaFicha();
   if (o[4] === 'ATQ') {
-    rolaD20(lab + ' · ataque', P.atk, { crit: 20, after: dm ? { label: 'Dano · ' + o[0], expr: dm.e } : null });
+    rolaD20(lab + ' · ataque', psionico.atk, { crit: 20, after: dm ? { label: 'Dano · ' + o[0], expr: dm.e } : null });
     return;
   }
   if (o[4] === 'CURA' && dm) {
@@ -109,7 +109,7 @@ function usaPsionico(k, j) {
     return;
   }
   if (ATRIBUTO_DA_SIGLA[o[4]]) {
-    const sv = `CD ${P.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]]}`;
+    const sv = `CD ${psionico.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]]}`;
     if (dm) {
       const r = rolaExpressao(dm.e);
       mostraRolagem({
@@ -117,7 +117,7 @@ function usaPsionico(k, j) {
         total: r.total,
         det: r.det + (dm.tipo ? ' ' + esc(dm.tipo) : '') + ` · metade: ${Math.floor(r.total / 2)}` + aviso
       });
-    } else mostraRolagem({ label: lab, total: 'CD ' + P.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]] + aviso });
+    } else mostraRolagem({ label: lab, total: 'CD ' + psionico.dc, det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[o[4]]] + aviso });
     return;
   }
   if (dm) {
@@ -128,23 +128,23 @@ function usaPsionico(k, j) {
   mostraRolagem({ label: 'Disciplina', total: '✦', det: esc(lab) + aviso });
 }
 function psionicoTalento(k) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    P = contaDoPsionico(f, c),
+  const ficha = fichaAberta(),
+    contas = calcula(ficha),
+    psionico = contaDoPsionico(ficha, contas),
     t = PSIONICA_DND.T[k];
-  if (!t || !P) return;
-  const tier = c.lvl >= 17 ? 4 : c.lvl >= 11 ? 3 : c.lvl >= 5 ? 2 : 1;
+  if (!t || !psionico) return;
+  const tier = contas.lvl >= 17 ? 4 : contas.lvl >= 11 ? 3 : contas.lvl >= 5 ? 2 : 1;
   if (!t[2]) {
     mostraRolagem({
       label: 'Talento',
-      total: t[1] ? 'CD ' + P.dc : '✦',
+      total: t[1] ? 'CD ' + psionico.dc : '✦',
       det: esc(t[0]) + (t[1] ? ' · salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[t[1]]] : '')
     });
     return;
   }
   const m = t[2].match(/^(\d+)d(\d+)$/),
-    bon = (P.n >= 8 ? c.m.int : 0) + (f.psi.foco === 'assalto' && k === 'impulso' ? 2 : 0),
+    bon = (psionico.n >= 8 ? contas.m.int : 0) + (ficha.psi.foco === 'assalto' && k === 'impulso' ? 2 : 0),
     e = m[1] * tier + 'd' + m[2] + (bon ? comSinal(bon) : '');
   const r = rolaExpressao(e);
-  mostraRolagem({ label: t[0] + ` · CD ${P.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[t[1]]]}`, total: r.total, det: r.det });
+  mostraRolagem({ label: t[0] + ` · CD ${psionico.dc} · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[t[1]]]}`, total: r.total, det: r.det });
 }

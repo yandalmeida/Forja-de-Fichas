@@ -2,11 +2,11 @@ function lePoderes() {
   for (let i = 0; i < poderesEditados.length; i++) {
     const p = poderesEditados[i];
     if (['cura', 'temp', 'rola'].includes(p.ef) && !(p.v && usoOk(p.v))) {
-      const e = document.querySelector(`[data-pw="${i}.v"]`);
-      if (e) {
-        e.style.borderColor = 'var(--acc)';
-        e.focus();
-        e.scrollIntoView({ block: 'center' });
+      const elemento = document.querySelector(`[data-pw="${i}.v"]`);
+      if (elemento) {
+        elemento.style.borderColor = 'var(--acc)';
+        elemento.focus();
+        elemento.scrollIntoView({ block: 'center' });
       }
       return null;
     }
@@ -39,11 +39,11 @@ function lePreferenciaDeEfeitos(p, old) {
 }
 function erroNoEditor(sel, tx) {
   $('#hberr').textContent = tx;
-  const e = sel && $(sel);
-  if (e) {
-    e.classList.add('ieer');
-    e.focus();
-    e.scrollIntoView({ block: 'center' });
+  const elemento = sel && $(sel);
+  if (elemento) {
+    elemento.classList.add('ieer');
+    elemento.focus();
+    elemento.scrollIntoView({ block: 'center' });
   }
 }
 /* confere e devolve o registro pronto para salvar; null = problema já apontado na tela */
@@ -99,21 +99,21 @@ function efeitoDeItemFecha() {
 }
 /* Arma, armadura e escudo no mesmo editor. modo: 'add' (nova na ficha), 'edit' (posição i da ficha), 'hb' (registro da Oficina) */
 const equipamentoIdx = f => (criacaoAberta.tp === 'arma' ? f.armas[criacaoAberta.i] : f.defesa[criacaoAberta.i]);
-const equipamentoDefesa = (x, i) => ({
+const equipamentoDefesa = (defesa, i) => ({
   tipo: 'eq',
-  tp: x.t === 'armadura' ? 'armadura' : 'escudo',
+  tp: defesa.t === 'armadura' ? 'armadura' : 'escudo',
   modo: 'edit',
   i,
   id: '',
-  nome: x.n || '',
-  ab: x.k || 'couro',
-  eb: x.t === 'armadura' ? 0 : bonusDoEscudo(x),
-  sint: !!x.sintReq,
-  kg: +x.kg || 0,
-  r: x.obs || '',
-  pw: clone(x.pw || []),
-  ...equipamentoDeEfeitoVisual(x.fx),
-  ca: +x.bonus || 0
+  nome: defesa.n || '',
+  ab: defesa.k || 'couro',
+  eb: defesa.t === 'armadura' ? 0 : bonusDoEscudo(defesa),
+  sint: !!defesa.sintReq,
+  kg: +defesa.kg || 0,
+  r: defesa.obs || '',
+  pw: clone(defesa.pw || []),
+  ...equipamentoDeEfeitoVisual(defesa.fx),
+  ca: +defesa.bonus || 0
 });
 function equipamentoVale() {
   const h = criacaoAberta;

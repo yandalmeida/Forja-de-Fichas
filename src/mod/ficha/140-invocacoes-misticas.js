@@ -2,19 +2,19 @@ function edicaoDasInvocacoes(f) {
   return f.sis === '2014' ? '14' : f.sis === '2024' ? '24' : '*';
 }
 function invocacaoEscolhe() {
-  const f = fichaAberta(),
-    b = classeDeBruxo(f);
+  const ficha = fichaAberta(),
+    b = classeDeBruxo(ficha);
   if (!b) return;
   const n = +b.n,
-    v = edicaoDasInvocacoes(f),
+    v = edicaoDasInvocacoes(ficha),
     I = window.INV;
   const all = Object.entries(I)
-    .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(f, x))
-    .map(([k, x]) => [k, x, invocacaoPorque(f, k, x, n)])
+    .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(ficha, x))
+    .map(([k, x]) => [k, x, invocacaoPorque(ficha, k, x, n)])
     .sort((a, b) => !!a[2] - !!b[2] || a[1].n.localeCompare(b[1].n));
-  const max = window.INV_N(f.sis, n);
+  const max = window.INV_N(ficha.sis, n);
   abreJanela(
-    `<h3>Invocações Místicas</h3><p class="mute" style="margin-top:0;font-size:14px">Bruxo ${n} · ${(f.inv || []).length}/${max} escolhidas.` +
+    `<h3>Invocações Místicas</h3><p class="mute" style="margin-top:0;font-size:14px">Bruxo ${n} · ${(ficha.inv || []).length}/${max} escolhidas.` +
       ` Opções indisponíveis aparecem esmaecidas com o motivo.</p>` +
       (`<div class="grid">` +
         all

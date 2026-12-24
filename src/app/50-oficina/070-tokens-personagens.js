@@ -13,21 +13,21 @@ function tokenDaFichaHTML(semBiblioteca) {
     ` em qualquer mesa em que você jogar com o personagem. Sem imagem própria, a mesa usa o retrato da ficha.</p>` +
     (`<div class="list">` +
       L.map(
-        f =>
-          `<div class="card fc" data-a="ftoked" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">` +
-          `${tokenPreviaHTML(f, 64)}${f.tokImg2 ? tokenPreviaHTML(f, 40, f.tokImg2) : ''}<div` +
+        ficha =>
+          `<div class="card fc" data-a="ftoked" data-id="${esc(ficha.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">` +
+          `${tokenPreviaHTML(ficha, 64)}${ficha.tokImg2 ? tokenPreviaHTML(ficha, 40, ficha.tokImg2) : ''}<div` +
           ` style="min-width:0">` +
-          (`<b>${esc(f.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(especieDe(f).n || '')} · ` +
-            (f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem') +
-            ((f.tokPv || []).filter(x => x.img).length ? ' · ' + (f.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : '') +
-            (f.tokAnel && f.tokAnel.e && f.tokAnel.e !== 'solido'
-              ? ' · anel ' + esc((ANEL_E.find(x => x[0] === f.tokAnel.e) || ['', ''])[1].toLowerCase())
+          (`<b>${esc(ficha.nome || 'Sem nome')}</b><div class="mute" style="font-size:13px">${esc(especieDe(ficha).n || '')} · ` +
+            (ficha.tokImg ? 'imagem própria' : ficha.foto ? 'usando o retrato' : 'sem imagem') +
+            ((ficha.tokPv || []).filter(x => x.img).length ? ' · ' + (ficha.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : '') +
+            (ficha.tokAnel && ficha.tokAnel.e && ficha.tokAnel.e !== 'solido'
+              ? ' · anel ' + esc((ANEL_E.find(x => x[0] === ficha.tokAnel.e) || ['', ''])[1].toLowerCase())
               : '') +
             `</div>`) +
           (`<div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div>` +
-            (tokenDaFichaTemEstilo(f)
-              ? `<button class="fcmenu ofdel so" data-a="ftokapagar" data-id="${esc(f.id)}" title="Apagar o token" aria-label="Apagar o token de ` +
-                `${esc(f.nome || '')}">🗑</button>`
+            (tokenDaFichaTemEstilo(ficha)
+              ? `<button class="fcmenu ofdel so" data-a="ftokapagar" data-id="${esc(ficha.id)}" title="Apagar o token" aria-label="Apagar o token de ` +
+                `${esc(ficha.nome || '')}">🗑</button>`
               : '') +
             `</div>`)
       ).join('') +
@@ -46,10 +46,10 @@ function tokenDaFichaTemEstilo(f) {
   });
 }
 function tokenDaFichaEditorHTML(id) {
-  const f = fichas[id];
-  if (!f) return '';
-  const a = f.tokAnel || {},
-    cor = corSegura(corDoAnel(f) || corDoTema(f), '#b3263a'),
+  const ficha = fichas[id];
+  if (!ficha) return '';
+  const a = ficha.tokAnel || {},
+    cor = corSegura(corDoAnel(ficha) || corDoTema(ficha), '#b3263a'),
     seg = (k, L, cur) =>
       `<div class="seg" style="width:auto;flex-wrap:wrap">` +
       L.map(
@@ -58,39 +58,39 @@ function tokenDaFichaEditorHTML(id) {
       ).join('') +
       `</div>`;
   return (
-    `<div id="ftokEd"><h3>Token de ${esc(f.nome || 'personagem')}</h3>
+    `<div id="ftokEd"><h3>Token de ${esc(ficha.nome || 'personagem')}</h3>
  <div class="row" style="gap:18px;align-items:center;justify-content:center;padding:14px;margin-bottom:10px;border-radius:12px;background:repeating-conic-gradient(#d6d3cd` +
-    (` 0 25%,#e7e5e0 0 50%) 0 0/24px 24px">${tokenPreviaHTML(f, 110)}` +
-      (f.tokImg2
-        ? `<span style="text-align:center">${tokenPreviaHTML(f, 70, f.tokImg2)}<small class="mute" style="display:block">2ª forma</small></span>`
+    (` 0 25%,#e7e5e0 0 50%) 0 0/24px 24px">${tokenPreviaHTML(ficha, 110)}` +
+      (ficha.tokImg2
+        ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImg2)}<small class="mute" style="display:block">2ª forma</small></span>`
         : '') +
-      (f.tokImgMont
-        ? `<span style="text-align:center">${tokenPreviaHTML(f, 70, f.tokImgMont)}<small class="mute" style="display:block">montado</small></span>`
+      (ficha.tokImgMont
+        ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImgMont)}<small class="mute" style="display:block">montado</small></span>`
         : '') +
-      (f.tokImgCorcel
-        ? `<span style="text-align:center">${tokenPreviaHTML(f, 70, f.tokImgCorcel)}<small class="mute" style="display:block">montaria</small></span>`
+      (ficha.tokImgCorcel
+        ? `<span style="text-align:center">${tokenPreviaHTML(ficha, 70, ficha.tokImgCorcel)}<small class="mute" style="display:block">montaria</small></span>`
         : '') +
       `</div>
 `) +
     ` <label>Imagem</label>` +
-    (`<div class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${f.tokImg ? 'Trocar imagem' : 'Enviar imagem'}<input` +
+    (`<div class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${ficha.tokImg ? 'Trocar imagem' : 'Enviar imagem'}<input` +
       ` type="file" accept="image/*" hidden data-ftok="${esc(id)}">`) +
     (`</label><button class="btn sm ghost" data-a="ftokgen" data-id="${esc(id)}">🧩 Genérico</button>` +
-      (f.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : '') +
+      (ficha.tokImg ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg">Usar o retrato</button>` : '') +
       `<label` +
-      ` class="btn sm ghost" style="cursor:pointer">${f.tokImg2 ? 'Trocar 2ª forma' : '+ 2ª forma'}<input type="file" accept="image/*" hidden` +
+      ` class="btn sm ghost" style="cursor:pointer">${ficha.tokImg2 ? 'Trocar 2ª forma' : '+ 2ª forma'}<input type="file" accept="image/*" hidden` +
       ` data-ftok2="${esc(id)}">`) +
-    (`</label>${f.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : ''}<label` +
+    (`</label>${ficha.tokImg2 ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImg2">Tirar 2ª forma</button>` : ''}<label` +
       (` class="btn sm ghost" style="cursor:pointer" title="Aparece no mapa, do tamanho da montaria, quando o personagem está montado">` +
-        `${f.tokImgMont ? 'Trocar imagem montado' : '+ imagem montado'}<input`) +
+        `${ficha.tokImgMont ? 'Trocar imagem montado' : '+ imagem montado'}<input`) +
       ` type="file" accept="image/*" hidden data-ftokm="${esc(id)}">`) +
-    (`</label>${f.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgMont">Tirar imagem montado</button>` : ''}<label` +
+    (`</label>${ficha.tokImgMont ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgMont">Tirar imagem montado</button>` : ''}<label` +
       (` class="btn sm ghost" style="cursor:pointer" title="Imagem do corcel que aparece no mapa quando você conjura Encontrar Montaria">` +
-        (f.tokImgCorcel ? 'Trocar imagem da montaria' : '+ imagem da montaria') +
+        (ficha.tokImgCorcel ? 'Trocar imagem da montaria' : '+ imagem da montaria') +
         `<input`) +
       ` type="file" accept="image/*" hidden data-ftokc="${esc(id)}">`) +
     (`</label>` +
-      (f.tokImgCorcel ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgCorcel">Tirar imagem da montaria</button>` : '') +
+      (ficha.tokImgCorcel ? `<button class="btn sm ghost" data-a="ftokrm" data-id="${esc(id)}" data-k="tokImgCorcel">Tirar imagem da montaria</button>` : '') +
       `</div>
 ` +
       ` <label style="margin-top:12px">Estilo do anel</label>${seg('e', ANEL_E, a.e)}
@@ -112,11 +112,11 @@ function tokenDaFichaEditorHTML(id) {
     (`<p class="mute" style="font-size:13px;margin:0 0 6px">O token troca sozinho na mesa quando os PV chegam na porcentagem escolhida. Dá` +
       (` para ter vários estágios (ex.: ferido em 50%, quase caindo em 20%).</p>
  ` +
-        (f.tokPv || [])
+        (ficha.tokPv || [])
           .map(
             (x, k) =>
               `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)">` +
-              `${tokenPreviaHTML(f, 48, x.img || undefined)}<label` +
+              `${tokenPreviaHTML(ficha, 48, x.img || undefined)}<label` +
               ` class="row" style="gap:6px;margin:0;font-size:14px">Com <input type="number" min="1" max="99" inputmode="numeric" data-ftokpvp="${esc(id)}|${k}"` +
               ` value="${+x.pct || 50}" style="width:70px" aria-label="Porcentagem de vida"> % da vida ou menos</label>` +
               (`<span class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar' : 'Imagem'}<input` +
@@ -131,23 +131,23 @@ function tokenDaFichaEditorHTML(id) {
       ` <button class="btn sm" data-a="ftokpvadd" data-id="${esc(id)}">+ Estágio de vida</button>
  <div class="mini" style="margin-top:8px">`) +
     (`<div class="tamg"><label for="ftt-${esc(id)}">Tamanho no mapa</label>` +
-      `${seletorDeTamanho(`id="ftt-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Automático (pela espécie) · ' + ({ 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamanhoDoToken({ ...f, tokTam: 0 })] || 'Médio')], 'fi')}` +
-      `${caixaDeTamanho(f.tokTam, 'fi')}</div>`) +
+      `${seletorDeTamanho(`id="ftt-${esc(id)}" data-ftoktam="${esc(id)}"`, ficha.tokTam, ['', 'Automático (pela espécie) · ' + ({ 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamanhoDoToken({ ...ficha, tokTam: 0 })] || 'Médio')], 'fi')}` +
+      `${caixaDeTamanho(ficha.tokTam, 'fi')}</div>`) +
     (`</div>
- <p class="mute" style="font-size:13px;margin:10px 0 0">Tudo salva na hora e aparece nas mesas em que você joga com ${esc(f.nome || 'o personagem')}.</p>
+ <p class="mute" style="font-size:13px;margin:10px 0 0">Tudo salva na hora e aparece nas mesas em que você joga com ${esc(ficha.nome || 'o personagem')}.</p>
 ` +
       ` <div class="row" style="justify-content:flex-end;margin-top:10px">`) +
     `<button class="btn pri" data-a="fechamodal">Pronto</button></div></div>`
   );
 }
 function mudaTokenDaFicha(id, fn) {
-  const f = fichas[id];
-  if (!f) return;
-  fn(f);
-  salvaFicha(f);
+  const ficha = fichas[id];
+  if (!ficha) return;
+  fn(ficha);
+  salvaFicha(ficha);
   if (view === 'oficina') desenhaOficina();
   if ($('#ftokEd')) abreJanela(tokenDaFichaEditorHTML(id));
   else if ($('#cpTokEd')) abreJanela(cpTokenEditorHTML(id));
   else if ($('#fichaTamEd')) abreJanela(tamanhoDoPersonagemHTML(id));
-  if (view === 'ficha' && fichaAberta() === f) desenhaFicha();
+  if (view === 'ficha' && fichaAberta() === ficha) desenhaFicha();
 }

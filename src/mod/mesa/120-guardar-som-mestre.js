@@ -150,26 +150,26 @@ function leFormularioDeSom() {
   }
 }
 document.addEventListener('change', async e => {
-  const t = e.target;
-  if (!somNovo || !t) return;
-  if (t.id === 'sx-f') {
+  const alvoDoClique = e.target;
+  if (!somNovo || !alvoDoClique) return;
+  if (alvoDoClique.id === 'sx-f') {
     leFormularioDeSom();
-    const f = t.files[0],
+    const f = alvoDoClique.files[0],
       N = somNovo;
     await somArquivo(f);
     if (somNovo === N && $('#sx-n')) abreJanela(somNovoHTML());
-  } else if (t.id === 'sx-i' || t.id === 'sx-d') {
+  } else if (alvoDoClique.id === 'sx-i' || alvoDoClique.id === 'sx-d') {
     leFormularioDeSom();
     abreJanela(somNovoHTML());
   }
 });
 document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.id === 'sfx-q') {
-    SONS.q = t.value;
+  const alvoDoClique = e.target;
+  if (alvoDoClique.id === 'sfx-q') {
+    SONS.q = alvoDoClique.value;
     desenhaSons();
-  } else if (t.id === 'sfx-v') {
-    SONS.vol = +t.value;
+  } else if (alvoDoClique.id === 'sfx-v') {
+    SONS.vol = +alvoDoClique.value;
     somGrava('sfxVol', SONS.vol);
     sfxVolAplica();
   }
@@ -208,11 +208,11 @@ function ytApi() {
       ok();
     };
     if (!document.getElementById('ytapi')) {
-      const s = document.createElement('script');
-      s.id = 'ytapi';
-      s.src = 'https://www.youtube.com/iframe_api';
-      s.onerror = () => no(new Error('YouTube bloqueado'));
-      document.head.appendChild(s);
+      const elemento = document.createElement('script');
+      elemento.id = 'ytapi';
+      elemento.src = 'https://www.youtube.com/iframe_api';
+      elemento.onerror = () => no(new Error('YouTube bloqueado'));
+      document.head.appendChild(elemento);
     }
     setTimeout(() => no(new Error('YouTube não carregou')), 12000);
   });
@@ -241,17 +241,17 @@ function somVolumeAplica() {
 async function somAplica() {
   tocaContinuos();
   const o = objetoDeAmbiente('som'),
-    d = o && o.dados,
-    tr = d && d.play && (d.lista || [])[+d.i || 0],
-    key = tr ? tr.src + '|' + d.t0 + '|' + (+d.pos || 0) + '|' + (d.loop ? 1 : 0) : null;
+    dados = o && o.dados,
+    tr = dados && dados.play && (dados.lista || [])[+dados.i || 0],
+    key = tr ? tr.src + '|' + dados.t0 + '|' + (+dados.pos || 0) + '|' + (dados.loop ? 1 : 0) : null;
   if (key === MUSICA.cur) return;
   const muda = !!MUSICA.cur !== !!key;
   MUSICA.cur = key;
   somPara();
   if (muda && view === 'sessao' && abaDaSessao === 'mapa') desenhaBarraDaMesa();
   if (!key || !MUSICA.ok) return;
-  const pos = (+d.pos || 0) + Math.max(0, (Date.now() - (+d.t0 || Date.now())) / 1000);
-  MUSICA.loop = !!d.loop;
+  const pos = (+dados.pos || 0) + Math.max(0, (Date.now() - (+dados.t0 || Date.now())) / 1000);
+  MUSICA.loop = !!dados.loop;
   const id = idDoYoutube(tr.src);
   if (id) {
     try {
@@ -300,14 +300,14 @@ async function somAplica() {
   const a = new Audio();
   MUSICA.a = a;
   a.src = tr.src;
-  a.loop = !!d.loop;
+  a.loop = !!dados.loop;
   a.preload = 'auto';
   somVolumeAplica();
   a.addEventListener(
     'loadedmetadata',
     () => {
       try {
-        a.currentTime = a.duration && isFinite(a.duration) ? (d.loop ? pos % a.duration : Math.min(pos, a.duration)) : pos;
+        a.currentTime = a.duration && isFinite(a.duration) ? (dados.loop ? pos % a.duration : Math.min(pos, a.duration)) : pos;
       } catch (e) {}
     },
     { once: true }
@@ -325,11 +325,11 @@ async function somAplica() {
 }
 function somHTML() {
   const o = objetoDeAmbiente('som'),
-    d = (o && o.dados) || { lista: [] },
-    M = SESSAO.souMestre,
-    L = d.lista || [];
+    dados = (o && o.dados) || { lista: [] },
+    souMestre = SESSAO.souMestre,
+    L = dados.lista || [];
   return (
-    (M
+    (souMestre
       ? `<div class="expr"><input id="som-n" maxlength="60" placeholder="Nome (ex.: Taverna)"><input id="som-u" placeholder="Link do YouTube ou de um MP3/OGG">` +
         (`<button class="btn sm" data-a="somadd">+</button></div><p class="mute" style="font-size:12px;margin:4px 0 8px">Funciona com link do` +
           ` YouTube ou link direto de um arquivo de áudio (MP3/OGG).</p>`)
@@ -340,13 +340,13 @@ function somHTML() {
       (L.map(
         (t, i) =>
           `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px` +
-          `${d.play && +d.i === i ? ';border-color:var(--gold)' : ''}">` +
-          (`<span style="flex:1;min-width:0;overflow-wrap:anywhere">${d.play && +d.i === i ? '🔊 ' : ''}<b>${esc(t.n || 'Faixa')}</b> <span class="mute"` +
+          `${dados.play && +dados.i === i ? ';border-color:var(--gold)' : ''}">` +
+          (`<span style="flex:1;min-width:0;overflow-wrap:anywhere">${dados.play && +dados.i === i ? '🔊 ' : ''}<b>${esc(t.n || 'Faixa')}</b> <span class="mute"` +
             ` style="font-size:12px">${idDoYoutube(t.src) ? 'YouTube' : 'áudio'}</span>`) +
           (`</span>` +
-            (M
-              ? `<button class="btn sm${d.play && +d.i === i ? '' : ' pri'}" data-a="somplay" data-v="${i}" title="` +
-                `${d.play && +d.i === i ? 'Recomeçar' : 'Tocar para todos'}">${d.play && +d.i === i ? '↺' : '▶'}</button>` +
+            (souMestre
+              ? `<button class="btn sm${dados.play && +dados.i === i ? '' : ' pri'}" data-a="somplay" data-v="${i}" title="` +
+                `${dados.play && +dados.i === i ? 'Recomeçar' : 'Tocar para todos'}">${dados.play && +dados.i === i ? '↺' : '▶'}</button>` +
                 `<button class="x" data-a="somrm" data-v="${i}" aria-label="Tirar faixa">×</button>`
               : '') +
             `</div>`)
@@ -354,11 +354,11 @@ function somHTML() {
       `</div>
 `) +
     (` ` +
-      (M
-        ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="somstop"${d.play ? '' : ' disabled'}>⏹` +
+      (souMestre
+        ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="somstop"${dados.play ? '' : ' disabled'}>⏹` +
           ` Parar para todos</button>` +
           (`<label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px"><input type="checkbox" data-a="somloop"` +
-            `${d.loop ? ' checked' : ''} style="width:18px;min-height:18px">` +
+            `${dados.loop ? ' checked' : ''} style="width:18px;min-height:18px">` +
             ` Repetir</label>`) +
           `</div>`
         : '') +
@@ -370,10 +370,10 @@ function somHTML() {
  <label style="margin-top:12px" for="sfx-v">Volume` +
       ` dos efeitos sonoros</label>`) +
     (`<input id="sfx-v" type="range" min="0" max="100" value="${SONS.vol}" style="width:100%">` +
-      (M ? '<button class="btn sm" data-a="sfxdomodal" style="margin-top:10px">🔊 Abrir efeitos sonoros</button>' : '') +
+      (souMestre ? '<button class="btn sm" data-a="sfxdomodal" style="margin-top:10px">🔊 Abrir efeitos sonoros</button>' : '') +
       `
 ` +
-      ` ${!MUSICA.ok && d.play ? '<button class="btn pri" data-a="somok" style="width:100%;margin-top:10px">🔊 Ouvir a música da mesa</button>' : ''}`)
+      ` ${!MUSICA.ok && dados.play ? '<button class="btn pri" data-a="somok" style="width:100%;margin-top:10px">🔊 Ouvir a música da mesa</button>' : ''}`)
   );
 }
 /* relógio */
@@ -398,16 +398,16 @@ function textoDoRelogio(d) {
 }
 function atualizaCalendario() {
   descansoDoGrupoConfere();
-  const c = $('#relChip'),
+  const elemento = $('#relChip'),
     r = objetoDeAmbiente('rel');
-  if (c && r) c.textContent = textoDoRelogio(r.dados);
-  else if (!!c !== !!r && view === 'sessao' && abaDaSessao === 'mapa') desenhaBarraDaMesa();
+  if (elemento && r) elemento.textContent = textoDoRelogio(r.dados);
+  else if (!!elemento !== !!r && view === 'sessao' && abaDaSessao === 'mapa') desenhaBarraDaMesa();
 }
 function calendarioHTML() {
   const r = objetoDeAmbiente('rel'),
-    d = (r && r.dados) || { min: 8 * 60, meses: MESES_PADRAO, dm: 30, ano: 1 };
+    dados = (r && r.dados) || { min: 8 * 60, meses: MESES_PADRAO, dm: 30, ano: 1 };
   return (
-    `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(textoDoRelogio(d))}</p>
+    `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(textoDoRelogio(dados))}</p>
  <div class="row" style="gap:6px;flex-wrap:wrap">${[
    [-60, '−1 h'],
    [10, '+10 min'],
@@ -420,13 +420,13 @@ function calendarioHTML() {
  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${botoesDeDescansoDoGrupo()}</div>
 ` +
     ` <div class="mini" style="margin-top:10px">` +
-    (`<div><label for="rel-h">Hora (HH:MM)</label><input id="rel-h" value="${String(Math.floor((d.min % 1440) / 60)).padStart(2, '0')}:` +
-      `${String(d.min % 60).padStart(2, '0')}">`) +
-    `</div><div><label for="rel-d">Dia nº (desde o início)</label><input id="rel-d" type="number" min="1" value="${Math.floor(d.min / 1440) + 1}">` +
-    `</div><div><label for="rel-a">Ano inicial</label><input id="rel-a" type="number" value="${esc(d.ano ?? 1)}">` +
-    `</div><div><label for="rel-dm">Dias por mês</label><input id="rel-dm" type="number" min="1" value="${esc(d.dm || 30)}">` +
+    (`<div><label for="rel-h">Hora (HH:MM)</label><input id="rel-h" value="${String(Math.floor((dados.min % 1440) / 60)).padStart(2, '0')}:` +
+      `${String(dados.min % 60).padStart(2, '0')}">`) +
+    `</div><div><label for="rel-d">Dia nº (desde o início)</label><input id="rel-d" type="number" min="1" value="${Math.floor(dados.min / 1440) + 1}">` +
+    `</div><div><label for="rel-a">Ano inicial</label><input id="rel-a" type="number" value="${esc(dados.ano ?? 1)}">` +
+    `</div><div><label for="rel-dm">Dias por mês</label><input id="rel-dm" type="number" min="1" value="${esc(dados.dm || 30)}">` +
     (`</div></div>
- <label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label><input id="rel-m" value="${esc(d.meses || MESES_PADRAO)}">
+ <label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label><input id="rel-m" value="${esc(dados.meses || MESES_PADRAO)}">
 ` +
       (` <div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">` +
         (r ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>') +
@@ -495,28 +495,28 @@ const CLIMAS = [
 const CLIMA = { t: 'nenhum', i: 2, ps: [], raf: 0, fl: 0 };
 function climaAplica() {
   const o = objetoDeAmbiente('clima'),
-    d = (o && o.dados) || { t: 'nenhum' };
-  const k = d.t + '|' + (+d.i || 2);
-  const cv = $('#mapaClima');
-  if (k === CLIMA.k && (CLIMA.raf || d.t === 'nenhum')) {
-    if (cv) cv.hidden = d.t === 'nenhum';
+    dados = (o && o.dados) || { t: 'nenhum' };
+  const k = dados.t + '|' + (+dados.i || 2);
+  const elemento = $('#mapaClima');
+  if (k === CLIMA.k && (CLIMA.raf || dados.t === 'nenhum')) {
+    if (elemento) elemento.hidden = dados.t === 'nenhum';
     return;
   }
   CLIMA.k = k;
-  CLIMA.t = d.t;
-  CLIMA.i = Math.max(1, Math.min(3, +d.i || 2));
+  CLIMA.t = dados.t;
+  CLIMA.i = Math.max(1, Math.min(3, +dados.i || 2));
   CLIMA.ps = [];
   cancelAnimationFrame(CLIMA.raf);
   CLIMA.raf = 0;
-  if (cv) {
-    cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
-    cv.hidden = d.t === 'nenhum';
+  if (elemento) {
+    elemento.getContext('2d').clearRect(0, 0, elemento.width, elemento.height);
+    elemento.hidden = dados.t === 'nenhum';
   }
-  if (d.t !== 'nenhum') CLIMA.raf = requestAnimationFrame(desenhaClima);
+  if (dados.t !== 'nenhum') CLIMA.raf = requestAnimationFrame(desenhaClima);
 }
 function desenhaClima() {
-  const cv = $('#mapaClima');
-  if (!cv || CLIMA.t === 'nenhum' || !SESSAO) {
+  const elemento = $('#mapaClima');
+  if (!elemento || CLIMA.t === 'nenhum' || !SESSAO) {
     CLIMA.raf = 0;
     CLIMA.k = null;
     return;
@@ -525,15 +525,15 @@ function desenhaClima() {
     CLIMA.raf = requestAnimationFrame(desenhaClima);
     return;
   }
-  const W = cv.clientWidth,
-    H = cv.clientHeight;
+  const W = elemento.clientWidth,
+    H = elemento.clientHeight;
   if (!W || !H) {
     CLIMA.raf = requestAnimationFrame(desenhaClima);
     return;
   }
-  if (cv.width !== W) cv.width = W;
-  if (cv.height !== H) cv.height = H;
-  const x = cv.getContext('2d'),
+  if (elemento.width !== W) elemento.width = W;
+  if (elemento.height !== H) elemento.height = H;
+  const x = elemento.getContext('2d'),
     t = CLIMA.t,
     I = CLIMA.i,
     red = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -635,14 +635,14 @@ function desenhaClima() {
 }
 function climaHTML() {
   const o = objetoDeAmbiente('clima'),
-    d = (o && o.dados) || { t: 'nenhum', i: 2 };
+    dados = (o && o.dados) || { t: 'nenhum', i: 2 };
   return (
-    `<div class="chips">${CLIMAS.map(([k, n]) => `<button class="chip${d.t === k ? ' on' : ''}" data-a="climaset" data-v="${k}">${n}</button>`).join('')}</div>
+    `<div class="chips">${CLIMAS.map(([k, n]) => `<button class="chip${dados.t === k ? ' on' : ''}" data-a="climaset" data-v="${k}">${n}</button>`).join('')}</div>
 ` +
     ` <label style="margin-top:10px">Intensidade</label>` +
     (`<div class="seg" style="max-width:360px">` +
       [1, 2, 3]
-        .map(n => `<button data-a="climai" data-v="${n}" class="${(+d.i || 2) === n ? 'on' : ''}">${['Leve', 'Média', 'Forte'][n - 1]}</button>`)
+        .map(n => `<button data-a="climai" data-v="${n}" class="${(+dados.i || 2) === n ? 'on' : ''}">${['Leve', 'Média', 'Forte'][n - 1]}</button>`)
         .join('') +
       `</div>`) +
     `<p class="mute" style="font-size:12px;margin:6px 0 0">Aparece por cima do mapa para toda a mesa.</p>`
@@ -674,12 +674,12 @@ function tabelaJanelaHTML() {
     `<h3>📜 Tabelas aleatórias</h3>` +
     (L.length
       ? `<div style="display:grid;gap:6px;max-height:55vh;overflow:auto">` +
-        L.map(h => {
-          const n = tabelaLinhas(h).length;
+        L.map(criacao => {
+          const quantos = tabelaLinhas(criacao).length;
           return (
             `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
-            `<span style="flex:1;min-width:0"><b>${esc(h.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${n} resultado${n === 1 ? '' : 's'}</span>` +
-            `</span><button class="btn sm pri" data-a="tabrola" data-id="${esc(h.id)}">🎲 Rolar</button></div>`
+            `<span style="flex:1;min-width:0"><b>${esc(criacao.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${quantos} resultado${quantos === 1 ? '' : 's'}</span>` +
+            `</span><button class="btn sm pri" data-a="tabrola" data-id="${esc(criacao.id)}">🎲 Rolar</button></div>`
           );
         }).join('') +
         `</div>`
@@ -752,17 +752,17 @@ function luzPath(x, P, k) {
   P.forEach((p, i) => (i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)));
   x.closePath();
 }
-function visaoNoEscuro(t) {
-  const d = t.dados || {};
+function visaoNoEscuro(token) {
+  const d = token.dados || {};
   if (d.ve !== undefined && d.ve !== '') return Math.max(0, +d.ve || 0);
-  const i = infoDoToken(t);
-  if (i.f) {
-    const T = tracosDe(i.f),
-      tf = transformacaoAtiva(i.f);
+  const info = infoDoToken(token);
+  if (info.f) {
+    const T = tracosDe(info.f),
+      tf = transformacaoAtiva(info.f);
     return Math.max((T && +T.dv) || 0, (tf && +tf.dv) || 0);
   }
-  if (i.mon) {
-    const m = String(i.mon.sent || '').match(/vis[ãa]o no escuro\s*(\d+(?:[.,]\d+)?)/i);
+  if (info.mon) {
+    const m = String(info.mon.sent || '').match(/vis[ãa]o no escuro\s*(\d+(?:[.,]\d+)?)/i);
     return m ? +m[1].replace(',', '.') : 0;
   }
   return 0;
@@ -776,38 +776,38 @@ function luzMeus() {
   );
 }
 function luzMask() {
-  const w = larguraDoMapa(),
-    h = alturaDoMapa(),
-    k = Math.min(1, 2048 / Math.max(w, h)),
-    W = Math.ceil(w * k),
-    H = Math.ceil(h * k),
+  const largura = larguraDoMapa(),
+    altura = alturaDoMapa(),
+    k = Math.min(1, 2048 / Math.max(largura, altura)),
+    W = Math.ceil(largura * k),
+    H = Math.ceil(altura * k),
     cfg = configDaLuz(),
     S = luzSegundos(),
-    c = tamanhoDaCelula(),
-    mpc = c / (+gradeDoMapa().m || 1.5);
-  const M = document.createElement('canvas');
-  M.width = W;
-  M.height = H;
-  const mx = M.getContext('2d');
+    celula = tamanhoDaCelula(),
+    mpc = celula / (+gradeDoMapa().m || 1.5);
+  const elemento = document.createElement('canvas');
+  elemento.width = W;
+  elemento.height = H;
+  const mx = elemento.getContext('2d');
   const T = document.createElement('canvas');
   T.width = W;
   T.height = H;
   const tx = T.getContext('2d');
   const Ls = luzes().map(o => ({ x: +o.dados.x, y: +o.dados.y, r: (+o.dados.r || 6) * mpc, r2: (+o.dados.r2 || 0) * mpc }));
   const LP = Ls.map(l => linhaDeVisaoPoligono(l.x, l.y, S));
-  luzMeus().forEach(t => {
-    const P = linhaDeVisaoPoligono(t.x, t.y, S);
+  luzMeus().forEach(token => {
+    const P = linhaDeVisaoPoligono(token.x, token.y, S);
     tx.globalCompositeOperation = 'source-over';
     tx.clearRect(0, 0, W, H);
     tx.fillStyle = '#000';
     if (cfg.amb === 'claro') {
       tx.fillRect(0, 0, W, H);
     } else {
-      const ve = visaoNoEscuro(t) * mpc,
-        lz = Math.max(0, +(t.dados || {}).lz || 0) * mpc,
-        R = Math.max(ve, lz, c * 0.6);
+      const ve = visaoNoEscuro(token) * mpc,
+        lz = Math.max(0, +(token.dados || {}).lz || 0) * mpc,
+        R = Math.max(ve, lz, celula * 0.6);
       tx.beginPath();
-      tx.arc(t.x * k, t.y * k, R * k, 0, 6.2832);
+      tx.arc(token.x * k, token.y * k, R * k, 0, 6.2832);
       tx.fill();
       Ls.forEach((l, i) => {
         tx.save();
@@ -824,29 +824,29 @@ function luzMask() {
     tx.fill();
     mx.drawImage(T, 0, 0);
   });
-  return { M, k, W, H };
+  return { M: elemento, k, W, H };
 }
 function desenhaLuz() {
-  const cv = $('#mapaDin');
-  if (!cv) return;
+  const elemento = $('#mapaDin');
+  if (!elemento) return;
   const cfg = configDaLuz(),
-    M = SESSAO && SESSAO.souMestre,
-    w = larguraDoMapa(),
-    h = alturaDoMapa();
-  const on = !!cfg.on && !OBJETOS_DA_MESA.off && (!M || MAPA.dinVerJog);
+    souMestre = SESSAO && SESSAO.souMestre,
+    largura = larguraDoMapa(),
+    altura = alturaDoMapa();
+  const on = !!cfg.on && !OBJETOS_DA_MESA.off && (!souMestre || MAPA.dinVerJog);
   if (!on) {
-    cv.hidden = true;
+    elemento.hidden = true;
     MAPA.dinVis = null;
     desenhaMapaMuros();
     return;
   }
   const { M: mask, k, W, H } = luzMask();
-  if (cv.width !== W) cv.width = W;
-  if (cv.height !== H) cv.height = H;
-  cv.style.width = w + 'px';
-  cv.style.height = h + 'px';
-  cv.hidden = false;
-  const x = cv.getContext('2d');
+  if (elemento.width !== W) elemento.width = W;
+  if (elemento.height !== H) elemento.height = H;
+  elemento.style.width = largura + 'px';
+  elemento.style.height = altura + 'px';
+  elemento.hidden = false;
+  const x = elemento.getContext('2d');
   const ek = SESSAO.id + '|' + W + 'x' + H + '|' + (MAPA.meta && MAPA.meta.iv) + '|' + (MAPA.and || '');
   if (LUZ_DINAMICA.expK !== ek) {
     LUZ_DINAMICA.expK = ek;
@@ -863,7 +863,7 @@ function desenhaLuz() {
   LUZ_DINAMICA.exp.getContext('2d').drawImage(mask, 0, 0);
   x.globalCompositeOperation = 'source-over';
   x.clearRect(0, 0, W, H);
-  x.fillStyle = M ? 'rgba(10,8,14,.72)' : '#09080b';
+  x.fillStyle = souMestre ? 'rgba(10,8,14,.72)' : '#09080b';
   x.fillRect(0, 0, W, H);
   x.globalCompositeOperation = 'destination-out';
   x.globalAlpha = 0.42;
@@ -895,35 +895,35 @@ function luzAgenda() {
   });
 }
 function desenhaMapaMuros() {
-  const s = $('#mapaMuros');
-  if (!s) return;
-  const M = SESSAO && SESSAO.souMestre,
+  const elemento = $('#mapaMuros');
+  if (!elemento) return;
+  const souMestre = SESSAO && SESSAO.souMestre,
     z = MAPA.vw.z || 1,
-    w = larguraDoMapa(),
-    h = alturaDoMapa();
-  s.setAttribute('width', w);
-  s.setAttribute('height', h);
-  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const edita = M && MAPA.murAb;
+    largura = larguraDoMapa(),
+    altura = alturaDoMapa();
+  elemento.setAttribute('width', largura);
+  elemento.setAttribute('height', altura);
+  elemento.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
+  const edita = souMestre && MAPA.murAb;
   let o = '';
   muros().forEach(m => {
-    const d = m.dados,
-      P = d.pts;
-    if (!d.porta && !edita) return;
+    const dados = m.dados,
+      P = dados.pts;
+    if (!dados.porta && !edita) return;
     const pts = P.map(p => p.join(',')).join(' ');
-    if (d.porta) {
+    if (dados.porta) {
       const a = P[0],
         b = P[P.length - 1],
         mx = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
       o +=
-        `<polyline points="${pts}" fill="none" stroke="${d.aberta ? '#22c55e' : '#3b82f6'}" stroke-width="${(edita ? 6 : 4) / z}" stroke-linecap="round"` +
-        `${d.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
-      if (M)
+        `<polyline points="${pts}" fill="none" stroke="${dados.aberta ? '#22c55e' : '#3b82f6'}" stroke-width="${(edita ? 6 : 4) / z}" stroke-linecap="round"` +
+        `${dados.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
+      if (souMestre)
         o +=
           `<g class="porta" data-a="porta" data-v="${esc(m.id)}" style="pointer-events:auto;cursor:pointer"><circle cx="${mx}" cy="${my}" r="${13 / z}"` +
-          ` fill="${d.aberta ? '#14532d' : '#1e3a8a'}" stroke="#fff" stroke-width="${2 / z}"/>` +
-          `<text x="${mx}" y="${my + 5 / z}" font-size="${13 / z}" text-anchor="middle">${d.aberta ? '🔓' : '🚪'}</text>` +
+          ` fill="${dados.aberta ? '#14532d' : '#1e3a8a'}" stroke="#fff" stroke-width="${2 / z}"/>` +
+          `<text x="${mx}" y="${my + 5 / z}" font-size="${13 / z}" text-anchor="middle">${dados.aberta ? '🔓' : '🚪'}</text>` +
           `</g>`;
     } else
       o +=
@@ -943,16 +943,16 @@ function desenhaMapaMuros() {
       `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${MAPA.murF === 'porta' ? '#3b82f6' : '#f97316'}" stroke-width="${5 / z}"` +
       ` stroke-dasharray="${8 / z} ${5 / z}" stroke-linecap="round"/>`;
   }
-  s.innerHTML = o;
+  elemento.innerHTML = o;
 }
 function encaixaPonto(w) {
-  const c = tamanhoDaCelula(),
+  const celula = tamanhoDaCelula(),
     g = gradeDoMapa(),
     ox = +g.ox || 0,
     oy = +g.oy || 0,
-    sx = Math.round((w.x - ox) / (c / 2)) * (c / 2) + ox,
-    sy = Math.round((w.y - oy) / (c / 2)) * (c / 2) + oy;
-  return Math.hypot(sx - w.x, sy - w.y) < c * 0.22 ? [Math.round(sx), Math.round(sy)] : [Math.round(w.x), Math.round(w.y)];
+    sx = Math.round((w.x - ox) / (celula / 2)) * (celula / 2) + ox,
+    sy = Math.round((w.y - oy) / (celula / 2)) * (celula / 2) + oy;
+  return Math.hypot(sx - w.x, sy - w.y) < celula * 0.22 ? [Math.round(sx), Math.round(sy)] : [Math.round(w.x), Math.round(w.y)];
 }
 function muroAperta(w) {
   const f = MAPA.murF || 'parede';
@@ -978,12 +978,12 @@ function muroSolta() {
   }
   const f = MAPA.murF || 'parede';
   if (f === 'parede') {
-    const c = tamanhoDaCelula(),
+    const celula = tamanhoDaCelula(),
       last = MAPA.murLast && OBJETOS_DA_MESA.m.get(MAPA.murLast);
     if (last && !last.dados.porta) {
       const P = last.dados.pts,
         e = P[P.length - 1];
-      if (Math.hypot(e[0] - d.a[0], e[1] - d.a[1]) < c * 0.3) {
+      if (Math.hypot(e[0] - d.a[0], e[1] - d.a[1]) < celula * 0.3) {
         anotaDesfazer('parede', () => gravaObjeto({ ...last, dados: { ...last.dados, pts: [...P, d.b] } }));
         return;
       }
@@ -1141,22 +1141,22 @@ const defesaGuarda = () => {
 };
 /* magias com tipo à escolha: pergunta antes de gastar; as aleatórias sorteiam */
 function numeroFlutuante(tid, txt, cor) {
-  const t = MAPA.toks.get(tid),
-    fx = $('#mapaFx');
-  if (!t || !fx) return;
+  const token = MAPA.toks.get(tid),
+    elemento = $('#mapaFx');
+  if (!token || !elemento) return;
   const el = document.createElement('div');
   el.className = 'flt';
-  el.style.cssText = `left:${t.x}px;top:${t.y - (+t.tam || 1) * tamanhoDaCelula() * 0.55}px;color:${cor};font-size:${Math.max(16, tamanhoDaCelula() * 0.42)}px`;
+  el.style.cssText = `left:${token.x}px;top:${token.y - (+token.tam || 1) * tamanhoDaCelula() * 0.55}px;color:${cor};font-size:${Math.max(16, tamanhoDaCelula() * 0.42)}px`;
   el.textContent = txt;
-  fx.appendChild(el);
+  elemento.appendChild(el);
   setTimeout(() => el.remove(), 1800);
 }
-function concentracaoTesta(t, dano) {
-  const d = t.dados || {};
-  if (!(d.cond || []).includes('concentrando') || dano <= 0) return null;
-  const dc = Math.min(regraDe(t) === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
-  const mon = d.mon ? { ...monstroVazio(), ...d.mon, at: { ...monstroVazio().at, ...(d.mon.at || {}) } } : null,
-    V = vantagemNoTeste(t, 'sv', 'con'),
+function concentracaoTesta(token, dano) {
+  const dados = token.dados || {};
+  if (!(dados.cond || []).includes('concentrando') || dano <= 0) return null;
+  const dc = Math.min(regraDe(token) === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
+  const mon = dados.mon ? { ...monstroVazio(), ...dados.mon, at: { ...monstroVazio().at, ...(dados.mon.at || {}) } } : null,
+    V = vantagemNoTeste(token, 'sv', 'con'),
     mod = (mon ? salvaguardaDoMonstro(mon, 'con') : 0) + V.pen + rolaDadosExtras(V.dd).v,
     vm = juntaVantagem(V),
     n1 = sorteiaFace(20),

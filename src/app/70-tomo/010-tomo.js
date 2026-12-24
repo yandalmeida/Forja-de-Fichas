@@ -25,23 +25,23 @@ function desenhaTomo() {
 
 /* exported fichaDeExemplo */
 /* ficha de um personagem só com classe, nível e atributos iguais: usada para mostrar a evolução da classe no Tomo e nos testes */
-function fichaDeExemplo(c, n, sk, ed, v) {
+function fichaDeExemplo(c, n, sk, edicao, v) {
   const a = Object.fromEntries(ATRIBUTOS.map(k => [k, v]));
-  const f = arrumaFicha({
-    ...fichaDoRascunho({ ...novoRascunho(), sis: '20' + ed }),
+  const ficha = arrumaFicha({
+    ...fichaDoRascunho({ ...novoRascunho(), sis: '20' + edicao }),
     id: '_tm',
     especie: 'humano',
     packs: Object.keys(NOME_DOS_PACOTES),
     pv: { atual: 1, temp: 0, bonus: 0 }
   });
-  f.classes = [{ c, n, sk: sk || '' }];
-  f.attr = a;
-  f.tl = [];
-  f.feats = [];
-  f.inv = [];
-  f.esc = {};
-  f.res = {};
-  f.itens = [];
-  f.magias = [];
-  return f;
+  ficha.classes = [{ c, n, sk: sk || '' }];
+  ficha.attr = a;
+  ficha.tl = [];
+  ficha.feats = [];
+  ficha.inv = [];
+  ficha.esc = {};
+  ficha.res = {};
+  ficha.itens = [];
+  ficha.magias = [];
+  return ficha;
 }

@@ -418,12 +418,12 @@ function geradorHTML() {
 
 /* ---------- desenho ---------- */
 function filtrados() {
-  const q = tiraAcentos(filtroDaConsulta.q.trim());
+  const busca = tiraAcentos(filtroDaConsulta.q.trim());
   return verbetesDaConsulta().filter(
     e =>
       (!filtroDaConsulta.c || e.c === filtroDaConsulta.c) &&
       (!filtroDaConsulta.f || (filtroDaConsulta.f === 'cemk' ? e.src === 'cemk' : e.src !== 'cemk')) &&
-      (!q || tiraAcentos([e.n, e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(q))
+      (!busca || tiraAcentos([e.n, e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(busca))
   );
 }
 /* ---------- página de um registro, favoritos e "copiar link" (como no Tomo das Brasas e no Holocron) ----------

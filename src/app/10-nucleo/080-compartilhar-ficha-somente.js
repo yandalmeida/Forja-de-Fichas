@@ -2,8 +2,8 @@
 function linkFicha(f) {
   return location.origin + location.pathname + '#ver/' + usuarioLogado.id + '/' + f.id;
 }
-function compartilharHTML(f) {
-  if (f.id === ID_SO_LEITURA) return '';
+function compartilharHTML(ficha) {
+  if (ficha.id === ID_SO_LEITURA) return '';
   if (!SUPABASE || !usuarioLogado)
     return (
       `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">${window.NUVEM ? 'Entre na sua conta (botão no topo) para gerar um link de visualização.' : 'Disponível no site com conta (banco de dados conectado).'}</p>` +
@@ -13,9 +13,9 @@ function compartilharHTML(f) {
     `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta` +
     ` ficha. Eles podem olhar e rolar dados, mas não editam nada.</p>
  <label class="row" style="gap:8px;cursor:pointer">` +
-    (`<input type="checkbox" data-a="compart" ${f.compartilhada ? 'checked' : ''} style="width:20px;min-height:20px"> Permitir visualização` +
+    (`<input type="checkbox" data-a="compart" ${ficha.compartilhada ? 'checked' : ''} style="width:20px;min-height:20px"> Permitir visualização` +
       ` por link</label>
- ${f.compartilhada ? `<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(f))}" aria-label="Link da ficha">` + (`<button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para` + ` parar de compartilhar: o link deixa de funcionar.</p>`) : ''}</div>`)
+ ${ficha.compartilhada ? `<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(ficha))}" aria-label="Link da ficha">` + (`<button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para` + ` parar de compartilhar: o link deixa de funcionar.</p>`) : ''}</div>`)
   );
 }
 async function verFicha(u, i) {
@@ -45,14 +45,14 @@ async function verFicha(u, i) {
     if (!d || !d.compartilhada || d.deleted) throw new Error('nao');
     soLeitura = true;
     INFO_SO_LEITURA = { dono: d.donoNick || '' };
-    const f = arrumaFicha(clone(d));
-    f.id = ID_SO_LEITURA;
-    fichas[ID_SO_LEITURA] = f;
+    const ficha = arrumaFicha(clone(d));
+    ficha.id = ID_SO_LEITURA;
+    fichas[ID_SO_LEITURA] = ficha;
     idDaFichaAberta = ID_SO_LEITURA;
     // mostra a ficha no sistema dela só durante a visita: o sistema de quem visita volta ao sair (act.versair) e nunca é gravado
-    if (mundoDe(f) !== modoDoSite()) {
+    if (mundoDe(ficha) !== modoDoSite()) {
       INFO_SO_LEITURA.modoAntes = modoDoSite();
-      PERFIL.sis = mundoDe(f);
+      PERFIL.sis = mundoDe(ficha);
       document.documentElement.dataset.sis = modoDoSite();
     }
     document.body.classList.add('ro');
@@ -65,23 +65,23 @@ async function verFicha(u, i) {
       `<button class="btn sm" data-a="versair" style="margin-top:8px">Ir para o início</button></div>`;
   }
 }
-function grupoAuto(x) {
-  const d = TALENTOS_E_ITENS.I[x.k] || {};
+function grupoAuto(item) {
+  const d = TALENTOS_E_ITENS.I[item.k] || {};
   if (d.rar || d.cat === 'Mágico' || (d.pk === 'hb' && d.fx)) return d.uso ? 'Consumíveis' : 'Mágicos';
-  if (d.cat === 'Poção' || d.cat === 'Alquímico' || d.uso || /poção|ração|frasco|antitoxina|água benta|óleo/i.test(x.n)) return 'Consumíveis';
-  if (/flecha|virote|bala|dardo|adaga|azagaia|machadinha|lança|arma/i.test(x.n)) return 'Armas e munição';
-  if (/ferramenta|kit|suprimento|utensílio|instrumento|alaúde|flauta|lira|tambor|jogo|baralho/i.test(x.n)) return 'Ferramentas e kits';
-  if (d.cat === 'Equipamento' || /pacote|mochila|corda|tocha|saco|barraca|roupa|robe/i.test(x.n)) return 'Equipamento';
+  if (d.cat === 'Poção' || d.cat === 'Alquímico' || d.uso || /poção|ração|frasco|antitoxina|água benta|óleo/i.test(item.n)) return 'Consumíveis';
+  if (/flecha|virote|bala|dardo|adaga|azagaia|machadinha|lança|arma/i.test(item.n)) return 'Armas e munição';
+  if (/ferramenta|kit|suprimento|utensílio|instrumento|alaúde|flauta|lira|tambor|jogo|baralho/i.test(item.n)) return 'Ferramentas e kits';
+  if (d.cat === 'Equipamento' || /pacote|mochila|corda|tocha|saco|barraca|roupa|robe/i.test(item.n)) return 'Equipamento';
   return 'Outros';
 }
-function maestriaAplicavel(f, x, k, c) {
+function maestriaAplicavel(ficha, arma, k, contas) {
   try {
-    if (f.sis === '2014') return null;
-    const M = maestriaDaArma(f, x.nome, x);
+    if (ficha.sis === '2014') return null;
+    const M = maestriaDaArma(ficha, arma.nome, arma);
     if (!M) return null;
     const key = Object.keys(PROFS.MPROP).find(q => PROFS.MPROP[q] === M);
-    const mod = c.m[k.a] || 0;
-    return { k: key, n: M[0], mod, cd: 8 + mod + c.pb, tp: tiposDe(x.tipo)[0] || x.tipo || '' };
+    const mod = contas.m[k.a] || 0;
+    return { k: key, n: M[0], mod, cd: 8 + mod + contas.pb, tp: tiposDe(arma.tipo)[0] || arma.tipo || '' };
   } catch (e) {
     return null;
   }
@@ -126,9 +126,9 @@ function aplicaMaestria(M, src, alv, H) {
   }
   if (M.k === 'trespassar') avisaNaMesa('Trespassar: você pode atacar outra criatura a 1,5 m do alvo (sem o modificador no dano, 1×/turno).');
 }
-function maestriaDaArma(f, nome, w) {
-  if (w && !profArma(f, null, w)) return null;
-  if (caracteristicaSem(f, '', /^maestria em armas/i)) return null;
+function maestriaDaArma(ficha, nome, w) {
+  if (w && !profArma(ficha, null, w)) return null;
+  if (caracteristicaSem(ficha, '', /^maestria em armas/i)) return null;
   const n =
     w && w.base && PROFS.MAEST[w.base]
       ? w.base
@@ -136,13 +136,13 @@ function maestriaDaArma(f, nome, w) {
           .filter(k => new RegExp('^' + k + '(\\b|$)', 'i').test(nome || ''))
           .sort((a, b) => b.length - a.length)[0];
   if (!n) return null;
-  const tem = Object.entries(f.esc || {}).some(([g, L]) => /^maest/.test(g) && L.includes('w:' + n));
+  const tem = Object.entries(ficha.esc || {}).some(([g, L]) => /^maest/.test(g) && L.includes('w:' + n));
   return tem ? PROFS.MPROP[PROFS.MAEST[n]] : null;
 }
-function ferramentaBonus(f, c, k) {
+function ferramentaBonus(ficha, contas, k) {
   const d = PROFS.FN[k] || [k, k, 'int'],
-    v = f.ferr[k] || 0;
-  return c.m[(f.ferA || {})[k] || d[2]] + (v ? (v === 2 || ferramentaExpAuto(f) ? 2 : 1) * c.pb : 0);
+    v = ficha.ferr[k] || 0;
+  return contas.m[(ficha.ferA || {})[k] || d[2]] + (v ? (v === 2 || ferramentaExpAuto(ficha) ? 2 : 1) * contas.pb : 0);
 }
 
 /* ---------- Treinamento com armas e armaduras ---------- */
@@ -240,31 +240,31 @@ const ARMAS_LEVES = ['Adaga', 'Foice curta', 'Machadinha', 'Martelo leve', 'Clav
 const CATEGORIA_DA_ARMADURA = { l: 'leve', m: 'média', p: 'pesada' };
 const ARMADURA_FOR = { malha: 13, talas: 15, placas: 15 },
   ARMADURAS_BARULHENTAS = ['acolchoada', 'brunea', 'meia', 'aneis', 'malha', 'talas', 'placas'];
-function avisoArmadura(f, c) {
-  const v14 = f.sis === '2014',
+function avisoArmadura(ficha, contas) {
+  const v14 = ficha.sis === '2014',
     L = [],
-    ar = ARMADURAS[f.armadura] || ARMADURAS.nenhuma;
-  if (c.trArm)
+    ar = ARMADURAS[ficha.armadura] || ARMADURAS.nenhuma;
+  if (contas.trArm)
     L.push([
       1,
       `Sem treino em armadura ${CATEGORIA_DA_ARMADURA[ar[2]]}: desvantagem em testes de atributo, salvaguardas e ataques de Força e Destreza, e você não pode` +
         ` conjurar magias. As rolagens já aplicam a desvantagem.`
     ]);
-  if (c.trEsc)
+  if (contas.trEsc)
     L.push([
       1,
       v14 ? 'Sem proficiência com escudo: você sofre as mesmas penalidades de armadura sem proficiência.' : 'Sem treino com escudo: ele não soma à sua CA.'
     ]);
-  if (c.forBaixa) L.push([1, `Força abaixo de ${c.forReq} para esta armadura: −3 m de deslocamento.`]);
-  if (c.furtDes) L.push([0, 'Esta armadura dá desvantagem em Furtividade (já aplicada na rolagem).']);
+  if (contas.forBaixa) L.push([1, `Força abaixo de ${contas.forReq} para esta armadura: −3 m de deslocamento.`]);
+  if (contas.furtDes) L.push([0, 'Esta armadura dá desvantagem em Furtividade (já aplicada na rolagem).']);
   return L.map(
     ([w, t]) => `<p style="margin:8px 0 0;font-size:13px;${w ? 'color:var(--acc)' : ''}" class="${w ? '' : 'mute'}">${w ? '⚠ ' : ''}${esc(t)}</p>`
   ).join('');
 }
-function treinoHTML(f, c) {
+function treinoHTML(f, contas) {
   const A = treinoDe({ ...f, treinoX: {} }),
     X = f.treinoX || {},
-    T = c.tr;
+    T = contas.tr;
   const item = (k, n, auto) =>
     auto
       ? `<span class="chip on" style="cursor:default">✓ ${n}</span>`
@@ -292,8 +292,8 @@ function treinoHTML(f, c) {
     `</div>`
   );
 }
-function treinoDe(f) {
-  const v = f.sis === '2014' ? '2014' : '2024',
+function treinoDe(ficha) {
+  const v = ficha.sis === '2014' ? '2014' : '2024',
     T = TREINO[v],
     o = { s: false, m: false, fl: false, L: false, armas: new Set(), l: false, md: false, p: false, e: false, fontes: [], auto: true };
   const dar = (par, fonte) => {
@@ -343,28 +343,28 @@ function treinoDe(f) {
       });
     if (deu.length) o.fontes.push([fonte, deu]);
   };
-  (f.classes || []).forEach((cl, i) => {
-    const k = cl.c,
+  (ficha.classes || []).forEach((classe, i) => {
+    const k = classe.c,
       tab = i === 0 ? T.base : T.multi;
     if (!(k in T.base)) {
       if (i === 0) o.auto = false;
       return;
     }
     dar(tab[k], (CLASSES[k] || { n: k }).n + (i === 0 ? '' : ' (multiclasse)'));
-    const sb = T.sub[k] && cl.sk && T.sub[k][cl.sk];
+    const sb = T.sub[k] && classe.sk && T.sub[k][classe.sk];
     if (sb) {
-      const S = (REGRAS_DND.SUB[k] || {})[cl.sk];
-      dar(sb, S ? S.n : cl.sk);
+      const S = (REGRAS_DND.SUB[k] || {})[classe.sk];
+      dar(sb, S ? S.n : classe.sk);
     }
   });
-  if (T.esp && T.esp[f.especie]) dar(T.esp[f.especie], 'Espécie');
-  const E = f.esc || {};
+  if (T.esp && T.esp[ficha.especie]) dar(T.esp[ficha.especie], 'Espécie');
+  const E = ficha.esc || {};
   if ((E.ordemD || []).includes('protetor')) dar(['m', 'p'], 'Ordem Divina: Protetor');
   if ((E.ordemP || []).includes('guardiao')) dar(['m', 'm'], 'Ordem Primal: Guardião');
-  (f.tl || []).forEach(t => {
+  (ficha.tl || []).forEach(t => {
     if (TREINO_DE_ARMADURA[t.k]) dar(TREINO_DE_ARMADURA[t.k], (TALENTOS_E_ITENS.T[t.k] || { n: t.k }).n);
   });
-  const X = f.treinoX || {};
+  const X = ficha.treinoX || {};
   const xw = [X.s && 's', X.m && 'm', ...(X.armas || [])].filter(Boolean).join(','),
     xa = [X.l && 'l', X.md && 'm', X.p && 'p', X.e && 'e'].filter(Boolean).join(',');
   if (xw || xa) dar([xw, xa], 'Marcado por você');
@@ -381,10 +381,10 @@ function armaBase(nome) {
       .sort((a, b) => b.length - a.length)[0] || null
   );
 }
-function profArma(f, c, w) {
+function profArma(ficha, contas, w) {
   if (w.profMan !== undefined && w.profMan !== '') return !!w.profMan;
   if (w.profMan === undefined && w.prof === false) return false;
-  const T = (c && c.tr) || treinoDe(f),
+  const T = (contas && contas.tr) || treinoDe(ficha),
     b = armaBase(w);
   if (!b) return true;
   if (T.armas.has(b)) return true;
@@ -445,54 +445,54 @@ const situacaoUsou = (t, id) => {
     e = idDoTurnoAtual(t) ? economiaDe(t).us : null;
   return !!k && ((e || {})[id] === k || (COMBATE.us || {})[id] === k);
 };
-function situacaoMarca(t, id) {
+function situacaoMarca(token, id) {
   const k = situacaoTurno();
   COMBATE.us = { ...(COMBATE.us || {}), [id]: k };
-  if (idDoTurnoAtual(t)) gravaEconomia(t, { us: { ...(economiaDe(t).us || {}), [id]: k } });
+  if (idDoTurnoAtual(token)) gravaEconomia(token, { us: { ...(economiaDe(token).us || {}), [id]: k } });
 }
 const modoDaOportunidade = (f, id) => (f.sit || {})[id] || (id !== 'smite' && OPORTUNIDADES_DE_DANO[id] && (f.dmgX || {})[id] ? 's' : '');
 /* aliado em pé a 1,5 m do alvo, que não seja o atacante */
 const situacaoAliado = (src, alvo) =>
   [...MAPA.toks.values()].find(
-    t =>
-      t.id !== src.id &&
-      t.id !== alvo.id &&
-      opostos(t, alvo) &&
-      !opostos(t, src) &&
-      ladoDe(t) !== 'neu' &&
-      quadradosEntre(t, alvo) <= 1 &&
-      !incapacitadoPor(t) &&
-      estaDePe(t) &&
-      planoDe(t) === planoDe(alvo) &&
-      !(infoDoToken(t).pv && infoDoToken(t).pv[0] <= 0)
+    token =>
+      token.id !== src.id &&
+      token.id !== alvo.id &&
+      opostos(token, alvo) &&
+      !opostos(token, src) &&
+      ladoDe(token) !== 'neu' &&
+      quadradosEntre(token, alvo) <= 1 &&
+      !incapacitadoPor(token) &&
+      estaDePe(token) &&
+      planoDe(token) === planoDe(alvo) &&
+      !(infoDoToken(token).pv && infoDoToken(token).pv[0] <= 0)
   ) || null;
-function situacaoOpcoes(f, w, src, alvos, van) {
-  const c = calcula(f),
-    k = contaDoAtaque(f, w, c),
-    W = dadosDaArma(w, k),
-    v14 = f.sis === '2014',
+function situacaoOpcoes(ficha, w, src, alvos, van) {
+  const contas = calcula(ficha),
+    k = contaDoAtaque(ficha, w, contas),
+    arma = dadosDaArma(w, k),
+    v14 = ficha.sis === '2014',
     O = [],
-    lad = nivelNaClasse(f, 'ladino'),
-    sl = espacosLivres(f, c);
-  for (const d of danosExtras(f, c)) {
+    lad = nivelNaClasse(ficha, 'ladino'),
+    sl = espacosLivres(ficha, contas);
+  for (const d of danosExtras(ficha, contas)) {
     const r = OPORTUNIDADES_DE_DANO[d.id];
-    if (!r || modoDaOportunidade(f, d.id) === 'n' || (d.w && !d.w(W))) continue;
+    if (!r || modoDaOportunidade(ficha, d.id) === 'n' || (d.w && !d.w(arma))) continue;
     if ((r.t || (d.id === 'smite' && !v14)) && situacaoUsou(src, d.id)) continue;
-    if (r.furia && !(f.dmgX || {}).furia) continue;
+    if (r.furia && !(ficha.dmgX || {}).furia) continue;
     let mot = '',
       ids;
     if (d.id === 'furtivo') {
       ids = [];
       for (const id of alvos) {
-        const t = MAPA.toks.get(id),
+        const token = MAPA.toks.get(id),
           m = van(id);
-        if (!t || m < 0) continue;
+        if (!token || m < 0) continue;
         if (m > 0) {
           mot = mot || 'ataque com vantagem';
           ids.push(id);
           continue;
         }
-        const al = situacaoAliado(src, t);
+        const al = situacaoAliado(src, token);
         if (al) {
           mot = mot || nomeVisto(al) + ' está colado no alvo';
           ids.push(id);
@@ -500,9 +500,9 @@ function situacaoOpcoes(f, w, src, alvos, van) {
         }
         if (
           lad >= 3 &&
-          /espadachim$/.test(subclasseDe(f, 'ladino')) &&
-          quadradosEntre(src, t) <= 1 &&
-          ![...MAPA.toks.values()].some(x => x.id !== src.id && x.id !== t.id && quadradosEntre(x, src) <= 1 && estaDePe(x))
+          /espadachim$/.test(subclasseDe(ficha, 'ladino')) &&
+          quadradosEntre(src, token) <= 1 &&
+          ![...MAPA.toks.values()].some(x => x.id !== src.id && x.id !== token.id && quadradosEntre(x, src) <= 1 && estaDePe(x))
         ) {
           mot = mot || 'duelo: ninguém mais perto de você';
           ids.push(id);
@@ -524,8 +524,8 @@ function situacaoOpcoes(f, w, src, alvos, van) {
     }
     const o = { id: d.id, n: d.n, tp: tiposDe(d.tp || d.q)[0] || '', mot: mot || (r.t ? 'uma vez por turno' : ''), livre: !!r.t && !d.gasta && !d.slot };
     if (d.slot) {
-      const gr = d.id === 'smite' && !v14 ? usosLivres(f, c, 'destgr') : 0;
-      if ((!sl.length && !gr) || (f.dmgX || {})[d.id]) continue;
+      const gr = d.id === 'smite' && !v14 ? usosLivres(ficha, contas, 'destgr') : 0;
+      if ((!sl.length && !gr) || (ficha.dmgX || {})[d.id]) continue;
       if (!v14 && !ehAVezDoToken(src)) continue;
       if (!v14 && economiaLigada(src) && economiaDe(src).bo) continue;
       o.op = [
@@ -541,16 +541,16 @@ function situacaoOpcoes(f, w, src, alvos, van) {
       if (d.gasta) {
         const R_ =
           d.gasta === 'pacto'
-            ? { n: 'espaço de pacto', q: c.pact ? c.pact.q - (+f.pactUsed || 0) : 0 }
-            : (x => (x ? { n: x.n, q: x.max - (+(f.res || {})[d.gasta] || 0) } : { q: 0 }))(recursosDaFicha(f, c).find(x => x.id === d.gasta));
+            ? { n: 'espaço de pacto', q: contas.pact ? contas.pact.q - (+ficha.pactUsed || 0) : 0 }
+            : (x => (x ? { n: x.n, q: x.max - (+(ficha.res || {})[d.gasta] || 0) } : { q: 0 }))(recursosDaFicha(ficha, contas).find(x => x.id === d.gasta));
         if (R_.q <= 0) continue;
         o.gasta = d.gasta;
         o.mot = 'restam ' + R_.q + ' de ' + R_.n;
       }
     }
     if (d.id === 'furtivo' && !v14 && lad >= 5) {
-      const cd = 8 + c.pb + c.m.des;
-      o.gol = GOLPES_ASTUTOS.filter(g => lad >= g.nv && (!g.sk || subclasseDe(f, 'ladino') === g.sk)).map(g => g.k);
+      const cd = 8 + contas.pb + contas.m.des;
+      o.gol = GOLPES_ASTUTOS.filter(g => lad >= g.nv && (!g.sk || subclasseDe(ficha, 'ladino') === g.sk)).map(g => g.k);
       o.gmax = lad >= 11 ? 2 : 1;
       o.cd = cd;
       o.dados = Math.ceil(lad / 2);
@@ -558,20 +558,20 @@ function situacaoOpcoes(f, w, src, alvos, van) {
     if (d.medico) o.medico = 1;
     if (d.efx && EFEITOS_EXTRAS[d.efx]) {
       o.efx = d.efx;
-      o.cdx = 8 + c.pb + c.m.sab;
+      o.cdx = 8 + contas.pb + contas.m.sab;
     }
     if (d.id === 'manobra') {
-      const mk = (f.esc || {}).manobras || [];
+      const mk = (ficha.esc || {}).manobras || [];
       o.mn = MANOBRAS_COM_SALVAGUARDA.filter(x => mk.includes(x.k)).map(x => x.k);
-      o.cdm = 8 + c.pb + Math.max(c.m.for, c.m.des);
+      o.cdm = 8 + contas.pb + Math.max(contas.m.for, contas.m.des);
     }
-    o.modo = modoDaOportunidade(f, d.id);
+    o.modo = modoDaOportunidade(ficha, d.id);
     O.push(o);
   }
   // Destruições em magia (Colérica, Cegante...): 40-ficha/165-destruicoes
-  O.push(...destruicoesNoAcerto(f, c, W, src, sl));
+  O.push(...destruicoesNoAcerto(ficha, contas, arma, src, sl));
   // talentos de 2024 que mexem no golpe (Atacante Selvagem, Esmagador...): 40-ficha/065-talentos-de-golpe
-  O.push(...talentosDeGolpe(f, w, src));
+  O.push(...talentosDeGolpe(ficha, w, src));
   return O;
 }
 /* manobras do Mestre de Batalha que pedem salvaguarda (escolhidas em f.esc.manobras): CD 8 + bônus de proficiência + FOR ou DES */
@@ -648,25 +648,25 @@ const situacaoSelecionado = m =>
     .map(([k, n]) => `<option value="${k}"${(m || '') === k ? ' selected' : ''}>${n}</option>`)
     .join('');
 const SITUACAO_ERRO = { preciso: 1, golpeg: 1, golpecq: 1, mirafoc: 1 };
-function situacaoErro(f, w, src, alvo, falta, refaz) {
-  const c = calcula(f);
+function situacaoErro(ficha, w, src, alvo, falta, refaz) {
+  const contas = calcula(ficha);
   if (!situacaoLigada(src)) return;
-  const L = danosExtras(f, c)
-    .filter(d => SITUACAO_ERRO[d.id] && modoDaOportunidade(f, d.id) !== 'n')
+  const L = danosExtras(ficha, contas)
+    .filter(d => SITUACAO_ERRO[d.id] && modoDaOportunidade(ficha, d.id) !== 'n')
     .map(d => {
-      const R_ = recursosDaFicha(f, c).find(x => x.id === d.gastaAtk),
-        q = R_ ? R_.max - (+(f.res || {})[d.gastaAtk] || 0) : 0,
+      const R_ = recursosDaFicha(ficha, contas).find(x => x.id === d.gastaAtk),
+        q = R_ ? R_.max - (+(ficha.res || {})[d.gastaAtk] || 0) : 0,
         mx = d.hit || +(String(d.hitD).match(/d(\d+)/) || [])[1] || 0;
       return { d, q, mx };
     })
     .filter(x => x.q > 0 && x.mx >= falta);
   if (!L.length) return;
-  COMBATE.sitE = { refaz, L, f: f.id };
+  COMBATE.sitE = { refaz, L, f: ficha.id };
   {
     const tt = $('#toast');
     if (tt) tt.classList.remove('show');
   }
-  const un = L.length === 1 && modoDaOportunidade(f, L[0].d.id) === 's';
+  const un = L.length === 1 && modoDaOportunidade(ficha, L[0].d.id) === 's';
   if (un) {
     act.siterro({ dataset: { v: L[0].d.id } });
     return;
@@ -678,76 +678,76 @@ function situacaoErro(f, w, src, alvo, falta, refaz) {
       `</div>`
   );
 }
-document.addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.sitm;
+document.addEventListener('change', evento => {
+  const k = evento.target.dataset && evento.target.dataset.sitm;
   if (!k) return;
-  const v = e.target.value;
+  const valor = evento.target.value;
   mudaFicha(f => {
     f.sit = { ...(f.sit || {}) };
-    if (v) f.sit[k] = v;
+    if (valor) f.sit[k] = valor;
     else delete f.sit[k];
   });
 });
 /* reações que o combate automático oferece, com o estado de cada uma */
 const REACAO_AJUDA =
   /^(Interceptação|Proteção|Escudo Espiritual|Palavras (Cortantes|de Interrupção)|Espiral Protetora|Clarão Protetor|Labareda Protetora|Proteção Entrópica|Evasiva Sombria|Sentinela na Porta da Morte|Escudo Rúnico|Manobra de Proteção|Proteção Projetada|Lealdade Divina|Aura do Guardião|Contraencanto|Lampejo de Genialidade|Retaliação)$/i;
-function reacaoLista(f, c) {
+function reacaoLista(ficha, contas) {
   const vis = new Map(),
-    chei = { ...f, res: {}, slots: {}, pactUsed: 0, rx: {}, reaM: {}, magias: (f.magias || []).map(m => ({ ...m, prep: true })) },
-    tenta = g => {
+    chei = { ...ficha, res: {}, slots: {}, pactUsed: 0, rx: {}, reaM: {}, magias: (ficha.magias || []).map(m => ({ ...m, prep: true })) },
+    tenta = ficha => {
       const o = new Set();
       for (const q of [
-        { t: c.ca, n: 10, ca: c.ca, c: true },
-        { t: c.ca, n: 10, ca: c.ca, c: false }
+        { t: contas.ca, n: 10, ca: contas.ca, c: true },
+        { t: contas.ca, n: 10, ca: contas.ca, c: false }
       ])
         for (const tp of ['cortante', 'fogo'])
           try {
-            reacaoFicha(g, c, null, 9, tp, q, '').forEach(x => o.add(x.n));
+            reacaoFicha(ficha, contas, null, 9, tp, q, '').forEach(x => o.add(x.n));
           } catch (e) {}
       try {
-        for (const at of ['des', 'sab']) salvaguardaOpcoes(g, c, at, { tot: 5, cd: 15, n: 5, b: 20 }, new Set()).forEach(x => o.add(x.n));
+        for (const at of ['des', 'sab']) salvaguardaOpcoes(ficha, contas, at, { tot: 5, cd: 15, n: 5, b: 20 }, new Set()).forEach(x => o.add(x.n));
       } catch (e) {}
-      if (magiaMaisBarata(g, c, 'contramágica')) o.add('Contramágica');
-      if ((g.magias || []).length && magiaMaisBarata(g, c, 'repreensão infernal')) o.add('Repreensão Infernal');
+      if (magiaMaisBarata(ficha, contas, 'contramágica')) o.add('Contramágica');
+      if ((ficha.magias || []).length && magiaMaisBarata(ficha, contas, 'repreensão infernal')) o.add('Repreensão Infernal');
       return o;
     },
     T = tenta(chei),
-    A_ = tenta({ ...f, reaM: {} });
-  T.forEach(n => vis.set(n, A_.has(n) ? '' : (f.magias || []).some(m => m.nome === n && m.prep === false) ? 'não preparada' : 'sem uso ou espaço agora'));
-  opcoesDeFeitico(f).forEach(x => {
+    A_ = tenta({ ...ficha, reaM: {} });
+  T.forEach(n => vis.set(n, A_.has(n) ? '' : (ficha.magias || []).some(m => m.nome === n && m.prep === false) ? 'não preparada' : 'sem uso ou espaço agora'));
+  opcoesDeFeitico(ficha).forEach(x => {
     const n = String(x.n).replace(/^.*[:·] ?/, '');
     if (REACAO_AJUDA.test(n) && !vis.has(n)) vis.set(n, '');
   });
-  if (Object.values(f.esc || {}).some(L => Array.isArray(L) && L.includes('riposte'))) vis.set('Contra-ataque', '');
+  if (Object.values(ficha.esc || {}).some(L => Array.isArray(L) && L.includes('riposte'))) vis.set('Contra-ataque', '');
   [
     [['sentinela', 'sentinela14'], 'Sentinela'],
     [['haste', 'haste14'], 'Ataque Reativo'],
     [['matamagos14'], 'Matador de Magos']
   ].forEach(([k, n]) => {
-    if (temTalento(f, k)) vis.set(n, n === 'Ataque Reativo' && !(f.armas || []).some(w => armaHaste(w, f)) ? 'sem arma de haste em uso' : '');
+    if (temTalento(ficha, k)) vis.set(n, n === 'Ataque Reativo' && !(ficha.armas || []).some(w => armaHaste(w, ficha)) ? 'sem arma de haste em uso' : '');
   });
   return [...vis];
 }
-function reacaoConfigHTML(f, c) {
+function reacaoConfigHTML(ficha, contas) {
   let L = [];
   try {
-    L = reacaoLista(f, c);
+    L = reacaoLista(ficha, contas);
   } catch (e) {}
   if (!L.length) return '';
   return (
     `<details class="pvmax reacfg" data-pko="reacfg"${livrosAbertos.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${L.filter(x => !x[1]).length} de` +
     ` ${L.length} prontas)</span>` +
     (`</summary><p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com a iniciativa rolando, o site pergunta na hora certa: depois` +
-      ` do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${L.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reacaoSelecionado(n, modoDaReacao(f, n))}</div>`).join('')}</details>`)
+      ` do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${L.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reacaoSelecionado(n, modoDaReacao(ficha, n))}</div>`).join('')}</details>`)
   );
 }
-function situacaoConfigHTML(f, c) {
-  const L = danosExtras(f, c).filter(d => OPORTUNIDADES_DE_DANO[d.id] || SITUACAO_ERRO[d.id]);
+function situacaoConfigHTML(ficha, c) {
+  const L = danosExtras(ficha, c).filter(d => OPORTUNIDADES_DE_DANO[d.id] || SITUACAO_ERRO[d.id]);
   if (!L.length) return '';
   return (
     `<details class="pvmax sitcfg" data-pko="sitcfg"${livrosAbertos.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
     (`<p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com o combate ligado, o site percebe quando cada recurso vale. Escolha` +
-      ` o que ele faz.</p>${L.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${situacaoSelecionado(modoDaOportunidade(f, d.id))}</select>` + `</label>`).join('')}</details>`)
+      ` o que ele faz.</p>${L.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${situacaoSelecionado(modoDaOportunidade(ficha, d.id))}</select>` + `</label>`).join('')}</details>`)
   );
 }
 
@@ -767,37 +767,37 @@ function dadosDaArma(w, k) {
     forca: k.a === 'for'
   };
 }
-function espacosLivres(f, c) {
+function espacosLivres(ficha, contas) {
   const o = [];
-  (c.slots || []).forEach((q, j) => {
-    if (q - (+f.slots[j + 1] || 0) > 0) o.push(j + 1);
+  (contas.slots || []).forEach((q, j) => {
+    if (q - (+ficha.slots[j + 1] || 0) > 0) o.push(j + 1);
   });
-  if (c.pact && c.pact.q - (+f.pactUsed || 0) > 0) o.push('p' + c.pact.lv);
+  if (contas.pact && contas.pact.q - (+ficha.pactUsed || 0) > 0) o.push('p' + contas.pact.lv);
   return o;
 }
-function danosExtras(f, c) {
-  const v14 = f.sis === '2014',
+function danosExtras(ficha, contas) {
+  const v14 = ficha.sis === '2014',
     L = [],
     add = o => L.push(o),
-    tem = n => (f.magias || []).some(m => m.nome === n),
-    feat = k => (f.tl || []).some(t => t.k === k),
-    inv = k => (f.inv || []).some(x => x.split('#')[0] === k),
-    res = id => recursosDaFicha(f, c).find(r => r.id === id);
+    tem = n => (ficha.magias || []).some(m => m.nome === n),
+    feat = k => (ficha.tl || []).some(t => t.k === k),
+    inv = k => (ficha.inv || []).some(x => x.split('#')[0] === k),
+    res = id => recursosDaFicha(ficha, contas).find(r => r.id === id);
   let n, s;
-  if ((n = nivelNaClasse(f, 'ladino')))
+  if ((n = nivelNaClasse(ficha, 'ladino')))
     add({
       id: 'furtivo',
       n: 'Ataque Furtivo',
       e:
         Math.ceil(n / 2) +
         'd6' +
-        (!v14 && n >= 3 && /assassino$/.test(subclasseDe(f, 'ladino')) && SESSAO && typeof rodada1 === 'function' && rodada1() ? '+' + n : ''),
+        (!v14 && n >= 3 && /assassino$/.test(subclasseDe(ficha, 'ladino')) && SESSAO && typeof rodada1 === 'function' && rodada1() ? '+' + n : ''),
       w: W => W.acui || W.dist,
       q: '1×/turno, com vantagem ou aliado perto do alvo · arma de acuidade ou à distância'
     });
-  if ((n = nivelNaClasse(f, 'barbaro'))) {
+  if ((n = nivelNaClasse(ficha, 'barbaro'))) {
     const b = n >= 16 ? 4 : n >= 9 ? 3 : 2;
-    s = subclasseDe(f, 'barbaro');
+    s = subclasseDe(ficha, 'barbaro');
     add({ id: 'furia', n: 'Fúria', e: String(b), w: W => W.forca, liga: 'furia', q: 'enquanto estiver em fúria · ataques com Força · gasta 1 Fúria ao ligar' });
     if (n >= 2)
       add({
@@ -815,7 +815,7 @@ function danosExtras(f, c) {
     if (!v14 && n >= 9)
       add({ id: 'brutal', n: 'Golpe Brutal', e: (n >= 17 ? 2 : 1) + 'd10', w: W => W.forca, q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno' });
   }
-  n = nivelNaClasse(f, 'paladino');
+  n = nivelNaClasse(ficha, 'paladino');
   if (n >= 2 || tem('Destruição Divina'))
     add({
       id: 'smite',
@@ -834,11 +834,11 @@ function danosExtras(f, c) {
       sempre: true,
       q: 'sempre ativo em ataques corpo a corpo · radiante'
     });
-  if (tem('Marca do Caçador') || (!v14 && nivelNaClasse(f, 'patrulheiro')))
+  if (tem('Marca do Caçador') || (!v14 && nivelNaClasse(ficha, 'patrulheiro')))
     add({
       id: 'marca',
       n: 'Marca do Caçador',
-      e: !v14 && nivelNaClasse(f, 'patrulheiro') >= 20 ? '1d10' : '1d6',
+      e: !v14 && nivelNaClasse(ficha, 'patrulheiro') >= 20 ? '1d10' : '1d6',
       conc: 'Marca do Caçador',
       q: 'contra o alvo marcado · liga ao conjurar e desliga com a concentração · energia'
     });
@@ -852,16 +852,16 @@ function danosExtras(f, c) {
     });
   // Favor Divino: concentração só em 2014 (em 2024 dura 1 minuto sem concentração)
   if (tem('Favor Divino')) add({ id: 'favor', n: 'Favor Divino', e: '1d4', ...(v14 ? { conc: 'Favor Divino' } : {}), q: 'enquanto a magia durar · radiante' });
-  n = nivelNaClasse(f, 'clerigo');
-  s = subclasseDe(f, 'clerigo');
-  if (v14 && n >= 8 && temOpcionalDeClasse(f, 'clerigo', 'golpesabenc')) add({ id: 'golpecl', n: 'Golpes Abençoados', e: '1d8', q: '1×/turno · radiante' });
+  n = nivelNaClasse(ficha, 'clerigo');
+  s = subclasseDe(ficha, 'clerigo');
+  if (v14 && n >= 8 && temOpcionalDeClasse(ficha, 'clerigo', 'golpesabenc')) add({ id: 'golpecl', n: 'Golpes Abençoados', e: '1d8', q: '1×/turno · radiante' });
   else if (v14 ? n >= 8 && ['vida', 'guerra', 'natureza', 'tempestade', 'enganacao', 'forja', 'ordem', 'crepusculo', 'morte'].includes(s) : n >= 7)
     add({ id: 'golpecl', n: 'Golpe Divino', e: (n >= 14 ? 2 : 1) + 'd8', q: '1×/turno' + (v14 ? '' : ' · se escolheu Golpe Divino em Golpes Abençoados') });
-  n = nivelNaClasse(f, 'druida');
+  n = nivelNaClasse(ficha, 'druida');
   if (!v14 && n >= 7) add({ id: 'primal', n: 'Golpe Primitivo', e: (n >= 15 ? 2 : 1) + 'd8', q: '1×/turno · se escolheu Golpe Primitivo na Fúria Elemental' });
-  n = nivelNaClasse(f, 'patrulheiro');
-  s = subclasseDe(f, 'patrulheiro');
-  if (n && temOpcionalDeClasse(f, 'patrulheiro', 'inimfav'))
+  n = nivelNaClasse(ficha, 'patrulheiro');
+  s = subclasseDe(ficha, 'patrulheiro');
+  if (n && temOpcionalDeClasse(ficha, 'patrulheiro', 'inimfav'))
     add({
       id: 'inimfav',
       n: 'Inimigo Favorecido',
@@ -869,7 +869,7 @@ function danosExtras(f, c) {
       q: '1×/turno contra o alvo marcado · gaste um uso em Recursos ao marcar'
     });
   if (n >= 3) {
-    if (s === 'cacador' && (!v14 || ((f.esc || {}).cacador14 || []).includes('colossos')))
+    if (s === 'cacador' && (!v14 || ((ficha.esc || {}).cacador14 || []).includes('colossos')))
       add({ id: 'colosso', n: 'Matador de Colossos', e: '1d8', q: '1×/turno, alvo já ferido' });
     if (s === 'sombrio')
       add(
@@ -890,68 +890,74 @@ function danosExtras(f, c) {
   }
   /* Mão do Dano do Guerreiro da Misericórdia (monge 3º; 2014 no Tasha): 1 ponto, dado de Artes Marciais + SAB necrótico.
      No 6º, o Toque do Médico deixa o alvo envenenado (situacaoAplica) */
-  if (ehMonjeMisericordia(f)) {
-    const medico = nivelNaClasse(f, 'monge') >= 6;
+  if (ehMonjeMisericordia(ficha)) {
+    const medico = nivelNaClasse(ficha, 'monge') >= 6;
     add({
       id: 'maodano',
       n: 'Mão do Dano',
-      e: dadoArtesMarciais(f) + comSinal(c.m.sab),
-      gasta: pontoDoMonge(f),
+      e: dadoArtesMarciais(ficha) + comSinal(contas.m.sab),
+      gasta: pontoDoMonge(ficha),
       medico,
       w: W => W.corpo,
       q:
         '1×/turno, golpe desarmado · necrótico · gasta 1 ponto de ' +
-        (f.sis === '2014' ? 'ki' : 'Foco') +
+        (ficha.sis === '2014' ? 'ki' : 'Foco') +
         (medico ? ' · Toque do Médico: alvo envenenado até o fim do seu próximo turno' : '')
     });
   }
   let r = res('sup');
   if (r && r.roll) add({ id: 'manobra', n: 'Manobra', e: r.roll, gasta: 'sup', q: 'gasta 1 dado de superioridade ao rolar o dano e desliga sozinha' });
-  if (nivelNaClasse(f, 'guerreiro') && subclasseDe(f, 'guerreiro') === 'psiquico' && (r = res('psi') || res('sub_guerreiro_tce14_psiquico_0')) && r.roll)
+  if (
+    nivelNaClasse(ficha, 'guerreiro') &&
+    subclasseDe(ficha, 'guerreiro') === 'psiquico' &&
+    (r = res('psi') || res('sub_guerreiro_tce14_psiquico_0')) &&
+    r.roll
+  )
     add({
       id: 'psiq',
       n: 'Golpe Psiônico',
-      e: r.roll + comSinal(c.m.int),
+      e: r.roll + comSinal(contas.m.int),
       gasta: r.id,
       q: 'gasta 1 dado psiônico ao rolar o dano e desliga sozinho · energia'
     });
-  if (subclasseDe(f, 'bardo') === 'espadas' && (r = res('insp')) && r.roll)
+  if (subclasseDe(ficha, 'bardo') === 'espadas' && (r = res('insp')) && r.roll)
     add({ id: 'floreio', n: 'Floreio de Lâmina', e: r.roll, gasta: 'insp', q: 'gasta 1 Inspiração de Bardo ao rolar o dano e desliga sozinho' });
-  if (subclasseDe(f, 'bruxo') === 'laminamaldita') add({ id: 'hexblade', n: 'Maldição da Lâmina', e: String(c.pb), q: 'contra o alvo amaldiçoado' });
+  if (subclasseDe(ficha, 'bruxo') === 'laminamaldita') add({ id: 'hexblade', n: 'Maldição da Lâmina', e: String(contas.pb), q: 'contra o alvo amaldiçoado' });
   // Ira do Gênio (bruxo Gênio, Tasha): 1×/turno ao acertar um ataque, + proficiência do tipo do gênio escolhido (escolhas.js, grupo genio)
-  if (/(^|_)genio$/.test(subclasseDe(f, 'bruxo') || '')) {
-    const tipo = { dao: 'concussão', djinni: 'trovejante', efreeti: 'fogo', marid: 'frio' }[((f.esc || {}).genio || [])[0]];
-    if (tipo) add({ id: 'genio', n: 'Ira do Gênio', e: String(c.pb), tp: tipo, q: '1×/turno, ao acertar · ' + tipo });
+  if (/(^|_)genio$/.test(subclasseDe(ficha, 'bruxo') || '')) {
+    const tipo = { dao: 'concussão', djinni: 'trovejante', efreeti: 'fogo', marid: 'frio' }[((ficha.esc || {}).genio || [])[0]];
+    if (tipo) add({ id: 'genio', n: 'Ira do Gênio', e: String(contas.pb), tp: tipo, q: '1×/turno, ao acertar · ' + tipo });
   }
-  if ((inv('golpe24') || inv('golpe')) && c.pact)
+  if ((inv('golpe24') || inv('golpe')) && contas.pact)
     add({
       id: 'sobren',
       n: 'Golpe Sobrenatural',
-      e: (inv('golpe') ? 1 + c.pact.lv : c.pact.lv) + 'd8',
+      e: (inv('golpe') ? 1 + contas.pact.lv : contas.pact.lv) + 'd8',
       gasta: 'pacto',
       q: 'gasta 1 espaço de pacto ao rolar o dano e desliga sozinho · energia'
     });
   if (inv('bebvida24')) add({ id: 'bebvida', n: 'Bebedor de Vida', e: '1d6', q: 'arma do pacto' });
-  else if (inv('bebvida')) add({ id: 'bebvida', n: 'Bebedor de Vida', e: String(Math.max(1, c.m.car)), q: 'arma do pacto · necrótico' });
-  if (feat('armasgrandes')) add({ id: 'gwm', n: 'Mestre de Armas Grandes', e: String(c.pb), w: W => W.pes, q: 'arma pesada, como parte da ação de Ataque' });
+  else if (inv('bebvida')) add({ id: 'bebvida', n: 'Bebedor de Vida', e: String(Math.max(1, contas.m.car)), q: 'arma do pacto · necrótico' });
+  if (feat('armasgrandes'))
+    add({ id: 'gwm', n: 'Mestre de Armas Grandes', e: String(contas.pb), w: W => W.pes, q: 'arma pesada, como parte da ação de Ataque' });
   if (feat('armasgrandes14'))
     add({ id: 'gwm14', n: 'Mestre de Armas Grandes (−5/+10)', e: '10', hit: -5, w: W => W.pes && W.corpo, q: 'arma pesada corpo a corpo' });
   if (feat('atirador14')) add({ id: 'ss14', n: 'Atirador de Elite (−5/+10)', e: '10', hit: -5, w: W => W.dist, q: 'ataque à distância' });
   /* bônus no ataque / vantagem (Canalizar Divindade e afins) */
-  n = nivelNaClasse(f, 'paladino');
-  s = subclasseDe(f, 'paladino');
+  n = nivelNaClasse(ficha, 'paladino');
+  s = subclasseDe(ficha, 'paladino');
   if (n >= 3 && s === 'devocao')
     add({
       id: 'armasag',
       n: 'Arma Sagrada',
       e: '',
-      hit: Math.max(1, c.m.car),
+      hit: Math.max(1, contas.m.car),
       liga: 'canal_p',
       w: v14 ? null : W => W.corpo,
       q:
         (v14 ? '1 minuto · ataques com arma' : '10 minutos · ataques com arma corpo a corpo') +
         ' · soma CAR (' +
-        comSinal(Math.max(1, c.m.car)) +
+        comSinal(Math.max(1, contas.m.car)) +
         ') no acerto · gasta 1 Canalizar Divindade ao ligar · a arma pode causar dano radiante'
     });
   if (n >= 3 && s === 'vinganca')
@@ -972,8 +978,8 @@ function danosExtras(f, c) {
       gastaAtk: 'canal_p',
       q: '+10 em um ataque · gasta 1 Canalizar Divindade ao rolar e desliga sozinho'
     });
-  n = nivelNaClasse(f, 'clerigo');
-  s = subclasseDe(f, 'clerigo');
+  n = nivelNaClasse(ficha, 'clerigo');
+  s = subclasseDe(ficha, 'clerigo');
   if (s === 'guerra' && n >= (v14 ? 2 : 3))
     add({
       id: 'golpeg',
@@ -983,13 +989,13 @@ function danosExtras(f, c) {
       gastaAtk: 'canal_c',
       q: '+10 em um ataque · gasta 1 Canalizar Divindade ao rolar e desliga sozinho'
     });
-  if (nivelNaClasse(f, 'monge') >= 5 && temOpcionalDeClasse(f, 'monge', 'mirafocada'))
+  if (nivelNaClasse(ficha, 'monge') >= 5 && temOpcionalDeClasse(ficha, 'monge', 'mirafocada'))
     add({ id: 'mirafoc', n: 'Mira Focada', e: '', hit: 2, gastaAtk: 'ki', q: '+2 em um ataque · gasta 1 ponto de ki ao rolar e desliga sozinho' });
   // Bênção fora da mesa (na mesa, o efeito da magia no token já soma o 1d4: com os dois, somava duas vezes)
   if (tem('Bênção') && !SESSAO)
     add({ id: 'bencao', n: 'Bênção', e: '', hitD: '1d4', mag: true, conc: 'Bênção', q: 'enquanto a magia durar · +1d4 nos ataques (e salvaguardas)' });
   r = res('sup');
-  if (r && r.roll && /^(phb14_)?mestre$/.test(subclasseDe(f, 'guerreiro')))
+  if (r && r.roll && /^(phb14_)?mestre$/.test(subclasseDe(ficha, 'guerreiro')))
     add({
       id: 'preciso',
       n: 'Ataque Preciso',
@@ -998,59 +1004,67 @@ function danosExtras(f, c) {
       gastaAtk: 'sup',
       q: 'soma 1 dado de superioridade ao ataque · gasta ao rolar e desliga sozinho'
     });
-  (f.dmgCustom || []).forEach(d =>
+  (ficha.dmgCustom || []).forEach(d =>
     add({ id: d.id, n: d.n, e: d.e, cust: true, q: d.q || 'criado por você', w: d.so === 'corpo' ? W => W.corpo : d.so === 'dist' ? W => W.dist : null })
   );
   return L;
 }
 /* o.conc: dano extra de magia de concentração. Liga sozinho enquanto a ficha concentra nela (dá para desligar com o botão)
    e desliga quando a concentração acaba. Sem concentrar nela, só vale se a pessoa ligou à mão fora da mesa (conjurada sem o site). */
-function danoExtraLigado(f, o) {
-  const v = (f.dmgX || {})[o.id];
+function danoExtraLigado(ficha, o) {
+  const v = (ficha.dmgX || {})[o.id];
   if (o.conc) {
-    const concentrando = tiraAcentos(String(f.conc || '')).toLowerCase() === tiraAcentos(o.conc).toLowerCase();
-    return concentrando ? v !== false : !SESSAO && !!v && !f.conc;
+    const concentrando = tiraAcentos(String(ficha.conc || '')).toLowerCase() === tiraAcentos(o.conc).toLowerCase();
+    return concentrando ? v !== false : !SESSAO && !!v && !ficha.conc;
   }
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
 }
-function extrasDoAtaque(f, c, w, k) {
-  const W = dadosDaArma(w, k),
+function extrasDoAtaque(ficha, contas, w, k) {
+  const arma = dadosDaArma(w, k),
     o = { e: [], hit: 0, labs: [], labsA: [], gasta: [], off: [], hitD: [], adv: false, gAtk: [], offAtk: [] };
   const sit_ = k && k.sit;
-  danosExtras(f, c).forEach(d => {
-    if (!danoExtraLigado(f, d)) return;
-    if (d.id === 'marca' && SESSAO && f.marcaAlvo && MAPA.toks && MAPA.toks.has(f.marcaAlvo) && MAPA.alvos.size && ![...MAPA.alvos].includes(f.marcaAlvo))
+  danosExtras(ficha, contas).forEach(d => {
+    if (!danoExtraLigado(ficha, d)) return;
+    if (
+      d.id === 'marca' &&
+      SESSAO &&
+      ficha.marcaAlvo &&
+      MAPA.toks &&
+      MAPA.toks.has(ficha.marcaAlvo) &&
+      MAPA.alvos.size &&
+      ![...MAPA.alvos].includes(ficha.marcaAlvo)
+    )
       return;
     /* Marca do Caçador: só contra o token marcado */ if (sit_ && OPORTUNIDADES_DE_DANO[d.id] && !d.slot) return;
-    if (d.w && !d.w(W)) return;
+    if (d.w && !d.w(arma)) return;
     let e = d.e;
     const et = tiposDe(d.tp || d.q)[0] || '';
     if (d.slot) {
-      const v = String(f.dmgX[d.id]);
+      const v = String(ficha.dmgX[d.id]);
       if (v === 'g') {
-        if (!usosLivres(f, c, 'destgr')) return;
+        if (!usosLivres(ficha, contas, 'destgr')) return;
         e = d.e(1);
-        if (f.dmgX[d.id + 'MV']) e += '+1d8';
+        if (ficha.dmgX[d.id + 'MV']) e += '+1d8';
         o.gasta.push({ res: 'destgr' });
         o.off.push(d.id);
       } else {
         const lv = v[0] === 'p' ? +v.slice(1) : +v;
-        if (!espacosLivres(f, c).map(String).includes(v)) return;
+        if (!espacosLivres(ficha, contas).map(String).includes(v)) return;
         e = d.e(lv);
-        if (f.dmgX[d.id + 'MV']) e += '+1d8';
+        if (ficha.dmgX[d.id + 'MV']) e += '+1d8';
         o.gasta.push(v[0] === 'p' ? { pacto: 1 } : { slot: lv });
         o.off.push(d.id);
       }
     } else if (d.gasta) {
       const r =
         d.gasta === 'pacto'
-          ? c.pact && c.pact.q - (+f.pactUsed || 0) > 0
-          : (recursosDaFicha(f, c).find(x => x.id === d.gasta) || { max: 0 }).max - (+(f.res || {})[d.gasta] || 0) > 0;
+          ? contas.pact && contas.pact.q - (+ficha.pactUsed || 0) > 0
+          : (recursosDaFicha(ficha, contas).find(x => x.id === d.gasta) || { max: 0 }).max - (+(ficha.res || {})[d.gasta] || 0) > 0;
       if (!r) return;
       o.gasta.push(d.gasta === 'pacto' ? { pacto: 1 } : { res: d.gasta });
       o.off.push(d.id);
     } else if (d.gastaAtk) {
-      const r = (recursosDaFicha(f, c).find(x => x.id === d.gastaAtk) || { max: 0 }).max - (+(f.res || {})[d.gastaAtk] || 0) > 0;
+      const r = (recursosDaFicha(ficha, contas).find(x => x.id === d.gastaAtk) || { max: 0 }).max - (+(ficha.res || {})[d.gastaAtk] || 0) > 0;
       if (!r) return;
       o.gAtk.push({ res: d.gastaAtk });
       o.offAtk.push(d.id);
@@ -1069,9 +1083,9 @@ function extrasDoAtaque(f, c, w, k) {
     }
   });
   /* dados a mais só no crítico corpo a corpo: Crítico Brutal (bárbaro 2014: 1/2/3 no 9º/13º/17º) e Ataques Selvagens (meio-orc 2014) */
-  if (W.corpo && f.sis === '2014' && k) {
-    const nb = nivelNaClasse(f, 'barbaro'),
-      q = (nb >= 17 ? 3 : nb >= 13 ? 2 : nb >= 9 ? 1 : 0) + (/meio_orc$/.test(f.especie || '') ? 1 : 0),
+  if (arma.corpo && ficha.sis === '2014' && k) {
+    const nb = nivelNaClasse(ficha, 'barbaro'),
+      q = (nb >= 17 ? 3 : nb >= 13 ? 2 : nb >= 9 ? 1 : 0) + (/meio_orc$/.test(ficha.especie || '') ? 1 : 0),
       dd = String(k.dmg || '').match(/\d*d(\d+)/);
     if (q && dd) o.cx = q + 'd' + dd[1] + 'c';
   }
@@ -1175,11 +1189,11 @@ function desligaDanoExtra(ids) {
     });
   });
 }
-function danosExtrasHTML(f, c) {
-  const L = danosExtras(f, c);
-  const lv = espacosLivres(f, c);
+function danosExtrasHTML(ficha, contas) {
+  const L = danosExtras(ficha, contas);
+  const lv = espacosLivres(ficha, contas);
   const chips = L.map(d => {
-    const on = danoExtraLigado(f, d),
+    const on = danoExtraLigado(ficha, d),
       ex =
         typeof d.e === 'function'
           ? ''
@@ -1193,8 +1207,8 @@ function danosExtrasHTML(f, c) {
               .filter(Boolean)
               .join(', ');
     if (d.slot) {
-      const v = on ? String(f.dmgX[d.id]) : '',
-        gr = d.id === 'smite' && f.sis !== '2014' && usosLivres(f, c, 'destgr');
+      const v = on ? String(ficha.dmgX[d.id]) : '',
+        gr = d.id === 'smite' && ficha.sis !== '2014' && usosLivres(ficha, contas, 'destgr');
       return `<div style="flex-basis:100%"><span class="mute" style="font-size:13px">${esc(d.n)}:</span> ${gr ? `<button class="chip${v === 'g' ? ' on' : ''}" data-a="dxslot" data-v="g" title="Uso grátis (1× por descanso longo)">Grátis · ${d.e(1)}</button> ` : ''}${
         lv.length
           ? lv
@@ -1207,7 +1221,7 @@ function danosExtrasHTML(f, c) {
               })
               .join('') +
             (v
-              ? ` <button class="chip${f.dmgX.smiteMV ? ' on' : ''}" data-a="dxtog" data-v="smiteMV" title="Morto-vivo ou corruptor: +1d8">vs. morto-vivo/corruptor` +
+              ? ` <button class="chip${ficha.dmgX.smiteMV ? ' on' : ''}" data-a="dxtog" data-v="smiteMV" title="Morto-vivo ou corruptor: +1d8">vs. morto-vivo/corruptor` +
                 ` +1d8</button>`
               : '')
           : '<span class="mute" style="font-size:13px">sem espaços de magia livres</span>'
@@ -1215,23 +1229,23 @@ function danosExtrasHTML(f, c) {
     }
     return `<button class="chip${on ? ' on' : ''}" data-a="dxtog" data-v="${d.id}" title="${esc(d.q)}">${on ? '✓ ' : ''}${esc(d.n)}${esc(ex)}</button>${d.cust ? `<button class="chip" data-a="dxrm" data-v="${d.id}" title="Apagar" aria-label="Apagar ${esc(d.n)}">✕</button>` : ''}`;
   }).join('');
-  const ativos = L.filter(d => danoExtraLigado(f, d) && !d.slot);
+  const ativos = L.filter(d => danoExtraLigado(ficha, d) && !d.slot);
   return (
     `<div style="margin-bottom:12px"><div class="mute dica" style="font-size:13px;margin-bottom:6px">Bônus de combate — ligue o que vale` +
     ` agora e o ataque e o dano já rolam com eles:</div>` +
-    `<div class="chips">${chips}<button class="chip" data-a="dxnovo">+ Personalizado</button></div>${situacaoConfigHTML(f, c)}${reacaoConfigHTML(f, c)}${ativos.length ? `<ul class="mute" style="font-size:12px;margin:6px 0 0;padding-left:18px">${ativos.map(d => `<li><b>${esc(d.n)}</b>: ${esc(d.q)}</li>`).join('')}</ul>` : ''}</div>`
+    `<div class="chips">${chips}<button class="chip" data-a="dxnovo">+ Personalizado</button></div>${situacaoConfigHTML(ficha, contas)}${reacaoConfigHTML(ficha, contas)}${ativos.length ? `<ul class="mute" style="font-size:12px;margin:6px 0 0;padding-left:18px">${ativos.map(d => `<li><b>${esc(d.n)}</b>: ${esc(d.q)}</li>`).join('')}</ul>` : ''}</div>`
   );
 }
-function contaDoAtaque(f, w, c) {
+function contaDoAtaque(ficha, w, contas) {
   const fl = w.flag,
-    a = w.attr && w.attr !== 'auto' ? w.attr : fl === 'r' ? 'des' : fl === 'f' ? (c.m.des > c.m.for ? 'des' : 'for') : 'for';
+    a = w.attr && w.attr !== 'auto' ? w.attr : fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
-    duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? c.ft.duelo : 0,
+    duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? contas.ft.duelo : 0,
     bA = itemFunciona(w) ? +w.bonus || 0 : 0,
     bD = itemFunciona(w) ? bonusDeDanoDe(w) : 0,
-    db = c.m[a] + bD + duo + (fl === 'f' ? c.wuju : 0);
-  const pr = profArma(f, c, w),
-    mb = municaoBonus(f, w),
+    db = contas.m[a] + bD + duo + (fl === 'f' ? contas.wuju : 0);
+  const pr = profArma(ficha, contas, w),
+    mb = municaoBonus(ficha, w),
     dT = db + mb;
-  return { a, pr, hit: c.m[a] + (pr ? c.pb : 0) + bA + mb + (dist ? c.ft.atkDist : 0), dmg: w.dado + (dT ? comSinal(dT) : '') };
+  return { a, pr, hit: contas.m[a] + (pr ? contas.pb : 0) + bA + mb + (dist ? contas.ft.atkDist : 0), dmg: w.dado + (dT ? comSinal(dT) : '') };
 }

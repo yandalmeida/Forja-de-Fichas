@@ -433,12 +433,12 @@ Object.assign(act, {
       avisoHub((deAmigo ? 'Código: ' : 'Seu código: ') + codigo);
     }
   },
-  perfilbloqueia(b) {
+  perfilbloqueia(botao) {
     abreJanela(
       '<h3>Bloquear?</h3><p>A pessoa deixa de ser sua amiga, não vê mais o seu perfil e não consegue te mandar pedido nem mensagem. ' +
         'Ela não é avisada. Dá para desbloquear depois.</p><div class="row" style="gap:8px;justify-content:flex-end">' +
         (`<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="perfilbloqueiasim" data-v="` +
-          `${b.dataset.v}">Bloquear</button></div>`)
+          `${botao.dataset.v}">Bloquear</button></div>`)
     );
   },
   async perfilbloqueiasim(b) {
@@ -447,18 +447,18 @@ Object.assign(act, {
     avisoHub('Bloqueado.');
     carregaAmigos();
   },
-  perfildenuncia(b) {
+  perfildenuncia(botao) {
     abreJanela(
       '<h3>Denunciar perfil</h3><p class="mute">Conte o que aconteceu. Só o dono do site lê.</p>' +
         '<textarea id="dn-tx" rows="4" maxlength="1000"></textarea><p id="dn-aviso" class="mute" role="status"></p>' +
         '<div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost" data-a="fechamodal">Cancelar</button>' +
-        `<button class="btn pri" data-a="perfildenunciasim" data-v="${b.dataset.v}">Enviar denúncia</button></div>`
+        `<button class="btn pri" data-a="perfildenunciasim" data-v="${botao.dataset.v}">Enviar denúncia</button></div>`
     );
   },
-  async perfildenunciasim(b) {
+  async perfildenunciasim(botao) {
     const motivo = $('#dn-tx').value.trim();
     if (motivo.length < 5) return ($('#dn-aviso').textContent = 'Escreva um pouco mais sobre o que aconteceu.');
-    const resposta = await SUPABASE.from('denuncias').insert({ alvo: b.dataset.v, tipo: 'perfil', motivo });
+    const resposta = await SUPABASE.from('denuncias').insert({ alvo: botao.dataset.v, tipo: 'perfil', motivo });
     if (resposta.error) return ($('#dn-aviso').textContent = 'Não deu para enviar agora.');
     fechaJanela();
     avisoHub('Denúncia enviada. Obrigado por avisar.');

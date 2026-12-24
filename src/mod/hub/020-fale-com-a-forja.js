@@ -142,10 +142,10 @@ async function responde(id, estado) {
 }
 
 Object.assign(act, {
-  falenova(b) {
+  falenova(botao) {
     if (!$('#fale-tx')) fale.telaAnterior = view;
     const texto = $('#fale-tx') ? $('#fale-tx').value : '';
-    abreJanela(formularioHTML(b.dataset.v));
+    abreJanela(formularioHTML(botao.dataset.v));
     $('#fale-tx').value = texto;
   },
   faleenvia() {

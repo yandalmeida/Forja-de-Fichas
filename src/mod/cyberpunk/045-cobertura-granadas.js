@@ -10,25 +10,33 @@ function cpCoberturaEntre(src, t) {
   if (!la) return null;
   let best = null,
     bc = 0.5;
-  for (const c of MAPA.toks.values()) {
-    if (!cpEhCobertura(c) || c.id === t.id || c.id === src.id || !(+c.dados.hp > 0) || andarDe(c) !== andarDe(t) || quadradosEntre(c, t) > 1) continue;
-    const bx = c.x - t.x,
-      by = c.y - t.y,
+  for (const token of MAPA.toks.values()) {
+    if (
+      !cpEhCobertura(token) ||
+      token.id === t.id ||
+      token.id === src.id ||
+      !(+token.dados.hp > 0) ||
+      andarDe(token) !== andarDe(t) ||
+      quadradosEntre(token, t) > 1
+    )
+      continue;
+    const bx = token.x - t.x,
+      by = token.y - t.y,
       lb = Math.hypot(bx, by);
     if (!lb || lb >= la) continue;
     const cs = (ax * bx + ay * by) / (la * lb);
     if (cs >= bc) {
       bc = cs;
-      best = c;
+      best = token;
     }
   }
   return best;
 }
 /* granadas da ficha viram opções de arremesso no ataque da mesa (índices −10, −11…) */
-const cpGranadasComoArmas = f =>
+const cpGranadasComoArmas = ficha =>
   CP_GRANADAS.map((x, j) => [-10 - j, x])
-    .filter(([, x]) => (+(f.cp.gran || {})[x[0]] || 0) > 0)
-    .map(([i, x]) => [i, { n: 'Arremessar granada: ' + x[1] + ' (' + f.cp.gran[x[0]] + ')', per: 'atletismo', tp: 'arremesso', gk: x[0], dano: x[2] }]);
+    .filter(([, x]) => (+(ficha.cp.gran || {})[x[0]] || 0) > 0)
+    .map(([i, x]) => [i, { n: 'Arremessar granada: ' + x[1] + ' (' + ficha.cp.gran[x[0]] + ')', per: 'atletismo', tp: 'arremesso', gk: x[0], dano: x[2] }]);
 const cpGranSelecionadoHTML = pnj =>
   `<label class="cpatqw">` +
   (pnj ? 'Tipo de granada <small>se for lança-granadas ou arremesso</small>' : 'Granada carregada') +
@@ -73,33 +81,39 @@ Object.assign(act, {
     $('#cb-m').value = x[1];
     $('#cb-hp').value = x[2];
   },
-  async cpCobCria(b) {
+  async cpCobCria(botao) {
     const n = ($('#cb-n').value || '').trim().slice(0, 40) || 'Cobertura',
       hp = Math.round(+$('#cb-hp').value || 0),
-      m = $('#cb-m').value;
+      valor = $('#cb-m').value;
     if (hp < 1) {
       avisaNaMesa('Isso não para uma bala: sem PV não é cobertura.');
       return;
     }
-    b.disabled = true;
-    const ok = await novoToken({ dono: usuarioLogado.id, nome: n, cor: '#6b7280', tam: +$('#cb-t').value || 1, dados: { cob: { m }, hp, max: hp, ca: 0 } });
+    botao.disabled = true;
+    const ok = await novoToken({
+      dono: usuarioLogado.id,
+      nome: n,
+      cor: '#6b7280',
+      tam: +$('#cb-t').value || 1,
+      dados: { cob: { m: valor }, hp, max: hp, ca: 0 }
+    });
     if (ok) fechaJanela();
-    else b.disabled = false;
+    else botao.disabled = false;
   },
-  cpGran(b) {
+  cpGran(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      k = b.dataset.k;
+    const ficha = fichaAberta(),
+      k = botao.dataset.k;
     if (!CP_GRANADAS.some(x => x[0] === k)) return;
-    f.cp.gran[k] = Math.max(0, Math.min(99, (+f.cp.gran[k] || 0) + (+b.dataset.d || 0)));
-    cpSalvaFicha(f);
+    ficha.cp.gran[k] = Math.max(0, Math.min(99, (+ficha.cp.gran[k] || 0) + (+botao.dataset.d || 0)));
+    cpSalvaFicha(ficha);
   },
   cpGranAdd() {
     if (soLeitura) return;
-    const f = fichaAberta(),
+    const ficha = fichaAberta(),
       k = ($('#cpGranSel') || {}).value;
     if (!CP_GRANADAS.some(x => x[0] === k)) return;
-    f.cp.gran[k] = Math.min(99, (+f.cp.gran[k] || 0) + 1);
-    cpSalvaFicha(f);
+    ficha.cp.gran[k] = Math.min(99, (+ficha.cp.gran[k] || 0) + 1);
+    cpSalvaFicha(ficha);
   }
 });

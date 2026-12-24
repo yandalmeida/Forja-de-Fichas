@@ -115,11 +115,11 @@ function abreRota() {
   if (cr_) abreCriacaoRecebida(...cr_);
 }
 addEventListener('hashchange', abreRota);
-document.addEventListener('paste', e => {
-  const ta = e.target && e.target.closest && e.target.closest('textarea[data-nx]');
-  if (!ta) return;
-  const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter(x => /^image\//.test(x.type));
+document.addEventListener('paste', evento => {
+  const elemento = evento.target && evento.target.closest && evento.target.closest('textarea[data-nx]');
+  if (!elemento) return;
+  const fs = [...((evento.clipboardData && evento.clipboardData.files) || [])].filter(x => /^image\//.test(x.type));
   if (!fs.length) return;
-  e.preventDefault();
-  notaImagemAdiciona(+ta.dataset.nx, +ta.dataset.i, fs);
+  evento.preventDefault();
+  notaImagemAdiciona(+elemento.dataset.nx, +elemento.dataset.i, fs);
 });

@@ -91,15 +91,15 @@ const xpDe = u => {
 };
 /* nível que a mesa liberou para a pessoa; null quando o mestre não controla */
 function nivelLiberado(u) {
-  const r = regrasDaMesa();
-  if (!r || u === SESSAO.mestre) return null;
-  if (r.prog === 'xp') return Math.max(+r.nv || 1, xpNivel(xpDe(u)));
-  return r.prog === 'marcos' ? Math.max(+r.nv || 1, +(SESSAO.tema.nvl || 0)) : null;
+  const regras = regrasDaMesa();
+  if (!regras || u === SESSAO.mestre) return null;
+  if (regras.prog === 'xp') return Math.max(+regras.nv || 1, xpNivel(xpDe(u)));
+  return regras.prog === 'marcos' ? Math.max(+regras.nv || 1, +(SESSAO.tema.nvl || 0)) : null;
 }
-function regraMeuNivel(f) {
-  if (!SESSAO || !usuarioLogado || !f) return null;
+function regraMeuNivel(ficha) {
+  if (!SESSAO || !usuarioLogado || !ficha) return null;
   const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
-  return m && m.ficha_id === f.id ? nivelLiberado(m.user_id) : null;
+  return m && m.ficha_id === ficha.id ? nivelLiberado(m.user_id) : null;
 }
 /* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
 let minhasMesas = null,
@@ -220,8 +220,8 @@ function leAlmanaque() {
 }
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
 const negritoHTML = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-function almanaqueCorpo(e, ed) {
-  const L = e.tx.filter(x => !x[0] || x[0] === ed);
+function almanaqueCorpo(e, edicao) {
+  const L = e.tx.filter(x => !x[0] || x[0] === edicao);
   let h = '',
     ul = 0,
     tb = null;
@@ -265,8 +265,8 @@ function almanaqueCorpo(e, ed) {
   fim();
   if (e.dif && !almanaqueEhSw5e())
     h +=
-      `<p class="almd">Texto das regras de 20${ed}. <button class="almln" data-a="almed" data-v="${ed === '24' ? '14' : '24'}">Ver como é em` +
-      ` 20${ed === '24' ? '14' : '24'}</button>` +
+      `<p class="almd">Texto das regras de 20${edicao}. <button class="almln" data-a="almed" data-v="${edicao === '24' ? '14' : '24'}">Ver como é em` +
+      ` 20${edicao === '24' ? '14' : '24'}</button>` +
       `</p>`;
   if (e.ver.length)
     h += `<p class="almv">Veja também: ${e.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ')}</p>`;
@@ -289,14 +289,14 @@ function comprimeImagem(file, max, q) {
       const im = new Image();
       im.onload = () => {
         const sc = Math.min(1, max / Math.max(im.width, im.height)),
-          cv = document.createElement('canvas');
-        cv.width = Math.max(1, Math.round(im.width * sc));
-        cv.height = Math.max(1, Math.round(im.height * sc));
-        const cx = cv.getContext('2d');
+          elemento = document.createElement('canvas');
+        elemento.width = Math.max(1, Math.round(im.width * sc));
+        elemento.height = Math.max(1, Math.round(im.height * sc));
+        const cx = elemento.getContext('2d');
         cx.fillStyle = '#fff';
-        cx.fillRect(0, 0, cv.width, cv.height);
-        cx.drawImage(im, 0, 0, cv.width, cv.height);
-        ok(cv.toDataURL('image/jpeg', q));
+        cx.fillRect(0, 0, elemento.width, elemento.height);
+        cx.drawImage(im, 0, 0, elemento.width, elemento.height);
+        ok(elemento.toDataURL('image/jpeg', q));
       };
       im.onerror = () => no(new Error('Não foi possível abrir essa imagem.'));
       im.src = r.result;

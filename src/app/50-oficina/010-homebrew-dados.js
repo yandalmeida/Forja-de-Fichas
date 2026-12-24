@@ -78,17 +78,17 @@ function registraCriacoes() {
   const primeiroTalentos = h => (h && h.tipo === 'tal' ? 0 : 1);
   Object.values(CRIACOES)
     .sort((a, b) => primeiroTalentos(a) - primeiroTalentos(b))
-    .forEach(h => {
-      if (!h || h.deleted) return;
-      const k = 'hb_' + h.id;
+    .forEach(criacao => {
+      if (!criacao || criacao.deleted) return;
+      const k = 'hb_' + criacao.id;
       try {
-        if (h.tipo === 'sub' && CLASSES[h.classe]) {
-          REGRAS_DND.SUB[h.classe] = REGRAS_DND.SUB[h.classe] || {};
-          REGRAS_DND.SUB[h.classe][k] = {
-            n: h.nome || 'Subclasse',
-            pk: pacoteDaCriacao(h),
-            f: (h.feats || []).filter(x => x.n).map(x => [Math.max(1, Math.min(20, +x.nv || 3)), x.n, x.t || '']),
-            rs: (h.rs || [])
+        if (criacao.tipo === 'sub' && CLASSES[criacao.classe]) {
+          REGRAS_DND.SUB[criacao.classe] = REGRAS_DND.SUB[criacao.classe] || {};
+          REGRAS_DND.SUB[criacao.classe][k] = {
+            n: criacao.nome || 'Subclasse',
+            pk: pacoteDaCriacao(criacao),
+            f: (criacao.feats || []).filter(x => x.n).map(x => [Math.max(1, Math.min(20, +x.nv || 3)), x.n, x.t || '']),
+            rs: (criacao.rs || [])
               .filter(r => r.n)
               .map(r => ({
                 n: r.n,
@@ -99,126 +99,134 @@ function registraCriacoes() {
               }))
           };
         }
-        if (ehCriacaoSw(h) && (h.tipo === 'arma' || h.tipo === 'armd')) {
-          equipamentoCriacaoSw(h);
+        if (ehCriacaoSw(criacao) && (criacao.tipo === 'arma' || criacao.tipo === 'armd')) {
+          equipamentoCriacaoSw(criacao);
           return;
         }
-        if (h.tipo === 'armd' && h.cat !== 'e') {
-          ARMADURAS[k] = [(h.nome || 'Armadura') + ' ✦', Math.max(0, +h.ca || 10), ['l', 'm', 'p'].includes(h.cat) ? h.cat : 'm'];
-          PESO_DA_ARMADURA[k] = +h.kg || 0;
+        if (criacao.tipo === 'armd' && criacao.cat !== 'e') {
+          ARMADURAS[k] = [(criacao.nome || 'Armadura') + ' ✦', Math.max(0, +criacao.ca || 10), ['l', 'm', 'p'].includes(criacao.cat) ? criacao.cat : 'm'];
+          PESO_DA_ARMADURA[k] = +criacao.kg || 0;
         }
-        if (h.tipo === 'tal')
+        if (criacao.tipo === 'tal')
           TALENTOS_E_ITENS.T[k] = {
-            n: h.nome || 'Talento',
-            cat: h.cat || 'geral',
-            pk: pacoteDaCriacao(h),
-            a: h.a && h.a.length ? h.a : null,
-            fx: { ini: h.ini ? 'pb' : 0, pvNivel: +h.pvn || 0, desl: +h.desl || 0, ca: +h.ca || 0, pas: +h.pas || 0 },
-            skFix: h.sk || [],
-            r: h.r || ''
+            n: criacao.nome || 'Talento',
+            cat: criacao.cat || 'geral',
+            pk: pacoteDaCriacao(criacao),
+            a: criacao.a && criacao.a.length ? criacao.a : null,
+            fx: { ini: criacao.ini ? 'pb' : 0, pvNivel: +criacao.pvn || 0, desl: +criacao.desl || 0, ca: +criacao.ca || 0, pas: +criacao.pas || 0 },
+            skFix: criacao.sk || [],
+            r: criacao.r || ''
           };
-        if (h.tipo === 'mag') {
-          const nm = (h.nome || 'Magia').trim();
+        if (criacao.tipo === 'mag') {
+          const nm = (criacao.nome || 'Magia').trim();
           if (MAGIAS_DND.porNome[nm.toLowerCase()]) return;
           const s = {
             n: nm,
-            nv: +h.nv || 0,
-            esc: h.esc || 'Homebrew',
-            cl: h.cl || [],
-            t: h.t || 'Ação',
-            a: h.al || '—',
-            dur: h.dur || 'Instantânea',
-            conc: !!h.conc,
-            rit: !!h.rit,
+            nv: +criacao.nv || 0,
+            esc: criacao.esc || 'Homebrew',
+            cl: criacao.cl || [],
+            t: criacao.t || 'Ação',
+            a: criacao.al || '—',
+            dur: criacao.dur || 'Instantânea',
+            conc: !!criacao.conc,
+            rit: !!criacao.rit,
             raios: false,
-            kind: h.kind || '',
-            dado: h.dado || '',
-            tipo: h.tipo2 || '',
-            up: h.up || '',
-            res: h.r || '',
-            ef: h.ef || null,
-            pk: pacoteDaCriacao(h)
+            kind: criacao.kind || '',
+            dado: criacao.dado || '',
+            tipo: criacao.tipo2 || '',
+            up: criacao.up || '',
+            res: criacao.r || '',
+            ef: criacao.ef || null,
+            pk: pacoteDaCriacao(criacao)
           };
           MAGIAS_DND.lista.push(s);
           MAGIAS_DND.porNome[nm.toLowerCase()] = s;
         }
-        if (h.tipo === 'esp') registraEspecies(h, k);
-        if (h.tipo === 'bg') {
-          const sk = (h.sk || []).slice(0, 2),
-            a = (h.a || []).length === 3 ? h.a : ['for', 'des', 'con'],
-            tal = TALENTOS_E_ITENS.T[h.tal] ? h.tal : '',
+        if (criacao.tipo === 'esp') registraEspecies(criacao, k);
+        if (criacao.tipo === 'bg') {
+          const sk = (criacao.sk || []).slice(0, 2),
+            a = (criacao.a || []).length === 3 ? criacao.a : ['for', 'des', 'con'],
+            tal = TALENTOS_E_ITENS.T[criacao.tal] ? criacao.tal : '',
             X = {
-              fixo: h.fer && PROFS.FN[h.fer] ? [h.fer] : [],
-              it: String(h.it || '')
+              fixo: criacao.fer && PROFS.FN[criacao.fer] ? [criacao.fer] : [],
+              it: String(criacao.it || '')
                 .split(/\n|;/)
                 .map(x => x.trim())
                 .filter(Boolean)
                 .map(x => [x, 1, 0]),
-              po: Math.max(0, +h.po || 0)
+              po: Math.max(0, +criacao.po || 0)
             };
-          if (h.sis !== '2014') {
-            ANTECEDENTES[k] = { n: h.nome || 'Antecedente', a, sk, t: tal ? TALENTOS_E_ITENS.T[tal].n : '', pk: pacoteDaCriacao(h), r: h.r || '' };
+          if (criacao.sis !== '2014') {
+            ANTECEDENTES[k] = {
+              n: criacao.nome || 'Antecedente',
+              a,
+              sk,
+              t: tal ? TALENTOS_E_ITENS.T[tal].n : '',
+              pk: pacoteDaCriacao(criacao),
+              r: criacao.r || ''
+            };
             if (tal) TALENTOS_E_ITENS.BGTAL[k] = tal;
             PROFS.BGX['2024'][k] = X;
           }
-          if (h.sis !== '2024') {
-            PHB_2014.BGS[k] = { n: h.nome || 'Antecedente', sk, pk: pacoteDaCriacao(h), r: h.r || '' };
-            PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +h.idi || 0) };
+          if (criacao.sis !== '2024') {
+            PHB_2014.BGS[k] = { n: criacao.nome || 'Antecedente', sk, pk: pacoteDaCriacao(criacao), r: criacao.r || '' };
+            PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +criacao.idi || 0) };
           }
         }
-        if (h.tipo === 'item') {
+        if (criacao.tipo === 'item') {
           const fx = {};
-          if (+h.ca) fx.ca = +h.ca;
-          if (+h.sv) fx.sv = +h.sv;
-          if (+h.chk) fx.chk = +h.chk;
-          if (+h.atkMag) fx.atkMag = +h.atkMag;
-          if (+h.cdM) fx.cd = +h.cdM;
-          if (h.mcl && (fx.cd || fx.atkMag)) fx.mcl = h.mcl;
-          if (h.dres) fx.res = h.dres;
-          if (h.dimu) fx.imu = h.dimu;
-          if (h.setA && +h.setV) fx.set = { [h.setA]: +h.setV };
+          if (+criacao.ca) fx.ca = +criacao.ca;
+          if (+criacao.sv) fx.sv = +criacao.sv;
+          if (+criacao.chk) fx.chk = +criacao.chk;
+          if (+criacao.atkMag) fx.atkMag = +criacao.atkMag;
+          if (+criacao.cdM) fx.cd = +criacao.cdM;
+          if (criacao.mcl && (fx.cd || fx.atkMag)) fx.mcl = criacao.mcl;
+          if (criacao.dres) fx.res = criacao.dres;
+          if (criacao.dimu) fx.imu = criacao.dimu;
+          if (criacao.setA && +criacao.setV) fx.set = { [criacao.setA]: +criacao.setV };
           TALENTOS_E_ITENS.I[k] = {
-            n: h.nome || 'Item',
+            n: criacao.nome || 'Item',
             cat: 'Homebrew',
-            pk: pacoteDaCriacao(h),
-            rar: h.rar || undefined,
-            kg: +h.kg || 0,
-            sint: h.sint ? 1 : 0,
+            pk: pacoteDaCriacao(criacao),
+            rar: criacao.rar || undefined,
+            kg: +criacao.kg || 0,
+            sint: criacao.sint ? 1 : 0,
             fx: Object.keys(fx).length ? fx : null,
-            uso: h.uso || '',
-            pw: h.pw && h.pw.length ? h.pw : undefined,
-            cargas: +h.cargas || 0,
-            eqt: ['arma', 'armadura', 'escudo'].includes(h.sub) ? h.sub : '',
-            r: h.r || ''
+            uso: criacao.uso || '',
+            pw: criacao.pw && criacao.pw.length ? criacao.pw : undefined,
+            cargas: +criacao.cargas || 0,
+            eqt: ['arma', 'armadura', 'escudo'].includes(criacao.sub) ? criacao.sub : '',
+            r: criacao.r || ''
           };
         }
       } catch (e) {
-        console.warn('Criação com dados quebrados:', h.id, e);
+        console.warn('Criação com dados quebrados:', criacao.id, e);
       }
     });
 }
 
 /* arma, armadura e escudo da Oficina do SW5e: entram nas listas do SW5e (SW_ARMAS, armaduras "sw_", SW_ESCUDOS), que são as
    que a ficha de SW5e mostra em "Adicionar" e na loja */
-function equipamentoCriacaoSw(h) {
-  const k = 'hb_' + h.id;
-  if (h.tipo === 'arma') {
+function equipamentoCriacaoSw(criacao) {
+  const k = 'hb_' + criacao.id;
+  if (criacao.tipo === 'arma') {
     SW_ARMAS[k] = {
-      n: (h.nome || 'Arma') + ' ✦',
+      n: (criacao.nome || 'Arma') + ' ✦',
       cat: 'simples',
       grupo: 'hb',
       hb: true, // criação própria: sem regra de proficiência da classe
-      dado: h.dado || '1d6',
-      tipo: h.tipo2 || 'energia',
-      flag: h.flag || '',
-      props: (h.props || []).slice(),
+      dado: criacao.dado || '1d6',
+      tipo: criacao.tipo2 || 'energia',
+      flag: criacao.flag || '',
+      props: (criacao.props || []).slice(),
       ptxt: '',
-      kg: +h.kg || 0,
-      preco: Math.max(0, +h.preco || 0)
+      kg: +criacao.kg || 0,
+      preco: Math.max(0, +criacao.preco || 0)
     };
-  } else if (h.cat === 'e') SW_ESCUDOS[k] = { n: (h.nome || 'Escudo') + ' ✦', ca: Math.max(1, +h.ca || 2), kg: +h.kg || 0, preco: Math.max(0, +h.preco || 0) };
+  } else if (criacao.cat === 'e')
+    SW_ESCUDOS[k] = { n: (criacao.nome || 'Escudo') + ' ✦', ca: Math.max(1, +criacao.ca || 2), kg: +criacao.kg || 0, preco: Math.max(0, +criacao.preco || 0) };
   else {
-    ARMADURAS['sw_' + k] = [(h.nome || 'Armadura') + ' ✦', Math.max(0, +h.ca || 10), ['l', 'm', 'p'].includes(h.cat) ? h.cat : 'm'];
-    PESO_DA_ARMADURA['sw_' + k] = +h.kg || 0;
+    ARMADURAS['sw_' + k] = [(criacao.nome || 'Armadura') + ' ✦', Math.max(0, +criacao.ca || 10), ['l', 'm', 'p'].includes(criacao.cat) ? criacao.cat : 'm'];
+    PESO_DA_ARMADURA['sw_' + k] = +criacao.kg || 0;
   }
 }

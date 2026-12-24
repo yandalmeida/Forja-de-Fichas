@@ -48,9 +48,9 @@ function desenhosDasBrasas(esc) {
         [150, 44, 34]
       ];
   return C.map(([r, g, b]) => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 32;
-    const x = c.getContext('2d'),
+    const elemento = document.createElement('canvas');
+    elemento.width = elemento.height = 32;
+    const x = elemento.getContext('2d'),
       q = x.createRadialGradient(16, 16, 0, 16, 16, 16),
       k = a => `rgba(${r},${g},${b},${a})`;
     q.addColorStop(0, k(1));
@@ -59,16 +59,16 @@ function desenhosDasBrasas(esc) {
     q.addColorStop(1, k(0));
     x.fillStyle = q;
     x.fillRect(0, 0, 32, 32);
-    return c;
+    return elemento;
   });
 }
 function brasasMede() {
-  const c = $('#brasas');
+  const elemento = $('#brasas');
   BRASAS.k = Math.min(ESCALA_DO_FUNDO, devicePixelRatio || 1);
   BRASAS.w = innerWidth;
   BRASAS.h = innerHeight;
-  c.width = Math.round(BRASAS.w * BRASAS.k);
-  c.height = Math.round(BRASAS.h * BRASAS.k);
+  elemento.width = Math.round(BRASAS.w * BRASAS.k);
+  elemento.height = Math.round(BRASAS.h * BRASAS.k);
 }
 function nasceBrasa(p, meio) {
   const sob = Math.random() < 0.45,
@@ -130,13 +130,13 @@ function paraFundo() {
   $('#brasas').classList.remove('on');
 }
 function iniciaFundo() {
-  const b = $('#brBt'),
+  const elemento = $('#brBt'),
     modo = naForja() ? 'dnd' : modoDoSite(),
     cp = modo === 'cpr',
     sw = modo === 'sw5e';
-  b.hidden = semAnimacao();
+  elemento.hidden = semAnimacao();
   const efeito = cp ? 'a chuva neon' : sw ? 'as estrelas' : 'as brasas animadas';
-  b.textContent = (fundoLigado() ? 'Desligar ' : 'Ligar ') + efeito;
+  elemento.textContent = (fundoLigado() ? 'Desligar ' : 'Ligar ') + efeito;
   /* cada modo tem o seu fundo animado: a chuva do Cyberpunk fica em 90-cyberpunk, o céu do SW5e em 95-sw5e */
   if (!sw && typeof ceuPara === 'function') ceuPara();
   if (sw) {

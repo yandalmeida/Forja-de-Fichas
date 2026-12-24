@@ -184,18 +184,18 @@ function escolhaDeAtributo(esc) {
   if (esc.vs) return esc.vs.map(v => '+' + v).join(' e ') + ' à escolha';
   return esc.de ? `+${esc.v} em ${esc.de.map(NOME_ATRIBUTO).join(' ou ')}` : `+${esc.v} em ${esc.n} à escolha`;
 }
-function especieHTML(e) {
+function especieHTML(ficha) {
   return (
-    `<p class="hc-lead">${esc(e.bio || '')}</p>` +
+    `<p class="hc-lead">${esc(ficha.bio || '')}</p>` +
     fatos([
-      ['Atributos', [atributosTexto(e.a), escolhaDeAtributo(e.esc)].filter(Boolean).join(', ')],
-      ['Tamanho', e.tam],
-      ['Deslocamento', String(e.m).replace('.', ',') + ' m'],
-      ['Visão no escuro', e.dv ? e.dv + ' m' : ''],
-      ['Perícias', (e.sk || []).map(NOME_PERICIA).join(', ')],
-      ['Idiomas', (e.idi || []).join(', ')]
+      ['Atributos', [atributosTexto(ficha.a), escolhaDeAtributo(ficha.esc)].filter(Boolean).join(', ')],
+      ['Tamanho', ficha.tam],
+      ['Deslocamento', String(ficha.m).replace('.', ',') + ' m'],
+      ['Visão no escuro', ficha.dv ? ficha.dv + ' m' : ''],
+      ['Perícias', (ficha.sk || []).map(NOME_PERICIA).join(', ')],
+      ['Idiomas', (ficha.idi || []).join(', ')]
     ]) +
-    `<h2>Traços</h2>${(e.tr || []).map(([n, t]) => `<div class="hc-car"><div><b>${esc(n)}</b><p>${esc(t)}</p></div></div>`).join('')}`
+    `<h2>Traços</h2>${(ficha.tr || []).map(([n, t]) => `<div class="hc-car"><div><b>${esc(n)}</b><p>${esc(t)}</p></div></div>`).join('')}`
   );
 }
 function antecedenteHTML(b) {
@@ -407,14 +407,14 @@ function favoritosHTML() {
   return L.length ? `<h2 class="hc-fav-t">★ Favoritos</h2><div class="hc-lista">${L.map(linha).join('')}</div>` : '';
 }
 Object.assign(act, {
-  hcfav(b) {
-    const k = b.dataset.k,
+  hcfav(botao) {
+    const k = botao.dataset.k,
       L = favoritos(),
       i = L.indexOf(k);
     i < 0 ? L.unshift(k) : L.splice(i, 1);
     gravaFavoritos(L);
-    b.setAttribute('aria-pressed', String(i < 0));
-    b.textContent = i < 0 ? '★ Nos favoritos' : '⭐ Favoritar';
+    botao.setAttribute('aria-pressed', String(i < 0));
+    botao.textContent = i < 0 ? '★ Nos favoritos' : '⭐ Favoritar';
   },
   hclink() {
     const url = location.href,
@@ -463,10 +463,10 @@ document.addEventListener('input', e => {
   const res = $('#hcres');
   if (res) res.innerHTML = resultadosHTML();
 });
-document.addEventListener('change', e => {
-  if (e.target.id === 'hc-esc') busca.escola = e.target.value;
-  else if (e.target.id === 'hc-liv') busca.livro = e.target.value;
-  else if (e.target.id === 'hc-cir') busca.circulo = e.target.value;
+document.addEventListener('change', evento => {
+  if (evento.target.id === 'hc-esc') busca.escola = evento.target.value;
+  else if (evento.target.id === 'hc-liv') busca.livro = evento.target.value;
+  else if (evento.target.id === 'hc-cir') busca.circulo = evento.target.value;
   else return;
   desenhaHolocron();
 });

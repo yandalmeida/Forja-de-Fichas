@@ -70,12 +70,12 @@ function desenhaTalentoNovo() {
       `</div>`
   );
 }
-function dadosDeVidaAposDescanso(f) {
-  if (f.sis !== '2014') return {};
-  const gastos = { ...(f.hd || {}) };
-  const nivelTotal = (f.classes || []).reduce((soma, x) => soma + (+x.n || 0), 0);
+function dadosDeVidaAposDescanso(ficha) {
+  if (ficha.sis !== '2014') return {};
+  const gastos = { ...(ficha.hd || {}) };
+  const nivelTotal = (ficha.classes || []).reduce((soma, x) => soma + (+x.n || 0), 0);
   let volta = Math.max(1, Math.floor(nivelTotal / 2));
-  const porDado = (f.classes || []).map((x, i) => ({ i, dado: (CLASSES[x.c] || {}).d || 8 })).sort((a, b) => b.dado - a.dado);
+  const porDado = (ficha.classes || []).map((x, i) => ({ i, dado: (CLASSES[x.c] || {}).d || 8 })).sort((a, b) => b.dado - a.dado);
   for (const { i } of porDado) {
     const devolvidos = Math.min(volta, +gastos[i] || 0);
     gastos[i] = (+gastos[i] || 0) - devolvidos;

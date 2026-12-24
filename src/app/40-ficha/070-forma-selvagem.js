@@ -1,24 +1,24 @@
 /* ================= FORMA SELVAGEM (Guia de Bestas) ================= */
 const textoDoDesafio = n => (n === 0.125 ? '1/8' : n === 0.25 ? '1/4' : n === 0.5 ? '1/2' : String(n));
 /* Forma Selvagem no mapa: o token ganha o nome e o tamanho da fera (usa o mesmo caminho das transformações) */
-function formaLimite(f) {
-  const cl = f.classes.find(x => x.c === 'druida');
-  if (!cl || +cl.n < 2) return null;
-  const n = +cl.n,
-    v14 = f.sis === '2014',
-    lua = /lua/i.test(cl.sub || ''),
+function formaLimite(ficha) {
+  const classe = ficha.classes.find(x => x.c === 'druida');
+  if (!classe || +classe.n < 2) return null;
+  const n = +classe.n,
+    v14 = ficha.sis === '2014',
+    lua = /lua/i.test(classe.sub || ''),
     nd = lua ? (v14 ? (n >= 6 ? Math.floor(n / 3) : 1) : n >= 3 ? Math.max(1, Math.floor(n / 3)) : 0.25) : n >= 8 ? 1 : n >= 4 ? 0.5 : 0.25,
     voo = n >= 8,
     nat = v14 ? n >= 4 : true;
   return { n, lua, nd, voo, nat, temp: v14 ? 0 : lua ? 3 * n : n };
 }
-function formaHTML(f, c) {
-  const L = formaLimite(f);
+function formaHTML(ficha, c) {
+  const L = formaLimite(ficha);
   if (!L) return '';
   const B = window.BESTAS,
     ok = b => b[2] <= L.nd && (L.voo || !b[7]) && (L.nat || !b[8]);
-  const fm = f.forma && B[f.forma.i];
-  const sel = f.formaSel != null ? +f.formaSel : fm ? f.forma.i : -1,
+  const fm = ficha.forma && B[ficha.forma.i];
+  const sel = ficha.formaSel != null ? +ficha.formaSel : fm ? ficha.forma.i : -1,
     b = B[sel];
   const mod = v => comSinal(Math.floor((v - 10) / 2));
   const bloco = b
@@ -47,7 +47,7 @@ function formaHTML(f, c) {
           (b[14] ? `<p style="font-size:14px;margin:8px 0 0">${esc(b[14])}</p>` : '') +
           `
   <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">` +
-          (fm && f.forma.i === sel
+          (fm && ficha.forma.i === sel
             ? `<button class="btn" data-a="formasair">Voltar à forma normal</button>`
             : `<button class="btn pri" data-a="formaentrar" data-v="${sel}">Assumir esta forma</button>`) +
           `</div>`)) +
@@ -61,15 +61,15 @@ function formaHTML(f, c) {
     (` <p class="mute" style="font-size:14px;margin-top:0">Até ND ${textoDoDesafio(L.nd)}${L.voo ? '' : ', sem voo'}${L.nat ? '' : ', sem natação'}` +
       `${L.lua ? ' (Círculo da Lua)' : ''}.`) +
     (` ` +
-      (f.sis === '2014'
+      (ficha.sis === '2014'
         ? 'Você usa os PV da besta; ao zerar, volta com o dano restante.'
         : 'Você mantém seus PV e ganha ' + L.temp + ' PV temporários ao se transformar.') +
       `</p>
 `) +
     (` ` +
-      (fm && f.sis === '2014'
+      (fm && ficha.sis === '2014'
         ? `<div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><span>PV da forma</span><button class="btn sm" data-a="formapv" data-v="-1">−</button>` +
-          `<b>${f.forma.pv}/${fm[4]}</b><button class="btn sm" data-a="formapv" data-v="1">+</button></div>`
+          `<b>${ficha.forma.pv}/${fm[4]}</b><button class="btn sm" data-a="formapv" data-v="1">+</button></div>`
         : '') +
       `
 `) +

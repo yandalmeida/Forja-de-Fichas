@@ -1,7 +1,7 @@
-function destruicaoConjurada(f, sp, nivel) {
+function destruicaoConjurada(ficha, sp, nivel) {
   if (!destruicaoDe(sp.nome)) return false;
-  f.destPend = { n: sp.nome, nv: nivel };
-  salvaFicha(f);
+  ficha.destPend = { n: sp.nome, nv: nivel };
+  salvaFicha(ficha);
   return true;
 }
 /* exported destruicoesNoAcerto, destruicaoAplica, destruicaoConjurada */

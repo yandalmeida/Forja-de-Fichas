@@ -10,13 +10,13 @@ function cpTokenListaHTML() {
     return '<div class="ofv"><h2>👤 Tokens</h2><p>Crie um personagem de Cyberpunk para estilizar ' + 'o token dele na mesa.</p></div>';
   }
   const cartoes = lista
-    .map(f => {
-      const moldura = (CP_MOLDURAS.find(m => m[0] === (f.tokAnel || {}).e) || ['', 'Simples'])[1];
-      const imagem = f.tokImg ? 'imagem própria' : f.foto ? 'usando o retrato' : 'sem imagem';
+    .map(ficha => {
+      const moldura = (CP_MOLDURAS.find(m => m[0] === (ficha.tokAnel || {}).e) || ['', 'Simples'])[1];
+      const imagem = ficha.tokImg ? 'imagem própria' : ficha.foto ? 'usando o retrato' : 'sem imagem';
       return (
-        `<div class="card fc" data-a="cpTokEd" data-id="${esc(f.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">
+        `<div class="card fc" data-a="cpTokEd" data-id="${esc(ficha.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">
 ` +
-        `      ${tokenPreviaHTML(f, 64)}<div style="min-width:0"><b>${esc(f.nome || 'Sem nome')}</b>
+        `      ${tokenPreviaHTML(ficha, 64)}<div style="min-width:0"><b>${esc(ficha.nome || 'Sem nome')}</b>
       <div class="mute" style="font-size:13px">${imagem} ·` +
         ` moldura ${esc(moldura.toLowerCase())}</div>
       <div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar` +
@@ -34,11 +34,11 @@ function cpTokenListaHTML() {
 
 /* um personagem novo de Cyberpunk começa com a moldura neon, a não ser que o jogador já tenha escolhido outra */
 function cpTokenAbre(id) {
-  const f = fichas[id];
-  if (!f) return;
-  if (!f.tokAnel || !f.tokAnel.e) {
-    f.tokAnel = { ...(f.tokAnel || {}), e: 'neon' };
-    salvaFicha(f);
+  const ficha = fichas[id];
+  if (!ficha) return;
+  if (!ficha.tokAnel || !ficha.tokAnel.e) {
+    ficha.tokAnel = { ...(ficha.tokAnel || {}), e: 'neon' };
+    salvaFicha(ficha);
   }
   abreJanela(cpTokenEditorHTML(id));
 }

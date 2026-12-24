@@ -115,10 +115,10 @@ Object.assign(act, {
     await SUPABASE.from('denuncias').update({ estado: b.dataset.k }).eq('id', +b.dataset.v);
     abrePainelDev();
   },
-  medalhaescolhe(b) {
-    $('#md-chave').value = b.dataset.v;
-    document.querySelectorAll('#modalroot .medalhaEscolha').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    const d = MEDALHAS[b.dataset.v];
+  medalhaescolhe(botao) {
+    $('#md-chave').value = botao.dataset.v;
+    document.querySelectorAll('#modalroot .medalhaEscolha').forEach(x => x.setAttribute('aria-pressed', String(x === botao)));
+    const d = MEDALHAS[botao.dataset.v];
     $('#md-escolhida').textContent = `${d.nome}: ${d.texto}`;
     $('#md-aviso').textContent = '';
   },

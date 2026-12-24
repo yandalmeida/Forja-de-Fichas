@@ -1,30 +1,33 @@
 /* ================= TRAÇOS DE ESPÉCIE ================= */
-function recursosDaEspecie(f, t) {
-  const r = [...(t.res || []), ...((transformacaoAtiva(f) || {}).res || [])];
-  if (t.esc && f.espEsc && t.esc.op[f.espEsc] && t.esc.op[f.espEsc][1]) r.push(t.esc.op[f.espEsc][1]);
-  return caracteristicaTiraRecurso(f, r);
+function recursosDaEspecie(ficha, t) {
+  const r = [...(t.res || []), ...((transformacaoAtiva(ficha) || {}).res || [])];
+  if (t.esc && ficha.espEsc && t.esc.op[ficha.espEsc] && t.esc.op[ficha.espEsc][1]) r.push(t.esc.op[ficha.espEsc][1]);
+  return caracteristicaTiraRecurso(ficha, r);
 }
-function defesaEspecieHTML(f) {
-  const t = tracosDe(f) || {};
+function defesaEspecieHTML(ficha) {
+  const tracos = tracosDe(ficha) || {};
   const it = [];
-  const rr = recursosDaEspecie(f, t),
-    sp = especieDe(f),
-    mv = movimentoDe(f),
-    TF = transformacaoAtiva(f);
-  if (TF) it.push(['Forma atual', TF.n]);
-  if (ehPacoteDaOficina(sp.pk) && sp.tam) it.push(['Tamanho', sp.tam]);
+  const rr = recursosDaEspecie(ficha, tracos),
+    especie = especieDe(ficha),
+    mv = movimentoDe(ficha),
+    transformacao = transformacaoAtiva(ficha);
+  if (transformacao) it.push(['Forma atual', transformacao.n]);
+  if (ehPacoteDaOficina(especie.pk) && especie.tam) it.push(['Tamanho', especie.tam]);
   TIPOS_DE_DESLOCAMENTO.forEach(([q, n]) => {
     if (mv[q]) it.push([n, String(mv[q]).replace('.', ',') + ' m' + (q === 'voo' && mv.paira ? ' (paira)' : '')]);
   });
-  if (t.vcega || (TF && +TF.vcega)) it.push(['Percepção às cegas', Math.max(+t.vcega || 0, (TF && +TF.vcega) || 0) + ' m']);
-  if (ehPacoteDaOficina(sp.pk) && (sp.idi || []).length) it.push(['Idiomas da espécie', sp.idi.join(', ') + (sp.idiX ? ' + ' + sp.idiX + ' à escolha' : '')]);
-  if (t.dv || (TF && +TF.dv)) it.push(['Visão no escuro', Math.max(+t.dv || 0, (TF && +TF.dv) || 0) + ' m']);
+  if (tracos.vcega || (transformacao && +transformacao.vcega))
+    it.push(['Percepção às cegas', Math.max(+tracos.vcega || 0, (transformacao && +transformacao.vcega) || 0) + ' m']);
+  if (ehPacoteDaOficina(especie.pk) && (especie.idi || []).length)
+    it.push(['Idiomas da espécie', especie.idi.join(', ') + (especie.idiX ? ' + ' + especie.idiX + ' à escolha' : '')]);
+  if (tracos.dv || (transformacao && +transformacao.dv))
+    it.push(['Visão no escuro', Math.max(+tracos.dv || 0, (transformacao && +transformacao.dv) || 0) + ' m']);
   if (rr.length) it.push(['Resistências', rr.join(', ')]);
-  if (t.imu && t.imu.length) it.push(['Imunidades', t.imu.join(', ')]);
-  if (t.van && t.van.length) it.push(['Vantagem em', t.van.join('; ')]);
+  if (tracos.imu && tracos.imu.length) it.push(['Imunidades', tracos.imu.join(', ')]);
+  if (tracos.van && tracos.van.length) it.push(['Vantagem em', tracos.van.join('; ')]);
   if (!it.length) return '';
   return (
-    `<div class="card"><h3>Defesas e sentidos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(especieDe(f).n)}</span>` +
+    `<div class="card"><h3>Defesas e sentidos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(especieDe(ficha).n)}</span>` +
     (`</h3>` +
       it
         .map(
@@ -36,50 +39,50 @@ function defesaEspecieHTML(f) {
       `</div>`)
   );
 }
-function especieHTML(f, c) {
-  const t = tracosDe(f),
-    sp = especieDe(f);
-  if (!t)
-    return sp && sp.n
-      ? `<div class="card"><h3>Traços de ${esc(sp.n)} ${sp.pk ? seloHTML(sp.pk) : ''}</h3>` +
-          `${sp.nota ? `<p style="margin:0">${esc(sp.nota)}</p>` : ''}${caracteristicaLista(f, 'e')}${caracteristicaBotaoEspecie(f)}${caracteristicasRemovidasHTML(f, 'e')}</div>`
+function especieHTML(ficha, contas) {
+  const tracos = tracosDe(ficha),
+    especie = especieDe(ficha);
+  if (!tracos)
+    return especie && especie.n
+      ? `<div class="card"><h3>Traços de ${esc(especie.n)} ${especie.pk ? seloHTML(especie.pk) : ''}</h3>` +
+          `${especie.nota ? `<p style="margin:0">${esc(especie.nota)}</p>` : ''}${caracteristicaLista(ficha, 'e')}${caracteristicaBotaoEspecie(ficha)}${caracteristicasRemovidasHTML(ficha, 'e')}</div>`
       : '';
-  const ER = nivelMaximo(f) > 20 && window.EPICO.RACA[f.especie + (f.sis === '2014' && window.EPICO.RACA[f.especie + '_14'] ? '_14' : '')],
-    tt = ER ? [...(t.tr || []), [ER[0] + ' (épico)', ER[1], 25]] : t.tr || [],
-    lv = c.lvl,
+  const ER = nivelMaximo(ficha) > 20 && window.EPICO.RACA[ficha.especie + (ficha.sis === '2014' && window.EPICO.RACA[ficha.especie + '_14'] ? '_14' : '')],
+    tt = ER ? [...(tracos.tr || []), [ER[0] + ' (épico)', ER[1], 25]] : tracos.tr || [],
+    lv = contas.lvl,
     on = tt.filter(x => !x[2] || lv >= x[2]),
     pr = tt.filter(x => x[2] && lv < x[2]);
-  const rr = recursosDaEspecie(f, t),
+  const rr = recursosDaEspecie(ficha, tracos),
     sen = [
-      t.dv ? 'Visão no escuro ' + t.dv + ' m' : '',
+      tracos.dv ? 'Visão no escuro ' + tracos.dv + ' m' : '',
       rr.length ? 'Resistência: ' + rr.join(', ') : '',
-      t.imu && t.imu.length ? 'Imunidade: ' + t.imu.join(', ') : ''
+      tracos.imu && tracos.imu.length ? 'Imunidade: ' + tracos.imu.join(', ') : ''
     ].filter(Boolean);
   return (
-    `<div class="card"><h3>Traços de ${esc(sp.n)} ${sp.pk ? seloHTML(sp.pk) : ''}<a class="btn sm ghost" href="#tomo/especies/` +
-    `${esc(encodeURIComponent(f.especie))}${f.sis === '2014' ? '/2014' : ''}">📚` +
+    `<div class="card"><h3>Traços de ${esc(especie.n)} ${especie.pk ? seloHTML(especie.pk) : ''}<a class="btn sm ghost" href="#tomo/especies/` +
+    `${esc(encodeURIComponent(ficha.especie))}${ficha.sis === '2014' ? '/2014' : ''}">📚` +
     ` Estudar</a>` +
     (`</h3>` +
-      (t.esc
-        ? `<div style="margin-bottom:10px"><label for="espesc">${t.esc.lab}</label><select id="espesc" data-f="espEsc" data-r>` +
-          `<option value="">— escolher —</option>${Object.entries(t.esc.op)
-            .map(([k, v]) => `<option value="${k}"${f.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
+      (tracos.esc
+        ? `<div style="margin-bottom:10px"><label for="espesc">${tracos.esc.lab}</label><select id="espesc" data-f="espEsc" data-r>` +
+          `<option value="">— escolher —</option>${Object.entries(tracos.esc.op)
+            .map(([k, v]) => `<option value="${k}"${ficha.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
             .join('')}</select>` +
           `</div>`
         : '') +
       (sen.length ? `<p class="mute" style="font-size:14px;margin-top:0">${esc(sen.join(' · '))}</p>` : '') +
       on
         .map(x => {
-          const kk = 'e:' + f.especie + ':' + x[0],
-            ov = (f.txt || {})[kk],
-            fe = edicaoDaCaracteristica(f, kk);
+          const kk = 'e:' + ficha.especie + ':' + x[0],
+            ov = (ficha.txt || {})[kk],
+            fe = edicaoDaCaracteristica(ficha, kk);
           if (fe.off) return '';
           return (
             `<div class="ft"><span class="lv">${x[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || x[0])}</b>` +
-            (ov != null || (f.fe && f.fe[kk]) ? ' <em>· editada</em>' : '') +
+            (ov != null || (ficha.fe && ficha.fe[kk]) ? ' <em>· editada</em>' : '') +
             `<p>${esc(ov != null ? ov : x[1])}</p>` +
             (/truque|magias\b|conjura/i.test(x[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(x[0])
-              ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(x[1]) ? 'mago' : ''}" data-tag="${esc(sp.n)}" data-livre="1">✨ Escolher` +
+              ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(x[1]) ? 'mago' : ''}" data-tag="${esc(especie.n)}" data-livre="1">✨ Escolher` +
                 ` magia da espécie</button>`
               : '') +
             `</div>` +
@@ -92,35 +95,35 @@ function especieHTML(f, c) {
         })
         .join('') +
       (pr.length ? `<p class="mute" style="font-size:14px;margin:10px 0 0">${pr.map(x => 'No nível ' + x[2] + ': ' + x[0]).join(' · ')}.</p>` : '') +
-      ((t.rs || []).length ? '<p class="mute" style="font-size:14px;margin:10px 0 0">Usos ficam em Recursos, na aba Combate.</p>' : '') +
-      `${caracteristicaLista(f, 'e')}${caracteristicaBotaoEspecie(f)}${caracteristicasRemovidasHTML(f, 'e')}${especieExtrasHTML(f, c, t, sp)}</div>`)
+      ((tracos.rs || []).length ? '<p class="mute" style="font-size:14px;margin:10px 0 0">Usos ficam em Recursos, na aba Combate.</p>' : '') +
+      `${caracteristicaLista(ficha, 'e')}${caracteristicaBotaoEspecie(ficha)}${caracteristicasRemovidasHTML(ficha, 'e')}${especieExtrasHTML(ficha, contas, tracos, especie)}</div>`)
   );
 }
-function especieExtrasHTML(f, c, t, sp) {
+function especieExtrasHTML(ficha, contas, tracos, sp) {
   let o = '';
-  const lv = c.lvl;
-  if ((t.mag || []).length)
+  const lv = contas.lvl;
+  if ((tracos.mag || []).length)
     o +=
       `<div style="margin-top:10px"><b style="font-size:14px">Magias da espécie</b>` +
-      t.mag
+      tracos.mag
         .map((m, i) => {
-          const tem = f.magias.some(x => String(x.nome).toLowerCase() === m.n.toLowerCase()),
+          const tem = ficha.magias.some(x => String(x.nome).toLowerCase() === m.n.toLowerCase()),
             ok = lv >= m.nv,
             d = MAGIAS_DND.porNome[m.n.toLowerCase()];
           return (
             `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">` +
             (`<span style="flex:1;min-width:0">${esc(m.n)} <span class="mute" style="font-size:13px">· ` +
-              (m.u === 'vontade' ? 'normal' : m.u === 'curto' ? '1×/descanso curto' : m.u === 'pb' ? c.pb + '×/descanso longo' : '1×/descanso longo') +
+              (m.u === 'vontade' ? 'normal' : m.u === 'curto' ? '1×/descanso curto' : m.u === 'pb' ? contas.pb + '×/descanso longo' : '1×/descanso longo') +
               `${m.nv > 1 ? ' · nível ' + m.nv : ''}${d ? '' : ' · não está no catálogo'}</span>`) +
             `</span>${tem ? '<span class="mute">✓ na ficha</span>' : ok && d ? `<button class="btn sm" data-a="espmag" data-v="${i}">+ Na ficha</button>` : ''}</div>`
           );
         })
         .join('') +
       `</div>`;
-  if ((t.nat || []).length)
-    o += `<div style="margin-top:10px"><b style="font-size:14px">Ataques naturais</b>${t.nat
+  if ((tracos.nat || []).length)
+    o += `<div style="margin-top:10px"><b style="font-size:14px">Ataques naturais</b>${tracos.nat
       .map((a, i) => {
-        const tem = f.armas.some(x => x.nome === a.n);
+        const tem = ficha.armas.some(x => x.nome === a.n);
         return (
           `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">` +
           `<span style="flex:1">${esc(a.n)} <span class="mute" style="font-size:13px">· ${esc(a.dado)} ${esc(a.tipo)}</span>` +

@@ -72,7 +72,7 @@ function campoForm(o) {
       inp('dado', 'Dado depois da criação (ex.: 2d6)');
   if (o.tipo === 'cpr_item') c += inp('custo', 'Custo (eb)', 'number');
   if (o.tipo === 'cpr_pnj') {
-    const W = o.armas || [],
+    const armas = o.armas || [],
       TP = [...Object.entries(CP_DV_POR_ALCANCE), ...Object.entries(CP_CORPO_A_CORPO)];
     c +=
       `<label>Nível<select id="cpo-nivel">` +
@@ -88,7 +88,7 @@ function campoForm(o) {
       (`<div class="cpofull cpow"><b>Armas</b>` +
         [0, 1, 2]
           .map(i => {
-            const w = W[i] || {},
+            const w = armas[i] || {},
               a = (k, n, t = 'text', ph = '') =>
                 `<label>${n}<input id="cpo-w${i}${k}" type="${t}" value="` +
                 esc(
@@ -187,10 +187,10 @@ function campoPodeLargar(seguir) {
   if (!telaDaOficina.ed || campoValores() === telaDaOficina.foto) return seguir();
   cpConfirma('Largar o que você estava criando? O que foi digitado e não salvo se perde.', seguir, 'Largar');
 }
-document.addEventListener('change', e => {
-  if (e.target && e.target.dataset && e.target.dataset.cpos != null) {
-    const novo = e.target.value;
-    e.target.value = telaDaOficina.t;
+document.addEventListener('change', evento => {
+  if (evento.target && evento.target.dataset && evento.target.dataset.cpos != null) {
+    const novo = evento.target.value;
+    evento.target.value = telaDaOficina.t;
     campoPodeLargar(() => {
       telaDaOficina.t = novo;
       telaDaOficina.ed = null;
@@ -200,10 +200,10 @@ document.addEventListener('change', e => {
 });
 
 Object.assign(act, {
-  cpoTipo(b) {
-    if (CAMPO_TIPOS[b.dataset.v])
+  cpoTipo(botao) {
+    if (CAMPO_TIPOS[botao.dataset.v])
       campoPodeLargar(() => {
-        telaDaOficina.t = b.dataset.v;
+        telaDaOficina.t = botao.dataset.v;
         telaDaOficina.ed = null;
         cpOficina();
       });
@@ -215,10 +215,10 @@ Object.assign(act, {
     if (i) i.focus();
   },
   cpoEdita(b) {
-    const o = CRIACOES[b.dataset.id];
-    if (!o) return;
+    const criacao = CRIACOES[b.dataset.id];
+    if (!criacao) return;
     campoPodeLargar(() => {
-      telaDaOficina.ed = clone(o);
+      telaDaOficina.ed = clone(criacao);
       cpOficina();
       scrollTo(0, 0);
     });
@@ -295,16 +295,16 @@ Object.assign(act, {
     });
   },
   cpoApaga(b) {
-    const o = CRIACOES[b.dataset.id];
-    if (!o) return;
+    const criacao = CRIACOES[b.dataset.id];
+    if (!criacao) return;
     cpConfirma(
-      'Apagar “' + (o.nome || '') + '”? Fichas que já usam continuam com a cópia delas.',
+      'Apagar “' + (criacao.nome || '') + '”? Fichas que já usam continuam com a cópia delas.',
       () => {
-        o.deleted = true;
-        o.updatedAt = Date.now();
-        if (telaDaOficina.ed && telaDaOficina.ed.id === o.id) telaDaOficina.ed = null;
+        criacao.deleted = true;
+        criacao.updatedAt = Date.now();
+        if (telaDaOficina.ed && telaDaOficina.ed.id === criacao.id) telaDaOficina.ed = null;
         gravaCriacoes();
-        enviaCriacao(o.id);
+        enviaCriacao(criacao.id);
         registraCriacoes();
         cpOficina();
       },

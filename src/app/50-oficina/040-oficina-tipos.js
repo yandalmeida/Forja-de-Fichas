@@ -54,43 +54,48 @@ function tiposDoModo() {
 document.addEventListener('change', e => {
   if (e.target.dataset && e.target.dataset.ofs !== undefined) act.oftipo({ dataset: { v: e.target.value } });
 });
-const descricaoDaCriacao = h =>
-  h.tipo === 'sub'
-    ? `${CLASSES[h.classe] ? CLASSES[h.classe].n : ''} · ${(h.feats || []).filter(x => x.n).length} características`
-    : h.tipo === 'tal'
-      ? CATEGORIA_DE_TALENTO[h.cat || 'geral']
-      : h.tipo === 'mag'
-        ? +h.nv
-          ? h.nv + 'º círculo'
+const descricaoDaCriacao = criacao =>
+  criacao.tipo === 'sub'
+    ? `${CLASSES[criacao.classe] ? CLASSES[criacao.classe].n : ''} · ${(criacao.feats || []).filter(x => x.n).length} características`
+    : criacao.tipo === 'tal'
+      ? CATEGORIA_DE_TALENTO[criacao.cat || 'geral']
+      : criacao.tipo === 'mag'
+        ? +criacao.nv
+          ? criacao.nv + 'º círculo'
           : 'Truque'
-        : h.tipo === 'bg'
-          ? ({ ambos: '2024 e 2014', 2024: 'D&D 2024', 2014: '5e 2014' }[h.sis] || '') + ' · ' + (h.sk || []).map(k => NOME_DA_PERICIA[k]).join(', ')
-          : h.tipo === 'esp'
+        : criacao.tipo === 'bg'
+          ? ({ ambos: '2024 e 2014', 2024: 'D&D 2024', 2014: '5e 2014' }[criacao.sis] || '') +
+            ' · ' +
+            (criacao.sk || []).map(k => NOME_DA_PERICIA[k]).join(', ')
+          : criacao.tipo === 'esp'
             ? [
-                h.tam || 'Médio',
-                String(+h.m || 9).replace('.', ',') + ' m',
-                +h.voo ? 'voo ' + String(+h.voo).replace('.', ',') + ' m' : '',
-                (h.etr || []).filter(x => x.n).length + ' traços'
+                criacao.tam || 'Médio',
+                String(+criacao.m || 9).replace('.', ',') + ' m',
+                +criacao.voo ? 'voo ' + String(+criacao.voo).replace('.', ',') + ' m' : '',
+                (criacao.etr || []).filter(x => x.n).length + ' traços'
               ]
                 .filter(Boolean)
                 .join(' · ')
-            : h.tipo === 'mon'
-              ? [h.tam, h.tipoM, 'ND ' + (h.nd || '0'), 'CA ' + (h.ca || 10), 'PV ' + pvDoMonstro(h)].filter(Boolean).join(' · ')
-              : h.tipo === 'tab'
-                ? tabelaLinhas(h).length + ' resultados'
-                : h.tipo === 'arma'
-                  ? [h.dado, h.tipo2, (h.props || []).map(k => (PROPRIEDADES_DA_ARMA.find(p => p[0] === k) || [undefined, k])[1]).join(', ')]
+            : criacao.tipo === 'mon'
+              ? [criacao.tam, criacao.tipoM, 'ND ' + (criacao.nd || '0'), 'CA ' + (criacao.ca || 10), 'PV ' + pvDoMonstro(criacao)].filter(Boolean).join(' · ')
+              : criacao.tipo === 'tab'
+                ? tabelaLinhas(criacao).length + ' resultados'
+                : criacao.tipo === 'arma'
+                  ? [criacao.dado, criacao.tipo2, (criacao.props || []).map(k => (PROPRIEDADES_DA_ARMA.find(p => p[0] === k) || [undefined, k])[1]).join(', ')]
                       .filter(Boolean)
                       .join(' · ')
-                  : h.tipo === 'armd'
-                    ? ({ l: 'Leve', m: 'Média', p: 'Pesada', e: 'Escudo' }[h.cat] || '') + ' · ' + (h.cat === 'e' ? '+' : 'CA ') + (+h.ca || 0)
-                    : h.tipo === 'tok'
+                  : criacao.tipo === 'armd'
+                    ? ({ l: 'Leve', m: 'Média', p: 'Pesada', e: 'Escudo' }[criacao.cat] || '') +
+                      ' · ' +
+                      (criacao.cat === 'e' ? '+' : 'CA ') +
+                      (+criacao.ca || 0)
+                    : criacao.tipo === 'tok'
                       ? [
-                          h.pasta ? '📁 ' + h.pasta : 'Token',
-                          +h.pv ? 'PV ' + h.pv : '',
-                          h.ca !== '' && h.ca != null ? 'CA ' + h.ca : '',
-                          h.dados && h.dados.mon ? 'com ficha de monstro' : ''
+                          criacao.pasta ? '📁 ' + criacao.pasta : 'Token',
+                          +criacao.pv ? 'PV ' + criacao.pv : '',
+                          criacao.ca !== '' && criacao.ca != null ? 'CA ' + criacao.ca : '',
+                          criacao.dados && criacao.dados.mon ? 'com ficha de monstro' : ''
                         ]
                           .filter(Boolean)
                           .join(' · ')
-                      : 'Item' + (h.sint ? ' · sintonização' : '');
+                      : 'Item' + (criacao.sint ? ' · sintonização' : '');

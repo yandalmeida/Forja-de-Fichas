@@ -3,10 +3,10 @@
    e são aplicados por situacaoAplica (talentoDeGolpeAplica). */
 
 /* tipo de dano da arma: o da ficha ou, se faltar, o da tabela de armas (ARMAS_DND) */
-function tipoDaArma(w) {
-  const proprio = tiposDe(w.tipo || w.tipo2 || '')[0];
+function tipoDaArma(nome) {
+  const proprio = tiposDe(nome.tipo || nome.tipo2 || '')[0];
   if (proprio) return proprio;
-  const base = tiraAcentos(String(armaBase(w) || w.nome || '')).toLowerCase();
+  const base = tiraAcentos(String(armaBase(nome) || nome.nome || '')).toLowerCase();
   const linha = ARMAS_DND.find(x => tiraAcentos(x[0]).toLowerCase() === base);
   return linha ? linha[2] : '';
 }
@@ -22,20 +22,20 @@ const TALENTOS_DE_GOLPE = [
   { id: 'investida', tal: ['investida'], corpo: true, grupo: 'investida', n: 'Investida: +1d8', mot: 'se andou 3 m em linha reta até o alvo' },
   { id: 'investidaemp', tal: ['investida'], corpo: true, grupo: 'investida', n: 'Investida: empurrar 3 m', mot: 'se andou 3 m em linha reta até o alvo' }
 ];
-function talentosDeGolpe(f, w, src) {
-  if (f.sis === '2014') return [];
-  const tipo = tipoDaArma(w);
-  const corpo = w.flag !== 'r';
+function talentosDeGolpe(ficha, nome, src) {
+  if (ficha.sis === '2014') return [];
+  const tipo = tipoDaArma(nome);
+  const corpo = nome.flag !== 'r';
   // opções do mesmo grupo (as duas do Mestre de Escudo, as duas da Investida) valem uma vez por turno, juntas
   const usou = x => situacaoUsou(src, x.id) || (!!x.grupo && TALENTOS_DE_GOLPE.some(y => y.grupo === x.grupo && situacaoUsou(src, y.id)));
-  const vale = x => (!x.tipo || x.tipo === tipo) && (!x.escudo || (f.escudo && corpo)) && (!x.corpo || corpo);
-  return TALENTOS_DE_GOLPE.filter(x => temTalento(f, x.tal) && vale(x) && modoDaOportunidade(f, x.id) !== 'n' && !usou(x)).map(x => ({
+  const vale = x => (!x.tipo || x.tipo === tipo) && (!x.escudo || (ficha.escudo && corpo)) && (!x.corpo || corpo);
+  return TALENTOS_DE_GOLPE.filter(x => temTalento(ficha, x.tal) && vale(x) && modoDaOportunidade(ficha, x.id) !== 'n' && !usou(x)).map(x => ({
     id: x.id,
     n: x.n,
     tp: '',
     mot: x.mot,
     livre: !x.grupo,
-    modo: modoDaOportunidade(f, x.id)
+    modo: modoDaOportunidade(ficha, x.id)
   }));
 }
 /* primeiro dado da expressão de dano ('1d8+3' → 'd8') */
@@ -89,10 +89,10 @@ function melhorDeDuas(rola) {
 /* Combate com Armas Grandes (estilo de 2024): em arma de duas mãos ou versátil, 1 e 2 nos dados da arma contam como 3 */
 const ARMAS_DUAS_MAOS = ['alabarda', 'espada grande', 'glaive', 'machado grande', 'malho', 'pique', 'lanca de montaria'];
 const ARMAS_VERSATEIS = ['bordao', 'lanca', 'tridente', 'espada longa', 'machado de batalha', 'martelo de guerra'];
-function minimoDaArma(f, w) {
-  if (f.sis === '2014' || !temTalento(f, ['armasduas']) || w.flag === 'r') return 0;
-  const base = tiraAcentos(String(armaBase(w) || w.nome || '')).toLowerCase();
-  const props = (w.props || []).map(x => tiraAcentos(String(x)).toLowerCase());
+function minimoDaArma(f, nome) {
+  if (f.sis === '2014' || !temTalento(f, ['armasduas']) || nome.flag === 'r') return 0;
+  const base = tiraAcentos(String(armaBase(nome) || nome.nome || '')).toLowerCase();
+  const props = (nome.props || []).map(x => tiraAcentos(String(x)).toLowerCase());
   const grande = ARMAS_DUAS_MAOS.includes(base) || ARMAS_VERSATEIS.includes(base) || props.some(x => /duas maos|versatil/.test(x));
   return grande ? 3 : 0;
 }

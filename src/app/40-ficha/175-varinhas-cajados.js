@@ -30,10 +30,10 @@ const MAGIAS_DE_ITEM = {
     ['Compreender Idiomas', 1, 0]
   ]
 };
-function magiasDosItens(f) {
-  if (!f || !Array.isArray(f.magias) || !Array.isArray(f.itens) || typeof MAGIAS_DND === 'undefined') return;
+function magiasDosItens(ficha) {
+  if (!ficha || !Array.isArray(ficha.magias) || !Array.isArray(ficha.itens) || typeof MAGIAS_DND === 'undefined') return;
   const devem = [];
-  for (const item of f.itens) {
+  for (const item of ficha.itens) {
     for (const [nome, custo, cd] of MAGIAS_DE_ITEM[item.k] || []) {
       const def = MAGIAS_DND.porNome[nome.toLowerCase()];
       if (def) devem.push({ nome, nv: +def.nv || 0, item: item.n, custo, cd });
@@ -42,11 +42,11 @@ function magiasDosItens(f) {
   const chave = m => m.nome + '|' + m.item;
   const querem = new Set(devem.map(chave));
   // tira as que vieram de item e não valem mais (o item saiu)
-  f.magias = f.magias.filter(m => m.tag !== 'item' || !m.def || querem.has(m.nome + '|' + m.def.carga));
-  const tem = new Set(f.magias.filter(m => m.tag === 'item' && m.def).map(m => m.nome + '|' + m.def.carga));
+  ficha.magias = ficha.magias.filter(m => m.tag !== 'item' || !m.def || querem.has(m.nome + '|' + m.def.carga));
+  const tem = new Set(ficha.magias.filter(m => m.tag === 'item' && m.def).map(m => m.nome + '|' + m.def.carga));
   for (const x of devem) {
     if (tem.has(chave(x))) continue;
-    f.magias.push({ nome: x.nome, nv: x.nv, prep: true, tag: 'item', def: { carga: x.item, custo: x.custo, ...(x.cd ? { cd: x.cd } : {}) } });
+    ficha.magias.push({ nome: x.nome, nv: x.nv, prep: true, tag: 'item', def: { carga: x.item, custo: x.custo, ...(x.cd ? { cd: x.cd } : {}) } });
   }
 }
 /* cargas que um uso gasta */

@@ -12,10 +12,10 @@ Object.assign(act, {
     criacaoAberta = criacaoNova(tipoNaOficina);
     desenhaEditorDeCriacao();
   },
-  ofexemplo(b) {
-    const exemplo = exemploDaOficina(b.dataset.v);
+  ofexemplo(botao) {
+    const exemplo = exemploDaOficina(botao.dataset.v);
     if (!exemplo) return;
-    criacaoAberta = { ...criacaoNova(b.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
+    criacaoAberta = { ...criacaoNova(botao.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
     desenhaEditorDeCriacao();
   },
   srdver(b) {
@@ -58,11 +58,11 @@ Object.assign(act, {
         `<button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
   },
-  monrol(b) {
-    const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
+  monrol(botao) {
+    const h0 = CRIACOES[botao.dataset.id] || monstrosMostrados[botao.dataset.id];
     if (!h0) return;
     const h = { ...monstroVazio(), ...h0, at: { ...monstroVazio().at, ...(h0.at || {}) } },
-      [t, k] = b.dataset.k.split(':');
+      [t, k] = botao.dataset.k.split(':');
     const X = z => comVantagem(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
     if (t === 'ini') rolaD20(h.nome + ' · Iniciativa', iniciativaDoMonstro(h), X('ini'));
     else if (t === 'chk') rolaD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
@@ -75,11 +75,11 @@ Object.assign(act, {
   monatk(b) {
     antesDoAtaqueDoMonstro(b, true, () => act.monatk_(b));
   },
-  mondmg(b) {
-    const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
+  mondmg(botao) {
+    const h0 = CRIACOES[botao.dataset.id] || monstrosMostrados[botao.dataset.id];
     if (!h0) return;
     const h = { ...monstroVazio(), ...h0, at: { ...monstroVazio().at, ...(h0.at || {}) } },
-      x = h[b.dataset.g][+b.dataset.i];
+      x = h[botao.dataset.g][+botao.dataset.i];
     rolaLivre('Dano · ' + h.nome + ' · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), danoDoMonstro(h, x));
   },
   monsk(b) {
@@ -202,18 +202,18 @@ Object.assign(act, {
   ftokgen(b) {
     abreJanela(tokenGenericoHTML(b.dataset.id, b.dataset.alvo || ''));
   },
-  ftokpick(b) {
-    const id = b.dataset.id;
+  ftokpick(botao) {
+    const id = botao.dataset.id;
     let u = '';
-    if (b.dataset.h) {
-      const h = CRIACOES[b.dataset.h];
+    if (botao.dataset.h) {
+      const h = CRIACOES[botao.dataset.h];
       u = (h && h.img) || '';
     } else {
-      const x = TOKENS_GENERICOS[+b.dataset.g];
+      const x = TOKENS_GENERICOS[+botao.dataset.g];
       if (x) u = imagemGenerica(x);
     }
     if (!u) return;
-    const al = b.dataset.alvo || '';
+    const al = botao.dataset.alvo || '';
     abreJanela(tokenDaFichaEditorHTML(id));
     mudaTokenDaFicha(id, f => {
       if (al.startsWith('pv:')) {
@@ -237,10 +237,10 @@ Object.assign(act, {
   ftoked(b) {
     abreJanela(tokenDaFichaEditorHTML(b.dataset.id));
   },
-  ftokan(b) {
-    mudaTokenDaFicha(b.dataset.id, f => {
-      f.tokAnel = { ...(f.tokAnel || {}), [b.dataset.k]: b.dataset.v };
-      if (!f.tokAnel[b.dataset.k]) delete f.tokAnel[b.dataset.k];
+  ftokan(botao) {
+    mudaTokenDaFicha(botao.dataset.id, f => {
+      f.tokAnel = { ...(f.tokAnel || {}), [botao.dataset.k]: botao.dataset.v };
+      if (!f.tokAnel[botao.dataset.k]) delete f.tokAnel[botao.dataset.k];
     });
   },
   hbnovotok() {
@@ -285,11 +285,13 @@ Object.assign(act, {
   },
   ofpdel(b) {
     const p = b.dataset.v,
-      n = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === tipoNaOficina && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
+      quantos = Object.values(CRIACOES).filter(
+        h => h && !h.deleted && h.tipo === tipoNaOficina && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))
+      ).length;
     abreJanela(
       `<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>` +
-        (n
-          ? `As ${n} criação(ões) de dentro não são apagadas: voltam para ${p.includes('/') ? 'a pasta de cima' : 'fora das pastas'}.`
+        (quantos
+          ? `As ${quantos} criação(ões) de dentro não são apagadas: voltam para ${p.includes('/') ? 'a pasta de cima' : 'fora das pastas'}.`
           : 'A pasta está vazia.') +
         `</p>` +
         `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
@@ -297,29 +299,29 @@ Object.assign(act, {
     );
   },
   ofmover(b) {
-    const h = CRIACOES[b.dataset.id];
-    if (!h) return;
+    const criacao = CRIACOES[b.dataset.id];
+    if (!criacao) return;
     const P = pastasDoTipo(tipoNaOficina);
     abreJanela(
-      `<h3>📁 Mover “${esc(h.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto">` +
-        (`<button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora` +
+      `<h3>📁 Mover “${esc(criacao.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto">` +
+        (`<button class="btn${!criacao.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(criacao.id)}" data-v="">Fora` +
           (` das pastas</button>` +
             P.map(
               p =>
-                `<button class="btn${h.pasta === p ? ' pri' : ''}" style="justify-content:flex-start;padding-left:${12 + 14 * (p.split('/').length - 1)}px"` +
-                ` data-a="ofmoverok" data-id="${esc(h.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`
+                `<button class="btn${criacao.pasta === p ? ' pri' : ''}" style="justify-content:flex-start;padding-left:${12 + 14 * (p.split('/').length - 1)}px"` +
+                ` data-a="ofmoverok" data-id="${esc(criacao.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`
             ).join('') +
             `</div>`)) +
         `<label for="ofp-n" style="margin-top:6px">Ou crie um grupo novo</label><div class="expr"><input id="ofp-n" maxlength="60" placeholder="Nome do grupo">` +
-        `<button class="btn" data-a="ofmovernovo" data-id="${esc(h.id)}">Criar e mover</button></div>`
+        `<button class="btn" data-a="ofmovernovo" data-id="${esc(criacao.id)}">Criar e mover</button></div>`
     );
   },
   async crshare(b) {
-    const h = CRIACOES[b.dataset.id];
-    if (!h || !usuarioLogado) return;
+    const criacao = CRIACOES[b.dataset.id];
+    if (!criacao || !usuarioLogado) return;
     const cr = await modulo('compartilhar');
-    if (!h.compartilhada) cr.marcaCriacao(h.id, true);
-    abreJanela(cr.compartilharCriacaoHTML(h.id));
+    if (!criacao.compartilhada) cr.marcaCriacao(criacao.id, true);
+    abreJanela(cr.compartilharCriacaoHTML(criacao.id));
     if (view === 'oficina') desenhaOficina();
   },
   async crpara(b) {
@@ -329,32 +331,38 @@ Object.assign(act, {
     mostraRolagem({ label: 'Compartilhamento', total: '✓', det: 'O link deixou de funcionar. Quem já guardou uma cópia continua com ela.' });
   },
   crcopia() {
-    const i = $('#cr-l'),
+    const elemento = $('#cr-l'),
       ok = () => mostraRolagem({ label: 'Link copiado', total: '✓', det: 'Mande para quem quiser.' });
     const velho = () => {
-      i.select();
+      elemento.select();
       document.execCommand('copy');
       ok();
     };
     try {
-      navigator.clipboard.writeText(i.value).then(ok, velho);
+      navigator.clipboard.writeText(elemento.value).then(ok, velho);
     } catch (e) {
       velho();
     }
   },
-  async crmesa(b) {
-    const h = CRIACOES[b.dataset.id];
-    if (!h || !SESSAO) return;
-    b.disabled = true;
-    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + (await modulo('compartilhar')).linkDaCriacao(usuarioLogado.id, h.id));
-    b.textContent = '✓ Enviado para a mesa';
+  async crmesa(botao) {
+    const criacao = CRIACOES[botao.dataset.id];
+    if (!criacao || !SESSAO) return;
+    botao.disabled = true;
+    await chatEnvia(
+      TIPOS[criacao.tipo][0] +
+        ' “' +
+        String(criacao.nome || '').slice(0, 80) +
+        '”: ' +
+        (await modulo('compartilhar')).linkDaCriacao(usuarioLogado.id, criacao.id)
+    );
+    botao.textContent = '✓ Enviado para a mesa';
   },
-  crver(b) {
-    let i = b.dataset.id;
+  crver(botao) {
+    let i = botao.dataset.id;
     try {
       i = decodeURIComponent(i);
     } catch (e) {}
-    abreCriacaoRecebida(b.dataset.u, i);
+    abreCriacaoRecebida(botao.dataset.u, i);
   },
   async crguarda(b) {
     b.disabled = true;
@@ -372,58 +380,58 @@ Object.assign(act, {
         '<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button></div>'
     );
   },
-  async mptoksrd(b) {
-    const h = monstroDoSrd(b.dataset.id);
+  async mptoksrd(botao) {
+    const h = monstroDoSrd(botao.dataset.id);
     if (!h) return;
-    return tokenMonstroCria(b, h);
+    return tokenMonstroCria(botao, h);
   },
   /* lixeira no cartão da Oficina: pede confirmação antes de apagar */
   ofapagar(b) {
-    const h = CRIACOES[b.dataset.id];
-    if (!h) return;
+    const criacao = CRIACOES[b.dataset.id];
+    if (!criacao) return;
     const usado =
-      h.tipo === 'tok'
+      criacao.tipo === 'tok'
         ? 'Mesas que já têm este token no mapa continuam com ele; ele só sai da biblioteca.'
         : 'Fichas que já usam este item podem perder a referência a ele.';
     abreJanela(
-      `<h3>🗑 Apagar “${esc(h.nome || 'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
+      `<h3>🗑 Apagar “${esc(criacao.nome || 'Sem nome')}”?</h3><p>${usado}</p><p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
 ` +
         `     <div class="row" style="justify-content:flex-end;gap:8px">` +
-        `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofapagarok" data-id="${esc(h.id)}">Apagar</button>` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofapagarok" data-id="${esc(criacao.id)}">Apagar</button>` +
         `</div>`
     );
   },
   /* apagar o token de um personagem: a ficha fica, só o token volta ao retrato e ao anel padrão */
   ftokapagar(b) {
-    const f = fichas[b.dataset.id];
-    if (!f) return;
+    const ficha = fichas[b.dataset.id];
+    if (!ficha) return;
     abreJanela(
-      `<h3>🗑 Apagar o token de ${esc(f.nome || 'personagem')}?</h3><p>A ficha não é apagada. O token perde a imagem própria, o anel, os estágios` +
+      `<h3>🗑 Apagar o token de ${esc(ficha.nome || 'personagem')}?</h3><p>A ficha não é apagada. O token perde a imagem própria, o anel, os estágios` +
         ` de vida e o tamanho escolhido, e as mesas voltam a mostrar o retrato da ficha.</p>` +
         `<p class="mute" style="font-size:14px">Isso não pode ser desfeito.</p>
      <div class="row" style="justify-content:flex-end;gap:8px">` +
-        `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ftokapagarok" data-id="${esc(f.id)}">Apagar o token</button>` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ftokapagarok" data-id="${esc(ficha.id)}">Apagar o token</button>` +
         `</div>`
     );
   },
   ftokapagarok(b) {
-    const f = fichas[b.dataset.id];
-    if (!f) return;
-    mudaTokenDaFicha(f.id, ficha => TOKEN_CAMPOS.forEach(campo => delete ficha[campo]));
+    const ficha = fichas[b.dataset.id];
+    if (!ficha) return;
+    mudaTokenDaFicha(ficha.id, ficha => TOKEN_CAMPOS.forEach(campo => delete ficha[campo]));
     fechaJanela();
     desenhaOficina();
-    mostraRolagem({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(f.nome || 'personagem') + ' voltou ao retrato da ficha.' });
+    mostraRolagem({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(ficha.nome || 'personagem') + ' voltou ao retrato da ficha.' });
   },
   ofapagarok(b) {
-    const h = CRIACOES[b.dataset.id];
-    if (!h) return;
-    h.deleted = true;
-    h.updatedAt = Date.now();
+    const criacao = CRIACOES[b.dataset.id];
+    if (!criacao) return;
+    criacao.deleted = true;
+    criacao.updatedAt = Date.now();
     gravaCriacoes();
-    enviaCriacao(h.id);
+    enviaCriacao(criacao.id);
     registraCriacoes();
     fechaJanela();
     desenhaOficina();
-    mostraRolagem({ label: 'Oficina', total: '🗑', det: esc(h.nome || 'Item') + ' foi apagado.' });
+    mostraRolagem({ label: 'Oficina', total: '🗑', det: esc(criacao.nome || 'Item') + ' foi apagado.' });
   }
 });

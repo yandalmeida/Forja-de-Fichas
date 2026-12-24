@@ -186,16 +186,16 @@ const seloHTML = pk => {
 };
 const nomeDoPacote = pk => String(NOME_DOS_PACOTES[pk] || '').replace(/ \((homebrew|UA)\)$/, '');
 /* nome do livro para a lista; em ficha que não é de 2014, marca o que veio das regras de 2014 */
-const etiquetaDoLivro = (pk, o) =>
+const etiquetaDoLivro = (pk, ficha) =>
   !pk || pk === 'phb24' || pk === 'phb14'
     ? ''
     : pk === 'hb'
       ? ''
-      : ' · ' + nomeDoPacote(pk) + (PACOTES_2014.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(NOME_DOS_PACOTES[pk]) ? ' (2014)' : '');
+      : ' · ' + nomeDoPacote(pk) + (PACOTES_2014.includes(pk) && !(ficha && ficha.sis === '2014') && !/2014$/.test(NOME_DOS_PACOTES[pk]) ? ' (2014)' : '');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
-const opcoesComSelo = (L, sel, o) => {
+const opcoesComSelo = (L, sel, ficha) => {
   /* ficha de SW5e: só há o conteúdo do SW5e, sem os grupos do D&D; com o conteúdo expandido ligado, cada pacote vira um grupo */
-  if (ehSw(o)) {
+  if (ehSw(ficha)) {
     const opcoes = lista => lista.map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n)}</option>`).join('');
     const extras = Object.entries(SW_PACOTES)
       .map(([pk, nome]) => [nome, L.filter(([, v]) => v.pk === pk).sort((a, b) => a[1].n.localeCompare(b[1].n, 'pt'))])
@@ -220,7 +220,7 @@ const opcoesComSelo = (L, sel, o) => {
         G[g]
           .map(
             ([k, v]) =>
-              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (nomeDoPacote(v.pk) === v.n ? '' : etiquetaDoLivro(v.pk, o)))}</option>`
+              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (nomeDoPacote(v.pk) === v.n ? '' : etiquetaDoLivro(v.pk, ficha)))}</option>`
           )
           .join('') +
         `</optgroup>`
@@ -296,10 +296,10 @@ Object.entries({
 const especiesDaEdicao = o => (o && o.sis === '2014' ? PHB_2014.RACAS : ESPECIES),
   antecedentesDaEdicao = o => (o && o.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES);
 const nivelMaximo = o => ((o.packs || []).some(p => p === 'ep' || p === 'ep14') ? 30 : 20);
-const tracosDe = o => {
+const tracosDe = ficha => {
   const T = window.TRACOS || {},
-    t = (o.sis === '2014' && T[o.especie + '_14']) || T[o.especie] || null,
-    q = t && t.esc && o.espEsc && t.esc.op[o.espEsc],
+    t = (ficha.sis === '2014' && T[ficha.especie + '_14']) || T[ficha.especie] || null,
+    q = t && t.esc && ficha.espEsc && t.esc.op[ficha.espEsc],
     x = q && q[2];
   if (!x || typeof x !== 'object') return t;
   return (
@@ -313,12 +313,12 @@ const tracosDe = o => {
     })
   );
 };
-const especieMagia = (f, m, c) => {
+const especieMagia = (ficha, m, contas) => {
   const d = MAGIAS_DND.porNome[m.n.toLowerCase()];
   if (!d) return null;
-  const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: classeQueConjura(f, c), tag: especieDe(f).n, livre: true };
+  const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: classeQueConjura(ficha, contas), tag: especieDe(ficha).n, livre: true };
   if (m.ab) o.ab = m.ab;
-  if (m.u !== 'vontade' && d.nv > 0) o.usos = { max: m.u === 'pb' ? c.pb : 1, u: 0, r: m.u === 'pb' ? 'longo' : m.u };
+  if (m.u !== 'vontade' && d.nv > 0) o.usos = { max: m.u === 'pb' ? contas.pb : 1, u: 0, r: m.u === 'pb' ? 'longo' : m.u };
   return o;
 };
 const especieDe = o => especiesDaEdicao(o)[o.especie] || { n: '?', m: 9 },
@@ -333,11 +333,11 @@ function antecedenteProprio(o) {
     cus: true
   };
 }
-const opcoesDeAntecedente = (o, sel) =>
+const opcoesDeAntecedente = (ficha, sel) =>
   opcoesComSelo(
-    Object.entries(antecedentesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
+    Object.entries(antecedentesDaEdicao(ficha)).filter(([k, v]) => especieLiberada(ficha, v) || k === sel),
     sel,
-    o
+    ficha
   ) + `<option value="custom"${sel === 'custom' ? ' selected' : ''}>✎ Personalizado</option>`;
 const NOMES_DE_PACOTES_OPCIONAIS = [
   ...PACOTES_2024,
@@ -402,16 +402,16 @@ carregaPacote({ id: 'phb14', nativo2024: true, sub: PHB_2014.SUB });
 [window.PACK_XGE, window.PACK_TCE].forEach(P => P && carregaPacote({ ...P, id: P.id + '14', nativo2024: true }));
 
 for (const k in PHB_2014.TAL) TALENTOS_E_ITENS.T[k] = { ...PHB_2014.TAL[k], pk: 'phb14' };
-const magiaDoCatalogo = (f, n) => {
+const magiaDoCatalogo = (ficha, n) => {
   const k = String(n).toLowerCase(),
     d = MAGIAS_DND.porNome[k],
-    o = f && f.sis === '2014' && PHB_2014.MAG[k];
-  if (!d && f && f.magias) {
-    const sp = f.magias.find(x => x.def && String(x.nome).toLowerCase() === k);
-    if (sp)
+    o = ficha && ficha.sis === '2014' && PHB_2014.MAG[k];
+  if (!d && ficha && ficha.magias) {
+    const magia = ficha.magias.find(x => x.def && String(x.nome).toLowerCase() === k);
+    if (magia)
       return {
-        n: sp.nome,
-        nv: +sp.nv || 0,
+        n: magia.nome,
+        nv: +magia.nv || 0,
         esc: 'Personalizada',
         cl: [],
         raios: false,
@@ -419,33 +419,33 @@ const magiaDoCatalogo = (f, n) => {
         t: 'Ação',
         a: '—',
         dur: 'Instantânea',
-        ...sp.def,
-        dado: sp.def.dado || sp.dano || ''
+        ...magia.def,
+        dado: magia.def.dado || magia.dano || ''
       };
   }
   return d && o ? { ...d, ...o } : d;
 };
 /* pacotes do SW5e (pk 'sw5e...') só valem em fichas de SW5e (f.mundo==='sw5e'), e só eles valem nelas (ehSw em 070-sistema-regras) */
 const ehPacoteSw = pk => /^sw5e/.test(pk || '');
-const allowedDnd = f =>
+const allowedDnd = ficha =>
   new Set(
-    (f && f.sis) === 'hb'
+    (ficha && ficha.sis) === 'hb'
       ? Object.keys(NOME_DOS_PACOTES).filter(k => !k.endsWith('14'))
-      : (f && f.sis) === '2014'
-        ? ['phb14', ...((f && f.packs) || []).filter(p => p !== 'yan').map(p => p + '14')]
-        : ['phb24', ...((f && f.packs) || [])]
+      : (ficha && ficha.sis) === '2014'
+        ? ['phb14', ...((ficha && ficha.packs) || []).filter(p => p !== 'yan').map(p => p + '14')]
+        : ['phb24', ...((ficha && ficha.packs) || [])]
   );
 const pacotesDaFicha = f =>
   ehSw(f) ? new Set(['sw5e', 'sw5e_hb', ...((f && f.packs) || []).filter(ehPacoteSw)]) : new Set([...allowedDnd(f)].filter(p => !ehPacoteSw(p)));
-const pacoteLiberado = (f, x, lax) => {
+const pacoteLiberado = (ficha, x, lax) => {
   const pk = (x && x.pk) || 'phb24';
-  if (ehSw(f) || ehPacoteSw(pk)) return pacotesDaFicha(f).has(pk);
+  if (ehSw(ficha) || ehPacoteSw(pk)) return pacotesDaFicha(ficha).has(pk);
   if (lax) {
-    if (pk === 'dmg' || (f && f.sis === 'hb')) return true;
-    if (f && f.sis === '2014' && pk === 'phb24') return true;
-    if (((f && f.packs) || []).includes(pk)) return true;
+    if (pk === 'dmg' || (ficha && ficha.sis === 'hb')) return true;
+    if (ficha && ficha.sis === '2014' && pk === 'phb24') return true;
+    if (((ficha && ficha.packs) || []).includes(pk)) return true;
   }
-  return pacotesDaFicha(f).has(pk);
+  return pacotesDaFicha(ficha).has(pk);
 };
 /* conteúdo da Oficina (homebrew): o do D&D tem pk 'hb'; o criado na Oficina do SW5e tem pk 'sw5e_hb' (entra só nas fichas de SW5e,
    pelo pacoteLiberado, como os outros pacotes do SW5e). Ver pacoteDaCriacao em 50-oficina/010-homebrew-dados.js. */

@@ -5,16 +5,16 @@
    Cada aparelho cuida da própria ficha: desenhaIniciativa (20-mesa) chama combateAcabouNaMinhaFicha quando vê a iniciativa sumir. */
 const EFEITOS_QUE_ACABAM_COM_O_COMBATE = ['furia', 'armasag', 'votoini', 'falcao', 'unicornio'];
 
-function fimDeCombateNaFicha(f) {
+function fimDeCombateNaFicha(ficha) {
   let mudou = false;
-  f.res = f.res || {};
-  recursosDaFicha(f, calcula(f)).forEach(r => {
-    if (r.rest === 'combate' && +f.res[r.id]) {
-      f.res[r.id] = 0;
+  ficha.res = ficha.res || {};
+  recursosDaFicha(ficha, calcula(ficha)).forEach(r => {
+    if (r.rest === 'combate' && +ficha.res[r.id]) {
+      ficha.res[r.id] = 0;
       mudou = true;
     }
   });
-  const dx = f.dmgX || {};
+  const dx = ficha.dmgX || {};
   EFEITOS_QUE_ACABAM_COM_O_COMBATE.forEach(k => {
     if (dx[k]) {
       dx[k] = false;
@@ -35,11 +35,11 @@ function combateAcabouNaMinhaFicha() {
   }
   if (!combateEmCurso) return;
   combateEmCurso = false;
-  const f = minhaFicha();
-  if (!f || ehCpr(f) || soLeitura) return;
-  if (fimDeCombateNaFicha(f)) {
-    salvaFicha(f);
-    if (view === 'ficha' && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
+  const ficha = minhaFicha();
+  if (!ficha || ehCpr(ficha) || soLeitura) return;
+  if (fimDeCombateNaFicha(ficha)) {
+    salvaFicha(ficha);
+    if (view === 'ficha' && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
     avisaNaMesa('🏁 Combate encerrado: Fúria e recursos de "fim do combate" da sua ficha foram renovados.');
   }
 }

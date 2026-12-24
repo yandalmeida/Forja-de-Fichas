@@ -7,45 +7,45 @@ const TIPOS_DE_DESLOCAMENTO = [
   ['escal', 'Escalada'],
   ['cav', 'Escavação']
 ];
-function registraEspecies(h, k) {
-  const nm = (h.nome || 'Espécie').trim(),
+function registraEspecies(criacao, k) {
+  const nm = (criacao.nome || 'Espécie').trim(),
     mov = {};
   TIPOS_DE_DESLOCAMENTO.forEach(([q]) => {
-    if (+h[q] > 0) mov[q] = +h[q];
+    if (+criacao[q] > 0) mov[q] = +criacao[q];
   });
-  if (h.paira && mov.voo) mov.paira = true;
-  const idi = String(h.idi || '')
+  if (criacao.paira && mov.voo) mov.paira = true;
+  const idi = String(criacao.idi || '')
       .split(/[,;\n]/)
       .map(x => x.trim())
       .filter(Boolean),
-    sk = (h.sk || []).filter(x => NOME_DA_PERICIA[x]),
+    sk = (criacao.sk || []).filter(x => NOME_DA_PERICIA[x]),
     nota = [
-      h.tam && h.tam !== 'Médio' ? 'Tamanho ' + h.tam : '',
+      criacao.tam && criacao.tam !== 'Médio' ? 'Tamanho ' + criacao.tam : '',
       ...TIPOS_DE_DESLOCAMENTO.filter(([q]) => mov[q]).map(
         ([q, n]) => n + ' ' + String(mov[q]).replace('.', ',') + ' m' + (q === 'voo' && mov.paira ? ' (paira)' : '')
       ),
-      +h.pv ? '+' + h.pv + ' PV por nível' : '',
+      +criacao.pv ? '+' + criacao.pv + ' PV por nível' : '',
       sk.length ? 'Perícias: ' + sk.map(x => NOME_DA_PERICIA[x]).join(', ') : ''
     ]
       .filter(Boolean)
       .join(' · ');
   const base = {
     n: nm,
-    m: Math.max(0, +h.m || 9),
-    pk: pacoteDaCriacao(h),
-    pv: +h.pv || 0,
-    tam: h.tam || 'Médio',
+    m: Math.max(0, +criacao.m || 9),
+    pk: pacoteDaCriacao(criacao),
+    pv: +criacao.pv || 0,
+    tam: criacao.tam || 'Médio',
     mov,
     idi,
-    idiX: Math.max(0, +h.idiX || 0),
+    idiX: Math.max(0, +criacao.idiX || 0),
     skHB: sk,
     nota
   };
-  if (h.sis !== '2014') ESPECIES[k] = { ...base };
-  if (h.sis !== '2024') {
+  if (criacao.sis !== '2014') ESPECIES[k] = { ...base };
+  if (criacao.sis !== '2024') {
     const a = {};
     ATRIBUTOS.forEach(x => {
-      if (+(h.asi || {})[x]) a[x] = +(h.asi || {})[x];
+      if (+(criacao.asi || {})[x]) a[x] = +(criacao.asi || {})[x];
     });
     PHB_2014.RACAS[k] = { ...base, a, sk };
   }
@@ -54,19 +54,21 @@ function registraEspecies(h, k) {
     return v === 'pb' || /^mod:(for|des|con|int|sab|car)$/.test(v) ? v : Math.max(1, +v || 1);
   };
   (window.TRACOS = window.TRACOS || {})[k] = {
-    hb: h.id,
-    dv: Math.max(0, +h.dv || 0),
-    vcega: Math.max(0, +h.vcega || 0),
-    res: (h.res || []).slice(),
-    imu: (h.imu || []).slice(),
-    van: String(h.van || '')
+    hb: criacao.id,
+    dv: Math.max(0, +criacao.dv || 0),
+    vcega: Math.max(0, +criacao.vcega || 0),
+    res: (criacao.res || []).slice(),
+    imu: (criacao.imu || []).slice(),
+    van: String(criacao.van || '')
       .split('\n')
       .map(x => x.trim())
       .filter(Boolean),
-    tr: (h.etr || []).filter(x => x.n).map(x => (+x.nv > 1 ? [x.n, x.t || '', +x.nv] : [x.n, x.t || ''])),
-    rs: (h.rs || []).filter(r => r.n).map(r => ({ n: r.n, max: mx(r.max), rest: r.rest || 'longo', roll: r.roll || '', nv: +r.nv > 1 ? +r.nv : undefined })),
-    caBase: Math.max(0, +h.caBase || 0),
-    mag: (h.emag || []).filter(x => x.n).map(x => ({ n: x.n.trim(), nv: Math.max(1, +x.nv || 1), u: x.u || 'longo', ab: x.ab || '' })),
-    nat: (h.nat || []).filter(x => x.n && x.dado).map(x => ({ n: x.n, dado: x.dado, tipo: x.tipo || 'concussão', attr: x.attr || 'auto' }))
+    tr: (criacao.etr || []).filter(x => x.n).map(x => (+x.nv > 1 ? [x.n, x.t || '', +x.nv] : [x.n, x.t || ''])),
+    rs: (criacao.rs || [])
+      .filter(r => r.n)
+      .map(r => ({ n: r.n, max: mx(r.max), rest: r.rest || 'longo', roll: r.roll || '', nv: +r.nv > 1 ? +r.nv : undefined })),
+    caBase: Math.max(0, +criacao.caBase || 0),
+    mag: (criacao.emag || []).filter(x => x.n).map(x => ({ n: x.n.trim(), nv: Math.max(1, +x.nv || 1), u: x.u || 'longo', ab: x.ab || '' })),
+    nat: (criacao.nat || []).filter(x => x.n && x.dado).map(x => ({ n: x.n, dado: x.dado, tipo: x.tipo || 'concussão', attr: x.attr || 'auto' }))
   };
 }

@@ -90,8 +90,8 @@ const CP_GRANADAS = [
 ];
 /* estilos desta parte vêm pelo script, para a página inicial continuar pequena */
 {
-  const st = document.createElement('style');
-  st.textContent =
+  const elemento = document.createElement('style');
+  elemento.textContent =
     `.cpdvc.cob{color:var(--ink);border-color:#9ca3af;background:color-mix(in srgb,#9ca3af 14%,var(--panel))}.cpcobm{margin:0 0 12px;border:1px` +
     ` solid var(--line);border-radius:10px;padding:8px 10px}.cpcobm>summary{cursor:pointer;font-weight:600}.cpcobx{gap:6px;flex-wrap:wrap;margin:8px` +
     ` 0;max-height:120px;overflow:auto}.cpcobt{font-size:12px;margin:6px 0 8px}.cpgrana{gap:6px;margin:8px 0 6px;flex-wrap:nowrap}.cpgrana` +
@@ -100,26 +100,27 @@ const CP_GRANADAS = [
     ` 1fr}}.cpveicm,.cpveica{gap:6px;flex-wrap:nowrap;margin:8px 0}.cpveicm select,.cpveica select{flex:1;min-width:0}.cpveic .cpl{margin-top:6px}.cpveicup{margin:6px` +
     ` 0 0;padding-left:18px;font-size:13px}.cpfam{padding:8px 0;border-top:1px solid var(--line)}.cpmk0{gap:10px;align-items:center;flex-wrap:wrap;margin:4px` +
     ` 0 12px}`;
-  document.head.appendChild(st);
+  document.head.appendChild(elemento);
 }
 const cpEhCobertura = t => !!(t && t.dados && t.dados.cob);
 /* dano numa cobertura: direto nos PV; em 0 ela some como proteção */
-function cpCoberturaDano(t, v, de, q) {
-  const d = t.dados || {},
-    fraco = !!(d.veic && q && q.loc === 'cabeca'),
-    pb = +d.pb || 0;
+function cpCoberturaDano(token, v, de, q) {
+  const dados = token.dados || {},
+    fraco = !!(dados.veic && q && q.loc === 'cabeca'),
+    pb = +dados.pb || 0;
   v = Math.max(0, v - pb) * (fraco ? 2 : 1);
-  /* chassis blindado: o PB tira primeiro; o ponto fraco dobra o que passa */ const hp0 = +d.hp || 0,
+  /* chassis blindado: o PB tira primeiro; o ponto fraco dobra o que passa */ const hp0 = +dados.hp || 0,
     hp = Math.max(0, hp0 - v),
     tira = Math.min(v, hp0);
-  salvaDadosDoToken(t, { hp });
+  salvaDadosDoToken(token, { hp });
   const tx = '−' + tira;
-  numeroFlutuante(t.id, tx, '#9ca3af');
-  mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#9ca3af' });
-  const st = (hp ? hp + '/' + (+d.max || hp0) + (d.veic ? ' PDE' : ' PV') : d.veic ? 'destruído' : 'destruída') + (fraco ? ' · ponto fraco: dano ×2' : '');
-  avisaNaMesa('🧱 ' + infoDoToken(t).nome + ': ' + tx + ' (' + st + ')' + (hp ? '' : '. Quem estava atrás dela fica exposto.'));
+  numeroFlutuante(token.id, tx, '#9ca3af');
+  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: '#9ca3af' });
+  const st =
+    (hp ? hp + '/' + (+dados.max || hp0) + (dados.veic ? ' PDE' : ' PV') : dados.veic ? 'destruído' : 'destruída') + (fraco ? ' · ponto fraco: dano ×2' : '');
+  avisaNaMesa('🧱 ' + infoDoToken(token).nome + ': ' + tx + ' (' + st + ')' + (hp ? '' : '. Quem estava atrás dela fica exposto.'));
   publicaNaMesa({
-    label: '🧱 ' + infoDoToken(t).nome + (hp ? ' levou dano' : ' foi destruída'),
+    label: '🧱 ' + infoDoToken(token).nome + (hp ? ' levou dano' : ' foi destruída'),
     total: tira,
     det: esc(v + ' de dano' + (de ? ' de ' + de : '') + ' · ' + st),
     mudo: false

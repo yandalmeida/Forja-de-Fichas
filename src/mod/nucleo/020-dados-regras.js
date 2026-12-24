@@ -27,17 +27,17 @@ function municaoPrepara(x) {
   return x;
 }
 /* aviso quando acabou; true = pode atirar */
-function municaoJanelaHTML(f, i) {
-  const w = f.armas[i],
-    cur_ = itemDeMunicao(f, w),
-    [nm, qt] = municaoNome(w),
-    I = (f.itens || []).map((x, k) => [x, k]),
+function municaoJanelaHTML(ficha, i) {
+  const arma = ficha.armas[i],
+    cur_ = itemDeMunicao(ficha, arma),
+    [nm, qt] = municaoNome(arma),
+    I = (ficha.itens || []).map((x, k) => [x, k]),
     A_ = I.filter(([x]) => municaoPareceItem(x)),
     B_ = I.filter(([x]) => !municaoPareceItem(x)),
     op = ([x, k]) => `<option value="i${k}"${cur_ === x ? ' selected' : ''}>${esc(x.n)} (×${+x.q || 1})</option>`,
     sel = cur_ ? '' : A_.length ? '' : 'novo';
   return (
-    `<h3>🎯 Munição de ${esc(w.nome)}</h3><p class="mute" style="margin:0 0 8px">Cada ataque com a arma gasta 1 do inventário.</p>` +
+    `<h3>🎯 Munição de ${esc(arma.nome)}</h3><p class="mute" style="margin:0 0 8px">Cada ataque com a arma gasta 1 do inventário.</p>` +
     (`<div><label for="mu-s">De onde sai</label><select id="mu-s" data-mus><option value="novo"${sel === 'novo' ? ' selected' : ''}>➕ Criar` +
       (` munição nova</option>` +
         (A_.length
@@ -45,7 +45,7 @@ function municaoJanelaHTML(f, i) {
           : '') +
         (B_.length ? `<optgroup label="Outros itens">${B_.map(op).join('')}</optgroup>` : '') +
         `<option`) +
-      ` value="nao"${w.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option>`) +
+      ` value="nao"${arma.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option>`) +
     `</select></div>
  <div class="mini" id="mu-nv" style="margin-top:8px"${sel === 'novo' ? '' : ' hidden'}>` +
     `<div style="grid-column:span 2"><label for="mu-n">Nome</label><input id="mu-n" maxlength="60" value="${esc(nm)}">` +

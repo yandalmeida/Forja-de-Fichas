@@ -9,19 +9,19 @@ const ehTabelaFaltando = e => {
 const montariaResponde = r =>
   !!(SESSAO && usuarioLogado && (r.membro ? r.membro === usuarioLogado.id : r.dono === usuarioLogado.id || (SESSAO.souMestre && !r.dono)));
 /* o cavaleiro fica sempre em cima da montaria; quem responde por ele grava a posição */
-function montariaSincroniza(r, m) {
-  if (r.x === m.x && r.y === m.y) return false;
-  r.x = m.x;
-  r.y = m.y;
-  if (montariaResponde(r)) {
+function montariaSincroniza(token, m) {
+  if (token.x === m.x && token.y === m.y) return false;
+  token.x = m.x;
+  token.y = m.y;
+  if (montariaResponde(token)) {
     MAPA.montT = MAPA.montT || {};
-    clearTimeout(MAPA.montT[r.id]);
-    MAPA.montT[r.id] = setTimeout(() => {
-      const v = MAPA.toks.get(r.id),
-        mm = v && montariaDe(v);
-      if (v && mm && (!MAPA.drag || MAPA.drag.id !== mm.id)) {
-        v.x = mm.x;
-        v.y = mm.y;
+    clearTimeout(MAPA.montT[token.id]);
+    MAPA.montT[token.id] = setTimeout(() => {
+      const v = MAPA.toks.get(token.id),
+        montaria = v && montariaDe(v);
+      if (v && montaria && (!MAPA.drag || MAPA.drag.id !== montaria.id)) {
+        v.x = montaria.x;
+        v.y = montaria.y;
         gravaMovimento(v);
       }
     }, 400);
@@ -79,38 +79,38 @@ function condicaoAneis(tid, cds, exa, sz) {
 }
 /* ---- tamanho do token: categorias ou valor livre, em quadrados ---- */
 const tamanhoLimite = v => Math.max(TAMANHO_MIN, Math.min(TAMANHO_MAX, Math.round((+v || 1) * 100) / 100));
-function sincronizaTamanho(cx, v, de) {
-  cx.querySelectorAll('[data-tamn]').forEach(i => {
+function sincronizaTamanho(elemento, v, de) {
+  elemento.querySelectorAll('[data-tamn]').forEach(i => {
     if (i === de) return;
     if (i.type === 'range' && v > +i.max) i.max = v;
     i.value = v;
   });
-  cx.querySelector('small').textContent = tamanhoDica(v);
+  elemento.querySelector('small').textContent = tamanhoDica(v);
 }
 document.addEventListener(
   'change',
-  e => {
-    const t = e.target;
-    if (!t || !t.dataset) return;
-    if (t.dataset.tams !== undefined) {
-      const o = t.selectedOptions[0],
+  evento => {
+    const alvoDoClique = evento.target;
+    if (!alvoDoClique || !alvoDoClique.dataset) return;
+    if (alvoDoClique.dataset.tams !== undefined) {
+      const o = alvoDoClique.selectedOptions[0],
         c = !!(o && o.dataset.cust !== undefined),
-        cx = t.closest('.tamg').querySelector('.tamx');
-      if (c) tamanhoPersonalizado = t.dataset.tams || null;
-      else if (tamanhoPersonalizado === t.dataset.tams) tamanhoPersonalizado = null;
-      cx.hidden = !c;
-      if (c) sincronizaTamanho(cx, +t.value || 1);
+        elemento = alvoDoClique.closest('.tamg').querySelector('.tamx');
+      if (c) tamanhoPersonalizado = alvoDoClique.dataset.tams || null;
+      else if (tamanhoPersonalizado === alvoDoClique.dataset.tams) tamanhoPersonalizado = null;
+      elemento.hidden = !c;
+      if (c) sincronizaTamanho(elemento, +alvoDoClique.value || 1);
       return;
     }
-    if (t.dataset.tamn !== undefined) {
-      e.stopPropagation();
-      const cx = t.closest('.tamx'),
-        se = cx.closest('.tamg').querySelector('[data-tams]'),
-        v = tamanhoLimite(t.value);
+    if (alvoDoClique.dataset.tamn !== undefined) {
+      evento.stopPropagation();
+      const elemento = alvoDoClique.closest('.tamx'),
+        se = elemento.closest('.tamg').querySelector('[data-tams]'),
+        v = tamanhoLimite(alvoDoClique.value);
       MAPA.tamMexe = false;
       se.querySelector('[data-cust]').value = v;
       se.querySelector('[data-cust]').selected = true;
-      sincronizaTamanho(cx, v);
+      sincronizaTamanho(elemento, v);
       se.dispatchEvent(new Event('change', { bubbles: true }));
     }
   },
@@ -119,23 +119,23 @@ document.addEventListener(
 /* prévia ao vivo no mapa enquanto arrasta ou digita */
 document.addEventListener(
   'input',
-  e => {
-    const t = e.target;
-    if (!t || !t.dataset || t.dataset.tamn === undefined) return;
-    e.stopPropagation();
-    if (!(+t.value > 0)) return;
-    const cx = t.closest('.tamx'),
-      se = cx.closest('.tamg').querySelector('[data-tams]'),
-      v = tamanhoLimite(t.value),
+  evento => {
+    const alvoDoClique = evento.target;
+    if (!alvoDoClique || !alvoDoClique.dataset || alvoDoClique.dataset.tamn === undefined) return;
+    evento.stopPropagation();
+    if (!(+alvoDoClique.value > 0)) return;
+    const elemento = alvoDoClique.closest('.tamx'),
+      se = elemento.closest('.tamg').querySelector('[data-tams]'),
+      v = tamanhoLimite(alvoDoClique.value),
       o = se.querySelector('[data-cust]');
     o.value = v;
     o.selected = true;
-    sincronizaTamanho(cx, v, t);
-    const tk = se.dataset.mptam && MAPA.toks.get(se.dataset.mptam);
-    if (tk) {
+    sincronizaTamanho(elemento, v, alvoDoClique);
+    const token = se.dataset.mptam && MAPA.toks.get(se.dataset.mptam);
+    if (token) {
       tamanhoPersonalizado = se.dataset.tams;
       MAPA.tamMexe = true;
-      tk.tam = v;
+      token.tam = v;
       desenhaMapaTokens();
     }
   },
@@ -207,14 +207,14 @@ async function mapaSub() {
       desenhaMapaTokens();
     })
       .on('broadcast', { event: 'mv' }, ({ payload: p }) => {
-        const t = p && MAPA.toks.get(p.id);
-        if (!t || (MAPA.drag && MAPA.drag.id === p.id)) return;
-        t.x = p.x;
-        t.y = p.y;
+        const token = p && MAPA.toks.get(p.id);
+        if (!token || (MAPA.drag && MAPA.drag.id === p.id)) return;
+        token.x = p.x;
+        token.y = p.y;
         guardaComoEstava(p.id, { x: p.x, y: p.y });
         marcaGravacao(p.id, 'c', { x: p.x, y: p.y }, false);
-        posicionaToken(t);
-        if (zonas().some(o => o.dados.z.em && o.dados.z.src === t.id)) desenhaMapaObjetos();
+        posicionaToken(token);
+        if (zonas().some(o => o.dados.z.em && o.dados.z.src === token.id)) desenhaMapaObjetos();
       })
       .on('broadcast', { event: 'rg' }, ({ payload: p }) => {
         if (!p) return;
@@ -295,24 +295,24 @@ async function mapaSub() {
       })
       .on('broadcast', { event: 'abate' }, ({ payload: p }) => abateRecebe(p))
       .on('broadcast', { event: 'pvf' }, ({ payload: p }) => {
-        const m = p && membrosDaMesa.find(x => x.user_id === p.u);
-        if (!m || !m.ficha) return;
-        pvForcadoAplica(m.ficha, p);
+        const membro = p && membrosDaMesa.find(x => x.user_id === p.u);
+        if (!membro || !membro.ficha) return;
+        pvForcadoAplica(membro.ficha, p);
         PV_REGISTRADO.set(p.u, { p, t: Date.now() });
-        m.ficha.updatedAt = Date.now();
+        membro.ficha.updatedAt = Date.now();
         desenhaMapaTokens();
       })
       .on('broadcast', { event: 'dd' }, ({ payload: p }) => {
-        const t = p && MAPA.toks.get(p.id);
-        if (!t) return;
+        const token = p && MAPA.toks.get(p.id);
+        if (!token) return;
         if (p.p || p.rm) {
           const q = { ...(p.p || {}) };
           (p.rm || []).forEach(k => (q[k] = undefined));
-          mudaDadosDoToken(t, q);
+          mudaDadosDoToken(token, q);
           marcaGravacao(p.id, 'd', q, false);
-        } else if (p.i1 === undefined) t.dados = p.d || {};
-        if (p.i2 !== undefined) MAPA.imgs2[t.id] = p.i2;
-        if (p.i1 !== undefined) MAPA.imgs[t.id] = p.i1;
+        } else if (p.i1 === undefined) token.dados = p.d || {};
+        if (p.i2 !== undefined) MAPA.imgs2[token.id] = p.i2;
+        if (p.i1 !== undefined) MAPA.imgs[token.id] = p.i1;
         desenhaMapaTokens();
       });
     MAPA.ch = ch;
@@ -475,10 +475,10 @@ async function carregaTokens() {
   const falta = [...MAPA.toks.values()].filter(t => !(t.id in MAPA.imgs)).map(t => t.id);
   if (falta.length) {
     try {
-      const ri = await SUPABASE.from('sessao_tokens')
+      const resposta = await SUPABASE.from('sessao_tokens')
         .select('id,img' + (MAPA.v2 === false ? '' : ',img2'))
         .in('id', falta);
-      (ri.data || []).forEach(x => {
+      (resposta.data || []).forEach(x => {
         MAPA.imgs[x.id] = x.img || '';
         if ('img2' in x) MAPA.imgs2[x.id] = x.img2 || '';
       });
@@ -498,13 +498,13 @@ function mapaAbaHTML() {
       '<div class="info" style="margin-top:12px">O mapa ainda não foi ativado no banco. ' +
       'Peça para quem cuida do Supabase rodar o arquivo <b>supabase_mapa.sql</b>.</div>'
     );
-  const m = SESSAO.souMestre;
+  const souMestre = SESSAO.souMestre;
   return (
     `<div id="mapaWrap" class="${MAPA.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mapaBarHTML()}<div class="mppan">` +
     `<div id="mpFly">${mapaVooHTML()}</div><div id="mpAoeBox">${areaCaixaHTML()}</div><div id="mpMselBox">${selecaoCaixaHTML()}</div>` +
-    `<div id="mpGradeBox">${m && MAPA.gradeAb ? mapaGradeCaixaHTML() : ''}</div><div id="mpFogBox">${m && MAPA.fogAb ? mapaNevoaCaixaHTML() : ''}</div>` +
+    `<div id="mpGradeBox">${souMestre && MAPA.gradeAb ? mapaGradeCaixaHTML() : ''}</div><div id="mpFogBox">${souMestre && MAPA.fogAb ? mapaNevoaCaixaHTML() : ''}</div>` +
     (`<div id="mpAreaBox">` +
-      `${MAPA.areaAb ? mapaAreaCaixaHTML() : MAPA.desAb ? mapaDesCaixaHTML() : MAPA.notaAb ? mapaNotaCaixaHTML() : MAPA.murAb && m ? mapaMuroCaixaHTML() : MAPA.tpAb && m ? passagemCaixaHTML() : MAPA.gatAb && m ? gatilhoCaixaHTML() : ''}</div>`) +
+      `${MAPA.areaAb ? mapaAreaCaixaHTML() : MAPA.desAb ? mapaDesCaixaHTML() : MAPA.notaAb ? mapaNotaCaixaHTML() : MAPA.murAb && souMestre ? mapaMuroCaixaHTML() : MAPA.tpAb && souMestre ? passagemCaixaHTML() : MAPA.gatAb && souMestre ? gatilhoCaixaHTML() : ''}</div>`) +
     (`<div id="mpSvBox">${combateExtraHTML() + salvaguardaPainelHTML()}</div></div>
  <div class="mapa${MAPA.regua ? ' regua' : ''}${MAPA.selTool ? ' seltool' : ''}"` +
       ` id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom.">`) +
@@ -519,12 +519,12 @@ function mapaAbaHTML() {
   );
 }
 function mapaGrupos() {
-  const m = SESSAO.souMestre,
+  const souMestre = SESSAO.souMestre,
     temMeu = [...MAPA.toks.values()].some(t => t.membro === usuarioLogado.id),
-    sq = saquesPendentes().length;
+    quantos = saquesPendentes().length;
   const T = (a, ic, lb, on, x) => ({ a, ic, lb, on: !!on, x: x || '' });
   return [
-    m && {
+    souMestre && {
       k: 'cena',
       ic: '🗺',
       lb: 'Cena',
@@ -545,10 +545,10 @@ function mapaGrupos() {
       ic: '♟',
       lb: 'Tokens',
       t: [
-        T('mptoknovo', '＋', m ? 'Novo token' : 'Invocação'),
+        T('mptoknovo', '＋', souMestre ? 'Novo token' : 'Invocação'),
         !temMeu && T('mpmeu', '🧍', 'Meu token'),
-        m && T('mpsaque', '🎁', 'Saques'),
-        !m && sq && T('sqver', '🎁', 'Saque recebido (' + sq + ')', true),
+        souMestre && T('mpsaque', '🎁', 'Saques'),
+        !souMestre && quantos && T('sqver', '🎁', 'Saque recebido (' + quantos + ')', true),
         T('snaptog', '🧲', gradeImantada() ? 'Encaixar na grade: ligado' : 'Encaixar na grade: desligado', gradeImantada())
       ]
     },
@@ -569,15 +569,15 @@ function mapaGrupos() {
       lb: 'Combate',
       t: [
         T('mpini', '⚔', 'Iniciativa', MAPA.iniAb),
-        m && T('cbtrava', '🤖', combateTravado() ? 'Combate automático: ligado' : 'Combate automático: desligado', combateTravado()),
-        m && !iniciativaAberta() && T('inimodo', '🚩', 'Ativar modo combate'),
+        souMestre && T('cbtrava', '🤖', combateTravado() ? 'Combate automático: ligado' : 'Combate automático: desligado', combateTravado()),
+        souMestre && !iniciativaAberta() && T('inimodo', '🚩', 'Ativar modo combate'),
         mesaEhCyberpunk(SESSAO) && T('cpatq', '🎯', 'Atacar'),
         // mesmo botão nos três sistemas: no Cyberpunk, montar encontro abre o gerador de inimigos do livro
-        m && T(mesaEhCyberpunk(SESSAO) ? 'cpGerador' : 'encabrir', '👥', 'Montar encontro'),
+        souMestre && T(mesaEhCyberpunk(SESSAO) ? 'cpGerador' : 'encabrir', '👥', 'Montar encontro'),
         !mesaEhCyberpunk(SESSAO) && T('svnovo', '🛡', 'Pedir salvaguarda'),
         T('dsfvai', '↶', 'Desfazer a última mudança'),
-        m && T('dsfhist', '🕘', 'Últimas mudanças'),
-        T('mpsec', '🤫', m ? 'Rolar escondido' : 'Rolar só p/ mestre', mesaSecreto)
+        souMestre && T('dsfhist', '🕘', 'Últimas mudanças'),
+        T('mpsec', '🤫', souMestre ? 'Rolar escondido' : 'Rolar só p/ mestre', mesaSecreto)
       ]
     },
     {
@@ -586,8 +586,8 @@ function mapaGrupos() {
       lb: 'Mesa',
       t: [
         T('mptab', '📜', 'Tabelas aleatórias'),
-        m && T('tvabre', '🖼', 'Tela para TV'),
-        m && T('tvsegue', '👁', MAPA.tvS ? 'TV segue minha visão: ligado' : 'TV segue minha visão: desligado', MAPA.tvS),
+        souMestre && T('tvabre', '🖼', 'Tela para TV'),
+        souMestre && T('tvsegue', '👁', MAPA.tvS ? 'TV segue minha visão: ligado' : 'TV segue minha visão: desligado', MAPA.tvS),
         T('fxtog', '✨', efeitosVisuaisLigados() ? 'Efeitos animados: ligados' : 'Efeitos animados: desligados', efeitosVisuaisLigados()),
         T('areatog', '🎯', areaMarcaSozinha() ? 'Mirar áreas: automático' : 'Mirar áreas: desligado', areaMarcaSozinha())
       ]
@@ -718,13 +718,18 @@ document.addEventListener('change', e => {
     desenhaMapaObjetos();
   }
 });
-addEventListener('keydown', e => {
-  if (MAPA.drag && MAPA.drag.moved && /^q$/i.test(e.key)) arrastaPonto();
-  if (e.key === 'Alt') MAPA.altSnap = true;
-  if (e.code === 'Space' && !e.repeat && $('#mapa') && !(e.target && e.target.closest && e.target.closest('input,textarea,select,button,[contenteditable]'))) {
+addEventListener('keydown', evento => {
+  if (MAPA.drag && MAPA.drag.moved && /^q$/i.test(evento.key)) arrastaPonto();
+  if (evento.key === 'Alt') MAPA.altSnap = true;
+  if (
+    evento.code === 'Space' &&
+    !evento.repeat &&
+    $('#mapa') &&
+    !(evento.target && evento.target.closest && evento.target.closest('input,textarea,select,button,[contenteditable]'))
+  ) {
     MAPA.espaco = true;
     $('#mapa').classList.add('espaco');
-    e.preventDefault();
+    evento.preventDefault();
   }
 });
 addEventListener('keyup', e => {
@@ -740,31 +745,31 @@ addEventListener('blur', () => {
   MAPA.espaco = false;
 });
 function mapaGradeCaixaHTML() {
-  const g = gradeDoMapa();
+  const grade = gradeDoMapa();
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
  <label class="row"` +
     ` style="gap:6px;cursor:pointer;margin:0">` +
-    `<input type="checkbox" data-mpg="on"${g.on ? ' checked' : ''} style="width:20px;min-height:20px"> Mostrar grade</label>` +
+    `<input type="checkbox" data-mpg="on"${grade.on ? ' checked' : ''} style="width:20px;min-height:20px"> Mostrar grade</label>` +
     (`<label class="row" style="gap:6px;cursor:pointer;margin:0" title="Preferência sua: vale só para os tokens que você move. Segurar Alt` +
       ` ao soltar também solta do encaixe.">`) +
     (`<input type="checkbox" data-a="snaptog"${gradeImantada() ? ' checked' : ''} style="width:20px;min-height:20px"> 🧲 Encaixar tokens na grade</label>
 ` +
       ` <div style="flex:2;min-width:180px">`) +
-    (`<label for="mpg-cel">Tamanho do quadrado: <b id="mpg-celv">${g.cel}</b> px</label><input id="mpg-cel" type="range" min="15" max="300"` +
-      ` step="1" value="${g.cel}" data-mpg="cel" style="width:100%">`) +
+    (`<label for="mpg-cel">Tamanho do quadrado: <b id="mpg-celv">${grade.cel}</b> px</label><input id="mpg-cel" type="range" min="15" max="300"` +
+      ` step="1" value="${grade.cel}" data-mpg="cel" style="width:100%">`) +
     (`</div>
- <div style="flex:1;min-width:120px"><label for="mpg-ox">Mover grade →</label><input id="mpg-ox" type="range" min="0" max="${g.cel}"` +
-      ` value="${g.ox}" data-mpg="ox" style="width:100%">`) +
+ <div style="flex:1;min-width:120px"><label for="mpg-ox">Mover grade →</label><input id="mpg-ox" type="range" min="0" max="${grade.cel}"` +
+      ` value="${grade.ox}" data-mpg="ox" style="width:100%">`) +
     (`</div>
- <div style="flex:1;min-width:120px"><label for="mpg-oy">Mover grade ↓</label><input id="mpg-oy" type="range" min="0" max="${g.cel}"` +
-      ` value="${g.oy}" data-mpg="oy" style="width:100%">`) +
+ <div style="flex:1;min-width:120px"><label for="mpg-oy">Mover grade ↓</label><input id="mpg-oy" type="range" min="0" max="${grade.cel}"` +
+      ` value="${grade.oy}" data-mpg="oy" style="width:100%">`) +
     (`</div>
- <div><label for="mpg-m">Metros por quadrado</label><input id="mpg-m" type="number" step="0.5" min="0.5" value="${g.m}" data-mpg="m"` +
+ <div><label for="mpg-m">Metros por quadrado</label><input id="mpg-m" type="number" step="0.5" min="0.5" value="${grade.m}" data-mpg="m"` +
       ` style="width:90px">`) +
     `</div>
  <div><label for="mpg-cor">Cor da grade</label><select id="mpg-cor" data-mpg="cor" style="width:auto">` +
-    `<option value="escura"${g.cor !== 'clara' ? ' selected' : ''}>Escura</option><option value="clara"${g.cor === 'clara' ? ' selected' : ''}>Clara</option>` +
+    `<option value="escura"${grade.cor !== 'clara' ? ' selected' : ''}>Escura</option><option value="clara"${grade.cor === 'clara' ? ' selected' : ''}>Clara</option>` +
     (`</select></div>
  <button class="btn sm pri" data-a="mpgsalva">Salvar grade</button></div>
  <p class="mute" style="font-size:13px;margin:6px` +
@@ -817,12 +822,12 @@ function centroDaTela() {
 function desenhaMapa() {
   const mp = $('#mapa');
   if (!mp) return;
-  const w = larguraDoMapa(),
-    h = alturaDoMapa(),
-    mu = $('#mundo'),
+  const largura = larguraDoMapa(),
+    altura = alturaDoMapa(),
+    elemento = $('#mundo'),
     im = $('#mapaImg');
-  mu.style.width = w + 'px';
-  mu.style.height = h + 'px';
+  elemento.style.width = largura + 'px';
+  elemento.style.height = altura + 'px';
   const IM = andImagem();
   if (IM) {
     if (im.getAttribute('src') !== IM) im.src = IM;
@@ -831,7 +836,7 @@ function desenhaMapa() {
     im.removeAttribute('src');
     im.hidden = true;
   }
-  mu.classList.toggle('branco', !IM);
+  elemento.classList.toggle('branco', !IM);
   desenhaMapaGrade();
   desenhaMapaNevoa();
   desenhaMapaObjetos();
@@ -853,19 +858,19 @@ function desenhaMapa() {
   }
 }
 function desenhaMapaGrade() {
-  const s = $('#mapaGrade');
-  if (!s) return;
-  const g = gradeDoMapa(),
-    w = larguraDoMapa(),
-    h = alturaDoMapa(),
-    c = tamanhoDaCelula(),
-    cor = g.cor === 'clara' ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)';
-  s.setAttribute('width', w);
-  s.setAttribute('height', h);
-  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  s.innerHTML = g.on
-    ? `<defs><pattern id="mpgp" width="${c}" height="${c}" patternUnits="userSpaceOnUse" x="${+g.ox || 0}" y="${+g.oy || 0}">` +
-      `<path d="M${c} 0H0V${c}" fill="none" stroke="${cor}" stroke-width="${Math.max(1, c / 45)}"/></pattern>` +
-      `</defs><rect width="${w}" height="${h}" fill="url(#mpgp)"/>`
+  const elemento = $('#mapaGrade');
+  if (!elemento) return;
+  const grade = gradeDoMapa(),
+    largura = larguraDoMapa(),
+    altura = alturaDoMapa(),
+    celula = tamanhoDaCelula(),
+    cor = grade.cor === 'clara' ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)';
+  elemento.setAttribute('width', largura);
+  elemento.setAttribute('height', altura);
+  elemento.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
+  elemento.innerHTML = grade.on
+    ? `<defs><pattern id="mpgp" width="${celula}" height="${celula}" patternUnits="userSpaceOnUse" x="${+grade.ox || 0}" y="${+grade.oy || 0}">` +
+      `<path d="M${celula} 0H0V${celula}" fill="none" stroke="${cor}" stroke-width="${Math.max(1, celula / 45)}"/></pattern>` +
+      `</defs><rect width="${largura}" height="${altura}" fill="url(#mpgp)"/>`
     : '';
 }

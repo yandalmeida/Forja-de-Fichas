@@ -1,12 +1,12 @@
 function abreEscolha(gid) {
-  const f = fichaAberta(),
-    it = escGrupos(f).find(x => x.g.id === gid);
+  const ficha = fichaAberta(),
+    it = escGrupos(ficha).find(x => x.g.id === gid);
   if (!it) return;
   const { g, n, max } = it,
-    tem = (f.esc || {})[gid] || [];
+    tem = (ficha.esc || {})[gid] || [];
   const tiers = new Set(tem.map(k => (g.o.find(x => x[0] === k) || [])[2]));
   const L = g.o
-    .filter(o => escolhaServe(f, o))
+    .filter(o => escolhaServe(ficha, o))
     .map(o => {
       let why = '';
       if (tem.includes(o[0])) why = 'já escolhida';

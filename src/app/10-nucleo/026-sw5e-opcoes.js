@@ -32,11 +32,11 @@ function swManobrasConhecidas(classe) {
 }
 
 /* recurso "Dados de Superioridade" da ficha (entra em recursosDaFicha, 40-ficha/060-talentos.js) */
-function swRecursosDeCombate(f) {
-  if (!ehSw(f)) return [];
+function swRecursosDeCombate(ficha) {
+  if (!ehSw(ficha)) return [];
   let dados = 0,
     niveis = 0;
-  for (const classe of f.classes || []) {
+  for (const classe of ficha.classes || []) {
     const progressao = swProgressaoDeSuperioridade(classe);
     if (!progressao) continue;
     const nivel = Math.min(20, +classe.n || 0);

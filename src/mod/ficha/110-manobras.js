@@ -1,9 +1,9 @@
 function manobraEscolhe(tp) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    P = manobraInfo(f, c);
+  const ficha = fichaAberta(),
+    c = calcula(ficha),
+    P = manobraInfo(ficha, c);
   if (!P) return;
-  const tem = new Set(f.man.k);
+  const tem = new Set(ficha.man.k);
   const L = MANOBRAS_DND.L.filter(x => P.disc.includes(x[1]) && x[2] <= P.max && (tp === 'p' ? x[3] === 'postura' : x[3] !== 'postura')).sort(
     (a, b) => a[2] - b[2] || a[0].localeCompare(b[0])
   );
@@ -27,27 +27,27 @@ function manobraEscolhe(tp) {
   );
 }
 function usaManobra(nm) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    P = manobraInfo(f, c),
+  const ficha = fichaAberta(),
+    contas = calcula(ficha),
+    P = manobraInfo(ficha, contas),
     x = MANOBRAS_DND.L.find(y => y[0] === nm);
   if (!x || !P) return;
-  const r = recursosDaFicha(f, c),
+  const r = recursosDaFicha(ficha, contas),
     sl = r.find(y => y.id === 'manobras'),
     sp = r.find(y => y.id === 'manpred');
   let usado;
-  const predOk = sp && sp.max && f.man.pre === x[1] && (+f.res.manpred || 0) < sp.max;
-  if (sl && (+f.res.manobras || 0) < sl.max) {
-    f.res.manobras = (+f.res.manobras || 0) + 1;
+  const predOk = sp && sp.max && ficha.man.pre === x[1] && (+ficha.res.manpred || 0) < sp.max;
+  if (sl && (+ficha.res.manobras || 0) < sl.max) {
+    ficha.res.manobras = (+ficha.res.manobras || 0) + 1;
     usado = 'espaço de manobra';
   } else if (predOk) {
-    f.res.manpred = (+f.res.manpred || 0) + 1;
+    ficha.res.manpred = (+ficha.res.manpred || 0) + 1;
     usado = 'espaço da predileta';
   } else {
     mostraRolagem({ label: x[0], total: '—', det: 'Sem espaços de manobra. Faça um descanso curto.' });
     return;
   }
-  salvaFicha(f);
+  salvaFicha(ficha);
   desenhaFicha();
   const det = esc(x[4] || 'Veja a descrição no livro.') + ' · ' + usado + ' · CD ' + P.dc;
   if (x[5]) {

@@ -2,47 +2,47 @@
 function desenhaNotas() {
   const box = $('#mapaNotas');
   if (!box) return;
-  const c = tamanhoDaCelula(),
+  const celula = tamanhoDaCelula(),
     L = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'nota' && noAndarAtual(o) && o.dados);
   box.innerHTML = L.map(o => {
-    const d = o.dados,
-      t = String(d.t || '')
+    const dados = o.dados,
+      t = String(dados.t || '')
         .split('\n')[0]
         .slice(0, 28);
     return (
-      `<button class="nota${o.oculto ? ' oc' : ''}" data-a="notaver" data-v="${esc(o.id)}" style="left:${+d.x}px;top:${+d.y}px;font-size:${Math.max(10, c * 0.42)}px"` +
+      `<button class="nota${o.oculto ? ' oc' : ''}" data-a="notaver" data-v="${esc(o.id)}" style="left:${+dados.x}px;top:${+dados.y}px;font-size:${Math.max(10, celula * 0.42)}px"` +
       ` aria-label="Nota: ${esc(t)}">` +
-      `<span>📌</span>${t ? `<b style="font-size:${Math.max(9, c * 0.2)}px">${esc(t)}</b>` : ''}</button>`
+      `<span>📌</span>${t ? `<b style="font-size:${Math.max(9, celula * 0.2)}px">${esc(t)}</b>` : ''}</button>`
     );
   }).join('');
 }
-function notaModal(o, novo) {
-  const d = o.dados,
-    pode = novo || podeMexerNoObjeto(o),
-    M = SESSAO.souMestre;
+function notaModal(objeto, novo) {
+  const dados = objeto.dados,
+    pode = novo || podeMexerNoObjeto(objeto),
+    souMestre = SESSAO.souMestre;
   abreJanela(
     `<h3>${novo ? 'Nova nota' : 'Nota'}</h3>` +
       (pode
         ? `<label for="nt-t">Texto</label><textarea id="nt-t" maxlength="2000" style="min-height:110px" placeholder="Ex.: Armadilha de fosso (CD` +
-          ` 13)">${esc(d.t || '')}</textarea>
+          ` 13)">${esc(dados.t || '')}</textarea>
  <label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0">` +
-          (`<input type="checkbox" id="nt-o"${o.oculto ? ' checked' : ''} style="width:20px;min-height:20px"> ` +
-            (M ? 'Só eu vejo (escondida dos jogadores)' : 'Só eu e o mestre vemos') +
+          (`<input type="checkbox" id="nt-o"${objeto.oculto ? ' checked' : ''} style="width:20px;min-height:20px"> ` +
+            (souMestre ? 'Só eu vejo (escondida dos jogadores)' : 'Só eu e o mestre vemos') +
             `</label>`)
-        : `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(d.t || '')}</p>`) +
+        : `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(dados.t || '')}</p>`) +
       `
 ` +
-      (` <p class="mute" style="font-size:13px;margin:8px 0 0">${novo ? '' : 'De ' + esc(nickMembro(o.dono))}</p>
+      (` <p class="mute" style="font-size:13px;margin:8px 0 0">${novo ? '' : 'De ' + esc(nickMembro(objeto.dono))}</p>
  <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
-        (!novo && pode ? `<button class="btn ghost" data-a="notarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
+        (!novo && pode ? `<button class="btn ghost" data-a="notarm" data-v="${esc(objeto.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
         `<span`) +
       ` class="row" style="gap:8px">` +
       (`<button class="btn" data-a="fechamodal">${pode ? 'Cancelar' : 'Fechar'}</button>` +
-        (pode ? `<button class="btn pri" data-a="notasalva" data-v="${esc(o.id)}">Salvar</button>` : '') +
+        (pode ? `<button class="btn pri" data-a="notasalva" data-v="${esc(objeto.id)}">Salvar</button>` : '') +
         `</span>`) +
       `</div>`
   );
-  MAPA.notaEd = o;
+  MAPA.notaEd = objeto;
 }
 function notaNova(w) {
   notaModal(
@@ -191,13 +191,13 @@ async function vttPoe(file, diz) {
   if (!ok) throw new Error('o mapa entrou, mas as paredes não');
   {
     let k = 0;
-    for (const t of MAPA.toks.values())
-      if (t.x > larguraDoMapa() || t.y > alturaDoMapa()) {
-        t.x = Math.min(larguraDoMapa() - c / 2, larguraDoMapa() / 2 + ((k % 6) - 2.5) * c);
-        t.y = Math.min(alturaDoMapa() - c / 2, alturaDoMapa() / 2 + Math.floor(k / 6) * c);
+    for (const token of MAPA.toks.values())
+      if (token.x > larguraDoMapa() || token.y > alturaDoMapa()) {
+        token.x = Math.min(larguraDoMapa() - c / 2, larguraDoMapa() / 2 + ((k % 6) - 2.5) * c);
+        token.y = Math.min(alturaDoMapa() - c / 2, alturaDoMapa() / 2 + Math.floor(k / 6) * c);
         k++;
-        encaixaNaGrade(t);
-        await gravaMovimento(t);
+        encaixaNaGrade(token);
+        await gravaMovimento(token);
       }
   }
   if (V.paredes.length) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: { ...configDaLuz(), on: true } });
@@ -212,12 +212,12 @@ function miniDe(src, max) {
     const im = new Image();
     im.onload = () => {
       const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)),
-        cv = document.createElement('canvas');
-      cv.width = Math.round(im.naturalWidth * k);
-      cv.height = Math.round(im.naturalHeight * k);
-      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        elemento = document.createElement('canvas');
+      elemento.width = Math.round(im.naturalWidth * k);
+      elemento.height = Math.round(im.naturalHeight * k);
+      elemento.getContext('2d').drawImage(im, 0, 0, elemento.width, elemento.height);
       try {
-        ok(cv.toDataURL('image/jpeg', 0.7));
+        ok(elemento.toDataURL('image/jpeg', 0.7));
       } catch (e) {
         ok('');
       }
@@ -235,16 +235,16 @@ async function cenaSalva(nome, id) {
   }
   const toks = [...MAPA.toks.values()]
     .filter(t => !t.membro)
-    .map(t => ({
-      nome: t.nome,
-      cor: t.cor,
-      x: t.x,
-      y: t.y,
-      tam: t.tam,
-      oculto: !!t.oculto,
-      dados: t.dados || null,
-      img: MAPA.imgs[t.id] || null,
-      img2: MAPA.imgs2[t.id] || null
+    .map(token => ({
+      nome: token.nome,
+      cor: token.cor,
+      x: token.x,
+      y: token.y,
+      tam: token.tam,
+      oculto: !!token.oculto,
+      dados: token.dados || null,
+      img: MAPA.imgs[token.id] || null,
+      img2: MAPA.imgs2[token.id] || null
     }));
   const memb = [...MAPA.toks.values()].filter(t => t.membro).map(t => ({ membro: t.membro, x: t.x, y: t.y, tam: t.tam, and: andarDe(t) }));
   const objs = [...OBJETOS_DA_MESA.m.values()]
@@ -271,10 +271,10 @@ async function cenaSalva(nome, id) {
     nt: toks.length,
     mini: await miniDe(MAPA.img, 220)
   };
-  const ex = id && OBJETOS_DA_MESA.m.get(id),
+  const objeto = id && OBJETOS_DA_MESA.m.get(id),
     oid = id || 'cn' + uid();
   dados.ands = andares().map(o => ({ id: o.id, d: o.dados }));
-  const r = ex
+  const r = objeto
     ? await SUPABASE.from('sessao_objs').update({ dados, grande: G, atualizado: new Date().toISOString() }).eq('id', oid)
     : await SUPABASE.from('sessao_objs').insert({ id: oid, sessao: SESSAO.id, tipo: 'cena', dono: usuarioLogado.id, oculto: true, dados, grande: G });
   if (r && r.error) {
@@ -306,10 +306,10 @@ async function cenaPoeAndares(cid, L) {
   if (v.length) await apagaObjetos(v);
   const de = new Map();
   for (const a of L) {
-    const c = [...OBJETOS_DA_MESA.m.values()].find(o => o.tipo === 'cand' && o.dados.c === cid && o.dados.a === a.id);
+    const objeto = [...OBJETOS_DA_MESA.m.values()].find(o => o.tipo === 'cand' && o.dados.c === cid && o.dados.a === a.id);
     let i = '';
-    if (c) {
-      const r = await SUPABASE.from('sessao_objs').select('grande').eq('id', c.id).maybeSingle();
+    if (objeto) {
+      const r = await SUPABASE.from('sessao_objs').select('grande').eq('id', objeto.id).maybeSingle();
       i = imagemSegura(r && r.data && r.data.grande) || '';
     }
     const id = 'an' + uid();
@@ -319,8 +319,8 @@ async function cenaPoeAndares(cid, L) {
   return de;
 }
 async function cenaCarrega(id) {
-  const st = $('#cn-st');
-  if (st) st.textContent = 'Carregando a cena…';
+  const elemento = $('#cn-st');
+  if (elemento) elemento.textContent = 'Carregando a cena…';
   let r;
   try {
     r = await SUPABASE.from('sessao_objs').select('dados,grande').eq('id', id).maybeSingle();
@@ -328,11 +328,11 @@ async function cenaCarrega(id) {
     r = { error: e };
   }
   if (!r || r.error || !r.data) {
-    if (st) st.textContent = 'Não foi possível abrir a cena.';
+    if (elemento) elemento.textContent = 'Não foi possível abrir a cena.';
     return;
   }
-  const D = r.data.dados || {},
-    M = D.meta || {};
+  const dados = r.data.dados || {},
+    M = dados.meta || {};
   let G = {};
   try {
     G = seguro(JSON.parse(r.data.grande || '{}'));
@@ -340,10 +340,10 @@ async function cenaCarrega(id) {
   const now = Date.now(),
     img = imagemSegura(G.img) || null,
     row = { sessao: SESSAO.id, img, w: +M.w || MAPA_PADRAO.w, h: +M.h || MAPA_PADRAO.h, grade: M.grade || MAPA_PADRAO.grade, v: now, iv: img ? now : 0 };
-  let ru = await SUPABASE.from('sessao_mapa').upsert(MAPA.v2 === false ? row : { ...row, fog: M.fog || '' });
-  if (ru && ru.error && /fog/i.test(ru.error.message || '')) ru = await SUPABASE.from('sessao_mapa').upsert(row);
-  if (ru && ru.error) {
-    if (st) st.textContent = 'Não foi possível trocar o mapa: ' + ru.error.message;
+  let resposta = await SUPABASE.from('sessao_mapa').upsert(MAPA.v2 === false ? row : { ...row, fog: M.fog || '' });
+  if (resposta && resposta.error && /fog/i.test(resposta.error.message || '')) resposta = await SUPABASE.from('sessao_mapa').upsert(row);
+  if (resposta && resposta.error) {
+    if (elemento) elemento.textContent = 'Não foi possível trocar o mapa: ' + resposta.error.message;
     return;
   }
   MAPA.meta = { v: now, iv: row.iv, w: row.w, h: row.h, grade: { ...MAPA_PADRAO.grade, ...(row.grade || {}) } };
@@ -351,7 +351,7 @@ async function cenaCarrega(id) {
   MAPA.fogB = M.fog || '';
   if (!MAPA.and) leNevoa(M.fog || '');
   MAPA.vw.ok = false;
-  const AM = await cenaPoeAndares(id, D.ands || []),
+  const AM = await cenaPoeAndares(id, dados.ands || []),
     an = d => {
       if (!d) return d;
       const q = { ...d };
@@ -365,34 +365,34 @@ async function cenaCarrega(id) {
   const velhos = [...MAPA.toks.values()].filter(t => !t.membro).map(t => t.id);
   if (velhos.length) await SUPABASE.from('sessao_tokens').delete().in('id', velhos);
   velhos.forEach(id => MAPA.toks.delete(id));
-  for (const m of D.memb || []) {
-    const t = [...MAPA.toks.values()].find(x => x.membro === m.membro);
-    if (t) {
-      t.x = m.x;
-      t.y = m.y;
-      t.tam = m.tam;
-      await gravaColunasDoToken(t.id, { x: m.x, y: m.y, tam: m.tam });
+  for (const m of dados.memb || []) {
+    const token = [...MAPA.toks.values()].find(x => x.membro === m.membro);
+    if (token) {
+      token.x = m.x;
+      token.y = m.y;
+      token.tam = m.tam;
+      await gravaColunasDoToken(token.id, { x: m.x, y: m.y, tam: m.tam });
       const q = an({ and: m.and || '' }).and || '';
-      if (q !== andarDe(t)) await salvaDadosDoToken(t, { and: q || undefined });
+      if (q !== andarDe(token)) await salvaDadosDoToken(token, { and: q || undefined });
     }
   }
-  const rows = (G.toks || []).map(t => {
+  const rows = (G.toks || []).map(token => {
     const o = {
       id: uid(),
       sessao: SESSAO.id,
       dono: usuarioLogado.id,
       membro: null,
-      nome: t.nome || null,
-      cor: t.cor || null,
-      img: imagemSegura(t.img) || null,
-      x: +t.x || 0,
-      y: +t.y || 0,
-      tam: +t.tam || 1,
-      oculto: !!t.oculto
+      nome: token.nome || null,
+      cor: token.cor || null,
+      img: imagemSegura(token.img) || null,
+      x: +token.x || 0,
+      y: +token.y || 0,
+      tam: +token.tam || 1,
+      oculto: !!token.oculto
     };
     if (MAPA.v2 !== false) {
-      if (t.dados) o.dados = an(t.dados);
-      if (imagemSegura(t.img2)) o.img2 = t.img2;
+      if (token.dados) o.dados = an(token.dados);
+      if (imagemSegura(token.img2)) o.img2 = token.img2;
     }
     return o;
   });
@@ -410,8 +410,8 @@ async function cenaCarrega(id) {
       });
   }
   /* cenas antigas não tinham paredes: nelas, as paredes atuais ficam */
-  const ob = D.objs || [],
-    troca = D.v2 ? TIPOS_DA_CENA : ['des', 'nota', 'area'],
+  const ob = dados.objs || [],
+    troca = dados.v2 ? TIPOS_DA_CENA : ['des', 'nota', 'area'],
     vo = [...OBJETOS_DA_MESA.m.values()].filter(o => troca.includes(o.tipo)).map(o => o.id);
   if (vo.length) await apagaObjetos(vo);
   await gravaVariosObjetos(
@@ -419,13 +419,13 @@ async function cenaCarrega(id) {
       .filter(o => TIPOS_DA_CENA.includes(o.tipo))
       .map(o => ({ id: o.tipo.slice(0, 2) + uid(), tipo: o.tipo, dono: o.dono || usuarioLogado.id, oculto: !!o.oculto, dados: an(o.dados) }))
   );
-  if (D.din) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: D.din });
+  if (dados.din) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: dados.din });
   MAPA.cenaId = id;
   fechaJanela();
   desenhaMapa();
   mandaParaMesa('mapa', {});
   mandaParaMesa('fog', { s: M.fog || '' });
-  mostraRolagem({ label: 'Cenas', total: '🎬', det: 'Cena "' + (D.nome || '') + '" carregada.' });
+  mostraRolagem({ label: 'Cenas', total: '🎬', det: 'Cena "' + (dados.nome || '') + '" carregada.' });
 }
 function cenasJanelaHTML() {
   const L = cenas();
@@ -1326,10 +1326,10 @@ async function somSoa(k, v) {
     if (SESSAO && SESSAO.souMestre) avisaNaMesa('Não foi possível tocar esse som' + (e && e.message ? ': ' + e.message : '') + '.');
   }
 }
-const somCala = n => {
-  SONS.ativos.delete(n);
+const somCala = valor => {
+  SONS.ativos.delete(valor);
   try {
-    n.pause ? n.pause() : n.stop();
+    valor.pause ? valor.pause() : valor.stop();
   } catch (e) {}
 };
 function paraSons(tudo) {
@@ -1474,10 +1474,10 @@ const somChips = () =>
     .map(g => `<button class="${!SONS.q && (SONS.g0 || 'Favoritos') === g ? 'on' : ''}" data-a="sfxgrupo" data-v="${esc(g)}">${esc(g)}</button>`)
     .join('');
 function desenhaSons() {
-  const p = $('#sfxP');
-  if (!p) return;
-  p.querySelector('.sfxl').innerHTML = somListaHTML();
-  p.querySelector('.sfxg').innerHTML = somChips();
+  const elemento = $('#sfxP');
+  if (!elemento) return;
+  elemento.querySelector('.sfxl').innerHTML = somListaHTML();
+  elemento.querySelector('.sfxg').innerHTML = somChips();
 }
 function somAbre() {
   if (!SESSAO || !SESSAO.souMestre) return;

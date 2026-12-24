@@ -35,83 +35,84 @@ function mostraSincronia(s) {
   }[s];
 }
 /* enquadramento do retrato (usado por norm no carregamento; as telas do retrato ficam em 60-acoes) */
-function arrumaFotoPos(f) {
-  if (!f) return;
-  const p = f.fotoPos;
-  if (!p || typeof p !== 'object' || !f.foto) {
-    delete f.fotoPos;
+function arrumaFotoPos(ficha) {
+  if (!ficha) return;
+  const p = ficha.fotoPos;
+  if (!p || typeof p !== 'object' || !ficha.foto) {
+    delete ficha.fotoPos;
     return;
   }
   const n = (v, a, b, d) => {
     v = +v;
     return v !== null && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
   };
-  f.fotoPos = { x: Math.round(n(p.x, 0, 100, 50) * 10) / 10, y: Math.round(n(p.y, 0, 100, 50) * 10) / 10, z: Math.round(n(p.z, 1, 3, 1) * 100) / 100 };
+  ficha.fotoPos = { x: Math.round(n(p.x, 0, 100, 50) * 10) / 10, y: Math.round(n(p.y, 0, 100, 50) * 10) / 10, z: Math.round(n(p.z, 1, 3, 1) * 100) / 100 };
   const r = n(p.r, 0.05, 20, 0);
-  if (r) f.fotoPos.r = r;
+  if (r) ficha.fotoPos.r = r;
 }
 /* conserta fichas já gravadas com o erro antigo: talentos vindos do texto (src 'nota') de outra edição/mundo ou repetidos pelo nome */
-function limpaTalentosDeTexto(f) {
+function limpaTalentosDeTexto(ficha) {
   const vistos = new Set();
-  f.tl = f.tl.filter(t => {
+  ficha.tl = ficha.tl.filter(t => {
     const nome = String(t.n || '').toLowerCase();
     if (t.src === 'nota') {
       const d = TALENTOS_E_ITENS.T[t.k];
-      if (!d || vistos.has(nome) || !(homebrewLiberado(f, d) || pacoteLiberado(f, d))) return false;
+      if (!d || vistos.has(nome) || !(homebrewLiberado(ficha, d) || pacoteLiberado(ficha, d))) return false;
     }
     vistos.add(nome);
     return true;
   });
 }
-function arrumaFicha(f) {
-  if (ehCpr(f)) return typeof cpArrumaFicha === 'function' ? cpArrumaFicha(f) : f; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
-  if (swEsperaCatalogo(f)) return f; /* SW5e sem o catálogo ainda: arruma quando ele chegar (swRegistraTudo) */
-  seguro(f);
-  arrumaFotoPos(f);
-  f.sis = f.sis || '2024';
-  f.packs = f.packs || [];
-  if (!f.grupos) {
-    f.grupos = [];
-    if (String(f.notas || '').trim()) f.grupos.push({ id: uid(), n: 'Geral', notas: [{ id: uid(), t: 'Anotações', x: f.notas }] });
+function arrumaFicha(ficha) {
+  if (ehCpr(ficha))
+    return typeof cpArrumaFicha === 'function' ? cpArrumaFicha(ficha) : ficha; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
+  if (swEsperaCatalogo(ficha)) return ficha; /* SW5e sem o catálogo ainda: arruma quando ele chegar (swRegistraTudo) */
+  seguro(ficha);
+  arrumaFotoPos(ficha);
+  ficha.sis = ficha.sis || '2024';
+  ficha.packs = ficha.packs || [];
+  if (!ficha.grupos) {
+    ficha.grupos = [];
+    if (String(ficha.notas || '').trim()) ficha.grupos.push({ id: uid(), n: 'Geral', notas: [{ id: uid(), t: 'Anotações', x: ficha.notas }] });
   }
-  f.idiomas = f.idiomas || [];
-  f.ferr = f.ferr || {};
-  f.res = f.res || {};
-  f.feats = f.feats || [];
-  f.itens = f.itens || [];
-  if (typeof magiasDosItens === 'function') magiasDosItens(f); // varinhas e cajados (40-ficha/175)
-  f.conc = f.conc || '';
-  if (!f.tl) {
-    f.tl = [];
-    const k = TALENTOS_E_ITENS.BGTAL[f.bg];
-    if (k) f.tl.push({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'bg' });
+  ficha.idiomas = ficha.idiomas || [];
+  ficha.ferr = ficha.ferr || {};
+  ficha.res = ficha.res || {};
+  ficha.feats = ficha.feats || [];
+  ficha.itens = ficha.itens || [];
+  if (typeof magiasDosItens === 'function') magiasDosItens(ficha); // varinhas e cajados (40-ficha/175)
+  ficha.conc = ficha.conc || '';
+  if (!ficha.tl) {
+    ficha.tl = [];
+    const k = TALENTOS_E_ITENS.BGTAL[ficha.bg];
+    if (k) ficha.tl.push({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'bg' });
     // talentos escritos só em texto: cada nome entra uma vez, e só a versão que vale nesta ficha (edição, pacotes e mundo).
     // Antes entravam todas as homônimas (Alerta de 2024, de 2014 e do SW5e juntas: iniciativa +14 na ficha de exemplo).
-    const txt = String(f.talentos || '').toLowerCase();
-    const nomesJa = new Set(f.tl.map(t => t.n.toLowerCase()));
+    const txt = String(ficha.talentos || '').toLowerCase();
+    const nomesJa = new Set(ficha.tl.map(t => t.n.toLowerCase()));
     for (const key in TALENTOS_E_ITENS.T) {
       const d = TALENTOS_E_ITENS.T[key],
         nome = d.n.toLowerCase();
-      if (key === k || nomesJa.has(nome) || !txt.includes(nome) || !(homebrewLiberado(f, d) || pacoteLiberado(f, d))) continue;
+      if (key === k || nomesJa.has(nome) || !txt.includes(nome) || !(homebrewLiberado(ficha, d) || pacoteLiberado(ficha, d))) continue;
       nomesJa.add(nome);
-      f.tl.push({ k: key, n: d.n, src: 'nota' });
+      ficha.tl.push({ k: key, n: d.n, src: 'nota' });
     }
   }
-  limpaTalentosDeTexto(f);
-  f.hd = f.hd || {};
-  f.slots = f.slots || {};
-  f.magias = f.magias || [];
-  f.armas = f.armas || [];
-  f.moedas = f.moedas || { pc: 0, pp: 0, po: 0 };
-  f.morte = f.morte || { s: 0, f: 0 };
-  f.classes.forEach(c => {
-    if (c.sk === undefined) {
-      const s = REGRAS_DND.SUB[c.c] || {};
-      const k = Object.keys(s).find(k => s[k].n.toLowerCase() === String(c.sub || '').toLowerCase());
-      c.sk = k || (c.sub ? 'custom' : '');
+  limpaTalentosDeTexto(ficha);
+  ficha.hd = ficha.hd || {};
+  ficha.slots = ficha.slots || {};
+  ficha.magias = ficha.magias || [];
+  ficha.armas = ficha.armas || [];
+  ficha.moedas = ficha.moedas || { pc: 0, pp: 0, po: 0 };
+  ficha.morte = ficha.morte || { s: 0, f: 0 };
+  ficha.classes.forEach(classe => {
+    if (classe.sk === undefined) {
+      const s = REGRAS_DND.SUB[classe.c] || {};
+      const k = Object.keys(s).find(k => s[k].n.toLowerCase() === String(classe.sub || '').toLowerCase());
+      classe.sk = k || (classe.sub ? 'custom' : '');
     }
   });
-  return f;
+  return ficha;
 }
 for (const id in fichas) {
   try {
@@ -122,15 +123,15 @@ for (const id in fichas) {
 const filaDeAvisos = { k: {} };
 function fichaAvisa(id) {
   if (!SESSAO || !usuarioLogado) return;
-  const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id),
-    f = fichas[id];
-  if (!m || m.ficha_id !== id || !f) return;
-  if (m.privada) {
+  const membro = membrosDaMesa.find(x => x.user_id === usuarioLogado.id),
+    ficha = fichas[id];
+  if (!membro || membro.ficha_id !== id || !ficha) return;
+  if (membro.privada) {
     mandaParaMesa('fm', { u: usuarioLogado.id });
     publicaAuras();
     return;
   }
-  const { pv, pvPub, slots, pactUsed, res, conc, morte, tfAtiva, updatedAt, ...x } = f,
+  const { pv, pvPub, slots, pactUsed, res, conc, morte, tfAtiva, updatedAt, ...x } = ficha,
     k = JSON.stringify(x),
     a = filaDeAvisos.k[id];
   filaDeAvisos.k[id] = k;
@@ -148,11 +149,11 @@ function fichaOuve(p) {
       fmP[p.u] = setTimeout(async () => {
         const S = SESSAO;
         try {
-          const r = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: p.u });
-          if (!r || r.error || !r.data || SESSAO !== S) return;
+          const resposta = await SUPABASE.rpc('ficha_da_sessao', { p_sessao: S.id, p_user: p.u });
+          if (!resposta || resposta.error || !resposta.data || SESSAO !== S) return;
           const n = membrosDaMesa.find(x => x.user_id === p.u);
           if (n && n.privada) {
-            n.ficha = r.data;
+            n.ficha = resposta.data;
             delete fichasEmCache[p.u];
             if (view === 'sessao') desenhaMesa(true);
           }
@@ -203,41 +204,41 @@ const HISTORICO_DA_FICHA = { L: [], u: {}, mudo: 0 },
     });
     return r;
   };
-const retratoDaFicha = f => ({
-  at: +(f.pv || {}).atual || 0,
-  te: +(f.pv || {}).temp || 0,
-  mo: JSON.stringify(f.morte || { s: 0, f: 0 }),
-  co: f.conc || '',
-  pu: +f.pactUsed || 0,
-  sl: soNumerosEMarcas(f.slots),
-  rs: soNumerosEMarcas(f.res),
-  hd: soNumerosEMarcas(f.hd),
-  it: (f.itens || []).map(x => [x.n, +x.q || 0, +x.cg || 0]),
-  mu: (f.magias || []).map(x => [x.nome, +(x.usos || {}).u || 0]),
-  nv: (f.classes || []).reduce((a, x) => a + (+x.n || 0), 0),
+const retratoDaFicha = ficha => ({
+  at: +(ficha.pv || {}).atual || 0,
+  te: +(ficha.pv || {}).temp || 0,
+  mo: JSON.stringify(ficha.morte || { s: 0, f: 0 }),
+  co: ficha.conc || '',
+  pu: +ficha.pactUsed || 0,
+  sl: soNumerosEMarcas(ficha.slots),
+  rs: soNumerosEMarcas(ficha.res),
+  hd: soNumerosEMarcas(ficha.hd),
+  it: (ficha.itens || []).map(x => [x.n, +x.q || 0, +x.cg || 0]),
+  mu: (ficha.magias || []).map(x => [x.nome, +(x.usos || {}).u || 0]),
+  nv: (ficha.classes || []).reduce((a, x) => a + (+x.n || 0), 0),
   // Cyberpunk: o desfazer também volta a munição de cada arma (f.cp.armas[].mun)
-  cm: ehCpr(f) ? ((f.cp || {}).armas || []).map(x => [x.n, +x.mun || 0]) : []
+  cm: ehCpr(ficha) ? ((ficha.cp || {}).armas || []).map(x => [x.n, +x.mun || 0]) : []
 });
 // PV máximo para o desfazer: o Cyberpunk tem conta própria (cpCalcula)
 const pvDaFichaPvMax = f => (ehCpr(f) && typeof cpCalcula === 'function' ? cpCalcula(f).pv : calcula(f).pv);
 const mesmoConteudo = (a, b) => JSON.stringify(a) === JSON.stringify(b),
   mesmosNomes = (a, b) => a.length === b.length && a.every((x, i) => x[0] === b[i][0]);
-function guardaParaDesfazer(f) {
-  const n = retratoDaFicha(f),
-    a = HISTORICO_DA_FICHA.u[f.id];
-  HISTORICO_DA_FICHA.u[f.id] = n;
+function guardaParaDesfazer(ficha) {
+  const n = retratoDaFicha(ficha),
+    a = HISTORICO_DA_FICHA.u[ficha.id];
+  HISTORICO_DA_FICHA.u[ficha.id] = n;
   if (!a || HISTORICO_DA_FICHA.mudo || COMBATE.ref || a.nv !== n.nv || mesmoConteudo(a, n)) return;
   const m = (x, y) => mesmosNomes(x, y) || mesmoConteudo(x, y);
   if (!m(a.it, n.it) && mesmoConteudo({ ...a, it: 0 }, { ...n, it: 0 })) return;
   if (!m(a.cm || [], n.cm || []) && mesmoConteudo({ ...a, cm: 0 }, { ...n, cm: 0 })) return; // arma posta ou tirada no Cyberpunk: nada a desfazer
   const t = Date.now(),
     u = HISTORICO_DA_FICHA.L[HISTORICO_DA_FICHA.L.length - 1];
-  if (u && u.id === f.id && t - u.t < 500) {
+  if (u && u.id === ficha.id && t - u.t < 500) {
     u.d = n;
     u.t = t;
     if (mesmoConteudo(u.a, u.d)) HISTORICO_DA_FICHA.L.pop();
   } else {
-    HISTORICO_DA_FICHA.L.push({ id: f.id, t, a, d: n });
+    HISTORICO_DA_FICHA.L.push({ id: ficha.id, t, a, d: n });
     if (HISTORICO_DA_FICHA.L.length > 30) HISTORICO_DA_FICHA.L.shift();
   }
   if (typeof desenhaDesfazer === 'function') desenhaDesfazer();
@@ -245,7 +246,7 @@ function guardaParaDesfazer(f) {
 function textoDaMudanca(E_) {
   const { a, d } = E_,
     P = [],
-    f = fichas[E_.id],
+    ficha = fichas[E_.id],
     sg_ = v => (v > 0 ? '+' : '−') + Math.abs(v);
   if (a.at !== d.at) P.push(sg_(d.at - a.at) + ' PV');
   if (a.te !== d.te) P.push(sg_(d.te - a.te) + ' PV temp.');
@@ -254,11 +255,11 @@ function textoDaMudanca(E_) {
   if (a.pu !== d.pu) P.push('espaço de pacto');
   const R_ = ks(a.rs, d.rs);
   if (R_.length) {
-    let L = [];
+    let recursos = [];
     try {
-      L = recursosDaFicha(f, calcula(f));
+      recursos = recursosDaFicha(ficha, calcula(ficha));
     } catch (e) {}
-    R_.forEach(k => P.push((L.find(x => x.id === k) || {}).n || 'uso'));
+    R_.forEach(k => P.push((recursos.find(x => x.id === k) || {}).n || 'uso'));
   }
   if (ks(a.hd, d.hd).length) P.push('dado de vida');
   if (mesmosNomes(a.it, d.it))
@@ -278,17 +279,17 @@ function textoDaMudanca(E_) {
   return P.slice(0, 3).join(', ') + (P.length > 3 ? ' e mais ' + (P.length - 3) : '') || 'mudança';
 }
 function pvDaFichaAplica(E_, volta) {
-  const f = fichas[E_.id];
-  if (!f || f.deleted) return;
+  const ficha = fichas[E_.id];
+  if (!ficha || ficha.deleted) return;
   const a = volta ? E_.a : E_.d,
     d = volta ? E_.d : E_.a,
     n = (cur, x, y) => Math.max(0, (+cur || 0) + x - y);
-  f.pv = f.pv || {};
-  f.pv.atual = Math.min(pvDaFichaPvMax(f), n(f.pv.atual, a.at, d.at));
+  ficha.pv = ficha.pv || {};
+  ficha.pv.atual = Math.min(pvDaFichaPvMax(ficha), n(ficha.pv.atual, a.at, d.at));
   {
-    const armas = (f.cp || {}).armas || [];
+    const armas = (ficha.cp || {}).armas || [];
     if (
-      ehCpr(f) &&
+      ehCpr(ficha) &&
       mesmosNomes(a.cm || [], d.cm || []) &&
       mesmosNomes(
         a.cm || [],
@@ -299,62 +300,62 @@ function pvDaFichaAplica(E_, volta) {
         if (x[1] !== d.cm[i][1]) armas[i].mun = n(armas[i].mun, x[1], d.cm[i][1]);
       });
   }
-  f.pv.temp = n(f.pv.temp, a.te, d.te);
-  f.pactUsed = n(f.pactUsed, a.pu, d.pu);
+  ficha.pv.temp = n(ficha.pv.temp, a.te, d.te);
+  ficha.pactUsed = n(ficha.pactUsed, a.pu, d.pu);
   [
     ['slots', 'sl'],
     ['res', 'rs'],
     ['hd', 'hd']
   ].forEach(([k, q]) => {
-    const o = (f[k] = f[k] || {});
+    const o = (ficha[k] = ficha[k] || {});
     new Set([...Object.keys(a[q]), ...Object.keys(d[q])]).forEach(i => {
       const x = a[q][i] || 0,
         y = d[q][i] || 0;
       if (x !== y) o[i] = n(o[i], x, y);
     });
   });
-  const it = (f.itens || []).map(x => [x.n]);
+  const it = (ficha.itens || []).map(x => [x.n]);
   if (mesmosNomes(a.it, d.it) && mesmosNomes(a.it, it))
     a.it.forEach((x, i) => {
       const y = d.it[i],
-        z = f.itens[i];
+        z = ficha.itens[i];
       if (x[1] !== y[1]) z.q = n(z.q, x[1], y[1]);
       if (x[2] !== y[2]) z.cg = n(z.cg, x[2], y[2]);
     });
-  const mu = (f.magias || []).map(x => [x.nome]);
+  const mu = (ficha.magias || []).map(x => [x.nome]);
   if (mesmosNomes(a.mu, d.mu) && mesmosNomes(a.mu, mu))
     a.mu.forEach((x, i) => {
       const y = d.mu[i],
-        z = f.magias[i];
+        z = ficha.magias[i];
       if (x[1] !== y[1] && z.usos) z.usos.u = n(z.usos.u, x[1], y[1]);
     });
-  if (mesmoConteudo(f.conc || '', d.co)) f.conc = a.co;
-  if (JSON.stringify(f.morte || { s: 0, f: 0 }) === d.mo) f.morte = JSON.parse(a.mo);
-  if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
+  if (mesmoConteudo(ficha.conc || '', d.co)) ficha.conc = a.co;
+  if (JSON.stringify(ficha.morte || { s: 0, f: 0 }) === d.mo) ficha.morte = JSON.parse(a.mo);
+  if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
   HISTORICO_DA_FICHA.mudo++;
   try {
-    salvaFicha(f);
+    salvaFicha(ficha);
   } finally {
     HISTORICO_DA_FICHA.mudo--;
   }
   if (E_.eco && SESSAO) {
-    const t = MAPA.toks.get(E_.eco.t),
+    const token = MAPA.toks.get(E_.eco.t),
       x = volta ? E_.eco.a : E_.eco.d,
       y = volta ? E_.eco.d : E_.eco.a;
-    if (t && mesmoConteudo((t.dados || {}).eco, y)) salvaDadosDoToken(t, { eco: copiaFunda(x) });
+    if (token && mesmoConteudo((token.dados || {}).eco, y)) salvaDadosDoToken(token, { eco: copiaFunda(x) });
   }
-  if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
+  if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   if (SESSAO && view === 'sessao') desenhaMapaTokens();
 }
 /* a ação gasta junto volta junto */
-function pvDaFichaEconomia(t, a, d) {
-  if (!SESSAO || SESSAO.souMestre || !t || t.membro !== usuarioLogado.id) return;
-  const fi = minhaFicha(),
+function pvDaFichaEconomia(token, dados, d) {
+  if (!SESSAO || SESSAO.souMestre || !token || token.membro !== usuarioLogado.id) return;
+  const ficha = minhaFicha(),
     k = () => {
       const u = HISTORICO_DA_FICHA.L[HISTORICO_DA_FICHA.L.length - 1];
-      if (u && fi && u.id === fi.id && Math.abs(Date.now() - u.t) < 900) {
+      if (u && ficha && u.id === ficha.id && Math.abs(Date.now() - u.t) < 900) {
         if (u.eco) u.eco.d = copiaFunda(d);
-        else u.eco = { t: t.id, a: copiaFunda(a), d: copiaFunda(d) };
+        else u.eco = { t: token.id, a: copiaFunda(dados), d: copiaFunda(d) };
       }
     };
   setTimeout(k, 60);
@@ -383,11 +384,11 @@ function desfazNaFicha(id) {
   );
   return true;
 }
-const pvDaFichaBotao = f => {
-  if (soLeitura && f.id === ID_SO_LEITURA) return '';
-  const u = ultimaMudanca(f.id);
+const pvDaFichaBotao = ficha => {
+  if (soLeitura && ficha.id === ID_SO_LEITURA) return '';
+  const u = ultimaMudanca(ficha.id);
   return u
-    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(textoDaMudanca(u))}" aria-label="Desfazer: ${esc(textoDaMudanca(u))}">↶` +
+    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(ficha.id)}" title="Desfazer: ${esc(textoDaMudanca(u))}" aria-label="Desfazer: ${esc(textoDaMudanca(u))}">↶` +
         ` <span class="fhtx">${esc(textoDaMudanca(u))}</span>` +
         `</button>`
     : '';
@@ -398,11 +399,11 @@ function horizonteUltimo() {
   const L = [],
     d = desfazerUltimo(),
     o = objetosParaDesfazer(),
-    f = !SESSAO.souMestre && minhaFicha(),
-    u = f && ultimaMudanca(f.id);
+    ficha = !SESSAO.souMestre && minhaFicha(),
+    u = ficha && ultimaMudanca(ficha.id);
   if (d) L.push({ t: d.ini ? Math.max(d.t, d.h) : d.t, tx: desfazerTexto(d), fn: () => desfazerVolta(1) });
   if (o.length) L.push({ t: o[o.length - 1].t, tx: o[o.length - 1].rot, fn: desfazObjeto });
-  if (u) L.push({ t: u.t, tx: textoDaMudanca(u), fn: () => desfazNaFicha(f.id) });
+  if (u) L.push({ t: u.t, tx: textoDaMudanca(u), fn: () => desfazNaFicha(ficha.id) });
   return L.sort((a, b) => b.t - a.t)[0] || null;
 }
 let relogioDoHistorico = 0;
@@ -413,29 +414,29 @@ function desenhaDesfazer() {
     if (SESSAO && view === 'sessao' && abaDaSessao === 'mapa') desenhaIniciativa();
   }, 80);
 }
-function salvaFicha(f) {
-  if (soLeitura && f.id === ID_SO_LEITURA) return;
+function salvaFicha(ficha) {
+  if (soLeitura && ficha.id === ID_SO_LEITURA) return;
   try {
-    guardaParaDesfazer(f);
+    guardaParaDesfazer(ficha);
   } catch (e) {}
   try {
     if (SESSAO && usuarioLogado) {
-      const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
-      if (m && m.ficha_id === f.id) {
+      const membro = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
+      if (membro && membro.ficha_id === ficha.id) {
         clearTimeout(salvaFicha._pv);
         salvaFicha._pv = setTimeout(() => {
           try {
-            if (!m.privada)
+            if (!membro.privada)
               mandaParaMesa('pvf', {
                 u: usuarioLogado.id,
-                a: +f.pv.atual || 0,
-                t: +f.pv.temp || 0,
-                ta: f.tfAtiva || null,
-                c: f.conc || '',
-                m: f.morte || null,
-                sl: f.slots || {},
-                pu: +f.pactUsed || 0,
-                rs: f.res || {}
+                a: +ficha.pv.atual || 0,
+                t: +ficha.pv.temp || 0,
+                ta: ficha.tfAtiva || null,
+                c: ficha.conc || '',
+                m: ficha.morte || null,
+                sl: ficha.slots || {},
+                pu: +ficha.pactUsed || 0,
+                rs: ficha.res || {}
               });
             if (view === 'sessao' && abaDaSessao === 'mapa') desenhaMapaTokens();
           } catch (e) {}
@@ -444,26 +445,26 @@ function salvaFicha(f) {
     }
   } catch (e) {}
   /* resumo de vida e defesa: o que os colegas veem quando a ficha é privada (banco/2026-12-21_pv_publico.sql) */ try {
-    if (ehCpr(f)) {
-      const c = cpCalcula(f),
-        A = f.cp.armad;
-      f.pvPub = { a: Math.max(0, +f.pv.atual || 0), m: c.pv, t: 0, ca: A.corpo && A.corpo.k ? +A.corpo.pbAt || 0 : 0 };
+    if (ehCpr(ficha)) {
+      const c = cpCalcula(ficha),
+        A = ficha.cp.armad;
+      ficha.pvPub = { a: Math.max(0, +ficha.pv.atual || 0), m: c.pv, t: 0, ca: A.corpo && A.corpo.k ? +A.corpo.pbAt || 0 : 0 };
     } else {
-      const c = calcula(f);
-      f.pvPub = { a: Math.max(0, +f.pv.atual || 0), m: c.pv, t: Math.max(0, +f.pv.temp || 0), ca: c.ca };
+      const c = calcula(ficha);
+      ficha.pvPub = { a: Math.max(0, +ficha.pv.atual || 0), m: c.pv, t: Math.max(0, +ficha.pv.temp || 0), ca: c.ca };
     }
   } catch (e) {}
   if (meuId) {
-    if (!f.dono) f.dono = meuId;
-    delete f.semConta;
-  } else if (!f.dono) f.semConta = 1;
-  f.updatedAt = Date.now();
+    if (!ficha.dono) ficha.dono = meuId;
+    delete ficha.semConta;
+  } else if (!ficha.dono) ficha.semConta = 1;
+  ficha.updatedAt = Date.now();
   ultimaEdicao = Date.now();
-  fichas[f.id] = f;
+  fichas[ficha.id] = ficha;
   gravaNoAparelho();
-  clearTimeout(relogiosDeEnvio[f.id]);
-  relogiosDeEnvio[f.id] = setTimeout(() => enviaFicha(f.id), 700);
-  if (SESSAO) concentracaoMudou(f);
+  clearTimeout(relogiosDeEnvio[ficha.id]);
+  relogiosDeEnvio[ficha.id] = setTimeout(() => enviaFicha(ficha.id), 700);
+  if (SESSAO) concentracaoMudou(ficha);
 }
 aoIniciar(async () => {
   try {
@@ -505,14 +506,14 @@ function bibliotecaDoSupabase() {
 }
 function scriptPoe(u) {
   return new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = u;
-    s.onload = () => ok();
-    s.onerror = () => {
-      s.remove();
+    const elemento = document.createElement('script');
+    elemento.src = u;
+    elemento.onload = () => ok();
+    elemento.onerror = () => {
+      elemento.remove();
       no(new Error('não carregou ' + u));
     };
-    document.head.appendChild(s);
+    document.head.appendChild(elemento);
   });
 }
 /* ---- dados pesados: textos das magias e monstros do SRD ----
@@ -608,10 +609,10 @@ const CAMPOS_NUMERICOS_SEGUROS = new Set(
 const textoSeguro = v => (typeof v === 'string' ? v.replace(/[<>"'`]/g, '') : v),
   soImagemSegura = v => (typeof v === 'string' && /[<>"'`\\\n]/.test(v) ? '' : v),
   soCorSegura = v => (typeof v === 'string' && !/^[#\w(),.% \/-]*$/.test(v) ? '' : v);
-function seguro(o, sub, n = 0) {
-  if (!o || typeof o !== 'object' || n > 14) return o;
-  for (const k in o) {
-    const v = o[k];
+function seguro(ficha, sub, n = 0) {
+  if (!ficha || typeof ficha !== 'object' || n > 14) return ficha;
+  for (const k in ficha) {
+    const v = ficha[k];
     if (v && typeof v === 'object') {
       if (k === 'classes' && Array.isArray(v))
         v.forEach(c => {
@@ -619,12 +620,12 @@ function seguro(o, sub, n = 0) {
         });
       seguro(v, sub || SUBCAMPOS_NUMERICOS_SEGUROS.has(k), n + 1);
     } else if (typeof v === 'string') {
-      if (CAMPOS_DE_IMAGEM_SEGUROS.has(k)) o[k] = soImagemSegura(v);
-      else if (k === 'cor') o[k] = soCorSegura(v);
-      else if (sub || CAMPOS_NUMERICOS_SEGUROS.has(k)) o[k] = textoSeguro(v);
+      if (CAMPOS_DE_IMAGEM_SEGUROS.has(k)) ficha[k] = soImagemSegura(v);
+      else if (k === 'cor') ficha[k] = soCorSegura(v);
+      else if (sub || CAMPOS_NUMERICOS_SEGUROS.has(k)) ficha[k] = textoSeguro(v);
     }
   }
-  return o;
+  return ficha;
 }
 function supabaseComRepeticao(sb) {
   const P = o =>
@@ -684,13 +685,13 @@ function ligarNuvem(db, me) {
       }
       if (!(snap.metadata && snap.metadata.fromCache)) {
         for (const id in fichas) {
-          const f = fichas[id];
-          if (f.semConta && !f.dono) {
-            f.dono = me;
-            delete f.semConta;
+          const ficha = fichas[id];
+          if (ficha.semConta && !ficha.dono) {
+            ficha.dono = me;
+            delete ficha.semConta;
             ch = true;
           }
-          if (f.dono === me && (!(id in horaNaNuvem) || (f.updatedAt || 0) > horaNaNuvem[id])) enviaFicha(id);
+          if (ficha.dono === me && (!(id in horaNaNuvem) || (ficha.updatedAt || 0) > horaNaNuvem[id])) enviaFicha(id);
         }
         if (!nuvemOk) {
           nuvemOk = true;
@@ -979,9 +980,9 @@ function contaModal() {
 }
 async function authSupabase(novo) {
   const e = $('#cx-e').value.trim().toLowerCase(),
-    pw = $('#cx-s').value,
+    valor = $('#cx-s').value,
     msg = $('#cx-msg');
-  if (!e || pw.length < 6) {
+  if (!e || valor.length < 6) {
     msg.textContent = 'Preencha o e-mail e uma senha de pelo menos 6 caracteres.';
     return;
   }
@@ -989,8 +990,8 @@ async function authSupabase(novo) {
   try {
     const nk = ($('#cx-n') && $('#cx-n').value.trim().slice(0, 30)) || '';
     const r = novo
-      ? await SUPABASE.auth.signUp(nk ? { email: e, password: pw, options: { data: { nick: nk } } } : { email: e, password: pw })
-      : await SUPABASE.auth.signInWithPassword({ email: e, password: pw });
+      ? await SUPABASE.auth.signUp(nk ? { email: e, password: valor, options: { data: { nick: nk } } } : { email: e, password: valor })
+      : await SUPABASE.auth.signInWithPassword({ email: e, password: valor });
     if (r.error) {
       const m = String(r.error.message || r.error.msg || r.error.code || 'erro');
       msg.textContent =

@@ -245,12 +245,12 @@ function nomeEmIngles(tipo, chave) {
   return E.en[chave] || '';
 }
 function itensFiltradosDaLoja() {
-  const q = tiraAcentos(LOJA.q.toLowerCase().trim());
+  const busca = tiraAcentos(LOJA.q.toLowerCase().trim());
   return itensDaLoja().filter(
     x =>
       (LOJA.cat === 'tudo' || x.cat === LOJA.cat || (LOJA.cat === 'armad' && x.kind === 'i' && x.base === 'a')) &&
       (!LOJA.rar || x.rar === LOJA.rar) &&
-      (!q || tiraAcentos((x.n + ' ' + x.r + ' ' + (x.en || '')).toLowerCase()).includes(q))
+      (!busca || tiraAcentos((x.n + ' ' + x.r + ' ' + (x.en || '')).toLowerCase()).includes(busca))
   );
 }
 function moedasDaFicha(f) {
@@ -308,8 +308,8 @@ function gradeDaLojaHTML() {
         (L.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>` : '')
     : '<p class="lj-vazio" style="grid-column:1/-1">Nada encontrado com esse filtro.</p>';
 }
-function cestaHTML(f) {
-  const M = moedasDaFicha(f),
+function cestaHTML(ficha) {
+  const M = moedasDaFicha(ficha),
     tot = totalDaCesta(),
     tem = totalEmCobre(M),
     depois = LOJA.pagar ? pagarComMoedas(M, tot * 100) : M;
@@ -339,7 +339,7 @@ function cestaHTML(f) {
                 (`<button data-a="ljq" data-v="${i}" data-k="1" aria-label="Mais">+</button></span><label class="row" style="gap:4px;font-size:12.5px"` +
                   ` title="Preço de cada um (pode mudar)">`) +
                 (`<input type="number" min="0" step="0.01" inputmode="decimal" data-ljpr="${i}" value="${+l.pr || 0}" aria-label="Preço de ${esc(l.n)} em` +
-                  ` ${ehSw(f) ? 'créditos' : 'PO'}"> ${ehSw(f) ? 'cr' : 'po'}</label>`) +
+                  ` ${ehSw(ficha) ? 'créditos' : 'PO'}"> ${ehSw(ficha) ? 'cr' : 'po'}</label>`) +
                 `</div></div>`
             )
             .join('')
@@ -348,14 +348,14 @@ function cestaHTML(f) {
 ` +
       ` <div class="lj-fim">`) +
     (`<div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LOJA.pagar ? 'on' : ''}">💰 Descontar` +
-      ` d${ehSw(f) ? 'os créditos' : 'as moedas'}</button>`) +
+      ` d${ehSw(ficha) ? 'os créditos' : 'as moedas'}</button>`) +
     `<button data-a="ljpag" data-v="0" class="${LOJA.pagar ? '' : 'on'}">Pegar sem custo</button></div>
  <div class="lj-tot">` +
     (`<span>Total</span><b>${precoTexto(tot)}</b></div>` +
       (LOJA.pagar
         ? `<div class="mute${depois ? '' : ' lj-falta'}" style="font-size:12.5px">` +
           (depois
-            ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc')
+            ? 'Sobra: ' + (ehSw(ficha) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc')
             : '<span style="color:var(--acc);font-weight:700">Faltam ' + precoTexto((tot * 100 - tem) / 100) + '</span>') +
           `</div>`
         : '') +
@@ -371,49 +371,49 @@ function desenhaCesta() {
   if (f && el) el.innerHTML = cestaHTML(f);
 }
 document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.id === 'lj-q') {
-    LOJA.q = t.value;
+  const alvoDoClique = e.target;
+  if (alvoDoClique.id === 'lj-q') {
+    LOJA.q = alvoDoClique.value;
     const g = $('#lj-grade');
     if (g) g.innerHTML = gradeDaLojaHTML();
     return;
   }
-  if (t.dataset && t.dataset.ljpr != null) {
-    const l = LOJA.cesta[+t.dataset.ljpr];
+  if (alvoDoClique.dataset && alvoDoClique.dataset.ljpr != null) {
+    const l = LOJA.cesta[+alvoDoClique.dataset.ljpr];
     if (l) {
-      l.pr = Math.max(0, +t.value || 0);
-      const f = fichaAberta(),
+      l.pr = Math.max(0, +alvoDoClique.value || 0);
+      const ficha = fichaAberta(),
         el = $('#lj-cesta');
-      if (f && el) {
+      if (ficha && el) {
         const fim = el.querySelector('.lj-fim');
         const tmp = document.createElement('div');
-        tmp.innerHTML = cestaHTML(f);
+        tmp.innerHTML = cestaHTML(ficha);
         fim.replaceWith(tmp.querySelector('.lj-fim'));
       }
     }
   }
 });
 document.addEventListener('change', e => {
-  const t = e.target;
-  if (t.dataset && t.dataset.ljbase != null) {
-    const l = LOJA.cesta[+t.dataset.ljbase];
+  const alvoDoClique = e.target;
+  if (alvoDoClique.dataset && alvoDoClique.dataset.ljbase != null) {
+    const l = LOJA.cesta[+alvoDoClique.dataset.ljbase];
     if (!l) return;
-    l.b = l.base === 'w' ? +t.value : t.value;
+    l.b = l.base === 'w' ? +alvoDoClique.value : alvoDoClique.value;
     const x = itensDaLoja().find(y => y.id === l.id);
     if (x) l.pr = x.pr + (l.base === 'w' ? PRECO_ARMAS[ARMAS_DND[l.b][0]] || 0 : PRECO_ARMADURAS[l.b] || 0);
     desenhaCesta();
   }
 });
-function adicionaItem(f, k) {
-  const d = TALENTOS_E_ITENS.I[k];
+function adicionaItem(ficha, valor) {
+  const d = TALENTOS_E_ITENS.I[valor];
   if (!d) return;
-  const ex = !d.fx && !d.pw && !d.cargas && d.arma === undefined && !d.sint && f.itens.find(x => x.k === k);
+  const ex = !d.fx && !d.pw && !d.cargas && d.arma === undefined && !d.sint && ficha.itens.find(x => x.k === valor);
   if (ex) {
     ex.q = (+ex.q || (ex.unp ? 0 : 1)) + (+ex.unp || 1);
     return;
   }
-  f.itens.push({
-    k,
+  ficha.itens.push({
+    k: valor,
     n: d.n,
     q: 1,
     kg: d.kg || 0,

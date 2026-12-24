@@ -24,15 +24,15 @@ function humanidadeMaxima(ficha) {
 }
 const efeitos = ficha => ficha.cp.efx || [];
 
-function cpSaudeHTML(f, c) {
-  const x = f.cp;
-  const maxima = humanidadeMaxima(f);
+function cpSaudeHTML(ficha, c) {
+  const x = ficha.cp;
+  const maxima = humanidadeMaxima(ficha);
   const ciberpsicose =
     c.hum < 0
       ? `<div class="cpres crit"><span><b>Ciberpsicose.</b> A Humanidade está abaixo de zero: o personagem perdeu a vida emocional. ` +
         `O mestre decide como isso aparece; só a terapia (abaixo) ou tirar cyberware trazem de volta.</span></div>`
       : '';
-  const ativos = efeitos(f).filter(e => e.droga || e.farmaco);
+  const ativos = efeitos(ficha).filter(e => e.droga || e.farmaco);
   const linhaAtiva = e =>
     `<div class="cpl" style="flex-wrap:wrap;gap:4px 8px"><span class="cpn" style="flex:0 0 auto;min-width:7em">${esc(e.n)}</span>` +
     `<small class="mute" style="flex:1 1 12em">${esc(e.tx || '')}</small>` +
@@ -79,10 +79,10 @@ function guardaEfeito(ficha, efeito) {
 Object.assign(act, {
   cpsDescanso() {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      c = cpCalcula(f),
-      x = f.cp;
-    const atual = +f.pv.atual || 0;
+    const ficha = fichaAberta(),
+      contas = cpCalcula(ficha),
+      x = ficha.cp;
+    const atual = +ficha.pv.atual || 0;
     if (atual < 1) {
       mostraRolagem({
         label: 'Descanso',
@@ -92,13 +92,13 @@ Object.assign(act, {
       return;
     }
     const anticorpos = (x.cyber || []).some(item => cpCyberChaveDoNome(item.n) === 'anticorpos');
-    const antibiotico = efeitos(f).find(e => e.antib > 0);
-    const cura = c.at.tco * (anticorpos ? 2 : 1) + (antibiotico ? 2 : 0);
-    const partes = ['TCO ' + c.at.tco + (anticorpos ? ' × 2 (Anticorpos Reforçados)' : ''), ...(antibiotico ? ['antibiótico +2'] : [])];
-    f.pv.atual = Math.min(c.pv, atual + cura);
+    const antibiotico = efeitos(ficha).find(e => e.antib > 0);
+    const cura = contas.at.tco * (anticorpos ? 2 : 1) + (antibiotico ? 2 : 0);
+    const partes = ['TCO ' + contas.at.tco + (anticorpos ? ' × 2 (Anticorpos Reforçados)' : ''), ...(antibiotico ? ['antibiótico +2'] : [])];
+    ficha.pv.atual = Math.min(contas.pv, atual + cura);
     if (antibiotico) {
       antibiotico.antib--;
-      if (antibiotico.antib <= 0) x.efx = efeitos(f).filter(e => e !== antibiotico);
+      if (antibiotico.antib <= 0) x.efx = efeitos(ficha).filter(e => e !== antibiotico);
     }
     ['cabeca', 'corpo'].forEach(local => {
       const a = x.armad[local];
@@ -107,12 +107,12 @@ Object.assign(act, {
         partes.push('armadura subdérmica +1 PB (' + local + ')');
       }
     });
-    salvaEMostra(f, 'Um dia de descanso', '+' + (f.pv.atual - atual), esc(partes.join(' · ') + ' → ' + f.pv.atual + '/' + c.pv + ' PV'));
+    salvaEMostra(ficha, 'Um dia de descanso', '+' + (ficha.pv.atual - atual), esc(partes.join(' · ') + ' → ' + ficha.pv.atual + '/' + contas.pv + ' PV'));
   },
   cpsTerapia(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      x = f.cp;
+    const ficha = fichaAberta(),
+      x = ficha.cp;
     const [k, nome, dv, dados] = TERAPIAS.find(t => t[0] === botao.dataset.k) || [];
     if (!k) return;
     if (k === 'vicio') {
@@ -123,21 +123,21 @@ Object.assign(act, {
       }
       x.vicio = x.vicio.slice(1);
       salvaEMostra(
-        f,
+        ficha,
         'Terapia: ' + nome,
         '✓',
         esc(CP_DROGAS_RUA[tirado].n + ': vício tratado. Por um ano, o teste do efeito secundário dessa droga falha sozinho.')
       );
       return;
     }
-    const c = cpCalcula(f);
+    const contas = cpCalcula(ficha);
     const lances = rolarDados(+dados[0], 6);
-    const maxima = humanidadeMaxima(f);
-    const nova = Math.min(maxima, c.hum + somaDe(lances));
-    const ganho = Math.max(0, nova - c.hum);
+    const maxima = humanidadeMaxima(ficha);
+    const nova = Math.min(maxima, contas.hum + somaDe(lances));
+    const ganho = Math.max(0, nova - contas.hum);
     x.humOutro = (+x.humOutro || 0) - ganho;
     salvaEMostra(
-      f,
+      ficha,
       'Terapia: ' + nome,
       '+' + ganho,
       `${dados} (${lances.join(' + ')}) = ${somaDe(lances)} de Humanidade (DV ${dv})` +
@@ -147,7 +147,7 @@ Object.assign(act, {
   },
   cpsDroga(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
+    const ficha = fichaAberta(),
       k = botao.dataset.k,
       d = CP_DROGAS_RUA[k];
     if (!d) return;
@@ -156,17 +156,17 @@ Object.assign(act, {
     if (d.hum) {
       const lances = rolarDados(2, 6);
       efeito.humDose = somaDe(lances);
-      f.cp.humOutro = (+f.cp.humOutro || 0) + efeito.humDose;
+      ficha.cp.humOutro = (+ficha.cp.humOutro || 0) + efeito.humDose;
       extra = ` · perdeu ${efeito.humDose} de Humanidade (${lances.join(' + ')}); volta se não viciar`;
     }
-    const jaAtiva = cpDrogaAtiva(f, k);
+    const jaAtiva = cpDrogaAtiva(ficha, k);
     if (jaAtiva) {
-      const anterior = efeitos(f).find(e => e.droga === k);
+      const anterior = efeitos(ficha).find(e => e.droga === k);
       if (anterior && anterior.humDose) efeito.humDose = (efeito.humDose || 0) + anterior.humDose;
     }
-    guardaEfeito(f, efeito);
+    guardaEfeito(ficha, efeito);
     salvaEMostra(
-      f,
+      ficha,
       'Dose de ' + d.n,
       '✓',
       esc(
@@ -179,17 +179,17 @@ Object.assign(act, {
   },
   cpsFimDroga(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      x = f.cp,
+    const ficha = fichaAberta(),
+      x = ficha.cp,
       k = botao.dataset.k,
       d = CP_DROGAS_RUA[k];
-    const efeito = efeitos(f).find(e => e.droga === k);
+    const efeito = efeitos(ficha).find(e => e.droga === k);
     if (!d || !efeito) return;
-    x.efx = efeitos(f).filter(e => e !== efeito);
-    const c = cpCalcula(f);
+    x.efx = efeitos(ficha).filter(e => e !== efeito);
+    const contas = cpCalcula(ficha);
     const nivel = +x.per.res_tortura || 0;
-    const rolagem = cpRolaDado(c.at.fvo + nivel + c.mod);
-    const termos = [['VON', c.at.fvo], ['Resistência à Tortura/Drogas', nivel], ...(c.mod ? [['ferimento', c.mod]] : [])];
+    const rolagem = cpRolaDado(contas.at.fvo + nivel + contas.mod);
+    const termos = [['VON', contas.at.fvo], ['Resistência à Tortura/Drogas', nivel], ...(contas.mod ? [['ferimento', contas.mod]] : [])];
     const passou = rolagem.total >= d.dv;
     let resultado;
     if (passou) {
@@ -199,7 +199,7 @@ Object.assign(act, {
       x.vicio = [...new Set([...(x.vicio || []), k])];
       resultado = `<b>viciou em ${esc(d.n)}</b>` + (efeito.humDose ? `, e os ${efeito.humDose} de Humanidade não voltam` : '') + '.';
     }
-    cpSalvaFicha(f);
+    cpSalvaFicha(ficha);
     mostraRolagem({ label: 'Efeito secundário · ' + d.n, total: rolagem.total, det: cpConta(rolagem, termos) + `<br>DV ${d.dv}: ${resultado}` });
   },
   cpsFimEfeito(botao) {
@@ -210,34 +210,34 @@ Object.assign(act, {
   },
   cpsFarmaco(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      x = f.cp,
+    const ficha = fichaAberta(),
+      x = ficha.cp,
       k = botao.dataset.k;
     const nome = ((CP_DROGAS || []).find(d => d[0] === k) || [k, k])[1];
-    const c = cpCalcula(f);
+    const contas = cpCalcula(ficha);
     let detalhe;
     if (k === 'speedheal') {
-      if (c.ferido === 'mortal') {
+      if (contas.ferido === 'mortal') {
         mostraRolagem({ label: nome, total: '—', det: 'Não funciona em quem está mortalmente ferido.' });
         return;
       }
-      const antes = +f.pv.atual || 0;
-      f.pv.atual = Math.min(c.pv, antes + c.at.tco + c.at.fvo);
-      detalhe = `Curou TCO + VON = ${c.at.tco + c.at.fvo} → ${f.pv.atual}/${c.pv} PV. Uma dose por dia.`;
+      const antes = +ficha.pv.atual || 0;
+      ficha.pv.atual = Math.min(contas.pv, antes + contas.at.tco + contas.at.fvo);
+      detalhe = `Curou TCO + VON = ${contas.at.tco + contas.at.fvo} → ${ficha.pv.atual}/${contas.pv} PV. Uma dose por dia.`;
     } else if (k === 'stim') {
-      guardaEfeito(f, { n: nome, farmaco: k, semGrave: 1, tx: 'ignora as penalidades de Gravemente Ferido por uma hora' });
+      guardaEfeito(ficha, { n: nome, farmaco: k, semGrave: 1, tx: 'ignora as penalidades de Gravemente Ferido por uma hora' });
       detalhe = 'Ignora as penalidades de Gravemente Ferido por uma hora (tire do cartão quando passar). Uma dose por dia.';
     } else if (k === 'surge') {
-      guardaEfeito(f, { n: nome, farmaco: k, tx: '24 horas sem dormir' });
+      guardaEfeito(ficha, { n: nome, farmaco: k, tx: '24 horas sem dormir' });
       detalhe = 'Funciona 24 horas sem dormir. Uma dose por semana.';
     } else if (k === 'rapidetox') {
-      const tirados = efeitos(f).filter(e => e.droga);
-      x.efx = efeitos(f).filter(e => !e.droga);
+      const tirados = efeitos(ficha).filter(e => e.droga);
+      x.efx = efeitos(ficha).filter(e => !e.droga);
       detalhe = tirados.length ? 'Limpou na hora: ' + tirados.map(e => e.n).join(', ') + '.' : 'Nenhuma droga fazendo efeito.';
     } else if (k === 'antibiotico') {
-      guardaEfeito(f, { n: nome, farmaco: k, antib: 7, tx: '+2 PV por dia de descanso durante uma semana' });
+      guardaEfeito(ficha, { n: nome, farmaco: k, antib: 7, tx: '+2 PV por dia de descanso durante uma semana' });
       detalhe = 'Quem já está se curando recupera 2 PV a mais por dia de descanso, durante uma semana.';
     } else return;
-    salvaEMostra(f, nome, '✓', esc(detalhe));
+    salvaEMostra(ficha, nome, '✓', esc(detalhe));
   }
 });

@@ -1,9 +1,9 @@
-function especieEditHTML(h, inp, tog) {
+function especieEditHTML(criacao, inp, tog) {
   const num = (k, lab, ph) =>
     `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
-    `${esc(h[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
+    `${esc(criacao[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
     `</div>`;
-  const rs = (h.rs || [])
+  const rs = (criacao.rs || [])
     .map(
       (r, i) =>
         `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
@@ -23,47 +23,47 @@ function especieEditHTML(h, inp, tog) {
     )
     .join('');
   return (
-    (ehCriacaoSw(h)
+    (ehCriacaoSw(criacao)
       ? ''
       : `<div><label>Regras</label><div class="seg">${[
           ['ambos', '2024 e 2014'],
           ['2024', 'Só 2024'],
           ['2014', 'Só 2014']
         ]
-          .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${h.sis === k ? 'on' : ''}">${n}</button>`)
+          .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${criacao.sis === k ? 'on' : ''}">${n}</button>`)
           .join('')}</div></div>`) +
     (`
  <div class="mini"><div><label for="hb-tam">Tamanho</label><select id="hb-tam" data-hb="tam">` +
-      TAMS.map(t => `<option${h.tam === t ? ' selected' : ''}>${t}</option>`).join('') +
+      TAMS.map(t => `<option${criacao.tam === t ? ' selected' : ''}>${t}</option>`).join('') +
       `</select>`) +
     (`</div>${num('m', 'Deslocamento (m)')}${num('pv', 'PV extra por nível', '0')}${num('caBase', 'CA natural (base + DES)', '0 = não tem')}</div>
 ` +
       ` <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>`) +
     (`</label><div class="mini">${TIPOS_DE_DESLOCAMENTO.map(([k, n]) => num(k, n, '0')).join('')}</div>
- <div class="chips" style="margin:6px 0">${tog('paira', null, '🪶 Pode pairar no ar', h.paira)}</div>
+ <div class="chips" style="margin:6px 0">${tog('paira', null, '🪶 Pode pairar no ar', criacao.paira)}</div>
 ` +
       ` <label>Sentidos</label>`) +
     (`<div class="mini">${num('dv', 'Visão no escuro (m)', '0')}${num('vcega', 'Percepção às cegas (m)', '0')}</div>
  <div class="mini">${inp('idi', 'Idiomas (separe por vírgula)', { ph: 'Comum, Élfico' })}${num('idiX', 'Idiomas extras à escolha', '0')}</div>
 ` +
       ` <label>Resistências a dano</label>`) +
-    `<div class="chips">${TIPOS_DE_DANO.map(t => tog('res', t, t, (h.res || []).includes(t))).join('')}</div>
+    `<div class="chips">${TIPOS_DE_DANO.map(t => tog('res', t, t, (criacao.res || []).includes(t))).join('')}</div>
  <label>Imunidades a dano</label>` +
-    `<div class="chips">${TIPOS_DE_DANO.map(t => tog('imu', t, t, (h.imu || []).includes(t))).join('')}</div>
+    `<div class="chips">${TIPOS_DE_DANO.map(t => tog('imu', t, t, (criacao.imu || []).includes(t))).join('')}</div>
  <div>` +
     `<label for="hb-van">Vantagens fixas <span class="mute" style="font-weight:500">(uma por linha)</span>` +
-    `</label><textarea id="hb-van" data-hb="van" style="min-height:60px" placeholder="salvaguardas contra amedrontado">${esc(h.van || '')}</textarea>` +
+    `</label><textarea id="hb-van" data-hb="van" style="min-height:60px" placeholder="salvaguardas contra amedrontado">${esc(criacao.van || '')}</textarea>` +
     (`</div>
- <label>Proficiência em perícias</label><div class="chips">${PERICIAS.map(([k, n]) => tog('sk', k, n, (h.sk || []).includes(k))).join('')}</div>
+ <label>Proficiência em perícias</label><div class="chips">${PERICIAS.map(([k, n]) => tog('sk', k, n, (criacao.sk || []).includes(k))).join('')}</div>
 ` +
       (` ` +
-        (h.sis !== '2024'
+        (criacao.sis !== '2024'
           ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` +
             (`</label><div class="mini">` +
               ATRIBUTOS.map(
                 a =>
                   `<div><label for="hb-asi-${a}">${SIGLA_DO_ATRIBUTO[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` +
-                  ` value="${+(h.asi || {})[a] || 0}">` +
+                  ` value="${+(criacao.asi || {})[a] || 0}">` +
                   `</div>`
               ).join('') +
               `</div>`)
@@ -71,7 +71,7 @@ function especieEditHTML(h, inp, tog) {
         `
 `) +
       (` <label>Traços</label>` +
-        (h.etr || [])
+        (criacao.etr || [])
           .map(
             (t, i) =>
               `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
@@ -86,8 +86,8 @@ function especieEditHTML(h, inp, tog) {
 `) +
       (` <button class="btn sm" data-a="hbadd" data-k="etr">+ Traço</button>
  <label>` +
-        `${ehCriacaoSw(h) ? 'Poderes da espécie' : 'Magias da espécie'}</label>` +
-        (h.emag || [])
+        `${ehCriacaoSw(criacao) ? 'Poderes da espécie' : 'Magias da espécie'}</label>` +
+        (criacao.emag || [])
           .map(
             (t, i) =>
               `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
@@ -121,7 +121,7 @@ function especieEditHTML(h, inp, tog) {
  <label>Ataques naturais <span class="mute" style="font-weight:500">(garras,` +
       ` mordida, chifres…)</span>`) +
     (`</label>` +
-      (h.nat || [])
+      (criacao.nat || [])
         .map(
           (t, i) =>
             `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
@@ -143,7 +143,7 @@ function especieEditHTML(h, inp, tog) {
 ` +
       ` <button class="btn sm" data-a="hbadd" data-k="nat">+ Ataque natural</button>
  <div>`) +
-    `<label for="hb-r">Descrição (aparência, cultura, lore)</label><textarea id="hb-r" data-hb="r" style="min-height:80px">${esc(h.r || '')}</textarea>` +
+    `<label for="hb-r">Descrição (aparência, cultura, lore)</label><textarea id="hb-r" data-hb="r" style="min-height:80px">${esc(criacao.r || '')}</textarea>` +
     (`</div>
  <p class="mute" style="font-size:13px;margin:0">Depois de salvar, a raça aparece na escolha de espécie da ficha e do assistente` +
       ` de criação. Os traços, sentidos, resistências e recursos entram sozinhos na ficha.</p>`)

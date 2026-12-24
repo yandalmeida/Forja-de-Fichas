@@ -64,14 +64,14 @@ function ferramentaPen(w) {
   if (w.t) p = Math.floor(p / 2);
   return p;
 }
-function masmorraModificadores(f) {
+function masmorraModificadores(ficha) {
   const o = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
-  if (!masmorrasLigado(f) || !f.mc) return o;
-  (f.mc.afl || []).forEach(n => {
+  if (!masmorrasLigado(ficha) || !ficha.mc) return o;
+  (ficha.mc.afl || []).forEach(n => {
     const a = MASMORRAS_CRUEIS.afl.find(x => x[1] === n);
     if (a) for (const k in a[2]) o[k] += a[2][k];
   });
-  (f.mc.fer || []).forEach(w => {
+  (ficha.mc.fer || []).forEach(w => {
     o[MASMORRAS_CRUEIS.fer[w.a][1]] -= ferramentaPen(w);
   });
   return o;
@@ -86,13 +86,13 @@ function masmorraStressMod(f, c) {
   MASMORRAS_CRUEIS.cond.slice(1).forEach(([k]) => (t += MASMORRAS_CRUEIS.mod[m.c[k] ?? 2]));
   return t;
 }
-function masmorraHTML(f, c) {
-  if (!masmorrasLigado(f)) return '';
-  const m = masmorraDe(f),
-    est = +m.est || 0,
-    sm = masmorraStressMod(f, c),
-    sz = /halfling|gnom|kobold|goblin|pequen/i.test(especieDe(f).n) ? 5 : 6,
-    ar = (ARMADURAS[f.armadura] || [])[2] || '',
+function masmorraHTML(ficha, contas) {
+  if (!masmorrasLigado(ficha)) return '';
+  const masmorra = masmorraDe(ficha),
+    est = +masmorra.est || 0,
+    sm = masmorraStressMod(ficha, contas),
+    sz = /halfling|gnom|kobold|goblin|pequen/i.test(especieDe(ficha).n) ? 5 : 6,
+    ar = (ARMADURAS[ficha.armadura] || [])[2] || '',
     arP = { p: 3, m: 2, l: 1 }[ar] || 0,
     cont = Math.max(0, sz - arP);
   const zona = est >= 200 ? 'Ponto de ruptura' : est >= 175 ? 'Aflição em 175' : est >= 150 ? 'Aflição em 150' : est >= 100 ? 'Aflição em 100' : 'Estável';
@@ -112,7 +112,7 @@ function masmorraHTML(f, c) {
  <h4 style="margin:14px` +
       ` 0 6px">Condições</h4>`) +
     `<div class="mini" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><small>Saúde (automática)</small>` +
-    (`<b style="font-size:15px">${MASMORRAS_CRUEIS.cond[0][2][masmorraSaude(f, c)]}</b></div>` +
+    (`<b style="font-size:15px">${MASMORRAS_CRUEIS.cond[0][2][masmorraSaude(ficha, contas)]}</b></div>` +
       MASMORRAS_CRUEIS.cond
         .slice(1)
         .map(
@@ -120,7 +120,7 @@ function masmorraHTML(f, c) {
             `<div><label for="mc-${k}">${n}</label><select id="mc-${k}" data-mcc="${k}">` +
             L.map(
               (v, i) =>
-                `<option value="${i}"${(m.c[k] ?? 2) === i ? ' selected' : ''}>${v} (${MASMORRAS_CRUEIS.mod[i] >= 0 ? '+' : ''}${MASMORRAS_CRUEIS.mod[i]})</option>`
+                `<option value="${i}"${(masmorra.c[k] ?? 2) === i ? ' selected' : ''}>${v} (${MASMORRAS_CRUEIS.mod[i] >= 0 ? '+' : ''}${MASMORRAS_CRUEIS.mod[i]})</option>`
             ).join('') +
             `</select>` +
             `</div>`
@@ -128,9 +128,9 @@ function masmorraHTML(f, c) {
         .join('') +
       `</div>
 ` +
-      ` <h4 style="margin:14px 0 6px">Aflições <span class="mute" style="font-size:14px">${m.afl.length}/3</span>`) +
+      ` <h4 style="margin:14px 0 6px">Aflições <span class="mute" style="font-size:14px">${masmorra.afl.length}/3</span>`) +
     (`</h4>${
-      m.afl
+      masmorra.afl
         .map((n, i) => {
           const a = MASMORRAS_CRUEIS.afl.find(x => x[1] === n);
           return (
@@ -144,10 +144,10 @@ function masmorraHTML(f, c) {
 ` +
       ` <div class="row" style="gap:6px;margin-top:8px">`) +
     (`<button class="btn sm" data-a="mcafl">Rolar aflição (d100)</button><button class="btn sm" data-a="mccura">Tentar remover (` +
-      `${MASMORRAS_CRUEIS.custo[Math.min(20, c.lvl) - 1]} po)</button>`) +
+      `${MASMORRAS_CRUEIS.custo[Math.min(20, contas.lvl) - 1]} po)</button>`) +
     (`</div>
  <h4 style="margin:14px 0 6px">Feridas persistentes</h4>` +
-      (m.fer
+      (masmorra.fer
         .map(
           (w, i) =>
             `<div class="wp"><div><b>${MASMORRAS_CRUEIS.fer[w.a][0]}</b> <span class="mute" style="font-size:13px">${MASMORRAS_CRUEIS.sev[w.s]}${w.t ? ' · tratada' : ''}</span>` +
@@ -162,20 +162,20 @@ function masmorraHTML(f, c) {
       ` <div class="row" style="gap:6px;margin-top:8px">`) +
     `<button class="btn sm" data-a="mcfer">Rolar ferida (d6)</button><button class="btn sm" data-a="mcles">Lesão permanente (d10)</button>` +
     (`</div>` +
-      (m.les.length
+      (masmorra.les.length
         ? `<p style="margin:8px 0 0;font-size:14px"><b>Lesões:</b> ` +
-          m.les.map((x, i) => `${esc(x)} <button class="btn sm" data-a="mclesdel" data-v="${i}" aria-label="Remover lesão">✕</button>`).join(' ') +
+          masmorra.les.map((x, i) => `${esc(x)} <button class="btn sm" data-a="mclesdel" data-v="${i}" aria-label="Remover lesão">✕</button>`).join(' ') +
           `</p>`
         : '') +
       `
 ` +
       ` <h4 style="margin:14px 0 6px">Inventário por contêineres</h4>`) +
     `<div class="mini"><div class="stat"><small>Contêineres</small><b>${cont}</b></div><div class="stat"><small>Espaços</small>` +
-    (`<b>${cont * 3}</b></div><div><label for="mc-us">Espaços usados</label><input id="mc-us" type="number" inputmode="numeric" min="0" value="${+m.usados || 0}"` +
+    (`<b>${cont * 3}</b></div><div><label for="mc-us">Espaços usados</label><input id="mc-us" type="number" inputmode="numeric" min="0" value="${+masmorra.usados || 0}"` +
       ` data-mcus>`) +
     (`</div></div>
  ` +
-      ((+m.usados || 0) > cont * 3
+      ((+masmorra.usados || 0) > cont * 3
         ? '<p style="color:var(--acc);font-size:14px;margin:6px 0 0">Sobrecarregado: desvantagem ' +
           'em todos os testes, metade do deslocamento e fome, sede e fadiga em dobro.</p>'
         : '<p class="mute" style="font-size:13px;margin:6px 0 0">Item minúsculo 1/5, pequeno ' +
@@ -184,7 +184,7 @@ function masmorraHTML(f, c) {
 ` +
       ` <h4 style="margin:14px 0 6px">Defesa ativa</h4>`) +
     `<div class="expr"><input id="mc-atk" type="number" inputmode="numeric" placeholder="Bônus de ataque do inimigo" aria-label="Bônus de ataque do inimigo">` +
-    (`<button class="btn" data-a="mcdef">Rolar defesa</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">d20 + CA ${c.ca} contra` +
+    (`<button class="btn" data-a="mcdef">Rolar defesa</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">d20 + CA ${contas.ca} contra` +
       ` 22 + bônus do atacante. 1 natural é acerto crítico.</p>`) +
     `</div>`
   );
@@ -199,39 +199,39 @@ document.addEventListener(
   },
   true
 );
-function contaDoPsionico(f, c) {
-  const cl = f.classes.find(x => x.c === 'mistico');
-  if (!cl) return null;
-  const n = +cl.n,
-    s = REGRAS_DND.subDe(cl);
-  const r = recursosDaFicha(f, c).find(x => x.id === 'psi'),
+function contaDoPsionico(ficha, contas) {
+  const classe = ficha.classes.find(x => x.c === 'mistico');
+  if (!classe) return null;
+  const n = +classe.n,
+    s = REGRAS_DND.subDe(classe);
+  const r = recursosDaFicha(ficha, contas).find(x => x.id === 'psi'),
     max = r ? r.max : 0,
-    left = max - Math.min(max, +(f.res.psi || 0));
+    left = max - Math.min(max, +(ficha.res.psi || 0));
   return {
     n,
     lim: PSIONICA_DND.LIM[n - 1],
     max,
     left,
-    dc: 8 + c.pb + c.m.int,
-    atk: c.pb + c.m.int,
+    dc: 8 + contas.pb + contas.m.int,
+    atk: contas.pb + contas.m.int,
     nd: PSIONICA_DND.ND[n - 1] + (s && !s.semBonus ? 2 : 0),
     nt: PSIONICA_DND.NT[n - 1],
-    ord: cl.sk
+    ord: classe.sk
   };
 }
-function psionicoHTML(f, c) {
-  const P = contaDoPsionico(f, c);
-  if (!P) return '';
-  f.psi = f.psi || { disc: [], tal: [], foco: '' };
-  const ps = f.psi;
+function psionicoHTML(ficha, c) {
+  const psionico = contaDoPsionico(ficha, c);
+  if (!psionico) return '';
+  ficha.psi = ficha.psi || { disc: [], tal: [], foco: '' };
+  const ps = ficha.psi;
   const disc = ps.disc.filter(k => PSIONICA_DND.D[k]),
     tal = ps.tal.filter(k => PSIONICA_DND.T[k]);
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Psiônica <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">Inteligência</span>` +
     `</h3>
- <div class="mini"><div class="stat"><small>Pontos psi</small><b>${P.left}/${P.max}</b></div><div class="stat">` +
-    `<small>Limite por uso</small><b>${P.lim}</b></div><div class="stat"><small>CD</small><b>${P.dc}</b></div>` +
-    `<button class="stat" data-a="spatk" data-v="${P.atk}" data-l="Disciplina"><small>Ataque</small><b>${comSinal(P.atk)}</b>` +
+ <div class="mini"><div class="stat"><small>Pontos psi</small><b>${psionico.left}/${psionico.max}</b></div><div class="stat">` +
+    `<small>Limite por uso</small><b>${psionico.lim}</b></div><div class="stat"><small>CD</small><b>${psionico.dc}</b></div>` +
+    `<button class="stat" data-a="spatk" data-v="${psionico.atk}" data-l="Disciplina"><small>Ataque</small><b>${comSinal(psionico.atk)}</b>` +
     `</button></div>
  <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="psiq" data-v="-1">−1 psi</button>` +
     `<button class="btn sm" data-a="psiq" data-v="1">+1 psi</button></div>
@@ -242,7 +242,7 @@ function psionicoHTML(f, c) {
       (ps.foco && PSIONICA_DND.D[ps.foco] ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(PSIONICA_DND.D[ps.foco].foco)}</p>` : '') +
       `</div>
 ` +
-      ` <h4 style="margin:14px 0 6px">Talentos psiônicos <span class="mute" style="font-size:14px">${tal.length}/${P.nt}</span> <button class="btn` +
+      ` <h4 style="margin:14px 0 6px">Talentos psiônicos <span class="mute" style="font-size:14px">${tal.length}/${psionico.nt}</span> <button class="btn` +
       ` sm" data-a="psipick" data-v="t">+ Talento</button>`) +
     (`</h4>
  ` +
@@ -251,7 +251,7 @@ function psionicoHTML(f, c) {
           const t = PSIONICA_DND.T[k];
           return (
             `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto 32px"><div><b>${esc(t[0])}</b><small class="mute" style="display:block">` +
-            `${esc(t[3])}${t[1] ? ' · ' + t[1] + ' CD ' + P.dc : ''}</small>` +
+            `${esc(t[3])}${t[1] ? ' · ' + t[1] + ' CD ' + psionico.dc : ''}</small>` +
             (`</div><button class="btn sm pri" data-a="psital" data-v="${k}">Usar</button><button class="x" data-a="psirm" data-k="tal" data-v="${k}"` +
               ` aria-label="Remover">×</button>`) +
             `</div>`
@@ -260,7 +260,7 @@ function psionicoHTML(f, c) {
         .join('') || '<p class="mute" style="margin:0">Nenhum talento ainda.</p>') +
       `
 ` +
-      ` <h4 style="margin:14px 0 6px">Disciplinas <span class="mute" style="font-size:14px">${disc.length}/${P.nd}</span> <button class="btn` +
+      ` <h4 style="margin:14px 0 6px">Disciplinas <span class="mute" style="font-size:14px">${disc.length}/${psionico.nd}</span> <button class="btn` +
       ` sm" data-a="psipick" data-v="d">+ Disciplina</button>`) +
     (`</h4>
  ` +
@@ -278,8 +278,8 @@ function psionicoHTML(f, c) {
                 .map((o, j) => {
                   const rg = Array.isArray(o[1]),
                     mn = rg ? o[1][0] : o[1],
-                    mx = rg ? Math.min(o[1][1], P.lim) : mn,
-                    ok = mn <= P.lim;
+                    mx = rg ? Math.min(o[1][1], psionico.lim) : mn,
+                    ok = mn <= psionico.lim;
                   return (
                     `<div class="wp" style="grid-template-columns:minmax(0,1fr) auto auto"><div><b>${esc(o[0])}</b> <span class="mute" style="font-size:13px">` +
                     `${rg ? o[1][0] + '–' + o[1][1] : o[1]} psi` +

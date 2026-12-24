@@ -1,11 +1,11 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
 const tokensDaEntrada = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)) : []);
 let ultimaConcentracao = null;
-function concentracaoMudou(f) {
-  if (!SESSAO || !f || ehCpr(f)) return;
+function concentracaoMudou(ficha) {
+  if (!SESSAO || !ficha || ehCpr(ficha)) return;
   const m = minhaFicha();
-  if (!m || m.id !== f.id) return;
-  const k = f.id + '|' + (f.conc || '');
+  if (!m || m.id !== ficha.id) return;
+  const k = ficha.id + '|' + (ficha.conc || '');
   if (ultimaConcentracao === k) return;
   ultimaConcentracao = k;
   [60, 1700].forEach(ms =>
@@ -30,10 +30,10 @@ function pvpLigado() {
   if (!I || !I.dados) return false;
   return I.dados.pvp !== undefined ? !!I.dados.pvp : !!(SESSAO.souMestre && I.dados.on && pvpPelosLados());
 }
-const ladoDe = t => {
-  const l = (t.dados || {}).lado;
-  if (l === 'solo' || (!l && ladoBase(t) === 'ali' && pvpLigado())) return 'solo:' + (t.membro || t.dono || t.id);
-  return l || ladoBase(t);
+const ladoDe = token => {
+  const l = (token.dados || {}).lado;
+  if (l === 'solo' || (!l && ladoBase(token) === 'ali' && pvpLigado())) return 'solo:' + (token.membro || token.dono || token.id);
+  return l || ladoBase(token);
 };
 const opostos = (a, b) => {
   const x = ladoDe(a),
@@ -42,14 +42,14 @@ const opostos = (a, b) => {
 };
 const ARMADURA_ALCANCE = /^(alabarda|glaive|chicote|pique|lança de montaria)/i;
 function temArmaDeAlcance(t) {
-  const i = infoDoToken(t);
-  if (i.f)
-    return (i.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || ''))) ? 3 : 1.5;
-  if (i.mon)
+  const info = infoDoToken(t);
+  if (info.f)
+    return (info.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || ''))) ? 3 : 1.5;
+  if (info.mon)
     return Math.max(
       1.5,
-      ...(i.mon.ac || [])
-        .filter(x => ataqueDoMonstro({ ...monstroVazio(), ...i.mon }, x) != null)
+      ...(info.mon.ac || [])
+        .filter(x => ataqueDoMonstro({ ...monstroVazio(), ...info.mon }, x) != null)
         .map(x => {
           const m = String(x.al || x.t || '').match(/alcance (\d+(?:,\d+)?)/i);
           return m ? +m[1].replace(',', '.') : 0;
@@ -59,13 +59,13 @@ function temArmaDeAlcance(t) {
 }
 const jogoDePes = f => !!f && (f.classes || []).some(x => x.c === 'ladino' && /espadachim/.test(x.sk || '') && +x.n >= 3);
 /* quem ganha ataque de oportunidade se t for de (x0,y0) até (x1,y1) */
-const armaHaste = (w, f) => {
+const armaHaste = (w, ficha) => {
   if (!w || w.flag === 'r' || w.ativa === false) return false;
   const n = armaBase(w) || w.nome || '',
     p = w.props || [];
   return (
     /^(bord[ãa]o|lan[çc]a$|alabarda|glaive|pique)/i.test(n) ||
-    (f.sis !== '2014' && (/^lan[çc]a de montaria/i.test(n) || (p.includes('pesada') && p.includes('alcance'))))
+    (ficha.sis !== '2014' && (/^lan[çc]a de montaria/i.test(n) || (p.includes('pesada') && p.includes('alcance'))))
   );
 };
 const usosDoToken = t => ((t && t.dados) || {}).mu || {};
@@ -76,10 +76,10 @@ function usosDoMonstro(x) {
     d = n.match(/(\d+)\s*\/\s*dia/i);
   return { rec: r ? +r[1] : 0, dia: d ? +d[1] : /recarrega após/i.test(n) ? 1 : 0 };
 }
-function monstroSelo(h, g, i) {
-  const t = tokenDoMonstro(h.id);
+function monstroSelo(criacao, g, i) {
+  const t = tokenDoMonstro(criacao.id);
   if (!t || !podeMexerNoToken(t)) return '';
-  const x = (h[g] || [])[i],
+  const x = (criacao[g] || [])[i],
     u = usosDoMonstro(x),
     k = g + '.' + i,
     M = usosDoToken(t),

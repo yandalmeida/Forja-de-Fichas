@@ -1,37 +1,37 @@
 /* ================= MANOBRAS (Adepto Marcial) ================= */
 const MANOBRAS_DND = window.MANOBRAS,
   TABELA_DE_MANOBRAS = window.LIVROS7.TAB;
-function manobraInfo(f, c) {
-  const I = window.LIVROS8.INIC(f);
+function manobraInfo(ficha, contas) {
+  const I = window.LIVROS8.INIC(ficha);
   if (!I.n) return null;
-  const cl = f.classes.find(x => x.c === 'adepto') || {},
+  const classe = ficha.classes.find(x => x.c === 'adepto') || {},
     n = Math.min(20, I.n),
-    tr = (cl.sk || '').replace(/^tb(14)?_/, ''),
-    s = cl.c ? REGRAS_DND.subDe(cl) : null,
+    tr = (classe.sk || '').replace(/^tb(14)?_/, ''),
+    s = classe.c ? REGRAS_DND.subDe(classe) : null,
     ch = (s && s.fx && s.fx.chave) || 'car',
     ALL = Object.keys(MANOBRAS_DND.DISC);
   return {
     n,
     tr,
     ch,
-    disc: I.todas || !cl.c ? ALL : MANOBRAS_DND.TRILHA[tr] || [],
+    disc: I.todas || !classe.c ? ALL : MANOBRAS_DND.TRILHA[tr] || [],
     max: Math.min(9, Math.ceil(n / 2)),
     known: TABELA_DE_MANOBRAS.known[n - 1],
     post: TABELA_DE_MANOBRAS.post[n - 1],
-    prep: Math.max(1, c.m[ch] + Math.floor(n / 2)),
-    dc: 8 + c.pb + c.m[ch]
+    prep: Math.max(1, contas.m[ch] + Math.floor(n / 2)),
+    dc: 8 + contas.pb + contas.m[ch]
   };
 }
-function manobraHTML(f, c) {
-  const P = manobraInfo(f, c);
+function manobraHTML(ficha, contas) {
+  const P = manobraInfo(ficha, contas);
   if (!P) return '';
-  f.man = f.man || { k: [], pre: '', post: '' };
-  const mm = f.man,
+  ficha.man = ficha.man || { k: [], pre: '', post: '' };
+  const mm = ficha.man,
     byN = n => MANOBRAS_DND.L.find(x => x[0] === n);
   const kn = mm.k.map(byN).filter(Boolean),
     man = kn.filter(x => x[3] !== 'postura'),
     pos = kn.filter(x => x[3] === 'postura');
-  const r = recursosDaFicha(f, c),
+  const r = recursosDaFicha(ficha, contas),
     sl = r.find(x => x.id === 'manobras'),
     sp = r.find(x => x.id === 'manpred');
   const row = x =>
@@ -48,8 +48,8 @@ function manobraHTML(f, c) {
     `<div class="card" style="margin-bottom:12px"><h3>Manobras marciais <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">` +
     `${NOME_DO_ATRIBUTO[P.ch]}</span>` +
     `</h3>
- <div class="mini"><div class="stat"><small>Espaços</small><b>${sl ? sl.max - Math.min(sl.max, +(f.res.manobras || 0)) : 0}/${sl ? sl.max : 0}</b>` +
-    (`</div>${sp && sp.max ? `<div class="stat"><small>Predileta</small><b>${sp.max - Math.min(sp.max, +(f.res.manpred || 0))}/${sp.max}</b></div>` : ''}<div` +
+ <div class="mini"><div class="stat"><small>Espaços</small><b>${sl ? sl.max - Math.min(sl.max, +(ficha.res.manobras || 0)) : 0}/${sl ? sl.max : 0}</b>` +
+    (`</div>${sp && sp.max ? `<div class="stat"><small>Predileta</small><b>${sp.max - Math.min(sp.max, +(ficha.res.manpred || 0))}/${sp.max}</b></div>` : ''}<div` +
       ` class="stat">`) +
     (`<small>CD</small><b>${P.dc}</b></div><div class="stat"><small>Até o</small><b>${P.max}º</b></div></div>
  <p class="mute" style="font-size:14px;margin:8px` +

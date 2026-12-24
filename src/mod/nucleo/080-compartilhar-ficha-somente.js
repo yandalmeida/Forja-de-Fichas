@@ -105,7 +105,7 @@ function situacaoDesenha() {
 function situacaoAplica(p, q) {
   const src = MAPA.toks.get(p.sitSrc),
     L = p.sit.filter(o => q[o.id] && q[o.id].on),
-    f = fichaAberta();
+    ficha = fichaAberta();
   p.sitOk = 1;
   const g = [...(p.gasta || [])],
     ex = [],
@@ -123,12 +123,12 @@ function situacaoAplica(p, q) {
     if (/^dm_/.test(o.id)) destruicaoAplica(o, z, src, p.alvos);
     if (src && OPORTUNIDADES_DE_DANO[o.id] && (OPORTUNIDADES_DE_DANO[o.id].t || o.id === 'smite')) {
       situacaoMarca(src, o.id);
-      if (o.id === 'smite' && f && f.sis !== '2014' && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
+      if (o.id === 'smite' && ficha && ficha.sis !== '2014' && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
     }
     if (o.efx && z.efx && src) efeitoExtraAplica(o, z.efx, src, p.alvos.slice());
     if (o.id === 'maodano' && o.medico && src && p.alvos.length)
       pedeCondicoes(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
-    if (o.id === 'furtivo') lamentoMarca(f, src, p.alvos); // Lamentos do Túmulo (40-ficha/192)
+    if (o.id === 'furtivo') lamentoMarca(ficha, src, p.alvos); // Lamentos do Túmulo (40-ficha/192)
     if (o.id === 'manobra' && z.mn) {
       const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === z.mn),
         gr = p.alvos.filter(id => {

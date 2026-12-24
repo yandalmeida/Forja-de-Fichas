@@ -171,10 +171,10 @@ function hubEscolheSistema(depois) {
 
 Object.assign(act, {
   /* criar mesa: escolhe o sistema numa caixa e vai para as mesas daquele sistema */
-  hubcriar(b) {
-    if (!b.dataset.v) return hubEscolheSistema('hubcriar');
+  hubcriar(botao) {
+    if (!botao.dataset.v) return hubEscolheSistema('hubcriar');
     fechaJanela();
-    poeModo(b.dataset.v);
+    poeModo(botao.dataset.v);
     vaiPara('sessoes');
   },
   hubcodigo() {

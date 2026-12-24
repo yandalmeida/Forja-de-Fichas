@@ -1,7 +1,7 @@
-function cpNetCaixa(f) {
-  if (cpNetModulo) return `<div id="cpnet">${cpNetModulo.netHTML(f)}</div>`;
+function cpNetCaixa(ficha) {
+  if (cpNetModulo) return `<div id="cpnet">${cpNetModulo.netHTML(ficha)}</div>`;
   setTimeout(cpNetPinta, 0);
-  return `<div id="cpnet" data-id="${esc(f.id)}"><p class="mute">Carregando a NET…</p></div>`;
+  return `<div id="cpnet" data-id="${esc(ficha.id)}"><p class="mute">Carregando a NET…</p></div>`;
 }
 function cpNetPinta() {
   if (!$('#cpnet')) return;

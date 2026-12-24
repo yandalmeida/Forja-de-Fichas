@@ -87,12 +87,12 @@ function podeChuvaNeon() {
   return view === 'inicio' && modoDoSite() === 'cpr' && !document.hidden && !semAnimacao() && fundoLigado() && !$('#loginTela');
 }
 function medeChuvaNeon() {
-  const c = $('#cpfundo');
+  const elemento = $('#cpfundo');
   chuvaNeon.k = Math.min(ESCALA_DO_FUNDO, devicePixelRatio || 1);
   chuvaNeon.w = innerWidth;
   chuvaNeon.h = innerHeight;
-  c.width = Math.round(chuvaNeon.w * chuvaNeon.k);
-  c.height = Math.round(chuvaNeon.h * chuvaNeon.k);
+  elemento.width = Math.round(chuvaNeon.w * chuvaNeon.k);
+  elemento.height = Math.round(chuvaNeon.h * chuvaNeon.k);
   const n = Math.round(Math.max(FUNDO_LEVE ? 24 : 40, Math.min(130, (chuvaNeon.w * chuvaNeon.h) / 9000)));
   chuvaNeon.gotas = Array.from({ length: n }, () => gotaDaChuvaNeon({}, true));
   chuvaNeon.predios = [];
@@ -116,14 +116,14 @@ function gotaDaChuvaNeon(g, ini) {
   return g;
 }
 function iniciaChuvaNeon() {
-  const c = $('#cpfundo');
-  if (!c || !chuvaNeon) return;
+  const elemento = $('#cpfundo');
+  if (!elemento || !chuvaNeon) return;
   if (!podeChuvaNeon()) {
     paraChuvaNeon();
     return;
   }
   if (!chuvaNeon.gotas.length || chuvaNeon.w !== innerWidth || chuvaNeon.h !== innerHeight) medeChuvaNeon();
-  c.classList.add('on');
+  elemento.classList.add('on');
   if (!chuvaNeon.raf) {
     chuvaNeon.ult = performance.now();
     chuvaNeon.raf = requestAnimationFrame(passoDaChuvaNeon);

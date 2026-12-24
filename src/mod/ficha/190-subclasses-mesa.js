@@ -18,36 +18,36 @@ function alvoDaCura(tk) {
 
 /* Toque do Médico: a Mão da Cura tira uma destas condições (a primeira que o alvo tiver) */
 const CONDICOES_DO_MEDICO = ['atordoado', 'cego', 'envenenado', 'paralisado', 'surdo'];
-function tiraCondicaoDoMedico(t) {
-  const conds = ((t.dados || {}).cond || []).slice(),
+function tiraCondicaoDoMedico(token) {
+  const conds = ((token.dados || {}).cond || []).slice(),
     tira = CONDICOES_DO_MEDICO.find(k => conds.includes(k));
   if (!tira) return '';
-  if (podeMexerNoToken(t)) salvaDadosDoToken(t, { cond: conds.filter(k => k !== tira) });
-  else avisaNaMesa('Toque do Médico: ' + infoDoToken(t).nome + ' perde a condição ' + nomeDaCondicao(tira) + ' (quem controla o token tira).');
+  if (podeMexerNoToken(token)) salvaDadosDoToken(token, { cond: conds.filter(k => k !== tira) });
+  else avisaNaMesa('Toque do Médico: ' + infoDoToken(token).nome + ' perde a condição ' + nomeDaCondicao(tira) + ' (quem controla o token tira).');
   return tira;
 }
 
 /* cura aplicada no token (mesa) ou na própria ficha (fora da mesa) */
-function curaNoAlvo(f, c, alvo, v) {
+function curaNoAlvo(f, contas, alvo, v) {
   if (alvo) danoAplica(alvo.id, v, '', f.nome, true);
   else
     mudaFicha(g => {
-      g.pv.atual = Math.min(c.pv, (+g.pv.atual || 0) + v);
+      g.pv.atual = Math.min(contas.pv, (+g.pv.atual || 0) + v);
     });
 }
 
 /* reservas de dados de cura: até quantos dados por uso e se dá para curar outra pessoa */
-function reservaDeCuraHTML(f, c, id) {
+function reservaDeCuraHTML(ficha, contas, id) {
   const cfg = RESERVAS_DE_CURA[id],
-    { R_, resta } = usosRestantes(f, c, id);
+    { R_, resta } = usosRestantes(ficha, contas, id);
   if (!cfg || !R_) return '';
-  const maximo = Math.min(resta, cfg.maxPorUso(f, c)),
+  const maximo = Math.min(resta, cfg.maxPorUso(ficha, contas)),
     botoes = Array.from({ length: maximo }, (_, i) => i + 1)
       .map(n => `<button class="btn sm${n === maximo ? ' pri' : ''}" data-a="dadoscurafaz" data-r="${id}" data-v="${n}">${n}d${cfg.lado}</button>`)
       .join('');
   return (
     `<h3>${esc(R_.n)}</h3><p class="mute" style="margin:0 0 10px">${esc(cfg.nota)} Restam ${resta} dado(s)` +
-    ((cfg.maxPorUso(f, c) < 99 ? '; até ' + cfg.maxPorUso(f, c) + ' por vez' : '') +
+    ((cfg.maxPorUso(ficha, contas) < 99 ? '; até ' + cfg.maxPorUso(ficha, contas) + ' por vez' : '') +
       `.` +
       (cfg.outros && SESSAO ? ' Marque quem vai receber (sem marcar, é você).' : '') +
       `</p>`) +
@@ -57,20 +57,20 @@ function reservaDeCuraHTML(f, c, id) {
 }
 
 /* botões extras nas linhas de recurso (030-recursos-classe) */
-function protecaoArcanaAoConjurar(f, c, def, circulo) {
+function protecaoArcanaAoConjurar(ficha, c, def, circulo) {
   if (!def || def.esc !== 'Abjuração' || !(circulo >= 1)) return;
-  const R_ = recursosDaFicha(f, c).find(x => x.id === 'protecao');
+  const R_ = recursosDaFicha(ficha, c).find(x => x.id === 'protecao');
   if (!R_) return;
-  f.res = f.res || {};
-  if (!f.protArc) {
-    f.protArc = true;
-    f.res.protecao = 0;
+  ficha.res = ficha.res || {};
+  if (!ficha.protArc) {
+    ficha.protArc = true;
+    ficha.res.protecao = 0;
     avisaNaMesa('🛡 Proteção Arcana criada: ' + R_.max + ' PV. Ela recebe o dano no seu lugar até o próximo descanso longo.');
     return;
   }
-  const antes = R_.max - (+f.res.protecao || 0);
-  f.res.protecao = Math.max(0, (+f.res.protecao || 0) - 2 * circulo);
-  const depois = R_.max - f.res.protecao;
+  const antes = R_.max - (+ficha.res.protecao || 0);
+  ficha.res.protecao = Math.max(0, (+ficha.res.protecao || 0) - 2 * circulo);
+  const depois = R_.max - ficha.res.protecao;
   if (depois > antes) avisaNaMesa('🛡 Proteção Arcana: +' + (depois - antes) + ' PV (' + depois + '/' + R_.max + ').');
 }
 /* devolve o dano que sobra para a pessoa depois de a proteção absorver o que puder */
@@ -92,13 +92,13 @@ function constelacaoHTML(f, trocando) {
   );
 }
 /* põe (ou tira) a arma do Arqueiro e guarda a constelação na ficha; chamar dentro de upd */
-function poeConstelacao(g, k) {
-  g.armas = (g.armas || []).filter(w => !w.estrela);
-  g.estrela = k || '';
+function poeConstelacao(ficha, k) {
+  ficha.armas = (ficha.armas || []).filter(w => !w.estrela);
+  ficha.estrela = k || '';
   if (k === 'arqueiro')
-    g.armas.push({
+    ficha.armas.push({
       nome: 'Arqueiro Estrelado',
-      dado: dadoDaEstrela(g),
+      dado: dadoDaEstrela(ficha),
       tipo: 'radiante',
       flag: 'r',
       props: [],
@@ -126,13 +126,13 @@ function calice(f, c) {
 
 /* ---------- bárbaros ao entrar em fúria ---------- */
 const bonusDeFuria = f => (nivelNaClasse(f, 'barbaro') >= 16 ? 4 : nivelNaClasse(f, 'barbaro') >= 9 ? 3 : 2);
-function forcaVital(f) {
+function forcaVital(ficha) {
   const tk = SESSAO ? tokenDaFichaAberta() : null;
   const marcados = tk ? [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id) : [];
   if (tk && marcados.length !== 1) return avisaNaMesa('Marque a criatura (a até 3 m) que recebe os PV temporários.');
   const alvo = marcados[0];
   if (alvo && metrosEntre(tk, alvo) > 3.01) return avisaNaMesa('Força Vital: precisa estar a até 3 m.');
-  const r = rolaExpressao(bonusDeFuria(f) + 'd6'),
+  const r = rolaExpressao(bonusDeFuria(ficha) + 'd6'),
     v = Math.max(0, r.total);
   if (alvo) danoAplica(alvo.id, v, 'temp', 'Força Vital', true, true);
   mostraRolagem({ label: '🌿 Força Vital' + (alvo ? ' · ' + infoDoToken(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
@@ -154,14 +154,14 @@ function passoDistante() {
 /* ---------- Galhos da Árvore (bárbaro da Árvore do Mundo de 2024, 6º) ----------
    Reação em fúria, quando alguém que você vê começa o turno a até 9 m: FOR (CD 8 + FOR + proficiência) ou é puxado para perto de você
    (o token se move à mão) e fica com deslocamento 0 até o fim do turno dele. */
-function galhosDaArvore(f) {
+function galhosDaArvore(ficha) {
   const tk = SESSAO ? tokenDaFichaAberta() : null;
   if (!tk) return avisaNaMesa('Use na mesa, com o seu token no mapa.');
   const marcados = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(t => t && t.id !== tk.id);
   if (marcados.length !== 1) return avisaNaMesa('Marque a criatura que começou o turno a até 9 m.');
   const alvo = marcados[0];
   if (metrosEntre(tk, alvo) > 9.01) return avisaNaMesa('Galhos da Árvore: a criatura precisa estar a até 9 m.');
-  const c = calcula(f),
+  const c = calcula(ficha),
     cd = 8 + c.m.for + c.pb;
   pedeAcao('re', g => {
     gastaAcao(g, tk);

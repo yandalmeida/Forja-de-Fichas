@@ -1,13 +1,13 @@
 /* ================= MAGIAS ================= */
 const classeQueConjura = (f, c) => (c.casters[0] || {}).c || '';
-function limiteMagia(f, c, x) {
+function limiteMagia(ficha, contas, x) {
   if (x.third) return null;
   const lv = x.lv,
-    md = c.m[x.a];
+    md = contas.m[x.a];
   if (window.LIVROS3.KNOWN[x.c]) return { lab: 'Conhecidas', n: window.LIVROS3.KNOWN[x.c][lv - 1] };
   if (x.c === 'artifice') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(lv / 2)) };
   if (x.c === 'cacador') return lv >= 3 ? { lab: 'Conhecidas', n: [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11][lv - 3] } : null;
-  if (f.sis === '2014') {
+  if (ficha.sis === '2014') {
     if (PHB_2014.KNOWN[x.c]) return { lab: 'Conhecidas', n: PHB_2014.KNOWN[x.c][lv - 1] };
     if (['clerigo', 'druida', 'mago'].includes(x.c)) return { lab: 'Preparadas', n: Math.max(1, md + lv) };
     if (x.c === 'paladino') return { lab: 'Preparadas', n: Math.max(1, md + Math.floor(lv / 2)) };
@@ -15,27 +15,33 @@ function limiteMagia(f, c, x) {
   }
   return MAGIAS_PREPARADAS[x.c] ? { lab: 'Preparadas', n: MAGIAS_PREPARADAS[x.c][lv - 1] } : null;
 }
-function contaDaMagia(f, c, sp) {
+function contaDaMagia(ficha, contas, magia) {
   {
-    const sw = ehSw(f) ? swAtributos(f, c, sp) : null;
+    const sw = ehSw(ficha) ? swAtributos(ficha, contas, magia) : null;
     if (sw) return sw;
   } /* SW5e: atributo pela escola do poder (95-sw5e) */
-  const x = c.casters.find(k => k.c === (sp.cls || classeQueConjura(f, c)));
-  const ab = sp.ab || (x && x.a) || 'int',
-    md = c.m[ab];
-  const q = sp.tag && sp.tag !== 'sempre' ? {} : c.it.cl[sp.cls || classeQueConjura(f, c)] || {},
-    ina = f.inataOn && f.sis !== '2014' && (sp.cls || classeQueConjura(f, c)) === 'feiticeiro' ? 1 : 0;
-  return { ab, md, dc: (sp.def && +sp.def.cd) || 8 + c.pb + md + c.it.cd + (+q.cd || 0) + ina, atk: c.pb + md + c.it.atkMag + (+q.atkMag || 0), adv: !!ina };
+  const x = contas.casters.find(k => k.c === (magia.cls || classeQueConjura(ficha, contas)));
+  const ab = magia.ab || (x && x.a) || 'int',
+    md = contas.m[ab];
+  const q = magia.tag && magia.tag !== 'sempre' ? {} : contas.it.cl[magia.cls || classeQueConjura(ficha, contas)] || {},
+    ina = ficha.inataOn && ficha.sis !== '2014' && (magia.cls || classeQueConjura(ficha, contas)) === 'feiticeiro' ? 1 : 0;
+  return {
+    ab,
+    md,
+    dc: (magia.def && +magia.def.cd) || 8 + contas.pb + md + contas.it.cd + (+q.cd || 0) + ina,
+    atk: contas.pb + md + contas.it.atkMag + (+q.atkMag || 0),
+    adv: !!ina
+  };
 }
 const degrauDoTruque = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 const multiplicaDados = (e, k) => e.replace(/(\d*)d(\d+)/g, (_, n, d) => +(n || 1) * k + 'd' + d);
-function danoDaMagia(sp, d, c, st, lv) {
-  let e = (d && d.dado) || sp.dano || '';
+function danoDaMagia(magia, d, contas, st, lv) {
+  let e = (d && d.dado) || magia.dano || '';
   if (!e) return '';
   e = e.replace(/\+?mod/g, st.md ? comSinal(st.md) : '');
-  const nv = +sp.nv;
-  if (nv === 0 && d && !d.raios) e = multiplicaDados(e, degrauDoTruque(c.lvl));
-  if (nv === 0 && d && c.agonL && c.agonL.includes(d.n) && c.agon != null) e += (d.raios ? '' : '') + comSinal(c.agon);
+  const nv = +magia.nv;
+  if (nv === 0 && d && !d.raios) e = multiplicaDados(e, degrauDoTruque(contas.lvl));
+  if (nv === 0 && d && contas.agonL && contas.agonL.includes(d.n) && contas.agon != null) e += (d.raios ? '' : '') + comSinal(contas.agon);
   if (nv > 0 && d && d.up && lv > nv)
     e +=
       '+' +
@@ -575,11 +581,11 @@ function textoDaMagiaHTML(t) {
 }
 const MAGIAS_SO_DE_2024 = new Set(['Explosão Arcana', 'Lampejo Estelar', 'Elementalismo']),
   AVISO_TEXTO_DE_2024 = '<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale ' + 'no que não foi citado acima.</p>';
-const textoDaMagia = (f, n) => {
+const textoDaMagia = (ficha, n) => {
   const S = window.SRD52,
     s = S && S.t[n];
   if (s) {
-    const v14 = f && f.sis === '2014',
+    const v14 = ficha && ficha.sis === '2014',
       m = v14 && window.MAG14 && MAG14[n];
     if (m && m[0] === '§') return { c: '', h: textoDaMagiaHTML(m.slice(1)), r: 'Texto do SRD 5.1 (CC-BY-4.0), traduzido.' };
     const av = !v14
@@ -596,7 +602,7 @@ const textoDaMagia = (f, n) => {
   return {
     c: x.c || '',
     h:
-      (f && f.sis === '2014' && x.v14
+      (ficha && ficha.sis === '2014' && x.v14
         ? `<p><b>Nas regras de 2014:</b> ${esc(x.v14)}</p><p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no` +
           ` que não foi citado acima.</p>`
         : '') + textoDaMagiaHTML(x.t),
@@ -676,14 +682,14 @@ function pedeCondicoes(tids, conds, de, M) {
   conds = conds || [];
   if (!SESSAO || (!conds.length && !M)) return;
   tids.forEach(tid => {
-    const t = MAPA.toks.get(tid);
-    if (!t) return;
-    if (podeMexerNoToken(t)) poeEfeito(t, conds, de, M);
+    const token = MAPA.toks.get(tid);
+    if (!token) return;
+    if (podeMexerNoToken(token)) poeEfeito(token, conds, de, M);
     else
       gravaObjeto({
         id: 'cn' + uid(),
         tipo: 'cnd',
-        dados: { tok: tid, mb: t.membro || null, add: conds, ...(M ? { ef: M } : {}), de: String(de || meuApelido()).slice(0, 60), ts: Date.now() }
+        dados: { tok: tid, mb: token.membro || null, add: conds, ...(M ? { ef: M } : {}), de: String(de || meuApelido()).slice(0, 60), ts: Date.now() }
       });
   });
 }
@@ -709,24 +715,24 @@ const MASMORRA_AREAS = [
     quadrado: 'Lado (m)'
   };
 function infoMagia(i) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    sp = f.magias[i],
-    d = magiaDoCatalogo(f, sp.nome),
-    st = contaDaMagia(f, c, sp);
-  const dm = danoDaMagia(sp, d, c, st, +sp.nv);
+  const ficha = fichaAberta(),
+    contas = calcula(ficha),
+    magia = ficha.magias[i],
+    d = magiaDoCatalogo(ficha, magia.nome),
+    st = contaDaMagia(ficha, contas, magia);
+  const dm = danoDaMagia(magia, d, contas, st, +magia.nv);
   abreJanela(
-    `<h3>${esc(sp.nome)}` +
-      (sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
+    `<h3>${esc(magia.nome)}` +
+      (magia.def || (!d && !magia.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
       `</h3>` +
       (d
-        ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : ehSw(f) ? 'À vontade' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
+        ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : ehSw(ficha) ? 'À vontade' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
 ` +
           ` <div class="mini">` +
           (`<div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>` +
             `${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div>`) +
-          `</div>${textoDaMagiaDaFicha(f, d)}`
-        : `<p class="mute" style="margin:0">${ehSw(f) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`) +
+          `</div>${textoDaMagiaDaFicha(ficha, d)}`
+        : `<p class="mute" style="margin:0">${ehSw(ficha) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`) +
       `
 ` +
       (` <div class="info">` +
@@ -738,14 +744,16 @@ function infoMagia(i) {
         (dm
           ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}`
           : '') +
-        `${d && d.raios ? ` · ${degrauDoTruque(c.lvl)} raio(s)` : ''}</div>` +
+        `${d && d.raios ? ` · ${degrauDoTruque(contas.lvl)} raio(s)` : ''}</div>` +
         (d && d.ef && textoDoEfeito(d.ef) ? `<div class="info">🎭 ${esc(textoDoEfeito(d.ef))}</div>` : '') +
         `
 `) +
       (` ` +
-        (c.casters.length > 1 && !sp.tag
+        (contas.casters.length > 1 && !magia.tag
           ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">` +
-            c.casters.map(x => `<option value="${x.c}"${(sp.cls || classeQueConjura(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
+            contas.casters
+              .map(x => `<option value="${x.c}"${(magia.cls || classeQueConjura(ficha, contas)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`)
+              .join('') +
             `</select>` +
             `</div>`
           : '') +
@@ -753,13 +761,13 @@ function infoMagia(i) {
 `) +
       ` <div>` +
       (`<label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}"><option value="">Padrão da classe</option>` +
-        ATRIBUTOS.map(a => `<option value="${a}"${sp.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+        ATRIBUTOS.map(a => `<option value="${a}"${magia.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
         `</select>`) +
       `<p class="mute" style="font-size:13px;margin:4px 0 0">Para magias de talentos (Iniciado em Magia, Toque Feérico…) que usam outro atributo.</p>` +
       `</div>
  <div style="border-top:1px solid var(--line);padding-top:10px"><label>Usos sem gastar espaço</label>` +
       `<p class="mute" style="font-size:13px;margin:0 0 6px">Para magias de talentos, espécie ou itens que podem ser lançadas algumas vezes de graça.</p>` +
-      (`<div class="row" style="gap:8px"><input id="mu-max" type="number" min="0" max="20" inputmode="numeric" value="${sp.usos ? +sp.usos.max || 0 : 0}"` +
+      (`<div class="row" style="gap:8px"><input id="mu-max" type="number" min="0" max="20" inputmode="numeric" value="${magia.usos ? +magia.usos.max || 0 : 0}"` +
         ` aria-label="Quantidade de usos" style="max-width:90px">`) +
       `<select id="mu-r" aria-label="Quando recupera" style="max-width:220px">${[
         ['longo', 'por descanso longo'],
@@ -767,41 +775,41 @@ function infoMagia(i) {
         ['dia', 'por dia (alvorada)'],
         ['nunca', 'não recupera']
       ]
-        .map(([k, n]) => `<option value="${k}"${((sp.usos && sp.usos.r) || 'longo') === k ? ' selected' : ''}>${n}</option>`)
+        .map(([k, n]) => `<option value="${k}"${((magia.usos && magia.usos.r) || 'longo') === k ? ' selected' : ''}>${n}</option>`)
         .join('')}</select>` +
       `<button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>
  <div class="row" style="justify-content:flex-end">` +
       (`<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">` +
-        `${+sp.nv ? termoDoModo('conjurar', f) : 'Usar'}</button>`) +
+        `${+magia.nv ? termoDoModo('conjurar', ficha) : 'Usar'}</button>`) +
       `</div>`
   );
 }
 /* Metamagia: escolha antes de conjurar; gasta os Pontos de Feitiçaria ao conjurar */
-function conjuradorDeGuerra(f, V) {
-  if (temTalento(f, ['guerra', 'guerra14']) && !V.v.includes('Conjurador de Guerra')) V.v.push('Conjurador de Guerra');
+function conjuradorDeGuerra(ficha, V) {
+  if (temTalento(ficha, ['guerra', 'guerra14']) && !V.v.includes('Conjurador de Guerra')) V.v.push('Conjurador de Guerra');
   // Magia Estendida (2024): vantagem para manter a concentração na magia estendida
-  if (f.conc && f.concEstendida === f.conc && !V.v.includes('Magia Estendida')) V.v.push('Magia Estendida');
+  if (ficha.conc && ficha.concEstendida === ficha.conc && !V.v.includes('Magia Estendida')) V.v.push('Magia Estendida');
   return V;
 }
 function rolaConcentracao(dc) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    vm = juntaVantagem(conjuradorDeGuerra(f, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
+  const ficha = fichaAberta(),
+    contas = calcula(ficha),
+    vm = juntaVantagem(conjuradorDeGuerra(ficha, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
     a = sorteiaFace(20),
     b = vm ? sorteiaFace(20) : null,
     nat = vm === 1 ? Math.max(a, b) : vm === -1 ? Math.min(a, b) : a,
-    t = nat + c.sv.con,
+    t = nat + contas.sv.con,
     ok = t >= dc;
-  const nome = f.conc;
+  const nome = ficha.conc;
   if (!ok) {
-    f.conc = '';
-    salvaFicha(f);
+    ficha.conc = '';
+    salvaFicha(ficha);
     desenhaFicha();
   }
   mostraRolagem({
     label: `Concentração (CD ${dc})`,
     total: t,
-    det: `d20[${a}${b ? ',' + b : ''}] ${comSinal(c.sv.con)} · ` + (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)),
+    det: `d20[${a}${b ? ',' + b : ''}] ${comSinal(contas.sv.con)} · ` + (ok ? 'manteve ' + esc(nome) : 'perdeu ' + esc(nome)),
     nat
   });
 }

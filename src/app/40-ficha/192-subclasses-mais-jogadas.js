@@ -25,24 +25,24 @@ function esculpirMagias(p, alvos) {
 
 /* Presságio (mago Adivinhação, 2º em 2014 / 3º em 2024): no descanso longo, rola dois d20 (três no 14º) e guarda.
    Depois troca uma salvaguarda sua pelo valor guardado (salvaguardaOpcoes). O recurso "Presságio" mostra os valores. */
-function pressagioRola(f) {
-  if (!temSubclasse(f, 'mago', 'adivinhacao', 2, 3)) return;
-  const quantos = nivelNaClasse(f, 'mago') >= 14 ? 3 : 2;
-  f.pressagio = Array.from({ length: quantos }, () => sorteiaFace(20));
-  const r = recursoPorNome(f, ['Presságio', 'Prodígio']);
-  if (r && f.res) delete f.res[r.id];
-  mostraAviso(nomeDoPressagio(f) + ': ' + f.pressagio.join(' e ') + '. Dá para trocar uma rolagem de d20 por um desses valores.');
+function pressagioRola(ficha) {
+  if (!temSubclasse(ficha, 'mago', 'adivinhacao', 2, 3)) return;
+  const quantos = nivelNaClasse(ficha, 'mago') >= 14 ? 3 : 2;
+  ficha.pressagio = Array.from({ length: quantos }, () => sorteiaFace(20));
+  const r = recursoPorNome(ficha, ['Presságio', 'Prodígio']);
+  if (r && ficha.res) delete ficha.res[r.id];
+  mostraAviso(nomeDoPressagio(ficha) + ': ' + ficha.pressagio.join(' e ') + '. Dá para trocar uma rolagem de d20 por um desses valores.');
 }
 const pressagioLivres = f => (temSubclasse(f, 'mago', 'adivinhacao', 2, 3) && Array.isArray(f.pressagio) ? f.pressagio : []);
-function pressagioGasta(f, valor) {
-  const L = pressagioLivres(f).slice();
+function pressagioGasta(ficha, valor) {
+  const L = pressagioLivres(ficha).slice();
   const i = L.indexOf(valor);
   if (i >= 0) L.splice(i, 1);
-  f.pressagio = L;
-  const r = recursoPorNome(f, ['Presságio', 'Prodígio']);
+  ficha.pressagio = L;
+  const r = recursoPorNome(ficha, ['Presságio', 'Prodígio']);
   if (!r) return;
-  f.res = f.res || {};
-  f.res[r.id] = (+f.res[r.id] || 0) + 1;
+  ficha.res = ficha.res || {};
+  ficha.res[r.id] = (+ficha.res[r.id] || 0) + 1;
 }
 
 /* Presságio em outra criatura (mago Adivinhação): o adivinho escolhe um valor guardado e um alvo marcado no mapa; a próxima
@@ -50,19 +50,19 @@ function pressagioGasta(f, valor) {
    Leem com pressagioDoToken: salvaguarda (mod/mesa/130 para criaturas do mestre, mod/mesa/900 para personagens) e ataque
    (10-nucleo/090-dados, para quem ataca). */
 function pressagioEmOutro(valor) {
-  const f = fichaAberta();
+  const ficha = fichaAberta();
   const eu = SESSAO && tokenDaFichaAberta();
-  if (!f || !eu) return mostraAviso(nomeDoPressagio(f || {}) + ': use na mesa, com o seu token no mapa e o alvo marcado (🎯).');
-  if (!pressagioLivres(f).includes(+valor)) return mostraAviso('Esse valor não está mais guardado.');
+  if (!ficha || !eu) return mostraAviso(nomeDoPressagio(ficha || {}) + ': use na mesa, com o seu token no mapa e o alvo marcado (🎯).');
+  if (!pressagioLivres(ficha).includes(+valor)) return mostraAviso('Esse valor não está mais guardado.');
   const alvos = [...MAPA.alvos].filter(id => id !== eu.id && MAPA.toks.has(id));
-  if (alvos.length !== 1) return mostraAviso('Marque uma criatura (🎯) para receber o ' + nomeDoPressagio(f) + '.');
+  if (alvos.length !== 1) return mostraAviso('Marque uma criatura (🎯) para receber o ' + nomeDoPressagio(ficha) + '.');
   const alvo = MAPA.toks.get(alvos[0]);
-  pedeCondicoes(alvos, [], nomeDoPressagio(f) + ' (' + valor + ')', { src: eu.id, n: 1, q: 'fim', anc: 'src', pres: +valor });
-  pressagioGasta(f, +valor);
-  salvaFicha(f);
+  pedeCondicoes(alvos, [], nomeDoPressagio(ficha) + ' (' + valor + ')', { src: eu.id, n: 1, q: 'fim', anc: 'src', pres: +valor });
+  pressagioGasta(ficha, +valor);
+  salvaFicha(ficha);
   if (view === 'ficha') desenhaFicha();
   avisaNaMesa(
-    '🔮 ' + esc(f.nome || 'O adivinho') + ' prevê o destino de ' + esc(nomeVisto(alvo)) + ': a próxima salvaguarda ou ataque tem d20 = ' + valor + '.'
+    '🔮 ' + esc(ficha.nome || 'O adivinho') + ' prevê o destino de ' + esc(nomeVisto(alvo)) + ': a próxima salvaguarda ou ataque tem d20 = ' + valor + '.'
   );
 }
 
@@ -71,13 +71,13 @@ const pressagioDoToken = t => efeitosDoToken(t).find(e => +e.pres >= 1 && +e.pre
 
 /* Ira da Tempestade (clérigo Tempestade, 1º em 2014 / 3º em 2024): reação quando alguém a até 1,5 m acerta você:
    ele faz DES ou sofre 2d8 elétrico (metade se passar). Entra nas reações ao dano (reacaoFicha, 20-mesa/080). */
-function iraDaTempestadeOpcao(f, c, q) {
+function iraDaTempestadeOpcao(ficha, contas, q) {
   const fonte = q && q.s && MAPA.toks.get(q.s);
   const eu = tokenDaFichaAberta();
-  const ira = recursoPorNome(f, ['Ira da Tempestade']); // 2024: iratemp; 2014: vem do texto da subclasse
-  if (!fonte || !eu || !ira || !temSubclasse(f, 'clerigo', 'tempestade', 1, 3) || (+(f.res || {})[ira.id] || 0) >= ira.max) return null;
+  const ira = recursoPorNome(ficha, ['Ira da Tempestade']); // 2024: iratemp; 2014: vem do texto da subclasse
+  if (!fonte || !eu || !ira || !temSubclasse(ficha, 'clerigo', 'tempestade', 1, 3) || (+(ficha.res || {})[ira.id] || 0) >= ira.max) return null;
   if (metrosEntre(eu, fonte) > 1.6) return null;
-  const cd = 8 + c.pb + c.m.sab;
+  const cd = 8 + contas.pb + contas.m.sab;
   return {
     n: 'Ira da Tempestade',
     d: '2d8 elétrico em ' + nomeVisto(fonte) + ' (DES, metade se passar) · sofre o dano',
@@ -100,13 +100,13 @@ function aliadosPerto(metros) {
 /* Preservar a Vida (clérigo Vida, Canalizar Divindade; 2º em 2014 / 3º em 2024): cura 5 × nível de clérigo, dividida entre
    aliados a até 9 m que estão com menos da metade dos PV, cada um até a metade. Divide do mais ferido para o menos. */
 function preservarVida() {
-  const f = fichaAberta();
-  if (!f || !temSubclasse(f, 'clerigo', 'vida', 2, 3)) return;
-  const c = calcula(f);
-  const canal = recursosDaFicha(f, c).find(r => r.id === 'canal_c');
-  if (!canal || (+(f.res || {}).canal_c || 0) >= canal.max) return mostraAviso('Sem usos de Canalizar Divindade.');
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'clerigo', 'vida', 2, 3)) return;
+  const c = calcula(ficha);
+  const canal = recursosDaFicha(ficha, c).find(r => r.id === 'canal_c');
+  if (!canal || (+(ficha.res || {}).canal_c || 0) >= canal.max) return mostraAviso('Sem usos de Canalizar Divindade.');
   if (!SESSAO || !tokenDaFichaAberta()) return mostraAviso('Preservar a Vida: use na mesa, com o seu token no mapa, para escolher quem recebe a cura.');
-  let sobra = 5 * nivelNaClasse(f, 'clerigo');
+  let sobra = 5 * nivelNaClasse(ficha, 'clerigo');
   const feridos = aliadosPerto(9)
     .map(t => ({ t, pv: infoDoToken(t).pv }))
     .filter(x => x.pv && x.pv[1] > 0 && x.pv[0] < x.pv[1] / 2)
@@ -131,13 +131,13 @@ function preservarVida() {
 /* Manto de Inspiração (bardo Glamour, 3º): ação bônus, gasta uma Inspiração de Bardo; até CAR criaturas a até 18 m (você incluído)
    ganham PV temporários (2014: 5/8/11/14 pelo nível; 2024: duas vezes o dado de inspiração) e podem usar a reação para andar. */
 function mantoDeInspiracao() {
-  const f = fichaAberta();
-  if (!f || !temSubclasse(f, 'bardo', 'glamour', 3, 3)) return;
-  const c = calcula(f);
-  const insp = recursosDaFicha(f, c).find(r => r.id === 'insp');
-  if (!insp || (+(f.res || {}).insp || 0) >= insp.max) return mostraAviso('Sem Inspiração de Bardo.');
-  const nv = nivelNaClasse(f, 'bardo');
-  const valor = f.sis === '2014' ? (nv >= 15 ? 14 : nv >= 10 ? 11 : nv >= 5 ? 8 : 5) : rolaExpressao('2' + String(insp.roll).replace(/^1/, '')).total;
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'bardo', 'glamour', 3, 3)) return;
+  const contas = calcula(ficha);
+  const insp = recursosDaFicha(ficha, contas).find(r => r.id === 'insp');
+  if (!insp || (+(ficha.res || {}).insp || 0) >= insp.max) return mostraAviso('Sem Inspiração de Bardo.');
+  const nv = nivelNaClasse(ficha, 'bardo');
+  const valor = ficha.sis === '2014' ? (nv >= 15 ? 14 : nv >= 10 ? 11 : nv >= 5 ? 8 : 5) : rolaExpressao('2' + String(insp.roll).replace(/^1/, '')).total;
   mudaFicha(g => {
     g.res = g.res || {};
     g.res.insp = (+g.res.insp || 0) + 1;
@@ -145,9 +145,9 @@ function mantoDeInspiracao() {
   if (!SESSAO || !tokenDaFichaAberta()) {
     ganhaPvTemporario(fichaAberta(), valor, 'Manto de Inspiração');
     salvaFicha(fichaAberta());
-    return mostraAviso('Manto de Inspiração: ' + valor + ' PV temporários para até ' + Math.max(1, c.m.car) + ' criaturas a até 18 m.');
+    return mostraAviso('Manto de Inspiração: ' + valor + ' PV temporários para até ' + Math.max(1, contas.m.car) + ' criaturas a até 18 m.');
   }
-  const alvos = aliadosPerto(18).slice(0, Math.max(1, c.m.car));
+  const alvos = aliadosPerto(18).slice(0, Math.max(1, contas.m.car));
   alvos.forEach(t => aplicaDanoDe(tokenDaFichaAberta().id, t.id, valor, 'temp', 'Manto de Inspiração', true));
   avisaNaMesa(
     '✨ Manto de Inspiração: ' + valor + ' PV temporários para ' + esc(alvos.map(t => nomeVisto(t)).join(', ')) + '. Quem ganhou pode usar a reação para andar.'
@@ -211,16 +211,16 @@ const efeitoDoSurto = d100 => SURTO_SELVAGEM[Math.min(49, Math.floor((Math.max(1
 
 /* Surto de Magia Selvagem (feiticeiro Magia Selvagem, 1º em 2014 / 3º em 2024): depois de conjurar uma magia de 1º círculo ou mais
    com espaço, rola um d20 (2024: o surto vem no 20; 2014: no 1, se o mestre pedir a rolagem). Chamada por conjuraMagia. */
-function surtoSelvagem(f) {
-  if (!temSubclasse(f, 'feiticeiro', 'selvagem', 1, 3)) return;
-  const v14 = f.sis === '2014';
+function surtoSelvagem(ficha) {
+  if (!temSubclasse(ficha, 'feiticeiro', 'selvagem', 1, 3)) return;
+  const v14 = ficha.sis === '2014';
   const d20 = sorteiaFace(20);
   const surto = v14 ? d20 === 1 : d20 === 20;
   if (!surto) return mostraAviso('Magia Selvagem: d20 = ' + d20 + ', sem surto.');
   const d100 = sorteiaFace(100);
   const tx = 'Surto de Magia Selvagem! d20 = ' + d20 + ' · d100 = ' + d100 + ': ' + efeitoDoSurto(d100);
   mostraAviso(tx);
-  if (SESSAO) avisaNaMesa('🌀 ' + esc(f.nome || 'Feiticeiro') + ': ' + tx);
+  if (SESSAO) avisaNaMesa('🌀 ' + esc(ficha.nome || 'Feiticeiro') + ': ' + tx);
 }
 
 /* gasta um uso de um recurso (pelo id) na ficha aberta */
@@ -234,10 +234,10 @@ function gastaRecurso(id) {
 /* Espírito Guerreiro (guerreiro Samurai, 3º): ação bônus; vantagem nos ataques com arma até o fim do turno e 5 PV temporários
    (10 no 10º, 15 no 15º). Usa o recurso "Espírito Guerreiro" (vem do catálogo). */
 function espiritoGuerreiro() {
-  const f = fichaAberta();
-  const r = f && recursoPorNome(f, ['Espírito Guerreiro']);
-  if (!r || (+(f.res || {})[r.id] || 0) >= r.max) return mostraAviso('Sem usos de Espírito Guerreiro.');
-  const nv = nivelNaClasse(f, 'guerreiro');
+  const ficha = fichaAberta();
+  const r = ficha && recursoPorNome(ficha, ['Espírito Guerreiro']);
+  if (!r || (+(ficha.res || {})[r.id] || 0) >= r.max) return mostraAviso('Sem usos de Espírito Guerreiro.');
+  const nv = nivelNaClasse(ficha, 'guerreiro');
   const temp = nv >= 15 ? 15 : nv >= 10 ? 10 : 5;
   gastaRecurso(r.id);
   ganhaPvTemporario(fichaAberta(), temp, 'Espírito Guerreiro');
@@ -250,11 +250,11 @@ function espiritoGuerreiro() {
 /* Ira do Mar (druida do Mar, 2024, 3º): ação bônus, gasta uma Forma Selvagem; um alvo marcado a até 1,5 m faz CON ou sofre
    SAB d6 de frio (mínimo 1d6) e é empurrado 4,5 m; quem passa não sofre nada. */
 function iraDoMar() {
-  const f = fichaAberta();
-  if (!f || !temSubclasse(f, 'druida', 'mar', 99, 3)) return;
-  const c = calcula(f);
-  const forma = recursosDaFicha(f, c).find(r => r.id === 'forma');
-  if (!forma || (+(f.res || {}).forma || 0) >= forma.max) return mostraAviso('Sem usos de Forma Selvagem.');
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'druida', 'mar', 99, 3)) return;
+  const contas = calcula(ficha);
+  const forma = recursosDaFicha(ficha, contas).find(r => r.id === 'forma');
+  if (!forma || (+(ficha.res || {}).forma || 0) >= forma.max) return mostraAviso('Sem usos de Forma Selvagem.');
   const eu = SESSAO && tokenDaFichaAberta();
   const alvos = eu ? [...MAPA.alvos].filter(id => MAPA.toks.has(id) && metrosEntre(eu, MAPA.toks.get(id)) <= 1.6) : [];
   gastaRecurso('forma');
@@ -263,9 +263,9 @@ function iraDoMar() {
   pedeSalvaguarda({
     alvos: alvos.slice(0, 1),
     at: 'con',
-    cd: 8 + c.pb + c.m.sab,
+    cd: 8 + contas.pb + contas.m.sab,
     nome: 'Ira do Mar',
-    dano: { expr: Math.max(1, c.m.sab) + 'd6', tipo: 'frio', metade: false },
+    dano: { expr: Math.max(1, contas.m.sab) + 'd6', tipo: 'frio', metade: false },
     cond: [],
     src: eu.id,
     ef: { src: eu.id, emp: 1, mt: 4.5 }
@@ -276,12 +276,12 @@ function iraDoMar() {
    2d6 necrótico (3d6 no 10º, 4d6 no 14º), metade se passar; um aliado à escolha na esfera recupera o mesmo número de dados em PV.
    Na mesa: os inimigos marcados (🎯) fazem a salvaguarda; o aliado marcado (ou você) recebe a cura. */
 function ajudaDaTerra() {
-  const f = fichaAberta();
-  if (!f || !temSubclasse(f, 'druida', 'terra', 99, 3)) return;
-  const c = calcula(f);
-  const forma = recursosDaFicha(f, c).find(r => r.id === 'forma');
-  if (!forma || (+(f.res || {}).forma || 0) >= forma.max) return mostraAviso('Sem usos de Forma Selvagem.');
-  const nivel = nivelNaClasse(f, 'druida');
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'druida', 'terra', 99, 3)) return;
+  const contas = calcula(ficha);
+  const forma = recursosDaFicha(ficha, contas).find(r => r.id === 'forma');
+  if (!forma || (+(ficha.res || {}).forma || 0) >= forma.max) return mostraAviso('Sem usos de Forma Selvagem.');
+  const nivel = nivelNaClasse(ficha, 'druida');
   const dados = (nivel >= 14 ? 4 : nivel >= 10 ? 3 : 2) + 'd6';
   const eu = SESSAO && tokenDaFichaAberta();
   if (!eu) {
@@ -301,7 +301,7 @@ function ajudaDaTerra() {
     pedeSalvaguarda({
       alvos: inimigos.map(t => t.id),
       at: 'con',
-      cd: 8 + c.pb + c.m.sab,
+      cd: 8 + contas.pb + contas.m.sab,
       nome: 'Ajuda da Terra',
       dano: { expr: dados, tipo: 'necrótico', metade: true },
       cond: [],
@@ -313,11 +313,11 @@ function ajudaDaTerra() {
    ganham 5 + nível de druida PV temporários (e vantagem em FOR, lembrada no aviso). Na mesa: os aliados marcados (🎯) ou,
    sem marcação, os aliados a até 9 m de você. */
 function espiritoDoUrso() {
-  const f = fichaAberta();
-  if (!f || !temSubclasse(f, 'druida', 'pastor', 2, 99)) return;
-  const espirito = recursoPorNome(f, ['Espírito Totêmico']);
-  if (!espirito || (+(f.res || {})[espirito.id] || 0) >= espirito.max) return mostraAviso('O Espírito Totêmico já foi usado neste descanso.');
-  const valor = 5 + nivelNaClasse(f, 'druida');
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'druida', 'pastor', 2, 99)) return;
+  const espirito = recursoPorNome(ficha, ['Espírito Totêmico']);
+  if (!espirito || (+(ficha.res || {})[espirito.id] || 0) >= espirito.max) return mostraAviso('O Espírito Totêmico já foi usado neste descanso.');
+  const valor = 5 + nivelNaClasse(ficha, 'druida');
   gastaRecurso(espirito.id);
   const eu = SESSAO && tokenDaFichaAberta();
   if (!eu) {
@@ -352,27 +352,27 @@ const ESPIRITOS_DO_PASTOR = {
   ]
 };
 function espiritoDoPastor(animal) {
-  const f = fichaAberta();
-  if (!f || !temSubclasse(f, 'druida', 'pastor', 2, 99) || !ESPIRITOS_DO_PASTOR[animal]) return;
-  const espirito = recursoPorNome(f, ['Espírito Totêmico']);
-  if (!espirito || (+(f.res || {})[espirito.id] || 0) >= espirito.max) return mostraAviso('O Espírito Totêmico já foi usado neste descanso.');
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'druida', 'pastor', 2, 99) || !ESPIRITOS_DO_PASTOR[animal]) return;
+  const espirito = recursoPorNome(ficha, ['Espírito Totêmico']);
+  if (!espirito || (+(ficha.res || {})[espirito.id] || 0) >= espirito.max) return mostraAviso('O Espírito Totêmico já foi usado neste descanso.');
   const [icone, nome, efeito] = ESPIRITOS_DO_PASTOR[animal];
   gastaRecurso(espirito.id);
   mudaFicha(g => {
     g.dmgX = { ...(g.dmgX || {}), falcao: animal === 'falcao', unicornio: animal === 'unicornio' };
   });
   const tx = icone + ' ' + nome + ': ' + efeito + '.';
-  if (SESSAO) avisaNaMesa(esc(f.nome || 'Druida') + ' chama o ' + esc(tx));
+  if (SESSAO) avisaNaMesa(esc(ficha.nome || 'Druida') + ' chama o ' + esc(tx));
   mostraAviso(tx);
 }
 
 /* Unicórnio: depois de uma magia de cura com espaço, cada aliado a até 9 m (fora o próprio alvo da magia, que já foi curado)
    recebe PV iguais ao nível de druida. Chamada por conjuraMagia (mod/ficha/160-magias), junto do Cálice. */
-function curaDoUnicornio(f, jaCurados = []) {
-  if (!SESSAO || !f || !(f.dmgX || {}).unicornio || !temSubclasse(f, 'druida', 'pastor', 2, 99)) return;
+function curaDoUnicornio(ficha, jaCurados = []) {
+  if (!SESSAO || !ficha || !(ficha.dmgX || {}).unicornio || !temSubclasse(ficha, 'druida', 'pastor', 2, 99)) return;
   const eu = tokenDaFichaAberta();
   if (!eu) return;
-  const valor = nivelNaClasse(f, 'druida');
+  const valor = nivelNaClasse(ficha, 'druida');
   const feridos = aliadosPerto(9).filter(t => !jaCurados.includes(t.id) && (infoDoToken(t).pv || [1, 1])[0] < (infoDoToken(t).pv || [1, 1])[1]);
   if (!feridos.length) return;
   feridos.forEach(t => aplicaDanoDe(eu.id, t.id, valor, '', 'Espírito do Unicórnio', true));
@@ -414,14 +414,14 @@ function lamentoMarca(f, src, alvos) {
   COMBATE.lamento = { src: src.id, primeiro: alvos[0], ts: Date.now() };
 }
 function lamentoPode() {
-  const f = fichaAberta();
+  const ficha = fichaAberta();
   const L = COMBATE.lamento;
-  if (!f || !L || Date.now() - L.ts > 120000 || !temSubclasse(f, 'ladino', 'fantasma', 3, 3)) return false;
-  const r = recursoPorNome(f, ['Lamentos do Túmulo']);
-  return !!r && (+(f.res || {})[r.id] || 0) < r.max;
+  if (!ficha || !L || Date.now() - L.ts > 120000 || !temSubclasse(ficha, 'ladino', 'fantasma', 3, 3)) return false;
+  const r = recursoPorNome(ficha, ['Lamentos do Túmulo']);
+  return !!r && (+(ficha.res || {})[r.id] || 0) < r.max;
 }
 function lamentoDoTumulo() {
-  const f = fichaAberta();
+  const ficha = fichaAberta();
   const L = COMBATE.lamento;
   if (!lamentoPode()) return;
   const primeiro = MAPA.toks.get(L.primeiro);
@@ -429,9 +429,9 @@ function lamentoDoTumulo() {
   if (alvos.length !== 1 || !primeiro)
     return mostraAviso('Marque (🎯) uma outra criatura a até 9 m de ' + (primeiro ? nomeVisto(primeiro) : 'quem você acertou') + '.');
   if (metrosEntre(primeiro, alvos[0]) > 9.01) return mostraAviso('Essa criatura está a mais de 9 m do primeiro alvo.');
-  const dados = Math.ceil(Math.ceil(nivelNaClasse(f, 'ladino') / 2) / 2);
+  const dados = Math.ceil(Math.ceil(nivelNaClasse(ficha, 'ladino') / 2) / 2);
   const r = rolaExpressao(dados + 'd6');
-  gastaRecurso(recursoPorNome(f, ['Lamentos do Túmulo']).id);
+  gastaRecurso(recursoPorNome(ficha, ['Lamentos do Túmulo']).id);
   COMBATE.lamento = null;
   aplicaDanoDe(L.src, alvos[0].id, r.total, 'necrótico', 'Lamentos do Túmulo');
   mostraRolagem({ label: '👻 Lamentos do Túmulo', total: r.total, det: esc(r.det + ' necrótico em ' + nomeVisto(alvos[0])), mudo: true });
@@ -441,21 +441,21 @@ function lamentoDoTumulo() {
    1d6 + nível de clérigo de PV temporários (ou encerra amedrontado/enfeitiçado). Aqui: aplica na hora aos aliados a até 9 m;
    nos turnos seguintes, toque de novo (sem gastar) pelo botão "Usar de novo" do santuário. */
 function santuarioCrepuscular(deNovo) {
-  const f = fichaAberta();
-  if (!f || !temSubclasse(f, 'clerigo', 'crepusculo', 2, 3)) return;
-  const c = calcula(f);
-  const canal = recursosDaFicha(f, c).find(r => r.id === 'canal_c');
+  const ficha = fichaAberta();
+  if (!ficha || !temSubclasse(ficha, 'clerigo', 'crepusculo', 2, 3)) return;
+  const c = calcula(ficha);
+  const canal = recursosDaFicha(ficha, c).find(r => r.id === 'canal_c');
   if (!deNovo) {
-    if (!canal || (+(f.res || {}).canal_c || 0) >= canal.max) return mostraAviso('Sem usos de Canalizar Divindade.');
+    if (!canal || (+(ficha.res || {}).canal_c || 0) >= canal.max) return mostraAviso('Sem usos de Canalizar Divindade.');
     gastaRecurso('canal_c');
   }
-  const valor = () => sorteiaFace(6) + nivelNaClasse(f, 'clerigo');
+  const valor = () => sorteiaFace(6) + nivelNaClasse(ficha, 'clerigo');
   if (!SESSAO || !tokenDaFichaAberta()) {
     const v = valor();
     ganhaPvTemporario(fichaAberta(), v, 'Santuário Crepuscular');
     salvaFicha(fichaAberta());
     return mostraAviso(
-      'Santuário Crepuscular: ' + v + ' PV temporários (quem termina o turno na esfera de 9 m ganha 1d6 + ' + nivelNaClasse(f, 'clerigo') + ').'
+      'Santuário Crepuscular: ' + v + ' PV temporários (quem termina o turno na esfera de 9 m ganha 1d6 + ' + nivelNaClasse(ficha, 'clerigo') + ').'
     );
   }
   const lista = aliadosPerto(9).map(t => {
@@ -471,11 +471,11 @@ const escolhaDe = (f, grupo) => ((f && f.esc) || {})[grupo]?.[0] || '';
 const TIPO_DO_DRAGAO = { acido: 'ácido', eletrico: 'elétrico', fogo: 'fogo', veneno: 'veneno', frio: 'frio' };
 
 /* Afinidade Elemental (feiticeiro Dracônico, 6º): magia com dano do tipo do ancestral dracônico soma o CAR ao dano (uma rolagem) */
-function afinidadeElemental(f, c, d, expr) {
+function afinidadeElemental(f, contas, d, expr) {
   const tipo = TIPO_DO_DRAGAO[escolhaDe(f, 'dragao')];
   if (!expr || !tipo || !d || !temSubclasse(f, 'feiticeiro', 'draconica', 6, 6)) return expr;
-  if (!tiposDe(d.tipo || '').includes(tipo) || !(c.m.car > 0)) return expr;
-  return expr + '+' + c.m.car;
+  if (!tiposDe(d.tipo || '').includes(tipo) || !(contas.m.car > 0)) return expr;
+  return expr + '+' + contas.m.car;
 }
 
 /* Totem do Lobo (bárbaro Totêmico, 2014): em fúria, os aliados dele têm vantagem nos ataques corpo a corpo contra inimigos a até
@@ -539,19 +539,19 @@ function inspiracaoEmCombate() {
 }
 
 /* Inspiração em Combate, defesa: ao ser acertado, reação que rola o dado e soma à CA contra esse ataque (pode fazer errar) */
-function inspiracaoDefesaOpcao(t, c, q) {
-  if (!t || !q || q.t == null || q.n === 20) return null;
-  const e = efeitosDoToken(t).find(x => x.bi);
+function inspiracaoDefesaOpcao(token, contas, q) {
+  if (!token || !q || q.t == null || q.n === 20) return null;
+  const e = efeitosDoToken(token).find(x => x.bi);
   const bardo = e && e.src && MAPA.toks.get(e.src);
   const fb = bardo && infoDoToken(bardo).f;
   if (!fb || !temSubclasse(fb, 'bardo', 'bravura', 3, 3)) return null;
-  const ca = q.ca ?? c.ca;
+  const ca = q.ca ?? contas.ca;
   return {
     n: 'Inspiração em Combate',
     d: `rola ${e.bi} e soma à CA ${ca} contra ${q.t} · gasta a Inspiração`,
     fx: v => {
       const n = rolaExpressao('1' + e.bi).total;
-      tiraEfeito(t.id, [e.id]);
+      tiraEfeito(token.id, [e.id]);
       return q.t < ca + n ? { v: 0, tx: `CA ${ca + n}: o ataque errou` } : { v, tx: `somou ${n} à CA, mas não bastou` };
     },
     ac: 1
@@ -569,36 +569,36 @@ function tipoSomaPrimeiro(tipo, n) {
 }
 
 /* botões a mais na linha de um recurso (recursosHTML, 030-recursos-classe) */
-function botoesExtrasDoRecurso(f, r, restam) {
+function botoesExtrasDoRecurso(ficha, r, restam) {
   if (soLeitura) return '';
   const desligado = restam > 0 ? '' : ' disabled';
-  if (r.id === 'canal_c' && temSubclasse(f, 'clerigo', 'vida', 2, 3))
+  if (r.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'vida', 2, 3))
     return `<button class="btn sm" data-a="preservarvida"${desligado} title="Cura 5 × nível entre aliados feridos a até 9 m">Preservar a Vida</button>`;
-  if (r.id === 'canal_c' && temSubclasse(f, 'clerigo', 'crepusculo', 2, 3))
+  if (r.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'crepusculo', 2, 3))
     return (
       `<button class="btn sm" data-a="santuario"${desligado} title="PV temporários para aliados a até 9 m">Santuário</button>` +
       `<button class="btn sm" data-a="santuario" data-v="1" title="Mais uma rodada do santuário (sem gastar)">De novo</button>`
     );
-  if (r.n === 'Espírito Guerreiro' && /samurai$/.test(subclasseDe(f, 'guerreiro') || ''))
+  if (r.n === 'Espírito Guerreiro' && /samurai$/.test(subclasseDe(ficha, 'guerreiro') || ''))
     return `<button class="btn sm" data-a="espguerreiro"${desligado} title="Vantagem nos ataques e PV temporários">Usar</button>`;
-  if (r.id === 'forma' && temSubclasse(f, 'druida', 'mar', 99, 3))
+  if (r.id === 'forma' && temSubclasse(ficha, 'druida', 'mar', 99, 3))
     return `<button class="btn sm" data-a="iramar"${desligado} title="Borrifo do mar: CON ou frio e empurrão">Ira do Mar</button>`;
-  if (r.id === 'forma' && temSubclasse(f, 'druida', 'terra', 99, 3))
+  if (r.id === 'forma' && temSubclasse(ficha, 'druida', 'terra', 99, 3))
     return `<button class="btn sm" data-a="ajudaterra"${desligado} title="Esfera de 3 m: CON ou dano necrótico; um aliado nela se cura">Ajuda da Terra</button>`;
-  if (r.n === 'Espírito Totêmico' && temSubclasse(f, 'druida', 'pastor', 2, 99))
+  if (r.n === 'Espírito Totêmico' && temSubclasse(ficha, 'druida', 'pastor', 2, 99))
     return (
       `<button class="btn sm" data-a="espurso"${desligado} title="Urso: PV temporários para os aliados na aura">Urso</button>` +
       `<button class="btn sm" data-a="esppastor" data-v="falcao"${desligado} title="Falcão: reação para dar vantagem num ataque na aura">Falcão</button>` +
       `<button class="btn sm" data-a="esppastor" data-v="unicornio"${desligado} title="Unicórnio: magias de cura também curam a aura">Unicórnio</button>`
     );
-  if ((r.id === 'pressagio' || r.n === nomeDoPressagio(f)) && SESSAO && pressagioLivres(f).length)
-    return [...new Set(pressagioLivres(f))]
+  if ((r.id === 'pressagio' || r.n === nomeDoPressagio(ficha)) && SESSAO && pressagioLivres(ficha).length)
+    return [...new Set(pressagioLivres(ficha))]
       .map(
         v =>
           `<button class="btn sm" data-a="pressagiooutro" data-v="${v}" title="Dar este valor ao alvo marcado: a próxima salvaguarda ou ataque dele usa ${v}">🔮 ${v}</button>`
       )
       .join('');
-  if (r.id === 'insp' && temSubclasse(f, 'bardo', 'glamour', 3, 3))
+  if (r.id === 'insp' && temSubclasse(ficha, 'bardo', 'glamour', 3, 3))
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
   return '';
 }
@@ -635,12 +635,12 @@ Object.assign(act, {
     mostraAviso('Alvo derrubado.');
   },
   bidano() {
-    const t = tokenDaFichaAberta();
+    const token = tokenDaFichaAberta();
     const e = inspiracaoEmCombate();
     const P = MAPA.dnPend;
-    if (!t || !e || !P) return;
+    if (!token || !e || !P) return;
     const n = rolaExpressao('1' + e.bi).total;
-    tiraEfeito(t.id, [e.id]);
+    tiraEfeito(token.id, [e.id]);
     P.v += n;
     P.tipo = tipoSomaPrimeiro(P.tipo, n);
     Object.keys(P.vs || {}).forEach(id => (P.vs[id] += n));

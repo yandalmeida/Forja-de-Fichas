@@ -16,11 +16,11 @@ const cpMetros = (a, b) => Math.round(quadradosEntre(a, b) * (+gradeDoMapa().m |
 function cpDefesaDe(t) {
   if (cpEhCobertura(t)) return { ref: 0, semEsq: true, base: null, cob: true, txt: 'Cobertura (não esquiva)' };
   if (t.membro) {
-    const F_ = fichaDoMembro(t.membro);
-    if (!F_.f || !ehCpr(F_.f)) return null;
-    const c = F_.c,
-      ev = +F_.f.cp.per.evasao || 0;
-    const escudo = typeof cpEscudoAtivo === 'function' && cpEscudoAtivo(F_.f);
+    const dadosDoMembro = fichaDoMembro(t.membro);
+    if (!dadosDoMembro.f || !ehCpr(dadosDoMembro.f)) return null;
+    const c = dadosDoMembro.c,
+      ev = +dadosDoMembro.f.cp.per.evasao || 0;
+    const escudo = typeof cpEscudoAtivo === 'function' && cpEscudoAtivo(dadosDoMembro.f);
     if (escudo) return { ref: c.at.ref, semEsq: true, base: null, txt: 'Escudo erguido (não esquiva)' };
     return {
       ref: c.at.ref,
@@ -29,20 +29,20 @@ function cpDefesaDe(t) {
       txt: 'DES ' + c.at.des + ' + Evasão ' + ev + (c.mod ? ' − ferimento e lesões ' + -c.mod : '')
     };
   }
-  const d = t.dados || {},
-    pm = cpPnjMod(d);
+  const dados = t.dados || {},
+    pm = cpPnjMod(dados);
   return {
-    ref: +d.ref || 0,
-    semEsq: !!cpCriticoModificadores({ crit: d.crit || [] }).semEsq,
-    base: d.esq != null && d.esq !== '' ? +d.esq + pm : null,
+    ref: +dados.ref || 0,
+    semEsq: !!cpCriticoModificadores({ crit: dados.crit || [] }).semEsq,
+    base: dados.esq != null && dados.esq !== '' ? +dados.esq + pm : null,
     txt: 'Evasão do PNJ' + (pm ? ' − ferimento ' + -pm : '')
   };
 }
 /* PNJ gravemente ferido (metade dos PV) −2; mortalmente ferido −4 */
-const cpPnjMod = d => {
-  const hp = +d.hp,
-    mx = +d.max,
-    lz = cpCriticoModificadores({ crit: d.crit || [] }).todas;
+const cpPnjMod = dados => {
+  const hp = +dados.hp,
+    mx = +dados.max,
+    lz = cpCriticoModificadores({ crit: dados.crit || [] }).todas;
   if (!mx || !Number.isFinite(hp)) return lz;
   return (hp < 1 ? -4 : hp <= Math.ceil(mx / 2) ? -2 : 0) + lz;
 }; /* + lesões críticas guardadas no token (dados.crit) */
@@ -65,53 +65,53 @@ function cpJanelaDeAtaqueHTML(pre) {
     });
   return '<p id="cpatqcarrega" class="mute" style="padding:24px 0;text-align:center">Abrindo o ataque…</p>';
 }
-function cpAtaqueMostra(o) {
-  if (!o) return;
-  const d = o.dados,
-    R_ = d.res;
+function cpAtaqueMostra(objeto) {
+  if (!objeto) return;
+  const dados = objeto.dados,
+    R_ = dados.res;
   mostraRolagem({
-    label: 'Ataque em ' + d.an + (d.mira ? ' (' + (CP_MIRA_ROTULO[d.mira] || 'mirado') + ')' : d.cab ? ' (cabeça)' : ''),
-    total: d.tot,
+    label: 'Ataque em ' + dados.an + (dados.mira ? ' (' + (CP_MIRA_ROTULO[dados.mira] || 'mirado') + ')' : dados.cab ? ' (cabeça)' : ''),
+    total: dados.tot,
     det:
-      d.det +
+      dados.det +
       (R_
         ? `<div class="cpres${R_.hit ? ' hit' : ''}"><span>${esc(R_.dtx)}</span><b>${R_.hit ? 'acertou!' : 'errou'}</b></div>` +
-          (R_.hit && d.arma.efe ? `<div class="cpres esp"><span>${esc(d.arma.efe)}</span></div>` : '') +
-          (R_.hit && d.cob
-            ? `<small class="cpnota cpnl">🧱 Atrás de ${esc(d.cob.n)}: ` +
-              (d.arma.dano
-                ? 'só leva o dano se a explosão passar de ' + d.cob.hp + ' PV.'
+          (R_.hit && dados.arma.efe ? `<div class="cpres esp"><span>${esc(dados.arma.efe)}</span></div>` : '') +
+          (R_.hit && dados.cob
+            ? `<small class="cpnota cpnl">🧱 Atrás de ${esc(dados.cob.n)}: ` +
+              (dados.arma.dano
+                ? 'só leva o dano se a explosão passar de ' + dados.cob.hp + ' PV.'
                 : 'a cobertura fica inteira; o mestre decide se o efeito passa por ela.') +
               `</small>`
             : '') +
-          (R_.hit && d.arma.dano
-            ? `<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`
+          (R_.hit && dados.arma.dano
+            ? `<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(objeto.id)}">💥 Rolar dano (${esc(dados.arma.dano)})</button>`
             : '')
-        : `<div class="cpres esp"><span>${esc(d.an)} vai ${d.cc ? 'rolar a Evasão' : 'decidir se esquiva'}. Espere a resposta.</span></div>`),
+        : `<div class="cpres esp"><span>${esc(dados.an)} vai ${dados.cc ? 'rolar a Evasão' : 'decidir se esquiva'}. Espere a resposta.</span></div>`),
     mudo: true,
     fica: true
   });
 }
 /* defensor: o jogador escolhe; quem é dono de um PNJ rola na hora */
-function cpPedeDefesa(o) {
-  const d = o.dados,
-    t = MAPA.toks.get(d.alvo),
+function cpPedeDefesa(objeto) {
+  const dados = objeto.dados,
+    t = MAPA.toks.get(dados.alvo),
     D = t && cpDefesaDe(t);
   if (!D) return;
-  if (!d.cc && (D.ref < 8 || D.semEsq)) {
-    if (!jaResolvidos().has('cpns-' + o.id)) {
-      marcaResolvido('cpns-' + o.id);
-      cpGravaDefesa(o, false);
+  if (!dados.cc && (D.ref < 8 || D.semEsq)) {
+    if (!jaResolvidos().has('cpns-' + objeto.id)) {
+      marcaResolvido('cpns-' + objeto.id);
+      cpGravaDefesa(objeto, false);
       mostraRolagem({
-        label: '⚠ ' + d.de + ' atirou em você',
-        total: 'DV ' + d.dv,
+        label: '⚠ ' + dados.de + ' atirou em você',
+        total: 'DV ' + dados.dv,
         det: esc(
           'Tiro de ' +
-            d.arma.n +
+            dados.arma.n +
             ' a ' +
-            d.m +
+            dados.m +
             ' m contra o DV ' +
-            d.dv +
+            dados.dv +
             ' da distância. ' +
             (D.semEsq ? 'Sem a perna, você não pode esquivar.' : 'Esquivar de tiros exige REF 8 ou mais (o seu é ' + D.ref + ').')
         ),
@@ -122,10 +122,10 @@ function cpPedeDefesa(o) {
     return;
   }
   if ($('#modalroot').innerHTML && !$('#cpdefm')) {
-    if (!jaResolvidos().has('cpesp-' + o.id)) {
-      marcaResolvido('cpesp-' + o.id);
+    if (!jaResolvidos().has('cpesp-' + objeto.id)) {
+      marcaResolvido('cpesp-' + objeto.id);
       mostraRolagem({
-        label: '⚠ ' + d.de + ' atacou você',
+        label: '⚠ ' + dados.de + ' atacou você',
         total: 'Defender',
         det: 'Feche esta janela para escolher a defesa. Em ' + Math.round(CP_TEMPO_PARA_DEFENDER / 1000) + ' s o site rola por você.',
         mudo: true,
@@ -134,50 +134,50 @@ function cpPedeDefesa(o) {
     }
     return;
   }
-  MAPA.cpDef = o.id;
+  MAPA.cpDef = objeto.id;
   abreJanela(
-    `<div id="cpdefm"><h3>⚠ ${esc(d.de)} atacou ${esc(d.an)}</h3>
+    `<div id="cpdefm"><h3>⚠ ${esc(dados.de)} atacou ${esc(dados.an)}</h3>
  <div class="cpdefh"><div class="cpdefa">` +
-      (`<small>Ataque</small><b>${d.tot}</b></div><div class="cpdefi"><b>${esc(d.arma.n)}</b><span>${d.cc ? 'Corpo a corpo' : d.m + ' m'}` +
-        `${d.cab ? ' · mirando na <b>cabeça</b>' : ''}</span>`) +
+      (`<small>Ataque</small><b>${dados.tot}</b></div><div class="cpdefi"><b>${esc(dados.arma.n)}</b><span>${dados.cc ? 'Corpo a corpo' : dados.m + ' m'}` +
+        `${dados.cab ? ' · mirando na <b>cabeça</b>' : ''}</span>`) +
       `</div></div>
  ${
-   d.cc
+   dados.cc
      ? `<p class="cpdeft">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p><button class="btn pri cpdefb" data-a="cpDefRola"` +
-       ` data-v="${esc(o.id)}" data-e="1" style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
-     : `<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: <b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${d.dv} do alcance. Empate é seu.</p>` +
-       `<div class="cpdefo"><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="1">🎲 Esquivar (${D.base})</button>` +
-       `<button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(o.id)}" data-e="0">${d.desv ? 'Não esquivar' : 'Ficar com o DV ' + d.dv}</button>` +
+       ` data-v="${esc(objeto.id)}" data-e="1" style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
+     : `<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: <b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${dados.dv} do alcance. Empate é seu.</p>` +
+       `<div class="cpdefo"><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}" data-e="1">🎲 Esquivar (${D.base})</button>` +
+       `<button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}" data-e="0">${dados.desv ? 'Não esquivar' : 'Ficar com o DV ' + dados.dv}</button>` +
        `</div>`
  }
 ` +
       ` <p class="cpdefz">Sem resposta em ${CP_TEMPO_PARA_DEFENDER / 1000} segundos, o site rola por você.</p></div>`
   );
 }
-async function cpGravaDefesa(o, esq, auto) {
-  const d = o.dados,
-    t = MAPA.toks.get(d.alvo),
-    D = t && cpDefesaDe(t);
+async function cpGravaDefesa(objeto, esq, auto) {
+  const dados = objeto.dados,
+    token = MAPA.toks.get(dados.alvo),
+    D = token && cpDefesaDe(token);
   let v, tx;
   /* corpo a corpo não tem DV: o defensor sempre rola; PNJ sem Evasão no painel rola só o d10 */
-  if (d.cc || (esq && D && D.base != null) || (d.dv == null && !(auto && !D && t && t.membro))) {
+  if (dados.cc || (esq && D && D.base != null) || (dados.dv == null && !(auto && !D && token && token.membro))) {
     const sem = !D || D.base == null,
       b = sem ? 0 : D.base,
       r = cpRolaDado(b);
     v = r.total;
     tx =
-      (d.cc ? 'Evasão' : 'Esquiva') +
+      (dados.cc ? 'Evasão' : 'Esquiva') +
       ': ' +
       cpConta(r, [['base', b]])
         .replace(/<span hidden>[^<]*<\/span>/g, '')
         .replace(/<br>/g, ' · ')
         .replace(/<[^>]+>/g, '') +
-      (sem ? (t && t.membro ? ' (ficha privada e sem resposta: só o d10)' : ' (sem Evasão no painel do token: só o d10)') : '');
+      (sem ? (token && token.membro ? ' (ficha privada e sem resposta: só o d10)' : ' (sem Evasão no painel do token: só o d10)') : '');
   } else {
-    v = d.dv == null ? 10 : d.dv;
+    v = dados.dv == null ? 10 : dados.dv;
     tx = 'Ficou com o DV ' + v;
   }
-  await gravaObjeto({ id: 'cpd-' + o.id + (auto ? '-x' : '-d'), tipo: 'cpd', dados: { a: o.id, v, tx, esq: !!esq, auto: !!auto, ts: Date.now() } });
+  await gravaObjeto({ id: 'cpd-' + objeto.id + (auto ? '-x' : '-d'), tipo: 'cpd', dados: { a: objeto.id, v, tx, esq: !!esq, auto: !!auto, ts: Date.now() } });
 }
 /* o atacante resolve; o mestre também resolve pedidos antigos de quem saiu */
 function cpCombateResolve() {
@@ -185,7 +185,7 @@ function cpCombateResolve() {
   cpNetMesaRepinta();
   cpAgarraVigia();
   const me = usuarioLogado.id,
-    M = SESSAO.souMestre,
+    souMestre = SESSAO.souMestre,
     fe = jaResolvidos(),
     agora = Date.now();
   if (MAPA.cpDef && $('#cpdefm')) {
@@ -195,31 +195,31 @@ function cpCombateResolve() {
       fechaJanela();
     }
   }
-  cpAtaquesNaMesa().forEach(o => {
-    const d = o.dados,
-      t0 = MAPA.toks.get(d.alvo);
+  cpAtaquesNaMesa().forEach(objeto => {
+    const dados = objeto.dados,
+      token = MAPA.toks.get(dados.alvo);
     /* tiro em quem tem REF abaixo de 8: o livro não deixa esquivar; avisa o jogador em vez de ficar em silêncio */
-    if (d.res && !d.pede && !d.cc && t0 && t0.membro === me && !fe.has('cpav-' + o.id) && Date.now() - d.ts < 60000) {
-      marcaResolvido('cpav-' + o.id);
-      const D = cpDefesaDe(t0);
+    if (dados.res && !dados.pede && !dados.cc && token && token.membro === me && !fe.has('cpav-' + objeto.id) && Date.now() - dados.ts < 60000) {
+      marcaResolvido('cpav-' + objeto.id);
+      const D = cpDefesaDe(token);
       mostraRolagem({
-        label: '⚠ ' + d.de + (d.modo === 'area' ? ' explodiu perto de você' : ' atirou em você'),
-        total: d.res.hit ? 'acertou' : 'errou',
+        label: '⚠ ' + dados.de + (dados.modo === 'area' ? ' explodiu perto de você' : ' atirou em você'),
+        total: dados.res.hit ? 'acertou' : 'errou',
         det: esc(
-          d.modo === 'area'
-            ? d.arma.n +
+          dados.modo === 'area'
+            ? dados.arma.n +
                 ': ' +
-                (d.desv ? 'errou o alvo e caiu perto de você.' : d.tot + ' contra o DV ' + d.dv + ' da distância.') +
-                (d.arma.efe ? ' ' + d.arma.efe : '') +
-                (d.res.hit ? ' Esquivar exige REF 8 ou mais.' : '')
+                (dados.desv ? 'errou o alvo e caiu perto de você.' : dados.tot + ' contra o DV ' + dados.dv + ' da distância.') +
+                (dados.arma.efe ? ' ' + dados.arma.efe : '') +
+                (dados.res.hit ? ' Esquivar exige REF 8 ou mais.' : '')
             : 'Tiro de ' +
-                d.arma.n +
+                dados.arma.n +
                 ' a ' +
-                d.m +
+                dados.m +
                 ' m: ' +
-                d.tot +
+                dados.tot +
                 ' contra o DV ' +
-                d.dv +
+                dados.dv +
                 ' da distância. ' +
                 (D && D.semEsq
                   ? 'Sem a perna, você não pode esquivar.'
@@ -229,63 +229,63 @@ function cpCombateResolve() {
         fica: true
       });
     }
-    if (d.res) return;
-    const t = t0;
-    const meu = t && (t.membro === me || (!t.membro && (M || t.dono === me)));
+    if (dados.res) return;
+    const t = token;
+    const meu = t && (t.membro === me || (!t.membro && (souMestre || t.dono === me)));
     const meu2 = meu && (t.membro || !t.dono || t.dono === me);
-    if (meu2 && !cpDefesasDoAtaque(o.id).length && !fe.has('cpdef-' + o.id)) {
+    if (meu2 && !cpDefesasDoAtaque(objeto.id).length && !fe.has('cpdef-' + objeto.id)) {
       if (t.membro === me) {
         if (MAPA.cpDef && !$('#cpdefm')) MAPA.cpDef = null;
-        if (!MAPA.cpDef) cpPedeDefesa(o);
+        if (!MAPA.cpDef) cpPedeDefesa(objeto);
       } else {
-        marcaResolvido('cpdef-' + o.id);
+        marcaResolvido('cpdef-' + objeto.id);
         const D = cpDefesaDe(t);
-        cpGravaDefesa(o, d.cc || (D && D.base != null && D.base + 5.5 > d.dv));
+        cpGravaDefesa(objeto, dados.cc || (D && D.base != null && D.base + 5.5 > dados.dv));
         return;
       }
     }
-    if (d.u !== me && !(M && agora - d.ts > CP_TEMPO_PARA_DEFENDER * 3)) return;
-    const R = cpDefesasDoAtaque(o.id).sort((a, b) => a.dados.auto - b.dados.auto || a.dados.ts - b.dados.ts)[0];
+    if (dados.u !== me && !(souMestre && agora - dados.ts > CP_TEMPO_PARA_DEFENDER * 3)) return;
+    const R = cpDefesasDoAtaque(objeto.id).sort((a, b) => a.dados.auto - b.dados.auto || a.dados.ts - b.dados.ts)[0];
     if (!t && !R) {
-      if (!fe.has('cpres-' + o.id)) {
-        marcaResolvido('cpres-' + o.id);
-        gravaObjeto({ ...o, dados: { ...d, res: { hit: false, def: 0, dtx: 'o alvo saiu do mapa' } } });
+      if (!fe.has('cpres-' + objeto.id)) {
+        marcaResolvido('cpres-' + objeto.id);
+        gravaObjeto({ ...objeto, dados: { ...dados, res: { hit: false, def: 0, dtx: 'o alvo saiu do mapa' } } });
       }
       return;
     }
     if (!R) {
-      if (agora - d.ts > CP_TEMPO_PARA_DEFENDER && t && !fe.has('cpto-' + o.id)) {
-        marcaResolvido('cpto-' + o.id);
+      if (agora - dados.ts > CP_TEMPO_PARA_DEFENDER && t && !fe.has('cpto-' + objeto.id)) {
+        marcaResolvido('cpto-' + objeto.id);
         const D = cpDefesaDe(t);
-        cpGravaDefesa(o, d.cc || (D && D.base != null && D.base + 5.5 > d.dv), true);
+        cpGravaDefesa(objeto, dados.cc || (D && D.base != null && D.base + 5.5 > dados.dv), true);
       }
       return;
     }
-    const o2 = OBJETOS_DA_MESA.m.get(o.id);
-    if (!o2 || o2.dados.res || jaResolvidos().has('cpres-' + o.id)) return;
-    marcaResolvido('cpres-' + o.id);
-    const hit = d.tot > R.dados.v;
-    gravaObjeto({ ...o, dados: { ...d, res: { hit, def: R.dados.v, dtx: R.dados.tx + (R.dados.auto ? ' (rolado pelo site)' : '') } } }).then(() => {
-      if (d.u !== me) return;
-      const o3 = OBJETOS_DA_MESA.m.get(o.id);
+    const o2 = OBJETOS_DA_MESA.m.get(objeto.id);
+    if (!o2 || o2.dados.res || jaResolvidos().has('cpres-' + objeto.id)) return;
+    marcaResolvido('cpres-' + objeto.id);
+    const hit = dados.tot > R.dados.v;
+    gravaObjeto({ ...objeto, dados: { ...dados, res: { hit, def: R.dados.v, dtx: R.dados.tx + (R.dados.auto ? ' (rolado pelo site)' : '') } } }).then(() => {
+      if (dados.u !== me) return;
+      const o3 = OBJETOS_DA_MESA.m.get(objeto.id);
       if (!o3 || o3.dados.dn) return;
-      const G = d.g && hit && cpAtaquesNaMesa().find(x => x.dados.g === d.g && x.dados.dn);
+      const G = dados.g && hit && cpAtaquesNaMesa().find(x => x.dados.g === dados.g && x.dados.dn);
       if (G) {
         gravaObjeto({ ...o3, dados: { ...o3.dados, dn: G.dados.dn, dnc: !!G.dados.dnc } });
-        cpDanoGrupo(d, G.dados.dn, !!G.dados.dnc);
-        avisaNaMesa('💥 ' + d.an + ' não esquivou: leva o mesmo dano (' + G.dados.dn + ').');
-      } else cpAtaqueMostra(OBJETOS_DA_MESA.m.get(o.id));
+        cpDanoGrupo(dados, G.dados.dn, !!G.dados.dnc);
+        avisaNaMesa('💥 ' + dados.an + ' não esquivou: leva o mesmo dano (' + G.dados.dn + ').');
+      } else cpAtaqueMostra(OBJETOS_DA_MESA.m.get(objeto.id));
     });
     publicaNaMesa({
-      label: 'Defesa · ' + d.an,
+      label: 'Defesa · ' + dados.an,
       total: R.dados.v,
-      det: esc(R.dados.tx) + ' → ' + (hit ? '<b>' + esc(d.de) + ' acertou</b>' : '<b>esquivou</b>'),
+      det: esc(R.dados.tx) + ' → ' + (hit ? '<b>' + esc(dados.de) + ' acertou</b>' : '<b>esquivou</b>'),
       mudo: false
     });
   });
   /* pedidos velhos somem */
   const velhos = cpAtaquesNaMesa()
-    .filter(o => agora - o.dados.ts > 15 * 60000 && (o.dono === me || M))
+    .filter(o => agora - o.dados.ts > 15 * 60000 && (o.dono === me || souMestre))
     .map(o => o.id);
   if (velhos.length) apagaObjetos([...velhos, ...[...OBJETOS_DA_MESA.m.values()].filter(x => x.tipo === 'cpd' && velhos.includes(x.dados.a)).map(x => x.id)]);
 }
@@ -336,25 +336,25 @@ function cpCriticoSorteia(L, tem) {
   return [i, T[i]];
 }
 /* dano de ataque numa ficha de Cyberpunk (no app do dono) */
-function cpDanoAtaqueFicha(t, f, v, de, q) {
+function cpDanoAtaqueFicha(token, ficha, v, de, q) {
   /* escudo erguido: leva o ataque inteiro (021) */
   {
-    const esc_ = typeof cpEscudoLevaDano === 'function' ? cpEscudoLevaDano(f, v) : '';
+    const esc_ = typeof cpEscudoLevaDano === 'function' ? cpEscudoLevaDano(ficha, v) : '';
     if (esc_) {
-      salvaFicha(f);
-      if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
-      mostraRolagem({ label: '🛡 Escudo' + (de ? ' · de ' + de : ''), total: '−' + v, det: esc(f.nome + ': ' + esc_ + '.') });
-      publicaNaMesa({ label: infoDoToken(t).nome + ' bloqueou com o escudo', total: v, det: esc(esc_), mudo: false });
+      salvaFicha(ficha);
+      if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
+      mostraRolagem({ label: '🛡 Escudo' + (de ? ' · de ' + de : ''), total: '−' + v, det: esc(ficha.nome + ': ' + esc_ + '.') });
+      publicaNaMesa({ label: infoDoToken(token).nome + ' bloqueou com o escudo', total: v, det: esc(esc_), mudo: false });
       return;
     }
   }
-  const x = f.cp,
+  const x = ficha.cp,
     L = q.loc === 'cabeca' ? 'cabeca' : 'corpo',
     a = x.armad[L],
     pb = a && a.k && !q.direto ? +a.pbAt || 0 : 0,
     P = cpPassa(pb, v, q),
-    a0 = +f.pv.atual || 0,
-    mortal = cpCalcula(f).ferido === 'mortal';
+    a0 = +ficha.pv.atual || 0,
+    mortal = cpCalcula(ficha).ferido === 'mortal';
   if (P.abl && a && a.k) a.pbAt = Math.max(0, pb - P.abl);
   let tot = P.pass,
     cr = '',
@@ -395,10 +395,10 @@ function cpDanoAtaqueFicha(t, f, v, de, q) {
     }
     cr += m.txt;
   }
-  f.pv.atual = q.bor && a0 >= 1 ? Math.max(1, a0 - tot) : a0 - tot;
+  ficha.pv.atual = q.bor && a0 >= 1 ? Math.max(1, a0 - tot) : a0 - tot;
   {
-    const g = cpAgarraNoDano(q, a0, f.pv.atual);
-    f.pv.atual = g.pv;
+    const g = cpAgarraNoDano(q, a0, ficha.pv.atual);
+    ficha.pv.atual = g.pv;
     cr += g.txt;
   }
   if (q.inc && tot > 0 && !(x.efx || []).some(e => e.fogo)) {
@@ -406,43 +406,43 @@ function cpDanoAtaqueFicha(t, f, v, de, q) {
     cr += ' · 🔥 pegando fogo: 2 por turno até gastar uma Ação para apagar';
   }
   if (q.bor) cr += ' · munição de borracha: sem lesão e sem gastar armadura';
-  salvaFicha(f);
+  salvaFicha(ficha);
   const m = membrosDaMesa.find(y => y.user_id === usuarioLogado.id);
-  if (m) m.ficha = clone(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
+  if (m) m.ficha = clone(ficha);
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   desenhaMapaTokens();
   const tx = '−' + tot,
-    c = cpCalcula(f);
-  numeroFlutuante(t.id, tx, '#ef4444');
-  mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
-  registraNoResumo({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: a0 > 0 && f.pv.atual <= 0, oid: COMBATE.ref || null });
-  const fer = c.ferido === 'mortal' ? ' · 💀 Mortalmente ferido' : c.ferido === 'grave' ? ' · Gravemente ferido (−2)' : '';
+    contas = cpCalcula(ficha);
+  numeroFlutuante(token.id, tx, '#ef4444');
+  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: '#ef4444' });
+  registraNoResumo({ tok: token.id, v: tot, cura: false, s: COMBATE.fonte, ko: a0 > 0 && ficha.pv.atual <= 0, oid: COMBATE.ref || null });
+  const fer = contas.ferido === 'mortal' ? ' · 💀 Mortalmente ferido' : contas.ferido === 'grave' ? ' · Gravemente ferido (−2)' : '';
   mostraRolagem({
     label: 'Dano recebido' + (de ? ' · de ' + de : ''),
     total: tx,
-    det: esc(f.nome + ': ' + P.txt + dfl + cr + ' · ' + f.pv.atual + '/' + c.pv + ' PV' + fer)
+    det: esc(ficha.nome + ': ' + P.txt + dfl + cr + ' · ' + ficha.pv.atual + '/' + contas.pv + ' PV' + fer)
   });
-  publicaNaMesa({ label: infoDoToken(t).nome + ' levou dano', total: tot, det: esc(P.txt + dfl + cr + fer), mudo: false });
+  publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(P.txt + dfl + cr + fer), mudo: false });
 }
 /* dano de ataque num PNJ (no app do mestre ou do dono): o PB fica em dados.ca */
-function cpDanoAtaqueToken(t, v, de, q) {
-  if (cpEhCobertura(t)) return cpCoberturaDano(t, v, de, q);
-  const d = t.dados || {},
+function cpDanoAtaqueToken(token, v, de, q) {
+  if (cpEhCobertura(token)) return cpCoberturaDano(token, v, de, q);
+  const dados = token.dados || {},
     cb = q.loc === 'cabeca',
-    semCab = cb && (d.cab == null || d.cab === ''),
+    semCab = cb && (dados.cab == null || dados.cab === ''),
     kc = cb ? 'cab' : 'ca',
-    pb = semCab || q.direto ? 0 : +d[kc] || 0,
+    pb = semCab || q.direto ? 0 : +dados[kc] || 0,
     P = cpPassa(pb, v, q),
-    hp0 = +d.hp || 0;
+    hp0 = +dados.hp || 0;
   let tot = P.pass,
     cr = '';
-  const mortal = +d.max && hp0 < 1;
-  let crit = Array.isArray(d.crit) ? d.crit : null;
+  const mortal = +dados.max && hp0 < 1;
+  let crit = Array.isArray(dados.crit) ? dados.crit : null;
   if (!q.bor && !q.direto && (q.cr || (mortal && P.pass > 0))) {
-    const [, z] = cpCriticoSorteia(q.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set((d.crit || []).map(x => x.n)));
+    const [, z] = cpCriticoSorteia(q.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set((dados.crit || []).map(x => x.n)));
     tot += 5;
     cr = ' · lesão crítica: ' + z[0] + ' (+5)';
-    crit = [...(d.crit || []), { n: z[0] }];
+    crit = [...(dados.crit || []), { n: z[0] }];
   }
   if (q.expm && crit && /lesão crítica: Objeto Estranho/.test(cr)) {
     const [, z2] = cpCriticoSorteia(q.loc === 'cabeca' ? 'cabeca' : 'corpo', new Set(crit.map(x => x.n)));
@@ -453,10 +453,10 @@ function cpDanoAtaqueToken(t, v, de, q) {
     const m = cpMiraEfeito(
       q,
       P.pass,
-      (crit || d.crit || []).map(x => x.n)
+      (crit || dados.crit || []).map(x => x.n)
     );
     if (m.lesao) {
-      crit = [...(crit || d.crit || []), { n: m.lesao }];
+      crit = [...(crit || dados.crit || []), { n: m.lesao }];
       tot += 5;
     }
     cr += m.txt;
@@ -466,15 +466,15 @@ function cpDanoAtaqueToken(t, v, de, q) {
   const g = cpAgarraNoDano(q, hp0, q.bor && hp0 >= 1 ? Math.max(1, hp0 - tot) : hp0 - tot);
   cr += g.txt;
   const hp = g.pv,
-    cond = [...(d.cond || [])];
-  salvaDadosDoToken(t, { hp, ...(crit ? { crit } : {}), ...(semCab ? {} : { [kc]: P.abl ? Math.max(0, pb - P.abl) : d[kc] }), cond });
+    cond = [...(dados.cond || [])];
+  salvaDadosDoToken(token, { hp, ...(crit ? { crit } : {}), ...(semCab ? {} : { [kc]: P.abl ? Math.max(0, pb - P.abl) : dados[kc] }), cond });
   const tx = '−' + tot;
-  numeroFlutuante(t.id, tx, '#ef4444');
-  mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
-  registraNoResumo({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: hp0 > 0 && hp <= 0 });
-  const st = +d.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+d.max / 2) ? ' · Gravemente ferido' : '') : '';
-  avisaNaMesa(infoDoToken(t).nome + ': ' + tx + ' PV (' + P.txt + cr + ')' + st);
-  publicaNaMesa({ label: infoDoToken(t).nome + ' levou dano', total: tot, det: esc(P.txt + cr + st), mudo: false });
+  numeroFlutuante(token.id, tx, '#ef4444');
+  mandaParaMesa('fx', { tok: token.id, txt: tx, cor: '#ef4444' });
+  registraNoResumo({ tok: token.id, v: tot, cura: false, s: COMBATE.fonte, ko: hp0 > 0 && hp <= 0 });
+  const st = +dados.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+dados.max / 2) ? ' · Gravemente ferido' : '') : '';
+  avisaNaMesa(infoDoToken(token).nome + ': ' + tx + ' PV (' + P.txt + cr + ')' + st);
+  publicaNaMesa({ label: infoDoToken(token).nome + ' levou dano', total: tot, det: esc(P.txt + cr + st), mudo: false });
 }
 /* o que a munição (ou a granada incendiária) muda no dano: anti-blindagem, borracha, fogo, expansiva */
 function cpMarcasDaMunicao(a) {
@@ -482,12 +482,12 @@ function cpMarcasDaMunicao(a) {
   return { ...(a.ap ? { ap: 1 } : {}), ...(a.bor ? { bor: 1 } : {}), ...(a.inc || a.gk === 'inc' ? { inc: 1 } : {}), ...(a.expm ? { expm: 1 } : {}) };
 }
 /* dano de explosivo: quem está atrás de cobertura só leva se a explosão destruir a cobertura */
-function cpDanoGrupo(d, v, cr) {
-  if (d.cob && v < d.cob.hp) {
-    avisaNaMesa('🧱 ' + d.an + ' ficou protegido por ' + d.cob.n + ': a explosão (' + v + ') não destruiu a cobertura (' + d.cob.hp + ' PV).');
+function cpDanoGrupo(dados, v, cr) {
+  if (dados.cob && v < dados.cob.hp) {
+    avisaNaMesa('🧱 ' + dados.an + ' ficou protegido por ' + dados.cob.n + ': a explosão (' + v + ') não destruiu a cobertura (' + dados.cob.hp + ' PV).');
     return;
   }
-  danoAplica(d.alvo, v, '', d.de, false, true, false, { cp: { loc: 'corpo', meio: false, cr, ...cpMarcasDaMunicao(d.arma) } });
+  danoAplica(dados.alvo, v, '', dados.de, false, true, false, { cp: { loc: 'corpo', meio: false, cr, ...cpMarcasDaMunicao(dados.arma) } });
 }
 /* Resistência à Morte no começo do turno, com a penalidade que sobe a cada teste */
 const cpRodada = () => {
@@ -529,11 +529,11 @@ function cpMorteVez() {
   });
 }
 const CP_KIT_TAG = '<span class="cpemk" title="Edgerunners Mission Kit">EMK</span>';
-function cpSet(f, path, v) {
+function cpSet(ficha, path, valor) {
   const L = path.split('.');
-  let o = f.cp;
+  let o = ficha.cp;
   if (L[0] === 'nome') {
-    f.nome = cpTextoCurto(v);
+    ficha.nome = cpTextoCurto(valor);
     return;
   }
   if (L[0] === 'pvd') return;
@@ -544,10 +544,10 @@ function cpSet(f, path, v) {
   const k = L[L.length - 1];
   o[k] =
     typeof o[k] === 'number' || /^(at|per)$/.test(L[0]) || /\.(nv|mun|cap|cdt|hum|custo|pbAt)$/.test(path) || ['eb', 'rep', 'pm', 'humOutro'].includes(path)
-      ? +v || 0
-      : v;
+      ? +valor || 0
+      : valor;
   if (L[0] === 'armad' && k === 'k') {
-    const d = cpArmaduraDe(v);
+    const d = cpArmaduraDe(valor);
     o.n = d ? d[1] : '';
     o.pb = d ? d[2] : 0;
     o.pbAt = o.pb;
@@ -558,39 +558,39 @@ function cpSalvaFicha(f) {
   salvaFicha(f);
   desenhaFicha();
 }
-document.addEventListener('change', e => {
-  const ca = e.target.closest && e.target.closest(':is(#v-ficha,#fichaRapB) select[data-cyadd]');
+document.addEventListener('change', evento => {
+  const ca = evento.target.closest && evento.target.closest(':is(#v-ficha,#fichaRapB) select[data-cyadd]');
   if (ca && !soLeitura) {
-    const f = fichaAberta(),
+    const ficha = fichaAberta(),
       s = CP_CAIXAS_DO_CORPO.find(z => z[0] === ca.dataset.cyadd),
       c = ca.value === '@' ? null : cpCyberDe(ca.value);
     if (!s || !ca.value) return;
-    f.cp.cyber.push(c ? { ...cpCyberItem(c), parte: s[2], lado: s[3] } : { n: '', parte: s[2], lado: s[3], hum: 0, custo: 0, nt: '' });
+    ficha.cp.cyber.push(c ? { ...cpCyberItem(c), parte: s[2], lado: s[3] } : { n: '', parte: s[2], lado: s[3], hum: 0, custo: 0, nt: '' });
     telaDoCyberware.add = '';
-    telaDoCyberware.ab = c ? -1 : f.cp.cyber.length - 1;
-    cpSalvaFicha(f);
+    telaDoCyberware.ab = c ? -1 : ficha.cp.cyber.length - 1;
+    cpSalvaFicha(ficha);
     return;
   }
-  const nr = e.target.closest && e.target.closest('#v-nova input[data-a=cwNeuro]');
+  const nr = evento.target.closest && evento.target.closest('#v-nova input[data-a=cwNeuro]');
   if (nr && rascunhoCyberpunk) {
     rascunhoCyberpunk.neuro = nr.checked;
     cpDesenhaCriacao();
     return;
   }
-  const dg = e.target.closest && e.target.closest(':is(#v-ficha,#fichaRapB) input[data-a=cpDroga]');
+  const dg = evento.target.closest && evento.target.closest(':is(#v-ficha,#fichaRapB) input[data-a=cpDroga]');
   if (dg) {
     act.cpDroga(dg);
     return;
   }
-  const el = e.target.closest && e.target.closest(':is(#v-ficha,#fichaRapB) [data-cp]');
+  const el = evento.target.closest && evento.target.closest(':is(#v-ficha,#fichaRapB) [data-cp]');
   if (!el || soLeitura) return;
-  const f = fichaAberta();
-  if (!ehCpr(f)) return;
+  const ficha = fichaAberta();
+  if (!ehCpr(ficha)) return;
   if (el.dataset.cp === 'pvd') return;
   const y = scrollY;
-  cpSet(f, el.dataset.cp, el.value);
-  cpArrumaFicha(f);
-  salvaFicha(f);
+  cpSet(ficha, el.dataset.cp, el.value);
+  cpArrumaFicha(ficha);
+  salvaFicha(ficha);
   cpRedesenhaDepois(y);
 });
 /* depois de mudar um campo da ficha: grava na hora e redesenha só quando o clique que tirou o foco termina (senão o botão tocado

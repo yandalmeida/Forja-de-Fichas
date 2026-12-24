@@ -896,14 +896,14 @@ function cpImportaResumo(O) {
     arm = Object.entries(O.armad)
       .map(([p, a]) => (p === 'cabeca' ? 'cabeça: ' : 'corpo: ') + esc(a.n || '') + ' (PB ' + a.pb + ')')
       .join(' · '),
-    nf = Object.keys(O.fluxo).length,
+    quantos = Object.keys(O.fluxo).length,
     ne = O.equip ? O.equip.split('\n').length : 0,
     A = cpImportaAvisos(O);
   return (
     `<ul class="cpiex">${li('Armas', O.armas.map(a => esc(a.n) + (a.dano ? ' ' + esc(a.dano) : '')).join(' · '))}${li('Armadura', arm)}` +
     `${li('Cyberware', O.cyber.map(y => esc(y.n)).join(' · '))}${li('Equipamento', ne ? ne + ' ite' + (ne === 1 ? 'm' : 'ns') : '')}
  ` +
-    `${li('Fluxovida', nf ? nf + ' resposta' + (nf === 1 ? '' : 's') : '')}` +
+    `${li('Fluxovida', quantos ? quantos + ' resposta' + (quantos === 1 ? '' : 's') : '')}` +
     `${li('Recursos', [O.eb ? O.eb + ' eb' : '', O.pm ? O.pm + ' PM' : '', O.casa ? esc(O.casa) : '', O.vida ? esc(O.vida) : ''].filter(Boolean).join(' · '))}` +
     `${li('Humanidade', O.hum != null ? O.hum : '')}</ul>
  ` +
@@ -987,15 +987,15 @@ Object.assign(act, {
       if ([...O.armas.map(a => a.k), ...O.cyber.map(y => y.k)].some(k => (CPR.SRC || {})[k] === 'cemk')) cp.fontes = ['core', 'cemk'];
       cp.fluxo = { ...cpImportaPapelFluxo(cp.papel, O.papelNt), ...O.fluxo };
     }
-    const f = arrumaFicha({ id: uid(), sis: 'cpr', nome: ($('#cpi-nome').value || '').trim() || 'Importado', cp });
+    const ficha = arrumaFicha({ id: uid(), sis: 'cpr', nome: ($('#cpi-nome').value || '').trim() || 'Importado', cp });
     if (O.molde && O.hum != null) {
-      f.cp.humOutro = cpCalcula(f).hum - O.hum;
-      cpArrumaFicha(f);
+      ficha.cp.humOutro = cpCalcula(ficha).hum - O.hum;
+      cpArrumaFicha(ficha);
     }
-    if (O.pv != null) f.pv.atual = Math.min(cpCalcula(f).pv, O.pv);
+    if (O.pv != null) ficha.pv.atual = Math.min(cpCalcula(ficha).pv, O.pv);
     fechaJanela();
-    salvaFicha(f);
-    abreFicha(f.id);
+    salvaFicha(ficha);
+    abreFicha(ficha.id);
   }
 });
 

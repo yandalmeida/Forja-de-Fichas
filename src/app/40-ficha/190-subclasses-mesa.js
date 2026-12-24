@@ -14,10 +14,10 @@
    Ações em 40-ficha/900-acoes.js (maocura, dadoscura, dadoscurafaz, estrela, estrelaliga, estreladesliga). */
 
 /* dado de Artes Marciais pelo nível de monge (2014: d4 a d10; 2024: d6 a d12) */
-function dadoArtesMarciais(f) {
-  const n = nivelNaClasse(f, 'monge'),
+function dadoArtesMarciais(ficha) {
+  const n = nivelNaClasse(ficha, 'monge'),
     degrau = n >= 17 ? 3 : n >= 11 ? 2 : n >= 5 ? 1 : 0;
-  return (f.sis === '2014' ? ['1d4', '1d6', '1d8', '1d10'] : ['1d6', '1d8', '1d10', '1d12'])[degrau];
+  return (ficha.sis === '2014' ? ['1d4', '1d6', '1d8', '1d10'] : ['1d6', '1d8', '1d10', '1d12'])[degrau];
 }
 const ehMonjeMisericordia = f => nivelNaClasse(f, 'monge') >= 3 && /misericordia$/.test(subclasseDe(f, 'monge'));
 const pontoDoMonge = f => (f.sis === '2014' ? 'ki' : 'foco');
@@ -27,26 +27,32 @@ const RESERVAS_DE_CURA = {
   luzcura: { lado: 6, outros: true, maxPorUso: (f, c) => Math.max(1, c.m.car), nota: 'Ação bônus, criatura a até 18 m que você veja.' },
   deuses: { lado: 12, outros: false, maxPorUso: () => 99, nota: 'Ação bônus, só em você.' }
 };
-function botoesDeSubclasseHTML(f, r, resta) {
+function botoesDeSubclasseHTML(ficha, r, resta) {
   if (soLeitura) return '';
   const des = resta > 0 ? '' : ' disabled';
   let h = '';
   // Rajada de Cura e Dano (11º): a Mão da Cura sem gastar Foco, pagando com um uso da Rajada
-  if (r.id === 'sb_raj' && ehMonjeMisericordia(f))
+  if (r.id === 'sb_raj' && ehMonjeMisericordia(ficha))
     h += `<button class="btn sm" data-a="maocura" data-r="sb_raj"${des} title="Na Rajada de Golpes, troca um golpe pela Mão da Cura sem Foco">Mão da Cura</button>`;
-  if (r.id === pontoDoMonge(f) && ehMonjeMisericordia(f))
+  if (r.id === pontoDoMonge(ficha) && ehMonjeMisericordia(ficha))
     h += `<button class="btn sm" data-a="maocura" data-r="${r.id}"${des} title="Ação: cura o dado de Artes Marciais + SAB">Mão da Cura</button>`;
-  if (r.id === 'forma' && ehDruidaEstrelas(f))
-    h += f.estrela
-      ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[f.estrela].n)}${nivelNaClasse(f, 'druida') >= 10 ? ' · trocar' : ''}</button>` +
+  if (r.id === 'forma' && ehDruidaEstrelas(ficha))
+    h += ficha.estrela
+      ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[ficha.estrela].n)}${nivelNaClasse(ficha, 'druida') >= 10 ? ' · trocar' : ''}</button>` +
         `<button class="btn sm" data-a="estreladesliga">Sair da forma</button>`
       : `<button class="btn sm" data-a="estrela"${des}>Forma Estrelada</button>`;
-  if (r.id === 'furia' && (f.dmgX || {}).furia && nivelNaClasse(f, 'barbaro') >= 3 && f.sis !== '2014' && subclasseDe(f, 'barbaro') === 'arvore') {
+  if (
+    r.id === 'furia' &&
+    (ficha.dmgX || {}).furia &&
+    nivelNaClasse(ficha, 'barbaro') >= 3 &&
+    ficha.sis !== '2014' &&
+    subclasseDe(ficha, 'barbaro') === 'arvore'
+  ) {
     h += `<button class="btn sm" data-a="forcavital" title="Começo do turno: alguém a até 3 m ganha PV temporários">Força Vital</button>`;
-    if (nivelNaClasse(f, 'barbaro') >= 6)
+    if (nivelNaClasse(ficha, 'barbaro') >= 6)
       h += `<button class="btn sm" data-a="galhos" title="Reação: puxa quem começou o turno a até 9 m">Galhos da Árvore</button>`;
   }
-  if (r.id === 'marca' && f.sis !== '2014' && nivelNaClasse(f, 'patrulheiro') >= 3 && subclasseDe(f, 'patrulheiro') === 'feras')
+  if (r.id === 'marca' && ficha.sis !== '2014' && nivelNaClasse(ficha, 'patrulheiro') >= 3 && subclasseDe(ficha, 'patrulheiro') === 'feras')
     h +=
       `<button class="btn sm" data-a="companheiro" title="Põe a sua fera no mapa">Companheiro</button>` +
       `<button class="btn sm" data-a="compcomanda" title="Ação bônus: a fera ataca">Comandar</button>`;
@@ -55,15 +61,15 @@ function botoesDeSubclasseHTML(f, r, resta) {
 }
 
 /* ---------- Proteção Arcana ---------- */
-function protecaoArcanaAbsorve(f, c, R_) {
-  if (!f.protArc || !(R_.v > 0)) return R_;
-  const P = recursosDaFicha(f, c).find(x => x.id === 'protecao');
+function protecaoArcanaAbsorve(ficha, c, R_) {
+  if (!ficha.protArc || !(R_.v > 0)) return R_;
+  const P = recursosDaFicha(ficha, c).find(x => x.id === 'protecao');
   if (!P) return R_;
-  const resta = P.max - (+(f.res || {}).protecao || 0),
+  const resta = P.max - (+(ficha.res || {}).protecao || 0),
     absorve = Math.min(resta, R_.v);
   if (absorve <= 0) return R_;
-  f.res = f.res || {};
-  f.res.protecao = (+f.res.protecao || 0) + absorve;
+  ficha.res = ficha.res || {};
+  ficha.res.protecao = (+ficha.res.protecao || 0) + absorve;
   const nota = 'Proteção Arcana absorveu ' + absorve + ' (sobram ' + (resta - absorve) + ')';
   return { ...R_, v: R_.v - absorve, txt: (R_.txt ? R_.txt + ' · ' : '') + nota };
 }
@@ -83,11 +89,11 @@ const FERAS_DA_FURIA = {
   urso: { n: 'Urso', t: 'Resistência a todo dano, menos energia, necrótico, psíquico e radiante (já entra nas suas defesas).' }
 };
 function aoEntrarEmFuria() {
-  const f = fichaAberta();
-  if (!f || f.sis === '2014' || nivelNaClasse(f, 'barbaro') < 3) return;
-  const sub = subclasseDe(f, 'barbaro');
+  const ficha = fichaAberta();
+  if (!ficha || ficha.sis === '2014' || nivelNaClasse(ficha, 'barbaro') < 3) return;
+  const sub = subclasseDe(ficha, 'barbaro');
   if (sub === 'arvore') {
-    const v = nivelNaClasse(f, 'barbaro');
+    const v = nivelNaClasse(ficha, 'barbaro');
     mudaFicha(g => ganhaPvTemporario(g, v, 'Vitalidade da Árvore'));
     avisaNaMesa('🌿 Vitalidade da Árvore: +' + v + ' PV temporários. No começo de cada turno em fúria, use Força Vital em alguém a até 3 m.');
   }
@@ -104,11 +110,11 @@ function aoEntrarEmFuria() {
   }
 }
 /* Força Vital: d6 de PV temporários (tantos quanto o bônus de dano de fúria) para outra criatura a até 3 m */
-function botaoDaMagiaAtivaHTML(f) {
-  const deNovo = botaoMagiaDeNovoHTML(f); // Arma Espiritual, Raio de Bruxa... (166-magia-de-novo)
+function botaoDaMagiaAtivaHTML(ficha) {
+  const deNovo = botaoMagiaDeNovoHTML(ficha); // Arma Espiritual, Raio de Bruxa... (166-magia-de-novo)
   if (deNovo) return deNovo;
-  if (!soLeitura && /^animar objetos$/i.test(f.conc || ''))
+  if (!soLeitura && /^animar objetos$/i.test(ficha.conc || ''))
     return `<button class="btn sm" data-a="objcomanda" title="Ação bônus: os objetos atacam neste turno">Comandar objetos</button>`;
-  if (soLeitura || !/^passo distante$/i.test(f.conc || '')) return '';
+  if (soLeitura || !/^passo distante$/i.test(ficha.conc || '')) return '';
   return `<button class="btn sm" data-a="passodistante" title="Ação bônus: teletransporte de até 18 m">Teletransportar de novo</button>`;
 }

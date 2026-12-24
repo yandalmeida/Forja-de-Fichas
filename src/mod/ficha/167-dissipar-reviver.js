@@ -3,10 +3,10 @@
 
 /* Dissipar Magia: tira dos alvos marcados os efeitos de magia (efeitos com o nome de uma magia do catálogo).
    Magia de círculo até o do espaço usado sai sozinha; acima disso, teste de atributo de conjuração contra CD 10 + círculo. */
-function dissiparMagia(f, c, sp, nivel) {
+function dissiparMagia(ficha, contas, magia, nivel) {
   const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean);
   if (!alvos.length) return avisaNaMesa('Dissipar Magia: marque a criatura (🎯) antes de conjurar.');
-  const modificador = contaDaMagia(f, c, sp).md;
+  const modificador = contaDaMagia(ficha, contas, magia).md;
   const linhas = [];
   for (const alvo of alvos) {
     const sai = [];
@@ -31,10 +31,10 @@ function dissiparMagia(f, c, sp, nivel) {
 }
 
 /* Revivificar: o alvo marcado volta com 1 PV (a cura com este nome passa pela trava de mortos, curaMorto) */
-function revivificar(sp) {
+function revivificar(magia) {
   const eu = tokenDaFichaAberta();
   const alvos = [...MAPA.alvos].filter(id => MAPA.toks.has(id));
   if (alvos.length !== 1) return avisaNaMesa('Revivificar: marque (🎯) quem morreu há até 1 minuto.');
-  aplicaDanoDe(eu ? eu.id : null, alvos[0], 1, '', sp.nome, true);
+  aplicaDanoDe(eu ? eu.id : null, alvos[0], 1, '', magia.nome, true);
 }
 /* exported dissiparMagia, revivificar */

@@ -30,19 +30,19 @@ Object.assign(act, {
     abreFicha(b.dataset.id);
   },
   foraenv(b) {
-    const f = fichas[b.dataset.id];
-    if (!f || !meuId) return;
-    f.dono = meuId;
-    salvaFicha(f);
+    const ficha = fichas[b.dataset.id];
+    if (!ficha || !meuId) return;
+    ficha.dono = meuId;
+    salvaFicha(ficha);
     desenhaListaDeFichas();
   },
-  foradel(b) {
-    if (!b.dataset.ok) {
-      b.dataset.ok = 1;
-      b.textContent = 'Toque de novo para confirmar';
+  foradel(botao) {
+    if (!botao.dataset.ok) {
+      botao.dataset.ok = 1;
+      botao.textContent = 'Toque de novo para confirmar';
       return;
     }
-    delete fichas[b.dataset.id];
+    delete fichas[botao.dataset.id];
     gravaNoAparelho();
     desenhaListaDeFichas();
   },
@@ -169,10 +169,10 @@ Object.assign(act, {
     e[b.dataset.k] = b.dataset.v;
     desenhaAssistente();
   },
-  tobset(b) {
-    const T = rascunho[b.dataset.slot || 'tob'];
-    const k = b.dataset.k;
-    T[k] = k === 'ini' ? !!b.dataset.v : +b.dataset.v;
+  tobset(botao) {
+    const T = rascunho[botao.dataset.slot || 'tob'];
+    const k = botao.dataset.k;
+    T[k] = k === 'ini' ? !!botao.dataset.v : +botao.dataset.v;
     desenhaAssistente();
   },
   tobsk(b) {
@@ -203,14 +203,14 @@ Object.assign(act, {
   d20() {
     d20Rola();
   },
-  sis(b) {
-    if (b.dataset.v) {
-      poeModo(b.dataset.v);
+  sis(botao) {
+    if (botao.dataset.v) {
+      poeModo(botao.dataset.v);
       return;
     }
     // o botão do topo não diz para onde vai: abre o menu com os três sistemas
     abreMenu(
-      b,
+      botao,
       Object.entries(SISTEMAS).map(([chave, sistema]) => ({ acao: 'sis', valor: chave, texto: sistema.nome, atual: chave === modoDoSite() }))
     );
   },

@@ -19,18 +19,18 @@ function ajustaResumos() {
     el.dataset.ck = k;
     el.classList.add('clampable');
     el.classList.toggle('open', resumosAbertos.has(k));
-    let b = el.nextElementSibling;
-    if (!(b && b.classList.contains('lermais'))) {
-      b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'lermais';
-      b.dataset.a = 'lermais';
-      el.after(b);
+    let elemento = el.nextElementSibling;
+    if (!(elemento && elemento.classList.contains('lermais'))) {
+      elemento = document.createElement('button');
+      elemento.type = 'button';
+      elemento.className = 'lermais';
+      elemento.dataset.a = 'lermais';
+      el.after(elemento);
     }
     const precisa = resumosAbertos.has(k) || el.scrollHeight > el.clientHeight + parseFloat(getComputedStyle(el).fontSize) * 0.6;
-    if (b.hidden !== !precisa) b.hidden = !precisa;
+    if (elemento.hidden !== !precisa) elemento.hidden = !precisa;
     const tx = resumosAbertos.has(k) ? 'Ler menos' : 'Ler mais…';
-    if (b.textContent !== tx) b.textContent = tx;
+    if (elemento.textContent !== tx) elemento.textContent = tx;
   });
 }
 new MutationObserver(() => {

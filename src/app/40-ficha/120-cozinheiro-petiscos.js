@@ -1,20 +1,20 @@
 /* ================= COZINHEIRO: PETISCOS ================= */
 function contaDosPetiscos(f) {
-  const cl = f.classes.find(x => x.c === 'cozinheiro');
-  if (!cl) return null;
-  const n = +cl.n,
-    sk = (cl.sk || '').replace(/^cz(14)?_/, '');
+  const classe = f.classes.find(x => x.c === 'cozinheiro');
+  if (!classe) return null;
+  const n = +classe.n,
+    sk = (classe.sk || '').replace(/^cz(14)?_/, '');
   return { n, sk, known: window.COZ.KNOWN[Math.min(20, n) - 1] };
 }
-function petiscoHTML(f, c) {
-  const P = contaDosPetiscos(f);
+function petiscoHTML(ficha, contas) {
+  const P = contaDosPetiscos(ficha);
   if (!P) return '';
-  f.pet = f.pet || [];
+  ficha.pet = ficha.pet || [];
   const C = window.COZ,
-    dc = 8 + c.pb + c.m.con,
-    r = recursosDaFicha(f, c).find(x => x.id === 'petiscos'),
-    left = r ? r.max - Math.min(r.max, +(f.res.petiscos || 0)) : 0;
-  const kn = f.pet.map(n => C.PET.find(x => x[0] === n)).filter(Boolean);
+    dc = 8 + contas.pb + contas.m.con,
+    r = recursosDaFicha(ficha, contas).find(x => x.id === 'petiscos'),
+    left = r ? r.max - Math.min(r.max, +(ficha.res.petiscos || 0)) : 0;
+  const kn = ficha.pet.map(n => C.PET.find(x => x[0] === n)).filter(Boolean);
   return (
     `<div class="card"><h3>Petiscos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">CD ${dc}</span>` +
     `</h3><div class="mini"><div class="stat"><small>Na bolsa</small><b>${left}/${r ? r.max : 0}</b></div>` +
@@ -40,13 +40,13 @@ function petiscoHTML(f, c) {
     `</div>`
   );
 }
-function faceHTML(f, c) {
-  const cl = f.classes.find(x => x.c === 'bruxo' && /^br(14)?_rainha$/.test(x.sk || ''));
+function faceHTML(ficha, c) {
+  const cl = ficha.classes.find(x => x.c === 'bruxo' && /^br(14)?_rainha$/.test(x.sk || ''));
   if (!cl) return '';
   const n = +cl.n,
     mx = n >= 9 ? 5 : Math.ceil(n / 2),
     F2 = window.FACES,
-    fc = f.face || 'donzela',
+    fc = ficha.face || 'donzela',
     L = F2[fc][1];
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Faces da Bruxa-Rainha</h3><div class="chips">${Object.entries(F2)
@@ -75,17 +75,17 @@ function maiorCirculo(f) {
   const c = calcula(f);
   return Math.max(0, c.pact && c.pact.q ? +c.pact.lv || 0 : 0, ...(c.slots || []).map((q, i) => (q > 0 ? i + 1 : 0)));
 }
-function talentoMagiaHTML(f) {
-  const lv = nivelDaFicha(f),
-    L = (f.tl || []).map(t => [t, TALENTOS_E_ITENS.T[t.k]]).filter(([t, d]) => d && d.mag);
+function talentoMagiaHTML(ficha) {
+  const lv = nivelDaFicha(ficha),
+    L = (ficha.tl || []).map(t => [t, TALENTOS_E_ITENS.T[t.k]]).filter(([t, d]) => d && d.mag);
   if (!L.length) return '';
-  const mel = ['int', 'sab', 'car'].reduce((b, a) => ((+f.attr[a] || 0) > (+f.attr[b] || 0) ? a : b));
+  const mel = ['int', 'sab', 'car'].reduce((b, a) => ((+ficha.attr[a] || 0) > (+ficha.attr[b] || 0) ? a : b));
   return (
     `<div class="card" style="margin-bottom:12px"><h3>Magias de talentos</h3>` +
     L.map(([t, d]) => {
       const ab = d.magAb || t.ab || (['int', 'sab', 'car'].includes(t.a) ? t.a : mel),
         ms = Object.entries(d.mag)
-          .filter(([l]) => (d.magCirc ? maiorCirculo(f) : lv) >= +l)
+          .filter(([l]) => (d.magCirc ? maiorCirculo(ficha) : lv) >= +l)
           .flatMap(x => x[1]);
       return (
         `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">` +
@@ -93,8 +93,8 @@ function talentoMagiaHTML(f) {
           ms
             .map(
               m =>
-                `<button class="btn sm" data-a="artmag" data-k="${esc(f.classes[0].c)}" data-ab="${ab}" data-v="${esc(m)}">` +
-                `${f.magias.some(x => x.nome === m) ? '✓ ' : ''}${esc(m)}</button>`
+                `<button class="btn sm" data-a="artmag" data-k="${esc(ficha.classes[0].c)}" data-ab="${ab}" data-v="${esc(m)}">` +
+                `${ficha.magias.some(x => x.nome === m) ? '✓ ' : ''}${esc(m)}</button>`
             )
             .join(' ') +
           `</span>`) +
@@ -107,16 +107,16 @@ function talentoMagiaHTML(f) {
     `</div>`
   );
 }
-function artificeHTML(f, c) {
-  return f.classes
-    .map(cl => {
-      const a = cl.c === 'artifice' && window.ARTIF.CLASSES.artifice.sub[(cl.sk || '').replace(/^tce(14)?_/, '')],
-        S0 = a || REGRAS_DND.subDe(cl),
+function artificeHTML(ficha, c) {
+  return ficha.classes
+    .map(classe => {
+      const a = classe.c === 'artifice' && window.ARTIF.CLASSES.artifice.sub[(classe.sk || '').replace(/^tce(14)?_/, '')],
+        S0 = a || REGRAS_DND.subDe(classe),
         tr = S0 && S0.terr,
-        T_ = tr && (tr[f.terr] ? f.terr : Object.keys(tr)[0]),
+        T_ = tr && (tr[ficha.terr] ? ficha.terr : Object.keys(tr)[0]),
         S = tr ? { n: S0.n, mag: tr[T_] } : S0;
       if (!S || !S.mag) return '';
-      const n = +cl.n;
+      const n = +classe.n;
       const rows = Object.entries(S.mag).filter(([l]) => n >= +l);
       if (!rows.length) return '';
       return (
@@ -127,11 +127,11 @@ function artificeHTML(f, c) {
             .map(
               ([l, ms]) =>
                 `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0">` +
-                (`<span class="mute" style="font-size:13px">${esc(CLASSES[cl.c].n)} ${l}º</span><span>` +
+                (`<span class="mute" style="font-size:13px">${esc(CLASSES[classe.c].n)} ${l}º</span><span>` +
                   ms
                     .map(m =>
                       MAGIAS_DND.porNome[m.toLowerCase()]
-                        ? `<button class="btn sm" data-a="artmag" data-k="${cl.c}" data-v="${esc(m)}">${esc(m)}</button>`
+                        ? `<button class="btn sm" data-a="artmag" data-k="${classe.c}" data-v="${esc(m)}">${esc(m)}</button>`
                         : esc(m)
                     )
                     .join(' ') +
@@ -148,8 +148,8 @@ function artificeHTML(f, c) {
               : ''
           }Não` +
           (` contam no limite de magias. Toque para adicionar à lista da ficha.` +
-            (rows.flatMap(x => x[1]).some(m => MAGIAS_DND.porNome[m.toLowerCase()] && !f.magias.some(y => String(y.nome).toLowerCase() === m.toLowerCase()))
-              ? ` <button class="btn sm" data-a="artmagt" data-k="${cl.c}" data-v="${esc(rows.flatMap(x => x[1]).join('|'))}">Adicionar todas</button>`
+            (rows.flatMap(x => x[1]).some(m => MAGIAS_DND.porNome[m.toLowerCase()] && !ficha.magias.some(y => String(y.nome).toLowerCase() === m.toLowerCase()))
+              ? ` <button class="btn sm" data-a="artmagt" data-k="${classe.c}" data-v="${esc(rows.flatMap(x => x[1]).join('|'))}">Adicionar todas</button>`
               : '') +
             `</p>`)) +
         `</div>`

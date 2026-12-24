@@ -55,12 +55,12 @@ const PESO_DA_ARMADURA = {
   talas: 30,
   placas: 32.5
 };
-const pesoDaArma = a =>
-  a.kg !== undefined && a.kg !== ''
-    ? +a.kg || 0
-    : PESO_DA_ARMA[a.nome] !== undefined
-      ? PESO_DA_ARMA[a.nome]
-      : (Object.entries(PESO_DA_ARMA).find(([n]) => new RegExp('^' + n, 'i').test(a.nome || '')) || [0, 0])[1];
+const pesoDaArma = arma =>
+  arma.kg !== undefined && arma.kg !== ''
+    ? +arma.kg || 0
+    : PESO_DA_ARMA[arma.nome] !== undefined
+      ? PESO_DA_ARMA[arma.nome]
+      : (Object.entries(PESO_DA_ARMA).find(([n]) => new RegExp('^' + n, 'i').test(arma.nome || '')) || [0, 0])[1];
 const combatePeso = f =>
   (f.armas || []).reduce((s, a) => s + pesoDaArma(a), 0) +
   (f.defesa ? f.defesa.reduce((s, x) => s + (+x.kg || 0), 0) : (PESO_DA_ARMADURA[f.armadura] || 0) + (f.escudo ? 3 : 0));

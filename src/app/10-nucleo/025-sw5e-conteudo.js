@@ -150,17 +150,17 @@ const SW_PODER = {
 const SW_TIPO_DE_ESCOLA = esc => (esc === 'Tecnologia' ? 'tec' : 'forca');
 
 /* progressão de poder de uma classe da ficha ('none' se não conjura): o arquétipo pode dar uma (Saqueador, Enganador...) */
-function swProgressao(cl, tipo) {
-  const C = window.SW5E && window.SW5E.CLASSES[cl.c];
+function swProgressao(classe, tipo) {
+  const C = window.SW5E && window.SW5E.CLASSES[classe.c];
   if (!C) return 'none';
-  const arq = cl.sk ? C.sub[swChaveDoArquetipo(cl.sk)] : null;
+  const arq = classe.sk ? C.sub[swChaveDoArquetipo(classe.sk)] : null;
   const doArq = arq && arq.pc && arq.pc[tipo];
   if (doArq && doArq !== 'none') return doArq;
   return (tipo === 'forca' ? C.forca : C.tec) || 'none';
 }
 
 /* pontos, poderes conhecidos, círculo máximo, limite, CD e ataque de cada tipo (forca, tec) da ficha */
-function swPoderesCalcula(f, m, pb, it) {
+function swPoderesCalcula(ficha, m, pb, it) {
   const out = {};
   for (const tipo of ['forca', 'tec']) {
     let classes = 0,
@@ -169,7 +169,7 @@ function swPoderesCalcula(f, m, pb, it) {
       conhecidos = 0,
       maiorNivel = 0,
       progMaior = null;
-    for (const cl of f.classes || []) {
+    for (const cl of ficha.classes || []) {
       const prog = swProgressao(cl, tipo),
         n = +cl.n || 0;
       if (!SW_PODER.pontosPorNivel[prog] || n < 1) continue;
@@ -188,11 +188,11 @@ function swPoderesCalcula(f, m, pb, it) {
     nivelConjurador = Math.min(20, Math.round(nivelConjurador));
     const circuloMax = classes === 1 ? SW_PODER.circuloMaximo[progMaior][Math.min(20, maiorNivel)] : SW_PODER.circuloMaximo.full[nivelConjurador];
     /* bônus nos pontos: SAB ou CAR (escolha) na Força, INT na Tecnologia */
-    const atrPontos = tipo === 'tec' ? 'int' : f.swAtr === 'sab' || f.swAtr === 'car' ? f.swAtr : m.sab >= m.car ? 'sab' : 'car';
+    const atrPontos = tipo === 'tec' ? 'int' : ficha.swAtr === 'sab' || ficha.swAtr === 'car' ? ficha.swAtr : m.sab >= m.car ? 'sab' : 'car';
     const max = Math.max(0, Math.round(pontos) + m[atrPontos]);
-    const usados = Math.min(max, +(f.swPts || {})[tipo] || 0);
+    const usados = Math.min(max, +(ficha.swPts || {})[tipo] || 0);
     /* CD e ataque: Força usa SAB na luz, CAR na sombra e o escolhido (ou o maior) nos universais; Tecnologia usa INT */
-    const atrUni = f.swUni === 'sab' || f.swUni === 'car' ? f.swUni : m.sab >= m.car ? 'sab' : 'car';
+    const atrUni = ficha.swUni === 'sab' || ficha.swUni === 'car' ? ficha.swUni : m.sab >= m.car ? 'sab' : 'car';
     const por = atr => ({ atr, cd: 8 + pb + m[atr] + ((it && it.cd) || 0), atk: pb + m[atr] + ((it && it.atkMag) || 0) });
     out[tipo] = {
       max,
@@ -203,7 +203,7 @@ function swPoderesCalcula(f, m, pb, it) {
       limite: SW_PODER.limite[progMaior],
       atrPontos,
       escolas: tipo === 'tec' ? { Tecnologia: por('int') } : { Luz: por('sab'), Sombra: por('car'), Universal: por(atrUni) },
-      altos: (f.swAlto || {})[tipo] || []
+      altos: (ficha.swAlto || {})[tipo] || []
     };
   }
   return out;
@@ -283,10 +283,12 @@ function swRegistraEquipamento(S) {
 if (window.SW5E) swRegistraEquipamento(window.SW5E);
 /* armaduras que a ficha (ou o modo atual, sem ficha) pode usar: as do SW5e na ficha de SW5e, as de D&D nas outras */
 const ehArmaduraSw = chave => String(chave).startsWith('sw_');
-function armaduraDoModo(f) {
-  const sw = f ? ehSw(f) : modoDoSite() === 'sw5e';
+function armaduraDoModo(ficha) {
+  const sw = ficha ? ehSw(ficha) : modoDoSite() === 'sw5e';
   const armaduras = (window.SW5E && window.SW5E.EQUIP && window.SW5E.EQUIP.ARMADURAS) || {};
-  return Object.entries(ARMADURAS).filter(([chave]) => chave !== 'nenhuma' && ehArmaduraSw(chave) === sw && (!sw || swDoPacote(f, armaduras[chave.slice(3)])));
+  return Object.entries(ARMADURAS).filter(
+    ([chave]) => chave !== 'nenhuma' && ehArmaduraSw(chave) === sw && (!sw || swDoPacote(ficha, armaduras[chave.slice(3)]))
+  );
 }
 /* o item (arma, armadura, escudo) está num pacote que a ficha usa? Sem marca é do livro básico ou da Oficina: sempre está */
 const swDoPacote = (f, item) => !item || !item.pk || !f || (f.packs || []).includes(pacoteSw(item));

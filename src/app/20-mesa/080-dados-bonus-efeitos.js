@@ -56,36 +56,36 @@ const santuarioJaTestado = new Set();
 function santuarioDeixaAtacar(src, go) {
   if (!SESSAO || !src || !iniciativaLigada() || !regraLigada('efx') || COMBATE.livre) return true;
   for (const id of MAPA.alvos) {
-    const t = MAPA.toks.get(id),
-      e = t && efeitosDoToken(t).find(x => x.san);
+    const token = MAPA.toks.get(id),
+      e = token && efeitosDoToken(token).find(x => x.san);
     if (!e || id === src.id) continue;
     const k = src.id + '|' + id + '|' + situacaoTurno() + '|' + e.id;
     if (santuarioJaTestado.has(k)) continue;
-    const i = infoDoToken(src),
+    const info = infoDoToken(src),
       cd = Math.max(1, +e.san || 13);
     let R_;
-    if (i.f) {
-      const c = calcula(i.f),
+    if (info.f) {
+      const contas = calcula(info.f),
         AB = auraSalvaguardaBonus(src),
         V = vantagemNoTeste(src, 'sv', 'sab'),
         m = juntaVantagem(V),
         a = sorteiaFace(20),
         x = m ? sorteiaFace(20) : a,
         n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-        b = c.sv.sab + AB.v + V.pen + rolaDadosExtras(V.dd).v;
+        b = contas.sv.sab + AB.v + V.pen + rolaDadosExtras(V.dd).v;
       R_ = { ok: n + b >= cd, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b) };
     } else {
-      const d = src.dados || {},
-        mon = d.mon ? { ...monstroVazio(), ...d.mon, at: { ...monstroVazio().at, ...(d.mon.at || {}) } } : null,
+      const dados = src.dados || {},
+        mon = dados.mon ? { ...monstroVazio(), ...dados.mon, at: { ...monstroVazio().at, ...(dados.mon.at || {}) } } : null,
         V = vantagemNoTeste(src, 'sv', 'sab'),
         m = juntaVantagem(V),
         a = sorteiaFace(20),
         x = m ? sorteiaFace(20) : a,
         n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-        b = (mon ? salvaguardaDoMonstro(mon, 'sab') : +(d.sv || {}).sab || 0) + V.pen + rolaDadosExtras(V.dd).v;
+        b = (mon ? salvaguardaDoMonstro(mon, 'sab') : +(dados.sv || {}).sab || 0) + V.pen + rolaDadosExtras(V.dd).v;
       R_ = { ok: n + b >= cd, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b) };
     }
-    const tx = '🛡 Santuário protege ' + esc(nomeVisto(t)) + ': SAB CD ' + cd + ', ' + R_.tx;
+    const tx = '🛡 Santuário protege ' + esc(nomeVisto(token)) + ': SAB CD ' + cd + ', ' + R_.tx;
     avisaNaMesa(tx + (R_.ok ? '. Pode atacar.' : '. Precisa escolher outro alvo.'));
     if (R_.ok) {
       santuarioJaTestado.add(k);
@@ -94,7 +94,7 @@ function santuarioDeixaAtacar(src, go) {
     COMBATE.confGo = go;
     COMBATE.confSrc = src.id;
     abreJanela(
-      `<h3>🛡 Santuário</h3><p><b>${esc(nomeVisto(t))}</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(R_.tx)}, CD ${cd}).</p>` +
+      `<h3>🛡 Santuário</h3><p><b>${esc(nomeVisto(token))}</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(R_.tx)}, CD ${cd}).</p>` +
         `<p class="mute" style="font-size:13px">Nada foi gasto. Escolha outro alvo ou perca o ataque.</p><div style="display:grid;gap:8px">` +
         `<button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button><button class="btn" data-a="fechamodal">Perder o ataque</button>` +
         `</div>`
@@ -116,12 +116,13 @@ function confirmaAtaque(alc, src, go, o = {}) {
   if (!alv.length) {
     const L = [...MAPA.toks.values()]
       .filter(
-        t =>
-          t.id !== src.id &&
-          andarDe(t) === andarDe(src) &&
-          (SESSAO.souMestre || (!t.oculto && tokenVisivel(t) && planoVisivel(t) && (t.dono === usuarioLogado.id || !nevoaTapa(t.x, t.y)))) &&
-          !infoDoToken(t).cond.includes('morto') &&
-          !(infoDoToken(t).pv && infoDoToken(t).pv[0] <= 0 && !t.membro)
+        token =>
+          token.id !== src.id &&
+          andarDe(token) === andarDe(src) &&
+          (SESSAO.souMestre ||
+            (!token.oculto && tokenVisivel(token) && planoVisivel(token) && (token.dono === usuarioLogado.id || !nevoaTapa(token.x, token.y)))) &&
+          !infoDoToken(token).cond.includes('morto') &&
+          !(infoDoToken(token).pv && infoDoToken(token).pv[0] <= 0 && !token.membro)
       )
       .map(t => ({ t, m: metrosEntre(src, t), op: opostos(t, src), av: avisoDoAtaque(src, t, alc) }))
       .sort((a, b) => b.op - a.op || !!a.av - !!b.av || a.m - b.m)
@@ -187,18 +188,18 @@ function curaAlvos() {
   ].slice(0, 8);
 }
 /* tira da iniciativa sem perder o lugar: se era a vez, passa antes */
-const vantagemDaEspecie = (f, V) => {
-  const t = tracosDe(f);
-  if (t && t.mo) V.v.push(especieDe(f).n);
-  if (temTalento(f, ['duravel'])) V.v.push('Durável');
+const vantagemDaEspecie = (ficha, V) => {
+  const t = tracosDe(ficha);
+  if (t && t.mo) V.v.push(especieDe(ficha).n);
+  if (temTalento(ficha, ['duravel'])) V.v.push('Durável');
   return V;
 };
 function morteRola() {
-  const f = minhaFicha();
-  if (!f || (+f.pv.atual || 0) > 0) return;
-  f.morte = f.morte || { s: 0, f: 0 };
+  const ficha = minhaFicha();
+  if (!ficha || (+ficha.pv.atual || 0) > 0) return;
+  ficha.morte = ficha.morte || { s: 0, f: 0 };
   const t = meuTokenNaCena(),
-    V = vantagemDaEspecie(f, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
+    V = vantagemDaEspecie(ficha, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
     m = juntaVantagem(V, modoDoD20 === 1, modoDoD20 === -1),
     a = sorteiaFace(20),
     b = m ? sorteiaFace(20) : a,
@@ -207,26 +208,26 @@ function morteRola() {
     tot = n + V.pen + D.v;
   let tx;
   if (n === 20) {
-    f.pv.atual = 1;
-    f.morte = { s: 0, f: 0 };
+    ficha.pv.atual = 1;
+    ficha.morte = { s: 0, f: 0 };
     tx = 'Recupera 1 PV e acorda!';
   } else if (n === 1) {
-    f.morte.f = Math.min(3, f.morte.f + 2);
+    ficha.morte.f = Math.min(3, ficha.morte.f + 2);
     tx = 'Duas falhas';
   } else if (tot >= 10) {
-    f.morte.s = Math.min(3, f.morte.s + 1);
+    ficha.morte.s = Math.min(3, ficha.morte.s + 1);
     tx = 'Sucesso';
   } else {
-    f.morte.f = Math.min(3, f.morte.f + 1);
+    ficha.morte.f = Math.min(3, ficha.morte.f + 1);
     tx = 'Falha';
   }
-  if (f.morte.f >= 3) tx += ' · 💀 morreu';
-  else if (f.morte.s >= 3) tx += ' · estável';
-  else if (n !== 20) tx += ` · ${f.morte.s} sucesso(s), ${f.morte.f} falha(s)`;
-  salvaFicha(f);
+  if (ficha.morte.f >= 3) tx += ' · 💀 morreu';
+  else if (ficha.morte.s >= 3) tx += ' · estável';
+  else if (n !== 20) tx += ` · ${ficha.morte.s} sucesso(s), ${ficha.morte.f} falha(s)`;
+  salvaFicha(ficha);
   const mb = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
-  if (mb) mb.ficha = clone(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
+  if (mb) mb.ficha = clone(ficha);
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === ficha.id) desenhaFicha();
   desenhaMapaTokens();
   mostraRolagem({ label: 'Teste contra a morte', total: tot, det: `d20[${a}${m ? ',' + b : ''}]${D.txt ? ' ' + D.txt : ''} · ` + tx, nat: n });
 }
@@ -296,11 +297,11 @@ const semMetade = n => SEM_METADE.has(String(n || '').toLowerCase());
 /* o que sofre quem passa na salvaguarda: false nada, true metade, 2 o dano todo */
 const metadeNoSucesso = (nv, n, d) => (d && d.met ? d.met : String(n || '').toLowerCase() === 'prisão mental' ? 2 : nv > 0 && !semMetade(n));
 const zonaDe = (d, sp) => EFEITOS_DAS_ZONAS[String((d && d.n) || (sp && sp.nome) || '').toLowerCase()] || null;
-function zonaMolde(f, d, sp, st, kind, dm) {
+function zonaMolde(ficha, d, magia, st, kind, dm) {
   if (!SESSAO || !regraLigada('zon') || !d || /instant/i.test(d.dur || '')) return null;
-  const Z = zonaDe(d, sp),
+  const Z = zonaDe(d, magia),
     mt = meuTokenNaCena(),
-    z = { n: sp.nome, src: mt ? mt.id : null, tr: [] },
+    z = { n: magia.nome, src: mt ? mt.id : null, tr: [] },
     D = duracaoDoEfeito(d.dur);
   if (D) {
     z.rest = D.n;
@@ -309,19 +310,19 @@ function zonaMolde(f, d, sp, st, kind, dm) {
   }
   if (d.conc) {
     z.conc = 1;
-    z.mag = sp.nome;
+    z.mag = magia.nome;
   }
   if (!Z) return z;
   ['em', 'op', 'dif', 'mov', 'cp'].forEach(k => {
     if (Z[k]) z[k] = 1;
   });
-  const w = String((f.sis === '2014' && Z.w14) || Z.w)
+  const w = String((ficha.sis === '2014' && Z.w14) || Z.w)
     .split(' ')
     .filter(Boolean);
   if (w.length) {
     const x = { w };
-    const ig = f.tl ? defesasIgnoradas(f, { mag: 1 }) : '';
-    if (dm) x.dano = { expr: dm, tipo: d.tipo || '', metade: metadeNoSucesso(+sp.nv, d.n || sp.nome), mg: 1, ig };
+    const ig = ficha.tl ? defesasIgnoradas(ficha, { mag: 1 }) : '';
+    if (dm) x.dano = { expr: dm, tipo: d.tipo || '', metade: metadeNoSucesso(+magia.nv, d.n || magia.nome), mg: 1, ig };
     if (Z.auto || Z.depois || !ATRIBUTO_DA_SIGLA[kind]) x.auto = 1;
     else {
       x.sv = ATRIBUTO_DA_SIGLA[kind];
@@ -329,7 +330,7 @@ function zonaMolde(f, d, sp, st, kind, dm) {
     }
     if (Z.cond) {
       x.cond = Z.cond;
-      if (!Z.solto) x.ef = { src: z.src, zn: 1, ...(Z.dur || {}), ...(d.conc && !Z.dur ? { conc: 1, mag: sp.nome } : {}) };
+      if (!Z.solto) x.ef = { src: z.src, zn: 1, ...(Z.dur || {}), ...(d.conc && !Z.dur ? { conc: 1, mag: magia.nome } : {}) };
       if (Z.dur) delete x.ef.zn;
     }
     z.tr.push(x);
@@ -341,21 +342,21 @@ function zonaMolde(f, d, sp, st, kind, dm) {
 }
 /* uma vez por turno para cada zona e criatura */
 const ELEM = ['acido', 'frio', 'fogo', 'eletrico', 'trovejante'];
-function opcoesDeFeitico(f) {
+function opcoesDeFeitico(ficha) {
   const L = [];
-  (f.classes || []).forEach(x => {
-    const l = Math.min(30, +x.n || 0);
+  (ficha.classes || []).forEach(classe => {
+    const l = Math.min(30, +classe.n || 0);
     for (let i = 1; i <= l; i++) {
       try {
-        doNivelF(f, x, i).forEach(z => L.push({ n: z.n, t: String(z.t || ''), c: x.c, l, k: z.k }));
+        doNivelF(ficha, classe, i).forEach(z => L.push({ n: z.n, t: String(z.t || ''), c: classe.c, l, k: z.k }));
       } catch (e) {
         break;
       }
     }
   });
-  (f.feats || []).forEach(z => {
-    if (z && z.n && caracteristicaVale(f, z))
-      L.push({ n: z.n, t: String(z.t || ''), c: /^[cs]:/.test(z.g || '') ? z.g.slice(2) : '', l: nivelParaCaracteristica(f, z) });
+  (ficha.feats || []).forEach(z => {
+    if (z && z.n && caracteristicaVale(ficha, z))
+      L.push({ n: z.n, t: String(z.t || ''), c: /^[cs]:/.test(z.g || '') ? z.g.slice(2) : '', l: nivelParaCaracteristica(ficha, z) });
   });
   return L;
 }
@@ -369,31 +370,31 @@ const NOME_DA_MAGIA_EM_PORTUGUES = new Proxy(
   }
 );
 /* espaço mais barato para uma magia */
-function magiaMaisBarata(f, c, nome) {
-  const i = (f.magias || []).findIndex(
-    m =>
+function magiaMaisBarata(ficha, contas, nome) {
+  const i = (ficha.magias || []).findIndex(
+    magia =>
       (q => q === nome || NOME_DA_MAGIA_EM_PORTUGUES[q] === nome)(
-        String(m.nome || '')
+        String(magia.nome || '')
           .trim()
           .toLowerCase()
-      ) && m.prep !== false
+      ) && magia.prep !== false
   );
   if (i < 0) return null;
-  const sp = f.magias[i],
+  const sp = ficha.magias[i],
     nv = +sp.nv || 1;
   if (sp.usos && +sp.usos.max > (+sp.usos.u || 0)) return { i, modo: 'uso', lv: nv, tx: 'uso sem espaço' };
-  if (ehSw(f)) return swPoderBarato(f, c, i, nv);
-  for (let L = nv; L <= 9; L++) if ((c.slots[L - 1] || 0) - (+f.slots[L] || 0) > 0) return { i, modo: 'slot', lv: L, tx: 'espaço de ' + L + 'º' };
-  if (c.pact && c.pact.lv >= nv && c.pact.q - (+f.pactUsed || 0) > 0) return { i, modo: 'pact', lv: c.pact.lv, tx: 'espaço de pacto' };
+  if (ehSw(ficha)) return swPoderBarato(ficha, contas, i, nv);
+  for (let L = nv; L <= 9; L++) if ((contas.slots[L - 1] || 0) - (+ficha.slots[L] || 0) > 0) return { i, modo: 'slot', lv: L, tx: 'espaço de ' + L + 'º' };
+  if (contas.pact && contas.pact.lv >= nv && contas.pact.q - (+ficha.pactUsed || 0) > 0) return { i, modo: 'pact', lv: contas.pact.lv, tx: 'espaço de pacto' };
   return null;
 }
-function reacaoFicha(f, c, t, v, tipo, q, de) {
+function reacaoFicha(ficha, contas, token, v, tipo, q, de) {
   const O = [],
-    ev = b => q && q.n !== 20 && q.t < (q.ca ?? c.ca) + b,
-    tp = tiraAcentos(tipo || ''),
-    ele = ELEM.some(e => tp.includes(e)),
-    ca = q ? (q.ca ?? c.ca) : c.ca;
-  const M = magiaMaisBarata(f, c, 'escudo arcano');
+    ev = b => q && q.n !== 20 && q.t < (q.ca ?? contas.ca) + b,
+    busca = tiraAcentos(tipo || ''),
+    ele = ELEM.some(e => busca.includes(e)),
+    ca = q ? (q.ca ?? contas.ca) : contas.ca;
+  const M = magiaMaisBarata(ficha, contas, 'escudo arcano');
   if (M && (ev(5) || /mísseis mágicos/i.test(de || '')))
     O.push({
       n: 'Escudo Arcano',
@@ -403,14 +404,14 @@ function reacaoFicha(f, c, t, v, tipo, q, de) {
       cast: 1,
       ...(/mísseis mágicos/i.test(de || '') ? {} : { ac: 1 })
     });
-  const F_ = opcoesDeFeitico(f),
-    R_ = recursosDaFicha(f, c),
+  const F_ = opcoesDeFeitico(ficha),
+    recursos = recursosDaFicha(ficha, contas),
     vis = new Set(),
     add = (x, d, fx, ac) => {
       if (vis.has(x.n)) return;
-      const fe = edicaoDaCaracteristica(f, x.k),
-        r = R_.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
-      if (r && r.max - (+(f.res || {})[r.id] || 0) < 1) return;
+      const fe = edicaoDaCaracteristica(ficha, x.k),
+        r = recursos.find(z => (fe.u ? z.id === fe.u.id : fe.rid !== undefined ? z.id === fe.rid : tiraAcentos(z.n) === tiraAcentos(x.n)) && +z.max > 0);
+      if (r && r.max - (+(ficha.res || {})[r.id] || 0) < 1) return;
       vis.add(x.n);
       O.push({ n: x.n, d: d + (r ? ' · gasta 1 uso' : ''), fx, res: r && r.id, ...(ac ? { ac: 1 } : {}) });
     };
@@ -422,12 +423,12 @@ function reacaoFicha(f, c, t, v, tipo, q, de) {
       /^(Canalizar Divindade|Espíritos do Além|Manobra de Proteção)$/i.test(x.n)
     )
       return;
-    if (/^Defesa Superior do Caçador$/i.test(x.n) && f.sis === '2014' && !((f.esc || {}).cacador14 || []).includes('esquivasob')) return;
+    if (/^Defesa Superior do Caçador$/i.test(x.n) && ficha.sis === '2014' && !((ficha.esc || {}).cacador14 || []).includes('esquivasob')) return;
     let m;
     if (/^(Defletir Projéteis|Desviar Ataques)$/i.test(x.n)) {
-      if (!q || (/Projéteis/i.test(x.n) && q.c !== false) || (x.l < 13 && !/concuss|perfur|cortan/.test(tp) && tp)) return;
-      add(x, 'reduz 1d10' + comSinal(c.m.des + x.l), y => {
-        const r = rolaExpressao('1d10' + comSinal(c.m.des + x.l));
+      if (!q || (/Projéteis/i.test(x.n) && q.c !== false) || (x.l < 13 && !/concuss|perfur|cortan/.test(busca) && busca)) return;
+      add(x, 'reduz 1d10' + comSinal(contas.m.des + x.l), y => {
+        const r = rolaExpressao('1d10' + comSinal(contas.m.des + x.l));
         return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
       });
       return;
@@ -448,8 +449,8 @@ function reacaoFicha(f, c, t, v, tipo, q, de) {
       add(x, 'o ataque erra', () => 0, 1);
     }
   });
-  if (t) {
-    const A_ = opcoesDeAjuda(t, t, { v, tipo, q, de });
+  if (token) {
+    const A_ = opcoesDeAjuda(token, token, { v, tipo, q, de });
     A_.forEach(o => {
       if (!vis.has(o.n)) {
         vis.add(o.n);
@@ -458,19 +459,19 @@ function reacaoFicha(f, c, t, v, tipo, q, de) {
     });
   }
   if (
-    temTalento(f, ['duelista', 'duelista14']) &&
+    temTalento(ficha, ['duelista', 'duelista14']) &&
     q &&
     q.c !== false &&
-    ev(c.pb) &&
-    (f.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(armaBase(w))))
+    ev(contas.pb) &&
+    (ficha.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(armaBase(w))))
   )
-    O.push({ n: 'Duelista Defensivo', d: `CA ${ca + c.pb} contra ${q.t}: o ataque erra`, fx: () => 0, ac: 1 });
+    O.push({ n: 'Duelista Defensivo', d: `CA ${ca + contas.pb} contra ${q.t}: o ataque erra`, fx: () => 0, ac: 1 });
   {
-    const g = R_.find(z => z.id === 'sup'),
+    const g = recursos.find(z => z.id === 'sup'),
       m = g && String(g.roll || '').match(/d(\d+)/),
-      n_ = g ? g.max - (+(f.res || {}).sup || 0) : 0;
-    if (q && q.c !== false && m && n_ > 0 && Object.values(f.esc || {}).some(L => Array.isArray(L) && L.includes('aparar'))) {
-      const b = f.sis === '2014' ? c.m.des : Math.max(c.m.des, c.m.for);
+      n_ = g ? g.max - (+(ficha.res || {}).sup || 0) : 0;
+    if (q && q.c !== false && m && n_ > 0 && Object.values(ficha.esc || {}).some(L => Array.isArray(L) && L.includes('aparar'))) {
+      const b = ficha.sis === '2014' ? contas.m.des : Math.max(contas.m.des, contas.m.for);
       O.push({
         n: 'Aparar',
         d: 'reduz 1d' + m[1] + comSinal(b) + ' · gasta 1 dado de superioridade (' + n_ + ')',
@@ -482,7 +483,7 @@ function reacaoFicha(f, c, t, v, tipo, q, de) {
       });
     }
   }
-  const E_ = ele && magiaMaisBarata(f, c, 'absorver elementos');
+  const E_ = ele && magiaMaisBarata(ficha, contas, 'absorver elementos');
   if (E_)
     O.push({
       n: 'Absorver Elementos',
@@ -490,12 +491,12 @@ function reacaoFicha(f, c, t, v, tipo, q, de) {
       fx: y => ({ v: Math.floor(y / 2), tx: `seu próximo acerto corpo a corpo causa +${E_.lv}d6 ${tipo}` }),
       mag: E_
     });
-  const I_ = q && q.s && MAPA.toks.has(q.s) && magiaMaisBarata(f, c, 'repreensão infernal');
+  const I_ = q && q.s && MAPA.toks.has(q.s) && magiaMaisBarata(ficha, contas, 'repreensão infernal');
   if (I_) O.push({ n: 'Repreensão Infernal', d: 'sofre o dano e revida contra ' + nomeVisto(MAPA.toks.get(q.s)), fx: y => y, depois: I_.i });
-  const ira = iraDaTempestadeOpcao(f, c, q); // 40-ficha/192
+  const ira = iraDaTempestadeOpcao(ficha, contas, q); // 40-ficha/192
   if (ira) O.push(ira);
-  const defesa = inspiracaoDefesaOpcao(t, c, q); // 40-ficha/192
+  const defesa = inspiracaoDefesaOpcao(token, contas, q); // 40-ficha/192
   if (defesa) O.push(defesa);
-  return O.filter(o => modoDaReacao(f, o.n) !== 'n');
+  return O.filter(o => modoDaReacao(ficha, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

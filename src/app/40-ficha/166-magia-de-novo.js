@@ -17,11 +17,11 @@ const MAGIA_DE_NOVO = {
 const NOME_DA_ACAO = { bo: 'ação bônus', ac: 'ação' };
 
 /* a entrada da tabela para a magia em que a ficha está concentrada (e que ela tem na lista), ou null */
-function magiaDeNovoDe(f) {
-  const nome = String((f && f.conc) || '');
+function magiaDeNovoDe(ficha) {
+  const nome = String((ficha && ficha.conc) || '');
   const entrada = MAGIA_DE_NOVO[nome.toLowerCase()];
-  if (!entrada || !(f.magias || []).some(m => m.nome === nome)) return null;
-  return { ...entrada, acao: entrada.acao[f.sis === '2014' ? 2014 : 2024] };
+  if (!entrada || !(ficha.magias || []).some(m => m.nome === nome)) return null;
+  return { ...entrada, acao: entrada.acao[ficha.sis === '2014' ? 2014 : 2024] };
 }
 function botaoMagiaDeNovoHTML(f) {
   const x = magiaDeNovoDe(f);

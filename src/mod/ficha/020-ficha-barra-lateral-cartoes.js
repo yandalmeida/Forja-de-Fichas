@@ -5,13 +5,13 @@
 let valorDePvForcado = null;
 const leValorDePv = () => (valorDePvForcado != null ? valorDePvForcado : ($('#hpv') || {}).value || '');
 function abreFichaRapida() {
-  const f = minhaFicha();
-  if (!f) {
+  const ficha = minhaFicha();
+  if (!ficha) {
     avisaNaMesa('Escolha seu personagem no topo da sessão para abrir a ficha aqui.');
     return;
   }
-  idDaFichaAberta = f.id;
-  if (ehCpr(f) && !FICHA_RAPIDA.ab) abaDoCyberpunk = 'combate';
+  idDaFichaAberta = ficha.id;
+  if (ehCpr(ficha) && !FICHA_RAPIDA.ab) abaDoCyberpunk = 'combate';
   if (!FICHA_RAPIDA.ab && !['combate', 'magias', 'geral', 'carac', 'inv'].includes(abaDaFicha)) abaDaFicha = 'combate';
   if (!FICHA_RAPIDA.ab && abaDaFicha === 'geral') abaDaFicha = 'combate';
   FICHA_RAPIDA.ab = true;

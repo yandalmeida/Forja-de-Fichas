@@ -153,15 +153,15 @@ function cpFluxoHTML(ficha) {
 Object.assign(act, {
   cpPagaMes(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
+    const ficha = fichaAberta(),
       valor = +botao.dataset.v || 0;
     if (!valor) return;
-    f.cp.eb = (+f.cp.eb || 0) - valor;
-    cpSalvaFicha(f);
+    ficha.cp.eb = (+ficha.cp.eb || 0) - valor;
+    cpSalvaFicha(ficha);
     mostraRolagem({
-      label: 'Mês pago · ' + (f.nome || ''),
+      label: 'Mês pago · ' + (ficha.nome || ''),
       total: '−' + valor.toLocaleString('pt-BR'),
-      det: 'Moradia e comida do mês. Sobrou ' + f.cp.eb.toLocaleString('pt-BR') + ' eb.'
+      det: 'Moradia e comida do mês. Sobrou ' + ficha.cp.eb.toLocaleString('pt-BR') + ' eb.'
     });
   },
   cpFluxo(botao) {

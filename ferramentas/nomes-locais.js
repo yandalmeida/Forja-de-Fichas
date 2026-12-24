@@ -245,6 +245,8 @@ const ehListaDeAcoes = no =>
   no.arguments[0] &&
   no.arguments[0].name === 'act';
 
+const ehPar = (alcance, nome) => (nome === 'a' || nome === 'b') && ['a', 'b'].every(n => alcance.variables.some(v => v.name === n));
+
 /* troca os nomes de um arquivo, sem deixar um nome novo esconder outro */
 function trocaNoArquivo(a, papeis) {
   const nomeNovo = new Map();
@@ -277,6 +279,7 @@ function trocaNoArquivo(a, papeis) {
   for (const e of a.gerente.scopes) {
     for (const v of e.variables) {
       if (!ehLocal(v) || !curto(v.name) || !papeis.has(v) || linhas(v) < MINIMO) continue;
+      if (ehPar(e, v.name)) continue; // (a, b): dar nome a um só confunde
       const nome = papeis.get(v);
       if (nome !== v.name && cabe(v, nome)) nomeNovo.set(v, nome);
     }

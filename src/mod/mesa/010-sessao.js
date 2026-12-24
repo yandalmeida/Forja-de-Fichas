@@ -40,28 +40,28 @@ function ligaTv(u) {
   abreMesa(sid).then(fim);
 }
 function tvBarra() {
-  let b = $('#tvBar');
-  if (!b) {
-    b = document.createElement('div');
-    b.id = 'tvBar';
-    document.body.appendChild(b);
+  let elemento = $('#tvBar');
+  if (!elemento) {
+    elemento = document.createElement('div');
+    elemento.id = 'tvBar';
+    document.body.appendChild(elemento);
   }
-  const I = SESSAO && objetoDaIniciativa(),
-    on = !!(I && I.dados && I.dados.on),
+  const iniciativa = SESSAO && objetoDaIniciativa(),
+    on = !!(iniciativa && iniciativa.dados && iniciativa.dados.on),
     L = on ? entradasDaIniciativa().filter(e => !e.oculto) : [],
-    i = L.findIndex(e => e.id === I.dados.vez),
+    i = L.findIndex(e => e.id === iniciativa.dados.vez),
     O = i < 0 ? L : [...L.slice(i), ...L.slice(0, i)],
     h = on
-      ? `<span class="r">Rodada ${I.dados.r || 1}</span>` +
+      ? `<span class="r">Rodada ${iniciativa.dados.r || 1}</span>` +
         O.slice(0, 7)
           .map((e, k) => `<span class="${k || i < 0 ? '' : 'on'}">${esc(e.dados.n || '?')}</span>`)
           .join('')
       : '';
-  if (b._h !== h) {
-    b.innerHTML = h;
-    b._h = h;
+  if (elemento._h !== h) {
+    elemento.innerHTML = h;
+    elemento._h = h;
   }
-  b.hidden = !on;
+  elemento.hidden = !on;
 }
 function tvOuve(p) {
   if (!TV || !p) return;
@@ -79,13 +79,13 @@ function tvOuve(p) {
 }
 function tvMira() {
   const p = MAPA.tvV,
-    mp = $('#mapa');
-  if (!mp) return;
+    elemento = $('#mapa');
+  if (!elemento) return;
   if (!p) {
     enquadraMapa();
     return;
   }
-  const r = mp.getBoundingClientRect(),
+  const r = elemento.getBoundingClientRect(),
     q = Math.min(r.width / p.w, r.height / (p.h || p.w)),
     cl = Math.max(0.05, Math.min(6, q));
   MAPA.vw = { x: r.width / 2 - p.x * cl, y: r.height / 2 - p.y * cl, z: cl, ok: true };
@@ -138,14 +138,14 @@ function mesaFechaLocal() {
    estiver na tela da mesa; na tela inicial o sistema escolhido por ela continua valendo */
 async function abreMesa(id, trocarModo = true) {
   try {
-    let r = await SUPABASE.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id', id).maybeSingle();
+    let resposta = await SUPABASE.from('sessoes').select('id,nome,mestre,tema,tema_v').eq('id', id).maybeSingle();
     let semTema = false;
-    if (r.error) {
+    if (resposta.error) {
       semTema = true;
-      r = await SUPABASE.from('sessoes').select('id,nome,mestre').eq('id', id).maybeSingle();
+      resposta = await SUPABASE.from('sessoes').select('id,nome,mestre').eq('id', id).maybeSingle();
     }
-    if (r.error || !r.data) throw 0;
-    SESSAO = { ...r.data, souMestre: r.data.mestre === usuarioLogado.id, semTema, fundo: null };
+    if (resposta.error || !resposta.data) throw 0;
+    SESSAO = { ...resposta.data, souMestre: resposta.data.mestre === usuarioLogado.id, semTema, fundo: null };
     if (trocarModo && mundoDaMesa(SESSAO) !== modoDoSite()) {
       PERFIL.sis = mundoDaMesa(SESSAO);
       guardaPerfil();
@@ -237,20 +237,20 @@ function pvForcadoAplica(f, p) {
 async function puxaMembros() {
   if (!SESSAO) return;
   relogioDosMembros = Date.now();
-  let r;
+  let resposta;
   try {
-    r = await SUPABASE.rpc('membros_sessao', { p_sessao: SESSAO.id });
+    resposta = await SUPABASE.rpc('membros_sessao', { p_sessao: SESSAO.id });
   } catch (e) {
     return;
   }
-  if (!r || r.error || !SESSAO) return;
+  if (!resposta || resposta.error || !SESSAO) return;
   setTimeout(() => {
     try {
       const g = minhaFicha();
       if (g && !g.pvPub && !soLeitura) salvaFicha(g);
     } catch (e) {}
   }, 50); /* ficha sem o resumo de PV: grava uma vez para os colegas verem a barra */
-  const L = Array.isArray(r.data) ? r.data : [];
+  const L = Array.isArray(resposta.data) ? resposta.data : [];
   if (!TV && !L.some(m => m.user_id === usuarioLogado.id)) {
     const n = SESSAO.nome;
     mesaFechaLocal();
@@ -354,38 +354,38 @@ function mesaBloqueioHTML() {
     : '';
 }
 /* cartão de um jogador de Cyberpunk na aba Mesa */
-function cpMesaCard(m, f, c) {
-  const eu = m.user_id === usuarioLogado.id,
-    mestre = m.user_id === SESSAO.mestre,
-    pv = +f.pv.atual || 0,
-    A = f.cp.armad,
+function cpMesaCard(membro, ficha, c) {
+  const eu = membro.user_id === usuarioLogado.id,
+    mestre = membro.user_id === SESSAO.mestre,
+    pv = +ficha.pv.atual || 0,
+    A = ficha.cp.armad,
     pb = p => (A[p] && A[p].k ? A[p].pbAt : 0),
     fer = c.ferido === 'mortal' ? 'Mortalmente ferido' : c.ferido === 'grave' ? 'Gravemente ferido' : '';
   return (
-    `<div class="card" style="margin:0;${corDoTema(f) ? 'border-left:4px solid ' + corDoTema(f) : ''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">` +
-    `${f.foto ? imagemDaFoto(f, `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${corDoAnel(f) || 'transparent'}`) : ''}<div` +
+    `<div class="card" style="margin:0;${corDoTema(ficha) ? 'border-left:4px solid ' + corDoTema(ficha) : ''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">` +
+    `${ficha.foto ? imagemDaFoto(ficha, `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${corDoAnel(ficha) || 'transparent'}`) : ''}<div` +
     ` style="min-width:0;flex:1">` +
-    (`<b style="overflow-wrap:anywhere">${esc(f.nome || 'Sem nome')}</b><small class="mute" style="display:block">${mestre ? '👑 ' : ''}` +
-      `${esc(m.nick || 'Jogador')}${eu ? ' (você)' : ''}${mestre ? ' · mestre' : ''}</small>`) +
+    (`<b style="overflow-wrap:anywhere">${esc(ficha.nome || 'Sem nome')}</b><small class="mute" style="display:block">${mestre ? '👑 ' : ''}` +
+      `${esc(membro.nick || 'Jogador')}${eu ? ' (você)' : ''}${mestre ? ' · mestre' : ''}</small>`) +
     (`</div></div>
  ` +
-      (m.privada
+      (membro.privada
         ? `<div class="meta" style="margin-top:6px">🔒 Ficha privada${eu ? (mestre ? ': só você vê' : ': só você e o mestre veem') : ': só o jogador e você veem'}</div>`
         : '') +
       `
 ` +
-      ` <div class="meta" style="margin-top:6px">${esc(cpLinha(f))}</div>`) +
+      ` <div class="meta" style="margin-top:6px">${esc(cpLinha(ficha))}</div>`) +
     `<div class="cpmcs"><span class="pv">PV ${pv}/${c.pv}</span><span title="Poder de bloqueio da armadura (cabeça/corpo)">PB ${pb('cabeca')}/${pb('corpo')}</span>` +
     `<span>REF ${c.at.ref}</span><span>Hum. ${c.hum}</span></div>
  <div class="hpbar" style="margin:6px 0 0">` +
     `<i style="width:${Math.max(0, Math.min(100, (pv / Math.max(1, c.pv)) * 100))}%;background:${fer ? 'var(--acc)' : 'var(--sup)'}">` +
     `</i></div>${fer ? `<div class="meta" style="margin-top:6px;color:var(--acc);font-weight:700">${fer}</div>` : ''}
  <div class="row" style="gap:6px;margin-top:8px">` +
-    (`<button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu ? 'Abrir minha ficha' : 'Ver ficha'}</button>` +
+    (`<button class="btn sm" data-a="sesver" data-u="${esc(membro.user_id)}">${eu ? 'Abrir minha ficha' : 'Ver ficha'}</button>` +
       (eu
-        ? `<button class="btn sm ghost" data-a="sespriv" aria-pressed="${!!m.privada}">${m.privada ? 'Abrir para a mesa' : '🔒 Deixar privada'}</button>`
+        ? `<button class="btn sm ghost" data-a="sespriv" aria-pressed="${!!membro.privada}">${membro.privada ? 'Abrir para a mesa' : '🔒 Deixar privada'}</button>`
         : '') +
-      (SESSAO.souMestre && !eu ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>` : '') +
+      (SESSAO.souMestre && !eu ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(membro.user_id)}" style="color:var(--acc)">Remover</button>` : '') +
       `</div>`) +
     `</div>`
   );
@@ -396,35 +396,35 @@ function abaMesaHTML() {
 function listaDaAbaMesa() {
   const RG_ = regrasDaMesa();
   return membrosDaMesa
-    .map(m => {
+    .map(membro => {
       let f = null,
         c = null;
       try {
-        if (m.ficha && !m.ficha.deleted) {
-          f = arrumaFicha(clone(m.ficha));
+        if (membro.ficha && !membro.ficha.deleted) {
+          f = arrumaFicha(clone(membro.ficha));
           if (mundoDe(f) !== mundoDaMesa(SESSAO)) f = null;
           else c = ehCpr(f) ? cpCalcula(f) : calcula(f);
         }
       } catch (e) {
         f = null;
       }
-      if (f && ehCpr(f)) return cpMesaCard(m, f, c);
-      const eu = m.user_id === usuarioLogado.id,
-        mestre = m.user_id === SESSAO.mestre,
+      if (f && ehCpr(f)) return cpMesaCard(membro, f, c);
+      const eu = membro.user_id === usuarioLogado.id,
+        mestre = membro.user_id === SESSAO.mestre,
         pv = c ? Math.max(0, +f.pv.atual || 0) : 0,
-        cd = m.card || {},
+        cd = membro.card || {},
         foto = f ? f.foto : imagemSegura(cd.foto),
-        av = c && RG_ && (eu || SESSAO.souMestre) ? regraAvisos(f, c, m.user_id) : [],
-        alvo = c ? nivelLiberado(m.user_id) : null;
+        av = c && RG_ && (eu || SESSAO.souMestre) ? regraAvisos(f, c, membro.user_id) : [],
+        alvo = c ? nivelLiberado(membro.user_id) : null;
       return (
         `<div class="card" style="margin:0;${f && corDoTema(f) ? 'border-left:4px solid ' + corDoTema(f) : ''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">` +
         `${foto ? imagemDaFoto(f || {}, `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${(f && corDoAnel(f)) || 'transparent'}`, '', '', foto) : ''}<div` +
         ` style="min-width:0;flex:1">` +
-        `<b style="overflow-wrap:anywhere">${f ? esc(f.nome || 'Sem nome') : m.privada && cd.nome ? esc(cd.nome) : '<span class="mute">Sem personagem</span>'}</b>` +
-        `<small class="mute" style="display:block">${mestre ? '👑 ' : ''}${esc(m.nick || 'Jogador')}${eu ? ' (você)' : ''}${mestre ? ' · mestre' : ''}</small>` +
+        `<b style="overflow-wrap:anywhere">${f ? esc(f.nome || 'Sem nome') : membro.privada && cd.nome ? esc(cd.nome) : '<span class="mute">Sem personagem</span>'}</b>` +
+        `<small class="mute" style="display:block">${mestre ? '👑 ' : ''}${esc(membro.nick || 'Jogador')}${eu ? ' (você)' : ''}${mestre ? ' · mestre' : ''}</small>` +
         (`</div></div>
    ` +
-          (m.privada
+          (membro.privada
             ? `<div class="meta" style="margin-top:6px">🔒 Ficha privada` +
               (f ? (eu ? (mestre ? ': só você vê' : ': só você e o mestre veem') : ': só o jogador e você veem') : '') +
               `</div>`
@@ -442,7 +442,7 @@ function listaDaAbaMesa() {
             `
 `) +
           (`   ` +
-            (RG_ && RG_.prog === 'xp' && !mestre ? `<div class="meta" style="margin-top:6px">${regraXpTexto(m.user_id)}</div>` : '') +
+            (RG_ && RG_.prog === 'xp' && !mestre ? `<div class="meta" style="margin-top:6px">${regraXpTexto(membro.user_id)}</div>` : '') +
             `
    ` +
             (alvo && c.lvl < alvo ? `<div class="meta" style="margin-top:6px;color:var(--gold);font-weight:700">Pode subir para o nível ${alvo}</div>` : '') +
@@ -450,15 +450,15 @@ function listaDaAbaMesa() {
             `
 `) +
           (`   <div class="row" style="gap:6px;margin-top:8px">` +
-            (f ? `<button class="btn sm" data-a="sesver" data-u="${esc(m.user_id)}">${eu ? 'Abrir minha ficha' : 'Ver ficha'}</button>` : '') +
+            (f ? `<button class="btn sm" data-a="sesver" data-u="${esc(membro.user_id)}">${eu ? 'Abrir minha ficha' : 'Ver ficha'}</button>` : '') +
             (eu && f
-              ? `<button class="btn sm ghost" data-a="sespriv" aria-pressed="${!!m.privada}">${m.privada ? 'Abrir para a mesa' : '🔒 Deixar privada'}</button>`
+              ? `<button class="btn sm ghost" data-a="sespriv" aria-pressed="${!!membro.privada}">${membro.privada ? 'Abrir para a mesa' : '🔒 Deixar privada'}</button>`
               : '') +
-            (!eu && verAntigo(m.user_id)
+            (!eu && verAntigo(membro.user_id)
               ? '<span style="font-size:13px;color:var(--acc);align-self:center" title="Peça para ' + 'recarregar a página">⚠ página antiga aberta</span>'
               : '') +
             (SESSAO.souMestre && !eu
-              ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(m.user_id)}" style="color:var(--acc)">Remover</button>`
+              ? `<button class="btn sm ghost" data-a="sesrm" data-u="${esc(membro.user_id)}" style="color:var(--acc)">Remover</button>`
               : '') +
             `</div>`)) +
         `</div>`
@@ -473,61 +473,64 @@ const regraXpTexto = u => {
   return `⭐ ${comMilhar(x)} XP${n < 20 ? ` · faltam ${comMilhar(XP_POR_NIVEL[n] - x)} para o nível ${n + 1}` : ''}`;
 };
 const usaConteudoProprio = f => !ehSw(f) && (f.sis === 'hb' || (f.packs || []).some(p => seloDe(f.sis === '2014' ? p + '14' : p) === 'hb'));
-function regraAvisos(f, c, u) {
-  const r = regrasDaMesa(),
+function regraAvisos(ficha, c, u) {
+  const regras = regrasDaMesa(),
     o = [],
     al = nivelLiberado(u);
-  if (!r) return o;
-  if (r.sis !== 'livre' && r.sis !== 'sw5e' && !ehSw(f) && f.sis !== r.sis)
-    o.push('ficha de regras ' + (f.sis === 'hb' ? 'homebrew' : f.sis) + ', mesa de ' + r.sis);
+  if (!regras) return o;
+  if (regras.sis !== 'livre' && regras.sis !== 'sw5e' && !ehSw(ficha) && ficha.sis !== regras.sis)
+    o.push('ficha de regras ' + (ficha.sis === 'hb' ? 'homebrew' : ficha.sis) + ', mesa de ' + regras.sis);
   if (al && c.lvl > al) o.push('nível ' + c.lvl + ', a mesa está no ' + al);
-  if (r.hb === 'nao' && usaConteudoProprio(f)) o.push('usa homebrew');
+  if (regras.hb === 'nao' && usaConteudoProprio(ficha)) o.push('usa homebrew');
   return o;
 }
 const textoDaRegra = (r, k) => (OPCOES_DE_REGRA[k][1].find(x => x[0] === String(r[k])) || ['', ''])[1];
 function regraHTML() {
-  const r = regrasDaMesa(),
-    M = SESSAO && SESSAO.souMestre;
-  if (!r)
-    return M && !SESSAO.semTema
+  const regras = regrasDaMesa(),
+    souMestre = SESSAO && SESSAO.souMestre;
+  if (!regras)
+    return souMestre && !SESSAO.semTema
       ? '<div class="card" style="margin:14px 0 0"><div class="row" style="justify-content:space-between;gap:10px"><span>Esta ' +
           'mesa ainda não tem regras definidas.</span><button class="btn sm" data-a="rgedita">Definir ' +
           'as regras</button></div></div>'
       : '';
-  const nv = +(SESSAO.tema.nvl || 0) || +r.nv,
+  const nv = +(SESSAO.tema.nvl || 0) || +regras.nv,
     L = [
-      ['Regras', mundoDaMesa(SESSAO) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : textoDaRegra(r, 'sis')],
-      ['Nível', r.prog === 'xp' ? 'Por XP, a partir do ' + r.nv : r.prog === 'marcos' ? nv + ', por marcos' : 'Cada um cuida, a partir do ' + r.nv],
-      ['PV ao subir', textoDaRegra(r, 'pv')],
-      ['Atributos', textoDaRegra(r, 'atr')],
-      ['Conteúdo', textoDaRegra(r, 'hb')]
+      ['Regras', mundoDaMesa(SESSAO) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : textoDaRegra(regras, 'sis')],
+      [
+        'Nível',
+        regras.prog === 'xp' ? 'Por XP, a partir do ' + regras.nv : regras.prog === 'marcos' ? nv + ', por marcos' : 'Cada um cuida, a partir do ' + regras.nv
+      ],
+      ['PV ao subir', textoDaRegra(regras, 'pv')],
+      ['Atributos', textoDaRegra(regras, 'atr')],
+      ['Conteúdo', textoDaRegra(regras, 'hb')]
     ];
   const eu = membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {};
   return (
     `<div class="card rgc"><div class="row" style="justify-content:space-between;gap:10px"><h3 style="margin:0">Regras da mesa</h3>` +
     (`<div class="row" style="gap:6px">` +
-      (M && r.prog === 'xp' ? '<button class="btn sm pri" data-a="rgxp">⭐ Dar XP</button>' : '') +
-      (M && r.prog === 'marcos' && nv < 20 ? `<button class="btn sm pri" data-a="rgnivel">Liberar o nível ${nv + 1}</button>` : '') +
-      (M ? '<button class="btn sm ghost" data-a="rgedita">Editar</button>' : '') +
-      (!M && !eu.ficha_id ? '<button class="btn sm pri" data-a="rgficha">+ Criar personagem com estas regras</button>' : '') +
+      (souMestre && regras.prog === 'xp' ? '<button class="btn sm pri" data-a="rgxp">⭐ Dar XP</button>' : '') +
+      (souMestre && regras.prog === 'marcos' && nv < 20 ? `<button class="btn sm pri" data-a="rgnivel">Liberar o nível ${nv + 1}</button>` : '') +
+      (souMestre ? '<button class="btn sm ghost" data-a="rgedita">Editar</button>' : '') +
+      (!souMestre && !eu.ficha_id ? '<button class="btn sm pri" data-a="rgficha">+ Criar personagem com estas regras</button>' : '') +
       `</div>`) +
     `</div>
- <dl class="rgl">${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${r.txt ? `<p class="rgt">${esc(r.txt)}</p>` : ''}</div>`
+ <dl class="rgl">${L.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${regras.txt ? `<p class="rgt">${esc(regras.txt)}</p>` : ''}</div>`
   );
 }
 /* opções de cada campo para o sistema da mesa: mesa de SW5e só tem a regra do SW5e; mesa de D&D não oferece o SW5e */
 const regraOpcoes = (k, L, mundo) => (k !== 'sis' ? L : mundo === 'sw5e' ? L.filter(([v]) => v === 'sw5e') : L.filter(([v]) => v !== 'sw5e'));
-const regraForm = (r, mundo = 'dnd') =>
+const regraForm = (regras, mundo = 'dnd') =>
   `<div class="rgf">${Object.entries(OPCOES_DE_REGRA)
     .map(
       ([k, [n, L]]) =>
         `<div><label for="rg-${k}">${n}</label><select id="rg-${k}">${regraOpcoes(k, L, mundo)
-          .map(([v, t]) => `<option value="${v}"${v === String(r[k]) ? ' selected' : ''}>${t}</option>`)
+          .map(([v, t]) => `<option value="${v}"${v === String(regras[k]) ? ' selected' : ''}>${t}</option>`)
           .join('')}</select>` + `</div>`
     )
     .join('')}</div>` +
   (`<div style="margin-top:10px"><label for="rg-txt">Regras da casa (opcional)</label><textarea id="rg-txt" maxlength="1500" style="min-height:80px"` +
-    ` placeholder="Ex.: poção como ação bônus; crítico dobra os dados e soma o máximo.">${esc(r.txt || '')}</textarea>`) +
+    ` placeholder="Ex.: poção como ação bônus; crítico dobra os dados e soma o máximo.">${esc(regras.txt || '')}</textarea>`) +
   `</div>`;
 const leRegrasDaTela = () => {
   const o = {};
@@ -796,10 +799,10 @@ function desenhaMesa(soft) {
     montaMapa();
     setTimeout(publicaAuras, 2500);
   }
-  const cl = $('#sesChatL');
-  if (cl) {
-    cl.scrollTop = cl.scrollHeight;
-    cl.dataset.ini = '1';
+  const elemento = $('#sesChatL');
+  if (elemento) {
+    elemento.scrollTop = elemento.scrollHeight;
+    elemento.dataset.ini = '1';
   }
   mesaNaoLidas = 0;
 }
@@ -816,7 +819,7 @@ function edicaoDoAlmanaque() {
   const n = SESSAO ? membrosDaMesa.filter(m => (m.ficha || {}).sis === '2014').length : 0;
   return n && n * 2 > membrosDaMesa.filter(m => m.ficha).length ? '14' : '24';
 }
-function almanaqueBusca(q, ed) {
+function almanaqueBusca(q, edicao) {
   const P = tiraAcentos(q)
     .split(/[^a-z0-9']+/)
     .filter(x => x && !/^(de|da|do|das|dos|e|o|a|os|as|em|no|na|um|uma|com|como|que|para|pra|por|eu|ao|posso|funciona)$/.test(x))
@@ -826,7 +829,7 @@ function almanaqueBusca(q, ed) {
   return leAlmanaque()
     .map(e => {
       let p = 0;
-      const b = ed === '14' ? e.b14 : e.b24;
+      const b = edicao === '14' ? e.b14 : e.b24;
       for (const w of P) {
         const v = ini(e.bn, w) ? 12 : ini(e.bk, w) ? 7 : ini(b, w) ? 2 : w.length > 3 && (e.bn + ' ' + e.bk).includes(w) ? 1 : 0;
         if (!v) return null;
@@ -844,16 +847,16 @@ const almanaqueItem = (e, ed, ab, g) =>
   `<details class="almi" data-almi="${e.i}"${ab ? ' open' : ''}><summary><b>${esc(e.n)}</b>${g ? `<small>${esc(e.g)}</small>` : ''}</summary>` +
   `<div class="almc">${almanaqueCorpo(e, ed)}</div></details>`;
 function almanaqueLista() {
-  const ed = edicaoDoAlmanaque(),
+  const edicao = edicaoDoAlmanaque(),
     L = leAlmanaque(),
-    A_ = almanaqueBusca(ALMANAQUE.q, ed);
+    A_ = almanaqueBusca(ALMANAQUE.q, edicao);
   if (A_)
     return A_.length
       ? `<p class="mute almn">` +
           (A_.length === 1 ? '1 regra encontrada' : A_.length + ' regras encontradas') +
           `</p>` +
           A_.map((e, i) =>
-            almanaqueItem(e, ed, ALMANAQUE.ab.has(e.i) || A_.length === 1 || (i === 0 && A_[0].bn.startsWith(tiraAcentos(ALMANAQUE.q).trim())), 1)
+            almanaqueItem(e, edicao, ALMANAQUE.ab.has(e.i) || A_.length === 1 || (i === 0 && A_[0].bn.startsWith(tiraAcentos(ALMANAQUE.q).trim())), 1)
           ).join('')
       : `<div class="almz"><b>Nada encontrado para “${esc(ALMANAQUE.q)}”.</b><p class="mute">Tente uma palavra só, como “agarrar”, “descanso” ou “cobertura”.` +
           ` Nomes em inglês também funcionam.</p>` +
@@ -861,7 +864,7 @@ function almanaqueLista() {
   const G = [...new Set(L.map(e => e.g))].filter(g => !ALMANAQUE.cat || g === ALMANAQUE.cat);
   return G.map(g => {
     const M = L.filter(e => e.g === g);
-    return `<section class="alms"><h4>${ALMANAQUE_ICONES[M[0].ic] || ''} ${esc(g)}</h4>${M.map(e => almanaqueItem(e, ed, ALMANAQUE.ab.has(e.i))).join('')}</section>`;
+    return `<section class="alms"><h4>${ALMANAQUE_ICONES[M[0].ic] || ''} ${esc(g)}</h4>${M.map(e => almanaqueItem(e, edicao, ALMANAQUE.ab.has(e.i))).join('')}</section>`;
   }).join('');
 }
 const almanaqueTemas = () => {
@@ -926,10 +929,10 @@ document.addEventListener('input', e => {
 });
 document.addEventListener(
   'toggle',
-  e => {
-    const i = e.target.dataset && e.target.dataset.almi;
+  evento => {
+    const i = evento.target.dataset && evento.target.dataset.almi;
     if (i === undefined) return;
-    e.target.open ? ALMANAQUE.ab.add(+i) : ALMANAQUE.ab.delete(+i);
+    evento.target.open ? ALMANAQUE.ab.add(+i) : ALMANAQUE.ab.delete(+i);
   },
   true
 );
@@ -952,13 +955,13 @@ async function mesaFundoPuxa() {
 async function mesaTemaMarca() {
   if (!SESSAO || SESSAO.semTema) return;
   try {
-    const r = await SUPABASE.from('sessoes').select('tema,tema_v').eq('id', SESSAO.id).maybeSingle();
-    if (r.error || !r.data || !SESSAO) return;
-    if (+r.data.tema_v !== +SESSAO.tema_v) {
+    const resposta = await SUPABASE.from('sessoes').select('tema,tema_v').eq('id', SESSAO.id).maybeSingle();
+    if (resposta.error || !resposta.data || !SESSAO) return;
+    if (+resposta.data.tema_v !== +SESSAO.tema_v) {
       const a = { x: xpDe(usuarioLogado.id), n: nivelLiberado(usuarioLogado.id) },
         fv = versaoDoFundo(SESSAO);
-      SESSAO.tema = r.data.tema || {};
-      SESSAO.tema_v = r.data.tema_v;
+      SESSAO.tema = resposta.data.tema || {};
+      SESSAO.tema_v = resposta.data.tema_v;
       if (versaoDoFundo(SESSAO) !== fv) await mesaFundoPuxa();
       mesaAplica();
       regraMudou(a);
@@ -968,31 +971,31 @@ async function mesaTemaMarca() {
 }
 function mesaAplica() {
   const el = $('#v-sessao');
-  let bg = $('#mesaFundo');
-  const t = (SESSAO && SESSAO.tema) || {},
+  let elemento = $('#mesaFundo');
+  const tema = (SESSAO && SESSAO.tema) || {},
     on = !!(SESSAO && view === 'sessao');
   if (el) {
-    if (on && t.cor) corPoe(el.style, t.cor);
+    if (on && tema.cor) corPoe(el.style, tema.cor);
     else {
       el.style.removeProperty('--acc');
       el.style.removeProperty('--accInk');
     }
   }
   if (on && SESSAO.fundo) {
-    if (!bg) {
-      bg = document.createElement('div');
-      bg.id = 'mesaFundo';
-      bg.setAttribute('aria-hidden', 'true');
-      document.body.prepend(bg);
+    if (!elemento) {
+      elemento = document.createElement('div');
+      elemento.id = 'mesaFundo';
+      elemento.setAttribute('aria-hidden', 'true');
+      document.body.prepend(elemento);
     }
-    const e = Math.max(0, Math.min(95, t.esc === undefined ? 60 : +t.esc));
-    bg.style.backgroundImage = `linear-gradient(color-mix(in srgb,var(--bg) ${e}%,transparent),color-mix(in srgb,var(--bg) ${e}%,transparent)),url("${SESSAO.fundo}")`;
-    bg.hidden = false;
-  } else if (bg) bg.hidden = true;
+    const e = Math.max(0, Math.min(95, tema.esc === undefined ? 60 : +tema.esc));
+    elemento.style.backgroundImage = `linear-gradient(color-mix(in srgb,var(--bg) ${e}%,transparent),color-mix(in srgb,var(--bg) ${e}%,transparent)),url("${SESSAO.fundo}")`;
+    elemento.hidden = false;
+  } else if (elemento) elemento.hidden = true;
 }
 function mesaModalHTML() {
-  const t = (SESSAO && SESSAO.tema) || {},
-    cor = t.cor || '#b3263a',
+  const tema = (SESSAO && SESSAO.tema) || {},
+    cor = tema.cor || '#b3263a',
     fu = temaNovoDaMesa.fundo !== undefined ? temaNovoDaMesa.fundo : SESSAO.fundo;
   return (
     `<h3>Personalizar mesa</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Vale para todos que estão na sessão.</p>
@@ -1012,8 +1015,8 @@ function mesaModalHTML() {
     `<label class="btn sm" style="cursor:pointer">Escolher imagem<input type="file" id="mt-f" accept="image/*" hidden>` +
     (`</label>${fu ? '<button class="btn sm ghost" data-a="mtsemfundo">Remover imagem</button>' : ''}</div>
  <label for="mt-e" style="margin-top:12px">Escurecer` +
-      ` o fundo (para ler melhor): <b id="mt-ev">${t.esc === undefined ? 60 : +t.esc}%</b>`) +
-    (`</label><input type="range" id="mt-e" min="0" max="90" step="5" value="${t.esc === undefined ? 60 : +t.esc}" style="width:100%">
+      ` o fundo (para ler melhor): <b id="mt-ev">${tema.esc === undefined ? 60 : +tema.esc}%</b>`) +
+    (`</label><input type="range" id="mt-e" min="0" max="90" step="5" value="${tema.esc === undefined ? 60 : +tema.esc}" style="width:100%">
  <p` +
       ` class="mute" id="mt-st" style="font-size:13px;margin:6px 0 0">`) +
     `</p>
@@ -1089,16 +1092,16 @@ async function imagemTituloCheca() {
 async function imagemMetaAtualiza() {
   if (!SESSAO || mesaImagemDesligado || mesaImagemSemTitulo || !imagensDaMesa.length) return;
   try {
-    const r = await SUPABASE.from('sessao_imagens')
+    const resposta = await SUPABASE.from('sessao_imagens')
       .select('id,titulo,legenda')
       .eq('sessao', SESSAO.id)
       .in(
         'id',
         imagensDaMesa.map(x => +x.id)
       );
-    if (r.error || !r.data) return;
+    if (resposta.error || !resposta.data) return;
     let mud = false;
-    r.data.forEach(d => {
+    resposta.data.forEach(d => {
       const x = imagensDaMesa.find(y => +y.id === +d.id);
       if (x && (x.titulo !== d.titulo || x.legenda !== d.legenda)) {
         x.titulo = d.titulo;
@@ -1156,16 +1159,16 @@ function imagemAbaHTML() {
 }
 async function imagemEnvia(files) {
   if (!SESSAO || !files.length) return;
-  const st = $('#si-st'),
+  const elemento = $('#si-st'),
     leg = ($('#si-l') || {}).value || '',
     tit = (($('#si-t') || {}).value || '').trim().slice(0, 120);
   let ok = 0;
   for (const fl of files) {
     try {
-      if (st) st.textContent = `Enviando ${ok + 1} de ${files.length}…`;
+      if (elemento) elemento.textContent = `Enviando ${ok + 1} de ${files.length}…`;
       const img = await imagemGrande(fl),
         mini = await comprimeImagem(fl, 360, 0.7);
-      const r = await SUPABASE.from('sessao_imagens').insert({
+      const resposta = await SUPABASE.from('sessao_imagens').insert({
         sessao: SESSAO.id,
         user_id: usuarioLogado.id,
         nick: meuApelido(),
@@ -1176,7 +1179,7 @@ async function imagemEnvia(files) {
         img,
         ...(tit && !mesaImagemSemTitulo ? { titulo: files.length > 1 ? tit + ' ' + (ok + 1) : tit } : {})
       });
-      if (r && r.error) throw r.error;
+      if (resposta && resposta.error) throw resposta.error;
       ok++;
     } catch (e) {
       if (/sessao_imagens|relation|does not exist|schema cache/i.test((e && e.message) || '')) {
@@ -1184,13 +1187,13 @@ async function imagemEnvia(files) {
         desenhaMesa();
         return;
       }
-      if (st) st.textContent = 'Não foi possível enviar: ' + ((e && e.message) || e);
+      if (elemento) elemento.textContent = 'Não foi possível enviar: ' + ((e && e.message) || e);
       return;
     }
   }
   if ($('#si-l')) $('#si-l').value = '';
   if ($('#si-t')) $('#si-t').value = '';
-  if (st) st.textContent = ok > 1 ? ok + ' imagens enviadas.' : 'Imagem enviada.';
+  if (elemento) elemento.textContent = ok > 1 ? ok + ' imagens enviadas.' : 'Imagem enviada.';
   await puxaImagens();
 }
 async function abreImagem(id) {
@@ -1226,10 +1229,10 @@ async function abreImagem(id) {
       return;
     }
   }
-  const c = $('#iv-c img');
-  if (c) {
-    c.src = u;
-    c.style.filter = '';
+  const elemento = $('#iv-c img');
+  if (elemento) {
+    elemento.src = u;
+    elemento.style.filter = '';
   }
   const d = $('#iv-d');
   if (d) {
@@ -1238,25 +1241,25 @@ async function abreImagem(id) {
   }
 }
 document.addEventListener('change', async e => {
-  const t = e.target;
-  if (t.id === 'si-f' && t.files && t.files.length) {
-    const L = [...t.files];
-    t.value = '';
+  const alvoDoClique = e.target;
+  if (alvoDoClique.id === 'si-f' && alvoDoClique.files && alvoDoClique.files.length) {
+    const L = [...alvoDoClique.files];
+    alvoDoClique.value = '';
     imagemEnvia(L);
   }
-  if (t.id === 'mt-f' && t.files && t.files[0]) {
-    const st = $('#mt-st');
+  if (alvoDoClique.id === 'mt-f' && alvoDoClique.files && alvoDoClique.files[0]) {
+    const elemento = $('#mt-st');
     try {
-      if (st) st.textContent = 'Preparando imagem…';
-      temaNovoDaMesa.fundo = await imagemGrande(t.files[0]);
+      if (elemento) elemento.textContent = 'Preparando imagem…';
+      temaNovoDaMesa.fundo = await imagemGrande(alvoDoClique.files[0]);
       const pv = $('#mt-pv');
       if (pv) {
         pv.style.background = `center/cover url("${temaNovoDaMesa.fundo}")`;
         pv.textContent = '';
       }
-      if (st) st.textContent = 'Imagem pronta. Clique em Salvar.';
+      if (elemento) elemento.textContent = 'Imagem pronta. Clique em Salvar.';
     } catch (err) {
-      if (st) st.textContent = err.message || 'Não foi possível abrir essa imagem.';
+      if (elemento) elemento.textContent = err.message || 'Não foi possível abrir essa imagem.';
     }
   }
 });
@@ -1267,40 +1270,40 @@ document.addEventListener('input', e => {
     return;
   }
 });
-document.addEventListener('input', e => {
-  if (e.target.id === 'som-v') {
-    MUSICA.vol = +e.target.value;
+document.addEventListener('input', evento => {
+  if (evento.target.id === 'som-v') {
+    MUSICA.vol = +evento.target.value;
     try {
       localStorage.somVol = MUSICA.vol;
     } catch (_) {}
     somVolumeAplica();
     return;
   }
-  if (e.target.id === 'tk-mq') {
+  if (evento.target.id === 'tk-mq') {
     filtraMonstrosDoToken();
     return;
   }
-  if (e.target.id === 'tk-sq') {
-    srdFiltra(e.target, $('#tk-sl'));
+  if (evento.target.id === 'tk-sq') {
+    srdFiltra(evento.target, $('#tk-sl'));
     return;
   }
-  if (e.target.id === 'tk-gq') {
+  if (evento.target.id === 'tk-gq') {
     bancoDeTokensFiltra();
     return;
   }
-  if (e.target.id === 'of-sq') {
-    srdFiltra(e.target, $('#of-sl'));
+  if (evento.target.id === 'of-sq') {
+    srdFiltra(evento.target, $('#of-sl'));
     return;
   }
-  if (e.target.id === 'si-q') {
-    buscaDeImagem = e.target.value;
+  if (evento.target.id === 'si-q') {
+    buscaDeImagem = evento.target.value;
     const g = $('#sesImgs');
     if (g) g.innerHTML = imagemGradeHTML();
     return;
   }
-  if (e.target.id === 'mt-e') {
+  if (evento.target.id === 'mt-e') {
     const v = $('#mt-ev');
-    if (v) v.textContent = e.target.value + '%';
+    if (v) v.textContent = evento.target.value + '%';
   }
-  if (e.target.id === 'mt-c') document.querySelectorAll('.mtcor').forEach(b => b.classList.remove('on'));
+  if (evento.target.id === 'mt-c') document.querySelectorAll('.mtcor').forEach(b => b.classList.remove('on'));
 });

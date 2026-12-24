@@ -2,51 +2,51 @@
    Módulo baixado na primeira vez que alguém compartilha ou abre um link #criacao/... (entrada em 50-oficina/050-compartilhar.js). */
 const linkDaCriacao = (u, i) => location.origin + location.pathname + '#criacao/' + u + '/' + encodeURIComponent(i);
 /* o que a criação usa de outra criação: talento do antecedente e magias próprias da espécie */
-function dependenciasDaCriacao(h) {
+function dependenciasDaCriacao(criacao) {
   const o = [];
-  if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) o.push(h.tal.slice(3));
-  if (h.tipo === 'esp')
-    (h.emag || []).forEach(x => {
-      const m = Object.values(CRIACOES).find(
-        y =>
-          y &&
-          !y.deleted &&
-          y.tipo === 'mag' &&
+  if (criacao.tipo === 'bg' && String(criacao.tal || '').startsWith('hb_')) o.push(criacao.tal.slice(3));
+  if (criacao.tipo === 'esp')
+    (criacao.emag || []).forEach(x => {
+      const criacao = Object.values(CRIACOES).find(
+        criacao =>
+          criacao &&
+          !criacao.deleted &&
+          criacao.tipo === 'mag' &&
           x &&
           x.n &&
-          String(y.nome || '')
+          String(criacao.nome || '')
             .trim()
             .toLowerCase() === String(x.n).trim().toLowerCase()
       );
-      if (m) o.push(m.id);
+      if (criacao) o.push(criacao.id);
     });
   return [...new Set(o)].filter(i => CRIACOES[i] && !CRIACOES[i].deleted);
 }
 function marcaCriacao(id, v) {
-  const h = CRIACOES[id];
-  if (!h) return;
+  const criacao = CRIACOES[id];
+  if (!criacao) return;
   if (v) {
-    h.compartilhada = true;
-    h.autor = String(apelidoDe(usuarioLogado) || '').slice(0, 30);
-    h.deps = dependenciasDaCriacao(h);
-    h.deps.forEach(i => {
+    criacao.compartilhada = true;
+    criacao.autor = String(apelidoDe(usuarioLogado) || '').slice(0, 30);
+    criacao.deps = dependenciasDaCriacao(criacao);
+    criacao.deps.forEach(i => {
       if (!CRIACOES[i].compartilhada) marcaCriacao(i, true);
     });
   } else {
-    delete h.compartilhada;
-    delete h.autor;
-    delete h.deps;
+    delete criacao.compartilhada;
+    delete criacao.autor;
+    delete criacao.deps;
   }
-  h.updatedAt = Date.now();
+  criacao.updatedAt = Date.now();
   gravaCriacoes();
   enviaCriacao(id);
 }
 function compartilharCriacaoHTML(id) {
-  const h = CRIACOES[id],
+  const criacao = CRIACOES[id],
     l = linkDaCriacao(usuarioLogado.id, id),
-    dp = (h.deps || []).map(i => CRIACOES[i] && CRIACOES[i].nome).filter(Boolean);
+    dp = (criacao.deps || []).map(i => CRIACOES[i] && CRIACOES[i].nome).filter(Boolean);
   return (
-    `<h3>Compartilhar ${esc(h.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link,` +
+    `<h3>Compartilhar ${esc(criacao.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link,` +
     ` vê a criação e guarda uma cópia na própria Oficina. A sua continua só sua.${dp.length ? ' Vai junto: ' + esc(dp.join(', ')) + '.' : ''}</p>
 ` +
     ` <div class="expr">` +
@@ -100,31 +100,31 @@ async function crBusca(u, i) {
   return d;
 }
 const crCopia = (u, i) => Object.values(CRIACOES).find(h => h && !h.deleted && h.origem && h.origem.u === u && h.origem.i === i);
-function verCriacaoHTML(h) {
+function verCriacaoHTML(criacao) {
   const t = (a, b) => (b ? `<p style="margin:8px 0 0"><b>${esc(a)}.</b> ${esc(b)}</p>` : ''),
     L = [];
-  if (h.tipo === 'mon') {
-    const m = { ...monstroVazio(), ...h, id: 'cr', at: { ...monstroVazio().at, ...(h.at || {}) } };
+  if (criacao.tipo === 'mon') {
+    const m = { ...monstroVazio(), ...criacao, id: 'cr', at: { ...monstroVazio().at, ...(criacao.at || {}) } };
     monstrosMostrados.cr = m;
     return fichaDoMonstroHTML(m);
   }
-  if (h.img) L.push(`<img src="${imagemSegura(h.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
-  (h.feats || []).forEach(x => L.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
-  (h.etr || []).forEach(x => L.push(t(x.n || '', x.t || ' ')));
-  if (h.tipo === 'tab')
+  if (criacao.img) L.push(`<img src="${imagemSegura(criacao.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
+  (criacao.feats || []).forEach(x => L.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
+  (criacao.etr || []).forEach(x => L.push(t(x.n || '', x.t || ' ')));
+  if (criacao.tipo === 'tab')
     L.push(
-      `<ol style="margin:8px 0 0;padding-left:22px">${tabelaLinhas(h)
+      `<ol style="margin:8px 0 0;padding-left:22px">${tabelaLinhas(criacao)
         .slice(0, 100)
         .map(x => `<li>${esc(typeof x === 'string' ? x : x.t || x.n || x[1] || '')}</li>`)
         .join('')}</ol>`
     );
-  if (h.r) L.push(`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(h.r)}</p>`);
-  if (h.uso) L.push(t('Uso', h.uso));
+  if (criacao.r) L.push(`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(criacao.r)}</p>`);
+  if (criacao.uso) L.push(t('Uso', criacao.uso));
   return (
-    `<div class="cabecr"><h3 style="margin:0">${esc(h.nome)}</h3><p class="mute" style="margin:2px 0 0">${esc(TIPOS[h.tipo][0])} · ${esc(
+    `<div class="cabecr"><h3 style="margin:0">${esc(criacao.nome)}</h3><p class="mute" style="margin:2px 0 0">${esc(TIPOS[criacao.tipo][0])} · ${esc(
       (() => {
         try {
-          return descricaoDaCriacao(h);
+          return descricaoDaCriacao(criacao);
         } catch (e) {
           return '';
         }

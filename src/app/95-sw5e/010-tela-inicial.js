@@ -79,13 +79,13 @@ function ceuPasso(agora) {
   const dt = Math.min(50, agora - CEU.ultimo);
   CEU.ultimo = agora;
   const ctx = $('#swfundo').getContext('2d'),
-    L = CEU.largura,
-    A = CEU.altura,
-    cx = L / 2,
-    cy = A / 2;
+    largura = CEU.largura,
+    altura = CEU.altura,
+    cx = largura / 2,
+    cy = altura / 2;
   const salto = ceuForcaDoSalto(agora);
   ctx.setTransform(CEU.escala, 0, 0, CEU.escala, 0, 0);
-  ctx.clearRect(0, 0, L, A);
+  ctx.clearRect(0, 0, largura, altura);
   /* sem salto, o céu quase não anda (só se afasta do centro bem devagar); no salto, as estrelas viram riscos */
   const velocidade = 0.000012 + salto * 0.0032;
   for (const e of CEU.estrelas) {

@@ -17,34 +17,34 @@ const destruicaoDe = nome => DESTRUICOES[String(nome || '').toLowerCase()] || nu
 const idDaDestruicao = nome => 'dm_' + tiraAcentos(String(nome).toLowerCase()).replace(/[^a-z]/g, '');
 
 /* opções para o quadro de oportunidades de dano, uma por destruição que a ficha tem preparada */
-function destruicoesNoAcerto(f, c, W, src, livres) {
-  const v14 = f.sis === '2014';
-  const pendente = f.destPend && destruicaoDe(f.destPend.n) ? f.destPend : null;
+function destruicoesNoAcerto(ficha, contas, arma, src, livres) {
+  const v14 = ficha.sis === '2014';
+  const pendente = ficha.destPend && destruicaoDe(ficha.destPend.n) ? ficha.destPend : null;
   const opcoes = [];
-  for (const sp of f.magias || []) {
-    const efeito = destruicaoDe(sp.nome);
-    if (!efeito || sp.prep === false || (efeito.corpo && !W.corpo)) continue;
-    const id = idDaDestruicao(sp.nome);
-    if (modoDaOportunidade(f, id) === 'n') continue;
-    const def = magiaDoCatalogo(f, sp.nome) || {};
-    const danoNo = nivel => danoDaMagia(sp, def, c, { md: 0 }, nivel);
+  for (const magia of ficha.magias || []) {
+    const efeito = destruicaoDe(magia.nome);
+    if (!efeito || magia.prep === false || (efeito.corpo && !arma.corpo)) continue;
+    const id = idDaDestruicao(magia.nome);
+    if (modoDaOportunidade(ficha, id) === 'n') continue;
+    const def = magiaDoCatalogo(ficha, magia.nome) || {};
+    const danoNo = nivel => danoDaMagia(magia, def, contas, { md: 0 }, nivel);
     const tipo = tiposDe(def.tipo || '')[0] || '';
-    const jaConjurada = pendente && pendente.n === sp.nome;
+    const jaConjurada = pendente && pendente.n === magia.nome;
     if (jaConjurada) {
-      opcoes.push({ id, n: sp.nome, tp: tipo, mot: 'já conjurada: o acerto leva o dano', op: [{ v: 'j', n: pendente.nv + 'º', e: danoNo(pendente.nv) }] });
+      opcoes.push({ id, n: magia.nome, tp: tipo, mot: 'já conjurada: o acerto leva o dano', op: [{ v: 'j', n: pendente.nv + 'º', e: danoNo(pendente.nv) }] });
       continue;
     }
     // em 2024 gasta a ação bônus, que precisa estar livre e ser a sua vez
     if (!v14 && (!ehAVezDoToken(src) || (economiaLigada(src) && economiaDe(src).bo))) continue;
-    const espacos = livres.map(l => ({ l, nivel: String(l)[0] === 'p' ? +String(l).slice(1) : +l })).filter(x => x.nivel >= +sp.nv);
+    const espacos = livres.map(l => ({ l, nivel: String(l)[0] === 'p' ? +String(l).slice(1) : +l })).filter(x => x.nivel >= +magia.nv);
     if (!espacos.length) continue;
     opcoes.push({
       id,
-      n: sp.nome,
+      n: magia.nome,
       tp: tipo,
       mot: v14 ? 'gasta um espaço de magia' : 'gasta um espaço e a ação bônus',
       op: espacos.map(x => ({ v: String(x.l), n: (String(x.l)[0] === 'p' ? 'Pacto ' : '') + x.nivel + 'º', e: danoNo(x.nivel) })),
-      modo: modoDaOportunidade(f, id)
+      modo: modoDaOportunidade(ficha, id)
     });
   }
   return opcoes;
@@ -52,21 +52,21 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
 
 /* depois de escolhida: concentração, ação bônus e o efeito nos alvos */
 function destruicaoAplica(o, escolha, src, alvos) {
-  const f = fichaAberta();
+  const ficha = fichaAberta();
   const efeito = destruicaoDe(o.n);
-  if (!f || !efeito) return;
-  const def = magiaDoCatalogo(f, o.n) || {};
-  const v14 = f.sis === '2014';
-  if (escolha.v === 'j') delete f.destPend;
+  if (!ficha || !efeito) return;
+  const def = magiaDoCatalogo(ficha, o.n) || {};
+  const v14 = ficha.sis === '2014';
+  if (escolha.v === 'j') delete ficha.destPend;
   else if (!v14 && src && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
-  if (def.conc && f.conc !== o.n) {
-    if (f.conc) avisaNaMesa('Concentração: ' + esc(f.conc) + ' acabou.');
-    f.conc = o.n;
+  if (def.conc && ficha.conc !== o.n) {
+    if (ficha.conc) avisaNaMesa('Concentração: ' + esc(ficha.conc) + ' acabou.');
+    ficha.conc = o.n;
   }
-  salvaFicha(f);
+  salvaFicha(ficha);
   const preso = def.conc && src ? { conc: 1, mag: o.n } : {};
-  const sp = (f.magias || []).find(m => m.nome === o.n) || {};
-  const cd = contaDaMagia(f, calcula(f), sp).dc;
+  const sp = (ficha.magias || []).find(m => m.nome === o.n) || {};
+  const cd = contaDaMagia(ficha, calcula(ficha), sp).dc;
   if (efeito.at && !(efeito.so2024 && v14)) {
     const empurra = efeito.empurra ? { emp: 1, mt: efeito.empurra } : {};
     setTimeout(

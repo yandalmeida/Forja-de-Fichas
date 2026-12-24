@@ -7,11 +7,11 @@ function novoTokenHTML() {
       ? `<p class="mute" style="font-size:14px;margin:0 0 8px">Seus personagens ainda sem token próprio:</p><div class="grid" style="gap:8px">` +
         sem
           .map(
-            f =>
-              `<button class="btn" data-a="ftoked" data-id="${esc(f.id)}" style="justify-content:flex-start;gap:12px;width:100%;min-height:64px;text-align:left">` +
-              `${tokenPreviaHTML(f, 44)}<span` +
+            ficha =>
+              `<button class="btn" data-a="ftoked" data-id="${esc(ficha.id)}" style="justify-content:flex-start;gap:12px;width:100%;min-height:64px;text-align:left">` +
+              `${tokenPreviaHTML(ficha, 44)}<span` +
               ` style="flex:1;min-width:0">` +
-              `<b>${esc(f.nome || 'Sem nome')}</b><small class="mute" style="display:block">${esc(linhaDasClasses(f))}${f.foto ? ' · usando o retrato' : ''}</small>` +
+              `<b>${esc(ficha.nome || 'Sem nome')}</b><small class="mute" style="display:block">${esc(linhaDasClasses(ficha))}${ficha.foto ? ' · usando o retrato' : ''}</small>` +
               `</span><span style="color:var(--acc);font-weight:700">✨ Estilizar</span></button>`
           )
           .join('') +

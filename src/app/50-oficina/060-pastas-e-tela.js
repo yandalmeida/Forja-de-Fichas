@@ -2,10 +2,10 @@
    As pastas vazias ficam em PERFIL.ofP[tipo] (vai para a conta com o perfil); cada criação guarda o caminho em h.pasta ('Grupo/Pasta'). */
 function filtraMonstrosDoToken() {
   const q = tiraAcentos(($('#tk-mq') || {}).value || '').trim(),
-    p = ($('#tk-mp') || {}).value || '';
+    valor = ($('#tk-mp') || {}).value || '';
   document
     .querySelectorAll('#tk-ml [data-a=mptokmon]')
-    .forEach(b => (b.hidden = (!!q && !b.dataset.n.includes(q)) || (!!p && b.dataset.p !== p && !b.dataset.p.startsWith(p + '/'))));
+    .forEach(b => (b.hidden = (!!q && !b.dataset.n.includes(q)) || (!!valor && b.dataset.p !== valor && !b.dataset.p.startsWith(valor + '/'))));
 }
 document.addEventListener('change', e => {
   if (e.target && e.target.id === 'tk-mp') filtraMonstrosDoToken();
@@ -27,17 +27,17 @@ function pastasDoTipo(tp) {
   });
   return [...S].sort((a, b) => a.localeCompare(b, 'pt'));
 }
-const cartaoDaOficinaHTML = h =>
-  `<div class="card fc" draggable="true" data-ofid="${esc(h.id)}" data-a="${h.tipo === 'mon' ? 'monver' : 'hbedit'}" data-id="${esc(h.id)}"` +
-  ` role="button" tabindex="0"${tipoNaOficina === 'mon' || tipoNaOficina === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : ''}>${tipoNaOficina === 'mon' || (tipoNaOficina === 'tok' && imagemSegura(h.img)) ? `<img src="${imagemSegura(h.img) || arteDoMonstro(h, 112) || ''}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">` : ''}<button` +
-  ` class="fcmenu ofdel" data-a="ofapagar" data-id="${esc(h.id)}" title="Apagar" aria-label="Apagar ${esc(h.nome || '')}">🗑</button>` +
-  (`<button class="fcmenu ofmv" data-a="ofmover" data-id="${esc(h.id)}" title="Mover para uma pasta" aria-label="Mover ${esc(h.nome || '')} para` +
-    ` uma pasta">📁</button>${usuarioLogado && nuvemDasFichas ? `<button class="fcmenu" data-a="crshare" data-id="${esc(h.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(h.nome || '')}"${h.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>`) +
-  (`<h3 style="margin-bottom:4px">${esc(h.nome || 'Sem nome')}</h3>${h.compartilhada || (h.origem && h.origem.n) ? `<div class="meta">${[h.compartilhada ? 'Compartilhado' : '', h.origem && h.origem.n ? 'de ' + esc(h.origem.n) : ''].filter(Boolean).join(' · ')}</div>` : ''}<div` +
+const cartaoDaOficinaHTML = criacao =>
+  `<div class="card fc" draggable="true" data-ofid="${esc(criacao.id)}" data-a="${criacao.tipo === 'mon' ? 'monver' : 'hbedit'}" data-id="${esc(criacao.id)}"` +
+  ` role="button" tabindex="0"${tipoNaOficina === 'mon' || tipoNaOficina === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : ''}>${tipoNaOficina === 'mon' || (tipoNaOficina === 'tok' && imagemSegura(criacao.img)) ? `<img src="${imagemSegura(criacao.img) || arteDoMonstro(criacao, 112) || ''}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">` : ''}<button` +
+  ` class="fcmenu ofdel" data-a="ofapagar" data-id="${esc(criacao.id)}" title="Apagar" aria-label="Apagar ${esc(criacao.nome || '')}">🗑</button>` +
+  (`<button class="fcmenu ofmv" data-a="ofmover" data-id="${esc(criacao.id)}" title="Mover para uma pasta" aria-label="Mover ${esc(criacao.nome || '')} para` +
+    ` uma pasta">📁</button>${usuarioLogado && nuvemDasFichas ? `<button class="fcmenu" data-a="crshare" data-id="${esc(criacao.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(criacao.nome || '')}"${criacao.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>`) +
+  (`<h3 style="margin-bottom:4px">${esc(criacao.nome || 'Sem nome')}</h3>${criacao.compartilhada || (criacao.origem && criacao.origem.n) ? `<div class="meta">${[criacao.compartilhada ? 'Compartilhado' : '', criacao.origem && criacao.origem.n ? 'de ' + esc(criacao.origem.n) : ''].filter(Boolean).join(' · ')}</div>` : ''}<div` +
     ` class="meta">${esc(
       (() => {
         try {
-          return descricaoDaCriacao(h);
+          return descricaoDaCriacao(criacao);
         } catch (e) {
           return '';
         }
@@ -71,11 +71,11 @@ function arvoreDaOficinaHTML(l) {
   return `${P.length ? `<div class="ofarv">${raiz.map(p => pastaDaOficinaHTML(l, p, P, 0)).join('')}</div>` : ''}${solto.length ? `${P.length ? `<h4 class="ofsol" data-ofdrop="">Fora das pastas <i>${solto.length}</i></h4>` : ''}<div class="list" data-ofdrop="">${solto.map(cartaoDaOficinaHTML).join('')}</div>` : ''}`;
 }
 function moverParaPasta(id, p) {
-  const h = CRIACOES[id];
-  if (!h || (h.pasta || '') === p) return;
-  if (p) h.pasta = p;
-  else delete h.pasta;
-  h.updatedAt = Date.now();
+  const criacao = CRIACOES[id];
+  if (!criacao || (criacao.pasta || '') === p) return;
+  if (p) criacao.pasta = p;
+  else delete criacao.pasta;
+  criacao.updatedAt = Date.now();
   gravaCriacoes();
   enviaCriacao(id);
 }
@@ -90,32 +90,32 @@ function mudaPastasDoPerfil(tp, fn) {
   PERFIL.ofP[tp] = fn([...(PERFIL.ofP[tp] || [])]);
   guardaPerfil();
 }
-document.addEventListener('dragstart', e => {
-  const c = e.target.closest && e.target.closest('[data-ofid]');
-  if (c && e.dataTransfer) {
-    e.dataTransfer.setData('text/x-ofid', c.dataset.ofid);
-    e.dataTransfer.effectAllowed = 'move';
-    c.classList.add('arr');
+document.addEventListener('dragstart', evento => {
+  const elemento = evento.target.closest && evento.target.closest('[data-ofid]');
+  if (elemento && evento.dataTransfer) {
+    evento.dataTransfer.setData('text/x-ofid', elemento.dataset.ofid);
+    evento.dataTransfer.effectAllowed = 'move';
+    elemento.classList.add('arr');
   }
 });
 document.addEventListener('dragend', e => {
   document.querySelectorAll('[data-ofid].arr,.ofalvo').forEach(x => x.classList.remove('arr', 'ofalvo'));
 });
-document.addEventListener('dragover', e => {
-  const z = e.target.closest && e.target.closest('[data-ofdrop]');
-  if (z && e.dataTransfer && [...e.dataTransfer.types].includes('text/x-ofid')) {
-    e.preventDefault();
-    document.querySelectorAll('.ofalvo').forEach(x => x !== z && x.classList.remove('ofalvo'));
-    z.classList.add('ofalvo');
+document.addEventListener('dragover', evento => {
+  const elemento = evento.target.closest && evento.target.closest('[data-ofdrop]');
+  if (elemento && evento.dataTransfer && [...evento.dataTransfer.types].includes('text/x-ofid')) {
+    evento.preventDefault();
+    document.querySelectorAll('.ofalvo').forEach(x => x !== elemento && x.classList.remove('ofalvo'));
+    elemento.classList.add('ofalvo');
   }
 });
-document.addEventListener('drop', e => {
-  const z = e.target.closest && e.target.closest('[data-ofdrop]');
-  if (!z || !e.dataTransfer) return;
-  const id = e.dataTransfer.getData('text/x-ofid');
+document.addEventListener('drop', evento => {
+  const elemento = evento.target.closest && evento.target.closest('[data-ofdrop]');
+  if (!elemento || !evento.dataTransfer) return;
+  const id = evento.dataTransfer.getData('text/x-ofid');
   if (!id) return;
-  e.preventDefault();
-  moverParaPasta(id, z.dataset.ofdrop);
+  evento.preventDefault();
+  moverParaPasta(id, elemento.dataset.ofdrop);
   desenhaOficina();
 });
 function desenhaOficina() {

@@ -5,8 +5,8 @@ function visaoDoInvisivel(t) {
   const v = t && (t.dados || {}).vinv;
   return v && v.on ? v : null;
 }
-function podeVerInvocacao(t) {
-  if (!SESSAO || SESSAO.souMestre || tokenEhMeu(t)) return true;
+function podeVerInvocacao(token) {
+  if (!SESSAO || SESSAO.souMestre || tokenEhMeu(token)) return true;
   const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
   return [...MAPA.toks.values()].some(o => {
@@ -14,7 +14,7 @@ function podeVerInvocacao(t) {
     const v = visaoDoInvisivel(o);
     if (!v) return false;
     if (!+v.r) return true;
-    return (Math.hypot(o.x - t.x, o.y - t.y) / cel) * m <= +v.r + 0.01;
+    return (Math.hypot(o.x - token.x, o.y - token.y) / cel) * m <= +v.r + 0.01;
   });
 }
 const tokenVisivel = t => !tokenInvisivel(t) || podeVerInvocacao(t);
@@ -37,24 +37,24 @@ const planoDe = t => planoBase(t) + (andarDe(t) ? '@' + andarDe(t) : ''),
   planoBase = t => (t && t.dados && t.dados.plano) || 'material';
 const nomeDoPlano = p => PLANOS.find(x => x[0] === String(p).split('@')[0]) || PLANOS[0];
 function meuPlano() {
-  const t =
+  const token =
     (TV && [...MAPA.toks.values()].find(t => t.membro)) ||
     [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id) ||
     [...MAPA.toks.values()].find(t => tokenEhMeu(t));
-  return t ? planoDe(t) : 'material';
+  return token ? planoDe(token) : 'material';
 }
-function planoVisivel(t) {
-  const p = planoBase(t);
+function planoVisivel(token) {
+  const p = planoBase(token);
   if (!SESSAO || SESSAO.souMestre) return p === 'material' ? 1 : 2;
   const [eu, ea = ''] = meuPlano().split('@');
-  if (tokenEhMeu(t)) return p === eu ? 1 : 2;
-  if (andarDe(t) !== (TV ? MAPA.and || '' : ea)) return 0;
+  if (tokenEhMeu(token)) return p === eu ? 1 : 2;
+  if (andarDe(token) !== (TV ? MAPA.and || '' : ea)) return 0;
   if (p === eu) return 1;
   if (eu === 'etereo' && p === 'material') return 2;
-  if (p === 'etereo' && eu === 'material' && alcanceDaVisao(t)) return 2;
+  if (p === 'etereo' && eu === 'material' && alcanceDaVisao(token)) return 2;
   return 0;
 }
-function alcanceDaVisao(t) {
+function alcanceDaVisao(token) {
   const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
   return [...MAPA.toks.values()].some(o => {
@@ -62,25 +62,25 @@ function alcanceDaVisao(t) {
     const v = visaoDoInvisivel(o);
     if (!v) return false;
     if (!+v.r) return true;
-    return (Math.hypot(o.x - t.x, o.y - t.y) / cel) * m <= +v.r + 0.01;
+    return (Math.hypot(o.x - token.x, o.y - token.y) / cel) * m <= +v.r + 0.01;
   });
 }
 /* ---- auras (paladino, Guardiões Espirituais…) ---- */
-function auraDefesa(t) {
+function auraDefesa(token) {
   const L = [];
   try {
-    auraFontes(t).forEach(s => {
+    auraFontes(token).forEach(s => {
       const de = ' de ' + infoDoToken(s).nome,
         f = infoDoToken(s).f;
       auraDados(s).forEach(a => {
-        if (a && a.on !== false && a.res && auraPerto(s, t, a.r))
-          L.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === t.id ? '' : de), on: true });
+        if (a && a.on !== false && a.res && auraPerto(s, token, a.r))
+          L.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === token.id ? '' : de), on: true });
       });
-      if (!f || s.id === t.id || (s.dados || {}).auraAutoOff) return;
+      if (!f || s.id === token.id || (s.dados || {}).auraAutoOff) return;
       opcoesDeFeitico(f).forEach(x => {
         const tx = String(x.t || '');
         if (/^Tempestade Protetora$/i.test(x.n)) {
-          if ((f.dmgX || {}).furia && auraPerto(s, t, 3)) {
+          if ((f.dmgX || {}).furia && auraPerto(s, token, 3)) {
             const T = [
               ...new Set(
                 defesasDaFicha(f)
@@ -92,7 +92,7 @@ function auraDefesa(t) {
           }
           return;
         }
-        if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx) || !auraPerto(s, t, raioDaAura(x))) return;
+        if (!AURA_TX.test(tx) || !/resist|imun/i.test(tx) || !auraPerto(s, token, raioDaAura(x))) return;
         defesasNoTexto(tx)
           .filter(z => !z.sit && !z.esc && z.t.length)
           .forEach(z => L.push({ ...z, n: x.n + de, on: true }));
@@ -121,12 +121,12 @@ function efeitosVisuaisLigados() {
 function fxAtaque(alvos, tipo, mag) {
   const src = (MAPA.atkTok && MAPA.toks.get(MAPA.atkTok)) || (!SESSAO.souMestre ? meuTokenNaCena() : null);
   const cel = tamanhoDaCelula();
-  alvos.forEach(t => {
-    if (!t) return;
-    const longe = src && Math.hypot(src.x - t.x, src.y - t.y) > cel * 1.6;
-    if (mag && src) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: coresDoEfeito(tipo) });
-    else if (longe) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: 'fis', seta: 1 });
-    else mostraEfeitoVisual({ k: 'slash', x: t.x, y: t.y, c: 'fis' });
+  alvos.forEach(alvo => {
+    if (!alvo) return;
+    const longe = src && Math.hypot(src.x - alvo.x, src.y - alvo.y) > cel * 1.6;
+    if (mag && src) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: alvo.x, y: alvo.y }, c: coresDoEfeito(tipo) });
+    else if (longe) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: alvo.x, y: alvo.y }, c: 'fis', seta: 1 });
+    else mostraEfeitoVisual({ k: 'slash', x: alvo.x, y: alvo.y, c: 'fis' });
   });
 }
 function planoAtaque() {

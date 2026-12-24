@@ -15,16 +15,16 @@ const cpNumeroEntre = (v, min, max, d = 0) => {
   return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d;
 };
 const cpTextoCurto = v => (v == null ? '' : String(v).slice(0, 400));
-function cpArrumaFicha(f) {
-  if (faltaCpr(f)) return f;
-  /* sem o catálogo ainda: não mexe (001-catalogo) */ seguro(f);
-  arrumaFotoPos(f);
-  f.sis = 'cpr';
-  f.cp = cpObjetoOuVazio(f.cp);
-  const c = f.cp;
+function cpArrumaFicha(ficha) {
+  if (faltaCpr(ficha)) return ficha;
+  /* sem o catálogo ainda: não mexe (001-catalogo) */ seguro(ficha);
+  arrumaFotoPos(ficha);
+  ficha.sis = 'cpr';
+  ficha.cp = cpObjetoOuVazio(ficha.cp);
+  const c = ficha.cp;
   c.efx = Array.isArray(c.efx) ? c.efx.filter(e => e && typeof e === 'object' && (!e.ate || e.ate > Date.now())).slice(0, 8) : [];
-  f.nome = cpTextoCurto(f.nome);
-  f.tema = cpObjetoOuVazio(f.tema);
+  ficha.nome = cpTextoCurto(ficha.nome);
+  ficha.tema = cpObjetoOuVazio(ficha.tema);
   c.at = cpObjetoOuVazio(c.at);
   CP_ATRIBUTOS.forEach(k => (c.at[k] = cpNumeroEntre(c.at[k], 1, 20, 5)));
   c.papel = window.CPR && !CPR.PAPEIS[c.papel] ? '' : cpTextoCurto(c.papel);
@@ -128,12 +128,12 @@ function cpArrumaFicha(f) {
   for (const k in c.fluxo) c.fluxo[k] = cpTextoCurto(c.fluxo[k]);
   /* cyberware novo (fx 0): arma embutida e armadura subdérmica entram na ficha uma vez (019) */
   if (typeof cpCyberAplicaNovos === 'function') cpCyberAplicaNovos(c);
-  f.pv = cpObjetoOuVazio(f.pv);
-  const pv = cpCalcula(f).pv;
-  f.pv.atual = f.pv.atual === undefined || f.pv.atual === '' || !Number.isFinite(+f.pv.atual) ? pv : cpNumeroEntre(f.pv.atual, -99, pv);
-  f.pv.temp = 0;
-  if (+f.pv.atual >= 1) c.morteN = 0;
-  return f;
+  ficha.pv = cpObjetoOuVazio(ficha.pv);
+  const pv = cpCalcula(ficha).pv;
+  ficha.pv.atual = ficha.pv.atual === undefined || ficha.pv.atual === '' || !Number.isFinite(+ficha.pv.atual) ? pv : cpNumeroEntre(ficha.pv.atual, -99, pv);
+  ficha.pv.temp = 0;
+  if (+ficha.pv.atual >= 1) c.morteN = 0;
+  return ficha;
 }
 const cpPericiaDe = k => (window.CPR && CPR.PER.find(p => p[0] === k)) || null;
 const cpCyberDe = k => (window.CPR && k && CPR.CYBER.find(c => c[0] === k)) || null;
@@ -143,23 +143,23 @@ const cpArmaduraDe = k => (window.CPR && CPR.ARMAD.find(a => a[0] === k)) || (ty
 /* TCO com o cyberware (Enxerto Muscular, Frame Linear: 019); PV, Gravemente Ferido e Resistência à Morte usam essa TCO */
 /* As contas da ficha (casos em testes/calculos_cpr.py). Devolve pv (máximo), gf (Gravemente Ferido), rm (Resistência à Morte),
    pen (penalidade da armadura), at (atributos valendo agora), hum, emp, ferido, mod (somado a toda rolagem) e lz (lesões). */
-function cpCalcula(f) {
-  const base = { ...f.cp.at, tco: typeof cpTcoDoCyber === 'function' ? cpTcoDoCyber(f) : f.cp.at.tco };
+function cpCalcula(ficha) {
+  const base = { ...ficha.cp.at, tco: typeof cpTcoDoCyber === 'function' ? cpTcoDoCyber(ficha) : ficha.cp.at.tco };
   const pv = 10 + 5 * Math.ceil((base.tco + base.fvo) / 2);
   const gf = Math.ceil(pv / 2);
-  const pen = cpPenalidadeDaArmadura(f.cp);
-  const hum = cpHumanidade(f.cp);
-  const ferido = cpFerimento(+(f.pv || {}).atual, pv, gf);
-  const lesoes = cpCriticoModificadores(f.cp);
+  const pen = cpPenalidadeDaArmadura(ficha.cp);
+  const hum = cpHumanidade(ficha.cp);
+  const ferido = cpFerimento(+(ficha.pv || {}).atual, pv, gf);
+  const lesoes = cpCriticoModificadores(ficha.cp);
 
   const at = { ...base };
   for (const k of ['ref', 'des', 'mov']) at[k] = Math.max(0, base[k] + pen);
-  cpBaixaPorEfeitos(at, f);
+  cpBaixaPorEfeitos(at, ficha);
   at.emp = Math.max(0, Math.min(base.emp, Math.floor(hum / 10)));
   if (ferido === 'mortal') at.mov = Math.max(1, at.mov - 6);
   if (lesoes.mov) at.mov = Math.max(1, at.mov + lesoes.mov);
 
-  const mod = cpModDoFerimento(f, ferido) + lesoes.todas + cpModDosEfeitos(f.cp);
+  const mod = cpModDoFerimento(ficha, ferido) + lesoes.todas + cpModDosEfeitos(ficha.cp);
   return { pv, gf, rm: base.tco, pen, at, hum, emp: at.emp, ferido, mod, lz: lesoes };
 }
 /* só a pior penalidade entre a armadura da cabeça e a do corpo vale (0 ou negativa) */
@@ -183,19 +183,19 @@ function cpFerimento(pvAtual, pvMaximo, gravementeFerido) {
   return pvAtual < pvMaximo ? 'leve' : '';
 }
 /* efeitos que passam (Liche e Scorpion da NET) e vício em droga de rua (019) baixam o atributo, até no mínimo 1 */
-function cpBaixaPorEfeitos(at, f) {
+function cpBaixaPorEfeitos(at, ficha) {
   const baixa = mudancas => {
     for (const [k, valor] of Object.entries(mudancas)) if (at[k] != null) at[k] = Math.max(1, at[k] + (+valor || 0));
   };
   const valendo = efeito => efeito.at && (!efeito.ate || efeito.ate > Date.now());
-  (f.cp.efx || []).filter(valendo).forEach(efeito => baixa(efeito.at));
-  if (typeof cpVicioAtributos === 'function') baixa(cpVicioAtributos(f));
+  (ficha.cp.efx || []).filter(valendo).forEach(efeito => baixa(efeito.at));
+  if (typeof cpVicioAtributos === 'function') baixa(cpVicioAtributos(ficha));
 }
 /* −4 mortalmente ferido, −2 gravemente ferido (o Editor de Dor tira só o −2) */
-function cpModDoFerimento(f, ferido) {
+function cpModDoFerimento(ficha, ferido) {
   if (ferido === 'mortal') return -4;
   if (ferido !== 'grave') return 0;
-  const semDor = typeof cpCyberSemDorGrave === 'function' && cpCyberSemDorGrave(f);
+  const semDor = typeof cpCyberSemDorGrave === 'function' && cpCyberSemDorGrave(ficha);
   return semDor ? 0 : -2;
 }
 /* efx.mod soma em toda rolagem: agarramento (−2, 070) */
@@ -263,29 +263,29 @@ function cpLinha(f) {
   return n ? n + ' · ' + ((CPR.PAPEIS[f.cp.papel] || {}).hab || 'Habilidade') + ' ' + f.cp.hab : 'Cyberpunk RED';
 }
 function cpVidaHTML(f) {
-  const c = cpCalcula(f),
+  const contas = cpCalcula(f),
     at = +f.pv.atual || 0,
-    p = Math.max(0, Math.min(100, c.pv ? (at / c.pv) * 100 : 0));
+    p = Math.max(0, Math.min(100, contas.pv ? (at / contas.pv) * 100 : 0));
   return (
-    `<div class="vida"><span>PV ${at}/${c.pv}</span><i><u class="${c.ferido === 'grave' || c.ferido === 'mortal' ? 'pessimo' : p < 75 ? 'mal' : ''}"` +
+    `<div class="vida"><span>PV ${at}/${contas.pv}</span><i><u class="${contas.ferido === 'grave' || contas.ferido === 'mortal' ? 'pessimo' : p < 75 ? 'mal' : ''}"` +
     (` style="width:${p}%"></u></i>` +
-      (c.ferido === 'mortal'
+      (contas.ferido === 'mortal'
         ? '<span>Mortalmente ferido</span>'
-        : c.ferido === 'grave'
+        : contas.ferido === 'grave'
           ? '<span>Gravemente ferido</span>'
-          : `<span>Humanidade ${c.hum}</span>`) +
+          : `<span>Humanidade ${contas.hum}</span>`) +
       `</div>`)
   );
 }
 function cpD10(n) {
-  const b = $('#d10wrap');
+  const elemento = $('#d10wrap');
   n = n || 1 + Math.floor(Math.random() * 10);
-  b.classList.remove('gira', 'dez', 'um');
-  void b.offsetWidth;
-  b.classList.add('gira');
+  elemento.classList.remove('gira', 'dez', 'um');
+  void elemento.offsetWidth;
+  elemento.classList.add('gira');
   $('#d10n').textContent = n;
-  if (n === 10) b.classList.add('dez');
-  if (n === 1) b.classList.add('um');
+  if (n === 10) elemento.classList.add('dez');
+  if (n === 1) elemento.classList.add('um');
   eventoDaChuvaNeon(n);
   const fa = $('#d20fala');
   if (fa) fa.textContent = 'd10: ' + n + (n === 10 ? ', explode' : n === 1 ? ', implode' : '');
@@ -298,18 +298,18 @@ function cpIniciativaBonus(f) {
 /* busca de perícia na ficha */
 const buscaDePericias = { q: '', desc: false };
 function cpBuscaAplica() {
-  const q = tiraAcentos(buscaDePericias.q.trim());
+  const busca = tiraAcentos(buscaDePericias.q.trim());
   document.querySelectorAll(':is(#v-ficha,#fichaRapB) .cpper').forEach(d => {
     let n = 0;
     d.querySelectorAll('.cpl[data-n],.cpperm').forEach(l => {
-      const ok = !q || (l.dataset.n || '').includes(q) || (l.classList.contains('cpperm') && tiraAcentos(l.textContent).includes(q));
+      const ok = !busca || (l.dataset.n || '').includes(busca) || (l.classList.contains('cpperm') && tiraAcentos(l.textContent).includes(busca));
       l.hidden = !ok;
       if (ok && l.dataset.n) n++;
     });
-    d.hidden = !!q && !n;
+    d.hidden = !!busca && !n;
   });
   const v = document.querySelector(':is(#v-ficha,#fichaRapB) .cpvazio');
-  if (v) v.hidden = !q || [...document.querySelectorAll(':is(#v-ficha,#fichaRapB) .cpper')].some(d => !d.hidden);
+  if (v) v.hidden = !busca || [...document.querySelectorAll(':is(#v-ficha,#fichaRapB) .cpper')].some(d => !d.hidden);
 }
 document.addEventListener('input', e => {
   if (e.target && e.target.id === 'cpBusca') {
@@ -317,14 +317,14 @@ document.addEventListener('input', e => {
     cpBuscaAplica();
   }
 });
-document.addEventListener('keydown', e => {
-  if (e.target && e.target.id === 'cpBusca' && e.key === 'Enter') {
-    e.preventDefault();
+document.addEventListener('keydown', evento => {
+  if (evento.target && evento.target.id === 'cpBusca' && evento.key === 'Enter') {
+    evento.preventDefault();
     const b = [...document.querySelectorAll(':is(#v-ficha,#fichaRapB) .cpl[data-n]:not([hidden]) .cpn')].find(x => !x.closest('[hidden]'));
     if (b) b.click();
   }
-  if (e.target && e.target.id === 'cpBusca' && e.key === 'Escape') {
-    e.target.value = '';
+  if (evento.target && evento.target.id === 'cpBusca' && evento.key === 'Escape') {
+    evento.target.value = '';
     buscaDePericias.q = '';
     cpBuscaAplica();
   }

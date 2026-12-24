@@ -131,16 +131,16 @@ Object.assign(act, {
     fechaJanela();
     if (view === 'hub') desenhaHub();
   },
-  grupoabre(b) {
-    const id = b.dataset.v;
+  grupoabre(botao) {
+    const id = botao.dataset.v;
     const grupo = gruposDeAmigos().find(g => g.id === id);
     if (grupo) grupo.fechado = !grupo.fechado;
     else PERFIL.outrosFechado = !PERFIL.outrosFechado;
     guardaPerfil();
     // muda só o bloco, sem redesenhar a página (o foco fica no botão)
-    const bloco = b.closest('.hubGrupo');
+    const bloco = botao.closest('.hubGrupo');
     const fechado = grupo ? grupo.fechado : PERFIL.outrosFechado;
     bloco.toggleAttribute('data-fechado', fechado);
-    b.setAttribute('aria-expanded', String(!fechado));
+    botao.setAttribute('aria-expanded', String(!fechado));
   }
 });

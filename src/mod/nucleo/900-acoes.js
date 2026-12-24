@@ -100,43 +100,43 @@ Object.assign(act, {
       situacaoDesenha();
     }
   },
-  sitesp(b) {
-    const q = COMBATE.sit && COMBATE.sit.q[b.dataset.v];
+  sitesp(botao) {
+    const q = COMBATE.sit && COMBATE.sit.q[botao.dataset.v];
     if (q) {
-      q.v = b.dataset.k;
+      q.v = botao.dataset.k;
       situacaoDesenha();
     }
   },
-  sitefx(b) {
-    const q = COMBATE.sit && COMBATE.sit.q[b.dataset.v];
+  sitefx(botao) {
+    const q = COMBATE.sit && COMBATE.sit.q[botao.dataset.v];
     if (!q) return;
-    q.efx = q.efx === b.dataset.k ? '' : b.dataset.k;
+    q.efx = q.efx === botao.dataset.k ? '' : botao.dataset.k;
     situacaoDesenha();
   },
-  sitman(b) {
+  sitman(botao) {
     const S = COMBATE.sit,
       q = S && S.q.manobra,
-      k = b.dataset.k;
+      k = botao.dataset.k;
     if (!q) return;
     q.mn = q.mn === k ? '' : k;
     situacaoDesenha();
   },
-  sitgol(b) {
+  sitgol(botao) {
     const S = COMBATE.sit,
       o = S && S.p.sit.find(x => x.id === 'furtivo'),
       q = S && S.q.furtivo,
-      k = b.dataset.k;
+      k = botao.dataset.k;
     if (!q) return;
     if (q.g.includes(k)) q.g = q.g.filter(x => x !== k);
     else q.g = o.gmax === 1 ? [k] : [...q.g, k];
     situacaoDesenha();
   },
-  sitvai(b) {
+  sitvai(botao) {
     const S = COMBATE.sit;
     if (!S) return;
     fechaJanela();
     COMBATE.pend = null;
-    if (b.dataset.v === '0') Object.values(S.q).forEach(q => (q.on = false));
+    if (botao.dataset.v === '0') Object.values(S.q).forEach(q => (q.on = false));
     situacaoAplica(S.p, S.q);
     desenhaIniciativa();
   },
@@ -151,8 +151,8 @@ Object.assign(act, {
     if (x.d.hitD) v += rolaExpressao(x.d.hitD).total;
     E_.refaz(v, x.d.n + ' ' + comSinal(v));
   },
-  dxtog(b) {
-    if (b.dataset.v === 'marca' && SESSAO) {
+  dxtog(botao) {
+    if (botao.dataset.v === 'marca' && SESSAO) {
       const f1 = fichaAberta(),
         al = [...MAPA.alvos];
       if (f1 && !(f1.dmgX || {}).marca)
@@ -161,13 +161,13 @@ Object.assign(act, {
         });
       if (al.length === 1) avisaNaMesa('🎯 Marca do Caçador em ' + nomeVisto(MAPA.toks.get(al[0])) + ': o dado extra só entra contra ele.');
     }
-    const f0 = fichaAberta(),
-      c0 = calcula(f0),
-      id = b.dataset.v,
-      o = danosExtras(f0, c0).find(d => d.id === id);
-    if (o && o.liga && !danoExtraLigado(f0, o)) {
-      const R_ = recursosDaFicha(f0, c0).find(x => x.id === o.liga),
-        livre = R_ ? R_.max - (+(f0.res || {})[o.liga] || 0) : 0;
+    const ficha = fichaAberta(),
+      contas = calcula(ficha),
+      id = botao.dataset.v,
+      o = danosExtras(ficha, contas).find(d => d.id === id);
+    if (o && o.liga && !danoExtraLigado(ficha, o)) {
+      const R_ = recursosDaFicha(ficha, contas).find(x => x.id === o.liga),
+        livre = R_ ? R_.max - (+(ficha.res || {})[o.liga] || 0) : 0;
       if (livre <= 0) {
         mostraRolagem({ label: o.n, total: '✕', det: 'Sem usos de ' + (R_ ? R_.n : 'recurso') + ' sobrando. Eles voltam no descanso.' });
         return;
@@ -187,17 +187,17 @@ Object.assign(act, {
       f.dmgX[id] = o ? !danoExtraLigado(f, o) : !f.dmgX[id];
     });
   },
-  dxslot(b) {
+  dxslot(botao) {
     mudaFicha(f => {
       f.dmgX = f.dmgX || {};
-      const v = b.dataset.v;
+      const v = botao.dataset.v;
       f.dmgX.smite = String(f.dmgX.smite) === v ? false : v;
     });
   },
-  dxrm(b) {
+  dxrm(botao) {
     mudaFicha(f => {
-      f.dmgCustom = (f.dmgCustom || []).filter(d => d.id !== b.dataset.v);
-      if (f.dmgX) delete f.dmgX[b.dataset.v];
+      f.dmgCustom = (f.dmgCustom || []).filter(d => d.id !== botao.dataset.v);
+      if (f.dmgX) delete f.dmgX[botao.dataset.v];
     });
   },
   dxnovo() {
@@ -214,24 +214,24 @@ Object.assign(act, {
   rmarma(b) {
     mudaFicha(f => f.armas.splice(+b.dataset.v, 1));
   },
-  eqset(b) {
-    criacaoAberta[b.dataset.k] = b.dataset.v;
-    if (b.dataset.k === 'cat') {
-      const e = b.dataset.v === 'e',
+  eqset(botao) {
+    criacaoAberta[botao.dataset.k] = botao.dataset.v;
+    if (botao.dataset.k === 'cat') {
+      const e = botao.dataset.v === 'e',
         P = { l: 11, m: 14, p: 16, e: 2 },
         c = +criacaoAberta.cab || 0;
-      if (Object.values(P).includes(c) || e !== c < 10) criacaoAberta.cab = P[b.dataset.v];
+      if (Object.values(P).includes(c) || e !== c < 10) criacaoAberta.cab = P[botao.dataset.v];
       criacaoAberta.tp = e ? 'escudo' : 'armadura';
     }
     redesenhaEditor();
   },
-  eqprop(b) {
-    const k = b.dataset.v,
+  eqprop(botao) {
+    const k = botao.dataset.v,
       L = criacaoAberta.props,
       i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
-    b.classList.toggle('on', i < 0);
-    b.setAttribute('aria-pressed', i < 0);
+    botao.classList.toggle('on', i < 0);
+    botao.setAttribute('aria-pressed', i < 0);
     previaDoItem();
   },
   eqsalva() {
@@ -287,10 +287,10 @@ Object.assign(act, {
           if (!a.sintReq) a.sint = false;
         } else f.armas.push({ ...o, ativa: true, sint: false });
       });
-      const f = fichaAberta(),
-        k = old ? wi : f.armas.length - 1,
-        w = f.armas[k];
-      if (w && usaMunicao(w) && w.mun === undefined) abreJanela(municaoJanelaHTML(f, k));
+      const ficha = fichaAberta(),
+        k = old ? wi : ficha.armas.length - 1,
+        w = ficha.armas[k];
+      if (w && usaMunicao(w) && w.mun === undefined) abreJanela(municaoJanelaHTML(ficha, k));
       return;
     }
     const o = {
@@ -311,21 +311,21 @@ Object.assign(act, {
       }
     } else o.base = Math.max(0, +h.eb || 0);
     fim();
-    mudaFicha(f => {
-      const x = f.defesa[i];
+    mudaFicha(ficha => {
+      const x = ficha.defesa[i];
       Object.assign(x, o);
       if (!x.sintReq) x.sint = false;
-      sincronizaDefesa(f);
+      sincronizaDefesa(ficha);
     });
   },
   novafeat(b) {
     janelaDeEditar('feat', -1, b.dataset.v || '');
   },
-  rmfeat(b) {
-    const n = (fichaAberta().feats[+b.dataset.v] || {}).n;
+  rmfeat(botao) {
+    const n = (fichaAberta().feats[+botao.dataset.v] || {}).n;
     mudaFicha(f => {
       f.feRem = f.feRem || [];
-      f.feRem.push(...f.feats.splice(+b.dataset.v, 1));
+      f.feRem.push(...f.feats.splice(+botao.dataset.v, 1));
     });
     caracteristicaAvisaRemove(n);
   },
@@ -352,11 +352,11 @@ Object.assign(act, {
     });
   },
   hbdel() {
-    const h = CRIACOES[criacaoAberta.id];
-    h.deleted = true;
-    h.updatedAt = Date.now();
+    const criacao = CRIACOES[criacaoAberta.id];
+    criacao.deleted = true;
+    criacao.updatedAt = Date.now();
     gravaCriacoes();
-    enviaCriacao(h.id);
+    enviaCriacao(criacao.id);
     registraCriacoes();
     fechaJanela();
     criacaoAberta = null;
@@ -457,38 +457,38 @@ Object.assign(act, {
     sairSupabase();
   },
   biusa() {
-    const t = tokenDaFichaAberta(),
-      e = t && efeitosDoToken(t).find(x => x.bi);
+    const token = tokenDaFichaAberta(),
+      e = token && efeitosDoToken(token).find(x => x.bi);
     if (!e || !ultimaInspiracao) return;
     const r = rolaExpressao('1' + e.bi),
       U = ultimaInspiracao;
     ultimaInspiracao = null;
-    tiraEfeito(t.id, [e.id]);
+    tiraEfeito(token.id, [e.id]);
     const O = { label: U.l + ' + Inspiração de Bardo', total: U.t + r.total, det: esc('Era ' + U.t + '; somou ' + r.total + ' (' + e.bi + ').') };
     mostraRolagem({ ...O, mudo: true });
     publicaNaMesa(O);
   },
   defuso(b) {
-    mudaFicha(f => {
-      const x = f.defesa[+b.dataset.v];
-      if (!x) return;
-      const key = x.t === 'armadura' ? 'defArm' : 'defEsc';
-      f[key] = f[key] === x.id ? '' : x.id;
-      sincronizaDefesa(f);
+    mudaFicha(ficha => {
+      const defesa = ficha.defesa[+b.dataset.v];
+      if (!defesa) return;
+      const key = defesa.t === 'armadura' ? 'defArm' : 'defEsc';
+      ficha[key] = ficha[key] === defesa.id ? '' : defesa.id;
+      sincronizaDefesa(ficha);
     });
   },
   defrm(b) {
-    mudaFicha(f => {
-      const x = f.defesa.splice(+b.dataset.v, 1)[0];
-      if (x && x.id === f.defArm) f.defArm = '';
-      if (x && x.id === f.defEsc) f.defEsc = '';
-      sincronizaDefesa(f);
+    mudaFicha(ficha => {
+      const x = ficha.defesa.splice(+b.dataset.v, 1)[0];
+      if (x && x.id === ficha.defArm) ficha.defArm = '';
+      if (x && x.id === ficha.defEsc) ficha.defEsc = '';
+      sincronizaDefesa(ficha);
     });
   },
-  defedit(b) {
+  defedit(botao) {
     const f = fichaAberta(),
-      x = f.defesa[+b.dataset.v];
-    if (x) abreEditorDeItem(equipamentoDefesa(x, +b.dataset.v));
+      x = f.defesa[+botao.dataset.v];
+    if (x) abreEditorDeItem(equipamentoDefesa(x, +botao.dataset.v));
   },
   armativa(b) {
     mudaFicha(f => {
@@ -502,78 +502,78 @@ Object.assign(act, {
       w = f.armas[i];
     if (w) abreEditorDeItem(equipamentoArma(w, 'edit', i));
   },
-  eqsint(b) {
-    const f = fichaAberta(),
-      arr = b.dataset.t === 'w' ? f.armas : f.defesa,
-      x = arr[+b.dataset.v];
+  eqsint(botao) {
+    const ficha = fichaAberta(),
+      arr = botao.dataset.t === 'w' ? ficha.armas : ficha.defesa,
+      x = arr[+botao.dataset.v];
     if (!x) return;
-    if (!x.sint && itensSintonizados(f) >= 3) {
+    if (!x.sint && itensSintonizados(ficha) >= 3) {
       mostraRolagem({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
       return;
     }
     mudaFicha(f => {
-      const y = (b.dataset.t === 'w' ? f.armas : f.defesa)[+b.dataset.v];
+      const y = (botao.dataset.t === 'w' ? f.armas : f.defesa)[+botao.dataset.v];
       y.sint = !y.sint;
     });
   },
   iteq(b) {
-    mudaFicha(f => {
-      const x = f.itens[+b.dataset.v];
-      const old = calcula(f).pv;
+    mudaFicha(ficha => {
+      const x = ficha.itens[+b.dataset.v];
+      const old = calcula(ficha).pv;
       x.eq = !x.eq;
-      const nw = calcula(f).pv;
-      if (nw > old) f.pv.atual += nw - old;
+      const nw = calcula(ficha).pv;
+      if (nw > old) ficha.pv.atual += nw - old;
     });
   },
   itsint(b) {
     const f = fichaAberta(),
-      x = f.itens[+b.dataset.v];
-    if (!x.sint && itensSintonizados(f) >= 3) {
+      item = f.itens[+b.dataset.v];
+    if (!item.sint && itensSintonizados(f) >= 3) {
       mostraRolagem({ label: 'Sintonização', total: '3/3', det: 'Você já está sintonizado com 3 itens. Desfaça uma sintonização primeiro.' });
       return;
     }
-    mudaFicha(f => {
-      const old = calcula(f).pv;
-      x.sint = !x.sint;
-      if (x.sint) x.eq = true;
-      const nw = calcula(f).pv;
-      if (nw > old) f.pv.atual += nw - old;
+    mudaFicha(ficha => {
+      const old = calcula(ficha).pv;
+      item.sint = !item.sint;
+      if (item.sint) item.eq = true;
+      const nw = calcula(ficha).pv;
+      if (nw > old) ficha.pv.atual += nw - old;
     });
   },
   italq(b) {
     const f = fichaAberta(),
       i = +b.dataset.v,
-      x = f.itens[i],
-      d = TALENTOS_E_ITENS.I[x.k];
+      item = f.itens[i],
+      d = TALENTOS_E_ITENS.I[item.k];
     mudaFicha(f => {
-      x.q = (+x.q || 1) - 1;
-      if (x.q <= 0) f.itens.splice(i, 1);
+      item.q = (+item.q || 1) - 1;
+      if (item.q <= 0) f.itens.splice(i, 1);
     });
     const cd = d.cd ? ` · salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[d.cd.split(' ')[0]]]} CD ${d.cd.split(' ')[1]}` : '';
     if (d.dano) {
       const r = rolaExpressao(d.dano);
-      mostraRolagem({ label: x.n + cd, total: r.total, det: r.det + (d.cd ? ` · metade: ${Math.floor(r.total / 2)}` : '') });
-    } else mostraRolagem({ label: x.n, total: d.cd ? 'CD ' + d.cd.split(' ')[1] : '✦', det: esc(d.r) });
+      mostraRolagem({ label: item.n + cd, total: r.total, det: r.det + (d.cd ? ` · metade: ${Math.floor(r.total / 2)}` : '') });
+    } else mostraRolagem({ label: item.n, total: d.cd ? 'CD ' + d.cd.split(' ')[1] : '✦', det: esc(d.r) });
   },
   itusar(b) {
     const f = fichaAberta(),
       i = +b.dataset.v,
-      x = f.itens[i],
-      d = TALENTOS_E_ITENS.I[x.k];
+      item = f.itens[i],
+      d = TALENTOS_E_ITENS.I[item.k];
     const r = rolaExpressao(d.uso);
-    mudaFicha(f => {
-      f.pv.atual = Math.min(calcula(f).pv, f.pv.atual + r.total);
-      if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
-      x.q = (+x.q || 1) - 1;
-      if (x.q <= 0) f.itens.splice(i, 1);
+    mudaFicha(ficha => {
+      ficha.pv.atual = Math.min(calcula(ficha).pv, ficha.pv.atual + r.total);
+      if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
+      item.q = (+item.q || 1) - 1;
+      if (item.q <= 0) ficha.itens.splice(i, 1);
     });
-    mostraRolagem({ label: x.n, total: '+' + r.total, det: r.det + ' · PV aplicados' });
+    mostraRolagem({ label: item.n, total: '+' + r.total, det: r.det + ' · PV aplicados' });
   },
-  itq(b) {
+  itq(botao) {
     mudaFicha(f => {
-      const i = +b.dataset.v,
+      const i = +botao.dataset.v,
         x = f.itens[i];
-      x.q = Math.max(0, (x.q === undefined || x.q === '' ? 1 : +x.q || 0) + +b.dataset.d);
+      x.q = Math.max(0, (x.q === undefined || x.q === '' ? 1 : +x.q || 0) + +botao.dataset.d);
       if (x.q === 0 && !(f.armas || []).some(w => w.mun && w.mun === x.mid)) f.itens.splice(i, 1);
     });
   },
@@ -591,10 +591,10 @@ Object.assign(act, {
     poderesEditados.splice(+b.dataset.v, 1);
     redesenhaPoderes();
   },
-  itcg(b) {
+  itcg(botao) {
     mudaFicha(f => {
-      const x = f.itens[+b.dataset.v];
-      x.cg = Math.max(0, Math.min(x.max, (+x.cg || 0) + +b.dataset.d));
+      const x = f.itens[+botao.dataset.v];
+      x.cg = Math.max(0, Math.min(x.max, (+x.cg || 0) + +botao.dataset.d));
     });
   },
   itrm(b) {
@@ -622,65 +622,65 @@ Object.assign(act, {
     gruposFechados.has(k) ? gruposFechados.delete(k) : gruposFechados.add(k);
     desenhaFicha();
   },
-  gdel(b) {
+  gdel(botao) {
     const f = fichaAberta(),
-      g = f.grupos[+b.dataset.v];
+      g = f.grupos[+botao.dataset.v];
     if (!g) return;
-    if (g.notas.some(n => n.t || n.x) && b.dataset.ok !== '1') {
-      b.dataset.ok = '1';
-      b.textContent = 'Apagar?';
-      b.style.width = 'auto';
-      b.style.padding = '0 8px';
+    if (g.notas.some(n => n.t || n.x) && botao.dataset.ok !== '1') {
+      botao.dataset.ok = '1';
+      botao.textContent = 'Apagar?';
+      botao.style.width = 'auto';
+      botao.style.padding = '0 8px';
       setTimeout(() => {
-        if (b.isConnected) {
-          b.dataset.ok = '';
-          b.textContent = '×';
-          b.style.width = '';
-          b.style.padding = '';
+        if (botao.isConnected) {
+          botao.dataset.ok = '';
+          botao.textContent = '×';
+          botao.style.width = '';
+          botao.style.padding = '';
         }
       }, 3000);
       return;
     }
-    mudaFicha(f => f.grupos.splice(+b.dataset.v, 1));
+    mudaFicha(f => f.grupos.splice(+botao.dataset.v, 1));
   },
   nimgver(b) {
-    const n = fichaAberta().grupos[+b.dataset.g].notas[+b.dataset.i],
-      u = n && n.im && n.im[+b.dataset.k];
+    const nota = fichaAberta().grupos[+b.dataset.g].notas[+b.dataset.i],
+      u = nota && nota.im && nota.im[+b.dataset.k];
     if (!u) return;
     abreJanela(
-      `<h3>${esc(n.t || 'Anotação')}</h3><img src="${imagemSegura(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)">` +
+      `<h3>${esc(nota.t || 'Anotação')}</h3><img src="${imagemSegura(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)">` +
         `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
         `</div>`
     );
   },
-  nimgrm(b) {
+  nimgrm(botao) {
     mudaFicha(f => {
-      const n = f.grupos[+b.dataset.g].notas[+b.dataset.i];
-      if (n && n.im) n.im.splice(+b.dataset.k, 1);
+      const n = f.grupos[+botao.dataset.g].notas[+botao.dataset.i];
+      if (n && n.im) n.im.splice(+botao.dataset.k, 1);
     });
   },
   nnova(b) {
     mudaFicha(f => f.grupos[+b.dataset.v].notas.push({ id: uid(), t: '', x: '' }));
   },
-  ndel(b) {
+  ndel(botao) {
     const f = fichaAberta(),
-      n = f.grupos[+b.dataset.g].notas[+b.dataset.v];
-    if ((n.t || n.x) && b.dataset.ok !== '1') {
-      b.dataset.ok = '1';
-      b.textContent = 'Apagar?';
-      b.style.width = 'auto';
-      b.style.padding = '0 8px';
+      n = f.grupos[+botao.dataset.g].notas[+botao.dataset.v];
+    if ((n.t || n.x) && botao.dataset.ok !== '1') {
+      botao.dataset.ok = '1';
+      botao.textContent = 'Apagar?';
+      botao.style.width = 'auto';
+      botao.style.padding = '0 8px';
       setTimeout(() => {
-        if (b.isConnected) {
-          b.dataset.ok = '';
-          b.textContent = '×';
-          b.style.width = '';
-          b.style.padding = '';
+        if (botao.isConnected) {
+          botao.dataset.ok = '';
+          botao.textContent = '×';
+          botao.style.width = '';
+          botao.style.padding = '';
         }
       }, 3000);
       return;
     }
-    mudaFicha(f => f.grupos[+b.dataset.g].notas.splice(+b.dataset.v, 1));
+    mudaFicha(f => f.grupos[+botao.dataset.g].notas.splice(+botao.dataset.v, 1));
   },
   edesconde() {
     const e = caracteristicaEditada;
@@ -733,8 +733,8 @@ Object.assign(act, {
       const e = caracteristicaEditada,
         n = $('#ed-n').value.trim(),
         txt = $('#ed-t').value,
-        v = $('#ed-us').value,
-        u = v === 'nao' ? {} : leUsos();
+        valor = $('#ed-us').value,
+        u = valor === 'nao' ? {} : leUsos();
       if (!u) return;
       fechaJanela();
       mudaFicha(f => {
@@ -746,11 +746,11 @@ Object.assign(act, {
           ant = f.fe[e.k] || {};
         if (n && n !== e.nome) x.n = n;
         const pad = e.B.find(r => tiraAcentos(r.n) === tiraAcentos(e.nome));
-        if (v === 'novo') x.u = { ...u, id: (ant.u && ant.u.id) || 'fe_' + uid() };
-        else if (v === 'nao') {
+        if (valor === 'novo') x.u = { ...u, id: (ant.u && ant.u.id) || 'fe_' + uid() };
+        else if (valor === 'nao') {
           if (pad) x.rid = '';
         } else {
-          const r = e.B.find(z => 'r:' + z.id === v);
+          const r = e.B.find(z => 'r:' + z.id === valor);
           if (r) {
             if (!pad || pad.id !== r.id) x.rid = r.id;
             const mesmo = pad && pad.id === r.id;
@@ -790,19 +790,19 @@ Object.assign(act, {
       lv = $('#ed-l') ? $('#ed-l').value : '';
     fechaJanela();
     if (e.tipo === 'tal') {
-      const f = fichaAberta(),
-        t = f.tl[e.i];
+      const ficha = fichaAberta(),
+        t = ficha.tl[e.i];
       if (e.hb) {
-        const h = CRIACOES[t.k.slice(3)];
-        if (n) h.nome = n;
-        h.r = txt;
-        h.updatedAt = Date.now();
+        const criacao = CRIACOES[t.k.slice(3)];
+        if (n) criacao.nome = n;
+        criacao.r = txt;
+        criacao.updatedAt = Date.now();
         gravaCriacoes();
         registraCriacoes();
-        if (typeof enviaCriacao === 'function') enviaCriacao(h.id);
+        if (typeof enviaCriacao === 'function') enviaCriacao(criacao.id);
         if (n) t.n = n;
         delete t.rx;
-        salvaFicha(f);
+        salvaFicha(ficha);
         desenhaFicha();
       } else
         mudaFicha(f => {
@@ -837,40 +837,40 @@ Object.assign(act, {
       });
     }
     if (e.tipo === 'item') {
-      const f = fichaAberta(),
-        x = f.itens[e.i];
+      const ficha = fichaAberta(),
+        item = ficha.itens[e.i];
       if (e.hb) {
-        const h = CRIACOES[x.k.slice(3)];
-        h.r = txt;
-        h.updatedAt = Date.now();
+        const criacao = CRIACOES[item.k.slice(3)];
+        criacao.r = txt;
+        criacao.updatedAt = Date.now();
         gravaCriacoes();
         registraCriacoes();
-        if (typeof enviaCriacao === 'function') enviaCriacao(h.id);
-      } else x.obs = txt;
-      if (n) x.n = n;
+        if (typeof enviaCriacao === 'function') enviaCriacao(criacao.id);
+      } else item.obs = txt;
+      if (n) item.n = n;
       if (ix) {
-        const old = efeitosDoItem(x) || {},
-          tinha = !!efeitosDoItem(x),
+        const old = efeitosDoItem(item) || {},
+          tinha = !!efeitosDoItem(item),
           keep = {};
         for (const q in old) if (!['ca', 'sv', 'chk', 'atkMag', 'cd', 'set', 'mcl', 'res', 'imu'].includes(q)) keep[q] = old[q];
         const fx = Object.keys({ ...keep, ...(ix.fx || {}) }).length ? { ...keep, ...(ix.fx || {}) } : null,
           mx = ix.mx;
-        x.kg = ix.kg;
-        x.sintReq = ix.sr;
-        if (!x.sintReq) x.sint = false;
-        x.fx = fx;
+        item.kg = ix.kg;
+        item.sintReq = ix.sr;
+        if (!item.sintReq) item.sint = false;
+        item.fx = fx;
         {
-          const tp = poderesDoItem(x).length;
-          if (ix.pw.length || tp || x.pw) x.pw = ix.pw;
-          if (ix.pw.length && !tp) x.eq = true;
+          const tp = poderesDoItem(item).length;
+          if (ix.pw.length || tp || item.pw) item.pw = ix.pw;
+          if (ix.pw.length && !tp) item.eq = true;
         }
-        if (fx && !tinha) x.eq = true;
-        if (mx !== (+x.max || 0)) {
-          x.max = mx;
-          x.cg = Math.min(+x.cg || 0, mx) || mx;
+        if (fx && !tinha) item.eq = true;
+        if (mx !== (+item.max || 0)) {
+          item.max = mx;
+          item.cg = Math.min(+item.cg || 0, mx) || mx;
         }
       }
-      salvaFicha(f);
+      salvaFicha(ficha);
       desenhaFicha();
     }
   },
@@ -893,20 +893,20 @@ Object.assign(act, {
     }
   },
   async salvasenha() {
-    const a = $('#ac-s1').value,
+    const valor = $('#ac-s1').value,
       b2 = $('#ac-s2').value,
       msg = $('#ac-msg');
-    if (a.length < 6) {
+    if (valor.length < 6) {
       msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
       return;
     }
-    if (a !== b2) {
+    if (valor !== b2) {
       msg.textContent = 'As duas senhas não são iguais.';
       return;
     }
     msg.textContent = 'Trocando…';
     try {
-      const r = await SUPABASE.auth.updateUser({ password: a });
+      const r = await SUPABASE.auth.updateUser({ password: valor });
       if (r.error) throw r.error;
       $('#ac-s1').value = '';
       $('#ac-s2').value = '';
@@ -924,18 +924,18 @@ Object.assign(act, {
     });
   },
   compcopia() {
-    const i = $('#comp-l');
+    const elemento = $('#comp-l');
     try {
-      navigator.clipboard.writeText(i.value).then(
+      navigator.clipboard.writeText(elemento.value).then(
         () => mostraRolagem({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' }),
         () => {
-          i.select();
+          elemento.select();
           document.execCommand('copy');
           mostraRolagem({ label: 'Link copiado', total: '✓', det: 'Mande para seus amigos.' });
         }
       );
     } catch (e) {
-      i.select();
+      elemento.select();
       document.execCommand('copy');
     }
   },
@@ -949,49 +949,49 @@ Object.assign(act, {
   },
   munok(b) {
     const i = +b.dataset.v,
-      v = $('#mu-s').value,
+      valor = $('#mu-s').value,
       n = $('#mu-n').value.trim() || 'Munição',
       q = Math.max(0, Math.min(9999, Math.floor(+$('#mu-q').value || 0)));
     fechaJanela();
     mudaFicha(f => {
-      const w = f.armas[i];
-      if (!w) return;
-      if (v === 'nao') {
-        w.mun = '';
+      const arma = f.armas[i];
+      if (!arma) return;
+      if (valor === 'nao') {
+        arma.mun = '';
         return;
       }
       let x;
-      if (v === 'novo') {
+      if (valor === 'novo') {
         x = { k: '', n, q, kg: 0, eq: false, sint: false, max: 0, cg: 0 };
         f.itens.push(x);
         x.mid = uid();
         x.unp = 1;
       } else {
-        x = f.itens[+v.slice(1)];
+        x = f.itens[+valor.slice(1)];
         if (!x) return;
         municaoPrepara(x);
       }
-      w.mun = x.mid;
+      arma.mun = x.mid;
     });
   },
-  munq(b) {
+  munq(botao) {
     mudaFicha(f => {
-      const x = (f.itens || []).find(y => y.mid === b.dataset.v);
+      const x = (f.itens || []).find(y => y.mid === botao.dataset.v);
       if (x) {
-        x.q = Math.max(0, (+x.q || 0) + +b.dataset.k);
+        x.q = Math.max(0, (+x.q || 0) + +botao.dataset.k);
       }
     });
   },
-  munrec(b) {
+  munrec(botao) {
     let r = 0,
       nm = '';
     mudaFicha(f => {
-      const x = (f.itens || []).find(y => y.mid === b.dataset.v);
-      if (x) {
-        r = Math.floor((+x.mg || 0) / 2);
-        nm = x.n;
-        x.q = (+x.q || 0) + r;
-        x.mg = 0;
+      const item = (f.itens || []).find(y => y.mid === botao.dataset.v);
+      if (item) {
+        r = Math.floor((+item.mg || 0) / 2);
+        nm = item.n;
+        item.q = (+item.q || 0) + r;
+        item.mg = 0;
       }
     });
     if (r) mostraRolagem({ label: nm, total: '+' + r, det: 'Metade do que foi disparado, recuperada.' });
@@ -1007,30 +1007,30 @@ Object.assign(act, {
       COMBATE.semMun = false;
     }
   },
-  naoletal(b) {
+  naoletal(botao) {
     const p = MAPA.dnPend;
     if (!p) return;
     p.nl = p.nl ? 0 : 1;
-    b.setAttribute('aria-pressed', !!p.nl);
-    b.textContent = (p.nl ? '✓ ' : '') + 'Não letal';
+    botao.setAttribute('aria-pressed', !!p.nl);
+    botao.textContent = (p.nl ? '✓ ' : '') + 'Não letal';
     clearTimeout(relogioDoAviso);
     relogioDoAviso = setTimeout(() => $('#toast').classList.remove('show'), 12000);
   },
-  ignres(b) {
+  ignres(botao) {
     const p = MAPA.dnPend;
     if (!p) return;
     p.ig = p.ig ? '' : '*';
-    b.setAttribute('aria-pressed', !!p.ig);
-    b.textContent = (p.ig ? '✓ ' : '') + 'Ignorar resistência';
+    botao.setAttribute('aria-pressed', !!p.ig);
+    botao.textContent = (p.ig ? '✓ ' : '') + 'Ignorar resistência';
     clearTimeout(relogioDoAviso);
     relogioDoAviso = setTimeout(() => $('#toast').classList.remove('show'), 12000);
   },
-  aplicadano(b) {
+  aplicadano(botao) {
     const p = MAPA.dnPend;
     if (!p) return;
     p.foi = p.foi || [];
-    const ids = (b.dataset.v === 'todos' ? p.alvos : [b.dataset.v]).filter(id => !p.foi.includes(id)),
-      k = +b.dataset.k || 1;
+    const ids = (botao.dataset.v === 'todos' ? p.alvos : [botao.dataset.v]).filter(id => !p.foi.includes(id)),
+      k = +botao.dataset.k || 1;
     p.foi.push(...ids);
     if (p.alvos.every(id => p.foi.includes(id))) p.ok = 1;
     setTimeout(desenhaIniciativa, 0);
@@ -1055,35 +1055,35 @@ Object.assign(act, {
         avisaNaMesa('✨ Curandeiro Abençoado: você recupera ' + p.cv + ' PV.');
       }
     }
-    b.disabled = true;
-    b.textContent = '✓ aplicado';
+    botao.disabled = true;
+    botao.textContent = '✓ aplicado';
   },
-  trtog(b) {
+  trtog(botao) {
     mudaFicha(f => {
       f.treinoX = f.treinoX || {};
-      const k = b.dataset.v;
+      const k = botao.dataset.v;
       f.treinoX[k] = !f.treinoX[k];
     });
   },
   trarmadd() {
-    const n = $('#tr-arma').value;
-    if (!n) return;
+    const valor = $('#tr-arma').value;
+    if (!valor) return;
     mudaFicha(f => {
       f.treinoX = f.treinoX || {};
-      f.treinoX.armas = [...new Set([...(f.treinoX.armas || []), n])];
+      f.treinoX.armas = [...new Set([...(f.treinoX.armas || []), valor])];
     });
   },
-  trarmrm(b) {
+  trarmrm(botao) {
     mudaFicha(f => {
       f.treinoX = f.treinoX || {};
-      f.treinoX.armas = (f.treinoX.armas || []).filter(x => x !== b.dataset.v);
+      f.treinoX.armas = (f.treinoX.armas || []).filter(x => x !== botao.dataset.v);
     });
   },
-  tema(b) {
+  tema(botao) {
     mudaFicha(f => {
       f.tema = f.tema || {};
-      const k = b.dataset.k,
-        v = b.dataset.v;
+      const k = botao.dataset.k,
+        v = botao.dataset.v;
       if (v) f.tema[k] = v;
       else delete f.tema[k];
     });
@@ -1102,10 +1102,10 @@ Object.assign(act, {
     criacaoAberta.rar = b.dataset.v;
     redesenhaEditor();
   },
-  iemag(b) {
-    const v = +b.dataset.v;
-    criacaoAberta[b.dataset.k] = v;
-    if (b.dataset.k === 'bt') {
+  iemag(botao) {
+    const v = +botao.dataset.v;
+    criacaoAberta[botao.dataset.k] = v;
+    if (botao.dataset.k === 'bt') {
       criacaoAberta.bd = v;
       criacaoAberta._sep = false;
     }
@@ -1115,11 +1115,11 @@ Object.assign(act, {
     criacaoAberta._sep = true;
     redesenhaEditor('#ie-bt');
   },
-  iemais(b) {
-    const i = $('#ie-' + b.dataset.k),
-      v = Math.max(+i.min, Math.min(+i.max, (+i.value || 0) + +b.dataset.d));
+  iemais(botao) {
+    const i = $('#ie-' + botao.dataset.k),
+      v = Math.max(+i.min, Math.min(+i.max, (+i.value || 0) + +botao.dataset.d));
     i.value = v;
-    criacaoAberta[b.dataset.k] = v;
+    criacaoAberta[botao.dataset.k] = v;
     previaDoItem();
   },
   iebadd(b) {
@@ -1154,19 +1154,19 @@ Object.assign(act, {
       return;
     }
     const eqT = !!o.sub;
-    mudaFicha(f => {
+    mudaFicha(ficha => {
       if (eqT) {
-        atualizaDefesas(f);
-        equipamentoDeCriacao(f, CRIACOES[o.id]);
+        atualizaDefesas(ficha);
+        equipamentoDeCriacao(ficha, CRIACOES[o.id]);
         return;
       }
-      adicionaItem(f, 'hb_' + o.id);
+      adicionaItem(ficha, 'hb_' + o.id);
       {
-        const it = f.itens[f.itens.length - 1];
-        if (it && o.sint && itensSintonizados(f) < 3) {
-          it.sint = true;
-          it.eq = true;
-        } else if (it && !o.sint && (o.pw.length || (TALENTOS_E_ITENS.I['hb_' + o.id] || {}).fx)) it.eq = true;
+        const item = ficha.itens[ficha.itens.length - 1];
+        if (item && o.sint && itensSintonizados(ficha) < 3) {
+          item.sint = true;
+          item.eq = true;
+        } else if (item && !o.sint && (o.pw.length || (TALENTOS_E_ITENS.I['hb_' + o.id] || {}).fx)) item.eq = true;
       }
     });
     mostraRolagem({
@@ -1182,7 +1182,7 @@ Object.assign(act, {
       g = f.invGrupos.find(x => x.id === b.dataset.v);
     if (g) janelaDoGrupo(f, g);
   },
-  invgok(b) {
+  invgok(botao) {
     const n = $('#ig-n').value.trim().slice(0, 40);
     if (!n) {
       $('#ig-n').focus();
@@ -1190,23 +1190,23 @@ Object.assign(act, {
     }
     const pai = $('#ig-p').value,
       tipos = [...document.querySelectorAll('.igt:checked')].map(x => x.value),
-      gid = b.dataset.g,
-      mv = b.dataset.m;
+      gid = botao.dataset.g,
+      mv = botao.dataset.m;
     fechaJanela();
-    mudaFicha(f => {
-      atualizaGruposDoInventario(f);
-      let g = gid && f.invGrupos.find(x => x.id === gid);
+    mudaFicha(ficha => {
+      atualizaGruposDoInventario(ficha);
+      let g = gid && ficha.invGrupos.find(x => x.id === gid);
       if (g) {
         g.n = n;
-        g.pai = gruposDentro(f, g.id).has(pai) ? g.pai : pai;
+        g.pai = gruposDentro(ficha, g.id).has(pai) ? g.pai : pai;
         g.tipos = tipos;
       } else {
         g = { id: uid(), n, pai, tipos };
-        f.invGrupos.push(g);
+        ficha.invGrupos.push(g);
       }
       if (mv) {
         const [k, ix] = mv.split(':'),
-          arr = k === 'w' ? f.armas : k === 'd' ? f.defesa : f.itens,
+          arr = k === 'w' ? ficha.armas : k === 'd' ? ficha.defesa : ficha.itens,
           o = arr[+ix];
         if (o) o.grupo = g.id;
       }

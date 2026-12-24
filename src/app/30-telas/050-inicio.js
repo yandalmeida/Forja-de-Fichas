@@ -1,10 +1,10 @@
 /* ================= INÍCIO ================= */
-const opcoesDeSubclasse = (cl, sel, f) =>
+const opcoesDeSubclasse = (classe, sel, ficha) =>
   `<option value="">— escolher —</option>` +
   opcoesComSelo(
-    Object.entries(REGRAS_DND.SUB[cl] || {}).filter(([k, v]) => pacoteLiberado(f, v) || k === sel),
+    Object.entries(REGRAS_DND.SUB[classe] || {}).filter(([k, v]) => pacoteLiberado(ficha, v) || k === sel),
     sel,
-    f
+    ficha
   ) +
   `<option value="custom"${sel === 'custom' ? ' selected' : ''}>Outra / homebrew…</option>`;
 const nomeDaSubclasse = (cl, sk, txt) =>
@@ -19,31 +19,31 @@ const ordemDasFichas = () => {
   }
 };
 const arrasteDeFicha = {};
-document.addEventListener('pointerdown', e => {
-  const h = e.target.closest && e.target.closest('.fcdrag');
-  if (!h) return;
-  e.preventDefault();
-  const card = h.closest('.fc');
+document.addEventListener('pointerdown', evento => {
+  const elemento = evento.target.closest && evento.target.closest('.fcdrag');
+  if (!elemento) return;
+  evento.preventDefault();
+  const card = elemento.closest('.fc');
   if (!card) return;
   arrasteDeFicha.el = card;
-  arrasteDeFicha.id = h.dataset.drag;
+  arrasteDeFicha.id = elemento.dataset.drag;
   arrasteDeFicha.moved = false;
   card.classList.add('arrastando');
   document.body.classList.add('arrastandoFc');
   try {
-    h.setPointerCapture(e.pointerId);
+    elemento.setPointerCapture(evento.pointerId);
   } catch (x) {}
 });
-document.addEventListener('pointermove', e => {
+document.addEventListener('pointermove', evento => {
   if (!arrasteDeFicha.el) return;
-  const alvo = document.elementFromPoint(e.clientX, e.clientY),
-    c = alvo && alvo.closest && alvo.closest('#lista .fc');
-  if (!c || c === arrasteDeFicha.el) return;
-  const r = c.getBoundingClientRect(),
+  const alvo = document.elementFromPoint(evento.clientX, evento.clientY),
+    elemento = alvo && alvo.closest && alvo.closest('#lista .fc');
+  if (!elemento || elemento === arrasteDeFicha.el) return;
+  const r = elemento.getBoundingClientRect(),
     depois =
-      e.clientY > r.top + r.height / 2 ||
-      (e.clientY > r.top && e.clientX > r.left + r.width / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 2);
-  c.parentNode.insertBefore(arrasteDeFicha.el, depois ? c.nextSibling : c);
+      evento.clientY > r.top + r.height / 2 ||
+      (evento.clientY > r.top && evento.clientX > r.left + r.width / 2 && Math.abs(evento.clientY - (r.top + r.height / 2)) < r.height / 2);
+  elemento.parentNode.insertBefore(arrasteDeFicha.el, depois ? elemento.nextSibling : elemento);
   arrasteDeFicha.moved = true;
 });
 function terminaArrasteDeFicha() {
@@ -54,10 +54,10 @@ function terminaArrasteDeFicha() {
   arrasteDeFicha.el = null;
   if (!mov) return;
   [...document.querySelectorAll('#lista .fc')].forEach((c, i) => {
-    const f = fichas[c.dataset.id];
-    if (f && f.ordem !== i) {
-      f.ordem = i;
-      salvaFicha(f);
+    const ficha = fichas[c.dataset.id];
+    if (ficha && ficha.ordem !== i) {
+      ficha.ordem = i;
+      salvaFicha(ficha);
     }
   });
 }
@@ -82,20 +82,20 @@ const CLCOR = {
 function corFicha(f) {
   return corDoTema(f) || (ehCpr(f) ? 'var(--acc)' : '') || CLCOR[((f.classes || [])[0] || {}).c] || 'var(--acc)';
 }
-function avatarFicha(f) {
+function avatarFicha(ficha) {
   return (
-    `<span class="av" aria-hidden="true"${corDoAnel(f) ? ` style="border-color:${corDoAnel(f)}"` : ''}>` +
-    (f.foto
-      ? `<img src="${f.foto}" alt=""${enquadramentoDaFoto(f) ? ` style="${estiloDaFoto(f)}"` : ''}>`
-      : esc((String(f.nome || '?').trim()[0] || '?').toUpperCase())) +
+    `<span class="av" aria-hidden="true"${corDoAnel(ficha) ? ` style="border-color:${corDoAnel(ficha)}"` : ''}>` +
+    (ficha.foto
+      ? `<img src="${ficha.foto}" alt=""${enquadramentoDaFoto(ficha) ? ` style="${estiloDaFoto(ficha)}"` : ''}>`
+      : esc((String(ficha.nome || '?').trim()[0] || '?').toUpperCase())) +
     `</span>`
   );
 }
-function vidaHTML(f, c) {
-  const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0));
+function vidaHTML(ficha, contas) {
+  const p = Math.max(0, Math.min(100, contas.pv ? (ficha.pv.atual / contas.pv) * 100 : 0));
   return (
-    `<div class="vida"><span>PV ${f.pv.atual}/${c.pv}</span><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%">` +
-    `</u></i><span>CA ${c.ca}</span><span>Nível ${c.lvl}</span></div>`
+    `<div class="vida"><span>PV ${ficha.pv.atual}/${contas.pv}</span><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%">` +
+    `</u></i><span>CA ${contas.ca}</span><span>Nível ${contas.lvl}</span></div>`
   );
 }
 /* quem já tem ficha vê primeiro a última que usou e a mesa aberta, em vez da apresentação */
@@ -126,11 +126,12 @@ function desenhaListaDeFichas() {
     meu = f => (meuId ? f.dono === meuId : !f.dono),
     fora = meuId && nuvemOk ? todas.filter(f => !f.dono) : [];
   const L0 = todas.filter(meu),
-    q = tiraAcentos(buscaDeFicha.trim()),
+    busca = tiraAcentos(buscaDeFicha.trim()),
     ord = ordemDasFichas();
   const l = L0.filter(
     f =>
-      !q || tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [linhaDasClasses(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(q)
+      !busca ||
+      tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [linhaDasClasses(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(busca)
   ).sort(
     ord === 'nome'
       ? (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))
@@ -140,14 +141,14 @@ function desenhaListaDeFichas() {
           ? (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)
           : (a, b) => (a.ordem ?? -1) - (b.ordem ?? -1) || (b.updatedAt || 0) - (a.updatedAt || 0)
   );
-  const podeArr = ord === 'manual' && !q && l.length > 1;
+  const podeArr = ord === 'manual' && !busca && l.length > 1;
   {
-    const ct = $('#fichaCtl');
-    if (ct) {
-      if (L0.length < 2) ct.innerHTML = '';
-      else if (!$('#fq') || +ct.dataset.n >= 4 !== L0.length >= 4) {
-        ct.dataset.n = L0.length;
-        ct.innerHTML =
+    const elemento = $('#fichaCtl');
+    if (elemento) {
+      if (L0.length < 2) elemento.innerHTML = '';
+      else if (!$('#fq') || +elemento.dataset.n >= 4 !== L0.length >= 4) {
+        elemento.dataset.n = L0.length;
+        elemento.innerHTML =
           `<div class="fcctl">` +
           (L0.length >= 4
             ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(buscaDeFicha)}">`
@@ -171,28 +172,28 @@ function desenhaListaDeFichas() {
     if (hr) hr.classList.toggle('temfichas', L0.length > 0);
   }
   desenhaContinuar(L0);
-  $('#nfichas').textContent = L0.length ? (q ? l.length + ' de ' : '') + L0.length + (L0.length > 1 ? ' personagens' : ' personagem') : '';
+  $('#nfichas').textContent = L0.length ? (busca ? l.length + ' de ' : '') + L0.length + (L0.length > 1 ? ' personagens' : ' personagem') : '';
   $('#lista').innerHTML =
     L0.length && !l.length
       ? '<div class="info">Nenhuma ficha encontrada para essa busca.</div>'
       : l.length
         ? l
-            .map(f => {
-              const c = ehCpr(f) ? null : calcula(f);
+            .map(ficha => {
+              const c = ehCpr(ficha) ? null : calcula(ficha);
               return (
-                `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(f.id)}" role="button" tabindex="0" style="--cf:` +
-                `${corFicha(f)}">` +
+                `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(ficha.id)}" role="button" tabindex="0" style="--cf:` +
+                `${corFicha(ficha)}">` +
                 (podeArr
-                  ? `<span class="fcdrag" data-a="nada" data-drag="${esc(f.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(f.nome || 'ficha')}">⠿</span>`
+                  ? `<span class="fcdrag" data-a="nada" data-drag="${esc(ficha.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(ficha.nome || 'ficha')}">⠿</span>`
                   : '') +
                 `<button` +
-                ` class="fcmenu" data-a="fcmenu" data-id="${esc(f.id)}" aria-label="Ações de ${esc(f.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button>` +
-                (`<div class="fci">${avatarFicha(f)}<div><h3>${esc(f.nome || 'Sem nome')}</h3><div class="meta">` +
-                  (ehCpr(f)
-                    ? esc(cpLinha(f))
-                    : esc(linhaDasClasses(f)) + '<br>' + esc([(especieDe(f) || {}).n, (antecedenteDe(f) || {}).n].filter(Boolean).join(' · '))) +
+                ` class="fcmenu" data-a="fcmenu" data-id="${esc(ficha.id)}" aria-label="Ações de ${esc(ficha.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button>` +
+                (`<div class="fci">${avatarFicha(ficha)}<div><h3>${esc(ficha.nome || 'Sem nome')}</h3><div class="meta">` +
+                  (ehCpr(ficha)
+                    ? esc(cpLinha(ficha))
+                    : esc(linhaDasClasses(ficha)) + '<br>' + esc([(especieDe(ficha) || {}).n, (antecedenteDe(ficha) || {}).n].filter(Boolean).join(' · '))) +
                   `</div>`) +
-                `</div></div>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, c)}</div>`
+                `</div></div>${ehCpr(ficha) ? cpVidaHTML(ficha) : vidaHTML(ficha, c)}</div>`
               );
             })
             .join('')
@@ -209,11 +210,11 @@ function desenhaListaDeFichas() {
         (` 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>` +
           fora
             .map(
-              f =>
+              ficha =>
                 `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)">` +
-                `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(f.nome || 'Sem nome')}</b><br><small class="mute">${esc(linhaDasClasses(f))}</small>` +
-                `</span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(f.id)}">É minha: enviar para a conta</button>` +
-                `<button class="btn ghost sm" data-a="foradel" data-id="${esc(f.id)}">Tirar deste aparelho</button></div>`
+                `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(ficha.nome || 'Sem nome')}</b><br><small class="mute">${esc(linhaDasClasses(ficha))}</small>` +
+                `</span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(ficha.id)}">É minha: enviar para a conta</button>` +
+                `<button class="btn ghost sm" data-a="foradel" data-id="${esc(ficha.id)}">Tirar deste aparelho</button></div>`
             )
             .join('') +
           `</div>`)

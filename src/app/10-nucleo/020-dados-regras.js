@@ -194,15 +194,15 @@ const municaoBonus = (f, w) => {
     m = x && String(x.n).match(/\+(\d)\b/);
   return m ? +m[1] : 0;
 };
-function municaoPode(f, w, go) {
-  if (!w.mun) return true;
-  const x = itemDeMunicao(f, w);
+function municaoPode(ficha, arma, go) {
+  if (!arma.mun) return true;
+  const x = itemDeMunicao(ficha, arma);
   if (!x || (+x.q || 0) > 0 || COMBATE.semMun) return true;
-  const i = f.armas.indexOf(w),
+  const i = ficha.armas.indexOf(arma),
     trava = SESSAO && !SESSAO.souMestre && tokenDaFichaAberta() && economiaLigada(tokenDaFichaAberta()) && limiteDeAcoesLigado();
   COMBATE.munGo = go;
   abreJanela(
-    `<h3>Sem munição</h3><p><b>${esc(w.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
+    `<h3>Sem munição</h3><p><b>${esc(arma.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
       (`<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>` +
         (trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>') +
         `<button` +
@@ -211,22 +211,22 @@ function municaoPode(f, w, go) {
   );
   return false;
 }
-function municaoGasta(f, w) {
-  if (!w.mun || (soLeitura && f.id === ID_SO_LEITURA)) return;
-  const x = itemDeMunicao(f, w);
+function municaoGasta(ficha, w) {
+  if (!w.mun || (soLeitura && ficha.id === ID_SO_LEITURA)) return;
+  const x = itemDeMunicao(ficha, w);
   if (!x || !((+x.q || 0) > 0)) return;
   x.q = +x.q - 1;
   x.mg = (+x.mg || 0) + 1;
-  salvaFicha(f);
+  salvaFicha(ficha);
   const n = x.q;
   if (n <= 5) setTimeout(() => avisaNaMesa(n ? '🎯 ' + x.n + ': resta' + (n > 1 ? 'm ' : ' ') + n + '.' : '🎯 Acabou: ' + x.n + '.'), 500);
   if (view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) setTimeout(desenhaFicha, 0);
 }
 /* linha na lista de ataques */
-function municaoLinha(f, w, i) {
+function municaoLinha(ficha, w, i) {
   if (!usaMunicao(w) && !w.mun) return '';
-  const x = itemDeMunicao(f, w),
-    ro = soLeitura && f.id === ID_SO_LEITURA;
+  const x = itemDeMunicao(ficha, w),
+    ro = soLeitura && ficha.id === ID_SO_LEITURA;
   if (!x)
     return w.mun === '' || ro
       ? ''
@@ -248,15 +248,15 @@ function municaoLinha(f, w, i) {
       `</span>`)
   );
 }
-function armaInfoHTML(n, f) {
-  if (!n) return 'Escolha uma arma básica para copiar dano, propriedades, alcance, proficiência e maestria.';
-  const M = PROFS.MPROP[PROFS.MAEST[n]],
+function armaInfoHTML(nome, ficha) {
+  if (!nome) return 'Escolha uma arma básica para copiar dano, propriedades, alcance, proficiência e maestria.';
+  const M = PROFS.MPROP[PROFS.MAEST[nome]],
     p = [
-      ...((ARMAS_DND.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []),
-      ...propriedadesDaArma(n).map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
+      ...((ARMAS_DND.find(x => x[0] === nome) || [])[3] === 'f' ? ['Acuidade'] : []),
+      ...propriedadesDaArma(nome).map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
     ],
-    r = ALCANCE_D[n] || ALCANCE_A[n],
-    tem = f && M && !!maestriaDaArma(f, n, { nome: n, base: n });
+    r = ALCANCE_D[nome] || ALCANCE_A[nome],
+    tem = ficha && M && !!maestriaDaArma(ficha, nome, { nome: nome, base: nome });
   return [
     p.length ? '<b>Propriedades:</b> ' + esc(p.join(', ')) : '',
     r ? '<b>Alcance:</b> ' + r.map(x => String(x).replace('.', ',')).join('/') + ' m' : '',
@@ -265,12 +265,12 @@ function armaInfoHTML(n, f) {
         esc(M[0]) +
         ' — ' +
         esc(M[1]) +
-        (f
-          ? f.sis === '2014'
+        (ficha
+          ? ficha.sis === '2014'
             ? ' <span class="mute">(só na regra 2024)</span>'
             : tem
               ? ' <span style="color:var(--ok)">✓ você tem</span>'
-              : ' <span class="mute">(vale se você tiver maestria com ' + esc(n) + ')</span>'
+              : ' <span class="mute">(vale se você tiver maestria com ' + esc(nome) + ')</span>'
           : '')
       : ''
   ]
@@ -463,11 +463,11 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: 1, de: x.esc } : undefined, it: [['Roupas comuns', 1, 1.5]], po: x.po };
   }
 }
-const opcoesDeClasse = (o, sel, semPrest) =>
+const opcoesDeClasse = (ficha, sel, semPrest) =>
   opcoesComSelo(
-    Object.entries(CLASSES).filter(([k, v]) => (especieLiberada(o, v) && !(semPrest && v.prest)) || k === sel),
+    Object.entries(CLASSES).filter(([k, v]) => (especieLiberada(ficha, v) && !(semPrest && v.prest)) || k === sel),
     sel,
-    o
+    ficha
   );
 {
   const nomes = new Set(Object.values(LIVROS_DND.ITM).map(v => v.n.toLowerCase()));
@@ -484,15 +484,15 @@ const opcoesDeClasse = (o, sel, semPrest) =>
     TALENTOS_E_ITENS.I['m_' + k] = { ...v, cat: 'Mágico', pk: v.pk || 'dmg', fx: v.fx || null, cargas: v.cargas || 0 };
   }
 }
-const especieLiberada = (o, v) =>
-  ehSw(o)
-    ? ehPacoteSw(v.pk) && pacotesDaFicha(o).has(v.pk)
+const especieLiberada = (ficha, v) =>
+  ehSw(ficha)
+    ? ehPacoteSw(v.pk) && pacotesDaFicha(ficha).has(v.pk)
     : ehPacoteSw(v.pk)
       ? false
-      : !v.pk || v.pk === 'hb' || (o && o.sis === 'hb') || ((o && o.packs) || []).includes(v.pk);
-const opcoesDeMagia = (o, sel) =>
+      : !v.pk || v.pk === 'hb' || (ficha && ficha.sis === 'hb') || ((ficha && ficha.packs) || []).includes(v.pk);
+const opcoesDeMagia = (ficha, sel) =>
   opcoesComSelo(
-    Object.entries(especiesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
+    Object.entries(especiesDaEdicao(ficha)).filter(([k, v]) => especieLiberada(ficha, v) || k === sel),
     sel,
-    o
+    ficha
   );

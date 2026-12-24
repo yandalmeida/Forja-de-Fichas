@@ -120,10 +120,10 @@ const meuTokenNoCombate = t => !!(t && (t.membro === usuarioLogado.id || (!t.mem
 function ehMinhaVez() {
   const I = objetoDaIniciativa();
   if (!I || !I.dados || !I.dados.on) return false;
-  const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
-  if (!e || !e.dados) return false;
-  if (e.dados.u === usuarioLogado.id) return true;
-  return [e.dados.tok, ...(e.dados.toks || [])].some(id => meuTokenNoCombate(id && MAPA.toks.get(id)));
+  const objeto = OBJETOS_DA_MESA.m.get(I.dados.vez);
+  if (!objeto || !objeto.dados) return false;
+  if (objeto.dados.u === usuarioLogado.id) return true;
+  return [objeto.dados.tok, ...(objeto.dados.toks || [])].some(id => meuTokenNoCombate(id && MAPA.toks.get(id)));
 }
 function podeAgir(go) {
   if (COMBATE.passe) {
@@ -190,11 +190,11 @@ const entradasDaIniciativa = () =>
 /* uma entrada pode valer por um grupo: dados.toks */
 const entradaTemToken = (e, t) =>
   !!(e && e.dados && t) && (e.dados.tok === t.id || (e.dados.toks || []).includes(t.id) || (!!e.dados.u && t.membro === e.dados.u));
-function ehAVezDoToken(t) {
+function ehAVezDoToken(token) {
   const I = objetoDaIniciativa();
   if (!I || !I.dados.on) return false;
   const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
-  return entradaTemToken(e, t);
+  return entradaTemToken(e, token);
 }
 const regraMarcada = k => (k === 'pvp' ? pvpLigado() : k === 'rec' || k === 'grp' || k === 'flq' ? configDoCombate()[k] === true : regraLigada(k));
 /* barra de vida e reação de quem está na ordem; jogador só vê a vida de quem tem a vida pública */

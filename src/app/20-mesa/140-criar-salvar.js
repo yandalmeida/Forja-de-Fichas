@@ -269,9 +269,9 @@ function arteDeTokenCena(g, k, R_) {
   g.globalAlpha = 1;
 }
 function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
-  const c = document.createElement('canvas');
-  c.width = c.height = S_;
-  const g = c.getContext('2d');
+  const elemento = document.createElement('canvas');
+  elemento.width = elemento.height = S_;
+  const g = elemento.getContext('2d');
   g.scale(S_ / 256, S_ / 256);
   const R_ = arteDeTokenSorte(ic + cor + cena);
   g.save();
@@ -398,7 +398,7 @@ function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
   g.arc(128, 128, 119.4, 0, 7);
   g.stroke();
   g.restore();
-  return c;
+  return elemento;
 }
 const BANCO_DE_TOKENS_CACHE = {};
 function arteDeTokenURL(ic, cor, cena, S_ = 256) {
@@ -559,12 +559,12 @@ const ARTE_DE_TOKEN_MONSTRO = [
     [/prata/, '#c4ced8', 'neve']
   ];
 function arteDoMonstro(m, S_) {
-  const n = tiraAcentos(m.nome || ''),
+  const busca = tiraAcentos(m.nome || ''),
     t = String(m.tipoM || ''),
-    q = ARTE_DE_TOKEN_MONSTRO.find(([r]) => r.test(n));
+    q = ARTE_DE_TOKEN_MONSTRO.find(([r]) => r.test(busca));
   let x = q && tokenGenericoN(q[1]);
   if (x && x[1] === 'Dragão') {
-    const c = ARTE_DE_TOKEN_ARRASTA.find(([r]) => r.test(n));
+    const c = ARTE_DE_TOKEN_ARRASTA.find(([r]) => r.test(busca));
     return c ? arteDeTokenURL(x[2], c[1], c[2], S_) : imagemGenerica(x, S_);
   }
   if (!x) {

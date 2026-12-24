@@ -71,34 +71,34 @@ const tamanhoDaCelula = () => Math.max(5, +gradeDoMapa().cel || 70);
 const podeMexerNoToken = t => !!(SESSAO && (SESSAO.souMestre || t.dono === usuarioLogado.id));
 const imagemSegura = u => (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '');
 const fichasEmCache = {};
-function fichaDoMembro(u) {
-  const m = membrosDaMesa.find(x => x.user_id === u);
+function fichaDoMembro(membro) {
+  const m = membrosDaMesa.find(x => x.user_id === membro);
   if (!m) return {};
-  const loc = usuarioLogado && u === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id] && !fichas[m.ficha_id].deleted ? fichas[m.ficha_id] : null,
+  const loc = usuarioLogado && membro === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id] && !fichas[m.ficha_id].deleted ? fichas[m.ficha_id] : null,
     src = loc || m.ficha;
   if (!src) return { m };
   const k = (loc ? 'L' : '') + (src.updatedAt || 0) + ':' + (src.id || '');
-  if (fichasEmCache[u] && fichasEmCache[u].k === k) return fichasEmCache[u];
+  if (fichasEmCache[membro] && fichasEmCache[membro].k === k) return fichasEmCache[membro];
   let f,
-    c = null;
+    contas = null;
   try {
     f = arrumaFicha(clone(src));
     if (ehCpr(f) !== mesaEhCyberpunk(SESSAO)) f = null;
     else if (ehCpr(f)) {
-      c = cpCalcula(f);
+      contas = cpCalcula(f);
       const A = f.cp.armad;
-      c.ca = A.corpo && A.corpo.k ? A.corpo.pbAt : 0;
-    } else c = calcula(f);
+      contas.ca = A.corpo && A.corpo.k ? A.corpo.pbAt : 0;
+    } else contas = calcula(f);
   } catch (e) {
     f = null;
   }
-  return (fichasEmCache[u] = { k, m, f, c });
+  return (fichasEmCache[membro] = { k, m, f, c: contas });
 }
 /* ---- montaria: o vínculo fica só no cavaleiro (dados.mont = id da montaria); o lado da montaria é deduzido ---- */
-const montariaDe = t => {
-  const id = t && t.dados && t.dados.mont,
+const montariaDe = token => {
+  const id = token && token.dados && token.dados.mont,
     m = id && MAPA.toks.get(id);
-  return m && m !== t ? m : null;
+  return m && m !== token ? m : null;
 };
 const cavaleiroDe = m => {
   if (!m) return null;
@@ -109,18 +109,18 @@ const montariaImagemDe = r => {
   const F_ = r && r.membro ? fichaDoMembro(r.membro) : {};
   return !!(F_.f && F_.f.tokImgMont && !(r.dados && r.dados.forma));
 };
-const montariaInfo = t => {
-  const m = montariaDe(t),
-    c = cavaleiroDe(t);
-  return { mont: m ? m.id : null, cav: c ? c.id : null, imgMont: !!(m && montariaImagemDe(t)) };
+const montariaInfo = token => {
+  const m = montariaDe(token),
+    c = cavaleiroDe(token);
+  return { mont: m ? m.id : null, cav: c ? c.id : null, imgMont: !!(m && montariaImagemDe(token)) };
 };
 /* quem grava o cavaleiro: o dono da ficha; token sem ficha, quem o criou (ou o mestre) */
 function infoDoToken(t) {
   const F_ = t.membro ? fichaDoMembro(t.membro) : {},
     f = F_.f,
     c = F_.c,
-    d = t.dados || {},
-    f2 = !!(d.forma && (MAPA.imgs2[t.id] || d.nome2 || (f && f.tokImg2)));
+    dados = t.dados || {},
+    f2 = !!(dados.forma && (MAPA.imgs2[t.id] || dados.nome2 || (f && f.tokImg2)));
   const cd_ = (F_.m && F_.m.card) || {},
     nome0 = t.nome || (f && f.nome) || cd_.nome || (F_.m && F_.m.nick) || 'Token',
     img0 = imagemSegura(t.membro ? (f && (tokenPvEstilo(f, c) || {}).img) || (f && (f.tokImg || f.foto)) || MAPA.imgs[t.id] || cd_.foto : MAPA.imgs[t.id]);
@@ -132,13 +132,13 @@ function infoDoToken(t) {
           : [Math.max(0, +f.pv.atual || 0), c.pv]
         : cpv
           ? [Math.max(0, +cpv.a || 0), +cpv.m]
-          : +d.max
-            ? [Math.max(0, +d.hp || 0), +d.max]
+          : +dados.max
+            ? [Math.max(0, +dados.hp || 0), +dados.max]
             : null,
-    temp = f && c ? Math.max(0, +f.pv.temp || 0) : cpv ? Math.max(0, +cpv.t || 0) : Math.max(0, +d.temp || 0),
-    caB = (d.efs || []).reduce((a, e) => a + (+e.ca || 0), 0),
-    ca0 = f && c ? c.ca : cpv && cpv.ca != null ? +cpv.ca : d.ca !== undefined && d.ca !== '' ? +d.ca : null,
-    caM = (d.efs || []).reduce(
+    temp = f && c ? Math.max(0, +f.pv.temp || 0) : cpv ? Math.max(0, +cpv.t || 0) : Math.max(0, +dados.temp || 0),
+    caB = (dados.efs || []).reduce((a, e) => a + (+e.ca || 0), 0),
+    ca0 = f && c ? c.ca : cpv && cpv.ca != null ? +cpv.ca : dados.ca !== undefined && dados.ca !== '' ? +dados.ca : null,
+    caM = (dados.efs || []).reduce(
       (a, e) =>
         !e.cm
           ? a
@@ -150,8 +150,8 @@ function infoDoToken(t) {
                   ? !f.armadura || f.armadura === 'nenhuma'
                     ? 13 + c.m.des + (f.escudo ? 2 : 0)
                     : 0
-                  : d.mon
-                    ? 13 + Math.floor((((d.mon.at || {}).des || 10) - 10) / 2)
+                  : dados.mon
+                    ? 13 + Math.floor((((dados.mon.at || {}).des || 10) - 10) / 2)
                     : 0
             ),
       0
@@ -159,7 +159,7 @@ function infoDoToken(t) {
     ca = ca0 == null ? null : Math.max(ca0 + caB, caM);
   const imgM = !f2 && f && f.tokImgMont && montariaDe(t) ? imagemSegura(f.tokImgMont) : '';
   return {
-    nome: f2 && d.nome2 ? d.nome2 : nome0,
+    nome: f2 && dados.nome2 ? dados.nome2 : nome0,
     nome0,
     img: imgM || (f2 && (MAPA.imgs2[t.id] || (f && f.tokImg2)) ? imagemSegura(MAPA.imgs2[t.id] || f.tokImg2) : img0),
     cor: t.cor || (f && (corDoAnel(f) || corDoTema(f))) || '#b3263a',
@@ -169,9 +169,9 @@ function infoDoToken(t) {
     ca,
     ficha: !!f,
     f,
-    pub: !!t.membro || !!d.pub,
+    pub: !!t.membro || !!dados.pub,
     cond: (() => {
-      const L = Array.isArray(d.cond) ? [...d.cond] : [];
+      const L = Array.isArray(dados.cond) ? [...dados.cond] : [];
       if (f && f.conc && !L.includes('concentrando')) L.push('concentrando');
       if (f && pv && pv[1] > 0 && pv[0] === 0) {
         const k = ehCpr(f) ? (f.cp.morto ? 'morto' : '') : (f.morte || {}).f >= 3 ? 'morto' : 'inconsciente';
@@ -179,9 +179,9 @@ function infoDoToken(t) {
       }
       return L;
     })(),
-    exa: +d.exa || 0,
+    exa: +dados.exa || 0,
     forma: f2,
-    mon: d.mon || null,
+    mon: dados.mon || null,
     ...montariaInfo(t)
   };
 }

@@ -96,7 +96,7 @@ function d20Rola(n) {
     d20Fim(n);
     return;
   }
-  const G = $('#d20gira'),
+  const elemento = $('#d20gira'),
     t = $('#d20n'),
     s = () => (Math.random() < 0.5 ? -1 : 1),
     A_ = [s() * 2, s() * 3, s()].map(v => v * Math.PI * 2),
@@ -104,8 +104,8 @@ function d20Rola(n) {
     t0 = performance.now();
   let visto = 0;
   $('#d20est').style.display = 'none';
-  G.innerHTML = '<path class="l1"/><path class="l2"/>';
-  const [a, b] = G.children;
+  elemento.innerHTML = '<path class="l1"/><path class="l2"/>';
+  const [a, b] = elemento.children;
   const passo = T => {
     const q = Math.min(1, (T - t0) / D);
     if (q >= 1) {
@@ -118,7 +118,7 @@ function d20Rola(n) {
     a.setAttribute('d', x);
     b.setAttribute('d', y);
     const p = q < 0.62 ? Math.sin((q / 0.62) * Math.PI) * 26 : Math.sin(((q - 0.62) / 0.38) * Math.PI) * 6;
-    G.setAttribute('transform', `translate(0 ${(-p).toFixed(1)})`);
+    elemento.setAttribute('transform', `translate(0 ${(-p).toFixed(1)})`);
     /* o número só aparece quando o dado já está quase parado; até lá passa por outros valores */
     t.style.opacity = q < 0.5 ? 0 : (q - 0.5) * 1.4;
     if (q >= 0.5 && q < 0.88 && T - visto > 90) {

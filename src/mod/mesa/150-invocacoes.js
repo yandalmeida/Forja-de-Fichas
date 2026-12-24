@@ -75,7 +75,7 @@ function invocacaoFormaHTML(k, lv, nome) {
       `</div>`)
   );
 }
-async function criaInvocacao(f, lv, k, forma, nome) {
+async function criaInvocacao(ficha, lv, k, forma, nome) {
   const eu = meuTokenNaCena(),
     D = MAGIAS_DE_INVOCAR[k];
   if (!SESSAO || !eu || !D || MAPA.v2 === false || mesaEhCyberpunk(SESSAO) || !$('#mapa')) return;
@@ -86,9 +86,9 @@ async function criaInvocacao(f, lv, k, forma, nome) {
   }
   let st = { atk: 0, dc: 10 };
   try {
-    const cc = calcula(f),
-      sp = (f.magias || []).find(m => invocacaoChave(m.nome) === k) || {};
-    st = contaDaMagia(f, cc, sp);
+    const cc = calcula(ficha),
+      sp = (ficha.magias || []).find(m => invocacaoChave(m.nome) === k) || {};
+    st = contaDaMagia(ficha, cc, sp);
   } catch (e) {}
   const m = monstroInvocado(k, forma, lv, st),
     c = tamanhoDaCelula(),
@@ -96,7 +96,7 @@ async function criaInvocacao(f, lv, k, forma, nome) {
     x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+eu.tam || 1)) / 2) * c)),
     y = eu.y,
     mag = nome || k;
-  const dd = { mon: m, hp: m.pv, max: m.pv, ca: m.ca, temp: 0, cond: [], pub: true, invDe: f.id, invMag: mag, invSrc: eu.id, ts: Date.now() };
+  const dd = { mon: m, hp: m.pv, max: m.pv, ca: m.ca, temp: 0, cond: [], pub: true, invDe: ficha.id, invMag: mag, invSrc: eu.id, ts: Date.now() };
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.invSrc === eu.id && t.dados.invMag === mag && podeMexerNoToken(t));
   if (velho) {
     const q = { x, y, tam };
@@ -108,7 +108,7 @@ async function criaInvocacao(f, lv, k, forma, nome) {
   } else if (
     !(await novoToken({
       dono: usuarioLogado.id,
-      nome: m.nome + ' de ' + (f.nome || '?'),
+      nome: m.nome + ' de ' + (ficha.nome || '?'),
       cor: '#7c5cbf',
       img: arteDoMonstro(m),
       tam,
@@ -136,25 +136,27 @@ async function criaInvocacao(f, lv, k, forma, nome) {
 /* em combate, o espírito entra na iniciativa logo depois de quem conjurou (mesmo valor, desempate um pouco menor) */
 function iniciativaDaInvocacao(eu, mag) {
   if (!iniciativaLigada()) return;
-  const t = [...MAPA.toks.values()].find(x => x.dados && x.dados.invSrc === eu.id && x.dados.invMag === mag);
-  if (!t) return;
+  const token = [...MAPA.toks.values()].find(x => x.dados && x.dados.invSrc === eu.id && x.dados.invMag === mag);
+  if (!token) return;
   const E_ = entradasDaIniciativa();
-  if (E_.some(e => entradaTemToken(e, t))) return;
+  if (E_.some(e => entradaTemToken(e, token))) return;
   const meu = E_.find(e => e.dados.u === usuarioLogado.id || e.dados.tok === eu.id);
   if (!meu) return;
   gravaObjeto({
-    id: 'ie-' + SESSAO.id + '-' + t.id,
+    id: 'ie-' + SESSAO.id + '-' + token.id,
     tipo: 'ie',
     dono: usuarioLogado.id,
-    dados: { n: nomeVisto(t), v: +meu.dados.v || 0, d: (+meu.dados.d || 0) - 0.5, tok: t.id }
+    dados: { n: nomeVisto(token), v: +meu.dados.v || 0, d: (+meu.dados.d || 0) - 0.5, tok: token.id }
   });
 }
 /* some quando a concentração acaba ou quando chega a 0 PV (chamado por cuidaDaMinhaConcentracao) */
-function invocacaoVigia(mt, f) {
-  if (!mt || !f || !MAPA.toks) return;
+function invocacaoVigia(token, ficha) {
+  if (!token || !ficha || !MAPA.toks) return;
   const fora = [...MAPA.toks.values()].filter(t => {
     const d = t.dados || {};
-    return d.invSrc === mt.id && d.invMag && podeMexerNoToken(t) && Date.now() - (+d.ts || 0) > 3000 && ((f.conc || '') !== d.invMag || (+d.hp || 0) <= 0);
+    return (
+      d.invSrc === token.id && d.invMag && podeMexerNoToken(t) && Date.now() - (+d.ts || 0) > 3000 && ((ficha.conc || '') !== d.invMag || (+d.hp || 0) <= 0)
+    );
   });
   if (fora.length) {
     tokenApagar(fora.map(t => t.id));
@@ -191,12 +193,12 @@ const COMPANHEIROS = {
     pv: 4
   }
 };
-function companheiroMonstro(f, c, tipo) {
+function companheiroMonstro(ficha, contas, tipo) {
   const D = COMPANHEIROS[tipo],
-    n = nivelNaClasse(f, 'patrulheiro'),
-    sab = c.m.sab,
+    n = nivelNaClasse(ficha, 'patrulheiro'),
+    sab = contas.m.sab,
     pv = (D.pv || 5) + (D.pv || 5) * n,
-    atk = c.pb + sab,
+    atk = contas.pb + sab,
     ataques = n >= 11 ? 2 : 1;
   return {
     id: 'comp_' + tipo,
@@ -235,13 +237,13 @@ function companheiroMonstro(f, c, tipo) {
     re: [],
     le: [],
     leN: 0,
-    r: 'Companheiro Primitivo de ' + (f.nome || 'patrulheiro') + ' (' + n + 'º nível)'
+    r: 'Companheiro Primitivo de ' + (ficha.nome || 'patrulheiro') + ' (' + n + 'º nível)'
   };
 }
-function companheiroHTML(f, c) {
+function companheiroHTML(ficha, contas) {
   const botoes = Object.entries(COMPANHEIROS)
     .map(([k, D]) => {
-      const m = companheiroMonstro(f, c, k);
+      const m = companheiroMonstro(ficha, contas, k);
       return (
         `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="compcria" data-v="${k}">` +
         (`<b>${esc(D.n)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">` +
@@ -254,21 +256,21 @@ function companheiroHTML(f, c) {
     ` só no descanso longo.</p><div style="display:grid;gap:8px">${botoes}</div>`
   );
 }
-async function companheiroCria(f, tipo) {
+async function companheiroCria(ficha, tipo) {
   const eu = meuTokenNaCena();
   if (!SESSAO || !eu || !$('#mapa')) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa para chamar o companheiro.');
-  const c = calcula(f),
-    m = companheiroMonstro(f, c, tipo),
+  const c = calcula(ficha),
+    m = companheiroMonstro(ficha, c, tipo),
     cel = tamanhoDaCelula(),
     x = Math.max(0, Math.min(larguraDoMapa(), eu.x + cel)),
     y = eu.y;
-  const dd = { mon: m, hp: m.pv, max: m.pv, ca: m.ca, temp: 0, cond: [], pub: true, compDe: f.id, compSrc: eu.id, ts: Date.now() };
+  const dd = { mon: m, hp: m.pv, max: m.pv, ca: m.ca, temp: 0, cond: [], pub: true, compDe: ficha.id, compSrc: eu.id, ts: Date.now() };
   const velho = [...MAPA.toks.values()].find(t => t.dados && t.dados.compSrc === eu.id && podeMexerNoToken(t));
   if (velho) await salvaDadosDoToken(velho, dd);
   else if (
     !(await novoToken({
       dono: usuarioLogado.id,
-      nome: m.nome + ' de ' + (f.nome || '?'),
+      nome: m.nome + ' de ' + (ficha.nome || '?'),
       cor: '#3f8f4f',
       img: arteDoMonstro(m),
       tam: 1,
@@ -361,34 +363,34 @@ function animarObjetosHTML(f, lv, nome) {
     `<button class="btn pri" data-a="objanima" data-l="${+lv || 5}" data-n="${esc(nome)}">Animar</button>`
   );
 }
-function dadosDoObjetoAnimado(f, nome) {
+function dadosDoObjetoAnimado(ficha, nome) {
   try {
-    const sp = (f.magias || []).find(m => String(m.nome).toLowerCase() === String(nome).toLowerCase()) || {};
-    return contaDaMagia(f, calcula(f), sp);
+    const sp = (ficha.magias || []).find(m => String(m.nome).toLowerCase() === String(nome).toLowerCase()) || {};
+    return contaDaMagia(ficha, calcula(ficha), sp);
   } catch (e) {
     return { atk: 0, md: 1 };
   }
 }
-async function animarObjetosCria(f, lv, nome, quantos) {
+async function animarObjetosCria(ficha, lv, nome, quantos) {
   const eu = meuTokenNaCena();
   if (!SESSAO || !eu || !$('#mapa')) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa.');
-  const st = dadosDoObjetoAnimado(f, nome),
+  const st = dadosDoObjetoAnimado(ficha, nome),
     limite = Math.max(1, +st.md || 1),
     custo = Object.entries(quantos).reduce((s, [k, n]) => s + OBJETOS_ANIMADOS[k].custo * n, 0);
   if (custo > limite) return 'Passou do limite: ' + custo + ' de ' + limite + '.';
   if (!custo) return 'Escolha ao menos um objeto.';
-  const c = tamanhoDaCelula();
+  const celula = tamanhoDaCelula();
   let i = 0;
   for (const [k, n] of Object.entries(quantos))
     for (let j = 0; j < n; j++) {
       const m = objetoAnimadoMonstro(k, st, lv),
         tam = TAMANHO_EM_QUADRADOS[m.tam] || 1,
         angulo = (i++ * Math.PI) / 3,
-        q = { x: eu.x + Math.cos(angulo) * c * (1 + tam / 2), y: eu.y + Math.sin(angulo) * c * (1 + tam / 2), tam };
+        q = { x: eu.x + Math.cos(angulo) * celula * (1 + tam / 2), y: eu.y + Math.sin(angulo) * celula * (1 + tam / 2), tam };
       encaixaNaGrade(q);
       await novoToken({
         dono: usuarioLogado.id,
-        nome: m.nome + ' de ' + (f.nome || '?'),
+        nome: m.nome + ' de ' + (ficha.nome || '?'),
         cor: '#8a6d3b',
         img: arteDoMonstro(m),
         tam,
@@ -402,7 +404,7 @@ async function animarObjetosCria(f, lv, nome, quantos) {
           temp: 0,
           cond: [],
           pub: true,
-          invDe: f.id,
+          invDe: ficha.id,
           invMag: nome,
           invSrc: eu.id,
           ts: Date.now(),

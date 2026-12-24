@@ -8,7 +8,7 @@ const usoOk = r => {
 };
 /* aplica as mudanças da ficha nos recursos e soma os contadores criados pelo jogador */
 function leUsos() {
-  const m = $('#us-m').value,
+  const valor = $('#us-m').value,
     v = Math.floor(+$('#us-v').value || 0),
     roll = $('#us-d').value.trim();
   if (roll && !usoOk(roll)) {
@@ -16,8 +16,8 @@ function leUsos() {
     $('#us-d').focus();
     return null;
   }
-  const q = m === 'auto' ? { m } : m.startsWith('cl:') ? { m: 'cl', c: m.slice(3), v } : { m, v };
-  if (m === 'fixo') q.v = Math.max(0, v);
+  const q = valor === 'auto' ? { m: valor } : valor.startsWith('cl:') ? { m: 'cl', c: valor.slice(3), v } : { m: valor, v };
+  if (valor === 'fixo') q.v = Math.max(0, v);
   return { q, rest: $('#us-r').value, roll };
 }
 function gravaResumoEditado(f, o, nome, u) {
@@ -32,7 +32,7 @@ function gravaResumoEditado(f, o, nome, u) {
 }
 /* características adicionadas pelo jogador: t.g = 'c:classe' | 's:classe' (subclasse) | 'e:espécie' | '' (solta) */
 /* nível do personagem: a soma das classes ou, com classes em paralelo (gestalt), a maior delas */
-function caracteristicaAcervo(f) {
+function caracteristicaAcervo(ficha) {
   const L = [],
     ja = new Set(),
     add = (o, n, t, nv, q) => {
@@ -42,15 +42,15 @@ function caracteristicaAcervo(f) {
       L.push({ o, n, t, nv, q: tiraAcentos(o + ' ' + n) });
     };
   for (const c in CLASSES)
-    for (const k of ['', ...Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[c][k]))])
+    for (const k of ['', ...Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(ficha, REGRAS_DND.SUB[c][k]))])
       for (let l = 1; l <= 20; l++)
-        (REGRAS_DND.doNivel(c, l, k, f.sis) || []).forEach(t => {
+        (REGRAS_DND.doNivel(c, l, k, ficha.sis) || []).forEach(t => {
           if (t.sub || /^Aumento no Valor|^Dádiva Épica/.test(t.n) || (k && !t.de)) return;
           add(CLASSES[c].n + (t.de ? ' · ' + t.de : ''), t.n, t.t, l);
         });
-  const S = especiesDaEdicao(f);
+  const S = especiesDaEdicao(ficha);
   for (const e in S) {
-    const t = tracosDe({ ...f, especie: e });
+    const t = tracosDe({ ...ficha, especie: e });
     ((t && t.tr) || []).forEach(x => add('Espécie · ' + S[e].n, x[0], x[1], x[2] || ''));
   }
   return L;

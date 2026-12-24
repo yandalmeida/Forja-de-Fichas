@@ -1,9 +1,9 @@
 /* ================= PV TEMPORÁRIOS ================= */
-function ganhaPvTemporario(f, v, fonte) {
+function ganhaPvTemporario(ficha, v, fonte) {
   v = Math.max(0, Math.floor(+v || 0));
-  const a = +f.pv.temp || 0;
+  const a = +ficha.pv.temp || 0;
   if (v > a) {
-    f.pv.temp = v;
+    ficha.pv.temp = v;
     return { ok: true, a, v, txt: (a ? 'Trocou ' + a + ' por ' + v : '+' + v) + ' PV temporários' + (fonte ? ' (' + fonte + ')' : '') };
   }
   return {
@@ -20,19 +20,19 @@ const maximoDaExpressao = e => {
     return 0;
   }
 };
-function temporarioFontes(f, c) {
+function temporarioFontes(ficha, contas) {
   const o = [],
-    nb = (f.classes.find(x => x.c === 'bruxo') || {}).n || 0,
-    v14 = f.sis === '2014';
-  if (+nb >= 3 && f.classes.some(x => x.c === 'bruxo' && /corruptor$/.test(x.sk || '')))
+    nb = (ficha.classes.find(x => x.c === 'bruxo') || {}).n || 0,
+    v14 = ficha.sis === '2014';
+  if (+nb >= 3 && ficha.classes.some(x => x.c === 'bruxo' && /corruptor$/.test(x.sk || '')))
     o.push({
       k: 'sombrio',
       n: 'Bênção do Sombrio',
-      v: Math.max(1, c.m.car + +nb),
+      v: Math.max(1, contas.m.car + +nb),
       ic: '🜏',
       dica: v14 ? 'Ao reduzir um inimigo a 0 PV.' : 'Ao reduzir um inimigo a 0 PV, ou quando um inimigo cai a até 3 m de você.'
     });
-  (f.inv || []).forEach(k => {
+  (ficha.inv || []).forEach(k => {
     const x = (window.INV || {})[k.split('#')[0]];
     if (!x || !x.fx || !x.fx.mag) return;
     x.fx.mag.forEach(n => {

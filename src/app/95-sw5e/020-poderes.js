@@ -17,20 +17,20 @@ function swTipoDoPoder(f, sp) {
 }
 
 /* CD e ataque de um poder; devolve null se a ficha não conjura esse tipo (aí vale o cálculo normal do motor) */
-function swAtributos(f, c, sp) {
-  const P = c.swp;
+function swAtributos(ficha, contas, magia) {
+  const P = contas.swp;
   if (!P) return null;
-  const d = magiaDoCatalogo(f, sp.nome),
-    tipo = swTipoDoPoder(f, sp),
+  const d = magiaDoCatalogo(ficha, magia.nome),
+    tipo = swTipoDoPoder(ficha, magia),
     T = P[tipo];
   if (!T) return null;
   const esc = d && T.escolas[d.esc] ? d.esc : Object.keys(T.escolas)[0],
     x = T.escolas[esc];
-  return { ab: x.atr, md: c.m[x.atr], dc: x.cd, atk: x.atk, adv: false };
+  return { ab: x.atr, md: contas.m[x.atr], dc: x.cd, atk: x.atk, adv: false };
 }
 
 /* quadro de pontos da aba Poderes */
-function swPontosHTML(f, c) {
+function swPontosHTML(ficha, c) {
   const P = c.swp;
   if (!P) return '';
   const tipos = Object.keys(P);
@@ -40,8 +40,8 @@ function swPontosHTML(f, c) {
       ` Engenheiros e Batedores (a partir do 2º nível), a Tecnologia. Alguns arquétipos também conjuram.</div>`
     );
   const conhecidos = tipo =>
-    f.magias.filter(m => {
-      const d = magiaDoCatalogo(f, m.nome);
+    ficha.magias.filter(m => {
+      const d = magiaDoCatalogo(ficha, m.nome);
       return d && d.swTipo === tipo;
     }).length;
   return (
@@ -107,11 +107,11 @@ function swPontosHTML(f, c) {
 }
 
 /* botões do menu "Conjurar": um por círculo, do círculo do poder até o máximo (potencializar) */
-function swOpcoesPontos(f, c, i, nv) {
+function swOpcoesPontos(ficha, c, i, nv) {
   const P = c.swp;
   if (!P) return [];
-  const sp = f.magias[i],
-    tipo = swTipoDoPoder(f, sp),
+  const sp = ficha.magias[i],
+    tipo = swTipoDoPoder(ficha, sp),
     T = P[tipo];
   if (!T) return [`<span class="mute">Esta ficha não conjura poderes de ${SW_NOME_TIPO[tipo]}.</span>`];
   const op = [];
@@ -134,10 +134,10 @@ function swOpcoesPontos(f, c, i, nv) {
 /* gasta os pontos ao conjurar; devolve false se não der (sem pontos ou círculo alto já usado) */
 /* para a mesa (Preparar, magia no lugar do ataque de oportunidade): o círculo mais baixo que os pontos ainda pagam, como
    magiaMaisBarata faz com os espaços de magia no D&D */
-function swPoderBarato(f, c, i, nv) {
+function swPoderBarato(f, contas, i, nv) {
   const sp = f.magias[i],
     tipo = swTipoDoPoder(f, sp),
-    T = c.swp && c.swp[tipo];
+    T = contas.swp && contas.swp[tipo];
   if (!T) return null;
   for (let n = nv; n <= T.circuloMax; n++) {
     const custo = n + 1,
@@ -146,41 +146,41 @@ function swPoderBarato(f, c, i, nv) {
   }
   return null;
 }
-function swGastaPontos(f, c, sp, lv) {
+function swGastaPontos(ficha, c, magia, lv) {
   const P = c.swp,
-    tipo = swTipoDoPoder(f, sp),
+    tipo = swTipoDoPoder(ficha, magia),
     T = P && P[tipo];
   if (!T) return false;
   const custo = lv + 1;
   if (T.resta < custo) {
-    mostraRolagem({ label: sp.nome, total: '—', det: `Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${T.resta}.` });
+    mostraRolagem({ label: magia.nome, total: '—', det: `Faltam pontos de ${SW_NOME_TIPO[tipo]}: precisa de ${custo}, tem ${T.resta}.` });
     return false;
   }
   if (lv >= T.limite && T.altos.includes(lv)) {
-    mostraRolagem({ label: sp.nome, total: '—', det: `O ${lv}º círculo só pode ser usado uma vez por descanso longo.` });
+    mostraRolagem({ label: magia.nome, total: '—', det: `O ${lv}º círculo só pode ser usado uma vez por descanso longo.` });
     return false;
   }
-  f.swPts = { ...(f.swPts || {}), [tipo]: T.usados + custo };
-  if (lv >= T.limite) f.swAlto = { ...(f.swAlto || {}), [tipo]: [...T.altos, lv] };
+  ficha.swPts = { ...(ficha.swPts || {}), [tipo]: T.usados + custo };
+  if (lv >= T.limite) ficha.swAlto = { ...(ficha.swAlto || {}), [tipo]: [...T.altos, lv] };
   return true;
 }
 
 /* descansos: o longo devolve tudo; o curto devolve os pontos de Tecnologia */
-function swDescanso(f, qual) {
-  if (!ehSw(f)) return;
+function swDescanso(ficha, qual) {
+  if (!ehSw(ficha)) return;
   if (qual === 'longo') {
-    f.swPts = {};
-    f.swAlto = {};
+    ficha.swPts = {};
+    ficha.swAlto = {};
     return;
   }
-  f.swPts = { ...(f.swPts || {}), tec: 0 };
+  ficha.swPts = { ...(ficha.swPts || {}), tec: 0 };
 }
 
-document.addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.swset;
+document.addEventListener('change', evento => {
+  const k = evento.target.dataset && evento.target.dataset.swset;
   if (!k || !['swUni', 'swAtr'].includes(k)) return;
   mudaFicha(f => {
-    f[k] = e.target.value;
+    f[k] = evento.target.value;
   });
 });
 
@@ -189,10 +189,10 @@ Object.assign(act, {
   swpts(b) {
     const tipo = b.dataset.k,
       d = +b.dataset.v;
-    mudaFicha(f => {
-      const T = (calcula(f).swp || {})[tipo];
+    mudaFicha(ficha => {
+      const T = (calcula(ficha).swp || {})[tipo];
       if (!T) return;
-      f.swPts = { ...(f.swPts || {}), [tipo]: Math.max(0, Math.min(T.max, T.usados + d)) };
+      ficha.swPts = { ...(ficha.swPts || {}), [tipo]: Math.max(0, Math.min(T.max, T.usados + d)) };
     });
   }
 });

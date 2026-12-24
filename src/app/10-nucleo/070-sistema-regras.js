@@ -53,29 +53,29 @@ const sistemaAtual = () => SISTEMAS[modoDoSite()] || SISTEMAS.dnd;
 const termoDoModo = (chave, f) => ((f ? SISTEMAS[mundoDe(f)] : sistemaAtual()).termos || SISTEMAS.dnd.termos)[chave] || SISTEMAS.dnd.termos[chave];
 /* atalhos da tela inicial: os mesmos quatro em todos os modos, com o nome de cada sistema */
 function atalhosDoModoHTML() {
-  const S = sistemaAtual();
+  const sistema = sistemaAtual();
   const item = (abre, ic, nome, desc) =>
     (abre[0] === '#' ? `<a href="${abre}">` : `<button data-a="${abre}">`) +
     `<span class="ic" aria-hidden="true">${ic}</span><span><b>${nome}</b><small>${desc}</small></span>` +
     (abre[0] === '#' ? '</a>' : '</button>');
   return (
     item('#sessoes', '🎲', 'Sessões', 'Suas mesas') +
-    item('#oficina', '⚒', 'Oficina', esc(S.oficina)) +
-    item('#tomo', '📚', esc(S.consulta.curto), esc(S.consulta.desc)) +
-    item('importar', '📥', 'Importar', S.pdf ? 'PDF ou arquivo' : 'Arquivo da Forja')
+    item('#oficina', '⚒', 'Oficina', esc(sistema.oficina)) +
+    item('#tomo', '📚', esc(sistema.consulta.curto), esc(sistema.consulta.desc)) +
+    item('importar', '📥', 'Importar', sistema.pdf ? 'PDF ou arquivo' : 'Arquivo da Forja')
   );
 }
 // cabeçalho e tela inicial acompanham o modo (chamado por PFaplica)
 function telasDoModo() {
-  const S = sistemaAtual();
+  const sistema = sistemaAtual();
   const nav = document.getElementById('atalhos');
   if (nav) nav.innerHTML = atalhosDoModoHTML();
   const tomo = document.getElementById('tomoBt');
   if (tomo) {
-    tomo.title = S.consulta.nome + ' (enciclopédia)';
-    tomo.setAttribute('aria-label', S.consulta.nome + ', a enciclopédia');
+    tomo.title = sistema.consulta.nome + ' (enciclopédia)';
+    tomo.setAttribute('aria-label', sistema.consulta.nome + ', a enciclopédia');
   }
-  document.querySelectorAll('[data-a=exemplo]').forEach(b => (b.hidden = !S.exemplo));
+  document.querySelectorAll('[data-a=exemplo]').forEach(b => (b.hidden = !sistema.exemplo));
 }
 /* SW5e troca três perícias do D&D: Arcanismo vira Tecnologia, História vira Saber e Religião vira Piedade (de SAB).
    As chaves continuam as mesmas (arca, hist, reli); no modo SW5e os nomes da tela mudam (periciasDoModo) e o cálculo da
@@ -142,13 +142,13 @@ function aplicaPerfil() {
     const S = SISTEMAS[modoDoSite()];
     if (S.fonte) carregaFonte(['', '', '', S.fonte]);
     document.querySelectorAll('[data-a=sis][data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === modoDoSite())));
-    const sb = document.getElementById('sisBt');
-    if (sb) {
+    const elemento = document.getElementById('sisBt');
+    if (elemento) {
       // o nome do sistema em que a pessoa está; tocar abre o menu com os três (act.sis)
-      sb.innerHTML = `<span>${S.nome.replace(' RED', '')}</span><abbr>${S.sigla || S.nome}</abbr>`;
-      sb.title = 'Trocar de sistema';
-      sb.setAttribute('aria-haspopup', 'menu');
-      sb.setAttribute('aria-label', 'Sistema: ' + S.nome + '. Trocar de sistema');
+      elemento.innerHTML = `<span>${S.nome.replace(' RED', '')}</span><abbr>${S.sigla || S.nome}</abbr>`;
+      elemento.title = 'Trocar de sistema';
+      elemento.setAttribute('aria-haspopup', 'menu');
+      elemento.setAttribute('aria-label', 'Sistema: ' + S.nome + '. Trocar de sistema');
     }
   }
   try {
@@ -171,16 +171,16 @@ function guardaPerfil() {
 }
 async function enviaPerfil() {
   if (!SUPABASE || !usuarioLogado || PERFIL.dono !== usuarioLogado.id) return;
-  const st = $('#pf-st');
+  const elemento = $('#pf-st');
   try {
-    const r = await SUPABASE.from('registros').upsert(
+    const resposta = await SUPABASE.from('registros').upsert(
       { user_id: usuarioLogado.id, kind: 'perfil', id: 'perfil', data: clone(PERFIL), updated_at: new Date().toISOString() },
       { onConflict: 'user_id,kind,id' }
     );
-    if (r.error) throw r.error;
-    if (st) st.textContent = 'Salvo na sua conta.';
+    if (resposta.error) throw resposta.error;
+    if (elemento) elemento.textContent = 'Salvo na sua conta.';
   } catch (e) {
-    if (st) st.textContent = 'Salvo neste aparelho. Não foi possível enviar para a conta agora.';
+    if (elemento) elemento.textContent = 'Salvo neste aparelho. Não foi possível enviar para a conta agora.';
   }
 }
 async function PFpuxa() {
@@ -208,13 +208,13 @@ async function PFpuxa() {
 }
 const minhaFoto = () => (PERFIL.foto && imagemSegura(PERFIL.foto)) || '';
 function contaPinta() {
-  const b = $('#contaBtn');
-  if (!b) return;
+  const elemento = $('#contaBtn');
+  if (!elemento) return;
   const n = usuarioLogado ? apelidoDe(usuarioLogado) || 'Conta' : 'Entrar',
     ft = usuarioLogado && minhaFoto();
-  b.innerHTML = usuarioLogado ? `<span class="ctav">${ft ? `<img src="${ft}" alt="">` : '👤'}</span><span class="ctn">${esc(n)}</span>` : 'Entrar';
-  b.setAttribute('aria-label', usuarioLogado ? 'Sua conta: ' + n : 'Entrar');
-  b.classList.toggle('logado', !!usuarioLogado);
+  elemento.innerHTML = usuarioLogado ? `<span class="ctav">${ft ? `<img src="${ft}" alt="">` : '👤'}</span><span class="ctn">${esc(n)}</span>` : 'Entrar';
+  elemento.setAttribute('aria-label', usuarioLogado ? 'Sua conta: ' + n : 'Entrar');
+  elemento.classList.toggle('logado', !!usuarioLogado);
 }
 const TEMAS = [
   ['Forja', {}],
@@ -256,23 +256,23 @@ function temaFixoNaConta(el) {
 }
 function desenhaConta() {
   const el = $('#v-conta'),
-    T = PERFIL.tema || {},
+    tema = PERFIL.tema || {},
     e = PERFIL.ef || {},
     on = !!usuarioLogado,
     ft = on && minhaFoto(),
     nk = on ? apelidoDe(usuarioLogado) : '';
   [...FONTES, ...TEXTOS].forEach(carregaFonte);
-  const igual = t => ['modo', 'cor', 'fundo'].every(k => (T[k] || '') === (t[k] || '')),
+  const igual = t => ['modo', 'cor', 'fundo'].every(k => (tema[k] || '') === (t[k] || '')),
     chip = (k, v, n, ini = '', st = '') =>
       `<button class="chip ` +
-      ((k === 'texto' || k === 'tam' ? PERFIL[k] || '' : T[k] || '') === v ? 'on' : '') +
+      ((k === 'texto' || k === 'tam' ? PERFIL[k] || '' : tema[k] || '') === v ? 'on' : '') +
       `" data-a="pfset" data-k="${k}" data-v="${v}"${st ? ` style="${st}"` : ''}>${ini}${n}</button>`,
     seg = (k, L) =>
       `<div class="seg">` +
       L.map(
         ([v, n]) =>
-          `<button data-a="pfset" data-k="${k}" data-v="${v}" class="${(k === 'tam' ? PERFIL.tam || '' : T[k] || '') === v ? 'on' : ''}" aria-pressed="` +
-          `${(k === 'tam' ? PERFIL.tam || '' : T[k] || '') === v}">${n}</button>`
+          `<button data-a="pfset" data-k="${k}" data-v="${v}" class="${(k === 'tam' ? PERFIL.tam || '' : tema[k] || '') === v ? 'on' : ''}" aria-pressed="` +
+          `${(k === 'tam' ? PERFIL.tam || '' : tema[k] || '') === v}">${n}</button>`
       ).join('') +
       `</div>`,
     chave = (k, n, tx, l) =>
@@ -321,8 +321,8 @@ function desenhaConta() {
     (`<div class="chips">` +
       CORES.map(([k, n, h]) => chip('cor', k, n, `<i class="bola" style="background:${h}"></i>`, 'display:inline-flex;align-items:center;gap:7px')).join('') +
       `<label` +
-      (` class="chip ${T.cor === 'custom' ? 'on' : ''}" style="cursor:pointer">Outra <input type="color" id="pf-hex" value="` +
-        `${/^#[0-9a-f]{6}$/i.test(T.hex || '') ? T.hex : '#b0172d'}"`) +
+      (` class="chip ${tema.cor === 'custom' ? 'on' : ''}" style="cursor:pointer">Outra <input type="color" id="pf-hex" value="` +
+        `${/^#[0-9a-f]{6}$/i.test(tema.hex || '') ? tema.hex : '#b0172d'}"`) +
       ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none">`) +
     (`</label></div>
  <label class="csep">Fundo</label><div class="chips">${FUNDOS.map(([k, n]) => chip('fundo', k, n)).join('')}</div>
@@ -383,22 +383,22 @@ const TEMA0 = {
   '--panel2': 'light-dark(#ebe0d1,#2c201d)',
   '--line': 'light-dark(#dccdbb,#3b2c28)'
 };
-document.addEventListener('change', async e => {
-  if (e.target.id === 'pf-hex') {
-    PERFIL.tema = { ...(PERFIL.tema || {}), cor: 'custom', hex: e.target.value };
+document.addEventListener('change', async evento => {
+  if (evento.target.id === 'pf-hex') {
+    PERFIL.tema = { ...(PERFIL.tema || {}), cor: 'custom', hex: evento.target.value };
     guardaPerfil();
     desenhaConta();
   }
-  if (e.target.id === 'pf-f' && e.target.files && e.target.files[0] && usuarioLogado) {
-    const st = $('#pf-st');
+  if (evento.target.id === 'pf-f' && evento.target.files && evento.target.files[0] && usuarioLogado) {
+    const elemento = $('#pf-st');
     try {
-      st.textContent = 'Preparando a foto…';
-      let u = await imagemQuadrada(e.target.files[0], 192);
+      elemento.textContent = 'Preparando a foto…';
+      let u = await imagemQuadrada(evento.target.files[0], 192);
       PERFIL.foto = u;
       guardaPerfil();
       desenhaConta();
     } catch (x) {
-      st.textContent = (x && x.message) || 'Não foi possível abrir essa imagem.';
+      elemento.textContent = (x && x.message) || 'Não foi possível abrir essa imagem.';
     }
   }
 });
@@ -412,19 +412,19 @@ async function imagemQuadrada(file, t) {
       i.src = u;
     }),
     m = Math.min(im.width, im.height),
-    c = document.createElement('canvas');
-  c.width = c.height = t;
-  c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2.6, m, m, 0, 0, t, t);
-  return c.toDataURL('image/jpeg', 0.82);
+    elemento = document.createElement('canvas');
+  elemento.width = elemento.height = t;
+  elemento.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2.6, m, m, 0, 0, t, t);
+  return elemento.toDataURL('image/jpeg', 0.82);
 }
 /* o tema do site vale em tudo; numa ficha, o que ela tiver de próprio passa na frente */
-function aplicaTema(f) {
+function aplicaTema(ficha) {
   const r = document.documentElement,
     st = r.style,
     cp = !!SISTEMAS[modoDoSite()].temaFixo,
     T = {
       ...(cp ? {} : PERFIL.tema || {}),
-      ...Object.fromEntries(Object.entries((f && f.tema) || {}).filter(x => x[1] && !(cp && ['modo', 'fundo', 'fonte'].includes(x[0]))))
+      ...Object.fromEntries(Object.entries((ficha && ficha.tema) || {}).filter(x => x[1] && !(cp && ['modo', 'fundo', 'fonte'].includes(x[0]))))
     };
   ['--acc', '--accInk', '--bg', '--panel', '--panel2', '--line', '--ff', '--gold', '--sup'].forEach(v => st.removeProperty(v));
   delete r.dataset.swf;
@@ -479,36 +479,36 @@ function temaVariaveis(st, T) {
     st.setProperty('--line', 'light-dark(#bfd1b8,#2c4533)');
   }
 }
-function temaHTML(f) {
+function temaHTML(ficha) {
   // SW5e e Cyberpunk (temaFixo): os temas do D&D não valem; a ficha escolhe paleta, fundo e letras do próprio sistema (068)
-  if ((SISTEMAS[mundoDe(f)] || {}).temaFixo) return visualDaFichaHTML(f);
-  return temaHTMLCompleto(f);
+  if ((SISTEMAS[mundoDe(ficha)] || {}).temaFixo) return visualDaFichaHTML(ficha);
+  return temaHTMLCompleto(ficha);
 }
-function temaHTMLCompleto(f) {
-  const T = f.tema || {};
+function temaHTMLCompleto(ficha) {
+  const tema = ficha.tema || {};
   return (
     `<div class="card"><h3>Aparência da ficha</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Só muda a aparência desta ficha.</p>
  <label>Cor</label>` +
     (`<div class="chips">` +
       CORES.map(
         ([k, n, h]) =>
-          `<button class="chip ${(T.cor || '') === k ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${k}" style="gap:6px">` +
+          `<button class="chip ${(tema.cor || '') === k ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${k}" style="gap:6px">` +
           `<i style="width:14px;height:14px;border-radius:50%;background:${h};display:inline-block"></i>${n}</button>`
       ).join('') +
       `<label` +
-      ` class="chip ${T.cor === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-hex" value="${T.hex || '#b0172d'}"` +
+      ` class="chip ${tema.cor === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-hex" value="${tema.hex || '#b0172d'}"` +
       ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none">`) +
     (`</label></div>
  <label style="margin-top:10px">Contorno do retrato</label><div class="chips">` +
       [['', 'Dourado (padrão)', 'var(--gold)'], ...CORES.slice(1)]
         .map(
           ([k, n, h]) =>
-            `<button class="chip ${(T.anel || '') === k ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${k}" style="gap:6px">` +
+            `<button class="chip ${(tema.anel || '') === k ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${k}" style="gap:6px">` +
             `<i style="width:14px;height:14px;border-radius:50%;border:3px solid ${h};display:inline-block"></i>${n}</button>`
         )
         .join('') +
       `<label` +
-      ` class="chip ${T.anel === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-anel" value="${T.anelHex || '#d4af37'}"` +
+      ` class="chip ${tema.anel === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-anel" value="${tema.anelHex || '#d4af37'}"` +
       ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none">`) +
     (`</label></div>
  <label style="margin-top:10px">Modo</label><div class="seg">${[
@@ -516,24 +516,24 @@ function temaHTMLCompleto(f) {
    ['light', 'Claro'],
    ['dark', 'Escuro']
  ]
-   .map(([k, n]) => `<button data-a="tema" data-k="modo" data-v="${k}" class="${(T.modo || '') === k ? 'on' : ''}">${n}</button>`)
+   .map(([k, n]) => `<button data-a="tema" data-k="modo" data-v="${k}" class="${(tema.modo || '') === k ? 'on' : ''}">${n}</button>`)
    .join('')}</div>
 ` +
       ` <label style="margin-top:10px">Fundo</label>`) +
     (`<div class="chips">` +
-      FUNDOS.map(([k, n]) => `<button class="chip ${(T.fundo || '') === k ? 'on' : ''}" data-a="tema" data-k="fundo" data-v="${k}">${n}</button>`).join('') +
+      FUNDOS.map(([k, n]) => `<button class="chip ${(tema.fundo || '') === k ? 'on' : ''}" data-a="tema" data-k="fundo" data-v="${k}">${n}</button>`).join('') +
       `</div>
 ` +
       ` <label style="margin-top:10px">Fonte dos títulos</label>`) +
     (`<div class="chips">` +
       FONTES.map(
         ([k, n, ff]) =>
-          `<button class="chip ${(T.fonte || '') === k ? 'on' : ''}" data-a="tema" data-k="fonte" data-v="${k}" style="font-family:` +
+          `<button class="chip ${(tema.fonte || '') === k ? 'on' : ''}" data-a="tema" data-k="fonte" data-v="${k}" style="font-family:` +
           `${ff.replace(/"/g, "'")}">${n}</button>`
       ).join('') +
       `</div>
 ` +
-      ` ${f.tema && Object.keys(f.tema).length ? '<button class="btn sm ghost" data-a="temareset" style="margin-top:10px">Voltar ao padrão</button>' : ''}</div>`)
+      ` ${ficha.tema && Object.keys(ficha.tema).length ? '<button class="btn sm ghost" data-a="temareset" style="margin-top:10px">Voltar ao padrão</button>' : ''}</div>`)
   );
 }
 /* ---------- Aba de anotações em grupos ---------- */
@@ -613,10 +613,10 @@ function notaImgsHTML(n, gi) {
   );
 }
 async function notaImagemAdiciona(gi, ni, files) {
-  const f = fichaAberta();
-  const n = f && f.grupos && f.grupos[gi] && f.grupos[gi].notas[ni];
-  if (!n) return;
-  const L = [...files].filter(x => /^image\//.test(x.type)).slice(0, 8 - (n.im || []).length);
+  const ficha = fichaAberta();
+  const nota = ficha && ficha.grupos && ficha.grupos[gi] && ficha.grupos[gi].notas[ni];
+  if (!nota) return;
+  const L = [...files].filter(x => /^image\//.test(x.type)).slice(0, 8 - (nota.im || []).length);
   if (!L.length) {
     mostraRolagem({ label: 'Anotação', total: '🖼', det: 'Cada anotação guarda até 8 imagens.' });
     return;
@@ -624,10 +624,10 @@ async function notaImagemAdiciona(gi, ni, files) {
   try {
     for (const fl of L) {
       const u = await comprimeImagem(fl, 1000, 0.72);
-      n.im = n.im || [];
-      n.im.push(u);
+      nota.im = nota.im || [];
+      nota.im.push(u);
     }
-    salvaFicha(f);
+    salvaFicha(ficha);
     desenhaFicha();
     mostraRolagem({ label: 'Anotação', total: '🖼 +' + L.length, det: 'Imagem adicionada à anotação.' });
   } catch (e) {
@@ -643,26 +643,26 @@ const chaveDaCaracteristica = (c, t) => 'c:' + c + ':' + t.nv + ':' + t.n;
 /* características opcionais de Tasha (2014): as escolhidas podem tirar da ficha a que substituem */
 const temOpcionalDeClasse = (f, c, k) => f.sis !== '2024' && ((f.esc || {})['opc_' + c] || []).includes(k),
   ehExploradorHabil = f => (temOpcionalDeClasse(f, 'patrulheiro', 'explhabil') ? nivelNaClasse(f, 'patrulheiro') : 0);
-const opcionaisTirados = (f, c) => {
-  const L = f.sis !== '2024' && (f.esc || {})['opc_' + c],
+const opcionaisTirados = (ficha, c) => {
+  const L = ficha.sis !== '2024' && (ficha.esc || {})['opc_' + c],
     g = L && L.length && window.ESC && ESC.G.find(x => x.id === 'opc_' + c);
-  return g ? g.o.filter(o => L.includes(o[0]) && o[4] && o[4].tira && nivelNaClasse(f, c) >= o[2]).map(o => o[4].tira) : [];
+  return g ? g.o.filter(o => L.includes(o[0]) && o[4] && o[4].tira && nivelNaClasse(ficha, c) >= o[2]).map(o => o[4].tira) : [];
 };
 const doNivelO = (f, x, l) => {
   const L = REGRAS_DND.doNivel(x.c, l, x.sk, f.sis) || [],
     T = opcionaisTirados(f, x.c);
   return T.length ? L.filter(t => !T.some(re => re.test(t.n))) : L;
 };
-const doNivelF = (f, x, l) =>
-  doNivelO(f, x, l)
+const doNivelF = (ficha, classe, l) =>
+  doNivelO(ficha, classe, l)
     .map(t => {
-      const k = chaveDaCaracteristica(x.c, t),
-        e = edicaoDaCaracteristica(f, k),
-        tx = (f.txt || {})[k];
+      const k = chaveDaCaracteristica(classe.c, t),
+        e = edicaoDaCaracteristica(ficha, k),
+        tx = (ficha.txt || {})[k];
       return { ...t, k, off: !!e.off, n: e.n || t.n, t: tx != null ? tx : t.t };
     })
     .filter(t => !t.off);
-function quantidadeDeUsos(f, c, q, base) {
+function quantidadeDeUsos(ficha, contas, q, base) {
   q = q || { m: 'auto' };
   const v = Math.floor(+q.v || 0);
   let n =
@@ -671,24 +671,24 @@ function quantidadeDeUsos(f, c, q, base) {
       : q.m === 'fixo'
         ? v
         : q.m === 'pb'
-          ? c.pb + v
+          ? contas.pb + v
           : q.m === 'lv'
-            ? c.lvl + v
+            ? contas.lvl + v
             : q.m === 'cl'
-              ? (+((f.classes || []).find(x => x.c === q.c) || {}).n || 0) + v
-              : c.m[q.m] !== undefined
-                ? Math.max(1, c.m[q.m] + v)
+              ? (+((ficha.classes || []).find(x => x.c === q.c) || {}).n || 0) + v
+              : contas.m[q.m] !== undefined
+                ? Math.max(1, contas.m[q.m] + v)
                 : base;
   return Math.max(0, Math.min(999, n || 0));
 }
-function recursoEdita(f, c, L) {
-  const X = f.rsx || {};
-  L = caracteristicaRecursoFora(f, L).map(r => {
+function recursoEdita(ficha, contas, L) {
+  const X = ficha.rsx || {};
+  L = caracteristicaRecursoFora(ficha, L).map(r => {
     const e = X[r.id];
     if (!e) return { ...r, _o: r };
     const o = { ...r, _o: r };
     if (e.n) o.n = e.n;
-    if (e.q && e.q.m !== 'auto') o.max = quantidadeDeUsos(f, c, e.q, r.max);
+    if (e.q && e.q.m !== 'auto') o.max = quantidadeDeUsos(ficha, contas, e.q, r.max);
     if (e.rest) o.rest = e.rest;
     if (e.roll !== undefined) {
       o.roll = e.roll;
@@ -696,19 +696,19 @@ function recursoEdita(f, c, L) {
     }
     return o;
   });
-  const cria = (id, n, u) => L.push({ id, n, max: quantidadeDeUsos(f, c, u.q, 0), rest: u.rest || 'longo', roll: u.roll || undefined, prop: 1 });
-  for (const k in f.fe || {}) {
-    const e = f.fe[k];
+  const cria = (id, n, u) => L.push({ id, n, max: quantidadeDeUsos(ficha, contas, u.q, 0), rest: u.rest || 'longo', roll: u.roll || undefined, prop: 1 });
+  for (const k in ficha.fe || {}) {
+    const e = ficha.fe[k];
     if (!e || !e.u || e.off) continue;
     const p = k.split(':');
-    if (p[0] === 'c' && !(f.classes || []).some(x => x.c === p[1] && +x.n >= +p[2])) continue;
-    if (p[0] === 'e' && p[1] !== f.especie) continue;
+    if (p[0] === 'c' && !(ficha.classes || []).some(x => x.c === p[1] && +x.n >= +p[2])) continue;
+    if (p[0] === 'e' && p[1] !== ficha.especie) continue;
     cria(e.u.id, e.n || p.slice(p[0] === 'c' ? 3 : 2).join(':'), e.u);
   }
-  (f.feats || []).forEach(t => {
-    if (t && t.u && caracteristicaVale(f, t)) cria(t.u.id, t.n, t.u);
+  (ficha.feats || []).forEach(t => {
+    if (t && t.u && caracteristicaVale(ficha, t)) cria(t.u.id, t.n, t.u);
   });
-  recursosDosPoderesDoItem(f).forEach(r => L.push(r));
+  recursosDosPoderesDoItem(ficha).forEach(r => L.push(r));
   return L;
 }
 const caracteristicaBases = f => {
@@ -722,10 +722,10 @@ const NOMES_DOS_DESCANSOS = [
   ['combate', 'Fim do combate'],
   ['nunca', 'Não volta sozinho']
 ];
-function formularioDeUsos(f, u, auto) {
+function formularioDeUsos(ficha, u, auto) {
   u = u || {};
   const q = u.q || { m: auto !== undefined ? 'auto' : 'fixo', v: 1 },
-    cl = (f.classes || []).map(x => [`cl:${x.c}`, 'Nível de ' + ((CLASSES[x.c] || {}).n || x.c)]);
+    cl = (ficha.classes || []).map(x => [`cl:${x.c}`, 'Nível de ' + ((CLASSES[x.c] || {}).n || x.c)]);
   const cur_ = q.m === 'cl' ? 'cl:' + q.c : q.m;
   return (
     `<div class="mini"><div><label for="us-m">Quantidade</label><select id="us-m">` +
@@ -756,10 +756,10 @@ const usoDeRecurso = (f, r) => {
 };
 /* editor de uma característica de classe, subclasse ou espécie */
 function textoDeEditar(k, orig, nome) {
-  const f = fichaAberta(),
-    e = edicaoDaCaracteristica(f, k),
-    cur = (f.txt || {})[k],
-    B = caracteristicaBases(f),
+  const ficha = fichaAberta(),
+    e = edicaoDaCaracteristica(ficha, k),
+    cur = (ficha.txt || {})[k],
+    B = caracteristicaBases(ficha),
     lig = e.u
       ? 'novo'
       : e.rid !== undefined
@@ -784,44 +784,44 @@ function textoDeEditar(k, orig, nome) {
           ? `<optgroup label="Usar um recurso que já existe">` +
             B.map(
               r =>
-                `<option value="r:${esc(r.id)}"${lig === 'r:' + r.id ? ' selected' : ''}>${esc(((f.rsx || {})[r.id] || {}).n || r.n)}` +
+                `<option value="r:${esc(r.id)}"${lig === 'r:' + r.id ? ' selected' : ''}>${esc(((ficha.rsx || {})[r.id] || {}).n || r.n)}` +
                 `${r.max ? ' (' + r.max + ')' : ''}</option>`
             ).join('') +
             `</optgroup>`
           : '') +
         `</select>`) +
-      (`<div id="ed-uf" style="margin-top:8px">${editorUsoHTML(f, lig, e, B)}</div></div>
+      (`<div id="ed-uf" style="margin-top:8px">${editorUsoHTML(ficha, lig, e, B)}</div></div>
  <p class="mute" id="ed-st" style="font-size:13px;margin:8px` +
         ` 0 0">O contador aparece em Recursos, na aba Combate.</p>
  <div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">`) +
       (`<span class="row" style="gap:8px">` +
-        (cur != null || (f.fe && f.fe[k]) ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '') +
+        (cur != null || (ficha.fe && ficha.fe[k]) ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '') +
         `<button` +
         ` class="btn ghost" data-a="edesconde" style="color:var(--acc)">Remover</button>`) +
       `</span><div class="row"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="edsalva">Salvar</button>` +
       `</div></div>`
   );
 }
-function editorUsoHTML(f, lig, e, B) {
+function editorUsoHTML(ficha, lig, e, B) {
   if (lig === 'nao') return '';
-  if (lig === 'novo') return formularioDeUsos(f, e.u);
+  if (lig === 'novo') return formularioDeUsos(ficha, e.u);
   const r = B.find(x => 'r:' + x.id === lig);
-  return r ? formularioDeUsos(f, usoDeRecurso(f, r), r.max) : '';
+  return r ? formularioDeUsos(ficha, usoDeRecurso(ficha, r), r.max) : '';
 }
 /* editor de um recurso da aba Combate */
 function recursoJanela(id) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    r = recursosDaFicha(f, c).find(x => x.id === id);
+  const ficha = fichaAberta(),
+    c = calcula(ficha),
+    r = recursosDaFicha(ficha, c).find(x => x.id === id);
   if (!r) return;
-  const e = (f.rsx || {})[id] || {},
+  const e = (ficha.rsx || {})[id] || {},
     o = r._o || r;
   caracteristicaEditada = { tipo: 'res', id, prop: !!r.prop, o };
-  const own = r.prop ? Object.values(f.fe || {}).find(x => x && x.u && x.u.id === id) || (f.feats || []).find(x => x && x.u && x.u.id === id) : null;
+  const own = r.prop ? Object.values(ficha.fe || {}).find(x => x && x.u && x.u.id === id) || (ficha.feats || []).find(x => x && x.u && x.u.id === id) : null;
   abreJanela(
     `<h3>Editar recurso</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Vale só para esta ficha.</p>` +
       (`<label for="ed-n">Nome</label><input id="ed-n" maxlength="80" value="${esc(r.n)}"><div style="margin-top:8px">` +
-        `${own ? formularioDeUsos(f, own.u) : formularioDeUsos(f, usoDeRecurso(f, o), o.max)}</div>`) +
+        `${own ? formularioDeUsos(ficha, own.u) : formularioDeUsos(ficha, usoDeRecurso(ficha, o), o.max)}</div>`) +
       (`<div class="row" style="justify-content:space-between;margin-top:12px">` +
         (!r.prop
           ? `<span class="row" style="gap:8px">${Object.keys(e).length ? '<button class="btn ghost" data-a="resrest">Restaurar original</button>' : ''}<button` +
@@ -839,43 +839,43 @@ function nivelDaFicha(f) {
   const L = (f.classes || []).map(x => +x.n || 0);
   return f.gest && L.length > 1 ? Math.max(...L) : L.reduce((a, x) => a + x, 0);
 }
-function nivelParaCaracteristica(f, t) {
+function nivelParaCaracteristica(ficha, t) {
   const g = String(t.g || '');
-  if (g[0] === 'c' || g[0] === 's') return +((f.classes || []).find(x => x.c === g.slice(2)) || {}).n || 0;
-  return (f.classes || []).reduce((a, x) => a + (+x.n || 0), 0);
+  if (g[0] === 'c' || g[0] === 's') return +((ficha.classes || []).find(x => x.c === g.slice(2)) || {}).n || 0;
+  return (ficha.classes || []).reduce((a, x) => a + (+x.n || 0), 0);
 }
-function caracteristicaTemDono(f, t) {
+function caracteristicaTemDono(ficha, t) {
   const g = String(t.g || '');
-  if (g[0] === 'c' || g[0] === 's') return (f.classes || []).some(x => x.c === g.slice(2)) ? 'c:' + g.slice(2) : '';
-  return g[0] === 'e' && g.slice(2) === f.especie ? 'e' : '';
+  if (g[0] === 'c' || g[0] === 's') return (ficha.classes || []).some(x => x.c === g.slice(2)) ? 'c:' + g.slice(2) : '';
+  return g[0] === 'e' && g.slice(2) === ficha.especie ? 'e' : '';
 }
 function caracteristicaVale(f, t) {
   return !!t && !(t.g && !caracteristicaTemDono(f, t)) && !(+t.nv > nivelParaCaracteristica(f, t));
 }
-function caracteristicaGrupos(f, g) {
+function caracteristicaGrupos(ficha, g) {
   const L = [];
-  (f.classes || []).forEach(x => {
+  (ficha.classes || []).forEach(x => {
     const n = (CLASSES[x.c] || {}).n || x.c;
     L.push(['c:' + x.c, 'Classe: ' + n], ['s:' + x.c, 'Subclasse: ' + (x.sub || 'de ' + n)]);
   });
-  const sp = especieDe(f);
-  if (f.especie) L.push(['e:' + f.especie, 'Espécie: ' + ((sp && sp.n) || f.especie)]);
+  const sp = especieDe(ficha);
+  if (ficha.especie) L.push(['e:' + ficha.especie, 'Espécie: ' + ((sp && sp.n) || ficha.especie)]);
   L.push(['', 'Outra origem']);
   if (g && !L.some(x => x[0] === g)) L.unshift([g, 'Origem atual (fora da ficha)']);
   return L;
 }
-function caracteristicaLinha(f, t, i) {
-  const vale = caracteristicaVale(f, t),
-    D = caracteristicaTemDono(f, t),
+function caracteristicaLinha(ficha, t, i) {
+  const vale = caracteristicaVale(ficha, t),
+    D = caracteristicaTemDono(ficha, t),
     g = String(t.g || ''),
-    cx = (f.classes || []).find(x => x.c === g.slice(2)),
+    classe = (ficha.classes || []).find(x => x.c === g.slice(2)),
     de = t.g
       ? D
         ? g[0] === 's'
-          ? (cx && cx.sub) || 'Subclasse'
+          ? (classe && classe.sub) || 'Subclasse'
           : ''
         : 'era de ' +
-          (g[0] === 'e' ? (especieDe({ ...f, especie: g.slice(2) }) || {}).n || g.slice(2) : (CLASSES[g.slice(2)] || {}).n || g.slice(2)) +
+          (g[0] === 'e' ? (especieDe({ ...ficha, especie: g.slice(2) }) || {}).n || g.slice(2) : (CLASSES[g.slice(2)] || {}).n || g.slice(2)) +
           ', fora da ficha'
       : t.de;
   return (
@@ -897,49 +897,49 @@ const caracteristicaBotaoEspecie = f => `<div style="margin-top:10px">${botaoNov
 /* ---- remoção: a característica sai da lista e leva junto o contador e o bônus automático ---- */
 const caracteristicasRemovidas = f => Object.keys(f.fe || {}).filter(k => f.fe[k] && f.fe[k].off);
 /* true = a classe tinha uma característica com esse nome, foi removida e não sobrou outra igual. cls '' = qualquer classe; nv = só a desse nível */
-function caracteristicaSem(f, cls, re, nv) {
-  if (!f.fe || !caracteristicasRemovidas(f).length) return false;
+function caracteristicaSem(ficha, cls, re, nv) {
+  if (!ficha.fe || !caracteristicasRemovidas(ficha).length) return false;
   let tirou = false;
-  for (const x of f.classes || []) {
-    if (cls && x.c !== cls) continue;
-    for (let l = 1; l <= Math.min(30, +x.n || 0); l++) {
+  for (const classe of ficha.classes || []) {
+    if (cls && classe.c !== cls) continue;
+    for (let l = 1; l <= Math.min(30, +classe.n || 0); l++) {
       if (nv && l !== nv) continue;
-      for (const t of REGRAS_DND.doNivel(x.c, l, x.sk, f.sis) || [])
+      for (const t of REGRAS_DND.doNivel(classe.c, l, classe.sk, ficha.sis) || [])
         if (re.test(t.n)) {
-          if (edicaoDaCaracteristica(f, chaveDaCaracteristica(x.c, t)).off) tirou = true;
+          if (edicaoDaCaracteristica(ficha, chaveDaCaracteristica(classe.c, t)).off) tirou = true;
           else return false;
         }
     }
   }
   return tirou;
 }
-const tracosRemovidos = f =>
-  caracteristicasRemovidas(f)
-    .filter(k => k.startsWith('e:' + f.especie + ':'))
-    .map(k => k.slice(('e:' + f.especie + ':').length));
+const tracosRemovidos = ficha =>
+  caracteristicasRemovidas(ficha)
+    .filter(k => k.startsWith('e:' + ficha.especie + ':'))
+    .map(k => k.slice(('e:' + ficha.especie + ':').length));
 const nomeSemUsos = n =>
   tiraAcentos(String(n || ''))
     .replace(/\s*\(.*?\)/g, '')
     .trim();
 /* recursos que saem por causa das características removidas */
-function caracteristicaRecursoFora(f, L) {
-  const rem = caracteristicasRemovidas(f),
-    X = f.rsx || {};
+function caracteristicaRecursoFora(ficha, L) {
+  const rem = caracteristicasRemovidas(ficha),
+    X = ficha.rsx || {};
   if (!rem.length) return L.filter(r => !(X[r.id] && X[r.id].off));
   const nomes = [],
     ids = new Set(),
     vivas = new Set();
-  (f.classes || []).forEach(x => {
-    for (let l = 1; l <= Math.min(30, +x.n || 0); l++)
-      (REGRAS_DND.doNivel(x.c, l, x.sk, f.sis) || []).forEach(t => {
-        const e = edicaoDaCaracteristica(f, chaveDaCaracteristica(x.c, t));
+  (ficha.classes || []).forEach(classe => {
+    for (let l = 1; l <= Math.min(30, +classe.n || 0); l++)
+      (REGRAS_DND.doNivel(classe.c, l, classe.sk, ficha.sis) || []).forEach(t => {
+        const e = edicaoDaCaracteristica(ficha, chaveDaCaracteristica(classe.c, t));
         if (e.off) {
           nomes.push(nomeSemUsos(t.n));
           if (e.rid) ids.add(e.rid);
         } else vivas.add(nomeSemUsos(t.n));
       });
   });
-  tracosRemovidos(f).forEach(n => nomes.push('e|' + nomeSemUsos(n)));
+  tracosRemovidos(ficha).forEach(n => nomes.push('e|' + nomeSemUsos(n)));
   const LIG = { foco: /^foco do monge$/, ki: /^ki$/, pontos: /^fonte de magia$/ };
   return L.filter(r => {
     if ((X[r.id] && X[r.id].off) || ids.has(r.id)) return false;
@@ -952,10 +952,10 @@ function caracteristicaRecursoFora(f, L) {
   });
 }
 /* resistências da espécie que vieram de um traço removido */
-function caracteristicaTiraRecurso(f, L) {
-  const rem = tracosRemovidos(f);
+function caracteristicaTiraRecurso(ficha, L) {
+  const rem = tracosRemovidos(ficha);
   if (!rem.length) return L;
-  const tx = ((tracosDe(f) || {}).tr || [])
+  const tx = ((tracosDe(ficha) || {}).tr || [])
     .filter(x => rem.includes(x[0]))
     .map(x => tiraAcentos(x[0] + ' ' + x[1]))
     .filter(x => /resist/.test(x));
@@ -963,15 +963,15 @@ function caracteristicaTiraRecurso(f, L) {
 }
 const caracteristicaTagR = (a, v, n) => `<button class="btn sm ghost" data-a="${a}" data-v="${esc(v)}" title="Trazer de volta">↩ ${esc(n)}</button>`;
 /* lista de removidas de um cartão: 'c:classe', 'e' ou '' */
-function caracteristicasRemovidasHTML(f, dono) {
-  const ro = soLeitura && f.id === ID_SO_LEITURA,
-    pre = dono === 'e' ? 'e:' + f.especie + ':' : dono ? dono + ':' : null,
-    h = (pre ? caracteristicasRemovidas(f).filter(k => k.startsWith(pre)) : [])
+function caracteristicasRemovidasHTML(ficha, dono) {
+  const ro = soLeitura && ficha.id === ID_SO_LEITURA,
+    pre = dono === 'e' ? 'e:' + ficha.especie + ':' : dono ? dono + ':' : null,
+    h = (pre ? caracteristicasRemovidas(ficha).filter(k => k.startsWith(pre)) : [])
       .map(k =>
         caracteristicaTagR(
           'fevolta',
           k,
-          f.fe[k].n ||
+          ficha.fe[k].n ||
             k
               .split(':')
               .slice(dono === 'e' ? 2 : 3)
@@ -979,8 +979,8 @@ function caracteristicasRemovidasHTML(f, dono) {
         )
       )
       .concat(
-        (f.feRem || []).map((t, i) =>
-          caracteristicaTemDono(f, t) === dono
+        (ficha.feRem || []).map((t, i) =>
+          caracteristicaTemDono(ficha, t) === dono
             ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${caracteristicaTagR('fevoltaad', i, t.n)}<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar` +
               ` ${esc(t.n)} de vez" title="Apagar de vez">×</button>` +
               `</span>`
@@ -1002,9 +1002,13 @@ const caracteristicaAvisaRemove = n =>
   });
 /* acervo: características de qualquer classe, subclasse ou espécie liberada na ficha */
 function janelaDeEditar(tipo, i, g, pre) {
-  const f = fichaAberta(),
+  const ficha = fichaAberta(),
     ft =
-      tipo === 'feat' ? (i < 0 ? { g, n: '', t: '', nv: /^[cs]:/.test(g) ? nivelParaCaracteristica(f, { g }) || 1 : '', ...(pre || {}) } : f.feats[i]) : null;
+      tipo === 'feat'
+        ? i < 0
+          ? { g, n: '', t: '', nv: /^[cs]:/.test(g) ? nivelParaCaracteristica(ficha, { g }) || 1 : '', ...(pre || {}) }
+          : ficha.feats[i]
+        : null;
   let nome = '',
     txt = '',
     nv = '',
@@ -1012,7 +1016,7 @@ function janelaDeEditar(tipo, i, g, pre) {
     orig = '',
     lab = '';
   if (tipo === 'tal') {
-    const t = f.tl[i],
+    const t = ficha.tl[i],
       d = TALENTOS_E_ITENS.T[t.k] || { n: t.n, r: '' };
     hb = t.k.startsWith('hb_') && !!CRIACOES[t.k.slice(3)];
     nome = hb ? CRIACOES[t.k.slice(3)].nome : d.n;
@@ -1029,7 +1033,7 @@ function janelaDeEditar(tipo, i, g, pre) {
   }
   if (tipo === 'feat')
     var extraF =
-      `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">${caracteristicaGrupos(f, ft.g)
+      `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">${caracteristicaGrupos(ficha, ft.g)
         .map(([k, n]) => `<option value="${esc(k)}"${(ft.g || '') === k ? ' selected' : ''}>${esc(n)}</option>`)
         .join('')}</select>` +
       (`</div><div id="ed-dw"${ft.g ? ' hidden' : ''}><label for="ed-o">Origem (opcional)</label><input id="ed-o" value="${esc(ft.de || '')}"` +
@@ -1037,22 +1041,22 @@ function janelaDeEditar(tipo, i, g, pre) {
       `</div></div><div style="margin-bottom:8px"><label for="ed-ca">Bônus de CA</label><input id="ed-ca" type="number" inputmode="numeric" value="${+ft.ca || 0}">` +
       (`</div><label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px"><input type="checkbox" id="ed-fu"${ft.u ? ' checked' : ''} style="width:20px;min-height:20px">` +
         ` Tem usos limitados</label>`) +
-      `<div id="ed-uf"${ft.u ? '' : ' hidden'} style="margin-bottom:8px">${formularioDeUsos(f, ft.u)}</div>`;
+      `<div id="ed-uf"${ft.u ? '' : ' hidden'} style="margin-bottom:8px">${formularioDeUsos(ficha, ft.u)}</div>`;
   let extra = '';
   if (tipo === 'item') {
-    const x = f.itens[i];
-    hb = !!(x.k && x.k.startsWith('hb_') && CRIACOES[x.k.slice(3)]);
-    nome = x.n;
-    txt = hb ? CRIACOES[x.k.slice(3)].r || '' : x.obs || '';
+    const item = ficha.itens[i];
+    hb = !!(item.k && item.k.startsWith('hb_') && CRIACOES[item.k.slice(3)]);
+    nome = item.n;
+    txt = hb ? CRIACOES[item.k.slice(3)].r || '' : item.obs || '';
     lab = hb
       ? 'Item homebrew: a descrição vale para todas as fichas; o nome e as características mudam só nesta.'
       : 'Nome, características e anotação do item nesta ficha.';
     extra =
-      `<div class="mini"><div><label for="ed-kg">Peso (kg, cada)</label><input id="ed-kg" type="number" min="0" step="0.1" inputmode="decimal" value="${+x.kg || 0}">` +
-      `</div><div><label for="ed-cg">Cargas máximas</label><input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+x.max || 0}">` +
+      `<div class="mini"><div><label for="ed-kg">Peso (kg, cada)</label><input id="ed-kg" type="number" min="0" step="0.1" inputmode="decimal" value="${+item.kg || 0}">` +
+      `</div><div><label for="ed-cg">Cargas máximas</label><input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+item.max || 0}">` +
       (`</div></div><label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" id="ed-sr" style="width:20px;min-height:20px"` +
-        `${pedeSintonia(x) ? ' checked' : ''}>` +
-        ` Requer sintonização</label>${fxForm('itx', efeitosDoItem(x))}${poderForm(poderesDoItem(x))}`);
+        `${pedeSintonia(item) ? ' checked' : ''}>` +
+        ` Requer sintonização</label>${fxForm('itx', efeitosDoItem(item))}${poderForm(poderesDoItem(item))}`);
   }
   caracteristicaEditada = { tipo, i, hb, orig };
   abreJanela(
@@ -1080,7 +1084,7 @@ function janelaDeEditar(tipo, i, g, pre) {
  <p class="mute"` +
         (` style="font-size:13px;margin:6px 0 0">Quebras de linha e espaços são mantidos como você digitar.</p>
  <div class="row" style="justify-content:space-between;margin-top:12px">` +
-          (tipo === 'tal' && !hb && f.tl[i].rx != null ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '<span></span>') +
+          (tipo === 'tal' && !hb && ficha.tl[i].rx != null ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '<span></span>') +
           `<div`) +
         ` class="row">`) +
       `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="edsalva">Salvar</button>` +

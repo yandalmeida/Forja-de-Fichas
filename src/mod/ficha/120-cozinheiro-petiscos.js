@@ -1,8 +1,8 @@
 function petiscoEscolhe() {
-  const f = fichaAberta(),
-    P = contaDosPetiscos(f);
+  const ficha = fichaAberta(),
+    P = contaDosPetiscos(ficha);
   if (!P) return;
-  const tem = new Set(f.pet || []);
+  const tem = new Set(ficha.pet || []);
   const L = window.COZ.PET.filter(x => x[1] <= P.n && (!x[2] || x[2] === P.sk) && !tem.has(x[0]));
   abreJanela(
     `<h3>Petiscos disponíveis</h3><p class="mute" style="margin-top:0;font-size:14px">Nível ${P.n}` +
@@ -24,20 +24,20 @@ function petiscoEscolhe() {
   );
 }
 function usaPetisco(nm) {
-  const f = fichaAberta(),
-    c = calcula(f),
-    P = contaDosPetiscos(f),
+  const ficha = fichaAberta(),
+    contas = calcula(ficha),
+    P = contaDosPetiscos(ficha),
     x = window.COZ.PET.find(y => y[0] === nm);
   if (!x || !P) return;
-  const r = recursosDaFicha(f, c).find(y => y.id === 'petiscos');
-  if (!r || (+f.res.petiscos || 0) >= r.max) {
+  const r = recursosDaFicha(ficha, contas).find(y => y.id === 'petiscos');
+  if (!r || (+ficha.res.petiscos || 0) >= r.max) {
     mostraRolagem({ label: x[0], total: '—', det: 'A bolsa está vazia. Cozinhe num descanso curto ou longo.' });
     return;
   }
-  f.res.petiscos = (+f.res.petiscos || 0) + 1;
-  salvaFicha(f);
+  ficha.res.petiscos = (+ficha.res.petiscos || 0) + 1;
+  salvaFicha(ficha);
   desenhaFicha();
-  const dc = 8 + c.pb + c.m.con,
+  const dc = 8 + contas.pb + contas.m.con,
     det = esc(x[3]) + (x[5] ? ' · ' + NOME_DO_ATRIBUTO[x[5]] + ' CD ' + dc : '');
   if (x[4]) {
     const rr = rolaExpressao(window.COZ.roll(x[4], P.n));

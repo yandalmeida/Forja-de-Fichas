@@ -52,14 +52,14 @@ function cwKitEsc(d) {
 function cwSobra() {
   return cwDinheiroInicial() - cwCusto();
 }
-function cwErroDoPasso(p) {
+function cwErroDoPasso(passo) {
   const R = CPR.REGRAS;
-  if (p === 0) {
+  if (passo === 0) {
     if (!CW_METODOS[rascunhoCyberpunk.metodo]) return 'Escolha como criar.';
     if (!CPR.PAPEIS[rascunhoCyberpunk.papel]) return 'Escolha o papel.';
     return '';
   }
-  if (p === 1) {
+  if (passo === 1) {
     if (!CP_ATRIBUTOS.every(k => +rascunhoCyberpunk.at[k] > 0)) return rascunhoCyberpunk.metodo === 'pacote' ? 'Distribua os pontos.' : 'Role os atributos.';
     if (rascunhoCyberpunk.metodo === 'pacote') {
       const t = CP_ATRIBUTOS.reduce((s, k) => s + rascunhoCyberpunk.at[k], 0);
@@ -69,7 +69,7 @@ function cwErroDoPasso(p) {
     }
     return '';
   }
-  if (p === 2) {
+  if (passo === 2) {
     if (rascunhoCyberpunk.metodo === 'rato') return '';
     const L = cwLinhasDePericia();
     const semEsp = L.find(l => cwPedeEspecialidade(l[0]) && (+rascunhoCyberpunk.per[l[0]] || 0) > 0 && !(rascunhoCyberpunk.espc[l[0]] || '').trim());
@@ -81,7 +81,7 @@ function cwErroDoPasso(p) {
     if (g > 86) return 'Passou de 86 pontos (' + g + ').';
     return '';
   }
-  if (p === 4) {
+  if (passo === 4) {
     if (cwSobra() < 0) return 'O equipamento passa da verba.';
     return '';
   }
@@ -217,7 +217,7 @@ function cpCria(d) {
       custo: 0,
       nt: 'Grátis na criação: sem custo e sem perda de Humanidade (regra do kit). ' + cpCyberDe('neuroport')[7]
     });
-  const f = arrumaFicha({
+  const ficha = arrumaFicha({
     id: uid(),
     sis: 'cpr',
     nome: d.nome || 'Sem nome',
@@ -239,8 +239,8 @@ function cpCria(d) {
       notas: d.metodo === 'pacote' ? 'Pacote Completo: 800 eb para moda e cibermoda.' : ''
     }
   });
-  f.pv.atual = cpCalcula(f).pv;
-  return f;
+  ficha.pv.atual = cpCalcula(ficha).pv;
+  return ficha;
 }
 /* o kit do Netrunner traz "Cyberdeck (7 encaixes)" e "Programa: X": viram o cyberdeck de verdade (o mesmo que o Mercado monta),
    para ele já poder conectar na NET; o resto continua como texto do equipamento */
@@ -266,22 +266,22 @@ function cwCustoDe(d) {
 }
 function cpDesenhaPassoDaCriacao() {
   const el = $('#v-nova'),
-    p = rascunhoCyberpunk.passo,
+    passo = rascunhoCyberpunk.passo,
     P = CPR.PAPEIS[rascunhoCyberpunk.papel],
-    err = cwErroDoPasso(p);
+    err = cwErroDoPasso(passo);
   const passos =
     `<ol class="cpstep" aria-label="Passos">` +
     CW_PASSOS.map(
       (n, i) =>
-        `<li class="${i < p ? 'feito' : i === p ? 'agora' : ''}">` +
-        (i < p
+        `<li class="${i < passo ? 'feito' : i === passo ? 'agora' : ''}">` +
+        (i < passo
           ? `<button data-a="cwIr" data-v="${i}" aria-label="Voltar para ${n}"><b>✓</b><span>${n}</span></button>`
           : `<span class="cpsn"><b>${i + 1}</b><span>${n}</span></span>`) +
         `</li>`
     ).join('') +
     `</ol>`;
   let c = '';
-  if (p === 0)
+  if (passo === 0)
     c =
       `<h2>Quem é você na Rua?</h2>
   <section class="cpwsec cpwnome"><div><label class="cpwl" for="cwNome">Nome</label>` +
@@ -326,7 +326,7 @@ function cpDesenhaPassoDaCriacao() {
       `</div>` +
       (P ? `<p class="cpwinfo"><b>${esc(P.hab)}:</b> ${esc(P.habTx)}</p>` : '') +
       `</section>`;
-  if (p === 1) {
+  if (passo === 1) {
     const t = CP_ATRIBUTOS.reduce((s, k) => s + (+rascunhoCyberpunk.at[k] || 0), 0);
     c =
       `<h2>Atributos</h2><p class="mute">${esc(CW_METODOS[rascunhoCyberpunk.metodo][1])}</p>` +
@@ -367,7 +367,7 @@ function cpDesenhaPassoDaCriacao() {
           : ''
       }`;
   }
-  if (p === 2) {
+  if (passo === 2) {
     const g = cwGasto(),
       L = cwLinhasDePericia(),
       rato = rascunhoCyberpunk.metodo === 'rato';
@@ -415,7 +415,7 @@ function cpDesenhaPassoDaCriacao() {
         .filter(b => b[1])
     )}</div>`;
   }
-  if (p === 3) {
+  if (passo === 3) {
     const pf = CPR.PAPFLUXO[rascunhoCyberpunk.papel] || [],
       idi = cwIdiomas(),
       T = Object.fromEntries(CPR.FLUXO.map(t => [t[0], t[1]]));
@@ -487,7 +487,7 @@ function cpDesenhaPassoDaCriacao() {
           : ''
       }</div>`;
   }
-  if (p === 4) {
+  if (passo === 4) {
     const P = rascunhoCyberpunk.metodo !== 'pacote' && cwPacoteDoPapel();
     const grupos = (L, tipo, nome) =>
       L.map((g, i) =>
@@ -581,9 +581,9 @@ function cpDesenhaPassoDaCriacao() {
         : 'Além do pacote, 500 eb para gastar agora ou guardar.') +
       `</p><p><span class="chip">Sobram <b>${cwSobra()}</b> eb</span></p>${neuro}${kit}${compras}`;
   }
-  if (p === 5) {
+  if (passo === 5) {
     const t = cpCria(rascunhoCyberpunk),
-      k = cpCalcula(t),
+      contas = cpCalcula(t),
       x = t.cp,
       top = Object.entries(x.per)
         .sort((a, b) => b[1] - a[1])
@@ -598,16 +598,16 @@ function cpDesenhaPassoDaCriacao() {
       `<p>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</p></div>
    <div class="cpder">` +
       [
-        ['PV', k.pv],
-        ['Grav. ferido', k.gf],
-        ['Humanidade', k.hum],
+        ['PV', contas.pv],
+        ['Grav. ferido', contas.gf],
+        ['Humanidade', contas.hum],
         ['Dinheiro', x.eb + ' eb']
       ]
         .map(([n, v]) => `<div class="card"><span class="mute">${n}</span><b>${v}</b></div>`)
         .join('') +
       `</div></section>
   <section class="card"><h3>Atributos</h3><div class="cprevat">` +
-      CPR.AT.map(([q, s]) => `<span><small>${s}</small><b>${q === 'emp' ? k.emp : x.at[q]}</b></span>`).join('') +
+      CPR.AT.map(([q, s]) => `<span><small>${s}</small><b>${q === 'emp' ? contas.emp : x.at[q]}</b></span>`).join('') +
       `</div></section>
   <section class="card"><h3>Melhores perícias</h3><ul class="cprevl">` +
       top.map(([q, v]) => `<li>${esc((cpPericiaDe(q) || [0, q])[1])}<b>${v}</b></li>`).join('') +
@@ -623,7 +623,7 @@ function cpDesenhaPassoDaCriacao() {
   </div>`;
   }
   const res =
-    p > 0 && p < 5 && P
+    passo > 0 && passo < 5 && P
       ? `<aside class="card cpwres"><span class="mute">${esc(CW_METODOS[rascunhoCyberpunk.metodo][0])}` +
         `${(rascunhoCyberpunk.fontes || []).includes('cemk') ? ' · ' + CP_KIT_TAG : ''}</span><b class="cpwresn">${esc(rascunhoCyberpunk.nome || 'Sem nome')}</b>` +
         `<span>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</span>
@@ -643,16 +643,16 @@ function cpDesenhaPassoDaCriacao() {
         }
 ` +
         `  ` +
-        (p >= 2 ? `<div class="cpresl"><span>Perícias <b>${cwGasto()}</b> / 86</span></div>` : '') +
-        (p >= 4 ? `<div class="cpresl"><span>Sobram <b>${cwSobra()}</b> eb</span></div>` : '') +
+        (passo >= 2 ? `<div class="cpresl"><span>Perícias <b>${cwGasto()}</b> / 86</span></div>` : '') +
+        (passo >= 4 ? `<div class="cpresl"><span>Sobram <b>${cwSobra()}</b> eb</span></div>` : '') +
         `</aside>`
       : '';
   el.innerHTML =
     `<div class="cpwz${res ? ' comres' : ''}">${passos}<div class="cpwcorpo"><div>${c}</div>${res}</div></div>` +
     (err ? `<p class="info" role="status" style="margin-top:12px">${esc(err)}</p>` : '') +
-    `<div class="nav"><button class="btn" data-a="${p ? 'cwVolta' : 'cancelar'}">${p ? '← Voltar' : 'Cancelar'}</button>` +
-    `<button class="btn pri" data-a="${p === 5 ? 'cwCria' : 'cwSegue'}"${err ? ' disabled' : ''}>` +
-    `${p === 5 ? 'Criar ficha' : 'Continuar →'}</button></div></div>`;
+    `<div class="nav"><button class="btn" data-a="${passo ? 'cwVolta' : 'cancelar'}">${passo ? '← Voltar' : 'Cancelar'}</button>` +
+    `<button class="btn pri" data-a="${passo === 5 ? 'cwCria' : 'cwSegue'}"${err ? ' disabled' : ''}>` +
+    `${passo === 5 ? 'Criar ficha' : 'Continuar →'}</button></div></div>`;
 }
 document.addEventListener('change', e => {
   const el = e.target.closest && e.target.closest('#v-nova [data-cw]');
@@ -690,13 +690,13 @@ document.addEventListener('input', e => {
   if (el && rascunhoCyberpunk) rascunhoCyberpunk[el.dataset.cw] = el.value;
 });
 Object.assign(act, {
-  cwSet(b) {
-    const k = b.dataset.k,
-      v = b.dataset.v,
+  cwSet(botao) {
+    const k = botao.dataset.k,
+      v = botao.dataset.v,
       muda = rascunhoCyberpunk[k] !== v;
     if (
       muda &&
-      !b.dataset.ok &&
+      !botao.dataset.ok &&
       (k === 'papel' || k === 'metodo') &&
       (rascunhoCyberpunk.rol ||
         Object.keys(rascunhoCyberpunk.per).length ||
@@ -705,7 +705,7 @@ Object.assign(act, {
     ) {
       cpConfirma(
         'Trocar ' + (k === 'papel' ? 'o papel' : 'o jeito de criar') + ' recomeça atributos, perícias e escolhas do pacote. Trocar mesmo?',
-        () => act.cwSet({ dataset: { ...b.dataset, ok: '1' } }),
+        () => act.cwSet({ dataset: { ...botao.dataset, ok: '1' } }),
         'Trocar'
       );
       return;
@@ -737,18 +737,18 @@ Object.assign(act, {
     rascunhoCyberpunk.at[k] = Math.max(CPR.REGRAS.atrMin, Math.min(CPR.REGRAS.atrMax, v));
     cpDesenhaCriacao();
   },
-  cwPer(b) {
-    const k = b.dataset.k,
+  cwPer(botao) {
+    const k = botao.dataset.k,
       l = cwLinhaDaPericia(k);
     if (!l || rascunhoCyberpunk.metodo === 'rato') return;
-    const v = (+rascunhoCyberpunk.per[k] || 0) + +b.dataset.v;
+    const v = (+rascunhoCyberpunk.per[k] || 0) + +botao.dataset.v;
     rascunhoCyberpunk.per[k] = Math.max(cwNivelMinimo(l), Math.min(6, v));
     cpDesenhaCriacao();
   },
-  cwEsc(b) {
-    const t = b.dataset.t;
+  cwEsc(botao) {
+    const t = botao.dataset.t;
     if (t !== 'kit' && t !== 'cyb') return;
-    rascunhoCyberpunk[t][b.dataset.i] = +b.dataset.v;
+    rascunhoCyberpunk[t][botao.dataset.i] = +botao.dataset.v;
     cpDesenhaCriacao();
   },
   cwCyber() {

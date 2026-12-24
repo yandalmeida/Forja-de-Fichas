@@ -807,9 +807,9 @@ function piBloco(D) {
   D.usos = [];
   const ORD = ['primeir', 'segund', 'terceir', 'quart', 'quint', 'sext', 'setim', 'oitav', 'non'];
   S.forEach((z, i) => {
-    const h = tiraAcentos(z.t),
+    const busca = tiraAcentos(z.t),
       u = z.t.match(/(\d+)\s*\/\s*(\d+)/);
-    if (u) D.usos.push({ t: h, a: +u[1], b: +u[2] });
+    if (u) D.usos.push({ t: busca, a: +u[1], b: +u[2] });
     let L = z.L.filter(
       q =>
         !usa.has(q) &&
@@ -860,13 +860,13 @@ function piBloco(D) {
     }
     if (!L.length) return;
     if (
-      /truque|cantrip|circulo|\b\d(?:st|nd|rd|th)?[- ]level|nivel \d|\bmagias?\b|\bspells?\b/.test(h) &&
-      !/metam|\b(cd|dc)\b/.test(h) &&
+      /truque|cantrip|circulo|\b\d(?:st|nd|rd|th)?[- ]level|nivel \d|\bmagias?\b|\bspells?\b/.test(busca) &&
+      !/metam|\b(cd|dc)\b/.test(busca) &&
       L.filter(q => q.t.length < 75).length > L.length * 0.7
     ) {
-      const o = ORD.findIndex(x => h.includes(x)),
-        d = h.match(/(\d)\s*[ºo°]?\s*(?:circulo|nivel)|(?:circulo|nivel|level)\s*(\d)|(\d)(?:st|nd|rd|th)/),
-        n = /truque|cantrip/.test(h) ? 0 : o >= 0 ? o + 1 : d ? +(d[1] || d[2] || d[3]) : null;
+      const o = ORD.findIndex(x => busca.includes(x)),
+        d = busca.match(/(\d)\s*[ºo°]?\s*(?:circulo|nivel)|(?:circulo|nivel|level)\s*(\d)|(\d)(?:st|nd|rd|th)/),
+        n = /truque|cantrip/.test(busca) ? 0 : o >= 0 ? o + 1 : d ? +(d[1] || d[2] || d[3]) : null;
       L.forEach(q =>
         q.t.split(/\n/).forEach(l => {
           const m = l.replace(/^[\s•*·–-]+/, '').match(/^(?:\(([A-Za-zÀ-ú]{2,6})\)\s*)?([^(\[]+)/);
@@ -878,7 +878,7 @@ function piBloco(D) {
       return;
     }
     if (
-      /inventar|equipament|equipment|inventory|itens|items|mochila|bolsa|backpack/.test(h) ||
+      /inventar|equipament|equipment|inventory|itens|items|mochila|bolsa|backpack/.test(busca) ||
       (L[0] && /\t/.test(L[0].t) && /quantidade|\bqtd|\bqty|quantity/i.test(L[0].t))
     ) {
       const c = L.findIndex(q => /quantidade|\bqtd|\bqty|quantity/i.test(q.t) && /\t/.test(q.t)),
@@ -923,7 +923,7 @@ function piBloco(D) {
       });
       return;
     }
-    if (/^(acoes|acao|actions?|ataques?|attacks?|armas|weapons)( e .*)?$/.test(h))
+    if (/^(acoes|acao|actions?|ataques?|attacks?|armas|weapons)( e .*)?$/.test(busca))
       L = L.filter(q => {
         const x = q.t.match(/([+−-]\d+)\s*(?:para\s+(?:acertar|atingir)|de acerto|no ataque|to hit)/i) || q.t.match(/(?:acerto|ataque|hit)\W{0,3}(\+\d+)/i),
           d = q.t.match(/\d+d\d+(?:\s*[+−-]\s*\d+)?[^.;\n]*/);
@@ -950,7 +950,7 @@ function piBloco(D) {
           .pop()
           .replace(/[^a-z]/g, '')
       ) < 3;
-    if (z === ca.z || esSec || /^(tracos|caracteristicas|habilidades)( d[aeo]s? .*)?$/.test(h))
+    if (z === ca.z || esSec || /^(tracos|caracteristicas|habilidades)( d[aeo]s? .*)?$/.test(busca))
       L = L.filter(q => {
         const x = rot(q.t, q.rot).match(/^([^:\n]{3,60}): ([\s\S]{12,})$/);
         if (x && /^(sentidos?|senses?)$/i.test(x[1]) && !x[2].replace(/(percep[cç][aã]o passiva|passive perception)\W*\d*\W*/i, '').trim()) return false;
@@ -967,7 +967,7 @@ function piBloco(D) {
       });
     if (!L.length) return;
     const tx = L.map(q => rot(q.t, q.rot)).join('\n');
-    if (/^(talentos?|feats?)$/.test(h)) put('talentos', tx, z.t);
+    if (/^(talentos?|feats?)$/.test(busca)) put('talentos', tx, z.t);
     else put('classesec' + i, tx, z === ca.z ? 'Outros dados do PDF' : z.t || 'Começo do PDF');
   });
   D.c = C;

@@ -14,12 +14,12 @@ const CP_BARRA_MAIS = [
   ['perso', '👤', 'Personagem'],
   ['notas', '📝', 'Anotações']
 ];
-function cpBarraPeHTML(f, c) {
+function cpBarraPeHTML(ficha, contas) {
   if (typeof telaPequena === 'undefined' || !telaPequena.matches) return '';
-  const pv = +f.pv.atual || 0,
-    max = c.pv || 1,
+  const pv = +ficha.pv.atual || 0,
+    max = contas.pv || 1,
     pct = Math.max(0, Math.min(100, (pv / max) * 100)),
-    corpo = f.cp.armad && f.cp.armad.corpo,
+    corpo = ficha.cp.armad && ficha.cp.armad.corpo,
     pb = corpo && corpo.k ? +corpo.pbAt || 0 : 0,
     extra = CP_BARRA_MAIS.find(x => x[0] === abaDoCyberpunk);
   const botao = ([k, ic, n]) =>

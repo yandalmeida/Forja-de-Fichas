@@ -94,8 +94,8 @@ function cpArmaEncrava(ficha, arma, rolagem) {
 Object.assign(act, {
   cpAces(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      arma = f.cp.armas[+botao.dataset.i],
+    const ficha = fichaAberta(),
+      arma = ficha.cp.armas[+botao.dataset.i],
       k = botao.dataset.k;
     if (!arma) return;
     const ac = new Set(arma.ac || []);
@@ -114,15 +114,15 @@ Object.assign(act, {
       arma.cap = nova;
       arma.mun = Math.min(+arma.mun || 0, nova);
     }
-    cpSalvaFicha(f);
+    cpSalvaFicha(ficha);
   },
   cpDesencrava(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      arma = f.cp.armas[+botao.dataset.i];
+    const ficha = fichaAberta(),
+      arma = ficha.cp.armas[+botao.dataset.i];
     if (!arma) return;
     delete arma.enc;
-    cpSalvaFicha(f);
+    cpSalvaFicha(ficha);
     mostraRolagem({ label: (arma.n || 'Arma') + ' desencravada', total: '✓', det: 'Gastou uma Ação.' });
   }
 });
@@ -152,14 +152,14 @@ function cpEscudoHTML(ficha) {
 Object.assign(act, {
   cpEscudo(botao) {
     if (soLeitura) return;
-    const f = fichaAberta(),
-      x = f.cp;
-    if (!cpTemEscudo(f)) return;
+    const ficha = fichaAberta(),
+      x = ficha.cp;
+    if (!cpTemEscudo(ficha)) return;
     x.escudo = x.escudo || { on: false, pv: CP_ESCUDO_PV, max: CP_ESCUDO_PV };
     const pedido = botao.dataset.v;
     if (pedido === 'erguer') x.escudo.on = true;
     else if (pedido === 'soltar') x.escudo.on = false;
     else if (pedido === 'consertar') x.escudo.pv = x.escudo.max;
-    cpSalvaFicha(f);
+    cpSalvaFicha(ficha);
   }
 });

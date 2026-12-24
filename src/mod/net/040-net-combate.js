@@ -387,12 +387,12 @@ function painelDaVezHTML(entrada) {
   const alvos = alvosDoInimigo(entrada);
   const ataques = !ehIce && dados[0] === 'runner' ? ['', ...(dados[5] || []).filter(k => (programaDoCatalogo(k) || [])[2] === 'ataque_pes')] : [''];
   const botoes = alvos
-    .flatMap(t =>
+    .flatMap(alvo =>
       ataques.map(
         chave =>
-          `<button class="btn sm pri" data-a="netVezAtaca" data-tok="${esc(t.id)}" data-p="${chave}">⚔ ${
+          `<button class="btn sm pri" data-a="netVezAtaca" data-tok="${esc(alvo.id)}" data-p="${chave}">⚔ ${
             ehIce ? 'Atacar' : chave ? esc(programaDoCatalogo(chave)[1]) + ' em' : 'Zap em'
-          } ${esc(infoDoToken(t).nome)}</button>`
+          } ${esc(infoDoToken(alvo).nome)}</button>`
       )
     )
     .join('');

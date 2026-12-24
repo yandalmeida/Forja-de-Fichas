@@ -34,7 +34,7 @@ function editorDeTransformacaoNova() {
 }
 function transformacaoEditorHTML() {
   const x = transformacaoEditada,
-    f = fichaAberta(),
+    ficha = fichaAberta(),
     num = (k, lab, ph) =>
       `<div><label for="tfe-${k}">${lab}</label><input id="tfe-${k}" data-tfe="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
       `${esc(x[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
@@ -43,12 +43,12 @@ function transformacaoEditorHTML() {
       `<div><label for="tfe-${k}">${lab}</label><input id="tfe-${k}" data-tfe="${k}" value="${esc(x[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}></div>`,
     chip = (k, v) => `<button class="chip ${(x[k] || []).includes(v) ? 'on' : ''}" data-a="tfetog" data-k="${k}" data-v="${v}">${v}</button>`;
   return (
-    `<div id="tfEd"><h3>${(f.tfs || []).some(y => y.id === x.id) ? 'Editar' : 'Nova'} transformação</h3>
+    `<div id="tfEd"><h3>${(ficha.tfs || []).some(y => y.id === x.id) ? 'Editar' : 'Nova'} transformação</h3>
  <div class="mini">${txt('n', 'Nome da forma', 'Ex.: Forma Morcego')}${txt('orig', 'Origem', 'Ex.: Fruta Komori Komori (Zoan)')}</div>
 ` +
     ` <label>Aparência do token nesta forma</label>` +
     (`<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:12px;background:repeating-conic-gradient(#d6d3cd` +
-      ` 0 25%,#e7e5e0 0 50%) 0 0/20px 20px">${tokenPreviaHTML(f, 72, x.img || undefined)}<div class="row" style="gap:6px;flex-wrap:wrap">`) +
+      ` 0 25%,#e7e5e0 0 50%) 0 0/20px 20px">${tokenPreviaHTML(ficha, 72, x.img || undefined)}<div class="row" style="gap:6px;flex-wrap:wrap">`) +
     `<label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar imagem' : 'Enviar imagem'}<input type="file" accept="image/*" hidden data-tfeimg="1">` +
     (`</label><button class="btn sm ghost" data-a="tfegen">🧩 Genérico</button>` +
       (x.img ? '<button class="btn sm ghost" data-a="tfesemimg">Usar a imagem normal</button>' : '') +
@@ -116,7 +116,7 @@ function transformacaoEditorHTML() {
     (`</div>
  <p id="tfeerr" style="color:var(--acc);margin:6px 0 0"></p>
  <div class="row" style="justify-content:space-between;margin-top:10px;gap:8px">` +
-      ((f.tfs || []).some(y => y.id === x.id) ? '<button class="btn ghost" data-a="tfedel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
+      ((ficha.tfs || []).some(y => y.id === x.id) ? '<button class="btn ghost" data-a="tfedel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
       `<span` +
       ` class="row" style="gap:8px">`) +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="tfesalva">Salvar</button>` +
@@ -126,31 +126,31 @@ function transformacaoEditorHTML() {
 function desenhaEditorDeTransformacao() {
   abreJanela(transformacaoEditorHTML());
 }
-async function transformacaoNoToken(f, on, x) {
+async function transformacaoNoToken(f, on, transformacao) {
   if (!SESSAO || typeof meuTokenNaCena !== 'function') return;
-  const t = meuTokenNaCena();
-  if (!t) return;
-  const d = t.dados || {};
+  const token = meuTokenNaCena();
+  if (!token) return;
+  const dados = token.dados || {};
   if (on) {
-    const patch = { forma: 1, tf: x.id, nome2: x.n };
-    if (d.tf === undefined && d.nome2 !== undefined) patch.nome2o = d.nome2;
-    if (x.tam && +x.tam !== +t.tam) {
-      patch.tamo = d.tamo || +t.tam || 1;
-      t.tam = +x.tam;
-      encaixaNaGrade(t);
-      await gravaColunasDoToken(t.id, { tam: t.tam, x: t.x, y: t.y });
+    const patch = { forma: 1, tf: transformacao.id, nome2: transformacao.n };
+    if (dados.tf === undefined && dados.nome2 !== undefined) patch.nome2o = dados.nome2;
+    if (transformacao.tam && +transformacao.tam !== +token.tam) {
+      patch.tamo = dados.tamo || +token.tam || 1;
+      token.tam = +transformacao.tam;
+      encaixaNaGrade(token);
+      await gravaColunasDoToken(token.id, { tam: token.tam, x: token.x, y: token.y });
     }
-    if (x.img) MAPA.imgs2[t.id] = x.img;
-    await salvaDadosDoToken(t, patch, x.img ? { i2: x.img } : undefined);
-    t.tam = +x.tam || t.tam;
+    if (transformacao.img) MAPA.imgs2[token.id] = transformacao.img;
+    await salvaDadosDoToken(token, patch, transformacao.img ? { i2: transformacao.img } : undefined);
+    token.tam = +transformacao.tam || token.tam;
     desenhaMapaTokens();
   } else {
-    const patch = { forma: undefined, tf: undefined, nome2: d.nome2o, nome2o: undefined, tamo: undefined };
-    if (d.tamo) {
-      t.tam = +d.tamo;
-      encaixaNaGrade(t);
-      await gravaColunasDoToken(t.id, { tam: t.tam, x: t.x, y: t.y });
+    const patch = { forma: undefined, tf: undefined, nome2: dados.nome2o, nome2o: undefined, tamo: undefined };
+    if (dados.tamo) {
+      token.tam = +dados.tamo;
+      encaixaNaGrade(token);
+      await gravaColunasDoToken(token.id, { tam: token.tam, x: token.x, y: token.y });
     }
-    await salvaDadosDoToken(t, patch);
+    await salvaDadosDoToken(token, patch);
   }
 }

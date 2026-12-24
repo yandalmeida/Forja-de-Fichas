@@ -90,8 +90,8 @@ const comMarcaNoTipo = (tipo, fl) => (tipo && !/;/.test(tipo) ? tipo + ';' + fl 
 const comIgnoradosNoTipo = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
 const ELEMENTOS_DO_ADEPTO = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
   ignoraPorAdepto = f => (f.tl || []).filter(x => x.k === 'elemental' || x.k === 'elemental14').length;
-function defesasIgnoradas(f, o = {}) {
-  if (!f) return '';
+function defesasIgnoradas(ficha, o = {}) {
+  if (!ficha) return '';
   const S = new Set(),
     le = tx => {
       const s = tiraAcentos(tx || '');
@@ -102,12 +102,12 @@ function defesasIgnoradas(f, o = {}) {
       if (T.length) T.forEach(n => S.add(n));
       else if (!m[1]) S.add('*');
     };
-  if (o.mag && ignoraPorAdepto(f))
-    (f.ignE || []).slice(0, ignoraPorAdepto(f)).forEach(n => {
+  if (o.mag && ignoraPorAdepto(ficha))
+    (ficha.ignE || []).slice(0, ignoraPorAdepto(ficha)).forEach(n => {
       S.add(n);
       S.add('^' + n);
     });
-  (f.tl || []).forEach(x => {
+  (ficha.tl || []).forEach(x => {
     const d = TALENTOS_E_ITENS.T[x.k] || {},
       n = d.n || x.n || '';
     if (/^Adepto Elemental/i.test(n)) return;
@@ -116,9 +116,9 @@ function defesasIgnoradas(f, o = {}) {
     else le(d.r);
   });
   try {
-    opcoesDeFeitico(f).forEach(x => le(x.t));
+    opcoesDeFeitico(ficha).forEach(x => le(x.t));
   } catch (e) {}
-  (f.itens || []).forEach(x => {
+  (ficha.itens || []).forEach(x => {
     if (x.eq && !(pedeSintonia(x) && !x.sint)) le([x.obs, (TALENTOS_E_ITENS.I[x.k] || {}).r].filter(Boolean).join('. '));
   });
   if (o.w) le([o.w.obs, (TALENTOS_E_ITENS.I[o.w.k] || {}).r].filter(Boolean).join('. '));
@@ -126,41 +126,41 @@ function defesasIgnoradas(f, o = {}) {
 }
 /* separa uma expressão por tipo: "1d8+1d6+3" com "cortante e fogo" → [[1d8+3,cortante],[1d6,fogo]] */
 function partesDoDano(expr, tipo) {
-  const T = tiposDe(tipo);
-  if (T.length < 2) return [[String(expr), T[0] || tipo || '']];
+  const tipos = tiposDe(tipo);
+  if (tipos.length < 2) return [[String(expr), tipos[0] || tipo || '']];
   const D =
       String(expr)
         .replace(/\s+/g, '')
         .match(/[+-]?[^+-]+/g) || [],
     dd = D.filter(x => /d/i.test(x));
   if (dd.length < 2) return [[String(expr), tipo]];
-  const o = T.map(() => '');
+  const o = tipos.map(() => '');
   let k = 0;
   D.forEach(x => {
-    const i = /d/i.test(x) ? Math.min(k++, T.length - 1) : 0;
+    const i = /d/i.test(x) ? Math.min(k++, tipos.length - 1) : 0;
     o[i] += (o[i] && !/^[+-]/.test(x) ? '+' : '') + x;
   });
-  return T.map((n, i) => [o[i].replace(/^\+/, ''), n]).filter(x => x[0]);
+  return tipos.map((n, i) => [o[i].replace(/^\+/, ''), n]).filter(x => x[0]);
 }
 // minArma: piso dos dados da primeira parte (a arma), como no Combate com Armas Grandes de 2024
 function rolaPartes(P, crit, fl, minArma) {
   const um = leTipoDeDano('x;' + (fl || '')).ig,
-    R_ = P.map(([e, n], i) => {
-      const r = rolaExpressao(e, crit, Math.max(um.includes('^' + (tiposDe(n)[0] || '')) ? 2 : 0, i === 0 ? +minArma || 0 : 0));
+    R_ = P.map(([e, tipo], i) => {
+      const r = rolaExpressao(e, crit, Math.max(um.includes('^' + (tiposDe(tipo)[0] || '')) ? 2 : 0, i === 0 ? +minArma || 0 : 0));
       if (r.total < 0) r.total = 0;
-      return { r, n };
+      return { r, n: tipo };
     }),
     soma = {};
   let sem = 0;
   R_.forEach(({ r, n }) => {
-    const T = tiposDe(n),
+    const tipos = tiposDe(n),
       v = r.total;
-    if (!T.length) {
+    if (!tipos.length) {
       sem += v;
       return;
     }
-    T.forEach((t, i) => {
-      soma[t] = (soma[t] || 0) + (i ? Math.floor(v / T.length) : v - Math.floor(v / T.length) * (T.length - 1));
+    tipos.forEach((t, i) => {
+      soma[t] = (soma[t] || 0) + (i ? Math.floor(v / tipos.length) : v - Math.floor(v / tipos.length) * (tipos.length - 1));
     });
   });
   const tot = R_.reduce((a, x) => a + x.r.total, 0),
@@ -185,19 +185,19 @@ function rolaPartes(P, crit, fl, minArma) {
 /* lê um texto e acha resistências, imunidades e vulnerabilidades.
    sit = depende de ação, forma ou duração (começa desligada) · esc = falta escolher o tipo */
 function defesasNoTexto(tx) {
-  const s = tiraAcentos(tx || ''),
+  const busca = tiraAcentos(tx || ''),
     O = [];
-  if (!/resist|imun|vulner/.test(s)) return O;
+  if (!/resist|imun|vulner/.test(busca)) return O;
   const sit =
     /\bacao\b|\breacao\b|\benquanto\b|\bfuria\b|\bminutos?\b|\b\d+ h(ora)?s?\b|\bhora\b|\brodadas?\b|\bforma\b|\bgast[ao]|\bpontos?\b|\btransform|\bao entrar\b|\bdurante\b|\bdia\b/.test(
-      s
-    ) && !/(resistencia|imunidade)[^.]*sempre ativa/.test(s);
+      busca
+    ) && !/(resistencia|imunidade)[^.]*sempre ativa/.test(busca);
   const re = /\b(resistente|resistencias?|imunes?|imunidades?|vulnerave(?:l|is)|vulnerabilidades?) (?:a|ao|aos|as) /g;
   let m;
-  while ((m = re.exec(s))) {
-    const antes = s.slice(Math.max(0, m.index - 26), m.index);
+  while ((m = re.exec(busca))) {
+    const antes = busca.slice(Math.max(0, m.index - 26), m.index);
     if (/ignora[mr]? (a |o )?$|\bsem (a )?$|\bda(r)? (uma )?$|\bperde (a )?$|\bmesma $|\bdescobre[^.]*$|\bpiora (a )?$|\btrata $/.test(antes)) continue;
-    let b = s.slice(m.index + m[0].length).split(/[.;:(]/)[0];
+    let b = busca.slice(m.index + m[0].length).split(/[.;:(]/)[0];
     b = b
       .split(/,? (?:e )?(?:resisten|imun|vulner)/)[0]
       .split(
@@ -207,7 +207,7 @@ function defesasNoTexto(tx) {
       nm = /nao[- ]magic|mundan/.test(b),
       sp = /dano d(e|as) magias?|\bdano delas\b/.test(b),
       an = /^[^]*$/.test(b) && /ingerid|lendari|armadilha/.test(b);
-    if (an || (/reacao( \+ [^:]*)?:/.test(s) && /^dano( |$)|tipo/.test(b))) continue;
+    if (an || (/reacao( \+ [^:]*)?:/.test(busca) && /^dano( |$)|tipo/.test(b))) continue;
     let t = tiposDe(b);
     if (/quase tod/.test(b)) t = TIPOS_DE_DANO.filter(n => n !== 'energia');
     let op = null;
@@ -222,9 +222,9 @@ function defesasNoTexto(tx) {
   return O;
 }
 /* todas as defesas da ficha, com a origem. f.defE guarda liga/desliga e tipos escolhidos; f.defM, as criadas à mão */
-function defesasDaFicha(f) {
+function defesasDaFicha(ficha) {
   const L = [],
-    E_ = f.defE || {},
+    E_ = ficha.defE || {},
     vis = new Set(),
     add = (k, n, o) => {
       const e = E_[k] || {};
@@ -234,41 +234,41 @@ function defesasDaFicha(f) {
       vis.add(ch);
       L.push({ ...o, k, n, t, on: o.fur !== undefined ? o.fur : e.on !== undefined ? !!e.on : !o.sit });
     };
-  const T = tracosDe(f) || {},
-    sp = especieDe(f);
+  const tracos = tracosDe(ficha) || {},
+    especie = especieDe(ficha);
   {
-    const r = recursosDaEspecie(f, T).flatMap(tiposDe),
-      i = [...(T.imu || []), ...((transformacaoAtiva(f) || {}).imu || [])].flatMap(tiposDe);
-    if (r.length) add('esp.r', sp.n, { tp: 'res', t: [...new Set(r)] });
-    if (i.length) add('esp.i', sp.n, { tp: 'imu', t: [...new Set(i)] });
+    const r = recursosDaEspecie(ficha, tracos).flatMap(tiposDe),
+      i = [...(tracos.imu || []), ...((transformacaoAtiva(ficha) || {}).imu || [])].flatMap(tiposDe);
+    if (r.length) add('esp.r', especie.n, { tp: 'res', t: [...new Set(r)] });
+    if (i.length) add('esp.i', especie.n, { tp: 'imu', t: [...new Set(i)] });
   }
-  const lv = nivelDaFicha(f),
-    fur = !!(f.dmgX || {}).furia;
+  const lv = nivelDaFicha(ficha),
+    fur = !!(ficha.dmgX || {}).furia;
   // Fúria do Selvagem, Urso (bárbaro do Coração Selvagem): resistência a tudo menos energia, necrótico, psíquico e radiante
-  if (fur && f.feraFuria === 'urso')
+  if (fur && ficha.feraFuria === 'urso')
     add('fera.urso', 'Fúria do Selvagem (Urso)', {
       tp: 'res',
       t: TIPOS_DE_DANO.filter(x => !['energia', 'necrótico', 'psíquico', 'radiante'].includes(x)),
       fur: true
     });
   // Totem do Urso (bárbaro Totêmico de 2014, escolha 'totem'): em fúria, resistência a tudo menos psíquico
-  if (typeof totemEmFuria === 'function' && totemEmFuria(f, 'urso'))
+  if (typeof totemEmFuria === 'function' && totemEmFuria(ficha, 'urso'))
     add('totem.urso', 'Espírito Totêmico (Urso)', { tp: 'res', t: TIPOS_DE_DANO.filter(x => x !== 'psíquico'), fur: true });
-  (T.tr || []).forEach(x => {
+  (tracos.tr || []).forEach(x => {
     if (x[2] > lv) return;
-    const k = 'e:' + f.especie + ':' + x[0];
-    if (edicaoDaCaracteristica(f, k).off) return;
-    const tx = (f.txt || {})[k];
+    const k = 'e:' + ficha.especie + ':' + x[0];
+    if (edicaoDaCaracteristica(ficha, k).off) return;
+    const tx = (ficha.txt || {})[k];
     defesasNoTexto(tx != null ? tx : x[1]).forEach((o, j) => {
       const ja = L.find(z => z.k === (o.tp === 'res' ? 'esp.r' : 'esp.i'));
-      if (o.t.length && !(ja && o.t.every(n => ja.t.includes(n)))) add('tr.' + k + j, edicaoDaCaracteristica(f, k).n || x[0], o);
+      if (o.t.length && !(ja && o.t.every(n => ja.t.includes(n)))) add('tr.' + k + j, edicaoDaCaracteristica(ficha, k).n || x[0], o);
     });
   });
-  (f.classes || []).forEach(x => {
-    for (let i = 1; i <= Math.min(30, +x.n || 0); i++) {
+  (ficha.classes || []).forEach(classe => {
+    for (let i = 1; i <= Math.min(30, +classe.n || 0); i++) {
       let Z;
       try {
-        Z = doNivelF(f, x, i);
+        Z = doNivelF(ficha, classe, i);
       } catch (e) {
         break;
       }
@@ -280,10 +280,10 @@ function defesasDaFicha(f) {
       );
     }
   });
-  (f.feats || []).forEach((z, i) => {
-    if (z && caracteristicaVale(f, z)) defesasNoTexto(z.t).forEach((o, j) => add('ft.' + tiraAcentos(z.n) + j, z.n, o));
+  (ficha.feats || []).forEach((z, i) => {
+    if (z && caracteristicaVale(ficha, z)) defesasNoTexto(z.t).forEach((o, j) => add('ft.' + tiraAcentos(z.n) + j, z.n, o));
   });
-  (f.tl || []).forEach(t => {
+  (ficha.tl || []).forEach(t => {
     const d = TALENTOS_E_ITENS.T[t.k];
     defesasNoTexto(t.rx != null ? t.rx : d && d.r).forEach((o, j) => add('tl.' + t.k + j, (d && d.n) || t.n, o));
   });
@@ -294,18 +294,18 @@ function defesasDaFicha(f) {
     }
     defesasNoTexto(tx).forEach((o, j) => add(k + j, n, o));
   };
-  (f.itens || []).forEach(x => {
+  (ficha.itens || []).forEach(x => {
     const d = TALENTOS_E_ITENS.I[x.k] || {};
     if (x.eq && !(pedeSintonia(x) && !x.sint)) item(x, x.n, efeitosDoItem(x), [x.obs, d.r].filter(Boolean).join('. '), 'it.' + tiraAcentos(x.n));
   });
-  (f.armas || []).forEach(a => {
+  (ficha.armas || []).forEach(a => {
     if (a.ativa !== false && itemFunciona(a)) item(a, a.nome, a.fx, a.obs, 'ar.' + tiraAcentos(a.nome));
   });
-  defesasEmUso(f).forEach(d => {
+  defesasEmUso(ficha).forEach(d => {
     if (itemFunciona(d)) item(d, d.n, d.fx, d.obs, 'df.' + tiraAcentos(d.n));
   });
-  if (f.resX) add('resx', 'Anotadas na ficha', { tp: 'res', t: tiposDe(f.resX) });
-  (f.defM || []).forEach(o => add('m.' + o.id, o.n || 'Criada por você', { tp: o.tp, t: o.t || [], nm: o.nm, man: o.id }));
+  if (ficha.resX) add('resx', 'Anotadas na ficha', { tp: 'res', t: tiposDe(ficha.resX) });
+  (ficha.defM || []).forEach(o => add('m.' + o.id, o.n || 'Criada por você', { tp: o.tp, t: o.t || [], nm: o.nm, man: o.id }));
   return L;
 }
 /* lista de monstro ou token: "fogo; concussão e cortante não mágicos" */
@@ -315,21 +315,21 @@ const defesaLista = (tx, tp, n) =>
     .filter(x => x.trim() && !/empunhad/i.test(x))
     .map(x => ({ tp, t: tiposDe(x), nm: /n[ãa]o[- ]m[áa]gic/i.test(x), n, on: true }))
     .filter(x => x.t.length);
-function defesasDoToken(t) {
-  const i = infoDoToken(t),
-    d = (t && t.dados) || {},
-    L = t && t.x != null ? auraDefesa(t) : [];
-  if (i.f) L.push(...defesasDaFicha(i.f).filter(x => x.on));
-  else if (i.mon) ['res', 'imu', 'vul'].forEach(k => L.push(...defesaLista(i.mon[k], k, '')));
-  ['res', 'imu', 'vul'].forEach(k => L.push(...defesaLista(d[k], k, '')));
-  efeitosDoToken(t).forEach(e => {
+function defesasDoToken(token) {
+  const info = infoDoToken(token),
+    dados = (token && token.dados) || {},
+    L = token && token.x != null ? auraDefesa(token) : [];
+  if (info.f) L.push(...defesasDaFicha(info.f).filter(x => x.on));
+  else if (info.mon) ['res', 'imu', 'vul'].forEach(k => L.push(...defesaLista(info.mon[k], k, '')));
+  ['res', 'imu', 'vul'].forEach(k => L.push(...defesaLista(dados[k], k, '')));
+  efeitosDoToken(token).forEach(e => {
     ['res', 'imu', 'vul'].forEach(k => {
       if (e[k]) L.push({ tp: k, t: tiposDe(e[k]), n: e.n, on: true });
     });
   });
-  if (i.cond.includes('petrificado')) {
+  if (info.cond.includes('petrificado')) {
     L.push({ tp: 'res', t: TIPOS_DE_DANO, n: 'Petrificado', on: true });
-    if (regraDe(t) === '2014') L.push({ tp: 'imu', t: ['veneno'], n: 'Petrificado', on: true });
+    if (regraDe(token) === '2014') L.push({ tp: 'imu', t: ['veneno'], n: 'Petrificado', on: true });
   }
   return L;
 }
@@ -371,13 +371,13 @@ function danoDepoisDasDefesas(L, tipo, v) {
   return { v: out, txt: tx.join(' · '), mudou: out !== v || tx.length > 0 };
 }
 /* Mestre em Armadura Pesada: só dano físico, vestindo armadura pesada */
-function redPesada(f, c, tipo) {
-  const a = ARMADURAS[f.armadura];
+function redPesada(ficha, contas, tipo) {
+  const a = ARMADURAS[ficha.armadura];
   if (!a || a[2] !== 'p') return 0;
   const q = leTipoDeDano(tipo);
   if (!q.p.length || !q.p.every(x => DANOS_FISICOS.includes(x[0]))) return 0;
-  if (temTalento(f, ['mestrepesada'])) return c.pb;
-  return temTalento(f, ['mestrepesada14']) && !q.m ? 3 : 0;
+  if (temTalento(ficha, ['mestrepesada'])) return contas.pb;
+  return temTalento(ficha, ['mestrepesada14']) && !q.m ? 3 : 0;
 }
 /* painel na aba Combate */
 const NOME_DA_DEFESA = { res: 'Resistência', imu: 'Imunidade', vul: 'Vulnerabilidade' },
@@ -387,10 +387,10 @@ const NOME_DA_DEFESA = { res: 'Resistência', imu: 'Imunidade', vul: 'Vulnerabil
       : DANOS_FISICOS.every(n => x.t.includes(n))
         ? ['dano físico', ...x.t.filter(n => !DANOS_FISICOS.includes(n))].join(', ')
         : x.t.join(', ');
-function defesaPainel(f) {
-  const L = defesasDaFicha(f),
+function defesaPainel(ficha) {
+  const L = defesasDaFicha(ficha),
     on = L.filter(x => x.on && x.t.length),
-    ro = soLeitura && f.id === ID_SO_LEITURA,
+    ro = soLeitura && ficha.id === ID_SO_LEITURA,
     res = k => [...new Set(on.filter(x => x.tp === k).map(x => textoDosTiposDeDano(x) + (x.nm ? ' não mágico' : '') + (x.sp ? ' de magias' : '')))].join(', ');
   const resumo = ['res', 'imu', 'vul']
     .filter(res)
@@ -399,7 +399,7 @@ function defesaPainel(f) {
   return (
     `<details class="pvmax defd"${window._defOpen ? ' open' : ''}><summary>🛡 Defesas contra dano ` +
     (resumo ? `<span style="color:var(--gold)">· ${esc(resumo)}</span>` : '<span class="mute">(nenhuma)</span>') +
-    (ignoraPorAdepto(f) > (f.ignE || []).length ? ' <span style="color:var(--acc)">· ⚠ escolha o tipo do Adepto Elemental</span>' : '') +
+    (ignoraPorAdepto(ficha) > (ficha.ignE || []).length ? ' <span style="color:var(--acc)">· ⚠ escolha o tipo do Adepto Elemental</span>' : '') +
     `</summary>` +
     (`<p class="mute" style="font-size:13px;margin:6px 0">O dano recebido na mesa já entra com estes cortes. As que dependem de ação, forma` +
       ` ou duração começam desligadas: ligue quando valerem.</p>`) +
@@ -413,7 +413,7 @@ function defesaPainel(f) {
             (x.fur !== undefined ? ' · junto com o bônus de Fúria' : x.sit && !x.on ? ' · ligue quando valer' : '') +
             `</small>` +
             (x.man && !ro ? `<button class="x" data-a="defapaga" data-v="${esc(x.man)}" aria-label="Apagar ${esc(x.n)}">×</button>` : '') +
-            ((x.esc || ((f.defE || {})[x.k] && f.defE[x.k].t)) && !ro
+            ((x.esc || ((ficha.defE || {})[x.k] && ficha.defE[x.k].t)) && !ro
               ? `<div class="chips" style="margin-top:4px">` +
                 (x.t.length ? '' : '<span style="color:var(--acc);font-size:13px">⚠ escolha o tipo:</span>') +
                 (x.op || TIPOS_DE_DANO)
@@ -437,15 +437,15 @@ function defesaPainel(f) {
               `</p>`
           : '';
       })()}` +
-      `${ignoraPainel(f, ro)}` +
+      `${ignoraPainel(ficha, ro)}` +
       (ro ? '' : '<button class="btn sm" data-a="defnova2" style="margin-top:8px">+ Defesa</button>') +
       `</details>`)
   );
 }
-function ignoraPainel(f, ro) {
-  const n = ignoraPorAdepto(f),
-    S = (f.ignE || []).slice(0, n),
-    o = leTipoDeDano('x;' + defesasIgnoradas(f)).ig.filter(x => x[0] !== '^');
+function ignoraPainel(ficha, ro) {
+  const n = ignoraPorAdepto(ficha),
+    S = (ficha.ignE || []).slice(0, n),
+    o = leTipoDeDano('x;' + defesasIgnoradas(ficha)).ig.filter(x => x[0] !== '^');
   return (
     (n
       ? `<div style="margin-top:10px"><b>🔥 Adepto Elemental</b><p class="mute" style="font-size:13px;margin:2px 0 6px">` +

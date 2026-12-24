@@ -24,21 +24,21 @@ async function novoToken(o, n) {
     encaixaNaGrade(t);
     rows.push(t);
   }
-  const r = await SUPABASE.from('sessao_tokens').insert(rows);
-  if (r && r.error) {
-    if (/dados/i.test(r.error.message || '')) {
+  const resposta = await SUPABASE.from('sessao_tokens').insert(rows);
+  if (resposta && resposta.error) {
+    if (/dados/i.test(resposta.error.message || '')) {
       MAPA.v2 = false;
       rows.forEach(t => delete t.dados);
       return novoToken({ ...o, dados: null }, n);
     }
-    if (ehTabelaFaltando(r.error)) {
+    if (ehTabelaFaltando(resposta.error)) {
       MAPA.off = true;
       desenhaMesa();
     } else
       avisaNaMesa(
-        /row-level|policy|permission/i.test(r.error.message || '') && !SESSAO.souMestre
+        /row-level|policy|permission/i.test(resposta.error.message || '') && !SESSAO.souMestre
           ? 'Para jogadores criarem invocações, o mestre precisa rodar o arquivo supabase_mapa2.sql no Supabase.'
-          : 'Não foi possível criar o token: ' + r.error.message
+          : 'Não foi possível criar o token: ' + resposta.error.message
       );
     return false;
   }
@@ -149,14 +149,14 @@ document.addEventListener(
   true
 );
 /* h = monstro da Oficina ou do SRD. Fora de act: o clique manda o evento como segundo argumento */
-async function tokenMonstroCria(b, h) {
+async function tokenMonstroCria(botao, h) {
   const m = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } },
     snap = clone(m);
   delete snap.img;
   delete snap.updatedAt;
   const q = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1)),
     pv = pvDoMonstro(m);
-  b.disabled = true;
+  botao.disabled = true;
   if (
     await novoToken(
       {
@@ -172,7 +172,7 @@ async function tokenMonstroCria(b, h) {
     )
   )
     fechaJanela();
-  else b.disabled = false;
+  else botao.disabled = false;
 }
 function tokenBibliotecaHTML() {
   const L = Object.values(CRIACOES)
@@ -258,18 +258,20 @@ function tokenBibliotecaEditorHTML(id) {
 }
 let imagemDoTokenNovo = null;
 function mapaTokenJanelaHTML() {
-  const M = SESSAO.souMestre,
+  const souMestre = SESSAO.souMestre,
     CPM = mesaEhCyberpunk(SESSAO),
-    sem = M ? membrosDaMesa.filter(m => ![...MAPA.toks.values()].some(t => t.membro === m.user_id)) : [];
+    sem = souMestre ? membrosDaMesa.filter(m => ![...MAPA.toks.values()].some(t => t.membro === m.user_id)) : [];
   const mons = CPM
     ? []
     : Object.values(CRIACOES)
         .filter(h => h && !h.deleted && h.tipo === 'mon' && criacaoDoModo(h)) // os inimigos da Oficina do SW5e só nas mesas de SW5e
         .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   return (
-    `<h3>${M ? 'Novo token' : 'Nova invocação'}</h3>` +
-    (M ? '' : '<p class="mute" style="font-size:13px;margin:0 0 10px">Para criaturas que você invoca ' + 'ou controla. Você pode mover e editar o token.</p>') +
-    (CPM && M && window.CPR_INI
+    `<h3>${souMestre ? 'Novo token' : 'Nova invocação'}</h3>` +
+    (souMestre
+      ? ''
+      : '<p class="mute" style="font-size:13px;margin:0 0 10px">Para criaturas que você invoca ' + 'ou controla. Você pode mover e editar o token.</p>') +
+    (CPM && souMestre && window.CPR_INI
       ? `<label>Inimigos do livro</label><div class="row cpinil" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">` +
         CPR_INI.map(
           x =>
@@ -281,7 +283,7 @@ function mapaTokenJanelaHTML() {
         (`<div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">` +
           `${MAPA.tkIni ? cpIniciativaResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>`)
       : '') +
-    `${CPM ? (M ? cpCoberturaJanelaHTML() : '') + cpVeiculoJanelaHTML() : ''}` +
+    `${CPM ? (souMestre ? cpCoberturaJanelaHTML() : '') + cpVeiculoJanelaHTML() : ''}` +
     (CPM
       ? ''
       : mons.length
@@ -346,7 +348,7 @@ function mapaTokenJanelaHTML() {
       ` (opcional)<input type="file" id="tk-f" accept="image/*" hidden>`) +
     (`</label><span class="mute" id="tk-fs" style="font-size:13px"></span></div>
  ` +
-      (M
+      (souMestre
         ? '<label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0"><input type="checkbox" ' +
           'id="tk-o" style="width:20px;min-height:20px"> Ocultar dos jogadores (só você vê)</label>'
         : '') +
@@ -368,14 +370,14 @@ document.addEventListener('change', e => {
   if (e.target.id === 'cpq-w') abreJanela(cpJanelaDeAtaqueHTML({ w: +e.target.value }));
   else if (e.target.id === 'cpq-i') abreJanela(cpJanelaDeAtaqueHTML({ i: +e.target.value }));
 });
-document.addEventListener('input', e => {
-  const k = e.target.dataset && e.target.dataset.mpg;
+document.addEventListener('input', evento => {
+  const k = evento.target.dataset && evento.target.dataset.mpg;
   if (!k || !SESSAO || !SESSAO.souMestre) return;
   if (!MAPA.meta) MAPA.meta = { w: MAPA_PADRAO.w, h: MAPA_PADRAO.h, grade: { ...MAPA_PADRAO.grade }, v: 0, iv: 0, local: true };
   const g = (MAPA.meta.grade = gradeDoMapa());
-  if (k === 'on') g.on = e.target.checked;
-  else if (k === 'cor') g.cor = e.target.value;
-  else g[k] = Math.max(0, +e.target.value || 0);
+  if (k === 'on') g.on = evento.target.checked;
+  else if (k === 'cor') g.cor = evento.target.value;
+  else g[k] = Math.max(0, +evento.target.value || 0);
   if (k === 'cel') {
     g.cel = Math.max(15, g.cel);
     const v = $('#mpg-celv');
@@ -395,43 +397,43 @@ document.addEventListener('input', e => {
   desenhaMapaTokens();
 });
 document.addEventListener('change', async e => {
-  const t = e.target;
-  if (t.id === 'mp-f' && t.files && t.files[0]) {
-    const st = $('#mp-st');
+  const alvoDoClique = e.target;
+  if (alvoDoClique.id === 'mp-f' && alvoDoClique.files && alvoDoClique.files[0]) {
+    const elemento = $('#mp-st');
     try {
-      if (st) st.textContent = 'Preparando o mapa…';
-      let u = await comprimeImagem(t.files[0], 2400, 0.82);
-      if (u.length > 3300000) u = await comprimeImagem(t.files[0], 1800, 0.72);
-      if (u.length > 3300000) u = await comprimeImagem(t.files[0], 1400, 0.65);
-      if (st) st.textContent = 'Enviando…';
+      if (elemento) elemento.textContent = 'Preparando o mapa…';
+      let u = await comprimeImagem(alvoDoClique.files[0], 2400, 0.82);
+      if (u.length > 3300000) u = await comprimeImagem(alvoDoClique.files[0], 1800, 0.72);
+      if (u.length > 3300000) u = await comprimeImagem(alvoDoClique.files[0], 1400, 0.65);
+      if (elemento) elemento.textContent = 'Enviando…';
       await salvaMapa(u);
       fechaJanela();
     } catch (err) {
-      if (st) st.textContent = 'Não foi possível usar essa imagem. ' + ((err && err.message) || '');
+      if (elemento) elemento.textContent = 'Não foi possível usar essa imagem. ' + ((err && err.message) || '');
     }
   }
-  if (t.id === 'tkb-f' && t.files && t.files[0]) {
+  if (alvoDoClique.id === 'tkb-f' && alvoDoClique.files && alvoDoClique.files[0]) {
     try {
-      imagemDoTokenNovo = await comprimeImagem(t.files[0], 160, 0.8);
+      imagemDoTokenNovo = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
       const p = $('#tkb-prev');
       if (p) p.innerHTML = `<img src="${imagemDoTokenNovo}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`;
     } catch (err) {}
     return;
   }
-  if (t.dataset && t.dataset.mpimg1 && t.files && t.files[0]) {
-    const tk = MAPA.toks.get(t.dataset.mpimg1);
-    if (!tk) return;
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mpimg1 && alvoDoClique.files && alvoDoClique.files[0]) {
+    const token = MAPA.toks.get(alvoDoClique.dataset.mpimg1);
+    if (!token) return;
     try {
-      const u = await comprimeImagem(t.files[0], 160, 0.8);
-      trocaImagemDoToken(tk, u);
+      const u = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
+      trocaImagemDoToken(token, u);
     } catch (err) {
       avisaNaMesa('Não foi possível abrir essa imagem.');
     }
     return;
   }
-  if (t.id === 'tk-f' && t.files && t.files[0]) {
+  if (alvoDoClique.id === 'tk-f' && alvoDoClique.files && alvoDoClique.files[0]) {
     try {
-      imagemDoToken = await comprimeImagem(t.files[0], 160, 0.8);
+      imagemDoToken = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
       const s = $('#tk-fs');
       if (s) s.textContent = 'Imagem pronta.';
     } catch (err) {
@@ -439,85 +441,85 @@ document.addEventListener('change', async e => {
       if (s) s.textContent = 'Não foi possível abrir essa imagem.';
     }
   }
-  if (t.dataset && t.dataset.mpimg2 && t.files && t.files[0]) {
-    const tk = MAPA.toks.get(t.dataset.mpimg2);
-    if (!tk) return;
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mpimg2 && alvoDoClique.files && alvoDoClique.files[0]) {
+    const token = MAPA.toks.get(alvoDoClique.dataset.mpimg2);
+    if (!token) return;
     try {
-      const u = await comprimeImagem(t.files[0], 160, 0.8);
-      MAPA.imgs2[tk.id] = u;
-      salvaDadosDoToken(tk, {}, { i2: u });
+      const u = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
+      MAPA.imgs2[token.id] = u;
+      salvaDadosDoToken(token, {}, { i2: u });
     } catch (err) {
       avisaNaMesa('Não foi possível abrir essa imagem.');
     }
     return;
   }
-  if (t.dataset && t.dataset.luz) {
-    MAPA['luz' + (t.dataset.luz === 'r' ? 'R' : 'R2')] = Math.max(0, +t.value || 0);
+  if (alvoDoClique.dataset && alvoDoClique.dataset.luz) {
+    MAPA['luz' + (alvoDoClique.dataset.luz === 'r' ? 'R' : 'R2')] = Math.max(0, +alvoDoClique.value || 0);
     return;
   }
-  if (t.dataset && t.dataset.iev) {
-    const o = OBJETOS_DA_MESA.m.get(t.dataset.iev);
-    if (o) {
-      const v = t.value === '' ? 0 : +t.value || 0;
-      t.blur();
-      gravaObjeto({ ...o, dados: { ...o.dados, v } });
+  if (alvoDoClique.dataset && alvoDoClique.dataset.iev) {
+    const objeto = OBJETOS_DA_MESA.m.get(alvoDoClique.dataset.iev);
+    if (objeto) {
+      const v = alvoDoClique.value === '' ? 0 : +alvoDoClique.value || 0;
+      alvoDoClique.blur();
+      gravaObjeto({ ...objeto, dados: { ...objeto.dados, v } });
     }
     return;
   }
-  if (t.dataset && t.dataset.mpst) {
-    const tk = MAPA.toks.get(t.dataset.id);
-    if (!tk) return;
-    const k = t.dataset.mpst,
-      v = k === 'nome2' ? t.value.trim().slice(0, 40) || undefined : t.value === '' ? undefined : Math.max(0, +t.value || 0);
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mpst) {
+    const token = MAPA.toks.get(alvoDoClique.dataset.id);
+    if (!token) return;
+    const k = alvoDoClique.dataset.mpst,
+      v = k === 'nome2' ? alvoDoClique.value.trim().slice(0, 40) || undefined : alvoDoClique.value === '' ? undefined : Math.max(0, +alvoDoClique.value || 0);
     const p = { [k]: v };
-    if (k === 'max' && v !== undefined && (tk.dados || {}).hp === undefined) p.hp = v;
-    salvaDadosDoToken(tk, p);
+    if (k === 'max' && v !== undefined && (token.dados || {}).hp === undefined) p.hp = v;
+    salvaDadosDoToken(token, p);
     return;
   }
-  if (t.dataset && t.dataset.mppub) {
-    const tk = MAPA.toks.get(t.dataset.mppub);
-    if (tk) salvaDadosDoToken(tk, { pub: t.checked ? 1 : undefined });
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mppub) {
+    const tk = MAPA.toks.get(alvoDoClique.dataset.mppub);
+    if (tk) salvaDadosDoToken(tk, { pub: alvoDoClique.checked ? 1 : undefined });
     return;
   }
-  if (t.id === 'hb-img' && t.files && t.files[0] && criacaoAberta) {
+  if (alvoDoClique.id === 'hb-img' && alvoDoClique.files && alvoDoClique.files[0] && criacaoAberta) {
     try {
-      criacaoAberta.img = await comprimeImagem(t.files[0], 160, 0.8);
+      criacaoAberta.img = await comprimeImagem(alvoDoClique.files[0], 160, 0.8);
       desenhaEditorDeCriacao();
     } catch (err) {}
     return;
   }
-  if (t.dataset && t.dataset.cmarea !== undefined) {
+  if (alvoDoClique.dataset && alvoDoClique.dataset.cmarea !== undefined) {
     try {
-      localStorage.areaAuto = t.checked ? '1' : '0';
+      localStorage.areaAuto = alvoDoClique.checked ? '1' : '0';
     } catch (e) {}
     return;
   }
-  if (t.dataset && t.dataset.ef && efeitoEditado) {
-    efeitoEditado[t.dataset.ef] = t.value;
-    if (t.value === '') delete efeitoEditado[t.dataset.ef];
+  if (alvoDoClique.dataset && alvoDoClique.dataset.ef && efeitoEditado) {
+    efeitoEditado[alvoDoClique.dataset.ef] = alvoDoClique.value;
+    if (alvoDoClique.value === '') delete efeitoEditado[alvoDoClique.dataset.ef];
     return;
   }
-  if (t.dataset && t.dataset.mselplano !== undefined && t.value) {
-    const v = t.value;
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mselplano !== undefined && alvoDoClique.value) {
+    const valor = alvoDoClique.value;
     selecaoItens()
       .T.filter(podeMexerNoToken)
-      .forEach(tk => salvaDadosDoToken(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined }));
-    t.value = '';
+      .forEach(tk => salvaDadosDoToken(tk, { plano: valor === 'material' ? undefined : valor, piscarEt: undefined }));
+    alvoDoClique.value = '';
     return;
   }
-  if (t.dataset && t.dataset.mpplano) {
-    const tk = MAPA.toks.get(t.dataset.mpplano);
-    if (!tk) return;
-    const v = t.value;
-    salvaDadosDoToken(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined });
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mpplano) {
+    const token = MAPA.toks.get(alvoDoClique.dataset.mpplano);
+    if (!token) return;
+    const v = alvoDoClique.value;
+    salvaDadosDoToken(token, { plano: v === 'material' ? undefined : v, piscarEt: undefined });
     return;
   }
-  if (t.dataset && t.dataset.aurapre && t.value) {
-    const tk = MAPA.toks.get(t.dataset.aurapre);
-    if (!tk) return;
-    const v = t.value;
-    t.value = '';
-    if (v === 'custom') {
+  if (alvoDoClique.dataset && alvoDoClique.dataset.aurapre && alvoDoClique.value) {
+    const token = MAPA.toks.get(alvoDoClique.dataset.aurapre);
+    if (!token) return;
+    const valor = alvoDoClique.value;
+    alvoDoClique.value = '';
+    if (valor === 'custom') {
       abreJanela(
         `<h3>✨ Aura personalizada</h3><div class="mini"><div style="grid-column:span 2"><label for="au-n">Nome</label>` +
           `<input id="au-n" maxlength="40" placeholder="Ex.: Aura de Gelo"></div><div><label for="au-r">Raio (m)</label>` +
@@ -528,36 +530,36 @@ document.addEventListener('change', async e => {
           (`<option value="todos">todo dano</option></select></div></div><p class="mute" style="font-size:13px;margin:6px 0 0">Os bônus valem para` +
             ` você e os aliados dentro dela.</p>`) +
           `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-          `<button class="btn pri" data-a="auracria" data-v="${esc(tk.id)}">Criar</button></div>`
+          `<button class="btn pri" data-a="auracria" data-v="${esc(token.id)}">Criar</button></div>`
       );
       return;
     }
-    const p = AURAS_PRONTAS[+v];
+    const p = AURAS_PRONTAS[+valor];
     if (!p) return;
-    const L = [...((tk.dados || {}).auras || [])];
+    const L = [...((token.dados || {}).auras || [])];
     L.push({ n: p[0], r: p[1], cor: p[2], sv: p[3] || 0 });
-    salvaDadosDoToken(tk, { auras: L });
+    salvaDadosDoToken(token, { auras: L });
     return;
   }
-  if (t.dataset && t.dataset.mpbarra) {
-    const tk = MAPA.toks.get(t.dataset.mpbarra);
-    if (tk) salvaDadosDoToken(tk, { barra: t.checked ? true : undefined });
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mpbarra) {
+    const tk = MAPA.toks.get(alvoDoClique.dataset.mpbarra);
+    if (tk) salvaDadosDoToken(tk, { barra: alvoDoClique.checked ? true : undefined });
     return;
   }
-  if (t.dataset && t.dataset.mpvinv) {
-    const tk = MAPA.toks.get(t.dataset.mpvinv);
-    if (!tk) return;
-    const v = t.value;
-    salvaDadosDoToken(tk, { vinv: v === '' ? undefined : { on: true, r: +v || 0 } });
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mpvinv) {
+    const token = MAPA.toks.get(alvoDoClique.dataset.mpvinv);
+    if (!token) return;
+    const v = alvoDoClique.value;
+    salvaDadosDoToken(token, { vinv: v === '' ? undefined : { on: true, r: +v || 0 } });
     return;
   }
-  if (t.dataset && t.dataset.mptam) {
-    const tk = MAPA.toks.get(t.dataset.mptam);
-    if (!tk) return;
-    tk.tam = +t.value || 1;
-    encaixaNaGrade(tk);
+  if (alvoDoClique.dataset && alvoDoClique.dataset.mptam) {
+    const token = MAPA.toks.get(alvoDoClique.dataset.mptam);
+    if (!token) return;
+    token.tam = +alvoDoClique.value || 1;
+    encaixaNaGrade(token);
     desenhaMapaTokens();
-    const r = await gravaColunasDoToken(tk.id, { tam: tk.tam, x: tk.x, y: tk.y });
+    const r = await gravaColunasDoToken(token.id, { tam: token.tam, x: token.x, y: token.y });
     if (r && r.error) avisaNaMesa('Não foi possível mudar o tamanho: ' + r.error.message);
   }
 });
@@ -613,7 +615,7 @@ function diaListaHTML() {
         `</p>`;
 }
 function diaPaginaHTML() {
-  const M = SESSAO.souMestre;
+  const souMestre = SESSAO.souMestre;
   if (DIARIO.ed) {
     const d = DIARIO.ed;
     return (
@@ -622,7 +624,7 @@ function diaPaginaHTML() {
         [...new Set([...CATEGORIAS_DO_DIARIO, d.c])].map(c => `<option${c === d.c ? ' selected' : ''}>${esc(c)}</option>`).join('') +
         `</select>`) +
       `</div><div><label for="dia-o">Quem lê</label><select id="dia-o"><option value=""${d.o ? '' : ' selected'}>A mesa toda</option>` +
-      `<option value="1"${d.o ? ' selected' : ''}>${M ? 'Só o mestre' : 'Só eu e o mestre'}</option></select>` +
+      `<option value="1"${d.o ? ' selected' : ''}>${souMestre ? 'Só o mestre' : 'Só eu e o mestre'}</option></select>` +
       (`</div></div><label for="dia-x" style="margin-top:8px">Texto</label><textarea id="dia-x" maxlength="60000" placeholder="Escreva à vontade.` +
         ` # vira título, - vira lista, **negrito** e _itálico_.">${esc(d.x)}</textarea>`) +
       (`<p class="mute" id="dia-st" role="status" style="font-size:13px;margin:6px 0 0"></p><div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">` +
@@ -633,22 +635,24 @@ function diaPaginaHTML() {
       `</span></div></div>`
     );
   }
-  const o = DIARIO.id && OBJETOS_DA_MESA.m.get(DIARIO.id);
-  if (!o) return `<div class="diavz"><p>Escolha uma página para ler${paginasDoDiario().length ? '' : ' ou comece a primeira'}.</p></div>`;
-  const d = o.dados,
-    c = DIARIO.tx.get(o.id),
-    ok = c && c.v === d.ts;
+  const objeto = DIARIO.id && OBJETOS_DA_MESA.m.get(DIARIO.id);
+  if (!objeto) return `<div class="diavz"><p>Escolha uma página para ler${paginasDoDiario().length ? '' : ' ou comece a primeira'}.</p></div>`;
+  const dados = objeto.dados,
+    c = DIARIO.tx.get(objeto.id),
+    ok = c && c.v === dados.ts;
   return (
     `<article class="diap"><button class="btn sm ghost diavolta" data-a="diafecha">‹ Páginas</button><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap">` +
-    `<h3 style="margin:0">${esc(d.t || 'Sem título')}</h3>${podeMexerNoObjeto(o) && ok ? `<button class="btn sm" data-a="diaedita">Editar</button>` : ''}</div>` +
-    (`<p class="mute" style="font-size:13px;margin:4px 0 12px">${esc(d.c || '')} · ${esc(nickMembro(o.dono))} · ` +
-      `${new Date(+d.ts || 0).toLocaleDateString('pt-BR')}` +
-      (o.oculto
-        ? ' · <b style="color:var(--gold)">' + (o.dono === SESSAO.mestre ? 'só o mestre lê' : 'só ' + esc(nickMembro(o.dono)) + ' e o mestre leem') + '</b>'
+    `<h3 style="margin:0">${esc(dados.t || 'Sem título')}</h3>${podeMexerNoObjeto(objeto) && ok ? `<button class="btn sm" data-a="diaedita">Editar</button>` : ''}</div>` +
+    (`<p class="mute" style="font-size:13px;margin:4px 0 12px">${esc(dados.c || '')} · ${esc(nickMembro(objeto.dono))} · ` +
+      `${new Date(+dados.ts || 0).toLocaleDateString('pt-BR')}` +
+      (objeto.oculto
+        ? ' · <b style="color:var(--gold)">' +
+          (objeto.dono === SESSAO.mestre ? 'só o mestre lê' : 'só ' + esc(nickMembro(objeto.dono)) + ' e o mestre leem') +
+          '</b>'
         : '') +
       `</p>`) +
     (`<div class="diatx">` +
-      `${ok ? textoDoDiarioHTML(c.x) || '<p class="mute">Página em branco.</p>' : DIARIO.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(o.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>`) +
+      `${ok ? textoDoDiarioHTML(c.x) || '<p class="mute">Página em branco.</p>' : DIARIO.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(objeto.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>`) +
     `</article>`
   );
 }
@@ -665,14 +669,14 @@ function diaHTML() {
 /* repinta sem mexer no que está sendo escrito */
 function desenhaDiario(tudo) {
   if (view !== 'sessao' || abaDaSessao !== 'diario') return;
-  const l = $('#diaL'),
+  const elemento = $('#diaL'),
     p = $('#diaP'),
     g = $('#dia');
-  if (!l || !p) return;
+  if (!elemento || !p) return;
   const h = diaListaHTML();
-  if (l._h !== h) {
-    l.innerHTML = h;
-    l._h = h;
+  if (elemento._h !== h) {
+    elemento.innerHTML = h;
+    elemento._h = h;
   }
   if (DIARIO.id && !OBJETOS_DA_MESA.m.has(DIARIO.id) && !DIARIO.ed) DIARIO.id = '';
   g.classList.toggle('lendo', !!(DIARIO.id || DIARIO.ed));
@@ -687,20 +691,20 @@ function desenhaDiario(tudo) {
     }
   }
 }
-async function diaBaixa(o) {
-  const k = o.id + o.dados.ts,
-    v = o.dados.ts;
+async function diaBaixa(objeto) {
+  const k = objeto.id + objeto.dados.ts,
+    v = objeto.dados.ts;
   DIARIO.car = k;
   let r;
   try {
-    r = await SUPABASE.from('sessao_objs').select('grande').eq('id', o.id).maybeSingle();
+    r = await SUPABASE.from('sessao_objs').select('grande').eq('id', objeto.id).maybeSingle();
   } catch (e) {
     r = { error: e };
   }
   if (!SESSAO) return;
   if (!r || r.error || !r.data) DIARIO.car = 'erro';
   else {
-    DIARIO.tx.set(o.id, { v, x: r.data.grande || '' });
+    DIARIO.tx.set(objeto.id, { v, x: r.data.grande || '' });
     if (DIARIO.car === k) DIARIO.car = '';
   }
   desenhaDiario();
@@ -708,53 +712,53 @@ async function diaBaixa(o) {
 async function diaGrava() {
   const d = DIARIO.ed,
     t = $('#dia-t').value.trim(),
-    x = $('#dia-x').value,
+    valor = $('#dia-x').value,
     c = $('#dia-c').value,
     oc = !!$('#dia-o').value,
-    st = $('#dia-st');
+    elemento = $('#dia-st');
   if (!t) {
-    st.textContent = 'Dê um título para a página.';
+    elemento.textContent = 'Dê um título para a página.';
     $('#dia-t').focus();
     return;
   }
   const b = $('[data-a=diasalva]');
   b.disabled = true;
-  st.textContent = 'Salvando…';
-  const ex = d.id && OBJETOS_DA_MESA.m.get(d.id),
+  elemento.textContent = 'Salvando…';
+  const objeto = d.id && OBJETOS_DA_MESA.m.get(d.id),
     id = d.id || 'dia-' + uid(),
     ts = Date.now(),
-    dados = { t, c, ts, r: x.replace(/[#*_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) },
-    o = { id, sessao: SESSAO.id, tipo: 'dia', dono: ex ? ex.dono : usuarioLogado.id, oculto: oc, dados };
+    dados = { t, c, ts, r: valor.replace(/[#*_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90) },
+    o = { id, sessao: SESSAO.id, tipo: 'dia', dono: objeto ? objeto.dono : usuarioLogado.id, oculto: oc, dados };
   let r;
   try {
-    r = ex
-      ? await SUPABASE.from('sessao_objs').update({ dados, oculto: oc, grande: x, atualizado: new Date().toISOString() }).eq('id', id)
-      : await SUPABASE.from('sessao_objs').insert({ ...o, grande: x });
+    r = objeto
+      ? await SUPABASE.from('sessao_objs').update({ dados, oculto: oc, grande: valor, atualizado: new Date().toISOString() }).eq('id', id)
+      : await SUPABASE.from('sessao_objs').insert({ ...o, grande: valor });
   } catch (e) {
     r = { error: e };
   }
   if (r && r.error) {
     b.disabled = false;
-    st.textContent = 'Não foi possível salvar: ' + (r.error.message || r.error) + '. O texto continua aqui.';
+    elemento.textContent = 'Não foi possível salvar: ' + (r.error.message || r.error) + '. O texto continua aqui.';
     return;
   }
   OBJETOS_DA_MESA.m.set(id, o);
   marcaMovimento(id);
-  DIARIO.tx.set(id, { v: ts, x });
+  DIARIO.tx.set(id, { v: ts, x: valor });
   DIARIO.ed = null;
   DIARIO.id = id;
   if (!oc) mandaParaMesa('obj', { o });
-  else if (ex && !ex.oculto) mandaParaMesa('objdel', { id });
+  else if (objeto && !objeto.oculto) mandaParaMesa('objdel', { id });
   desenhaObjetos();
   desenhaDiario(true);
 }
 document.addEventListener('input', e => {
   if (e.target.id === 'dia-q') {
     DIARIO.q = e.target.value;
-    const l = $('#diaL');
-    if (l) {
-      l.innerHTML = diaListaHTML();
-      l._h = null;
+    const elemento = $('#diaL');
+    if (elemento) {
+      elemento.innerHTML = diaListaHTML();
+      elemento._h = null;
     }
   }
 });
@@ -876,7 +880,7 @@ async function chatEnvia(txt, para) {
     .slice(0, 1000);
   if (!txt || !SESSAO || mesaChatDesligado) return;
   const mf = (membrosDaMesa.find(m => m.user_id === usuarioLogado.id) || {}).ficha_id;
-  const r = await SUPABASE.from('sessao_chat').insert({
+  const resposta = await SUPABASE.from('sessao_chat').insert({
     sessao: SESSAO.id,
     user_id: usuarioLogado.id,
     nick: meuApelido(),
@@ -884,17 +888,18 @@ async function chatEnvia(txt, para) {
     texto: txt,
     ...(para ? { para } : {})
   });
-  if (r && r.error) {
+  if (resposta && resposta.error) {
     if (para) {
       avisaNaMesa(
-        'Mensagem privada não enviada: ' + (/row-level|policy/i.test(r.error.message || '') ? 'essa pessoa não está mais na mesa.' : esc(r.error.message || ''))
+        'Mensagem privada não enviada: ' +
+          (/row-level|policy/i.test(resposta.error.message || '') ? 'essa pessoa não está mais na mesa.' : esc(resposta.error.message || ''))
       );
       return;
     }
-    if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
+    if (/sessao_chat|relation|does not exist|schema cache/i.test(resposta.error.message || '')) {
       mesaChatDesligado = true;
       desenhaChat();
-    } else avisaNaMesa('Mensagem não enviada: ' + r.error.message);
+    } else avisaNaMesa('Mensagem não enviada: ' + resposta.error.message);
     return;
   }
   puxaChat();
@@ -937,23 +942,23 @@ function desenhaBotaoDaMesa() {
       ` ${esc(SESSAO.nome)}</b>` +
       `<button class="x" data-a="chatdock" aria-label="Fechar chat">×</button></div>${chatCaixaHTML('dockChatL')}`;
     dock.hidden = false;
-    const l = $('#dockChatL');
-    if (l) {
-      l.scrollTop = l.scrollHeight;
-      l.dataset.ini = '1';
+    const elemento = $('#dockChatL');
+    if (elemento) {
+      elemento.scrollTop = elemento.scrollHeight;
+      elemento.dataset.ini = '1';
     }
   }
 }
 document.addEventListener('change', async e => {
-  const t = e.target;
-  if (t.id !== 'mp-vtt' || !t.files || !t.files[0]) return;
+  const alvoDoClique = e.target;
+  if (alvoDoClique.id !== 'mp-vtt' || !alvoDoClique.files || !alvoDoClique.files[0]) return;
   const st = $('#mp-st'),
     diz = x => {
       if (st) st.textContent = x;
     };
-  t.disabled = true;
+  alvoDoClique.disabled = true;
   try {
-    const V = await vttPoe(t.files[0], diz);
+    const V = await vttPoe(alvoDoClique.files[0], diz);
     fechaJanela();
     mostraRolagem({
       label: 'Mapa importado',
@@ -970,14 +975,14 @@ document.addEventListener('change', async e => {
   } catch (err) {
     diz('Não foi possível importar: ' + (err instanceof SyntaxError ? 'não é um arquivo Universal VTT' : err.message || err) + '.');
   }
-  t.disabled = false;
-  t.value = '';
+  alvoDoClique.disabled = false;
+  alvoDoClique.value = '';
 });
-document.addEventListener('submit', e => {
-  const f = e.target.closest('.chatf');
-  if (!f) return;
-  e.preventDefault();
-  const i = f.querySelector('input');
+document.addEventListener('submit', evento => {
+  const elemento = evento.target.closest('.chatf');
+  if (!elemento) return;
+  evento.preventDefault();
+  const i = elemento.querySelector('input');
   const t = i.value;
   i.value = '';
   chatEnvia(t, destinoDoChat);
@@ -988,9 +993,9 @@ async function verMembro(u) {
     location.hash = 'sessao';
     return;
   }
-  const m = membrosDaMesa.find(x => x.user_id === u) || {};
-  if (u === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id]) {
-    abreFicha(m.ficha_id);
+  const membro = membrosDaMesa.find(x => x.user_id === u) || {};
+  if (u === usuarioLogado.id && membro.ficha_id && fichas[membro.ficha_id]) {
+    abreFicha(membro.ficha_id);
     return;
   }
   view = 'ficha';
@@ -1003,13 +1008,13 @@ async function verMembro(u) {
     const d = r.data;
     if (!d || d.deleted) throw 0;
     soLeitura = true;
-    INFO_SO_LEITURA = { dono: m.nick || '', volta: 'sessao' };
-    const f = arrumaFicha(clone(d));
-    f.id = ID_SO_LEITURA;
-    fichas[ID_SO_LEITURA] = f;
+    INFO_SO_LEITURA = { dono: membro.nick || '', volta: 'sessao' };
+    const ficha = arrumaFicha(clone(d));
+    ficha.id = ID_SO_LEITURA;
+    fichas[ID_SO_LEITURA] = ficha;
     idDaFichaAberta = ID_SO_LEITURA;
-    if (mundoDe(f) !== modoDoSite()) {
-      PERFIL.sis = mundoDe(f);
+    if (mundoDe(ficha) !== modoDoSite()) {
+      PERFIL.sis = mundoDe(ficha);
       try {
         localStorage.setItem(CHAVE_DO_PERFIL, JSON.stringify(PERFIL));
       } catch (e) {}

@@ -275,13 +275,13 @@ function cpRockerboyHTML(f) {
   );
 }
 
-function cpMidiaHTML(f, c) {
-  const nivel = f.cp.hab;
+function cpMidiaHTML(ficha, c) {
+  const nivel = ficha.cp.hab;
   const chance = cpMidiaChance(nivel);
   const provas = CP_MIDIA_PROVAS.map(([chave, nome, bonus]) =>
     cpBotaoHTML('cpMidiaCredito', `🎲 ${nome}${bonus ? ' (+' + bonus + ')' : ''}`, `data-k="${chave}"`, 'btn sm' + (chave === 'nenhuma' ? ' pri' : ''))
   ).join('');
-  const rumorAtivo = cpBaseDaPericia(f, 'percepcao', c);
+  const rumorAtivo = cpBaseDaPericia(ficha, 'percepcao', c);
   const linhasRumor = CP_MIDIA_RUMOR.map(([nome, dvAtivo, dvPassivo]) => `<tr><td>${nome}</td><td>${dvAtivo}</td><td>${dvPassivo}</td></tr>`).join('');
   return (
     `<div class="card cpbox" id="cpmidia"><div class="row" style="justify-content:space-between;align-items:center">` +
@@ -371,12 +371,12 @@ function cpExecHTML(f) {
 }
 
 /* chamado pela aba Papel: devolve os cartões do papel, ou '' se o papel não é um destes */
-function cpPapelSocialHTML(f, c) {
-  const papel = f.cp.papel;
-  if (papel === 'rockerboy') return cpRockerboyHTML(f);
-  if (papel === 'midia') return cpMidiaHTML(f, c);
-  if (papel === 'fixer') return cpFixerHTML(f, c);
-  if (papel === 'executivo') return cpExecHTML(f);
+function cpPapelSocialHTML(ficha, c) {
+  const papel = ficha.cp.papel;
+  if (papel === 'rockerboy') return cpRockerboyHTML(ficha);
+  if (papel === 'midia') return cpMidiaHTML(ficha, c);
+  if (papel === 'fixer') return cpFixerHTML(ficha, c);
+  if (papel === 'executivo') return cpExecHTML(ficha);
   return '';
 }
 
@@ -408,15 +408,15 @@ Object.assign(act, {
     cpMostraContraDV('Impacto Carismático: ' + publico[1], f.cp.hab, [['nível', f.cp.hab]], publico[2]);
   },
   cpMidiaCredito(b) {
-    const f = fichaAberta();
+    const ficha = fichaAberta();
     const prova = CP_MIDIA_PROVAS.find(p => p[0] === b.dataset.k) || CP_MIDIA_PROVAS[0];
-    const chance = Math.min(10, cpMidiaChance(f.cp.hab) + prova[2]);
+    const chance = Math.min(10, cpMidiaChance(ficha.cp.hab) + prova[2]);
     const dado = 1 + Math.floor(Math.random() * 10);
     const acreditam = dado <= chance;
     mostraRolagem({
       label: 'Credibilidade',
       total: acreditam ? 'Acreditam' : 'Não colou',
-      det: esc('d10 ' + dado + ' contra ' + chance + ' ou menos (nível ' + f.cp.hab + (prova[2] ? ', provas +' + prova[2] : '') + ')')
+      det: esc('d10 ' + dado + ' contra ' + chance + ' ou menos (nível ' + ficha.cp.hab + (prova[2] ? ', provas +' + prova[2] : '') + ')')
     });
   },
   cpMidiaPassivo() {
@@ -424,19 +424,19 @@ Object.assign(act, {
     cpMostraRolagem('Rumor passivo', f.cp.hab, 0, [['Credibilidade', f.cp.hab]]);
   },
   cpFixerPechincha() {
-    const f = fichaAberta();
-    const c = cpCalcula(f);
-    const negociacao = cpBaseDaPericia(f, 'negociacao', c);
-    cpMostraRolagem('Pechincha', negociacao + f.cp.hab, c.mod, [
+    const ficha = fichaAberta();
+    const c = cpCalcula(ficha);
+    const negociacao = cpBaseDaPericia(ficha, 'negociacao', c);
+    cpMostraRolagem('Pechincha', negociacao + ficha.cp.hab, c.mod, [
       ['FRI + Negociação', negociacao],
-      ['Operador', f.cp.hab]
+      ['Operador', ficha.cp.hab]
     ]);
   },
-  cpExecAdd(b) {
+  cpExecAdd(botao) {
     const f = cpFichaQueMudaPapel();
     if (!f || f.cp.equipe.length >= CP_EXEC_MAX_EQUIPE) return;
     /* membro novo: 1d6+1 de Lealdade; substituto de quem se perdeu: 1 */
-    const lealdade = +b.dataset.v || 2 + Math.floor(Math.random() * 6);
+    const lealdade = +botao.dataset.v || 2 + Math.floor(Math.random() * 6);
     f.cp.equipe.push({ n: '', cargo: '', oculto: '', leal: lealdade });
     salvaFicha(f);
     desenhaFicha();
@@ -453,10 +453,10 @@ Object.assign(act, {
     salvaFicha(f);
     desenhaFicha();
   },
-  cpExecTira(b) {
+  cpExecTira(botao) {
     const f = cpFichaQueMudaPapel();
     if (!f) return;
-    const i = +b.dataset.i;
+    const i = +botao.dataset.i;
     const nome = (f.cp.equipe[i] && f.cp.equipe[i].n) || 'este membro';
     cpConfirma(
       'Tirar ' + nome + ' da equipe?',
@@ -468,11 +468,11 @@ Object.assign(act, {
       'Tirar'
     );
   },
-  cpExecLeal(b) {
+  cpExecLeal(botao) {
     const f = cpFichaQueMudaPapel();
-    const membro = f && f.cp.equipe[+b.dataset.i];
+    const membro = f && f.cp.equipe[+botao.dataset.i];
     if (!membro) return;
-    membro.leal = Math.max(-20, Math.min(30, membro.leal + (+b.dataset.v || 0)));
+    membro.leal = Math.max(-20, Math.min(30, membro.leal + (+botao.dataset.v || 0)));
     salvaFicha(f);
     desenhaFicha();
   },
