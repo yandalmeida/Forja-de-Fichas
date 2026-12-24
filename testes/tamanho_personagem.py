@@ -39,3 +39,4 @@ with sync_playwright() as p:
     ok('sem erros de página', not er, er)
     b.close()
 print(F)
+raise SystemExit(1 if F[1] else 0)

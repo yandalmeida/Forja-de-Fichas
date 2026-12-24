@@ -259,5 +259,10 @@ ou duas letras ganharam nome (`nomes-locais.js`), com prova de que cada uso apon
 `calcula` (`10-nucleo/055-contas-da-ficha.js`; 9.000 fichas sorteadas, nenhuma diferença), `danosExtras` (`10-nucleo/081-danos-extras.js`;
 5.000 fichas, nenhuma diferença), `rolaD20` (`10-nucleo/092-rolar-d20.js`), `conjuraMagia` (`src/mod/ficha/161-conjurar.js`), `cpFazAtaque`
 (`src/mod/cpr-ataque`), `desenhaFicha` (uma função por aba) e `campoMudou` (tabela `REGRAS_DOS_CAMPOS`). Mais de cem trechos de outras
-funções saíram com `extrai-funcao.js`. Falta: `piBloco` e `pdfEntende` (leitor de PDF, ~300 linhas cada), `opcoesDeAjuda`, `act.edsalva` e as
+funções saíram com `extrai-funcao.js`. A janela de editar também (`src/mod/nucleo/085-salvar-edicao.js`). Falta: `piBloco` e `pdfEntende` (leitor de PDF, ~300 linhas cada), `opcoesDeAjuda` e as
 funções de 100 a 150 linhas; diminuir a base da ficha e do núcleo.
+
+**Dois enganos das levas 7 e 8, para não repetir:** (1) `const mesa = window; mesa.tokCols(...)` escapou do `renomear.js`, que só reconhece
+`window.nome`: o tamanho da ficha deixou de chegar ao token entre a leva 7 e a 2026.12.27-a. Não dê apelido ao `window`. (2) três testes
+(`loja`, `pastas`, `tamanho_personagem`) escreviam FALHA e terminavam como se tudo estivesse certo; agora terminam com erro. Todo teste
+novo precisa sair com código diferente de zero quando falha.

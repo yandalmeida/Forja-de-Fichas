@@ -69,6 +69,8 @@ function achaTrecho(ast, de, ate) {
     if (no.loc.start.line === de && no.loc.end.line === ate && (!achado || no.end - no.start > achado.inteira.end - achado.inteira.start)) {
       const pai = pais[pais.length - 2];
       if (pai && pai.type === 'Property' && pai.key === no) return;
+      /* lista.map sem a chamada: sozinho, o método perde a lista */
+      if (pai && pai.type === 'CallExpression' && pai.callee === no) return;
       /* x = <conta>: o que sai é a conta */
       const troca = no.type === 'AssignmentExpression' && no.operator === '=';
       achado = { tipo: 'expressao', nos: [troca ? no.right : no], pais: pais.slice(0, -1), inteira: no };
@@ -200,7 +202,8 @@ function assinatura(ast, trecho) {
     if (v.defs[0].type === 'FunctionName') recusa(`a função ${nome} nasce no trecho e é usada fora`);
   }
   const acumula = soAcumula(mudados, criados, alcance, trecho);
-  if (acumula) return { alcance, dona, topo: topo(dona), acumula, parametros: listaDeParametros(parametros, acumula), devolve: [], nomesDoTopo: nomesDoTopo(gerente) };
+  if (acumula)
+    return { alcance, dona, topo: topo(dona), acumula, parametros: listaDeParametros(parametros, acumula), devolve: [], nomesDoTopo: nomesDoTopo(gerente) };
   if (mudados.size && criados.size) recusa(`muda (${[...mudados.keys()]}) e cria (${[...criados.keys()]}) coisas usadas depois`);
   const usadaDepois = v =>
     v.references.some(

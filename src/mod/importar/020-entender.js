@@ -1046,7 +1046,7 @@ function listasDaConferencia(O) {
     ['tal', 'Talentos', O.tal, k => TALENTOS_E_ITENS.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],
     ['car', 'Características próprias', O.car || [], x => x.n],
     ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
-  ].map;
+  ];
 }
 function classeNaConferenciaHTML(O, ficha, au, op, x, i) {
   return (
@@ -1165,15 +1165,17 @@ function pdfTela() {
         `</div>
 ` +
         (` ` +
-          listasDaConferencia(O)(([k, n, L, t]) =>
-            L.length
-              ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
-                L.map((x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`).join(
-                  ''
-                ) +
-                `</div>`
-              : ''
-          ).join('') +
+          listasDaConferencia(O)
+            .map(([k, n, L, t]) =>
+              L.length
+                ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
+                  L.map(
+                    (x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`
+                  ).join('') +
+                  `</div>`
+                : ''
+            )
+            .join('') +
           `
 `) +
         (` ` +

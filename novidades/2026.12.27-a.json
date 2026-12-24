@@ -1,0 +1,10 @@
+{
+ "data": "2026-12-24",
+ "titulo": "Tamanho do token volta a acompanhar a ficha",
+ "corrigido": [
+  "Mudar o tamanho do personagem na ficha voltou a mudar o tamanho do token dele na mesa."
+ ],
+ "melhor": [
+  "O código do site foi todo reorganizado por dentro. Nada muda na forma de jogar; se notar algo estranho, conte em Sugestões e bugs."
+ ]
+}
