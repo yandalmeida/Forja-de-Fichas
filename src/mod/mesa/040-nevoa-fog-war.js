@@ -1197,6 +1197,97 @@ function desfazerBarra(souMestre) {
     `</div>`
   );
 }
+function rodapeDaIniciativaHTML(on, prep, souMestre) {
+  return (
+    ` ` +
+    (souMestre && (on || prep)
+      ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens` +
+        ` do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button>` +
+        (`<button class="btn sm" data-a="iniaddab" aria-expanded="${!!MAPA.iniAdd}">+ Outro</button>` +
+          (mesaEhCyberpunk(SESSAO) ? '' : '<button class="btn sm" data-a="covabre" title="Ações de covil: agem na iniciativa 20">+ Covil</button>') +
+          `</div>` +
+          (MAPA.iniAdd
+            ? `<div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40">` +
+              `<input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px">` +
+              `<button class="btn sm" data-a="iniadd" aria-label="Adicionar à iniciativa">+</button></div>`
+            : '') +
+          (on ? '<button class="btn sm ghost" data-a="inifim" style="color:var(--acc);margin-top:8px">Encerrar ' + 'combate</button>' : ''))
+      : '') +
+    `</div>`
+  );
+}
+function botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab) {
+  return (
+    `<div class="inicorpo${on && !MAPA.iniMais ? ' curta' : ''}" data-tab="${on && !MAPA.iniMais ? 'turno' : tab}">
+ ` +
+    (on
+      ? `<div class="sec-turno">${pendenteHTML()}${souMestre ? covilHTML() : ''}` +
+        (souMestre
+          ? eco
+            ? ''
+            : `<div class="inivez">Vez de <b>${esc(nomeDeQuemEstaNaVez())}</b></div>`
+          : `<div class="inivez${mv ? ' minha' : ''}">` +
+            (mv ? '⚔ <b>Sua vez!</b>' : '⏳ Vez de <b>' + esc(nomeDeQuemEstaNaVez()) + '</b>' + (trava ? '. Você age só com a reação.' : '')) +
+            `</div>`) +
+        `${eco}` +
+        (!souMestre && !eco ? `<p class="mute" style="font-size:12px;margin:6px 0 0">${gastaReacao() ? '⚡ Reação usada' : '⚡ Reação disponível'}</p>` : '') +
+        `</div>`
+      : '') +
+    `
+`
+  );
+}
+function grupoDeRegrasHTML(g, ks0) {
+  const ks = mesaEhCyberpunk(SESSAO) ? ks0.filter(q => ['eco', 'lim', 'par', 'luz', 'grp', 'pvp'].includes(q)) : ks0;
+  return ks.length
+    ? `<h4 class="cfgt">${g}</h4><div class="cfgl sw">` +
+        ks
+          .map(q => {
+            const [k, n, tt] = OPCOES_DO_COMBATE.find(x => x[0] === q),
+              l = regraMarcada(k);
+            return (
+              `<button class="cfgi" data-a="cbopt" data-v="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
+              `</i><small>${tt}</small></button>`
+            );
+          })
+          .join('') +
+        `</div>`
+    : '';
+}
+function linhaDaIniciativaHTML(iniciativa, on, souMestre, vez, objeto) {
+  const pode = podeMexerNoObjeto(objeto),
+    X = iniciativaInfo(objeto);
+  return (
+    `<div class="inil${objeto.id === vez ? ' on' : ''}${objeto.oculto ? ' oc' : ''}"><span class="iniv">` +
+    (pode && souMestre
+      ? `<input type="number" inputmode="numeric" data-iev="${esc(objeto.id)}" value="${esc(objeto.dados.v)}" aria-label="Iniciativa de ${esc(objeto.dados.n)}">`
+      : esc(objeto.dados.v)) +
+    `</span>` +
+    (`<button class="iniq" data-a="inifoca" data-id="${X.t ? esc(X.t.id) : ''}"${X.t ? ' title="Mostrar no mapa"' : ' disabled'}>` +
+      `${objeto.id === vez ? '▶ ' : ''}${esc(objeto.dados.n || '?')}${objeto.oculto ? ' <span class="mute">(oculto)</span>' : ''}` +
+      (objeto.dados.sur && (!on || (+iniciativa.dados.r || 1) === 1) ? ' <small class="surp">surpreso</small>' : '') +
+      `${(() => {
+        const f = objeto.dados.u && fichaDoMembro(objeto.dados.u).f;
+        if (!f || (+f.pv.atual || 0) > 0) return '';
+        if (ehCpr(f)) return f.cp.morto ? ' 💀' : ' <small class="mute">⚠ mortalmente ferido</small>';
+        const m = f.morte || {};
+        return m.f >= 3 ? ' 💀' : m.s >= 3 ? ' <small class="mute">💤 estável</small>' : ` <small class="mute">💤 ✓${+m.s || 0} ✗${+m.f || 0}</small>`;
+      })()}` +
+      `${X.re}${X.hp}</button>`) +
+    (`<span class="inix">` +
+      (souMestre && (!on || (+iniciativa.dados.r || 1) === 1) && X.t
+        ? `<button class="x surb${objeto.dados.sur ? ' on' : ''}" data-a="inisur" data-v="${esc(objeto.id)}" aria-pressed="${!!objeto.dados.sur}" title="` +
+          (objeto.dados.sur ? 'Está surpreso. Toque para tirar' : 'Marcar como surpreso') +
+          `"` +
+          ` aria-label="Surpreso: ${esc(objeto.dados.n)}">!</button>`
+        : '') +
+      (pode && (souMestre || !on)
+        ? `<button class="x" data-a="inirm" data-v="${esc(objeto.id)}" aria-label="Tirar ${esc(objeto.dados.n)} da iniciativa">×</button>`
+        : '') +
+      `</span>`) +
+    `</div>`
+  );
+}
 function iniciativaHTML() {
   if (!SESSAO) return '';
   const iniciativa = objetoDaIniciativa(),
@@ -1233,40 +1324,7 @@ function iniciativaHTML() {
     cfg = souMestre && MAPA.iniCfg,
     eco = on ? economiaHTML() : '',
     tab = on && MAPA.iniTab !== 'ordem' ? 'turno' : 'ordem';
-  const lin = objeto => {
-    const pode = podeMexerNoObjeto(objeto),
-      X = iniciativaInfo(objeto);
-    return (
-      `<div class="inil${objeto.id === vez ? ' on' : ''}${objeto.oculto ? ' oc' : ''}"><span class="iniv">` +
-      (pode && souMestre
-        ? `<input type="number" inputmode="numeric" data-iev="${esc(objeto.id)}" value="${esc(objeto.dados.v)}" aria-label="Iniciativa de ${esc(objeto.dados.n)}">`
-        : esc(objeto.dados.v)) +
-      `</span>` +
-      (`<button class="iniq" data-a="inifoca" data-id="${X.t ? esc(X.t.id) : ''}"${X.t ? ' title="Mostrar no mapa"' : ' disabled'}>` +
-        `${objeto.id === vez ? '▶ ' : ''}${esc(objeto.dados.n || '?')}${objeto.oculto ? ' <span class="mute">(oculto)</span>' : ''}` +
-        (objeto.dados.sur && (!on || (+iniciativa.dados.r || 1) === 1) ? ' <small class="surp">surpreso</small>' : '') +
-        `${(() => {
-          const f = objeto.dados.u && fichaDoMembro(objeto.dados.u).f;
-          if (!f || (+f.pv.atual || 0) > 0) return '';
-          if (ehCpr(f)) return f.cp.morto ? ' 💀' : ' <small class="mute">⚠ mortalmente ferido</small>';
-          const m = f.morte || {};
-          return m.f >= 3 ? ' 💀' : m.s >= 3 ? ' <small class="mute">💤 estável</small>' : ` <small class="mute">💤 ✓${+m.s || 0} ✗${+m.f || 0}</small>`;
-        })()}` +
-        `${X.re}${X.hp}</button>`) +
-      (`<span class="inix">` +
-        (souMestre && (!on || (+iniciativa.dados.r || 1) === 1) && X.t
-          ? `<button class="x surb${objeto.dados.sur ? ' on' : ''}" data-a="inisur" data-v="${esc(objeto.id)}" aria-pressed="${!!objeto.dados.sur}" title="` +
-            (objeto.dados.sur ? 'Está surpreso. Toque para tirar' : 'Marcar como surpreso') +
-            `"` +
-            ` aria-label="Surpreso: ${esc(objeto.dados.n)}">!</button>`
-          : '') +
-        (pode && (souMestre || !on)
-          ? `<button class="x" data-a="inirm" data-v="${esc(objeto.id)}" aria-label="Tirar ${esc(objeto.dados.n)} da iniciativa">×</button>`
-          : '') +
-        `</span>`) +
-      `</div>`
-    );
-  };
+  const lin = objeto => linhaDaIniciativaHTML(iniciativa, on, souMestre, vez, objeto);
   const est = on ? `Rodada ${iniciativa.dados.r || 1}` : prep ? 'Preparando' : 'Fora de combate';
   const X_ = '<button class="x" data-a="mpini" aria-label="Esconder painel" title="Esconder painel">×</button>';
   const cab = cfg
@@ -1287,21 +1345,7 @@ function iniciativaHTML() {
         (`</button>` +
           (trava
             ? GRUPOS_DE_REGRAS.map(([g, ks0]) => {
-                const ks = mesaEhCyberpunk(SESSAO) ? ks0.filter(q => ['eco', 'lim', 'par', 'luz', 'grp', 'pvp'].includes(q)) : ks0;
-                return ks.length
-                  ? `<h4 class="cfgt">${g}</h4><div class="cfgl sw">` +
-                      ks
-                        .map(q => {
-                          const [k, n, tt] = OPCOES_DO_COMBATE.find(x => x[0] === q),
-                            l = regraMarcada(k);
-                          return (
-                            `<button class="cfgi" data-a="cbopt" data-v="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
-                            `</i><small>${tt}</small></button>`
-                          );
-                        })
-                        .join('') +
-                      `</div>`
-                  : '';
+                return grupoDeRegrasHTML(g, ks0);
               }).join('')
             : '') +
           `</div>`))
@@ -1333,25 +1377,7 @@ function iniciativaHTML() {
         `<button data-a="initab" data-v="ordem" class="${tab === 'ordem' ? 'on' : ''}" aria-pressed="${tab === 'ordem'}">Ordem (${L.length})</button>` +
         `</div>`
       : '') +
-    (`<div class="inicorpo${on && !MAPA.iniMais ? ' curta' : ''}" data-tab="${on && !MAPA.iniMais ? 'turno' : tab}">
- ` +
-      (on
-        ? `<div class="sec-turno">${pendenteHTML()}${souMestre ? covilHTML() : ''}` +
-          (souMestre
-            ? eco
-              ? ''
-              : `<div class="inivez">Vez de <b>${esc(nomeDeQuemEstaNaVez())}</b></div>`
-            : `<div class="inivez${mv ? ' minha' : ''}">` +
-              (mv ? '⚔ <b>Sua vez!</b>' : '⏳ Vez de <b>' + esc(nomeDeQuemEstaNaVez()) + '</b>' + (trava ? '. Você age só com a reação.' : '')) +
-              `</div>`) +
-          `${eco}` +
-          (!souMestre && !eco
-            ? `<p class="mute" style="font-size:12px;margin:6px 0 0">${gastaReacao() ? '⚡ Reação usada' : '⚡ Reação disponível'}</p>`
-            : '') +
-          `</div>`
-        : '') +
-      `
-` +
+    (botoesDaIniciativaHTML(on, souMestre, mv, trava, eco, tab) +
       (` <div class="sec-ordem">` +
         (on || prep || L.length
           ? `<div class="inilst">${L.map(lin).join('') || '<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>'}</div>`
@@ -1370,21 +1396,7 @@ function iniciativaHTML() {
           : '') +
         `
 `) +
-      (` ` +
-        (souMestre && (on || prep)
-          ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens` +
-            ` do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button>` +
-            (`<button class="btn sm" data-a="iniaddab" aria-expanded="${!!MAPA.iniAdd}">+ Outro</button>` +
-              (mesaEhCyberpunk(SESSAO) ? '' : '<button class="btn sm" data-a="covabre" title="Ações de covil: agem na iniciativa 20">+ Covil</button>') +
-              `</div>` +
-              (MAPA.iniAdd
-                ? `<div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40">` +
-                  `<input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px">` +
-                  `<button class="btn sm" data-a="iniadd" aria-label="Adicionar à iniciativa">+</button></div>`
-                : '') +
-              (on ? '<button class="btn sm ghost" data-a="inifim" style="color:var(--acc);margin-top:8px">Encerrar ' + 'combate</button>' : ''))
-          : '') +
-        `</div>`) +
+      rodapeDaIniciativaHTML(on, prep, souMestre) +
       `</div>${on ? `<div class="${classePe}">${abreMais}${pe}<span class="soGaveta">${dadoDaBarraHTML()}</span></div>` : pe ? `<div class="inipe">${pe}</div>` : ''}`)
   );
 }

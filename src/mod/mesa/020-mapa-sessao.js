@@ -160,6 +160,129 @@ const mapaTransforma = t => {
   const i = infoDoToken(t);
   return !!(SESSAO && (SESSAO.souMestre || !t.membro || podeTransforma(i.f) || MAPA.imgs2[t.id] || (i.f && i.f.tokImg2)));
 };
+/* avisos do banco e das outras telas da mesa */
+function ouveAMesa(ch) {
+  return ch
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_tokens', filter: 'sessao=eq.' + SESSAO.id }, p => {
+      if (p.eventType === 'DELETE') {
+        const id = (p.old || {}).id;
+        if (id) {
+          MAPA.toks.delete(id);
+          if (MAPA.sel === id) MAPA.sel = null;
+        }
+      } else {
+        const t = { ...(p.new || {}) };
+        if (!t.id) return;
+        if ('img' in t) {
+          MAPA.imgs[t.id] = t.img || '';
+          delete t.img;
+        }
+        if ('img2' in t) {
+          MAPA.imgs2[t.id] = t.img2 || '';
+          delete t.img2;
+        }
+        const tk = tokenRecebe(t);
+        gatilhoVe(tk, t.x, t.y);
+      }
+      desenhaMapaTokens();
+    })
+    .on('broadcast', { event: 'mv' }, ({ payload: p }) => {
+      const token = p && MAPA.toks.get(p.id);
+      if (!token || (MAPA.drag && MAPA.drag.id === p.id)) return;
+      token.x = p.x;
+      token.y = p.y;
+      guardaComoEstava(p.id, { x: p.x, y: p.y });
+      marcaGravacao(p.id, 'c', { x: p.x, y: p.y }, false);
+      posicionaToken(token);
+      if (zonas().some(o => o.dados.z.em && o.dados.z.src === token.id)) desenhaMapaObjetos();
+    })
+    .on('broadcast', { event: 'rg' }, ({ payload: p }) => {
+      if (!p) return;
+      MAPA.rgOut[p.u] = (p.pts || p.a) && p.b && (p.an || '') === (MAPA.and || '') ? p : null;
+      desenhaMapaRegua();
+    })
+    .on('broadcast', { event: 'mapa' }, () => {
+      MAPA.lastMeta = 0;
+      carregaMeta();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_objs', filter: 'sessao=eq.' + SESSAO.id }, p => {
+      if (p.eventType === 'DELETE') {
+        const id = (p.old || {}).id;
+        if (id) {
+          marcaApagado(id);
+          OBJETOS_DA_MESA.m.delete(id);
+        }
+      } else if (p.new && p.new.id && !objetoApagado(p.new.id)) recebeObjetoDaMesa(p.new);
+      desenhaObjetos();
+    })
+    .on('broadcast', { event: 'obj' }, ({ payload: p }) => {
+      if (p && p.o && p.o.id && !objetoApagado(p.o.id)) {
+        OBJETOS_DA_MESA.m.set(p.o.id, p.o);
+        marcaMovimento(p.o.id, false);
+        desenhaObjetos();
+      }
+    })
+    .on('broadcast', { event: 'objdel' }, ({ payload: p }) => {
+      if (p && p.id) {
+        marcaApagado(p.id);
+        MOVIMENTOS.delete(p.id);
+        OBJETOS_DA_MESA.m.delete(p.id);
+        desenhaObjetos();
+      }
+    })
+    .on('broadcast', { event: 'ping' }, ({ payload: p }) => {
+      if (p && (p.an || '') === (MAPA.and || '')) mostraPing(p);
+    })
+    .on('broadcast', { event: 'alvo' }, ({ payload: p }) => {
+      if (p && p.u) {
+        MAPA.alvosOut[p.u] = p;
+        desenhaMapaTokens();
+      }
+    })
+    .on('broadcast', { event: 'fxa' }, ({ payload: p }) => {
+      if (p) mostraEfeitoVisual(p, true);
+    })
+    .on('broadcast', { event: 'sfx' }, ({ payload: p }) => somOuve(p))
+    .on('broadcast', { event: 'rs' }, ({ payload: p }) => resumoPoe(p))
+    .on('broadcast', { event: 'rsm' }, ({ payload: p }) => {
+      if (!p || !SESSAO || SESSAO.souMestre) return;
+      if ($('#modalroot').innerHTML) {
+        avisaNaMesa('🏁 O mestre mostrou o resumo do combate.');
+        return;
+      }
+      abreJanela(resumoHTML(p, false));
+    })
+    .on('broadcast', { event: 'fm' }, ({ payload: p }) => fichaOuve(p))
+    .on('broadcast', { event: 'rp' }, ({ payload: p }) => ouveReacoesPedidas(p))
+    .on('broadcast', { event: 'fx' }, ({ payload: p }) => {
+      if (p) numeroFlutuante(p.tok, p.txt, p.cor);
+    })
+    .on('broadcast', { event: 'fog' }, ({ payload: p }) => {
+      if (p && typeof p.s === 'string') {
+        if (!p.an) MAPA.fogB = p.s;
+        if ((p.an || '') !== (MAPA.and || '')) return;
+        leNevoa(p.s);
+        desenhaMapaNevoa();
+        desenhaMapaTokens();
+      }
+    })
+    .on('broadcast', { event: 'tv' }, ({ payload: p }) => tvOuve(p))
+    .on('broadcast', { event: 'tv?' }, () => mandaParaTv())
+    .on('broadcast', { event: 'tema' }, () => mesaTemaMarca())
+    .on('broadcast', { event: 'mb' }, () => {
+      clearTimeout(MAPA.mbT);
+      MAPA.mbT = setTimeout(puxaMembros, 300 + Math.random() * 900);
+    })
+    .on('broadcast', { event: 'abate' }, ({ payload: p }) => abateRecebe(p))
+    .on('broadcast', { event: 'pvf' }, ({ payload: p }) => {
+      const membro = p && membrosDaMesa.find(x => x.user_id === p.u);
+      if (!membro || !membro.ficha) return;
+      pvForcadoAplica(membro.ficha, p);
+      PV_REGISTRADO.set(p.u, { p, t: Date.now() });
+      membro.ficha.updatedAt = Date.now();
+      desenhaMapaTokens();
+    });
+}
 /* ---- realtime ---- */
 /* canal privado: o banco só deixa entrar quem é da mesa. Sem ele, o app segue atualizando de tempos em tempos */
 async function mapaSub() {
@@ -183,138 +306,19 @@ async function mapaSub() {
       });
       return ch;
     };
-    ch.on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_tokens', filter: 'sessao=eq.' + SESSAO.id }, p => {
-      if (p.eventType === 'DELETE') {
-        const id = (p.old || {}).id;
-        if (id) {
-          MAPA.toks.delete(id);
-          if (MAPA.sel === id) MAPA.sel = null;
-        }
-      } else {
-        const t = { ...(p.new || {}) };
-        if (!t.id) return;
-        if ('img' in t) {
-          MAPA.imgs[t.id] = t.img || '';
-          delete t.img;
-        }
-        if ('img2' in t) {
-          MAPA.imgs2[t.id] = t.img2 || '';
-          delete t.img2;
-        }
-        const tk = tokenRecebe(t);
-        gatilhoVe(tk, t.x, t.y);
-      }
+    ouveAMesa(ch).on('broadcast', { event: 'dd' }, ({ payload: p }) => {
+      const token = p && MAPA.toks.get(p.id);
+      if (!token) return;
+      if (p.p || p.rm) {
+        const q = { ...(p.p || {}) };
+        (p.rm || []).forEach(k => (q[k] = undefined));
+        mudaDadosDoToken(token, q);
+        marcaGravacao(p.id, 'd', q, false);
+      } else if (p.i1 === undefined) token.dados = p.d || {};
+      if (p.i2 !== undefined) MAPA.imgs2[token.id] = p.i2;
+      if (p.i1 !== undefined) MAPA.imgs[token.id] = p.i1;
       desenhaMapaTokens();
-    })
-      .on('broadcast', { event: 'mv' }, ({ payload: p }) => {
-        const token = p && MAPA.toks.get(p.id);
-        if (!token || (MAPA.drag && MAPA.drag.id === p.id)) return;
-        token.x = p.x;
-        token.y = p.y;
-        guardaComoEstava(p.id, { x: p.x, y: p.y });
-        marcaGravacao(p.id, 'c', { x: p.x, y: p.y }, false);
-        posicionaToken(token);
-        if (zonas().some(o => o.dados.z.em && o.dados.z.src === token.id)) desenhaMapaObjetos();
-      })
-      .on('broadcast', { event: 'rg' }, ({ payload: p }) => {
-        if (!p) return;
-        MAPA.rgOut[p.u] = (p.pts || p.a) && p.b && (p.an || '') === (MAPA.and || '') ? p : null;
-        desenhaMapaRegua();
-      })
-      .on('broadcast', { event: 'mapa' }, () => {
-        MAPA.lastMeta = 0;
-        carregaMeta();
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sessao_objs', filter: 'sessao=eq.' + SESSAO.id }, p => {
-        if (p.eventType === 'DELETE') {
-          const id = (p.old || {}).id;
-          if (id) {
-            marcaApagado(id);
-            OBJETOS_DA_MESA.m.delete(id);
-          }
-        } else if (p.new && p.new.id && !objetoApagado(p.new.id)) recebeObjetoDaMesa(p.new);
-        desenhaObjetos();
-      })
-      .on('broadcast', { event: 'obj' }, ({ payload: p }) => {
-        if (p && p.o && p.o.id && !objetoApagado(p.o.id)) {
-          OBJETOS_DA_MESA.m.set(p.o.id, p.o);
-          marcaMovimento(p.o.id, false);
-          desenhaObjetos();
-        }
-      })
-      .on('broadcast', { event: 'objdel' }, ({ payload: p }) => {
-        if (p && p.id) {
-          marcaApagado(p.id);
-          MOVIMENTOS.delete(p.id);
-          OBJETOS_DA_MESA.m.delete(p.id);
-          desenhaObjetos();
-        }
-      })
-      .on('broadcast', { event: 'ping' }, ({ payload: p }) => {
-        if (p && (p.an || '') === (MAPA.and || '')) mostraPing(p);
-      })
-      .on('broadcast', { event: 'alvo' }, ({ payload: p }) => {
-        if (p && p.u) {
-          MAPA.alvosOut[p.u] = p;
-          desenhaMapaTokens();
-        }
-      })
-      .on('broadcast', { event: 'fxa' }, ({ payload: p }) => {
-        if (p) mostraEfeitoVisual(p, true);
-      })
-      .on('broadcast', { event: 'sfx' }, ({ payload: p }) => somOuve(p))
-      .on('broadcast', { event: 'rs' }, ({ payload: p }) => resumoPoe(p))
-      .on('broadcast', { event: 'rsm' }, ({ payload: p }) => {
-        if (!p || !SESSAO || SESSAO.souMestre) return;
-        if ($('#modalroot').innerHTML) {
-          avisaNaMesa('🏁 O mestre mostrou o resumo do combate.');
-          return;
-        }
-        abreJanela(resumoHTML(p, false));
-      })
-      .on('broadcast', { event: 'fm' }, ({ payload: p }) => fichaOuve(p))
-      .on('broadcast', { event: 'rp' }, ({ payload: p }) => ouveReacoesPedidas(p))
-      .on('broadcast', { event: 'fx' }, ({ payload: p }) => {
-        if (p) numeroFlutuante(p.tok, p.txt, p.cor);
-      })
-      .on('broadcast', { event: 'fog' }, ({ payload: p }) => {
-        if (p && typeof p.s === 'string') {
-          if (!p.an) MAPA.fogB = p.s;
-          if ((p.an || '') !== (MAPA.and || '')) return;
-          leNevoa(p.s);
-          desenhaMapaNevoa();
-          desenhaMapaTokens();
-        }
-      })
-      .on('broadcast', { event: 'tv' }, ({ payload: p }) => tvOuve(p))
-      .on('broadcast', { event: 'tv?' }, () => mandaParaTv())
-      .on('broadcast', { event: 'tema' }, () => mesaTemaMarca())
-      .on('broadcast', { event: 'mb' }, () => {
-        clearTimeout(MAPA.mbT);
-        MAPA.mbT = setTimeout(puxaMembros, 300 + Math.random() * 900);
-      })
-      .on('broadcast', { event: 'abate' }, ({ payload: p }) => abateRecebe(p))
-      .on('broadcast', { event: 'pvf' }, ({ payload: p }) => {
-        const membro = p && membrosDaMesa.find(x => x.user_id === p.u);
-        if (!membro || !membro.ficha) return;
-        pvForcadoAplica(membro.ficha, p);
-        PV_REGISTRADO.set(p.u, { p, t: Date.now() });
-        membro.ficha.updatedAt = Date.now();
-        desenhaMapaTokens();
-      })
-      .on('broadcast', { event: 'dd' }, ({ payload: p }) => {
-        const token = p && MAPA.toks.get(p.id);
-        if (!token) return;
-        if (p.p || p.rm) {
-          const q = { ...(p.p || {}) };
-          (p.rm || []).forEach(k => (q[k] = undefined));
-          mudaDadosDoToken(token, q);
-          marcaGravacao(p.id, 'd', q, false);
-        } else if (p.i1 === undefined) token.dados = p.d || {};
-        if (p.i2 !== undefined) MAPA.imgs2[token.id] = p.i2;
-        if (p.i1 !== undefined) MAPA.imgs[token.id] = p.i1;
-        desenhaMapaTokens();
-      });
+    });
     MAPA.ch = ch;
     ch.on('broadcast', { event: 'ver' }, ({ payload: p }) => verOuve(p)).on('broadcast', { event: 'ver?' }, () => avisaMinhaVersao());
     ch.subscribe(st => {

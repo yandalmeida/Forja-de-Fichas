@@ -497,6 +497,78 @@ function armadurasDaFolhaCp(V, pt, O, poe) {
     poe('corpo', V('Body Armor'), cpImportaNumero(V('SPBody')));
   }
 }
+function leCorpoDaFolhaCp(V, M, pt, PARTES, peca) {
+  PARTES.forEach(([b, q, d, parte, base, caixa]) => {
+    const lado = /ESQUER|^L /.test(b) || b === 'CIBERÓPTICO' ? 'esq' : /DIREIT|^R /.test(b) ? 'dir' : '',
+      L = [];
+    for (let i = 1; i <= q; i++) {
+      const n = pt ? V(b + ' ' + i) : V(b + ' ' + i) || V(b + i);
+      if (n) L.push([n, pt ? V('DADOS ' + (d + i - 1)) : V(d + ' ' + i) || V(d + i)]);
+    }
+    const marcada = caixa && (pt ? M('Caixa de seleção ' + caixa) : M(caixa));
+    if (
+      base &&
+      marcada &&
+      !L.some(([n]) => {
+        const k = (cpImportaAchaNoCatalogo(CPR.CYBER, n, CP_IMPORTA_APELIDOS.cyber) || [])[0];
+        return k === base || (base === 'link_neural' && k === 'neuroport');
+      })
+    )
+      peca((CPR.CYBER.find(x => x[0] === base) || [0, base])[1], '', parte, lado);
+    L.forEach(([n, dd]) => peca(n, dd, parte, lado));
+  });
+}
+function armasDaFolhaCp(V, pt, O) {
+  for (let i = 1; i <= 6; i++) {
+    const n = V(pt ? 'ARMA ' + i : 'WEAPONRow' + i);
+    if (!n) continue;
+    const dano = V(pt ? 'DANO ' + i : 'DMGRow' + i)
+        .replace(/\s+/g, '')
+        .toLowerCase(),
+      mt = V(pt ? 'MUNIÇÃO ' + i : 'AMMORow' + i),
+      cdt = cpImportaNumero(V(pt ? 'CDT ' + i : 'ROFRow' + i)),
+      nt = V(pt ? (i === 1 ? 'NOTAS 1 ' : 'NOTAS ' + i) : 'NOTESRow' + i);
+    const a = cpImportaAchaNoCatalogo(CPR.ARMAS, n, CP_IMPORTA_APELIDOS.armas),
+      cap = a ? parseInt(a[3]) || 0 : 0,
+      mun = cpImportaNumero(mt);
+    O.armas.push({
+      n: n.replace(/^\w/, x => x.toUpperCase()),
+      k: a ? a[0] : '',
+      dano: dano || (a ? a[2] : ''),
+      mun: mun != null ? mun : cap,
+      cap: Math.max(cap, mun || 0),
+      cdt: cdt || (a ? a[4] : 1),
+      per: a
+        ? a[8]
+        : /pistol|smg|submetral|handgun/.test(cpNomeSimples(n))
+          ? 'armas_curtas'
+          : /fuzil|rifle|escopeta|shotgun/.test(cpNomeSimples(n))
+            ? 'fuzil'
+            : /arco|bow|besta/.test(cpNomeSimples(n))
+              ? 'arqueirismo'
+              : /lamina|faca|espada|blade|knife|sword|katana|taco|machad/.test(cpNomeSimples(n))
+                ? 'armas_brancas'
+                : '',
+      nt: [mt && mun == null ? 'Munição: ' + mt : mt && !/^\d+$/.test(mt) ? 'Munição: ' + mt : '', nt].filter(Boolean).join(' · ')
+    });
+  }
+}
+function rotulosDosAtributos(pt) {
+  return pt
+    ? { int: 'INT', ref: 'REF', des: 'DES', tec: 'TEC', cool: 'COOL', fvo: 'FVO', sor: ['SOR TOTAL', 'SOR'], mov: 'MOV', tco: 'TCO', emp: ['EMP TOTAL', 'EMP'] }
+    : {
+        int: 'INT',
+        ref: 'REF',
+        des: 'DEX',
+        tec: 'TECH',
+        cool: 'COOL',
+        fvo: 'WILL',
+        sor: ['LUCK MAX', 'LUCK', 'LUCK CURRENT'],
+        mov: 'MOVE',
+        tco: 'BODY',
+        emp: ['EMP MAX', 'EMP']
+      };
+}
 function cpPdfCampos(D) {
   const V = n => {
       const c = D.c[telaDeImportar.M.soLetrasENumeros(n)];
@@ -512,20 +584,7 @@ function cpPdfCampos(D) {
   if (!pt && !en) return null;
   const O = { at: {}, per: {}, perE: [], molde: pt ? 'pt' : 'en' };
   /* atributos: o valor máximo é o da ficha; SOR e EMP atuais servem para a sorte gasta e para conferir a Humanidade */
-  const AT = pt
-    ? { int: 'INT', ref: 'REF', des: 'DES', tec: 'TEC', cool: 'COOL', fvo: 'FVO', sor: ['SOR TOTAL', 'SOR'], mov: 'MOV', tco: 'TCO', emp: ['EMP TOTAL', 'EMP'] }
-    : {
-        int: 'INT',
-        ref: 'REF',
-        des: 'DEX',
-        tec: 'TECH',
-        cool: 'COOL',
-        fvo: 'WILL',
-        sor: ['LUCK MAX', 'LUCK', 'LUCK CURRENT'],
-        mov: 'MOVE',
-        tco: 'BODY',
-        emp: ['EMP MAX', 'EMP']
-      };
+  const AT = rotulosDosAtributos(pt);
   for (const k in AT) {
     for (const n of [].concat(AT[k])) {
       const v = nv(n);
@@ -574,39 +633,7 @@ function cpPdfCampos(D) {
   O.eb = cpImportaNumero(pt ? V('NOTAS EQUIPAMENTOS 18') || V('DINHEIRO') : V('Cash')) || 0;
   /* armas */
   O.armas = [];
-  for (let i = 1; i <= 6; i++) {
-    const n = V(pt ? 'ARMA ' + i : 'WEAPONRow' + i);
-    if (!n) continue;
-    const dano = V(pt ? 'DANO ' + i : 'DMGRow' + i)
-        .replace(/\s+/g, '')
-        .toLowerCase(),
-      mt = V(pt ? 'MUNIÇÃO ' + i : 'AMMORow' + i),
-      cdt = cpImportaNumero(V(pt ? 'CDT ' + i : 'ROFRow' + i)),
-      nt = V(pt ? (i === 1 ? 'NOTAS 1 ' : 'NOTAS ' + i) : 'NOTESRow' + i);
-    const a = cpImportaAchaNoCatalogo(CPR.ARMAS, n, CP_IMPORTA_APELIDOS.armas),
-      cap = a ? parseInt(a[3]) || 0 : 0,
-      mun = cpImportaNumero(mt);
-    O.armas.push({
-      n: n.replace(/^\w/, x => x.toUpperCase()),
-      k: a ? a[0] : '',
-      dano: dano || (a ? a[2] : ''),
-      mun: mun != null ? mun : cap,
-      cap: Math.max(cap, mun || 0),
-      cdt: cdt || (a ? a[4] : 1),
-      per: a
-        ? a[8]
-        : /pistol|smg|submetral|handgun/.test(cpNomeSimples(n))
-          ? 'armas_curtas'
-          : /fuzil|rifle|escopeta|shotgun/.test(cpNomeSimples(n))
-            ? 'fuzil'
-            : /arco|bow|besta/.test(cpNomeSimples(n))
-              ? 'arqueirismo'
-              : /lamina|faca|espada|blade|knife|sword|katana|taco|machad/.test(cpNomeSimples(n))
-                ? 'armas_brancas'
-                : '',
-      nt: [mt && mun == null ? 'Munição: ' + mt : mt && !/^\d+$/.test(mt) ? 'Munição: ' + mt : '', nt].filter(Boolean).join(' · ')
-    });
-  }
+  armasDaFolhaCp(V, pt, O);
   /* armaduras */
   O.armad = {};
   const poe = (p, n, pb) => {
@@ -619,25 +646,7 @@ function cpPdfCampos(D) {
   const PARTES = partesDoCorpoNaFolha(pt);
   O.cyber = [];
   const peca = (n, dados, parte, lado) => pecaDaFolhaCp(O, n, dados, parte, lado);
-  PARTES.forEach(([b, q, d, parte, base, caixa]) => {
-    const lado = /ESQUER|^L /.test(b) || b === 'CIBERÓPTICO' ? 'esq' : /DIREIT|^R /.test(b) ? 'dir' : '',
-      L = [];
-    for (let i = 1; i <= q; i++) {
-      const n = pt ? V(b + ' ' + i) : V(b + ' ' + i) || V(b + i);
-      if (n) L.push([n, pt ? V('DADOS ' + (d + i - 1)) : V(d + ' ' + i) || V(d + i)]);
-    }
-    const marcada = caixa && (pt ? M('Caixa de seleção ' + caixa) : M(caixa));
-    if (
-      base &&
-      marcada &&
-      !L.some(([n]) => {
-        const k = (cpImportaAchaNoCatalogo(CPR.CYBER, n, CP_IMPORTA_APELIDOS.cyber) || [])[0];
-        return k === base || (base === 'link_neural' && k === 'neuroport');
-      })
-    )
-      peca((CPR.CYBER.find(x => x[0] === base) || [0, base])[1], '', parte, lado);
-    L.forEach(([n, dd]) => peca(n, dd, parte, lado));
-  });
+  leCorpoDaFolhaCp(V, M, pt, PARTES, peca);
   /* equipamento */
   const linhas = [];
   const NE = pt

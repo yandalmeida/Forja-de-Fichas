@@ -1,27 +1,82 @@
-function especieEditHTML(criacao, inp, tog) {
-  const num = (k, lab, ph) =>
-    `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
-    `${esc(criacao[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
-    `</div>`;
-  const rs = (criacao.rs || [])
+function armaNaturalHTML(criacao) {
+  return (criacao.nat || [])
     .map(
-      (r, i) =>
-        `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
-        `<input data-hbl="rs.${i}.n" value="${esc(r.n)}" placeholder="Nome (ex.: Sopro Gélido)" aria-label="Nome do recurso">` +
-        `<button class="x" data-a="hbrm" data-k="rs" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-        `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(r.max)}" placeholder="1, pb, mod:con">` +
-        `</div><div><label>Recupera</label><select data-hbl="rs.${i}.rest">${[
-          ['curto', 'Descanso curto'],
-          ['curto1', '1 no curto, todos no longo'],
-          ['longo', 'Descanso longo']
+      (t, i) =>
+        `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
+        `<input data-hbl="nat.${i}.n" value="${esc(t.n)}" placeholder="Ex.: Garras" aria-label="Nome do ataque">` +
+        `<button class="x" data-a="hbrm" data-k="nat" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
+        `<div><label>Dano</label><input data-hbl="nat.${i}.dado" value="${esc(t.dado)}" placeholder="1d6"></div>` +
+        `<div><label>Tipo</label><select data-hbl="nat.${i}.tipo">${TIPOS_DE_DANO.map(d => `<option${t.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
+        `</div><div><label>Atributo</label><select data-hbl="nat.${i}.attr">${[
+          ['auto', 'Força'],
+          ['des', 'Destreza'],
+          ['f', 'Maior entre FOR e DES']
         ]
-          .map(([k, n]) => `<option value="${k}"${r.rest === k ? ' selected' : ''}>${n}</option>`)
+          .map(([k, n]) => `<option value="${k}"${t.attr === k ? ' selected' : ''}>${n}</option>`)
           .join('')}</select>` +
-        `</div><div><label>Dado (opcional)</label><input data-hbl="rs.${i}.roll" value="${esc(r.roll)}" placeholder="2d6">` +
-        `</div><div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(r.nv)}">` +
         `</div></div></div>`
     )
     .join('');
+}
+function magiaDaEspecieHTML(t, i) {
+  return (
+    `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
+    `<input data-hbl="emag.${i}.n" list="hb-maglist" value="${esc(t.n)}" placeholder="Nome da magia (do catálogo ou homebrew)" aria-label="Magia">` +
+    `<button class="x" data-a="hbrm" data-k="emag" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
+    `<div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="emag.${i}.nv" value="${esc(t.nv)}">` +
+    `</div><div><label>Uso</label><select data-hbl="emag.${i}.u">${[
+      ['vontade', 'À vontade / normal'],
+      ['longo', '1× por descanso longo'],
+      ['curto', '1× por descanso curto']
+    ]
+      .map(([k, n]) => `<option value="${k}"${t.u === k ? ' selected' : ''}>${n}</option>`)
+      .join('')}</select>` +
+    (`</div><div><label>Atributo</label><select data-hbl="emag.${i}.ab"><option value="">Da classe</option>` +
+      ['int', 'sab', 'car'].map(a => `<option value="${a}"${t.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+      `</select>`) +
+    `</div></div></div>`
+  );
+}
+function tracosDaEspecieHTML(criacao) {
+  return (
+    ` <label>Traços</label>` +
+    (criacao.etr || [])
+      .map(
+        (t, i) =>
+          `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
+          `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="etr.${i}.nv" value="${esc(t.nv)}" aria-label="Nível mínimo" placeholder="nv">` +
+          (`<input data-hbl="etr.${i}.n" value="${esc(t.n)}" placeholder="Nome do traço" aria-label="Nome"><button class="x" data-a="hbrm" data-k="etr"` +
+            ` data-v="${i}" aria-label="Remover">×</button>`) +
+          `</div><textarea data-hbl="etr.${i}.t" style="min-height:60px" placeholder="O que ele faz" aria-label="Descrição">${esc(t.t)}</textarea>` +
+          `</div>`
+      )
+      .join('') +
+    `
+`
+  );
+}
+function periciasDaEspecieHTML(criacao, tog) {
+  return (
+    `</div>
+ <label>Proficiência em perícias</label><div class="chips">${PERICIAS.map(([k, n]) => tog('sk', k, n, (criacao.sk || []).includes(k))).join('')}</div>
+` +
+    (` ` +
+      (criacao.sis !== '2024'
+        ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` +
+          (`</label><div class="mini">` +
+            ATRIBUTOS.map(
+              a =>
+                `<div><label for="hb-asi-${a}">${SIGLA_DO_ATRIBUTO[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` +
+                ` value="${+(criacao.asi || {})[a] || 0}">` +
+                `</div>`
+            ).join('') +
+            `</div>`)
+        : '') +
+      `
+`)
+  );
+}
+function regrasDaEspecieHTML(criacao, num) {
   return (
     (ehCriacaoSw(criacao)
       ? ''
@@ -38,7 +93,35 @@ function especieEditHTML(criacao, inp, tog) {
       `</select>`) +
     (`</div>${num('m', 'Deslocamento (m)')}${num('pv', 'PV extra por nível', '0')}${num('caBase', 'CA natural (base + DES)', '0 = não tem')}</div>
 ` +
-      ` <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>`) +
+      ` <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>`)
+  );
+}
+function resistenciaEditadaHTML(r, i) {
+  return (
+    `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
+    `<input data-hbl="rs.${i}.n" value="${esc(r.n)}" placeholder="Nome (ex.: Sopro Gélido)" aria-label="Nome do recurso">` +
+    `<button class="x" data-a="hbrm" data-k="rs" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
+    `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(r.max)}" placeholder="1, pb, mod:con">` +
+    `</div><div><label>Recupera</label><select data-hbl="rs.${i}.rest">${[
+      ['curto', 'Descanso curto'],
+      ['curto1', '1 no curto, todos no longo'],
+      ['longo', 'Descanso longo']
+    ]
+      .map(([k, n]) => `<option value="${k}"${r.rest === k ? ' selected' : ''}>${n}</option>`)
+      .join('')}</select>` +
+    `</div><div><label>Dado (opcional)</label><input data-hbl="rs.${i}.roll" value="${esc(r.roll)}" placeholder="2d6">` +
+    `</div><div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(r.nv)}">` +
+    `</div></div></div>`
+  );
+}
+function especieEditHTML(criacao, inp, tog) {
+  const num = (k, lab, ph) =>
+    `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
+    `${esc(criacao[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
+    `</div>`;
+  const rs = (criacao.rs || []).map((r, i) => resistenciaEditadaHTML(r, i)).join('');
+  return (
+    regrasDaEspecieHTML(criacao, num) +
     (`</label><div class="mini">${TIPOS_DE_DESLOCAMENTO.map(([k, n]) => num(k, n, '0')).join('')}</div>
  <div class="chips" style="margin:6px 0">${tog('paira', null, '🪶 Pode pairar no ar', criacao.paira)}</div>
 ` +
@@ -53,60 +136,12 @@ function especieEditHTML(criacao, inp, tog) {
  <div>` +
     `<label for="hb-van">Vantagens fixas <span class="mute" style="font-weight:500">(uma por linha)</span>` +
     `</label><textarea id="hb-van" data-hb="van" style="min-height:60px" placeholder="salvaguardas contra amedrontado">${esc(criacao.van || '')}</textarea>` +
-    (`</div>
- <label>Proficiência em perícias</label><div class="chips">${PERICIAS.map(([k, n]) => tog('sk', k, n, (criacao.sk || []).includes(k))).join('')}</div>
-` +
-      (` ` +
-        (criacao.sis !== '2024'
-          ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` +
-            (`</label><div class="mini">` +
-              ATRIBUTOS.map(
-                a =>
-                  `<div><label for="hb-asi-${a}">${SIGLA_DO_ATRIBUTO[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` +
-                  ` value="${+(criacao.asi || {})[a] || 0}">` +
-                  `</div>`
-              ).join('') +
-              `</div>`)
-          : '') +
-        `
-`) +
-      (` <label>Traços</label>` +
-        (criacao.etr || [])
-          .map(
-            (t, i) =>
-              `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
-              `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="etr.${i}.nv" value="${esc(t.nv)}" aria-label="Nível mínimo" placeholder="nv">` +
-              (`<input data-hbl="etr.${i}.n" value="${esc(t.n)}" placeholder="Nome do traço" aria-label="Nome"><button class="x" data-a="hbrm" data-k="etr"` +
-                ` data-v="${i}" aria-label="Remover">×</button>`) +
-              `</div><textarea data-hbl="etr.${i}.t" style="min-height:60px" placeholder="O que ele faz" aria-label="Descrição">${esc(t.t)}</textarea>` +
-              `</div>`
-          )
-          .join('') +
-        `
-`) +
+    (periciasDaEspecieHTML(criacao, tog) +
+      tracosDaEspecieHTML(criacao) +
       (` <button class="btn sm" data-a="hbadd" data-k="etr">+ Traço</button>
  <label>` +
         `${ehCriacaoSw(criacao) ? 'Poderes da espécie' : 'Magias da espécie'}</label>` +
-        (criacao.emag || [])
-          .map(
-            (t, i) =>
-              `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-              `<input data-hbl="emag.${i}.n" list="hb-maglist" value="${esc(t.n)}" placeholder="Nome da magia (do catálogo ou homebrew)" aria-label="Magia">` +
-              `<button class="x" data-a="hbrm" data-k="emag" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-              `<div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="emag.${i}.nv" value="${esc(t.nv)}">` +
-              `</div><div><label>Uso</label><select data-hbl="emag.${i}.u">${[
-                ['vontade', 'À vontade / normal'],
-                ['longo', '1× por descanso longo'],
-                ['curto', '1× por descanso curto']
-              ]
-                .map(([k, n]) => `<option value="${k}"${t.u === k ? ' selected' : ''}>${n}</option>`)
-                .join('')}</select>` +
-              (`</div><div><label>Atributo</label><select data-hbl="emag.${i}.ab"><option value="">Da classe</option>` +
-                ['int', 'sab', 'car'].map(a => `<option value="${a}"${t.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
-                `</select>`) +
-              `</div></div></div>`
-          )
-          .join('') +
+        (criacao.emag || []).map((t, i) => magiaDaEspecieHTML(t, i)).join('') +
         `
 `) +
       ` <datalist id="hb-maglist">${MAGIAS_DND.lista
@@ -121,24 +156,7 @@ function especieEditHTML(criacao, inp, tog) {
  <label>Ataques naturais <span class="mute" style="font-weight:500">(garras,` +
       ` mordida, chifres…)</span>`) +
     (`</label>` +
-      (criacao.nat || [])
-        .map(
-          (t, i) =>
-            `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-            `<input data-hbl="nat.${i}.n" value="${esc(t.n)}" placeholder="Ex.: Garras" aria-label="Nome do ataque">` +
-            `<button class="x" data-a="hbrm" data-k="nat" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-            `<div><label>Dano</label><input data-hbl="nat.${i}.dado" value="${esc(t.dado)}" placeholder="1d6"></div>` +
-            `<div><label>Tipo</label><select data-hbl="nat.${i}.tipo">${TIPOS_DE_DANO.map(d => `<option${t.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
-            `</div><div><label>Atributo</label><select data-hbl="nat.${i}.attr">${[
-              ['auto', 'Força'],
-              ['des', 'Destreza'],
-              ['f', 'Maior entre FOR e DES']
-            ]
-              .map(([k, n]) => `<option value="${k}"${t.attr === k ? ' selected' : ''}>${n}</option>`)
-              .join('')}</select>` +
-            `</div></div></div>`
-        )
-        .join('') +
+      armaNaturalHTML(criacao) +
       `
 ` +
       ` <button class="btn sm" data-a="hbadd" data-k="nat">+ Ataque natural</button>
@@ -147,6 +165,102 @@ function especieEditHTML(criacao, inp, tog) {
     (`</div>
  <p class="mute" style="font-size:13px;margin:0">Depois de salvar, a raça aparece na escolha de espécie da ficha e do assistente` +
       ` de criação. Os traços, sentidos, resistências e recursos entram sozinhos na ficha.</p>`)
+  );
+}
+function aumentoDoTalentoHTML(h, ori) {
+  return h.sis !== '2014'
+    ? `<div><label>Atributos que ele aumenta no 2024 (${h.a.length}/3)</label><div class="chips">` +
+        ATRIBUTOS.map(
+          a =>
+            `<button class="chip ${h.a.includes(a) ? 'on' : ''}" data-a="hbtog" data-k="a" data-v="${a}" ` +
+            `${!h.a.includes(a) && h.a.length >= 3 ? 'disabled' : ''}>${NOME_DO_ATRIBUTO[a]}</button>`
+        ).join('') +
+        `</div>` +
+        (`</div>
+  <div><label for="hb-tal">Talento de origem (2024)</label><select id="hb-tal" data-hb="tal"><option value="">— nenhum (o jogador` +
+          (` escolhe) —</option>` +
+            ori.map(([k, t]) => `<option value="${k}"${h.tal === k ? ' selected' : ''}>${esc(t.n + (t.pk === 'hb' ? ' · Homebrew' : ''))}</option>`).join('') +
+            `</select>`)) +
+        `</div>`
+    : '';
+}
+function efeitoDaMagiaHTML(h) {
+  return `<div><label for="hb-kind">Efeito</label><select id="hb-kind" data-hb="kind">${[
+    ['', 'Nenhum (só utilidade)'],
+    ['ATQ', 'Ataque mágico'],
+    ['FOR', 'Salvaguarda de FOR'],
+    ['DES', 'Salvaguarda de DES'],
+    ['CON', 'Salvaguarda de CON'],
+    ['INT', 'Salvaguarda de INT'],
+    ['SAB', 'Salvaguarda de SAB'],
+    ['CAR', 'Salvaguarda de CAR'],
+    ['AUTO', 'Dano automático'],
+    ['CURA', 'Cura'],
+    ['TEMP', 'PV temporários']
+  ]
+    .map(([k, n]) => `<option value="${k}"${h.kind === k ? ' selected' : ''}>${n}</option>`)
+    .join('')}</select>`;
+}
+function circuloDaMagiaHTML(sw, h, inp, tog) {
+  return (
+    `<div class="mini"><div><label for="hb-nv">Círculo</label><select id="hb-nv" data-hb="nv">` +
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      .map(n => `<option value="${n}"${+h.nv === n ? ' selected' : ''}>${n ? n + 'º' : sw ? 'À vontade' : 'Truque'}</option>`)
+      .join('') +
+    `</select>` +
+    (`</div>${sw ? swEscolaHTML(h) : inp('esc', 'Escola', { ph: 'Evocação' })}${inp('t', 'Tempo', { ph: 'Ação' })}` +
+      `${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}</div>
+` +
+      `  <div>`) +
+    `<label>Classes que têm ${sw ? 'o poder' : 'a magia'}</label><div class="chips">${Object.entries(sw ? swClasses() : classesDnd())
+      .filter(([, v]) => v.cast || v.listaMag)
+      .map(([k, v]) => tog('cl', k, v.n, h.cl.includes(k)))
+      .join('')}</div>` +
+    `</div>
+  <div class="chips">${tog('conc', null, 'Concentração', h.conc)}${sw ? '' : tog('rit', null, 'Ritual', h.rit)}</div>
+  <div class="mini">`
+  );
+}
+function recursoDaSubclasseHTML(r, i) {
+  return (
+    `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
+    `<input data-hbl="rs.${i}.n" value="${esc(r.n)}" placeholder="Nome (ex.: Golpe Alfa)" aria-label="Nome do recurso">` +
+    `<button class="x" data-a="hbrm" data-k="rs" data-v="${i}" aria-label="Remover">×</button></div>
+   <div class="mini">` +
+    `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(r.max)}" placeholder="2, pb, lvl, mod:car">` +
+    `</div><div><label>Recupera</label><select data-hbl="rs.${i}.rest">${[
+      ['curto', 'Descanso curto'],
+      ['curto1', '1 no curto, todos no longo'],
+      ['longo', 'Descanso longo']
+    ]
+      .map(([k, n]) => `<option value="${k}"${r.rest === k ? ' selected' : ''}>${n}</option>`)
+      .join('')}</select>` +
+    `</div><div><label>Dado (opcional)</label><input data-hbl="rs.${i}.roll" value="${esc(r.roll)}" placeholder="1d8">` +
+    `</div><div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(r.nv)}">` +
+    `</div></div></div>`
+  );
+}
+function classeDaSubclasseHTML(sw, h) {
+  return (
+    `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opcoesHTML(sw ? swClasses() : classesDnd(), h.classe)}</select>` +
+    (`</div>
+  <label>Características</label>` +
+      h.feats
+        .map(
+          (t, i) =>
+            `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
+            `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` +
+            `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` +
+            (`<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t"` +
+              ` style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>`) +
+            `</div>`
+        )
+        .join('') +
+      `
+` +
+      `  <button class="btn sm" data-a="hbadd" data-k="feats">+ Característica</button>
+  <label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem` +
+      ` na aba Combate)</span>`)
   );
 }
 function desenhaEditorDeCriacao() {
@@ -164,45 +278,8 @@ function desenhaEditorDeCriacao() {
   let x = `<h3>${CRIACOES[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
   if (h.tipo === 'sub') {
     x +=
-      `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opcoesHTML(sw ? swClasses() : classesDnd(), h.classe)}</select>` +
-      (`</div>
-  <label>Características</label>` +
-        h.feats
-          .map(
-            (t, i) =>
-              `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
-              `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` +
-              `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` +
-              (`<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t"` +
-                ` style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>`) +
-              `</div>`
-          )
-          .join('') +
-        `
-` +
-        `  <button class="btn sm" data-a="hbadd" data-k="feats">+ Característica</button>
-  <label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem` +
-        ` na aba Combate)</span>`) +
-      (`</label>${h.rs
-        .map(
-          (r, i) =>
-            `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0">` +
-            `<input data-hbl="rs.${i}.n" value="${esc(r.n)}" placeholder="Nome (ex.: Golpe Alfa)" aria-label="Nome do recurso">` +
-            `<button class="x" data-a="hbrm" data-k="rs" data-v="${i}" aria-label="Remover">×</button></div>
-   <div class="mini">` +
-            `<div><label>Usos</label><input data-hbl="rs.${i}.max" value="${esc(r.max)}" placeholder="2, pb, lvl, mod:car">` +
-            `</div><div><label>Recupera</label><select data-hbl="rs.${i}.rest">${[
-              ['curto', 'Descanso curto'],
-              ['curto1', '1 no curto, todos no longo'],
-              ['longo', 'Descanso longo']
-            ]
-              .map(([k, n]) => `<option value="${k}"${r.rest === k ? ' selected' : ''}>${n}</option>`)
-              .join('')}</select>` +
-            `</div><div><label>Dado (opcional)</label><input data-hbl="rs.${i}.roll" value="${esc(r.roll)}" placeholder="1d8">` +
-            `</div><div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="rs.${i}.nv" value="${esc(r.nv)}">` +
-            `</div></div></div>`
-        )
-        .join('')}
+      classeDaSubclasseHTML(sw, h) +
+      (`</label>${h.rs.map((r, i) => recursoDaSubclasseHTML(r, i)).join('')}
 ` +
         `  <button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>
   <p class="mute" style="font-size:13px;margin:0">Usos aceitam` +
@@ -226,37 +303,8 @@ function desenhaEditorDeCriacao() {
       `<label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>`;
   } else if (h.tipo === 'mag') {
     x +=
-      `<div class="mini"><div><label for="hb-nv">Círculo</label><select id="hb-nv" data-hb="nv">` +
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-        .map(n => `<option value="${n}"${+h.nv === n ? ' selected' : ''}>${n ? n + 'º' : sw ? 'À vontade' : 'Truque'}</option>`)
-        .join('') +
-      `</select>` +
-      (`</div>${sw ? swEscolaHTML(h) : inp('esc', 'Escola', { ph: 'Evocação' })}${inp('t', 'Tempo', { ph: 'Ação' })}` +
-        `${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}</div>
-` +
-        `  <div>`) +
-      `<label>Classes que têm ${sw ? 'o poder' : 'a magia'}</label><div class="chips">${Object.entries(sw ? swClasses() : classesDnd())
-        .filter(([, v]) => v.cast || v.listaMag)
-        .map(([k, v]) => tog('cl', k, v.n, h.cl.includes(k)))
-        .join('')}</div>` +
-      `</div>
-  <div class="chips">${tog('conc', null, 'Concentração', h.conc)}${sw ? '' : tog('rit', null, 'Ritual', h.rit)}</div>
-  <div class="mini">` +
-      `<div><label for="hb-kind">Efeito</label><select id="hb-kind" data-hb="kind">${[
-        ['', 'Nenhum (só utilidade)'],
-        ['ATQ', 'Ataque mágico'],
-        ['FOR', 'Salvaguarda de FOR'],
-        ['DES', 'Salvaguarda de DES'],
-        ['CON', 'Salvaguarda de CON'],
-        ['INT', 'Salvaguarda de INT'],
-        ['SAB', 'Salvaguarda de SAB'],
-        ['CAR', 'Salvaguarda de CAR'],
-        ['AUTO', 'Dano automático'],
-        ['CURA', 'Cura'],
-        ['TEMP', 'PV temporários']
-      ]
-        .map(([k, n]) => `<option value="${k}"${h.kind === k ? ' selected' : ''}>${n}</option>`)
-        .join('')}</select>` +
+      circuloDaMagiaHTML(sw, h, inp, tog) +
+      efeitoDaMagiaHTML(h) +
       (`</div>${inp('dado', 'Dados', { ph: '3d8 ou 2d4+mod' })}${inp('tipo2', 'Tipo de dano', { ph: 'fogo' })}${inp('up', 'Por círculo acima', { ph: '1d8' })}</div>
 ` +
         `  <div>`) +
@@ -281,23 +329,7 @@ function desenhaEditorDeCriacao() {
             .join('')}</div></div>`) +
       (`
   ` +
-        (h.sis !== '2014'
-          ? `<div><label>Atributos que ele aumenta no 2024 (${h.a.length}/3)</label><div class="chips">` +
-            ATRIBUTOS.map(
-              a =>
-                `<button class="chip ${h.a.includes(a) ? 'on' : ''}" data-a="hbtog" data-k="a" data-v="${a}" ` +
-                `${!h.a.includes(a) && h.a.length >= 3 ? 'disabled' : ''}>${NOME_DO_ATRIBUTO[a]}</button>`
-            ).join('') +
-            `</div>` +
-            (`</div>
-  <div><label for="hb-tal">Talento de origem (2024)</label><select id="hb-tal" data-hb="tal"><option value="">— nenhum (o jogador` +
-              (` escolhe) —</option>` +
-                ori
-                  .map(([k, t]) => `<option value="${k}"${h.tal === k ? ' selected' : ''}>${esc(t.n + (t.pk === 'hb' ? ' · Homebrew' : ''))}</option>`)
-                  .join('') +
-                `</select>`)) +
-            `</div>`
-          : '') +
+        aumentoDoTalentoHTML(h, ori) +
         `
 ` +
         `  <div>`) +

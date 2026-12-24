@@ -50,6 +50,87 @@ const pacoteDaCriacao = h => (ehCriacaoSw(h) ? 'sw5e_hb' : 'hb');
 const TIPOS_DE_TODOS_OS_MUNDOS = ['tok', 'tab'];
 const criacaoDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoDoSite() === 'sw5e'));
 const MAXOK = v => v === 'pb' || v === 'lvl' || v === '1+lvl' || /^mod:(for|des|con|int|sab|car)$/.test(v);
+function registraItemCriado(criacao, k) {
+  if (criacao.tipo === 'item') {
+    const fx = {};
+    if (+criacao.ca) fx.ca = +criacao.ca;
+    if (+criacao.sv) fx.sv = +criacao.sv;
+    if (+criacao.chk) fx.chk = +criacao.chk;
+    if (+criacao.atkMag) fx.atkMag = +criacao.atkMag;
+    if (+criacao.cdM) fx.cd = +criacao.cdM;
+    if (criacao.mcl && (fx.cd || fx.atkMag)) fx.mcl = criacao.mcl;
+    if (criacao.dres) fx.res = criacao.dres;
+    if (criacao.dimu) fx.imu = criacao.dimu;
+    if (criacao.setA && +criacao.setV) fx.set = { [criacao.setA]: +criacao.setV };
+    TALENTOS_E_ITENS.I[k] = {
+      n: criacao.nome || 'Item',
+      cat: 'Homebrew',
+      pk: pacoteDaCriacao(criacao),
+      rar: criacao.rar || undefined,
+      kg: +criacao.kg || 0,
+      sint: criacao.sint ? 1 : 0,
+      fx: Object.keys(fx).length ? fx : null,
+      uso: criacao.uso || '',
+      pw: criacao.pw && criacao.pw.length ? criacao.pw : undefined,
+      cargas: +criacao.cargas || 0,
+      eqt: ['arma', 'armadura', 'escudo'].includes(criacao.sub) ? criacao.sub : '',
+      r: criacao.r || ''
+    };
+  }
+}
+function registraAntecedenteCriado(criacao, k) {
+  if (criacao.tipo === 'bg') {
+    const sk = (criacao.sk || []).slice(0, 2),
+      a = (criacao.a || []).length === 3 ? criacao.a : ['for', 'des', 'con'],
+      tal = TALENTOS_E_ITENS.T[criacao.tal] ? criacao.tal : '',
+      X = {
+        fixo: criacao.fer && PROFS.FN[criacao.fer] ? [criacao.fer] : [],
+        it: String(criacao.it || '')
+          .split(/\n|;/)
+          .map(x => x.trim())
+          .filter(Boolean)
+          .map(x => [x, 1, 0]),
+        po: Math.max(0, +criacao.po || 0)
+      };
+    if (criacao.sis !== '2014') {
+      ANTECEDENTES[k] = {
+        n: criacao.nome || 'Antecedente',
+        a,
+        sk,
+        t: tal ? TALENTOS_E_ITENS.T[tal].n : '',
+        pk: pacoteDaCriacao(criacao),
+        r: criacao.r || ''
+      };
+      if (tal) TALENTOS_E_ITENS.BGTAL[k] = tal;
+      PROFS.BGX['2024'][k] = X;
+    }
+    if (criacao.sis !== '2024') {
+      PHB_2014.BGS[k] = { n: criacao.nome || 'Antecedente', sk, pk: pacoteDaCriacao(criacao), r: criacao.r || '' };
+      PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +criacao.idi || 0) };
+    }
+  }
+}
+function registraMagiaCriada(criacao, nm) {
+  return {
+    n: nm,
+    nv: +criacao.nv || 0,
+    esc: criacao.esc || 'Homebrew',
+    cl: criacao.cl || [],
+    t: criacao.t || 'Ação',
+    a: criacao.al || '—',
+    dur: criacao.dur || 'Instantânea',
+    conc: !!criacao.conc,
+    rit: !!criacao.rit,
+    raios: false,
+    kind: criacao.kind || '',
+    dado: criacao.dado || '',
+    tipo: criacao.tipo2 || '',
+    up: criacao.up || '',
+    res: criacao.r || '',
+    ef: criacao.ef || null,
+    pk: pacoteDaCriacao(criacao)
+  };
+}
 function registraCriacoes() {
   if (typeof cpRegistraCriacoes === 'function') cpRegistraCriacoes(); /* no carregamento, 90-cyberpunk chama no fim */
   if (typeof swLojaLimpa === 'function') swLojaLimpa(); /* a loja do SW5e (95-sw5e) remonta com as criações novas */
@@ -120,85 +201,13 @@ function registraCriacoes() {
         if (criacao.tipo === 'mag') {
           const nm = (criacao.nome || 'Magia').trim();
           if (MAGIAS_DND.porNome[nm.toLowerCase()]) return;
-          const s = {
-            n: nm,
-            nv: +criacao.nv || 0,
-            esc: criacao.esc || 'Homebrew',
-            cl: criacao.cl || [],
-            t: criacao.t || 'Ação',
-            a: criacao.al || '—',
-            dur: criacao.dur || 'Instantânea',
-            conc: !!criacao.conc,
-            rit: !!criacao.rit,
-            raios: false,
-            kind: criacao.kind || '',
-            dado: criacao.dado || '',
-            tipo: criacao.tipo2 || '',
-            up: criacao.up || '',
-            res: criacao.r || '',
-            ef: criacao.ef || null,
-            pk: pacoteDaCriacao(criacao)
-          };
+          const s = registraMagiaCriada(criacao, nm);
           MAGIAS_DND.lista.push(s);
           MAGIAS_DND.porNome[nm.toLowerCase()] = s;
         }
         if (criacao.tipo === 'esp') registraEspecies(criacao, k);
-        if (criacao.tipo === 'bg') {
-          const sk = (criacao.sk || []).slice(0, 2),
-            a = (criacao.a || []).length === 3 ? criacao.a : ['for', 'des', 'con'],
-            tal = TALENTOS_E_ITENS.T[criacao.tal] ? criacao.tal : '',
-            X = {
-              fixo: criacao.fer && PROFS.FN[criacao.fer] ? [criacao.fer] : [],
-              it: String(criacao.it || '')
-                .split(/\n|;/)
-                .map(x => x.trim())
-                .filter(Boolean)
-                .map(x => [x, 1, 0]),
-              po: Math.max(0, +criacao.po || 0)
-            };
-          if (criacao.sis !== '2014') {
-            ANTECEDENTES[k] = {
-              n: criacao.nome || 'Antecedente',
-              a,
-              sk,
-              t: tal ? TALENTOS_E_ITENS.T[tal].n : '',
-              pk: pacoteDaCriacao(criacao),
-              r: criacao.r || ''
-            };
-            if (tal) TALENTOS_E_ITENS.BGTAL[k] = tal;
-            PROFS.BGX['2024'][k] = X;
-          }
-          if (criacao.sis !== '2024') {
-            PHB_2014.BGS[k] = { n: criacao.nome || 'Antecedente', sk, pk: pacoteDaCriacao(criacao), r: criacao.r || '' };
-            PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +criacao.idi || 0) };
-          }
-        }
-        if (criacao.tipo === 'item') {
-          const fx = {};
-          if (+criacao.ca) fx.ca = +criacao.ca;
-          if (+criacao.sv) fx.sv = +criacao.sv;
-          if (+criacao.chk) fx.chk = +criacao.chk;
-          if (+criacao.atkMag) fx.atkMag = +criacao.atkMag;
-          if (+criacao.cdM) fx.cd = +criacao.cdM;
-          if (criacao.mcl && (fx.cd || fx.atkMag)) fx.mcl = criacao.mcl;
-          if (criacao.dres) fx.res = criacao.dres;
-          if (criacao.dimu) fx.imu = criacao.dimu;
-          if (criacao.setA && +criacao.setV) fx.set = { [criacao.setA]: +criacao.setV };
-          TALENTOS_E_ITENS.I[k] = {
-            n: criacao.nome || 'Item',
-            cat: 'Homebrew',
-            pk: pacoteDaCriacao(criacao),
-            rar: criacao.rar || undefined,
-            kg: +criacao.kg || 0,
-            sint: criacao.sint ? 1 : 0,
-            fx: Object.keys(fx).length ? fx : null,
-            uso: criacao.uso || '',
-            pw: criacao.pw && criacao.pw.length ? criacao.pw : undefined,
-            cargas: +criacao.cargas || 0,
-            eqt: ['arma', 'armadura', 'escudo'].includes(criacao.sub) ? criacao.sub : '',
-            r: criacao.r || ''
-          };
-        }
+        registraAntecedenteCriado(criacao, k);
+        registraItemCriado(criacao, k);
       } catch (e) {
         console.warn('Criação com dados quebrados:', criacao.id, e);
       }

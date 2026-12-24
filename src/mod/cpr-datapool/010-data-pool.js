@@ -59,6 +59,109 @@ let verbetesGuardados = null;
 function invalidar() {
   verbetesGuardados = null;
 }
+function poeQuickhacksNaConsulta(C, L) {
+  if (C.QH_REGRA) {
+    L.push({
+      c: 'regras',
+      src: 'cemk',
+      n: 'Quickhacks pelo Neuroport',
+      tx: C.QH_REGRA,
+      fx: [],
+      lista: C.QUICKHACKS.map(q => q[0] + ' (DV' + q[1] + '): ' + q[2])
+    });
+    L.push({
+      c: 'regras',
+      src: 'cemk',
+      n: 'Perda e ganho de Humanidade',
+      tx: C.HUM_REGRA,
+      fx: [],
+      lista: [...C.HUM_PERDA.map(([d, t]) => 'Perda ' + d + ': ' + t), ...C.HUM_GANHO.map(([d, t]) => 'Ganho ' + d + ': ' + t)]
+    });
+    [
+      ['amigo', 'Amigos: quem são'],
+      ['inimigo', 'Inimigos: quem são'],
+      ['papel', 'Amigos e inimigos: papel'],
+      ['circulo', 'Amigos e inimigos: círculo'],
+      ['amor', 'Amor trágico: o que aconteceu']
+    ].forEach(([k, n]) => L.push({ c: 'fluxovida', src: 'cemk', n, tx: 'Role 1d' + C.REL_CEMK[k].length + ' ou escolha.', lista: C.REL_CEMK[k] }));
+  }
+}
+function poePacotesNaConsulta(C, L) {
+  Object.entries(C.PACOTES || {}).forEach(([k, P]) => {
+    const nm = q => (cwLinhaDaPericia(q) || [0, q])[1];
+    L.push({
+      c: 'pacotes',
+      n: C.PAPEIS[k].n + ': pacote inicial',
+      tx: 'Ratos de Rua usam os níveis abaixo; Edgerunners dividem 86 pontos entre as mesmas 20 perícias (de 2 a 6). Onde houver “ou”, escolha um.',
+      fx: [
+        [
+          'Perícias',
+          Object.entries(P.per)
+            .map(([q, v]) => nm(q) + ' ' + v)
+            .join(', ')
+        ],
+        ['Armadura', 'Armorjack Leve na cabeça e no corpo'],
+        ['Humanidade perdida', String(P.hum)]
+      ],
+      lista: [...P.kit.map(g => g.map(cwNomeDaOpcao).join(' ou ')), ...P.cyber.map(g => g.map(q => (cpCyberDe(q) || [0, q])[1]).join(' ou ') + ' (cyberware)')]
+    });
+  });
+}
+function poeCyberwareNaConsulta(C, L) {
+  (C.CYBER || []).forEach(y =>
+    L.push({
+      c: 'cyberware',
+      src: (C.SRC || {})[y[0]],
+      n: y[1],
+      tx: y[7],
+      fx: [
+        ['Tipo', y[2]],
+        ['Instalação', y[3]],
+        ['Custo', y[4] + ' eb'],
+        ['Humanidade', y[5] + (y[6] ? ' na criação; depois ' + y[6] : '')]
+      ]
+    })
+  );
+}
+function poeArmadurasNaConsulta(C, L) {
+  [
+    ['corpo', 'Corpo'],
+    ['cabeca', 'Cabeça']
+  ].forEach(([q, n]) =>
+    C.CRIT[q].forEach((l, i) =>
+      L.push({
+        c: 'lesoes',
+        n: l[0],
+        tx: l[1],
+        fx: [
+          ['Local', n],
+          ['2d6', String(i + 2)],
+          ['Reparo rápido', l[2] || '—'],
+          ['Tratamento', l[3] || '—']
+        ]
+      })
+    )
+  );
+}
+function poeArmasNaConsulta(C, L, nomePericia) {
+  C.ARMAS.forEach(a =>
+    L.push({
+      c: 'armas',
+      src: (C.SRC || {})[a[0]],
+      n: a[1],
+      tx: a[9] || '',
+      fx: [
+        ['Dano', a[2]],
+        ...(a[3] ? [['Munição', a[3]]] : []),
+        ['CDT', String(a[4])],
+        ['Mãos', String(a[5])],
+        ['Ocultável', a[6] ? 'sim' : 'não'],
+        ['Custo', a[7] + ' eb'],
+        ['Perícia', nomePericia(a[8])]
+      ]
+    })
+  );
+}
 function verbetesDaConsulta() {
   if (verbetesGuardados) return verbetesGuardados;
   const C = CPR;
@@ -83,23 +186,7 @@ function verbetesDaConsulta() {
       fx: [['Grupo', C.G[p[2]]], ['Atributo', p[3].toUpperCase()], ...(p[4] ? [['Custo', '×2']] : []), ...(p[5] ? [['Básica', 'começa no 2']] : [])]
     })
   );
-  C.ARMAS.forEach(a =>
-    L.push({
-      c: 'armas',
-      src: (C.SRC || {})[a[0]],
-      n: a[1],
-      tx: a[9] || '',
-      fx: [
-        ['Dano', a[2]],
-        ...(a[3] ? [['Munição', a[3]]] : []),
-        ['CDT', String(a[4])],
-        ['Mãos', String(a[5])],
-        ['Ocultável', a[6] ? 'sim' : 'não'],
-        ['Custo', a[7] + ' eb'],
-        ['Perícia', nomePericia(a[8])]
-      ]
-    })
-  );
+  poeArmasNaConsulta(C, L, nomePericia);
   C.ARMAD.forEach(a =>
     L.push({
       c: 'armaduras',
@@ -112,57 +199,9 @@ function verbetesDaConsulta() {
       ]
     })
   );
-  [
-    ['corpo', 'Corpo'],
-    ['cabeca', 'Cabeça']
-  ].forEach(([q, n]) =>
-    C.CRIT[q].forEach((l, i) =>
-      L.push({
-        c: 'lesoes',
-        n: l[0],
-        tx: l[1],
-        fx: [
-          ['Local', n],
-          ['2d6', String(i + 2)],
-          ['Reparo rápido', l[2] || '—'],
-          ['Tratamento', l[3] || '—']
-        ]
-      })
-    )
-  );
-  (C.CYBER || []).forEach(y =>
-    L.push({
-      c: 'cyberware',
-      src: (C.SRC || {})[y[0]],
-      n: y[1],
-      tx: y[7],
-      fx: [
-        ['Tipo', y[2]],
-        ['Instalação', y[3]],
-        ['Custo', y[4] + ' eb'],
-        ['Humanidade', y[5] + (y[6] ? ' na criação; depois ' + y[6] : '')]
-      ]
-    })
-  );
-  Object.entries(C.PACOTES || {}).forEach(([k, P]) => {
-    const nm = q => (cwLinhaDaPericia(q) || [0, q])[1];
-    L.push({
-      c: 'pacotes',
-      n: C.PAPEIS[k].n + ': pacote inicial',
-      tx: 'Ratos de Rua usam os níveis abaixo; Edgerunners dividem 86 pontos entre as mesmas 20 perícias (de 2 a 6). Onde houver “ou”, escolha um.',
-      fx: [
-        [
-          'Perícias',
-          Object.entries(P.per)
-            .map(([q, v]) => nm(q) + ' ' + v)
-            .join(', ')
-        ],
-        ['Armadura', 'Armorjack Leve na cabeça e no corpo'],
-        ['Humanidade perdida', String(P.hum)]
-      ],
-      lista: [...P.kit.map(g => g.map(cwNomeDaOpcao).join(' ou ')), ...P.cyber.map(g => g.map(q => (cpCyberDe(q) || [0, q])[1]).join(' ou ') + ' (cyberware)')]
-    });
-  });
+  poeArmadurasNaConsulta(C, L);
+  poeCyberwareNaConsulta(C, L);
+  poePacotesNaConsulta(C, L);
   C.FLUXO.forEach(t => L.push({ c: 'fluxovida', n: t[1], tx: 'Role 1d10 ou escolha.', lista: t[3] }));
   Object.entries(C.PAPFLUXO).forEach(([k, T]) =>
     T.forEach(t =>
@@ -192,31 +231,7 @@ function verbetesDaConsulta() {
   netrunning(C, L);
   veiculos(C, L);
   inimigos(L);
-  if (C.QH_REGRA) {
-    L.push({
-      c: 'regras',
-      src: 'cemk',
-      n: 'Quickhacks pelo Neuroport',
-      tx: C.QH_REGRA,
-      fx: [],
-      lista: C.QUICKHACKS.map(q => q[0] + ' (DV' + q[1] + '): ' + q[2])
-    });
-    L.push({
-      c: 'regras',
-      src: 'cemk',
-      n: 'Perda e ganho de Humanidade',
-      tx: C.HUM_REGRA,
-      fx: [],
-      lista: [...C.HUM_PERDA.map(([d, t]) => 'Perda ' + d + ': ' + t), ...C.HUM_GANHO.map(([d, t]) => 'Ganho ' + d + ': ' + t)]
-    });
-    [
-      ['amigo', 'Amigos: quem são'],
-      ['inimigo', 'Inimigos: quem são'],
-      ['papel', 'Amigos e inimigos: papel'],
-      ['circulo', 'Amigos e inimigos: círculo'],
-      ['amor', 'Amor trágico: o que aconteceu']
-    ].forEach(([k, n]) => L.push({ c: 'fluxovida', src: 'cemk', n, tx: 'Role 1d' + C.REL_CEMK[k].length + ' ou escolha.', lista: C.REL_CEMK[k] }));
-  }
+  poeQuickhacksNaConsulta(C, L);
   /* número de registro fixo, para dar cara de banco de dados */
   L.forEach((e, i) => (e.reg = 'REG-' + String(i + 1).padStart(4, '0')));
   verbetesGuardados = L;

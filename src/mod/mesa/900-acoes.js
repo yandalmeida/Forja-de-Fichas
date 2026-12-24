@@ -1,3 +1,125 @@
+function fazAcaoDeMovimento(token, v) {
+  pedeAcao(
+    v === 'esq' ? 'ac' : caRapida(token, v),
+    g => {
+      gastaAcao(g, token);
+      const p = v === 'dash' ? { dx: (+economiaDe(token).dx || 0) + 1 } : { [v]: 1 };
+      gravaEconomia(token, p);
+      if (v === 'des') reacoesAoDesengajar(token);
+      desenhaIniciativa();
+      const N = {
+        dash: [
+          '🏃',
+          (mesaEhCyberpunk(SESSAO) ? 'Correndo' : 'Disparada') + ': seu movimento aumentou para ' + textoEmMetros(limiteDeMovimento(token)) + ' neste turno.'
+        ],
+        esq: ['🛡', 'Esquivando até o começo do próximo turno: ataques contra você têm desvantagem e suas ' + 'salvaguardas de Destreza têm vantagem.'],
+        des: ['💨', 'Desengajado: seu movimento não provoca ataques de oportunidade neste turno.']
+      }[v];
+      mostraRolagem({ label: infoDoToken(token).nome, total: N[0], det: N[1] });
+      publicaNaMesa({ label: infoDoToken(token).nome + ' · ' + { dash: 'Disparada', esq: 'Esquivar', des: 'Desengajar' }[v], total: N[0], det: '' });
+    },
+    { src: token }
+  );
+}
+function preparadaNaMesa(token, v) {
+  const p = preparadaVale(token);
+  if (!p) return;
+  if (v === 'prepx') {
+    gravaEconomia(token, { prep: undefined });
+    limpaPreparada();
+    desenhaIniciativa();
+    return;
+  }
+  const a = p.alv || [...MAPA.alvos][0] || '';
+  if (p.r.t === 'arma') {
+    if (!a) {
+      avisaNaMesa('Marque um alvo no mapa antes de soltar o ataque.');
+      return;
+    }
+    MAPA.oa = [...MAPA.oa, { id: 'pr' + uid(), e: token.id, a, ts: Date.now(), vi: 1, mot: { n: 'Ação preparada', prep: 1 } }];
+    act.oaatk({ dataset: { v: MAPA.oa[MAPA.oa.length - 1].id, k: '0' } });
+  } else soltaPreparada(token, a);
+}
+function agarraNaMesa(token) {
+  const L = inimigosPerto(token);
+  if (!L.length) {
+    avisaNaMesa('Chegue ao lado de um inimigo para ajudar um aliado a atacá-lo.');
+    return;
+  }
+  if (L.length === 1) {
+    usaAjuda(token, L[0]);
+    return;
+  }
+  COMBATE.ct = { t: token.id };
+  abreJanela(
+    `<h3>🤝 Ajudar contra quem?</h3><div class="cfgl">` +
+      L.map(x => `<button class="cfgi" data-a="ctajuda" data-v="${esc(x.id)}"><b>${esc(nomeVisto(x))}</b></button>`).join('') +
+      `</div>` +
+      `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+      `</div>`
+  );
+}
+function cpRecarregaNaMesa(token) {
+  const a = cpRecargaArma(token);
+  if (!a) return;
+  pedeAcao(
+    'ac',
+    g => {
+      gastaAcao(g, token);
+      const f = token.membro === usuarioLogado.id ? minhaFicha() : null;
+      const w = f && ehCpr(f) ? f.cp.armas.find(x => x.n === a.n && +x.cap === +a.cap && (+x.mun || 0) < +x.cap) : null;
+      if (w) {
+        w.mun = +w.cap;
+        salvaFicha(f);
+        const m = membrosDaMesa.find(y => y.user_id === usuarioLogado.id);
+        if (m) m.ficha = clone(f);
+        if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
+      }
+      avisaNaMesa('🎒 ' + infoDoToken(token).nome + ' recarregou ' + (a.n || 'a arma') + (w ? ' (' + w.mun + '/' + w.cap + ')' : '') + '.');
+      desenhaIniciativa();
+    },
+    { src: token }
+  );
+}
+function cpEstabiliza(token) {
+  const ficha = minhaFicha();
+  if (!ficha || !ehCpr(ficha)) return;
+  const al = [...MAPA.alvos].map(id => MAPA.toks.get(id)).find(x => x && x.id !== token.id),
+    alvo = al || token;
+  if (al && quadradosEntre(token, al) > 1) {
+    avisaNaMesa('Para estabilizar, chegue a 2 m de ' + infoDoToken(al).nome + '.');
+    return;
+  }
+  const pv = infoDoToken(alvo).pv || [],
+    hp = +pv[0],
+    mx = +pv[1];
+  if (!mx || hp >= mx) {
+    avisaNaMesa(infoDoToken(alvo).nome + ' não está ferido.');
+    return;
+  }
+  pedeAcao(
+    'ac',
+    g => {
+      gastaAcao(g, token);
+      const contas = cpCalcula(ficha),
+        ks = ['primeiros_socorros', 'medicamentos'].map(k => [k, +ficha.cp.per[k] || 0]).sort((a, b) => b[1] - a[1])[0],
+        P = cpPericiaDe(ks[0]),
+        dv = hp < 1 ? 15 : hp <= Math.ceil(mx / 2) ? 13 : 10,
+        r = cpRolaDado(contas.at.tec + ks[1] + contas.mod),
+        ok = r.total > dv;
+      const det =
+        cpConta(r, [['TEC', contas.at.tec], [P ? P[1] : ks[0], ks[1]], ...(contas.mod ? [['ferimento', contas.mod]] : [])]) +
+        (`<div class="cpres${ok ? ' hit' : ''}"><span>DV ${dv} (${hp < 1 ? 'mortalmente' : hp <= Math.ceil(mx / 2) ? 'gravemente' : 'levemente'} ferido)</span>` +
+          `<b>${ok ? 'estabilizou' : 'não conseguiu'}</b></div>`) +
+        (ok ? `<small class="cpnota cpnl">${hp < 1 ? 'Volta a 1 PV e sai do estado mortal. ' : ''}Agora cura TCO por dia de descanso.</small>` : '');
+      if (ok && hp < 1) danoAplica(alvo.id, 1 - hp, '', ficha.nome, true);
+      publicaNaMesa({ label: 'Estabilizar · ' + infoDoToken(alvo).nome, total: r.total, det, nat: r.implode ? 1 : undefined });
+      mostraRolagem({ label: 'Estabilizar ' + infoDoToken(alvo).nome, total: r.total, det, mudo: true, fica: true });
+      desenhaIniciativa();
+    },
+    { src: token }
+  );
+}
 /* ---- ações da mesa: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 Object.assign(act, {
   fechamodal(b, e) {
@@ -2302,66 +2424,11 @@ Object.assign(act, {
       return;
     }
     if (v === 'estab' && mesaEhCyberpunk(SESSAO)) {
-      const ficha = minhaFicha();
-      if (!ficha || !ehCpr(ficha)) return;
-      const al = [...MAPA.alvos].map(id => MAPA.toks.get(id)).find(x => x && x.id !== token.id),
-        alvo = al || token;
-      if (al && quadradosEntre(token, al) > 1) {
-        avisaNaMesa('Para estabilizar, chegue a 2 m de ' + infoDoToken(al).nome + '.');
-        return;
-      }
-      const pv = infoDoToken(alvo).pv || [],
-        hp = +pv[0],
-        mx = +pv[1];
-      if (!mx || hp >= mx) {
-        avisaNaMesa(infoDoToken(alvo).nome + ' não está ferido.');
-        return;
-      }
-      pedeAcao(
-        'ac',
-        g => {
-          gastaAcao(g, token);
-          const contas = cpCalcula(ficha),
-            ks = ['primeiros_socorros', 'medicamentos'].map(k => [k, +ficha.cp.per[k] || 0]).sort((a, b) => b[1] - a[1])[0],
-            P = cpPericiaDe(ks[0]),
-            dv = hp < 1 ? 15 : hp <= Math.ceil(mx / 2) ? 13 : 10,
-            r = cpRolaDado(contas.at.tec + ks[1] + contas.mod),
-            ok = r.total > dv;
-          const det =
-            cpConta(r, [['TEC', contas.at.tec], [P ? P[1] : ks[0], ks[1]], ...(contas.mod ? [['ferimento', contas.mod]] : [])]) +
-            (`<div class="cpres${ok ? ' hit' : ''}"><span>DV ${dv} (${hp < 1 ? 'mortalmente' : hp <= Math.ceil(mx / 2) ? 'gravemente' : 'levemente'} ferido)</span>` +
-              `<b>${ok ? 'estabilizou' : 'não conseguiu'}</b></div>`) +
-            (ok ? `<small class="cpnota cpnl">${hp < 1 ? 'Volta a 1 PV e sai do estado mortal. ' : ''}Agora cura TCO por dia de descanso.</small>` : '');
-          if (ok && hp < 1) danoAplica(alvo.id, 1 - hp, '', ficha.nome, true);
-          publicaNaMesa({ label: 'Estabilizar · ' + infoDoToken(alvo).nome, total: r.total, det, nat: r.implode ? 1 : undefined });
-          mostraRolagem({ label: 'Estabilizar ' + infoDoToken(alvo).nome, total: r.total, det, mudo: true, fica: true });
-          desenhaIniciativa();
-        },
-        { src: token }
-      );
+      cpEstabiliza(token);
       return;
     }
     if (v === 'rec' && mesaEhCyberpunk(SESSAO)) {
-      const a = cpRecargaArma(token);
-      if (!a) return;
-      pedeAcao(
-        'ac',
-        g => {
-          gastaAcao(g, token);
-          const f = token.membro === usuarioLogado.id ? minhaFicha() : null;
-          const w = f && ehCpr(f) ? f.cp.armas.find(x => x.n === a.n && +x.cap === +a.cap && (+x.mun || 0) < +x.cap) : null;
-          if (w) {
-            w.mun = +w.cap;
-            salvaFicha(f);
-            const m = membrosDaMesa.find(y => y.user_id === usuarioLogado.id);
-            if (m) m.ficha = clone(f);
-            if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
-          }
-          avisaNaMesa('🎒 ' + infoDoToken(token).nome + ' recarregou ' + (a.n || 'a arma') + (w ? ' (' + w.mun + '/' + w.cap + ')' : '') + '.');
-          desenhaIniciativa();
-        },
-        { src: token }
-      );
+      cpRecarregaNaMesa(token);
       return;
     }
     if (v === 'lev' && mesaEhCyberpunk(SESSAO)) {
@@ -2424,66 +2491,14 @@ Object.assign(act, {
       return;
     }
     if (v === 'aju') {
-      const L = inimigosPerto(token);
-      if (!L.length) {
-        avisaNaMesa('Chegue ao lado de um inimigo para ajudar um aliado a atacá-lo.');
-        return;
-      }
-      if (L.length === 1) {
-        usaAjuda(token, L[0]);
-        return;
-      }
-      COMBATE.ct = { t: token.id };
-      abreJanela(
-        `<h3>🤝 Ajudar contra quem?</h3><div class="cfgl">` +
-          L.map(x => `<button class="cfgi" data-a="ctajuda" data-v="${esc(x.id)}"><b>${esc(nomeVisto(x))}</b></button>`).join('') +
-          `</div>` +
-          `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
-          `</div>`
-      );
+      agarraNaMesa(token);
       return;
     }
     if (v === 'solta' || v === 'prepx') {
-      const p = preparadaVale(token);
-      if (!p) return;
-      if (v === 'prepx') {
-        gravaEconomia(token, { prep: undefined });
-        limpaPreparada();
-        desenhaIniciativa();
-        return;
-      }
-      const a = p.alv || [...MAPA.alvos][0] || '';
-      if (p.r.t === 'arma') {
-        if (!a) {
-          avisaNaMesa('Marque um alvo no mapa antes de soltar o ataque.');
-          return;
-        }
-        MAPA.oa = [...MAPA.oa, { id: 'pr' + uid(), e: token.id, a, ts: Date.now(), vi: 1, mot: { n: 'Ação preparada', prep: 1 } }];
-        act.oaatk({ dataset: { v: MAPA.oa[MAPA.oa.length - 1].id, k: '0' } });
-      } else soltaPreparada(token, a);
+      preparadaNaMesa(token, v);
       return;
     }
-    pedeAcao(
-      v === 'esq' ? 'ac' : caRapida(token, v),
-      g => {
-        gastaAcao(g, token);
-        const p = v === 'dash' ? { dx: (+economiaDe(token).dx || 0) + 1 } : { [v]: 1 };
-        gravaEconomia(token, p);
-        if (v === 'des') reacoesAoDesengajar(token);
-        desenhaIniciativa();
-        const N = {
-          dash: [
-            '🏃',
-            (mesaEhCyberpunk(SESSAO) ? 'Correndo' : 'Disparada') + ': seu movimento aumentou para ' + textoEmMetros(limiteDeMovimento(token)) + ' neste turno.'
-          ],
-          esq: ['🛡', 'Esquivando até o começo do próximo turno: ataques contra você têm desvantagem e suas ' + 'salvaguardas de Destreza têm vantagem.'],
-          des: ['💨', 'Desengajado: seu movimento não provoca ataques de oportunidade neste turno.']
-        }[v];
-        mostraRolagem({ label: infoDoToken(token).nome, total: N[0], det: N[1] });
-        publicaNaMesa({ label: infoDoToken(token).nome + ' · ' + { dash: 'Disparada', esq: 'Esquivar', des: 'Desengajar' }[v], total: N[0], det: '' });
-      },
-      { src: token }
-    );
+    fazAcaoDeMovimento(token, v);
   },
   diaabre(b) {
     DIARIO.ed = null;

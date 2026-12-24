@@ -423,6 +423,91 @@ function metaGasta(ficha, nv) {
   );
   return true;
 }
+function janelaDeConjurarHTML(ficha, magia, nv, d, op) {
+  return (
+    `<h3>Conjurar ${esc(magia.nome)}</h3><p class="mute" style="margin:0">` +
+    (d && d.up
+      ? `Em círculo maior: +${esc(d.up)} por círculo acima do ${nv}º.`
+      : ehSw(ficha)
+        ? 'Escolha o círculo: cada um custa círculo + 1 pontos.'
+        : 'Escolha de onde sai a energia.') +
+    `</p>
+` +
+    (` ${metaHTML(ficha, magia)}<div class="row">` +
+      (op.join('') || '<span style="color:var(--acc);font-weight:700">' + (ehSw(ficha) ? 'Sem pontos suficientes.' : 'Sem espaços disponíveis.') + '</span>') +
+      `</div>` +
+      (SESSAO && d && (ATRIBUTO_DA_SIGLA[d.kind] || (zonaDe(d, magia) && regraLigada('zon'))) && areaDaMagia(ficha, d, magia)
+        ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0"><input type="checkbox" id="cm-area"${areaMarcaSozinha() ? ' checked' : ''} data-cmarea` +
+          ` style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa <span class="mute" style="font-size:12px">(${esc(areaDaMagia(ficha, d, magia).lab)})</span>` +
+          `</label>`
+        : '') +
+      `
+`)
+  );
+}
+function poeOpcaoGratis(i, ficha, contas, magia, nv, op) {
+  {
+    const rk =
+        ficha.sis !== '2014' &&
+        (recursoDaMagiaGratis(ficha, contas, magia.nome) ||
+          ((magia.cls || classeQueConjura(ficha, contas)) === 'clerigo' &&
+          +magia.nv >= 1 &&
+          +magia.nv <= 5 &&
+          recursosDaFicha(ficha, contas).some(x => x.id === 'interv')
+            ? 'interv'
+            : null)),
+      q = rk ? usosLivres(ficha, contas, rk) : 0;
+    if (rk && recursosDaFicha(ficha, contas).some(x => x.id === rk))
+      op.unshift(
+        `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}" data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span` +
+          ` style="opacity:.8">(${q} até o descanso longo)</span>` +
+          `</button>`
+      );
+  }
+}
+function pedeAcaoParaConjurar(i, ficha, magia, nv, d) {
+  const token = tokenDaFichaAberta(),
+    lig = economiaLigada(token),
+    tp = tipoDeAcaoDaMagia(d),
+    of = (d && (d.kind === 'ATQ' || ATRIBUTO_DA_SIGLA[d.kind])) || (!d && magia.dano);
+  if (!(lig && tp === 're' && !ehMinhaVez() && iniciativaLigada()) && (of || (lig && tp)) && !podeAgir(() => menuDeConjurar(i))) return;
+  if (
+    !(lig && tp === 're' && !ehMinhaVez() && iniciativaLigada()) &&
+    token &&
+    d &&
+    (d.kind === 'ATQ' ||
+      ((ATRIBUTO_DA_SIGLA[d.kind] ||
+        (d.kind === 'AUTO' && d.dado && !MAGIA_EXTRA.has(d.n.toLowerCase()) && !LAMINAS[d.n.toLowerCase()] && !destruicaoDe(d.n))) &&
+        !areaDaMagia(ficha, d, magia) &&
+        !zonaDe(d, magia))) &&
+    !confirmaAtaque(d.kind === 'ATQ' || MAPA.alvos.size ? alcanceMagia(d) : null, token, () => menuDeConjurar(i), { varios: d.kind !== 'ATQ' })
+  )
+    return;
+  const seg = g => {
+    COMBATE.mag = { i, g };
+    const e = lig ? economiaDe(token) : {},
+      v14 = ficha.sis === '2014';
+    const av =
+      !lig || !g || g.tp === 're' || !ehMinhaVez()
+        ? ''
+        : !v14 && nv && e.mgs
+          ? 'Você já gastou um espaço de magia neste turno. Na regra 2024, só dá para conjurar ' +
+            'uma magia com espaço por turno (truques e magias sem espaço continuam livres).'
+          : v14 && ((e.mgb && nv) || (g.tp === 'bo' && e.mgs))
+            ? 'Quem conjura uma magia de ação bônus só pode conjurar, no mesmo turno, truques com tempo de 1 ação.'
+            : '';
+    if (av) {
+      abreJanela(
+        `<h3>✦ Segunda magia no turno</h3><p>${av}</p><div class="row" style="justify-content:flex-end;gap:8px">` +
+          `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="castja" data-v="${i}">Conjurar mesmo assim</button>` +
+          `</div>`
+      );
+      return;
+    }
+    menuDeConjurar(i, true);
+  };
+  pedeAcao(lig ? tp : null, seg, { src: token || undefined });
+}
 function menuDeConjurar(i, pronto) {
   const ficha = fichaAberta(),
     contas = calcula(ficha),
@@ -454,47 +539,7 @@ function menuDeConjurar(i, pronto) {
     }
   }
   if (!pronto) {
-    const token = tokenDaFichaAberta(),
-      lig = economiaLigada(token),
-      tp = tipoDeAcaoDaMagia(d),
-      of = (d && (d.kind === 'ATQ' || ATRIBUTO_DA_SIGLA[d.kind])) || (!d && magia.dano);
-    if (!(lig && tp === 're' && !ehMinhaVez() && iniciativaLigada()) && (of || (lig && tp)) && !podeAgir(() => menuDeConjurar(i))) return;
-    if (
-      !(lig && tp === 're' && !ehMinhaVez() && iniciativaLigada()) &&
-      token &&
-      d &&
-      (d.kind === 'ATQ' ||
-        ((ATRIBUTO_DA_SIGLA[d.kind] ||
-          (d.kind === 'AUTO' && d.dado && !MAGIA_EXTRA.has(d.n.toLowerCase()) && !LAMINAS[d.n.toLowerCase()] && !destruicaoDe(d.n))) &&
-          !areaDaMagia(ficha, d, magia) &&
-          !zonaDe(d, magia))) &&
-      !confirmaAtaque(d.kind === 'ATQ' || MAPA.alvos.size ? alcanceMagia(d) : null, token, () => menuDeConjurar(i), { varios: d.kind !== 'ATQ' })
-    )
-      return;
-    const seg = g => {
-      COMBATE.mag = { i, g };
-      const e = lig ? economiaDe(token) : {},
-        v14 = ficha.sis === '2014';
-      const av =
-        !lig || !g || g.tp === 're' || !ehMinhaVez()
-          ? ''
-          : !v14 && nv && e.mgs
-            ? 'Você já gastou um espaço de magia neste turno. Na regra 2024, só dá para conjurar ' +
-              'uma magia com espaço por turno (truques e magias sem espaço continuam livres).'
-            : v14 && ((e.mgb && nv) || (g.tp === 'bo' && e.mgs))
-              ? 'Quem conjura uma magia de ação bônus só pode conjurar, no mesmo turno, truques com tempo de 1 ação.'
-              : '';
-      if (av) {
-        abreJanela(
-          `<h3>✦ Segunda magia no turno</h3><p>${av}</p><div class="row" style="justify-content:flex-end;gap:8px">` +
-            `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="castja" data-v="${i}">Conjurar mesmo assim</button>` +
-            `</div>`
-        );
-        return;
-      }
-      menuDeConjurar(i, true);
-    };
-    pedeAcao(lig ? tp : null, seg, { src: token || undefined });
+    pedeAcaoParaConjurar(i, ficha, magia, nv, d);
     return;
   }
   const cgIt = magia.def && magia.def.carga ? (ficha.itens || []).find(x => x.n === magia.def.carga) : null;
@@ -523,24 +568,7 @@ function menuDeConjurar(i, pronto) {
         ` style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span>` +
         `</button>`
     );
-  {
-    const rk =
-        ficha.sis !== '2014' &&
-        (recursoDaMagiaGratis(ficha, contas, magia.nome) ||
-          ((magia.cls || classeQueConjura(ficha, contas)) === 'clerigo' &&
-          +magia.nv >= 1 &&
-          +magia.nv <= 5 &&
-          recursosDaFicha(ficha, contas).some(x => x.id === 'interv')
-            ? 'interv'
-            : null)),
-      q = rk ? usosLivres(ficha, contas, rk) : 0;
-    if (rk && recursosDaFicha(ficha, contas).some(x => x.id === rk))
-      op.unshift(
-        `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}" data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span` +
-          ` style="opacity:.8">(${q} até o descanso longo)</span>` +
-          `</button>`
-      );
-  }
+  poeOpcaoGratis(i, ficha, contas, magia, nv, op);
   if (magia.usos && +magia.usos.max) {
     const lf = +magia.usos.max - (+magia.usos.u || 0);
     op.unshift(
@@ -550,25 +578,7 @@ function menuDeConjurar(i, pronto) {
     );
   }
   abreJanela(
-    `<h3>Conjurar ${esc(magia.nome)}</h3><p class="mute" style="margin:0">` +
-      (d && d.up
-        ? `Em círculo maior: +${esc(d.up)} por círculo acima do ${nv}º.`
-        : ehSw(ficha)
-          ? 'Escolha o círculo: cada um custa círculo + 1 pontos.'
-          : 'Escolha de onde sai a energia.') +
-      `</p>
-` +
-      (` ${metaHTML(ficha, magia)}<div class="row">` +
-        (op.join('') ||
-          '<span style="color:var(--acc);font-weight:700">' + (ehSw(ficha) ? 'Sem pontos suficientes.' : 'Sem espaços disponíveis.') + '</span>') +
-        `</div>` +
-        (SESSAO && d && (ATRIBUTO_DA_SIGLA[d.kind] || (zonaDe(d, magia) && regraLigada('zon'))) && areaDaMagia(ficha, d, magia)
-          ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0"><input type="checkbox" id="cm-area"${areaMarcaSozinha() ? ' checked' : ''} data-cmarea` +
-            ` style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa <span class="mute" style="font-size:12px">(${esc(areaDaMagia(ficha, d, magia).lab)})</span>` +
-            `</label>`
-          : '') +
-        `
-`) +
+    janelaDeConjurarHTML(ficha, magia, nv, d, op) +
       ` <div class="row" style="justify-content:space-between">` +
       `<button class="btn ghost" data-a="docast" data-v="${i}" data-k="free" data-l="${nv}">${ehSw(ficha) ? 'Sem gastar pontos' : 'Sem gastar espaço'}</button>` +
       `<button class="btn" data-a="fechamodal">Cancelar</button></div>`

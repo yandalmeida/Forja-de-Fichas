@@ -1293,11 +1293,81 @@ function desenhaAssistente() {
     `</div>`;
   $('#v-nova').innerHTML = h;
 }
-function criar() {
-  const d = rascunho,
-    cl = CLASSES[d.classe],
-    antecedente = antecedenteDe(d);
-  const f = {
+function daAumentosDeAtributo(d, f) {
+  aumentosDeAtributo(d).forEach((x, i) => {
+    const e = d.asis[i];
+    if ((x.ep || e.t === 'tal') && e.k && TALENTOS_E_ITENS.T[e.k]) {
+      const T = TALENTOS_E_ITENS.T[e.k],
+        as = T.a === 'todos' ? ATRIBUTOS : T.a || [],
+        fa = as.includes(e.fa) ? e.fa : as[0];
+      const sv = { ...f.attr };
+      adicionaTalento(f, e.k, { src: CLASSES[x.c].n + ' ' + x.l, a: fa, ab: 'int' });
+      f.attr = sv;
+      const novo = f.tl[f.tl.length - 1];
+      if (novo && novo.k === e.k) {
+        if (e.somou === false) novo.aSem = true;
+        else delete novo.aSem;
+      }
+    }
+  });
+}
+/* equipamento, moedas e itens do primeiro nível */
+function daEquipamentoInicial(d, f) {
+  {
+    const k = kitDe(d.classe),
+      m = d.eqModo || (k ? 'kit' : 'manual'),
+      wpOf = n => {
+        const x = ARMAS_DND.find(y => y[0] === n);
+        return x ? { nome: x[0], dado: danoBaseDaArma(x, d.sis), tipo: x[2], flag: x[3], prof: true, bonus: 0, attr: 'auto' } : null;
+      };
+    if (m === 'kit' && k) {
+      f.armadura = k.arm;
+      f.escudo = !!k.esc;
+      f.armas = k.armas.map(wpOf).filter(Boolean);
+      k.it.forEach(x => adicionaItem(f, x));
+      k.ex.forEach(([n, q, kg]) => f.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 }));
+      f.moedas.po += k.po;
+    } else if (m === 'ouro') {
+      f.armadura = 'nenhuma';
+      f.escudo = false;
+      f.armas = [];
+      f.moedas.po += k ? k.ouro : 100;
+    }
+    // o talento de origem (acima) já fez as contas e montou a Defesa com a armadura de antes do pacote: refaz com a do pacote
+    delete f.defesa;
+    f.defArm = '';
+    f.defEsc = '';
+    if (ouroNivel(+d.nivel) && d.ouroUsar !== false && d.ouroExtra) f.moedas.po += +d.ouroExtra;
+    const B = PROFS.bgx(d.sis, d.bg),
+      itC = (n, q, kg) => f.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 });
+    if (!B) f.moedas.po += 50;
+    else if ((d.bgEq || 'pac') === 'ouro') f.moedas.po += d.sis === '2014' ? B.po : 50;
+    else {
+      (B.armas || []).forEach(arma => {
+        const w2 = wpOf(arma);
+        if (w2 && !f.armas.some(a => a.nome === arma)) f.armas.push(w2);
+        else itC(arma + ' (extra)', 1, PESO_DA_ARMA[arma] || 0);
+      });
+      (B.it || []).forEach(x => {
+        if (typeof x === 'string') adicionaItem(f, x);
+        else itC(x[0], x[1], x[2]);
+      });
+      [...(B.fixo || []), ...(d.ferB || [])]
+        .filter(k => !/^v/.test(k) && PROFS.FN[k])
+        .forEach(k => {
+          const n = PROFS.FN[k][1],
+            ik = TALENTOS_E_ITENS.I[k] ? k : null;
+          if (!f.itens.some(i => i.n === n || (ik && i.k === ik))) {
+            if (ik) adicionaItem(f, ik);
+            else itC(n, 1, 1);
+          }
+        });
+      f.moedas.po += B.po;
+    }
+  }
+}
+function fichaNovaDoRascunho(d, antecedente) {
+  return {
     id: uid(),
     v: 1,
     sis: d.sis,
@@ -1354,6 +1424,12 @@ function criar() {
     notas: '',
     moedas: { pc: 0, pp: 0, po: 0 }
   };
+}
+function criar() {
+  const d = rascunho,
+    cl = CLASSES[d.classe],
+    antecedente = antecedenteDe(d);
+  const f = fichaNovaDoRascunho(d, antecedente);
   cl.sv.forEach(a => (f.saves[a] = 1));
   [...periciasDoAntecedente(d), ...d.skC, ...d.skE, ...((d.sis === '2014' && especieDe(d).sk) || []), ...(especieDe(d).skF || [])].forEach(
     k => (f.skills[k] = 1)
@@ -1392,58 +1468,7 @@ function criar() {
     addOrig('bg', 'bg');
     if (ehHumanoDe2024(d)) addOrig('hum', 'Humano (Versátil)');
   }
-  {
-    const k = kitDe(d.classe),
-      m = d.eqModo || (k ? 'kit' : 'manual'),
-      wpOf = n => {
-        const x = ARMAS_DND.find(y => y[0] === n);
-        return x ? { nome: x[0], dado: danoBaseDaArma(x, d.sis), tipo: x[2], flag: x[3], prof: true, bonus: 0, attr: 'auto' } : null;
-      };
-    if (m === 'kit' && k) {
-      f.armadura = k.arm;
-      f.escudo = !!k.esc;
-      f.armas = k.armas.map(wpOf).filter(Boolean);
-      k.it.forEach(x => adicionaItem(f, x));
-      k.ex.forEach(([n, q, kg]) => f.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 }));
-      f.moedas.po += k.po;
-    } else if (m === 'ouro') {
-      f.armadura = 'nenhuma';
-      f.escudo = false;
-      f.armas = [];
-      f.moedas.po += k ? k.ouro : 100;
-    }
-    // o talento de origem (acima) já fez as contas e montou a Defesa com a armadura de antes do pacote: refaz com a do pacote
-    delete f.defesa;
-    f.defArm = '';
-    f.defEsc = '';
-    if (ouroNivel(+d.nivel) && d.ouroUsar !== false && d.ouroExtra) f.moedas.po += +d.ouroExtra;
-    const B = PROFS.bgx(d.sis, d.bg),
-      itC = (n, q, kg) => f.itens.push({ k: '', n, q, kg, eq: false, sint: false, max: 0, cg: 0 });
-    if (!B) f.moedas.po += 50;
-    else if ((d.bgEq || 'pac') === 'ouro') f.moedas.po += d.sis === '2014' ? B.po : 50;
-    else {
-      (B.armas || []).forEach(arma => {
-        const w2 = wpOf(arma);
-        if (w2 && !f.armas.some(a => a.nome === arma)) f.armas.push(w2);
-        else itC(arma + ' (extra)', 1, PESO_DA_ARMA[arma] || 0);
-      });
-      (B.it || []).forEach(x => {
-        if (typeof x === 'string') adicionaItem(f, x);
-        else itC(x[0], x[1], x[2]);
-      });
-      [...(B.fixo || []), ...(d.ferB || [])]
-        .filter(k => !/^v/.test(k) && PROFS.FN[k])
-        .forEach(k => {
-          const n = PROFS.FN[k][1],
-            ik = TALENTOS_E_ITENS.I[k] ? k : null;
-          if (!f.itens.some(i => i.n === n || (ik && i.k === ik))) {
-            if (ik) adicionaItem(f, ik);
-            else itC(n, 1, 1);
-          }
-        });
-      f.moedas.po += B.po;
-    }
-  }
+  daEquipamentoInicial(d, f);
   espacosDeEstilo(d).forEach((c, i) => {
     const k = (d.estilos || [])[i];
     if (k && TALENTOS_E_ITENS.T[k]) adicionaTalento(f, k, { src: 'Estilo de Luta (' + CLASSES[c].n + ')' });
@@ -1469,22 +1494,7 @@ function criar() {
       })
     );
   }
-  aumentosDeAtributo(d).forEach((x, i) => {
-    const e = d.asis[i];
-    if ((x.ep || e.t === 'tal') && e.k && TALENTOS_E_ITENS.T[e.k]) {
-      const T = TALENTOS_E_ITENS.T[e.k],
-        as = T.a === 'todos' ? ATRIBUTOS : T.a || [],
-        fa = as.includes(e.fa) ? e.fa : as[0];
-      const sv = { ...f.attr };
-      adicionaTalento(f, e.k, { src: CLASSES[x.c].n + ' ' + x.l, a: fa, ab: 'int' });
-      f.attr = sv;
-      const novo = f.tl[f.tl.length - 1];
-      if (novo && novo.k === e.k) {
-        if (e.somou === false) novo.aSem = true;
-        else delete novo.aSem;
-      }
-    }
-  });
+  daAumentosDeAtributo(d, f);
   {
     const t = tracosDe({ ...f, espEsc: '' });
     if (t && t.esc && d.espEsc && t.esc.op[d.espEsc]) f.espEsc = d.espEsc;

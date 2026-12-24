@@ -484,6 +484,130 @@ function completaSubclassePeloCampo(C, dv, O, classe) {
     if (classe.sk) dv.add('sub');
   }
 }
+function NOMES_DOS_BLOCOS() {
+  return {
+    classfeatures: 'Características de classe',
+    speciestraits: 'Traços da espécie',
+    racialtraits: 'Traços da raça',
+    feats: 'Talentos',
+    tools: 'Ferramentas',
+    weapons: 'Armas (proficiências)',
+    languajes: 'Idiomas',
+    languages: 'Idiomas',
+    backstoryandpersonality: 'História e personalidade',
+    spellcastingability: 'Atributo de conjuração',
+    personalitytraits: 'Traços de personalidade',
+    ideals: 'Ideais',
+    bonds: 'Ligações',
+    flaws: 'Defeitos',
+    backstory: 'História',
+    featuresandtraits: 'Características e traços',
+    feattraits: 'Mais características',
+    allies: 'Aliados e organizações',
+    appearance: 'Aparência',
+    proficiencieslang: 'Proficiências e idiomas',
+    age: 'Idade',
+    height: 'Altura',
+    weight: 'Peso',
+    eyes: 'Olhos',
+    skin: 'Pele',
+    hair: 'Cabelo',
+    size: 'Tamanho',
+    gender: 'Gênero',
+    faith: 'Fé',
+    factionname: 'Facção',
+    treasure: 'Tesouro',
+    senses: 'Sentidos',
+    additionalsenses: 'Sentidos',
+    defenses: 'Defesas',
+    actions: 'Ações'
+  };
+}
+function leFerramentasDaFolha(C, O) {
+  {
+    const K = Object.keys(C).filter(k => /^(tools?|toolproficienc|ferramenta|proficienc|otherprof|outrasprof)|proficienc|ferrament/.test(k)),
+      tx = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
+    O.ferr = [
+      ...new Set(
+        [...Object.entries(FERRAMENTAS_NO_PDF), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])]
+          .filter(([e]) => tx && temPalavra(tx, e))
+          .map(x => x[1])
+      )
+    ].filter(k => PROFS.FN[k]);
+    const td = Object.keys(C)
+      .filter(k => /feature|trait|feat|talento|caracter|classe|habilidade/.test(k))
+      .map(k => C[k].v)
+      .join('\n');
+    const es = [...td.matchAll(/(?:estilos? de luta|fighting styles?)\s*[:–—-]\s*([^\n(.;]+)/gi)]
+        .map(x => x[1])
+        .concat([...td.matchAll(/^[\s•*-]*([^\n(:]+?)\s*\((?:estilo de luta|fighting style)\)/gim)].map(x => x[1]))
+        .map(z => tiraAcentos(z).trim()),
+      ac = PI_ESTILO.filter(e => es.some(z => e[2].split('|').some(q => temPalavra(z.replace(/\+/g, ''), q))));
+    O.est = ac.map(x => x[O.sis === '2014' ? 1 : 0]);
+    const mt = [
+      ...td.matchAll(/(?:maestrias?(?: (?:em|de|com) armas?)?|weapon mastery|mastery)(?:\s*[:–—-]\s*|\s+(?=[A-ZÀ-Ú]))([^\n]+(?:\n(?![A-ZÀ-Ú])[^\n]+)?)/gi)
+    ]
+      .map(x => x[1])
+      .join(', ');
+    O.maest = [
+      ...new Set(
+        mt
+          .split(/,|;|\/|\be\b|\band\b/)
+          .map(z => {
+            const w = achaNoTexto(z, listaDeArmasDoPdf());
+            return w && w.k;
+          })
+          .filter(Boolean)
+      )
+    ];
+  }
+}
+function leSalvaguardasDaFolha(pg, O, mar, sv_, temRB) {
+  ATRIBUTOS.forEach((a, i) => {
+    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a],
+      v = primeiroNumero(
+        z.map(n => pg('', new RegExp('^(st|save|savingthrow|salva|salvaguarda|res)' + n + '$|^' + n + '(save|st|savingthrow|salvaguarda)$'))).find(Boolean)
+      ),
+      c = [
+        ...z.flatMap(n => ['rb' + n + 'r', n + 'prof', n + 'saveprof', 'st' + n + 'prof', 'prof' + n]),
+        ...(temRB ? [] : ['checkbox' + [11, 18, 19, 20, 21, 22][i]])
+      ]
+        .map(mar)
+        .find(x => x != null);
+    sv_.push([a, v, c]);
+    if (v != null) (O.ls = O.ls || {})[a] = v;
+  });
+}
+function leAtributosDaFolha(P, pg, dv, O) {
+  ATRIBUTOS.forEach(a => {
+    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a].join('|'),
+      v1 = pg('', new RegExp('^(' + z + ')(score|valor|total|value)?$')) || pg('', new RegExp('^(score|valor)(' + z + ')$')),
+      v2 = pg('', new RegExp('^(' + z + ')(mod|modifier|modificador|bonus)$')) || pg('', new RegExp('^(mod|modificador)(' + z + ')$')),
+      n = [v1, v2, P.C['at_' + a]]
+        .filter(x => x !== '' && x != null)
+        .map(x => ({ s: /^\s*[+-]/.test(x), n: primeiroNumero(x) }))
+        .filter(x => x.n != null);
+    let v = null;
+    for (const x of n) for (const y of n) if (x !== y && !x.s && x.n >= 3 && x.n <= 30 && Math.floor((x.n - 10) / 2) === y.n && (v == null || x.n > v)) v = x.n;
+    if (v == null) {
+      const x = n.find(x => !x.s && x.n >= 6 && x.n <= 30);
+      if (x) v = x.n;
+    }
+    if (v == null && n.length) {
+      const x = n.find(x => x.n >= -5 && x.n <= 10);
+      if (x) {
+        v = 10 + 2 * x.n;
+        dv.add(a);
+      }
+    }
+    if (v == null) {
+      v = 10;
+      dv.add(a);
+      O.semAt = (O.semAt || 0) + 1;
+    }
+    O.attr[a] = v;
+  });
+}
 function pdfEntende(D) {
   if (!Object.keys(D.c).length) piMolde(D) || piBloco(D);
   const C = D.c,
@@ -572,34 +696,7 @@ function pdfEntende(D) {
   }
   O.attr = {};
   O.mod = {};
-  ATRIBUTOS.forEach(a => {
-    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a].join('|'),
-      v1 = pg('', new RegExp('^(' + z + ')(score|valor|total|value)?$')) || pg('', new RegExp('^(score|valor)(' + z + ')$')),
-      v2 = pg('', new RegExp('^(' + z + ')(mod|modifier|modificador|bonus)$')) || pg('', new RegExp('^(mod|modificador)(' + z + ')$')),
-      n = [v1, v2, P.C['at_' + a]]
-        .filter(x => x !== '' && x != null)
-        .map(x => ({ s: /^\s*[+-]/.test(x), n: primeiroNumero(x) }))
-        .filter(x => x.n != null);
-    let v = null;
-    for (const x of n) for (const y of n) if (x !== y && !x.s && x.n >= 3 && x.n <= 30 && Math.floor((x.n - 10) / 2) === y.n && (v == null || x.n > v)) v = x.n;
-    if (v == null) {
-      const x = n.find(x => !x.s && x.n >= 6 && x.n <= 30);
-      if (x) v = x.n;
-    }
-    if (v == null && n.length) {
-      const x = n.find(x => x.n >= -5 && x.n <= 10);
-      if (x) {
-        v = 10 + 2 * x.n;
-        dv.add(a);
-      }
-    }
-    if (v == null) {
-      v = 10;
-      dv.add(a);
-      O.semAt = (O.semAt || 0) + 1;
-    }
-    O.attr[a] = v;
-  });
+  leAtributosDaFolha(P, pg, dv, O);
   const soma = O.classes.reduce((s, x) => s + x.n, 0) || 1,
     maior = Math.max(1, ...O.classes.map(x => x.n)),
     pbT = primeiroNumero(pg('pb', /^(profbonus|proficiencybonus|bonusdeproficiencia|proficiencia|profbonus2)$/)),
@@ -613,20 +710,7 @@ function pdfEntende(D) {
   const sv_ = [],
     sk_ = [],
     temRB = Object.keys(C).some(k => /^rb[a-z]/.test(k));
-  ATRIBUTOS.forEach((a, i) => {
-    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a],
-      v = primeiroNumero(
-        z.map(n => pg('', new RegExp('^(st|save|savingthrow|salva|salvaguarda|res)' + n + '$|^' + n + '(save|st|savingthrow|salvaguarda)$'))).find(Boolean)
-      ),
-      c = [
-        ...z.flatMap(n => ['rb' + n + 'r', n + 'prof', n + 'saveprof', 'st' + n + 'prof', 'prof' + n]),
-        ...(temRB ? [] : ['checkbox' + [11, 18, 19, 20, 21, 22][i]])
-      ]
-        .map(mar)
-        .find(x => x != null);
-    sv_.push([a, v, c]);
-    if (v != null) (O.ls = O.ls || {})[a] = v;
-  });
+  leSalvaguardasDaFolha(pg, O, mar, sv_, temRB);
   {
     const mk = sv_.some(x => x[2] > 0);
     sv_.forEach(([a, v, c]) => {
@@ -866,85 +950,13 @@ function pdfEntende(D) {
   leIdiomasDoBloco(D, O, lg);
   if (D.bloco) us.add('languages');
   /* ferramentas, estilo de luta e maestrias escritos por extenso */
-  {
-    const K = Object.keys(C).filter(k => /^(tools?|toolproficienc|ferramenta|proficienc|otherprof|outrasprof)|proficienc|ferrament/.test(k)),
-      tx = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
-    O.ferr = [
-      ...new Set(
-        [...Object.entries(FERRAMENTAS_NO_PDF), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])]
-          .filter(([e]) => tx && temPalavra(tx, e))
-          .map(x => x[1])
-      )
-    ].filter(k => PROFS.FN[k]);
-    const td = Object.keys(C)
-      .filter(k => /feature|trait|feat|talento|caracter|classe|habilidade/.test(k))
-      .map(k => C[k].v)
-      .join('\n');
-    const es = [...td.matchAll(/(?:estilos? de luta|fighting styles?)\s*[:–—-]\s*([^\n(.;]+)/gi)]
-        .map(x => x[1])
-        .concat([...td.matchAll(/^[\s•*-]*([^\n(:]+?)\s*\((?:estilo de luta|fighting style)\)/gim)].map(x => x[1]))
-        .map(z => tiraAcentos(z).trim()),
-      ac = PI_ESTILO.filter(e => es.some(z => e[2].split('|').some(q => temPalavra(z.replace(/\+/g, ''), q))));
-    O.est = ac.map(x => x[O.sis === '2014' ? 1 : 0]);
-    const mt = [
-      ...td.matchAll(/(?:maestrias?(?: (?:em|de|com) armas?)?|weapon mastery|mastery)(?:\s*[:–—-]\s*|\s+(?=[A-ZÀ-Ú]))([^\n]+(?:\n(?![A-ZÀ-Ú])[^\n]+)?)/gi)
-    ]
-      .map(x => x[1])
-      .join(', ');
-    O.maest = [
-      ...new Set(
-        mt
-          .split(/,|;|\/|\be\b|\band\b/)
-          .map(z => {
-            const w = achaNoTexto(z, listaDeArmasDoPdf());
-            return w && w.k;
-          })
-          .filter(Boolean)
-      )
-    ];
-  }
+  leFerramentasDaFolha(C, O);
   /* talentos: só linhas que são o nome, para não confundir com o texto */
   {
     leTalentosDaFolha(C, O);
   }
   /* o que sobrou com texto vai para as anotações, com o nome do campo */
-  const ND = {
-    classfeatures: 'Características de classe',
-    speciestraits: 'Traços da espécie',
-    racialtraits: 'Traços da raça',
-    feats: 'Talentos',
-    tools: 'Ferramentas',
-    weapons: 'Armas (proficiências)',
-    languajes: 'Idiomas',
-    languages: 'Idiomas',
-    backstoryandpersonality: 'História e personalidade',
-    spellcastingability: 'Atributo de conjuração',
-    personalitytraits: 'Traços de personalidade',
-    ideals: 'Ideais',
-    bonds: 'Ligações',
-    flaws: 'Defeitos',
-    backstory: 'História',
-    featuresandtraits: 'Características e traços',
-    feattraits: 'Mais características',
-    allies: 'Aliados e organizações',
-    appearance: 'Aparência',
-    proficiencieslang: 'Proficiências e idiomas',
-    age: 'Idade',
-    height: 'Altura',
-    weight: 'Peso',
-    eyes: 'Olhos',
-    skin: 'Pele',
-    hair: 'Cabelo',
-    size: 'Tamanho',
-    gender: 'Gênero',
-    faith: 'Fé',
-    factionname: 'Facção',
-    treasure: 'Tesouro',
-    senses: 'Sentidos',
-    additionalsenses: 'Sentidos',
-    defenses: 'Defesas',
-    actions: 'Ações'
-  };
+  const ND = NOMES_DOS_BLOCOS();
   const nt = new Map();
   guardaCamposSemUso(C, us, O, ND, nt);
   if (!campos) {
@@ -1005,6 +1017,62 @@ async function pdfAbre(arq) {
   }
 }
 const seletorDaConferencia = (id, ops, v, x = '') => `<select id="${id}" data-pi="${id.slice(3)}">${x}${ops}</select>`;
+function listasDaConferencia(O) {
+  return [
+    [
+      'armas',
+      'Armas',
+      O.armas,
+      x => x.nome + ' · ' + x.dado + ' ' + x.tipo + (x.base && !tiraAcentos(x.nome).includes(tiraAcentos(x.base)) ? ' · usa ' + x.base : '')
+    ],
+    ['magias', 'Magias', O.magias, x => x.n + (x.nv ? ' · ' + x.nv + 'º' : ' · truque') + (x.x ? ' · fora do catálogo' : x.o ? ' (no PDF: ' + x.o + ')' : '')],
+    ['tal', 'Talentos', O.tal, k => TALENTOS_E_ITENS.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],
+    ['car', 'Características próprias', O.car || [], x => x.n],
+    ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
+  ].map;
+}
+function classeNaConferenciaHTML(O, F, au, op, x, i) {
+  return (
+    `<div class="pig c"><div><label for="pi-c${i}">Classe${i ? ' ' + (i + 1) : ''}</label>` +
+    `${seletorDaConferencia('pi-c' + i, opcoesDeClasse(F, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
+    `<div><label for="pi-n${i}">Nível</label><input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}">` +
+    `</div><div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>${
+      x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
+        ? seletorDaConferencia(
+            'pi-s' + i,
+            op(
+              Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v)),
+              x.sk
+            )
+          )
+        : `<p class="mute" style="margin:10px 0">no ${x.c ? REGRAS_DND.subNv(x.c, O.sis) : 3}º nível</p>`
+    }</div>`
+  );
+}
+function topoDaConferenciaHTML(O, falta) {
+  return (
+    `<div class="pimp"><h3>Confira a ficha</h3><p class="mute">` +
+    (O.fonte === 'campos'
+      ? 'Li os campos preenchidos do PDF.'
+      : O.fonte === 'bloco'
+        ? 'Li esse PDF como um bloco de estatísticas: cada rótulo, a tabela de atributos e as seções.'
+        : O.fonte === 'molde'
+          ? 'Esse PDF foi impresso, mas reconheci o modelo da folha e li cada caixa no lugar dela.'
+          : 'Esse PDF não tem campos, então li o texto impresso. Confira com mais atenção.') +
+    ` Corrija` +
+    ` o que precisar; o resto você ajusta depois na ficha.${O.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : ''}</p>
+` +
+    (` ` +
+      (falta.length
+        ? `<div class="info piav">Não reconheci ${falta.join(' nem ')}` +
+          (!O.classes.length && O.clsTx ? ` (no PDF: “${esc(O.clsTx)}”)` : '') +
+          `${!O.especie && O.espTx ? ` (no PDF: “${esc(O.espTx)}”)` : ''}.` +
+          ` Escolha abaixo${!O.especie && O.espNova ? ' ou crie “' + esc(O.espNova) + '” como espécie sua, com o deslocamento do PDF' : ''}.</div>`
+        : '') +
+      `
+`)
+  );
+}
 function pdfTela() {
   const O = FOLHA_DO_PDF.R,
     F = {
@@ -1020,26 +1088,7 @@ function pdfTela() {
     y = (sc && sc.scrollTop) || 0;
   const cls = O.classes.length ? O.classes : [{ c: '', n: 1, sk: '' }];
   abreJanela(
-    `<div class="pimp"><h3>Confira a ficha</h3><p class="mute">` +
-      (O.fonte === 'campos'
-        ? 'Li os campos preenchidos do PDF.'
-        : O.fonte === 'bloco'
-          ? 'Li esse PDF como um bloco de estatísticas: cada rótulo, a tabela de atributos e as seções.'
-          : O.fonte === 'molde'
-            ? 'Esse PDF foi impresso, mas reconheci o modelo da folha e li cada caixa no lugar dela.'
-            : 'Esse PDF não tem campos, então li o texto impresso. Confira com mais atenção.') +
-      ` Corrija` +
-      ` o que precisar; o resto você ajusta depois na ficha.${O.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : ''}</p>
-` +
-      (` ` +
-        (falta.length
-          ? `<div class="info piav">Não reconheci ${falta.join(' nem ')}` +
-            (!O.classes.length && O.clsTx ? ` (no PDF: “${esc(O.clsTx)}”)` : '') +
-            `${!O.especie && O.espTx ? ` (no PDF: “${esc(O.espTx)}”)` : ''}.` +
-            ` Escolha abaixo${!O.especie && O.espNova ? ' ou crie “' + esc(O.espNova) + '” como espécie sua, com o deslocamento do PDF' : ''}.</div>`
-          : '') +
-        `
-`) +
+    topoDaConferenciaHTML(O, falta) +
       ` <div id="piconf">${piConfereHTML()}</div>
  <div class="pig">` +
       (`<div class="pi2${O.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label><input id="pi-nome" data-pi="nome" value="${esc(O.nome)}" maxlength="80"` +
@@ -1047,26 +1096,7 @@ function pdfTela() {
       `</div><div><label for="pi-sis">Regras</label><select id="pi-sis" data-pi="sis"><option value="2014"${O.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
       (`<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>
  ` +
-        cls
-          .map(
-            (x, i) =>
-              `<div class="pig c"><div><label for="pi-c${i}">Classe${i ? ' ' + (i + 1) : ''}</label>` +
-              `${seletorDaConferencia('pi-c' + i, opcoesDeClasse(F, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
-              `<div><label for="pi-n${i}">Nível</label><input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}">` +
-              `</div><div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>${
-                x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
-                  ? seletorDaConferencia(
-                      'pi-s' + i,
-                      op(
-                        Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v)),
-                        x.sk
-                      )
-                    )
-                  : `<p class="mute" style="margin:10px 0">no ${x.c ? REGRAS_DND.subNv(x.c, O.sis) : 3}º nível</p>`
-              }</div>` +
-              `</div>`
-          )
-          .join('') +
+        cls.map((x, i) => classeNaConferenciaHTML(O, F, au, op, x, i) + `</div>`).join('') +
         `
 ` +
         (` ` +
@@ -1118,33 +1148,15 @@ function pdfTela() {
         `</div>
 ` +
         (` ` +
-          [
-            [
-              'armas',
-              'Armas',
-              O.armas,
-              x => x.nome + ' · ' + x.dado + ' ' + x.tipo + (x.base && !tiraAcentos(x.nome).includes(tiraAcentos(x.base)) ? ' · usa ' + x.base : '')
-            ],
-            [
-              'magias',
-              'Magias',
-              O.magias,
-              x => x.n + (x.nv ? ' · ' + x.nv + 'º' : ' · truque') + (x.x ? ' · fora do catálogo' : x.o ? ' (no PDF: ' + x.o + ')' : '')
-            ],
-            ['tal', 'Talentos', O.tal, k => TALENTOS_E_ITENS.T[k].n + (O.talN && O.talN[k] ? ' (no PDF: ' + O.talN[k] + ')' : '')],
-            ['car', 'Características próprias', O.car || [], x => x.n],
-            ['itens', 'Itens', O.itens, x => x.n + (x.q > 1 ? ' × ' + x.q : '') + (x.sint ? ' · sintonizado' : '')]
-          ]
-            .map(([k, n, L, t]) =>
-              L.length
-                ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
-                  L.map(
-                    (x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`
-                  ).join('') +
-                  `</div>`
-                : ''
-            )
-            .join('') +
+          listasDaConferencia(O)(([k, n, L, t]) =>
+            L.length
+              ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
+                L.map((x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`).join(
+                  ''
+                ) +
+                `</div>`
+              : ''
+          ).join('') +
           `
 `) +
         (` ` +

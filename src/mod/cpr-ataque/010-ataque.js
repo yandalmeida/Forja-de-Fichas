@@ -33,6 +33,49 @@ function cpAgarraBotoesHTML(ficha, alvo) {
 }
 
 let cpTemSupressao = false;
+function cpEscolhaDaArmaHTML(pre, pnj, W0, armas) {
+  const A = pnj
+    ? W0
+    : (() => {
+        const x = armas.find(([i]) => pre && +pre.i === i) || armas[0];
+        return x && x[1];
+      })();
+  if (!A) return '';
+  const tp = pnj ? A.tp : cpArmaTipo(A),
+    M = cpModosDeDisparo(A, tp);
+  cpTemSupressao = M.some(m => m[0] === 'sup');
+  return cpEhArmaDeArea(tp)
+    ? '<p class="cpnota">💥 Explosivo: acerta todos numa área de 10 × 10 m (5 × 5 quadrados) ' +
+        'em volta do alvo. Dano rolado uma vez; quem tem REF 8 ou mais pode esquivar. Se errar, ' +
+        'cai em outro ponto perto do alvo.' +
+        (tp === 'arremesso' ? ' Arremesso: DES + Atletismo, até 25 m.' : '') +
+        '</p>' +
+        (tp === 'granada' && !pnj ? cpGranSelecionadoHTML() : '')
+    : M.length
+      ? `<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>` +
+        M.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('') +
+        `</select></label>`
+      : '';
+}
+function linhaDoAlvoHTML(src, chips, alvo) {
+  const cv = cpCoberturaEntre(src, alvo);
+  return (
+    `<li><div class="cpalvo"><b>${esc(infoDoToken(alvo).nome)}</b><span class="cpdist">${cpMetros(src, alvo)} m</span>` +
+    `</div><div class="cpatqd">${chips(alvo)}` +
+    (cpEhCobertura(alvo)
+      ? `<span class="cpdvc cob">` +
+        (alvo.dados.veic
+          ? `Veículo: ${+alvo.dados.hp || 0}/${+alvo.dados.max || 0} PDE, não esquiva; mire num ponto fraco (−8) para dobrar o dano`
+          : `🧱 Cobertura: ${+alvo.dados.hp || 0}/${+alvo.dados.max || 0} PV, não esquiva`) +
+        `</span>`
+      : '') +
+    (cv
+      ? `<span class="cpdvc cob">🧱 Atrás de ${esc(infoDoToken(cv).nome)} (${+cv.dados.hp || 0} PV): tiro à distância acerta a cobertura; explosivo` +
+        ` só passa se a destruir</span>`
+      : '') +
+    `</div></li>`
+  );
+}
 function cpJanelaDeAtaqueHTML(pre) {
   cpTemSupressao = false;
   if (MAPA.cpFonte && (!pre || pre.i != null)) MAPA.cpFonte = null;
@@ -91,23 +134,7 @@ function cpJanelaDeAtaqueHTML(pre) {
   const alvoTx = alvos.length
     ? alvos
         .map(alvo => {
-          const cv = cpCoberturaEntre(src, alvo);
-          return (
-            `<li><div class="cpalvo"><b>${esc(infoDoToken(alvo).nome)}</b><span class="cpdist">${cpMetros(src, alvo)} m</span>` +
-            `</div><div class="cpatqd">${chips(alvo)}` +
-            (cpEhCobertura(alvo)
-              ? `<span class="cpdvc cob">` +
-                (alvo.dados.veic
-                  ? `Veículo: ${+alvo.dados.hp || 0}/${+alvo.dados.max || 0} PDE, não esquiva; mire num ponto fraco (−8) para dobrar o dano`
-                  : `🧱 Cobertura: ${+alvo.dados.hp || 0}/${+alvo.dados.max || 0} PV, não esquiva`) +
-                `</span>`
-              : '') +
-            (cv
-              ? `<span class="cpdvc cob">🧱 Atrás de ${esc(infoDoToken(cv).nome)} (${+cv.dados.hp || 0} PV): tiro à distância acerta a cobertura; explosivo` +
-                ` só passa se a destruir</span>`
-              : '') +
-            `</div></li>`
-          );
+          return linhaDoAlvoHTML(src, chips, alvo);
         })
         .join('')
     : '';
@@ -157,30 +184,7 @@ function cpJanelaDeAtaqueHTML(pre) {
       : '') +
     `
 ` +
-    `${(() => {
-      const A = pnj
-        ? W0
-        : (() => {
-            const x = armas.find(([i]) => pre && +pre.i === i) || armas[0];
-            return x && x[1];
-          })();
-      if (!A) return '';
-      const tp = pnj ? A.tp : cpArmaTipo(A),
-        M = cpModosDeDisparo(A, tp);
-      cpTemSupressao = M.some(m => m[0] === 'sup');
-      return cpEhArmaDeArea(tp)
-        ? '<p class="cpnota">💥 Explosivo: acerta todos numa área de 10 × 10 m (5 × 5 quadrados) ' +
-            'em volta do alvo. Dano rolado uma vez; quem tem REF 8 ou mais pode esquivar. Se errar, ' +
-            'cai em outro ponto perto do alvo.' +
-            (tp === 'arremesso' ? ' Arremesso: DES + Atletismo, até 25 m.' : '') +
-            '</p>' +
-            (tp === 'granada' && !pnj ? cpGranSelecionadoHTML() : '')
-        : M.length
-          ? `<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>` +
-            M.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('') +
-            `</select></label>`
-          : '';
-    })()}` +
+    `${(() => cpEscolhaDaArmaHTML(pre, pnj, W0, armas))()}` +
     `${pnj ? cpGranSelecionadoHTML(true) : ''}
  ` +
     `${um && um.dados && um.dados.veic ? '<label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar num ponto ' + 'fraco <small>−8 no ataque; o dano no veículo é dobrado</small></span></label>' : cpMiraSelectHTML()}
@@ -200,6 +204,32 @@ function cpJanelaDeAtaqueHTML(pre) {
     ((alvos.length || cpTemSupressao) && (pnj || armas.length) ? '' : ' disabled') +
     `>🎯 Rolar ataque</button></div></div>`
   );
+}
+function cpAlvoNoAlcance(src, modo, arma, dvDe, alvo) {
+  const m = cpMetros(src, alvo),
+    cc = !!CP_CORPO_A_CORPO[arma.tp];
+  if (cc && quadradosEntre(src, alvo) > 1) {
+    avisaNaMesa(infoDoToken(alvo).nome + ' está a ' + m + ' m: corpo a corpo só alcança 2 m.');
+    return false;
+  }
+  if (!cc && !dvDe(alvo)) {
+    avisaNaMesa(
+      infoDoToken(alvo).nome +
+        ' está fora do alcance' +
+        (modo === 'exp'
+          ? ' da cápsula expansiva (6 m)'
+          : modo === 'auto'
+            ? ' do fogo automático'
+            : arma.tp === 'arremesso'
+              ? ' do arremesso (25 m)'
+              : ' da ' + arma.n) +
+        ' (' +
+        m +
+        ' m).'
+    );
+    return false;
+  }
+  return true;
 }
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
 async function cpFazAtaque() {
@@ -432,30 +462,7 @@ async function cpFazAtaque() {
     };
   /* confere alcance antes de gastar ação e munição */
   alvos = alvos.filter(alvo => {
-    const m = cpMetros(src, alvo),
-      cc = !!CP_CORPO_A_CORPO[arma.tp];
-    if (cc && quadradosEntre(src, alvo) > 1) {
-      avisaNaMesa(infoDoToken(alvo).nome + ' está a ' + m + ' m: corpo a corpo só alcança 2 m.');
-      return false;
-    }
-    if (!cc && !dvDe(alvo)) {
-      avisaNaMesa(
-        infoDoToken(alvo).nome +
-          ' está fora do alcance' +
-          (modo === 'exp'
-            ? ' da cápsula expansiva (6 m)'
-            : modo === 'auto'
-              ? ' do fogo automático'
-              : arma.tp === 'arremesso'
-                ? ' do arremesso (25 m)'
-                : ' da ' + arma.n) +
-          ' (' +
-          m +
-          ' m).'
-      );
-      return false;
-    }
-    return true;
+    return cpAlvoNoAlcance(src, modo, arma, dvDe, alvo);
   });
   if (!alvos.length) return;
   const r = cpRolaDado(base + (mira ? -8 : 0), Math.random, semImp);

@@ -47,6 +47,119 @@ const cpCampoHTML = (path, v, o = {}) =>
   `${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.lab ? ` aria-label="${esc(o.lab)}"` : ''}${o.st ? ` style="${o.st}"` : ''}` +
   `${soLeitura ? ' disabled' : ''}>`;
 const cpBotaoHTML = (a, txt, extra = '', cls = 'btn sm') => `<button class="${cls}" data-a="${a}" ${extra}>${txt}</button>`;
+function topoDaFichaCpHTML(ficha, C, x, FRB) {
+  return (
+    `${FRB ? '' : faixaDaFichaHTML(ficha)}` +
+    (FRB ? '' : `<div class="row" style="justify-content:flex-end">${pvDaFichaBotao(ficha)}</div>`) +
+    `<section class="cphead${FRB ? '' : ' cphead-lado'}">` +
+    (`<div class="cpid"><div class="cpidl">${ficha.foto ? imagemDaFoto(ficha, `--anel:${corDoAnel(ficha) || 'var(--gold)'}`, 'cpav') : ''}` +
+      `${cpCampoHTML('nome', ficha.nome, { ph: 'Nome do personagem', lab: 'Nome', st: 'font:700 clamp(22px,5vw,32px)/1.2 var(--ff)' })}</div>` +
+      (x.apar.apelido ? `<p class="cpalias">“${esc(x.apar.apelido)}”</p>` : '') +
+      `
+`) +
+    (`  <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">` +
+      (FRB
+        ? ''
+        : '<button class="tbx fl-abre" data-a="cpLadoAbre" title="PV, atributos e recursos">☰ ' +
+          'Resumo</button><button class="fichaMais" data-a="cpTopoMais" aria-haspopup="menu" ' +
+          'aria-expanded="false" aria-label="Mais opções da ficha">⋯</button>') +
+      `<select`) +
+    ` data-cp="papel" aria-label="Papel"${soLeitura ? ' disabled' : ''}><option value="">Escolha o papel</option>${Object.entries(C.PAPEIS)
+      .map(([k, p]) => `<option value="${k}"${ficha.cp.papel === k ? ' selected' : ''}>${esc(p.n)}</option>`)
+      .join('')}</select>
+`
+  );
+}
+function cartaoDaArmaduraCpHTML(ficha, C, x, p, n) {
+  const a = x.armad[p];
+  return (
+    `<div class="card"><h3>${n}</h3><select data-cp="armad.${p}.k" aria-label="Armadura de ${n}"${soLeitura ? ' disabled' : ''}>` +
+    (`<option value="">Nenhuma</option>` +
+      [
+        ...C.ARMAD,
+        ...(typeof cpArmaduraSubDisponiveis === 'function' ? cpArmaduraSubDisponiveis(ficha).filter(d => !C.ARMAD.some(y => y[0] === d[0])) : []),
+        ...(a.k &&
+        !C.ARMAD.some(y => y[0] === a.k) &&
+        cpArmaduraDe(a.k) &&
+        !(typeof cpArmaduraSubDisponiveis === 'function' && cpArmaduraSubDisponiveis(ficha).some(y => y[0] === a.k))
+          ? [cpArmaduraDe(a.k)]
+          : [])
+      ]
+        .map(d => `<option value="${d[0]}"${a.k === d[0] ? ' selected' : ''}>${esc(d[1])} (PB ${d[2]}${d[3] ? ', ' + d[3] + ' REF/DES/MOV' : ''})</option>`)
+        .join('') +
+      `</select>` +
+      (a.k
+        ? `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>PB atual</span>` +
+          `${cpCampoHTML('armad.' + p + '.pbAt', a.pbAt, { n: 1, lab: 'PB atual de ' + n, st: 'width:80px' })}<span` +
+          (` class="mute">de ${a.pb}</span>${cpBotaoHTML('cpAbl', '−1', 'data-k="' + p + '" aria-label="Desgastar a armadura em 1"')}` +
+            `${cpBotaoHTML('cpConserta', 'Consertar', 'data-k="' + p + '"', 'btn sm ghost')}</div>`)
+        : '') +
+      `</div>`)
+  );
+}
+function cartaoDaArmaCpHTML(arma, i) {
+  return (
+    `<div class="card cparma"><div class="row" style="gap:8px;align-items:center">` +
+    `${cpCampoHTML('armas.' + i + '.n', arma.n, { lab: 'Nome da arma', st: 'flex:1' })}` +
+    `${cpBotaoHTML('cpDel', '✕', 'data-t="armas" data-i="' + i + '" aria-label="Tirar arma"', 'btn sm ghost')}</div>
+` +
+    (`  <div class="cpg"><label>Dano ${cpCampoHTML('armas.' + i + '.dano', arma.dano, { lab: 'Dano' })}</label><label>Munição ` +
+      `${cpCampoHTML('armas.' + i + '.mun', arma.mun, { n: 1, lab: 'Munição' })}</label>`) +
+    (`<label>de ${cpCampoHTML('armas.' + i + '.cap', arma.cap, { n: 1, lab: 'Capacidade' })}</label><label>CDT ` +
+      `${cpCampoHTML('armas.' + i + '.cdt', arma.cdt, { n: 1, lab: 'CDT' })}</label>`) +
+    (`</div>${typeof cpArmaExtrasHTML === 'function' ? cpArmaExtrasHTML(arma, i) : ''}
+  <div class="row" style="gap:6px;flex-wrap:wrap">` +
+      `${arma.per ? cpBotaoHTML('cpRola', '🎯 Atacar (' + esc((cpPericiaDe(arma.per) || [])[1] || '') + ')', 'data-k="' + arma.per + '"', 'btn sm pri') : ''}` +
+      `${arma.dano ? cpBotaoHTML('cpDano', '💥 Dano ' + esc(arma.dano), 'data-i="' + i + '"') : ''}` +
+      `${arma.cap ? cpBotaoHTML('cpTiro', '− 1 tiro', 'data-i="' + i + '"') : ''}` +
+      `${arma.cap ? cpBotaoHTML('cpRecarga', 'Recarregar', 'data-i="' + i + '"') : ''}</div>` +
+      (arma.nt ? `<p class="mute" style="font-size:13px;margin:6px 0 0">${esc(arma.nt)}</p>` : '') +
+      `</div>`)
+  );
+}
+function grupoDePericiasHTML(ficha, contas, x, g, gn, L) {
+  return (
+    `<details class="card cpper" open data-g="${g}"><summary><h3>${gn}</h3></summary>` +
+    L.map(p => {
+      const k = p[0];
+      if (CP_MULTIPLO.has(k)) {
+        const it = x.perE.map((e, i) => [e, i]).filter(([e]) => e.k === k);
+        return (
+          `<div class="cpperm"><div class="mute cpsub" title="${esc(p[6])}">${esc(p[1])} (${p[3].toUpperCase()})${p[4] ? ' ×2' : ''}` +
+          `${buscaDePericias.desc ? ` <small class="cpdx">${esc(p[6])}</small>` : ''} ` +
+          `${cpBotaoHTML('cpAdd', '+', 'data-t="perE" data-k="' + k + '" aria-label="Adicionar ' + esc(p[1]) + '"', 'btn sm ghost')}</div>` +
+          it
+            .map(
+              ([e, i]) =>
+                `<div class="cpl" data-n="${esc(tiraAcentos(p[1] + ' ' + e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>` +
+                `${cpCampoHTML('perE.' + i + '.d', e.d, { ph: 'Qual?', lab: 'Qual ' + p[1] })}${cpCampoHTML('perE.' + i + '.nv', e.nv, { n: 1, lab: 'Nível' })}<b` +
+                ` class="cpb">${contas.at[p[3]] + e.nv}</b>${cpBotaoHTML('cpDel', '✕', 'data-t="perE" data-i="' + i + '" aria-label="Tirar"', 'btn sm ghost')}</div>`
+            )
+            .join('') +
+          `</div>`
+        );
+      }
+      const nv = +x.per[k] || 0,
+        cu = cpCustoDaPericia(nv + 1, p[4]);
+      return (
+        `<div class="cpl" data-n="${esc(tiraAcentos(p[1]))}"><button class="cpn" data-a="cpRola" data-k="${k}" title="${esc(p[6])}">${esc(p[1])} <small` +
+        (` class="mute">${p[3].toUpperCase()}${p[4] ? ' ×2' : ''}</small>${buscaDePericias.desc ? `<small class="cpdx">${esc(p[6])}</small>` : ''}</button>` +
+          `${cpCampoHTML('per.' + k, nv, { n: 1, lab: p[1] + ': nível' })}` +
+          `${(() => {
+            const ex = typeof cpPericiaExtras === 'function' ? cpPericiaExtras(ficha, k) : [],
+              so = ex.reduce((s, e) => s + e[1], 0);
+            return (
+              `<b class="cpb" title="Base: nível + atributo${ex.map(e => ' + ' + esc(e[0]) + ' (' + e[1] + ')').join('')}">${contas.at[p[3]] + nv + so}` +
+              `${ex.length ? '<small aria-hidden="true">⚡</small>' : ''}</b>`
+            );
+          })()}<button`) +
+        ` class="btn sm ghost" data-a="cpPM" data-k="${k}" title="Subir para ${nv + 1} por ${cu} PM" aria-label="Subir ${esc(p[1])} gastando` +
+        ` ${cu} PM"${x.pm < cu || nv >= 10 || soLeitura ? ' disabled' : ''}>↑</button></div>`
+      );
+    }).join('') +
+    `</details>`
+  );
+}
 function cpDesenhaFicha() {
   const ficha = fichaAberta();
   if (!ficha) {
@@ -73,102 +186,15 @@ function cpDesenhaFicha() {
   }).join('');
   const perB = Object.entries(C.G).map(([g, gn]) => {
     const L = C.PER.filter(p => p[2] === g);
-    return [
-      L.length + 1 + x.perE.filter(e => L.some(p => p[0] === e.k)).length,
-      `<details class="card cpper" open data-g="${g}"><summary><h3>${gn}</h3></summary>` +
-        L.map(p => {
-          const k = p[0];
-          if (CP_MULTIPLO.has(k)) {
-            const it = x.perE.map((e, i) => [e, i]).filter(([e]) => e.k === k);
-            return (
-              `<div class="cpperm"><div class="mute cpsub" title="${esc(p[6])}">${esc(p[1])} (${p[3].toUpperCase()})${p[4] ? ' ×2' : ''}` +
-              `${buscaDePericias.desc ? ` <small class="cpdx">${esc(p[6])}</small>` : ''} ` +
-              `${cpBotaoHTML('cpAdd', '+', 'data-t="perE" data-k="' + k + '" aria-label="Adicionar ' + esc(p[1]) + '"', 'btn sm ghost')}</div>` +
-              it
-                .map(
-                  ([e, i]) =>
-                    `<div class="cpl" data-n="${esc(tiraAcentos(p[1] + ' ' + e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>` +
-                    `${cpCampoHTML('perE.' + i + '.d', e.d, { ph: 'Qual?', lab: 'Qual ' + p[1] })}${cpCampoHTML('perE.' + i + '.nv', e.nv, { n: 1, lab: 'Nível' })}<b` +
-                    ` class="cpb">${contas.at[p[3]] + e.nv}</b>${cpBotaoHTML('cpDel', '✕', 'data-t="perE" data-i="' + i + '" aria-label="Tirar"', 'btn sm ghost')}</div>`
-                )
-                .join('') +
-              `</div>`
-            );
-          }
-          const nv = +x.per[k] || 0,
-            cu = cpCustoDaPericia(nv + 1, p[4]);
-          return (
-            `<div class="cpl" data-n="${esc(tiraAcentos(p[1]))}"><button class="cpn" data-a="cpRola" data-k="${k}" title="${esc(p[6])}">${esc(p[1])} <small` +
-            (` class="mute">${p[3].toUpperCase()}${p[4] ? ' ×2' : ''}</small>${buscaDePericias.desc ? `<small class="cpdx">${esc(p[6])}</small>` : ''}</button>` +
-              `${cpCampoHTML('per.' + k, nv, { n: 1, lab: p[1] + ': nível' })}` +
-              `${(() => {
-                const ex = typeof cpPericiaExtras === 'function' ? cpPericiaExtras(ficha, k) : [],
-                  so = ex.reduce((s, e) => s + e[1], 0);
-                return (
-                  `<b class="cpb" title="Base: nível + atributo${ex.map(e => ' + ' + esc(e[0]) + ' (' + e[1] + ')').join('')}">${contas.at[p[3]] + nv + so}` +
-                  `${ex.length ? '<small aria-hidden="true">⚡</small>' : ''}</b>`
-                );
-              })()}<button`) +
-            ` class="btn sm ghost" data-a="cpPM" data-k="${k}" title="Subir para ${nv + 1} por ${cu} PM" aria-label="Subir ${esc(p[1])} gastando` +
-            ` ${cu} PM"${x.pm < cu || nv >= 10 || soLeitura ? ' disabled' : ''}>↑</button></div>`
-          );
-        }).join('') +
-        `</details>`
-    ];
+    return [L.length + 1 + x.perE.filter(e => L.some(p => p[0] === e.k)).length, grupoDePericiasHTML(ficha, contas, x, g, gn, L)];
   });
   const perG = cpDivideEmColunas(perB, cpColunasDePericia());
-  const armas = x.armas
-    .map(
-      (arma, i) =>
-        `<div class="card cparma"><div class="row" style="gap:8px;align-items:center">` +
-        `${cpCampoHTML('armas.' + i + '.n', arma.n, { lab: 'Nome da arma', st: 'flex:1' })}` +
-        `${cpBotaoHTML('cpDel', '✕', 'data-t="armas" data-i="' + i + '" aria-label="Tirar arma"', 'btn sm ghost')}</div>
-` +
-        (`  <div class="cpg"><label>Dano ${cpCampoHTML('armas.' + i + '.dano', arma.dano, { lab: 'Dano' })}</label><label>Munição ` +
-          `${cpCampoHTML('armas.' + i + '.mun', arma.mun, { n: 1, lab: 'Munição' })}</label>`) +
-        (`<label>de ${cpCampoHTML('armas.' + i + '.cap', arma.cap, { n: 1, lab: 'Capacidade' })}</label><label>CDT ` +
-          `${cpCampoHTML('armas.' + i + '.cdt', arma.cdt, { n: 1, lab: 'CDT' })}</label>`) +
-        (`</div>${typeof cpArmaExtrasHTML === 'function' ? cpArmaExtrasHTML(arma, i) : ''}
-  <div class="row" style="gap:6px;flex-wrap:wrap">` +
-          `${arma.per ? cpBotaoHTML('cpRola', '🎯 Atacar (' + esc((cpPericiaDe(arma.per) || [])[1] || '') + ')', 'data-k="' + arma.per + '"', 'btn sm pri') : ''}` +
-          `${arma.dano ? cpBotaoHTML('cpDano', '💥 Dano ' + esc(arma.dano), 'data-i="' + i + '"') : ''}` +
-          `${arma.cap ? cpBotaoHTML('cpTiro', '− 1 tiro', 'data-i="' + i + '"') : ''}` +
-          `${arma.cap ? cpBotaoHTML('cpRecarga', 'Recarregar', 'data-i="' + i + '"') : ''}</div>` +
-          (arma.nt ? `<p class="mute" style="font-size:13px;margin:6px 0 0">${esc(arma.nt)}</p>` : '') +
-          `</div>`)
-    )
-    .join('');
+  const armas = x.armas.map((arma, i) => cartaoDaArmaCpHTML(arma, i)).join('');
   const armad = [
     ['cabeca', 'Cabeça'],
     ['corpo', 'Corpo']
   ]
-    .map(([p, n]) => {
-      const a = x.armad[p];
-      return (
-        `<div class="card"><h3>${n}</h3><select data-cp="armad.${p}.k" aria-label="Armadura de ${n}"${soLeitura ? ' disabled' : ''}>` +
-        (`<option value="">Nenhuma</option>` +
-          [
-            ...C.ARMAD,
-            ...(typeof cpArmaduraSubDisponiveis === 'function' ? cpArmaduraSubDisponiveis(ficha).filter(d => !C.ARMAD.some(y => y[0] === d[0])) : []),
-            ...(a.k &&
-            !C.ARMAD.some(y => y[0] === a.k) &&
-            cpArmaduraDe(a.k) &&
-            !(typeof cpArmaduraSubDisponiveis === 'function' && cpArmaduraSubDisponiveis(ficha).some(y => y[0] === a.k))
-              ? [cpArmaduraDe(a.k)]
-              : [])
-          ]
-            .map(d => `<option value="${d[0]}"${a.k === d[0] ? ' selected' : ''}>${esc(d[1])} (PB ${d[2]}${d[3] ? ', ' + d[3] + ' REF/DES/MOV' : ''})</option>`)
-            .join('') +
-          `</select>` +
-          (a.k
-            ? `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>PB atual</span>` +
-              `${cpCampoHTML('armad.' + p + '.pbAt', a.pbAt, { n: 1, lab: 'PB atual de ' + n, st: 'width:80px' })}<span` +
-              (` class="mute">de ${a.pb}</span>${cpBotaoHTML('cpAbl', '−1', 'data-k="' + p + '" aria-label="Desgastar a armadura em 1"')}` +
-                `${cpBotaoHTML('cpConserta', 'Consertar', 'data-k="' + p + '"', 'btn sm ghost')}</div>`)
-            : '') +
-          `</div>`)
-      );
-    })
+    .map(([p, n]) => cartaoDaArmaduraCpHTML(ficha, C, x, p, n))
     .join('');
   const cyber = x.cyber
     .map(
@@ -196,25 +222,7 @@ function cpDesenhaFicha() {
     alvo = FRB || $('#v-ficha'),
     st0 = FRB ? FRB.scrollTop : 0;
   alvo.innerHTML =
-    `${FRB ? '' : faixaDaFichaHTML(ficha)}` +
-    (FRB ? '' : `<div class="row" style="justify-content:flex-end">${pvDaFichaBotao(ficha)}</div>`) +
-    `<section class="cphead${FRB ? '' : ' cphead-lado'}">` +
-    (`<div class="cpid"><div class="cpidl">${ficha.foto ? imagemDaFoto(ficha, `--anel:${corDoAnel(ficha) || 'var(--gold)'}`, 'cpav') : ''}` +
-      `${cpCampoHTML('nome', ficha.nome, { ph: 'Nome do personagem', lab: 'Nome', st: 'font:700 clamp(22px,5vw,32px)/1.2 var(--ff)' })}</div>` +
-      (x.apar.apelido ? `<p class="cpalias">“${esc(x.apar.apelido)}”</p>` : '') +
-      `
-`) +
-    (`  <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">` +
-      (FRB
-        ? ''
-        : '<button class="tbx fl-abre" data-a="cpLadoAbre" title="PV, atributos e recursos">☰ ' +
-          'Resumo</button><button class="fichaMais" data-a="cpTopoMais" aria-haspopup="menu" ' +
-          'aria-expanded="false" aria-label="Mais opções da ficha">⋯</button>') +
-      `<select`) +
-    ` data-cp="papel" aria-label="Papel"${soLeitura ? ' disabled' : ''}><option value="">Escolha o papel</option>${Object.entries(C.PAPEIS)
-      .map(([k, p]) => `<option value="${k}"${ficha.cp.papel === k ? ' selected' : ''}>${esc(p.n)}</option>`)
-      .join('')}</select>
-` +
+    topoDaFichaCpHTML(ficha, C, x, FRB) +
     (`  ` +
       (P
         ? `<span class="chip" title="${esc(P.habTx)}">${esc(P.hab)} <b>${x.hab}</b></span>` +
