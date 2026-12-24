@@ -192,6 +192,11 @@ function condicaoResolve() {
         if (souMestre && !token.membro) apagaObjetos(objeto.id);
         return;
       }
+      if (dados.rmc) {
+        dados.rmc.forEach(c => salvaDadosDoToken(token, semCondicao(token, c))); // Restauração (167-dissipar-reviver)
+        if (souMestre && !token.membro) apagaObjetos(objeto.id);
+        return;
+      }
       if (dados.rm) {
         tiraEfeito(token.id, dados.rm);
         if (souMestre && !token.membro) apagaObjetos(objeto.id);

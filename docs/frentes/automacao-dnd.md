@@ -170,3 +170,24 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   `extrasDoAtaqueMagico(ficha, contas, token)` pula se `situacaoUsou`). Presságio em testes e salvaguardas rolados na ficha:
   `comVantagem` passa `presDe` (chk e sv) e `rolaD20` usa o Presságio de quem rola. Teste novo na mesa: Repreensão Infernal
   (oferecida ao sofrer dano, abre a magia mirando o atacante, pede a salvaguarda dele).
+
+**24/12/2026 — a frente passou para a conta 1 (pedido do dono).** Levantamento novo das pendências (agente auditor): a maior parte
+da lista acima já estava feita. Fila em 4 levas: (1) itens e magias de apoio; (2) magias (Lufada de Vento empurra, Porta Dimensional,
+Aprimorar Atributo, Animar Mortos e Invocar Dragão como token); (3) ~15 características de subclasse de 2024 que ainda são só texto
+(Alma Cortante, Sombra, Elementos, Evocador, Celestial, Lua, Glória, Anciões, Mecânico, Enganação, Dança, Caçador 7/11, Fanático 10,
+Árvore do Mundo 10, Arquifada/Grande Antigo/Selvagem 6); (4) o resto (Combate com Armas Grandes de 2014, metamagias Cuidadosa/
+Potencializada/Duplicada, cajados do Poder/Magos/Florestas/Trovão/Defesa, Animar Objetos de 2014, Alce e Tigre, Combatente Montado,
+Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das invocações, Galhos da Árvore e Esmagador).
+- Leva 1 (2026.12.27-l): Vingador Implacável (`vingadorImplacavel`, 40-ficha/192, chamado em `efeitosDeTerAtacado` quando um ataque
+  de oportunidade acerta: aviso de meio deslocamento; em 2024 o alvo fica com `vel0`). Amigo da Morte (Fantasma 17º: `lamentoDoTumulo`
+  fere as duas criaturas). Arma Mágica (`armaMagicaAoConjurar`/`armaMagicaBonus`, 40-ficha/196; `ficha.armaMagica {nome,b,semConc}`,
+  somada em `contaDoAtaque`; 2014 só com concentração, 2024 até o descanso longo). Restauração Menor/Maior (`restauracao`,
+  `restauraCondicao`, `semCondicao`, mod/ficha/167; objeto `cnd` ganhou `rmc` = condições a tirar; exausto desce um nível).
+  Reviver os Mortos, Ressurreição e Ressurreição Verdadeira (`MAGIAS_DE_REVIVER`). Novo `40-ficha/197-pocoes-e-armas-especiais.js`:
+  `POCOES_COM_EFEITO` (Força de Gigante soma em `fontesFx` por `ficha.pocoes`; Voo em `movimentoDe`; Heroísmo, Invisibilidade,
+  Velocidade, Resistência, Crescimento, Vitalidade e Veneno no token via `pedeCondicoes`), `bebePocao` (chamada por `act.itusar`
+  quando o item não tem `uso`), faixa "Efeito ativo" (`faixaDosEfeitosAtivosHTML`, `act.fimpocao`/`fimarmamagica`).
+  `ARMAS_ESPECIAIS` (Espada Flamejante com `arma.acesa` e `act.acendearma`; Ladra de Vidas e Espada Afiada com dados só no crítico;
+  Matadoras contra o `tipoM` de todos os alvos marcados) em `extrasDaArmaEspecial` (fim de `extrasDoAtaque`); `ganhaArmaMagica` guarda
+  `arma.mk`. As chaves dos itens mágicos vêm com `m_` (`semPrefixo`). Testes: `testes/apoio_itens.py` (grupo 4), magias_mesa
+  (Restauração Menor no token do mestre, Poção de Velocidade) e subclasses_mesa.

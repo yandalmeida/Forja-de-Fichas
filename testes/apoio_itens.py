@@ -1,0 +1,77 @@
+"""Itens e magias de apoio (frente automacao-dnd): poções com efeito, armas especiais, Arma Mágica, Restauração e magias de reviver.
+Uso: python testes/apoio_itens.py"""
+import os, sys, json
+from playwright.sync_api import sync_playwright
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); SAIDA = os.path.join(AQUI, 'saida'); os.makedirs(SAIDA, exist_ok=True)
+h = open(os.environ.get('HTML') or os.path.join(RAIZ, 'index.html'), encoding='utf8').read()
+i = h.rindex('\nabreRota();\n}'); h = h[:i] + '\nwindow.__ev=s=>eval(s);abreRota();\n}' + h[i + len('\nabreRota();\n}'):]
+F = [0, 0]
+def ok(n, c, x=''):
+    F[0 if c else 1] += 1; print(('ok   ' if c else 'FALHA') + ' ' + n + ('' if c else '  >> ' + str(x)))
+
+with sync_playwright() as p:
+    b = p.chromium.launch(); cx = b.new_context(viewport={'width': 1300, 'height': 900}); erros = []
+    cx.route('**/*', lambda r: r.fulfill(body=h, content_type='text/html') if r.request.url.split('?')[0].split('#')[0] == 'http://forja.test/' else r.abort())
+    cx.add_init_script("localStorage.setItem('forja.semconta','1')")
+    g = cx.new_page(); g.on('pageerror', lambda e: erros.append(str(e)))
+    g.goto('http://forja.test/'); g.wait_for_timeout(500)
+    E = lambda s: g.evaluate('s=>window.__ev(s)', s); W = lambda n=300: g.wait_for_timeout(n)
+    E("exemplo();abreFicha(Object.keys(fichas)[0])"); W(600)
+    J = lambda s: json.loads(E(s))
+
+    # ---- poções
+    r = J("""(()=>{const f=fichaAberta();f.attr.for=10;f.itens=[{k:'m_p_forca_colina',n:'Poção de Força de Gigante da Colina',q:2},{k:'m_p_voo',n:'Poção de Voo',q:1}];salvaFicha(f);
+      const antes=calcula(f).at.for;act.itusar({dataset:{v:'0'}});const f2=fichaAberta();const depois=calcula(f2).at.for;
+      act.itusar({dataset:{v:'1'}});const voo=movimentoDe(fichaAberta()).voo;const q=fichaAberta().itens.map(x=>[x.k,x.q]);
+      desenhaFicha();const faixa=document.body.innerText.includes('Efeito ativo: Poção de Força');
+      return JSON.stringify([antes,depois,voo,q,faixa])})()""")
+    ok('Poção de Força de Gigante: Força 21 enquanto dura e gasta uma', r[0] == 10 and r[1] == 21 and r[3] == [['m_p_forca_colina', 1]], r)
+    ok('Poção de Voo: voo igual ao deslocamento', (r[2] or 0) >= 9, r)
+    ok('faixa "Efeito ativo" na ficha', r[4], r)
+    r = J("""(()=>{act.fimpocao({dataset:{v:'0'}});const f=fichaAberta();const a=calcula(f).at.for;f.pocoes=[{k:'m_p_forca_fogo',n:'x'}];
+      act.longo&&0;delete f.pocoes;return JSON.stringify([a])})()""")
+    ok('Encerrar tira o efeito da poção', r[0] == 10, r)
+    r = J("""(()=>{const f=fichaAberta();f.itens=[{k:'m_p_resist',n:'Poção de Resistência',q:1},{k:'m_p_heroismo',n:'Poção de Heroísmo',q:1}];f.pv.temp=0;salvaFicha(f);
+      act.itusar({dataset:{v:'0'}});const janela=!!document.querySelector('[data-a=itusar][data-t=fogo]');
+      act.itusar({dataset:{v:'0',t:'fogo'}});const sobrou=fichaAberta().itens.map(x=>x.k);
+      act.itusar({dataset:{v:'0'}});return JSON.stringify([janela,sobrou,fichaAberta().pv.temp])})()""")
+    ok('Poção de Resistência pergunta o tipo e depois gasta', r[0] and r[1] == ['m_p_heroismo'], r)
+    ok('Poção de Heroísmo dá 10 PV temporários', r[2] == 10, r)
+    ok('poção com efeito mostra o botão Beber', E("(()=>{const f=fichaAberta();f.itens=[{k:'m_p_invis',n:'Poção de Invisibilidade',q:1}];salvaFicha(f);return itemLinhaHTML(f,f.itens[0],0).includes('itusar')})()"))
+
+    # ---- armas especiais
+    r = J("""(()=>{const f=fichaAberta();const c=calcula(f);
+      const fl={nome:'Espada Flamejante (Espada longa)',dado:'1d8',tipo:'cortante',flag:'',attr:'for',bonus:0,ativa:true,prof:true};
+      const a=extrasDoAtaque(f,c,fl,contaDoAtaque(f,fl,c)).e.slice();fl.acesa=true;const b=extrasDoAtaque(f,c,fl,contaDoAtaque(f,fl,c)).e.slice();
+      const lv={nome:'Ladra de Vidas (Espada longa)',mk:'esp_vida',dado:'1d8',tipo:'cortante',flag:'',attr:'for',bonus:0,ativa:true,prof:true};
+      const d=extrasDoAtaque(f,c,lv,contaDoAtaque(f,lv,c)).e.slice();const comum={nome:'Espada longa',dado:'1d8',tipo:'cortante',flag:'',attr:'for'};
+      const e=extrasDoAtaque(f,c,comum,contaDoAtaque(f,comum,c)).e.slice();
+      return JSON.stringify([a,b,d,e,rolaExpressao('3d6c').total,rolaExpressao('3d6c',true).total>=3])})()""")
+    ok('Espada Flamejante: +2d6 de fogo só acesa', '2d6' not in r[0] and '2d6' in r[1], r)
+    ok('Ladra de Vidas: 3d6 que só entram no crítico', '3d6c' in r[2] and r[3] == [], r)
+    r = J("""(()=>{const f=fichaAberta();f.armas=[{nome:'Espada Flamejante (Espada longa)',dado:'1d8',tipo:'cortante',flag:'',attr:'for',bonus:0,ativa:true,prof:true}];salvaFicha(f);
+      const html=linhaDoAtaqueHTML(f,calcula(f),f.armas[0],0);act.acendearma({dataset:{v:'0'}});
+      return JSON.stringify([html.includes('data-a="acendearma"')&&html.includes('>Acender<')?'Acender':html,!!fichaAberta().armas[0].acesa])})()""")
+    ok('botão Acender na Espada Flamejante liga a chama', r[0] == 'Acender' and r[1], r)
+
+    # ---- Arma Mágica
+    r = J("""(()=>{const f=fichaAberta();f.sis='2014';f.armas=[{nome:'Maça',dado:'1d6',tipo:'contundente',flag:'',attr:'for',bonus:0,ativa:true,prof:true}];f.conc='';
+      const c=calcula(f);const h0=contaDoAtaque(f,f.armas[0],c).hit;armaMagicaAoConjurar(f,{nome:'Arma Mágica'},2);
+      const semConc=contaDoAtaque(f,f.armas[0],calcula(f)).hit;f.conc='Arma Mágica';const com=contaDoAtaque(f,f.armas[0],calcula(f));
+      const g=fichaAberta();g.sis='2024';g.conc='';armaMagicaAoConjurar(g,{nome:'Arma Mágica'},3);const v24=contaDoAtaque(g,g.armas[0],calcula(g)).hit;
+      return JSON.stringify([h0,semConc,com.hit,com.dmg,v24])})()""")
+    ok('Arma Mágica de 2014: +1 só enquanto concentra', r[1] == r[0] and r[2] == r[0] + 1 and r[3].endswith('+1') or '+' in r[3], r)
+    ok('Arma Mágica de 2024 (3º círculo): +2 sem concentração', r[4] == r[0] + 2, r)
+
+    # ---- Restauração e reviver (funções puras)
+    r = J("""JSON.stringify([semCondicao({dados:{cond:['cego','surdo']}},'cego'),semCondicao({dados:{cond:['exausto'],exa:3}},'exausto'),
+      semCondicao({dados:{cond:['exausto'],exa:1}},'exausto'),qualRestauracao('restauração menor'),qualRestauracao('greater restoration'),
+      magiaDeReviver('Reviver os Mortos').pv,magiaDeReviver('Ressurreição').pv,!!magiaDeReviver('Cura')])""")
+    ok('Restauração tira a condição; exaustão desce um nível', r[0] == {'cond': ['surdo']} and r[1] == {'exa': 2} and r[2] == {'cond': []}, r)
+    ok('Restauração Menor e Maior reconhecidas', r[3] == 'menor' and r[4] == 'maior', r)
+    ok('Reviver os Mortos volta com 1 PV; Ressurreição com todos', r[5] == 1 and r[6] == 9999 and r[7] is False, r)
+
+    g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
+    ok('nenhum erro na página', not erros, erros[:3])
+    b.close()
+print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

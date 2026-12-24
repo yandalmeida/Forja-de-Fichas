@@ -837,5 +837,10 @@ Object.assign(act, {
         { src: token }
       );
     else go();
+  },
+  /* Restauração Menor/Maior: escolheu a condição que sai (167-dissipar-reviver) */
+  restaura(b) {
+    fechaJanela();
+    restauraCondicao(b.dataset.t, b.dataset.c, b.dataset.m);
   }
 });

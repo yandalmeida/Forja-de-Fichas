@@ -582,6 +582,11 @@ Object.assign(act, {
       i = +b.dataset.v,
       item = f.itens[i],
       d = TALENTOS_E_ITENS.I[item.k];
+    if (!d.uso) {
+      fechaJanela();
+      bebePocao(f, i, b.dataset.t); // poções com efeito (40-ficha/197)
+      return;
+    }
     const rolagem = rolaExpressao(d.uso);
     mudaFicha(ficha => {
       ficha.pv.atual = Math.min(calcula(ficha).pv, ficha.pv.atual + rolagem.total);

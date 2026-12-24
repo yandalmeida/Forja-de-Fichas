@@ -42,4 +42,28 @@ function auxilioNoToken(token, valor) {
   if (ganho) salvaDadosDoToken(token, { max: +dados.max + ganho, hp: (+dados.hp || 0) + ganho, aux: valor });
 }
 
-/* exported auxilioAoConjurar, auxilioNoToken */
+/* Arma Mágica: a arma (sem bônus próprio) ganha +1 no ataque e no dano; +2 com espaço do 4º (2024: 3º) e +3 do 6º em diante.
+   Em 2014 dura enquanto você se concentra; em 2024 não pede concentração e dura até o descanso longo (1 hora na regra).
+   Guarda em ficha.armaMagica { nome, b, semConc }; contaDoAtaque (10-nucleo/080) soma por armaMagicaBonus. Chamada por pagaMagia. */
+function armaMagicaAoConjurar(ficha, magia, circulo) {
+  if (!ficha || !magia || !/^arma m[aá]gica$|^magic weapon$/i.test(String(magia.nome || '').trim())) return;
+  const em2014 = ficha.sis === '2014';
+  const n = +circulo || 2;
+  const bonus = n >= 6 ? 3 : n >= (em2014 ? 4 : 3) ? 2 : 1;
+  const comum = (ficha.armas || []).find(w => !(+w.bonus || 0) && w.nome) || (ficha.armas || [])[0];
+  if (!comum) return mostraAviso('Arma Mágica: a ficha não tem arma para encantar.');
+  ficha.armaMagica = { nome: comum.nome, b: bonus, semConc: !em2014 };
+  salvaFicha(ficha);
+  if (view === 'ficha') desenhaFicha();
+  const duracao = em2014 ? 'enquanto você se concentrar' : 'até o descanso longo (1 hora)';
+  mostraAviso('✨ Arma Mágica: ' + comum.nome + ' ganha +' + bonus + ' no ataque e no dano ' + duracao + '.');
+}
+/* bônus da Arma Mágica nesta arma agora (0 se a magia acabou ou a arma é outra) */
+function armaMagicaBonus(ficha, arma) {
+  const am = ficha && ficha.armaMagica;
+  if (!am || !arma || arma.nome !== am.nome) return 0;
+  if (!am.semConc && !/^arma m[aá]gica$|^magic weapon$/i.test(String(ficha.conc || ''))) return 0;
+  return +am.b || 0;
+}
+
+/* exported auxilioAoConjurar, auxilioNoToken, armaMagicaAoConjurar, armaMagicaBonus */

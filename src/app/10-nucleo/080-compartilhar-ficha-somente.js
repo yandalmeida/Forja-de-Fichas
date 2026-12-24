@@ -918,6 +918,7 @@ function extrasDoAtaque(ficha, contas, w, ataque) {
       dd = String(ataque.dmg || '').match(/\d*d(\d+)/);
     if (q && dd) extras.cx = q + 'd' + dd[1] + 'c';
   }
+  if (typeof extrasDaArmaEspecial === 'function') extrasDaArmaEspecial(ficha, w, extras); // Espada Flamejante, Matadoras... (40-ficha/197)
   return extras;
 }
 function bonusAtaque(extras) {
@@ -1093,8 +1094,9 @@ function contaDoAtaque(ficha, w, contas) {
   const a = w.attr && w.attr !== 'auto' ? w.attr : swAtributoDaArma(ficha, w, contas) || automatico;
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? contas.ft.duelo : 0,
-    bA = itemFunciona(w) ? +w.bonus || 0 : 0,
-    bD = itemFunciona(w) ? bonusDeDanoDe(w) : 0;
+    magica = typeof armaMagicaBonus === 'function' ? armaMagicaBonus(ficha, w) : 0, // magia Arma Mágica (40-ficha/196)
+    bA = (itemFunciona(w) ? +w.bonus || 0 : 0) + magica,
+    bD = (itemFunciona(w) ? bonusDeDanoDe(w) : 0) + magica;
   const sw = swContaDaArma(ficha, w, a, contas); // modificações e propriedades do SW5e (zerado nas outras fichas)
   const mod = sw.mod === undefined ? contas.m[a] : sw.mod;
   const db = mod + bD + duo + (fl === 'f' ? contas.wuju : 0);

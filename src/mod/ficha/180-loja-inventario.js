@@ -91,7 +91,7 @@ function ganhaArmaMagica(ficha, chave, item, armaBase) {
   }
   const bonus = +item.arma || 0;
   const obs = item.arma ? '' : String(item.r || '');
-  ganhaArma(ficha, arma, { nome, dado: arma[1], bonus, bdano: bonus, fx: item.fx || null, sintReq: !!item.sint, sint: false, obs });
+  ganhaArma(ficha, arma, { nome, dado: arma[1], bonus, bdano: bonus, fx: item.fx || null, sintReq: !!item.sint, sint: false, obs, mk: chave });
 }
 function ganhaItemDoCatalogo(ficha, chave, base) {
   const item = TALENTOS_E_ITENS.I[chave];

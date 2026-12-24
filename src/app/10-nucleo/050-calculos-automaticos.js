@@ -314,6 +314,7 @@ function fontesFx(ficha) {
     if (d.fx && itemFunciona(d)) o.push([d.n, d.fx]);
   });
   o.push(...swFontesDasModificacoes(ficha));
+  if (typeof fontesDasPocoes === 'function') o.push(...fontesDasPocoes(ficha)); // poções (40-ficha/197)
   return o;
 }
 function textoDosEfeitos(efeito) {
@@ -470,7 +471,7 @@ function itemLinhaHTML(ficha, item, i) {
       ? `<button class="chip ${item.eq ? 'on' : ''}" data-a="iteq" data-v="${i}">${item.eq ? 'Equipado' : 'Guardado'}</button>`
       : '') +
     (rq ? `<button class="chip ${item.sint ? 'on' : ''}" data-a="itsint" data-v="${i}">${item.sint ? 'Sintonizado' : 'Sintonizar'}</button>` : '') +
-    (doCatalogo.uso
+    (doCatalogo.uso || (typeof pocaoComEfeito === 'function' && pocaoComEfeito(item.k))
       ? `<button class="btn sm" data-a="itusar" data-v="${i}">Beber</button>`
       : doCatalogo.dano || doCatalogo.cd
         ? `<button class="btn sm" data-a="italq" data-v="${i}">Usar</button>`

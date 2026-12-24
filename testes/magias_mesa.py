@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'mago','n':9}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
-    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2),('Escuridão',2),('Convocar Relâmpagos',3),('Rajada Mística',0),('Bruxaria',1)]]
+    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Restauração Menor',2),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2),('Escuridão',2),('Convocar Relâmpagos',3),('Rajada Mística',0),('Bruxaria',1)]]
     T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=1,oculto=False,dados=k.get('dados',{}))
     mon={'desl':'9 m','at':{'for':16,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'1','ac':[{'n':'Garra','atk':'auto','a':'for','dano':'1d6+mod','td':'cortante','t':''}],'imuC':'Envenenado','pv':'60','ca':'12'}
     db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
@@ -150,6 +150,18 @@ with sync_playwright() as p:
     E(P,"act.chk({dataset:{v:'for'}})");W(500)
     tx=P.evaluate("()=>document.querySelector('#toast').innerHTML")
     ok('Presságio num teste de atributo: o d20 vira o valor e o efeito sai','o d20 vira 4' in tx and not any(x.get('pres') for x in efs(P,'tA')),tx[:300])
+    # Restauração Menor no orc envenenado (token do mestre): o pedido chega ao mestre e a condição sai
+    E(G,"salvaDadosDoToken(MAPA.toks.get('tO'),{efs:undefined,cond:['envenenado'],hp:60})");W(500)
+    r=lancar('Restauração Menor',['tO'])
+    c=[]
+    for _ in range(10):
+        W(300);c=E(G,"condicoesDe(MAPA.toks.get('tO'))")
+        if 'envenenado' not in c: break
+    ok('Restauração Menor: o orc deixa de estar envenenado',not r and 'envenenado' not in c,(r,c))
+    # Poção de Velocidade bebida na mesa: efeito no token de quem bebe
+    E(P,"mudaFicha(f=>{f.itens=[{k:'m_p_velocidade',n:'Poção de Velocidade',q:1}]});salvaDadosDoToken(MAPA.toks.get('tA'),{efs:undefined})");W(400)
+    E(P,"act.itusar({dataset:{v:'0'}})");W(700)
+    e=efs(P,'tA');ok('Poção de Velocidade: +2 na CA e deslocamento dobrado no token',any(x.get('n')=='Poção de Velocidade' and x.get('ca')==2 and x.get('vel')==2 for x in e),e)
     P.screenshot(path=os.path.join(SAIDA,'magias_mesa.png'))
     ok('sem erros de pagina',not errs,errs)
     b.close()

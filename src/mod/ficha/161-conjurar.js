@@ -23,6 +23,7 @@ function pagaMagia({ modo, lv: nivel, ficha, contas, magia }) {
   if (comEspaco(modo) && +nivel >= 1) setTimeout(() => surtoSelvagem(ficha), 600); // Magia Selvagem (40-ficha/192)
   setTimeout(() => magiaDeGuerra(ficha, nivel), 650); // Cavaleiro Arcano (40-ficha/192)
   if (modo !== 'free' || +nivel >= 2) setTimeout(() => auxilioAoConjurar(fichaAberta(), magia, nivel), 700); // Auxílio (40-ficha/196)
+  setTimeout(() => armaMagicaAoConjurar(fichaAberta(), magia, nivel), 720); // Arma Mágica (40-ficha/196)
   if (modo === 'pact') ficha.pactUsed = (+ficha.pactUsed || 0) + 1;
   if (modo === 'pontos' && !swGastaPontos(ficha, contas, magia, nivel)) return false; /* SW5e */
   if (comEspaco(modo)) protecaoArcanaAoConjurar(ficha, contas, magiaDoCatalogo(ficha, magia.nome), nivel); /* Abjurador (190-subclasses-mesa) */
@@ -83,7 +84,8 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
   }
   if (/^encontrar montaria$|^find steed$/.test(nome)) corcelCria(ficha, nivel);
   if (/^dissipar magia$|^dispel magic$/.test(nome)) dissiparMagia(ficha, contas, magia, nivel); // 167-dissipar-reviver
-  if (/^revivificar$|^revivify$/.test(nome)) revivificar(magia);
+  if (magiaDeReviver(nome)) revivificar(magia); // 167-dissipar-reviver
+  if (qualRestauracao(nome)) restauracao(magia);
   if (invocacaoChave(nome)) criaInvocacao(ficha, nivel, invocacaoChave(nome), null, magia.nome);
   if (/^animar objetos$|^animate objects$/.test(nome) && !em2014 && $('#mapa')) {
     setTimeout(() => abreJanela(animarObjetosHTML(ficha, nivel, magia.nome)), 80);

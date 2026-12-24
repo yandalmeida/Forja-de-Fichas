@@ -975,5 +975,19 @@ Object.assign(act, {
   galhos() {
     const f = fichaAberta();
     if (f) galhosDaArvore(f);
+  },
+  /* Espada Flamejante: acende ou apaga (ação bônus na regra; 40-ficha/197) */
+  acendearma(b) {
+    mudaFicha(f => {
+      const arma = f.armas[+b.dataset.v];
+      if (arma) arma.acesa = !arma.acesa;
+    });
+  },
+  /* faixa de efeitos ativos: encerra uma poção ou a Arma Mágica de 2024 (40-ficha/197) */
+  fimpocao(b) {
+    mudaFicha(f => (f.pocoes || []).splice(+b.dataset.v, 1));
+  },
+  fimarmamagica() {
+    mudaFicha(f => delete f.armaMagica);
   }
 });

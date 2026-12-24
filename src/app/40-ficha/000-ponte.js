@@ -22,6 +22,10 @@ function carregaFicha() {
    o módulo, ao carregar, põe as de verdade no lugar (Object.assign(act, ...)) */
 for (const a of [
   'abjurar',
+  'acendearma',
+  'fimarmamagica',
+  'fimpocao',
+  'restaura',
   'apagar',
   'artmag',
   'artmagt',

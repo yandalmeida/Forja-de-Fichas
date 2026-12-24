@@ -750,7 +750,7 @@ function linhaDoAtaqueHTML(ficha, contas, arma, i) {
       const M = maestriaDaArma(ficha, arma.nome, arma);
       return M ? `<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>` : '';
     })() +
-    `</small>${municaoLinha(ficha, arma, i)}${swAvisosDaArma(ficha, contas, arma)}</div>` +
+    `</small>${municaoLinha(ficha, arma, i)}${swAvisosDaArma(ficha, contas, arma)}${botaoDaArmaEspecialHTML(ficha, arma, i)}</div>` +
     `<button class="btn sm pri" data-a="atk"` +
     ` data-v="${i}">${comSinal(ataque.hit + extras.hit)}${extras.hitD.length ? '+' + esc(extras.hitD.join('+')) : ''}` +
     `</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(juntaDano(ataque.dmg, extras.e))}</button>${swBotoesDaArmaHTML(ficha, contas, arma, i)}</div>`
@@ -1022,6 +1022,7 @@ function topoDaFichaHTML(ficha, contas, pendSub) {
           `<span>Magia ativa: <b>${esc(ficha.magiaAtiva)}</b></span><span class="row">${botaoDaMagiaAtivaHTML(ficha)}` +
           `<button class="btn sm ghost" data-a="fimmagiaativa">Encerrar</button></span></div>`
         : '') +
+    faixaDosEfeitosAtivosHTML(ficha) + // poções e Arma Mágica de 2024 (40-ficha/197)
     `\n <div class="stats t-${abaDaFicha}">\n ` +
     `<div class="stat stca"><small>Classe de Armadura</small><b>${contas.ca}</b></div>\n ` +
     `<button class="stat" data-a="ini"><small>Iniciativa` +
