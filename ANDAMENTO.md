@@ -16,7 +16,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | dnd-H-homebrew-1 | livre |
 | dnd-I-homebrew-2 | livre |
 | dnd-J-warcraft | livre |
-| dnd-K-livros | conta 4 · claude/dnd-livros · 24/12 18:56 |
+| dnd-K-livros | pronto (claude/dnd-livros) |
 | dnd-L-conferencia | conta 2 · claude/dnd-conferencia · 24/12 18:58 |
 | conteudo-2014 | livre |
 | cyberpunk | pausada (decisão do dono, 24/12): só revisão e regras opcionais, retomar depois do D&D. Último: 2026.12.26-l |
