@@ -28,4 +28,3 @@ function cpEquipeDaListaAntiga(cp) {
   cp.lista = cp.lista.filter(item => !daEquipe.includes(item));
   return daEquipe.slice(0, CP_EXEC_MAX_EQUIPE).map(item => ({ n: item.n, cargo: item.nt, oculto: item.t, leal: 4 }));
 }
-

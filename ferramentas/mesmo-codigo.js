@@ -1,0 +1,67 @@
+// Confere se formatar e cortar textos não mudou o que o código faz: compara a árvore de cada arquivo de src/app e src/mod com a
+// de um commit. Espaços, parênteses, aspas e textos cortados em pedaços ('a' + 'b' ou `a` + `b`) contam como iguais; qualquer
+// outra diferença aparece. Uso: node ferramentas/mesmo-codigo.js [commit]   (padrão: origin/main)
+'use strict';
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const acorn = require('acorn');
+
+const RAIZ = path.join(__dirname, '..');
+const COMMIT = process.argv[2] || 'origin/main';
+const git = (...args) => execFileSync('git', args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 1 << 28 });
+const SEM_VALOR = new Set(['start', 'end', 'raw', 'directive']);
+
+/* num módulo de várias partes o "export {a}" cita nomes de outro arquivo: vira um bloco só para ler */
+function ler(fonte) {
+  return acorn.parse(fonte.replace(/^export \{/gm, 'void   {'), { ecmaVersion: 'latest', sourceType: 'module' });
+}
+
+/* um texto (aspas, crase ou soma dos dois) vira uma lista de pedaços: { texto } ou { conta }; null se não for texto */
+function pedacosDoTexto(no) {
+  if (no.type === 'Literal' && typeof no.value === 'string') return [{ texto: no.value }];
+  if (no.type === 'TemplateLiteral') {
+    return no.quasis.flatMap((q, i) => {
+      const conta = no.expressions[i];
+      return conta ? [{ texto: q.value.cooked }, { conta: resumo(conta) }] : [{ texto: q.value.cooked }];
+    });
+  }
+  if (no.type === 'BinaryExpression' && no.operator === '+') {
+    const esquerda = pedacosDoTexto(no.left);
+    const direita = pedacosDoTexto(no.right);
+    return esquerda && direita ? [...esquerda, ...direita] : null;
+  }
+  return null;
+}
+
+function juntaVizinhos(pedacos) {
+  const juntos = [];
+  for (const p of pedacos) {
+    const ultimo = juntos[juntos.length - 1];
+    if ('texto' in p && ultimo && 'texto' in ultimo) ultimo.texto += p.texto;
+    else juntos.push({ ...p });
+  }
+  return juntos.filter(p => p.texto !== '');
+}
+
+function resumo(no) {
+  if (Array.isArray(no)) return no.filter(x => !(x && x.type === 'EmptyStatement')).map(resumo);
+  if (no instanceof RegExp || typeof no === 'bigint') return String(no);
+  if (!no || typeof no !== 'object') return no;
+  const pedacos = no.type && pedacosDoTexto(no);
+  if (pedacos) return { textoMontado: juntaVizinhos(pedacos) };
+  const igual = {};
+  for (const [chave, valor] of Object.entries(no)) if (!SEM_VALOR.has(chave)) igual[chave] = resumo(valor);
+  /* { 'a': 1 } e { a: 1 } são a mesma chave */
+  if (no.type === 'Property' && !no.computed) igual.key = String(no.key.name ?? no.key.value);
+  return igual;
+}
+
+const mudados = git('diff', '--name-only', '--diff-filter=M', COMMIT, '--', 'src/app', 'src/mod').split('\n').filter(f => f.endsWith('.js'));
+const diferentes = mudados.filter(arq => {
+  const antes = JSON.stringify(resumo(ler(git('show', COMMIT + ':' + arq))));
+  const depois = JSON.stringify(resumo(ler(fs.readFileSync(path.join(RAIZ, arq), 'utf8'))));
+  return antes !== depois;
+});
+console.log(`${mudados.length} arquivos mudados; com código diferente: ${diferentes.length ? '\n  ' + diferentes.join('\n  ') : 'nenhum'}`);
+if (diferentes.length) process.exit(1);

@@ -1,5 +1,4 @@
-# Formatação automática (npx prettier --write) vale para o aplicativo e os módulos importar, tomo, cpr-mercado e cpr-abas; a pasta 90-cyberpunk
-# e o módulo net ficam como estão (o Cyberpunk vai para módulos aos poucos, e cada parte movida já entra formatada).
+# Formatação automática (npx prettier --write) vale para o aplicativo inteiro (90-cyberpunk também, desde 24/12/2026) e os módulos abaixo.
 *
 !src/
 !src/app/
@@ -28,4 +27,5 @@
 !src/mod/cpr-ataque/*.js
 !src/mod/cpr-saque/
 !src/mod/cpr-saque/*.js
-src/app/90-cyberpunk/
+!src/mod/net/
+!src/mod/net/*.js

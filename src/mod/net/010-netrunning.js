@@ -5,11 +5,15 @@
    Regras (livro, pp. 197-208): toda Habilidade de Interface é Interface + 1d10 contra um DV; o deck tem 5, 7 ou 9 espaços;
    Black ICE ocupa 2; programas de ataque se desligam sozinhos depois de usados; dano "no cérebro" sai direto dos PV. */
 
-const ESPACOS_POR_QUALIDADE = {ruim: 5, padrao: 7, exc: 9};
-const NOME_DA_QUALIDADE = {'': 'Sem cyberdeck', ruim: 'Ruim (5)', padrao: 'Padrão (7)', exc: 'Excelente (9)'};
+const ESPACOS_POR_QUALIDADE = { ruim: 5, padrao: 7, exc: 9 };
+const NOME_DA_QUALIDADE = { '': 'Sem cyberdeck', ruim: 'Ruim (5)', padrao: 'Padrão (7)', exc: 'Excelente (9)' };
 const NOME_DA_CLASSE = {
-  booster: 'Booster', defensor: 'Defensor', ataque_prog: 'Ataque antiprograma', ataque_pes: 'Ataque antipessoal',
-  bice_pes: 'Black ICE antipessoal', bice_prog: 'Black ICE antiprograma',
+  booster: 'Booster',
+  defensor: 'Defensor',
+  ataque_prog: 'Ataque antiprograma',
+  ataque_pes: 'Ataque antipessoal',
+  bice_pes: 'Black ICE antipessoal',
+  bice_prog: 'Black ICE antiprograma'
 };
 /* Habilidades de Interface (resumos próprios) */
 const HABILIDADES = [
@@ -21,10 +25,10 @@ const HABILIDADES = [
   ['Scanner', 'Acha pontos de acesso escondidos por perto (20 m, ou o que o mestre definir na arquitetura).'],
   ['Slide', 'Foge de um Black ICE que o persegue.'],
   ['Virus', 'Deixa um vírus próprio no núcleo da arquitetura.'],
-  ['Zap', 'Ataque básico contra programas e outros netrunners.'],
+  ['Zap', 'Ataque básico contra programas e outros netrunners.']
 ];
 /* booster que soma em cada habilidade */
-const BOOSTER_DA_HABILIDADE = {Backdoor: 'worm', Cloak: 'eraser', Pathfinder: 'seeya'};
+const BOOSTER_DA_HABILIDADE = { Backdoor: 'worm', Cloak: 'eraser', Pathfinder: 'seeya' };
 
 function programaDoCatalogo(chave) {
   return (window.CPR.PROGS || []).find(p => p[0] === chave) || null;
@@ -67,7 +71,7 @@ function espacosUsados(ficha) {
     const programa = programaDoCatalogo(p.k);
     return soma + (programa && ehBlackIce(programa) ? 2 : 1);
   }, 0);
-  const porHardware = deck.hw.reduce((soma, chave) => soma + ((hardwareDoCatalogo(chave) || [0, 0, 1])[2]), 0);
+  const porHardware = deck.hw.reduce((soma, chave) => soma + (hardwareDoCatalogo(chave) || [0, 0, 1])[2], 0);
   return porPrograma + porHardware;
 }
 
@@ -80,10 +84,14 @@ function habilidadesHTML(ficha) {
     const extra = bonus ? ` <small class="cpnetbon">+2 ${esc(programaDoCatalogo(booster)[1])}</small>` : '';
     return `<button class="card cpnetb" data-a="netHab" data-n="${nome}"><b>${nome}${extra}</b><span class="mute">${texto}</span></button>`;
   }).join('');
-  return `<div class="card cpbox"><h3>Habilidades de Interface</h3>
-    <p class="mute" style="margin:0;font-size:13px">Cada uma rola Interface ${nivel} + 1d10 contra o DV. Zap rola contra a defesa do alvo e tira 1d6.</p>
+  return (
+    `<div class="card cpbox"><h3>Habilidades de Interface</h3>
+    <p class="mute" style="margin:0;font-size:13px">Cada uma rola Interface` +
+    ` ${nivel} + 1d10 contra o DV. Zap rola contra a defesa do alvo e tira 1d6.</p>
     <div class="cpnet">${botoes}</div>
-    <div class="row" style="margin-top:8px">${cpBtn('netZapDano', '💥 Dano do Zap (1d6)', '', 'btn sm ghost')}</div></div>`;
+    <div class="row"` +
+    ` style="margin-top:8px">${cpBtn('netZapDano', '💥 Dano do Zap (1d6)', '', 'btn sm ghost')}</div></div>`
+  );
 }
 
 function programaHTML(item, indice) {
@@ -94,47 +102,67 @@ function programaHTML(item, indice) {
   const liga = !ehAtaque(programa)
     ? cpBtn('netLiga', item.on ? 'Ativo' : 'Desligado', `data-i="${indice}" aria-pressed="${item.on}"`, 'btn sm' + (item.on ? ' pri' : ' ghost'))
     : '';
-  const atacar = ehAtaque(programa) || ehBlackIce(programa)
-    ? cpBtn('netAtaca', '🎯 Atacar', `data-i="${indice}" aria-label="Atacar com ${esc(nome)}"`, 'btn sm')
-    : '';
+  const atacar =
+    ehAtaque(programa) || ehBlackIce(programa) ? cpBtn('netAtaca', '🎯 Atacar', `data-i="${indice}" aria-label="Atacar com ${esc(nome)}"`, 'btn sm') : '';
   const rolarDano = dano ? cpBtn('netDano', '💥 ' + dano, `data-i="${indice}" aria-label="Dano de ${esc(nome)}"`, 'btn sm ghost') : '';
   const rez = temRez
-    ? `<span class="cpnetrez">REZ <b>${item.rez}</b>/${rezMaximo}</span>`
-      + cpBtn('netRez', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar REZ de ${esc(nome)}"`, 'btn sm ghost')
-      + cpBtn('netRez', '+', `data-i="${indice}" data-d="1" aria-label="Devolver REZ a ${esc(nome)}"`, 'btn sm ghost')
+    ? `<span class="cpnetrez">REZ <b>${item.rez}</b>/${rezMaximo}</span>` +
+      cpBtn('netRez', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar REZ de ${esc(nome)}"`, 'btn sm ghost') +
+      cpBtn('netRez', '+', `data-i="${indice}" data-d="1" aria-label="Devolver REZ a ${esc(nome)}"`, 'btn sm ghost')
     : '';
   const numeros = `ATK ${ataque} · DEF ${defesa}` + (ehBlackIce(programa) ? ` · PER ${programa[9]} · VEL ${programa[10]}` : '');
-  return `<div class="cpnetp${item.on ? ' on' : ''}"><div class="cpnetpn"><b>${esc(nome)}</b>
-      <small class="mute">${NOME_DA_CLASSE[classe]} · ${numeros}</small><small>${esc(efeito)}</small></div>
-    <div class="row cpnetpa">${liga}${atacar}${rolarDano}${rez}${cpBtn('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost')}</div></div>`;
+  return (
+    `<div class="cpnetp${item.on ? ' on' : ''}"><div class="cpnetpn"><b>${esc(nome)}</b>
+      <small class="mute">${NOME_DA_CLASSE[classe]} ·` +
+    ` ${numeros}</small><small>${esc(efeito)}</small></div>
+    <div class="row cpnetpa">${liga}${atacar}${rolarDano}${rez}${cpBtn('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost')}</div>` +
+    `</div>`
+  );
 }
 
 function hardwareHTML(chave, indice) {
   const peca = hardwareDoCatalogo(chave);
   if (!peca) return '';
-  return `<div class="cpnetp"><div class="cpnetpn"><b>${esc(peca[1])}</b><small class="mute">Hardware · ${peca[2]} espaço${peca[2] > 1 ? 's' : ''}</small>
-    <small>${esc(peca[4])}</small></div><div class="row cpnetpa">${cpBtn('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost')}</div></div>`;
+  return (
+    `<div class="cpnetp"><div class="cpnetpn"><b>${esc(peca[1])}</b><small class="mute">Hardware · ${peca[2]} espaço${peca[2] > 1 ? 's' : ''}</small>
+` +
+    `    <small>${esc(peca[4])}</small></div><div class="row cpnetpa">${cpBtn('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost')}</div>` +
+    `</div>`
+  );
 }
 
 function deckHTML(ficha) {
   const deck = ficha.cp.deck;
   const total = espacosTotais(ficha);
   const usados = espacosUsados(ficha);
-  const qualidades = Object.keys(NOME_DA_QUALIDADE).map(q =>
-    `<button class="chip${deck.q === q ? ' on' : ''}" data-a="netQualidade" data-v="${q}" aria-pressed="${deck.q === q}">${NOME_DA_QUALIDADE[q]}</button>`).join('');
-  const chips = `<span class="chip">Espaços <b>${usados}</b> / ${total}</span>`
-    + `<span class="chip">Ações na NET por turno <b>${acoesNaNet(interfaceDe(ficha))}</b></span>`
-    + `<span class="chip">Velocidade <b>${velocidadeDe(ficha)}</b></span>`;
+  const qualidades = Object.keys(NOME_DA_QUALIDADE)
+    .map(
+      q =>
+        `<button class="chip${deck.q === q ? ' on' : ''}" data-a="netQualidade" data-v="${q}" aria-pressed="${deck.q === q}">${NOME_DA_QUALIDADE[q]}</button>`
+    )
+    .join('');
+  const chips =
+    `<span class="chip">Espaços <b>${usados}</b> / ${total}</span>` +
+    `<span class="chip">Ações na NET por turno <b>${acoesNaNet(interfaceDe(ficha))}</b></span>` +
+    `<span class="chip">Velocidade <b>${velocidadeDe(ficha)}</b></span>`;
   const aviso = usados > total ? `<p class="cpnetav">Passou dos espaços do deck: tire ${usados - total}.</p>` : '';
-  const opcoesPrograma = (window.CPR.PROGS || []).map(p =>
-    `<option value="${p[0]}">${esc(p[1])} · ${NOME_DA_CLASSE[p[2]]}${ehBlackIce(p) ? ' (2 espaços)' : ''}</option>`).join('');
+  const opcoesPrograma = (window.CPR.PROGS || [])
+    .map(p => `<option value="${p[0]}">${esc(p[1])} · ${NOME_DA_CLASSE[p[2]]}${ehBlackIce(p) ? ' (2 espaços)' : ''}</option>`)
+    .join('');
   const opcoesHardware = (window.CPR.HW || []).map(h => `<option value="${h[0]}">${esc(h[1])} · ${h[2]} espaço${h[2] > 1 ? 's' : ''}</option>`).join('');
-  const adicionar = RO ? '' : `<div class="row cpnetadd"><select id="net-prog" aria-label="Programa"><option value="">Programa…</option>${opcoesPrograma}</select>
-      <select id="net-hw" aria-label="Hardware"><option value="">Hardware…</option>${opcoesHardware}</select></div>
-    <p class="mute" style="margin:0;font-size:12.5px">Escolher na lista já instala no deck. Para comprar com eb, use o Mercado Noturno (aba Equipamento). Instalar ou tirar um programa leva uma hora.</p>`;
-  return `<div class="card cpbox"><h3>Cyberdeck</h3><div class="cpchips">${qualidades}</div><div class="cpchips">${chips}</div>${aviso}
+  const adicionar = RO
+    ? ''
+    : `<div class="row cpnetadd"><select id="net-prog" aria-label="Programa"><option value="">Programa…</option>${opcoesPrograma}</select>
+` +
+      `      <select id="net-hw" aria-label="Hardware"><option value="">Hardware…</option>${opcoesHardware}</select>` +
+      `</div>
+    <p class="mute" style="margin:0;font-size:12.5px">Escolher na lista já instala no deck. Para comprar com eb, use o Mercado` +
+      ` Noturno (aba Equipamento). Instalar ou tirar um programa leva uma hora.</p>`;
+  return (
+    `<div class="card cpbox"><h3>Cyberdeck</h3><div class="cpchips">${qualidades}</div><div class="cpchips">${chips}</div>${aviso}
     ${deck.progs.map(programaHTML).join('') || '<p class="mute" style="margin:0">Nenhum programa instalado.</p>'}
-    ${deck.hw.map(hardwareHTML).join('')}${adicionar}</div>`;
+` + `    ${deck.hw.map(hardwareHTML).join('')}${adicionar}</div>`
+  );
 }
 
 function netHTML(ficha) {
@@ -150,7 +178,7 @@ function rolarDado(texto, rotulo) {
   const leitura = cpDanoLe(texto);
   if (!leitura) return;
   const rolagem = cpDanoRolaTx(leitura);
-  show({label: rotulo, total: rolagem.v, det: `<span class="cpconta">${rolagem.tx}</span>`});
+  show({ label: rotulo, total: rolagem.v, det: `<span class="cpconta">${rolagem.tx}</span>` });
 }
 
 /* escolher um programa ou hardware na lista já instala (como o cyberware na ficha) */
@@ -185,7 +213,7 @@ Object.assign(act, {
     const ficha = fichaNet();
     const programa = programaDoCatalogo(($('#net-prog') || {}).value || '');
     if (!ficha || !programa || RO) return;
-    ficha.cp.deck.progs.push({k: programa[0], rez: programa[5], on: false});
+    ficha.cp.deck.progs.push({ k: programa[0], rez: programa[5], on: false });
     cpSalva(ficha);
   },
   netHwAdd() {
@@ -220,7 +248,7 @@ Object.assign(act, {
     const item = ficha && ficha.cp.deck.progs[+botao.dataset.i];
     const programa = item && programaDoCatalogo(item.k);
     if (!programa || RO) return;
-    item.rez = Math.max(0, Math.min(programa[5], item.rez + (+botao.dataset.d)));
+    item.rez = Math.max(0, Math.min(programa[5], item.rez + +botao.dataset.d));
     if (item.rez === 0) item.on = false;
     cpSalva(ficha);
   },
@@ -230,7 +258,12 @@ Object.assign(act, {
     const item = ficha && ficha.cp.deck.progs[+botao.dataset.i];
     const programa = item && programaDoCatalogo(item.k);
     if (!programa) return;
-    const partes = ehBlackIce(programa) ? [['ATK do Black ICE', programa[3]]] : [['Interface', interfaceDe(ficha)], ['ATK', programa[3]]];
+    const partes = ehBlackIce(programa)
+      ? [['ATK do Black ICE', programa[3]]]
+      : [
+          ['Interface', interfaceDe(ficha)],
+          ['ATK', programa[3]]
+        ];
     const base = partes.reduce((soma, parte) => soma + parte[1], 0);
     cpMostra(programa[1] + ' (contra Interface ou DEF + 1d10)', base, ehBlackIce(programa) ? 0 : cpCalc(ficha).mod, partes);
   },
@@ -239,24 +272,34 @@ Object.assign(act, {
     const item = ficha && ficha.cp.deck.progs[+botao.dataset.i];
     const programa = item && programaDoCatalogo(item.k);
     if (programa && programa[8]) rolarDado(programa[8], programa[1] + ': ' + programa[6]);
-  },
+  }
 });
 
 /* estilos do módulo: entram quando ele carrega, para não pesar a página de quem não usa */
 {
   const estilo = document.createElement('style');
-  estilo.textContent = `.cpnetp{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+  estilo.textContent =
+    `.cpnetp{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:10px 0;border-top:1px solid` +
+    ` var(--line)}
 .cpnetp.on .cpnetpn>b{color:var(--acc)}.cpnetpn{display:grid;gap:2px;flex:1 1 260px;min-width:0}.cpnetpn small{font-size:12.5px}
 .cpnetpa{gap:6px;align-items:center;flex-wrap:wrap}.cpnetrez{font-size:13px}.cpnetbon{color:var(--acc);font-size:11.5px}
-.cpnetav{color:var(--acc);font-weight:700;margin:6px 0}.cpnetadd{gap:6px;flex-wrap:wrap;margin:10px 0 6px}.cpnetadd select{flex:1 1 180px;min-width:0}
-#netm .netarq{margin:10px 0;padding:12px}.nettop{gap:8px;align-items:center;flex-wrap:wrap}.nettop h4{margin:0;flex:1}
+.cpnetav{color:var(--acc);font-weight:700;margin:6px` +
+    ` 0}.cpnetadd{gap:6px;flex-wrap:wrap;margin:10px 0 6px}.cpnetadd select{flex:1 1 180px;min-width:0}
+#netm .netarq{margin:10px 0;padding:12px}.nettop{gap:8px;align-items:center;flex-wrap:wrap}.nettop` +
+    ` h4{margin:0;flex:1}
 .netcfg{gap:6px;flex-wrap:wrap;margin:8px 0}.netcfg input{flex:1 1 160px}
-.netand{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}.netand.oculto{opacity:.55}
-.netand.aqui{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:6px 8px}
+.netand{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px` +
+    ` 0;border-top:1px solid var(--line)}.netand.oculto{opacity:.55}
+.netand.aqui{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:6px` +
+    ` 8px}
 .netand input{flex:1 1 120px;min-width:0}.netand select{flex:0 0 150px}.netn{width:26px;text-align:center;font-family:var(--ff)}
 .netice{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;margin-right:8px}.netice.fora{text-decoration:line-through;opacity:.6}
-.netturno{gap:8px;align-items:center;margin:6px 0}.netperse,.netmestre{border:1px solid var(--acc);border-radius:12px;padding:8px 10px;margin:8px 0;display:grid;gap:6px}.netpr{gap:6px;align-items:center;flex-wrap:wrap}.netpr select,.netand select[data-netarma]{min-height:32px;font-size:13px;width:auto}.netpontos{margin:4px 0 8px;font-size:13px}.netand.ramo{margin-left:22px;padding-left:10px;border-left:2px solid var(--sup)}.netacs{gap:6px;margin-left:auto}.netext{grid-column:2/-1}.netext select{width:100%}.netvir input{flex:1}.netand.m{display:grid;grid-template-columns:26px minmax(100px,140px) 80px minmax(0,1fr) 30px;gap:6px}.netand.m>*{min-width:0;flex:none}
-.netand.m .netquem{grid-column:1/-1}.netcfg select{flex:0 0 130px}.netquem{color:var(--acc);width:100%;padding-left:34px}`;
+.netturno{gap:8px;align-items:center;margin:6px` +
+    ` 0}.netperse,.netmestre{border:1px solid var(--acc);border-radius:12px;padding:8px 10px;margin:8px 0;display:grid;gap:6px}.netpr{gap:6px;align-items:center;flex-wrap:wrap}.netpr` +
+    ` select,.netand select[data-netarma]{min-height:32px;font-size:13px;width:auto}.netpontos{margin:4px 0 8px;font-size:13px}.netand.ramo{margin-left:22px;padding-left:10px;border-left:2px` +
+    ` solid var(--sup)}.netacs{gap:6px;margin-left:auto}.netext{grid-column:2/-1}.netext select{width:100%}.netvir input{flex:1}.netand.m{display:grid;grid-template-columns:26px` +
+    ` minmax(100px,140px) 80px minmax(0,1fr) 30px;gap:6px}.netand.m>*{min-width:0;flex:none}
+.netand.m .netquem{grid-column:1/-1}.netcfg` +
+    ` select{flex:0 0 130px}.netquem{color:var(--acc);width:100%;padding-left:34px}`;
   document.head.appendChild(estilo);
 }
-

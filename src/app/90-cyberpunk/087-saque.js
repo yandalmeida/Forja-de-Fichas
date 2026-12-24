@@ -1,9 +1,10 @@
 /* saque do Cyberpunk (eurodólares e equipamento): a entrega para o jogador. O botão do mestre é o mesmo dos outros sistemas
    (Tokens → Saques: act.mpsaque desvia para act.cpSaque na mesa de Cyberpunk). A janela e a entrega ficam no módulo src/mod/cpr-saque. */
-const cpSaqueModulo = () => moduloCpr('cpr-saque').catch(() => {
-  sesAvisoTxt('Não deu para abrir o saque. Confira a internet e tente de novo.');
-  return null;
-});
+const cpSaqueModulo = () =>
+  moduloCpr('cpr-saque').catch(() => {
+    sesAvisoTxt('Não deu para abrir o saque. Confira a internet e tente de novo.');
+    return null;
+  });
 Object.assign(act, {
   cpSaque() {
     cpSaqueModulo().then(m => m && m.abrir());

@@ -48,7 +48,10 @@ const cpEspacosUsados = arma => (arma.ac || []).reduce((s, k) => s + ((cpAcessor
 function cpArmaExtrasHTML(arma, i) {
   const qualidade = ['', 'ruim', 'exc'].includes(arma.q) ? arma.q : '';
   const opcao = (v, n) => `<option value="${v}"${qualidade === v ? ' selected' : ''}>${n}</option>`;
-  const seletor = `<label class="row" style="gap:8px;align-items:center;margin:6px 0"><span>Qualidade</span><select style="flex:1" data-cp="armas.${i}.q" aria-label="Qualidade de ${esc(arma.n || 'arma')}"${RO ? ' disabled' : ''}>${opcao('', 'Padrão')}${opcao('ruim', 'Ruim (encrava no 1)')}${opcao('exc', 'Excelente (+1 no ataque)')}</select></label>`;
+  const seletor =
+    `<label class="row" style="gap:8px;align-items:center;margin:6px 0"><span>Qualidade</span><select style="flex:1" data-cp="armas.${i}.q"` +
+    ` aria-label="Qualidade de ${esc(arma.n || 'arma')}"${RO ? ' disabled' : ''}>${opcao('', 'Padrão')}${opcao('ruim', 'Ruim (encrava no 1)')}${opcao('exc', 'Excelente (+1 no ataque)')}</select>` +
+    `</label>`;
   if (!cpArmaAceitaAcessorio(arma)) return seletor;
   const usados = cpEspacosUsados(arma);
   const caixas = CP_ACESSORIOS.filter(a => cpAcessorioServe(arma, a))
@@ -149,7 +152,9 @@ function cpEscudoHTML(ficha) {
   const estado = !e ? 'sem escudo' : e.on ? (e.pv > 0 ? 'erguido: os ataques acertam o escudo e você não esquiva' : 'quebrado') : 'guardado';
   const botoes = RO
     ? ''
-    : (e && e.on ? cpBtn('cpEscudo', 'Soltar (Ação)', 'data-v="soltar"', 'btn sm ghost') : cpBtn('cpEscudo', '🛡 Erguer escudo (Ação)', 'data-v="erguer"', 'btn sm')) +
+    : (e && e.on
+        ? cpBtn('cpEscudo', 'Soltar (Ação)', 'data-v="soltar"', 'btn sm ghost')
+        : cpBtn('cpEscudo', '🛡 Erguer escudo (Ação)', 'data-v="erguer"', 'btn sm')) +
       (e && e.pv < e.max ? cpBtn('cpEscudo', 'Consertar', 'data-v="consertar"', 'btn sm ghost') : '');
   return (
     `<div class="cpl" style="flex-wrap:wrap"><span class="cpn">Escudo balístico${temEmbutido ? ' (embutido)' : ''}</span>` +

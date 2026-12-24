@@ -27,7 +27,8 @@ function cpBarraPeHTML(f, c) {
   return (
     `<div class="fbar"><div class="fbmais" hidden>${CP_BARRA_MAIS.map(botao).join('')}</div>` +
     `<div class="fbtopo"><button class="fbpv" data-a="cpAba" data-v="combate" aria-label="Pontos de Vida ${pv} de ${max}. Abrir Combate">` +
-    `<b>PV ${pv}/${max}</b><i><u class="${pct <= 25 ? 'pessimo' : pct <= 50 ? 'mal' : ''}" style="width:${pct}%"></u></i><b>PB ${pb}</b></button>${dadoDaBarraHTML()}</div>` +
+    (`<b>PV ${pv}/${max}</b><i><u class="${pct <= 25 ? 'pessimo' : pct <= 50 ? 'mal' : ''}" style="width:${pct}%">` +
+      `</u></i><b>PB ${pb}</b></button>${dadoDaBarraHTML()}</div>`) +
     `<nav aria-label="Partes da ficha">${CP_BARRA_PRINCIPAIS.map(botao).join('')}` +
     `<button data-a="fbmais" class="${extra ? 'on' : ''}" aria-expanded="false"><span class="ic">${extra ? extra[1] : '☰'}</span>${extra ? extra[2] : 'Mais'}</button>` +
     `</nav></div>`

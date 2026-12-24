@@ -9,16 +9,63 @@
 const CP_REFORCOS = [
   [1, 'Segurança corporativa', 8, 7, 20, 4, 4, [['Pistola Pesada', 'pistola', '3d6', 8]], 'Quatro seguranças de aluguel, a pé, de Kevlar.'],
   [3, 'Policiais de ronda', 10, 7, 25, 5, 4, [['Pistola Pesada', 'pistola', '3d6', 8]], 'Quatro policiais de patrulha em dois carros compactos, de Kevlar.'],
-  [5, 'Departamento do Xerife', 14, 13, 35, 4, 2,
-    [['Pistola Pesada', 'pistola', '3d6', 8], ['Fuzil de Assalto', 'rifle', '5d6', 25]], 'Dois patrulheiros de estrada num carro veloz, de armadura pesada.'],
-  [8, 'Marshal da Zona de Recuperação', 16, 15, 50, 6, 1,
-    [['Pistola Muito Pesada', 'pistola', '4d6', 8], ['Fuzil de Assalto', 'rifle', '5d6', 25], ['Lança-granadas', 'granada', '6d6', 2]],
-    'Um xerife solitário numa superbike, de colete flak.'],
-  [9, 'C-SWAT', 15, 18, 35, 4, 2, [['Fuzil de Assalto', 'rifle', '5d6', 25], ['Lança-foguetes', 'missil', '8d6', 1]],
-    'Dois pesos-pesados do Esquadrão Psico, de Metalgear, descendo de um AV-4.'],
-  [10, 'Agentes nacionais (Interpol, FBI, NetWatch)', 14, 11, 35, 6, 2,
-    [['Pistola Muito Pesada', 'pistola', '4d6', 8], ['Fuzil de Assalto', 'rifle', '5d6', 25]],
-    'Dois agentes num AV-4, de Blindagem Leve. Ficam depois da luta para investigar a cena.']
+  [
+    5,
+    'Departamento do Xerife',
+    14,
+    13,
+    35,
+    4,
+    2,
+    [
+      ['Pistola Pesada', 'pistola', '3d6', 8],
+      ['Fuzil de Assalto', 'rifle', '5d6', 25]
+    ],
+    'Dois patrulheiros de estrada num carro veloz, de armadura pesada.'
+  ],
+  [
+    8,
+    'Marshal da Zona de Recuperação',
+    16,
+    15,
+    50,
+    6,
+    1,
+    [
+      ['Pistola Muito Pesada', 'pistola', '4d6', 8],
+      ['Fuzil de Assalto', 'rifle', '5d6', 25],
+      ['Lança-granadas', 'granada', '6d6', 2]
+    ],
+    'Um xerife solitário numa superbike, de colete flak.'
+  ],
+  [
+    9,
+    'C-SWAT',
+    15,
+    18,
+    35,
+    4,
+    2,
+    [
+      ['Fuzil de Assalto', 'rifle', '5d6', 25],
+      ['Lança-foguetes', 'missil', '8d6', 1]
+    ],
+    'Dois pesos-pesados do Esquadrão Psico, de Metalgear, descendo de um AV-4.'
+  ],
+  [
+    10,
+    'Agentes nacionais (Interpol, FBI, NetWatch)',
+    14,
+    11,
+    35,
+    6,
+    2,
+    [
+      ['Pistola Muito Pesada', 'pistola', '4d6', 8],
+      ['Fuzil de Assalto', 'rifle', '5d6', 25]
+    ],
+    'Dois agentes num AV-4, de Blindagem Leve. Ficam depois da luta para investigar a cena.'
+  ]
 ];
 
 /* a faixa mais alta que o nível alcança, e a de cima (para o 6 no d6) */
@@ -58,9 +105,23 @@ function cpChamaReforco() {
   }
   const [, nome, , , , , quantos, , chegada] = CP_REFORCOS[faixa];
   const extra = rodadas === 6 ? (grupos === 2 ? ' O 6 trouxe dois grupos.' : ' O 6 trouxe o grupo da faixa acima.') : '';
-  const texto = 'd10 ' + atende + ' contra nível ' + nivel + ': atenderam. Chega em ' + rodadas + (rodadas === 1 ? ' rodada' : ' rodadas') + ': ' +
-    (grupos * quantos) + '× ' + nome + '. ' + chegada + extra;
-  const botaoMestre = `<div class="row" style="margin-top:6px"><button class="btn sm" data-a="cpReforcoPoe" data-v="${faixa}" data-n="${grupos}">` +
+  const texto =
+    'd10 ' +
+    atende +
+    ' contra nível ' +
+    nivel +
+    ': atenderam. Chega em ' +
+    rodadas +
+    (rodadas === 1 ? ' rodada' : ' rodadas') +
+    ': ' +
+    grupos * quantos +
+    '× ' +
+    nome +
+    '. ' +
+    chegada +
+    extra;
+  const botaoMestre =
+    `<div class="row" style="margin-top:6px"><button class="btn sm" data-a="cpReforcoPoe" data-v="${faixa}" data-n="${grupos}">` +
     'Pôr o reforço no mapa (mestre)</button></div>';
   show({ label: 'Reforço', total: rodadas + (rodadas === 1 ? ' rodada' : ' rodadas'), det: esc(texto) });
   if (SES && typeof sesPublica === 'function') sesPublica({ label: ficha.nome + ' chama reforço', total: 'Vem!', det: esc(texto) + botaoMestre, mudo: false });
@@ -88,12 +149,21 @@ async function cpPoeReforco(faixa, grupos) {
       x: centro.x + (i % 4) * celula,
       y: centro.y + Math.floor(i / 4) * celula,
       dados: {
-        hp: pv, max: pv, ca: pb, cab: pb, pb0: { ca: pb, cab: pb },
+        hp: pv,
+        max: pv,
+        ca: pb,
+        cab: pb,
+        pb0: { ca: pb, cab: pb },
         /* Valor de Combate vale para atacar e defender; não se esquiva de balas (a Evasão só conta no corpo a corpo) */
-        esq: valor, ref: 6, mov: movTco, tco: movTco, // REF abaixo de 8: não se esquiva de balas
+        esq: valor,
+        ref: 6,
+        mov: movTco,
+        tco: movTco, // REF abaixo de 8: não se esquiva de balas
         armas: armas.map(([n, tp, dano, cap]) => ({ n, tp, dano, base: valor, cdt: 1, cap, mun: cap })),
         nota: 'Reforço policial: Valor de Combate ' + valor + ' para atacar e defender; não se esquiva de balas.',
-        temp: 0, cond: [], pub: false
+        temp: 0,
+        cond: [],
+        pub: false
       }
     });
   }

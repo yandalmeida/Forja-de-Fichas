@@ -12,8 +12,14 @@ function cpTesteContraDV(rotulo, base, modificador, partes, dv, seFalhar) {
   const termos = [...partes, ...(modificador ? [[modificador < 0 ? 'ferimento' : 'modificador', modificador]] : [])];
   const passou = rolagem.total > dv;
   const resultado = passou ? '<br><b>Passou.</b>' : `<br><b>Falhou${seFalhar ? ': ' + esc(seFalhar) : '.'}</b>`;
-  show({label: rotulo + ' (DV ' + dv + ')', total: rolagem.total, det: cpConta(rolagem, termos) + resultado,
-    isCrit: rolagem.explode, critTxt: rolagem.explode ? 'explodiu' : '', nat: rolagem.implode ? 1 : undefined});
+  show({
+    label: rotulo + ' (DV ' + dv + ')',
+    total: rolagem.total,
+    det: cpConta(rolagem, termos) + resultado,
+    isCrit: rolagem.explode,
+    critTxt: rolagem.explode ? 'explodiu' : '',
+    nat: rolagem.implode ? 1 : undefined
+  });
   return passou;
 }
 
@@ -28,7 +34,7 @@ function cpBaseConducao(ficha, chaveDoVeiculo) {
   return {
     base: calculo.at.ref + nivel + moto,
     modificador: calculo.mod,
-    partes: [['REF', calculo.at.ref], [nomePericia, nivel], ...(moto ? [['Moto', moto]] : [])],
+    partes: [['REF', calculo.at.ref], [nomePericia, nivel], ...(moto ? [['Moto', moto]] : [])]
   };
 }
 
@@ -44,24 +50,38 @@ function cpPerseguicaoHTML(motorista, veiculoToken) {
   const precisaAcao = conducao.base <= 9;
   const basico = precisaAcao
     ? `<button class="btn sm" data-a="cpConduz" data-v="${esc(veiculoToken.dados.veic)}">Manter o controle (DV 10)</button>
-       <small class="mute">Base ${conducao.base}: dirigir gasta a sua Ação toda rodada.</small>`
+       <small class="mute">Base` + ` ${conducao.base}: dirigir gasta a sua Ação toda rodada.</small>`
     : `<small class="mute">Base ${conducao.base}: dirigir é só movimento (não gasta a Ação).</small>`;
   /* a escolha fica guardada: o painel do token é redesenhado a cada mudança da mesa e a lista voltaria para a primeira */
-  const manobras = (CPR.MANOBRAS || []).map(([nome, dv]) => {
-    const valor = dv + '|' + nome;
-    return `<option value="${esc(valor)}"${valor === cpManobraEscolhida ? ' selected' : ''}>${esc(nome)} (DV ${dv})</option>`;
-  }).join('');
-  return `<div class="mpmont cpperse">${basico}
+  const manobras = (CPR.MANOBRAS || [])
+    .map(([nome, dv]) => {
+      const valor = dv + '|' + nome;
+      return `<option value="${esc(valor)}"${valor === cpManobraEscolhida ? ' selected' : ''}>${esc(nome)} (DV ${dv})</option>`;
+    })
+    .join('');
+  return (
+    `<div class="mpmont cpperse">${basico}
     <span class="row" style="gap:6px;flex-wrap:nowrap"><select data-perseman aria-label="Manobra">${manobras}</select>
-    <button class="btn sm" data-a="cpManobraMesa" data-v="${esc(veiculoToken.dados.veic)}">Manobrar</button></span>
-    <small class="mute">Manobra gasta a Ação e o Movimento; errar faz perder o controle. Ligar o veículo custa uma Ação e põe você no topo da iniciativa.</small></div>`;
+` +
+    `    <button class="btn sm" data-a="cpManobraMesa" data-v="${esc(veiculoToken.dados.veic)}">Manobrar</button>` +
+    `</span>
+    <small class="mute">Manobra gasta a Ação e o Movimento; errar faz perder o controle. Ligar o veículo custa uma Ação e põe` +
+    ` você no topo da iniciativa.</small></div>`
+  );
 }
 
 /* ---------- Encarada ---------- */
 function cpEncaradaDaFicha(ficha) {
   const calculo = cpCalc(ficha);
-  return {nome: ficha.nome || 'Você', base: calculo.at.cool + (+ficha.cp.rep || 0), modificador: calculo.mod,
-    partes: [['FRI', calculo.at.cool], ['Reputação', +ficha.cp.rep || 0]]};
+  return {
+    nome: ficha.nome || 'Você',
+    base: calculo.at.cool + (+ficha.cp.rep || 0),
+    modificador: calculo.mod,
+    partes: [
+      ['FRI', calculo.at.cool],
+      ['Reputação', +ficha.cp.rep || 0]
+    ]
+  };
 }
 /* lado do alvo marcado no mapa, quando é um PNJ do catálogo (sem reputação) */
 function cpEncaradaDoAlvo() {
@@ -69,7 +89,7 @@ function cpEncaradaDoAlvo() {
   const alvo = MP.toks.get([...MP.alvos][0]);
   const inimigo = alvo && alvo.dados && alvo.dados.ini && typeof cpIniDe === 'function' ? cpIniDe(alvo.dados.ini) : null;
   if (!inimigo || inimigo.at.fri == null) return null;
-  return {nome: nomeVisto(alvo), base: inimigo.at.fri, modificador: 0, partes: [['FRI', inimigo.at.fri]]};
+  return { nome: nomeVisto(alvo), base: inimigo.at.fri, modificador: 0, partes: [['FRI', inimigo.at.fri]] };
 }
 
 function cpEncarada() {
@@ -80,14 +100,20 @@ function cpEncarada() {
   const minha = cpRola(meu.base + meu.modificador);
   const linhaMinha = `<b>${esc(meu.nome)}</b>: ${cpConta(minha, meu.partes)}`;
   if (!outro) {
-    show({label: 'Encarada', total: minha.total, det: linhaMinha + '<br>O outro lado rola FRI + Reputação + 1d10; quem tirar menos recua ou fica com −2 contra o vencedor.'});
+    show({
+      label: 'Encarada',
+      total: minha.total,
+      det: linhaMinha + '<br>O outro lado rola FRI + Reputação + 1d10; quem tirar menos recua ou fica com −2 contra o vencedor.'
+    });
     return;
   }
   const dele = cpRola(outro.base + outro.modificador);
   const linhaDele = `<b>${esc(outro.nome)}</b>: ${cpConta(dele, outro.partes)}`;
-  const desfecho = minha.total === dele.total ? 'Empate: os dois ficam inseguros e nada acontece.'
-    : (minha.total > dele.total ? esc(outro.nome) : esc(meu.nome)) + ' perdeu: recua, ou fica com −2 em tudo contra quem venceu até derrotá-lo uma vez.';
-  show({label: 'Encarada', total: minha.total + ' × ' + dele.total, det: `${linhaMinha}<br>${linhaDele}<br><b>${desfecho}</b>`});
+  const desfecho =
+    minha.total === dele.total
+      ? 'Empate: os dois ficam inseguros e nada acontece.'
+      : (minha.total > dele.total ? esc(outro.nome) : esc(meu.nome)) + ' perdeu: recua, ou fica com −2 em tudo contra quem venceu até derrotá-lo uma vez.';
+  show({ label: 'Encarada', total: minha.total + ' × ' + dele.total, det: `${linhaMinha}<br>${linhaDele}<br><b>${desfecho}</b>` });
 }
 
 /* ---------- Agarramento, Estrangular e Derrubar (livro p. 177) ----------
@@ -163,14 +189,26 @@ function cpAgarrar() {
     const dele = cpRola(inimigo.briga);
     const ganhei = meu.total > dele.total;
     const linhas = `<b>${esc(ficha.nome)}</b>: ${cpConta(meu, partes)}<br><b>${esc(nome)}</b>: ${cpConta(dele, [['DES + Briga', inimigo.briga]])}`;
-    show({ label: 'Agarrar ' + nome, total: meu.total + ' × ' + dele.total, det: linhas + '<br><b>' + (ganhei ? 'Agarrou.' : 'Não conseguiu agarrar.') + '</b>' });
+    show({
+      label: 'Agarrar ' + nome,
+      total: meu.total + ' × ' + dele.total,
+      det: linhas + '<br><b>' + (ganhei ? 'Agarrou.' : 'Não conseguiu agarrar.') + '</b>'
+    });
     if (ganhei) cpAgarraComeca(alvo.id);
     return;
   }
-  const det = `<b>${esc(ficha.nome)}</b>: ${cpConta(meu, partes)}<br>${esc(nome)} rola DES + Briga + 1d10. Se ${esc(ficha.nome)} tirar mais, agarra (ou toma um objeto da mão dele).
-  <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" data-a="cpAgarraGanhou" data-v="${esc(alvo.id)}">Ganhei: agarrei</button></div>`;
+  const det =
+    `<b>${esc(ficha.nome)}</b>: ${cpConta(meu, partes)}<br>${esc(nome)} rola DES + Briga + 1d10. Se ${esc(ficha.nome)} tirar mais, agarra` +
+    ` (ou toma um objeto da mão dele).
+  <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" data-a="cpAgarraGanhou"` +
+    ` data-v="${esc(alvo.id)}">Ganhei: agarrei</button></div>`;
   show({ label: 'Agarrar ' + nome, total: meu.total, det, fica: true });
-  sesPublica({ label: ficha.nome + ' tenta agarrar ' + nome, total: meu.total, det: esc(nome + ' rola DES + Briga + 1d10 contra ' + meu.total + ' para não ser agarrado.'), mudo: false });
+  sesPublica({
+    label: ficha.nome + ' tenta agarrar ' + nome,
+    total: meu.total,
+    det: esc(nome + ' rola DES + Briga + 1d10 contra ' + meu.total + ' para não ser agarrado.'),
+    mudo: false
+  });
 }
 
 function cpAgarraComeca(alvoId) {
@@ -180,7 +218,12 @@ function cpAgarraComeca(alvoId) {
   MP.cpAgarra = { alvo: alvoId, rodadas: 0, rodada: '' };
   cpPoeEfeitoAgarrando(ficha, true);
   cpMarcaAgarraNoToken(alvoId);
-  sesPublica({ label: ficha.nome + ' agarrou ' + nomeVisto(alvo), total: '−2', det: esc('Os dois ficam com −2 em tudo; ' + nomeVisto(alvo) + ' não usa o Movimento e é arrastado. Para escapar: Ação de Agarrar e vencer DES + Briga.'), mudo: false });
+  sesPublica({
+    label: ficha.nome + ' agarrou ' + nomeVisto(alvo),
+    total: '−2',
+    det: esc('Os dois ficam com −2 em tudo; ' + nomeVisto(alvo) + ' não usa o Movimento e é arrastado. Para escapar: Ação de Agarrar e vencer DES + Briga.'),
+    mudo: false
+  });
 }
 
 function cpAgarraSolta(aviso) {
@@ -245,5 +288,5 @@ Object.assign(act, {
   },
   cpEncarada() {
     cpEncarada();
-  },
+  }
 });

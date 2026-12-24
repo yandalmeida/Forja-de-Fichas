@@ -16,10 +16,10 @@ const CP_SLOTS = [
   ['externo', 'Cyberware externo', 'Externo', ''],
   ['moda', 'Cibermoda', 'Cibermoda', ''],
   ['borg', 'Borgware', 'Borgware', ''],
-  ['outro', 'Outros', 'Outro', ''],
+  ['outro', 'Outros', 'Outro', '']
 ];
 /* estado da aba: peça aberta para editar (ab) e caixa com a escolha de catálogo aberta (add) */
-const CPY = {ab: -1, add: ''};
+const CPY = { ab: -1, add: '' };
 
 function cpSlotDe(peca) {
   const caixas = CP_SLOTS.filter(slot => slot[2] === peca.parte);
@@ -29,6 +29,6 @@ function cpSlotDe(peca) {
 /* a peça é a base da caixa? (o Neuroport também conta como base do neural) */
 function cpEhBase(slot, peca) {
   if (!slot[4]) return false;
-  const base = (window.CPR && CPR.CYBER.find(c => c[0] === slot[4]) || [])[1];
+  const base = ((window.CPR && CPR.CYBER.find(c => c[0] === slot[4])) || [])[1];
   return peca.n === base || (slot[4] === 'link_neural' && /^Neuroport$/.test(peca.n));
 }

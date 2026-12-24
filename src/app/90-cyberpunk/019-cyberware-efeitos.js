@@ -16,7 +16,15 @@ function cpCyberChaveDoNome(nome) {
   if (!cpCyberPorNome) {
     cpCyberPorNome = new Map(((window.CPR && CPR.CYBER) || []).map(y => [semAc(String(y[1]).toLowerCase()), y[0]]));
   }
-  return cpCyberPorNome.get(semAc(String(nome || '').toLowerCase().trim())) || '';
+  return (
+    cpCyberPorNome.get(
+      semAc(
+        String(nome || '')
+          .toLowerCase()
+          .trim()
+      )
+    ) || ''
+  );
 }
 /* quantas vezes cada chave está instalada */
 function cpCyberContagem(ficha) {
@@ -67,7 +75,9 @@ function cpCyberChipDePericia(ficha, pericia) {
   const p = cpPerDe(pericia);
   if (!p) return null;
   const nomeDaPericia = semAc(p[1].toLowerCase());
-  const temChip = (ficha.cp.cyber || []).some(item => cpCyberChaveDoNome(item.n) === 'chip_pericia' && semAc(String(item.nt || '').toLowerCase()).includes(nomeDaPericia));
+  const temChip = (ficha.cp.cyber || []).some(
+    item => cpCyberChaveDoNome(item.n) === 'chip_pericia' && semAc(String(item.nt || '').toLowerCase()).includes(nomeDaPericia)
+  );
   const nivel = +ficha.cp.per[pericia] || 0;
   return temChip && nivel < 3 ? ['Chip de Perícia', 3 - nivel] : null;
 }
@@ -172,7 +182,12 @@ function cpMunNoAtaque(arma) {
   if (!tipo[0]) return {};
   const efeitos = { ap: { ap: 1 }, borracha: { bor: 1 }, inc: { inc: 1 }, exp: { expm: 1 } };
   const soTexto = ['smart', 'ven', 'bio', 'sono'].includes(tipo[0]);
-  return { mt: tipo[0], mtn: tipo[1], ...(efeitos[tipo[0]] || {}), ...(soTexto ? { efe: 'Munição ' + tipo[1].toLowerCase() + ': ' + cpMunTexto(tipo[0]) } : {}) };
+  return {
+    mt: tipo[0],
+    mtn: tipo[1],
+    ...(efeitos[tipo[0]] || {}),
+    ...(soTexto ? { efe: 'Munição ' + tipo[1].toLowerCase() + ': ' + cpMunTexto(tipo[0]) } : {})
+  };
 }
 function cpMunSelectHTML(arma, i) {
   if (!arma.cap || CP_CC[cpArmaTipo(arma)]) return '';
