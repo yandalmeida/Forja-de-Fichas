@@ -1,7 +1,7 @@
 // Confere se formatar e cortar textos não mudou o que o código faz: compara a árvore de cada arquivo de src/app e src/mod com a
 // de um commit. Espaços, parênteses, aspas e textos cortados em pedaços ('a' + 'b', ou `a${x}` virando `a` + x quando x é texto)
-// contam como iguais; qualquer
-// outra diferença aparece. Uso: node ferramentas/mesmo-codigo.js [commit]   (padrão: origin/main)
+// contam como iguais; qualquer outra diferença aparece. Depois de renomear, passe o mapa: a árvore antiga é lida com os nomes novos.
+// Uso: node ferramentas/mesmo-codigo.js [commit] [mapa.json]   (padrão: origin/main)
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -11,8 +11,10 @@ const { textoCerto } = require('./texto-certo');
 
 const RAIZ = path.join(__dirname, '..');
 const COMMIT = process.argv[2] || 'origin/main';
+const MAPA = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : {};
 const git = (...args) => execFileSync('git', args, { cwd: RAIZ, encoding: 'utf8', maxBuffer: 1 << 28 });
-const SEM_VALOR = new Set(['start', 'end', 'raw', 'directive']);
+let nomesNovos = {}; // o mapa, enquanto a árvore antiga é lida
+const SEM_VALOR = new Set(['start', 'end', 'raw', 'directive', 'shorthand']);
 
 /* num módulo de várias partes o "export {a}" cita nomes de outro arquivo: vira um bloco só para ler */
 function ler(fonte) {
@@ -61,16 +63,21 @@ function resumo(no) {
 
 /* o nó campo a campo */
 function miolo(no) {
+  if (no.type === 'Identifier') return { type: 'Identifier', name: Object.hasOwn(nomesNovos, no.name) ? nomesNovos[no.name] : no.name };
   const igual = {};
   for (const [chave, valor] of Object.entries(no)) if (!SEM_VALOR.has(chave)) igual[chave] = resumo(valor);
   /* { 'a': 1 } e { a: 1 } são a mesma chave */
   if (no.type === 'Property' && !no.computed) igual.key = String(no.key.name ?? no.key.value);
+  /* depois do ponto é propriedade: o nome não muda */
+  if (no.type === 'MemberExpression' && !no.computed) igual.property = no.property.name;
   return igual;
 }
 
 const mudados = git('diff', '--name-only', '--diff-filter=M', COMMIT, '--', 'src/app', 'src/mod').split('\n').filter(f => f.endsWith('.js'));
 const diferentes = mudados.filter(arq => {
+  nomesNovos = MAPA;
   const antes = JSON.stringify(resumo(ler(git('show', COMMIT + ':' + arq))));
+  nomesNovos = {};
   const depois = JSON.stringify(resumo(ler(fs.readFileSync(path.join(RAIZ, arq), 'utf8'))));
   return antes !== depois;
 });
