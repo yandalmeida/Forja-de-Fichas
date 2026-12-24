@@ -32,6 +32,8 @@ function temporarioFontes(ficha, contas) {
       ic: '🜏',
       dica: v14 ? 'Ao reduzir um inimigo a 0 PV.' : 'Ao reduzir um inimigo a 0 PV, ou quando um inimigo cai a até 3 m de você.'
     });
+  const toque = typeof toqueDaMorteFonte === 'function' && toqueDaMorteFonte(ficha, contas); // monge da Longa Morte (208)
+  if (toque) fontes.push(toque);
   (ficha.inv || []).forEach(k => {
     const x = (window.INV || {})[k.split('#')[0]];
     if (!x || !x.fx || !x.fx.mag) return;
