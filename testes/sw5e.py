@@ -193,7 +193,7 @@ with sync_playwright() as p:
     E("location.hash='#tomo/poderes/'+Object.entries(SW5E.PODERES).find(([k,p])=>p.esc==='Sombra')[0]"); W(400)
     ok('Holocron: poder do lado sombrio projeta em vermelho',E("getComputedStyle(document.querySelector('.hc-proj')).getPropertyValue('--holoA').trim()")=='255 77 94')
     E("location.hash='#tomo/combate'"); W(600)
-    ok('Holocron: seção Combate com as 404 opções',g.locator('.hc-item').count()==404,g.locator('.hc-item').count())
+    ok('Holocron: seção Combate com as 423 opções',g.locator('.hc-item').count()==423,g.locator('.hc-item').count())
     E("location.hash='#tomo/bestiario'"); W(800); nb=g.locator('.hc-item').count()
     ok('Holocron: bestiário com os 272 inimigos',nb==272,nb)
     E("location.hash='#tomo/bestiario/trooper_flame'"); W(900); t=g.inner_text('#v-tomo')

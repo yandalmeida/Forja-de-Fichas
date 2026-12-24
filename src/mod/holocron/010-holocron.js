@@ -8,7 +8,7 @@ const SECOES = [
   ['classes', 'Classes', '⚔', 'As dez classes e seus arquétipos'],
   ['especies', 'Espécies', '🧬', 'Povos da galáxia'],
   ['antecedentes', 'Antecedentes', '📜', 'De onde o personagem vem'],
-  ['talentos', 'Talentos', '★', 'Talentos do livro básico'],
+  ['talentos', 'Talentos', '★', 'Vantagens de quem já tem estrada'],
   ['poderes', 'Poderes', '✦', 'Poderes da Força e de Tecnologia'],
   ['combate', 'Combate', '🗡', 'Manobras, formas, estilos, maestrias e opções de classe'],
   ['equipamento', 'Equipamento', '🔧', 'Armas, armaduras, escudos e itens'],
@@ -52,16 +52,16 @@ function verbetes() {
     L.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, livro: b.pk, texto: b.r, corpo: () => antecedenteHTML(b) });
   }
   for (const [id, t] of Object.entries(S.TALENTOS)) {
-    L.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', texto: t.r, corpo: () => talentoHTML(t) });
+    L.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', livro: t.pk, texto: t.r, corpo: () => talentoHTML(t) });
   }
   for (const [id, p] of Object.entries(S.PODERES)) {
-    L.push({ sec: 'poderes', id, n: p.n, sub: (p.nv ? p.nv + 'º círculo' : 'À vontade') + ' · ' + p.esc, texto: p.res, poder: p, corpo: () => poderHTML(p) });
+    L.push({ sec: 'poderes', id, n: p.n, sub: (p.nv ? p.nv + 'º círculo' : 'À vontade') + ' · ' + p.esc, livro: p.pk, texto: p.res, poder: p, corpo: () => poderHTML(p) });
   }
   /* opções de combate: chave com prefixo do grupo (m_ manobra, f_ forma, e_ estilo, x_ maestria) */
   for (const [grupo, prefixo, nome] of OPCOES_DE_COMBATE) {
     for (const [id, o] of Object.entries((S.OPCOES || {})[grupo] || {})) {
       const sub = o.cls ? quemUsaOpcao(o) : [nome + (o.tipo ? ' ' + o.tipo : ''), o.ativ].filter(Boolean).join(' · ');
-      L.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, texto: o.r, corpo: () => opcaoHTML(o, nome) });
+      L.push({ sec: 'combate', id: prefixo + id, n: o.n, sub, livro: o.pk, texto: o.r, corpo: () => opcaoHTML(o, nome) });
     }
   }
   const E = S.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
@@ -253,6 +253,8 @@ function listaHTML(sec) {
   const [, nome] = SECOES.find(s => s[0] === sec) || [];
   if (!nome) return semVerbete();
   let L = indice().filter(v => v.sec === sec);
+  /* seção que mistura o livro básico e os extras ganha o filtro de livro */
+  const livros = [...new Set(L.map(v => v.livro || 'basico'))];
   let filtros = '';
   if (sec === 'poderes') {
     filtros =
@@ -264,17 +266,12 @@ function listaHTML(sec) {
         .join('')}</select></div>`;
     L = L.filter(v => (!busca.escola || v.poder.esc === busca.escola) && (busca.circulo === '' || String(v.poder.nv) === busca.circulo));
     L.sort((a, b) => a.poder.nv - b.poder.nv || a.n.localeCompare(b.n, 'pt'));
-  } else {
-    /* seção que mistura o livro básico e o expandido ganha o filtro de livro */
-    const livros = [...new Set(L.map(v => v.livro || 'basico'))];
-    if (livros.length > 1) {
-      filtros =
-        `<div class="hc-filtros"><select id="hc-liv" aria-label="Livro"><option value="">Todos os livros</option>${livros
-          .map(l => `<option value="${l}"${busca.livro === l ? ' selected' : ''}>${nomeDoLivro(l)}</option>`)
-          .join('')}</select></div>`;
-      if (livros.includes(busca.livro)) L = L.filter(v => (v.livro || 'basico') === busca.livro);
-    }
-    L.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  } else L.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  if (livros.length > 1) {
+    const opcoes = livros.map(l => `<option value="${l}"${busca.livro === l ? ' selected' : ''}>${nomeDoLivro(l)}</option>`).join('');
+    const seletor = `<select id="hc-liv" aria-label="Livro"><option value="">Todos os livros</option>${opcoes}</select>`;
+    filtros = filtros ? filtros.replace(/<\/div>$/, seletor + '</div>') : `<div class="hc-filtros">${seletor}</div>`;
+    if (livros.includes(busca.livro)) L = L.filter(v => (v.livro || 'basico') === busca.livro);
   }
   return topo(nome, '#tomo') + filtros + `<p class="mute">${L.length} verbetes</p><div class="hc-lista">${L.map(linha).join('')}</div>`;
 }

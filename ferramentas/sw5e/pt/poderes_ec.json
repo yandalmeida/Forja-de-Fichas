@@ -1,0 +1,334 @@
+{
+ "poderes": {
+  "break": {
+   "nome": "Quebrar",
+   "req": "",
+   "r": "Causa 10 de dano de força num objeto que você veja e que ninguém esteja usando ou carregando, com um estrondo ouvido a 30 m. Mesmo que ele resista, cada criatura a até 1,5 m dele passa numa salvaguarda de DES ou sofre 1d4 de dano cinético pelos estilhaços. Nos níveis 5, 11 e 17, +10 no dano ao objeto e +1d4 no dos estilhaços."
+  },
+  "defensive_technique": {
+   "nome": "Técnica Defensiva",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte do poder. Se acertar, efeito normal e você fica protegido do alvo: se ele obrigar você a uma salvaguarda antes do começo do seu próximo turno, sofre 1d6 de dano psíquico, você soma 1d4 à salvaguarda e o poder acaba. No 5º nível, o ataque causa +1d6 de dano psíquico e a punição vira 2d6; os dois ganham +1d6 no 11º e no 17º."
+  },
+  "phaseshift": {
+   "nome": "Passo de Fase",
+   "req": "",
+   "r": "Rápido demais para olhos destreinados: move-se até 1,5 m sem provocar ataques de oportunidade."
+  },
+  "pyrokinesis": {
+   "nome": "Pirocinese",
+   "req": "",
+   "r": "Acende um cubo de 1,5 m de fogo no chão. Quem estiver ali ao conjurar passa numa salvaguarda de DES ou sofre 1d8 de dano de energia; o mesmo para quem entra pela primeira vez no turno ou termina o turno no fogo. Incendeia objetos inflamáveis soltos. 2d8 no 5º nível, 3d8 no 11º, 4d8 no 17º."
+  },
+  "wall_run": {
+   "nome": "Correr na Parede",
+   "req": "",
+   "r": "Até o fim do turno, escala com o seu deslocamento de caminhada e tem vantagem em testes de Acrobacia e Atletismo de movimento. Anda por paredes com as mãos livres, mas não pelo teto. Se ainda estiver na parede quando acabar e nada o segurar, cai."
+  },
+  "agile_defense": {
+   "nome": "Defesa Ágil",
+   "req": "",
+   "r": "Ao conjurar, já executa a ação Esquivar."
+  },
+  "force_current": {
+   "nome": "Corrente da Força",
+   "req": "Empurrão/Puxão da Força",
+   "r": "Cone de 4,5 m: cada criatura faz salvaguarda de FOR. Se falhar, sofre 3d6 de dano de força e, se for Grande ou menor, é empurrada 1,5 m; se passar, sofre só metade do dano. Objetos soltos Médios ou menores também são empurrados. Cada círculo acima do 1º: +1d6; a cada dois círculos, +1,5 m no empurrão."
+  },
+  "force_intuition": {
+   "nome": "Intuição da Força",
+   "req": "",
+   "r": "Usa o modificador de conjuração da Força no lugar do de DES na iniciativa. Uma vez durante o poder, se for surpreendido, ainda pode usar a reação e, no primeiro turno, uma ação que seja Disparada, Desengajar, Esquivar, Esconder ou Usar um Objeto."
+  },
+  "heighten_senses": {
+   "nome": "Sentidos Aguçados pela Força",
+   "req": "",
+   "r": "Percebe a mudança no ambiente antes dos outros: vantagem na iniciativa e +9 m de deslocamento até o fim do seu primeiro turno em combate."
+  },
+  "instinctive_movement": {
+   "nome": "Movimento Instintivo",
+   "req": "Correr na Parede",
+   "r": "Ganha 2 pontos de velocidade. Ao conjurar e depois como ação bônus, gasta um deles e, até o fim do turno: +1,5 m de deslocamento, resistência a dano de queda, ignora terreno difícil, escala com o deslocamento de caminhada (até no teto, com as mãos livres), salta +3 m em distância e +0,9 m em altura e não afunda em solo mole (líquido não conta). Se andar 6 m em linha reta até uma criatura, o primeiro ataque corpo a corpo com arma que acertar nela causa +1d4. Sem os pontos, o poder acaba. Cada círculo acima do 1º: +1d4 nesse dano; a cada dois círculos, mais um ponto."
+  },
+  "land_stride": {
+   "nome": "Passo da Terra",
+   "req": "",
+   "r": "Você e as criaturas que escolher a até 12 m não são atrasados por terreno natural, como lama, pedras, cipós e mato alto, e não deixam rastro. Escalar ainda custa o dobro."
+  },
+  "saber_assault": {
+   "nome": "Investida do Sabre",
+   "req": "Guarda do Sabre",
+   "r": "Conjura junto com a ação Atacar. A cada acerto corpo a corpo com arma, o alvo faz salvaguarda de DES ou sofre um efeito até o fim do próximo turno dele. 1º acerto: um nível de lento. 2º: 1d6 de dano cinético e sem reações. 3º: 2d6 de dano cinético e sem ação bônus. Acaba depois de três ataques. A cada dois círculos acima do 1º, +1d6 no dano do 2º e do 3º acerto."
+  },
+  "tapas": {
+   "nome": "Tapas",
+   "req": "",
+   "r": "A Força protege o seu corpo do clima: conta como adaptado ao frio e ao calor extremos."
+  },
+  "telepathic_link": {
+   "nome": "Elo Telepático",
+   "req": "Sussurro da Força",
+   "r": "Liga a sua mente à de uma criatura voluntária que tocar. Enquanto se virem, conversam por telepatia, mesmo sem idioma em comum (para responder, ela precisa entender algum). Não afeta droides nem constructos. No 3º círculo ou maior, dura até 1 hora com concentração, e se só um dos dois for surpreendido, age normalmente enquanto se virem."
+  },
+  "battlemind": {
+   "nome": "Mente de Batalha",
+   "req": "Precognição de Combate",
+   "r": "Prevê os golpes: sem armadura e sem escudo, +2 na CA contra ataques corpo a corpo e +3 contra ataques à distância. Não vale contra droides, constructos nem criaturas resistentes ou imunes a dano psíquico."
+  },
+  "improved_force_intuition": {
+   "nome": "Intuição da Força Aprimorada",
+   "req": "Intuição da Força",
+   "r": "Vantagem na iniciativa e +2 na CA enquanto durar. Até o fim do seu primeiro turno em combate, +3 m de deslocamento e +1d4 nas jogadas de ataque. Acaba se você falhar numa salvaguarda ou for acertado."
+  },
+  "improved_pyrokinesis": {
+   "nome": "Pirocinese Aprimorada",
+   "req": "Pirocinese",
+   "r": "Linha de fogo de 9 m por 1,5 m: cada criatura faz salvaguarda de DES e sofre 3d8 de dano de energia se falhar, metade se passar. Cada círculo acima do 2º: +1d8."
+  },
+  "kinetite": {
+   "nome": "Cinetita",
+   "req": "Relâmpago Contínuo",
+   "r": "Cria uma esfera de relâmpago de 1,5 m num espaço livre. Quem termina o turno a até 1,5 m dela faz salvaguarda de DES: 2d6 de dano elétrico, metade se passar. Como ação bônus, você a move até 9 m; se bater numa criatura, ela faz salvaguarda de DES (2d6 de dano cinético, metade se passar) e a esfera para. Passa por barreiras de 1,5 m e fossos de 3 m, incendeia objetos soltos e ilumina 6 m (mais 6 m de penumbra). Cada círculo acima do 2º: +1d6 nos dois danos."
+  },
+  "probe_mind": {
+   "nome": "Sondar a Mente",
+   "req": "Sentir Emoção",
+   "r": "Lê os pensamentos superficiais de uma criatura que veja a até 9 m (não funciona com INT 3 ou menos, sem idioma, droides ou constructos). Com uma ação, troca de alvo ou vai mais fundo: ela faz salvaguarda de SAB; se falhar, sofre 1d6 de dano psíquico e revela raciocínio, emoção e o que mais a ocupa, e você repete o dano com a ação nos turnos seguintes; se passar, o poder acaba. Ela percebe a sondagem e pode gastar a ação num teste de INT contra o seu teste de conjuração para encerrá-la. Também acha mentes escondidas a até 9 m, mesmo atrás de barreiras. Cada círculo acima do 2º: +1d6 no primeiro dano."
+  },
+  "pull_earthward": {
+   "nome": "Puxar para o Chão",
+   "req": "Propulsão da Força",
+   "r": "O alvo faz salvaguarda de FOR; se falhar, o deslocamento de voo cai a 0 enquanto o poder durar, e, se estiver no ar, desce 18 m por rodada até o chão."
+  },
+  "saber_strike": {
+   "nome": "Golpe do Sabre",
+   "req": "Investida do Sabre",
+   "r": "Move-se até o seu deslocamento e faz um ataque corpo a corpo com arma. Se acertar, +1d10 de dano do tipo da arma e o alvo passa numa salvaguarda de FOR ou cai. A cada dois círculos acima do 2º: +1d10."
+  },
+  "sense_shatterpoint": {
+   "nome": "Sentir Ponto de Ruptura",
+   "req": "Percepção de Combate",
+   "r": "Enxerga as falhas na defesa de uma criatura: até o fim do seu próximo turno, os seus dois próximos ataques contra ela têm vantagem."
+  },
+  "vitality_shield": {
+   "nome": "Escudo de Vitalidade",
+   "req": "Corpo da Força",
+   "r": "Sofre 2d8 de dano verdadeiro e ganha o dobro disso em PV temporários; se esse dano o deixaria a 0 PV, o poder falha. Enquanto tiver esses PV temporários, tem vantagem em salvaguardas de FOR, DES e CON. O que sobrar some no fim do poder. Cada círculo acima do 2º: +1d8 no dano."
+  },
+  "wakefulness": {
+   "nome": "Vigília",
+   "req": "Controle da Respiração",
+   "r": "Ignora os efeitos da exaustão, não precisa comer, beber nem dormir e nada o faz dormir à força. No descanso longo, basta passar as 8 horas em atividade leve. Se ainda tiver exaustão quando acabar, salvaguarda de CON CD 15 ou ganha mais um nível dela."
+  },
+  "art_of_movement": {
+   "nome": "Arte do Movimento",
+   "req": "Movimento Instintivo",
+   "r": "+3 m de deslocamento, salto triplicado, resistência a dano de queda, escala com o deslocamento de caminhada (até no teto, com as mãos livres; cai se terminar o turno lá sem se segurar), ignora terreno difícil, apertos e lentidão abaixo de 3 níveis. Uma vez, num ataque com arma no seu turno: vantagem, +1d10 de dano de força se acertar e, acertando ou não, voo igual ao de caminhada até o fim do turno."
+  },
+  "saber_slash": {
+   "nome": "Corte do Sabre",
+   "req": "Golpe do Sabre",
+   "r": "Com uma arma corpo a corpo que saiba usar, avança em linha reta até um espaço livre no alcance do poder (ataques de oportunidade contra você têm desvantagem) e atinge uma criatura ao alcance da arma. Ela faz salvaguarda de DES: sofre três vezes os dados da arma + 4d4 de dano de força, metade se passar. Cada círculo acima do 3º: +1d4."
+  },
+  "greater_pyrokinesis": {
+   "nome": "Pirocinese Maior",
+   "req": "Pirocinese Aprimorada",
+   "r": "Ergue uma muralha de fogo opaca de até 18 m por 6 m de altura, ou um anel de 6 m de diâmetro, com 30 cm de espessura. Quem estiver na área faz salvaguarda de DES: 5d8 de dano de energia, metade se passar. O lado que você escolher causa 5d8 a quem terminar o turno a até 3 m dele ou dentro da muralha; entrar nela pela primeira vez no turno também. Cada círculo acima do 4º: +1d8."
+  },
+  "improved_kinetite": {
+   "nome": "Cinetita Aprimorada",
+   "req": "Cinetita",
+   "r": "Cria uma esfera de relâmpago de 6 m de raio, que é terreno difícil. Quem estiver nela ao surgir ou terminar o turno ali passa numa salvaguarda de FOR ou sofre 2d6 de dano cinético. Como ação bônus, dispara um raio do centro contra uma criatura a até 18 m dele: ataque à distância da Força (com vantagem se o alvo estiver na esfera), 4d6 de dano elétrico. A até 9 m da esfera, ouvir tem desvantagem. Cada círculo acima do 4º: +1d6 em cada dano."
+  },
+  "saber_dance": {
+   "nome": "Dança do Sabre",
+   "req": "Animar Arma",
+   "r": "Uma vibroarma ou arma de luz sua gira ao seu redor num raio de 3 m e o acompanha; o seu deslocamento cai à metade. Quem entra na área pela primeira vez no turno ou começa o turno nela faz salvaguarda de DES: 4d10 de dano do tipo da arma, metade se passar. No fim, a arma pode voltar à sua mão. No 5º círculo ou maior, raio de 4,5 m; cada círculo acima do 4º: +1d10."
+  },
+  "saber_onslaught": {
+   "nome": "Fúria do Sabre",
+   "req": "Golpe do Sabre",
+   "r": "Até o fim do turno, o seu movimento não provoca ataques de oportunidade e você faz um ataque corpo a corpo com arma contra cada criatura de que se aproximar a até 1,5 m pela primeira vez no turno. Cada acerto causa +1d6 do tipo da arma, e o alvo passa numa salvaguarda de FOR ou é derrubado ou empurrado 1,5 m (à sua escolha). Cada círculo acima do 4º: +1d6."
+  },
+  "greater_kinetite": {
+   "nome": "Cinetita Maior",
+   "req": "Cinetita",
+   "r": "Cria uma esfera de relâmpago de 1,5 m num espaço livre. Quem estiver a até 1,5 m dela ao conjurar faz salvaguarda de DES: 5d8 de dano elétrico, metade se passar. Como ação bônus, você a move até 9 m em qualquer direção, inclusive para cima; se bater numa criatura, ela faz salvaguarda de DES (5d8 de dano cinético, metade se passar) e a esfera para. Cada círculo acima do 5º: +1d8 nos dois danos."
+  },
+  "reveal_shatterpoint": {
+   "nome": "Revelar Ponto de Ruptura",
+   "req": "Sentir Ponto de Ruptura",
+   "r": "Uma criatura que você veja faz salvaguarda de CAR. Se falhar, enquanto durar você tem vantagem nos ataques contra ela e ela tem desvantagem nos ataques contra você. Se passar, isso vale só para o próximo ataque de cada um."
+  },
+  "master_pyrokinesis": {
+   "nome": "Pirocinese Suprema",
+   "req": "Pirocinese Maior",
+   "r": "Tempestade de fogo em até dez cubos de 3 m ligados face a face, arrumados como quiser. Cada criatura na área faz salvaguarda de DES (uma vez só): 7d10 de dano de energia, metade se passar. Danifica objetos e incendeia os inflamáveis soltos."
+  },
+  "detonator": {
+   "nome": "Detonador",
+   "req": "",
+   "r": "Ataque à distância de tecnologia: 1d6 de dano de fogo no alvo, e cada criatura a até 1,5 m dele passa numa salvaguarda de DES ou sofre 1d4 de fogo. Cada dano ganha mais um dado nos níveis 5, 11 e 17."
+  },
+  "dismantle": {
+   "nome": "Desmontar",
+   "req": "",
+   "r": "Em 1 minuto, abre um rasgo ou quebra de até 30 cm num objeto ou estrutura comum que tocar e que outra criatura não esteja usando. Ou, com uma ação, faz um ataque corpo a corpo de tecnologia contra um droide ou constructo: 1d6 de dano de energia (2d6 no 5º nível, 3d6 no 11º, 4d6 no 17º)."
+  },
+  "itemize": {
+   "nome": "Contar Itens",
+   "req": "",
+   "r": "Descobre na hora a quantidade exata de um tipo de item a até 9 m. Precisa ser algo que você já manuseou e bem específico: \"meiloorun\", não \"fruta\"."
+  },
+  "production_values": {
+   "nome": "Efeitos Especiais",
+   "req": "",
+   "r": "Cria um efeito inofensivo: voz até três vezes mais alta ou alterada, luzes que piscam ou mudam de cor, tremor no chão, um som qualquer, olhos diferentes (todos por 1 minuto), uma porta ou janela destrancada que abre ou bate, ou a imagem ilusória de um objeto de até 1,5 m. Até três efeitos de 1 minuto por vez (6 no 5º nível, 9 no 11º, 12 no 17º); encerra um com uma ação. Quem investigar com a ação e vencer a sua CD percebe o truque."
+  },
+  "stinger": {
+   "nome": "Ferroada",
+   "req": "",
+   "r": "Dispara um dardo: ataque à distância de tecnologia, 1d8 de dano venenoso, e um humanoide ou fera atingido não recupera PV até o começo do seu próximo turno. 2d8 no 5º nível, 3d8 no 11º, 4d8 no 17º."
+  },
+  "tri_shot": {
+   "nome": "Tiro Triplo",
+   "req": "",
+   "r": "Escolhe até três criaturas a no máximo 3 m uma da outra; cada uma passa numa salvaguarda de DES ou sofre dano de energia: 1d4 se forem três, 1d6 se forem duas, 1d8 se for só uma. Mais um dado nos níveis 5, 11 e 17."
+  },
+  "warp_strike": {
+   "nome": "Golpe de Salto Espacial",
+   "req": "",
+   "r": "Faz um ataque corpo a corpo com arma como parte do poder. Se acertar, efeito normal e você se teleporta para um espaço livre a até 3 m; se ficar a até 1,5 m do alvo, ele não usa reações até o fim do próximo turno dele. O ataque causa +1d6 de dano de energia no 5º nível, 2d6 no 11º e 3d6 no 17º."
+  },
+  "adrenaline": {
+   "nome": "Adrenalina",
+   "req": "",
+   "r": "Uma descarga acelera os sentidos de uma criatura: ela rola a iniciativa com vantagem."
+  },
+  "aid_droid": {
+   "nome": "Socorrer Droide",
+   "req": "",
+   "r": "Um droide ou constructo que você veja usa a reação e recupera 1d6 + mod. de conjuração de tecnologia em PV. Cada círculo acima do 1º: +1d6."
+  },
+  "barrage": {
+   "nome": "Barragem",
+   "req": "",
+   "r": "Lança 4d6 projéteis, divididos como quiser entre até quatro criaturas. Cada uma faz salvaguarda de DES e sofre 1 de dano cinético por projétil, metade se passar. Cada círculo acima do 1º: +1d6 projéteis e mais um alvo."
+  },
+  "cryogenic_blow": {
+   "nome": "Golpe Criogênico",
+   "req": "",
+   "r": "O seu próximo acerto com arma causa +1d6 de dano de frio, e o alvo passa numa salvaguarda de FOR ou fica com um nível de lento enquanto o poder durar; repete a salvaguarda no começo de cada turno dele. Cada círculo acima do 1º: +1d6."
+  },
+  "delayed_detonator": {
+   "nome": "Detonador Retardado",
+   "req": "",
+   "r": "Lança um detonador num ponto; ele explode no começo do seu próximo turno, ou antes, com a sua reação. Cada criatura a até 1,5 m faz salvaguarda de DES: 1d8 de fogo e 1d8 cinético, metade se passar. Cada círculo acima do 1º: mais um detonador em outro ponto; explodem juntos e ninguém é afetado duas vezes."
+  },
+  "fabricate_minor_trap": {
+   "nome": "Montar Armadilha Simples",
+   "req": "",
+   "r": "Protege um raio de 9 m com uma armadilha bem escondida, que só se nota com SAB (Percepção) contra a sua CD. Uma vez, quando uma criatura que você veja entra ou se move ali, você a dispara com a reação. Blaster: DES, 2d10 de energia, metade se passar. Fosso: DES ou cai num buraco de 1,5 m por 4,5 m de profundidade; se passar, fica caído ao lado (não funciona em piso construído). Laço: FOR (Grandes ou maiores com vantagem) ou 1d6 cinético e contido até o começo do próximo turno dele; se passar, metade e para de se mover. Mantém tantas armadilhas quanto o mod. de conjuração. Cada círculo acima do 1º: +1d10, +1,5 m de fundo ou +1d6; a cada dois círculos, blaster em área (1,5 m de raio), fosso 1,5 m mais largo ou laço que ignora a vantagem de um tamanho a mais."
+  },
+  "jump_jet": {
+   "nome": "Jato de Salto",
+   "req": "",
+   "r": "Sobe até 6 m × o mod. de conjuração de tecnologia e avança na horizontal até 1,5 m × esse mod. No fim do turno, desce flutuando com segurança. Cada círculo acima do 1º: +6 m para cima e +1,5 m na horizontal."
+  },
+  "jump": {
+   "nome": "Salto Assistido",
+   "req": "",
+   "r": "A criatura que tocar tem a distância de salto triplicada."
+  },
+  "time_bomb": {
+   "nome": "Bomba-Relógio",
+   "req": "",
+   "r": "Ataque corpo a corpo de tecnologia: 2d6 de dano cinético e uma carga presa ao alvo (se errar, o poder acaba). Como ação bônus, você a detona: 1d8 de dano de fogo no mesmo turno, 2d8 no seguinte, e +1d8 por rodada de espera, até 6d8. O alvo pode gastar a ação num teste de FOR ou DES contra a sua CD para arrancá-la. Cada círculo acima do 1º: +1d6 no dano cinético."
+  },
+  "alter_self": {
+   "nome": "Alterar-se",
+   "req": "",
+   "r": "Escolhe uma mudança e pode trocá-la com uma ação. Aquática: respira na água e nada com o deslocamento de caminhada. Aparência: muda rosto, voz, altura e até espécie (não de orgânico para droide), sem mudar de tamanho nem de números. Armas naturais: o dado dos ataques desarmados sobe um degrau (1, d4, d6, d8), contam como aprimorados e têm +1 no ataque e no dano."
+  },
+  "burst_of_flame": {
+   "nome": "Rajada de Chamas",
+   "req": "",
+   "r": "Linha de fogo de 9 m por 1,5 m: cada criatura faz salvaguarda de DES e sofre 3d8 de dano de fogo, metade se passar. Cada círculo acima do 2º: +1d8."
+  },
+  "construct_droid": {
+   "nome": "Construir Droide",
+   "req": "",
+   "r": "Monta um droide Médio aliado: Sonda, Pirotécnico ou de Batalha. CA 11 + círculo; 20 PV (Sonda) ou 30, +10 por círculo acima do 2º; 9 m de caminhada (Sonda: voo de 18 m); FOR 18, DES 14, CON 16, INT 18, SAB 14, CAR 8; visão no escuro 18 m; resistência a necrótico, venenoso e psíquico, vulnerável a íon. Age logo depois de você e obedece às suas ordens; sem elas, usa Esquivar. Ataques por ação: metade do círculo, com o seu ataque de tecnologia. Blaster 18/72 m, 1d6 + 3 + círculo de energia; vibroarma (Batalha) 1d12 + 3 + círculo cinético; lança-chamas (Pirotécnico) em cone de 4,5 m, DES, 1d8 de fogo +1d8 por círculo acima do 2º, metade se passar. A Sonda sabe Percepção e mais uma perícia ou ferramenta."
+  },
+  "greater_energy_shield": {
+   "nome": "Escudo de Energia Maior",
+   "req": "",
+   "r": "Até o começo do próximo turno do alvo, ele tem +5 na CA, inclusive contra o ataque que disparou o poder, e não sofre dano de foguetes teleguiados."
+  },
+  "irradiate": {
+   "nome": "Irradiar",
+   "req": "",
+   "r": "Alvo faz salvaguarda de CON: 3d10 de dano necrótico e um nível de exaustão enquanto o poder durar; se passar, só metade do dano. Repete a salvaguarda no fim de cada turno dele para encerrar. Cada círculo acima do 2º: +1d10."
+  },
+  "jump_pad": {
+   "nome": "Plataforma de Salto",
+   "req": "",
+   "r": "Cria uma superfície elástica de 1,5 m. Quem você não liberou passa numa salvaguarda de DES ao entrar ou é jogado 3 m para cima e 1,5 m para um lado sorteado. Quem você liberou, ou quem passou, pode usar a reação para saltar dali com a distância multiplicada por 5."
+  },
+  "lesser_mislead": {
+   "nome": "Despistar Menor",
+   "req": "",
+   "r": "Você fica invisível e um duplo ilusório surge no seu lugar até o fim do seu próximo turno; a invisibilidade acaba se atacar ou conjurar. Com uma ação, move o duplo até o seu deslocamento e o faz falar e agir. Ele some ao ser atacado ou ao sofrer dano."
+  },
+  "spectrum_discharge": {
+   "nome": "Descarga de Espectro",
+   "req": "",
+   "r": "Dá a uma criatura voluntária uma carga ácida, de frio, fogo, elétrica, venenosa ou sônica. Enquanto durar, ela usa a ação para soltar um cone de 4,5 m: salvaguarda de DES, 3d6 desse tipo, metade se passar. Cada círculo acima do 2º: +1d6."
+  },
+  "transposition": {
+   "nome": "Transposição",
+   "req": "",
+   "r": "Outra criatura que você veja faz salvaguarda de CON (pode escolher falhar) ou é teleportada para um espaço livre à sua escolha dentro do alcance, onde caiba e tenha apoio. Cada círculo acima do 2º: +9 m de alcance."
+  },
+  "tune_up": {
+   "nome": "Regulagem",
+   "req": "",
+   "r": "Até seis droides ou constructos que você veja recuperam 2d8 + mod. de conjuração de tecnologia em PV cada. Cada círculo acima do 2º: +1d8."
+  },
+  "wire_tow": {
+   "nome": "Cabo de Reboque",
+   "req": "",
+   "r": "Ataque à distância de tecnologia: 2d10 de dano cinético e puxa o alvo até 7,5 m; num crítico, ele também cai. Se terminar a até 1,5 m de você e for no máximo um tamanho maior, fica agarrado; para escapar, usa Atletismo ou Acrobacia contra a sua CD. Acaba se errar ou se o agarrão terminar. Cada círculo acima do 2º: +1d10."
+  },
+  "instant_translocation": {
+   "nome": "Translocação Instantânea",
+   "req": "",
+   "r": "Quando um ataque vai acertá-lo: +5 na CA contra ele, teleporta-se até 9 m e faz um ataque com arma, com vantagem, contra quem atacou. Cada círculo acima do 3º: +3 m no teleporte."
+  },
+  "mutate_augment": {
+   "nome": "Mutação e Implante",
+   "req": "",
+   "r": "Escolhe três: corpo flexível (vantagem contra agarrar e conter; ignora terreno difícil e apertos); um braço a mais (pode pegar duas vezes; itens de só dois braços valem por vez); antenas com sentido sísmico de 9 m; membros longos (+1,5 m de alcance corpo a corpo no seu turno); escavar com o deslocamento de caminhada; pele dura (CA mínima 16); uma opção de Alterar-se (repetível, com opções diferentes); Aderência Magnética em qualquer superfície; escalar com o deslocamento de caminhada; um efeito de Iluminação da Força. Cada círculo acima do 3º: mais uma."
+  },
+  "fabricate": {
+   "nome": "Fabricar",
+   "req": "",
+   "r": "Transforma matéria-prima que você veja em produtos do mesmo material, como uma ponte de troncos ou roupas de couro. Até tamanho Grande (cubo de 3 m), ou Médio se for metal, pedra ou outro mineral. A qualidade acompanha a do material. Não cria criaturas nem itens aprimorados; joias, armas, vidro e armaduras exigem proficiência na ferramenta certa."
+  },
+  "skill_protocol": {
+   "nome": "Protocolo Especialista",
+   "req": "",
+   "r": "Um droide ou constructo voluntário que tocar ganha especialização numa perícia ou ferramenta em que já seja proficiente e que ainda não tenha a proficiência dobrada."
+  },
+  "disassemble": {
+   "nome": "Desfazer em Peças",
+   "req": "",
+   "r": "Um objeto montado de até 45 kg que tocar se separa nas peças que o formam. Se uma criatura o estiver usando, carregando ou operando, ela faz salvaguarda de INT; se passar, nada acontece."
+  },
+  "squad_shield": {
+   "nome": "Escudo de Esquadrão",
+   "req": "",
+   "r": "Esfera de proteção de 3 m de raio. Poderes de tecnologia (e da Força que causem dano de energia ou elétrico) de 7º círculo ou menor vindos de fora não afetam quem está dentro. Também barra projéteis, explosões e perigos como desabamentos ou lava. Cada círculo acima do 7º: +3 m de raio e bloqueia poderes de um círculo a mais."
+  }
+ }
+}

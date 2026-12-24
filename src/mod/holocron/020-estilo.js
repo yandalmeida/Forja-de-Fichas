@@ -80,7 +80,7 @@ const ESTILO_DO_HOLOCRON = `
 .hc-item:hover,.hc-item:focus-visible{border-color:var(--holo);background:linear-gradient(90deg,rgb(var(--holoA)/.16),var(--panel) 60%)}
 .hc-item:hover::before{opacity:1}.hc-item small{color:var(--mute);font-size:13px}
 .hc-item[data-lado=sombra]::before{background:#ff4d5e;box-shadow:0 0 8px #ff4d5e}
-.hc-filtros{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.hc-filtros select{min-height:44px;max-width:100%}
+.hc-filtros{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.hc-filtros select{min-height:44px;width:auto;flex:1 1 200px;max-width:320px}
 .hc-sub{margin:-8px 0 14px;color:var(--mute)}
 
 /* verbete: uma projeção (cantos de mira, varredura e uma faixa de luz que materializa o texto de baixo para cima) */

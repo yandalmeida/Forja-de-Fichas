@@ -1,0 +1,464 @@
+{
+ "talentos": {
+  "adaptable_fading": {
+   "nome": "Desgaste Adaptável",
+   "req": "4º nível",
+   "r": "+1 em FOR ou CON. Num ataque com FOR, pode somar metade do mod. de CON, e vice-versa. Usos iguais ao bônus de proficiência por descanso longo. Quando um efeito seu pede salvaguarda de FOR, pode pedir de CON, e vice-versa. Usos iguais ao bônus de proficiência por descanso longo."
+  },
+  "flexible_rending": {
+   "nome": "Dilaceração Flexível",
+   "req": "4º nível",
+   "r": "+1 em DES ou INT. Num ataque com DES, pode somar metade do mod. de INT, e vice-versa. Usos iguais ao bônus de proficiência por descanso longo. Quando um efeito seu pede salvaguarda de DES, pode pedir de INT, e vice-versa. Usos iguais ao bônus de proficiência por descanso longo."
+  },
+  "versatile_withering": {
+   "nome": "Definhamento Versátil",
+   "req": "4º nível",
+   "r": "+1 em SAB ou CAR. Num ataque com SAB, pode somar metade do mod. de CAR, e vice-versa. Usos iguais ao bônus de proficiência por descanso longo. Quando um efeito seu pede salvaguarda de SAB, pode pedir de CAR, e vice-versa. Usos iguais ao bônus de proficiência por descanso longo."
+  },
+  "auditory_dampening": {
+   "nome": "Ouvidos Blindados",
+   "req": "",
+   "r": "+1 em CON, INT ou SAB. Surdo, ainda faz testes que dependam de ouvir, com desvantagem, em vez de falhar. Vantagem em salvaguardas contra dano sônico."
+  },
+  "augmented_cyborg": {
+   "nome": "Ciborgue Ampliado",
+   "req": "Fera ou humanoide",
+   "r": "+1 em um atributo à escolha. Recebe um implante cibernético padrão que não ocupa o limite de implantes, mas conta no total para os efeitos colaterais."
+  },
+  "blinding_agility": {
+   "nome": "Agilidade Ofuscante",
+   "req": "12º nível, DES 20",
+   "r": "Proficiência em salvaguardas de DES (ou especialização, se já tiver). Armas sem as propriedades duas mãos e especial contam como de acuidade para você. Ataques de oportunidade contra você têm desvantagem."
+  },
+  "casting_specialist": {
+   "nome": "Especialista em Conjuração",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Escolhe Força ou tecnologia: +1 na CD e no ataque desses poderes. Uma vez por turno, num poder com ataque ou salvaguarda, tem vantagem num ataque ou faz uma criatura rolar a salvaguarda com vantagem ou desvantagem. Uma vez por turno, num poder sem ataque, teste nem salvaguarda, troca pelo máximo ou mínimo até metade do bônus de proficiência (para cima) dos dados. O mesmo poder ou criatura só volta a ser afetado depois de um descanso curto ou longo. Pode ser escolhido duas vezes, um para cada tipo."
+  },
+  "chemical_buffer": {
+   "nome": "Barreira Química",
+   "req": "",
+   "r": "+1 em DES, CON ou INT. Não pode ser desintegrado e ignora o primeiro nível de corroído que receber. Vantagem em salvaguardas contra dano ácido."
+  },
+  "close_quarters_caster": {
+   "nome": "Conjurador de Curta Distância",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Inimigos a até 1,5 m não dão desvantagem nos seus ataques à distância com poderes, e contra alvos a até 9 m eles ignoram meia cobertura e três quartos. Aprende um poder à vontade que peça jogada de ataque; usa INT para tecnologia e SAB ou CAR (conforme o lado) para a Força."
+  },
+  "combat_caster": {
+   "nome": "Conjurador de Combate",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Quem tira 1 na salvaguarda contra um poder seu de dano sofre o dano máximo dos dados. Aprende um poder à vontade que peça salvaguarda; usa INT para tecnologia e SAB ou CAR (conforme o lado) para a Força."
+  },
+  "companion_keeper": {
+   "nome": "Dono de Companheiro",
+   "req": "4º nível",
+   "r": "Ganha um companheiro, com uma das naturezas de companheiro do conteúdo expandido (combine a ficha dele com o mestre)."
+  },
+  "cunning_forcecaster": {
+   "nome": "Conjurador da Força Astuto",
+   "req": "Conjurar poderes da Força",
+   "r": "+1 em INT. Escolhe SAB ou CAR: pode usar INT no lugar desse atributo para conjurar poderes da Força e para calcular os pontos de Força."
+  },
+  "cunning_intellect": {
+   "nome": "Intelecto Astuto",
+   "req": "12º nível, INT 20",
+   "r": "Proficiência em salvaguardas de INT (ou especialização, se já tiver). No treinamento entre aventuras, soma o bônus de proficiência ao teste (o dobro, se já somava; vantagem, se já dobrava). Testes de INT sem proficiência somam metade dela, e um d20 abaixo de metade do seu nível pode ser trocado pelo seu nível."
+  },
+  "customized_droid": {
+   "nome": "Droide Personalizado",
+   "req": "Droide",
+   "r": "+1 em um atributo à escolha. Recebe uma personalização de droide padrão que não ocupa o limite de personalizações, mas conta no máximo de peças ou protocolos."
+  },
+  "double_weapon_casting": {
+   "nome": "Conjuração com Arma Dupla",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "+1 em INT, SAB ou CAR. Ao conjurar com a ação um poder que pede um ataque com arma, usando com as duas mãos uma arma leve e dupla, pode usar a ação bônus para o combate com arma dupla."
+  },
+  "two_weapon_casting": {
+   "nome": "Conjuração com Duas Armas",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "+1 em INT, SAB ou CAR. Ao conjurar com a ação um poder que pede um ataque com arma, usando uma arma leve numa das mãos, pode usar a ação bônus para o combate com duas armas."
+  },
+  "dual_focused_caster": {
+   "nome": "Concentração Dupla",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Mantém a concentração em dois poderes, gastando a ação de cada rodada seguinte nisso. No fim de cada turno, salvaguarda de CON (CD 10 + rodadas completas com os dois) ou perde ambos; pode largar um deles sem ação. Ao sofrer dano, a CD é 10 + a soma dos círculos ou metade do dano, o que for maior, e falhar encerra os dois."
+  },
+  "dutifully_deployed": {
+   "nome": "A Postos",
+   "req": "",
+   "r": "+1 em um atributo à escolha. Ganha 1 graduação num posto de nave à escolha, sem contar no prestígio, e o seu máximo de graduações sobe 1 (cada posto continua limitado a 5)."
+  },
+  "electrical_grounding": {
+   "nome": "Aterramento Elétrico",
+   "req": "",
+   "r": "+1 em INT, SAB ou CAR. Chocado, no começo de cada turno escolhe se pode usar a reação ou se pode usar ação e ação bônus. Vantagem em salvaguardas contra dano elétrico."
+  },
+  "exalted_awareness": {
+   "nome": "Consciência Elevada",
+   "req": "12º nível, SAB 20",
+   "r": "Proficiência em salvaguardas de SAB (ou especialização, se já tiver). Criaturas a até 18 m têm desvantagem para se esconder de você. Com uma ação, sem estar cego ou surdo, sente ilusões e outros enganos dos sentidos a até 9 m, sem saber o que escondem. Uma vez por descanso curto ou longo."
+  },
+  "exotic_weapon_training": {
+   "nome": "Treino com Armas Exóticas",
+   "req": "",
+   "r": "+1 em FOR, DES ou CON. Proficiência em três armas exóticas; precisa já ser proficiente em todas as armas simples e marciais da categoria de cada uma."
+  },
+  "force_frustrater": {
+   "nome": "Teimoso contra a Força",
+   "req": "",
+   "r": "+1 em FOR, SAB ou CAR. Poderes da Força que o movem contra a sua vontade só o levam até metade da distância. Vantagem em salvaguardas contra dano de força."
+  },
+  "improved_force_sensitive": {
+   "nome": "Sensível à Força Aprimorado",
+   "req": "Conjurar poderes da Força de 2º círculo",
+   "r": "Aprende um poder da Força à vontade e um de 3º círculo, que conjura uma vez por descanso longo. Usa SAB ou CAR, conforme o lado do poder."
+  },
+  "greater_force_sensitive": {
+   "nome": "Sensível à Força Maior",
+   "req": "Conjurar poderes da Força de 3º círculo",
+   "r": "Aprende um poder da Força à vontade e um de 4º círculo, que conjura uma vez por descanso longo. Usa SAB ou CAR, conforme o lado do poder."
+  },
+  "master_force_sensitive": {
+   "nome": "Sensível à Força Supremo",
+   "req": "Conjurar poderes da Força de 4º círculo",
+   "r": "Aprende um poder da Força à vontade e um de 5º círculo, que conjura uma vez por descanso longo. Usa SAB ou CAR, conforme o lado do poder."
+  },
+  "improved_tech_dabbler": {
+   "nome": "Curioso em Tecnologia Aprimorado",
+   "req": "Conjurar poderes de tecnologia de 2º círculo",
+   "r": "Aprende um poder de tecnologia à vontade e um de 3º círculo, que conjura uma vez por descanso longo. Usa INT e precisa do wristpad."
+  },
+  "greater_tech_dabbler": {
+   "nome": "Curioso em Tecnologia Maior",
+   "req": "Conjurar poderes de tecnologia de 3º círculo",
+   "r": "Aprende um poder de tecnologia à vontade e um de 4º círculo, que conjura uma vez por descanso longo. Usa INT e precisa do wristpad."
+  },
+  "master_tech_dabbler": {
+   "nome": "Curioso em Tecnologia Supremo",
+   "req": "Conjurar poderes de tecnologia de 4º círculo",
+   "r": "Aprende um poder de tecnologia à vontade e um de 5º círculo, que conjura uma vez por descanso longo. Usa INT e precisa do wristpad."
+  },
+  "heat_shielded": {
+   "nome": "À Prova de Calor",
+   "req": "",
+   "r": "+1 em DES, CON ou INT. Vantagem em salvaguardas de CON contra exaustão por calor extremo e em salvaguardas contra dano de fogo. Encerra a condição incendiado em si mesmo com uma ação bônus, em vez da ação."
+  },
+  "investigative_attunement": {
+   "nome": "Sintonia Investigativa",
+   "req": "4º nível",
+   "r": "+1 em um atributo à escolha. Pode se sintonizar com um item a mais. Vantagem em testes para identificar itens. Uma vez por descanso longo, toca um objeto por 10 minutos e descobre as propriedades, o uso, as cargas, se exige sintonia e os poderes que o afetam ou criaram."
+  },
+  "well_insulated": {
+   "nome": "Bem Agasalhado",
+   "req": "",
+   "r": "+1 em DES, CON ou INT. Vantagem em salvaguardas de CON contra exaustão por frio extremo e em salvaguardas contra dano de frio. Cada nível de lento só tira 1,5 m do deslocamento, a não ser que o zerasse."
+  },
+  "metabolic_tolerance": {
+   "nome": "Tolerância Metabólica",
+   "req": "",
+   "r": "+1 em CON, INT ou CAR. Com uma ação ou ação bônus, gasta um dado de vida para encerrar a condição envenenado em si mesmo. Vantagem em salvaguardas contra dano venenoso."
+  },
+  "mindful_meditator": {
+   "nome": "Meditador Atento",
+   "req": "",
+   "r": "+1 em INT, SAB ou CAR. Precisa de só 3 horas de sono no descanso longo e, se for interrompido, basta completá-lo. Vantagem em salvaguardas contra dano psíquico."
+  },
+  "mounted_caster": {
+   "nome": "Conjurador Montado",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Montado e sem estar incapacitado: um poder que afete só você também pode afetar a montaria; vantagem em ataques corpo a corpo com poderes contra quem está a pé e é menor que ela; e em salvaguardas de DES para metade do dano, a montaria não sofre nada se passar e só metade se falhar."
+  },
+  "muscled_menace": {
+   "nome": "Ameaça Musculosa",
+   "req": "FOR 13, tamanho Médio",
+   "r": "+1 em FOR e +1,5 m de deslocamento. DES soma no máximo +3 na CA e nas salvaguardas de DES. Conta como Grande Demais: armas de luz e vibroarmas que não sejam leves nem tenham a propriedade Destreza são pesadas para você, e a Força exigida pelos blasters cai um degrau (no 11, é ignorada)."
+  },
+  "overwhelming_presence": {
+   "nome": "Presença Avassaladora",
+   "req": "12º nível, CAR 20",
+   "r": "Proficiência em salvaguardas de CAR (ou especialização, se já tiver). Consciente, até cinco aliados a até 9 m que o vejam ou ouçam somam o seu mod. de CAR a uma salvaguarda de INT, SAB ou CAR (cada um, uma vez por descanso curto ou longo). Com uma ação, até cinco criaturas a até 9 m fazem salvaguarda de SAB (CD 8 + proficiência + mod. de CAR; com vantagem se estiverem em luta com o grupo) ou, por 1 minuto, têm desvantagem para perceber qualquer um que não seja você."
+  },
+  "quick_caster": {
+   "nome": "Conjurador Veloz",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Depois de conjurar um poder com a ação bônus, pode usar a ação para outro de círculo até metade do bônus de proficiência (para baixo). Uma vez por descanso longo, conjura com a ação bônus sem gastar pontos um poder de círculo até o bônus de proficiência."
+  },
+  "savage_shorty": {
+   "nome": "Baixinho Feroz",
+   "req": "FOR 13, tamanho Pequeno",
+   "r": "+1 em FOR e +1,5 m de deslocamento. Perde o traço Porte Pequeno."
+  },
+  "tiny_terror": {
+   "nome": "Terror Miúdo",
+   "req": "FOR 13, tamanho Miúdo",
+   "r": "+1 em FOR e +1,5 m de deslocamento. Perde o traço Tamanico e o limite de +3 de FOR em ataque e dano, e passa a ter Porte Pequeno: sem escudos pesados, armas marciais de duas mãos só se forem leves e versáteis marciais só com as duas mãos."
+  },
+  "sniping_caster": {
+   "nome": "Conjurador de Precisão",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Dobra o alcance dos poderes com jogada de ataque, e os seus ataques à distância com poderes ignoram cobertura de um quarto, meia e três quartos. Aprende um poder à vontade que peça jogada de ataque; usa INT para tecnologia e SAB ou CAR (conforme o lado) para a Força."
+  },
+  "spiritual_techcaster": {
+   "nome": "Tecnoconjurador Espiritual",
+   "req": "Conjurar poderes de tecnologia",
+   "r": "+1 em SAB ou CAR. Pode usar o atributo escolhido no lugar de INT para conjurar poderes de tecnologia e para calcular os pontos de tecnologia."
+  },
+  "titan_s_power": {
+   "nome": "Força de Titã",
+   "req": "12º nível, FOR 20",
+   "r": "Proficiência em salvaguardas de FOR (ou especialização, se já tiver). Ignora a propriedade duas mãos das armas em que é proficiente. Ao errar um ataque corpo a corpo com arma, o alvo ainda sofre o seu mod. de FOR em dano do tipo da arma."
+  },
+  "total_reconstruction": {
+   "nome": "Reconstrução Total",
+   "req": "Fera ou humanoide",
+   "r": "+1 em um atributo à escolha. Vira mais máquina que gente: escolhe uma classe de droide (I a V ou rastreador) e conta também como esse tipo. Resistência a dano necrótico e venenoso, imune a veneno e doença, não come nem bebe e conjura tecnologia sem foco. Vulnerável a íon e com desvantagem em salvaguardas contra dano de íon e elétrico. Não sente nem usa a Força, nem pega níveis em classes dela. Troca implantes cibernéticos e mutações por personalizações de droide."
+  },
+  "unnatural_resilience": {
+   "nome": "Resiliência Sobrenatural",
+   "req": "12º nível, CON 20",
+   "r": "Proficiência em salvaguardas de CON (ou especialização, se já tiver). Poderes, medpacs e outros efeitos aprimorados curam em você no mínimo metade do seu nível + mod. de CON (até o máximo que o efeito poderia curar). Soma o mod. de CON às salvaguardas contra a morte."
+  },
+  "vigorous_virility": {
+   "nome": "Vitalidade Vigorosa",
+   "req": "",
+   "r": "+1 em CON, INT ou CAR. Com uma ação, gasta um dado de vida para encerrar a condição enfraquecido em si mesmo. Uma vez por descanso longo, ao terminar um descanso curto, gasta um dado de vida para tirar 1 nível de exaustão. Vantagem em salvaguardas contra dano necrótico."
+  },
+  "war_caster": {
+   "nome": "Conjurador de Guerra",
+   "req": "4º nível, conjurar poderes da Força ou de tecnologia",
+   "r": "Vantagem em salvaguardas de CON para manter a concentração ao sofrer dano. Uma vez por rodada, no lugar de um ataque de oportunidade, usa a reação para conjurar contra a criatura um poder de 1 ação que tenha só ela como alvo."
+  },
+  "class_improvement_berserker": {
+   "nome": "Melhoria de Classe: Berserker",
+   "req": "4º nível, 3 níveis de Berserker",
+   "r": "+1 em um atributo à escolha. Quando uma criatura termina o turno a até 4,5 m de você, pode usar a reação para andar até metade do deslocamento na direção dela, sem provocar ataques de oportunidade."
+  },
+  "multiclass_improvement_berserker": {
+   "nome": "Melhoria Multiclasse: Berserker",
+   "req": "4º nível, 3 níveis de Berserker",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: metade dos níveis da outra classe conta como Berserker para o número de fúrias e o bônus de dano em fúria."
+  },
+  "splashclass_improvement_berserker": {
+   "nome": "Toque de Classe: Berserker",
+   "req": "4º nível, nenhum nível de Berserker",
+   "r": "Como ação bônus, sem armadura pesada, entra em fúria por 1 minuto: vantagem em testes e salvaguardas de FOR, +2 no dano corpo a corpo com FOR e resistência a dano cinético e de energia; não conjura nem mantém concentração. Acaba antes se cair inconsciente, vestir armadura pesada ou passar um turno sem atacar nem sofrer dano. Um uso por descanso longo (dois no 11º nível)."
+  },
+  "class_improvement_consular": {
+   "nome": "Melhoria de Classe: Consular",
+   "req": "4º nível, 3 níveis de Consular",
+   "r": "+1 em um atributo à escolha. No fim de um descanso longo, troca um poder da Força que conhece por outro, de círculo até o seu máximo."
+  },
+  "multiclass_improvement_consular": {
+   "nome": "Melhoria Multiclasse: Consular",
+   "req": "4º nível, 3 níveis de Consular",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: metade dos níveis da outra classe soma à metade dos níveis de Consular na Recuperação da Força, e você ganha 1 ponto de Força por nível da outra classe."
+  },
+  "splashclass_improvement_consular": {
+   "nome": "Toque de Classe: Consular",
+   "req": "4º nível, nenhum nível de Consular, conjurar poderes da Força",
+   "r": "Aprende uma opção de Conjuração Fortalecida do Consular (duas no 11º nível) e gasta pontos de Força a mais para modificar os poderes. Gasta assim no máximo tantos pontos quanto o bônus de proficiência por descanso longo."
+  },
+  "class_improvement_engineer": {
+   "nome": "Melhoria de Classe: Engenheiro",
+   "req": "4º nível, 3 níveis de Engenheiro",
+   "r": "+1 em um atributo à escolha. Quem tem um dado da sua Aptidão Potente e conjura um poder pode gastá-lo e somá-lo a uma rolagem de dano ou cura do poder (vale para um alvo só)."
+  },
+  "multiclass_improvement_engineer": {
+   "nome": "Melhoria Multiclasse: Engenheiro",
+   "req": "4º nível, 3 níveis de Engenheiro",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: os níveis da outra classe contam como Engenheiro para o tamanho do dado e os usos da Aptidão Potente, e você ganha 1 ponto de tecnologia a cada dois níveis dela."
+  },
+  "splashclass_improvement_engineer": {
+   "nome": "Toque de Classe: Engenheiro",
+   "req": "4º nível, nenhum nível de Engenheiro",
+   "r": "Como ação bônus, dá um d4 de Aptidão Potente a outra criatura a até 18 m que o ouça. Em até 10 minutos, ela o soma a um teste, ataque ou salvaguarda, depois de ver o d20 e antes do resultado. Cada criatura só tem um por vez. Usos iguais ao bônus de proficiência por descanso longo."
+  },
+  "class_improvement_fighter": {
+   "nome": "Melhoria de Classe: Guerreiro",
+   "req": "4º nível, 3 níveis de Guerreiro",
+   "r": "+1 em um atributo à escolha. No fim de um descanso longo, troca um estilo de luta que conhece por outro que ainda não tenha."
+  },
+  "multiclass_improvement_fighter": {
+   "nome": "Melhoria Multiclasse: Guerreiro",
+   "req": "4º nível, 3 níveis de Guerreiro",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: metade dos níveis da outra classe conta como Guerreiro para a cura de Retomar o Fôlego e para o tamanho e o número dos dados de superioridade."
+  },
+  "splashclass_improvement_fighter": {
+   "nome": "Toque de Classe: Guerreiro",
+   "req": "4º nível, nenhum nível de Guerreiro",
+   "r": "Aprende uma manobra do Guerreiro (duas no 11º nível) e tem tantos d4 de superioridade quanto o bônus de proficiência, que voltam no descanso longo. Uma manobra por ataque, cada uma uma vez por turno. CD = 8 + proficiência + mod. de FOR ou DES."
+  },
+  "class_improvement_guardian": {
+   "nome": "Melhoria de Classe: Guardião",
+   "req": "4º nível, 3 níveis de Guardião",
+   "r": "+1 em um atributo à escolha. Como ação bônus, gasta um uso de Canalizar a Força para recuperar 2 pontos de Força. Usos iguais ao bônus de proficiência por descanso longo."
+  },
+  "multiclass_improvement_guardian": {
+   "nome": "Melhoria Multiclasse: Guardião",
+   "req": "4º nível, 3 níveis de Guardião",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: metade dos níveis da outra classe conta como Guardião para os dados dos Golpes Focados e os usos de Canalizar a Força."
+  },
+  "splashclass_improvement_guardian": {
+   "nome": "Toque de Classe: Guardião",
+   "req": "4º nível, nenhum nível de Guardião, conjurar poderes da Força",
+   "r": "Ao acertar um ataque corpo a corpo com arma, gasta pontos de Força para causar +1d8 de dano da arma por ponto (até 2d8 por acerto). Gasta assim no máximo tantos pontos quanto o bônus de proficiência por descanso longo."
+  },
+  "class_improvement_monk": {
+   "nome": "Melhoria de Classe: Monge",
+   "req": "4º nível, 3 níveis de Monge",
+   "r": "+1 em um atributo à escolha. Com uma ação, gasta 2 pontos de foco, rola um dado de Artes Marciais e recupera o resultado + mod. de SAB ou CAR (à escolha, mínimo 1) em PV."
+  },
+  "multiclass_improvement_monk": {
+   "nome": "Melhoria Multiclasse: Monge",
+   "req": "4º nível, 3 níveis de Monge",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: os níveis da outra classe contam como Monge para o tamanho do dado de Artes Marciais."
+  },
+  "splashclass_improvement_monk": {
+   "nome": "Toque de Classe: Monge",
+   "req": "4º nível, nenhum nível de Monge",
+   "r": "Como ação bônus, pode dar um ataque desarmado (ou um a mais, se já podia), Desengajar (se já podia, também Esquiva) ou usar Disparada (se já podia, dobra o salto no turno). Usos somados iguais ao bônus de proficiência por descanso longo."
+  },
+  "class_improvement_operative": {
+   "nome": "Melhoria de Classe: Operativo",
+   "req": "4º nível, 3 níveis de Operativo",
+   "r": "+1 em um atributo à escolha. Com a ação bônus da Ação Ardilosa, mira com cuidado: vantagem no próximo ataque deste turno. Só vale se não tiver se movido, e o deslocamento vira 0 até o fim do turno."
+  },
+  "multiclass_improvement_operative": {
+   "nome": "Melhoria Multiclasse: Operativo",
+   "req": "4º nível, 3 níveis de Operativo",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: metade dos níveis da outra classe conta como Operativo para os dados de Ataque Furtivo."
+  },
+  "splashclass_improvement_operative": {
+   "nome": "Toque de Classe: Operativo",
+   "req": "4º nível, nenhum nível de Operativo",
+   "r": "Uma vez por turno, causa +1d6 de dano ao acertar com arma de acuidade ou à distância com vantagem, ou se outro inimigo do alvo, não incapacitado, estiver a até 1,5 m dele e você não tiver desvantagem. Usos iguais ao bônus de proficiência por descanso longo."
+  },
+  "class_improvement_scholar": {
+   "nome": "Melhoria de Classe: Erudito",
+   "req": "4º nível, 3 níveis de Erudito",
+   "r": "+1 em um atributo à escolha. No fim de um descanso longo, troca uma manobra que conhece por outra."
+  },
+  "multiclass_improvement_scholar": {
+   "nome": "Melhoria Multiclasse: Erudito",
+   "req": "4º nível, 3 níveis de Erudito",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: os níveis da outra classe contam como Erudito para as manobras conhecidas e o tamanho e número dos dados de superioridade."
+  },
+  "splashclass_improvement_scholar": {
+   "nome": "Toque de Classe: Erudito",
+   "req": "4º nível, nenhum nível de Erudito",
+   "r": "Como ação bônus, analisa por 1 minuto uma criatura que veja a até 18 m. Hostil: ataque e dano contra ela com blasters e armas de acuidade podem usar INT. Aliada: encerra a análise para somar o seu mod. de INT a um ataque, teste ou salvaguarda (uma vez por descanso curto ou longo para cada). Usos iguais a metade do bônus de proficiência (para cima) por descanso longo."
+  },
+  "class_improvement_scout": {
+   "nome": "Melhoria de Classe: Batedor",
+   "req": "4º nível, 3 níveis de Batedor",
+   "r": "+1 em um atributo à escolha. Com uma ação, reduz 1 nível de exaustão e ganha 1d10 + nível de Batedor em PV temporários. Uma vez por descanso curto ou longo."
+  },
+  "multiclass_improvement_scout": {
+   "nome": "Melhoria Multiclasse: Batedor",
+   "req": "4º nível, 3 níveis de Batedor",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: os níveis da outra classe contam como Batedor para o dado e a duração da Presa do Caçador."
+  },
+  "splashclass_improvement_scout": {
+   "nome": "Toque de Classe: Batedor",
+   "req": "4º nível, nenhum nível de Batedor",
+   "r": "Uma vez por turno, sem gastar ação, marca por 1 hora uma presa que veja a até 36 m: uma vez por turno, +1d4 no dano com arma contra ela, e vantagem em Percepção e Sobrevivência para achá-la no mesmo planeta. Uma por vez. Usos iguais a metade do bônus de proficiência (para cima) por descanso longo."
+  },
+  "class_improvement_sentinel": {
+   "nome": "Melhoria de Classe: Sentinela",
+   "req": "4º nível, 3 níveis de Sentinela",
+   "r": "+1 em um atributo à escolha. Uma vez por turno, ao rolar o dado de Combate Cinético, rola com vantagem."
+  },
+  "multiclass_improvement_sentinel": {
+   "nome": "Melhoria Multiclasse: Sentinela",
+   "req": "4º nível, 3 níveis de Sentinela",
+   "r": "Um talento Melhoria Multiclasse dá duas opções destas (marque as duas). Escolhe outra classe sua: os níveis da outra classe contam como Sentinela para o tamanho do dado de Combate Cinético."
+  },
+  "splashclass_improvement_sentinel": {
+   "nome": "Toque de Classe: Sentinela",
+   "req": "4º nível, nenhum nível de Sentinela, conjurar poderes da Força",
+   "r": "Ao acertar um ataque corpo a corpo com arma, gasta 1 ponto de Força num efeito (um por acerto, cada um uma vez por turno): +1d4 na CA contra um ataque antes do seu próximo turno, +1d4 de dano da arma, ou +1,5 m × 1d4 de deslocamento até o fim do turno. Gasta assim no máximo tantos pontos quanto o bônus de proficiência por descanso longo."
+  },
+  "weapon_focused_blade": {
+   "nome": "Foco em Lâminas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, o próximo ataque do alvo antes do começo do seu próximo turno tem desvantagem. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Aparar: +1 na CA até o começo do seu próximo turno."
+  },
+  "weapon_supremacist_blade": {
+   "nome": "Supremacia em Lâminas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam), um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) passa numa salvaguarda de DES (CD 8 + bônus de ataque com a arma) ou ganha 1 nível de lento até o começo do seu próximo turno. A margem de crítico aumenta em 1. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Aparar: +1 na CA até o começo do seu próximo turno."
+  },
+  "weapon_focused_carbine": {
+   "nome": "Foco em Carabinas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, o próximo ataque do alvo antes do começo do seu próximo turno tem desvantagem. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Assustar: gasta 1 munição; uma criatura no alcance normal, no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve), faz salvaguarda de DES (CD 8 + bônus de ataque com a arma) ou fica chocada até o começo do seu próximo turno."
+  },
+  "weapon_supremacist_carbine": {
+   "nome": "Supremacia em Carabinas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam), um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) passa numa salvaguarda de DES (CD 8 + bônus de ataque com a arma) ou ganha 1 nível de lento até o começo do seu próximo turno. Pode usar a arma com uma mão só, até o alcance normal, como se pedisse Força 11 (ou um degrau acima do que já pede). Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Assustar: gasta 1 munição; uma criatura no alcance normal, no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve), faz salvaguarda de DES (CD 8 + bônus de ataque com a arma) ou fica chocada até o começo do seu próximo turno."
+  },
+  "weapon_focused_crushing_weapon": {
+   "nome": "Foco em Armas de Esmagar",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, soma duas vezes o modificador do atributo ao dano. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Estilhaçar o chão: um quadrado de 1,5 m ao seu alcance vira terreno difícil (1 minuto para limpar), e quem estiver nele, menos você, faz salvaguarda de DES (CD 8 + bônus de ataque com a arma) ou sofre o modificador do atributo em dano."
+  },
+  "weapon_supremacist_crushing_weapon": {
+   "nome": "Supremacia em Armas de Esmagar",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam), um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) passa numa salvaguarda de FOR (CD 8 + bônus de ataque com a arma) ou é empurrado 1,5 m. Uma vez por rodada, um ataque corpo a corpo feito com a reação tem vantagem. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Estilhaçar o chão: um quadrado de 1,5 m ao seu alcance vira terreno difícil (1 minuto para limpar), e quem estiver nele, menos você, faz salvaguarda de DES (CD 8 + bônus de ataque com a arma) ou sofre o modificador do atributo em dano."
+  },
+  "weapon_focused_heavy_weapon": {
+   "nome": "Foco em Armas Pesadas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, soma duas vezes o modificador do atributo ao dano. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Suprimir: gasta metade da recarga em munição (mínimo 2); num cubo de 3 m no alcance normal, cada criatura no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) faz salvaguarda de SAB (CD 8 + bônus de ataque com a arma) ou fica amedrontada até o fim do próximo turno dela."
+  },
+  "weapon_supremacist_heavy_weapon": {
+   "nome": "Supremacia em Armas Pesadas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam), um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) passa numa salvaguarda de FOR (CD 8 + bônus de ataque com a arma) ou é empurrado 1,5 m. Quem tira 1 na salvaguarda contra a arma sofre o dano máximo (se isso já valia, passa a valer com 1 ou 2). Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Suprimir: gasta metade da recarga em munição (mínimo 2); num cubo de 3 m no alcance normal, cada criatura no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) faz salvaguarda de SAB (CD 8 + bônus de ataque com a arma) ou fica amedrontada até o fim do próximo turno dela."
+  },
+  "weapon_focused_polearm": {
+   "nome": "Foco em Armas de Haste",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, rola mais um dado de dano da arma. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Alongar a pegada (só um ataque): +1,5 m de alcance até o começo do seu próximo turno."
+  },
+  "weapon_supremacist_polearm": {
+   "nome": "Supremacia em Armas de Haste",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam) contra um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve), rola o dano com vantagem. Em testes e salvaguardas contra ser empurrado ou derrubado, um d20 abaixo de metade do seu nível (para cima) conta como esse valor. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Alongar a pegada (só um ataque): +1,5 m de alcance até o começo do seu próximo turno."
+  },
+  "weapon_focused_rifle": {
+   "nome": "Foco em Rifles",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, rola mais um dado de dano da arma. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Reposicionar: anda até 3 m sem provocar ataques de oportunidade."
+  },
+  "weapon_supremacist_rifle": {
+   "nome": "Supremacia em Rifles",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam) contra um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve), rola o dano com vantagem. A até 9 m, a cobertura do alvo cai um degrau, e a de um quarto é ignorada. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Reposicionar: anda até 3 m sem provocar ataques de oportunidade."
+  },
+  "weapon_focused_sidearm": {
+   "nome": "Foco em Pistolas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, o próximo ataque contra o alvo antes do começo do seu próximo turno tem vantagem. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Atordoar: gasta 2 munições; uma criatura com cabeça no alcance normal, no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve), faz salvaguarda de CON (CD 8 + bônus de ataque com a arma) ou fica incapacitada até o fim do próximo turno dela ou até sofrer dano."
+  },
+  "weapon_supremacist_sidearm": {
+   "nome": "Supremacia em Pistolas",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam), um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) passa numa salvaguarda de FOR (CD 8 + bônus de ataque com a arma) ou larga um objeto à sua escolha (você o apanha, se estiver ao alcance e com a mão livre). Recarrega com a reação ou ao interagir com objetos, com uma mão livre. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Atordoar: gasta 2 munições; uma criatura com cabeça no alcance normal, no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve), faz salvaguarda de CON (CD 8 + bônus de ataque com a arma) ou fica incapacitada até o fim do próximo turno dela ou até sofrer dano."
+  },
+  "weapon_focused_trip_weapon": {
+   "nome": "Foco em Armas de Derrubar",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no dano; num acerto crítico, o próximo ataque contra o alvo antes do começo do seu próximo turno tem vantagem. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso. Interromper: uma criatura ao seu alcance perde o bônus de CA do escudo até o fim do próximo turno dela."
+  },
+  "weapon_supremacist_trip_weapon": {
+   "nome": "Supremacia em Armas de Derrubar",
+   "req": "4º nível",
+   "r": "Com essas armas, se for proficiente: +1 no ataque. Quando ataca com vantagem e os dois d20 acertariam (ou o alvo faz a salvaguarda com desvantagem e os dois falhariam), um alvo no máximo um tamanho maior que você (do seu tamanho ou menor, se a arma for leve) passa numa salvaguarda de FOR (CD 8 + bônus de ataque com a arma) ou larga um objeto à sua escolha (você o apanha, se tiver a mão livre). Vantagem em Atletismo e em ataques para derrubar. Ao usar Atacar, pode abrir mão de ataques, e cada um vale um uso (como ação bônus, se já podia fazer isso). Interromper: uma criatura ao seu alcance perde o bônus de CA do escudo até o fim do próximo turno dela."
+  }
+ }
+}

@@ -135,9 +135,18 @@ poderes de Força/Tecnologia pagos com pontos.
   - Holocron: filtro por livro nas seções que misturam os dois. Testes: `sw5e_expandido.py` (grupo 3) e +3 em `calculos.py`.
   - Só como texto (fica para a automação): poderes que a espécie dá, escolhas de perícia/ferramenta dos traços, linhagens do nikto, +1 na CA
     de Pequeno e Ágil, teto de DES de Lento e Pesado, aumentos da outra espécie do meio-humano.
-- **Falta (conteúdo), na ordem:** leva 2, talentos (73 EC + 24 WH), poderes (66) e manobras (19); leva 3, 96 arquétipos (946 habilidades) e
-  257 opções de classe; leva 4, equipamento EC/WH, itens aprimorados e modificações. Depois a automação; a mesa do SW5e por último
-  (pedido do dono). O `sw5e.js` está com 644 KB (só quem usa SW5e baixa): na leva 3, pôr o expandido num arquivo à parte.
+- **Conteúdo expandido, leva 2 ✅ (24/12, conta 3): 92 talentos, 66 poderes e 19 manobras.**
+  - Segundo pacote opcional: `sw5e_wh` (Wretched Hives, "Submundo"), hoje com 22 talentos. `swResumoDoPacote(pk)` conta o que cada pacote traz.
+  - Talentos com opções (Melhoria de Classe, Melhoria Multiclasse, Toque de Classe, Foco e Supremacia em armas): cada opção é um talento,
+    com chave `<pai>_<opção>` (`PAI_TAL` em `extrai.py`); o talento-pai, que só apresenta a lista, não entra. A Melhoria Multiclasse dá duas
+    opções: marcam-se as duas. Os antecedentes continuam oferecendo só talentos do livro básico.
+  - Poderes e manobras levam o `pk` do pacote (`MG.lista`, 5º campo das opções em `ESC`). Textos: `pt/talentos_ec.json`, `poderes_ec.json`, `manobras_ec.json`.
+  - Corrigido na extração, também no livro básico: 29 poderes com jogada de ataque (`rpak`/`mpak`, ex.: Choque) não rolavam ataque, e 77
+    poderes de toque estavam sem alcance. `AJUSTE_POD` guarda os poucos poderes em que os campos da fonte não batem com o texto.
+  - Só como texto: pré-requisitos, efeitos dos talentos, regras de companheiro, os ajustes "+1 a cada dois círculos".
+- **Falta (conteúdo), na ordem:** leva 3, 96 arquétipos (946 habilidades) e 257 opções de classe; leva 4, equipamento EC/WH, itens
+  aprimorados e modificações. Depois a automação; a mesa do SW5e por último (pedido do dono). O `sw5e.js` está com 715 KB (só quem usa
+  SW5e baixa): na leva 3, pôr o expandido num arquivo à parte.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de
