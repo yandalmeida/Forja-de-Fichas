@@ -38,6 +38,19 @@ function achaTrecho(ast, de, ate) {
       }
     }
   });
+  /* const x = <conta comprida>: o que sai é a conta */
+  const unica = achado && achado.nos.length === 1 && achado.nos[0].type === 'VariableDeclaration' && achado.nos[0].declarations;
+  if (unica && unica.length === 1 && unica[0].id.type === 'Identifier' && unica[0].init && !ehFuncao(unica[0].init)) {
+    return { tipo: 'expressao', nos: [unica[0].init], pais: [...achado.pais, achado.nos[0]] };
+  }
+  if (achado) return achado;
+  /* item => { ... }: o corpo da função passada para map, forEach... vira a função nova, que recebe também o que usava de fora */
+  walk.fullAncestor(ast, (no, _estado, pais) => {
+    if (no.type !== 'ArrowFunctionExpression' || no.loc.start.line !== de || no.loc.end.line !== ate) return;
+    const instrucoes = no.body.type === 'BlockStatement';
+    if (instrucoes) achado = { tipo: 'corpo', nos: no.body.body, lista: no.body.body, pais: [...pais], troca: no.body };
+    else achado = { tipo: 'expressao', nos: [no.body], pais: [...pais] };
+  });
   if (achado) return achado;
   walk.fullAncestor(ast, (no, _estado, pais) => {
     if (!/Expression$|Literal$/.test(no.type) || ehFuncao(no)) return;
@@ -68,7 +81,7 @@ function recusa(texto) {
 
 /* return, await, this e break que saem do trecho */
 function confereSaidas(trecho, ast) {
-  const saidas = { retorna: false, espera: false };
+  const saidas = { retorna: false, comValor: false, espera: false };
   const alcance = (no, dentroDeLaco, dentroDeSwitch) => {
     if (!no || typeof no !== 'object') return;
     if (Array.isArray(no)) return no.forEach(x => alcance(x, dentroDeLaco, dentroDeSwitch));
@@ -83,6 +96,7 @@ function confereSaidas(trecho, ast) {
       return;
     }
     if (no.type === 'ReturnStatement') saidas.retorna = true;
+    if (no.type === 'ReturnStatement' && no.argument) saidas.comValor = true;
     if (no.type === 'AwaitExpression' || (no.type === 'ForOfStatement' && no.await)) saidas.espera = true;
     if (no.type === 'YieldExpression') recusa('usa yield');
     if (no.type === 'BreakStatement' && (no.label || !(dentroDeLaco || dentroDeSwitch))) recusa('tem break para fora');
@@ -93,6 +107,28 @@ function confereSaidas(trecho, ast) {
   };
   alcance(trecho.nos, false, false);
   return saidas;
+}
+
+const nomesDoTopo = gerente => new Set(gerente.scopes.find(e => e.type === 'module').variables.map(v => v.name));
+const listaDeParametros = (parametros, menos) =>
+  [...parametros.values()]
+    .filter(v => v.name !== menos)
+    .sort((a, b) => a.defs[0].name.start - b.defs[0].name.start)
+    .map(v => v.name);
+
+/* o trecho só vai juntando texto no fim de uma variável (h += ...): a função nova junta no texto dela e devolve */
+function soAcumula(mudados, criados, alcance, trecho) {
+  if (mudados.size !== 1 || criados.size) return null;
+  const v = [...mudados.values()][0];
+  const usos = v.references.filter(r => dentroDe(r.identifier, alcance));
+  const juntas = new Set();
+  let temTexto = false;
+  walk.full({ type: 'BlockStatement', body: trecho.nos }, no => {
+    if (no.type !== 'AssignmentExpression' || no.operator !== '+=' || no.left.type !== 'Identifier') return;
+    juntas.add(no.left.start);
+    if (no.left.name === v.name && textoCerto(no.right)) temTexto = true;
+  });
+  return temTexto && usos.every(r => juntas.has(r.identifier.start)) ? v.name : null;
 }
 
 /* parâmetros, retorno e quem é a função de fora */
@@ -149,6 +185,8 @@ function assinatura(ast, trecho) {
     if (escritas.length && presa) recusa(`${nome} nasce no trecho, muda e está presa numa função interna`);
     if (v.defs[0].type === 'FunctionName') recusa(`a função ${nome} nasce no trecho e é usada fora`);
   }
+  const acumula = soAcumula(mudados, criados, alcance, trecho);
+  if (acumula) return { alcance, dona, topo: topo(dona), acumula, parametros: listaDeParametros(parametros, acumula), devolve: [], nomesDoTopo: nomesDoTopo(gerente) };
   if (mudados.size && criados.size) recusa(`muda (${[...mudados.keys()]}) e cria (${[...criados.keys()]}) coisas usadas depois`);
   const usadaDepois = v =>
     v.references.some(
@@ -163,11 +201,11 @@ function assinatura(ast, trecho) {
     alcance,
     dona,
     topo: topo(dona),
-    parametros: [...parametros.values()].sort((a, b) => a.defs[0].name.start - b.defs[0].name.start).map(v => v.name),
+    parametros: listaDeParametros(parametros),
     devolve: criados.size ? [...criados.keys()] : devolveMudados,
     criados: criados.size > 0,
     reatribuidos: [...criados.values()].some(v => v.references.some(r => r.isWrite() && !r.init && !dentroDe(r.identifier, alcance))),
-    nomesDoTopo: new Set(gerente.scopes.find(e => e.type === 'module').variables.map(v => v.name))
+    nomesDoTopo: nomesDoTopo(gerente)
   };
 }
 
@@ -179,8 +217,11 @@ function extrai(fonte, ast, pedido) {
   if (a.nomesDoTopo.has(pedido.nome)) recusa('já existe esse nome no arquivo');
   const saidas = confereSaidas(trecho, ast);
   const corpoDaDona = a.dona.body.body || [];
-  const noFim = trecho.tipo === 'instrucoes' && trecho.lista === corpoDaDona && trecho.nos[trecho.nos.length - 1] === corpoDaDona[corpoDaDona.length - 1];
-  if (saidas.retorna && !noFim) recusa('tem return no meio da função');
+  const noFim = trecho.tipo !== 'expressao' && trecho.lista === corpoDaDona && trecho.nos[trecho.nos.length - 1] === corpoDaDona[corpoDaDona.length - 1];
+  /* logo depois do trecho vem um return sem valor: sair antes dá no mesmo */
+  const seguinte = trecho.lista && trecho.lista[trecho.lista.indexOf(trecho.nos[trecho.nos.length - 1]) + 1];
+  const saiEmSeguida = seguinte && seguinte.type === 'ReturnStatement' && !seguinte.argument && !saidas.comValor && !a.devolve.length;
+  if (saidas.retorna && !noFim && !saiEmSeguida) recusa('tem return no meio da função');
   const texto = fonte.slice(a.alcance.inicio, a.alcance.fim);
   const args = a.parametros.join(', ');
   const chamada = `${saidas.espera ? 'await ' : ''}${pedido.nome}(${args})`;
@@ -189,7 +230,15 @@ function extrai(fonte, ast, pedido) {
     /* o que vier entre parênteses em volta do trecho fica de fora */
     return { ...a, novaFuncao: `${cabeca}return (${texto});\n}\n`, chamada };
   }
-  if (saidas.retorna) return { ...a, novaFuncao: `${cabeca}${texto}\n}\n`, chamada: `return ${chamada};` };
+  if (trecho.tipo === 'corpo') {
+    a.alcance = { inicio: trecho.troca.start, fim: trecho.troca.end };
+    return { ...a, novaFuncao: `${cabeca}${texto}\n}\n`, chamada };
+  }
+  if (a.acumula) {
+    const v = a.acumula;
+    return { ...a, novaFuncao: `${cabeca}let ${v} = '';\n${texto}\nreturn ${v};\n}\n`, chamada: `${v} += ${chamada};` };
+  }
+  if (saidas.retorna && !saiEmSeguida) return { ...a, novaFuncao: `${cabeca}${texto}\n}\n`, chamada: `return ${chamada};` };
   if (!a.devolve.length) return { ...a, novaFuncao: `${cabeca}${texto}\n}\n`, chamada: `${chamada};` };
   const unico = a.devolve.length === 1;
   const lista = unico ? a.devolve[0] : `{ ${a.devolve.join(', ')} }`;
@@ -222,10 +271,18 @@ function extraiDoArquivo(arquivo, pedidos, soConferir) {
         r.chamada +
         fonte.slice(r.alcance.fim).replace(/^;/, /;$/.test(r.chamada) ? '' : ';');
       lerJs(fonte);
-      /* as linhas dos pedidos seguintes (mais acima no arquivo) não mudaram se a função nova entrou abaixo deles; senão, desloca */
+      /* os pedidos que faltam: o trecho virou uma linha, e a função nova entrou acima da de fora */
       const somadas = r.novaFuncao.split('\n').length - 1;
       const linhaDoTopo = fonte.slice(0, topo).split('\n').length;
-      for (const p of pedidos) if (p.de < pedido.de && p.de >= linhaDoTopo) ((p.de += somadas), (p.ate += somadas));
+      for (const p of pedidos) {
+        if (p.feito || p === pedido) continue;
+        if (p.de <= pedido.de && p.ate >= pedido.ate) p.ate -= pedido.ate - pedido.de;
+        if (p.de >= linhaDoTopo) {
+          p.de += somadas;
+          p.ate += somadas;
+        }
+      }
+      pedido.feito = true;
     } catch (erro) {
       falhas++;
       console.log(`RECUSADO ${pedido.nome} [${pedido.de}-${pedido.ate}]: ${erro.message}`);

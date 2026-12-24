@@ -312,485 +312,594 @@ const setPath = (o, p, v) => {
   k.slice(0, -1).forEach(s => (x = x[s] = x[s] || {}));
   x[k[k.length - 1]] = v;
 };
-function campoMudou(e, commit) {
-  const alvoDoClique = e.target;
-  if (alvoDoClique.dataset.tfe !== undefined && transformacaoEditada) {
-    transformacaoEditada[alvoDoClique.dataset.tfe] = alvoDoClique.value;
-    if (commit && alvoDoClique.tagName === 'SELECT' && alvoDoClique.dataset.tfe === 'caM') desenhaEditorDeTransformacao();
-    return;
-  }
-  if (alvoDoClique.dataset.tfea !== undefined && transformacaoEditada) {
-    const [i, k] = alvoDoClique.dataset.tfea.split('.');
-    if (transformacaoEditada.atq[+i]) transformacaoEditada.atq[+i][k] = alvoDoClique.value;
-    return;
-  }
-  if (alvoDoClique.dataset.bgc !== undefined && rascunho && rascunho.bgc) {
-    rascunho.bgc[alvoDoClique.dataset.bgc] = alvoDoClique.value;
-    return;
-  }
-  if (alvoDoClique.dataset.bgcf !== undefined && fichaAberta()) {
-    if (commit)
-      mudaFicha(f => {
-        f.bgc = f.bgc || {};
-        f.bgc.n = alvoDoClique.value;
-      });
-    return;
-  }
-  if (alvoDoClique.dataset.sat && fichaAberta()) {
-    if (commit) {
-      const [tp, k] = alvoDoClique.dataset.sat.split(':'),
-        valor = alvoDoClique.value;
-      mudaFicha(f => {
-        if (tp === 'w') {
-          f.armas[+k].attr = valor || 'auto';
-          return;
-        }
-        if (tp === 'skx' || tp === 'skb') {
-          const o = (f.skX = f.skX || {}),
-            x = (o[k] = o[k] || {});
-          if (tp === 'skx') {
-            if (valor) x.a = valor;
-            else delete x.a;
-          } else {
-            const n = Math.round(+valor || 0);
-            if (n) x.b = Math.max(-20, Math.min(20, n));
-            else delete x.b;
+/* o que cada campo da tela faz ao ser digitado (commit falso) ou confirmado (commit verdadeiro): vale a primeira regra que servir */
+const REGRAS_DOS_CAMPOS = [
+  /* transformação (editor) */
+  {
+    quando: campo => campo.dataset.tfe !== undefined && transformacaoEditada,
+    muda(campo, commit) {
+      transformacaoEditada[campo.dataset.tfe] = campo.value;
+      if (commit && campo.tagName === 'SELECT' && campo.dataset.tfe === 'caM') desenhaEditorDeTransformacao();
+    }
+  },
+  {
+    quando: campo => campo.dataset.tfea !== undefined && transformacaoEditada,
+    muda(campo) {
+      const [i, k] = campo.dataset.tfea.split('.');
+      if (transformacaoEditada.atq[+i]) transformacaoEditada.atq[+i][k] = campo.value;
+    }
+  },
+  /* antecedente próprio */
+  {
+    quando: campo => campo.dataset.bgc !== undefined && rascunho && rascunho.bgc,
+    muda(campo) {
+      rascunho.bgc[campo.dataset.bgc] = campo.value;
+    }
+  },
+  {
+    quando: campo => campo.dataset.bgcf !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit)
+        mudaFicha(f => {
+          f.bgc = f.bgc || {};
+          f.bgc.n = campo.value;
+        });
+    }
+  },
+  /* atributo usado por arma, perícia, ferramenta ou iniciativa */
+  {
+    quando: campo => campo.dataset.sat && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const [tp, k] = campo.dataset.sat.split(':'),
+          valor = campo.value;
+        mudaFicha(f => {
+          if (tp === 'w') {
+            f.armas[+k].attr = valor || 'auto';
+            return;
           }
-          if (!x.a && !x.b) delete o[k];
-          if (!Object.keys(o).length) delete f.skX;
+          if (tp === 'skx' || tp === 'skb') {
+            const o = (f.skX = f.skX || {}),
+              x = (o[k] = o[k] || {});
+            if (tp === 'skx') {
+              if (valor) x.a = valor;
+              else delete x.a;
+            } else {
+              const n = Math.round(+valor || 0);
+              if (n) x.b = Math.max(-20, Math.min(20, n));
+              else delete x.b;
+            }
+            if (!x.a && !x.b) delete o[k];
+            if (!Object.keys(o).length) delete f.skX;
+            return;
+          }
+          const o = tp === 'ini' ? null : (f[tp === 'sk' ? 'skA' : 'ferA'] = f[tp === 'sk' ? 'skA' : 'ferA'] || {});
+          if (tp === 'ini') {
+            if (valor) f.iniA = valor;
+            else delete f.iniA;
+          } else if (valor) o[k] = valor;
+          else delete o[k];
+        });
+      }
+    }
+  },
+  /* editor de itens */
+  {
+    quando: campo => campo.dataset.ie !== undefined && criacaoAberta,
+    muda(campo, commit) {
+      criacaoAberta[campo.dataset.ie] = campo.type === 'checkbox' ? campo.checked : campo.value;
+      campo.classList.remove('ieer');
+      if (criacaoAberta.tipo === 'eq' && commit && campo.tagName === 'SELECT') {
+        if (campo.dataset.ie === 'base') {
+          const x = ARMAS_DND.find(y => y[0] === campo.value);
+          if (x) Object.assign(criacaoAberta, { dado: x[1], td: x[2], flag: x[3], props: propriedadesDaArma(x[0]), kg: PESO_DA_ARMA[x[0]] ?? 1 });
+          redesenhaEditor();
           return;
         }
-        const o = tp === 'ini' ? null : (f[tp === 'sk' ? 'skA' : 'ferA'] = f[tp === 'sk' ? 'skA' : 'ferA'] || {});
-        if (tp === 'ini') {
-          if (valor) f.iniA = valor;
-          else delete f.iniA;
-        } else if (valor) o[k] = valor;
-        else delete o[k];
+        if (campo.dataset.ie === 'td') {
+          redesenhaEditor(campo.value === 'outro' ? '#ie-tdo' : '#ie-td');
+          return;
+        }
+      }
+      previaDoItem();
+    }
+  },
+  {
+    quando: campo => campo.dataset.ien !== undefined && criacaoAberta,
+    muda(campo) {
+      criacaoAberta[campo.dataset.ien] = +campo.value || 0;
+      previaDoItem();
+    }
+  },
+  /* editores da Oficina */
+  {
+    quando: campo => campo.dataset.hbasi !== undefined && criacaoAberta,
+    muda(campo) {
+      criacaoAberta.asi = criacaoAberta.asi || {};
+      criacaoAberta.asi[campo.dataset.hbasi] = +campo.value || 0;
+    }
+  },
+  {
+    quando: campo => campo.dataset.hb !== undefined && criacaoAberta,
+    muda(campo, commit) {
+      criacaoAberta[campo.dataset.hb] = campo.value;
+      if (
+        commit &&
+        (criacaoAberta.tipo === 'mon' || criacaoAberta.tipo === 'bg') &&
+        (campo.tagName === 'SELECT' || ['pv', 'pvD', 'ini'].includes(campo.dataset.hb))
+      )
+        desenhaEditorDeCriacao();
+    }
+  },
+  {
+    quando: campo => campo.dataset.hbtipo !== undefined && criacaoAberta,
+    muda(campo, commit) {
+      if (commit) {
+        if (campo.value === '__outro') {
+          criacaoAberta.tipoOutro = true;
+          if (MONSTRO_TIPOS.includes(criacaoAberta.tipoM)) criacaoAberta.tipoM = '';
+        } else {
+          criacaoAberta.tipoOutro = false;
+          criacaoAberta.tipoM = campo.value;
+        }
+        desenhaEditorDeCriacao();
+        const i = campo.value === '__outro' && document.querySelector('[data-hb=tipoM]');
+        if (i) i.focus();
+      }
+    }
+  },
+  {
+    quando: campo => campo.dataset.hbat && criacaoAberta,
+    muda(campo, commit) {
+      criacaoAberta.at[campo.dataset.hbat] = campo.value;
+      if (commit) desenhaEditorDeCriacao();
+    }
+  },
+  {
+    quando: campo => campo.dataset.hbl && criacaoAberta,
+    muda(campo, commit) {
+      const [ar, i, k] = campo.dataset.hbl.split('.');
+      if (criacaoAberta[ar] && criacaoAberta[ar][+i]) criacaoAberta[ar][+i][k] = campo.value;
+      if (commit && criacaoAberta.tipo === 'mon' && campo.tagName === 'SELECT') desenhaEditorDeCriacao();
+    }
+  },
+  /* escolha de talento */
+  {
+    quando: campo => campo.id === 'ftq' && escolhaDeTalento,
+    muda(campo, commit) {
+      if (commit) return;
+      escolhaDeTalento.q = campo.value;
+      desenhaEscolhaDeTalento();
+      const elemento = $('#ftq');
+      if (elemento) {
+        elemento.focus();
+        elemento.setSelectionRange(elemento.value.length, elemento.value.length);
+      }
+    }
+  },
+  {
+    quando: campo => campo.id === 'ftc' && escolhaDeTalento,
+    muda(campo, commit) {
+      if (commit) {
+        escolhaDeTalento.cat = campo.value;
+        desenhaEscolhaDeTalento();
+      }
+    }
+  },
+  /* catálogo de magias */
+  {
+    quando: campo => campo.id === 'cmq' && catalogoDeMagias,
+    muda(campo, commit) {
+      if (!commit) {
+        catalogoDeMagias.q = campo.value;
+        desenhaCatalogoDeMagias();
+      }
+    }
+  },
+  {
+    quando: campo => (campo.id === 'cmc' || campo.id === 'cmn') && catalogoDeMagias,
+    muda(campo, commit) {
+      if (commit) {
+        catalogoDeMagias[campo.id === 'cmc' ? 'cl' : 'nv'] = campo.value;
+        desenhaCatalogoDeMagias();
+      }
+    }
+  },
+  /* escolhas da ficha */
+  {
+    quando: campo => campo.dataset.mcls !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const f = fichaAberta();
+        f.magias[+campo.dataset.mcls].cls = campo.value;
+        salvaFicha(f);
+        desenhaFicha();
+      }
+    }
+  },
+  /* subir de nível */
+  {
+    quando: campo => campo.dataset.lu && subidaDeNivel,
+    muda(campo, commit) {
+      const k = campo.dataset.lu;
+      if (campo.hasAttribute('data-r')) {
+        if (!commit) return;
+        subidaDeNivel[k] = k === 'ci' ? +campo.value : campo.value;
+        if (k === 'ci' || k === 'nc') {
+          subidaDeNivel.sk = '';
+          subidaDeNivel.roll = null;
+        }
+        subidaDeNivel.err = '';
+        desenhaSubida();
+      } else subidaDeNivel[k] = campo.value;
+    }
+  },
+  /* Masmorras Cruéis, forma, manobras e psiônicos */
+  {
+    quando: campo => campo.dataset.mcc !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const f = fichaAberta();
+        masmorraDe(f).c[campo.dataset.mcc] = +campo.value;
+        salvaFicha(f);
+        desenhaFicha();
+      }
+    }
+  },
+  {
+    quando: campo => campo.dataset.mcus !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const f = fichaAberta();
+        masmorraDe(f).usados = +campo.value || 0;
+        salvaFicha(f);
+        desenhaFicha();
+      }
+    }
+  },
+  {
+    quando: campo => campo.dataset.formasel !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const f = fichaAberta();
+        f.formaSel = campo.value === '' ? null : +campo.value;
+        salvaFicha(f);
+        desenhaFicha();
+      }
+    }
+  },
+  {
+    quando: campo => campo.dataset.manpre !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const f = fichaAberta();
+        f.man.pre = campo.value;
+        salvaFicha(f);
+        desenhaFicha();
+      }
+    }
+  },
+  {
+    quando: campo => campo.dataset.psifoco !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const f = fichaAberta();
+        f.psi.foco = campo.value;
+        salvaFicha(f);
+        desenhaFicha();
+      }
+    }
+  },
+  {
+    quando: campo => campo.dataset.pool && fichaAberta(),
+    muda(campo, commit) {
+      if (!commit) return;
+      const ficha = fichaAberta(),
+        mx = +campo.dataset.max;
+      ficha.res[campo.dataset.pool] = mx - Math.max(0, Math.min(mx, +campo.value || 0));
+      salvaFicha(ficha);
+      desenhaFicha();
+    }
+  },
+  /* anotações */
+  {
+    quando: campo => campo.id === 'nota-q',
+    muda(campo) {
+      notaBusca = campo.value;
+      const pos = campo.selectionStart;
+      desenhaFicha();
+      const elemento = $('#nota-q');
+      if (elemento) {
+        elemento.focus();
+        try {
+          elemento.setSelectionRange(pos, pos);
+        } catch (e) {}
+      }
+    }
+  },
+  {
+    quando: campo => (campo.dataset.gn !== undefined || campo.dataset.nt !== undefined || campo.dataset.nx !== undefined) && fichaAberta(),
+    muda(campo) {
+      const ficha = fichaAberta();
+      if (campo.dataset.gn !== undefined) ficha.grupos[+campo.dataset.gn].n = campo.value;
+      else {
+        const n = ficha.grupos[+(campo.dataset.nt ?? campo.dataset.nx)].notas[+campo.dataset.i];
+        if (campo.dataset.nt !== undefined) n.t = campo.value;
+        else n.x = campo.value;
+      }
+      salvaFicha(ficha);
+    }
+  },
+  /* assistente de criação */
+  {
+    quando: campo => campo.dataset.west !== undefined && rascunho,
+    muda(campo, commit) {
+      rascunho.estilos = rascunho.estilos || [];
+      rascunho.estilos[+campo.dataset.west] = campo.value;
+      if (commit) desenhaAssistente();
+    }
+  },
+  {
+    quando: campo => campo.dataset.hbt !== undefined && talentoNovo,
+    muda(campo) {
+      talentoNovo[campo.dataset.hbt] = campo.value;
+    }
+  },
+  {
+    quando: campo => campo.dataset.asi !== undefined && rascunho,
+    muda(campo, commit) {
+      const e = rascunho.asis[+campo.dataset.asi];
+      e[campo.dataset.k] = campo.value;
+      if (campo.dataset.k === 'k') e.fa = '';
+      if (commit) desenhaAssistente();
+    }
+  },
+  {
+    quando: campo => campo.dataset.wkg !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const ficha = fichaAberta(),
+          a = ficha.armas[+campo.dataset.wkg];
+        if (a) {
+          a.kg = campo.value === '' ? '' : Math.max(0, +campo.value || 0);
+          salvaFicha(ficha);
+          desenhaFicha();
+        }
+      }
+    }
+  },
+  {
+    quando: campo => campo.dataset.mcw !== undefined && rascunho,
+    muda(campo, commit) {
+      const x = rascunho.mc[+campo.dataset.i],
+        k = campo.dataset.mcw;
+      x[k] = k === 'n' ? +campo.value : campo.value;
+      if (k === 'c') x.sk = '';
+      if (commit || k !== 'sk') desenhaAssistente();
+    }
+  },
+  {
+    quando: campo => campo.dataset.tob !== undefined && rascunho,
+    muda(campo, commit) {
+      rascunho[campo.dataset.slot || 'tob'][campo.dataset.tob] = campo.value;
+      if (commit && campo.hasAttribute('data-r')) desenhaAssistente();
+    }
+  },
+  {
+    quando: campo => campo.dataset.w !== undefined && rascunho,
+    muda(campo, commit) {
+      rascunho[campo.dataset.w] = campo.value;
+      if (campo.dataset.w === 'nivel') rascunho.ouroExtra = null;
+      if (campo.dataset.w === 'classe') rascunho.sk = '';
+      if (campo.dataset.w === 'especie') rascunho.re = [];
+      if (commit && campo.hasAttribute('data-r')) desenhaAssistente();
+    }
+  },
+  {
+    quando: (campo, commit) => campo.dataset.a2 && rascunho && commit,
+    muda(campo) {
+      const k = campo.dataset.k;
+      if (campo.dataset.a2 === 'asg') {
+        const v = +campo.value,
+          other = ATRIBUTOS.find(a => a !== k && rascunho.asg[a] === v);
+        if (other) rascunho.asg[other] = rascunho.asg[k];
+        rascunho.asg[k] = v;
+      } else rascunho.man[k] = Math.max(1, Math.min(20, +campo.value || 1));
+      desenhaAssistente();
+    }
+  },
+  {
+    quando: campo => soLeitura && view === 'ficha' && campo.closest && campo.closest('#v-ficha'),
+    muda() {
+      /* ficha de outra pessoa: só leitura */
+    }
+  },
+  /* ficha: conjuração, redução de dano, PV, defesa e grupos */
+  {
+    quando: campo => campo.dataset.cattr !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit)
+        mudaFicha(f => {
+          f.castAttr = f.castAttr || {};
+          const pad = (CLASSES[campo.dataset.cattr] || {}).ca;
+          if (campo.value === pad) delete f.castAttr[campo.dataset.cattr];
+          else f.castAttr[campo.dataset.cattr] = campo.value;
+        });
+    }
+  },
+  {
+    quando: campo => campo.dataset.mab !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const ficha = fichaAberta(),
+          m = ficha.magias[+campo.dataset.mab];
+        if (campo.value) m.ab = campo.value;
+        else delete m.ab;
+        salvaFicha(ficha);
+        desenhaFicha();
+        infoMagia(+campo.dataset.mab);
+      }
+    }
+  },
+  {
+    quando: campo =>
+      fichaAberta() &&
+      (campo.dataset.redon !== undefined || campo.dataset.redm !== undefined || campo.dataset.redv !== undefined || campo.dataset.redn !== undefined),
+    muda(campo, commit) {
+      if (campo.dataset.redn !== undefined && !commit) return;
+      mudaFicha(f => {
+        f.redD = f.redD || { m: 'pb' };
+        if (campo.dataset.redon !== undefined) f.redD.on = campo.checked;
+        if (campo.dataset.redm !== undefined) f.redD.m = campo.value;
+        if (campo.dataset.redv !== undefined) f.redD.v = Math.max(0, +campo.value || 0);
+        if (campo.dataset.redn !== undefined) f.redD.n = campo.value.trim();
       });
     }
-    return;
-  }
-  if (alvoDoClique.dataset.ie !== undefined && criacaoAberta) {
-    criacaoAberta[alvoDoClique.dataset.ie] = alvoDoClique.type === 'checkbox' ? alvoDoClique.checked : alvoDoClique.value;
-    alvoDoClique.classList.remove('ieer');
-    if (criacaoAberta.tipo === 'eq' && commit && alvoDoClique.tagName === 'SELECT') {
-      if (alvoDoClique.dataset.ie === 'base') {
-        const x = ARMAS_DND.find(y => y[0] === alvoDoClique.value);
-        if (x) Object.assign(criacaoAberta, { dado: x[1], td: x[2], flag: x[3], props: propriedadesDaArma(x[0]), kg: PESO_DA_ARMA[x[0]] ?? 1 });
-        redesenhaEditor();
-        return;
-      }
-      if (alvoDoClique.dataset.ie === 'td') {
-        redesenhaEditor(alvoDoClique.value === 'outro' ? '#ie-tdo' : '#ie-td');
-        return;
-      }
-    }
-    previaDoItem();
-    return;
-  }
-  if (alvoDoClique.dataset.ien !== undefined && criacaoAberta) {
-    criacaoAberta[alvoDoClique.dataset.ien] = +alvoDoClique.value || 0;
-    previaDoItem();
-    return;
-  }
-  if (alvoDoClique.dataset.hbasi !== undefined && criacaoAberta) {
-    criacaoAberta.asi = criacaoAberta.asi || {};
-    criacaoAberta.asi[alvoDoClique.dataset.hbasi] = +alvoDoClique.value || 0;
-    return;
-  }
-  if (alvoDoClique.dataset.hb !== undefined && criacaoAberta) {
-    criacaoAberta[alvoDoClique.dataset.hb] = alvoDoClique.value;
-    if (
-      commit &&
-      (criacaoAberta.tipo === 'mon' || criacaoAberta.tipo === 'bg') &&
-      (alvoDoClique.tagName === 'SELECT' || ['pv', 'pvD', 'ini'].includes(alvoDoClique.dataset.hb))
-    )
-      desenhaEditorDeCriacao();
-    return;
-  }
-  if (alvoDoClique.dataset.hbtipo !== undefined && criacaoAberta) {
-    if (commit) {
-      if (alvoDoClique.value === '__outro') {
-        criacaoAberta.tipoOutro = true;
-        if (MONSTRO_TIPOS.includes(criacaoAberta.tipoM)) criacaoAberta.tipoM = '';
-      } else {
-        criacaoAberta.tipoOutro = false;
-        criacaoAberta.tipoM = alvoDoClique.value;
-      }
-      desenhaEditorDeCriacao();
-      const i = alvoDoClique.value === '__outro' && document.querySelector('[data-hb=tipoM]');
-      if (i) i.focus();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.hbat && criacaoAberta) {
-    criacaoAberta.at[alvoDoClique.dataset.hbat] = alvoDoClique.value;
-    if (commit) desenhaEditorDeCriacao();
-    return;
-  }
-  if (alvoDoClique.dataset.hbl && criacaoAberta) {
-    const [ar, i, k] = alvoDoClique.dataset.hbl.split('.');
-    if (criacaoAberta[ar] && criacaoAberta[ar][+i]) criacaoAberta[ar][+i][k] = alvoDoClique.value;
-    if (commit && criacaoAberta.tipo === 'mon' && alvoDoClique.tagName === 'SELECT') desenhaEditorDeCriacao();
-    return;
-  }
-  if (alvoDoClique.id === 'ftq' && escolhaDeTalento) {
-    if (commit) return;
-    escolhaDeTalento.q = alvoDoClique.value;
-    desenhaEscolhaDeTalento();
-    const elemento = $('#ftq');
-    if (elemento) {
-      elemento.focus();
-      elemento.setSelectionRange(elemento.value.length, elemento.value.length);
-    }
-    return;
-  }
-  if (alvoDoClique.id === 'ftc' && escolhaDeTalento) {
-    if (commit) {
-      escolhaDeTalento.cat = alvoDoClique.value;
-      desenhaEscolhaDeTalento();
-    }
-    return;
-  }
-  if (alvoDoClique.id === 'cmq' && catalogoDeMagias) {
-    if (!commit) {
-      catalogoDeMagias.q = alvoDoClique.value;
-      desenhaCatalogoDeMagias();
-    }
-    return;
-  }
-  if ((alvoDoClique.id === 'cmc' || alvoDoClique.id === 'cmn') && catalogoDeMagias) {
-    if (commit) {
-      catalogoDeMagias[alvoDoClique.id === 'cmc' ? 'cl' : 'nv'] = alvoDoClique.value;
-      desenhaCatalogoDeMagias();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.mcls !== undefined && fichaAberta()) {
-    if (commit) {
-      const f = fichaAberta();
-      f.magias[+alvoDoClique.dataset.mcls].cls = alvoDoClique.value;
-      salvaFicha(f);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.lu && subidaDeNivel) {
-    const k = alvoDoClique.dataset.lu;
-    if (alvoDoClique.hasAttribute('data-r')) {
-      if (!commit) return;
-      subidaDeNivel[k] = k === 'ci' ? +alvoDoClique.value : alvoDoClique.value;
-      if (k === 'ci' || k === 'nc') {
-        subidaDeNivel.sk = '';
-        subidaDeNivel.roll = null;
-      }
-      subidaDeNivel.err = '';
-      desenhaSubida();
-    } else subidaDeNivel[k] = alvoDoClique.value;
-    return;
-  }
-  if (alvoDoClique.dataset.mcc !== undefined && fichaAberta()) {
-    if (commit) {
-      const f = fichaAberta();
-      masmorraDe(f).c[alvoDoClique.dataset.mcc] = +alvoDoClique.value;
-      salvaFicha(f);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.mcus !== undefined && fichaAberta()) {
-    if (commit) {
-      const f = fichaAberta();
-      masmorraDe(f).usados = +alvoDoClique.value || 0;
-      salvaFicha(f);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.formasel !== undefined && fichaAberta()) {
-    if (commit) {
-      const f = fichaAberta();
-      f.formaSel = alvoDoClique.value === '' ? null : +alvoDoClique.value;
-      salvaFicha(f);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.manpre !== undefined && fichaAberta()) {
-    if (commit) {
-      const f = fichaAberta();
-      f.man.pre = alvoDoClique.value;
-      salvaFicha(f);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.psifoco !== undefined && fichaAberta()) {
-    if (commit) {
-      const f = fichaAberta();
-      f.psi.foco = alvoDoClique.value;
-      salvaFicha(f);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.pool && fichaAberta()) {
-    if (!commit) return;
-    const ficha = fichaAberta(),
-      mx = +alvoDoClique.dataset.max;
-    ficha.res[alvoDoClique.dataset.pool] = mx - Math.max(0, Math.min(mx, +alvoDoClique.value || 0));
-    salvaFicha(ficha);
-    desenhaFicha();
-    return;
-  }
-  if (alvoDoClique.id === 'nota-q') {
-    notaBusca = alvoDoClique.value;
-    const pos = alvoDoClique.selectionStart;
-    desenhaFicha();
-    const elemento = $('#nota-q');
-    if (elemento) {
-      elemento.focus();
-      try {
-        elemento.setSelectionRange(pos, pos);
-      } catch (e) {}
-    }
-    return;
-  }
-  if ((alvoDoClique.dataset.gn !== undefined || alvoDoClique.dataset.nt !== undefined || alvoDoClique.dataset.nx !== undefined) && fichaAberta()) {
-    const ficha = fichaAberta();
-    if (alvoDoClique.dataset.gn !== undefined) ficha.grupos[+alvoDoClique.dataset.gn].n = alvoDoClique.value;
-    else {
-      const n = ficha.grupos[+(alvoDoClique.dataset.nt ?? alvoDoClique.dataset.nx)].notas[+alvoDoClique.dataset.i];
-      if (alvoDoClique.dataset.nt !== undefined) n.t = alvoDoClique.value;
-      else n.x = alvoDoClique.value;
-    }
-    salvaFicha(ficha);
-    return;
-  }
-  if (alvoDoClique.dataset.west !== undefined && rascunho) {
-    rascunho.estilos = rascunho.estilos || [];
-    rascunho.estilos[+alvoDoClique.dataset.west] = alvoDoClique.value;
-    if (commit) desenhaAssistente();
-    return;
-  }
-  if (alvoDoClique.dataset.hbt !== undefined && talentoNovo) {
-    talentoNovo[alvoDoClique.dataset.hbt] = alvoDoClique.value;
-    return;
-  }
-  if (alvoDoClique.dataset.asi !== undefined && rascunho) {
-    const e = rascunho.asis[+alvoDoClique.dataset.asi];
-    e[alvoDoClique.dataset.k] = alvoDoClique.value;
-    if (alvoDoClique.dataset.k === 'k') e.fa = '';
-    if (commit) desenhaAssistente();
-    return;
-  }
-  if (alvoDoClique.dataset.wkg !== undefined && fichaAberta()) {
-    if (commit) {
-      const ficha = fichaAberta(),
-        a = ficha.armas[+alvoDoClique.dataset.wkg];
-      if (a) {
-        a.kg = alvoDoClique.value === '' ? '' : Math.max(0, +alvoDoClique.value || 0);
+  },
+  {
+    quando: campo => campo.dataset.pvmax !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const ficha = fichaAberta(),
+          c = calcula(ficha),
+          v = Math.max(1, Math.round(+campo.value || 0));
+        ficha.pv.bonus = (+ficha.pv.bonus || 0) + (v - c.pv);
+        const c2 = calcula(ficha);
+        if (ficha.pv.atual > c2.pv) ficha.pv.atual = c2.pv;
         salvaFicha(ficha);
         desenhaFicha();
       }
     }
-    return;
-  }
-  if (alvoDoClique.dataset.mcw !== undefined && rascunho) {
-    const x = rascunho.mc[+alvoDoClique.dataset.i],
-      k = alvoDoClique.dataset.mcw;
-    x[k] = k === 'n' ? +alvoDoClique.value : alvoDoClique.value;
-    if (k === 'c') x.sk = '';
-    if (commit || k !== 'sk') desenhaAssistente();
-    return;
-  }
-  if (alvoDoClique.dataset.tob !== undefined && rascunho) {
-    rascunho[alvoDoClique.dataset.slot || 'tob'][alvoDoClique.dataset.tob] = alvoDoClique.value;
-    if (commit && alvoDoClique.hasAttribute('data-r')) desenhaAssistente();
-    return;
-  }
-  if (alvoDoClique.dataset.w !== undefined && rascunho) {
-    rascunho[alvoDoClique.dataset.w] = alvoDoClique.value;
-    if (alvoDoClique.dataset.w === 'nivel') rascunho.ouroExtra = null;
-    if (alvoDoClique.dataset.w === 'classe') rascunho.sk = '';
-    if (alvoDoClique.dataset.w === 'especie') rascunho.re = [];
-    if (commit && alvoDoClique.hasAttribute('data-r')) desenhaAssistente();
-    return;
-  }
-  if (alvoDoClique.dataset.a2 && rascunho && commit) {
-    const k = alvoDoClique.dataset.k;
-    if (alvoDoClique.dataset.a2 === 'asg') {
-      const v = +alvoDoClique.value,
-        other = ATRIBUTOS.find(a => a !== k && rascunho.asg[a] === v);
-      if (other) rascunho.asg[other] = rascunho.asg[k];
-      rascunho.asg[k] = v;
-    } else rascunho.man[k] = Math.max(1, Math.min(20, +alvoDoClique.value || 1));
-    desenhaAssistente();
-    return;
-  }
-  if (soLeitura && view === 'ficha' && alvoDoClique.closest && alvoDoClique.closest('#v-ficha')) return;
-  if (alvoDoClique.dataset.cattr !== undefined && fichaAberta()) {
-    if (commit)
-      mudaFicha(f => {
-        f.castAttr = f.castAttr || {};
-        const pad = (CLASSES[alvoDoClique.dataset.cattr] || {}).ca;
-        if (alvoDoClique.value === pad) delete f.castAttr[alvoDoClique.dataset.cattr];
-        else f.castAttr[alvoDoClique.dataset.cattr] = alvoDoClique.value;
-      });
-    return;
-  }
-  if (alvoDoClique.dataset.mab !== undefined && fichaAberta()) {
-    if (commit) {
-      const ficha = fichaAberta(),
-        m = ficha.magias[+alvoDoClique.dataset.mab];
-      if (alvoDoClique.value) m.ab = alvoDoClique.value;
-      else delete m.ab;
-      salvaFicha(ficha);
-      desenhaFicha();
-      infoMagia(+alvoDoClique.dataset.mab);
+  },
+  {
+    quando: campo => campo.dataset.sesf !== undefined,
+    muda(campo, commit) {
+      if (commit && SESSAO) {
+        Promise.resolve(
+          SUPABASE.from('sessao_membros')
+            .update({ ficha_id: campo.value || null, nick: meuApelido() })
+            .eq('sessao', SESSAO.id)
+            .eq('user_id', usuarioLogado.id)
+        ).then(() => puxaMembros());
+      }
     }
-    return;
-  }
-  if (
-    fichaAberta() &&
-    (alvoDoClique.dataset.redon !== undefined ||
-      alvoDoClique.dataset.redm !== undefined ||
-      alvoDoClique.dataset.redv !== undefined ||
-      alvoDoClique.dataset.redn !== undefined)
-  ) {
-    if (alvoDoClique.dataset.redn !== undefined && !commit) return;
-    mudaFicha(f => {
-      f.redD = f.redD || { m: 'pb' };
-      if (alvoDoClique.dataset.redon !== undefined) f.redD.on = alvoDoClique.checked;
-      if (alvoDoClique.dataset.redm !== undefined) f.redD.m = alvoDoClique.value;
-      if (alvoDoClique.dataset.redv !== undefined) f.redD.v = Math.max(0, +alvoDoClique.value || 0);
-      if (alvoDoClique.dataset.redn !== undefined) f.redD.n = alvoDoClique.value.trim();
-    });
-    return;
-  }
-  if (alvoDoClique.dataset.pvmax !== undefined && fichaAberta()) {
-    if (commit) {
-      const ficha = fichaAberta(),
-        c = calcula(ficha),
-        v = Math.max(1, Math.round(+alvoDoClique.value || 0));
-      ficha.pv.bonus = (+ficha.pv.bonus || 0) + (v - c.pv);
-      const c2 = calcula(ficha);
-      if (ficha.pv.atual > c2.pv) ficha.pv.atual = c2.pv;
-      salvaFicha(ficha);
-      desenhaFicha();
+  },
+  {
+    quando: campo => campo.dataset.defsel && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const ficha = fichaAberta();
+        ficha[campo.dataset.defsel === 'arm' ? 'defArm' : 'defEsc'] = campo.value;
+        sincronizaDefesa(ficha);
+        salvaFicha(ficha);
+        desenhaFicha();
+      }
     }
-    return;
-  }
-  if (alvoDoClique.dataset.sesf !== undefined) {
-    if (commit && SESSAO) {
-      Promise.resolve(
-        SUPABASE.from('sessao_membros')
-          .update({ ficha_id: alvoDoClique.value || null, nick: meuApelido() })
-          .eq('sessao', SESSAO.id)
-          .eq('user_id', usuarioLogado.id)
-      ).then(() => puxaMembros());
+  },
+  {
+    quando: campo => campo.dataset.igrp !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const ficha = fichaAberta(),
+          item = ficha.itens[+campo.dataset.igrp];
+        if (campo.value === '__novo') {
+          desenhaFicha();
+          novoGrupoInvocacao('i:' + campo.dataset.igrp);
+          return;
+        }
+        if (campo.value) item.grupo = campo.value;
+        else delete item.grupo;
+        salvaFicha(ficha);
+        desenhaFicha();
+      }
     }
-    return;
-  }
-  if (alvoDoClique.dataset.defsel && fichaAberta()) {
-    if (commit) {
+  },
+  {
+    quando: campo => campo.dataset.egrp !== undefined && fichaAberta(),
+    muda(campo, commit) {
+      if (commit) {
+        const ficha = fichaAberta(),
+          [k, ix] = campo.dataset.egrp.split(':'),
+          x = (k === 'w' ? ficha.armas : ficha.defesa)[+ix];
+        if (!x) return;
+        if (campo.value === '__novo') {
+          desenhaFicha();
+          novoGrupoInvocacao(campo.dataset.egrp);
+          return;
+        }
+        if (campo.value) x.grupo = campo.value;
+        else delete x.grupo;
+        salvaFicha(ficha);
+        desenhaFicha();
+      }
+    }
+  },
+  /* qualquer campo simples da ficha (data-f) e as classes (data-cl) */
+  {
+    quando: campo => campo.dataset.f && fichaAberta(),
+    muda(campo, commit) {
       const ficha = fichaAberta();
-      ficha[alvoDoClique.dataset.defsel === 'arm' ? 'defArm' : 'defEsc'] = alvoDoClique.value;
-      sincronizaDefesa(ficha);
-      salvaFicha(ficha);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.igrp !== undefined && fichaAberta()) {
-    if (commit) {
-      const ficha = fichaAberta(),
-        item = ficha.itens[+alvoDoClique.dataset.igrp];
-      if (alvoDoClique.value === '__novo') {
-        desenhaFicha();
-        novoGrupoInvocacao('i:' + alvoDoClique.dataset.igrp);
-        return;
+      let v = campo.value;
+      if (campo.hasAttribute('data-num')) v = +v || 0;
+      if (campo.hasAttribute('data-bool')) v = !!v;
+      if (campo.hasAttribute('data-r') && !commit) return;
+      const old = calcula(ficha).pv;
+      setPath(ficha, campo.dataset.f, v);
+      if (campo.dataset.f === 'bg' && ficha.sis !== '2014' && v !== 'custom') {
+        const i = ficha.tl.findIndex(x => x.src === 'bg');
+        if (i >= 0) tiraTalento(ficha, i);
+        const k = TALENTOS_E_ITENS.BGTAL[v];
+        if (k) adicionaTalento(ficha, k, { src: 'bg' });
       }
-      if (alvoDoClique.value) item.grupo = alvoDoClique.value;
-      else delete item.grupo;
-      salvaFicha(ficha);
-      desenhaFicha();
-    }
-    return;
-  }
-  if (alvoDoClique.dataset.egrp !== undefined && fichaAberta()) {
-    if (commit) {
-      const ficha = fichaAberta(),
-        [k, ix] = alvoDoClique.dataset.egrp.split(':'),
-        x = (k === 'w' ? ficha.armas : ficha.defesa)[+ix];
-      if (!x) return;
-      if (alvoDoClique.value === '__novo') {
+      if (campo.hasAttribute('data-r')) {
+        const nw = calcula(ficha).pv;
+        if (nw > old) ficha.pv.atual += nw - old;
+        salvaFicha(ficha);
         desenhaFicha();
-        novoGrupoInvocacao(alvoDoClique.dataset.egrp);
-        return;
+      } else {
+        salvaFicha(ficha);
+        if (campo.hasAttribute('data-h') && commit) desenhaFicha();
       }
-      if (alvoDoClique.value) x.grupo = alvoDoClique.value;
-      else delete x.grupo;
-      salvaFicha(ficha);
-      desenhaFicha();
     }
-    return;
-  }
-  if (alvoDoClique.dataset.f && fichaAberta()) {
-    const ficha = fichaAberta();
-    let v = alvoDoClique.value;
-    if (alvoDoClique.hasAttribute('data-num')) v = +v || 0;
-    if (alvoDoClique.hasAttribute('data-bool')) v = !!v;
-    if (alvoDoClique.hasAttribute('data-r') && !commit) return;
-    const old = calcula(ficha).pv;
-    setPath(ficha, alvoDoClique.dataset.f, v);
-    if (alvoDoClique.dataset.f === 'bg' && ficha.sis !== '2014' && v !== 'custom') {
-      const i = ficha.tl.findIndex(x => x.src === 'bg');
-      if (i >= 0) tiraTalento(ficha, i);
-      const k = TALENTOS_E_ITENS.BGTAL[v];
-      if (k) adicionaTalento(ficha, k, { src: 'bg' });
-    }
-    if (alvoDoClique.hasAttribute('data-r')) {
+  },
+  {
+    quando: (campo, commit) => campo.dataset.cl && fichaAberta() && commit,
+    muda(campo) {
+      const ficha = fichaAberta(),
+        i = +campo.dataset.i,
+        old = calcula(ficha).pv;
+      let v = campo.value;
+      if (campo.dataset.cl === 'n') {
+        const others = calcula(ficha).lvl - ficha.classes[i].n;
+        v = Math.max(1, Math.min(nivelMaximo(ficha) - others, +v || 1));
+      }
+      const key = campo.dataset.cl,
+        classe = ficha.classes[i];
+      classe[key] = v;
+      if (key === 'c') {
+        classe.sk = '';
+        classe.sub = '';
+        ficha.hd = {};
+      }
+      if (key === 'n') {
+        ficha.hd = {};
+        if (+classe.n < REGRAS_DND.subNv(classe.c, ficha.sis)) {
+          classe.sk = '';
+          classe.sub = '';
+        }
+      }
+      if (key === 'sk') classe.sub = v === 'custom' ? '' : nomeDaSubclasse(classe.c, v, '');
       const nw = calcula(ficha).pv;
       if (nw > old) ficha.pv.atual += nw - old;
       salvaFicha(ficha);
       desenhaFicha();
-    } else {
-      salvaFicha(ficha);
-      if (alvoDoClique.hasAttribute('data-h') && commit) desenhaFicha();
     }
-    return;
   }
-  if (alvoDoClique.dataset.cl && fichaAberta() && commit) {
-    const ficha = fichaAberta(),
-      i = +alvoDoClique.dataset.i,
-      old = calcula(ficha).pv;
-    let v = alvoDoClique.value;
-    if (alvoDoClique.dataset.cl === 'n') {
-      const others = calcula(ficha).lvl - ficha.classes[i].n;
-      v = Math.max(1, Math.min(nivelMaximo(ficha) - others, +v || 1));
-    }
-    const key = alvoDoClique.dataset.cl,
-      classe = ficha.classes[i];
-    classe[key] = v;
-    if (key === 'c') {
-      classe.sk = '';
-      classe.sub = '';
-      ficha.hd = {};
-    }
-    if (key === 'n') {
-      ficha.hd = {};
-      if (+classe.n < REGRAS_DND.subNv(classe.c, ficha.sis)) {
-        classe.sk = '';
-        classe.sub = '';
-      }
-    }
-    if (key === 'sk') classe.sub = v === 'custom' ? '' : nomeDaSubclasse(classe.c, v, '');
-    const nw = calcula(ficha).pv;
-    if (nw > old) ficha.pv.atual += nw - old;
-    salvaFicha(ficha);
-    desenhaFicha();
-  }
+];
+function campoMudou(evento, commit) {
+  const campo = evento.target;
+  const regra = REGRAS_DOS_CAMPOS.find(r => r.quando(campo, commit));
+  if (regra) regra.muda(campo, commit);
 }
 document.addEventListener('input', evento => {
   if (evento.target && evento.target.id === 'it-q') {
