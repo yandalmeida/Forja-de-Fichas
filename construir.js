@@ -55,6 +55,7 @@ if(!css||!antesSemCss.includes('<!--css-->'))falha('não achei o CSS da página 
 const hCss=cripto.createHash('sha256').update(css).digest('hex').slice(0,10),uCss='d/estilo-'+hCss+'.css';fs.writeFileSync(path.join(SAI,uCss),css);
 fs.writeFileSync(path.join(SAI,'index.html'),antesSemCss.replace('<!--css-->',()=>`<link rel="stylesheet" href="${uCss}">`).replace(/(<meta charset[^>]*>)/i,(_,m)=>m+`\n<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace(/ onload="this\.media='all'"/,'').replace('<!--carga-->',()=>cabeca)+foraSemCss);
 fs.copyFileSync(path.join(RAIZ,'config.js'),path.join(SAI,'config.js'));
+fs.cpSync(path.join(RAIZ,'imagens'),path.join(SAI,'imagens'),{recursive:true}); // fichas de verdade na apresentação (pagina.html)
 fs.writeFileSync(path.join(SAI,'novidades.json'),JSON.stringify(NOVS));fs.writeFileSync(path.join(SAI,'versao.json'),JSON.stringify({v:NOVS[0].v,t:NOVS[0].titulo}));
 if(!/Content-Security-Policy/.test(fs.readFileSync(path.join(SAI,'index.html'),'utf8')))falha('a regra de segurança não entrou na página');
 const kb=f=>Math.round(fs.statSync(path.join(SAI,f)).size/1024)+' KB';

@@ -83,7 +83,7 @@ function hubApoioHTML() {
     '<section class="hubVidro hubSecao"><h2>Apoie a Forja</h2><div class="hubPix">' +
     pixQrSVG() +
     '<div><p>A Forja é feita por uma pessoa só, nas horas vagas. Um Pix de qualquer valor ajuda a manter o site no ar e crescendo.</p>' +
-    '<button class="btn hubPri" data-a="hubpix">Copiar código Pix</button></div></div></section>'
+    '<button class="btn hubSec" data-a="hubpix">Copiar código Pix</button></div></div></section>'
   );
 }
 

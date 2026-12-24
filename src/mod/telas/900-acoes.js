@@ -46,14 +46,15 @@ Object.assign(act, {
     renderHome();
   },
   tray() {
-    $('#tray').classList.toggle('open');
+    mostraBandeja(!$('#tray').classList.contains('open'));
   },
   modo(b) {
     modo = +b.dataset.v;
     document.querySelectorAll('#modo button').forEach(x => x.classList.toggle('on', x === b));
-    const fm = $('#fabmode');
-    fm.hidden = !modo;
-    fm.textContent = modo > 0 ? 'VAN' : 'DES';
+    document.querySelectorAll('.marcaModo').forEach(marca => {
+      marca.hidden = !modo;
+      marca.textContent = modo > 0 ? 'VAN' : 'DES';
+    });
   },
   limparhist() {
     hist.length = 0;
@@ -202,7 +203,15 @@ Object.assign(act, {
     d20Rola();
   },
   sis(b) {
-    poeModo(b.dataset.v || SISTEMAS[modoSis()].proximo);
+    if (b.dataset.v) {
+      poeModo(b.dataset.v);
+      return;
+    }
+    // o botão do topo não diz para onde vai: abre o menu com os três sistemas
+    abreMenu(
+      b,
+      Object.entries(SISTEMAS).map(([chave, sistema]) => ({ acao: 'sis', valor: chave, texto: sistema.nome, atual: chave === modoSis() }))
+    );
   },
   d10() {
     cpD10();

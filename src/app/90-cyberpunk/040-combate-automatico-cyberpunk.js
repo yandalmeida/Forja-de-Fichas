@@ -222,6 +222,7 @@ Object.assign(act,{
  cpCritRola(b){if(RO)return;const f=F(),l=b.dataset.k==='cabeca'?'cabeca':'corpo',T=CPR.CRIT[l],tem=new Set(f.cp.crit.map(y=>y.n));let i,n=0;
   do{i=Math.floor(Math.random()*6)+Math.floor(Math.random()*6);n++}while(tem.has(T[i][0])&&n<50);const z=T[i];
   f.cp.crit.push({n:z[0],tx:(l==='cabeca'?'Cabeça: ':'Corpo: ')+z[1]+' Reparo rápido: '+z[2]+'. Tratamento: '+z[3]+'.'});f.pv.atual=(+f.pv.atual||0)-5;cpSalva(f);show({label:'Lesão crítica: '+z[0],total:i+2,det:esc('2d6 · '+z[1]+' · +5 de dano direto nos PV')})},
+ cpEditaAt(){cpEditandoAtributos=!cpEditandoAtributos;renderFicha()},
  cpAba(b){if(CP_ABAS.some(a=>a[0]===b.dataset.v)){cpTab=b.dataset.v;renderFicha()}},
  cpRola(b){if(b.dataset.atq&&SES&&sesCpr(SES)&&MP.alvos&&MP.alvos.size&&minhaFicha()&&minhaFicha().id===F().id){modal(cpAtqModalHTML({i:b.dataset.i}));return}const f=F(),c=cpCalc(f),k=b.dataset.k;
   if(k==='@hab'){const P=CPR.PAPEIS[f.cp.papel];cpMostra(P.hab,f.cp.hab,c.mod,[[P.hab,f.cp.hab]]);return}

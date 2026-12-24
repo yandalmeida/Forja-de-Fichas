@@ -1377,6 +1377,10 @@ Object.assign(act, {
     MP.iniTab = b.dataset.v;
     iniRender();
   },
+  inimais() {
+    MP.iniMais = !MP.iniMais;
+    iniRender();
+  },
   iniaddab() {
     MP.iniAdd = !MP.iniAdd;
     iniRender();

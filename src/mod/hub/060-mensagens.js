@@ -40,7 +40,7 @@ async function chegouMensagem(mensagem) {
 /* o número de não lidas no botão "Mensagens" (bloco de amigos) */
 function botaoMensagensHTML() {
   const n = conversa.naoLidas;
-  return `<button class="btn hubPri" data-a="dmabre">Mensagens${n ? ` <span class="hubSelo2 hubSeloEscuro">${n}</span>` : ''}</button>`;
+  return `<button class="btn hubSec" data-a="dmabre">Mensagens${n ? ` <span class="hubSelo2 hubSeloEscuro">${n}</span>` : ''}</button>`;
 }
 
 const horaCurta = quando => {

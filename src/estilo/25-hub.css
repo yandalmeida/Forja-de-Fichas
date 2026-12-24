@@ -10,19 +10,16 @@ body[data-view=entrada] #brasas.on{display:block}
 
 /* ---- apresentação ---- */
 #v-entrada{max-width:1180px;margin:0 auto;padding:0 20px 64px}
-.hubHero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center;min-height:min(78vh,720px);padding:24px 0}
-.hubEyebrow{font:800 13px/1 Manrope,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--hubBrasa2);margin:0 0 18px}
-.hubTitulo{font-family:Ic,'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(40px,6.4vw,84px);line-height:1.02;letter-spacing:-.01em;margin:0 0 22px}
+.hubHero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:center;padding:44px 0 36px}
+.hubTitulo{font-family:Ic,'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(36px,4.7vw,64px);line-height:1.06;letter-spacing:-.01em;margin:0 0 22px}
 .hubTitulo span{display:block}
-.hubBrasa{background:linear-gradient(100deg,#ffd28a 0%,var(--hubBrasa) 45%,#d8401f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hubLead{font-size:clamp(17px,1.6vw,20px);line-height:1.6;color:var(--hubMudo);max-width:38em;margin:0 0 30px}
 .hubCta{display:flex;gap:12px;flex-wrap:wrap}
-.hubBt{background:linear-gradient(180deg,var(--hubBrasa2),var(--hubBrasa) 55%,#d4521a);color:#1b0b04;border:0;font-weight:800;
-  box-shadow:0 10px 30px -8px rgba(255,122,31,.65),inset 0 1px 0 rgba(255,255,255,.45)}
+.hubBt{background:var(--hubBrasa);color:#1b0b04;border:0;font-weight:800}
 .hubBt:hover{filter:brightness(1.08);transform:translateY(-1px)}
 body[data-view=entrada] .btn.ghost{color:var(--hubTinta);border-color:var(--hubLinha)}
 .hubSelo{display:grid;place-items:center}
-.hubSelo svg{width:min(100%,380px);filter:drop-shadow(0 0 60px rgba(255,122,31,.35))}
+.hubSelo svg{width:min(100%,290px);filter:drop-shadow(0 0 60px rgba(255,122,31,.35))}
 .hubSeloBrilho{animation:hubPulsa 4.5s ease-in-out infinite;transform-origin:center}
 /* a luz do núcleo respira: nasce no centro e se espalha até a borda, sem mudar o tamanho do selo (fica recortada no miolo) */
 .hubSeloRespira{transform-box:fill-box;transform-origin:center;mix-blend-mode:screen;animation:hubRespira 4.5s ease-in-out infinite}
@@ -30,10 +27,12 @@ body[data-view=entrada] .btn.ghost{color:var(--hubTinta);border-color:var(--hubL
 @keyframes hubPulsa{0%,100%{opacity:.82}50%{opacity:1}}
 
 .hubPortas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 48px}
-.hubPorta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:16px;
-  background:linear-gradient(180deg,var(--hubPainel2),var(--hubPainel));border:1px solid var(--hubLinha);transition:transform .2s,border-color .2s,box-shadow .2s}
-.hubPorta b{font-family:Ic,'Cinzel',Georgia,serif;font-size:22px}
-.hubPorta span{color:var(--hubMudo);line-height:1.5}
+.hubPorta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;
+  background:var(--hubPainel);border:1px solid var(--hubLinha);transition:transform .2s,border-color .2s,box-shadow .2s}
+/* a ficha de verdade de cada sistema (imagens/, feitas por ferramentas/imagens-da-apresentacao.py) */
+.hubPorta img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:0 0;border-bottom:1px solid var(--hubLinha)}
+.hubPorta b{font-family:Ic,'Cinzel',Georgia,serif;font-size:22px;padding:16px 18px 0}
+.hubPorta span{color:var(--hubMudo);line-height:1.5;font-size:15px;padding:6px 18px 18px}
 .hubPorta:hover,.hubPorta:focus-visible{transform:translateY(-3px);border-color:var(--hubBrasa);box-shadow:0 14px 40px -18px rgba(255,122,31,.6)}
 .hubPorta[data-v=dnd] b{color:#f0647a}.hubPorta[data-v=sw5e] b{color:#ffd54a}.hubPorta[data-v=cpr] b{color:#37f1e8}
 
@@ -43,8 +42,8 @@ body[data-view=entrada] .btn.ghost{color:var(--hubTinta);border-color:var(--hubL
 .hubFaz b{font-size:17px}
 .hubFaz span{color:var(--hubMudo);line-height:1.5;font-size:15px}
 
-/* ---- página principal: identidade universal (céu índigo com as luzes dos três sistemas) ---- */
-body[data-forja]{--hubBg:#121126;--hubTinta:#eeeaf6;--hubMudo:#a7a1c2;--hubLinha:rgba(238,234,246,.10);--hubVidro:rgba(26,24,52,.55);
+/* ---- página principal: identidade universal (céu índigo com uma luz, na cor do sistema da mesa em destaque) ---- */
+body[data-forja]{--hubBg:#121126;--hubTinta:#eeeaf6;--hubMudo:#a7a1c2;--hubLinha:rgba(238,234,246,.10);--hubVidro:rgba(29,27,58,.86);
   --hubDnd:#ef5a6f;--hubSw:#f2c14e;--hubCpr:#2fe6de;--hubForja:#ff8a3d;--hubTit:'Bricolage Grotesque',Manrope,system-ui,sans-serif;
   background:var(--hubBg);
   /* as variáveis do site inteiro também mudam aqui, para caixas e botões abertos no hub seguirem o clima dele */
@@ -54,20 +53,15 @@ body[data-forja] #brasas.on{display:none}
 #hubFundo{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:
   radial-gradient(120% 80% at 50% 120%,#1b1840 0%,transparent 60%),var(--hubBg)}
 body[data-forja] #hubFundo{display:block}
-#hubFundo i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.38;mix-blend-mode:screen;will-change:transform}
-#hubFundo i:nth-child(1){background:var(--luz1,#ef5a6f);left:-18vmax;top:-22vmax;animation:hubDeriva1 46s ease-in-out infinite alternate}
-#hubFundo i:nth-child(2){background:var(--luz2,#f2c14e);right:-24vmax;top:8vmax;opacity:.26;animation:hubDeriva2 58s ease-in-out infinite alternate}
-#hubFundo i:nth-child(3){background:var(--luz3,#2fe6de);left:18vmax;bottom:-34vmax;opacity:.30;animation:hubDeriva3 52s ease-in-out infinite alternate}
-#hubFundo::after{content:'';position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.55) .6px,transparent .7px);
-  background-size:3px 3px;mask-image:linear-gradient(180deg,rgba(0,0,0,.35),transparent 70%)}
-@keyframes hubDeriva1{to{transform:translate(22vmax,14vmax) scale(1.15)}}
-@keyframes hubDeriva2{to{transform:translate(-26vmax,18vmax) scale(.9)}}
-@keyframes hubDeriva3{to{transform:translate(-14vmax,-20vmax) scale(1.2)}}
+#hubFundo i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.2;mix-blend-mode:screen;will-change:transform}
+#hubFundo i:nth-child(1){background:var(--luz1,var(--cor,var(--hubForja)));left:-20vmax;top:-30vmax;transition:background 1.2s;animation:hubDeriva1 46s ease-in-out infinite alternate}
+#hubFundo i:nth-child(n+2){display:none}
+@keyframes hubDeriva1{to{transform:translate(46vmax,16vmax) scale(1.15)}}
 
 #v-hub{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
 #v-hub h1,#v-hub h2,#v-hub h3{font-family:var(--hubTit);letter-spacing:-.02em}
 .hubTopo{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:12px 0 28px}
-.hubTopo h1{font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1;margin:0}
+.hubTopo h1{font-size:clamp(32px,4vw,40px);font-weight:800;line-height:1;margin:0}
 .hubTopo p{margin:10px 0 0;color:var(--hubMudo);font-size:17px}
 .hubAcoes{display:flex;gap:10px;flex-wrap:wrap}
 .hubPri{background:var(--hubForja);color:#1d0d02;border:0;font-weight:800}
@@ -86,13 +80,13 @@ body[data-forja] #hubFundo{display:block}
 /* destaque: a mesa para continuar */
 .hubContinua{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 150px;
   gap:16px;align-items:center;width:100%;padding:26px 28px;border-radius:22px;border:1px solid var(--hubLinha);margin-bottom:24px;
-  background:linear-gradient(120deg,color-mix(in srgb,var(--cor) 26%,transparent),rgba(26,24,52,.6) 55%)}
+  background:linear-gradient(100deg,color-mix(in srgb,var(--cor) 22%,#1d1b3a),#1d1b3a 60%)}
 .hubContinua:focus-visible,.hubMesa:focus-visible,.hubMundo:focus-visible{outline:3px solid var(--hubForja);outline-offset:3px}
 .hubContinua small{color:var(--hubMudo);font-size:15px}
-.hubContinua h3{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin:6px 0 14px;line-height:1.05}
-.hubContinua .hubIr{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--hubTinta);color:#15132d;font-weight:800}
-.hubContinua:hover .hubIr{background:#fff}
-.hubContinua svg{width:150px;height:150px;color:var(--cor);opacity:.9;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--cor) 55%,transparent))}
+.hubContinua h3{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin:6px 0 14px;line-height:1.05}
+.hubContinua .hubIr{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;background:var(--hubForja);color:#1d0d02;font-weight:800}
+.hubContinua:hover .hubIr{filter:brightness(1.08)}
+.hubContinua svg{width:150px;height:150px;color:var(--cor);opacity:.9}
 
 .hubMesas{display:flex;flex-direction:column}
 .hubMesaLinha{display:flex;align-items:center;gap:8px;border-top:1px solid var(--hubLinha)}
@@ -114,7 +108,7 @@ body[data-forja] #hubFundo{display:block}
 .hubMundos{display:grid;gap:12px}
 .hubTitulo2{font-size:21px;font-weight:700;margin:0 0 4px}
 .hubMundosTopo{margin:0 0 24px}
-.hubMundosTopo>p{color:var(--hubMudo);margin:0 0 12px}
+.hubMundosTopo .hubTitulo2{margin-bottom:12px}
 .hubMundosFaixa{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hubMundosFaixa .hubMundo{background:var(--hubVidro);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .hubMundo{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;
@@ -169,7 +163,9 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .hubAmigoNome:hover b,.hubAmigoNome:focus-visible b{text-decoration:underline}
 .hubNota{font-size:14px;margin:0 0 12px}
 .hubConta{display:flex;gap:8px;flex-wrap:wrap}
-.hubSelo2{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--hubForja);color:#1d0d02;font-size:12px;font-weight:800;margin-left:6px}
+.hubSelo2{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#2d2a52;color:var(--hubTinta);font-size:12px;font-weight:800;margin-left:6px}
+/* laranja só no que espera resposta: pedidos de mesa e mensagens novas */
+.hubPedidos .hubSelo2,.hubSelo2.hubSeloEscuro{background:var(--hubForja);color:#1d0d02}
 .hubCodigo{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 14px;border-radius:12px;border:1px dashed var(--hubLinha);color:var(--hubMudo);font-size:14px}
 .hubCodigo b{color:var(--hubTinta);letter-spacing:.06em}
 
@@ -224,7 +220,6 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .medalha[data-nivel=lenda]{border-color:rgba(242,193,78,.55)}
 
 /* ---- mensagens (caixa) ---- */
-.hubSeloEscuro{background:#15132d;color:#fff}
 .dmLista{display:flex;flex-direction:column;margin-top:10px;max-height:62vh;overflow:auto}
 .dmItem{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 6px;
   border-top:1px solid var(--line)}
@@ -251,7 +246,7 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 /* ---- mesas abertas: vitrine, busca, detalhes e anúncio ---- */
 .hubLink{all:unset;cursor:pointer;font-weight:700;color:var(--ink,var(--hubTinta));text-decoration:underline}
 .hubPedido{color:var(--hubForja);font-weight:700}
-.hubPedidos{border-color:rgba(255,138,61,.45);margin-bottom:24px}
+.hubPedidos{margin-bottom:24px}
 .hubChips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .hubChips button,.anDia span{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600}
 .hubChips button.on,.anDia input:checked+span{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
@@ -340,11 +335,10 @@ body[data-visitante] .fab,body[data-visitante] .tray{display:none}
 
 /* mundos no topo: cartões maiores, com a cor do sistema e um "Abrir" à vista */
 .hubMundosTopo .hubMundo{grid-template-columns:64px minmax(0,1fr) auto;padding:18px 20px;border-color:color-mix(in srgb,var(--cor) 35%,transparent);
-  background:linear-gradient(135deg,color-mix(in srgb,var(--cor) 16%,transparent),var(--hubVidro) 70%)}
+  background:var(--hubVidro)}
 .hubMundosTopo .hubMundo svg{width:64px;height:64px}
 .hubMundosTopo .hubMundo b{font-size:21px}
-.hubMundosTopo .hubMundo::before{content:'Abrir';grid-column:3;grid-row:1;align-self:center;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;
-  background:var(--cor);color:#15132d}
+.hubMundosTopo .hubMundo::before{content:'Abrir';grid-column:3;grid-row:1;align-self:center;font-weight:800;font-size:14px;color:var(--cor)}
 .hubAv.comFoto{overflow:visible}
 .hubAv img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 @media (max-width:600px){.hubMundosTopo .hubMundo{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 14px}

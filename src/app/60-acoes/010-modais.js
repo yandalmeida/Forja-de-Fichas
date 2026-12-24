@@ -40,9 +40,13 @@ addEventListener('resize', () => {
   if (!clampRaf) clampRaf = requestAnimationFrame(ajustaClamps);
 });
 function modal(html) {
+  lembraFocoAntesDaJanela();
   if (html.includes('data-tka=')) requestAnimationFrame(tkaPinta);
   $('#modalroot').innerHTML = `<div class="modal" data-a="fechamodal"><div role="dialog" aria-modal="true">${html}</div></div>`;
   const i = $('#modalroot input,#modalroot textarea');
   if (i) i.focus();
 }
-const closeModal = () => ($('#modalroot').innerHTML = '');
+const closeModal = () => {
+  $('#modalroot').innerHTML = '';
+  devolveFocoDaJanela();
+};

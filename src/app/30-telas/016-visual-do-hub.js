@@ -7,7 +7,7 @@
 
 /* paletas: [chave, nome, frase, destaque, tinta sobre o destaque, luz 1, luz 2, luz 3, fundo] */
 const HUB_PALETAS = [
-  ['', 'Forja', 'As três luzes dos sistemas e o laranja da forja.', '#ff8a3d', '#1d0d02', '#ef5a6f', '#f2c14e', '#2fe6de', '#121126'],
+  ['', 'Forja', 'O laranja da forja e a luz do sistema da sua mesa.', '#ff8a3d', '#1d0d02', '#ef5a6f', '#f2c14e', '#2fe6de', '#121126'],
   ['arcano', 'Arcano', 'Violeta de magia e rosa de runa.', '#a78bfa', '#140a2b', '#8b5cf6', '#ec4899', '#60a5fa', '#120f26'],
   ['oceano', 'Oceano', 'Azul de mar fundo e verde de recife.', '#38bdf8', '#03121c', '#0ea5e9', '#2dd4bf', '#6366f1', '#0b1424'],
   ['floresta', 'Floresta', 'Verde de mata e dourado de clareira.', '#4ade80', '#04140a', '#22c55e', '#facc15', '#14b8a6', '#0d1a14'],
@@ -15,8 +15,8 @@ const HUB_PALETAS = [
   ['boreal', 'Aurora boreal', 'Verde-água e lilás de céu polar.', '#5eead4', '#03141a', '#34d399', '#a78bfa', '#38bdf8', '#0c1222']
 ];
 const HUB_FUNDOS = [
-  ['', 'Luzes que mudam'],
-  ['calmo', 'Luzes paradas'],
+  ['', 'Luz que se move'],
+  ['calmo', 'Luz parada'],
   ['grade', 'Grade de mapa'],
   ['liso', 'Liso']
 ];
@@ -48,7 +48,7 @@ function escolhaVisualDoHub() {
   return escolha && typeof escolha === 'object' ? escolha : {};
 }
 
-const VARS_DO_HUB = ['--hubForja', '--acc', '--accInk', '--luz1', '--luz2', '--luz3', '--hubBg', '--bg', '--hubTit', '--ff'];
+const VARS_DO_HUB = ['--hubForja', '--acc', '--accInk', '--luz1', '--hubBg', '--bg', '--hubTit', '--ff'];
 
 /* põe no <body> as cores, o fundo e as letras escolhidos (ou tira, fora do hub) */
 function aplicaVisualDoHub() {
@@ -62,13 +62,13 @@ function aplicaVisualDoHub() {
   }
   const escolha = escolhaVisualDoHub();
   const paleta = HUB_PALETAS.find(p => p[0] === (escolha.pal || '')) || HUB_PALETAS[0];
-  const [, , , destaque, tinta, luz1, luz2, luz3, fundo] = paleta;
+  const [, , , destaque, tinta, luz1, , , fundo] = paleta;
   estilo.setProperty('--hubForja', destaque);
   estilo.setProperty('--acc', destaque);
   estilo.setProperty('--accInk', tinta);
-  estilo.setProperty('--luz1', luz1);
-  estilo.setProperty('--luz2', luz2);
-  estilo.setProperty('--luz3', luz3);
+  // na paleta da Forja a luz é a do sistema da mesa em destaque (#hubFundo[data-s]); as outras paletas trazem a sua
+  if (paleta[0]) estilo.setProperty('--luz1', luz1);
+  else estilo.removeProperty('--luz1');
   estilo.setProperty('--hubBg', fundo);
   estilo.setProperty('--bg', fundo);
   const fonte = HUB_FONTES.find(f => f[0] === (escolha.fonte || '')) || HUB_FONTES[0];
@@ -130,8 +130,8 @@ function visualDoHubNaConta(el) {
   }
   const chaveBrasas = el.querySelector('[data-a=pftog][data-k=brasas]');
   if (chaveBrasas) {
-    chaveBrasas.querySelector('b').textContent = 'Luzes animadas no fundo';
-    chaveBrasas.querySelector('small').textContent = 'As luzes que se movem atrás do hub e as brasas da apresentação';
+    chaveBrasas.querySelector('b').textContent = 'Luz animada no fundo';
+    chaveBrasas.querySelector('small').textContent = 'A luz que se move atrás do hub e as brasas da apresentação';
   }
 }
 

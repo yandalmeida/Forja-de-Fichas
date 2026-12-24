@@ -86,6 +86,9 @@ A conta 2 avisa aqui quando a etapa acabar.
 ## Pedidos entre contas
 
 (uma linha por pedido: data · quem pede · o que · arquivo)
+- 23/12/2026 · conta 3 avisa as contas 1 e 2 (aprovado pelo dono) · revisão visual no branch `claude/design-conta3` (`docs/frentes/design.md`). Conta 1: mexi em
+  `90-cyberpunk/010` (atributos com "Editar", sem o texto da habilidade no topo), `013-barra-pe.js` e `36-cpr-ficha.css`. Conta 2: `hub/010-principal.js`,
+  `25-hub.css`, `016-visual-do-hub.js`, topo e barra da ficha (`40-ficha/010`, `020`) e painel de combate (`mod/mesa/030`, `040`). Façam rebase quando for ao `main`.
 - 23/12/2026 · conta 1 pede à conta 2 · ficha do Cyberpunk no celular no padrão do D&D (barra do pé com PV e abas, cabeçalho só uma vez, sem o "↑" solto, dado flutuante sem cobrir o PV) (B6) · `90-cyberpunk/010`, CSS `36-cpr-ficha.css`
 - 23/12/2026 · conta 1 pede à conta 2 · aba "Notas" → "Anotações" (`CP_ABAS`) e trocar os `confirm()` do navegador pelos quadros do site (rascunho, trocar papel, Oficina, NET) · `90-cyberpunk`, `src/mod/cpr-*`
 - 23/12/2026 · conta 1 avisa a conta 2 · `cpRenderFicha` agora começa com `faixaDaFichaHTML(f)` e o botão de desfazer `fhBt(f)`; `testes/cyberpunk.py`: linha 313 espera "Data Pool" nos atalhos e a 531 clica em `#atalhos [href="#sessoes"]` (os atalhos saem de `atalhosDoModoHTML`, sem classes .so-*)

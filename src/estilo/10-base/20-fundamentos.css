@@ -7,7 +7,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+/* fundo dos botões cheios: na paleta padrão do D&D escuro, o vermelho do texto (#e5475c) não dá contraste com a letra branca (3,9:1);
+   o fundo usa um tom mais fechado (4,65:1). Quem escolhe outra cor (tema, ficha, outro sistema, hub) usa a própria --acc */
+:root:not([data-sis=cpr],[data-sis=sw5e],[style*="--acc:"]) body:not([data-forja],[data-view=entrada],[data-visitante]){--accFundo:light-dark(#b0172d,#d43a50)}
+#loginTela{--accFundo:initial}
+.btn.pri{background:var(--accFundo,var(--acc));color:var(--accInk);border-color:var(--accFundo,var(--acc))}
 a.btn{text-decoration:none;color:inherit}
 .btn.ghost{background:transparent}
 [hidden]{display:none!important}

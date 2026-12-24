@@ -252,6 +252,7 @@ const RO_OK = new Set([
   'infomag',
   'versair',
   'fbmais',
+  'fichamais',
   'conta',
   'sairconta',
   'salvanick',
@@ -296,7 +297,8 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') {
     closeModal();
-    $('#tray').classList.remove('open');
+    fechaMenu();
+    mostraBandeja(false);
     clearTimeout(toastT);
     $('#toast').classList.remove('show');
   }

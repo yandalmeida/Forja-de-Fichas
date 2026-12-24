@@ -1611,7 +1611,7 @@ const CSS_DO_TOMO =
 @media(max-width:700px){.tmto{grid-template-columns:minmax(0,1fr)` +
   ` auto}.tmbu{grid-column:1/-1;grid-row:2}.tmest{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:0;padding:0 2px;border-bottom-width:8px}.tmest` +
   ` a{height:206px}.tmest a:nth-child(-n+6){margin-bottom:8px;box-shadow:inset 0 34px 0 -32px rgb(255 235 200/.5),0 8px 0 color-mix(in` +
-  ` srgb,var(--gold) 45%,var(--panel2))}.tmest b{font-size:16.5px}.tmduo,.tmlado{grid-template-columns:minmax(0,1fr)}.tmfl{flex:1 1 130px;max-width:none}.tmfi` +
+  ` srgb,var(--gold) 45%,var(--panel2))}.tmest b{font-size:14.5px}.tmduo,.tmlado{grid-template-columns:minmax(0,1fr)}.tmfl{flex:1 1 130px;max-width:none}.tmfi` +
   ` .seg{flex:1 1 100%}.tmft:has(>.tmnv){grid-template-columns:38px minmax(0,1fr);gap:2px 12px}.tmnv{width:38px}#tmpop{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}.tmac` +
   ` .btn{flex:1 1 auto}.tmac{width:100%}.tmft{scroll-margin-top:130px}}
 @media(prefers-reduced-motion:reduce){.tmest a{transition:none}.tmft.lume{animation:none;outline:2px` +

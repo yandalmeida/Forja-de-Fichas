@@ -28,9 +28,22 @@ function hubSemMesas() {
 }
 
 /* a mesa em destaque: a aberta agora ou a mais recente */
+function hubMesaEmDestaque() {
+  if (hubSemMesas() || !sesLista.length) return null;
+  return (SES && sesLista.find(x => x.id === SES.id)) || sesLista[0];
+}
+
+/* a luz do fundo tem a cor do sistema da mesa em destaque; sem mesa, o laranja da forja */
+function marcaLuzDoHub() {
+  const fundo = $('#hubFundo'),
+    mesa = hubMesaEmDestaque();
+  if (mesa) fundo.dataset.s = sesMundo(mesa);
+  else delete fundo.dataset.s;
+}
+
 function hubContinuaHTML() {
-  if (hubSemMesas() || !sesLista.length) return '';
-  const mesa = (SES && sesLista.find(x => x.id === SES.id)) || sesLista[0];
+  const mesa = hubMesaEmDestaque();
+  if (!mesa) return '';
   const sistema = sesMundo(mesa);
   const aberta = !!SES && SES.id === mesa.id;
   return (
@@ -97,17 +110,22 @@ function desenhaHub() {
     sesListaPuxa().then(() => view === 'hub' && desenhaHub());
   }
   const nome = SBuser ? sesNick() : '';
+  const continua = hubContinuaHTML();
+  marcaLuzDoHub();
+  // um só botão cheio na página: entrar na mesa em destaque ou, para quem ainda não tem mesa, criar a primeira
   $('#v-hub').innerHTML =
     '<header class="hubTopo"><div>' +
     `<h1>${nome ? 'Olá, ' + esc(nome) + '.' : 'Bem-vindo à Forja.'}</h1><p>Suas mesas, seus mundos e quem joga com você, num lugar só.</p></div>` +
-    '<div class="hubAcoes"><button class="btn hubPri" data-a="hubcriar">Criar mesa</button>' +
+    '<div class="hubAcoes"><button class="btn ' +
+    (continua ? 'hubSec' : 'hubPri') +
+    '" data-a="hubcriar">Criar mesa</button>' +
     '<button class="btn hubSec" data-a="hubcodigo">Entrar com código</button></div></header>' +
-    // os mundos logo no topo: é por eles que se chega às fichas e às mesas de cada sistema
-    `<section class="hubMundosTopo" aria-label="Mundos"><h2 class="hubTitulo2">Seus mundos</h2><p>Abra um sistema para ver os seus personagens e as mesas dele.</p>` +
+    continua +
+    // os mundos logo abaixo: é por eles que se chega às fichas e às mesas de cada sistema
+    `<section class="hubMundosTopo" aria-label="Mundos"><h2 class="hubTitulo2">Seus mundos</h2>` +
     `<div class="hubMundos hubMundosFaixa">${hubMundosHTML()}</div></section>` +
     '<div class="hubGrade"><div>' +
     pedidosMesaHTML() +
-    hubContinuaHTML() +
     `<section class="hubVidro hubSecao"><h2>Suas mesas</h2><p>De todos os sistemas.</p>${hubMesasHTML()}</section>` +
     mesasAbertasHTML() +
     '</div><div>' +

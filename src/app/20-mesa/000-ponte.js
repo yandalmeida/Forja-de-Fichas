@@ -125,6 +125,7 @@ for (const a of [
   'iniini',
   'inimapa',
   'inimeu',
+  'inimais',
   'inimeufim',
   'inimeum',
   'inimodo',

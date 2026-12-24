@@ -213,6 +213,7 @@ O dono trabalha com duas contas do Claude no mesmo repositório. Para não se at
 - `cyberpunk.md`: Cyberpunk RED (ficha, criação, Oficina, importar, mesa, combate); falta cobertura, granada, PNJ na Oficina, netrunning, veículos.
 - `automacao-dnd.md`: automação das classes de D&D na mesa; depois subclasses e magias mais usadas.
 - `ficha.md`: repaginada da ficha de D&D.
+- `design.md`: revisão visual do site (conta 3).
 - `conteudo-2014.md`: conferência do conteúdo de 2014 no wikidot (próximo: espécies).
 - `importar-pdf.md`: importar ficha de PDF.
 - `hub.md`: hub (página principal universal, amigos, mensagens, mesas abertas, sugestões/bugs, Painel do dev); módulo `src/mod/hub/`.

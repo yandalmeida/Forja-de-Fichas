@@ -22,7 +22,7 @@ function faleHTML() {
   return (
     '<section class="hubVidro hubSecao"><h2>Fale com a Forja</h2>' +
     '<p>Teve uma ideia ou achou algo errado? Conte aqui. Eu leio tudo e respondo por aqui mesmo.</p>' +
-    '<div class="hubConta"><button class="btn hubPri" data-a="falenova" data-v="sugestao">Dar uma sugestão</button>' +
+    '<div class="hubConta"><button class="btn hubSec" data-a="falenova" data-v="sugestao">Dar uma sugestão</button>' +
     '<button class="btn hubSec" data-a="falenova" data-v="bug">Relatar um bug</button>' +
     (SBuser ? '<button class="btn hubSec" data-a="faleminhas">O que eu enviei</button>' : '') +
     (fale.souDev ? '<button class="btn hubSec" data-a="faledev">Painel do dev</button>' : '') +

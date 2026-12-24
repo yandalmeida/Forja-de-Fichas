@@ -10,6 +10,24 @@ const fbTela = matchMedia('(max-width:700px)');
 fbTela.addEventListener('change', () => {
   if (view === 'ficha' && F() && !$('#modalroot .modal')) renderFicha();
 });
+/* o dado mora na barra do pé: solto na tela, ele cobria o texto da ficha. A mesma peça serve à gaveta de combate da mesa */
+function dadoDaBarraHTML() {
+  return (
+    '<button class="fbdado" data-a="tray" aria-label="Rolar dados"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"' +
+    ' stroke-linejoin="round" aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.4 20.3H8.6Z"/></svg>' +
+    `<small class="marcaModo"${modo ? '' : ' hidden'}>${modo > 0 ? 'VAN' : 'DES'}</small></button>`
+  );
+}
+/* no celular, subir de nível, resumo e dicas ficam atrás deste botão (act.fichamais); a bolinha avisa que há nível para subir na mesa */
+function botaoMaisDaFichaHTML(f, c) {
+  if (FR.ab && view === 'sessao') return '';
+  const nivelDaMesa = rgMeuNivel(f);
+  const temNivel = nivelDaMesa && c.lvl < nivelDaMesa;
+  return (
+    `<button class="fichaMais${temNivel ? ' tem' : ''}" data-a="fichamais" aria-haspopup="menu" aria-expanded="false"` +
+    ` aria-label="Mais ações da ficha${temNivel ? ' (há nível para subir)' : ''}">⋯</button>`
+  );
+}
 function fbarHTML(f, c) {
   if (!fbTela.matches) return '';
   const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0)),
@@ -17,10 +35,10 @@ function fbarHTML(f, c) {
     b = (k, ic, n) =>
       `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}"${tab === k ? ' aria-current="page"' : ''}><span class="ic">${ic}</span>${n}</button>`;
   return (
-    `<div class="fbar"><div class="fbmais" hidden>${FB_EX.map(x => b(...x)).join('')}</div><button class="fbpv" data-a="tab" data-v="combate"` +
+    `<div class="fbar"><div class="fbmais" hidden>${FB_EX.map(x => b(...x)).join('')}</div><div class="fbtopo"><button class="fbpv" data-a="tab" data-v="combate"` +
     ` aria-label="Pontos de Vida ${f.pv.atual} de ${c.pv}. Abrir Combate">` +
     `<b>PV ${f.pv.atual}/${c.pv}${+f.pv.temp ? ` <em>+${+f.pv.temp}</em>` : ''}</b><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%">` +
-    (`</u></i><b>CA ${c.ca}</b></button><nav aria-label="Partes da ficha">${b('geral', '🎲', 'Atributos')}${b('combate', '⚔', 'Combate')}${b('magias', '✨', termoDoModo('magias', f))}${b('inv', '🎒', 'Inventário')}<button` +
+    (`</u></i><b>CA ${c.ca}</b></button>${dadoDaBarraHTML()}</div><nav aria-label="Partes da ficha">${b('geral', '🎲', 'Atributos')}${b('combate', '⚔', 'Combate')}${b('magias', '✨', termoDoModo('magias', f))}${b('inv', '🎒', 'Inventário')}<button` +
       ` data-a="fbmais" class="${ex ? 'on' : ''}" aria-expanded="false">`) +
     `<span class="ic">${ex ? ex[1] : '☰'}</span>${ex ? (ex[0] === 'carac' ? 'Caract.' : ex[2]) : 'Mais'}</button>` +
     `</nav></div>`

@@ -246,7 +246,7 @@ body[data-d10=um] .hero{animation:cpfalha .5s steps(2) 2}
 [data-sis=cpr] .so-dnd,:root:not([data-sis=cpr]) .so-cpr{display:none!important}
 .sisSel{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);margin:0 0 14px}
 .sisSel button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;font-weight:800;font-size:14px;color:var(--mute)}
-.sisSel button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.sisSel button[aria-pressed=true]{background:var(--accFundo,var(--acc));color:var(--accInk)}
 [data-sis=cpr] .hero h1,[data-sis=cpr] .eyebrow{text-shadow:0 0 18px rgb(255 51 85/.45)}
 [data-sis=cpr] .eyebrow{color:var(--sup);letter-spacing:.12em}
 .d10wrap{background:none;border:0;padding:0;width:min(100%,260px);justify-self:center;align-self:center;cursor:pointer;color:var(--sup)}

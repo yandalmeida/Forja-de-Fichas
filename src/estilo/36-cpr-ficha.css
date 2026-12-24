@@ -27,7 +27,7 @@
 .cphead-lado .cpidl>input{background:transparent;border-color:transparent;padding-left:4px}
 .cphead-lado .cpidl>input:hover,.cphead-lado .cpidl>input:focus{border-color:var(--line);background:var(--panel)}
 @media (min-width:1180px){.cphead-lado{margin-bottom:14px}}
-.cpmain>.cptabs{flex-wrap:wrap;row-gap:2px}.cpmain>.cptabs button{padding-inline:12px}
+.cpmain>.cptabs button{padding-inline:9px;font-size:15px}
 .cpeq,.cpfluxos{display:grid;gap:14px}.cpeq .cpduas{gap:14px}.cpeq .cpbox>h3,.cpfluxos .cpbox>h3{margin:0}
 .cpeq .cpduas>.card{align-self:stretch}.cpmk0{margin-bottom:14px}
 .cpeq .cpbox,.cpfluxos .cpbox{align-content:start}
@@ -80,3 +80,14 @@
 @media(max-width:700px){#v-ficha .cptabs{display:none!important}#v-ficha .cphead .cppv{display:none}} /* os PV já ficam na barra do pé e na aba Combate */
 /* equipe do Executivo: nome, fachada e trabalho de verdade um embaixo do outro, para caberem inteiros */
 .cpexec .cplisl{flex-direction:column;align-items:stretch}
+
+/* ---- atributos: um valor por cartão; os campos aparecem no "Editar" (act.cpEditaAt) ---- */
+.cpatst{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.cpatst .cph{margin:0}
+.cpats.lendo .cpat{padding:10px 6px}.cpats.lendo .cpat input{display:none}
+/* na aba dos atributos, o quadro repetido da lateral sai */
+.cpflay:has(.cpats) .cplado .fl-b:has(.cplv-ats){display:none}
+@media(max-width:700px){
+  .cpflay .cpats.lendo{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .cpats.lendo .cpat{padding:8px 2px}.cpats.lendo .cpatb{min-height:44px}.cpats.lendo .cpatb .big{font-size:24px}
+  .cpats.lendo .cpatn{display:none} /* não cabe "Força de Vontade"; a sigla basta, e o leitor de tela lê o aria-label */
+}

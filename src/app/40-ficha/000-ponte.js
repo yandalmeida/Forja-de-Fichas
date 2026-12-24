@@ -62,6 +62,7 @@ for (const a of [
   'exportar',
   'expulsar',
   'fbmais',
+  'fichamais',
   'feradd',
   'ferafuria',
   'ferem',

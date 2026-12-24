@@ -290,7 +290,7 @@ function cartaoDaLojaHTML(x) {
   return (
     `<div class="lj-it" data-rar="${esc(x.rar || '')}"><div class="lj-ic" aria-hidden="true">${x.ic}</div>` +
     `<div><b>${esc(x.n)}</b>${x.en ? ` <i class="mute" style="font-size:12.5px">${esc(x.en.split(' / ')[0])}</i>` : ''}${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}${x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : ''}${x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : ''}</div>` +
-    (`</div><div class="lj-pe"><b>${x.pr ? precoTexto(x.pr) : '—'}</b><button class="btn sm pri" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr` +
+    (`</div><div class="lj-pe"><b>${x.pr ? precoTexto(x.pr) : '—'}</b><button class="btn sm" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr` +
       ` ${esc(x.n)} na cesta">+ Cesta</button>`) +
     `</div></div>`
   );

@@ -1,0 +1,35 @@
+/* ---- mesa no celular: uma gaveta só no pé do mapa (src/mod/mesa/045-gaveta-celular.js) ----
+   O painel de combate começa curto (ação, movimento, encerrar); "Mais ações" abre o resto. O cartão do token ocupa o mesmo lugar. */
+.soGaveta{display:none}
+@media (max-width:600px){
+  .btn.soGaveta{display:inline-flex}span.soGaveta{display:grid}
+  .inipe.soGaveta{display:flex}
+  .mpov.mpov:not(.min){left:8px;right:8px;bottom:8px;width:auto;max-height:56%;border-radius:18px;z-index:7;animation:gavetaSobe .2s ease-out}
+  .mpov.mpov:not(.min) .inipe{display:flex;gap:8px;align-items:center;padding:8px 12px 12px}
+  .mpov:not(.min) .inipe .btn{min-height:44px;margin:0;padding:0 10px;font-size:13.5px;white-space:nowrap}
+  .mpov:not(.min) .inipe .btn.pri{flex:1}
+  .mpov:not(.min) .inipe>span.soGaveta{margin-left:auto}
+  .mpov.mpov .inicorpo:last-child{padding-bottom:12px}
+  .mpov .ecoc{min-height:44px}
+  .mpov .initabs:not(.aberta){display:none}
+  .mpov .inicorpo.curta :is(.ecog,.atkp){display:none}
+  /* o cartão do token toma o lugar do painel */
+  .mpstage:has(>#mapaSel>*) #mpIni{display:none}
+  #mapaSel.gaveta,.mpstage>#mapaSel:not(:empty){left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:56%;border-radius:18px;animation:gavetaSobe .2s ease-out}
+  #mapaSel .card{border-radius:18px;padding:12px 14px}
+  #mapaSel .mpsn{font-size:16px}
+  #mapaSel .mpsb .btn.sm{min-height:44px}
+  .voltaTurno{display:block;width:100%;min-height:44px;margin-top:10px;border:0;border-top:1px solid var(--line);background:none;color:var(--mute);font-weight:700;cursor:pointer}
+  .mprail{overflow-y:auto;scrollbar-width:none}.mprail .mpt{flex:none}
+  /* o dado já está na gaveta */
+  body:has(#mpIni:not(.min):not([hidden]) .fbdado) .fab,body:has(#mapaSel>*) .fab{display:none}
+  /* "Sua vez": entra deslizando e pulsa duas vezes */
+  .suaVez{position:absolute;z-index:9;top:62px;left:50%;translate:-50% 0;display:grid;justify-items:center;max-width:calc(100% - 130px);padding:10px 16px;border-radius:12px;
+    background:#17351f;color:#9af3b9;border:1px solid #2f7d4b;font-size:14px;text-align:center;pointer-events:none;
+    animation:suaVezEntra .28s ease-out,suaVezPulsa .7s ease-in-out .3s 2,suaVezSai .3s ease-in 4.6s forwards}
+  .suaVez small{color:#d5f7e1}
+}
+@keyframes gavetaSobe{from{transform:translateY(18px);opacity:.4}}
+@keyframes suaVezEntra{from{transform:translateY(-22px);opacity:0}}
+@keyframes suaVezPulsa{50%{box-shadow:0 0 0 7px rgb(34 197 94/.28)}}
+@keyframes suaVezSai{to{transform:translateY(-14px);opacity:0}}

@@ -12,7 +12,7 @@ ok('cada módulo de src/mod/ vira um arquivo e entra no mapa de módulos',all(an
 # a página leva só o HTML das telas (o CSS vai num arquivo com hash); o limite acusa se um catálogo ou o CSS vazar para dentro dela
 ok('página pequena, sem catálogo nem CSS dentro',len(html)<60000 and '<style>' not in html and any(f.startswith('estilo-') and f.endswith('.css') for f in dj) and 'SRDMON=[' not in html,len(html))
 v=json.loads(le(RAIZ,'vercel.json'));ok('vercel aponta para a pasta certa',v['outputDirectory']=='publico' and v['buildCommand']=='node construir.js')
-ok('testes e banco não são publicados',sorted(os.listdir(PUB))==['config.js','d','index.html','novidades.json','versao.json'],os.listdir(PUB))
+ok('testes e banco não são publicados',sorted(os.listdir(PUB))==['config.js','d','imagens','index.html','novidades.json','versao.json'],os.listdir(PUB))
 MODO={'atraso':0,'cai':''};PED=[]
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(s,*a):pass
@@ -21,7 +21,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if 'srd' in p:time.sleep(MODO['atraso'])
         f=os.path.join(PUB,p)
         if (MODO['cai'] and MODO['cai'] in p) or not os.path.isfile(f):s.send_response(404);s.end_headers();return
-        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
+        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css','webp':'image/webp'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
         try:s.wfile.write(b)
         except OSError:pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{srv.server_port}/'

@@ -205,10 +205,10 @@ with sync_playwright() as p:
     # mesas: o sistema fica no tema da mesa
     ok('mesa de SW5e e de D&D',E("[sesMundo({tema:{sis:'sw5e'}}),sesMundo({tema:{}}),sesMundo(null),sesMundo({tema:{sis:'cpr'}})].join()")=='sw5e,dnd,dnd,cpr')
 
-    # botão do cabeçalho: D&D → SW5e → Cyberpunk → D&D
+    # botão do cabeçalho: abre o menu e troca para o sistema escolhido
     E("poeModo('dnd')"); W(200); seq=[]
-    for _ in range(3): g.click('#sisBt'); W(250); seq.append(E("modoSis()"))
-    ok('botão do cabeçalho passa pelos três sistemas',seq==['sw5e','cpr','dnd'],seq)
+    for m_ in ['cpr','dnd','sw5e']: g.click('#sisBt'); W(120); g.click(f'.menuBotao [data-v={m_}]'); W(250); seq.append(E("modoSis()"))
+    ok('botão do cabeçalho passa pelos três sistemas',seq==['cpr','dnd','sw5e'],seq)
 
     # a escolha fica guardada
     g.click('.sisSel [data-v=sw5e]'); W(200); g.reload(); W(600)

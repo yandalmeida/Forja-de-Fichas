@@ -731,6 +731,20 @@ Object.assign(act, {
     const r = rollExpr(e);
     show({ label: o[1], total: r.total, det: r.det });
   },
+  fichamais(b) {
+    // repete o que a linha de botões oferece agora: some o que não existe, e na ficha só de leitura o que está desligado
+    const topo = b.closest('.sum');
+    const itens = [
+      ['lvl', topo.querySelector('[data-a=lvl]')?.textContent.replace('⬆', '').trim()],
+      ['lvldesce', 'Descer de nível'],
+      ['flabre', 'Resumo da ficha'],
+      ['dicas', PF.dicas ? 'Esconder dicas' : 'Mostrar dicas']
+    ].filter(([acao]) => topo.querySelector(`[data-a=${acao}]:not(:disabled)`));
+    abreMenu(
+      b,
+      itens.map(([acao, texto]) => ({ acao, texto }))
+    );
+  },
   fbmais(b) {
     const m = $('.fbmais');
     if (!m) return;

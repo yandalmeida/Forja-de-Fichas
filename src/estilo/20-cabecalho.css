@@ -71,3 +71,18 @@ html:not(.dicas) .dica{display:none!important}
 #loginTela .card{padding:20px;display:grid;gap:12px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
 #loginTela .card .btn{width:100%}
 #loginTela .seg{margin:0}
+
+/* ---- botão do sistema no topo: diz onde a pessoa está e abre o menu (act.sis) ---- */
+#sisBt{width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}
+#sisBt::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);opacity:.7}
+#sisBt abbr{display:none}
+@media(max-width:520px){#sisBt{padding:0 10px}#sisBt span{display:none}#sisBt abbr{display:inline}
+  /* na mesa sobra pouco espaço com a conta aberta: fica só o símbolo da Forja */
+  body[data-view=sessao] .logo b{display:none}}
+/* menu pequeno que abre embaixo de um botão (abreMenu, 60-acoes/012) */
+.menuBotao{position:fixed;z-index:80;min-width:200px;padding:6px;display:grid;gap:2px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
+  box-shadow:0 12px 30px rgb(0 0 0/.35);animation:menuAbre .14s ease-out}
+.menuBotao button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--ink);text-align:left;font-weight:700;cursor:pointer}
+.menuBotao button:hover,.menuBotao button[aria-current]{background:var(--panel2)}
+.menuBotao button:disabled{opacity:.5}
+@keyframes menuAbre{from{opacity:0;transform:translateY(-6px)}}

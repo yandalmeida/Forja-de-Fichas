@@ -35,6 +35,7 @@ const SISTEMAS = {
   },
   cpr: {
     nome: 'Cyberpunk RED',
+    sigla: 'CPR', // no botão do topo, no celular
     motor: 'cpr',
     icone: '⚡',
     proximo: 'dnd',
@@ -150,15 +151,16 @@ function PFaplica() {
   periciasDoModo();
   telasDoModo();
   {
-    const S = SISTEMAS[modoSis()],
-      prox = SISTEMAS[S.proximo];
+    const S = SISTEMAS[modoSis()];
     if (S.fonte) fonteVem(['', '', '', S.fonte]);
     document.querySelectorAll('[data-a=sis][data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === modoSis())));
     const sb = document.getElementById('sisBt');
     if (sb) {
-      sb.textContent = prox.icone;
-      sb.title = 'Ir para ' + prox.nome;
-      sb.setAttribute('aria-label', sb.title);
+      // o nome do sistema em que a pessoa está; tocar abre o menu com os três (act.sis)
+      sb.innerHTML = `<span>${S.nome.replace(' RED', '')}</span><abbr>${S.sigla || S.nome}</abbr>`;
+      sb.title = 'Trocar de sistema';
+      sb.setAttribute('aria-haspopup', 'menu');
+      sb.setAttribute('aria-label', 'Sistema: ' + S.nome + '. Trocar de sistema');
     }
   }
   try {

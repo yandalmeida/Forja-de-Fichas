@@ -99,3 +99,28 @@ button.stat{width:100%;display:flex;flex-direction:column;align-items:stretch;ju
 /* tamanho do personagem, abaixo do deslocamento */
 .stat .stTam{all:unset;cursor:pointer;display:block;margin-top:4px;font-size:12px;color:var(--mute);text-decoration:underline dotted}
 .stat .stTam:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* ---- estados do inventário: marca discreta, para não parecer o botão principal ---- */
+#v-ficha .chip.on:is([data-a=armativa],[data-a=defuso],[data-a=iteq],[data-a=itsint]),.frb .chip.on:is([data-a=armativa],[data-a=defuso],[data-a=iteq],[data-a=itsint]){
+  background:color-mix(in srgb,var(--sup) 13%,transparent);border-color:color-mix(in srgb,var(--sup) 50%,transparent);color:var(--sup);border-radius:10px}
+.chip.on:is([data-a=armativa],[data-a=defuso],[data-a=iteq],[data-a=itsint])::before{content:'';display:inline-block;width:10px;height:5px;margin-right:7px;
+  border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+
+/* ---- topo da ficha no celular: nome, inspiração e "⋯" numa linha (act.fichamais); o dado vai para a barra do pé ---- */
+.fichaMais{display:none}
+.fbtopo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding-top:4px}
+.fbdado{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:var(--accFundo,var(--acc));color:var(--accInk);cursor:pointer}
+.fbdado svg{width:24px;height:24px}
+.fbdado small{position:absolute;top:-5px;left:-8px;padding:1px 5px;border-radius:999px;background:var(--gold);color:#000;font-size:11px;font-weight:800}
+.fbar .fbdado{margin-right:4px}
+@media(max-width:700px){
+  #v-ficha>.sum{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0 12px}
+  #v-ficha>.sum .nomeF{font-size:clamp(20px,6vw,26px)}
+  #v-ficha>.sum .sub{font-size:13px}
+  #v-ficha>.sum>.row{flex-wrap:nowrap;gap:8px}
+  #v-ficha>.sum .tbx,#v-ficha>.sum .lvg{display:none}
+  #v-ficha>.sum .insp{width:44px;height:44px;min-height:44px;padding:0;gap:0;justify-content:center;font-size:0}
+  .fichaMais{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);
+    font-size:18px;font-weight:800;cursor:pointer}
+  .fichaMais.tem::after{content:'';position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+  body[data-view=ficha] .fab{display:none}
+}

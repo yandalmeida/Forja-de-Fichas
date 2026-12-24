@@ -195,3 +195,4 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 | 23/12/2026 | Cyberpunk: inimigos da Forja, encontros, visibilidade, Scanner (2026.12.26-h) | 82,6% | 85,8% | 60,7% | 59/61 | 64/60 |
 | 23/12/2026 | Cyberpunk: reforço do policial (2026.12.26-k) | 82,6% | 85,9% | 60,7% | 59/61 | 64/60 |
 | 23/12/2026 | Cyberpunk: descanso do grupo e agarramento na mesa (2026.12.26-l) | 82,6% | 85,9% | 60,7% | 59/61 | 64/60 |
+| 23/12/2026 | Revisão visual (conta 3): gaveta de combate, menu, teclado, hub e apresentação | 82,6% | 85,9% | 60,6% | 59/61 | 64/60 |

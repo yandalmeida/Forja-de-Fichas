@@ -1125,7 +1125,7 @@ function mpFoca(t) {
   if (SES.souMestre) andVai(andDe(t));
   const q = mp.getBoundingClientRect(),
     o = $('#mpIni'),
-    p = o && !o.hidden && !o.classList.contains('min') ? o.getBoundingClientRect() : null;
+    p = o && o.offsetWidth && !o.classList.contains('min') ? o.getBoundingClientRect() : null;
   let w = q.width,
     h = q.height;
   if (p) {
@@ -1222,6 +1222,8 @@ function iniHTML() {
             : ''
         }</div>`)
     );
+  // no celular o painel é uma gaveta curta: a ordem e as ações menos usadas abrem com este botão (CSS em 90-mapa-imersivo)
+  const abreMais = `<button class="btn sm soGaveta" data-a="inimais" aria-expanded="${!!MP.iniMais}">${MP.iniMais ? 'Menos' : mv ? 'Mais ações' : 'Mais'}</button>`;
   const pe = M
     ? on
       ? `<button class="btn sm" data-a="inipasso" data-v="-1" aria-label="Turno anterior">◀</button><button class="btn sm pri" data-a="inipasso"` +
@@ -1235,15 +1237,16 @@ function iniHTML() {
       : prep && temFicha && !meu
         ? '<button class="btn sm pri" data-a="inimeu">🎲 Rolar minha iniciativa</button>'
         : '';
+  const classePe = pe ? 'inipe' : 'inipe soGaveta';
   return (
     cab +
     (on
-      ? `<div class="initabs" role="group" aria-label="Mostrar"><button data-a="initab" data-v="turno" class="${tab === 'turno' ? 'on' : ''}"` +
+      ? `<div class="initabs${MP.iniMais ? ' aberta' : ''}" role="group" aria-label="Mostrar"><button data-a="initab" data-v="turno" class="${tab === 'turno' ? 'on' : ''}"` +
         ` aria-pressed="${tab === 'turno'}">Turno</button>` +
         `<button data-a="initab" data-v="ordem" class="${tab === 'ordem' ? 'on' : ''}" aria-pressed="${tab === 'ordem'}">Ordem (${L.length})</button>` +
         `</div>`
       : '') +
-    (`<div class="inicorpo" data-tab="${tab}">
+    (`<div class="inicorpo${on && !MP.iniMais ? ' curta' : ''}" data-tab="${on && !MP.iniMais ? 'turno' : tab}">
  ${on ? `<div class="sec-turno">${pendHTML()}${M ? covHTML() : ''}${M ? (eco ? '' : `<div class="inivez">Vez de <b>${esc(cbVezNome())}</b></div>`) : `<div class="inivez${mv ? ' minha' : ''}">${mv ? '⚔ <b>Sua vez!</b>' : '⏳ Vez de <b>' + esc(cbVezNome()) + '</b>' + (trava ? '. Você age só com a reação.' : '')}</div>`}${eco}${!M && !eco ? `<p class="mute" style="font-size:12px;margin:6px 0 0">${cbReacUsada() ? '⚡ Reação usada' : '⚡ Reação disponível'}</p>` : ''}</div>` : ''}
 ` +
       ` <div class="sec-ordem">${on || prep || L.length ? `<div class="inilst">${L.map(lin).join('') || '<p class="mute" style="font-size:13px;margin:4px 0">Ninguém na iniciativa ainda.</p>'}</div>` : `<p class="mute" style="font-size:13px;margin:6px 0 0">${M ? 'Ative o modo combate: os jogadores rolam a iniciativa, você rola a dos monstros e começa o combate.' : trava ? 'Ataques e magias ofensivas ficam liberados quando o mestre começar o combate, cada um na sua vez.' : 'Nenhum combate em andamento.'}</p>`}
@@ -1251,7 +1254,7 @@ function iniHTML() {
       ` ${temFicha && !on && (M ? 1 : prep ? meu : !trava) ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-a="inimeu">🎲 ${meu ? 'Rolar de novo' : 'Rolar minha iniciativa'}</button></div>` : ''}
 ` +
       ` ${M && (on || prep) ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens` + ` do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button>` + `<button class="btn sm" data-a="iniaddab" aria-expanded="${!!MP.iniAdd}">+ Outro</button>${sesCpr(SES) ? '' : '<button class="btn sm" data-a="covabre" title="Ações de covil: agem na iniciativa 20">+ Covil</button>'}</div>${MP.iniAdd ? `<div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40">` + `<input id="ini-v" type="number" inputmode="numeric" placeholder="Valor" aria-label="Valor da iniciativa" style="max-width:76px">` + `<button class="btn sm" data-a="iniadd" aria-label="Adicionar à iniciativa">+</button></div>` : ''}${on ? '<button class="btn sm ghost" data-a="inifim" style="color:var(--acc);margin-top:8px">Encerrar ' + 'combate</button>' : ''}` : ''}</div>` +
-      `</div>${pe ? `<div class="inipe">${pe}</div>` : ''}`)
+      `</div>${on ? `<div class="${classePe}">${abreMais}${pe}<span class="soGaveta">${dadoDaBarraHTML()}</span></div>` : pe ? `<div class="inipe">${pe}</div>` : ''}`)
   );
 }
 /* ---- ações de covil: iniciativa 20, perdem empates. A lista fica num objeto oculto, só do mestre ---- */
@@ -1562,6 +1565,15 @@ function iniRender() {
     if (c1 && mesmo) c1.scrollTop = y;
   }
   b.classList.toggle('min', !MP.iniAb);
+  ajustaFerramentasNaGaveta();
+}
+/* condições do meu token para lembrar no começo da vez */
+function minhasCondicoesNaVez() {
+  const t = aoeMeuTok();
+  if (!t) return [];
+  return condDe(t)
+    .filter(k => k !== 'concentrando')
+    .map(condNm);
 }
 function iniAnuncia() {
   const I = iniObj(),
@@ -1589,17 +1601,13 @@ function iniAnuncia() {
     setTimeout(() => {
       if (cbMinhaVez()) mortePrompt();
     }, 900);
-  if (e && e.dados.u === SBuser.id)
+  if (e && e.dados.u === SBuser.id && gavetaDaMesa() && $('#mapa')) faixaSuaVez(I.dados.r || 1);
+  else if (e && e.dados.u === SBuser.id)
     show({
       label: 'Iniciativa · rodada ' + (I.dados.r || 1),
       total: 'Sua vez!',
       det: (() => {
-        const t = aoeMeuTok(),
-          L = t
-            ? condDe(t)
-                .filter(k => k !== 'concentrando')
-                .map(condNm)
-            : [];
+        const L = minhasCondicoesNaVez();
         return (L.length ? '🎭 Você está: <b>' + esc(L.join(', ')) + '</b>.<br>' : '') + 'Quando terminar, toque em “Encerrar meu turno” na iniciativa.';
       })()
     });

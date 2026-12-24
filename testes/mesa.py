@@ -209,7 +209,10 @@ with sync_playwright() as p:
     v0=E(G,'({...MP.vw})');G.locator('.inil .iniq').nth(2).click();G.wait_for_timeout(100);v1=E(G,'MP.vw');ok('tocar no nome centraliza',v1!=v0 and v1['z']==v0['z'],(v0,v1));E(G,'MP.vw='+json.dumps(v0)+';mpAplicaVista()')
     G.click('[data-a=iniaddab]');ok('adicionar outro sob demanda',vis(G,'#ini-n'));G.evaluate('()=>document.activeElement.blur()');G.click('[data-a=iniaddab]')
     for g in(G,P):g.set_viewport_size({'width':390,'height':800})
-    G.wait_for_timeout(300);ok('celular: uma aba por vez',vis(G,'.sec-turno') and not vis(G,'.sec-ordem'));G.click('[data-a=initab][data-v=ordem]');ok('celular: aba ordem',vis(G,'.sec-ordem') and not vis(G,'.sec-turno'))
+    G.wait_for_timeout(300);ok('celular: uma aba por vez',vis(G,'.sec-turno') and not vis(G,'.sec-ordem'));G.click('[data-a=inimais]');G.click('[data-a=initab][data-v=ordem]');ok('celular: aba ordem',vis(G,'.sec-ordem') and not vis(G,'.sec-turno'))
+    sel(P,'tO');ok('celular: tocar num token troca o painel pelo cartao',vis(P,'#mapaSel .mpsel') and not vis(P,'#mpIni') and P.evaluate("()=>{const r=document.querySelector('#mapaSel').getBoundingClientRect(),s=document.querySelector('.mpstage').getBoundingClientRect();return Math.abs(s.bottom-r.bottom)<14&&r.width>s.width-30}"))
+    P.click('#mapaSel .voltaTurno');P.wait_for_timeout(200);ok('celular: voltar ao turno',vis(P,'#mpIni') and not E(P,'MP.sel'))
+    E(P,"MO.vez='outra';iniAnuncia()");ok('celular: faixa curta avisa a vez','Sua vez · rodada' in P.locator('.suaVez').inner_text() and P.evaluate("()=>document.querySelector('.suaVez').getBoundingClientRect().height<70"))
     for n,g,q in(('mestre',G,'.inipe [data-a=inipasso][data-v="1"]'),('jogadora',P,'.inipe [data-a=inimeufim]')):
         ok('celular: botao principal livre ('+n+')',g.evaluate("q=>{const e=document.querySelector(q),r=e.getBoundingClientRect();return [.05,.5,.95].every(k=>{const x=document.elementFromPoint(r.left+r.width*k,r.top+r.height/2);return x&&(x===e||e.contains(x))})}",q))
     G.click('#mpIni [data-a=mpini]');ok('minimizado tem proximo turno',vis(G,'#mpIni.min [data-a=inipasso]'));E(G,"act.mpini();MP.iniTab='turno';iniRender()")

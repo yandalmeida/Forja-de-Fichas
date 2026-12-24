@@ -692,7 +692,7 @@ with sync_playwright() as p:
     E("act.brasas()");g.wait_for_timeout(200)
     ok('botao do rodape desliga a chuva neon',not E("document.querySelector('#cpfundo').classList.contains('on')") and 'Ligar a chuva neon' in E("document.querySelector('#brBt').textContent"))
     E("act.brasas()");g.wait_for_timeout(200)
-    E("document.querySelector('#sisBt').click()");g.wait_for_timeout(400)
+    E("document.querySelector('#sisBt').click()");E("[...document.querySelectorAll('.menuBotao [data-a=sis]')].find(b=>!b.hasAttribute('aria-current')).click()");g.wait_for_timeout(400)
     ok('botao do topo volta para o D&D',E("modoSis()")=='dnd' and cor('--acc')==acc0 and not E("document.querySelector('#cpfundo').classList.contains('on')") and E("[...document.querySelectorAll('#hero h1')].filter(e=>e.offsetParent).map(e=>e.innerText).join()")==h10,[cor('--acc'),acc0])
     ok('sem erros de pagina no tema',not er,er[:3]);g.close()
     for sis in ('dnd','cpr'):

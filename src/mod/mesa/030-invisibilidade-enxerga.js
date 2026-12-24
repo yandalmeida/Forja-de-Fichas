@@ -969,7 +969,8 @@ function mpSelRender() {
             `</select></div></div>`
           : '';
     const temMais = pode || m;
-    h = `<div class="card mpsel">${topo}${ex.main}${temMais ? `<details class="mpmais"${MP.selMais ? ' open' : ''}><summary>Mais opções</summary>${mais}${auH}${ex.mais}</details>` : ''}</div>`;
+    const voltaAoTurno = iniLigada() && MP.iniAb ? '<button class="soGaveta voltaTurno" data-a="mpdesel">Voltar ao turno</button>' : '';
+    h = `<div class="card mpsel">${topo}${ex.main}${temMais ? `<details class="mpmais"${MP.selMais ? ' open' : ''}><summary>Mais opções</summary>${mais}${auH}${ex.mais}</details>` : ''}${voltaAoTurno}</div>`;
   }
   if (MP.selH !== h || (!h && box.innerHTML)) {
     MP.selIn = true;
@@ -988,6 +989,11 @@ function mpSelPos() {
   if (!box || !st) return;
   if (!box.innerHTML) {
     box.style.visibility = 'hidden';
+    largaCartaoDaGaveta();
+    return;
+  }
+  if (gavetaDaMesa()) {
+    poeCartaoNaGaveta(box);
     return;
   }
   const t = MP.sel && MP.toks.get(MP.sel),
