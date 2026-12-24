@@ -86,6 +86,8 @@ function comVantagem(t, tipo, at, base) {
   base = base || {};
   return {
     ...base,
+    // teste ou salvaguarda rolados na ficha também podem levar o Presságio de um adivinho (10-nucleo/092)
+    ...(t && t.id && (tipo === 'chk' || tipo === 'sv') ? { presDe: t.id } : {}),
     adv: !!base.adv || A_.v.length > 0,
     dis: !!base.dis || A_.d.length > 0,
     pen: A_.pen,

@@ -303,7 +303,7 @@ function danosExtras(ficha, contas) {
 /* danos extras que valem em qualquer ataque, também os de magia (Rajada Mística com Bruxaria é o caso mais comum).
    Os outros (Furtivo, Destruição Divina, Fúria...) pedem arma e ficam em extrasDoAtaque (080).
    Devolve as partes [expressão, tipo] e os nomes, para ataqueDaMagia (mod/ficha/161) somar ao dano. */
-function extrasDoAtaqueMagico(ficha, contas) {
+function extrasDoAtaqueMagico(ficha, contas, token) {
   const v14 = ficha.sis === '2014';
   const valem = {
     bruxaria: true, // "ao acertar com um ataque", nas duas edições
@@ -313,14 +313,17 @@ function extrasDoAtaqueMagico(ficha, contas) {
   };
   const partes = [];
   const nomes = [];
+  const umaVez = []; // os que só valem 1×/turno: marcados quando o dano é rolado (rolaDanoNosAlvos, mod/nucleo)
   danosExtras(ficha, contas).forEach(dano => {
     if (!valem[dano.id]) return;
     if (dano.id !== 'genio' && !danoExtraLigado(ficha, dano)) return;
+    if (dano.id === 'genio' && token && situacaoUsou(token, 'genio')) return; // já entrou neste turno
     const contraOutro = dano.id === 'marca' && SESSAO && ficha.marcaAlvo && MAPA.alvos.size && ![...MAPA.alvos].includes(ficha.marcaAlvo);
     if (contraOutro) return;
     partes.push([String(dano.e), tiposDe(dano.tp || dano.q)[0] || '']);
     nomes.push(dano.n + (dano.id === 'genio' ? ' (1×/turno)' : ''));
+    if (dano.id === 'genio') umaVez.push('genio');
   });
-  return { partes, nomes };
+  return { partes, nomes, umaVez };
 }
 /* exported extrasDoAtaqueMagico */

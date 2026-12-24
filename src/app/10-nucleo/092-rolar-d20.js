@@ -42,9 +42,11 @@ function rolaDados20(label, bonus, extra) {
   const modos = porAlvo.map(v => (normal ? 0 : juntaVantagem(v, adv, dis))); // 1 vantagem, -1 desvantagem, 0 normal
   const modo = modos.length ? modos[0] : normal ? 0 : juntaVantagem(semAlvo, adv, dis);
   const misto = modos.some(x => x !== modo);
-  // Presságio de um adivinho no atacante (40-ficha/192): o d20 do ataque vira o valor guardado, com ou sem vantagem
-  const presagio = extra.ataque && src && typeof pressagioDoToken === 'function' ? pressagioDoToken(src) : null;
-  if (presagio) tiraEfeito(src.id, [presagio.id]);
+  // Presságio de um adivinho (40-ficha/192): o d20 do ataque, ou do teste/salvaguarda rolado na ficha (extra.presDe, comVantagem),
+  // vira o valor guardado, com ou sem vantagem
+  const quemRola = extra.ataque ? src : extra.presDe ? MAPA.toks.get(extra.presDe) : null;
+  const presagio = quemRola && typeof pressagioDoToken === 'function' ? pressagioDoToken(quemRola) : null;
+  if (presagio) tiraEfeito(quemRola.id, [presagio.id]);
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
   const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, sorteiaFace(20)) : sorteiaFace(20));
   const primeira = rola();

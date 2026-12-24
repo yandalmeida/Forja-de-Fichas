@@ -1,0 +1,1 @@
+- 24/12 14:50 · conta 2 · Presságio em testes da ficha, Ira do Gênio 1×/turno em magias, teste da Repreensão Infernal (2026.12.27-i).

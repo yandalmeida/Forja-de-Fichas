@@ -166,3 +166,7 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   Maldição da Lâmina e Ira do Gênio; `danoDoAtaqueMagico` (mod/ficha/161) soma ao `after` do ataque mágico (com `partes` por tipo).
   Antes, só ataques com arma somavam (extrasDoAtaque). magias_mesa: + Escuridão (tapa a visão), Convocar Relâmpagos e Rajada com Bruxaria.
   A Ira do Gênio em magia não marca o 1×/turno (fica com quem joga, o nome diz "1×/turno").
+- Parte 9e (2026.12.27-i): Ira do Gênio em magia marca o 1×/turno (`umaVez`/`umaVezDe` no `after`, marcados em `rolaDanoNosAlvos`;
+  `extrasDoAtaqueMagico(ficha, contas, token)` pula se `situacaoUsou`). Presságio em testes e salvaguardas rolados na ficha:
+  `comVantagem` passa `presDe` (chk e sv) e `rolaD20` usa o Presságio de quem rola. Teste novo na mesa: Repreensão Infernal
+  (oferecida ao sofrer dano, abre a magia mirando o atacante, pede a salvaguarda dele).

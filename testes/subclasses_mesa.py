@@ -365,8 +365,8 @@ with sync_playwright() as p:
       const gn=mk({sis:'2014',classes:[{c:'bruxo',n:5,sk:'tce14_genio'}],esc:{genio:['efreeti']}});
       const m14=mk({sis:'2014',classes:[{c:'patrulheiro',n:5}],magias:[{nome:'Marca do Caçador',nv:1}],conc:'Marca do Caçador'});
       const m24=mk({sis:'2024',classes:[{c:'patrulheiro',n:5}],magias:[{nome:'Marca do Caçador',nv:1}],conc:'Marca do Caçador'});
-      const p=f=>extrasDoAtaqueMagico(f,calcula(f)).partes;return JSON.stringify([p(bx),p(gn),p(m14),p(m24)])})()"""))
-    ok('Magias de ataque somam Bruxaria, Ira do Gênio e Marca do Caçador (só 2024)', r[0] == [['1d6', 'necrótico']] and r[1] == [['3', 'fogo']] and r[2] == [] and r[3] and r[3][0][0] == '1d6', r)
+      const p=f=>extrasDoAtaqueMagico(f,calcula(f)).partes;return JSON.stringify([p(bx),p(gn),p(m14),p(m24),extrasDoAtaqueMagico(gn,calcula(gn)).umaVez,extrasDoAtaqueMagico(bx,calcula(bx)).umaVez])})()"""))
+    ok('Magias de ataque somam Bruxaria, Ira do Gênio e Marca do Caçador (só 2024)', r[0] == [['1d6', 'necrótico']] and r[1] == [['3', 'fogo']] and r[2] == [] and r[3] and r[3][0][0] == '1d6' and r[4] == ['genio'] and r[5] == [], r)
     r = json.loads(E("""(()=>{const f=arrumaFicha({...clone(fichas.feras),id:'aux',sis:'2024'});const m0=calcula(f).pv;f.pv.atual=m0-3;
       const a=auxilioNaFicha(f,5),m1=calcula(f).pv,p1=f.pv.atual,b=auxilioNaFicha(f,5),c=auxilioNaFicha(f,10),m2=calcula(f).pv;
       const sv=salvaDadosDoToken,pat=[];salvaDadosDoToken=(t,x)=>pat.push(x);auxilioNoToken({id:'M',dados:{hp:4,max:10}},5);auxilioNoToken({id:'M',dados:{hp:4,max:15,aux:5}},10);salvaDadosDoToken=sv;
