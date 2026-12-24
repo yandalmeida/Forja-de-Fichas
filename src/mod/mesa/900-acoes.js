@@ -132,7 +132,9 @@ async function moveZona(A) {
     N = { ...objeto, dados: { ...objeto.dados, a: { x: Math.round(A.a.x), y: Math.round(A.a.y) }, b: { x: Math.round(A.b.x), y: Math.round(A.b.y) } } };
   await gravaObjeto(N);
   const G1 = geometriaDaArea(N.dados);
-  if (iniciativaLigada()) for (const t of [...MAPA.toks.values()]) if (!zonaAlcanca(geometria, t) && zonaAlcanca(G1, t)) await zonaGatilho(N, 'ent', t);
+  // zona que se move de propósito (Esfera Flamejante: z.mov): quem ela alcança sofre o efeito, mesmo que a zona não fira quem entra
+  const gatilho = N.dados.z && N.dados.z.mov ? 'mov' : 'ent';
+  if (iniciativaLigada()) for (const t of [...MAPA.toks.values()]) if (!zonaAlcanca(geometria, t) && zonaAlcanca(G1, t)) await zonaGatilho(N, gatilho, t);
 }
 /* a área fica no mapa: poucos segundos se for instantânea, ou como zona se durar */
 function criaZonaDaMagia(area, alvos) {

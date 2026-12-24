@@ -1,0 +1,1 @@
+- 24/12 12:20 · conta 2 · Arma Espiritual de 2014 e Esfera Flamejante corrigidas; teste magias_mesa com 15 magias (2026.12.27-c).

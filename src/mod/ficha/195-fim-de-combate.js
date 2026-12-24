@@ -14,6 +14,12 @@ function fimDeCombateNaFicha(ficha) {
       mudou = true;
     }
   });
+  // Arma Espiritual de 2014 dura 1 minuto: no fim do combate deixa de estar ativa (40-ficha/166)
+  if (ficha.magiaAtiva) {
+    delete ficha.magiaAtiva;
+    delete ficha.magiaAtivaNv;
+    mudou = true;
+  }
   const dx = ficha.dmgX || {};
   EFEITOS_QUE_ACABAM_COM_O_COMBATE.forEach(k => {
     if (dx[k]) {

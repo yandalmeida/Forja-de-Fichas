@@ -158,3 +158,7 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   concentração anterior), Lentidão, Padrão Hipnótico e Medo (área posta em cima do alvo), Banimento, Polimorfia e Auxílio; confere o efeito
   ou a condição em quem falhou. Todas passaram sem mudar o código. 24/12: + Escudo da Fé, Imobilizar Monstro, Sono, Fogo das Fadas e
   Raio Guiador (com CA 1 para acertar; o efeito chega ao mestre em até ~2 s, o teste espera). Os nomes seguem a renomeação da leva 11.
+- Parte 9c (2026.12.27-c): magias_mesa com Arma Espiritual e Esfera Flamejante achou dois erros. Arma Espiritual de 2014 (sem
+  concentração) nunca mostrava "Usar de novo": agora `ficha.magiaAtiva`/`magiaAtivaNv` (`ficaAtivaSemConcentrar`, 40-ficha/166, marcada no
+  `preparaEfeitoDaMagia`), faixa "Magia ativa" na ficha (`fimmagiaativa`), e o fim do combate tira. Esfera Flamejante movida não feria:
+  `moveZona` usa o gatilho `mov` quando a zona tem `z.mov`, e `zonaGatilho` aceita qualquer gatilho com `mov`.

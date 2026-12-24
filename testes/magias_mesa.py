@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'mago','n':9}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
-    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1)]]
+    f['magias']=[{'nome':n,'nv':v,'cls':'mago'} for n,v in [('Bênção',1),('Velocidade',3),('Lentidão',3),('Padrão Hipnótico',3),('Polimorfia',4),('Banimento',4),('Auxílio',2),('Medo',3),('Escudo da Fé',1),('Imobilizar Monstro',5),('Sono',1),('Fogo das Fadas',1),('Raio Guiador',1),('Arma Espiritual',2),('Esfera Flamejante',2)]]
     T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=1,oculto=False,dados=k.get('dados',{}))
     mon={'desl':'9 m','at':{'for':16,'des':10,'con':10,'int':8,'sab':8,'car':8},'nd':'1','ac':[{'n':'Garra','atk':'auto','a':'for','dano':'1d6+mod','td':'cortante','t':''}],'imuC':'Envenenado','pv':'60','ca':'12'}
     db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
     ok('vez da jogadora',E(P,'ehMinhaVez()'))
     def lancar(nome, alvos):
-        E(P,"idDaFichaAberta='fA';mudaFicha(f=>{f.conc='';f.slots={}});gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,mgs:0});fechaJanela()")
+        E(P,"idDaFichaAberta='fA';mudaFicha(f=>{f.conc='';f.slots={}});gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,mgs:0,mgb:undefined});fechaJanela()")
         E(P,"marcaAlvos(%s)"%json.dumps(alvos));W(150)
         E(P,f"menuDeConjurar(fichaAberta().magias.findIndex(m=>m.nome==='{nome}'))");W(250)
         bt=P.locator('[data-a=docast][data-k=slot]')
@@ -104,6 +104,28 @@ with sync_playwright() as p:
         W(200);e=efs(G,'tO')
         if e: break
     ok('Raio Guiador: acerto deixa vantagem para o próximo ataque',not r and any(x.get('n')=='Raio Guiador' and x.get('ac')==1 for x in e),(r,e,M2(P)[:200]))
+    # Arma Espiritual: em 2024 é concentração; em 2014 não, mas também pode atacar de novo com a ação bônus
+    limpa('tO');r=lancar('Arma Espiritual',['tO']);E(P,"desenhaFicha&&abaDaFicha&&0");W(300)
+    ok('Arma Espiritual (2024): concentra e oferece usar de novo',not r and E(P,"fichaAberta().conc")=='Arma Espiritual' and E(P,"!!magiaDeNovoDe(fichaAberta())"),(r,E(P,"fichaAberta().conc")))
+    E(P,"mudaFicha(f=>{f.sis='2014';f.conc=''})");W(300);r=lancar('Arma Espiritual',['tO'])
+    ok('Arma Espiritual (2014): sem concentração, fica ativa e oferece usar de novo',not r and not E(P,"fichaAberta().conc") and E(P,"fichaAberta().magiaAtiva")=='Arma Espiritual' and E(P,"(magiaDeNovoDe(fichaAberta())||{}).acao")=='bo',(r,E(P,"[fichaAberta().conc,fichaAberta().magiaAtiva]")))
+    E(P,"gravaEconomia(MAPA.toks.get('tA'),{bo:undefined})");W(200);E(P,"act.magiadenovo()");W(400)
+    ok('Arma Espiritual (2014): usar de novo gasta a ação bônus',E(P,"!!economiaDe(MAPA.toks.get('tA')).bo"),E(P,"JSON.stringify(economiaDe(MAPA.toks.get('tA')))"))
+    E(P,"act.fimmagiaativa()");W(200);ok('Arma Espiritual (2014): encerrar tira a magia ativa',not E(P,"fichaAberta().magiaAtiva"))
+    E(P,"mudaFicha(f=>{f.sis='2024'})");W(300)
+    # Esfera Flamejante: a esfera vira uma área que se move; levar a esfera até o orc pede a salvaguarda dele
+    limpa('tO');E(P,"idDaFichaAberta='fA';mudaFicha(f=>{f.conc='';f.slots={}});gravaEconomia(MAPA.toks.get('tA'),{ac:0,atq:0,bo:undefined,mgs:0,mgb:undefined});fechaJanela();marcaAlvos([])")
+    E(P,"menuDeConjurar(fichaAberta().magias.findIndex(m=>m.nome==='Esfera Flamejante'))");W(250);P.locator('[data-a=docast][data-k=slot]').first.click();W(600)
+    E(P,"posicionaArea({x:1000,y:700})");W(200);P.locator('[data-a=aoeok]').first.click();W(900)
+    za=E(P,"([...OBJETOS_DA_MESA.m.values()].find(o=>o.tipo==='area'&&/esfera/i.test(o.dados.n||''))||{}).id")
+    ok('Esfera Flamejante: vira uma área no mapa',bool(za),E(P,"JSON.stringify([...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='area').map(o=>o.dados.n))"))
+    if za:
+        n0=E(P,"salvaguardasPedidas().length");A_(P,'zonamove',v=za);E(P,"posicionaArea({x:385,y:315})");W(200);P.locator('[data-a=aoeok]').first.click()
+        pedido=None
+        for _ in range(15):
+            W(200);pedido=E(P,"(salvaguardasPedidas().filter(x=>(x.dados.alvos||[]).includes('tO')).slice(-1)[0]||{}).id")
+            if pedido: break
+        ok('Esfera Flamejante: levar a esfera até o orc pede a salvaguarda dele',bool(pedido),E(P,"JSON.stringify(salvaguardasPedidas().map(x=>x.dados.alvos))"))
     P.screenshot(path=os.path.join(SAIDA,'magias_mesa.png'))
     ok('sem erros de pagina',not errs,errs)
     b.close()

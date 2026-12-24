@@ -316,7 +316,7 @@ async function zonaDisponivel(objeto, regra, token, mult) {
 }
 async function zonaGatilho(objeto, w, token) {
   if (!zonaPode(objeto, token) || (alturaDe(token) && alturaDe(token) - (+objeto.dados.z.alt || 0) > (+objeto.dados.z.m || 6))) return;
-  const lista = (objeto.dados.z.tr || []).filter(x => x.w.includes(w));
+  const lista = (objeto.dados.z.tr || []).filter(x => w === 'mov' || x.w.includes(w)); // mov: a zona foi levada até o token
   if (!lista.length) return;
   zonaMarca(objeto, token);
   for (const x of lista) await zonaDisponivel(objeto, x, token);

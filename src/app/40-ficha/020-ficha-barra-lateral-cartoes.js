@@ -1016,7 +1016,11 @@ function topoDaFichaHTML(ficha, contas, pendSub) {
         `<span>Concentrando em <b>${esc(ficha.conc)}</b></span><span class="row">${botaoDaMagiaAtivaHTML(ficha)}` +
         `<button class="btn sm" data-a="rconc">Teste de concentração</button>` +
         `<button class="btn sm ghost" data-a="endconc">Encerrar</button></span></div>`
-      : '') +
+      : ficha.magiaAtiva
+        ? `<div class="info row" style="margin-bottom:12px;border-left:4px solid var(--sup);justify-content:space-between">` +
+          `<span>Magia ativa: <b>${esc(ficha.magiaAtiva)}</b></span><span class="row">${botaoDaMagiaAtivaHTML(ficha)}` +
+          `<button class="btn sm ghost" data-a="fimmagiaativa">Encerrar</button></span></div>`
+        : '') +
     `\n <div class="stats t-${abaDaFicha}">\n ` +
     `<div class="stat stca"><small>Classe de Armadura</small><b>${contas.ca}</b></div>\n ` +
     `<button class="stat" data-a="ini"><small>Iniciativa` +

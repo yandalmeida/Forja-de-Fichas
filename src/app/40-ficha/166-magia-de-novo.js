@@ -16,15 +16,20 @@ const MAGIA_DE_NOVO = {
 };
 const NOME_DA_ACAO = { bo: 'ação bônus', ac: 'ação' };
 
-/* a entrada da tabela para a magia em que a ficha está concentrada (e que ela tem na lista), ou null */
+/* a entrada da tabela para a magia em que a ficha está concentrada, ou que está ativa sem concentração (ficha.magiaAtiva: a Arma
+   Espiritual de 2014), e que ela tem na lista; ou null. nome: o nome da magia como está na ficha */
 function magiaDeNovoDe(ficha) {
-  const nome = String((ficha && ficha.conc) || '');
+  const nome = String((ficha && (ficha.conc || ficha.magiaAtiva)) || '');
   const entrada = MAGIA_DE_NOVO[nome.toLowerCase()];
   if (!entrada || !(ficha.magias || []).some(m => m.nome === nome)) return null;
-  return { ...entrada, acao: entrada.acao[ficha.sis === '2014' ? 2014 : 2024] };
+  return { ...entrada, nome, acao: entrada.acao[ficha.sis === '2014' ? 2014 : 2024] };
 }
+/* magia sem concentração que se usa de novo: ao conjurar, fica marcada como ativa até o fim do combate (161-conjurar) */
+const ficaAtivaSemConcentrar = (doLivro, magia) => !!doLivro && !doLivro.conc && !!MAGIA_DE_NOVO[String(magia.nome || '').toLowerCase()];
 function botaoMagiaDeNovoHTML(f) {
   const x = magiaDeNovoDe(f);
   if (soLeitura || !x) return '';
   return `<button class="btn sm" data-a="magiadenovo" title="${esc(x.txt)}, sem gastar espaço">Usar de novo (${NOME_DA_ACAO[x.acao]})</button>`;
 }
+
+/* exported ficaAtivaSemConcentrar */

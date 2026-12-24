@@ -306,6 +306,11 @@ function preparaEfeitoDaMagia(conj) {
   efeitoEu(ef, magia.nome);
   conj.aviso = ef && textoDoEfeito(ef) ? ' · 🎭 ' + textoDoEfeito(ef) : '';
   if (doLivro && doLivro.conc && !deNovo) conj.aviso = comecaConcentracao(conj) || conj.aviso;
+  // Arma Espiritual de 2014 (sem concentração): fica ativa para "Usar de novo" (40-ficha/166)
+  if (!deNovo && ficaAtivaSemConcentrar(doLivro, magia)) {
+    ficha.magiaAtiva = magia.nome;
+    ficha.magiaAtivaNv = conj.lv;
+  }
   const conta = contaDaMagia(ficha, contas, magia);
   const efM = efC ? efeitoMolde(ef, doLivro, magia, conta, doLivro ? doLivro.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
