@@ -69,6 +69,7 @@ function talentosHTML(ficha, c) {
           talentoMagia(ficha, doCatalogo)
             .map(m => `<button class="btn sm" data-a="talmag" data-v="${i}">Adicionar ${esc(m)} às magias</button>`)
             .join(' ') +
+          botaoDoTalentoHTML(ficha, talento, i) + // Durável, Telecinético, Envenenador... (40-ficha/199)
           `</div><div class="col-x">` +
           `<button class="x" data-a="edtx" data-t="tal" data-v="${i}" aria-label="Editar texto de ${esc(doCatalogo.n)}"` +
           ` title="Editar texto">✎</button>` +

@@ -227,6 +227,7 @@ function situacaoAplica(pendente, q) {
     if (extra.id === 'furtivo') lamentoMarca(ficha, src, pendente.alvos); // Lamentos do Túmulo (40-ficha/192)
     aplicaManobra(pendente, src, extra, escolhido);
     aplicaGolpeAstuto(pendente, src, extra, escolhido);
+    efeitoDaEspecieNoAcerto(extra, src, pendente); // Ancestral Gigante: Gelo e Colina (40-ficha/199)
   });
   if (ex.length) {
     pendente.expr = juntaDano(pendente.expr, ex);
