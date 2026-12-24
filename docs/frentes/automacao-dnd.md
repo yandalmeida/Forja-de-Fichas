@@ -133,3 +133,10 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   `sintoniaTotemica(f, animal)`; Urso → `sintoniaDoUrsoAtrapalha` (desvantagem em `vanAtk` de quem ataca outro estando a 1,5 m do bárbaro);
   Águia → `sintoniaDaAguiaVoa` (voo = deslocamento em `movDe`); Lobo → `sintoniaDoLoboAlvos` + botão "Derrubar (ação bônus)" no `show`
   do dano (`act.loboderruba`: `condPede` caído e gasta a ação bônus). Ícone 🐺 (`paw`).
+- Parte 7b: Pastor (2014) `espiritoDoPastor('falcao'|'unicornio')` (botões no Espírito Totêmico; `f.dmgX.falcao/unicornio`, desligam no
+  fim do combate) e `curaDoUnicornio(f, jaCurados)` (chamada junto do Cálice no `doCast`: nível de druida para aliados feridos a 9 m).
+  Falcão só avisa (a reação do druida para dar vantagem fica com quem joga). Cavaleiro Arcano: `golpeMisticoMarca` (na rolagem de
+  ataque com arma, 090-dados) põe efeito `gm` (novo no `efMonta`) até o fim do próximo turno; `golpeMisticoVale` em `svExtra` dá
+  desvantagem contra magia (`mg`) de quem marcou (não some na primeira salvaguarda, só no fim do prazo). Tabela `SURTO_SELVAGEM`
+  (50 faixas, palavras nossas) e `efeitoDoSurto(d100)` no aviso do surto.
+  Falta: Magia de Guerra (ataque bônus depois do truque), Investida Arcana, Presságio para rolagens dos outros.

@@ -325,6 +325,22 @@ with sync_playwright() as p:
       fichas.pas=t;save(t);openFicha('pas');const rid=recursoPorNome(t,['Espírito Totêmico']);const bt=botoesExtrasDoRecurso(t,rid||{},1);espiritoDoUrso();
       const a=[F().pv.temp,rid?F().res[rid.id]:null,bt.includes('espurso')];SES=s;return JSON.stringify(a)})()"""))
     ok('Espírito do Urso (Pastor, druida 2): 7 PV temporários e gasta o espírito', r == [7, 1, True], r)
+    r = json.loads(E("""(()=>{const s=SES;SES=null;const t=norm({...clone(fichas.feras),id:'pa2',sis:'2014',classes:[{c:'druida',n:4,sk:'xge14_pastor'}],res:{}});
+      fichas.pa2=t;save(t);openFicha('pa2');const rid=recursoPorNome(t,['Espírito Totêmico']);const bt=botoesExtrasDoRecurso(t,rid||{},1);
+      espiritoDoPastor('unicornio');const a=[!!F().dmgX.unicornio,!!F().dmgX.falcao,F().res[rid.id],bt.includes('data-v="falcao"')&&bt.includes('data-v="unicornio"')];
+      const curas=[];const dd=danoDe,tk=MP.toks,mi=mpInfo;
+      SES={id:'x',tema:{}};MP.toks=new Map([['EU',{id:'EU',x:0,y:0,dados:{lado:'ali'}}],['AL',{id:'AL',x:60,y:0,dados:{lado:'ali'}}],['LG',{id:'LG',x:900,y:0,dados:{lado:'ali'}}],['CH',{id:'CH',x:30,y:0,dados:{lado:'ali'}}]]);
+      danoDe=(a,b,v)=>curas.push([b,v]);mpInfo=x=>({f:x.id==='EU'?F():null,nome:x.id,pv:x.id==='CH'?[10,10]:[3,10],cond:[]});
+      const sd=window.tokDaFicha;curaDoUnicornio(F(),[]);danoDe=dd;MP.toks=tk;mpInfo=mi;SES=s;return JSON.stringify([a,curas])})()"""))
+    ok('Espírito do Unicórnio (Pastor): gasta o espírito e liga o unicórnio', r[0] == [True, False, 1, True], r)
+    r = json.loads(E("""(()=>{const ck={sis:'2014',classes:[{c:'guerreiro',n:10,sk:'phb14_cavaleiro'}]},c7={sis:'2014',classes:[{c:'guerreiro',n:7,sk:'phb14_cavaleiro'}]};
+      const s=SES,cp=condPede,pedidos=[];SES=s||{id:'x',tema:{}};condPede=(ids,c,de,M)=>pedidos.push([ids,de,M.gm,M.src]);
+      golpeMisticoMarca(ck,{id:'EK'},['O1']);golpeMisticoMarca(c7,{id:'EK'},['O2']);condPede=cp;SES=s;
+      MP.toks.set('O1',{id:'O1',x:0,y:0,dados:{efs:[{id:'e',n:'Golpe Místico',gm:1,src:'EK',rest:1}]}});
+      const v=[golpeMisticoVale(MP.toks.get('O1'),'EK'),golpeMisticoVale(MP.toks.get('O1'),'OUTRO')];MP.toks.delete('O1');return JSON.stringify([pedidos,v])})()"""))
+    ok('Golpe Místico (Cavaleiro Arcano 10º): marca quem foi acertado; só vale contra magia de quem marcou', r[0] == [[['O1'], 'Golpe Místico', 1, 'EK']] and r[1] == [True, False], r)
+    r = json.loads(E("JSON.stringify([SURTO_SELVAGEM.length,efeitoDoSurto(1)===SURTO_SELVAGEM[0],efeitoDoSurto(2)===SURTO_SELVAGEM[0],efeitoDoSurto(3)===SURTO_SELVAGEM[1],efeitoDoSurto(100)===SURTO_SELVAGEM[49]])"))
+    ok('Tabela do Surto de Magia Selvagem: 50 faixas de 2 no d100', r == [50, True, True, True, True], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

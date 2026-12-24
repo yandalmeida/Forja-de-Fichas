@@ -680,6 +680,7 @@ function doCast(i, modo, lv) {
         dv = vd ? ' +' + vd + ' (Discípulo da Vida)' : '';
       const A_ = curaAlvos();
       if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) calice(f, c); // Forma Estrelada (190-subclasses-mesa)
+      if (+lv >= 1 && (modo === 'slot' || modo === 'pact')) curaDoUnicornio(f, A_); // Pastor (40-ficha/192)
       if (A_.length) {
         MP.dnPend = { alvos: A_, v: tot, cura: 1, tipo: '', de: sp.nome, nv: lv, ...(cv ? { cv: 2 + +lv } : {}) };
         show({ label: lab + ' · cura', total: tot, det: r.det + dv + aviso, aplica: true });

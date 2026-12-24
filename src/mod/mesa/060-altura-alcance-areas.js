@@ -537,7 +537,8 @@ function efMonta(t, conds, de, M) {
     'vx',
     'sr',
     'scura',
-    'bi'
+    'bi',
+    'gm'
   ].forEach(k => {
     if (M[k]) e[k] = M[k];
   });
