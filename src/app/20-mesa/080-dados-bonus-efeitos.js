@@ -229,6 +229,8 @@ const ZON = {
   'guardiões espirituais': { w: 'ent fim', w14: 'ent ini', semSv: 1, em: 1, op: 1, dif: 1 },
   'círculo de poder': { w: '', em: 1, cp: 1 }, // aura de 9 m que acompanha quem conjurou (circuloDePoderProtege)
   'muralha de fogo': { w: 'ent fim', depois: 1 },
+  // o guardião some depois de causar 60 de dano: isso fica com o mestre (apagar a zona)
+  'guardião da fé': { w: 'ent ini', semSv: 1, op: 1 },
   'tempestade de granizo': { w: 'ent ini', semSv: 1, cond: ['caido'], dif: 1, solto: 1 },
   'conjurar seres da floresta': { w: 'ent fim', semSv: 1, em: 1, op: 1 },
   'tentáculos negros': { w: 'ent fim', w14: 'ent ini', cond: ['contido'], dif: 1 },

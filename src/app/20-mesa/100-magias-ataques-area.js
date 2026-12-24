@@ -2,6 +2,7 @@
 const AREA_FIX = {
   'esfera flamejante': { f: 'cubo', m: 4.5, livre: 1, lab: 'Esfera e 1,5 m ao redor' },
   'presença régia': { f: 'circ', m: 3, em: 1, lab: 'Emanação de 3 m' },
+  'guardião da fé': { f: 'circ', m: 3, lab: 'Guardião e 3 m ao redor' },
   'queimadura de aganazzar': { f: 'linha', m: 9, w: 1.5, lab: 'Linha de 9 m' },
   'infusão cáustica de tasha': { f: 'linha', m: 9, w: 1.5, lab: 'Linha de 9 m' },
   'criar fogueira': { f: 'cubo', m: 1.5, livre: 1, lab: 'Quadrado de 1,5 m' },

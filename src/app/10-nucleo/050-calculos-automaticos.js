@@ -963,7 +963,7 @@ function calc(f) {
       const d = CL[c.c].d;
       for (let j = 0; j < (+c.n || 0); j++) pv += Math.max(1, (i === 0 && j === 0 ? d : d / 2 + 1) + m.con);
     });
-  pv += lvl * ((feRemEsp(f).some(n => /^robustez/i.test(n)) ? 0 : sp.pv || 0) + ft.pvNivel) + ft.pv + (+f.pv.bonus || 0);
+  pv += lvl * ((feRemEsp(f).some(n => /^robustez/i.test(n)) ? 0 : sp.pv || 0) + ft.pvNivel) + ft.pv + (+f.pv.bonus || 0) + (+f.pv.auxilio || 0); // auxilio: magia Auxílio (40-ficha/196)
   {
     const ac = f.classes.find(x => x.c === 'academico');
     if (ac && ((f.esc || {}).descAcad || []).includes('condicionamento')) pv += +ac.n;

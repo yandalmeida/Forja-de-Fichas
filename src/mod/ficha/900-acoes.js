@@ -420,6 +420,7 @@ Object.assign(act, {
       (f.magias || []).forEach(m => {
         if (m.usos && ['curto', 'longo', 'dia'].includes(m.usos.r || 'longo')) m.usos.u = 0;
       });
+      delete f.pv.auxilio; // o Auxílio dura 8 horas (40-ficha/196)
       f.pv.atual = calc(f).pv;
       f.pv.temp = 0;
       f.slots = {};

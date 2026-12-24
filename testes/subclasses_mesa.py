@@ -360,6 +360,14 @@ with sync_playwright() as p:
       const n=norm({...clone(fichas.feras),id:'nfa',sis:'2014',classes:[{c:'ladino',n:5,sk:'phb14_ladrao'}]});CB.lamento=null;lamentoMarca(n,{id:'EU'},['A1']);const b=!!CB.lamento;
       CB.lamento=null;return JSON.stringify([!!rec,rec&&rec.max>0,a,b])})()"""))
     ok('Lamentos do Túmulo (Fantasma): depois do Furtivo fica disponível; outros ladinos não', r == [True, True, True, False], r)
+    r = json.loads(E("""(()=>{const f=norm({...clone(fichas.feras),id:'aux',sis:'2024'});const m0=calc(f).pv;f.pv.atual=m0-3;
+      const a=auxilioNaFicha(f,5),m1=calc(f).pv,p1=f.pv.atual,b=auxilioNaFicha(f,5),c=auxilioNaFicha(f,10),m2=calc(f).pv;
+      const sv=mpDadosSalva,pat=[];mpDadosSalva=(t,x)=>pat.push(x);auxilioNoToken({id:'M',dados:{hp:4,max:10}},5);auxilioNoToken({id:'M',dados:{hp:4,max:15,aux:5}},10);mpDadosSalva=sv;
+      return JSON.stringify([a,m1-m0,p1,m0-3+5,b,c,m2-m0,pat])})()"""))
+    ok('Auxílio: +5 PV máximos e atuais; repetir não soma; um maior substitui', r[0] is True and r[1] == 5 and r[2] == r[3] and r[4] is False and r[5] is True and r[6] == 10, r)
+    ok('Auxílio em criatura do mestre: sobe o máximo e os PV atuais', r[7] == [{'max': 15, 'hp': 9, 'aux': 5}, {'max': 20, 'hp': 9, 'aux': 10}], r)
+    r = json.loads(E("JSON.stringify([zonaDe(MG.porNome['guardião da fé']),areaDe('','Guardião da Fé')])"))
+    ok('Guardião da Fé vira zona de 3 m que fere só inimigos que chegam perto', r[0] == {'w': 'ent ini', 'semSv': 1, 'op': 1} and r[1]['m'] == 3, r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

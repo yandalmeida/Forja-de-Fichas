@@ -636,6 +636,10 @@ const imuneCond = (t, k) => {
 };
 /* aplica num token que eu controlo */
 function efPoe(t, conds, de, M) {
+  if (M && M.aux) {
+    auxilioNoToken(t, +M.aux); // magia Auxílio (40-ficha/196)
+    return [];
+  }
   if (M && M.seg) {
     segue(t, +M.seg[0] || 0, +M.seg[1] || 0);
     return [];
