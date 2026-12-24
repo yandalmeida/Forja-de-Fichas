@@ -34,11 +34,11 @@ mod/                 módulos de verdade (import/export), baixados só quando o 
 
 ## Regras que valem para o aplicativo
 
-- **Cada pasta de `app/` é um `<script>`** (na versão publicada, um arquivo próprio: uma versão nova só faz o aparelho
+- **Cada pasta de `app/` vira um ou mais `<script>`**, em pedaços de até 60 KB (`ferramentas/montar.js`; na versão publicada, um arquivo por pedaço: uma versão nova só faz o aparelho
   baixar de novo as pastas que mudaram). Dentro da pasta, os arquivos entram em ordem alfabética do caminho. As
   constantes de topo valem em todas as pastas seguintes, e um arquivo não precisa "importar" nada. Corte só entre
   comandos inteiros (nunca no meio de uma função ou de um objeto).
-- **Ordem de carregamento:** uma função só existe depois que a pasta dela carregou. O que roda ao carregar (fora de
+- **Ordem de carregamento:** uma função só existe depois que o pedaço dela carregou (vale também dentro da mesma pasta). O que roda ao carregar (fora de
   funções, e o que isso chama) só pode usar funções da própria pasta ou das anteriores. O que precisa do app inteiro
   entra em `aoIniciar(fn)` (`10-nucleo/001-inicio.js`), que roda logo depois da primeira tela. `node testes/ordem.js` confere.
 - `APP_VER` não fica aqui: sai da versão mais nova de `../novidades/` (crie com `node ferramentas/versao.js`).

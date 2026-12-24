@@ -96,18 +96,6 @@ function periciasDoModo() {
   PROFS.IDI.comuns = [...idiomas.comuns];
   PROFS.IDI.raros = [...idiomas.raros];
 }
-function ehCpr(f) {
-  return !!f && typeof f === 'object' && f.sis === 'cpr';
-}
-function ehSw(f) {
-  return !!f && typeof f === 'object' && f.mundo === 'sw5e' && !ehCpr(f);
-}
-/* a que modo pertence uma ficha: 'cpr', 'sw5e' ou 'dnd' */
-function mundoDe(f) {
-  if (ehCpr(f)) return 'cpr';
-  if (ehSw(f)) return 'sw5e';
-  return 'dnd';
-}
 /* o sistema de uma mesa fica no tema dela (tema.sis = 'cpr' ou 'sw5e'; sem nada é D&D) */
 function sesMundo(s) {
   const sis = s && s.tema && s.tema.sis;

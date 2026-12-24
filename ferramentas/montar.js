@@ -50,6 +50,16 @@ function modulos(src=SRC){
 const mapaModulos=(ms,url)=>JSON.stringify({imports:Object.fromEntries(ms.map(m=>['mod/'+m.nome,url(m)]))});
 const dataUrl=m=>'data:text/javascript;base64,'+Buffer.from(m.cod+'\n//# sourceURL=mod/'+m.nome+'.js\n').toString('base64');
 
+// Pedaços: os arquivos de uma pasta do aplicativo (ou os estilos) em grupos de até 60 KB, na ordem. Cada grupo vira um arquivo publicado, e
+// uma versão nova só faz baixar de novo os grupos que mudaram (medido em 24/12/2026 nas 18 versões anteriores: de 182 KB para 77 KB por versão).
+// Arquivo maior que o limite fica sozinho.
+const LIMITE_DO_PEDACO=60000;
+function pedacos(itens,tamanho=a=>fs.statSync(a).size){
+  const grupos=[];let atual=[],soma=0;
+  for(const item of itens){const t=tamanho(item);if(atual.length&&soma+t>LIMITE_DO_PEDACO){grupos.push(atual);atual=[];soma=0}atual.push(item);soma+=t}
+  if(atual.length)grupos.push(atual);
+  return grupos}
+
 // Devolve {html, partes:[{arq,ini,fim}]}; partes diz de que arquivo veio cada trecho do html (para mensagens de erro).
 const ROTA='\n{\nsetTimeout(()=>{for(const f of INICIO.splice(0))f()},0);\nroute();\n}\n';   // última peça: abre a primeira tela e solta o que esperava em aoIniciar
 function montar(src=SRC,op={}){
@@ -72,12 +82,16 @@ function montar(src=SRC,op={}){
       poe(`<script>/* app:00-versao */\nconst APP_VER=${JSON.stringify(nv[0].v)};\n</script>\n`,'novidades/');
       const pastas=fs.readdirSync(abs,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort();
       if(lista.some(a=>path.dirname(a)===abs))throw new Error(`src/${rel}: todo arquivo do aplicativo fica numa pasta (10-nucleo, 20-mesa...)`);
-      pastas.forEach((d,i)=>{poe(`<script>/* app:${d} */\n`,'pagina.html');for(const a of arquivos(path.join(abs,d)))poe(fs.readFileSync(a,'utf8'),path.relative(src,a));poe('</script>\n','pagina.html')});
+      pastas.forEach(d=>pedacos(arquivos(path.join(abs,d))).forEach((grupo,i)=>{
+        poe(`<script>/* app:${d}${i?'-p'+(i+1):''} */\n`,'pagina.html');for(const a of grupo)poe(fs.readFileSync(a,'utf8'),path.relative(src,a));poe('</script>\n','pagina.html')}));
       poe('<script>'+ROTA+'</script>','pagina.html');continue;
     }
-    poe(`<${tag}>`,'pagina.html');
-    for(const a of lista)poe(fs.readFileSync(a,'utf8'),path.relative(src,a));
-    poe(`</${tag}>`,'pagina.html');
+    // cada arquivo de estilo num bloco: o construir.js junta os blocos em pedaços
+    for(const grupo of tipo==='style'?lista.map(a=>[a]):[lista]){
+      poe(`<${tag}>`,'pagina.html');
+      for(const a of grupo)poe(fs.readFileSync(a,'utf8'),path.relative(src,a));
+      poe(`</${tag}>`,'pagina.html');
+    }
   }
   poe(pag.slice(ult),'pagina.html');
   return {html,partes};
@@ -96,7 +110,7 @@ function grava(dest=RAIZ){const r=montar(),nv=novidades();
   fs.writeFileSync(path.join(dest,'novidades.json'),JSON.stringify(nv,null,1)+'\n');
   fs.writeFileSync(path.join(dest,'versao.json'),JSON.stringify({v:nv[0].v,t:nv[0].titulo})+'\n');
   return {r,nv}}
-module.exports={montar,onde,novidades,grava,modulos,mapaModulos,SRC,RAIZ};
+module.exports={montar,onde,novidades,grava,modulos,pedacos,arquivos,mapaModulos,SRC,RAIZ};
 
 if(require.main===module){
   const r=montar(),alvo=path.join(RAIZ,'index.html');

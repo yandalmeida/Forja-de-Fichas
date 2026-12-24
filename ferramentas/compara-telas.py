@@ -35,7 +35,7 @@ def norm(s):
     s=re.sub(r'\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{10,}\b','UID',s)
     s=re.sub(r'="[a-z0-9]{12,16}"','="UID"',s)
     s=re.sub(r'\d{6,}','#',s)
-    s=re.sub(r'<script[\s\S]*?</script>','',s)
+    s=re.sub(r'<script[\s\S]*?</script>|<style[\s\S]*?</style>|\n','',s)
     s=re.sub(r' ?--i: ?\d+;','',s)
     s=re.sub(r' (entrada|sai|anim[a-z-]*)(?=[ "])','',s)
     return s
@@ -49,6 +49,7 @@ with sync_playwright() as p:
         g.route("**/*",(lambda hh:(lambda r:r.fulfill(body=hh,content_type='text/html') if r.request.url.split('?')[0].split('#')[0]=='http://forja.test/' else r.abort()))(h))
         g.add_init_script("localStorage.setItem('forja.semconta','1')")
         g.goto('http://forja.test/');g.wait_for_timeout(500)
+        g.wait_for_function('()=>window.fichaCarregada&&window.acoesCarregada&&window.nucleoCarregada&&window.oficinaCarregada',timeout=30000)
         g.evaluate(PREP);out={}
         for k,js in PASSOS:
             g.evaluate("js=>{try{(0,eval)(js)}catch(e){console.log(e)}}",js);g.wait_for_timeout(200)

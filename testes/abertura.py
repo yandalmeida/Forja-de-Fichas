@@ -71,6 +71,8 @@ with sync_playwright() as p:
     g.wait_for_timeout(1300)
     ok('visitante: a apresentação aparece sem o aplicativo', g.locator('#v-entrada h1').is_visible() and not g.evaluate("typeof route==='function'"))
     ok('visitante: o topo já nasce sem os botões dos sistemas', not g.locator('#sisBt').is_visible() and g.locator('#contaBtn').is_visible())
+    primeiro_js = next((i for i, n in enumerate(pedidos) if n.startswith('d/app-')), 99)
+    ok('visitante: os estilos vêm antes do código', all(i < primeiro_js for i, n in enumerate(pedidos) if n.endswith('.css')), pedidos[:12])
     g.click('[data-a=forjar]')
     ok('toque adiantado: o botão mostra que está esperando', g.get_attribute('[data-a=forjar]', 'aria-busy') == 'true')
     g.wait_for_selector('#loginTela', timeout=15000)
@@ -91,6 +93,9 @@ with sync_playwright() as p:
     g.click('.hubCta [data-a=conta]')
     ok('"Já tenho conta" abre a mesma caixa, em "Entrar"', g.locator('#loginTela .seg .on').inner_text() == 'Entrar')
     g.context.close()
+
+    maior = max(os.path.getsize(os.path.join(PUBLICO, 'd', n)) for n in os.listdir(os.path.join(PUBLICO, 'd')) if n.startswith(('app-10', 'app-20', 'app-40', 'estilo')))
+    ok('núcleo, mesa, ficha e estilos publicados em pedaços', maior < 90000, maior)
 
     # quem joga sem mesa
     g = abre('#inicio', {'forja.semconta': '1'})

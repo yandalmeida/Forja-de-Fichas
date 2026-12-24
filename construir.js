@@ -37,30 +37,37 @@ const uPdf=[grava('pdf',le('lib/pdf.min.js')),grava('pdfleitor',le('lib/pdf.work
 // dados 3D (três.js + física): só é baixado por quem rola com os dados 3D ligados
 const uD3=grava('dados3d',le('lib/dados3d.js'));
 // único código dentro da página; o navegador só aceita este, pela impressão digital na CSP
-const dentro=`window.SW5E_URL=${JSON.stringify(uSw)};window.SW5E_EC_URL=${JSON.stringify(uSwEc)};window.CPR_URL=${JSON.stringify(uCpr)};try{var s_=(JSON.parse(localStorage.getItem('forja.perfil')||'{}')||{}).sis,u_=s_==='sw5e'?window.SW5E_URL:s_==='cpr'?window.CPR_URL:'';if(u_)document.write('<script src="'+u_+'" defer><\\/script>')}catch(e){}window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};window.PDF_URL=${JSON.stringify(uPdf)};window.DADOS3D_URL=${JSON.stringify(uD3)};(function(){var l=document.querySelector('link[media=print]');if(l){l.onload=function(){l.media='all'};if(l.sheet)l.media='all'}
+const dentro=`window.SW5E_URL=${JSON.stringify(uSw)};window.SW5E_EC_URL=${JSON.stringify(uSwEc)};window.CPR_URL=${JSON.stringify(uCpr)};window.DADOS_URL=${JSON.stringify(uDep)};window.SUPA_URL=${JSON.stringify(uSupa)};window.PDF_URL=${JSON.stringify(uPdf)};window.DADOS3D_URL=${JSON.stringify(uD3)};(function(){var l=document.querySelector('link[media=print]');if(l){l.onload=function(){l.media='all'};if(l.sheet)l.media='all'}
 window.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT'||!/(app-[a-z0-9-]+|catalogos)-[0-9a-f]+[.]js/.test(t.src)||document.getElementById('cargaE'))return;var d=document.createElement('div'),b=document.createElement('button');d.id='cargaE';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:auto 16px 16px;z-index:99;padding:16px;border-radius:12px;background:#1c1917;color:#fff;font:16px system-ui';d.textContent='O site não carregou por completo. Confira sua conexão. ';b.textContent='Tentar de novo';b.style.cssText='font:inherit;padding:8px 14px;margin-left:8px';b.onclick=function(){location.reload()};d.appendChild(b);(document.body||document.documentElement).appendChild(d)},true)})()`;
 try{new Function(dentro)}catch(e){falha('código da página: '+e.message)}
 const banco=(le('config.js').match(/https:\/\/[\w.-]+/)||[])[0];if(!banco)falha('não achei o endereço do banco no config.js');
+// Carga do código, em dois jeitos:
+// - quem já tem conta ou fichas (quase sempre com tudo guardado no aparelho): na hora, em <script defer>, como sempre foi;
+// - visitante: só depois dos estilos. Este trecho fica no fim da página, e o navegador só o roda com os estilos prontos. Baixando tudo junto, o
+//   código disputava a rede com eles, e no celular com 4G lento (HTTP/2) a apresentação esperava ~3,8 s; assim aparece em ~1 s.
+// O catálogo do SW5e ou do Cyberpunk vem na frente quando o perfil já está nele. A ordem é sempre a da lista.
+const lista=JSON.stringify(['config.js',uCat,...uApp]);
+const comeca=`window.CARGA=${lista};(function(){var jogador=true;try{var s=(JSON.parse(localStorage.getItem('forja.perfil')||'{}')||{}).sis,u=s==='sw5e'?window.SW5E_URL:s==='cpr'?window.CPR_URL:'';if(u)CARGA.unshift(u);jogador=!!localStorage.getItem('forja.semconta')||Object.keys(localStorage).some(function(k){return/^sb-.+-auth-token/.test(k)})}catch(e){}if(jogador){CARGA.forEach(function(u){document.write('<script src="'+u+'" defer><\\/script>')});CARGA=[]}})()`;
+const carrega=`CARGA.forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s)})`;
+for(const c of [comeca,carrega])try{new Function(c)}catch(e){falha('código de carga: '+e.message)}
 const hashCsp=t=>`'sha256-${cripto.createHash('sha256').update(t).digest('base64')}'`;
 // src/abertura: o pequeno código que mostra a apresentação antes de o aplicativo baixar também fica dentro da página
 const abertura=[...antes.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);if(abertura.length!==1)falha('esperava só o código de src/abertura antes dos catálogos');
-const csp=["default-src 'self'",`script-src 'self' ${hashCsp(dentro)} ${hashCsp(abertura[0])}${mapa?' '+hashCsp(mapa):''} https://www.youtube.com`,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' data: https://fonts.gstatic.com","img-src 'self' data: blob: https:","media-src 'self' data: blob: https:",`connect-src 'self' ${banco} ${banco.replace('https:','wss:')}`,"frame-src https://www.youtube.com https://www.youtube-nocookie.com","object-src 'none'","base-uri 'none'","form-action 'self'"].join('; ');
+const csp=["default-src 'self'",`script-src 'self' ${hashCsp(dentro)} ${hashCsp(abertura[0])} ${hashCsp(comeca)} ${hashCsp(carrega)}${mapa?' '+hashCsp(mapa):''} https://www.youtube.com`,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' data: https://fonts.gstatic.com","img-src 'self' data: blob: https:","media-src 'self' data: blob: https:",`connect-src 'self' ${banco} ${banco.replace('https:','wss:')}`,"frame-src https://www.youtube.com https://www.youtube-nocookie.com","object-src 'none'","base-uri 'none'","form-action 'self'"].join('; ');
 const cabeca=`${mapa?`<script type="importmap">${mapa}</script>\n`:''}<script>${dentro}</script>
-<script src="config.js" defer></script>
-<script src="${uCat}" defer></script>
-${uApp.map(u=>`<script src="${u}" defer></script>`).join('\n')}
-<link rel="preload" as="script" fetchpriority="low" href="${uSupa}">`;
+<script>${comeca}</script>`;
 if(!antes.includes('<!--carga-->'))falha('não achei o lugar dos scripts');
 // CSS: os <style> da página (os três sistemas, ~180 KB) viram um arquivo com hash, guardado pelo navegador entre versões.
 // A ordem dos blocos é mantida (a cascata fica igual); o <link> entra no lugar do primeiro bloco, ainda no <head>.
-let css='',primeiro=true;const tiraCss=t=>t.replace(/<style>([\s\S]*?)<\/style>/g,(_,c)=>{css+=c+'\n';if(primeiro){primeiro=false;return '<!--css-->'}return ''});
+const blocos=[];let primeiro=true;const tiraCss=t=>t.replace(/<style>([\s\S]*?)<\/style>/g,(_,c)=>{blocos.push(c+'\n');if(primeiro){primeiro=false;return '<!--css-->'}return ''});
 const antesSemCss=tiraCss(antes),foraSemCss=tiraCss(fora);
-if(!css||!antesSemCss.includes('<!--css-->'))falha('não achei o CSS da página no <head>');
-const hCss=cripto.createHash('sha256').update(css).digest('hex').slice(0,10),uCss='d/estilo-'+hCss+'.css';fs.writeFileSync(path.join(SAI,uCss),css);
-fs.writeFileSync(path.join(SAI,'index.html'),antesSemCss.replace('<!--css-->',()=>`<link rel="stylesheet" href="${uCss}">`).replace(/(<meta charset[^>]*>)/i,(_,m)=>m+`\n<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace(/ onload="this\.media='all'"/,'').replace('<!--carga-->',()=>cabeca)+foraSemCss);
+if(!blocos.length||!antesSemCss.includes('<!--css-->'))falha('não achei o CSS da página no <head>');
+const uCss=MONTA.pedacos(blocos,c=>Buffer.byteLength(c)).map((g,i)=>{const c=g.join(''),h=cripto.createHash('sha256').update(c).digest('hex').slice(0,10),u=`d/estilo${i?'-p'+(i+1):''}-${h}.css`;fs.writeFileSync(path.join(SAI,u),c);return u});
+fs.writeFileSync(path.join(SAI,'index.html'),antesSemCss.replace('<!--css-->',()=>uCss.map(u=>`<link rel="stylesheet" href="${u}">`).join('\n')).replace(/(<meta charset[^>]*>)/i,(_,m)=>m+`\n<meta http-equiv="Content-Security-Policy" content="${csp}">`).replace(/ onload="this\.media='all'"/,'').replace('<!--carga-->',()=>cabeca)+foraSemCss.replace('</body>',()=>`<script>${carrega}</script>\n</body>`));
+if(!fs.readFileSync(path.join(SAI,'index.html'),'utf8').includes(carrega))falha('o código de carga não entrou na página');
 fs.copyFileSync(path.join(RAIZ,'config.js'),path.join(SAI,'config.js'));
 fs.cpSync(path.join(RAIZ,'imagens'),path.join(SAI,'imagens'),{recursive:true}); // fichas de verdade na apresentação (pagina.html)
 fs.writeFileSync(path.join(SAI,'novidades.json'),JSON.stringify(NOVS));fs.writeFileSync(path.join(SAI,'versao.json'),JSON.stringify({v:NOVS[0].v,t:NOVS[0].titulo}));
 if(!/Content-Security-Policy/.test(fs.readFileSync(path.join(SAI,'index.html'),'utf8')))falha('a regra de segurança não entrou na página');
 const kb=f=>Math.round(fs.statSync(path.join(SAI,f)).size/1024)+' KB';
-console.log('publico/ pronto');['index.html',uCss,uCat,uSw,uCpr,...uApp,...Object.values(uMod),uSupa,...uDep].forEach(f=>console.log(' ',f,kb(f)));
+console.log('publico/ pronto');['index.html',...uCss,uCat,uSw,uCpr,...uApp,...Object.values(uMod),uSupa,...uDep].forEach(f=>console.log(' ',f,kb(f)));

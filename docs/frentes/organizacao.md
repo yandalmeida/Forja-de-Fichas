@@ -228,3 +228,14 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 | data | versão | total | legibilidade | módulos | avisos | testes |
 |---|---|---|---|---|---|---|
 | 24/12/2026 | Leva 5: Cyberpunk formatado e em base + módulo, textos cortados, avisos zerados | 89,5% | 97,3% | 63,6% | 61/61 | 67/60 |
+
+**Pedaços (24/12/2026, conta 1):** medido nas 18 versões anteriores, cada publicação fazia quem joga baixar ~303 KB de novo: `mod-mesa` 91, núcleo 58, estilos 37,
+ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&D ficou para depois.
+- `pedacos()` em `ferramentas/montar.js`: os arquivos de cada pasta do app e os estilos saem em grupos de até 60 KB (`app-10-nucleo-p2-<hash>.js`, `estilo-p3-<hash>.css`).
+  Nada muda em `src/`. App e estilos: de 182 KB para 77 KB baixados de novo por versão (simulado no histórico); +19 KB numa primeira visita.
+- **Atenção:** uma função agora só existe depois que o **pedaço** dela rodou, não a pasta toda. `node testes/ordem.js` confere por pedaço, e também acusa função passada ou
+  guardada (sem chamar) antes de existir. `ehCpr`, `ehSw` e `mundoDe` foram para `10-nucleo/004-de-que-sistema.js` por isso.
+- Carga (`construir.js`): quem já joga baixa tudo na hora; o visitante baixa o código só depois dos estilos. Medido com HTTP/2 e 4G lento: apresentação de 3,8 s para 1,1 s.
+  Com o aparelho vazio, o início do D&D e do Cyberpunk fica ~0,4 s mais lento (caso raro: quem chega num aparelho novo passa pela apresentação).
+- As medidas de abertura da leva anterior usaram um servidor HTTP/1.1; com HTTP/2, como na Vercel, use os números daqui.
+- Próximo: dividir `mod-mesa` (755 KB; precisa de importações entre os pedaços), letras no próprio site, Cyberpunk fora da carga do D&D.
