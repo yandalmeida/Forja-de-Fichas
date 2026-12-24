@@ -151,7 +151,9 @@ function assinatura(ast, trecho) {
   }
   if (mudados.size && criados.size) recusa(`muda (${[...mudados.keys()]}) e cria (${[...criados.keys()]}) coisas usadas depois`);
   const usadaDepois = v =>
-    v.references.some(r => !dentroDe(r.identifier, alcance) && r.isRead() && (r.identifier.start > alcance.fim || trecho.pais.some(p => /^(For|While|DoWhile)/.test(p.type))));
+    v.references.some(
+      r => !dentroDe(r.identifier, alcance) && r.isRead() && (r.identifier.start > alcance.fim || trecho.pais.some(p => /^(For|While|DoWhile)/.test(p.type)))
+    );
   const devolveMudados = [...mudados].filter(([, v]) => usadaDepois(v)).map(([nome]) => nome);
   for (const [nome, v] of mudados) {
     /* precisa do valor de antes: pode ser que o trecho só mude às vezes */
@@ -213,7 +215,12 @@ function extraiDoArquivo(arquivo, pedidos, soConferir) {
       console.log(`${pedido.nome}(${r.parametros.join(', ')})${r.devolve.length ? ' → ' + r.devolve.join(', ') : ''}  [${pedido.de}-${pedido.ate}]`);
       if (soConferir) continue;
       const topo = antesDoComentario(fonte, r.topo.start, comentarios);
-      fonte = fonte.slice(0, topo) + r.novaFuncao + fonte.slice(topo, r.alcance.inicio) + r.chamada + fonte.slice(r.alcance.fim).replace(/^;/, /;$/.test(r.chamada) ? '' : ';');
+      fonte =
+        fonte.slice(0, topo) +
+        r.novaFuncao +
+        fonte.slice(topo, r.alcance.inicio) +
+        r.chamada +
+        fonte.slice(r.alcance.fim).replace(/^;/, /;$/.test(r.chamada) ? '' : ';');
       lerJs(fonte);
       /* as linhas dos pedidos seguintes (mais acima no arquivo) não mudaram se a função nova entrou abaixo deles; senão, desloca */
       const somadas = r.novaFuncao.split('\n').length - 1;
