@@ -1179,86 +1179,7 @@ function pdfTela() {
     if (matchMedia('(pointer:coarse)').matches && document.activeElement) document.activeElement.blur();
   }
 }
-/* liga o que explica os números do PDF: itens em uso, estilo, maestrias, atributo e bônus de cada arma */
-function piAfina(ficha, O) {
-  (O.car || []).forEach(x => {
-    ficha.feats.push({ n: x.n.slice(0, 80), t: x.t.slice(0, 3000), nv: '' });
-    const busca = tiraAcentos(x.t),
-      m = busca.match(/(?:somar|acrescentar|adicionar|causar|causo|soma|adiciona|acrescenta)\s+(?:mais\s+)?\+?(\d*d\d+(?:\+\d+)?|\d+)\b[^.;]{0,40}\bdano/);
-    if (m) {
-      const tp = TIPOS_DE_DANO.find(q =>
-        new RegExp('dano (?:de |extra de |adicional de )?' + tiraAcentos(q) + '|' + tiraAcentos(q) + ' adicional').test(busca.slice(m.index))
-      );
-      (ficha.dmgCustom = ficha.dmgCustom || []).push({
-        id: 'cx' + uid(),
-        n: x.n.slice(0, 40),
-        e: m[1],
-        so: '',
-        q: (tp ? tp + ' · ' : '') + (/uma vez por turno|1x ?\/ ?turno/.test(busca) ? 'uma vez por turno' : 'do PDF')
-      });
-    }
-    const rd = busca.match(/reduz\w*[^.;]{0,30}\bdano\b[^.;]{0,25}\bem\s+\+?(\d+)\s*(\(prof)?/);
-    if (rd && !ficha.redD) ficha.redD = rd[2] ? { on: true, n: x.n.slice(0, 40), m: 'pb' } : { on: true, n: x.n.slice(0, 40), m: 'fixo', v: +rd[1] };
-  });
-  if (O.def) {
-    const t = (x, r) =>
-        x
-          ? r +
-            ' a ' +
-            tiraAcentos(x)
-              .replace(/encantad/g, 'enfeiticad')
-              .replace(/necrotico/g, 'necrótico')
-              .replace(/acido/g, 'ácido')
-              .replace(/eletrico/g, 'elétrico')
-              .replace(/psiquico/g, 'psíquico')
-              .replace(/enfeiticado/g, 'enfeitiçado')
-              .replace(/[.;]+/g, ',')
-              .replace(/,\s*$/, '') +
-            '.'
-          : '',
-      x = [t(O.def.res, 'Resistência'), t(O.def.imu, 'Imune')].filter(Boolean).join(' ');
-    if (x) {
-      const q = () => {
-          const z = new Set();
-          defesasDaFicha(ficha).forEach(d => d.on && d.t.forEach(k => z.add(d.tp + k)));
-          return z.size + Object.keys(condicaoImunidadeFicha({ ...ficha, id: uid() })).length;
-        },
-        a = q();
-      ficha.feats.push({ n: 'Defesas do PDF', t: x, nv: '' });
-      if (q() === a) ficha.feats.pop();
-    }
-  }
-  if (O.ign && ignoraPorAdepto(ficha)) ficha.ignE = [O.ign];
-  (O.usos || []).forEach(u => {
-    const re = /metam|feiticaria/.test(u.t) ? /^pontos$/ : /canaliz|channel/.test(u.t) ? /^canal/ : null,
-      r = re && recursosDaFicha(ficha, calcula(ficha)).find(x => re.test(x.id));
-    if (r && +r.max === u.b && u.a < u.b) ficha.res[r.id] = u.b - u.a;
-  });
-  escGrupos(ficha).forEach(({ g, max }) => {
-    const v = /^metamagia/.test(g.id)
-        ? (O.meta || []).map(q => (g.o.find(o => new RegExp(q).test(tiraAcentos(o[0] + ' ' + o[1]))) || [])[0]).filter(Boolean)
-        : /^maest/.test(g.id)
-          ? (O.maest || []).map(x => 'w:' + x)
-          : /^est[A-Z]$/.test(g.id)
-            ? O.est || []
-            : [],
-      ok = v.filter(k => g.o.some(o => o[0] === k)).slice(0, max);
-    if (ok.length) (ficha.esc = ficha.esc || {})[g.id] = ok;
-  });
-  const erro = () => piCompara(ficha, O).filter(x => !x.ok && /^(ca|sv|sk)/.test(x.k)).length;
-  ficha.itens.forEach(item => {
-    const q = pedeSintonia(item);
-    if (item.eq || !efeitosDoItem(item) || (q && ficha.itens.filter(x => x.sint).length > 2)) return;
-    const a = erro();
-    item.eq = true;
-    item.sint = q;
-    if (erro() >= a) {
-      item.eq = false;
-      item.sint = false;
-    } else (ficha._uso = ficha._uso || []).push(item.n);
-  });
-  const contas = calcula(ficha),
-    outras = O.armas.some(w => w._s);
+function acertaArmasDaFolha(ficha, O, contas, outras) {
   ficha.armas.forEach((arma, i) => {
     const o = O.armas[i];
     if (!o || o._a == null) return;
@@ -1292,6 +1213,94 @@ function piAfina(ficha, O) {
     if (!e || (!o._s && !outras) || (e === -2 && contas.ft.duelo) || Math.abs(e) > 12) return;
     arma.bdano = bonusDeDanoDe(arma) + e;
   });
+}
+function poeDefesasDaFolha(ficha, O) {
+  if (O.def) {
+    const t = (x, r) =>
+        x
+          ? r +
+            ' a ' +
+            tiraAcentos(x)
+              .replace(/encantad/g, 'enfeiticad')
+              .replace(/necrotico/g, 'necrótico')
+              .replace(/acido/g, 'ácido')
+              .replace(/eletrico/g, 'elétrico')
+              .replace(/psiquico/g, 'psíquico')
+              .replace(/enfeiticado/g, 'enfeitiçado')
+              .replace(/[.;]+/g, ',')
+              .replace(/,\s*$/, '') +
+            '.'
+          : '',
+      x = [t(O.def.res, 'Resistência'), t(O.def.imu, 'Imune')].filter(Boolean).join(' ');
+    if (x) {
+      const q = () => {
+          const z = new Set();
+          defesasDaFicha(ficha).forEach(d => d.on && d.t.forEach(k => z.add(d.tp + k)));
+          return z.size + Object.keys(condicaoImunidadeFicha({ ...ficha, id: uid() })).length;
+        },
+        a = q();
+      ficha.feats.push({ n: 'Defesas do PDF', t: x, nv: '' });
+      if (q() === a) ficha.feats.pop();
+    }
+  }
+}
+function poeCaracteristicasDaFolha(ficha, O) {
+  (O.car || []).forEach(x => {
+    ficha.feats.push({ n: x.n.slice(0, 80), t: x.t.slice(0, 3000), nv: '' });
+    const busca = tiraAcentos(x.t),
+      m = busca.match(/(?:somar|acrescentar|adicionar|causar|causo|soma|adiciona|acrescenta)\s+(?:mais\s+)?\+?(\d*d\d+(?:\+\d+)?|\d+)\b[^.;]{0,40}\bdano/);
+    if (m) {
+      const tp = TIPOS_DE_DANO.find(q =>
+        new RegExp('dano (?:de |extra de |adicional de )?' + tiraAcentos(q) + '|' + tiraAcentos(q) + ' adicional').test(busca.slice(m.index))
+      );
+      (ficha.dmgCustom = ficha.dmgCustom || []).push({
+        id: 'cx' + uid(),
+        n: x.n.slice(0, 40),
+        e: m[1],
+        so: '',
+        q: (tp ? tp + ' · ' : '') + (/uma vez por turno|1x ?\/ ?turno/.test(busca) ? 'uma vez por turno' : 'do PDF')
+      });
+    }
+    const rd = busca.match(/reduz\w*[^.;]{0,30}\bdano\b[^.;]{0,25}\bem\s+\+?(\d+)\s*(\(prof)?/);
+    if (rd && !ficha.redD) ficha.redD = rd[2] ? { on: true, n: x.n.slice(0, 40), m: 'pb' } : { on: true, n: x.n.slice(0, 40), m: 'fixo', v: +rd[1] };
+  });
+}
+/* liga o que explica os números do PDF: itens em uso, estilo, maestrias, atributo e bônus de cada arma */
+function piAfina(ficha, O) {
+  poeCaracteristicasDaFolha(ficha, O);
+  poeDefesasDaFolha(ficha, O);
+  if (O.ign && ignoraPorAdepto(ficha)) ficha.ignE = [O.ign];
+  (O.usos || []).forEach(u => {
+    const re = /metam|feiticaria/.test(u.t) ? /^pontos$/ : /canaliz|channel/.test(u.t) ? /^canal/ : null,
+      r = re && recursosDaFicha(ficha, calcula(ficha)).find(x => re.test(x.id));
+    if (r && +r.max === u.b && u.a < u.b) ficha.res[r.id] = u.b - u.a;
+  });
+  escGrupos(ficha).forEach(({ g, max }) => {
+    const v = /^metamagia/.test(g.id)
+        ? (O.meta || []).map(q => (g.o.find(o => new RegExp(q).test(tiraAcentos(o[0] + ' ' + o[1]))) || [])[0]).filter(Boolean)
+        : /^maest/.test(g.id)
+          ? (O.maest || []).map(x => 'w:' + x)
+          : /^est[A-Z]$/.test(g.id)
+            ? O.est || []
+            : [],
+      ok = v.filter(k => g.o.some(o => o[0] === k)).slice(0, max);
+    if (ok.length) (ficha.esc = ficha.esc || {})[g.id] = ok;
+  });
+  const erro = () => piCompara(ficha, O).filter(x => !x.ok && /^(ca|sv|sk)/.test(x.k)).length;
+  ficha.itens.forEach(item => {
+    const q = pedeSintonia(item);
+    if (item.eq || !efeitosDoItem(item) || (q && ficha.itens.filter(x => x.sint).length > 2)) return;
+    const a = erro();
+    item.eq = true;
+    item.sint = q;
+    if (erro() >= a) {
+      item.eq = false;
+      item.sint = false;
+    } else (ficha._uso = ficha._uso || []).push(item.n);
+  });
+  const contas = calcula(ficha),
+    outras = O.armas.some(w => w._s);
+  acertaArmasDaFolha(ficha, O, contas, outras);
 }
 /* compara o que o PDF diz com o que a ficha calcula */
 function piCompara(ficha, O) {
@@ -1418,79 +1427,7 @@ function piEspecieNova(O) {
   if (typeof enviaCriacao === 'function') enviaCriacao(id);
   return 'hb_' + id;
 }
-/* monta a ficha e acerta CA e PV para baterem com o PDF */
-function pdfCria(O) {
-  const C0 = O.classes.filter(x => x.c),
-    bg0 = (O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES)[O.bg],
-    f = {
-      id: uid(),
-      v: 1,
-      ...(O.gest && C0.length > 1 ? { gest: 1 } : {}),
-      sis: O.sis,
-      packs: [
-        ...new Set(
-          [
-            ...C0.map(x => (REGRAS_DND.SUB[x.c][x.sk] || {}).pk),
-            ...C0.map(x => CLASSES[x.c].pk),
-            ((O.sis === '2014' ? PHB_2014.RACAS : ESPECIES)[O.especie] || {}).pk,
-            (bg0 || {}).pk,
-            ...O.magias.map(m => (MAGIAS_DND.porNome[m.n.toLowerCase()] || {}).pk),
-            ...O.tal.map(k => TALENTOS_E_ITENS.T[k].pk)
-          ]
-            .filter(p => p && p !== 'hb' && p !== 'phb14' && p !== 'dmg')
-            .map(baseP)
-        )
-      ],
-      nome: (O.nome || '').trim().slice(0, 80) || 'Ficha do PDF',
-      jogador: String(O.jogador || '').slice(0, 80),
-      especie: O.especie === '__hb' ? 'humano' : O.especie || 'humano',
-      bg: O.bg || 'custom',
-      bgc: O.bg ? undefined : { n: String(O.bgTx || '').slice(0, 80) || 'Antecedente próprio', sk: [] },
-      alinhamento: O.alin || '',
-      classes: C0.map(x => ({ c: x.c, n: Math.max(1, Math.min(20, +x.n || 1)), sk: x.sk || '', sub: x.sk ? nomeDaSubclasse(x.c, x.sk, '') : '' })),
-      res: {},
-      feats: [],
-      attr: { ...O.attr },
-      saves: { ...O.saves },
-      skills: { ...O.skills },
-      ...(O.skA ? { skA: { ...O.skA } } : {}),
-      armadura: O.armadura || 'nenhuma',
-      escudo: !!O.escudo,
-      caBonus: 0,
-      pv: { atual: 0, temp: Math.max(0, +O.pvTp || 0), bonus: 0 },
-      hd: {},
-      morte: { s: 0, f: 0 },
-      insp: !!O.insp,
-      armas: O.armas.map(({ _a, _d, _s, _f, ...w }) => ({ ...w })),
-      slots: {},
-      pactUsed: 0,
-      magias: [],
-      talentos: '',
-      equip: '',
-      notas: '',
-      moedas: { ...O.moedas },
-      idiomas: O.idiomas.slice(),
-      ferr: Object.fromEntries((O.ferr || []).map(k => [k, 1])),
-      itens: [],
-      conc: '',
-      inv: [],
-      esc: {},
-      tl: O.tal.map(k => ({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'PDF' })),
-      grupos: [{ id: uid(), n: 'Do PDF', notas: O.notas.map(x => ({ id: uid(), t: x.t, x: x.x })) }]
-    };
-  arrumaFicha(f);
-  O.itens.forEach(item => {
-    const quantos = f.itens.length;
-    if (item.k) {
-      for (let i = 0; i < (TALENTOS_E_ITENS.I[item.k].cat === 'Mágico' ? 1 : item.q) && i < 99; i++) adicionaItem(f, item.k);
-    } else f.itens.push({ k: '', n: item.n, q: item.q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
-    f.itens.slice(quantos).forEach(i => {
-      i.eq = !!item.sint;
-      i.sint = !!item.sint;
-    });
-  });
-  piAfina(f, O);
-  const contas = calcula(f);
+function poeMagiasDaFolha(O, C0, f, contas) {
   O.magias.forEach(magia => {
     const s = MAGIAS_DND.porNome[magia.n.toLowerCase()];
     if (!s && !magia.x) return;
@@ -1507,6 +1444,84 @@ function pdfCria(O) {
       livre: !!magia.livre
     });
   });
+}
+function fichaNovaDaFolha(O, C0, bg0) {
+  return {
+    id: uid(),
+    v: 1,
+    ...(O.gest && C0.length > 1 ? { gest: 1 } : {}),
+    sis: O.sis,
+    packs: [
+      ...new Set(
+        [
+          ...C0.map(x => (REGRAS_DND.SUB[x.c][x.sk] || {}).pk),
+          ...C0.map(x => CLASSES[x.c].pk),
+          ((O.sis === '2014' ? PHB_2014.RACAS : ESPECIES)[O.especie] || {}).pk,
+          (bg0 || {}).pk,
+          ...O.magias.map(m => (MAGIAS_DND.porNome[m.n.toLowerCase()] || {}).pk),
+          ...O.tal.map(k => TALENTOS_E_ITENS.T[k].pk)
+        ]
+          .filter(p => p && p !== 'hb' && p !== 'phb14' && p !== 'dmg')
+          .map(baseP)
+      )
+    ],
+    nome: (O.nome || '').trim().slice(0, 80) || 'Ficha do PDF',
+    jogador: String(O.jogador || '').slice(0, 80),
+    especie: O.especie === '__hb' ? 'humano' : O.especie || 'humano',
+    bg: O.bg || 'custom',
+    bgc: O.bg ? undefined : { n: String(O.bgTx || '').slice(0, 80) || 'Antecedente próprio', sk: [] },
+    alinhamento: O.alin || '',
+    classes: C0.map(x => ({ c: x.c, n: Math.max(1, Math.min(20, +x.n || 1)), sk: x.sk || '', sub: x.sk ? nomeDaSubclasse(x.c, x.sk, '') : '' })),
+    res: {},
+    feats: [],
+    attr: { ...O.attr },
+    saves: { ...O.saves },
+    skills: { ...O.skills },
+    ...(O.skA ? { skA: { ...O.skA } } : {}),
+    armadura: O.armadura || 'nenhuma',
+    escudo: !!O.escudo,
+    caBonus: 0,
+    pv: { atual: 0, temp: Math.max(0, +O.pvTp || 0), bonus: 0 },
+    hd: {},
+    morte: { s: 0, f: 0 },
+    insp: !!O.insp,
+    armas: O.armas.map(({ _a, _d, _s, _f, ...w }) => ({ ...w })),
+    slots: {},
+    pactUsed: 0,
+    magias: [],
+    talentos: '',
+    equip: '',
+    notas: '',
+    moedas: { ...O.moedas },
+    idiomas: O.idiomas.slice(),
+    ferr: Object.fromEntries((O.ferr || []).map(k => [k, 1])),
+    itens: [],
+    conc: '',
+    inv: [],
+    esc: {},
+    tl: O.tal.map(k => ({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'PDF' })),
+    grupos: [{ id: uid(), n: 'Do PDF', notas: O.notas.map(x => ({ id: uid(), t: x.t, x: x.x })) }]
+  };
+}
+/* monta a ficha e acerta CA e PV para baterem com o PDF */
+function pdfCria(O) {
+  const C0 = O.classes.filter(x => x.c),
+    bg0 = (O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES)[O.bg],
+    f = fichaNovaDaFolha(O, C0, bg0);
+  arrumaFicha(f);
+  O.itens.forEach(item => {
+    const quantos = f.itens.length;
+    if (item.k) {
+      for (let i = 0; i < (TALENTOS_E_ITENS.I[item.k].cat === 'Mágico' ? 1 : item.q) && i < 99; i++) adicionaItem(f, item.k);
+    } else f.itens.push({ k: '', n: item.n, q: item.q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
+    f.itens.slice(quantos).forEach(i => {
+      i.eq = !!item.sint;
+      i.sint = !!item.sint;
+    });
+  });
+  piAfina(f, O);
+  const contas = calcula(f);
+  poeMagiasDaFolha(O, C0, f, contas);
   let c = calcula(f);
   if (O.pvMax > 0) f.pv.bonus = O.pvMax - c.pv;
   if (O.ca != null && +O.ca > 0 && +O.ca !== c.ca) f.caX = [{ id: uid(), n: 'Ajuste do PDF', v: +O.ca - c.ca, on: true }];

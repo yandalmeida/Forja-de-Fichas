@@ -6,6 +6,30 @@ const TEXTO_DA_RECARGA = {
   combate: 'zera ao fim do combate',
   nunca: 'não volta sozinho'
 };
+/* bolinhas, passo a passo ou campo, conforme o tamanho do recurso */
+function controleDoRecurso(r, u, left) {
+  let ctl = '';
+  if (r.pool)
+    ctl =
+      `<div class="pool"><input type="number" inputmode="numeric" min="0" max="${r.max}" value="${left}" data-pool="${r.id}" data-max="${r.max}"` +
+      ` aria-label="${esc(r.n)} restante">` +
+      (`<span class="mute">/ ${r.max}</span>` +
+        (r.id === 'maos' && !soLeitura ? `<button class="btn sm" data-a="maosUsar" ${left > 0 ? '' : 'disabled'}>Usar</button>` : '') +
+        `</div>`);
+  else if (r.max > 10)
+    ctl =
+      `<div class="step"><button data-a="resq" data-k="${r.id}" data-v="1" aria-label="Gastar">−</button><b>${left}/${r.max}</b>` +
+      `<button data-a="resq" data-k="${r.id}" data-v="-1" aria-label="Recuperar">+</button></div>`;
+  else if (r.max > 0)
+    ctl =
+      `<div class="pips">` +
+      Array.from(
+        { length: r.max },
+        (_, j) => `<button class="pip ${j < u ? 'used' : ''}" data-a="res" data-k="${r.id}" data-v="${j}" aria-label="${esc(r.n)} ${j + 1}"></button>`
+      ).join('') +
+      `</div>`;
+  return ctl;
+}
 function recursosHTML(ficha, c) {
   const recursos = recursosDaFicha(ficha, c),
     fora = soLeitura && ficha.id === ID_SO_LEITURA ? [] : Object.keys(ficha.rsx || {}).filter(k => ficha.rsx[k].off),
@@ -21,26 +45,7 @@ function recursosHTML(ficha, c) {
       .map(r => {
         const u = Math.min(r.max, +(ficha.res[r.id] || 0)),
           left = r.max - u;
-        let ctl = '';
-        if (r.pool)
-          ctl =
-            `<div class="pool"><input type="number" inputmode="numeric" min="0" max="${r.max}" value="${left}" data-pool="${r.id}" data-max="${r.max}"` +
-            ` aria-label="${esc(r.n)} restante">` +
-            (`<span class="mute">/ ${r.max}</span>` +
-              (r.id === 'maos' && !soLeitura ? `<button class="btn sm" data-a="maosUsar" ${left > 0 ? '' : 'disabled'}>Usar</button>` : '') +
-              `</div>`);
-        else if (r.max > 10)
-          ctl =
-            `<div class="step"><button data-a="resq" data-k="${r.id}" data-v="1" aria-label="Gastar">−</button><b>${left}/${r.max}</b>` +
-            `<button data-a="resq" data-k="${r.id}" data-v="-1" aria-label="Recuperar">+</button></div>`;
-        else if (r.max > 0)
-          ctl =
-            `<div class="pips">` +
-            Array.from(
-              { length: r.max },
-              (_, j) => `<button class="pip ${j < u ? 'used' : ''}" data-a="res" data-k="${r.id}" data-v="${j}" aria-label="${esc(r.n)} ${j + 1}"></button>`
-            ).join('') +
-            `</div>`;
+        const ctl = controleDoRecurso(r, u, left);
         return (
           `<div class="rs"><div><b>${esc(r.n)}</b><small>${[r.info, r.rest ? TEXTO_DA_RECARGA[r.rest] : ''].filter(Boolean).map(esc).join(' · ')}</small>` +
           (`</div><div class="ctl">${ctl}${botoesExtrasDoRecurso(ficha, r, left)}` +

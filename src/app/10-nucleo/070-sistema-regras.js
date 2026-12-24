@@ -254,6 +254,31 @@ function temaFixoNaConta(el) {
     titulos.remove();
   }
 }
+function fotoDaContaHTML(on, ft, nk) {
+  return (
+    `<section class="ctopo"><label class="cfoto${on ? '' : ' sem'}"${on ? ' title="Trocar a foto"' : ''}>` +
+    (ft ? `<img src="${ft}" alt="Sua foto">` : `<span>${on ? esc((nk || usuarioLogado.email || '?').trim()[0].toUpperCase()) : '👤'}</span>`) +
+    (on ? '<i aria-hidden="true">✎</i><input type="file" id="pf-f" accept="image/*" aria-label="Escolher foto">' : '') +
+    `</label>
+` +
+    ` <div style="flex:1">` +
+    (`<h1>${on ? esc(nk || 'Sua conta') : 'Seu jeito de jogar'}</h1><p class="mute" style="margin:4px 0 0">` +
+      (on ? esc(usuarioLogado.email || '') : 'Sem conta, as escolhas desta página ficam só neste aparelho.') +
+      `</p>`) +
+    (`<p class="mute" id="pf-st" role="status" style="font-size:13px;margin:2px 0 0;min-height:18px"></p></div>
+ ` +
+      (on
+        ? `<div class="row">${ft ? '<button class="btn ghost sm" data-a="pffotorm">Tirar foto</button>' : ''}<button class="btn" data-a="sairconta">Sair` +
+          ` da conta</button>` +
+          `</div>`
+        : SUPABASE
+          ? '<button class="btn pri" data-a="conta">Entrar ou criar conta</button>'
+          : '') +
+      `</section>
+` +
+      ` <section class="card">`)
+  );
+}
 function desenhaConta() {
   const el = $('#v-conta'),
     tema = PERFIL.tema || {},
@@ -279,27 +304,7 @@ function desenhaConta() {
       `<button class="cfgi" data-a="pftog" data-k="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
       `</i><small>${tx}</small></button>`;
   el.innerHTML =
-    `<section class="ctopo"><label class="cfoto${on ? '' : ' sem'}"${on ? ' title="Trocar a foto"' : ''}>` +
-    (ft ? `<img src="${ft}" alt="Sua foto">` : `<span>${on ? esc((nk || usuarioLogado.email || '?').trim()[0].toUpperCase()) : '👤'}</span>`) +
-    (on ? '<i aria-hidden="true">✎</i><input type="file" id="pf-f" accept="image/*" aria-label="Escolher foto">' : '') +
-    `</label>
-` +
-    ` <div style="flex:1">` +
-    (`<h1>${on ? esc(nk || 'Sua conta') : 'Seu jeito de jogar'}</h1><p class="mute" style="margin:4px 0 0">` +
-      (on ? esc(usuarioLogado.email || '') : 'Sem conta, as escolhas desta página ficam só neste aparelho.') +
-      `</p>`) +
-    (`<p class="mute" id="pf-st" role="status" style="font-size:13px;margin:2px 0 0;min-height:18px"></p></div>
- ` +
-      (on
-        ? `<div class="row">${ft ? '<button class="btn ghost sm" data-a="pffotorm">Tirar foto</button>' : ''}<button class="btn" data-a="sairconta">Sair` +
-          ` da conta</button>` +
-          `</div>`
-        : SUPABASE
-          ? '<button class="btn pri" data-a="conta">Entrar ou criar conta</button>'
-          : '') +
-      `</section>
-` +
-      ` <section class="card">`) +
+    fotoDaContaHTML(on, ft, nk) +
     (`<h3>Tema do site</h3><p class="mute cdica">Vale em todas as telas. Uma ficha ou mesa com cor própria continua com a dela.</p>
  <div` +
       (` class="temas">` +

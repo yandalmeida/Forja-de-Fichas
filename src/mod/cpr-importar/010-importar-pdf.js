@@ -708,6 +708,59 @@ function cpPdfCampos(D) {
     .join('\n');
   return O;
 }
+function lePericiasSoltasCp(chuvaNeon, LN, O, num, ESTAT) {
+  Object.entries(CP_IMPORTA_PERICIA).forEach(([k, al0]) => {
+    const p = cpPericiaDe(k);
+    if (!p) return;
+    const al = cpNomeSimples(p[1]).replace(/[.*+?^${}()[\]\\]/g, '\\$&') + '|' + al0;
+    const multi = CP_MULTIPLO.has(k);
+    const kn = al0.split('|')[0].replace(/[^a-z0-9]/g, '');
+    const c = chuvaNeon.find(([n, v]) => {
+      const r = n.replace(/^lvl/, '');
+      return r.startsWith(kn) && /^(lvl|level|nivel)?$/.test(r.slice(kn.length)) && num(v) != null;
+    });
+    if (c && !multi) {
+      O.per[k] = num(c[1]);
+      return;
+    }
+    const re = new RegExp('(?:^|[^a-z])(?:' + al + ')(?![a-z])\\s*(?:\\(([^)]{1,40})\\))?[^0-9]{0,30}?(\\d{1,2})(?![0-9])', 'g');
+    for (const l of LN) {
+      let m;
+      re.lastIndex = 0;
+      while ((m = re.exec(l))) {
+        const v = +m[2];
+        if (v > 10) continue;
+        const sp = (m[1] || '').trim();
+        if (multi) {
+          if (sp && !ESTAT.has(sp)) O.perE.push({ k, d: sp.replace(/\b\w/g, x => x.toUpperCase()), nv: v });
+          else if (!O.perE.some(e => e.k === k)) O.perE.push({ k, d: '', nv: v });
+        } else if (O.per[k] == null) O.per[k] = v;
+        if (!multi) break;
+      }
+    }
+  });
+}
+function leAtributosSoltosCp(chuvaNeon, LN, O, num) {
+  Object.entries(CP_IMPORTA_AT).forEach(([k, al]) => {
+    for (const a of al) {
+      const c = chuvaNeon.find(
+        ([n, v]) => (n === a.replace(/ /g, '') || n === a.replace(/ /g, '') + 'stat' || n === 'stat' + a.replace(/ /g, '')) && num(v) != null
+      );
+      if (c) {
+        O.at[k] = num(c[1]);
+        return;
+      }
+    }
+    const re = new RegExp('(?:^|[^a-z(])(?:' + al.join('|') + ')(?![a-z])[^a-z0-9(]{0,6}(\\d{1,2})(?![0-9])');
+    for (const l of LN) {
+      const m = l.match(re);
+      if (m && +m[1] >= 1 && +m[1] <= 10) {
+        O.at[k] = +m[1];
+        return;
+      }
+    }
+  });
+}
 function cpPdfEntende(D) {
   const FC = Object.keys(D.c).length ? cpPdfCampos(D) : null;
   if (FC && Object.keys(FC.at).length >= 6) {
@@ -733,25 +786,7 @@ function cpPdfEntende(D) {
     if (i >= 0) O.nome = L[i].replace(/^\s*(handle|apelido|nome|name)\s*[:\-]?\s*/i, '').trim();
   }
   /* atributos */
-  Object.entries(CP_IMPORTA_AT).forEach(([k, al]) => {
-    for (const a of al) {
-      const c = chuvaNeon.find(
-        ([n, v]) => (n === a.replace(/ /g, '') || n === a.replace(/ /g, '') + 'stat' || n === 'stat' + a.replace(/ /g, '')) && num(v) != null
-      );
-      if (c) {
-        O.at[k] = num(c[1]);
-        return;
-      }
-    }
-    const re = new RegExp('(?:^|[^a-z(])(?:' + al.join('|') + ')(?![a-z])[^a-z0-9(]{0,6}(\\d{1,2})(?![0-9])');
-    for (const l of LN) {
-      const m = l.match(re);
-      if (m && +m[1] >= 1 && +m[1] <= 10) {
-        O.at[k] = +m[1];
-        return;
-      }
-    }
-  });
+  leAtributosSoltosCp(chuvaNeon, LN, O, num);
   /* papel */
   const papF = cpNomeSimples(campo(/^(role|papel)$/));
   let pap = Object.keys(CP_IMPORTA_PAPEL).find(k => papF && new RegExp('^(' + CP_IMPORTA_PAPEL[k] + ')$').test(papF));
@@ -785,36 +820,7 @@ function cpPdfEntende(D) {
   }
   /* perícias */
   const ESTAT = new Set(Object.values(CP_IMPORTA_AT).flat());
-  Object.entries(CP_IMPORTA_PERICIA).forEach(([k, al0]) => {
-    const p = cpPericiaDe(k);
-    if (!p) return;
-    const al = cpNomeSimples(p[1]).replace(/[.*+?^${}()[\]\\]/g, '\\$&') + '|' + al0;
-    const multi = CP_MULTIPLO.has(k);
-    const kn = al0.split('|')[0].replace(/[^a-z0-9]/g, '');
-    const c = chuvaNeon.find(([n, v]) => {
-      const r = n.replace(/^lvl/, '');
-      return r.startsWith(kn) && /^(lvl|level|nivel)?$/.test(r.slice(kn.length)) && num(v) != null;
-    });
-    if (c && !multi) {
-      O.per[k] = num(c[1]);
-      return;
-    }
-    const re = new RegExp('(?:^|[^a-z])(?:' + al + ')(?![a-z])\\s*(?:\\(([^)]{1,40})\\))?[^0-9]{0,30}?(\\d{1,2})(?![0-9])', 'g');
-    for (const l of LN) {
-      let m;
-      re.lastIndex = 0;
-      while ((m = re.exec(l))) {
-        const v = +m[2];
-        if (v > 10) continue;
-        const sp = (m[1] || '').trim();
-        if (multi) {
-          if (sp && !ESTAT.has(sp)) O.perE.push({ k, d: sp.replace(/\b\w/g, x => x.toUpperCase()), nv: v });
-          else if (!O.perE.some(e => e.k === k)) O.perE.push({ k, d: '', nv: v });
-        } else if (O.per[k] == null) O.per[k] = v;
-        if (!multi) break;
-      }
-    }
-  });
+  lePericiasSoltasCp(chuvaNeon, LN, O, num, ESTAT);
   O.perE = O.perE.filter(e => e.nv > 0);
   /* PV atual, se tiver */
   const pv = campo(/^(hp|pv|hitpoints|currenthp|pontosdevida)$/);

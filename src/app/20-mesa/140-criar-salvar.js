@@ -268,18 +268,7 @@ function arteDeTokenCena(g, k, R_) {
   }
   g.globalAlpha = 1;
 }
-function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
-  const elemento = document.createElement('canvas');
-  elemento.width = elemento.height = S_;
-  const g = elemento.getContext('2d');
-  g.scale(S_ / 256, S_ / 256);
-  const R_ = arteDeTokenSorte(ic + cor + cena);
-  g.save();
-  g.beginPath();
-  g.arc(128, 128, 128, 0, 7);
-  g.clip();
-  arteDeTokenCena(g, cena, R_);
-  const d = (window.TKA_P || {})[ic];
+function pintaArteDoToken(cor, S_, g, R_, d) {
   if (d) {
     const P = new Path2D(d),
       e = 186 / 512,
@@ -370,6 +359,20 @@ function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
     g.stroke(P);
     g.restore();
   }
+}
+function arteDeTokenDesenha(ic, cor, cena, S_ = 256) {
+  const elemento = document.createElement('canvas');
+  elemento.width = elemento.height = S_;
+  const g = elemento.getContext('2d');
+  g.scale(S_ / 256, S_ / 256);
+  const R_ = arteDeTokenSorte(ic + cor + cena);
+  g.save();
+  g.beginPath();
+  g.arc(128, 128, 128, 0, 7);
+  g.clip();
+  arteDeTokenCena(g, cena, R_);
+  const d = (window.TKA_P || {})[ic];
+  pintaArteDoToken(cor, S_, g, R_, d);
   /* vinheta e aro gravado */
   let v = g.createRadialGradient(128, 120, 78, 128, 128, 130);
   v.addColorStop(0, 'rgba(0,0,0,0)');

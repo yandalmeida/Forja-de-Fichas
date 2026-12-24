@@ -408,28 +408,111 @@ function pontoDeLuz(g, x, y, s, c, a) {
   g.arc(x, y, s, 0, 6.283);
   g.fill();
 }
+function desenhaProjetil(g, o, now, cel, c) {
+  const el = Math.max(0, now - o.t0),
+    fl = Math.min(1, el / o.fly),
+    x = o.a.x + (o.b.x - o.a.x) * fl,
+    y = o.a.y + (o.b.y - o.a.y) * fl;
+  if (fl < 1) {
+    const ang = Math.atan2(o.b.y - o.a.y, o.b.x - o.a.x);
+    if (o.seta) {
+      g.globalAlpha = 1;
+      g.strokeStyle = '#e7e5e4';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(x - Math.cos(ang) * cel * 0.45, y - Math.sin(ang) * cel * 0.45);
+      g.lineTo(x, y);
+      g.stroke();
+    } else {
+      for (let i = 0; i < 8; i++) {
+        const q = Math.max(0, fl - i * 0.025);
+        pontoDeLuz(g, o.a.x + (o.b.x - o.a.x) * q, o.a.y + (o.b.y - o.a.y) * q, cel * (0.28 - i * 0.025), c[i % 3], 0.9 - i * 0.1);
+      }
+    }
+  } else {
+    const tt = (el - o.fly) / (o.dur - o.fly);
+    const rr = cel * (o.seta ? 0.35 : 0.8);
+    pontoDeLuz(g, o.b.x, o.b.y, rr * Math.min(1, tt * 4), o.seta ? '#ffffff' : c[1], (1 - tt) * 0.9);
+    g.globalAlpha = 1 - tt;
+    g.strokeStyle = o.seta ? '#fca5a5' : c[0];
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(o.b.x, o.b.y, rr * (0.4 + tt), 0, 6.283);
+    g.stroke();
+  }
+}
+function desenhaLinhaDeMagia(g, o, t, cel, c) {
+  const a = o.a,
+    b = o.b,
+    L = Math.hypot(b.x - a.x, b.y - a.y),
+    ux = (b.x - a.x) / L,
+    uy = (b.y - a.y) / L,
+    p = Math.min(1, t * 2.2),
+    ex = a.x + ux * L * p,
+    ey = a.y + uy * L * p,
+    al = t < 0.55 ? 1 : (1 - t) / 0.45,
+    w = o.w || cel * 0.5;
+  if (o.c === 'eletr') {
+    g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      g.globalAlpha = al * (k ? 0.6 : 1);
+      g.strokeStyle = c[k];
+      g.lineWidth = k ? 2 : cel * 0.12;
+      g.beginPath();
+      g.moveTo(a.x, a.y);
+      const N = Math.max(4, Math.round(L / (cel * 0.6)));
+      for (let i = 1; i <= N; i++) {
+        const q = i / N;
+        if (q > p) break;
+        const j = (Math.random() - 0.5) * w * 1.2;
+        g.lineTo(a.x + ux * L * q - uy * j, a.y + uy * L * q + ux * j);
+      }
+      g.stroke();
+    }
+  } else {
+    g.lineCap = 'round';
+    g.globalAlpha = al * 0.45;
+    g.strokeStyle = c[0];
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(a.x, a.y);
+    g.lineTo(ex, ey);
+    g.stroke();
+    g.globalAlpha = al;
+    g.strokeStyle = c[1];
+    g.lineWidth = w * 0.35;
+    g.beginPath();
+    g.moveTo(a.x, a.y);
+    g.lineTo(ex, ey);
+    g.stroke();
+  }
+  pontoDeLuz(g, ex, ey, w * 1.2, c[1], al);
+}
+function desenhaExplosao(g, o, t, cel, ez, c) {
+  const x = o.x,
+    y = o.y;
+  if (o.k === 'burst') {
+    pontoDeLuz(g, x, y, o.r * Math.min(1, t * 4) * 0.9, c[1], (1 - t) * 0.9);
+    pontoDeLuz(g, x, y, o.r * Math.min(1, t * 2.5), c[0], (1 - t) * 0.6);
+  }
+  g.globalAlpha = Math.max(0, 1 - t);
+  g.strokeStyle = c[0];
+  g.lineWidth = cel * 0.12 * (1 - t) + 1;
+  g.beginPath();
+  g.arc(x, y, o.r * ez, 0, 6.283);
+  g.stroke();
+  if (o.k === 'pulso') {
+    g.beginPath();
+    g.arc(x, y, o.r * Math.max(0, ez - 0.25), 0, 6.283);
+    g.stroke();
+  }
+  o.ps.forEach(p => pontoDeLuz(g, x + Math.cos(p.an) * p.sp * ez, y + Math.sin(p.an) * p.sp * ez, p.s * (1.4 - t), p.c, 1 - t));
+}
 function desenhaEfeitosVisuais(g, o, t, now, cel) {
   const ez = 1 - Math.pow(1 - t, 3),
     c = o.cs;
   if (o.k === 'burst' || o.k === 'pulso') {
-    const x = o.x,
-      y = o.y;
-    if (o.k === 'burst') {
-      pontoDeLuz(g, x, y, o.r * Math.min(1, t * 4) * 0.9, c[1], (1 - t) * 0.9);
-      pontoDeLuz(g, x, y, o.r * Math.min(1, t * 2.5), c[0], (1 - t) * 0.6);
-    }
-    g.globalAlpha = Math.max(0, 1 - t);
-    g.strokeStyle = c[0];
-    g.lineWidth = cel * 0.12 * (1 - t) + 1;
-    g.beginPath();
-    g.arc(x, y, o.r * ez, 0, 6.283);
-    g.stroke();
-    if (o.k === 'pulso') {
-      g.beginPath();
-      g.arc(x, y, o.r * Math.max(0, ez - 0.25), 0, 6.283);
-      g.stroke();
-    }
-    o.ps.forEach(p => pontoDeLuz(g, x + Math.cos(p.an) * p.sp * ez, y + Math.sin(p.an) * p.sp * ez, p.s * (1.4 - t), p.c, 1 - t));
+    desenhaExplosao(g, o, t, cel, ez, c);
   } else if (o.k === 'cone') {
     o.ps.forEach(p => {
       const tt = Math.max(0, (t - p.d) / (1 - p.d));
@@ -445,83 +528,9 @@ function desenhaEfeitosVisuais(g, o, t, now, cel) {
     g.closePath();
     g.fill();
   } else if (o.k === 'linha') {
-    const a = o.a,
-      b = o.b,
-      L = Math.hypot(b.x - a.x, b.y - a.y),
-      ux = (b.x - a.x) / L,
-      uy = (b.y - a.y) / L,
-      p = Math.min(1, t * 2.2),
-      ex = a.x + ux * L * p,
-      ey = a.y + uy * L * p,
-      al = t < 0.55 ? 1 : (1 - t) / 0.45,
-      w = o.w || cel * 0.5;
-    if (o.c === 'eletr') {
-      g.lineCap = 'round';
-      for (let k = 0; k < 3; k++) {
-        g.globalAlpha = al * (k ? 0.6 : 1);
-        g.strokeStyle = c[k];
-        g.lineWidth = k ? 2 : cel * 0.12;
-        g.beginPath();
-        g.moveTo(a.x, a.y);
-        const N = Math.max(4, Math.round(L / (cel * 0.6)));
-        for (let i = 1; i <= N; i++) {
-          const q = i / N;
-          if (q > p) break;
-          const j = (Math.random() - 0.5) * w * 1.2;
-          g.lineTo(a.x + ux * L * q - uy * j, a.y + uy * L * q + ux * j);
-        }
-        g.stroke();
-      }
-    } else {
-      g.lineCap = 'round';
-      g.globalAlpha = al * 0.45;
-      g.strokeStyle = c[0];
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(a.x, a.y);
-      g.lineTo(ex, ey);
-      g.stroke();
-      g.globalAlpha = al;
-      g.strokeStyle = c[1];
-      g.lineWidth = w * 0.35;
-      g.beginPath();
-      g.moveTo(a.x, a.y);
-      g.lineTo(ex, ey);
-      g.stroke();
-    }
-    pontoDeLuz(g, ex, ey, w * 1.2, c[1], al);
+    desenhaLinhaDeMagia(g, o, t, cel, c);
   } else if (o.k === 'proj') {
-    const el = Math.max(0, now - o.t0),
-      fl = Math.min(1, el / o.fly),
-      x = o.a.x + (o.b.x - o.a.x) * fl,
-      y = o.a.y + (o.b.y - o.a.y) * fl;
-    if (fl < 1) {
-      const ang = Math.atan2(o.b.y - o.a.y, o.b.x - o.a.x);
-      if (o.seta) {
-        g.globalAlpha = 1;
-        g.strokeStyle = '#e7e5e4';
-        g.lineWidth = 2.5;
-        g.beginPath();
-        g.moveTo(x - Math.cos(ang) * cel * 0.45, y - Math.sin(ang) * cel * 0.45);
-        g.lineTo(x, y);
-        g.stroke();
-      } else {
-        for (let i = 0; i < 8; i++) {
-          const q = Math.max(0, fl - i * 0.025);
-          pontoDeLuz(g, o.a.x + (o.b.x - o.a.x) * q, o.a.y + (o.b.y - o.a.y) * q, cel * (0.28 - i * 0.025), c[i % 3], 0.9 - i * 0.1);
-        }
-      }
-    } else {
-      const tt = (el - o.fly) / (o.dur - o.fly);
-      const rr = cel * (o.seta ? 0.35 : 0.8);
-      pontoDeLuz(g, o.b.x, o.b.y, rr * Math.min(1, tt * 4), o.seta ? '#ffffff' : c[1], (1 - tt) * 0.9);
-      g.globalAlpha = 1 - tt;
-      g.strokeStyle = o.seta ? '#fca5a5' : c[0];
-      g.lineWidth = 2;
-      g.beginPath();
-      g.arc(o.b.x, o.b.y, rr * (0.4 + tt), 0, 6.283);
-      g.stroke();
-    }
+    desenhaProjetil(g, o, now, cel, c);
   } else if (o.k === 'slash') {
     const r = cel * 0.75,
       st = -2.4 + ez * 2.6;
@@ -1490,6 +1499,69 @@ function mapaAperta(e) {
     }, 600);
   }
 }
+function arrastaToken(e, longe) {
+  const token = MAPA.toks.get(MAPA.drag.id);
+  if (!token) return;
+  if (MAPA.drag.bloq) return;
+  if (longe && !MAPA.drag.moved) {
+    if (!podeAndar(token)) {
+      MAPA.drag.bloq = true;
+      return;
+    }
+    const R_ = alcanceDoMovimento(token);
+    if (R_ < 1) {
+      MAPA.drag.bloq = true;
+      const V = deslocamentoDe(token);
+      avisaNaMesa(
+        V.v
+          ? '👣 Movimento esgotado neste turno.' +
+              (temAcaoSobrando(economiaDe(token)) ? ' Use 🏃 Disparada para andar mais.' : '') +
+              (SESSAO.souMestre ? ' Para mover livre, desligue 🔒 Limites no painel.' : '')
+          : '👣 ' + infoDoToken(token).nome + ' está ' + V.mot + ' e não pode se mover.'
+      );
+      return;
+    }
+    MAPA.drag.r = R_;
+    MAPA.difT = zonas().some(o => o.dados.z.dif);
+    caixaDeMovimento(MAPA.drag, token);
+  }
+  if (longe) MAPA.drag.moved = true;
+  if (!MAPA.drag.moved) return;
+  const w = pontoNoMapa(e.clientX, e.clientY);
+  token.x = w.x + MAPA.drag.dx;
+  token.y = w.y + MAPA.drag.dy;
+  {
+    const D = MAPA.drag;
+    if (D.P.length > 1 && Math.hypot(token.x - D.x0, token.y - D.y0) < tamanhoDaCelula() * 0.35) arrastaLimpa();
+    if (!D.q || Math.hypot(e.clientX - D.q[0], e.clientY - D.q[1]) > 6) {
+      D.q = [e.clientX, e.clientY];
+      clearTimeout(D.pt);
+      D.pt = setTimeout(arrastaPonto, 450);
+    }
+    if (D.r !== undefined && isFinite(D.r)) {
+      token.x = Math.max(D.sx - D.r, Math.min(D.sx + D.r, token.x));
+      token.y = Math.max(D.sy - D.r, Math.min(D.sy + D.r, token.y));
+      if (MAPA.difT) {
+        const P = trechoDificil(token, { x0: D.sx, y0: D.sy, r: D.r }, token.x, token.y);
+        token.x = P[0];
+        token.y = P[1];
+      }
+    }
+    if (muroSegura(token)) {
+      const P = paredeCorta(token, D.sx, D.sy, token.x, token.y);
+      token.x = P[0];
+      token.y = P[1];
+    }
+    if (D.P.length > 1) desenhaMapaRegua();
+  }
+  posicionaToken(token);
+  if (zonas().some(o => o.dados.z.em && o.dados.z.src === token.id)) desenhaMapaObjetos();
+  const n = Date.now();
+  if (n - MAPA.drag.last > 60) {
+    MAPA.drag.last = n;
+    mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
+  }
+}
 function mapaMove(e) {
   const p = MAPA.ptr.get(e.pointerId);
   if (!p) return;
@@ -1548,67 +1620,7 @@ function mapaMove(e) {
     return;
   }
   if (MAPA.drag) {
-    const token = MAPA.toks.get(MAPA.drag.id);
-    if (!token) return;
-    if (MAPA.drag.bloq) return;
-    if (longe && !MAPA.drag.moved) {
-      if (!podeAndar(token)) {
-        MAPA.drag.bloq = true;
-        return;
-      }
-      const R_ = alcanceDoMovimento(token);
-      if (R_ < 1) {
-        MAPA.drag.bloq = true;
-        const V = deslocamentoDe(token);
-        avisaNaMesa(
-          V.v
-            ? '👣 Movimento esgotado neste turno.' +
-                (temAcaoSobrando(economiaDe(token)) ? ' Use 🏃 Disparada para andar mais.' : '') +
-                (SESSAO.souMestre ? ' Para mover livre, desligue 🔒 Limites no painel.' : '')
-            : '👣 ' + infoDoToken(token).nome + ' está ' + V.mot + ' e não pode se mover.'
-        );
-        return;
-      }
-      MAPA.drag.r = R_;
-      MAPA.difT = zonas().some(o => o.dados.z.dif);
-      caixaDeMovimento(MAPA.drag, token);
-    }
-    if (longe) MAPA.drag.moved = true;
-    if (!MAPA.drag.moved) return;
-    const w = pontoNoMapa(e.clientX, e.clientY);
-    token.x = w.x + MAPA.drag.dx;
-    token.y = w.y + MAPA.drag.dy;
-    {
-      const D = MAPA.drag;
-      if (D.P.length > 1 && Math.hypot(token.x - D.x0, token.y - D.y0) < tamanhoDaCelula() * 0.35) arrastaLimpa();
-      if (!D.q || Math.hypot(e.clientX - D.q[0], e.clientY - D.q[1]) > 6) {
-        D.q = [e.clientX, e.clientY];
-        clearTimeout(D.pt);
-        D.pt = setTimeout(arrastaPonto, 450);
-      }
-      if (D.r !== undefined && isFinite(D.r)) {
-        token.x = Math.max(D.sx - D.r, Math.min(D.sx + D.r, token.x));
-        token.y = Math.max(D.sy - D.r, Math.min(D.sy + D.r, token.y));
-        if (MAPA.difT) {
-          const P = trechoDificil(token, { x0: D.sx, y0: D.sy, r: D.r }, token.x, token.y);
-          token.x = P[0];
-          token.y = P[1];
-        }
-      }
-      if (muroSegura(token)) {
-        const P = paredeCorta(token, D.sx, D.sy, token.x, token.y);
-        token.x = P[0];
-        token.y = P[1];
-      }
-      if (D.P.length > 1) desenhaMapaRegua();
-    }
-    posicionaToken(token);
-    if (zonas().some(o => o.dados.z.em && o.dados.z.src === token.id)) desenhaMapaObjetos();
-    const n = Date.now();
-    if (n - MAPA.drag.last > 60) {
-      MAPA.drag.last = n;
-      mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
-    }
+    arrastaToken(e, longe);
     return;
   }
   if (MAPA.rg && !MAPA.rg.fim) {

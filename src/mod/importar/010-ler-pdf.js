@@ -983,68 +983,7 @@ function piBloco(D) {
   D.bloco = 1;
   return true;
 }
-/* PDF sem campos: acha o rótulo impresso e o valor mais perto dele */
-function piRotulos(D) {
-  const G = linhasDoPdf(D.t),
-    C = {},
-    nz = s =>
-      tiraAcentos(s)
-        .replace(/[:*]+$/, '')
-        .replace(/\s+/g, ' ')
-        .trim(),
-    ehRot = g =>
-      ROTULOS_DA_FICHA.some(r =>
-        r[1].test(
-          g.s
-            .toLowerCase()
-            .replace(/[:*]+$/, '')
-            .trim()
-        )
-      ) ||
-      Object.values(NOMES_DOS_ATRIBUTOS_NO_PDF).some(a => a.includes(nz(g.s))) ||
-      PERICIAS_NO_PDF[soLetrasENumeros(g.s)] ||
-      /^(saving throws|skills|salvaguardas|per[ií]cias|equipment|equipamento|inspiration|inspira[cç][aã]o|initiative|iniciativa|experience points|pontos de experi[eê]ncia|personality traits|ideals|bonds|flaws)$/i.test(
-        g.s
-      );
-  const perto = (r, ok, rx = 170, ry = 34) => {
-    let m = null,
-      d = 1e9;
-    G.forEach(g => {
-      if (g === r || g.p !== r.p || !ok(g.s)) return;
-      if (ehRot(g)) return;
-      const dy = g.y - r.y,
-        ov = Math.min(g.x + g.w, r.x + Math.max(r.w, 30)) - Math.max(g.x, r.x),
-        dx = g.x - (r.x + r.w);
-      let c;
-      if (Math.abs(dy) < 6 && dx > -3 && dx < rx) c = dx;
-      else if (Math.abs(dy) <= ry && ov > -14) c = Math.abs(dy) * 1.6 + (dy < 0 ? 3 : 0);
-      else return;
-      if (c < d) {
-        d = c;
-        m = g;
-      }
-    });
-    return m;
-  };
-  G.forEach(r => {
-    const m = r.s.match(/^([^:]{2,40}):\s*(.+)$/),
-      l = (m ? m[1] : r.s)
-        .toLowerCase()
-        .trim()
-        .replace(/[:*]+$/, '')
-        .trim();
-    ROTULOS_DA_FICHA.forEach(([k, re]) => {
-      if (C[k] || !re.test(l)) return;
-      const num = ['ca', 'pvmax', 'pvatual', 'pb', 'nivel'].includes(k);
-      if (m) {
-        C[k] = m[2];
-        return;
-      }
-      const v = perto(r, s => (num ? /^[+]?\d{1,3}$/.test(s) : /[a-zà-ú]/i.test(s) || (k === 'desl' && /\d/.test(s))));
-      if (v) C[k] = v.s;
-    });
-  });
-  /* atributos: em cada folha o valor fica sempre na mesma posição em relação ao rótulo; vale a posição que serve para mais atributos */
+function leAtributosPorPerto(G, C, nz) {
   {
     const K = [];
     ATRIBUTOS.forEach(a =>
@@ -1072,6 +1011,74 @@ function piRotulos(D) {
         if (!C['at_' + z.a]) C['at_' + z.a] = z.v;
       });
   }
+}
+function leRotulosComDoisPontos(G, C, perto) {
+  G.forEach(r => {
+    const m = r.s.match(/^([^:]{2,40}):\s*(.+)$/),
+      l = (m ? m[1] : r.s)
+        .toLowerCase()
+        .trim()
+        .replace(/[:*]+$/, '')
+        .trim();
+    ROTULOS_DA_FICHA.forEach(([k, re]) => {
+      if (C[k] || !re.test(l)) return;
+      const num = ['ca', 'pvmax', 'pvatual', 'pb', 'nivel'].includes(k);
+      if (m) {
+        C[k] = m[2];
+        return;
+      }
+      const v = perto(r, s => (num ? /^[+]?\d{1,3}$/.test(s) : /[a-zà-ú]/i.test(s) || (k === 'desl' && /\d/.test(s))));
+      if (v) C[k] = v.s;
+    });
+  });
+}
+function rotuloMaisPerto(G, ehRot, r, ok, rx, ry) {
+  let m = null,
+    d = 1e9;
+  G.forEach(g => {
+    if (g === r || g.p !== r.p || !ok(g.s)) return;
+    if (ehRot(g)) return;
+    const dy = g.y - r.y,
+      ov = Math.min(g.x + g.w, r.x + Math.max(r.w, 30)) - Math.max(g.x, r.x),
+      dx = g.x - (r.x + r.w);
+    let c;
+    if (Math.abs(dy) < 6 && dx > -3 && dx < rx) c = dx;
+    else if (Math.abs(dy) <= ry && ov > -14) c = Math.abs(dy) * 1.6 + (dy < 0 ? 3 : 0);
+    else return;
+    if (c < d) {
+      d = c;
+      m = g;
+    }
+  });
+  return m;
+}
+/* PDF sem campos: acha o rótulo impresso e o valor mais perto dele */
+function piRotulos(D) {
+  const G = linhasDoPdf(D.t),
+    C = {},
+    nz = s =>
+      tiraAcentos(s)
+        .replace(/[:*]+$/, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    ehRot = g =>
+      ROTULOS_DA_FICHA.some(r =>
+        r[1].test(
+          g.s
+            .toLowerCase()
+            .replace(/[:*]+$/, '')
+            .trim()
+        )
+      ) ||
+      Object.values(NOMES_DOS_ATRIBUTOS_NO_PDF).some(a => a.includes(nz(g.s))) ||
+      PERICIAS_NO_PDF[soLetrasENumeros(g.s)] ||
+      /^(saving throws|skills|salvaguardas|per[ií]cias|equipment|equipamento|inspiration|inspira[cç][aã]o|initiative|iniciativa|experience points|pontos de experi[eê]ncia|personality traits|ideals|bonds|flaws)$/i.test(
+        g.s
+      );
+  const perto = (r, ok, rx = 170, ry = 34) => rotuloMaisPerto(G, ehRot, r, ok, rx, ry);
+  leRotulosComDoisPontos(G, C, perto);
+  /* atributos: em cada folha o valor fica sempre na mesma posição em relação ao rótulo; vale a posição que serve para mais atributos */
+  leAtributosPorPerto(G, C, nz);
   G.forEach(r => {
     const k =
       PERICIAS_NO_PDF[soLetrasENumeros(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => tiraAcentos(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];

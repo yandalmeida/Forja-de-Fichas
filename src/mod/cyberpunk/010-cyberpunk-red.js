@@ -285,34 +285,62 @@ const CP_ABAS = [
   ['perso', 'Personagem'],
   ['notas', 'Anotações']
 ];
+function incidentesHTML() {
+  return (
+    `<div class="card cpbox" style="margin-top:14px"><h3>Incidentes de Humanidade ${CP_KIT_TAG}</h3><p class="mute" style="margin:0;font-size:13px">` +
+    `${esc(CPR.HUM_REGRA)}</p>
+` +
+    (`  <div class="cpinc">` +
+      [
+        ['Perda', CPR.HUM_PERDA, 0],
+        ['Ganho', CPR.HUM_GANHO, 1]
+      ]
+        .map(
+          ([n, T, g]) =>
+            `<div><b>${n}</b>` +
+            T.map(
+              ([d, tx]) =>
+                `<div class="cpincl">` +
+                `${cpBotaoHTML('cpHumInc', '🎲 ' + d, 'data-d="' + d + '" data-g="' + g + '" aria-label="' + n + ' de ' + d + ' de Humanidade"', 'btn sm' + (g ? ' ghost' : ''))}<span` +
+                ` class="mute">${esc(tx)}</span></div>`
+            ).join('') +
+            `</div>`
+        )
+        .join('') +
+      `</div>`) +
+    `</div>`
+  );
+}
+function atributosCpHTML(contas, H, x) {
+  return (
+    `<div class="cpatst"><h2 class="cph">Atributos</h2>` +
+    (soLeitura
+      ? ''
+      : `<button class="btn sm ghost" data-a="cpEditaAt" aria-pressed="${cpEditandoAtributos}">${cpEditandoAtributos ? 'Concluir' : 'Editar'}</button>`) +
+    `</div>
+` +
+    ` <div class="cpats${cpEditandoAtributos ? '' : ' lendo'}">${H.at}</div>
+ <div class="cpchips"><span class="chip">Humanidade <b>${contas.hum}</b>` +
+    ` / ${x.at.emp * 10}</span><span class="chip">EMP atual <b>${contas.emp}</b></span><span class="chip">SOR <b>${x.at.sor - x.sorUsada}</b>` +
+    (` / ${x.at.sor}</span>${cpBotaoHTML('cpSor', 'Gastar 1 SOR', 'data-v="1"', 'btn sm ghost')}` +
+      `${cpBotaoHTML('cpSor', 'Repor SOR', 'data-v="0"', 'btn sm ghost')}` +
+      (contas.pen ? `<span class="chip">Armadura: ${contas.pen} em REF, DES e MOV</span>` : '') +
+      `</div>
+`) +
+    ` <div class="cpsec"><h2 class="cph">Perícias</h2><input type="search" id="cpBusca" class="cpbusca" value="${esc(buscaDePericias.q)}" placeholder="Buscar` +
+    (` perícia… (Enter rola a primeira)" aria-label="Buscar perícia" autocomplete="off"><button class="btn sm ghost" data-a="cpDesc" aria-pressed="` +
+      `${buscaDePericias.desc}">${buscaDePericias.desc ? 'Esconder descrições' : 'Mostrar descrições'}</button>`) +
+    (`<span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ` +
+      `${cpCampoHTML('pm', x.pm, { n: 1, lab: 'Pontos de Melhoria' })}</label>`) +
+    `</div><div class="cpperg">${H.perG}</div><p class="mute cpvazio" hidden>Nenhuma perícia com esse nome.</p>`
+  );
+}
 function cpAbaHTML(ficha, contas, H) {
   const x = ficha.cp,
     C = window.CPR;
   if (!CP_ABAS.some(a => a[0] === abaDoCyberpunk)) abaDoCyberpunk = 'geral';
   const sel = (id, lab, ops, bt) => `<div class="cpadd">${`<select id="${id}" aria-label="${lab}"${soLeitura ? ' disabled' : ''}>${ops}</select>`}${bt}</div>`;
-  if (abaDoCyberpunk === 'geral')
-    return (
-      `<div class="cpatst"><h2 class="cph">Atributos</h2>` +
-      (soLeitura
-        ? ''
-        : `<button class="btn sm ghost" data-a="cpEditaAt" aria-pressed="${cpEditandoAtributos}">${cpEditandoAtributos ? 'Concluir' : 'Editar'}</button>`) +
-      `</div>
-` +
-      ` <div class="cpats${cpEditandoAtributos ? '' : ' lendo'}">${H.at}</div>
- <div class="cpchips"><span class="chip">Humanidade <b>${contas.hum}</b>` +
-      ` / ${x.at.emp * 10}</span><span class="chip">EMP atual <b>${contas.emp}</b></span><span class="chip">SOR <b>${x.at.sor - x.sorUsada}</b>` +
-      (` / ${x.at.sor}</span>${cpBotaoHTML('cpSor', 'Gastar 1 SOR', 'data-v="1"', 'btn sm ghost')}` +
-        `${cpBotaoHTML('cpSor', 'Repor SOR', 'data-v="0"', 'btn sm ghost')}` +
-        (contas.pen ? `<span class="chip">Armadura: ${contas.pen} em REF, DES e MOV</span>` : '') +
-        `</div>
-`) +
-      ` <div class="cpsec"><h2 class="cph">Perícias</h2><input type="search" id="cpBusca" class="cpbusca" value="${esc(buscaDePericias.q)}" placeholder="Buscar` +
-      (` perícia… (Enter rola a primeira)" aria-label="Buscar perícia" autocomplete="off"><button class="btn sm ghost" data-a="cpDesc" aria-pressed="` +
-        `${buscaDePericias.desc}">${buscaDePericias.desc ? 'Esconder descrições' : 'Mostrar descrições'}</button>`) +
-      (`<span class="mute cpdica">Toque no nome para rolar d10 + atributo + nível.</span><label class="cppm">Pontos de Melhoria ` +
-        `${cpCampoHTML('pm', x.pm, { n: 1, lab: 'Pontos de Melhoria' })}</label>`) +
-      `</div><div class="cpperg">${H.perG}</div><p class="mute cpvazio" hidden>Nenhuma perícia com esse nome.</p>`
-    );
+  if (abaDoCyberpunk === 'geral') return atributosCpHTML(contas, H, x);
   if (abaDoCyberpunk === 'combate') return cpCombateHTML(ficha, contas, H, sel);
   if (abaDoCyberpunk === 'papel') return cpAbaDoModulo('cpPapelHTML', ficha, contas);
   if (abaDoCyberpunk === 'equip') return cpAbaDoModulo('cpEquipHTML', ficha, H, sel);
@@ -338,30 +366,7 @@ function cpAbaHTML(ficha, contas, H) {
  )}
 ` +
       (` ` +
-        (cpTemKit(ficha)
-          ? `<div class="card cpbox" style="margin-top:14px"><h3>Incidentes de Humanidade ${CP_KIT_TAG}</h3><p class="mute" style="margin:0;font-size:13px">` +
-            `${esc(CPR.HUM_REGRA)}</p>
-` +
-            (`  <div class="cpinc">` +
-              [
-                ['Perda', CPR.HUM_PERDA, 0],
-                ['Ganho', CPR.HUM_GANHO, 1]
-              ]
-                .map(
-                  ([n, T, g]) =>
-                    `<div><b>${n}</b>` +
-                    T.map(
-                      ([d, tx]) =>
-                        `<div class="cpincl">` +
-                        `${cpBotaoHTML('cpHumInc', '🎲 ' + d, 'data-d="' + d + '" data-g="' + g + '" aria-label="' + n + ' de ' + d + ' de Humanidade"', 'btn sm' + (g ? ' ghost' : ''))}<span` +
-                        ` class="mute">${esc(tx)}</span></div>`
-                    ).join('') +
-                    `</div>`
-                )
-                .join('') +
-              `</div>`) +
-            `</div>`
-          : '') +
+        (cpTemKit(ficha) ? incidentesHTML() : '') +
         `
 `) +
       ` <div class="card cpbox cphumx" style="margin-top:14px"><h3>Ganhar ou perder Humanidade</h3><p class="mute" style="margin:0;font-size:13px">Escreva` +
@@ -394,6 +399,48 @@ function cpBrigaDano(f) {
     braco = (f.cp.cyber || []).some(y => /cyberbra[cç]o/i.test(y.n));
   return Math.max(CP_BRIGA(t), braco ? 2 : 0) + 'd6';
 }
+function pvNoCombateCpHTML(contas, mx, pv, pct, est, pb) {
+  return (
+    `<div class="cols cpcbt"><div class="grid">
+ <div class="card cpvida cp-${est[0]}"><div class="row" style="justify-content:space-between;align-items:baseline">` +
+    `<h3>Pontos de Vida</h3><span class="cpest">${est[1]}</span></div>
+  <div class="cphpn"><b>${pv}</b><span>/ ${mx}</span>` +
+    `</div><div class="cphpbar" style="--gf:${(contas.gf / mx) * 100}%"><i style="width:${pct}%"></i></div>
+  <p class="mute" style="margin:0;font-size:13px">${est[2]} Gravemente` +
+    ` ferido em ${contas.gf}.</p>
+  <div class="cpdano"><input id="cpDanoV" type="number" inputmode="numeric" min="0" placeholder="Dano" aria-label="Dano` +
+    ` recebido"${soLeitura ? ' disabled' : ''}>
+   <select id="cpDanoL" aria-label="Onde acertou"${soLeitura ? ' disabled' : ''}>` +
+    `<option value="corpo">Corpo (PB ${pb('corpo')})</option><option value="cabeca">Cabeça (PB ${pb('cabeca')}, dano ×2)</option>` +
+    `<option value="direto">Direto nos PV</option></select>
+   <label class="cpchk"><input type="checkbox" id="cpDanoB"${soLeitura ? ' disabled' : ''}>` +
+    ` arma branca (metade da PB)</label>
+   ${cpBotaoHTML('cpRecebe', 'Receber dano', '', 'btn')}${cpBotaoHTML('cpCura', 'Curar', '', 'btn ghost')}</div>
+` +
+    (`  <div class="row" style="gap:6px;flex-wrap:wrap">` +
+      `${cpBotaoHTML('cpMorte', '💀 Resistência à Morte (' + contas.rm + ')', '', 'btn sm' + (contas.ferido === 'mortal' ? ' pri' : ' ghost'))}` +
+      `${cpBotaoHTML('cpPv', 'Estabilizar em 1 PV', 'data-v="estab"', 'btn sm ghost')}</div>`)
+  );
+}
+function linhaDeAtaqueCpHTML(base, a, i) {
+  return (
+    `<div class="cpatq"><div class="cpatqn"><b>${esc(a.n || 'Arma')}</b><small class="mute">` +
+    `${esc((cpPericiaDe(a.per) || [])[1] || 'sem perícia')}${a.per ? ' · base ' + base(a.per) : ''}</small>` +
+    (`</div>
+  ` +
+      `${a.per ? cpBotaoHTML('cpRola', '🎯 Atacar', 'data-k="' + a.per + '" data-atq="1" data-i="' + i + '" data-nome="' + esc(a.n) + '" aria-label="Atacar com ' + esc(a.n) + '"', 'btn sm pri') : ''}` +
+      `${a.dano ? cpBotaoHTML('cpDano', '💥 ' + esc(a.dano), 'data-i="' + i + '" aria-label="Dano de ' + esc(a.n) + '"') : ''}
+`) +
+    (`  ` +
+      (a.cap
+        ? `<span class="cpmun${a.mun ? '' : ' zero'}" title="Munição">${a.mun}/${a.cap}</span>` +
+          `${cpBotaoHTML('cpTiro', '−1', 'data-i="' + i + '" aria-label="Gastar 1 tiro de ' + esc(a.n) + '"', 'btn sm ghost')}` +
+          `${cpBotaoHTML('cpRecarga', '↺', 'data-i="' + i + '" aria-label="Recarregar ' + esc(a.n) + '"', 'btn sm ghost')}` +
+          `${typeof cpMunicaoSelectHTML === 'function' ? cpMunicaoSelectHTML(a, i) : ''}`
+        : '') +
+      `${a.enc ? cpBotaoHTML('cpDesencrava', '⚠ Encravada: desencravar (Ação)', 'data-i="' + i + '"', 'btn sm') : ''}</div>`)
+  );
+}
 function cpCombateHTML(ficha, contas, H, sel) {
   const x = ficha.cp,
     mx = contas.pv,
@@ -414,43 +461,10 @@ function cpCombateHTML(ficha, contas, H, sel) {
     const a = x.armad[q];
     return a && a.k ? a.pbAt : 0;
   };
-  const ataque = (a, i) =>
-    `<div class="cpatq"><div class="cpatqn"><b>${esc(a.n || 'Arma')}</b><small class="mute">` +
-    `${esc((cpPericiaDe(a.per) || [])[1] || 'sem perícia')}${a.per ? ' · base ' + base(a.per) : ''}</small>` +
-    (`</div>
-  ` +
-      `${a.per ? cpBotaoHTML('cpRola', '🎯 Atacar', 'data-k="' + a.per + '" data-atq="1" data-i="' + i + '" data-nome="' + esc(a.n) + '" aria-label="Atacar com ' + esc(a.n) + '"', 'btn sm pri') : ''}` +
-      `${a.dano ? cpBotaoHTML('cpDano', '💥 ' + esc(a.dano), 'data-i="' + i + '" aria-label="Dano de ' + esc(a.n) + '"') : ''}
-`) +
-    (`  ` +
-      (a.cap
-        ? `<span class="cpmun${a.mun ? '' : ' zero'}" title="Munição">${a.mun}/${a.cap}</span>` +
-          `${cpBotaoHTML('cpTiro', '−1', 'data-i="' + i + '" aria-label="Gastar 1 tiro de ' + esc(a.n) + '"', 'btn sm ghost')}` +
-          `${cpBotaoHTML('cpRecarga', '↺', 'data-i="' + i + '" aria-label="Recarregar ' + esc(a.n) + '"', 'btn sm ghost')}` +
-          `${typeof cpMunicaoSelectHTML === 'function' ? cpMunicaoSelectHTML(a, i) : ''}`
-        : '') +
-      `${a.enc ? cpBotaoHTML('cpDesencrava', '⚠ Encravada: desencravar (Ação)', 'data-i="' + i + '"', 'btn sm') : ''}</div>`);
+  const ataque = (a, i) => linhaDeAtaqueCpHTML(base, a, i);
   const briga = { n: 'Briga (desarmado)', per: 'briga', dano: cpBrigaDano(ficha) };
   return (
-    `<div class="cols cpcbt"><div class="grid">
- <div class="card cpvida cp-${est[0]}"><div class="row" style="justify-content:space-between;align-items:baseline">` +
-    `<h3>Pontos de Vida</h3><span class="cpest">${est[1]}</span></div>
-  <div class="cphpn"><b>${pv}</b><span>/ ${mx}</span>` +
-    `</div><div class="cphpbar" style="--gf:${(contas.gf / mx) * 100}%"><i style="width:${pct}%"></i></div>
-  <p class="mute" style="margin:0;font-size:13px">${est[2]} Gravemente` +
-    ` ferido em ${contas.gf}.</p>
-  <div class="cpdano"><input id="cpDanoV" type="number" inputmode="numeric" min="0" placeholder="Dano" aria-label="Dano` +
-    ` recebido"${soLeitura ? ' disabled' : ''}>
-   <select id="cpDanoL" aria-label="Onde acertou"${soLeitura ? ' disabled' : ''}>` +
-    `<option value="corpo">Corpo (PB ${pb('corpo')})</option><option value="cabeca">Cabeça (PB ${pb('cabeca')}, dano ×2)</option>` +
-    `<option value="direto">Direto nos PV</option></select>
-   <label class="cpchk"><input type="checkbox" id="cpDanoB"${soLeitura ? ' disabled' : ''}>` +
-    ` arma branca (metade da PB)</label>
-   ${cpBotaoHTML('cpRecebe', 'Receber dano', '', 'btn')}${cpBotaoHTML('cpCura', 'Curar', '', 'btn ghost')}</div>
-` +
-    (`  <div class="row" style="gap:6px;flex-wrap:wrap">` +
-      `${cpBotaoHTML('cpMorte', '💀 Resistência à Morte (' + contas.rm + ')', '', 'btn sm' + (contas.ferido === 'mortal' ? ' pri' : ' ghost'))}` +
-      `${cpBotaoHTML('cpPv', 'Estabilizar em 1 PV', 'data-v="estab"', 'btn sm ghost')}</div>`) +
+    pvNoCombateCpHTML(contas, mx, pv, pct, est, pb) +
     (`</div>
  <div class="card cpbox"><h3>Armadura</h3>` +
       [

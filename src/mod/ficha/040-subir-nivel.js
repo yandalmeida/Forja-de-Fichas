@@ -1,21 +1,5 @@
-function desenhaSubida() {
-  const ficha = fichaAberta(),
-    contas = calcula(ficha);
-  const novo = subidaDeNivel.ci < 0,
-    cls = novo ? subidaDeNivel.nc : ficha.classes[subidaDeNivel.ci].c,
-    cur0 = novo ? null : ficha.classes[subidaDeNivel.ci],
-    nv = novo ? 1 : +cur0.n + 1;
-  const needSub = !novo && nv >= REGRAS_DND.subNv(cls, ficha.sis) && !cur0.sk,
-    sk = needSub ? subidaDeNivel.sk : cur0 ? cur0.sk : '';
-  const d = CLASSES[cls].d,
-    avg = d / 2 + 1,
-    asi = REGRAS_DND.asiEm(cls, nv, ficha.sis),
-    epic = nv === 19 && ficha.sis !== '2014';
-  const gains = REGRAS_DND.doNivel(cls, nv, sk, ficha.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
-  const livres = Object.keys(CLASSES).filter(k => !ficha.classes.some(x => x.c === k) && especieLiberada(ficha, CLASSES[k]));
-  if (livres.length && !livres.includes(subidaDeNivel.nc)) subidaDeNivel.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
-  const attrOpts = sel => ATRIBUTOS.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${ficha.attr[a]})</option>`).join('');
-  let h =
+function escolhasDoNivelHTML(ficha, contas, novo, d, avg, livres) {
+  return (
     `<h3>Subir para o nível ${contas.lvl + 1}</h3>
  <div><label for="lu-ci">Em qual classe?</label><select id="lu-ci" data-lu="ci" data-r>` +
     ficha.classes
@@ -49,7 +33,28 @@ function desenhaSubida() {
     (`<label>Pontos de Vida (d${d} ${comSinal(contas.m.con)} CON)</label><div class="seg"><button data-a="luset" data-k="hp" data-v="media" class="` +
       `${subidaDeNivel.hp === 'media' ? 'on' : ''}">Média:` +
       ` +${Math.max(1, avg + contas.m.con)}</button>`) +
-    `<button data-a="luset" data-k="hp" data-v="rolar" class="${subidaDeNivel.hp === 'rolar' ? 'on' : ''}">Rolar d${d}</button>` +
+    `<button data-a="luset" data-k="hp" data-v="rolar" class="${subidaDeNivel.hp === 'rolar' ? 'on' : ''}">Rolar d${d}</button>`
+  );
+}
+function desenhaSubida() {
+  const ficha = fichaAberta(),
+    contas = calcula(ficha);
+  const novo = subidaDeNivel.ci < 0,
+    cls = novo ? subidaDeNivel.nc : ficha.classes[subidaDeNivel.ci].c,
+    cur0 = novo ? null : ficha.classes[subidaDeNivel.ci],
+    nv = novo ? 1 : +cur0.n + 1;
+  const needSub = !novo && nv >= REGRAS_DND.subNv(cls, ficha.sis) && !cur0.sk,
+    sk = needSub ? subidaDeNivel.sk : cur0 ? cur0.sk : '';
+  const d = CLASSES[cls].d,
+    avg = d / 2 + 1,
+    asi = REGRAS_DND.asiEm(cls, nv, ficha.sis),
+    epic = nv === 19 && ficha.sis !== '2014';
+  const gains = REGRAS_DND.doNivel(cls, nv, sk, ficha.sis).filter(t => !t.sub && !/^Aumento no Valor|^Dádiva Épica/.test(t.n));
+  const livres = Object.keys(CLASSES).filter(k => !ficha.classes.some(x => x.c === k) && especieLiberada(ficha, CLASSES[k]));
+  if (livres.length && !livres.includes(subidaDeNivel.nc)) subidaDeNivel.nc = livres[0]; // o que está marcado na tela é o que entra na ficha
+  const attrOpts = sel => ATRIBUTOS.map(a => `<option value="${a}"${a === sel ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]} (${ficha.attr[a]})</option>`).join('');
+  let h =
+    escolhasDoNivelHTML(ficha, contas, novo, d, avg, livres) +
     (`</div>
  ` +
       (subidaDeNivel.hp === 'rolar'

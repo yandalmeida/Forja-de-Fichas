@@ -904,28 +904,21 @@ const efeitoDeItemVantagem = h =>
     ? `<div class="iel"><div class="iebo"><span>Acerto</span>${campoComBotoes('bt', 'Bônus de acerto', -5, 10)}</div>` +
       `<div class="iebo"><span>Dano</span>${campoComBotoes('bd', 'Bônus de dano', -5, 10)}</div></div>`
     : `<button class="lermais" data-a="iesep" style="justify-self:start">Usar valores diferentes para acerto e dano</button>`;
-function efeitoDeItemHTML() {
-  if (criacaoAberta.tipo === 'eq') return equipamentoHTML();
-  const h = criacaoAberta,
-    novo = !CRIACOES[h.id],
-    eq = efeitoDeItemEquipamento(h),
-    arma = h.tp === 'arma',
-    sel = seletorDoEditor,
-    mag = efeitoDeItemMagia;
-  const prop = arma
+function propriedadesDoItemHTML(h, arma, sel, mag) {
+  return arma
     ? `<div class="ie2">${sel(
         'wb',
         'Arma base',
         ARMAS_DND.map((x, i) => [i, x[0] + ' (' + x[1] + ')']),
         h.wb
       )}<div class="ie2 par">` +
-      `<div><label for="ie-xd">Dano extra</label><input id="ie-xd" data-ie="_xd" value="${esc(h._xd || '')}" placeholder="1d6" autocomplete="off">` +
-      `</div>${sel(
-        '_xt',
-        'Tipo',
-        [...TIPOS_DE_DANO, ...(TIPOS_DE_DANO.includes(h._xt) ? [] : [h._xt])].map(t => [t, t]),
-        h._xt
-      )}</div>${mag('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${efeitoDeItemVantagem(h)}`
+        `<div><label for="ie-xd">Dano extra</label><input id="ie-xd" data-ie="_xd" value="${esc(h._xd || '')}" placeholder="1d6" autocomplete="off">` +
+        `</div>${sel(
+          '_xt',
+          'Tipo',
+          [...TIPOS_DE_DANO, ...(TIPOS_DE_DANO.includes(h._xt) ? [] : [h._xt])].map(t => [t, t]),
+          h._xt
+        )}</div>${mag('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${efeitoDeItemVantagem(h)}`
     : h.tp === 'armadura'
       ? `<div class="ie2">${sel(
           'ab',
@@ -941,6 +934,16 @@ function efeitoDeItemHTML() {
         : h.tp === 'pocao'
           ? `<div><label for="ie-uso">Cura ao beber</label><input id="ie-uso" data-ie="uso" value="${esc(h.uso || '')}" placeholder="Ex.: 4d4+4" autocomplete="off"></div>`
           : '';
+}
+function efeitoDeItemHTML() {
+  if (criacaoAberta.tipo === 'eq') return equipamentoHTML();
+  const h = criacaoAberta,
+    novo = !CRIACOES[h.id],
+    eq = efeitoDeItemEquipamento(h),
+    arma = h.tp === 'arma',
+    sel = seletorDoEditor,
+    mag = efeitoDeItemMagia;
+  const prop = propriedadesDoItemHTML(h, arma, sel, mag);
   return (
     `<div class="ie" data-rar="${esc(h.rar)}"><div class="ieh"><h3>${novo ? 'Criar item mágico' : 'Editar item'}</h3>` +
     `<button class="x" data-a="iefecha" aria-label="Fechar">×</button></div>
@@ -1205,6 +1208,36 @@ const equipamentoMonta = (h, old) => ({
   pw: h.pw,
   obs: h.r || ''
 });
+function detalhesDoEquipamentoHTML(h, arma, hb, segs) {
+  return (
+    `<section class="ies"><h4>Detalhes</h4>` +
+    (arma && !hb
+      ? `<div class="ie2">${segs(
+          'pm',
+          [
+            ['', 'Automática'],
+            ['1', 'Sim'],
+            ['0', 'Não']
+          ],
+          h.pm,
+          'Sou proficiente com ela?'
+        )}${seletorDoEditor('attr', 'Atributo do ataque', [['auto', 'Pelo tipo de ataque'], ...ATRIBUTOS.map(a => [a, NOME_DO_ATRIBUTO[a]])], h.attr)}<div>` +
+        `<label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}">` +
+        `</div></div>`
+      : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal"` +
+        ` value="${esc(h.kg)}">` +
+        `</div>`) +
+    `
+` +
+    (` ` +
+      (hb && !arma
+        ? ''
+        : `<label class="iesw"><span>Requer sintonização<small>O bônus mágico e os outros só valem com ela sintonizada</small>` +
+          `</span><input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>`) +
+      `
+`)
+  );
+}
 function equipamentoHTML() {
   const h = criacaoAberta,
     arma = h.tp === 'arma',
@@ -1287,32 +1320,7 @@ function equipamentoHTML() {
         }${efeitoDeItemMagia('ca', +h.ca || 0, 'Bônus mágico na CA')}</div>` +
         `</section>`;
   const det =
-    `<section class="ies"><h4>Detalhes</h4>` +
-    (arma && !hb
-      ? `<div class="ie2">${segs(
-          'pm',
-          [
-            ['', 'Automática'],
-            ['1', 'Sim'],
-            ['0', 'Não']
-          ],
-          h.pm,
-          'Sou proficiente com ela?'
-        )}${seletorDoEditor('attr', 'Atributo do ataque', [['auto', 'Pelo tipo de ataque'], ...ATRIBUTOS.map(a => [a, NOME_DO_ATRIBUTO[a]])], h.attr)}<div>` +
-        `<label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(h.kg)}">` +
-        `</div></div>`
-      : `<div style="max-width:160px"><label for="ie-kg">Peso (kg)</label><input id="ie-kg" data-ie="kg" type="number" min="0" step="0.1" inputmode="decimal"` +
-        ` value="${esc(h.kg)}">` +
-        `</div>`) +
-    `
-` +
-    (` ` +
-      (hb && !arma
-        ? ''
-        : `<label class="iesw"><span>Requer sintonização<small>O bônus mágico e os outros só valem com ela sintonizada</small>` +
-          `</span><input type="checkbox" id="ie-sint" data-ie="sint"${h.sint ? ' checked' : ''}></label>`) +
-      `
-`) +
+    detalhesDoEquipamentoHTML(h, arma, hb, segs) +
     ` <div>` +
     (`<label for="ie-r">${hb ? 'Descrição' : 'Anotação'}</label><textarea id="ie-r" data-ie="r" style="min-height:90px" placeholder="Aparência,` +
       ` história e o que mais ela faz">${esc(h.r)}</textarea>`) +

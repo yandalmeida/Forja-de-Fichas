@@ -144,6 +144,88 @@ function cpQuickhacksHTML(f) {
     `</div>`
   );
 }
+function papelMedtechHTML(c, rk, m, t, cir, tm) {
+  return (
+    `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Medicina</h3>` +
+    `<span class="chip${t > rk ? ' cpruim' : ''}">Pontos <b>${t}</b> / ${rk}</span></div>
+  ` +
+    [
+      ['cir', 'Cirurgia', 'Cada ponto dá 2 níveis em Cirurgia (TEC). Trata as lesões mais graves e instala ou tira cyberware.', 10],
+      ['farm', 'Farmácia', 'Cada ponto dá 1 nível em Tecnologia Médica e libera um fármaco. Máximo 5.', 5],
+      ['crio', 'Criossistemas', 'Cada ponto dá 1 nível em Tecnologia Médica e um benefício abaixo. Máximo 5.', 5]
+    ]
+      .map(
+        ([k, n, tx]) =>
+          `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
+          `${cpBotaoHTML('cpMed', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${m[k]}</b>` +
+          `${cpBotaoHTML('cpMed', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
+          `</div>`
+      )
+      .join('') +
+    `
+  <div class="row" style="gap:6px;flex-wrap:wrap">` +
+    `${cpBotaoHTML('cpRolaX', '🎲 Cirurgia (' + (c.at.tec + cir) + ')', 'data-n="Cirurgia" data-v="' + cir + '"', 'btn sm')}` +
+    `${cpBotaoHTML('cpRolaX', '🎲 Tecnologia Médica (' + (c.at.tec + tm) + ')', 'data-n="Tecnologia Médica" data-v="' + tm + '"', 'btn sm')}</div>` +
+    `</div>
+  <div class="card cpbox"><h3>Fármacos (${m.drogas.length} de ${m.farm})</h3><p class="mute" style="margin:0;font-size:13px">Sintetiza` +
+    ` com Tecnologia Médica contra DV13. Aplicar uma dose custa uma Ação.</p>` +
+    CP_DROGAS.map(([k, n, tx]) => {
+      const on = m.drogas.includes(k);
+      return (
+        `<label class="cpchk cpdrog"><input type="checkbox" data-a="cpDroga" data-k="${k}"${on ? ' checked' : ''}` +
+        `${(!on && m.drogas.length >= m.farm) || soLeitura ? ' disabled' : ''}><span><b>${n}</b> ${tx}</span></label>`
+      );
+    }).join('') +
+    `</div>
+  ` +
+    (m.crio
+      ? `<div class="card cpbox"><h3>Criossistemas</h3><ul class="cprevl">${CP_CRIO.slice(0, m.crio)
+          .map((t, i) => `<li><span>${t}</span><b>${i + 1}</b></li>`)
+          .join('')}</ul></div>`
+      : '')
+  );
+}
+function papelTechHTML(ficha, x, rk, t) {
+  return (
+    `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Artífice</h3>` +
+    `<span class="chip${t > rk * 2 ? ' cpruim' : ''}">Pontos <b>${t}</b> / ${rk * 2}</span></div>
+  ` +
+    CP_ESPECIALIDADES.map(([k, n, tx]) => {
+      const v = x.esp[k] || 0;
+      return (
+        `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
+        `${cpBotaoHTML('cpEsp', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
+        `${cpBotaoHTML('cpEsp', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
+        `</div>`
+      );
+    }).join('') +
+    `</div>
+  <div class="card cpbox" id="tecbanc">${bancadaHTML(ficha)}</div>
+  <div class="card cpbox"><h3>DV e tempo por categoria de preço</h3>` +
+    `<table class="cptab"><tr><th>Categoria</th><th>DV</th><th>Tempo</th></tr>` +
+    CP_DV_TEC.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')
+  );
+}
+function papelSoloHTML(x, rk, g) {
+  return (
+    `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Consciência de Combate</h3>` +
+    `<span class="chip${g > rk ? ' cpruim' : ''}">Pontos <b>${g}</b> / ${rk}</span></div>
+  ` +
+    CP_HABILIDADES_DO_SOLO.map(([k, n, cu, mx, tx]) => {
+      const v = x.sol[k] || 0;
+      return (
+        `<div class="cpsol"><div><b>${n}</b> <small class="mute">${cu} ponto${cu > 1 ? 's' : ''} por nível${mx < 10 ? ' · máx. ' + mx : ''}</small>` +
+        `<p class="mute">${tx}</p></div><div class="cpsolv">` +
+        `${cpBotaoHTML('cpSol', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
+        `${cpBotaoHTML('cpSol', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
+        `</div>`
+      );
+    }).join('') +
+    `
+  <div class="row" style="gap:6px;flex-wrap:wrap">${cpBotaoHTML('cpSol', 'Zerar', 'data-k="@zero"', 'btn sm ghost')}</div>` +
+    `<p class="mute" style="margin:0;font-size:13px">Reação de Iniciativa, Ataque de Precisão e Detecção de Ameaça já entram sozinhos nas`
+  );
+}
 function cpPapelHTML(ficha, c) {
   const x = ficha.cp,
     P = CPR.PAPEIS[x.papel],
@@ -153,90 +235,18 @@ function cpPapelHTML(ficha, c) {
   let corpo = '';
   if (x.papel === 'solo') {
     const g = cpPontosGastosDoSolo(x.sol);
-    corpo =
-      `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Consciência de Combate</h3>` +
-      `<span class="chip${g > rk ? ' cpruim' : ''}">Pontos <b>${g}</b> / ${rk}</span></div>
-  ` +
-      CP_HABILIDADES_DO_SOLO.map(([k, n, cu, mx, tx]) => {
-        const v = x.sol[k] || 0;
-        return (
-          `<div class="cpsol"><div><b>${n}</b> <small class="mute">${cu} ponto${cu > 1 ? 's' : ''} por nível${mx < 10 ? ' · máx. ' + mx : ''}</small>` +
-          `<p class="mute">${tx}</p></div><div class="cpsolv">` +
-          `${cpBotaoHTML('cpSol', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
-          `${cpBotaoHTML('cpSol', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
-          `</div>`
-        );
-      }).join('') +
-      `
-  <div class="row" style="gap:6px;flex-wrap:wrap">${cpBotaoHTML('cpSol', 'Zerar', 'data-k="@zero"', 'btn sm ghost')}</div>` +
-      `<p class="mute" style="margin:0;font-size:13px">Reação de Iniciativa, Ataque de Precisão e Detecção de Ameaça já entram sozinhos nas` +
-      ` rolagens da ficha.</p></div>`;
+    corpo = papelSoloHTML(x, rk, g) + ` rolagens da ficha.</p></div>`;
   }
   if (x.papel === 'tech') {
     const t = CP_ESPECIALIDADES.reduce((s, o) => s + (x.esp[o[0]] || 0), 0);
-    corpo =
-      `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Artífice</h3>` +
-      `<span class="chip${t > rk * 2 ? ' cpruim' : ''}">Pontos <b>${t}</b> / ${rk * 2}</span></div>
-  ` +
-      CP_ESPECIALIDADES.map(([k, n, tx]) => {
-        const v = x.esp[k] || 0;
-        return (
-          `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
-          `${cpBotaoHTML('cpEsp', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
-          `${cpBotaoHTML('cpEsp', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
-          `</div>`
-        );
-      }).join('') +
-      `</div>
-  <div class="card cpbox" id="tecbanc">${bancadaHTML(ficha)}</div>
-  <div class="card cpbox"><h3>DV e tempo por categoria de preço</h3>` +
-      `<table class="cptab"><tr><th>Categoria</th><th>DV</th><th>Tempo</th></tr>` +
-      CP_DV_TEC.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') +
-      `</table></div>`;
+    corpo = papelTechHTML(ficha, x, rk, t) + `</table></div>`;
   }
   if (x.papel === 'medtech') {
     const m = x.med,
       t = m.cir + m.farm + m.crio,
       cir = Math.min(10, m.cir * 2),
       tm = Math.min(10, m.farm + m.crio);
-    corpo =
-      `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Medicina</h3>` +
-      `<span class="chip${t > rk ? ' cpruim' : ''}">Pontos <b>${t}</b> / ${rk}</span></div>
-  ` +
-      [
-        ['cir', 'Cirurgia', 'Cada ponto dá 2 níveis em Cirurgia (TEC). Trata as lesões mais graves e instala ou tira cyberware.', 10],
-        ['farm', 'Farmácia', 'Cada ponto dá 1 nível em Tecnologia Médica e libera um fármaco. Máximo 5.', 5],
-        ['crio', 'Criossistemas', 'Cada ponto dá 1 nível em Tecnologia Médica e um benefício abaixo. Máximo 5.', 5]
-      ]
-        .map(
-          ([k, n, tx]) =>
-            `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
-            `${cpBotaoHTML('cpMed', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${m[k]}</b>` +
-            `${cpBotaoHTML('cpMed', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
-            `</div>`
-        )
-        .join('') +
-      `
-  <div class="row" style="gap:6px;flex-wrap:wrap">` +
-      `${cpBotaoHTML('cpRolaX', '🎲 Cirurgia (' + (c.at.tec + cir) + ')', 'data-n="Cirurgia" data-v="' + cir + '"', 'btn sm')}` +
-      `${cpBotaoHTML('cpRolaX', '🎲 Tecnologia Médica (' + (c.at.tec + tm) + ')', 'data-n="Tecnologia Médica" data-v="' + tm + '"', 'btn sm')}</div>` +
-      `</div>
-  <div class="card cpbox"><h3>Fármacos (${m.drogas.length} de ${m.farm})</h3><p class="mute" style="margin:0;font-size:13px">Sintetiza` +
-      ` com Tecnologia Médica contra DV13. Aplicar uma dose custa uma Ação.</p>` +
-      CP_DROGAS.map(([k, n, tx]) => {
-        const on = m.drogas.includes(k);
-        return (
-          `<label class="cpchk cpdrog"><input type="checkbox" data-a="cpDroga" data-k="${k}"${on ? ' checked' : ''}` +
-          `${(!on && m.drogas.length >= m.farm) || soLeitura ? ' disabled' : ''}><span><b>${n}</b> ${tx}</span></label>`
-        );
-      }).join('') +
-      `</div>
-  ` +
-      (m.crio
-        ? `<div class="card cpbox"><h3>Criossistemas</h3><ul class="cprevl">${CP_CRIO.slice(0, m.crio)
-            .map((t, i) => `<li><span>${t}</span><b>${i + 1}</b></li>`)
-            .join('')}</ul></div>`
-        : '');
+    corpo = papelMedtechHTML(c, rk, m, t, cir, tm);
   }
   if (x.papel === 'netrunner') corpo = cpNetCaixa(ficha);
   if (x.papel === 'nomade') corpo = cpNomadeHTML(ficha);

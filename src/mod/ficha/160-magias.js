@@ -257,6 +257,43 @@ function areaDaMagia(ficha, d, magia) {
     ? areaDaDefesa(d.ar)
     : areaDe(srdTxt(ficha, (d && d.n) || (magia && magia.nome)) || (d && d.res) || (magia && magia.desc) || '', (d && d.n) || (magia && magia.nome));
 }
+function alcanceDeMasmorraHTML(ficha, d) {
+  const g = masmorraAlcanceGuess(d),
+    it = (ficha.itens || []).filter(x => +x.max > 0);
+  return (
+    `<div class="mini"><div><label for="mc-at">Alcance</label><select id="mc-at" data-mcal>${[
+      ['pessoal', 'Pessoal'],
+      ['toque', 'Toque'],
+      ['dist', 'Distância'],
+      ['vista', 'Visão'],
+      ['ilim', 'Ilimitado']
+    ]
+      .map(([k, n]) => `<option value="${k}"${g.t === k ? ' selected' : ''}>${n}</option>`)
+      .join('')}</select>` +
+    (`</div><div id="mc-amw"${g.t === 'dist' ? '' : ' hidden'}><label for="mc-am">Metros</label><input id="mc-am" type="number" inputmode="decimal"` +
+      ` step="1.5" min="0" value="${esc(g.m || '')}" placeholder="18">`) +
+    (`</div></div>
+ <div class="mini"><div><label for="mc-af">Área</label><select id="mc-af" data-mcal>` +
+      MASMORRA_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('') +
+      `</select>`) +
+    `</div><div id="mc-asw"${g.f ? '' : ' hidden'}><label for="mc-as" id="mc-asl">${MASMORRA_ALAB[g.f] || 'Tamanho (m)'}</label>` +
+    `<input id="mc-as" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.as || '')}" placeholder="6">` +
+    `</div><div id="mc-aww"${g.f === 'linha' || g.f === 'muralha' ? '' : ' hidden'}><label for="mc-aw">Largura (m)</label>` +
+    `<input id="mc-aw" type="number" inputmode="decimal" step="0.3" min="0" value="${esc(g.aw || '')}" placeholder="${g.f === 'muralha' ? '0,3' : '1,5'}">` +
+    (`</div></div>
+ <p class="mute" style="font-size:12px;margin:2px 0 6px">Com a área preenchida, a magia já abre a mira no mapa ao conjurar.</p>
+` +
+      ` <div class="mini">`) +
+    (`<div><label for="mc-cd">CD fixa <span class="mute" style="font-weight:500">(opcional)</span></label><input id="mc-cd" type="number"` +
+      ` inputmode="numeric" min="1" max="40" value="${esc(d.cd || '')}" placeholder="usa a sua CD">`) +
+    (`</div><div><label for="mc-cg">Gasta carga de</label><select id="mc-cg"><option value="">— nenhum item —</option>` +
+      it.map(x => `<option${d.carga === x.n ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
+      (d.carga && !it.some(x => x.n === d.carga) ? `<option selected>${esc(d.carga)}</option>` : '') +
+      `</select>`) +
+    `</div></div>
+ ${it.length ? '' : '<p class="mute" style="font-size:12px;margin:0 0 6px">Para gastar cargas, o item ' + 'precisa ter “Cargas máximas” no Inventário.</p>'}`
+  );
+}
 function magiaPropriaHTML(i) {
   const ficha = fichaAberta(),
     sp = i != null ? ficha.magias[i] : null,
@@ -280,41 +317,7 @@ function magiaPropriaHTML(i) {
     (`</div></div>
  ` +
       `${(() => {
-        const g = masmorraAlcanceGuess(d),
-          it = (ficha.itens || []).filter(x => +x.max > 0);
-        return (
-          `<div class="mini"><div><label for="mc-at">Alcance</label><select id="mc-at" data-mcal>${[
-            ['pessoal', 'Pessoal'],
-            ['toque', 'Toque'],
-            ['dist', 'Distância'],
-            ['vista', 'Visão'],
-            ['ilim', 'Ilimitado']
-          ]
-            .map(([k, n]) => `<option value="${k}"${g.t === k ? ' selected' : ''}>${n}</option>`)
-            .join('')}</select>` +
-          (`</div><div id="mc-amw"${g.t === 'dist' ? '' : ' hidden'}><label for="mc-am">Metros</label><input id="mc-am" type="number" inputmode="decimal"` +
-            ` step="1.5" min="0" value="${esc(g.m || '')}" placeholder="18">`) +
-          (`</div></div>
- <div class="mini"><div><label for="mc-af">Área</label><select id="mc-af" data-mcal>` +
-            MASMORRA_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('') +
-            `</select>`) +
-          `</div><div id="mc-asw"${g.f ? '' : ' hidden'}><label for="mc-as" id="mc-asl">${MASMORRA_ALAB[g.f] || 'Tamanho (m)'}</label>` +
-          `<input id="mc-as" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.as || '')}" placeholder="6">` +
-          `</div><div id="mc-aww"${g.f === 'linha' || g.f === 'muralha' ? '' : ' hidden'}><label for="mc-aw">Largura (m)</label>` +
-          `<input id="mc-aw" type="number" inputmode="decimal" step="0.3" min="0" value="${esc(g.aw || '')}" placeholder="${g.f === 'muralha' ? '0,3' : '1,5'}">` +
-          (`</div></div>
- <p class="mute" style="font-size:12px;margin:2px 0 6px">Com a área preenchida, a magia já abre a mira no mapa ao conjurar.</p>
-` +
-            ` <div class="mini">`) +
-          (`<div><label for="mc-cd">CD fixa <span class="mute" style="font-weight:500">(opcional)</span></label><input id="mc-cd" type="number"` +
-            ` inputmode="numeric" min="1" max="40" value="${esc(d.cd || '')}" placeholder="usa a sua CD">`) +
-          (`</div><div><label for="mc-cg">Gasta carga de</label><select id="mc-cg"><option value="">— nenhum item —</option>` +
-            it.map(x => `<option${d.carga === x.n ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
-            (d.carga && !it.some(x => x.n === d.carga) ? `<option selected>${esc(d.carga)}</option>` : '') +
-            `</select>`) +
-          `</div></div>
- ${it.length ? '' : '<p class="mute" style="font-size:12px;margin:0 0 6px">Para gastar cargas, o item ' + 'precisa ter “Cargas máximas” no Inventário.</p>'}`
-        );
+        return alcanceDeMasmorraHTML(ficha, d);
       })()}
 ` +
       ` <label class="row" style="gap:8px;cursor:pointer;margin:6px 0">`) +
