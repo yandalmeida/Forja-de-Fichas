@@ -144,12 +144,15 @@ function avisaFichasDeOutrosModos(fora) {
         `</div>`
     );
 }
+/* Cartão que abre algo: o clique vale no cartão inteiro (data-a nele), e no teclado e no leitor de tela o botão é o nome.
+   O cartão não pode ser um botão, porque tem outros botões dentro (arrastar, "⋯", apagar). */
+const botaoDoCartao = nome => `<button type="button" class="fcabre">${esc(nome || 'Sem nome')}</button>`;
 function cartoesDasFichasHTML(l, podeArr) {
   return l
     .map(ficha => {
       const contas = ehCpr(ficha) ? null : calcula(ficha);
       return (
-        `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(ficha.id)}" role="button" tabindex="0"` +
+        `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(ficha.id)}"` +
         ` style="--cf:${corFicha(ficha)}">` +
         (podeArr
           ? `<span class="fcdrag" data-a="nada" data-drag="${esc(ficha.id)}" title="Arraste para reordenar"` +
@@ -157,7 +160,7 @@ function cartoesDasFichasHTML(l, podeArr) {
           : '') +
         `<button class="fcmenu" data-a="fcmenu" data-id="${esc(ficha.id)}" aria-label="Ações de ${esc(ficha.nome || 'ficha')}"` +
         ` title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avatarFicha(ficha)}` +
-        `<div><h3>${esc(ficha.nome || 'Sem nome')}</h3><div class="meta">` +
+        `<div><h3>${botaoDoCartao(ficha.nome)}</h3><div class="meta">` +
         (ehCpr(ficha)
           ? esc(cpLinha(ficha))
           : `${esc(linhaDasClasses(ficha))}<br>` + esc([(especieDe(ficha) || {}).n, (antecedenteDe(ficha) || {}).n].filter(Boolean).join(' · '))) +

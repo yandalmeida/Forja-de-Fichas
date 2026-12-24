@@ -14,10 +14,10 @@ function tokenDaFichaHTML(semBiblioteca) {
     ` personagem. Sem imagem própria, a mesa usa o retrato da ficha.</p><div class="list">` +
     L.map(
       ficha =>
-        `<div class="card fc" data-a="ftoked" data-id="${esc(ficha.id)}" role="button" tabindex="0"` +
+        `<div class="card fc" data-a="ftoked" data-id="${esc(ficha.id)}"` +
         ` style="display:flex;gap:12px;align-items:center">${tokenPreviaHTML(ficha, 64)}` +
         (ficha.tokImg2 ? tokenPreviaHTML(ficha, 40, ficha.tokImg2) : '') +
-        `<div style="min-width:0"><b>${esc(ficha.nome || 'Sem nome')}</b>` +
+        `<div style="min-width:0">${botaoDoCartao(ficha.nome)}` +
         `<div class="mute" style="font-size:13px">${esc(especieDe(ficha).n || '')} · ` +
         (ficha.tokImg ? 'imagem própria' : ficha.foto ? 'usando o retrato' : 'sem imagem') +
         ((ficha.tokPv || []).filter(x => x.img).length ? ' · ' + (ficha.tokPv || []).filter(x => x.img).length + ' estágio(s) de vida' : '') +

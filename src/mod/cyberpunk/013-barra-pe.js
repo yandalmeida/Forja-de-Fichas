@@ -5,7 +5,7 @@
 const CP_BARRA_PRINCIPAIS = [
   ['geral', '🎲', 'Atributos'],
   ['combate', '⚔', 'Combate'],
-  ['equip', '🎒', 'Equipamento'],
+  ['equip', '🎒', 'Equip.', 'Equipamento'], // o nome inteiro encosta no vizinho em telas de 360 px
   ['cyber', '🤖', 'Cyberware']
 ];
 const CP_BARRA_MAIS = [
@@ -22,8 +22,8 @@ function cpBarraPeHTML(ficha, contas) {
     corpo = ficha.cp.armad && ficha.cp.armad.corpo,
     pb = corpo && corpo.k ? +corpo.pbAt || 0 : 0,
     extra = CP_BARRA_MAIS.find(x => x[0] === abaDoCyberpunk);
-  const botao = ([k, ic, n]) =>
-    `<button data-a="cpAba" data-v="${k}"` +
+  const botao = ([k, ic, n, nomeInteiro]) =>
+    `<button data-a="cpAba" data-v="${k}"${nomeInteiro ? ` aria-label="${nomeInteiro}"` : ''}` +
     ` class="${abaDoCyberpunk === k ? 'on' : ''}"${abaDoCyberpunk === k ? ' aria-current="page"' : ''}>` +
     `<span class="ic">${ic}</span>${n}</button>`;
   return (

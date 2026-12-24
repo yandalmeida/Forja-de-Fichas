@@ -290,11 +290,6 @@ document.addEventListener('keydown', evento => {
     authSupabase($('#loginTela') ? modoDoLogin === 'criar' : false);
     return;
   }
-  if ((evento.key === 'Enter' || evento.key === ' ') && evento.target.matches('.fc')) {
-    evento.preventDefault();
-    const fn = act[evento.target.dataset.a];
-    if (fn) fn(evento.target, evento);
-  }
   if (evento.key === 'Escape') {
     fechaJanela();
     fechaMenu();

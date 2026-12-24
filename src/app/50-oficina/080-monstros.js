@@ -132,7 +132,7 @@ const monstrosDoModo = () => {
 const nomeDoBestiario = () => (ehBestiarioSw() ? 'Bestiário do SW5e' : 'Monstros do SRD 5.2');
 const creditoDoBestiario = () =>
   ehBestiarioSw()
-    ? `<p class="mute" style="font-size:11px;margin:6px 0 0">Inimigos do SW5e (sw5e.com, adaptação de fãs): números do` +
+    ? `<p class="mute" style="font-size:12px;margin:6px 0 0">Inimigos do SW5e (sw5e.com, adaptação de fãs): números do` +
       ` sistema para Foundry (GPL-3.0), textos resumidos em português.</p>`
     : SRD_CRED;
 function monstroDoSrd(id) {
@@ -170,7 +170,7 @@ function srdFiltra(inp, box) {
   const c = inp.parentNode.querySelector('.srdc');
   if (c) c.textContent = n + ' monstro(s)';
 }
-const SRD_CRED = `<p class="mute" style="font-size:11px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>`;
+const SRD_CRED = `<p class="mute" style="font-size:12px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>`;
 const modificadorDoMonstro = (h, a) => Math.floor(((+(h.at || {})[a] || 10) - 10) / 2);
 function pvDoMonstro(criacao) {
   if (String(criacao.pv).trim() !== '') return +criacao.pv || 1;

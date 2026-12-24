@@ -40,14 +40,14 @@ with sync_playwright() as p:
     # Oficina: tokens só do sistema aberto, com lixeira; a do SW5e mostra os personagens de SW5e
     E("poeModo('dnd');tipoNaOficina='tok';location.hash='#oficina'")
     W(400)
-    nomes = g.locator('#v-oficina .card.fc b').all_inner_texts()
+    nomes = g.locator('#v-oficina .card.fc .fcabre').all_inner_texts()
     ok('Oficina do D&D: só o token do personagem de D&D', nomes == ['Paladina DnD'], nomes)
     ok('Oficina do D&D: o token estilizado tem lixeira', g.locator('#v-oficina [data-a=ftokapagar]').count() == 1)
     E("poeModo('sw5e');location.hash='#inicio'")
     W(200)
     E("location.hash='#oficina'")
     W(400)
-    nomes = g.locator('#v-oficina .card.fc b').all_inner_texts()
+    nomes = g.locator('#v-oficina .card.fc .fcabre').all_inner_texts()
     ok('Oficina do SW5e: os tokens dos personagens de SW5e', nomes == ['Guardiao SW'], nomes)
 
     # assistente de criação: o rascunho sempre é do sistema aberto

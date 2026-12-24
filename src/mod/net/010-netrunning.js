@@ -283,7 +283,7 @@ Object.assign(act, {
     `.cpnetp{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:10px 0;border-top:1px solid` +
     ` var(--line)}
 .cpnetp.on .cpnetpn>b{color:var(--acc)}.cpnetpn{display:grid;gap:2px;flex:1 1 260px;min-width:0}.cpnetpn small{font-size:12.5px}
-.cpnetpa{gap:6px;align-items:center;flex-wrap:wrap}.cpnetrez{font-size:13px}.cpnetbon{color:var(--acc);font-size:11.5px}
+.cpnetpa{gap:6px;align-items:center;flex-wrap:wrap}.cpnetrez{font-size:13px}.cpnetbon{color:var(--acc);font-size:12px}
 .cpnetav{color:var(--acc);font-weight:700;margin:6px` +
     ` 0}.cpnetadd{gap:6px;flex-wrap:wrap;margin:10px 0 6px}.cpnetadd select{flex:1 1 180px;min-width:0}
 #netm .netarq{margin:10px 0;padding:12px}.nettop{gap:8px;align-items:center;flex-wrap:wrap}.nettop` +

@@ -616,7 +616,7 @@ const magiaTextoHTML = (f, n) => {
   const x = textoDaMagia(f, n);
   return x
     ? (x.c ? `<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>` : '') +
-        `<div class="mdmag">${x.h}</div><p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`
+        `<div class="mdmag">${x.h}</div><p class="mute" style="font-size:12px;margin:4px 0 0">${x.r}</p>`
     : '';
 };
 function textoDaMagiaDaFicha(f, d) {

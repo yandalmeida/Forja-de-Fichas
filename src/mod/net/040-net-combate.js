@@ -749,7 +749,7 @@ Object.assign(act, {
     ` - 24px));display:grid;gap:6px;
   padding:14px 16px;border-radius:14px;background:rgba(20,4,10,.96);border:2px solid #ff3355;color:#fff;box-shadow:0` +
     ` 0 30px rgba(255,51,85,.5)}
-#netgolpecard small{color:#ff8fa3;letter-spacing:.08em;text-transform:uppercase;font-size:11px}#netgolpecard` +
+#netgolpecard small{color:#ff8fa3;letter-spacing:.08em;text-transform:uppercase;font-size:12px}#netgolpecard` +
     ` b{font-size:18px}
 #netgolpecard .netgt{font-size:34px;font-weight:900;color:#ff3355;line-height:1}#netgolpecard .netgd{font-size:13.5px;line-height:1.45}
 #netgolpecard` +

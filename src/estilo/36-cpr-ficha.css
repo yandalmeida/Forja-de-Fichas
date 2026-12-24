@@ -8,7 +8,7 @@
 .cplado .fl-st>*{background:var(--panel)}.cplado .fl-st b{color:var(--sup)}.cplado .fl-st button:hover{border-color:var(--sup)}
 .cplv-ats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .cplv-at{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;cursor:pointer}
-.cplv-at span{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--mute)}.cplv-at b{font:800 19px/1.1 var(--ff,inherit)}
+.cplv-at span{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mute)}.cplv-at b{font:800 19px/1.1 var(--ff,inherit)}
 .cplv-at:hover{border-color:var(--sup);box-shadow:0 0 0 1px var(--sup) inset}.cplv-at.mud b{color:var(--gold)}
 .cplado .fl-rs b i{font-style:normal;font-size:12px}
 @media (min-width:1180px){.cphead-lado{grid-template-columns:1fr}.cphead-lado .cppv{display:none}}
@@ -73,7 +73,7 @@
 .cpofi .ofg>div::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
 .cpofi .ofg>div::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
 .cpofi .ofv{border:1px dashed rgba(0,229,255,.45);background:rgba(0,0,0,.35)}
-.cpofi-vazio{margin:0 0 8px;font:600 11.5px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#00ffaa}
+.cpofi-vazio{margin:0 0 8px;font:600 12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#00ffaa}
 .cpofi .cpoi{border-left:3px solid #f5e600}
 .mprail [data-a=cpNetMesa]{position:relative}.mprail [data-a=cpNetMesa].tem::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#00e5ff;box-shadow:0 0 8px #00e5ff}
 /* celular: as abas ficam na barra do pé (013-barra-pe.js), como na ficha de D&D */

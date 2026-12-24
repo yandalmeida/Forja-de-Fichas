@@ -116,7 +116,7 @@ button.stat{width:100%;display:flex;flex-direction:column;align-items:stretch;ju
 .fbtopo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding-top:4px}
 .fbdado{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:var(--accFundo,var(--acc));color:var(--accInk);cursor:pointer}
 .fbdado svg{width:24px;height:24px}
-.fbdado small{position:absolute;top:-5px;left:-8px;padding:1px 5px;border-radius:999px;background:var(--gold);color:#000;font-size:11px;font-weight:800}
+.fbdado small{position:absolute;top:-5px;left:-8px;padding:1px 5px;border-radius:999px;background:var(--gold);color:#000;font-size:12px;font-weight:800}
 .fbar .fbdado{margin-right:4px}
 @media(max-width:700px){
   #v-ficha>.sum{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0 12px}

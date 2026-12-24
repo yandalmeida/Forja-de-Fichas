@@ -1030,7 +1030,7 @@ function topoDaFichaHTML(ficha, contas, pendSub) {
     (() => {
       const mv = movimentoDe(ficha),
         L = TIPOS_DE_DESLOCAMENTO.filter(([q]) => mv[q]).map(([q, n]) => n.toLowerCase() + ' ' + String(mv[q]).replace('.', ','));
-      return L.length ? `<small style="display:block;font-size:11px;margin-top:2px">${esc(L.join(' · '))} m</small>` : '';
+      return L.length ? `<small style="display:block;font-size:12px;margin-top:2px">${esc(L.join(' · '))} m</small>` : '';
     })() +
     `<button class="stTam" data-a="fichatam">Tamanho: ${esc(tamanhoDoPersonagemTx(ficha))}</button></div>\n ` +
     `<div class="stat"><small>Proficiência</small><b>${comSinal(contas.pb)}</b></div>\n ` +

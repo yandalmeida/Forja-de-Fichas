@@ -365,7 +365,7 @@ function veiculos(catalogo, lista) {
 }
 /* inimigos criados pela Forja no formato do livro (ferramentas/cpr/inimigos_forja.json) */
 const ETIQUETA_DA_FORJA =
-  `<span class="cpforja" style="display:inline-block;vertical-align:middle;font:800 10px/1` +
+  `<span class="cpforja" style="display:inline-block;vertical-align:middle;font:800 12px/1` +
   ` var(--ff);letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--sup);color:#111;margin-left:4px" ` +
   `title="Criado pela Forja no formato do livro, não é do livro oficial">FORJA</span>`;
 const NIVEL_DE_INIMIGO = { capanga: 'Capanga', tenente: 'Tenente', mini: 'Mini-chefe', chefe: 'Chefe' };
@@ -692,7 +692,7 @@ Object.assign(act, {
 .dp` +
     ` .cptv>*:not(.dp-barra){margin-left:14px;margin-right:14px}
 .dp-barra{display:flex;justify-content:space-between;gap:8px;padding:5px` +
-    ` 10px;margin-bottom:10px;font:600 11px ui-monospace,monospace;letter-spacing:.06em;
+    ` 10px;margin-bottom:10px;font:600 12px ui-monospace,monospace;letter-spacing:.06em;
  color:#06070b;background:linear-gradient(90deg,#00e5ff,#00b8d4)}
 .dp-fav` +
     ` a,.dp-n a{color:#00e5ff}.dp .cptv h3{color:#e9fbff}.dp .cptv h3 a.dp-reg{color:inherit;text-decoration:none}.dp .cptv h3 a.dp-reg:hover{color:#00e5ff;text-decoration:underline}.dp` +

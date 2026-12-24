@@ -311,7 +311,7 @@ function inimigosDoLivroHTML(souMestre, CPM) {
         CPR_INI.map(
           x =>
             `<button class="chip${MAPA.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}"` +
-            ` title="${esc(x.nota || '')}">${esc(x.n)} <span class="mute" style="font-size:11px">` +
+            ` title="${esc(x.nota || '')}">${esc(x.n)} <span class="mute" style="font-size:12px">` +
             ({ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || '') +
             `</span></button>`
         ).join('') +

@@ -29,7 +29,7 @@ function pastasDoTipo(tipo) {
 }
 const cartaoDaOficinaHTML = criacao =>
   `<div class="card fc" draggable="true" data-ofid="${esc(criacao.id)}"` +
-  ` data-a="${criacao.tipo === 'mon' ? 'monver' : 'hbedit'}" data-id="${esc(criacao.id)}" role="button" tabindex="0"` +
+  ` data-a="${criacao.tipo === 'mon' ? 'monver' : 'hbedit'}" data-id="${esc(criacao.id)}"` +
   (tipoNaOficina === 'mon' || tipoNaOficina === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : '') +
   `>` +
   (tipoNaOficina === 'mon' || (tipoNaOficina === 'tok' && imagemSegura(criacao.img))
@@ -46,7 +46,7 @@ const cartaoDaOficinaHTML = criacao =>
       ` aria-label="Compartilhar ${esc(criacao.nome || '')}"${criacao.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗` +
       `</button>`
     : '') +
-  `<div><h3 style="margin-bottom:4px">${esc(criacao.nome || 'Sem nome')}</h3>` +
+  `<div><h3 style="margin-bottom:4px">${botaoDoCartao(criacao.nome)}</h3>` +
   (criacao.compartilhada || (criacao.origem && criacao.origem.n)
     ? `<div class="meta">` +
       [criacao.compartilhada ? 'Compartilhado' : '', criacao.origem && criacao.origem.n ? 'de ' + esc(criacao.origem.n) : ''].filter(Boolean).join(' · ') +

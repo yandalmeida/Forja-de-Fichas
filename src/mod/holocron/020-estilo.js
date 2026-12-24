@@ -109,7 +109,7 @@ const ESTILO_DO_HOLOCRON =
   ` 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:rgb(var(--holoA)/.14)}
 .hc-secao b{font-size:19px}.hc-secao small{color:var(--mute)}
 .hc-secao` +
-  ` i{position:absolute;top:16px;right:14px;font:600 11px var(--ff);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--holo)}
+  ` i{position:absolute;top:16px;right:14px;font:600 12px var(--ff);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--holo)}
 @keyframes` +
   ` hcsurge{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @keyframes hcvarre{from{top:-40%}to{top:110%}}

@@ -160,7 +160,7 @@ with sync_playwright() as p:
     nomes=lambda:[x.strip() for x in g.locator('#lista .fc h3').all_inner_texts()]
     ok('no SW5e a lista mostra só as fichas de SW5e',sorted(nomes())==['Chewie de Teste','Jedi de Teste'],nomes())
     ok('mundo de cada ficha',E("[mundoDe(fichas.swteste),mundoDe(Object.values(fichas).find(f=>f.nome==='Paladino de D&D')),mundoDe({sis:'cpr'})].join()")=='sw5e,dnd,cpr')
-    g.click('.sisSel [data-v=dnd]'); W(400)
+    ok('com ficha, a troca de sistema é só a do topo',not g.locator('.sisSel').is_visible()); g.click('#sisBt'); g.click('.menuBotao [data-v=dnd]'); W(400)
     ok('no D&D a lista não mostra a de SW5e',nomes()==['Paladino de D&D'],nomes())
     E("abreFicha('swteste')"); W(500)
     ok('abrir a ficha de SW5e põe o site no modo SW5e',E("modoDoSite()")=='sw5e' and vis('#v-ficha'))
@@ -211,7 +211,7 @@ with sync_playwright() as p:
     ok('botão do cabeçalho passa pelos três sistemas',seq==['cpr','dnd','sw5e'],seq)
 
     # a escolha fica guardada
-    g.click('.sisSel [data-v=sw5e]'); W(200); g.reload(); W(600)
+    g.click('#sisBt'); g.click('.menuBotao [data-v=sw5e]'); W(200); g.reload(); W(600)
     ok('o modo SW5e continua depois de recarregar',E("modoDoSite()")=='sw5e' and vis('#swholo'))
 
     # celular

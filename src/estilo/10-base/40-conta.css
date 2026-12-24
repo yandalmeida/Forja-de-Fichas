@@ -25,7 +25,7 @@
 /* Cyberpunk: cartão de terminal com canto cortado e faixa de cor */
 .vm-cpr .vmpal{border-radius:4px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
  background:linear-gradient(90deg,var(--p-acc) 0 3px,transparent 3px),rgb(8 11 18/.92)}
-.vm-cpr .vmpal small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.vm-cpr .vmpal small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .vm-cpr .vmcores i{border-radius:2px;width:22px;height:8px}
 /* SW5e: placa de holograma, arredondada, com brilho que corre */
 .vm-sw5e .vmpal{border-radius:14px;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--p-acc) 16%,transparent),transparent 60%),

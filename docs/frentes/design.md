@@ -51,7 +51,11 @@ fundos animados podem ser mais leves no celular.
   Só no D&D; as tabelas valem para o D&D e o SW5e.
 - **Sessões sem conta:** `conviteDaMesaHTML` e `desenhoDaMesaHTML` (`mod/mesa/011-convite-da-mesa.js`), com as cores do sistema.
 - Atalhos da tela inicial: ícone em cima do nome até 1240 px (quebravam palavras perto de 1040 px).
-- Falta do relatório: V10, A4, A5 e juntar as medidas do CSS.
+- **Troca de sistema (V10):** quem já tem ficha no sistema vê só o botão do topo; `.sisSel` some com `.hero.temfichas`.
+- **Cartões (A4):** `.card.fc` não é mais um botão (tinha outros dentro). O clique vale no cartão inteiro; no teclado e no leitor de tela, o botão é o nome
+  (`botaoDoCartao(nome)`, `.fcabre`, em `30-telas/050-inicio.js`). Cartão novo: use essa função e não ponha `role="button"`.
+- **Letra (A5):** nenhum texto do site abaixo de 12 px. Rótulo que não couber em 360 px ganha nome curto e `aria-label` (barra do pé do Cyberpunk: "Equip.").
+- Falta do relatório: juntar as medidas do CSS e as letras no próprio site (O8).
 
 ## Falta
 - Publicado com o ok do dono em 23/12/2026 (ver a versão "Visual mais claro e combate melhor no celular").

@@ -14,9 +14,9 @@ function cpTokenListaHTML() {
       const moldura = (CP_MOLDURAS.find(m => m[0] === (ficha.tokAnel || {}).e) || ['', 'Simples'])[1];
       const imagem = ficha.tokImg ? 'imagem própria' : ficha.foto ? 'usando o retrato' : 'sem imagem';
       return (
-        `<div class="card fc" data-a="cpTokEd" data-id="${esc(ficha.id)}" role="button" tabindex="0"` +
+        `<div class="card fc" data-a="cpTokEd" data-id="${esc(ficha.id)}"` +
         ` style="display:flex;gap:12px;align-items:center">\n      ${tokenPreviaHTML(ficha, 64)}` +
-        `<div style="min-width:0"><b>${esc(ficha.nome || 'Sem nome')}</b>\n      ` +
+        `<div style="min-width:0">${botaoDoCartao(ficha.nome)}\n      ` +
         `<div class="mute" style="font-size:13px">${imagem} · moldura ${esc(moldura.toLowerCase())}</div>\n      ` +
         `<div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div></div>`
       );

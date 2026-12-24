@@ -234,7 +234,7 @@ body[data-view=entrada] claude-header .logo svg{color:var(--hubBrasa)}
 .dmBolha{max-width:78%;align-self:flex-start;padding:9px 12px;border-radius:16px 16px 16px 4px;background:var(--panel2)}
 .dmBolha.minha{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--acc);color:var(--accInk)}
 .dmBolha p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.dmBolha small{display:block;margin-top:3px;font-size:11px;opacity:.7;text-align:right}
+.dmBolha small{display:block;margin-top:3px;font-size:12px;opacity:.7;text-align:right}
 .dmVazio{margin:auto}
 .dmEscreve{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
 .dmEscreve textarea{flex:1;resize:none;min-height:44px;max-height:140px}
@@ -349,7 +349,7 @@ body[data-visitante] .fab,body[data-visitante] .tray{display:none}
 .hubGrupo:first-child{border-top:0}
 .hubGrupoTopo{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;padding:10px 2px;border-radius:8px}
 .hubGrupoTopo:focus-visible{outline:2px solid var(--hubForja);outline-offset:2px}
-.hubGrupoTopo i{font-style:normal;font-size:11px;color:var(--hubMudo);transition:transform .15s;transform:rotate(90deg)}
+.hubGrupoTopo i{font-style:normal;font-size:12px;color:var(--hubMudo);transition:transform .15s;transform:rotate(90deg)}
 .hubGrupo[data-fechado] .hubGrupoTopo i{transform:none}
 .hubGrupoTopo b{font-size:15px}
 .hubGrupoTopo small{color:var(--hubMudo);margin-left:auto;font-size:13px}
