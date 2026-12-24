@@ -1,7 +1,7 @@
 /* ================= TAMANHO DO PERSONAGEM =================
    Na ficha dá para escolher o tamanho do personagem (Miúdo a Imenso, ou um valor livre em quadrados).
    O valor fica em f.tokTam (o mesmo da aparência do token, 50-oficina/070-tokens-personagens.js); sem ele vale o da espécie (tamTok).
-   O token de quem joga com a ficha acompanha: na mesa aberta na hora, e ao abrir a mesa depois (mpCarregaToks). */
+   O token de quem joga com a ficha acompanha: a mesa confere ao puxar os tokens (mpCarregaToks) e muda quando o tamanho da ficha muda. */
 
 /* o nome que aparece na ficha: o escolhido, ou o da espécie */
 function tamanhoDoPersonagemTx(f) {
