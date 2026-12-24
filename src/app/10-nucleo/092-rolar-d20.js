@@ -258,6 +258,7 @@ function ataqueNosAlvos(rolagem, nat) {
   // Golpe Místico (Cavaleiro Arcano): quem foi acertado com arma tem desvantagem na próxima salvaguarda contra magia dele (40-ficha/192)
   if (ficha && src && acertos.length && typeof golpeMisticoMarca === 'function') golpeMisticoMarca(ficha, src, acertos);
   if (ficha && src && acertos.length && typeof armaEspecialNoAcerto === 'function') armaEspecialNoAcerto(extra.sitW, src, acertos); // 40-ficha/197
+  if (ficha && src && typeof acertoComArma14A === 'function') acertoComArma14A(ficha, src, acertos, extra); // subclasses de 2014 (40-ficha/202)
   if (after && ficha && src) {
     if (acertos.length) poeSituacoes(after, ficha, rolagem, acertos, id => modos[alvos.findIndex(t => t.id === id)] || 0);
     else if (alvos.length === 1 && nat !== 1) ofereceVirarOErro(rolagem, after, ficha, ataque);

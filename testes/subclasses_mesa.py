@@ -414,7 +414,7 @@ with sync_playwright() as p:
         botoesDaSubclasseNoRecurso(fa,{id:'sb_zel'},'').includes('presencazelosa'),RECURSO_MAGIA.escuridao])})()"""))
     ok('Formas do Círculo (Lua 2024): CA da fera no mínimo 13 + SAB; 2014 não', r[0] == 16 and r[1] == 18 and r[2] == 11, r)
     ok('Lâminas Psíquicas: duas armas psíquicas (1d6 e 1d4) que somem sem a subclasse', r[3] == [['Lâmina Psíquica', '1d6', 'psíquico'], ['Lâmina Psíquica (ação bônus)', '1d4', 'psíquico']] and r[4] == 2 and r[5] == 0, r)
-    ok('Botões: Passo das Sombras, Destruição Inspiradora, Presença Zelosa; Escuridão por Foco', r[6] and r[7] and r[8] and r[9] == 'ki', r)
+    ok('Botões: Passo das Sombras, Destruição Inspiradora, Presença Zelosa; Escuridão por Foco', r[6] and r[7] and r[8] and r[9] == 'foco', r)
     r = json.loads(E("""(()=>{const f=arrumaFicha({...clone(fichas.feras),id:'cel10',sis:'2024',classes:[{c:'bruxo',n:10,sk:'celestial'}]});f.attr.car=16;f.pv.temp=0;fichas.cel10=f;
       const antes=idDaFichaAberta;idDaFichaAberta='cel10';const s=SESSAO;SESSAO=null;resilienciaCelestial();SESSAO=s;const t=fichas.cel10.pv.temp;idDaFichaAberta=antes;delete fichas.cel10;return JSON.stringify([t])})()"""))
     ok('Resiliência Celestial (10º): nível + CAR em PV temporários no descanso', r[0] == 13, r)
@@ -428,7 +428,7 @@ with sync_playwright() as p:
       const nada=mk({sis:'2024',classes:[{c:'guerreiro',n:3,sk:'campeao'}],res:{}});
       const a=reacoesDaSubclasse(fa,calcula(fa)).map(o=>[o.n,!!o.cast]),p=reacoesDaSubclasse(ps,calcula(ps));const cp=p.find(o=>o.n==='Campo Protetor');
       const reduz=cp?cp.fx(20):null;const mo=mk({sis:'2024',classes:[{c:'monge',n:6,sk:'elementos'}]});
-      return JSON.stringify([a,!!cp,cp&&cp.res,reduz,reacoesDaSubclasse(nada,calcula(nada)).length,botoesDaSubclasseNoRecurso(mo,{id:'ki'},'').includes('explosaoel')])})()"""))
+      return JSON.stringify([a,!!cp,cp&&cp.res,reduz,reacoesDaSubclasse(nada,calcula(nada)).length,botoesDaSubclasseNoRecurso(mo,{id:'foco'},'').includes('explosaoel')])})()"""))
     ok('Fuga Nebulosa (Arquifada 6º): Passo Nebuloso como reação ao sofrer dano', r[0] == [['Fuga Nebulosa', True]], r)
     ok('Campo Protetor (Psíquico 3º): gasta dado psiônico e reduz dado + INT', r[1] and r[2] == 'psi' and 11 <= r[3] <= 16 and r[4] == 0, r)
     ok('Explosão Elemental: botão no Foco do monge dos Elementos (6º)', r[5], r)

@@ -618,8 +618,9 @@ function botoesExtrasDoRecurso(ficha, recurso, restam) {
   if (de2014) return de2014;
   return (
     botoesDaSubclasseNoRecurso(ficha, recurso, desligado) ||
+    (typeof botoesDasSubclasses14A === 'function' ? botoesDasSubclasses14A(ficha, recurso, desligado) : '') ||
     (typeof botoesDasClassesAltas === 'function' ? botoesDasClassesAltas(ficha, recurso, desligado) : '')
-  ); // 40-ficha/198 e 201
+  ); // 40-ficha/198, 202 e 201
 }
 
 Object.assign(act, {

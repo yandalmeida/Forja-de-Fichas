@@ -999,7 +999,7 @@ const RECURSO_MAGIA = {
   telecinesia: 'sb_tele',
   'invocar fada': ['sb_ref', 'sb_fant'],
   'invocar fera': 'sb_fant',
-  escuridao: 'ki' // Artes das Sombras (monge da Sombra de 2024): 1 Foco
+  escuridao: 'foco' // Artes das Sombras (monge da Sombra de 2024): 1 Foco
 };
 /* o recurso que paga a magia grátis nesta ficha (ou null) */
 const recursoDaMagiaGratis = (f, c, nome) =>
