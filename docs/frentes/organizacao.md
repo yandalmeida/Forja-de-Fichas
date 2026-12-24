@@ -266,3 +266,13 @@ funções de 100 a 150 linhas; diminuir a base da ficha e do núcleo.
 `window.nome`: o tamanho da ficha deixou de chegar ao token entre a leva 7 e a 2026.12.27-a. Não dê apelido ao `window`. (2) três testes
 (`loja`, `pastas`, `tamanho_personagem`) escreviam FALHA e terminavam como se tudo estivesse certo; agora terminam com erro. Todo teste
 novo precisa sair com código diferente de zero quando falha.
+
+**Leva 9 (24/12/2026, branch `claude/moderniza10`):** `danoNaFicha` em passos (`src/mod/mesa/131-dano-na-ficha.js`) e mais 21 trechos com nome (loja,
+clima, sons, vantagem no ataque, golpes). Funções com mais de 80 linhas: de 97 para 59, quase todas telas em HTML ou os leitores de PDF.
+
+| Data | Leva | Total | Legibilidade | Módulos | Avisos | Testes |
+|---|---|---|---|---|---|---|
+| 24/12/2026 | Levas 7 a 9: nomes, funções compridas, variáveis locais | 89,1% | 96,6% | 63,3% | 61/61 | 67/60 |
+
+A porcentagem não sobe com nomes nem com funções menores (a medida só olha linhas longas, módulos, avisos e testes). O teto prático é
+perto de 92%: a base que toda tela usa não pode virar módulo, e as linhas longas que sobram são tabelas e desenhos.

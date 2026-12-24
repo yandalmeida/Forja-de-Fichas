@@ -183,6 +183,39 @@ async function cpGravaDefesa(objeto, esq, auto) {
     dados: { a: objeto.id, v, tx: texto, esq: !!esq, auto: !!auto, ts: Date.now() }
   });
 }
+/* tiro em quem tem REF abaixo de 8: o livro não deixa esquivar; avisa o jogador em vez de ficar em silêncio */
+function cpAvisaTiroRecebido(me, fe, objeto, dados, token) {
+  if (dados.res && !dados.pede && !dados.cc && token && token.membro === me && !fe.has('cpav-' + objeto.id) && Date.now() - dados.ts < 60000) {
+    marcaResolvido('cpav-' + objeto.id);
+    const D = cpDefesaDe(token);
+    mostraRolagem({
+      label: '⚠ ' + dados.de + (dados.modo === 'area' ? ' explodiu perto de você' : ' atirou em você'),
+      total: dados.res.hit ? 'acertou' : 'errou',
+      det: esc(
+        dados.modo === 'area'
+          ? dados.arma.n +
+              ': ' +
+              (dados.desv ? 'errou o alvo e caiu perto de você.' : dados.tot + ' contra o DV ' + dados.dv + ' da distância.') +
+              (dados.arma.efe ? ' ' + dados.arma.efe : '') +
+              (dados.res.hit ? ' Esquivar exige REF 8 ou mais.' : '')
+          : 'Tiro de ' +
+              dados.arma.n +
+              ' a ' +
+              dados.m +
+              ' m: ' +
+              dados.tot +
+              ' contra o DV ' +
+              dados.dv +
+              ' da distância. ' +
+              (D && D.semEsq
+                ? 'Sem a perna, você não pode esquivar.'
+                : 'Esquivar de tiros exige REF 8 ou mais' + (D ? ' (o seu é ' + D.ref + ')' : '') + '; corpo a corpo você sempre rola Evasão.')
+      ),
+      mudo: true,
+      fica: true
+    });
+  }
+}
 /* o atacante resolve; o mestre também resolve pedidos antigos de quem saiu */
 function cpCombateResolve() {
   if (!SESSAO || !mesaEhCyberpunk(SESSAO) || OBJETOS_DA_MESA.off) return;
@@ -203,36 +236,7 @@ function cpCombateResolve() {
     const dados = objeto.dados,
       token = MAPA.toks.get(dados.alvo);
     /* tiro em quem tem REF abaixo de 8: o livro não deixa esquivar; avisa o jogador em vez de ficar em silêncio */
-    if (dados.res && !dados.pede && !dados.cc && token && token.membro === me && !fe.has('cpav-' + objeto.id) && Date.now() - dados.ts < 60000) {
-      marcaResolvido('cpav-' + objeto.id);
-      const D = cpDefesaDe(token);
-      mostraRolagem({
-        label: '⚠ ' + dados.de + (dados.modo === 'area' ? ' explodiu perto de você' : ' atirou em você'),
-        total: dados.res.hit ? 'acertou' : 'errou',
-        det: esc(
-          dados.modo === 'area'
-            ? dados.arma.n +
-                ': ' +
-                (dados.desv ? 'errou o alvo e caiu perto de você.' : dados.tot + ' contra o DV ' + dados.dv + ' da distância.') +
-                (dados.arma.efe ? ' ' + dados.arma.efe : '') +
-                (dados.res.hit ? ' Esquivar exige REF 8 ou mais.' : '')
-            : 'Tiro de ' +
-                dados.arma.n +
-                ' a ' +
-                dados.m +
-                ' m: ' +
-                dados.tot +
-                ' contra o DV ' +
-                dados.dv +
-                ' da distância. ' +
-                (D && D.semEsq
-                  ? 'Sem a perna, você não pode esquivar.'
-                  : 'Esquivar de tiros exige REF 8 ou mais' + (D ? ' (o seu é ' + D.ref + ')' : '') + '; corpo a corpo você sempre rola Evasão.')
-        ),
-        mudo: true,
-        fica: true
-      });
-    }
+    cpAvisaTiroRecebido(me, fe, objeto, dados, token);
     if (dados.res) return;
     const t = token;
     const meu = t && (t.membro === me || (!t.membro && (souMestre || t.dono === me)));

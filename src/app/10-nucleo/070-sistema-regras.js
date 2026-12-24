@@ -279,6 +279,25 @@ function fotoDaContaHTML(on, ft, nk) {
       ` <section class="card">`)
   );
 }
+function apelidoNaContaHTML(on, nk) {
+  return (
+    `</section>` +
+    (on
+      ? `<section class="card"><h3>Apelido</h3><div><label for="ac-nick">Como os outros veem você</label><div class="expr">` +
+        `<input id="ac-nick" maxlength="30" value="${esc(nk)}" placeholder="Ex.: Yan, o Mestre"><button class="btn" data-a="salvanick">Salvar</button>` +
+        `</div><p class="mute" id="ac-mn" role="status" style="font-size:13px;margin:6px 0 0">Aparece no topo, na mesa e nas fichas que você compartilha.</p>` +
+        (`</div></section><section class="card"><h3>Senha</h3><div><label for="ac-s1">Nova senha</label><input id="ac-s1" type="password" autocomplete="new-password"` +
+          ` placeholder="mínimo 6 caracteres">`) +
+        `<label for="ac-s2" style="margin-top:8px">Repita a nova senha</label><div class="expr"><input id="ac-s2" type="password" autocomplete="new-password">` +
+        (`<button class="btn" data-a="salvasenha">Trocar senha</button></div><p id="ac-msg" class="mute" role="status" style="font-size:13px;min-height:20px;margin:6px` +
+          ` 0 0">`) +
+        `</p></div></section>`
+      : '') +
+    `</div>
+` +
+    ` <div class="grid">`
+  );
+}
 function desenhaConta() {
   const el = $('#v-conta'),
     tema = PERFIL.tema || {},
@@ -333,21 +352,7 @@ function desenhaConta() {
  <label class="csep">Fundo</label><div class="chips">${FUNDOS.map(([k, n]) => chip('fundo', k, n)).join('')}</div>
  <button` +
       ` class="btn ghost sm csep" data-a="pfreset">Voltar tudo ao padrão</button>`) +
-    (`</section>` +
-      (on
-        ? `<section class="card"><h3>Apelido</h3><div><label for="ac-nick">Como os outros veem você</label><div class="expr">` +
-          `<input id="ac-nick" maxlength="30" value="${esc(nk)}" placeholder="Ex.: Yan, o Mestre"><button class="btn" data-a="salvanick">Salvar</button>` +
-          `</div><p class="mute" id="ac-mn" role="status" style="font-size:13px;margin:6px 0 0">Aparece no topo, na mesa e nas fichas que você compartilha.</p>` +
-          (`</div></section><section class="card"><h3>Senha</h3><div><label for="ac-s1">Nova senha</label><input id="ac-s1" type="password" autocomplete="new-password"` +
-            ` placeholder="mínimo 6 caracteres">`) +
-          `<label for="ac-s2" style="margin-top:8px">Repita a nova senha</label><div class="expr"><input id="ac-s2" type="password" autocomplete="new-password">` +
-          (`<button class="btn" data-a="salvasenha">Trocar senha</button></div><p id="ac-msg" class="mute" role="status" style="font-size:13px;min-height:20px;margin:6px` +
-            ` 0 0">`) +
-          `</p></div></section>`
-        : '') +
-      `</div>
-` +
-      ` <div class="grid">`) +
+    apelidoNaContaHTML(on, nk) +
     (`<section class="card"><h3>Letras</h3><label>Títulos</label><div class="chips">` +
       FONTES.map(([k, n, ff]) => chip('fonte', k, n, '', `font-family:${ff.replace(/"/g, "'")}`)).join('') +
       `</div>

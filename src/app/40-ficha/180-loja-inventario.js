@@ -144,55 +144,7 @@ function categoriaNaLoja(d, k) {
   if (d.cat === 'Alquímico') return 'alquimia';
   return 'homebrew';
 }
-function itensDaLoja() {
-  if (fichaAberta() && ehSw(fichaAberta())) return swLojaItens(); /* SW5e: equipamento do SW5e em créditos */
-  if (LOJA.lista) return LOJA.lista;
-  const lista = [];
-  ARMAS_DND.forEach((x, i) =>
-    lista.push({
-      id: 'w' + i,
-      kind: 'w',
-      k: i,
-      n: x[0],
-      cat: 'armas',
-      ic: '⚔',
-      pr: PRECO_ARMAS[x[0]] ?? 1,
-      en: nomeEmIngles('arma', x[0]),
-      kg: PESO_DA_ARMA[x[0]] || 0,
-      r:
-        x[1] +
-        ' ' +
-        x[2] +
-        (propriedadesDaArma(x[0]).length
-          ? ' · ' +
-            propriedadesDaArma(x[0])
-              .map(p => (PROPRIEDADES_DA_ARMA.find(q => q[0] === p) || [p, p])[1])
-              .join(', ')
-          : '')
-    })
-  );
-  armaduraDoModo(fichaAberta())
-    .filter(([k]) => k !== 'nenhuma')
-    .forEach(([k, v]) =>
-      lista.push({
-        id: 'a' + k,
-        kind: 'a',
-        k,
-        n: v[0],
-        cat: 'armad',
-        ic: '🛡',
-        pr: PRECO_ARMADURAS[k] ?? 10,
-        en: nomeEmIngles('armadura', k),
-        kg: PESO_DA_ARMADURA[k] || 0,
-        r:
-          'CA ' +
-          v[1] +
-          (v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES (máx. 2)' : '') +
-          ' · armadura ' +
-          ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
-      })
-    );
-  lista.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA', en: nomeEmIngles('armadura', 'escudo') });
+function poeItensNaLoja(lista) {
   Object.entries(TALENTOS_E_ITENS.I).forEach(([k, d]) => {
     if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
     const cat = categoriaNaLoja(d, k),
@@ -234,6 +186,63 @@ function itensDaLoja() {
       base
     });
   });
+}
+function poeArmadurasNaLoja(lista) {
+  armaduraDoModo(fichaAberta())
+    .filter(([k]) => k !== 'nenhuma')
+    .forEach(([k, v]) =>
+      lista.push({
+        id: 'a' + k,
+        kind: 'a',
+        k,
+        n: v[0],
+        cat: 'armad',
+        ic: '🛡',
+        pr: PRECO_ARMADURAS[k] ?? 10,
+        en: nomeEmIngles('armadura', k),
+        kg: PESO_DA_ARMADURA[k] || 0,
+        r:
+          'CA ' +
+          v[1] +
+          (v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES (máx. 2)' : '') +
+          ' · armadura ' +
+          ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
+      })
+    );
+}
+function poeArmasNaLoja(lista) {
+  ARMAS_DND.forEach((x, i) =>
+    lista.push({
+      id: 'w' + i,
+      kind: 'w',
+      k: i,
+      n: x[0],
+      cat: 'armas',
+      ic: '⚔',
+      pr: PRECO_ARMAS[x[0]] ?? 1,
+      en: nomeEmIngles('arma', x[0]),
+      kg: PESO_DA_ARMA[x[0]] || 0,
+      r:
+        x[1] +
+        ' ' +
+        x[2] +
+        (propriedadesDaArma(x[0]).length
+          ? ' · ' +
+            propriedadesDaArma(x[0])
+              .map(p => (PROPRIEDADES_DA_ARMA.find(q => q[0] === p) || [p, p])[1])
+              .join(', ')
+          : '')
+    })
+  );
+}
+function itensDaLoja() {
+  if (fichaAberta() && ehSw(fichaAberta())) return swLojaItens(); /* SW5e: equipamento do SW5e em créditos */
+  if (LOJA.lista) return LOJA.lista;
+  const lista = [];
+  poeArmasNaLoja(lista);
+  poeArmadurasNaLoja(lista);
+  lista.push({ id: 'e', kind: 'e', n: 'Escudo', cat: 'armad', ic: '🛡', pr: 10, kg: 3, r: '+2 na CA', en: nomeEmIngles('armadura', 'escudo') });
+  poeItensNaLoja(lista);
   return (LOJA.lista = lista);
 }
 /* nome em inglês (SRD) para a busca da loja, como nas magias: catálogo equipamento.js */

@@ -635,6 +635,30 @@ function caixaDeMovimento(d, token) {
   const R_ = d.r + (tamanhoDaCelula() * Math.max(1, +token.tam || 1)) / 2;
   elemento.style.cssText = `left:${d.x0 - R_}px;top:${d.y0 - R_}px;width:${2 * R_}px;height:${2 * R_}px`;
 }
+function perguntaMovimentoInsuficiente(token, limite, lim, ja, V, dash) {
+  abreJanela(
+    `<h3>👣 ${V.v ? 'Movimento insuficiente' : 'Você não pode se mover'}</h3><p>` +
+      (V.v
+        ? `Esse caminho gasta <b>${textoEmMetros(limite)}</b>${condicoesDe(token).includes('caido') ? ' (rastejando custa mais)' : ''}${arrastaAlguem(token) ? ' (arrastando alguém custa mais)' : ''} e` +
+          ` restam <b>${textoEmMetros(Math.max(0, lim - ja))}</b>.`
+        : `Seu deslocamento é 0: você está <b>${esc(V.mot)}</b>.`) +
+      `</p>` +
+      (`<div style="display:grid;gap:8px">` +
+        (dash
+          ? '<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar ' +
+            (mesaEhCyberpunk(SESSAO) ? 'Correr' : 'Disparada') +
+            ' (gasta a ação' +
+            (caRapida(token, 'dash') === 'bo' ? ' bônus' : '') +
+            ')</button>'
+          : '') +
+        (SESSAO.souMestre || !limiteDeAcoesLigado()
+          ? `<button class="btn" data-a="movok" data-v="livre">${SESSAO.souMestre ? '🔓 Liberar este movimento' : 'Mover mesmo assim'}</button>`
+          : '') +
+        `<button` +
+        ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
+      `</div>`
+  );
+}
 /* depois de soltar o token: conta o movimento; false = segurou e perguntou */
 function movimentoConta(token, x0, y0, P) {
   if (!economiaLigada(token) || !ehAVezDoToken(token)) return true;
@@ -715,28 +739,7 @@ function movimentoConta(token, x0, y0, P) {
   posicionaToken(token);
   mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
   COMBATE.mov = { t: token.id, x, y, x0, y0, S, d };
-  abreJanela(
-    `<h3>👣 ${V.v ? 'Movimento insuficiente' : 'Você não pode se mover'}</h3><p>` +
-      (V.v
-        ? `Esse caminho gasta <b>${textoEmMetros(d)}</b>${condicoesDe(token).includes('caido') ? ' (rastejando custa mais)' : ''}${arrastaAlguem(token) ? ' (arrastando alguém custa mais)' : ''} e` +
-          ` restam <b>${textoEmMetros(Math.max(0, lim - ja))}</b>.`
-        : `Seu deslocamento é 0: você está <b>${esc(V.mot)}</b>.`) +
-      `</p>` +
-      (`<div style="display:grid;gap:8px">` +
-        (dash
-          ? '<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar ' +
-            (mesaEhCyberpunk(SESSAO) ? 'Correr' : 'Disparada') +
-            ' (gasta a ação' +
-            (caRapida(token, 'dash') === 'bo' ? ' bônus' : '') +
-            ')</button>'
-          : '') +
-        (SESSAO.souMestre || !limiteDeAcoesLigado()
-          ? `<button class="btn" data-a="movok" data-v="livre">${SESSAO.souMestre ? '🔓 Liberar este movimento' : 'Mover mesmo assim'}</button>`
-          : '') +
-        `<button` +
-        ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
-      `</div>`
-  );
+  perguntaMovimentoInsuficiente(token, d, lim, ja, V, dash);
   return false;
 }
 function ataqueLinha(t, economia) {

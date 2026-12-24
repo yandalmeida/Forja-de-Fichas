@@ -514,6 +514,51 @@ function climaAplica() {
   }
   if (dados.t !== 'nenhum') CLIMA.raf = requestAnimationFrame(desenhaClima);
 }
+function desenhaFolhas(W, H, x) {
+  CLIMA.ps.forEach(p => {
+    x.save();
+    x.translate(p.x, p.y);
+    x.rotate(p.a);
+    x.fillStyle = ['#c2410c', '#d97706', '#a16207', '#9a3412'][Math.floor(p.r * 4)];
+    x.beginPath();
+    x.ellipse(0, 0, 6, 3, 0, 0, 6.28);
+    x.fill();
+    x.restore();
+    p.y += 0.7 + p.v * 0.7;
+    p.x += 1.2 + Math.sin(p.a) * 0.8;
+    p.a += 0.03;
+    if (p.y > H + 10 || p.x > W + 10) {
+      p.y = -10;
+      p.x = Math.random() * W - 60;
+    }
+  });
+}
+function desenhaChuva(W, H, x, t, I, red) {
+  x.strokeStyle = t === 'tempestade' ? 'rgba(200,215,255,.55)' : 'rgba(190,210,255,.45)';
+  x.lineWidth = 1.2;
+  x.beginPath();
+  const sp = t === 'tempestade' ? 22 : 15,
+    vx = t === 'tempestade' ? -5 : -2;
+  CLIMA.ps.forEach(p => {
+    x.moveTo(p.x, p.y);
+    x.lineTo(p.x + vx * 1.4, p.y + sp * 1.1);
+    p.y += sp * p.v;
+    p.x += vx * p.v;
+    if (p.y > H) {
+      p.y = -20;
+      p.x = Math.random() * (W + 60);
+    }
+    if (p.x < -30) p.x = W + 20;
+  });
+  x.stroke();
+  if (t === 'tempestade') {
+    if (CLIMA.fl > 0) {
+      x.fillStyle = `rgba(255,255,255,${CLIMA.fl / 30})`;
+      x.fillRect(0, 0, W, H);
+      CLIMA.fl--;
+    } else if (!red && Math.random() < 0.004 * I) CLIMA.fl = 12;
+  }
+}
 function desenhaClima() {
   const elemento = $('#mapaClima');
   if (!elemento || CLIMA.t === 'nenhum' || !SESSAO) {
@@ -548,30 +593,7 @@ function desenhaClima() {
     CLIMA.ps.push({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random(), r: Math.random(), a: Math.random() * 6.28 });
   if (CLIMA.ps.length > alvo) CLIMA.ps.length = alvo;
   if (t === 'chuva' || t === 'tempestade') {
-    x.strokeStyle = t === 'tempestade' ? 'rgba(200,215,255,.55)' : 'rgba(190,210,255,.45)';
-    x.lineWidth = 1.2;
-    x.beginPath();
-    const sp = t === 'tempestade' ? 22 : 15,
-      vx = t === 'tempestade' ? -5 : -2;
-    CLIMA.ps.forEach(p => {
-      x.moveTo(p.x, p.y);
-      x.lineTo(p.x + vx * 1.4, p.y + sp * 1.1);
-      p.y += sp * p.v;
-      p.x += vx * p.v;
-      if (p.y > H) {
-        p.y = -20;
-        p.x = Math.random() * (W + 60);
-      }
-      if (p.x < -30) p.x = W + 20;
-    });
-    x.stroke();
-    if (t === 'tempestade') {
-      if (CLIMA.fl > 0) {
-        x.fillStyle = `rgba(255,255,255,${CLIMA.fl / 30})`;
-        x.fillRect(0, 0, W, H);
-        CLIMA.fl--;
-      } else if (!red && Math.random() < 0.004 * I) CLIMA.fl = 12;
-    }
+    desenhaChuva(W, H, x, t, I, red);
   } else if (t === 'neve') {
     x.fillStyle = 'rgba(255,255,255,.85)';
     CLIMA.ps.forEach(p => {
@@ -613,23 +635,7 @@ function desenhaClima() {
       }
     });
   } else if (t === 'folhas') {
-    CLIMA.ps.forEach(p => {
-      x.save();
-      x.translate(p.x, p.y);
-      x.rotate(p.a);
-      x.fillStyle = ['#c2410c', '#d97706', '#a16207', '#9a3412'][Math.floor(p.r * 4)];
-      x.beginPath();
-      x.ellipse(0, 0, 6, 3, 0, 0, 6.28);
-      x.fill();
-      x.restore();
-      p.y += 0.7 + p.v * 0.7;
-      p.x += 1.2 + Math.sin(p.a) * 0.8;
-      p.a += 0.03;
-      if (p.y > H + 10 || p.x > W + 10) {
-        p.y = -10;
-        p.x = Math.random() * W - 60;
-      }
-    });
+    desenhaFolhas(W, H, x);
   }
   CLIMA.raf = requestAnimationFrame(desenhaClima);
 }

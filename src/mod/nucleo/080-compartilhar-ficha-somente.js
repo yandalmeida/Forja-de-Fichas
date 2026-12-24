@@ -102,6 +102,72 @@ function situacaoDesenha() {
       `</div>`
   );
 }
+function aplicaGolpeAstuto(p, src, o, z) {
+  if (o.id === 'furtivo')
+    (z.g || []).forEach((k, i) => {
+      const G = GOLPES_ASTUTOS.find(x => x.k === k);
+      if (G.k === 'recua') {
+        if (src && idDoTurnoAtual(src)) gravaEconomia(src, { des: 1 });
+        avisaNaMesa('💨 Recuar: ande metade do deslocamento sem provocar ataques de oportunidade.');
+        return;
+      }
+      if (G.ca && src) {
+        const v = sorteiaFace(6);
+        pedeCondicoes([src.id], [], 'Postura de Aparo', { src: src.id, ca: v, n: 1, q: 'ini', anc: 'alvo' });
+        avisaNaMesa('🛡 Postura de Aparo: +' + v + ' na CA até o começo do seu próximo turno.');
+        return;
+      }
+      if (!G.at) {
+        avisaNaMesa('🎯 ' + G.n + ': ' + G.t + '.');
+        return;
+      }
+      setTimeout(
+        () =>
+          pedeSalvaguarda({
+            alvos: p.alvos.slice(),
+            at: G.at,
+            cd: o.cd,
+            nome: 'Golpe Astuto: ' + G.n,
+            cond: G.cond.length ? G.cond : null,
+            src: src ? src.id : undefined,
+            ef:
+              (G.cond.length || G.due) && G.k !== 'derruba'
+                ? {
+                    src: src ? src.id : null,
+                    ...(G.due ? { due: 1 } : {}),
+                    ...(G.min ? { ...duracaoDoEfeito('1 minuto'), rep: { at: G.at, cd: o.cd, q: 'fim' } } : { n: 1, q: 'fim', anc: 'alvo' })
+                  }
+                : null
+          }),
+        500 + i * 400
+      );
+    });
+}
+function aplicaManobra(p, src, o, z) {
+  if (o.id === 'manobra' && z.mn) {
+    const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === z.mn),
+      gr = p.alvos.filter(id => {
+        const t = MAPA.toks.get(id);
+        return M.tam && t && (+t.tam || 1) > M.tam;
+      });
+    if (gr.length) avisaNaMesa('Manobra ' + M.n + ': só funciona em criaturas Grandes ou menores.');
+    const al = p.alvos.filter(id => !gr.includes(id));
+    if (al.length)
+      setTimeout(() => {
+        pedeSalvaguarda({
+          alvos: al,
+          at: M.at,
+          cd: o.cdm,
+          nome: 'Manobra: ' + M.n,
+          cond: M.cond || (M.push ? [] : null),
+          src: src ? src.id : undefined,
+          // Empurrão: quem falhar é empurrado 4,5 m sozinho (empurra, 20-mesa/060)
+          ef: M.push ? { src: src ? src.id : null, emp: 1, mt: 4.5 } : M.ef ? { src: src ? src.id : null, ...M.ef } : null
+        });
+        if (M.k === 'desarme') avisaNaMesa('Desarmante: quem falhar larga aos pés um item que você escolher.');
+      }, 500);
+  }
+}
 function situacaoAplica(p, q) {
   const src = MAPA.toks.get(p.sitSrc),
     lista = p.sit.filter(o => q[o.id] && q[o.id].on),
@@ -129,68 +195,8 @@ function situacaoAplica(p, q) {
     if (o.id === 'maodano' && o.medico && src && p.alvos.length)
       pedeCondicoes(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
     if (o.id === 'furtivo') lamentoMarca(ficha, src, p.alvos); // Lamentos do Túmulo (40-ficha/192)
-    if (o.id === 'manobra' && z.mn) {
-      const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === z.mn),
-        gr = p.alvos.filter(id => {
-          const t = MAPA.toks.get(id);
-          return M.tam && t && (+t.tam || 1) > M.tam;
-        });
-      if (gr.length) avisaNaMesa('Manobra ' + M.n + ': só funciona em criaturas Grandes ou menores.');
-      const al = p.alvos.filter(id => !gr.includes(id));
-      if (al.length)
-        setTimeout(() => {
-          pedeSalvaguarda({
-            alvos: al,
-            at: M.at,
-            cd: o.cdm,
-            nome: 'Manobra: ' + M.n,
-            cond: M.cond || (M.push ? [] : null),
-            src: src ? src.id : undefined,
-            // Empurrão: quem falhar é empurrado 4,5 m sozinho (empurra, 20-mesa/060)
-            ef: M.push ? { src: src ? src.id : null, emp: 1, mt: 4.5 } : M.ef ? { src: src ? src.id : null, ...M.ef } : null
-          });
-          if (M.k === 'desarme') avisaNaMesa('Desarmante: quem falhar larga aos pés um item que você escolher.');
-        }, 500);
-    }
-    if (o.id === 'furtivo')
-      (z.g || []).forEach((k, i) => {
-        const G = GOLPES_ASTUTOS.find(x => x.k === k);
-        if (G.k === 'recua') {
-          if (src && idDoTurnoAtual(src)) gravaEconomia(src, { des: 1 });
-          avisaNaMesa('💨 Recuar: ande metade do deslocamento sem provocar ataques de oportunidade.');
-          return;
-        }
-        if (G.ca && src) {
-          const v = sorteiaFace(6);
-          pedeCondicoes([src.id], [], 'Postura de Aparo', { src: src.id, ca: v, n: 1, q: 'ini', anc: 'alvo' });
-          avisaNaMesa('🛡 Postura de Aparo: +' + v + ' na CA até o começo do seu próximo turno.');
-          return;
-        }
-        if (!G.at) {
-          avisaNaMesa('🎯 ' + G.n + ': ' + G.t + '.');
-          return;
-        }
-        setTimeout(
-          () =>
-            pedeSalvaguarda({
-              alvos: p.alvos.slice(),
-              at: G.at,
-              cd: o.cd,
-              nome: 'Golpe Astuto: ' + G.n,
-              cond: G.cond.length ? G.cond : null,
-              src: src ? src.id : undefined,
-              ef:
-                (G.cond.length || G.due) && G.k !== 'derruba'
-                  ? {
-                      src: src ? src.id : null,
-                      ...(G.due ? { due: 1 } : {}),
-                      ...(G.min ? { ...duracaoDoEfeito('1 minuto'), rep: { at: G.at, cd: o.cd, q: 'fim' } } : { n: 1, q: 'fim', anc: 'alvo' })
-                    }
-                  : null
-            }),
-          500 + i * 400
-        );
-      });
+    aplicaManobra(p, src, o, z);
+    aplicaGolpeAstuto(p, src, o, z);
   });
   if (ex.length) {
     p.expr = juntaDano(p.expr, ex);

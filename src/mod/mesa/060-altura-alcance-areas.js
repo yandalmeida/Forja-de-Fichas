@@ -373,71 +373,7 @@ function veFonteDoMedo(token) {
 function criticoDoAssassino(f, alvo, surpreso = surpresaDe(alvo)) {
   return f.sis === '2014' && nivelNaClasse(f, 'ladino') >= 3 && /assassino$/.test(subclasseDe(f, 'ladino')) && surpreso;
 }
-function vantagemNoAtaque(a, b, pt, alc) {
-  const o = { v: [], d: [], pen: 0, crit: false, dd: [], db: [], cob: 0, av: '' };
-  if (!SESSAO) return o;
-  if (a)
-    efeitosDoToken(a).forEach(e => {
-      if (e.da) o.dd.push([e.da, e.n]);
-    });
-  if (b)
-    efeitosDoToken(b).forEach(e => {
-      if (e.dc) o.db.push([e.dc, e.n]);
-    });
-  vantagemPeloAlcance(o, a, b, alc, pt);
-  if (!regraLigada('van')) return o;
-  if (a && b && regraMarcada('flq') && quadradosEntre(a, b) <= 1 && !(alc && alc.t === 'dist') && flanco(a, b)) o.v.push('Flanqueando');
-  if (a) {
-    const info = infoDoToken(a),
-      t = info.f && tracosDe(info.f);
-    if (t && t.fre && info.pv && info.pv[0] > 0 && info.pv[0] * 2 <= info.pv[1]) o.v.push('Frenesi Sangrento');
-    if (b && info.f && nivelNaClasse(info.f, 'ladino') >= 3 && /assassino$/.test(subclasseDe(info.f, 'ladino'))) {
-      if (naoAgiu(b)) o.v.push('Assassinar');
-      // 2014: acerto contra quem está surpreso é crítico
-      if (criticoDoAssassino(info.f, b)) o.crit = true;
-    }
-    // Agarrador (2024): vantagem contra quem você está agarrando
-    if (
-      b &&
-      info.f &&
-      info.f.sis !== '2014' &&
-      temTalento(info.f, ['agarrador']) &&
-      efeitosDoToken(b).some(e => (e.cond || []).includes('agarrado') && e.src === a.id)
-    )
-      o.v.push('Agarrador');
-    if (b && totemDoLoboAjuda(a, b)) o.v.push('Totem do Lobo'); // 40-ficha/192
-    if (totemDaAguiaProtege(b, pt)) o.d.push('Totem da Águia');
-    if (sintoniaDoUrsoAtrapalha(a, b)) o.d.push('Sintonia do Urso');
-  }
-  if (a) {
-    const condicoes = condicoesDe(a),
-      r14 = regraDe(a) === '2014';
-    ['caido', 'cego', 'contido', 'envenenado'].forEach(k => {
-      if (condicoes.includes(k)) o.d.push(nomeDaCondicao(k));
-    });
-    if (condicoes.includes('amedrontado') && veFonteDoMedo(a)) o.d.push(nomeDaCondicao('amedrontado'));
-    if (!r14 && b && condicoes.includes('agarrado')) {
-      const q = efeitosDoToken(a).find(e => (e.cond || []).includes('agarrado') && e.src);
-      if (q && q.src !== b.id) o.d.push('Agarrado por outro');
-    }
-    const x = exaustaoDe(a);
-    if (x) {
-      if (r14) {
-        if (x >= 3) o.d.push('Exausto ' + x);
-      } else o.pen -= 2 * x;
-    }
-    if (condicoes.includes('invisivel') && !(b && veInvisivel(b, a))) o.v.push('Invisível');
-    efeitosDoToken(a).forEach(e => {
-      if (+e.aa > 0) o.v.push(e.n);
-      if (+e.aa < 0 || (e.due && b && e.src && b.id !== e.src) || (e.dsrc && b && b.id === e.src)) o.d.push(e.n);
-    });
-    if (b && infoDoToken(a).mon && /aberra|celest|elemental|fada|fe[ée]ric|corruptor|[íi]nfero|morto/i.test(infoDoToken(a).mon.tipoM || ''))
-      efeitosDoToken(b).forEach(e => {
-        if (e.pz) o.d.push(e.n);
-      });
-    if (b && condicoes.length >= 0 && infoDoToken(a).f && temTalento(infoDoToken(a).f, ['as_fascinio']) && condicoesDe(b).includes('enfeiticado'))
-      o.v.push('Fascínio Traiçoeiro');
-  }
+function vantagemContraOAlvo(a, b, pt, o) {
   if (b) {
     const condicoes = condicoesDe(b),
       n = k => 'alvo ' + nomeDaCondicao(k);
@@ -468,6 +404,79 @@ function vantagemNoAtaque(a, b, pt, alc) {
     });
     if (perto && (condicoes.includes('paralisado') || condicoes.includes('inconsciente'))) o.crit = true;
   }
+}
+function vantagemDoAtacante(a, b, o) {
+  if (a) {
+    const condicoes = condicoesDe(a),
+      r14 = regraDe(a) === '2014';
+    ['caido', 'cego', 'contido', 'envenenado'].forEach(k => {
+      if (condicoes.includes(k)) o.d.push(nomeDaCondicao(k));
+    });
+    if (condicoes.includes('amedrontado') && veFonteDoMedo(a)) o.d.push(nomeDaCondicao('amedrontado'));
+    if (!r14 && b && condicoes.includes('agarrado')) {
+      const q = efeitosDoToken(a).find(e => (e.cond || []).includes('agarrado') && e.src);
+      if (q && q.src !== b.id) o.d.push('Agarrado por outro');
+    }
+    const x = exaustaoDe(a);
+    if (x) {
+      if (r14) {
+        if (x >= 3) o.d.push('Exausto ' + x);
+      } else o.pen -= 2 * x;
+    }
+    if (condicoes.includes('invisivel') && !(b && veInvisivel(b, a))) o.v.push('Invisível');
+    efeitosDoToken(a).forEach(e => {
+      if (+e.aa > 0) o.v.push(e.n);
+      if (+e.aa < 0 || (e.due && b && e.src && b.id !== e.src) || (e.dsrc && b && b.id === e.src)) o.d.push(e.n);
+    });
+    if (b && infoDoToken(a).mon && /aberra|celest|elemental|fada|fe[ée]ric|corruptor|[íi]nfero|morto/i.test(infoDoToken(a).mon.tipoM || ''))
+      efeitosDoToken(b).forEach(e => {
+        if (e.pz) o.d.push(e.n);
+      });
+    if (b && condicoes.length >= 0 && infoDoToken(a).f && temTalento(infoDoToken(a).f, ['as_fascinio']) && condicoesDe(b).includes('enfeiticado'))
+      o.v.push('Fascínio Traiçoeiro');
+  }
+}
+function vantagemPorTracos(a, b, pt, o) {
+  if (a) {
+    const info = infoDoToken(a),
+      t = info.f && tracosDe(info.f);
+    if (t && t.fre && info.pv && info.pv[0] > 0 && info.pv[0] * 2 <= info.pv[1]) o.v.push('Frenesi Sangrento');
+    if (b && info.f && nivelNaClasse(info.f, 'ladino') >= 3 && /assassino$/.test(subclasseDe(info.f, 'ladino'))) {
+      if (naoAgiu(b)) o.v.push('Assassinar');
+      // 2014: acerto contra quem está surpreso é crítico
+      if (criticoDoAssassino(info.f, b)) o.crit = true;
+    }
+    // Agarrador (2024): vantagem contra quem você está agarrando
+    if (
+      b &&
+      info.f &&
+      info.f.sis !== '2014' &&
+      temTalento(info.f, ['agarrador']) &&
+      efeitosDoToken(b).some(e => (e.cond || []).includes('agarrado') && e.src === a.id)
+    )
+      o.v.push('Agarrador');
+    if (b && totemDoLoboAjuda(a, b)) o.v.push('Totem do Lobo'); // 40-ficha/192
+    if (totemDaAguiaProtege(b, pt)) o.d.push('Totem da Águia');
+    if (sintoniaDoUrsoAtrapalha(a, b)) o.d.push('Sintonia do Urso');
+  }
+}
+function vantagemNoAtaque(a, b, pt, alc) {
+  const o = { v: [], d: [], pen: 0, crit: false, dd: [], db: [], cob: 0, av: '' };
+  if (!SESSAO) return o;
+  if (a)
+    efeitosDoToken(a).forEach(e => {
+      if (e.da) o.dd.push([e.da, e.n]);
+    });
+  if (b)
+    efeitosDoToken(b).forEach(e => {
+      if (e.dc) o.db.push([e.dc, e.n]);
+    });
+  vantagemPeloAlcance(o, a, b, alc, pt);
+  if (!regraLigada('van')) return o;
+  if (a && b && regraMarcada('flq') && quadradosEntre(a, b) <= 1 && !(alc && alc.t === 'dist') && flanco(a, b)) o.v.push('Flanqueando');
+  vantagemPorTracos(a, b, pt, o);
+  vantagemDoAtacante(a, b, o);
+  vantagemContraOAlvo(a, b, pt, o);
   return o;
 }
 /* salvaguardas e testes da criatura t */

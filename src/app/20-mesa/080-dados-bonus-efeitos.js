@@ -390,6 +390,25 @@ function magiaMaisBarata(ficha, contas, nome) {
   if (contas.pact && contas.pact.lv >= nv && contas.pact.q - (+ficha.pactUsed || 0) > 0) return { i, modo: 'pact', lv: contas.pact.lv, tx: 'espaço de pacto' };
   return null;
 }
+function poeAparar(ficha, contas, q, O, recursos) {
+  {
+    const g = recursos.find(z => z.id === 'sup'),
+      m = g && String(g.roll || '').match(/d(\d+)/),
+      n_ = g ? g.max - (+(ficha.res || {}).sup || 0) : 0;
+    if (q && q.c !== false && m && n_ > 0 && Object.values(ficha.esc || {}).some(L => Array.isArray(L) && L.includes('aparar'))) {
+      const b = ficha.sis === '2014' ? contas.m.des : Math.max(contas.m.des, contas.m.for);
+      O.push({
+        n: 'Aparar',
+        d: 'reduz 1d' + m[1] + comSinal(b) + ' · gasta 1 dado de superioridade (' + n_ + ')',
+        res: 'sup',
+        fx: y => {
+          const r = rolaExpressao('1d' + m[1] + comSinal(b));
+          return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
+        }
+      });
+    }
+  }
+}
 function reacaoFicha(ficha, contas, token, v, tipo, q, de) {
   const O = [],
     ev = b => q && q.n !== 20 && q.t < (q.ca ?? contas.ca) + b,
@@ -468,23 +487,7 @@ function reacaoFicha(ficha, contas, token, v, tipo, q, de) {
     (ficha.armas || []).some(w => w.ativa !== false && (w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(armaBase(w))))
   )
     O.push({ n: 'Duelista Defensivo', d: `CA ${ca + contas.pb} contra ${q.t}: o ataque erra`, fx: () => 0, ac: 1 });
-  {
-    const g = recursos.find(z => z.id === 'sup'),
-      m = g && String(g.roll || '').match(/d(\d+)/),
-      n_ = g ? g.max - (+(ficha.res || {}).sup || 0) : 0;
-    if (q && q.c !== false && m && n_ > 0 && Object.values(ficha.esc || {}).some(L => Array.isArray(L) && L.includes('aparar'))) {
-      const b = ficha.sis === '2014' ? contas.m.des : Math.max(contas.m.des, contas.m.for);
-      O.push({
-        n: 'Aparar',
-        d: 'reduz 1d' + m[1] + comSinal(b) + ' · gasta 1 dado de superioridade (' + n_ + ')',
-        res: 'sup',
-        fx: y => {
-          const r = rolaExpressao('1d' + m[1] + comSinal(b));
-          return { v: Math.max(0, y - r.total), tx: 'reduziu ' + r.total + ' · ' + r.det };
-        }
-      });
-    }
-  }
+  poeAparar(ficha, contas, q, O, recursos);
   const E_ = ele && magiaMaisBarata(ficha, contas, 'absorver elementos');
   if (E_)
     O.push({

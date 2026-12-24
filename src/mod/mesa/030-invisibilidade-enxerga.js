@@ -915,6 +915,25 @@ function pnjDoCyberpunkHTML(token, dados, st) {
     `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">`
   );
 }
+function aneisDeMarcacaoHTML(token, pode) {
+  let maximo = '';
+  if (pode)
+    maximo +=
+      `<label style="margin-top:10px">Anéis de marcação</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">` +
+      ANEL_COR.map(
+        ([c, n]) =>
+          `<button class="mtcor${((token.dados || {}).aneis || []).includes(c) ? ' on' : ''}" data-a="mpanel" data-id="${esc(token.id)}" data-v="${c}"` +
+          ` style="background:${c}" aria-label="Anel ${n}" title="${n}">` +
+          `</button>`
+      ).join('') +
+      `<span` +
+      ` style="flex:1">` +
+      (`</span><button class="btn sm${(token.dados || {}).trava ? ' pri' : ' ghost'}" data-a="mptrv" data-v="${esc(token.id)}">` +
+        ((token.dados || {}).trava ? '🔒 Posição travada' : '🔓 Travar posição') +
+        `</button>`) +
+      `</div>`;
+  return maximo;
+}
 function mapaSelecionadoExtra(token, info, pode) {
   const dados = token.dados || {},
     souMestre = SESSAO.souMestre,
@@ -1011,21 +1030,7 @@ function mapaSelecionadoExtra(token, info, pode) {
       ` class="mute">${esc(dd || 'nenhuma')}</small>` +
       `</div>`;
   }
-  if (pode)
-    maximo +=
-      `<label style="margin-top:10px">Anéis de marcação</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">` +
-      ANEL_COR.map(
-        ([c, n]) =>
-          `<button class="mtcor${((token.dados || {}).aneis || []).includes(c) ? ' on' : ''}" data-a="mpanel" data-id="${esc(token.id)}" data-v="${c}"` +
-          ` style="background:${c}" aria-label="Anel ${n}" title="${n}">` +
-          `</button>`
-      ).join('') +
-      `<span` +
-      ` style="flex:1">` +
-      (`</span><button class="btn sm${(token.dados || {}).trava ? ' pri' : ' ghost'}" data-a="mptrv" data-v="${esc(token.id)}">` +
-        ((token.dados || {}).trava ? '🔒 Posição travada' : '🔓 Travar posição') +
-        `</button>`) +
-      `</div>`;
+  maximo += aneisDeMarcacaoHTML(token, pode);
   if (pode && mapaTransforma(token))
     maximo +=
       `<label style="margin-top:10px">Segunda forma${info.ficha ? ' (transformação)' : ''}</label><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">` +

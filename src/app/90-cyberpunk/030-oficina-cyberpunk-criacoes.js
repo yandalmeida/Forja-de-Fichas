@@ -1,3 +1,42 @@
+function cpRegistraPnj(criacao, k, n) {
+  if (criacao.tipo === 'cpr_pnj' && window.CPR_INI) {
+    const N = (v, a, b, d) => {
+      v = Math.round(+v);
+      return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
+    };
+    window.CPR_INI.push({
+      k,
+      n,
+      nivel: ['capanga', 'tenente', 'mini', 'chefe'].includes(criacao.nivel) ? criacao.nivel : 'capanga',
+      pv: N(criacao.pv, 1, 999, 20),
+      pb: { cab: N(criacao.pbc, 0, 30, 0), corpo: N(criacao.pb, 0, 30, 0) },
+      at: { ref: N(criacao.ref, 0, 20, 6), mov: N(criacao.mov, 0, 20, 4) },
+      esq: N(criacao.esq, 0, 40, 0),
+      ...(+criacao.aut > 0 ? { aut: N(criacao.aut, 0, 40, 0) } : {}),
+      armas: (Array.isArray(criacao.armas) ? criacao.armas : []).slice(0, 4).map(w => ({
+        n: String(w.n || 'Arma').slice(0, 60),
+        tp: String(w.tp || 'pistola'),
+        dano: String(w.dano || '2d6').slice(0, 20),
+        base: N(w.base, 0, 40, 10),
+        cdt: N(w.cdt, 1, 9, 1),
+        ...(+w.cap > 0 ? { cap: N(w.cap, 1, 999, 1), mun: N(w.cap, 1, 999, 1) } : {}),
+        ...(w.tags
+          ? {
+              tags: String(w.tags)
+                .split(',')
+                .map(x => x.trim())
+                .filter(Boolean)
+                .slice(0, 6)
+            }
+          : {})
+      })),
+      cyber: [],
+      equip: [],
+      nota: String(criacao.tx || '').slice(0, 300),
+      hb: 1
+    });
+  }
+}
 /* ---------- Oficina de Cyberpunk: criações guardadas em CRIACOES (tipos cpr_*), injetadas no catálogo CPR com chave hb_<id> ---------- */
 function cpRegistraCriacoes() {
   if (!window.CPR) return;
@@ -51,43 +90,7 @@ function cpRegistraCriacoes() {
       ]);
     if (criacao.tipo === 'cpr_item') CPR.ITENS.push([k, n, Math.max(0, +criacao.custo || 0), criacao.tx || '']);
     if (criacao.tipo === 'cpr_qh') CPR.QUICKHACKS.push([n, [6, 8, 10, 12].includes(+criacao.dv) ? +criacao.dv : 6, criacao.tx || '', k]);
-    if (criacao.tipo === 'cpr_pnj' && window.CPR_INI) {
-      const N = (v, a, b, d) => {
-        v = Math.round(+v);
-        return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d;
-      };
-      window.CPR_INI.push({
-        k,
-        n,
-        nivel: ['capanga', 'tenente', 'mini', 'chefe'].includes(criacao.nivel) ? criacao.nivel : 'capanga',
-        pv: N(criacao.pv, 1, 999, 20),
-        pb: { cab: N(criacao.pbc, 0, 30, 0), corpo: N(criacao.pb, 0, 30, 0) },
-        at: { ref: N(criacao.ref, 0, 20, 6), mov: N(criacao.mov, 0, 20, 4) },
-        esq: N(criacao.esq, 0, 40, 0),
-        ...(+criacao.aut > 0 ? { aut: N(criacao.aut, 0, 40, 0) } : {}),
-        armas: (Array.isArray(criacao.armas) ? criacao.armas : []).slice(0, 4).map(w => ({
-          n: String(w.n || 'Arma').slice(0, 60),
-          tp: String(w.tp || 'pistola'),
-          dano: String(w.dano || '2d6').slice(0, 20),
-          base: N(w.base, 0, 40, 10),
-          cdt: N(w.cdt, 1, 9, 1),
-          ...(+w.cap > 0 ? { cap: N(w.cap, 1, 999, 1), mun: N(w.cap, 1, 999, 1) } : {}),
-          ...(w.tags
-            ? {
-                tags: String(w.tags)
-                  .split(',')
-                  .map(x => x.trim())
-                  .filter(Boolean)
-                  .slice(0, 6)
-              }
-            : {})
-        })),
-        cyber: [],
-        equip: [],
-        nota: String(criacao.tx || '').slice(0, 300),
-        hb: 1
-      });
-    }
+    cpRegistraPnj(criacao, k, n);
   });
   if (typeof cpDataPoolInvalida === 'function') cpDataPoolInvalida();
 }

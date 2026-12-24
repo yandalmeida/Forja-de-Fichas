@@ -130,46 +130,7 @@ function inspiracaoDeBardo() {
 /* avisos do site (salvou, copiou, falta escolher...) usam estes sinais no lugar de um número: saem num cartão pequeno e não entram
    no Histórico, que é só de rolagens */
 const SINAIS_DE_AVISO = new Set(['✓', '—', '✗', '✕', '!', '❗', '🔗']);
-function mostraRolagem(r) {
-  const aviso = SINAIS_DE_AVISO.has(r.total);
-  if (SESSAO) {
-    if (r.after && !r.after.kind) {
-      COMBATE.pend = r.after.alvos && r.after.alvos.length ? { ...r.after, crit: r.nat === 20 || r.isCrit } : null;
-      setTimeout(desenhaIniciativa, 0);
-    } else if (r.aplica) {
-      COMBATE.pend = null;
-      setTimeout(desenhaIniciativa, 0);
-    }
-  }
-  const el = $('#toast');
-  const cr = r.nat === 20 || r.isCrit;
-  el.className = 'toast show' + (aviso ? ' aviso' : cr ? ' crit' : r.nat === 1 ? ' fail' : '');
-  const tag =
-    r.nat === 20
-      ? '<div class="tag" style="color:var(--gold)">20 NATURAL!</div>'
-      : cr
-        ? `<div class="tag" style="color:var(--gold)">CRÍTICO${r.critTxt ? ' (' + esc(r.critTxt) + ')' : ' (' + r.nat + ' natural)'}</div>`
-        : r.nat === 1
-          ? '<div class="tag" style="color:var(--acc)">1 natural</div>'
-          : '';
-  el.innerHTML =
-    `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button><div class="l">${esc(r.label)}</div>` +
-    `<div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>${
-      r.aplica && MAPA.dnPend
-        ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MAPA.dnPend.alvos
-            .map(id => {
-              const t = MAPA.toks.get(id);
-              return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(infoDoToken(t).nome)}</button>` : '';
-            })
-            .join(
-              ''
-            )}${MAPA.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MAPA.dnPend.cura && !MAPA.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button` +
-          ` class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MAPA.dnPend.cura ? ' hidden' : ''}>½</button>` +
-          (`<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MAPA.dnPend.ig}" title="Este dano ignora resistências"${MAPA.dnPend.cura || !leTipoDeDano(MAPA.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar` +
-            ` resistência</button>${podeNL(MAPA.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MAPA.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`)
-        : ''
-    }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
-  danoEsperando = r.after ? { ...r.after, crit: cr } : null;
+function ofereceDepoisDoD20(r, el) {
   {
     const bi = SESSAO && r.nat != null && typeof r.total === 'number' && inspiracaoDeBardo();
     if (bi) {
@@ -206,6 +167,51 @@ function mostraRolagem(r) {
       el.appendChild(elemento);
     }
   }
+}
+function desenhaAvisoDaRolagem(r, el, cr, tag) {
+  el.innerHTML =
+    `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button><div class="l">${esc(r.label)}</div>` +
+    `<div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>${
+      r.aplica && MAPA.dnPend
+        ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MAPA.dnPend.alvos
+            .map(id => {
+              const t = MAPA.toks.get(id);
+              return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(infoDoToken(t).nome)}</button>` : '';
+            })
+            .join(
+              ''
+            )}${MAPA.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MAPA.dnPend.cura && !MAPA.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button` +
+          ` class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MAPA.dnPend.cura ? ' hidden' : ''}>½</button>` +
+          (`<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MAPA.dnPend.ig}" title="Este dano ignora resistências"${MAPA.dnPend.cura || !leTipoDeDano(MAPA.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar` +
+            ` resistência</button>${podeNL(MAPA.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MAPA.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`)
+        : ''
+    }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
+}
+function mostraRolagem(r) {
+  const aviso = SINAIS_DE_AVISO.has(r.total);
+  if (SESSAO) {
+    if (r.after && !r.after.kind) {
+      COMBATE.pend = r.after.alvos && r.after.alvos.length ? { ...r.after, crit: r.nat === 20 || r.isCrit } : null;
+      setTimeout(desenhaIniciativa, 0);
+    } else if (r.aplica) {
+      COMBATE.pend = null;
+      setTimeout(desenhaIniciativa, 0);
+    }
+  }
+  const el = $('#toast');
+  const cr = r.nat === 20 || r.isCrit;
+  el.className = 'toast show' + (aviso ? ' aviso' : cr ? ' crit' : r.nat === 1 ? ' fail' : '');
+  const tag =
+    r.nat === 20
+      ? '<div class="tag" style="color:var(--gold)">20 NATURAL!</div>'
+      : cr
+        ? `<div class="tag" style="color:var(--gold)">CRÍTICO${r.critTxt ? ' (' + esc(r.critTxt) + ')' : ' (' + r.nat + ' natural)'}</div>`
+        : r.nat === 1
+          ? '<div class="tag" style="color:var(--acc)">1 natural</div>'
+          : '';
+  desenhaAvisoDaRolagem(r, el, cr, tag);
+  danoEsperando = r.after ? { ...r.after, crit: cr } : null;
+  ofereceDepoisDoD20(r, el);
   if (typeof r.total === 'number' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const elemento = $('#tt');
     let i = 0;

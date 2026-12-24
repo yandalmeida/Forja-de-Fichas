@@ -318,6 +318,28 @@ async function cenaPoeAndares(cid, L) {
   }
   return de;
 }
+function linhasDeTokensDaCena(G, an) {
+  return (G.toks || []).map(token => {
+    const o = {
+      id: uid(),
+      sessao: SESSAO.id,
+      dono: usuarioLogado.id,
+      membro: null,
+      nome: token.nome || null,
+      cor: token.cor || null,
+      img: imagemSegura(token.img) || null,
+      x: +token.x || 0,
+      y: +token.y || 0,
+      tam: +token.tam || 1,
+      oculto: !!token.oculto
+    };
+    if (MAPA.v2 !== false) {
+      if (token.dados) o.dados = an(token.dados);
+      if (imagemSegura(token.img2)) o.img2 = token.img2;
+    }
+    return o;
+  });
+}
 async function cenaCarrega(id) {
   const elemento = $('#cn-st');
   if (elemento) elemento.textContent = 'Carregando a cena…';
@@ -376,26 +398,7 @@ async function cenaCarrega(id) {
       if (q !== andarDe(token)) await salvaDadosDoToken(token, { and: q || undefined });
     }
   }
-  const rows = (G.toks || []).map(token => {
-    const o = {
-      id: uid(),
-      sessao: SESSAO.id,
-      dono: usuarioLogado.id,
-      membro: null,
-      nome: token.nome || null,
-      cor: token.cor || null,
-      img: imagemSegura(token.img) || null,
-      x: +token.x || 0,
-      y: +token.y || 0,
-      tam: +token.tam || 1,
-      oculto: !!token.oculto
-    };
-    if (MAPA.v2 !== false) {
-      if (token.dados) o.dados = an(token.dados);
-      if (imagemSegura(token.img2)) o.img2 = token.img2;
-    }
-    return o;
-  });
+  const rows = linhasDeTokensDaCena(G, an);
   if (rows.length) {
     const ri = await SUPABASE.from('sessao_tokens').insert(rows);
     if (ri && ri.error) avisaNaMesa('Alguns tokens da cena não puderam ser criados: ' + ri.error.message);
@@ -600,6 +603,79 @@ function saqueChecaNovo() {
 /* ---- efeitos sonoros ----
    Os prontos são desenhados aqui, em código (nenhum arquivo de terceiros). Os do mestre ficam na tabela "sons". */
 const GRUPOS_DE_SOM = ['Combate', 'Magia', 'Cenário', 'Criaturas', 'Momentos', 'Contínuos'];
+function ruidoDoKit(c, o, nb, x) {
+  const { f = 1000, q = 0.7, tp: tipo = 'lowpass', v = 0.3, lfo } = x,
+    n = c.createBufferSource(),
+    b = c.createBiquadFilter(),
+    g = c.createGain();
+  n.buffer = nb;
+  n.loop = true;
+  b.type = tipo;
+  b.frequency.value = f;
+  b.Q.value = q;
+  g.gain.value = v;
+  if (lfo) {
+    const l = c.createOscillator(),
+      lg = c.createGain();
+    l.frequency.value = lfo[0];
+    lg.gain.value = v * lfo[1];
+    l.connect(lg);
+    lg.connect(g.gain);
+    l.start();
+    if (lfo[2]) {
+      const fg = c.createGain();
+      fg.gain.value = lfo[2];
+      l.connect(fg);
+      fg.connect(b.frequency);
+    }
+  }
+  n.connect(b);
+  b.connect(g);
+  g.connect(o);
+  n.start(0);
+}
+function tomDoKit(c, env, t, d, x) {
+  const { w = 'sine', f = 440, f2, v = 0.5, a = 0.005, h = 0, lp, vib, trem } = x || {},
+    n = c.createOscillator();
+  n.type = w;
+  n.frequency.setValueAtTime(f, t);
+  [].concat(f2 || []).forEach((y, i, L) => n.frequency.exponentialRampToValueAtTime(y, t + (d * (i + 1)) / L.length));
+  let sai = env(t, d, v, a, h);
+  if (trem) {
+    const g = c.createGain(),
+      l = c.createOscillator(),
+      lg = c.createGain();
+    g.gain.value = 1 - trem[1] / 2;
+    l.frequency.value = trem[0];
+    lg.gain.value = trem[1] / 2;
+    l.connect(lg);
+    lg.connect(g.gain);
+    l.start(t);
+    l.stop(t + d);
+    g.connect(sai);
+    sai = g;
+  }
+  if (lp) {
+    const b = c.createBiquadFilter();
+    b.type = 'lowpass';
+    b.frequency.value = lp;
+    b.connect(sai);
+    sai = b;
+  }
+  if (vib) {
+    const l = c.createOscillator(),
+      lg = c.createGain();
+    l.frequency.value = vib[0];
+    lg.gain.value = vib[1];
+    l.connect(lg);
+    lg.connect(n.frequency);
+    l.start(t);
+    l.stop(t + d);
+  }
+  n.connect(sai);
+  n.start(t);
+  n.stop(t + d + 0.02);
+}
 /* r = ruído filtrado, s = tom, m = vários tons de metal; tempos em segundos */
 const somKit = (c, o, rnd) => {
   const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate),
@@ -632,81 +708,14 @@ const somKit = (c, o, rnd) => {
       n.stop(t + d + 0.02);
     },
     s(t, d, x) {
-      const { w = 'sine', f = 440, f2, v = 0.5, a = 0.005, h = 0, lp, vib, trem } = x || {},
-        n = c.createOscillator();
-      n.type = w;
-      n.frequency.setValueAtTime(f, t);
-      [].concat(f2 || []).forEach((y, i, L) => n.frequency.exponentialRampToValueAtTime(y, t + (d * (i + 1)) / L.length));
-      let sai = env(t, d, v, a, h);
-      if (trem) {
-        const g = c.createGain(),
-          l = c.createOscillator(),
-          lg = c.createGain();
-        g.gain.value = 1 - trem[1] / 2;
-        l.frequency.value = trem[0];
-        lg.gain.value = trem[1] / 2;
-        l.connect(lg);
-        lg.connect(g.gain);
-        l.start(t);
-        l.stop(t + d);
-        g.connect(sai);
-        sai = g;
-      }
-      if (lp) {
-        const b = c.createBiquadFilter();
-        b.type = 'lowpass';
-        b.frequency.value = lp;
-        b.connect(sai);
-        sai = b;
-      }
-      if (vib) {
-        const l = c.createOscillator(),
-          lg = c.createGain();
-        l.frequency.value = vib[0];
-        lg.gain.value = vib[1];
-        l.connect(lg);
-        lg.connect(n.frequency);
-        l.start(t);
-        l.stop(t + d);
-      }
-      n.connect(sai);
-      n.start(t);
-      n.stop(t + d + 0.02);
+      tomDoKit(c, env, t, d, x);
     },
     m(t, d, L, v, w) {
       L.forEach((f, i) => K.s(t, d * (1 - i * 0.09), { w: w || 'triangle', f, v: (v || 0.3) / (1 + i * 0.35) }));
     },
     /* ruído contínuo, com ondulação lenta */
     n(d, x) {
-      const { f = 1000, q = 0.7, tp: tipo = 'lowpass', v = 0.3, lfo } = x,
-        n = c.createBufferSource(),
-        b = c.createBiquadFilter(),
-        g = c.createGain();
-      n.buffer = nb;
-      n.loop = true;
-      b.type = tipo;
-      b.frequency.value = f;
-      b.Q.value = q;
-      g.gain.value = v;
-      if (lfo) {
-        const l = c.createOscillator(),
-          lg = c.createGain();
-        l.frequency.value = lfo[0];
-        lg.gain.value = v * lfo[1];
-        l.connect(lg);
-        lg.connect(g.gain);
-        l.start();
-        if (lfo[2]) {
-          const fg = c.createGain();
-          fg.gain.value = lfo[2];
-          l.connect(fg);
-          fg.connect(b.frequency);
-        }
-      }
-      n.connect(b);
-      b.connect(g);
-      g.connect(o);
-      n.start(0);
+      ruidoDoKit(c, o, nb, x);
     }
   };
   return K;

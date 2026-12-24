@@ -334,6 +334,23 @@ function andarParaNetrunnerHTML(arquitetura, andar, indice, estado) {
   return `<div class="netand${aqui ? ' aqui' : ''}${emRamo}"><b class="netn">${indice + 1}</b><span>${conteudo}</span><span class="row netacs">${botoes}</span></div>`;
 }
 
+function botoesDeDescerHTML(estado, bloqueado, caminhos, fim) {
+  return fim
+    ? `<button class="btn pri" disabled>⬇ Descer</button>`
+    : caminhos
+        .map(
+          j =>
+            `<button class="btn pri" data-a="netDesce" data-v="${j}"${bloqueado ? ' disabled' : ''}>
+      ⬇ ` +
+            (estado.andar < 0
+              ? 'Abrir o primeiro andar'
+              : caminhos.length > 1
+                ? 'Descer para o andar ' + (j + 1) + (j !== estado.andar + 1 ? ' (ramo)' : '')
+                : 'Descer um andar') +
+            `</button>`
+        )
+        .join('');
+}
 function arquiteturaHTML(arquitetura) {
   const dados = arquitetura.dados;
   const mestre = SESSAO.souMestre;
@@ -384,21 +401,7 @@ function arquiteturaHTML(arquitetura) {
   const caminhos = abaixoDe(dados.andares, estado.andar);
   const fim = !caminhos.length;
   const ultimo = dados.andares.length > 0 && estado.andar === ultimoAndar(dados.andares);
-  const desce = fim
-    ? `<button class="btn pri" disabled>⬇ Descer</button>`
-    : caminhos
-        .map(
-          j =>
-            `<button class="btn pri" data-a="netDesce" data-v="${j}"${bloqueado ? ' disabled' : ''}>
-      ⬇ ` +
-            (estado.andar < 0
-              ? 'Abrir o primeiro andar'
-              : caminhos.length > 1
-                ? 'Descer para o andar ' + (j + 1) + (j !== estado.andar + 1 ? ' (ramo)' : '')
-                : 'Descer um andar') +
-            `</button>`
-        )
-        .join('');
+  const desce = botoesDeDescerHTML(estado, bloqueado, caminhos, fim);
   const sobe = estado.andar >= 0 ? '<button class="btn ghost" data-a="netSobe">⬆ Subir</button>' : '';
   return (
     `<div class="card netarq">${cabecalho}${fichaNet ? turnoHTML(fichaNet, estado) : ''}
