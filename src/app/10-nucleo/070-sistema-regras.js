@@ -26,7 +26,6 @@ const SISTEMAS = {
     icone: '★',
     proximo: 'cpr',
     temaFixo: true,
-    fonte: 'Oxanium:wght@600;800',
     consulta: { nome: 'Holocron', curto: 'Holocron', desc: 'Enciclopédia da galáxia' },
     oficina: 'Crie conteúdo próprio',
     exemplo: false,
@@ -40,7 +39,6 @@ const SISTEMAS = {
     icone: '⚡',
     proximo: 'dnd',
     temaFixo: true,
-    fonte: 'Orbitron:wght@600;800',
     consulta: { nome: 'Data Pool', curto: 'Data Pool', desc: 'Consulta da Rede' },
     oficina: 'Armas, cyberware e mais',
     exemplo: false,
@@ -140,7 +138,6 @@ function aplicaPerfil() {
   telasDoModo();
   {
     const S = SISTEMAS[modoDoSite()];
-    if (S.fonte) carregaFonte(['', '', '', S.fonte]);
     document.querySelectorAll('[data-a=sis][data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === modoDoSite())));
     const elemento = document.getElementById('sisBt');
     if (elemento) {

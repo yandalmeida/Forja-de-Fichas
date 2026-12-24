@@ -6,7 +6,7 @@ def ok(n,c,x=''):
     F[0 if c else 1]+=1;print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)[:400]))
 r=subprocess.run(['node',os.path.join(RAIZ,'construir.js')],capture_output=True,text=True);ok('construir.js termina sem erro',r.returncode==0,r.stderr)
 le=lambda *p:open(os.path.join(*p),encoding='utf8').read()
-src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj)
+src=le(RAIZ,'index.html');html=le(PUB,'index.html');dj=os.listdir(os.path.join(PUB,'d'));tudo=''.join(le(PUB,'d',f) for f in dj if not f.endswith('.woff2'))
 falt=[m[:60] for a,m in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',src) if 'importmap' not in a and m.strip() and m.lstrip('\n') not in tudo+html];ok('nenhum script do index.html ficou de fora',not falt,falt)
 ok('cada módulo de src/mod/ vira um arquivo e entra no mapa de módulos',all(any(f.startswith('mod-'+n+'-') for f in dj) and '"mod/'+n+'"' in html for n in os.listdir(os.path.join(RAIZ,'src','mod'))) and '<script type="importmap">' in html)
 # a página leva só o HTML das telas (o CSS vai num arquivo com hash); o limite acusa se um catálogo ou o CSS vazar para dentro dela
@@ -21,7 +21,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if 'srd' in p:time.sleep(MODO['atraso'])
         f=os.path.join(PUB,p)
         if (MODO['cai'] and MODO['cai'] in p) or not os.path.isfile(f):s.send_response(404);s.end_headers();return
-        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css','webp':'image/webp'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
+        b=open(f,'rb').read();s.send_response(200);s.send_header('Content-Type',{'html':'text/html','js':'text/javascript','json':'application/json','css':'text/css','webp':'image/webp','woff2':'font/woff2'}[p.split('.')[-1]]+'; charset=utf-8');s.send_header('Content-Length',str(len(b)));s.end_headers()
         try:s.wfile.write(b)
         except OSError:pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start();U=f'http://127.0.0.1:{srv.server_port}/'
@@ -32,8 +32,10 @@ with sync_playwright() as p:
         if semconta:g.add_init_script("localStorage.setItem('forja.semconta','1')")
         g.goto(U+h);g.wait_for_timeout(900);return g
     g=abre();ok('abre no início sem erros',g.locator('#v-inicio').is_visible() and not g.errs,g.errs);g.wait_for_timeout(1500)
+    letras=g.evaluate("document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family.replace(/['\"]/g,'')))")
+    ok('letras vêm do próprio site, sem pedir nada ao Google',{'Manrope','Cinzel'}<=set(letras) and 'googleapis.com/css2' not in html and any('letra-manrope-' in x for x in PED),letras)
     ok('dados pesados chegam sozinhos',g.evaluate("!!window.SRD52&&typeof SRDMON!=='undefined'"));ok('biblioteca do banco vem do próprio site',g.evaluate("!!(window.supabase&&window.supabase.createClient)") and any('supabase' in x for x in PED));g.context.close()
-    g=abre();x=g.evaluate("()=>new Promise(r=>{window.__x=0;const v=[];document.addEventListener('securitypolicyviolation',e=>v.push(e.violatedDirective));const d=document.createElement('div');d.innerHTML='<img src=x onerror=\"window.__x=1\">';document.body.appendChild(d);const s=document.createElement('script');s.textContent='window.__x=2';document.body.appendChild(s);const z=document.createElement('script');z.src='https://cdn.jsdelivr.net/npm/x';document.body.appendChild(z);setTimeout(()=>r([window.__x,v.length]),600)})");ok('navegador recusa código que não é do site',x[0]==0 and x[1]>=3,x);ok('letras do site continuam ligadas',g.evaluate("document.querySelector('link[href*=googleapis][rel=stylesheet]').media!=='x'"));g.context.close()
+    g=abre();x=g.evaluate("()=>new Promise(r=>{window.__x=0;const v=[];document.addEventListener('securitypolicyviolation',e=>v.push(e.violatedDirective));const d=document.createElement('div');d.innerHTML='<img src=x onerror=\"window.__x=1\">';document.body.appendChild(d);const s=document.createElement('script');s.textContent='window.__x=2';document.body.appendChild(s);const z=document.createElement('script');z.src='https://cdn.jsdelivr.net/npm/x';document.body.appendChild(z);setTimeout(()=>r([window.__x,v.length]),600)})");ok('navegador recusa código que não é do site',x[0]==0 and x[1]>=3,x);g.context.close()
     MODO['atraso']=2.5;g=abre();ok('primeira tela não espera os dados pesados',g.locator('#v-inicio').is_visible() and not g.evaluate("!!window.SRD52"))
     g.click('[data-a=exemplo]');g.wait_for_timeout(300);g.locator('[data-a=tab][data-v=magias]').click();g.locator('[data-a=infomag]').first.click();g.wait_for_timeout(300);ok('toque em magia espera o texto',g.locator('#modalroot').inner_text()=='');g.wait_for_timeout(4500)
     tx=g.locator('#modalroot').inner_text();ok('e abre com o texto completo',len(tx)>250,tx);ok('ficha sem erros',not g.errs,g.errs);g.context.close()

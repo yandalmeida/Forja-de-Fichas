@@ -55,7 +55,7 @@ fundos animados podem ser mais leves no celular.
 - **Cartões (A4):** `.card.fc` não é mais um botão (tinha outros dentro). O clique vale no cartão inteiro; no teclado e no leitor de tela, o botão é o nome
   (`botaoDoCartao(nome)`, `.fcabre`, em `30-telas/050-inicio.js`). Cartão novo: use essa função e não ponha `role="button"`.
 - **Letra (A5):** nenhum texto do site abaixo de 12 px. Rótulo que não couber em 360 px ganha nome curto e `aria-label` (barra do pé do Cyberpunk: "Equip.").
-- Falta do relatório: juntar as medidas do CSS e as letras no próprio site (O8).
+- Falta do relatório: juntar as medidas do CSS.
 
 ## Falta
 - Publicado com o ok do dono em 23/12/2026 (ver a versão "Visual mais claro e combate melhor no celular").

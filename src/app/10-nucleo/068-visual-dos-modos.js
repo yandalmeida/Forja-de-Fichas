@@ -39,20 +39,20 @@ function fundosDoModo(modo) {
   if (modo === 'cpr' && typeof CP_FUNDOS !== 'undefined') return CP_FUNDOS.filter(([k]) => k !== 'cidade');
   return [];
 }
-/* letras dos títulos: [chave, nome, família CSS, família do Google Fonts] */
+/* letras dos títulos: [chave, nome, família CSS, família no Google Fonts, se não for uma das do site (letras/)] */
 const FONTES_DOS_MODOS = {
   cpr: [
-    ['', 'Orbitron (padrão)', "'Orbitron','Arial Black',system-ui,sans-serif", 'Orbitron:wght@600;800'],
+    ['', 'Orbitron (padrão)', "'Orbitron','Arial Black',system-ui,sans-serif"],
     ['terminal', 'Terminal', "'Share Tech Mono',ui-monospace,monospace", 'Share+Tech+Mono'],
     ['corpo', 'Corporação', "'Rajdhani','Arial Narrow',system-ui,sans-serif", 'Rajdhani:wght@600;700'],
     ['neon', 'Letreiro neon', "'Audiowide','Arial Black',system-ui,sans-serif", 'Audiowide'],
     ['rua', 'Pichação da Rua', "'Bebas Neue','Arial Narrow',system-ui,sans-serif", 'Bebas+Neue']
   ],
   sw5e: [
-    ['', 'Oxanium (padrão)', "'Oxanium','Arial Black',system-ui,sans-serif", 'Oxanium:wght@600;800'],
+    ['', 'Oxanium (padrão)', "'Oxanium','Arial Black',system-ui,sans-serif"],
     ['painel', 'Painel de nave', "'Michroma','Arial Black',system-ui,sans-serif", 'Michroma'],
     ['holo', 'Holograma', "'Exo 2',system-ui,sans-serif", 'Exo+2:wght@700;800'],
-    ['imperial', 'Imperial', "'Orbitron','Arial Black',system-ui,sans-serif", 'Orbitron:wght@600;800'],
+    ['imperial', 'Imperial', "'Orbitron','Arial Black',system-ui,sans-serif"],
     ['cantina', 'Cantina', "'Audiowide','Arial Black',system-ui,sans-serif", 'Audiowide']
   ]
 };

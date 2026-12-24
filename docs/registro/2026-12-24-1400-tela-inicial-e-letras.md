@@ -1,0 +1,1 @@
+- 24/12/2026 (conta 1): V10, A4, A5 do relatório e letras do site em `letras/` (sem Google na abertura).

@@ -244,7 +244,10 @@ ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&
   em `src/mod/`. Simulado nas 21 últimas versões: o código desses módulos baixado de novo cai de 148 KB para 64 KB por versão (comprimido); a primeira visita baixa 26 KB a mais.
   `modulo()` pede todos os pedaços de uma vez (`window.MODULOS_JUNTOS`, `modulepreload`): carregar a mesa num celular com 4G lento foi de 4,6 s para 3,2 s.
 - As `999-ponte.js` perderam as listas de nomes (~1.200 linhas mantidas à mão, com ~170 funções faltando): o montador põe tudo no `window`.
-- Próximo: `mesa/900-acoes.js` (132 KB) e `ficha/900-acoes.js` (97 KB) são os maiores pedaços; letras no próprio site.
+- Próximo: `mesa/900-acoes.js` (132 KB) e `ficha/900-acoes.js` (97 KB) são os maiores pedaços.
+- **Letras no próprio site (O8, 24/12/2026):** `letras/*.woff2` (Manrope, Cinzel, Bricolage, Oxanium, Orbitron; licença em `letras/LICENCA.txt`), declaradas em
+  `10-base/05-letras.css`; o `construir.js` grava com hash em `d/`. Abrir o site não pede mais nada ao Google. As letras opcionais de Personalizar continuam no Google
+  (`carregaFonte`, quarto campo da lista). Letra nova do site: arquivo em `letras/`, uma linha no CSS e a lista sem o quarto campo.
 
 **Leva 6 (24/12/2026, conta 4):** 65 nomes curtos do Cyberpunk trocados (lista em `cyberpunk.md`); `renomear.js --cyberpunk` mexe só na área dele e
 `mesmo-codigo.js <commit> mapa.json` prova que só os nomes mudaram. `testes/calculos_cpr.py` (42 contas pela regra, grupo 1) e `cpCalcula` em funções
