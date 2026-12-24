@@ -173,8 +173,8 @@ function galhosDaArvore(ficha) {
       nome: 'Galhos da Árvore',
       src: token.id,
       cond: [],
-      ef: { src: token.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo' }
+      ef: { src: token.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', emp: 1, mt: -9 }
     });
-    avisaNaMesa('🌿 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, puxe o token dele para até 1,5 m de você; o deslocamento dele vira 0 neste turno.');
+    avisaNaMesa('🌿 Galhos da Árvore: FOR CD ' + cd + '. Se falhar, é puxado para perto de você e o deslocamento dele vira 0 neste turno.');
   });
 }

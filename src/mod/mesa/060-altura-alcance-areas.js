@@ -705,7 +705,8 @@ function poeEfeito(token, conds, de, molde) {
   }
   if (molde && molde.emp) {
     empurra(token, molde.src, molde.mt);
-    return [];
+    if (!molde.vel0) return [];
+    molde = { ...molde, emp: undefined }; // puxão com deslocamento 0 (Galhos da Árvore): o efeito continua
   }
   if (molde && molde.pp) {
     const r = resolvePericiaPassiva(token, de, molde);

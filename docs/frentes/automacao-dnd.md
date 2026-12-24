@@ -230,5 +230,6 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   em `vantagemNoAtaque`). Magia Potencializada (`COMBATE.metaPotencializada`, `magiaPotencializada` põe `rr` no dano; `rolaPartes` e
   `rolaExpressao` ganharam o contador `rerola`, `rerolaOsMenores` em 090-dados).
   Falta da leva 4: Magia Duplicada, Alce e Tigre (Totêmico de 2014, não estão nas escolhas), Toque Curativo e Grito Pavoroso das
-  invocações, Galhos da Árvore e Esmagador (feitos à mão), Cajado do Trovão e Relâmpago.
+  invocações, Esmagador (tamanho à mão), Cajado do Trovão e Relâmpago. Galhos da Árvore agora puxa sozinho (`emp`/`mt: -9` no efeito;
+  em `poeEfeito`, o empurrão com `vel0` não para o efeito).
 
