@@ -14,4 +14,4 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | sw5e | livre (publicado até 2026.12.26-y) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
 | design | livre (publicado até 2026.12.26-y) |
-| modernizacao | conta 4 · claude/moderniza5 · 24/12/2026 04:05 (única conta trabalhando, a pedido do dono: mexo no site inteiro) |
+| modernizacao | livre |
