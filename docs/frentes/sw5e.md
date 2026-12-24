@@ -152,7 +152,7 @@ poderes de Força/Tecnologia pagos com pontos.
     Aprimoramentos de Munição têm lista própria (`SW_LISTAS_DO_ARQUETIPO`); modificações valem para os engenheiros novos.
   - **Expandido num arquivo à parte:** o gerador grava `catalogos/sw5e.js` (básico) e `catalogos/sw5e_ec.js` (tudo com `pk`, `window.SW5E_EC`).
     No site, quem tem ficha que usa o pacote espera o arquivo antes da tela (`swEsperaCatalogo`, `faltaSw5e`); para os outros ele chega 3 s
-    depois da primeira tela (`swBuscaExpandidoDepois`), ou na hora em que ligam o pacote ou abrem o Holocron. `swJuntaExpandido` junta as tabelas e
+    depois da primeira tela (`emSegundoPlano`, em `10-nucleo/001`), ou na hora em que ligam o pacote ou abrem o Holocron. `swJuntaExpandido` junta as tabelas e
     `swRegistraTudo` pode rodar de novo sem repetir nada. As contagens do interruptor vêm de `SW5E.EXTRAS`. Teste em `construcao.py`.
   - Só como texto: efeitos das habilidades, companheiros, droides e espíritos (fichas em texto corrido).
 - **Falta (conteúdo):** leva 4, equipamento EC/WH, itens aprimorados e modificações. Depois a automação; a mesa do SW5e por último

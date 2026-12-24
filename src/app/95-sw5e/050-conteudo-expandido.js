@@ -25,9 +25,11 @@ function swPacotesHTML(packs, acao) {
 
 const avisaSemSw5e = () => toast2('Não deu para baixar o conteúdo do SW5e. Confira a conexão e tente de novo.');
 /* No site publicado, o arquivo do expandido (sw5e_ec.js) não atrasa a primeira tela: quem já tem ficha que o usa espera por ele
-   (faltaSw5e); para os outros ele chega em segundo plano, um pouco depois, só no modo SW5e. */
-function swBuscaExpandidoDepois() {
-  if (modoSis() !== 'sw5e' || !window.SW5E) return;
-  carregaSw5e(true).catch(() => {}); // sem conexão: tenta de novo quando alguém ligar o pacote ou abrir o Holocron
-}
-aoIniciar(() => setTimeout(swBuscaExpandidoDepois, 3000));
+   (faltaSw5e); para os outros ele chega em segundo plano (emSegundoPlano, 10-nucleo/001), só para quem joga no modo SW5e. */
+aoIniciar(() =>
+  emSegundoPlano(
+    () => carregaSw5e(true),
+    3000,
+    () => forJogador() && modoSis() === 'sw5e' && !!window.SW5E
+  )
+);

@@ -64,7 +64,6 @@ function swRegistraTudo() {
       try {
         norm(fichas[id]);
       } catch (e) {}
-  setTimeout(swBuscaExpandidoDepois, 3000);
 }
 /* alguma ficha deste aparelho ou o rascunho da criação usa o conteúdo expandido? */
 const swPrecisaDoExpandido = () => Object.values(fichas).some(f => !f.deleted && swUsaExpandido(f)) || (typeof w !== 'undefined' && !!w && swUsaExpandido(w));
