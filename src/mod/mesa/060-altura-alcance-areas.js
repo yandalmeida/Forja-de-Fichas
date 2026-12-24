@@ -439,12 +439,11 @@ function vantagemPorTracos(atacante, alvo, pt, conta) {
       // 2014: acerto contra quem está surpreso é crítico
       if (criticoDoAssassino(info.f, alvo)) conta.crit = true;
     }
-    // Agarrador (2024): vantagem contra quem você está agarrando
+    // Agarrador (2014 e 2024): vantagem contra quem você está agarrando
     if (
       alvo &&
       info.f &&
-      info.f.sis !== '2014' &&
-      temTalento(info.f, ['agarrador']) &&
+      temTalento(info.f, ['agarrador', 'agarrador14']) &&
       efeitosDoToken(alvo).some(e => (e.cond || []).includes('agarrado') && e.src === atacante.id)
     )
       conta.v.push('Agarrador');
