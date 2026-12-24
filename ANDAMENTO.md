@@ -7,10 +7,10 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | conta 2 · claude/dnd-subclasses-7b · 23/12/2026 23:45 (Sintonia Totêmica, Pastor, Cavaleiro Arcano, Magia Selvagem) |
 | conteudo-2014 | livre |
-| cyberpunk | conta 1 · claude/cpr-pedidos · 23/12/2026 21:10 (descanso do grupo e agarramento na mesa) |
+| cyberpunk | livre (descanso do grupo e agarramento publicados: 2026.12.26-l) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | livre (catálogo do Cyberpunk sob demanda publicado: 2026.12.26-b) |
+| organizacao | conta 1 · claude/visual-otimizacao · 24/12/2026 00:20 (otimização: abertura e peso) |
 | sw5e | conta 3 · claude/sw5e-expandido · 23/12/2026 23:40 (conteúdo expandido; automação depois, mesa por último) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
-| design | livre (revisão visual publicada: 2026.12.26-n; regras em docs/guia-visual.md) |
+| design | conta 1 · claude/visual-otimizacao · 24/12/2026 00:20 (visual do site; regras em docs/guia-visual.md) |
