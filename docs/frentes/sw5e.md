@@ -45,8 +45,6 @@ poderes de Força/Tecnologia pagos com pontos.
 - **E1c ✅ (22/12):** armadura natural (`caBase`: Wookiee e Weequay 13, Nautolano e Trandoshano 12) e armas naturais (`nat`: garras,
   Lutador Desarmado) extraídas das espécies (`extrai.py`, nomes em PT pela ordem `ordem_tr`); Alerta do SW5e = `fx.ini:'pb'`;
   créditos: a ficha de SW5e mostra um campo só, "Créditos (cr)", guardado em `moedas.po`.
-- **Falta (conteúdo):** conteúdo expandido (EC: 111 espécies, 96 arquétipos, 41 antecedentes, ~97 talentos) como pacote opcional
-  `sw5e_ec`, com textos próprios (mesmo fluxo: extrai → pt → gera). Fica para depois de E2–E4.
 - **E2 ✅ (22/12): poderes da Força e de Tecnologia.**
   - 399 poderes do livro básico (200 da Força, 199 de Tecnologia) com textos próprios (`ferramentas/sw5e/pt/poderes1..5.json`, chave
     "poderes"); mecânica da fonte (círculo, escola luz/sombra/universal/tecnologia, tempo, alcance, duração, concentração, salvaguarda,
@@ -124,6 +122,22 @@ poderes de Força/Tecnologia pagos com pontos.
   instrumentos: 24, `pt/equipamento2.json`).
 - **Conteúdo do livro básico completo.** Fora do livro básico (fica para "conteúdo expandido", se um dia): Expanded Content (EC),
   Wretched Hives (itens aprimorados, modificações), Starships (naves). Automação da mesa do SW5e não é prioridade (pedido do dono).
+- **Conteúdo expandido, leva 1 ✅ (23/12, conta 3): 111 espécies e 41 antecedentes** (livro "EC" da fonte).
+  - Pacote opcional por ficha: `f.packs` com `sw5e_ec`. `SW_PACOTES` e `pkSw(x)` em `10-nucleo/025`; no catálogo a entrada leva `pk:'ec'`
+    (livro novo = mais uma linha em `SW_PACOTES`). Desligado por padrão. O interruptor é `swPacotesHTML(packs, 'wpack'|'fpack')`
+    (`95-sw5e/050-conteudo-expandido.js`), no passo 1 da criação e no cartão Regras da aba Personagem. Desligar não apaga o que a ficha usa.
+    Com ele ligado, `optsSelo` separa a lista em "Livro básico e suas criações" e "Conteúdo expandido".
+  - `extrai.py`: `EXPANDIDO` diz que livros entram em cada tipo; `marca_livro` guarda `livro`. Só no expandido, `pericias_fixas` e
+    `idiomas_do_texto` leem frases mais variadas. Textos em `pt/especies_ec.json` e `pt/antecedentes_ec.json`.
+  - Três traços vêm cortados na fonte (Adaptação do nikto, Herança Kiffar, Mutação do theelin): as opções foram conferidas no EC 02 do GM Binder.
+  - Novo no motor: Robustez (`pv` por nível, também em Zabrak e Gamorreano), CA fixa (`caFixa`, colicoid), escolha com valores diferentes
+    (`esc.vs`, meio-humano +2/+1), tamanho Miúdo. Resistências que o livro básico perdia: veneno (Twi'lek, Devaroniano) e frio (Mon Calamari).
+  - Holocron: filtro por livro nas seções que misturam os dois. Testes: `sw5e_expandido.py` (grupo 3) e +3 em `calculos.py`.
+  - Só como texto (fica para a automação): poderes que a espécie dá, escolhas de perícia/ferramenta dos traços, linhagens do nikto, +1 na CA
+    de Pequeno e Ágil, teto de DES de Lento e Pesado, aumentos da outra espécie do meio-humano.
+- **Falta (conteúdo), na ordem:** leva 2, talentos (73 EC + 24 WH), poderes (66) e manobras (19); leva 3, 96 arquétipos (946 habilidades) e
+  257 opções de classe; leva 4, equipamento EC/WH, itens aprimorados e modificações. Depois a automação; a mesa do SW5e por último
+  (pedido do dono). O `sw5e.js` está com 644 KB (só quem usa SW5e baixa): na leva 3, pôr o expandido num arquivo à parte.
 **Guia dos textos em português** (o mesmo dado aos agentes; use para escrever textos novos): palavras próprias, nunca tradução frase a frase;
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de

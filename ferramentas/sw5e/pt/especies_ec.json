@@ -1,0 +1,3439 @@
+{
+ "abyssin": {
+  "nome": "Abyssin",
+  "nota": "Regeneração rápida, sobrevivente rústico, ataques selvagens, avesso à tecnologia.",
+  "bio": "Ciclopes grandalhões de braços compridos e postura curvada, os abyssin se curam numa velocidade espantosa. No deserto de Byss, onde perder sangue é perder água, isso é questão de vida ou morte.",
+  "tr": [
+   [
+    "Idiomas",
+    "Básico Galáctico e Abyssin (a escrita usa poucos símbolos simples)."
+   ],
+   [
+    "Regeneração Rápida",
+    "Como ação bônus, gasta um dado de vida para recuperar PV. Também pode gastar um com a reação, ao sofrer dano que não o deixe a 0 PV."
+   ],
+   [
+    "Sobrevivente Rústico",
+    "Proficiência em Sobrevivência. Adaptado naturalmente a climas quentes."
+   ],
+   [
+    "Ataques Selvagens",
+    "Num acerto crítico com ataque corpo a corpo com arma, rola mais um dos dados de dano da arma e soma ao dano extra do crítico."
+   ],
+   [
+    "Avesso à Tecnologia",
+    "Não usa poderes de tecnologia nem pega níveis em classes conjuradoras de tecnologia."
+   ]
+  ]
+ },
+ "advozse": {
+  "nome": "Advozse",
+  "nota": "Visão no escuro, couro grosso, chifre, morador da lava, vigilante.",
+  "bio": "De um chifre só e pele escura, os advozsec vêm de Riflor, um mundo de terremotos e vulcões. Tanta catástrofe os deixou pessimistas, cautelosos e bons de burocracia.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES."
+   ],
+   [
+    "Chifre",
+    "O chifre afiado é uma arma natural para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Advb."
+   ],
+   [
+    "Morador da Lava",
+    "Resistência a dano de fogo."
+   ],
+   [
+    "Vigilante",
+    "Ao rolar iniciativa, pode ter vantagem. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "aing_tii": {
+  "nome": "Aing-Tii",
+  "nota": "Placas ósseas, mente fechada, sensível à Força, cauda preênsil, sabedoria dos anciãos.",
+  "bio": "Os misteriosos monges aing-tii vivem perto da Fenda de Kathol, cobertos de placas ósseas pintadas com desenhos só seus. Não falam: entendem-se por gestos e por uma ligação muito própria com a Força.",
+  "tr": [
+   [
+    "Placas Ósseas",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Mente Fechada",
+    "Vantagem em salvaguardas de SAB e CAR contra poderes da Força."
+   ],
+   [
+    "Sensível à Força",
+    "Conhece o poder da Força à vontade empurrão/puxão da Força, usando SAB ou CAR (à escolha)."
+   ],
+   [
+    "Idiomas",
+    "Entende, lê e escreve Básico Galáctico e usa a comunicação por gestos dos aing-tii, mas não fala nem emite sons."
+   ],
+   [
+    "Cauda Preênsil",
+    "Usa a cauda para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Sabedoria dos Anciãos",
+    "Proficiência em Saber."
+   ]
+  ]
+ },
+ "aleena": {
+  "nome": "Aleena",
+  "nota": "Mordida, cosmopolita, fuga ágil, agilidade miúda, reflexos de corredor, porte pequeno.",
+  "bio": "Répteis baixinhos, de cabeça larga e reflexos fulminantes, os aleena têm um metabolismo que não para. São curiosos, falantes e grandes corredores.",
+  "tr": [
+   [
+    "Mordida",
+    "Os dentes afiados são uma arma natural para ataques desarmados, que causam 1d4 de dano cinético. Como ação bônus, faz um ataque especial com ela: se acertar, além do efeito normal, ganha PV temporários iguais ao mod. de CON (mínimo 1). O ataque especial volta num descanso curto ou longo."
+   ],
+   [
+    "Cosmopolita",
+    "Proficiência em Saber."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Aleena."
+   ],
+   [
+    "Fuga Ágil",
+    "Pode usar Desengajar ou Esconder como ação bônus em cada turno."
+   ],
+   [
+    "Agilidade Miúda",
+    "Atravessa o espaço de qualquer criatura maior que você."
+   ],
+   [
+    "Reflexos de Corredor",
+    "Num teste de atributo, ataque ou salvaguarda de DES, pode somar 1d4 depois de rolar, antes de saber o resultado. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "anomid": {
+  "nome": "Anomid",
+  "nota": "Exportador agrícola, curioso da tecnologia, resistência à tecnologia, gênio da tecnologia, vocalizador, rico.",
+  "bio": "De pele translúcida e sem cordas vocais, os anomid falam por um vocalizador que cobre parte do rosto. São técnicos ricos e viajados, vindos de Yablari.",
+  "tr": [
+   [
+    "Exportador Agrícola",
+    "Em testes de INT (Natureza ou Tecnologia) sobre comida, plantio ou máquinas agrícolas, conta como tendo especialização na perícia."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, falado pelo vocalizador."
+   ],
+   [
+    "Curioso da Tecnologia",
+    "Conhece o poder de tecnologia à vontade holograma menor. No 3º nível, conjura reparar droide uma vez por descanso longo; no 5º, imobilizar droide uma vez por descanso longo. Usa INT e precisa do wristpad."
+   ],
+   [
+    "Resistência à Tecnologia",
+    "Vantagem nas salvaguardas de DES e INT contra poderes de tecnologia."
+   ],
+   [
+    "Gênio da Tecnologia",
+    "Proficiência em Tecnologia."
+   ],
+   [
+    "Vocalizador",
+    "Não tem cordas vocais e fala por um vocalizador; sem ele, não consegue falar."
+   ],
+   [
+    "Rico",
+    "Na criação do personagem, começa com créditos extras: nível × bônus de proficiência × 1.000 cr."
+   ]
+  ]
+ },
+ "anx": {
+  "nome": "Anx",
+  "nota": "Olfato apurado, conhecimento anatômico, berro subsônico, golpes precisos.",
+  "bio": "Altos, curvados e de crista enorme em forma de lâmina, os anx mudam a cor dela conforme o humor. A gravidade forte de Gravlex Med fez deles gente pesada e paciente.",
+  "tr": [
+   [
+    "Olfato Apurado",
+    "Em testes de SAB (Percepção) com olfato, conta como tendo especialização na perícia."
+   ],
+   [
+    "Conhecimento Anatômico",
+    "Proficiência em Medicina."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Anx."
+   ],
+   [
+    "Berro Subsônico",
+    "Como ação, solta um cone de 4,5 m: cada criatura faz salvaguarda de SAB (CD 8 + proficiência + mod. de CON) e sofre 2d6 de dano sônico se falhar, metade se passar (4d6 no 5º nível, 6d6 no 11º, 8d6 no 17º). Não afeta constructos. Usos iguais ao bônus de proficiência por descanso longo."
+   ],
+   [
+    "Golpes Precisos",
+    "Ataques desarmados causam 1d4 de dano cinético. Como ação bônus, faz um ataque especial num ponto de pressão: se acertar, além do efeito normal, o alvo faz salvaguarda de CON (CD 8 + proficiência + mod. de CON) ou fica atordoado até o fim do próximo turno dele. Se ele falhar, o ataque especial só volta num descanso curto ou longo."
+   ]
+  ]
+ },
+ "anzellan": {
+  "nome": "Anzellan",
+  "nota": "Artesãos, atento aos detalhes, tamanico, franzino, pequeno e ágil, pele curtida, técnico, funileiro.",
+  "bio": "Do tamanho de uma mão, os anzellan enxergam detalhes microscópicos e consertam qualquer coisa miúda. São alegres, confiantes e muito requisitados como mecânicos.",
+  "tr": [
+   [
+    "Artesãos",
+    "Proficiência em uma ferramenta à escolha."
+   ],
+   [
+    "Atento aos Detalhes",
+    "Vantagem em testes de INT (Investigação) pela visão a até 1,5 m."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Anzellan."
+   ],
+   [
+    "Tamanico",
+    "Não usa escudos médios nem pesados, nem armas de duas mãos ou versáteis. Armas de uma mão só empunha com as duas, a não ser que sejam leves."
+   ],
+   [
+    "Franzino",
+    "Pequeno demais para bater forte: desvantagem nas salvaguardas de FOR, e soma no máximo +3 de FOR no ataque e no dano com armas."
+   ],
+   [
+    "Pequeno e Ágil",
+    "+1 na CA e vantagem nas salvaguardas de DES."
+   ],
+   [
+    "Pele Curtida",
+    "Adaptado naturalmente a climas quentes."
+   ],
+   [
+    "Técnico",
+    "Proficiência em Tecnologia."
+   ],
+   [
+    "Funileiro",
+    "Proficiência em ferramentas de funileiro. Com 1 hora e 100 créditos de material, monta uma engenhoca Miúda (CA 5, 1 PV); com a ação Usar Objeto ela faz uma pequena explosão ou, por 1 minuto, um barulho alto repetido, fumaça ou uma melodia suave. Mantém tantas engenhocas quanto o bônus de proficiência; cada uma para depois de 24 horas longe de você. Desmontar devolve o material."
+   ]
+  ]
+ },
+ "aqualish": {
+  "nome": "Aqualish",
+  "nota": "Agressivo, negociante de armas, visão no escuro, ameaçador, nadador.",
+  "bio": "Anfíbios de presas viradas para baixo e olhos grandes, os aqualish vêm do mundo oceânico de Ando. Têm fama de esquentados, e muitos fazem questão de honrá-la.",
+  "tr": [
+   [
+    "Agressivo",
+    "Como ação bônus, move-se até seu deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele."
+   ],
+   [
+    "Negociante de Armas",
+    "Em testes de CAR (Persuasão) para comprar ou vender armas, conta como tendo especialização na perícia."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Aqualish."
+   ],
+   [
+    "Ameaçador",
+    "Proficiência em Intimidação."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "arcona": {
+  "nome": "Arcona",
+  "nota": "Garras, esperto, vício fácil, couro grosso, faro aguçado, sentidos reptilianos.",
+  "bio": "De cabeça em forma de bigorna e olhos como bolas de gude, os arcona nasceram no calor seco de Cona. O sal é o vício que arruína muitos deles longe de casa.",
+  "tr": [
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Esperto",
+    "Proficiência em uma perícia de INT à escolha."
+   ],
+   [
+    "Vício Fácil",
+    "O sal o faz alucinar e as especiarias viciam com facilidade. Em compensação, tem vantagem nos testes para identificar sal ou especiaria e perceber se algo os contém."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura, a CA é 13 + mod. de DES. Adaptado naturalmente a climas quentes."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Arconese (ou o idioma da colônia em que cresceu)."
+   ],
+   [
+    "Sentidos Reptilianos",
+    "Em testes de SAB (Percepção) para sentir calor, conta como tendo especialização na perícia."
+   ]
+  ]
+ },
+ "ardennian": {
+  "nome": "Ardennian",
+  "nota": "Visão no escuro, quatro braços, filho da selva, máscara da natureza, pés preênseis, pernas fortes, escalador de árvores.",
+  "bio": "Símios de quatro braços e pés que agarram, os ardennian são pilotos e mecânicos natos. A vida em família nas copas de Ardennia os fez calorosos e corajosos.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Quatro Braços",
+    "Tem quatro braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Filho da Selva",
+    "Selva não conta como terreno difícil."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Ardennian."
+   ],
+   [
+    "Máscara da Natureza",
+    "Pode tentar se esconder mesmo só levemente encoberto por folhagem, chuva forte, neve, névoa e fenômenos naturais parecidos."
+   ],
+   [
+    "Pés Preênseis",
+    "Usa os pés para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Escalador de Árvores",
+    "Deslocamento de escalada de 7,5 m; vantagem em salvaguardas de FOR e testes de FOR (Atletismo) para escalar."
+   ]
+  ]
+ },
+ "arkanian": {
+  "nome": "Arkanian",
+  "nota": "Brilhantismo arkaniano, artesãos, visão no escuro, mente afiada, visão infravermelha, sensível ao sol.",
+  "bio": "Quase humanos, de olhos totalmente brancos e mãos de quatro dedos com garras, os arkanian são geneticistas brilhantes. O orgulho pela própria inteligência também é lendário.",
+  "tr": [
+   [
+    "Brilhantismo Arkaniano",
+    "Num teste de atributo, ataque ou salvaguarda de INT, pode somar 1d4 depois de rolar, antes de saber o resultado. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Artesãos",
+    "Proficiência em uma ferramenta à escolha."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Mente Afiada",
+    "Vantagem em salvaguardas de INT, SAB e CAR contra poderes da Força e de tecnologia."
+   ],
+   [
+    "Visão Infravermelha",
+    "Em testes de SAB (Percepção) pela visão, conta como tendo especialização na perícia."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Arkanian."
+   ],
+   [
+    "Sensível ao Sol",
+    "Desvantagem em ataques e em testes de SAB (Percepção) pela visão quando você, o alvo ou o que tenta ver está sob luz direta do sol."
+   ]
+  ]
+ },
+ "balosar": {
+  "nome": "Balosar",
+  "nota": "Audição aguçada, sentidos em alerta, temperador, resistência a toxinas.",
+  "bio": "Parecem humanos adoentados, mas escondem no cabelo um par de antenas retráteis que pressente o perigo. Balosar é tão poluído que quase nenhum veneno os abala.",
+  "tr": [
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Balosur."
+   ],
+   [
+    "Sentidos em Alerta",
+    "As antenas percebem o perigo: ao rolar iniciativa, pode ter vantagem; ou, se for surpreendido, age normalmente no primeiro turno. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Temperador",
+    "Proficiência em kit de especiarias."
+   ],
+   [
+    "Resistência a Toxinas",
+    "Vantagem em salvaguardas contra veneno e resistência a dano venenoso."
+   ]
+  ]
+ },
+ "barabel": {
+  "nome": "Barabel",
+  "nota": "Visão no escuro, couro grosso, caçador, cauda preênsil, dentes e garras.",
+  "bio": "Répteis caçadores de escamas escuras e duríssimas, os barabel vêm de Barab I, um mundo noturno. Respeitam muito os Jedi e pouco se assustam com qualquer outra coisa.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES. Adaptado naturalmente a climas frios."
+   ],
+   [
+    "Caçador",
+    "Proficiência em Sobrevivência."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Barabel."
+   ],
+   [
+    "Cauda Preênsil",
+    "Usa a cauda para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Dentes e Garras",
+    "Os dentes e as garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético. Como ação bônus, faz um ataque especial com as garras: se acertar, além do efeito normal, ganha PV temporários iguais ao mod. de CON (mínimo 1). O ataque especial volta num descanso curto ou longo."
+   ]
+  ]
+ },
+ "baragwin": {
+  "nome": "Baragwin",
+  "nota": "Negociante de armas, couro grosso, faro aguçado, empatia natural, viajante, fabricante de armas.",
+  "bio": "Corcundas, de cabeça enorme e pele grossa, os baragwin andam sem pressa e farejam até emoções. Espalhados pela galáxia há milênios, muitos fabricam e vendem armas.",
+  "tr": [
+   [
+    "Negociante de Armas",
+    "Em testes de CAR (Persuasão) para comprar ou vender armas, conta como tendo especialização na perícia."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Baragwinian."
+   ],
+   [
+    "Empatia Natural",
+    "Vantagem em testes de SAB (Intuição) para perceber emoções de humanoides e feras a até 3 m."
+   ],
+   [
+    "Viajante",
+    "Proficiência em Sobrevivência."
+   ],
+   [
+    "Fabricante de Armas",
+    "Proficiência em um à escolha: ferramentas de armeiro, kit de munições ou duas armas."
+   ]
+  ]
+ },
+ "besalisk": {
+  "nome": "Besalisk",
+  "nota": "Quatro braços, braços longos, compleição poderosa.",
+  "bio": "Corpulentos e de papo inflável, os besalisk machos têm quatro braços e as fêmeas podem ter até oito. São trabalhadores de Ojom, bons de conversa e de cozinha.",
+  "tr": [
+   [
+    "Quatro Braços",
+    "Tem quatro braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Besalisk."
+   ],
+   [
+    "Braços Longos",
+    "No seu turno, o alcance dos seus ataques corpo a corpo aumenta em 1,5 m."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ]
+  ]
+ },
+ "caamasi": {
+  "nome": "Caamasi",
+  "nota": "Apelo à paz, diplomático, faro aguçado, transferência Memnii, estudioso.",
+  "bio": "Cobertos de pelo dourado e arroxeado, os caamasi são pacifistas admirados em toda parte. Conseguem dividir lembranças marcantes com os outros, e o fim do seu mundo é uma das mais tristes.",
+  "tr": [
+   [
+    "Apelo à Paz",
+    "Como ação, exige que os inimigos busquem a paz: até o fim do seu próximo turno, inimigos a até 3 m que o vejam têm desvantagem nos ataques contra seus aliados. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Diplomático",
+    "Proficiência em Persuasão."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Caamasi."
+   ],
+   [
+    "Transferência Memnii",
+    "Como ação, tocando uma criatura, tenta partilhar lembranças: ela faz salvaguarda de INT (CD 8 + proficiência + mod. de INT) e pode escolher falhar. Se falhar, fica atordoada enquanto vive as suas memórias, por até 1 minuto (com a sua concentração) e enquanto você a tocar; repete a salvaguarda no fim de cada turno dela. Você encerra quando quiser. Não afeta droides, constructos nem insensíveis à Força. Uma vez por descanso longo."
+   ],
+   [
+    "Estudioso",
+    "Proficiência em Intuição."
+   ]
+  ]
+ },
+ "chadra_fan": {
+  "nome": "Chadra-Fan",
+  "nota": "Escalador, audição e olfato aguçados, segundo coração, funileiro, transe, porte pequeno.",
+  "bio": "Roedores peludos de focinho largo e orelhas imensas, os chadra-fan vêm de Chad. Vivem mexendo em engenhocas, e nem sempre se lembram do que elas deveriam fazer.",
+  "tr": [
+   [
+    "Escalador",
+    "Deslocamento de escalada de 7,5 m."
+   ],
+   [
+    "Audição e Olfato Aguçados",
+    "Vantagem em testes de SAB (Percepção) que envolvam audição ou olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Chadra-Fan."
+   ],
+   [
+    "Segundo Coração",
+    "Ao cair a 0 PV sem morrer na hora, fica com 1 PV. Uma vez por descanso longo."
+   ],
+   [
+    "Funileiro",
+    "Proficiência em ferramentas de funileiro. Com 1 hora e 100 créditos de material, monta uma engenhoca Miúda (CA 5, 1 PV); com a ação Usar Objeto ela faz uma pequena explosão ou, por 1 minuto, um barulho alto repetido, fumaça ou um cheiro insuportável. Mantém tantas engenhocas quanto o bônus de proficiência; cada uma para depois de 24 horas longe de você. Desmontar devolve o material."
+   ],
+   [
+    "Transe",
+    "Precisa de só 3 horas de sono no descanso longo (em vez de 6). Se o descanso for interrompido, basta completá-lo, sem recomeçar."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "chagrian": {
+  "nome": "Chagrian",
+  "nota": "Anfíbio, visão no escuro, resistência natural, nadador.",
+  "bio": "Anfíbios azulados, de chifres e apêndices carnudos que caem sobre os ombros, os chagrian cresceram sob a radiação de Champala. São educados e se dão bem na política.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Chagri."
+   ],
+   [
+    "Resistência Natural",
+    "Vantagem em salvaguardas contra veneno e resistência a dano venenoso."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "chevin": {
+  "nome": "Chevin",
+  "nota": "Couro grosso, audição aguçada, nômade, crânio grosso.",
+  "bio": "De focinho tão longo que quase toca o chão, os chevin farejam a presa sem tirar os olhos do horizonte. Muitos fizeram fortuna com negócios duvidosos, inclusive o de gente.",
+  "tr": [
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES. Adaptado naturalmente a climas quentes e frios."
+   ],
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Chevin."
+   ],
+   [
+    "Nômade",
+    "Proficiência em Sobrevivência."
+   ],
+   [
+    "Crânio Grosso",
+    "O crânio é uma arma natural para ataques desarmados, que causam 1d6 de dano cinético."
+   ]
+  ]
+ },
+ "chironian": {
+  "nome": "Chironian",
+  "nota": "Culto, corpo equino, cascos e chifres, investida poderosa.",
+  "bio": "Centauros de casco fendido, os chironian galopam pelas planícies de Chiron. Valorizam a cura, o ensino e a hospitalidade.",
+  "tr": [
+   [
+    "Culto",
+    "Proficiência em Saber."
+   ],
+   [
+    "Corpo Equino",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica). Em escaladas que pedem mãos e pés, cada 0,3 m custa 1,2 m extra. Uma criatura Média ou menor pode montar em você, e você continua agindo por conta própria."
+   ],
+   [
+    "Cascos e Chifres",
+    "Os cascos (e, conforme a idade, os chifres) são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Chironan."
+   ],
+   [
+    "Investida Poderosa",
+    "Ao acertar um ataque corpo a corpo com arma depois de andar pelo menos 3 m em linha reta, pode tentar derrubar o alvo no mesmo ataque. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "clawdite": {
+  "nome": "Clawdite",
+  "nota": "Instinto de mutante, metamorfo, rosto perturbador.",
+  "bio": "Répteis de Zolan que aprenderam a mudar de forma, os clawdite foram perseguidos por isso no próprio mundo. Muitos vivem de espionagem, de recompensas ou só de não serem notados.",
+  "tr": [
+   [
+    "Instinto de Mutante",
+    "Proficiência em duas perícias à escolha entre Enganação, Intimidação, Intuição e Persuasão."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Clawdite e mais um idioma à escolha."
+   ],
+   [
+    "Metamorfo",
+    "Como ação, muda aparência e voz: cor, cabelo, sexo, altura e peso (sem mudar de tamanho), e pode parecer de outra espécie que já tenha visto e que tenha os mesmos membros. Os números da ficha, a roupa e o equipamento não mudam. Dura até usar outra ação para voltar ou até morrer."
+   ],
+   [
+    "Rosto Perturbador",
+    "Quando uma criatura que você vê o ataca, usa a reação, antes de saber se acertou, para dar desvantagem ao ataque. Quem estiver a até 9 m e o vir descobre que você é metamorfo. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "codru_ji": {
+  "nome": "Codru-Ji",
+  "nota": "Quatro braços, couro grosso, audição aguçada, agarrador nato, transe.",
+  "bio": "Quase humanos de quatro braços, os codru-ji passam a infância com seis patas e pelo, e só depois ganham a forma adulta. Em Munto Codru, o sequestro cheio de regras é quase um esporte entre famílias.",
+  "tr": [
+   [
+    "Quatro Braços",
+    "Tem quatro braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES."
+   ],
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Codruese."
+   ],
+   [
+    "Agarrador Nato",
+    "Em testes de FOR (Atletismo) para agarrar, conta como tendo especialização na perícia."
+   ],
+   [
+    "Transe",
+    "Precisa de só 3 horas de sono no descanso longo (em vez de 6). Se o descanso for interrompido, basta completá-lo, sem recomeçar."
+   ]
+  ]
+ },
+ "colicoid": {
+  "nome": "Colicoid",
+  "nota": "Sentidos apurados, canibalizar, mente fechada, bola defensiva, carapaça natural, ferrão.",
+  "bio": "Insetoides altos, de carapaça dura e ferrão, os colicoid se enrolam em bola e se abrem de repente sobre a presa. São frios, calculistas e donos de grandes fábricas em Colla IV.",
+  "tr": [
+   [
+    "Sentidos Apurados",
+    "Proficiência em Percepção."
+   ],
+   [
+    "Canibalizar",
+    "Depois de 1 minuto devorando o corpo de uma fera ou humanoide, ganha PV temporários iguais ao mod. de CON (mínimo 1). Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Mente Fechada",
+    "Vantagem em salvaguardas de SAB e CAR contra poderes da Força."
+   ],
+   [
+    "Bola Defensiva",
+    "Ao usar Disparada sem empunhar escudo, soma metade do bônus de proficiência à CA até o começo do seu próximo turno."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Colicoid."
+   ],
+   [
+    "Carapaça Natural",
+    "A carapaça dá CA 17, sem somar DES, e armadura não ajuda. Pode usar escudo e somar o bônus dele."
+   ],
+   [
+    "Ferrão",
+    "O ferrão é uma arma natural para ataques desarmados, que causam 1d4 de dano cinético."
+   ]
+  ]
+ },
+ "culisetto": {
+  "nome": "Culisetto",
+  "nota": "Canibalizar, escalador, olhos compostos, salto poderoso, pés preênseis, pernas fortes, ataque surpresa, torpor, porte pequeno.",
+  "bio": "Parecidos com moscas do tamanho de uma criança, os culisetto se alimentam de sangue e voam bem. Poucos na galáxia confiam neles à primeira vista.",
+  "tr": [
+   [
+    "Canibalizar",
+    "Depois de 1 minuto devorando o corpo de uma fera ou humanoide, ganha PV temporários iguais ao mod. de CON (mínimo 1). Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Escalador",
+    "Deslocamento de escalada de 7,5 m."
+   ],
+   [
+    "Olhos Compostos",
+    "Em testes de SAB (Percepção) pela visão, conta como tendo especialização na perícia."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Culisetto."
+   ],
+   [
+    "Salto Poderoso",
+    "Ao acertar um ataque corpo a corpo com arma depois de saltar pelo menos 3 m em linha reta, pode tentar derrubar o alvo no mesmo ataque. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Pés Preênseis",
+    "Usa os pés para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Ataque Surpresa",
+    "Se surpreender uma criatura e acertá-la com um ataque no seu primeiro turno, causa 2d6 de dano extra. Uma vez por combate."
+   ],
+   [
+    "Torpor",
+    "Precisa de só 3 horas de sono no descanso longo (em vez de 6). Se o descanso for interrompido, basta completá-lo, sem recomeçar."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "dashade": {
+  "nome": "Dashade",
+  "nota": "Garras, contenda com a Força, dissipar calor, ameaçador, resistente à radiação.",
+  "bio": "Grandes répteis de garras curvas, os dashade resistem de forma natural à Força. Isso, somado à agressividade, fez deles assassinos famosos, quase extintos com o fim de Urkupp.",
+  "tr": [
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Contenda com a Força",
+    "Vantagem em salvaguardas de FOR e CON contra poderes da Força."
+   ],
+   [
+    "Dissipar Calor",
+    "Em testes de DES (Furtividade) para escapar de sensores e câmeras, conta como tendo especialização na perícia."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Dashadi."
+   ],
+   [
+    "Ameaçador",
+    "Proficiência em Intimidação."
+   ],
+   [
+    "Resistente à Radiação",
+    "Resistência a dano necrótico."
+   ]
+  ]
+ },
+ "defel": {
+  "nome": "Defel",
+  "nota": "Garras, visão no escuro, passo oculto, mineradores, sorrateiro, sensível ao sol, ataque surpresa, porte pequeno.",
+  "bio": "Chamados de espectros, os defel dobram a luz e somem nas sombras. Sob luz ultravioleta se vê o que são: criaturas baixas e peludas, de presas e garras.",
+  "tr": [
+   [
+    "Garras",
+    "As garras são uma arma natural para ataques desarmados, que causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 36 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Passo Oculto",
+    "Como ação bônus, fica invisível até o começo do seu próximo turno, ou até atacar, causar dano ou obrigar alguém a fazer uma salvaguarda. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Defel."
+   ],
+   [
+    "Mineradores",
+    "Proficiência em kit de sucateiro."
+   ],
+   [
+    "Sorrateiro",
+    "Proficiência em Furtividade."
+   ],
+   [
+    "Sensível ao Sol",
+    "Desvantagem em ataques e em testes de SAB (Percepção) pela visão quando você, o alvo ou o que tenta ver está sob luz direta do sol."
+   ],
+   [
+    "Ataque Surpresa",
+    "Se surpreender uma criatura e acertá-la com um ataque no seu primeiro turno, causa 2d6 de dano extra. Uma vez por combate."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "diathim": {
+  "nome": "Diathim",
+  "nota": "Fisiologia celeste, hipnose encantadora, voo, frágil, aura luminosa.",
+  "bio": "Seres alados de brilho intenso, os diathim aparecem como anjos nas lendas de muitos povos. Vivem nas luas de Iego e raramente se deixam estudar.",
+  "tr": [
+   [
+    "Fisiologia Celeste",
+    "Sobrevive um dia inteiro no vácuo do espaço."
+   ],
+   [
+    "Hipnose Encantadora",
+    "Sua aura psíquica influencia quem está por perto: ao tirar 1 num teste de CAR (Persuasão), rola de novo e fica com o novo resultado. Uma vez por descanso curto ou longo, trata um 9 ou menos no d20 de um teste de CAR como 10. Não afeta droides nem constructos."
+   ],
+   [
+    "Voo",
+    "Deslocamento de voo igual ao de caminhada, reduzido à metade com armadura média ou pesada."
+   ],
+   [
+    "Frágil",
+    "Corpo delicado: desvantagem nas salvaguardas de FOR, e soma no máximo +3 de FOR no ataque e no dano com armas."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e um idioma à escolha."
+   ],
+   [
+    "Aura Luminosa",
+    "A partir do 3º nível, como ação, irradia luz intensa por 1 minuto (ou até encerrar com ação bônus): luz plena num raio de 3 m e penumbra por mais 3 m. No fim de cada turno seu, você e cada criatura a até 3 m sofrem dano psíquico igual a metade do seu nível (para cima). Uma vez por turno seu, ao causar dano a um alvo com ataque ou poder, soma dano psíquico igual ao seu nível."
+   ],
+   [
+    "Tipo",
+    "Conta como aberração e humanoide ao mesmo tempo."
+   ]
+  ]
+ },
+ "dowutin_young": {
+  "nome": "Dowutin (jovem)",
+  "nota": "Garras, couro grosso, caçador, audição e olfato aguçados, compleição poderosa.",
+  "bio": "Enormes, de chifres no queixo e pele grossa, os dowutin nunca param de crescer. Os jovens já são maiores que quase todo mundo e procuram encrenca à altura.",
+  "tr": [
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES. Vantagem em salvaguardas de CON contra exaustão por frio extremo."
+   ],
+   [
+    "Caçador",
+    "Proficiência em Sobrevivência."
+   ],
+   [
+    "Audição e Olfato Aguçados",
+    "Vantagem em testes de SAB (Percepção) que envolvam audição ou olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Dowuta."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ]
+  ]
+ },
+ "draethos": {
+  "nome": "Draethos",
+  "nota": "Visão no escuro, telepatia, caminho do guerreiro.",
+  "bio": "De dentes compridos à mostra e pele escamosa, os draethos se comunicam por telepatia e podem viver séculos. Chegar aos primeiros cem anos já é prova de valor.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Draethos."
+   ],
+   [
+    "Telepatia",
+    "Comunica-se por telepatia com criaturas a até 9 m com quem compartilhe um idioma."
+   ],
+   [
+    "Caminho do Guerreiro",
+    "Proficiência em armaduras leves e médias, vibrolâminas e vibroespadas."
+   ]
+  ]
+ },
+ "dug": {
+  "nome": "Dug",
+  "nota": "Corajoso, punhos, fúria dos pequenos, ameaçador, compleição poderosa, pequeno e forte, porte pequeno.",
+  "bio": "Os dug andam sobre os braços fortes e usam os pés como mãos. A gravidade de Malastare os fez ágeis, e a convivência com os gran os fez briguentos.",
+  "tr": [
+   [
+    "Corajoso",
+    "Vantagem em salvaguardas contra ficar amedrontado."
+   ],
+   [
+    "Punhos",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ],
+   [
+    "Fúria dos Pequenos",
+    "Ao causar dano com um ataque ou poder a uma criatura maior que você, soma o seu nível ao dano. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Dug."
+   ],
+   [
+    "Ameaçador",
+    "Proficiência em Intimidação."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ],
+   [
+    "Pequeno e Forte",
+    "Deslocamento de escalada de 7,5 m."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "echani": {
+  "nome": "Echani",
+  "nota": "Aliado da Força, cultura de combate, arte Echani, criação marcial, lutador desarmado.",
+  "bio": "De pele, cabelo e olhos prateados, os echani se parecem muito entre si. Para eles a luta é uma conversa: quem os enfrenta conta quem é, golpe a golpe.",
+  "tr": [
+   [
+    "Aliado da Força",
+    "Em testes de SAB (Intuição) contra alguém que você sabe que usa a Força, conta como tendo especialização na perícia."
+   ],
+   [
+    "Cultura de Combate",
+    "Proficiência em Saber e Acrobacia."
+   ],
+   [
+    "Arte Echani",
+    "Quando um humanoide que você vê faz um ataque corpo a corpo com arma, usa a reação para testar SAB (Intuição) contra a CAR (Enganação) dele. Se vencer, descobre uma informação: o valor de FOR, DES ou CON, o bônus de uma dessas salvaguardas, a CA ou os PV atuais. Se perder, ele fica imune por um dia. Usos iguais ao mod. de SAB (mínimo 1) por descanso longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e um idioma à escolha."
+   ],
+   [
+    "Criação Marcial",
+    "Proficiência em armaduras leves e em duas vibroarmas marciais à escolha."
+   ],
+   [
+    "Lutador Desarmado",
+    "Ataques desarmados causam 1d6 de dano cinético e têm a propriedade acuidade."
+   ]
+  ]
+ },
+ "esh_kha": {
+  "nome": "Esh-Kha",
+  "nota": "Visão no escuro, sensível à Força, inquisitivo, ataques selvagens, versatilidade, treino com armas.",
+  "bio": "De pele cinzenta e rosto que lembra o de um cavalo, os esh-kha pensam primeiro no grupo. Foram presos pelos rakata por sua ferocidade e carregam essa mágoa.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Sensível à Força",
+    "Conhece um poder da Força à vontade: turbulência, desarme da Força ou lentidão. Usa SAB ou CAR, conforme o lado do poder."
+   ],
+   [
+    "Inquisitivo",
+    "Proficiência em Investigação."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kharan."
+   ],
+   [
+    "Ataques Selvagens",
+    "Num acerto crítico com ataque corpo a corpo com arma, rola mais um dos dados de dano da arma e soma ao dano extra do crítico."
+   ],
+   [
+    "Versatilidade",
+    "Proficiência em uma perícia à escolha."
+   ],
+   [
+    "Treino com Armas",
+    "Proficiência em duas vibroarmas ou blasters à escolha."
+   ]
+  ]
+ },
+ "falleen": {
+  "nome": "Falleen",
+  "nota": "Mente fechada, feromônios encantadores, fôlego longo, máscara da natureza.",
+  "bio": "Répteis elegantes de pele esverdeada e cabelo negro, os falleen controlam as emoções e os feromônios. Costumam se achar acima dos outros povos, e agir de acordo.",
+  "tr": [
+   [
+    "Mente Fechada",
+    "Vantagem em salvaguardas de SAB e CAR contra poderes da Força."
+   ],
+   [
+    "Feromônios Encantadores",
+    "Seus feromônios influenciam quem está por perto: ao tirar 1 num teste de CAR (Persuasão), rola de novo e fica com o novo resultado. Uma vez por descanso curto ou longo, trata um 9 ou menos no d20 de um teste de CAR como 10. Não afeta droides nem constructos."
+   ],
+   [
+    "Fôlego Longo",
+    "Prende a respiração por até 1 hora."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Falleen."
+   ],
+   [
+    "Máscara da Natureza",
+    "Pode tentar se esconder mesmo só levemente encoberto por folhagem, chuva forte, neve, névoa e fenômenos naturais parecidos."
+   ]
+  ]
+ },
+ "felucian": {
+  "nome": "Felucian",
+  "nota": "Anfíbio, sensível à Força, máscara da natureza, furtivo.",
+  "bio": "Altos, de cabeça cheia de tentáculos e braços extras sob os antebraços, os felucian vivem em harmonia com a selva fúngica de Felucia. Quase todos sentem a Força.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Sensível à Força",
+    "Conhece o poder da Força à vontade explosão de terra. No 3º nível, conjura truque animal uma vez por dia; no 5º, surto vegetal uma vez por dia. Usa SAB."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Felucianese e mais um idioma à escolha."
+   ],
+   [
+    "Máscara da Natureza",
+    "Pode tentar se esconder mesmo só levemente encoberto por folhagem, chuva forte, neve, névoa e fenômenos naturais parecidos."
+   ],
+   [
+    "Furtivo",
+    "Proficiência em Furtividade."
+   ]
+  ]
+ },
+ "flesh_raider": {
+  "nome": "Saqueador (flesh raider)",
+  "nota": "Agressivo, canibalizar, visão no escuro, contenda com a Força, caçadores, ameaçador.",
+  "bio": "Descendentes selvagens dos rakata, esses brutos vivem nas cavernas e montanhas de Tython. São caçadores fortes e famintos, a maioria deles sensível à Força.",
+  "tr": [
+   [
+    "Agressivo",
+    "Como ação bônus, move-se até seu deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele."
+   ],
+   [
+    "Canibalizar",
+    "Depois de 1 minuto devorando o corpo de uma fera ou humanoide, ganha PV temporários iguais ao mod. de CON (mínimo 1). Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Contenda com a Força",
+    "Vantagem em salvaguardas de FOR e CON contra poderes da Força."
+   ],
+   [
+    "Caçadores",
+    "Em testes de SAB (Sobrevivência) para caçar comida, conta como tendo especialização na perícia."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Rakata."
+   ],
+   [
+    "Ameaçador",
+    "Proficiência em Intimidação."
+   ]
+  ]
+ },
+ "gand": {
+  "nome": "Gand",
+  "nota": "Exoesqueleto, resiliência Gand, sem pulmões, regenerativo.",
+  "bio": "Robustos e de carapaça dura, os gand respiram amônia e quase nunca tiram a máscara. Só dizem \"eu\" quando se tornam famosos; até lá, falam de si pelo nome.",
+  "tr": [
+   [
+    "Exoesqueleto",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES."
+   ],
+   [
+    "Resiliência Gand",
+    "Vantagem em salvaguardas contra veneno e resistência a dano venenoso."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Gand."
+   ],
+   [
+    "Sem Pulmões",
+    "Não precisa respirar."
+   ],
+   [
+    "Regenerativo",
+    "Ao sofrer dano que não o deixe a 0 PV, pode usar a reação e gastar um dado de vida para recuperar PV."
+   ]
+  ]
+ },
+ "gank": {
+  "nome": "Gank",
+  "nota": "Agressivo, atlético, treino Gank, especialização mercenária.",
+  "bio": "Por baixo da armadura que quase nunca tiram, os gank são carnívoros peludos de rosto fechado. Trabalham em bando como matadores e guarda-costas, muitas vezes para os hutts.",
+  "tr": [
+   [
+    "Agressivo",
+    "Como ação bônus, move-se até seu deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele."
+   ],
+   [
+    "Atlético",
+    "Proficiência em Atletismo."
+   ],
+   [
+    "Treino Gank",
+    "Proficiência em armaduras leves e médias e em duas vibroarmas ou blasters à escolha."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Gank."
+   ],
+   [
+    "Especialização Mercenária",
+    "Proficiência em uma perícia à escolha: Intimidação, Persuasão, Furtividade ou Percepção."
+   ]
+  ]
+ },
+ "geonosian": {
+  "nome": "Geonosian",
+  "nota": "Artesão, exoesqueleto, voo, armas geonosianas.",
+  "bio": "Insetoides de asas e carapaça, os geonosian vivem em colmeias de castas rígidas. As fábricas de Geonosis estão entre as maiores da galáxia.",
+  "tr": [
+   [
+    "Artesão",
+    "Proficiência em um conjunto de ferramentas de artesão à escolha."
+   ],
+   [
+    "Exoesqueleto",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES."
+   ],
+   [
+    "Voo",
+    "Deslocamento de voo igual ao de caminhada, reduzido à metade com armadura média ou pesada."
+   ],
+   [
+    "Armas Geonosianas",
+    "Proficiência com blasters que causam dano sônico."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Geonosian."
+   ]
+  ]
+ },
+ "givin": {
+  "nome": "Givin",
+  "nota": "Exterior ósseo, gênio matemático, observador de estrelas, lacrado contra o vácuo.",
+  "bio": "Brancos, secos e de rosto que lembra uma caveira, os givin aguentam o vácuo do espaço. Pensam em equações: em Yag'Dhul, até os cumprimentos são matemáticos.",
+  "tr": [
+   [
+    "Exterior Ósseo",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Givin."
+   ],
+   [
+    "Gênio Matemático",
+    "Em testes de INT (Tecnologia) que envolvam matemática, conta como tendo especialização na perícia."
+   ],
+   [
+    "Observador de Estrelas",
+    "Proficiência em Pilotagem e Tecnologia."
+   ],
+   [
+    "Lacrado contra o Vácuo",
+    "Sobrevive um dia no vácuo do espaço, mas ainda precisa de oxigênio. Resistência a dano de frio."
+   ]
+  ]
+ },
+ "gormak": {
+  "nome": "Gormak",
+  "nota": "Resiliência adaptável, agressivo, garras, afinidade tecnológica.",
+  "bio": "Verdes, sem nariz e de babados ao redor do rosto, os gormak são guerreiros de Voss. Vivem em guerra com os voss, embora dividam com eles mais do que admitem.",
+  "tr": [
+   [
+    "Resiliência Adaptável",
+    "Vantagem em salvaguardas de FOR e CON contra poderes de tecnologia."
+   ],
+   [
+    "Agressivo",
+    "Como ação bônus, move-se até seu deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele."
+   ],
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Gormak."
+   ],
+   [
+    "Afinidade Tecnológica",
+    "Proficiência em Tecnologia, uma vibroarma, um blaster e um à escolha: ferramentas de armeiro, de biotécnico, de construtor ou de funileiro, ou kit de mecânico. Vantagem em testes de INT (Tecnologia) para entender, usar ou modificar tecnologia que nunca viu."
+   ]
+  ]
+ },
+ "gotal": {
+  "nome": "Gotal",
+  "nota": "Sensores de energia, caçador, empatia natural.",
+  "bio": "Os dois chifres em forma de cone captam energia, movimento e até o humor de quem está perto. Perto de muitos droides e máquinas, o ruído deixa os gotal irritados.",
+  "tr": [
+   [
+    "Sensores de Energia",
+    "Os chifres captam campos eletromagnéticos: percepção às cegas de 9 m. Se outro traço também der percepção às cegas, o alcance aumenta em metade."
+   ],
+   [
+    "Caçador",
+    "Proficiência em Sobrevivência."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Antarian."
+   ],
+   [
+    "Empatia Natural",
+    "Vantagem em testes de SAB (Intuição) para perceber emoções de humanoides e feras a até 3 m."
+   ]
+  ]
+ },
+ "gran": {
+  "nome": "Gran",
+  "nota": "Visão aguçada, leitor de corações, metabolismo lento, robustez.",
+  "bio": "De três olhos e focinho de cabra, os gran enxergam muito bem, até no infravermelho. Dão enorme valor à família e à comida: o exílio é o pior castigo que conhecem.",
+  "tr": [
+   [
+    "Visão Aguçada",
+    "Enxerga no infravermelho: vantagem em testes de SAB (Percepção) que dependam da visão."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Gran."
+   ],
+   [
+    "Leitor de Corações",
+    "Lê o calor do corpo dos outros: proficiência em Intuição."
+   ],
+   [
+    "Metabolismo Lento",
+    "Fica sem comer por 3 dias + o dobro do mod. de CON antes de sofrer exaustão."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ]
+  ]
+ },
+ "half_human": {
+  "nome": "Meio-humano",
+  "nota": "Teimosia.",
+  "bio": "Filhos de um humano com alguém de outra espécie, os meio-humanos ficam em algum ponto entre as duas aparências. Crescem entre dois mundos e aprendem a se virar em ambos.",
+  "tr": [
+   [
+    "Teimosia",
+    "Quando você ou uma criatura que você veja (e que o veja e entenda) faz um teste de atributo, ataque ou salvaguarda, pode somar 1d4 à rolagem, sem gastar ação. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e os idiomas da outra espécie da família."
+   ]
+  ]
+ },
+ "harch": {
+  "nome": "Harch",
+  "nota": "Mordida, visão no escuro, seis braços, escalada de aranha.",
+  "bio": "Aranhas de seis olhos e seis braços, os harch impressionam só de entrar na sala. Vivem em Secundus Ando e têm fama de estrategistas implacáveis.",
+  "tr": [
+   [
+    "Mordida",
+    "As presas são uma arma natural para ataques desarmados, que causam 1d4 de dano cinético. Como ação bônus, faz um ataque especial com ela: se acertar, além do efeito normal, o alvo faz salvaguarda de CON (CD 8 + proficiência + mod. de CON) ou fica envenenado até o fim do próximo turno dele. Se ele falhar, o ataque especial só volta num descanso curto ou longo."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Harchese."
+   ],
+   [
+    "Seis Braços",
+    "Tem seis braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Escalada de Aranha",
+    "Deslocamento de escalada de 9 m, com as mãos livres enquanto escala; vantagem em salvaguardas de FOR e testes de FOR (Atletismo) para escalar."
+   ]
+  ]
+ },
+ "herglic": {
+  "nome": "Herglic",
+  "nota": "Fôlego longo, compleição poderosa, nadador, técnico, robustez.",
+  "bio": "Parentes distantes das baleias, os herglic são imensos e respiram por um orifício no alto da cabeça. Mercadores gentis e honestos, têm um fraco por jogos de azar.",
+  "tr": [
+   [
+    "Fôlego Longo",
+    "Prende a respiração por até 1 hora."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Herglese."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ],
+   [
+    "Técnico",
+    "Proficiência em Tecnologia."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ]
+  ]
+ },
+ "ho_din": {
+  "nome": "Ho'din",
+  "nota": "Especialista em biologia, sensível ao frio, artesãos, naturalista, filho da mata, sentidos reptilianos, segundo coração, escalador de árvores.",
+  "bio": "Altíssimos e coloridos, com uma cabeleira que lembra serpentes, os ho'din amam a beleza e as plantas. Seus remédios de ervas são procurados em toda a galáxia.",
+  "tr": [
+   [
+    "Especialista em Biologia",
+    "Proficiência em Medicina ou Sobrevivência (à escolha)."
+   ],
+   [
+    "Sensível ao Frio",
+    "Desvantagem em salvaguardas de CON contra exaustão por frio extremo."
+   ],
+   [
+    "Artesãos",
+    "Proficiência em um conjunto de ferramentas de artesão à escolha."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Ho'Din."
+   ],
+   [
+    "Naturalista",
+    "Proficiência em Natureza."
+   ],
+   [
+    "Filho da Mata",
+    "Floresta não conta como terreno difícil."
+   ],
+   [
+    "Sentidos Reptilianos",
+    "Em testes de SAB (Percepção) para sentir calor, conta como tendo especialização na perícia."
+   ],
+   [
+    "Segundo Coração",
+    "Ao cair a 0 PV sem morrer na hora, fica com 1 PV. Uma vez por descanso longo."
+   ],
+   [
+    "Escalador de Árvores",
+    "Deslocamento de escalada de 9 m; vantagem em salvaguardas de FOR e testes de FOR (Atletismo) para escalar."
+   ]
+  ]
+ },
+ "houk": {
+  "nome": "Houk",
+  "nota": "Emboscador, compleição poderosa, ataque surpresa, robustez.",
+  "bio": "Montanhas de músculo de olhos amarelos, os houk resolvem no braço o que daria para conversar. Muitos trabalham de guarda-costas, de lutador ou de capanga.",
+  "tr": [
+   [
+    "Emboscador",
+    "Proficiência em Furtividade."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Houkese."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ],
+   [
+    "Ataque Surpresa",
+    "Se surpreender uma criatura e acertá-la com um ataque no seu primeiro turno, causa 2d6 de dano extra. Uma vez por combate."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ]
+  ]
+ },
+ "hutt_adolescent": {
+  "nome": "Hutt (adolescente)",
+  "nota": "Mente fechada, resistência natural, compleição poderosa, cauda preênsil, jeito astuto, lento e pesado, rico.",
+  "bio": "Lesmas gigantes de pele grossa, os hutts mandam em boa parte do crime da galáxia. Na adolescência ainda são pequenos o bastante para se aventurar, e já pensam em lucro.",
+  "tr": [
+   [
+    "Mente Fechada",
+    "Vantagem em salvaguardas de SAB e CAR contra poderes da Força."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Huttese."
+   ],
+   [
+    "Resistência Natural",
+    "Vantagem em salvaguardas contra veneno e resistência a dano venenoso."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ],
+   [
+    "Cauda Preênsil",
+    "Usa a cauda para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Jeito Astuto",
+    "Proficiência em duas perícias de INT, SAB ou CAR à escolha."
+   ],
+   [
+    "Lento e Pesado",
+    "Desvantagem nas salvaguardas de DES, e soma no máximo +3 de DES à CA."
+   ],
+   [
+    "Rico",
+    "Na criação do personagem, começa com créditos extras: nível × bônus de proficiência × 1.000 cr."
+   ]
+  ]
+ },
+ "iktotchi": {
+  "nome": "Iktotchi",
+  "nota": "Chifres, piloto, precognição, telepatia.",
+  "bio": "Sem cabelo e com chifres curvados para baixo, os iktotchi vêm de uma lua castigada por ventos violentos. Têm lampejos do futuro, mais claros perto de casa.",
+  "tr": [
+   [
+    "Chifres",
+    "Os chifres são uma arma natural para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Iktotchese."
+   ],
+   [
+    "Piloto",
+    "Proficiência em Pilotagem."
+   ],
+   [
+    "Precognição",
+    "Ao tirar 1 numa jogada de ataque, teste de atributo ou salvaguarda, rola o dado de novo e fica com o novo resultado."
+   ],
+   [
+    "Telepatia",
+    "Comunica-se por telepatia com criaturas a até 9 m com quem compartilhe um idioma."
+   ]
+  ]
+ },
+ "kage": {
+  "nome": "Kage",
+  "nota": "Tratador de animais, atlético, pernas fortes, sensível ao sol, visão no escuro superior, lutador desarmado, treino com armas.",
+  "bio": "Pálidos e de olhos avermelhados, os kage vivem nas cavernas de Quarzite. São guerreiros ágeis, em conflito antigo com os belugan que governam o planeta.",
+  "tr": [
+   [
+    "Tratador de Animais",
+    "Proficiência em Adestrar Animais."
+   ],
+   [
+    "Atlético",
+    "Proficiência em Atletismo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e um idioma à escolha."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Sensível ao Sol",
+    "Desvantagem em ataques e em testes de SAB (Percepção) pela visão quando você, o alvo ou o que tenta ver está sob luz direta do sol."
+   ],
+   [
+    "Visão no Escuro Superior",
+    "Enxerga na penumbra a até 36 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Lutador Desarmado",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ],
+   [
+    "Treino com Armas",
+    "Proficiência com eletroaguilhão e eletrobastão longo."
+   ]
+  ]
+ },
+ "kaleesh": {
+  "nome": "Kaleesh",
+  "nota": "Visão no escuro, faro aguçado, rastreador, treino com armas.",
+  "bio": "Os kaleesh cobrem o rosto com máscaras feitas de ossos e caçam em tribos nas selvas de Kalee. Honra, ancestrais e vingança contam muito para eles; o general Grievous foi um dos seus.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kaleesh."
+   ],
+   [
+    "Rastreador",
+    "Proficiência em Sobrevivência. Em testes de SAB (Sobrevivência) para rastrear criaturas que tenham cheiro, conta como tendo especialização na perícia."
+   ],
+   [
+    "Treino com Armas",
+    "Proficiência com carabina blaster, vibrolâmina, vibrolança longa e vibrolança."
+   ]
+  ]
+ },
+ "kalleran": {
+  "nome": "Kalleran",
+  "nota": "Anfíbio, flexível, audição aguçada, pés preênseis, sentidos em alerta, nadador.",
+  "bio": "Altos, flexíveis e meio anfíbios, os kalleran têm dedos que agarram nas mãos e nos pés. São orgulhosos de Kaller e desconfiam de quem chega para \"libertá-los\".",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Flexível",
+    "Vantagem em testes de DES (Acrobacia) que envolvam flexibilidade."
+   ],
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kall."
+   ],
+   [
+    "Pés Preênseis",
+    "Usa os pés para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Sentidos em Alerta",
+    "As antenas percebem o perigo: ao rolar iniciativa, pode ter vantagem; ou, se for surpreendido, age normalmente no primeiro turno. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "kaminoan": {
+  "nome": "Kaminoan",
+  "nota": "Geneticista, braços longos, curioso da tecnologia, visão ultravioleta.",
+  "bio": "Altos, de pescoço comprido e pele quase luminosa, os kaminoan dominam a clonagem. Tratam todos com gentileza e enxergam as criações como produtos.",
+  "tr": [
+   [
+    "Geneticista",
+    "Proficiência em Medicina."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kaminoan."
+   ],
+   [
+    "Braços Longos",
+    "No seu turno, o alcance dos seus ataques corpo a corpo aumenta em 1,5 m."
+   ],
+   [
+    "Curioso da Tecnologia",
+    "Conhece o poder de tecnologia à vontade impulso temporário. Usa INT e dispensa o wristpad."
+   ],
+   [
+    "Visão Ultravioleta",
+    "Em testes de SAB (Percepção) pela visão, conta como tendo especialização na perícia."
+   ]
+  ]
+ },
+ "karkarodon": {
+  "nome": "Karkarodon",
+  "nota": "Agressivo, anfíbio, mordida, nadador.",
+  "bio": "Anfíbios de cabeça de tubarão e fileiras de dentes, os karkarodon são caçadores rápidos na água. A disposição combina com a aparência.",
+  "tr": [
+   [
+    "Agressivo",
+    "Como ação bônus, move-se até seu deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele."
+   ],
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Mordida",
+    "Os dentes afiados são uma arma natural para ataques desarmados, que causam 1d6 de dano cinético. Como ação bônus, faz um ataque especial com ela: se acertar, além do efeito normal, ganha PV temporários iguais ao mod. de CON (mínimo 1). O ataque especial volta num descanso curto ou longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Karkaran."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "kiffar": {
+  "nome": "Kiffar",
+  "nota": "Vontade de ferro, herança Kiffar, reflexos ligeiros, guerreiro tribal.",
+  "bio": "Quase humanos, os kiffar pintam no rosto as marcas do seu clã. Alguns leem lembranças ao tocar em objetos; outros servem como Guardiões de Kiffu.",
+  "tr": [
+   [
+    "Vontade de Ferro",
+    "Vantagem em salvaguardas contra ficar enfeitiçado."
+   ],
+   [
+    "Herança Kiffar",
+    "Escolha uma. Paladino: proficiência em armaduras leves e médias, no eletrobastão, em um blaster à escolha e em Intuição, Intimidação, Percepção ou Sobrevivência. Sábio: conjura telemetria uma vez por descanso longo e, a partir do 5º nível, também psicometria uma vez por descanso longo, usando SAB ou CAR (à escolha)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e um idioma à escolha."
+   ],
+   [
+    "Reflexos Ligeiros",
+    "Vantagem em salvaguardas de DES e INT contra poderes da Força."
+   ],
+   [
+    "Guerreiro Tribal",
+    "Proficiência em duas vibroarmas à escolha."
+   ]
+  ]
+ },
+ "killik": {
+  "nome": "Killik",
+  "nota": "Quatro braços, carapaça dura, pernas fortes, telepatia.",
+  "bio": "Insetoides de carapaça esverdeada, os killik vivem em ninhos que pensam como um só. Construíram maravilhas em Alderaan milênios antes dos humanos.",
+  "tr": [
+   [
+    "Quatro Braços",
+    "Tem quatro braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Carapaça Dura",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Idiomas",
+    "Killik. Entende e lê Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Telepatia",
+    "Comunica-se por telepatia com criaturas a até 9 m com quem compartilhe um idioma."
+   ]
+  ]
+ },
+ "klatooinian": {
+  "nome": "Klatooinian",
+  "nota": "Capanga, robustez, treino com armas, sabedoria dos anciãos.",
+  "bio": "De focinho curto e testa pesada, os klatooinian servem aos hutts por um tratado antiquíssimo. A tradição pesa: poucos ousam quebrar a palavra dada pelos avós.",
+  "tr": [
+   [
+    "Capanga",
+    "Proficiência em Intimidação. Ao usar Ajudar num teste de Intimidação de um aliado, ele também soma o seu bônus de proficiência."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Klatooinian e Huttese."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ],
+   [
+    "Treino com Armas",
+    "Proficiência em duas vibroarmas marciais à escolha."
+   ],
+   [
+    "Sabedoria dos Anciãos",
+    "Proficiência em Saber."
+   ]
+  ]
+ },
+ "kubaz": {
+  "nome": "Kubaz",
+  "nota": "Obsessão por arte, visão no escuro, mão leve, faro aguçado, slicer, sensível ao sol.",
+  "bio": "De tromba curta e olhos sensíveis à luz, os kubaz comem insetos e são grandes cozinheiros. Fora de Kubindi usam óculos escuros, e muitos ganham a vida como espiões.",
+  "tr": [
+   [
+    "Obsessão por Arte",
+    "É proficiente em qualquer teste para achar ou conseguir arte e objetos de valor; se já for, conta como especialização."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 36 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Mão Leve",
+    "Proficiência em uma perícia à escolha: Enganação, Prestidigitação ou Furtividade."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kubazian."
+   ],
+   [
+    "Slicer",
+    "Proficiência em Tecnologia e no kit de slicer."
+   ],
+   [
+    "Sensível ao Sol",
+    "Desvantagem em ataques e em testes de SAB (Percepção) pela visão quando você, o alvo ou o que tenta ver está sob luz direta do sol."
+   ]
+  ]
+ },
+ "kushiban": {
+  "nome": "Kushiban",
+  "nota": "Rastejar, encolher e implorar, couro grosso, máscara da natureza, agilidade ligeira, furtivo, porte pequeno.",
+  "bio": "Pequenos, peludos e de orelhas compridas, os kushiban mudam a cor do pelo conforme a emoção. Quem os toma por bichos de estimação costuma se arrepender.",
+  "tr": [
+   [
+    "Rastejar, Encolher e Implorar",
+    "Como ação, se encolhe de forma patética: até o fim do seu próximo turno, aliados têm vantagem nos ataques contra inimigos a até 3 m de você que o vejam. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES. Adaptado naturalmente a climas frios."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kushiban."
+   ],
+   [
+    "Máscara da Natureza",
+    "Pode tentar se esconder mesmo só levemente encoberto por folhagem, chuva forte, neve, névoa e fenômenos naturais parecidos."
+   ],
+   [
+    "Agilidade Ligeira",
+    "Dobra o deslocamento até o fim do turno ao se mover no seu turno em combate. Só volta a usar depois de um turno em que não se mova."
+   ],
+   [
+    "Furtivo",
+    "Proficiência em Furtividade."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "kyuzo": {
+  "nome": "Kyuzo",
+  "nota": "Visão no escuro, biologia estranha, braços longos, pernas fortes.",
+  "bio": "Magros e muito mais fortes do que parecem, os kyuzo cresceram na gravidade pesada de Phatrong. São conhecidos pelo chapéu largo, pela máscara e pela palavra cumprida.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Biologia Estranha",
+    "Usa uma máscara filtradora fora da atmosfera de Phatrong; se ela for tirada em outro ambiente, fica inconsciente."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Kyuzo."
+   ],
+   [
+    "Braços Longos",
+    "No seu turno, o alcance dos seus ataques corpo a corpo aumenta em 1,5 m."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ]
+  ]
+ },
+ "lannik": {
+  "nome": "Lannik",
+  "nota": "Mente fechada, sensível à Força, audição aguçada, porte pequeno, sabedoria dos anciãos.",
+  "bio": "Baixos, de orelhas longas e caídas, os lannik têm fama de não conhecer o medo. Uma história de guerras em Lannik fez deles soldados teimosos.",
+  "tr": [
+   [
+    "Mente Fechada",
+    "Vantagem em salvaguardas de SAB e CAR contra poderes da Força."
+   ],
+   [
+    "Sensível à Força",
+    "Conhece o poder da Força à vontade orientação. No 3º nível, conjura bravura uma vez por dia; no 5º, iluminação da Força uma vez por dia. Usa SAB."
+   ],
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Lannik."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ],
+   [
+    "Sabedoria dos Anciãos",
+    "Proficiência em Saber."
+   ]
+  ]
+ },
+ "lasat": {
+  "nome": "Lasat",
+  "nota": "Treino com bo-rifle, escalador, visão no escuro, audição e visão aguçadas, compleição poderosa.",
+  "bio": "Altos, fortes e de pés silenciosos, os lasat correm e saltam mais que qualquer humano. A Guarda de Honra de Lasan caiu com o planeta, e restam poucos para contar.",
+  "tr": [
+   [
+    "Treino com Bo-rifle",
+    "Proficiência com rifles blaster, bo-rifles e vibrobastões."
+   ],
+   [
+    "Escalador",
+    "Deslocamento de escalada de 9 m."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Audição e Visão Aguçadas",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição ou da visão."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Lasat."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ]
+  ]
+ },
+ "lurmen": {
+  "nome": "Lurmen",
+  "nota": "Visão no escuro, curandeiro nato, cauda e pés preênseis, agilidade rolante, escalador de árvores, porte pequeno.",
+  "bio": "Peludos e de cauda comprida, os lurmen andam em pé ou rolam como uma bola. A maioria prefere a paz e a vida simples de colono.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Lurmese."
+   ],
+   [
+    "Curandeiro Nato",
+    "Proficiência em Medicina, Natureza e no kit de bioanálise."
+   ],
+   [
+    "Cauda e Pés Preênseis",
+    "Usa a cauda e os pés para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Agilidade Rolante",
+    "Corre de quatro ou rola como uma bola. Dobra o deslocamento até o fim do turno ao se mover no seu turno em combate. Só volta a usar depois de um turno em que não se mova."
+   ],
+   [
+    "Escalador de Árvores",
+    "Deslocamento de escalada de 7,5 m; vantagem em salvaguardas de FOR e testes de FOR (Atletismo) para escalar."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "massassi": {
+  "nome": "Massassi",
+  "nota": "Visão no escuro, simbiose com a Força, couro grosso, grande demais, compleição poderosa.",
+  "bio": "Casta guerreira dos sith de sangue puro, os massassi foram moldados para a guerra. São maiores e mais brutais que os parentes, e leais até a morte.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Simbiose com a Força",
+    "A partir do 3º nível, conjura maldição, Dun Moch ou feitiço (à escolha) uma vez por dia, usando CAR."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Sith."
+   ],
+   [
+    "Grande Demais",
+    "Sabres de luz e vibroarmas que não sejam leves nem tenham a propriedade Destreza contam como pesados para você. O valor de Força exigido pelos blasters cai um degrau (19, 17, 15, 13, 11); no 11, você o ignora."
+   ],
+   [
+    "Compleição Poderosa",
+    "Dobra a capacidade de carga e o peso que empurra, arrasta ou levanta (se já dobraria, triplica)."
+   ],
+   [
+    "Tipo",
+    "Conta como aberração e humanoide ao mesmo tempo."
+   ]
+  ]
+ },
+ "mikkian": {
+  "nome": "Mikkian",
+  "nota": "Percepção às cegas, burocrata, audição aguçada.",
+  "bio": "Coloridos e de tentáculos que se mexem na cabeça, os mikkian sentem o ambiente por eles. A Força aparece com frequência entre o seu povo.",
+  "tr": [
+   [
+    "Percepção às Cegas",
+    "Percebe calor e radiação: percepção às cegas de 9 m. Se outro traço também der percepção às cegas, o alcance aumenta em metade."
+   ],
+   [
+    "Burocrata",
+    "Proficiência em Persuasão ou Intimidação (à escolha)."
+   ],
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Mikkian."
+   ]
+  ]
+ },
+ "miraluka": {
+  "nome": "Miraluka",
+  "nota": "Sensível à Força, visão da Força.",
+  "bio": "Os miraluka não têm olhos: enxergam pela Força. Costumam cobrir o rosto com uma venda ou máscara para não incomodar os outros.",
+  "tr": [
+   [
+    "Sensível à Força",
+    "Conhece o poder da Força à vontade truque mental. No 3º nível, conjura santuário uma vez por dia; no 5º, confusão uma vez por dia. Usa SAB ou CAR (à escolha)."
+   ],
+   [
+    "Visão da Força",
+    "Percebe o mundo pela Força: está sempre sob efeito do poder visão da Força, sem precisar de concentração."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Miralukese."
+   ]
+  ]
+ },
+ "mirialan": {
+  "nome": "Mirialan",
+  "nota": "Espiritual, ataque surpresa, lutador desarmado.",
+  "bio": "De pele esverdeada e tatuagens geométricas no rosto, os mirialan marcam na pele cada conquista. São espirituais e acreditam que toda escolha pesa no destino.",
+  "tr": [
+   [
+    "Idiomas",
+    "Básico Galáctico e Mirialan."
+   ],
+   [
+    "Espiritual",
+    "Proficiência em Saber. Em testes de INT (Saber) sobre a religião de uma cultura, conta como tendo especialização na perícia."
+   ],
+   [
+    "Ataque Surpresa",
+    "Se surpreender uma criatura e acertá-la com um ataque no seu primeiro turno, causa 2d6 de dano extra. Uma vez por combate."
+   ],
+   [
+    "Lutador Desarmado",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ]
+  ]
+ },
+ "mustafarian": {
+  "nome": "Mustafarian",
+  "nota": "Visão no escuro, couro grosso, morador da lava, especialista em refino.",
+  "bio": "Insetoides do mundo vulcânico de Mustafar, eles mineram metais em rios de lava. Os do norte são altos e magros; os do sul, atarracados e resistentes.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Mustafarian."
+   ],
+   [
+    "Morador da Lava",
+    "Resistência a dano de fogo. Adaptado naturalmente a climas quentes."
+   ],
+   [
+    "Especialista em Refino",
+    "Proficiência em um à escolha: ferramentas de construtor, kit de sucateiro ou ferramentas de agrimensor. Em testes de INT (Natureza) para identificar metais e minerais, conta como tendo especialização na perícia."
+   ]
+  ]
+ },
+ "muun": {
+  "nome": "Muun",
+  "nota": "Tino para finanças, braços longos, três corações.",
+  "bio": "Altos, magros e de cabeça alongada, os muun comandam o Clã Bancário a partir de Scipio e de Muunilinst. Para eles, uma boa conta vale mais que um bom exército.",
+  "tr": [
+   [
+    "Tino para Finanças",
+    "Em testes de CAR (Persuasão) sobre finanças, conta como tendo especialização na perícia."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Muun."
+   ],
+   [
+    "Braços Longos",
+    "No seu turno, o alcance dos seus ataques corpo a corpo aumenta em 1,5 m."
+   ],
+   [
+    "Três Corações",
+    "Ao cair a 0 PV sem morrer na hora, fica com 1 PV. Uma vez por descanso longo."
+   ]
+  ]
+ },
+ "neimoidian": {
+  "nome": "Neimoidian",
+  "nota": "Visão no escuro, rastejar, encolher e implorar, fala mansa, rico.",
+  "bio": "Parentes dos duros, os neimoidian crescem disputando comida nas colmeias da infância, e aprendem cedo a acumular. Organizados e cautelosos, dominam o comércio.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Rastejar, Encolher e Implorar",
+    "Como ação, se encolhe de forma patética: até o fim do seu próximo turno, aliados têm vantagem nos ataques contra inimigos a até 3 m de você que o vejam. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Pak Pak."
+   ],
+   [
+    "Fala Mansa",
+    "Proficiência em Enganação e Persuasão."
+   ],
+   [
+    "Rico",
+    "Na criação do personagem, começa com créditos extras: nível × bônus de proficiência × 1.000 cr."
+   ]
+  ]
+ },
+ "nikto": {
+  "nome": "Nikto",
+  "nota": "Adaptação, couro grosso, membrana protetora, resistente à radiação.",
+  "bio": "De pele de couro e rosto duro, os nikto se dividem em cinco linhagens, moldadas pela radiação em Kintan. Muitos servem aos hutts como guardas e capangas.",
+  "tr": [
+   [
+    "Adaptação",
+    "Escolha uma linhagem. Montanha (Esral'sa): especialização em Percepção pela audição e vantagem em salvaguardas de CON contra exaustão por frio extremo. Pálido (Gluss'sa): prende a respiração por 15 minutos e nada a 9 m. Verde (Kadas'sa): garras que causam 1d4 de dano cinético nos ataques desarmados, escala a 9 m e floresta não é terreno difícil. Vermelho (Kajain'sa): proficiência em Sobrevivência e vantagem em salvaguardas de CON contra exaustão por calor extremo. Do Sul (M'shento'su): visão no escuro de 18 m."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Nikto e Huttese."
+   ],
+   [
+    "Membrana Protetora",
+    "Vantagem em salvaguardas contra ficar cego."
+   ],
+   [
+    "Resistente à Radiação",
+    "Resistência a dano necrótico."
+   ]
+  ]
+ },
+ "noghri": {
+  "nome": "Noghri",
+  "nota": "Caçador, faro aguçado, salto poderoso, pernas fortes, lutador desarmado.",
+  "bio": "Baixos, cinzentos e letais, os noghri de Honoghr estão entre os melhores assassinos da galáxia. Reconhecem as pessoas pelo cheiro e nunca esquecem uma dívida.",
+  "tr": [
+   [
+    "Caçador",
+    "Proficiência em Sobrevivência e Furtividade."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Honorghran."
+   ],
+   [
+    "Salto Poderoso",
+    "Ao acertar um ataque corpo a corpo com arma depois de saltar pelo menos 3 m em linha reta, pode tentar derrubar o alvo no mesmo ataque. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Lutador Desarmado",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ]
+  ]
+ },
+ "nothoiin": {
+  "nome": "Nothoiin",
+  "nota": "Piloto nato, navegador experiente, viajante galáctico, reflexos aguçados, grandes mineradores, especialista em naves.",
+  "bio": "De pele dourada que descama, os nothoiin ganharam o apelido de peles de ouro. Vivem em Nothoiin, e quase todos aprendem a pilotar cedo.",
+  "tr": [
+   [
+    "Piloto Nato",
+    "Proficiência em Pilotagem."
+   ],
+   [
+    "Navegador Experiente",
+    "Em testes de SAB (Sobrevivência) para se orientar e navegar, conta como tendo especialização na perícia."
+   ],
+   [
+    "Viajante Galáctico",
+    "Proficiência em Saber."
+   ],
+   [
+    "Reflexos Aguçados",
+    "Num teste de atributo, ataque ou salvaguarda de DES, pode somar 1d4 depois de rolar, antes de saber o resultado. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e um idioma à escolha."
+   ],
+   [
+    "Grandes Mineradores",
+    "Proficiência em um à escolha: ferramentas de joalheiro, kit de sucateiro ou kit de arqueólogo."
+   ],
+   [
+    "Especialista em Naves",
+    "Em testes de INT (Tecnologia) sobre naves, conta como tendo especialização na perícia."
+   ]
+  ]
+ },
+ "ortolan": {
+  "nome": "Ortolan",
+  "nota": "Forrageador, rastejar, encolher e implorar, couro grosso, audição e olfato aguçados, musical, porte pequeno.",
+  "bio": "Gorduchos, azulados e de tromba comprida, os ortolan adoram comida e música, nessa ordem. Os ouvidos sensíveis fazem deles ótimos músicos.",
+  "tr": [
+   [
+    "Forrageador",
+    "Em testes de SAB (Sobrevivência) para achar comida, conta como tendo especialização na perícia."
+   ],
+   [
+    "Rastejar, Encolher e Implorar",
+    "Como ação, se encolhe de forma patética: até o fim do seu próximo turno, aliados têm vantagem nos ataques contra inimigos a até 3 m de você que o vejam. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Couro Grosso",
+    "Adaptado naturalmente a climas frios."
+   ],
+   [
+    "Audição e Olfato Aguçados",
+    "Vantagem em testes de SAB (Percepção) que envolvam audição ou olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Ortolan."
+   ],
+   [
+    "Musical",
+    "Proficiência em Atuação e em um instrumento musical à escolha."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "pa_lowick": {
+  "nome": "Pa'lowick",
+  "nota": "Fôlego longo, cantor orgulhoso, focinho, grito sônico, nadador.",
+  "bio": "De corpo redondo e pernas finíssimas, os pa'lowick vivem nos pântanos salgados de Lowick. A voz potente leva muitos aos palcos.",
+  "tr": [
+   [
+    "Fôlego Longo",
+    "Prende a respiração por até 15 minutos."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Lowickese."
+   ],
+   [
+    "Cantor Orgulhoso",
+    "Em testes de CAR (Atuação) cantando, conta como tendo especialização na perícia."
+   ],
+   [
+    "Focinho",
+    "Usa o focinho para mexer em objetos tão bem quanto as mãos. Ele também é uma arma natural para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Grito Sônico",
+    "Como ação, solta um cone de 4,5 m: cada criatura faz salvaguarda de SAB (CD 8 + proficiência + mod. de CON) e sofre 2d6 de dano sônico se falhar, metade se passar (4d6 no 5º nível, 6d6 no 11º, 8d6 no 17º). Não afeta constructos. Usos iguais ao bônus de proficiência por descanso longo."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "pantoran": {
+  "nome": "Pantoran",
+  "nota": "Adaptação ao frio, culto, impor ordem, negociador, organizado, astúcia política.",
+  "bio": "De pele azul e olhos amarelos, os pantoran vêm de Pantora, uma lua gelada. São sociáveis, cultos e bons de política, e pintam no rosto as marcas da família.",
+  "tr": [
+   [
+    "Adaptação ao Frio",
+    "Vantagem em salvaguardas de CON contra exaustão por frio extremo."
+   ],
+   [
+    "Culto",
+    "Proficiência em Saber."
+   ],
+   [
+    "Impor Ordem",
+    "Como ação bônus, cada aliado a até 4,5 m pode usar a reação para se mover até metade do deslocamento, sem provocar ataques de oportunidade. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Pantoran."
+   ],
+   [
+    "Negociador",
+    "Vantagem em testes de CAR (Persuasão) para negociar termos e acordos entre partes."
+   ],
+   [
+    "Organizado",
+    "Quando você cuida de arrumar um espaço, como um veículo ou porão de carga, a capacidade dele aumenta em um quarto."
+   ],
+   [
+    "Astúcia Política",
+    "Proficiência em Persuasão ou Enganação (à escolha)."
+   ]
+  ]
+ },
+ "patrolian": {
+  "nome": "Patrolian",
+  "nota": "Anfíbio, ardiloso, visão no escuro, resistência elétrica, especialista, nadador, técnico, porte pequeno.",
+  "bio": "De escamas claras e cara de peixe, os patrolian se viram bem dentro e fora da água. Muitos vivem de trapaça, de apostas e de recompensas.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Ardiloso",
+    "Proficiência em Enganação ou Furtividade (à escolha)."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Resistência Elétrica",
+    "Resistência a dano elétrico."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Patrolian."
+   ],
+   [
+    "Especialista",
+    "Proficiência em um kit de especialista à escolha."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 7,5 m."
+   ],
+   [
+    "Técnico",
+    "Proficiência em Tecnologia."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "pau_an": {
+  "nome": "Pau'an",
+  "nota": "Autoritário, culto, visão no escuro, audição hipersensível, vigilante.",
+  "bio": "Altos, pálidos e enrugados, os pau'an vivem nas cidades de fendas de Utapau e podem passar dos setecentos anos. A aparência assusta, mas costumam ser anfitriões gentis.",
+  "tr": [
+   [
+    "Autoritário",
+    "Proficiência em Persuasão ou Intimidação (à escolha)."
+   ],
+   [
+    "Culto",
+    "Proficiência em Saber."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 36 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Audição Hipersensível",
+    "Em testes de SAB (Percepção) pela audição, conta como tendo especialização na perícia. Usa protetores nos ouvidos; sem eles, tem desvantagem nas salvaguardas contra efeitos que causem dano sônico."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Utapese."
+   ],
+   [
+    "Vigilante",
+    "Ao rolar iniciativa, pode ter vantagem. Uma vez por descanso curto ou longo."
+   ]
+  ]
+ },
+ "pyke": {
+  "nome": "Pyke",
+  "nota": "Braços longos, mercantil, fama de escravagista, temperador.",
+  "bio": "De cabeça grande e rosto pequeno, os pyke são conhecidos pelo sindicato que leva o seu nome. De Oba Diah eles controlam boa parte do comércio de especiarias.",
+  "tr": [
+   [
+    "Idiomas",
+    "Básico Galáctico e Pyke."
+   ],
+   [
+    "Braços Longos",
+    "No seu turno, o alcance dos seus ataques corpo a corpo aumenta em 1,5 m."
+   ],
+   [
+    "Mercantil",
+    "Proficiência em uma perícia à escolha: Enganação, Persuasão ou Intimidação."
+   ],
+   [
+    "Fama de Escravagista",
+    "É proficiente em testes sobre comércio e controle de escravos; se já for, conta como especialização."
+   ],
+   [
+    "Temperador",
+    "Proficiência em kit de especiarias."
+   ]
+  ]
+ },
+ "quarren": {
+  "nome": "Quarren",
+  "nota": "Anfíbio, escalador, visão no escuro, nuvem de tinta, audição aguçada, nadador.",
+  "bio": "De tentáculos no rosto, os quarren dividem o oceano de Dac com os mon calamari, e nem sempre em paz. São práticos, desconfiados e bons engenheiros.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Escalador",
+    "Deslocamento de escalada de 9 m."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Nuvem de Tinta",
+    "Como ação, solta tinta num cone de 3 m: cada criatura faz salvaguarda de CON (CD 8 + proficiência + mod. de CON) ou fica cega até o fim do próximo turno dela. Não afeta constructos. Usos iguais ao bônus de proficiência por descanso longo."
+   ],
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Quarrenese."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "quermian": {
+  "nome": "Quermian",
+  "nota": "Diplomático, quatro braços, empatia natural, dois cérebros, atento.",
+  "bio": "Altíssimos, de pescoço longo, os quermian têm dois cérebros e dois pares de braços. Foram criados por cientistas arkanian a partir dos xexto.",
+  "tr": [
+   [
+    "Diplomático",
+    "Proficiência em Intuição ou Persuasão (à escolha)."
+   ],
+   [
+    "Quatro Braços",
+    "Tem quatro braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Quermian."
+   ],
+   [
+    "Empatia Natural",
+    "Vantagem em testes de SAB (Intuição) para perceber emoções de humanoides e feras a até 3 m."
+   ],
+   [
+    "Dois Cérebros",
+    "Numa salvaguarda de SAB, pode usar a reação para ter vantagem. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Atento",
+    "Proficiência em Percepção."
+   ]
+  ]
+ },
+ "rakata": {
+  "nome": "Rakata",
+  "nota": "Resiliência adaptável, anfíbio, canibalizar, garras, visão no escuro, insensível à Força, nadador, técnico.",
+  "bio": "Os rakata já governaram a galáxia com o Império Infinito, movido pela Força e por escravos. Hoje são poucos, e a maioria perdeu a ligação que lhes dava poder.",
+  "tr": [
+   [
+    "Resiliência Adaptável",
+    "Vantagem em salvaguardas de FOR e CON contra poderes de tecnologia."
+   ],
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Canibalizar",
+    "Depois de 1 minuto devorando o corpo de uma fera ou humanoide, ganha PV temporários iguais ao mod. de CON (mínimo 1). Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Insensível à Força",
+    "Nenhuma ligação com a Força. Pode ser afetado pela Força, mas não a sente: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Rakata."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ],
+   [
+    "Técnico",
+    "Proficiência em Tecnologia."
+   ]
+  ]
+ },
+ "rattataki": {
+  "nome": "Rattataki",
+  "nota": "Acrobata, intimidador, ataque surpresa, lutador desarmado.",
+  "bio": "De pele branca como giz e quase sempre carecas, os rattataki cresceram isolados num mundo de guerra sem fim. Lutar é a língua que todos aprendem primeiro.",
+  "tr": [
+   [
+    "Acrobata",
+    "Proficiência em Acrobacia."
+   ],
+   [
+    "Intimidador",
+    "Proficiência em Intimidação."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Rattataki."
+   ],
+   [
+    "Ataque Surpresa",
+    "Se surpreender uma criatura e acertá-la com um ataque no seu primeiro turno, causa 2d6 de dano extra. Uma vez por combate."
+   ],
+   [
+    "Lutador Desarmado",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ]
+  ]
+ },
+ "rishii": {
+  "nome": "Rishii",
+  "nota": "Voo, audição e visão aguçadas, imitação.",
+  "bio": "Aves carnívoras de asas com mãos, os rishii vivem nas montanhas de Rishi. Curiosos e pacíficos, imitam com perfeição os sons que ouvem.",
+  "tr": [
+   [
+    "Voo",
+    "Deslocamento de voo igual ao de caminhada, reduzido à metade com armadura média ou pesada."
+   ],
+   [
+    "Audição e Visão Aguçadas",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição ou da visão."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Rishii."
+   ],
+   [
+    "Imitação",
+    "Imita sons e vozes que já ouviu. Quem ouve percebe a farsa se vencer, com SAB (Intuição), a sua CAR (Enganação)."
+   ]
+  ]
+ },
+ "ryn": {
+  "nome": "Ryn",
+  "nota": "Trapaceiro, visão no escuro, adivinhação, nômade eterno, musical, cauda preênsil.",
+  "bio": "Sem terra natal conhecida, os ryn viajam em caravanas com o seu nariz de bico, a sua música e as suas cartas. Carregam uma fama de ladrões que raramente merecem.",
+  "tr": [
+   [
+    "Trapaceiro",
+    "Proficiência em um jogo à escolha."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Adivinhação",
+    "Ao tirar 1 numa jogada de ataque, teste de atributo ou salvaguarda, rola o dado de novo e fica com o novo resultado."
+   ],
+   [
+    "Nômade Eterno",
+    "Proficiência em Saber ou Sobrevivência (à escolha)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Ryn."
+   ],
+   [
+    "Musical",
+    "Proficiência em Atuação e em um instrumento musical à escolha."
+   ],
+   [
+    "Cauda Preênsil",
+    "Usa a cauda para mexer em objetos tão bem quanto as mãos."
+   ]
+  ]
+ },
+ "selkath": {
+  "nome": "Selkath",
+  "nota": "Anfíbio, garras, dádiva do progenitor, nadador.",
+  "bio": "De cabeça de arraia, os selkath vivem no oceano de Manaan, única fonte de kolto. A neutralidade é lei para eles, e perder o controle em público é uma vergonha.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Garras",
+    "As garras são uma arma natural para ataques desarmados, que causam 1d4 de dano cinético e têm a propriedade acuidade. Como ação bônus, faz um ataque especial com ela: se acertar, além do efeito normal, o alvo faz salvaguarda de CON (CD 8 + proficiência + mod. de CON) ou fica envenenado até o fim do próximo turno dele. Se ele falhar, o ataque especial só volta num descanso curto ou longo."
+   ],
+   [
+    "Dádiva do Progenitor",
+    "Conhece o poder de tecnologia à vontade impulso temporário. No 3º nível, conjura bolsa de kolto uma vez por dia; no 5º, nuvem de kolto uma vez por dia. Usa INT e dispensa o wristpad."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Selkatha."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "selonian": {
+  "nome": "Selonian",
+  "nota": "Escalador, visão no escuro, agilidade ligeira, nadador, cauda e garras.",
+  "bio": "Mamíferos esguios de pelo liso, os selonian vivem em túneis no planeta Selonia, vizinho de Corellia. Colocam a toca acima de si mesmos e detestam mentir.",
+  "tr": [
+   [
+    "Escalador",
+    "Deslocamento de escalada de 10,5 m."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Mandaba."
+   ],
+   [
+    "Agilidade Ligeira",
+    "Dobra o deslocamento até o fim do turno ao se mover no seu turno em combate. Só volta a usar depois de um turno em que não se mova."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 10,5 m."
+   ],
+   [
+    "Cauda e Garras",
+    "A cauda forte e as garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ]
+  ]
+ },
+ "shistavanen": {
+  "nome": "Shistavanen",
+  "nota": "Visão no escuro, marcha forçada, audição e olfato aguçados, regenerativo, presas e garras.",
+  "bio": "Lobos de duas pernas, os shistavanen de Uvena correm e rastreiam como poucos. Desconfiam de forasteiros, mas dão ótimos batedores e caçadores de recompensas.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Marcha Forçada",
+    "Vantagem em salvaguardas de CON contra exaustão por viagem prolongada."
+   ],
+   [
+    "Audição e Olfato Aguçados",
+    "Vantagem em testes de SAB (Percepção) que envolvam audição ou olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Shistavanen."
+   ],
+   [
+    "Regenerativo",
+    "Ao sofrer dano que não o deixe a 0 PV, pode usar a reação e gastar um dado de vida para recuperar PV."
+   ],
+   [
+    "Presas e Garras",
+    "As presas e as garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ]
+  ]
+ },
+ "squib": {
+  "nome": "Squib",
+  "nota": "Mordida, tino para negócios, bochechas elásticas, couro grosso, faro aguçado, pelo sensível, porte pequeno.",
+  "bio": "Pequenos, peludos e incapazes de resistir a uma pechincha, os squib negociam tudo o que encontram. Sentem os objetos pelo pelo, esfregando-os na bochecha.",
+  "tr": [
+   [
+    "Mordida",
+    "Os dentes afiados são uma arma natural para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Tino para Negócios",
+    "Em testes de CAR (Persuasão) para pechinchar, conta como tendo especialização na perícia."
+   ],
+   [
+    "Bochechas Elásticas",
+    "Guarda nas bochechas até dois objetos que somem no máximo 1 kg, com vantagem em testes de DES (Prestidigitação) para escondê-los."
+   ],
+   [
+    "Couro Grosso",
+    "Adaptado naturalmente a climas frios."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Squibbian."
+   ],
+   [
+    "Pelo Sensível",
+    "Vantagem em testes de INT (Investigação) que dependam do tato."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "ssi_ruu": {
+  "nome": "Ssi-ruu",
+  "nota": "Insensível à Força, caçador, faro aguçado, empatia natural, sensível ao sol, pele escamosa, presas e garras.",
+  "bio": "Répteis de penas e escamas vindos de fora do espaço conhecido, os ssi-ruuk se julgam escolhidos. O Império Ssi-ruuvi usa a energia vital de prisioneiros para mover as naves.",
+  "tr": [
+   [
+    "Insensível à Força",
+    "Nenhuma ligação com a Força. Pode ser afetado pela Força, mas não a sente: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Caçador",
+    "Proficiência em Sobrevivência."
+   ],
+   [
+    "Faro Aguçado",
+    "Vantagem em testes de SAB (Percepção) que dependam do olfato."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Ssi-ruuvi."
+   ],
+   [
+    "Empatia Natural",
+    "Vantagem em testes de SAB (Intuição) para perceber emoções de humanoides e feras a até 3 m."
+   ],
+   [
+    "Sensível ao Sol",
+    "Desvantagem em ataques e em testes de SAB (Percepção) pela visão quando você, o alvo ou o que tenta ver está sob luz direta do sol."
+   ],
+   [
+    "Pele Escamosa",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Presas e Garras",
+    "As presas e as garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Tipo",
+    "Conta como fera e humanoide ao mesmo tempo."
+   ]
+  ]
+ },
+ "sullustan": {
+  "nome": "Sullustan",
+  "nota": "Visão no escuro, audição aguçada, mercantil, piloto.",
+  "bio": "De olhos negros e papadas, os sullustan se orientam nos túneis de Sullust sem errar um caminho. São pilotos e comerciantes de bom humor.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Audição Aguçada",
+    "Vantagem em testes de SAB (Percepção) que dependam da audição."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Sullestese e mais um idioma à escolha."
+   ],
+   [
+    "Mercantil",
+    "Em testes de CAR (Persuasão) para tratar de negócios, conta como tendo especialização na perícia."
+   ],
+   [
+    "Piloto",
+    "Proficiência em Pilotagem."
+   ]
+  ]
+ },
+ "talz": {
+  "nome": "Talz",
+  "nota": "Visão no escuro, couro grosso, braços longos.",
+  "bio": "Grandes, peludos e de quatro olhos, os talz vêm do gelo de Alzoc III. São pacíficos e pacientes, até alguém ameaçar os seus.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Couro Grosso",
+    "Sem armadura ou com armadura leve, a CA é 12 + mod. de DES. Adaptado naturalmente a climas frios."
+   ],
+   [
+    "Idiomas",
+    "Talzzi. Entende e lê Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Braços Longos",
+    "No seu turno, o alcance dos seus ataques corpo a corpo aumenta em 1,5 m."
+   ]
+  ]
+ },
+ "tarasin": {
+  "nome": "Tarasin",
+  "nota": "Pele camaleônica, filho da selva, naturalista, sentido Sa'tosin.",
+  "bio": "Répteis altos de escamas transparentes, os tarasin mudam de cor e abrem um leque de pele ao redor da cabeça. Vivem em Cularin, ligados à selva e à Força.",
+  "tr": [
+   [
+    "Pele Camaleônica",
+    "Proficiência em Furtividade. Pode tentar se esconder mesmo só levemente encoberto por folhagem, chuva forte, neve, névoa e fenômenos naturais parecidos."
+   ],
+   [
+    "Filho da Selva",
+    "Selva não conta como terreno difícil."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Tarasinese."
+   ],
+   [
+    "Naturalista",
+    "Proficiência em Natureza."
+   ],
+   [
+    "Sentido Sa'tosin",
+    "Os espinhos sa'tosin percebem a Força: está sempre sob efeito do poder sentir a Força, sem precisar de concentração."
+   ]
+  ]
+ },
+ "taung": {
+  "nome": "Taung",
+  "nota": "Garras, insensível à Força, ameaçador, resistência implacável, armas Taung, robustez.",
+  "bio": "Guerreiros de pele cinzenta, os taung disputaram Coruscant com os humanos e fundaram a cultura mandaloriana. Hoje quase só restam nas lendas, e ainda assim inspiram.",
+  "tr": [
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Insensível à Força",
+    "Nenhuma ligação com a Força. Pode ser afetado pela Força, mas não a sente: não usa poderes da Força nem pega níveis em classes conjuradoras da Força."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Mando'a."
+   ],
+   [
+    "Ameaçador",
+    "Proficiência em Intimidação."
+   ],
+   [
+    "Resistência Implacável",
+    "Ao cair a 0 PV sem morrer na hora, fica com 1 PV. Uma vez por descanso longo."
+   ],
+   [
+    "Armas Taung",
+    "Proficiência em uma vibroarma e um blaster à escolha."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ]
+  ]
+ },
+ "theelin": {
+  "nome": "Theelin",
+  "nota": "Expressivo, mutação, artista, versatilidade.",
+  "bio": "De cabelo colorido, pequenos chifres e manchas na pele, os theelin raramente têm sangue puro. Muitos são artistas, e cada um puxa traços diferentes.",
+  "tr": [
+   [
+    "Expressivo",
+    "Proficiência em um à escolha: ferramentas de artista, kit de disfarce, ferramentas de costura sintética ou um instrumento musical."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e um idioma à escolha."
+   ],
+   [
+    "Mutação",
+    "Escolha uma. Cascos Firmes: vantagem em testes e salvaguardas contra ser derrubado. Visão no Escuro: 9 m, em tons de cinza. Sentido Apurado: escolha audição, visão ou olfato e conte como tendo especialização em SAB (Percepção) com ele. Reflexos Aguçados: uma vez por descanso curto ou longo, soma 1d4 a um teste, ataque ou salvaguarda de DES, antes de saber o resultado. Lutador Desarmado: ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ],
+   [
+    "Artista",
+    "Proficiência em Atuação."
+   ],
+   [
+    "Versatilidade",
+    "Proficiência em uma perícia à escolha."
+   ]
+  ]
+ },
+ "thisspiasian": {
+  "nome": "Thisspiasian",
+  "nota": "Garras, culto, quatro braços, inescrutável, cauda preênsil, transe.",
+  "bio": "De barba e cabelo fartos, corpo de serpente e quatro braços, os thisspiasian meditam para domar um temperamento violento. São honrados e tradicionais.",
+  "tr": [
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d4 de dano cinético."
+   ],
+   [
+    "Culto",
+    "Proficiência em Saber."
+   ],
+   [
+    "Quatro Braços",
+    "Tem quatro braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Inescrutável",
+    "Testes de SAB (Intuição) contra você têm desvantagem, e você tem vantagem em salvaguardas contra efeitos que leriam seus pensamentos."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Thisspiasian."
+   ],
+   [
+    "Cauda Preênsil",
+    "Usa a cauda para mexer em objetos tão bem quanto as mãos."
+   ],
+   [
+    "Transe",
+    "Precisa de só 3 horas de sono no descanso longo (em vez de 6). Se o descanso for interrompido, basta completá-lo, sem recomeçar."
+   ]
+  ]
+ },
+ "tiss_shar": {
+  "nome": "Tiss'shar",
+  "nota": "Visão no escuro, talento predatório, ataque surpresa, dentes e garras.",
+  "bio": "Répteis ágeis que lembram pequenos dinossauros, os tiss'shar são negociadores e assassinos de fala macia. Em Tiss'sharl, um contrato é coisa séria.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Tiss'shar."
+   ],
+   [
+    "Talento Predatório",
+    "Proficiência em uma perícia à escolha: Acrobacia, Prestidigitação, Furtividade ou Tecnologia."
+   ],
+   [
+    "Ataque Surpresa",
+    "Se surpreender uma criatura e acertá-la com um ataque no seu primeiro turno, causa 2d6 de dano extra. Uma vez por combate."
+   ],
+   [
+    "Dentes e Garras",
+    "Os dentes e as garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético. Como ação bônus, faz um ataque especial com a mordida: se acertar, além do efeito normal, ganha PV temporários iguais ao mod. de CON (mínimo 1). O ataque especial volta num descanso curto ou longo."
+   ]
+  ]
+ },
+ "tognath": {
+  "nome": "Tognath",
+  "nota": "Artesãos, exoesqueleto, biologia estranha, vida no vácuo, nervos primitivos, vocalizador.",
+  "bio": "De rosto que parece um crânio, os tognath usam um aparelho para respirar fora do ar tóxico de Yar Togna. O corpo endurecido aguenta muito castigo.",
+  "tr": [
+   [
+    "Artesãos",
+    "Proficiência em um conjunto de ferramentas de artesão à escolha."
+   ],
+   [
+    "Exoesqueleto",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Biologia Estranha",
+    "Não respira oxigênio: usa uma máscara respiratória e, se ela for tirada num ambiente com oxigênio, fica inconsciente."
+   ],
+   [
+    "Idiomas",
+    "Tognath. Entende e lê Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Vida no Vácuo",
+    "Resistência a dano necrótico. No vácuo do espaço, sobrevive um número de horas igual ao mod. de CON (mínimo 1), em vez de rodadas."
+   ],
+   [
+    "Nervos Primitivos",
+    "Ao sofrer dano, pode usar a reação para rolar 1d12 + mod. de CON e reduzir o dano nesse total. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Vocalizador",
+    "Fala por um vocalizador fora do ar da sua terra natal; sem ele, a voz fica baixa e difícil de entender."
+   ]
+  ]
+ },
+ "togorian": {
+  "nome": "Togorian",
+  "nota": "Garras, ataques selvagens, caçador furtivo, robustez.",
+  "bio": "Felinos enormes de garras retráteis, os togorian vagam caçando pelas planícies de Togoria. As fêmeas cuidam das cidades, e a palavra dada vale a vida.",
+  "tr": [
+   [
+    "Garras",
+    "As garras são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Togorese."
+   ],
+   [
+    "Ataques Selvagens",
+    "Num acerto crítico com ataque corpo a corpo com arma, rola mais um dos dados de dano da arma e soma ao dano extra do crítico."
+   ],
+   [
+    "Caçador Furtivo",
+    "Proficiência em Sobrevivência e Furtividade."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ]
+  ]
+ },
+ "toydarian": {
+  "nome": "Toydarian",
+  "nota": "Tino para negócios, mente fechada, voo, jeito astuto, porte pequeno.",
+  "bio": "De asas agitadas e barriga cheia de gás, os toydarian passam o dia no ar. Truques mentais não funcionam com eles, só dinheiro.",
+  "tr": [
+   [
+    "Tino para Negócios",
+    "Em testes de CAR (Persuasão) para pechinchar, conta como tendo especialização na perícia."
+   ],
+   [
+    "Mente Fechada",
+    "Vantagem em salvaguardas de SAB e CAR contra poderes da Força."
+   ],
+   [
+    "Voo",
+    "Deslocamento de voo igual ao de caminhada, reduzido à metade com armadura média ou pesada."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico, Huttese e Toydarian."
+   ],
+   [
+    "Jeito Astuto",
+    "Proficiência em duas perícias de INT, SAB ou CAR à escolha."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "ugnaught": {
+  "nome": "Ugnaught",
+  "nota": "Presas, artesãos, visão no escuro, ofício perigoso, curioso da tecnologia, funileiro, porte pequeno.",
+  "bio": "Baixos, fortes e de focinho de porco, os ugnaught trabalham sem descanso e consertam quase tudo. Passam de pai para filho o ofício e as histórias da família.",
+  "tr": [
+   [
+    "Presas",
+    "As presas são uma arma natural para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Artesãos",
+    "Proficiência em uma ferramenta à escolha."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Ofício Perigoso",
+    "Resistência a dano ácido."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Ugnaught."
+   ],
+   [
+    "Curioso da Tecnologia",
+    "Conhece o poder de tecnologia à vontade remendo. No 3º nível, conjura analisar uma vez por dia; no 5º, superaquecer uma vez por dia. Usa INT e dispensa o wristpad."
+   ],
+   [
+    "Funileiro",
+    "Proficiência em ferramentas de funileiro. Com 1 hora e 100 créditos de material, monta uma engenhoca Miúda (CA 5, 1 PV); com a ação Usar Objeto ela faz uma pequena explosão ou, por 1 minuto, um barulho alto repetido, fumaça ou tremores inofensivos. Mantém tantas engenhocas quanto o bônus de proficiência; cada uma para depois de 24 horas longe de você. Desmontar devolve o material."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "ugor": {
+  "nome": "Ugor",
+  "nota": "Corpo amorfo, visão no escuro, catador galáctico, resiliência natural, moldar o corpo.",
+  "bio": "Feitos de uma única célula gigante, os ugor formam membros quando precisam. Catadores devotos, tratam o lixo espacial como coisa sagrada.",
+  "tr": [
+   [
+    "Corpo Amorfo",
+    "Passa por frestas de 2,5 cm se não estiver vestindo nem carregando nada. Vantagem em testes de atributo para agarrar ou escapar de um agarrão."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Catador Galáctico",
+    "Proficiência em kit de mecânico ou kit de sucateiro (à escolha)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Ugor."
+   ],
+   [
+    "Resiliência Natural",
+    "Vantagem em salvaguardas contra veneno e resistência a dano venenoso."
+   ],
+   [
+    "Moldar o Corpo",
+    "Sem gastar ação, dá a si mesmo cabeça, braços, pernas, mãos e pés improvisados, ou volta a ser uma massa sem membros (não pode estar incapacitado). Como ação bônus, estende ou recolhe um pseudópode de até 15 cm de largura e 3 m de comprimento, que mexe em objetos, abre portas destrancadas e guarda ou pega itens; ele não ataca, não ativa itens aprimorados nem carrega mais de 5 kg."
+   ]
+  ]
+ },
+ "umbaran": {
+  "nome": "Umbaran",
+  "nota": "Povo das sombras, sensível ao sol, visão no escuro superior, curioso da tecnologia, especialização umbarana.",
+  "bio": "Pálidos e de olhos sem cor, os umbaran vêm de um mundo que quase não vê luz. Ouvem segredos, guardam segredos e sobem na vida com eles.",
+  "tr": [
+   [
+    "Idiomas",
+    "Básico Galáctico e Umbaran."
+   ],
+   [
+    "Povo das Sombras",
+    "Pode tentar se esconder mesmo só levemente encoberto pela penumbra."
+   ],
+   [
+    "Sensível ao Sol",
+    "Desvantagem em ataques e em testes de SAB (Percepção) pela visão quando você, o alvo ou o que tenta ver está sob luz direta do sol."
+   ],
+   [
+    "Visão no Escuro Superior",
+    "Enxerga na penumbra a até 36 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Curioso da Tecnologia",
+    "Conhece o poder de tecnologia à vontade proteção. No 3º nível, conjura analisar uma vez por dia; no 5º, infiltrar uma vez por dia. Usa INT e dispensa o wristpad."
+   ],
+   [
+    "Especialização Umbarana",
+    "Proficiência em uma perícia à escolha: Intuição, Tecnologia, Enganação ou Percepção."
+   ]
+  ]
+ },
+ "verpine": {
+  "nome": "Verpine",
+  "nota": "Artesãos, carapaça dura, antenas timpânicas.",
+  "bio": "Insetoides magros de olhos enormes, os verpine de Roche entendem de máquinas por instinto. Suas naves e armas estão entre as melhores da galáxia.",
+  "tr": [
+   [
+    "Artesãos",
+    "Proficiência em uma ferramenta à escolha."
+   ],
+   [
+    "Carapaça Dura",
+    "Sem armadura ou com armadura leve, a CA é 13 + mod. de DES."
+   ],
+   [
+    "Idiomas",
+    "Verpine. Entende e lê Básico Galáctico, mas não consegue falá-lo."
+   ],
+   [
+    "Antenas Timpânicas",
+    "Sentido sísmico de 9 m: localiza a origem de vibrações se você e a fonte tocam o mesmo chão ou material. Não detecta criaturas voando ou incorpóreas."
+   ]
+  ]
+ },
+ "voss": {
+  "nome": "Voss",
+  "nota": "Visão no escuro, inescrutável, cura mística, precognição, armas Voss.",
+  "bio": "Homens azuis e mulheres vermelhas, os voss seguem as visões dos seus Místicos, que nunca erraram. São reservados e orgulhosos do seu lugar no mundo.",
+  "tr": [
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Inescrutável",
+    "Testes de SAB (Intuição) contra você têm desvantagem, e você tem vantagem em salvaguardas contra efeitos que leriam seus pensamentos."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Voss."
+   ],
+   [
+    "Cura Mística",
+    "Proficiência em Medicina."
+   ],
+   [
+    "Precognição",
+    "Ao tirar 1 numa jogada de ataque, teste de atributo ou salvaguarda, rola o dado de novo e fica com o novo resultado."
+   ],
+   [
+    "Armas Voss",
+    "Proficiência com rifle blaster e tecnolâmina."
+   ]
+  ]
+ },
+ "vurk": {
+  "nome": "Vurk",
+  "nota": "Anfíbio, atlético, visão no escuro, crista craniana, nadador.",
+  "bio": "Altos, de crista curvada e olhos escuros, os vurk vagam por Sembla em grupos. Parecem primitivos a quem não os conhece; são calmos, inteligentes e compassivos.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Atlético",
+    "Proficiência em Atletismo."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Crista Craniana",
+    "A crista da cabeça é uma arma natural para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Semblan."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 9 m."
+   ]
+  ]
+ },
+ "xexto": {
+  "nome": "Xexto",
+  "nota": "Destro, destemido, quatro braços, filho da selva, reflexos de corredor, mente dividida, escalador de árvores, porte pequeno.",
+  "bio": "Magrinhos, de quatro braços e pescoço longo, os xexto têm reflexos de sobra e o cérebro dividido em dois. Vivem atrás de emoção, das pistas de corrida ao crime.",
+  "tr": [
+   [
+    "Destro",
+    "Proficiência em uma perícia à escolha: Acrobacia, Pilotagem ou Prestidigitação."
+   ],
+   [
+    "Destemido",
+    "Vantagem em salvaguardas contra ficar amedrontado."
+   ],
+   [
+    "Quatro Braços",
+    "Tem quatro braços independentes, mas só recebe os benefícios de itens seguros por dois deles de cada vez. Uma vez por rodada, sem gastar ação, troca quais são os dois."
+   ],
+   [
+    "Filho da Selva",
+    "Selva não conta como terreno difícil."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Xextese."
+   ],
+   [
+    "Reflexos de Corredor",
+    "Num teste de atributo, ataque ou salvaguarda de DES, pode somar 1d4. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Mente Dividida",
+    "Numa salvaguarda de SAB, pode usar a reação para ter vantagem. Uma vez por descanso curto ou longo."
+   ],
+   [
+    "Escalador de Árvores",
+    "Deslocamento de escalada igual ao de caminhada; vantagem em testes e salvaguardas de FOR para escalar."
+   ],
+   [
+    "Porte Pequeno",
+    "Não usa escudos pesados. Armas marciais de duas mãos só se também forem leves, e armas marciais versáteis só empunha com as duas mãos."
+   ]
+  ]
+ },
+ "yevetha": {
+  "nome": "Yevetha",
+  "nota": "Agressivo, lâminas nos braços, memória mecânica, robustez.",
+  "bio": "De aparência esquelética, os yevetha escondem garras nos antebraços e aprendem tecnologia num instante. Detestam outras espécies e raramente deixam o Aglomerado de Koornacht.",
+  "tr": [
+   [
+    "Agressivo",
+    "Como ação bônus, move-se até seu deslocamento em direção a um inimigo que veja ou ouça, terminando mais perto dele."
+   ],
+   [
+    "Lâminas nos Braços",
+    "As garras retráteis dos antebraços são armas naturais para ataques desarmados, que causam 1d6 de dano cinético."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Yevethan."
+   ],
+   [
+    "Memória Mecânica",
+    "Em testes de INT (Tecnologia) para decorar ou copiar leituras de máquinas, conta como tendo especialização na perícia."
+   ],
+   [
+    "Robustez",
+    "PV máximos +1, e mais +1 a cada nível."
+   ]
+  ]
+ },
+ "zeltron": {
+  "nome": "Zeltron",
+  "nota": "Carismático, feromônios encantadores, empatia natural, dois fígados.",
+  "bio": "De pele rosada, dois fígados e empatia à flor da pele, os zeltron vivem para o prazer e a companhia. Zeltros está sempre em festa.",
+  "tr": [
+   [
+    "Carismático",
+    "Proficiência em Enganação ou Persuasão (à escolha)."
+   ],
+   [
+    "Feromônios Encantadores",
+    "Seus feromônios influenciam quem está por perto: ao tirar 1 num teste de CAR (Persuasão), rola de novo e fica com o novo resultado. Uma vez por descanso curto ou longo, trata um 9 ou menos no d20 de um teste de CAR como 10. Não afeta droides nem constructos."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e um idioma à escolha."
+   ],
+   [
+    "Empatia Natural",
+    "Vantagem em testes de SAB (Intuição) para perceber emoções de humanoides e feras a até 3 m."
+   ],
+   [
+    "Dois Fígados",
+    "Vantagem em salvaguardas contra veneno e resistência a dano venenoso."
+   ]
+  ]
+ },
+ "zilkin": {
+  "nome": "Zilkin",
+  "nota": "Anfíbio, visão no escuro, tamanico, franzino, aprende rápido, pequeno e ágil, pernas fortes, nadador.",
+  "bio": "Pequenos anfíbios de olhos na ponta de hastes, os zilkin se movem bem nos pântanos de Zilk. O tamanho engana: muitos vivem da espionagem e do crime.",
+  "tr": [
+   [
+    "Anfíbio",
+    "Respira ar e água."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Zilkin."
+   ],
+   [
+    "Tamanico",
+    "Não usa escudos médios nem pesados, nem armas de duas mãos ou versáteis. Armas de uma mão só empunha com as duas, a não ser que sejam leves."
+   ],
+   [
+    "Franzino",
+    "Pequeno demais para bater forte: desvantagem nas salvaguardas de FOR, e soma no máximo +3 de FOR no ataque e no dano com armas."
+   ],
+   [
+    "Aprende Rápido",
+    "Gasta metade do tempo e dos créditos para aprender um idioma ou o uso de uma ferramenta entre aventuras."
+   ],
+   [
+    "Pequeno e Ágil",
+    "+1 na CA e vantagem nas salvaguardas de DES."
+   ],
+   [
+    "Pernas Fortes",
+    "Salto em distância de até 0,3 m × o dobro do valor de FOR; salto em altura de 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   [
+    "Nadador",
+    "Deslocamento de natação de 6 m."
+   ]
+  ]
+ },
+ "zygerrian": {
+  "nome": "Zygerrian",
+  "nota": "Acrobata, garras, visão no escuro, fama de escravagista, fama de cruel.",
+  "bio": "Felinos de feições angulosas, os zygerrian ergueram um império sobre a escravidão. Os Jedi o derrubaram, e muitos ainda sonham em trazê-lo de volta.",
+  "tr": [
+   [
+    "Acrobata",
+    "Proficiência em Acrobacia."
+   ],
+   [
+    "Garras",
+    "Ataques desarmados causam 1d4 de dano cinético e têm a propriedade acuidade."
+   ],
+   [
+    "Visão no Escuro",
+    "Enxerga na penumbra a até 18 m como se fosse luz plena e na escuridão como se fosse penumbra (só em tons de cinza)."
+   ],
+   [
+    "Idiomas",
+    "Básico Galáctico e Zygerrian."
+   ],
+   [
+    "Fama de Escravagista",
+    "É proficiente em testes sobre comércio e controle de escravos; se já for, conta como especialização."
+   ],
+   [
+    "Fama de Cruel",
+    "Proficiência em Intimidação, no chicote de luz e no vibrochicote."
+   ]
+  ]
+ }
+}

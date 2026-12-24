@@ -180,8 +180,17 @@ const livroTag = (pk, o) =>
       : ' · ' + livroN(pk) + (OF14.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(PACKS[pk]) ? ' (2014)' : '');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
 const optsSelo = (L, sel, o) => {
-  /* ficha de SW5e: só há o conteúdo do SW5e, então a lista vem sem grupos (Oficial/Homebrew) e sem nome de livro */
-  if (ehSw(o)) return L.map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n)}</option>`).join('');
+  /* ficha de SW5e: só há o conteúdo do SW5e, sem os grupos do D&D; com o conteúdo expandido ligado, cada pacote vira um grupo */
+  if (ehSw(o)) {
+    const opcoes = lista => lista.map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n)}</option>`).join('');
+    const extras = Object.entries(SW_PACOTES)
+      .map(([pk, nome]) => [nome, L.filter(([, v]) => v.pk === pk).sort((a, b) => a[1].n.localeCompare(b[1].n, 'pt'))])
+      .filter(([, lista]) => lista.length);
+    if (!extras.length) return opcoes(L);
+    return [['Livro básico e suas criações', L.filter(([, v]) => !SW_PACOTES[v.pk])], ...extras]
+      .map(([nome, lista]) => `<optgroup label="${nome}">${opcoes(lista)}</optgroup>`)
+      .join('');
+  }
   const G = { of: [], ua: [], hb: [], meu: [] };
   L.forEach(([k, v]) => G[v.pk === 'hb' ? 'meu' : seloDe(v.pk)].push([k, v]));
   return [

@@ -59,7 +59,7 @@ function bgPericias(d) {
 function bonusRaca(d) {
   const rc = spOf(d),
     o = { ...(rc.a || {}) };
-  if (rc.esc) (d.re || []).slice(0, rc.esc.n).forEach(a => (o[a] = (o[a] || 0) + (rc.esc.v || 1)));
+  if (rc.esc) (d.re || []).slice(0, rc.esc.n).forEach((a, i) => (o[a] = (o[a] || 0) + ((rc.esc.vs || [])[i] || rc.esc.v || 1)));
   return o;
 }
 function finalAttr(d) {
@@ -808,7 +808,7 @@ function renderWz() {
         `  ${mcHTMLwz(d)}
   <div class="info">`) +
       `<b>${esc(cl.n)}</b>: dado de vida d${cl.d} · salvaguardas ${cl.sv.map(a => AN[a]).join(' e ')} · escolhe ${cl.k} perícias${cl.cast ? ` · conjurador (${AN[cl.ca]})` : ''}.<br>` +
-      `<b>${esc(sp.n)}</b>: deslocamento ${String(sp.m).replace('.', ',')} m${sp.nota ? ' · ' + esc(sp.nota) : ''}.</div>${d.sis !== 'hb' && !ehSw(d) ? `<details class="card wzliv" id="wzLiv"${wzLiv ? ' open' : ''}><summary><b>📚 Livros e homebrew</b> <span class="mute">${d.packs.length ? d.packs.length + (d.packs.length > 1 ? ' livros extras liberados' : ' livro extra liberado') : 'só o Livro do Jogador'}</span>` + `</summary>${packChips(d.packs, d.sis, 'wpack')}</details>` : ''}`;
+      `<b>${esc(sp.n)}</b>: deslocamento ${String(sp.m).replace('.', ',')} m${sp.nota ? ' · ' + esc(sp.nota.replace(/\.$/, '')) : ''}.</div>${d.sis !== 'hb' && !ehSw(d) ? `<details class="card wzliv" id="wzLiv"${wzLiv ? ' open' : ''}><summary><b>📚 Livros e homebrew</b> <span class="mute">${d.packs.length ? d.packs.length + (d.packs.length > 1 ? ' livros extras liberados' : ' livro extra liberado') : 'só o Livro do Jogador'}</span>` + `</summary>${packChips(d.packs, d.sis, 'wpack')}</details>` : ''}${ehSw(d) ? swPacotesHTML(d.packs, 'wpack') : ''}`;
   } else if (d.step === 1 && d.sis === '2014') {
     const rb = bonusRaca(d);
     d.re = d.re || [];
@@ -826,7 +826,7 @@ function renderWz() {
 ` +
       `  ${
         sp.esc
-          ? `<label>+${sp.esc.v || 1} em ${sp.esc.n} atributo${sp.esc.n > 1 ? 's' : ''} à escolha (${d.re.length}/${sp.esc.n})</label>` +
+          ? `<label>${sp.esc.vs ? sp.esc.vs.map((v, i) => `+${v} no ${i + 1}º`).join(' e ') + ' atributo escolhido' : `+${sp.esc.v || 1} em ${sp.esc.n} atributo${sp.esc.n > 1 ? 's' : ''} à escolha`} (${d.re.length}/${sp.esc.n})</label>` +
             `<div class="chips" style="margin-bottom:16px">${A.filter(a => (sp.esc.de ? sp.esc.de.includes(a) : !(sp.esc.not || []).includes(a)))
               .map(
                 a =>

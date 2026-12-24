@@ -9,6 +9,11 @@ import json,os,re,sys,glob,html
 SRC=sys.argv[1];EN=sys.argv[2] if len(sys.argv)>2 else '/tmp/sw5e_en'
 AQUI=os.path.dirname(os.path.abspath(__file__));os.makedirs(os.path.join(AQUI,'dados'),exist_ok=True);os.makedirs(EN,exist_ok=True)
 LIVROS={'PHB'}
+# conteúdo expandido (EC, "Expanded Content" do sw5e.com): entra por tipo, conforme os textos em português ficam prontos.
+# Na base, o que não é do livro básico leva 'livro' (no site vira o pacote opcional sw5e_ec).
+EXPANDIDO={'especies':{'EC'},'antecedentes':{'EC'}}
+def do_tipo(s,tipo):return fonte(s) in LIVROS|EXPANDIDO.get(tipo,set())
+def marca_livro(s):return {} if fonte(s) in LIVROS else {'livro':fonte(s)}
 
 def le(p):return json.load(open(p,encoding='utf8'))
 def fonte(s):
@@ -46,6 +51,22 @@ IDIOMAS={'bith':['Galactic Basic','Bith'],'bothan':['Galactic Basic','Bothese'],
  'rodian':['Galactic Basic','Rodese'],'sith_pureblood':['Galactic Basic','Sith'],'togruta':['Galactic Basic','Togruti'],'trandoshan':['Galactic Basic','Dosh'],
  'tusken':['Tusken','Galactic Basic'],'twi_lek':['Galactic Basic',"Twi'leki"],'weequay':['Galactic Basic','Sriluurian'],'wookiee':['Shyriiwook','Galactic Basic'],
  'zabrak':['Galactic Basic','Zabraki']}
+def s_ec(s):return fonte(s) not in LIVROS
+def pericias_fixas(hab):
+    """perícias que o traço dá sem escolha: toda frase de proficiência que não fala em escolher"""
+    r=set()
+    for n,t in hab.items():
+        for fr in re.split(r'(?<=[.;])\s+',t):
+            if not re.search(r'proficien(?:t|cy) (?:in|with)',fr,re.I) or re.search(r'choice|choose|one of|expertise|\bor\b|considered|you are not|already|check',fr):continue
+            r|={v for e,v in PER_EN.items() if re.search(r'\b'+e+r'\b',fr,re.I)}
+    return r
+def idiomas_do_texto(t):
+    t=re.sub(r'\s+',' ',t);m=re.search(r'write (?:in )?(Galactic Basic)?[, ]*(?:and |, )*([^.]*)',t)
+    if not m:return ['Galactic Basic']
+    resto=re.split(r', a language|, which',m.group(2))[0]
+    L=[x.strip(' ,') for x in re.split(r',| and ',resto)]
+    L=[x for x in L if x and not re.search(r'choice|through|regardless|language|non-verbal',x)]
+    return (['Galactic Basic'] if m.group(1) else [])+L
 def chave(nome):return re.sub(r'[^a-z0-9]+','_',nome.lower()).strip('_')
 def pyval(x):
     """alguns campos vêm como texto no formato do Python (aspas simples): converte"""
@@ -86,7 +107,7 @@ for arq in sorted(glob.glob(os.path.join(SRC,'classes','*.json'))):
 # ---------- espécies ----------
 for arq in sorted(glob.glob(os.path.join(SRC,'species','*.json'))):
     d=le(arq);s=d['system']
-    if fonte(s) not in LIVROS:continue
+    if not do_tipo(s,'especies'):continue
     k=chave(d['name'])
     pastas=[q for q in os.listdir(os.path.join(SRC,'speciesfeatures')) if re.sub('[^a-z0-9]','',q.lower())==re.sub('[^a-z0-9]','',k)]   # o nome da pasta nem sempre é igual ao da espécie
     pasta=os.path.join(SRC,'speciesfeatures',pastas[0] if pastas else d['name'].lower())
@@ -102,6 +123,10 @@ for arq in sorted(glob.glob(os.path.join(SRC,'species','*.json'))):
     for m in re.finditer(r'(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) score(?:s)? (?:each )?increases? by (\d)',asi_resto):fixos[AT_EN[m.group(1).lower()]]=int(m.group(2))
     for m in re.finditer(r'(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma),? and (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) scores? (?:each )?increase by (\d)',asi):
         fixos[AT_EN[m.group(1).lower()]]=int(m.group(3));fixos[AT_EN[m.group(2).lower()]]=int(m.group(3))
+    # "FOR, CON e INT aumentam em 1" (três de uma vez) e "Your Constitution increases by 2" (sem a palavra score)
+    for m in re.finditer(r'(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma), (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma), and (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) scores increase by (\d)',asi):
+        for i in (1,2,3):fixos[AT_EN[m.group(i).lower()]]=int(m.group(4))
+    for m in re.finditer(r'[Yy]our (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) increases by (\d)',asi):fixos[AT_EN[m.group(1).lower()]]=int(m.group(2))
     m=re.search(r'(one|two) other ability scores? of your choice (?:each )?increases? by (\d)',asi)
     if m:escolha={'q':1 if m.group(1)=='one' else 2,'v':int(m.group(2))}
     mv=re.search(r'(\d+) feet',vel);metros=round(int(mv.group(1))*0.3,1) if mv else 9
@@ -109,18 +134,20 @@ for arq in sorted(glob.glob(os.path.join(SRC,'species','*.json'))):
     pericias=sorted({PER_EN[m.group(1).lower()] for t in hab.values() for m in re.finditer(r'proficiency in the ([A-Z][a-z]+(?: [a-z]+ [A-Z][a-z]+| [A-Z][a-z]+)?) skill',t) if m.group(1).lower() in PER_EN})
     # idiomas de cada espécie do livro básico (o texto varia demais para ler sozinho; conferido à mão no texto de Languages)
     idiomas=IDIOMAS.get(k,['Galactic Basic'])
-    base['especies'][k]={'nome':d['name'],'pericias':pericias,'idiomas':idiomas,'m':metros,'a':fixos,'esc':escolha,'tamanho':'Pequeno' if 'Small' in tam else 'Médio',
+    if s_ec(s):   # expandido: as frases variam mais ("proficient in Lore", "proficiency in Lore and Acrobatics"); só conta o que não é escolha
+        pericias=sorted({*pericias,*pericias_fixas(hab)});idiomas=idiomas_do_texto(hab.get('Languages',''))
+    base['especies'][k]={**marca_livro(s),'nome':d['name'],'pericias':pericias,'idiomas':idiomas,'m':metros,'a':fixos,'esc':escolha,'tamanho':'Pequeno' if 'Small' in tam else 'Miúdo' if 'Tiny' in tam else 'Médio',
         'hab':[n for n in hab if n not in ('Ability Score Increase','Age','Alignment','Size','Speed','Languages')],'mundo':pyval(s.get('homeworld',{})).get('value') if isinstance(pyval(s.get('homeworld',{})),dict) else ''}
     textos['especies'][k]={'nome':d['name'],'asi':asi,'hab':{n:t for n,t in hab.items() if n not in ('Age','Alignment','Size','Speed')},'bio':limpa(s.get('description'))[:1200]}
 
 # ---------- antecedentes ----------
 for arq in sorted(glob.glob(os.path.join(SRC,'backgrounds','*.json'))):
     d=le(arq);s=d['system']
-    if fonte(s) not in LIVROS:continue
+    if not do_tipo(s,'antecedentes'):continue
     k=chave(d['name']);g=lambda c:limpa(pyval(s.get(c,{})))
     skt=g('skillProficiencies');sks=[v for n,v in PER_EN.items() if re.search(r'\b'+n+r'\b',skt,re.I)]
     escolhe=re.search(r'choose (one|two)',skt,re.I)
-    base['antecedentes'][k]={'nome':d['name'],'pericias':sks,'escolhe':({'one':1,'two':2}[escolhe.group(1).lower()] if escolhe else 0),
+    base['antecedentes'][k]={**marca_livro(s),'nome':d['name'],'pericias':sks,'escolhe':({'one':1,'two':2}[escolhe.group(1).lower()] if escolhe else 0),
         'caract':g('featureName'),'talentos':[o['name'] for o in (pyval(s.get('featOptions')) or {}).get('value',[]) or []]}
     textos['antecedentes'][k]={'nome':d['name'],'pericias':skt,'ferramentas':g('toolProficiencies'),'idiomas':g('languages'),'equip':g('equipment'),
         'caract':g('featureName'),'caract_txt':g('featureText'),'bio':limpa(s.get('description'))[:800]}
@@ -148,11 +175,14 @@ DANO={'kinetic':'cinético','energy':'energia','ion':'íon','sonic':'sônico','p
 for k,e in base['especies'].items():
     txt=textos['especies'][k]['hab']
     dv=next((round(int(m.group(1))*0.3) for n,t in txt.items() if 'Darkvision' in n for m in [re.search(r'(\d+) feet',t)] if m),0)
-    res=sorted({DANO[w.lower()] for t in txt.values() for m in re.finditer(r'resistan(?:ce|t) to ([a-z ,and]+?) damage',t) for w in re.findall(r'[a-z]+',m.group(1)) if w.lower() in DANO})
+    res=sorted({DANO[w.lower()] for t in txt.values() for m in re.finditer(r'resistan(?:ce|t) (?:to|against) ([a-z ,and]+?) damage',t) for w in re.findall(r'[a-z]+',m.group(1)) if w.lower() in DANO})
     e['dv']=dv;e['res']=res
     # armadura natural ("your AC is 13 + your Dexterity modifier") e armas naturais ("1d4 kinetic damage" em garras, mordida, chifres...)
     ca=next((int(m.group(1)) for t in txt.values() for m in [re.search(r'AC (?:is|equals|of) (\d+) \+ your Dexterity modifier',t)] if m),0)
     if ca:e['caBase']=ca
+    fixa=next((int(m.group(1)) for n,t in txt.items() for m in [re.search(r'(?:base )?AC of (\d+)(?! \+)',t)] if m and 'natural armor' in n.lower() and not ca),0)
+    if fixa:e['caFixa']=fixa
+    if any(re.search(r'hit point maximum increases by 1, and it increases by 1 (?:again )?(?:every|whenever|each)',t) for t in txt.values()):e['pv']=1
     nat=[]
     for i,(n,t) in enumerate(txt.items()):
         if n in ('Languages',):continue

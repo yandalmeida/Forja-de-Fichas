@@ -32,7 +32,7 @@ const QUEM_USA = {
   'Estilo de luta': 'Guerreiro (1º nível), Guardião e Batedor (2º nível) e o talento Estilista de Combate.',
   'Maestria de combate': 'O talento Mestre de Combate.'
 };
-const busca = { q: '', circulo: '', escola: '' };
+const busca = { q: '', circulo: '', escola: '', livro: '' };
 const normal = t =>
   semAc(String(t || ''))
     .toLowerCase()
@@ -46,10 +46,10 @@ function verbetes() {
     L.push({ sec: 'classes', id, n: c.n, sub: `Dado de vida d${c.d} · ${Object.keys(c.sub || {}).length} arquétipos`, texto: c.r, corpo: () => classeHTML(id, c) });
   }
   for (const [id, e] of Object.entries(S.RACAS)) {
-    L.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
+    L.push({ sec: 'especies', id, n: e.n, sub: atributosTexto(e.a) || e.tam, livro: e.pk, texto: e.bio + ' ' + e.nota, corpo: () => especieHTML(e) });
   }
   for (const [id, b] of Object.entries(S.BGS)) {
-    L.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, texto: b.r, corpo: () => antecedenteHTML(b) });
+    L.push({ sec: 'antecedentes', id, n: b.n, sub: b.caract, livro: b.pk, texto: b.r, corpo: () => antecedenteHTML(b) });
   }
   for (const [id, t] of Object.entries(S.TALENTOS)) {
     L.push({ sec: 'talentos', id, n: t.n, sub: t.req ? 'Pré-requisito: ' + t.req : 'Talento', texto: t.r, corpo: () => talentoHTML(t) });
@@ -131,11 +131,17 @@ function armaRegraTexto(regra) {
   if (cat === '*') return `todas as ${nome}`.replace('todas as blasters', 'todos os blasters');
   return `${nome} ${cat === 'simples' ? 'simples' : categoria}${resto}`.trim();
 }
+/* "+1 em 2 à escolha", "+1 em FOR ou CON" */
+function escolhaDeAtributo(esc) {
+  if (!esc) return '';
+  if (esc.vs) return esc.vs.map(v => '+' + v).join(' e ') + ' à escolha';
+  return esc.de ? `+${esc.v} em ${esc.de.map(NOME_ATRIBUTO).join(' ou ')}` : `+${esc.v} em ${esc.n} à escolha`;
+}
 function especieHTML(e) {
   return (
     `<p class="hc-lead">${esc(e.bio || '')}</p>` +
     fatos([
-      ['Atributos', atributosTexto(e.a)],
+      ['Atributos', [atributosTexto(e.a), escolhaDeAtributo(e.esc)].filter(Boolean).join(', ')],
       ['Tamanho', e.tam],
       ['Deslocamento', String(e.m).replace('.', ',') + ' m'],
       ['Visão no escuro', e.dv ? e.dv + ' m' : ''],
@@ -213,7 +219,8 @@ const topo = (titulo, volta) =>
   `<header class="hc-topo"><div><p class="hc-selo">Holocron</p><h1>${titulo}</h1></div>${volta ? `<a class="btn" href="${volta}">← Voltar</a>` : '<a class="btn" href="#inicio">← Início</a>'}</header>`;
 const caixaBusca = () =>
   `<input id="hcq" class="hc-busca" type="search" placeholder="Procurar no Holocron (ex.: wookiee, sabre, empurrão da Força)" value="${esc(busca.q)}" autocomplete="off" aria-label="Procurar no Holocron">`;
-const linha = v => `<a class="hc-item"${ladoDe(v) ? ` data-lado="${ladoDe(v)}"` : ''} href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}</small></a>`;
+const nomeDoLivro = l => SW_PACOTES['sw5e_' + l] || 'Livro básico';
+const linha = v => `<a class="hc-item"${ladoDe(v) ? ` data-lado="${ladoDe(v)}"` : ''} href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</small></a>`;
 
 /* capa: o holocron (um cubo de luz que gira sobre o projetor) e os arquivos como cristais de memória.
    O cubo é só enfeite (aria-hidden); com "menos movimento" ele para (35-sw5e.css). */
@@ -257,7 +264,18 @@ function listaHTML(sec) {
         .join('')}</select></div>`;
     L = L.filter(v => (!busca.escola || v.poder.esc === busca.escola) && (busca.circulo === '' || String(v.poder.nv) === busca.circulo));
     L.sort((a, b) => a.poder.nv - b.poder.nv || a.n.localeCompare(b.n, 'pt'));
-  } else L.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  } else {
+    /* seção que mistura o livro básico e o expandido ganha o filtro de livro */
+    const livros = [...new Set(L.map(v => v.livro || 'basico'))];
+    if (livros.length > 1) {
+      filtros =
+        `<div class="hc-filtros"><select id="hc-liv" aria-label="Livro"><option value="">Todos os livros</option>${livros
+          .map(l => `<option value="${l}"${busca.livro === l ? ' selected' : ''}>${nomeDoLivro(l)}</option>`)
+          .join('')}</select></div>`;
+      if (livros.includes(busca.livro)) L = L.filter(v => (v.livro || 'basico') === busca.livro);
+    }
+    L.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+  }
   return topo(nome, '#tomo') + filtros + `<p class="mute">${L.length} verbetes</p><div class="hc-lista">${L.map(linha).join('')}</div>`;
 }
 /* lado da Força de um verbete: os poderes do lado sombrio projetam em vermelho, como um holocron Sith */
@@ -270,7 +288,7 @@ function verbeteHTML(sec, id) {
   return (
     `<div class="hc-proj"${lado ? ` data-lado="${lado}"` : ''}>` +
     topo(esc(v.n), '#tomo/' + sec) +
-    `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}</p>` +
+    `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</p>` +
     `<div class="row hc-acoes" style="gap:8px;margin:0 0 12px">${botaoFavorito(sec + '/' + id)}<button class="btn sm" data-a="hclink">🔗 Copiar link</button></div>` +
     `<article class="hc-verbete">${v.corpo()}</article></div>`
   );
@@ -353,6 +371,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'hc-esc') busca.escola = e.target.value;
+  else if (e.target.id === 'hc-liv') busca.livro = e.target.value;
   else if (e.target.id === 'hc-cir') busca.circulo = e.target.value;
   else return;
   renderHolocron();

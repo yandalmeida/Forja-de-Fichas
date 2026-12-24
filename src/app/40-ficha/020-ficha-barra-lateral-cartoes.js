@@ -684,7 +684,8 @@ function renderFicha() {
         ehSw(f)
           ? '<p style="margin:0"><b>SW5e</b> <span class="mute">· regras do 5e (2014) com o conteúdo ' +
             'de Star Wars: espécies, classes, ' +
-            'arquétipos, antecedentes, talentos, poderes e equipamento</span></p>'
+            'arquétipos, antecedentes, talentos, poderes e equipamento</span></p>' +
+            swPacotesHTML(f.packs, 'fpack')
           : f.sis === '2014'
             ? `<p style="margin:0"><b>D&amp;D 5e (2014)</b> <span class="mute">· raças, antecedentes, características e talentos da versão 2014</span>` +
               `</p>${packChips(f.packs, '2014', 'fpack')}`

@@ -159,6 +159,12 @@ with sync_playwright() as p:
     ok('talento em texto (2014): Alerta soma só +5',C({'classes':[cl('guerreiro',1)],'tl':None,'talentos':'Alerta','sis':'2014'})['ini']==5)
     # SW5e: Defesa sem Armadura do Berserker (CON) e do Monge (SAB ou CAR)
     at14={'for':10,'des':14,'con':16,'int':10,'sab':12,'car':18}
+    # conteúdo expandido e traços que mudam a conta: Robustez (PV por nível), CA fixa e escolha de +2/+1 do meio-humano
+    pv=lambda esp:C(sw({'especie':esp,'classes':[cl('sw_guerreiro',5)],'attr':{'for':10,'des':10,'con':10,'int':10,'sab':10,'car':10}}))['pv']
+    ok('SW5e: Robustez soma 1 PV por nível (Zabrak e Houk)',pv('zabrak')-pv('human')==5 and pv('houk')-pv('human')==5,[pv('human'),pv('zabrak'),pv('houk')])
+    c=C(sw({'especie':'colicoid','classes':[cl('sw_guerreiro',1)],'attr':{'for':10,'des':18,'con':10,'int':10,'sab':10,'car':10}}))
+    ok('SW5e: Colicoid sem armadura tem CA 17, sem somar DES',c['ca']==17,c['ca'])
+    ok('SW5e: meio-humano escolhe +2 e +1',g.evaluate("()=>window.__ev(`JSON.stringify(bonusRaca({sis:'2014',mundo:'sw5e',especie:'half_human',re:['for','car']}))`)")=='{"for":2,"car":1}' or None)
     ok('SW5e: Berserker sem armadura = 10 + DES + CON',C(sw({'classes':[cl('sw_berserker',1)],'attr':at14}))['ca']==10+2+3)
     ok('SW5e: Monge sem armadura = 10 + DES + o maior de SAB e CAR',C(sw({'classes':[cl('sw_monge',1)],'attr':at14}))['ca']==10+2+4)
     ok('nenhum erro na página',not erros,erros[:3])

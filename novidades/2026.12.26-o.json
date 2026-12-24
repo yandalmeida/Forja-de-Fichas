@@ -1,0 +1,14 @@
+{
+ "data": "2026-12-23",
+ "titulo": "SW5e: 111 espécies e 41 antecedentes novos",
+ "novo": [
+  "SW5e: conteúdo expandido com 111 espécies (Miraluka, Kaleesh, Lasat, Mirialan, Ugnaught e muitas outras) e 41 antecedentes. Ligue em \"Conteúdo expandido\" ao criar o personagem ou na aba Personagem da ficha."
+ ],
+ "melhor": [
+  "Holocron: dá para filtrar espécies e antecedentes por livro."
+ ],
+ "corrigido": [
+  "SW5e: a Robustez de Zabrak e Gamorreano agora soma 1 PV por nível sozinha; se você já tinha somado à mão, tire o bônus.",
+  "SW5e: Twi'lek e Devaroniano têm resistência a veneno, e Mon Calamari a frio, já marcadas na ficha."
+ ]
+}

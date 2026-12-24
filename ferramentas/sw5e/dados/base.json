@@ -3013,6 +3013,588 @@
   }
  },
  "especies": {
+  "abyssin": {
+   "livro": "EC",
+   "nome": "Abyssin",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Abyssin"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Rapidly Regenerative",
+    "Rugged Survivalist",
+    "Savage Attacks",
+    "Tech-Impaired"
+   ],
+   "mundo": "Byss",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Languages",
+    "Rapidly Regenerative",
+    "Rugged Survivalist",
+    "Savage Attacks",
+    "Tech-Impaired"
+   ]
+  },
+  "advozse": {
+   "livro": "EC",
+   "nome": "Advozse",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Advb"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Hide",
+    "Horn",
+    "Lava Dweller",
+    "Vigilant"
+   ],
+   "mundo": "Riflor",
+   "dv": 18,
+   "res": [
+    "fogo"
+   ],
+   "caBase": 12,
+   "nat": [
+    {
+     "hab": "Horn",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Darkvision",
+    "Hide",
+    "Horn",
+    "Languages",
+    "Lava Dweller",
+    "Vigilant"
+   ]
+  },
+  "aing_tii": {
+   "livro": "EC",
+   "nome": "Aing-Tii",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Armored Plates",
+    "Closed Mind",
+    "Force-Sensitive",
+    "Prehensile Tail",
+    "Wisdom of the Elders"
+   ],
+   "mundo": "Aing-Tii homeworld in the Kathol Rift",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "ordem_tr": [
+    "Armored Plates",
+    "Closed Mind",
+    "Force-Sensitive",
+    "Languages",
+    "Prehensile Tail",
+    "Wisdom of the Elders"
+   ]
+  },
+  "aleena": {
+   "livro": "EC",
+   "nome": "Aleena",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Aleena"
+   ],
+   "m": 7.5,
+   "a": {
+    "des": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Bite",
+    "Cosmopolitan",
+    "Nimble Escape",
+    "Nimbleness",
+    "Racer's Reflexes",
+    "Undersized"
+   ],
+   "mundo": "Aleen",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Bite",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Bite",
+    "Cosmopolitan",
+    "Languages",
+    "Nimble Escape",
+    "Nimbleness",
+    "Racer's Reflexes",
+    "Undersized"
+   ]
+  },
+  "anomid": {
+   "livro": "EC",
+   "nome": "Anomid",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Agricultural Exports",
+    "Tech Dabbler",
+    "Tech Resistance",
+    "Tech Savant",
+    "Vocalizer",
+    "Wealthy"
+   ],
+   "mundo": "Yablari",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Agricultural Exports",
+    "Languages",
+    "Tech Dabbler",
+    "Tech Resistance",
+    "Tech Savant",
+    "Vocalizer",
+    "Wealthy"
+   ]
+  },
+  "anx": {
+   "livro": "EC",
+   "nome": "Anx",
+   "pericias": [
+    "medi"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Anx"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Acute Smell",
+    "Anatomical Knowledge",
+    "Subsonic Bellow",
+    "Surgical Strikes"
+   ],
+   "mundo": "Gravlex Med",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Surgical Strikes",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Acute Smell",
+    "Anatomical Knowledge",
+    "Languages",
+    "Subsonic Bellow",
+    "Surgical Strikes"
+   ]
+  },
+  "anzellan": {
+   "livro": "EC",
+   "nome": "Anzellan",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Anzellan"
+   ],
+   "m": 6.0,
+   "a": {
+    "int": 2
+   },
+   "esc": {
+    "q": 2,
+    "v": 1
+   },
+   "tamanho": "Miúdo",
+   "hab": [
+    "Crafters",
+    "Detail Oriented",
+    "Pintsized",
+    "Puny",
+    "Small and Nimble",
+    "Tanned",
+    "Technician",
+    "Tinker"
+   ],
+   "mundo": "Anzella",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Crafters",
+    "Detail Oriented",
+    "Languages",
+    "Pintsized",
+    "Puny",
+    "Small and Nimble",
+    "Tanned",
+    "Technician",
+    "Tinker"
+   ]
+  },
+  "aqualish": {
+   "livro": "EC",
+   "nome": "Aqualish",
+   "pericias": [
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Aqualish"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Aggressive",
+    "Arms Dealers",
+    "Darkvision",
+    "Menacing",
+    "Swim"
+   ],
+   "mundo": "Ando",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Aggressive",
+    "Arms Dealers",
+    "Darkvision",
+    "Languages",
+    "Menacing",
+    "Swim"
+   ]
+  },
+  "arcona": {
+   "livro": "EC",
+   "nome": "Arcona",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Arconese"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Clever",
+    "Easily Addicted",
+    "Hide",
+    "Keen Smell",
+    "Reptilian Senses"
+   ],
+   "mundo": "Cona",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Clever",
+    "Easily Addicted",
+    "Hide",
+    "Keen Smell",
+    "Languages",
+    "Reptilian Senses"
+   ]
+  },
+  "ardennian": {
+   "livro": "EC",
+   "nome": "Ardennian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Ardennian"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Four-Armed",
+    "Jungle Dweller",
+    "Mask of the Wild",
+    "Prehensile Feet",
+    "Strong-Legged",
+    "Treeclimber"
+   ],
+   "mundo": "Ardennia",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Four-Armed",
+    "Jungle Dweller",
+    "Languages",
+    "Mask of the Wild",
+    "Prehensile Feet",
+    "Strong-Legged",
+    "Treeclimber"
+   ]
+  },
+  "arkanian": {
+   "livro": "EC",
+   "nome": "Arkanian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Arkanian"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Arkanian Brilliance",
+    "Crafters",
+    "Darkvision",
+    "Honed Mind",
+    "Infrared Sight",
+    "Sunlight Sensitivity"
+   ],
+   "mundo": "Arkania",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Arkanian Brilliance",
+    "Crafters",
+    "Darkvision",
+    "Honed Mind",
+    "Infrared Sight",
+    "Languages",
+    "Sunlight Sensitivity"
+   ]
+  },
+  "balosar": {
+   "livro": "EC",
+   "nome": "Balosar",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Balosur"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Keen Hearing",
+    "Snap Senses",
+    "Spicer",
+    "Toxin Resistance"
+   ],
+   "mundo": "Balosar",
+   "dv": 0,
+   "res": [
+    "veneno"
+   ],
+   "ordem_tr": [
+    "Keen Hearing",
+    "Languages",
+    "Snap Senses",
+    "Spicer",
+    "Toxin Resistance"
+   ]
+  },
+  "barabel": {
+   "livro": "EC",
+   "nome": "Barabel",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Barabel"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Hide",
+    "Hunter",
+    "Prehensile Tail",
+    "Tooth and Nail"
+   ],
+   "mundo": "Barab I",
+   "dv": 18,
+   "res": [],
+   "caBase": 13,
+   "nat": [
+    {
+     "hab": "Tooth and Nail",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Darkvision",
+    "Hide",
+    "Hunter",
+    "Languages",
+    "Prehensile Tail",
+    "Tooth and Nail"
+   ]
+  },
+  "baragwin": {
+   "livro": "EC",
+   "nome": "Baragwin",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Baragwinian"
+   ],
+   "m": 7.5,
+   "a": {
+    "int": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Arms Dealers",
+    "Hide",
+    "Keen Smell",
+    "Natural Empathy",
+    "Travelers",
+    "Weapon Developers"
+   ],
+   "mundo": "Old Barag",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "ordem_tr": [
+    "Arms Dealers",
+    "Hide",
+    "Keen Smell",
+    "Languages",
+    "Natural Empathy",
+    "Travelers",
+    "Weapon Developers"
+   ]
+  },
+  "besalisk": {
+   "livro": "EC",
+   "nome": "Besalisk",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Besalisk"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Four-Armed",
+    "Long-Limbed",
+    "Powerful Build"
+   ],
+   "mundo": "Ojom",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Four-Armed",
+    "Languages",
+    "Long-Limbed",
+    "Powerful Build"
+   ]
+  },
   "bith": {
    "nome": "Bith",
    "pericias": [],
@@ -3075,6 +3657,43 @@
     "Naturally Stealthy",
     "Nimble Escape",
     "Shrewd"
+   ]
+  },
+  "caamasi": {
+   "livro": "EC",
+   "nome": "Caamasi",
+   "pericias": [
+    "intu",
+    "pers"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Caamasi"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Call for Peace",
+    "Diplomatic",
+    "Keen Smell",
+    "Memnii Transfer",
+    "Scholarly"
+   ],
+   "mundo": "Caamas",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Call for Peace",
+    "Diplomatic",
+    "Keen Smell",
+    "Languages",
+    "Memnii Transfer",
+    "Scholarly"
    ]
   },
   "cathar": {
@@ -3160,6 +3779,159 @@
     "Trance"
    ]
   },
+  "chadra_fan": {
+   "livro": "EC",
+   "nome": "Chadra-Fan",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Chadra-Fan"
+   ],
+   "m": 7.5,
+   "a": {
+    "int": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Climb",
+    "Keen Hearing and Smell",
+    "Second Heart",
+    "Tinker",
+    "Trance",
+    "Undersized"
+   ],
+   "mundo": "Chad",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Climb",
+    "Keen Hearing and Smell",
+    "Languages",
+    "Second Heart",
+    "Tinker",
+    "Trance",
+    "Undersized"
+   ]
+  },
+  "chagrian": {
+   "livro": "EC",
+   "nome": "Chagrian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Chagri"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Darkvision",
+    "Natural Resistance",
+    "Swim"
+   ],
+   "mundo": "Champala",
+   "dv": 18,
+   "res": [
+    "veneno"
+   ],
+   "ordem_tr": [
+    "Amphibious",
+    "Darkvision",
+    "Languages",
+    "Natural Resistance",
+    "Swim"
+   ]
+  },
+  "chevin": {
+   "livro": "EC",
+   "nome": "Chevin",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Chevin"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Hide",
+    "Keen Hearing",
+    "Nomadic",
+    "Thick Skull"
+   ],
+   "mundo": "Vinsoth",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "nat": [
+    {
+     "hab": "Thick Skull",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Hide",
+    "Keen Hearing",
+    "Languages",
+    "Nomadic",
+    "Thick Skull"
+   ]
+  },
+  "chironian": {
+   "livro": "EC",
+   "nome": "Chironian",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Chironan"
+   ],
+   "m": 12.0,
+   "a": {
+    "for": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Cultured",
+    "Equine Build",
+    "Hooves and Horns",
+    "Powerful Charge"
+   ],
+   "mundo": "Chiron",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Hooves and Horns",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Cultured",
+    "Equine Build",
+    "Hooves and Horns",
+    "Languages",
+    "Powerful Charge"
+   ]
+  },
   "chiss": {
    "nome": "Chiss",
    "pericias": [
@@ -3195,6 +3967,261 @@
     "Tech Resistance"
    ]
   },
+  "clawdite": {
+   "livro": "EC",
+   "nome": "Clawdite",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Clawdite"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Changeling Instincts",
+    "Shapechanger",
+    "Unsettling Visage"
+   ],
+   "mundo": "Zolan",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Changeling Instincts",
+    "Languages",
+    "Shapechanger",
+    "Unsettling Visage"
+   ]
+  },
+  "codru_ji": {
+   "livro": "EC",
+   "nome": "Codru-Ji",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Codruese"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Four-Armed",
+    "Hide",
+    "Keen Hearing",
+    "Natural Grappler",
+    "Trance"
+   ],
+   "mundo": "Munto Codru",
+   "dv": 0,
+   "res": [],
+   "caBase": 12,
+   "ordem_tr": [
+    "Four-Armed",
+    "Hide",
+    "Keen Hearing",
+    "Languages",
+    "Natural Grappler",
+    "Trance"
+   ]
+  },
+  "colicoid": {
+   "livro": "EC",
+   "nome": "Colicoid",
+   "pericias": [
+    "perc"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Colicoid"
+   ],
+   "m": 7.5,
+   "a": {
+    "int": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "for",
+     "con"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Acute Senses",
+    "Cannibalize",
+    "Closed Mind",
+    "Defensive Ball",
+    "Natural Armor",
+    "Stinger"
+   ],
+   "mundo": "Colla IV",
+   "dv": 0,
+   "res": [],
+   "caFixa": 17,
+   "nat": [
+    {
+     "hab": "Stinger",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Acute Senses",
+    "Cannibalize",
+    "Closed Mind",
+    "Defensive Ball",
+    "Languages",
+    "Natural Armor",
+    "Stinger"
+   ]
+  },
+  "culisetto": {
+   "livro": "EC",
+   "nome": "Culisetto",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Culisetto"
+   ],
+   "m": 7.5,
+   "a": {
+    "des": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Cannibalize",
+    "Climb",
+    "Compound Eyes",
+    "Powerful Leap",
+    "Prehensile Feet",
+    "Strong-Legged",
+    "Surprise Attack",
+    "Torpor",
+    "Undersized"
+   ],
+   "mundo": "Culiset",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Cannibalize",
+    "Climb",
+    "Compound Eyes",
+    "Languages",
+    "Powerful Leap",
+    "Prehensile Feet",
+    "Strong-Legged",
+    "Surprise Attack",
+    "Torpor",
+    "Undersized"
+   ]
+  },
+  "dashade": {
+   "livro": "EC",
+   "nome": "Dashade",
+   "pericias": [
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Dashadi"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Force Contention",
+    "Heat Dissipation",
+    "Menacing",
+    "Radiation Resistant"
+   ],
+   "mundo": "Urkupp",
+   "dv": 0,
+   "res": [
+    "necrótico"
+   ],
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Force Contention",
+    "Heat Dissipation",
+    "Languages",
+    "Menacing",
+    "Radiation Resistant"
+   ]
+  },
+  "defel": {
+   "livro": "EC",
+   "nome": "Defel",
+   "pericias": [
+    "furt"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Defel"
+   ],
+   "m": 7.5,
+   "a": {
+    "sab": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Claws",
+    "Darkvision",
+    "Hidden Step",
+    "Miners",
+    "Sneaky",
+    "Sunlight Sensitivity",
+    "Surprise Attack",
+    "Undersized"
+   ],
+   "mundo": "Af'El",
+   "dv": 36,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Darkvision",
+    "Hidden Step",
+    "Languages",
+    "Miners",
+    "Sneaky",
+    "Sunlight Sensitivity",
+    "Surprise Attack",
+    "Undersized"
+   ]
+  },
   "devaronian": {
    "nome": "Devaronian",
    "pericias": [],
@@ -3219,7 +4246,9 @@
    ],
    "mundo": "Devaron",
    "dv": 0,
-   "res": [],
+   "res": [
+    "veneno"
+   ],
    "ordem_tr": [
     "Curiosity",
     "Heat Adaptation",
@@ -3228,6 +4257,115 @@
     "Silver Tongue",
     "Tech Resistance",
     "Two Livered"
+   ]
+  },
+  "diathim": {
+   "livro": "EC",
+   "nome": "Diathim",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Celestial Physiology",
+    "Enthralling Hypnosis",
+    "Flight",
+    "Fragile",
+    "Luminescent Aura",
+    "Type"
+   ],
+   "mundo": "Iego",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Celestial Physiology",
+    "Enthralling Hypnosis",
+    "Flight",
+    "Fragile",
+    "Languages",
+    "Luminescent Aura",
+    "Type"
+   ]
+  },
+  "dowutin_young": {
+   "livro": "EC",
+   "nome": "Dowutin, Young",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Dowuta"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Hide",
+    "Hunter",
+    "Keen Hearing and Smell",
+    "Powerful Build"
+   ],
+   "mundo": "Dowut",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Hide",
+    "Hunter",
+    "Keen Hearing and Smell",
+    "Languages",
+    "Powerful Build"
+   ]
+  },
+  "draethos": {
+   "livro": "EC",
+   "nome": "Draethos",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Draethos"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Telepathy",
+    "Way of the Warrior"
+   ],
+   "mundo": "Draethos",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Languages",
+    "Telepathy",
+    "Way of the Warrior"
    ]
   },
   "droid_class_i": {
@@ -3493,6 +4631,53 @@
     "Type"
    ]
   },
+  "dug": {
+   "livro": "EC",
+   "nome": "Dug",
+   "pericias": [
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Dug"
+   ],
+   "m": 7.5,
+   "a": {
+    "for": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Courageous",
+    "Fisticuffs",
+    "Fury of the Small",
+    "Menacing",
+    "Powerful Build",
+    "Strong and Small",
+    "Undersized"
+   ],
+   "mundo": "Malastare",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Fisticuffs",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Courageous",
+    "Fisticuffs",
+    "Fury of the Small",
+    "Languages",
+    "Menacing",
+    "Powerful Build",
+    "Strong and Small",
+    "Undersized"
+   ]
+  },
   "duros": {
    "nome": "Duros",
    "pericias": [],
@@ -3526,6 +4711,93 @@
     "Pilot",
     "Superior Memory",
     "Tech Resistance"
+   ]
+  },
+  "echani": {
+   "livro": "EC",
+   "nome": "Echani",
+   "pericias": [
+    "acro",
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Allies of the Force",
+    "Combative Culture",
+    "Echani Art",
+    "Martial Upbringing",
+    "Unarmed Combatant"
+   ],
+   "mundo": "Eshan",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Unarmed Combatant",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Allies of the Force",
+    "Combative Culture",
+    "Echani Art",
+    "Languages",
+    "Martial Upbringing",
+    "Unarmed Combatant"
+   ]
+  },
+  "esh_kha": {
+   "livro": "EC",
+   "nome": "Esh-Kha",
+   "pericias": [
+    "inve"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Kharan"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 1
+   },
+   "esc": {
+    "q": 1,
+    "v": 2,
+    "de": [
+     "for",
+     "sab"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Force-Sensitive",
+    "Inquisitive",
+    "Savage Attacks",
+    "Skill Versatility",
+    "Weapon Training"
+   ],
+   "mundo": "Unknown, Belsavis (adopted)",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Force-Sensitive",
+    "Inquisitive",
+    "Languages",
+    "Savage Attacks",
+    "Skill Versatility",
+    "Weapon Training"
    ]
   },
   "ewok": {
@@ -3565,6 +4837,116 @@
     "Undersized"
    ]
   },
+  "falleen": {
+   "livro": "EC",
+   "nome": "Falleen",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Falleen"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Closed Mind",
+    "Enthralling Pheromones",
+    "Hold Breath",
+    "Mask of the Wild"
+   ],
+   "mundo": "Falleen",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Closed Mind",
+    "Enthralling Pheromones",
+    "Hold Breath",
+    "Languages",
+    "Mask of the Wild"
+   ]
+  },
+  "felucian": {
+   "livro": "EC",
+   "nome": "Felucian",
+   "pericias": [
+    "furt"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Felucianese"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Force-Sensitive",
+    "Mask of the Wild",
+    "Stealthy"
+   ],
+   "mundo": "Felucia",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Amphibious",
+    "Force-Sensitive",
+    "Languages",
+    "Mask of the Wild",
+    "Stealthy"
+   ]
+  },
+  "flesh_raider": {
+   "livro": "EC",
+   "nome": "Flesh Raider",
+   "pericias": [
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Rakata"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "sab",
+     "car"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Aggressive",
+    "Cannibalize",
+    "Darkvision",
+    "Force Contention",
+    "Hunters",
+    "Menacing"
+   ],
+   "mundo": "Tython",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Aggressive",
+    "Cannibalize",
+    "Darkvision",
+    "Force Contention",
+    "Hunters",
+    "Languages",
+    "Menacing"
+   ]
+  },
   "gamorrean": {
    "nome": "Gamorrean",
    "pericias": [],
@@ -3587,11 +4969,273 @@
    "mundo": "Gamorr",
    "dv": 0,
    "res": [],
+   "pv": 1,
    "ordem_tr": [
     "Gamorrean Toughness",
     "Gamorrean Weaponry",
     "Languages",
     "Savage Attacks"
+   ]
+  },
+  "gand": {
+   "livro": "EC",
+   "nome": "Gand",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Gand"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Exoskeleton",
+    "Gand Resilience",
+    "Lungless",
+    "Regenerative"
+   ],
+   "mundo": "Gand",
+   "dv": 0,
+   "res": [
+    "veneno"
+   ],
+   "caBase": 12,
+   "ordem_tr": [
+    "Exoskeleton",
+    "Gand Resilience",
+    "Languages",
+    "Lungless",
+    "Regenerative"
+   ]
+  },
+  "gank": {
+   "livro": "EC",
+   "nome": "Gank",
+   "pericias": [
+    "atle"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Gank"
+   ],
+   "m": 10.5,
+   "a": {
+    "for": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "des",
+     "car"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Aggressive",
+    "Athletic",
+    "Gank Training",
+    "Mercenary Specialization"
+   ],
+   "mundo": "Nar Shaddaa (possibly)",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Aggressive",
+    "Athletic",
+    "Gank Training",
+    "Languages",
+    "Mercenary Specialization"
+   ]
+  },
+  "geonosian": {
+   "livro": "EC",
+   "nome": "Geonosian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Geonosian"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "con",
+     "int"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Crafter",
+    "Exoskeleton",
+    "Flight",
+    "Geonosian Weaponry"
+   ],
+   "mundo": "Geonosis",
+   "dv": 0,
+   "res": [],
+   "caBase": 12,
+   "ordem_tr": [
+    "Crafter",
+    "Exoskeleton",
+    "Flight",
+    "Geonosian Weaponry",
+    "Languages"
+   ]
+  },
+  "givin": {
+   "livro": "EC",
+   "nome": "Givin",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Givin"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Hardened Exterior",
+    "Mathematical Savants",
+    "Stargazer",
+    "Vacuum Sealed"
+   ],
+   "mundo": "Yag'Dhul",
+   "dv": 0,
+   "res": [
+    "frio"
+   ],
+   "caBase": 13,
+   "ordem_tr": [
+    "Hardened Exterior",
+    "Languages",
+    "Mathematical Savants",
+    "Stargazer",
+    "Vacuum Sealed"
+   ]
+  },
+  "gormak": {
+   "livro": "EC",
+   "nome": "Gormak",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Gormak"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Adaptive Resilience",
+    "Aggressive",
+    "Claws",
+    "Technological Affinity"
+   ],
+   "mundo": "Voss",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Adaptive Resilience",
+    "Aggressive",
+    "Claws",
+    "Languages",
+    "Technological Affinity"
+   ]
+  },
+  "gotal": {
+   "livro": "EC",
+   "nome": "Gotal",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Antarian"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Energy Sensors",
+    "Hunter",
+    "Natural Empathy"
+   ],
+   "mundo": "Antar 4",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Energy Sensors",
+    "Hunter",
+    "Languages",
+    "Natural Empathy"
+   ]
+  },
+  "gran": {
+   "livro": "EC",
+   "nome": "Gran",
+   "pericias": [
+    "intu"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Gran"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Keen Sight",
+    "Reader of Hearts",
+    "Slow Metabolism",
+    "Toughness"
+   ],
+   "mundo": "Kinyen",
+   "dv": 0,
+   "res": [],
+   "pv": 1,
+   "ordem_tr": [
+    "Keen Sight",
+    "Languages",
+    "Reader of Hearts",
+    "Slow Metabolism",
+    "Toughness"
    ]
   },
   "gungan": {
@@ -3631,6 +5275,182 @@
     "Swim"
    ]
   },
+  "half_human": {
+   "livro": "EC",
+   "nome": "Half-human",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9,
+   "a": {},
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Defiant"
+   ],
+   "mundo": null,
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Defiant",
+    "Languages"
+   ]
+  },
+  "harch": {
+   "livro": "EC",
+   "nome": "Harch",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Harchese"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 1,
+    "con": 1,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Bite",
+    "Darkvision",
+    "Six-Armed",
+    "Spider Climb"
+   ],
+   "mundo": "Secundus Ando",
+   "dv": 18,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Bite",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Bite",
+    "Darkvision",
+    "Languages",
+    "Six-Armed",
+    "Spider Climb"
+   ]
+  },
+  "herglic": {
+   "livro": "EC",
+   "nome": "Herglic",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Herglese"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Hold Breath",
+    "Powerful Build",
+    "Swim",
+    "Technician",
+    "Toughness"
+   ],
+   "mundo": "Giju",
+   "dv": 0,
+   "res": [],
+   "pv": 1,
+   "ordem_tr": [
+    "Hold Breath",
+    "Languages",
+    "Powerful Build",
+    "Swim",
+    "Technician",
+    "Toughness"
+   ]
+  },
+  "ho_din": {
+   "livro": "EC",
+   "nome": "Ho'din",
+   "pericias": [
+    "natu"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Ho'Din"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Biological Specialists",
+    "Cold Sensitivity",
+    "Crafters",
+    "Naturalist",
+    "Rain Forest Dweller",
+    "Reptilian Senses",
+    "Second Heart",
+    "Treeclimber"
+   ],
+   "mundo": "Moltok",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Biological Specialists",
+    "Cold Sensitivity",
+    "Crafters",
+    "Languages",
+    "Naturalist",
+    "Rain Forest Dweller",
+    "Reptilian Senses",
+    "Second Heart",
+    "Treeclimber"
+   ]
+  },
+  "houk": {
+   "livro": "EC",
+   "nome": "Houk",
+   "pericias": [
+    "furt"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Houkese"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Ambusher",
+    "Powerful Build",
+    "Surprise Attack",
+    "Toughness"
+   ],
+   "mundo": "Lijuter",
+   "dv": 0,
+   "res": [],
+   "pv": 1,
+   "ordem_tr": [
+    "Ambusher",
+    "Languages",
+    "Powerful Build",
+    "Surprise Attack",
+    "Toughness"
+   ]
+  },
   "human": {
    "nome": "Human",
    "pericias": [],
@@ -3657,6 +5477,87 @@
     "Human Versatility",
     "Languages",
     "Proficiency"
+   ]
+  },
+  "hutt_adolescent": {
+   "livro": "EC",
+   "nome": "Hutt, Adolescent",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Huttese"
+   ],
+   "m": 6.0,
+   "a": {
+    "con": 2
+   },
+   "esc": {
+    "q": 2,
+    "v": 1
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Closed Mind",
+    "Natural Resistance",
+    "Powerful Build",
+    "Prehensile Tail",
+    "Shrewd Demeanor",
+    "Slow and Lethargic",
+    "Wealthy"
+   ],
+   "mundo": "Nal Hutta",
+   "dv": 0,
+   "res": [
+    "veneno"
+   ],
+   "ordem_tr": [
+    "Closed Mind",
+    "Languages",
+    "Natural Resistance",
+    "Powerful Build",
+    "Prehensile Tail",
+    "Shrewd Demeanor",
+    "Slow and Lethargic",
+    "Wealthy"
+   ]
+  },
+  "iktotchi": {
+   "livro": "EC",
+   "nome": "Iktotchi",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Iktotchese"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Horns",
+    "Pilot",
+    "Precognition",
+    "Telepathy"
+   ],
+   "mundo": "Iktotch, moon of Iktotchon",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Horns",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Horns",
+    "Languages",
+    "Pilot",
+    "Precognition",
+    "Telepathy"
    ]
   },
   "ithorian": {
@@ -3737,6 +5638,196 @@
     "Undersized"
    ]
   },
+  "kage": {
+   "livro": "EC",
+   "nome": "Kage",
+   "pericias": [
+    "ades",
+    "atle"
+   ],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Animal Handler",
+    "Athletic",
+    "Strong-Legged",
+    "Sunlight Sensitivity",
+    "Superior Darkvision",
+    "Unarmed Combatant",
+    "Weapon Training"
+   ],
+   "mundo": "Quarzite",
+   "dv": 36,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Unarmed Combatant",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Animal Handler",
+    "Athletic",
+    "Languages",
+    "Strong-Legged",
+    "Sunlight Sensitivity",
+    "Superior Darkvision",
+    "Unarmed Combatant",
+    "Weapon Training"
+   ]
+  },
+  "kaleesh": {
+   "livro": "EC",
+   "nome": "Kaleesh",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Kaleesh"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Keen Smell",
+    "Tracker",
+    "Weapon Training"
+   ],
+   "mundo": "Kalee",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Keen Smell",
+    "Languages",
+    "Tracker",
+    "Weapon Training"
+   ]
+  },
+  "kalleran": {
+   "livro": "EC",
+   "nome": "Kalleran",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Kall"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Flexible",
+    "Keen Hearing",
+    "Prehensile Feet",
+    "Snap Senses",
+    "Swim"
+   ],
+   "mundo": "Kaller",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Amphibious",
+    "Flexible",
+    "Keen Hearing",
+    "Languages",
+    "Prehensile Feet",
+    "Snap Senses",
+    "Swim"
+   ]
+  },
+  "kaminoan": {
+   "livro": "EC",
+   "nome": "Kaminoan",
+   "pericias": [
+    "medi"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Kaminoan"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Geneticist",
+    "Long-Limbed",
+    "Tech Dabbler",
+    "Ultraviolet Sight"
+   ],
+   "mundo": "Kamino",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Geneticist",
+    "Languages",
+    "Long-Limbed",
+    "Tech Dabbler",
+    "Ultraviolet Sight"
+   ]
+  },
+  "karkarodon": {
+   "livro": "EC",
+   "nome": "Karkarodon",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Karkaran"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Aggressive",
+    "Amphibious",
+    "Bite",
+    "Swim"
+   ],
+   "mundo": "Karkaris",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Bite",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Aggressive",
+    "Amphibious",
+    "Bite",
+    "Languages",
+    "Swim"
+   ]
+  },
   "kel_dor": {
    "nome": "Kel Dor",
    "pericias": [],
@@ -3770,6 +5861,467 @@
     "Telepathy"
    ]
   },
+  "kiffar": {
+   "livro": "EC",
+   "nome": "Kiffar",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 1
+   },
+   "esc": {
+    "q": 1,
+    "v": 2,
+    "de": [
+     "for",
+     "des"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Iron Will",
+    "Kiffar Heritage",
+    "Nimble Reflexes",
+    "Tribal Warrior"
+   ],
+   "mundo": "Kiffu, Kiffex",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Iron Will",
+    "Kiffar Heritage",
+    "Languages",
+    "Nimble Reflexes",
+    "Tribal Warrior"
+   ]
+  },
+  "killik": {
+   "livro": "EC",
+   "nome": "Killik",
+   "pericias": [],
+   "idiomas": [
+    "Killik"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Four-Armed",
+    "Hardened Carapace",
+    "Strong-Legged",
+    "Telepathy"
+   ],
+   "mundo": "Alderaan",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "ordem_tr": [
+    "Four-Armed",
+    "Hardened Carapace",
+    "Languages",
+    "Strong-Legged",
+    "Telepathy"
+   ]
+  },
+  "klatooinian": {
+   "livro": "EC",
+   "nome": "Klatooinian",
+   "pericias": [
+    "hist",
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Klatooinian",
+    "Huttese"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 1,
+    "con": 1,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Enforcer",
+    "Toughness",
+    "Weapon Training",
+    "Wisdom of the Elders"
+   ],
+   "mundo": "Klatooine",
+   "dv": 0,
+   "res": [],
+   "pv": 1,
+   "ordem_tr": [
+    "Enforcer",
+    "Languages",
+    "Toughness",
+    "Weapon Training",
+    "Wisdom of the Elders"
+   ]
+  },
+  "kubaz": {
+   "livro": "EC",
+   "nome": "Kubaz",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Kubazian"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Art Obsession",
+    "Darkvision",
+    "Deft Hand",
+    "Keen Smell",
+    "Slicer",
+    "Sunlight Sensitivity"
+   ],
+   "mundo": "Kubindi",
+   "dv": 36,
+   "res": [],
+   "ordem_tr": [
+    "Art Obsession",
+    "Darkvision",
+    "Deft Hand",
+    "Keen Smell",
+    "Languages",
+    "Slicer",
+    "Sunlight Sensitivity"
+   ]
+  },
+  "kushiban": {
+   "livro": "EC",
+   "nome": "Kushiban",
+   "pericias": [
+    "furt"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Kushiban"
+   ],
+   "m": 7.5,
+   "a": {
+    "car": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Grovel, Cower, and Beg",
+    "Hide",
+    "Mask of the Wild",
+    "Nimble Agility",
+    "Stealthy",
+    "Undersized"
+   ],
+   "mundo": "Kushibah",
+   "dv": 0,
+   "res": [],
+   "caBase": 12,
+   "ordem_tr": [
+    "Grovel, Cower, and Beg",
+    "Hide",
+    "Languages",
+    "Mask of the Wild",
+    "Nimble Agility",
+    "Stealthy",
+    "Undersized"
+   ]
+  },
+  "kyuzo": {
+   "livro": "EC",
+   "nome": "Kyuzo",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Kyuzo"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Foreign Biology",
+    "Long-Limbed",
+    "Strong-Legged"
+   ],
+   "mundo": "Phatrong",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Foreign Biology",
+    "Languages",
+    "Long-Limbed",
+    "Strong-Legged"
+   ]
+  },
+  "lannik": {
+   "livro": "EC",
+   "nome": "Lannik",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Lannik"
+   ],
+   "m": 7.5,
+   "a": {
+    "sab": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Closed Mind",
+    "Force-Sensitive",
+    "Keen Hearing",
+    "Undersized",
+    "Wisdom of the Elders"
+   ],
+   "mundo": "Lannik",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Closed Mind",
+    "Force-Sensitive",
+    "Keen Hearing",
+    "Languages",
+    "Undersized",
+    "Wisdom of the Elders"
+   ]
+  },
+  "lasat": {
+   "livro": "EC",
+   "nome": "Lasat",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Lasat"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Bo-rifle Training",
+    "Climbing",
+    "Darkvision",
+    "Keen Hearing and Sight",
+    "Powerful Build"
+   ],
+   "mundo": "Lira San",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Bo-rifle Training",
+    "Climbing",
+    "Darkvision",
+    "Keen Hearing and Sight",
+    "Languages",
+    "Powerful Build"
+   ]
+  },
+  "lurmen": {
+   "livro": "EC",
+   "nome": "Lurmen",
+   "pericias": [
+    "medi",
+    "natu"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Lurmese"
+   ],
+   "m": 7.5,
+   "a": {
+    "des": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Darkvision",
+    "Natural Healer",
+    "Prehensile Tail and Feet",
+    "Rolling Agility",
+    "Treeclimber",
+    "Undersized"
+   ],
+   "mundo": "Mygeeto, Maridun",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Languages",
+    "Natural Healer",
+    "Prehensile Tail and Feet",
+    "Rolling Agility",
+    "Treeclimber",
+    "Undersized"
+   ]
+  },
+  "massassi": {
+   "livro": "EC",
+   "nome": "Massassi",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Sith"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Force Symbiosis",
+    "Hide",
+    "Oversized",
+    "Powerful Build",
+    "Type"
+   ],
+   "mundo": null,
+   "dv": 18,
+   "res": [],
+   "caBase": 13,
+   "ordem_tr": [
+    "Darkvision",
+    "Force Symbiosis",
+    "Hide",
+    "Languages",
+    "Oversized",
+    "Powerful Build",
+    "Type"
+   ]
+  },
+  "mikkian": {
+   "livro": "EC",
+   "nome": "Mikkian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Mikkian"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Blindsight",
+    "Bureaucratic",
+    "Keen Hearing"
+   ],
+   "mundo": "Mikkia",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Blindsight",
+    "Bureaucratic",
+    "Keen Hearing",
+    "Languages"
+   ]
+  },
+  "miraluka": {
+   "livro": "EC",
+   "nome": "Miraluka",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Miralukese"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Force-Sensitive",
+    "Force Sight"
+   ],
+   "mundo": "Alpheridies",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Force-Sensitive",
+    "Force Sight",
+    "Languages"
+   ]
+  },
+  "mirialan": {
+   "livro": "EC",
+   "nome": "Mirialan",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Mirialan"
+   ],
+   "m": 10.5,
+   "a": {
+    "des": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Spiritual",
+    "Surprise Attack",
+    "Unarmed Combatant"
+   ],
+   "mundo": "Mirial",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Unarmed Combatant",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Languages",
+    "Spiritual",
+    "Surprise Attack",
+    "Unarmed Combatant"
+   ]
+  },
   "mon_calamari": {
    "nome": "Mon Calamari",
    "pericias": [],
@@ -3799,7 +6351,9 @@
    ],
    "mundo": "Mon Cala",
    "dv": 18,
-   "res": [],
+   "res": [
+    "frio"
+   ],
    "ordem_tr": [
     "Amphibious",
     "Darkvision",
@@ -3807,6 +6361,77 @@
     "Mon Calamari Resistance",
     "Musical",
     "Swim"
+   ]
+  },
+  "mustafarian": {
+   "livro": "EC",
+   "nome": "Mustafarian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Mustafarian"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "for",
+     "des"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Hide",
+    "Lava Dweller",
+    "Refinery Specialist"
+   ],
+   "mundo": "Mustafar",
+   "dv": 18,
+   "res": [
+    "fogo"
+   ],
+   "caBase": 12,
+   "ordem_tr": [
+    "Darkvision",
+    "Hide",
+    "Languages",
+    "Lava Dweller",
+    "Refinery Specialist"
+   ]
+  },
+  "muun": {
+   "livro": "EC",
+   "nome": "Muun",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Muun"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Finance Savvy",
+    "Long-Limbed",
+    "Three Hearts"
+   ],
+   "mundo": "Scipio",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Finance Savvy",
+    "Languages",
+    "Long-Limbed",
+    "Three Hearts"
    ]
   },
   "nautolan": {
@@ -3847,6 +6472,598 @@
     "Swim"
    ]
   },
+  "neimoidian": {
+   "livro": "EC",
+   "nome": "Neimoidian",
+   "pericias": [
+    "enga",
+    "pers"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Pak Pak"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Grovel, Cower, and Beg",
+    "Smooth Talker",
+    "Wealthy"
+   ],
+   "mundo": "Neimoidia",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Grovel, Cower, and Beg",
+    "Languages",
+    "Smooth Talker",
+    "Wealthy"
+   ]
+  },
+  "nikto": {
+   "livro": "EC",
+   "nome": "Nikto",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Nikto",
+    "Huttese"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Adaptation",
+    "Hide",
+    "Protective Membrane",
+    "Radiation Resistant"
+   ],
+   "mundo": "Kintan",
+   "dv": 0,
+   "res": [
+    "necrótico"
+   ],
+   "caBase": 13,
+   "ordem_tr": [
+    "Adaptation",
+    "Hide",
+    "Languages",
+    "Protective Membrane",
+    "Radiation Resistant"
+   ]
+  },
+  "noghri": {
+   "livro": "EC",
+   "nome": "Noghri",
+   "pericias": [
+    "furt",
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Honorghran"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Hunter",
+    "Keen Smell",
+    "Powerful Leap",
+    "Strong-Legged",
+    "Unarmed Combatant"
+   ],
+   "mundo": "Honoghr",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Unarmed Combatant",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Hunter",
+    "Keen Smell",
+    "Languages",
+    "Powerful Leap",
+    "Strong-Legged",
+    "Unarmed Combatant"
+   ]
+  },
+  "nothoiin": {
+   "livro": "EC",
+   "nome": "Nothoiin",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Born Pilots",
+    "Expert Navigators",
+    "Galactic Traveler",
+    "Heightened Reflexes",
+    "Major Miners",
+    "Starship Specialists"
+   ],
+   "mundo": "Nothoiin",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Born Pilots",
+    "Expert Navigators",
+    "Galactic Traveler",
+    "Heightened Reflexes",
+    "Languages",
+    "Major Miners",
+    "Starship Specialists"
+   ]
+  },
+  "ortolan": {
+   "livro": "EC",
+   "nome": "Ortolan",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Ortolan"
+   ],
+   "m": 7.5,
+   "a": {
+    "int": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Foragers",
+    "Grovel, Cower, and Beg",
+    "Hide",
+    "Keen Hearing and Smell",
+    "Musical",
+    "Undersized"
+   ],
+   "mundo": "Orto",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Foragers",
+    "Grovel, Cower, and Beg",
+    "Hide",
+    "Keen Hearing and Smell",
+    "Languages",
+    "Musical",
+    "Undersized"
+   ]
+  },
+  "pa_lowick": {
+   "livro": "EC",
+   "nome": "Pa'lowick",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Lowickese"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Hold Breath",
+    "Proud Performer",
+    "Snout",
+    "Sonic Scream",
+    "Swim"
+   ],
+   "mundo": "Lowick",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Snout",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Hold Breath",
+    "Languages",
+    "Proud Performer",
+    "Snout",
+    "Sonic Scream",
+    "Swim"
+   ]
+  },
+  "pantoran": {
+   "livro": "EC",
+   "nome": "Pantoran",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Pantoran"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "int",
+     "sab"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Cold Adaptation",
+    "Cultured",
+    "Impose Order",
+    "Negotiators",
+    "Organized",
+    "Political Guile"
+   ],
+   "mundo": "Pantora",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Cold Adaptation",
+    "Cultured",
+    "Impose Order",
+    "Languages",
+    "Negotiators",
+    "Organized",
+    "Political Guile"
+   ]
+  },
+  "patrolian": {
+   "livro": "EC",
+   "nome": "Patrolian",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Patrolian"
+   ],
+   "m": 7.5,
+   "a": {
+    "int": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "des",
+     "car"
+    ]
+   },
+   "tamanho": "Pequeno",
+   "hab": [
+    "Amphibious",
+    "Conniving",
+    "Darkvision",
+    "Electrical Resistance",
+    "Specialist",
+    "Swim",
+    "Technician",
+    "Undersized"
+   ],
+   "mundo": "Patrolia",
+   "dv": 18,
+   "res": [
+    "elétrico"
+   ],
+   "ordem_tr": [
+    "Amphibious",
+    "Conniving",
+    "Darkvision",
+    "Electrical Resistance",
+    "Languages",
+    "Specialist",
+    "Swim",
+    "Technician",
+    "Undersized"
+   ]
+  },
+  "pau_an": {
+   "livro": "EC",
+   "nome": "Pau'an",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Utapese"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Authoritative",
+    "Cultured",
+    "Darkvision",
+    "Hypersensitive Hearing",
+    "Vigilant"
+   ],
+   "mundo": "Utapau",
+   "dv": 36,
+   "res": [],
+   "ordem_tr": [
+    "Authoritative",
+    "Cultured",
+    "Darkvision",
+    "Hypersensitive Hearing",
+    "Languages",
+    "Vigilant"
+   ]
+  },
+  "pyke": {
+   "livro": "EC",
+   "nome": "Pyke",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Pyke"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Long-Limbed",
+    "Mercantile",
+    "Notorious Slavers",
+    "Spicer"
+   ],
+   "mundo": "Oba Diah",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Languages",
+    "Long-Limbed",
+    "Mercantile",
+    "Notorious Slavers",
+    "Spicer"
+   ]
+  },
+  "quarren": {
+   "livro": "EC",
+   "nome": "Quarren",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Quarrenese"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Climb",
+    "Darkvision",
+    "Ink Cloud",
+    "Keen Hearing",
+    "Swim"
+   ],
+   "mundo": "Mon Cala",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Amphibious",
+    "Climb",
+    "Darkvision",
+    "Ink Cloud",
+    "Keen Hearing",
+    "Languages",
+    "Swim"
+   ]
+  },
+  "quermian": {
+   "livro": "EC",
+   "nome": "Quermian",
+   "pericias": [
+    "perc"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Quermian"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Diplomatic",
+    "Four-Armed",
+    "Natural Empathy",
+    "Two Brains",
+    "Watchful"
+   ],
+   "mundo": "Quermia",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Diplomatic",
+    "Four-Armed",
+    "Languages",
+    "Natural Empathy",
+    "Two Brains",
+    "Watchful"
+   ]
+  },
+  "rakata": {
+   "livro": "EC",
+   "nome": "Rakata",
+   "pericias": [
+    "arca"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Rakata"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Adaptive Resilience",
+    "Amphibious",
+    "Cannibalize",
+    "Claws",
+    "Darkvision",
+    "Force-Insensitive",
+    "Swim",
+    "Technician"
+   ],
+   "mundo": "Lehon",
+   "dv": 18,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Adaptive Resilience",
+    "Amphibious",
+    "Cannibalize",
+    "Claws",
+    "Darkvision",
+    "Force-Insensitive",
+    "Languages",
+    "Swim",
+    "Technician"
+   ]
+  },
+  "rattataki": {
+   "livro": "EC",
+   "nome": "Rattataki",
+   "pericias": [
+    "acro",
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Rattataki"
+   ],
+   "m": 10.5,
+   "a": {
+    "sab": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "des",
+     "int"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Acrobatic",
+    "Intimidating",
+    "Surprise Attack",
+    "Unarmed Combatant"
+   ],
+   "mundo": "Rattatak",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Unarmed Combatant",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Acrobatic",
+    "Intimidating",
+    "Languages",
+    "Surprise Attack",
+    "Unarmed Combatant"
+   ]
+  },
+  "rishii": {
+   "livro": "EC",
+   "nome": "Rishii",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Rishii"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Flight",
+    "Keen Hearing and Sight",
+    "Mimicry"
+   ],
+   "mundo": "Rishi",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Flight",
+    "Keen Hearing and Sight",
+    "Languages",
+    "Mimicry"
+   ]
+  },
   "rodian": {
    "nome": "Rodian",
    "pericias": [],
@@ -3878,6 +7095,169 @@
     "Keen Hearing and Smell",
     "Languages",
     "Stalking Hunter"
+   ]
+  },
+  "ryn": {
+   "livro": "EC",
+   "nome": "Ryn",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Ryn"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 1
+   },
+   "esc": {
+    "q": 1,
+    "v": 2,
+    "de": [
+     "int",
+     "car"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Con Artist",
+    "Darkvision",
+    "Divination",
+    "Eternal Nomads",
+    "Musical",
+    "Prehensile Tail"
+   ],
+   "mundo": "Unknown",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Con Artist",
+    "Darkvision",
+    "Divination",
+    "Eternal Nomads",
+    "Languages",
+    "Musical",
+    "Prehensile Tail"
+   ]
+  },
+  "selkath": {
+   "livro": "EC",
+   "nome": "Selkath",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Selkatha"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Claws",
+    "Gift of the Progenitor",
+    "Swim"
+   ],
+   "mundo": "Manaan",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Amphibious",
+    "Claws",
+    "Gift of the Progenitor",
+    "Languages",
+    "Swim"
+   ]
+  },
+  "selonian": {
+   "livro": "EC",
+   "nome": "Selonian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Mandaba"
+   ],
+   "m": 10.5,
+   "a": {
+    "des": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Climb",
+    "Darkvision",
+    "Nimble Agility",
+    "Swim",
+    "Tail and Claw"
+   ],
+   "mundo": "Selonia",
+   "dv": 18,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Tail and Claw",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Climb",
+    "Darkvision",
+    "Languages",
+    "Nimble Agility",
+    "Swim",
+    "Tail and Claw"
+   ]
+  },
+  "shistavanen": {
+   "livro": "EC",
+   "nome": "Shistavanen",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Shistavanen"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Forced March",
+    "Keen Hearing and Smell",
+    "Regenerative",
+    "Tooth and Nail"
+   ],
+   "mundo": "Uvena Prime",
+   "dv": 18,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Tooth and Nail",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Darkvision",
+    "Forced March",
+    "Keen Hearing and Smell",
+    "Languages",
+    "Regenerative",
+    "Tooth and Nail"
    ]
   },
   "sith_pureblood": {
@@ -3922,6 +7302,451 @@
     "Sadistic"
    ]
   },
+  "squib": {
+   "livro": "EC",
+   "nome": "Squib",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Squibbian"
+   ],
+   "m": 7.5,
+   "a": {
+    "car": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Bite",
+    "Business Savvy",
+    "Flexible Cheeks",
+    "Hide",
+    "Keen Smell",
+    "Sensitive Fur",
+    "Undersized"
+   ],
+   "mundo": "Skor II",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Bite",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Bite",
+    "Business Savvy",
+    "Flexible Cheeks",
+    "Hide",
+    "Keen Smell",
+    "Languages",
+    "Sensitive Fur",
+    "Undersized"
+   ]
+  },
+  "ssi_ruu": {
+   "livro": "EC",
+   "nome": "Ssi-Ruu",
+   "pericias": [
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Ssi-ruuvi"
+   ],
+   "m": 10.5,
+   "a": {
+    "for": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Force-Insensitive",
+    "Hunter",
+    "Keen Smell",
+    "Natural Empathy",
+    "Sunlight Sensitivity",
+    "Thick Skin",
+    "Tooth and Nail",
+    "Type"
+   ],
+   "mundo": "Lwhekk",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "nat": [
+    {
+     "hab": "Tooth and Nail",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Force-Insensitive",
+    "Hunter",
+    "Keen Smell",
+    "Languages",
+    "Natural Empathy",
+    "Sunlight Sensitivity",
+    "Thick Skin",
+    "Tooth and Nail",
+    "Type"
+   ]
+  },
+  "sullustan": {
+   "livro": "EC",
+   "nome": "Sullustan",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Sullestese"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Keen Hearing",
+    "Mercantile",
+    "Pilot"
+   ],
+   "mundo": "Sullust",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Keen Hearing",
+    "Languages",
+    "Mercantile",
+    "Pilot"
+   ]
+  },
+  "talz": {
+   "livro": "EC",
+   "nome": "Talz",
+   "pericias": [],
+   "idiomas": [
+    "Talzzi"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Hide",
+    "Long-Limbed"
+   ],
+   "mundo": "Orto Plutonia",
+   "dv": 18,
+   "res": [],
+   "caBase": 12,
+   "ordem_tr": [
+    "Darkvision",
+    "Hide",
+    "Languages",
+    "Long-Limbed"
+   ]
+  },
+  "tarasin": {
+   "livro": "EC",
+   "nome": "Tarasin",
+   "pericias": [
+    "furt",
+    "natu"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Tarasinese"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "des": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Chameleon Skin",
+    "Jungle Dweller",
+    "Naturalist",
+    "Sa'tosin Sense"
+   ],
+   "mundo": "Cularin",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Chameleon Skin",
+    "Jungle Dweller",
+    "Languages",
+    "Naturalist",
+    "Sa'tosin Sense"
+   ]
+  },
+  "taung": {
+   "livro": "EC",
+   "nome": "Taung",
+   "pericias": [
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Mando'a"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Force Insensitive",
+    "Menacing",
+    "Relentless Endurance",
+    "Taung Weapon Training",
+    "Toughness"
+   ],
+   "mundo": "Coruscant, Mandalore (adopted)",
+   "dv": 0,
+   "res": [],
+   "pv": 1,
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Force Insensitive",
+    "Languages",
+    "Menacing",
+    "Relentless Endurance",
+    "Taung Weapon Training",
+    "Toughness"
+   ]
+  },
+  "theelin": {
+   "livro": "EC",
+   "nome": "Theelin",
+   "pericias": [
+    "atua"
+   ],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2
+   },
+   "esc": {
+    "q": 2,
+    "v": 1
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Expressive",
+    "Mutation",
+    "Performer",
+    "Skill Versatility"
+   ],
+   "mundo": "Unknown",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Expressive",
+    "Languages",
+    "Mutation",
+    "Performer",
+    "Skill Versatility"
+   ]
+  },
+  "thisspiasian": {
+   "livro": "EC",
+   "nome": "Thisspiasian",
+   "pericias": [
+    "hist"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Thisspiasian"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Cultured",
+    "Four-Armed",
+    "Inscrutable",
+    "Prehensile Tail",
+    "Trance"
+   ],
+   "mundo": "Thisspias",
+   "dv": 0,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Cultured",
+    "Four-Armed",
+    "Inscrutable",
+    "Languages",
+    "Prehensile Tail",
+    "Trance"
+   ]
+  },
+  "tiss_shar": {
+   "livro": "EC",
+   "nome": "Tiss'shar",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Tiss'shar"
+   ],
+   "m": 9.0,
+   "a": {
+    "des": 2,
+    "car": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Predatory Talents",
+    "Surprise Attack",
+    "Tooth and Nail"
+   ],
+   "mundo": "Tiss'sharl",
+   "dv": 18,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Tooth and Nail",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Darkvision",
+    "Languages",
+    "Predatory Talents",
+    "Surprise Attack",
+    "Tooth and Nail"
+   ]
+  },
+  "tognath": {
+   "livro": "EC",
+   "nome": "Tognath",
+   "pericias": [],
+   "idiomas": [
+    "Tognath"
+   ],
+   "m": 9.0,
+   "a": {
+    "con": 1,
+    "des": 1,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Crafters",
+    "Exoskeleton",
+    "Foreign Biology",
+    "Life in the Void",
+    "Primitive Nerves",
+    "Vocalizer"
+   ],
+   "mundo": "Yar Togna",
+   "dv": 0,
+   "res": [
+    "necrótico"
+   ],
+   "caBase": 13,
+   "ordem_tr": [
+    "Crafters",
+    "Exoskeleton",
+    "Foreign Biology",
+    "Languages",
+    "Life in the Void",
+    "Primitive Nerves",
+    "Vocalizer"
+   ]
+  },
+  "togorian": {
+   "livro": "EC",
+   "nome": "Togorian",
+   "pericias": [
+    "furt",
+    "sobr"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Togorese"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "des",
+     "con"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Claws",
+    "Savage Attacks",
+    "Stealthy Hunter",
+    "Toughness"
+   ],
+   "mundo": "Togoria",
+   "dv": 0,
+   "res": [],
+   "pv": 1,
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Claws",
+    "Languages",
+    "Savage Attacks",
+    "Stealthy Hunter",
+    "Toughness"
+   ]
+  },
   "togruta": {
    "nome": "Togruta",
    "pericias": [
@@ -3959,6 +7784,41 @@
     "Mask of the Wild",
     "Montral Reception",
     "Wild Hunters"
+   ]
+  },
+  "toydarian": {
+   "livro": "EC",
+   "nome": "Toydarian",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Huttese",
+    "Toydarian"
+   ],
+   "m": 7.5,
+   "a": {
+    "car": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Business Savvy",
+    "Closed Mind",
+    "Flight",
+    "Shrewd Demeanor",
+    "Undersized"
+   ],
+   "mundo": "Toydaria",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Business Savvy",
+    "Closed Mind",
+    "Flight",
+    "Languages",
+    "Shrewd Demeanor",
+    "Undersized"
    ]
   },
   "trandoshan": {
@@ -4077,7 +7937,9 @@
    ],
    "mundo": "Ryloth",
    "dv": 18,
-   "res": [],
+   "res": [
+    "veneno"
+   ],
    "nat": [
     {
      "hab": "Unarmed Combatant",
@@ -4092,6 +7954,238 @@
     "Languages",
     "Natural Antitoxins",
     "Unarmed Combatant"
+   ]
+  },
+  "ugnaught": {
+   "livro": "EC",
+   "nome": "Ugnaught",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Ugnaught"
+   ],
+   "m": 9,
+   "a": {
+    "int": 2,
+    "for": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Bite",
+    "Crafters",
+    "Darkvision",
+    "Industrial Hazards",
+    "Tech Dabbler",
+    "Tinker",
+    "Undersized"
+   ],
+   "mundo": "Gentes",
+   "dv": 18,
+   "res": [
+    "ácido"
+   ],
+   "nat": [
+    {
+     "hab": "Bite",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Bite",
+    "Crafters",
+    "Darkvision",
+    "Industrial Hazards",
+    "Languages",
+    "Tech Dabbler",
+    "Tinker",
+    "Undersized"
+   ]
+  },
+  "ugor": {
+   "livro": "EC",
+   "nome": "Ugor",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Ugor"
+   ],
+   "m": 7.5,
+   "a": {
+    "con": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amorphous Form",
+    "Darkvision",
+    "Galactic Scavengers",
+    "Natural Resilience",
+    "Shape Self"
+   ],
+   "mundo": "Paradise System",
+   "dv": 18,
+   "res": [
+    "veneno"
+   ],
+   "ordem_tr": [
+    "Amorphous Form",
+    "Darkvision",
+    "Galactic Scavengers",
+    "Languages",
+    "Natural Resilience",
+    "Shape Self"
+   ]
+  },
+  "umbaran": {
+   "livro": "EC",
+   "nome": "Umbaran",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Umbaran"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2
+   },
+   "esc": {
+    "q": 1,
+    "v": 1,
+    "de": [
+     "car",
+     "sab"
+    ]
+   },
+   "tamanho": "Médio",
+   "hab": [
+    "Shadow People",
+    "Sunlight Sensitivity",
+    "Superior Darkvision",
+    "Tech Dabbler",
+    "Umbaran Specilization"
+   ],
+   "mundo": "Umbara",
+   "dv": 36,
+   "res": [],
+   "ordem_tr": [
+    "Languages",
+    "Shadow People",
+    "Sunlight Sensitivity",
+    "Superior Darkvision",
+    "Tech Dabbler",
+    "Umbaran Specilization"
+   ]
+  },
+  "verpine": {
+   "livro": "EC",
+   "nome": "Verpine",
+   "pericias": [],
+   "idiomas": [
+    "Verpine"
+   ],
+   "m": 9.0,
+   "a": {
+    "int": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Crafters",
+    "Hardened Carapace",
+    "Tympanic Antennae"
+   ],
+   "mundo": "Roche asteroid field",
+   "dv": 0,
+   "res": [],
+   "caBase": 13,
+   "ordem_tr": [
+    "Crafters",
+    "Hardened Carapace",
+    "Languages",
+    "Tympanic Antennae"
+   ]
+  },
+  "voss": {
+   "livro": "EC",
+   "nome": "Voss",
+   "pericias": [
+    "medi"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Voss"
+   ],
+   "m": 9.0,
+   "a": {
+    "sab": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Darkvision",
+    "Inscrutable",
+    "Mystic Healing",
+    "Precognition",
+    "Voss Weapon Training"
+   ],
+   "mundo": "Voss",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Darkvision",
+    "Inscrutable",
+    "Languages",
+    "Mystic Healing",
+    "Precognition",
+    "Voss Weapon Training"
+   ]
+  },
+  "vurk": {
+   "livro": "EC",
+   "nome": "Vurk",
+   "pericias": [
+    "atle"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Semblan"
+   ],
+   "m": 10.5,
+   "a": {
+    "sab": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Amphibious",
+    "Athletic",
+    "Darkvision",
+    "Head Crest",
+    "Swim"
+   ],
+   "mundo": "Sembla",
+   "dv": 18,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Head Crest",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Amphibious",
+    "Athletic",
+    "Darkvision",
+    "Head Crest",
+    "Languages",
+    "Swim"
    ]
   },
   "weequay": {
@@ -4181,6 +8275,86 @@
     "Treeclimber"
    ]
   },
+  "xexto": {
+   "livro": "EC",
+   "nome": "Xexto",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Xextese"
+   ],
+   "m": 7.5,
+   "a": {
+    "des": 2,
+    "sab": 1
+   },
+   "esc": null,
+   "tamanho": "Pequeno",
+   "hab": [
+    "Dexterous",
+    "Fearless",
+    "Four-Armed",
+    "Jungle Dweller",
+    "Racer's Reflexes",
+    "Split Mind",
+    "Treeclimber",
+    "Undersized"
+   ],
+   "mundo": "Troiken",
+   "dv": 0,
+   "res": [],
+   "ordem_tr": [
+    "Dexterous",
+    "Fearless",
+    "Four-Armed",
+    "Jungle Dweller",
+    "Languages",
+    "Racer's Reflexes",
+    "Split Mind",
+    "Treeclimber",
+    "Undersized"
+   ]
+  },
+  "yevetha": {
+   "livro": "EC",
+   "nome": "Yevetha",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Yevethan"
+   ],
+   "m": 9.0,
+   "a": {
+    "for": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Aggressive",
+    "Arm Blades",
+    "Mechanical Memory",
+    "Toughness"
+   ],
+   "mundo": "N'zoth",
+   "dv": 0,
+   "res": [],
+   "pv": 1,
+   "nat": [
+    {
+     "hab": "Arm Blades",
+     "dado": "1d6",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Aggressive",
+    "Arm Blades",
+    "Languages",
+    "Mechanical Memory",
+    "Toughness"
+   ]
+  },
   "zabrak": {
    "nome": "Zabrak",
    "pericias": [],
@@ -4212,6 +8386,7 @@
    "mundo": null,
    "dv": 18,
    "res": [],
+   "pv": 1,
    "nat": [
     {
      "hab": "Unarmed Combatant",
@@ -4228,9 +8403,150 @@
     "Toughness",
     "Unarmed Combatant"
    ]
+  },
+  "zeltron": {
+   "livro": "EC",
+   "nome": "Zeltron",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "con": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Charismatic",
+    "Enthralling Pheromones",
+    "Natural Empathy",
+    "Two Livered"
+   ],
+   "mundo": "Zeltros",
+   "dv": 0,
+   "res": [
+    "veneno"
+   ],
+   "ordem_tr": [
+    "Charismatic",
+    "Enthralling Pheromones",
+    "Languages",
+    "Natural Empathy",
+    "Two Livered"
+   ]
+  },
+  "zilkin": {
+   "livro": "EC",
+   "nome": "Zilkin",
+   "pericias": [],
+   "idiomas": [
+    "Galactic Basic",
+    "Zilkin"
+   ],
+   "m": 6.0,
+   "a": {
+    "des": 2
+   },
+   "esc": {
+    "q": 2,
+    "v": 1
+   },
+   "tamanho": "Miúdo",
+   "hab": [
+    "Amphibious",
+    "Darkvision",
+    "Pintsized",
+    "Puny",
+    "Quick Learner",
+    "Small and Nimble",
+    "Strong-Legged",
+    "Swim"
+   ],
+   "mundo": "Zilk",
+   "dv": 18,
+   "res": [],
+   "ordem_tr": [
+    "Amphibious",
+    "Darkvision",
+    "Languages",
+    "Pintsized",
+    "Puny",
+    "Quick Learner",
+    "Small and Nimble",
+    "Strong-Legged",
+    "Swim"
+   ]
+  },
+  "zygerrian": {
+   "livro": "EC",
+   "nome": "Zygerrian",
+   "pericias": [
+    "acro",
+    "inti"
+   ],
+   "idiomas": [
+    "Galactic Basic",
+    "Zygerrian"
+   ],
+   "m": 9.0,
+   "a": {
+    "car": 2,
+    "int": 1
+   },
+   "esc": null,
+   "tamanho": "Médio",
+   "hab": [
+    "Acrobatic",
+    "Claws",
+    "Darkvision",
+    "Notorious Slavers",
+    "Reputation for Cruelty"
+   ],
+   "mundo": "Zygerria",
+   "dv": 18,
+   "res": [],
+   "nat": [
+    {
+     "hab": "Claws",
+     "dado": "1d4",
+     "tipo": "cinético"
+    }
+   ],
+   "ordem_tr": [
+    "Acrobatic",
+    "Claws",
+    "Darkvision",
+    "Languages",
+    "Notorious Slavers",
+    "Reputation for Cruelty"
+   ]
   }
  },
  "antecedentes": {
+  "addict": {
+   "livro": "EC",
+   "nome": "Addict",
+   "pericias": [
+    "enga",
+    "atua",
+    "pers",
+    "pres"
+   ],
+   "escolhe": 2,
+   "caract": "Addicted",
+   "talentos": [
+    "silver_tongued",
+    "performer",
+    "charmer",
+    "quick_fingered",
+    "competitor",
+    "specialist",
+    "linguist",
+    "durable"
+   ]
+  },
   "agent": {
    "nome": "Agent",
    "pericias": [
@@ -4250,6 +8566,138 @@
     "alert",
     "observant",
     "practiced"
+   ]
+  },
+  "amnesiac": {
+   "livro": "EC",
+   "nome": "Amnesiac",
+   "pericias": [
+    "enga",
+    "intu",
+    "inve",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "A Life Once Lived",
+   "talentos": [
+    "silver_tongued",
+    "empathic",
+    "investigator",
+    "survivalist",
+    "specialist",
+    "crafter",
+    "linguist",
+    "practiced"
+   ]
+  },
+  "archaeologist": {
+   "livro": "EC",
+   "nome": "Archaeologist",
+   "pericias": [
+    "inve",
+    "hist",
+    "perc",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Historical Knowledge",
+   "talentos": [
+    "investigator",
+    "loremaster",
+    "perceptive",
+    "survivalist",
+    "crafter",
+    "specialist",
+    "linguist",
+    "dungeon_delver"
+   ]
+  },
+  "barbarian": {
+   "livro": "EC",
+   "nome": "Barbarian",
+   "pericias": [
+    "ades",
+    "atle",
+    "natu",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Barbarian Heritage",
+   "talentos": [
+    "animal_handler",
+    "brawny",
+    "naturalist",
+    "survivalist",
+    "entertainer",
+    "crafter",
+    "athlete",
+    "weapon_expert"
+   ]
+  },
+  "bartender": {
+   "livro": "EC",
+   "nome": "Bartender",
+   "pericias": [
+    "intu",
+    "inti",
+    "medi",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Social Lubricant",
+   "talentos": [
+    "empathic",
+    "threatening",
+    "medic",
+    "charmer",
+    "specialist",
+    "linguist",
+    "observant",
+    "snappy_interjection"
+   ]
+  },
+  "blackguard": {
+   "livro": "EC",
+   "nome": "Blackguard",
+   "pericias": [
+    "intu",
+    "inve",
+    "hist",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Student of the Force",
+   "talentos": [
+    "empathic",
+    "investigator",
+    "loremaster",
+    "survivalist",
+    "crafter",
+    "linguist",
+    "formfighting_dabbler",
+    "force_sensitive"
+   ]
+  },
+  "bodyguard": {
+   "livro": "EC",
+   "nome": "Bodyguard",
+   "pericias": [
+    "atle",
+    "intu",
+    "inve",
+    "perc"
+   ],
+   "escolhe": 2,
+   "caract": "Authorized Violence",
+   "talentos": [
+    "brawny",
+    "empathic",
+    "investigator",
+    "perceptive",
+    "specialist",
+    "linguist",
+    "athlete",
+    "durable"
    ]
   },
   "bounty_hunter": {
@@ -4273,6 +8721,137 @@
     "athlete"
    ]
   },
+  "city_watch": {
+   "livro": "EC",
+   "nome": "City Watch",
+   "pericias": [
+    "atle",
+    "intu",
+    "inve",
+    "perc"
+   ],
+   "escolhe": 2,
+   "caract": "Watcher's Eye",
+   "talentos": [
+    "brawny",
+    "empathic",
+    "investigator",
+    "perceptive",
+    "linguist",
+    "alert",
+    "athlete",
+    "durable"
+   ]
+  },
+  "clone_trooper": {
+   "livro": "EC",
+   "nome": "Clone Trooper",
+   "pericias": [
+    "atle",
+    "medi",
+    "perc"
+   ],
+   "escolhe": 2,
+   "caract": "Republic Rank",
+   "talentos": [
+    "brawny",
+    "medic",
+    "perceptive",
+    "ace_pilot",
+    "specialist",
+    "alert",
+    "athlete",
+    "forceful_vigor"
+   ]
+  },
+  "clone": {
+   "livro": "EC",
+   "nome": "Clone",
+   "pericias": [
+    "atle",
+    "hist",
+    "pres",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "A Life Not Lived",
+   "talentos": [
+    "athlete",
+    "loremaster",
+    "quick_fingered",
+    "survivalist",
+    "crafter",
+    "specialist",
+    "linguist",
+    "force_sensitive"
+   ]
+  },
+  "companion": {
+   "livro": "EC",
+   "nome": "Companion",
+   "pericias": [
+    "acro",
+    "enga",
+    "intu",
+    "atua"
+   ],
+   "escolhe": 2,
+   "caract": "Sordid Knowledge",
+   "talentos": [
+    "acrobat",
+    "silver_tongued",
+    "empathic",
+    "performer",
+    "entertainer",
+    "specialist",
+    "linguist",
+    "force_of_personality"
+   ]
+  },
+  "courtier": {
+   "livro": "EC",
+   "nome": "Courtier",
+   "pericias": [
+    "enga",
+    "intu",
+    "atua",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Court Functionality",
+   "talentos": [
+    "silver_tongued",
+    "empathic",
+    "performer",
+    "survivalist",
+    "linguist",
+    "actor",
+    "practiced",
+    "force_of_personality"
+   ]
+  },
+  "crime_lord": {
+   "livro": "EC",
+   "nome": "Crime Lord",
+   "pericias": [
+    "enga",
+    "intu",
+    "inti",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Criminal Network",
+   "talentos": [
+    "silver_tongued",
+    "empathic",
+    "threatening",
+    "charmer",
+    "competitor",
+    "linguist",
+    "inspiring_leader",
+    "observant"
+   ]
+  },
   "criminal": {
    "nome": "Criminal",
    "pericias": [
@@ -4294,6 +8873,28 @@
     "observant"
    ]
   },
+  "dathomir_witch": {
+   "livro": "EC",
+   "nome": "Dathomir Witch",
+   "pericias": [
+    "acro",
+    "ades",
+    "hist",
+    "natu"
+   ],
+   "escolhe": 2,
+   "caract": "Matriarchal Society",
+   "talentos": [
+    "acrobat",
+    "animal_handler",
+    "loremaster",
+    "naturalist",
+    "specialist",
+    "linguist",
+    "force_sensitive",
+    "force_of_personality"
+   ]
+  },
   "entertainer": {
    "nome": "Entertainer",
    "pericias": [
@@ -4313,6 +8914,160 @@
     "entertainer",
     "practiced",
     "actor"
+   ]
+  },
+  "ex_cultist": {
+   "livro": "EC",
+   "nome": "Ex-Cultist",
+   "pericias": [
+    "enga",
+    "inti",
+    "inve",
+    "hist"
+   ],
+   "escolhe": 2,
+   "caract": "Secret Signs",
+   "talentos": [
+    "silver_tongued",
+    "threatening",
+    "investigator",
+    "loremaster",
+    "specialist",
+    "linguist",
+    "galvanizing_presence",
+    "force_sensitive"
+   ]
+  },
+  "faction_adventurer": {
+   "livro": "EC",
+   "nome": "Faction Adventurer",
+   "pericias": [
+    "atle",
+    "inve",
+    "natu",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Faction Membership",
+   "talentos": [
+    "brawny",
+    "investigator",
+    "naturalist",
+    "survivalist",
+    "specialist",
+    "linguist",
+    "alert",
+    "athlete"
+   ]
+  },
+  "faction_artisan": {
+   "livro": "EC",
+   "nome": "Faction Artisan",
+   "pericias": [
+    "atle",
+    "intu",
+    "pers",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Faction Membership",
+   "talentos": [
+    "brawny",
+    "empathic",
+    "charmer",
+    "techie",
+    "crafter",
+    "specialist",
+    "linguist",
+    "haggler"
+   ]
+  },
+  "faction_merchant": {
+   "livro": "EC",
+   "nome": "Faction Merchant",
+   "pericias": [
+    "enga",
+    "intu",
+    "atua",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Faction Membership",
+   "talentos": [
+    "silver_tongued",
+    "empathic",
+    "performer",
+    "charmer",
+    "linguist",
+    "haggler",
+    "inspiring_leader",
+    "practiced"
+   ]
+  },
+  "far_traveler": {
+   "livro": "EC",
+   "nome": "Far Traveler",
+   "pericias": [
+    "intu",
+    "inve",
+    "perc",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "All Eyes On You",
+   "talentos": [
+    "empathic",
+    "investigator",
+    "perceptive",
+    "charmer",
+    "entertainer",
+    "competitor",
+    "linguist",
+    "practiced"
+   ]
+  },
+  "farmer": {
+   "livro": "EC",
+   "nome": "Farmer",
+   "pericias": [
+    "ades",
+    "natu",
+    "pers",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Rustic Hospitality",
+   "talentos": [
+    "animal_handler",
+    "naturalist",
+    "charmer",
+    "techie",
+    "entertainer",
+    "crafter",
+    "specialist",
+    "haggler"
+   ]
+  },
+  "folk_hero": {
+   "livro": "EC",
+   "nome": "Folk Hero",
+   "pericias": [
+    "ades",
+    "atle",
+    "natu",
+    "atua"
+   ],
+   "escolhe": 2,
+   "caract": "Rustic Hospitality",
+   "talentos": [
+    "animal_handler",
+    "brawny",
+    "naturalist",
+    "performer",
+    "crafter",
+    "specialist",
+    "linguist",
+    "healer"
    ]
   },
   "force_adept": {
@@ -4357,6 +9112,136 @@
     "practiced"
    ]
   },
+  "gladiator": {
+   "livro": "EC",
+   "nome": "Gladiator",
+   "pericias": [
+    "acro",
+    "atle",
+    "inti",
+    "atua"
+   ],
+   "escolhe": 2,
+   "caract": "A Champion Well Known",
+   "talentos": [
+    "acrobat",
+    "brawny",
+    "threatening",
+    "performer",
+    "entertainer",
+    "linguist",
+    "athlete",
+    "durable"
+   ]
+  },
+  "hermit": {
+   "livro": "EC",
+   "nome": "Hermit",
+   "pericias": [
+    "ades",
+    "hist",
+    "medi",
+    "natu"
+   ],
+   "escolhe": 2,
+   "caract": "Discovery",
+   "talentos": [
+    "animal_handler",
+    "loremaster",
+    "medic",
+    "naturalist",
+    "specialist",
+    "alert",
+    "dungeon_delver",
+    "healer"
+   ]
+  },
+  "holonet_technician": {
+   "livro": "EC",
+   "nome": "Holonet Technician",
+   "pericias": [
+    "intu",
+    "inve",
+    "furt",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Holonet Access",
+   "talentos": [
+    "empathic",
+    "investigator",
+    "stealthy",
+    "techie",
+    "specialist",
+    "keen_mind",
+    "practiced",
+    "tech_dabbler"
+   ]
+  },
+  "imperial_knight": {
+   "livro": "EC",
+   "nome": "Imperial Knight",
+   "pericias": [
+    "atle",
+    "inti",
+    "perc"
+   ],
+   "escolhe": 2,
+   "caract": "Will of the Emperor",
+   "talentos": [
+    "brawny",
+    "threatening",
+    "perceptive",
+    "ace_pilot",
+    "crafter",
+    "force_sensitive",
+    "armor_expert",
+    "weapon_expert"
+   ]
+  },
+  "independent_droid": {
+   "livro": "EC",
+   "nome": "Independent Droid",
+   "pericias": [
+    "atle",
+    "medi",
+    "pers",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Deviant Knowledge",
+   "talentos": [
+    "brawny",
+    "medic",
+    "charmer",
+    "techie",
+    "crafter",
+    "linguist",
+    "shard_modification"
+   ]
+  },
+  "insurgent": {
+   "livro": "EC",
+   "nome": "Insurgent",
+   "pericias": [
+    "intu",
+    "pers",
+    "furt",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Rebel Kinship",
+   "talentos": [
+    "empathic",
+    "charmer",
+    "stealthy",
+    "techie",
+    "crafter",
+    "specialist",
+    "linguist",
+    "alert"
+   ]
+  },
   "investigator": {
    "nome": "Investigator",
    "pericias": [
@@ -4397,6 +9282,94 @@
     "crafter",
     "formfighting_dabbler",
     "force_sensitive"
+   ]
+  },
+  "jensaarai": {
+   "livro": "EC",
+   "nome": "Jensaarai",
+   "pericias": [
+    "intu",
+    "inti",
+    "hist",
+    "perc"
+   ],
+   "escolhe": 2,
+   "caract": "Depths of Duality",
+   "talentos": [
+    "empathic",
+    "threatening",
+    "loremaster",
+    "perceptive",
+    "crafter",
+    "linguist",
+    "alert",
+    "observant"
+   ]
+  },
+  "jizz_wailer": {
+   "livro": "EC",
+   "nome": "Jizz Wailer",
+   "pericias": [
+    "intu",
+    "atua",
+    "pers",
+    "pres"
+   ],
+   "escolhe": 2,
+   "caract": "Steady Gig",
+   "talentos": [
+    "empathic",
+    "performer",
+    "charmer",
+    "quick_fingered",
+    "entertainer",
+    "linguist",
+    "feigned_confidence",
+    "snappy_interjection"
+   ]
+  },
+  "laborer": {
+   "livro": "EC",
+   "nome": "Laborer",
+   "pericias": [
+    "ades",
+    "atle",
+    "sobr",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Working Class",
+   "talentos": [
+    "animal_handler",
+    "brawny",
+    "survivalist",
+    "techie",
+    "competitor",
+    "crafter",
+    "athlete",
+    "durable"
+   ]
+  },
+  "lawyer": {
+   "livro": "EC",
+   "nome": "Lawyer",
+   "pericias": [
+    "intu",
+    "inve",
+    "atua",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Legal Authority",
+   "talentos": [
+    "empathic",
+    "investigator",
+    "performer",
+    "charmer",
+    "linguist",
+    "actor",
+    "observant",
+    "keen_mind"
    ]
   },
   "mandalorian": {
@@ -4481,6 +9454,28 @@
     "observant"
    ]
   },
+  "office_worker": {
+   "livro": "EC",
+   "nome": "Office Worker",
+   "pericias": [
+    "intu",
+    "inve",
+    "hist",
+    "perc"
+   ],
+   "escolhe": 2,
+   "caract": "Clerical Augur",
+   "talentos": [
+    "empathic",
+    "investigator",
+    "loremaster",
+    "perceptive",
+    "competitor",
+    "linguist",
+    "feigned_confidence",
+    "snappy_interjection"
+   ]
+  },
   "outlaw": {
    "nome": "Outlaw",
    "pericias": [
@@ -4520,6 +9515,71 @@
     "specialist",
     "feigned_confidence",
     "force_of_personality"
+   ]
+  },
+  "politician": {
+   "livro": "EC",
+   "nome": "Politician",
+   "pericias": [
+    "enga",
+    "inti",
+    "atua",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Political Presence",
+   "talentos": [
+    "silver_tongued",
+    "threatening",
+    "performer",
+    "charmer",
+    "linguist",
+    "actor",
+    "observant",
+    "inspiring_leader"
+   ]
+  },
+  "racer": {
+   "livro": "EC",
+   "nome": "Racer",
+   "pericias": [
+    "ades",
+    "natu",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Terrain Mastery",
+   "talentos": [
+    "animal_handler",
+    "naturalist",
+    "ace_pilot",
+    "techie",
+    "competitor",
+    "specialist",
+    "linguist",
+    "observant"
+   ]
+  },
+  "scavenger": {
+   "livro": "EC",
+   "nome": "Scavenger",
+   "pericias": [
+    "pers",
+    "pres",
+    "sobr",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Rugged Survivalist",
+   "talentos": [
+    "silver_tongued",
+    "loremaster",
+    "quick_fingered",
+    "techie",
+    "specialist",
+    "crafter",
+    "linguist",
+    "tech_dabbler"
    ]
   },
   "scientist": {
@@ -4562,6 +9622,28 @@
     "force_of_personality",
     "snappy_interjection",
     "actor"
+   ]
+  },
+  "servant": {
+   "livro": "EC",
+   "nome": "Servant",
+   "pericias": [
+    "intu",
+    "hist",
+    "atua",
+    "pers"
+   ],
+   "escolhe": 2,
+   "caract": "Decorum",
+   "talentos": [
+    "empathic",
+    "loremaster",
+    "performer",
+    "charmer",
+    "crafter",
+    "entertainer",
+    "specialist",
+    "linguist"
    ]
   },
   "sith": {
@@ -4643,6 +9725,115 @@
     "competitor",
     "galvanizing_presence",
     "inspiring_leader"
+   ]
+  },
+  "student": {
+   "livro": "EC",
+   "nome": "Student",
+   "pericias": [
+    "intu",
+    "inve",
+    "hist",
+    "natu"
+   ],
+   "escolhe": 2,
+   "caract": "Library Access",
+   "talentos": [
+    "empathic",
+    "loremaster",
+    "investigator",
+    "naturalist",
+    "linguist",
+    "keen_mind",
+    "observant",
+    "healer"
+   ]
+  },
+  "survivor": {
+   "livro": "EC",
+   "nome": "Survivor",
+   "pericias": [
+    "inve",
+    "hist",
+    "sobr",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Heart of Darkness",
+   "talentos": [
+    "investigator",
+    "loremaster",
+    "survivalist",
+    "techie",
+    "crafter",
+    "specialist",
+    "linguist"
+   ]
+  },
+  "teacher": {
+   "livro": "EC",
+   "nome": "Teacher",
+   "pericias": [
+    "hist",
+    "natu",
+    "atua",
+    "arca"
+   ],
+   "escolhe": 2,
+   "caract": "Knowledge",
+   "talentos": [
+    "loremaster",
+    "naturalist",
+    "performer",
+    "techie",
+    "entertainer",
+    "crafter",
+    "linguist",
+    "feigned_confidence"
+   ]
+  },
+  "un_retired_adventurer": {
+   "livro": "EC",
+   "nome": "(Un)Retired Adventurer",
+   "pericias": [
+    "atle",
+    "intu",
+    "hist",
+    "sobr"
+   ],
+   "escolhe": 2,
+   "caract": "Bridges Not Yet Burned",
+   "talentos": [
+    "brawny",
+    "empathic",
+    "loremaster",
+    "survivalist",
+    "crafter",
+    "linguist",
+    "athlete",
+    "observant"
+   ]
+  },
+  "urchin": {
+   "livro": "EC",
+   "nome": "Urchin",
+   "pericias": [
+    "enga",
+    "intu",
+    "pres",
+    "furt"
+   ],
+   "escolhe": 2,
+   "caract": "City of Secrets",
+   "talentos": [
+    "silver_tongued",
+    "empathic",
+    "quick_fingered",
+    "stealthy",
+    "specialist",
+    "alert",
+    "athlete",
+    "observant"
    ]
   }
  },

@@ -1,0 +1,371 @@
+{
+ "addict": {
+  "nome": "Viciado",
+  "resumo": "Já passou noites demais atrás da próxima dose, e o corpo ainda cobra.",
+  "caract": "Vício",
+  "caract_txt": "Depois de tanto tempo no meio, sempre sabe com quem falar e onde achar substâncias, e costuma reconhecê-las ainda em estado bruto.",
+  "ferramentas": "Um jogo, kit de cervejeiro ou kit de especiarias (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Dados de azar, baralho de Sabacc, 2 dias de ração de campo, frasco ou bolsa com o que o vicia, roupas comuns, saco de dormir e 25 cr"
+ },
+ "amnesiac": {
+  "nome": "Amnésico",
+  "resumo": "Acordou um dia sem saber quem era, e ainda procura a resposta.",
+  "caract": "Uma Vida Já Vivida",
+  "caract_txt": "Perdeu casa, família e lembranças, e pode desconhecer coisas que todo mundo sabe. Em troca, certos lugares, nomes, frases ou objetos despertam lembranças da vida antiga, a critério do mestre.",
+  "ferramentas": "Kit de disfarce, kit de falsificação ou implementos de faz-tudo (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns, uma relíquia do passado de que não se lembra e 200 cr"
+ },
+ "archaeologist": {
+  "nome": "Arqueólogo",
+  "resumo": "Estuda povos desaparecidos pelo que sobrou deles: ossos, ruínas, tumbas e obras de arte.",
+  "caract": "Conhecimento Histórico",
+  "caract_txt": "Ao entrar numa ruína, sabe para que servia e quem a construiu (Jedi, Sith, hutts, rakata ou outro povo conhecido). Também avalia arte antiga sem dificuldade.",
+  "ferramentas": "Implementos de agrimensor ou kit de sucateiro (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Estojo com mapa de uma ruína, lanterna, vibropicareta, roupas de viagem, pá, barraca para dois, achado de escavação e 250 cr"
+ },
+ "barbarian": {
+  "nome": "Bárbaro",
+  "resumo": "Cresceu numa tribo longe da civilização e aprendeu com ela a depender do grupo.",
+  "caract": "Herança Bárbara",
+  "caract_txt": "Conhece o território da tribo e lê bem o terreno e os recursos de outros mundos: ao buscar alimento na natureza, encontra o dobro de comida e água. Em caso de necessidade, pode pedir abrigo a outras tribos.",
+  "ferramentas": "Um instrumento musical ou um conjunto de implementos de artesão",
+  "idiomas": "Um à escolha",
+  "equip": "Armadilha de caça, totem ou tatuagens da tribo, roupas de viagem e 100 cr"
+ },
+ "bartender": {
+  "nome": "Barman",
+  "resumo": "Serviu bebidas e ouviu mais confissões do que muito curandeiro.",
+  "caract": "Lubrificante Social",
+  "caract_txt": "Acha e entra sem esforço em qualquer lugar que sirva bebida. Enquanto bebe ali, estranhos simpatizam com você e acabam contando fofocas.",
+  "ferramentas": "Kit de cervejeiro",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns, kit de cervejeiro e 150 cr"
+ },
+ "blackguard": {
+  "nome": "Guarda Negra",
+  "resumo": "Pertence a uma ordem reclusa de Mustafar, para quem luz e sombra nascem de quem usa a Força.",
+  "caract": "Estudioso da Força",
+  "caract_txt": "Costuma saber onde achar informações sobre ordens ligadas à Força, ou quem as tenha, e entende sem esforço os textos mais comuns sobre elas. O mestre pode decidir que certo saber está escondido, perdido ou difícil demais.",
+  "ferramentas": "Implementos de artífice",
+  "idiomas": "Um à escolha",
+  "equip": "Cópia de um texto de uma ordem da Força, lembrança de viagem, roupas comuns com manto e 150 cr"
+ },
+ "bodyguard": {
+  "nome": "Guarda-costas",
+  "resumo": "Tem licença para se colocar entre o cliente e o perigo.",
+  "caract": "Violência Autorizada",
+  "caract_txt": "Como é um profissional licenciado, a lei quase sempre faz vista grossa às suas brigas. Raramente é detido por andar de armadura e armado, e ao lado do cliente isso é bem aceito.",
+  "ferramentas": "Kit de demolição, de disfarce ou de segurança (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas discretas, o kit escolhido, kit de trauma e 75 cr"
+ },
+ "city_watch": {
+  "nome": "Guarda da Cidade",
+  "resumo": "Defendeu a comunidade onde cresceu contra o crime e outras ameaças.",
+  "caract": "Olho de Vigia",
+  "caract_txt": "A experiência com leis e infratores ajuda a achar logo o posto da guarda local, e também os pontos do crime. Só no primeiro você tende a ser bem-vindo.",
+  "ferramentas": "—",
+  "idiomas": "Dois à escolha",
+  "equip": "Uniforme com a sua patente, corneta de alarme, algemas e 100 cr"
+ },
+ "clone_trooper": {
+  "nome": "Soldado Clone",
+  "resumo": "Um entre milhões, criado a partir do molde de Jango Fett para ser o soldado perfeito.",
+  "caract": "Patente da República",
+  "caract_txt": "Quem é leal à República respeita a sua patente e, se for de posto menor, obedece. Pode usá-la para influenciar soldados, pedir equipamento simples e entrar em instalações militares da República.",
+  "ferramentas": "Kit de demolição, de segurança ou de slicer (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Emblema da patente, o kit escolhido, roupas comuns e 100 cr"
+ },
+ "clone": {
+  "nome": "Clone",
+  "resumo": "Nasceu num laboratório como cópia genética de outra pessoa.",
+  "caract": "Uma Vida Não Vivida",
+  "caract_txt": "De vez em quando surgem lembranças de quem lhe deu o DNA: feitos, rostos e segredos que nunca foram seus. Outros podem confundi-lo com essa pessoa, para o bem ou para o mal. O que vem à tona depende de quem ela foi; combine com o mestre.",
+  "ferramentas": "Implementos de geneticista, kit de segurança ou de slicer (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas do ofício, lembrança ligada a quem lhe deu o DNA e 150 cr"
+ },
+ "companion": {
+  "nome": "Acompanhante",
+  "resumo": "Oferece companhia, conversa e conforto a quem pode pagar.",
+  "caract": "Segredos Comprometedores",
+  "caract_txt": "Tem, ou sabe conseguir, informações delicadas sobre gente importante, que podem render abrigo, notícias ou dinheiro. Também podem fazer de você um alvo. O mestre pode decidir que alguém não tem nada a esconder ou se cuida bem demais.",
+  "ferramentas": "Um instrumento musical ou kit de disfarce (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns, o instrumento ou o kit de disfarce e 50 cr"
+ },
+ "courtier": {
+  "nome": "Cortesão",
+  "resumo": "Já teve peso numa corte nobre ou numa grande burocracia.",
+  "caract": "Bastidores da Corte",
+  "caract_txt": "Entende como a burocracia funciona e por isso chega aos registros e aos bastidores de qualquer corte ou governo. Sabe quem manda, a quem pedir favores e quais são as intrigas do momento.",
+  "ferramentas": "—",
+  "idiomas": "Dois à escolha",
+  "equip": "Roupas finas e 150 cr"
+ },
+ "crime_lord": {
+  "nome": "Chefe do Crime",
+  "resumo": "Chegou ao topo do submundo, por visão, organização ou medo.",
+  "caract": "Rede Criminosa",
+  "caract_txt": "Tem acesso a uma grande rede do crime organizado e sabe trocar mensagens com contatos locais, mesmo muito longe, por meio de mensageiros, transportadores e tripulantes corruptos.",
+  "ferramentas": "Um jogo à escolha",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas finas, um jogo à escolha e 250 cr"
+ },
+ "dathomir_witch": {
+  "nome": "Bruxa de Dathomir",
+  "resumo": "Faz parte de um dos clãs ligados à Força de Dathomir, guiado pela Mãe do Clã.",
+  "caract": "Irmandade do Clã",
+  "caract_txt": "Outras Bruxas de Dathomir o reconhecem e dão abrigo, comida e até cura, se os clãs não estiverem em guerra. As do seu clã, ou de um clã amigo, podem ajudar mesmo pagando um preço por isso.",
+  "ferramentas": "Kit de bioanálise",
+  "idiomas": "Um à escolha",
+  "equip": "Cópia do livro de leis do clã, roupas de viagem e 150 cr"
+ },
+ "ex_cultist": {
+  "nome": "Ex-Cultista",
+  "resumo": "Serviu a um poder sombrio com os seus irmãos de fé, até ir embora.",
+  "caract": "Sinais Secretos",
+  "caract_txt": "Conhece os símbolos do antigo culto e, com um gesto ou aperto de mão, descobre quem o segue. Esses sinais levam a refúgios escondidos pela galáxia, muitos com cama e comida para dez pessoas por uma semana, e às vezes com tesouros estranhos.",
+  "ferramentas": "Kit de envenenador",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns com manto, símbolo de devoção, texto proibido, faca ritual curva, kit de envenenador e 50 cr"
+ },
+ "faction_adventurer": {
+  "nome": "Aventureiro de Facção",
+  "resumo": "Viveu desde cedo entre heróis de estrada e tem uma facção por trás.",
+  "caract": "Membro de Facção",
+  "caract_txt": "Em cidades com sede da sua facção, pode consultar o quadro de serviços e achar trabalho. Ela o apoia se for acusado de um crime e houver boa defesa, e abre portas com gente poderosa. A mensalidade é de 50 cr e precisa estar em dia.",
+  "ferramentas": "Kit de demolição, de segurança ou de slicer (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "15 m de corda, faca pequena, troféu, roupas de viagem e 100 cr"
+ },
+ "faction_artisan": {
+  "nome": "Artesão de Facção",
+  "resumo": "Domina um ofício e pertence a uma associação de artesãos.",
+  "caract": "Membro de Facção",
+  "caract_txt": "Membro reconhecido de uma facção: colegas oferecem cama e comida quando preciso e, em cidades com sede, há lugar para conhecer clientes e aliados. Se for acusado de um crime, ela o apoia quando há boa defesa, e abre portas com gente poderosa. A mensalidade é de 50 cr e precisa estar em dia.",
+  "ferramentas": "Um conjunto de implementos de artesão, kit de bioquímico ou kit de cozinheiro (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Uma ferramenta à escolha, carta de apresentação da facção, roupas de viagem e 150 cr"
+ },
+ "faction_merchant": {
+  "nome": "Mercador de Facção",
+  "resumo": "Não fabrica nada: vive de comprar e vender o trabalho dos outros.",
+  "caract": "Membro de Facção",
+  "caract_txt": "Membro reconhecido de uma facção: colegas oferecem cama e comida quando preciso e, em cidades com sede, há lugar para conhecer clientes e aliados. Se for acusado de um crime, ela o apoia quando há boa defesa, e abre portas com gente poderosa. A mensalidade é de 50 cr e precisa estar em dia.",
+  "ferramentas": "—",
+  "idiomas": "Dois à escolha",
+  "equip": "Carta de apresentação da facção, roupas de viagem e 150 cr"
+ },
+ "far_traveler": {
+  "nome": "Viajante Distante",
+  "resumo": "Veio de um lugar tão longe que quase ninguém ali ouviu falar dele.",
+  "caract": "Todos os Olhares",
+  "caract_txt": "Por ser de fora, chama atenção, e isso abre portas para você e quem o acompanha. Nobres, estudiosos e grandes mercadores podem querer ouvir sobre a sua terra e o seu povo.",
+  "ferramentas": "Um instrumento musical ou jogo à escolha",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas de viagem, um instrumento ou jogo que saiba usar, mapas malfeitos da terra natal, joia de 100 cr no estilo dela e 50 cr"
+ },
+ "farmer": {
+  "nome": "Fazendeiro",
+  "resumo": "Tirou da terra o sustento de muita gente, longe dos grandes centros.",
+  "caract": "Hospitalidade Rústica",
+  "caract_txt": "Entre gente simples você passa por um deles. Consegue um canto para se esconder, descansar ou se recuperar com pessoas comuns, a não ser que tenha se mostrado perigoso; elas o acobertam da lei ou de quem o procura, mas sem arriscar a vida.",
+  "ferramentas": "Um instrumento musical; e um conjunto de implementos de artesão ou o kit de bioanálise",
+  "idiomas": "—",
+  "equip": "Instrumento simples que saiba tocar, uma ferramenta à escolha, faca resistente, roupas comuns e 50 cr"
+ },
+ "folk_hero": {
+  "nome": "Herói do Povo",
+  "resumo": "Veio de baixo, e a sua gente já o vê como campeão.",
+  "caract": "Hospitalidade Rústica",
+  "caract_txt": "Entre gente simples você passa por um deles. Consegue um canto para se esconder, descansar ou se recuperar com pessoas comuns, a não ser que tenha se mostrado perigoso; elas o acobertam da lei ou de quem o procura, mas sem arriscar a vida.",
+  "ferramentas": "Um conjunto de implementos de artesão, kit de bioquímico ou kit de cozinheiro (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Uma ferramenta à escolha, roupas comuns e 100 cr"
+ },
+ "gladiator": {
+  "nome": "Gladiador",
+  "resumo": "Fez da luta um espetáculo para a multidão.",
+  "caract": "Campeão Conhecido",
+  "caract_txt": "Sempre acha onde se apresentar, de cantina a corte nobre, e recebe cama e comida modestas ou confortáveis enquanto tocar ou lutar toda noite. Nos lugares em que se apresentou, desconhecidos que o reconhecem costumam gostar de você.",
+  "ferramentas": "Um instrumento musical",
+  "idiomas": "Um à escolha",
+  "equip": "Troféu de uma competição, traje de luta e 150 cr"
+ },
+ "hermit": {
+  "nome": "Eremita",
+  "resumo": "Viveu recluso, sozinho ou em comunidade, à procura de respostas.",
+  "caract": "Descoberta",
+  "caract_txt": "O isolamento lhe revelou algo único: uma verdade sobre a Força ou o cosmos, um fato esquecido, uma relíquia, um lugar perdido ou um segredo que prejudica quem o exilou. Defina com o mestre o que é e como pesa na campanha.",
+  "ferramentas": "Kit de bioanálise",
+  "idiomas": "Um à escolha",
+  "equip": "Diário das suas experiências, cobertor de inverno, roupas comuns, kit de bioanálise e 50 cr"
+ },
+ "holonet_technician": {
+  "nome": "Técnico da HoloNet",
+  "resumo": "Manteve a HoloNet no ar, por contrato ou por conta própria.",
+  "caract": "Acesso à HoloNet",
+  "caract_txt": "Tem os códigos de uma estação distribuidora e vê o que passa por ela. A cada dia escolhe um assunto e recebe informações sobre ele, às vezes delicadas, nem sempre confiáveis e quase sempre ligadas à região em que está.",
+  "ferramentas": "Dois entre kit de mecânico, de segurança e de slicer",
+  "idiomas": "—",
+  "equip": "Roupas comuns, antena de transceptor velha, duas ferramentas à escolha e 50 cr"
+ },
+ "imperial_knight": {
+  "nome": "Cavaleiro Imperial",
+  "resumo": "Protege o Império Fel com a Força, unindo lições dos Jedi à disciplina da antiga Guarda Real.",
+  "caract": "Vontade do Imperador",
+  "caract_txt": "A sua autoridade é evidente até para quem não conhece a ordem. Pessoas comuns o tratam com cortesia e ajudam como podem; se não se mostrar perigoso para elas, podem até lutar ao seu lado quando enfrentar um inimigo sozinho.",
+  "ferramentas": "Implementos de armormecânico e de artífice",
+  "idiomas": "—",
+  "equip": "Cópia revisada do Livro da Raiva, insígnia imperial, capa preta com capuz e 100 cr"
+ },
+ "independent_droid": {
+  "nome": "Droide Independente",
+  "resumo": "Era só uma máquina com uma função, até despertar para a própria vontade.",
+  "caract": "Segredos do Antigo Dono",
+  "caract_txt": "Quando servia, ouviu muita coisa que não devia, sobre o dono ou sobre quem passava por perto. Isso pode render vantagem, vingança ou outro uso, a critério do mestre, e também fazer de você um alvo.",
+  "ferramentas": "Implementos de astrotécnico",
+  "idiomas": "Um à escolha",
+  "equip": "Implementos de astrotécnico, lembrança de antes de despertar e 50 cr"
+ },
+ "insurgent": {
+  "nome": "Insurgente",
+  "resumo": "Tomou partido contra quem mandava na sua terra.",
+  "caract": "Laços Rebeldes",
+  "caract_txt": "Faz parte de uma rede de insurgentes. Mesmo sem concordar sempre com os métodos, os colegas criam distrações, garantem passagem segura e informam as rotas das patrulhas nos lugares em que atuam.",
+  "ferramentas": "Um conjunto de implementos de artesão, kit de disfarce ou de falsificação (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Uma ferramenta que saiba usar, roupas de viagem e 100 cr"
+ },
+ "jensaarai": {
+  "nome": "Jensaarai",
+  "resumo": "Usa a Força numa ordem que vê falhas tanto na inércia Jedi quanto na maldade Sith.",
+  "caract": "Profundezas da Dualidade",
+  "caract_txt": "Conhece a fundo, como estudioso, os lados luminoso e sombrio da Força: história, usos e técnicas. Do que foi escondido do público entende só parte, a não ser que já tenha lidado com o assunto. Também reconhece Mestres Jedi e Lordes Sith famosos por suas obras e marcas.",
+  "ferramentas": "Implementos de armormecânico",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns com manto, faca resistente e 150 cr"
+ },
+ "jizz_wailer": {
+  "nome": "Músico de Cantina",
+  "resumo": "Vive do som improvisado das cantinas da Orla Exterior.",
+  "caract": "Palco Garantido",
+  "caract_txt": "Sempre acha onde se apresentar, de cantina a corte nobre, e recebe cama e comida modestas ou confortáveis enquanto tocar ou lutar toda noite. Nos lugares em que se apresentou, desconhecidos que o reconhecem costumam gostar de você.",
+  "ferramentas": "Um instrumento musical",
+  "idiomas": "Um à escolha",
+  "equip": "Um instrumento à escolha, um chapéu estiloso, roupas comuns e 150 cr"
+ },
+ "laborer": {
+  "nome": "Operário",
+  "resumo": "Ganhou a vida com as mãos e muito suor.",
+  "caract": "Classe Trabalhadora",
+  "caract_txt": "Tem um contato num sindicato ou facção e sempre sabe como falar com ele. Por meio dele consegue requisitar equipamento de fabricação ou de transporte.",
+  "ferramentas": "Um jogo e um conjunto de implementos de artesão",
+  "idiomas": "—",
+  "equip": "Roupas comuns, faca resistente, um jogo à escolha e 100 cr"
+ },
+ "lawyer": {
+  "nome": "Jurista",
+  "resumo": "Atuou em tribunais, defendendo a lei e decidindo o destino dos outros.",
+  "caract": "Autoridade Legal",
+  "caract_txt": "Conhece as leis e os tribunais do planeta em que atuou e, em outros, sabe onde pesquisar. Pode achar brechas e, se provar as credenciais, representar o grupo num julgamento. Na região em que trabalhava, talvez ainda tenha contatos.",
+  "ferramentas": "—",
+  "idiomas": "Dois à escolha",
+  "equip": "Documentos do cargo, livro de leis, traje de tribunal, roupas comuns e 100 cr"
+ },
+ "office_worker": {
+  "nome": "Funcionário de Escritório",
+  "resumo": "Passou anos entre formulários de governos, empresas ou sindicatos.",
+  "caract": "Faro de Escritório",
+  "caract_txt": "Entende como escritórios funcionam e passa por funcionário, se ninguém olhar com muita atenção. Também sabe onde está o poder de verdade: quem conhece as fofocas e quem convencer para as coisas andarem.",
+  "ferramentas": "Um jogo à escolha",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns, cilindro de dados vencido, um jogo à escolha e 150 cr"
+ },
+ "politician": {
+  "nome": "Político",
+  "resumo": "Representante novato ou senador, está no meio da disputa pelo poder.",
+  "caract": "Presença Política",
+  "caract_txt": "Quando entra numa sala, as pessoas o escutam e o tomam por alguém importante. Consegue audiências com nobres e autoridades, e a burocracia não o detém, pois sempre sabe com quem falar.",
+  "ferramentas": "—",
+  "idiomas": "Dois à escolha",
+  "equip": "Roupas finas, anel de sinete, manifesto que ajudou a escrever e 250 cr"
+ },
+ "racer": {
+  "nome": "Corredor",
+  "resumo": "Vive pela adrenalina das pistas, pilotando máquinas ou montarias.",
+  "caract": "Domínio do Terreno",
+  "caract_txt": "Lê terrenos e mapas por instinto: em viagens longas, você e o grupo cruzam terreno difícil a três quartos do deslocamento. Se conhecer o destino e o caminho, acha um atalho que corta até metade do tempo, embora o mestre possa torná-lo perigoso ou bloqueado.",
+  "ferramentas": "Um jogo ou o kit de mecânico (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns, troféu da primeira vitória, um jogo à escolha e 150 cr"
+ },
+ "scavenger": {
+  "nome": "Catador de Sucata",
+  "resumo": "Vive do que sobra de batalhas, desastres e gente descuidada.",
+  "caract": "Olho para Sucata",
+  "caract_txt": "O ofício ensinou a notar peças úteis ou valiosas em tecnologia e artefatos. Descobre com facilidade o melhor ponto para recolher o que mais vale.",
+  "ferramentas": "Kit de arqueólogo, implementos de joalheiro, kit de mecânico ou de sucateiro (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns com capuz, 2 dias de ração de campo, óculos de mecânico, saco de dormir e 200 cr"
+ },
+ "servant": {
+  "nome": "Servo",
+  "resumo": "Dedicou boa parte da vida a atender alguém rico ou poderoso.",
+  "caract": "Decoro",
+  "caract_txt": "Sabe se portar entre a elite e os seus criados. Perto deles, passa por alguém do lugar e, se ninguém agir de modo absurdo, faz os companheiros passarem também.",
+  "ferramentas": "Um à escolha",
+  "idiomas": "Um à escolha",
+  "equip": "Símbolo do patrão, um conjunto de implementos de artesão à escolha, roupas boas, roupas comuns e 100 cr"
+ },
+ "student": {
+  "nome": "Estudante",
+  "resumo": "Trocou as brincadeiras pelos livros e chegou a um grande centro de ensino.",
+  "caract": "Acesso à Biblioteca",
+  "caract_txt": "Entra de graça na maior parte da biblioteca da sua instituição (as obras mais raras ou perigosas ficam à parte) e sabe lidar com a burocracia dela. Em outras bibliotecas da galáxia, costuma receber tratamento de colega.",
+  "ferramentas": "—",
+  "idiomas": "Dois à escolha",
+  "equip": "Roupas comuns, datapad com 10 cartões de dados, livro do que está estudando e 100 cr"
+ },
+ "survivor": {
+  "nome": "Sobrevivente",
+  "resumo": "Viu algo tão terrível que prefere não contar.",
+  "caract": "Coração das Trevas",
+  "caract_txt": "Quem o olha nos olhos percebe o horror que enfrentou. Mesmo com medo, pessoas comuns o tratam bem e ajudam como podem; se não for perigoso para elas, podem até lutar ao seu lado quando enfrentar um inimigo sozinho.",
+  "ferramentas": "Implementos de artista, de biotécnico ou kit de cervejeiro (à escolha)",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns, uma ferramenta que saiba usar, diário surrado e 100 cr"
+ },
+ "teacher": {
+  "nome": "Professor",
+  "resumo": "Ensina de tudo um pouco, e ensinar é o que faz melhor.",
+  "caract": "Conhecimento",
+  "caract_txt": "Sabe se existe um livro com a informação que procura e onde achá-lo. Identifica qualquer idioma falado ou escrito, mesmo sem conhecê-lo, e os instrumentos de uma música só de ouvir.",
+  "ferramentas": "Um instrumento musical ou conjunto de implementos de artesão à escolha",
+  "idiomas": "Um à escolha",
+  "equip": "Roupas comuns, um instrumento ou ferramenta que saiba usar, presente de um ex-aluno e 50 cr"
+ },
+ "un_retired_adventurer": {
+  "nome": "Aventureiro de Volta à Ativa",
+  "resumo": "Tinha se aposentado das aventuras, até elas o chamarem de novo.",
+  "caract": "Pontes Ainda de Pé",
+  "caract_txt": "Os anos de estrada deixaram contatos de todo tipo, embora desgastados pelo tempo. Pode usar a característica de qualquer outro antecedente; cada uma só volta a valer depois de um ano.",
+  "ferramentas": "Um conjunto de implementos de artesão",
+  "idiomas": "Um à escolha",
+  "equip": "Gancho de escalada, uma ferramenta que saiba usar, lembrança de uma expedição que deu errado e os últimos 50 cr"
+ },
+ "urchin": {
+  "nome": "Criança de Rua",
+  "resumo": "Órfão e pobre, aprendeu sozinho a se virar na rua.",
+  "caract": "Segredos da Cidade",
+  "caract_txt": "Conhece os atalhos e passagens que os outros não notam. Fora de combate, você e quem estiver guiando vão de um ponto a outro da cidade no dobro da velocidade normal.",
+  "ferramentas": "Kit de disfarce e kit de segurança",
+  "idiomas": "—",
+  "equip": "Faca pequena, mapa da cidade em que cresceu, rato de estimação, lembrança dos pais, roupas comuns e 100 cr"
+ }
+}

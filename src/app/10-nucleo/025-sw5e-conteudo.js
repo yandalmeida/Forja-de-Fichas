@@ -7,8 +7,13 @@
    O filtro por mundo (allowed, okPk, spOk) faz uma ficha de SW5e ver só o pacote sw5e e uma de D&D nunca vê-lo.
    Fica aqui, antes de 040-armazenamento, para que as fichas de SW5e já achem as suas classes quando forem arrumadas (norm).
    Os poderes de Força e de Tecnologia usam pontos, não espaços de magia (95-sw5e e o cálculo swp em calc). */
+/* pacotes opcionais do SW5e: a chave é o pk do motor; no catálogo o conteúdo deles vem marcado com o fim do nome ('ec').
+   Ligados por ficha em f.packs (interruptor na criação e na ficha, swPacotesHTML em 95-sw5e/050-conteudo-expandido.js). */
+const SW_PACOTES = { sw5e_ec: 'Conteúdo expandido' };
+const pkSw = x => (x.pk ? 'sw5e_' + x.pk : 'sw5e');
 function swRegistraConteudo(S) {
   PACKS.sw5e = 'SW5e (livro básico)';
+  for (const [pk, nome] of Object.entries(SW_PACOTES)) PACKS[pk] = 'SW5e (' + nome.toLowerCase() + ')';
   for (const [chave, classe] of Object.entries(S.CLASSES)) {
     CL[chave] = {
       n: classe.n,
@@ -28,13 +33,25 @@ function swRegistraConteudo(S) {
     loadPack({ id: 'sw5e', nativo2024: true, sub: { [chave]: classe.sub } });
   }
   for (const [chave, especie] of Object.entries(S.RACAS)) {
-    P14.RACAS[chave] = { n: especie.n, m: especie.m, a: especie.a, esc: especie.esc, sk: especie.sk, idi: especie.idi, nota: especie.nota, pk: 'sw5e' };
+    P14.RACAS[chave] = {
+      n: especie.n,
+      m: especie.m,
+      a: especie.a,
+      esc: especie.esc,
+      sk: especie.sk,
+      idi: especie.idi,
+      nota: especie.nota,
+      pk: pkSw(especie),
+      tam: especie.tam,
+      ...(especie.pv ? { pv: especie.pv } : {}) // PV a mais por nível (Robustez)
+    };
     /* traços que o cálculo e a ficha já entendem: visão no escuro, resistências, armadura natural (CA base + DES) e armas naturais */
     window.TRACOS[chave] = {
       tr: especie.tr,
       ...(especie.dv ? { dv: especie.dv } : {}),
       ...(especie.res && especie.res.length ? { res: especie.res } : {}),
       ...(especie.caBase ? { caBase: especie.caBase } : {}),
+      ...(especie.caFixa ? { caFixa: especie.caFixa } : {}),
       ...(especie.nat ? { nat: especie.nat } : {})
     };
   }
@@ -57,7 +74,7 @@ function swRegistraConteudo(S) {
       n: ant.n,
       sk: ant.sk,
       skQ: ant.skQ,
-      pk: 'sw5e',
+      pk: pkSw(ant),
       talentos,
       r: caracteristica + (ant.fer ? 'Ferramentas: ' + ant.fer + '. ' : '') + (nomesTal ? 'Talento (escolhido ao terminar a ficha): ' + nomesTal + '.' : '')
     };

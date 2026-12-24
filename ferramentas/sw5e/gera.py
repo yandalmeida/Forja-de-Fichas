@@ -44,13 +44,17 @@ def nome_pt(P,e,hab_en):
     ordem=e.get('ordem_tr',[]);tr=P.get('tr',[])
     if hab_en in ordem and ordem.index(hab_en)<len(tr):return tr[ordem.index(hab_en)][0]
     return hab_en
+# conteúdo expandido: 'pk' diz o pacote opcional ('ec' vira 'sw5e_ec' no motor); o livro básico fica sem marca
+def pacote(x):return {'pk':x['livro'].lower()} if x.get('livro') else {}
 RACAS={}
 for k,e in base['especies'].items():
     P=texto(k,'espécie '+k) or {}
     esc=None
     if e['esc']:esc={'n':e['esc']['q'],'v':e['esc']['v'],**({'de':e['esc']['de']} if e['esc'].get('de') else {'not':list(e['a'])})}
+    # meio-humano: +2 e +1 (os aumentos da outra espécie, com um deles à escolha)
+    if k=='half_human':esc={'n':2,'v':1,'vs':[2,1]}
     IDI_PT={'Galactic Basic':'Básico Galáctico','Binary':'Binário'}
-    RACAS[k]={'n':P.get('nome',e['nome']),'m':e['m'],'a':e['a'],'dv':e.get('dv',0),'res':e.get('res',[]),'sk':e.get('pericias',[]),'idi':[IDI_PT.get(x,x) for x in e.get('idiomas',[])],**({'esc':esc} if esc else {}),'tam':e['tamanho'],'nota':P.get('nota',''),'bio':P.get('bio',''),
+    RACAS[k]={'n':P.get('nome',e['nome']),'m':e['m'],'a':e['a'],'dv':e.get('dv',0),'res':e.get('res',[]),'sk':e.get('pericias',[]),'idi':[IDI_PT.get(x,x) for x in e.get('idiomas',[])],**({'esc':esc} if esc else {}),'tam':e['tamanho'],'nota':P.get('nota',''),'bio':P.get('bio',''),**pacote(e),**({'pv':e['pv']} if e.get('pv') else {}),**({'caFixa':e['caFixa']} if e.get('caFixa') else {}),
         'tr':P.get('tr',[[n,''] for n in e['hab']]),**({'caBase':e['caBase']} if e.get('caBase') else {}),
         # armas naturais com o nome em português do traço correspondente (a lista de traços segue a ordem das habilidades)
         **({'nat':[{'n':nome_pt(P,e,x['hab']),'dado':x['dado'],'tipo':x['tipo'],'attr':'f'} for x in e['nat']]} if e.get('nat') else {})}
@@ -99,7 +103,7 @@ BGS={}
 for k,b in base['antecedentes'].items():
     P=texto(k,'antecedente '+k) or {}
     BGS[k]={'n':P.get('nome',b['nome']),'sk':b['pericias'],'skQ':b['escolhe'] or len(b['pericias']),'r':P.get('resumo',''),
-        'caract':P.get('caract',b['caract']),'caract_txt':P.get('caract_txt',''),'fer':P.get('ferramentas',''),'idi':P.get('idiomas',''),'equip':P.get('equip',''),'talentos':b.get('talentos',[])}
+        'caract':P.get('caract',b['caract']),'caract_txt':P.get('caract_txt',''),'fer':P.get('ferramentas',''),'idi':P.get('idiomas',''),'equip':P.get('equip',''),**pacote(b),'talentos':b.get('talentos',[])}
 # opções de combate (manobras, formas de sabre, estilos e maestrias de luta): nome, requisito e resumo em português;
 # tipo (física, mental, geral) e ativação (ação, ação bônus, reação) vêm da base
 OPCOES={}
@@ -175,7 +179,7 @@ for k,m in base.get('inimigos',{}).items():
 INIMIGOS.sort(key=lambda x:x['nome'])
 if faltas and '--rascunho' not in sys.argv:
     print('Faltam textos em português:');[print('  -',x) for x in faltas];sys.exit(1)
-js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico. GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
+js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico e conteúdo expandido (pk ec). GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
     '   Números e nomes vêm do sistema SW5e para Foundry VTT (licença GPL-3.0); os textos são resumos próprios em português. */\n'
     'window.SW5E='+json.dumps({'CLASSES':CLASSES,'RACAS':RACAS,'BGS':BGS,'TALENTOS':TALENTOS,'PODERES':PODERES,'EQUIP':{'ARMAS':ARMAS,'ARMADURAS':ARMADURAS,'ITENS':ITENS},'OPCOES':OPCOES},ensure_ascii=False,separators=(',',':'))+';\n')
 open(os.path.join(RAIZ,'src','catalogos','sw5e.js'),'w',encoding='utf8').write(js)
