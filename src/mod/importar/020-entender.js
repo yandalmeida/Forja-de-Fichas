@@ -336,36 +336,34 @@ function leMagiasDaFolha(D, O) {
   });
 }
 /* folha sem campos de formulário: cada linha pode ser magia, item ou arma */
-function leLinhasSoltas(campos, P, mgP, addW) {
-  if (!campos) {
-    const G = P.G;
-    G.forEach((g, i) => {
-      const s = g.s;
-      if (/ /.test(s) && s.length < 40) mgP(s);
-      else if (
-        s.length < 24 &&
-        s.length > 4 &&
-        !/^(luz|light|shield|escudo|web|sleep|command|friends|message)$/i.test(s) &&
-        G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && achaMagia(z.s)).length > 2
-      )
-        mgP(s);
-      const w = achaNoTexto(s, listaDeArmasDoPdf());
-      if (
-        w &&
-        s.length < 30 &&
-        w.n >=
-          tiraAcentos(s)
-            .replace(/,?\s*\+\d/g, '')
-            .trim().length -
-            2
-      ) {
-        const ln = G.filter(z => z.p === g.p && Math.abs(z.y - g.y) < 7 && z.x > g.x)
-          .map(z => z.s)
-          .join(' ');
-        if (/\d+d\d+/.test(ln)) addW(achaArma(s, (ln.match(/[+-]\d+/) || [''])[0], ln));
-      }
-    });
-  }
+function leLinhasSoltas(P, mgP, addW) {
+  const G = P.G;
+  G.forEach((g, i) => {
+    const s = g.s;
+    if (/ /.test(s) && s.length < 40) mgP(s);
+    else if (
+      s.length < 24 &&
+      s.length > 4 &&
+      !/^(luz|light|shield|escudo|web|sleep|command|friends|message)$/i.test(s) &&
+      G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && achaMagia(z.s)).length > 2
+    )
+      mgP(s);
+    const w = achaNoTexto(s, listaDeArmasDoPdf());
+    if (
+      w &&
+      s.length < 30 &&
+      w.n >=
+        tiraAcentos(s)
+          .replace(/,?\s*\+\d/g, '')
+          .trim().length -
+          2
+    ) {
+      const ln = G.filter(z => z.p === g.p && Math.abs(z.y - g.y) < 7 && z.x > g.x)
+        .map(z => z.s)
+        .join(' ');
+      if (/\d+d\d+/.test(ln)) addW(achaArma(s, (ln.match(/[+-]\d+/) || [''])[0], ln));
+    }
+  });
 }
 function leItensSintonizados(C, M, us, O) {
   Object.keys(C)
@@ -692,305 +690,6 @@ function especieNaEdicao(O, S, k) {
     return { anao: 'anao_colina', elfo: 'elfo_alto', gnomo: 'gnomo_rochas', halfling: 'halfling_pesleves', aasimar: 'aasimar_protetor' }[k] || '';
   const b = k.split('_')[0];
   return S[b] ? b : k === 'meio_elfo' ? 'khoravar' : k === 'meio_orc' ? 'orc' : '';
-}
-function pdfEntende(D) {
-  if (!Object.keys(D.c).length) piMolde(D) || piBloco(D);
-  const C = D.c,
-    M = D.marca,
-    us = new Set(),
-    campos = Object.keys(C).length,
-    P = !campos ? piRotulos(D) : piRotulos({ t: [] }),
-    pg = (k, re) => {
-      for (const x of Object.keys(C))
-        if (re.test(x)) {
-          us.add(x);
-          return C[x].v;
-        }
-      return P.C[k] || '';
-    },
-    dv = new Set(),
-    T = s => D.t.some(i => s.test(i.s));
-  const O = { fonte: D.bloco ? 'bloco' : D.molde ? 'molde' : campos ? 'campos' : 'texto', n: D.n };
-  O.nome = pg('nome', /^(charactername|nomedopersonagem|charname|nome|name|personagem)\d?$/);
-  O.jogador = pg('jogador', /^(playername|nomedojogador|jogador|player)$/);
-  const esp = pg('especie', /^(race|species|raca|especie|racename|speciesname)$/),
-    bg = pg('bg', /^(background|antecedente)$/),
-    tudo =
-      Object.values(C)
-        .map(x => x.v)
-        .join('\n') +
-      '\n' +
-      D.t.map(i => i.s).join('\n');
-  O.sis =
-    Object.keys(C).some(k => /^(species|especie|weaponmastery|originfeat)/.test(k)) ||
-    T(/^(species|esp[eé]cie|weapon mastery|heroic inspiration|origin feat)$/i) ||
-    /weapon mastery|maestria (?:em|de|com) armas?|explorador h[aá]bil|deft explorer|ordem divina|divine order|ordem primal|primal order|golpes? aben[cç]oados?|blessed strikes|centelha divina|divine spark|mente t[aá]tica|tactical mind|mestre t[aá]tico|tactical master|ancestralidade gigante|giant ancestry|forma grande|large form|ast[uú]cia m[aá]gica|magical cunning|heroic inspiration|origin feat|talento de origem|abjurar inimigos|abjure foes|feiti[çc]aria inata|innate sorcery|pontos de foco|focus points|metabolismo (?:incomum|extraordin[aá]rio)|uncanny metabolism|^maestrias?[.:]|\(nick\)/im.test(
-      tudo
-    )
-      ? '2024'
-      : '2014';
-  FOLHA_DO_PDF.sis = O.sis;
-  const nv = primeiroNumero(pg('nivel', /^(level|nivel|characterlevel|charlevel|totallevel)$/)),
-    sub = pg('sub', /^(subclass|subclasse|archetype|arquetipo)$/),
-    cls = pg('classe', /^(class|classe|classlevel|classelevel|classenivel|classeenivel|classes|classandlevel)\d?$/);
-  O.clsTx = cls;
-  O.classes = piClasses(cls, nv, sub, O.sis);
-  O.classes.forEach(classe => {
-    completaSubclassePeloCampo(C, dv, O, classe);
-  });
-  /* subclasse pelos nomes das características que só ela tem */
-  {
-    const tx = ' ' + tiraAcentos(tudo).replace(/[^a-z0-9]+/g, ' ') + ' ';
-    O.classes.forEach(classe => {
-      return procuraSubclasseNoTexto(dv, O, tx, classe);
-    });
-  }
-  const LE = [
-      ...PI_ESPECIE.split('|').map(x => x.split('=')),
-      ...Object.entries(O.sis === '2014' ? PHB_2014.RACAS : ESPECIES).map(([k, v]) => [v.n.replace(/\s*\(.*\)$/, ''), k])
-    ],
-    S = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
-    ajE = k => especieNaEdicao(O, S, k);
-  O.car = D.car || [];
-  O.espTx = esp;
-  {
-    const m = achaNoTexto(esp, LE);
-    O.especie = m ? ajE(m.k) : '';
-    if (!O.especie && esp && esp.length < 40) O.espNova = esp.replace(/\s+/g, ' ').trim();
-    if (m && O.especie !== m.k) dv.add('especie');
-  }
-  const B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES;
-  O.bgTx = bg;
-  {
-    const m = achaNoTexto(bg, [...PI_ANTECEDENTE.split('|').map(x => x.split('=')), ...Object.entries(B).map(([k, v]) => [v.n, k])]);
-    O.bg = m && B[m.k] ? m.k : m && B[m.k + '24'] ? m.k + '24' : '';
-  }
-  {
-    const a = tiraAcentos(pg('alin', /^(alignment|alinhamento|tendencia)$/)),
-      l = /lawful|leal|^l[gne]$/.test(a) ? 'Leal' : /chaotic|caotic|^c[gne]$/.test(a) ? 'Caótica' : /neutr|^n/.test(a) ? 'Neutra' : '',
-      b = /good|bo[am]|[lcn]g$/.test(a) ? 'Boa' : /evil|ma[lu]|ma$|[lcn]e$/.test(a) ? 'Má' : 'Neutra';
-    O.alin = !a ? '' : l === 'Neutra' && b === 'Neutra' ? 'Neutra' : l ? l + ' e ' + b : a.slice(0, 30);
-  }
-  O.attr = {};
-  O.mod = {};
-  leAtributosDaFolha(P, pg, dv, O);
-  const soma = O.classes.reduce((s, x) => s + x.n, 0) || 1,
-    maior = Math.max(1, ...O.classes.map(x => x.n)),
-    pbT = primeiroNumero(pg('pb', /^(profbonus|proficiencybonus|bonusdeproficiencia|proficiencia|profbonus2)$/)),
-    dePB = n => 2 + Math.floor((n - 1) / 4);
-  O.gest = O.classes.length > 1 && (pbT ? pbT === dePB(maior) && pbT !== dePB(soma) : soma > 20) ? 1 : 0;
-  const pb = pbT >= 2 && pbT <= 9 ? pbT : dePB(O.gest ? maior : soma),
-    md = a => Math.floor((O.attr[a] - 10) / 2);
-  O.pb = pb;
-  const mar = k => (k in M ? M[k] : k in C ? (us.add(k), /^(p|x|1|yes|sim|•|●|o|v|✓|✔)$/i.test(C[k].v) ? 1 : /^(e|2)$/i.test(C[k].v) ? 2 : 0) : null);
-  O.saves = {};
-  const sv_ = [],
-    sk_ = [],
-    temRB = Object.keys(C).some(k => /^rb[a-z]/.test(k));
-  leSalvaguardasDaFolha(pg, O, mar, sv_, temRB);
-  marcaSalvaguardas(O, pb, md, sv_);
-  O.skills = {};
-  let temEx = 0;
-  O.lk = {};
-  PERICIAS.forEach(([k, n, a]) => {
-    const z = [...new Set([...Object.keys(PERICIAS_NO_PDF).filter(e => PERICIAS_NO_PDF[e] === k), soLetrasENumeros(n), ...PI_SKA[k]])],
-      v0 = z.map(e => pg('', new RegExp('^(skill|pericia)?' + e + '(mod|bonus|total)?$'))).find(Boolean) || P.C['sk_' + k],
-      v = primeiroNumero(v0),
-      c = [...z.flatMap(e => ['rb' + e, e + 'prof', 'prof' + e]), ...(temRB ? [] : ['checkbox' + (23 + PI_SKO.indexOf(k))])].map(mar).find(x => x != null),
-      exs = z.flatMap(e => [mar(e + 'exp'), mar(e + 'expertise')]).filter(x => x != null),
-      ex = exs.find(Boolean),
-      d = v == null ? null : v - md(a);
-    if (exs.length) temEx = 1;
-    if (v != null) O.lk[k] = v;
-    sk_.push([k, d, c, ex]);
-  });
-  {
-    const mk = sk_.some(x => x[2] > 0);
-    sk_.forEach(([k, d, c, ex]) => {
-      if (mk && !c && !ex) return;
-      const a0 = PERICIAS.find(x => x[0] === k)[2],
-        ou =
-          d != null &&
-          ![0, pb, 2 * pb].includes(d) &&
-          !ex &&
-          c !== 2 &&
-          !(d > pb && temEx) &&
-          ATRIBUTOS.filter(a => a !== a0 && O.lk[k] - md(a) === pb && md(a) > md(a0)).sort((a, b) => (b === 'sab') - (a === 'sab'))[0];
-      if (ou && D.bloco) {
-        O.skills[k] = 1;
-        (O.skA = O.skA || {})[k] = ou;
-      } else if (ex || c === 2 || (!temEx && d != null && d >= 2 * pb)) O.skills[k] = 2;
-      else if (c || (d != null && d >= pb)) O.skills[k] = 1;
-    });
-  }
-  O.ca = primeiroNumero(pg('ca', /^(ac|armorclass|armourclass|ca|classedearmadura)$/));
-  O.pvMax = primeiroNumero(
-    pg('pvmax', /^(hpmax|maxhp|hitpointmaximum|hitpointsmax|maxhitpoints|pvmax|pvmaximo|pontosdevidamaximos|maximodepontosdevida|maximumhp)$/)
-  );
-  O.pvAt = primeiroNumero(pg('pvatual', /^(hpcurrent|currenthp|currenthitpoints|pvatual|pvatuais|pontosdevidaatuais|pontosdevida|hp|pv)$/));
-  O.pvTp = primeiroNumero(pg('', /^(hptemp|temphp|temporaryhitpoints|pvtemp|pvtemporarios|pontosdevidatemporarios)$/)) || 0;
-  if (!(O.pvMax > 0 && O.pvMax < 2000)) {
-    O.pvMax = O.pvAt > 0 && O.pvAt < 2000 ? O.pvAt : null;
-  }
-  if (D.bloco && O.pvMax && O.pvAt > O.pvMax && !O.pvTp) {
-    O.pvTp = O.pvAt - O.pvMax;
-    O.pvAt = O.pvMax;
-  }
-  if (!(O.ca > 4 && O.ca < 41)) O.ca = null;
-  O.desl = pg('desl', /^(speed|deslocamento|walkingspeed|walkspeed)$/);
-  O.ini = primeiroNumero(pg('', /^(initiative|init|iniciativa)$/));
-  O.pas = primeiroNumero(pg('', /^(passive\d?|passiveperception|percepcaopassiva)$/));
-  pg('', /^(hd|hdtotal|size|tamanho)$/);
-  O.insp = !!(M.inspiration || M.heroicinspiration || M.inspiracao);
-  /* armas: nome, ataque e dano em campos separados */
-  const W = {};
-  leCamposDeAtaque(C, us, W);
-  /* folha brasileira: 'Arma N', 'Bônus N' e 'Dano / Tipo N' em campos soltos */
-  if (Object.keys(C).some(k => /^arma\d+$/.test(k)))
-    Object.keys(C).forEach(k => {
-      const m = k.match(/^(bonus|danotipo|dano)(\d+)$/);
-      if (!m || !W[m[2]]) return;
-      us.add(k);
-      W[m[2]][m[1] === 'bonus' ? 'a' : 'd'] = C[k].v;
-    });
-  O.armas = [];
-  O.magias = [];
-  O.itens = [];
-  O.armadura = 'nenhuma';
-  O.escudo = false;
-  leArmaduraEscritaNaCa(pg, O);
-  const mgP = (s, pr) => {
-    const n = achaMagia(s) || (/[-–=(]/.test(s) ? achaMagia(String(s).split(/\s*[-–=(]\s*/)[0]) : '');
-    if (n && !O.magias.some(x => x.n === n)) {
-      const g = MAGIAS_DND.porNome[n.toLowerCase()];
-      if (g) O.magias.push({ n: g.n, nv: g.nv, p: pr !== 0 });
-    }
-    return n;
-  };
-  const ap = [];
-  Object.values(W).forEach(w => {
-    const m = String(w.n || '').match(/^(.+?)\s*\(([^)]{3,30})\)/),
-      q = m && achaNoTexto(m[1], listaDeArmasDoPdf());
-    if (q && !achaNoTexto(m[2], listaDeArmasDoPdf())) ap.push([tiraAcentos(m[2]).trim(), q.k]);
-  });
-  const addW = w => {
-    if (w && !O.armas.some(x => x.nome === w.nome) && O.armas.length < 20) O.armas.push(w);
-  };
-  Object.keys(W)
-    .sort((a, b) => a - b)
-    .forEach(i => {
-      const w = W[i];
-      if (!w.n) return;
-      if (!mgP(w.n)) addW(achaArma(w.n, w.a, (w.d || '') + ' ' + (w.t || ''), w.x, ap));
-    });
-  const moLinha = l => leMoedaSolta(O, l);
-  const it = (s, q) => leItemDaFolha(O, ap, addW, moLinha, s, q);
-  /* magias e itens em campos próprios, depois as listas em caixas de texto */
-  Object.keys(C).forEach(k => {
-    const v = C[k].v;
-    if (/^(spellname|spells?|magias?|truques?|turques?|cantrips?|spell\d+name)\d*$/.test(k) && !/slots|total|save/.test(k)) {
-      us.add(k);
-      const pr = mar('spellprepared' + (k.match(/\d+/) || [''])[0]);
-      v.split(/[\n,;]+/).forEach(s => {
-        if (!/^=+/.test(s)) mgP(s, pr === 0 && 'spellprepared' + (k.match(/\d+/) || [''])[0] in C ? 0 : 1);
-      });
-      return;
-    }
-    const m = k.match(/^(?:eq|equip|item|inventory|inventario|gear)(?:name|nome)?(\d+)(?:name|nome)?$/);
-    if (m) {
-      us.add(k);
-      const q = ['eqqty', 'itemqty', 'qty', 'quantidade'].map(z => C[z + m[1]] && (us.add(z + m[1]), primeiroNumero(C[z + m[1]].v))).find(Boolean);
-      ['eqweight', 'itemweight'].forEach(z => us.add(z + m[1]));
-      it(v, q);
-    } else if (/^(equipment|equipamentos?|inventory|inventario|treasure\d?|tesouro|gear|itens)$/.test(k)) {
-      us.add(k);
-      v.replace(/\(([^()\n]*)\n([^()]*)\)/g, '($1 $2)')
-        .split(/\n|,(?![^(]*\))|;/)
-        .forEach(s => {
-          if (s.trim().length <= 60) it(s);
-          else if (s.trim()) O.itens.push({ k: '', n: s.trim().slice(0, 90), q: 1 });
-        });
-    } else if (/^(attacksspellcasting|attacks|ataques|ataquesemagias)$/.test(k)) {
-      us.add(k);
-      v.split('\n').forEach(l => {
-        const w = /\d+d\d+/.test(l) && achaArma(l.split(/[:+(]|\d+d/)[0], (l.match(/\+\d+/) || [''])[0], l);
-        if (w) addW(w);
-        else {
-          if (moLinha(l)) return;
-          const sl = l.replace(/\s*[-–]\s*\d+(?:[.,]\d+)?\s*(po|gp|g|pp|pc|kg)\b.*$/i, '').trim();
-          if (sl && (piArmadura(sl) || (piItem(sl) || {}).k) && !achaMagia(sl)) it(sl);
-          else l.split(/[,;]/).forEach(s => / /.test(s.trim()) && mgP(s));
-        }
-      });
-    }
-  });
-  Object.keys(C)
-    .filter(k => /^(spell|magia|sslots?)/.test(k))
-    .forEach(k => us.add(k));
-  leItensSintonizados(C, M, us, O);
-  leLinhasSoltas(campos, P, mgP, addW);
-  leMagiasDaFolha(D, O);
-  leTruquesNosTracos(O);
-  O.cdM = primeiroNumero(pg('', /^spellsavedc\d?$/));
-  O.atM = primeiroNumero(pg('', /^(spellattackbonus|spellatkbonus|spellattack)\d?$/));
-  O.def = D.def;
-  O.usos = D.usos || [];
-  {
-    const m = tudo.match(/(?:elemental adept|adepto elemental)\s*\(([^)]+)\)/i),
-      t = m && TIPOS_DE_DANO.find(x => tiraAcentos(m[1]).includes(tiraAcentos(x)));
-    O.ign = t || '';
-  }
-  {
-    const busca = tiraAcentos(
-      Object.values(C)
-        .filter(x => /metam/i.test(x.n))
-        .map(x => x.v)
-        .join('\n')
-    );
-    metamagiasNoTexto(O, busca);
-  }
-  /* dinheiro: peças de electro e platina viram prata e ouro */
-  {
-    const g = re => Math.max(0, primeiroNumero(pg('', re)) || 0),
-      en = 'gp' in C || 'cp' in C || !('po' in C || 'pc' in C);
-    O.moedas = en
-      ? { pc: g(/^cp$/), pp: g(/^sp$/) + 5 * g(/^ep$/), po: g(/^gp$/) + 10 * g(/^pp$/) }
-      : { pc: g(/^pc$/), pp: g(/^pp$/) + 5 * g(/^pe$/), po: g(/^po$/) + 10 * g(/^pl$/) };
-    if (O.moedaTx) for (const k in O.moedaTx) O.moedas[k] = (O.moedas[k] || 0) + O.moedaTx[k];
-  }
-  O.xp = primeiroNumero(pg('', /^(xp|experiencepoints|pontosdeexperiencia|experience)$/)) || 0;
-  const lg = Object.keys(C)
-    .filter(k => /lang|idioma/.test(k))
-    .map(k => C[k].v)
-    .join('\n');
-  idiomasDaFolha(O, lg);
-  leIdiomasDoBloco(D, O, lg);
-  if (D.bloco) us.add('languages');
-  /* ferramentas, estilo de luta e maestrias escritos por extenso */
-  leFerramentasDaFolha(C, O);
-  /* talentos: só linhas que são o nome, para não confundir com o texto */
-  {
-    leTalentosDaFolha(C, O);
-  }
-  /* o que sobrou com texto vai para as anotações, com o nome do campo */
-  const ND = NOMES_DOS_BLOCOS();
-  const nt = new Map();
-  guardaCamposSemUso(C, us, O, ND, nt);
-  if (!campos) {
-    const x = linhasDoPdf(D.t)
-      .map(g => g.s)
-      .join('\n');
-    if (x) nt.set('Texto do PDF', x.slice(0, 9000));
-  }
-  if (!O.especie && O.espTx && D.bloco) nt.set('Espécie no PDF', O.espTx);
-  O.notas = [...nt].map(([t, x]) => ({ t: t.slice(0, 60), x: x.slice(0, 9000) }));
-  O.dv = dv;
-  O.lido = [O.nome, O.classes.length, O.especie, O.bg, O.semAt === 6 ? '' : 1, O.ca, O.pvMax].filter(Boolean).length;
-  /* pacote já contado ("Flechas (20)" com 20) não multiplica de novo */ O.itens.forEach(x => {
-    const m = String(x.n || '').match(/\((\d+)\)\s*$/);
-    if (m && +m[1] === +x.q) x.q = 1;
-  });
-  return O;
 }
 
 /* ---- conferir ---- */
