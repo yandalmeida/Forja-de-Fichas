@@ -1,0 +1,16 @@
+{
+ "data": "2026-12-24",
+ "titulo": "Star Wars: as propriedades das armas funcionam",
+ "novo": [
+  "Na linha do ataque, botões ligam cruel, perfurante, defensiva, imprudente e penetrante; ataque, dano e CA mudam na hora",
+  "Rajada e disparo rápido: um botão gasta a munição certa e pede a salvaguarda dos alvos; fora da mesa, rola o dano e mostra a CD",
+  "Armas chocantes, sonoras e neurais pedem a salvaguarda de quem você acertar na mesa"
+ ],
+ "melhor": [
+  "Arma que exige mais Força ou Destreza do que você tem avisa e ataca com desvantagem",
+  "Mais modificações entram na conta, como Amortecedor de recuo, Núcleo de rajada e Interface inteligente"
+ ],
+ "corrigido": [
+  "Munição de blaster não aparece mais como recuperável depois do combate"
+ ]
+}

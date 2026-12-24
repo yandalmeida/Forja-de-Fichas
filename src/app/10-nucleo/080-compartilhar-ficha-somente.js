@@ -1086,7 +1086,7 @@ function danosExtrasHTML(ficha, contas) {
     `</div>`
   );
 }
-/* { a: atributo, pr: proficiente, hit, dmg: dano para mostrar, rola: dano para os dados, crit: margem de crítico, notas } */
+/* { a: atributo, pr: proficiente, hit, dmg: dano para mostrar, rola: dano para os dados, crit: margem de crítico, cd: 8 + bônus de ataque, notas } */
 function contaDoAtaque(ficha, w, contas) {
   const fl = w.flag;
   const automatico = fl === 'r' ? 'des' : fl === 'f' ? (contas.m.des > contas.m.for ? 'des' : 'for') : 'for';
@@ -1094,18 +1094,22 @@ function contaDoAtaque(ficha, w, contas) {
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? contas.ft.duelo : 0,
     bA = itemFunciona(w) ? +w.bonus || 0 : 0,
-    bD = itemFunciona(w) ? bonusDeDanoDe(w) : 0,
-    db = contas.m[a] + bD + duo + (fl === 'f' ? contas.wuju : 0);
+    bD = itemFunciona(w) ? bonusDeDanoDe(w) : 0;
   const sw = swContaDaArma(ficha, w, a, contas); // modificações e propriedades do SW5e (zerado nas outras fichas)
+  const mod = sw.mod === undefined ? contas.m[a] : sw.mod;
+  const db = mod + bD + duo + (fl === 'f' ? contas.wuju : 0);
   const pr = profArma(ficha, contas, w),
     mb = municaoBonus(ficha, w),
     dT = db + mb + sw.dn;
   const resto = sw.dados.map(d => '+' + d).join('') + (dT ? comSinal(dT) : '');
   const crit = Math.max(2, (contas.crit || 20) - sw.afiada);
+  const proficiencia = sw.pb === undefined ? contas.pb : sw.pb;
+  const hit = mod + (pr ? proficiencia : 0) + bA + mb + sw.at + (dist ? contas.ft.atkDist : 0);
   return {
     a,
     pr,
-    hit: contas.m[a] + (pr ? contas.pb : 0) + bA + mb + sw.at + (dist ? contas.ft.atkDist : 0),
+    hit,
+    cd: 8 + hit - (sw.escolhido || 0),
     dmg: w.dado + resto,
     rola: swDadoDaArma(w.dado, sw) + resto,
     crit,

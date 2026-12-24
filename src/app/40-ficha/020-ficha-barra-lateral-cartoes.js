@@ -750,10 +750,10 @@ function linhaDoAtaqueHTML(ficha, contas, arma, i) {
       const M = maestriaDaArma(ficha, arma.nome, arma);
       return M ? `<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>` : '';
     })() +
-    `</small>${municaoLinha(ficha, arma, i)}</div>` +
+    `</small>${municaoLinha(ficha, arma, i)}${swAvisosDaArma(ficha, contas, arma)}</div>` +
     `<button class="btn sm pri" data-a="atk"` +
     ` data-v="${i}">${comSinal(ataque.hit + extras.hit)}${extras.hitD.length ? '+' + esc(extras.hitD.join('+')) : ''}` +
-    `</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(juntaDano(ataque.dmg, extras.e))}</button></div>`
+    `</button><button class="btn sm" data-a="dmg" data-v="${i}">${esc(juntaDano(ataque.dmg, extras.e))}</button>${swBotoesDaArmaHTML(ficha, contas, arma, i)}</div>`
   );
 }
 function testesDeMorteHTML(ficha) {

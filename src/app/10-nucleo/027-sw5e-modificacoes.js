@@ -3,6 +3,8 @@
    'sw5e_mod_<família>_<raridade>' de 025). O efeito de cada uma vem do catálogo (ef, feito em ferramentas/sw5e):
      p:   { propriedade: [valor, soma, teto] }: ganha a propriedade com esse valor; se já tiver, soma até o teto
      com: propriedades sem número que ela dá · sem: propriedades que ela tira
+     tp: a arma passa a causar esse tipo de dano · min: { str, dex: degraus } baixa a FOR ou DES exigida (0 = some)
+     fr: { bur, rap: [sem, com] }: ganha rajada ou disparo rápido gastando essa fração da recarga · smr, smrMais: inteligente
      at, dn: bônus no ataque e no dano · dd: dado de dano a mais · al: [normal, longo] metros de alcance a mais · fx: efeito no personagem (o mesmo formato dos itens)
    Propriedades que mudam a conta da arma: brutal (dados a mais no crítico), afiada (margem de crítico), viciosa (soma quando
    o dado sai no máximo), pesada (metade do mod. de FOR a mais) e potente (FOR ou DES). */
@@ -58,6 +60,12 @@ function swPropriedadesDaArma(arma) {
     (efeito.com || []).forEach(p => tem.add(p));
     (efeito.sem || []).forEach(p => tem.delete(p));
   }
+  for (const { fr } of swEfeitosDaPeca(arma)) {
+    for (const [propriedade, fracoes] of Object.entries(fr || {})) {
+      valores[propriedade] = swGastoPelaRecarga(valores.rel, fracoes, valores[propriedade] || 0);
+      tem.add(propriedade);
+    }
+  }
   return { valores, tem };
 }
 const swMaiorEntre = (contas, a, b) => (contas.m[a] > contas.m[b] ? a : b);
@@ -66,9 +74,10 @@ function swAtributoDaArma(ficha, arma, contas) {
   if (!ehSw(ficha) || arma.flag !== 'r' || (arma.attr && arma.attr !== 'auto')) return null;
   return swPropriedadesDaArma(arma).tem.has('mig') ? swMaiorEntre(contas, 'for', 'des') : null;
 }
-/* o que as modificações e propriedades somam num ataque com a arma: { at, dn, dados, brutal, afiada, viciosa, notas } */
+/* o que as modificações e propriedades somam num ataque com a arma: { at, dn, dados, brutal, afiada, viciosa, notas }.
+   mod e pb: os da arma inteligente, no lugar dos da ficha · escolhido: parte de at que vem de cruel ou perfurante */
 function swContaDaArma(ficha, arma, atributo, contas) {
-  const conta = { at: 0, dn: 0, dados: [], brutal: 0, afiada: 0, viciosa: 0, notas: [] };
+  const conta = { at: 0, dn: 0, dados: [], brutal: 0, afiada: 0, viciosa: 0, escolhido: 0, notas: [] };
   if (!ehSw(ficha) || !itemFunciona(arma)) return conta;
   const { valores, tem } = swPropriedadesDaArma(arma);
   for (const modificacao of swModificacoesDe(arma)) {
@@ -77,6 +86,12 @@ function swContaDaArma(ficha, arma, atributo, contas) {
     conta.dn += efeito.dn || 0;
     if (efeito.dd) conta.dados.push(efeito.dd);
     conta.notas.push(modificacao.n);
+  }
+  swSomaModos(arma, conta, valores);
+  const inteligente = atributo === 'des' ? swArmaInteligente(arma) : null;
+  if (inteligente) {
+    conta.mod = modDoValor(inteligente[0]);
+    conta.pb = inteligente[1];
   }
   conta.brutal = +valores.bru || 0;
   conta.afiada = +valores.ken || 0;
@@ -108,11 +123,16 @@ function swAplicaNaArma(arma) {
   if (antes) {
     arma.props = (arma.props || []).filter(p => !antes.pos.includes(p)).concat(antes.tirou.filter(p => !(arma.props || []).includes(p)));
     if (antes.flag !== undefined && arma.flag === 'f') arma.flag = antes.flag;
+    if (antes.tipo !== undefined) arma.tipo = antes.tipo;
     delete arma.modMudou;
   }
   const props = new Set(arma.props || []);
   const mudou = { pos: [], tirou: [] };
   for (const efeito of swEfeitosDaPeca(arma)) {
+    if (efeito.tp) {
+      if (mudou.tipo === undefined) mudou.tipo = arma.tipo || '';
+      arma.tipo = efeito.tp;
+    }
     for (const propriedade of efeito.com || []) {
       const nome = SW_PROPRIEDADE_NO_MOTOR[propriedade];
       if (nome && !props.has(nome)) {
@@ -130,7 +150,7 @@ function swAplicaNaArma(arma) {
     }
   }
   arma.props = [...props];
-  if (mudou.pos.length || mudou.tirou.length || mudou.flag !== undefined) arma.modMudou = mudou;
+  if (mudou.pos.length || mudou.tirou.length || mudou.flag !== undefined || mudou.tipo !== undefined) arma.modMudou = mudou;
 }
 /* a armadura vestida ficou silenciosa? (perdeu "volumosa" e o escudo não é "chamativo") */
 function swSemBarulho(ficha) {

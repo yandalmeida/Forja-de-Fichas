@@ -195,15 +195,16 @@ const municaoBonus = (f, w) => {
     m = x && String(x.n).match(/\+(\d)\b/);
   return m ? +m[1] : 0;
 };
-function municaoPode(ficha, arma, go) {
+function municaoPode(ficha, arma, go, quantos = 1) {
   if (!arma.mun) return true;
   const x = itemDeMunicao(ficha, arma);
-  if (!x || (+x.q || 0) > 0 || COMBATE.semMun) return true;
+  if (!x || (+x.q || 0) >= quantos || COMBATE.semMun) return true;
   const i = ficha.armas.indexOf(arma),
     trava = SESSAO && !SESSAO.souMestre && tokenDaFichaAberta() && economiaLigada(tokenDaFichaAberta()) && limiteDeAcoesLigado();
   COMBATE.munGo = go;
   abreJanela(
-    `<h3>Sem munição</h3><p><b>${esc(arma.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p>` +
+    `<h3>Sem munição</h3><p><b>${esc(arma.nome)}</b> usa <b>${esc(x.n)}</b>, e ` +
+      (+x.q > 0 ? `este disparo gasta ${quantos}: só ${+x.q > 1 ? 'restam' : 'resta'} ${+x.q}.</p>` : `não sobrou nenhuma.</p>`) +
       `<div style="display:grid;gap:8px">` +
       `<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>` +
       (trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>') +
@@ -211,12 +212,13 @@ function municaoPode(ficha, arma, go) {
   );
   return false;
 }
-function municaoGasta(ficha, w) {
+function municaoGasta(ficha, w, quantos = 1) {
   if (!w.mun || (soLeitura && ficha.id === ID_SO_LEITURA)) return;
   const x = itemDeMunicao(ficha, w);
   if (!x || !((+x.q || 0) > 0)) return;
-  x.q = +x.q - 1;
-  x.mg = (+x.mg || 0) + 1;
+  const gastas = Math.min(+x.q, quantos);
+  x.q = +x.q - gastas;
+  x.mg = (+x.mg || 0) + gastas;
   salvaFicha(ficha);
   const n = x.q;
   if (n <= 5) setTimeout(() => avisaNaMesa(n ? '🎯 ' + x.n + ': resta' + (n > 1 ? 'm ' : ' ') + n + '.' : '🎯 Acabou: ' + x.n + '.'), 500);
@@ -232,7 +234,7 @@ function municaoLinha(ficha, w, i) {
       ? ''
       : `<span style="display:block;margin-top:4px"><button class="btn sm ghost" data-a="munlig" data-v="${i}">🎯 Ligar munição</button></span>`;
   const q = +municao.q || 0,
-    rec = !FOGO.includes(armaBase(w)) && (+municao.mg || 0) > 1 ? Math.floor(municao.mg / 2) : 0;
+    rec = !w.swk && !FOGO.includes(armaBase(w)) && (+municao.mg || 0) > 1 ? Math.floor(municao.mg / 2) : 0;
   return (
     `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(municao.n)}: <b>${q}</b></span>` +
     (ro
