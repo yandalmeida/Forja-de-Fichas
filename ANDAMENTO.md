@@ -7,7 +7,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 |---|---|
 | automacao-dnd | conta 1 · claude/dnd-conta1 · 24/12/2026 15:30 (o dono passou a frente do D&D da conta 2 para a conta 1) |
 | conteudo-2014 | livre |
-| cyberpunk | livre (24/12 15:25: conta 1 publicou, a pedido do dono, o `claude/dnd-magias-8` da conta 2 como 2026.12.27-k; conta 2: junte o main no seu branch) |
+| cyberpunk | pausada (decisão do dono, 24/12): só revisão e regras opcionais, retomar depois do D&D. Último: 2026.12.26-l |
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre (publicado até 2026.12.27-e). Aviso às contas 2 e 3: `mod/mesa/900-acoes.js` e `mod/ficha/900-acoes.js` agora são 900 a 903, por assunto; a `999-ponte.js` não tem mais lista de nomes; rode também `node testes/modulos.js` |
