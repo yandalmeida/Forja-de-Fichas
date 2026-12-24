@@ -1,0 +1,164 @@
+/* ---------- dano e cura que chegam na minha ficha ---------- */
+
+/* grava a ficha e atualiza a cópia dela na mesa, a tela da ficha e o mapa */
+function fichaMudouNaMesa(ficha) {
+  salvaFicha(ficha);
+  const membro = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
+  if (membro) membro.ficha = clone(ficha);
+  const aberta = (view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta();
+  if (aberta && aberta.id === ficha.id) desenhaFicha();
+  desenhaMapaTokens();
+}
+/* o número que sobe do token, na minha tela e na dos outros */
+function numeroParaTodos(token, txt, cor) {
+  numeroFlutuante(token.id, txt, cor);
+  mandaParaMesa('fx', { tok: token.id, txt, cor });
+}
+
+/* Forma Selvagem de 2014: a fera tem PV próprios. Devolve o dano que passa para o druida (null = a forma aguentou tudo) */
+function danoNaFormaSelvagem(token, v, de) {
+  const ficha = minhaFicha();
+  const fera = ficha && ficha.sis === '2014' && ficha.forma && window.BESTAS && window.BESTAS[ficha.forma.i];
+  if (!fera || !(v > 0)) return v;
+  const [nome, , , , pvMaximo] = fera;
+  const pvDaForma = +ficha.forma.pv || 0;
+  if (v < pvDaForma) {
+    ficha.forma.pv = pvDaForma - v;
+    fichaMudouNaMesa(ficha);
+    numeroParaTodos(token, '−' + v, '#ef4444');
+    mostraRolagem({
+      label: 'Dano na forma de ' + nome + (de ? ' · de ' + de : ''),
+      total: '−' + v,
+      det: esc(nome + ': ' + ficha.forma.pv + '/' + pvMaximo + ' PV')
+    });
+    return null;
+  }
+  const resto = v - pvDaForma;
+  ficha.forma = null;
+  salvaFicha(ficha);
+  formaNoToken(ficha, null);
+  avisaNaMesa('A forma de ' + nome + ' caiu a 0 PV: você volta ao normal' + (resto > 0 ? ' e o resto do dano (' + resto + ') passa para você.' : '.'));
+  if (resto > 0) return resto;
+  desenhaMapaTokens();
+  return null;
+}
+
+function recebePvTemporario(token, v, de) {
+  const ficha = minhaFicha();
+  if (!ficha) return;
+  ficha.pv = ficha.pv || { atual: calcula(ficha).pv, temp: 0 };
+  if (!ganhaPvTemporario(ficha, v, de).ok) return;
+  fichaMudouNaMesa(ficha);
+  numeroFlutuante(token.id, '+' + v + ' temp.', '#60a5fa');
+}
+
+/* o que sobra do dano depois de reduções, resistências e Proteção Arcana: { v, notas } */
+function danoQuePassa(token, ficha, contas, v, tipo) {
+  const reducao = Math.min(v, reducaoDeDano(ficha, contas) + redPesada(ficha, contas, tipo));
+  const defesas = defesasDoToken(MAPA.toks.get(token.id) || token);
+  const resultado = protecaoArcanaAbsorve(ficha, contas, danoDepoisDasDefesas(defesas, tipo, Math.max(0, v - reducao)));
+  const notas = resultado.txt ? [esc(resultado.txt)] : [];
+  if (reducao) notas.push(esc(reducaoDeDano(ficha, contas) ? redNome(ficha) : 'Armadura pesada') + ' −' + reducao);
+  return { v: resultado.v, notas };
+}
+
+function curaNosPv(token, ficha, contas, v) {
+  const antes = +ficha.pv.atual || 0;
+  ficha.pv.atual = Math.min(contas.pv, antes + v);
+  if (ficha.pv.atual > 0) ficha.morte = { s: 0, f: 0 };
+  const condicoes = (token.dados || {}).cond || [];
+  if (antes === 1 && condicoes.includes('inconsciente') && podeMexerNoToken(token))
+    salvaDadosDoToken(token, { cond: condicoes.filter(k => k !== 'inconsciente') });
+}
+
+/* dano massivo mata na hora; dano em quem já está a 0 PV conta falha contra a morte (crítico conta duas) */
+function falhasContraAMorte(morte, dano, pvAntes, pvMaximo, critico, notas) {
+  if (dano - pvAntes >= pvMaximo) {
+    morte.f = 3;
+    notas.push('💀 dano massivo: morte instantânea');
+  } else if (pvAntes === 0 && morte.f < 3) {
+    if (morte.s >= 3) morte.s = 0;
+    morte.f = Math.min(3, morte.f + (critico ? 2 : 1));
+    notas.push('💀 ' + (critico ? 'duas falhas' : 'uma falha') + ' contra a morte (' + morte.f + '/3)');
+  }
+}
+
+/* tira o dano dos PV temporários e depois dos PV; notas recebe o que aconteceu, para mostrar */
+function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
+  const dosTemporarios = Math.min(+ficha.pv.temp || 0, v);
+  const dano = v - dosTemporarios;
+  const antes = +ficha.pv.atual || 0;
+  const morte = (ficha.morte = ficha.morte || { s: 0, f: 0 });
+  const cairia = antes > 0 && dano >= antes;
+  const salvouDaQueda = cairia && efeitoSalva0(token); // Proteção contra a Morte e afins: fica com 1 PV
+  const queda = !salvouDaQueda && cairia && dano - antes < contas.pv ? quedaSegura(ficha, contas) : null;
+  if (salvouDaQueda) efeitoSalvou(token, salvouDaQueda);
+  if (queda) notas.push(esc(queda.tx));
+  if (dano > 0 && !salvouDaQueda) falhasContraAMorte(morte, dano, antes, contas.pv, critico, notas);
+  ficha.pv.temp = (+ficha.pv.temp || 0) - dosTemporarios;
+  ficha.pv.atual = Math.max(salvouDaQueda ? 1 : queda ? queda.hp : 0, antes - dano);
+  if (ficha.pv.atual === 0 && antes > 0 && ataque && ataque.nl && morte.f < 3) {
+    if (ficha.sis === '2014') morte.s = 3;
+    else {
+      ficha.pv.atual = 1;
+      salvaDadosDoToken(MAPA.toks.get(token.id) || token, { cond: [...new Set([...((token.dados || {}).cond || []), 'inconsciente'])] });
+    }
+    if (ficha.conc) ficha.conc = '';
+    notas.push('desacordado, dano não letal');
+  }
+  if (ficha.pv.atual === 0 && ficha.conc) ficha.conc = '';
+  respostaAoFerimento(token, ataque, dano);
+}
+
+/* CD para manter a concentração depois do dano; 0 = não precisa testar */
+function cdDaConcentracao(ficha, dano) {
+  if (!(dano > 0) || !ficha.conc || temTalento(ficha, ['de_ferro']) || concentracaoFoca(ficha)) return 0;
+  return Math.min(ficha.sis === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
+}
+
+/* dano (ou cura) v do tipo dado na minha ficha. critico: veio de um crítico · ataque: dados de quem atacou (nl: não letal) */
+function danoNaFicha(token, v, tipo, de, cura, critico, ataque) {
+  const doCyberpunk = minhaFicha();
+  if (doCyberpunk && ehCpr(doCyberpunk)) {
+    if (!cura && ataque && ataque.cp) return cpDanoAtaqueFicha(token, doCyberpunk, v, de, ataque.cp);
+    return cpDanoNaFicha(token, doCyberpunk, v, de, cura);
+  }
+  if (!cura) v = danoNaFormaSelvagem(token, v, de);
+  if (v === null) return;
+  if (cura && tipo === 'temp') return recebePvTemporario(token, v, de);
+  if (!cura && reacaoSegura(token, v, tipo, de, critico, ataque)) return;
+  const ficha = minhaFicha();
+  if (ficha && cura && (ficha.morte || {}).f >= 3 && curaMorto(token, de)) return;
+  if (!ficha) {
+    avisaNaMesa('Recebeu ' + v + ' de ' + (cura ? 'cura' : 'dano') + ', mas escolha seu personagem na sessão para aplicar.');
+    return;
+  }
+  const contas = calcula(ficha);
+  const { v: valor, notas } = cura ? { v, notas: [] } : danoQuePassa(token, ficha, contas, v, tipo);
+  ficha.pv = ficha.pv || { atual: contas.pv, temp: 0 };
+  const fotoDeAntes = fichaFoto(ficha);
+  const pvDeAntes = +ficha.pv.atual || 0;
+  if (cura) curaNosPv(token, ficha, contas, valor);
+  else danoNosPv(token, ficha, contas, valor, critico, ataque, notas);
+  registraNoResumo({
+    tok: token.id,
+    v: cura ? (+ficha.pv.atual || 0) - pvDeAntes : valor,
+    cura: !!cura,
+    s: COMBATE.fonte,
+    ko: !cura && pvDeAntes > 0 && !(+ficha.pv.atual > 0),
+    oid: COMBATE.ref || null
+  });
+  if (COMBATE.ref) guardaDesenhosDoMestre(COMBATE.ref, fotoDeAntes, fichaFoto(ficha));
+  else if (SESSAO.souMestre) anotaDanoNoPersonagem({ own: { a: fotoDeAntes, d: fichaFoto(ficha) }, nm: ficha.nome || 'Você', v: valor, cura: !!cura });
+  fichaMudouNaMesa(ficha);
+  const texto = (cura ? '+' : '−') + valor;
+  numeroParaTodos(token, texto, cura ? '#22c55e' : '#ef4444');
+  const cd = cura ? 0 : cdDaConcentracao(ficha, valor);
+  const pv = `${esc(ficha.nome || '')}: ${ficha.pv.atual}/${contas.pv} PV${ficha.pv.temp ? ' (+' + ficha.pv.temp + ' temp.)' : ''}`;
+  mostraRolagem({
+    label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
+    total: texto,
+    det: [pv, ...notas, ...(cd ? ['concentrando em ' + esc(ficha.conc)] : [])].join(' · '),
+    after: cd ? { kind: 'sconc', dc: cd, matador: feridoPorMatadorDeMagos() } : null
+  });
+}
