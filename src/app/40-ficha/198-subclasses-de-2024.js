@@ -12,6 +12,7 @@ function danoDaSubclasseNaMagia(ficha, contas, doLivro, magia, expressao) {
   const tipos = tiposDe(doLivro.tipo || '');
   const radianteOuFogo = tipos.includes('radiante') || tipos.includes('fogo');
   if (radianteOuFogo && temSubclasse(ficha, 'bruxo', 'celestial', 6, 6) && contas.m.car > 0) total += '+' + contas.m.car;
+  total = danoDoArtificeNaMagia(ficha, contas, doLivro, magia, total); // 40-ficha/204
   return total;
 }
 
@@ -242,7 +243,7 @@ function botoesDaSubclasseNoRecurso(ficha, recurso, desligado) {
     return `<button class="btn sm" data-a="explosaoel"${desligado} title="2 Focos: esfera de 6 m, DES ou 3 dados de Artes Marciais">Explosão Elemental</button>`;
   if (recurso.id === 'sb_zel')
     return `<button class="btn sm" data-a="presencazelosa"${desligado} title="Vantagem em ataques e salvaguardas para até 10 aliados">Usar</button>`;
-  return '';
+  return botoesDoArtifice(ficha, recurso, desligado); // 40-ficha/204
 }
 
 Object.assign(act, {

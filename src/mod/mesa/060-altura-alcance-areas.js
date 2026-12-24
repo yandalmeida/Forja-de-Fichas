@@ -473,6 +473,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemDoAtacante(atacante, alvo, conta);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
+  if (atacante && alvo && !conta.cob && quadradosEntre(atacante, alvo) <= 1 && canhaoDaCobertura(alvo)) conta.cob = 2; // canhão do Artilheiro (40-ficha/204)
   return conta;
 }
 /* salvaguardas e testes da criatura t */
