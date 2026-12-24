@@ -76,6 +76,14 @@ with sync_playwright() as p:
     g5 = cx.new_page(); g5.on('pageerror', lambda e: erros.append(str(e)))
     g5.goto('http://forja.test/?cyberpunk=depois'); g5.wait_for_timeout(800)
     ok('os módulos cpr-* só chegam depois do módulo cyberpunk', g5.evaluate("s=>window.__ev(s)", "moduloCpr('cpr-ataque').then(()=>!!window.cyberpunkCarregada)"))
+    # ficha antiga guardada no aparelho, de antes de vários campos existirem: é arrumada ao abrir o site e aparece
+    g6 = cx.new_page(); g6.on('pageerror', lambda e: erros.append(str(e))); avisos = []
+    g6.on('console', lambda m: avisos.append(m.text) if 'não deu para arrumar' in m.text else None)
+    g6.add_init_script("""sessionStorage.setItem('forja.cur','velha');localStorage.setItem('forja.perfil',JSON.stringify({sis:'cpr'}));
+      localStorage.setItem('forja.fichas.v1',JSON.stringify({velha:{id:'velha',sis:'cpr',nome:'Velha',updatedAt:1,cp:{papel:'executivo',hab:4,at:{ref:8}}}}))""")
+    g6.goto('http://forja.test/?cyberpunk=depois#ficha'); g6.wait_for_timeout(2500)
+    ok('ficha antiga, sem os campos novos, é arrumada ao carregar', g6.evaluate("s=>window.__ev(s)", "Array.isArray(fichas.velha.cp.lista)&&!!fichas.velha.cp.gran") and not avisos, avisos)
+    ok('e abre direto pelo endereço', g6.locator('#v-ficha .cpmain').count() == 1)
     # sair da ficha antes de o módulo chegar não desenha por cima da outra tela
     g4 = cx.new_page(); g4.on('pageerror', lambda e: erros.append(str(e)))
     g4.goto('http://forja.test/?cyberpunk=depois'); g4.wait_for_timeout(800)

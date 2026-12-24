@@ -234,11 +234,3 @@ addEventListener('resize', () => {
   }
 });
 if (typeof view !== 'undefined' && view === 'inicio') brIni();
-/* o que o carregamento das pastas anteriores deixou para quando o Cyberpunk existisse: catálogo com as criações da Oficina e fichas arrumadas */
-cpHbInject();
-for (const id in fichas)
-  if (ehCpr(fichas[id])) {
-    try {
-      cpNorm(fichas[id]);
-    } catch (e) {}
-  }

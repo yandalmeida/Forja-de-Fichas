@@ -241,3 +241,8 @@ ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&
   Com o aparelho vazio, o início do D&D e do Cyberpunk fica ~0,4 s mais lento (caso raro: quem chega num aparelho novo passa pela apresentação).
 - As medidas de abertura da leva anterior usaram um servidor HTTP/1.1; com HTTP/2, como na Vercel, use os números daqui.
 - Próximo: dividir `mod-mesa` (755 KB; precisa de importações entre os pedaços), letras no próprio site, Cyberpunk fora da carga do D&D.
+
+**Leva 6 (24/12/2026, conta 4):** 65 nomes curtos do Cyberpunk trocados (lista em `cyberpunk.md`); `renomear.js --cyberpunk` mexe só na área dele e
+`mesmo-codigo.js <commit> mapa.json` prova que só os nomes mudaram. `testes/calculos_cpr.py` (42 contas pela regra, grupo 1) e `cpCalc` em funções
+curtas. Corrigido: `cpNorm` rodava no arquivo 050, antes de uma constante do 088 existir, e as fichas guardadas não eram arrumadas ao abrir o
+site; agora roda em `90-cyberpunk/099-fim-do-carregamento.js`, que tem de continuar sendo o último da pasta.
