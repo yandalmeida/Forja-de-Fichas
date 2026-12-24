@@ -521,6 +521,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
   if (defesa) O.push(defesa);
   O.push(...reacoesDaSubclasse(ficha, contas)); // Fuga Nebulosa, Campo Protetor (40-ficha/198)
   if (typeof reacoesDaEspecie === 'function') O.push(...reacoesDaEspecie(ficha, contas, ataque)); // Pedra e Tempestade do golias (40-ficha/199)
+  if (typeof reacoesDosLivros === 'function') O.push(...reacoesDosLivros(ficha, contas, ataque)); // 40-ficha/208
   return O.filter(o => modoDaReacao(ficha, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

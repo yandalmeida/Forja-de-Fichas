@@ -348,7 +348,7 @@ function quedaSegura(ficha, contas) {
         (ok ? ', ficou com ' + hp + ' PV' : ', não resistiu')
     };
   }
-  return null;
+  return quedaDosLivros(ficha, contas); // Domínio da Morte, Casca Necrótica (40-ficha/208)
 }
 function cpDanoNaFicha(token, ficha, dano, de, cura) {
   const c0 = cpCalcula(ficha),
@@ -588,6 +588,8 @@ function ajusteDaSalvaguarda(vantagem, token, objeto) {
         if (x) vv(x.n);
       }
     }
+    const dosLivros = vantagemDosLivrosNaSalvaguarda(token, at, condicoes); // 40-ficha/208
+    if (dosLivros) vv(dosLivros);
     if (mg && circuloDePoderProtege(token)) vv('Círculo de Poder');
     const cb = salvaguardaCobre(token, objeto);
     if (cb) {

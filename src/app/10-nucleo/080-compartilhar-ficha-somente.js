@@ -458,7 +458,11 @@ const OPORTUNIDADES_DE_DANO = {
   manobra: {},
   psiq: {},
   floreio: {},
-  sobren: { t: 1 }
+  sobren: { t: 1 },
+  // livros extras (bloco K, 40-ficha/208)
+  aasimar: { t: 1 },
+  surpresa: { t: 1 },
+  angelical: { t: 1 }
 };
 const situacaoLigada = t => !!t && regraLigada('sit') && iniciativaLigada();
 const situacaoTurno = () => {
