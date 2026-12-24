@@ -11,6 +11,6 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | livre (catálogo do Cyberpunk sob demanda publicado: 2026.12.26-b) |
-| sw5e | livre (livro básico completo; ver docs/frentes/sw5e.md) |
+| sw5e | conta 3 · claude/sw5e-expandido · 23/12/2026 23:40 (conteúdo expandido; automação depois, mesa por último) |
 | hub | conta 2 · claude/hub · 23/12/2026 18:25 (ajustes depois do lançamento) |
 | design | livre (revisão visual publicada: 2026.12.26-n; regras em docs/guia-visual.md) |
