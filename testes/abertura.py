@@ -120,6 +120,20 @@ with sync_playwright() as p:
     ok('com mesa aberta da última vez: a mesa virtual vem sozinha', baixou('mod-mesa'))
     g.context.close()
 
+    # regras do Cyberpunk em volta de ações de outros módulos: continuam valendo depois que o módulo chega
+    g = abre('#inicio', {'forja.semconta': '1', 'forja.sessao': 'ABC', 'forja.perfil': '{"sis":"cpr"}'})
+    g.wait_for_timeout(6500)
+    ok('núcleo e mesa já chegaram', g.evaluate('!!window.nucleoCarregada && !!window.mesaCarregada'))
+    rolou = g.evaluate("()=>{let n=0;const o=cpRola;window.cpRola=(...a)=>{n++;return o(...a)};act.dado({dataset:{v:'10'}});window.cpRola=o;return n}")
+    ok('Cyberpunk: o d10 da bandeja usa a regra do livro no site publicado', rolou == 1, rolou)
+    regras = g.evaluate("['dado','ecoac','sqpega'].filter(a=>typeof (Object.getOwnPropertyDescriptor(act,a)||{}).set!=='function')")
+    ok('Cyberpunk: bandeja, Ações Carnais e saque seguem embrulhados', not regras, regras)
+    g.evaluate("poeModo('dnd')")
+    g.wait_for_timeout(500)
+    g.evaluate("act.dado({dataset:{v:'20'}})")
+    ok('D&D: a bandeja continua rolando normal', g.locator('#toast .l').inner_text() == 'd20', g.locator('#toast').inner_text())
+    g.context.close()
+
     # topo da ficha de Cyberpunk no celular
     g = abre('#inicio', {'forja.semconta': '1', 'forja.perfil': '{"sis":"cpr"}'})
     g.wait_for_timeout(2500)

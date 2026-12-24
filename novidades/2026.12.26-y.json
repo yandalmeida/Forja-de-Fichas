@@ -1,0 +1,18 @@
+{
+ "data": "2026-12-24",
+ "titulo": "Avisos mais discretos e telas vazias que ajudam",
+ "novo": [
+  "Oficina: exemplos prontos para abrir e adaptar (arma, magia, talento, subclasse e mais)",
+  "Sessões: quem ainda não tem conta vê como a mesa virtual funciona"
+ ],
+ "melhor": [
+  "Atualizações mais leves: cada versão nova baixa bem menos, e a apresentação aparece quase na hora no celular",
+  "Avisos do site saem num cartão pequeno e não se misturam mais com as rolagens no Histórico",
+  "Nova ficha: o nome do personagem tem espaço, e classe, nível e espécie ficam juntos"
+ ],
+ "corrigido": [
+  "Atalhos da tela inicial não quebram mais as palavras em telas médias",
+  "Cyberpunk: o d10 da bandeja volta a explodir no 10 e a descontar no 1",
+  "Cyberpunk: o saque vai para a ficha certa, e as Ações Carnais do turno voltam a ser contadas"
+ ]
+}

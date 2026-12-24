@@ -105,7 +105,7 @@ for (const a of [
 // na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?cyberpunk=depois testa
 // o carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test') {
-  if (!/cyberpunk=depois/.test(location.search)) carregaCyberpunk();
+  if (!/cyberpunk=depois/.test(location.search)) aoIniciar(carregaCyberpunk);
 }
 // no site publicado ele vem com calma, 1 s depois da primeira tela, e só para quem está no modo Cyberpunk; quem joga D&D ou
 // SW5e não baixa (emSegundoPlano revê a cada troca de tela)

@@ -7,18 +7,16 @@ const cpSaqueModulo = () =>
   });
 /* aceitar um saque: se o personagem é de Cyberpunk, os eb e os itens vão para a ficha dele (não para o inventário do D&D) */
 aoIniciar(() => {
-  const pegaDoDnd = act.sqpega;
-  if (typeof pegaDoDnd !== 'function') return;
-  act.sqpega = function (botao, evento) {
+  embrulhaAcao('sqpega', (pegaDoDnd, botao, evento) => {
     const objeto = MO.m.get(botao.dataset.v);
     const fichaId = (sesMembros.find(m => m.user_id === SBuser.id) || {}).ficha_id;
     const ficha = fichaId && fichas[fichaId];
-    if (!objeto || !ficha || !ehCpr(ficha)) return pegaDoDnd.call(this, botao, evento);
+    if (!objeto || !ficha || !ehCpr(ficha)) return pegaDoDnd(botao, evento);
     if (objeto.dados.para === 'todos' && sqPegos(objeto.id).length) {
       show({ label: 'Saque', total: '—', det: 'Alguém já pegou esse saque.' });
       sqRecebeModal();
       return;
     }
     cpSaqueModulo().then(m => m && m.pegar(botao, ficha, objeto));
-  };
+  });
 });

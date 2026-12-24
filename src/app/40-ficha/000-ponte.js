@@ -224,7 +224,7 @@ for (const a of [
 // na página de teste (forja.test) o módulo já carrega junto, para os testes chamarem as funções dele direto; ?ficha=depois testa
 // o carregamento sob demanda, como no site publicado
 if (location.hostname === 'forja.test') {
-  if (!/ficha=depois/.test(location.search)) carregaFicha();
+  if (!/ficha=depois/.test(location.search)) aoIniciar(carregaFicha); // depois de todos os scripts: um módulo que chega antes de uma ponte teria as ações dele trocadas pelas provisórias
 }
 // no site publicado o módulo não atrasa a primeira tela: é baixado com calma 1 s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar

@@ -83,15 +83,13 @@ function cpNetPodeCarnal() {
    O painel é da mesa (20-mesa); aqui só embrulhamos a ação dele, sem mexer no código de lá */
 const CP_ACOES_CARNAIS_DO_TURNO = new Set(['dash', 'estab', 'rec', 'lev']);
 aoIniciar(() => {
-  const acaoDoPainel = act.ecoac;
-  if (typeof acaoDoPainel !== 'function') return;
-  act.ecoac = function (botao, evento) {
+  embrulhaAcao('ecoac', (acaoDoPainel, botao, evento) => {
     if (SES && sesCpr(SES) && CP_ACOES_CARNAIS_DO_TURNO.has(botao.dataset.v)) {
       const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
       if (meu && meu.id === botao.dataset.id && !cpNetPodeCarnal()) return;
     }
-    return acaoDoPainel.call(this, botao, evento);
-  };
+    return acaoDoPainel(botao, evento);
+  });
 });
 
 /* ---------- pôr um ponto de acesso tocando no mapa (mestre) ---------- */

@@ -235,6 +235,8 @@ ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&
   Nada muda em `src/`. App e estilos: de 182 KB para 77 KB baixados de novo por versão (simulado no histórico); +19 KB numa primeira visita.
 - **Atenção:** uma função agora só existe depois que o **pedaço** dela rodou, não a pasta toda. `node testes/ordem.js` confere por pedaço, e também acusa função passada ou
   guardada (sem chamar) antes de existir. `ehCpr`, `ehSw` e `mundoDe` foram para `10-nucleo/004-de-que-sistema.js` por isso.
+- Módulo nunca começa a carregar durante a leitura dos scripts (nem na página de teste): entra por `aoIniciar`. Senão a ponte lida depois põe as ações provisórias por
+  cima das de verdade (`mod/mesa` importa `mod/ficha`), e o botão parece não funcionar.
 - Carga (`construir.js`): quem já joga baixa tudo na hora; o visitante baixa o código só depois dos estilos. Medido com HTTP/2 e 4G lento: apresentação de 3,8 s para 1,1 s.
   Com o aparelho vazio, o início do D&D e do Cyberpunk fica ~0,4 s mais lento (caso raro: quem chega num aparelho novo passa pela apresentação).
 - As medidas de abertura da leva anterior usaram um servidor HTTP/1.1; com HTTP/2, como na Vercel, use os números daqui.

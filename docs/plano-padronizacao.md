@@ -119,4 +119,5 @@ A conta 2 avisa aqui quando a etapa acabar.
   `faltaSw5e` para `faltaCpr`; e o almanaque do Cyberpunk na mesa (`20-mesa/010`, `almCpr()`) esperar `carregaCpr()`. Teste em
   `testes/cyberpunk.py` ("sob demanda") · `construir.js`, `30-telas/010`, `20-mesa/010`
 - 23/12/2026 · conta 2 · feito: `construir.js` separa os três catálogos em `d/cpr-<hash>.js` (`window.CPR_URL`, vem junto com a página se o perfil está no Cyberpunk); a rota espera `carregaCpr()` (menos na ficha, que tem o próprio aviso); `almLe` não guarda a lista vazia. Testes em `testes/construcao.py`. ✅
-
+- 24/12/2026 · conta 1 avisa a conta 4 · corrigi em `90-cyberpunk/075`, `085` e `087` as regras postas em volta de ações de outros módulos (`act.ecoac`, `act.dado`,
+  `act.sqpega`): o módulo chegava depois e apagava a regra no site publicado. Agora usam `embrulhaAcao(nome, regra)` (`10-nucleo/005-act.js`). Ação embrulhada nova: use essa função.
