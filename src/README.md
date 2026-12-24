@@ -29,6 +29,7 @@ mod/                 módulos de verdade (import/export), baixados só quando o 
   importar/          leitor de PDF de D&D (também usado pelo de Cyberpunk)
   tomo/              Tomo das Brasas (enciclopédia), baixado na primeira visita
   net/               netrunning do Cyberpunk
+  cyberpunk/         ficha e ações do Cyberpunk (a base, usada pela mesa e pelo núcleo, está em app/90-cyberpunk/)
 ```
 
 ## Regras que valem para o aplicativo
@@ -66,7 +67,7 @@ O caminho para modernizar o código é ir passando as pastas para módulos, de f
 - Por ser baixado depois, o que roda ao carregar a página (rotas, `aoIniciar`, ouvintes de eventos da tela inicial) fica no app;
   o módulo guarda o trabalho pesado.
 
-### Pastas separadas em base + módulo (mesa, ficha, núcleo, Oficina, telas, ações)
+### Pastas separadas em base + módulo (mesa, ficha, núcleo, Oficina, telas, ações, Cyberpunk)
 
 Desde a leva 8b, seis pastas do app foram partidas por `node ferramentas/separa-pasta.js <modulo> --aplica` (configuração em
 `ferramentas/separa/<modulo>.json`):

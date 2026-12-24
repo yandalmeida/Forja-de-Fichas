@@ -108,7 +108,6 @@ function cpOficina() {
       if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a Oficina. ' + 'Confira a internet.</p>';
     });
 }
-const cpiN = s => semAc(String(s || '').toLowerCase());
 /* importar PDF de Cyberpunk: o leitor fica no módulo src/mod/cpr-importar, baixado só quando alguém importa */
 async function cpPdfAbre(arq) {
   try {

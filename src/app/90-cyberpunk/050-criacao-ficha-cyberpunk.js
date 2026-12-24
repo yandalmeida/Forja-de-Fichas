@@ -40,29 +40,6 @@ const CW_EXTRA = {
   idioma3: ['Mais um idioma', 'int', 0, 0],
   local2: ['Especialista Local (outro lugar)', 'int', 0, 0]
 };
-/* linhas que pedem especialização: as perícias múltiplas e os idiomas e lugares a mais */
-const cwTemEsp = k => CP_MULTI.has(k) || /^(idioma|local)\d$/.test(k);
-const cwPac = () => (CPR.PACOTES || {})[cw.papel] || null;
-/* linhas de perícia da etapa atual: [chave, nome, atributo, ×2, básica] */
-function cwLinha(k) {
-  if (CW_EXTRA[k]) {
-    const e = CW_EXTRA[k];
-    return [k, e[0], e[1], e[2], e[3]];
-  }
-  const p = cpPerDe(k);
-  return p ? [k, p[1], p[3], p[4], p[5]] : null;
-}
-function cwLinhas() {
-  const P = cwPac();
-  if (cw.metodo !== 'pacote' && P) return Object.keys(P.per).map(cwLinha).filter(Boolean);
-  return ['rua', 'casa', 'idioma2', 'idioma3', 'local2', ...CPR.PER.filter(p => !['idioma', 'esp_local'].includes(p[0])).map(p => p[0])].map(cwLinha);
-}
-const cwMin = l => (cw.metodo === 'pacote' ? (l[4] ? 2 : 0) : 2);
-const cwOpcNome = x => (x.startsWith('a:') ? (CPR.ARMAS.find(a => a[0] === x.slice(2)) || [])[1] || x : x);
-/* ficha criada: some o rascunho (o cw é do app; o módulo não pode trocar a variável) */
-function cpRascunhoLimpa() {
-  cw = null;
-}
 /* o resto do assistente (passos, contas, criar a ficha) fica no módulo src/mod/cpr-criacao, baixado na primeira vez que ele abre */
 let cpCriacaoMod = null;
 function cpWzRender() {

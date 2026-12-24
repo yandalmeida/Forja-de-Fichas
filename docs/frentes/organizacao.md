@@ -209,3 +209,22 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 - Medido (celular, 4G lento, primeira visita): apresentação de 5,4 s para 2,5 s e de 1.533 KB para 930 KB; início do D&D de 6,9 s para 4,7 s; do Cyberpunk
   de 7,1 s para 5,0 s; do SW5e de 7,5 s para 5,6 s. Teste: `testes/abertura.py` (grupo 4).
 - Próximo: separar o catálogo de D&D (300 KB) em essencial e detalhes; Cyberpunk (71 KB) fora do D&D; letras no próprio site.
+
+**Modernização, leva 5 (24/12/2026, conta 4, branch `claude/moderniza5`):** de 82,5% para 89,5%.
+- `90-cyberpunk/` e todos os módulos de `src/mod/` no formato do Prettier (`.prettierignore`; só o bestiário gerado fica de fora).
+- `quebra-html.js` agora tira de dentro da crase um `${...}` comprido que com certeza é texto (condição, lista com `.join`): `ferramentas/texto-certo.js`
+  diz quais. Só mexe em quem tem linha acima de 160. Legibilidade de 86,0% para 97,3%.
+- `node ferramentas/mesmo-codigo.js [commit]`: prova que formatar e cortar textos não mudou o código (compara a árvore de cada arquivo). Rode depois de
+  formatar ou cortar; vale para o site inteiro, ao contrário do `compara-telas.py`, que não desenha telas do Cyberpunk.
+- Avisos do verificador zerados (`lint_base.json` vazio): qualquer aviso agora é novo.
+- **Cyberpunk em base + módulo:** `src/app/90-cyberpunk/` ficou com o que a mesa, o núcleo e as telas usam (93 KB); a ficha, as ações e as contas dos
+  módulos `cpr-*` e `net` são `src/mod/cyberpunk/` (113 KB), baixado só no modo Cyberpunk ou ao abrir algo dele. `moduloCpr` espera o módulo;
+  `cpRenderFicha` provisória (`000-ponte.js`) avisa que está carregando. Quem joga D&D ou SW5e baixa ~36 KB comprimidos a menos.
+  Testes em `testes/mesa_preguicosa.py` (`?cyberpunk=depois`).
+- `separa-pasta.js`: o comentário que explica uma função agora vai junto com ela (antes ficava com a anterior).
+- Falta: ~79 KB em linhas longas (tabelas do leitor de PDF, desenhos em data URI, expressões); nomes curtos do código antigo, que a porcentagem não mede;
+  diminuir a base da ficha (238 KB) e do núcleo (306 KB).
+
+| data | versão | total | legibilidade | módulos | avisos | testes |
+|---|---|---|---|---|---|---|
+| 24/12/2026 | Leva 5: Cyberpunk formatado e em base + módulo, textos cortados, avisos zerados | 89,5% | 97,3% | 63,6% | 61/61 | 67/60 |

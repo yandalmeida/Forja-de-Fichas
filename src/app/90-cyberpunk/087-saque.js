@@ -5,11 +5,6 @@ const cpSaqueModulo = () =>
     sesAvisoTxt('Não deu para abrir o saque. Confira a internet e tente de novo.');
     return null;
   });
-Object.assign(act, {
-  cpSaque() {
-    cpSaqueModulo().then(m => m && m.abrir());
-  }
-});
 /* aceitar um saque: se o personagem é de Cyberpunk, os eb e os itens vão para a ficha dele (não para o inventário do D&D) */
 aoIniciar(() => {
   const pegaDoDnd = act.sqpega;

@@ -189,8 +189,11 @@ for (const { a, ini } of inicio) {
     vai = '',
     cursor = ini;
   doArq.forEach((x, k) => {
-    const ate = k + 1 < doArq.length ? doArq[k + 1].st.range[0] : fim;
-    // o trecho da instrução vai do fim da anterior até o começo da próxima (leva comentários e linhas em branco)
+    // o trecho da instrução termina no fim da linha dela: o que vem depois (linhas em branco e o comentário que explica a próxima)
+    // vai junto com a próxima
+    const proxima = k + 1 < doArq.length ? doArq[k + 1].st.range[0] : fim;
+    const fimDaLinha = texto.indexOf('\n', x.st.range[1]) + 1;
+    const ate = k + 1 < doArq.length ? Math.min(fimDaLinha || proxima, proxima) : fim;
     const pedaco = texto.slice(cursor, ate);
     cursor = ate;
     if (base.has(x.i)) fica += pedaco;
