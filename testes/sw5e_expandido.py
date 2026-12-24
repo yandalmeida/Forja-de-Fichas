@@ -68,6 +68,27 @@ with sync_playwright() as p:
     g.evaluate("location.hash='#tomo/antecedentes/clone_trooper'"); W(400)
     ok('Holocron: antecedente do expandido','Patente da República' in g.inner_text('#v-tomo'))
 
+    # ---------- leva 2: talentos, poderes e manobras ----------
+    ok('catálogo: talentos 70 (EC) e 22 (WH), 66 poderes e 19 manobras',E("[['TALENTOS','ec'],['TALENTOS','wh'],['PODERES','ec']].map(([t,l])=>Object.values(SW5E[t]).filter(x=>x.pk===l).length).concat(Object.values(SW5E.OPCOES.manobras).filter(x=>x.pk==='ec').length)")==[70,22,66,19],E("Object.values(SW5E.TALENTOS).filter(x=>x.pk==='ec').length"))
+    ok('talentos, poderes e manobras novos têm nome e texto em português',E(r"[...Object.values(SW5E.TALENTOS),...Object.values(SW5E.PODERES).map(p=>({...p,r:p.res})),...Object.values(SW5E.OPCOES.manobras)].filter(x=>x.pk).every(x=>x.n&&x.r&&x.r.length>30&&!/\\b(you|your|the|with|damage|saving)\\b/i.test(x.n+' '+x.r))"))
+    ok('nenhum poder repete o nome de outro',E("(L=>new Set(L).size===L.length)(MG.lista.filter(m=>/^sw5e/.test(m.pk)).map(m=>m.n.toLowerCase()))"),E("(L=>L.filter((n,i)=>L.indexOf(n)!==i))(MG.lista.filter(m=>/^sw5e/.test(m.pk)).map(m=>m.n.toLowerCase()))"))
+    pode=lambda packs,tab,ch:E(f"okPk({{sis:'2014',mundo:'sw5e',packs:{packs}}},{tab}['{ch}'],1)")
+    ok('talento do Submundo só com o pacote dele',pode(['sw5e','sw5e_wh'],'TL.T','sw5e_weapon_focused_blade') and not pode(['sw5e','sw5e_ec'],'TL.T','sw5e_weapon_focused_blade'))
+    ok('poder do expandido só com o pacote ligado',pode(['sw5e','sw5e_ec'],'MG.byId','sw_pyrokinesis') and not pode(['sw5e'],'MG.byId','sw_pyrokinesis'))
+    ok('manobra do expandido só com o pacote ligado',E("[['sw5e'],['sw5e','sw5e_ec']].map(p=>ESC.G.find(g=>g.id==='sw_manG').o.filter(o=>escOk({sis:'2014',mundo:'sw5e',packs:p,classes:[]},o)).length)")==[100,119])
+    ok('poder de ataque rola ataque (também no livro básico)',E("['sw_stinger','sw_shock'].map(k=>MG.byId[k].kind)")==['ATQ','ATQ'])
+    E("fichas.ec1.packs=['sw5e','sw5e_ec','sw5e_wh'];fichas.ec1.classes=[{c:'sw_consular',n:4,sk:''}];cur='ec1';location.hash='#ficha'"); W(400)
+    g.click('#v-ficha [data-a=tab][data-v=magias]'); W(300); g.click('#v-ficha [data-a=catmag]'); W(300); g.fill('#cmq','Pirocinese'); W(300)
+    ok('catálogo de poderes da ficha mostra a Pirocinese','Pirocinese' in g.inner_text('#cmres'),g.inner_text('#cmres')[:200])
+    g.locator('#cmres [data-a=cmadd]').first.click(); W(300); E("closeModal()"); W(200)
+    ok('o poder entra na ficha',E("fichas.ec1.magias.length")==1)
+    g.evaluate("location.hash='#tomo/poderes'"); W(400); g.select_option('#hc-liv','ec'); W(200)
+    ok('Holocron: poderes filtrados por livro, com os outros filtros junto','66 verbetes' in g.inner_text('#v-tomo') and g.locator('#hc-esc').count()==1)
+    g.select_option('#hc-esc','Tecnologia'); W(200); ok('Holocron: os filtros se somam','33 verbetes' in g.inner_text('#v-tomo'))
+    g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_poderes.png')); g.select_option('#hc-esc',''); g.select_option('#hc-liv','')
+    g.evaluate("location.hash='#tomo/talentos/weapon_supremacist_rifle'"); W(300)
+    ok('Holocron: talento do Submundo','Supremacia em Rifles' in g.inner_text('#v-tomo') and 'Submundo' in g.inner_text('#v-tomo'))
+
     # ---------- celular ----------
     g.set_viewport_size({'width':390,'height':800}); E("w=swNovoRascunho();location.hash='#nova'"); W(500); g.click(chave); W(300)
     ok('celular: o interruptor cabe na tela',g.evaluate("document.documentElement.scrollWidth<=innerWidth"))

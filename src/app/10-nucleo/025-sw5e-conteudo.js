@@ -7,9 +7,9 @@
    O filtro por mundo (allowed, okPk, spOk) faz uma ficha de SW5e ver só o pacote sw5e e uma de D&D nunca vê-lo.
    Fica aqui, antes de 040-armazenamento, para que as fichas de SW5e já achem as suas classes quando forem arrumadas (norm).
    Os poderes de Força e de Tecnologia usam pontos, não espaços de magia (95-sw5e e o cálculo swp em calc). */
-/* pacotes opcionais do SW5e: a chave é o pk do motor; no catálogo o conteúdo deles vem marcado com o fim do nome ('ec').
+/* pacotes opcionais do SW5e: a chave é o pk do motor; no catálogo o conteúdo deles vem marcado com o fim do nome ('ec', 'wh').
    Ligados por ficha em f.packs (interruptor na criação e na ficha, swPacotesHTML em 95-sw5e/050-conteudo-expandido.js). */
-const SW_PACOTES = { sw5e_ec: 'Conteúdo expandido' };
+const SW_PACOTES = { sw5e_ec: 'Conteúdo expandido', sw5e_wh: 'Submundo (Wretched Hives)' };
 const pkSw = x => (x.pk ? 'sw5e_' + x.pk : 'sw5e');
 function swRegistraConteudo(S) {
   PACKS.sw5e = 'SW5e (livro básico)';
@@ -60,7 +60,7 @@ function swRegistraConteudo(S) {
     TL.T['sw5e_' + chave] = {
       n: t.n,
       cat: 'geral',
-      pk: 'sw5e',
+      pk: pkSw(t),
       r: (t.req ? 'Pré-requisito: ' + t.req + '. ' : '') + t.r,
       ...(t.a ? { a: t.a } : {}),
       ...(t.fx ? { fx: t.fx } : {})
@@ -203,7 +203,7 @@ function swRegistraPoderes(S) {
     if (MG.porNome[nome.toLowerCase()]) nome += tipo === 'tec' ? ' (Tecnologia)' : ' (Força)';
     const s = {
       id: 'sw_' + chave,
-      pk: 'sw5e',
+      pk: pkSw(p),
       n: nome,
       nv: p.nv,
       esc: p.esc,

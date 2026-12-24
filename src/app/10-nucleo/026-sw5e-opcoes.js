@@ -56,7 +56,7 @@ function swResumoDaOpcao(opcao) {
 function swOpcoesDoGrupo(grupo) {
   const itens = (window.SW5E && SW5E.OPCOES && SW5E.OPCOES[grupo]) || {};
   return Object.entries(itens)
-    .map(([chave, opcao]) => [chave, opcao.n, 1, swResumoDaOpcao(opcao), null, null])
+    .map(([chave, opcao]) => [chave, opcao.n, 1, swResumoDaOpcao(opcao), null, opcao.pk ? pkSw(opcao) : null])
     .sort((a, b) => a[1].localeCompare(b[1], 'pt'));
 }
 

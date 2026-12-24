@@ -9859,6 +9859,15 @@
    ],
    "req": ""
   },
+  "adaptable_fading": {
+   "livro": "EC",
+   "nome": "Adaptable Fading",
+   "a": [
+    "for",
+    "con"
+   ],
+   "req": "4th level"
+  },
   "alert": {
    "nome": "Alert",
    "a": [],
@@ -9888,12 +9897,41 @@
    ],
    "req": ""
   },
+  "auditory_dampening": {
+   "livro": "EC",
+   "nome": "Auditory Dampening",
+   "a": [
+    "con",
+    "int",
+    "sab"
+   ],
+   "req": ""
+  },
+  "augmented_cyborg": {
+   "livro": "WH",
+   "nome": "Augmented Cyborg",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "Type beast or humanoid"
+  },
   "battle_scarred": {
    "nome": "Battle Scarred",
    "a": [
     "con"
    ],
    "req": ""
+  },
+  "blinding_agility": {
+   "livro": "EC",
+   "nome": "Blinding Agility",
+   "a": [],
+   "req": "12th level, Dexterity 20"
   },
   "bountiful_luck": {
    "nome": "Bountiful Luck",
@@ -9907,12 +9945,158 @@
    ],
    "req": ""
   },
+  "casting_specialist": {
+   "livro": "EC",
+   "nome": "Casting Specialist",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
   "charmer": {
    "nome": "Charmer",
    "a": [
     "car"
    ],
    "req": ""
+  },
+  "chemical_buffer": {
+   "livro": "EC",
+   "nome": "Chemical Buffer",
+   "a": [
+    "des",
+    "con",
+    "int"
+   ],
+   "req": ""
+  },
+  "class_improvement_berserker": {
+   "livro": "EC",
+   "nome": "Class Improvement: Berserker",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in berserker"
+  },
+  "class_improvement_consular": {
+   "livro": "EC",
+   "nome": "Class Improvement: Consular",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in consular"
+  },
+  "class_improvement_engineer": {
+   "livro": "EC",
+   "nome": "Class Improvement: Engineer",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in engineer"
+  },
+  "class_improvement_fighter": {
+   "livro": "EC",
+   "nome": "Class Improvement: Fighter",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in fighter"
+  },
+  "class_improvement_guardian": {
+   "livro": "EC",
+   "nome": "Class Improvement: Guardian",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in guardian"
+  },
+  "class_improvement_monk": {
+   "livro": "EC",
+   "nome": "Class Improvement: Monk",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in monk"
+  },
+  "class_improvement_operative": {
+   "livro": "EC",
+   "nome": "Class Improvement: Operative",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in operative"
+  },
+  "class_improvement_scholar": {
+   "livro": "EC",
+   "nome": "Class Improvement: Scholar",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in scholar"
+  },
+  "class_improvement_scout": {
+   "livro": "EC",
+   "nome": "Class Improvement: Scout",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in scout"
+  },
+  "class_improvement_sentinel": {
+   "livro": "EC",
+   "nome": "Class Improvement: Sentinel",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "At least 3 levels in sentinel"
   },
   "climber": {
    "nome": "Climber",
@@ -9921,12 +10105,30 @@
    ],
    "req": ""
   },
+  "close_quarters_caster": {
+   "livro": "EC",
+   "nome": "Close Quarters Caster",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
+  "combat_caster": {
+   "livro": "EC",
+   "nome": "Combat Caster",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
   "commando": {
    "nome": "Commando",
    "a": [
     "des"
    ],
    "req": ""
+  },
+  "companion_keeper": {
+   "livro": "EC",
+   "nome": "Companion Keeper",
+   "a": [],
+   "req": "4th level"
   },
   "competitor": {
    "nome": "Competitor",
@@ -9952,6 +10154,49 @@
    ],
    "req": ""
   },
+  "cunning_forcecaster": {
+   "livro": "EC",
+   "nome": "Cunning Forcecaster",
+   "a": [
+    "int"
+   ],
+   "req": "The ability to cast force powers"
+  },
+  "cunning_intellect": {
+   "livro": "EC",
+   "nome": "Cunning Intellect",
+   "a": [],
+   "req": "12th level, Intelligence 20"
+  },
+  "customized_droid": {
+   "livro": "WH",
+   "nome": "Customized Droid",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "Type droid"
+  },
+  "double_weapon_casting": {
+   "livro": "EC",
+   "nome": "Double-Weapon Casting",
+   "a": [
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
+  "dual_focused_caster": {
+   "livro": "EC",
+   "nome": "Dual Focused Caster",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
   "dungeon_delver": {
    "nome": "Dungeon Delver",
    "a": [
@@ -9964,6 +10209,29 @@
    "nome": "Durable",
    "a": [
     "con"
+   ],
+   "req": ""
+  },
+  "dutifully_deployed": {
+   "livro": "EC",
+   "nome": "Dutifully Deployed",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": ""
+  },
+  "electrical_grounding": {
+   "livro": "EC",
+   "nome": "Electrical Grounding",
+   "a": [
+    "int",
+    "sab",
+    "car"
    ],
    "req": ""
   },
@@ -9983,6 +10251,22 @@
     "int",
     "sab",
     "car"
+   ],
+   "req": ""
+  },
+  "exalted_awareness": {
+   "livro": "EC",
+   "nome": "Exalted Awareness",
+   "a": [],
+   "req": "12th level, Wisdom 20"
+  },
+  "exotic_weapon_training": {
+   "livro": "EC",
+   "nome": "Exotic Weapon Training",
+   "a": [
+    "for",
+    "des",
+    "con"
    ],
    "req": ""
   },
@@ -10011,6 +10295,25 @@
     "con"
    ],
    "req": "4th level"
+  },
+  "flexible_rending": {
+   "livro": "EC",
+   "nome": "Flexible Rending",
+   "a": [
+    "des",
+    "int"
+   ],
+   "req": "4th level"
+  },
+  "force_frustrater": {
+   "livro": "EC",
+   "nome": "Force Frustrater",
+   "a": [
+    "for",
+    "sab",
+    "car"
+   ],
+   "req": ""
   },
   "force_guidance": {
    "nome": "Force Guidance",
@@ -10058,6 +10361,18 @@
    ],
    "req": ""
   },
+  "greater_force_sensitive": {
+   "livro": "EC",
+   "nome": "Greater Force-Sensitive",
+   "a": [],
+   "req": "The ability to cast 3rd-level force powers"
+  },
+  "greater_tech_dabbler": {
+   "livro": "EC",
+   "nome": "Greater Tech Dabbler",
+   "a": [],
+   "req": "The ability to cast 3rd-level tech powers"
+  },
   "haggler": {
    "nome": "Haggler",
    "a": [
@@ -10073,10 +10388,45 @@
    ],
    "req": ""
   },
+  "heat_shielded": {
+   "livro": "EC",
+   "nome": "Heat Shielded",
+   "a": [
+    "des",
+    "con",
+    "int"
+   ],
+   "req": ""
+  },
+  "improved_force_sensitive": {
+   "livro": "EC",
+   "nome": "Improved Force-Sensitive",
+   "a": [],
+   "req": "The ability to cast 2nd-level force powers"
+  },
+  "improved_tech_dabbler": {
+   "livro": "EC",
+   "nome": "Improved Tech Dabbler",
+   "a": [],
+   "req": "The ability to cast 2nd-level tech powers"
+  },
   "inspiring_leader": {
    "nome": "Inspiring Leader",
    "a": [],
    "req": "Charisma 13"
+  },
+  "investigative_attunement": {
+   "livro": "WH",
+   "nome": "Investigative Attunement",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "4th level"
   },
   "investigator": {
    "nome": "Investigator",
@@ -10118,6 +10468,18 @@
    ],
    "req": ""
   },
+  "master_force_sensitive": {
+   "livro": "EC",
+   "nome": "Master Force-Sensitive",
+   "a": [],
+   "req": "The ability to cast 4th-level force powers"
+  },
+  "master_tech_dabbler": {
+   "livro": "EC",
+   "nome": "Master Tech Dabbler",
+   "a": [],
+   "req": "The ability to cast 4th-level tech powers"
+  },
   "medic": {
    "nome": "Medic",
    "a": [
@@ -10125,10 +10487,104 @@
    ],
    "req": ""
   },
+  "metabolic_tolerance": {
+   "livro": "EC",
+   "nome": "Metabolic Tolerance",
+   "a": [
+    "con",
+    "int",
+    "car"
+   ],
+   "req": ""
+  },
+  "mindful_meditator": {
+   "livro": "EC",
+   "nome": "Mindful Meditator",
+   "a": [
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": ""
+  },
   "mobile": {
    "nome": "Mobile",
    "a": [],
    "req": "4th level"
+  },
+  "mounted_caster": {
+   "livro": "EC",
+   "nome": "Mounted Caster",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
+  "multiclass_improvement_berserker": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Berserker",
+   "a": [],
+   "req": "At least 3 levels in berserker"
+  },
+  "multiclass_improvement_consular": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Consular",
+   "a": [],
+   "req": "At least 3 levels in consular"
+  },
+  "multiclass_improvement_engineer": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Engineer",
+   "a": [],
+   "req": "At least 3 levels in engineer"
+  },
+  "multiclass_improvement_fighter": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Fighter",
+   "a": [],
+   "req": "At least 3 levels in fighter"
+  },
+  "multiclass_improvement_guardian": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Guardian",
+   "a": [],
+   "req": "At least 3 levels in guardian"
+  },
+  "multiclass_improvement_monk": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Monk",
+   "a": [],
+   "req": "At least 3 levels in monk"
+  },
+  "multiclass_improvement_operative": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Operative",
+   "a": [],
+   "req": "At least 3 levels in operative"
+  },
+  "multiclass_improvement_scholar": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Scholar",
+   "a": [],
+   "req": "At least 3 levels in scholar"
+  },
+  "multiclass_improvement_scout": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Scout",
+   "a": [],
+   "req": "At least 3 levels in scout"
+  },
+  "multiclass_improvement_sentinel": {
+   "livro": "EC",
+   "nome": "Multiclass Improvement: Sentinel",
+   "a": [],
+   "req": "At least 3 levels in sentinel"
+  },
+  "muscled_menace": {
+   "livro": "WH",
+   "nome": "Muscled Menace",
+   "a": [
+    "for"
+   ],
+   "req": "Strength 13, size Medium"
   },
   "naturalist": {
    "nome": "Naturalist",
@@ -10144,6 +10600,12 @@
     "sab"
    ],
    "req": ""
+  },
+  "overwhelming_presence": {
+   "livro": "EC",
+   "nome": "Overwhelming Presence",
+   "a": [],
+   "req": "12th level, Charisma 20"
   },
   "perceptive": {
    "nome": "Perceptive",
@@ -10188,6 +10650,12 @@
    ],
    "req": ""
   },
+  "quick_caster": {
+   "livro": "EC",
+   "nome": "Quick Caster",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
   "quick_fingered": {
    "nome": "Quick-Fingered",
    "a": [
@@ -10206,6 +10674,14 @@
    "nome": "Resilient",
    "a": [],
    "req": "4th level"
+  },
+  "savage_shorty": {
+   "livro": "WH",
+   "nome": "Savage Shorty",
+   "a": [
+    "for"
+   ],
+   "req": "Strength 13, size Small"
   },
   "shard_modification": {
    "nome": "Shard Modification",
@@ -10233,6 +10709,12 @@
    ],
    "req": ""
   },
+  "sniping_caster": {
+   "livro": "EC",
+   "nome": "Sniping Caster",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
   "specialist": {
    "nome": "Specialist",
    "a": [
@@ -10244,6 +10726,75 @@
     "car"
    ],
    "req": ""
+  },
+  "spiritual_techcaster": {
+   "livro": "EC",
+   "nome": "Spiritual Techcaster",
+   "a": [
+    "sab",
+    "car"
+   ],
+   "req": "The ability to cast tech powers"
+  },
+  "splashclass_improvement_berserker": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Berserker",
+   "a": [],
+   "req": "No levels in berserker"
+  },
+  "splashclass_improvement_consular": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Consular",
+   "a": [],
+   "req": "No levels in consular, the ability to cast force powers"
+  },
+  "splashclass_improvement_engineer": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Engineer",
+   "a": [],
+   "req": "No levels in engineer"
+  },
+  "splashclass_improvement_fighter": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Fighter",
+   "a": [],
+   "req": "No levels in fighter"
+  },
+  "splashclass_improvement_guardian": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Guardian",
+   "a": [],
+   "req": "No levels in guardian, the ability to cast force powers"
+  },
+  "splashclass_improvement_monk": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Monk",
+   "a": [],
+   "req": "No levels in monk"
+  },
+  "splashclass_improvement_operative": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Operative",
+   "a": [],
+   "req": "No levels in operative"
+  },
+  "splashclass_improvement_scholar": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Scholar",
+   "a": [],
+   "req": "No levels in scholar"
+  },
+  "splashclass_improvement_scout": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Scout",
+   "a": [],
+   "req": "No levels in scout"
+  },
+  "splashclass_improvement_sentinel": {
+   "livro": "EC",
+   "nome": "Splashclass Improvement: Sentinel",
+   "a": [],
+   "req": "No levels in sentinel, the ability to cast force powers"
   },
   "stealthy": {
    "nome": "Stealthy",
@@ -10308,6 +10859,33 @@
    ],
    "req": ""
   },
+  "tiny_terror": {
+   "livro": "WH",
+   "nome": "Tiny Terror",
+   "a": [
+    "for"
+   ],
+   "req": "Strength 13, size Tiny"
+  },
+  "titan_s_power": {
+   "livro": "EC",
+   "nome": "Titan's Power",
+   "a": [],
+   "req": "12th level, Strength 20"
+  },
+  "total_reconstruction": {
+   "livro": "EC",
+   "nome": "Total Reconstruction",
+   "a": [
+    "for",
+    "des",
+    "con",
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "Type beast or humanoid"
+  },
   "tough": {
    "nome": "Tough",
    "a": [
@@ -10315,12 +10893,159 @@
    ],
    "req": "4th level, Durable feat"
   },
+  "two_weapon_casting": {
+   "livro": "EC",
+   "nome": "Two-Weapon Casting",
+   "a": [
+    "int",
+    "sab",
+    "car"
+   ],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
+  "unnatural_resilience": {
+   "livro": "EC",
+   "nome": "Unnatural Resilience",
+   "a": [],
+   "req": "12th level, Constitution 20"
+  },
+  "versatile_withering": {
+   "livro": "EC",
+   "nome": "Versatile Withering",
+   "a": [
+    "sab",
+    "car"
+   ],
+   "req": "4th level"
+  },
+  "vigorous_virility": {
+   "livro": "EC",
+   "nome": "Vigorous Virility",
+   "a": [
+    "con",
+    "int",
+    "car"
+   ],
+   "req": ""
+  },
+  "war_caster": {
+   "livro": "EC",
+   "nome": "War Caster",
+   "a": [],
+   "req": "4th level, the ability to cast force or tech powers"
+  },
   "weapon_expert": {
    "nome": "Weapon Expert",
    "a": [
     "for",
     "des",
     "con"
+   ],
+   "req": ""
+  },
+  "weapon_focused_blade": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Blade Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_focused_carbine": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Carbine Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_focused_crushing_weapon": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Crushing Weapon Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_focused_heavy_weapon": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Heavy Weapon Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_focused_polearm": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Polearm Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_focused_rifle": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Rifle Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_focused_sidearm": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Sidearm Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_focused_trip_weapon": {
+   "livro": "WH",
+   "nome": "Weapon Focused: Trip Weapon Focus",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_blade": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Blade Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_carbine": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Carbine Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_crushing_weapon": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Crushing Weapon Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_heavy_weapon": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Heavy Weapon Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_polearm": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Polearm Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_rifle": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Rifle Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_sidearm": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Sidearm Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "weapon_supremacist_trip_weapon": {
+   "livro": "WH",
+   "nome": "Weapon Supremacist: Trip Weapon Supremacy",
+   "a": [],
+   "req": ""
+  },
+  "well_insulated": {
+   "livro": "EC",
+   "nome": "Well-Insulated",
+   "a": [
+    "des",
+    "con",
+    "int"
    ],
    "req": ""
   }
@@ -10356,6 +11081,22 @@
    "avontade": false,
    "req": ""
   },
+  "break": {
+   "livro": "EC",
+   "nome": "Break",
+   "nv": 0,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "9 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "1d4",
+   "tipo": "cinético",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
   "burst": {
    "nome": "Burst",
    "nv": 0,
@@ -10367,6 +11108,22 @@
    "kind": "DES",
    "dado": "1d8",
    "tipo": "cinético",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
+  "defensive_technique": {
+   "livro": "EC",
+   "nome": "Defensive Technique",
+   "nv": 0,
+   "escola": "Luz",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "",
+   "dado": "1d6",
+   "tipo": "psíquico",
    "up": "",
    "avontade": true,
    "req": ""
@@ -10436,7 +11193,7 @@
    "nv": 0,
    "escola": "Universal",
    "tempo": "Ação bônus",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": false,
    "kind": "",
@@ -10496,7 +11253,7 @@
    "nv": 0,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -10541,7 +11298,7 @@
    "nv": 0,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "",
@@ -10556,7 +11313,7 @@
    "nv": 0,
    "escola": "Sombra",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -10586,7 +11343,7 @@
    "nv": 0,
    "escola": "Sombra",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -10601,14 +11358,30 @@
    "nv": 0,
    "escola": "Sombra",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d6",
    "tipo": "necrótico",
    "up": "",
    "avontade": true,
+   "req": ""
+  },
+  "phaseshift": {
+   "livro": "EC",
+   "nome": "Phaseshift",
+   "nv": 0,
+   "escola": "Universal",
+   "tempo": "Ação bônus",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
    "req": ""
   },
   "psychic_charge": {
@@ -10616,7 +11389,7 @@
    "nv": 0,
    "escola": "Sombra",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -10626,15 +11399,31 @@
    "avontade": true,
    "req": ""
   },
+  "pyrokinesis": {
+   "livro": "EC",
+   "nome": "Pyrokinesis",
+   "nv": 0,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "18 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "DES",
+   "dado": "1d8",
+   "tipo": "energia",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
   "rebuke": {
    "nome": "Rebuke",
    "nv": 0,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d12",
    "tipo": "",
    "up": "",
@@ -10646,7 +11435,7 @@
    "nv": 0,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "",
@@ -10679,7 +11468,7 @@
    "alcance": "9 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "",
    "up": "",
@@ -10724,7 +11513,7 @@
    "alcance": "36 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d10",
    "tipo": "elétrico",
    "up": "",
@@ -10751,7 +11540,7 @@
    "nv": 0,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -10781,7 +11570,7 @@
    "nv": 0,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -10796,10 +11585,10 @@
    "nv": 0,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d10",
    "tipo": "necrótico",
    "up": "",
@@ -10819,6 +11608,38 @@
    "tipo": "",
    "up": "",
    "avontade": true,
+   "req": ""
+  },
+  "wall_run": {
+   "livro": "EC",
+   "nome": "Wall Run",
+   "nv": 0,
+   "escola": "Universal",
+   "tempo": "Ação bônus",
+   "alcance": "Pessoal",
+   "duracao": "1 turno",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "agile_defense": {
+   "livro": "EC",
+   "nome": "Agile Defense",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Ação bônus",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
    "req": ""
   },
   "armor_of_abeloth": {
@@ -10886,7 +11707,7 @@
    "nv": 1,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": false,
    "kind": "",
@@ -11031,6 +11852,22 @@
    "avontade": false,
    "req": ""
   },
+  "force_current": {
+   "livro": "EC",
+   "nome": "Force Current",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "FOR",
+   "dado": "3d6",
+   "tipo": "",
+   "up": "1d6",
+   "avontade": false,
+   "req": "Force Push/Pull"
+  },
   "force_focus": {
    "nome": "Force Focus",
    "nv": 1,
@@ -11045,6 +11882,22 @@
    "up": "",
    "avontade": false,
    "req": "Force Technique"
+  },
+  "force_intuition": {
+   "livro": "EC",
+   "nome": "Force Intuition",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "8 horas",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
   },
   "force_jump": {
    "nome": "Force Jump",
@@ -11111,7 +11964,7 @@
    "nv": 1,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "CURA",
@@ -11121,12 +11974,28 @@
    "avontade": false,
    "req": ""
   },
+  "heighten_senses": {
+   "livro": "EC",
+   "nome": "Heighten Senses",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Reação",
+   "alcance": "Pessoal",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "heroism": {
    "nome": "Heroism",
    "nv": 1,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "CURA",
@@ -11165,6 +12034,38 @@
    "up": "1d6",
    "avontade": false,
    "req": "Feedback"
+  },
+  "instinctive_movement": {
+   "livro": "EC",
+   "nome": "Instinctive Movement",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Ação bônus",
+   "alcance": "Pessoal",
+   "duracao": "1 minuto",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Wall Run"
+  },
+  "land_stride": {
+   "livro": "EC",
+   "nome": "Land Stride",
+   "nv": 1,
+   "escola": "Luz",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "8 horas",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
   },
   "malacia": {
    "nome": "Malacia",
@@ -11211,6 +12112,22 @@
    "avontade": false,
    "req": ""
   },
+  "saber_assault": {
+   "livro": "EC",
+   "nome": "Saber Assault",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "DES",
+   "dado": "1d6",
+   "tipo": "cinético",
+   "up": "",
+   "avontade": false,
+   "req": "Saber Ward"
+  },
   "sanctuary": {
    "nome": "Sanctuary",
    "nv": 1,
@@ -11231,10 +12148,10 @@
    "nv": 1,
    "escola": "Sombra",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "3d10",
    "tipo": "necrótico",
    "up": "1d10",
@@ -11309,19 +12226,35 @@
    "alcance": "9 m",
    "duracao": "1 minuto",
    "conc": true,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d12",
    "tipo": "elétrico",
    "up": "1d12",
    "avontade": false,
    "req": "Shock"
   },
+  "tapas": {
+   "livro": "EC",
+   "nome": "Tapas",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "24 horas",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "telemetry": {
    "nome": "Telemetry",
    "nv": 1,
    "escola": "Universal",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -11330,6 +12263,22 @@
    "up": "",
    "avontade": false,
    "req": ""
+  },
+  "telepathic_link": {
+   "livro": "EC",
+   "nome": "Telepathic Link",
+   "nv": 1,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "10 minutos",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Force Whisper"
   },
   "tremor": {
    "nome": "Tremor",
@@ -11369,7 +12318,7 @@
    "alcance": "18 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "2d8",
    "tipo": "necrótico",
    "up": "1d8",
@@ -11399,7 +12348,7 @@
    "alcance": "18 m",
    "duracao": "1 minuto",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "",
    "up": "",
@@ -11420,6 +12369,22 @@
    "up": "",
    "avontade": false,
    "req": ""
+  },
+  "battlemind": {
+   "livro": "EC",
+   "nome": "Battlemind",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "10 minutos",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Battle Precognition"
   },
   "calm_emotions": {
    "nome": "Calm Emotions",
@@ -11504,7 +12469,7 @@
    "alcance": "18 m",
    "duracao": "1 minuto",
    "conc": true,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "2d6",
    "tipo": "necrótico",
    "up": "1d6",
@@ -11576,7 +12541,7 @@
    "nv": 2,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "24 horas",
    "conc": false,
    "kind": "",
@@ -11606,7 +12571,7 @@
    "nv": 2,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "CURA",
@@ -11676,6 +12641,38 @@
    "avontade": false,
    "req": ""
   },
+  "improved_force_intuition": {
+   "livro": "EC",
+   "nome": "Improved Force Intuition",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Reação",
+   "alcance": "Pessoal",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Force Intuition"
+  },
+  "improved_pyrokinesis": {
+   "livro": "EC",
+   "nome": "Improved Pyrokinesis",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "9 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "3d8",
+   "tipo": "energia",
+   "up": "1d8",
+   "avontade": false,
+   "req": "Pyrokinesis"
+  },
   "improved_saber_throw": {
    "nome": "Improved Saber Throw",
    "nv": 2,
@@ -11684,12 +12681,28 @@
    "alcance": "18 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "2d8",
    "tipo": "",
    "up": "1d10",
    "avontade": false,
    "req": "Saber Throw"
+  },
+  "kinetite": {
+   "livro": "EC",
+   "nome": "Kinetite",
+   "nv": 2,
+   "escola": "Sombra",
+   "tempo": "Ação",
+   "alcance": "18 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "DES",
+   "dado": "2d6",
+   "tipo": "elétrico",
+   "up": "1d6",
+   "avontade": false,
+   "req": "Sustained Lightning"
   },
   "locate_object": {
    "nome": "Locate Object",
@@ -11736,6 +12749,38 @@
    "avontade": false,
    "req": ""
   },
+  "probe_mind": {
+   "livro": "EC",
+   "nome": "Probe Mind",
+   "nv": 2,
+   "escola": "Sombra",
+   "tempo": "Ação",
+   "alcance": "9 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "SAB",
+   "dado": "1d6",
+   "tipo": "psíquico",
+   "up": "1d6",
+   "avontade": false,
+   "req": "Sense Emotion"
+  },
+  "pull_earthward": {
+   "livro": "EC",
+   "nome": "Pull Earthward",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "90 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "FOR",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Force Propel"
+  },
   "rescue": {
    "nome": "Rescue",
    "nv": 2,
@@ -11756,7 +12801,7 @@
    "nv": 2,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -11765,6 +12810,38 @@
    "up": "",
    "avontade": false,
    "req": ""
+  },
+  "saber_strike": {
+   "livro": "EC",
+   "nome": "Saber Strike",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "FOR",
+   "dado": "1d10",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Saber Assault"
+  },
+  "sense_shatterpoint": {
+   "livro": "EC",
+   "nome": "Sense Shatterpoint",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Ação bônus",
+   "alcance": "9 m",
+   "duracao": "1 rodada",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Battle Insight"
   },
   "stun_droid": {
    "nome": "Stun Droid",
@@ -11795,6 +12872,54 @@
    "up": "",
    "avontade": false,
    "req": ""
+  },
+  "vitality_shield": {
+   "livro": "EC",
+   "nome": "Vitality Shield",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "1 hora",
+   "conc": false,
+   "kind": "",
+   "dado": "2d8",
+   "tipo": "",
+   "up": "1d8",
+   "avontade": false,
+   "req": "Force Body"
+  },
+  "wakefulness": {
+   "livro": "EC",
+   "nome": "Wakefulness",
+   "nv": 2,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "8 horas",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Breath Control"
+  },
+  "art_of_movement": {
+   "livro": "EC",
+   "nome": "Art of Movement",
+   "nv": 3,
+   "escola": "Universal",
+   "tempo": "Ação bônus",
+   "alcance": "Pessoal",
+   "duracao": "10 minutos",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Instinctive Movement"
   },
   "aura_of_vigor": {
    "nome": "Aura of Vigor",
@@ -11831,7 +12956,7 @@
    "nv": 3,
    "escola": "Sombra",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "SAB",
@@ -11981,7 +13106,7 @@
    "nv": 3,
    "escola": "Universal",
    "tempo": "Ação bônus",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "",
@@ -12056,7 +13181,7 @@
    "nv": 3,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": false,
    "kind": "",
@@ -12116,7 +13241,7 @@
    "nv": 3,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -12125,6 +13250,22 @@
    "up": "",
    "avontade": false,
    "req": ""
+  },
+  "saber_slash": {
+   "livro": "EC",
+   "nome": "Saber Slash",
+   "nv": 3,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "9 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "4d4",
+   "tipo": "",
+   "up": "1d4",
+   "avontade": false,
+   "req": "Saber Strike"
   },
   "sever_force": {
    "nome": "Sever Force",
@@ -12164,7 +13305,7 @@
    "alcance": "Pessoal",
    "duracao": "1 minuto",
    "conc": true,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "2d6",
    "tipo": "cinético",
    "up": "",
@@ -12266,7 +13407,7 @@
    "nv": 4,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": false,
    "kind": "",
@@ -12291,6 +13432,22 @@
    "avontade": false,
    "req": "Plant Surge"
   },
+  "greater_pyrokinesis": {
+   "livro": "EC",
+   "nome": "Greater Pyrokinesis",
+   "nv": 4,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "36 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "DES",
+   "dado": "5d8",
+   "tipo": "energia",
+   "up": "1d8",
+   "avontade": false,
+   "req": "Improved Pyrokinesis"
+  },
   "hysteria": {
    "nome": "Hysteria",
    "nv": 4,
@@ -12311,7 +13468,7 @@
    "nv": 4,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "",
@@ -12320,6 +13477,22 @@
    "up": "",
    "avontade": false,
    "req": "Force Camouflage"
+  },
+  "improved_kinetite": {
+   "livro": "EC",
+   "nome": "Improved Kinetite",
+   "nv": 4,
+   "escola": "Sombra",
+   "tempo": "Ação",
+   "alcance": "45 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "ATQ",
+   "dado": "4d6",
+   "tipo": "cinético",
+   "up": "1d6",
+   "avontade": false,
+   "req": "Kinetite"
   },
   "locate_creature": {
    "nome": "Locate Creature",
@@ -12350,6 +13523,38 @@
    "up": "",
    "avontade": false,
    "req": "Force Confusion"
+  },
+  "saber_dance": {
+   "livro": "EC",
+   "nome": "Saber Dance",
+   "nv": 4,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "DES",
+   "dado": "4d10",
+   "tipo": "",
+   "up": "1d10",
+   "avontade": false,
+   "req": "Animate Weapon"
+  },
+  "saber_onslaught": {
+   "livro": "EC",
+   "nome": "Saber Onslaught",
+   "nv": 4,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "1 turno",
+   "conc": false,
+   "kind": "FOR",
+   "dado": "1d6",
+   "tipo": "",
+   "up": "1d6",
+   "avontade": false,
+   "req": "Saber Strike"
   },
   "shocking_shield": {
    "nome": "Shocking Shield",
@@ -12456,6 +13661,22 @@
    "avontade": false,
    "req": "Improved Feedback"
   },
+  "greater_kinetite": {
+   "livro": "EC",
+   "nome": "Greater Kinetite",
+   "nv": 5,
+   "escola": "Sombra",
+   "tempo": "Ação",
+   "alcance": "36 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "DES",
+   "dado": "5d8",
+   "tipo": "elétrico",
+   "up": "1d8",
+   "avontade": false,
+   "req": "Kinetite"
+  },
   "greater_saber_throw": {
    "nome": "Greater Saber Throw",
    "nv": 5,
@@ -12464,7 +13685,7 @@
    "alcance": "9 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "6d8",
    "tipo": "",
    "up": "",
@@ -12539,7 +13760,7 @@
    "alcance": "9 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "6d10",
    "tipo": "",
    "up": "",
@@ -12566,7 +13787,7 @@
    "nv": 5,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -12606,12 +13827,28 @@
    "avontade": false,
    "req": "Animate Weapon"
   },
+  "reveal_shatterpoint": {
+   "livro": "EC",
+   "nome": "Reveal Shatterpoint",
+   "nv": 5,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "18 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "CAR",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": "Sense Shatterpoint"
+  },
   "revitalize": {
    "nome": "Revitalize",
    "nv": 5,
    "escola": "Luz",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -12641,7 +13878,7 @@
    "nv": 5,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "",
@@ -12926,7 +14163,7 @@
    "nv": 7,
    "escola": "Luz",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": false,
    "kind": "CURA",
@@ -12956,7 +14193,7 @@
    "nv": 7,
    "escola": "Luz",
    "tempo": "10 minutos",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -12965,6 +14202,22 @@
    "up": "",
    "avontade": false,
    "req": "Revitalize"
+  },
+  "master_pyrokinesis": {
+   "livro": "EC",
+   "nome": "Master Pyrokinesis",
+   "nv": 7,
+   "escola": "Universal",
+   "tempo": "Ação",
+   "alcance": "45 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "7d10",
+   "tipo": "energia",
+   "up": "",
+   "avontade": false,
+   "req": "Greater Pyrokinesis"
   },
   "master_saber_throw": {
    "nome": "Master Saber Throw",
@@ -13151,7 +14404,7 @@
    "nv": 8,
    "escola": "Universal",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "24 horas",
    "conc": false,
    "kind": "",
@@ -13271,7 +14524,7 @@
    "nv": 9,
    "escola": "Luz",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -13286,7 +14539,7 @@
    "nv": 9,
    "escola": "Luz",
    "tempo": "1 hora",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -13346,7 +14599,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13376,7 +14629,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13394,9 +14647,41 @@
    "alcance": "18 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "frio",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
+  "detonator": {
+   "livro": "EC",
+   "nome": "Detonator",
+   "nv": 0,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "18 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "ATQ",
+   "dado": "1d6",
+   "tipo": "fogo",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
+  "dismantle": {
+   "livro": "EC",
+   "nome": "Dismantle",
+   "nv": 0,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "ATQ",
+   "dado": "1d6",
+   "tipo": "energia",
    "up": "",
    "avontade": true,
    "req": ""
@@ -13436,10 +14721,10 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "elétrico",
    "up": "",
@@ -13496,7 +14781,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13526,7 +14811,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13534,6 +14819,22 @@
    "tipo": "íon",
    "up": "",
    "avontade": true,
+   "req": ""
+  },
+  "itemize": {
+   "livro": "EC",
+   "nome": "Itemize",
+   "nv": 0,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "9 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
    "req": ""
   },
   "jet_of_flame": {
@@ -13544,7 +14845,7 @@
    "alcance": "Pessoal",
    "duracao": "10 minutos",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "fogo",
    "up": "",
@@ -13556,7 +14857,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": false,
    "kind": "DES",
@@ -13571,7 +14872,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -13586,10 +14887,10 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d10",
    "tipo": "elétrico",
    "up": "",
@@ -13676,7 +14977,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "FOR",
@@ -13684,6 +14985,22 @@
    "tipo": "cinético",
    "up": "",
    "avontade": true,
+   "req": ""
+  },
+  "production_values": {
+   "livro": "EC",
+   "nome": "Production Values",
+   "nv": 0,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "9 m",
+   "duracao": "1 minuto",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
    "req": ""
   },
   "reboot": {
@@ -13706,7 +15023,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13721,7 +15038,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13739,7 +15056,7 @@
    "alcance": "36 m",
    "duracao": "1 rodada",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "elétrico",
    "up": "",
@@ -13751,7 +15068,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13766,7 +15083,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13784,9 +15101,25 @@
    "alcance": "18 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
+  "stinger": {
+   "livro": "EC",
+   "nome": "Stinger",
+   "nv": 0,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "36 m",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "ATQ",
+   "dado": "1d8",
+   "tipo": "veneno",
    "up": "",
    "avontade": true,
    "req": ""
@@ -13796,7 +15129,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13811,7 +15144,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
@@ -13826,7 +15159,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "",
@@ -13836,12 +15169,28 @@
    "avontade": true,
    "req": ""
   },
+  "tri_shot": {
+   "livro": "EC",
+   "nome": "Tri-Shot",
+   "nv": 0,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "18 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "1d4",
+   "tipo": "energia",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
   "venomous_strike": {
    "nome": "Venomous Strike",
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -13856,7 +15205,7 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "FOR",
@@ -13886,11 +15235,27 @@
    "nv": 0,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 rodada",
    "conc": false,
    "kind": "",
    "dado": "1d6",
+   "tipo": "",
+   "up": "",
+   "avontade": true,
+   "req": ""
+  },
+  "warp_strike": {
+   "livro": "EC",
+   "nome": "Warp Strike",
+   "nv": 0,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "",
+   "dado": "",
    "tipo": "",
    "up": "",
    "avontade": true,
@@ -13904,7 +15269,7 @@
    "alcance": "9 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d6",
    "tipo": "cinético",
    "up": "",
@@ -13941,6 +15306,38 @@
    "avontade": false,
    "req": ""
   },
+  "adrenaline": {
+   "livro": "EC",
+   "nome": "Adrenaline",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Reação",
+   "alcance": "9 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "aid_droid": {
+   "livro": "EC",
+   "nome": "Aid Droid",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Ação bônus",
+   "alcance": "18 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "CURA",
+   "dado": "1d6",
+   "tipo": "",
+   "up": "1d6",
+   "avontade": false,
+   "req": ""
+  },
   "alarm": {
    "nome": "Alarm",
    "nv": 1,
@@ -13961,7 +15358,7 @@
    "nv": 1,
    "escola": "Tecnologia",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -13983,6 +15380,22 @@
    "dado": "1d6",
    "tipo": "",
    "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "barrage": {
+   "livro": "EC",
+   "nome": "Barrage",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "36 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "4d6",
+   "tipo": "cinético",
+   "up": "1d6",
    "avontade": false,
    "req": ""
   },
@@ -14021,7 +15434,7 @@
    "nv": 1,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -14054,9 +15467,25 @@
    "alcance": "18 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d10",
    "tipo": "cinético",
+   "up": "1d6",
+   "avontade": false,
+   "req": ""
+  },
+  "cryogenic_blow": {
+   "livro": "EC",
+   "nome": "Cryogenic Blow",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Ação bônus",
+   "alcance": "Pessoal",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "FOR",
+   "dado": "1d6",
+   "tipo": "frio",
    "up": "1d6",
    "avontade": false,
    "req": ""
@@ -14087,6 +15516,22 @@
    "kind": "",
    "dado": "",
    "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "delayed_detonator": {
+   "livro": "EC",
+   "nome": "Delayed Detonator",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "18 m",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "DES",
+   "dado": "1d8",
+   "tipo": "fogo",
    "up": "",
    "avontade": false,
    "req": ""
@@ -14163,6 +15608,22 @@
    "dado": "",
    "tipo": "",
    "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "fabricate_minor_trap": {
+   "livro": "EC",
+   "nome": "Fabricate Minor Trap",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "1 minuto",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "2d10",
+   "tipo": "energia",
+   "up": "1d10",
    "avontade": false,
    "req": ""
   },
@@ -14264,10 +15725,42 @@
    "alcance": "9 m",
    "duracao": "1 minuto",
    "conc": true,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "1d8",
    "tipo": "íon",
    "up": "1d8",
+   "avontade": false,
+   "req": ""
+  },
+  "jump_jet": {
+   "livro": "EC",
+   "nome": "Jump Jet",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Ação bônus",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "jump": {
+   "livro": "EC",
+   "nome": "Jump",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "1 minuto",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
    "avontade": false,
    "req": ""
   },
@@ -14324,7 +15817,7 @@
    "alcance": "18 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "2d8",
    "tipo": "veneno",
    "up": "1d8",
@@ -14336,7 +15829,7 @@
    "nv": 1,
    "escola": "Tecnologia",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -14351,7 +15844,7 @@
    "nv": 1,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "CURA",
@@ -14414,7 +15907,7 @@
    "alcance": "36 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "2d8+1d6",
    "tipo": "",
    "up": "",
@@ -14481,6 +15974,22 @@
    "avontade": false,
    "req": ""
   },
+  "time_bomb": {
+   "livro": "EC",
+   "nome": "Time Bomb",
+   "nv": 1,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "ATQ",
+   "dado": "2d6",
+   "tipo": "cinético",
+   "up": "1d6",
+   "avontade": false,
+   "req": ""
+  },
   "toxin_scan": {
    "nome": "Toxin Scan",
    "nv": 1,
@@ -14504,7 +16013,7 @@
    "alcance": "36 m",
    "duracao": "1 rodada",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "4d6",
    "tipo": "energia",
    "up": "1d6",
@@ -14579,10 +16088,42 @@
    "alcance": "27 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "4d4",
    "tipo": "ácido",
    "up": "1d4",
+   "avontade": false,
+   "req": ""
+  },
+  "alter_self": {
+   "livro": "EC",
+   "nome": "Alter Self",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "1 hora",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "burst_of_flame": {
+   "livro": "EC",
+   "nome": "Burst of Flame",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "DES",
+   "dado": "3d8",
+   "tipo": "fogo",
+   "up": "1d8",
    "avontade": false,
    "req": ""
   },
@@ -14616,6 +16157,22 @@
    "avontade": false,
    "req": ""
   },
+  "construct_droid": {
+   "livro": "EC",
+   "nome": "Construct Droid",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "1 minuto",
+   "alcance": "3 m",
+   "duracao": "1 hora",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "cryogenic_volley": {
    "nome": "Cryogenic Volley",
    "nv": 2,
@@ -14636,7 +16193,7 @@
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -14696,7 +16253,7 @@
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "10 minutos",
    "conc": false,
    "kind": "CURA",
@@ -14711,7 +16268,7 @@
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "CURA",
@@ -14766,6 +16323,22 @@
    "avontade": false,
    "req": ""
   },
+  "greater_energy_shield": {
+   "livro": "EC",
+   "nome": "Greater Energy Shield",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Reação",
+   "alcance": "4,5 m",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "hold_droid": {
    "nome": "Hold Droid",
    "nv": 2,
@@ -14801,10 +16374,42 @@
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "irradiate": {
+   "livro": "EC",
+   "nome": "Irradiate",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "36 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "CON",
+   "dado": "3d10",
+   "tipo": "necrótico",
+   "up": "1d10",
+   "avontade": false,
+   "req": ""
+  },
+  "jump_pad": {
+   "livro": "EC",
+   "nome": "Jump Pad",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "18 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "DES",
    "dado": "",
    "tipo": "",
    "up": "",
@@ -14826,12 +16431,28 @@
    "avontade": false,
    "req": ""
   },
+  "lesser_mislead": {
+   "livro": "EC",
+   "nome": "Lesser Mislead",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "1 rodada",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "lock": {
    "nome": "Lock",
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -14861,7 +16482,7 @@
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "",
@@ -14966,7 +16587,7 @@
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": false,
    "kind": "",
@@ -14999,7 +16620,7 @@
    "alcance": "36 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "2d4",
    "tipo": "íon",
    "up": "",
@@ -15021,12 +16642,28 @@
    "avontade": false,
    "req": ""
   },
+  "spectrum_discharge": {
+   "livro": "EC",
+   "nome": "Spectrum Discharge",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação bônus",
+   "alcance": "Toque",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "DES",
+   "dado": "3d6",
+   "tipo": "",
+   "up": "1d6",
+   "avontade": false,
+   "req": ""
+  },
   "toxin_purge": {
    "nome": "Toxin Purge",
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": false,
    "kind": "",
@@ -15051,12 +16688,28 @@
    "avontade": false,
    "req": ""
   },
+  "transposition": {
+   "livro": "EC",
+   "nome": "Transposition",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "27 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "CON",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "truth_serum": {
    "nome": "Truth Serum",
    "nv": 2,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "10 minutos",
    "conc": false,
    "kind": "CON",
@@ -15066,12 +16719,44 @@
    "avontade": false,
    "req": ""
   },
+  "tune_up": {
+   "livro": "EC",
+   "nome": "Tune-up",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "10 minutos",
+   "alcance": "9 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "CURA",
+   "dado": "2d8",
+   "tipo": "",
+   "up": "1d8",
+   "avontade": false,
+   "req": ""
+  },
+  "wire_tow": {
+   "livro": "EC",
+   "nome": "Wire Tow",
+   "nv": 2,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "9 m",
+   "duracao": "1 minuto",
+   "conc": true,
+   "kind": "ATQ",
+   "dado": "2d10",
+   "tipo": "cinético",
+   "up": "1d10",
+   "avontade": false,
+   "req": ""
+  },
   "autonomous_servant": {
    "nome": "Autonomous Servant",
    "nv": 3,
    "escola": "Tecnologia",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -15086,7 +16771,7 @@
    "nv": 3,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "INT",
@@ -15134,7 +16819,7 @@
    "alcance": "36 m",
    "duracao": "Instantânea",
    "conc": false,
-   "kind": "",
+   "kind": "ATQ",
    "dado": "4d8",
    "tipo": "íon",
    "up": "",
@@ -15161,7 +16846,7 @@
    "nv": 3,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "",
@@ -15236,8 +16921,24 @@
    "nv": 3,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
+   "conc": false,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "instant_translocation": {
+   "livro": "EC",
+   "nome": "Instant Translocation",
+   "nv": 3,
+   "escola": "Tecnologia",
+   "tempo": "Reação",
+   "alcance": "Pessoal",
+   "duracao": "Instantânea",
    "conc": false,
    "kind": "",
    "dado": "",
@@ -15276,12 +16977,28 @@
    "avontade": false,
    "req": ""
   },
+  "mutate_augment": {
+   "livro": "EC",
+   "nome": "Mutate/Augment",
+   "nv": 3,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Pessoal",
+   "duracao": "10 minutos",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "protection_from_energy": {
    "nome": "Protection from Energy",
    "nv": 3,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "",
@@ -15311,7 +17028,7 @@
    "nv": 3,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -15461,7 +17178,7 @@
    "nv": 4,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 minuto",
    "conc": true,
    "kind": "",
@@ -15506,7 +17223,7 @@
    "nv": 4,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -15526,6 +17243,22 @@
    "conc": true,
    "kind": "CON",
    "dado": "2d6",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "fabricate": {
+   "livro": "EC",
+   "nome": "Fabricate",
+   "nv": 4,
+   "escola": "Tecnologia",
+   "tempo": "10 minutos",
+   "alcance": "3 m",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "",
+   "dado": "",
    "tipo": "",
    "up": "",
    "avontade": false,
@@ -15566,7 +17299,7 @@
    "nv": 4,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -15641,7 +17374,7 @@
    "nv": 4,
    "escola": "Tecnologia",
    "tempo": "Ação",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "1 hora",
    "conc": true,
    "kind": "",
@@ -15855,6 +17588,22 @@
    "duracao": "1 minuto",
    "conc": true,
    "kind": "INT",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "skill_protocol": {
+   "livro": "EC",
+   "nome": "Skill Protocol",
+   "nv": 5,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "1 hora",
+   "conc": true,
+   "kind": "",
    "dado": "",
    "tipo": "",
    "up": "",
@@ -16086,6 +17835,22 @@
    "avontade": false,
    "req": ""
   },
+  "disassemble": {
+   "livro": "EC",
+   "nome": "Disassemble",
+   "nv": 7,
+   "escola": "Tecnologia",
+   "tempo": "Ação",
+   "alcance": "Toque",
+   "duracao": "Instantânea",
+   "conc": false,
+   "kind": "INT",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
   "greater_sabotage_charges": {
    "nome": "Greater Sabotage Charges",
    "nv": 7,
@@ -16123,6 +17888,22 @@
    "tempo": "Ação",
    "alcance": "500 km",
    "duracao": "24 horas",
+   "conc": true,
+   "kind": "",
+   "dado": "",
+   "tipo": "",
+   "up": "",
+   "avontade": false,
+   "req": ""
+  },
+  "squad_shield": {
+   "livro": "EC",
+   "nome": "Squad Shield",
+   "nv": 7,
+   "escola": "Tecnologia",
+   "tempo": "Reação",
+   "alcance": "Pessoal",
+   "duracao": "1 minuto",
    "conc": true,
    "kind": "",
    "dado": "",
@@ -16301,7 +18082,7 @@
    "nv": 9,
    "escola": "Tecnologia",
    "tempo": "1 minuto",
-   "alcance": "",
+   "alcance": "Toque",
    "duracao": "Instantânea",
    "conc": false,
    "kind": "",
@@ -18074,6 +19855,18 @@
     "tipo": "mental",
     "req": "Proficiency in Medicine"
    },
+   "agonizing_lethargy": {
+    "livro": "EC",
+    "nome": "Agonizing Lethargy",
+    "ativ": "",
+    "tipo": "mental"
+   },
+   "assess_the_situation": {
+    "livro": "EC",
+    "nome": "Assess the Situation",
+    "ativ": "ação bônus",
+    "tipo": "geral"
+   },
    "assist": {
     "nome": "Assist",
     "ativ": "",
@@ -18085,6 +19878,12 @@
     "ativ": "",
     "tipo": "mental",
     "req": "The ability to cast tech powers"
+   },
+   "befogging_ichor": {
+    "livro": "EC",
+    "nome": "Befogging Ichor",
+    "ativ": "ação bônus",
+    "tipo": "mental"
    },
    "body_over_bother": {
     "nome": "Body Over Bother",
@@ -18113,6 +19912,12 @@
     "nome": "Calling Card",
     "ativ": "ação bônus",
     "tipo": "física"
+   },
+   "chains_of_transfixing": {
+    "livro": "EC",
+    "nome": "Chains of Transfixing",
+    "ativ": "ação bônus",
+    "tipo": "mental"
    },
    "charge": {
     "nome": "Charge",
@@ -18159,11 +19964,35 @@
     "ativ": "",
     "tipo": "física"
    },
+   "daring_escape": {
+    "livro": "EC",
+    "nome": "Daring Escape",
+    "ativ": "ação bônus",
+    "tipo": "geral"
+   },
+   "dark_transference": {
+    "livro": "EC",
+    "nome": "Dark Transference",
+    "ativ": "",
+    "tipo": "mental"
+   },
+   "deathseek": {
+    "livro": "EC",
+    "nome": "Deathseek",
+    "ativ": "",
+    "tipo": "mental"
+   },
    "deceive": {
     "nome": "Deceive",
     "ativ": "",
     "tipo": "geral",
     "req": "Proficiency in Deception"
+   },
+   "deliberate_movement": {
+    "livro": "EC",
+    "nome": "Deliberate Movement",
+    "ativ": "ação bônus",
+    "tipo": "geral"
    },
    "disarming_blow": {
     "nome": "Disarming Blow",
@@ -18266,6 +20095,13 @@
     "tipo": "mental",
     "req": "The ability to cast force powers"
    },
+   "go_get_em": {
+    "livro": "EC",
+    "nome": "Go Get 'Em",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Companion"
+   },
    "goading_attack": {
     "nome": "Goading Attack",
     "ativ": "",
@@ -18310,6 +20146,13 @@
     "ativ": "",
     "tipo": "geral",
     "req": "Proficiency in Investigation"
+   },
+   "loyal_bond": {
+    "livro": "EC",
+    "nome": "Loyal Bond",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Companion"
    },
    "lunging_attack": {
     "nome": "Lunging Attack",
@@ -18417,6 +20260,13 @@
     "tipo": "geral",
     "req": "Proficiency in Piloting"
    },
+   "pin_down": {
+    "livro": "EC",
+    "nome": "Pin Down",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Companion"
+   },
    "precise_movements": {
     "nome": "Precise Movements",
     "ativ": "",
@@ -18426,6 +20276,13 @@
     "nome": "Precision Attack",
     "ativ": "",
     "tipo": "geral"
+   },
+   "primal_endurance": {
+    "livro": "EC",
+    "nome": "Primal Endurance",
+    "ativ": "ação",
+    "tipo": "geral",
+    "req": "Companion"
    },
    "program": {
     "nome": "Program",
@@ -18476,6 +20333,12 @@
     "ativ": "reação",
     "tipo": "física"
    },
+   "reverse_curse": {
+    "livro": "EC",
+    "nome": "Reverse Curse",
+    "ativ": "reação",
+    "tipo": "mental"
+   },
    "riposte_improved": {
     "nome": "Riposte (Improved)",
     "ativ": "",
@@ -18498,11 +20361,31 @@
     "ativ": "reação",
     "tipo": "geral"
    },
+   "shadow_puppetry": {
+    "livro": "EC",
+    "nome": "Shadow Puppetry",
+    "ativ": "reação",
+    "tipo": "mental"
+   },
    "short_round": {
     "nome": "Short Round",
     "ativ": "ação bônus",
     "tipo": "mental",
     "req": "The ability to cast force powers"
+   },
+   "sic_em": {
+    "livro": "EC",
+    "nome": "Sic 'Em",
+    "ativ": "ação",
+    "tipo": "geral",
+    "req": "Companion"
+   },
+   "spine_chilling_howls": {
+    "livro": "EC",
+    "nome": "Spine-Chilling Howls",
+    "ativ": "ação",
+    "tipo": "geral",
+    "req": "Companion"
    },
    "steady_the_nerves": {
     "nome": "Steady the Nerves",
@@ -18590,16 +20473,35 @@
     "ativ": "",
     "tipo": "geral"
    },
+   "water_of_life": {
+    "livro": "EC",
+    "nome": "Water of Life",
+    "ativ": "",
+    "tipo": "mental"
+   },
    "weak_point_strike": {
     "nome": "Weak Point Strike",
     "ativ": "",
     "tipo": "física",
     "req": "Proficiency in Medicine"
    },
+   "wild_senses": {
+    "livro": "EC",
+    "nome": "Wild Senses",
+    "ativ": "",
+    "tipo": "geral",
+    "req": "Companion"
+   },
    "world_on_fire": {
     "nome": "World on Fire",
     "ativ": "ação bônus",
     "tipo": "física"
+   },
+   "wracking_torment": {
+    "livro": "EC",
+    "nome": "Wracking Torment",
+    "ativ": "reação",
+    "tipo": "mental"
    },
    "wrestle_and_drag": {
     "nome": "Wrestle and Drag",

@@ -67,7 +67,7 @@ PT_TAL=pt.get('talentos',{})
 for k,t in base.get('talentos',{}).items():
     P=PT_TAL.get(k)
     if not P:faltas.append('talento '+k);P={}
-    TALENTOS[k]={'n':P.get('nome',t['nome']),'req':P.get('req',''),'r':P.get('r',''),**({'a':'todos' if k=='resilient' else t['a']} if t['a'] else {}),**({'fx':FX_TAL[k]} if k in FX_TAL else {})}
+    TALENTOS[k]={'n':P.get('nome',t['nome']),'req':P.get('req',''),'r':P.get('r',''),**pacote(t),**({'a':'todos' if k=='resilient' else t['a']} if t['a'] else {}),**({'fx':FX_TAL[k]} if k in FX_TAL else {})}
 # poderes da Força e de Tecnologia: mesmo formato das magias do motor (n, nv, esc, t, a, dur, conc, kind, dado, tipo, up, res)
 PODERES={}
 PT_POD=pt.get('poderes',{})
@@ -75,7 +75,7 @@ for k,p in base.get('poderes',{}).items():
     P=PT_POD.get(k)
     if not P:faltas.append('poder '+k);P={}
     PODERES[k]={'n':P.get('nome',p['nome']),'nv':p['nv'],'esc':p['escola'],'t':p['tempo'],'a':p['alcance'],'dur':p['duracao'],'conc':p['conc'],
-        'kind':p['kind'],'dado':p['dado'],'tipo':p['tipo'],'up':p['up'],'res':P.get('r',''),**({'req':P.get('req') or p['req']} if (P.get('req') or p['req']) else {})}
+        'kind':p['kind'],'dado':p['dado'],'tipo':p['tipo'],'up':p['up'],'res':P.get('r',''),**pacote(p),**({'req':P.get('req') or p['req']} if (P.get('req') or p['req']) else {})}
 # equipamento: propriedades das armas do SW5e em português; as que o motor de D&D já entende viram chaves dele (WPROPS)
 PROP_PT={'rel':'recarga {}','two':'duas mãos','str':'Força {}','pcl':'célula de energia','bur':'rajada','rap':'disparo rápido','lgt':'leve',
   'fin':'acuidade','lum':'luminosa','dex':'Destreza {}','hid':'oculta','aut':'automática','thr':'arremesso','dou':'dupla','rch':'alcance',
@@ -112,7 +112,7 @@ for g,itens in base.get('opcoes',{}).items():
     for k,o in itens.items():
         P=pt.get('opcoes',{}).get(g,{}).get(k)
         if not P:faltas.append(f'opção {g}.{k}');P={}
-        OPCOES[g][k]={'n':P.get('nome',o['nome']),'r':P.get('r',''),**({'req':P['req']} if P.get('req') else {}),
+        OPCOES[g][k]={'n':P.get('nome',o['nome']),'r':P.get('r',''),**pacote(o),**({'req':P['req']} if P.get('req') else {}),
             **({'tipo':o['tipo']} if o.get('tipo') else {}),**({'ativ':o['ativ']} if o.get('ativ') else {}),
             **{c:o[c] for c in ('cls','arq','nv') if o.get(c)}}   # opções de classe: classe, arquétipo exigido e nível mínimo
 # inimigos: mesmo formato dos monstros do SRD (SRDMON, ver 50-oficina/080-monstros.js), para a mesa e a Oficina usarem igual

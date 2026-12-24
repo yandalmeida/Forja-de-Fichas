@@ -1,11 +1,14 @@
 {
  "data": "2026-12-24",
- "titulo": "Presságio no ataque, Gênio e Fantasma",
+ "titulo": "SW5e: 92 talentos, 66 poderes e 19 manobras novos",
  "novo": [
-  "Bruxo do Gênio: escolha o tipo do gênio na ficha, e a Ira do Gênio entra no dano da mesa (1 vez por turno).",
-  "Ladino Fantasma: depois do Ataque Furtivo, aparece o botão dos Lamentos do Túmulo para ferir outra criatura por perto."
+  "SW5e: o conteúdo expandido ganhou 70 talentos, 66 poderes da Força e de tecnologia (Pirocinese, Cinetita, Construir Droide e outros) e 19 manobras.",
+  "SW5e: segundo pacote opcional, Submundo (Wretched Hives), com 22 talentos, como os focos e supremacias em cada tipo de arma. Ligue na criação ou na aba Personagem da ficha."
  ],
  "melhor": [
-  "O Presságio do Adivinhador também troca o d20 do próximo ataque da criatura escolhida."
+  "Holocron: o filtro por livro também vale para talentos, poderes e manobras."
+ ],
+ "corrigido": [
+  "SW5e: 29 poderes do livro básico que pedem jogada de ataque, como Choque, agora rolam o ataque, e os de toque mostram o alcance."
  ]
 }

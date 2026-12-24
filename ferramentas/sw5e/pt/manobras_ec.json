@@ -1,0 +1,101 @@
+{
+ "opcoes": {
+  "manobras": {
+   "agonizing_lethargy": {
+    "nome": "Letargia Agonizante",
+    "req": "",
+    "r": "Com uma ação, uma criatura que você veja a até 9 m faz salvaguarda de CON. Se falhar, sofre 1d6 de dano necrótico a cada ataque que fizer até o começo do seu próximo turno."
+   },
+   "assess_the_situation": {
+    "nome": "Avaliar a Situação",
+    "req": "",
+    "r": "Como ação bônus, faz um teste de SAB (Percepção) ou INT (Investigação) e soma o dado de superioridade."
+   },
+   "befogging_ichor": {
+    "nome": "Icor Desnorteante",
+    "req": "",
+    "r": "Como ação bônus, uma criatura que você veja a até 9 m faz salvaguarda de SAB. Se falhar, não usa reações até o começo do próximo turno dela e, nele, gasta metade do deslocamento andando numa direção sorteada (1d8); se estiver bloqueada, fica parada."
+   },
+   "chains_of_transfixing": {
+    "nome": "Correntes Paralisantes",
+    "req": "",
+    "r": "Como ação bônus, uma criatura a até 9 m, no máximo um tamanho maior que você, passa numa salvaguarda de FOR ou ganha quatro níveis de lento até o começo do seu próximo turno."
+   },
+   "daring_escape": {
+    "nome": "Fuga Ousada",
+    "req": "",
+    "r": "Como ação bônus, usa Desengajar. Até o fim do turno, tem vantagem em testes e salvaguardas para se livrar de efeitos que o agarrem, contenham ou deixem lento."
+   },
+   "dark_transference": {
+    "nome": "Transferência Sombria",
+    "req": "",
+    "r": "Ao acertar um ataque, o alvo faz salvaguarda de CON. Se falhar, soma o dado de superioridade ao dano e você recupera um dado de vida gasto."
+   },
+   "deathseek": {
+    "nome": "Busca da Morte",
+    "req": "",
+    "r": "Quando um ataque contra uma criatura hostil que você veja erraria, usa a reação: ela faz salvaguarda de SAB e, se falhar, é atingida, sofrendo o dano mínimo do ataque + o dado de superioridade."
+   },
+   "deliberate_movement": {
+    "nome": "Movimento Calculado",
+    "req": "",
+    "r": "Como ação bônus, usa Disparada e ignora terreno difícil comum até o fim do turno."
+   },
+   "go_get_em": {
+    "nome": "Pega!",
+    "req": "Companheiro",
+    "r": "Enquanto o seu companheiro se move, ele ganha 1,5 m × o dado de superioridade de deslocamento."
+   },
+   "loyal_bond": {
+    "nome": "Laço Leal",
+    "req": "Companheiro",
+    "r": "Ao ser acertado, manda o companheiro usar a reação e correr até você. Se ele terminar a até 1,5 m, sofre o dano no seu lugar, reduzido pelo dado de superioridade."
+   },
+   "pin_down": {
+    "nome": "Imobilizar",
+    "req": "Companheiro",
+    "r": "Quando o companheiro tenta agarrar ou derrubar uma criatura e pode ver ou ouvir você, soma o dado de superioridade ao teste de FOR (Atletismo) dele."
+   },
+   "primal_endurance": {
+    "nome": "Resistência Primitiva",
+    "req": "Companheiro",
+    "r": "Com uma ação, soma o dado de superioridade à CA do companheiro até o começo do seu próximo turno."
+   },
+   "reverse_curse": {
+    "nome": "Maldição Reversa",
+    "req": "",
+    "r": "Quando outra criatura tenta enfeitiçar ou amedrontar você ou um aliado que veja a até 4,5 m, usa a reação: ela passa numa salvaguarda de SAB ou fica enfeitiçada ou amedrontada por você (conforme o efeito) por tantas rodadas quanto o dado, ou até sofrer dano."
+   },
+   "shadow_puppetry": {
+    "nome": "Marionete das Sombras",
+    "req": "",
+    "r": "Quando uma criatura que você veja a até 9 m cai a 0 PV, usa a reação: ela se move 1,5 m × o dado e faz um ataque com arma contra um alvo à sua escolha, somando o dado à jogada de ataque."
+   },
+   "sic_em": {
+    "nome": "Ataca!",
+    "req": "Companheiro",
+    "r": "Com uma ação, o companheiro usa a reação para se mover até 3 m e fazer um ataque, somando o dado de superioridade ao dano se acertar."
+   },
+   "spine_chilling_howls": {
+    "nome": "Uivo de Gelar a Espinha",
+    "req": "Companheiro",
+    "r": "Com uma ação, o companheiro assusta uma criatura: salvaguarda de SAB contra a CD das suas manobras ou fica amedrontada por vocês dois por 1 minuto. Repete a salvaguarda no fim de cada turno dela."
+   },
+   "water_of_life": {
+    "nome": "Água da Vida",
+    "req": "",
+    "r": "Quando um aliado que você veja a até 9 m sofre dano, usa a reação e ele recupera o dado de superioridade + o modificador do atributo de manobra em PV."
+   },
+   "wild_senses": {
+    "nome": "Sentidos Selvagens",
+    "req": "Companheiro",
+    "r": "Num teste de SAB (Percepção ou Sobrevivência), pede ajuda ao companheiro e soma o dado de superioridade, antes ou depois de rolar, mas sem saber ainda o resultado."
+   },
+   "wracking_torment": {
+    "nome": "Tormento Dilacerante",
+    "req": "",
+    "r": "Quando uma criatura hostil que você veja a até 9 m vai sofrer dano de um efeito seu ou de um aliado, usa a reação: até o fim do turno, ela perde a resistência aos tipos de dano desse ataque ou poder."
+   }
+  }
+ }
+}

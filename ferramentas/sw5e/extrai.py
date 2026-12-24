@@ -11,7 +11,7 @@ AQUI=os.path.dirname(os.path.abspath(__file__));os.makedirs(os.path.join(AQUI,'d
 LIVROS={'PHB'}
 # conteúdo expandido (EC, "Expanded Content" do sw5e.com): entra por tipo, conforme os textos em português ficam prontos.
 # Na base, o que não é do livro básico leva 'livro' (no site vira o pacote opcional sw5e_ec).
-EXPANDIDO={'especies':{'EC'},'antecedentes':{'EC'}}
+EXPANDIDO={'especies':{'EC'},'antecedentes':{'EC'},'talentos':{'EC','WH'},'poderes':{'EC'},'manobras':{'EC'}}
 def do_tipo(s,tipo):return fonte(s) in LIVROS|EXPANDIDO.get(tipo,set())
 def marca_livro(s):return {} if fonte(s) in LIVROS else {'livro':fonte(s)}
 
@@ -153,21 +153,29 @@ for arq in sorted(glob.glob(os.path.join(SRC,'backgrounds','*.json'))):
         'caract':g('featureName'),'caract_txt':g('featureText'),'bio':limpa(s.get('description'))[:800]}
 
 # ---------- talentos ----------
+PAI_TAL={'classImprovement':'class_improvement','multiclassImprovement':'multiclass_improvement','splashclassImprovement':'splashclass_improvement',
+  'weaponFocus':'weapon_focused','weaponSupremacy':'weapon_supremacist'}
 base['talentos']={};textos['talentos']={}
 for arq in sorted(glob.glob(os.path.join(SRC,'feats','**','*.json'),recursive=True)):
     d=le(arq);s_=d['system']
-    if fonte(s_) not in LIVROS:continue
-    k=chave(d['name']);t=limpa(s_.get('description'))
+    if not do_tipo(s_,'talentos'):continue
+    k=chave(d['name']);t=limpa(s_.get('description'));req=s_.get('requirements') or ''
+    # talentos com opções (Class Improvement/Berserker...): cada opção é um talento; o talento-pai só apresenta a lista
+    if '@Compendium' in str(s_.get('description')):continue
+    pai=PAI_TAL.get(os.path.basename(os.path.dirname(arq)))
+    if pai:k=pai+'_'+re.sub(r'_(focus|supremacy)$','',k)
     # meio talento: "Increase your Dexterity or Wisdom score by 1" / "one ability score of your choice"
     atr=[]
-    m=re.search(r'[Ii]ncrease your ((?:(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)(?:, | or |, or ))*(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)) score by 1',t)
+    m=re.search(r'[Ii]ncrease your ((?:(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)(?:, | or |, or ))*(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)) score by 1',t.replace('Consitution','Constitution'))
     if m:atr=[AT_EN[w.lower()] for w in re.findall(r'Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma',m.group(1))]
     elif re.search(r'[Ii]ncrease (?:one|an) ability score of your choice by 1',t):atr=['for','des','con','int','sab','car']
-    base['talentos'][k]={'nome':d['name'],'a':atr,'req':s_.get('requirements') or ''}
+    if pai=='class_improvement':atr=['for','des','con','int','sab','car']   # o +1 está no texto do talento-pai
+    if k=='spiritual_techcaster':atr=['sab','car']
+    base['talentos'][k]={**marca_livro(s_),'nome':(d['name'] if not pai else pai.replace('_',' ').title()+': '+d['name']),'a':atr,'req':s_.get('requirements') or ''}
     textos['talentos'][k]={'nome':d['name'],'req':s_.get('requirements') or '','texto':t}
-# talentos que cada antecedente oferece (só os do livro básico)
+# talentos que cada antecedente oferece (só os do livro básico: valem também sem o conteúdo expandido)
 for k,b in base['antecedentes'].items():
-    b['talentos']=[chave(n) for n in b['talentos'] if chave(n) in base['talentos']]
+    b['talentos']=[chave(n) for n in b['talentos'] if chave(n) in base['talentos'] and not base['talentos'][chave(n)].get('livro')]
 
 # ---------- visão no escuro e resistências das espécies (para o cálculo da ficha) ----------
 DANO={'kinetic':'cinético','energy':'energia','ion':'íon','sonic':'sônico','poison':'veneno','fire':'fogo','cold':'frio','acid':'ácido',
@@ -202,10 +210,13 @@ def metros(v):
 def plural(n,pal):
     n=int(n) if str(n).isdigit() else 1
     return f'{n} {pal}'+('s' if n>1 and not pal.endswith('s') else '')
+# poderes cujos campos da fonte não batem com o texto dela: dado, jogada e aumento por círculo
+AJUSTE_POD={'saber_reflect':('1d6','',''),'force_reflect':('1d10','','1d10'),'barrage':('4d6','DES','1d6'),'jump_pad':('','DES',''),'wakefulness':('','',''),'kinetite':('2d6','DES','1d6'),'greater_kinetite':('5d8','DES','1d8'),
+  'improved_kinetite':('4d6','ATQ','1d6'),'instinctive_movement':('','',''),'improved_force_intuition':('','',''),'art_of_movement':('','',''),'vitality_shield':('2d8','','1d8')}
 base['poderes']={};textos['poderes']={}
 for arq in sorted(glob.glob(os.path.join(SRC,'forcepowers','**','*.json'),recursive=True)+glob.glob(os.path.join(SRC,'techpowers','**','*.json'),recursive=True)):
     d=le(arq);s_=d['system']
-    if fonte(s_) not in LIVROS:continue
+    if not do_tipo(s_,'poderes'):continue
     k=chave(d['name'])
     at=pyval(s_.get('activation')) or {};rg=pyval(s_.get('range')) or {};du=pyval(s_.get('duration')) or {}
     dm=pyval(s_.get('damage')) or {};sv=pyval(s_.get('save')) or {};sc=pyval(s_.get('scaling')) or {};cp=pyval(s_.get('components')) or {}
@@ -213,6 +224,7 @@ for arq in sorted(glob.glob(os.path.join(SRC,'forcepowers','**','*.json'),recurs
     tempo=tipo_at if at.get('type') in ('action','bonus','reaction') else plural(at.get('cost') or 1,tipo_at)
     un=rg.get('units')
     alcance='Pessoal' if un=='self' else 'Toque' if un=='touch' else metros(rg.get('value')) if un=='ft' else ('%s km'%(rg.get('value'))) if un=='mi' else ''
+    if not alcance and re.search(r'\btouch|melee|reach',limpa(s_.get('description')),re.I):alcance='Toque'   # a fonte deixa o alcance em branco
     duracao='Instantânea' if du.get('units') in ('inst','',None) else plural(du.get('value') or 1,DUR.get(du.get('units'),du.get('units')))
     partes=dm.get('parts') or []
     dado,tipo='',''
@@ -222,11 +234,13 @@ for arq in sorted(glob.glob(os.path.join(SRC,'forcepowers','**','*.json'),recurs
         m=re.match(r'(\d+)d\(?(\d+)',dado);dado=f'{m.group(1)}d{m.group(2)}' if m else ''
     if tipo not in DANO.values():tipo=''
     acao=s_.get('actionType') or ''
-    kind='ATQ' if acao in ('rsak','msak','rwak','mwak') else AT.get(sv.get('ability'),'').upper() if acao=='save' and sv.get('ability') else 'CURA' if acao=='heal' else ''
+    kind='ATQ' if acao in ('rsak','msak','rwak','mwak','rpak','mpak') else AT.get(sv.get('ability'),'').upper() if acao=='save' and sv.get('ability') else 'CURA' if acao=='heal' else ''
     if kind=='CURA':tipo=''
     if kind and not dado and kind!='CURA':kind=kind if kind!='ATQ' else 'ATQ'
     up=sc.get('formula') if sc.get('mode')=='level' and sc.get('formula') else ''
-    base['poderes'][k]={'nome':d['name'],'nv':int(s_.get('level') or 0),'escola':ESCOLA.get(s_.get('school'),'Universal'),'tempo':tempo,'alcance':alcance,
+    tempo=re.sub(r'^1 (?=Ação)','',tempo);duracao=duracao.replace('1 turn','1 turno') if duracao=='1 turn' else duracao
+    if k in AJUSTE_POD:dado,kind,up=AJUSTE_POD[k]
+    base['poderes'][k]={**marca_livro(s_),'nome':d['name'],'nv':int(s_.get('level') or 0),'escola':ESCOLA.get(s_.get('school'),'Universal'),'tempo':tempo,'alcance':alcance,
         'duracao':duracao,'conc':bool(cp.get('concentration')),'kind':kind,'dado':dado,'tipo':tipo,'up':up.replace(' ','') if up else '',
         'avontade':sc.get('mode')=='atwill','req':s_.get('requirements') or ''}
     textos['poderes'][k]={'nome':d['name'],'nv':int(s_.get('level') or 0),'escola':ESCOLA.get(s_.get('school')),'req':s_.get('requirements') or '','texto':limpa(s_.get('description'))}
@@ -280,9 +294,9 @@ for pasta,grupo in (('maneuvers','manobras'),('lightsaberforms','formas'),('figh
     base['opcoes'][grupo]={};textos['opcoes'][grupo]={}
     for arq in sorted(glob.glob(os.path.join(SRC,pasta,'*.json'))):
         d=le(arq);s_=d['system']
-        if fonte(s_) not in LIVROS:continue
+        if not do_tipo(s_,grupo):continue
         k=chave(d['name']);at=(s_.get('activation') or {}).get('type') or 'none'
-        b={'nome':d['name'],'ativ':ATIV.get(at,at)}
+        b={**marca_livro(s_),'nome':d['name'],'ativ':ATIV.get(at,at)}
         if grupo=='manobras':b['tipo']=TIPO_MAN.get(s_.get('maneuverType'),'geral')
         if s_.get('requirements'):b['req']=s_['requirements']
         base['opcoes'][grupo][k]=b
