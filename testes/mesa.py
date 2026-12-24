@@ -387,6 +387,7 @@ with sync_playwright() as p:
     E(P,"alvoSet(['tO']);ecoSet(MP.toks.get('tA'),{ac:0})");atk();tx=P.locator('#toast').inner_text();ok('ataque soma 1d4 da bencao','Bênção +1d4' in tx,tx)
     ok('salvaguarda soma 1d4',E(P,"ddRola(vanTeste(MP.toks.get('tA'),'sv','sab').dd).txt").startswith('Bênção'))
     E(P,"ecoSet(MP.toks.get('tA'),{ac:0});rollD20('Ataque · X (Bênção +1d4[2])',5,{ataque:true,ecoOk:true,cbOk:true,src:'tA'})");W(200);ok('botao manual nao soma em dobro','Bênção +1d4[' not in P.locator('#toast .d').inner_text(),P.locator('#toast .d').inner_text())
+    E(P,"MP.toks.get('tA').dados.efs=[{id:'pp',n:'Presságio (7)',pres:7,src:'tO',rest:1}];rollD20('Ataque · Presságio',5,{ataque:true,ecoOk:true,cbOk:true,src:'tA'})");W(300);tx=P.locator('#toast .d').inner_text();ok('Presságio no atacante: o d20 do ataque vira o valor e o efeito sai','d20[7]' in tx and 'o d20 vira 7' in tx and not any(e.get('pres') for e in (E(P,"MP.toks.get('tA').dados.efs")or[])),tx)
     mag('Escudo Arcano');ok('escudo arcano +5 CA',E(G,"mpInfo(MP.toks.get('tA')).ca")==ca0+5,E(G,"mpInfo(MP.toks.get('tA')).ca"))
     mag('Velocidade');W(200);ok('velocidade dobra e +2 CA',E(P,"velDe(MP.toks.get('tA')).v")==18 and E(P,"mpInfo(MP.toks.get('tA')).ca")==ca0+7,(E(P,"velDe(MP.toks.get('tA'))"),E(P,"mpInfo(MP.toks.get('tA')).ca")))
     W(1700);E(P,'concVigia()');W(500);ok('trocar concentracao tira a bencao',not any(x['n']=='Bênção' for x in E(G,"efsDe(MP.toks.get('tA'))")),E(G,"efsDe(MP.toks.get('tA'))"))

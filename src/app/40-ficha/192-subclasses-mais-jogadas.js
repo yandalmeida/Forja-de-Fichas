@@ -46,8 +46,9 @@ function pressagioGasta(f, valor) {
 }
 
 /* Presságio em outra criatura (mago Adivinhação): o adivinho escolhe um valor guardado e um alvo marcado no mapa; a próxima
-   salvaguarda desse alvo usa o valor no lugar do d20 (efeito "pres" no token, até o fim do próximo turno do adivinho).
-   A salvaguarda lê com pressagioDoToken (mod/mesa/130 para criaturas do mestre, mod/mesa/900 para personagens). */
+   salvaguarda ou ataque desse alvo usa o valor no lugar do d20 (efeito "pres" no token, até o fim do próximo turno do adivinho).
+   Leem com pressagioDoToken: salvaguarda (mod/mesa/130 para criaturas do mestre, mod/mesa/900 para personagens) e ataque
+   (10-nucleo/090-dados, para quem ataca). */
 function pressagioEmOutro(valor) {
   const f = F();
   const eu = SES && tokDaFicha();
@@ -60,7 +61,9 @@ function pressagioEmOutro(valor) {
   pressagioGasta(f, +valor);
   save(f);
   if (view === 'ficha') renderFicha();
-  sesAvisoTxt('🔮 ' + esc(f.nome || 'O adivinho') + ' prevê o destino de ' + esc(nomeVisto(alvo)) + ': a próxima salvaguarda tem d20 = ' + valor + '.');
+  sesAvisoTxt(
+    '🔮 ' + esc(f.nome || 'O adivinho') + ' prevê o destino de ' + esc(nomeVisto(alvo)) + ': a próxima salvaguarda ou ataque tem d20 = ' + valor + '.'
+  );
 }
 
 /* o Presságio que está no token (o mais antigo), ou null */
@@ -557,7 +560,7 @@ function botoesExtrasDoRecurso(f, r, restam) {
     return [...new Set(pressagioLivres(f))]
       .map(
         v =>
-          `<button class="btn sm" data-a="pressagiooutro" data-v="${v}" title="Dar este valor ao alvo marcado: a próxima salvaguarda dele usa ${v}">🔮 ${v}</button>`
+          `<button class="btn sm" data-a="pressagiooutro" data-v="${v}" title="Dar este valor ao alvo marcado: a próxima salvaguarda ou ataque dele usa ${v}">🔮 ${v}</button>`
       )
       .join('');
   if (r.id === 'insp' && ehSub(f, 'bardo', 'glamour', 3, 3))

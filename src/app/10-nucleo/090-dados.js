@@ -113,16 +113,20 @@ function rollD20(label, bonus, extra) {
   const bonM = bonus + (+extra.pen || 0) + (V0.pen || 0);
   bonus = bonM + D0.v;
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
+  // Presságio de um adivinho no atacante (40-ficha/192): o d20 do ataque vira o valor guardado, com ou sem vantagem
+  const presagio = extra.ataque && src && typeof pressagioDoToken === 'function' ? pressagioDoToken(src) : null;
+  if (presagio) efTira(src.id, [presagio.id]);
   const piso = x => (extra.min ? Math.max(extra.min, x) : x),
-    a = piso(rnd(20)),
-    b = duo ? piso(rnd(20)) : null,
+    a = presagio ? +presagio.pres : piso(rnd(20)),
+    b = duo ? (presagio ? a : piso(rnd(20))) : null,
     nt = x => (x === 1 ? Math.max(a, b) : x === -1 ? Math.min(a, b) : a),
     nat = nt(m);
   const det =
     (m ? `2d20[${a},${b}] ${m > 0 ? 'maior' : 'menor'}` : mix ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
     (bonM ? ` ${bonM < 0 ? '−' : '+'}${Math.abs(bonM)}` : '') +
     (D0.txt ? ' ' + D0.txt : '') +
-    (extra.min ? ` (d20 mínimo ${extra.min})` : '');
+    (extra.min ? ` (d20 mínimo ${extra.min})` : '') +
+    (presagio ? ` (${presagio.n}: o d20 vira ${a})` : '');
   const ct = extra.crit || 20;
   let after = extra.after,
     altxt = '',
