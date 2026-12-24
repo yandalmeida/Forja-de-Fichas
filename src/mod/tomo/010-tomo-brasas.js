@@ -554,8 +554,9 @@ const linkDaMagia = (n, ed) => linkDoTomo('magias', pedacoDeEndereco(n), ed, n);
 
 /* ---------- corpo de cada tipo: {fatos:[[rótulo,html]], h:html} ---------- */
 const fatoHTML = (nv, n, t, x) =>
-  `<section class="tmft${x ? ' sb' : ''}"${nv ? ` data-nv="${nv}"` : ''}>${nv ? `<span class="tmnv">${nv}º</span>` : ''}<div>` +
-  `<h3>${esc(n)}${x ? ` <small>${esc(x)}</small>` : ''}</h3><div class="tmx">${paragrafosHTML(t)}</div></div></section>`;
+  `<section class="tmft${x ? ' sb' : ''}"${nv ? ` data-nv="${nv}"` : ''}>${nv ? `<span class="tmnv">${nv}º</span>` : ''}` +
+  `<div><h3>${esc(n)}${x ? ` <small>${esc(x)}</small>` : ''}</h3>` +
+  `<div class="tmx">${paragrafosHTML(t)}</div></div></section>`;
 const paragrafosHTML = t =>
   String(t || '')
     .split(/\n+/)
@@ -563,24 +564,29 @@ const paragrafosHTML = t =>
     .map(p => `<p>${esc(p)}</p>`)
     .join('');
 const tabelaHTML = (cab, L, cl) =>
-  `<div class="tmtb${cl ? ' ' + cl : ''}" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr>` +
-  `${cab.map(x => `<th scope="col">${x}</th>`).join('')}</tr>` +
-  `</thead><tbody>${L.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>` +
-  `</div>`;
+  `<div class="tmtb${cl ? ' ' + cl : ''}" tabindex="0" role="region" aria-label="Tabela"><table><thead>` +
+  `<tr>${cab.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>` +
+  L.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('') +
+  `</tbody></table></div>`;
 /* trilha de níveis: quanto mais o nível dá, mais acesa a brasa */
 function trilhaDeNiveis(L, max, tem) {
   const q = n => L.filter(x => x.nv === n),
     asi = x => /^Aumento no Valor/.test(x.n);
-  return `<nav class="tmtr" aria-label="Níveis">${Array.from({ length: max }, (_, i) => {
-    const l = q(i + 1),
-      c = l.filter(x => !x.de).length,
-      s = l.length - c,
-      t = l.map(x => x.n).join(', ');
-    return l.length
-      ? `<button data-a="tmnv" data-v="${i + 1}" class="${s && tem ? 'sb' : ''}" style="--q:${Math.min(3, l.filter(x => !asi(x)).length)}" title="${esc(t)}"` +
-          ` aria-label="Nível ${i + 1}: ${esc(t)}">${i + 1}</button>`
-      : `<i aria-hidden="true">${i + 1}</i>`;
-  }).join('')}</nav>`;
+  return (
+    `<nav class="tmtr" aria-label="Níveis">` +
+    Array.from({ length: max }, (_, i) => {
+      const l = q(i + 1),
+        c = l.filter(x => !x.de).length,
+        s = l.length - c,
+        t = l.map(x => x.n).join(', ');
+      return l.length
+        ? `<button data-a="tmnv" data-v="${i + 1}" class="${s && tem ? 'sb' : ''}"` +
+            ` style="--q:${Math.min(3, l.filter(x => !asi(x)).length)}" title="${esc(t)}"` +
+            ` aria-label="Nível ${i + 1}: ${esc(t)}">${i + 1}</button>`
+        : `<i aria-hidden="true">${i + 1}</i>`;
+    }).join('') +
+    `</nav>`
+  );
 }
 /* uma ficha de mentira por nível dá os espaços de magia e os usos exatamente como a ficha de verdade calcula */
 function evolucaoDaClasse(c, sk, edicao, max) {
@@ -717,53 +723,44 @@ function verbeteClasse(e, edicao) {
         ? `<div class="tmsobre"><label for="tmsub">Ver junto com a subclasse</label><select id="tmsub" data-tmsub>` +
           `<option value="">Só a classe</option>${opcoesComSelo(SB, sk, F)}</select></div>`
         : '') +
-      `${tri}
-` +
-      (` ` +
-        (tb.length ? `<h2>Evolução</h2>${tabelaHTML(cab, tb, 'ev')}` : '') +
-        `<h2>Características</h2>` +
-        (asi.length
-          ? `<p class="mute">Aumento no Valor de Atributo no ${tomoLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>`
-          : '') +
-        `${L.map(t => fatoHTML(t.nv, t.n, t.t, t.de)).join('')}
-`) +
-      (` ` +
-        (gn.length || quantos
-          ? `<h2>Escolhas e magias</h2><div class="tmch">` +
-            gn
-              .map(
-                g =>
-                  `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} <small>` +
-                  `${op.filter(x => x.gr === g).length}</small>` +
-                  `</a>`
-              )
-              .join('') +
-            (quantos
-              ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${quantos}</small></a>`
-              : '') +
-            `</div>`
-          : '') +
-        `
-`) +
-      (` ` +
-        (SB.length
-          ? `<h2>Subclasses <small>${SB.length}</small></h2><div class="tmsb">` +
-            SB.map(
-              ([s, v]) =>
-                `<a href="${esc(urlDoTomo('subclasses', k + '.' + s, edicao))}"><b>${esc(v.n)}</b><small>${esc(nomeDoLivro(v.pk, edicao))}</small></a>`
-            ).join('') +
-            `</div>`
-          : '') +
-        `
-`) +
-      ` ${
-        !pr && window.EPICO
-          ? `<details class="tmep"><summary>Níveis épicos, do 21º ao 30º ${seloHTML('ep')}</summary>${caracteristicasPorNivel(k, sk, edicao, 30)
-              .filter(t => t.nv > 20)
-              .map(t => fatoHTML(t.nv, t.n, t.t))
-              .join('')}</details>`
-          : ''
-      }`
+      `${tri}\n ` +
+      (tb.length ? `<h2>Evolução</h2>${tabelaHTML(cab, tb, 'ev')}` : '') +
+      `<h2>Características</h2>` +
+      (asi.length
+        ? `<p class="mute">Aumento no Valor de Atributo no ${tomoLista(asi.map(n => n + 'º'))} nível: +2 em um atributo, +1 em dois, ou um talento.</p>`
+        : '') +
+      `${L.map(t => fatoHTML(t.nv, t.n, t.t, t.de)).join('')}\n ` +
+      (gn.length || quantos
+        ? `<h2>Escolhas e magias</h2><div class="tmch">` +
+          gn
+            .map(
+              g =>
+                `<a class="chip" href="#tomo/opcoes" data-a="tmirx" data-c="opcoes" data-v="${esc(k)}" data-g="${esc(g)}">${esc(g)} ` +
+                `<small>${op.filter(x => x.gr === g).length}</small></a>`
+            )
+            .join('') +
+          (quantos
+            ? `<a class="chip" href="#tomo/magias" data-a="tmirx" data-c="magias" data-v="${esc(k)}">Magias de ${esc(C.n)} <small>${quantos}</small></a>`
+            : '') +
+          `</div>`
+        : '') +
+      `\n ` +
+      (SB.length
+        ? `<h2>Subclasses <small>${SB.length}</small></h2><div class="tmsb">` +
+          SB.map(
+            ([s, v]) => `<a href="${esc(urlDoTomo('subclasses', k + '.' + s, edicao))}"><b>${esc(v.n)}</b><small>${esc(nomeDoLivro(v.pk, edicao))}</small></a>`
+          ).join('') +
+          `</div>`
+        : '') +
+      `\n ` +
+      (!pr && window.EPICO
+        ? `<details class="tmep"><summary>Níveis épicos, do 21º ao 30º ${seloHTML('ep')}</summary>` +
+          caracteristicasPorNivel(k, sk, edicao, 30)
+            .filter(t => t.nv > 20)
+            .map(t => fatoHTML(t.nv, t.n, t.t))
+            .join('') +
+          `</details>`
+        : '')
   };
 }
 function verbeteSubclasse(e, edicao) {
@@ -785,26 +782,24 @@ function verbeteSubclasse(e, edicao) {
       ['Características no', tomoLista([...new Set(lista.map(x => x.nv + 'º'))]) + ' nível']
     ],
     h:
-      `${trilhaDeNiveis(lista, Math.min(30, max))}<h2>Características</h2>${lista.map(t => fatoHTML(t.nv, t.n, t.t)).join('')}
- ${Object.keys(mg).length ? `<h2>Magias da subclasse</h2>${mt(mg)}` : ''}${
-   S.terr
-     ? `<h2>Magias por terreno</h2>${Object.entries(S.terr)
-         .map(([n, o]) => `<details class="tmep"><summary>${esc(n)}</summary>${mt(o)}</details>`)
-         .join('')}`
-     : ''
- }${
-   us.length
-     ? `<h2>Usos e dados</h2>${tabelaHTML(
-         ['Recurso', 'Como funciona'],
-         us.map(x => x.map(esc))
-       )}`
-     : ''
- }
-` +
-      ` <p class="tmir">` +
-      (`<a class="btn sm" href="${esc(urlDoTomo('classes', c, edicao))}" data-a="tmcom" data-c="${esc(c)}" data-v="${esc(k)}">Ver ${esc(CLASSES[c].n)} com` +
-        ` esta subclasse, nível a nível</a>`) +
-      `</p>`
+      `${trilhaDeNiveis(lista, Math.min(30, max))}` +
+      `<h2>Características</h2>${lista.map(t => fatoHTML(t.nv, t.n, t.t)).join('')}\n ` +
+      (Object.keys(mg).length ? `<h2>Magias da subclasse</h2>${mt(mg)}` : '') +
+      (S.terr
+        ? `<h2>Magias por terreno</h2>` +
+          Object.entries(S.terr)
+            .map(([n, o]) => `<details class="tmep"><summary>${esc(n)}</summary>${mt(o)}</details>`)
+            .join('')
+        : '') +
+      (us.length
+        ? `<h2>Usos e dados</h2>${tabelaHTML(
+            ['Recurso', 'Como funciona'],
+            us.map(x => x.map(esc))
+          )}`
+        : '') +
+      `\n <p class="tmir">` +
+      `<a class="btn sm" href="${esc(urlDoTomo('classes', c, edicao))}" data-a="tmcom" data-c="${esc(c)}"` +
+      ` data-v="${esc(k)}">Ver ${esc(CLASSES[c].n)} com esta subclasse, nível a nível</a></p>`
   };
 }
 function verbeteEspecie(e, edicao) {
@@ -846,12 +841,15 @@ function verbeteEspecie(e, edicao) {
     fatos: fa.filter(x => x[1] !== ''),
     h: `${T.length ? `<h2>Traços</h2>${T.map(x => fatoHTML(x[2] > 1 ? x[2] : 0, x[0], x[1])).join('')}` : fatoHTML(0, 'Traços', v.nota)}${
       op
-        ? `<h2>${esc(tracos.esc.lab || 'Opções')}</h2><div class="tmch">${Object.values(op)
+        ? `<h2>${esc(tracos.esc.lab || 'Opções')}</h2><div class="tmch">` +
+          Object.values(op)
             .map(x => `<span class="tmop">${esc(Array.isArray(x) ? x.filter(z => z && typeof z === 'string').join(': ') : x.n || '')}</span>`)
-            .join('')}</div>${Object.values(op)
+            .join('') +
+          `</div>` +
+          Object.values(op)
             .filter(x => x[2] && x[2].tx)
             .map(x => fatoHTML(0, x[0], x[2].tx))
-            .join('')}`
+            .join('')
         : ''
     }${
       us.length
@@ -881,8 +879,8 @@ function verbeteAntecedente(e, edicao) {
     fatos: fa,
     h:
       (v.t
-        ? `<h2>Talento de origem</h2><div class="tmx"><p>${tl ? linkDoTomo('talentos', tl.id, edicao, v.t) : esc(v.t)}</p>` +
-          `</div>${tl ? `<div class="tmx"><p class="mute">${esc(tl.r)}</p></div>` : ''}`
+        ? `<h2>Talento de origem</h2><div class="tmx"><p>${tl ? linkDoTomo('talentos', tl.id, edicao, v.t) : esc(v.t)}</p></div>` +
+          (tl ? `<div class="tmx"><p class="mute">${esc(tl.r)}</p></div>` : '')
         : '') +
       (v.r ? `<h2>Característica</h2><div class="tmx">${paragrafosHTML(v.r)}</div>` : '') +
       (it.length ? `<h2>Equipamento</h2><ul class="tmul">${it.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') +
@@ -910,14 +908,15 @@ function verbeteTalento(e, edicao) {
     );
   return {
     fatos: fa,
-    h: `<div class="tmx tmgr">${paragrafosHTML(v.r)}</div>${
-      us.length
+    h:
+      `<div class="tmx tmgr">${paragrafosHTML(v.r)}</div>` +
+      (us.length
         ? `<h2>Usos e dados</h2>${tabelaHTML(
             ['Recurso', 'Como funciona'],
             us.map(x => x.map(esc))
           )}`
-        : ''
-    }${bg.length ? `<h2>Antecedentes que dão este talento</h2><p>${bg.map(x => linkDoTomo('antecedentes', x.id, edicao)).join(', ')}</p>` : ''}`
+        : '') +
+      (bg.length ? `<h2>Antecedentes que dão este talento</h2><p>${bg.map(x => linkDoTomo('antecedentes', x.id, edicao)).join(', ')}</p>` : '')
   };
 }
 function verbeteOpcao(e, edicao) {
@@ -939,8 +938,7 @@ function verbeteOpcao(e, edicao) {
               o =>
                 `<section class="tmft"><span class="tmnv">${esc(o[1])}</span><div><h3>${esc(o[0])}</h3><p class="mute">` +
                 esc([o[1] + ' pontos psi', o[2], o[3], o[4] && 'salvaguarda de ' + o[4], o[5]].filter(Boolean).join(' · ')) +
-                `</p>` +
-                `<div class="tmx">${paragrafosHTML(o[6])}</div></div></section>`
+                `</p><div class="tmx">${paragrafosHTML(o[6])}</div></div></section>`
             )
             .join('')
         : '') +
@@ -1017,7 +1015,7 @@ function verbeteEquipamento(e, edicao) {
     if (PESO_DA_ARMA[w[0]]) fa.push(['Peso', numeroComVirgula(PESO_DA_ARMA[w[0]]) + ' kg']);
     if (m && edicao === '24') fa.push(['Maestria', linkDoTomo('equipamento', 'maestria-' + m, edicao)]);
     const PX = {
-        leve: 'Serve para lutar com duas armas: depois de atacar com uma arma leve, pode atacar ' + 'com outra usando a ação bônus.',
+        leve: 'Serve para lutar com duas armas: depois de atacar com uma arma leve, pode atacar com outra usando a ação bônus.',
         pesada: 'Desajeitada para quem não tem porte: criaturas Pequenas (2014), ou com menos de 13 ' + 'em FOR ou DES (2024), atacam com desvantagem.',
         duas: 'Precisa das duas mãos para atacar.',
         versatil: 'Pode ser usada com uma ou duas mãos; com duas, o dado de dano aumenta.',
@@ -1044,8 +1042,9 @@ function verbeteEquipamento(e, edicao) {
     fa.push(['Furtividade', ARMADURAS_BARULHENTAS.includes(e.k) ? 'desvantagem' : 'normal']);
     if (PESO_DA_ARMADURA[e.k]) fa.push(['Peso', numeroComVirgula(PESO_DA_ARMADURA[e.k]) + ' kg']);
     h =
-      '<div class="tmx"><p>Quem não tem treinamento com esse tipo de armadura fica com desvantagem ' +
-      'em tudo o que usa FOR ou DES e não consegue conjurar.</p></div>';
+      `<div class="tmx">` +
+      `<p>Quem não tem treinamento com esse tipo de armadura fica com desvantagem em tudo o que usa FOR ou DES e não consegue` +
+      ` conjurar.</p></div>`;
   } else if (e.mp) {
     const W_ = Object.entries(PROFS.MAEST)
       .filter(x => x[1] === e.mp)
@@ -1098,13 +1097,16 @@ function corpoDoVerbete(e, edicao) {
           ['Áreas', esc(d[3])],
           ['Símbolo', esc(d[4])]
         ],
-        h: `<h2>Mandamentos</h2><ul class="tmul">${d[5]
-          .split(';')
-          .map(x => {
-            x = x.trim().replace(/\.$/, '');
-            return `<li>${esc(x[0].toUpperCase() + x.slice(1))}</li>`;
-          })
-          .join('')}</ul>`
+        h:
+          `<h2>Mandamentos</h2><ul class="tmul">` +
+          d[5]
+            .split(';')
+            .map(x => {
+              x = x.trim().replace(/\.$/, '');
+              return `<li>${esc(x[0].toUpperCase() + x.slice(1))}</li>`;
+            })
+            .join('') +
+          `</ul>`
       };
     }
     case 'regras': {
@@ -1141,12 +1143,11 @@ const mudaEntreEdicoes = e => !['criaturas', 'divindades', 'itens'].includes(e.c
 const linhaDaLista = (e, edicao, c) =>
   `<a class="tmli" href="${esc(urlDoTomo(e.c, e.id, edicao))}"><b>${esc(e.n)}` +
   (seloDe(e.pk) === 'of' || (e.c === 'criaturas' && !e.pk) ? '' : ' ' + seloHTML(e.pk)) +
-  `</b>` +
-  (`<small>` +
-    (c ? esc(e.cl && e.c === 'subclasses' ? 'Subclasse de ' + CLASSES[e.cl].n : secaoDoTomo(e.c)[2]) + (e.m ? ' · ' : '') : '') +
-    `${esc(e.m)}</small>` +
-    (e.r ? `<span>${esc(indiceDoTomo(edicao).prox(e.r, 150))}</span>` : '') +
-    `</a>`);
+  `</b><small>` +
+  (c ? esc(e.cl && e.c === 'subclasses' ? 'Subclasse de ' + CLASSES[e.cl].n : secaoDoTomo(e.c)[2]) + (e.m ? ' · ' : '') : '') +
+  `${esc(e.m)}</small>` +
+  (e.r ? `<span>${esc(indiceDoTomo(edicao).prox(e.r, 150))}</span>` : '') +
+  `</a>`;
 function gruposDaLista(L, edicao, c) {
   const lim = TOMO.mais || 160,
     G = [];
@@ -1161,7 +1162,9 @@ function gruposDaLista(L, edicao, c) {
     if (n >= lim) break;
     const l = g.L.slice(0, lim - n);
     n += l.length;
-    html += `<section class="tmg"><h2>${esc(g.n)} <small>${g.L.length}</small></h2><div class="tmls">${l.map(e => linhaDaLista(e, edicao, c)).join('')}</div></section>`;
+    html +=
+      `<section class="tmg"><h2>${esc(g.n)} <small>${g.L.length}</small></h2>` +
+      `<div class="tmls">${l.map(e => linhaDaLista(e, edicao, c)).join('')}</div></section>`;
   }
   return (
     html +
@@ -1204,66 +1207,58 @@ function listaDoTomoHTML(c, edicao) {
     ],
     tipo = c === 'criaturas' ? [...new Set(T.map(e => (e.h.tipoM || '').split(' (')[0]))].sort() : [];
   const sel = (id, lab, v, ops) =>
-      `<label class="tmfl">${lab}<select data-tmf="${id}"><option value="">${/^(Classe|Raridade)$/.test(lab) ? 'Todas' : 'Todos'}</option>` +
+      `<label class="tmfl">${lab}<select data-tmf="${id}">` +
+      `<option value="">${/^(Classe|Raridade)$/.test(lab) ? 'Todas' : 'Todos'}</option>` +
       ops.map(([k, n]) => `<option value="${esc(k)}"${v === k ? ' selected' : ''}>${esc(n)}</option>`).join('') +
-      `</select>` +
-      `</label>`,
+      `</select></label>`,
     ord = ['of', 'ua', 'hb'].filter(k => q(k));
   return (
     `<header class="tmcab"><div><h1>${esc(S[1])}</h1><p class="mute">${esc(S[4])}. ` +
-    `${L.length === T.length ? T.length : L.length + ' de ' + T.length} verbete${T.length === 1 ? '' : 's'}.</p>` +
-    (`</div></header>
- <div class="tmfi">` +
-      (ord.length > 1
-        ? `<div class="seg" role="group" aria-label="Origem">` +
-          [['', 'Tudo'], ...ord.map(k => [k, SELO[k][0]])]
-            .map(([k, n]) => `<button data-a="tmsel" data-v="${k}" class="${TOMO.sel === k ? 'on' : ''}" aria-pressed="${TOMO.sel === k}">${n}</button>`)
-            .join('') +
-          `</div>`
-        : '') +
-      `${
-        cls.length > 1
-          ? sel(
-              'x',
-              'Classe',
-              TOMO.x.startsWith('c:') ? TOMO.x : '',
-              cls.map(k => ['c:' + k, CLASSES[k].n])
-            )
-          : ''
-      }` +
-      `${
-        tipo.length
-          ? sel(
-              'x',
-              'Tipo',
-              TOMO.x,
-              tipo.map(k => ['t:' + k, k])
-            )
-          : ''
-      }` +
-      `${
-        gr.length > 1 && !['subclasses', 'especies', 'antecedentes', 'classes'].includes(c)
-          ? sel(
-              'x2',
-              { magias: 'Círculo', criaturas: 'Desafio', itens: 'Raridade', regras: 'Tema' }[c] || 'Tipo',
-              TOMO.x2 || '',
-              gr.map(k => [k, k])
-            )
-          : ''
-      }` +
-      `${
-        liv.length > 1
-          ? sel(
-              'pk',
-              'Livro',
-              TOMO.pk,
-              liv.map(k => [k, k])
-            )
-          : ''
-      }</div>
-` +
-      (` ` +
-        `${L.length ? gruposDaLista(L, edicao) : '<p class="tmvz">Nenhum verbete com esses filtros. <button class="almln" data-a="tmlimpa">Limpar ' + 'filtros</button></p>'}`))
+    (L.length === T.length ? T.length : L.length + ' de ' + T.length) +
+    ` verbete${T.length === 1 ? '' : 's'}.</p></div></header>\n <div class="tmfi">` +
+    (ord.length > 1
+      ? `<div class="seg" role="group" aria-label="Origem">` +
+        [['', 'Tudo'], ...ord.map(k => [k, SELO[k][0]])]
+          .map(([k, n]) => `<button data-a="tmsel" data-v="${k}" class="${TOMO.sel === k ? 'on' : ''}" aria-pressed="${TOMO.sel === k}">${n}</button>`)
+          .join('') +
+        `</div>`
+      : '') +
+    (cls.length > 1
+      ? sel(
+          'x',
+          'Classe',
+          TOMO.x.startsWith('c:') ? TOMO.x : '',
+          cls.map(k => ['c:' + k, CLASSES[k].n])
+        )
+      : '') +
+    (tipo.length
+      ? sel(
+          'x',
+          'Tipo',
+          TOMO.x,
+          tipo.map(k => ['t:' + k, k])
+        )
+      : '') +
+    (gr.length > 1 && !['subclasses', 'especies', 'antecedentes', 'classes'].includes(c)
+      ? sel(
+          'x2',
+          { magias: 'Círculo', criaturas: 'Desafio', itens: 'Raridade', regras: 'Tema' }[c] || 'Tipo',
+          TOMO.x2 || '',
+          gr.map(k => [k, k])
+        )
+      : '') +
+    (liv.length > 1
+      ? sel(
+          'pk',
+          'Livro',
+          TOMO.pk,
+          liv.map(k => [k, k])
+        )
+      : '') +
+    `</div>\n ` +
+    (L.length
+      ? gruposDaLista(L, edicao)
+      : '<p class="tmvz">Nenhum verbete com esses filtros. <button class="almln" data-a="tmlimpa">Limpar filtros</button></p>')
   );
 }
 function verbeteHTML(e, edicao) {
@@ -1278,57 +1273,47 @@ function verbeteHTML(e, edicao) {
     a = v[i - 1],
     p = v[i + 1];
   return (
-    `<article class="tmverb" data-tmk="${esc(k)}"><header class="tmcab"><div><p class="tmmg"><a href="#tomo/${e.c}">${esc(S[1])}</a>` +
-    (`</p><h1>${esc(e.n)}</h1>` +
-      (e.en && e.c !== 'regras' && e.be !== e.bn ? `<p class="mute tmen">${esc(e.en)}</p>` : '') +
-      `<p class="tmor">` +
-      (e.c === 'criaturas' && !e.pk ? seloHTML('') + ' SRD 5.2.1' : seloHTML(e.pk || (edicao === '14' ? 'phb14' : '')) + ' ' + esc(nomeDoLivro(e.pk, edicao))) +
-      `</p>`) +
-    (`</div>
- <div class="tmac"><button class="btn sm" data-a="tmfav" aria-pressed="${fv}">${fv ? '★ Nos favoritos' : '⭐ Favoritar'}</button>` +
-      (e.c === 'regras' || e.c === 'divindades' ? '' : `<button class="btn sm" data-a="tmcmp">⇄ Comparar</button>`) +
-      `<button` +
-      ` class="btn sm" data-a="tmlink">🔗 Copiar link</button>`) +
-    (`</div></header>
- ` +
-      (o
-        ? `<p class="tmout">Você está lendo a versão de 20${edicao}. <a href="${esc(urlDoTomo(o.c, o.id, o.ed))}">Ver ` +
-          `${o.n === e.n ? '' : esc(o.n) + ' '}em 20${o.ed}</a></p>`
-        : '') +
-      `
-` +
-      ` <div class="tmg2${C.fatos.length ? '' : ' so'}">`) +
-    (`<div class="tmco">${C.h}</div>` +
-      (C.fatos.length
-        ? `<aside class="tmfa" aria-label="Resumo"><dl>${C.fatos.map(([n, x]) => `<div><dt>${esc(n)}</dt><dd>${x}</dd></div>`).join('')}</dl></aside>`
-        : '') +
-      `</div>
-` +
-      (` <nav class="tmpn" aria-label="Outros verbetes">` +
-        (a ? `<a href="${esc(urlDoTomo(a.c, a.id, edicao))}"><small>Anterior</small><b>${esc(a.n)}</b></a>` : '<span></span>') +
-        (p ? `<a class="p" href="${esc(urlDoTomo(p.c, p.id, edicao))}"><small>Próximo</small><b>${esc(p.n)}</b></a>` : '') +
-        `</nav>`)) +
-    `</article>`
+    `<article class="tmverb" data-tmk="${esc(k)}"><header class="tmcab"><div><p class="tmmg">` +
+    `<a href="#tomo/${e.c}">${esc(S[1])}</a></p><h1>${esc(e.n)}</h1>` +
+    (e.en && e.c !== 'regras' && e.be !== e.bn ? `<p class="mute tmen">${esc(e.en)}</p>` : '') +
+    `<p class="tmor">` +
+    (e.c === 'criaturas' && !e.pk ? seloHTML('') + ' SRD 5.2.1' : seloHTML(e.pk || (edicao === '14' ? 'phb14' : '')) + ' ' + esc(nomeDoLivro(e.pk, edicao))) +
+    `</p></div>\n <div class="tmac">` +
+    `<button class="btn sm" data-a="tmfav" aria-pressed="${fv}">${fv ? '★ Nos favoritos' : '⭐ Favoritar'}</button>` +
+    (e.c === 'regras' || e.c === 'divindades' ? '' : `<button class="btn sm" data-a="tmcmp">⇄ Comparar</button>`) +
+    `<button class="btn sm" data-a="tmlink">🔗 Copiar link</button></div></header>\n ` +
+    (o
+      ? `<p class="tmout">Você está lendo a versão de 20${edicao}. ` +
+        `<a href="${esc(urlDoTomo(o.c, o.id, o.ed))}">Ver ${o.n === e.n ? '' : esc(o.n) + ' '}em 20${o.ed}</a></p>`
+      : '') +
+    `\n <div class="tmg2${C.fatos.length ? '' : ' so'}"><div class="tmco">${C.h}</div>` +
+    (C.fatos.length
+      ? `<aside class="tmfa" aria-label="Resumo"><dl>` + C.fatos.map(([n, x]) => `<div><dt>${esc(n)}</dt><dd>${x}</dd></div>`).join('') + `</dl></aside>`
+      : '') +
+    `</div>\n <nav class="tmpn" aria-label="Outros verbetes">` +
+    (a ? `<a href="${esc(urlDoTomo(a.c, a.id, edicao))}"><small>Anterior</small><b>${esc(a.n)}</b></a>` : '<span></span>') +
+    (p ? `<a class="p" href="${esc(urlDoTomo(p.c, p.id, edicao))}"><small>Próximo</small><b>${esc(p.n)}</b></a>` : '') +
+    `</nav></article>`
   );
 }
 function comparacaoHTML(a, b, ed) {
   const X = [a, b].map(e => ({ e, C: corpoDoVerbete(e, e.ed) })),
     ks = [...new Set(X.flatMap(x => x.C.fatos.map(f => f[0])))];
   return (
-    `<header class="tmcab"><div><p class="tmmg"><a href="#tomo/${a.c}">${esc(secaoDoTomo(a.c)[1])}</a></p><h1>Lado a lado</h1>` +
-    (`</div></header>${tabelaHTML(
+    `<header class="tmcab"><div><p class="tmmg"><a href="#tomo/${a.c}">${esc(secaoDoTomo(a.c)[1])}</a></p>` +
+    `<h1>Lado a lado</h1></div></header>` +
+    tabelaHTML(
       ['', ...X.map(x => `<a href="${esc(urlDoTomo(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a>`)],
       ks.map(k => [`<b>${esc(k)}</b>`, ...X.map(x => (x.C.fatos.find(f => f[0] === k) || [undefined, '—'])[1])]),
       'cp'
-    )}<div` +
-      (` class="tmlado">` +
-        X.map(
-          x =>
-            `<section><h2 class="tmh"><a href="${esc(urlDoTomo(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a></h2><p class="tmor">${seloHTML(x.e.pk)} ` +
-            `${esc(nomeDoLivro(x.e.pk, x.e.ed))}</p>` +
-            `<div class="tmco">${x.C.h}</div></section>`
-        ).join('') +
-        `</div>`))
+    ) +
+    `<div class="tmlado">` +
+    X.map(
+      x =>
+        `<section><h2 class="tmh"><a href="${esc(urlDoTomo(x.e.c, x.e.id, x.e.ed))}">${esc(x.e.n)}</a></h2>` +
+        `<p class="tmor">${seloHTML(x.e.pk)} ${esc(nomeDoLivro(x.e.pk, x.e.ed))}</p><div class="tmco">${x.C.h}</div></section>`
+    ).join('') +
+    `</div>`
   );
 }
 const achaVerbete = (k, ed) => {
@@ -1350,39 +1335,32 @@ function capaDoTomo(edicao) {
       .filter(Boolean)
       .slice(0, 6);
   return (
-    `<header class="tmcapa"><h1>Tomo das Brasas</h1><p>Tudo o que está na Forja, em ${X.L.length.toLocaleString('pt-BR')} verbetes para ler com calma.</p>` +
-    (`</header>
- <nav class="tmest" aria-label="Seções">` +
-      SECOES_DO_TOMO.map(
-        (s, i) =>
-          `<a href="#tomo/${s[0]}" style="--i:${i}" title="${esc(s[4])}"><span class="ic" aria-hidden="true">${s[3]}</span>` +
-          `<b>${esc(s[1])}</b><small>${n(s[0])}</small></a>`
-      ).join('') +
-      `</nav>
-` +
-      (` <div class="tmduo">` +
-        (dia
-          ? `<section><h2>Página aberta hoje</h2><a class="tmdia" href="${esc(urlDoTomo(dia.c, dia.id, edicao))}"><b>${esc(dia.n)}</b>` +
-            (`<small>${esc(secaoDoTomo(dia.c)[2])} · ${esc(dia.m)}</small><span>${esc(X.prox(dia.r, 260))}</span></a><button class="btn sm" data-a="tmsorte">🎲` +
-              ` Abrir numa página qualquer</button>`) +
-            `</section>`
-          : '') +
-        `
-`) +
-      ` <section>`) +
-    (`<h2>${rec.length ? 'Continue lendo' : 'Como estudar por aqui'}</h2>` +
-      (rec.length
-        ? `<div class="tmls um">${rec.map(e => linhaDaLista(e, e.ed, 1)).join('')}</div>`
-        : `<ul class="tmul"><li>Busque por qualquer palavra, em português ou inglês: o nome, a classe ou um trecho do texto.</li>` +
-          (`<li>Toque nas palavras sublinhadas para ver a magia ou a regra sem sair da página.</li><li>Numa classe, escolha a subclasse para ver` +
-            ` as duas juntas, nível a nível.</li>`) +
-          `</ul>`) +
-      `</section>`) +
-    (`</div>
- ` +
-      (fav.length
-        ? `<section class="tmg"><h2>Favoritos <small>${fav.length}</small></h2><div class="tmls">${fav.map(e => linhaDaLista(e, e.ed, 1)).join('')}</div></section>`
-        : ''))
+    `<header class="tmcapa"><h1>Tomo das Brasas</h1>` +
+    `<p>Tudo o que está na Forja, em ${X.L.length.toLocaleString('pt-BR')} verbetes para ler com calma.</p></header>\n ` +
+    `<nav class="tmest" aria-label="Seções">` +
+    SECOES_DO_TOMO.map(
+      (s, i) =>
+        `<a href="#tomo/${s[0]}" style="--i:${i}" title="${esc(s[4])}"><span class="ic" aria-hidden="true">${s[3]}</span>` +
+        `<b>${esc(s[1])}</b><small>${n(s[0])}</small></a>`
+    ).join('') +
+    `</nav>\n <div class="tmduo">` +
+    (dia
+      ? `<section><h2>Página aberta hoje</h2>` +
+        `<a class="tmdia" href="${esc(urlDoTomo(dia.c, dia.id, edicao))}"><b>${esc(dia.n)}</b>` +
+        `<small>${esc(secaoDoTomo(dia.c)[2])} · ${esc(dia.m)}</small><span>${esc(X.prox(dia.r, 260))}</span></a>` +
+        `<button class="btn sm" data-a="tmsorte">🎲 Abrir numa página qualquer</button></section>`
+      : '') +
+    `\n <section><h2>${rec.length ? 'Continue lendo' : 'Como estudar por aqui'}</h2>` +
+    (rec.length
+      ? `<div class="tmls um">${rec.map(e => linhaDaLista(e, e.ed, 1)).join('')}</div>`
+      : `<ul class="tmul"><li>Busque por qualquer palavra, em português ou inglês: o nome, a classe ou um trecho do texto.</li>` +
+        `<li>Toque nas palavras sublinhadas para ver a magia ou a regra sem sair da página.</li>` +
+        `<li>Numa classe, escolha a subclasse para ver as duas juntas, nível a nível.</li></ul>`) +
+    `</section></div>\n ` +
+    (fav.length
+      ? `<section class="tmg"><h2>Favoritos <small>${fav.length}</small></h2>` +
+        `<div class="tmls">${fav.map(e => linhaDaLista(e, e.ed, 1)).join('')}</div></section>`
+      : '')
   );
 }
 function rotaDoTomo() {
@@ -1422,15 +1400,14 @@ function desenhaTomo() {
   if (!id) TOMO.c = c;
   else if (c !== 'comparar') TOMO.c = c;
   el.innerHTML =
-    `<div class="tomo"><div class="tmto"><a class="tmvo" href="${c ? '#tomo' : '#inicio'}">← ${c ? 'Tomo das Brasas' : 'Início'}</a>` +
-    (`<div class="tmbu"><input type="search" id="tmq" value="${esc(TOMO.q)}" placeholder="` +
-      (c && c !== 'comparar' ? 'Buscar no Tomo inteiro' : 'Buscar classe, magia, talento, regra…') +
-      `"` +
-      ` aria-label="Buscar no Tomo" autocomplete="off">`) +
-    (`</div><div class="seg tmed" role="group" aria-label="Edição das regras">` +
-      ['24', '14'].map(v => `<button data-a="tmed" data-v="${v}" class="${edicao === v ? 'on' : ''}" aria-pressed="${edicao === v}">20${v}</button>`).join('') +
-      `</div>`) +
-    `</div><div id="tmb" aria-live="off"></div></div>`;
+    `<div class="tomo"><div class="tmto">` +
+    `<a class="tmvo" href="${c ? '#tomo' : '#inicio'}">← ${c ? 'Tomo das Brasas' : 'Início'}</a><div class="tmbu">` +
+    `<input type="search" id="tmq" value="${esc(TOMO.q)}" placeholder="` +
+    (c && c !== 'comparar' ? 'Buscar no Tomo inteiro' : 'Buscar classe, magia, talento, regra…') +
+    `" aria-label="Buscar no Tomo" autocomplete="off"></div>` +
+    `<div class="seg tmed" role="group" aria-label="Edição das regras">` +
+    ['24', '14'].map(v => `<button data-a="tmed" data-v="${v}" class="${edicao === v ? 'on' : ''}" aria-pressed="${edicao === v}">20${v}</button>`).join('') +
+    `</div></div><div id="tmb" aria-live="off"></div></div>`;
   pintaTomo();
 }
 function pintaTomo() {
@@ -1448,23 +1425,27 @@ function pintaTomo() {
     const s = TOMO.qc && ct[TOMO.qc] ? TOMO.qc : '',
       l = s ? r.filter(e => e.c === s) : r;
     elemento.innerHTML =
-      `<header class="tmcab"><div><h1>${r.length ? r.length.toLocaleString('pt-BR') + ' resultado' + (r.length === 1 ? '' : 's') : 'Nada encontrado'}</h1>` +
-      `<p class="mute">${r.length ? 'Para' : 'Nenhum verbete de 20' + edicao + ' tem'} “${esc(TOMO.q.trim())}”${r.length ? ' nas regras de 20' + edicao : ''}.</p>` +
-      (`</div></header>` +
-        (r.length
-          ? `<div class="tmch">` +
-            [['', `Tudo`, r.length], ...SECOES_DO_TOMO.filter(z => ct[z[0]]).map(z => [z[0], z[1], ct[z[0]]])]
-              .map(
-                ([k, n, q]) =>
-                  `<button class="chip${s === k ? ' on' : ''}" data-a="tmqc" data-v="${k}" aria-pressed="${s === k}">${esc(n)} <small>${q}</small></button>`
-              )
-              .join('') +
-            `</div>` +
-            `<div class="tmls tmrs">${l
-              .slice(0, P)
-              .map(e => linhaDaLista(e, edicao, !s))
-              .join('')}</div>${l.length > P ? `<p class="tmir"><button class="btn" data-a="tmmais">Mostrar mais</button></p>` : ''}`
-          : `<p class="tmvz">Tente uma palavra só, o nome em inglês, ou troque a edição das regras ali em cima.</p>`));
+      `<header class="tmcab"><div><h1>` +
+      (r.length ? r.length.toLocaleString('pt-BR') + ' resultado' + (r.length === 1 ? '' : 's') : 'Nada encontrado') +
+      `</h1>` +
+      `<p class="mute">${r.length ? 'Para' : 'Nenhum verbete de 20' + edicao + ' tem'} “${esc(TOMO.q.trim())}` +
+      `”${r.length ? ' nas regras de 20' + edicao : ''}.</p></div></header>` +
+      (r.length
+        ? `<div class="tmch">` +
+          [['', `Tudo`, r.length], ...SECOES_DO_TOMO.filter(z => ct[z[0]]).map(z => [z[0], z[1], ct[z[0]]])]
+            .map(
+              ([k, n, q]) =>
+                `<button class="chip${s === k ? ' on' : ''}" data-a="tmqc" data-v="${k}" aria-pressed="${s === k}">${esc(n)} <small>${q}</small></button>`
+            )
+            .join('') +
+          `</div><div class="tmls tmrs">` +
+          l
+            .slice(0, P)
+            .map(e => linhaDaLista(e, edicao, !s))
+            .join('') +
+          `</div>` +
+          (l.length > P ? `<p class="tmir"><button class="btn" data-a="tmmais">Mostrar mais</button></p>` : '')
+        : `<p class="tmvz">Tente uma palavra só, o nome em inglês, ou troque a edição das regras ali em cima.</p>`);
     return;
   }
   if (!c) elemento.innerHTML = capaDoTomo(edicao);
@@ -1529,8 +1510,10 @@ function abreEspiada(elemento) {
     if (t) texto = `<div class="mdmag">${t.h}</div>`;
   } else if (e.c === 'regras') texto = corpoDoVerbete(e, edicao).h;
   p.innerHTML =
-    `<div class="tmph"><div><b>${esc(e.n)}</b><small>${esc(secaoDoTomo(e.c)[2])}${e.m && e.c !== 'regras' ? ' · ' + esc(e.m) : ''}</small>` +
-    `</div><button class="x" data-a="tmpx" aria-label="Fechar">×</button></div><div class="tmpc">${texto}</div>` +
+    `<div class="tmph">` +
+    `<div><b>${esc(e.n)}</b>` +
+    `<small>${esc(secaoDoTomo(e.c)[2])}${e.m && e.c !== 'regras' ? ' · ' + esc(e.m) : ''}</small></div>` +
+    `<button class="x" data-a="tmpx" aria-label="Fechar">×</button></div><div class="tmpc">${texto}</div>` +
     `<a class="btn sm pri" href="${esc(elemento.getAttribute('href'))}">Abrir verbete</a>`;
   $('#v-tomo').appendChild(p);
   if (innerWidth > 700) {

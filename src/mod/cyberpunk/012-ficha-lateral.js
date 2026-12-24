@@ -29,33 +29,23 @@ function cpLadoPvHTML(ficha, calculo) {
   };
   const editar = soLeitura
     ? ''
-    : `<div class="fl-hp cplv-hp">
-      <input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor` +
-      ` de dano ou cura">
-      <select class="cplv-l" aria-label="Onde acertou">
-        <option value="corpo">Corpo (PB ${protecao('corpo')})</option>
-` +
-      `        <option value="cabeca">Cabeça (PB ${protecao('cabeca')}, ×2)</option>
-        <option value="direto">Direto nos PV</option>
-` +
-      `      </select>
-      <button class="btn sm" data-a="cpLadoPv" data-v="d" style="color:var(--acc)">Dano</button>
-      <button class="btn` +
-      ` sm" data-a="cpLadoPv" data-v="c" style="color:var(--sup)">Cura</button>
-      <button class="btn sm" data-a="cpMorte" title="Resistência` +
-      ` à Morte (${calculo.rm})">💀 ${calculo.rm}</button>
-    </div>`;
+    : `<div class="fl-hp cplv-hp">\n      ` +
+      `<input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor"` +
+      ` aria-label="Valor de dano ou cura">\n      <select class="cplv-l" aria-label="Onde acertou">\n        ` +
+      `<option value="corpo">Corpo (PB ${protecao('corpo')})</option>\n        ` +
+      `<option value="cabeca">Cabeça (PB ${protecao('cabeca')}, ×2)</option>\n        ` +
+      `<option value="direto">Direto nos PV</option>\n      </select>\n      ` +
+      `<button class="btn sm" data-a="cpLadoPv" data-v="d" style="color:var(--acc)">Dano</button>\n      ` +
+      `<button class="btn sm" data-a="cpLadoPv" data-v="c" style="color:var(--sup)">Cura</button>\n      ` +
+      `<button class="btn sm" data-a="cpMorte"` +
+      ` title="Resistência à Morte (${calculo.rm})">💀 ${calculo.rm}</button>\n    </div>`;
   return (
-    `<div class="fl-b fl-pv cplv-pv cp-${classe}">
-    <div class="row" style="justify-content:space-between;align-items:baseline">` +
-    `<small>Pontos de Vida</small><span class="cpest">${nome}</span></div>
-    <b class="fl-pvn">${atual}<span>/${maximo}</span>` +
-    `</b>
-    <div class="cphpbar" style="--gf:${maximo ? (calculo.gf / maximo) * 100 : 50}%"><i style="width:${porcento}%">` +
-    `</i></div>
-    <small class="cplv-gf">Gravemente ferido em ${calculo.gf}</small>
-    ${editar}
-  </div>`
+    `<div class="fl-b fl-pv cplv-pv cp-${classe}">\n    ` +
+    `<div class="row" style="justify-content:space-between;align-items:baseline"><small>Pontos de Vida</small>` +
+    `<span class="cpest">${nome}</span></div>\n    <b class="fl-pvn">${atual}<span>/${maximo}</span></b>\n    ` +
+    `<div class="cphpbar" style="--gf:${maximo ? (calculo.gf / maximo) * 100 : 50}%">` +
+    `<i style="width:${porcento}%"></i></div>\n    ` +
+    `<small class="cplv-gf">Gravemente ferido em ${calculo.gf}</small>\n    ${editar}\n  </div>`
   );
 }
 
@@ -66,19 +56,15 @@ function cpLadoNumerosHTML(ficha, calculo) {
   };
   const bonusIniciativa = cpIniciativaBonus(ficha) + (ficha.cp.papel === 'solo' ? ficha.cp.sol.ini || 0 : 0);
   return (
-    `<div class="fl-st cplv-st">
-    <button data-a="cpIni" title="Rolar iniciativa"><small>Inic.</small><b>${calculo.at.ref + bonusIniciativa}</b>` +
-    `</button>
-    <button data-a="cpRola" data-k="evasao" title="Rolar Evasão"><small>Evasão</small><b>${cpBasePericia(ficha, calculo, 'evasao')}</b>` +
-    `</button>
-    <div title="Metros por turno: MOV × 2"><small>MOV</small><b>${calculo.at.mov}</b></div>
-    <div title="Proteção da armadura` +
-    ` da cabeça"><small>PB cabeça</small><b>${protecao('cabeca')}</b></div>
-    <div title="Proteção da armadura do corpo">` +
-    `<small>PB corpo</small><b>${protecao('corpo')}</b></div>
-    <div title="Humanidade atual / máxima (EMP × 10)">` +
-    `<small>Humanidade</small><b>${calculo.hum}</b></div>
-  </div>`
+    `<div class="fl-st cplv-st">\n    ` +
+    `<button data-a="cpIni" title="Rolar iniciativa"><small>Inic.</small>` +
+    `<b>${calculo.at.ref + bonusIniciativa}</b></button>\n    ` +
+    `<button data-a="cpRola" data-k="evasao" title="Rolar Evasão"><small>Evasão</small>` +
+    `<b>${cpBasePericia(ficha, calculo, 'evasao')}</b></button>\n    ` +
+    `<div title="Metros por turno: MOV × 2"><small>MOV</small><b>${calculo.at.mov}</b></div>\n    ` +
+    `<div title="Proteção da armadura da cabeça"><small>PB cabeça</small><b>${protecao('cabeca')}</b></div>\n    ` +
+    `<div title="Proteção da armadura do corpo"><small>PB corpo</small><b>${protecao('corpo')}</b></div>\n    ` +
+    `<div title="Humanidade atual / máxima (EMP × 10)"><small>Humanidade</small><b>${calculo.hum}</b></div>\n  </div>`
   );
 }
 
@@ -87,8 +73,8 @@ function cpLadoAtributosHTML(ficha, calculo) {
     const efetivo = calculo.at[chave];
     const mudou = efetivo !== ficha.cp.at[chave];
     return (
-      `<button class="cplv-at${mudou ? ' mud' : ''}" data-a="cpRola" data-k="@${chave}" aria-label="Rolar ${esc(nome)}" title="${esc(nome)}">
-` + `      <span>${sigla}</span><b>${efetivo}</b></button>`
+      `<button class="cplv-at${mudou ? ' mud' : ''}" data-a="cpRola" data-k="@${chave}" aria-label="Rolar ${esc(nome)}"` +
+      ` title="${esc(nome)}">\n      <span>${sigla}</span><b>${efetivo}</b></button>`
     );
   }).join('');
   return `<div class="fl-b"><h4>Atributos <small>toque para rolar</small></h4><div class="cplv-ats">${botoes}</div></div>`;
@@ -99,32 +85,29 @@ function cpLadoRecursosHTML(ficha, calculo) {
   const papel = window.CPR.PAPEIS[dados.papel];
   const sorte = dados.at.sor - dados.sorUsada;
   const linhaSorte =
-    `<div class="fl-rs"><span>Sorte</span><span class="fl-n">
-      ${soLeitura ? '' : `<button data-a="cpSor" data-v="1" aria-label="Gastar 1 de Sorte">−</button>`}<b>${sorte}<i>/${dados.at.sor}</i>` +
-    `</b>
-      ${soLeitura ? '' : `<button data-a="cpSor" data-v="0" aria-label="Repor a Sorte" title="Repor no começo da sessão">↺</button>`}</span>` +
-    `</div>`;
+    `<div class="fl-rs"><span>Sorte</span><span class="fl-n">\n      ` +
+    (soLeitura ? '' : `<button data-a="cpSor" data-v="1" aria-label="Gastar 1 de Sorte">−</button>`) +
+    `<b>${sorte}<i>/${dados.at.sor}</i></b>\n      ` +
+    (soLeitura ? '' : `<button data-a="cpSor" data-v="0" aria-label="Repor a Sorte" title="Repor no começo da sessão">↺</button>`) +
+    `</span></div>`;
   const linhaPapel = papel
-    ? `<div class="fl-rs"><span title="${esc(papel.habTx)}">${esc(papel.hab)}</span>
-      <button class="btn sm" data-a="cpRola" data-k="@hab"` + ` aria-label="Rolar ${esc(papel.hab)}">🎲 ${dados.hab}</button></div>`
+    ? `<div class="fl-rs"><span title="${esc(papel.habTx)}">${esc(papel.hab)}</span>\n      ` +
+      `<button class="btn sm" data-a="cpRola" data-k="@hab" aria-label="Rolar ${esc(papel.hab)}">🎲 ${dados.hab}</button>` +
+      `</div>`
     : '';
   return (
-    `<div class="fl-b"><h4>Recursos</h4>${linhaSorte}${linhaPapel}
-    <div class="fl-rs"><span>Pontos de Melhoria</span>` +
-    `<b>${dados.pm}</b></div>
-    <div class="fl-rs"><span>Dinheiro</span><b>${dados.eb} eb</b></div>
-  </div>`
+    `<div class="fl-b"><h4>Recursos</h4>${linhaSorte}${linhaPapel}\n    ` +
+    `<div class="fl-rs"><span>Pontos de Melhoria</span><b>${dados.pm}</b></div>\n    ` +
+    `<div class="fl-rs"><span>Dinheiro</span><b>${dados.eb} eb</b></div>\n  </div>`
   );
 }
 
 function cpLadoHTML(ficha, calculo) {
   return (
-    `<aside class="flado cplado" aria-label="Resumo de ${esc(ficha.nome || '')}">
-    ${cpLadoPvHTML(ficha, calculo)}` +
-    `${cpLadoEfeitosHTML(ficha)}${cpLadoNumerosHTML(ficha, calculo)}${cpLadoAtributosHTML(ficha, calculo)}` +
-    `${cpLadoRecursosHTML(ficha, calculo)}
-` +
-    `  </aside>`
+    `<aside class="flado cplado"` +
+    ` aria-label="Resumo de ${esc(ficha.nome || '')}">\n   ` +
+    ` ${cpLadoPvHTML(ficha, calculo)}${cpLadoEfeitosHTML(ficha)}${cpLadoNumerosHTML(ficha, calculo)}${cpLadoAtributosHTML(ficha, calculo)}${cpLadoRecursosHTML(ficha, calculo)}` +
+    `\n  </aside>`
   );
 }
 

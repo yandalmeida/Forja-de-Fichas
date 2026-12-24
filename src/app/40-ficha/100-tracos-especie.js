@@ -27,16 +27,17 @@ function defesaEspecieHTML(ficha) {
   if (tracos.van && tracos.van.length) it.push(['Vantagem em', tracos.van.join('; ')]);
   if (!it.length) return '';
   return (
-    `<div class="card"><h3>Defesas e sentidos <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(especieDe(ficha).n)}</span>` +
-    (`</h3>` +
-      it
-        .map(
-          ([a, b]) =>
-            `<div class="row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)">` +
-            `<span class="mute">${a}</span><b style="text-align:right">${esc(b)}</b></div>`
-        )
-        .join('') +
-      `</div>`)
+    `<div class="card">` +
+    `<h3>Defesas e sentidos ` +
+    `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(especieDe(ficha).n)}</span></h3>` +
+    it
+      .map(
+        ([a, b]) =>
+          `<div class="row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)">` +
+          `<span class="mute">${a}</span><b style="text-align:right">${esc(b)}</b></div>`
+      )
+      .join('') +
+    `</div>`
   );
 }
 function especieHTML(ficha, contas) {
@@ -45,7 +46,9 @@ function especieHTML(ficha, contas) {
   if (!tracos)
     return especie && especie.n
       ? `<div class="card"><h3>Traços de ${esc(especie.n)} ${especie.pk ? seloHTML(especie.pk) : ''}</h3>` +
-          `${especie.nota ? `<p style="margin:0">${esc(especie.nota)}</p>` : ''}${caracteristicaLista(ficha, 'e')}${caracteristicaBotaoEspecie(ficha)}${caracteristicasRemovidasHTML(ficha, 'e')}</div>`
+          (especie.nota ? `<p style="margin:0">${esc(especie.nota)}</p>` : '') +
+          `${caracteristicaLista(ficha, 'e')}${caracteristicaBotaoEspecie(ficha)}${caracteristicasRemovidasHTML(ficha, 'e')}` +
+          `</div>`
       : '';
   const ER = nivelMaximo(ficha) > 20 && window.EPICO.RACA[ficha.especie + (ficha.sis === '2014' && window.EPICO.RACA[ficha.especie + '_14'] ? '_14' : '')],
     titulo = ER ? [...(tracos.tr || []), [ER[0] + ' (épico)', ER[1], 25]] : tracos.tr || [],
@@ -59,44 +62,44 @@ function especieHTML(ficha, contas) {
       tracos.imu && tracos.imu.length ? 'Imunidade: ' + tracos.imu.join(', ') : ''
     ].filter(Boolean);
   return (
-    `<div class="card"><h3>Traços de ${esc(especie.n)} ${especie.pk ? seloHTML(especie.pk) : ''}<a class="btn sm ghost" href="#tomo/especies/` +
-    `${esc(encodeURIComponent(ficha.especie))}${ficha.sis === '2014' ? '/2014' : ''}">📚` +
-    ` Estudar</a>` +
-    (`</h3>` +
-      (tracos.esc
-        ? `<div style="margin-bottom:10px"><label for="espesc">${tracos.esc.lab}</label><select id="espesc" data-f="espEsc" data-r>` +
-          `<option value="">— escolher —</option>${Object.entries(tracos.esc.op)
-            .map(([k, v]) => `<option value="${k}"${ficha.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
-            .join('')}</select>` +
-          `</div>`
-        : '') +
-      (sen.length ? `<p class="mute" style="font-size:14px;margin-top:0">${esc(sen.join(' · '))}</p>` : '') +
-      on
-        .map(x => {
-          const kk = 'e:' + ficha.especie + ':' + x[0],
-            ov = (ficha.txt || {})[kk],
-            fe = edicaoDaCaracteristica(ficha, kk);
-          if (fe.off) return '';
-          return (
-            `<div class="ft"><span class="lv">${x[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || x[0])}</b>` +
-            (ov != null || (ficha.fe && ficha.fe[kk]) ? ' <em>· editada</em>' : '') +
-            `<p>${esc(ov != null ? ov : x[1])}</p>` +
-            (/truque|magias\b|conjura/i.test(x[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(x[0])
-              ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(x[1]) ? 'mago' : ''}" data-tag="${esc(especie.n)}" data-livre="1">✨ Escolher` +
-                ` magia da espécie</button>`
-              : '') +
-            `</div>` +
-            (`<div class="col-x"><button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(x[1])}" data-n="${esc(x[0])}" aria-label="Editar` +
-              ` ${esc(x[0])}" title="Editar nome, texto e usos">✎</button>`) +
-            (`<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || x[0])}" aria-label="Remover ${esc(fe.n || x[0])}" title="Remover` +
-              ` da ficha">×</button>`) +
-            `</div></div>`
-          );
-        })
-        .join('') +
-      (pr.length ? `<p class="mute" style="font-size:14px;margin:10px 0 0">${pr.map(x => 'No nível ' + x[2] + ': ' + x[0]).join(' · ')}.</p>` : '') +
-      ((tracos.rs || []).length ? '<p class="mute" style="font-size:14px;margin:10px 0 0">Usos ficam em Recursos, na aba Combate.</p>' : '') +
-      `${caracteristicaLista(ficha, 'e')}${caracteristicaBotaoEspecie(ficha)}${caracteristicasRemovidasHTML(ficha, 'e')}${especieExtrasHTML(ficha, contas, tracos, especie)}</div>`)
+    `<div class="card"><h3>Traços de ${esc(especie.n)} ${especie.pk ? seloHTML(especie.pk) : ''}` +
+    `<a class="btn sm ghost" href="#tomo/especies/${esc(encodeURIComponent(ficha.especie))}${ficha.sis === '2014' ? '/2014' : ''}` +
+    `">📚 Estudar</a></h3>` +
+    (tracos.esc
+      ? `<div style="margin-bottom:10px"><label for="espesc">${tracos.esc.lab}</label>` +
+        `<select id="espesc" data-f="espEsc" data-r><option value="">— escolher —</option>` +
+        Object.entries(tracos.esc.op)
+          .map(([k, v]) => `<option value="${k}"${ficha.espEsc === k ? ' selected' : ''}>${v[0]}${v[1] ? ` (${v[1]})` : ''}</option>`)
+          .join('') +
+        `</select></div>`
+      : '') +
+    (sen.length ? `<p class="mute" style="font-size:14px;margin-top:0">${esc(sen.join(' · '))}</p>` : '') +
+    on
+      .map(x => {
+        const kk = 'e:' + ficha.especie + ':' + x[0],
+          ov = (ficha.txt || {})[kk],
+          fe = edicaoDaCaracteristica(ficha, kk);
+        if (fe.off) return '';
+        return (
+          `<div class="ft"><span class="lv">${x[2] || '—'}</span><div><b data-a="togdesc">${esc(fe.n || x[0])}</b>` +
+          (ov != null || (ficha.fe && ficha.fe[kk]) ? ' <em>· editada</em>' : '') +
+          `<p>${esc(ov != null ? ov : x[1])}</p>` +
+          (/truque|magias\b|conjura/i.test(x[1]) && /linhagem|truque|legado|heran|magia|psi[ôo]nic|infernal/i.test(x[0])
+            ? `<button class="btn sm" data-a="catmag" data-l="${/de mago/i.test(x[1]) ? 'mago' : ''}" data-tag="${esc(especie.n)}"` +
+              ` data-livre="1">✨ Escolher magia da espécie</button>`
+            : '') +
+          `</div><div class="col-x">` +
+          `<button class="x" data-a="edtx" data-t="txt" data-k="${esc(kk)}" data-o="${esc(x[1])}" data-n="${esc(x[0])}"` +
+          ` aria-label="Editar ${esc(x[0])}" title="Editar nome, texto e usos">✎</button>` +
+          `<button class="x" data-a="ferem" data-k="${esc(kk)}" data-n="${esc(fe.n || x[0])}"` +
+          ` aria-label="Remover ${esc(fe.n || x[0])}" title="Remover da ficha">×</button></div></div>`
+        );
+      })
+      .join('') +
+    (pr.length ? `<p class="mute" style="font-size:14px;margin:10px 0 0">${pr.map(x => 'No nível ' + x[2] + ': ' + x[0]).join(' · ')}.</p>` : '') +
+    ((tracos.rs || []).length ? '<p class="mute" style="font-size:14px;margin:10px 0 0">Usos ficam em Recursos, na aba Combate.</p>' : '') +
+    `${caracteristicaLista(ficha, 'e')}${caracteristicaBotaoEspecie(ficha)}${caracteristicasRemovidasHTML(ficha, 'e')}${especieExtrasHTML(ficha, contas, tracos, especie)}` +
+    `</div>`
   );
 }
 function especieExtrasHTML(ficha, contas, tracos, sp) {
@@ -112,24 +115,30 @@ function especieExtrasHTML(ficha, contas, tracos, sp) {
             d = MAGIAS_DND.porNome[m.n.toLowerCase()];
           return (
             `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">` +
-            (`<span style="flex:1;min-width:0">${esc(m.n)} <span class="mute" style="font-size:13px">· ` +
-              (m.u === 'vontade' ? 'normal' : m.u === 'curto' ? '1×/descanso curto' : m.u === 'pb' ? contas.pb + '×/descanso longo' : '1×/descanso longo') +
-              `${m.nv > 1 ? ' · nível ' + m.nv : ''}${d ? '' : ' · não está no catálogo'}</span>`) +
-            `</span>${tem ? '<span class="mute">✓ na ficha</span>' : ok && d ? `<button class="btn sm" data-a="espmag" data-v="${i}">+ Na ficha</button>` : ''}</div>`
+            `<span style="flex:1;min-width:0">${esc(m.n)} <span class="mute" style="font-size:13px">· ` +
+            (m.u === 'vontade' ? 'normal' : m.u === 'curto' ? '1×/descanso curto' : m.u === 'pb' ? contas.pb + '×/descanso longo' : '1×/descanso longo') +
+            `${m.nv > 1 ? ' · nível ' + m.nv : ''}${d ? '' : ' · não está no catálogo'}</span></span>` +
+            (tem ? '<span class="mute">✓ na ficha</span>' : ok && d ? `<button class="btn sm" data-a="espmag" data-v="${i}">+ Na ficha</button>` : '') +
+            `</div>`
           );
         })
         .join('') +
       `</div>`;
   if ((tracos.nat || []).length)
-    o += `<div style="margin-top:10px"><b style="font-size:14px">Ataques naturais</b>${tracos.nat
-      .map((a, i) => {
-        const tem = ficha.armas.some(x => x.nome === a.n);
-        return (
-          `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">` +
-          `<span style="flex:1">${esc(a.n)} <span class="mute" style="font-size:13px">· ${esc(a.dado)} ${esc(a.tipo)}</span>` +
-          `</span>${tem ? '<span class="mute">✓ nas armas</span>' : `<button class="btn sm" data-a="espnat" data-v="${i}">+ Nas armas</button>`}</div>`
-        );
-      })
-      .join('')}</div>`;
+    o +=
+      `<div style="margin-top:10px"><b style="font-size:14px">Ataques naturais</b>` +
+      tracos.nat
+        .map((a, i) => {
+          const tem = ficha.armas.some(x => x.nome === a.n);
+          return (
+            `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">` +
+            `<span style="flex:1">${esc(a.n)} ` +
+            `<span class="mute" style="font-size:13px">· ${esc(a.dado)} ${esc(a.tipo)}</span></span>` +
+            (tem ? '<span class="mute">✓ nas armas</span>' : `<button class="btn sm" data-a="espnat" data-v="${i}">+ Nas armas</button>`) +
+            `</div>`
+          );
+        })
+        .join('') +
+      `</div>`;
   return o;
 }

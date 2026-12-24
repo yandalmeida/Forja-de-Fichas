@@ -45,25 +45,24 @@ function tokenPreviaHTML(ficha, px, img) {
   const cor = corDoAnel(ficha) || corDoTema(ficha) || '#b3263a',
     im = img !== undefined ? img : ficha.tokImg || ficha.foto;
   return (
-    `<span class="tkprev" style="width:${px}px;height:${px}px"><span class="tkr ${anelClasse(ficha.tokAnel)}" style="${anelVariaveis(cor, ficha.tokAnel)}">` +
-    (`<span class="tki" style="` +
-      (im
-        ? `background-image:url('${imagemSegura(im)}')${im === ficha.foto ? fotoAntecedenteEstilo(ficha) : ''}`
-        : `background:${esc(cor)};font-size:${Math.round(px / 3)}px`) +
-      `">` +
-      (im
-        ? ''
-        : esc(
-            String(ficha.nome || '?')
-              .trim()
-              .split(/\s+/)
-              .map(w => w[0] || '')
-              .join('')
-              .slice(0, 2)
-              .toUpperCase()
-          )) +
-      `</span>`) +
-    `</span></span>`
+    `<span class="tkprev" style="width:${px}px;height:${px}px">` +
+    `<span class="tkr ${anelClasse(ficha.tokAnel)}" style="${anelVariaveis(cor, ficha.tokAnel)}"><span class="tki" style="` +
+    (im
+      ? `background-image:url('${imagemSegura(im)}')${im === ficha.foto ? fotoAntecedenteEstilo(ficha) : ''}`
+      : `background:${esc(cor)};font-size:${Math.round(px / 3)}px`) +
+    `">` +
+    (im
+      ? ''
+      : esc(
+          String(ficha.nome || '?')
+            .trim()
+            .split(/\s+/)
+            .map(w => w[0] || '')
+            .join('')
+            .slice(0, 2)
+            .toUpperCase()
+        )) +
+    `</span></span></span>`
   );
 }
 const tamanhoDoToken = f => {

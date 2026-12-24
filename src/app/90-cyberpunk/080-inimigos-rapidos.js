@@ -14,7 +14,8 @@ function cpInimigoPainelHTML(token) {
   if (dados.veic || dados.netp || dados.cob) return '';
   const id = esc(token.id);
   return (
-    `<div class="mpmont row" style="gap:6px"><button class="btn sm" data-a="cpInimigoEdita" data-v="${id}">✏ Editar inimigo</button>` +
+    `<div class="mpmont row" style="gap:6px">` +
+    `<button class="btn sm" data-a="cpInimigoEdita" data-v="${id}">✏ Editar inimigo</button>` +
     `<button class="btn sm" data-a="cpInimigoDuplica" data-v="${id}">➕ Duplicar</button></div>`
   );
 }

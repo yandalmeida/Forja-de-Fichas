@@ -15,21 +15,25 @@ function precoDoMes(texto) {
 }
 function custoDoMesHTML(dados) {
   const listas =
-    `<datalist id="cpvida-dl">${itensDeVida()
+    `<datalist id="cpvida-dl">` +
+    itensDeVida()
       .filter(m => !ehMoradia(m))
       .map(m => `<option value="${esc(m[1])}">${m[2]} eb/mês</option>`)
-      .join('')}</datalist>` +
-    `<datalist id="cpcasa-dl">${itensDeVida()
+      .join('') +
+    `</datalist><datalist id="cpcasa-dl">` +
+    itensDeVida()
       .filter(ehMoradia)
       .map(m => `<option value="${esc(m[1])}">${m[2]} eb/mês</option>`)
-      .join('')}</datalist>`;
+      .join('') +
+    `</datalist>`;
   const total = precoDoMes(dados.vida) + precoDoMes(dados.casa);
   if (!total) return listas + '<p class="mute" style="margin:6px 0 0;font-size:13px">Escolha da lista para o site calcular o custo do mês.</p>';
   return (
-    listas +
-    `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>Custo por mês: <b>${total.toLocaleString('pt-BR')} eb</b></span>` +
+    `${listas}` +
+    `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>Custo por mês: ` +
+    `<b>${total.toLocaleString('pt-BR')} eb</b></span>` +
     (soLeitura ? '' : cpBotaoHTML('cpPagaMes', 'Pagar o mês', `data-v="${total}"`, 'btn sm')) +
-    '</div>'
+    `</div>`
   );
 }
 
@@ -39,14 +43,17 @@ function cpEquipHTML(ficha, partes, seletor) {
   const catalogo = window.CPR;
   const mercado = soLeitura
     ? ''
-    : `<div class="row cpmk0">${cpBotaoHTML('cmkAbre', '💰 Mercado Noturno', '', 'btn pri')}
-    <span class="mute">Armas, armaduras, cyberware, granadas, equipamento e serviços com os preços do livro.</span></div>`;
+    : `<div class="row cpmk0">${cpBotaoHTML('cmkAbre', '💰 Mercado Noturno', '', 'btn pri')}\n    ` +
+      `<span class="mute">Armas, armaduras, cyberware, granadas, equipamento e serviços com os preços do livro.</span></div>`;
   const opcoesDeArma = catalogo.ARMAS.filter(a => cpFonteLiberada(dados.fontes, a[0]))
     .map(a => `<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`)
     .join('');
-  const armas = `<div class="card cpbox cpeq-armas"><h3>Armas</h3>
-    ${partes.armas ? `<div class="cparmas">${partes.armas}</div>` : '<p class="mute" style="margin:0">Nenhuma arma.</p>'}
-    ${seletor('cpArmaSel', 'Arma do catálogo', `<option value="">Arma do catálogo…</option>${opcoesDeArma}`, cpBotaoHTML('cpAdd', '+ Arma', 'data-t="arma"'))}</div>`;
+  const armas =
+    `<div class="card cpbox cpeq-armas"><h3>Armas</h3>\n    ` +
+    (partes.armas ? `<div class="cparmas">${partes.armas}</div>` : '<p class="mute" style="margin:0">Nenhuma arma.</p>') +
+    `\n    ` +
+    seletor('cpArmaSel', 'Arma do catálogo', `<option value="">Arma do catálogo…</option>${opcoesDeArma}`, cpBotaoHTML('cpAdd', '+ Arma', 'data-t="arma"')) +
+    `</div>`;
   const armadura = `<div class="card cpbox"><h3>Armadura</h3><div class="grid cp2">${partes.armad}</div></div>`;
   const itensDoCatalogo = (catalogo.ITENS || []).filter(i => cpFonteLiberada(dados.fontes, i[0]));
   const escolherItem =
@@ -54,25 +61,28 @@ function cpEquipHTML(ficha, partes, seletor) {
       ? seletor(
           'cpItemSel',
           'Item',
-          `<option value="">Item do catálogo…</option>${itensDoCatalogo.map(i => `<option value="${i[0]}">${esc(i[1])} · ${i[2]} eb</option>`).join('')}`,
+          `<option value="">Item do catálogo…</option>` + itensDoCatalogo.map(i => `<option value="${i[0]}">${esc(i[1])} · ${i[2]} eb</option>`).join(''),
           cpBotaoHTML('cpAdd', '+ Item', 'data-t="item"')
         )
       : '';
   const desativa = soLeitura ? ' disabled' : '';
-  const equipamento = `<div class="card cpbox"><h3>Equipamento e roupas</h3>${escolherItem}
-    <textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:180px"${desativa}>${esc(dados.equip)}</textarea></div>`;
+  const equipamento =
+    `<div class="card cpbox"><h3>Equipamento e roupas</h3>${escolherItem}\n    ` +
+    `<textarea data-cp="equip" aria-label="Equipamento e roupas"` +
+    ` style="min-height:180px"${desativa}>${esc(dados.equip)}</textarea></div>`;
   const recursos =
-    `<div class="card cpbox"><h3>Recursos</h3><div class="cprec">
-    <label>Dinheiro (eb) ` +
-    `${cpCampoHTML('eb', dados.eb, { n: 1, lab: 'Dinheiro' })}</label>
-    <label>Reputação ${cpCampoHTML('rep', dados.rep, { n: 1, lab: 'Reputação' })}</label>
-` +
-    `    <label>Estilo de vida (comida) <input data-cp="vida" list="cpvida-dl" value="${esc(dados.vida)}" aria-label="Estilo de vida"` +
-    `${desativa}></label>
-    <label>Moradia <input data-cp="casa" list="cpcasa-dl" value="${esc(dados.casa)}" aria-label="Moradia"` +
-    `${desativa}></label></div>${custoDoMesHTML(dados)}</div>`;
-  return `${mercado}<div class="cpeq">${armas}${armadura}<div class="card cpbox cpeq-veic">${cpVeiculoHTML(ficha)}</div>
-    <div class="cpduas">${equipamento}${recursos}</div></div>`;
+    `<div class="card cpbox"><h3>Recursos</h3><div class="cprec">\n    ` +
+    `<label>Dinheiro (eb) ${cpCampoHTML('eb', dados.eb, { n: 1, lab: 'Dinheiro' })}</label>\n    ` +
+    `<label>Reputação ${cpCampoHTML('rep', dados.rep, { n: 1, lab: 'Reputação' })}</label>\n    ` +
+    `<label>Estilo de vida (comida) ` +
+    `<input data-cp="vida" list="cpvida-dl" value="${esc(dados.vida)}" aria-label="Estilo de vida"${desativa}>` +
+    `</label>\n    <label>Moradia ` +
+    `<input data-cp="casa" list="cpcasa-dl" value="${esc(dados.casa)}" aria-label="Moradia"${desativa}></label>` +
+    `</div>${custoDoMesHTML(dados)}</div>`;
+  return (
+    `${mercado}<div class="cpeq">${armas}${armadura}<div class="card cpbox cpeq-veic">${cpVeiculoHTML(ficha)}</div>\n    ` +
+    `<div class="cpduas">${equipamento}${recursos}</div></div>`
+  );
 }
 
 /* ---------- Fluxovida ---------- */
@@ -124,11 +134,10 @@ function cpFluxoSorteia(chave) {
 function cpFluxoCampoHTML(ficha, chave) {
   const titulo = cpFluxoTitulo(ficha, chave);
   return (
-    `<label class="cpfx"><span>${esc(titulo)}</span><span class="row" style="gap:6px;flex-wrap:nowrap">
-    ` +
-    `${cpCampoHTML('fluxo.' + chave, ficha.cp.fluxo[chave] || '', { lab: titulo })}` +
-    `${cpBotaoHTML('cpFluxo', '🎲', 'data-k="' + chave + '" aria-label="Rolar ' + esc(titulo) + '"', 'btn sm ghost')}</span>` +
-    `</label>`
+    `<label class="cpfx"><span>${esc(titulo)}</span><span class="row" style="gap:6px;flex-wrap:nowrap">\n    ` +
+    cpCampoHTML('fluxo.' + chave, ficha.cp.fluxo[chave] || '', { lab: titulo }) +
+    cpBotaoHTML('cpFluxo', '🎲', 'data-k="' + chave + '" aria-label="Rolar ' + esc(titulo) + '"', 'btn sm ghost') +
+    `</span></label>`
   );
 }
 
@@ -140,14 +149,22 @@ function cpFluxoGrupos(ficha) {
 }
 
 function cpFluxoHTML(ficha) {
-  return `<div class="cpfluxos">${cpFluxoGrupos(ficha)
-    .map(([titulo, chaves], g) => {
-      const vazios = chaves.filter(chave => !ficha.cp.fluxo[chave]).length;
-      const rolarVazios = soLeitura || !vazios ? '' : cpBotaoHTML('cpFluxoVazios', '🎲 Rolar os ' + vazios + ' vazios', 'data-g="' + g + '"', 'btn sm ghost');
-      return `<div class="card cpbox"><h3>${esc(titulo)}</h3><div class="cpfluxo">${chaves.map(chave => cpFluxoCampoHTML(ficha, chave)).join('')}</div>
-      ${rolarVazios ? `<div class="row" style="justify-content:flex-end">${rolarVazios}</div>` : ''}</div>`;
-    })
-    .join('')}</div>`;
+  return (
+    `<div class="cpfluxos">` +
+    cpFluxoGrupos(ficha)
+      .map(([titulo, chaves], g) => {
+        const vazios = chaves.filter(chave => !ficha.cp.fluxo[chave]).length;
+        const rolarVazios = soLeitura || !vazios ? '' : cpBotaoHTML('cpFluxoVazios', '🎲 Rolar os ' + vazios + ' vazios', 'data-g="' + g + '"', 'btn sm ghost');
+        return (
+          `<div class="card cpbox"><h3>${esc(titulo)}</h3>` +
+          `<div class="cpfluxo">${chaves.map(chave => cpFluxoCampoHTML(ficha, chave)).join('')}</div>\n      ` +
+          (rolarVazios ? `<div class="row" style="justify-content:flex-end">${rolarVazios}</div>` : '') +
+          `</div>`
+        );
+      })
+      .join('') +
+    `</div>`
+  );
 }
 
 Object.assign(act, {

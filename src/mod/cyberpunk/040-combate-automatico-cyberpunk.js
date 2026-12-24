@@ -157,11 +157,11 @@ function cpDanoRolaTexto(P) {
     const L = Array.from({ length: t.n }, () => 1 + Math.floor(Math.random() * t.s));
     if (t.s === 6) seis += L.filter(x => x === 6).length;
     v += t.g * L.reduce((a, b) => a + b, 0);
-    p.push(sn + t.n + 'd' + t.s + ' (' + L.map(x => '<b>' + x + '</b>').join(' + ') + ')');
+    p.push(sn + t.n + 'd' + t.s + ' (' + L.map(x => `<b>${x}</b>`).join(' + ') + ')');
     marcas.push(cpDadosMarca(t.s, L));
   });
   const tot = Math.max(0, v * P.x);
-  return { v: tot, cr: seis >= 2, tx: p.join('') + (P.x > 1 ? ' × ' + P.x : '') + ' = <b>' + tot + '</b>' + marcas.join('') };
+  return { v: tot, cr: seis >= 2, tx: `${p.join('')}${P.x > 1 ? ' × ' + P.x : ''} = <b>${tot}</b>${marcas.join('')}` };
 }
 function cpDanoMesa(id) {
   const objeto = OBJETOS_DA_MESA.m.get(id);
@@ -183,7 +183,7 @@ function cpDanoMesa(id) {
       rd = cpRodada();
     if (fr && (!rd || f.cp.fracoR !== rd)) {
       v += fr;
-      R_.tx += ' + Ponto Fraco ' + fr + ' = <b>' + v + '</b>';
+      R_.tx += ` + Ponto Fraco ${fr} = <b>${v}</b>`;
       if (rd) {
         f.cp.fracoR = rd;
         salvaFicha(f);
@@ -456,7 +456,7 @@ Object.assign(act, {
     mostraRolagem({
       label: 'Iniciativa',
       total: contas.at.ref + b + s + d,
-      det: cpConta({ d: [d], total: contas.at.ref + b + s + d }, T) + '<br><small class="cpnota">Na iniciativa o d10 não explode nem implode.</small>'
+      det: `${cpConta({ d: [d], total: contas.at.ref + b + s + d }, T)}<br><small class="cpnota">Na iniciativa o d10 não explode nem implode.</small>`
     });
   },
   cpDanoBriga() {
@@ -641,7 +641,7 @@ Object.assign(act, {
             ' contra TCO ' +
             ficha.cp.at.tco +
             (d === 10 ? ' · 10 sempre falha' : vive ? ' · menor que a TCO: continua vivo' : ' · não ficou abaixo da TCO')
-        ) + (vive ? '<br>O próximo teste terá +' + (pen + 1) + '.' : ''),
+        ) + (vive ? `<br>O próximo teste terá +${pen + 1}.` : ''),
       nat: vive ? undefined : 1
     });
   },

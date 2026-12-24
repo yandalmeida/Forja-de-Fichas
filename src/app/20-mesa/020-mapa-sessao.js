@@ -231,18 +231,17 @@ function seletorDeTamanho(at, val, pre, chave) {
     `<select ${at} data-tams="${esc(chave || '')}">` +
     (pre ? `<option value="${pre[0]}"${!v ? ' selected' : ''}>${pre[1]}</option>` : '') +
     TAMANHOS_DO_TOKEN.map(([k, n]) => `<option value="${k}"${!cust && v === k ? ' selected' : ''}>${n}</option>`).join('') +
-    `<option` +
-    ` data-cust value="${v || 1}"${cust ? ' selected' : ''}>Personalizado…</option>` +
-    `</select>`
+    `<option data-cust value="${v || 1}"${cust ? ' selected' : ''}>Personalizado…</option></select>`
   );
 }
 function caixaDeTamanho(val, chave) {
   const v = +val || 1,
     cust = +val > 0 && (!TAMANHOS_DO_TOKEN.some(x => x[0] === v) || (!!chave && tamanhoPersonalizado === chave));
   return (
-    `<div class="tamx"${cust ? '' : ' hidden'}><input type="range" data-tamn min="${TAMANHO_MIN}" max="${Math.max(8, Math.min(TAMANHO_MAX, v))}"` +
-    ` step="0.1" value="${v}" aria-label="Tamanho livre">` +
-    `<input type="number" data-tamn min="${TAMANHO_MIN}" max="${TAMANHO_MAX}" step="0.1" inputmode="decimal" value="${v}" aria-label="Tamanho em quadrados">` +
-    `<small>${tamanhoDica(v)}</small></div>`
+    `<div class="tamx"${cust ? '' : ' hidden'}>` +
+    `<input type="range" data-tamn min="${TAMANHO_MIN}" max="${Math.max(8, Math.min(TAMANHO_MAX, v))}" step="0.1"` +
+    ` value="${v}" aria-label="Tamanho livre">` +
+    `<input type="number" data-tamn min="${TAMANHO_MIN}" max="${TAMANHO_MAX}" step="0.1" inputmode="decimal" value="${v}"` +
+    ` aria-label="Tamanho em quadrados"><small>${tamanhoDica(v)}</small></div>`
   );
 }

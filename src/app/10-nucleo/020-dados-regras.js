@@ -180,10 +180,11 @@ const propriedadesDaArma = n =>
     .split(' ')
     .filter(k => PROPRIEDADES_DA_ARMA.some(p => p[0] === k));
 const armaOpcoes = sel =>
-  `<option value="">Nenhuma</option>${ARMAS_DND.slice()
+  `<option value="">Nenhuma</option>` +
+  ARMAS_DND.slice()
     .sort((a, b) => a[0].localeCompare(b[0], 'pt'))
     .map(x => `<option value="${x[0]}"${sel === x[0] ? ' selected' : ''}>${x[0]} (${x[1]} ${x[2]})</option>`)
-    .join('')}`;
+    .join('');
 /* ---- munição ligada à arma ----
    w.mun: undefined = ainda não escolheu · '' = não contar · id do item. item.mid = id, item.unp = unidades por pacote, item.mg = gastas */
 const FOGO = ['Mosquete', 'Pistola'];
@@ -202,12 +203,11 @@ function municaoPode(ficha, arma, go) {
     trava = SESSAO && !SESSAO.souMestre && tokenDaFichaAberta() && economiaLigada(tokenDaFichaAberta()) && limiteDeAcoesLigado();
   COMBATE.munGo = go;
   abreJanela(
-    `<h3>Sem munição</h3><p><b>${esc(arma.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
-      (`<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>` +
-        (trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>') +
-        `<button` +
-        ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
-      `</div>`
+    `<h3>Sem munição</h3><p><b>${esc(arma.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p>` +
+      `<div style="display:grid;gap:8px">` +
+      `<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>` +
+      (trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>') +
+      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
   );
   return false;
 }
@@ -234,18 +234,17 @@ function municaoLinha(ficha, w, i) {
   const q = +x.q || 0,
     rec = !FOGO.includes(armaBase(w)) && (+x.mg || 0) > 1 ? Math.floor(x.mg / 2) : 0;
   return (
-    `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(x.n)}: <b>${q}</b>` +
-    (`</span>` +
-      (ro
-        ? ''
-        : `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="-1" aria-label="Tirar uma">−</button><button class="x" data-a="munq"` +
-          ` data-v="${esc(x.mid)}" data-k="1" aria-label="Somar uma">+</button>` +
-          (`<button class="x" data-a="munlig" data-v="${i}" aria-label="Mudar a munição" title="Mudar a munição">✎</button>` +
-            (rec
-              ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(x.mid)}" title="Depois do combate, dá para recuperar metade do que foi disparado">↩` +
-                ` Recuperar ${rec}</button>`
-              : ''))) +
-      `</span>`)
+    `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(x.n)}: <b>${q}</b></span>` +
+    (ro
+      ? ''
+      : `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="-1" aria-label="Tirar uma">−</button>` +
+        `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="1" aria-label="Somar uma">+</button>` +
+        `<button class="x" data-a="munlig" data-v="${i}" aria-label="Mudar a munição" title="Mudar a munição">✎</button>` +
+        (rec
+          ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(x.mid)}"` +
+            ` title="Depois do combate, dá para recuperar metade do que foi disparado">↩ Recuperar ${rec}</button>`
+          : '')) +
+    `</span>`
   );
 }
 function armaInfoHTML(nome, ficha) {
@@ -259,18 +258,15 @@ function armaInfoHTML(nome, ficha) {
     tem = ficha && M && !!maestriaDaArma(ficha, nome, { nome: nome, base: nome });
   return [
     p.length ? '<b>Propriedades:</b> ' + esc(p.join(', ')) : '',
-    r ? '<b>Alcance:</b> ' + r.map(x => String(x).replace('.', ',')).join('/') + ' m' : '',
+    r ? `<b>Alcance:</b> ${r.map(x => String(x).replace('.', ',')).join('/')} m` : '',
     M
-      ? '<b>Maestria:</b> ' +
-        esc(M[0]) +
-        ' — ' +
-        esc(M[1]) +
+      ? `<b>Maestria:</b> ${esc(M[0])} — ${esc(M[1])}` +
         (ficha
           ? ficha.sis === '2014'
             ? ' <span class="mute">(só na regra 2024)</span>'
             : tem
               ? ' <span style="color:var(--ok)">✓ você tem</span>'
-              : ' <span class="mute">(vale se você tiver maestria com ' + esc(nome) + ')</span>'
+              : ` <span class="mute">(vale se você tiver maestria com ${esc(nome)})</span>`
           : '')
       : ''
   ]

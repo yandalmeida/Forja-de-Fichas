@@ -267,14 +267,15 @@ function cpVidaHTML(f) {
     at = +f.pv.atual || 0,
     p = Math.max(0, Math.min(100, contas.pv ? (at / contas.pv) * 100 : 0));
   return (
-    `<div class="vida"><span>PV ${at}/${contas.pv}</span><i><u class="${contas.ferido === 'grave' || contas.ferido === 'mortal' ? 'pessimo' : p < 75 ? 'mal' : ''}"` +
-    (` style="width:${p}%"></u></i>` +
-      (contas.ferido === 'mortal'
-        ? '<span>Mortalmente ferido</span>'
-        : contas.ferido === 'grave'
-          ? '<span>Gravemente ferido</span>'
-          : `<span>Humanidade ${contas.hum}</span>`) +
-      `</div>`)
+    `<div class="vida"><span>PV ${at}/${contas.pv}</span><i><u class="` +
+    (contas.ferido === 'grave' || contas.ferido === 'mortal' ? 'pessimo' : p < 75 ? 'mal' : '') +
+    `" style="width:${p}%"></u></i>` +
+    (contas.ferido === 'mortal'
+      ? '<span>Mortalmente ferido</span>'
+      : contas.ferido === 'grave'
+        ? '<span>Gravemente ferido</span>'
+        : `<span>Humanidade ${contas.hum}</span>`) +
+    `</div>`
   );
 }
 function cpD10(n) {

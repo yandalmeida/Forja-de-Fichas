@@ -67,8 +67,9 @@ function abreMenu(botao, itens) {
   menu.innerHTML = itens
     .map(
       i =>
-        `<button role="menuitem" data-a="${i.acao}"${i.valor ? ` data-v="${esc(i.valor)}"` : ''}${i.atual ? ' aria-current="true"' : ''}` +
-        `${i.desligado ? ' disabled' : ''}>${esc(i.texto)}</button>`
+        `<button role="menuitem" data-a="${i.acao}` +
+        `"${i.valor ? ` data-v="${esc(i.valor)}"` : ''}${i.atual ? ' aria-current="true"' : ''}${i.desligado ? ' disabled' : ''}` +
+        `>${esc(i.texto)}</button>`
     )
     .join('');
   document.body.append(menu);

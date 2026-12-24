@@ -30,10 +30,7 @@ const novidadeDia = d => {
 async function desenhaNovidade() {
   const el = $('#v-novidades'),
     cab =
-      '<section class="sum"><div><h1>Novidades</h1><div class="sub">O que mudou em cada ' +
-      'atualização do site. Sua versão: ' +
-      APP_VER +
-      '</div></div></section>',
+      `<section class="sum"><div><h1>Novidades</h1>` + `<div class="sub">O que mudou em cada atualização do site. Sua versão: ${APP_VER}</div></div></section>`,
     visto = novidadeVisto();
   if (!novidadesLidas) {
     el.innerHTML = cab + '<p class="mute">Carregando…</p>';
@@ -45,8 +42,7 @@ async function desenhaNovidade() {
       novidadesLidas = j;
     } catch (e) {
       if (view === 'novidades')
-        el.innerHTML =
-          cab + ('<p>Não foi possível carregar as novidades. Confira sua conexão.</p><button class="btn" ' + 'data-a="novtenta">Tentar de novo</button>');
+        el.innerHTML = `${cab}<p>Não foi possível carregar as novidades. Confira sua conexão.</p><button class="btn" data-a="novtenta">Tentar de novo</button>`;
       return;
     }
     if (view !== 'novidades') return;
@@ -61,13 +57,14 @@ async function desenhaNovidade() {
           h = x.data !== dia ? `<h2 class="dia">${esc(novidadeDia(x.data))}</h2>` : '';
         dia = x.data;
         return (
-          h +
-          (`<details${i < 3 || nova ? ' open' : ''}><summary><b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}<small` +
-            ` class="mute">${esc(x.v)}</small>` +
-            `</summary><div class="corpo">${TIPOS_DE_NOVIDADE.filter(([k]) => (x[k] || []).length)
-              .map(([k, n]) => `<h3>${n}</h3><ul>${x[k].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)
-              .join('')}</div>` +
-            `</details>`)
+          `${h}<details${i < 3 || nova ? ' open' : ''}>` +
+          `<summary>` +
+          `<b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}` +
+          `<small class="mute">${esc(x.v)}</small></summary><div class="corpo">` +
+          TIPOS_DE_NOVIDADE.filter(([k]) => (x[k] || []).length)
+            .map(([k, n]) => `<h3>${n}</h3><ul>${x[k].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)
+            .join('') +
+          `</div></details>`
         );
       })
       .join('');
@@ -110,8 +107,8 @@ function verMostra() {
   elemento.innerHTML =
     `<span><b>✨ Versão nova${VERSAO_NOVA.tit ? ': ' + esc(VERSAO_NOVA.tit) : ' do site'}</b><br><small>` +
     (SESSAO && iniciativaLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.') +
-    `</small>` +
-    `</span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;
+    `</small></span><button class="btn sm pri" data-a="veratualiza">Atualizar</button>` +
+    `<button class="btn sm ghost" data-a="verdepois">Depois</button>`;
   requestAnimationFrame(() => elemento.classList.add('on'));
 }
 /* na mesa, cada app diz a sua versão; o mestre vê quem está com a página antiga */
@@ -1134,7 +1131,8 @@ function imagemDaFoto(ficha, st, cls, alt, src) {
     c = cls ? ` class="${cls}"` : '';
   if (!p || p.z <= 1) return `<img src="${src}" alt="${alt || ''}"${c} style="${st}${st && !/;$/.test(st) ? ';' : ''}${estiloDaFoto(ficha, p)}">`;
   return (
-    `<span${c} role="img" aria-label="${alt || ''}" style="${st}${st && !/;$/.test(st) ? ';' : ''}display:inline-block;overflow:hidden;box-sizing:content-box">` +
+    `<span${c} role="img" aria-label="${alt || ''}"` +
+    ` style="${st}${st && !/;$/.test(st) ? ';' : ''}display:inline-block;overflow:hidden;box-sizing:content-box">` +
     `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;${estiloDaFoto(ficha, p)}">` +
     `</span>`
   );
@@ -1143,13 +1141,17 @@ function fotoAjudaHTML(ficha) {
   if (!ficha.foto || fotoEnquadrada !== ficha.id) return '';
   const p = enquadramentoDaFoto(ficha) || { x: 50, y: 50, z: 1 };
   return (
-    `<div class="fotoaj"><div class="fotoajq" id="fotoAj" title="Arraste para mover"><img id="fotoAjI" src="${ficha.foto}" alt="" draggable="false"` +
-    ` style="${estiloDaFoto(ficha, enquadramentoDaFoto(ficha) || { x: 50, y: 50, z: 1 })}">` +
-    `</div><div class="grid" style="gap:8px;flex:1;min-width:160px"><label style="margin:0">Zoom <b id="fotoAjN">${(p.z || 1).toFixed(1)}×</b>` +
+    `<div class="fotoaj">` +
+    `<div class="fotoajq" id="fotoAj" title="Arraste para mover">` +
+    `<img id="fotoAjI" src="${ficha.foto}" alt="" draggable="false" style="` +
+    estiloDaFoto(ficha, enquadramentoDaFoto(ficha) || { x: 50, y: 50, z: 1 }) +
+    `"></div><div class="grid" style="gap:8px;flex:1;min-width:160px">` +
+    `<label style="margin:0">Zoom <b id="fotoAjN">${(p.z || 1).toFixed(1)}×</b>` +
     `<input type="range" id="fotoAjZ" min="1" max="3" step="0.05" value="${p.z || 1}" style="width:100%"></label>` +
-    `<div class="row" style="gap:8px"><button class="btn ghost sm" data-a="fotoajc">Centralizar</button><button class="btn sm" data-a="fotoaj">Pronto</button>` +
-    `</div><p class="mute" style="font-size:13px;margin:0">Arraste a imagem para escolher o que aparece no retrato, na lista e no token.</p>` +
-    `</div></div>`
+    `<div class="row" style="gap:8px"><button class="btn ghost sm" data-a="fotoajc">Centralizar</button>` +
+    `<button class="btn sm" data-a="fotoaj">Pronto</button></div>` +
+    `<p class="mute" style="font-size:13px;margin:0">Arraste a imagem para escolher o que aparece no retrato, na lista e no` +
+    ` token.</p></div></div>`
   );
 }
 function fotoAjudaPos() {

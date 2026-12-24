@@ -220,16 +220,16 @@ function andarParaMestreHTML(arquitetura, andar, indice) {
   const andares = arquitetura.dados.andares;
   const ramo =
     indice > 0
-      ? `<select data-netcampo="p" data-id="${id}" data-i="${indice}" aria-label="Andar acima do andar ${indice + 1}">
-      ${andares
-        .slice(0, indice)
-        .map((_, j) => `<option value="${j}"${acimaDe(andares, indice) === j ? ' selected' : ''}>Abaixo do ${j + 1}</option>`)
-        .join('')}</select>`
+      ? `<select data-netcampo="p" data-id="${id}" data-i="${indice}" aria-label="Andar acima do andar ${indice + 1}">\n      ` +
+        andares
+          .slice(0, indice)
+          .map((_, j) => `<option value="${j}"${acimaDe(andares, indice) === j ? ' selected' : ''}>Abaixo do ${j + 1}</option>`)
+          .join('') +
+        `</select>`
       : '';
   const extra =
     andar.t === 'demonio'
-      ? `<select data-netcampo="dem" data-id="${id}" data-i="${indice}" aria-label="Demônio do andar ${indice + 1}">
-      ` +
+      ? `<select data-netcampo="dem" data-id="${id}" data-i="${indice}" aria-label="Demônio do andar ${indice + 1}">\n      ` +
         ((window.CPR && CPR.DEMONIOS) || [])
           .map(x => `<option value="${x[0]}"${andar.dem === x[0] ? ' selected' : ''}>${x[1]} (REZ ${x[2]}, Interface ${x[3]})</option>`)
           .join('') +
@@ -240,39 +240,42 @@ function andarParaMestreHTML(arquitetura, andar, indice) {
             const programa = programaDoCatalogo(chave);
             const tem = (Array.isArray(andar.progs) ? andar.progs : PROGRAMAS_DO_RUNNER_PADRAO).includes(chave);
             return programa
-              ? `<label class="netpchip${tem ? ' on' : ''}"><input type="checkbox" data-netcampo="prog" data-p="${chave}" data-id="${id}" data-i="` +
-                  `${indice}"${tem ? ' checked' : ''}>${esc(programa[1])}</label>`
+              ? `<label class="netpchip${tem ? ' on' : ''}">` +
+                  `<input type="checkbox" data-netcampo="prog" data-p="${chave}" data-id="${id}"` +
+                  ` data-i="${indice}"${tem ? ' checked' : ''}>${esc(programa[1])}</label>`
               : '';
           }).join('') +
           `</div>`
         : andar.t === 'no'
-          ? `<select data-netcampo="tok" data-id="${id}" data-i="${indice}" aria-label="Token que o nó do andar ${indice + 1} controla">
-      <option` +
-            ` value="">Sem token no mapa</option>${[...MAPA.toks.values()]
+          ? `<select data-netcampo="tok" data-id="${id}" data-i="${indice}"` +
+            ` aria-label="Token que o nó do andar ${indice + 1} controla">\n      <option value="">Sem token no mapa</option>` +
+            [...MAPA.toks.values()]
               .filter(t => !t.membro)
               .map(t => `<option value="${esc(t.id)}"${andar.tok === t.id ? ' selected' : ''}>Controla: ${esc(infoDoToken(t).nome)}</option>`)
-              .join('')}</select>`
+              .join('') +
+            `</select>`
           : '';
   const quem = netrunnersEm(arquitetura.id)
     .filter(t => estadoDo(t).andar === indice)
     .map(t => esc(infoDoToken(t).nome))
     .join(', ');
   return (
-    `<div class="netand m${acimaDe(andares, indice) !== indice - 1 ? ' ramo' : ''}"><b class="netn">${indice + 1}</b>
-    <select data-netcampo="t"` +
-    ` data-id="${id}" data-i="${indice}" aria-label="Tipo do andar ${indice + 1}">${tipos}</select>
-    <input data-netcampo="${andar.t === 'ice' ? 'ice' : 'dv'}"` +
-    ` data-id="${id}" data-i="${indice}" value="${esc(String(valor))}"
-      placeholder="${andar.t === 'ice' ? 'hellhound, killer' : andar.t === 'runner' ? 'Interface' : 'DV'}"
-` +
-    `      aria-label="${andar.t === 'ice' ? 'Black ICE' : andar.t === 'runner' ? 'Interface' : 'DV'} do andar ${indice + 1}">
-    <input` +
-    ` data-netcampo="n" data-id="${id}" data-i="${indice}" value="${esc(andar.n || '')}" placeholder="O que é (câmeras, arquivo de folha` +
-    ` de pagamento…)"
-      aria-label="Nota do andar ${indice + 1}">
-    <button class="x" data-a="netAndarTira" data-id="${id}" data-i="${indice}"` +
-    ` aria-label="Tirar o andar ${indice + 1}">✕</button>
-    ${extra || ramo ? `<div class="netext">${ramo}${extra}</div>` : ''}${quem ? `<small class="netquem">⚡ ${quem}</small>` : ''}</div>`
+    `<div class="netand m${acimaDe(andares, indice) !== indice - 1 ? ' ramo' : ''}"><b class="netn">${indice + 1}</b>\n    ` +
+    `<select data-netcampo="t" data-id="${id}" data-i="${indice}"` +
+    ` aria-label="Tipo do andar ${indice + 1}">${tipos}</select>\n    ` +
+    `<input data-netcampo="${andar.t === 'ice' ? 'ice' : 'dv'}" data-id="${id}" data-i="${indice}"` +
+    ` value="${esc(String(valor))}"\n      placeholder="` +
+    (andar.t === 'ice' ? 'hellhound, killer' : andar.t === 'runner' ? 'Interface' : 'DV') +
+    `"\n      aria-label="` +
+    (andar.t === 'ice' ? 'Black ICE' : andar.t === 'runner' ? 'Interface' : 'DV') +
+    ` do andar ${indice + 1}">\n    ` +
+    `<input data-netcampo="n" data-id="${id}" data-i="${indice}" value="${esc(andar.n || '')}"` +
+    ` placeholder="O que é (câmeras, arquivo de folha de pagamento…)"\n      aria-label="Nota do andar ${indice + 1}">\n   ` +
+    ` ` +
+    `<button class="x" data-a="netAndarTira" data-id="${id}" data-i="${indice}"` +
+    ` aria-label="Tirar o andar ${indice + 1}">✕</button>\n    ` +
+    (extra || ramo ? `<div class="netext">${ramo}${extra}</div>` : '') +
+    `${quem ? `<small class="netquem">⚡ ${quem}</small>` : ''}</div>`
   );
 }
 
@@ -331,7 +334,10 @@ function andarParaNetrunnerHTML(arquitetura, andar, indice, estado) {
         })
         .join('');
   }
-  return `<div class="netand${aqui ? ' aqui' : ''}${emRamo}"><b class="netn">${indice + 1}</b><span>${conteudo}</span><span class="row netacs">${botoes}</span></div>`;
+  return (
+    `<div class="netand${aqui ? ' aqui' : ''}${emRamo}"><b class="netn">${indice + 1}</b><span>${conteudo}</span>` +
+    `<span class="row netacs">${botoes}</span></div>`
+  );
 }
 
 function botoesDeDescerHTML(estado, bloqueado, caminhos, fim) {
@@ -340,8 +346,7 @@ function botoesDeDescerHTML(estado, bloqueado, caminhos, fim) {
     : caminhos
         .map(
           j =>
-            `<button class="btn pri" data-a="netDesce" data-v="${j}"${bloqueado ? ' disabled' : ''}>
-      ⬇ ` +
+            `<button class="btn pri" data-a="netDesce" data-v="${j}"${bloqueado ? ' disabled' : ''}>\n      ⬇ ` +
             (estado.andar < 0
               ? 'Abrir o primeiro andar'
               : caminhos.length > 1
@@ -358,30 +363,29 @@ function arquiteturaHTML(arquitetura) {
   const estado = estadoDo(meuToken);
   const conectado = estado && estado.a === arquitetura.id;
   const cabecalho =
-    `<div class="row nettop"><h4>${esc(dados.nome || 'Arquitetura')}</h4><span class="chip">${DIFICULDADES[dados.dif || 'padrao'][0]}</span>
-` + `    <span class="chip">${dados.andares.length} andares</span></div>`;
+    `<div class="row nettop">` +
+    `<h4>${esc(dados.nome || 'Arquitetura')}</h4><span class="chip">${DIFICULDADES[dados.dif || 'padrao'][0]}</span>\n    ` +
+    `<span class="chip">${dados.andares.length} andares</span></div>`;
   if (mestre) {
     const dificuldades = Object.entries(DIFICULDADES)
       .map(([k, [n]]) => `<option value="${k}"${dados.dif === k ? ' selected' : ''}>${n}</option>`)
       .join('');
     return (
-      `<div class="card netarq">${cabecalho}
-      <div class="row netcfg"><input data-netcampo="nome" data-id="${esc(arquitetura.id)}" value="${esc(dados.nome || '')}"` +
-      ` aria-label="Nome da arquitetura">
-      <select data-netcampo="dif" data-id="${esc(arquitetura.id)}" aria-label="Dificuldade">${dificuldades}</select>
-` +
-      `      <button class="btn sm" data-a="netGera" data-id="${esc(arquitetura.id)}">🎲 Rolar andares</button>
-      <button class="btn sm"` +
-      ` data-a="netAndarMais" data-id="${esc(arquitetura.id)}">+ Andar</button>
-      <button class="btn sm ghost" data-a="netApaga" data-id="${esc(arquitetura.id)}">Apagar</button>` +
-      `</div>
-      <label class="row netpub"><input type="checkbox" data-netcampo="pub" data-id="${esc(arquitetura.id)}"${dados.pub ? ' checked' : ''}>
-` +
-      `        <span><b>Pública</b>: os outros jogadores acompanham a invasão pelo botão ⚡ do mapa (bom fora de combate, como abrir uma câmera)</span>` +
-      `</label>
-      ${pontosDoMestreHTML(arquitetura)}
-      ${inimigosParaMestreHTML(arquitetura)}
-      ${dados.andares.map((andar, i) => andarParaMestreHTML(arquitetura, andar, i)).join('')}</div>`
+      `<div class="card netarq">${cabecalho}\n      <div class="row netcfg">` +
+      `<input data-netcampo="nome" data-id="${esc(arquitetura.id)}" value="${esc(dados.nome || '')}"` +
+      ` aria-label="Nome da arquitetura">\n      ` +
+      `<select data-netcampo="dif" data-id="${esc(arquitetura.id)}" aria-label="Dificuldade">${dificuldades}</select>\n      ` +
+      `<button class="btn sm" data-a="netGera" data-id="${esc(arquitetura.id)}">🎲 Rolar andares</button>\n      ` +
+      `<button class="btn sm" data-a="netAndarMais" data-id="${esc(arquitetura.id)}">+ Andar</button>\n      ` +
+      `<button class="btn sm ghost" data-a="netApaga" data-id="${esc(arquitetura.id)}">Apagar</button></div>\n      ` +
+      `<label class="row netpub">` +
+      `<input type="checkbox" data-netcampo="pub" data-id="${esc(arquitetura.id)}"${dados.pub ? ' checked' : ''}>\n        ` +
+      `<span>` +
+      `<b>Pública</b>: os outros jogadores acompanham a invasão pelo botão ⚡ do mapa (bom fora de combate, como abrir uma` +
+      ` câmera)</span></label>\n      ${pontosDoMestreHTML(arquitetura)}\n      ${inimigosParaMestreHTML(arquitetura)}\n     ` +
+      ` ` +
+      dados.andares.map((andar, i) => andarParaMestreHTML(arquitetura, andar, i)).join('') +
+      `</div>`
     );
   }
   if (!conectado) {
@@ -404,30 +408,25 @@ function arquiteturaHTML(arquitetura) {
   const desce = botoesDeDescerHTML(estado, bloqueado, caminhos, fim);
   const sobe = estado.andar >= 0 ? '<button class="btn ghost" data-a="netSobe">⬆ Subir</button>' : '';
   return (
-    `<div class="card netarq">${cabecalho}${fichaNet ? turnoHTML(fichaNet, estado) : ''}
-    ${fichaNet ? perseguicaoHTML(arquitetura, fichaNet, estado) : ''}
-` +
-    `    <div class="row netcfg">${desce}${sobe}
-    <button class="btn" data-a="netRoda" data-h="Pathfinder">Pathfinder</button>` +
-    `<button class="btn ghost" data-a="netSai">Desconectar</button></div>
-    ${
-      bloqueado
-        ? '<p class="mute">Uma senha bloqueia a descida: use Backdoor.</p>'
-        : ultimo
-          ? `<div class="netvir"><p class="mute">Último andar: aqui dá para deixar um vírus.
-      Diga o que ele faz (até 2 ações ou mudanças);` +
-            ` o mestre dá o DV e quantas Ações na NET leva.</p>
-      <div class="row" style="gap:6px"><input id="net-virus" placeholder="O que o` +
-            ` vírus faz (ex.: abre todas as portas do andar 3)" aria-label="O que o vírus faz">
-      <button class="btn sm pri" data-a="netVirus">Virus</button>` +
-            `</div></div>`
-          : fim
-            ? '<p class="mute">Fim deste ramo: suba e procure outro caminho.</p>'
-            : ''
-    }
-` +
-    `    <div class="nettorre">${dados.andares.map((andar, i) => andarParaNetrunnerHTML(arquitetura, andar, i, estado)).join('')}</div>` +
-    `</div>`
+    `<div class="card netarq">${cabecalho}${fichaNet ? turnoHTML(fichaNet, estado) : ''}\n    ` +
+    (fichaNet ? perseguicaoHTML(arquitetura, fichaNet, estado) : '') +
+    `\n    <div class="row netcfg">${desce}${sobe}\n    ` +
+    `<button class="btn" data-a="netRoda" data-h="Pathfinder">Pathfinder</button>` +
+    `<button class="btn ghost" data-a="netSai">Desconectar</button></div>\n    ` +
+    (bloqueado
+      ? '<p class="mute">Uma senha bloqueia a descida: use Backdoor.</p>'
+      : ultimo
+        ? `<div class="netvir">` +
+          `<p class="mute">Último andar: aqui dá para deixar um vírus.\n      Diga o que ele faz (até 2 ações ou mudanças); o` +
+          ` mestre dá o DV e quantas Ações na NET leva.</p>\n      <div class="row" style="gap:6px">` +
+          `<input id="net-virus" placeholder="O que o vírus faz (ex.: abre todas as portas do andar 3)"` +
+          ` aria-label="O que o vírus faz">\n      <button class="btn sm pri" data-a="netVirus">Virus</button></div></div>`
+        : fim
+          ? '<p class="mute">Fim deste ramo: suba e procure outro caminho.</p>'
+          : '') +
+    `\n    <div class="nettorre">` +
+    dados.andares.map((andar, i) => andarParaNetrunnerHTML(arquitetura, andar, i, estado)).join('') +
+    `</div></div>`
   );
 }
 
@@ -439,35 +438,32 @@ function pontosDoMestreHTML(arquitetura) {
   const lista = pontos
     .map(
       (ponto, i) =>
-        `<div class="row netponto">
-      <span>📌 Ponto ${i + 1} · ${ponto.oculto ? '<b>escondido</b>' : 'à vista'}</span>
-      <label class="netpdv">DV` +
-        ` do Scanner <input type="number" min="1" max="40" value="${+ponto.dados.netdv || 13}" data-netcampo="pontoDv"
-        data-v="${esc(ponto.id)}"` +
-        ` aria-label="DV para o Scanner achar o ponto ${i + 1}"></label>
-      <button class="btn sm ghost" data-a="netPontoVer" data-v="${esc(ponto.id)}">${ponto.oculto ? '👁 Mostrar' : '🙈 Esconder'}</button>` +
-        `</div>`
+        `<div class="row netponto">\n      ` +
+        `<span>📌 Ponto ${i + 1} · ${ponto.oculto ? '<b>escondido</b>' : 'à vista'}</span>\n      ` +
+        `<label class="netpdv">DV do Scanner ` +
+        `<input type="number" min="1" max="40" value="${+ponto.dados.netdv || 13}"` +
+        ` data-netcampo="pontoDv"\n        data-v="${esc(ponto.id)}" aria-label="DV para o Scanner achar o ponto ${i + 1}">` +
+        `</label>\n      ` +
+        `<button class="btn sm ghost" data-a="netPontoVer"` +
+        ` data-v="${esc(ponto.id)}">${ponto.oculto ? '👁 Mostrar' : '🙈 Esconder'}</button></div>`
     )
     .join('');
   return (
-    `<div class="netpontos"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
-      <button class="btn sm pri" data-a="netPontoPoe"` +
-    ` data-id="${id}">📌 Pôr ponto de acesso no mapa</button>
-      <label class="row" style="gap:4px"><input type="checkbox" data-netcampo="peOc"` +
-    ` data-id="${id}"${dados.peOc ? ' checked' : ''}> Escondido</label>
-      <label class="netpdv">DV <input type="number" min="1" max="40"` +
-    ` data-netcampo="peDv" data-id="${id}" value="${+dados.peDv || 13}" aria-label="DV para o Scanner achar">` +
-    `</label>
-      <label class="netpdv">Alcance do Scanner <input type="number" min="5" max="200" step="5" data-netcampo="scanM" data-id="${id}"` +
-    ` value="${alcanceDoScanner(arquitetura.id)}"
-        aria-label="Alcance do Scanner em metros"> m</label>` +
-    `</div>
-    <p class="mute">${
-      pontos.length
-        ? `Os netrunners conectam a até ${ALCANCE_DO_ACESSO} m de um ponto (8 m com Range Upgrade). Ponto escondido só aparece
+    `<div class="netpontos"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">\n      ` +
+    `<button class="btn sm pri" data-a="netPontoPoe" data-id="${id}">📌 Pôr ponto de acesso no mapa</button>\n      ` +
+    `<label class="row" style="gap:4px">` +
+    `<input type="checkbox" data-netcampo="peOc" data-id="${id}"${dados.peOc ? ' checked' : ''}> Escondido</label>\n      ` +
+    `<label class="netpdv">DV ` +
+    `<input type="number" min="1" max="40" data-netcampo="peDv" data-id="${id}" value="${+dados.peDv || 13}"` +
+    ` aria-label="DV para o Scanner achar"></label>\n      <label class="netpdv">Alcance do Scanner ` +
+    `<input type="number" min="5" max="200" step="5" data-netcampo="scanM" data-id="${id}"` +
+    ` value="${alcanceDoScanner(arquitetura.id)}"\n        aria-label="Alcance do Scanner em metros"> m</label></div>\n    ` +
+    `<p class="mute">` +
+    (pontos.length
+      ? `Os netrunners conectam a até ${ALCANCE_DO_ACESSO} m de um ponto (8 m com Range Upgrade). Ponto escondido só aparece
       para quem` + ` passar do DV com o Scanner e estiver a até ${alcanceDoScanner(arquitetura.id)} m dele.`
-        : 'Sem ponto de acesso no mapa: ninguém consegue conectar. Toque em 📌 e depois no lugar do mapa.'
-    }</p>${lista}</div>`
+      : 'Sem ponto de acesso no mapa: ninguém consegue conectar. Toque em 📌 e depois no lugar do mapa.') +
+    `</p>${lista}</div>`
   );
 }
 
@@ -484,7 +480,7 @@ function mesaNetHTML() {
   const meu = estadoDo(meuTokenNaMesa());
   const orfao =
     meu && !arquiteturaPorId(meu.a)
-      ? '<div class="card netarq"><p>A arquitetura em que você estava foi apagada.</p><button ' + 'class="btn" data-a="netSai">Desconectar</button></div>'
+      ? `<div class="card netarq"><p>A arquitetura em que você estava foi apagada.</p><button class="btn" data-a="netSai">Desconectar</button></div>`
       : '';
   const vazio = SESSAO.souMestre
     ? 'Nenhuma arquitetura ainda. Crie uma para os netrunners invadirem.'
@@ -492,11 +488,12 @@ function mesaNetHTML() {
       ? 'Nenhuma invasão aberta para acompanhar: o mestre pode deixar uma arquitetura pública.'
       : 'O mestre ainda não criou nenhuma arquitetura da NET.';
   return (
-    `<div id="netm"><h3>⚡ NET</h3>${SESSAO.souMestre ? '<button class="btn pri" data-a="netNova">+ Nova arquitetura</button>' : ''}
-    ${orfao}${lista.map(arquiteturaHTML).join('') || (orfao ? '' : `<p class="mute">${vazio}</p>`)}
-` +
-    `    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-    `</div></div>`
+    `<div id="netm"><h3>⚡ NET</h3>` +
+    (SESSAO.souMestre ? '<button class="btn pri" data-a="netNova">+ Nova arquitetura</button>' : '') +
+    `\n    ${orfao}` +
+    (lista.map(arquiteturaHTML).join('') || (orfao ? '' : `<p class="mute">${vazio}</p>`)) +
+    `\n    <div class="row" style="justify-content:flex-end;margin-top:10px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div></div>`
   );
 }
 
@@ -808,7 +805,7 @@ Object.assign(act, {
     anunciar(
       habilidade + ' no andar ' + (indice + 1),
       minha.total,
-      minha.conta + `<br>${passou ? '<b>Conseguiu</b>' : 'Não conseguiu'}` + (passou && andar.n ? ': ' + esc(andar.n) : '')
+      `${minha.conta}<br>${passou ? '<b>Conseguiu</b>' : 'Não conseguiu'}${passou && andar.n ? ': ' + esc(andar.n) : ''}`
     );
   },
   /* ataque contra um Black ICE: Zap (1d6) ou um programa de ataque do deck, contra DEF + 1d10 */
@@ -907,10 +904,7 @@ Object.assign(act, {
     anunciar(
       'Vírus deixado na NET',
       minha.total,
-      minha.conta +
-        '<br>' +
-        esc(texto) +
-        ('<br><small>O mestre compara com o DV do vírus. Quem quiser apagá-lo depois precisa ' + 'passar deste número.</small>')
+      `${minha.conta}<br>${esc(texto)}<br>` + `<small>O mestre compara com o DV do vírus. Quem quiser apagá-lo depois precisa passar deste número.</small>`
     );
   }
 });

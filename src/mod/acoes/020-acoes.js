@@ -179,10 +179,11 @@ Object.assign(act, {
     if (!criacao) return;
     const m = { ...monstroVazio(), ...criacao, at: { ...monstroVazio().at, ...(criacao.at || {}) } };
     abreJanela(
-      fichaDoMonstroHTML(m) +
-        (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><span class="row" style="gap:8px">` +
-          `<button class="btn" data-a="hbedit" data-id="${esc(criacao.id)}">Editar</button><button class="btn ghost" data-a="mondup" data-id="${esc(criacao.id)}">Duplicar</button>` +
-          `</span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`)
+      `${fichaDoMonstroHTML(m)}` +
+        `<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><span class="row" style="gap:8px">` +
+        `<button class="btn" data-a="hbedit" data-id="${esc(criacao.id)}">Editar</button>` +
+        `<button class="btn ghost" data-a="mondup" data-id="${esc(criacao.id)}">Duplicar</button></span>` +
+        `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
   },
   mondup(b) {
@@ -750,7 +751,7 @@ Object.assign(act, {
       label: 'Tela para TV',
       total: '↗',
       det: w
-        ? 'Abriu uma janela só com o mapa, como os jogadores veem. Arraste para a TV ou projetor ' + 'e use F11 para tela cheia.'
+        ? 'Abriu uma janela só com o mapa, como os jogadores veem. Arraste para a TV ou projetor e use F11 para tela cheia.'
         : 'O navegador bloqueou a janela. Permita pop-ups para este site e toque de novo.'
     });
   },
@@ -814,7 +815,7 @@ Object.assign(act, {
     if (!x) return;
     if (mesaImagemSemTitulo) {
       const st = $('#iv-st');
-      if (st) st.innerHTML = 'Para editar, o mestre precisa rodar o arquivo <b>supabase_imagens_titulo.sql</b> ' + 'no Supabase e recarregar a página.';
+      if (st) st.innerHTML = 'Para editar, o mestre precisa rodar o arquivo <b>supabase_imagens_titulo.sql</b> no Supabase e recarregar a página.';
       return;
     }
     const titulo = $('#iv-t').value.trim().slice(0, 120) || null,
@@ -1007,14 +1008,20 @@ Object.assign(act, {
     const ficha = fichas[b.dataset.id];
     if (!ficha) return;
     abreJanela(
-      `<h3>${esc(ficha.nome || 'Sem nome')}</h3><p class="mute" style="margin:0 0 10px;font-size:14px">${esc(ehCpr(ficha) ? cpLinha(ficha) : linhaDasClasses(ficha))}</p>` +
-        `<div class="grid" style="gap:8px"><button class="btn" data-a="abrir" data-id="${esc(ficha.id)}" style="justify-content:flex-start">📖 Abrir ficha</button>` +
+      `<h3>${esc(ficha.nome || 'Sem nome')}</h3>` +
+        `<p class="mute" style="margin:0 0 10px;font-size:14px">${esc(ehCpr(ficha) ? cpLinha(ficha) : linhaDasClasses(ficha))}` +
+        `</p><div class="grid" style="gap:8px">` +
+        `<button class="btn" data-a="abrir" data-id="${esc(ficha.id)}"` +
+        ` style="justify-content:flex-start">📖 Abrir ficha</button>` +
         `<button class="btn" data-a="fcdup" data-id="${esc(ficha.id)}" style="justify-content:flex-start">⧉ Duplicar</button>` +
-        `<button class="btn" data-a="fccomp" data-id="${esc(ficha.id)}" style="justify-content:flex-start">🔗 Compartilhar por link</button>` +
-        (`<button class="btn" data-a="fcexp" data-id="${esc(ficha.id)}" style="justify-content:flex-start">⇪ Exportar</button>${ehCpr(ficha) ? '' : `<button class="btn" data-a="fctok" data-id="${esc(ficha.id)}" style="justify-content:flex-start">✨ Editar token</button>`}<button` +
-          ` class="btn ghost" data-a="fcdel" data-id="${esc(ficha.id)}" style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button>`) +
-        `</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-        `</div>`
+        `<button class="btn" data-a="fccomp" data-id="${esc(ficha.id)}"` +
+        ` style="justify-content:flex-start">🔗 Compartilhar por link</button>` +
+        `<button class="btn" data-a="fcexp" data-id="${esc(ficha.id)}" style="justify-content:flex-start">⇪ Exportar</button>` +
+        (ehCpr(ficha) ? '' : `<button class="btn" data-a="fctok" data-id="${esc(ficha.id)}" style="justify-content:flex-start">✨ Editar token</button>`) +
+        `<button class="btn ghost" data-a="fcdel" data-id="${esc(ficha.id)}"` +
+        ` style="justify-content:flex-start;color:var(--acc)">🗑 Apagar</button></div>` +
+        `<div class="row" style="justify-content:flex-end;margin-top:10px">` +
+        `<button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
   },
   // compartilhar por link pelo menu ⋯ da ficha: o mesmo cartão da aba Personagem do D&D, para os três sistemas
@@ -1024,7 +1031,8 @@ Object.assign(act, {
     idDaFichaAberta = ficha.id;
     abreJanela(
       compartilharHTML(ficha).replace('data-a="compart"', 'data-a="fccompliga"') +
-        `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+        `<div class="row" style="justify-content:flex-end;margin-top:10px">` +
+        `<button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
   },
   fccompliga(botao) {

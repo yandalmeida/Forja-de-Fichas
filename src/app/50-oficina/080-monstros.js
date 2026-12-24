@@ -132,8 +132,8 @@ const monstrosDoModo = () => {
 const nomeDoBestiario = () => (ehBestiarioSw() ? 'Bestiário do SW5e' : 'Monstros do SRD 5.2');
 const creditoDoBestiario = () =>
   ehBestiarioSw()
-    ? '<p class="mute" style="font-size:11px;margin:6px 0 0">Inimigos do SW5e (sw5e.com, adaptação de fãs): números do sistema para Foundry ' +
-      '(GPL-3.0), textos resumidos em português.</p>'
+    ? `<p class="mute" style="font-size:11px;margin:6px 0 0">Inimigos do SW5e (sw5e.com, adaptação de fãs): números do` +
+      ` sistema para Foundry (GPL-3.0), textos resumidos em português.</p>`
     : SRD_CRED;
 function monstroDoSrd(id) {
   const m = monstrosDoModo()[id];
@@ -146,16 +146,17 @@ function srdListaHTML(acao) {
   const L = Object.values(monstrosDoModo()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
   return L.map(
     m =>
-      `<div class="row srdl" data-n="${esc(tiraAcentos(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd))}" style="gap:6px;justify-content:space-between;padding:4px` +
-      ` 0;border-bottom:1px solid var(--line)">` +
-      `<span style="min-width:0"><b>${esc(m.nome)}</b> <span class="mute" style="font-size:12px">ND ${esc(m.nd)} · ${esc(m.tam)} · ${esc(m.tipoM)}</span>` +
-      (`</span><span class="row" style="gap:4px;flex:none"><button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha` +
-        (` de ${esc(m.nome)}">Ver</button>` +
-          (acao === 'tok'
-            ? `<button class="btn sm" data-a="mptoksrd" data-id="${m.id}">+ Token</button>`
-            : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`) +
-          `</span>`)) +
-      `</div>`
+      `<div class="row srdl" data-n="` +
+      esc(tiraAcentos(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd)) +
+      `" style="gap:6px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)">` +
+      `<span style="min-width:0"><b>${esc(m.nome)}</b> ` +
+      `<span class="mute" style="font-size:12px">ND ${esc(m.nd)} · ${esc(m.tam)} · ${esc(m.tipoM)}</span></span>` +
+      `<span class="row" style="gap:4px;flex:none">` +
+      `<button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha de ${esc(m.nome)}">Ver</button>` +
+      (acao === 'tok'
+        ? `<button class="btn sm" data-a="mptoksrd" data-id="${m.id}">+ Token</button>`
+        : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`) +
+      `</span></div>`
   ).join('');
 }
 function srdFiltra(inp, box) {
@@ -169,8 +170,7 @@ function srdFiltra(inp, box) {
   const c = inp.parentNode.querySelector('.srdc');
   if (c) c.textContent = n + ' monstro(s)';
 }
-const SRD_CRED =
-  '<p class="mute" style="font-size:11px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards ' + 'of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>';
+const SRD_CRED = `<p class="mute" style="font-size:11px;margin:6px 0 0">Monstros do SRD 5.2.1 (Wizards of the Coast, CC-BY-4.0), traduzidos e adaptados.</p>`;
 const modificadorDoMonstro = (h, a) => Math.floor(((+(h.at || {})[a] || 10) - 10) / 2);
 function pvDoMonstro(criacao) {
   if (String(criacao.pv).trim() !== '') return +criacao.pv || 1;
@@ -241,31 +241,35 @@ function fichaDoMonstroHTML(criacao) {
   let x =
     `<div class="statb">` +
     (criacao.img
-      ? `<img src="${imagemSegura(criacao.img)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">`
+      ? `<img src="${imagemSegura(criacao.img)}" alt=""` + ` style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">`
       : '') +
-    `<h2` +
-    ` style="margin:0">${esc(criacao.nome)}</h2>` +
-    `<p class="mute" style="margin:2px 0 8px;font-style:italic">${esc([criacao.tam, criacao.tipoM].filter(Boolean).join(' '))}${criacao.ali ? ', ' + esc(criacao.ali) : ''}</p>` +
-    (`<hr>
- <p style="margin:2px 0"><b>CA</b> ${esc(criacao.ca)}${criacao.caN ? ' (' + esc(criacao.caN) + ')' : ''} &nbsp; <b>Iniciativa</b> <button class="chip"` +
-      ` data-a="monrol" data-id="${esc(criacao.id)}" data-k="ini">${comSinal(iniciativaDoMonstro(criacao))}</button>`) +
-    (`</p>
- <p style="margin:2px 0"><b>PV</b> ${pvDoMonstro(criacao)}${criacao.pvD ? ' (' + esc(criacao.pvD) + ')' : ''}</p>${linha('Deslocamento', criacao.desl)}<hr>
-` +
-      (` <div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">` +
-        ATRIBUTOS.map(
-          a =>
-            `<div><b style="font-size:12px">${SIGLA_DO_ATRIBUTO[a]}</b><div>${esc(criacao.at[a])}</div>${b('chk:' + a, '', modificadorDoMonstro(criacao, a))}${b('sv:' + a, 'Salv.', salvaguardaDoMonstro(criacao, a))}</div>`
-        ).join('') +
-        `</div>`)) +
-    (`<hr>
- ${sks.length ? `<p style="margin:2px 0"><b>Perícias</b> ${sks.map(([k, n]) => b('sk:' + k, n, periciaDoMonstro(criacao, k))).join(' ')}</p>` : ''}
-` +
-      ` ${linha('Vulnerabilidades', criacao.vul)}${linha('Resistências', criacao.res)}${linha('Imunidades', [criacao.imu, criacao.imuC].filter(Boolean).join('; '))}
-` +
-      ` <p style="margin:2px 0">`) +
-    `<b>Sentidos</b> ${esc([criacao.sent, 'Percepção passiva ' + pas].filter(Boolean).join(', '))}</p>${linha('Idiomas', criacao.idi || '—')}
- <p style="margin:2px 0">` +
+    `<h2 style="margin:0">${esc(criacao.nome)}</h2>` +
+    `<p class="mute" style="margin:2px 0` +
+    ` 8px;font-style:italic">${esc([criacao.tam, criacao.tipoM].filter(Boolean).join(' '))}${criacao.ali ? ', ' + esc(criacao.ali) : ''}` +
+    `</p><hr>\n ` +
+    `<p style="margin:2px 0"><b>CA</b> ${esc(criacao.ca)}${criacao.caN ? ' (' + esc(criacao.caN) + ')' : ''} &nbsp; ` +
+    `<b>Iniciativa</b> ` +
+    `<button class="chip" data-a="monrol" data-id="${esc(criacao.id)}"` +
+    ` data-k="ini">${comSinal(iniciativaDoMonstro(criacao))}</button></p>\n ` +
+    `<p style="margin:2px 0">` +
+    `<b>PV</b> ${pvDoMonstro(criacao)}${criacao.pvD ? ' (' + esc(criacao.pvD) + ')' : ''}` +
+    `</p>${linha('Deslocamento', criacao.desl)}<hr>\n ` +
+    `<div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">` +
+    ATRIBUTOS.map(
+      a =>
+        `<div><b style="font-size:12px">${SIGLA_DO_ATRIBUTO[a]}</b>` +
+        `<div>${esc(criacao.at[a])}` +
+        `</div>${b('chk:' + a, '', modificadorDoMonstro(criacao, a))}${b('sv:' + a, 'Salv.', salvaguardaDoMonstro(criacao, a))}` +
+        `</div>`
+    ).join('') +
+    `</div><hr>\n ` +
+    (sks.length ? `<p style="margin:2px 0"><b>Perícias</b> ${sks.map(([k, n]) => b('sk:' + k, n, periciaDoMonstro(criacao, k))).join(' ')}</p>` : '') +
+    `\n ${linha('Vulnerabilidades', criacao.vul)}${linha('Resistências', criacao.res)}` +
+    linha('Imunidades', [criacao.imu, criacao.imuC].filter(Boolean).join('; ')) +
+    `\n <p style="margin:2px 0"><b>Sentidos</b> ` +
+    esc([criacao.sent, 'Percepção passiva ' + pas].filter(Boolean).join(', ')) +
+    `</p>${linha('Idiomas', criacao.idi || '—')}\n ` +
+    `<p style="margin:2px 0">` +
     `<b>ND</b> ${esc(criacao.nd)} (${(XP_POR_DESAFIO[criacao.nd] || 0).toLocaleString('pt-BR')} XP; BP +${pb})</p>`;
   GRUPOS_DE_MONSTRO.forEach(([g, n]) => {
     const lista = (criacao[g] || []).filter(t => t.n);
@@ -273,7 +277,8 @@ function fichaDoMonstroHTML(criacao) {
     x +=
       `<h3 style="margin:14px 0 4px;border-bottom:1px solid var(--line)">${n}</h3>` +
       (g === 'le'
-        ? `<p class="mute" style="margin:2px 0 6px;font-size:13px">Pode usar ${esc(criacao.leN)} ações lendárias por rodada, no fim do turno de outra criatura.</p>`
+        ? `<p class="mute" style="margin:2px 0 6px;font-size:13px">Pode usar ${esc(criacao.leN)} ações lendárias por rodada, no` +
+          ` fim do turno de outra criatura.</p>`
         : '') +
       lista
         .map(t => {
@@ -283,15 +288,17 @@ function fichaDoMonstroHTML(criacao) {
           return (
             `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monstroSelo(criacao, g, i)}` +
             (at != null
-              ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}">${comSinal(at)} para` +
-                ` acertar</button> `
+              ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> ` +
+                `<button class="chip" data-a="monatk" data-id="${esc(criacao.id)}" data-g="${g}"` +
+                ` data-i="${i}">${comSinal(at)} para acertar</button> `
               : '') +
             (t.cd && t.sv
-              ? `<button class="chip" data-a="monsv" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados` +
-                ` no mapa">🛡 ${NOME_DO_ATRIBUTO[t.sv]} CD ${esc(t.cd)}</button> `
+              ? `<button class="chip" data-a="monsv" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}"` +
+                ` title="Pede a salvaguarda aos alvos marcados no mapa">🛡 ${NOME_DO_ATRIBUTO[t.sv]} CD ${esc(t.cd)}</button> `
               : '') +
             (dn
-              ? `<button class="chip" data-a="mondmg" data-id="${esc(criacao.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> `
+              ? `<button class="chip" data-a="mondmg" data-id="${esc(criacao.id)}" data-g="${g}"` +
+                ` data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> `
               : '') +
             `${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monstroMagiaHTML(criacao) : ''}</div>`
           );

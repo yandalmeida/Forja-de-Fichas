@@ -20,12 +20,11 @@ function tamanhoDoPersonagemHTML(id) {
   const daEspecie = { 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamanhoDoToken({ ...ficha, tokTam: 0 })] || 'Médio';
   return (
     `<div id="fichaTamEd"><h3>Tamanho de ${esc(ficha.nome || 'personagem')}</h3>` +
-    '<p class="mute">Use quando o personagem crescer, encolher ou for de um tamanho diferente do da espécie. ' +
-    'Na mesa, o token acompanha.</p>' +
-    `<div class="tamg"><label for="ftam-${esc(id)}">Tamanho</label>` +
+    `<p class="mute">Use quando o personagem crescer, encolher ou for de um tamanho diferente do da espécie. Na mesa, o` +
+    ` token acompanha.</p><div class="tamg"><label for="ftam-${esc(id)}">Tamanho</label>` +
     seletorDeTamanho(`id="ftam-${esc(id)}" data-ftoktam="${esc(id)}"`, ficha.tokTam, ['', 'Pela espécie (' + daEspecie + ')'], 'fi') +
-    caixaDeTamanho(ficha.tokTam, 'fi') +
-    '</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="fechamodal">Pronto</button></div></div>'
+    `${caixaDeTamanho(ficha.tokTam, 'fi')}</div><div class="row" style="justify-content:flex-end;margin-top:14px">` +
+    `<button class="btn pri" data-a="fechamodal">Pronto</button></div></div>`
   );
 }
 

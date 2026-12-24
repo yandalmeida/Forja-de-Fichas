@@ -727,9 +727,9 @@ async function pdfAbre(arq) {
     if (!elemento) return;
     console.warn('PDF', e);
     elemento.innerHTML =
-      esc((e && e.m) || 'Não consegui ler esse PDF.') +
-      (`<span class="row" style="margin-top:14px;gap:8px"><button class="btn" data-a="importar">Tentar outro arquivo</button>` +
-        `<button class="btn ghost" data-a="nova">Criar do zero</button></span>`);
+      `${esc((e && e.m) || 'Não consegui ler esse PDF.')}<span class="row" style="margin-top:14px;gap:8px">` +
+      `<button class="btn" data-a="importar">Tentar outro arquivo</button>` +
+      `<button class="btn ghost" data-a="nova">Criar do zero</button></span>`;
   }
 }
 const seletorDaConferencia = (id, ops, v, x = '') => `<select id="${id}" data-pi="${id.slice(3)}">${x}${ops}</select>`;
@@ -750,19 +750,20 @@ function listasDaConferencia(O) {
 function classeNaConferenciaHTML(O, ficha, au, op, x, i) {
   return (
     `<div class="pig c"><div><label for="pi-c${i}">Classe${i ? ' ' + (i + 1) : ''}</label>` +
-    `${seletorDaConferencia('pi-c' + i, opcoesDeClasse(ficha, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
-    `<div><label for="pi-n${i}">Nível</label><input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}">` +
-    `</div><div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>${
-      x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
-        ? seletorDaConferencia(
-            'pi-s' + i,
-            op(
-              Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(ficha, v)),
-              x.sk
-            )
+    seletorDaConferencia('pi-c' + i, opcoesDeClasse(ficha, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>') +
+    `</div><div><label for="pi-n${i}">Nível</label>` +
+    `<input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}"></div>` +
+    `<div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>` +
+    (x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
+      ? seletorDaConferencia(
+          'pi-s' + i,
+          op(
+            Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(ficha, v)),
+            x.sk
           )
-        : `<p class="mute" style="margin:10px 0">no ${x.c ? REGRAS_DND.subNv(x.c, O.sis) : 3}º nível</p>`
-    }</div>`
+        )
+      : `<p class="mute" style="margin:10px 0">no ${x.c ? REGRAS_DND.subNv(x.c, O.sis) : 3}º nível</p>`) +
+    `</div>`
   );
 }
 function topoDaConferenciaHTML(O, falta) {
@@ -775,18 +776,17 @@ function topoDaConferenciaHTML(O, falta) {
         : O.fonte === 'molde'
           ? 'Esse PDF foi impresso, mas reconheci o modelo da folha e li cada caixa no lugar dela.'
           : 'Esse PDF não tem campos, então li o texto impresso. Confira com mais atenção.') +
-    ` Corrija` +
-    ` o que precisar; o resto você ajusta depois na ficha.${O.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : ''}</p>
-` +
-    (` ` +
-      (falta.length
-        ? `<div class="info piav">Não reconheci ${falta.join(' nem ')}` +
-          (!O.classes.length && O.clsTx ? ` (no PDF: “${esc(O.clsTx)}”)` : '') +
-          `${!O.especie && O.espTx ? ` (no PDF: “${esc(O.espTx)}”)` : ''}.` +
-          ` Escolha abaixo${!O.especie && O.espNova ? ' ou crie “' + esc(O.espNova) + '” como espécie sua, com o deslocamento do PDF' : ''}.</div>`
-        : '') +
-      `
-`)
+    ` Corrija o que precisar; o resto você ajusta depois na ficha.` +
+    (O.dv.size ? ' <b class="pileg">O que está marcado em dourado é palpite.</b>' : '') +
+    `</p>\n ` +
+    (falta.length
+      ? `<div class="info piav">Não reconheci ${falta.join(' nem ')}` +
+        (!O.classes.length && O.clsTx ? ` (no PDF: “${esc(O.clsTx)}”)` : '') +
+        `${!O.especie && O.espTx ? ` (no PDF: “${esc(O.espTx)}”)` : ''}. Escolha abaixo` +
+        (!O.especie && O.espNova ? ' ou crie “' + esc(O.espNova) + '” como espécie sua, com o deslocamento do PDF' : '') +
+        `.</div>`
+      : '') +
+    `\n`
   );
 }
 function pdfTela() {
@@ -804,90 +804,73 @@ function pdfTela() {
     y = (sc && sc.scrollTop) || 0;
   const cls = O.classes.length ? O.classes : [{ c: '', n: 1, sk: '' }];
   abreJanela(
-    topoDaConferenciaHTML(O, falta) +
-      ` <div id="piconf">${piConfereHTML()}</div>
- <div class="pig">` +
-      (`<div class="pi2${O.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label><input id="pi-nome" data-pi="nome" value="${esc(O.nome)}" maxlength="80"` +
-        ` placeholder="O PDF está sem nome">`) +
-      `</div><div><label for="pi-sis">Regras</label><select id="pi-sis" data-pi="sis"><option value="2014"${O.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
-      (`<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>
- ` +
-        cls.map((x, i) => classeNaConferenciaHTML(O, F, au, op, x, i) + `</div>`).join('') +
-        `
-` +
-        (` ` +
-          (cls.length > 1
-            ? `<label class="pigest"><input type="checkbox" id="pi-gest" data-pi="gest"${O.gest ? ' checked' : ''}> <span>Classes em paralelo (gestalt):` +
-              ` o personagem é de nível ${Math.max(...cls.map(x => +x.n || 1))}, não ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span>` +
-              `</label>`
-            : '') +
-          `
-`) +
-        ` <div class="pig">`) +
-      (`<div class="${au('especie')}"><label for="pi-especie">Espécie</label>` +
-        `${seletorDaConferencia('pi-especie', op(Object.entries(S), O.especie) + (O.espNova ? `<option value="__hb"${O.especie === '__hb' ? ' selected' : ''}>Criar “${esc(O.espNova)}” na Oficina</option>` : ''))}</div>`) +
-      (`<div><label for="pi-bg">Antecedente</label>${seletorDaConferencia('pi-bg', op(Object.entries(B), O.bg))}` +
-        (!O.bg && O.bgTx ? `<small class="mute">No PDF: “${esc(O.bgTx.slice(0, 60))}”. Sem escolha, entra como antecedente próprio.</small>` : '') +
-        `</div>`) +
-      (`</div>
- <div class="piat">` +
-        ATRIBUTOS.map(
-          a =>
-            `<div class="${au(a)}"><label for="pi-a${a}">${SIGLA_DO_ATRIBUTO[a]}</label><input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric"` +
-            ` value="${+O.attr[a]}">` +
-            `</div>`
-        ).join('') +
-        `</div>
-` +
-        ` <div class="piat tr">`) +
-      `<div><label for="pi-ca">CA</label><input id="pi-ca" data-pi="ca" type="number" inputmode="numeric" value="${O.ca == null ? '' : O.ca}" placeholder="auto">` +
-      (`</div><div><label for="pi-pvMax">PV máximos</label><input id="pi-pvMax" data-pi="pvMax" type="number" inputmode="numeric" value="` +
-        `${O.pvMax == null ? '' : O.pvMax}"` +
-        ` placeholder="auto">`) +
-      `</div><div><label for="pi-arm">Armadura</label><select id="pi-arm" data-pi="armadura">${Object.entries(ARMADURAS)
+    `${topoDaConferenciaHTML(O, falta)} <div id="piconf">${piConfereHTML()}</div>\n <div class="pig">` +
+      `<div class="pi2${O.nome ? '' : ' piq'}"><label for="pi-nome">Nome</label>` +
+      `<input id="pi-nome" data-pi="nome" value="${esc(O.nome)}" maxlength="80" placeholder="O PDF está sem nome"></div>` +
+      `<div><label for="pi-sis">Regras</label><select id="pi-sis" data-pi="sis">` +
+      `<option value="2014"${O.sis === '2014' ? ' selected' : ''}>5e (2014)</option>` +
+      `<option value="2024"${O.sis === '2024' ? ' selected' : ''}>D&D 2024</option></select></div></div>\n ` +
+      cls.map((x, i) => classeNaConferenciaHTML(O, F, au, op, x, i) + `</div>`).join('') +
+      `\n ` +
+      (cls.length > 1
+        ? `<label class="pigest">` +
+          `<input type="checkbox" id="pi-gest" data-pi="gest"${O.gest ? ' checked' : ''}> ` +
+          `<span>Classes em paralelo (gestalt): o personagem é de nível ${Math.max(...cls.map(x => +x.n || 1))}, não` +
+          ` ${cls.reduce((s, x) => s + (+x.n || 1), 0)}</span></label>`
+        : '') +
+      `\n <div class="pig"><div class="${au('especie')}"><label for="pi-especie">Espécie</label>` +
+      seletorDaConferencia(
+        'pi-especie',
+        op(Object.entries(S), O.especie) +
+          (O.espNova ? `<option value="__hb"${O.especie === '__hb' ? ' selected' : ''}>Criar “${esc(O.espNova)}” na Oficina</option>` : '')
+      ) +
+      `</div><div><label for="pi-bg">Antecedente</label>${seletorDaConferencia('pi-bg', op(Object.entries(B), O.bg))}` +
+      (!O.bg && O.bgTx ? `<small class="mute">No PDF: “${esc(O.bgTx.slice(0, 60))}”. Sem escolha, entra como antecedente próprio.</small>` : '') +
+      `</div></div>\n <div class="piat">` +
+      ATRIBUTOS.map(
+        a =>
+          `<div class="${au(a)}"><label for="pi-a${a}">${SIGLA_DO_ATRIBUTO[a]}</label>` +
+          `<input id="pi-a${a}" data-pi="a${a}" type="number" min="1" max="30" inputmode="numeric" value="${+O.attr[a]}"></div>`
+      ).join('') +
+      `</div>\n <div class="piat tr"><div><label for="pi-ca">CA</label>` +
+      `<input id="pi-ca" data-pi="ca" type="number" inputmode="numeric" value="${O.ca == null ? '' : O.ca}"` +
+      ` placeholder="auto"></div><div><label for="pi-pvMax">PV máximos</label>` +
+      `<input id="pi-pvMax" data-pi="pvMax" type="number" inputmode="numeric" value="${O.pvMax == null ? '' : O.pvMax}"` +
+      ` placeholder="auto"></div><div><label for="pi-arm">Armadura</label><select id="pi-arm" data-pi="armadura">` +
+      Object.entries(ARMADURAS)
         .map(([k, v]) => `<option value="${k}"${k === O.armadura ? ' selected' : ''}>${esc(v[0])}</option>`)
-        .join('')}</select>` +
-      (`</div></div>
- <h4>Salvaguardas</h4><div class="chips">` +
-        ATRIBUTOS.map(
-          a => `<button class="chip${O.saves[a] ? ' on' : ''}" data-a="pisv" data-v="${a}" aria-pressed="${!!O.saves[a]}">${NOME_DO_ATRIBUTO[a]}</button>`
-        ).join('') +
-        `</div>
-` +
-        ` <h4>Perícias <small class="mute">toque de novo para especialização</small>`) +
-      (`</h4><div class="chips">` +
-        PERICIAS.map(
-          ([k, n]) =>
-            `<button class="chip${O.skills[k] ? ' on' : ''}" data-a="pisk" data-v="${k}" aria-label="${n}: ` +
-            `${['sem proficiência', 'proficiente', 'especialização'][O.skills[k] || 0]}">${n}${O.skills[k] === 2 ? ' ×2' : ''}</button>`
-        ).join('') +
-        `</div>
-` +
-        (` ` +
-          listasDaConferencia(O)
-            .map(([k, n, L, t]) =>
-              L.length
-                ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
-                  L.map(
-                    (x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`
-                  ).join('') +
-                  `</div>`
-                : ''
-            )
-            .join('') +
-          `
-`) +
-        (` ` +
-          (O.notas.length
-            ? `<details><summary>Vai para as anotações da ficha (${O.notas.length})</summary>` +
-              O.notas.map(x => `<p><b>${esc(x.t)}</b><br><span class="mute">${esc(x.x.slice(0, 260))}${x.x.length > 260 ? '…' : ''}</span></p>`).join('') +
-              `</details>`
-            : '') +
-          `
-`) +
-        ` <div class="row pifim">`) +
-      (`<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="picria"${O.classes.length && O.classes[0].c ? '' : ' disabled'}>Criar` +
-        ` ficha</button>`) +
+        .join('') +
+      `</select></div></div>\n <h4>Salvaguardas</h4><div class="chips">` +
+      ATRIBUTOS.map(
+        a => `<button class="chip${O.saves[a] ? ' on' : ''}" data-a="pisv" data-v="${a}" aria-pressed="${!!O.saves[a]}">${NOME_DO_ATRIBUTO[a]}</button>`
+      ).join('') +
+      `</div>\n <h4>Perícias <small class="mute">toque de novo para especialização</small></h4><div class="chips">` +
+      PERICIAS.map(
+        ([k, n]) =>
+          `<button class="chip${O.skills[k] ? ' on' : ''}" data-a="pisk" data-v="${k}" aria-label="${n}: ` +
+          ['sem proficiência', 'proficiente', 'especialização'][O.skills[k] || 0] +
+          `">${n}${O.skills[k] === 2 ? ' ×2' : ''}</button>`
+      ).join('') +
+      `</div>\n ` +
+      listasDaConferencia(O)
+        .map(([k, n, L, t]) =>
+          L.length
+            ? `<h4>${n} <small class="mute">${L.length} · toque para tirar</small></h4><div class="chips pirm">` +
+              L.map((x, i) => `<button class="chip" data-a="pirm" data-k="${k}" data-v="${i}" aria-label="Tirar ${esc(t(x))}">${esc(t(x))} ✕</button>`).join(
+                ''
+              ) +
+              `</div>`
+            : ''
+        )
+        .join('') +
+      `\n ` +
+      (O.notas.length
+        ? `<details><summary>Vai para as anotações da ficha (${O.notas.length})</summary>` +
+          O.notas.map(x => `<p><b>${esc(x.t)}</b><br><span class="mute">${esc(x.x.slice(0, 260))}${x.x.length > 260 ? '…' : ''}</span></p>`).join('') +
+          `</details>`
+        : '') +
+      `\n <div class="row pifim"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `<button class="btn pri" data-a="picria"${O.classes.length && O.classes[0].c ? '' : ' disabled'}>Criar ficha</button>` +
       `</div></div>`
   );
   const nv = document.querySelector('#modalroot .pimp');
@@ -1105,11 +1088,13 @@ function piConfereHTML() {
       ? `<p class="mute">As salvaguardas do PDF estão sem a Aura de Proteção; na Forja, ela já entra (+${L.find(x => x.aura).aura}).</p>`
       : '') +
     (O.skA
-      ? `<p class="mute">Pelo bônus do PDF, usam outro atributo: ${esc(
+      ? `<p class="mute">Pelo bônus do PDF, usam outro atributo: ` +
+        esc(
           Object.entries(O.skA)
             .map(([k, a]) => PERICIAS.find(x => x[0] === k)[1] + ' (' + SIGLA_DO_ATRIBUTO[a] + ')')
             .join(', ')
-        )}.</p>`
+        ) +
+        `.</p>`
       : '') +
     (us.length ? `<p class="mute">Entra em uso, porque explica os números: ${esc(us.join(', '))}.</p>` : '') +
     (aj.length ? `<p class="mute">Para bater, a ficha leva um ajuste: ${aj.join(' e ')}. Pode ser um bônus que não está escrito no PDF.</p>` : '') +

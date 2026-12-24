@@ -7,28 +7,25 @@ function cpMeusTokens() {
 function cpTokenListaHTML() {
   const lista = cpMeusTokens();
   if (!lista.length) {
-    return '<div class="ofv"><h2>👤 Tokens</h2><p>Crie um personagem de Cyberpunk para estilizar ' + 'o token dele na mesa.</p></div>';
+    return '<div class="ofv"><h2>👤 Tokens</h2><p>Crie um personagem de Cyberpunk para estilizar o token dele na mesa.</p></div>';
   }
   const cartoes = lista
     .map(ficha => {
       const moldura = (CP_MOLDURAS.find(m => m[0] === (ficha.tokAnel || {}).e) || ['', 'Simples'])[1];
       const imagem = ficha.tokImg ? 'imagem própria' : ficha.foto ? 'usando o retrato' : 'sem imagem';
       return (
-        `<div class="card fc" data-a="cpTokEd" data-id="${esc(ficha.id)}" role="button" tabindex="0" style="display:flex;gap:12px;align-items:center">
-` +
-        `      ${tokenPreviaHTML(ficha, 64)}<div style="min-width:0"><b>${esc(ficha.nome || 'Sem nome')}</b>
-      <div class="mute" style="font-size:13px">${imagem} ·` +
-        ` moldura ${esc(moldura.toLowerCase())}</div>
-      <div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar` +
-        ` token</div></div></div>`
+        `<div class="card fc" data-a="cpTokEd" data-id="${esc(ficha.id)}" role="button" tabindex="0"` +
+        ` style="display:flex;gap:12px;align-items:center">\n      ${tokenPreviaHTML(ficha, 64)}` +
+        `<div style="min-width:0"><b>${esc(ficha.nome || 'Sem nome')}</b>\n      ` +
+        `<div class="mute" style="font-size:13px">${imagem} · moldura ${esc(moldura.toLowerCase())}</div>\n      ` +
+        `<div style="font-size:13px;color:var(--acc);font-weight:700;margin-top:2px">✨ Estilizar token</div></div></div>`
       );
     })
     .join('');
   return (
-    `<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3>
-    <p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece` +
-    ` em qualquer mesa de Cyberpunk em que você jogar com o personagem. Sem imagem própria, a mesa usa o retrato.</p>
-    <div class="list">${cartoes}</div>`
+    `<h3 style="margin:18px 0 8px">Tokens dos meus personagens</h3>\n    ` +
+    `<p class="mute" style="font-size:14px;margin:0 0 10px">O token aparece em qualquer mesa de Cyberpunk em que você jogar` +
+    ` com o personagem. Sem imagem própria, a mesa usa o retrato.</p>\n    <div class="list">${cartoes}</div>`
   );
 }
 

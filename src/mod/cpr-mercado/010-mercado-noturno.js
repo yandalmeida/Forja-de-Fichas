@@ -81,9 +81,10 @@ function mercadoGradeHTML(f) {
     ? L.slice(0, M)
         .map(
           x =>
-            `<div class="lj-it"><div class="lj-ic" aria-hidden="true">${MERCADO_ICONES[x.cat] || '🎒'}</div><div><b>${esc(x.n)}</b>` +
-            `${x.r ? `<small>${esc(x.r)}</small>` : ''}</div><div class="lj-pe"><b>${precoEmEb(x.pr)}</b><button class="btn sm pri" data-a="cmkAdd" data-v="` +
-            `${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`
+            `<div class="lj-it"><div class="lj-ic" aria-hidden="true">${MERCADO_ICONES[x.cat] || '🎒'}</div>` +
+            `<div><b>${esc(x.n)}</b>${x.r ? `<small>${esc(x.r)}</small>` : ''}</div><div class="lj-pe"><b>${precoEmEb(x.pr)}</b>` +
+            `<button class="btn sm pri" data-a="cmkAdd" data-v="${esc(x.id)}"` +
+            ` aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`
         )
         .join('') +
         (L.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>` : '')
@@ -97,61 +98,65 @@ function mercadoCestaHTML(f) {
   return (
     `<h4><span>Cesta ` +
     (telaDoMercado.cesta.length ? `<span class="mute" style="font-size:13px">(${telaDoMercado.cesta.reduce((a, l) => a + l.q, 0)})</span>` : '') +
-    `</span><button class="btn sm ghost" data-a="cmkVer" aria-expanded="${!!telaDoMercado.ab}">${telaDoMercado.ab ? 'Esconder' : 'Ver itens'}</button>` +
-    `</h4>
- <div class="lj-lista">` +
+    `</span>` +
+    `<button class="btn sm ghost" data-a="cmkVer"` +
+    ` aria-expanded="${!!telaDoMercado.ab}">${telaDoMercado.ab ? 'Esconder' : 'Ver itens'}</button></h4>\n ` +
+    `<div class="lj-lista">` +
     (telaDoMercado.cesta.length
       ? telaDoMercado.cesta
           .map(
             (l, i) =>
               `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
-              `<button class="x" data-a="cmkDel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>
-  ` +
+              `<button class="x" data-a="cmkDel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>\n  ` +
               (l.id.startsWith('d:') && l.id !== 'd:bodyweight'
-                ? `<select data-cmkloc="${i}" aria-label="Onde vestir"><option value="corpo"${l.loc !== 'cabeca' ? ' selected' : ''}>Vestir no corpo</option>` +
+                ? `<select data-cmkloc="${i}" aria-label="Onde vestir">` +
+                  `<option value="corpo"${l.loc !== 'cabeca' ? ' selected' : ''}>Vestir no corpo</option>` +
                   `<option value="cabeca"${l.loc === 'cabeca' ? ' selected' : ''}>Vestir na cabeça</option></select>`
                 : '') +
-              `
-  <div class="row" style="justify-content:space-between"><span class="lj-q"><button data-a="cmkQ" data-v="${i}" data-k="-1" aria-label="Menos">−</button>` +
-              `<span>${l.q}</span><button data-a="cmkQ" data-v="${i}" data-k="1" aria-label="Mais">+</button></span>` +
-              `<label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)"><input type="number" min="0" inputmode="numeric"` +
-              ` data-cmkpr="${i}" value="${+l.pr || 0}" aria-label="Preço de ${esc(l.n)} em eb"> eb</label></div></div>`
+              `\n  <div class="row" style="justify-content:space-between"><span class="lj-q">` +
+              `<button data-a="cmkQ" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span>` +
+              `<button data-a="cmkQ" data-v="${i}" data-k="1" aria-label="Mais">+</button></span>` +
+              `<label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)">` +
+              `<input type="number" min="0" inputmode="numeric" data-cmkpr="${i}" value="${+l.pr || 0}"` +
+              ` aria-label="Preço de ${esc(l.n)} em eb"> eb</label></div></div>`
           )
           .join('')
       : '<p class="lj-vazio">Toque em “+ Cesta” no que quer levar. Dá para mudar o preço de cada um aqui (pechincha com o Fixer).</p>') +
-    `</div>
- <div class="lj-fim"><div class="seg" role="group" aria-label="Pagamento"><button data-a="cmkPag" data-v="1" class="` +
-    `${telaDoMercado.pagar ? 'on' : ''}">💰 Descontar dos eb</button><button data-a="cmkPag" data-v="0" class="${telaDoMercado.pagar ? '' : 'on'}">Pegar sem` +
-    ` custo</button></div>
- <div class="lj-tot"><span>Total</span><b>${precoEmEb(tot)}</b></div>` +
+    `</div>\n <div class="lj-fim"><div class="seg" role="group" aria-label="Pagamento">` +
+    `<button data-a="cmkPag" data-v="1" class="${telaDoMercado.pagar ? 'on' : ''}">💰 Descontar dos eb</button>` +
+    `<button data-a="cmkPag" data-v="0" class="${telaDoMercado.pagar ? '' : 'on'}">Pegar sem custo</button></div>\n ` +
+    `<div class="lj-tot"><span>Total</span><b>${precoEmEb(tot)}</b></div>` +
     (telaDoMercado.pagar
       ? `<div class="mute" style="font-size:12.5px">` +
         (falta ? `<span style="color:var(--acc);font-weight:700">Faltam ${precoEmEb(tot - eb)}</span>` : 'Sobra: ' + precoEmEb(eb - tot)) +
         `</div>`
       : '') +
-    `
- <button class="btn pri" data-a="cmkOk"${telaDoMercado.cesta.length && !falta ? '' : ' disabled'}>Levar para a ficha</button>` +
-    `</div>`
+    `\n ` +
+    `<button class="btn pri" data-a="cmkOk"${telaDoMercado.cesta.length && !falta ? '' : ' disabled'}>Levar para a ficha` +
+    `</button></div>`
   );
 }
 function mercadoHTML(ficha) {
   return (
-    `<div class="loja cpmk"><div class="lj-top"><div><h3>💰 Mercado Noturno</h3><small class="mute">${esc(ficha.nome || 'Personagem')} · preços` +
-    ` do livro</small></div><div class="lj-ouro" aria-label="Dinheiro"><span class="lj-moeda" style="--c:#22d3ee">` +
-    `<i></i>${precoEmEb(ficha.cp.eb)}</span></div><button class="x" data-a="fechamodal" aria-label="Fechar o Mercado Noturno">✕</button>` +
-    `</div>
- <div class="lj-filt"><input id="cmk-q" type="search" placeholder="Pesquisar (ex.: kevlar, agente, kerenzikov, corda)" value="` +
-    `${esc(telaDoMercado.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno"><div class="lj-cats chips" role="group" aria-label="Categorias">` +
+    `<div class="loja cpmk"><div class="lj-top">` +
+    `<div><h3>💰 Mercado Noturno</h3><small class="mute">${esc(ficha.nome || 'Personagem')} · preços do livro</small></div>` +
+    `<div class="lj-ouro" aria-label="Dinheiro"><span class="lj-moeda" style="--c:#22d3ee">` +
+    `<i></i>${precoEmEb(ficha.cp.eb)}</span></div>` +
+    `<button class="x" data-a="fechamodal" aria-label="Fechar o Mercado Noturno">✕</button></div>\n <div class="lj-filt">` +
+    `<input id="cmk-q" type="search" placeholder="Pesquisar (ex.: kevlar, agente, kerenzikov, corda)"` +
+    ` value="${esc(telaDoMercado.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno">` +
+    `<div class="lj-cats chips" role="group" aria-label="Categorias">` +
     mercadoCategorias()
       .map(([k, n]) =>
         k === 'itens' && !mercadoItens(ficha).some(x => x.cat === 'itens')
           ? ''
-          : `<button class="chip${telaDoMercado.cat === k && !telaDoMercado.q ? ' on' : ''}" data-a="cmkCat" data-v="${k}" aria-pressed="${telaDoMercado.cat === k}">${n}</button>`
+          : `<button class="chip${telaDoMercado.cat === k && !telaDoMercado.q ? ' on' : ''}" data-a="cmkCat" data-v="${k}"` +
+            ` aria-pressed="${telaDoMercado.cat === k}">${n}</button>`
       )
       .join('') +
-    `</div></div>
- <div class="lj-corpo"><div class="lj-grade" id="cmk-grade">${mercadoGradeHTML(ficha)}</div><aside class="lj-cesta` +
-    `${telaDoMercado.ab ? ' ab' : ''}" id="cmk-cesta" aria-label="Cesta">${mercadoCestaHTML(ficha)}</aside></div></div>`
+    `</div></div>\n <div class="lj-corpo"><div class="lj-grade" id="cmk-grade">${mercadoGradeHTML(ficha)}</div>` +
+    `<aside class="lj-cesta${telaDoMercado.ab ? ' ab' : ''}" id="cmk-cesta"` +
+    ` aria-label="Cesta">${mercadoCestaHTML(ficha)}</aside></div></div>`
   );
 }
 function desenhaMercado() {

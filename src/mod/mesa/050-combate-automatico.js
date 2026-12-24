@@ -321,8 +321,9 @@ async function montariaCai(token, m) {
     label: 'Montaria caiu',
     total: '♞',
     det:
-      `${esc(mn)} caiu a 0 PV e ${esc(nome)} foi ao chão (Caído). Com a reação, dá para cair de pé.<br><button class="btn sm pri" data-a="montpe"` +
-      ` data-v="${esc(token.id)}" style="margin-top:8px">Cair de pé (reação)</button>`,
+      `${esc(mn)} caiu a 0 PV e ${esc(nome)} foi ao chão (Caído). Com a reação, dá para cair de pé.<br>` +
+      `<button class="btn sm pri" data-a="montpe" data-v="${esc(token.id)}"` +
+      ` style="margin-top:8px">Cair de pé (reação)</button>`,
     fica: true
   });
 }
@@ -360,14 +361,12 @@ function montariaPainel0(token, pode) {
     return (
       `<div class="mpmont">♞ Montado em <b>${esc(nomeVisto(montaria))}</b>` +
       (pode ? `<button class="btn sm" data-a="desmontar" data-v="${esc(token.id)}">Desmontar</button>` : '') +
-      `<button` +
-      ` class="btn sm ghost" data-a="montsel" data-v="${esc(montaria.id)}">Selecionar montaria</button>` +
-      `</div>`
+      `<button class="btn sm ghost" data-a="montsel" data-v="${esc(montaria.id)}">Selecionar montaria</button></div>`
     );
   if (cv)
     return (
-      `<div class="mpmont">♞ Levando <b>${esc(nomeVisto(cv))}</b><button class="btn sm ghost" data-a="montsel" data-v="${esc(cv.id)}">Selecionar cavaleiro</button>` +
-      `</div>`
+      `<div class="mpmont">♞ Levando <b>${esc(nomeVisto(cv))}</b>` +
+      `<button class="btn sm ghost" data-a="montsel" data-v="${esc(cv.id)}">Selecionar cavaleiro</button></div>`
     );
   if (!pode) return '';
   const lista = [...MAPA.toks.values()].filter(x => (!x.oculto || SESSAO.souMestre) && podeMontar(token, x));
@@ -394,19 +393,21 @@ const TIPOS_DE_CORCEL = {
 /* Encontrar Montaria (2024): escolher o tipo do corcel antes de ele surgir */
 function corcelTipoHTML(ficha, nivel) {
   return (
-    `<h3>♞ Que corcel atende ao chamado?</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Corcel sobrenatural do ${nivel}º círculo:` +
-    ` CA ${10 + nivel}, ${5 + 10 * nivel} PV, 18 m de deslocamento${nivel >= 4 ? ' e 18 m de voo' : ''}. Investida: ataque com o seu bônus de magia,` +
-    ` 1d8+${nivel} de dano do tipo do corcel. Cada tipo tem uma ação bônus que volta no descanso longo.</p>` +
-    (`<div class="grid" style="display:grid;gap:8px">` +
-      Object.entries(TIPOS_DE_CORCEL)
-        .map(
-          ([k, x]) =>
-            `<button class="btn${ficha.corcelTipo === k ? ' pri' : ''}" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px"` +
-            ` data-a="corceltipo" data-v="${k}" data-l="${nivel}">` +
-            `<b>${x[3]} ${x[0]}</b> · dano ${x[1]}<br><small class="mute">${esc(x[2])}: ${esc(x[4])}</small></button>`
-        )
-        .join('') +
-      `</div>`)
+    `<h3>♞ Que corcel atende ao chamado?</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">Corcel sobrenatural do ${nivel}º círculo: CA ${10 + nivel},` +
+    ` ${5 + 10 * nivel} PV, 18 m de deslocamento${nivel >= 4 ? ' e 18 m de voo' : ''}. Investida: ataque com o seu bônus de` +
+    ` magia, 1d8+${nivel} de dano do tipo do corcel. Cada tipo tem uma ação bônus que volta no descanso longo.</p>` +
+    `<div class="grid" style="display:grid;gap:8px">` +
+    Object.entries(TIPOS_DE_CORCEL)
+      .map(
+        ([k, x]) =>
+          `<button class="btn${ficha.corcelTipo === k ? ' pri' : ''}"` +
+          ` style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="corceltipo"` +
+          ` data-v="${k}" data-l="${nivel}"><b>${x[3]} ${x[0]}</b> · dano ${x[1]}<br>` +
+          `<small class="mute">${esc(x[2])}: ${esc(x[4])}</small></button>`
+      )
+      .join('') +
+    `</div>`
   );
 }
 async function corcelCria(ficha, nivel, tipo) {
@@ -482,10 +483,12 @@ function corcelHTML(token, pode) {
     x = TIPOS_DE_CORCEL[dados.corTipo];
   if (!x) return '';
   return (
-    `<div class="mpmont">${x[3]} Corcel ${esc(x[0])} (${+dados.corLv || 2}º) · ataque +${+dados.corAtk || 0}, 1d8+${+dados.corLv || 2} ${esc(x[1])}` +
+    `<div class="mpmont">${x[3]} Corcel ${esc(x[0])} (${+dados.corLv || 2}º) · ataque +${+dados.corAtk || 0},` +
+    ` 1d8+${+dados.corLv || 2} ${esc(x[1])}` +
     (pode
-      ? `<button class="btn sm" data-a="coracao" data-v="${esc(token.id)}"${dados.corUso ? ' disabled title="Volta no descanso longo"' : ''}>` +
-        `${esc(x[2])}${dados.corUso ? ' (usado)' : ''}</button>`
+      ? `<button class="btn sm" data-a="coracao" data-v="${esc(token.id)}"` +
+        (dados.corUso ? ' disabled title="Volta no descanso longo"' : '') +
+        `>${esc(x[2])}${dados.corUso ? ' (usado)' : ''}</button>`
       : '') +
     `</div>`
   );
@@ -556,7 +559,7 @@ async function corcelAcao(token) {
     return;
   }
   MAPA.feyStep = token.id;
-  avisaNaMesa('🌀 Passo Feérico: toque no mapa onde o corcel deve aparecer (até 18 m). Toque no ' + 'próprio corcel para cancelar.');
+  avisaNaMesa('🌀 Passo Feérico: toque no mapa onde o corcel deve aparecer (até 18 m). Toque no próprio corcel para cancelar.');
 }
 async function passoDoCorcelFeerico(token, ponto) {
   MAPA.feyStep = null;
@@ -639,24 +642,21 @@ function perguntaMovimentoInsuficiente(token, limite, lim, ja, V, dash) {
   abreJanela(
     `<h3>👣 ${V.v ? 'Movimento insuficiente' : 'Você não pode se mover'}</h3><p>` +
       (V.v
-        ? `Esse caminho gasta <b>${textoEmMetros(limite)}</b>${condicoesDe(token).includes('caido') ? ' (rastejando custa mais)' : ''}${arrastaAlguem(token) ? ' (arrastando alguém custa mais)' : ''} e` +
-          ` restam <b>${textoEmMetros(Math.max(0, lim - ja))}</b>.`
+        ? `Esse caminho gasta <b>${textoEmMetros(limite)}</b>` +
+          (condicoesDe(token).includes('caido') ? ' (rastejando custa mais)' : '') +
+          (arrastaAlguem(token) ? ' (arrastando alguém custa mais)' : '') +
+          ` e restam <b>${textoEmMetros(Math.max(0, lim - ja))}</b>.`
         : `Seu deslocamento é 0: você está <b>${esc(V.mot)}</b>.`) +
-      `</p>` +
-      (`<div style="display:grid;gap:8px">` +
-        (dash
-          ? '<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar ' +
-            (mesaEhCyberpunk(SESSAO) ? 'Correr' : 'Disparada') +
-            ' (gasta a ação' +
-            (caRapida(token, 'dash') === 'bo' ? ' bônus' : '') +
-            ')</button>'
-          : '') +
-        (SESSAO.souMestre || !limiteDeAcoesLigado()
-          ? `<button class="btn" data-a="movok" data-v="livre">${SESSAO.souMestre ? '🔓 Liberar este movimento' : 'Mover mesmo assim'}</button>`
-          : '') +
-        `<button` +
-        ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
-      `</div>`
+      `</p><div style="display:grid;gap:8px">` +
+      (dash
+        ? `<button class="btn pri" data-a="movok"` +
+          ` data-v="dash">🏃 Usar ${mesaEhCyberpunk(SESSAO) ? 'Correr' : 'Disparada'} (gasta a` +
+          ` ação${caRapida(token, 'dash') === 'bo' ? ' bônus' : ''})</button>`
+        : '') +
+      (SESSAO.souMestre || !limiteDeAcoesLigado()
+        ? `<button class="btn" data-a="movok" data-v="livre">${SESSAO.souMestre ? '🔓 Liberar este movimento' : 'Mover mesmo assim'}</button>`
+        : '') +
+      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
   );
 }
 /* depois de soltar o token: conta o movimento; false = segurou e perguntou */
@@ -699,17 +699,13 @@ function movimentoConta(token, x0, y0, P) {
     mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
     COMBATE.mov = { t: token.id, x, y, x0, y0, S, d: limiteDeAcoesLigado() ? Math.min(d, lim - ja) : d };
     abreJanela(
-      `<h3>⚡ Isso provoca ataque de oportunidade</h3><p>Você sai do alcance de <b>${oaL.map(E => esc(nomeVisto(E))).join(', ')}</b>, que pode` +
-        ` atacar com a reação.</p>` +
-        (`<div style="display:grid;gap:8px"><button class="btn pri" data-a="movok" data-v="oa">Mover mesmo assim</button>` +
-          ((temAcaoSobrando(economia) || caRapida(token, 'des') === 'bo') && !incapacitadoPor(token)
-            ? '<button class="btn" data-a="movok" data-v="des">💨 Desengajar antes (gasta a ação' +
-              (caRapida(token, 'des') === 'bo' ? ' bônus' : '') +
-              ')</button>'
-            : '') +
-          `<button` +
-          ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
-        `</div>`
+      `<h3>⚡ Isso provoca ataque de oportunidade</h3>` +
+        `<p>Você sai do alcance de <b>${oaL.map(E => esc(nomeVisto(E))).join(', ')}</b>, que pode atacar com a reação.</p>` +
+        `<div style="display:grid;gap:8px"><button class="btn pri" data-a="movok" data-v="oa">Mover mesmo assim</button>` +
+        ((temAcaoSobrando(economia) || caRapida(token, 'des') === 'bo') && !incapacitadoPor(token)
+          ? `<button class="btn" data-a="movok"` + ` data-v="des">💨 Desengajar antes (gasta a ação${caRapida(token, 'des') === 'bo' ? ' bônus' : ''})</button>`
+          : '') +
+        `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
     );
     return false;
   }
@@ -755,7 +751,8 @@ function ataqueLinha(t, economia) {
     `<div class="atkp" title="Ataques que ainda pode fazer neste turno com a ação"><span>Ataques ${r}/${tot}</span>` +
     (tot <= 8 ? Array.from({ length: tot }, (_, k) => `<i class="${k < r ? '' : 'g'}"></i>`).join('') : '') +
     (pode
-      ? `<button class="x" data-a="natk" title="Corrigir a quantidade de ataques" aria-label="Corrigir a quantidade de ataques" style="font-size:12px">✎</button>`
+      ? `<button class="x" data-a="natk" title="Corrigir a quantidade de ataques" aria-label="Corrigir a quantidade de ataques"` +
+        ` style="font-size:12px">✎</button>`
       : '') +
     (A_ && A_.de ? `<small class="mute">${esc(A_.de)}</small>` : '') +
     (A_ && A_.bo.length && !economia.bo
@@ -785,28 +782,33 @@ function cpEcoHTML(token, souMestre) {
     acOk = temAcaoSobrando(economia);
   const b = (v, n, tt) => `<button class="btn sm" data-a="ecoac" data-v="${v}" data-id="${esc(token.id)}" title="${tt}">${n}</button>`;
   return (
-    `<div class="ecob cpeco">${souMestre || token.membro !== usuarioLogado.id ? `<div class="cpecot">Turno de ${esc(infoDoToken(token).nome)}</div>` : ''}
- <div class="ecol">` +
-    (`<button class="ecoc${acOk ? '' : ' us'}" data-a="ecotog" data-v="ac" data-id="${esc(token.id)}" aria-pressed="${!acOk}" title="` +
-      (acOk ? 'Disponível. Toque para marcar como usada' : 'Usada. Toque para devolver') +
-      `">⚔` +
-      ` Ação</button>`) +
-    (`<button class="btn sm${acOk || +economia.atq > 0 ? ' pri' : ''}" data-a="cpatq"${acOk || +economia.atq > 0 ? '' : ' disabled'}>🎯 Atacar` +
-      `${+economia.atq > 0 ? ' (mais ' + economia.atq + ')' : ''}</button>`) +
-    (`</div>
- ` +
-      (mv
-        ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i><b style="width:${pct}%">` +
-          (`</b></i></div>` +
-            (V.mot ? `<div class="cpecot" style="margin:4px 0 0">${esc(V.mot)}</div>` : '') +
-            `
- <div class="ecog">${acOk ? b('dash', '🏃 Correr', 'Gasta a ação para ter mais uma ação de movimento') : ''}` +
-            `${acOk && token.membro === usuarioLogado.id ? b('estab', '➕ Estabilizar', 'Gasta a ação: TEC + Primeiros Socorros (ou Medicamentos) contra DV 10, 13 ou 15, ' + 'num alvo marcado a 2 m ou em você') : ''}` +
-            `${acOk && token.membro === usuarioLogado.id && cpRecargaArma(token) ? b('rec', '🎒 Recarregar', 'Gasta a ação para recarregar ' + esc(cpRecargaArma(token).n || 'a arma')) : ''}` +
-            `${condicoesDe(token).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta a ação para se levantar') : ''}` +
-            `${(+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : ''}</div>`)
-        : '') +
-      `</div>`)
+    `<div class="ecob cpeco">` +
+    (souMestre || token.membro !== usuarioLogado.id ? `<div class="cpecot">Turno de ${esc(infoDoToken(token).nome)}</div>` : '') +
+    `\n <div class="ecol">` +
+    `<button class="ecoc${acOk ? '' : ' us'}" data-a="ecotog" data-v="ac" data-id="${esc(token.id)}"` +
+    ` aria-pressed="${!acOk}" title="` +
+    (acOk ? 'Disponível. Toque para marcar como usada' : 'Usada. Toque para devolver') +
+    `">⚔ Ação</button>` +
+    `<button class="btn sm${acOk || +economia.atq > 0 ? ' pri' : ''}"` +
+    ` data-a="cpatq"${acOk || +economia.atq > 0 ? '' : ' disabled'}>🎯` +
+    ` Atacar${+economia.atq > 0 ? ' (mais ' + economia.atq + ')' : ''}</button></div>\n ` +
+    (mv
+      ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
+        `<b style="width:${pct}%"></b></i></div>` +
+        (V.mot ? `<div class="cpecot" style="margin:4px 0 0">${esc(V.mot)}</div>` : '') +
+        `\n <div class="ecog">` +
+        (acOk ? b('dash', '🏃 Correr', 'Gasta a ação para ter mais uma ação de movimento') : '') +
+        (acOk && token.membro === usuarioLogado.id
+          ? b('estab', '➕ Estabilizar', 'Gasta a ação: TEC + Primeiros Socorros (ou Medicamentos) contra DV 10, 13 ou 15, num alvo marcado a 2 m ou em você')
+          : '') +
+        (acOk && token.membro === usuarioLogado.id && cpRecargaArma(token)
+          ? b('rec', '🎒 Recarregar', 'Gasta a ação para recarregar ' + esc(cpRecargaArma(token).n || 'a arma'))
+          : '') +
+        (condicoesDe(token).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta a ação para se levantar') : '') +
+        ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
+        `</div>`
+      : '') +
+    `</div>`
   );
 }
 /* ações bônus de classe no painel do turno: Mira Firme (ladino 3), Defesa Paciente e Passo do Vento (monge 2) */
@@ -839,11 +841,13 @@ function economiaClasse(token, v) {
     abreJanela(
       `<h3>🎯 Golpe Ardiloso</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Tire 1d6 do Ataque Furtivo. CD ${cd}.` +
         (al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.') +
-        `</p>` +
-        `<div style="display:grid;gap:8px"><button class="btn" data-a="ardil" data-v="ven" data-id="${esc(token.id)}">Veneno · CON ou Envenenado por 1 minuto</button>` +
-        `<button class="btn" data-a="ardil" data-v="der" data-id="${esc(token.id)}">Derrubar · DES ou Caído (Grande ou menor)</button>` +
-        `<button class="btn" data-a="ardil" data-v="rec" data-id="${esc(token.id)}">Recuar · mova metade do deslocamento sem provocar</button>` +
-        `</div>`
+        `</p><div style="display:grid;gap:8px">` +
+        `<button class="btn" data-a="ardil" data-v="ven"` +
+        ` data-id="${esc(token.id)}">Veneno · CON ou Envenenado por 1 minuto</button>` +
+        `<button class="btn" data-a="ardil" data-v="der"` +
+        ` data-id="${esc(token.id)}">Derrubar · DES ou Caído (Grande ou menor)</button>` +
+        `<button class="btn" data-a="ardil" data-v="rec"` +
+        ` data-id="${esc(token.id)}">Recuar · mova metade do deslocamento sem provocar</button></div>`
     );
     return true;
   }
@@ -853,16 +857,18 @@ function economiaClasse(token, v) {
       v14 = f.sis === '2014',
       al = [...MAPA.alvos].map(i => MAPA.toks.get(i)).filter(x => x && x.id !== token.id);
     abreJanela(
-      `<h3>✋ Técnica da Mão Aberta</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Para quem você acertou com a Rajada de Golpes.` +
-        ` CD ${cd}.${al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.'}</p>` +
-        `<div style="display:grid;gap:8px"><button class="btn" data-a="maoab" data-v="emp" data-id="${esc(token.id)}">Empurrar · FOR ou é empurrado até 4,5 m</button>` +
+      `<h3>✋ Técnica da Mão Aberta</h3>` +
+        `<p class="mute" style="font-size:13px;margin:0 0 10px">Para quem você acertou com a Rajada de Golpes. CD ${cd}.` +
+        (al.length === 1 ? ' Alvo: ' + esc(nomeVisto(al[0])) + '.' : ' Marque o alvo no mapa.') +
+        `</p><div style="display:grid;gap:8px">` +
+        `<button class="btn" data-a="maoab" data-v="emp"` +
+        ` data-id="${esc(token.id)}">Empurrar · FOR ou é empurrado até 4,5 m</button>` +
         `<button class="btn" data-a="maoab" data-v="der" data-id="${esc(token.id)}">Derrubar · DES ou Caído</button>` +
-        (`<button class="btn" data-a="maoab" data-v="con" data-id="${esc(token.id)}">` +
-          (v14
-            ? 'Sem reações · não pode usar reações até o fim do seu próximo turno'
-            : 'Confundir · sem ataques de oportunidade até o começo do próximo turno dele') +
-          `</button>`) +
-        `</div>`
+        `<button class="btn" data-a="maoab" data-v="con" data-id="${esc(token.id)}">` +
+        (v14
+          ? 'Sem reações · não pode usar reações até o fim do seu próximo turno'
+          : 'Confundir · sem ataques de oportunidade até o começo do próximo turno dele') +
+        `</button></div>`
     );
     return true;
   }
@@ -935,8 +941,10 @@ function economiaHTML() {
     inc = motivoDeNaoAgir(t),
     V = deslocamentoDe(t);
   const ch = (k, ic, n, us) =>
-    `<button class="ecoc${us ? ' us' : ''}" data-a="ecotog" data-v="${k}" data-id="${esc(t.id)}" aria-pressed="${us ? 'true' : 'false'}"` +
-    ` title="${us ? 'Usada. Toque para devolver' : 'Disponível. Toque para marcar como usada'}">${ic} ${n}</button>`;
+    `<button class="ecoc${us ? ' us' : ''}" data-a="ecotog" data-v="${k}" data-id="${esc(t.id)}"` +
+    ` aria-pressed="${us ? 'true' : 'false'}" title="` +
+    (us ? 'Usada. Toque para devolver' : 'Disponível. Toque para marcar como usada') +
+    `">${ic} ${n}</button>`;
   const resta = Math.max(0, lim - (+economia.mv || 0)),
     pct = lim ? Math.max(0, Math.min(100, (resta / lim) * 100)) : 0,
     ac = (+economia.acx || 0) + 1 - (+economia.ac || 0);
@@ -947,8 +955,11 @@ function economiaHTML() {
       ? `<div class="chips" role="group" aria-label="Criaturas do grupo" style="margin-bottom:6px">` +
         GR.map(
           x =>
-            `<button class="chip${x.id === t.id ? ' on' : ''}" data-a="veztok" data-v="${esc(x.id)}" aria-pressed="${x.id === t.id}" style="min-height:32px;font-size:13px` +
-            `${estaDePe(x) ? '' : ';opacity:.45'}">${esc(infoDoToken(x).nome)}${estaDePe(x) ? (temAcaoSobrando(economiaDe(x)) ? '' : ' ✓') : ' 💀'}</button>`
+            `<button class="chip${x.id === t.id ? ' on' : ''}" data-a="veztok" data-v="${esc(x.id)}"` +
+            ` aria-pressed="${x.id === t.id}"` +
+            ` style="min-height:32px;font-size:13px${estaDePe(x) ? '' : ';opacity:.45'}">${esc(infoDoToken(x).nome)}` +
+            (estaDePe(x) ? (temAcaoSobrando(economiaDe(x)) ? '' : ' ✓') : ' 💀') +
+            `</button>`
         ).join('') +
         `</div>`
       : '') +
@@ -956,53 +967,47 @@ function economiaHTML() {
       ? `<div class="mute" style="font-size:12px;margin-bottom:4px">Ações de ${esc(infoDoToken(t).nome)}</div>`
       : '') +
     (inc ? `<div style="font-size:13px;color:#f87171;margin-bottom:4px">🚫 ${nomeDaCondicao(inc)}: não pode agir.</div>` : '') +
-    `
-` +
-    ` <div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}${ch('re', '⚡', 'Reação', !!economia.re)}</div>
-` +
-    (` ${mv ? ataqueLinha(t, economia) : ''}${souMestre && mv ? monstroEspecieHTML(t) : ''}
- ` +
-      (mv
-        ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i><b style="width:${pct}%">` +
-          (`</b></i></div>` +
-            (V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : '') +
-            `
- <div class="ecog">${b('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}` +
-            `${b('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno')}` +
-            `${b('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno')}` +
-            `${b('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer')}` +
-            `${b('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque')}` +
-            `${b('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem')}` +
-            `${b('esc', '🙈 Esconder', 'Rola Furtividade para sumir da vista dos inimigos')}${economiaClasseHTML(t, b)}` +
-            `${condicoesDe(t).includes('agarrado') ? b('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : ''}` +
-            `${condicoesDe(t).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : ''}` +
-            `${(+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : ''}</div>`)
-        : '') +
-      `
-`) +
-    (` ` +
-      (economia.prep && economia.prep.r && podeMexerNoToken(t)
-        ? `<div class="prepl"><span>⏳ <b>Preparado:</b> ${esc(preparadaTexto(economia.prep))}</span><span class="row" style="gap:6px">` +
-          `${economia.re ? '' : b('solta', '⚡ Soltar agora', 'Use quando o gatilho acontecer e o site não perceber')}` +
-          `${b('prepx', 'Desistir', 'Perde a ação preparada')}</span>` +
-          `</div>`
-        : '') +
-      `
-`) +
-    (` ` +
-      (economia.esq || economia.des || economia.dx
-        ? `<div class="mute" style="font-size:12px;margin-top:4px">` +
-          [economia.esq && '🛡 Esquivando', economia.des && '↩ Desengajado', economia.dx && '🏃 Em disparada'].filter(Boolean).join(' · ') +
-          `</div>`
-        : '') +
-      `
-`) +
-    ` ${
-      efeitosDoToken(t).length
-        ? `<div style="font-size:12px;margin-top:5px">${efeitosDoToken(t)
-            .map(x => '⏱ ' + esc(x.n) + ' <span class="mute">(' + esc(efeitoResta(x)) + ')</span>')
-            .join('<br>')}</div>`
-        : ''
-    }</div>`
+    `\n ` +
+    `<div class="ecol">${ch('ac', '⚔', ac > 1 ? 'Ação ×' + ac : 'Ação', ac <= 0)}${ch('bo', '✦', 'Bônus', !!economia.bo)}${ch('re', '⚡', 'Reação', !!economia.re)}` +
+    `</div>\n ${mv ? ataqueLinha(t, economia) : ''}${souMestre && mv ? monstroEspecieHTML(t) : ''}\n ` +
+    (mv
+      ? `<div class="ecom" title="${esc(V.mot)}"><span>👣 ${textoEmMetros(resta)} de ${textoEmMetros(lim)}</span><i>` +
+        `<b style="width:${pct}%"></b></i></div>` +
+        (V.mot ? `<div class="mute" style="font-size:12px">Deslocamento reduzido: ${esc(V.mot)}</div>` : '') +
+        `\n <div class="ecog">${b('dash', '🏃 Disparada', 'Dobra o movimento deste turno')}` +
+        b('esq', '🛡 Esquivar', 'Ataques contra você têm desvantagem e você tem vantagem em salvaguardas de Destreza até o seu próximo turno') +
+        b('des', '💨 Desengajar', 'Seu movimento não provoca ataques de oportunidade neste turno') +
+        b('prep', '⏳ Preparar', 'Escolhe um gatilho e o que fazer com a reação quando ele acontecer') +
+        b('aga', '✊ Agarrar', 'Agarra, derruba ou empurra um inimigo ao alcance. Conta como um ataque') +
+        b('aju', '🤝 Ajudar', 'O próximo ataque de um aliado contra um inimigo ao seu lado tem vantagem') +
+        b('esc', '🙈 Esconder', 'Rola Furtividade para sumir da vista dos inimigos') +
+        economiaClasseHTML(t, b) +
+        (condicoesDe(t).includes('agarrado') ? b('sol', '🔓 Soltar-se', 'Tenta escapar de quem agarrou') : '') +
+        (condicoesDe(t).includes('caido') ? b('lev', '⬆ Levantar', 'Gasta metade do deslocamento') : '') +
+        ((+economia.mv || 0) > (+economia.mb || 0) && economia.x0 != null ? b('volta', '⟲ Refazer', 'Volta para onde o turno começou') : '') +
+        `</div>`
+      : '') +
+    `\n ` +
+    (economia.prep && economia.prep.r && podeMexerNoToken(t)
+      ? `<div class="prepl"><span>⏳ <b>Preparado:</b> ${esc(preparadaTexto(economia.prep))}</span>` +
+        `<span class="row" style="gap:6px">` +
+        (economia.re ? '' : b('solta', '⚡ Soltar agora', 'Use quando o gatilho acontecer e o site não perceber')) +
+        `${b('prepx', 'Desistir', 'Perde a ação preparada')}</span></div>`
+      : '') +
+    `\n ` +
+    (economia.esq || economia.des || economia.dx
+      ? `<div class="mute" style="font-size:12px;margin-top:4px">` +
+        [economia.esq && '🛡 Esquivando', economia.des && '↩ Desengajado', economia.dx && '🏃 Em disparada'].filter(Boolean).join(' · ') +
+        `</div>`
+      : '') +
+    `\n ` +
+    (efeitosDoToken(t).length
+      ? `<div style="font-size:12px;margin-top:5px">` +
+        efeitosDoToken(t)
+          .map(x => `⏱ ${esc(x.n)} <span class="mute">(${esc(efeitoResta(x))})</span>`)
+          .join('<br>') +
+        `</div>`
+      : '') +
+    `</div>`
   );
 }

@@ -360,9 +360,9 @@ function veiculos(C, L) {
 }
 /* inimigos criados pela Forja no formato do livro (ferramentas/cpr/inimigos_forja.json) */
 const ETIQUETA_DA_FORJA =
-  '<span class="cpforja" style="display:inline-block;vertical-align:middle;font:800 ' +
-  '10px/1 var(--ff);letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--sup);color:#111;margin-left:4px" ' +
-  'title="Criado pela Forja no formato do livro, não é do livro oficial">FORJA</span>';
+  `<span class="cpforja" style="display:inline-block;vertical-align:middle;font:800 10px/1` +
+  ` var(--ff);letter-spacing:.06em;padding:3px 6px;border-radius:5px;background:var(--sup);color:#111;margin-left:4px" ` +
+  `title="Criado pela Forja no formato do livro, não é do livro oficial">FORJA</span>`;
 const NIVEL_DE_INIMIGO = { capanga: 'Capanga', tenente: 'Tenente', mini: 'Mini-chefe', chefe: 'Chefe' };
 function inimigos(L) {
   (window.CPR_INI || []).forEach(m => {
@@ -415,16 +415,20 @@ function geradorHTML() {
     ? mercadoSorteado
         .map(
           cat =>
-            `<article class="card cptv"><div class="dp-barra"><span>1d6 = ${cat.d6}</span><span>${cat.quantos} tipo${cat.quantos > 1 ? 's' : ''} (1d10)</span></div>` +
-            `<h3>${esc(cat.nome)}</h3><p>${esc(cat.descricao)}</p>` +
-            `<ol>${cat.itens.map(item => `<li>${esc(item.n)} <small class="mute">(d100: ${item.d100})</small></li>`).join('')}</ol></article>`
+            `<article class="card cptv">` +
+            `<div class="dp-barra"><span>1d6 = ${cat.d6}</span>` +
+            `<span>${cat.quantos} tipo${cat.quantos > 1 ? 's' : ''} (1d10)</span></div><h3>${esc(cat.nome)}</h3>` +
+            `<p>${esc(cat.descricao)}</p><ol>` +
+            cat.itens.map(item => `<li>${esc(item.n)} <small class="mute">(d100: ${item.d100})</small></li>`).join('') +
+            `</ol></article>`
         )
         .join('')
     : '';
   return (
     `<div class="dp-gerador"><p class="dp-n">&gt; mercado noturno: o que abriu hoje</p>` +
-    `<p class="dp-sub" style="margin-top:0">Sorteia as duas categorias do mercado (1d6 duas vezes) e, em cada uma, quantos tipos de artigo há (1d10) ` +
-    `e quais são (d100 na tabela do livro). Não é o estoque inteiro: é o que chama a atenção nas bancas. Os preços valem no Mercado Noturno da ficha.</p>` +
+    `<p class="dp-sub" style="margin-top:0">Sorteia as duas categorias do mercado (1d6 duas vezes) e, em cada uma, quantos` +
+    ` tipos de artigo há (1d10) e quais são (d100 na tabela do livro). Não é o estoque inteiro: é o que chama a atenção nas` +
+    ` bancas. Os preços valem no Mercado Noturno da ficha.</p>` +
     `<button class="btn pri" data-a="cptSorteia">🎲 Sortear o mercado de hoje</button>` +
     `<div class="cptl" style="margin-top:12px">${resultado}</div>` +
     `<p class="mute" style="font-size:13.5px">${esc(C.NOTURNO_MEIANOITE || '')}</p></div>`
@@ -464,7 +468,9 @@ function gravaFavoritos(L) {
 const ehFavorito = chave => favoritos().includes(chave);
 function botaoFavorito(e) {
   const marcado = ehFavorito(chaveDe(e));
-  return `<button class="btn sm" data-a="cptFav" data-k="${esc(chaveDe(e))}" aria-pressed="${marcado}">${marcado ? '★ Nos favoritos' : '⭐ Favoritar'}</button>`;
+  return (
+    `<button class="btn sm" data-a="cptFav" data-k="${esc(chaveDe(e))}"` + ` aria-pressed="${marcado}">${marcado ? '★ Nos favoritos' : '⭐ Favoritar'}</button>`
+  );
 }
 /* o registro pedido no endereço (#tomo/papeis/Solo), ou null */
 function verbeteDaRota() {
@@ -486,9 +492,11 @@ function favoritosHTML() {
     .map(chave => L.find(e => chaveDe(e) === chave))
     .filter(Boolean);
   if (!lista.length) return '';
-  return `<div class="dp-fav"><h2 class="dp-h">&gt; favoritos</h2><ul class="dp-dicas">${lista
-    .map(e => `<li><a href="${enderecoDe(e)}">${esc(e.n)}</a> <small>/${esc(e.c)}</small></li>`)
-    .join('')}</ul></div>`;
+  return (
+    `<div class="dp-fav"><h2 class="dp-h">&gt; favoritos</h2><ul class="dp-dicas">` +
+    lista.map(e => `<li><a href="${enderecoDe(e)}">${esc(e.n)}</a> <small>/${esc(e.c)}</small></li>`).join('') +
+    `</ul></div>`
+  );
 }
 
 function registroHTML(e, aberto) {
@@ -500,8 +508,8 @@ function registroHTML(e, aberto) {
     : '';
   return (
     `<article class="card cptv"><div class="dp-barra"><span>${e.reg}</span><span>/${esc(e.c)}</span></div>` +
-    (`<h3>${titulo}${e.src === 'cemk' ? ' ' + CP_KIT_TAG : ''}${e.src === 'forja' ? ' ' + ETIQUETA_DA_FORJA : ''}</h3>` +
-      `${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}${acoes}</article>`)
+    `<h3>${titulo}${e.src === 'cemk' ? ' ' + CP_KIT_TAG : ''}${e.src === 'forja' ? ' ' + ETIQUETA_DA_FORJA : ''}` +
+    `</h3>${e.tx ? `<p>${esc(e.tx)}</p>` : ''}${campos}${lista}${acoes}</article>`
   );
 }
 /* registro em destaque: muda uma vez por dia */
@@ -515,11 +523,12 @@ function inicioHTML(L) {
   return (
     `<div class="dp-inicio"><section><h2 class="dp-h">&gt; registro em destaque</h2>${registroHTML(destaque)}</section>` +
     `<section>${favoritosHTML()}<h2 class="dp-h">&gt; como consultar</h2><ul class="dp-dicas">` +
-    '<li>Escreva na linha de comando: nome, perícia, dano, parte do texto. A busca ignora acento.</li>' +
-    '<li>Toque num diretório para ver só aquele assunto; toque de novo para voltar.</li>' +
-    '<li>As criações da sua Oficina entram aqui também, junto do livro.</li>' +
-    '<li>Tudo o que o Mercado Noturno vende está em /equip; o preço é o mesmo da loja.</li>' +
-    '<li>Toque no nome de um registro para abrir a página dele: ali dá para favoritar e copiar o link.</li></ul></section></div>'
+    `<li>Escreva na linha de comando: nome, perícia, dano, parte do texto. A busca ignora acento.</li>` +
+    `<li>Toque num diretório para ver só aquele assunto; toque de novo para voltar.</li>` +
+    `<li>As criações da sua Oficina entram aqui também, junto do livro.</li>` +
+    `<li>Tudo o que o Mercado Noturno vende está em /equip; o preço é o mesmo da loja.</li>` +
+    `<li>Toque no nome de um registro para abrir a página dele: ali dá para favoritar e copiar o link.</li></ul></section>` +
+    `</div>`
   );
 }
 function cpTomo() {
@@ -530,8 +539,10 @@ function cpTomo() {
   const conta = c => (c === 'noturno' ? (CPR.NOTURNO || []).length : L.filter(e => e.c === c).length);
   const diretorios = CATEGORIAS_DA_CONSULTA.map(
     ([k, n, ic]) =>
-      `<button class="dp-dir${filtroDaConsulta.c === k ? ' on' : ''}" data-a="cptCat" data-v="${filtroDaConsulta.c === k ? '' : k}" aria-pressed="${filtroDaConsulta.c === k}">` +
-      `<span class="dp-ic" aria-hidden="true">${ic}</span><b>${n}</b><small>/${k} · ${conta(k)} ${k === 'noturno' ? 'linhas' : 'reg.'}</small></button>`
+      `<button class="dp-dir${filtroDaConsulta.c === k ? ' on' : ''}" data-a="cptCat"` +
+      ` data-v="${filtroDaConsulta.c === k ? '' : k}" aria-pressed="${filtroDaConsulta.c === k}">` +
+      `<span class="dp-ic" aria-hidden="true">${ic}</span><b>${n}</b>` +
+      `<small>/${k} · ${conta(k)} ${k === 'noturno' ? 'linhas' : 'reg.'}</small></button>`
   ).join('');
   const fontes = [['', 'Todas as fontes'], ...Object.entries(CPR.FONTES)]
     .map(([k, n]) => `<button class="chip${filtroDaConsulta.f === k ? ' on' : ''}" data-a="cptFonte" data-v="${k}">${n}</button>`)
@@ -544,18 +555,22 @@ function cpTomo() {
       ? geradorHTML()
       : emInicio
         ? inicioHTML(L)
-        : `<p class="dp-n" id="cptn">&gt; ${l.length} ${l.length === 1 ? 'registro' : 'registros'}${filtroDaConsulta.c ? ' em /' + filtroDaConsulta.c : ''}` +
-          `${filtroDaConsulta.q.trim() ? ' para “' + esc(filtroDaConsulta.q.trim()) + '”' : ''}</p>` +
-          `<div class="cptl">${l.map(registroHTML).join('') || '<p class="dp-vazio">Nada no Data Pool com isso. Tente outra palavra.</p>'}</div>`;
+        : `<p class="dp-n" id="cptn">&gt; ${l.length}` +
+          ` ${l.length === 1 ? 'registro' : 'registros'}${filtroDaConsulta.c ? ' em /' + filtroDaConsulta.c : ''}` +
+          (filtroDaConsulta.q.trim() ? ' para “' + esc(filtroDaConsulta.q.trim()) + '”' : '') +
+          `</p><div class="cptl">` +
+          (l.map(registroHTML).join('') || '<p class="dp-vazio">Nada no Data Pool com isso. Tente outra palavra.</p>') +
+          `</div>`;
   el.innerHTML =
-    `<div class="dp"><header class="dp-top"><div><p class="dp-boot">NCDP://data-pool.nightcity · conexão anônima · ${L.length} registros</p>` +
-    (`<h1 class="dp-tit" data-t="DATA POOL">DATA POOL</h1><p class="dp-sub">A rede pública de Night City: papéis, perícias, equipamento e` +
-      ` regras que a ficha usa.</p></div>`) +
-    `<a class="btn" href="#inicio">← Início</a></header>` +
-    (`<label class="dp-cmd"><span aria-hidden="true">&gt;</span><input type="search" id="cptq" value="${esc(filtroDaConsulta.q)}" placeholder="buscar netrunner,` +
-      ` fuzil, humanidade…"`) +
+    `<div class="dp"><header class="dp-top">` +
+    `<div><p class="dp-boot">NCDP://data-pool.nightcity · conexão anônima · ${L.length} registros</p>` +
+    `<h1 class="dp-tit" data-t="DATA POOL">DATA POOL</h1>` +
+    `<p class="dp-sub">A rede pública de Night City: papéis, perícias, equipamento e regras que a ficha usa.</p></div>` +
+    `<a class="btn" href="#inicio">← Início</a></header><label class="dp-cmd"><span aria-hidden="true">&gt;</span>` +
+    `<input type="search" id="cptq" value="${esc(filtroDaConsulta.q)}" placeholder="buscar netrunner, fuzil, humanidade…"` +
     ` aria-label="Buscar no Data Pool" autocomplete="off" spellcheck="false"></label>` +
-    `<nav class="dp-dirs" aria-label="Diretórios do Data Pool">${diretorios}</nav><div class="chips dp-fontes">${fontes}</div>${resultado}</div>`;
+    `<nav class="dp-dirs" aria-label="Diretórios do Data Pool">${diretorios}</nav>` +
+    `<div class="chips dp-fontes">${fontes}</div>${resultado}</div>`;
   const busca = $('#cptq');
   busca.oninput = () => {
     filtroDaConsulta.q = busca.value;

@@ -49,9 +49,10 @@ function cpArmaExtrasHTML(arma, i) {
   const qualidade = ['', 'ruim', 'exc'].includes(arma.q) ? arma.q : '';
   const opcao = (v, n) => `<option value="${v}"${qualidade === v ? ' selected' : ''}>${n}</option>`;
   const seletor =
-    `<label class="row" style="gap:8px;align-items:center;margin:6px 0"><span>Qualidade</span><select style="flex:1" data-cp="armas.${i}.q"` +
-    (` aria-label="Qualidade de ${esc(arma.n || 'arma')}"${soLeitura ? ' disabled' : ''}>${opcao('', 'Padrão')}` +
-      `${opcao('ruim', 'Ruim (encrava no 1)')}${opcao('exc', 'Excelente (+1 no ataque)')}</select>`) +
+    `<label class="row" style="gap:8px;align-items:center;margin:6px 0"><span>Qualidade</span>` +
+    `<select style="flex:1" data-cp="armas.${i}.q"` +
+    ` aria-label="Qualidade de ${esc(arma.n || 'arma')}"${soLeitura ? ' disabled' : ''}` +
+    `>${opcao('', 'Padrão')}${opcao('ruim', 'Ruim (encrava no 1)')}${opcao('exc', 'Excelente (+1 no ataque)')}</select>` +
     `</label>`;
   if (!cpArmaAceitaAcessorio(arma)) return seletor;
   const usados = cpEspacosUsados(arma);
@@ -60,8 +61,10 @@ function cpArmaExtrasHTML(arma, i) {
       const on = (arma.ac || []).includes(a[0]);
       const cabe = on || usados + a[2] <= 3;
       return (
-        `<label class="cpchk" title="${esc(cpAcessorioTexto(a[0]))}"><input type="checkbox" data-a="cpAces" data-i="${i}" data-k="${a[0]}"` +
-        `${on ? ' checked' : ''}${!cabe || soLeitura ? ' disabled' : ''}><span>${a[1]}${a[2] > 1 ? ' <small class="mute">(2 espaços)</small>' : ''}</span></label>`
+        `<label class="cpchk" title="${esc(cpAcessorioTexto(a[0]))}">` +
+        `<input type="checkbox" data-a="cpAces" data-i="${i}"` +
+        ` data-k="${a[0]}"${on ? ' checked' : ''}${!cabe || soLeitura ? ' disabled' : ''}>` +
+        `<span>${a[1]}${a[2] > 1 ? ' <small class="mute">(2 espaços)</small>' : ''}</span></label>`
       );
     })
     .join('');

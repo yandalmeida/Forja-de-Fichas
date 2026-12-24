@@ -20,15 +20,18 @@ function escolheLamina(ficha, contas, X, lab, ab, aviso, nome) {
   }
   abreJanela(
     `<h3>${esc(lab)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Escolha a arma do ataque.</p>` +
-      `<div class="grid" style="gap:8px">${W.map(({ w: arma, i }) => {
+      `<div class="grid" style="gap:8px">` +
+      W.map(({ w: arma, i }) => {
         const ataque = contaDoAtaque(ficha, arma, contas);
         return (
-          `<button class="btn" data-a="lamatk" data-v="${i}" style="justify-content:space-between;width:100%"><b>${esc(arma.nome)}</b>` +
-          `<span class="mute">${comSinal(ataque.hit + (X.ab ? contas.m[ab] - contas.m[ataque.a] : 0))} · ${esc(ataque.dmg)}</span></button>`
+          `<button class="btn" data-a="lamatk" data-v="${i}" style="justify-content:space-between;width:100%">` +
+          `<b>${esc(arma.nome)}</b><span class="mute">` +
+          comSinal(ataque.hit + (X.ab ? contas.m[ab] - contas.m[ataque.a] : 0)) +
+          ` · ${esc(ataque.dmg)}</span></button>`
         );
-      }).join('')}</div>` +
-      `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
-      `</div>`
+      }).join('') +
+      `</div><div class="row" style="justify-content:flex-end;margin-top:10px">` +
+      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
   );
 }
 function catalogoMagia(o) {
@@ -42,28 +45,22 @@ function catalogoMagia(o) {
     livre: !!o.livre
   };
   abreJanela(
-    `<h3>${ehSw(fichaAberta()) ? 'Catálogo de poderes' : 'Catálogo de magias'}` +
+    `<h3>` +
+      (ehSw(fichaAberta()) ? 'Catálogo de poderes' : 'Catálogo de magias') +
       (catalogoDeMagias.tag ? ` <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${esc(catalogoDeMagias.tag)}</span>` : '') +
-      `</h3>
-` +
-      ` <label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px">` +
-      (`<input type="checkbox" data-a="cmlivre" ${catalogoDeMagias.livre ? 'checked' : ''} style="width:20px;min-height:20px"> Adicionar como grátis (sempre` +
-        ` preparada, não conta no limite)</label>
- <input id="cmq" placeholder="Buscar pelo nome (português ou inglês)" aria-label="Buscar magia">
-` +
-        ` <div class="mini">`) +
-      `<select id="cmc" aria-label="Lista de classe"><option value="">Todas as classes</option>${Object.entries(CLASSES)
+      `</h3>\n <label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px">` +
+      `<input type="checkbox" data-a="cmlivre" ${catalogoDeMagias.livre ? 'checked' : ''}` +
+      ` style="width:20px;min-height:20px"> Adicionar como grátis (sempre preparada, não conta no limite)</label>\n ` +
+      `<input id="cmq" placeholder="Buscar pelo nome (português ou inglês)" aria-label="Buscar magia">\n <div class="mini">` +
+      `<select id="cmc" aria-label="Lista de classe"><option value="">Todas as classes</option>` +
+      Object.entries(CLASSES)
         .filter(([, v]) => (v.cast || v.listaMag) && especieLiberada(fichaAberta(), v))
         .map(([k, v]) => `<option value="${k}"${catalogoDeMagias.cl === k ? ' selected' : ''}>${esc(v.n)}</option>`)
-        .join('')}</select>` +
-      (`<select id="cmn" aria-label="Círculo"><option value="">Todos os círculos</option>` +
-        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-          .map(n => `<option value="${n}">${n ? n + 'º círculo' : ehSw(fichaAberta()) ? 'À vontade' : 'Truques'}</option>`)
-          .join('') +
-        `</select>`) +
-      `</div>
- <div id="cmres" class="grid" style="gap:8px"></div><div class="row" style="justify-content:flex-end">` +
-      `<button class="btn" data-a="fechamodal">Fechar</button></div>`
+        .join('') +
+      `</select><select id="cmn" aria-label="Círculo"><option value="">Todos os círculos</option>` +
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}">${n ? n + 'º círculo' : ehSw(fichaAberta()) ? 'À vontade' : 'Truques'}</option>`).join('') +
+      `</select></div>\n <div id="cmres" class="grid" style="gap:8px"></div>` +
+      `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
   desenhaCatalogoDeMagias();
 }
@@ -79,32 +76,36 @@ function desenhaCatalogoDeMagias() {
       magiaBate(s, busca)
   );
   $('#cmres').innerHTML =
-    `<p class="mute" style="margin:0;font-size:14px">${l.length} ${ehSw(ficha) ? 'poder' : 'magia'}` +
-    `${l.length === 1 ? '' : ehSw(ficha) ? 'es' : 's'}${catalogoDeMagias.cl ? ' de ' + esc(CLASSES[catalogoDeMagias.cl].n) : ''}</p>` +
+    `<p class="mute" style="margin:0;font-size:14px">${l.length}` +
+    ` ${ehSw(ficha) ? 'poder' : 'magia'}${l.length === 1 ? '' : ehSw(ficha) ? 'es' : 's'}` +
+    (catalogoDeMagias.cl ? ' de ' + esc(CLASSES[catalogoDeMagias.cl].n) : '') +
+    `</p>` +
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
       .map(nv => {
         const g = l.filter(s => s.nv === nv);
         return g.length
-          ? `<b class="mute" style="font-size:13px;margin-top:6px">${nv ? nv + 'º CÍRCULO' : ehSw(ficha) ? 'À VONTADE' : 'TRUQUES'} (${g.length})</b>` +
+          ? `<b class="mute" style="font-size:13px;margin-top:6px">` +
+              (nv ? nv + 'º CÍRCULO' : ehSw(ficha) ? 'À VONTADE' : 'TRUQUES') +
+              ` (${g.length})</b>` +
               g
                 .map(
                   s =>
-                    `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` +
-                    (`<div><b>${esc(s.n)}</b>` +
-                      (MAGIA_EM_INGLES[s.n] ? ` <i class="mute" style="font-size:13px">${esc(MAGIA_EM_INGLES[s.n])}</i>` : '') +
-                      ` <span class="mute" style="font-size:13px">${seloDe(s.pk) !== 'of' ? seloHTML(s.pk) + ' ' : ''}` +
-                      (s.pk && NOME_DOS_PACOTES[s.pk] && !ehSw(ficha) ? esc(nomeDoPacote(s.pk)) + ' · ' : '') +
-                      `${s.nv ? s.nv + 'º' : ehSw(ficha) ? 'À vontade' : 'Truque'} ·` +
-                      ` ${esc(s.esc)} · ${esc(s.t)} · ${esc(s.a)}${s.conc ? ' · C' : ''}${s.rit ? ' · R' : ''}</span>`) +
-                    (`<div class="mute" style="font-size:14px">${esc(s.res)}</div>` +
-                      (textoDaMagia(ficha, s.n)
-                        ? `<button class="lnk" data-a="cmdesc" data-v="${esc(s.n)}" aria-expanded="false">Descrição completa ▾</button><div hidden></div>`
-                        : '') +
-                      `</div>` +
-                      (tem.has(s.n.toLowerCase())
-                        ? '<span class="mute" style="font-weight:700">✓</span>'
-                        : `<button class="btn sm pri" data-a="cmadd" data-v="${esc(s.n)}" aria-label="Adicionar ${esc(s.n)}">+</button>`) +
-                      `</div>`)
+                    `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr)` +
+                    ` auto;gap:8px;align-items:center"><div><b>${esc(s.n)}</b>` +
+                    (MAGIA_EM_INGLES[s.n] ? ` <i class="mute" style="font-size:13px">${esc(MAGIA_EM_INGLES[s.n])}</i>` : '') +
+                    ` <span class="mute" style="font-size:13px">${seloDe(s.pk) !== 'of' ? seloHTML(s.pk) + ' ' : ''}` +
+                    (s.pk && NOME_DOS_PACOTES[s.pk] && !ehSw(ficha) ? esc(nomeDoPacote(s.pk)) + ' · ' : '') +
+                    `${s.nv ? s.nv + 'º' : ehSw(ficha) ? 'À vontade' : 'Truque'} · ${esc(s.esc)} · ${esc(s.t)} ·` +
+                    ` ${esc(s.a)}${s.conc ? ' · C' : ''}${s.rit ? ' · R' : ''}</span>` +
+                    `<div class="mute" style="font-size:14px">${esc(s.res)}</div>` +
+                    (textoDaMagia(ficha, s.n)
+                      ? `<button class="lnk" data-a="cmdesc" data-v="${esc(s.n)}" aria-expanded="false">Descrição completa ▾</button><div hidden></div>`
+                      : '') +
+                    `</div>` +
+                    (tem.has(s.n.toLowerCase())
+                      ? '<span class="mute" style="font-weight:700">✓</span>'
+                      : `<button class="btn sm pri" data-a="cmadd" data-v="${esc(s.n)}" aria-label="Adicionar ${esc(s.n)}">+</button>`) +
+                    `</div>`
                 )
                 .join('')
           : '';
@@ -117,20 +118,23 @@ function desenhaCatalogoDeMagias() {
       const fora = MAGIAS_DND.lista.filter(s => !pacoteLiberado(ficha, s, 1) && ehPacoteSw(s.pk) === ehSw(ficha) && magiaBate(s, busca));
       const pks = [...new Set(fora.map(s => s.pk).filter(p => p && NOME_DOS_PACOTES[p] && livrosDaEdicao(ficha.sis).includes(p)))];
       return fora.length
-        ? `<div class="info">${fora
-            .slice(0, 5)
-            .map(
-              s =>
-                `<b>${esc(s.n)}</b>${MAGIA_EM_INGLES[s.n] ? ' <i>(' + esc(MAGIA_EM_INGLES[s.n]) + ')</i>' : ''} · ${esc(NOME_DOS_PACOTES[s.pk] || 'Homebrew')}`
-            )
-            .join('; ')}${fora.length > 5 ? ' e outras' : ''}:` +
-            (` ${fora.length > 1 ? 'estão' : 'está'} em livro desligado nesta ficha.` +
-              (pks.length
-                ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">` +
-                  pks.map(p => `<button class="btn sm pri" data-a="cmpack" data-v="${p}">Ligar ${esc(NOME_DOS_PACOTES[p])}</button>`).join('') +
-                  `</div>`
-                : ' Ligue em Personagem → Regras → Livros extras.') +
-              `</div>`)
+        ? `<div class="info">` +
+            fora
+              .slice(0, 5)
+              .map(
+                s =>
+                  `<b>${esc(s.n)}</b>` +
+                  (MAGIA_EM_INGLES[s.n] ? ` <i>(${esc(MAGIA_EM_INGLES[s.n])})</i>` : '') +
+                  ` · ${esc(NOME_DOS_PACOTES[s.pk] || 'Homebrew')}`
+              )
+              .join('; ') +
+            `${fora.length > 5 ? ' e outras' : ''}: ${fora.length > 1 ? 'estão' : 'está'} em livro desligado nesta ficha.` +
+            (pks.length
+              ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">` +
+                pks.map(p => `<button class="btn sm pri" data-a="cmpack" data-v="${p}">Ligar ${esc(NOME_DOS_PACOTES[p])}</button>`).join('') +
+                `</div>`
+              : ' Ligue em Personagem → Regras → Livros extras.') +
+            `</div>`
         : '';
     })();
 }
@@ -264,7 +268,8 @@ function alcanceDeMasmorraHTML(ficha, d) {
   const g = masmorraAlcanceGuess(d),
     it = (ficha.itens || []).filter(x => +x.max > 0);
   return (
-    `<div class="mini"><div><label for="mc-at">Alcance</label><select id="mc-at" data-mcal>${[
+    `<div class="mini"><div><label for="mc-at">Alcance</label><select id="mc-at" data-mcal>` +
+    [
       ['pessoal', 'Pessoal'],
       ['toque', 'Toque'],
       ['dist', 'Distância'],
@@ -272,29 +277,27 @@ function alcanceDeMasmorraHTML(ficha, d) {
       ['ilim', 'Ilimitado']
     ]
       .map(([k, n]) => `<option value="${k}"${g.t === k ? ' selected' : ''}>${n}</option>`)
-      .join('')}</select>` +
-    (`</div><div id="mc-amw"${g.t === 'dist' ? '' : ' hidden'}><label for="mc-am">Metros</label><input id="mc-am" type="number" inputmode="decimal"` +
-      ` step="1.5" min="0" value="${esc(g.m || '')}" placeholder="18">`) +
-    (`</div></div>
- <div class="mini"><div><label for="mc-af">Área</label><select id="mc-af" data-mcal>` +
-      MASMORRA_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('') +
-      `</select>`) +
-    `</div><div id="mc-asw"${g.f ? '' : ' hidden'}><label for="mc-as" id="mc-asl">${MASMORRA_ALAB[g.f] || 'Tamanho (m)'}</label>` +
+      .join('') +
+    `</select></div><div id="mc-amw"${g.t === 'dist' ? '' : ' hidden'}><label for="mc-am">Metros</label>` +
+    `<input id="mc-am" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.m || '')}" placeholder="18">` +
+    `</div></div>\n <div class="mini"><div><label for="mc-af">Área</label><select id="mc-af" data-mcal>` +
+    MASMORRA_AREAS.map(([k, n]) => `<option value="${k}"${g.f === k ? ' selected' : ''}>${n}</option>`).join('') +
+    `</select></div><div id="mc-asw"${g.f ? '' : ' hidden'}>` +
+    `<label for="mc-as" id="mc-asl">${MASMORRA_ALAB[g.f] || 'Tamanho (m)'}</label>` +
     `<input id="mc-as" type="number" inputmode="decimal" step="1.5" min="0" value="${esc(g.as || '')}" placeholder="6">` +
     `</div><div id="mc-aww"${g.f === 'linha' || g.f === 'muralha' ? '' : ' hidden'}><label for="mc-aw">Largura (m)</label>` +
-    `<input id="mc-aw" type="number" inputmode="decimal" step="0.3" min="0" value="${esc(g.aw || '')}" placeholder="${g.f === 'muralha' ? '0,3' : '1,5'}">` +
-    (`</div></div>
- <p class="mute" style="font-size:12px;margin:2px 0 6px">Com a área preenchida, a magia já abre a mira no mapa ao conjurar.</p>
-` +
-      ` <div class="mini">`) +
-    (`<div><label for="mc-cd">CD fixa <span class="mute" style="font-weight:500">(opcional)</span></label><input id="mc-cd" type="number"` +
-      ` inputmode="numeric" min="1" max="40" value="${esc(d.cd || '')}" placeholder="usa a sua CD">`) +
-    (`</div><div><label for="mc-cg">Gasta carga de</label><select id="mc-cg"><option value="">— nenhum item —</option>` +
-      it.map(x => `<option${d.carga === x.n ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
-      (d.carga && !it.some(x => x.n === d.carga) ? `<option selected>${esc(d.carga)}</option>` : '') +
-      `</select>`) +
-    `</div></div>
- ${it.length ? '' : '<p class="mute" style="font-size:12px;margin:0 0 6px">Para gastar cargas, o item ' + 'precisa ter “Cargas máximas” no Inventário.</p>'}`
+    `<input id="mc-aw" type="number" inputmode="decimal" step="0.3" min="0" value="${esc(g.aw || '')}"` +
+    ` placeholder="${g.f === 'muralha' ? '0,3' : '1,5'}"></div></div>\n ` +
+    `<p class="mute" style="font-size:12px;margin:2px 0 6px">Com a área preenchida, a magia já abre a mira no mapa ao` +
+    ` conjurar.</p>\n <div class="mini">` +
+    `<div><label for="mc-cd">CD fixa <span class="mute" style="font-weight:500">(opcional)</span></label>` +
+    `<input id="mc-cd" type="number" inputmode="numeric" min="1" max="40" value="${esc(d.cd || '')}"` +
+    ` placeholder="usa a sua CD"></div><div><label for="mc-cg">Gasta carga de</label><select id="mc-cg">` +
+    `<option value="">— nenhum item —</option>` +
+    it.map(x => `<option${d.carga === x.n ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
+    (d.carga && !it.some(x => x.n === d.carga) ? `<option selected>${esc(d.carga)}</option>` : '') +
+    `</select></div></div>\n ` +
+    (it.length ? '' : '<p class="mute" style="font-size:12px;margin:0 0 6px">Para gastar cargas, o item ' + 'precisa ter “Cargas máximas” no Inventário.</p>')
   );
 }
 function magiaPropriaHTML(i) {
@@ -304,29 +307,25 @@ function magiaPropriaHTML(i) {
   const edicao = !!sp;
   efeitoEditado = clone(d.ef || {});
   return (
-    `<h3>${ehSw(fichaAberta()) ? (edicao ? 'Editar poder personalizado' : 'Poder personalizado') : edicao ? 'Editar magia personalizada' : 'Magia personalizada'}</h3>
-` +
-    ` <div class="mini">` +
-    `<div style="grid-column:span 2">` +
-    `<label for="mc-n">Nome</label><input id="mc-n" maxlength="60" value="${esc(sp ? sp.nome : '')}" placeholder="Ex.: Lâmina Wuju">` +
-    (`</div><div><label for="mc-l">Círculo</label><select id="mc-l">` +
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-        .map(n => `<option value="${n}"${sp && +sp.nv === n ? ' selected' : ''}>${n ? n + 'º' : ehSw(fichaAberta()) ? 'À vontade' : 'Truque'}</option>`)
-        .join('') +
-      `</select>`) +
-    `</div></div>
- <div class="mini"><div><label for="mc-t">Tempo</label><input id="mc-t" value="${esc(d.t || '')}" placeholder="Ação">` +
-    `</div><div><label for="mc-du">Duração</label><input id="mc-du" value="${esc(d.dur || '')}" placeholder="Instantânea">` +
-    (`</div></div>
- ` +
-      `${(() => {
-        return alcanceDeMasmorraHTML(ficha, d);
-      })()}
-` +
-      ` <label class="row" style="gap:8px;cursor:pointer;margin:6px 0">`) +
-    `<input type="checkbox" id="mc-c"${d.conc ? ' checked' : ''} style="width:20px;min-height:20px"> Concentração</label>
- <div class="mini">` +
-    `<div><label for="mc-k">Efeito principal</label><select id="mc-k">${[
+    `<h3>` +
+    (ehSw(fichaAberta()) ? (edicao ? 'Editar poder personalizado' : 'Poder personalizado') : edicao ? 'Editar magia personalizada' : 'Magia personalizada') +
+    `</h3>\n <div class="mini"><div style="grid-column:span 2"><label for="mc-n">Nome</label>` +
+    `<input id="mc-n" maxlength="60" value="${esc(sp ? sp.nome : '')}" placeholder="Ex.: Lâmina Wuju"></div>` +
+    `<div><label for="mc-l">Círculo</label><select id="mc-l">` +
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      .map(n => `<option value="${n}"${sp && +sp.nv === n ? ' selected' : ''}>${n ? n + 'º' : ehSw(fichaAberta()) ? 'À vontade' : 'Truque'}</option>`)
+      .join('') +
+    `</select></div></div>\n <div class="mini"><div><label for="mc-t">Tempo</label>` +
+    `<input id="mc-t" value="${esc(d.t || '')}" placeholder="Ação"></div><div><label for="mc-du">Duração</label>` +
+    `<input id="mc-du" value="${esc(d.dur || '')}" placeholder="Instantânea"></div></div>\n ` +
+    (() => {
+      return alcanceDeMasmorraHTML(ficha, d);
+    })() +
+    `\n <label class="row" style="gap:8px;cursor:pointer;margin:6px 0">` +
+    `<input type="checkbox" id="mc-c"${d.conc ? ' checked' : ''}` +
+    ` style="width:20px;min-height:20px"> Concentração</label>\n <div class="mini">` +
+    `<div><label for="mc-k">Efeito principal</label><select id="mc-k">` +
+    [
       ['', 'Nenhum (só utilidade)'],
       ['ATQ', 'Ataque mágico'],
       ['FOR', 'Salvaguarda de FOR'],
@@ -340,23 +339,22 @@ function magiaPropriaHTML(i) {
       ['TEMP', 'PV temporários']
     ]
       .map(([k, n]) => `<option value="${k}"${(d.kind || (sp && sp.dano && !sp.def ? 'AUTO' : '')) === k ? ' selected' : ''}>${n}</option>`)
-      .join('')}</select>` +
-    `</div><div><label for="mc-d">Dados</label><input id="mc-d" value="${esc(d.dado || (sp && sp.dano) || '')}" placeholder="3d8 ou 2d4+mod">` +
-    `</div><div><label for="mc-tp">Tipo de dano</label><input id="mc-tp" value="${esc(d.tipo || '')}" placeholder="fogo" list="mc-tps">` +
-    `<datalist id="mc-tps">${TIPOS_DE_DANO.map(x => `<option value="${x}">`).join('')}</datalist></div><div><label for="mc-up">Por círculo acima</label>` +
-    `<input id="mc-up" value="${esc(d.up || '')}" placeholder="1d8"></div></div>
- <div><label for="mc-r">Descrição</label>` +
-    (`<textarea id="mc-r" style="min-height:90px" placeholder="O que a magia faz. Se for em área, escreva o formato e o tamanho (ex.: “Esfera` +
-      ` de 6 m de raio”) que a mesa usa para mirar.">${esc(d.res || '')}</textarea>`) +
-    (`</div>
- ${efeitoEditorHTML(efeitoEditado)}
- <p class="mute" style="font-size:12px;margin:8px 0 0" id="mc-err"></p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">` +
-      (edicao ? `<button class="btn ghost" data-a="mgrm" data-v="${i}" style="color:var(--acc)">Tirar da ficha</button>` : '<span></span>') +
-      `<span` +
-      ` class="row" style="gap:8px">`) +
-    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mcsalva"${edicao ? ` data-v="${i}"` : ''}>Salvar</button>` +
-    `</span></div>`
+      .join('') +
+    `</select></div><div><label for="mc-d">Dados</label>` +
+    `<input id="mc-d" value="${esc(d.dado || (sp && sp.dano) || '')}" placeholder="3d8 ou 2d4+mod"></div>` +
+    `<div><label for="mc-tp">Tipo de dano</label>` +
+    `<input id="mc-tp" value="${esc(d.tipo || '')}" placeholder="fogo" list="mc-tps">` +
+    `<datalist id="mc-tps">${TIPOS_DE_DANO.map(x => `<option value="${x}">`).join('')}</datalist></div>` +
+    `<div><label for="mc-up">Por círculo acima</label>` +
+    `<input id="mc-up" value="${esc(d.up || '')}" placeholder="1d8"></div></div>\n <div><label for="mc-r">Descrição</label>` +
+    `<textarea id="mc-r" style="min-height:90px"` +
+    ` placeholder="O que a magia faz. Se for em área, escreva o formato e o tamanho (ex.: “Esfera de 6 m de raio”) que a` +
+    ` mesa usa para mirar.">${esc(d.res || '')}</textarea></div>\n ${efeitoEditorHTML(efeitoEditado)}\n ` +
+    `<p class="mute" style="font-size:12px;margin:8px 0 0" id="mc-err"></p>\n ` +
+    `<div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">` +
+    (edicao ? `<button class="btn ghost" data-a="mgrm" data-v="${i}" style="color:var(--acc)">Tirar da ficha</button>` : '<span></span>') +
+    `<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `<button class="btn pri" data-a="mcsalva"${edicao ? ` data-v="${i}"` : ''}>Salvar</button></span></div>`
   );
 }
 const METAL = () => {
@@ -384,14 +382,15 @@ function metaHTML(ficha, magia) {
     liv = R_ ? R_.max - (+(ficha.res || {}).pontos || 0) : 0;
   return (
     `<div style="margin:10px 0 4px"><small class="mute">Metamagia (${liv} ponto${liv === 1 ? '' : 's'})</small>` +
-    `<div class="chips" style="margin-top:4px">${L.map(k => {
+    `<div class="chips" style="margin-top:4px">` +
+    L.map(k => {
       const x = METAL().find(y => y[0] === k);
       return (
-        `<button class="chip" data-a="metasel" data-v="${k}" data-n="${+magia.nv || 0}" title="${esc(x[3])}">${esc(x[1].replace('Magia ', ''))} ·` +
-        ` ${META_CUSTO(k, ficha, magia.nv)}</button>`
+        `<button class="chip" data-a="metasel" data-v="${k}" data-n="${+magia.nv || 0}"` +
+        ` title="${esc(x[3])}">${esc(x[1].replace('Magia ', ''))} · ${META_CUSTO(k, ficha, magia.nv)}</button>`
       );
-    }).join('')}</div>` +
-    `</div>`
+    }).join('') +
+    `</div></div>`
   );
 }
 function metaGasta(ficha, nv) {
@@ -439,21 +438,19 @@ function janelaDeConjurarHTML(ficha, magia, nv, magiaDoLivro, op) {
       : ehSw(ficha)
         ? 'Escolha o círculo: cada um custa círculo + 1 pontos.'
         : 'Escolha de onde sai a energia.') +
-    `</p>
-` +
-    (` ${metaHTML(ficha, magia)}<div class="row">` +
-      (op.join('') || '<span style="color:var(--acc);font-weight:700">' + (ehSw(ficha) ? 'Sem pontos suficientes.' : 'Sem espaços disponíveis.') + '</span>') +
-      `</div>` +
-      (SESSAO &&
-      magiaDoLivro &&
-      (ATRIBUTO_DA_SIGLA[magiaDoLivro.kind] || (zonaDe(magiaDoLivro, magia) && regraLigada('zon'))) &&
-      areaDaMagia(ficha, magiaDoLivro, magia)
-        ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0"><input type="checkbox" id="cm-area"${areaMarcaSozinha() ? ' checked' : ''} data-cmarea` +
-          ` style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa <span class="mute" style="font-size:12px">(${esc(areaDaMagia(ficha, magiaDoLivro, magia).lab)})</span>` +
-          `</label>`
-        : '') +
-      `
-`)
+    `</p>\n ${metaHTML(ficha, magia)}<div class="row">` +
+    (op.join('') || `<span style="color:var(--acc);font-weight:700">` + (ehSw(ficha) ? 'Sem pontos suficientes.' : 'Sem espaços disponíveis.') + `</span>`) +
+    `</div>` +
+    (SESSAO &&
+    magiaDoLivro &&
+    (ATRIBUTO_DA_SIGLA[magiaDoLivro.kind] || (zonaDe(magiaDoLivro, magia) && regraLigada('zon'))) &&
+    areaDaMagia(ficha, magiaDoLivro, magia)
+      ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0">` +
+        `<input type="checkbox" id="cm-area"${areaMarcaSozinha() ? ' checked' : ''} data-cmarea` +
+        ` style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa ` +
+        `<span class="mute" style="font-size:12px">(${esc(areaDaMagia(ficha, magiaDoLivro, magia).lab)})</span></label>`
+      : '') +
+    `\n`
   );
 }
 function poeOpcaoGratis(i, ficha, contas, magia, nv, op) {
@@ -470,9 +467,8 @@ function poeOpcaoGratis(i, ficha, contas, magia, nv, op) {
       q = rk ? usosLivres(ficha, contas, rk) : 0;
     if (rk && recursosDaFicha(ficha, contas).some(x => x.id === rk))
       op.unshift(
-        `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}" data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span` +
-          ` style="opacity:.8">(${q} até o descanso longo)</span>` +
-          `</button>`
+        `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}"` +
+          ` data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span style="opacity:.8">(${q} até o descanso longo)</span></button>`
       );
   }
 }
@@ -516,8 +512,8 @@ function pedeAcaoParaConjurar(i, ficha, magia, nv, magiaDoLivro) {
     if (av) {
       abreJanela(
         `<h3>✦ Segunda magia no turno</h3><p>${av}</p><div class="row" style="justify-content:flex-end;gap:8px">` +
-          `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="castja" data-v="${i}">Conjurar mesmo assim</button>` +
-          `</div>`
+          `<button class="btn" data-a="fechamodal">Cancelar</button>` +
+          `<button class="btn pri" data-a="castja" data-v="${i}">Conjurar mesmo assim</button></div>`
       );
       return;
     }
@@ -536,10 +532,12 @@ function menuDeConjurar(i, pronto) {
     if (Q && !(COMBATE.tpE && COMBATE.tpE.i === i && COMBATE.tpE.ok)) {
       COMBATE.tpE = null;
       abreJanela(
-        `<h3>✦ ${esc(magia.nome)}</h3><p>${magiaOp(magiaDoLivro) ? magiaOp(magiaDoLivro).q : MAGIA_DEFESC[magiaDoLivro.n.toLowerCase()] ? 'Proteger contra qual tipo?' : 'Qual tipo de dano?'}</p>` +
-          `<div class="chips">${Q.map(t => `<button class="chip" data-a="magtipo" data-v="${i}" data-k="${t}">${t}</button>`).join('')}</div>` +
-          `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-          `</div>`
+        `<h3>✦ ${esc(magia.nome)}</h3><p>` +
+          (magiaOp(magiaDoLivro) ? magiaOp(magiaDoLivro).q : MAGIA_DEFESC[magiaDoLivro.n.toLowerCase()] ? 'Proteger contra qual tipo?' : 'Qual tipo de dano?') +
+          `</p><div class="chips">` +
+          Q.map(t => `<button class="chip" data-a="magtipo" data-v="${i}" data-k="${t}">${t}</button>`).join('') +
+          `</div><div class="row" style="justify-content:flex-end;margin-top:12px">` +
+          `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
       );
       return;
     }
@@ -573,32 +571,31 @@ function menuDeConjurar(i, pronto) {
   });
   if (contas.pact && contas.pact.lv >= nv && contas.pact.q - (+ficha.pactUsed || 0) > 0)
     op.push(
-      `<button class="btn" data-a="docast" data-v="${i}" data-k="pact" data-l="${contas.pact.lv}">Pacto ${contas.pact.lv}º <span class="mute">(` +
-        `${contas.pact.q - (+ficha.pactUsed || 0)})</span>` +
-        `</button>`
+      `<button class="btn" data-a="docast" data-v="${i}" data-k="pact" data-l="${contas.pact.lv}">Pacto ${contas.pact.lv}º ` +
+        `<span class="mute">(${contas.pact.q - (+ficha.pactUsed || 0)})</span></button>`
     );
   if (magiaDoLivro && magiaDoLivro.rit)
     op.push(`<button class="btn" data-a="docast" data-v="${i}" data-k="free" data-rit="1" data-l="${nv}">Como ritual (+10 min)</button>`);
   if (cgIt)
     op.unshift(
-      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga" data-l="${nv}" ${+cgIt.cg >= custoDaCarga(magia) ? '' : 'disabled'}>` +
-        `Usar ${custoDaCarga(magia)} carga${custoDaCarga(magia) > 1 ? 's' : ''} <span` +
-        ` style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span>` +
-        `</button>`
+      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga"` +
+        ` data-l="${nv}" ${+cgIt.cg >= custoDaCarga(magia) ? '' : 'disabled'}>Usar ${custoDaCarga(magia)}` +
+        ` carga${custoDaCarga(magia) > 1 ? 's' : ''} ` +
+        `<span style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span></button>`
     );
   poeOpcaoGratis(i, ficha, contas, magia, nv, op);
   if (magia.usos && +magia.usos.max) {
     const lf = +magia.usos.max - (+magia.usos.u || 0);
     op.unshift(
-      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="uso" data-l="${nv}" ${lf > 0 ? '' : 'disabled'}>Uso sem espaço <span style="opacity:.8">(` +
-        `${lf}/${magia.usos.max})</span>` +
-        `</button>`
+      `<button class="btn pri" data-a="docast" data-v="${i}" data-k="uso"` +
+        ` data-l="${nv}" ${lf > 0 ? '' : 'disabled'}>Uso sem espaço ` +
+        `<span style="opacity:.8">(${lf}/${magia.usos.max})</span></button>`
     );
   }
   abreJanela(
-    janelaDeConjurarHTML(ficha, magia, nv, magiaDoLivro, op) +
-      ` <div class="row" style="justify-content:space-between">` +
-      `<button class="btn ghost" data-a="docast" data-v="${i}" data-k="free" data-l="${nv}">${ehSw(ficha) ? 'Sem gastar pontos' : 'Sem gastar espaço'}</button>` +
+    `${janelaDeConjurarHTML(ficha, magia, nv, magiaDoLivro, op)} <div class="row" style="justify-content:space-between">` +
+      `<button class="btn ghost" data-a="docast" data-v="${i}" data-k="free"` +
+      ` data-l="${nv}">${ehSw(ficha) ? 'Sem gastar pontos' : 'Sem gastar espaço'}</button>` +
       `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
   );
 }

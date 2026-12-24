@@ -13,8 +13,10 @@ telaPequena.addEventListener('change', () => {
 /* o dado mora na barra do pé: solto na tela, ele cobria o texto da ficha. A mesma peça serve à gaveta de combate da mesa */
 function dadoDaBarraHTML() {
   return (
-    '<button class="fbdado" data-a="tray" aria-label="Rolar dados"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"' +
-    ' stroke-linejoin="round" aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.4 20.3H8.6Z"/></svg>' +
+    `<button class="fbdado" data-a="tray" aria-label="Rolar dados">` +
+    `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"` +
+    ` aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/>` +
+    `<path stroke-width="1.5" d="M16 7.4 23.4 20.3H8.6Z"/></svg>` +
     `<small class="marcaModo"${modoDoD20 ? '' : ' hidden'}>${modoDoD20 > 0 ? 'VAN' : 'DES'}</small></button>`
   );
 }
@@ -33,16 +35,21 @@ function barraDoCelularHTML(ficha, contas) {
   const p = Math.max(0, Math.min(100, contas.pv ? (ficha.pv.atual / contas.pv) * 100 : 0)),
     ex = BOTOES_DO_CELULAR.find(x => x[0] === abaDaFicha),
     b = (k, ic, n) =>
-      `<button data-a="tab" data-v="${k}" class="${abaDaFicha === k ? 'on' : ''}"${abaDaFicha === k ? ' aria-current="page"' : ''}><span class="ic">${ic}</span>${n}</button>`;
+      `<button data-a="tab" data-v="${k}"` +
+      ` class="${abaDaFicha === k ? 'on' : ''}"${abaDaFicha === k ? ' aria-current="page"' : ''}>` +
+      `<span class="ic">${ic}</span>${n}</button>`;
   return (
-    `<div class="fbar"><div class="fbmais" hidden>${BOTOES_DO_CELULAR.map(x => b(...x)).join('')}</div><div class="fbtopo"><button class="fbpv" data-a="tab" data-v="combate"` +
+    `<div class="fbar"><div class="fbmais" hidden>${BOTOES_DO_CELULAR.map(x => b(...x)).join('')}</div><div class="fbtopo">` +
+    `<button class="fbpv" data-a="tab" data-v="combate"` +
     ` aria-label="Pontos de Vida ${ficha.pv.atual} de ${contas.pv}. Abrir Combate">` +
-    `<b>PV ${ficha.pv.atual}/${contas.pv}${+ficha.pv.temp ? ` <em>+${+ficha.pv.temp}</em>` : ''}</b><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%">` +
-    (`</u></i><b>CA ${contas.ca}</b></button>${dadoDaBarraHTML()}</div><nav aria-label="Partes da ficha">${b('geral', '🎲', 'Atributos')}` +
-      `${b('combate', '⚔', 'Combate')}${b('magias', '✨', termoDoModo('magias', ficha))}${b('inv', '🎒', 'Inventário')}<button` +
-      ` data-a="fbmais" class="${ex ? 'on' : ''}" aria-expanded="false">`) +
-    `<span class="ic">${ex ? ex[1] : '☰'}</span>${ex ? (ex[0] === 'carac' ? 'Caract.' : ex[2]) : 'Mais'}</button>` +
-    `</nav></div>`
+    `<b>PV ${ficha.pv.atual}/${contas.pv}${+ficha.pv.temp ? ` <em>+${+ficha.pv.temp}</em>` : ''}</b><i>` +
+    `<u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%"></u></i>` +
+    `<b>CA ${contas.ca}</b></button>${dadoDaBarraHTML()}</div>` +
+    `<nav aria-label="Partes da` +
+    ` ficha">${b('geral', '🎲', 'Atributos')}${b('combate', '⚔', 'Combate')}${b('magias', '✨', termoDoModo('magias', ficha))}${b('inv', '🎒', 'Inventário')}` +
+    `<button data-a="fbmais" class="${ex ? 'on' : ''}" aria-expanded="false">` +
+    `<span class="ic">${ex ? ex[1] : '☰'}</span>${ex ? (ex[0] === 'carac' ? 'Caract.' : ex[2]) : 'Mais'}</button></nav>` +
+    `</div>`
   );
 }
 document.addEventListener('click', evento => {

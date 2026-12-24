@@ -37,25 +37,24 @@ function municaoJanelaHTML(ficha, i) {
     op = ([x, k]) => `<option value="i${k}"${cur_ === x ? ' selected' : ''}>${esc(x.n)} (×${+x.q || 1})</option>`,
     sel = cur_ ? '' : A_.length ? '' : 'novo';
   return (
-    `<h3>🎯 Munição de ${esc(arma.nome)}</h3><p class="mute" style="margin:0 0 8px">Cada ataque com a arma gasta 1 do inventário.</p>` +
-    (`<div><label for="mu-s">De onde sai</label><select id="mu-s" data-mus><option value="novo"${sel === 'novo' ? ' selected' : ''}>➕ Criar` +
-      (` munição nova</option>` +
-        (A_.length
-          ? `<optgroup label="Munição no inventário">${A_.map((o, j) => (!cur_ && !j ? op(o).replace('">', '" selected>') : op(o))).join('')}</optgroup>`
-          : '') +
-        (B_.length ? `<optgroup label="Outros itens">${B_.map(op).join('')}</optgroup>` : '') +
-        `<option`) +
-      ` value="nao"${arma.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option>`) +
-    `</select></div>
- <div class="mini" id="mu-nv" style="margin-top:8px"${sel === 'novo' ? '' : ' hidden'}>` +
-    `<div style="grid-column:span 2"><label for="mu-n">Nome</label><input id="mu-n" maxlength="60" value="${esc(nome)}">` +
-    `</div><div><label for="mu-q">Quantidade</label><input id="mu-q" type="number" min="0" max="9999" inputmode="numeric" value="${quantidade}">` +
-    (`</div></div>
- <p class="mute" style="font-size:13px;margin:8px 0 0">Pacotes como “Flechas (20)” viram 20 unidades. Munição com +1, +2` +
-      ` ou +3 no nome soma no ataque e no dano.</p>
- <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">`) +
-    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="munok" data-v="${i}">Salvar</button>` +
-    `</div>`
+    `<h3>🎯 Munição de ${esc(arma.nome)}</h3>` +
+    `<p class="mute" style="margin:0 0 8px">Cada ataque com a arma gasta 1 do inventário.</p>` +
+    `<div><label for="mu-s">De onde sai</label><select id="mu-s" data-mus>` +
+    `<option value="novo"${sel === 'novo' ? ' selected' : ''}>➕ Criar munição nova</option>` +
+    (A_.length
+      ? `<optgroup label="Munição no inventário">` + A_.map((o, j) => (!cur_ && !j ? op(o).replace('">', '" selected>') : op(o))).join('') + `</optgroup>`
+      : '') +
+    (B_.length ? `<optgroup label="Outros itens">${B_.map(op).join('')}</optgroup>` : '') +
+    `<option value="nao"${arma.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option></select></div>\n ` +
+    `<div class="mini" id="mu-nv" style="margin-top:8px"${sel === 'novo' ? '' : ' hidden'}><div style="grid-column:span 2">` +
+    `<label for="mu-n">Nome</label><input id="mu-n" maxlength="60" value="${esc(nome)}"></div>` +
+    `<div><label for="mu-q">Quantidade</label>` +
+    `<input id="mu-q" type="number" min="0" max="9999" inputmode="numeric" value="${quantidade}"></div></div>\n ` +
+    `<p class="mute" style="font-size:13px;margin:8px 0 0">Pacotes como “Flechas (20)” viram 20 unidades. Munição com +1,` +
+    ` +2 ou +3 no nome soma no ataque e no dano.</p>\n ` +
+    `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `<button class="btn pri" data-a="munok" data-v="${i}">Salvar</button></div>`
   );
 }
 

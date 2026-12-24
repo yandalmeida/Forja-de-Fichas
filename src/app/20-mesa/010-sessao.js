@@ -234,8 +234,7 @@ function almanaqueCorpo(e, edicao) {
       html +=
         `<div class="almt"><table class="mdt">` +
         tb.map((r, i) => `<tr>${r.map(c => (i ? `<td>${negritoHTML(c)}</td>` : `<th>${negritoHTML(c)}</th>`)).join('')}</tr>`).join('') +
-        `</table>` +
-        `</div>`;
+        `</table></div>`;
       tb = null;
     }
   };
@@ -265,11 +264,11 @@ function almanaqueCorpo(e, edicao) {
   fim();
   if (e.dif && !almanaqueEhSw5e())
     html +=
-      `<p class="almd">Texto das regras de 20${edicao}. <button class="almln" data-a="almed" data-v="${edicao === '24' ? '14' : '24'}">Ver como é em` +
-      ` 20${edicao === '24' ? '14' : '24'}</button>` +
-      `</p>`;
+      `<p class="almd">Texto das regras de 20${edicao}. ` +
+      `<button class="almln" data-a="almed"` +
+      ` data-v="${edicao === '24' ? '14' : '24'}">Ver como é em 20${edicao === '24' ? '14' : '24'}</button></p>`;
   if (e.ver.length)
-    html += `<p class="almv">Veja também: ${e.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ')}</p>`;
+    html += `<p class="almv">Veja também: ` + e.ver.map(n => `<button class="almln" data-a="almver" data-v="${esc(n)}">${esc(n)}</button>`).join(' ') + `</p>`;
   return html;
 }
 /* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */

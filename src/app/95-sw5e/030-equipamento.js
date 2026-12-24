@@ -133,11 +133,13 @@ function swEquipAdicionaHTML(ficha) {
     .filter(([g]) => minhas.some(([, a]) => a.grupo === g)) // "Da Oficina" só aparece se houver arma criada
     .map(
       ([g, rot]) =>
-        `<optgroup label="${rot}">${minhas
+        `<optgroup label="${rot}">` +
+        minhas
           .filter(([, a]) => a.grupo === g)
           .sort((x, y) => x[1].n.localeCompare(y[1].n, 'pt'))
           .map(([k, a]) => `<option value="s${k}">${esc(a.n)} (${swDanoTxt(a)})${swSemProfTxt(ficha, a)}</option>`)
-          .join('')}</optgroup>`
+          .join('') +
+        `</optgroup>`
     )
     .join('');
   const armaduras = armaduraDoModo(ficha)
@@ -147,11 +149,9 @@ function swEquipAdicionaHTML(ficha) {
     .map(([k, e]) => `<option value="S${k}">${esc(e.n)} (+${e.ca} CA)</option>`)
     .join('');
   return (
-    `<div class="expr" style="margin:8px 0 4px"><select id="eq-add" aria-label="Escolher arma, armadura ou escudo">${armas}<option value="wcustom">Arma` +
-    ` personalizada…</option>
-    <optgroup label="Armaduras">${armaduras}</optgroup>` +
-    `<optgroup label="Escudos">${escudos}</optgroup></select><button class="btn" data-a="eqadd">Adicionar</button>` +
-    `</div>`
+    `<div class="expr" style="margin:8px 0 4px"><select id="eq-add" aria-label="Escolher arma, armadura ou escudo">${armas}` +
+    `<option value="wcustom">Arma personalizada…</option>\n    <optgroup label="Armaduras">${armaduras}</optgroup>` +
+    `<optgroup label="Escudos">${escudos}</optgroup></select><button class="btn" data-a="eqadd">Adicionar</button></div>`
   );
 }
 /* "s" = arma do SW5e, "S" = escudo do SW5e (as armaduras usam o caminho normal, "a" + chave) */
@@ -218,33 +218,45 @@ function swWizardEquipHTML(ficha) {
   const ar = armaduraDoModo(ficha);
   ficha.swArmas = ficha.swArmas || [];
   return (
-    `<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r><option value="nenhuma">Sem armadura` +
-    ` (CA 10 + DES)</option>${ar.map(([k, v]) => `<option value="${k}"${ficha.armadura === k ? ' selected' : ''}>${esc(v[0])} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : ''})</option>`).join('')}</select>` +
-    `</div>
-    <div><label for="w-esc">Escudo</label><select id="w-esc" data-w="swEscudo" data-r><option value="">Sem escudo</option>${swEscudosDe(ficha)
+    `<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r>` +
+    `<option value="nenhuma">Sem armadura (CA 10 + DES)</option>` +
+    ar
+      .map(
+        ([k, v]) =>
+          `<option value="${k}"${ficha.armadura === k ? ' selected' : ''}>${esc(v[0])} (CA` +
+          ` ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : ''})</option>`
+      )
+      .join('') +
+    `</select></div>\n    <div><label for="w-esc">Escudo</label><select id="w-esc" data-w="swEscudo" data-r>` +
+    `<option value="">Sem escudo</option>` +
+    swEscudosDe(ficha)
       .map(([k, e]) => `<option value="${k}"${ficha.swEscudo === k ? ' selected' : ''}>${esc(e.n)} (+${e.ca})</option>`)
-      .join('')}</select>` +
-    (`</div></div>
-    <label>Armas (toque para adicionar)</label>${Object.entries(SW_GRUPO_ARMA)
+      .join('') +
+    `</select></div></div>\n    <label>Armas (toque para adicionar)</label>` +
+    Object.entries(SW_GRUPO_ARMA)
       .map(
         ([g, rot]) =>
-          `<p class="mute" style="margin:10px 0 4px;font-size:13px">${rot}</p><div class="chips">${swArmasDe(ficha)
+          `<p class="mute" style="margin:10px 0 4px;font-size:13px">${rot}</p><div class="chips">` +
+          swArmasDe(ficha)
             .filter(([, a]) => a.grupo === g && a.cat !== 'exótica')
             .map(
               ([k, a]) =>
-                `<button class="chip ${ficha.swArmas.includes(k) ? 'on' : ''}" data-a="swwarma" data-v="${k}"${swProficiente({ classes: [{ c: ficha.classe }] }, a) ? '' : ' style="opacity:.55" title="Sem proficiência"'}>${esc(a.n)} <span` +
-                ` class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado || 'munição'}${swProficiente({ classes: [{ c: ficha.classe }] }, a) ? '' : ' · sem prof.'}</span>` +
-                `</button>`
+                `<button class="chip ${ficha.swArmas.includes(k) ? 'on' : ''}" data-a="swwarma" data-v="${k}"` +
+                (swProficiente({ classes: [{ c: ficha.classe }] }, a) ? '' : ' style="opacity:.55" title="Sem proficiência"') +
+                `>${esc(a.n)} ` +
+                `<span class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado || 'munição'}` +
+                (swProficiente({ classes: [{ c: ficha.classe }] }, a) ? '' : ' · sem prof.') +
+                `</span></button>`
             )
-            .join('')}</div>`
+            .join('') +
+          `</div>`
       )
-      .join('')}
-` +
-      `    <div style="margin-top:14px;max-width:260px">`) +
-    `<label for="w-cr">Créditos iniciais</label><input id="w-cr" type="number" min="0" inputmode="numeric" data-w="swCreditos" value="${+ficha.swCreditos || 0}">` +
-    (`</div>
-    <p class="mute" style="font-size:14px;margin:6px 0 0">Combine com o mestre quantos créditos o personagem começa; o resto` +
-      ` do equipamento sai da loja da ficha.</p>`)
+      .join('') +
+    `\n    <div style="margin-top:14px;max-width:260px"><label for="w-cr">Créditos iniciais</label>` +
+    `<input id="w-cr" type="number" min="0" inputmode="numeric" data-w="swCreditos" value="${+ficha.swCreditos || 0}">` +
+    `</div>\n    ` +
+    `<p class="mute" style="font-size:14px;margin:6px 0 0">Combine com o mestre quantos créditos o personagem começa; o` +
+    ` resto do equipamento sai da loja da ficha.</p>`
   );
 }
 function swCriarEquip(ficha, d) {

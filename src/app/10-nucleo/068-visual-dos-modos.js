@@ -113,16 +113,16 @@ function cartoesDePaletaHTML(modo, marcada, acao, chave) {
     .map(([valor, nome, frase, acc, tinta, sup, gold]) => {
       const on = (marcada || '') === valor;
       return (
-        `<button class="vmpal${on ? ' on' : ''}" data-a="${acao}" data-k="${chave}" data-v="${valor}" aria-pressed="${on}" ` +
-        `style="--p-acc:${acc};--p-ink:${tinta};--p-sup:${sup};--p-gold:${gold}">` +
-        `<span class="vmcores" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(nome)}</b><small>${esc(frase)}</small></button>`
+        `<button class="vmpal${on ? ' on' : ''}" data-a="${acao}" data-k="${chave}" data-v="${valor}" aria-pressed="${on}"` +
+        ` style="--p-acc:${acc};--p-ink:${tinta};--p-sup:${sup};--p-gold:${gold}"><span class="vmcores" aria-hidden="true">` +
+        `<i></i><i></i><i></i></span><b>${esc(nome)}</b><small>${esc(frase)}</small></button>`
       );
     })
     .join('');
 }
 const chipVisual = (acao, chave, valor, marcado, nome, estiloExtra = '') =>
-  `<button class="chip${marcado === valor ? ' on' : ''}" data-a="${acao}" data-k="${chave}" data-v="${valor}" aria-pressed="${marcado === valor}"` +
-  `${estiloExtra ? ` style="${estiloExtra}"` : ''}>${esc(nome)}</button>`;
+  `<button class="chip${marcado === valor ? ' on' : ''}" data-a="${acao}" data-k="${chave}" data-v="${valor}"` +
+  ` aria-pressed="${marcado === valor}"${estiloExtra ? ` style="${estiloExtra}"` : ''}>${esc(nome)}</button>`;
 
 /* aparência de uma ficha de Cyberpunk ou de SW5e: paleta, fundo, letras, cor própria e contorno do retrato */
 function visualDaFichaHTML(ficha) {
@@ -139,26 +139,27 @@ function visualDaFichaHTML(ficha) {
   const bola = cor => `<i style="width:14px;height:14px;border-radius:50%;background:${cor};display:inline-block"></i>`;
   const cores = CORES.map(
     ([valor, nome, cor]) =>
-      `<button class="chip ${(tema.cor || '') === valor ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${valor}" style="gap:6px">` +
-      `${valor ? bola(cor) : ''}${valor ? esc(nome) : 'Da paleta'}</button>`
+      `<button class="chip ${(tema.cor || '') === valor ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${valor}"` +
+      ` style="gap:6px">${valor ? bola(cor) : ''}${valor ? esc(nome) : 'Da paleta'}</button>`
   ).join('');
   const aneis = [['', 'Padrão', 'var(--gold)'], ...CORES.slice(1)]
     .map(
       ([valor, nome, cor]) =>
-        `<button class="chip ${(tema.anel || '') === valor ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${valor}" style="gap:6px">${bola(cor)}${esc(nome)}</button>`
+        `<button class="chip ${(tema.anel || '') === valor ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${valor}"` +
+        ` style="gap:6px">${bola(cor)}${esc(nome)}</button>`
     )
     .join('');
   const pergunta = modo === 'cpr' ? 'Que cores este edgerunner veste?' : 'Por qual lado da galáxia este herói luta?';
   return (
-    `<div class="card cpbox vmficha"><h3>Aparência da ficha</h3><p class="mute" style="font-size:13px;margin:0 0 8px">${pergunta} ` +
-    `Só muda esta ficha; sem escolha, vale o visual da sua Conta.</p>` +
-    `<div class="vmpals vm-${modo}">${cartoesDePaletaHTML(modo, tema.pal, 'tema', 'pal')}</div>` +
+    `<div class="card cpbox vmficha"><h3>Aparência da ficha</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 8px">${pergunta} Só muda esta ficha; sem escolha, vale o visual da` +
+    ` sua Conta.</p><div class="vmpals vm-${modo}">${cartoesDePaletaHTML(modo, tema.pal, 'tema', 'pal')}</div>` +
     `<label class="csep">${modo === 'cpr' ? 'Fundo' : 'Céu'}</label><div class="chips">${fundos}</div>` +
     `<label class="csep">Letras dos títulos</label><div class="chips">${fontes}</div>` +
     `<label class="csep">Cor de destaque própria</label><div class="chips">${cores}</div>` +
     `<label class="csep">Contorno do retrato</label><div class="chips">${aneis}</div>` +
     (Object.keys(tema).length ? '<button class="btn sm ghost csep" data-a="temareset">Voltar ao padrão</button>' : '') +
-    '</div>'
+    `</div>`
   );
 }
 
@@ -176,11 +177,10 @@ function visualDoModoHTML() {
     .join('');
   const textoPaleta = modo === 'cpr' ? 'De que lado da Rua você está?' : 'A que lado da galáxia você serve?';
   return (
-    `<h3>Visual do ${esc(sistema.nome)}</h3><p class="mute cdica">${textoPaleta} Vale nas telas do ${esc(sistema.nome)}; ` +
-    `uma ficha com cor ou fundo próprios continua com os dela.</p>` +
-    `<div class="vmpals vm-${modo}">${cartoes}</div>` +
-    `<label class="csep">Fundo</label><div class="chips">${fundos}</div>` +
-    `<label class="csep">Letras dos títulos</label><div class="chips">${fontes}</div>` +
+    `<h3>Visual do ${esc(sistema.nome)}</h3>` +
+    `<p class="mute cdica">${textoPaleta} Vale nas telas do ${esc(sistema.nome)}; uma ficha com cor ou fundo próprios` +
+    ` continua com os dela.</p><div class="vmpals vm-${modo}">${cartoes}</div><label class="csep">Fundo</label>` +
+    `<div class="chips">${fundos}</div><label class="csep">Letras dos títulos</label><div class="chips">${fontes}</div>` +
     (Object.keys(escolha).length ? '<button class="btn ghost sm csep" data-a="pfsisreset">Voltar ao visual padrão</button>' : '')
   );
 }

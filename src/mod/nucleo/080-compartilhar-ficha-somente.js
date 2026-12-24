@@ -20,9 +20,13 @@ function situacaoAbre(p) {
 function efeitoExtraHTML(o, q) {
   const L = EFEITOS_EXTRAS[o.efx],
     ativo = L.find(x => x.k === q.efx);
-  return `<div class="sitg"><small>Efeito junto (escolha um, CD ${o.cdx})</small><div class="chips">${L.map(
-    x => `<button class="chip${q.efx === x.k ? ' on' : ''}" data-a="sitefx" data-v="${o.id}" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}</button>`
-  ).join('')}</div>${ativo ? `<small class="mute">${esc(ativo.t)}</small>` : ''}</div>`;
+  return (
+    `<div class="sitg"><small>Efeito junto (escolha um, CD ${o.cdx})</small><div class="chips">` +
+    L.map(
+      x => `<button class="chip${q.efx === x.k ? ' on' : ''}" data-a="sitefx" data-v="${o.id}" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}</button>`
+    ).join('') +
+    `</div>${ativo ? `<small class="mute">${esc(ativo.t)}</small>` : ''}</div>`
+  );
 }
 function efeitoExtraAplica(o, k, src, alvos) {
   if (k === 'subito') {
@@ -60,46 +64,64 @@ function situacaoDesenha() {
   if (tt) tt.classList.remove('show');
   const al = S.p.alvos.map(id => nomeVisto(MAPA.toks.get(id))).join(', ');
   abreJanela(
-    `<h3>🎯 O que entra no dano?</h3><p class="mute" style="margin:0 0 10px">Você acertou <b>${esc(al)}</b>${S.p.crit ? ' com um <b style="color:var(--gold)">crítico</b>: os dados extras também dobram' : ''}.</p>` +
-      (`<div class="sitl">${S.p.sit
+    `<h3>🎯 O que entra no dano?</h3><p class="mute" style="margin:0 0 10px">Você acertou <b>${esc(al)}</b>` +
+      (S.p.crit ? ' com um <b style="color:var(--gold)">crítico</b>: os dados extras também dobram' : '') +
+      `.</p><div class="sitl">` +
+      S.p.sit
         .map(o => {
           const q = S.q[o.id];
           return (
-            `<div class="sito${q.on ? ' on' : ''}"><button class="sitb" data-a="sitliga" data-v="${o.id}" aria-pressed="${q.on}">` +
-            `<i class="sitc">${q.on ? '✓' : ''}</i><span><b>${esc(o.n)}</b><small>${esc(o.mot)}</small></span><em>+${esc(situacaoTexto(o, q))}</em>` +
-            (`</button>${q.on && o.op && o.op.length > 1 ? `<div class="chips">${o.op.map(x => `<button class="chip${q.v === x.v ? ' on' : ''}" data-a="sitesp" data-v="${o.id}" data-k="${x.v}">${esc(x.n)} · ${x.e}</button>`).join('')}</div>` : ''}${
-              q.on && o.mn && o.mn.length
-                ? `<div class="sitg"><small>Manobra junto com o dado (CD ${o.cdm}, opcional)</small><div class="chips">${o.mn
-                    .map(k => {
-                      const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === k);
-                      return `<button class="chip${q.mn === k ? ' on' : ''}" data-a="sitman" data-k="${k}" title="${esc(M.t)}">${esc(M.n)}</button>`;
-                    })
-                    .join('')}</div>${q.mn ? `<small class="mute">${esc(MANOBRAS_COM_SALVAGUARDA.find(x => x.k === q.mn).t)}</small>` : ''}</div>`
-                : ''
-            }${q.on && o.efx ? efeitoExtraHTML(o, q) : ''}${
-              q.on && o.gol && o.gol.length
-                ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${o.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small>` +
-                  `<div class="chips">${o.gol
-                    .map(k => {
-                      const g = GOLPES_ASTUTOS.find(x => x.k === k),
-                        on = q.g.includes(k),
-                        usado = q.g.reduce((a, z) => a + GOLPES_ASTUTOS.find(x => x.k === z).d, 0);
-                      return `<button class="chip${on ? ' on' : ''}" data-a="sitgol" data-k="${k}" title="${esc(g.t)}"${!on && ((q.g.length >= o.gmax && o.gmax > 1) || (usado + g.d > o.dados && o.gmax > 1) || g.d > o.dados) ? ' disabled' : ''}>${esc(g.n)} −${g.d}d6</button>`;
-                    })
-                    .join(
-                      ''
-                    )}</div>${q.g.map(k => `<small>${esc(GOLPES_ASTUTOS.find(x => x.k === k).n)}: ${esc(GOLPES_ASTUTOS.find(x => x.k === k).t)} (CD ${o.cd})</small>`).join('')}</div>`
-                : ''
-            }<label` +
-              ` class="sitm">Da próxima vez <select data-sitm="${o.id}">${situacaoSelecionado(o.modo)}</select>`) +
-            `</label></div>`
+            `<div class="sito${q.on ? ' on' : ''}">` +
+            `<button class="sitb" data-a="sitliga" data-v="${o.id}" aria-pressed="${q.on}"><i class="sitc">${q.on ? '✓' : ''}</i>` +
+            `<span><b>${esc(o.n)}</b><small>${esc(o.mot)}</small></span><em>+${esc(situacaoTexto(o, q))}</em></button>` +
+            (q.on && o.op && o.op.length > 1
+              ? `<div class="chips">` +
+                o.op
+                  .map(x => `<button class="chip${q.v === x.v ? ' on' : ''}" data-a="sitesp" data-v="${o.id}" data-k="${x.v}">${esc(x.n)} · ${x.e}</button>`)
+                  .join('') +
+                `</div>`
+              : '') +
+            (q.on && o.mn && o.mn.length
+              ? `<div class="sitg"><small>Manobra junto com o dado (CD ${o.cdm}, opcional)</small><div class="chips">` +
+                o.mn
+                  .map(k => {
+                    const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === k);
+                    return `<button class="chip${q.mn === k ? ' on' : ''}" data-a="sitman" data-k="${k}" title="${esc(M.t)}">${esc(M.n)}</button>`;
+                  })
+                  .join('') +
+                `</div>` +
+                (q.mn ? `<small class="mute">${esc(MANOBRAS_COM_SALVAGUARDA.find(x => x.k === q.mn).t)}</small>` : '') +
+                `</div>`
+              : '') +
+            (q.on && o.efx ? efeitoExtraHTML(o, q) : '') +
+            (q.on && o.gol && o.gol.length
+              ? `<div class="sitg"><small>Golpe Astuto: troque dados por ${o.gmax > 1 ? 'até 2 efeitos' : 'um efeito'}</small>` +
+                `<div class="chips">` +
+                o.gol
+                  .map(k => {
+                    const g = GOLPES_ASTUTOS.find(x => x.k === k),
+                      on = q.g.includes(k),
+                      usado = q.g.reduce((a, z) => a + GOLPES_ASTUTOS.find(x => x.k === z).d, 0);
+                    return (
+                      `<button class="chip${on ? ' on' : ''}" data-a="sitgol" data-k="${k}" title="${esc(g.t)}"` +
+                      (!on && ((q.g.length >= o.gmax && o.gmax > 1) || (usado + g.d > o.dados && o.gmax > 1) || g.d > o.dados) ? ' disabled' : '') +
+                      `>${esc(g.n)} −${g.d}d6</button>`
+                    );
+                  })
+                  .join('') +
+                `</div>` +
+                q.g
+                  .map(k => `<small>${esc(GOLPES_ASTUTOS.find(x => x.k === k).n)}: ${esc(GOLPES_ASTUTOS.find(x => x.k === k).t)} (CD ${o.cd})</small>`)
+                  .join('') +
+                `</div>`
+              : '') +
+            `<label class="sitm">Da próxima vez <select data-sitm="${o.id}">${situacaoSelecionado(o.modo)}</select></label></div>`
           );
         })
-        .join('')}</div>
-` +
-        ` <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">`) +
-      `<button class="btn" data-a="sitvai" data-v="0">Só o dano normal</button><button class="btn pri" data-a="sitvai" data-v="1">Rolar dano</button>` +
-      `</div>`
+        .join('') +
+      `</div>\n <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+      `<button class="btn" data-a="sitvai" data-v="0">Só o dano normal</button>` +
+      `<button class="btn pri" data-a="sitvai" data-v="1">Rolar dano</button></div>`
   );
 }
 function aplicaGolpeAstuto(p, src, o, z) {

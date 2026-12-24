@@ -29,42 +29,46 @@ function cpSaudeHTML(ficha, c) {
   const maxima = humanidadeMaxima(ficha);
   const ciberpsicose =
     c.hum < 0
-      ? `<div class="cpres crit"><span><b>Ciberpsicose.</b> A Humanidade está abaixo de zero: o personagem perdeu a vida emocional. ` +
-        `O mestre decide como isso aparece; só a terapia (abaixo) ou tirar cyberware trazem de volta.</span></div>`
+      ? `<div class="cpres crit"><span>` +
+        `<b>Ciberpsicose.</b> A Humanidade está abaixo de zero: o personagem perdeu a vida emocional. O mestre decide como isso` +
+        ` aparece; só a terapia (abaixo) ou tirar cyberware trazem de volta.</span></div>`
       : '';
   const ativos = efeitos(ficha).filter(e => e.droga || e.farmaco);
   const linhaAtiva = e =>
-    `<div class="cpl" style="flex-wrap:wrap;gap:4px 8px"><span class="cpn" style="flex:0 0 auto;min-width:7em">${esc(e.n)}</span>` +
+    `<div class="cpl" style="flex-wrap:wrap;gap:4px 8px">` +
+    `<span class="cpn" style="flex:0 0 auto;min-width:7em">${esc(e.n)}</span>` +
     `<small class="mute" style="flex:1 1 12em">${esc(e.tx || '')}</small>` +
     (soLeitura
       ? ''
       : e.droga
         ? cpBotaoHTML('cpsFimDroga', 'Acabou o efeito', `data-k="${e.droga}"`, 'btn sm')
         : cpBotaoHTML('cpsFimEfeito', '✕', `data-k="${esc(e.n)}" aria-label="Tirar ${esc(e.n)}"`, 'btn sm ghost')) +
-    '</div>';
+    `</div>`;
   const vicios = (x.vicio || []).map(k => CP_DROGAS_RUA[k] && CP_DROGAS_RUA[k].n).filter(Boolean);
   const botaoDroga = ([k, d]) => cpBotaoHTML('cpsDroga', esc(d.n), `data-k="${k}" title="${esc(d.tx)} · efeito secundário DV ${d.dv}"`, 'btn sm');
   const farmacos = (CP_DROGAS || []).map(([k, n, tx]) => cpBotaoHTML('cpsFarmaco', esc(n), `data-k="${k}" title="${esc(tx)}"`, 'btn sm ghost')).join('');
   return (
     `<div class="card cpbox cpsaude"><h3>Saúde e mente</h3>${ciberpsicose}` +
-    (`<div class="cpl"><span class="cpn">Humanidade</span><b class="cpb">${c.hum}</b><span class="mute">/ ${x.at.emp * 10} · máximo com terapia` +
-      ` ${maxima}</span></div>`) +
+    `<div class="cpl"><span class="cpn">Humanidade</span><b class="cpb">${c.hum}</b>` +
+    `<span class="mute">/ ${x.at.emp * 10} · máximo com terapia ${maxima}</span></div>` +
     (soLeitura
       ? ''
-      : `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${cpBotaoHTML('cpsDescanso', '🌙 Um dia de descanso', '', 'btn sm pri')}` +
+      : `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">` +
+        cpBotaoHTML('cpsDescanso', '🌙 Um dia de descanso', '', 'btn sm pri') +
         TERAPIAS.map(([k, n, dv]) =>
           cpBotaoHTML('cpsTerapia', 'Terapia: ' + n, `data-k="${k}" title="O Medtech passou no DV ${dv} de Tecnologia Médica"`, 'btn sm')
         ).join('') +
-        '</div>') +
-    (`<p class="mute" style="margin:0 0 8px;font-size:13px">Descanso: com 1 PV ou mais, cura PV igual à TCO por dia. Terapia leva uma semana;` +
-      ` use o botão depois que o Medtech passar no DV.</p>`) +
+        `</div>`) +
+    `<p class="mute" style="margin:0 0 8px;font-size:13px">Descanso: com 1 PV ou mais, cura PV igual à TCO por dia. Terapia` +
+    ` leva uma semana; use o botão depois que o Medtech passar no DV.</p>` +
     (ativos.length ? `<h4 class="cpsub">Fazendo efeito</h4>${ativos.map(linhaAtiva).join('')}` : '') +
     (vicios.length ? `<p style="margin:6px 0"><b>Vícios:</b> ${esc(vicios.join(', '))}</p>` : '') +
     (soLeitura
       ? ''
-      : `<h4 class="cpsub">Tomar uma dose</h4><div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(CP_DROGAS_RUA).map(botaoDroga).join('')}</div>` +
+      : `<h4 class="cpsub">Tomar uma dose</h4>` +
+        `<div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(CP_DROGAS_RUA).map(botaoDroga).join('')}</div>` +
         `<h4 class="cpsub">Fármacos do Medtech</h4><div class="row" style="gap:6px;flex-wrap:wrap">${farmacos}</div>`) +
-    '</div>'
+    `</div>`
   );
 }
 
@@ -194,10 +198,10 @@ Object.assign(act, {
     let resultado;
     if (passou) {
       if (efeito.humDose) x.humOutro = (+x.humOutro || 0) - efeito.humDose;
-      resultado = '<b>resistiu</b>: nada de vício' + (efeito.humDose ? `, e os ${efeito.humDose} de Humanidade voltaram` : '') + '.';
+      resultado = `<b>resistiu</b>: nada de vício` + (efeito.humDose ? `, e os ${efeito.humDose} de Humanidade voltaram` : '') + `.`;
     } else {
       x.vicio = [...new Set([...(x.vicio || []), k])];
-      resultado = `<b>viciou em ${esc(d.n)}</b>` + (efeito.humDose ? `, e os ${efeito.humDose} de Humanidade não voltam` : '') + '.';
+      resultado = `<b>viciou em ${esc(d.n)}</b>` + (efeito.humDose ? `, e os ${efeito.humDose} de Humanidade não voltam` : '') + `.`;
     }
     cpSalvaFicha(ficha);
     mostraRolagem({ label: 'Efeito secundário · ' + d.n, total: rolagem.total, det: cpConta(rolagem, termos) + `<br>DV ${d.dv}: ${resultado}` });

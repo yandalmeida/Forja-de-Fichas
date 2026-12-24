@@ -7,22 +7,19 @@ function petiscoEscolhe() {
   abreJanela(
     `<h3>Petiscos disponíveis</h3><p class="mute" style="margin-top:0;font-size:14px">Nível ${petiscos.n}` +
       (petiscos.sk ? ' · ' + esc(window.COZ.CLASSES.cozinheiro.sub[petiscos.sk].n) : '') +
-      `.` +
-      ` Conhecidos ${tem.size}/${petiscos.known}.</p>` +
-      (`<div class="grid">` +
-        lista
-          .map(
-            x =>
-              `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` +
-              (`<div><b>${esc(x[0])}</b> <span class="mute" style="font-size:13px">${x[1] > 1 ? x[1] + 'º' : ''}` +
-                (x[2] ? ' · ' + esc(window.COZ.CLASSES.cozinheiro.sub[x[2]].n) : '') +
-                `</span>`) +
-              `<div class="mute" style="font-size:14px">${esc(x[3])}</div></div><button class="btn sm pri" data-a="petadd" data-v="${esc(x[0])}">Aprender</button>` +
-              `</div>`
-          )
-          .join('') +
-        `</div>`) +
-      `<div class="row" style="margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+      `. Conhecidos ${tem.size}/${petiscos.known}.</p><div class="grid">` +
+      lista
+        .map(
+          x =>
+            `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr)` +
+            ` auto;gap:8px;align-items:center">` +
+            `<div><b>${esc(x[0])}</b> <span class="mute" style="font-size:13px">${x[1] > 1 ? x[1] + 'º' : ''}` +
+            (x[2] ? ' · ' + esc(window.COZ.CLASSES.cozinheiro.sub[x[2]].n) : '') +
+            `</span><div class="mute" style="font-size:14px">${esc(x[3])}</div></div>` +
+            `<button class="btn sm pri" data-a="petadd" data-v="${esc(x[0])}">Aprender</button></div>`
+        )
+        .join('') +
+      `</div><div class="row" style="margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 function usaPetisco(nome) {

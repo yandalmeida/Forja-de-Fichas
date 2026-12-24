@@ -81,8 +81,8 @@ function cpMunicaoSelectHTML(arma, i) {
     .map(m => `<option value="${m[0]}"${(arma.mt || '') === m[0] ? ' selected' : ''}>${m[1]}</option>`)
     .join('');
   return (
-    `<select class="cpmunt" data-cp="armas.${i}.mt" aria-label="Munição carregada em ${esc(arma.n || 'arma')}" title="` +
-    `${esc(cpMunicaoTexto(arma.mt || ''))}"${soLeitura ? ' disabled' : ''}>${opcoes}</select>`
+    `<select class="cpmunt" data-cp="armas.${i}.mt" aria-label="Munição carregada em ${esc(arma.n || 'arma')}"` +
+    ` title="${esc(cpMunicaoTexto(arma.mt || ''))}"${soLeitura ? ' disabled' : ''}>${opcoes}</select>`
   );
 }
 /* o que as drogas e os vícios mudam nas perícias (lido pelo app em cpPericiaExtras) */

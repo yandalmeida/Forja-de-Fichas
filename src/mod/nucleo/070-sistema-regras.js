@@ -64,8 +64,8 @@ function caracteristicaAcervoLista() {
     m
       .map(
         ([x, i]) =>
-          `<button class="cfgi" data-a="feusa" data-v="${i}"><b>${esc(x.n)}</b><i>${x.nv ? 'nível ' + x.nv : ''}</i>` +
-          `<small><b>${esc(x.o)}</b> — ${esc(String(x.t || '').slice(0, 160))}${String(x.t || '').length > 160 ? '…' : ''}</small>` +
+          `<button class="cfgi" data-a="feusa" data-v="${i}"><b>${esc(x.n)}</b><i>${x.nv ? 'nível ' + x.nv : ''}</i><small>` +
+          `<b>${esc(x.o)}</b> — ${esc(String(x.t || '').slice(0, 160))}${String(x.t || '').length > 160 ? '…' : ''}</small>` +
           `</button>`
       )
       .join('') +
@@ -79,10 +79,12 @@ function caracteristicaAcervoJanela(g) {
   const f = fichaAberta();
   filtroDoAcervo = { g, L: caracteristicaAcervo(f) };
   abreJanela(
-    `<h3>📖 Copiar do acervo</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Escolha uma característica de qualquer classe, subclasse` +
-      ` ou espécie. Você pode mudar tudo antes de salvar.</p>` +
-      `<label for="fac-q">Buscar</label><input id="fac-q" placeholder="Nome, classe ou espécie" autocomplete="off">` +
-      `<div id="fac-l" class="cfgl" style="max-height:50vh;overflow:auto"></div><div class="row" style="justify-content:flex-end;margin-top:12px">` +
+    `<h3>📖 Copiar do acervo</h3>` +
+      `<p class="mute" style="font-size:13px;margin:0 0 8px">Escolha uma característica de qualquer classe, subclasse ou` +
+      ` espécie. Você pode mudar tudo antes de salvar.</p><label for="fac-q">Buscar</label>` +
+      `<input id="fac-q" placeholder="Nome, classe ou espécie" autocomplete="off">` +
+      `<div id="fac-l" class="cfgl" style="max-height:50vh;overflow:auto"></div>` +
+      `<div class="row" style="justify-content:flex-end;margin-top:12px">` +
       `<button class="btn" data-a="novafeat" data-v="${esc(g)}">Voltar</button></div>`
   );
   caracteristicaAcervoLista();

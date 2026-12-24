@@ -45,22 +45,22 @@ function psionicoEscolhe(tipo) {
           .sort((a, b) => (PSIONICA_DND.D[a[0]].o === psionico.ord ? 0 : 1) - (PSIONICA_DND.D[b[0]].o === psionico.ord ? 0 : 1) || a[1].localeCompare(b[1]));
   const tem = new Set(tipo === 't' ? ps.tal : ps.disc);
   abreJanela(
-    `<h3>${tipo === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas'}</h3>` +
+    `<h3>` +
+      (tipo === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas') +
+      `</h3>` +
       (tipo === 'd' && psionico.ord ? '<p class="mute" style="margin-top:0;font-size:14px">As da sua ordem aparecem primeiro.</p>' : '') +
-      `<div` +
-      (` class="grid">` +
-        L.map(
-          ([k, n, d]) =>
-            `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` +
-            (`<div><b>${esc(n)}</b><div class="mute" style="font-size:14px">${esc(d)}</div></div>` +
-              (tem.has(k)
-                ? '<span class="mute" style="font-weight:700">✓</span>'
-                : `<button class="btn sm pri" data-a="psiadd" data-k="${tipo}" data-v="${k}" aria-label="Adicionar ${esc(n)}">+</button>`) +
-              `</div>`)
-        ).join('') +
-        `</div>`) +
-      `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-      `</div>`
+      `<div class="grid">` +
+      L.map(
+        ([k, n, d]) =>
+          `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr)` +
+          ` auto;gap:8px;align-items:center"><div><b>${esc(n)}</b><div class="mute" style="font-size:14px">${esc(d)}</div></div>` +
+          (tem.has(k)
+            ? '<span class="mute" style="font-weight:700">✓</span>'
+            : `<button class="btn sm pri" data-a="psiadd" data-k="${tipo}" data-v="${k}" aria-label="Adicionar ${esc(n)}">+</button>`) +
+          `</div>`
+      ).join('') +
+      `</div><div class="row" style="justify-content:flex-end;margin-top:12px">` +
+      `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 function usaPsionico(k, j) {

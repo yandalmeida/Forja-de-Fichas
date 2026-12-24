@@ -81,7 +81,7 @@ function desfazerVolta(n) {
   const texto =
       '↶ Desfeito: ' +
       esc(F_.length > 1 ? F_.length + ' mudanças' : desfazerTexto(F_[0])) +
-      (perd.length ? ' <small>(não deu: ' + esc([...new Set(perd)].join(', ')) + ')</small>' : ''),
+      (perd.length ? ` <small>(não deu: ${esc([...new Set(perd)].join(', '))})</small>` : ''),
     pode = F_.every(E_ => !E_.pc.length && !E_.objs.length);
   desfaz(
     texto,
@@ -148,10 +148,9 @@ function podeAgir(go) {
         (prep
           ? 'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.'
           : 'Ataques, magias ofensivas e pedidos de salvaguarda só valem com o combate ativo. ' + 'Peça ao mestre para ativar o modo combate.') +
-        `</p>` +
-        (`<div class="row" style="justify-content:flex-end;gap:8px">${semIni ? '<button class="btn pri" data-a="inimeum">🎲 Rolar iniciativa</button>' : ''}<button` +
-          ` class="btn" data-a="fechamodal">Ok</button>`) +
-        `</div>`
+        `</p><div class="row" style="justify-content:flex-end;gap:8px">` +
+        (semIni ? '<button class="btn pri" data-a="inimeum">🎲 Rolar iniciativa</button>' : '') +
+        `<button class="btn" data-a="fechamodal">Ok</button></div>`
     );
     return false;
   }
@@ -159,25 +158,26 @@ function podeAgir(go) {
   COMBATE.go = go;
   if (SESSAO && mesaEhCyberpunk(SESSAO)) {
     abreJanela(
-      `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(nomeDeQuemEstaNaVez())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
-        `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button>` +
-        `</div>`
+      `<h3>⏳ Não é sua vez</h3>` +
+        `<p>Agora é a vez de ` +
+        `<b>${esc(nomeDeQuemEstaNaVez())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
+        `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button></div>`
     );
     return false;
   }
   abreJanela(
-    `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(nomeDeQuemEstaNaVez())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como` +
-      ` um ataque de oportunidade.</p>` +
-      (`<p class="mute" style="margin:0 0 10px">` +
-        (incapacitadoPor(meuTokenNaCena())
-          ? '🚫 Você está ' + nomeDaCondicao(incapacitadoPor(meuTokenNaCena())) + ' e não pode usar reações.'
-          : gastaReacao()
-            ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.'
-            : '⚡ Reação disponível.') +
-        `</p>`) +
-      (`<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-        (gastaReacao() || incapacitadoPor(meuTokenNaCena()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>') +
-        `</div>`)
+    `<h3>⏳ Não é sua vez</h3>` +
+      `<p>Agora é a vez de <b>${esc(nomeDeQuemEstaNaVez())}</b>. Fora do seu turno você só age com a sua ` +
+      `<b>reação</b>, como um ataque de oportunidade.</p><p class="mute" style="margin:0 0 10px">` +
+      (incapacitadoPor(meuTokenNaCena())
+        ? '🚫 Você está ' + nomeDaCondicao(incapacitadoPor(meuTokenNaCena())) + ' e não pode usar reações.'
+        : gastaReacao()
+          ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.'
+          : '⚡ Reação disponível.') +
+      `</p><div class="row" style="justify-content:flex-end;gap:8px">` +
+      `<button class="btn" data-a="fechamodal">Cancelar</button>` +
+      (gastaReacao() || incapacitadoPor(meuTokenNaCena()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>') +
+      `</div>`
   );
   return false;
 }

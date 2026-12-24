@@ -10,9 +10,11 @@ function desenhaNotas() {
         .split('\n')[0]
         .slice(0, 28);
     return (
-      `<button class="nota${o.oculto ? ' oc' : ''}" data-a="notaver" data-v="${esc(o.id)}" style="left:${+dados.x}px;top:${+dados.y}px;font-size:${Math.max(10, celula * 0.42)}px"` +
-      ` aria-label="Nota: ${esc(t)}">` +
-      `<span>📌</span>${t ? `<b style="font-size:${Math.max(9, celula * 0.2)}px">${esc(t)}</b>` : ''}</button>`
+      `<button class="nota${o.oculto ? ' oc' : ''}" data-a="notaver" data-v="${esc(o.id)}"` +
+      ` style="left:${+dados.x}px;top:${+dados.y}px;font-size:${Math.max(10, celula * 0.42)}px" aria-label="Nota: ${esc(t)}">` +
+      `<span>📌</span>` +
+      (t ? `<b style="font-size:${Math.max(9, celula * 0.2)}px">${esc(t)}</b>` : '') +
+      `</button>`
     );
   }).join('');
 }
@@ -23,24 +25,20 @@ function notaModal(objeto, novo) {
   abreJanela(
     `<h3>${novo ? 'Nova nota' : 'Nota'}</h3>` +
       (pode
-        ? `<label for="nt-t">Texto</label><textarea id="nt-t" maxlength="2000" style="min-height:110px" placeholder="Ex.: Armadilha de fosso (CD` +
-          ` 13)">${esc(dados.t || '')}</textarea>
- <label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0">` +
-          (`<input type="checkbox" id="nt-o"${objeto.oculto ? ' checked' : ''} style="width:20px;min-height:20px"> ` +
-            (souMestre ? 'Só eu vejo (escondida dos jogadores)' : 'Só eu e o mestre vemos') +
-            `</label>`)
+        ? `<label for="nt-t">Texto</label>` +
+          `<textarea id="nt-t" maxlength="2000" style="min-height:110px"` +
+          ` placeholder="Ex.: Armadilha de fosso (CD 13)">${esc(dados.t || '')}</textarea>\n ` +
+          `<label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0">` +
+          `<input type="checkbox" id="nt-o"${objeto.oculto ? ' checked' : ''} style="width:20px;min-height:20px"> ` +
+          (souMestre ? 'Só eu vejo (escondida dos jogadores)' : 'Só eu e o mestre vemos') +
+          `</label>`
         : `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(dados.t || '')}</p>`) +
-      `
-` +
-      (` <p class="mute" style="font-size:13px;margin:8px 0 0">${novo ? '' : 'De ' + esc(nickMembro(objeto.dono))}</p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
-        (!novo && pode ? `<button class="btn ghost" data-a="notarm" data-v="${esc(objeto.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
-        `<span`) +
-      ` class="row" style="gap:8px">` +
-      (`<button class="btn" data-a="fechamodal">${pode ? 'Cancelar' : 'Fechar'}</button>` +
-        (pode ? `<button class="btn pri" data-a="notasalva" data-v="${esc(objeto.id)}">Salvar</button>` : '') +
-        `</span>`) +
-      `</div>`
+      `\n <p class="mute" style="font-size:13px;margin:8px 0 0">${novo ? '' : 'De ' + esc(nickMembro(objeto.dono))}</p>\n ` +
+      `<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
+      (!novo && pode ? `<button class="btn ghost" data-a="notarm" data-v="${esc(objeto.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
+      `<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">${pode ? 'Cancelar' : 'Fechar'}</button>` +
+      (pode ? `<button class="btn pri" data-a="notasalva" data-v="${esc(objeto.id)}">Salvar</button>` : '') +
+      `</span></div>`
   );
   MAPA.notaEd = objeto;
 }
@@ -52,8 +50,9 @@ function notaNova(w) {
 }
 function mapaNotaCaixaHTML() {
   return (
-    `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">` +
-    `<b>📌 Toque no mapa para colocar uma nota.</b><span class="mute" style="font-size:13px;flex:1">Tocar numa nota abre para ler ou editar.</span>` +
+    `<div class="card" style="margin:0 0 8px">` +
+    `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><b>📌 Toque no mapa para colocar uma nota.</b>` +
+    `<span class="mute" style="font-size:13px;flex:1">Tocar numa nota abre para ler ou editar.</span>` +
     `<button class="btn sm pri" data-a="mpnota">Pronto</button></div></div>`
   );
 }
@@ -433,39 +432,35 @@ async function cenaCarrega(id) {
 function cenasJanelaHTML() {
   const L = cenas();
   return (
-    `<h3>🎬 Cenas</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Uma cena guarda o mapa, a grade, a névoa, os tokens (menos os` +
-    ` dos jogadores, que só mudam de lugar), os desenhos, as notas, as áreas, as paredes, as luzes, os teleportes e as armadilhas. Só o mestre` +
-    ` vê.</p>
- <div class="expr">` +
-    `<input id="cn-n" maxlength="60" placeholder="Nome da cena (ex.: Taverna do Javali)"><button class="btn pri" data-a="cenanova">Salvar o mapa atual</button>` +
-    (`</div>
- <div style="display:grid;gap:8px;margin-top:12px;max-height:55vh;overflow:auto">` +
-      (L.map(
-        o =>
-          `<div class="card" style="margin:0;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">` +
-          (o.dados.mini
-            ? `<img src="${imagemSegura(o.dados.mini)}" alt="" style="width:84px;height:56px;object-fit:cover;border-radius:6px">`
-            : '<div style="width:84px;height:56px;border-radius:6px;background:#ebe4d6"></div>') +
-          `<div` +
-          ` style="flex:1;min-width:120px">` +
-          (`<b>${esc(o.dados.nome || 'Cena')}</b>` +
-            (MAPA.cenaId === o.id ? ' <span class="mute">(atual)</span>' : '') +
-            `<div class="mute" style="font-size:12px">${+o.dados.nt || 0} tokens` +
-            ` · ${(o.dados.objs || []).length} desenhos/notas/áreas</div>`) +
-          `</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="cenacarrega" data-v="${esc(o.id)}">Carregar</button>` +
-          `<button class="btn sm" data-a="cenaatualiza" data-v="${esc(o.id)}" title="Substitui esta cena pelo mapa atual">Atualizar</button>` +
-          `<button class="btn sm ghost" data-a="cenarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button>` +
-          `</div></div>`
-      ).join('') || '<p class="mute" style="margin:0">Nenhuma cena salva ainda.</p>') +
-      `</div>
-` +
-      (` <p class="mute" id="cn-st" style="font-size:13px;margin:8px 0 0">` +
-        (OBJETOS_DA_MESA.off
-          ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar as cenas.'
-          : 'Carregar uma cena troca o mapa atual: salve antes se quiser guardá-lo.') +
-        `</p>`)) +
-    `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-    `</div>`
+    `<h3>🎬 Cenas</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">Uma cena guarda o mapa, a grade, a névoa, os tokens (menos os` +
+    ` dos jogadores, que só mudam de lugar), os desenhos, as notas, as áreas, as paredes, as luzes, os teleportes e as` +
+    ` armadilhas. Só o mestre vê.</p>\n <div class="expr">` +
+    `<input id="cn-n" maxlength="60" placeholder="Nome da cena (ex.: Taverna do Javali)">` +
+    `<button class="btn pri" data-a="cenanova">Salvar o mapa atual</button></div>\n ` +
+    `<div style="display:grid;gap:8px;margin-top:12px;max-height:55vh;overflow:auto">` +
+    (L.map(
+      o =>
+        `<div class="card" style="margin:0;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">` +
+        (o.dados.mini
+          ? `<img src="${imagemSegura(o.dados.mini)}" alt="" style="width:84px;height:56px;object-fit:cover;border-radius:6px">`
+          : '<div style="width:84px;height:56px;border-radius:6px;background:#ebe4d6"></div>') +
+        `<div style="flex:1;min-width:120px"><b>${esc(o.dados.nome || 'Cena')}</b>` +
+        (MAPA.cenaId === o.id ? ' <span class="mute">(atual)</span>' : '') +
+        `<div class="mute" style="font-size:12px">${+o.dados.nt || 0} tokens · ${(o.dados.objs || []).length}` +
+        ` desenhos/notas/áreas</div></div><div class="row" style="gap:6px;flex-wrap:wrap">` +
+        `<button class="btn sm pri" data-a="cenacarrega" data-v="${esc(o.id)}">Carregar</button>` +
+        `<button class="btn sm" data-a="cenaatualiza" data-v="${esc(o.id)}"` +
+        ` title="Substitui esta cena pelo mapa atual">Atualizar</button>` +
+        `<button class="btn sm ghost" data-a="cenarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button></div>` +
+        `</div>`
+    ).join('') || '<p class="mute" style="margin:0">Nenhuma cena salva ainda.</p>') +
+    `</div>\n <p class="mute" id="cn-st" style="font-size:13px;margin:8px 0 0">` +
+    (OBJETOS_DA_MESA.off
+      ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar as cenas.'
+      : 'Carregar uma cena troca o mapa atual: salve antes se quiser guardá-lo.') +
+    `</p><div class="row" style="justify-content:flex-end;margin-top:10px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 
@@ -495,76 +490,68 @@ function saqueModalHTML() {
     mem = membrosDaMesa.filter(m => m.user_id !== usuarioLogado.id);
   MAPA.sqItens = MAPA.sqItens || [{ n: '', q: 1 }];
   return (
-    `<h3>🎁 Saque</h3><datalist id="sq-dl">${saqueItensDoSistema()
+    `<h3>🎁 Saque</h3><datalist id="sq-dl">` +
+    saqueItensDoSistema()
       .slice(0, 1500)
       .map(([, i]) => `<option value="${esc(i.n)}">`)
-      .join('')}</datalist>
-` +
-    ` <div class="mini">` +
-    `<div><label for="sq-n">Nome</label><input id="sq-n" maxlength="60" placeholder="Ex.: Baú do ogro" value="${esc((MAPA.sqF || {}).n || '')}">` +
-    `</div><div><label for="sq-p">Para</label><select id="sq-p"><option value="todos">Qualquer jogador (o primeiro que pegar)</option>` +
-    (`<option value="div"${(MAPA.sqF || {}).p === 'div' ? ' selected' : ''}>O grupo: ${saqueEhSw5e() ? 'créditos divididos' : 'ouro dividido'}, cada` +
-      (` um pega os itens que quiser</option>` +
-        mem
-          .map(
-            m =>
-              `<option value="${esc(m.user_id)}"${(MAPA.sqF || {}).p === m.user_id ? ' selected' : ''}>${esc(m.nick || 'Jogador')}` +
-              (m.ficha && m.ficha.nome ? ' (' + esc(m.ficha.nome) + ')' : '') +
-              `</option>`
-          )
-          .join('') +
-        `</select>`)) +
-    (`</div><div><label for="sq-po">${saqueEhSw5e() ? 'Créditos' : 'Peças de ouro'}</label><input id="sq-po" type="number" min="0" inputmode="numeric"` +
-      ` placeholder="0" value="${esc((MAPA.sqF || {}).po || '')}">`) +
-    (`</div>` +
-      ((regrasDaMesa() || {}).prog === 'xp'
-        ? `<div><label for="sq-xp">XP para dividir</label><input id="sq-xp" type="number" min="0" inputmode="numeric" placeholder="0"></div>`
-        : '') +
-      `</div>
-` +
-      ` <label style="margin-top:8px">Itens <span class="mute" style="font-weight:500">(digite para buscar no catálogo ou escreva qualquer` +
-      ` nome)</span>`) +
-    (`</label><div id="sq-its">` +
-      MAPA.sqItens
-        .map(
-          (x, i) =>
-            `<div class="expr" style="margin-top:6px"><input list="sq-dl" data-sqi="${i}" data-k="n" value="${esc(x.n)}" placeholder="Item">` +
-            `<input type="number" min="1" data-sqi="${i}" data-k="q" value="${esc(x.q)}" style="max-width:70px" aria-label="Quantidade">` +
-            `<button class="x" data-a="sqrm" data-v="${i}" aria-label="Tirar item">×</button></div>`
-        )
-        .join('') +
-      `</div>
-` +
-      ` <div class="row" style="justify-content:space-between;margin-top:8px;gap:8px">`) +
-    `<button class="btn sm" data-a="sqadd">+ Item</button><button class="btn pri" data-a="sqenvia">Enviar saque</button>` +
-    (`</div>
- ` +
-      (L.length
-        ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">` +
-          L.map(o => {
-            const pg = quemPegouSaque(o.id);
-            return (
-              `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
-              (`<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
-                (o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))) +
-                `<br>`) +
-              (`<span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
-                (pg.length ? '✅ Pego por ' + pg.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>') +
-                `</span>`) +
-              `<button class="x" data-a="sqapaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
-            );
-          }).join('') +
-          `</div>`
-        : '') +
-      `
-` +
-      (` <p class="mute" id="sq-st" style="font-size:13px;margin:8px 0 0">` +
-        (OBJETOS_DA_MESA.off
-          ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar os saques.'
-          : 'O jogador recebe um aviso e, ao aceitar, os itens e o ouro vão direto para o inventário da ficha dele.') +
-        `</p>`)) +
-    `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-    `</div>`
+      .join('') +
+    `</datalist>\n <div class="mini"><div><label for="sq-n">Nome</label>` +
+    `<input id="sq-n" maxlength="60" placeholder="Ex.: Baú do ogro" value="${esc((MAPA.sqF || {}).n || '')}"></div>` +
+    `<div><label for="sq-p">Para</label><select id="sq-p">` +
+    `<option value="todos">Qualquer jogador (o primeiro que pegar)</option>` +
+    `<option value="div"${(MAPA.sqF || {}).p === 'div' ? ' selected' : ''}>O grupo:` +
+    ` ${saqueEhSw5e() ? 'créditos divididos' : 'ouro dividido'}, cada um pega os itens que quiser</option>` +
+    mem
+      .map(
+        m =>
+          `<option value="${esc(m.user_id)}"${(MAPA.sqF || {}).p === m.user_id ? ' selected' : ''}>${esc(m.nick || 'Jogador')}` +
+          (m.ficha && m.ficha.nome ? ' (' + esc(m.ficha.nome) + ')' : '') +
+          `</option>`
+      )
+      .join('') +
+    `</select></div><div><label for="sq-po">${saqueEhSw5e() ? 'Créditos' : 'Peças de ouro'}</label>` +
+    `<input id="sq-po" type="number" min="0" inputmode="numeric" placeholder="0" value="${esc((MAPA.sqF || {}).po || '')}">` +
+    `</div>` +
+    ((regrasDaMesa() || {}).prog === 'xp'
+      ? `<div><label for="sq-xp">XP para dividir</label><input id="sq-xp" type="number" min="0" inputmode="numeric" placeholder="0"></div>`
+      : '') +
+    `</div>\n ` +
+    `<label style="margin-top:8px">Itens ` +
+    `<span class="mute" style="font-weight:500">(digite para buscar no catálogo ou escreva qualquer nome)</span></label>` +
+    `<div id="sq-its">` +
+    MAPA.sqItens
+      .map(
+        (x, i) =>
+          `<div class="expr" style="margin-top:6px">` +
+          `<input list="sq-dl" data-sqi="${i}" data-k="n" value="${esc(x.n)}" placeholder="Item">` +
+          `<input type="number" min="1" data-sqi="${i}" data-k="q" value="${esc(x.q)}" style="max-width:70px"` +
+          ` aria-label="Quantidade"><button class="x" data-a="sqrm" data-v="${i}" aria-label="Tirar item">×</button></div>`
+      )
+      .join('') +
+    `</div>\n <div class="row" style="justify-content:space-between;margin-top:8px;gap:8px">` +
+    `<button class="btn sm" data-a="sqadd">+ Item</button>` +
+    `<button class="btn pri" data-a="sqenvia">Enviar saque</button></div>\n ` +
+    (L.length
+      ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">` +
+        L.map(o => {
+          const pg = quemPegouSaque(o.id);
+          return (
+            `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
+            `<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
+            (o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))) +
+            `<br><span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
+            (pg.length ? '✅ Pego por ' + pg.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>') +
+            `</span><button class="x" data-a="sqapaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
+          );
+        }).join('') +
+        `</div>`
+      : '') +
+    `\n <p class="mute" id="sq-st" style="font-size:13px;margin:8px 0 0">` +
+    (OBJETOS_DA_MESA.off
+      ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar os saques.'
+      : 'O jogador recebe um aviso e, ao aceitar, os itens e o ouro vão direto para o inventário da ficha dele.') +
+    `</p><div class="row" style="justify-content:flex-end;margin-top:8px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 function saqueRecebeJanela() {
@@ -579,12 +566,10 @@ function saqueRecebeJanela() {
         o =>
           `<div class="card" style="margin:8px 0 0;padding:10px"><b>${esc(o.dados.nome || 'Saque')}</b>` +
           (o.dados.para === 'todos' ? ' <span class="mute">(para quem pegar primeiro)</span>' : '') +
-          `<p` +
-          ` style="margin:6px 0">${esc(saqueItensTexto(o.dados))}</p>` +
+          `<p style="margin:6px 0">${esc(saqueItensTexto(o.dados))}</p>` +
           `<button class="btn sm pri" data-a="sqpega" data-v="${esc(o.id)}">Colocar no inventário</button></div>`
       ).join('') +
-      `<div` +
-      ` class="row" style="justify-content:flex-end;margin-top:10px">` +
+      `<div class="row" style="justify-content:flex-end;margin-top:10px">` +
       `<button class="btn" data-a="fechamodal">Depois</button></div>`
   );
 }
@@ -1464,10 +1449,8 @@ function somListaHTML() {
         (SONS_PRONTOS[x.k] && SONS_PRONTOS[x.k][1] === 'Contínuos' ? ` aria-pressed="${on.has(x.k)}"` : '') +
         `>${esc(x.n)}</button>` +
         (x.meu ? `<button class="x" data-a="sfxedita" data-v="${esc(x.k.slice(2))}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button>` : '') +
-        `<button` +
-        ` class="x${SONS.fav.has(x.k) ? ' fav' : ''}" data-a="sfxfav" data-v="${esc(x.k)}" aria-pressed="${SONS.fav.has(x.k)}" aria-label="Favoritar` +
-        ` ${esc(x.n)}" title="Favorito">★</button>` +
-        `</div>`
+        `<button class="x${SONS.fav.has(x.k) ? ' fav' : ''}" data-a="sfxfav" data-v="${esc(x.k)}"` +
+        ` aria-pressed="${SONS.fav.has(x.k)}" aria-label="Favoritar ${esc(x.n)}" title="Favorito">★</button></div>`
     ).join('') ||
       `<p class="mute sfxv">` +
         (q
@@ -1495,14 +1478,15 @@ function somAbre() {
   el.id = 'sfxP';
   el.setAttribute('aria-label', 'Efeitos sonoros');
   el.innerHTML =
-    `<div class="sfxh"><b>🔊 Efeitos sonoros</b><button class="btn sm ghost" data-a="sfxpara" title="Silencia tudo para a mesa inteira">⏹ Parar</button>` +
-    (`<button class="x" data-a="sfxfecha" aria-label="Fechar efeitos">×</button></div><input type="search" id="sfx-q" value="${esc(SONS.q)}"` +
-      ` placeholder="Buscar um som" aria-label="Buscar um som" autocomplete="off">`) +
-    (`<div class="sfxg">${somChips()}</div><div class="sfxl">${somListaHTML()}</div><div class="sfxf"><button class="btn sm" data-a="sfxnovo">+` +
-      ` Adicionar som</button>`) +
-    `<label class="row" title="Testa sem a mesa ouvir"><input type="checkbox" data-a="sfxso"${SONS.so ? ' checked' : ''}> Só eu ouço</label>` +
-    `<input type="range" id="sfx-v" min="0" max="100" value="${SONS.vol}" aria-label="Volume dos efeitos no seu aparelho" title="Volume no seu aparelho">` +
-    `</div>`;
+    `<div class="sfxh"><b>🔊 Efeitos sonoros</b>` +
+    `<button class="btn sm ghost" data-a="sfxpara" title="Silencia tudo para a mesa inteira">⏹ Parar</button>` +
+    `<button class="x" data-a="sfxfecha" aria-label="Fechar efeitos">×</button></div>` +
+    `<input type="search" id="sfx-q" value="${esc(SONS.q)}" placeholder="Buscar um som" aria-label="Buscar um som"` +
+    ` autocomplete="off"><div class="sfxg">${somChips()}</div><div class="sfxl">${somListaHTML()}</div><div class="sfxf">` +
+    `<button class="btn sm" data-a="sfxnovo">+ Adicionar som</button><label class="row" title="Testa sem a mesa ouvir">` +
+    `<input type="checkbox" data-a="sfxso"${SONS.so ? ' checked' : ''}> Só eu ouço</label>` +
+    `<input type="range" id="sfx-v" min="0" max="100" value="${SONS.vol}" aria-label="Volume dos efeitos no seu aparelho"` +
+    ` title="Volume no seu aparelho"></div>`;
   document.body.appendChild(el);
   SONS.ab = true;
   if (!SONS.L) puxaSons();

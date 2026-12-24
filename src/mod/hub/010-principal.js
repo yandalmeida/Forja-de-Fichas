@@ -8,15 +8,18 @@ const avisoHub = texto => mostraRolagem({ label: 'A Forja', total: '✓', det: e
 /* símbolo de cada sistema (traço, herda a cor de --cor): d20 do D&D, holocron do SW5e, d10 do Cyberpunk */
 const HUB_SIMBOLO = {
   dnd:
-    '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M32 4 56.2 18v28L32 60 7.8 46V18Z"/>' +
-    '<path d="M32 15 47 41H17Z"/><path d="M32 4v11M56.2 18 47 41M7.8 18 17 41M32 60V41M17 41 7.8 46M47 41l9.2 5" stroke-opacity=".6"/></svg>',
+    `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">` +
+    `<path d="M32 4 56.2 18v28L32 60 7.8 46V18Z"/><path d="M32 15 47 41H17Z"/>` +
+    `<path d="M32 4v11M56.2 18 47 41M7.8 18 17 41M32 60V41M17 41 7.8 46M47 41l9.2 5" stroke-opacity=".6"/></svg>`,
   sw5e:
-    '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M32 4 58 32 32 60 6 32Z"/>' +
-    ('<path d="M32 16 46 32 32 48 18 32Z"/><path d="M32 4v12M58 32H46M32 60V48M6 32h12" ' +
-      'stroke-opacity=".6"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg>'),
+    `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">` +
+    `<path d="M32 4 58 32 32 60 6 32Z"/><path d="M32 16 46 32 32 48 18 32Z"/>` +
+    `<path d="M32 4v12M58 32H46M32 60V48M6 32h12" stroke-opacity=".6"/>` +
+    `<circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg>`,
   cpr:
-    '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M32 4 58 26 32 60 6 26Z"/>' +
-    '<path d="M6 26 32 34 58 26M32 34v26" stroke-opacity=".6"/><path d="M32 4 20 30M32 4l12 26" stroke-opacity=".35"/></svg>'
+    `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">` +
+    `<path d="M32 4 58 26 32 60 6 26Z"/><path d="M6 26 32 34 58 26M32 34v26" stroke-opacity=".6"/>` +
+    `<path d="M32 4 20 30M32 4l12 26" stroke-opacity=".35"/></svg>`
 };
 
 /* as mesas de todos os sistemas (mesaListaPuxa, na base da mesa) */
@@ -48,8 +51,9 @@ function hubContinuaHTML() {
   const sistema = mundoDaMesa(mesa);
   const aberta = !!SESSAO && SESSAO.id === mesa.id;
   return (
-    `<button class="hubContinua" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}">` +
-    `<span><small>${aberta ? 'Você está nesta mesa' : 'Continue de onde parou'}</small><h3>${esc(mesa.nome || 'Mesa')}</h3>` +
+    `<button class="hubContinua" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}"><span>` +
+    `<small>${aberta ? 'Você está nesta mesa' : 'Continue de onde parou'}</small>` +
+    `<h3>${esc(mesa.nome || 'Mesa')}</h3>` +
     `<span class="hubIr">${aberta ? 'Voltar à mesa' : 'Entrar na mesa'}</span></span>${HUB_SIMBOLO[sistema]}</button>`
   );
 }
@@ -58,7 +62,7 @@ function hubMesasHTML() {
   const falta = hubSemMesas();
   if (falta === 'entrar') return '<p class="hubVazio">Entre na sua conta para ver as mesas de todos os sistemas num lugar só.</p>';
   if (falta) return `<p class="hubVazio">${esc(falta)}</p>`;
-  return '<div class="hubMesas">' + minhasMesas.map(hubMesaHTML).join('') + '</div>';
+  return `<div class="hubMesas">${minhasMesas.map(hubMesaHTML).join('')}</div>`;
 }
 
 function hubMesaHTML(mesa) {
@@ -66,8 +70,9 @@ function hubMesaHTML(mesa) {
   const papel = mesa.souMestre ? 'você mestra' : 'você joga';
   const aberta = !!SESSAO && SESSAO.id === mesa.id;
   return (
-    `<div class="hubMesaLinha"><button class="hubMesa" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}"><i></i>` +
-    `<span><b>${esc(mesa.nome || 'Mesa')}</b><small>${esc(SISTEMAS[sistema].nome)}, ${papel}</small></span>` +
+    `<div class="hubMesaLinha">` +
+    `<button class="hubMesa" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}"><i></i><span>` +
+    `<b>${esc(mesa.nome || 'Mesa')}</b><small>${esc(SISTEMAS[sistema].nome)}, ${papel}</small></span>` +
     `<em>${aberta ? 'Voltar' : 'Entrar'}</em></button>` +
     // o mestre anuncia a mesa (070-mesas-abertas.js)
     (mesa.souMestre ? `<button class="hubMesaAnuncio" data-a="mesaanuncio" data-v="${esc(mesa.id)}" title="Deixar pública e anunciar">Anunciar</button>` : '') +
@@ -95,8 +100,8 @@ function hubMundosHTML() {
     .map(s => {
       const linha = conta[s] ? fichasTx(conta[s]) : HUB_MUNDO_LINHA[s];
       return (
-        `<button class="hubMundo" data-s="${s}" data-a="hubsis" data-v="${s}">${HUB_SIMBOLO[s]}<span><b>${esc(SISTEMAS[s].nome)}</b>` +
-        `<small>${esc(linha)}</small></span></button>`
+        `<button class="hubMundo" data-s="${s}" data-a="hubsis" data-v="${s}">${HUB_SIMBOLO[s]}<span>` +
+        `<b>${esc(SISTEMAS[s].nome)}</b><small>${esc(linha)}</small></span></button>`
       );
     })
     .join('');
@@ -118,13 +123,10 @@ function desenhaHub() {
   marcaLuzDoHub();
   // um só botão cheio na página: entrar na mesa em destaque ou, para quem ainda não tem mesa, criar a primeira
   $('#v-hub').innerHTML =
-    '<header class="hubTopo"><div>' +
-    `<h1>${nome ? 'Olá, ' + esc(nome) + '.' : 'Bem-vindo à Forja.'}</h1><p>Suas mesas, seus mundos e quem joga com você, num lugar só.</p></div>` +
-    '<div class="hubAcoes"><button class="btn ' +
-    (continua ? 'hubSec' : 'hubPri') +
-    '" data-a="hubcriar">Criar mesa</button>' +
-    '<button class="btn hubSec" data-a="hubcodigo">Entrar com código</button></div></header>' +
-    continua +
+    `<header class="hubTopo"><div><h1>${nome ? 'Olá, ' + esc(nome) + '.' : 'Bem-vindo à Forja.'}</h1>` +
+    `<p>Suas mesas, seus mundos e quem joga com você, num lugar só.</p></div><div class="hubAcoes">` +
+    `<button class="btn ${continua ? 'hubSec' : 'hubPri'}" data-a="hubcriar">Criar mesa</button>` +
+    `<button class="btn hubSec" data-a="hubcodigo">Entrar com código</button></div></header>${continua}` +
     // os mundos logo abaixo: é por eles que se chega às fichas e às mesas de cada sistema
     `<section class="hubMundosTopo" aria-label="Mundos"><h2 class="hubTitulo2">Seus mundos</h2>` +
     `<div class="hubMundos hubMundosFaixa">${hubMundosHTML()}</div></section>` +
@@ -157,15 +159,15 @@ async function hubPuxaNovidades() {
 /* criar mesa: escolhe o sistema numa caixa e vai para as mesas daquele sistema */
 function hubEscolheSistema(depois) {
   abreJanela(
-    '<h3>Em qual sistema?</h3><p class="mute">A mesa nasce nele e só aceita personagens dele.</p><div class="hubMundos">' +
+    `<h3>Em qual sistema?</h3><p class="mute">A mesa nasce nele e só aceita personagens dele.</p><div class="hubMundos">` +
       ['dnd', 'sw5e', 'cpr']
         .map(
           s =>
-            `<button class="hubMundo" data-s="${s}" data-a="${depois}" data-v="${s}">${HUB_SIMBOLO[s]}<span><b>${esc(SISTEMAS[s].nome)}</b>` +
-            `<small>${esc(HUB_MUNDO_LINHA[s])}</small></span></button>`
+            `<button class="hubMundo" data-s="${s}" data-a="${depois}" data-v="${s}">${HUB_SIMBOLO[s]}<span>` +
+            `<b>${esc(SISTEMAS[s].nome)}</b><small>${esc(HUB_MUNDO_LINHA[s])}</small></span></button>`
         )
         .join('') +
-      '</div>'
+      `</div>`
   );
 }
 

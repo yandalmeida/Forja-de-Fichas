@@ -53,7 +53,7 @@ function listaConversasHTML() {
   if (!conversa.lista) return '<p class="mute">Carregando…</p>';
   if (!conversa.lista.length) return '<p class="mute">Nenhuma conversa ainda. Toque em "Mensagem" no perfil de um amigo para começar.</p>';
   return (
-    '<div class="dmLista">' +
+    `<div class="dmLista">` +
     conversa.lista
       .map(
         c =>
@@ -62,7 +62,7 @@ function listaConversasHTML() {
           `<span class="dmQuando">${horaCurta(c.quando)}${Number(c.nao_lidas) ? `<i>${c.nao_lidas}</i>` : ''}</span></button>`
       )
       .join('') +
-    '</div>'
+    `</div>`
   );
 }
 
@@ -91,10 +91,12 @@ async function abreConversa(userId, nome) {
   conversa.nomeCom = nome || ((conversa.lista || []).find(c => c.user_id === userId) || {}).nome || '';
   conversa.mensagens = [];
   abreJanela(
-    `<div id="dmConversa"><header class="dmTopo"><button class="btn sm ghost" data-a="dmabre" aria-label="Voltar às conversas">‹</button>` +
-      `<b>${esc(conversa.nomeCom)}</b></header><div id="dmBolhas" class="dmBolhas" aria-live="polite"><p class="mute">Carregando…</p></div>` +
-      '<div class="dmEscreve"><textarea id="dm-tx" rows="1" maxlength="2000" placeholder="Escreva uma mensagem"></textarea>' +
-      '<button class="btn pri" data-a="dmenvia">Enviar</button></div><p id="dm-aviso" class="mute" role="status"></p></div>'
+    `<div id="dmConversa"><header class="dmTopo">` +
+      `<button class="btn sm ghost" data-a="dmabre" aria-label="Voltar às conversas">‹</button>` +
+      `<b>${esc(conversa.nomeCom)}</b></header><div id="dmBolhas" class="dmBolhas" aria-live="polite">` +
+      `<p class="mute">Carregando…</p></div><div class="dmEscreve">` +
+      `<textarea id="dm-tx" rows="1" maxlength="2000" placeholder="Escreva uma mensagem"></textarea>` +
+      `<button class="btn pri" data-a="dmenvia">Enviar</button></div><p id="dm-aviso" class="mute" role="status"></p></div>`
   );
   const eu = usuarioLogado.id;
   const resposta = await SUPABASE.from('mensagens')

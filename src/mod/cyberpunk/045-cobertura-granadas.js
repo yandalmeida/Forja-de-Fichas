@@ -42,8 +42,7 @@ const cpGranSelecionadoHTML = pnj =>
   (pnj ? 'Tipo de granada <small>se for lança-granadas ou arremesso</small>' : 'Granada carregada') +
   `<select id="cpq-g">` +
   CP_GRANADAS.map(x => `<option value="${x[0]}">${esc(x[1])}${x[2] ? ' · ' + x[2] : ' · efeito'}</option>`).join('') +
-  `</select>` +
-  `</label>`;
+  `</select></label>`;
 /* cartão da aba Combate da ficha */
 function cpGranHTML(f) {
   const g = f.cp.gran || {},
@@ -53,24 +52,22 @@ function cpGranHTML(f) {
     (tem
       .map(
         x =>
-          `<div class="cpl" title="${esc(x[3])}"><span class="cpn">${esc(x[1])}</span><span class="mute">${x[2] || 'efeito'}</span>` +
-          (`<b class="cpb">${+g[x[0]]}</b>` +
-            `${cpBotaoHTML('cpGran', '−', 'data-k="' + x[0] + '" data-d="-1" aria-label="Tirar uma granada ' + esc(x[1]) + '"', 'btn sm ghost')}` +
-            `${cpBotaoHTML('cpGran', '+', 'data-k="' + x[0] + '" data-d="1" aria-label="Pôr mais uma granada ' + esc(x[1]) + '"', 'btn sm ghost')}</div>`)
+          `<div class="cpl" title="${esc(x[3])}"><span class="cpn">${esc(x[1])}</span>` +
+          `<span class="mute">${x[2] || 'efeito'}</span><b class="cpb">${+g[x[0]]}</b>` +
+          cpBotaoHTML('cpGran', '−', 'data-k="' + x[0] + '" data-d="-1" aria-label="Tirar uma granada ' + esc(x[1]) + '"', 'btn sm ghost') +
+          cpBotaoHTML('cpGran', '+', 'data-k="' + x[0] + '" data-d="1" aria-label="Pôr mais uma granada ' + esc(x[1]) + '"', 'btn sm ghost') +
+          `</div>`
       )
       .join('') || '<p class="mute" style="margin:0">Nenhuma granada.</p>') +
-    `
-` +
-    (` ` +
-      (soLeitura
-        ? ''
-        : `<div class="row cpgrana"><select id="cpGranSel" aria-label="Tipo de granada">` +
-          CP_GRANADAS.map(x => `<option value="${x[0]}">${esc(x[1])} · ${x[4]} eb</option>`).join('') +
-          `</select>${cpBotaoHTML('cpGranAdd', '+ Granada', '', 'btn sm')}</div>`) +
-      `
-`) +
-    ` <p class="mute" style="margin:0;font-size:13px">Na mesa, 🎯 Atacar arremessa: DES + Atletismo + 1d10 até 25 m. Explode em 10 × 10 m;` +
-    ` se errar, cai perto do alvo.</p></div>`
+    `\n ` +
+    (soLeitura
+      ? ''
+      : `<div class="row cpgrana"><select id="cpGranSel" aria-label="Tipo de granada">` +
+        CP_GRANADAS.map(x => `<option value="${x[0]}">${esc(x[1])} · ${x[4]} eb</option>`).join('') +
+        `</select>${cpBotaoHTML('cpGranAdd', '+ Granada', '', 'btn sm')}</div>`) +
+    `\n ` +
+    `<p class="mute" style="margin:0;font-size:13px">Na mesa, 🎯 Atacar arremessa: DES + Atletismo + 1d10 até 25 m. Explode` +
+    ` em 10 × 10 m; se errar, cai perto do alvo.</p></div>`
   );
 }
 Object.assign(act, {

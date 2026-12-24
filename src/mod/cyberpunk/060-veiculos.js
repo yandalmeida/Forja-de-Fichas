@@ -13,36 +13,39 @@ function cpVeiculoItemHTML(ficha, item, indice) {
   const pb = melhoriasDe(item).includes('blindado') ? ' · PB 13' : '';
   const dados = veiculo ? `${item.fam ? 'Da família · ' : ''}${tipo} · MOV ${veiculo[5]} · ${assentos} lugares · ${veiculo[6]}${pb}` : tipo;
   const melhorias = melhoriasDe(item).length
-    ? `<ul class="cpveicup">${melhoriasDe(item)
+    ? `<ul class="cpveicup">` +
+      melhoriasDe(item)
         .map(chave => {
           const melhoria = melhoriaDoCatalogo(chave);
           return melhoria ? `<li title="${esc(melhoria[4])}"><b>${esc(melhoria[1])}</b> <small class="mute">${esc(melhoria[4])}</small></li>` : '';
         })
-        .join('')}</ul>`
+        .join('') +
+      `</ul>`
     : '';
   const manobras = (CPR.MANOBRAS || []).map(([nome, dv]) => `<option value="${dv}|${esc(nome)}">${esc(nome)} (DV ${dv})</option>`).join('');
   const controle =
     base <= 9
-      ? `<p class="cpnota">Base de condução ${base}: dirigir gasta a Ação todo turno num teste DV 10 para não perder o controle.</p>
-       ${cpBotaoHTML('cpVeicControle', '🎲 Manter o controle (DV 10)', `data-i="${indice}"`, 'btn sm')}`
+      ? `<p class="cpnota">Base de condução ${base}: dirigir gasta a Ação todo turno num teste DV 10 para não perder o` +
+        ` controle.</p>\n       ` +
+        cpBotaoHTML('cpVeicControle', '🎲 Manter o controle (DV 10)', `data-i="${indice}"`, 'btn sm')
       : '';
   return (
-    `<div class="card cpbox cpveic"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">
-      <h3 style="margin:0">${esc(item.n)}</h3>${cpBotaoHTML('cpVeicDel', '✕', `data-i="${indice}" aria-label="Tirar ${esc(item.n)}"`, 'btn sm ghost')}</div>
-` +
-    `    <small class="mute">${dados}</small>${melhorias}
-    <div class="cpl"><span class="cpn">PDE</span>` +
-    `<b class="cpb">${item.pde}</b><span class="mute">/ ${item.max}</span>
-      ${cpBotaoHTML('cpVeicPde', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar 1 PDE"`, 'btn sm ghost')}
-` +
-    `      ${cpBotaoHTML('cpVeicPde', '+', `data-i="${indice}" data-d="1" aria-label="Devolver 1 PDE"`, 'btn sm ghost')}
-      ${item.pde <= 0 ? '<span class="cpest">Destruído</span>' : ''}</div>
-` +
-    `    <div class="row cpveicm"><select data-veicman="${indice}" aria-label="Manobra">${manobras}</select>
-      ${cpBotaoHTML('cpVeicManobra', '🎲 Manobra', `data-i="${indice}"`, 'btn sm pri')}</div>
-` +
-    `    ${controle}<p class="mute" style="margin:0;font-size:12.5px">Falhar numa manobra é perder o controle: o mestre decide para onde` +
-    ` o veículo vai.</p></div>`
+    `<div class="card cpbox cpveic">` +
+    `<div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">\n      ` +
+    `<h3 style="margin:0">${esc(item.n)}</h3>` +
+    cpBotaoHTML('cpVeicDel', '✕', `data-i="${indice}" aria-label="Tirar ${esc(item.n)}"`, 'btn sm ghost') +
+    `</div>\n    <small class="mute">${dados}</small>${melhorias}\n    ` +
+    `<div class="cpl"><span class="cpn">PDE</span><b class="cpb">${item.pde}</b>` +
+    `<span class="mute">/ ${item.max}</span>\n      ` +
+    cpBotaoHTML('cpVeicPde', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar 1 PDE"`, 'btn sm ghost') +
+    `\n      ` +
+    cpBotaoHTML('cpVeicPde', '+', `data-i="${indice}" data-d="1" aria-label="Devolver 1 PDE"`, 'btn sm ghost') +
+    `\n      ${item.pde <= 0 ? '<span class="cpest">Destruído</span>' : ''}</div>\n    <div class="row cpveicm">` +
+    `<select data-veicman="${indice}" aria-label="Manobra">${manobras}</select>\n      ` +
+    cpBotaoHTML('cpVeicManobra', '🎲 Manobra', `data-i="${indice}"`, 'btn sm pri') +
+    `</div>\n    ${controle}` +
+    `<p class="mute" style="margin:0;font-size:12.5px">Falhar numa manobra é perder o controle: o mestre decide para onde o` +
+    ` veículo vai.</p></div>`
   );
 }
 
@@ -51,8 +54,9 @@ function cpVeiculoHTML(ficha) {
   const opcoes = (CPR.VEICULOS || []).map(v => `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · ${v[7].toLocaleString('pt-BR')} eb</option>`).join('');
   const adicionar = soLeitura
     ? ''
-    : `<div class="row cpveica"><select id="cpVeicSel" aria-label="Veículo do catálogo"><option value="">Veículo do catálogo…</option>${opcoes}</select>
-` + `    ${cpBotaoHTML('cpVeicAdd', '+ Veículo', '', 'btn sm')}</div>`;
+    : `<div class="row cpveica"><select id="cpVeicSel" aria-label="Veículo do catálogo">` +
+      `<option value="">Veículo do catálogo…</option>${opcoes}` +
+      `</select>\n    ${cpBotaoHTML('cpVeicAdd', '+ Veículo', '', 'btn sm')}</div>`;
   return `<h3>Veículos</h3>${lista ? `<div class="grid cp2">${lista}</div>` : '<p class="mute">Nenhum veículo.</p>'}${adicionar}`;
 }
 
@@ -154,18 +158,22 @@ function cpNomadeHTML(ficha) {
     .filter(Boolean);
   const pegarVeiculo = soLeitura
     ? ''
-    : `<div class="row cpveica"><select id="cpFamSel" aria-label="Veículo da família">${permitidos
-        .map(v => `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · MOV ${v[5]}</option>`)
-        .join('')}</select>${cpBotaoHTML('cpFamAdd', '+ Veículo da família', '', 'btn sm')}</div>`;
+    : `<div class="row cpveica"><select id="cpFamSel" aria-label="Veículo da família">` +
+      permitidos.map(v => `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · MOV ${v[5]}</option>`).join('') +
+      `</select>` +
+      cpBotaoHTML('cpFamAdd', '+ Veículo da família', '', 'btn sm') +
+      `</div>`;
   const lista = daFamilia
     .map(([item, i]) => {
       const opcoes = (CPR.UPGRADES || []).filter(m => m[2] <= rank && melhoriaServe(m, item));
       const melhorar =
         soLeitura || !opcoes.length
           ? ''
-          : `<div class="row cpveicm"><select data-famup="${i}" aria-label="Melhoria para ${esc(item.n)}">${opcoes
-              .map(m => `<option value="${m[0]}">${esc(m[1])} (Moto ${m[2]})</option>`)
-              .join('')}</select>${cpBotaoHTML('cpFamUp', '+ Melhoria', `data-i="${i}"`, 'btn sm')}</div>`;
+          : `<div class="row cpveicm"><select data-famup="${i}" aria-label="Melhoria para ${esc(item.n)}">` +
+            opcoes.map(m => `<option value="${m[0]}">${esc(m[1])} (Moto ${m[2]})</option>`).join('') +
+            `</select>` +
+            cpBotaoHTML('cpFamUp', '+ Melhoria', `data-i="${i}"`, 'btn sm') +
+            `</div>`;
       const tirar = soLeitura
         ? ''
         : item.up
@@ -178,24 +186,25 @@ function cpNomadeHTML(ficha) {
               )
             )
             .join('');
-      return `<div class="cpfam"><b>${esc(item.n)}</b> <small class="mute">${item.pde}/${item.max} PDE</small>
-      ${tirar ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${tirar}</div>` : ''}${melhorar}</div>`;
+      return (
+        `<div class="cpfam"><b>${esc(item.n)}</b> <small class="mute">${item.pde}/${item.max} PDE</small>\n      ` +
+        (tirar ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${tirar}</div>` : '') +
+        `${melhorar}</div>`
+      );
     })
     .join('');
   return (
-    `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Oficina da Família</h3>
-      <span` +
-    ` class="chip${escolhas > rank ? ' cpruim' : ''}">Escolhas <b>${escolhas}</b> / ${rank}</span></div>
-    <p class="mute" style="margin:0;font-size:13px">Cada` +
-    ` nível de Moto dá uma escolha: um veículo emprestado pela família (até o seu nível) ou uma melhoria
-      num deles. Só um fica com` +
-    ` você de cada vez; trocar leva até a manhã seguinte. Destruído, a família conserta em uma semana por 500 eb.
-      O nível de Moto também` +
-    ` soma em Dirigir, Pilotar e nas Tecnologias de Veículo.</p>
-    ${pegarVeiculo}${lista || '<p class="mute" style="margin:0">Nenhum veículo da família ainda.</p>'}
-` +
-    `    <p class="mute" style="margin:0;font-size:12.5px">Os veículos da família aparecem também na aba Equipamento e podem ir para a mesa.</p>` +
-    `</div>`
+    `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center">` +
+    `<h3>Oficina da Família</h3>\n      <span class="chip${escolhas > rank ? ' cpruim' : ''}">Escolhas ` +
+    `<b>${escolhas}</b> / ${rank}</span></div>\n    ` +
+    `<p class="mute" style="margin:0;font-size:13px">Cada nível de Moto dá uma escolha: um veículo emprestado pela família` +
+    ` (até o seu nível) ou uma melhoria\n      num deles. Só um fica com você de cada vez; trocar leva até a manhã` +
+    ` seguinte. Destruído, a família conserta em uma semana por 500 eb.\n      O nível de Moto também soma em Dirigir,` +
+    ` Pilotar e nas Tecnologias de Veículo.</p>\n    ${pegarVeiculo}` +
+    (lista || '<p class="mute" style="margin:0">Nenhum veículo da família ainda.</p>') +
+    `\n    ` +
+    `<p class="mute" style="margin:0;font-size:12.5px">Os veículos da família aparecem também na aba Equipamento e podem ir` +
+    ` para a mesa.</p></div>`
   );
 }
 
@@ -211,9 +220,9 @@ function cpVeiculoBater(veiculoToken) {
   [veiculoToken, ...alvos].forEach(t => danoAplica(t.id, rolagem.v, '', 'Batida'));
   const nomes = [veiculoToken, ...alvos].map(t => infoDoToken(t).nome).join(', ');
   const detalhe =
-    `<span class="cpconta">${rolagem.tx}</span><br>Batida: ${esc(nomes)} levam ${rolagem.v}. ` +
-    ('Todo mundo envolvido (dentro do veículo ou atingido) sofre uma lesão crítica. Quem ' +
-      'é atropelado pode esquivar antes: DES + Evasão + 1d10 contra DV 13.');
+    `<span class="cpconta">${rolagem.tx}</span>` +
+    `<br>Batida: ${esc(nomes)} levam ${rolagem.v}. Todo mundo envolvido (dentro do veículo ou atingido) sofre uma lesão` +
+    ` crítica. Quem é atropelado pode esquivar antes: DES + Evasão + 1d10 contra DV 13.`;
   mostraRolagem({ label: 'Batida', total: rolagem.v, det: detalhe, fica: true });
   publicaNaMesa({ label: 'Batida · ' + infoDoToken(veiculoToken).nome, total: rolagem.v, det: detalhe, mudo: false });
 }

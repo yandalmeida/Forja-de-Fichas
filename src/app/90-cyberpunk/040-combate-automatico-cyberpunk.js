@@ -136,22 +136,22 @@ function cpPedeDefesa(objeto) {
   }
   MAPA.cpDef = objeto.id;
   abreJanela(
-    `<div id="cpdefm"><h3>⚠ ${esc(dados.de)} atacou ${esc(dados.an)}</h3>
- <div class="cpdefh"><div class="cpdefa">` +
-      (`<small>Ataque</small><b>${dados.tot}</b></div><div class="cpdefi"><b>${esc(dados.arma.n)}</b><span>${dados.cc ? 'Corpo a corpo' : dados.m + ' m'}` +
-        `${dados.cab ? ' · mirando na <b>cabeça</b>' : ''}</span>`) +
-      `</div></div>
- ${
-   dados.cc
-     ? `<p class="cpdeft">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p><button class="btn pri cpdefb" data-a="cpDefRola"` +
-       ` data-v="${esc(objeto.id)}" data-e="1" style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
-     : `<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: <b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${dados.dv} do alcance. Empate é seu.</p>` +
-       `<div class="cpdefo"><button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}" data-e="1">🎲 Esquivar (${D.base})</button>` +
-       `<button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}" data-e="0">${dados.desv ? 'Não esquivar' : 'Ficar com o DV ' + dados.dv}</button>` +
-       `</div>`
- }
-` +
-      ` <p class="cpdefz">Sem resposta em ${CP_TEMPO_PARA_DEFENDER / 1000} segundos, o site rola por você.</p></div>`
+    `<div id="cpdefm"><h3>⚠ ${esc(dados.de)} atacou ${esc(dados.an)}</h3>\n <div class="cpdefh">` +
+      `<div class="cpdefa"><small>Ataque</small><b>${dados.tot}</b></div>` +
+      `<div class="cpdefi"><b>${esc(dados.arma.n)}</b>` +
+      `<span>${dados.cc ? 'Corpo a corpo' : dados.m + ' m'}${dados.cab ? ' · mirando na <b>cabeça</b>' : ''}</span></div>` +
+      `</div>\n ` +
+      (dados.cc
+        ? `<p class="cpdeft">Corpo a corpo: role <b>${esc(D.txt)}</b> + 1d10. Empate é seu.</p>` +
+          `<button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}" data-e="1"` +
+          ` style="width:100%">🎲 Rolar Evasão (${D.base})</button>`
+        : `<p class="cpdeft">Com REF 8 ou mais, você pode esquivar: ` +
+          `<b>${esc(D.txt)}</b> + 1d10 no lugar do DV ${dados.dv} do alcance. Empate é seu.</p><div class="cpdefo">` +
+          `<button class="btn pri cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}"` +
+          ` data-e="1">🎲 Esquivar (${D.base})</button>` +
+          `<button class="btn cpdefb" data-a="cpDefRola" data-v="${esc(objeto.id)}"` +
+          ` data-e="0">${dados.desv ? 'Não esquivar' : 'Ficar com o DV ' + dados.dv}</button></div>`) +
+      `\n <p class="cpdefz">Sem resposta em ${CP_TEMPO_PARA_DEFENDER / 1000} segundos, o site rola por você.</p></div>`
   );
 }
 async function cpGravaDefesa(objeto, esq, auto) {
@@ -277,7 +277,7 @@ function cpJulgaDefesa(ataque, defesa) {
   publicaNaMesa({
     label: 'Defesa · ' + dados.an,
     total: valor,
-    det: esc(texto) + ' → ' + (acertou ? '<b>' + esc(dados.de) + ' acertou</b>' : '<b>esquivou</b>'),
+    det: esc(texto) + ' → ' + (acertou ? `<b>${esc(dados.de)} acertou</b>` : '<b>esquivou</b>'),
     mudo: false
   });
 }
@@ -538,8 +538,10 @@ function cpIniciativaResumo(k) {
   const x = cpIniciativaDe(k);
   if (!x) return '';
   return (
-    `<b>${esc(x.n)}</b>: PV ${x.pv} · PB ${x.pb.cab}/${x.pb.corpo} · REF ${x.at.ref} · Evasão ${x.esq}${x.briga ? ` · Briga ${x.briga}` : ''} ·` +
-    ` MOV ${x.at.mov}${x.armas.length ? ' · ' + x.armas.map(w => esc(w.n)).join(', ') : ''}${x.nota ? `<br>${esc(x.nota)}` : ''}`
+    `<b>${esc(x.n)}</b>: PV ${x.pv} · PB ${x.pb.cab}/${x.pb.corpo} · REF ${x.at.ref} · Evasão` +
+    ` ${x.esq}${x.briga ? ` · Briga ${x.briga}` : ''} · MOV ${x.at.mov}` +
+    (x.armas.length ? ' · ' + x.armas.map(w => esc(w.n)).join(', ') : '') +
+    `${x.nota ? `<br>${esc(x.nota)}` : ''}`
   );
 }
 function cpIniciativaDados() {
@@ -562,7 +564,9 @@ function cpMorteVez() {
   mostraRolagem({
     label: 'Sua vez · Mortalmente ferido',
     total: '💀',
-    det: `Role a Resistência à Morte antes de agir.<br><button class="btn sm pri" data-a="cpMorte" style="margin-top:8px">💀 Rolar Resistência à Morte</button>`,
+    det:
+      `Role a Resistência à Morte antes de agir.<br>` +
+      `<button class="btn sm pri" data-a="cpMorte" style="margin-top:8px">💀 Rolar Resistência à Morte</button>`,
     fica: true
   });
 }

@@ -22,24 +22,24 @@ async function abaDenuncias() {
   const nomes = await nomesDe(lista.flatMap(d => [d.alvo, d.de]));
   const nome = id => esc((nomes[id] || {}).nome || 'perfil apagado');
   return (
-    '<div class="faleLista">' +
+    `<div class="faleLista">` +
     lista
       .map(
         d =>
-          `<article class="faleItem" data-estado="${d.estado === 'resolvida' ? 'feita' : d.estado}"><header><b>${nome(d.alvo)}</b>` +
-          `<small>${dataCurta(d.criada)} · ${esc(d.tipo)} · denunciado por ${nome(d.de)}</small>` +
+          `<article class="faleItem" data-estado="${d.estado === 'resolvida' ? 'feita' : d.estado}">` +
+          `<header><b>${nome(d.alvo)}</b><small>${dataCurta(d.criada)} · ${esc(d.tipo)} · denunciado por ${nome(d.de)}</small>` +
           `<span class="faleEstado">${DENUNCIA_TEXTO[d.estado]}</span></header><p>${esc(d.motivo)}</p>` +
-          '<div class="row" style="gap:6px;flex-wrap:wrap">' +
+          `<div class="row" style="gap:6px;flex-wrap:wrap">` +
           `<button class="btn sm" data-a="perfilver" data-v="${d.alvo}">Ver perfil</button>` +
           ['vista', 'resolvida']
             .map(
               e => `<button class="btn sm${d.estado === e ? ' pri' : ''}" data-a="denunciaestado" data-v="${d.id}" data-k="${e}">${DENUNCIA_TEXTO[e]}</button>`
             )
             .join('') +
-          '</div></article>'
+          `</div></article>`
       )
       .join('') +
-    '</div>'
+    `</div>`
   );
 }
 
@@ -60,19 +60,19 @@ async function abaMedalhas() {
         .map(m => {
           const d = MEDALHAS[m.chave] || { icone: '★', nome: m.chave };
           return (
-            `<div class="painelMedalha"><span class="medalha" data-nivel="${d.nivel || 'ouro'}"><i>${d.icone}</i><b>${esc(d.nome)}</b></span>` +
-            `<span>${esc((nomes[m.user_id] || {}).nome || '?')}</span>` +
-            `<span class="hubConta"><button data-a="medalhatira" data-v="${m.user_id}" data-k="${esc(m.chave)}">Tirar</button></span></div>`
+            `<div class="painelMedalha"><span class="medalha" data-nivel="${d.nivel || 'ouro'}"><i>${d.icone}</i>` +
+            `<b>${esc(d.nome)}</b></span><span>${esc((nomes[m.user_id] || {}).nome || '?')}</span><span class="hubConta">` +
+            `<button data-a="medalhatira" data-v="${m.user_id}" data-k="${esc(m.chave)}">Tirar</button></span></div>`
           );
         })
         .join('')
     : '<p class="mute">Nenhuma medalha especial dada ainda.</p>';
   return (
-    '<label for="md-cod">Código de amizade da pessoa</label><input id="md-cod" placeholder="FORJA-XXXXXX" ' +
-    'autocomplete="off" style="text-transform:uppercase">' +
-    '<input type="hidden" id="md-chave" value=""><p class="mute" style="margin:12px 0 4px">Escolha a medalha:</p>' +
+    `<label for="md-cod">Código de amizade da pessoa</label>` +
+    `<input id="md-cod" placeholder="FORJA-XXXXXX" autocomplete="off" style="text-transform:uppercase">` +
+    `<input type="hidden" id="md-chave" value=""><p class="mute" style="margin:12px 0 4px">Escolha a medalha:</p>` +
     `<div class="medalhaPainel">${grade}</div><p id="md-escolhida" class="hubNota">Nenhuma escolhida.</p>` +
-    '<p id="md-aviso" class="mute" role="status"></p><button class="btn pri" data-a="medalhada">Dar medalha</button>' +
+    `<p id="md-aviso" class="mute" role="status"></p><button class="btn pri" data-a="medalhada">Dar medalha</button>` +
     `<h4>Já dadas</h4><div class="hubAmigos">${dadas}</div>`
   );
 }

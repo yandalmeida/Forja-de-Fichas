@@ -10,7 +10,7 @@ const escopo = require('eslint-scope');
 const fs = require('fs');
 const path = require('path');
 const { lerJs: ler } = require('./ler-js');
-const { textoCerto } = require('./texto-certo');
+const { textoCerto, ehEmbrulho } = require('./texto-certo');
 
 const RAIZ = path.join(__dirname, '..');
 const argumentos = process.argv.slice(2).filter(x => x !== '--locais');
@@ -30,6 +30,7 @@ const SEM_VALOR = new Set(['start', 'end', 'raw', 'directive', 'shorthand']);
 
 /* um texto (aspas, crase ou soma dos dois) vira uma lista de pedaços: { texto } ou { conta }; null se não for texto */
 function pedacosDoTexto(no) {
+  if (ehEmbrulho(no)) return pedacosDoTexto(no.callee.body);
   if (no.type === 'Literal' && typeof no.value === 'string')
     return [{ texto: naPonte && Object.hasOwn(nomesNovos, no.value) ? nomesNovos[no.value] : no.value }];
   if (no.type === 'TemplateLiteral') {
@@ -41,7 +42,8 @@ function pedacosDoTexto(no) {
   if (no.type === 'BinaryExpression' && no.operator === '+') {
     const esquerda = pedacosDoTexto(no.left);
     const direita = pedacosDoTexto(no.right);
-    if (esquerda && direita) return [...esquerda, ...direita];
+    /* somado a um texto, qualquer valor vira texto: 'a' + x é o mesmo que `a${x}` */
+    if (esquerda || direita) return [...(esquerda || [{ conta: resumo(no.left) }]), ...(direita || [{ conta: resumo(no.right) }])];
   }
   return textoCerto(no) ? [{ conta: miolo(no) }] : null;
 }
@@ -64,6 +66,7 @@ function resumo(no) {
   if (Array.isArray(no)) return no.filter(x => !(x && x.type === 'EmptyStatement')).map(resumo);
   if (no instanceof RegExp || typeof no === 'bigint') return String(no);
   if (!no || typeof no !== 'object') return no;
+  if (no.type && ehEmbrulho(no)) return resumo(no.callee.body);
   const pedacos = no.type && pedacosDoTexto(no);
   if (pedacos) return { textoMontado: juntaVizinhos(pedacos) };
   return miolo(no);

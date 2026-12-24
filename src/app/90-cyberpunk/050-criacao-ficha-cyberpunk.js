@@ -8,7 +8,7 @@ const CW_PASSOS = ['Papel', 'Atributos', 'Perícias', 'Fluxovida', 'Equipamento'
 const CW_METODOS = {
   rato: ['Ratos de Rua', 'Rola 1d10 e copia a linha inteira do modelo do papel. O mais rápido.'],
   edge: ['Edgerunners', 'Rola 1d10 para cada atributo e pega o valor da coluna dele no modelo do papel.'],
-  pacote: ['Pacote Completo', '62 pontos para dividir entre os atributos (de 2 a 8), 86 pontos de perícia e 2.550 ' + 'eb para comprar o equipamento.']
+  pacote: ['Pacote Completo', '62 pontos para dividir entre os atributos (de 2 a 8), 86 pontos de perícia e 2.550 eb para comprar o equipamento.']
 };
 function cpNovoRascunho() {
   return {
@@ -55,7 +55,7 @@ function cpDesenhaCriacao() {
       if (view === 'nova' && rascunhoCyberpunk && modoDoSite() === 'cpr') m.cpDesenhaPassoDaCriacao();
     })
     .catch(() => {
-      if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a criação. ' + 'Confira a internet.</p>';
+      if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a criação. Confira a internet.</p>';
     });
 }
 /* ---------- consulta do Cyberpunk: o Data Pool, módulo src/mod/cpr-datapool (baixado na primeira vez que abre) ---------- */
@@ -73,7 +73,7 @@ function cpTomo() {
       if (view === 'tomo' && modoDoSite() === 'cpr') m.cpTomo();
     })
     .catch(() => {
-      if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir o Data ' + 'Pool. Confira a internet.</p>';
+      if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir o Data Pool. Confira a internet.</p>';
     });
 }
 /* a Oficina criou ou mudou algo: os registros são refeitos na próxima vez */

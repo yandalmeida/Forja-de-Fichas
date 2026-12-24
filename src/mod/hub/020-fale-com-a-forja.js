@@ -20,13 +20,13 @@ function contextoDoRelato() {
 
 function faleHTML() {
   return (
-    '<section class="hubVidro hubSecao"><h2>Fale com a Forja</h2>' +
-    '<p>Teve uma ideia ou achou algo errado? Conte aqui. Eu leio tudo e respondo por aqui mesmo.</p>' +
-    '<div class="hubConta"><button class="btn hubSec" data-a="falenova" data-v="sugestao">Dar uma sugestão</button>' +
-    '<button class="btn hubSec" data-a="falenova" data-v="bug">Relatar um bug</button>' +
+    `<section class="hubVidro hubSecao"><h2>Fale com a Forja</h2>` +
+    `<p>Teve uma ideia ou achou algo errado? Conte aqui. Eu leio tudo e respondo por aqui mesmo.</p><div class="hubConta">` +
+    `<button class="btn hubSec" data-a="falenova" data-v="sugestao">Dar uma sugestão</button>` +
+    `<button class="btn hubSec" data-a="falenova" data-v="bug">Relatar um bug</button>` +
     (usuarioLogado ? '<button class="btn hubSec" data-a="faleminhas">O que eu enviei</button>' : '') +
     (fale.souDev ? '<button class="btn hubSec" data-a="faledev">Painel do dev</button>' : '') +
-    '</div></section>'
+    `</div></section>`
   );
 }
 
@@ -45,18 +45,18 @@ async function confereDev() {
 function formularioHTML(tipo) {
   const bug = tipo === 'bug';
   return (
-    `<h3>${bug ? 'Relatar um bug' : 'Dar uma sugestão'}</h3>` +
-    '<div class="seg" role="group" aria-label="Tipo">' +
+    `<h3>${bug ? 'Relatar um bug' : 'Dar uma sugestão'}</h3><div class="seg" role="group" aria-label="Tipo">` +
     `<button data-a="falenova" data-v="sugestao" class="${bug ? '' : 'on'}">Sugestão</button>` +
-    `<button data-a="falenova" data-v="bug" class="${bug ? 'on' : ''}">Bug</button></div>` +
-    `<label for="fale-tx">${bug ? 'O que aconteceu? O que você esperava que acontecesse?' : 'Qual é a sua ideia?'}</label>` +
-    `<textarea id="fale-tx" rows="6" maxlength="4000" placeholder="${
-      bug ? 'Ex.: abri a ficha do meu bardo, toquei em Magias e a lista ficou vazia.' : 'Ex.: poder marcar no mapa onde cada jogador está olhando.'
-    }"></textarea>` +
+    `<button data-a="falenova" data-v="bug" class="${bug ? 'on' : ''}">Bug</button></div><label for="fale-tx">` +
+    (bug ? 'O que aconteceu? O que você esperava que acontecesse?' : 'Qual é a sua ideia?') +
+    `</label><textarea id="fale-tx" rows="6" maxlength="4000" placeholder="` +
+    (bug ? 'Ex.: abri a ficha do meu bardo, toquei em Magias e a lista ficou vazia.' : 'Ex.: poder marcar no mapa onde cada jogador está olhando.') +
+    `"></textarea>` +
     (bug ? '<p class="mute" style="font-size:14px">Junto vão a versão do site, a tela em que você estava e o tipo de aparelho.</p>' : '') +
     `<input type="hidden" id="fale-tipo" value="${tipo}"><p id="fale-msg" class="mute" role="status"></p>` +
-    '<div class="row" style="gap:8px;justify-content:flex-end"><button class="btn ghost" data-a="fechamodal">Cancelar</button>' +
-    '<button class="btn pri" data-a="faleenvia">Enviar</button></div>'
+    `<div class="row" style="gap:8px;justify-content:flex-end">` +
+    `<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+    `<button class="btn pri" data-a="faleenvia">Enviar</button></div>`
   );
 }
 
@@ -91,22 +91,23 @@ function relatoHTML(relato, doDev) {
   const quem =
     doDev && relato.contexto ? ` · versão ${esc(relato.contexto.versao || '?')}${relato.contexto.tela ? ', tela ' + esc(relato.contexto.tela) : ''}` : '';
   return (
-    `<article class="faleItem" data-estado="${relato.estado}"><header><b>${TIPO_TX[relato.tipo]}</b>` +
-    `<small>${dataCurta(relato.criada)}${quem}</small><span class="faleEstado">${ESTADO_TX[relato.estado]}</span></header>` +
-    `<p>${esc(relato.texto)}</p>` +
+    `<article class="faleItem" data-estado="${relato.estado}">` +
+    `<header><b>${TIPO_TX[relato.tipo]}</b><small>${dataCurta(relato.criada)}${quem}</small>` +
+    `<span class="faleEstado">${ESTADO_TX[relato.estado]}</span></header><p>${esc(relato.texto)}</p>` +
     (relato.resposta ? `<blockquote><b>Resposta da Forja</b>${esc(relato.resposta)}</blockquote>` : '') +
     (doDev
       ? `<textarea rows="2" data-resposta="${relato.id}" placeholder="Responder…">${esc(relato.resposta || '')}</textarea>` +
-        '<div class="row" style="gap:6px;flex-wrap:wrap">' +
+        `<div class="row" style="gap:6px;flex-wrap:wrap">` +
         ['lida', 'feita', 'recusada']
           .map(
             estado =>
-              `<button class="btn sm${relato.estado === estado ? ' pri' : ''}" data-a="faleresponde" data-v="${relato.id}" data-k="${estado}">${ESTADO_TX[estado]}</button>`
+              `<button class="btn sm${relato.estado === estado ? ' pri' : ''}" data-a="faleresponde" data-v="${relato.id}"` +
+              ` data-k="${estado}">${ESTADO_TX[estado]}</button>`
           )
           .join('') +
-        '</div>'
+        `</div>`
       : '') +
-    '</article>'
+    `</article>`
   );
 }
 

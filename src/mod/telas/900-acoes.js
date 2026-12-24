@@ -8,10 +8,10 @@ Object.assign(act, {
         m === 'cpr' ? rascunhoCyberpunk && rascunhoCyberpunk.passo > 0 : rascunho && rascunho.step > 0 && (m === 'sw5e') === (rascunho.mundo === 'sw5e');
     if (!andamento) return act.novazero();
     abreJanela(
-      `<h3>Continuar a ficha?</h3><p class="mute" style="margin:0 0 12px">Você saiu do assistente no meio de uma ficha${
-        (m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome) ? ' (<b>' + esc(m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome) + '</b>)' : ''
-      }. Quer continuar de onde parou?</p>` +
-        `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="novazero">Começar outra</button>` +
+      `<h3>Continuar a ficha?</h3><p class="mute" style="margin:0 0 12px">Você saiu do assistente no meio de uma ficha` +
+        ((m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome) ? ` (<b>${esc(m === 'cpr' ? rascunhoCyberpunk.nome : rascunho.nome)}</b>)` : '') +
+        `. Quer continuar de onde parou?</p><div class="row" style="justify-content:flex-end;gap:8px">` +
+        `<button class="btn" data-a="novazero">Começar outra</button>` +
         `<button class="btn pri" data-a="novacont">Continuar</button></div>`
     );
   },
@@ -228,23 +228,24 @@ Object.assign(act, {
   },
   importar() {
     abreJanela(
-      `<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label><input id="impf" type="file" accept="` +
-        `${sistemaAtual().pdf ? '.pdf,application/pdf,' : ''}.json,application/json,text/plain">` +
-        (`<p class="mute" style="font-size:14px;margin:8px 0 0">` +
-          (sistemaAtual().pdf
-            ? `<b>PDF:</b> ` +
-              (modoDoSite() === 'cpr'
-                ? 'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.'
-                : 'a ficha preenchida no computador ou exportada do D&D Beyond.') +
-              ` O` +
-              ` site lê, você confere e ele cria a ficha. O arquivo não sai do seu aparelho.<br>`
-            : '<b>PDF:</b> ainda não lê fichas de SW5e em PDF.<br>')) +
-        (`<b>.json:</b> uma ficha exportada da Forja.</p></div><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Colar` +
-          ` o texto exportado da Forja</summary>`) +
-        `<label for="imp" class="so-leitor">Texto exportado</label><textarea id="imp" style="min-height:140px;font-size:13px">` +
-        `</textarea></details><p id="imperr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:flex-end">` +
-        `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="doimport">Importar</button>` +
-        `</div>`
+      `<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label>` +
+        `<input id="impf" type="file"` +
+        ` accept="${sistemaAtual().pdf ? '.pdf,application/pdf,' : ''}.json,application/json,text/plain">` +
+        `<p class="mute" style="font-size:14px;margin:8px 0 0">` +
+        (sistemaAtual().pdf
+          ? `<b>PDF:</b> ` +
+            (modoDoSite() === 'cpr'
+              ? 'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.'
+              : 'a ficha preenchida no computador ou exportada do D&D Beyond.') +
+            ` O site lê, você confere e ele cria a ficha. O arquivo não sai do seu aparelho.<br>`
+          : '<b>PDF:</b> ainda não lê fichas de SW5e em PDF.<br>') +
+        `<b>.json:</b> uma ficha exportada da Forja.</p></div><details>` +
+        `<summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Colar o texto` +
+        ` exportado da Forja</summary><label for="imp" class="so-leitor">Texto exportado</label>` +
+        `<textarea id="imp" style="min-height:140px;font-size:13px"></textarea></details>` +
+        `<p id="imperr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:flex-end">` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button>` +
+        `<button class="btn pri" data-a="doimport">Importar</button></div>`
     );
   },
   nada() {},

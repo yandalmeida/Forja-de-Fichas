@@ -56,8 +56,8 @@ function atalhosDoModoHTML() {
   const sistema = sistemaAtual();
   const item = (abre, ic, nome, desc) =>
     (abre[0] === '#' ? `<a href="${abre}">` : `<button data-a="${abre}">`) +
-    `<span class="ic" aria-hidden="true">${ic}</span><span><b>${nome}</b><small>${desc}</small></span>` +
-    (abre[0] === '#' ? '</a>' : '</button>');
+    `<span class="ic" aria-hidden="true">${ic}</span><span><b>${nome}</b>` +
+    `<small>${desc}</small></span>${abre[0] === '#' ? '</a>' : '</button>'}`;
   return (
     item('#sessoes', '🎲', 'Sessões', 'Suas mesas') +
     item('#oficina', '⚒', 'Oficina', esc(sistema.oficina)) +
@@ -227,10 +227,10 @@ const TEMAS = [
   ['Feéria', { modo: 'light', cor: 'rosa', fundo: 'tinge' }]
 ];
 const D20_SVG =
-  '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" ' +
-  'aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" ' +
-  'd="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 ' +
-  '23m4.6-2.7L16 30l7.5-9.7"/></svg>';
+  `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"` +
+  ` aria-hidden="true"><path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/>` +
+  `<path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9 ` +
+  `23m4.6-2.7L16 30l7.5-9.7"/></svg>`;
 /* SW5e e Cyberpunk têm visual próprio (temaFixo): os temas do D&D (claro/escuro, cor, fundo e fonte dos títulos) não valem lá
    (aplicaTema ignora). No lugar deles, a Conta mostra as escolhas do próprio sistema (068) e as que valem em todos (letras, tamanho, efeitos). */
 function temaFixoNaConta(el) {
@@ -259,24 +259,18 @@ function fotoDaContaHTML(on, ft, nk) {
     `<section class="ctopo"><label class="cfoto${on ? '' : ' sem'}"${on ? ' title="Trocar a foto"' : ''}>` +
     (ft ? `<img src="${ft}" alt="Sua foto">` : `<span>${on ? esc((nk || usuarioLogado.email || '?').trim()[0].toUpperCase()) : '👤'}</span>`) +
     (on ? '<i aria-hidden="true">✎</i><input type="file" id="pf-f" accept="image/*" aria-label="Escolher foto">' : '') +
-    `</label>
-` +
-    ` <div style="flex:1">` +
-    (`<h1>${on ? esc(nk || 'Sua conta') : 'Seu jeito de jogar'}</h1><p class="mute" style="margin:4px 0 0">` +
-      (on ? esc(usuarioLogado.email || '') : 'Sem conta, as escolhas desta página ficam só neste aparelho.') +
-      `</p>`) +
-    (`<p class="mute" id="pf-st" role="status" style="font-size:13px;margin:2px 0 0;min-height:18px"></p></div>
- ` +
-      (on
-        ? `<div class="row">${ft ? '<button class="btn ghost sm" data-a="pffotorm">Tirar foto</button>' : ''}<button class="btn" data-a="sairconta">Sair` +
-          ` da conta</button>` +
-          `</div>`
-        : SUPABASE
-          ? '<button class="btn pri" data-a="conta">Entrar ou criar conta</button>'
-          : '') +
-      `</section>
-` +
-      ` <section class="card">`)
+    `</label>\n <div style="flex:1"><h1>${on ? esc(nk || 'Sua conta') : 'Seu jeito de jogar'}</h1>` +
+    `<p class="mute" style="margin:4px 0 0">` +
+    (on ? esc(usuarioLogado.email || '') : 'Sem conta, as escolhas desta página ficam só neste aparelho.') +
+    `</p><p class="mute" id="pf-st" role="status" style="font-size:13px;margin:2px 0 0;min-height:18px"></p></div>\n ` +
+    (on
+      ? `<div class="row">` +
+        (ft ? '<button class="btn ghost sm" data-a="pffotorm">Tirar foto</button>' : '') +
+        `<button class="btn" data-a="sairconta">Sair da conta</button></div>`
+      : SUPABASE
+        ? '<button class="btn pri" data-a="conta">Entrar ou criar conta</button>'
+        : '') +
+    `</section>\n <section class="card">`
   );
 }
 function apelidoNaContaHTML(on, nk) {
@@ -284,18 +278,18 @@ function apelidoNaContaHTML(on, nk) {
     `</section>` +
     (on
       ? `<section class="card"><h3>Apelido</h3><div><label for="ac-nick">Como os outros veem você</label><div class="expr">` +
-        `<input id="ac-nick" maxlength="30" value="${esc(nk)}" placeholder="Ex.: Yan, o Mestre"><button class="btn" data-a="salvanick">Salvar</button>` +
-        `</div><p class="mute" id="ac-mn" role="status" style="font-size:13px;margin:6px 0 0">Aparece no topo, na mesa e nas fichas que você compartilha.</p>` +
-        (`</div></section><section class="card"><h3>Senha</h3><div><label for="ac-s1">Nova senha</label><input id="ac-s1" type="password" autocomplete="new-password"` +
-          ` placeholder="mínimo 6 caracteres">`) +
-        `<label for="ac-s2" style="margin-top:8px">Repita a nova senha</label><div class="expr"><input id="ac-s2" type="password" autocomplete="new-password">` +
-        (`<button class="btn" data-a="salvasenha">Trocar senha</button></div><p id="ac-msg" class="mute" role="status" style="font-size:13px;min-height:20px;margin:6px` +
-          ` 0 0">`) +
-        `</p></div></section>`
+        `<input id="ac-nick" maxlength="30" value="${esc(nk)}" placeholder="Ex.: Yan, o Mestre">` +
+        `<button class="btn" data-a="salvanick">Salvar</button></div>` +
+        `<p class="mute" id="ac-mn" role="status"` +
+        ` style="font-size:13px;margin:6px 0 0">Aparece no topo, na mesa e nas fichas que você compartilha.</p></div></section>` +
+        `<section class="card"><h3>Senha</h3><div><label for="ac-s1">Nova senha</label>` +
+        `<input id="ac-s1" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">` +
+        `<label for="ac-s2" style="margin-top:8px">Repita a nova senha</label><div class="expr">` +
+        `<input id="ac-s2" type="password" autocomplete="new-password">` +
+        `<button class="btn" data-a="salvasenha">Trocar senha</button></div>` +
+        `<p id="ac-msg" class="mute" role="status" style="font-size:13px;min-height:20px;margin:6px 0 0"></p></div></section>`
       : '') +
-    `</div>
-` +
-    ` <div class="grid">`
+    `</div>\n <div class="grid">`
   );
 }
 function desenhaConta() {
@@ -315,62 +309,53 @@ function desenhaConta() {
       `<div class="seg">` +
       L.map(
         ([v, n]) =>
-          `<button data-a="pfset" data-k="${k}" data-v="${v}" class="${(k === 'tam' ? PERFIL.tam || '' : tema[k] || '') === v ? 'on' : ''}" aria-pressed="` +
-          `${(k === 'tam' ? PERFIL.tam || '' : tema[k] || '') === v}">${n}</button>`
+          `<button data-a="pfset" data-k="${k}" data-v="${v}" class="` +
+          ((k === 'tam' ? PERFIL.tam || '' : tema[k] || '') === v ? 'on' : '') +
+          `" aria-pressed="${(k === 'tam' ? PERFIL.tam || '' : tema[k] || '') === v}">${n}</button>`
       ).join('') +
       `</div>`,
     chave = (k, n, tx, l) =>
-      `<button class="cfgi" data-a="pftog" data-k="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
-      `</i><small>${tx}</small></button>`;
+      `<button class="cfgi" data-a="pftog" data-k="${k}" aria-pressed="${l}"><b>${n}</b>` +
+      `<i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}"></i><small>${tx}</small></button>`;
   el.innerHTML =
-    fotoDaContaHTML(on, ft, nk) +
-    (`<h3>Tema do site</h3><p class="mute cdica">Vale em todas as telas. Uma ficha ou mesa com cor própria continua com a dela.</p>
- <div` +
-      (` class="temas">` +
-        TEMAS.map(
-          ([n, t], i) =>
-            `<button class="tm${igual(t) ? ' on' : ''}" data-a="pftema" data-v="${i}" data-tm="${i}" aria-pressed="${igual(t)}">` +
-            `<span class="tmv">${D20_SVG}<b>${n}</b><i></i><i></i></span></button>`
-        ).join('') +
-        `</div>`)) +
-    (`</section>
- <div class="cols"><div class="grid"><section class="card"><h3>Ajuste fino</h3>
- <label>Claro ou escuro</label>${seg('modo', [
-   ['', 'Igual ao aparelho'],
-   ['light', 'Claro'],
-   ['dark', 'Escuro']
- ])}
-` +
-      ` <label class="csep">Cor de destaque</label>`) +
-    (`<div class="chips">` +
-      CORES.map(([k, n, h]) => chip('cor', k, n, `<i class="bola" style="background:${h}"></i>`, 'display:inline-flex;align-items:center;gap:7px')).join('') +
-      `<label` +
-      (` class="chip ${tema.cor === 'custom' ? 'on' : ''}" style="cursor:pointer">Outra <input type="color" id="pf-hex" value="` +
-        `${/^#[0-9a-f]{6}$/i.test(tema.hex || '') ? tema.hex : '#b0172d'}"`) +
-      ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none">`) +
-    (`</label></div>
- <label class="csep">Fundo</label><div class="chips">${FUNDOS.map(([k, n]) => chip('fundo', k, n)).join('')}</div>
- <button` +
-      ` class="btn ghost sm csep" data-a="pfreset">Voltar tudo ao padrão</button>`) +
-    apelidoNaContaHTML(on, nk) +
-    (`<section class="card"><h3>Letras</h3><label>Títulos</label><div class="chips">` +
-      FONTES.map(([k, n, ff]) => chip('fonte', k, n, '', `font-family:${ff.replace(/"/g, "'")}`)).join('') +
-      `</div>
-` +
-      ` <label class="csep">Textos</label>`) +
-    (`<div class="chips">${TEXTOS.map(([k, n, ff]) => chip('texto', k, n, '', `font-family:${ff.replace(/"/g, "'")}`)).join('')}</div>
- <label` +
-      ` class="csep">Tamanho</label>${seg('tam', TAMANHOS_DE_LETRA)}<p class="mute" style="font-size:13px;margin:6px 0 0">O mapa da mesa tem zoom próprio` +
-      ` e não muda de tamanho.</p>`) +
-    (`</section>
- <section class="card"><h3>Efeitos</h3><div class="cfgl sw" style="margin:0">` +
-      `${chave('brasas', 'Brasas na tela principal', 'As fagulhas que sobem no fundo', fundoLigado())}` +
-      `${chave('fx', 'Efeitos no mapa', 'Magias, clima e golpes animados na mesa', efeitosVisuaisLigados())}` +
-      `${chave('dados3d', 'Dados 3D', 'Os dados caem na tela quando alguém rola', (PERFIL.ef || {}).dados3d !== false)}` +
-      `${chave('calmo', 'Menos movimento', 'Desliga as animações do site inteiro', !!e.calmo)}</div>`) +
-    `</section></div></div>
- <figure class="frase" aria-hidden="true"><blockquote>“Você pode ser melhor ou você pode ser perfeito…”</blockquote>` +
-    `<figcaption>Nyckollas, O crítico</figcaption></figure><p class="mute" style="font-size:12px;text-align:center;margin:0 0 10px">Versão ${APP_VER}</p>`;
+    `${fotoDaContaHTML(on, ft, nk)}<h3>Tema do site</h3>` +
+    `<p class="mute cdica">Vale em todas as telas. Uma ficha ou mesa com cor própria continua com a dela.</p>\n ` +
+    `<div class="temas">` +
+    TEMAS.map(
+      ([n, t], i) =>
+        `<button class="tm${igual(t) ? ' on' : ''}" data-a="pftema" data-v="${i}" data-tm="${i}" aria-pressed="${igual(t)}">` +
+        `<span class="tmv">${D20_SVG}<b>${n}</b><i></i><i></i></span></button>`
+    ).join('') +
+    `</div></section>\n <div class="cols"><div class="grid"><section class="card"><h3>Ajuste fino</h3>\n ` +
+    `<label>Claro ou escuro</label>` +
+    seg('modo', [
+      ['', 'Igual ao aparelho'],
+      ['light', 'Claro'],
+      ['dark', 'Escuro']
+    ]) +
+    `\n <label class="csep">Cor de destaque</label><div class="chips">` +
+    CORES.map(([k, n, h]) => chip('cor', k, n, `<i class="bola" style="background:${h}"></i>`, 'display:inline-flex;align-items:center;gap:7px')).join('') +
+    `<label class="chip ${tema.cor === 'custom' ? 'on' : ''}" style="cursor:pointer">Outra ` +
+    `<input type="color" id="pf-hex" value="` +
+    (/^#[0-9a-f]{6}$/i.test(tema.hex || '') ? tema.hex : '#b0172d') +
+    `" style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none"></label></div>\n ` +
+    `<label class="csep">Fundo</label><div class="chips">${FUNDOS.map(([k, n]) => chip('fundo', k, n)).join('')}</div>\n ` +
+    `<button class="btn ghost sm csep" data-a="pfreset">Voltar tudo ao padrão</button>${apelidoNaContaHTML(on, nk)}` +
+    `<section class="card"><h3>Letras</h3><label>Títulos</label><div class="chips">` +
+    FONTES.map(([k, n, ff]) => chip('fonte', k, n, '', `font-family:${ff.replace(/"/g, "'")}`)).join('') +
+    `</div>\n <label class="csep">Textos</label><div class="chips">` +
+    TEXTOS.map(([k, n, ff]) => chip('texto', k, n, '', `font-family:${ff.replace(/"/g, "'")}`)).join('') +
+    `</div>\n <label class="csep">Tamanho</label>${seg('tam', TAMANHOS_DE_LETRA)}` +
+    `<p class="mute" style="font-size:13px;margin:6px 0 0">O mapa da mesa tem zoom próprio e não muda de tamanho.</p>` +
+    `</section>\n <section class="card"><h3>Efeitos</h3><div class="cfgl sw" style="margin:0">` +
+    chave('brasas', 'Brasas na tela principal', 'As fagulhas que sobem no fundo', fundoLigado()) +
+    chave('fx', 'Efeitos no mapa', 'Magias, clima e golpes animados na mesa', efeitosVisuaisLigados()) +
+    chave('dados3d', 'Dados 3D', 'Os dados caem na tela quando alguém rola', (PERFIL.ef || {}).dados3d !== false) +
+    chave('calmo', 'Menos movimento', 'Desliga as animações do site inteiro', !!e.calmo) +
+    `</div></section></div></div>\n <figure class="frase" aria-hidden="true">` +
+    `<blockquote>“Você pode ser melhor ou você pode ser perfeito…”</blockquote>` +
+    `<figcaption>Nyckollas, O crítico</figcaption></figure>` +
+    `<p class="mute" style="font-size:12px;text-align:center;margin:0 0 10px">Versão ${APP_VER}</p>`;
   el.querySelectorAll('[data-tm]').forEach(b => {
     const t = TEMAS[+b.dataset.tm][1];
     b.style.colorScheme = t.modo || 'light dark';
@@ -497,53 +482,47 @@ function temaHTML(ficha) {
 function temaHTMLCompleto(ficha) {
   const tema = ficha.tema || {};
   return (
-    `<div class="card"><h3>Aparência da ficha</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Só muda a aparência desta ficha.</p>
- <label>Cor</label>` +
-    (`<div class="chips">` +
-      CORES.map(
+    `<div class="card"><h3>Aparência da ficha</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 8px">Só muda a aparência desta ficha.</p>\n <label>Cor</label>` +
+    `<div class="chips">` +
+    CORES.map(
+      ([k, n, h]) =>
+        `<button class="chip ${(tema.cor || '') === k ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${k}" style="gap:6px">` +
+        `<i style="width:14px;height:14px;border-radius:50%;background:${h};display:inline-block"></i>${n}</button>`
+    ).join('') +
+    `<label class="chip ${tema.cor === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra ` +
+    `<input type="color" id="tema-hex" value="${tema.hex || '#b0172d'}"` +
+    ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none"></label></div>\n ` +
+    `<label style="margin-top:10px">Contorno do retrato</label><div class="chips">` +
+    [['', 'Dourado (padrão)', 'var(--gold)'], ...CORES.slice(1)]
+      .map(
         ([k, n, h]) =>
-          `<button class="chip ${(tema.cor || '') === k ? 'on' : ''}" data-a="tema" data-k="cor" data-v="${k}" style="gap:6px">` +
-          `<i style="width:14px;height:14px;border-radius:50%;background:${h};display:inline-block"></i>${n}</button>`
-      ).join('') +
-      `<label` +
-      ` class="chip ${tema.cor === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-hex" value="${tema.hex || '#b0172d'}"` +
-      ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none">`) +
-    (`</label></div>
- <label style="margin-top:10px">Contorno do retrato</label><div class="chips">` +
-      [['', 'Dourado (padrão)', 'var(--gold)'], ...CORES.slice(1)]
-        .map(
-          ([k, n, h]) =>
-            `<button class="chip ${(tema.anel || '') === k ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${k}" style="gap:6px">` +
-            `<i style="width:14px;height:14px;border-radius:50%;border:3px solid ${h};display:inline-block"></i>${n}</button>`
-        )
-        .join('') +
-      `<label` +
-      ` class="chip ${tema.anel === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra <input type="color" id="tema-anel" value="${tema.anelHex || '#d4af37'}"` +
-      ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none">`) +
-    (`</label></div>
- <label style="margin-top:10px">Modo</label><div class="seg">${[
-   ['', 'Automático'],
-   ['light', 'Claro'],
-   ['dark', 'Escuro']
- ]
-   .map(([k, n]) => `<button data-a="tema" data-k="modo" data-v="${k}" class="${(tema.modo || '') === k ? 'on' : ''}">${n}</button>`)
-   .join('')}</div>
-` +
-      ` <label style="margin-top:10px">Fundo</label>`) +
-    (`<div class="chips">` +
-      FUNDOS.map(([k, n]) => `<button class="chip ${(tema.fundo || '') === k ? 'on' : ''}" data-a="tema" data-k="fundo" data-v="${k}">${n}</button>`).join('') +
-      `</div>
-` +
-      ` <label style="margin-top:10px">Fonte dos títulos</label>`) +
-    (`<div class="chips">` +
-      FONTES.map(
-        ([k, n, ff]) =>
-          `<button class="chip ${(tema.fonte || '') === k ? 'on' : ''}" data-a="tema" data-k="fonte" data-v="${k}" style="font-family:` +
-          `${ff.replace(/"/g, "'")}">${n}</button>`
-      ).join('') +
-      `</div>
-` +
-      ` ${ficha.tema && Object.keys(ficha.tema).length ? '<button class="btn sm ghost" data-a="temareset" style="margin-top:10px">Voltar ao padrão</button>' : ''}</div>`)
+          `<button class="chip ${(tema.anel || '') === k ? 'on' : ''}" data-a="tema" data-k="anel" data-v="${k}" style="gap:6px">` +
+          `<i style="width:14px;height:14px;border-radius:50%;border:3px solid ${h};display:inline-block"></i>${n}</button>`
+      )
+      .join('') +
+    `<label class="chip ${tema.anel === 'custom' ? 'on' : ''}" style="gap:6px;cursor:pointer">Outra ` +
+    `<input type="color" id="tema-anel" value="${tema.anelHex || '#d4af37'}"` +
+    ` style="width:28px;height:24px;min-height:0;padding:0;border:0;background:none"></label></div>\n ` +
+    `<label style="margin-top:10px">Modo</label><div class="seg">` +
+    [
+      ['', 'Automático'],
+      ['light', 'Claro'],
+      ['dark', 'Escuro']
+    ]
+      .map(([k, n]) => `<button data-a="tema" data-k="modo" data-v="${k}" class="${(tema.modo || '') === k ? 'on' : ''}">${n}</button>`)
+      .join('') +
+    `</div>\n <label style="margin-top:10px">Fundo</label><div class="chips">` +
+    FUNDOS.map(([k, n]) => `<button class="chip ${(tema.fundo || '') === k ? 'on' : ''}" data-a="tema" data-k="fundo" data-v="${k}">${n}</button>`).join('') +
+    `</div>\n <label style="margin-top:10px">Fonte dos títulos</label><div class="chips">` +
+    FONTES.map(
+      ([k, n, ff]) =>
+        `<button class="chip ${(tema.fonte || '') === k ? 'on' : ''}" data-a="tema" data-k="fonte" data-v="${k}"` +
+        ` style="font-family:${ff.replace(/"/g, "'")}">${n}</button>`
+    ).join('') +
+    `</div>\n ` +
+    (ficha.tema && Object.keys(ficha.tema).length ? '<button class="btn sm ghost" data-a="temareset" style="margin-top:10px">Voltar ao padrão</button>' : '') +
+    `</div>`
   );
 }
 /* ---------- Aba de anotações em grupos ---------- */
@@ -558,47 +537,46 @@ function notasHTML(f) {
       .toLowerCase()
       .includes(q);
   return (
-    `<div class="card" style="margin-bottom:12px"><h3>Anotações <button class="btn sm pri" data-a="gnovo">+ Novo grupo</button>` +
-    (`</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Organize em grupos (ex.: Missões, NPCs, Lugares, Sessão 3) e crie quantas` +
-      ` anotações quiser dentro de cada um. Tudo salva sozinho.</p>
- <input type="search" id="nota-q" placeholder="Buscar nas anotações" value="${esc(notaBusca)}"` +
-      ` aria-label="Buscar nas anotações">`) +
-    (`</div>
- ` +
-      (G.length
-        ? G.map((g, gi) => {
-            const ns = g.notas.map((n, ni) => ({ ...n, ni })).filter(n => bate(g.n) || bate(n.t) || bate(n.x));
-            if (q && !ns.length && !bate(g.n)) return '';
-            const fech = gruposFechados.has(g.id) && !q;
-            return (
-              `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:center">` +
-              (`<button class="btn sm ghost" data-a="gtoggle" data-v="${g.id}" aria-expanded="${!fech}" aria-label="${fech ? 'Abrir' : 'Fechar'} grupo"` +
-                ` style="width:40px;padding:0">${fech ? '▸' : '▾'}</button>`) +
-              `<input data-gn="${gi}" value="${esc(g.n)}" aria-label="Nome do grupo" style="font-family:var(--ff);font-weight:700;font-size:18px;flex:1;min-width:0">` +
-              `<span class="mute" style="font-size:13px;white-space:nowrap">${g.notas.length} nota${g.notas.length === 1 ? '' : 's'}</span>` +
-              (`<button class="x" data-a="gdel" data-v="${gi}" aria-label="Apagar grupo ${esc(g.n)}">×</button></div>
-  ` +
-                (fech
-                  ? ''
-                  : `<div class="grid" style="gap:10px;margin-top:10px">` +
-                    ns
-                      .map(
-                        n =>
-                          `<div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2)"><div class="row" style="gap:8px;flex-wrap:nowrap">` +
-                          `<input data-nt="${gi}" data-i="${n.ni}" value="${esc(n.t)}" placeholder="Título" aria-label="Título da anotação" style="font-weight:700;flex:1;min-width:0">` +
-                          `<button class="x" data-a="ndel" data-g="${gi}" data-v="${n.ni}" aria-label="Apagar anotação">×</button>` +
-                          (`</div><textarea data-nx="${gi}" data-i="${n.ni}" placeholder="Escreva aqui… (dá para colar imagens com Ctrl+V)" aria-label="Texto da` +
-                            ` anotação" style="margin-top:6px;min-height:90px;white-space:pre-wrap">${esc(n.x)}</textarea>${notaImgsHTML(n, gi)}</div>`)
-                      )
-                      .join('') +
-                    `
-` +
-                    `  <button class="btn sm" data-a="nnova" data-v="${gi}">+ Anotação neste grupo</button>` +
-                    `</div>`) +
-                `</div>`)
-            );
-          }).join('')
-        : '<div class="info">Nenhum grupo ainda. Toque em <b>+ Novo grupo</b> para começar.</div>'))
+    `<div class="card" style="margin-bottom:12px"><h3>Anotações ` +
+    `<button class="btn sm pri" data-a="gnovo">+ Novo grupo</button></h3>` +
+    `<p class="mute" style="font-size:14px;margin:0 0 8px">Organize em grupos (ex.: Missões, NPCs, Lugares, Sessão 3) e` +
+    ` crie quantas anotações quiser dentro de cada um. Tudo salva sozinho.</p>\n ` +
+    `<input type="search" id="nota-q" placeholder="Buscar nas anotações" value="${esc(notaBusca)}"` +
+    ` aria-label="Buscar nas anotações"></div>\n ` +
+    (G.length
+      ? G.map((g, gi) => {
+          const ns = g.notas.map((n, ni) => ({ ...n, ni })).filter(n => bate(g.n) || bate(n.t) || bate(n.x));
+          if (q && !ns.length && !bate(g.n)) return '';
+          const fech = gruposFechados.has(g.id) && !q;
+          return (
+            `<div class="card" style="margin-bottom:12px"><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:center">` +
+            `<button class="btn sm ghost" data-a="gtoggle" data-v="${g.id}" aria-expanded="${!fech}"` +
+            ` aria-label="${fech ? 'Abrir' : 'Fechar'} grupo" style="width:40px;padding:0">${fech ? '▸' : '▾'}</button>` +
+            `<input data-gn="${gi}" value="${esc(g.n)}" aria-label="Nome do grupo"` +
+            ` style="font-family:var(--ff);font-weight:700;font-size:18px;flex:1;min-width:0">` +
+            `<span class="mute" style="font-size:13px;white-space:nowrap">${g.notas.length} nota${g.notas.length === 1 ? '' : 's'}` +
+            `</span><button class="x" data-a="gdel" data-v="${gi}" aria-label="Apagar grupo ${esc(g.n)}">×</button></div>\n  ` +
+            (fech
+              ? ''
+              : `<div class="grid" style="gap:10px;margin-top:10px">` +
+                ns
+                  .map(
+                    n =>
+                      `<div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2)">` +
+                      `<div class="row" style="gap:8px;flex-wrap:nowrap">` +
+                      `<input data-nt="${gi}" data-i="${n.ni}" value="${esc(n.t)}" placeholder="Título" aria-label="Título da anotação"` +
+                      ` style="font-weight:700;flex:1;min-width:0">` +
+                      `<button class="x" data-a="ndel" data-g="${gi}" data-v="${n.ni}" aria-label="Apagar anotação">×</button></div>` +
+                      `<textarea data-nx="${gi}" data-i="${n.ni}" placeholder="Escreva aqui… (dá para colar imagens com Ctrl+V)"` +
+                      ` aria-label="Texto da anotação"` +
+                      ` style="margin-top:6px;min-height:90px;white-space:pre-wrap">${esc(n.x)}</textarea>${notaImgsHTML(n, gi)}</div>`
+                  )
+                  .join('') +
+                `\n  <button class="btn sm" data-a="nnova" data-v="${gi}">+ Anotação neste grupo</button></div>`) +
+            `</div>`
+          );
+        }).join('')
+      : '<div class="info">Nenhum grupo ainda. Toque em <b>+ Novo grupo</b> para começar.</div>')
   );
 }
 function notaImgsHTML(n, gi) {
@@ -608,16 +586,16 @@ function notaImgsHTML(n, gi) {
     im
       .map(
         (u, k) =>
-          `<span class="nimg"><button data-a="nimgver" data-g="${gi}" data-i="${n.ni}" data-k="${k}" aria-label="Ver imagem ${k + 1}">` +
-          (`<img src="${imagemSegura(u)}" alt=""></button><button class="x" data-a="nimgrm" data-g="${gi}" data-i="${n.ni}" data-k="${k}" aria-label="Remover` +
-            ` imagem ${k + 1}">×</button>`) +
-          `</span>`
+          `<span class="nimg">` +
+          `<button data-a="nimgver" data-g="${gi}" data-i="${n.ni}" data-k="${k}" aria-label="Ver imagem ${k + 1}">` +
+          `<img src="${imagemSegura(u)}" alt=""></button>` +
+          `<button class="x" data-a="nimgrm" data-g="${gi}" data-i="${n.ni}" data-k="${k}"` +
+          ` aria-label="Remover imagem ${k + 1}">×</button></span>`
       )
       .join('') +
     (im.length < 8
-      ? `<label class="btn sm ghost" style="cursor:pointer">🖼 ${im.length ? 'Mais imagens' : 'Adicionar imagem'}<input type="file" accept="image/*"` +
-        ` multiple hidden data-nimg="${gi}" data-i="${n.ni}">` +
-        `</label>`
+      ? `<label class="btn sm ghost" style="cursor:pointer">🖼 ${im.length ? 'Mais imagens' : 'Adicionar imagem'}` +
+        `<input type="file" accept="image/*" multiple hidden data-nimg="${gi}" data-i="${n.ni}"></label>`
       : '') +
     `</div>`
   );
@@ -740,23 +718,18 @@ function formularioDeUsos(ficha, u, auto) {
   return (
     `<div class="mini"><div><label for="us-m">Quantidade</label><select id="us-m">` +
     (auto !== undefined ? `<option value="auto"${cur_ === 'auto' ? ' selected' : ''}>Automática (${auto})</option>` : '') +
-    `<option` +
-    ` value="fixo"${cur_ === 'fixo' ? ' selected' : ''}>Número fixo</option>` +
-    (`<option value="pb"${cur_ === 'pb' ? ' selected' : ''}>Bônus de proficiência</option>` +
-      ATRIBUTOS.map(a => `<option value="${a}"${cur_ === a ? ' selected' : ''}>Modificador de ${NOME_DO_ATRIBUTO[a]} (mín. 1)</option>`).join('') +
-      `<option` +
-      (` value="lv"${cur_ === 'lv' ? ' selected' : ''}>Nível do personagem</option>` +
-        cl.map(([k, n]) => `<option value="${k}"${cur_ === k ? ' selected' : ''}>${esc(n)}</option>`).join('') +
-        `</select>`)) +
-    `</div><div id="us-vw"${cur_ === 'auto' ? ' hidden' : ''}><label for="us-v" id="us-vl">${cur_ === 'fixo' ? 'Usos' : 'Somar (opcional)'}</label>` +
-    `<input id="us-v" type="number" min="-20" max="999" inputmode="numeric" value="${esc(q.v ?? (cur_ === 'fixo' ? 1 : 0))}">` +
-    (`</div><div><label for="us-r">Recupera em</label><select id="us-r">` +
-      NOMES_DOS_DESCANSOS.map(([k, n]) => `<option value="${k}"${(u.rest || 'longo') === k ? ' selected' : ''}>${n}</option>`).join('') +
-      `</select>`) +
-    (`</div></div>
- <div style="margin-top:8px"><label for="us-d">Dado para rolar (opcional)</label><input id="us-d" value="${esc(u.roll || '')}"` +
-      ` placeholder="Ex.: 1d10+5">`) +
-    `</div>`
+    `<option value="fixo"${cur_ === 'fixo' ? ' selected' : ''}>Número fixo</option>` +
+    `<option value="pb"${cur_ === 'pb' ? ' selected' : ''}>Bônus de proficiência</option>` +
+    ATRIBUTOS.map(a => `<option value="${a}"${cur_ === a ? ' selected' : ''}>Modificador de ${NOME_DO_ATRIBUTO[a]} (mín. 1)</option>`).join('') +
+    `<option value="lv"${cur_ === 'lv' ? ' selected' : ''}>Nível do personagem</option>` +
+    cl.map(([k, n]) => `<option value="${k}"${cur_ === k ? ' selected' : ''}>${esc(n)}</option>`).join('') +
+    `</select></div><div id="us-vw"${cur_ === 'auto' ? ' hidden' : ''}>` +
+    `<label for="us-v" id="us-vl">${cur_ === 'fixo' ? 'Usos' : 'Somar (opcional)'}</label>` +
+    `<input id="us-v" type="number" min="-20" max="999" inputmode="numeric"` +
+    ` value="${esc(q.v ?? (cur_ === 'fixo' ? 1 : 0))}"></div><div><label for="us-r">Recupera em</label><select id="us-r">` +
+    NOMES_DOS_DESCANSOS.map(([k, n]) => `<option value="${k}"${(u.rest || 'longo') === k ? ' selected' : ''}>${n}</option>`).join('') +
+    `</select></div></div>\n <div style="margin-top:8px"><label for="us-d">Dado para rolar (opcional)</label>` +
+    `<input id="us-d" value="${esc(u.roll || '')}" placeholder="Ex.: 1d10+5"></div>`
   );
 }
 /* lê o formulário; null = dado inválido (já avisado) */
@@ -781,35 +754,32 @@ function textoDeEditar(k, orig, nome) {
           : 'nao';
   caracteristicaEditada = { tipo: 'txt', k, orig, nome, B };
   abreJanela(
-    `<h3>Editar característica</h3><p class="mute" style="font-size:13px;margin:0 0 8px">As mudanças valem só para esta ficha.</p>
- <label for="ed-n">Nome</label>` +
-      `<input id="ed-n" maxlength="80" value="${esc(e.n || nome)}">
- <label for="ed-t" style="margin-top:8px">Texto</label>` +
-      (`<textarea id="ed-t" style="min-height:150px;white-space:pre-wrap">${esc(cur != null ? cur : orig)}</textarea>
- <div style="border-top:1px` +
-        ` solid var(--line);margin-top:12px;padding-top:10px">`) +
-      `<label for="ed-us">Usos</label><select id="ed-us"><option value="nao"${lig === 'nao' ? ' selected' : ''}>Sem contador</option>` +
-      (`<option value="novo"${lig === 'novo' ? ' selected' : ''}>Criar contador para ela</option>` +
-        (B.length
-          ? `<optgroup label="Usar um recurso que já existe">` +
-            B.map(
-              r =>
-                `<option value="r:${esc(r.id)}"${lig === 'r:' + r.id ? ' selected' : ''}>${esc(((ficha.rsx || {})[r.id] || {}).n || r.n)}` +
-                `${r.max ? ' (' + r.max + ')' : ''}</option>`
-            ).join('') +
-            `</optgroup>`
-          : '') +
-        `</select>`) +
-      (`<div id="ed-uf" style="margin-top:8px">${editorUsoHTML(ficha, lig, e, B)}</div></div>
- <p class="mute" id="ed-st" style="font-size:13px;margin:8px` +
-        ` 0 0">O contador aparece em Recursos, na aba Combate.</p>
- <div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">`) +
-      (`<span class="row" style="gap:8px">` +
-        (cur != null || (ficha.fe && ficha.fe[k]) ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '') +
-        `<button` +
-        ` class="btn ghost" data-a="edesconde" style="color:var(--acc)">Remover</button>`) +
-      `</span><div class="row"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="edsalva">Salvar</button>` +
-      `</div></div>`
+    `<h3>Editar característica</h3>` +
+      `<p class="mute" style="font-size:13px;margin:0 0 8px">As mudanças valem só para esta ficha.</p>\n ` +
+      `<label for="ed-n">Nome</label><input id="ed-n" maxlength="80" value="${esc(e.n || nome)}">\n ` +
+      `<label for="ed-t" style="margin-top:8px">Texto</label>` +
+      `<textarea id="ed-t" style="min-height:150px;white-space:pre-wrap">${esc(cur != null ? cur : orig)}</textarea>\n ` +
+      `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><label for="ed-us">Usos</label>` +
+      `<select id="ed-us"><option value="nao"${lig === 'nao' ? ' selected' : ''}>Sem contador</option>` +
+      `<option value="novo"${lig === 'novo' ? ' selected' : ''}>Criar contador para ela</option>` +
+      (B.length
+        ? `<optgroup label="Usar um recurso que já existe">` +
+          B.map(
+            r =>
+              `<option value="r:${esc(r.id)}"${lig === 'r:' + r.id ? ' selected' : ''}` +
+              `>${esc(((ficha.rsx || {})[r.id] || {}).n || r.n)}${r.max ? ' (' + r.max + ')' : ''}</option>`
+          ).join('') +
+          `</optgroup>`
+        : '') +
+      `</select><div id="ed-uf" style="margin-top:8px">${editorUsoHTML(ficha, lig, e, B)}</div></div>\n ` +
+      `<p class="mute" id="ed-st"` +
+      ` style="font-size:13px;margin:8px 0 0">O contador aparece em Recursos, na aba Combate.</p>\n ` +
+      `<div class="row" style="justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">` +
+      `<span class="row" style="gap:8px">` +
+      (cur != null || (ficha.fe && ficha.fe[k]) ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '') +
+      `<button class="btn ghost" data-a="edesconde" style="color:var(--acc)">Remover</button></span><div class="row">` +
+      `<button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `<button class="btn pri" data-a="edsalva">Salvar</button></div></div>`
   );
 }
 function editorUsoHTML(ficha, lig, e, B) {
@@ -830,18 +800,16 @@ function recursoJanela(id) {
   const own = r.prop ? Object.values(ficha.fe || {}).find(x => x && x.u && x.u.id === id) || (ficha.feats || []).find(x => x && x.u && x.u.id === id) : null;
   abreJanela(
     `<h3>Editar recurso</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Vale só para esta ficha.</p>` +
-      (`<label for="ed-n">Nome</label><input id="ed-n" maxlength="80" value="${esc(r.n)}"><div style="margin-top:8px">` +
-        `${own ? formularioDeUsos(ficha, own.u) : formularioDeUsos(ficha, usoDeRecurso(ficha, o), o.max)}</div>`) +
-      (`<div class="row" style="justify-content:space-between;margin-top:12px">` +
-        (!r.prop
-          ? `<span class="row" style="gap:8px">${Object.keys(e).length ? '<button class="btn ghost" data-a="resrest">Restaurar original</button>' : ''}<button` +
-            ` class="btn ghost" data-a="resrem" style="color:var(--acc)">Remover</button>` +
-            `</span>`
-          : '<span></span>') +
-        `<div` +
-        ` class="row">`) +
-      `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ressalva">Salvar</button>` +
-      `</div></div>`
+      `<label for="ed-n">Nome</label><input id="ed-n" maxlength="80" value="${esc(r.n)}"><div style="margin-top:8px">` +
+      (own ? formularioDeUsos(ficha, own.u) : formularioDeUsos(ficha, usoDeRecurso(ficha, o), o.max)) +
+      `</div><div class="row" style="justify-content:space-between;margin-top:12px">` +
+      (!r.prop
+        ? `<span class="row" style="gap:8px">` +
+          (Object.keys(e).length ? '<button class="btn ghost" data-a="resrest">Restaurar original</button>' : '') +
+          `<button class="btn ghost" data-a="resrem" style="color:var(--acc)">Remover</button></span>`
+        : '<span></span>') +
+      `<div class="row"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `<button class="btn pri" data-a="ressalva">Salvar</button></div></div>`
   );
 }
 /* grava mudança num recurso existente, guardando só o que difere do original */
@@ -889,20 +857,26 @@ function caracteristicaLinha(ficha, caracteristica, i) {
           ', fora da ficha'
       : caracteristica.de;
   return (
-    `<div class="ft${g[0] === 's' ? ' sb' : ''}"${caracteristica.g && !vale ? ' style="opacity:.55"' : ''}><span class="lv">${caracteristica.nv ? esc(caracteristica.nv) : '•'}</span>` +
-    (`<div><b data-a="togdesc">${esc(caracteristica.n)}</b>${de ? ` <em>${esc(de)}</em>` : ''}${D ? ' <em>· adicionada</em>' : ''}` +
-      (D && !vale ? ` <em>· a partir do nível ${esc(caracteristica.nv)}</em>` : '') +
-      (+caracteristica.ca ? ` <em style="color:var(--sup)">· ${comSinal(+caracteristica.ca)} CA</em>` : '') +
-      `<p>${esc(caracteristica.t)}</p>`) +
-    `</div><div class="col-x"><button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(caracteristica.n)}" title="Editar">✎</button>` +
+    `<div class="ft${g[0] === 's' ? ' sb' : ''}"${caracteristica.g && !vale ? ' style="opacity:.55"' : ''}>` +
+    `<span class="lv">${caracteristica.nv ? esc(caracteristica.nv) : '•'}</span>` +
+    `<div>` +
+    `<b data-a="togdesc">${esc(caracteristica.n)}` +
+    `</b>${de ? ` <em>${esc(de)}</em>` : ''}${D ? ' <em>· adicionada</em>' : ''}` +
+    (D && !vale ? ` <em>· a partir do nível ${esc(caracteristica.nv)}</em>` : '') +
+    (+caracteristica.ca ? ` <em style="color:var(--sup)">· ${comSinal(+caracteristica.ca)} CA</em>` : '') +
+    `<p>${esc(caracteristica.t)}</p></div><div class="col-x">` +
+    `<button class="x" data-a="edtx" data-t="feat" data-v="${i}" aria-label="Editar ${esc(caracteristica.n)}"` +
+    ` title="Editar">✎</button>` +
     `<button class="x" data-a="rmfeat" data-v="${i}" aria-label="Remover ${esc(caracteristica.n)}">×</button></div></div>`
   );
 }
 const caracteristicaLista = (f, dono) => (f.feats || []).map((t, i) => (caracteristicaTemDono(f, t) === dono ? caracteristicaLinha(f, t, i) : '')).join('');
 const botaoNovaCaracteristica = (g, txt) => `<button class="btn sm" data-a="novafeat" data-v="${esc(g)}">+ ${txt}</button>`;
 const caracteristicaBotaoClasse = x =>
-  `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${botaoNovaCaracteristica('c:' + x.c, 'Característica de classe')}` +
-  `${botaoNovaCaracteristica('s:' + x.c, 'Característica de subclasse')}</div>`;
+  `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">` +
+  botaoNovaCaracteristica('c:' + x.c, 'Característica de classe') +
+  botaoNovaCaracteristica('s:' + x.c, 'Característica de subclasse') +
+  `</div>`;
 const caracteristicaBotaoEspecie = f => `<div style="margin-top:10px">${botaoNovaCaracteristica('e:' + f.especie, 'Traço de espécie')}</div>`;
 /* ---- remoção: a característica sai da lista e leva junto o contador e o bônus automático ---- */
 const caracteristicasRemovidas = f => Object.keys(f.fe || {}).filter(k => f.fe[k] && f.fe[k].off);
@@ -991,17 +965,16 @@ function caracteristicasRemovidasHTML(ficha, dono) {
       .concat(
         (ficha.feRem || []).map((caracteristica, i) =>
           caracteristicaTemDono(ficha, caracteristica) === dono
-            ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${caracteristicaTagR('fevoltaad', i, caracteristica.n)}<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar` +
-              ` ${esc(caracteristica.n)} de vez" title="Apagar de vez">×</button>` +
-              `</span>`
+            ? `<span class="row" style="gap:2px;flex-wrap:nowrap">${caracteristicaTagR('fevoltaad', i, caracteristica.n)}` +
+              `<button class="x" data-a="feapaga" data-v="${i}" aria-label="Apagar ${esc(caracteristica.n)} de vez"` +
+              ` title="Apagar de vez">×</button></span>`
             : ''
         )
       )
       .filter(Boolean);
   return h.length && !ro
-    ? `<div style="margin-top:10px"><small class="mute">Removidas (toque para trazer de volta)</small><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">` +
-        `${h.join('')}</div>` +
-        `</div>`
+    ? `<div style="margin-top:10px"><small class="mute">Removidas (toque para trazer de volta)</small>` +
+        `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${h.join('')}</div></div>`
     : '';
 }
 const caracteristicaAvisaRemove = n =>
@@ -1043,14 +1016,17 @@ function janelaDeEditar(tipo, i, g, pre) {
   }
   if (tipo === 'feat')
     var extraF =
-      `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">${caracteristicaGrupos(ficha, ft.g)
+      `<div class="f2" style="margin:0 0 8px"><div><label for="ed-g">Pertence a</label><select id="ed-g">` +
+      caracteristicaGrupos(ficha, ft.g)
         .map(([k, n]) => `<option value="${esc(k)}"${(ft.g || '') === k ? ' selected' : ''}>${esc(n)}</option>`)
-        .join('')}</select>` +
-      (`</div><div id="ed-dw"${ft.g ? ' hidden' : ''}><label for="ed-o">Origem (opcional)</label><input id="ed-o" value="${esc(ft.de || '')}"` +
-        ` placeholder="Ex.: Dádiva do mestre">`) +
-      `</div></div><div style="margin-bottom:8px"><label for="ed-ca">Bônus de CA</label><input id="ed-ca" type="number" inputmode="numeric" value="${+ft.ca || 0}">` +
-      (`</div><label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px"><input type="checkbox" id="ed-fu"${ft.u ? ' checked' : ''} style="width:20px;min-height:20px">` +
-        ` Tem usos limitados</label>`) +
+        .join('') +
+      `</select></div><div id="ed-dw"${ft.g ? ' hidden' : ''}><label for="ed-o">Origem (opcional)</label>` +
+      `<input id="ed-o" value="${esc(ft.de || '')}" placeholder="Ex.: Dádiva do mestre"></div></div>` +
+      `<div style="margin-bottom:8px"><label for="ed-ca">Bônus de CA</label>` +
+      `<input id="ed-ca" type="number" inputmode="numeric" value="${+ft.ca || 0}"></div>` +
+      `<label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px">` +
+      `<input type="checkbox" id="ed-fu"${ft.u ? ' checked' : ''}` +
+      ` style="width:20px;min-height:20px"> Tem usos limitados</label>` +
       `<div id="ed-uf"${ft.u ? '' : ' hidden'} style="margin-bottom:8px">${formularioDeUsos(ficha, ft.u)}</div>`;
   let extra = '';
   if (tipo === 'item') {
@@ -1062,11 +1038,14 @@ function janelaDeEditar(tipo, i, g, pre) {
       ? 'Item homebrew: a descrição vale para todas as fichas; o nome e as características mudam só nesta.'
       : 'Nome, características e anotação do item nesta ficha.';
     extra =
-      `<div class="mini"><div><label for="ed-kg">Peso (kg, cada)</label><input id="ed-kg" type="number" min="0" step="0.1" inputmode="decimal" value="${+item.kg || 0}">` +
-      `</div><div><label for="ed-cg">Cargas máximas</label><input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+item.max || 0}">` +
-      (`</div></div><label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" id="ed-sr" style="width:20px;min-height:20px"` +
-        `${pedeSintonia(item) ? ' checked' : ''}>` +
-        ` Requer sintonização</label>${fxForm('itx', efeitosDoItem(item))}${poderForm(poderesDoItem(item))}`);
+      `<div class="mini"><div><label for="ed-kg">Peso (kg, cada)</label>` +
+      `<input id="ed-kg" type="number" min="0" step="0.1" inputmode="decimal" value="${+item.kg || 0}"></div>` +
+      `<div><label for="ed-cg">Cargas máximas</label>` +
+      `<input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+item.max || 0}"></div></div>` +
+      `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0">` +
+      `<input type="checkbox" id="ed-sr"` +
+      ` style="width:20px;min-height:20px"${pedeSintonia(item) ? ' checked' : ''}> Requer sintonização` +
+      `</label>${fxForm('itx', efeitosDoItem(item))}${poderForm(poderesDoItem(item))}`;
   }
   caracteristicaEditada = { tipo, i, hb, orig };
   abreJanela(
@@ -1074,31 +1053,25 @@ function janelaDeEditar(tipo, i, g, pre) {
       (tipo === 'item' ? 'Editar item' : tipo === 'feat' ? (i < 0 ? 'Nova característica' : 'Editar característica') : 'Editar texto') +
       `</h3>` +
       (tipo === 'feat' && i < 0
-        ? `<button class="btn sm" data-a="feacervo" data-v="${esc(ft.g || '')}" style="margin:0 0 8px">📖 Copiar de uma classe, subclasse ou espécie</button>`
+        ? `<button class="btn sm" data-a="feacervo" data-v="${esc(ft.g || '')}"` +
+          ` style="margin:0 0 8px">📖 Copiar de uma classe, subclasse ou espécie</button>`
         : '') +
-      `<p` +
-      (` class="mute" style="font-size:13px;margin:0 0 8px">${esc(lab)}</p>
- ` +
-        (tipo === 'tal' && !hb
-          ? `<p style="margin:0 0 8px"><b>${esc(nome)}</b></p>`
-          : `<div class="f2" style="margin:0 0 8px"><div><label for="ed-n">Nome</label><input id="ed-n" value="${esc(nome)}">` +
-            (`</div>` +
-              (tipo === 'feat'
-                ? `<div><label for="ed-l">Nível</label><input id="ed-l" type="number" min="1" max="30" inputmode="numeric" value="${esc(nv)}"></div>`
-                : '') +
-              `</div>`)) +
-        `
-`) +
-      `  ${extra}${tipo === 'feat' ? extraF : ''}<label for="ed-t">${tipo === 'item' ? 'Descrição / anotação' : 'Texto'}</label>` +
-      (`<textarea id="ed-t" style="min-height:${tipo === 'item' ? 120 : 220}px;white-space:pre-wrap">${esc(txt)}</textarea>
- <p class="mute"` +
-        (` style="font-size:13px;margin:6px 0 0">Quebras de linha e espaços são mantidos como você digitar.</p>
- <div class="row" style="justify-content:space-between;margin-top:12px">` +
-          (tipo === 'tal' && !hb && ficha.tl[i].rx != null ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '<span></span>') +
-          `<div`) +
-        ` class="row">`) +
-      `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="edsalva">Salvar</button>` +
-      `</div></div>`
+      `<p class="mute" style="font-size:13px;margin:0 0 8px">${esc(lab)}</p>\n ` +
+      (tipo === 'tal' && !hb
+        ? `<p style="margin:0 0 8px"><b>${esc(nome)}</b></p>`
+        : `<div class="f2" style="margin:0 0 8px"><div><label for="ed-n">Nome</label><input id="ed-n" value="${esc(nome)}"></div>` +
+          (tipo === 'feat'
+            ? `<div><label for="ed-l">Nível</label><input id="ed-l" type="number" min="1" max="30" inputmode="numeric" value="${esc(nv)}"></div>`
+            : '') +
+          `</div>`) +
+      `\n  ${extra}${tipo === 'feat' ? extraF : ''}` +
+      `<label for="ed-t">${tipo === 'item' ? 'Descrição / anotação' : 'Texto'}</label>` +
+      `<textarea id="ed-t" style="min-height:${tipo === 'item' ? 120 : 220}px;white-space:pre-wrap">${esc(txt)}</textarea>\n ` +
+      `<p class="mute" style="font-size:13px;margin:6px 0 0">Quebras de linha e espaços são mantidos como você digitar.` +
+      `</p>\n <div class="row" style="justify-content:space-between;margin-top:12px">` +
+      (tipo === 'tal' && !hb && ficha.tl[i].rx != null ? '<button class="btn ghost" data-a="edrestaura">Restaurar original</button>' : '<span></span>') +
+      `<div class="row"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `<button class="btn pri" data-a="edsalva">Salvar</button></div></div>`
   );
 }
 const capacidadeDeCarga = (f, c) => Math.max(0, c.at.for * 7.5 * (+(f.carga || {}).mult || 1) + (+(f.carga || {}).extra || 0));

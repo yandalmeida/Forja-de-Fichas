@@ -35,8 +35,10 @@ function janelaHTML(nomes) {
   const linhas = saque.itens
     .map(
       (item, i) =>
-        `<div class="expr" style="margin-top:6px"><input list="csq-dl" data-csqi="${i}" data-k="n" value="${esc(item.n)}" placeholder="Item">` +
-        `<input type="number" min="1" data-csqi="${i}" data-k="q" value="${item.q}" aria-label="Quantidade" style="max-width:70px"></div>`
+        `<div class="expr" style="margin-top:6px">` +
+        `<input list="csq-dl" data-csqi="${i}" data-k="n" value="${esc(item.n)}" placeholder="Item">` +
+        `<input type="number" min="1" data-csqi="${i}" data-k="q" value="${item.q}" aria-label="Quantidade"` +
+        ` style="max-width:70px"></div>`
     )
     .join('');
   const enviados = saquesDoCyberpunk()
@@ -45,26 +47,31 @@ function janelaHTML(nomes) {
       return (
         `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
         `<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
-        `${o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))}<br><span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
-        `${pegos.length ? '✅ Pego por ' + pegos.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>'}</span>` +
-        `<button class="x" data-a="csqApaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
+        (o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))) +
+        `<br><span class="mute">${esc(saqueItensTexto(o.dados))}</span><br>` +
+        (pegos.length ? '✅ Pego por ' + pegos.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>') +
+        `</span><button class="x" data-a="csqApaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
       );
     })
     .join('');
   return (
     `<h3>🎁 Saque</h3><datalist id="csq-dl">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` +
-    `<div class="mini"><div><label for="csq-n">Nome</label><input id="csq-n" maxlength="60" placeholder="Ex.: Mala do fixer" value="${esc(saque.nome)}"></div>` +
+    `<div class="mini"><div><label for="csq-n">Nome</label>` +
+    `<input id="csq-n" maxlength="60" placeholder="Ex.: Mala do fixer" value="${esc(saque.nome)}"></div>` +
     `<div><label for="csq-p">Para</label><select id="csq-p">${destinos}</select></div>` +
-    (`<div><label for="csq-eb">Eurodólares (eb)</label><input id="csq-eb" type="number" min="0" inputmode="numeric" placeholder="0" value="` +
-      `${esc(saque.eb)}"></div></div>`) +
-    `<label style="margin-top:8px">Itens <span class="mute" style="font-weight:500">(o nome do Mercado Noturno entra na ficha como arma, ` +
-    `armadura, cyberware...; outro nome vira linha do equipamento)</span></label><div id="csq-its">${linhas}</div>` +
-    `<div class="row" style="justify-content:space-between;margin-top:8px;gap:8px"><button class="btn sm" data-a="csqMais">+ Item</button>` +
+    `<div><label for="csq-eb">Eurodólares (eb)</label>` +
+    `<input id="csq-eb" type="number" min="0" inputmode="numeric" placeholder="0" value="${esc(saque.eb)}"></div></div>` +
+    `<label style="margin-top:8px">Itens ` +
+    `<span class="mute" style="font-weight:500">(o nome do Mercado Noturno entra na ficha como arma, armadura,` +
+    ` cyberware...; outro nome vira linha do equipamento)</span></label><div id="csq-its">${linhas}</div>` +
+    `<div class="row" style="justify-content:space-between;margin-top:8px;gap:8px">` +
+    `<button class="btn sm" data-a="csqMais">+ Item</button>` +
     `<button class="btn pri" data-a="csqEnvia">Enviar saque</button></div>` +
     (enviados ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">${enviados}</div>` : '') +
-    (`<p class="mute" id="csq-st" style="font-size:13px;margin:8px 0 0">O jogador recebe um aviso e, ao aceitar, os eurodólares e os itens` +
-      ` vão direto para a ficha.</p>`) +
-    `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+    `<p class="mute" id="csq-st"` +
+    ` style="font-size:13px;margin:8px 0 0">O jogador recebe um aviso e, ao aceitar, os eurodólares e os itens vão direto` +
+    ` para a ficha.</p><div class="row" style="justify-content:flex-end;margin-top:8px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 

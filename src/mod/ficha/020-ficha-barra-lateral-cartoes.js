@@ -33,10 +33,9 @@ function abreFichaRapida() {
     document.body.appendChild(el);
   }
   el.innerHTML =
-    `<div class="frh"><b id="frNome">🧾 Ficha</b><span id="frPv" class="mute"></span><span style="flex:1">` +
-    `</span><button class="btn sm ghost" data-a="frcompleta" title="Abrir a ficha completa fora da mesa">Ficha completa</button>` +
-    `<button class="x" data-a="frfecha" aria-label="Fechar ficha">×</button></div><div id="fichaRapB" class="frb">` +
-    `</div>`;
+    `<div class="frh"><b id="frNome">🧾 Ficha</b><span id="frPv" class="mute"></span><span style="flex:1"></span>` +
+    `<button class="btn sm ghost" data-a="frcompleta" title="Abrir a ficha completa fora da mesa">Ficha completa</button>` +
+    `<button class="x" data-a="frfecha" aria-label="Fechar ficha">×</button></div><div id="fichaRapB" class="frb"></div>`;
   el.classList.toggle('cheio', !!MAPA.cheio);
   el.classList.add('on');
   const vf = $('#v-ficha');

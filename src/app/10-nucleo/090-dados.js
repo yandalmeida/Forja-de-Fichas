@@ -67,7 +67,7 @@ function rolaExpressao(expr, crit, min) {
     total += x.sgn * sum;
     norm += x.soCrit ? 0 : x.sgn * (crit && !x.kh ? r.slice(0, x.n).reduce((a, v) => a + v, 0) : sum);
     if (x.f === 20 && x.n === 1 && !crit) nat = r[0];
-    det.push((x.sgn < 0 ? '−' : det.length ? '+' : '') + `${n}d${x.f}[${r.map((v, i) => (keep.includes(i) ? v : '<s>' + v + '</s>')).join(',')}]`);
+    det.push((x.sgn < 0 ? '−' : det.length ? '+' : '') + `${n}d${x.f}[${r.map((v, i) => (keep.includes(i) ? v : `<s>${v}</s>`)).join(',')}]`);
   });
   return { total, norm, det: det.join(' '), nat };
 }
@@ -105,21 +105,33 @@ function packChips(packs, sis, a) {
       ['Homebrew (não oficial)', L.filter(p => seloDe(p) === 'hb')]
     ];
   return (
-    `<div class="packs"><div class="row" style="gap:8px"><span class="mute" style="font-size:14px">Livros extras:</span>${botaoDeTodos(packs, sis, a + 'all')}<button` +
-    ` class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button>` +
-    `</div>${G.map(([n, P], i) => {
+    `<div class="packs">` +
+    `<div class="row" style="gap:8px">` +
+    `<span class="mute" style="font-size:14px">Livros extras:</span>${botaoDeTodos(packs, sis, a + 'all')}` +
+    `<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button>` +
+    `</div>` +
+    G.map(([n, P], i) => {
       const q = P.filter(p => packs.includes(p)).length;
       return (
-        `<details data-pko="${i}${sis}"${livrosAbertos[i + sis] ? ' open' : ''}><summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span>` +
-        `</summary><div class="row" style="gap:8px">${P.map(p => `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}" aria-pressed="${packs.includes(p)}">${esc(nomeDoPacote(p))}</button>`).join('')}</div>` +
-        `</details>`
+        `<details data-pko="${i}${sis}"${livrosAbertos[i + sis] ? ' open' : ''}>` +
+        `<summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span></summary><div class="row" style="gap:8px">` +
+        P.map(
+          p =>
+            `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}"` +
+            ` aria-pressed="${packs.includes(p)}">${esc(nomeDoPacote(p))}</button>`
+        ).join('') +
+        `</div></details>`
       );
-    }).join('')}</div>`
+    }).join('') +
+    `</div>`
   );
 }
 function botaoDeTodos(packs, sis, a) {
   const all = livrosDaEdicao(sis).every(p => packs.includes(p));
-  return `<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}" data-v="${all ? 0 : 1}">${all ? 'Desmarcar todos' : 'Selecionar todos'}</button>`;
+  return (
+    `<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}"` +
+    ` data-v="${all ? 0 : 1}">${all ? 'Desmarcar todos' : 'Selecionar todos'}</button>`
+  );
 }
 /* Inspiração de Bardo: o bardo dá o dado a um aliado (efeito com bi no token); o aliado soma depois de uma rolagem de d20 */
 let ultimaInspiracao = null;
@@ -170,22 +182,43 @@ function ofereceDepoisDoD20(r, el) {
 }
 function desenhaAvisoDaRolagem(r, el, cr, tag) {
   el.innerHTML =
-    `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button><div class="l">${esc(r.label)}</div>` +
-    `<div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>${
-      r.aplica && MAPA.dnPend
-        ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MAPA.dnPend.alvos
-            .map(id => {
-              const t = MAPA.toks.get(id);
-              return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(infoDoToken(t).nome)}</button>` : '';
-            })
-            .join(
-              ''
-            )}${MAPA.dnPend.alvos.length > 1 ? '<button class="btn sm' + (MAPA.dnPend.cura && !MAPA.alvos.size ? ' ghost' : ' pri') + '" data-a="aplicadano" data-v="todos">Aplicar em todos</button>' : ''}<button` +
-          ` class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5" title="Metade do dano em todos"${MAPA.dnPend.cura ? ' hidden' : ''}>½</button>` +
-          (`<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MAPA.dnPend.ig}" title="Este dano ignora resistências"${MAPA.dnPend.cura || !leTipoDeDano(MAPA.dnPend.tipo).p[0][0] ? ' hidden' : ''}>Ignorar` +
-            ` resistência</button>${podeNL(MAPA.dnPend) ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MAPA.dnPend.nl}" title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>` : ''}</div>`)
-        : ''
-    }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
+    `<button class="tclose" data-a="fechatoast" aria-label="Fechar resultado">✕</button>` +
+    `<div class="l">${esc(r.label)}</div><div class="t" id="tt">${esc(r.total)}</div>${tag}<div class="d">${r.det}</div>` +
+    (r.aplica && MAPA.dnPend
+      ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">` +
+        MAPA.dnPend.alvos
+          .map(id => {
+            const t = MAPA.toks.get(id);
+            return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(infoDoToken(t).nome)}</button>` : '';
+          })
+          .join('') +
+        (MAPA.dnPend.alvos.length > 1
+          ? `<button class="btn sm${MAPA.dnPend.cura && !MAPA.alvos.size ? ' ghost' : ' pri'}" data-a="aplicadano"` +
+            ` data-v="todos">Aplicar em todos</button>`
+          : '') +
+        `<button class="btn sm ghost" data-a="aplicadano" data-v="todos" data-k=".5"` +
+        ` title="Metade do dano em todos"${MAPA.dnPend.cura ? ' hidden' : ''}>½</button>` +
+        `<button class="btn sm ghost" data-a="ignres" aria-pressed="${!!MAPA.dnPend.ig}" title="Este dano ignora resistências"` +
+        (MAPA.dnPend.cura || !leTipoDeDano(MAPA.dnPend.tipo).p[0][0] ? ' hidden' : '') +
+        `>Ignorar resistência</button>` +
+        (podeNL(MAPA.dnPend)
+          ? `<button class="btn sm ghost" data-a="naoletal" aria-pressed="${!!MAPA.dnPend.nl}"` +
+            ` title="Se cair a 0 PV, fica desacordado em vez de morrer">Não letal</button>`
+          : '') +
+        `</div>`
+      : '') +
+    (r.after
+      ? `<div class="row" style="justify-content:center;margin-top:10px">` +
+        `<button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">` +
+        (r.after.kind === 'heal'
+          ? 'Aplicar em mim'
+          : r.after.kind === 'conc' || r.after.kind === 'sconc'
+            ? `Teste de concentração (CD ${r.after.dc})`
+            : r.after.errou
+              ? 'Rolar dano mesmo assim'
+              : 'Rolar dano' + (cr ? ' (crítico)' : '')) +
+        `</button></div>`
+      : '');
 }
 function mostraRolagem(r) {
   const aviso = SINAIS_DE_AVISO.has(r.total);
@@ -236,14 +269,16 @@ function desenhaHistorico() {
     ? historicoDeRolagens
         .map(
           h =>
-            `<div><span>${esc(h.l)}<small>${h.d}</small></span><b style="${h.c === 20 ? 'color:var(--gold)' : h.c === 1 ? 'color:var(--acc)' : ''}">${esc(h.t)}</b></div>`
+            `<div><span>${esc(h.l)}<small>${h.d}</small></span><b style="` +
+            (h.c === 20 ? 'color:var(--gold)' : h.c === 1 ? 'color:var(--acc)' : '') +
+            `">${esc(h.t)}</b></div>`
         )
         .join('')
     : '<p class="mute" style="margin:0">Nenhuma rolagem ainda.</p>';
 }
 $('#dice').innerHTML =
   [4, 6, 8, 10, 12, 20, 100].map(n => `<button data-a="dado" data-v="${n}" class="${n === 20 ? 'd20' : ''}">d${n}</button>`).join('') +
-  '<button data-a="dado" data-v="4d6kh3" title="4d6, descarta o menor">4d6↓</button>';
+  `<button data-a="dado" data-v="4d6kh3" title="4d6, descarta o menor">4d6↓</button>`;
 $('#exprf').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('#expr').value.trim();

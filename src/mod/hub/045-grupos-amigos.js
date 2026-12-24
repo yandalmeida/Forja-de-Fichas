@@ -56,7 +56,8 @@ function organizaGruposHTML() {
     ? grupos
         .map(
           g =>
-            `<div class="grupoLinha"><input data-grupo="${esc(g.id)}" value="${esc(g.nome)}" maxlength="${GRUPO_NOME_MAX}" aria-label="Nome do grupo">` +
+            `<div class="grupoLinha">` +
+            `<input data-grupo="${esc(g.id)}" value="${esc(g.nome)}" maxlength="${GRUPO_NOME_MAX}" aria-label="Nome do grupo">` +
             `<button class="btn ghost" data-a="grupoapaga" data-v="${esc(g.id)}">Apagar</button></div>`
         )
         .join('')
@@ -73,14 +74,16 @@ function organizaGruposHTML() {
         .join('')
     : '<p class="mute">Quando alguém aceitar a sua amizade, dá para pôr a pessoa num grupo aqui.</p>';
   return (
-    '<h3>Grupos de amigos</h3><p class="mute">Só você vê os seus grupos. Cada amigo fica em um grupo.</p>' +
+    `<h3>Grupos de amigos</h3><p class="mute">Só você vê os seus grupos. Cada amigo fica em um grupo.</p>` +
     `<h4>Seus grupos</h4><div class="grupoLista">${listaGrupos}</div>` +
     (grupos.length < GRUPO_MAX
-      ? `<div class="grupoLinha"><input id="gr-novo" placeholder="Família, Mesa de sábado…" maxlength="${GRUPO_NOME_MAX}" aria-label="Nome do grupo novo">` +
-        '<button class="btn pri" data-a="grupocria">Criar grupo</button></div>'
+      ? `<div class="grupoLinha">` +
+        `<input id="gr-novo" placeholder="Família, Mesa de sábado…" maxlength="${GRUPO_NOME_MAX}"` +
+        ` aria-label="Nome do grupo novo"><button class="btn pri" data-a="grupocria">Criar grupo</button></div>`
       : '') +
     `<h4>Quem fica em qual grupo</h4><div class="grupoAmigos">${listaAmigos}</div>` +
-    '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="gruposfecha">Pronto</button></div>'
+    `<div class="row" style="justify-content:flex-end;margin-top:14px">` +
+    `<button class="btn pri" data-a="gruposfecha">Pronto</button></div>`
   );
 }
 

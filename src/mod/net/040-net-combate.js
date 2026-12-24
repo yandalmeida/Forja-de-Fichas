@@ -195,8 +195,10 @@ function mostrarGolpe(rotulo, total, detalhe) {
     document.body.appendChild(cartao);
   }
   cartao.innerHTML =
-    `<button class="tclose" data-a="netGolpeFecha" aria-label="Fechar o aviso">✕</button><small>NET · você foi atacado</small>
-    <b>${esc(rotulo)}</b>${total !== '' && total != null ? `<div class="netgt">${esc(String(total))}</div>` : ''}<div` + ` class="netgd">${detalhe}</div>`;
+    `<button class="tclose" data-a="netGolpeFecha" aria-label="Fechar o aviso">✕</button>` +
+    `<small>NET · você foi atacado</small>\n    <b>${esc(rotulo)}</b>` +
+    (total !== '' && total != null ? `<div class="netgt">${esc(String(total))}</div>` : '') +
+    `<div class="netgd">${detalhe}</div>`;
   clearTimeout(golpeSome);
   golpeSome = setTimeout(() => cartao.remove(), 20000);
   const flash = document.createElement('div');
@@ -279,7 +281,9 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const atk = programa && !flak ? +programa[3] || 0 : 0;
   const ataque = cpRolaDado(dados[3] + atk);
   const defesa = cpRolaDado(interfaceDe(ficha) + cpCalcula(ficha).mod);
-  let detalhe = `Interface ${dados[3]}${programa ? ` + ATK ${atk}${flak ? ' (Flak)' : ''}` : ''} + 1d10 = ${ataque.total} contra Interface + 1d10 = ${defesa.total}<br>`;
+  let detalhe =
+    `Interface ${dados[3]}${programa ? ` + ATK ${atk}${flak ? ' (Flak)' : ''}` : ''} + 1d10 = ${ataque.total} contra` +
+    ` Interface + 1d10 = ${defesa.total}<br>`;
   if (!(ataque.total > defesa.total)) {
     detalhe += 'Aguentou.';
     anunciar(rotulo, ataque.total, detalhe);
@@ -293,7 +297,9 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
     const armor = !shield && boosterAtivo(ficha, 'armor') ? 4 : 0;
     const dano = shield ? 0 : Math.max(0, rolagem.v - armor);
     if (dano) danoAplica(token.id, dano, '', dados[1]);
-    detalhe += `<span class="cpconta">${rolagem.tx}</span>${shield ? ' → o Shield segurou tudo e desligou' : `${armor ? ' − 4 (Armor)' : ''} → <b>${dano}</b> no cérebro`}`;
+    detalhe +=
+      `<span class="cpconta">${rolagem.tx}</span>` +
+      (shield ? ' → o Shield segurou tudo e desligou' : `${armor ? ' − 4 (Armor)' : ''} → <b>${dano}</b> no cérebro`);
   }
   if (programa) detalhe += `${dadosDeDano ? '<br>' : ''}<b>${esc(programa[1])}</b>: ${esc(programa[6])}`;
   await avisarAlvo(token, {
@@ -390,16 +396,17 @@ function painelDaVezHTML(entrada) {
     .flatMap(alvo =>
       ataques.map(
         chave =>
-          `<button class="btn sm pri" data-a="netVezAtaca" data-tok="${esc(alvo.id)}" data-p="${chave}">⚔ ${
-            ehIce ? 'Atacar' : chave ? esc(programaDoCatalogo(chave)[1]) + ' em' : 'Zap em'
-          } ${esc(infoDoToken(alvo).nome)}</button>`
+          `<button class="btn sm pri" data-a="netVezAtaca" data-tok="${esc(alvo.id)}" data-p="${chave}">⚔ ` +
+          (ehIce ? 'Atacar' : chave ? esc(programaDoCatalogo(chave)[1]) + ' em' : 'Zap em') +
+          ` ${esc(infoDoToken(alvo).nome)}</button>`
       )
     )
     .join('');
   const resto = ehIce ? 'O Black ICE ataca uma vez por turno.' : `Ações na NET: ${Math.max(0, dados[4] - usados)} de ${dados[4]}.`;
   return (
-    `<b>⚡ Vez de ${esc(entrada.dados.n)}</b><small>${resto}</small><div class="row">${botoes || '<span class="mute">Ninguém ao alcance dele.</span>'}
-` + `    <button class="btn sm ghost" data-a="netVezPassa">Passar a vez ⏭</button></div>`
+    `<b>⚡ Vez de ${esc(entrada.dados.n)}</b><small>${resto}</small><div class="row">` +
+    (botoes || '<span class="mute">Ninguém ao alcance dele.</span>') +
+    `\n    <button class="btn sm ghost" data-a="netVezPassa">Passar a vez ⏭</button></div>`
   );
 }
 let assinaturaDaVez = '';
@@ -577,16 +584,16 @@ function vistaPublicaHTML(arquitetura) {
     const inimigo = inimigoDoAndar(andar);
     if (inimigo) {
       const rez = rezCompartilhado(arquitetura.id, i + '-d', inimigo[2]);
-      conteudo += `: <span class="netice${rez > 0 ? '' : ' fora'}">${esc(inimigo[1])} <small>${inimigo[0] === 'runner' ? 'PV' : 'REZ'} ${rez}/${inimigo[2]}</small></span>`;
+      conteudo +=
+        `: <span class="netice${rez > 0 ? '' : ' fora'}">${esc(inimigo[1])} ` +
+        `<small>${inimigo[0] === 'runner' ? 'PV' : 'REZ'} ${rez}/${inimigo[2]}</small></span>`;
     }
     return `<div class="netand${aqui.length ? ' aqui' : ''}${emRamo}"><b class="netn">${i + 1}</b><span>${conteudo}</span>${quem}</div>`;
   });
   return (
     `<p class="mute netao">👁 Ao vivo: você acompanha a invasão ` +
     (dentro.length ? 'de ' + dentro.map(t => esc(infoDoToken(t).nome)).join(', ') : '(ninguém conectado agora)') +
-    `.</p>
-` +
-    `    <div class="nettorre">${linhas.join('')}</div>`
+    `.</p>\n    <div class="nettorre">${linhas.join('')}</div>`
   );
 }
 

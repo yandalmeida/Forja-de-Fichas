@@ -56,23 +56,23 @@ function monstroInvocado(k, forma, nivel, conta) {
 function invocacaoFormaHTML(k, nivel, nome) {
   const D = MAGIAS_DE_INVOCAR[k];
   return (
-    `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${nivel}º círculo). Ele aparece` +
-    ` ao seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p>` +
-    (`<div class="grid" style="display:grid;gap:8px">` +
-      Object.keys(D.formas)
-        .map(fm => {
-          const m = monstroInvocado(k, fm, nivel, { atk: 0 });
-          return (
-            `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="invforma"` +
-            ` data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${nivel}" data-n="${esc(nome)}">` +
-            (`<b>${esc(fm)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">` +
-              esc(m.ac.map(a => a.n + ' ' + a.dano + ' ' + a.td.toLowerCase()).join(' · ')) +
-              `</small>`) +
-            `</button>`
-          );
-        })
-        .join('') +
-      `</div>`)
+    `<h3>✨ ${esc(D.esp)}</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${nivel}º círculo). Ele aparece ao` +
+    ` seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p>` +
+    `<div class="grid" style="display:grid;gap:8px">` +
+    Object.keys(D.formas)
+      .map(fm => {
+        const m = monstroInvocado(k, fm, nivel, { atk: 0 });
+        return (
+          `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px"` +
+          ` data-a="invforma" data-k="${esc(k)}" data-v="${esc(fm)}" data-l="${nivel}" data-n="${esc(nome)}">` +
+          `<b>${esc(fm)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">` +
+          esc(m.ac.map(a => a.n + ' ' + a.dano + ' ' + a.td.toLowerCase()).join(' · ')) +
+          `</small></button>`
+        );
+      })
+      .join('') +
+    `</div>`
   );
 }
 async function criaInvocacao(ficha, nivel, k, forma, nome) {
@@ -245,15 +245,16 @@ function companheiroHTML(ficha, contas) {
     .map(([k, D]) => {
       const m = companheiroMonstro(ficha, contas, k);
       return (
-        `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px" data-a="compcria" data-v="${k}">` +
-        (`<b>${esc(D.n)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br><small class="mute">` +
-          `${esc(m.ac[0].n + ' +' + m.ac[0].atk + ' · ' + m.ac[0].dano)}</small></button>`)
+        `<button class="btn" style="text-align:left;justify-content:flex-start;white-space:normal;height:auto;padding:10px"` +
+        ` data-a="compcria" data-v="${k}"><b>${esc(D.n)}</b> · CA ${m.ca}, ${m.pv} PV, ${esc(m.desl)}<br>` +
+        `<small class="mute">${esc(m.ac[0].n + ' +' + m.ac[0].atk + ' · ' + m.ac[0].dano)}</small></button>`
       );
     })
     .join('');
   return (
-    `<h3>Companheiro Primitivo</h3><p class="mute" style="font-size:13px;margin:0 0 10px">A fera aparece ao seu lado no mapa. Trocar de fera,` +
-    ` só no descanso longo.</p><div style="display:grid;gap:8px">${botoes}</div>`
+    `<h3>Companheiro Primitivo</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">A fera aparece ao seu lado no mapa. Trocar de fera, só no` +
+    ` descanso longo.</p><div style="display:grid;gap:8px">${botoes}</div>`
   );
 }
 async function companheiroCria(ficha, tipo) {
@@ -349,15 +350,17 @@ function animarObjetosHTML(f, nivel, nome) {
   const linha = ([k, D]) => {
     const m = objetoAnimadoMonstro(k, st, nivel);
     return (
-      `<label class="row" style="justify-content:space-between;gap:10px"><span><b>${esc(D.n)}</b> (vale ${D.custo}) · ${m.pv} PV, CA 15<br>` +
+      `<label class="row" style="justify-content:space-between;gap:10px"><span>` +
+      `<b>${esc(D.n)}</b> (vale ${D.custo}) · ${m.pv} PV, CA 15<br>` +
       `<small class="mute">Pancada +${m.ac[0].atk} · ${esc(m.ac[0].dano)} de energia</small></span>` +
-      (`<input type="number" min="0" max="${limite}" value="${k === 'medio' ? limite : 0}" data-obj="${k}" style="width:64px" aria-label="Quantos` +
-        ` ${esc(D.n)}"></label>`)
+      `<input type="number" min="0" max="${limite}" value="${k === 'medio' ? limite : 0}" data-obj="${k}" style="width:64px"` +
+      ` aria-label="Quantos ${esc(D.n)}"></label>`
     );
   };
   return (
-    `<h3>✨ Animar Objetos</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Você anima até ${limite} ponto(s) de objetos ` +
-    `(o seu modificador de conjuração). Eles aparecem ao seu lado e somem quando a concentração acaba.</p>` +
+    `<h3>✨ Animar Objetos</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">Você anima até ${limite} ponto(s) de objetos (o seu modificador` +
+    ` de conjuração). Eles aparecem ao seu lado e somem quando a concentração acaba.</p>` +
     `<div style="display:grid;gap:10px">${Object.entries(OBJETOS_ANIMADOS).map(linha).join('')}</div>` +
     `<p id="objAviso" class="mute" role="status" style="font-size:13px"></p>` +
     `<button class="btn pri" data-a="objanima" data-l="${+nivel || 5}" data-n="${esc(nome)}">Animar</button>`

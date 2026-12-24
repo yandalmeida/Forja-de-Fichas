@@ -20,8 +20,8 @@ function cpVeiculoJanelaHTML() {
       ? ficha.cp.veic
           .map(
             (item, i) =>
-              `<button class="chip on" data-a="cpVeicToken" data-v="${esc(item.k)}" data-f="${i}">${esc(item.n)} <span class="mute">seu · ${item.pde}/${item.max} PDE</span>` +
-              `</button>`
+              `<button class="chip on" data-a="cpVeicToken" data-v="${esc(item.k)}" data-f="${i}">${esc(item.n)} ` +
+              `<span class="mute">seu · ${item.pde}/${item.max} PDE</span></button>`
           )
           .join('')
       : '';
@@ -34,12 +34,10 @@ function cpVeiculoJanelaHTML() {
       : '');
   if (!chips) return '';
   return (
-    `<details class="cpcobm"><summary>Veículo (com PDE, serve de cobertura)</summary>
-    <div class="row cpcobx">${chips}</div>
-    <p class="mute` +
-    ` cpcobt">Não esquiva. Mire num ponto fraco (−8) para dobrar o dano. Com 0 PDE fica destruído e deixa de proteger.
-    Para dirigir,` +
-    ` ponha o seu token ao lado e toque em Entrar no veículo.</p></details>`
+    `<details class="cpcobm"><summary>Veículo (com PDE, serve de cobertura)</summary>\n    ` +
+    `<div class="row cpcobx">${chips}</div>\n    ` +
+    `<p class="mute cpcobt">Não esquiva. Mire num ponto fraco (−8) para dobrar o dano. Com 0 PDE fica destruído e deixa de` +
+    ` proteger.\n    Para dirigir, ponha o seu token ao lado e toque em Entrar no veículo.</p></details>`
   );
 }
 
@@ -54,21 +52,22 @@ function cpVeiculoPainelVeiculo(token, pode) {
   if (veiculo) {
     const sair = pode ? `<button class="btn sm" data-a="desmontar" data-v="${esc(token.id)}">Sair do veículo</button>` : '';
     return (
-      `<div class="mpmont">Dirigindo <b>${esc(nomeVisto(veiculo))}</b> (MOV ${+veiculo.dados.mov || 20})${sair}
-      <button class="btn sm` +
-      ` ghost" data-a="montsel" data-v="${esc(veiculo.id)}">Selecionar veículo</button></div>${pode ? cpPerseguicaoHTML(token, veiculo) : ''}`
+      `<div class="mpmont">Dirigindo <b>${esc(nomeVisto(veiculo))}</b> (MOV ${+veiculo.dados.mov || 20})${sair}\n      ` +
+      `<button class="btn sm ghost" data-a="montsel" data-v="${esc(veiculo.id)}">Selecionar veículo</button>` +
+      `</div>${pode ? cpPerseguicaoHTML(token, veiculo) : ''}`
     );
   }
   const armas = Array.isArray((token.dados || {}).arm) ? token.dados.arm.filter(instalada => instalada.cap) : [];
   const recarregar =
     pode && armas.length && !motorista
-      ? `<div class="mpmont">Armas instaladas: ${armas.map(instalada => instalada.mun + '/' + instalada.cap).join(', ')}
-      <button class="btn` + ` sm ghost" data-a="cpVeicRecarrega" data-v="${esc(token.id)}">↺ Recarregar</button></div>`
+      ? `<div class="mpmont">Armas instaladas: ` +
+        armas.map(instalada => instalada.mun + '/' + instalada.cap).join(', ') +
+        `\n      <button class="btn sm ghost" data-a="cpVeicRecarrega" data-v="${esc(token.id)}">↺ Recarregar</button></div>`
       : '';
   if (motorista) {
     return (
-      `<div class="mpmont">Com <b>${esc(nomeVisto(motorista))}</b> no volante
-      <button class="btn sm ghost" data-a="montsel" data-v="${esc(motorista.id)}">Selecionar` + ` motorista</button></div>`
+      `<div class="mpmont">Com <b>${esc(nomeVisto(motorista))}</b> no volante\n      ` +
+      `<button class="btn sm ghost" data-a="montsel" data-v="${esc(motorista.id)}">Selecionar motorista</button></div>`
     );
   }
   if (!pode) return '';
@@ -76,10 +75,11 @@ function cpVeiculoPainelVeiculo(token, pode) {
   return (
     recarregar +
     (perto.length
-      ? `<div class="mpmont">${perto
+      ? `<div class="mpmont">` +
+        perto
           .map(x => `<button class="btn sm" data-a="montar" data-v="${esc(token.id)}" data-m="${esc(x.id)}">Entrar em ${esc(nomeVisto(x))}</button>`)
-          .join('')}
-` + `    <small class="mute">Entrar custa uma Ação; sair é só movimento.</small></div>`
+          .join('') +
+        `\n    <small class="mute">Entrar custa uma Ação; sair é só movimento.</small></div>`
       : '')
   );
 }

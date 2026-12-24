@@ -6,16 +6,24 @@ function compartilharHTML(ficha) {
   if (ficha.id === ID_SO_LEITURA) return '';
   if (!SUPABASE || !usuarioLogado)
     return (
-      `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">${window.NUVEM ? 'Entre na sua conta (botão no topo) para gerar um link de visualização.' : 'Disponível no site com conta (banco de dados conectado).'}</p>` +
-      `</div>`
+      `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">` +
+      (window.NUVEM ? 'Entre na sua conta (botão no topo) para gerar um link de visualização.' : 'Disponível no site com conta (banco de dados conectado).') +
+      `</p></div>`
     );
   return (
-    `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta` +
-    ` ficha. Eles podem olhar e rolar dados, mas não editam nada.</p>
- <label class="row" style="gap:8px;cursor:pointer">` +
-    (`<input type="checkbox" data-a="compart" ${ficha.compartilhada ? 'checked' : ''} style="width:20px;min-height:20px"> Permitir visualização` +
-      ` por link</label>
- ${ficha.compartilhada ? `<div class="expr" style="margin-top:8px"><input id="comp-l" readonly value="${esc(linkFicha(ficha))}" aria-label="Link da ficha">` + (`<button class="btn pri" data-a="compcopia">Copiar</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para` + ` parar de compartilhar: o link deixa de funcionar.</p>`) : ''}</div>`)
+    `<div class="card"><h3>Compartilhar ficha</h3>` +
+    `<p class="mute" style="font-size:14px;margin:0 0 8px">Gera um link para amigos verem esta ficha. Eles podem olhar e` +
+    ` rolar dados, mas não editam nada.</p>\n <label class="row" style="gap:8px;cursor:pointer">` +
+    `<input type="checkbox" data-a="compart" ${ficha.compartilhada ? 'checked' : ''}` +
+    ` style="width:20px;min-height:20px"> Permitir visualização por link</label>\n ` +
+    (ficha.compartilhada
+      ? `<div class="expr" style="margin-top:8px">` +
+        `<input id="comp-l" readonly value="${esc(linkFicha(ficha))}" aria-label="Link da ficha">` +
+        `<button class="btn pri" data-a="compcopia">Copiar</button></div>` +
+        `<p class="mute" style="font-size:13px;margin:6px 0 0">Desmarque para parar de compartilhar: o link deixa de funcionar.` +
+        `</p>`
+      : '') +
+    `</div>`
   );
 }
 async function verFicha(u, i) {
@@ -61,8 +69,8 @@ async function verFicha(u, i) {
     scrollTo(0, 0);
   } catch (e) {
     $('#v-ficha').innerHTML =
-      `<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha. O link pode estar errado ou o dono parou de compartilhar.<br>` +
-      `<button class="btn sm" data-a="versair" style="margin-top:8px">Ir para o início</button></div>`;
+      `<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha. O link pode estar errado ou o dono parou` +
+      ` de compartilhar.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Ir para o início</button></div>`;
   }
 }
 function grupoAuto(item) {
@@ -279,17 +287,30 @@ function treinoHTML(f, contas) {
       .join('');
   const opc = ARMAS_DND.map(w => w[0]).filter(n => !T.armas.has(n));
   return (
-    `<div class="card"><h3>Treinamento com armas e armaduras</h3><p class="mute dica" style="font-size:13px;margin:0 0 8px">Calculado pelas` +
-    ` suas classes, subclasse, escolhas, espécie e talentos. Marque à mão o que vier de outra fonte.</p>
- <div class="chips">${item('s', 'Armas simples', A.s)}${item('m', 'Armas marciais', A.m)}${A.fl && !A.m && !X.m ? '<span class="chip on" style="cursor:default">✓ Marciais com Acuidade ou Leve</span>' : ''}${A.L && !A.m && !X.m ? '<span class="chip on" style="cursor:default">✓ Marciais Leves</span>' : ''}${esp}</div>
-` +
-    ` <div class="chips" style="margin-top:6px">${item('l', 'Armadura leve', A.l)}${item('md', 'Armadura média', A.md)}${item('p', 'Armadura pesada', A.p)}${item('e', 'Escudo', A.e)}</div>
-` +
-    ` ${opc.length ? `<div class="expr" style="margin-top:8px"><select id="tr-arma" aria-label="Arma específica">${opc.map(n => `<option>${esc(n)}</option>`).join('')}</select>` + `<button class="btn sm" data-a="trarmadd">+ Arma específica</button></div>` : ''}
-` +
-    ` <details style="margin-top:8px">` +
-    `<summary class="mute" style="font-size:13px;cursor:pointer">De onde vem cada treinamento</summary><ul style="margin:6px 0 0;padding-left:18px;font-size:13px">${T.fontes.map(([fo, l]) => `<li><b>${esc(fo)}:</b> ${esc(l.join(', '))}</li>`).join('') || '<li>Nenhum</li>'}</ul>${T.auto ? '' : '<p class="mute" style="font-size:13px;margin:6px 0 0">Sua classe principal não tem ' + 'esses dados aqui, então as penalidades não são aplicadas sozinhas. Marque à mão o ' + 'que ela concede.</p>'}</details>` +
-    `</div>`
+    `<div class="card"><h3>Treinamento com armas e armaduras</h3>` +
+    `<p class="mute dica" style="font-size:13px;margin:0 0 8px">Calculado pelas suas classes, subclasse, escolhas, espécie` +
+    ` e talentos. Marque à mão o que vier de outra fonte.</p>\n ` +
+    `<div class="chips">${item('s', 'Armas simples', A.s)}${item('m', 'Armas marciais', A.m)}` +
+    (A.fl && !A.m && !X.m ? '<span class="chip on" style="cursor:default">✓ Marciais com Acuidade ou Leve</span>' : '') +
+    (A.L && !A.m && !X.m ? '<span class="chip on" style="cursor:default">✓ Marciais Leves</span>' : '') +
+    `${esp}</div>\n ` +
+    `<div class="chips" style="margin-top:6px">${item('l', 'Armadura leve', A.l)}${item('md', 'Armadura média', A.md)}${item('p', 'Armadura pesada', A.p)}${item('e', 'Escudo', A.e)}` +
+    `</div>\n ` +
+    (opc.length
+      ? `<div class="expr" style="margin-top:8px">` +
+        `<select id="tr-arma" aria-label="Arma específica">${opc.map(n => `<option>${esc(n)}</option>`).join('')}</select>` +
+        `<button class="btn sm" data-a="trarmadd">+ Arma específica</button></div>`
+      : '') +
+    `\n <details style="margin-top:8px">` +
+    `<summary class="mute" style="font-size:13px;cursor:pointer">De onde vem cada treinamento</summary>` +
+    `<ul style="margin:6px 0 0;padding-left:18px;font-size:13px">` +
+    (T.fontes.map(([fo, l]) => `<li><b>${esc(fo)}:</b> ${esc(l.join(', '))}</li>`).join('') || '<li>Nenhum</li>') +
+    `</ul>` +
+    (T.auto
+      ? ''
+      : `<p class="mute" style="font-size:13px;margin:6px 0 0">Sua classe principal não tem esses dados aqui, então as` +
+        ` penalidades não são aplicadas sozinhas. Marque à mão o que ela concede.</p>`) +
+    `</details></div>`
   );
 }
 function treinoDe(ficha) {
@@ -673,9 +694,16 @@ function situacaoErro(ficha, w, src, alvo, falta, refaz) {
   }
   abreJanela(
     `<h3>🎯 Errou por pouco</h3><p>O ataque contra <b>${esc(nomeVisto(alvo))}</b> quase acertou. Quer usar algo?</p>` +
-      (`<div style="display:grid;gap:8px">${lista.map(x => `<button class="btn" data-a="siterro" data-v="${x.d.id}" style="justify-content:space-between"><span>${esc(x.d.n)}</span>` + `<b>${x.d.hit ? '+' + x.d.hit : '+' + x.d.hitD} <small class="mute">(restam ${x.q})</small></b></button>`).join('')}<button` +
-        ` class="btn ghost" data-a="fechamodal">Deixar errar</button>`) +
-      `</div>`
+      `<div style="display:grid;gap:8px">` +
+      lista
+        .map(
+          x =>
+            `<button class="btn" data-a="siterro" data-v="${x.d.id}" style="justify-content:space-between">` +
+            `<span>${esc(x.d.n)}</span><b>${x.d.hit ? '+' + x.d.hit : '+' + x.d.hitD} ` +
+            `<small class="mute">(restam ${x.q})</small></b></button>`
+        )
+        .join('') +
+      `<button class="btn ghost" data-a="fechamodal">Deixar errar</button></div>`
   );
 }
 document.addEventListener('change', evento => {
@@ -735,19 +763,38 @@ function reacaoConfigHTML(ficha, contas) {
   } catch (e) {}
   if (!lista.length) return '';
   return (
-    `<details class="pvmax reacfg" data-pko="reacfg"${livrosAbertos.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${lista.filter(x => !x[1]).length} de` +
-    ` ${lista.length} prontas)</span>` +
-    (`</summary><p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com a iniciativa rolando, o site pergunta na hora certa: depois` +
-      ` do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${lista.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reacaoSelecionado(n, modoDaReacao(ficha, n))}</div>`).join('')}</details>`)
+    `<details class="pvmax reacfg" data-pko="reacfg"${livrosAbertos.reacfg ? ' open' : ''}>` +
+    `<summary>⚡ Reações no combate automático ` +
+    `<span class="mute">(${lista.filter(x => !x[1]).length} de ${lista.length} prontas)</span></summary>` +
+    `<p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com a iniciativa rolando, o site pergunta na hora certa:` +
+    ` depois do acerto e antes do dano, ou quando uma salvaguarda falha.</p>` +
+    lista
+      .map(
+        ([n, e]) =>
+          `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>` +
+          (n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reacaoSelecionado(n, modoDaReacao(ficha, n))) +
+          `</div>`
+      )
+      .join('') +
+    `</details>`
   );
 }
 function situacaoConfigHTML(ficha, c) {
   const lista = danosExtras(ficha, c).filter(d => OPORTUNIDADES_DE_DANO[d.id] || SITUACAO_ERRO[d.id]);
   if (!lista.length) return '';
   return (
-    `<details class="pvmax sitcfg" data-pko="sitcfg"${livrosAbertos.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
-    (`<p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com o combate ligado, o site percebe quando cada recurso vale. Escolha` +
-      ` o que ele faz.</p>${lista.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${situacaoSelecionado(modoDaOportunidade(ficha, d.id))}</select>` + `</label>`).join('')}</details>`)
+    `<details class="pvmax sitcfg" data-pko="sitcfg"${livrosAbertos.sitcfg ? ' open' : ''}>` +
+    `<summary>🎯 Perguntas no combate automático</summary>` +
+    `<p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com o combate ligado, o site percebe quando cada recurso` +
+    ` vale. Escolha o que ele faz.</p>` +
+    lista
+      .map(
+        d =>
+          `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span>` +
+          `<select data-sitm="${d.id}">${situacaoSelecionado(modoDaOportunidade(ficha, d.id))}</select></label>`
+      )
+      .join('') +
+    `</details>`
   );
 }
 
@@ -975,31 +1022,50 @@ function danosExtrasHTML(ficha, contas) {
     if (d.slot) {
       const v = on ? String(ficha.dmgX[d.id]) : '',
         gr = d.id === 'smite' && ficha.sis !== '2014' && usosLivres(ficha, contas, 'destgr');
-      return `<div style="flex-basis:100%"><span class="mute" style="font-size:13px">${esc(d.n)}:</span> ${gr ? `<button class="chip${v === 'g' ? ' on' : ''}" data-a="dxslot" data-v="g" title="Uso grátis (1× por descanso longo)">Grátis · ${d.e(1)}</button> ` : ''}${
-        nivel.length
+      return (
+        `<div style="flex-basis:100%"><span class="mute" style="font-size:13px">${esc(d.n)}:</span> ` +
+        (gr
+          ? `<button class="chip${v === 'g' ? ' on' : ''}" data-a="dxslot" data-v="g"` +
+            ` title="Uso grátis (1× por descanso longo)">Grátis · ${d.e(1)}</button> `
+          : '') +
+        (nivel.length
           ? nivel
               .map(l => {
                 const L2 = String(l)[0] === 'p' ? +String(l).slice(1) : l;
                 return (
-                  `<button class="chip${v === String(l) ? ' on' : ''}" data-a="dxslot" data-v="${l}" title="${esc(d.q)}">${String(l)[0] === 'p' ? 'Pacto ' + L2 : L2}º` +
-                  ` · ${d.e(L2)}</button>`
+                  `<button class="chip${v === String(l) ? ' on' : ''}" data-a="dxslot" data-v="${l}"` +
+                  ` title="${esc(d.q)}">${String(l)[0] === 'p' ? 'Pacto ' + L2 : L2}º · ${d.e(L2)}</button>`
                 );
               })
               .join('') +
             (v
-              ? ` <button class="chip${ficha.dmgX.smiteMV ? ' on' : ''}" data-a="dxtog" data-v="smiteMV" title="Morto-vivo ou corruptor: +1d8">vs. morto-vivo/corruptor` +
-                ` +1d8</button>`
+              ? ` ` +
+                `<button class="chip${ficha.dmgX.smiteMV ? ' on' : ''}" data-a="dxtog" data-v="smiteMV"` +
+                ` title="Morto-vivo ou corruptor: +1d8">vs. morto-vivo/corruptor +1d8</button>`
               : '')
-          : '<span class="mute" style="font-size:13px">sem espaços de magia livres</span>'
-      }</div>`;
+          : '<span class="mute" style="font-size:13px">sem espaços de magia livres</span>') +
+        `</div>`
+      );
     }
-    return `<button class="chip${on ? ' on' : ''}" data-a="dxtog" data-v="${d.id}" title="${esc(d.q)}">${on ? '✓ ' : ''}${esc(d.n)}${esc(ex)}</button>${d.cust ? `<button class="chip" data-a="dxrm" data-v="${d.id}" title="Apagar" aria-label="Apagar ${esc(d.n)}">✕</button>` : ''}`;
+    return (
+      `<button class="chip${on ? ' on' : ''}" data-a="dxtog" data-v="${d.id}"` +
+      ` title="${esc(d.q)}">${on ? '✓ ' : ''}${esc(d.n)}${esc(ex)}</button>` +
+      (d.cust ? `<button class="chip" data-a="dxrm" data-v="${d.id}" title="Apagar" aria-label="Apagar ${esc(d.n)}">✕</button>` : '')
+    );
   }).join('');
   const ativos = L.filter(d => danoExtraLigado(ficha, d) && !d.slot);
   return (
-    `<div style="margin-bottom:12px"><div class="mute dica" style="font-size:13px;margin-bottom:6px">Bônus de combate — ligue o que vale` +
-    ` agora e o ataque e o dano já rolam com eles:</div>` +
-    `<div class="chips">${chips}<button class="chip" data-a="dxnovo">+ Personalizado</button></div>${situacaoConfigHTML(ficha, contas)}${reacaoConfigHTML(ficha, contas)}${ativos.length ? `<ul class="mute" style="font-size:12px;margin:6px 0 0;padding-left:18px">${ativos.map(d => `<li><b>${esc(d.n)}</b>: ${esc(d.q)}</li>`).join('')}</ul>` : ''}</div>`
+    `<div style="margin-bottom:12px">` +
+    `<div class="mute dica" style="font-size:13px;margin-bottom:6px">Bônus de combate — ligue o que vale agora e o ataque e` +
+    ` o dano já rolam com eles:</div><div class="chips">${chips}` +
+    `<button class="chip" data-a="dxnovo">+ Personalizado</button>` +
+    `</div>${situacaoConfigHTML(ficha, contas)}${reacaoConfigHTML(ficha, contas)}` +
+    (ativos.length
+      ? `<ul class="mute" style="font-size:12px;margin:6px 0 0;padding-left:18px">` +
+        ativos.map(d => `<li><b>${esc(d.n)}</b>: ${esc(d.q)}</li>`).join('') +
+        `</ul>`
+      : '') +
+    `</div>`
   );
 }
 function contaDoAtaque(ficha, w, contas) {

@@ -82,22 +82,24 @@ function geradorHTML() {
     .concat(lista.map(x => [x.k, x.n + (x.hb ? ' ✦' : x.forja ? ' ◆' : '')]))
     .map(
       ([k, n]) =>
-        `<button class="chip${gerador.tipo === k ? ' on' : ''}" data-a="cpgTipo" data-v="${k}" aria-pressed="${gerador.tipo === k}">${esc(n)}</button>`
+        `<button class="chip${gerador.tipo === k ? ' on' : ''}" data-a="cpgTipo" data-v="${k}"` + ` aria-pressed="${gerador.tipo === k}">${esc(n)}</button>`
     )
     .join('');
   const escolhido = gerador.tipo && cpIniciativaDe(gerador.tipo);
   return (
-    `<div class="cpger"><h3>🎲 Gerar inimigos</h3><p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro, dos` +
-    ` criados pela Forja no mesmo formato (◆) e dos PNJs da sua Oficina (✦).` +
-    ` Cada um ganha um apelido. Depois, toque num token e use <b>Editar inimigo</b> para ajustar.</p>` +
-    `<label>Encontro pronto</label><div class="chips">${encontrosHTML()}</div>` +
-    `<label>Nível</label><div class="chips">${niveis}</div><label style="margin-top:10px">Tipo</label><div class="chips cpgtipos">${tipos}</div>` +
-    `<p class="mute cpgres">${escolhido ? cpIniciativaResumo(escolhido.k) : lista.length + ' tipos nesse nível: cada token sorteia um.'}</p>` +
-    `<div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label>Quantos<input id="cpg-q" type="number" min="1" max="12" value="${gerador.quantos}"` +
-    (` inputmode="numeric" style="width:90px"></label><label class="row" style="gap:6px;align-items:center">` +
-      `<input type="checkbox" id="cpg-oc"${gerador.escondidos ? ' checked' : ''}>`) +
-    ` Escondidos dos jogadores</label></div>` +
-    `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-a="fechamodal">Fechar</button>` +
+    `<div class="cpger"><h3>🎲 Gerar inimigos</h3>` +
+    `<p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro, dos criados pela Forja no mesmo` +
+    ` formato (◆) e dos PNJs da sua Oficina (✦). Cada um ganha um apelido. Depois, toque num token e use ` +
+    `<b>Editar inimigo</b> para ajustar.</p><label>Encontro pronto</label><div class="chips">${encontrosHTML()}</div>` +
+    `<label>Nível</label><div class="chips">${niveis}</div><label style="margin-top:10px">Tipo</label>` +
+    `<div class="chips cpgtipos">${tipos}</div><p class="mute cpgres">` +
+    (escolhido ? cpIniciativaResumo(escolhido.k) : lista.length + ' tipos nesse nível: cada token sorteia um.') +
+    `</p><div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label>Quantos` +
+    `<input id="cpg-q" type="number" min="1" max="12" value="${gerador.quantos}" inputmode="numeric" style="width:90px">` +
+    `</label><label class="row" style="gap:6px;align-items:center">` +
+    `<input type="checkbox" id="cpg-oc"${gerador.escondidos ? ' checked' : ''}> Escondidos dos jogadores</label></div>` +
+    `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button>` +
     `<button class="btn pri" data-a="cpgGera"${lista.length ? '' : ' disabled'}>🎲 Gerar e pôr no mapa</button></div></div>`
   );
 }
@@ -197,16 +199,23 @@ async function gerar() {
 /* ---------- editor de um inimigo do mapa ---------- */
 const TIPOS_DE_ARMA = () => [...Object.entries(CP_DV_POR_ALCANCE), ...Object.entries(CP_CORPO_A_CORPO)];
 function campo(id, rotulo, valor, tipo = 'number', extra = '') {
-  return `<label>${rotulo}<input id="cpe-${id}" type="${tipo}" value="${esc(String(valor ?? ''))}"${tipo === 'number' ? ' inputmode="numeric"' : ''}${extra}></label>`;
+  return (
+    `<label>${rotulo}` +
+    `<input id="cpe-${id}" type="${tipo}"` +
+    ` value="${esc(String(valor ?? ''))}"${tipo === 'number' ? ' inputmode="numeric"' : ''}${extra}></label>`
+  );
 }
 function armaHTML(arma, i) {
   const tipos = TIPOS_DE_ARMA()
     .map(([k, v]) => `<option value="${k}"${(arma.tp || 'pistola') === k ? ' selected' : ''}>${esc(v[0])}</option>`)
     .join('');
   return (
-    `<div class="cpe-arma">${campo('w' + i + 'n', 'Arma ' + (i + 1), arma.n || '', 'text', ' placeholder="Nome (vazio = sem arma)" maxlength="60"')}` +
-    `<label>Tipo<select id="cpe-w${i}t">${tipos}</select></label>${campo('w' + i + 'd', 'Dano', arma.dano || '', 'text', ' placeholder="2d6" maxlength="20"')}` +
-    `${campo('w' + i + 'b', 'Base', arma.base ?? '')}${campo('w' + i + 'r', 'CDT', arma.cdt ?? 1)}${campo('w' + i + 'c', 'Pente', arma.cap ?? '')}</div>`
+    `<div class="cpe-arma">` +
+    campo('w' + i + 'n', 'Arma ' + (i + 1), arma.n || '', 'text', ' placeholder="Nome (vazio = sem arma)" maxlength="60"') +
+    `<label>Tipo<select id="cpe-w${i}t">${tipos}</select></label>` +
+    campo('w' + i + 'd', 'Dano', arma.dano || '', 'text', ' placeholder="2d6" maxlength="20"') +
+    `${campo('w' + i + 'b', 'Base', arma.base ?? '')}${campo('w' + i + 'r', 'CDT', arma.cdt ?? 1)}${campo('w' + i + 'c', 'Pente', arma.cap ?? '')}` +
+    `</div>`
   );
 }
 function editorHTML(token) {
@@ -216,14 +225,15 @@ function editorHTML(token) {
   while (armas.length < MAXIMO_DE_ARMAS) armas.push({});
   const niveis = NIVEIS.map(([k, n]) => `<option value="${k}"${nivelAtual === k ? ' selected' : ''}>${n}</option>`).join('');
   return (
-    `<div class="cpger"><h3>✏ Editar inimigo</h3><div class="cpe-grade">${campo('nome', 'Nome', infoDoToken(token).nome, 'text', ' maxlength="40"')}` +
-    `${campo('hp', 'PV agora', dados.hp ?? dados.max ?? '')}${campo('max', 'PV máximo', dados.max ?? '')}${campo('ca', 'PB do corpo', dados.ca ?? '')}` +
-    `${campo('cab', 'PB da cabeça', dados.cab ?? '')}${campo('ref', 'REF', dados.ref ?? '')}${campo('esq', 'Evasão (base)', dados.esq ?? '')}` +
-    (`${campo('mov', 'MOV', dados.mov ?? '')}${campo('tco', 'TCO', dados.tco ?? '')}<label>Nível (se guardar como PNJ)<select id="cpe-nivel">` +
-      `${niveis}</select></label></div>`) +
+    `<div class="cpger"><h3>✏ Editar inimigo</h3><div class="cpe-grade">` +
+    campo('nome', 'Nome', infoDoToken(token).nome, 'text', ' maxlength="40"') +
+    `${campo('hp', 'PV agora', dados.hp ?? dados.max ?? '')}${campo('max', 'PV máximo', dados.max ?? '')}${campo('ca', 'PB do corpo', dados.ca ?? '')}${campo('cab', 'PB da cabeça', dados.cab ?? '')}${campo('ref', 'REF', dados.ref ?? '')}${campo('esq', 'Evasão (base)', dados.esq ?? '')}${campo('mov', 'MOV', dados.mov ?? '')}${campo('tco', 'TCO', dados.tco ?? '')}` +
+    `<label>Nível (se guardar como PNJ)<select id="cpe-nivel">${niveis}</select></label></div>` +
     `<h4 style="margin:14px 0 6px">Armas</h4>${armas.slice(0, MAXIMO_DE_ARMAS).map(armaHTML).join('')}` +
-    `<label style="margin-top:10px">Nota<textarea id="cpe-nota" maxlength="300" rows="2">${esc(dados.nota || '')}</textarea></label>` +
-    `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `<label style="margin-top:10px">Nota` +
+    `<textarea id="cpe-nota" maxlength="300" rows="2">${esc(dados.nota || '')}</textarea></label>` +
+    `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap">` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button>` +
     `<button class="btn" data-a="cpeOficina" data-v="${esc(token.id)}">💾 Salvar e guardar na Oficina</button>` +
     `<button class="btn pri" data-a="cpeSalva" data-v="${esc(token.id)}">Salvar</button></div></div>`
   );

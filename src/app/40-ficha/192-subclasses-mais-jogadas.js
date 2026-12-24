@@ -577,25 +577,31 @@ function botoesExtrasDoRecurso(ficha, recurso, restam) {
   if (recurso.id === 'canal_c' && temSubclasse(ficha, 'clerigo', 'crepusculo', 2, 3))
     return (
       `<button class="btn sm" data-a="santuario"${desligado} title="PV temporários para aliados a até 9 m">Santuário</button>` +
-      `<button class="btn sm" data-a="santuario" data-v="1" title="Mais uma rodada do santuário (sem gastar)">De novo</button>`
+      `<button class="btn sm" data-a="santuario" data-v="1"` +
+      ` title="Mais uma rodada do santuário (sem gastar)">De novo</button>`
     );
   if (recurso.n === 'Espírito Guerreiro' && /samurai$/.test(subclasseDe(ficha, 'guerreiro') || ''))
     return `<button class="btn sm" data-a="espguerreiro"${desligado} title="Vantagem nos ataques e PV temporários">Usar</button>`;
   if (recurso.id === 'forma' && temSubclasse(ficha, 'druida', 'mar', 99, 3))
     return `<button class="btn sm" data-a="iramar"${desligado} title="Borrifo do mar: CON ou frio e empurrão">Ira do Mar</button>`;
   if (recurso.id === 'forma' && temSubclasse(ficha, 'druida', 'terra', 99, 3))
-    return `<button class="btn sm" data-a="ajudaterra"${desligado} title="Esfera de 3 m: CON ou dano necrótico; um aliado nela se cura">Ajuda da Terra</button>`;
+    return (
+      `<button class="btn sm" data-a="ajudaterra"${desligado}` + ` title="Esfera de 3 m: CON ou dano necrótico; um aliado nela se cura">Ajuda da Terra</button>`
+    );
   if (recurso.n === 'Espírito Totêmico' && temSubclasse(ficha, 'druida', 'pastor', 2, 99))
     return (
       `<button class="btn sm" data-a="espurso"${desligado} title="Urso: PV temporários para os aliados na aura">Urso</button>` +
-      `<button class="btn sm" data-a="esppastor" data-v="falcao"${desligado} title="Falcão: reação para dar vantagem num ataque na aura">Falcão</button>` +
-      `<button class="btn sm" data-a="esppastor" data-v="unicornio"${desligado} title="Unicórnio: magias de cura também curam a aura">Unicórnio</button>`
+      `<button class="btn sm" data-a="esppastor" data-v="falcao"${desligado}` +
+      ` title="Falcão: reação para dar vantagem num ataque na aura">Falcão</button>` +
+      `<button class="btn sm" data-a="esppastor" data-v="unicornio"${desligado}` +
+      ` title="Unicórnio: magias de cura também curam a aura">Unicórnio</button>`
     );
   if ((recurso.id === 'pressagio' || recurso.n === nomeDoPressagio(ficha)) && SESSAO && pressagioLivres(ficha).length)
     return [...new Set(pressagioLivres(ficha))]
       .map(
         v =>
-          `<button class="btn sm" data-a="pressagiooutro" data-v="${v}" title="Dar este valor ao alvo marcado: a próxima salvaguarda ou ataque dele usa ${v}">🔮 ${v}</button>`
+          `<button class="btn sm" data-a="pressagiooutro" data-v="${v}"` +
+          ` title="Dar este valor ao alvo marcado: a próxima salvaguarda ou ataque dele usa ${v}">🔮 ${v}</button>`
       )
       .join('');
   if (recurso.id === 'insp' && temSubclasse(ficha, 'bardo', 'glamour', 3, 3))

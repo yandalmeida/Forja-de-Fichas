@@ -24,8 +24,9 @@ function cpPerseguicaoHTML(motorista, veiculoToken) {
   const conducao = cpBaseConducao(ficha, veiculoToken.dados.veic);
   const precisaAcao = conducao.base <= 9;
   const basico = precisaAcao
-    ? `<button class="btn sm" data-a="cpConduz" data-v="${esc(veiculoToken.dados.veic)}">Manter o controle (DV 10)</button>
-       <small class="mute">Base` + ` ${conducao.base}: dirigir gasta a sua Ação toda rodada.</small>`
+    ? `<button class="btn sm" data-a="cpConduz"` +
+      ` data-v="${esc(veiculoToken.dados.veic)}">Manter o controle (DV 10)</button>\n       ` +
+      `<small class="mute">Base ${conducao.base}: dirigir gasta a sua Ação toda rodada.</small>`
     : `<small class="mute">Base ${conducao.base}: dirigir é só movimento (não gasta a Ação).</small>`;
   /* a escolha fica guardada: o painel do token é redesenhado a cada mudança da mesa e a lista voltaria para a primeira */
   const manobras = (CPR.MANOBRAS || [])
@@ -35,13 +36,11 @@ function cpPerseguicaoHTML(motorista, veiculoToken) {
     })
     .join('');
   return (
-    `<div class="mpmont cpperse">${basico}
-    <span class="row" style="gap:6px;flex-wrap:nowrap"><select data-perseman aria-label="Manobra">${manobras}</select>
-` +
-    `    <button class="btn sm" data-a="cpManobraMesa" data-v="${esc(veiculoToken.dados.veic)}">Manobrar</button>` +
-    `</span>
-    <small class="mute">Manobra gasta a Ação e o Movimento; errar faz perder o controle. Ligar o veículo custa uma Ação e põe` +
-    ` você no topo da iniciativa.</small></div>`
+    `<div class="mpmont cpperse">${basico}\n    <span class="row" style="gap:6px;flex-wrap:nowrap">` +
+    `<select data-perseman aria-label="Manobra">${manobras}</select>\n    ` +
+    `<button class="btn sm" data-a="cpManobraMesa" data-v="${esc(veiculoToken.dados.veic)}">Manobrar</button></span>\n    ` +
+    `<small class="mute">Manobra gasta a Ação e o Movimento; errar faz perder o controle. Ligar o veículo custa uma Ação e` +
+    ` põe você no topo da iniciativa.</small></div>`
   );
 }
 

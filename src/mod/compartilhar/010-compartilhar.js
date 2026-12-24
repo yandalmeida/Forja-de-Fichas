@@ -46,20 +46,17 @@ function compartilharCriacaoHTML(id) {
     l = linkDaCriacao(usuarioLogado.id, id),
     dp = (criacao.deps || []).map(i => CRIACOES[i] && CRIACOES[i].nome).filter(Boolean);
   return (
-    `<h3>Compartilhar ${esc(criacao.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link,` +
-    ` vê a criação e guarda uma cópia na própria Oficina. A sua continua só sua.${dp.length ? ' Vai junto: ' + esc(dp.join(', ')) + '.' : ''}</p>
-` +
-    ` <div class="expr">` +
-    `<input id="cr-l" readonly value="${esc(l)}" aria-label="Link da criação"><button class="btn pri" data-a="crcopia">Copiar link</button>` +
-    (`</div>` +
-      (SESSAO
-        ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SESSAO.nome)}</button>`
-        : '') +
-      `
-` +
-      ` <p class="mute" style="font-size:13px;margin:10px 0 0">O link mostra sempre a versão mais nova. Quem já guardou uma cópia decide se` +
-      ` quer atualizar.</p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:14px">`) +
+    `<h3>Compartilhar ${esc(criacao.nome || 'criação')}</h3>` +
+    `<p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link, vê a criação e guarda uma cópia na` +
+    ` própria Oficina. A sua continua só sua.${dp.length ? ' Vai junto: ' + esc(dp.join(', ')) + '.' : ''}</p>\n ` +
+    `<div class="expr"><input id="cr-l" readonly value="${esc(l)}" aria-label="Link da criação">` +
+    `<button class="btn pri" data-a="crcopia">Copiar link</button></div>` +
+    (SESSAO
+      ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}"` + ` style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SESSAO.nome)}</button>`
+      : '') +
+    `\n ` +
+    `<p class="mute" style="font-size:13px;margin:10px 0 0">O link mostra sempre a versão mais nova. Quem já guardou uma` +
+    ` cópia decide se quer atualizar.</p>\n <div class="row" style="justify-content:space-between;gap:8px;margin-top:14px">` +
     `<button class="btn ghost" data-a="crpara" data-id="${esc(id)}" style="color:var(--acc)">Parar de compartilhar</button>` +
     `<button class="btn pri" data-a="fechamodal">Pronto</button></div>`
   );
@@ -113,15 +110,19 @@ function verCriacaoHTML(criacao) {
   (criacao.etr || []).forEach(x => lista.push(t(x.n || '', x.t || ' ')));
   if (criacao.tipo === 'tab')
     lista.push(
-      `<ol style="margin:8px 0 0;padding-left:22px">${tabelaLinhas(criacao)
-        .slice(0, 100)
-        .map(x => `<li>${esc(typeof x === 'string' ? x : x.t || x.n || x[1] || '')}</li>`)
-        .join('')}</ol>`
+      `<ol style="margin:8px 0 0;padding-left:22px">` +
+        tabelaLinhas(criacao)
+          .slice(0, 100)
+          .map(x => `<li>${esc(typeof x === 'string' ? x : x.t || x.n || x[1] || '')}</li>`)
+          .join('') +
+        `</ol>`
     );
   if (criacao.r) lista.push(`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(criacao.r)}</p>`);
   if (criacao.uso) lista.push(t('Uso', criacao.uso));
   return (
-    `<div class="cabecr"><h3 style="margin:0">${esc(criacao.nome)}</h3><p class="mute" style="margin:2px 0 0">${esc(TIPOS[criacao.tipo][0])} · ${esc(
+    `<div class="cabecr"><h3 style="margin:0">${esc(criacao.nome)}</h3>` +
+    `<p class="mute" style="margin:2px 0 0">${esc(TIPOS[criacao.tipo][0])} · ` +
+    esc(
       (() => {
         try {
           return descricaoDaCriacao(criacao);
@@ -129,7 +130,8 @@ function verCriacaoHTML(criacao) {
           return '';
         }
       })()
-    )}</p>` + `</div>${lista.join('')}`
+    ) +
+    `</p></div>${lista.join('')}`
   );
 }
 async function abreCriacaoRecebida(u, i) {
@@ -139,9 +141,10 @@ async function abreCriacaoRecebida(u, i) {
     setTimeout(() => {
       if (!usuarioLogado && criacaoPendente && !$('#loginTela'))
         abreJanela(
-          '<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p><div ' +
-            'class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="fechamodal">Agora ' +
-            'não</button><button class="btn pri" data-a="conta">Entrar</button></div>'
+          `<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p>` +
+            `<div class="row" style="justify-content:flex-end;gap:8px">` +
+            `<button class="btn ghost" data-a="fechamodal">Agora não</button>` +
+            `<button class="btn pri" data-a="conta">Entrar</button></div>`
         );
     }, 3000);
     return;
@@ -150,8 +153,9 @@ async function abreCriacaoRecebida(u, i) {
   if (u === usuarioLogado.id && CRIACOES[i] && !CRIACOES[i].deleted) {
     abreJanela(
       verCriacaoHTML({ ...(CRIACOES[i].tipo === 'mon' ? monstroVazio() : {}), ...CRIACOES[i] }) +
-        ('<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button ' +
-          'class="btn pri" data-a="fechamodal">Fechar</button></div>')
+        `<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p>` +
+        `<div class="row" style="justify-content:flex-end;margin-top:12px">` +
+        `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
     return;
   }
@@ -165,21 +169,20 @@ async function abreCriacaoRecebida(u, i) {
       novo = c && (+d.updatedAt || 0) > (+c.origem.v || 0),
       at = d.autor ? String(d.autor).slice(0, 30) : '';
     abreJanela(
-      verCriacaoHTML(h) +
-        (`<p class="mute" style="margin:14px 0 0">${at ? 'Criação de <b>' + esc(at) + '</b>. ' : ''}<span class="selo s-hb">Homebrew</span>` +
-          (c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : '') +
-          `</p>` +
-          (`<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Fechar</button>` +
-            (c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : '') +
-            `<button` +
-            ` class="btn${c ? '' : ' pri'}" data-a="crguarda">${c ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button>`) +
-          `</div>`)
+      `${verCriacaoHTML(h)}` +
+        `<p class="mute" style="margin:14px 0 0">${at ? `Criação de <b>${esc(at)}</b>. ` : ''}` +
+        `<span class="selo s-hb">Homebrew</span>` +
+        (c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : '') +
+        `</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px">` +
+        `<button class="btn ghost" data-a="fechamodal">Fechar</button>` +
+        (c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : '') +
+        `<button class="btn${c ? '' : ' pri'}"` +
+        ` data-a="crguarda">${c ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button></div>`
     );
   } catch (e) {
     abreJanela(
-      '<h3>Criação não encontrada</h3><p>O link pode estar errado, ou quem criou parou de ' +
-        'compartilhar.</p><div class="row" style="justify-content:flex-end"><button class="btn ' +
-        'pri" data-a="fechamodal">Fechar</button></div>'
+      `<h3>Criação não encontrada</h3><p>O link pode estar errado, ou quem criou parou de compartilhar.</p>` +
+        `<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
   }
 }

@@ -230,12 +230,14 @@ function cpExecFichaDoLivroHTML(membro) {
   }).join('');
   const pv = cpExecPvDe(atributos);
   const pericias = cargo.pericias.map(([nivel, lista]) => `<li><span>${esc(lista)}</span><b>+${nivel}</b></li>`).join('');
-  return `<details class="cpexecliv"><summary>${esc(cargo.n)} do livro · linha ${membro.l} · PV ${pv} (gravemente ferido em ${Math.ceil(pv / 2)})</summary>
-  <p class="mute" style="margin:4px 0;font-size:13px">${esc(cargo.funcao)}</p>
-  <div class="row" style="gap:4px;flex-wrap:wrap">${rotulos}</div>
-  <ul class="cprevl">${pericias}</ul>
-  <p style="margin:4px 0;font-size:13px"><b>Cyberware:</b> ${esc(cargo.cyber)}</p>
-  <p style="margin:4px 0;font-size:13px"><b>Equipamento:</b> ${esc(cargo.equip)}</p></details>`;
+  return (
+    `<details class="cpexecliv">` +
+    `<summary>${esc(cargo.n)} do livro · linha ${membro.l} · PV ${pv} (gravemente ferido em ${Math.ceil(pv / 2)})` +
+    `</summary>\n  <p class="mute" style="margin:4px 0;font-size:13px">${esc(cargo.funcao)}</p>\n  ` +
+    `<div class="row" style="gap:4px;flex-wrap:wrap">${rotulos}</div>\n  <ul class="cprevl">${pericias}</ul>\n  ` +
+    `<p style="margin:4px 0;font-size:13px"><b>Cyberware:</b> ${esc(cargo.cyber)}</p>\n  ` +
+    `<p style="margin:4px 0;font-size:13px"><b>Equipamento:</b> ${esc(cargo.equip)}</p></details>`
+  );
 }
 
 function cpExecGerarHTML() {
@@ -243,21 +245,26 @@ function cpExecGerarHTML() {
     .map(([chave, cargo]) => `<option value="${chave}">${esc(cargo.n)}</option>`)
     .join('');
   return (
-    `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><label class="mute" for="cpExecCargo" style="font-size:13px">Gerar` +
-    ` pelo livro:</label>
-  <select id="cpExecCargo" aria-label="Cargo do novo membro">${opcoes}</select>` +
-    `${cpBotaoHTML('cpExecGera', '🎲 Gerar membro', '', 'btn sm pri')}</div>`
+    `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">` +
+    `<label class="mute" for="cpExecCargo" style="font-size:13px">Gerar pelo livro:</label>\n  ` +
+    `<select id="cpExecCargo" aria-label="Cargo do novo membro">${opcoes}</select>` +
+    cpBotaoHTML('cpExecGera', '🎲 Gerar membro', '', 'btn sm pri') +
+    `</div>`
   );
 }
 
 /* a lista de faixas até o nível atual, marcando a mais nova */
 function cpFaixasAteHTML(faixas, nivel, texto) {
-  return `<ul class="cprevl">${faixas
-    .map(faixa => {
-      const liberada = faixa[0] <= Math.max(1, nivel);
-      return `<li${liberada ? '' : ' class="mute"'}><span>${texto(faixa)}</span><b style="white-space:nowrap">${faixa[0]}</b></li>`;
-    })
-    .join('')}</ul>`;
+  return (
+    `<ul class="cprevl">` +
+    faixas
+      .map(faixa => {
+        const liberada = faixa[0] <= Math.max(1, nivel);
+        return `<li${liberada ? '' : ' class="mute"'}><span>${texto(faixa)}</span><b style="white-space:nowrap">${faixa[0]}</b></li>`;
+      })
+      .join('') +
+    `</ul>`
+  );
 }
 
 function cpRockerboyHTML(f) {
@@ -266,12 +273,11 @@ function cpRockerboyHTML(f) {
     cpBotaoHTML('cpRockImpacto', `🎲 ${nome} · DV${dv}`, `data-k="${chave}"`, 'btn sm' + (chave === 'um' ? ' pri' : ''))
   ).join('');
   return (
-    `<div class="card cpbox" id="cprock"><h3>Impacto Carismático</h3>
-  <p class="mute" style="margin:0;font-size:13px">Rola o nível (` +
-    `${nivel}) + 1d10 contra o tamanho do público. Só funciona com fãs; gente nova vira fã fora de combate, e nunca quem já não gosta de` +
-    ` você. Se o favor não cabe no seu nível, falha sozinho. Se falhar, esses fãs não fazem o mesmo favor por uma semana.</p>
-  <div class="row"` +
-    ` style="gap:6px;flex-wrap:wrap">${botoes}</div></div>`
+    `<div class="card cpbox" id="cprock"><h3>Impacto Carismático</h3>\n  ` +
+    `<p class="mute" style="margin:0;font-size:13px">Rola o nível (${nivel}) + 1d10 contra o tamanho do público. Só` +
+    ` funciona com fãs; gente nova vira fã fora de combate, e nunca quem já não gosta de você. Se o favor não cabe no seu` +
+    ` nível, falha sozinho. Se falhar, esses fãs não fazem o mesmo favor por uma semana.</p>\n  ` +
+    `<div class="row" style="gap:6px;flex-wrap:wrap">${botoes}</div></div>`
   );
 }
 
@@ -285,21 +291,17 @@ function cpMidiaHTML(ficha, c) {
   const linhasRumor = CP_MIDIA_RUMOR.map(([nome, dvAtivo, dvPassivo]) => `<tr><td>${nome}</td><td>${dvAtivo}</td><td>${dvPassivo}</td></tr>`).join('');
   return (
     `<div class="card cpbox" id="cpmidia"><div class="row" style="justify-content:space-between;align-items:center">` +
-    `<h3>Credibilidade</h3><span class="chip">${chance} em 10 acreditam</span></div>
-  <p class="mute" style="margin:0;font-size:13px">Ao` +
-    ` publicar, role 1d10: tirando ${chance} ou menos (mais o bônus das provas, até +3), o público acredita. Sorte não vale aqui.</p>
-  <div` +
-    ` class="row" style="gap:6px;flex-wrap:wrap">${provas}</div></div>
-  <div class="card cpbox"><h3>Rumores</h3>
-  <p class="mute" style="margin:0;font-size:13px">Duas` +
-    ` vezes por semana o mestre rola Credibilidade + 1d10 para ver se um rumor chega a você sozinho. Para ir atrás de um, role atributo +` +
-    ` perícia (como Percepção ou Conversação) contra o DV ativo.</p>
-  <table class="cptab"><tr><th>Rumor</th>` +
-    `<th>DV ativo</th><th>DV passivo</th></tr>${linhasRumor}</table>
-  <div class="row" style="gap:6px;flex-wrap:wrap">` +
-    `${cpBotaoHTML('cpMidiaPassivo', '🎲 Rumor passivo (' + nivel + ' + 1d10)', '', 'btn sm')}` +
-    `${rumorAtivo ? cpBotaoHTML('cpRola', '🎲 Percepção (' + rumorAtivo + ')', 'data-k="percepcao"', 'btn sm') : ''}</div>` +
-    `</div>`
+    `<h3>Credibilidade</h3><span class="chip">${chance} em 10 acreditam</span></div>\n  ` +
+    `<p class="mute" style="margin:0;font-size:13px">Ao publicar, role 1d10: tirando ${chance} ou menos (mais o bônus das` +
+    ` provas, até +3), o público acredita. Sorte não vale aqui.</p>\n  ` +
+    `<div class="row" style="gap:6px;flex-wrap:wrap">${provas}</div></div>\n  <div class="card cpbox"><h3>Rumores</h3>\n  ` +
+    `<p class="mute" style="margin:0;font-size:13px">Duas vezes por semana o mestre rola Credibilidade + 1d10 para ver se` +
+    ` um rumor chega a você sozinho. Para ir atrás de um, role atributo + perícia (como Percepção ou Conversação) contra o` +
+    ` DV ativo.</p>\n  <table class="cptab"><tr><th>Rumor</th><th>DV ativo</th>` +
+    `<th>DV passivo</th></tr>${linhasRumor}</table>\n  <div class="row" style="gap:6px;flex-wrap:wrap">` +
+    cpBotaoHTML('cpMidiaPassivo', '🎲 Rumor passivo (' + nivel + ' + 1d10)', '', 'btn sm') +
+    (rumorAtivo ? cpBotaoHTML('cpRola', '🎲 Percepção (' + rumorAtivo + ')', 'data-k="percepcao"', 'btn sm') : '') +
+    `</div></div>`
   );
 }
 
@@ -307,14 +309,14 @@ function cpFixerHTML(f, c) {
   const nivel = f.cp.hab;
   const base = cpFixerBase(f, c);
   return (
-    `<div class="card cpbox" id="cpfixer"><h3>Pechincha</h3>
-  <p class="mute" style="margin:0;font-size:13px">FRI + Negociação + nível do` +
-    ` papel + 1d10, contra a mesma rolagem do outro lado (que só soma o nível se também for Fixer). Ganhando, fecha um negócio do seu nível` +
-    ` ou abaixo.</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap">` +
-    `${cpBotaoHTML('cpFixerPechincha', '🎲 Pechinchar (' + base + ')', '', 'btn pri')}</div></div>
-  <div class="card cpbox">` +
-    `<h3>Alcance da rede</h3>${cpFaixasAteHTML(CP_FIXER_FAIXAS, nivel, faixa => `<b>${esc(faixa[1])}</b> ${esc(faixa[2])}`)}</div>`
+    `<div class="card cpbox" id="cpfixer"><h3>Pechincha</h3>\n  ` +
+    `<p class="mute" style="margin:0;font-size:13px">FRI + Negociação + nível do papel + 1d10, contra a mesma rolagem do` +
+    ` outro lado (que só soma o nível se também for Fixer). Ganhando, fecha um negócio do seu nível ou abaixo.</p>\n  ` +
+    `<div class="row" style="gap:6px;flex-wrap:wrap">` +
+    cpBotaoHTML('cpFixerPechincha', '🎲 Pechinchar (' + base + ')', '', 'btn pri') +
+    `</div></div>\n  <div class="card cpbox"><h3>Alcance da rede</h3>` +
+    cpFaixasAteHTML(CP_FIXER_FAIXAS, nivel, faixa => `<b>${esc(faixa[1])}</b> ${esc(faixa[2])}`) +
+    `</div>`
   );
 }
 
@@ -330,17 +332,19 @@ function cpExecHTML(f) {
     .map((membro, i) => {
       const traiu = membro.leal <= 0;
       return (
-        `<div class="cplis cpexec"><div class="cplisl">${cpCampoHTML('equipe.' + i + '.n', membro.n, { ph: 'Nome', lab: 'Nome' })}` +
-        `${cpCampoHTML('equipe.' + i + '.cargo', membro.cargo, { ph: 'Trabalho de fachada (assistente, manobrista…)', lab: 'Trabalho de fachada' })}` +
-        `${cpCampoHTML('equipe.' + i + '.oculto', membro.oculto, { ph: 'Trabalho de verdade (guarda-costas, netrunner…)', lab: 'Trabalho de verdade' })}</div>
-` +
-        `      <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="chip${traiu ? ' cpruim' : ''}">Lealdade <b>` +
-        `${membro.leal}</b></span>${cpBotaoHTML('cpExecLeal', '−', 'data-i="' + i + '" data-v="-1" aria-label="Tirar Lealdade"', 'btn sm ghost')}` +
-        `${cpBotaoHTML('cpExecLeal', '+', 'data-i="' + i + '" data-v="1" aria-label="Dar Lealdade"', 'btn sm ghost')}` +
-        `${cpBotaoHTML('cpExecPedido', '🎲 Pedido fora do comum', 'data-i="' + i + '"', 'btn sm')}` +
-        `${cpBotaoHTML('cpExecTira', '✕', 'data-i="' + i + '" aria-label="Tirar da equipe"', 'btn sm ghost')}</div>
-      ` +
-        (traiu ? '<p class="cpruim" style="margin:0;font-size:13px">Com Lealdade 0 ou menos, essa pessoa ' + 'trabalha contra você.</p>' : '') +
+        `<div class="cplis cpexec"><div class="cplisl">` +
+        cpCampoHTML('equipe.' + i + '.n', membro.n, { ph: 'Nome', lab: 'Nome' }) +
+        cpCampoHTML('equipe.' + i + '.cargo', membro.cargo, { ph: 'Trabalho de fachada (assistente, manobrista…)', lab: 'Trabalho de fachada' }) +
+        cpCampoHTML('equipe.' + i + '.oculto', membro.oculto, { ph: 'Trabalho de verdade (guarda-costas, netrunner…)', lab: 'Trabalho de verdade' }) +
+        `</div>\n      ` +
+        `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">` +
+        `<span class="chip${traiu ? ' cpruim' : ''}">Lealdade <b>${membro.leal}</b></span>` +
+        cpBotaoHTML('cpExecLeal', '−', 'data-i="' + i + '" data-v="-1" aria-label="Tirar Lealdade"', 'btn sm ghost') +
+        cpBotaoHTML('cpExecLeal', '+', 'data-i="' + i + '" data-v="1" aria-label="Dar Lealdade"', 'btn sm ghost') +
+        cpBotaoHTML('cpExecPedido', '🎲 Pedido fora do comum', 'data-i="' + i + '"', 'btn sm') +
+        cpBotaoHTML('cpExecTira', '✕', 'data-i="' + i + '" aria-label="Tirar da equipe"', 'btn sm ghost') +
+        `</div>\n      ` +
+        (traiu ? '<p class="cpruim" style="margin:0;font-size:13px">Com Lealdade 0 ou menos, essa pessoa trabalha contra você.</p>' : '') +
         `${cpExecFichaDoLivroHTML(membro)}</div>`
       );
     })
@@ -348,25 +352,25 @@ function cpExecHTML(f) {
   const podeContratar = equipe.length < CP_EXEC_MAX_EQUIPE;
   const tabelaLeal = CP_EXEC_LEALDADE.map(([texto, valor]) => `<tr><td>${esc(texto)}</td><td>${valor > 0 ? '+' + valor : valor}</td></tr>`).join('');
   return (
-    `<div class="card cpbox" id="cpexec"><div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">` +
-    `<h3>Equipe</h3><span class="chip">${equipe.length} de ${vagas} da corporação</span></div>
-  <p class="mute" style="margin:0;font-size:13px">Gere` +
-    ` pelo livro (escolha o cargo; os atributos saem de 1d6 na tabela dele) ou crie em branco. O mestre controla a equipe; ninguém ganha` +
-    ` Pontos de Melhoria nem usa armadura além da Blindagem Leve. A Lealdade inicial é 1d6+1. Quem substitui um membro perdido começa com` +
-    ` 1 e custa 200 eb ao RH. Entre sessões a Lealdade vai até 10; abaixo de 0 no fim da sessão, a pessoa vai embora.</p>
-  ` +
-    `${membros || '<p class="mute" style="margin:0">Ninguém na equipe ainda.</p>'}
-  ${podeContratar && !soLeitura ? cpExecGerarHTML() : ''}
-  ` +
+    `<div class="card cpbox" id="cpexec">` +
+    `<div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">` +
+    `<h3>Equipe</h3><span class="chip">${equipe.length} de ${vagas} da corporação</span></div>\n  ` +
+    `<p class="mute" style="margin:0;font-size:13px">Gere pelo livro (escolha o cargo; os atributos saem de 1d6 na tabela` +
+    ` dele) ou crie em branco. O mestre controla a equipe; ninguém ganha Pontos de Melhoria nem usa armadura além da` +
+    ` Blindagem Leve. A Lealdade inicial é 1d6+1. Quem substitui um membro perdido começa com 1 e custa 200 eb ao RH. Entre` +
+    ` sessões a Lealdade vai até 10; abaixo de 0 no fim da sessão, a pessoa vai embora.</p>\n  ` +
+    (membros || '<p class="mute" style="margin:0">Ninguém na equipe ainda.</p>') +
+    `\n  ${podeContratar && !soLeitura ? cpExecGerarHTML() : ''}\n  ` +
     (podeContratar
-      ? `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBotaoHTML('cpExecAdd', '+ Membro em branco (1d6+1)', '', 'btn sm ghost')}` +
-        `${cpBotaoHTML('cpExecAdd', '+ Substituto (Lealdade 1)', 'data-v="1"', 'btn sm ghost')}</div>`
+      ? `<div class="row" style="gap:6px;flex-wrap:wrap">` +
+        cpBotaoHTML('cpExecAdd', '+ Membro em branco (1d6+1)', '', 'btn sm ghost') +
+        cpBotaoHTML('cpExecAdd', '+ Substituto (Lealdade 1)', 'data-v="1"', 'btn sm ghost') +
+        `</div>`
       : '') +
-    `</div>
-  <div class="card cpbox"><h3>O que muda a Lealdade</h3><table class="cptab"><tr><th>Atitude</th>` +
-    `<th>Lealdade</th></tr>${tabelaLeal}</table></div>
-  <div class="card cpbox"><h3>Benefícios da corporação</h3>` +
-    `${cpFaixasAteHTML(CP_EXEC_BENEFICIOS, nivel, faixa => esc(faixa[1]))}</div>`
+    `</div>\n  <div class="card cpbox"><h3>O que muda a Lealdade</h3><table class="cptab"><tr><th>Atitude</th>` +
+    `<th>Lealdade</th></tr>${tabelaLeal}</table></div>\n  <div class="card cpbox"><h3>Benefícios da corporação</h3>` +
+    cpFaixasAteHTML(CP_EXEC_BENEFICIOS, nivel, faixa => esc(faixa[1])) +
+    `</div>`
   );
 }
 
@@ -387,7 +391,7 @@ function cpMostraContraDV(rotulo, base, partes, dv) {
   mostraRolagem({
     label: rotulo + ' · DV' + dv,
     total: rolagem.total,
-    det: cpConta(rolagem, partes) + '<br><b>' + (passou ? 'Conseguiu' : 'Falhou') + '</b>',
+    det: `${cpConta(rolagem, partes)}<br><b>${passou ? 'Conseguiu' : 'Falhou'}</b>`,
     isCrit: rolagem.explode,
     critTxt: rolagem.explode ? 'explodiu' : '',
     nat: rolagem.implode ? 1 : undefined

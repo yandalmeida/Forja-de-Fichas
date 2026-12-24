@@ -96,35 +96,33 @@ async function salvaMapa(img, g = gradeDoMapa()) {
 }
 function janelaDoMapaHTML() {
   return (
-    `<h3>${MAPA.and ? 'Imagem de ' + esc(nomeDoAndar(MAPA.and)) : 'Mapa da sessão'}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Os` +
-    ` tokens continuam onde estão. Depois ajuste a grade em <b>▦ Grade</b>.</p>
- <label class="btn pri" style="cursor:pointer;width:100%">Enviar` +
-    ` imagem do mapa<input type="file" id="mp-f" accept="image/*" hidden>` +
-    (`</label>
- <label class="btn" style="cursor:pointer;width:100%;margin-top:8px">Importar mapa com paredes<input type="file" id="mp-vtt"` +
-      ` accept=".dd2vtt,.uvtt,.df2vtt,.json" hidden>`) +
-    (`</label><p class="mute" style="font-size:13px;margin:6px 0 0">Aceita arquivos Universal VTT (.dd2vtt, .uvtt), como os do Dungeondraft` +
-      (` e do Dungeon Alchemist. Grade, paredes, portas e luzes entram prontas e substituem as atuais.</p>
- ` +
-        (imagensDaMesa.length
-          ? `<label style="margin-top:12px">Ou use uma imagem já enviada na sessão</label><div class="imggrid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:6px;max-height:260px;overflow:auto">` +
-            imagensDaMesa
-              .map(
-                x =>
-                  `<button class="imgcard" data-a="mpdaimg" data-v="${x.id}" title="${esc(x.titulo || x.legenda || '')}">` +
-                  `<img src="${imagemSegura(x.mini)}" alt="${esc(x.titulo || x.legenda || 'Imagem')}">${x.titulo ? `<span><b>${esc(x.titulo)}</b></span>` : ''}</button>`
-              )
-              .join('') +
-            `</div>`
-          : '') +
-        `
-`) +
-      ` <button class="btn ghost" data-a="mpbranco" style="width:100%;margin-top:12px">Usar grade em branco</button>
- <p class="mute" id="mp-st"` +
-      ` style="font-size:13px;margin:8px 0 0">`) +
-    `</p>
- <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-    `</div>`
+    `<h3>` +
+    (MAPA.and ? 'Imagem de ' + esc(nomeDoAndar(MAPA.and)) : 'Mapa da sessão') +
+    `</h3>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">Os tokens continuam onde estão. Depois ajuste a grade em ` +
+    `<b>▦ Grade</b>.</p>\n <label class="btn pri" style="cursor:pointer;width:100%">Enviar imagem do mapa` +
+    `<input type="file" id="mp-f" accept="image/*" hidden></label>\n ` +
+    `<label class="btn" style="cursor:pointer;width:100%;margin-top:8px">Importar mapa com paredes` +
+    `<input type="file" id="mp-vtt" accept=".dd2vtt,.uvtt,.df2vtt,.json" hidden></label>` +
+    `<p class="mute" style="font-size:13px;margin:6px 0 0">Aceita arquivos Universal VTT (.dd2vtt, .uvtt), como os do` +
+    ` Dungeondraft e do Dungeon Alchemist. Grade, paredes, portas e luzes entram prontas e substituem as atuais.</p>\n ` +
+    (imagensDaMesa.length
+      ? `<label style="margin-top:12px">Ou use uma imagem já enviada na sessão</label>` +
+        `<div class="imggrid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:6px;max-height:260px;overflow:auto">` +
+        imagensDaMesa
+          .map(
+            x =>
+              `<button class="imgcard" data-a="mpdaimg" data-v="${x.id}" title="${esc(x.titulo || x.legenda || '')}">` +
+              `<img src="${imagemSegura(x.mini)}"` +
+              ` alt="${esc(x.titulo || x.legenda || 'Imagem')}">${x.titulo ? `<span><b>${esc(x.titulo)}</b></span>` : ''}</button>`
+          )
+          .join('') +
+        `</div>`
+      : '') +
+    `\n <button class="btn ghost" data-a="mpbranco" style="width:100%;margin-top:12px">Usar grade em branco</button>\n ` +
+    `<p class="mute" id="mp-st" style="font-size:13px;margin:8px 0 0"></p>\n ` +
+    `<div class="row" style="justify-content:flex-end;margin-top:8px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 /* ---- galeria de tokens genéricos ---- */
@@ -180,38 +178,35 @@ function tokenBibliotecaHTML() {
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   const P = [...new Set(lista.map(h => h.pasta || 'Geral'))].sort();
   return (
-    `<details id="tk-bib" style="margin-bottom:12px"${lista.length ? ' open' : ''}><summary style="cursor:pointer;font-weight:600">⭐ Sua biblioteca` +
-    ` (${lista.length})</summary>` +
-    (`<div style="margin-top:6px">` +
-      (P.length > 1
-        ? `<div class="chips" style="gap:4px;margin-bottom:6px"><button class="chip on" data-a="tkbpasta" data-v="">Todas</button>` +
-          P.map(p => `<button class="chip" data-a="tkbpasta" data-v="${esc(p)}">📁 ${esc(p)}</button>`).join('') +
-          `</div>`
-        : '') +
-      `
-` +
-      (` <div class="tkgrid" id="tk-bl">` +
-        lista
-          .map(
-            h =>
-              `<div class="tkg" data-p="${esc(h.pasta || 'Geral')}"><button data-a="mptokbib" data-id="${esc(h.id)}" title="Colocar ${esc(h.nome)} no` +
-              (` mapa">` +
-                (h.img
-                  ? `<img class="tkgi" src="${imagemSegura(h.img)}" alt="">`
-                  : `<span class="tkgi" style="background:${esc(h.cor || '#b3263a')}">${esc((h.nome || '?')[0])}</span>`) +
-                `<span`) +
-              ` class="tkgn">${esc(h.nome || 'Token')}</span>` +
-              `</button><button class="tkgs" data-a="tkbedit" data-id="${esc(h.id)}" title="Editar" aria-label="Editar ${esc(h.nome)}">✏</button>` +
-              `</div>`
-          )
-          .join('') +
-        `<div`) +
-      ` class="tkg">`) +
-    `<button data-a="tkbedit" data-id="" title="Criar um token com sua imagem"><span class="tkgi" style="background:var(--panel2);color:var(--mute)">＋</span>` +
-    (`<span class="tkgn">Novo</span></button></div></div>
- <p class="mute" style="font-size:12px;margin:6px 0 0">Seus tokens, com suas imagens,` +
-      ` organizados em pastas. Também dá para guardar um token do mapa pelo card dele (⭐ Biblioteca).</p>`) +
-    `</div></details>`
+    `<details id="tk-bib" style="margin-bottom:12px"${lista.length ? ' open' : ''}>` +
+    `<summary style="cursor:pointer;font-weight:600">⭐ Sua biblioteca (${lista.length})</summary>` +
+    `<div style="margin-top:6px">` +
+    (P.length > 1
+      ? `<div class="chips" style="gap:4px;margin-bottom:6px">` +
+        `<button class="chip on" data-a="tkbpasta" data-v="">Todas</button>` +
+        P.map(p => `<button class="chip" data-a="tkbpasta" data-v="${esc(p)}">📁 ${esc(p)}</button>`).join('') +
+        `</div>`
+      : '') +
+    `\n <div class="tkgrid" id="tk-bl">` +
+    lista
+      .map(
+        h =>
+          `<div class="tkg" data-p="${esc(h.pasta || 'Geral')}">` +
+          `<button data-a="mptokbib" data-id="${esc(h.id)}" title="Colocar ${esc(h.nome)} no mapa">` +
+          (h.img
+            ? `<img class="tkgi" src="${imagemSegura(h.img)}" alt="">`
+            : `<span class="tkgi" style="background:${esc(h.cor || '#b3263a')}">${esc((h.nome || '?')[0])}</span>`) +
+          `<span class="tkgn">${esc(h.nome || 'Token')}</span></button>` +
+          `<button class="tkgs" data-a="tkbedit" data-id="${esc(h.id)}" title="Editar"` +
+          ` aria-label="Editar ${esc(h.nome)}">✏</button></div>`
+      )
+      .join('') +
+    `<div class="tkg">` +
+    `<button data-a="tkbedit" data-id="" title="Criar um token com sua imagem">` +
+    `<span class="tkgi" style="background:var(--panel2);color:var(--mute)">＋</span>` +
+    `<span class="tkgn">Novo</span></button></div></div>\n ` +
+    `<p class="mute" style="font-size:12px;margin:6px 0 0">Seus tokens, com suas imagens, organizados em pastas. Também dá` +
+    ` para guardar um token do mapa pelo card dele (⭐ Biblioteca).</p></div></details>`
   );
 }
 function bancoDeTokensFiltra() {
@@ -231,31 +226,31 @@ function tokenBibliotecaEditorHTML(id) {
     ];
   imagemDoTokenNovo = h ? h.img || null : null;
   return (
-    `<h3>${h ? 'Editar token' : 'Novo token na biblioteca'}</h3><div class="row" style="gap:10px;align-items:center;margin-bottom:8px">` +
-    (`<span id="tkb-prev">` +
-      (imagemDoTokenNovo
-        ? `<img src="${imagemSegura(imagemDoTokenNovo)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`
-        : '<span class="tkgi" style="width:56px;height:56px;background:var(--panel2)">?</span>') +
-      `</span>`) +
-    `<label class="btn sm" style="cursor:pointer">🖼 ${imagemDoTokenNovo ? 'Trocar imagem' : 'Escolher imagem'}<input type="file" id="tkb-f" accept="image/*" hidden>` +
-    `</label>${imagemDoTokenNovo ? '<button class="btn sm ghost" data-a="tkbsemimg">Sem imagem</button>' : ''}</div>
- <div class="mini">` +
-    `<div style="grid-column:span 2"><label for="tkb-n">Nome</label><input id="tkb-n" maxlength="40" value="${esc(h ? h.nome : '')}">` +
-    `</div><div><label for="tkb-p">Pasta</label><input id="tkb-p" maxlength="30" list="tkb-pl" value="${esc(h ? h.pasta || 'Geral' : 'Geral')}">` +
-    `<datalist id="tkb-pl">${P.map(p => `<option value="${esc(p)}">`).join('')}<option value="Montarias"><option value="Invocações">` +
-    `<option value="Monstros"><option value="Aliados"><option value="Objetos"></datalist></div></div>
- <div class="mini">` +
-    `<div class="tamg"><label for="tkb-t">Tamanho</label>${seletorDeTamanho('id="tkb-t"', h ? +h.tam || 1 : 1)}${caixaDeTamanho(h ? +h.tam || 1 : 1)}</div>` +
-    `<div><label for="tkb-pv">PV</label><input id="tkb-pv" type="number" min="0" value="${esc(h ? h.pv || '' : '')}">` +
-    `</div><div><label for="tkb-ca">CA</label><input id="tkb-ca" type="number" min="0" value="${esc(h && h.ca != null ? h.ca : '')}">` +
-    `</div><div><label for="tkb-c">Cor</label><input id="tkb-c" type="color" value="${esc((h && h.cor) || '#b3263a')}" style="min-height:40px">` +
-    (`</div></div>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
-      (h ? `<button class="btn ghost" data-a="tkbrm" data-id="${esc(h.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
-      `<span` +
-      ` class="row" style="gap:8px">`) +
-    `<button class="btn" data-a="mptoknovo">Voltar</button><button class="btn pri" data-a="tkbsalva" data-id="${esc(h ? h.id : '')}">Salvar</button>` +
-    `</span></div>`
+    `<h3>${h ? 'Editar token' : 'Novo token na biblioteca'}</h3>` +
+    `<div class="row" style="gap:10px;align-items:center;margin-bottom:8px"><span id="tkb-prev">` +
+    (imagemDoTokenNovo
+      ? `<img src="${imagemSegura(imagemDoTokenNovo)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`
+      : '<span class="tkgi" style="width:56px;height:56px;background:var(--panel2)">?</span>') +
+    `</span><label class="btn sm" style="cursor:pointer">🖼 ${imagemDoTokenNovo ? 'Trocar imagem' : 'Escolher imagem'}` +
+    `<input type="file" id="tkb-f" accept="image/*" hidden></label>` +
+    (imagemDoTokenNovo ? '<button class="btn sm ghost" data-a="tkbsemimg">Sem imagem</button>' : '') +
+    `</div>\n <div class="mini"><div style="grid-column:span 2"><label for="tkb-n">Nome</label>` +
+    `<input id="tkb-n" maxlength="40" value="${esc(h ? h.nome : '')}"></div><div><label for="tkb-p">Pasta</label>` +
+    `<input id="tkb-p" maxlength="30" list="tkb-pl" value="${esc(h ? h.pasta || 'Geral' : 'Geral')}">` +
+    `<datalist id="tkb-pl">${P.map(p => `<option value="${esc(p)}">`).join('')}<option value="Montarias">` +
+    `<option value="Invocações"><option value="Monstros"><option value="Aliados">` +
+    `<option value="Objetos"></datalist></div></div>\n <div class="mini"><div class="tamg">` +
+    `<label for="tkb-t">Tamanho` +
+    `</label>${seletorDeTamanho('id="tkb-t"', h ? +h.tam || 1 : 1)}${caixaDeTamanho(h ? +h.tam || 1 : 1)}</div>` +
+    `<div><label for="tkb-pv">PV</label><input id="tkb-pv" type="number" min="0" value="${esc(h ? h.pv || '' : '')}"></div>` +
+    `<div><label for="tkb-ca">CA</label>` +
+    `<input id="tkb-ca" type="number" min="0" value="${esc(h && h.ca != null ? h.ca : '')}"></div>` +
+    `<div><label for="tkb-c">Cor</label>` +
+    `<input id="tkb-c" type="color" value="${esc((h && h.cor) || '#b3263a')}" style="min-height:40px"></div></div>\n ` +
+    `<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
+    (h ? `<button class="btn ghost" data-a="tkbrm" data-id="${esc(h.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
+    `<span class="row" style="gap:8px"><button class="btn" data-a="mptoknovo">Voltar</button>` +
+    `<button class="btn pri" data-a="tkbsalva" data-id="${esc(h ? h.id : '')}">Salvar</button></span></div>`
   );
 }
 let imagemDoTokenNovo = null;
@@ -272,58 +267,62 @@ function mapaTokenJanelaHTML() {
     `<h3>${souMestre ? 'Novo token' : 'Nova invocação'}</h3>` +
     (souMestre
       ? ''
-      : '<p class="mute" style="font-size:13px;margin:0 0 10px">Para criaturas que você invoca ' + 'ou controla. Você pode mover e editar o token.</p>') +
+      : `<p class="mute" style="font-size:13px;margin:0 0 10px">Para criaturas que você invoca ou controla. Você pode mover e editar o token.</p>`) +
     (CPM && souMestre && window.CPR_INI
       ? `<label>Inimigos do livro</label><div class="row cpinil" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">` +
         CPR_INI.map(
           x =>
-            `<button class="chip${MAPA.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}" title="${esc(x.nota || '')}">${esc(x.n)} <span` +
-            ` class="mute" style="font-size:11px">${{ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || ''}</span>` +
-            `</button>`
+            `<button class="chip${MAPA.tkIni === x.k ? ' on' : ''}" data-a="cpInimigo" data-v="${x.k}"` +
+            ` title="${esc(x.nota || '')}">${esc(x.n)} <span class="mute" style="font-size:11px">` +
+            ({ capanga: 'capanga', tenente: 'tenente', mini: 'mini-chefe', chefe: 'chefe' }[x.nivel] || '') +
+            `</span></button>`
         ).join('') +
-        `</div>` +
-        (`<div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">` +
-          `${MAPA.tkIni ? cpIniciativaResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.'}</div>`)
+        `</div><div id="tk-inix" class="mute" style="font-size:13px;margin-bottom:8px">` +
+        (MAPA.tkIni ? cpIniciativaResumo(MAPA.tkIni) : 'Toque num inimigo para preencher PV, PB, REF, Evasão e armas.') +
+        `</div>`
       : '') +
-    `${CPM ? (souMestre ? cpCoberturaJanelaHTML() : '') + cpVeiculoJanelaHTML() : ''}` +
+    (CPM ? (souMestre ? cpCoberturaJanelaHTML() : '') + cpVeiculoJanelaHTML() : '') +
     (CPM
       ? ''
       : mons.length
         ? `<label>Monstros da Oficina</label>` +
-          `${(() => {
+          (() => {
             const P = pastasDoTipo('mon');
             return P.length
               ? `<select id="tk-mp" aria-label="Pasta dos monstros" style="margin-bottom:6px"><option value="">Todas as pastas</option>` +
                   P.map(p => `<option value="${esc(p)}">${'\u00a0\u00a0'.repeat(p.split('/').length - 1)}📁 ${esc(p.split('/').pop())}</option>`).join('') +
                   `</select>`
               : '';
-          })()}<input` +
-          ` id="tk-mq" type="search" placeholder="🔎 Procurar monstro" aria-label="Procurar monstro" style="margin-bottom:6px">` +
-          (`<div class="row" id="tk-ml" style="gap:6px;flex-wrap:wrap;margin-bottom:12px;max-height:180px;overflow:auto">` +
-            mons
-              .map(
-                h =>
-                  `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}" data-n="${esc(tiraAcentos(h.nome))}">` +
-                  (h.img
-                    ? `<img src="${imagemSegura(h.img)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">`
-                    : '') +
-                  `${esc(h.nome || 'Monstro')} <span` +
-                  ` class="mute" style="font-weight:500">ND ${esc(h.nd || '0')}</span>` +
-                  `</button>`
-              )
-              .join('') +
-            `</div>`) +
-          `<p class="mute" style="font-size:12px;margin:-6px 0 12px">Usa a quantidade e o "ocultar" abaixo. Já vem com PV, CA e a ficha do monstro.</p>`
+          })() +
+          `<input id="tk-mq" type="search" placeholder="🔎 Procurar monstro" aria-label="Procurar monstro"` +
+          ` style="margin-bottom:6px">` +
+          `<div class="row" id="tk-ml" style="gap:6px;flex-wrap:wrap;margin-bottom:12px;max-height:180px;overflow:auto">` +
+          mons
+            .map(
+              h =>
+                `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}"` +
+                ` data-n="${esc(tiraAcentos(h.nome))}">` +
+                (h.img
+                  ? `<img src="${imagemSegura(h.img)}" alt=""` +
+                    ` style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">`
+                  : '') +
+                `${esc(h.nome || 'Monstro')} <span class="mute" style="font-weight:500">ND ${esc(h.nd || '0')}</span></button>`
+            )
+            .join('') +
+          `</div>` +
+          `<p class="mute" style="font-size:12px;margin:-6px 0 12px">Usa a quantidade e o "ocultar" abaixo. Já vem com PV, CA e a` +
+          ` ficha do monstro.</p>`
         : `<p class="mute" style="font-size:13px;margin:0 0 12px">Monstros que você criar na Oficina de Homebrew aparecem aqui.</p>`) +
     (!CPM && Object.keys(monstrosDoModo()).length
-      ? `<details id="tk-srd" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">📖 ${nomeDoBestiario()} (` +
-        `${Object.keys(monstrosDoModo()).length})</summary>` +
-        `<div style="margin-top:6px"><input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD" style="margin-bottom:4px">` +
-        (`<span class="srdc mute" style="font-size:12px"></span><div id="tk-sl" style="max-height:240px;overflow:auto">${srdListaHTML('tok')}</div>` +
-          `${creditoDoBestiario()}</div>`) +
+      ? `<details id="tk-srd" style="margin-bottom:12px">` +
+        `<summary style="cursor:pointer;font-weight:600">📖 ${nomeDoBestiario()} (${Object.keys(monstrosDoModo()).length})` +
+        `</summary><div style="margin-top:6px">` +
+        `<input id="tk-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD"` +
+        ` style="margin-bottom:4px"><span class="srdc mute" style="font-size:12px"></span>` +
+        `<div id="tk-sl" style="max-height:240px;overflow:auto">${srdListaHTML('tok')}</div>${creditoDoBestiario()}</div>` +
         `</details>`
       : '') +
-    `${CPM ? tokenBibliotecaHTML() : tkGenHTML() + tokenBibliotecaHTML()}` +
+    (CPM ? tokenBibliotecaHTML() : tkGenHTML() + tokenBibliotecaHTML()) +
     (sem.length
       ? `<label>Personagens da mesa</label><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">` +
         sem
@@ -331,40 +330,34 @@ function mapaTokenJanelaHTML() {
           .join('') +
         `</div>`
       : '') +
-    `
-` +
-    ` <label style="margin-top:4px">Criatura ou objeto</label>
- <div class="mini">` +
-    `<div><label for="tk-n">Nome</label><input id="tk-n" placeholder="${CPM ? 'Ex.: Booster, Segurança corporativo, Drone' : 'Ex.: Goblin, Baú, Dragão'}">` +
-    `</div><div><label for="tk-q">Quantidade</label><input id="tk-q" type="number" min="1" max="20" value="1" inputmode="numeric">` +
-    `</div><div class="tamg"><label for="tk-t">Tamanho</label>${seletorDeTamanho('id="tk-t"', 1)}${caixaDeTamanho(1)}</div></div>
- <label style="margin-top:8px">Cor</label>` +
-    (`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">` +
-      CORES_MESA.map(
-        (c, i) => `<button class="mtcor${i === 0 ? ' on' : ''}" data-a="tkcor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
-      ).join('') +
-      `<input` +
-      ` type="color" id="tk-c" value="${CORES_MESA[0]}" aria-label="Outra cor" style="width:44px;height:36px;padding:2px;min-height:36px">`) +
-    (`</div>
- <div class="row" style="gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">Imagem` +
-      ` (opcional)<input type="file" id="tk-f" accept="image/*" hidden>`) +
-    (`</label><span class="mute" id="tk-fs" style="font-size:13px"></span></div>
- ` +
-      (souMestre
-        ? '<label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0"><input type="checkbox" ' +
-          'id="tk-o" style="width:20px;min-height:20px"> Ocultar dos jogadores (só você vê)</label>'
-        : '') +
-      `<div` +
-      ` class="mini" style="margin-top:8px">`) +
-    `<div><label for="tk-pv">PV (opcional)</label><input id="tk-pv" type="number" inputmode="numeric" min="1">` +
-    `</div><div><label for="tk-ca">${CPM ? 'PB da armadura (opcional)' : 'CA (opcional)'}</label><input id="tk-ca" type="number" inputmode="numeric" min="0">` +
-    (`</div>` +
-      (CPM ? '<div><label for="tk-ref">REF (iniciativa)</label><input id="tk-ref" type="number" ' + 'inputmode="numeric" min="0" max="15"></div>' : '') +
-      `</div>
-` +
-      ` <div class="row" style="justify-content:flex-end;margin-top:12px">`) +
-    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="mptokcria">Colocar no mapa</button>` +
-    `</div>`
+    `\n <label style="margin-top:4px">Criatura ou objeto</label>\n <div class="mini"><div><label for="tk-n">Nome</label>` +
+    `<input id="tk-n" placeholder="` +
+    (CPM ? 'Ex.: Booster, Segurança corporativo, Drone' : 'Ex.: Goblin, Baú, Dragão') +
+    `"></div><div><label for="tk-q">Quantidade</label>` +
+    `<input id="tk-q" type="number" min="1" max="20" value="1" inputmode="numeric"></div><div class="tamg">` +
+    `<label for="tk-t">Tamanho</label>${seletorDeTamanho('id="tk-t"', 1)}${caixaDeTamanho(1)}</div></div>\n ` +
+    `<label style="margin-top:8px">Cor</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">` +
+    CORES_MESA.map(
+      (c, i) => `<button class="mtcor${i === 0 ? ' on' : ''}" data-a="tkcor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
+    ).join('') +
+    `<input type="color" id="tk-c" value="${CORES_MESA[0]}" aria-label="Outra cor"` +
+    ` style="width:44px;height:36px;padding:2px;min-height:36px"></div>\n ` +
+    `<div class="row" style="gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">` +
+    `<label class="btn sm" style="cursor:pointer">Imagem (opcional)` +
+    `<input type="file" id="tk-f" accept="image/*" hidden></label>` +
+    `<span class="mute" id="tk-fs" style="font-size:13px"></span></div>\n ` +
+    (souMestre
+      ? `<label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0">` +
+        `<input type="checkbox" id="tk-o" style="width:20px;min-height:20px"> Ocultar dos jogadores (só você vê)</label>`
+      : '') +
+    `<div class="mini" style="margin-top:8px"><div><label for="tk-pv">PV (opcional)</label>` +
+    `<input id="tk-pv" type="number" inputmode="numeric" min="1"></div>` +
+    `<div><label for="tk-ca">${CPM ? 'PB da armadura (opcional)' : 'CA (opcional)'}</label>` +
+    `<input id="tk-ca" type="number" inputmode="numeric" min="0"></div>` +
+    (CPM ? '<div><label for="tk-ref">REF (iniciativa)</label><input id="tk-ref" type="number" ' + 'inputmode="numeric" min="0" max="15"></div>' : '') +
+    `</div>\n <div class="row" style="justify-content:flex-end;margin-top:12px">` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `<button class="btn pri" data-a="mptokcria">Colocar no mapa</button></div>`
   );
 }
 let imagemDoToken = null;
@@ -525,13 +518,16 @@ document.addEventListener('change', async e => {
       abreJanela(
         `<h3>✨ Aura personalizada</h3><div class="mini"><div style="grid-column:span 2"><label for="au-n">Nome</label>` +
           `<input id="au-n" maxlength="40" placeholder="Ex.: Aura de Gelo"></div><div><label for="au-r">Raio (m)</label>` +
-          `<input id="au-r" type="number" min="0.5" step="0.5" value="3"></div></div><div class="mini"><div><label for="au-c">Cor</label>` +
-          `<input id="au-c" type="color" value="#38bdf8" style="min-height:40px"></div><div><label for="au-s">Bônus nas salvaguardas de aliados dentro</label>` +
-          `<input id="au-s" type="number" min="0" max="10" value="0"></div><div><label for="au-d">Resistência para quem estiver dentro</label>` +
-          `<select id="au-d"><option value="">Nenhuma</option>${TIPOS_DE_DANO.map(x => `<option>${x}</option>`).join('')}<option value="físico">dano físico</option>` +
-          (`<option value="todos">todo dano</option></select></div></div><p class="mute" style="font-size:13px;margin:6px 0 0">Os bônus valem para` +
-            ` você e os aliados dentro dela.</p>`) +
-          `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+          `<input id="au-r" type="number" min="0.5" step="0.5" value="3"></div></div><div class="mini">` +
+          `<div><label for="au-c">Cor</label><input id="au-c" type="color" value="#38bdf8" style="min-height:40px"></div>` +
+          `<div><label for="au-s">Bônus nas salvaguardas de aliados dentro</label>` +
+          `<input id="au-s" type="number" min="0" max="10" value="0"></div>` +
+          `<div><label for="au-d">Resistência para quem estiver dentro</label><select id="au-d">` +
+          `<option value="">Nenhuma</option>${TIPOS_DE_DANO.map(x => `<option>${x}</option>`).join('')}` +
+          `<option value="físico">dano físico</option><option value="todos">todo dano</option></select></div></div>` +
+          `<p class="mute" style="font-size:13px;margin:6px 0 0">Os bônus valem para você e os aliados dentro dela.</p>` +
+          `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">` +
+          `<button class="btn" data-a="fechamodal">Cancelar</button>` +
           `<button class="btn pri" data-a="auracria" data-v="${esc(token.id)}">Criar</button></div>`
       );
       return;
@@ -580,7 +576,7 @@ function textoDoDiarioHTML(t) {
     .forEach(l => {
       const m = l.match(/^\s*[-•]\s+(.*)/);
       if (m) {
-        html += (li ? '' : '<ul>') + '<li>' + il(m[1]) + '</li>';
+        html += `${li ? '' : '<ul>'}<li>${il(m[1])}</li>`;
         li = 1;
         return;
       }
@@ -589,7 +585,7 @@ function textoDoDiarioHTML(t) {
         li = 0;
       }
       const c = l.match(/^#{1,3}\s+(.*)/);
-      html += c ? '<h4>' + il(c[1]) + '</h4>' : l.trim() ? '<p>' + il(l) + '</p>' : '';
+      html += c ? `<h4>${il(c[1])}</h4>` : l.trim() ? `<p>${il(l)}</p>` : '';
     });
   return html + (li ? '</ul>' : '');
 }
@@ -604,16 +600,15 @@ function diaListaHTML() {
           ? `<h4>${esc(c)}</h4>` +
               X.map(
                 o =>
-                  `<button class="diai${o.id === DIARIO.id ? ' on' : ''}" data-a="diaabre" data-v="${esc(o.id)}"><b>${esc(o.dados.t || 'Sem título')}</b>` +
+                  `<button class="diai${o.id === DIARIO.id ? ' on' : ''}" data-a="diaabre" data-v="${esc(o.id)}">` +
+                  `<b>${esc(o.dados.t || 'Sem título')}</b>` +
                   (o.oculto ? `<span class="diao">${o.dono === SESSAO.mestre ? 'só o mestre' : 'reservada'}</span>` : '') +
                   `${o.dados.r ? `<small>${esc(o.dados.r)}</small>` : ''}</button>`
               ).join('')
           : '';
       }).join('')
     : `<p class="mute" style="font-size:14px;margin:8px 4px">` +
-        (q
-          ? 'Nenhuma página com isso.'
-          : 'Nenhuma página ainda. Escreva o resumo da última sessão, um personagem que a mesa ' + 'conheceu ou um segredo só seu.') +
+        (q ? 'Nenhuma página com isso.' : 'Nenhuma página ainda. Escreva o resumo da última sessão, um personagem que a mesa conheceu ou um segredo só seu.') +
         `</p>`;
 }
 function diaPaginaHTML() {
@@ -621,20 +616,21 @@ function diaPaginaHTML() {
   if (DIARIO.ed) {
     const d = DIARIO.ed;
     return (
-      `<div class="diaed"><label for="dia-t">Título</label><input id="dia-t" maxlength="100" value="${esc(d.t)}" placeholder="Ex.: Sessão 4, a ponte de Valdoro">` +
-      (`<div class="mini" style="margin-top:8px"><div><label for="dia-c">Seção</label><select id="dia-c">` +
-        [...new Set([...CATEGORIAS_DO_DIARIO, d.c])].map(c => `<option${c === d.c ? ' selected' : ''}>${esc(c)}</option>`).join('') +
-        `</select>`) +
-      `</div><div><label for="dia-o">Quem lê</label><select id="dia-o"><option value=""${d.o ? '' : ' selected'}>A mesa toda</option>` +
-      `<option value="1"${d.o ? ' selected' : ''}>${souMestre ? 'Só o mestre' : 'Só eu e o mestre'}</option></select>` +
-      (`</div></div><label for="dia-x" style="margin-top:8px">Texto</label><textarea id="dia-x" maxlength="60000" placeholder="Escreva à vontade.` +
-        ` # vira título, - vira lista, **negrito** e _itálico_.">${esc(d.x)}</textarea>`) +
-      (`<p class="mute" id="dia-st" role="status" style="font-size:13px;margin:6px 0 0"></p><div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">` +
-        (d.id ? `<button class="btn ghost" data-a="diaapaga" data-v="${esc(d.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
-        `<span` +
-        ` class="row" style="gap:8px">`) +
-      `<button class="btn" data-a="diacancela">Cancelar</button><button class="btn pri" data-a="diasalva">Salvar</button>` +
-      `</span></div></div>`
+      `<div class="diaed"><label for="dia-t">Título</label>` +
+      `<input id="dia-t" maxlength="100" value="${esc(d.t)}" placeholder="Ex.: Sessão 4, a ponte de Valdoro">` +
+      `<div class="mini" style="margin-top:8px"><div><label for="dia-c">Seção</label><select id="dia-c">` +
+      [...new Set([...CATEGORIAS_DO_DIARIO, d.c])].map(c => `<option${c === d.c ? ' selected' : ''}>${esc(c)}</option>`).join('') +
+      `</select></div><div><label for="dia-o">Quem lê</label><select id="dia-o">` +
+      `<option value=""${d.o ? '' : ' selected'}>A mesa toda</option>` +
+      `<option value="1"${d.o ? ' selected' : ''}>${souMestre ? 'Só o mestre' : 'Só eu e o mestre'}</option></select></div>` +
+      `</div><label for="dia-x" style="margin-top:8px">Texto</label>` +
+      `<textarea id="dia-x" maxlength="60000"` +
+      ` placeholder="Escreva à vontade. # vira título, - vira lista, **negrito** e _itálico_.">${esc(d.x)}</textarea>` +
+      `<p class="mute" id="dia-st" role="status" style="font-size:13px;margin:6px 0 0"></p>` +
+      `<div class="row" style="justify-content:space-between;gap:8px;margin-top:10px">` +
+      (d.id ? `<button class="btn ghost" data-a="diaapaga" data-v="${esc(d.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
+      `<span class="row" style="gap:8px"><button class="btn" data-a="diacancela">Cancelar</button>` +
+      `<button class="btn pri" data-a="diasalva">Salvar</button></span></div></div>`
     );
   }
   const objeto = DIARIO.id && OBJETOS_DA_MESA.m.get(DIARIO.id);
@@ -643,29 +639,36 @@ function diaPaginaHTML() {
     c = DIARIO.tx.get(objeto.id),
     ok = c && c.v === dados.ts;
   return (
-    `<article class="diap"><button class="btn sm ghost diavolta" data-a="diafecha">‹ Páginas</button><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap">` +
-    `<h3 style="margin:0">${esc(dados.t || 'Sem título')}</h3>${podeMexerNoObjeto(objeto) && ok ? `<button class="btn sm" data-a="diaedita">Editar</button>` : ''}</div>` +
-    (`<p class="mute" style="font-size:13px;margin:4px 0 12px">${esc(dados.c || '')} · ${esc(nickMembro(objeto.dono))} · ` +
-      `${new Date(+dados.ts || 0).toLocaleDateString('pt-BR')}` +
-      (objeto.oculto
-        ? ' · <b style="color:var(--gold)">' +
-          (objeto.dono === SESSAO.mestre ? 'só o mestre lê' : 'só ' + esc(nickMembro(objeto.dono)) + ' e o mestre leem') +
-          '</b>'
-        : '') +
-      `</p>`) +
-    (`<div class="diatx">` +
-      `${ok ? textoDoDiarioHTML(c.x) || '<p class="mute">Página em branco.</p>' : DIARIO.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(objeto.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>`) +
-    `</article>`
+    `<article class="diap"><button class="btn sm ghost diavolta" data-a="diafecha">‹ Páginas</button>` +
+    `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap">` +
+    `<h3 style="margin:0">${esc(dados.t || 'Sem título')}</h3>` +
+    (podeMexerNoObjeto(objeto) && ok ? `<button class="btn sm" data-a="diaedita">Editar</button>` : '') +
+    `</div>` +
+    `<p class="mute" style="font-size:13px;margin:4px 0 12px">${esc(dados.c || '')} · ${esc(nickMembro(objeto.dono))} ·` +
+    ` ${new Date(+dados.ts || 0).toLocaleDateString('pt-BR')}` +
+    (objeto.oculto
+      ? ` · <b style="color:var(--gold)">` +
+        (objeto.dono === SESSAO.mestre ? 'só o mestre lê' : 'só ' + esc(nickMembro(objeto.dono)) + ' e o mestre leem') +
+        `</b>`
+      : '') +
+    `</p><div class="diatx">` +
+    (ok
+      ? textoDoDiarioHTML(c.x) || '<p class="mute">Página em branco.</p>'
+      : DIARIO.car === 'erro'
+        ? `<p>Não foi possível abrir a página. ` + `<button class="btn sm" data-a="diaabre" data-v="${esc(objeto.id)}">Tentar de novo</button></p>`
+        : '<p class="mute">Abrindo…</p>') +
+    `</div></article>`
   );
 }
 function diaHTML() {
   if (OBJETOS_DA_MESA.off) return '<div class="info" style="margin-top:12px">O diário precisa da parte nova da mesa no banco.</div>';
   if (!OBJETOS_DA_MESA.last) setTimeout(() => carregaObjetosDaMesa().then(desenhaDiario), 0);
   return (
-    `<div class="diag${DIARIO.id || DIARIO.ed ? ' lendo' : ''}" id="dia"><aside class="dial"><div class="row" style="gap:8px;flex-wrap:nowrap">` +
+    `<div class="diag${DIARIO.id || DIARIO.ed ? ' lendo' : ''}" id="dia"><aside class="dial">` +
+    `<div class="row" style="gap:8px;flex-wrap:nowrap">` +
     `<input type="search" id="dia-q" value="${esc(DIARIO.q)}" placeholder="Buscar" aria-label="Buscar no diário">` +
-    `<button class="btn pri" data-a="dianova">Nova página</button></div><div id="diaL">${diaListaHTML()}</div>` +
-    `</aside><section class="card diac" id="diaP" aria-live="polite">${diaPaginaHTML()}</section></div>`
+    `<button class="btn pri" data-a="dianova">Nova página</button></div><div id="diaL">${diaListaHTML()}</div></aside>` +
+    `<section class="card diac" id="diaP" aria-live="polite">${diaPaginaHTML()}</section></div>`
   );
 }
 /* repinta sem mexer no que está sendo escrito */
@@ -806,8 +809,8 @@ async function puxaChat(ini) {
 function chatMensagensHTML() {
   if (mesaChatDesligado)
     return (
-      '<p class="mute" style="margin:0;font-size:14px">O chat ainda não foi ativado no banco. ' +
-      'Peça para quem cuida do Supabase rodar o arquivo <b>supabase_chat.sql</b>.</p>'
+      `<p class="mute" style="margin:0;font-size:14px">O chat ainda não foi ativado no banco. Peça para quem cuida do` +
+      ` Supabase rodar o arquivo <b>supabase_chat.sql</b>.</p>`
     );
   if (!mensagensDaMesa.length) return '<p class="mute" style="margin:0;font-size:14px">Nenhuma mensagem ainda. Diga oi para a mesa!</p>';
   let ant = '';
@@ -821,13 +824,11 @@ function chatMensagensHTML() {
         `<div class="cmsg${eu ? ' eu' : ''}${mesmo ? ' seq' : ''}${x.para ? ' priv' : ''}">` +
         (mesmo
           ? ''
-          : `<div class="cq"><b>${mestre ? '👑 ' : ''}${esc(x.nick || 'Jogador')}</b>${x.personagem ? ` <span>${esc(x.personagem)}</span>` : ''}` +
+          : `<div class="cq">` +
+            `<b>${mestre ? '👑 ' : ''}${esc(x.nick || 'Jogador')}</b>${x.personagem ? ` <span>${esc(x.personagem)}</span>` : ''}` +
             (x.para ? ` <span class="cpv">${eu ? 'privada para ' + esc(nomeNoChat(x.para)) : 'só para você'}</span>` : '') +
-            ` <time>${horaDaMesa(x.criada)}</time>` +
-            `</div>`) +
-        `<div` +
-        ` class="cb">${chatTx(x.texto)}</div>` +
-        `</div>`
+            ` <time>${horaDaMesa(x.criada)}</time></div>`) +
+        `<div class="cb">${chatTx(x.texto)}</div></div>`
       );
     })
     .join('');
@@ -839,9 +840,9 @@ function chatParaHTML() {
   if (destinoDoChat && !lista.some(m => m.user_id === destinoDoChat)) destinoDoChat = '';
   return lista.length
     ? `<label class="cpara${destinoDoChat ? ' on' : ''}">Para <select data-chatpara aria-label="Para quem vai a mensagem">` +
-        (`<option value="">todos</option>` +
-          lista.map(m => `<option value="${esc(m.user_id)}"${destinoDoChat === m.user_id ? ' selected' : ''}>${esc(nomeNoChat(m.user_id))}</option>`).join('') +
-          `</select>${destinoDoChat ? '<small>só vocês dois leem</small>' : ''}</label>`)
+        `<option value="">todos</option>` +
+        lista.map(m => `<option value="${esc(m.user_id)}"${destinoDoChat === m.user_id ? ' selected' : ''}>${esc(nomeNoChat(m.user_id))}</option>`).join('') +
+        `</select>${destinoDoChat ? '<small>só vocês dois leem</small>' : ''}</label>`
     : '';
 }
 document.addEventListener('change', e => {
@@ -858,7 +859,8 @@ function chatCaixaHTML(id) {
     `<div class="chatbox"><div class="clist" id="${id}" aria-live="polite">${chatMensagensHTML()}</div>` +
     (mesaChatDesligado
       ? ''
-      : `${chatParaHTML()}<form class="chatf" autocomplete="off"><input name="m" maxlength="1000" placeholder="${esc(chatSemFoto())}" aria-label="Mensagem">` +
+      : `${chatParaHTML()}<form class="chatf" autocomplete="off">` +
+        `<input name="m" maxlength="1000" placeholder="${esc(chatSemFoto())}" aria-label="Mensagem">` +
         `<button class="btn pri" type="submit">Enviar</button></form>`) +
     `</div>`
   );
@@ -940,8 +942,8 @@ function desenhaBotaoDaMesa() {
   if (dock.hidden || !dock.dataset.s || dock.dataset.s !== SESSAO.id) {
     dock.dataset.s = SESSAO.id;
     dock.innerHTML =
-      `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="min-width:0;overflow-wrap:anywhere">💬` +
-      ` ${esc(SESSAO.nome)}</b>` +
+      `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">` +
+      `<b style="min-width:0;overflow-wrap:anywhere">💬 ${esc(SESSAO.nome)}</b>` +
       `<button class="x" data-a="chatdock" aria-label="Fechar chat">×</button></div>${chatCaixaHTML('dockChatL')}`;
     dock.hidden = false;
     const elemento = $('#dockChatL');
@@ -1029,8 +1031,7 @@ async function verMembro(u) {
   } catch (e) {
     INFO_SO_LEITURA = { volta: 'sessao' };
     $('#v-ficha').innerHTML =
-      `<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha.<br><button class="btn sm" data-a="versair" style="margin-top:8px">Voltar` +
-      ` à sessão</button>` +
-      `</div>`;
+      `<div class="info" style="margin-top:20px">Não foi possível abrir essa ficha.<br>` +
+      `<button class="btn sm" data-a="versair" style="margin-top:8px">Voltar à sessão</button></div>`;
   }
 }

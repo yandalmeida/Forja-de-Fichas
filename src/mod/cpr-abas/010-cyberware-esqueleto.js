@@ -36,9 +36,9 @@ function cpCostelas() {
       const queda = 14 + i * 1.3; /* as de baixo descem mais */
       const fim = i < 7 ? [117, y + queda + 8] : [120 - largura * 0.55, y + queda + 4]; /* as 7 primeiras chegam ao esterno */
       return (
-        `<path d="M117 ${cpUmaCasa(y)} C${cpUmaCasa(120 - largura * 0.75)} ${cpUmaCasa(y - 6)} ${cpUmaCasa(120 - largura - 2)} ${cpUmaCasa(y + 2)} ` +
-        (`${cpUmaCasa(120 - largura)} ${cpUmaCasa(y + queda * 0.55)} Q${cpUmaCasa(120 - largura * 0.85)} ${cpUmaCasa(y + queda + 4)} ` +
-          `${cpUmaCasa(fim[0])} ${cpUmaCasa(fim[1])}"/>`)
+        `<path d="M117 ${cpUmaCasa(y)} C${cpUmaCasa(120 - largura * 0.75)} ${cpUmaCasa(y - 6)} ${cpUmaCasa(120 - largura - 2)}` +
+        ` ${cpUmaCasa(y + 2)} ${cpUmaCasa(120 - largura)} ${cpUmaCasa(y + queda * 0.55)} Q${cpUmaCasa(120 - largura * 0.85)}` +
+        ` ${cpUmaCasa(y + queda + 4)} ${cpUmaCasa(fim[0])} ${cpUmaCasa(fim[1])}"/>`
       );
     })
     .join('');
@@ -81,11 +81,13 @@ function cpBracoDesenho() {
     [59, 302],
     [62, 299]
   ];
-  return `<path class="osso" d="${cpOssoLongo(76, 132, 64, 214, 3.4, 7.5, 6)}"/>
-    <path class="osso" d="${cpOssoLongo(66, 220, 54, 292, 2.2, 4, 4.5)}"/>
-    <path class="osso" d="${cpOssoLongo(60, 218, 62, 292, 2, 4.5, 3)}"/>
-    <path class="osso" d="M50 294 Q57 290 65 294 L64 302 Q56 306 49 302Z"/>
-    <g class="fino">${cpDedos(metacarpos, 5, 0.08, 27)}</g>`;
+  return (
+    `<path class="osso" d="${cpOssoLongo(76, 132, 64, 214, 3.4, 7.5, 6)}"/>\n    ` +
+    `<path class="osso" d="${cpOssoLongo(66, 220, 54, 292, 2.2, 4, 4.5)}"/>\n    ` +
+    `<path class="osso" d="${cpOssoLongo(60, 218, 62, 292, 2, 4.5, 3)}"/>\n    ` +
+    `<path class="osso" d="M50 294 Q57 290 65 294 L64 302 Q56 306 49 302Z"/>\n    ` +
+    `<g class="fino">${cpDedos(metacarpos, 5, 0.08, 27)}</g>`
+  );
 }
 
 /* perna do lado esquerdo do desenho: fêmur inclinado para o joelho, patela, tíbia, fíbula e pé */
@@ -97,12 +99,14 @@ function cpPernaDesenho() {
     [84, 491],
     [80, 489]
   ];
-  return `<path class="osso" d="${cpOssoLongo(101, 290, 94, 384, 4.2, 8, 8.5)}"/>
-    <ellipse class="osso" cx="94" cy="392" rx="6" ry="5"/>
-    <path class="osso" d="${cpOssoLongo(96, 398, 94, 476, 3.6, 8, 5.5)}"/>
-    <path class="osso" d="${cpOssoLongo(82, 402, 84, 478, 1.6, 3.2, 3.4)}"/>
-    <path class="osso" d="M82 480 Q90 476 99 481 L98 491 Q89 494 80 490Z"/>
-    <g class="fino">${cpDedos(metatarsos, 5, 0.1, 18)}</g>`;
+  return (
+    `<path class="osso" d="${cpOssoLongo(101, 290, 94, 384, 4.2, 8, 8.5)}"/>\n    ` +
+    `<ellipse class="osso" cx="94" cy="392" rx="6" ry="5"/>\n    ` +
+    `<path class="osso" d="${cpOssoLongo(96, 398, 94, 476, 3.6, 8, 5.5)}"/>\n    ` +
+    `<path class="osso" d="${cpOssoLongo(82, 402, 84, 478, 1.6, 3.2, 3.4)}"/>\n    ` +
+    `<path class="osso" d="M82 480 Q90 476 99 481 L98 491 Q89 494 80 490Z"/>\n    ` +
+    `<g class="fino">${cpDedos(metatarsos, 5, 0.1, 18)}</g>`
+  );
 }
 
 /* esqueleto em vista de frente (viewBox 240×520; a cabeça fica em ~1/7 da altura, como num adulto); `ligados` são as caixas que têm cyberware */
@@ -113,68 +117,83 @@ function cpEsqueleto(ligados) {
     return `<g class="cpsk-${slot}${ligados.has(slot) ? ' on' : ''}"${clique}><title>${titulo}</title>${desenho}</g>`;
   };
   const cranio =
-    `<path class="osso" d="M120 14 C98 14 89 30 90 50 C90 58 92 63 94 67 C93 72 96 77 100 80 L102 86 L138 86 L140 80 C144 77 147 72 146 67` +
-    ` C148 63 150 58 150 50 C151 30 142 14 120 14Z"/>
-    <path class="fino" d="M104 22 Q120 30 136 22 M120 15 V30"/>`;
-  const mandibula = `<path class="osso" d="M98 80 Q99 96 108 101 Q120 106 132 101 Q141 96 142 80 L136 86 Q120 92 104 86Z"/>
-    <path class="fino" d="M106 86 V92 M111 87 V94 M116 88 V95 M120 88 V95 M124 88 V95 M129 87 V94 M134 86 V92"/>
-    <path class="osso" d="M120 60 L114 72 Q120 76 126 72Z"/>`;
-  const orbita =
-    cx => `<path class="osso orb" d="M${cx - 10} 52 Q${cx - 10} 41 ${cx} 41 Q${cx + 10} 41 ${cx + 10} 52 Q${cx + 9} 61 ${cx} 61 Q${cx - 9} 61 ${cx - 10} 52Z"/>
-    <circle class="iris" cx="${cx}" cy="51" r="3.2"/>`;
-  const ouvidos = `<path class="osso" d="M90 54 Q84 56 85 63 Q86 68 91 68"/><path class="osso" d="M150 54 Q156 56 155 63 Q154 68 149 68"/>
-    <path class="onda" d="M76 50 Q70 60 76 70 M70 46 Q61 60 70 74 M164 50 Q170 60 164 70 M170 46 Q179 60 170 74"/>`;
-  const tronco = `<g class="fino">${cpCostelas()}</g><g class="fino" ${espelho}>${cpCostelas()}</g>
-    <path class="osso" d="M116 130 L124 130 L125 146 L123 200 L120 210 L117 200 L115 146Z"/>
-    <g class="vert">${cpVertebras(104, 126, 5.5, 9)}${cpVertebras(212, 252, 8, 13)}</g>`;
-  const cintura = `<path class="osso" d="M116 132 Q98 122 74 127 Q72 133 76 135 Q98 130 115 138Z"/>
-    <path class="osso" d="M124 132 Q142 122 166 127 Q168 133 164 135 Q142 130 125 138Z"/>
-    <path class="osso" d="M114 256 Q94 248 80 254 Q76 272 92 284 Q100 290 104 300 Q112 306 120 302 Q128 306 136 300 Q140 290 148 284
-      Q164 272 160 254 Q146 248 126 256 L120 278Z"/>
-    <path class="fino" d="M107 290 Q102 296 108 300 Q113 296 107 290Z M133 290 Q138 296 132 300 Q127 296 133 290Z"/>`;
-  return `<svg class="cpskel" viewBox="0 0 240 520" role="img" aria-label="Esqueleto: as partes com cyberware acendem">
-    ${grupo('interno', 'Cyberware interno: coluna, costelas e esterno', tronco)}
-    ${grupo('externo', 'Cyberware externo: clavículas e pelve', cintura)}
-    <g transform="translate(120 104) scale(.84) translate(-120 -104)">
-    ${grupo('neural', 'Equipamento neural: crânio', cranio)}
-    <g class="cpsk-cara">${mandibula}</g>
-    ${grupo('audio', 'Ciberáudio', ouvidos)}
-    ${grupo('olho_e', 'Ciberóptico esquerdo', orbita(106))}
-    ${grupo('olho_d', 'Ciberóptico direito', orbita(134))}
-    </g>
-    ${grupo('braco_e', 'Ciberbraço esquerdo', cpBracoDesenho())}
-    ${grupo('braco_d', 'Ciberbraço direito', `<g ${espelho}>${cpBracoDesenho()}</g>`)}
-    ${grupo('perna_e', 'Ciberperna esquerda', cpPernaDesenho())}
-    ${grupo('perna_d', 'Ciberperna direita', `<g ${espelho}>${cpPernaDesenho()}</g>`)}
-  </svg>`;
+    `<path class="osso" d="M120 14 C98 14 89 30 90 50 C90 58 92 63 94 67 C93 72 96 77 100 80 L102 86 L138 86 L140 80 C144` +
+    ` 77 147 72 146 67 C148 63 150 58 150 50 C151 30 142 14 120 14Z"/>\n    ` +
+    `<path class="fino" d="M104 22 Q120 30 136 22 M120 15 V30"/>`;
+  const mandibula =
+    `<path class="osso" d="M98 80 Q99 96 108 101 Q120 106 132 101 Q141 96 142 80 L136 86 Q120 92 104 86Z"/>\n    ` +
+    `<path class="fino" d="M106 86 V92 M111 87 V94 M116 88 V95 M120 88 V95 M124 88 V95 M129 87 V94 M134 86 V92"/>\n    ` +
+    `<path class="osso" d="M120 60 L114 72 Q120 76 126 72Z"/>`;
+  const orbita = cx =>
+    `<path class="osso orb" d="M${cx - 10} 52 Q${cx - 10} 41 ${cx} 41 Q${cx + 10} 41 ${cx + 10} 52 Q${cx + 9} 61 ${cx} 61` +
+    ` Q${cx - 9} 61 ${cx - 10} 52Z"/>\n    <circle class="iris" cx="${cx}" cy="51" r="3.2"/>`;
+  const ouvidos =
+    `<path class="osso" d="M90 54 Q84 56 85 63 Q86 68 91 68"/>` +
+    `<path class="osso" d="M150 54 Q156 56 155 63 Q154 68 149 68"/>\n    ` +
+    `<path class="onda" d="M76 50 Q70 60 76 70 M70 46 Q61 60 70 74 M164 50 Q170 60 164 70 M170 46 Q179 60 170 74"/>`;
+  const tronco =
+    `<g class="fino">${cpCostelas()}</g><g class="fino" ${espelho}>${cpCostelas()}</g>\n    ` +
+    `<path class="osso" d="M116 130 L124 130 L125 146 L123 200 L120 210 L117 200 L115 146Z"/>\n    ` +
+    `<g class="vert">${cpVertebras(104, 126, 5.5, 9)}${cpVertebras(212, 252, 8, 13)}</g>`;
+  const cintura =
+    `<path class="osso" d="M116 132 Q98 122 74 127 Q72 133 76 135 Q98 130 115 138Z"/>\n    ` +
+    `<path class="osso" d="M124 132 Q142 122 166 127 Q168 133 164 135 Q142 130 125 138Z"/>\n    ` +
+    `<path class="osso" d="M114 256 Q94 248 80 254 Q76 272 92 284 Q100 290 104 300 Q112 306 120 302 Q128 306 136 300 Q140` +
+    ` 290 148 284\n      Q164 272 160 254 Q146 248 126 256 L120 278Z"/>\n    ` +
+    `<path class="fino" d="M107 290 Q102 296 108 300 Q113 296 107 290Z M133 290 Q138 296 132 300 Q127 296 133 290Z"/>`;
+  return (
+    `<svg class="cpskel" viewBox="0 0 240 520" role="img" aria-label="Esqueleto: as partes com cyberware acendem">\n    ` +
+    grupo('interno', 'Cyberware interno: coluna, costelas e esterno', tronco) +
+    `\n    ` +
+    grupo('externo', 'Cyberware externo: clavículas e pelve', cintura) +
+    `\n    ` +
+    `<g transform="translate(120 104) scale(.84) translate(-120 -104)">\n   ` +
+    ` ${grupo('neural', 'Equipamento neural: crânio', cranio)}\n    ` +
+    `<g class="cpsk-cara">${mandibula}` +
+    `</g>\n    ${grupo('audio', 'Ciberáudio', ouvidos)}\n    ${grupo('olho_e', 'Ciberóptico esquerdo', orbita(106))}\n   ` +
+    ` ${grupo('olho_d', 'Ciberóptico direito', orbita(134))}\n    ` +
+    `</g>\n    ${grupo('braco_e', 'Ciberbraço esquerdo', cpBracoDesenho())}\n    ` +
+    grupo('braco_d', 'Ciberbraço direito', `<g ${espelho}>${cpBracoDesenho()}</g>`) +
+    `\n    ${grupo('perna_e', 'Ciberperna esquerda', cpPernaDesenho())}\n    ` +
+    grupo('perna_d', 'Ciberperna direita', `<g ${espelho}>${cpPernaDesenho()}</g>`) +
+    `\n  </svg>`
+  );
 }
 
 /* ---------- caixas das partes ---------- */
 function cpCyberPecaHTML(peca, i) {
   const aberta = telaDoCyberware.ab === i;
-  const linha = `<div class="cpsr${aberta ? ' ab' : ''}"><button class="cpsrn" data-a="cpCyAbre" data-i="${i}" aria-expanded="${aberta}">
-      <span>${esc(peca.n || 'Sem nome')}</span>${peca.nt ? `<small>${esc(peca.nt)}</small>` : ''}</button>
-      <span class="cpsrh" title="Humanidade perdida">${peca.hum}</span></div>`;
+  const linha =
+    `<div class="cpsr${aberta ? ' ab' : ''}">` +
+    `<button class="cpsrn" data-a="cpCyAbre" data-i="${i}" aria-expanded="${aberta}">\n      ` +
+    `<span>${esc(peca.n || 'Sem nome')}</span>${peca.nt ? `<small>${esc(peca.nt)}</small>` : ''}</button>\n      ` +
+    `<span class="cpsrh" title="Humanidade perdida">${peca.hum}</span></div>`;
   if (!aberta) return linha;
   const desativa = soLeitura ? ' disabled' : '';
   const temLado = /^(Ciberóptico|Ciberbraço|Ciberperna)$/.test(peca.parte);
   const lado = temLado
-    ? `<select data-cp="cyber.${i}.lado" aria-label="Lado"${desativa}>
-      <option value="esq"${peca.lado !== 'dir' ? ' selected' : ''}>Esquerdo</option>
-      <option value="dir"${peca.lado === 'dir' ? ' selected' : ''}>Direito</option></select>`
+    ? `<select data-cp="cyber.${i}.lado" aria-label="Lado"${desativa}>\n      ` +
+      `<option value="esq"${peca.lado !== 'dir' ? ' selected' : ''}>Esquerdo</option>\n      ` +
+      `<option value="dir"${peca.lado === 'dir' ? ' selected' : ''}>Direito</option></select>`
     : '';
   const partes = CP_PARTES.map(parte => `<option${peca.parte === parte ? ' selected' : ''}>${parte}</option>`).join('');
   const botoes = soLeitura
     ? ''
-    : `<div class="row" style="gap:6px;justify-content:flex-end">
-      ${cpBotaoHTML('cpDel', 'Tirar', 'data-t="cyber" data-i="' + i + '"', 'btn sm ghost')}${cpBotaoHTML('cpCyAbre', 'Pronto', 'data-i="-1"', 'btn sm')}</div>`;
+    : `<div class="row" style="gap:6px;justify-content:flex-end">\n      ` +
+      cpBotaoHTML('cpDel', 'Tirar', 'data-t="cyber" data-i="' + i + '"', 'btn sm ghost') +
+      `${cpBotaoHTML('cpCyAbre', 'Pronto', 'data-i="-1"', 'btn sm')}</div>`;
   return (
-    linha +
-    `<div class="cpsre">${cpCampoHTML('cyber.' + i + '.n', peca.n, { ph: 'Nome', lab: 'Nome do cyberware' })}
-    <div class="cpcyd"><select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${desativa}>${partes}</select>${lado}
-      <label>Hum. ${cpCampoHTML('cyber.' + i + '.hum', peca.hum, { n: 1, lab: 'Humanidade perdida' })}</label>
-      <label>eb ${cpCampoHTML('cyber.' + i + '.custo', peca.custo, { n: 1, lab: 'Custo' })}</label></div>
-    <textarea data-cp="cyber.${i}.nt" aria-label="Dados" rows="3" placeholder="Dados"${desativa}>${esc(peca.nt)}</textarea>${botoes}</div>`
+    `${linha}<div class="cpsre">` +
+    cpCampoHTML('cyber.' + i + '.n', peca.n, { ph: 'Nome', lab: 'Nome do cyberware' }) +
+    `\n    <div class="cpcyd">` +
+    `<select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${desativa}>${partes}</select>${lado}\n      ` +
+    `<label>Hum. ` +
+    cpCampoHTML('cyber.' + i + '.hum', peca.hum, { n: 1, lab: 'Humanidade perdida' }) +
+    `</label>\n      <label>eb ` +
+    cpCampoHTML('cyber.' + i + '.custo', peca.custo, { n: 1, lab: 'Custo' }) +
+    `</label></div>\n    ` +
+    `<textarea data-cp="cyber.${i}.nt" aria-label="Dados" rows="3"` +
+    ` placeholder="Dados"${desativa}>${esc(peca.nt)}</textarea>${botoes}</div>`
   );
 }
 
@@ -185,23 +204,29 @@ function cpCyberCaixaHTML(ficha, slot, pecas) {
   const base = slot[4] && (catalogo.find(c => c[0] === slot[4]) || [])[1];
   const humanidade = pecas.reduce((soma, [peca]) => soma + (+peca.hum || 0), 0);
   const quadradinho = base
-    ? `<button class="cpbase${temBase ? ' on' : ''}" data-a="cpCyBase" data-slot="${slot[0]}" aria-pressed="${temBase}"
-      title="${esc(base)}${temBase ? ' instalado' : ': marcar instala'}" aria-label="${esc(base)}"${soLeitura ? ' disabled' : ''}></button>`
+    ? `<button class="cpbase${temBase ? ' on' : ''}" data-a="cpCyBase" data-slot="${slot[0]}"` +
+      ` aria-pressed="${temBase}"\n      title="${esc(base)}${temBase ? ' instalado' : ': marcar instala'}"` +
+      ` aria-label="${esc(base)}"${soLeitura ? ' disabled' : ''}></button>`
     : '';
   const mais = soLeitura
     ? ''
-    : `<button class="cpslp" data-a="cpCyNovo" data-slot="${slot[0]}" aria-label="Adicionar em ${esc(slot[1])}"
-      aria-expanded="${telaDoCyberware.add === slot[0]}">+</button>`;
+    : `<button class="cpslp" data-a="cpCyNovo" data-slot="${slot[0]}"` +
+      ` aria-label="Adicionar em ${esc(slot[1])}"\n      aria-expanded="${telaDoCyberware.add === slot[0]}">+</button>`;
   const opcoes = catalogo.filter(c => c[2] === slot[2] && cpFonteLiberada(ficha.cp.fontes, c[0]));
   const escolha =
     telaDoCyberware.add === slot[0]
-      ? `<select class="cpsla" data-cyadd="${slot[0]}" aria-label="Cyberware para ${esc(slot[1])}">
-      <option value="">Escolha…</option>${opcoes.map(c => `<option value="${c[0]}">${esc(c[1])} · ${c[4]} eb · Hum. ${c[5]}</option>`).join('')}
-      <option value="@">Em branco (escrever)</option></select>`
+      ? `<select class="cpsla" data-cyadd="${slot[0]}" aria-label="Cyberware para ${esc(slot[1])}">\n      ` +
+        `<option value="">Escolha…</option>` +
+        opcoes.map(c => `<option value="${c[0]}">${esc(c[1])} · ${c[4]} eb · Hum. ${c[5]}</option>`).join('') +
+        `\n      <option value="@">Em branco (escrever)</option></select>`
       : '';
   const lista = pecas.map(([peca, i]) => cpCyberPecaHTML(peca, i)).join('') || '<p class="cpslv">—</p>';
-  return `<section class="cpslot${pecas.length ? ' tem' : ''}" data-slot="${slot[0]}">
-    <header><b>${slot[1]}</b>${quadradinho}<span class="cpslh">${humanidade || ''}</span>${mais}</header>${lista}${escolha}</section>`;
+  return (
+    `<section class="cpslot${pecas.length ? ' tem' : ''}" data-slot="${slot[0]}">\n    ` +
+    `<header>` +
+    `<b>${slot[1]}</b>${quadradinho}` +
+    `<span class="cpslh">${humanidade || ''}</span>${mais}</header>${lista}${escolha}</section>`
+  );
 }
 
 function cpCyberHTML(ficha) {
@@ -212,7 +237,8 @@ function cpCyberHTML(ficha) {
   ficha.cp.cyber.forEach((peca, i) => porCaixa[cpCaixaDaPeca(peca)].push([peca, i]));
   const ligados = new Set(Object.keys(porCaixa).filter(chave => porCaixa[chave].length));
   const coluna = chaves =>
-    `<div class="cpscol">${chaves
+    `<div class="cpscol">` +
+    chaves
       .map(chave =>
         cpCyberCaixaHTML(
           ficha,
@@ -220,11 +246,13 @@ function cpCyberHTML(ficha) {
           porCaixa[chave]
         )
       )
-      .join('')}</div>`;
-  return `<div class="cpcybw">${coluna(['audio', 'olho_e', 'braco_e', 'perna_e'])}
-    <div class="cpscol cpskw">${cpEsqueleto(ligados)}</div>
-    ${coluna(['neural', 'olho_d', 'braco_d', 'perna_d'])}</div>
-    <div class="cpscol cpscol-geral">${['interno', 'externo', 'moda', 'borg', 'outro']
+      .join('') +
+    `</div>`;
+  return (
+    `<div class="cpcybw">${coluna(['audio', 'olho_e', 'braco_e', 'perna_e'])}\n    ` +
+    `<div class="cpscol cpskw">${cpEsqueleto(ligados)}</div>\n    ${coluna(['neural', 'olho_d', 'braco_d', 'perna_d'])}` +
+    `</div>\n    <div class="cpscol cpscol-geral">` +
+    ['interno', 'externo', 'moda', 'borg', 'outro']
       .map(chave =>
         cpCyberCaixaHTML(
           ficha,
@@ -232,7 +260,9 @@ function cpCyberHTML(ficha) {
           porCaixa[chave]
         )
       )
-      .join('')}</div>`;
+      .join('') +
+    `</div>`
+  );
 }
 
 /* passar o mouse (ou o foco) numa caixa faz a parte do esqueleto brilhar */

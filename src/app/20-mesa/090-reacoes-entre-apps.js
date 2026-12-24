@@ -57,7 +57,7 @@ async function esperaContramagica(token, nome, nv, go, perde, prof, raiz) {
     return;
   }
   perde(r.sis !== '2014');
-  mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: esc(det) + '<br><b>' + esc(texto) + '.</b>', mudo: 1 });
+  mostraRolagem({ label: '⚡ Contramágica de ' + quem, total: tot, det: `${esc(det)}<br><b>${esc(texto)}.</b>`, mudo: 1 });
 }
 const esperasDaReacao = new Map();
 const MODELOS_DE_MONSTRO = new Map();
@@ -118,8 +118,11 @@ function monstroMagiaHTML(criacao) {
     `<div class="chips" style="margin:6px 0">` +
     G.L.map(
       (x, i) =>
-        `<button class="chip" data-a="moncast" data-id="${esc(t.id)}" data-v="${i}"${monstroMagiaLivre(t, x) ? '' : ' style="opacity:.5"'} title="${esc(x.ob)}">✦` +
-        ` ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}${x.max ? ' <small>' + (x.max - monstroMagiaUso(t, x)) + '/' + x.max + '</small>' : ''}</button>`
+        `<button class="chip" data-a="moncast" data-id="${esc(t.id)}"` +
+        ` data-v="${i}"${monstroMagiaLivre(t, x) ? '' : ' style="opacity:.5"'}` +
+        ` title="${esc(x.ob)}">✦ ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}` +
+        (x.max ? ` <small>${x.max - monstroMagiaUso(t, x)}/${x.max}</small>` : '') +
+        `</button>`
     ).join('') +
     `</div>`
   );

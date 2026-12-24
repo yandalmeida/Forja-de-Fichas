@@ -73,17 +73,19 @@ function pixQrSVG() {
   const borda = 2;
   const lado = PIX_QR_TAMANHO + borda * 2;
   return (
-    `<svg class="hubQr" viewBox="${-borda} ${-borda} ${lado} ${lado}" role="img" aria-label="QR code do Pix para apoiar a Forja" shape-rendering="crispEdges">` +
-    `<rect x="${-borda}" y="${-borda}" width="${lado}" height="${lado}" fill="#fff"/><path d="${PIX_QR_CAMINHO}" fill="#000"/></svg>`
+    `<svg class="hubQr" viewBox="${-borda} ${-borda} ${lado} ${lado}" role="img"` +
+    ` aria-label="QR code do Pix para apoiar a Forja" shape-rendering="crispEdges">` +
+    `<rect x="${-borda}" y="${-borda}" width="${lado}" height="${lado}" fill="#fff"/>` +
+    `<path d="${PIX_QR_CAMINHO}" fill="#000"/></svg>`
   );
 }
 
 function hubApoioHTML() {
   return (
-    '<section class="hubVidro hubSecao"><h2>Apoie a Forja</h2><div class="hubPix">' +
-    pixQrSVG() +
-    '<div><p>A Forja é feita por uma pessoa só, nas horas vagas. Um Pix de qualquer valor ajuda a manter o site no ar e crescendo.</p>' +
-    '<button class="btn hubSec" data-a="hubpix">Copiar código Pix</button></div></div></section>'
+    `<section class="hubVidro hubSecao"><h2>Apoie a Forja</h2><div class="hubPix">${pixQrSVG()}` +
+    `<div>` +
+    `<p>A Forja é feita por uma pessoa só, nas horas vagas. Um Pix de qualquer valor ajuda a manter o site no ar e` +
+    ` crescendo.</p><button class="btn hubSec" data-a="hubpix">Copiar código Pix</button></div></div></section>`
   );
 }
 
@@ -96,7 +98,7 @@ Object.assign(act, {
       avisoHub('Código Pix copiado. No app do banco, escolha "Pix Copia e Cola" e cole.');
     } catch (e) {
       abreJanela(
-        '<h3>Código Pix</h3><p class="mute">Copie o código abaixo e cole no app do banco, em "Pix Copia e Cola".</p>' +
+        `<h3>Código Pix</h3><p class="mute">Copie o código abaixo e cole no app do banco, em "Pix Copia e Cola".</p>` +
           `<textarea readonly rows="4">${esc(PIX_CODIGO)}</textarea>`
       );
     }

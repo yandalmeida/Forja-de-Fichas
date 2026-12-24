@@ -33,13 +33,15 @@ function botoesDeSubclasseHTML(ficha, recurso, resta) {
   let html = '';
   // Rajada de Cura e Dano (11º): a Mão da Cura sem gastar Foco, pagando com um uso da Rajada
   if (recurso.id === 'sb_raj' && ehMonjeMisericordia(ficha))
-    html += `<button class="btn sm" data-a="maocura" data-r="sb_raj"${des} title="Na Rajada de Golpes, troca um golpe pela Mão da Cura sem Foco">Mão da Cura</button>`;
+    html +=
+      `<button class="btn sm" data-a="maocura" data-r="sb_raj"${des}` +
+      ` title="Na Rajada de Golpes, troca um golpe pela Mão da Cura sem Foco">Mão da Cura</button>`;
   if (recurso.id === pontoDoMonge(ficha) && ehMonjeMisericordia(ficha))
     html += `<button class="btn sm" data-a="maocura" data-r="${recurso.id}"${des} title="Ação: cura o dado de Artes Marciais + SAB">Mão da Cura</button>`;
   if (recurso.id === 'forma' && ehDruidaEstrelas(ficha))
     html += ficha.estrela
-      ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[ficha.estrela].n)}${nivelNaClasse(ficha, 'druida') >= 10 ? ' · trocar' : ''}</button>` +
-        `<button class="btn sm" data-a="estreladesliga">Sair da forma</button>`
+      ? `<button class="btn sm" data-a="estrela">${esc(CONSTELACOES[ficha.estrela].n)}${nivelNaClasse(ficha, 'druida') >= 10 ? ' · trocar' : ''}` +
+        `</button><button class="btn sm" data-a="estreladesliga">Sair da forma</button>`
       : `<button class="btn sm" data-a="estrela"${des}>Forma Estrelada</button>`;
   if (
     recurso.id === 'furia' &&
@@ -101,11 +103,13 @@ function aoEntrarEmFuria() {
     const botoes = Object.entries(FERAS_DA_FURIA)
       .map(
         ([k, x]) =>
-          `<button class="btn" style="text-align:left;width:100%" data-a="ferafuria" data-v="${k}"><b>${x.n}</b><br><small class="mute">${esc(x.t)}</small></button>`
+          `<button class="btn" style="text-align:left;width:100%" data-a="ferafuria" data-v="${k}"><b>${x.n}</b><br>` +
+          `<small class="mute">${esc(x.t)}</small></button>`
       )
       .join('');
     abreJanela(
-      `<h3>Fúria do Selvagem</h3><p class="mute" style="margin:0 0 10px">Escolha o espírito desta fúria.</p><div style="display:grid;gap:8px">${botoes}</div>`
+      `<h3>Fúria do Selvagem</h3><p class="mute" style="margin:0 0 10px">Escolha o espírito desta fúria.</p>` +
+        `<div style="display:grid;gap:8px">${botoes}</div>`
     );
   }
 }

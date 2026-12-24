@@ -79,10 +79,16 @@ function cpFaixaDeReforco(nivel) {
 
 function cpReforcoTabelaHTML(nivel) {
   const atual = cpFaixaDeReforco(nivel);
-  return `<ul class="cprevl">${CP_REFORCOS.map((faixa, i) => {
-    const [minimo, nome, valor, pb, pv, , quantos] = faixa;
-    return `<li${i > atual ? ' class="mute"' : ''}><span><b>${esc(nome)}</b> · ${quantos}× · Combate ${valor}, PB ${pb}, PV ${pv}</span><b>${minimo}</b></li>`;
-  }).join('')}</ul>`;
+  return (
+    `<ul class="cprevl">` +
+    CP_REFORCOS.map((faixa, i) => {
+      const [minimo, nome, valor, pb, pv, , quantos] = faixa;
+      return (
+        `<li${i > atual ? ' class="mute"' : ''}><span>` + `<b>${esc(nome)}</b> · ${quantos}× · Combate ${valor}, PB ${pb}, PV ${pv}</span><b>${minimo}</b></li>`
+      );
+    }).join('') +
+    `</ul>`
+  );
 }
 
 function cpChamaReforco() {
@@ -121,8 +127,9 @@ function cpChamaReforco() {
     chegada +
     extra;
   const botaoMestre =
-    `<div class="row" style="margin-top:6px"><button class="btn sm" data-a="cpReforcoPoe" data-v="${faixa}" data-n="${grupos}">` +
-    'Pôr o reforço no mapa (mestre)</button></div>';
+    `<div class="row" style="margin-top:6px">` +
+    `<button class="btn sm" data-a="cpReforcoPoe" data-v="${faixa}"` +
+    ` data-n="${grupos}">Pôr o reforço no mapa (mestre)</button></div>`;
   mostraRolagem({ label: 'Reforço', total: rodadas + (rodadas === 1 ? ' rodada' : ' rodadas'), det: esc(texto) });
   if (SESSAO && typeof publicaNaMesa === 'function')
     publicaNaMesa({ label: ficha.nome + ' chama reforço', total: 'Vem!', det: esc(texto) + botaoMestre, mudo: false });

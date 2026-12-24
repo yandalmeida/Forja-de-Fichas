@@ -99,30 +99,32 @@ function janelaDeAndares() {
   const L = andares(),
     n = a => [...MAPA.toks.values()].filter(t => andarDe(t) === a).length,
     li = (id, nome) =>
-      `<div class="andl${(MAPA.and || '') === id ? ' on' : ''}"><button class="andn" data-a="andvai" data-v="${esc(id)}">` +
-      (`<b>${esc(nome)}</b><small>${n(id)} token${n(id) === 1 ? '' : 's'}</small></button>` +
-        (id ? `<button class="x" data-a="andapaga" data-v="${esc(id)}" aria-label="Apagar ${esc(nome)}">×</button>` : '') +
-        (id
-          ? `<button class="btn sm ghost" data-a="andnome" data-v="${esc(id)}">Renomear</button><label class="btn sm ghost" style="cursor:pointer">Imagem<input` +
-            ` type="file" accept="image/*" data-andimg="${esc(id)}" hidden>` +
-            `</label>`
-          : '') +
-        `<button` +
-        ` class="btn sm ghost" data-a="andleva" data-v="${esc(id)}">Trazer o grupo</button>`) +
-      `</div>`;
+      `<div class="andl${(MAPA.and || '') === id ? ' on' : ''}">` +
+      `<button class="andn" data-a="andvai" data-v="${esc(id)}"><b>${esc(nome)}</b>` +
+      `<small>${n(id)} token${n(id) === 1 ? '' : 's'}</small></button>` +
+      (id ? `<button class="x" data-a="andapaga" data-v="${esc(id)}" aria-label="Apagar ${esc(nome)}">×</button>` : '') +
+      (id
+        ? `<button class="btn sm ghost" data-a="andnome" data-v="${esc(id)}">Renomear</button>` +
+          `<label class="btn sm ghost" style="cursor:pointer">Imagem` +
+          `<input type="file" accept="image/*" data-andimg="${esc(id)}" hidden></label>`
+        : '') +
+      `<button class="btn sm ghost" data-a="andleva" data-v="${esc(id)}">Trazer o grupo</button></div>`;
   return (
-    `<h3>Andares</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Toque num andar para vê-lo. Cada jogador vê o andar do próprio` +
-    ` personagem. Para ligar dois andares com uma escada, use Teleportes: marque a entrada, troque de andar e marque a saída.</p>` +
-    `<div style="display:grid;gap:6px">${[...L]
+    `<h3>Andares</h3>` +
+    `<p class="mute" style="font-size:14px;margin:0 0 10px">Toque num andar para vê-lo. Cada jogador vê o andar do próprio` +
+    ` personagem. Para ligar dois andares com uma escada, use Teleportes: marque a entrada, troque de andar e marque a` +
+    ` saída.</p><div style="display:grid;gap:6px">` +
+    [...L]
       .reverse()
       .map(o => li(o.id, o.dados.n))
-      .join('')}${li('', 'Térreo')}</div>` +
-    (`<label class="btn pri" style="cursor:pointer;width:100%;margin-top:12px">Novo andar: escolher a imagem<input type="file" accept="image/*"` +
-      ` data-andimg="" hidden>`) +
-    (`</label><p class="mute" id="and-st" role="status" style="font-size:13px;margin:8px 0 0">Use imagens do mesmo tamanho do térreo, para` +
-      ` as paredes e a grade baterem.</p>`) +
-    `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-    `</div>`
+      .join('') +
+    `${li('', 'Térreo')}</div>` +
+    `<label class="btn pri" style="cursor:pointer;width:100%;margin-top:12px">Novo andar: escolher a imagem` +
+    `<input type="file" accept="image/*" data-andimg="" hidden></label>` +
+    `<p class="mute" id="and-st" role="status"` +
+    ` style="font-size:13px;margin:8px 0 0">Use imagens do mesmo tamanho do térreo, para as paredes e a grade baterem.</p>` +
+    `<div class="row" style="justify-content:flex-end;margin-top:8px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 async function andImagemPreparada(f) {
@@ -591,28 +593,31 @@ function desenhaAurasDoToken(cel, token, pvis, el) {
         s0 = (+token.tam || 1) * cel;
       elemento.innerHTML = AU.map(a => {
         const D = s0 + 2 * (+a.r / m) * cel;
-        return `<i style="width:${D}px;height:${D}px;border-color:${esc(a.cor || '#f5c542')};background:${esc(a.cor || '#f5c542')}1f" title="${esc(a.n)} · ${a.r} m"></i>`;
+        return (
+          `<i style="width:${D}px;height:${D}px;border-color:${esc(a.cor || '#f5c542')};background:${esc(a.cor || '#f5c542')}1f"` +
+          ` title="${esc(a.n)} · ${a.r} m"></i>`
+        );
       }).join('');
     } else if (elemento) elemento.remove();
   }
 }
 function aneisDoTokenHTML(cel, token, info, pv, ini, alv) {
   return (
-    `${
-      token.dados && Array.isArray(token.dados.aneis) && token.dados.aneis.length
-        ? `<span class="tkan" style="box-shadow:${token.dados.aneis
-            .slice(0, 3)
-            .map((c, k) => `0 0 0 ${(k + 1) * Math.max(2, cel * 0.05)}px ${/^#[0-9a-f]{6}$/i.test(c) ? c : '#fff'}`)
-            .join(',')}">` + `</span>`
-        : ''
-    }${alv ? `<span class="tkalvo${alv === 2 ? ' meu' : ''}"></span>` : ''}<div` +
-    ` class="tkr ${anelClasse(info.anel)}" style="${anelVariaveis(info.cor, info.anel)}">` +
-    (`<div class="tki" style="` +
-      (info.img
-        ? `background-image:url('${info.img}')${info.f && !info.f.tokImg && info.f.foto && info.img === imagemSegura(info.f.foto) ? fotoAntecedenteEstilo(info.f) : ''}`
-        : `background:${esc(info.cor)}`) +
-      (info.cond.includes('morto') || (pv && pv[0] <= 0) ? ';filter:grayscale(1) brightness(.7)' : '') +
-      `">${info.img ? '' : esc(ini)}</div>`)
+    (token.dados && Array.isArray(token.dados.aneis) && token.dados.aneis.length
+      ? `<span class="tkan" style="box-shadow:` +
+        token.dados.aneis
+          .slice(0, 3)
+          .map((c, k) => `0 0 0 ${(k + 1) * Math.max(2, cel * 0.05)}px ${/^#[0-9a-f]{6}$/i.test(c) ? c : '#fff'}`)
+          .join(',') +
+        `"></span>`
+      : '') +
+    (alv ? `<span class="tkalvo${alv === 2 ? ' meu' : ''}"></span>` : '') +
+    `<div class="tkr ${anelClasse(info.anel)}" style="${anelVariaveis(info.cor, info.anel)}"><div class="tki" style="` +
+    (info.img
+      ? `background-image:url('${info.img}')${info.f && !info.f.tokImg && info.f.foto && info.img === imagemSegura(info.f.foto) ? fotoAntecedenteEstilo(info.f) : ''}`
+      : `background:${esc(info.cor)}`) +
+    (info.cond.includes('morto') || (pv && pv[0] <= 0) ? ';filter:grayscale(1) brightness(.7)' : '') +
+    `">${info.img ? '' : esc(ini)}</div>`
   );
 }
 function refazLuzSeMudou() {
@@ -698,20 +703,21 @@ function desenhaMapaTokens() {
       cRing = condicaoAneis(token.id, cds, info.exa, sz),
       alv = alvoTem(token);
     const html =
-      aneisDoTokenHTML(cel, token, info, pv, ini, alv) +
-      (`</div>${cRing.h}` +
-        (pv
-          ? `<span class="tkhp"><i style="width:${pct}%;background:${pct <= 25 ? '#c0262d' : pct <= 50 ? '#c77a12' : '#b3263a'}">` +
-            `</i>${tipo ? `<i class="tmp" style="width:${tipo}%"></i>` : ''}${soBarra ? '' : `<b>${pv[0]}/${pv[1]}${info.temp ? ' +' + info.temp : ''}</b>`}</span>`
-          : '') +
-        (ver && info.ca != null && !isNaN(info.ca) ? `<span class="tkca">${info.ca}</span>` : '') +
-        (alturaDe(token) ? `<span class="tkalt" title="Altura">↑${textoEmMetros(alturaDe(token))}</span>` : '') +
-        (info.mont && !info.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : '') +
-        `<span` +
-        (` class="tkn"` +
-          (cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : '') +
-          `>${token.dados && token.dados.trava ? '🔒 ' : ''}${esc(info.nome)}${token.oculto ? ' (oculto)' : ''}` +
-          `${inv && !SESSAO.souMestre && !tokenEhMeu(token) ? ' 👁' : ''}${pl !== 'material' ? ' ' + nomeDoPlano(pl)[2] : ''}</span>`));
+      `${aneisDoTokenHTML(cel, token, info, pv, ini, alv)}</div>${cRing.h}` +
+      (pv
+        ? `<span class="tkhp">` +
+          `<i style="width:${pct}%;background:${pct <= 25 ? '#c0262d' : pct <= 50 ? '#c77a12' : '#b3263a'}">` +
+          `</i>${tipo ? `<i class="tmp" style="width:${tipo}%"></i>` : ''}` +
+          (soBarra ? '' : `<b>${pv[0]}/${pv[1]}${info.temp ? ' +' + info.temp : ''}</b>`) +
+          `</span>`
+        : '') +
+      (ver && info.ca != null && !isNaN(info.ca) ? `<span class="tkca">${info.ca}</span>` : '') +
+      (alturaDe(token) ? `<span class="tkalt" title="Altura">↑${textoEmMetros(alturaDe(token))}</span>` : '') +
+      (info.mont && !info.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : '') +
+      `<span class="tkn"` +
+      (cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : '') +
+      `>${token.dados && token.dados.trava ? '🔒 ' : ''}${esc(info.nome)}${token.oculto ? ' (oculto)' : ''}${inv && !SESSAO.souMestre && !tokenEhMeu(token) ? ' 👁' : ''}${pl !== 'material' ? ' ' + nomeDoPlano(pl)[2] : ''}` +
+      `</span>`;
     if (el._h !== html) {
       el.innerHTML = html;
       el._h = html;
@@ -811,18 +817,19 @@ function desenhaMapaRegua() {
         passou = r.eu && meuDesl && mt > meuDesl + 0.01,
         cor = r.eu ? (passou ? '#f87171' : '#f5c542') : '#7dd3fc';
       return (
-        `<polyline points="${P.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${cor}" stroke-width="${3 / z}" stroke-dasharray="${9 / z} ${6 / z}"` +
-        (` stroke-linecap="round" stroke-linejoin="round"/>` +
-          P.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${(i === 0 || i === P.length - 1 ? 5 : 3.5) / z}" fill="${cor}"/>`).join('') +
-          `<text`) +
-        ` x="${r.b.x + 12 / z}" y="${r.b.y - 12 / z}" font-size="${fs}" fill="#fff" stroke="#000" stroke-width="${3.5 / z}" paint-order="stroke"` +
-        (` font-family="system-ui,sans-serif" font-weight="800">${q} ${q === 1 ? 'quadrado' : 'quadrados'} · ${m} m` +
-          (r.eu && meuDesl ? ' de ' + String(meuDesl).replace('.', ',') + ' m' : '') +
-          `${r.n && !r.eu ? ' · ' + esc(r.n) : ''}</text>` +
-          (r.eu && r.fim && P.length
-            ? `<text x="${r.b.x + 12 / z}" y="${r.b.y + 8 / z}" font-size="${11 / z}" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` +
-              ` font-family="system-ui,sans-serif">arraste do ponto final para continuar</text>`
-            : ''))
+        `<polyline points="${P.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${cor}" stroke-width="${3 / z}"` +
+        ` stroke-dasharray="${9 / z} ${6 / z}" stroke-linecap="round" stroke-linejoin="round"/>` +
+        P.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="${(i === 0 || i === P.length - 1 ? 5 : 3.5) / z}" fill="${cor}"/>`).join('') +
+        `<text x="${r.b.x + 12 / z}" y="${r.b.y - 12 / z}" font-size="${fs}" fill="#fff" stroke="#000"` +
+        ` stroke-width="${3.5 / z}" paint-order="stroke" font-family="system-ui,sans-serif"` +
+        ` font-weight="800">${q} ${q === 1 ? 'quadrado' : 'quadrados'} · ${m} m` +
+        (r.eu && meuDesl ? ' de ' + String(meuDesl).replace('.', ',') + ' m' : '') +
+        `${r.n && !r.eu ? ' · ' + esc(r.n) : ''}</text>` +
+        (r.eu && r.fim && P.length
+          ? `<text x="${r.b.x + 12 / z}" y="${r.b.y + 8 / z}" font-size="${11 / z}" fill="#fff" stroke="#000"` +
+            ` stroke-width="${3 / z}" paint-order="stroke"` +
+            ` font-family="system-ui,sans-serif">arraste do ponto final para continuar</text>`
+          : '')
       );
     })
     .join('');
@@ -836,82 +843,80 @@ function condicoesDoTokenHTML(token, info, cds) {
           .filter(Boolean)
           .map(
             c =>
-              `<button class="chip on" data-a="mpcond" data-id="${esc(token.id)}" data-v="${c[0]}" title="Tirar"><span class="cdot" style="background:` +
-              `${(CORES_DAS_CONDICOES[c[0]] || ['#888'])[0]}">` +
-              `</span>${c[2]} ×</button>`
+              `<button class="chip on" data-a="mpcond" data-id="${esc(token.id)}" data-v="${c[0]}" title="Tirar">` +
+              `<span class="cdot" style="background:${(CORES_DAS_CONDICOES[c[0]] || ['#888'])[0]}"></span>${c[2]} ×</button>`
           )
           .join('') +
         `</div>`
       : '') +
-    `<details` +
-    ` class="mpconds"${window._cdOpen ? ' open' : ''}>` +
-    (`<summary>Condições${info.cond.length ? ' (' + info.cond.length + ')' : ''}</summary><div class="chips" style="margin-top:6px">` +
-      cds
-        .map(
-          c =>
-            `<button class="chip${info.cond.includes(c[0]) ? ' on' : ''}" data-a="mpcond" data-id="${esc(token.id)}" data-v="${c[0]}">` +
-            (`<span class="cdot" style="background:${(CORES_DAS_CONDICOES[c[0]] || ['#888'])[0]}"></span>${c[2]}` +
-              (c[0] === 'exausto' && info.cond.includes('exausto') ? ' ' + (info.exa || 1) : '') +
-              `</button>`)
-        )
-        .join('') +
-      `</div>`)
+    `<details class="mpconds"${window._cdOpen ? ' open' : ''}>` +
+    `<summary>Condições${info.cond.length ? ' (' + info.cond.length + ')' : ''}</summary>` +
+    `<div class="chips" style="margin-top:6px">` +
+    cds
+      .map(
+        c =>
+          `<button class="chip${info.cond.includes(c[0]) ? ' on' : ''}" data-a="mpcond" data-id="${esc(token.id)}"` +
+          ` data-v="${c[0]}"><span class="cdot" style="background:${(CORES_DAS_CONDICOES[c[0]] || ['#888'])[0]}"></span>${c[2]}` +
+          (c[0] === 'exausto' && info.cond.includes('exausto') ? ' ' + (info.exa || 1) : '') +
+          `</button>`
+      )
+      .join('') +
+    `</div>`
   );
 }
 function monstroNoTokenHTML(token, dados) {
   let html = '';
   html +=
-    `<div class="mini mpshp" style="margin-top:8px"><div><label for="mpst-hp">PV</label><input id="mpst-hp" type="number" inputmode="numeric"` +
-    ` data-mpst="hp" data-id="${esc(token.id)}" value="${esc(dados.hp ?? '')}">` +
-    (`</div><div><label for="mpst-max">PV máx.</label><input id="mpst-max" type="number" inputmode="numeric" data-mpst="max" data-id="${esc(token.id)}"` +
-      ` value="${esc(dados.max ?? '')}">`) +
-    (`</div><div><label for="mpst-temp">PV temp.</label><input id="mpst-temp" type="number" inputmode="numeric" data-mpst="temp" data-id="${esc(token.id)}"` +
-      ` value="${esc(dados.temp || '')}">`) +
-    (`</div><div><label for="mpst-ca">CA</label><input id="mpst-ca" type="number" inputmode="numeric" data-mpst="ca" data-id="${esc(token.id)}"` +
-      ` value="${esc(dados.ca ?? '')}">`) +
-    `</div></div>
-  <div style="margin-top:8px">${tipoSelecionado('mp-qt')}</div><div class="expr" style="margin-top:8px">` +
+    `<div class="mini mpshp" style="margin-top:8px"><div><label for="mpst-hp">PV</label>` +
+    `<input id="mpst-hp" type="number" inputmode="numeric" data-mpst="hp" data-id="${esc(token.id)}"` +
+    ` value="${esc(dados.hp ?? '')}"></div><div><label for="mpst-max">PV máx.</label>` +
+    `<input id="mpst-max" type="number" inputmode="numeric" data-mpst="max" data-id="${esc(token.id)}"` +
+    ` value="${esc(dados.max ?? '')}"></div><div><label for="mpst-temp">PV temp.</label>` +
+    `<input id="mpst-temp" type="number" inputmode="numeric" data-mpst="temp" data-id="${esc(token.id)}"` +
+    ` value="${esc(dados.temp || '')}"></div><div><label for="mpst-ca">CA</label>` +
+    `<input id="mpst-ca" type="number" inputmode="numeric" data-mpst="ca" data-id="${esc(token.id)}"` +
+    ` value="${esc(dados.ca ?? '')}"></div></div>\n  <div style="margin-top:8px">${tipoSelecionado('mp-qt')}</div>` +
+    `<div class="expr" style="margin-top:8px">` +
     `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
     `<button class="btn sm" data-a="mpdano" data-v="${esc(token.id)}" style="color:var(--acc)">− Dano</button>` +
-    `<button class="btn sm" data-a="mpcura" data-v="${esc(token.id)}" style="color:var(--ok)">+ Cura</button></div>
-`;
+    `<button class="btn sm" data-a="mpcura" data-v="${esc(token.id)}" style="color:var(--ok)">+ Cura</button></div>\n`;
   return html;
 }
 function pnjDoCyberpunkHTML(token, dados, st) {
   return (
-    `<div class="mini mpshp cpnpc">${st('hp', 'PV')}${st('max', 'PV máx.')}${st('ref', 'REF')}${st('ca', 'PB corpo')}` +
-    `${st('cab', 'PB cabeça')}${st('esq', 'Evasão')}${st('mov', 'MOV')}</div>` +
-    (`<p class="cpnpch">Evasão = DES + perícia Evasão.` +
-      (cpPnjMod(dados) ? ` Ferido: ${cpPnjMod(dados)} em ataques e Evasão.` : '') +
-      ((dados.crit || []).length
-        ? `<br>Lesões: <b>${dados.crit.map(x => esc(x.n)).join(', ')}</b>${(() => {
-            const o = cpCriticoModificadores({ crit: dados.crit });
-            return (
-              (o.mov ? ` · MOV ${o.mov}` : '') +
-              (o.dist ? ` · ${o.dist} à distância` : '') +
-              (o.cc ? ` · ${o.cc} corpo a corpo` : '') +
-              (o.semEsq ? ' · sem esquiva' : '')
-            );
-          })()} <button` + ` class="btn sm ghost" data-a="cpPnjCura" data-id="${esc(token.id)}">Tirar lesões</button>`
-        : '') +
-      `</p>` +
-      ((dados.armas || []).length
-        ? `<div class="cpnpcw">` +
-          dados.armas
-            .map(
-              (w, j) =>
-                `<div class="cpnpcwl"><span><b>${esc(w.n)}</b> · ${esc(w.dano)} · base ${w.base}${w.cap ? ` · <b>${+w.mun || 0}/${w.cap}</b>` : ''}</span>` +
-                (w.cap && (+w.mun || 0) < w.cap
-                  ? `<button class="btn sm ghost" data-a="cpPnjRec" data-id="${esc(token.id)}" data-v="${j}">🎒 Recarregar</button>`
-                  : '') +
-                `</div>`
-            )
-            .join('') +
-          `</div>`
-        : '') +
-      `
-` +
-      `  <div class="expr" style="margin-top:8px">`) +
+    `<div class="mini mpshp cpnpc">${st('hp', 'PV')}${st('max', 'PV máx.')}${st('ref', 'REF')}${st('ca', 'PB corpo')}${st('cab', 'PB cabeça')}${st('esq', 'Evasão')}${st('mov', 'MOV')}` +
+    `</div><p class="cpnpch">Evasão = DES + perícia Evasão.` +
+    (cpPnjMod(dados) ? ` Ferido: ${cpPnjMod(dados)} em ataques e Evasão.` : '') +
+    ((dados.crit || []).length
+      ? `<br>Lesões: <b>${dados.crit.map(x => esc(x.n)).join(', ')}</b>` +
+        (() => {
+          const o = cpCriticoModificadores({ crit: dados.crit });
+          return (
+            (o.mov ? ` · MOV ${o.mov}` : '') +
+            (o.dist ? ` · ${o.dist} à distância` : '') +
+            (o.cc ? ` · ${o.cc} corpo a corpo` : '') +
+            (o.semEsq ? ' · sem esquiva' : '')
+          );
+        })() +
+        ` <button class="btn sm ghost" data-a="cpPnjCura" data-id="${esc(token.id)}">Tirar lesões</button>`
+      : '') +
+    `</p>` +
+    ((dados.armas || []).length
+      ? `<div class="cpnpcw">` +
+        dados.armas
+          .map(
+            (w, j) =>
+              `<div class="cpnpcwl"><span>` +
+              `<b>${esc(w.n)}</b> · ${esc(w.dano)} · base ${w.base}${w.cap ? ` · <b>${+w.mun || 0}/${w.cap}</b>` : ''}</span>` +
+              (w.cap && (+w.mun || 0) < w.cap
+                ? `<button class="btn sm ghost" data-a="cpPnjRec" data-id="${esc(token.id)}" data-v="${j}">🎒 Recarregar</button>`
+                : '') +
+              `</div>`
+          )
+          .join('') +
+        `</div>`
+      : '') +
+    `\n  <div class="expr" style="margin-top:8px">` +
     `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">`
   );
 }
@@ -919,19 +924,17 @@ function aneisDeMarcacaoHTML(token, pode) {
   let maximo = '';
   if (pode)
     maximo +=
-      `<label style="margin-top:10px">Anéis de marcação</label><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">` +
+      `<label style="margin-top:10px">Anéis de marcação</label>` +
+      `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">` +
       ANEL_COR.map(
         ([c, n]) =>
-          `<button class="mtcor${((token.dados || {}).aneis || []).includes(c) ? ' on' : ''}" data-a="mpanel" data-id="${esc(token.id)}" data-v="${c}"` +
-          ` style="background:${c}" aria-label="Anel ${n}" title="${n}">` +
-          `</button>`
+          `<button class="mtcor${((token.dados || {}).aneis || []).includes(c) ? ' on' : ''}" data-a="mpanel"` +
+          ` data-id="${esc(token.id)}" data-v="${c}" style="background:${c}" aria-label="Anel ${n}" title="${n}"></button>`
       ).join('') +
-      `<span` +
-      ` style="flex:1">` +
-      (`</span><button class="btn sm${(token.dados || {}).trava ? ' pri' : ' ghost'}" data-a="mptrv" data-v="${esc(token.id)}">` +
-        ((token.dados || {}).trava ? '🔒 Posição travada' : '🔓 Travar posição') +
-        `</button>`) +
-      `</div>`;
+      `<span style="flex:1"></span>` +
+      `<button class="btn sm${(token.dados || {}).trava ? ' pri' : ' ghost'}" data-a="mptrv" data-v="${esc(token.id)}">` +
+      ((token.dados || {}).trava ? '🔒 Posição travada' : '🔓 Travar posição') +
+      `</button></div>`;
   return maximo;
 }
 function mapaSelecionadoExtra(token, info, pode) {
@@ -942,33 +945,35 @@ function mapaSelecionadoExtra(token, info, pode) {
     maximo = '';
   if (pode && !info.ficha && CPM) {
     const st = (k, n) =>
-      `<div><label for="mpst-${k}">${n}</label><input id="mpst-${k}" type="number" inputmode="numeric" data-mpst="${k}" data-id="${esc(token.id)}"` +
-      ` value="${esc(dados[k] ?? '')}">` +
-      `</div>`;
+      `<div><label for="mpst-${k}">${n}</label>` +
+      `<input id="mpst-${k}" type="number" inputmode="numeric" data-mpst="${k}" data-id="${esc(token.id)}"` +
+      ` value="${esc(dados[k] ?? '')}"></div>`;
     html +=
-      pnjDoCyberpunkHTML(token, dados, st) +
+      `${pnjDoCyberpunkHTML(token, dados, st)}` +
       `<button class="btn sm" data-a="mpdano" data-v="${esc(token.id)}" style="color:var(--acc)">− Dano</button>` +
-      (`<button class="btn sm" data-a="mpcura" data-v="${esc(token.id)}" style="color:var(--ok)">+ Cura</button></div>
-  <p class="mute" style="font-size:12px;margin:6px` +
-        ` 0 0">Com REF 8 ou mais e a Evasão preenchida, o PNJ esquiva de tiros sozinho. Sem PB da cabeça, vale o do corpo.</p>`);
+      `<button class="btn sm" data-a="mpcura" data-v="${esc(token.id)}" style="color:var(--ok)">+ Cura</button></div>\n  ` +
+      `<p class="mute" style="font-size:12px;margin:6px 0 0">Com REF 8 ou mais e a Evasão preenchida, o PNJ esquiva de tiros` +
+      ` sozinho. Sem PB da cabeça, vale o do corpo.</p>`;
     if (souMestre)
       maximo +=
-        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px"><input type="checkbox" data-mppub="${esc(token.id)}"` +
-        `${dados.pub ? ' checked' : ''} style="width:18px;min-height:18px">` +
-        ` Mostrar PV e PB aos jogadores</label>` +
-        `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px" title="Os jogadores veem a barra diminuir, sem os números">` +
-        (`<input type="checkbox" data-mpbarra="${esc(token.id)}"${dados.barra ? ' checked' : ''}${dados.pub ? ' disabled' : ''} style="width:18px;min-height:18px">` +
-          ` Mostrar só a barra de vida (sem números)</label>`);
+        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px">` +
+        `<input type="checkbox" data-mppub="${esc(token.id)}"${dados.pub ? ' checked' : ''}` +
+        ` style="width:18px;min-height:18px"> Mostrar PV e PB aos jogadores</label>` +
+        `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px"` +
+        ` title="Os jogadores veem a barra diminuir, sem os números">` +
+        `<input type="checkbox" data-mpbarra="${esc(token.id)}"${dados.barra ? ' checked' : ''}${dados.pub ? ' disabled' : ''}` +
+        ` style="width:18px;min-height:18px"> Mostrar só a barra de vida (sem números)</label>`;
   } else if (pode && !info.ficha) {
     html += monstroNoTokenHTML(token, dados);
     if (souMestre)
       maximo +=
-        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px"><input type="checkbox" data-mppub="${esc(token.id)}"` +
-        `${dados.pub ? ' checked' : ''} style="width:18px;min-height:18px">` +
-        ` Mostrar PV e CA aos jogadores</label>` +
-        `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px" title="Os jogadores veem a barra diminuir, sem os números">` +
-        (`<input type="checkbox" data-mpbarra="${esc(token.id)}"${dados.barra ? ' checked' : ''}${dados.pub ? ' disabled' : ''} style="width:18px;min-height:18px">` +
-          ` Mostrar só a barra de vida (sem números)</label>`);
+        `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0;font-size:13px">` +
+        `<input type="checkbox" data-mppub="${esc(token.id)}"${dados.pub ? ' checked' : ''}` +
+        ` style="width:18px;min-height:18px"> Mostrar PV e CA aos jogadores</label>` +
+        `<label class="row" style="gap:8px;cursor:pointer;margin:6px 0 0;font-size:13px"` +
+        ` title="Os jogadores veem a barra diminuir, sem os números">` +
+        `<input type="checkbox" data-mpbarra="${esc(token.id)}"${dados.barra ? ' checked' : ''}${dados.pub ? ' disabled' : ''}` +
+        ` style="width:18px;min-height:18px"> Mostrar só a barra de vida (sem números)</label>`;
   } else if (pode && info.ficha)
     html +=
       `<p class="mute" style="font-size:13px;margin:8px 0 0">` +
@@ -978,45 +983,50 @@ function mapaSelecionadoExtra(token, info, pode) {
   const cds = CPM ? CONDICOES.filter(c => ['caido', 'agarrado', 'cego', 'morto'].includes(c[0])) : condicoesDoSistema();
   if (pode)
     html +=
-      condicoesDoTokenHTML(token, info, cds) +
-      (`</details>` +
-        (info.cond.includes('exausto')
-          ? `<div class="row" style="gap:6px;align-items:center;margin-top:6px"><span class="mute" style="font-size:13px">Nível de exaustão</span>` +
-            `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="-1">−</button><b>${info.exa || 1}</b>` +
-            `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="1">+</button></div>`
-          : ''));
+      `${condicoesDoTokenHTML(token, info, cds)}</details>` +
+      (info.cond.includes('exausto')
+        ? `<div class="row" style="gap:6px;align-items:center;margin-top:6px">` +
+          `<span class="mute" style="font-size:13px">Nível de exaustão</span>` +
+          `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="-1">−</button><b>${info.exa || 1}</b>` +
+          `<button class="btn sm ghost" data-a="mpexa" data-id="${esc(token.id)}" data-v="1">+</button></div>`
+        : '');
   else if (info.cond.length)
-    html += `<p style="margin:8px 0 0;font-size:14px">${info.cond
-      .map(k => {
-        const c = CONDICOES.find(x => x[0] === k);
-        return c
-          ? `<span class="cdot" style="background:${(CORES_DAS_CONDICOES[k] || ['#888'])[0]}"></span>` +
-              esc(c[2]) +
-              (k === 'exausto' && info.exa ? ' ' + info.exa : '')
-          : '';
-      })
-      .join(' · ')}</p>`;
+    html +=
+      `<p style="margin:8px 0 0;font-size:14px">` +
+      info.cond
+        .map(k => {
+          const c = CONDICOES.find(x => x[0] === k);
+          return c
+            ? `<span class="cdot" style="background:${(CORES_DAS_CONDICOES[k] || ['#888'])[0]}">` +
+                `</span>${esc(c[2])}${k === 'exausto' && info.exa ? ' ' + info.exa : ''}`
+            : '';
+        })
+        .join(' · ') +
+      `</p>`;
   if (pode && MAPA.v2 !== false) {
     const a = alturaDe(token),
       q = Math.min(20, Math.floor(a / 3));
     html +=
-      `<div class="altl"><span>Altura</span><button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="-1" aria-label="Descer"` +
-      `${a ? '' : ' disabled'}>−</button>` +
-      (`<b>${a ? textoEmMetros(a) : 'no chão'}</b><button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="1" aria-label="Subir">+</button>` +
-        (a
-          ? `<button class="btn sm" data-a="mpcai" data-id="${esc(token.id)}" title="Cai até o chão` +
-            `${q ? ': ' + q + 'd6 de concussão e fica caído' : ''}">Cair${q ? ' (' + q + 'd6)' : ''}</button>`
-          : '') +
-        `</div>`);
+      `<div class="altl"><span>Altura</span>` +
+      `<button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="-1"` +
+      ` aria-label="Descer"${a ? '' : ' disabled'}>−</button><b>${a ? textoEmMetros(a) : 'no chão'}</b>` +
+      `<button class="btn sm ghost" data-a="mpalt" data-id="${esc(token.id)}" data-v="1" aria-label="Subir">+</button>` +
+      (a
+        ? `<button class="btn sm" data-a="mpcai" data-id="${esc(token.id)}"` +
+          ` title="Cai até o chão${q ? ': ' + q + 'd6 de concussão e fica caído' : ''}">Cair${q ? ' (' + q + 'd6)' : ''}</button>`
+        : '') +
+      `</div>`;
   }
   html += efeitoCardHTML(token, pode);
   if (pode && configDaLuz().on)
     maximo +=
-      `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label><input id="mpst-ve" type="number" min="0"` +
-      ` step="1.5" data-mpst="ve" data-id="${esc(token.id)}" value="${esc(dados.ve ?? '')}" placeholder="${visaoNoEscuro({ ...token, dados: { ...dados, ve: undefined } })}">` +
-      (`</div><div><label for="mpst-lz">Luz que carrega (m)</label><input id="mpst-lz" type="number" min="0" step="1.5" data-mpst="lz" data-id="${esc(token.id)}"` +
-        ` value="${esc(dados.lz ?? '')}" placeholder="0 (tocha: 12)">`) +
-      `</div></div>`;
+      `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label>` +
+      `<input id="mpst-ve" type="number" min="0" step="1.5" data-mpst="ve" data-id="${esc(token.id)}"` +
+      ` value="${esc(dados.ve ?? '')}" placeholder="` +
+      visaoNoEscuro({ ...token, dados: { ...dados, ve: undefined } }) +
+      `"></div><div><label for="mpst-lz">Luz que carrega (m)</label>` +
+      `<input id="mpst-lz" type="number" min="0" step="1.5" data-mpst="lz" data-id="${esc(token.id)}"` +
+      ` value="${esc(dados.lz ?? '')}" placeholder="0 (tocha: 12)"></div></div>`;
   if (pode && !info.ficha && !CPM) {
     const dd = ['res', 'imu', 'vul']
       .map(k => {
@@ -1026,23 +1036,27 @@ function mapaSelecionadoExtra(token, info, pode) {
       .filter(Boolean)
       .join(' · ');
     maximo +=
-      `<div style="margin-top:10px"><button class="btn sm ghost" data-a="deftok" data-v="${esc(token.id)}">🛡 Defesas contra dano</button> <small` +
-      ` class="mute">${esc(dd || 'nenhuma')}</small>` +
-      `</div>`;
+      `<div style="margin-top:10px">` +
+      `<button class="btn sm ghost" data-a="deftok" data-v="${esc(token.id)}">🛡 Defesas contra dano</button> ` +
+      `<small class="mute">${esc(dd || 'nenhuma')}</small></div>`;
   }
   maximo += aneisDeMarcacaoHTML(token, pode);
   if (pode && mapaTransforma(token))
     maximo +=
-      `<label style="margin-top:10px">Segunda forma${info.ficha ? ' (transformação)' : ''}</label><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">` +
-      (`<label class="btn sm" style="cursor:pointer">${MAPA.imgs2[token.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma'}<input type="file"` +
-        ` accept="image/*" data-mpimg2="${esc(token.id)}" hidden>`) +
-      (`</label>${MAPA.imgs2[token.id] ? `<img src="${imagemSegura(MAPA.imgs2[token.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">` : ''}<input` +
-        ` data-mpst="nome2" data-id="${esc(token.id)}" value="${esc(dados.nome2 || '')}" placeholder="Nome da forma (ex.: Urso)" aria-label="Nome da` +
-        (` 2ª forma" style="flex:1;min-width:140px">` +
-          (MAPA.imgs2[token.id] || dados.nome2
-            ? `<button class="btn sm${dados.forma ? ' pri' : ''}" data-a="mpforma" data-v="${esc(token.id)}">${dados.forma ? '↩ Voltar à forma normal' : '⇄ Transformar'}</button>`
-            : '') +
-          `</div>`));
+      `<label style="margin-top:10px">Segunda forma${info.ficha ? ' (transformação)' : ''}</label>` +
+      `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">` +
+      (MAPA.imgs2[token.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma') +
+      `<input type="file" accept="image/*" data-mpimg2="${esc(token.id)}" hidden></label>` +
+      (MAPA.imgs2[token.id]
+        ? `<img src="${imagemSegura(MAPA.imgs2[token.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">`
+        : '') +
+      `<input data-mpst="nome2" data-id="${esc(token.id)}" value="${esc(dados.nome2 || '')}"` +
+      ` placeholder="Nome da forma (ex.: Urso)" aria-label="Nome da 2ª forma" style="flex:1;min-width:140px">` +
+      (MAPA.imgs2[token.id] || dados.nome2
+        ? `<button class="btn sm${dados.forma ? ' pri' : ''}" data-a="mpforma"` +
+          ` data-v="${esc(token.id)}">${dados.forma ? '↩ Voltar à forma normal' : '⇄ Transformar'}</button>`
+        : '') +
+      `</div>`;
   return { main: html, mais: maximo };
 }
 function aurasDoPainelHTML(token, AU) {
@@ -1051,34 +1065,33 @@ function aurasDoPainelHTML(token, AU) {
     (AU.length
       ? AU.map(
           a =>
-            `<div class="row" style="gap:6px;align-items:center;font-size:12.5px;margin:2px 0"><i style="width:12px;height:12px;border-radius:50%;border:2px` +
-            ` dashed ${esc(a.cor || '#f5c542')};display:inline-block">` +
-            (`</i><span style="flex:1">${esc(a.n)} · ${a.r} m` +
-              (a.sv ? ` · salvaguardas +${a.sv === 'car' ? 'CAR' : a.sv}` : '') +
-              `${a.res ? ' · resistência: ' + esc(a.res) : ''}${a.auto ? ' <span class="mute">(da ficha)</span>' : ''}</span>`) +
-            `<button class="x" data-a="${a.auto ? 'auraautooff' : 'aurarm'}" data-v="${esc(token.id)}" data-k="${a.id}" aria-label="Tirar ${esc(a.n)}">×</button>` +
-            `</div>`
+            `<div class="row" style="gap:6px;align-items:center;font-size:12.5px;margin:2px 0">` +
+            `<i style="width:12px;height:12px;border-radius:50%;border:2px dashed ${esc(a.cor || '#f5c542')};display:inline-block">` +
+            `</i><span style="flex:1">${esc(a.n)} · ${a.r} m` +
+            (a.sv ? ` · salvaguardas +${a.sv === 'car' ? 'CAR' : a.sv}` : '') +
+            `${a.res ? ' · resistência: ' + esc(a.res) : ''}${a.auto ? ' <span class="mute">(da ficha)</span>' : ''}</span>` +
+            `<button class="x" data-a="${a.auto ? 'auraautooff' : 'aurarm'}" data-v="${esc(token.id)}" data-k="${a.id}"` +
+            ` aria-label="Tirar ${esc(a.n)}">×</button></div>`
         ).join('')
       : '<p class="mute" style="font-size:12px;margin:0">Nenhuma aura.</p>') +
     ((token.dados || {}).auraAutoOff
       ? `<button class="btn sm ghost" data-a="auraautoon" data-v="${esc(token.id)}" style="margin-top:4px">Mostrar aura da ficha</button>`
       : '') +
-    `
-` +
-    `  <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">` +
-    (`<select data-aurapre="${esc(token.id)}" style="flex:1;min-width:140px"><option value="">+ Adicionar aura…</option>` +
-      AURAS_PRONTAS.map((p, k) => `<option value="${k}">${esc(p[0])} (${p[1]} m)</option>`).join('') +
-      `<option` +
-      ` value="custom">Outra (personalizada)…</option>`)
+    `\n  <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">` +
+    `<select data-aurapre="${esc(token.id)}" style="flex:1;min-width:140px"><option value="">+ Adicionar aura…</option>` +
+    AURAS_PRONTAS.map((p, k) => `<option value="${k}">${esc(p[0])} (${p[1]} m)</option>`).join('') +
+    `<option value="custom">Outra (personalizada)…</option>`
   );
 }
 function opcoesDoTokenHTML(token, souMestre) {
   return (
-    `<div class="mpsl"><div class="tamg"><label>Tamanho ${seletorDeTamanho(`data-mptam="${esc(token.id)}"`, token.tam, null, 'mp:' + token.id)}</label>` +
-    `${caixaDeTamanho(token.tam, 'mp:' + token.id)}</div>` +
+    `<div class="mpsl"><div class="tamg"><label>Tamanho ` +
+    seletorDeTamanho(`data-mptam="${esc(token.id)}"`, token.tam, null, 'mp:' + token.id) +
+    `</label>${caixaDeTamanho(token.tam, 'mp:' + token.id)}</div>` +
     (MAPA.v2 !== false
       ? (souMestre
-          ? `<label title="Decide quem provoca ataque de oportunidade em quem">🚩 Lado <select data-mplado="${esc(token.id)}">${[
+          ? `<label title="Decide quem provoca ataque de oportunidade em quem">🚩 Lado <select data-mplado="${esc(token.id)}">` +
+            [
               ['', 'Automático'],
               ['ali', 'Aliado dos jogadores'],
               ['ini', 'Inimigo'],
@@ -1086,26 +1099,33 @@ function opcoesDoTokenHTML(token, souMestre) {
               ['neu', 'Neutro']
             ]
               .map(([k, n]) => `<option value="${k}"${((token.dados || {}).lado || '') === k ? ' selected' : ''}>${n}</option>`)
-              .join('')}</select>` + `</label>`
+              .join('') +
+            `</select></label>`
           : '') +
         (mesaEhCyberpunk(SESSAO)
           ? ''
           : `<label title="Em que plano de existência o token está">🌀 Plano <select data-mpplano="${esc(token.id)}">` +
             PLANOS.map(([k, n, ic]) => `<option value="${k}"${planoBase(token) === k ? ' selected' : ''}>${ic} ${n}</option>`).join('') +
-            `</select>` +
-            `</label>`) +
+            `</select></label>`) +
         (souMestre && andares().length
           ? `<label>Andar <select data-tkand="${esc(token.id)}">` +
             [['', 'Térreo'], ...andares().map(o => [o.id, o.dados.n])]
               .map(([k, n]) => `<option value="${esc(k)}"${andarDe(token) === k ? ' selected' : ''}>${esc(n)}</option>`)
               .join('') +
-            `</select>` +
-            `</label>`
+            `</select></label>`
           : '') +
         `${(() => {
           const v = visaoDoInvisivel(token),
             cur = v ? String(+v.r || 0) : '';
-          return `${mesaEhCyberpunk(SESSAO) ? '' : `<label title="Enxerga criaturas invisíveis (Ver o Invisível, Visão da Verdade, percepção às cegas…)">👁 Vê invisível <select data-mpvinv="${esc(token.id)}">` + (`<option value=""${cur === '' ? ' selected' : ''}>Não</option><option value="0"${cur === '0' ? ' selected' : ''}>Sem limite</option>` + [3, 9, 18, 36].map(r => `<option value="${r}"${cur === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') + `</select>`) + `</label>`}`;
+          return `${
+            mesaEhCyberpunk(SESSAO)
+              ? ''
+              : `<label title="Enxerga criaturas invisíveis (Ver o Invisível, Visão da Verdade, percepção às cegas…)">👁 Vê invisível ` +
+                `<select data-mpvinv="${esc(token.id)}"><option value=""${cur === '' ? ' selected' : ''}>Não</option>` +
+                `<option value="0"${cur === '0' ? ' selected' : ''}>Sem limite</option>` +
+                [3, 9, 18, 36].map(r => `<option value="${r}"${cur === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') +
+                `</select></label>`
+          }`;
         })()}`
       : '')
   );
@@ -1115,34 +1135,33 @@ function topoDoPainelHTML(token, info, pode, ver) {
     `<div class="mpsh"><b class="mpsn">${esc(info.nome)}</b>` +
     (token.oculto ? '<span class="mute" title="Oculto dos jogadores">🙈</span>' : '') +
     (ver && info.pv
-      ? `<span class="mpsv"><b>PV</b> ${info.pv[0]}/${info.pv[1]}${info.temp ? ' <span style="color:#60a5fa">+' + info.temp + '</span>' : ''}</span>`
+      ? `<span class="mpsv"><b>PV</b> ${info.pv[0]}/${info.pv[1]}` + (info.temp ? ` <span style="color:#60a5fa">+${info.temp}</span>` : '') + `</span>`
       : '') +
     (ver && info.ca != null && !isNaN(info.ca) ? `<span class="mpsv"><b>${mesaEhCyberpunk(SESSAO) ? 'PB' : 'CA'}</b> ${info.ca}</span>` : '') +
-    `<button` +
-    ` class="x" data-a="mpdesel" aria-label="Fechar">×</button>` +
-    (`</div>
-  <div class="mpsb"><button class="btn sm${MAPA.alvos.has(token.id) ? ' pri' : ''}" data-a="mpalvo" data-v="${esc(token.id)}" title="Marcar` +
-      (` como alvo dos seus ataques e magias. Atalho: toque duas vezes no token.">🎯 Alvo</button>` +
-        (pode
-          ? iniciativaTokenBotao(token) +
-            (!info.mon && !info.ficha && MAPA.v2 !== false
-              ? `<button class="btn sm" data-a="aqrab" data-v="${esc(token.id)}" title="Ataque para token sem ficha">🗡 Atacar</button>`
-              : '')
-          : '') +
-        (info.mon && pode ? `<button class="btn sm" data-a="mpmonver" data-v="${esc(token.id)}">📖 Ficha</button>` : '') +
-        (token.membro && token.membro === usuarioLogado.id
-          ? `<button class="btn sm" data-a="mpficha">🧾 Minha ficha</button>`
-          : token.membro && info.ficha
-            ? `<button class="btn sm" data-a="sesver" data-u="${esc(token.membro)}">📖 Ficha</button>`
-            : '') +
-        (pode
-          ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}" title="Remover do mapa (tecla Delete). Dá para desfazer." aria-label="Remover` +
-            ` token" style="margin-left:auto;color:var(--acc)">🗑</button>`
-          : '') +
-        (pode && token.dados && token.dados.piscar
-          ? `<button class="btn sm ghost" data-a="mppiscaroff" data-v="${esc(token.id)}">👻 Desligar Piscar</button>`
-          : '') +
-        `</div>`))
+    `<button class="x" data-a="mpdesel" aria-label="Fechar">×</button></div>\n  <div class="mpsb">` +
+    `<button class="btn sm${MAPA.alvos.has(token.id) ? ' pri' : ''}" data-a="mpalvo" data-v="${esc(token.id)}"` +
+    ` title="Marcar como alvo dos seus ataques e magias. Atalho: toque duas vezes no token.">🎯 Alvo</button>` +
+    (pode
+      ? iniciativaTokenBotao(token) +
+        (!info.mon && !info.ficha && MAPA.v2 !== false
+          ? `<button class="btn sm" data-a="aqrab" data-v="${esc(token.id)}" title="Ataque para token sem ficha">🗡 Atacar</button>`
+          : '')
+      : '') +
+    (info.mon && pode ? `<button class="btn sm" data-a="mpmonver" data-v="${esc(token.id)}">📖 Ficha</button>` : '') +
+    (token.membro && token.membro === usuarioLogado.id
+      ? `<button class="btn sm" data-a="mpficha">🧾 Minha ficha</button>`
+      : token.membro && info.ficha
+        ? `<button class="btn sm" data-a="sesver" data-u="${esc(token.membro)}">📖 Ficha</button>`
+        : '') +
+    (pode
+      ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}"` +
+        ` title="Remover do mapa (tecla Delete). Dá para desfazer." aria-label="Remover token"` +
+        ` style="margin-left:auto;color:var(--acc)">🗑</button>`
+      : '') +
+    (pode && token.dados && token.dados.piscar
+      ? `<button class="btn sm ghost" data-a="mppiscaroff" data-v="${esc(token.id)}">👻 Desligar Piscar</button>`
+      : '') +
+    `</div>`
   );
 }
 function desenhaPainelDoToken() {
@@ -1166,31 +1185,31 @@ function desenhaPainelDoToken() {
       ver = info.pub || pode;
     const topo = topoDoPainelHTML(token, info, pode, ver);
     const mais =
-      (pode ? opcoesDoTokenHTML(token, souMestre) + `</div>` : '') +
-      `
-` +
-      (`  <div class="mpsb">` +
-        (pode && !token.membro
-          ? `<label class="btn sm ghost" style="cursor:pointer">🖼 ${MAPA.imgs[token.id] ? 'Trocar imagem' : 'Pôr imagem'}<input type="file" accept="image/*"` +
-            ` data-mpimg1="${esc(token.id)}" hidden>` +
-            (`</label><button class="btn sm ghost" data-a="tkarte" data-v="${esc(token.id)}">🧩 Arte pronta</button>` +
-              (MAPA.imgs[token.id] ? `<button class="btn sm ghost" data-a="mpsemimg" data-v="${esc(token.id)}">Sem imagem</button>` : ''))
-          : '') +
-        (pode && !token.membro
-          ? `<button class="btn sm ghost" data-a="mptoksalva" data-v="${esc(token.id)}" title="Guardar este token pronto para usar em outras sessões">⭐ Biblioteca</button>`
-          : '') +
-        (souMestre
-          ? `<button class="btn sm ghost" data-a="mpocul" data-v="${esc(token.id)}">${token.oculto ? '👁 Mostrar aos jogadores' : '🙈 Ocultar dos jogadores'}</button>`
-          : '') +
-        (pode ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}" style="color:var(--acc)">🗑 Remover</button>` : '') +
-        `</div>`);
+      `${pode ? opcoesDoTokenHTML(token, souMestre) + `</div>` : ''}\n  <div class="mpsb">` +
+      (pode && !token.membro
+        ? `<label class="btn sm ghost" style="cursor:pointer">🖼 ${MAPA.imgs[token.id] ? 'Trocar imagem' : 'Pôr imagem'}` +
+          `<input type="file" accept="image/*" data-mpimg1="${esc(token.id)}" hidden></label>` +
+          `<button class="btn sm ghost" data-a="tkarte" data-v="${esc(token.id)}">🧩 Arte pronta</button>` +
+          (MAPA.imgs[token.id] ? `<button class="btn sm ghost" data-a="mpsemimg" data-v="${esc(token.id)}">Sem imagem</button>` : '')
+        : '') +
+      (pode && !token.membro
+        ? `<button class="btn sm ghost" data-a="mptoksalva" data-v="${esc(token.id)}"` +
+          ` title="Guardar este token pronto para usar em outras sessões">⭐ Biblioteca</button>`
+        : '') +
+      (souMestre
+        ? `<button class="btn sm ghost" data-a="mpocul" data-v="${esc(token.id)}">` +
+          (token.oculto ? '👁 Mostrar aos jogadores' : '🙈 Ocultar dos jogadores') +
+          `</button>`
+        : '') +
+      (pode ? `<button class="btn sm ghost" data-a="mptokrm" data-v="${esc(token.id)}" style="color:var(--acc)">🗑 Remover</button>` : '') +
+      `</div>`;
     const ex =
       MAPA.v2 === false
         ? {
             main: '',
             mais: pode
-              ? '<p class="mute" style="font-size:12px;margin:6px 0 0">Para PV, CA, condições e 2ª ' +
-                'forma nos tokens, rode o arquivo <b>supabase_mapa2.sql</b> no Supabase.</p>'
+              ? `<p class="mute" style="font-size:12px;margin:6px 0 0">Para PV, CA, condições e 2ª forma nos tokens, rode o arquivo ` +
+                `<b>supabase_mapa2.sql</b> no Supabase.</p>`
               : ''
           }
         : mapaSelecionadoExtra(token, info, pode);

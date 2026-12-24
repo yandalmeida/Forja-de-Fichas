@@ -84,7 +84,9 @@ function corFicha(f) {
 }
 function avatarFicha(ficha) {
   return (
-    `<span class="av" aria-hidden="true"${corDoAnel(ficha) ? ` style="border-color:${corDoAnel(ficha)}"` : ''}>` +
+    `<span class="av" aria-hidden="true"` +
+    (corDoAnel(ficha) ? ` style="border-color:${corDoAnel(ficha)}"` : '') +
+    `>` +
     (ficha.foto
       ? `<img src="${ficha.foto}" alt=""${enquadramentoDaFoto(ficha) ? ` style="${estiloDaFoto(ficha)}"` : ''}>`
       : esc((String(ficha.nome || '?').trim()[0] || '?').toUpperCase())) +
@@ -94,8 +96,9 @@ function avatarFicha(ficha) {
 function vidaHTML(ficha, contas) {
   const p = Math.max(0, Math.min(100, contas.pv ? (ficha.pv.atual / contas.pv) * 100 : 0));
   return (
-    `<div class="vida"><span>PV ${ficha.pv.atual}/${contas.pv}</span><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%">` +
-    `</u></i><span>CA ${contas.ca}</span><span>Nível ${contas.lvl}</span></div>`
+    `<div class="vida"><span>PV ${ficha.pv.atual}/${contas.pv}</span><i>` +
+    `<u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%"></u></i><span>CA ${contas.ca}</span>` +
+    `<span>Nível ${contas.lvl}</span></div>`
   );
 }
 /* quem já tem ficha vê primeiro a última que usou e a mesa aberta, em vez da apresentação */
@@ -116,26 +119,29 @@ function desenhaContinuar(L) {
   }
   el.innerHTML =
     `<div class="ret" style="--cf:${corFicha(f)}">${avatarFicha(f)}<div style="flex:1"><p class="mute">Continuar com</p>` +
-    `<h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calcula(f))}</div></div><div class="cta" style="margin-bottom:10px">` +
-    (`<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>` +
-      `${botaoDaMesa}</div>`);
+    `<h1>${esc(f.nome || 'Sem nome')}</h1>${ehCpr(f) ? cpVidaHTML(f) : vidaHTML(f, calcula(f))}</div></div>` +
+    `<div class="cta" style="margin-bottom:10px">` +
+    `<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button>` +
+    `<button class="btn big" data-a="nova">+ Nova ficha</button>${botaoDaMesa}</div>`;
 }
 function avisaFichasDeOutrosModos(fora) {
   if (fora.length)
     $('#lista').insertAdjacentHTML(
       'beforeend',
-      `<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3><p class="mute" style="font-size:13px;margin:4px` +
-        (` 0 8px">Estas fichas estão guardadas só neste navegador e não são enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>` +
-          fora
-            .map(
-              ficha =>
-                `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)">` +
-                `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(ficha.nome || 'Sem nome')}</b><br><small class="mute">${esc(linhaDasClasses(ficha))}</small>` +
-                `</span><button class="btn ghost sm" data-a="foraenv" data-id="${esc(ficha.id)}">É minha: enviar para a conta</button>` +
-                `<button class="btn ghost sm" data-a="foradel" data-id="${esc(ficha.id)}">Tirar deste aparelho</button></div>`
-            )
-            .join('') +
-          `</div>`)
+      `<div class="card" style="border-style:dashed"><h3>Neste aparelho, fora da sua conta</h3>` +
+        `<p class="mute" style="font-size:13px;margin:4px 0 8px">Estas fichas estão guardadas só neste navegador e não são` +
+        ` enviadas para a sua conta. Se alguma não for sua, tire deste aparelho.</p>` +
+        fora
+          .map(
+            ficha =>
+              `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-top:1px solid var(--line)">` +
+              `<span style="flex:1;min-width:140px;overflow-wrap:anywhere"><b>${esc(ficha.nome || 'Sem nome')}</b><br>` +
+              `<small class="mute">${esc(linhaDasClasses(ficha))}</small></span>` +
+              `<button class="btn ghost sm" data-a="foraenv" data-id="${esc(ficha.id)}">É minha: enviar para a conta</button>` +
+              `<button class="btn ghost sm" data-a="foradel" data-id="${esc(ficha.id)}">Tirar deste aparelho</button></div>`
+          )
+          .join('') +
+        `</div>`
     );
 }
 function cartoesDasFichasHTML(l, podeArr) {
@@ -143,19 +149,19 @@ function cartoesDasFichasHTML(l, podeArr) {
     .map(ficha => {
       const c = ehCpr(ficha) ? null : calcula(ficha);
       return (
-        `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(ficha.id)}" role="button" tabindex="0" style="--cf:` +
-        `${corFicha(ficha)}">` +
+        `<div class="card fc${podeArr ? ' temdrag' : ''}" data-a="abrir" data-id="${esc(ficha.id)}" role="button" tabindex="0"` +
+        ` style="--cf:${corFicha(ficha)}">` +
         (podeArr
-          ? `<span class="fcdrag" data-a="nada" data-drag="${esc(ficha.id)}" title="Arraste para reordenar" aria-label="Arrastar ${esc(ficha.nome || 'ficha')}">⠿</span>`
+          ? `<span class="fcdrag" data-a="nada" data-drag="${esc(ficha.id)}" title="Arraste para reordenar"` +
+            ` aria-label="Arrastar ${esc(ficha.nome || 'ficha')}">⠿</span>`
           : '') +
-        `<button` +
-        ` class="fcmenu" data-a="fcmenu" data-id="${esc(ficha.id)}" aria-label="Ações de ${esc(ficha.nome || 'ficha')}" title="Duplicar, exportar, apagar…">⋯</button>` +
-        (`<div class="fci">${avatarFicha(ficha)}<div><h3>${esc(ficha.nome || 'Sem nome')}</h3><div class="meta">` +
-          (ehCpr(ficha)
-            ? esc(cpLinha(ficha))
-            : esc(linhaDasClasses(ficha)) + '<br>' + esc([(especieDe(ficha) || {}).n, (antecedenteDe(ficha) || {}).n].filter(Boolean).join(' · '))) +
-          `</div>`) +
-        `</div></div>${ehCpr(ficha) ? cpVidaHTML(ficha) : vidaHTML(ficha, c)}</div>`
+        `<button class="fcmenu" data-a="fcmenu" data-id="${esc(ficha.id)}" aria-label="Ações de ${esc(ficha.nome || 'ficha')}"` +
+        ` title="Duplicar, exportar, apagar…">⋯</button><div class="fci">${avatarFicha(ficha)}` +
+        `<div><h3>${esc(ficha.nome || 'Sem nome')}</h3><div class="meta">` +
+        (ehCpr(ficha)
+          ? esc(cpLinha(ficha))
+          : `${esc(linhaDasClasses(ficha))}<br>` + esc([(especieDe(ficha) || {}).n, (antecedenteDe(ficha) || {}).n].filter(Boolean).join(' · '))) +
+        `</div></div></div>${ehCpr(ficha) ? cpVidaHTML(ficha) : vidaHTML(ficha, c)}</div>`
       );
     })
     .join('');
@@ -169,16 +175,16 @@ function desenhaControlesDaLista(L0, ord, elemento) {
       (L0.length >= 4
         ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(buscaDeFicha)}">`
         : '') +
-      `<select` +
-      ` id="fqo" aria-label="Ordenar fichas">${[
+      `<select id="fqo" aria-label="Ordenar fichas">` +
+      [
         ['manual', 'Minha ordem'],
         ['recentes', 'Mais recentes'],
         ['nome', 'Nome (A–Z)'],
         ['nivel', 'Nível']
       ]
         .map(([k, n]) => `<option value="${k}"${ord === k ? ' selected' : ''}>${n}</option>`)
-        .join('')}</select>` +
-      `</div>`;
+        .join('') +
+      `</select></div>`;
   }
 }
 function desenhaListaDeFichas() {
@@ -225,7 +231,7 @@ function desenhaListaDeFichas() {
           ? '<div class="info">Nenhuma ficha de SW5e ainda. Toque em <b>Nova ficha</b> para criar o seu primeiro herói da galáxia.</div>'
           : modoDoSite() === 'cpr'
             ? '<div class="info">Nenhuma ficha de Cyberpunk RED ainda. Toque em <b>Nova ficha</b> ' + 'para criar o seu primeiro edgerunner.</div>'
-            : '<div class="info">Nenhuma ficha ainda. Toque em <b>Nova ficha</b> para forjar seu ' +
-              'primeiro personagem, ou abra a ficha de exemplo para explorar.</div>';
+            : `<div class="info">Nenhuma ficha ainda. Toque em ` +
+              `<b>Nova ficha</b> para forjar seu primeiro personagem, ou abra a ficha de exemplo para explorar.</div>`;
   avisaFichasDeOutrosModos(fora);
 }

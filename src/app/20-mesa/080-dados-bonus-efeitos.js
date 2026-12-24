@@ -94,10 +94,13 @@ function santuarioDeixaAtacar(src, go) {
     COMBATE.confGo = go;
     COMBATE.confSrc = src.id;
     abreJanela(
-      `<h3>🛡 Santuário</h3><p><b>${esc(nomeVisto(token))}</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(R_.tx)}, CD ${cd}).</p>` +
-        `<p class="mute" style="font-size:13px">Nada foi gasto. Escolha outro alvo ou perca o ataque.</p><div style="display:grid;gap:8px">` +
-        `<button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button><button class="btn" data-a="fechamodal">Perder o ataque</button>` +
-        `</div>`
+      `<h3>🛡 Santuário</h3>` +
+        `<p>` +
+        `<b>${esc(nomeVisto(token))}` +
+        `</b> está sob Santuário e ${esc(nomeVisto(src))} falhou na salvaguarda de SAB (${esc(R_.tx)}, CD ${cd}).</p>` +
+        `<p class="mute" style="font-size:13px">Nada foi gasto. Escolha outro alvo ou perca o ataque.</p>` +
+        `<div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button>` +
+        `<button class="btn" data-a="fechamodal">Perder o ataque</button></div>`
     );
     return false;
   }
@@ -131,17 +134,16 @@ function confirmaAtaque(alc, src, go, o = {}) {
     abreJanela(
       `<h3>🎯 Em quem?</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Nenhum alvo marcado. Escolha um` +
         (o.varios ? ', ou cancele e marque vários com 🎯 nos tokens' : '') +
-        `.</p>` +
-        (`<div class="cfgl" style="max-height:50vh;overflow:auto">` +
-          lista
-            .map(
-              x =>
-                `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${textoEmMetros(x.m)}</i>` +
-                `${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`
-            )
-            .join('') +
-          `</div>`) +
-        `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-a="confok">Rolar sem alvo</button>` +
+        `.</p><div class="cfgl" style="max-height:50vh;overflow:auto">` +
+        lista
+          .map(
+            x =>
+              `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b>` +
+              `<i>${textoEmMetros(x.m)}</i>${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`
+          )
+          .join('') +
+        `</div><div class="row" style="justify-content:space-between;margin-top:12px">` +
+        `<button class="btn ghost" data-a="confok">Rolar sem alvo</button>` +
         `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
     );
     return false;
@@ -149,11 +151,12 @@ function confirmaAtaque(alc, src, go, o = {}) {
   const R_ = alv.map(t => [t, avisoDoAtaque(src, t, alc)]).filter(x => x[1]);
   if (!R_.length) return true;
   abreJanela(
-    `<h3>⚠ Confira o alvo</h3>${R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('')}<p class="mute"` +
-      ` style="font-size:13px">Nada foi gasto ainda.</p>` +
-      `<div style="display:grid;gap:8px"><button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button>` +
-      `<button class="btn" data-a="confok">Seguir mesmo assim</button><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
-      `</div>`
+    `<h3>⚠ Confira o alvo</h3>` +
+      R_.map(([t, a]) => `<p style="margin:0 0 6px"><b>${esc(nomeVisto(t))}</b>: ${esc(a)}.</p>`).join('') +
+      `<p class="mute" style="font-size:13px">Nada foi gasto ainda.</p><div style="display:grid;gap:8px">` +
+      `<button class="btn pri" data-a="conftroca">🎯 Escolher outro alvo</button>` +
+      `<button class="btn" data-a="confok">Seguir mesmo assim</button>` +
+      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
   );
   return false;
 }

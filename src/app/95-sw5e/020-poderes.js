@@ -36,8 +36,8 @@ function swPontosHTML(ficha, c) {
   const tipos = Object.keys(P);
   if (!tipos.length)
     return (
-      `<div class="info" style="margin-bottom:12px">Esta ficha não conjura poderes ainda. Consulares, Guardiões e Sentinelas usam a Força;` +
-      ` Engenheiros e Batedores (a partir do 2º nível), a Tecnologia. Alguns arquétipos também conjuram.</div>`
+      `<div class="info" style="margin-bottom:12px">Esta ficha não conjura poderes ainda. Consulares, Guardiões e Sentinelas` +
+      ` usam a Força; Engenheiros e Batedores (a partir do 2º nível), a Tecnologia. Alguns arquétipos também conjuram.</div>`
     );
   const conhecidos = tipo =>
     ficha.magias.filter(m => {
@@ -57,48 +57,40 @@ function swPontosHTML(ficha, c) {
         const altos = [];
         for (let n = T.limite; n <= T.circuloMax; n++)
           altos.push(
-            `<span class="chip${T.altos.includes(n) ? ' on' : ''}" title="${T.altos.includes(n) ? 'Já usado: volta no descanso longo' : 'Disponível'}">${n}º</span>`
+            `<span class="chip${T.altos.includes(n) ? ' on' : ''}" title="` +
+              (T.altos.includes(n) ? 'Já usado: volta no descanso longo' : 'Disponível') +
+              `">${n}º</span>`
           );
         return (
-          `<div class="card"><h3>Pontos de ${nome}</h3>
-      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
-        <button` +
-          ` class="btn sm" data-a="swpts" data-k="${tipo}" data-v="1" aria-label="Gastar 1 ponto de ${nome}">−</button>
-        <b class="swptsn"` +
-          ` style="font-size:28px;min-width:90px;text-align:center">${T.resta}<span class="mute" style="font-size:16px">/${T.max}</span>` +
-          (`</b>
-        <button class="btn sm" data-a="swpts" data-k="${tipo}" data-v="-1" aria-label="Recuperar 1 ponto de ${nome}">+</button>
-` +
-            `        <span class="mute" style="font-size:14px">volta no descanso ${tipo === 'tec' ? 'curto ou longo' : 'longo'}</span>`) +
-          (`</div>
-      <div class="mini" style="margin-top:10px">${escolas}</div>
-      <p style="margin:10px 0 0;font-size:14px">Círculo máximo` +
-            ` <b>${T.circuloMax}º</b> · conhecidos <b style="color:${nk > T.conhecidos ? 'var(--acc)' : 'inherit'}">${nk}/${T.conhecidos}</b> · um` +
-            (` poder de círculo N custa N + 1 pontos</p>
-      ` +
-              (altos.length
-                ? `<p style="margin:6px 0 0;font-size:14px">Uma vez por descanso longo: <span class="chips" style="display:inline-flex">${altos.join('')}</span></p>`
-                : '') +
-              `
-`) +
-            (`      ` +
-              (tipo === 'forca'
-                ? `<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px">
-        <label class="row" style="gap:6px;margin:0">Universais` +
-                  (` com <select data-swset="swUni" style="width:auto;min-height:36px">` +
-                    ['sab', 'car']
-                      .map(a => `<option value="${a}"${T.escolas.Universal.atr === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`)
-                      .join('') +
-                    `</select>`) +
-                  (`</label>
-        <label class="row" style="gap:6px;margin:0">Pontos somam <select data-swset="swAtr" style="width:auto;min-height:36px">` +
-                    ['sab', 'car'].map(a => `<option value="${a}"${T.atrPontos === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
-                    `</select>`) +
-                  `</label></div>`
-                : '') +
-              `
-`) +
-            `    </div>`)
+          `<div class="card"><h3>Pontos de ${nome}</h3>\n      ` +
+          `<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">\n        ` +
+          `<button class="btn sm" data-a="swpts" data-k="${tipo}" data-v="1"` +
+          ` aria-label="Gastar 1 ponto de ${nome}">−</button>\n        ` +
+          `<b class="swptsn" style="font-size:28px;min-width:90px;text-align:center">${T.resta}` +
+          `<span class="mute" style="font-size:16px">/${T.max}</span></b>\n        ` +
+          `<button class="btn sm" data-a="swpts" data-k="${tipo}" data-v="-1"` +
+          ` aria-label="Recuperar 1 ponto de ${nome}">+</button>\n        ` +
+          `<span class="mute" style="font-size:14px">volta no descanso ${tipo === 'tec' ? 'curto ou longo' : 'longo'}</span>` +
+          `</div>\n      <div class="mini" style="margin-top:10px">${escolas}</div>\n      ` +
+          `<p style="margin:10px 0 0;font-size:14px">Círculo máximo <b>${T.circuloMax}º</b> · conhecidos ` +
+          `<b style="color:${nk > T.conhecidos ? 'var(--acc)' : 'inherit'}">${nk}/${T.conhecidos}` +
+          `</b> · um poder de círculo N custa N + 1 pontos</p>\n      ` +
+          (altos.length
+            ? `<p style="margin:6px 0 0;font-size:14px">Uma vez por descanso longo: ` +
+              `<span class="chips" style="display:inline-flex">${altos.join('')}</span></p>`
+            : '') +
+          `\n      ` +
+          (tipo === 'forca'
+            ? `<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px">\n        ` +
+              `<label class="row" style="gap:6px;margin:0">Universais com ` +
+              `<select data-swset="swUni" style="width:auto;min-height:36px">` +
+              ['sab', 'car'].map(a => `<option value="${a}"${T.escolas.Universal.atr === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+              `</select></label>\n        <label class="row" style="gap:6px;margin:0">Pontos somam ` +
+              `<select data-swset="swAtr" style="width:auto;min-height:36px">` +
+              ['sab', 'car'].map(a => `<option value="${a}"${T.atrPontos === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+              `</select></label></div>`
+            : '') +
+          `\n    </div>`
         );
       })
       .join('') +
@@ -120,11 +112,10 @@ function swOpcoesPontos(ficha, c, i, nv) {
       usado = n >= T.limite && T.altos.includes(n),
       pode = T.resta >= custo && !usado;
     op.push(
-      `<button class="btn${n === nv ? ' pri' : ''}" data-a="docast" data-v="${i}" data-k="pontos" data-l="${n}" ${pode ? '' : 'disabled'} title="` +
+      `<button class="btn${n === nv ? ' pri' : ''}" data-a="docast" data-v="${i}" data-k="pontos"` +
+        ` data-l="${n}" ${pode ? '' : 'disabled'} title="` +
         (usado ? 'Círculo alto já usado: volta no descanso longo' : '') +
-        `">${n}º` +
-        ` círculo <span style="opacity:.8">(${custo} pts)</span>` +
-        `</button>`
+        `">${n}º círculo <span style="opacity:.8">(${custo} pts)</span></button>`
     );
   }
   if (nv > T.circuloMax) op.push(`<span class="mute">Acima do seu círculo máximo (${T.circuloMax}º).</span>`);

@@ -43,8 +43,8 @@ function cpNetBotaoDoMapa() {
   const publica = cpNetArquiteturas().some(o => o.dados.pub);
   const dica = SESSAO.souMestre ? 'NET: montar arquiteturas e pôr pontos de acesso' : conectado ? 'NET: você está conectado' : 'NET: invasões da rede';
   return (
-    `<button class="mpt${conectado ? ' on' : ''}${publica && !SESSAO.souMestre ? ' tem' : ''}" data-a="cpNetMesa" data-tip="${dica}" aria-label="${dica}">` +
-    '<span class="ic">⚡</span></button>'
+    `<button class="mpt${conectado ? ' on' : ''}${publica && !SESSAO.souMestre ? ' tem' : ''}" data-a="cpNetMesa"` +
+    ` data-tip="${dica}" aria-label="${dica}"><span class="ic">⚡</span></button>`
   ); // o Saque fica em Tokens → Saques, como nos outros sistemas (act.mpsaque)
 }
 
@@ -172,9 +172,11 @@ function cpNetPainelHTML(token) {
     if (!token.dados.netp || !SESSAO.souMestre) return '';
     const arquitetura = OBJETOS_DA_MESA.m.get(token.dados.netp);
     return (
-      `<div class="mpmont cpnetp">⚡ Ponto de acesso: <b>${esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?')}</b>
-      ${token.oculto ? `<small class="mute">Escondido · o Scanner acha com mais de ${+token.dados.netdv || 13}.</small>` : ''}
-` + `      <button class="btn sm" data-a="cpNetMesa">Abrir a arquitetura</button></div>`
+      `<div class="mpmont cpnetp">⚡ Ponto de acesso: <b>` +
+      esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?') +
+      `</b>\n      ` +
+      (token.oculto ? `<small class="mute">Escondido · o Scanner acha com mais de ${+token.dados.netdv || 13}.</small>` : '') +
+      `\n      <button class="btn sm" data-a="cpNetMesa">Abrir a arquitetura</button></div>`
     );
   }
   const estado = meu.dados && meu.dados.net;
@@ -185,9 +187,11 @@ function cpNetPainelHTML(token) {
     const ficha = cpNetMinhaFicha();
     const fogo = ficha && (ficha.cp.efx || []).some(e => e.fogo) && token.id === meu.id;
     return (
-      `<div class="mpmont cpnetp">⚡ Na NET: <b>${esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?')}</b>
-      <button class="btn` +
-      ` sm pri" data-a="cpNetMesa">Abrir a arquitetura</button>${fogo ? '<button class="btn sm" data-a="cpNetApagaFogo">🔥 Apagar o fogo</button>' : ''}</div>`
+      `<div class="mpmont cpnetp">⚡ Na NET: <b>` +
+      esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?') +
+      `</b>\n      <button class="btn sm pri" data-a="cpNetMesa">Abrir a arquitetura</button>` +
+      (fogo ? '<button class="btn sm" data-a="cpNetApagaFogo">🔥 Apagar o fogo</button>' : '') +
+      `</div>`
     );
   }
   const ficha = cpNetMinhaFicha();
@@ -198,27 +202,29 @@ function cpNetPainelHTML(token) {
   const perto = netrunner ? cpNetArquiteturas().filter(o => cpNetDistancia(meu, o.id) <= alcance) : [];
   const scanner =
     netrunner && token.id === meu.id
-      ? '<button class="btn sm" data-a="cpNetScanner" title="Ação Carnal: Interface + 1d10 ' + 'para achar pontos de acesso escondidos">🔎 Scanner</button>'
+      ? `<button class="btn sm" data-a="cpNetScanner"` + ` title="Ação Carnal: Interface + 1d10 para achar pontos de acesso escondidos">🔎 Scanner</button>`
       : '';
   if (perto.length) {
     return (
-      `<div class="mpmont cpnetp">${perto
+      `<div class="mpmont cpnetp">` +
+      perto
         .map(
-          o => `<button class="btn sm pri" data-a="cpNetConectaMapa" data-id="${esc(o.id)}">
-      ⚡ Conectar à NET: ${esc(o.dados.nome || 'Arquitetura')}</button>`
+          o =>
+            `<button class="btn sm pri" data-a="cpNetConectaMapa"` +
+            ` data-id="${esc(o.id)}">\n      ⚡ Conectar à NET: ${esc(o.dados.nome || 'Arquitetura')}</button>`
         )
-        .join('')}${scanner}${apagar}<small` + ` class="mute">Conectar gasta 1 Ação na NET.</small></div>`
+        .join('') +
+      `${scanner}${apagar}<small class="mute">Conectar gasta 1 Ação na NET.</small></div>`
     );
   }
   if (token.dados.netp) {
     const arquitetura = OBJETOS_DA_MESA.m.get(token.dados.netp);
     return (
-      `<div class="mpmont cpnetp">⚡ Ponto de acesso: <b>${esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?')}</b>
-      <small` +
-      (` class="mute">` +
-        (netrunner ? `Chegue a até ${alcance} m para conectar (você está a ${cpNetDistancia(meu, token.dados.netp)} m).` : 'Só netrunners conectam aqui.') +
-        `</small>`) +
-      `</div>`
+      `<div class="mpmont cpnetp">⚡ Ponto de acesso: <b>` +
+      esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?') +
+      `</b>\n      <small class="mute">` +
+      (netrunner ? `Chegue a até ${alcance} m para conectar (você está a ${cpNetDistancia(meu, token.dados.netp)} m).` : 'Só netrunners conectam aqui.') +
+      `</small></div>`
     );
   }
   return scanner || apagar ? `<div class="mpmont cpnetp">${scanner}${apagar}</div>` : '';

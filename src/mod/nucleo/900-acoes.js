@@ -76,7 +76,7 @@ Object.assign(act, {
           total: r.total,
           det:
             r.det +
-            (rc ? '<br>Crítico em ' + p.misto.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') + ': <b>' + rc.total + '</b> · ' + rc.det : '') +
+            (rc ? `<br>Crítico em ` + p.misto.map(id => esc(nomeVisto(MAPA.toks.get(id)))).join(', ') + `: <b>${rc.total}</b> · ${rc.det}` : '') +
             (r.tipo ? ' · ' + esc(textoDoTipoDeDano(r.tipo)) : ''),
           nat: r.nat,
           critDmg: p.crit,
@@ -202,12 +202,15 @@ Object.assign(act, {
   },
   dxnovo() {
     abreJanela(
-      `<h2>Dano extra personalizado</h2><p class="mute" style="font-size:13px">Para habilidades de homebrew, itens ou magias que somam dano aos ataques com arma.</p>` +
-        `<label for="dx-n">Nome</label><input id="dx-n" placeholder="Ex.: Lâmina Flamejante"><label for="dx-e">Dano a somar</label>` +
-        `<input id="dx-e" placeholder="Ex.: 1d6 ou 2d8+2"><label for="dx-s">Vale para</label><select id="dx-s">` +
-        `<option value="">Todas as armas</option><option value="corpo">Só corpo a corpo</option><option value="dist">Só à distância</option>` +
-        `</select><label for="dx-q">Observação (opcional)</label><input id="dx-q" placeholder="Ex.: 1×/turno, fogo">` +
-        `<div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `<h2>Dano extra personalizado</h2>` +
+        `<p class="mute" style="font-size:13px">Para habilidades de homebrew, itens ou magias que somam dano aos ataques com` +
+        ` arma.</p><label for="dx-n">Nome</label><input id="dx-n" placeholder="Ex.: Lâmina Flamejante">` +
+        `<label for="dx-e">Dano a somar</label><input id="dx-e" placeholder="Ex.: 1d6 ou 2d8+2">` +
+        `<label for="dx-s">Vale para</label><select id="dx-s"><option value="">Todas as armas</option>` +
+        `<option value="corpo">Só corpo a corpo</option><option value="dist">Só à distância</option></select>` +
+        `<label for="dx-q">Observação (opcional)</label><input id="dx-q" placeholder="Ex.: 1×/turno, fogo">` +
+        `<div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px">` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button>` +
         `<button class="btn pri" data-a="dxsalva">Adicionar</button></div>`
     );
   },
@@ -648,9 +651,11 @@ Object.assign(act, {
       u = nota && nota.im && nota.im[+b.dataset.k];
     if (!u) return;
     abreJanela(
-      `<h3>${esc(nota.t || 'Anotação')}</h3><img src="${imagemSegura(u)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)">` +
-        `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
-        `</div>`
+      `<h3>${esc(nota.t || 'Anotação')}</h3>` +
+        `<img src="${imagemSegura(u)}" alt=""` +
+        ` style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--panel2)">` +
+        `<div class="row" style="justify-content:flex-end;margin-top:10px">` +
+        `<button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
   },
   nimgrm(botao) {

@@ -50,8 +50,10 @@ const botoesDaReacao = (O, ficha, bt) =>
   `<div class="reaos">` +
   O.map(
     (o, i) =>
-      `<div class="reao"><button class="btn${i ? '' : ' pri'}" ${bt(i)}><span>⚡ ${esc(o.n)}</span><small>${esc(o.d)}</small>` +
-      `</button>${ficha ? reacaoSelecionado(o.n.replace(/ (no ataque|no dano)$/, ''), modoDaReacao(ficha, o.n)) : ''}</div>`
+      `<div class="reao">` +
+      `<button class="btn${i ? '' : ' pri'}" ${bt(i)}><span>⚡ ${esc(o.n)}</span><small>${esc(o.d)}</small></button>` +
+      (ficha ? reacaoSelecionado(o.n.replace(/ (no ataque|no dano)$/, ''), modoDaReacao(ficha, o.n)) : '') +
+      `</div>`
   ).join('') +
   `</div>`;
 /* escolha local, com prazo */
@@ -74,9 +76,9 @@ function reacaoEscolhe(tit, txt, O, ficha, seg = 45) {
         };
       respostaDaReacao = fim;
       desenhaCaixaDaReacao(
-        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>${botoesDaReacao(O, ficha, i => `data-a="revai" data-v="${i}"`)}<button class="btn ghost` +
-          ` reanao" data-a="revai" data-v="-1">Não usar</button>` +
-          `</div>`
+        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>` +
+          botoesDaReacao(O, ficha, i => `data-a="revai" data-v="${i}"`) +
+          `<button class="btn ghost reanao" data-a="revai" data-v="-1">Não usar</button></div>`
       );
     };
     abre();
@@ -256,26 +258,28 @@ function mostraReacaoPedida() {
           : cm
             ? '⚡ Interromper a magia?'
             : '🤝 Proteger ' + esc(nomeVisto(MAPA.toks.get(d.t))) + '?') +
-      `</h3>` +
-      (`<p style="margin:0 0 10px">` +
-        (cm
-          ? `<b>${esc(nomeVisto(MAPA.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).`
-          : x.tp === 'ac'
-            ? `<b>${esc(nA)}</b> acertou <b>${esc(infoDoToken(MAPA.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: <b>${+d.q.t}</b>` +
-              (d.q.ca != null && (eu || podeMexerNoToken(MAPA.toks.get(d.t))) ? ' contra CA <b>' + +d.q.ca + '</b>' : '') +
-              (d.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : '') +
-              `.` +
-              ` O dano ainda não foi rolado.`
-            : x.tp === 'sv'
-              ? `<b>${esc(infoDoToken(MAPA.toks.get(d.t)).nome)}</b> falhou na salvaguarda de ${NOME_DO_ATRIBUTO[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: <b>${+d.tot}</b>` +
-                ` contra CD <b>${+d.cd}</b>.`
-              : `<b>${esc(nomeVisto(MAPA.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(textoDoTipoDeDano(d.tipo)) : ' de dano'}` +
-                `${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
-        ` <b>${esc(infoDoToken(token).nome)}</b>` +
-        ` gasta a reação.</p>${botoesDaReacao(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao"` +
-        ` data-a="rpusa" data-v="-1" data-k="${esc(k)}">${eu ? 'Não usar' : 'Deixar passar'}</button>`) +
-      `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em <b id="rpseg">${seg}</b> s, segue normalmente.</p>` +
-      `</div>`
+      `</h3><p style="margin:0 0 10px">` +
+      (cm
+        ? `<b>${esc(nomeVisto(MAPA.toks.get(d.a)))}</b> está conjurando <b>${esc(d.n)}</b> (${+d.nv}º círculo).`
+        : x.tp === 'ac'
+          ? `<b>${esc(nA)}</b> acertou <b>${esc(infoDoToken(MAPA.toks.get(d.t)).nome)}</b>${d.de ? ' com ' + esc(d.de) : ''}: ` +
+            `<b>${+d.q.t}</b>` +
+            (d.q.ca != null && (eu || podeMexerNoToken(MAPA.toks.get(d.t))) ? ` contra CA <b>${+d.q.ca}</b>` : '') +
+            (d.q.n === 20 ? ' · <b style="color:var(--gold)">20 natural</b>' : '') +
+            `. O dano ainda não foi rolado.`
+          : x.tp === 'sv'
+            ? `<b>${esc(infoDoToken(MAPA.toks.get(d.t)).nome)}` +
+              `</b> falhou na salvaguarda de ${NOME_DO_ATRIBUTO[d.at] || ''}${d.nome ? ' contra ' + esc(d.nome) : ''}: ` +
+              `<b>${+d.tot}</b> contra CD <b>${+d.cd}</b>.`
+            : `<b>${esc(nomeVisto(MAPA.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>` +
+              (d.tipo ? ' de dano ' + esc(textoDoTipoDeDano(d.tipo)) : ' de dano') +
+              `${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
+      ` <b>${esc(infoDoToken(token).nome)}</b> gasta a reação.</p>` +
+      botoesDaReacao(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`) +
+      `<button class="btn ghost reanao" data-a="rpusa" data-v="-1"` +
+      ` data-k="${esc(k)}">${eu ? 'Não usar' : 'Deixar passar'}</button>` +
+      `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em ` +
+      `<b id="rpseg">${seg}</b> s, segue normalmente.</p></div>`
   );
 }
 function usaReacaoPedida(i, k) {
@@ -715,8 +719,10 @@ function monstroConjura(tid, i, livre) {
   if (!livre && !monstroMagiaLivre(token, x)) {
     COMBATE.mon = () => monstroConjura(tid, i, true);
     abreJanela(
-      `<h3>⏳ Indisponível</h3><p>Os usos de ${esc(x.n)} acabaram.</p><div class="row" style="justify-content:flex-end;gap:8px">` +
-        `<button class="btn" data-a="fechamodal">Cancelar</button>${SESSAO.souMestre ? '<button class="btn pri" data-a="monlib">🔓 Usar mesmo assim</button>' : ''}</div>`
+      `<h3>⏳ Indisponível</h3><p>Os usos de ${esc(x.n)} acabaram.</p>` +
+        `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+        (SESSAO.souMestre ? '<button class="btn pri" data-a="monlib">🔓 Usar mesmo assim</button>' : '') +
+        `</div>`
     );
     return;
   }
@@ -1010,8 +1016,9 @@ function desenhaMapaObjetos() {
           (geometria.k === 'c'
             ? `<circle cx="${geometria.cx}" cy="${geometria.cy}" r="${geometria.r}" ${st}/>`
             : `<polygon points="${geometria.pts.map(p => p.join(',')).join(' ')}" ${st}/>`) +
-          (`<text x="${geometria.lx}" y="${geometria.ly - 6 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` +
-            ` font-family="system-ui,sans-serif" font-weight="800">${dados.z && dados.z.n ? esc(dados.z.n) + ' · ' : ''}${geometria.lab}</text>`)
+          `<text x="${geometria.lx}" y="${geometria.ly - 6 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff"` +
+          ` stroke="#000" stroke-width="${3 / z}" paint-order="stroke" font-family="system-ui,sans-serif"` +
+          ` font-weight="800">${dados.z && dados.z.n ? esc(dados.z.n) + ' · ' : ''}${geometria.lab}</text>`
         );
       })
       .join('');

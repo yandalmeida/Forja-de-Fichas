@@ -88,9 +88,10 @@ function visualDoHubHTML() {
   const cartoes = HUB_PALETAS.map(([valor, nome, frase, destaque, tinta, luz1, luz2]) => {
     const on = (escolha.pal || '') === valor;
     return (
-      `<button class="vmpal${on ? ' on' : ''}" data-a="pfhub" data-k="pal" data-v="${valor}" aria-pressed="${on}" ` +
-      `style="--p-acc:${destaque};--p-ink:${tinta};--p-sup:${luz1};--p-gold:${luz2}">` +
-      `<span class="vmcores" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(nome)}</b><small>${esc(frase)}</small></button>`
+      `<button class="vmpal${on ? ' on' : ''}" data-a="pfhub" data-k="pal" data-v="${valor}" aria-pressed="${on}"` +
+      ` style="--p-acc:${destaque};--p-ink:${tinta};--p-sup:${luz1};--p-gold:${luz2}">` +
+      `<span class="vmcores" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(nome)}</b>` +
+      `<small>${esc(frase)}</small></button>`
     );
   }).join('');
   const chips = (campo, lista, estiloDe) =>
@@ -99,16 +100,19 @@ function visualDoHubHTML() {
         const [valor, nome] = item;
         const on = (escolha[campo] || '') === valor;
         const estiloExtra = estiloDe ? ` style="font-family:${estiloDe(item).replace(/"/g, "'")}"` : '';
-        return `<button class="chip${on ? ' on' : ''}" data-a="pfhub" data-k="${campo}" data-v="${valor}" aria-pressed="${on}"${estiloExtra}>${esc(nome)}</button>`;
+        return (
+          `<button class="chip${on ? ' on' : ''}" data-a="pfhub" data-k="${campo}" data-v="${valor}"` +
+          ` aria-pressed="${on}"${estiloExtra}>${esc(nome)}</button>`
+        );
       })
       .join('');
   HUB_FONTES.forEach(carregaFonte);
   return (
-    '<h3>Visual do hub</h3><p class="mute cdica">Vale na página principal, nas Novidades e nesta página quando abertas por ela. ' +
-    'Cada sistema continua com o visual dele.</p>' +
-    `<div class="vmpals">${cartoes}</div>` +
-    `<label class="csep">Fundo</label><div class="chips">${chips('fundo', HUB_FUNDOS)}</div>` +
-    `<label class="csep">Letras dos títulos</label><div class="chips">${chips('fonte', HUB_FONTES, f => f[2])}</div>` +
+    `<h3>Visual do hub</h3>` +
+    `<p class="mute cdica">Vale na página principal, nas Novidades e nesta página quando abertas por ela. Cada sistema` +
+    ` continua com o visual dele.</p><div class="vmpals">${cartoes}</div><label class="csep">Fundo</label>` +
+    `<div class="chips">${chips('fundo', HUB_FUNDOS)}</div><label class="csep">Letras dos títulos</label>` +
+    `<div class="chips">${chips('fonte', HUB_FONTES, f => f[2])}</div>` +
     (Object.keys(escolha).length ? '<button class="btn ghost sm csep" data-a="pfhubreset">Voltar ao visual padrão</button>' : '')
   );
 }

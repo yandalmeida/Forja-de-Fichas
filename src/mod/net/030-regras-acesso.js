@@ -142,10 +142,12 @@ function turnoHTML(ficha, estado) {
   const total = acoesDoTurno(ficha, estado);
   const emCombate = !!combateLigado();
   const vez = !emCombate || (typeof ehAVezDoToken === 'function' && ehAVezDoToken(meuTokenNaMesa()));
-  const novo = emCombate ? '' : '<button class="btn sm ghost" data-a="netNovoTurno" title="Fora de combate: começa ' + 'outro turno">⟳ Novo turno</button>';
+  const novo = emCombate ? '' : '<button class="btn sm ghost" data-a="netNovoTurno" title="Fora de combate: começa outro turno">⟳ Novo turno</button>';
   return (
-    `<div class="row netturno"><span class="chip${turno.n >= total ? ' cpruim' : ''}">Ações na NET <b>${total - turno.n}</b> / ${total}</span>
-` + `    <span class="mute">${emCombate ? (vez ? 'Sua vez' : 'Espere a sua vez') : 'Fora de combate'}</span>${novo}</div>${efeitosHTML(estado)}`
+    `<div class="row netturno"><span class="chip${turno.n >= total ? ' cpruim' : ''}">Ações na NET ` +
+    `<b>${total - turno.n}</b> / ${total}</span>\n    <span class="mute">` +
+    (emCombate ? (vez ? 'Sua vez' : 'Espere a sua vez') : 'Fora de combate') +
+    `</span>${novo}</div>${efeitosHTML(estado)}`
   );
 }
 
@@ -179,9 +181,13 @@ function opcoesDeAtaque(ficha, estado, contraPessoa) {
   return [['zap', 'Zap (1d6)'], ...servem.filter(p => !turno.p.includes(p[0])).map(p => [p[0], `${p[1]} (ATK ${p[3]})`])];
 }
 function seletorDeAtaque(ficha, estado, contraPessoa) {
-  return `<select data-netarma aria-label="Com o que atacar">${opcoesDeAtaque(ficha, estado, contraPessoa)
-    .map(([k, n]) => `<option value="${k}">${esc(n)}</option>`)
-    .join('')}</select>`;
+  return (
+    `<select data-netarma aria-label="Com o que atacar">` +
+    opcoesDeAtaque(ficha, estado, contraPessoa)
+      .map(([k, n]) => `<option value="${k}">${esc(n)}</option>`)
+      .join('') +
+    `</select>`
+  );
 }
 function armaEscolhida(botao, ficha, contraPessoa) {
   const escolha = ((botao.closest('.netpr, .netand, .netperse') || document).querySelector('[data-netarma]') || {}).value || 'zap';
@@ -196,22 +202,22 @@ function perseguicaoHTML(arquitetura, ficha, estado) {
   const atras = iceAtras(arquitetura, estado);
   if (!atras.length) return '';
   return (
-    `<div class="netperse"><b>⚠ Black ICE atrás de você</b>${atras
+    `<div class="netperse"><b>⚠ Black ICE atrás de você</b>` +
+    atras
       .map(chave => {
         const programa = iceDaChave(arquitetura, chave);
         const rez = rezCompartilhado(arquitetura.id, chave, programa[5]);
         return (
-          `<div class="row netpr"><span class="netice">${esc(programa[1])} <small>REZ ${rez}/${programa[5]} · andar ${+chave.split('-')[0] + 1}</small>` +
-          `</span>
-      ${seletorDeAtaque(ficha, estado, false)}
-      <button class="btn sm" data-a="netContraIce" data-k="${chave}">🎯 Atacar</button>
-` +
-          `      <button class="btn sm ghost" data-a="netRoda" data-h="Slide" data-k="${chave}">Slide</button></div>`
+          `<div class="row netpr"><span class="netice">${esc(programa[1])} ` +
+          `<small>REZ ${rez}/${programa[5]} · andar ${+chave.split('-')[0] + 1}</small>` +
+          `</span>\n      ${seletorDeAtaque(ficha, estado, false)}\n      ` +
+          `<button class="btn sm" data-a="netContraIce" data-k="${chave}">🎯 Atacar</button>\n      ` +
+          `<button class="btn sm ghost" data-a="netRoda" data-h="Slide" data-k="${chave}">Slide</button></div>`
         );
       })
-      .join('')}<small` +
-    ` class="mute">O ICE segue você pela arquitetura até ser derrubado ou despistado com Slide. O mestre rola o ataque dele na vez dele.</small>` +
-    `</div>`
+      .join('') +
+    `<small class="mute">O ICE segue você pela arquitetura até ser derrubado ou despistado com Slide. O mestre rola o` +
+    ` ataque dele na vez dele.</small></div>`
   );
 }
 
@@ -230,19 +236,18 @@ function inimigosParaMestreHTML(arquitetura) {
       .flatMap(([dados, i]) =>
         ['', ...(dados[0] === 'runner' ? (dados[5] || []).filter(k => (programaDoCatalogo(k) || [])[2] === 'ataque_pes') : [])].map(
           chave =>
-            `<button class="btn sm" data-a="netMestreZap" data-tok="${esc(token.id)}" data-i="${i}" data-p="${chave}">⚔ ${esc(dados[1])} usa ` +
-            `${chave ? esc(programaDoCatalogo(chave)[1]) : 'Zap'} em` +
-            ` ${nome}</button>`
+            `<button class="btn sm" data-a="netMestreZap" data-tok="${esc(token.id)}" data-i="${i}"` +
+            ` data-p="${chave}">⚔ ${esc(dados[1])} usa ${chave ? esc(programaDoCatalogo(chave)[1]) : 'Zap'} em ${nome}</button>`
         )
       );
     return [...ice, ...inimigos];
   });
   if (!linhas.length) return '';
   return (
-    `<div class="netmestre"><b>Vez dos inimigos</b><div class="row" style="gap:6px;flex-wrap:wrap">${linhas.join('')}</div>
-    <small class="mute">Na` +
-    ` vez de cada um na iniciativa, toque no ataque. Demônios enxergam a arquitetura toda; o netrunner inimigo só quem está no andar dele.</small>` +
-    `</div>`
+    `<div class="netmestre"><b>Vez dos inimigos</b>` +
+    `<div class="row" style="gap:6px;flex-wrap:wrap">${linhas.join('')}</div>\n    ` +
+    `<small class="mute">Na vez de cada um na iniciativa, toque no ataque. Demônios enxergam a arquitetura toda; o` +
+    ` netrunner inimigo só quem está no andar dele.</small></div>`
   );
 }
 

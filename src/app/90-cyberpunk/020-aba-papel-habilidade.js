@@ -39,13 +39,11 @@ let cpNetModulo = null;
 /* NET na mesa: cartão na aba Mesa das mesas de Cyberpunk; o quadro vem do mesmo módulo */
 function cpNetMesaCard() {
   return (
-    `<div class="card cpnetmc"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
- <div>` +
-    (`<b>⚡ NET</b><div class="mute" style="font-size:13px">` +
-      (SESSAO.souMestre ? 'Monte as arquiteturas que os netrunners vão invadir.' : 'Conecte numa arquitetura e invada andar por andar.') +
-      `</div>`) +
-    `</div>
- <button class="btn pri" data-a="cpNetMesa">Abrir a NET</button></div></div>`
+    `<div class="card cpnetmc">` +
+    `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">\n <div><b>⚡ NET</b>` +
+    `<div class="mute" style="font-size:13px">` +
+    (SESSAO.souMestre ? 'Monte as arquiteturas que os netrunners vão invadir.' : 'Conecte numa arquitetura e invada andar por andar.') +
+    `</div></div>\n <button class="btn pri" data-a="cpNetMesa">Abrir a NET</button></div></div>`
   );
 }
 function cpNetMesaRepinta() {

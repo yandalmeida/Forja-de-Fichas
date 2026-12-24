@@ -18,9 +18,10 @@ function alturaMuda(token, v, ok) {
     if (L.length && !ok && (!SESSAO.souMestre || token.membro === usuarioLogado.id)) {
       COMBATE.alt = { t: token.id, v };
       abreJanela(
-        `<h3>⚡ Isso provoca ataque de oportunidade</h3><p>Você sai do alcance de <b>${L.map(E => esc(nomeVisto(E))).join(', ')}</b>.</p>` +
-          `<div style="display:grid;gap:8px"><button class="btn pri" data-a="altok">Seguir mesmo assim</button><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
-          `</div>`
+        `<h3>⚡ Isso provoca ataque de oportunidade</h3>` +
+          `<p>Você sai do alcance de <b>${L.map(E => esc(nomeVisto(E))).join(', ')}</b>.</p><div style="display:grid;gap:8px">` +
+          `<button class="btn pri" data-a="altok">Seguir mesmo assim</button>` +
+          `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
       );
       return;
     }
@@ -151,8 +152,8 @@ function disputaHTML(token) {
       ? `<div class="cfgl" style="margin-bottom:10px">` +
         P.map(
           x =>
-            `<button class="cfgi" data-a="ctlarga" data-v="${esc(x.id)}"><b>Soltar ${esc(nomeVisto(x))}</b><small>Você está agarrando. Soltar não gasta nada</small>` +
-            `</button>`
+            `<button class="cfgi" data-a="ctlarga" data-v="${esc(x.id)}"><b>Soltar ${esc(nomeVisto(x))}</b>` +
+            `<small>Você está agarrando. Soltar não gasta nada</small></button>`
         ).join('') +
         `</div>`
       : '') +
@@ -161,21 +162,18 @@ function disputaHTML(token) {
         (regraDe(token) === '2014'
           ? 'Seu Atletismo contra o Atletismo ou a Acrobacia do alvo.'
           : 'O alvo faz salvaguarda de Força ou Destreza contra CD ' + cdDaDisputa(token) + '.') +
-        ` Conta` +
-        ` como um ataque.</p>` +
-        (`<label for="ct-a">Em quem</label><select id="ct-a">` +
-          L.map(
-            x =>
-              `<option value="${esc(x.id)}"${g(x) ? ' disabled' : ''}${x.id === al.id ? ' selected' : ''}>${esc(nomeVisto(x))}${g(x) ? ' (grande demais)' : ''}</option>`
-          ).join('') +
-          `</select>`) +
-        `<div style="display:grid;gap:8px;margin-top:12px"><button class="btn pri" data-a="ctfaz" data-v="aga">Agarrar: o deslocamento dele vira 0</button>` +
-        (`<button class="btn" data-a="ctfaz" data-v="der">Derrubar: ele fica caído</button><button class="btn" data-a="ctfaz" data-v="emp">Empurrar` +
-          ` 1,5 m para longe</button>`) +
-        `</div>`
+        ` Conta como um ataque.</p><label for="ct-a">Em quem</label><select id="ct-a">` +
+        L.map(
+          x =>
+            `<option value="${esc(x.id)}"${g(x) ? ' disabled' : ''}${x.id === al.id ? ' selected' : ''}` +
+            `>${esc(nomeVisto(x))}${g(x) ? ' (grande demais)' : ''}</option>`
+        ).join('') +
+        `</select><div style="display:grid;gap:8px;margin-top:12px">` +
+        `<button class="btn pri" data-a="ctfaz" data-v="aga">Agarrar: o deslocamento dele vira 0</button>` +
+        `<button class="btn" data-a="ctfaz" data-v="der">Derrubar: ele fica caído</button>` +
+        `<button class="btn" data-a="ctfaz" data-v="emp">Empurrar 1,5 m para longe</button></div>`
       : `<p>${L.length ? 'Quem está ao seu lado é grande demais para isso.' : 'Nenhum inimigo ao seu lado.'}</p>`) +
-    `<div` +
-    ` class="row" style="justify-content:flex-end;margin-top:10px">` +
+    `<div class="row" style="justify-content:flex-end;margin-top:10px">` +
     `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
   );
 }
@@ -232,17 +230,8 @@ function disputaResolve(token, a, v) {
     B_ = rolaDisputa(a, k),
     ok = disputa.t > B_.t,
     det =
-      'Atletismo ' +
-      disputa.tx +
-      '<br>' +
-      esc(nomeVisto(a)) +
-      ': ' +
-      (k === 'acro' ? 'Acrobacia' : 'Atletismo') +
-      ' ' +
-      B_.tx +
-      '<br><b>' +
-      (ok ? 'Conseguiu' : 'Não conseguiu') +
-      '</b>';
+      `Atletismo ${disputa.tx}<br>${esc(nomeVisto(a))}: ${k === 'acro' ? 'Acrobacia' : 'Atletismo'} ${B_.tx}<br>` +
+      `<b>${ok ? 'Conseguiu' : 'Não conseguiu'}</b>`;
   mostraRolagem({ label: infoDoToken(token).nome + ' · ' + N, total: disputa.t, det });
   publicaNaMesa({ label: infoDoToken(token).nome + ' · ' + N, total: disputa.t, det });
   if (ok) pedeCondicoes([a.id], cond, N, ef);
@@ -267,7 +256,7 @@ function disputaEscapa(token) {
       (k === 'acro' ? 'Acrobacia ' : 'Atletismo ') +
       disputa.tx +
       (cd
-        ? (B_ ? ' contra ' + cd + ' de ' + esc(nomeVisto(s)) : ' contra CD ' + cd) + '<br><b>' + (ok ? 'Escapou' : 'Continua agarrado') + '</b>'
+        ? (B_ ? ' contra ' + cd + ' de ' + esc(nomeVisto(s)) : ' contra CD ' + cd) + `<br><b>${ok ? 'Escapou' : 'Continua agarrado'}</b>`
         : '<br>Compare com a CD de quem agarrou e tire a condição se passar.')
   };
   mostraRolagem(O);
@@ -302,11 +291,7 @@ function esconde(token) {
     label: infoDoToken(token).nome + ' · Esconder',
     total: disputa.t,
     det:
-      'Furtividade ' +
-      disputa.tx +
-      '<br><b>' +
-      (ok ? 'Escondido' : 'Não conseguiu') +
-      '</b>' +
+      `Furtividade ${disputa.tx}<br><b>${ok ? 'Escondido' : 'Não conseguiu'}</b>` +
       (ok ? ': acaba quando atacar, conjurar ou for encontrado.' : v14 ? ': alguém percebeu.' : ': precisava de 15.')
   };
   mostraRolagem(O);
@@ -816,7 +801,7 @@ function imagemDesvia(token, src, tot) {
           dados: { tok: token.id, mb: token.membro || null, add: [], img: [e.id, n], de: meuApelido(), ts: Date.now() }
         });
     }, 0);
-  return '<b style="color:#a78bfa">acertou uma duplicata</b> <small>(' + texto + (some ? ', some' : ', resiste') + ')</small>';
+  return `<b style="color:#a78bfa">acertou uma duplicata</b> <small>(${texto}${some ? ', some' : ', resiste'})</small>`;
 }
 /* Armadura de Agathys, Escudo de Fogo: quem acerta corpo a corpo sofre o dano de volta */
 function efeitoRevida(token, src, perto) {

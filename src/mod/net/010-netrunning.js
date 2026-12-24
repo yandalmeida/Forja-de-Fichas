@@ -85,12 +85,11 @@ function habilidadesHTML(ficha) {
     return `<button class="card cpnetb" data-a="netHab" data-n="${nome}"><b>${nome}${extra}</b><span class="mute">${texto}</span></button>`;
   }).join('');
   return (
-    `<div class="card cpbox"><h3>Habilidades de Interface</h3>
-    <p class="mute" style="margin:0;font-size:13px">Cada uma rola Interface` +
-    ` ${nivel} + 1d10 contra o DV. Zap rola contra a defesa do alvo e tira 1d6.</p>
-    <div class="cpnet">${botoes}</div>
-    <div class="row"` +
-    ` style="margin-top:8px">${cpBotaoHTML('netZapDano', '💥 Dano do Zap (1d6)', '', 'btn sm ghost')}</div></div>`
+    `<div class="card cpbox"><h3>Habilidades de Interface</h3>\n    ` +
+    `<p class="mute" style="margin:0;font-size:13px">Cada uma rola Interface ${nivel} + 1d10 contra o DV. Zap rola contra a` +
+    ` defesa do alvo e tira 1d6.</p>\n    <div class="cpnet">${botoes}</div>\n    <div class="row" style="margin-top:8px">` +
+    cpBotaoHTML('netZapDano', '💥 Dano do Zap (1d6)', '', 'btn sm ghost') +
+    `</div></div>`
   );
 }
 
@@ -112,12 +111,11 @@ function programaHTML(item, indice) {
     : '';
   const numeros = `ATK ${ataque} · DEF ${defesa}` + (ehBlackIce(programa) ? ` · PER ${programa[9]} · VEL ${programa[10]}` : '');
   return (
-    `<div class="cpnetp${item.on ? ' on' : ''}"><div class="cpnetpn"><b>${esc(nome)}</b>
-      <small class="mute">${NOME_DA_CLASSE[classe]} ·` +
-    (` ${numeros}</small><small>${esc(efeito)}</small></div>
-    <div class="row cpnetpa">${liga}${atacar}${rolarDano}${rez}` +
-      `${cpBotaoHTML('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost')}</div>`) +
-    `</div>`
+    `<div class="cpnetp${item.on ? ' on' : ''}">` +
+    `<div class="cpnetpn"><b>${esc(nome)}</b>\n      <small class="mute">${NOME_DA_CLASSE[classe]} · ${numeros}</small>` +
+    `<small>${esc(efeito)}</small></div>\n    <div class="row cpnetpa">${liga}${atacar}${rolarDano}${rez}` +
+    cpBotaoHTML('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost') +
+    `</div></div>`
   );
 }
 
@@ -125,11 +123,12 @@ function hardwareHTML(chave, indice) {
   const peca = hardwareDoCatalogo(chave);
   if (!peca) return '';
   return (
-    `<div class="cpnetp"><div class="cpnetpn"><b>${esc(peca[1])}</b><small class="mute">Hardware · ${peca[2]} espaço${peca[2] > 1 ? 's' : ''}</small>
-` +
-    (`    <small>${esc(peca[4])}</small></div><div class="row cpnetpa">` +
-      `${cpBotaoHTML('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost')}</div>`) +
-    `</div>`
+    `<div class="cpnetp">` +
+    `<div class="cpnetpn"><b>${esc(peca[1])}</b>` +
+    `<small class="mute">Hardware · ${peca[2]} espaço${peca[2] > 1 ? 's' : ''}</small>\n    ` +
+    `<small>${esc(peca[4])}</small></div><div class="row cpnetpa">` +
+    cpBotaoHTML('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost') +
+    `</div></div>`
   );
 }
 
@@ -140,13 +139,13 @@ function deckHTML(ficha) {
   const qualidades = Object.keys(NOME_DA_QUALIDADE)
     .map(
       q =>
-        `<button class="chip${deck.q === q ? ' on' : ''}" data-a="netQualidade" data-v="${q}" aria-pressed="${deck.q === q}">${NOME_DA_QUALIDADE[q]}</button>`
+        `<button class="chip${deck.q === q ? ' on' : ''}" data-a="netQualidade" data-v="${q}"` +
+        ` aria-pressed="${deck.q === q}">${NOME_DA_QUALIDADE[q]}</button>`
     )
     .join('');
   const chips =
-    `<span class="chip">Espaços <b>${usados}</b> / ${total}</span>` +
-    `<span class="chip">Ações na NET por turno <b>${acoesNaNet(interfaceDe(ficha))}</b></span>` +
-    `<span class="chip">Velocidade <b>${velocidadeDe(ficha)}</b></span>`;
+    `<span class="chip">Espaços <b>${usados}</b> / ${total}</span><span class="chip">Ações na NET por turno ` +
+    `<b>${acoesNaNet(interfaceDe(ficha))}</b></span><span class="chip">Velocidade <b>${velocidadeDe(ficha)}</b></span>`;
   const aviso = usados > total ? `<p class="cpnetav">Passou dos espaços do deck: tire ${usados - total}.</p>` : '';
   const opcoesPrograma = (window.CPR.PROGS || [])
     .map(p => `<option value="${p[0]}">${esc(p[1])} · ${NOME_DA_CLASSE[p[2]]}${ehBlackIce(p) ? ' (2 espaços)' : ''}</option>`)
@@ -154,16 +153,16 @@ function deckHTML(ficha) {
   const opcoesHardware = (window.CPR.HW || []).map(h => `<option value="${h[0]}">${esc(h[1])} · ${h[2]} espaço${h[2] > 1 ? 's' : ''}</option>`).join('');
   const adicionar = soLeitura
     ? ''
-    : `<div class="row cpnetadd"><select id="net-prog" aria-label="Programa"><option value="">Programa…</option>${opcoesPrograma}</select>
-` +
-      `      <select id="net-hw" aria-label="Hardware"><option value="">Hardware…</option>${opcoesHardware}</select>` +
-      `</div>
-    <p class="mute" style="margin:0;font-size:12.5px">Escolher na lista já instala no deck. Para comprar com eb, use o Mercado` +
-      ` Noturno (aba Equipamento). Instalar ou tirar um programa leva uma hora.</p>`;
+    : `<div class="row cpnetadd"><select id="net-prog" aria-label="Programa">` +
+      `<option value="">Programa…</option>${opcoesPrograma}</select>\n      <select id="net-hw" aria-label="Hardware">` +
+      `<option value="">Hardware…</option>${opcoesHardware}</select></div>\n    ` +
+      `<p class="mute" style="margin:0;font-size:12.5px">Escolher na lista já instala no deck. Para comprar com eb, use o` +
+      ` Mercado Noturno (aba Equipamento). Instalar ou tirar um programa leva uma hora.</p>`;
   return (
-    `<div class="card cpbox"><h3>Cyberdeck</h3><div class="cpchips">${qualidades}</div><div class="cpchips">${chips}</div>${aviso}
-    ${deck.progs.map(programaHTML).join('') || '<p class="mute" style="margin:0">Nenhum programa instalado.</p>'}
-` + `    ${deck.hw.map(hardwareHTML).join('')}${adicionar}</div>`
+    `<div class="card cpbox"><h3>Cyberdeck</h3><div class="cpchips">${qualidades}</div>` +
+    `<div class="cpchips">${chips}</div>${aviso}\n    ` +
+    (deck.progs.map(programaHTML).join('') || '<p class="mute" style="margin:0">Nenhum programa instalado.</p>') +
+    `\n    ${deck.hw.map(hardwareHTML).join('')}${adicionar}</div>`
   );
 }
 

@@ -90,70 +90,61 @@ function desenhaDescida() {
     I.fora ? `Sai a classe <b>${esc(CLASSES[I.x.c].n)}</b>` : '',
     I.sub ? `Sai a subclasse <b>${esc(I.x.sub || (REGRAS_DND.subDe(I.x) || {}).n || '')}</b>` : '',
     ...ATRIBUTOS.filter(a => ficha.attr[a] !== cp.attr[a]).map(a => `${NOME_DO_ATRIBUTO[a]}: ${ficha.attr[a]} → <b>${cp.attr[a]}</b>`),
-    ...I.perde.map(t => '<b>' + esc(t.n) + '</b>'),
+    ...I.perde.map(t => `<b>${esc(t.n)}</b>`),
     I.h && Object.keys(I.h.pe || {}).length ? 'As perícias escolhidas neste nível voltam ao que eram' : ''
   ].filter(Boolean);
   const h =
-    `<h3>Descer para o nível ${contas.lvl - 1}</h3>
- ` +
+    `<h3>Descer para o nível ${contas.lvl - 1}</h3>\n ` +
     (ficha.classes.length > 1
       ? `<div><label for="ld-ci">De qual classe?</label><select id="ld-ci" data-ld="ci">` +
         ficha.classes
           .map((x, i) => `<option value="${i}"${i === descidaDeNivel.ci ? ' selected' : ''}>${esc(CLASSES[x.c].n)} (${x.n} → ${+x.n - 1 || 'sai'})</option>`)
           .join('') +
-        `</select>` +
-        `</div>`
+        `</select></div>`
       : '') +
-    `
-` +
-    ` <section>` +
-    (`<label>O que muda</label><ul class="gain">${li.map(x => `<li>${x}</li>`).join('')}</ul></section>
- ` +
-      (I.tl.length
-        ? `<section><label>Talentos deste nível</label>` +
-          I.tl
-            .map(
-              q =>
-                `<label class="row ldck"><input type="checkbox" data-ldt="${q.i}"${descidaDeNivel.fica.includes(q.i) ? '' : ' checked'}> <span>Tirar <b>${esc(q.t.n)}</b></span></label>`
-            )
-            .join('') +
-          `</section>`
-        : '') +
-      `
-` +
-      (` ` +
-        (perg
-          ? `<section><label for="ld-as">Este nível dava aumento de atributo. O que você tinha escolhido?</label><select id="ld-as" data-ld="as">` +
-            `<option value="">Não mexer nos atributos</option><option value="2"${descidaDeNivel.as === '2' ? ' selected' : ''}>+2 em um atributo</option>` +
-            (`<option value="11"${descidaDeNivel.as === '11' ? ' selected' : ''}>+1 em dois atributos</option></select>` +
-              (descidaDeNivel.as
-                ? `<div class="mini" style="margin-top:8px"><select data-ld="a1" aria-label="Atributo">${op(descidaDeNivel.a1)}</select>` +
-                  (descidaDeNivel.as === '11' ? `<select data-ld="a2" aria-label="Segundo atributo">${op(descidaDeNivel.a2)}</select>` : '') +
-                  `</div>`
-                : '') +
-              `<p` +
-              ` class="mute" style="font-size:13px;margin:6px 0 0">Se foi um talento, remova-o depois na aba Características.</p>`) +
-            `</section>`
+    `\n <section><label>O que muda</label><ul class="gain">${li.map(x => `<li>${x}</li>`).join('')}</ul></section>\n ` +
+    (I.tl.length
+      ? `<section><label>Talentos deste nível</label>` +
+        I.tl
+          .map(
+            q =>
+              `<label class="row ldck">` +
+              `<input type="checkbox" data-ldt="${q.i}"${descidaDeNivel.fica.includes(q.i) ? '' : ' checked'}> <span>Tirar ` +
+              `<b>${esc(q.t.n)}</b></span></label>`
+          )
+          .join('') +
+        `</section>`
+      : '') +
+    `\n ` +
+    (perg
+      ? `<section><label for="ld-as">Este nível dava aumento de atributo. O que você tinha escolhido?</label>` +
+        `<select id="ld-as" data-ld="as"><option value="">Não mexer nos atributos</option>` +
+        `<option value="2"${descidaDeNivel.as === '2' ? ' selected' : ''}>+2 em um atributo</option>` +
+        `<option value="11"${descidaDeNivel.as === '11' ? ' selected' : ''}>+1 em dois atributos</option></select>` +
+        (descidaDeNivel.as
+          ? `<div class="mini" style="margin-top:8px"><select data-ld="a1" aria-label="Atributo">${op(descidaDeNivel.a1)}</select>` +
+            (descidaDeNivel.as === '11' ? `<select data-ld="a2" aria-label="Segundo atributo">${op(descidaDeNivel.a2)}</select>` : '') +
+            `</div>`
           : '') +
-        `
-`) +
-      (` ` +
-        (mg.length
-          ? `<section><label class="row ldck"><input type="checkbox" data-ld="mag"${descidaDeNivel.mag ? ' checked' : ''}> <span>Tirar ` +
-            `${mg.length === 1 ? 'a magia' : 'as ' + mg.length + ' magias'} de` +
-            ` círculo que você não alcança mais <small class="mute">(${esc(
-              mg
-                .slice(0, 6)
-                .map(x => x.nome)
-                .join(', ')
-            )}${mg.length > 6 ? '…' : ''})</small>` +
-            `</span></label></section>`
-          : '') +
-        `
-`) +
-      ` <div class="row" style="justify-content:flex-end">`) +
-    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ldok">Confirmar nível ${contas.lvl - 1}</button>` +
-    `</div>`;
+        `<p class="mute" style="font-size:13px;margin:6px 0 0">Se foi um talento, remova-o depois na aba Características.</p>` +
+        `</section>`
+      : '') +
+    `\n ` +
+    (mg.length
+      ? `<section><label class="row ldck">` +
+        `<input type="checkbox" data-ld="mag"${descidaDeNivel.mag ? ' checked' : ''}> ` +
+        `<span>Tirar ${mg.length === 1 ? 'a magia' : 'as ' + mg.length + ' magias'} de círculo que você não alcança mais ` +
+        `<small class="mute">(` +
+        esc(
+          mg
+            .slice(0, 6)
+            .map(x => x.nome)
+            .join(', ')
+        ) +
+        `${mg.length > 6 ? '…' : ''})</small></span></label></section>`
+      : '') +
+    `\n <div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `<button class="btn pri" data-a="ldok">Confirmar nível ${contas.lvl - 1}</button></div>`;
   const box = $('#modalroot .modal>div.lu');
   if (box) {
     const st = box.scrollTop;

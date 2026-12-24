@@ -129,27 +129,22 @@ function cpCoberturaDano(token, v, de, q) {
 /* bloco do modal "Novo token" (só mestre, mesa de Cyberpunk) */
 function cpCoberturaJanelaHTML() {
   return (
-    cpGeradorBotaoHTML() +
-    (`<details class="cpcobm"><summary>🧱 Cobertura (objeto que para balas)</summary>
- <div class="row cpcobx">` +
-      CP_COBERTURA_EXEMPLOS.map((x, i) => `<button class="chip" data-a="cpCobPre" data-v="${i}">${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join(
-        ''
-      ) +
-      `</div>
-` +
-      (` <div class="cpof"><label>Nome<input id="cb-n" value="Barricada de concreto" maxlength="40"></label><label>Material<select id="cb-m">` +
-        CP_COBERTURA_MAT.map(m => `<option value="${m[0]}"${m[0] === 'concreto' ? ' selected' : ''}>${m[1]}</option>`).join('') +
-        `</select>`) +
-      `</label>
- <label>Espessura<select id="cb-e"><option value="g">Grossa</option><option value="f">Fina</option>` +
-      `</select></label><label>PV<input id="cb-hp" type="number" inputmode="numeric" min="1" value="25"></label>
- <label>Tamanho<select id="cb-t">` +
-      `<option value="1">1 quadrado</option><option value="2">2 × 2</option><option value="3">3 × 3</option>` +
-      `</select></label></div>
- <p class="mute cpcobt">Protege quem estiver colado nela, do lado de quem ataca. Tiros acertam a cobertura até` +
-      ` ela chegar a 0 PV; explosões só passam se a destruírem. Material e espessura preenchem os PV pela tabela do livro.</p>
- <button class="btn"` +
-      ` data-a="cpCobCria">🧱 Criar cobertura</button></details>`)
+    `${cpGeradorBotaoHTML()}<details class="cpcobm"><summary>🧱 Cobertura (objeto que para balas)</summary>\n ` +
+    `<div class="row cpcobx">` +
+    CP_COBERTURA_EXEMPLOS.map((x, i) => `<button class="chip" data-a="cpCobPre" data-v="${i}">${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join(
+      ''
+    ) +
+    `</div>\n <div class="cpof"><label>Nome<input id="cb-n" value="Barricada de concreto" maxlength="40"></label>` +
+    `<label>Material<select id="cb-m">` +
+    CP_COBERTURA_MAT.map(m => `<option value="${m[0]}"${m[0] === 'concreto' ? ' selected' : ''}>${m[1]}</option>`).join('') +
+    `</select></label>\n <label>Espessura<select id="cb-e"><option value="g">Grossa</option>` +
+    `<option value="f">Fina</option></select></label><label>PV` +
+    `<input id="cb-hp" type="number" inputmode="numeric" min="1" value="25"></label>\n <label>Tamanho<select id="cb-t">` +
+    `<option value="1">1 quadrado</option><option value="2">2 × 2</option>` +
+    `<option value="3">3 × 3</option></select></label></div>\n ` +
+    `<p class="mute cpcobt">Protege quem estiver colado nela, do lado de quem ataca. Tiros acertam a cobertura até ela` +
+    ` chegar a 0 PV; explosões só passam se a destruírem. Material e espessura preenchem os PV pela tabela do livro.</p>\n ` +
+    `<button class="btn" data-a="cpCobCria">🧱 Criar cobertura</button></details>`
   );
 }
 document.addEventListener('change', e => {

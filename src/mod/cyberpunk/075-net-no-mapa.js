@@ -15,8 +15,7 @@ function cpNetComecaAPor(pedido) {
   aviso.innerHTML =
     `<b>📌 Toque no mapa onde fica o ponto de acesso</b><span>` +
     (pedido.oculto ? 'Ele fica escondido: só aparece para quem passar do DV ' + pedido.dv + ' com o Scanner.' : 'Os jogadores vão ver o ponto no mapa.') +
-    `</span>` +
-    `<button class="btn sm ghost" data-a="cpNetPorCancela">Cancelar</button>`;
+    `</span><button class="btn sm ghost" data-a="cpNetPorCancela">Cancelar</button>`;
 }
 
 /* ---------- ataque de uma defesa controlada pela NET ---------- */
@@ -70,12 +69,15 @@ function cpRedeArmasHTML(fonte, armas, escolhida, ficha) {
     .map((arma, i) => {
       const conta = cpBaseRede(ficha, arma.tp);
       const sobra = arma.cap ? Math.max(0, (+arma.mun || 0) - cpNetMunicaoUsada(fonte.id, i)) + '/' + arma.cap : '';
-      return `<option value="${i}"${escolhida === arma ? ' selected' : ''}>${esc(arma.n)} · ${esc(arma.dano)} · sua base ${conta.base}${sobra ? ' · ' + sobra : ''}</option>`;
+      return (
+        `<option value="${i}"${escolhida === arma ? ' selected' : ''}>${esc(arma.n)} · ${esc(arma.dano)} · sua base` +
+        ` ${conta.base}${sobra ? ' · ' + sobra : ''}</option>`
+      );
     })
     .join('');
   return (
-    `<label class="cpatqw">Arma de ${esc(infoDoToken(fonte).nome)} <small>pela NET: você atira com as suas perícias</small>
-    <select id="cpq-w">${opcoes}</select>` + `</label>`
+    `<label class="cpatqw">Arma de ${esc(infoDoToken(fonte).nome)} ` +
+    `<small>pela NET: você atira com as suas perícias</small>\n    <select id="cpq-w">${opcoes}</select></label>`
   );
 }
 function cpRedeResolve(fonte, rajada) {

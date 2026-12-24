@@ -388,9 +388,8 @@ const pvDaFichaBotao = ficha => {
   if (soLeitura && ficha.id === ID_SO_LEITURA) return '';
   const u = ultimaMudanca(ficha.id);
   return u
-    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(ficha.id)}" title="Desfazer: ${esc(textoDaMudanca(u))}" aria-label="Desfazer: ${esc(textoDaMudanca(u))}">↶` +
-        ` <span class="fhtx">${esc(textoDaMudanca(u))}</span>` +
-        `</button>`
+    ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(ficha.id)}" title="Desfazer: ${esc(textoDaMudanca(u))}"` +
+        ` aria-label="Desfazer: ${esc(textoDaMudanca(u))}">↶ <span class="fhtx">${esc(textoDaMudanca(u))}</span></button>`
     : '';
 };
 /* o mais recente entre mestre, mapa e ficha */
@@ -814,12 +813,15 @@ const RECUPERACAO_DE_SENHA = (() => {
 })();
 function senhaNovaModal() {
   abreJanela(
-    '<h3>Crie uma senha nova</h3><p class="mute" style="margin-top:0">Você entrou pelo link do e-mail. Escolha a senha que vai usar daqui em diante.</p>' +
-      '<label for="rs-s1">Nova senha</label><input id="rs-s1" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">' +
-      '<label for="rs-s2" style="margin-top:8px">Repita a nova senha</label><input id="rs-s2" type="password" autocomplete="new-password">' +
-      '<p id="rs-msg" class="mute" role="status" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>' +
-      '<div class="row" style="margin-top:8px"><button class="btn pri" data-a="salvasenhanova">Salvar a senha nova</button>' +
-      '<button class="btn ghost" data-a="fechamodal">Depois</button></div>'
+    `<h3>Crie uma senha nova</h3>` +
+      `<p class="mute" style="margin-top:0">Você entrou pelo link do e-mail. Escolha a senha que vai usar daqui em diante.` +
+      `</p><label for="rs-s1">Nova senha</label>` +
+      `<input id="rs-s1" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">` +
+      `<label for="rs-s2" style="margin-top:8px">Repita a nova senha</label>` +
+      `<input id="rs-s2" type="password" autocomplete="new-password">` +
+      `<p id="rs-msg" class="mute" role="status" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>` +
+      `<div class="row" style="margin-top:8px"><button class="btn pri" data-a="salvasenhanova">Salvar a senha nova</button>` +
+      `<button class="btn ghost" data-a="fechamodal">Depois</button></div>`
   );
   setTimeout(() => {
     const campo = $('#rs-s1');
@@ -920,28 +922,29 @@ function loginTela(modo) {
   }
   const novo = modoDoLogin === 'criar';
   el.innerHTML =
-    `<div class="lg"><div class="marca"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">` +
-    (`<path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/><path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4` +
-      ` 3.9 9l4.6 11.3L3.9 23m4.6-2.7L16 30l7.5-9.7"/>`) +
-    `</svg><h1>A Forja</h1><p>Entre para ver suas mesas, amigos e fichas de D&amp;D, SW5e e Cyberpunk RED em qualquer aparelho.</p>` +
-    `</div><button class="lgFecha" data-a="lgfecha" aria-label="Fechar e voltar à apresentação">✕</button>
- <div class="card"><div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo ? '' : 'on'}">Entrar</button>` +
-    `<button data-a="lgmodo" data-v="criar" class="${novo ? 'on' : ''}">Criar conta</button></div>
- <div><label for="cx-e">E-mail</label>` +
-    `<input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email">` +
-    (`</div>
- <div><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="${novo ? 'new-password' : 'current-password'}"` +
-      ` placeholder="mínimo 6 caracteres">`) +
-    (`</div>${novo ? '<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" ' + 'placeholder="Como seus amigos te conhecem"></div>' : ''}
-` +
-      ` <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status">`) +
-    `</p>
- <button class="btn pri" data-a="${novo ? 'criarconta' : 'entrarconta'}">${novo ? 'Criar conta e entrar' : 'Entrar'}</button>` +
+    `<div class="lg"><div class="marca">` +
+    `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">` +
+    `<path d="M16 2 28.1 9v14L16 30 3.9 23V9Z"/>` +
+    `<path stroke-width="1.5" d="M16 7.4 23.5 20.3h-15ZM16 2v5.4L28.1 9l-4.6 11.3 4.6 2.7M16 7.4 3.9 9l4.6 11.3L3.9` +
+    ` 23m4.6-2.7L16 30l7.5-9.7"/></svg><h1>A Forja</h1>` +
+    `<p>Entre para ver suas mesas, amigos e fichas de D&amp;D, SW5e e Cyberpunk RED em qualquer aparelho.</p></div>` +
+    `<button class="lgFecha" data-a="lgfecha" aria-label="Fechar e voltar à apresentação">✕</button>\n <div class="card">` +
+    `<div class="seg"><button data-a="lgmodo" data-v="entrar" class="${novo ? '' : 'on'}">Entrar</button>` +
+    `<button data-a="lgmodo" data-v="criar" class="${novo ? 'on' : ''}">Criar conta</button></div>\n ` +
+    `<div><label for="cx-e">E-mail</label>` +
+    `<input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email"` +
+    ` inputmode="email"></div>\n <div><label for="cx-s">Senha</label>` +
+    `<input id="cx-s" type="password" autocomplete="${novo ? 'new-password' : 'current-password'}"` +
+    ` placeholder="mínimo 6 caracteres"></div>` +
+    (novo ? '<div><label for="cx-n">Apelido (opcional)</label><input id="cx-n" maxlength="30" ' + 'placeholder="Como seus amigos te conhecem"></div>' : '') +
+    `\n <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:0" role="status"></p>\n ` +
+    `<button class="btn pri" data-a="${novo ? 'criarconta' : 'entrarconta'}">${novo ? 'Criar conta e entrar' : 'Entrar'}` +
+    `</button>` +
     (novo ? '' : '<button class="btn ghost sm" data-a="esquecisenha">Esqueci minha senha</button>') +
-    `</div>
- <div style="text-align:center"><button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button>` +
-    `<p class="mute" style="font-size:13px;margin:6px 0 0">As fichas ficam salvas só neste navegador. Você pode criar a conta depois.</p>` +
-    `</div></div>`;
+    `</div>\n <div style="text-align:center">` +
+    `<button class="btn ghost" data-a="semconta" style="width:100%">Continuar sem conta</button>` +
+    `<p class="mute" style="font-size:13px;margin:6px 0 0">As fichas ficam salvas só neste navegador. Você pode criar a` +
+    ` conta depois.</p></div></div>`;
   setTimeout(() => {
     const i = $('#cx-e');
     if (i) i.focus();
@@ -964,16 +967,15 @@ function contaModal() {
   // na apresentação só existe uma caixa de entrar, a do visual dela
   if (visitante) return loginTela('entrar');
   abreJanela(
-    `<h3>Entrar na sua conta</h3><p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho.` +
-      ` As fichas que já estão neste navegador vão para a sua conta.</p>
- <div>` +
-      `<label for="cx-e">E-mail</label><input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email">` +
-      (`</div><div style="margin-top:10px"><label for="cx-s">Senha</label><input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo` +
-        ` 6 caracteres">`) +
-      `</div>
- <p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>
- <div class="row" style="margin-top:8px">` +
-      `<button class="btn pri" data-a="entrarconta">Entrar</button><button class="btn" data-a="criarconta">Criar conta</button>` +
+    `<h3>Entrar na sua conta</h3>` +
+      `<p class="mute" style="margin-top:0">Entre para salvar suas fichas na nuvem e abrir em qualquer aparelho. As fichas` +
+      ` que já estão neste navegador vão para a sua conta.</p>\n <div><label for="cx-e">E-mail</label>` +
+      `<input id="cx-e" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email"></div>` +
+      `<div style="margin-top:10px"><label for="cx-s">Senha</label>` +
+      `<input id="cx-s" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>\n ` +
+      `<p id="cx-msg" class="mute" style="font-size:14px;min-height:20px;margin:10px 0 0"></p>\n ` +
+      `<div class="row" style="margin-top:8px"><button class="btn pri" data-a="entrarconta">Entrar</button>` +
+      `<button class="btn" data-a="criarconta">Criar conta</button>` +
       `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>` +
       `<button class="btn ghost sm" data-a="esquecisenha" style="margin-top:8px">Esqueci minha senha</button>`
   );

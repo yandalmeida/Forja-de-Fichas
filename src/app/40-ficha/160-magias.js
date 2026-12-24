@@ -561,27 +561,27 @@ function textoDaMagiaHTML(t) {
       const L = b.split('\n');
       if (L.every(l => /^\|.*\|$/.test(l.trim())))
         return (
-          '<div style="overflow-x:auto"><table class="mdt">' +
+          `<div style="overflow-x:auto"><table class="mdt">` +
           L.map(
             (l, i) =>
-              '<tr>' +
+              `<tr>` +
               l
                 .trim()
                 .slice(1, -1)
                 .split('|')
                 .map(c => (i === 0 && L.length > 1 ? `<th>${e(c.trim())}</th>` : `<td>${e(c.trim())}</td>`))
                 .join('') +
-              '</tr>'
+              `</tr>`
           ).join('') +
-          '</table></div>'
+          `</table></div>`
         );
-      if (L.every(l => /^- /.test(l))) return '<ul>' + L.map(l => `<li>${e(l.slice(2))}</li>`).join('') + '</ul>';
-      return '<p>' + L.map(e).join('<br>') + '</p>';
+      if (L.every(l => /^- /.test(l))) return `<ul>${L.map(l => `<li>${e(l.slice(2))}</li>`).join('')}</ul>`;
+      return `<p>${L.map(e).join('<br>')}</p>`;
     })
     .join('');
 }
 const MAGIAS_SO_DE_2024 = new Set(['Explosão Arcana', 'Lampejo Estelar', 'Elementalismo']),
-  AVISO_TEXTO_DE_2024 = '<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale ' + 'no que não foi citado acima.</p>';
+  AVISO_TEXTO_DE_2024 = '<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no que não foi citado acima.</p>';
 const textoDaMagia = (ficha, n) => {
   const S = window.SRD52,
     s = S && S.t[n];
@@ -604,8 +604,8 @@ const textoDaMagia = (ficha, n) => {
     c: x.c || '',
     h:
       (ficha && ficha.sis === '2014' && x.v14
-        ? `<p><b>Nas regras de 2014:</b> ${esc(x.v14)}</p><p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no` +
-          ` que não foi citado acima.</p>`
+        ? `<p><b>Nas regras de 2014:</b> ${esc(x.v14)}</p>` +
+          `<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no que não foi citado acima.</p>`
         : '') + textoDaMagiaHTML(x.t),
     r: 'Descrição escrita para o site.'
   };
@@ -613,8 +613,8 @@ const textoDaMagia = (ficha, n) => {
 const magiaTextoHTML = (f, n) => {
   const x = textoDaMagia(f, n);
   return x
-    ? `${x.c ? `<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>` : ''}<div class="mdmag">${x.h}</div>` +
-        `<p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`
+    ? (x.c ? `<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>` : '') +
+        `<div class="mdmag">${x.h}</div><p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`
     : '';
 };
 function textoDaMagiaDaFicha(f, d) {
@@ -631,41 +631,34 @@ function efeitoEditorHTML(ef) {
       .filter(c => c[0] !== 'morto' && c[0] !== 'concentrando')
       .map(
         ([key, ic, n]) =>
-          `<button type="button" class="chip${arr.includes(key) ? ' on' : ''}" data-a="eftog" data-k="${k}" data-v="${key}" aria-pressed="` +
-          `${arr.includes(key)}">${ic} ${n.replace(' (desacordado)', '')}</button>`
+          `<button type="button" class="chip${arr.includes(key) ? ' on' : ''}" data-a="eftog" data-k="${k}" data-v="${key}"` +
+          ` aria-pressed="${arr.includes(key)}">${ic} ${n.replace(' (desacordado)', '')}</button>`
       )
       .join('');
   return (
-    `<details class="efed"${C.length || E.length || ef.vinv || ef.plano ? ' open' : ''}><summary><b>Outros efeitos</b> <span class="mute"` +
-    ` style="font-size:13px">(condições, ver invisível, plano…)</span>` +
-    `</summary>
- <label style="margin-top:8px">Condições nos alvos</label><div class="chips">${ch('cond', C)}</div>
- <div>` +
-    (`<label for="ef-q">Quando os alvos recebem</label><select id="ef-q" data-ef="quando"><option value="falha"` +
-      `${(ef.quando || 'falha') === 'falha' ? ' selected' : ''}>Se` +
-      ` falharem na salvaguarda</option>`) +
-    (`<option value="acerto"${ef.quando === 'acerto' ? ' selected' : ''}>Se o ataque acertar</option><option value="sempre"` +
-      `${ef.quando === 'sempre' ? ' selected' : ''}>Sempre` +
-      ` (todos os alvos marcados)</option>`) +
-    (`</select></div>
- <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" data-a="efrep"` +
-      `${ef.rep ? ' checked' : ''} style="width:20px;min-height:20px">` +
-      ` Repete a salvaguarda no fim de cada turno</label>
- <label style="margin-top:8px">Condições em você (quem conjura)</label>`) +
-    `<div class="chips">${ch('condEu', E)}</div>
- <div class="mini"><div><label for="ef-vi">Você passa a ver invisível</label>` +
-    (`<select id="ef-vi" data-ef="vinv"><option value="">Não</option><option value="0"${ef.vinv === '0' ? ' selected' : ''}>Sim, sem limite</option>` +
-      [3, 9, 18, 36].map(r => `<option value="${r}"${ef.vinv === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') +
-      `</select>`) +
-    (`</div>
- <div><label for="ef-pl">Você vai para o plano</label><select id="ef-pl" data-ef="plano"><option value="">Não muda</option>` +
-      PLANOS.map(([k, n, ic]) => `<option value="${k}"${ef.plano === k ? ' selected' : ''}>${ic} ${n}</option>`).join('') +
-      `</select>`) +
-    (`</div></div>
- <p class="mute" style="font-size:12px;margin:6px 0 0">Na mesa, isso é aplicado sozinho quando você conjura: condições` +
-      ` vão para os tokens (os do mestre ele aplica pelo app dele) e o resto vai para o seu token. No combate automático, as condições dos` +
-      ` alvos acabam sozinhas pela duração da magia (em rodadas, minutos ou horas) e quando você perde a concentração.</p>`) +
-    `</details>`
+    `<details class="efed"${C.length || E.length || ef.vinv || ef.plano ? ' open' : ''}>` +
+    `<summary><b>Outros efeitos</b> ` +
+    `<span class="mute" style="font-size:13px">(condições, ver invisível, plano…)</span></summary>\n ` +
+    `<label style="margin-top:8px">Condições nos alvos</label><div class="chips">${ch('cond', C)}</div>\n ` +
+    `<div><label for="ef-q">Quando os alvos recebem</label><select id="ef-q" data-ef="quando">` +
+    `<option value="falha"${(ef.quando || 'falha') === 'falha' ? ' selected' : ''}>Se falharem na salvaguarda</option>` +
+    `<option value="acerto"${ef.quando === 'acerto' ? ' selected' : ''}>Se o ataque acertar</option>` +
+    `<option value="sempre"${ef.quando === 'sempre' ? ' selected' : ''}>Sempre (todos os alvos marcados)</option></select>` +
+    `</div>\n <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0">` +
+    `<input type="checkbox" data-a="efrep"${ef.rep ? ' checked' : ''}` +
+    ` style="width:20px;min-height:20px"> Repete a salvaguarda no fim de cada turno</label>\n ` +
+    `<label style="margin-top:8px">Condições em você (quem conjura)</label><div class="chips">${ch('condEu', E)}</div>\n ` +
+    `<div class="mini"><div><label for="ef-vi">Você passa a ver invisível</label><select id="ef-vi" data-ef="vinv">` +
+    `<option value="">Não</option><option value="0"${ef.vinv === '0' ? ' selected' : ''}>Sim, sem limite</option>` +
+    [3, 9, 18, 36].map(r => `<option value="${r}"${ef.vinv === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') +
+    `</select></div>\n <div><label for="ef-pl">Você vai para o plano</label><select id="ef-pl" data-ef="plano">` +
+    `<option value="">Não muda</option>` +
+    PLANOS.map(([k, n, ic]) => `<option value="${k}"${ef.plano === k ? ' selected' : ''}>${ic} ${n}</option>`).join('') +
+    `</select></div></div>\n ` +
+    `<p class="mute" style="font-size:12px;margin:6px 0 0">Na mesa, isso é aplicado sozinho quando você conjura: condições` +
+    ` vão para os tokens (os do mestre ele aplica pelo app dele) e o resto vai para o seu token. No combate automático, as` +
+    ` condições dos alvos acabam sozinhas pela duração da magia (em rodadas, minutos ou horas) e quando você perde a` +
+    ` concentração.</p></details>`
   );
 }
 function textoDoEfeito(ef) {
@@ -727,61 +720,57 @@ function infoMagia(i) {
       (magia.def || (!magiaDoLivro && !magia.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
       `</h3>` +
       (magiaDoLivro
-        ? `<p class="mute" style="margin:0">${magiaDoLivro.nv ? magiaDoLivro.nv + 'º círculo' : ehSw(ficha) ? 'À vontade' : 'Truque'} de ${esc(magiaDoLivro.esc)}${magiaDoLivro.rit ? ' (ritual)' : ''}</p>
-` +
-          ` <div class="mini">` +
-          (`<div><label>Tempo</label>${esc(magiaDoLivro.t)}</div><div><label>Alcance</label>${esc(magiaDoLivro.a)}</div><div><label>Duração</label>` +
-            `${magiaDoLivro.conc ? 'Concentração, ' : ''}${esc(magiaDoLivro.dur)}</div>`) +
+        ? `<p class="mute" style="margin:0">` +
+          (magiaDoLivro.nv ? magiaDoLivro.nv + 'º círculo' : ehSw(ficha) ? 'À vontade' : 'Truque') +
+          ` de ${esc(magiaDoLivro.esc)}${magiaDoLivro.rit ? ' (ritual)' : ''}</p>\n <div class="mini">` +
+          `<div><label>Tempo</label>${esc(magiaDoLivro.t)}</div><div><label>Alcance</label>${esc(magiaDoLivro.a)}</div>` +
+          `<div>` +
+          `<label>Duração</label>${magiaDoLivro.conc ? 'Concentração, ' : ''}${esc(magiaDoLivro.dur)}</div>` +
           `</div>${textoDaMagiaDaFicha(ficha, magiaDoLivro)}`
         : `<p class="mute" style="margin:0">${ehSw(ficha) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`) +
-      `
-` +
-      (` <div class="info">` +
-        (magiaDoLivro && ATRIBUTO_DA_SIGLA[magiaDoLivro.kind]
-          ? `Salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[magiaDoLivro.kind]]} · CD ${conta.dc}`
-          : magiaDoLivro && magiaDoLivro.kind === 'ATQ'
-            ? `Ataque mágico ${comSinal(conta.atk)}`
-            : `CD ${conta.dc} · ataque ${comSinal(conta.atk)}`) +
-        (dm
-          ? ` · ${magiaDoLivro && magiaDoLivro.kind === 'CURA' ? 'cura' : magiaDoLivro && magiaDoLivro.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${magiaDoLivro && magiaDoLivro.tipo ? ' ' + esc(magiaDoLivro.tipo) : ''}`
-          : '') +
-        `${magiaDoLivro && magiaDoLivro.raios ? ` · ${degrauDoTruque(contas.lvl)} raio(s)` : ''}</div>` +
-        (magiaDoLivro && magiaDoLivro.ef && textoDoEfeito(magiaDoLivro.ef) ? `<div class="info">🎭 ${esc(textoDoEfeito(magiaDoLivro.ef))}</div>` : '') +
-        `
-`) +
-      (` ` +
-        (contas.casters.length > 1 && !magia.tag
-          ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">` +
-            contas.casters
-              .map(x => `<option value="${x.c}"${(magia.cls || classeQueConjura(ficha, contas)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`)
-              .join('') +
-            `</select>` +
-            `</div>`
-          : '') +
-        `
-`) +
-      ` <div>` +
-      (`<label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}"><option value="">Padrão da classe</option>` +
-        ATRIBUTOS.map(a => `<option value="${a}"${magia.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
-        `</select>`) +
-      `<p class="mute" style="font-size:13px;margin:4px 0 0">Para magias de talentos (Iniciado em Magia, Toque Feérico…) que usam outro atributo.</p>` +
-      `</div>
- <div style="border-top:1px solid var(--line);padding-top:10px"><label>Usos sem gastar espaço</label>` +
-      `<p class="mute" style="font-size:13px;margin:0 0 6px">Para magias de talentos, espécie ou itens que podem ser lançadas algumas vezes de graça.</p>` +
-      (`<div class="row" style="gap:8px"><input id="mu-max" type="number" min="0" max="20" inputmode="numeric" value="${magia.usos ? +magia.usos.max || 0 : 0}"` +
-        ` aria-label="Quantidade de usos" style="max-width:90px">`) +
-      `<select id="mu-r" aria-label="Quando recupera" style="max-width:220px">${[
+      `\n <div class="info">` +
+      (magiaDoLivro && ATRIBUTO_DA_SIGLA[magiaDoLivro.kind]
+        ? `Salvaguarda de ${NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[magiaDoLivro.kind]]} · CD ${conta.dc}`
+        : magiaDoLivro && magiaDoLivro.kind === 'ATQ'
+          ? `Ataque mágico ${comSinal(conta.atk)}`
+          : `CD ${conta.dc} · ataque ${comSinal(conta.atk)}`) +
+      (dm
+        ? ` · ${magiaDoLivro && magiaDoLivro.kind === 'CURA' ? 'cura' : magiaDoLivro && magiaDoLivro.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${magiaDoLivro && magiaDoLivro.tipo ? ' ' + esc(magiaDoLivro.tipo) : ''}`
+        : '') +
+      (magiaDoLivro && magiaDoLivro.raios ? ` · ${degrauDoTruque(contas.lvl)} raio(s)` : '') +
+      `</div>` +
+      (magiaDoLivro && magiaDoLivro.ef && textoDoEfeito(magiaDoLivro.ef) ? `<div class="info">🎭 ${esc(textoDoEfeito(magiaDoLivro.ef))}</div>` : '') +
+      `\n ` +
+      (contas.casters.length > 1 && !magia.tag
+        ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">` +
+          contas.casters
+            .map(x => `<option value="${x.c}"${(magia.cls || classeQueConjura(ficha, contas)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`)
+            .join('') +
+          `</select></div>`
+        : '') +
+      `\n <div><label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}">` +
+      `<option value="">Padrão da classe</option>` +
+      ATRIBUTOS.map(a => `<option value="${a}"${magia.ab === a ? ' selected' : ''}>${NOME_DO_ATRIBUTO[a]}</option>`).join('') +
+      `</select>` +
+      `<p class="mute" style="font-size:13px;margin:4px 0 0">Para magias de talentos (Iniciado em Magia, Toque Feérico…) que` +
+      ` usam outro atributo.</p></div>\n <div style="border-top:1px solid var(--line);padding-top:10px">` +
+      `<label>Usos sem gastar espaço</label>` +
+      `<p class="mute" style="font-size:13px;margin:0 0 6px">Para magias de talentos, espécie ou itens que podem ser lançadas` +
+      ` algumas vezes de graça.</p><div class="row" style="gap:8px">` +
+      `<input id="mu-max" type="number" min="0" max="20" inputmode="numeric" value="${magia.usos ? +magia.usos.max || 0 : 0}"` +
+      ` aria-label="Quantidade de usos" style="max-width:90px">` +
+      `<select id="mu-r" aria-label="Quando recupera" style="max-width:220px">` +
+      [
         ['longo', 'por descanso longo'],
         ['curto', 'por descanso curto'],
         ['dia', 'por dia (alvorada)'],
         ['nunca', 'não recupera']
       ]
         .map(([k, n]) => `<option value="${k}"${((magia.usos && magia.usos.r) || 'longo') === k ? ' selected' : ''}>${n}</option>`)
-        .join('')}</select>` +
-      `<button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>
- <div class="row" style="justify-content:flex-end">` +
-      (`<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">` +
-        `${+magia.nv ? termoDoModo('conjurar', ficha) : 'Usar'}</button>`) +
+        .join('') +
+      `</select><button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>\n ` +
+      `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button>` +
+      `<button class="btn pri" data-a="cast" data-v="${i}">${+magia.nv ? termoDoModo('conjurar', ficha) : 'Usar'}</button>` +
       `</div>`
   );
 }

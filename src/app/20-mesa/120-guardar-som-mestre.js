@@ -401,45 +401,45 @@ function defesaPainel(ficha) {
     (resumo ? `<span style="color:var(--gold)">· ${esc(resumo)}</span>` : '<span class="mute">(nenhuma)</span>') +
     (ignoraPorAdepto(ficha) > (ficha.ignE || []).length ? ' <span style="color:var(--acc)">· ⚠ escolha o tipo do Adepto Elemental</span>' : '') +
     `</summary>` +
-    (`<p class="mute" style="font-size:13px;margin:6px 0">O dano recebido na mesa já entra com estes cortes. As que dependem de ação, forma` +
-      ` ou duração começam desligadas: ligue quando valerem.</p>`) +
-    (`<div style="display:grid;gap:8px">` +
-      (L.map(
-        x =>
-          `<div class="defl"><button class="chip${x.on ? ' on' : ''}" data-a="defliga" data-v="${esc(x.k)}" aria-pressed="${x.on}"` +
-          `${ro || (x.fur !== undefined && false) ? ' disabled' : ''}>${x.on ? '✓ ' : ''}${NOME_DA_DEFESA[x.tp]}${x.t.length ? ': ' + esc(textoDosTiposDeDano(x)) : ''}` +
-          `${x.nm ? ' (não mágico)' : ''}${x.sp ? ' (só de magias)' : ''}</button>` +
-          (` <small class="mute">${esc(x.n)}` +
-            (x.fur !== undefined ? ' · junto com o bônus de Fúria' : x.sit && !x.on ? ' · ligue quando valer' : '') +
-            `</small>` +
-            (x.man && !ro ? `<button class="x" data-a="defapaga" data-v="${esc(x.man)}" aria-label="Apagar ${esc(x.n)}">×</button>` : '') +
-            ((x.esc || ((ficha.defE || {})[x.k] && ficha.defE[x.k].t)) && !ro
-              ? `<div class="chips" style="margin-top:4px">` +
-                (x.t.length ? '' : '<span style="color:var(--acc);font-size:13px">⚠ escolha o tipo:</span>') +
-                (x.op || TIPOS_DE_DANO)
-                  .map(
-                    n =>
-                      `<button class="chip${x.t.includes(n) ? ' on' : ''}" data-a="deftipo" data-v="${esc(x.k)}" data-k="${n}" data-n="${x.esc ? x.n2 || 1 : 1}"` +
-                      ` style="min-height:28px;font-size:12px">${n}</button>`
-                  )
-                  .join('') +
-                `</div>`
-              : '') +
-            `</div>`)
-      ).join('') || '<p class="mute" style="margin:0;font-size:13px">Nada encontrado nas características, ' + 'espécie, talentos e itens em uso.</p>') +
-      `</div>` +
-      `${(() => {
-        const t = !ro && tokenDaFichaAberta(),
-          A_ = t ? auraDefesa(t) : [];
-        return A_.length
-          ? `<p style="margin:8px 0 0;font-size:14px">✨ <b>De auras por perto:</b> ` +
-              A_.map(x => esc(NOME_DA_DEFESA[x.tp].toLowerCase() + ' a ' + textoDosTiposDeDano(x) + (x.sp ? ' (só de magias)' : '') + ' · ' + x.n)).join('; ') +
-              `</p>`
-          : '';
-      })()}` +
-      `${ignoraPainel(ficha, ro)}` +
-      (ro ? '' : '<button class="btn sm" data-a="defnova2" style="margin-top:8px">+ Defesa</button>') +
-      `</details>`)
+    `<p class="mute" style="font-size:13px;margin:6px 0">O dano recebido na mesa já entra com estes cortes. As que dependem` +
+    ` de ação, forma ou duração começam desligadas: ligue quando valerem.</p><div style="display:grid;gap:8px">` +
+    (L.map(
+      x =>
+        `<div class="defl">` +
+        `<button class="chip${x.on ? ' on' : ''}" data-a="defliga" data-v="${esc(x.k)}"` +
+        ` aria-pressed="${x.on}"${ro || (x.fur !== undefined && false) ? ' disabled' : ''}` +
+        `>${x.on ? '✓ ' : ''}${NOME_DA_DEFESA[x.tp]}${x.t.length ? ': ' + esc(textoDosTiposDeDano(x)) : ''}${x.nm ? ' (não mágico)' : ''}${x.sp ? ' (só de magias)' : ''}` +
+        `</button> <small class="mute">${esc(x.n)}` +
+        (x.fur !== undefined ? ' · junto com o bônus de Fúria' : x.sit && !x.on ? ' · ligue quando valer' : '') +
+        `</small>` +
+        (x.man && !ro ? `<button class="x" data-a="defapaga" data-v="${esc(x.man)}" aria-label="Apagar ${esc(x.n)}">×</button>` : '') +
+        ((x.esc || ((ficha.defE || {})[x.k] && ficha.defE[x.k].t)) && !ro
+          ? `<div class="chips" style="margin-top:4px">` +
+            (x.t.length ? '' : '<span style="color:var(--acc);font-size:13px">⚠ escolha o tipo:</span>') +
+            (x.op || TIPOS_DE_DANO)
+              .map(
+                n =>
+                  `<button class="chip${x.t.includes(n) ? ' on' : ''}" data-a="deftipo" data-v="${esc(x.k)}" data-k="${n}"` +
+                  ` data-n="${x.esc ? x.n2 || 1 : 1}" style="min-height:28px;font-size:12px">${n}</button>`
+              )
+              .join('') +
+            `</div>`
+          : '') +
+        `</div>`
+    ).join('') || '<p class="mute" style="margin:0;font-size:13px">Nada encontrado nas características, ' + 'espécie, talentos e itens em uso.</p>') +
+    `</div>` +
+    (() => {
+      const t = !ro && tokenDaFichaAberta(),
+        A_ = t ? auraDefesa(t) : [];
+      return A_.length
+        ? `<p style="margin:8px 0 0;font-size:14px">✨ <b>De auras por perto:</b> ` +
+            A_.map(x => esc(NOME_DA_DEFESA[x.tp].toLowerCase() + ' a ' + textoDosTiposDeDano(x) + (x.sp ? ' (só de magias)' : '') + ' · ' + x.n)).join('; ') +
+            `</p>`
+        : '';
+    })() +
+    ignoraPainel(ficha, ro) +
+    (ro ? '' : '<button class="btn sm" data-a="defnova2" style="margin-top:8px">+ Defesa</button>') +
+    `</details>`
   );
 }
 function ignoraPainel(ficha, ro) {
@@ -451,15 +451,14 @@ function ignoraPainel(ficha, ro) {
       ? `<div style="margin-top:10px"><b>🔥 Adepto Elemental</b><p class="mute" style="font-size:13px;margin:2px 0 6px">` +
         (S.length
           ? 'Suas magias ignoram resistência a este tipo, e 1 no dado vale 2.'
-          : '<span style="color:var(--acc)">⚠ Escolha o tipo' + (n > 1 ? ' (' + n + ')' : '') + ' para o talento funcionar.</span>') +
-        `</p>` +
-        (`<div class="chips">` +
-          ELEMENTOS_DO_ADEPTO.map(
-            t =>
-              `<button class="chip${S.includes(t) ? ' on' : ''}" data-a="ignel" data-v="${t}" aria-pressed="${S.includes(t)}"${ro ? ' disabled' : ''}>${t}</button>`
-          ).join('') +
-          `</div>`) +
-        `</div>`
+          : `<span style="color:var(--acc)">⚠ Escolha o tipo${n > 1 ? ' (' + n + ')' : ''} para o talento funcionar.</span>`) +
+        `</p><div class="chips">` +
+        ELEMENTOS_DO_ADEPTO.map(
+          t =>
+            `<button class="chip${S.includes(t) ? ' on' : ''}" data-a="ignel" data-v="${t}"` +
+            ` aria-pressed="${S.includes(t)}"${ro ? ' disabled' : ''}>${t}</button>`
+        ).join('') +
+        `</div></div>`
       : '') +
     (o.length
       ? `<p style="margin:8px 0 0;font-size:14px">🗡 <b>Seu dano ignora resistência a:</b> ${esc(o.includes('*') ? 'todo dano' : o.join(', '))}</p>`
@@ -481,4 +480,5 @@ function tipoPergunta(magiaDoLivro) {
   return null;
 }
 const tipoSelecionado = id =>
-  `<select id="${id}" aria-label="Tipo do dano"><option value="">Tipo: qualquer</option>${TIPOS_DE_DANO.map(t => `<option>${t}</option>`).join('')}</select>`;
+  `<select id="${id}" aria-label="Tipo do dano">` +
+  `<option value="">Tipo: qualquer</option>${TIPOS_DE_DANO.map(t => `<option>${t}</option>`).join('')}</select>`;

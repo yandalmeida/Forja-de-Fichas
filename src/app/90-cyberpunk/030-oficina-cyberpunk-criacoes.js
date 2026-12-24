@@ -109,7 +109,7 @@ function cpOficina() {
       if (view === 'oficina' && modoDoSite() === 'cpr') m.cpOficina();
     })
     .catch(() => {
-      if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a Oficina. ' + 'Confira a internet.</p>';
+      if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a Oficina. Confira a internet.</p>';
     });
 }
 /* importar PDF de Cyberpunk: o leitor fica no módulo src/mod/cpr-importar, baixado só quando alguém importa */

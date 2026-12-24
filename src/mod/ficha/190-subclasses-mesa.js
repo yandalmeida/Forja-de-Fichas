@@ -47,12 +47,13 @@ function reservaDeCuraHTML(ficha, contas, id) {
       .join('');
   return (
     `<h3>${esc(R_.n)}</h3><p class="mute" style="margin:0 0 10px">${esc(cfg.nota)} Restam ${resta} dado(s)` +
-    ((cfg.maxPorUso(ficha, contas) < 99 ? '; até ' + cfg.maxPorUso(ficha, contas) + ' por vez' : '') +
-      `.` +
-      (cfg.outros && SESSAO ? ' Marque quem vai receber (sem marcar, é você).' : '') +
-      `</p>`) +
-    `<div class="row" style="gap:6px;flex-wrap:wrap">${botoes || '<span class="mute">Sem dados até o descanso longo.</span>'}</div>` +
-    `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+    (cfg.maxPorUso(ficha, contas) < 99 ? '; até ' + cfg.maxPorUso(ficha, contas) + ' por vez' : '') +
+    `.` +
+    (cfg.outros && SESSAO ? ' Marque quem vai receber (sem marcar, é você).' : '') +
+    `</p><div class="row" style="gap:6px;flex-wrap:wrap">` +
+    (botoes || '<span class="mute">Sem dados até o descanso longo.</span>') +
+    `</div><div class="row" style="justify-content:flex-end;margin-top:12px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 
@@ -86,9 +87,9 @@ function constelacaoHTML(f, trocando) {
   return (
     `<h3>✨ Forma Estrelada</h3><p class="mute" style="margin:0 0 10px">` +
     (trocando ? 'Troque a constelação (sem gastar Forma Selvagem).' : 'Ação bônus, gasta uma Forma Selvagem. Dura 10 minutos.') +
-    `</p>` +
-    `<div style="display:grid;gap:8px">${botoes}</div>` +
-    `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
+    `</p><div style="display:grid;gap:8px">${botoes}</div>` +
+    `<div class="row" style="justify-content:flex-end;margin-top:12px">` +
+    `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
 /* põe (ou tira) a arma do Arqueiro e guarda a constelação na ficha; chamar dentro de upd */

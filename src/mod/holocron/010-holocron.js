@@ -127,13 +127,15 @@ const atributosTexto = a =>
 
 /* ---------- pedaços de página ---------- */
 const fatos = L =>
-  `<dl class="hc-fatos">${L.filter(([, v]) => v !== '' && v != null)
+  `<dl class="hc-fatos">` +
+  L.filter(([, v]) => v !== '' && v != null)
     .map(([r, v]) => `<div><dt>${r}</dt><dd>${v}</dd></div>`)
-    .join('')}</dl>`;
+    .join('') +
+  `</dl>`;
 const caracteristicas = (L, de) =>
   L.map(
     ([nv, n, t]) =>
-      `<div class="hc-car"><span class="hc-nv">${nv}º</span><div><b>${esc(n)}</b>${de ? ` <small>${esc(de)}</small>` : ''}<p>${esc(t)}</p></div></div>`
+      `<div class="hc-car"><span class="hc-nv">${nv}º</span><div><b>${esc(n)}</b>${de ? ` <small>${esc(de)}</small>` : ''}` + `<p>${esc(t)}</p></div></div>`
   ).join('');
 const link = (sec, id, n) => `<a href="#tomo/${sec}/${encodeURIComponent(id)}">${esc(n)}</a>`;
 
@@ -150,13 +152,17 @@ function classeHTML(id, c) {
       ['Poderes', conjura || 'Não conjura (alguns arquétipos sim)'],
       ['Aumentos de atributo', c.asi.map(n => n + 'º').join(', ')]
     ]) +
-    `<h2>Características</h2>${caracteristicas(c.f)}` +
-    `<h2>Arquétipos</h2><div class="hc-arqs">${arquetipos
+    `<h2>Características</h2>${caracteristicas(c.f)}<h2>Arquétipos</h2><div class="hc-arqs">` +
+    arquetipos
       .map(
         ([ak, a]) =>
-          `<details class="hc-arq"><summary><b>${esc(a.n)}</b>${a.pk ? ` <small>${nomeDoLivro(a.pk)}</small>` : ''}${a.r ? `<span>${esc(a.r)}</span>` : ''}</summary>${caracteristicas(a.f)}</details>`
+          `<details class="hc-arq">` +
+          `<summary>` +
+          `<b>${esc(a.n)}</b>${a.pk ? ` <small>${nomeDoLivro(a.pk)}</small>` : ''}${a.r ? `<span>${esc(a.r)}</span>` : ''}` +
+          `</summary>${caracteristicas(a.f)}</details>`
       )
-      .join('')}</div>`
+      .join('') +
+    `</div>`
   );
 }
 /* "vibro:marcial:+fin" → "vibroarmas marciais com acuidade" */
@@ -195,7 +201,8 @@ function especieHTML(ficha) {
       ['Perícias', (ficha.sk || []).map(NOME_PERICIA).join(', ')],
       ['Idiomas', (ficha.idi || []).join(', ')]
     ]) +
-    `<h2>Traços</h2>${(ficha.tr || []).map(([n, t]) => `<div class="hc-car"><div><b>${esc(n)}</b><p>${esc(t)}</p></div></div>`).join('')}`
+    `<h2>Traços</h2>` +
+    (ficha.tr || []).map(([n, t]) => `<div class="hc-car"><div><b>${esc(n)}</b><p>${esc(t)}</p></div></div>`).join('')
   );
 }
 function antecedenteHTML(b) {
@@ -247,7 +254,9 @@ function poderHTML(p) {
       ['Alcance', esc(p.a)],
       ['Duração', (p.conc ? 'Concentração, ' : '') + esc(p.dur)],
       ['Pré-requisito', esc(p.req || '')]
-    ]) + `<p>${esc(p.res)}</p>${p.up ? `<p><b>Em círculos maiores.</b> ${esc(p.up)}</p>` : ''}`
+    ]) +
+    `<p>${esc(p.res)}</p>` +
+    (p.up ? `<p><b>Em círculos maiores.</b> ${esc(p.up)}</p>` : '')
   );
 }
 function armaHTML(a) {
@@ -270,7 +279,7 @@ function propriedadesHTML(chaves, tabela) {
   const linhas = (chaves || []).map(k => textos[k]).filter(p => p && p[1]);
   if (!linhas.length) return '';
   return (
-    '<h2>Propriedades</h2>' +
+    `<h2>Propriedades</h2>` +
     linhas.map(([n, t]) => `<div class="hc-car"><div><b>${esc(n[0].toUpperCase() + n.slice(1))}</b><p>${esc(t)}</p></div></div>`).join('')
   );
 }
@@ -297,30 +306,35 @@ function itemHTML(it) {
 
 /* ---------- telas ---------- */
 const topo = (titulo, volta) =>
-  `<header class="hc-topo"><div><p class="hc-selo">Holocron</p><h1>${titulo}</h1></div>${volta ? `<a class="btn" href="${volta}">← Voltar</a>` : '<a class="btn" href="#inicio">← Início</a>'}</header>`;
+  `<header class="hc-topo"><div><p class="hc-selo">Holocron</p><h1>${titulo}</h1></div>` +
+  (volta ? `<a class="btn" href="${volta}">← Voltar</a>` : '<a class="btn" href="#inicio">← Início</a>') +
+  `</header>`;
 const caixaBusca = () =>
-  `<input id="hcq" class="hc-busca" type="search" placeholder="Procurar no Holocron (ex.: wookiee, sabre, empurrão da Força)" value="${esc(busca.q)}" autocomplete="off" aria-label="Procurar no Holocron">`;
+  `<input id="hcq" class="hc-busca" type="search"` +
+  ` placeholder="Procurar no Holocron (ex.: wookiee, sabre, empurrão da Força)" value="${esc(busca.q)}"` +
+  ` autocomplete="off" aria-label="Procurar no Holocron">`;
 const nomeDoLivro = l => SW_PACOTES['sw5e_' + l] || 'Livro básico';
 const linha = v =>
-  `<a class="hc-item"${ladoDe(v) ? ` data-lado="${ladoDe(v)}"` : ''} href="#tomo/${v.sec}/${encodeURIComponent(v.id)}"><b>${esc(v.n)}</b><small>${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</small></a>`;
+  `<a class="hc-item"${ladoDe(v) ? ` data-lado="${ladoDe(v)}"` : ''} href="#tomo/${v.sec}/${encodeURIComponent(v.id)}">` +
+  `<b>${esc(v.n)}</b><small>${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</small></a>`;
 
 /* capa: o holocron (um cubo de luz que gira sobre o projetor) e os arquivos como cristais de memória.
    O cubo é só enfeite (aria-hidden); com "menos movimento" ele para (35-sw5e.css). */
-const CUBO = `<div class="hc-holo" aria-hidden="true"><div class="hc-feixe"></div><div class="hc-cubo">${'<i></i>'.repeat(6)}</div><div class="hc-projetor"></div></div>`;
+const CUBO =
+  `<div class="hc-holo" aria-hidden="true"><div class="hc-feixe"></div><div class="hc-cubo">${'<i></i>'.repeat(6)}</div>` +
+  `<div class="hc-projetor"></div></div>`;
 function capaHTML() {
   const L = indice();
   const conta = sec => L.filter(v => v.sec === sec).length;
   const cristal = ([k, n, ic, d], i) =>
-    `<a class="hc-secao" href="#tomo/${k}" style="--i:${i}"><span class="hc-ic" aria-hidden="true">${ic}</span><b>${n}</b><small>${d}</small>` +
-    `<i>${conta(k)} registros</i></a>`;
+    `<a class="hc-secao" href="#tomo/${k}" style="--i:${i}"><span class="hc-ic" aria-hidden="true">${ic}</span><b>${n}</b>` +
+    `<small>${d}</small><i>${conta(k)} registros</i></a>`;
   return (
     `<header class="hc-capa"><div class="hc-capa-txt"><p class="hc-selo">Holocron</p><h1>Saber da galáxia</h1>` +
     `<p class="hc-leitura">${L.length} registros em ${SECOES.length} arquivos de memória</p></div>${CUBO}` +
-    `<a class="btn hc-volta" href="#inicio">← Início</a></header>` +
-    caixaBusca() +
+    `<a class="btn hc-volta" href="#inicio">← Início</a></header>${caixaBusca()}` +
     `<div id="hcres">${busca.q ? resultadosHTML() : ''}</div>` +
-    `<div class="hc-secoes">${SECOES.map(cristal).join('')}</div>` +
-    favoritosHTML()
+    `<div class="hc-secoes">${SECOES.map(cristal).join('')}</div>${favoritosHTML()}`
   );
 }
 function resultadosHTML() {
@@ -329,7 +343,10 @@ function resultadosHTML() {
   const achados = indice().filter(v => normal(v.n).includes(q) || normal(v.texto).includes(q));
   achados.sort((a, b) => (normal(b.n).includes(q) ? 1 : 0) - (normal(a.n).includes(q) ? 1 : 0));
   if (!achados.length) return '<p class="mute">Nada encontrado.</p>';
-  return `<div class="hc-lista">${achados.slice(0, 60).map(linha).join('')}</div>${achados.length > 60 ? `<p class="mute">Mostrando 60 de ${achados.length}.</p>` : ''}`;
+  return (
+    `<div class="hc-lista">${achados.slice(0, 60).map(linha).join('')}</div>` +
+    (achados.length > 60 ? `<p class="mute">Mostrando 60 de ${achados.length}.</p>` : '')
+  );
 }
 function listaHTML(sec) {
   const [, nome] = SECOES.find(s => s[0] === sec) || [];
@@ -340,17 +357,13 @@ function listaHTML(sec) {
   let filtros = '';
   if (sec === 'poderes') {
     filtros =
-      `<div class="hc-filtros"><select id="hc-esc" aria-label="Tipo de poder"><option value="">Todos os poderes</option>${[
-        'Universal',
-        'Luz',
-        'Sombra',
-        'Tecnologia'
-      ]
-        .map(e => `<option${busca.escola === e ? ' selected' : ''}>${e}</option>`)
-        .join('')}</select>` +
-      `<select id="hc-cir" aria-label="Círculo"><option value="">Todos os círculos</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      `<div class="hc-filtros"><select id="hc-esc" aria-label="Tipo de poder"><option value="">Todos os poderes</option>` +
+      ['Universal', 'Luz', 'Sombra', 'Tecnologia'].map(e => `<option${busca.escola === e ? ' selected' : ''}>${e}</option>`).join('') +
+      `</select><select id="hc-cir" aria-label="Círculo"><option value="">Todos os círculos</option>` +
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         .map(n => `<option value="${n}"${busca.circulo === String(n) ? ' selected' : ''}>${n ? n + 'º círculo' : 'À vontade'}</option>`)
-        .join('')}</select></div>`;
+        .join('') +
+      `</select></div>`;
     lista = lista.filter(v => (!busca.escola || v.poder.esc === busca.escola) && (busca.circulo === '' || String(v.poder.nv) === busca.circulo));
     lista.sort((a, b) => a.poder.nv - b.poder.nv || a.n.localeCompare(b.n, 'pt'));
   } else lista.sort((a, b) => a.n.localeCompare(b.n, 'pt'));
@@ -370,10 +383,10 @@ function verbeteHTML(sec, id) {
   const [, nomeSecao] = SECOES.find(s => s[0] === sec);
   const lado = ladoDe(v);
   return (
-    `<div class="hc-proj"${lado ? ` data-lado="${lado}"` : ''}>` +
-    topo(esc(v.n), '#tomo/' + sec) +
+    `<div class="hc-proj"${lado ? ` data-lado="${lado}"` : ''}>${topo(esc(v.n), '#tomo/' + sec)}` +
     `<p class="hc-sub">${esc(nomeSecao)} · ${esc(v.sub || '')}${v.livro ? ' · ' + nomeDoLivro(v.livro) : ''}</p>` +
-    `<div class="row hc-acoes" style="gap:8px;margin:0 0 12px">${botaoFavorito(sec + '/' + id)}<button class="btn sm" data-a="hclink">🔗 Copiar link</button></div>` +
+    `<div class="row hc-acoes" style="gap:8px;margin:0 0 12px">${botaoFavorito(sec + '/' + id)}` +
+    `<button class="btn sm" data-a="hclink">🔗 Copiar link</button></div>` +
     `<article class="hc-verbete">${v.corpo()}</article></div>`
   );
 }
@@ -396,7 +409,8 @@ function gravaFavoritos(L) {
 }
 const ehFavorito = chave => favoritos().includes(chave);
 const botaoFavorito = chave =>
-  `<button class="btn sm" data-a="hcfav" data-k="${esc(chave)}" aria-pressed="${ehFavorito(chave)}">${ehFavorito(chave) ? '★ Nos favoritos' : '⭐ Favoritar'}</button>`;
+  `<button class="btn sm" data-a="hcfav" data-k="${esc(chave)}"` +
+  ` aria-pressed="${ehFavorito(chave)}">${ehFavorito(chave) ? '★ Nos favoritos' : '⭐ Favoritar'}</button>`;
 function favoritosHTML() {
   const lista = favoritos()
     .map(k => {

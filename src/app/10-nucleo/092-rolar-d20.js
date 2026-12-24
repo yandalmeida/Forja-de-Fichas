@@ -122,9 +122,9 @@ function resultadoNoAlvo(rolagem, ataque, token, k) {
   const resultado = dado === 1 ? errou : imagem || (semCa ? 'CA desconhecida' : passou ? acerto : errou);
   const motivos = [misto || k > 0 ? textoDaVantagem(porAlvo[k]) : '', dadosDoAlvo[k].txt].filter(Boolean).join(' · ');
   return (
-    `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !semCa ? ' (CA ' + ca + ')' : ''}: ${misto || dadosDoAlvo[k].v ? '<b>' + total + '</b> ' : ''}` +
+    `🎯 ${esc(ver ? info.nome : nomeVisto(token))}${ver && !semCa ? ' (CA ' + ca + ')' : ''}: ${misto || dadosDoAlvo[k].v ? `<b>${total}</b> ` : ''}` +
     resultado +
-    (motivos ? ' <small>' + motivos + '</small>' : '')
+    (motivos ? ` <small>${motivos}</small>` : '')
   );
 }
 

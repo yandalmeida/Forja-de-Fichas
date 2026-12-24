@@ -91,41 +91,34 @@ function somNovoHTML() {
     e = N.id,
     gs = [...new Set([...(SONS.L || []).map(x => x.grupo).filter(Boolean), ...GRUPOS_DE_SOM.slice(0, 5)])];
   return (
-    `<h3>${e ? 'Editar som' : 'Adicionar som'}</h3>
- ` +
+    `<h3>${e ? 'Editar som' : 'Adicionar som'}</h3>\n ` +
     (e
       ? ''
-      : `<label for="sx-f">Arquivo de áudio</label><label class="btn" style="cursor:pointer;justify-content:center">` +
-        `${N.b ? 'Trocar arquivo' : 'Escolher arquivo'}<input` +
-        ` type="file" id="sx-f" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.flac" hidden>` +
-        (`</label>` +
-          (N.b
-            ? `<p class="mute" style="margin:0;font-size:14px">${sonsDaMesa(N.b.duration)} s no total. ` +
-              (somInteiro() ? 'Será guardado inteiro.' : 'Será guardado o trecho abaixo, de até 10 s.') +
-              `</p>` +
-              (`<div class="mini"><div><label for="sx-i">Começa em (s)</label><input id="sx-i" type="number" inputmode="decimal" min="0" max="` +
-                `${Math.max(0, N.b.duration - 0.1).toFixed(1)}"` +
-                ` step="0.1" value="${(+N.ini).toFixed(1)}">`) +
-              `</div><div><label for="sx-d">Duração (s)</label><input id="sx-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="${(+N.dur).toFixed(1)}">` +
-              `</div></div>`
-            : `<label for="sx-u">Ou um link direto</label><input id="sx-u" value="${esc(N.url || '')}" placeholder="https://… .mp3 ou .ogg" inputmode="url">`))) +
-    `
-` +
-    ` <div class="mini">` +
-    `<div><label for="sx-n">Nome</label><input id="sx-n" maxlength="40" value="${esc(N.nome || '')}" placeholder="Ex.: Grito do lich">` +
-    `</div><div><label for="sx-g">Grupo</label><input id="sx-g" maxlength="30" value="${esc(N.grupo || '')}" list="sx-gl" placeholder="Ex.: Campanha">` +
-    `<datalist id="sx-gl">${gs.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div></div>
- <label for="sx-v">Volume do som</label>` +
-    (`<input id="sx-v" type="range" min="10" max="100" value="${N.vol}">${N.err ? `<p style="color:var(--acc);margin:0" role="alert">${esc(N.err)}</p>` : ''}
-` +
-      (` <div class="row" style="justify-content:space-between;gap:8px">` +
-        (e
-          ? '<button class="btn ghost" data-a="sfxapaga" style="color:var(--acc)">Apagar</button>'
-          : `<button class="btn ghost" data-a="sfxprova"${N.b ? '' : ' disabled'}>▶ Ouvir</button>`) +
-        `<span`) +
-      ` class="row" style="gap:8px">`) +
-    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="sfxsalva">Guardar</button>` +
-    `</span></div>`
+      : `<label for="sx-f">Arquivo de áudio</label>` +
+        `<label class="btn" style="cursor:pointer;justify-content:center">${N.b ? 'Trocar arquivo' : 'Escolher arquivo'}` +
+        `<input type="file" id="sx-f" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.flac" hidden></label>` +
+        (N.b
+          ? `<p class="mute" style="margin:0;font-size:14px">${sonsDaMesa(N.b.duration)} s no total. ` +
+            (somInteiro() ? 'Será guardado inteiro.' : 'Será guardado o trecho abaixo, de até 10 s.') +
+            `</p><div class="mini"><div><label for="sx-i">Começa em (s)</label>` +
+            `<input id="sx-i" type="number" inputmode="decimal" min="0" max="${Math.max(0, N.b.duration - 0.1).toFixed(1)}"` +
+            ` step="0.1" value="${(+N.ini).toFixed(1)}"></div><div><label for="sx-d">Duração (s)</label>` +
+            `<input id="sx-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="${(+N.dur).toFixed(1)}"></div></div>`
+          : `<label for="sx-u">Ou um link direto</label>` +
+            `<input id="sx-u" value="${esc(N.url || '')}" placeholder="https://… .mp3 ou .ogg" inputmode="url">`)) +
+    `\n <div class="mini"><div><label for="sx-n">Nome</label>` +
+    `<input id="sx-n" maxlength="40" value="${esc(N.nome || '')}" placeholder="Ex.: Grito do lich"></div>` +
+    `<div><label for="sx-g">Grupo</label>` +
+    `<input id="sx-g" maxlength="30" value="${esc(N.grupo || '')}" list="sx-gl" placeholder="Ex.: Campanha">` +
+    `<datalist id="sx-gl">${gs.map(g => `<option value="${esc(g)}">`).join('')}</datalist></div></div>\n ` +
+    `<label for="sx-v">Volume do som</label><input id="sx-v" type="range" min="10" max="100" value="${N.vol}">` +
+    (N.err ? `<p style="color:var(--acc);margin:0" role="alert">${esc(N.err)}</p>` : '') +
+    `\n <div class="row" style="justify-content:space-between;gap:8px">` +
+    (e
+      ? '<button class="btn ghost" data-a="sfxapaga" style="color:var(--acc)">Apagar</button>'
+      : `<button class="btn ghost" data-a="sfxprova"${N.b ? '' : ' disabled'}>▶ Ouvir</button>`) +
+    `<span class="row" style="gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+    `<button class="btn pri" data-a="sfxsalva">Guardar</button></span></div>`
   );
 }
 function leFormularioDeSom() {
@@ -330,50 +323,46 @@ function somHTML() {
     L = dados.lista || [];
   return (
     (souMestre
-      ? `<div class="expr"><input id="som-n" maxlength="60" placeholder="Nome (ex.: Taverna)"><input id="som-u" placeholder="Link do YouTube ou de um MP3/OGG">` +
-        (`<button class="btn sm" data-a="somadd">+</button></div><p class="mute" style="font-size:12px;margin:4px 0 8px">Funciona com link do` +
-          ` YouTube ou link direto de um arquivo de áudio (MP3/OGG).</p>`)
+      ? `<div class="expr"><input id="som-n" maxlength="60" placeholder="Nome (ex.: Taverna)">` +
+        `<input id="som-u" placeholder="Link do YouTube ou de um MP3/OGG">` +
+        `<button class="btn sm" data-a="somadd">+</button></div>` +
+        `<p class="mute" style="font-size:12px;margin:4px 0 8px">Funciona com link do YouTube ou link direto de um arquivo de` +
+        ` áudio (MP3/OGG).</p>`
       : '') +
-    `
-` +
-    (` <div style="display:grid;gap:6px">` +
-      (L.map(
-        (t, i) =>
-          `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px` +
-          `${dados.play && +dados.i === i ? ';border-color:var(--gold)' : ''}">` +
-          (`<span style="flex:1;min-width:0;overflow-wrap:anywhere">${dados.play && +dados.i === i ? '🔊 ' : ''}<b>${esc(t.n || 'Faixa')}</b> <span class="mute"` +
-            ` style="font-size:12px">${idDoYoutube(t.src) ? 'YouTube' : 'áudio'}</span>`) +
-          (`</span>` +
-            (souMestre
-              ? `<button class="btn sm${dados.play && +dados.i === i ? '' : ' pri'}" data-a="somplay" data-v="${i}" title="` +
-                `${dados.play && +dados.i === i ? 'Recomeçar' : 'Tocar para todos'}">${dados.play && +dados.i === i ? '↺' : '▶'}</button>` +
-                `<button class="x" data-a="somrm" data-v="${i}" aria-label="Tirar faixa">×</button>`
-              : '') +
-            `</div>`)
-      ).join('') || '<p class="mute" style="margin:0">Nenhuma faixa ainda.</p>') +
-      `</div>
-`) +
-    (` ` +
-      (souMestre
-        ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="somstop"${dados.play ? '' : ' disabled'}>⏹` +
-          ` Parar para todos</button>` +
-          (`<label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px"><input type="checkbox" data-a="somloop"` +
-            `${dados.loop ? ' checked' : ''} style="width:18px;min-height:18px">` +
-            ` Repetir</label>`) +
-          `</div>`
-        : '') +
-      `
-`) +
-    ` <label style="margin-top:12px" for="som-v">Seu volume (só no seu aparelho)</label>` +
-    `<div class="row" style="gap:8px;align-items:center"><input id="som-v" type="range" min="0" max="100" value="${MUSICA.vol}" style="flex:1">` +
-    (`<button class="btn sm" data-a="sommudo">${MUSICA.mudo ? '🔇 Mudo' : '🔊'}</button></div>
- <label style="margin-top:12px" for="sfx-v">Volume` +
-      ` dos efeitos sonoros</label>`) +
-    (`<input id="sfx-v" type="range" min="0" max="100" value="${SONS.vol}" style="width:100%">` +
-      (souMestre ? '<button class="btn sm" data-a="sfxdomodal" style="margin-top:10px">🔊 Abrir efeitos sonoros</button>' : '') +
-      `
-` +
-      ` ${!MUSICA.ok && dados.play ? '<button class="btn pri" data-a="somok" style="width:100%;margin-top:10px">🔊 Ouvir a música da mesa</button>' : ''}`)
+    `\n <div style="display:grid;gap:6px">` +
+    (L.map(
+      (t, i) =>
+        `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px` +
+        (dados.play && +dados.i === i ? ';border-color:var(--gold)' : '') +
+        `">` +
+        `<span style="flex:1;min-width:0;overflow-wrap:anywhere">${dados.play && +dados.i === i ? '🔊 ' : ''}` +
+        `<b>${esc(t.n || 'Faixa')}</b> ` +
+        `<span class="mute" style="font-size:12px">${idDoYoutube(t.src) ? 'YouTube' : 'áudio'}</span></span>` +
+        (souMestre
+          ? `<button class="btn sm${dados.play && +dados.i === i ? '' : ' pri'}" data-a="somplay" data-v="${i}" title="` +
+            (dados.play && +dados.i === i ? 'Recomeçar' : 'Tocar para todos') +
+            `">${dados.play && +dados.i === i ? '↺' : '▶'}</button>` +
+            `<button class="x" data-a="somrm" data-v="${i}" aria-label="Tirar faixa">×</button>`
+          : '') +
+        `</div>`
+    ).join('') || '<p class="mute" style="margin:0">Nenhuma faixa ainda.</p>') +
+    `</div>\n ` +
+    (souMestre
+      ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">` +
+        `<button class="btn sm" data-a="somstop"${dados.play ? '' : ' disabled'}>⏹ Parar para todos</button>` +
+        `<label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px">` +
+        `<input type="checkbox" data-a="somloop"${dados.loop ? ' checked' : ''}` +
+        ` style="width:18px;min-height:18px"> Repetir</label></div>`
+      : '') +
+    `\n <label style="margin-top:12px" for="som-v">Seu volume (só no seu aparelho)</label>` +
+    `<div class="row" style="gap:8px;align-items:center">` +
+    `<input id="som-v" type="range" min="0" max="100" value="${MUSICA.vol}" style="flex:1">` +
+    `<button class="btn sm" data-a="sommudo">${MUSICA.mudo ? '🔇 Mudo' : '🔊'}</button></div>\n ` +
+    `<label style="margin-top:12px" for="sfx-v">Volume dos efeitos sonoros</label>` +
+    `<input id="sfx-v" type="range" min="0" max="100" value="${SONS.vol}" style="width:100%">` +
+    (souMestre ? '<button class="btn sm" data-a="sfxdomodal" style="margin-top:10px">🔊 Abrir efeitos sonoros</button>' : '') +
+    `\n ` +
+    (!MUSICA.ok && dados.play ? '<button class="btn pri" data-a="somok" style="width:100%;margin-top:10px">🔊 Ouvir a música da mesa</button>' : '')
   );
 }
 /* relógio */
@@ -407,32 +396,31 @@ function calendarioHTML() {
   const r = objetoDeAmbiente('rel'),
     dados = (r && r.dados) || { min: 8 * 60, meses: MESES_PADRAO, dm: 30, ano: 1 };
   return (
-    `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(textoDoRelogio(dados))}</p>
- <div class="row" style="gap:6px;flex-wrap:wrap">${[
-   [-60, '−1 h'],
-   [10, '+10 min'],
-   [60, '+1 h'],
-   [480, '+8 h (descanso longo)'],
-   [1440, '+1 dia']
- ]
-   .map(([v, n]) => `<button class="btn sm" data-a="relmais" data-v="${v}">${n}</button>`)
-   .join('')}</div>
- <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${botoesDeDescansoDoGrupo()}</div>
-` +
-    ` <div class="mini" style="margin-top:10px">` +
-    (`<div><label for="rel-h">Hora (HH:MM)</label><input id="rel-h" value="${String(Math.floor((dados.min % 1440) / 60)).padStart(2, '0')}:` +
-      `${String(dados.min % 60).padStart(2, '0')}">`) +
-    `</div><div><label for="rel-d">Dia nº (desde o início)</label><input id="rel-d" type="number" min="1" value="${Math.floor(dados.min / 1440) + 1}">` +
-    `</div><div><label for="rel-a">Ano inicial</label><input id="rel-a" type="number" value="${esc(dados.ano ?? 1)}">` +
-    `</div><div><label for="rel-dm">Dias por mês</label><input id="rel-dm" type="number" min="1" value="${esc(dados.dm || 30)}">` +
-    (`</div></div>
- <label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label><input id="rel-m" value="${esc(dados.meses || MESES_PADRAO)}">
-` +
-      (` <div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">` +
-        (r ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>') +
-        `<button`) +
-      ` class="btn sm pri" data-a="relsalva">Salvar</button>`) +
-    `</div><p class="mute" style="font-size:12px;margin:6px 0 0">A hora aparece na barra do mapa para toda a mesa.</p>`
+    `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(textoDoRelogio(dados))}</p>\n ` +
+    `<div class="row" style="gap:6px;flex-wrap:wrap">` +
+    [
+      [-60, '−1 h'],
+      [10, '+10 min'],
+      [60, '+1 h'],
+      [480, '+8 h (descanso longo)'],
+      [1440, '+1 dia']
+    ]
+      .map(([v, n]) => `<button class="btn sm" data-a="relmais" data-v="${v}">${n}</button>`)
+      .join('') +
+    `</div>\n <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${botoesDeDescansoDoGrupo()}</div>\n ` +
+    `<div class="mini" style="margin-top:10px"><div><label for="rel-h">Hora (HH:MM)</label>` +
+    `<input id="rel-h" value="${String(Math.floor((dados.min % 1440) / 60)).padStart(2, '0')}` +
+    `:${String(dados.min % 60).padStart(2, '0')}"></div><div><label for="rel-d">Dia nº (desde o início)</label>` +
+    `<input id="rel-d" type="number" min="1" value="${Math.floor(dados.min / 1440) + 1}"></div>` +
+    `<div><label for="rel-a">Ano inicial</label><input id="rel-a" type="number" value="${esc(dados.ano ?? 1)}"></div>` +
+    `<div><label for="rel-dm">Dias por mês</label>` +
+    `<input id="rel-dm" type="number" min="1" value="${esc(dados.dm || 30)}"></div></div>\n ` +
+    `<label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label>` +
+    `<input id="rel-m" value="${esc(dados.meses || MESES_PADRAO)}">\n ` +
+    `<div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">` +
+    (r ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>') +
+    `<button class="btn sm pri" data-a="relsalva">Salvar</button></div>` +
+    `<p class="mute" style="font-size:12px;margin:6px 0 0">A hora aparece na barra do mapa para toda a mesa.</p>`
   );
 }
 function gravaCalendario(min, extra) {
@@ -447,8 +435,8 @@ function gravaCalendario(min, extra) {
 function botoesDeDescansoDoGrupo() {
   if (mesaEhCyberpunk(SESSAO)) return '<button class="btn sm" data-a="grupodesc" data-v="dia">🌙 Um dia de descanso do grupo</button>';
   return (
-    '<button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>' +
-    '<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button>'
+    `<button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>` +
+    `<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button>`
   );
 }
 const NOME_DO_DESCANSO = { curto: 'curto', longo: 'longo', dia: 'de um dia' };
@@ -477,8 +465,9 @@ function descansoDoGrupoConfere() {
   /* descanso de outro sistema (uma mesa antiga, por exemplo) não vale para esta ficha */
   if ((tipo === 'dia') !== ehCpr(minhaFicha())) return;
   abreJanela(
-    `<h3>🌙 Descanso ${NOME_DO_DESCANSO[tipo]}</h3><p>O mestre encerrou um descanso ${NOME_DO_DESCANSO[tipo]} do grupo. ` +
-      `Aplicar na sua ficha?</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Agora não</button>` +
+    `<h3>🌙 Descanso ${NOME_DO_DESCANSO[tipo]}</h3>` +
+      `<p>O mestre encerrou um descanso ${NOME_DO_DESCANSO[tipo]} do grupo. Aplicar na sua ficha?</p>` +
+      `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Agora não</button>` +
       `<button class="btn pri" data-a="grupodescaplica" data-v="${tipo}">Aplicar</button></div>`
   );
 }
@@ -643,15 +632,13 @@ function climaHTML() {
   const o = objetoDeAmbiente('clima'),
     dados = (o && o.dados) || { t: 'nenhum', i: 2 };
   return (
-    `<div class="chips">${CLIMAS.map(([k, n]) => `<button class="chip${dados.t === k ? ' on' : ''}" data-a="climaset" data-v="${k}">${n}</button>`).join('')}</div>
-` +
-    ` <label style="margin-top:10px">Intensidade</label>` +
-    (`<div class="seg" style="max-width:360px">` +
-      [1, 2, 3]
-        .map(n => `<button data-a="climai" data-v="${n}" class="${(+dados.i || 2) === n ? 'on' : ''}">${['Leve', 'Média', 'Forte'][n - 1]}</button>`)
-        .join('') +
-      `</div>`) +
-    `<p class="mute" style="font-size:12px;margin:6px 0 0">Aparece por cima do mapa para toda a mesa.</p>`
+    `<div class="chips">` +
+    CLIMAS.map(([k, n]) => `<button class="chip${dados.t === k ? ' on' : ''}" data-a="climaset" data-v="${k}">${n}</button>`).join('') +
+    `</div>\n <label style="margin-top:10px">Intensidade</label><div class="seg" style="max-width:360px">` +
+    [1, 2, 3]
+      .map(n => `<button data-a="climai" data-v="${n}" class="${(+dados.i || 2) === n ? 'on' : ''}">${['Leve', 'Média', 'Forte'][n - 1]}</button>`)
+      .join('') +
+    `</div><p class="mute" style="font-size:12px;margin:6px 0 0">Aparece por cima do mapa para toda a mesa.</p>`
   );
 }
 function ambienteJanelaHTML() {
@@ -666,8 +653,14 @@ function ambienteJanelaHTML() {
       .map(([k, n]) => `<button data-a="ambtab" data-v="${k}" class="${tb === k ? 'on' : ''}">${n}</button>`)
       .join('') +
     `</div>` +
-    `${OBJETOS_DA_MESA.off ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>' : tb === 'som' ? somHTML() : tb === 'rel' ? calendarioHTML() : climaHTML()}<div` +
-    ` class="row" style="justify-content:flex-end;margin-top:12px">` +
+    (OBJETOS_DA_MESA.off
+      ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>'
+      : tb === 'som'
+        ? somHTML()
+        : tb === 'rel'
+          ? calendarioHTML()
+          : climaHTML()) +
+    `<div class="row" style="justify-content:flex-end;margin-top:12px">` +
     `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
@@ -685,20 +678,19 @@ function tabelaJanelaHTML() {
             const quantos = tabelaLinhas(criacao).length;
             return (
               `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
-              `<span style="flex:1;min-width:0"><b>${esc(criacao.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${quantos} resultado${quantos === 1 ? '' : 's'}</span>` +
-              `</span><button class="btn sm pri" data-a="tabrola" data-id="${esc(criacao.id)}">🎲 Rolar</button></div>`
+              `<span style="flex:1;min-width:0"><b>${esc(criacao.nome || 'Tabela')}</b> ` +
+              `<span class="mute" style="font-size:12px">${quantos} resultado${quantos === 1 ? '' : 's'}</span></span>` +
+              `<button class="btn sm pri" data-a="tabrola" data-id="${esc(criacao.id)}">🎲 Rolar</button></div>`
             );
           })
           .join('') +
         `</div>`
       : '<p class="mute">Você ainda não tem tabelas.</p>') +
-    `
-` +
-    (` <p class="mute" style="font-size:12px;margin:8px 0 0">O resultado vai para a mesa (com 🤫 ligado, ` +
-      (SESSAO && SESSAO.souMestre ? 'só você vê' : 'só você e o mestre veem') +
-      `).`) +
-    ` Crie e edite tabelas na Oficina, aba Tabelas.</p>` +
-    `<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn sm" data-a="tabnova">+ Nova tabela</button>` +
+    `\n <p class="mute" style="font-size:12px;margin:8px 0 0">O resultado vai para a mesa (com 🤫 ligado, ` +
+    (SESSAO && SESSAO.souMestre ? 'só você vê' : 'só você e o mestre veem') +
+    `). Crie e edite tabelas na Oficina, aba Tabelas.</p>` +
+    `<div class="row" style="justify-content:space-between;margin-top:10px">` +
+    `<button class="btn sm" data-a="tabnova">+ Nova tabela</button>` +
     `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }
@@ -925,17 +917,20 @@ function desenhaMapaMuros() {
         maximo = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
       o +=
-        `<polyline points="${pts}" fill="none" stroke="${dados.aberta ? '#22c55e' : '#3b82f6'}" stroke-width="${(edita ? 6 : 4) / z}" stroke-linecap="round"` +
-        `${dados.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
+        `<polyline points="${pts}" fill="none" stroke="${dados.aberta ? '#22c55e' : '#3b82f6'}"` +
+        ` stroke-width="${(edita ? 6 : 4) / z}"` +
+        ` stroke-linecap="round"${dados.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
       if (souMestre)
         o +=
-          `<g class="porta" data-a="porta" data-v="${esc(m.id)}" style="pointer-events:auto;cursor:pointer"><circle cx="${maximo}" cy="${my}" r="${13 / z}"` +
-          ` fill="${dados.aberta ? '#14532d' : '#1e3a8a'}" stroke="#fff" stroke-width="${2 / z}"/>` +
+          `<g class="porta" data-a="porta" data-v="${esc(m.id)}" style="pointer-events:auto;cursor:pointer">` +
+          `<circle cx="${maximo}" cy="${my}" r="${13 / z}" fill="${dados.aberta ? '#14532d' : '#1e3a8a'}" stroke="#fff"` +
+          ` stroke-width="${2 / z}"/>` +
           `<text x="${maximo}" y="${my + 5 / z}" font-size="${13 / z}" text-anchor="middle">${dados.aberta ? '🔓' : '🚪'}</text>` +
           `</g>`;
     } else
       o +=
-        `<polyline points="${pts}" fill="none" stroke="#f97316" stroke-width="${5 / z}" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<polyline points="${pts}" fill="none" stroke="#f97316" stroke-width="${5 / z}" stroke-linecap="round"` +
+        ` stroke-linejoin="round"/>` +
         P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${4 / z}" fill="#f97316"/>`).join('');
   });
   if (edita)
@@ -948,8 +943,8 @@ function desenhaMapaMuros() {
     const a = MAPA.wd.a,
       b = MAPA.wd.b;
     o +=
-      `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${MAPA.murF === 'porta' ? '#3b82f6' : '#f97316'}" stroke-width="${5 / z}"` +
-      ` stroke-dasharray="${8 / z} ${5 / z}" stroke-linecap="round"/>`;
+      `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${MAPA.murF === 'porta' ? '#3b82f6' : '#f97316'}"` +
+      ` stroke-width="${5 / z}" stroke-dasharray="${8 / z} ${5 / z}" stroke-linecap="round"/>`;
   }
   elemento.innerHTML = o;
 }
@@ -1034,46 +1029,46 @@ function mapaMuroCaixaHTML() {
   const f = MAPA.murF || 'parede',
     cfg = configDaLuz();
   return (
-    `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
- <label class="row" style="gap:8px;cursor:pointer;margin:0">` +
-    `<input type="checkbox" data-a="dinon"${cfg.on ? ' checked' : ''} style="width:20px;min-height:20px"> <b>Visão dinâmica</b>` +
-    (`</label>
- <div class="seg" style="width:auto">${[
-   ['escuro', '🌑 Escuro'],
-   ['claro', '☀ Claro']
- ]
-   .map(([k, n]) => `<button data-a="dinamb" data-v="${k}" class="${(cfg.amb || 'escuro') === k ? 'on' : ''}">${n}</button>`)
-   .join('')}</div>
-` +
-      ` <div class="seg" style="width:auto">${[
-        ['parede', '🧱 Parede'],
-        ['porta', '🚪 Porta'],
-        ['luz', '💡 Luz'],
-        ['apaga', '🧽 Apagar']
-      ]
-        .map(([k, n]) => `<button data-a="murf" data-v="${k}" class="${f === k ? 'on' : ''}">${n}</button>`)
-        .join('')}</div>
-` +
-      (` ` +
-        (f === 'luz'
-          ? `<span class="row" style="gap:6px;align-items:center;font-size:13px">Luz forte <input type="number" min="0" step="1.5" value="${esc(MAPA.luzR || 6)}"` +
-            ` data-luz="r" style="width:64px;min-height:34px"> m + penumbra <input type="number" min="0" step="1.5" value="${esc(MAPA.luzR2 || 6)}"` +
-            ` data-luz="r2" style="width:64px;min-height:34px"> m</span>`
-          : '') +
-        `
-`) +
-      ` <label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px">`) +
-    (`<input type="checkbox" data-a="dinver"${MAPA.dinVerJog ? ' checked' : ''} style="width:18px;min-height:18px"> Ver como os jogadores</label>
-` +
-      ` <span style="flex:1">`) +
-    `</span><button class="btn sm ghost" data-a="obvolta"${objetosParaDesfazer().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
-    `<button class="btn sm ghost" data-a="murlimpa">Apagar tudo</button><button class="btn sm pri" data-a="mpmur">Pronto</button>` +
-    (`</div>
- <p class="mute" style="font-size:13px;margin:8px 0 0">Arraste para traçar paredes (começar no fim da última continua a mesma` +
-      ` parede; encaixa nos cantos da grade). Portas: arraste o vão; depois toque no ícone 🚪 para abrir ou fechar. Luzes: toque onde fica` +
-      ` a tocha/lareira. Com a visão ligada, cada jogador só vê o que os tokens dele enxergam (luz, visão no escuro e paredes); no Claro, só` +
-      ` as paredes bloqueiam. Lugares já vistos ficam na penumbra.${OBJETOS_DA_MESA.off ? ' <b>Rode o supabase_mesa2.sql no Supabase.</b>' : ''}</p>`) +
-    `</div>`
+    `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">\n ` +
+    `<label class="row" style="gap:8px;cursor:pointer;margin:0">` +
+    `<input type="checkbox" data-a="dinon"${cfg.on ? ' checked' : ''} style="width:20px;min-height:20px"> ` +
+    `<b>Visão dinâmica</b></label>\n <div class="seg" style="width:auto">` +
+    [
+      ['escuro', '🌑 Escuro'],
+      ['claro', '☀ Claro']
+    ]
+      .map(([k, n]) => `<button data-a="dinamb" data-v="${k}" class="${(cfg.amb || 'escuro') === k ? 'on' : ''}">${n}</button>`)
+      .join('') +
+    `</div>\n <div class="seg" style="width:auto">` +
+    [
+      ['parede', '🧱 Parede'],
+      ['porta', '🚪 Porta'],
+      ['luz', '💡 Luz'],
+      ['apaga', '🧽 Apagar']
+    ]
+      .map(([k, n]) => `<button data-a="murf" data-v="${k}" class="${f === k ? 'on' : ''}">${n}</button>`)
+      .join('') +
+    `</div>\n ` +
+    (f === 'luz'
+      ? `<span class="row" style="gap:6px;align-items:center;font-size:13px">Luz forte ` +
+        `<input type="number" min="0" step="1.5" value="${esc(MAPA.luzR || 6)}" data-luz="r"` +
+        ` style="width:64px;min-height:34px"> m + penumbra ` +
+        `<input type="number" min="0" step="1.5" value="${esc(MAPA.luzR2 || 6)}" data-luz="r2"` +
+        ` style="width:64px;min-height:34px"> m</span>`
+      : '') +
+    `\n <label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px">` +
+    `<input type="checkbox" data-a="dinver"${MAPA.dinVerJog ? ' checked' : ''}` +
+    ` style="width:18px;min-height:18px"> Ver como os jogadores</label>\n <span style="flex:1"></span>` +
+    `<button class="btn sm ghost" data-a="obvolta"${objetosParaDesfazer().length ? '' : ' disabled'}` +
+    ` title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
+    `<button class="btn sm ghost" data-a="murlimpa">Apagar tudo</button>` +
+    `<button class="btn sm pri" data-a="mpmur">Pronto</button></div>\n ` +
+    `<p class="mute" style="font-size:13px;margin:8px 0 0">Arraste para traçar paredes (começar no fim da última continua a` +
+    ` mesma parede; encaixa nos cantos da grade). Portas: arraste o vão; depois toque no ícone 🚪 para abrir ou fechar.` +
+    ` Luzes: toque onde fica a tocha/lareira. Com a visão ligada, cada jogador só vê o que os tokens dele enxergam (luz,` +
+    ` visão no escuro e paredes); no Claro, só as paredes bloqueiam. Lugares já vistos ficam na penumbra.` +
+    (OBJETOS_DA_MESA.off ? ' <b>Rode o supabase_mesa2.sql no Supabase.</b>' : '') +
+    `</p></div>`
   );
 }
 
@@ -1127,26 +1122,26 @@ function defesaNovaHTML() {
     (d.tok ? ['res', 'imu', 'vul'] : ['x'])
       .map(
         k =>
-          `${
-            d.tok
-              ? `<label style="margin-top:10px">${NOME_DA_DEFESA[k]}</label>`
-              : `<div class="seg" style="margin:10px 0 6px">${Object.keys(NOME_DA_DEFESA)
-                  .map(q => `<button data-a="dntp" data-v="${q}" class="${d.tp === q ? 'on' : ''}">${NOME_DA_DEFESA[q]}</button>`)
-                  .join('')}</div>`
-          }<div` +
-          ` class="chips">${[...TIPOS_DE_DANO, 'todos']
+          (d.tok
+            ? `<label style="margin-top:10px">${NOME_DA_DEFESA[k]}</label>`
+            : `<div class="seg" style="margin:10px 0 6px">` +
+              Object.keys(NOME_DA_DEFESA)
+                .map(q => `<button data-a="dntp" data-v="${q}" class="${d.tp === q ? 'on' : ''}">${NOME_DA_DEFESA[q]}</button>`)
+                .join('') +
+              `</div>`) +
+          `<div class="chips">` +
+          [...TIPOS_DE_DANO, 'todos']
             .map(n => {
               const L = d.tok ? d[k] : d.t,
                 on = n === 'todos' ? L.length === TIPOS_DE_DANO.length : L.includes(n);
               return `<button class="chip${on ? ' on' : ''}" data-a="dnt" data-k="${k}" data-v="${n}">${n}</button>`;
             })
-            .join('')}</div>`
+            .join('') +
+          `</div>`
       )
       .join('') +
-    `<div` +
-    ` class="row" style="justify-content:flex-end;margin-top:12px">` +
-    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="dnok">Salvar</button>` +
-    `</div>`
+    `<div class="row" style="justify-content:flex-end;margin-top:12px">` +
+    `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="dnok">Salvar</button></div>`
   );
 }
 const defesaGuarda = () => {

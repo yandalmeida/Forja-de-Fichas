@@ -220,7 +220,9 @@ const opcoesComSelo = (L, sel, ficha) => {
         G[g]
           .map(
             ([k, v]) =>
-              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (nomeDoPacote(v.pk) === v.n ? '' : etiquetaDoLivro(v.pk, ficha)))}</option>`
+              `<option value="${k}"${k === sel ? ' selected' : ''}>` +
+              esc(v.n + (v.prest ? ' · prestígio' : '') + (nomeDoPacote(v.pk) === v.n ? '' : etiquetaDoLivro(v.pk, ficha))) +
+              `</option>`
           )
           .join('') +
         `</optgroup>`

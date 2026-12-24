@@ -76,7 +76,7 @@ const textoDaVantagem = A_ =>
     A_.pen ? 'exaustão ' + A_.pen : '',
     A_.cob ? '🧱 ' + (A_.cob === 5 ? 'três quartos de cobertura' : 'meia cobertura') + ' (+' + A_.cob + ' CA)' : '',
     A_.cobS ? '🧱 ' + (A_.cobS === 5 ? 'três quartos de cobertura' : 'meia cobertura') + ' (+' + A_.cobS + ')' : '',
-    A_.av ? '<b style="color:#f59e0b">⚠ ' + esc(A_.av) + '</b>' : ''
+    A_.av ? `<b style="color:#f59e0b">⚠ ${esc(A_.av)}</b>` : ''
   ]
     .filter(Boolean)
     .join(' · ');
@@ -90,8 +90,7 @@ function comVantagem(t, tipo, at, base) {
     dis: !!base.dis || A_.d.length > 0,
     pen: A_.pen,
     dd: A_.dd,
-    vtxt:
-      textoDaVantagem(A_) + (A_.falha ? (textoDaVantagem(A_) ? ' · ' : '') + '<b style="color:var(--acc)">falha automática (' + esc(A_.falha) + ')</b>' : '')
+    vtxt: textoDaVantagem(A_) + (A_.falha ? `${textoDaVantagem(A_) ? ' · ' : ''}<b style="color:var(--acc)">falha automática (${esc(A_.falha)})</b>` : '')
   };
 }
 

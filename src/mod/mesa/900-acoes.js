@@ -54,9 +54,8 @@ function agarraNaMesa(token) {
   abreJanela(
     `<h3>🤝 Ajudar contra quem?</h3><div class="cfgl">` +
       L.map(x => `<button class="cfgi" data-a="ctajuda" data-v="${esc(x.id)}"><b>${esc(nomeVisto(x))}</b></button>`).join('') +
-      `</div>` +
-      `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
-      `</div>`
+      `</div><div class="row" style="justify-content:flex-end;margin-top:10px">` +
+      `<button class="btn ghost" data-a="fechamodal">Cancelar</button></div>`
   );
 }
 function cpRecarregaNaMesa(token) {
@@ -109,8 +108,9 @@ function cpEstabiliza(token) {
         ok = rolagem.total > dv;
       const det =
         cpConta(rolagem, [['TEC', contas.at.tec], [pericia ? pericia[1] : ks[0], ks[1]], ...(contas.mod ? [['ferimento', contas.mod]] : [])]) +
-        (`<div class="cpres${ok ? ' hit' : ''}"><span>DV ${dv} (${hp < 1 ? 'mortalmente' : hp <= Math.ceil(maximo / 2) ? 'gravemente' : 'levemente'} ferido)</span>` +
-          `<b>${ok ? 'estabilizou' : 'não conseguiu'}</b></div>`) +
+        `<div class="cpres${ok ? ' hit' : ''}"><span>DV ${dv} (` +
+        (hp < 1 ? 'mortalmente' : hp <= Math.ceil(maximo / 2) ? 'gravemente' : 'levemente') +
+        ` ferido)</span><b>${ok ? 'estabilizou' : 'não conseguiu'}</b></div>` +
         (ok ? `<small class="cpnota cpnl">${hp < 1 ? 'Volta a 1 PV e sai do estado mortal. ' : ''}Agora cura TCO por dia de descanso.</small>` : '');
       if (ok && hp < 1) danoAplica(alvo.id, 1 - hp, '', ficha.nome, true);
       publicaNaMesa({ label: 'Estabilizar · ' + infoDoToken(alvo).nome, total: rolagem.total, det, nat: rolagem.implode ? 1 : undefined });
@@ -548,11 +548,13 @@ Object.assign(act, {
     COMBATE.rgN = { n, fi };
     if (modoDoSite() === 'cpr') return act.rgcria(botao || {});
     abreJanela(
-      `<h3>Regras de ${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar` +
-        (` personagem por ela já começa com elas.</p>${regraForm(modoDoSite() === 'sw5e' ? { ...REGRAS_PADRAO, sis: 'sw5e' } : REGRAS_PADRAO, modoDoSite())}<div class="row"` +
-          ` style="justify-content:flex-end;gap:8px;margin-top:14px">`) +
-        `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgcria">Criar mesa</button>` +
-        `</div>`
+      `<h3>Regras de ${esc(n)}</h3>` +
+        `<p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar personagem` +
+        ` por ela já começa com elas.</p>` +
+        regraForm(modoDoSite() === 'sw5e' ? { ...REGRAS_PADRAO, sis: 'sw5e' } : REGRAS_PADRAO, modoDoSite()) +
+        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+        `<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+        `<button class="btn pri" data-a="rgcria">Criar mesa</button></div>`
     );
   },
   async sesentrar() {
@@ -598,15 +600,16 @@ Object.assign(act, {
     abreJanela(
       `<h3>Arte pronta</h3>` +
         (m
-          ? `<button class="btn" data-a="tkartem" style="width:100%;gap:12px;margin-bottom:10px"><img src="${arteDoMonstro(m, 112) || ''}" alt="" style="width:48px;height:48px;border-radius:50%">` +
-            ` Usar a arte de ${esc(m.nome || 'monstro')}</button>`
+          ? `<button class="btn" data-a="tkartem" style="width:100%;gap:12px;margin-bottom:10px">` +
+            `<img src="${arteDoMonstro(m, 112) || ''}" alt=""` +
+            ` style="width:48px;height:48px;border-radius:50%"> Usar a arte de ${esc(m.nome || 'monstro')}</button>`
           : '') +
         tkGenHTML()
           .replace('<details id="tk-gen"', '<details id="tk-gen" open')
           .replace(/data-a="tkgcria"/g, 'data-a="tkarteg"')
           .replace(/<button class="tkgs"[^>]*>⭐<\/button>/g, '')
           .replace(/<p class="mute"[^>]*>Usa a quantidade.*?<\/p>/, '') +
-        '<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>'
+        `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
   },
   async sespriv(botao) {
@@ -634,9 +637,11 @@ Object.assign(act, {
   rgedita() {
     if (!SESSAO || !SESSAO.souMestre) return;
     abreJanela(
-      `<h3>Regras da mesa</h3>${regraForm(regrasDaMesa() || REGRAS_PADRAO, mundoDaMesa(SESSAO))}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
-        `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgsalva">Salvar</button>` +
-        `</div>`
+      `<h3>Regras da mesa</h3>` +
+        regraForm(regrasDaMesa() || REGRAS_PADRAO, mundoDaMesa(SESSAO)) +
+        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+        `<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+        `<button class="btn pri" data-a="rgsalva">Salvar</button></div>`
     );
   },
   async rgnivel(botao) {
@@ -658,23 +663,25 @@ Object.assign(act, {
     abreJanela(
       `<h3>Dar XP</h3>` +
         (P.length
-          ? `<div><label for="rgx-v">Quantidade de XP</label><input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450">` +
-            (`</div><label style="margin-top:12px">Quem recebe</label>` +
-              P.map(
-                m =>
-                  `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)"><input type="checkbox" data-rgx="${esc(m.user_id)}"` +
-                  ` checked style="width:20px;min-height:20px;flex:none"> <span>${esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador')} <span` +
-                  ` class="mute">${comMilhar(xpDe(m.user_id))} XP</span>` +
-                  `</span></label>`
-              ).join('') +
-              `<label` +
-              ` class="row" style="gap:8px;margin-top:10px;cursor:pointer">`) +
-            `<input type="checkbox" id="rgx-d" checked style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label>` +
+          ? `<div><label for="rgx-v">Quantidade de XP</label>` +
+            `<input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450"></div>` +
+            `<label style="margin-top:12px">Quem recebe</label>` +
+            P.map(
+              m =>
+                `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)">` +
+                `<input type="checkbox" data-rgx="${esc(m.user_id)}" checked style="width:20px;min-height:20px;flex:none"> <span>` +
+                esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador') +
+                ` <span class="mute">${comMilhar(xpDe(m.user_id))} XP</span></span></label>`
+            ).join('') +
+            `<label class="row" style="gap:8px;margin-top:10px;cursor:pointer">` +
+            `<input type="checkbox" id="rgx-d" checked` +
+            ` style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label>` +
             `<p class="mute" style="font-size:13px;margin:6px 0 0">Um número negativo tira XP.</p>`
           : '<p>Ainda não há jogadores na mesa.</p>') +
-        `<div` +
-        ` class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
-        `<button class="btn ghost" data-a="fechamodal">Cancelar</button>${P.length ? '<button class="btn pri" data-a="rgxpok">Dar XP</button>' : ''}</div>`
+        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+        `<button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
+        (P.length ? '<button class="btn pri" data-a="rgxpok">Dar XP</button>' : '') +
+        `</div>`
     );
   },
   rgficha() {
@@ -1115,8 +1122,8 @@ Object.assign(act, {
         (info.pv
           ? `<p class="mute" style="margin:0 0 6px">No mapa: <b>PV ${info.pv[0]}/${info.pv[1]}</b>${info.temp ? ' +' + info.temp + ' temp.' : ''}</p>`
           : '') +
-        fichaDoMonstroHTML({ ...m, nome: info.nome }) +
-        `<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="fechamodal">Fechar</button></div>`
+        `${fichaDoMonstroHTML({ ...m, nome: info.nome })}<div class="row" style="justify-content:flex-end;margin-top:14px">` +
+        `<button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
   },
   mpdano(b) {
@@ -1720,7 +1727,8 @@ Object.assign(act, {
     if (!objeto) return;
     abreJanela(
       `<h3>Nome do andar</h3><input id="and-n" maxlength="40" value="${esc(objeto.dados.n)}" aria-label="Nome do andar">` +
-        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="andabre">Voltar</button>` +
+        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">` +
+        `<button class="btn" data-a="andabre">Voltar</button>` +
         `<button class="btn pri" data-a="andnomeok" data-v="${esc(objeto.id)}">Salvar</button></div>`
     );
   },
@@ -2072,12 +2080,13 @@ Object.assign(act, {
     const a = ataquesPorAcao(ficha);
     if (g) ficha.nAtk = g;
     abreJanela(
-      `<h3>⚔ Ataques por ação</h3><p class="mute" style="margin:0 0 8px">Pela ficha de ${esc(ficha.nome || '')}: <b>${a.n}</b>${a.de ? ' (' + esc(a.de) + ')' : ''}.` +
-        ` Mude só se uma regra da casa ou item der outro número.</p>` +
-        (`<label for="na-v">Quantidade (vazio = automático)</label><input id="na-v" type="number" min="1" max="20" inputmode="numeric" value="${esc(g || '')}"` +
-          ` placeholder="${a.n}">`) +
-        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
-        `<button class="btn pri" data-a="natkok">Salvar</button></div>`
+      `<h3>⚔ Ataques por ação</h3>` +
+        `<p class="mute" style="margin:0 0 8px">Pela ficha de ${esc(ficha.nome || '')}: ` +
+        `<b>${a.n}</b>${a.de ? ' (' + esc(a.de) + ')' : ''}. Mude só se uma regra da casa ou item der outro número.</p>` +
+        `<label for="na-v">Quantidade (vazio = automático)</label>` +
+        `<input id="na-v" type="number" min="1" max="20" inputmode="numeric" value="${esc(g || '')}" placeholder="${a.n}">` +
+        `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">` +
+        `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="natkok">Salvar</button></div>`
     );
   },
   oanao(b) {
@@ -2740,7 +2749,7 @@ Object.assign(act, {
       total: '🧲',
       det: gradeImantada()
         ? 'Tokens voltam a encaixar no centro dos quadrados.'
-        : 'Tokens ficam exatamente onde você soltar. Dica: com o encaixe ligado, segure Alt ' + 'ao soltar para posicionar livre.'
+        : 'Tokens ficam exatamente onde você soltar. Dica: com o encaixe ligado, segure Alt ao soltar para posicionar livre.'
     });
   },
   rsver() {
@@ -3271,7 +3280,7 @@ Object.assign(act, {
       }
     }
     fechaJanela();
-    mostraRolagem({ label: 'Tabela · ' + (criacao.nome || ''), total: '📜', det: '<b style="font-size:16px">' + esc(res.t) + '</b><br>d' + W + ' = ' + n });
+    mostraRolagem({ label: 'Tabela · ' + (criacao.nome || ''), total: '📜', det: `<b style="font-size:16px">${esc(res.t)}</b><br>d${W} = ${n}` });
     if (SESSAO) publicaNaMesa({ label: 'Tabela · ' + (criacao.nome || ''), total: n, det: 'd' + W + ' → ' + res.t });
   },
   mpmur() {
@@ -3566,7 +3575,7 @@ Object.assign(act, {
     mostraRolagem({
       label: (dados.nome || 'Dano') + ' · ' + dados.dano.expr,
       total: r.total,
-      det: r.det + '<br>' + esc(out.join(' · ') || 'ninguém sofreu dano')
+      det: `${r.det}<br>${esc(out.join(' · ') || 'ninguém sofreu dano')}`
     });
     if (SESSAO) publicaNaMesa({ label: (dados.nome || 'Dano') + ' · ' + dados.dano.expr, total: r.total, det: out.join(' · ') });
     apagaObjetos([objeto.id, ...respostasDaSalvaguarda(objeto.id).map(x => x.id)]);
@@ -3646,9 +3655,8 @@ Object.assign(act, {
     if (!SESSAO) return;
     if (SESSAO.semTema) {
       abreJanela(
-        '<h3>Personalizar mesa</h3><p>Para personalizar a mesa, rode antes o arquivo <b>supabase_mesa.sql</b> ' +
-          'no Supabase.</p><div class="row" style="justify-content:flex-end"><button class="btn ' +
-          'pri" data-a="fechamodal">Ok</button></div>'
+        `<h3>Personalizar mesa</h3><p>Para personalizar a mesa, rode antes o arquivo <b>supabase_mesa.sql</b> no Supabase.</p>` +
+          `<div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="fechamodal">Ok</button></div>`
       );
       return;
     }
@@ -3697,10 +3705,12 @@ Object.assign(act, {
     const x = imagensDaMesa.find(y => +y.id === +b.dataset.v);
     if (!x) return;
     $('#iv-h').innerHTML =
-      `<label for="iv-t">Título</label><input id="iv-t" maxlength="120" value="${esc(x.titulo || '')}"><label for="iv-l" style="margin-top:8px">Legenda</label>` +
-      `<input id="iv-l" maxlength="300" value="${esc(x.legenda || '')}"><div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">` +
-      `<span class="mute" id="iv-st" style="font-size:13px;flex:1"></span><button class="btn sm pri" data-a="imgedsalva" data-v="${x.id}">Salvar</button>` +
-      `</div>`;
+      `<label for="iv-t">Título</label><input id="iv-t" maxlength="120" value="${esc(x.titulo || '')}">` +
+      `<label for="iv-l" style="margin-top:8px">Legenda</label>` +
+      `<input id="iv-l" maxlength="300" value="${esc(x.legenda || '')}">` +
+      `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px">` +
+      `<span class="mute" id="iv-st" style="font-size:13px;flex:1"></span>` +
+      `<button class="btn sm pri" data-a="imgedsalva" data-v="${x.id}">Salvar</button></div>`;
     $('#iv-t').focus();
   },
   async imgdel(botao) {
@@ -3757,13 +3767,15 @@ Object.assign(act, {
         .writeText(t)
         .then(ok, () =>
           abreJanela(
-            `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px">` +
+            `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea>` +
+              `<div class="row" style="justify-content:flex-end;margin-top:8px">` +
               `<button class="btn" data-a="fechamodal">Fechar</button></div>`
           )
         );
     else
       abreJanela(
-        `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px">` +
+        `<h3>Convite</h3><textarea readonly style="min-height:90px">${esc(t)}</textarea>` +
+          `<div class="row" style="justify-content:flex-end;margin-top:8px">` +
           `<button class="btn" data-a="fechamodal">Fechar</button></div>`
       );
   },
