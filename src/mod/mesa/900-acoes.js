@@ -471,7 +471,11 @@ Object.assign(act, {
     const m = (t.dados || {}).mon;
     CB.tka = t.id;
     modal(
-      `<h3>Arte pronta</h3>${m ? `<button class="btn" data-a="tkartem" style="width:100%;gap:12px;margin-bottom:10px"><img src="${tkaMon(m, 112) || ''}" alt="" style="width:48px;height:48px;border-radius:50%">` + ` Usar a arte de ${esc(m.nome || 'monstro')}</button>` : ''}` +
+      `<h3>Arte pronta</h3>` +
+        (m
+          ? `<button class="btn" data-a="tkartem" style="width:100%;gap:12px;margin-bottom:10px"><img src="${tkaMon(m, 112) || ''}" alt="" style="width:48px;height:48px;border-radius:50%">` +
+            ` Usar a arte de ${esc(m.nome || 'monstro')}</button>`
+          : '') +
         tkGenHTML()
           .replace('<details id="tk-gen"', '<details id="tk-gen" open')
           .replace(/data-a="tkgcria"/g, 'data-a="tkarteg"')
@@ -527,7 +531,23 @@ Object.assign(act, {
     const P = sesMembros.filter(m => m.user_id !== SES.mestre),
       v = b && b.dataset.v ? +b.dataset.v : '';
     modal(
-      `<h3>Dar XP</h3>${P.length ? `<div><label for="rgx-v">Quantidade de XP</label><input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450">` + (`</div><label style="margin-top:12px">Quem recebe</label>${P.map(m => `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)"><input type="checkbox" data-rgx="${esc(m.user_id)}"` + ` checked style="width:20px;min-height:20px;flex:none"> <span>${esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador')} <span` + ` class="mute">${nMil(rgXp(m.user_id))} XP</span>` + `</span></label>`).join('')}<label` + ` class="row" style="gap:8px;margin-top:10px;cursor:pointer">`) + `<input type="checkbox" id="rgx-d" checked style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label>` + `<p class="mute" style="font-size:13px;margin:6px 0 0">Um número negativo tira XP.</p>` : '<p>Ainda não há jogadores na mesa.</p>'}<div` +
+      `<h3>Dar XP</h3>` +
+        (P.length
+          ? `<div><label for="rgx-v">Quantidade de XP</label><input id="rgx-v" type="number" inputmode="numeric" value="${v}" placeholder="Ex.: 450">` +
+            (`</div><label style="margin-top:12px">Quem recebe</label>` +
+              P.map(
+                m =>
+                  `<label class="row" style="gap:8px;margin:4px 0;cursor:pointer;color:var(--ink)"><input type="checkbox" data-rgx="${esc(m.user_id)}"` +
+                  ` checked style="width:20px;min-height:20px;flex:none"> <span>${esc((m.ficha && m.ficha.nome) || (m.card && m.card.nome) || m.nick || 'Jogador')} <span` +
+                  ` class="mute">${nMil(rgXp(m.user_id))} XP</span>` +
+                  `</span></label>`
+              ).join('') +
+              `<label` +
+              ` class="row" style="gap:8px;margin-top:10px;cursor:pointer">`) +
+            `<input type="checkbox" id="rgx-d" checked style="width:20px;min-height:20px;flex:none"> Dividir o total entre eles</label>` +
+            `<p class="mute" style="font-size:13px;margin:6px 0 0">Um número negativo tira XP.</p>`
+          : '<p>Ainda não há jogadores na mesa.</p>') +
+        `<div` +
         ` class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button>${P.length ? '<button class="btn pri" data-a="rgxpok">Dar XP</button>' : ''}</div>`
     );
@@ -943,7 +963,10 @@ Object.assign(act, {
     MONX[m.id] = m;
     const i = mpInfo(t);
     modal(
-      `${muDe(t) && Object.keys(muDe(t)).length ? `<button class="btn sm ghost" data-a="mondesc" data-v="${esc(t.id)}" style="float:right">🌙 Recuperar usos</button>` : ''}${i.pv ? `<p class="mute" style="margin:0 0 6px">No mapa: <b>PV ${i.pv[0]}/${i.pv[1]}</b>${i.temp ? ' +' + i.temp + ' temp.' : ''}</p>` : ''}` +
+      (muDe(t) && Object.keys(muDe(t)).length
+        ? `<button class="btn sm ghost" data-a="mondesc" data-v="${esc(t.id)}" style="float:right">🌙 Recuperar usos</button>`
+        : '') +
+        (i.pv ? `<p class="mute" style="margin:0 0 6px">No mapa: <b>PV ${i.pv[0]}/${i.pv[1]}</b>${i.temp ? ' +' + i.temp + ' temp.' : ''}</p>` : '') +
         monHTML({ ...m, nome: i.nome }) +
         `<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
@@ -2378,7 +2401,9 @@ Object.assign(act, {
       }
       CB.ct = { t: t.id };
       modal(
-        `<h3>🤝 Ajudar contra quem?</h3><div class="cfgl">${L.map(x => `<button class="cfgi" data-a="ctajuda" data-v="${esc(x.id)}"><b>${esc(nomeVisto(x))}</b></button>`).join('')}</div>` +
+        `<h3>🤝 Ajudar contra quem?</h3><div class="cfgl">` +
+          L.map(x => `<button class="cfgi" data-a="ctajuda" data-v="${esc(x.id)}"><b>${esc(nomeVisto(x))}</b></button>`).join('') +
+          `</div>` +
           `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost" data-a="fechamodal">Cancelar</button>` +
           `</div>`
       );

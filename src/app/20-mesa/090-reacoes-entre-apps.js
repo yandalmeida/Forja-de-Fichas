@@ -1,7 +1,11 @@
 const reaModo = (f, n) => ((f && f.reaM) || {})[String(n).replace(/ (no ataque|no dano|com espaço.*|sem espaço)$/, '')] || '';
 const REA_PERG = /^(Retaliação|Contra-ataque|Sentinela|Ataque Reativo|Matador de Magos)$/;
 const reaSel = (n, v) =>
-  `<select data-ream="${esc(n)}" aria-label="Próximas vezes: ${esc(n)}">${[['', 'Perguntar'], ...(REA_PERG.test(n) ? [] : [['s', 'Usar sempre']]), ['n', 'Não oferecer']].map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  `<select data-ream="${esc(n)}" aria-label="Próximas vezes: ${esc(n)}">` +
+  [['', 'Perguntar'], ...(REA_PERG.test(n) ? [] : [['s', 'Usar sempre']]), ['n', 'Não oferecer']]
+    .map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`)
+    .join('') +
+  `</select>`;
 async function cmGate(t, nome, nv, go, perde, prof, raiz) {
   prof = prof || 0;
   let L = [];
@@ -252,5 +256,13 @@ function monMgHTML(h) {
   if (!t || !mpPode(t)) return '';
   const G = monMagias(h);
   if (!G || !G.L.length) return '';
-  return `<div class="chips" style="margin:6px 0">${G.L.map((x, i) => `<button class="chip" data-a="moncast" data-id="${esc(t.id)}" data-v="${i}"${monMgLivre(t, x) ? '' : ' style="opacity:.5"'} title="${esc(x.ob)}">✦` + ` ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}${x.max ? ' <small>' + (x.max - monMgUso(t, x)) + '/' + x.max + '</small>' : ''}</button>`).join('')}</div>`;
+  return (
+    `<div class="chips" style="margin:6px 0">` +
+    G.L.map(
+      (x, i) =>
+        `<button class="chip" data-a="moncast" data-id="${esc(t.id)}" data-v="${i}"${monMgLivre(t, x) ? '' : ' style="opacity:.5"'} title="${esc(x.ob)}">✦` +
+        ` ${esc(x.n)}${x.lv > x.nv ? ' ' + x.lv + 'º' : ''}${x.max ? ' <small>' + (x.max - monMgUso(t, x)) + '/' + x.max + '</small>' : ''}</button>`
+    ).join('') +
+    `</div>`
+  );
 }

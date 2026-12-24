@@ -51,7 +51,11 @@ function crShareHTML(id) {
 ` +
     ` <div class="expr">` +
     `<input id="cr-l" readonly value="${esc(l)}" aria-label="Link da criação"><button class="btn pri" data-a="crcopia">Copiar link</button>` +
-    (`</div>${SES ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SES.nome)}</button>` : ''}
+    (`</div>` +
+      (SES
+        ? `<button class="btn" data-a="crmesa" data-id="${esc(id)}" style="margin-top:10px;width:100%">💬 Mandar no chat de ${esc(SES.nome)}</button>`
+        : '') +
+      `
 ` +
       ` <p class="mute" style="font-size:13px;margin:10px 0 0">O link mostra sempre a versão mais nova. Quem já guardou uma cópia decide se` +
       ` quer atualizar.</p>
@@ -162,8 +166,12 @@ async function crAbre(u, i) {
       at = d.autor ? String(d.autor).slice(0, 30) : '';
     modal(
       crVerHTML(h) +
-        (`<p class="mute" style="margin:14px 0 0">${at ? 'Criação de <b>' + esc(at) + '</b>. ' : ''}<span class="selo s-hb">Homebrew</span>${c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : ''}</p>` +
-          (`<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Fechar</button>${c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : ''}<button` +
+        (`<p class="mute" style="margin:14px 0 0">${at ? 'Criação de <b>' + esc(at) + '</b>. ' : ''}<span class="selo s-hb">Homebrew</span>` +
+          (c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : '') +
+          `</p>` +
+          (`<div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" data-a="fechamodal">Fechar</button>` +
+            (c && novo ? '<button class="btn pri" data-a="crguarda" data-v="at">Atualizar a minha cópia</button>' : '') +
+            `<button` +
             ` class="btn${c ? '' : ' pri'}" data-a="crguarda">${c ? 'Guardar outra cópia' : 'Guardar na minha Oficina'}</button>`) +
           `</div>`)
     );

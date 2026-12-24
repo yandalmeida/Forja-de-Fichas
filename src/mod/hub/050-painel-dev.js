@@ -66,7 +66,8 @@ async function abaMedalhas() {
         .join('')
     : '<p class="mute">Nenhuma medalha especial dada ainda.</p>';
   return (
-    '<label for="md-cod">Código de amizade da pessoa</label><input id="md-cod" placeholder="FORJA-XXXXXX" autocomplete="off" style="text-transform:uppercase">' +
+    '<label for="md-cod">Código de amizade da pessoa</label><input id="md-cod" placeholder="FORJA-XXXXXX" ' +
+    'autocomplete="off" style="text-transform:uppercase">' +
     '<input type="hidden" id="md-chave" value=""><p class="mute" style="margin:12px 0 4px">Escolha a medalha:</p>' +
     `<div class="medalhaPainel">${grade}</div><p id="md-escolhida" class="hubNota">Nenhuma escolhida.</p>` +
     '<p id="md-aviso" class="mute" role="status"></p><button class="btn pri" data-a="medalhada">Dar medalha</button>' +
@@ -96,7 +97,10 @@ async function daMedalha() {
   if (resposta.error) return (aviso.textContent = resposta.error.message || 'Não deu para dar a medalha.');
   avisoHub('Medalha dada a ' + resposta.data + '.');
   // se o dev deu a si mesmo, o cartão dele já mostra
-  amigos.minhasMedalhas = await SB.rpc('medalhas_de', { p_user: SBuser.id }).then(r => (r && !r.error && r.data) || amigos.minhasMedalhas, () => amigos.minhasMedalhas);
+  amigos.minhasMedalhas = await SB.rpc('medalhas_de', { p_user: SBuser.id }).then(
+    r => (r && !r.error && r.data) || amigos.minhasMedalhas,
+    () => amigos.minhasMedalhas
+  );
   abrePainelDev();
 }
 

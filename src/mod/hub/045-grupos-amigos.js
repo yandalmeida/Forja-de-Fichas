@@ -78,7 +78,7 @@ function organizaGruposHTML() {
     (grupos.length < GRUPO_MAX
       ? `<div class="grupoLinha"><input id="gr-novo" placeholder="Família, Mesa de sábado…" maxlength="${GRUPO_NOME_MAX}" aria-label="Nome do grupo novo">` +
         '<button class="btn pri" data-a="grupocria">Criar grupo</button></div>'
-      : '')+
+      : '') +
     `<h4>Quem fica em qual grupo</h4><div class="grupoAmigos">${listaAmigos}</div>` +
     '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="gruposfecha">Pronto</button></div>'
   );

@@ -143,7 +143,11 @@ function cbPode(go) {
     const prep = iniModo(),
       semIni = prep && !iniEnts().some(e => e.dados.u === SBuser.id) && !!mpFicha(SBuser.id).c;
     modal(
-      `<h3>⚔ Fora de combate</h3><p>${prep ? 'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.' : 'Ataques, magias ofensivas e pedidos de salvaguarda só valem com o combate ativo. ' + 'Peça ao mestre para ativar o modo combate.'}</p>` +
+      `<h3>⚔ Fora de combate</h3><p>` +
+        (prep
+          ? 'O mestre está preparando o combate. Role sua iniciativa e espere ele começar: aí cada um age na sua vez.'
+          : 'Ataques, magias ofensivas e pedidos de salvaguarda só valem com o combate ativo. ' + 'Peça ao mestre para ativar o modo combate.') +
+        `</p>` +
         (`<div class="row" style="justify-content:flex-end;gap:8px">${semIni ? '<button class="btn pri" data-a="inimeum">🎲 Rolar iniciativa</button>' : ''}<button` +
           ` class="btn" data-a="fechamodal">Ok</button>`) +
         `</div>`
@@ -163,8 +167,16 @@ function cbPode(go) {
   modal(
     `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Fora do seu turno você só age com a sua <b>reação</b>, como` +
       ` um ataque de oportunidade.</p>` +
-      `<p class="mute" style="margin:0 0 10px">${incapDe(aoeMeuTok()) ? '🚫 Você está ' + condNm(incapDe(aoeMeuTok())) + ' e não pode usar reações.' : cbReacUsada() ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.' : '⚡ Reação disponível.'}</p>` +
-      `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>${cbReacUsada() || incapDe(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>'}</div>`
+      (`<p class="mute" style="margin:0 0 10px">` +
+        (incapDe(aoeMeuTok())
+          ? '🚫 Você está ' + condNm(incapDe(aoeMeuTok())) + ' e não pode usar reações.'
+          : cbReacUsada()
+            ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.'
+            : '⚡ Reação disponível.') +
+        `</p>`) +
+      (`<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+        (cbReacUsada() || incapDe(aoeMeuTok()) ? '' : '<button class="btn pri" data-a="cbreac">⚡ Usar reação</button>') +
+        `</div>`)
   );
   return false;
 }

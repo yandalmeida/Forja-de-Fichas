@@ -35,7 +35,13 @@ function corResolvida(variavel, reserva) {
   const rgb = (getComputedStyle(teste).color.match(/[\d.]+/g) || []).map(Number);
   teste.remove();
   if (rgb.length < 3) return reserva;
-  return '#' + rgb.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    rgb
+      .slice(0, 3)
+      .map(v => Math.round(v).toString(16).padStart(2, '0'))
+      .join('')
+  );
 }
 function coresDoTema() {
   const fundo = corResolvida('--acc', '#b4532a');

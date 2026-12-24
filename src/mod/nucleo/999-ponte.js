@@ -1,9 +1,39 @@
 /* GERADO por ferramentas/separa-pasta.js nucleo: troca as funções provisórias da ponte (src/app/10-nucleo/000-ponte.js) pelas de verdade.
    As outras funções e constantes do módulo também ficam no window, com o mesmo nome, e as variáveis (let) podem ser lidas e trocadas:
    os testes e o console chamam qualquer uma (etapa de transição). */
-Object.assign(window, { efeitoExtraAplica, efeitoExtraHTML, eqDef, eqIdx, eqVale, feAcervo, feAcervoLista, feAcervoModal, fxLer, ieErro, ieFecha, munModalHTML, munNome, munPareceItem, munPrepara, pedirNovaSenha, pwLe, rsxGrava, sairSupa, sitAbre, sitAplica, sitDesenha, sitTx, usoLe, usoOk });
-Object.defineProperty(window, 'FAC', { get: () => FAC, set: v => {
+Object.assign(window, {
+  efeitoExtraAplica,
+  efeitoExtraHTML,
+  eqDef,
+  eqIdx,
+  eqVale,
+  feAcervo,
+  feAcervoLista,
+  feAcervoModal,
+  fxLer,
+  ieErro,
+  ieFecha,
+  munModalHTML,
+  munNome,
+  munPareceItem,
+  munPrepara,
+  pedirNovaSenha,
+  pwLe,
+  rsxGrava,
+  sairSupa,
+  sitAbre,
+  sitAplica,
+  sitDesenha,
+  sitTx,
+  usoLe,
+  usoOk
+});
+Object.defineProperty(window, 'FAC', {
+  get: () => FAC,
+  set: v => {
     FAC = v;
-  }, configurable: true });
+  },
+  configurable: true
+});
 window.nucleoCarregada = true;
 export const pronta = true;

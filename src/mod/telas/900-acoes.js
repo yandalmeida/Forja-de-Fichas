@@ -227,10 +227,15 @@ Object.assign(act, {
   },
   importar() {
     modal(
-      `<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label><input id="impf" type="file" accept="${sistemaAtual().pdf ? '.pdf,application/pdf,' : ''}.json,application/json,text/plain">` +
+      `<h3>Importar ficha</h3><div><label for="impf">Escolha o arquivo da ficha</label><input id="impf" type="file" accept="` +
+        `${sistemaAtual().pdf ? '.pdf,application/pdf,' : ''}.json,application/json,text/plain">` +
         (`<p class="mute" style="font-size:14px;margin:8px 0 0">` +
           (sistemaAtual().pdf
-            ? `<b>PDF:</b> ${modoSis() === 'cpr' ? 'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.' : 'a ficha preenchida no computador ou exportada do D&D Beyond.'} O` +
+            ? `<b>PDF:</b> ` +
+              (modoSis() === 'cpr'
+                ? 'a folha de Cyberpunk RED preenchida no computador (em inglês ou português) ou impressa em PDF.'
+                : 'a ficha preenchida no computador ou exportada do D&D Beyond.') +
+              ` O` +
               ` site lê, você confere e ele cria a ficha. O arquivo não sai do seu aparelho.<br>`
             : '<b>PDF:</b> ainda não lê fichas de SW5e em PDF.<br>')) +
         (`<b>.json:</b> uma ficha exportada da Forja.</p></div><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">Colar` +

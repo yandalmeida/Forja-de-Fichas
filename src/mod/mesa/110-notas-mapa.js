@@ -21,19 +21,25 @@ function notaModal(o, novo) {
     pode = novo || moPode(o),
     M = SES.souMestre;
   modal(
-    `<h3>${novo ? 'Nova nota' : 'Nota'}</h3>${
-      pode
+    `<h3>${novo ? 'Nova nota' : 'Nota'}</h3>` +
+      (pode
         ? `<label for="nt-t">Texto</label><textarea id="nt-t" maxlength="2000" style="min-height:110px" placeholder="Ex.: Armadilha de fosso (CD` +
           ` 13)">${esc(d.t || '')}</textarea>
  <label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0">` +
-          `<input type="checkbox" id="nt-o"${o.oculto ? ' checked' : ''} style="width:20px;min-height:20px"> ${M ? 'Só eu vejo (escondida dos jogadores)' : 'Só eu e o mestre vemos'}</label>`
-        : `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(d.t || '')}</p>`
-    }
+          (`<input type="checkbox" id="nt-o"${o.oculto ? ' checked' : ''} style="width:20px;min-height:20px"> ` +
+            (M ? 'Só eu vejo (escondida dos jogadores)' : 'Só eu e o mestre vemos') +
+            `</label>`)
+        : `<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(d.t || '')}</p>`) +
+      `
 ` +
-      ` <p class="mute" style="font-size:13px;margin:8px 0 0">${novo ? '' : 'De ' + esc(nickMembro(o.dono))}</p>
- <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">${!novo && pode ? `<button class="btn ghost" data-a="notarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>'}<span` +
+      (` <p class="mute" style="font-size:13px;margin:8px 0 0">${novo ? '' : 'De ' + esc(nickMembro(o.dono))}</p>
+ <div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
+        (!novo && pode ? `<button class="btn ghost" data-a="notarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button>` : '<span></span>') +
+        `<span`) +
       ` class="row" style="gap:8px">` +
-      `<button class="btn" data-a="fechamodal">${pode ? 'Cancelar' : 'Fechar'}</button>${pode ? `<button class="btn pri" data-a="notasalva" data-v="${esc(o.id)}">Salvar</button>` : ''}</span>` +
+      (`<button class="btn" data-a="fechamodal">${pode ? 'Cancelar' : 'Fechar'}</button>` +
+        (pode ? `<button class="btn pri" data-a="notasalva" data-v="${esc(o.id)}">Salvar</button>` : '') +
+        `</span>`) +
       `</div>`
   );
   MP.notaEd = o;
@@ -425,9 +431,31 @@ function cenasModalHTML() {
  <div class="expr">` +
     `<input id="cn-n" maxlength="60" placeholder="Nome da cena (ex.: Taverna do Javali)"><button class="btn pri" data-a="cenanova">Salvar o mapa atual</button>` +
     (`</div>
- <div style="display:grid;gap:8px;margin-top:12px;max-height:55vh;overflow:auto">${L.map(o => `<div class="card" style="margin:0;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${o.dados.mini ? `<img src="${okImg(o.dados.mini)}" alt="" style="width:84px;height:56px;object-fit:cover;border-radius:6px">` : '<div style="width:84px;height:56px;border-radius:6px;background:#ebe4d6"></div>'}<div` + ` style="flex:1;min-width:120px">` + (`<b>${esc(o.dados.nome || 'Cena')}</b>${MP.cenaId === o.id ? ' <span class="mute">(atual)</span>' : ''}<div class="mute" style="font-size:12px">${+o.dados.nt || 0} tokens` + ` · ${(o.dados.objs || []).length} desenhos/notas/áreas</div>`) + `</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="cenacarrega" data-v="${esc(o.id)}">Carregar</button>` + `<button class="btn sm" data-a="cenaatualiza" data-v="${esc(o.id)}" title="Substitui esta cena pelo mapa atual">Atualizar</button>` + `<button class="btn sm ghost" data-a="cenarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button>` + `</div></div>`).join('') || '<p class="mute" style="margin:0">Nenhuma cena salva ainda.</p>'}</div>
+ <div style="display:grid;gap:8px;margin-top:12px;max-height:55vh;overflow:auto">` +
+      (L.map(
+        o =>
+          `<div class="card" style="margin:0;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">` +
+          (o.dados.mini
+            ? `<img src="${okImg(o.dados.mini)}" alt="" style="width:84px;height:56px;object-fit:cover;border-radius:6px">`
+            : '<div style="width:84px;height:56px;border-radius:6px;background:#ebe4d6"></div>') +
+          `<div` +
+          ` style="flex:1;min-width:120px">` +
+          (`<b>${esc(o.dados.nome || 'Cena')}</b>` +
+            (MP.cenaId === o.id ? ' <span class="mute">(atual)</span>' : '') +
+            `<div class="mute" style="font-size:12px">${+o.dados.nt || 0} tokens` +
+            ` · ${(o.dados.objs || []).length} desenhos/notas/áreas</div>`) +
+          `</div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="cenacarrega" data-v="${esc(o.id)}">Carregar</button>` +
+          `<button class="btn sm" data-a="cenaatualiza" data-v="${esc(o.id)}" title="Substitui esta cena pelo mapa atual">Atualizar</button>` +
+          `<button class="btn sm ghost" data-a="cenarm" data-v="${esc(o.id)}" style="color:var(--acc)">Apagar</button>` +
+          `</div></div>`
+      ).join('') || '<p class="mute" style="margin:0">Nenhuma cena salva ainda.</p>') +
+      `</div>
 ` +
-      ` <p class="mute" id="cn-st" style="font-size:13px;margin:8px 0 0">${MO.off ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar as cenas.' : 'Carregar uma cena troca o mapa atual: salve antes se quiser guardá-lo.'}</p>`) +
+      (` <p class="mute" id="cn-st" style="font-size:13px;margin:8px 0 0">` +
+        (MO.off
+          ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar as cenas.'
+          : 'Carregar uma cena troca o mapa atual: salve antes se quiser guardá-lo.') +
+        `</p>`)) +
     `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button>` +
     `</div>`
   );
@@ -468,33 +496,65 @@ function saqueModalHTML() {
     `<div><label for="sq-n">Nome</label><input id="sq-n" maxlength="60" placeholder="Ex.: Baú do ogro" value="${esc((MP.sqF || {}).n || '')}">` +
     `</div><div><label for="sq-p">Para</label><select id="sq-p"><option value="todos">Qualquer jogador (o primeiro que pegar)</option>` +
     (`<option value="div"${(MP.sqF || {}).p === 'div' ? ' selected' : ''}>O grupo: ${sqSw() ? 'créditos divididos' : 'ouro dividido'}, cada` +
-      ` um pega os itens que quiser</option>${mem.map(m => `<option value="${esc(m.user_id)}"${(MP.sqF || {}).p === m.user_id ? ' selected' : ''}>${esc(m.nick || 'Jogador')}${m.ficha && m.ficha.nome ? ' (' + esc(m.ficha.nome) + ')' : ''}</option>`).join('')}</select>`) +
+      (` um pega os itens que quiser</option>` +
+        mem
+          .map(
+            m =>
+              `<option value="${esc(m.user_id)}"${(MP.sqF || {}).p === m.user_id ? ' selected' : ''}>${esc(m.nick || 'Jogador')}` +
+              (m.ficha && m.ficha.nome ? ' (' + esc(m.ficha.nome) + ')' : '') +
+              `</option>`
+          )
+          .join('') +
+        `</select>`)) +
     (`</div><div><label for="sq-po">${sqSw() ? 'Créditos' : 'Peças de ouro'}</label><input id="sq-po" type="number" min="0" inputmode="numeric"` +
       ` placeholder="0" value="${esc((MP.sqF || {}).po || '')}">`) +
-    (`</div>${(rgDe() || {}).prog === 'xp' ? `<div><label for="sq-xp">XP para dividir</label><input id="sq-xp" type="number" min="0" inputmode="numeric" placeholder="0"></div>` : ''}</div>
+    (`</div>` +
+      ((rgDe() || {}).prog === 'xp'
+        ? `<div><label for="sq-xp">XP para dividir</label><input id="sq-xp" type="number" min="0" inputmode="numeric" placeholder="0"></div>`
+        : '') +
+      `</div>
 ` +
       ` <label style="margin-top:8px">Itens <span class="mute" style="font-weight:500">(digite para buscar no catálogo ou escreva qualquer` +
       ` nome)</span>`) +
-    (`</label><div id="sq-its">${MP.sqItens.map((x, i) => `<div class="expr" style="margin-top:6px"><input list="sq-dl" data-sqi="${i}" data-k="n" value="${esc(x.n)}" placeholder="Item">` + `<input type="number" min="1" data-sqi="${i}" data-k="q" value="${esc(x.q)}" style="max-width:70px" aria-label="Quantidade">` + `<button class="x" data-a="sqrm" data-v="${i}" aria-label="Tirar item">×</button></div>`).join('')}</div>
+    (`</label><div id="sq-its">` +
+      MP.sqItens
+        .map(
+          (x, i) =>
+            `<div class="expr" style="margin-top:6px"><input list="sq-dl" data-sqi="${i}" data-k="n" value="${esc(x.n)}" placeholder="Item">` +
+            `<input type="number" min="1" data-sqi="${i}" data-k="q" value="${esc(x.q)}" style="max-width:70px" aria-label="Quantidade">` +
+            `<button class="x" data-a="sqrm" data-v="${i}" aria-label="Tirar item">×</button></div>`
+        )
+        .join('') +
+      `</div>
 ` +
       ` <div class="row" style="justify-content:space-between;margin-top:8px;gap:8px">`) +
     `<button class="btn sm" data-a="sqadd">+ Item</button><button class="btn pri" data-a="sqenvia">Enviar saque</button>` +
     (`</div>
- ${
-   L.length
-     ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">${L.map(o => {
-         const pg = sqPegos(o.id);
-         return (
-           `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
-           `<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ${o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))}<br>` +
-           `<span class="mute">${esc(sqItensTxt(o.dados))}</span><br>${pg.length ? '✅ Pego por ' + pg.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>'}</span>` +
-           `<button class="x" data-a="sqapaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
-         );
-       }).join('')}</div>`
-     : ''
- }
+ ` +
+      (L.length
+        ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">` +
+          L.map(o => {
+            const pg = sqPegos(o.id);
+            return (
+              `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
+              (`<span style="flex:1;min-width:0;font-size:14px"><b>${esc(o.dados.nome || 'Saque')}</b> → ` +
+                (o.dados.para === 'todos' ? 'qualquer um' : esc(nickMembro(o.dados.para))) +
+                `<br>`) +
+              (`<span class="mute">${esc(sqItensTxt(o.dados))}</span><br>` +
+                (pg.length ? '✅ Pego por ' + pg.map(x => esc(nickMembro(x.dono))).join(', ') : '<span class="mute">⏳ Ainda não pego</span>') +
+                `</span>`) +
+              `<button class="x" data-a="sqapaga" data-v="${esc(o.id)}" aria-label="Apagar saque">×</button></div>`
+            );
+          }).join('') +
+          `</div>`
+        : '') +
+      `
 ` +
-      ` <p class="mute" id="sq-st" style="font-size:13px;margin:8px 0 0">${MO.off ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar os saques.' : 'O jogador recebe um aviso e, ao aceitar, os itens e o ouro vão direto para o inventário da ficha dele.'}</p>`) +
+      (` <p class="mute" id="sq-st" style="font-size:13px;margin:8px 0 0">` +
+        (MO.off
+          ? 'Rode o arquivo supabase_mesa2.sql no Supabase para usar os saques.'
+          : 'O jogador recebe um aviso e, ao aceitar, os itens e o ouro vão direto para o inventário da ficha dele.') +
+        `</p>`)) +
     `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button>` +
     `</div>`
   );
@@ -506,7 +566,16 @@ function sqRecebeModal() {
     return;
   }
   modal(
-    `<h3>🎁 Você recebeu um saque!</h3>${L.map(o => `<div class="card" style="margin:8px 0 0;padding:10px"><b>${esc(o.dados.nome || 'Saque')}</b>${o.dados.para === 'todos' ? ' <span class="mute">(para quem pegar primeiro)</span>' : ''}<p` + ` style="margin:6px 0">${esc(sqItensTxt(o.dados))}</p>` + `<button class="btn sm pri" data-a="sqpega" data-v="${esc(o.id)}">Colocar no inventário</button></div>`).join('')}<div` +
+    `<h3>🎁 Você recebeu um saque!</h3>` +
+      L.map(
+        o =>
+          `<div class="card" style="margin:8px 0 0;padding:10px"><b>${esc(o.dados.nome || 'Saque')}</b>` +
+          (o.dados.para === 'todos' ? ' <span class="mute">(para quem pegar primeiro)</span>' : '') +
+          `<p` +
+          ` style="margin:6px 0">${esc(sqItensTxt(o.dados))}</p>` +
+          `<button class="btn sm pri" data-a="sqpega" data-v="${esc(o.id)}">Colocar no inventário</button></div>`
+      ).join('') +
+      `<div` +
       ` class="row" style="justify-content:flex-end;margin-top:10px">` +
       `<button class="btn" data-a="fechamodal">Depois</button></div>`
   );
@@ -1377,12 +1446,22 @@ function sfxListaHTML() {
     (SFX.err ? `<p class="mute sfxv">${esc(SFX.err)}</p>` : '') +
     (L.map(
       x =>
-        `<div class="sfxi${on.has(x.k) ? ' on' : ''}"><button data-a="sfxtoca" data-v="${esc(x.k)}"${SFXB[x.k] && SFXB[x.k][1] === 'Contínuos' ? ` aria-pressed="${on.has(x.k)}"` : ''}>${esc(x.n)}</button>${x.meu ? `<button class="x" data-a="sfxedita" data-v="${esc(x.k.slice(2))}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button>` : ''}<button` +
+        `<div class="sfxi${on.has(x.k) ? ' on' : ''}"><button data-a="sfxtoca" data-v="${esc(x.k)}"` +
+        (SFXB[x.k] && SFXB[x.k][1] === 'Contínuos' ? ` aria-pressed="${on.has(x.k)}"` : '') +
+        `>${esc(x.n)}</button>` +
+        (x.meu ? `<button class="x" data-a="sfxedita" data-v="${esc(x.k.slice(2))}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button>` : '') +
+        `<button` +
         ` class="x${SFX.fav.has(x.k) ? ' fav' : ''}" data-a="sfxfav" data-v="${esc(x.k)}" aria-pressed="${SFX.fav.has(x.k)}" aria-label="Favoritar` +
         ` ${esc(x.n)}" title="Favorito">★</button>` +
         `</div>`
     ).join('') ||
-      `<p class="mute sfxv">${q ? 'Nenhum som com esse nome.' : g === 'Favoritos' ? 'Toque na estrela de um som para guardá-lo aqui.' : 'Você ainda não guardou nenhum som. Envie um arquivo ou cole um link.'}</p>`)
+      `<p class="mute sfxv">` +
+        (q
+          ? 'Nenhum som com esse nome.'
+          : g === 'Favoritos'
+            ? 'Toque na estrela de um som para guardá-lo aqui.'
+            : 'Você ainda não guardou nenhum som. Envie um arquivo ou cole um link.') +
+        `</p>`)
   );
 }
 const sfxChips = () =>

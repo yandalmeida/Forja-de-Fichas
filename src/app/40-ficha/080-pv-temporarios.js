@@ -50,6 +50,11 @@ function tempFontesHTML(f, c) {
   if (!L.length) return '';
   return (
     `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="mute" style="font-size:13px">Ganhar PV` +
-    ` temporários:</span>${L.map((x, i) => `<button class="chip" data-a="tempf" data-v="${i}" title="${esc(x.dica || '')}">${x.ic} ${esc(x.n)} ${x.v != null ? '+' + x.v : esc(x.e)}</button>`).join('')}</div>`
+    (` temporários:</span>` +
+      L.map(
+        (x, i) =>
+          `<button class="chip" data-a="tempf" data-v="${i}" title="${esc(x.dica || '')}">${x.ic} ${esc(x.n)} ${x.v != null ? '+' + x.v : esc(x.e)}</button>`
+      ).join('') +
+      `</div>`)
   );
 }

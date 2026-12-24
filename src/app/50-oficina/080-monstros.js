@@ -150,7 +150,11 @@ function srdListaHTML(acao) {
       ` 0;border-bottom:1px solid var(--line)">` +
       `<span style="min-width:0"><b>${esc(m.nome)}</b> <span class="mute" style="font-size:12px">ND ${esc(m.nd)} · ${esc(m.tam)} · ${esc(m.tipoM)}</span>` +
       (`</span><span class="row" style="gap:4px;flex:none"><button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha` +
-        ` de ${esc(m.nome)}">Ver</button>${acao === 'tok' ? `<button class="btn sm" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`}</span>`) +
+        (` de ${esc(m.nome)}">Ver</button>` +
+          (acao === 'tok'
+            ? `<button class="btn sm" data-a="mptoksrd" data-id="${m.id}">+ Token</button>`
+            : `<button class="btn sm" data-a="srdcopia" data-id="${m.id}">Copiar</button>`) +
+          `</span>`)) +
       `</div>`
   ).join('');
 }
@@ -232,7 +236,9 @@ function monHTML(h) {
   const sks = SK.filter(([k]) => (h.skP || []).includes(k) || (h.skE || []).includes(k));
   const pas = 10 + monSk(h, 'perc');
   let x =
-    `<div class="statb">${h.img ? `<img src="${okImg(h.img)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">` : ''}<h2` +
+    `<div class="statb">` +
+    (h.img ? `<img src="${okImg(h.img)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">` : '') +
+    `<h2` +
     ` style="margin:0">${esc(h.nome)}</h2>` +
     `<p class="mute" style="margin:2px 0 8px;font-style:italic">${esc([h.tam, h.tipoM].filter(Boolean).join(' '))}${h.ali ? ', ' + esc(h.ali) : ''}</p>` +
     (`<hr>
@@ -241,7 +247,12 @@ function monHTML(h) {
     (`</p>
  <p style="margin:2px 0"><b>PV</b> ${monPV(h)}${h.pvD ? ' (' + esc(h.pvD) + ')' : ''}</p>${linha('Deslocamento', h.desl)}<hr>
 ` +
-      ` <div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">${A.map(a => `<div><b style="font-size:12px">${AB[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', monM(h, a))}${b('sv:' + a, 'Salv.', monSv(h, a))}</div>`).join('')}</div>`) +
+      (` <div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">` +
+        A.map(
+          a =>
+            `<div><b style="font-size:12px">${AB[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', monM(h, a))}${b('sv:' + a, 'Salv.', monSv(h, a))}</div>`
+        ).join('') +
+        `</div>`)) +
     (`<hr>
  ${sks.length ? `<p style="margin:2px 0"><b>Perícias</b> ${sks.map(([k, n]) => b('sk:' + k, n, monSk(h, k))).join(' ')}</p>` : ''}
 ` +
@@ -263,7 +274,21 @@ function monHTML(h) {
         const i = h[g].indexOf(t),
           at = g !== 'tr' ? monAtk(h, t) : null,
           dn = g !== 'tr' ? monDano(h, t) : '';
-        return `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monSelo(h, g, i)}${at != null ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${sg(at)} para` + ` acertar</button> ` : ''}${t.cd && t.sv ? `<button class="chip" data-a="monsv" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados` + ` no mapa">🛡 ${AN[t.sv]} CD ${esc(t.cd)}</button> ` : ''}${dn ? `<button class="chip" data-a="mondmg" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> ` : ''}${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monMgHTML(h) : ''}</div>`;
+        return (
+          `<div style="margin:6px 0"><b><i>${esc(t.n)}.</i></b> ${monSelo(h, g, i)}` +
+          (at != null
+            ? `<i>Ataque${t.al ? ' (' + esc(t.al) + ')' : ''}:</i> <button class="chip" data-a="monatk" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${sg(at)} para` +
+              ` acertar</button> `
+            : '') +
+          (t.cd && t.sv
+            ? `<button class="chip" data-a="monsv" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}" title="Pede a salvaguarda aos alvos marcados` +
+              ` no mapa">🛡 ${AN[t.sv]} CD ${esc(t.cd)}</button> `
+            : '') +
+          (dn
+            ? `<button class="chip" data-a="mondmg" data-id="${esc(h.id)}" data-g="${g}" data-i="${i}">${esc(dn)}${t.td ? ' ' + esc(t.td) : ''}</button> `
+            : '') +
+          `${esc(t.t || '')}${/conjura/i.test(t.n || '') ? monMgHTML(h) : ''}</div>`
+        );
       }).join('');
   });
   if (h.r) x += `<h3 style="margin:14px 0 4px">Notas</h3><p style="white-space:pre-wrap;margin:0">${esc(h.r)}</p>`;

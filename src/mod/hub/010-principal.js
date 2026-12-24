@@ -12,7 +12,8 @@ const HUB_SIMBOLO = {
     '<path d="M32 15 47 41H17Z"/><path d="M32 4v11M56.2 18 47 41M7.8 18 17 41M32 60V41M17 41 7.8 46M47 41l9.2 5" stroke-opacity=".6"/></svg>',
   sw5e:
     '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M32 4 58 32 32 60 6 32Z"/>' +
-    '<path d="M32 16 46 32 32 48 18 32Z"/><path d="M32 4v12M58 32H46M32 60V48M6 32h12" stroke-opacity=".6"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg>',
+    ('<path d="M32 16 46 32 32 48 18 32Z"/><path d="M32 4v12M58 32H46M32 60V48M6 32h12" ' +
+      'stroke-opacity=".6"/><circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg>'),
   cpr:
     '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M32 4 58 26 32 60 6 26Z"/>' +
     '<path d="M6 26 32 34 58 26M32 34v26" stroke-opacity=".6"/><path d="M32 4 20 30M32 4l12 26" stroke-opacity=".35"/></svg>'
@@ -93,7 +94,10 @@ function hubMundosHTML() {
   return ['dnd', 'sw5e', 'cpr']
     .map(s => {
       const linha = conta[s] ? fichasTx(conta[s]) : HUB_MUNDO_LINHA[s];
-      return `<button class="hubMundo" data-s="${s}" data-a="hubsis" data-v="${s}">${HUB_SIMBOLO[s]}<span><b>${esc(SISTEMAS[s].nome)}</b><small>${esc(linha)}</small></span></button>`;
+      return (
+        `<button class="hubMundo" data-s="${s}" data-a="hubsis" data-v="${s}">${HUB_SIMBOLO[s]}<span><b>${esc(SISTEMAS[s].nome)}</b>` +
+        `<small>${esc(linha)}</small></span></button>`
+      );
     })
     .join('');
 }
@@ -157,7 +161,8 @@ function hubEscolheSistema(depois) {
       ['dnd', 'sw5e', 'cpr']
         .map(
           s =>
-            `<button class="hubMundo" data-s="${s}" data-a="${depois}" data-v="${s}">${HUB_SIMBOLO[s]}<span><b>${esc(SISTEMAS[s].nome)}</b><small>${esc(HUB_MUNDO_LINHA[s])}</small></span></button>`
+            `<button class="hubMundo" data-s="${s}" data-a="${depois}" data-v="${s}">${HUB_SIMBOLO[s]}<span><b>${esc(SISTEMAS[s].nome)}</b>` +
+            `<small>${esc(HUB_MUNDO_LINHA[s])}</small></span></button>`
         )
         .join('') +
       '</div>'
@@ -176,4 +181,3 @@ Object.assign(act, {
     go('sessoes');
   }
 });
-

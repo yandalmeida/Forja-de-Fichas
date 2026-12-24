@@ -88,7 +88,8 @@ async function enviaRelato() {
 const dataCurta = quando => new Date(quando).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 
 function relatoHTML(relato, doDev) {
-  const quem = doDev && relato.contexto ? ` · versão ${esc(relato.contexto.versao || '?')}${relato.contexto.tela ? ', tela ' + esc(relato.contexto.tela) : ''}` : '';
+  const quem =
+    doDev && relato.contexto ? ` · versão ${esc(relato.contexto.versao || '?')}${relato.contexto.tela ? ', tela ' + esc(relato.contexto.tela) : ''}` : '';
   return (
     `<article class="faleItem" data-estado="${relato.estado}"><header><b>${TIPO_TX[relato.tipo]}</b>` +
     `<small>${dataCurta(relato.criada)}${quem}</small><span class="faleEstado">${ESTADO_TX[relato.estado]}</span></header>` +
@@ -98,7 +99,10 @@ function relatoHTML(relato, doDev) {
       ? `<textarea rows="2" data-resposta="${relato.id}" placeholder="Responder…">${esc(relato.resposta || '')}</textarea>` +
         '<div class="row" style="gap:6px;flex-wrap:wrap">' +
         ['lida', 'feita', 'recusada']
-          .map(estado => `<button class="btn sm${relato.estado === estado ? ' pri' : ''}" data-a="faleresponde" data-v="${relato.id}" data-k="${estado}">${ESTADO_TX[estado]}</button>`)
+          .map(
+            estado =>
+              `<button class="btn sm${relato.estado === estado ? ' pri' : ''}" data-a="faleresponde" data-v="${relato.id}" data-k="${estado}">${ESTADO_TX[estado]}</button>`
+          )
           .join('') +
         '</div>'
       : '') +

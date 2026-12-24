@@ -29,7 +29,8 @@ function formaHTML(f, c) {
       `</div><div class="stat"><small>FOR</small><b>${b[10]} (${mod(b[10])})</b></div><div class="stat"><small>DES</small>` +
       `<b>${b[11]} (${mod(b[11])})</b></div><div class="stat"><small>CON</small><b>${b[12]} (${mod(b[12])})</b>` +
       (`</div></div>
-  <p class="mute" style="font-size:14px;margin:8px 0 0">Deslocamento ${b[6]} m${b[7] ? ' · voo ' + b[7] + ' m' : ''}${b[8] ? ' · natação ' + b[8] + ' m' : ''}${b[9] ? ' · ' + b[9] + ' m' : ''}${b[13] ? '' : ''}</p>
+  <p class="mute" style="font-size:14px;margin:8px 0 0">Deslocamento ${b[6]} m${b[7] ? ' · voo ' + b[7] + ' m' : ''}` +
+        `${b[8] ? ' · natação ' + b[8] + ' m' : ''}${b[9] ? ' · ' + b[9] + ' m' : ''}${b[13] ? '' : ''}</p>
 ` +
         `  ${b[13]
           .map((a, j) => {
@@ -42,19 +43,43 @@ function formaHTML(f, c) {
           })
           .join('')}
 ` +
-        `  ${b[14] ? `<p style="font-size:14px;margin:8px 0 0">${esc(b[14])}</p>` : ''}
-  <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${fm && f.forma.i === sel ? `<button class="btn" data-a="formasair">Voltar à forma normal</button>` : `<button class="btn pri" data-a="formaentrar" data-v="${sel}">Assumir esta forma</button>`}</div>`) +
+        (`  ` +
+          (b[14] ? `<p style="font-size:14px;margin:8px 0 0">${esc(b[14])}</p>` : '') +
+          `
+  <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">` +
+          (fm && f.forma.i === sel
+            ? `<button class="btn" data-a="formasair">Voltar à forma normal</button>`
+            : `<button class="btn pri" data-a="formaentrar" data-v="${sel}">Assumir esta forma</button>`) +
+          `</div>`)) +
       `</div>`
     : '';
   return (
-    `<div class="card"><h3>Forma Selvagem ${fm ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(fm[0])}</span>` : ''}</h3>
+    `<div class="card"><h3>Forma Selvagem ` +
+    (fm ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(fm[0])}</span>` : '') +
+    `</h3>
 ` +
-    ` <p class="mute" style="font-size:14px;margin-top:0">Até ND ${NDT(L.nd)}${L.voo ? '' : ', sem voo'}${L.nat ? '' : ', sem natação'}${L.lua ? ' (Círculo da Lua)' : ''}.` +
-    ` ${f.sis === '2014' ? 'Você usa os PV da besta; ao zerar, volta com o dano restante.' : 'Você mantém seus PV e ganha ' + L.temp + ' PV temporários ao se transformar.'}</p>
-` +
-    ` ${fm && f.sis === '2014' ? `<div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><span>PV da forma</span><button class="btn sm" data-a="formapv" data-v="-1">−</button>` + `<b>${f.forma.pv}/${fm[4]}</b><button class="btn sm" data-a="formapv" data-v="1">+</button></div>` : ''}
-` +
+    (` <p class="mute" style="font-size:14px;margin-top:0">Até ND ${NDT(L.nd)}${L.voo ? '' : ', sem voo'}${L.nat ? '' : ', sem natação'}` +
+      `${L.lua ? ' (Círculo da Lua)' : ''}.`) +
+    (` ` +
+      (f.sis === '2014'
+        ? 'Você usa os PV da besta; ao zerar, volta com o dano restante.'
+        : 'Você mantém seus PV e ganha ' + L.temp + ' PV temporários ao se transformar.') +
+      `</p>
+`) +
+    (` ` +
+      (fm && f.sis === '2014'
+        ? `<div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><span>PV da forma</span><button class="btn sm" data-a="formapv" data-v="-1">−</button>` +
+          `<b>${f.forma.pv}/${fm[4]}</b><button class="btn sm" data-a="formapv" data-v="1">+</button></div>`
+        : '') +
+      `
+`) +
     ` <label for="formasel">Escolher besta</label>` +
-    `<select id="formasel" data-formasel><option value="">— escolher —</option>${B.map((x, i) => (ok(x) ? `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(x[0])} · ND ${NDT(x[2])}${x[7] ? ' · voo' : ''}${x[8] ? ' · natação' : ''}</option>` : '')).join('')}</select>${bloco}</div>`
+    (`<select id="formasel" data-formasel><option value="">— escolher —</option>` +
+      B.map((x, i) =>
+        ok(x)
+          ? `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(x[0])} · ND ${NDT(x[2])}${x[7] ? ' · voo' : ''}${x[8] ? ' · natação' : ''}</option>`
+          : ''
+      ).join('') +
+      `</select>${bloco}</div>`)
   );
 }

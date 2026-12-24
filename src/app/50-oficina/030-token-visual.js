@@ -46,8 +46,10 @@ function tokPrevHTML(f, px, img) {
     im = img !== undefined ? img : f.tokImg || f.foto;
   return (
     `<span class="tkprev" style="width:${px}px;height:${px}px"><span class="tkr ${anelCls(f.tokAnel)}" style="${anelVars(cor, f.tokAnel)}">` +
-    `<span class="tki" style="${im ? `background-image:url('${okImg(im)}')${im === f.foto ? fotoBgEst(f) : ''}` : `background:${esc(cor)};font-size:${Math.round(px / 3)}px`}">${
-      im
+    (`<span class="tki" style="` +
+      (im ? `background-image:url('${okImg(im)}')${im === f.foto ? fotoBgEst(f) : ''}` : `background:${esc(cor)};font-size:${Math.round(px / 3)}px`) +
+      `">` +
+      (im
         ? ''
         : esc(
             String(f.nome || '?')
@@ -57,8 +59,8 @@ function tokPrevHTML(f, px, img) {
               .join('')
               .slice(0, 2)
               .toUpperCase()
-          )
-    }</span>` +
+          )) +
+      `</span>`) +
     `</span></span>`
   );
 }

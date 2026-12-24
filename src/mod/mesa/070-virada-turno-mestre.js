@@ -227,7 +227,17 @@ function efCardHTML(t, pode) {
   if (MP.v2 === false) return '';
   const L = efsDe(t);
   if (!L.length && !pode) return '';
-  return `${L.map(e => `<div class="efl"><span><b>⏱ ${esc(e.n)}</b> <span class="mute">${esc([efDetalhe(e), efResta(e)].filter(Boolean).join(' · '))}</span>` + `</span>${pode ? `<button class="x" data-a="eftira" data-id="${esc(t.id)}" data-v="${esc(e.id)}" aria-label="Encerrar ${esc(e.n)}">×</button>` : ''}</div>`).join('')}${pode && cbOn('efx') ? `<button class="btn sm ghost" data-a="efnovo" data-v="${esc(t.id)}" style="margin-top:6px" title="Condição, dano ou bônus que acaba sozinho">⏱` + ` Efeito com duração</button>` : ''}`;
+  return (
+    L.map(
+      e =>
+        `<div class="efl"><span><b>⏱ ${esc(e.n)}</b> <span class="mute">${esc([efDetalhe(e), efResta(e)].filter(Boolean).join(' · '))}</span>` +
+        `</span>${pode ? `<button class="x" data-a="eftira" data-id="${esc(t.id)}" data-v="${esc(e.id)}" aria-label="Encerrar ${esc(e.n)}">×</button>` : ''}</div>`
+    ).join('') +
+    (pode && cbOn('efx')
+      ? `<button class="btn sm ghost" data-a="efnovo" data-v="${esc(t.id)}" style="margin-top:6px" title="Condição, dano ou bônus que acaba sozinho">⏱` +
+        ` Efeito com duração</button>`
+      : '')
+  );
 }
 function efModalHTML(t) {
   const al = [...MP.alvos].filter(id => MP.toks.has(id) && id !== t.id),
@@ -240,8 +250,13 @@ function efModalHTML(t) {
   return (
     `<h3>⏱ Efeito com duração</h3><p class="mute" style="margin:0 0 8px">Em <b>${esc(mpInfo(t).nome)}</b>. Acaba sozinho durante o combate.</p>
 ` +
-    ` ${al.length ? `<label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px"><input type="checkbox" id="efx-al" style="width:20px;min-height:20px">` + ` Aplicar também aos ${al.length} alvo(s) marcados</label>` : ''}
-` +
+    (` ` +
+      (al.length
+        ? `<label class="row" style="gap:8px;cursor:pointer;margin:0 0 8px"><input type="checkbox" id="efx-al" style="width:20px;min-height:20px">` +
+          ` Aplicar também aos ${al.length} alvo(s) marcados</label>`
+        : '') +
+      `
+`) +
     ` <div>` +
     `<label for="efx-n">Nome</label><input id="efx-n" maxlength="60" placeholder="Ex.: Veneno da aranha"></div>
  <label style="margin-top:8px">Condições</label>` +
@@ -257,7 +272,9 @@ function efModalHTML(t) {
     `<option value="10|ini|src" selected>1 minuto (10 rodadas)</option><option value="rod">Número de rodadas…</option>` +
     (`<option value="">Até alguém tirar</option></select></div><div><label for="efx-r">Rodadas</label><input id="efx-r" type="number" min="1"` +
       ` max="600" inputmode="numeric" value="3">`) +
-    `</div><div><label for="efx-s">Quem causou</label><select id="efx-s">${os.map(x => `<option value="${esc(x.id)}"${x.id === pad.id ? ' selected' : ''}>${esc(mpInfo(x).nome)}</option>`).join('')}</select>` +
+    (`</div><div><label for="efx-s">Quem causou</label><select id="efx-s">` +
+      os.map(x => `<option value="${esc(x.id)}"${x.id === pad.id ? ' selected' : ''}>${esc(mpInfo(x).nome)}</option>`).join('') +
+      `</select>`) +
     `</div></div>
  <div class="mini" style="margin-top:8px"><div><label for="efx-pe">Dano ou cura por turno</label>` +
     `<input id="efx-pe" placeholder="Ex.: 1d6"></div><div><label for="efx-pt">Tipo</label><select id="efx-pt">` +
@@ -265,7 +282,9 @@ function efModalHTML(t) {
     `</div><div><label for="efx-pq">Quando</label><select id="efx-pq"><option value="ini">No começo do turno</option>` +
     `<option value="fim">No fim do turno</option></select></div></div>
  <div class="mini" style="margin-top:8px">` +
-    `<div><label for="efx-sa">Salvaguarda encerra</label><select id="efx-sa"><option value="">Não</option>${A.map(a => `<option value="${a}">${AN[a]}</option>`).join('')}</select>` +
+    (`<div><label for="efx-sa">Salvaguarda encerra</label><select id="efx-sa"><option value="">Não</option>` +
+      A.map(a => `<option value="${a}">${AN[a]}</option>`).join('') +
+      `</select>`) +
     `</div><div><label for="efx-sc">CD</label><input id="efx-sc" type="number" min="1" max="40" inputmode="numeric" value="13">` +
     `</div><div><label for="efx-sq">Quando</label><select id="efx-sq"><option value="fim">No fim do turno</option>` +
     (`<option value="ini">No começo do turno</option></select></div></div>
@@ -590,11 +609,16 @@ function prepHTML(t) {
     ` começo do próximo turno de ${esc(mpInfo(t).nome)}.</p>
  <div class="prepf">` +
     `<div><label for="pp-g">Quando</label><select id="pp-g">${PREP_G.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>` +
-    `</div><div id="pp-mb"><label for="pp-m">Distância</label><select id="pp-m">${[1.5, 3, 6, 9, 18, 36].map(x => `<option value="${x}">a até ${String(x).replace('.', ',')} m</option>`).join('')}</select>` +
-    `</div><div id="pp-ab"><label for="pp-a">Quem</label><select id="pp-a"><option value="">Qualquer inimigo</option>${L.map(x => `<option value="${esc(x.id)}">${esc(nomeVisto(x))}</option>`).join('')}</select>` +
+    (`</div><div id="pp-mb"><label for="pp-m">Distância</label><select id="pp-m">` +
+      [1.5, 3, 6, 9, 18, 36].map(x => `<option value="${x}">a até ${String(x).replace('.', ',')} m</option>`).join('') +
+      `</select>`) +
+    (`</div><div id="pp-ab"><label for="pp-a">Quem</label><select id="pp-a"><option value="">Qualquer inimigo</option>` +
+      L.map(x => `<option value="${esc(x.id)}">${esc(nomeVisto(x))}</option>`).join('') +
+      `</select>`) +
     `</div><div id="pp-tb" hidden><label for="pp-t">Qual é o gatilho</label><input id="pp-t" maxlength="80" placeholder="Ex.: alguém abrir a porta">` +
     (`</div>
- <div><label for="pp-r">O que fazer</label><select id="pp-r">${A_ ? `<optgroup label="Um ataque">${A_}</optgroup>` : ''}${M_ ? `<optgroup label="Uma magia">${M_}</optgroup>` : ''}<option` +
+ <div><label for="pp-r">O que fazer</label><select id="pp-r">${A_ ? `<optgroup label="Um ataque">${A_}</optgroup>` : ''}` +
+      `${M_ ? `<optgroup label="Uma magia">${M_}</optgroup>` : ''}<option` +
       ` value="x">Outra coisa</option>`) +
     (`</select></div><div id="pp-xb"${O.length ? ' hidden' : ''}><label for="pp-x">Descreva</label><input id="pp-x" maxlength="80" placeholder="Ex.:` +
       ` puxar a alavanca, correr para a porta">`) +
@@ -783,8 +807,11 @@ function oaCard(o, so) {
       : '');
   const h =
     `<p style="margin:0 0 8px;font-size:14px"><b>${esc(nomeVisto(A_))}</b> ${o.mot ? esc(o.mot.tx) : 'saiu do alcance de'} <b>${esc(i.nome)}</b>.` +
-    ` ${o.mot ? esc(o.mot.d) : 'Gasta a reação.'}${E.membro && E.membro !== SBuser.id ? ' <span class="mute">O jogador também recebeu o aviso; use aqui se ele não puder.</span>' : ''}</p>` +
-    (`<div class="row" style="gap:6px;flex-wrap:wrap">${b || `<button class="btn sm pri" data-a="oaatk" data-v="${esc(o.id)}" data-k="-1">⚡ Marcar reação</button>`}<button` +
+    (` ${o.mot ? esc(o.mot.d) : 'Gasta a reação.'}` +
+      (E.membro && E.membro !== SBuser.id ? ' <span class="mute">O jogador também recebeu o aviso; use aqui se ele não puder.</span>' : '') +
+      `</p>`) +
+    (`<div class="row" style="gap:6px;flex-wrap:wrap">` +
+      `${b || `<button class="btn sm pri" data-a="oaatk" data-v="${esc(o.id)}" data-k="-1">⚡ Marcar reação</button>`}<button` +
       ` class="btn sm ghost" data-a="oanao" data-v="${esc(o.id)}">Deixar passar</button>`) +
     `</div>`;
   return so ? h : `<div class="card" style="margin:0 0 8px"><b>⚡ ${o.mot ? esc(o.mot.n) : 'Ataque de oportunidade'}</b>${h}</div>`;
@@ -932,10 +959,15 @@ function monEspHTML(t) {
   if (!L.length) return msg;
   return (
     msg +
-    `<div class="chips" style="margin-top:6px">${L.map(([g, i, x, u]) => {
-      const ok = monLivre(t, g, i).ok;
-      return `<button class="chip${ok ? ' on' : ''}" data-a="monrec" data-id="${esc(t.id)}" data-v="${g}.${i}" title="Toque para mudar" style="font-size:12px">${ok ? '✓' : '⏳'} ${esc(x.n.replace(/\s*\(.*/, ''))}</button>`;
-    }).join('')}</div>`
+    (`<div class="chips" style="margin-top:6px">` +
+      L.map(([g, i, x, u]) => {
+        const ok = monLivre(t, g, i).ok;
+        return (
+          `<button class="chip${ok ? ' on' : ''}" data-a="monrec" data-id="${esc(t.id)}" data-v="${g}.${i}" title="Toque para mudar" style="font-size:12px">` +
+          `${ok ? '✓' : '⏳'} ${esc(x.n.replace(/\s*\(.*/, ''))}</button>`
+        );
+      }).join('') +
+      `</div>`)
   );
 }
 const leVez = () => {
@@ -973,7 +1005,16 @@ function leHTML() {
         n = (+m.leN || 3) - (+muDe(t).le || 0);
       return (
         `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:8px"><b style="flex:1">👑 ${esc(mpInfo(t).nome)}: ação lendária</b>` +
-        (`<span class="mute" style="font-size:13px">${n} de ${+m.leN || 3}</span></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${m.le.map((x, i) => (x.n ? `<button class="btn sm" data-a="leusa" data-id="${esc(t.id)}" data-i="${i}" title="${esc(x.t || '')}"${monLivre(t, 'le', i).ok ? '' : ' disabled'}>${esc(x.n)}</button>` : '')).join('')}<button` +
+        (`<span class="mute" style="font-size:13px">${n} de ${+m.leN || 3}</span></div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">` +
+          m.le
+            .map((x, i) =>
+              x.n
+                ? `<button class="btn sm" data-a="leusa" data-id="${esc(t.id)}" data-i="${i}" title="${esc(x.t || '')}"` +
+                  `${monLivre(t, 'le', i).ok ? '' : ' disabled'}>${esc(x.n)}</button>`
+                : ''
+            )
+            .join('') +
+          `<button` +
           ` class="btn sm ghost" data-a="lepassa" data-id="${esc(t.id)}">Agora não</button>`) +
         `</div></div>`
       );

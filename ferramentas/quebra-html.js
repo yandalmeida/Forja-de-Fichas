@@ -1,7 +1,8 @@
 // Quebra textos longos em pedaços ligados por "+", para o código caber em linhas de até 160 caracteres sem mudar nada no que é
 // montado (juntar pedaços dá exatamente o mesmo texto):
 //   - textos com crase (HTML): `<a>..</a><b>..</b>` vira (`<a>..</a>` + `<b>..</b>`); corta de preferência entre uma tag que fecha (>)
-//     e outra que abre (<) e, se não houver, num espaço. Nada dentro dos ${...} muda; crases com etiqueta (tag`...`) ficam de fora.
+//     e outra que abre (<) e, se não houver, num espaço. Um ${...} comprido que com certeza é texto (condição com textos dos dois
+//     lados, lista com .join) vira um pedaço próprio, que o Prettier sabe quebrar. Crases com etiqueta (tag`...`) ficam de fora.
 //   - textos com aspas compridos (frases): cortados nos espaços. Ficam de fora os que não podem virar conta: chaves de objeto,
 //     nomes em import/export e diretivas como 'use strict'.
 // Depois rode o Prettier para arrumar a indentação. Uso: node ferramentas/quebra-html.js <arquivo.js> [...]
@@ -9,10 +10,12 @@
 const fs = require('fs');
 const acorn = require('acorn');
 const walk = require('acorn-walk');
+const { textoCerto } = require('./texto-certo');
 
 const LIMITE = 160; // só mexe em textos que passam disso
 const PEDACO = 100; // tamanho a partir do qual um pedaço pode ser cortado no próximo "><"
 const PEDACO_ESPACO = 130; // sem "><" por perto, corta num espaço a partir deste tamanho
+const CONTA = 60; // ${...} a partir deste tamanho vira um pedaço próprio
 const FRASE = 110; // textos com aspas maiores que isto são cortados nos espaços
 
 /* lê o arquivo; num módulo de várias partes, o "export {a, b}" cita nomes de outro arquivo: troca por "void  {a, b}" (mesmo
@@ -26,6 +29,12 @@ function ler(fonte) {
    ou diretiva. Os pais de cada nó são anotados para saber onde ele está. */
 function achaCortaveis(fonte) {
   const ast = ler(fonte);
+  const emLinhaLonga = no => {
+    const inicio = fonte.lastIndexOf('\n', no.start) + 1;
+    const fim = fonte.indexOf('\n', no.end);
+    const linhas = fonte.slice(inicio, fim < 0 ? fonte.length : fim).split('\n');
+    return linhas.some(l => l.length > LIMITE);
+  };
   const naoPode = new Set();
   const achados = [];
   walk.fullAncestor(ast, (no, _estado, pais) => {
@@ -44,13 +53,17 @@ function achaCortaveis(fonte) {
     if (no.type === 'Literal' && typeof no.value === 'string' && no.end - no.start > FRASE) achados.push(no);
     void pai;
   });
-  return achados.filter(no => !naoPode.has(no));
+  return achados.filter(no => !naoPode.has(no) && emLinhaLonga(no));
 }
 
 /* corta um texto com crase; devolve o código novo ou null se não houver onde cortar */
 function cortarCrase(fonte, no) {
   const pedacos = [];
   let atual = '';
+  const fechaPedaco = () => {
+    if (atual) pedacos.push('`' + atual + '`');
+    atual = '';
+  };
   no.quasis.forEach((q, i) => {
     const cru = fonte.slice(q.start, q.end);
     let inicio = 0;
@@ -60,21 +73,25 @@ function cortarCrase(fonte, no) {
       const noEspaco = cru[k] === ' ' && cru[k - 1] !== '\\' && cru[k - 1] !== ' ';
       const tamanho = atual.length + (k - inicio);
       if ((entreTags && tamanho > PEDACO) || (noEspaco && tamanho > PEDACO_ESPACO)) {
-        pedacos.push(atual + cru.slice(inicio, k));
-        atual = '';
+        atual += cru.slice(inicio, k);
+        fechaPedaco();
         inicio = k;
       }
     }
     atual += cru.slice(inicio);
-    if (i < no.expressions.length) {
-      const ex = no.expressions[i];
-      atual += '${' + fonte.slice(ex.start, ex.end) + '}';
+    const conta = no.expressions[i];
+    if (!conta) return;
+    const codigo = fonte.slice(conta.start, conta.end);
+    if (codigo.length > CONTA && textoCerto(conta)) {
+      fechaPedaco();
+      pedacos.push('(' + codigo + ')');
+      return;
     }
+    if (atual.length + codigo.length > PEDACO_ESPACO) fechaPedaco();
+    atual += '${' + codigo + '}';
   });
-  pedacos.push(atual);
-  const cheios = pedacos.filter(p => p !== '');
-  if (cheios.length < 2) return null;
-  return '(' + cheios.map(p => '`' + p + '`').join(' + ') + ')';
+  fechaPedaco();
+  return pedacos.length < 2 ? null : '(' + pedacos.join(' + ') + ')';
 }
 
 /* corta um texto com aspas nos espaços (o espaço fica no fim do pedaço de cima) */

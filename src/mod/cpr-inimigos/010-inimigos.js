@@ -87,13 +87,15 @@ function geradorHTML() {
     .join('');
   const escolhido = gerador.tipo && cpIniDe(gerador.tipo);
   return (
-    `<div class="cpger"><h3>🎲 Gerar inimigos</h3><p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro, dos criados pela Forja no mesmo formato (◆) e dos PNJs da sua Oficina (✦).` +
+    `<div class="cpger"><h3>🎲 Gerar inimigos</h3><p class="mute" style="margin-top:0">Os números vêm dos inimigos prontos do livro, dos` +
+    ` criados pela Forja no mesmo formato (◆) e dos PNJs da sua Oficina (✦).` +
     ` Cada um ganha um apelido. Depois, toque num token e use <b>Editar inimigo</b> para ajustar.</p>` +
     `<label>Encontro pronto</label><div class="chips">${encontrosHTML()}</div>` +
     `<label>Nível</label><div class="chips">${niveis}</div><label style="margin-top:10px">Tipo</label><div class="chips cpgtipos">${tipos}</div>` +
     `<p class="mute cpgres">${escolhido ? cpIniResumo(escolhido.k) : lista.length + ' tipos nesse nível: cada token sorteia um.'}</p>` +
     `<div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label>Quantos<input id="cpg-q" type="number" min="1" max="12" value="${gerador.quantos}"` +
-    ` inputmode="numeric" style="width:90px"></label><label class="row" style="gap:6px;align-items:center"><input type="checkbox" id="cpg-oc"${gerador.escondidos ? ' checked' : ''}>` +
+    (` inputmode="numeric" style="width:90px"></label><label class="row" style="gap:6px;align-items:center">` +
+      `<input type="checkbox" id="cpg-oc"${gerador.escondidos ? ' checked' : ''}>`) +
     ` Escondidos dos jogadores</label></div>` +
     `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-a="fechamodal">Fechar</button>` +
     `<button class="btn pri" data-a="cpgGera"${lista.length ? '' : ' disabled'}>🎲 Gerar e pôr no mapa</button></div></div>`
@@ -217,7 +219,8 @@ function editorHTML(token) {
     `<div class="cpger"><h3>✏ Editar inimigo</h3><div class="cpe-grade">${campo('nome', 'Nome', mpInfo(token).nome, 'text', ' maxlength="40"')}` +
     `${campo('hp', 'PV agora', dados.hp ?? dados.max ?? '')}${campo('max', 'PV máximo', dados.max ?? '')}${campo('ca', 'PB do corpo', dados.ca ?? '')}` +
     `${campo('cab', 'PB da cabeça', dados.cab ?? '')}${campo('ref', 'REF', dados.ref ?? '')}${campo('esq', 'Evasão (base)', dados.esq ?? '')}` +
-    `${campo('mov', 'MOV', dados.mov ?? '')}${campo('tco', 'TCO', dados.tco ?? '')}<label>Nível (se guardar como PNJ)<select id="cpe-nivel">${niveis}</select></label></div>` +
+    (`${campo('mov', 'MOV', dados.mov ?? '')}${campo('tco', 'TCO', dados.tco ?? '')}<label>Nível (se guardar como PNJ)<select id="cpe-nivel">` +
+      `${niveis}</select></label></div>`) +
     `<h4 style="margin:14px 0 6px">Armas</h4>${armas.slice(0, MAXIMO_DE_ARMAS).map(armaHTML).join('')}` +
     `<label style="margin-top:10px">Nota<textarea id="cpe-nota" maxlength="300" rows="2">${esc(dados.nota || '')}</textarea></label>` +
     `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" data-a="fechamodal">Cancelar</button>` +
@@ -413,11 +416,15 @@ Object.assign(act, {
 
 {
   const estilo = document.createElement('style');
-  estilo.textContent = `.cpger label{display:grid;gap:4px;font-size:13px}.cpger label.row{display:flex}.cpger input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:0}.cpger .chips{gap:6px;flex-wrap:wrap}.cpgres{font-size:13px;margin:10px 0}
+  estilo.textContent =
+    `.cpger label{display:grid;gap:4px;font-size:13px}.cpger label.row{display:flex}.cpger input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:0}.cpger` +
+    ` .chips{gap:6px;flex-wrap:wrap}.cpgres{font-size:13px;margin:10px 0}
 .cpe-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.cpe-arma{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:end}
+.cpe-arma{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px` +
+    ` solid var(--line);align-items:end}
 .cpe-arma>label:nth-child(1),.cpe-arma>label:nth-child(2){grid-column:span 2}
-@media (max-width:640px){.cpe-arma{grid-template-columns:1fr 1fr}.cpe-arma>label:nth-child(1),.cpe-arma>label:nth-child(2){grid-column:1/-1}}`;
+@media (max-width:640px){.cpe-arma{grid-template-columns:1fr` +
+    ` 1fr}.cpe-arma>label:nth-child(1),.cpe-arma>label:nth-child(2){grid-column:1/-1}}`;
   document.head.appendChild(estilo);
 }
 

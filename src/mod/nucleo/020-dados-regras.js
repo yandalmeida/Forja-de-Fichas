@@ -39,7 +39,12 @@ function munModalHTML(f, i) {
   return (
     `<h3>🎯 Munição de ${esc(w.nome)}</h3><p class="mute" style="margin:0 0 8px">Cada ataque com a arma gasta 1 do inventário.</p>` +
     (`<div><label for="mu-s">De onde sai</label><select id="mu-s" data-mus><option value="novo"${sel === 'novo' ? ' selected' : ''}>➕ Criar` +
-      ` munição nova</option>${A_.length ? `<optgroup label="Munição no inventário">${A_.map((o, j) => (!cur_ && !j ? op(o).replace('">', '" selected>') : op(o))).join('')}</optgroup>` : ''}${B_.length ? `<optgroup label="Outros itens">${B_.map(op).join('')}</optgroup>` : ''}<option` +
+      (` munição nova</option>` +
+        (A_.length
+          ? `<optgroup label="Munição no inventário">${A_.map((o, j) => (!cur_ && !j ? op(o).replace('">', '" selected>') : op(o))).join('')}</optgroup>`
+          : '') +
+        (B_.length ? `<optgroup label="Outros itens">${B_.map(op).join('')}</optgroup>` : '') +
+        `<option`) +
       ` value="nao"${w.mun === '' ? ' selected' : ''}>Não contar munição desta arma</option>`) +
     `</select></div>
  <div class="mini" id="mu-nv" style="margin-top:8px"${sel === 'novo' ? '' : ' hidden'}>` +

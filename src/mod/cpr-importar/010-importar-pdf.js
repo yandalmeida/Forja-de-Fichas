@@ -817,7 +817,9 @@ async function cpPdfAbre(arq) {
     const D = await CPI.M.pdfLe(arq); /* as funções de leitura de PDF vêm do módulo src/mod/importar */
     if (!Object.keys(D.c).length && D.t.length < 12)
       throw {
-        m: 'Esse PDF não tem texto: é uma foto ou um escaneamento, e o site não lê imagens. Use o PDF preenchido no computador, ou crie a ficha pelo passo a passo.'
+        m:
+          'Esse PDF não tem texto: é uma foto ou um escaneamento, e o site não lê imagens. Use ' +
+          'o PDF preenchido no computador, ou crie a ficha pelo passo a passo.'
       };
     const O = cpPdfEntende(D);
     if (O.achou < 5) throw { m: 'Abri o PDF, mas não reconheci uma ficha de Cyberpunk RED nele. Pode ser outro documento ou uma folha em branco.' };
@@ -828,7 +830,8 @@ async function cpPdfAbre(arq) {
     if (!p) return;
     p.innerHTML =
       esc((e && e.m) || 'Não consegui ler esse PDF.') +
-      `<span class="row" style="margin-top:14px;gap:8px"><button class="btn" data-a="importar">Tentar outro arquivo</button><button class="btn ghost" data-a="nova">Criar do zero</button></span>`;
+      (`<span class="row" style="margin-top:14px;gap:8px"><button class="btn" data-a="importar">Tentar outro arquivo</button>` +
+        `<button class="btn ghost" data-a="nova">Criar do zero</button></span>`);
   }
 }
 const CPI = { R: null };
@@ -873,7 +876,8 @@ function cpiAvisos(O) {
       );
     if (emp * 10 - soma !== O.hum)
       A.push(
-        `Humanidade ${O.hum} de ${emp * 10}: o cyberware reconhecido soma ${soma} de perda; a diferença (${emp * 10 - soma - O.hum > 0 ? '−' : '+'}${Math.abs(emp * 10 - soma - O.hum)}) fica no saldo de Humanidade da aba Cyberware.`
+        `Humanidade ${O.hum} de ${emp * 10}: o cyberware reconhecido soma ${soma} de perda; a diferença (` +
+          `${emp * 10 - soma - O.hum > 0 ? '−' : '+'}${Math.abs(emp * 10 - soma - O.hum)}) fica no saldo de Humanidade da aba Cyberware.`
       );
   }
   const sem = O.cyber.filter(y => !y.k).map(y => y.n);
@@ -892,24 +896,51 @@ function cpiResumo(O) {
     nf = Object.keys(O.fluxo).length,
     ne = O.equip ? O.equip.split('\n').length : 0,
     A = cpiAvisos(O);
-  return `<ul class="cpiex">${li('Armas', O.armas.map(a => esc(a.n) + (a.dano ? ' ' + esc(a.dano) : '')).join(' · '))}${li('Armadura', arm)}${li('Cyberware', O.cyber.map(y => esc(y.n)).join(' · '))}${li('Equipamento', ne ? ne + ' ite' + (ne === 1 ? 'm' : 'ns') : '')}
- ${li('Fluxovida', nf ? nf + ' resposta' + (nf === 1 ? '' : 's') : '')}${li('Recursos', [O.eb ? O.eb + ' eb' : '', O.pm ? O.pm + ' PM' : '', O.casa ? esc(O.casa) : '', O.vida ? esc(O.vida) : ''].filter(Boolean).join(' · '))}${li('Humanidade', O.hum != null ? O.hum : '')}</ul>
- ${A.length ? `<div class="info cpiav">${A.map(a => `<p>${esc(a)}</p>`).join('')}</div>` : ''}`;
+  return (
+    `<ul class="cpiex">${li('Armas', O.armas.map(a => esc(a.n) + (a.dano ? ' ' + esc(a.dano) : '')).join(' · '))}${li('Armadura', arm)}` +
+    `${li('Cyberware', O.cyber.map(y => esc(y.n)).join(' · '))}${li('Equipamento', ne ? ne + ' ite' + (ne === 1 ? 'm' : 'ns') : '')}
+ ` +
+    `${li('Fluxovida', nf ? nf + ' resposta' + (nf === 1 ? '' : 's') : '')}` +
+    `${li('Recursos', [O.eb ? O.eb + ' eb' : '', O.pm ? O.pm + ' PM' : '', O.casa ? esc(O.casa) : '', O.vida ? esc(O.vida) : ''].filter(Boolean).join(' · '))}` +
+    `${li('Humanidade', O.hum != null ? O.hum : '')}</ul>
+ ` +
+    (A.length ? `<div class="info cpiav">${A.map(a => `<p>${esc(a)}</p>`).join('')}</div>` : '')
+  );
 }
 function cpPdfTela() {
   const O = CPI.R,
     faltaAt = CP_AT.filter(k => O.at[k] == null),
     nP = Object.keys(O.per).length + O.perE.length;
-  modal(`<div class="pimp"><h3>Conferir a ficha</h3><p class="mute" style="margin:0 0 10px">Confira o que o site leu. ${faltaAt.length ? 'Os atributos em destaque não foram achados: preencha.' : 'Todos os atributos foram achados.'}</p>
- <div class="cpof"><label>Nome<input id="cpi-nome" value="${esc(O.nome || '')}"></label><label>Papel<select id="cpi-papel"><option value="">— escolher —</option>${Object.entries(
-   CPR.PAPEIS
- )
-   .map(([k, p]) => `<option value="${k}"${O.papel === k ? ' selected' : ''}>${esc(p.n)}</option>`)
-   .join('')}</select></label><label>Habilidade do Papel<input id="cpi-hab" type="number" min="1" max="10" value="${O.hab || 4}"></label></div>
- <div class="cpiat">${CPR.AT.map(([k, s]) => `<label class="${O.at[k] == null ? 'piq' : ''}">${s}<input id="cpi-${k}" type="number" min="1" max="10" inputmode="numeric" value="${O.at[k] || ''}"></label>`).join('')}</div>
- <p style="margin:12px 0 4px"><b>${nP} perícia${nP === 1 ? '' : 's'} lida${nP === 1 ? '' : 's'}</b></p><p class="mute cpiper">${[...Object.entries(O.per).map(([k, v]) => (cpPerDe(k) || [0, k])[1] + ' ' + v), ...O.perE.map(e => (cpPerDe(e.k) || [0, e.k])[1] + (e.d ? ' (' + esc(e.d) + ')' : '') + ' ' + e.nv)].join(' · ') || 'Nenhuma.'}</p>
- ${O.molde ? cpiResumo(O) : O.notas ? '<p class="mute" style="font-size:13px">O resto do texto do PDF vai para as Notas da ficha.</p>' : ''}
- <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpiCria">Criar ficha</button></div></div>`);
+  modal(
+    `<div class="pimp"><h3>Conferir a ficha</h3><p class="mute" style="margin:0 0 10px">Confira o que o site leu. ` +
+      (faltaAt.length ? 'Os atributos em destaque não foram achados: preencha.' : 'Todos os atributos foram achados.') +
+      `</p>
+ <div class="cpof"><label>Nome<input id="cpi-nome" value="${esc(O.nome || '')}"></label><label>Papel<select id="cpi-papel">` +
+      `<option value="">— escolher —</option>` +
+      Object.entries(CPR.PAPEIS)
+        .map(([k, p]) => `<option value="${k}"${O.papel === k ? ' selected' : ''}>${esc(p.n)}</option>`)
+        .join('') +
+      `</select></label><label>Habilidade do Papel<input id="cpi-hab" type="number" min="1" max="10" value="${O.hab || 4}">` +
+      `</label></div>
+ <div class="cpiat">` +
+      CPR.AT.map(
+        ([k, s]) =>
+          `<label class="${O.at[k] == null ? 'piq' : ''}">${s}<input id="cpi-${k}" type="number" min="1" max="10" inputmode="numeric" value="${O.at[k] || ''}"></label>`
+      ).join('') +
+      `</div>
+ <p style="margin:12px 0 4px"><b>${nP} perícia${nP === 1 ? '' : 's'} lida${nP === 1 ? '' : 's'}</b>` +
+      `</p><p class="mute cpiper">` +
+      ([
+        ...Object.entries(O.per).map(([k, v]) => (cpPerDe(k) || [0, k])[1] + ' ' + v),
+        ...O.perE.map(e => (cpPerDe(e.k) || [0, e.k])[1] + (e.d ? ' (' + esc(e.d) + ')' : '') + ' ' + e.nv)
+      ].join(' · ') || 'Nenhuma.') +
+      `</p>
+ ` +
+      `${O.molde ? cpiResumo(O) : O.notas ? '<p class="mute" style="font-size:13px">O resto do texto do PDF vai para as Notas da ficha.</p>' : ''}
+` +
+      ` <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
+      `<button class="btn pri" data-a="cpiCria">Criar ficha</button></div></div>`
+  );
 }
 
 Object.assign(act, {

@@ -26,7 +26,10 @@ function cpAgarraBotoesHTML(ficha, alvo) {
     <button class="btn sm" data-a="cpEstrangular" title="Dano igual à TCO direto nos PV">✋ Estrangular (${tco})</button>
     <button class="btn sm" data-a="cpDerrubar" title="Dano igual à TCO direto nos PV; acaba o agarramento">⬇ Derrubar (${tco})</button>
     <button class="btn sm ghost" data-a="cpAgarraSoltar">Soltar</button></div>`;
-  return `<div class="row cpatqb cpagarra"><button class="btn sm ghost" data-a="cpAgarrar" title="DES + Briga + 1d10 dos dois lados; precisa de uma mão livre">✋ Agarrar</button></div>`;
+  return (
+    `<div class="row cpatqb cpagarra"><button class="btn sm ghost" data-a="cpAgarrar" title="DES + Briga + 1d10 dos dois lados; precisa de` +
+    ` uma mão livre">✋ Agarrar</button></div>`
+  );
 }
 
 let cpTemSup = false;
@@ -37,7 +40,12 @@ function cpAtqModalHTML(pre) {
     f = minhaFicha(),
     alvos = [...MP.alvos].map(id => MP.toks.get(id)).filter(t => t && (!src || t.id !== src.id));
   if (!src)
-    return `<h3>🎯 Atacar</h3><p>${SES.souMestre ? 'Selecione no mapa o token do PNJ que vai atacar (ou ponha o seu token).' : 'Ponha o seu token no mapa primeiro (Tokens → Meu token).'}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button></div>`;
+    return (
+      `<h3>🎯 Atacar</h3><p>` +
+      (SES.souMestre ? 'Selecione no mapa o token do PNJ que vai atacar (ou ponha o seu token).' : 'Ponha o seu token no mapa primeiro (Tokens → Meu token).') +
+      `</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Fechar</button>` +
+      `</div>`
+    );
   const rede = cpPelaNet(src),
     pnj = !src.membro,
     WS = pnj ? (src.dados || {}).armas || [] : [],
@@ -72,53 +80,114 @@ function cpAtqModalHTML(pre) {
     ? alvos
         .map(t => {
           const cv = cpCobEntre(src, t);
-          return `<li><div class="cpalvo"><b>${esc(mpInfo(t).nome)}</b><span class="cpdist">${cpMetros(src, t)} m</span></div><div class="cpatqd">${chips(t)}${cpCobEh(t) ? `<span class="cpdvc cob">${t.dados.veic ? `Veículo: ${+t.dados.hp || 0}/${+t.dados.max || 0} PDE, não esquiva; mire num ponto fraco (−8) para dobrar o dano` : `🧱 Cobertura: ${+t.dados.hp || 0}/${+t.dados.max || 0} PV, não esquiva`}</span>` : ''}${cv ? `<span class="cpdvc cob">🧱 Atrás de ${esc(mpInfo(cv).nome)} (${+cv.dados.hp || 0} PV): tiro à distância acerta a cobertura; explosivo só passa se a destruir</span>` : ''}</div></li>`;
+          return (
+            `<li><div class="cpalvo"><b>${esc(mpInfo(t).nome)}</b><span class="cpdist">${cpMetros(src, t)} m</span>` +
+            `</div><div class="cpatqd">${chips(t)}` +
+            (cpCobEh(t)
+              ? `<span class="cpdvc cob">` +
+                (t.dados.veic
+                  ? `Veículo: ${+t.dados.hp || 0}/${+t.dados.max || 0} PDE, não esquiva; mire num ponto fraco (−8) para dobrar o dano`
+                  : `🧱 Cobertura: ${+t.dados.hp || 0}/${+t.dados.max || 0} PV, não esquiva`) +
+                `</span>`
+              : '') +
+            (cv
+              ? `<span class="cpdvc cob">🧱 Atrás de ${esc(mpInfo(cv).nome)} (${+cv.dados.hp || 0} PV): tiro à distância acerta a cobertura; explosivo` +
+                ` só passa se a destruir</span>`
+              : '') +
+            `</div></li>`
+          );
         })
         .join('')
     : '';
-  return `<div id="cpatqm"><h3>🎯 Atacar com ${esc(mpInfo(src).nome)}</h3>
- ${alvos.length ? `<div class="cpatqh">Alvo${alvos.length > 1 ? 's' : ''}</div><ul class="cpatqa">${alvoTx}</ul>` : '<div class="info" style="margin:0 0 10px">Marque o alvo no mapa primeiro: toque no token e use 🎯.</div>'}
- ${rede ? cpRedeArmasHTML(src, WS, W0, f) : pnj && WS.length ? `<label class="cpatqw">Arma do PNJ<select id="cpq-w">${WS.map((w, i) => `<option value="${i}"${W0 === w ? ' selected' : ''}>${esc(w.n)} · ${esc(w.dano)} · base ${w.base}${w.cap ? ' · ' + (+w.mun || 0) + '/' + w.cap : ''}</option>`).join('')}<option value="-1"${pre && pre.w === -1 ? ' selected' : ''}>Outra (preencher abaixo)</option></select></label>` : ''}
- ${
-   pnj
-     ? `<div class="cpof"${rede ? ' hidden' : ''}><label>Arma<input id="cpq-n" value="${esc(W0 ? W0.n : (pre && pre.n) || '')}" placeholder="Ex.: Pistola pesada"></label><label>Tipo<select id="cpq-t">${Object.entries(
-         CP_DVT
-       )
-         .map(([k, v]) => `<option value="${k}"${W0 && W0.tp === k ? ' selected' : ''}>${v[0]}${um ? ' · ' + dvTx(k, um) : ''}</option>`)
-         .join('')}${Object.entries(CP_CC)
-         .map(([k, v]) => `<option value="${k}"${W0 && W0.tp === k ? ' selected' : ''}>${v[0]}${um ? ' · ' + dvTx(k, um) : ''}</option>`)
-         .join('')}</select></label>
-  <label>Base de ataque <small>REF ou DES + perícia</small><input id="cpq-b" type="number" inputmode="numeric" value="${esc(String(W0 ? W0.base : (src.dados || {}).atq || 12))}"></label><label>Dano<input id="cpq-d" value="${esc(W0 ? W0.dano : (src.dados || {}).dano || '3d6')}" placeholder="3d6"></label></div>`
-     : armas.length
-       ? `<label class="cpatqw">Arma<select id="cpq-i">${armas.map(([i, a]) => `<option value="${i}"${pre && +pre.i === i ? ' selected' : ''}>${esc(a.n || 'Arma')}${a.dano ? ' · ' + esc(a.dano) : ''}${a.cap ? ' · ' + (+a.mun || 0) + '/' + a.cap : ''}${um && dvTx(cpArmaTipo(a), um) ? ' · ' + dvTx(cpArmaTipo(a), um) : ''}</option>`).join('')}</select></label>`
-       : '<p>Escolha o seu personagem de Cyberpunk na aba Mesa.</p>'
- }
- ${!pnj && f && ehCpr(f) && f.cp.at.sor - f.cp.sorUsada > 0 ? `<label class="cpatqw">Gastar Sorte <small>+1 no ataque por ponto · tem ${f.cp.at.sor - f.cp.sorUsada}</small><input id="cpq-s" type="number" inputmode="numeric" min="0" max="${f.cp.at.sor - f.cp.sorUsada}" value="0"></label>` : ''}
-${(() => {
-  const A = pnj
-    ? W0
-    : (() => {
-        const x = armas.find(([i]) => pre && +pre.i === i) || armas[0];
-        return x && x[1];
-      })();
-  if (!A) return '';
-  const tp = pnj ? A.tp : cpArmaTipo(A),
-    M = cpModos(A, tp);
-  cpTemSup = M.some(m => m[0] === 'sup');
-  return cpArea(tp)
-    ? '<p class="cpnota">💥 Explosivo: acerta todos numa área de 10 × 10 m (5 × 5 quadrados) em volta do alvo. Dano rolado uma vez; quem tem REF 8 ou mais pode esquivar. Se errar, cai em outro ponto perto do alvo.' +
-        (tp === 'arremesso' ? ' Arremesso: DES + Atletismo, até 25 m.' : '') +
-        '</p>' +
-        (tp === 'granada' && !pnj ? cpGranSelHTML() : '')
-    : M.length
-      ? `<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>${M.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('')}</select></label>`
-      : '';
-})()}${pnj ? cpGranSelHTML(true) : ''}
- ${um && um.dados && um.dados.veic ? '<label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar num ponto fraco <small>−8 no ataque; o dano no veículo é dobrado</small></span></label>' : cpMiraSelectHTML()}
- ${cpVisibilidadeSelectHTML()}
- ${pnj && src.dados && src.dados.veic ? `<button class="btn" data-a="cpVeicBate"${alvos.length ? '' : ' disabled'}>💥 Bater nos alvos marcados (6d6 em todos)</button>` : ''}
+  return (
+    `<div id="cpatqm"><h3>🎯 Atacar com ${esc(mpInfo(src).nome)}</h3>
+ ` +
+    (alvos.length
+      ? `<div class="cpatqh">Alvo${alvos.length > 1 ? 's' : ''}</div><ul class="cpatqa">${alvoTx}</ul>`
+      : '<div class="info" style="margin:0 0 10px">Marque o alvo no mapa primeiro: toque no token e use 🎯.</div>') +
+    `
+ ` +
+    `${rede ? cpRedeArmasHTML(src, WS, W0, f) : pnj && WS.length ? `<label class="cpatqw">Arma do PNJ<select id="cpq-w">` + WS.map((w, i) => `<option value="${i}"${W0 === w ? ' selected' : ''}>${esc(w.n)} · ${esc(w.dano)} · base ${w.base}${w.cap ? ' · ' + (+w.mun || 0) + '/' + w.cap : ''}</option>`).join('') + `<option value="-1"${pre && pre.w === -1 ? ' selected' : ''}>Outra (preencher abaixo)</option></select>` + `</label>` : ''}
+` +
+    ` ` +
+    (pnj
+      ? `<div class="cpof"${rede ? ' hidden' : ''}><label>Arma<input id="cpq-n" value="${esc(W0 ? W0.n : (pre && pre.n) || '')}" placeholder="Ex.:` +
+        ` Pistola pesada"></label><label>Tipo<select id="cpq-t">` +
+        Object.entries(CP_DVT)
+          .map(([k, v]) => `<option value="${k}"${W0 && W0.tp === k ? ' selected' : ''}>${v[0]}${um ? ' · ' + dvTx(k, um) : ''}</option>`)
+          .join('') +
+        Object.entries(CP_CC)
+          .map(([k, v]) => `<option value="${k}"${W0 && W0.tp === k ? ' selected' : ''}>${v[0]}${um ? ' · ' + dvTx(k, um) : ''}</option>`)
+          .join('') +
+        `</select></label>
+  <label>Base de ataque <small>REF ou DES + perícia</small><input id="cpq-b" type="number" inputmode="numeric" value="` +
+        `${esc(String(W0 ? W0.base : (src.dados || {}).atq || 12))}"></label><label>Dano<input id="cpq-d" value="` +
+        `${esc(W0 ? W0.dano : (src.dados || {}).dano || '3d6')}" placeholder="3d6"></label></div>`
+      : armas.length
+        ? `<label class="cpatqw">Arma<select id="cpq-i">` +
+          armas
+            .map(
+              ([i, a]) =>
+                `<option value="${i}"${pre && +pre.i === i ? ' selected' : ''}>${esc(a.n || 'Arma')}${a.dano ? ' · ' + esc(a.dano) : ''}` +
+                `${a.cap ? ' · ' + (+a.mun || 0) + '/' + a.cap : ''}` +
+                (um && dvTx(cpArmaTipo(a), um) ? ' · ' + dvTx(cpArmaTipo(a), um) : '') +
+                `</option>`
+            )
+            .join('') +
+          `</select></label>`
+        : '<p>Escolha o seu personagem de Cyberpunk na aba Mesa.</p>') +
+    `
+ ` +
+    (!pnj && f && ehCpr(f) && f.cp.at.sor - f.cp.sorUsada > 0
+      ? `<label class="cpatqw">Gastar Sorte <small>+1 no ataque por ponto · tem ${f.cp.at.sor - f.cp.sorUsada}</small>` +
+        `<input id="cpq-s" type="number" inputmode="numeric" min="0" max="${f.cp.at.sor - f.cp.sorUsada}" value="0">` +
+        `</label>`
+      : '') +
+    `
+` +
+    `${(() => {
+      const A = pnj
+        ? W0
+        : (() => {
+            const x = armas.find(([i]) => pre && +pre.i === i) || armas[0];
+            return x && x[1];
+          })();
+      if (!A) return '';
+      const tp = pnj ? A.tp : cpArmaTipo(A),
+        M = cpModos(A, tp);
+      cpTemSup = M.some(m => m[0] === 'sup');
+      return cpArea(tp)
+        ? '<p class="cpnota">💥 Explosivo: acerta todos numa área de 10 × 10 m (5 × 5 quadrados) ' +
+            'em volta do alvo. Dano rolado uma vez; quem tem REF 8 ou mais pode esquivar. Se errar, ' +
+            'cai em outro ponto perto do alvo.' +
+            (tp === 'arremesso' ? ' Arremesso: DES + Atletismo, até 25 m.' : '') +
+            '</p>' +
+            (tp === 'granada' && !pnj ? cpGranSelHTML() : '')
+        : M.length
+          ? `<label class="cpatqw">Modo de disparo<select id="cpq-m"><option value="">Tiro normal</option>` +
+            M.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('') +
+            `</select></label>`
+          : '';
+    })()}` +
+    `${pnj ? cpGranSelHTML(true) : ''}
+ ` +
+    `${um && um.dados && um.dados.veic ? '<label class="cpchk cpatqc"><input type="checkbox" id="cpq-cab"><span>Mirar num ponto ' + 'fraco <small>−8 no ataque; o dano no veículo é dobrado</small></span></label>' : cpMiraSelectHTML()}
+` +
+    ` ${cpVisibilidadeSelectHTML()}
+ ` +
+    (pnj && src.dados && src.dados.veic
+      ? `<button class="btn" data-a="cpVeicBate"${alvos.length ? '' : ' disabled'}>💥 Bater nos alvos marcados (6d6 em todos)</button>`
+      : '') +
+    `
  ${!pnj && f && ehCpr(f) && um ? cpAgarraBotoesHTML(f, um) : ''}
- <div class="row cpatqb">${!pnj && f && ehCpr(f) && um ? '<button class="btn ghost" data-a="cpEncarada" title="FRI + Reputação + 1d10 dos dois lados">👁 Encarada</button>' : ''}<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"${(alvos.length || cpTemSup) && (pnj || armas.length) ? '' : ' disabled'}>🎯 Rolar ataque</button></div></div>`;
+ <div class="row cpatqb">` +
+    (!pnj && f && ehCpr(f) && um
+      ? '<button class="btn ghost" data-a="cpEncarada" title="FRI + Reputação + 1d10 dos dois ' + 'lados">👁 Encarada</button>'
+      : '') +
+    `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="cpAtqVai"` +
+    ((alvos.length || cpTemSup) && (pnj || armas.length) ? '' : ' disabled') +
+    `>🎯 Rolar ataque</button></div></div>`
+  );
 }
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
 async function cpAtqVai() {
@@ -310,7 +379,10 @@ async function cpAtqVai() {
         .map(t => mpInfo(t).nome);
     const det =
       cpConta(r, termos) +
-      `<div class="cpres esp"><span>Fogo de supressão: ${viz.length ? '<b>' + viz.map(esc).join(', ') + '</b>' : 'ninguém'} a até 25 m (a pé, fora de cobertura e à vista) rola VON + Concentração + 1d10 contra <b>${r.total}</b>. Quem perder usa o próximo movimento para se proteger.</span></div>`;
+      (`<div class="cpres esp"><span>Fogo de supressão: ` +
+        (viz.length ? '<b>' + viz.map(esc).join(', ') + '</b>' : 'ninguém') +
+        ` a até 25 m (a pé, fora de cobertura e à vista) rola VON + Concentração + 1d10 contra <b>${r.total}</b>. Quem perder usa o próximo movimento` +
+        ` para se proteger.</span></div>`);
     sesPublica({ label: 'Supressão · ' + mpInfo(src).nome, total: r.total, det, nat: r.implode ? 1 : undefined });
     show({ label: 'Fogo de supressão', total: r.total, det, mudo: true, fica: true });
     return true;

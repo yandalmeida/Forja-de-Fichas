@@ -202,7 +202,14 @@ const optsSelo = (L, sel, o) => {
     .filter(([g]) => G[g].length)
     .map(
       ([g, n]) =>
-        `<optgroup label="${n}">${G[g].map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (livroN(v.pk) === v.n ? '' : livroTag(v.pk, o)))}</option>`).join('')}</optgroup>`
+        `<optgroup label="${n}">` +
+        G[g]
+          .map(
+            ([k, v]) =>
+              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (livroN(v.pk) === v.n ? '' : livroTag(v.pk, o)))}</option>`
+          )
+          .join('') +
+        `</optgroup>`
     )
     .join('');
 };

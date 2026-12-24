@@ -577,9 +577,19 @@ function tkaMon(m, S_) {
 function tkGenHTML() {
   return (
     `<details id="tk-gen" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">🧩 Tokens genéricos (${TKGEN.length})</summary>` +
-    `<div style="margin-top:6px"><div class="chips" style="gap:4px;margin-bottom:6px"><button class="chip on" data-a="tkgcat" data-v="">Todos</button>${TKGEN_CATS.map(c => `<button class="chip" data-a="tkgcat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>` +
+    (`<div style="margin-top:6px"><div class="chips" style="gap:4px;margin-bottom:6px"><button class="chip on" data-a="tkgcat" data-v="">Todos</button>` +
+      TKGEN_CATS.map(c => `<button class="chip" data-a="tkgcat" data-v="${esc(c)}">${esc(c)}</button>`).join('') +
+      `</div>`) +
     `<input id="tk-gq" type="search" placeholder="🔎 Procurar (ex.: cavalo, baú)" aria-label="Procurar token genérico" style="margin-bottom:6px">` +
-    `<div class="tkgrid" id="tk-gl">${TKGEN.map((x, i) => `<div class="tkg" data-c="${esc(x[0])}" data-n="${esc(semAc(x[1]))}"><button data-a="tkgcria" data-i="${i}" title="Colocar ${esc(x[1])} no mapa">` + (`<img class="tkgi" data-tka="${i}" alt=""><span class="tkgn">${esc(x[1])}</span></button><button class="tkgs" data-a="tkgsalva" data-i="${i}"` + ` title="Guardar na sua biblioteca" aria-label="Guardar ${esc(x[1])} na biblioteca">⭐</button>`) + `</div>`).join('')}</div>` +
+    (`<div class="tkgrid" id="tk-gl">` +
+      TKGEN.map(
+        (x, i) =>
+          `<div class="tkg" data-c="${esc(x[0])}" data-n="${esc(semAc(x[1]))}"><button data-a="tkgcria" data-i="${i}" title="Colocar ${esc(x[1])} no mapa">` +
+          (`<img class="tkgi" data-tka="${i}" alt=""><span class="tkgn">${esc(x[1])}</span></button><button class="tkgs" data-a="tkgsalva" data-i="${i}"` +
+            ` title="Guardar na sua biblioteca" aria-label="Guardar ${esc(x[1])} na biblioteca">⭐</button>`) +
+          `</div>`
+      ).join('') +
+      `</div>`) +
     `<p class="mute" style="font-size:12px;margin:6px 0 0">Usa a quantidade e o "ocultar" abaixo. ⭐ guarda na sua biblioteca para personalizar.</p>` +
     `</div></details>`
   );

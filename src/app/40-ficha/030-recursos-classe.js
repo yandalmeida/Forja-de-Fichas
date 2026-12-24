@@ -10,31 +10,93 @@ function recursosHTML(f, c) {
   const rs = allRes(f, c),
     fora = RO && f.id === RO_ID ? [] : Object.keys(f.rsx || {}).filter(k => f.rsx[k].off),
     remH = fora.length
-      ? `<div style="margin-top:10px"><small class="mute">Removidos (toque para trazer de volta)</small><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${fora.map(k => feTagR('resvolta', k, f.rsx[k].off)).join('')}</div>` +
+      ? `<div style="margin-top:10px"><small class="mute">Removidos (toque para trazer de volta)</small><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">` +
+        `${fora.map(k => feTagR('resvolta', k, f.rsx[k].off)).join('')}</div>` +
         `</div>`
       : '';
   if (!rs.length && !remH) return '';
-  return `<div class="card"><h3>Recursos de classe e espécie</h3>${rs
-    .map(r => {
-      const u = Math.min(r.max, +(f.res[r.id] || 0)),
-        left = r.max - u;
-      let ctl = '';
-      if (r.pool)
-        ctl =
-          `<div class="pool"><input type="number" inputmode="numeric" min="0" max="${r.max}" value="${left}" data-pool="${r.id}" data-max="${r.max}"` +
-          ` aria-label="${esc(r.n)} restante">` +
-          `<span class="mute">/ ${r.max}</span>${r.id === 'maos' && !RO ? `<button class="btn sm" data-a="maosUsar" ${left > 0 ? '' : 'disabled'}>Usar</button>` : ''}</div>`;
-      else if (r.max > 10)
-        ctl =
-          `<div class="step"><button data-a="resq" data-k="${r.id}" data-v="1" aria-label="Gastar">−</button><b>${left}/${r.max}</b>` +
-          `<button data-a="resq" data-k="${r.id}" data-v="-1" aria-label="Recuperar">+</button></div>`;
-      else if (r.max > 0)
-        ctl = `<div class="pips">${Array.from({ length: r.max }, (_, j) => `<button class="pip ${j < u ? 'used' : ''}" data-a="res" data-k="${r.id}" data-v="${j}" aria-label="${esc(r.n)} ${j + 1}"></button>`).join('')}</div>`;
-      return (
-        `<div class="rs"><div><b>${esc(r.n)}</b><small>${[r.info, r.rest ? RESTL[r.rest] : ''].filter(Boolean).map(esc).join(' · ')}</small>` +
-        `</div><div class="ctl">${ctl}${botoesExtrasDoRecurso(f, r, left)}${r.roll ? `<button class="btn sm" data-a="resroll" data-k="${esc(r.roll)}" data-l="${esc(r.n)}" data-r="${esc(r.id)}"${RES_USA[r.id] && left <= 0 ? ' disabled' : ''}>${esc(r.roll)}</button>` : ''}${r.id === 'interv' && f.sis === '2014' && !RO ? `<button class="btn sm" data-a="interv14"${left > 0 ? '' : ' disabled'} title="Role d100: funciona se tirar até o seu nível de clérigo">Pedir</button>` : ''}${r.id === 'pontos' && !RO ? `<button class="btn sm" data-a="fonte" title="Fonte de Magia: pontos ↔ espaços">Converter</button>` : ''}${r.id === 'insp' && !RO ? `<button class="btn sm" data-a="bidar"${left > 0 ? '' : ' disabled'} title="Ação bônus: um aliado a até 18 m ganha o dado">Dar a um aliado</button>` : ''}${r.id === 'inata' && f.sis !== '2014' && !RO ? `<button class="btn sm${f.inataOn ? ' pri' : ''}" data-a="inata"${f.inataOn || left > 0 ? '' : ' disabled'} title="1 minuto: +1 na CD` + ` e vantagem nos ataques das suas magias de feiticeiro">${f.inataOn ? 'Ligada · desligar' : 'Ativar'}</button>` : ''}${recDe(f, r) && !RO ? `<button class="btn sm" data-a="recupera" data-r="${esc(r.id)}"${left > 0 ? '' : ' disabled'}>Recuperar</button>` : ''}${(r.id === 'foco' || r.id === 'ki') && nvCl(f, 'monge') >= 5 && !RO ? `<button class="btn sm" data-a="atordoar" data-r="${r.id}"${left > 0 ? '' : ' disabled'} title="Depois de acertar: CON ou atordoado">Golpe Atordoante</button>` : ''}${botoesDeSubclasseHTML(f, r, left)}${r.id === 'canal_c' && !RO ? `${f.sis !== '2014' ? `<button class="btn sm" data-a="centelha"${left > 0 ? '' : ' disabled'} title="Ação: cura ou dano a alguém a até 9 m">Centelha</button>` : ''}<button` + ` class="btn sm" data-a="expulsar"${left > 0 ? '' : ' disabled'} title="Ação: mortos-vivos a até 9 m fazem SAB">Expulsar</button>${f.sis !== '2014' && skDe(f, 'clerigo') === 'luz' ? `<button class="btn sm" data-a="radiancia"${left > 0 ? '' : ' disabled'} title="Ação: quem você escolher a até 9 m faz CON ou sofre dano` + ` radiante">Radiância da Aurora</button>` : ''}` : ''}${r.id === 'canal_p' && f.sis !== '2014' && nvCl(f, 'paladino') >= 3 && !RO ? `<button class="btn sm" data-a="sentido"${left > 0 ? '' : ' disabled'} title="Ação bônus: celestiais, corruptores e mortos-vivos a até` + ` 18 m">Sentido Divino</button>` : ''}${r.id === 'canal_p' && f.sis !== '2014' && skDe(f, 'paladino') === 'ancioes' && !RO ? `<button class="btn sm" data-a="iranat"${left > 0 ? '' : ' disabled'} title="Ação: alvos a até 4,5 m fazem FOR ou ficam contidos">Ira da Natureza</button>` : ''}${r.id === 'sentido' && f.sis === '2014' && !RO ? `<button class="btn sm" data-a="sentido"${left > 0 ? '' : ' disabled'} title="Ação: celestiais, corruptores e mortos-vivos a até 18 m">Usar</button>` : ''}${r.id === 'canal_p' && f.sis !== '2014' && f.classes.some(x => x.c === 'paladino' && +x.n >= 9) && !RO ? `<button class="btn sm" data-a="abjurar"${left > 0 ? '' : ' disabled'} title="Ação: SAB ou amedrontado por 1 minuto">Abjurar Inimigos</button>` : ''}${r.ipw ? `<button class="btn sm" data-a="ipuse" data-v="${esc(r.ipw)}"${!r.max || left > 0 ? '' : ' disabled'}>Usar</button>` : ''}${r.ipw || (RO && f.id === RO_ID) ? '' : `<button class="x" data-a="resed" data-v="${esc(r.id)}" aria-label="Editar ${esc(r.n)}" title="Editar nome e usos">✎</button>`}</div>` +
-        `</div>`
-      );
-    })
-    .join('')}${remH}</div>`;
+  return (
+    `<div class="card"><h3>Recursos de classe e espécie</h3>` +
+    rs
+      .map(r => {
+        const u = Math.min(r.max, +(f.res[r.id] || 0)),
+          left = r.max - u;
+        let ctl = '';
+        if (r.pool)
+          ctl =
+            `<div class="pool"><input type="number" inputmode="numeric" min="0" max="${r.max}" value="${left}" data-pool="${r.id}" data-max="${r.max}"` +
+            ` aria-label="${esc(r.n)} restante">` +
+            (`<span class="mute">/ ${r.max}</span>` +
+              (r.id === 'maos' && !RO ? `<button class="btn sm" data-a="maosUsar" ${left > 0 ? '' : 'disabled'}>Usar</button>` : '') +
+              `</div>`);
+        else if (r.max > 10)
+          ctl =
+            `<div class="step"><button data-a="resq" data-k="${r.id}" data-v="1" aria-label="Gastar">−</button><b>${left}/${r.max}</b>` +
+            `<button data-a="resq" data-k="${r.id}" data-v="-1" aria-label="Recuperar">+</button></div>`;
+        else if (r.max > 0)
+          ctl =
+            `<div class="pips">` +
+            Array.from(
+              { length: r.max },
+              (_, j) => `<button class="pip ${j < u ? 'used' : ''}" data-a="res" data-k="${r.id}" data-v="${j}" aria-label="${esc(r.n)} ${j + 1}"></button>`
+            ).join('') +
+            `</div>`;
+        return (
+          `<div class="rs"><div><b>${esc(r.n)}</b><small>${[r.info, r.rest ? RESTL[r.rest] : ''].filter(Boolean).map(esc).join(' · ')}</small>` +
+          (`</div><div class="ctl">${ctl}${botoesExtrasDoRecurso(f, r, left)}` +
+            (r.roll
+              ? `<button class="btn sm" data-a="resroll" data-k="${esc(r.roll)}" data-l="${esc(r.n)}" data-r="${esc(r.id)}"` +
+                `${RES_USA[r.id] && left <= 0 ? ' disabled' : ''}>${esc(r.roll)}</button>`
+              : '') +
+            (r.id === 'interv' && f.sis === '2014' && !RO
+              ? `<button class="btn sm" data-a="interv14"${left > 0 ? '' : ' disabled'} title="Role d100: funciona se tirar até o seu nível de clérigo">Pedir</button>`
+              : '') +
+            (r.id === 'pontos' && !RO ? `<button class="btn sm" data-a="fonte" title="Fonte de Magia: pontos ↔ espaços">Converter</button>` : '') +
+            (r.id === 'insp' && !RO
+              ? `<button class="btn sm" data-a="bidar"${left > 0 ? '' : ' disabled'} title="Ação bônus: um aliado a até 18 m ganha o dado">Dar a um aliado</button>`
+              : '') +
+            (r.id === 'inata' && f.sis !== '2014' && !RO
+              ? `<button class="btn sm${f.inataOn ? ' pri' : ''}" data-a="inata"${f.inataOn || left > 0 ? '' : ' disabled'} title="1 minuto: +1 na CD` +
+                ` e vantagem nos ataques das suas magias de feiticeiro">${f.inataOn ? 'Ligada · desligar' : 'Ativar'}</button>`
+              : '') +
+            (recDe(f, r) && !RO ? `<button class="btn sm" data-a="recupera" data-r="${esc(r.id)}"${left > 0 ? '' : ' disabled'}>Recuperar</button>` : '') +
+            ((r.id === 'foco' || r.id === 'ki') && nvCl(f, 'monge') >= 5 && !RO
+              ? `<button class="btn sm" data-a="atordoar" data-r="${r.id}"${left > 0 ? '' : ' disabled'} title="Depois de acertar: CON ou atordoado">Golpe Atordoante</button>`
+              : '') +
+            `${botoesDeSubclasseHTML(f, r, left)}` +
+            (r.id === 'canal_c' && !RO
+              ? (f.sis !== '2014'
+                  ? `<button class="btn sm" data-a="centelha"${left > 0 ? '' : ' disabled'} title="Ação: cura ou dano a alguém a até 9 m">Centelha</button>`
+                  : '') +
+                `<button` +
+                (` class="btn sm" data-a="expulsar"${left > 0 ? '' : ' disabled'} title="Ação: mortos-vivos a até 9 m fazem SAB">Expulsar</button>` +
+                  (f.sis !== '2014' && skDe(f, 'clerigo') === 'luz'
+                    ? `<button class="btn sm" data-a="radiancia"${left > 0 ? '' : ' disabled'} title="Ação: quem você escolher a até 9 m faz CON ou sofre dano` +
+                      ` radiante">Radiância da Aurora</button>`
+                    : ''))
+              : '') +
+            (r.id === 'canal_p' && f.sis !== '2014' && nvCl(f, 'paladino') >= 3 && !RO
+              ? `<button class="btn sm" data-a="sentido"${left > 0 ? '' : ' disabled'} title="Ação bônus: celestiais, corruptores e mortos-vivos a até` +
+                ` 18 m">Sentido Divino</button>`
+              : '') +
+            (r.id === 'canal_p' && f.sis !== '2014' && skDe(f, 'paladino') === 'ancioes' && !RO
+              ? `<button class="btn sm" data-a="iranat"${left > 0 ? '' : ' disabled'} title="Ação: alvos a até 4,5 m fazem FOR ou ficam contidos">Ira da Natureza</button>`
+              : '') +
+            (r.id === 'sentido' && f.sis === '2014' && !RO
+              ? `<button class="btn sm" data-a="sentido"${left > 0 ? '' : ' disabled'} title="Ação: celestiais, corruptores e mortos-vivos a até 18 m">Usar</button>`
+              : '') +
+            (r.id === 'canal_p' && f.sis !== '2014' && f.classes.some(x => x.c === 'paladino' && +x.n >= 9) && !RO
+              ? `<button class="btn sm" data-a="abjurar"${left > 0 ? '' : ' disabled'} title="Ação: SAB ou amedrontado por 1 minuto">Abjurar Inimigos</button>`
+              : '') +
+            (r.ipw ? `<button class="btn sm" data-a="ipuse" data-v="${esc(r.ipw)}"${!r.max || left > 0 ? '' : ' disabled'}>Usar</button>` : '') +
+            (r.ipw || (RO && f.id === RO_ID)
+              ? ''
+              : `<button class="x" data-a="resed" data-v="${esc(r.id)}" aria-label="Editar ${esc(r.n)}" title="Editar nome e usos">✎</button>`) +
+            `</div>`) +
+          `</div>`
+        );
+      })
+      .join('') +
+    `${remH}</div>`
+  );
 }

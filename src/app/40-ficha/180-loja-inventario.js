@@ -289,7 +289,12 @@ function totalDaCesta() {
 function cartaoDaLojaHTML(x) {
   return (
     `<div class="lj-it" data-rar="${esc(x.rar || '')}"><div class="lj-ic" aria-hidden="true">${x.ic}</div>` +
-    `<div><b>${esc(x.n)}</b>${x.en ? ` <i class="mute" style="font-size:12.5px">${esc(x.en.split(' / ')[0])}</i>` : ''}${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}${x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : ''}${x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : ''}</div>` +
+    (`<div><b>${esc(x.n)}</b>` +
+      (x.en ? ` <i class="mute" style="font-size:12.5px">${esc(x.en.split(' / ')[0])}</i>` : '') +
+      `${x.r ? `<small>${esc(x.r)}</small>` : ''}<div class="lj-meta">${x.rar ? `<span class="lj-rar">${esc(x.rar)}</span>` : ''}` +
+      (x.kg ? `<span>${String(x.kg).replace('.', ',')} kg</span>` : '') +
+      (x.base ? `<span>+ ${x.base === 'a' ? 'armadura' : 'arma'} base</span>` : '') +
+      `</div>`) +
     (`</div><div class="lj-pe"><b>${x.pr ? precoTexto(x.pr) : '—'}</b><button class="btn sm" data-a="ljadd" data-v="${esc(x.id)}" aria-label="Pôr` +
       ` ${esc(x.n)} na cesta">+ Cesta</button>`) +
     `</div></div>`
@@ -311,22 +316,24 @@ function cestaHTML(f) {
   return (
     `<h4><span>Cesta ${LOJA.cesta.length ? `<span class="mute" style="font-size:13px">(${LOJA.cesta.reduce((a, l) => a + l.q, 0)})</span>` : ''}</span>` +
     `<button class="btn sm ghost" data-a="ljver" aria-expanded="${!!LOJA.ab}">${LOJA.ab ? 'Esconder' : 'Ver itens'}</button>` +
-    (`</h4><div class="lj-lista">${
-      LOJA.cesta.length
+    (`</h4><div class="lj-lista">` +
+      (LOJA.cesta.length
         ? LOJA.cesta
             .map(
               (l, i) =>
                 `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
-                (`<button class="x" data-a="ljdel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>${
-                  l.base === 'w'
-                    ? `<select data-ljbase="${i}" aria-label="Arma base">${WP.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('')}</select>`
+                (`<button class="x" data-a="ljdel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>` +
+                  (l.base === 'w'
+                    ? `<select data-ljbase="${i}" aria-label="Arma base">` +
+                      WP.map((x, j) => `<option value="${j}"${+l.b === j ? ' selected' : ''}>${x[0]} (${x[1]})</option>`).join('') +
+                      `</select>`
                     : l.base === 'a'
                       ? `<select data-ljbase="${i}" aria-label="Armadura base">${armDoModo(F())
                           .filter(([q]) => q !== 'nenhuma')
                           .map(([q, v]) => `<option value="${q}"${l.b === q ? ' selected' : ''}>${v[0]} (CA ${v[1]})</option>`)
                           .join('')}</select>`
-                      : ''
-                }<div` +
+                      : '') +
+                  `<div` +
                   ` class="row" style="justify-content:space-between">`) +
                 `<span class="lj-q"><button data-a="ljq" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span>` +
                 (`<button data-a="ljq" data-v="${i}" data-k="1" aria-label="Mais">+</button></span><label class="row" style="gap:4px;font-size:12.5px"` +
@@ -336,14 +343,23 @@ function cestaHTML(f) {
                 `</div></div>`
             )
             .join('')
-        : '<p class="lj-vazio">Toque em “+ Cesta” nos itens que quer levar. Dá para mudar o preço de cada um aqui.</p>'
-    }</div>
+        : '<p class="lj-vazio">Toque em “+ Cesta” nos itens que quer levar. Dá para mudar o preço de cada um aqui.</p>') +
+      `</div>
 ` +
       ` <div class="lj-fim">`) +
-    `<div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LOJA.pagar ? 'on' : ''}">💰 Descontar d${ehSw(f) ? 'os créditos' : 'as moedas'}</button>` +
+    (`<div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LOJA.pagar ? 'on' : ''}">💰 Descontar` +
+      ` d${ehSw(f) ? 'os créditos' : 'as moedas'}</button>`) +
     `<button data-a="ljpag" data-v="0" class="${LOJA.pagar ? '' : 'on'}">Pegar sem custo</button></div>
  <div class="lj-tot">` +
-    (`<span>Total</span><b>${precoTexto(tot)}</b></div>${LOJA.pagar ? `<div class="mute${depois ? '' : ' lj-falta'}" style="font-size:12.5px">${depois ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc') : '<span style="color:var(--acc);font-weight:700">Faltam ' + precoTexto((tot * 100 - tem) / 100) + '</span>'}</div>` : ''}
+    (`<span>Total</span><b>${precoTexto(tot)}</b></div>` +
+      (LOJA.pagar
+        ? `<div class="mute${depois ? '' : ' lj-falta'}" style="font-size:12.5px">` +
+          (depois
+            ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc')
+            : '<span style="color:var(--acc);font-weight:700">Faltam ' + precoTexto((tot * 100 - tem) / 100) + '</span>') +
+          `</div>`
+        : '') +
+      `
 ` +
       ` <button class="btn pri" data-a="ljok"${LOJA.cesta.length && (!LOJA.pagar || depois) ? '' : ' disabled'}>Levar para a ficha</button>`) +
     `</div>`

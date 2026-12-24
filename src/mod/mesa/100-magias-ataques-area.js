@@ -153,12 +153,33 @@ function aoeBoxHTML() {
   return (
     `<div class="card aoecard"><div class="row" style="gap:8px;align-items:center"><b style="flex:1">🎯 ${esc(A.nome || 'Área')}</b>` +
     (`<span class="chip">${esc(A.lab || '')}</span></div>
- <p class="mute" style="margin:6px 0;font-size:13px">${dica}${A.sv ? ` Salvaguarda de ${AN[A.sv]} CD ${A.cd}${A.dano ? ' · ' + esc(A.dano.expr) + (A.dano.tipo ? ' ' + esc(A.dano.tipo) : '') : ''}.` : ''}</p>
+ <p class="mute" style="margin:6px 0;font-size:13px">${dica}` +
+      (A.sv ? ` Salvaguarda de ${AN[A.sv]} CD ${A.cd}${A.dano ? ' · ' + esc(A.dano.expr) + (A.dano.tipo ? ' ' + esc(A.dano.tipo) : '') : ''}.` : '') +
+      `</p>
 ` +
-      ` <p style="margin:0 0 8px;font-size:14px">${L.length ? `<b>Atingidos (${L.length}):</b> ` + L.map(t => esc(nomeVisto(t))).join(', ') : '<span class="mute">Ninguém dentro da área ainda.</span>'}${TP.length ? `<br><small class="mute">🧱 Protegidos por parede: ${TP.map(t => esc(nomeVisto(t))).join(', ')}</small>` : ''}</p>
-` +
-      ` <div class="row" style="gap:6px;flex-wrap:wrap">${[...MP.toks.values()].some(altDe) && !A.em && A.f !== 'cone' && A.f !== 'linha' ? `<label class="row" style="gap:6px;font-size:13px;margin:0">Altura do centro <input type="number" min="0" max="300" step="1.5" value="${+A.alt || 0}"` + ` data-aoealt style="width:76px;min-height:36px"> m</label>` : ''}${A.anel ? `<button class="btn sm ghost" data-a="aoeanel">${A.f === 'circ' ? '↔ Usar como muralha' : '◯ Usar como anel (' + A.anel * 2 + ' m)'}</button>` : ''}<button` +
-      ` class="btn sm pri" data-a="aoeok"${L.length || A.z || A.zmov ? '' : ' disabled'}>${A.zmov ? '✔ Mover para cá' : A.z && (!L.length || !A.sv || A.z.semSv) ? '✔ Criar a área' : A.sv ? '✔ Confirmar e pedir salvaguardas' : '✔ Confirmar e marcar alvos'}</button>`) +
+      (` <p style="margin:0 0 8px;font-size:14px">` +
+        (L.length ? `<b>Atingidos (${L.length}):</b> ` + L.map(t => esc(nomeVisto(t))).join(', ') : '<span class="mute">Ninguém dentro da área ainda.</span>') +
+        (TP.length ? `<br><small class="mute">🧱 Protegidos por parede: ${TP.map(t => esc(nomeVisto(t))).join(', ')}</small>` : '') +
+        `</p>
+`) +
+      (` <div class="row" style="gap:6px;flex-wrap:wrap">` +
+        ([...MP.toks.values()].some(altDe) && !A.em && A.f !== 'cone' && A.f !== 'linha'
+          ? `<label class="row" style="gap:6px;font-size:13px;margin:0">Altura do centro <input type="number" min="0" max="300" step="1.5" value="${+A.alt || 0}"` +
+            ` data-aoealt style="width:76px;min-height:36px"> m</label>`
+          : '') +
+        (A.anel
+          ? `<button class="btn sm ghost" data-a="aoeanel">${A.f === 'circ' ? '↔ Usar como muralha' : '◯ Usar como anel (' + A.anel * 2 + ' m)'}</button>`
+          : '') +
+        `<button`) +
+      (` class="btn sm pri" data-a="aoeok"${L.length || A.z || A.zmov ? '' : ' disabled'}>` +
+        (A.zmov
+          ? '✔ Mover para cá'
+          : A.z && (!L.length || !A.sv || A.z.semSv)
+            ? '✔ Criar a área'
+            : A.sv
+              ? '✔ Confirmar e pedir salvaguardas'
+              : '✔ Confirmar e marcar alvos') +
+        `</button>`)) +
     `<button class="btn sm ghost" data-a="aoesem" title="Fechar a área e usar os alvos marcados com 🎯">Sem área</button>` +
     `<button class="btn sm ghost" data-a="aoecancela">Cancelar</button></div></div>`
   );
@@ -362,16 +383,36 @@ function mselBoxHTML() {
   if (!T.length && !O.length) return '';
   return (
     `<div class="card mselcard"><div class="row" style="gap:8px;align-items:center"><b style="flex:1">⬚ ${T.length + O.length} selecionado(s)</b>` +
-    `<span class="mute" style="font-size:12px">${T.length ? T.length + ' token(s)' : ''}${T.length && O.length ? ' · ' : ''}${O.length ? O.length + ' elemento(s)' : ''}</span>` +
+    (`<span class="mute" style="font-size:12px">${T.length ? T.length + ' token(s)' : ''}${T.length && O.length ? ' · ' : ''}` +
+      `${O.length ? O.length + ' elemento(s)' : ''}</span>`) +
     (`<button class="x" data-a="mselimpa" aria-label="Limpar seleção">×</button></div>
  <p class="mute" style="font-size:12px;margin:4px 0` +
       ` 8px">${MP.selTool ? 'Arraste um dos selecionados para mover todos juntos. ' : ''}Shift+clique soma ou tira da seleção.</p>
  <div class="row"` +
-      ` style="gap:6px;flex-wrap:wrap">${T.length ? `<button class="btn sm" data-a="mselalvo">🎯 Marcar como alvos</button>${sesCpr(SES) ? '' : '<button class="btn sm" data-a="mselsv">🛡 Pedir salvaguarda</button>'}` : ''}${M && T.length ? `<button class="btn sm" data-a="mselini">⚔ Rolar iniciativa</button><button class="btn sm ghost" data-a="mselocul">👁 Ocultar/mostrar</button>` + `<button class="btn sm ghost" data-a="mselbarra" title="Mostra aos jogadores só a barra de vida, sem números">❤ Barra de vida</button>` : ''}
-` +
-      ` ${podeT.length ? `<label class="mute" style="font-size:13px;margin:0">🌀 <select data-mselplano style="width:auto;min-height:34px">` + `<option value="">Mudar plano…</option>${PLANOS.map(([k, n, ic]) => `<option value="${k}">${ic} ${n}</option>`).join('')}</select>` + `</label>` : ''}
-` +
-      ` ${podeT.length + podeO.length ? `<button class="btn sm ghost" data-a="mselrm" style="color:var(--acc)">🗑 Remover (${podeT.length + podeO.length})</button>` : ''}</div>`) +
+      (` style="gap:6px;flex-wrap:wrap">` +
+        (T.length
+          ? `<button class="btn sm" data-a="mselalvo">🎯 Marcar como alvos</button>` +
+            (sesCpr(SES) ? '' : '<button class="btn sm" data-a="mselsv">🛡 Pedir salvaguarda</button>')
+          : '') +
+        (M && T.length
+          ? `<button class="btn sm" data-a="mselini">⚔ Rolar iniciativa</button><button class="btn sm ghost" data-a="mselocul">👁 Ocultar/mostrar</button>` +
+            `<button class="btn sm ghost" data-a="mselbarra" title="Mostra aos jogadores só a barra de vida, sem números">❤ Barra de vida</button>`
+          : '') +
+        `
+`) +
+      (` ` +
+        (podeT.length
+          ? `<label class="mute" style="font-size:13px;margin:0">🌀 <select data-mselplano style="width:auto;min-height:34px">` +
+            `<option value="">Mudar plano…</option>${PLANOS.map(([k, n, ic]) => `<option value="${k}">${ic} ${n}</option>`).join('')}</select>` +
+            `</label>`
+          : '') +
+        `
+`) +
+      (` ` +
+        (podeT.length + podeO.length
+          ? `<button class="btn sm ghost" data-a="mselrm" style="color:var(--acc)">🗑 Remover (${podeT.length + podeO.length})</button>`
+          : '') +
+        `</div>`)) +
     `</div>`
   );
 }
@@ -395,22 +436,42 @@ function mpAreaCard(o) {
   return (
     `<div class="card" style="margin:10px 0 0"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">` +
     `<b style="flex:1;min-width:140px">Área: ${esc(G.lab)} <span class="mute" style="font-weight:500">· de ${esc(nickMembro(o.dono))}</span>` +
-    (`</b><button class="btn sm" data-a="areaalvos" data-v="${esc(o.id)}">🎯 Marcar como alvos</button>${moPode(o) ? `${(o.dados.z && o.dados.z.mov) || (o.dados.z && SES.souMestre && !o.dados.z.em && ['circ', 'cubo'].includes(o.dados.f)) ? `<button class="btn sm" data-a="zonamove" data-v="${esc(o.id)}">✋ Mover</button>` : ''}${cbOn('zon') ? `<button class="btn sm" data-a="zonaed" data-v="${esc(o.id)}">🌀 ${o.dados.z ? 'Editar efeito' : 'Dar efeito'}</button>` : ''}<button` + ` class="btn sm ghost" data-a="arearm" data-v="${esc(o.id)}" style="color:var(--acc)">Remover</button>` : ''}<button` +
+    (`</b><button class="btn sm" data-a="areaalvos" data-v="${esc(o.id)}">🎯 Marcar como alvos</button>` +
+      (moPode(o)
+        ? ((o.dados.z && o.dados.z.mov) || (o.dados.z && SES.souMestre && !o.dados.z.em && ['circ', 'cubo'].includes(o.dados.f))
+            ? `<button class="btn sm" data-a="zonamove" data-v="${esc(o.id)}">✋ Mover</button>`
+            : '') +
+          (cbOn('zon') ? `<button class="btn sm" data-a="zonaed" data-v="${esc(o.id)}">🌀 ${o.dados.z ? 'Editar efeito' : 'Dar efeito'}</button>` : '') +
+          `<button` +
+          ` class="btn sm ghost" data-a="arearm" data-v="${esc(o.id)}" style="color:var(--acc)">Remover</button>`
+        : '') +
+      `<button` +
       ` class="x" data-a="mpdesel" aria-label="Fechar">×</button>`) +
     (`</div>${o.dados.z ? `<p style="margin:8px 0 0;font-size:13px">🌀 <b>${esc(o.dados.z.n || '')}</b> ${esc(zonaTxt(o.dados.z))}</p>` : ''}<p` +
-      ` style="margin:8px 0 0;font-size:14px">${alv.length ? '<b>Dentro da área:</b> ' + alv.map(esc).join(', ') : '<span class="mute">Nenhum token dentro.</span>'}</p>`) +
+      (` style="margin:8px 0 0;font-size:14px">` +
+        (alv.length ? '<b>Dentro da área:</b> ' + alv.map(esc).join(', ') : '<span class="mute">Nenhum token dentro.</span>') +
+        `</p>`)) +
     `</div>`
   );
 }
 function mpAreaBoxHTML() {
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">` +
-    (`<div class="seg" style="width:auto">${AREA_F.map(([k, n]) => `<button data-a="areaf" data-v="${k}" class="${(MP.areaF || 'circ') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    (`<div class="seg" style="width:auto">` +
+      AREA_F.map(([k, n]) => `<button data-a="areaf" data-v="${k}" class="${(MP.areaF || 'circ') === k ? 'on' : ''}">${n}</button>`).join('') +
+      `</div>
 ` +
-      ` <div class="row" style="gap:6px">${AREA_COR.map(c => `<button class="mtcor${(MP.areaCor || AREA_COR[0]) === c ? ' on' : ''}" data-a="areacor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</div>`) +
+      (` <div class="row" style="gap:6px">` +
+        AREA_COR.map(
+          c =>
+            `<button class="mtcor${(MP.areaCor || AREA_COR[0]) === c ? ' on' : ''}" data-a="areacor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
+        ).join('') +
+        `</div>`)) +
     (`<span style="flex:1"></span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último` +
       ` desenho, área ou parede">↶ Desfazer</button>`) +
-    (`<button class="btn sm ghost" data-a="arealimpa">Limpar minhas</button>${SES.souMestre ? '<button class="btn sm ghost" data-a="arealimpa" data-v="todas">Limpar todas</button>' : ''}<button` +
+    (`<button class="btn sm ghost" data-a="arealimpa">Limpar minhas</button>` +
+      (SES.souMestre ? '<button class="btn sm ghost" data-a="arealimpa" data-v="todas">Limpar todas</button>' : '') +
+      `<button` +
       ` class="btn sm pri" data-a="mparea">Pronto</button>`) +
     (`</div>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Arraste no mapa a partir do ponto de origem: o tamanho segue os quadrados` +
@@ -445,7 +506,9 @@ function desSVG(d, oc) {
     w = +d.w || 6,
     P = d.pts || [];
   if (!P.length) return '';
-  const st = `fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${oc ? ' stroke-dasharray="' + w * 2 + ' ' + w * 1.5 + '" opacity=".7"' : ''}`;
+  const st =
+    `fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"` +
+    (oc ? ' stroke-dasharray="' + w * 2 + ' ' + w * 1.5 + '" opacity=".7"' : '');
   if (d.k === 'livre')
     return P.length === 1
       ? `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${w / 2}" fill="${cor}"/>`
@@ -458,7 +521,8 @@ function desSVG(d, oc) {
   const an = Math.atan2(b[1] - a[1], b[0] - a[0]),
     hl = Math.max(12, w * 3);
   return (
-    `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${st}/><polyline points="${b[0] - hl * Math.cos(an - 0.45)},${b[1] - hl * Math.sin(an - 0.45)} ${b[0]},${b[1]} ${b[0] - hl * Math.cos(an + 0.45)},${b[1] - hl * Math.sin(an + 0.45)}"` +
+    `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${st}/><polyline points="${b[0] - hl * Math.cos(an - 0.45)},` +
+    `${b[1] - hl * Math.sin(an - 0.45)} ${b[0]},${b[1]} ${b[0] - hl * Math.cos(an + 0.45)},${b[1] - hl * Math.sin(an + 0.45)}"` +
     ` ${st}/>`
   );
 }
@@ -518,20 +582,32 @@ function mpDesBoxHTML() {
       .map(([k, n]) => `<button data-a="desf" data-v="${k}" class="${f === k ? 'on' : ''}">${n}</button>`)
       .join('')}</div>
 ` +
-      ` <div class="row" style="gap:6px">${DES_COR.map(c => `<button class="mtcor${(MP.desCor || DES_COR[2]) === c ? ' on' : ''}" data-a="descor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</div>
-` +
-      ` <div class="seg" style="width:auto" aria-label="Espessura">${['Fina', 'Média', 'Grossa'].map((n, i) => `<button data-a="desw" data-v="${i}" class="${(MP.desW ?? 1) === i ? 'on' : ''}">${n}</button>`).join('')}</div>
-` +
+      (` <div class="row" style="gap:6px">` +
+        DES_COR.map(
+          c =>
+            `<button class="mtcor${(MP.desCor || DES_COR[2]) === c ? ' on' : ''}" data-a="descor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
+        ).join('') +
+        `</div>
+`) +
+      (` <div class="seg" style="width:auto" aria-label="Espessura">` +
+        ['Fina', 'Média', 'Grossa'].map((n, i) => `<button data-a="desw" data-v="${i}" class="${(MP.desW ?? 1) === i ? 'on' : ''}">${n}</button>`).join('') +
+        `</div>
+`) +
       ` <label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px">`) +
-    (`<input type="checkbox" data-a="desoc"${MP.desOc ? ' checked' : ''} style="width:18px;min-height:18px"> ${SES.souMestre ? 'Só eu vejo' : 'Só eu e o mestre'}</label>
+    (`<input type="checkbox" data-a="desoc"${MP.desOc ? ' checked' : ''} style="width:18px;min-height:18px"> ` +
+      `${SES.souMestre ? 'Só eu vejo' : 'Só eu e o mestre'}</label>
 ` +
       ` <span style="flex:1">`) +
     `</span><button class="btn sm ghost" data-a="obvolta"${obLe().length ? '' : ' disabled'} title="Desfazer o último desenho, área ou parede">↶ Desfazer</button>` +
-    (`<button class="btn sm ghost" data-a="deslimpa">Apagar meus</button>${SES.souMestre ? '<button class="btn sm ghost" data-a="deslimpa" data-v="todos">Apagar todos</button>' : ''}<button` +
+    (`<button class="btn sm ghost" data-a="deslimpa">Apagar meus</button>` +
+      (SES.souMestre ? '<button class="btn sm ghost" data-a="deslimpa" data-v="todos">Apagar todos</button>' : '') +
+      `<button` +
       ` class="btn sm pri" data-a="mpdes">Pronto</button>`) +
     (`</div>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Com o desenho aberto, arrastar no mapa desenha (dois dedos ainda dão zoom).` +
-      ` A borracha apaga o que você desenhou${SES.souMestre ? ' (o mestre apaga qualquer um)' : ''}.${MO.off ? ' <b>Rode o supabase_mesa2.sql no Supabase para salvar.</b>' : ''}</p>`) +
+      (` A borracha apaga o que você desenhou${SES.souMestre ? ' (o mestre apaga qualquer um)' : ''}.` +
+        (MO.off ? ' <b>Rode o supabase_mesa2.sql no Supabase para salvar.</b>' : '') +
+        `</p>`)) +
     `</div>`
   );
 }
@@ -628,9 +704,12 @@ function gatModal(o) {
  <div class="mini"` +
       ` style="margin-top:8px">`) +
     `<div><label for="ga-q">Tamanho</label><select id="ga-q">${[1, 2, 3, 4].map(n => op(n, n + ' × ' + n, +d.q === n)).join('')}</select>` +
-    `</div><div><label for="ga-w">Quem dispara</label><select id="ga-w">${op('', 'Só personagens', d.quem !== 'todos') + op('todos', 'Qualquer token', d.quem === 'todos')}</select>` +
-    `</div></div>
- <div class="mini" style="margin-top:8px"><div><label for="ga-s">Salvaguarda</label><select id="ga-s">${op('', 'Nenhuma', !d.sv) + A.map(a => op(a, AN[a], d.sv === a)).join('')}</select>` +
+    (`</div><div><label for="ga-w">Quem dispara</label><select id="ga-w">` +
+      `${op('', 'Só personagens', d.quem !== 'todos') + op('todos', 'Qualquer token', d.quem === 'todos')}</select>`) +
+    (`</div></div>
+ <div class="mini" style="margin-top:8px"><div><label for="ga-s">Salvaguarda</label><select id="ga-s">` +
+      (op('', 'Nenhuma', !d.sv) + A.map(a => op(a, AN[a], d.sv === a)).join('')) +
+      `</select>`) +
     `</div><div><label for="ga-c">CD</label><input id="ga-c" type="number" min="1" max="40" inputmode="numeric" value="${esc(d.cd || 13)}">` +
     (`</div></div>
  <div class="mini" style="margin-top:8px"><div><label for="ga-d">Dano</label><input id="ga-d" value="${esc(d.dano || '')}"` +
@@ -644,20 +723,24 @@ function gatModal(o) {
         .join('')
     }</select>` +
     (`</div></div>
- ${[
-   ['para', 'Segura o token no lugar da armadilha', d.para],
-   ['uma', 'Dispara uma vez só', d.uma],
-   ['perg', 'Perguntar a você antes de disparar', d.perg],
-   ['voo', 'Também pega quem está voando', d.voo]
- ]
-   .map(
-     ([k, n, v]) =>
-       `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" id="ga-${k}"${v ? ' checked' : ''} style="width:20px;min-height:20px">` +
-       ` ${n}</label>`
-   )
-   .join('')}<p` +
+ ` +
+      [
+        ['para', 'Segura o token no lugar da armadilha', d.para],
+        ['uma', 'Dispara uma vez só', d.uma],
+        ['perg', 'Perguntar a você antes de disparar', d.perg],
+        ['voo', 'Também pega quem está voando', d.voo]
+      ]
+        .map(
+          ([k, n, v]) =>
+            `<label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" id="ga-${k}"${v ? ' checked' : ''} style="width:20px;min-height:20px">` +
+            ` ${n}</label>`
+        )
+        .join('') +
+      `<p` +
       ` class="mute" id="ga-st" style="font-size:13px;margin:8px 0 0">Só você vê no mapa.</p>`) +
-    (`<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">${novo ? '<span></span>' : `<button class="btn ghost" data-a="gatapaga" style="color:var(--acc)">Apagar</button>`}<span` +
+    (`<div class="row" style="justify-content:space-between;gap:8px;margin-top:12px">` +
+      (novo ? '<span></span>' : `<button class="btn ghost" data-a="gatapaga" style="color:var(--acc)">Apagar</button>`) +
+      `<span` +
       ` class="row" style="gap:8px">${!novo && d.off ? '<button class="btn" data-a="gatarma">Armar de novo</button>' : ''}<button class="btn"` +
       ` data-a="fechamodal">Cancelar</button>`) +
     `<button class="btn pri" data-a="gatsalva">Salvar</button></span></div>`
@@ -709,7 +792,8 @@ function tpRender() {
   let o = '';
   const r = c * 0.44;
   const circ = (p, cor, ic, dim) =>
-    `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${cor}" fill-opacity="${dim ? 0.12 : 0.28}" stroke="${cor}" stroke-width="${Math.max(2, 3 / z)}"${dim ? ` stroke-dasharray="${6 / z} ${4 / z}"` : ''} opacity="${dim ? 0.7 : 1}"/>` +
+    `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${cor}" fill-opacity="${dim ? 0.12 : 0.28}" stroke="${cor}" stroke-width="` +
+    `${Math.max(2, 3 / z)}"${dim ? ` stroke-dasharray="${6 / z} ${4 / z}"` : ''} opacity="${dim ? 0.7 : 1}"/>` +
     `<text x="${p.x}" y="${p.y + r * 0.32}" font-size="${r * 0.95}" text-anchor="middle" opacity="${dim ? 0.7 : 1}">${ic}</text>`;
   const lab = (p, t) =>
     `<text x="${p.x}" y="${p.y - r - 4 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}"` +
@@ -722,7 +806,12 @@ function tpRender() {
           q = c * (+d.q || 1);
         o +=
           `<g opacity="${d.off ? 0.35 : MP.gatAb ? 1 : 0.55}"><rect x="${d.x - q / 2 + 2}" y="${d.y - q / 2 + 2}" width="${q - 4}" height="${q - 4}"` +
-          ` rx="${c * 0.1}" fill="#dc2626" fill-opacity=".18" stroke="#dc2626" stroke-width="${2 / z}" stroke-dasharray="${6 / z} ${4 / z}"/>${MP.gatAb ? `<text x="${d.x}" y="${d.y + 4 / z}" font-size="${12 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` + ` font-weight="800">${esc(String(d.n || '').slice(0, 24))}</text>` : ''}</g>`;
+          (` rx="${c * 0.1}" fill="#dc2626" fill-opacity=".18" stroke="#dc2626" stroke-width="${2 / z}" stroke-dasharray="${6 / z} ${4 / z}"/>` +
+            (MP.gatAb
+              ? `<text x="${d.x}" y="${d.y + 4 / z}" font-size="${12 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}" paint-order="stroke"` +
+                ` font-weight="800">${esc(String(d.n || '').slice(0, 24))}</text>`
+              : '') +
+            `</g>`);
       });
   tps().forEach((p, i) => {
     const d = p.dados;
@@ -749,12 +838,31 @@ function tpRender() {
 function tpBoxHTML() {
   const L = tps(),
     ck = (p, k, t) =>
-      `<label class="row" style="gap:6px;margin:0;cursor:pointer;font-size:14px"><input type="checkbox" data-a="tpset" data-k="${k}" data-v="${esc(p.id)}"${p.dados[k] ? ' checked' : ''} style="width:18px;min-height:18px">` +
+      `<label class="row" style="gap:6px;margin:0;cursor:pointer;font-size:14px"><input type="checkbox" data-a="tpset" data-k="${k}" data-v="` +
+      `${esc(p.id)}"${p.dados[k] ? ' checked' : ''} style="width:18px;min-height:18px">` +
       ` ${t}</label>`;
   return (
-    `<div class="card" style="margin:0 0 8px"><b>🌀 Teleportes</b><p class="mute" style="font-size:13px;margin:4px 0 8px">${MP.tpA ? 'Agora toque na casa de <b>saída</b>. Tocar de novo na entrada cancela.' + (andares().length ? ' Para uma escada, troque de andar antes de marcar a saída.' : '') : 'Toque na casa de <b>entrada</b> e depois na de <b>saída</b>. O token que terminar ' + 'o movimento na entrada vai parar na saída.'}</p>
+    `<div class="card" style="margin:0 0 8px"><b>🌀 Teleportes</b><p class="mute" style="font-size:13px;margin:4px 0 8px">` +
+    (MP.tpA
+      ? 'Agora toque na casa de <b>saída</b>. Tocar de novo na entrada cancela.' +
+        (andares().length ? ' Para uma escada, troque de andar antes de marcar a saída.' : '')
+      : 'Toque na casa de <b>entrada</b> e depois na de <b>saída</b>. O token que terminar ' + 'o movimento na entrada vai parar na saída.') +
+    `</p>
 ` +
-    ` ${L.length ? `<div class="grid" style="gap:6px">${L.map((p, i) => `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:6px">` + (`<b style="min-width:70px">${i + 1}. ${esc(p.dados.n || 'Portal')}</b>${ck(p, 'ida', 'Ida e volta')}${ck(p, 'vis', 'Jogadores veem')}${ck(p, 'off', 'Desligado')}<button` + ` class="btn sm ghost" data-a="tpdel" data-v="${esc(p.id)}">Apagar</button>`) + `</div>`).join('')}</div>` : '<p class="mute" style="font-size:13px;margin:0">Nenhum teleporte ainda.</p>'}</div>`
+    (` ` +
+      (L.length
+        ? `<div class="grid" style="gap:6px">` +
+          L.map(
+            (p, i) =>
+              `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:6px">` +
+              (`<b style="min-width:70px">${i + 1}. ${esc(p.dados.n || 'Portal')}</b>${ck(p, 'ida', 'Ida e volta')}${ck(p, 'vis', 'Jogadores veem')}` +
+                `${ck(p, 'off', 'Desligado')}<button` +
+                ` class="btn sm ghost" data-a="tpdel" data-v="${esc(p.id)}">Apagar</button>`) +
+              `</div>`
+          ).join('') +
+          `</div>`
+        : '<p class="mute" style="font-size:13px;margin:0">Nenhum teleporte ainda.</p>') +
+      `</div>`)
   );
 }
 function tpBox() {

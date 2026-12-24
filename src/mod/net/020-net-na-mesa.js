@@ -229,15 +229,22 @@ function andarParaMestreHTML(arquitetura, andar, indice) {
   const extra =
     andar.t === 'demonio'
       ? `<select data-netcampo="dem" data-id="${id}" data-i="${indice}" aria-label="Demônio do andar ${indice + 1}">
-      ${((window.CPR && CPR.DEMONIOS) || []).map(x => `<option value="${x[0]}"${andar.dem === x[0] ? ' selected' : ''}>${x[1]} (REZ ${x[2]}, Interface ${x[3]})</option>`).join('')}</select>`
+      ` +
+        ((window.CPR && CPR.DEMONIOS) || [])
+          .map(x => `<option value="${x[0]}"${andar.dem === x[0] ? ' selected' : ''}>${x[1]} (REZ ${x[2]}, Interface ${x[3]})</option>`)
+          .join('') +
+        `</select>`
       : andar.t === 'runner'
-        ? `<div class="netprogs" role="group" aria-label="Programas do netrunner inimigo do andar ${indice + 1}">${PROGRAMAS_DE_RUNNER.map(chave => {
+        ? `<div class="netprogs" role="group" aria-label="Programas do netrunner inimigo do andar ${indice + 1}">` +
+          PROGRAMAS_DE_RUNNER.map(chave => {
             const programa = programaDoCatalogo(chave);
             const tem = (Array.isArray(andar.progs) ? andar.progs : PROGRAMAS_DO_RUNNER_PADRAO).includes(chave);
             return programa
-              ? `<label class="netpchip${tem ? ' on' : ''}"><input type="checkbox" data-netcampo="prog" data-p="${chave}" data-id="${id}" data-i="${indice}"${tem ? ' checked' : ''}>${esc(programa[1])}</label>`
+              ? `<label class="netpchip${tem ? ' on' : ''}"><input type="checkbox" data-netcampo="prog" data-p="${chave}" data-id="${id}" data-i="` +
+                  `${indice}"${tem ? ' checked' : ''}>${esc(programa[1])}</label>`
               : '';
-          }).join('')}</div>`
+          }).join('') +
+          `</div>`
         : andar.t === 'no'
           ? `<select data-netcampo="tok" data-id="${id}" data-i="${indice}" aria-label="Token que o nó do andar ${indice + 1} controla">
       <option` +
@@ -381,8 +388,15 @@ function arquiteturaHTML(arquitetura) {
     ? `<button class="btn pri" disabled>⬇ Descer</button>`
     : caminhos
         .map(
-          j => `<button class="btn pri" data-a="netDesce" data-v="${j}"${bloqueado ? ' disabled' : ''}>
-      ⬇ ${estado.andar < 0 ? 'Abrir o primeiro andar' : caminhos.length > 1 ? 'Descer para o andar ' + (j + 1) + (j !== estado.andar + 1 ? ' (ramo)' : '') : 'Descer um andar'}</button>`
+          j =>
+            `<button class="btn pri" data-a="netDesce" data-v="${j}"${bloqueado ? ' disabled' : ''}>
+      ⬇ ` +
+            (estado.andar < 0
+              ? 'Abrir o primeiro andar'
+              : caminhos.length > 1
+                ? 'Descer para o andar ' + (j + 1) + (j !== estado.andar + 1 ? ' (ramo)' : '')
+                : 'Descer um andar') +
+            `</button>`
         )
         .join('');
   const sobe = estado.andar >= 0 ? '<button class="btn ghost" data-a="netSobe">⬆ Subir</button>' : '';

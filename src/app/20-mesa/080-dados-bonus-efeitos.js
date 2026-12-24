@@ -124,8 +124,16 @@ function atkConf(alc, src, go, o = {}) {
       .slice(0, 12);
     if (!L.length) return true;
     modal(
-      `<h3>🎯 Em quem?</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Nenhum alvo marcado. Escolha um${o.varios ? ', ou cancele e marque vários com 🎯 nos tokens' : ''}.</p>` +
-        `<div class="cfgl" style="max-height:50vh;overflow:auto">${L.map(x => `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${mtTxt(x.m)}</i>${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`).join('')}</div>` +
+      `<h3>🎯 Em quem?</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Nenhum alvo marcado. Escolha um` +
+        (o.varios ? ', ou cancele e marque vários com 🎯 nos tokens' : '') +
+        `.</p>` +
+        (`<div class="cfgl" style="max-height:50vh;overflow:auto">` +
+          L.map(
+            x =>
+              `<button class="cfgi" data-a="confalvo" data-v="${esc(x.t.id)}"><b>${esc(nomeVisto(x.t))}</b><i>${mtTxt(x.m)}</i>` +
+              `${x.av ? `<small>⚠ ${esc(x.av)}</small>` : ''}</button>`
+          ).join('') +
+          `</div>`) +
         `<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-a="confok">Rolar sem alvo</button>` +
         `<button class="btn" data-a="fechamodal">Cancelar</button></div>`
     );

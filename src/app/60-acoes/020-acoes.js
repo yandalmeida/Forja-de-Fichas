@@ -31,7 +31,10 @@ function desfaz(msg, fn, ms, bt) {
     document.body.appendChild(el);
   }
   undoFn = fn;
-  el.innerHTML = `<span>${msg}</span>${bt === '' ? '' : `<button data-a="undo">${bt || 'Desfazer'}</button>`}<button class="ux" data-a="undofecha" aria-label="Fechar">×</button>`;
+  el.innerHTML =
+    `<span>${msg}</span>` +
+    (bt === '' ? '' : `<button data-a="undo">${bt || 'Desfazer'}</button>`) +
+    `<button class="ux" data-a="undofecha" aria-label="Fechar">×</button>`;
   requestAnimationFrame(() => el.classList.add('on'));
   clearTimeout(undoT);
   undoT = setTimeout(() => {

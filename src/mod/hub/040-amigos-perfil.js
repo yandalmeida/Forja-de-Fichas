@@ -42,7 +42,14 @@ const MEDALHAS = {
   jogador_10: { icone: '🎲', nome: 'Rodado', texto: 'Jogou em dez mesas.', nivel: 'prata', auto: true, como: 'Jogue em dez mesas.' },
   fichas_5: { icone: '📜', nome: 'Elenco', texto: 'Criou cinco personagens.', nivel: 'bronze', auto: true, como: 'Crie cinco personagens.' },
   fichas_20: { icone: '📚', nome: 'Galeria', texto: 'Criou vinte personagens.', nivel: 'prata', auto: true, como: 'Crie vinte personagens.' },
-  artesao: { icone: '🧱', nome: 'Artesão', texto: 'Compartilhou uma criação da Oficina.', nivel: 'prata', auto: true, como: 'Compartilhe uma criação da Oficina.' }
+  artesao: {
+    icone: '🧱',
+    nome: 'Artesão',
+    texto: 'Compartilhou uma criação da Oficina.',
+    nivel: 'prata',
+    auto: true,
+    como: 'Compartilhe uma criação da Oficina.'
+  }
 };
 const NIVEIS = [
   ['lenda', 'Lenda'],
@@ -84,7 +91,10 @@ function meuCartaoHTML() {
   const p = amigos.perfil;
   const status = p.status || 'online';
   const botoes = Object.entries(STATUS_TX)
-    .map(([k, t]) => `<button data-a="perfilstatus" data-v="${k}" class="${status === k ? 'on' : ''}" aria-pressed="${status === k}"><i data-st="${k}"></i>${t}</button>`)
+    .map(
+      ([k, t]) =>
+        `<button data-a="perfilstatus" data-v="${k}" class="${status === k ? 'on' : ''}" aria-pressed="${status === k}"><i data-st="${k}"></i>${t}</button>`
+    )
     .join('');
   const sistemas = (p.sistemas || []).map(s => `<span class="hubTag" data-s="${s}">${SIGLA[s]}</span>`).join('');
   return (
@@ -131,7 +141,10 @@ async function carregaPerfil() {
       const sistemas = Object.entries(hubFichasPorSistema())
         .filter(([, n]) => n > 0)
         .map(([s]) => s);
-      resposta = await SB.from('perfis').insert({ nome: (nickDe(SBuser) || 'Aventureiro').slice(0, 40), sistemas }).select(colunas).single();
+      resposta = await SB.from('perfis')
+        .insert({ nome: (nickDe(SBuser) || 'Aventureiro').slice(0, 40), sistemas })
+        .select(colunas)
+        .single();
       meuCodigo = await SB.rpc('meu_codigo').then(dados, () => null);
     }
     if (!resposta || resposta.error || !resposta.data) throw new Error('sem perfil');
@@ -196,8 +209,7 @@ function amigosHTML() {
       )
     )
     .join('');
-  const conversar = a =>
-    `<span class="hubConta"><button data-a="dmconversa" data-v="${a.user_id}" data-k="${esc(a.nome)}">Mensagem</button></span>`;
+  const conversar = a => `<span class="hubConta"><button data-a="dmconversa" data-v="${a.user_id}" data-k="${esc(a.nome)}">Mensagem</button></span>`;
   const presencaTx = a => (a.presenca === 'ausente' ? 'ausente' : a.online ? 'online agora' : quandoVisto(a.visto) || 'offline');
   const lista = listaAgrupadaHTML(aceitos, a => linha(a, conversar(a), presencaTx(a))); // 045-grupos-amigos.js
   const esperando = enviados.length ? `<p class="hubNota">${enviados.length} pedido${enviados.length > 1 ? 's' : ''} esperando resposta.</p>` : '';
@@ -230,7 +242,9 @@ function medalhasHTML(lista) {
 /* no meu cartão: as medalhas mais brilhantes, e o resto em "Minhas medalhas" */
 function minhasMedalhasCartaoHTML() {
   const minhas = conhecidas(amigos.minhasMedalhas || []);
-  const mostra = minhas.slice(0, 4).map(m => `<span class="medalhaMini" data-nivel="${MEDALHAS[m.chave].nivel}" title="${esc(MEDALHAS[m.chave].nome)}">${MEDALHAS[m.chave].icone}</span>`);
+  const mostra = minhas
+    .slice(0, 4)
+    .map(m => `<span class="medalhaMini" data-nivel="${MEDALHAS[m.chave].nivel}" title="${esc(MEDALHAS[m.chave].nome)}">${MEDALHAS[m.chave].icone}</span>`);
   const resto = minhas.length > 4 ? `<small>+${minhas.length - 4}</small>` : '';
   const rotulo = minhas.length ? `${minhas.length} medalha${minhas.length > 1 ? 's' : ''}` : 'Nenhuma medalha ainda';
   return `<button class="meuMedalhas" data-a="medalhasminhas"><span>${mostra.join('')}${resto}</span><b>${rotulo}</b><em>Ver todas</em></button>`;
@@ -242,9 +256,7 @@ function minhasMedalhasHTML() {
   const tenho = new Set(minhas.map(m => m.chave));
   const quando = m => (m.desde ? ` · desde ${new Date(m.desde).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}` : '');
   const ganhas = minhas.length
-    ? minhas
-        .map(m => `<div class="medalhaItem">${medalhaHTML(m.chave)}<small>${esc(MEDALHAS[m.chave].texto)}${quando(m)}</small></div>`)
-        .join('')
+    ? minhas.map(m => `<div class="medalhaItem">${medalhaHTML(m.chave)}<small>${esc(MEDALHAS[m.chave].texto)}${quando(m)}</small></div>`).join('')
     : '<p class="mute">Você ainda não tem medalhas. Jogue, mestre e crie personagens para ganhar as primeiras.</p>';
   const faltam = Object.keys(MEDALHAS)
     .filter(k => MEDALHAS[k].auto && !tenho.has(k))
@@ -270,7 +282,10 @@ async function abrePerfil(userId) {
   // o código só sai para amigo aceito (codigo_do_amigo, banco/2026-12-23_codigo_do_amigo.sql); sem a função, o perfil abre sem ele
   const codigo =
     !sou && amizade && amizade.estado === 'aceito'
-      ? await SB.rpc('codigo_do_amigo', { p_outro: userId }).then(r => (r && !r.error && r.data) || '', () => '')
+      ? await SB.rpc('codigo_do_amigo', { p_outro: userId }).then(
+          r => (r && !r.error && r.data) || '',
+          () => ''
+        )
       : sou
         ? amigos.perfil && amigos.perfil.codigo
         : '';
@@ -286,7 +301,8 @@ async function abrePerfil(userId) {
       `<button class="btn ghost" data-a="perfildenuncia" data-v="${userId}">Denunciar</button>`;
   modal(
     `<div class="perfilTopo">${avatarHTML(pessoa, amizade && amizade.online, sou ? pfFoto() : '')}<div><h3>${esc(pessoa.nome)}</h3>` +
-      `<p class="mute">${esc(PAPEL_TX[pessoa.papel] || '')}${pessoa.papel ? ' · ' : ''}na Forja desde ${new Date(pessoa.criado).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</p></div></div>` +
+      (`<p class="mute">${esc(PAPEL_TX[pessoa.papel] || '')}${pessoa.papel ? ' · ' : ''}na Forja desde ` +
+        `${new Date(pessoa.criado).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</p></div></div>`) +
       (pessoa.frase ? `<p class="perfilFrase">${esc(pessoa.frase)}</p>` : '') +
       (sistemas ? `<div class="hubTags">${sistemas}</div>` : '') +
       `<h4>Medalhas</h4>${medalhasHTML(medalhas)}` +
@@ -303,7 +319,8 @@ function editaPerfilHTML() {
   return (
     '<h3>Meu perfil</h3>' +
     `<label for="pf-nome">Nome</label><input id="pf-nome" maxlength="40" value="${esc(p.nome)}">` +
-    `<label for="pf-frase">Uma frase sobre você</label><input id="pf-frase" maxlength="160" value="${esc(p.frase || '')}" placeholder="Ex.: Mestre de terror nas sextas.">` +
+    (`<label for="pf-frase">Uma frase sobre você</label><input id="pf-frase" maxlength="160" value="${esc(p.frase || '')}" placeholder="Ex.:` +
+      ` Mestre de terror nas sextas.">`) +
     '<p class="mute" style="margin:12px 0 4px">Sistemas que você joga</p><div class="row" style="gap:12px;flex-wrap:wrap">' +
     ['dnd', 'sw5e', 'cpr'].map(s => `<label class="hubCheck"><input type="checkbox" data-sis="${s}"${marca(s)}> ${SIGLA[s]}</label>`).join('') +
     '</div>' +
@@ -420,7 +437,8 @@ Object.assign(act, {
     modal(
       '<h3>Bloquear?</h3><p>A pessoa deixa de ser sua amiga, não vê mais o seu perfil e não consegue te mandar pedido nem mensagem. ' +
         'Ela não é avisada. Dá para desbloquear depois.</p><div class="row" style="gap:8px;justify-content:flex-end">' +
-        `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="perfilbloqueiasim" data-v="${b.dataset.v}">Bloquear</button></div>`
+        (`<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="perfilbloqueiasim" data-v="` +
+          `${b.dataset.v}">Bloquear</button></div>`)
     );
   },
   async perfilbloqueiasim(b) {

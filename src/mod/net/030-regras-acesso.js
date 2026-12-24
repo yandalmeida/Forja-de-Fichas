@@ -230,7 +230,8 @@ function inimigosParaMestreHTML(arquitetura) {
       .flatMap(([dados, i]) =>
         ['', ...(dados[0] === 'runner' ? (dados[5] || []).filter(k => (programaDoCatalogo(k) || [])[2] === 'ataque_pes') : [])].map(
           chave =>
-            `<button class="btn sm" data-a="netMestreZap" data-tok="${esc(token.id)}" data-i="${i}" data-p="${chave}">⚔ ${esc(dados[1])} usa ${chave ? esc(programaDoCatalogo(chave)[1]) : 'Zap'} em` +
+            `<button class="btn sm" data-a="netMestreZap" data-tok="${esc(token.id)}" data-i="${i}" data-p="${chave}">⚔ ${esc(dados[1])} usa ` +
+            `${chave ? esc(programaDoCatalogo(chave)[1]) : 'Zap'} em` +
             ` ${nome}</button>`
         )
       );

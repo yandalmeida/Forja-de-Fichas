@@ -1,31 +1,11 @@
-# Formatação automática (npx prettier --write) vale para o aplicativo inteiro (90-cyberpunk também, desde 24/12/2026) e os módulos abaixo.
+# Formatação automática (npx prettier --write) vale para o aplicativo e os módulos (src/app e src/mod).
+# O bestiário do SW5e é gerado por ferramentas/sw5e/gera.py e fica de fora.
 *
 !src/
 !src/app/
 !src/app/**/
 !src/app/**/*.js
 !src/mod/
-!src/mod/importar/
-!src/mod/importar/*.js
-!src/mod/tomo/
-!src/mod/tomo/*.js
-!src/mod/cpr-mercado/
-!src/mod/cpr-mercado/*.js
-!src/mod/cpr-abas/
-!src/mod/cpr-abas/*.js
-!src/mod/cpr-datapool/
-!src/mod/cpr-datapool/*.js
-!src/mod/cpr-importar/
-!src/mod/cpr-importar/*.js
-!src/mod/cpr-oficina/
-!src/mod/cpr-oficina/*.js
-!src/mod/cpr-inimigos/
-!src/mod/cpr-inimigos/*.js
-!src/mod/cpr-criacao/
-!src/mod/cpr-criacao/*.js
-!src/mod/cpr-ataque/
-!src/mod/cpr-ataque/*.js
-!src/mod/cpr-saque/
-!src/mod/cpr-saque/*.js
-!src/mod/net/
-!src/mod/net/*.js
+!src/mod/**/
+!src/mod/**/*.js
+src/mod/bestiario-sw5e/

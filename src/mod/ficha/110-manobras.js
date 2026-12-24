@@ -9,7 +9,19 @@ function manPick(tp) {
   );
   modal(
     `<h3>${tp === 'p' ? 'Posturas' : 'Manobras'} até o ${P.max}º nível</h3><p class="mute" style="margin-top:0;font-size:14px">Só as disciplinas da sua trilha.</p>` +
-      `<div class="grid">${L.map(x => `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` + `<div><b>${esc(x[0])}</b> <span class="mute" style="font-size:13px">${x[2]}º · ${esc(MN.DISC[x[1]][0])} · ${x[3]}</span>${x[4] ? `<div class="mute" style="font-size:14px">${esc(x[4])}</div>` : ''}</div>${tem.has(x[0]) ? '<span class="mute" style="font-weight:700">✓</span>' : `<button class="btn sm pri" data-a="manadd" data-k="${tp}" data-v="${esc(x[0])}" aria-label="Adicionar ${esc(x[0])}">+</button>`}</div>`).join('')}</div>` +
+      (`<div class="grid">` +
+        L.map(
+          x =>
+            `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` +
+            (`<div><b>${esc(x[0])}</b> <span class="mute" style="font-size:13px">${x[2]}º · ${esc(MN.DISC[x[1]][0])} · ${x[3]}</span>` +
+              (x[4] ? `<div class="mute" style="font-size:14px">${esc(x[4])}</div>` : '') +
+              `</div>` +
+              (tem.has(x[0])
+                ? '<span class="mute" style="font-weight:700">✓</span>'
+                : `<button class="btn sm pri" data-a="manadd" data-k="${tp}" data-v="${esc(x[0])}" aria-label="Adicionar ${esc(x[0])}">+</button>`) +
+              `</div>`)
+        ).join('') +
+        `</div>`) +
       `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button>` +
       `</div>`
   );

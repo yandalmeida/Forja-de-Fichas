@@ -35,7 +35,10 @@ function anuncioDe(m) {
 /* o resumo do anúncio numa linha: "Sáb, 20h · nível 5 · aceita iniciantes" */
 function resumoAnuncio(m) {
   const a = anuncioDe(m);
-  const dias = (a.dias || []).map(d => DIAS[d]).filter(Boolean).join(', ');
+  const dias = (a.dias || [])
+    .map(d => DIAS[d])
+    .filter(Boolean)
+    .join(', ');
   const partes = [
     [dias, a.horario].filter(Boolean).join(', '),
     a.nivel ? 'nível ' + a.nivel : '',
@@ -114,7 +117,9 @@ function pedidosMesaHTML() {
 function buscaHTML() {
   const f = vitrine.filtro;
   const chip = (acao, valor, texto, ligado) => `<button data-a="${acao}" data-v="${valor}" class="${ligado ? 'on' : ''}">${texto}</button>`;
-  const sistemas = [['', 'Todos'], ...['dnd', 'sw5e', 'cpr'].map(s => [s, SISTEMAS[s].nome])].map(([v, t]) => chip('mesafiltro', v, t, f.sistema === v)).join('');
+  const sistemas = [['', 'Todos'], ...['dnd', 'sw5e', 'cpr'].map(s => [s, SISTEMAS[s].nome])]
+    .map(([v, t]) => chip('mesafiltro', v, t, f.sistema === v))
+    .join('');
   const dias = [['', 'Qualquer dia'], ...Object.entries(DIAS)].map(([v, t]) => chip('mesadia', v, t, f.dia === v)).join('');
   const lista = filtraMesas(vitrine.lista || [], f);
   return (
@@ -124,7 +129,9 @@ function buscaHTML() {
     '<div class="row" style="gap:16px;flex-wrap:wrap;margin:8px 0">' +
     `<label class="hubCheck"><input type="checkbox" data-a="mesainiciante"${f.iniciantes ? ' checked' : ''}> Aceita iniciantes</label>` +
     `<label class="hubCheck"><input type="checkbox" data-a="mesavaga"${f.comVaga ? ' checked' : ''}> Só com vaga</label></div>` +
-    (lista.length ? `<div class="hubAbertas hubAbertasBusca">${lista.map(cartaoMesaHTML).join('')}</div>` : '<p class="mute">Nenhuma mesa com esses filtros.</p>')
+    (lista.length
+      ? `<div class="hubAbertas hubAbertasBusca">${lista.map(cartaoMesaHTML).join('')}</div>`
+      : '<p class="mute">Nenhuma mesa com esses filtros.</p>')
   );
 }
 
@@ -135,13 +142,16 @@ function detalheHTML(m) {
   let acao;
   if (m.sou_membro) acao = `<button class="btn pri" data-a="mesaentra" data-v="${m.anuncio_id}">Abrir a mesa</button>`;
   else if (m.meu_pedido === 'pedido')
-    acao = '<p class="mute">Pedido enviado. Você entra quando o mestre aceitar.</p>' + `<button class="btn" data-a="mesadesiste" data-v="${m.anuncio_id}">Desistir do pedido</button>`;
+    acao =
+      '<p class="mute">Pedido enviado. Você entra quando o mestre aceitar.</p>' +
+      `<button class="btn" data-a="mesadesiste" data-v="${m.anuncio_id}">Desistir do pedido</button>`;
   else if (m.meu_pedido === 'recusado') acao = '<p class="mute">O mestre recusou o pedido para esta mesa.</p>';
   else if (!temVaga(m)) acao = '<p class="mute">A mesa está cheia.</p>';
   else if (m.entrada === 'livre') acao = `<button class="btn pri" data-a="mesaentra" data-v="${m.anuncio_id}">Entrar na mesa</button>`;
   else
     acao =
-      '<label for="ms-msg">Mensagem para o mestre (opcional)</label><textarea id="ms-msg" rows="2" maxlength="300" placeholder="Ex.: jogo há 2 anos, curto mistério."></textarea>' +
+      '<label for="ms-msg">Mensagem para o mestre (opcional)</label><textarea id="ms-msg" ' +
+      'rows="2" maxlength="300" placeholder="Ex.: jogo há 2 anos, curto mistério."></textarea>' +
       `<button class="btn pri" data-a="mesaentra" data-v="${m.anuncio_id}">Pedir para entrar</button>`;
   return (
     `<div class="mesaDetalhe" data-s="${m.sistema}"><span class="hubSisTx">${esc(SISTEMAS[m.sistema].nome)}</span><h3>${esc(m.nome)}</h3>` +
@@ -169,18 +179,27 @@ async function anuncioHTML(sessaoId) {
     `<label class="hubCheck anPublica"><input type="checkbox" id="an-pub"${s.publica ? ' checked' : ''}>` +
     '<span><b>Mesa pública</b><small>Aparece em "Mesas abertas" para qualquer pessoa com conta.</small></span></label>' +
     '<div class="anGrade">' +
-    `<div><label for="an-vagas">Vagas para jogadores</label><select id="an-vagas">${opcao('', 'Sem limite', s.vagas)}${Array.from({ length: 12 }, (_, i) => opcao(String(i + 1), String(i + 1), s.vagas)).join('')}</select></div>` +
-    `<div><label for="an-entrada">Entrada</label><select id="an-entrada">${opcao('pedido', 'Por pedido (eu aceito)', s.entrada)}${opcao('livre', 'Livre, até lotar', s.entrada)}</select></div>` +
+    (`<div><label for="an-vagas">Vagas para jogadores</label><select id="an-vagas">${opcao('', 'Sem limite', s.vagas)}` +
+      Array.from({ length: 12 }, (_, i) => opcao(String(i + 1), String(i + 1), s.vagas)).join('') +
+      `</select></div>`) +
+    (`<div><label for="an-entrada">Entrada</label><select id="an-entrada">${opcao('pedido', 'Por pedido (eu aceito)', s.entrada)}` +
+      `${opcao('livre', 'Livre, até lotar', s.entrada)}</select></div>`) +
     `<div><label for="an-hora">Horário</label><input id="an-hora" maxlength="30" value="${esc(a.horario || '')}" placeholder="Ex.: 20h às 23h"></div>` +
-    `<div><label for="an-nivel">Nível dos personagens</label><input id="an-nivel" maxlength="20" value="${esc(a.nivel || '')}" placeholder="Ex.: 5, ou 1 a 3"></div>` +
-    `<div><label for="an-fontes">Fontes</label><select id="an-fontes">${opcao('', 'Livre', a.fontes)}${opcao('oficiais', 'Só oficiais', a.fontes)}${opcao('todas', 'Todas, com Oficina', a.fontes)}</select></div>` +
-    `<div><label for="an-ini">Iniciantes</label><select id="an-ini">${opcao('', 'Livre', a.iniciantes)}${opcao('true', 'Bem-vindos', a.iniciantes)}${opcao('false', 'De preferência com experiência', a.iniciantes)}</select></div>` +
+    (`<div><label for="an-nivel">Nível dos personagens</label><input id="an-nivel" maxlength="20" value="${esc(a.nivel || '')}" placeholder="Ex.:` +
+      ` 5, ou 1 a 3"></div>`) +
+    (`<div><label for="an-fontes">Fontes</label><select id="an-fontes">${opcao('', 'Livre', a.fontes)}` +
+      `${opcao('oficiais', 'Só oficiais', a.fontes)}${opcao('todas', 'Todas, com Oficina', a.fontes)}</select>` +
+      `</div>`) +
+    (`<div><label for="an-ini">Iniciantes</label><select id="an-ini">${opcao('', 'Livre', a.iniciantes)}` +
+      `${opcao('true', 'Bem-vindos', a.iniciantes)}${opcao('false', 'De preferência com experiência', a.iniciantes)}</select>` +
+      `</div>`) +
     '</div><p class="mute" style="margin:10px 0 4px">Dias da sessão</p><div class="hubChips">' +
     Object.entries(DIAS)
       .map(([k, t]) => `<label class="anDia"><input type="checkbox" data-dia="${k}"${(a.dias || []).includes(k) ? ' checked' : ''}><span>${t}</span></label>`)
       .join('') +
     '</div>' +
-    `<label for="an-desc">Sobre a mesa</label><textarea id="an-desc" rows="3" maxlength="500" placeholder="Ex.: campanha de horror gótico, foco em interpretação.">${esc(a.descricao || '')}</textarea>` +
+    (`<label for="an-desc">Sobre a mesa</label><textarea id="an-desc" rows="3" maxlength="500" placeholder="Ex.: campanha de horror gótico,` +
+      ` foco em interpretação.">${esc(a.descricao || '')}</textarea>`) +
     '<p id="an-aviso" class="mute" role="status"></p><div class="row" style="gap:8px;justify-content:flex-end">' +
     '<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="anunciosalva">Salvar</button></div>'
   );
@@ -272,4 +291,3 @@ Object.assign(act, {
     salvaAnuncio();
   }
 });
-

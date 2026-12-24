@@ -86,7 +86,10 @@ function recPode(f, w, go) {
   modal(
     `<h3>🔫 ${esc(w.nome)} precisa recarregar</h3><p>Armas com Recarga disparam uma vez por ação. Você ainda tem ${+e.atq} ataque(s) nesta` +
       ` ação para usar com outra arma.</p>` +
-      (`<div style="display:grid;gap:8px">${ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : ''}${SES.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : ''}<button` +
+      (`<div style="display:grid;gap:8px">` +
+        (ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : '') +
+        (SES.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : '') +
+        `<button` +
         ` class="btn ghost" data-a="fechamodal">Escolher outra arma</button>`) +
       `</div>`
   );
@@ -185,7 +188,12 @@ function ecoPede(tp, cb, o = {}) {
   const bt = (v, n, pri, k) =>
     `<button class="btn${pri ? ' pri' : ''}" data-a="ecoesc" data-v="${v}"${k !== undefined ? ` data-k="${k}"` : ''} style="width:100%">${n}</button>`;
   modal(
-    `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">${!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : ''}${!inc && acao && !e.bo && !bos.length ? bt('bo', tp === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}${!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : ''}${!inc && acao && (M || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : ''}${M || !lim ? bt('livre', M ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada') : '<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? ' + 'O mestre pode liberar no painel de combate.</p>'}<button` +
+    `<h3>⏳ ${esc(tit)}</h3><p>${txt}</p><div style="display:grid;gap:8px">` +
+      (!inc ? bos.map((b, k) => bt('bo', '✦ ' + esc(b.n) + ' (' + b.q + ' ataque' + (b.q > 1 ? 's' : '') + ', ação bônus)', !k, k)).join('') : '') +
+      `${!inc && acao && !e.bo && !bos.length ? bt('bo', tp === 'atk' ? 'Atacar com a ação bônus (se uma habilidade permitir)' : 'Usar como ação bônus (se uma habilidade permitir)') : ''}` +
+      `${!inc && sl > 0 && acao ? bt('surto', '⚡ Surto de Ação (' + sl + ' restante' + (sl > 1 ? 's' : '') + ')') : ''}` +
+      `${!inc && acao && (M || !lim) ? bt('acx', 'Dar uma ação extra (Acelerar, item…)') : ''}` +
+      `${M || !lim ? bt('livre', M ? '🔓 Liberar desta vez' : 'Fazer mesmo assim, sem gastar nada') : '<p class="mute" style="margin:0;font-size:13px">Tem uma ação extra por magia ou item? ' + 'O mestre pode liberar no painel de combate.</p>'}<button` +
       ` class="btn ghost" data-a="fechamodal">Cancelar</button>` +
       `</div>`
   );

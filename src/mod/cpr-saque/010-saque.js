@@ -55,13 +55,15 @@ function janelaHTML(nomes) {
     `<h3>🎁 Saque</h3><datalist id="csq-dl">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` +
     `<div class="mini"><div><label for="csq-n">Nome</label><input id="csq-n" maxlength="60" placeholder="Ex.: Mala do fixer" value="${esc(saque.nome)}"></div>` +
     `<div><label for="csq-p">Para</label><select id="csq-p">${destinos}</select></div>` +
-    `<div><label for="csq-eb">Eurodólares (eb)</label><input id="csq-eb" type="number" min="0" inputmode="numeric" placeholder="0" value="${esc(saque.eb)}"></div></div>` +
+    (`<div><label for="csq-eb">Eurodólares (eb)</label><input id="csq-eb" type="number" min="0" inputmode="numeric" placeholder="0" value="` +
+      `${esc(saque.eb)}"></div></div>`) +
     `<label style="margin-top:8px">Itens <span class="mute" style="font-weight:500">(o nome do Mercado Noturno entra na ficha como arma, ` +
     `armadura, cyberware...; outro nome vira linha do equipamento)</span></label><div id="csq-its">${linhas}</div>` +
     `<div class="row" style="justify-content:space-between;margin-top:8px;gap:8px"><button class="btn sm" data-a="csqMais">+ Item</button>` +
     `<button class="btn pri" data-a="csqEnvia">Enviar saque</button></div>` +
     (enviados ? `<label style="margin-top:14px">Enviados</label><div style="display:grid;gap:6px;max-height:30vh;overflow:auto">${enviados}</div>` : '') +
-    `<p class="mute" id="csq-st" style="font-size:13px;margin:8px 0 0">O jogador recebe um aviso e, ao aceitar, os eurodólares e os itens vão direto para a ficha.</p>` +
+    (`<p class="mute" id="csq-st" style="font-size:13px;margin:8px 0 0">O jogador recebe um aviso e, ao aceitar, os eurodólares e os itens` +
+      ` vão direto para a ficha.</p>`) +
     `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
 }

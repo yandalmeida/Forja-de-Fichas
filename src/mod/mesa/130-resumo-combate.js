@@ -92,8 +92,23 @@ function rsHTML(R_, M) {
   return (
     `<h3>🏁 Resumo do combate</h3><p class="mute" style="margin:0 0 10px">${n(R_.r)} rodada${n(R_.r) === 1 ? '' : 's'} · ${n(R_.min)} min</p>` +
     `<div style="overflow-x:auto"><table class="rst"><thead><tr><th>Criatura</th><th>Causou</th><th>Sofreu</th>` +
-    `<th>Curou</th><th>Derrubou</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(String(x[0]).slice(0, 60))}</td>${[1, 2, 3, 4].map(i => `<td>${n(x[i]) || '—'}</td>`).join('')}</tr>`).join('')}</tbody>` +
-    (`</table></div>${M && R_.xp ? `<p style="margin:10px 0 0">⭐ <b>${n(R_.xp).toLocaleString('pt-BR')} XP</b> dos inimigos derrotados${R_.pj > 1 ? ' · ' + Math.floor(R_.xp / R_.pj).toLocaleString('pt-BR') + ' para cada um dos ' + R_.pj + ' personagens' : ''} <span` + ` class="mute" style="font-size:13px">(só você vê)</span>${(rgDe() || {}).prog === 'xp' ? ` <button class="btn sm" data-a="rgxp" data-v="${n(R_.xp)}">Dar este XP à mesa</button>` : ''}</p>` : ''}${M ? '<p class="mute" style="font-size:13px;margin:8px 0 0">Conta o dano e a cura aplicados ' + 'pela mesa durante o combate. PV mudados direto na ficha não entram.</p>' : ''}<div` +
+    (`<th>Curou</th><th>Derrubou</th></tr></thead><tbody>` +
+      L.map(x => `<tr><td>${esc(String(x[0]).slice(0, 60))}</td>${[1, 2, 3, 4].map(i => `<td>${n(x[i]) || '—'}</td>`).join('')}</tr>`).join('') +
+      `</tbody>`) +
+    (`</table></div>` +
+      (M && R_.xp
+        ? `<p style="margin:10px 0 0">⭐ <b>${n(R_.xp).toLocaleString('pt-BR')} XP</b> dos inimigos derrotados` +
+          (R_.pj > 1 ? ' · ' + Math.floor(R_.xp / R_.pj).toLocaleString('pt-BR') + ' para cada um dos ' + R_.pj + ' personagens' : '') +
+          ` <span` +
+          (` class="mute" style="font-size:13px">(só você vê)</span>` +
+            ((rgDe() || {}).prog === 'xp' ? ` <button class="btn sm" data-a="rgxp" data-v="${n(R_.xp)}">Dar este XP à mesa</button>` : '') +
+            `</p>`)
+        : '') +
+      (M
+        ? '<p class="mute" style="font-size:13px;margin:8px 0 0">Conta o dano e a cura aplicados ' +
+          'pela mesa durante o combate. PV mudados direto na ficha não entram.</p>'
+        : '') +
+      `<div` +
       ` class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${M ? '<button class="btn" data-a="rsmostra">Mostrar para a mesa</button>' : ''}<button` +
       ` class="btn pri" data-a="fechamodal">Fechar</button>`) +
     `</div>`
@@ -462,7 +477,9 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
   show({
     label: (cura ? 'Cura recebida' : 'Dano recebido') + (de ? ' · de ' + de : ''),
     total: tx,
-    det: `${esc(f.nome || '')}: ${f.pv.atual}/${c.pv} PV${f.pv.temp ? ' (+' + f.pv.temp + ' temp.)' : ''}${R_.txt ? ' · ' + R_.txt : ''}${conc ? ' · concentrando em ' + esc(f.conc) : ''}`,
+    det:
+      `${esc(f.nome || '')}: ${f.pv.atual}/${c.pv} PV${f.pv.temp ? ' (+' + f.pv.temp + ' temp.)' : ''}${R_.txt ? ' · ' + R_.txt : ''}` +
+      `${conc ? ' · concentrando em ' + esc(f.conc) : ''}`,
     after: conc ? { kind: 'sconc', dc: conc, matador: feridoPorMatadorDeMagos() } : null
   });
 }
@@ -736,8 +753,7 @@ async function svResgata(f, c, t, sv, r) {
       r.tot += o.pressagio - r.n;
       r.n = o.pressagio;
       tx.push('Presságio: d20 vira ' + o.pressagio + ' = ' + r.tot);
-    }
-    else if (o.vinte) {
+    } else if (o.vinte) {
       r.n = 20;
       r.tot = 20 + r.b;
     } else if (o.soma) {
@@ -868,10 +884,12 @@ function svPrompt(sv, t) {
   }
   modal(
     `<div id="svpm"><h3>🛡 Salvaguarda de ${AN[d.at]}</h3><p style="font-size:17px;margin:0 0 6px"><b>CD ${d.cd}</b>${d.nome ? ' · ' + esc(d.nome) : ''}</p>` +
-      (`<p class="mute" style="margin:0 0 12px">Pedida por ${esc(d.de || '?')} para ${esc(mpInfo(t).nome)}.${d.dano ? ` Em falha: ${esc(d.dano.expr)} ${esc(d.dano.tipo || '')}${metadeTx(d.dano.metade)}.` : ''}</p>
+      (`<p class="mute" style="margin:0 0 12px">Pedida por ${esc(d.de || '?')} para ${esc(mpInfo(t).nome)}.` +
+        (d.dano ? ` Em falha: ${esc(d.dano.expr)} ${esc(d.dano.tipo || '')}${metadeTx(d.dano.metade)}.` : '') +
+        `</p>
 ` +
-        ` ${
-          f
+        (` ` +
+          (f
             ? `${(() => {
                 const V = svExtra(vanTeste(t, 'sv', d.at), t, sv),
                   x = vanTxt(V);
@@ -882,8 +900,8 @@ function svPrompt(sv, t) {
                     : '';
               })()}<button` +
               ` class="btn pri" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="width:100%">🎲 Rolar salvaguarda (${sg(calc(f).sv[d.at])})</button>`
-            : '<p>Escolha seu personagem na sessão para rolar.</p>'
-        }</div>`)
+            : '<p>Escolha seu personagem na sessão para rolar.</p>') +
+          `</div>`))
   );
 }
 function svPainelHTML() {
@@ -899,16 +917,39 @@ function svPainelHTML() {
       .map(tid => {
         const t = MP.toks.get(tid),
           r = porT.get(tid);
-        return `<span class="svl ${r ? (r.ok ? 'ok' : 'no') : ''}">${r ? (r.ok ? '✅' : '❌') : '⏳'} ${esc(nomeVisto(t))}${r ? ' <b>' + r.t + '</b>' + (r.vt ? ' <small>' + esc(r.vt) + '</small>' : '') : ''}${M && r && !r.ok && t && !t.membro && !d.efx && rlResta(t) ? `<button class="btn sm" data-a="usarl" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="margin-left:6px" title="Resistência Lendária:` + ` transforma a falha em sucesso">👑 Resistir (${rlResta(t)})</button>` : ''}${M && !r && t && t.membro && t.membro !== SBuser.id && mpFicha(t.membro).f ? `<button class="btn sm" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="margin-left:6px" title="Se o jogador estiver` + ` fora, role com a ficha dele">🎲 Rolar por ele</button>` : ''}</span>`;
+        return (
+          `<span class="svl ${r ? (r.ok ? 'ok' : 'no') : ''}">${r ? (r.ok ? '✅' : '❌') : '⏳'} ${esc(nomeVisto(t))}` +
+          (r ? ' <b>' + r.t + '</b>' + (r.vt ? ' <small>' + esc(r.vt) + '</small>' : '') : '') +
+          (M && r && !r.ok && t && !t.membro && !d.efx && rlResta(t)
+            ? `<button class="btn sm" data-a="usarl" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="margin-left:6px" title="Resistência Lendária:` +
+              ` transforma a falha em sucesso">👑 Resistir (${rlResta(t)})</button>`
+            : '') +
+          (M && !r && t && t.membro && t.membro !== SBuser.id && mpFicha(t.membro).f
+            ? `<button class="btn sm" data-a="svrola" data-v="${esc(sv.id)}" data-t="${esc(t.id)}" style="margin-left:6px" title="Se o jogador estiver` +
+              ` fora, role com a ficha dele">🎲 Rolar por ele</button>`
+            : '') +
+          `</span>`
+        );
       })
       .join('');
     const todos = R_.length >= (d.alvos || []).length;
     return (
       `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">` +
-      (`<b>🛡 ${AN[d.at]} CD ${d.cd}${d.nome ? ' · ' + esc(d.nome) : ''}</b>${d.cond ? `<span class="mute" style="font-size:12px">🎭 ${esc(d.cond.map(condNm).join(', ') || 'Efeito')} se falhar</span>` : ''}<span` +
+      (`<b>🛡 ${AN[d.at]} CD ${d.cd}${d.nome ? ' · ' + esc(d.nome) : ''}</b>` +
+        (d.cond ? `<span class="mute" style="font-size:12px">🎭 ${esc(d.cond.map(condNm).join(', ') || 'Efeito')} se falhar</span>` : '') +
+        `<span` +
         ` class="mute" style="font-size:13px">${R_.length}/${(d.alvos || []).length} rolaram</span>`) +
-      `<span style="flex:1"></span>
-  ${d.dano && pode ? `<button class="btn sm${todos ? ' pri' : ''}" data-a="svdano" data-v="${esc(sv.id)}">🎲 Rolar e aplicar ${esc(d.dano.expr)}${d.dano.tipo ? ' ' + esc(d.dano.tipo) : ''}</button>` : ''}${d.cond && !d.dano && pode ? `<button class="btn sm${todos ? ' pri' : ''}" data-a="svcond" data-v="${esc(sv.id)}">🎭 Aplicar a quem falhou</button>` : ''}${pode ? `<button class="x" data-a="svfecha" data-v="${esc(sv.id)}" aria-label="Fechar salvaguarda">×</button>` : ''}</div>` +
+      (`<span style="flex:1"></span>
+  ` +
+        (d.dano && pode
+          ? `<button class="btn sm${todos ? ' pri' : ''}" data-a="svdano" data-v="${esc(sv.id)}">🎲 Rolar e aplicar ${esc(d.dano.expr)}` +
+            `${d.dano.tipo ? ' ' + esc(d.dano.tipo) : ''}</button>`
+          : '') +
+        (d.cond && !d.dano && pode
+          ? `<button class="btn sm${todos ? ' pri' : ''}" data-a="svcond" data-v="${esc(sv.id)}">🎭 Aplicar a quem falhou</button>`
+          : '') +
+        (pode ? `<button class="x" data-a="svfecha" data-v="${esc(sv.id)}" aria-label="Fechar salvaguarda">×</button>` : '') +
+        `</div>`) +
       `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${lin}</div></div>`
     );
   }).join('');
@@ -927,16 +968,21 @@ function svModalHTML(p) {
   const nm = alvoNomes();
   return (
     `<h3>🛡 Pedir salvaguarda</h3><p class="mute" style="margin:0 0 10px">Alvos: <b>${nm.map(esc).join(', ') || 'nenhum'}</b>` +
-    `</p>
- <div class="mini"><div><label for="sv-a">Atributo</label><select id="sv-a">${A.map(a => `<option value="${a}"${(p.at || 'des') === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
+    (`</p>
+ <div class="mini"><div><label for="sv-a">Atributo</label><select id="sv-a">` +
+      A.map(a => `<option value="${a}"${(p.at || 'des') === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+      `</select>`) +
     `</div><div><label for="sv-cd">CD</label><input id="sv-cd" type="number" min="1" inputmode="numeric" value="${esc(p.cd || 13)}">` +
     `</div><div><label for="sv-n">Nome (opcional)</label><input id="sv-n" maxlength="60" value="${esc(p.nome || '')}" placeholder="Ex.: Bola de Fogo">` +
     `</div></div>
  <div class="mini" style="margin-top:8px"><div><label for="sv-d">Dano em falha (opcional)</label>` +
     `<input id="sv-d" placeholder="Ex.: 8d6" value="${esc((p.dano || {}).expr || '')}"></div><div><label for="sv-t">Tipo</label>` +
-    `<select id="sv-t"><option value="">—</option>${DTIPOS.map(t => `<option${((p.dano || {}).tipo || '') === t ? ' selected' : ''}>${t}</option>`).join('')}</select>` +
+    (`<select id="sv-t"><option value="">—</option>` +
+      DTIPOS.map(t => `<option${((p.dano || {}).tipo || '') === t ? ' selected' : ''}>${t}</option>`).join('') +
+      `</select>`) +
     (`</div></div>
- <label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0"><input type="checkbox" id="sv-m"${!p.dano || p.dano.metade ? ' checked' : ''} style="width:20px;min-height:20px">` +
+ <label class="row" style="gap:8px;cursor:pointer;margin:10px 0 0"><input type="checkbox" id="sv-m"` +
+      `${!p.dano || p.dano.metade ? ' checked' : ''} style="width:20px;min-height:20px">` +
       ` Metade do dano se passar</label>
  <p class="mute" style="font-size:13px;margin:8px 0 0">Cada jogador recebe o pedido para rolar; os` +
       ` monstros o mestre rola sozinho. Depois um toque rola o dano e aplica: inteiro em quem falhou, metade em quem passou, já contando resistências.</p>

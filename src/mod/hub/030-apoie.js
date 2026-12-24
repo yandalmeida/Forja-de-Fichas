@@ -3,7 +3,7 @@
    do Banco Central; o QR code abaixo foi gerado a partir dele (versão 8, correção M) e desenhado como SVG, sem biblioteca.
    Se a chave mudar, gere os dois de novo (o código termina num CRC16 que depende de tudo antes dele). */
 
-const PIX_CODIGO = "00020126580014br.gov.bcb.pix0136077973cb-5c0d-457b-9958-a514734ab2c25204000053039865802BR5913YAN D ALMEIDA6007NITEROI62070503***630425DA";
+const PIX_CODIGO = '00020126580014br.gov.bcb.pix0136077973cb-5c0d-457b-9958-a514734ab2c25204000053039865802BR5913YAN D ALMEIDA6007NITEROI62070503***630425DA';
 const PIX_QR_TAMANHO = 49;
 const PIX_QR_CAMINHO =
   'M0 0h7v1h-7zM11 0h1v1h-1zM14 0h1v1h-1zM16 0h4v1h-4zM21 0h3v1h-3zM27 0h1v1h-1zM29 0h2v1h-2zM32 0h3v1h-3zM37 0h1v1h-1zM40 0h1v1h-1z' +

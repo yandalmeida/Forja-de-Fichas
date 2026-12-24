@@ -92,7 +92,24 @@ function sfxNovoHTML() {
     gs = [...new Set([...(SFX.L || []).map(x => x.grupo).filter(Boolean), ...SFXG.slice(0, 5)])];
   return (
     `<h3>${e ? 'Editar som' : 'Adicionar som'}</h3>
- ${e ? '' : `<label for="sx-f">Arquivo de áudio</label><label class="btn" style="cursor:pointer;justify-content:center">${N.b ? 'Trocar arquivo' : 'Escolher arquivo'}<input` + ` type="file" id="sx-f" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.flac" hidden>` + `</label>${N.b ? `<p class="mute" style="margin:0;font-size:14px">${sfxS(N.b.duration)} s no total. ${sfxInteiro() ? 'Será guardado inteiro.' : 'Será guardado o trecho abaixo, de até 10 s.'}</p>` + (`<div class="mini"><div><label for="sx-i">Começa em (s)</label><input id="sx-i" type="number" inputmode="decimal" min="0" max="${Math.max(0, N.b.duration - 0.1).toFixed(1)}"` + ` step="0.1" value="${(+N.ini).toFixed(1)}">`) + `</div><div><label for="sx-d">Duração (s)</label><input id="sx-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="${(+N.dur).toFixed(1)}">` + `</div></div>` : `<label for="sx-u">Ou um link direto</label><input id="sx-u" value="${esc(N.url || '')}" placeholder="https://… .mp3 ou .ogg" inputmode="url">`}`}
+ ` +
+    (e
+      ? ''
+      : `<label for="sx-f">Arquivo de áudio</label><label class="btn" style="cursor:pointer;justify-content:center">` +
+        `${N.b ? 'Trocar arquivo' : 'Escolher arquivo'}<input` +
+        ` type="file" id="sx-f" accept="audio/*,.mp3,.ogg,.wav,.m4a,.opus,.flac" hidden>` +
+        (`</label>` +
+          (N.b
+            ? `<p class="mute" style="margin:0;font-size:14px">${sfxS(N.b.duration)} s no total. ` +
+              (sfxInteiro() ? 'Será guardado inteiro.' : 'Será guardado o trecho abaixo, de até 10 s.') +
+              `</p>` +
+              (`<div class="mini"><div><label for="sx-i">Começa em (s)</label><input id="sx-i" type="number" inputmode="decimal" min="0" max="` +
+                `${Math.max(0, N.b.duration - 0.1).toFixed(1)}"` +
+                ` step="0.1" value="${(+N.ini).toFixed(1)}">`) +
+              `</div><div><label for="sx-d">Duração (s)</label><input id="sx-d" type="number" inputmode="decimal" min="0.1" step="0.1" value="${(+N.dur).toFixed(1)}">` +
+              `</div></div>`
+            : `<label for="sx-u">Ou um link direto</label><input id="sx-u" value="${esc(N.url || '')}" placeholder="https://… .mp3 ou .ogg" inputmode="url">`))) +
+    `
 ` +
     ` <div class="mini">` +
     `<div><label for="sx-n">Nome</label><input id="sx-n" maxlength="40" value="${esc(N.nome || '')}" placeholder="Ex.: Grito do lich">` +
@@ -101,7 +118,11 @@ function sfxNovoHTML() {
  <label for="sx-v">Volume do som</label>` +
     (`<input id="sx-v" type="range" min="10" max="100" value="${N.vol}">${N.err ? `<p style="color:var(--acc);margin:0" role="alert">${esc(N.err)}</p>` : ''}
 ` +
-      ` <div class="row" style="justify-content:space-between;gap:8px">${e ? '<button class="btn ghost" data-a="sfxapaga" style="color:var(--acc)">Apagar</button>' : `<button class="btn ghost" data-a="sfxprova"${N.b ? '' : ' disabled'}>▶ Ouvir</button>`}<span` +
+      (` <div class="row" style="justify-content:space-between;gap:8px">` +
+        (e
+          ? '<button class="btn ghost" data-a="sfxapaga" style="color:var(--acc)">Apagar</button>'
+          : `<button class="btn ghost" data-a="sfxprova"${N.b ? '' : ' disabled'}>▶ Ouvir</button>`) +
+        `<span`) +
       ` class="row" style="gap:8px">`) +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="sfxsalva">Guardar</button>` +
     `</span></div>`
@@ -308,18 +329,49 @@ function somHTML() {
     M = SES.souMestre,
     L = d.lista || [];
   return (
-    `${M ? `<div class="expr"><input id="som-n" maxlength="60" placeholder="Nome (ex.: Taverna)"><input id="som-u" placeholder="Link do YouTube ou de um MP3/OGG">` + (`<button class="btn sm" data-a="somadd">+</button></div><p class="mute" style="font-size:12px;margin:4px 0 8px">Funciona com link do` + ` YouTube ou link direto de um arquivo de áudio (MP3/OGG).</p>`) : ''}
+    (M
+      ? `<div class="expr"><input id="som-n" maxlength="60" placeholder="Nome (ex.: Taverna)"><input id="som-u" placeholder="Link do YouTube ou de um MP3/OGG">` +
+        (`<button class="btn sm" data-a="somadd">+</button></div><p class="mute" style="font-size:12px;margin:4px 0 8px">Funciona com link do` +
+          ` YouTube ou link direto de um arquivo de áudio (MP3/OGG).</p>`)
+      : '') +
+    `
 ` +
-    ` <div style="display:grid;gap:6px">${L.map((t, i) => `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px${d.play && +d.i === i ? ';border-color:var(--gold)' : ''}">` + (`<span style="flex:1;min-width:0;overflow-wrap:anywhere">${d.play && +d.i === i ? '🔊 ' : ''}<b>${esc(t.n || 'Faixa')}</b> <span class="mute"` + ` style="font-size:12px">${ytId(t.src) ? 'YouTube' : 'áudio'}</span>`) + `</span>${M ? `<button class="btn sm${d.play && +d.i === i ? '' : ' pri'}" data-a="somplay" data-v="${i}" title="${d.play && +d.i === i ? 'Recomeçar' : 'Tocar para todos'}">${d.play && +d.i === i ? '↺' : '▶'}</button>` + `<button class="x" data-a="somrm" data-v="${i}" aria-label="Tirar faixa">×</button>` : ''}</div>`).join('') || '<p class="mute" style="margin:0">Nenhuma faixa ainda.</p>'}</div>
-` +
-    ` ${M ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="somstop"${d.play ? '' : ' disabled'}>⏹` + ` Parar para todos</button>` + (`<label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px"><input type="checkbox" data-a="somloop"${d.loop ? ' checked' : ''} style="width:18px;min-height:18px">` + ` Repetir</label>`) + `</div>` : ''}
-` +
+    (` <div style="display:grid;gap:6px">` +
+      (L.map(
+        (t, i) =>
+          `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px` +
+          `${d.play && +d.i === i ? ';border-color:var(--gold)' : ''}">` +
+          (`<span style="flex:1;min-width:0;overflow-wrap:anywhere">${d.play && +d.i === i ? '🔊 ' : ''}<b>${esc(t.n || 'Faixa')}</b> <span class="mute"` +
+            ` style="font-size:12px">${ytId(t.src) ? 'YouTube' : 'áudio'}</span>`) +
+          (`</span>` +
+            (M
+              ? `<button class="btn sm${d.play && +d.i === i ? '' : ' pri'}" data-a="somplay" data-v="${i}" title="` +
+                `${d.play && +d.i === i ? 'Recomeçar' : 'Tocar para todos'}">${d.play && +d.i === i ? '↺' : '▶'}</button>` +
+                `<button class="x" data-a="somrm" data-v="${i}" aria-label="Tirar faixa">×</button>`
+              : '') +
+            `</div>`)
+      ).join('') || '<p class="mute" style="margin:0">Nenhuma faixa ainda.</p>') +
+      `</div>
+`) +
+    (` ` +
+      (M
+        ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="somstop"${d.play ? '' : ' disabled'}>⏹` +
+          ` Parar para todos</button>` +
+          (`<label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px"><input type="checkbox" data-a="somloop"` +
+            `${d.loop ? ' checked' : ''} style="width:18px;min-height:18px">` +
+            ` Repetir</label>`) +
+          `</div>`
+        : '') +
+      `
+`) +
     ` <label style="margin-top:12px" for="som-v">Seu volume (só no seu aparelho)</label>` +
     `<div class="row" style="gap:8px;align-items:center"><input id="som-v" type="range" min="0" max="100" value="${SOM.vol}" style="flex:1">` +
     (`<button class="btn sm" data-a="sommudo">${SOM.mudo ? '🔇 Mudo' : '🔊'}</button></div>
  <label style="margin-top:12px" for="sfx-v">Volume` +
       ` dos efeitos sonoros</label>`) +
-    (`<input id="sfx-v" type="range" min="0" max="100" value="${SFX.vol}" style="width:100%">${M ? '<button class="btn sm" data-a="sfxdomodal" style="margin-top:10px">🔊 Abrir efeitos sonoros</button>' : ''}
+    (`<input id="sfx-v" type="range" min="0" max="100" value="${SFX.vol}" style="width:100%">` +
+      (M ? '<button class="btn sm" data-a="sfxdomodal" style="margin-top:10px">🔊 Abrir efeitos sonoros</button>' : '') +
+      `
 ` +
       ` ${!SOM.ok && d.play ? '<button class="btn pri" data-a="somok" style="width:100%;margin-top:10px">🔊 Ouvir a música da mesa</button>' : ''}`)
   );
@@ -368,14 +420,17 @@ function relHTML() {
  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${botoesDeDescansoDoGrupo()}</div>
 ` +
     ` <div class="mini" style="margin-top:10px">` +
-    `<div><label for="rel-h">Hora (HH:MM)</label><input id="rel-h" value="${String(Math.floor((d.min % 1440) / 60)).padStart(2, '0')}:${String(d.min % 60).padStart(2, '0')}">` +
+    (`<div><label for="rel-h">Hora (HH:MM)</label><input id="rel-h" value="${String(Math.floor((d.min % 1440) / 60)).padStart(2, '0')}:` +
+      `${String(d.min % 60).padStart(2, '0')}">`) +
     `</div><div><label for="rel-d">Dia nº (desde o início)</label><input id="rel-d" type="number" min="1" value="${Math.floor(d.min / 1440) + 1}">` +
     `</div><div><label for="rel-a">Ano inicial</label><input id="rel-a" type="number" value="${esc(d.ano ?? 1)}">` +
     `</div><div><label for="rel-dm">Dias por mês</label><input id="rel-dm" type="number" min="1" value="${esc(d.dm || 30)}">` +
     (`</div></div>
  <label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label><input id="rel-m" value="${esc(d.meses || MESES_PAD)}">
 ` +
-      ` <div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">${r ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>'}<button` +
+      (` <div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">` +
+        (r ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>') +
+        `<button`) +
       ` class="btn sm pri" data-a="relsalva">Salvar</button>`) +
     `</div><p class="mute" style="font-size:12px;margin:6px 0 0">A hora aparece na barra do mapa para toda a mesa.</p>`
   );
@@ -584,22 +639,27 @@ function climaHTML() {
     `<div class="chips">${CLIMAS.map(([k, n]) => `<button class="chip${d.t === k ? ' on' : ''}" data-a="climaset" data-v="${k}">${n}</button>`).join('')}</div>
 ` +
     ` <label style="margin-top:10px">Intensidade</label>` +
-    `<div class="seg" style="max-width:360px">${[1, 2, 3].map(n => `<button data-a="climai" data-v="${n}" class="${(+d.i || 2) === n ? 'on' : ''}">${['Leve', 'Média', 'Forte'][n - 1]}</button>`).join('')}</div>` +
+    (`<div class="seg" style="max-width:360px">` +
+      [1, 2, 3]
+        .map(n => `<button data-a="climai" data-v="${n}" class="${(+d.i || 2) === n ? 'on' : ''}">${['Leve', 'Média', 'Forte'][n - 1]}</button>`)
+        .join('') +
+      `</div>`) +
     `<p class="mute" style="font-size:12px;margin:6px 0 0">Aparece por cima do mapa para toda a mesa.</p>`
   );
 }
 function ambModalHTML() {
   const tb = MP.ambTab || 'som';
   return (
-    `<h3>🎭 Ambiente</h3><div class="seg" style="margin-bottom:12px">${[
+    `<h3>🎭 Ambiente</h3><div class="seg" style="margin-bottom:12px">` +
+    [
       ['som', '🎵 Música'],
       ['rel', '🕰 Relógio'],
       ['clima', '🌦 Clima']
     ]
       .map(([k, n]) => `<button data-a="ambtab" data-v="${k}" class="${tb === k ? 'on' : ''}">${n}</button>`)
-      .join(
-        ''
-      )}</div>${MO.off ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>' : tb === 'som' ? somHTML() : tb === 'rel' ? relHTML() : climaHTML()}<div` +
+      .join('') +
+    `</div>` +
+    `${MO.off ? '<p class="mute">Rode o arquivo <b>supabase_mesa2.sql</b> no Supabase para usar o ambiente.</p>' : tb === 'som' ? somHTML() : tb === 'rel' ? relHTML() : climaHTML()}<div` +
     ` class="row" style="justify-content:flex-end;margin-top:12px">` +
     `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
@@ -610,20 +670,24 @@ function tabModalHTML() {
     .filter(h => h && !h.deleted && h.tipo === 'tab')
     .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   return (
-    `<h3>📜 Tabelas aleatórias</h3>${
-      L.length
-        ? `<div style="display:grid;gap:6px;max-height:55vh;overflow:auto">${L.map(h => {
-            const n = tabLinhas(h).length;
-            return (
-              `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
-              `<span style="flex:1;min-width:0"><b>${esc(h.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${n} resultado${n === 1 ? '' : 's'}</span>` +
-              `</span><button class="btn sm pri" data-a="tabrola" data-id="${esc(h.id)}">🎲 Rolar</button></div>`
-            );
-          }).join('')}</div>`
-        : '<p class="mute">Você ainda não tem tabelas.</p>'
-    }
+    `<h3>📜 Tabelas aleatórias</h3>` +
+    (L.length
+      ? `<div style="display:grid;gap:6px;max-height:55vh;overflow:auto">` +
+        L.map(h => {
+          const n = tabLinhas(h).length;
+          return (
+            `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px">` +
+            `<span style="flex:1;min-width:0"><b>${esc(h.nome || 'Tabela')}</b> <span class="mute" style="font-size:12px">${n} resultado${n === 1 ? '' : 's'}</span>` +
+            `</span><button class="btn sm pri" data-a="tabrola" data-id="${esc(h.id)}">🎲 Rolar</button></div>`
+          );
+        }).join('') +
+        `</div>`
+      : '<p class="mute">Você ainda não tem tabelas.</p>') +
+    `
 ` +
-    ` <p class="mute" style="font-size:12px;margin:8px 0 0">O resultado vai para a mesa (com 🤫 ligado, ${SES && SES.souMestre ? 'só você vê' : 'só você e o mestre veem'}).` +
+    (` <p class="mute" style="font-size:12px;margin:8px 0 0">O resultado vai para a mesa (com 🤫 ligado, ` +
+      (SES && SES.souMestre ? 'só você vê' : 'só você e o mestre veem') +
+      `).`) +
     ` Crie e edite tabelas na Oficina, aba Tabelas.</p>` +
     `<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn sm" data-a="tabnova">+ Nova tabela</button>` +
     `<button class="btn" data-a="fechamodal">Fechar</button></div>`
@@ -849,7 +913,9 @@ function mpMurosRender() {
         b = P[P.length - 1],
         mx = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
-      o += `<polyline points="${pts}" fill="none" stroke="${d.aberta ? '#22c55e' : '#3b82f6'}" stroke-width="${(edita ? 6 : 4) / z}" stroke-linecap="round"${d.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
+      o +=
+        `<polyline points="${pts}" fill="none" stroke="${d.aberta ? '#22c55e' : '#3b82f6'}" stroke-width="${(edita ? 6 : 4) / z}" stroke-linecap="round"` +
+        `${d.aberta ? ` stroke-dasharray="${8 / z} ${6 / z}"` : ''} opacity="${edita ? 1 : 0.85}"/>`;
       if (M)
         o +=
           `<g class="porta" data-a="porta" data-v="${esc(m.id)}" style="pointer-events:auto;cursor:pointer"><circle cx="${mx}" cy="${my}" r="${13 / z}"` +
@@ -972,8 +1038,14 @@ function mpMurBoxHTML() {
         .map(([k, n]) => `<button data-a="murf" data-v="${k}" class="${f === k ? 'on' : ''}">${n}</button>`)
         .join('')}</div>
 ` +
-      ` ${f === 'luz' ? `<span class="row" style="gap:6px;align-items:center;font-size:13px">Luz forte <input type="number" min="0" step="1.5" value="${esc(MP.luzR || 6)}"` + ` data-luz="r" style="width:64px;min-height:34px"> m + penumbra <input type="number" min="0" step="1.5" value="${esc(MP.luzR2 || 6)}"` + ` data-luz="r2" style="width:64px;min-height:34px"> m</span>` : ''}
-` +
+      (` ` +
+        (f === 'luz'
+          ? `<span class="row" style="gap:6px;align-items:center;font-size:13px">Luz forte <input type="number" min="0" step="1.5" value="${esc(MP.luzR || 6)}"` +
+            ` data-luz="r" style="width:64px;min-height:34px"> m + penumbra <input type="number" min="0" step="1.5" value="${esc(MP.luzR2 || 6)}"` +
+            ` data-luz="r2" style="width:64px;min-height:34px"> m</span>`
+          : '') +
+        `
+`) +
       ` <label class="row" style="gap:6px;cursor:pointer;margin:0;font-size:14px">`) +
     (`<input type="checkbox" data-a="dinver"${MP.dinVerJog ? ' checked' : ''} style="width:18px;min-height:18px"> Ver como os jogadores</label>
 ` +
@@ -1032,10 +1104,11 @@ let DFN = null;
 function defNovaHTML() {
   const d = DFN;
   return (
-    `<h3>🛡 ${d.tok ? 'Defesas de ' + esc(mpInfo(MP.toks.get(d.tok)).nome) : 'Nova defesa'}</h3>${d.tok ? '' : `<label for="dn-n">De onde vem</label><input id="dn-n" maxlength="60" value="${esc(d.n)}" placeholder="Ex.: Bênção do templo">`}${(d.tok
-      ? ['res', 'imu', 'vul']
-      : ['x']
-    )
+    `<h3>🛡 ` +
+    (d.tok ? 'Defesas de ' + esc(mpInfo(MP.toks.get(d.tok)).nome) : 'Nova defesa') +
+    `</h3>` +
+    (d.tok ? '' : `<label for="dn-n">De onde vem</label><input id="dn-n" maxlength="60" value="${esc(d.n)}" placeholder="Ex.: Bênção do templo">`) +
+    (d.tok ? ['res', 'imu', 'vul'] : ['x'])
       .map(
         k =>
           `${
@@ -1053,7 +1126,8 @@ function defNovaHTML() {
             })
             .join('')}</div>`
       )
-      .join('')}<div` +
+      .join('') +
+    `<div` +
     ` class="row" style="justify-content:flex-end;margin-top:12px">` +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="dnok">Salvar</button>` +
     `</div>`

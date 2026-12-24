@@ -45,8 +45,20 @@ function psiPick(tp) {
           .sort((a, b) => (PS.D[a[0]].o === P.ord ? 0 : 1) - (PS.D[b[0]].o === P.ord ? 0 : 1) || a[1].localeCompare(b[1]));
   const tem = new Set(tp === 't' ? ps.tal : ps.disc);
   modal(
-    `<h3>${tp === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas'}</h3>${tp === 'd' && P.ord ? '<p class="mute" style="margin-top:0;font-size:14px">As da sua ordem aparecem primeiro.</p>' : ''}<div` +
-      ` class="grid">${L.map(([k, n, d]) => `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` + `<div><b>${esc(n)}</b><div class="mute" style="font-size:14px">${esc(d)}</div></div>${tem.has(k) ? '<span class="mute" style="font-weight:700">✓</span>' : `<button class="btn sm pri" data-a="psiadd" data-k="${tp}" data-v="${k}" aria-label="Adicionar ${esc(n)}">+</button>`}</div>`).join('')}</div>` +
+    `<h3>${tp === 't' ? 'Talentos psiônicos' : 'Disciplinas psiônicas'}</h3>` +
+      (tp === 'd' && P.ord ? '<p class="mute" style="margin-top:0;font-size:14px">As da sua ordem aparecem primeiro.</p>' : '') +
+      `<div` +
+      (` class="grid">` +
+        L.map(
+          ([k, n, d]) =>
+            `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center">` +
+            (`<div><b>${esc(n)}</b><div class="mute" style="font-size:14px">${esc(d)}</div></div>` +
+              (tem.has(k)
+                ? '<span class="mute" style="font-weight:700">✓</span>'
+                : `<button class="btn sm pri" data-a="psiadd" data-k="${tp}" data-v="${k}" aria-label="Adicionar ${esc(n)}">+</button>`) +
+              `</div>`)
+        ).join('') +
+        `</div>`) +
       `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button>` +
       `</div>`
   );

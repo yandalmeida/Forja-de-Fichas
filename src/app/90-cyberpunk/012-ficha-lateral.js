@@ -120,8 +120,11 @@ function cpLadoRecursosHTML(ficha, calculo) {
 function cpLadoHTML(ficha, calculo) {
   return (
     `<aside class="flado cplado" aria-label="Resumo de ${esc(ficha.nome || '')}">
-    ${cpLadoPvHTML(ficha, calculo)}${cpLadoEfeitosHTML(ficha)}${cpLadoNumerosHTML(ficha, calculo)}${cpLadoAtributosHTML(ficha, calculo)}${cpLadoRecursosHTML(ficha, calculo)}
-` + `  </aside>`
+    ${cpLadoPvHTML(ficha, calculo)}` +
+    `${cpLadoEfeitosHTML(ficha)}${cpLadoNumerosHTML(ficha, calculo)}${cpLadoAtributosHTML(ficha, calculo)}` +
+    `${cpLadoRecursosHTML(ficha, calculo)}
+` +
+    `  </aside>`
   );
 }
 

@@ -36,7 +36,8 @@ function tfEdHTML() {
   const x = TFE,
     f = F(),
     num = (k, lab, ph) =>
-      `<div><label for="tfe-${k}">${lab}</label><input id="tfe-${k}" data-tfe="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(x[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
+      `<div><label for="tfe-${k}">${lab}</label><input id="tfe-${k}" data-tfe="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
+      `${esc(x[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
       `</div>`,
     txt = (k, lab, ph) =>
       `<div><label for="tfe-${k}">${lab}</label><input id="tfe-${k}" data-tfe="${k}" value="${esc(x[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}></div>`,
@@ -49,12 +50,17 @@ function tfEdHTML() {
     (`<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:12px;background:repeating-conic-gradient(#d6d3cd` +
       ` 0 25%,#e7e5e0 0 50%) 0 0/20px 20px">${tokPrevHTML(f, 72, x.img || undefined)}<div class="row" style="gap:6px;flex-wrap:wrap">`) +
     `<label class="btn sm" style="cursor:pointer">🖼 ${x.img ? 'Trocar imagem' : 'Enviar imagem'}<input type="file" accept="image/*" hidden data-tfeimg="1">` +
-    `</label><button class="btn sm ghost" data-a="tfegen">🧩 Genérico</button>${x.img ? '<button class="btn sm ghost" data-a="tfesemimg">Usar a imagem normal</button>' : ''}</div>` +
+    (`</label><button class="btn sm ghost" data-a="tfegen">🧩 Genérico</button>` +
+      (x.img ? '<button class="btn sm ghost" data-a="tfesemimg">Usar a imagem normal</button>' : '') +
+      `</div>`) +
     (`</div>
- <div class="mini" style="margin-top:8px"><div class="tamg"><label for="tfe-tam">Tamanho do token</label>${tamSel('id="tfe-tam" data-tfe="tam"', x.tam, ['', 'Não muda'], 'tf')}${tamCx(x.tam, 'tf')}</div>
+ <div class="mini" style="margin-top:8px"><div class="tamg"><label for="tfe-tam">Tamanho do token</label>` +
+      `${tamSel('id="tfe-tam" data-tfe="tam"', x.tam, ['', 'Não muda'], 'tf')}${tamCx(x.tam, 'tf')}</div>
 ` +
       `  <div>`) +
-    `<label for="tfe-acao">Para transformar</label><select id="tfe-acao" data-tfe="acao">${['Ação', 'Ação bônus', 'Reação', 'Sem ação'].map(v => `<option${x.acao === v ? ' selected' : ''}>${v}</option>`).join('')}</select>` +
+    (`<label for="tfe-acao">Para transformar</label><select id="tfe-acao" data-tfe="acao">` +
+      ['Ação', 'Ação bônus', 'Reação', 'Sem ação'].map(v => `<option${x.acao === v ? ' selected' : ''}>${v}</option>`).join('') +
+      `</select>`) +
     `</div>${txt('dur', 'Duração', 'Ex.: até desfazer, 1 hora')}</div>
  <div class="mini">${num('usos', 'Usos (0 = à vontade)', '0')}<div>` +
     `<label for="tfe-rest">Recupera</label><select id="tfe-rest" data-tfe="rest">${[
@@ -66,9 +72,13 @@ function tfEdHTML() {
     (`</div>${txt('pvt', 'PV temporários ao transformar', 'Ex.: 2d8+5 ou 10')}</div>
  <label style="margin-top:6px">Corpo na forma <span class="mute"` +
       ` style="font-weight:500">(em branco = igual ao normal)</span>`) +
-    `</label>
- <div class="mini"><div><label for="tfe-caM">CA</label><select id="tfe-caM" data-tfe="caM">${TF_CA.map(([v, n]) => `<option value="${v}"${(x.caM || 'nao') === v ? ' selected' : ''}>${n}</option>`).join('')}</select>` +
-    (`</div>${x.caM && x.caM !== 'nao' ? num('ca', x.caM === 'bonus' ? 'Bônus de CA' : x.caM === 'fixo' ? 'CA fixa' : 'Base (soma DES)', x.caM === 'fixodes' ? '13' : '2') : ''}${num('desl', 'Deslocamento a pé (m)', 'igual')}</div>
+    (`</label>
+ <div class="mini"><div><label for="tfe-caM">CA</label><select id="tfe-caM" data-tfe="caM">` +
+      TF_CA.map(([v, n]) => `<option value="${v}"${(x.caM || 'nao') === v ? ' selected' : ''}>${n}</option>`).join('') +
+      `</select>`) +
+    (`</div>` +
+      `${x.caM && x.caM !== 'nao' ? num('ca', x.caM === 'bonus' ? 'Bônus de CA' : x.caM === 'fixo' ? 'CA fixa' : 'Base (soma DES)', x.caM === 'fixodes' ? '13' : '2') : ''}` +
+      `${num('desl', 'Deslocamento a pé (m)', 'igual')}</div>
 ` +
       ` <div class="mini">${MOVN.map(([k, n]) => num(k, n + ' (m)', '0')).join('')}</div>
  <div class="chips" style="margin:6px 0">`) +
@@ -105,7 +115,9 @@ function tfEdHTML() {
       ` vantagem em Percepção pela audição; não pode nadar (usuário de fruta).">${esc(x.efx || '')}</textarea>`) +
     (`</div>
  <p id="tfeerr" style="color:var(--acc);margin:6px 0 0"></p>
- <div class="row" style="justify-content:space-between;margin-top:10px;gap:8px">${(f.tfs || []).some(y => y.id === x.id) ? '<button class="btn ghost" data-a="tfedel" style="color:var(--acc)">Apagar</button>' : '<span></span>'}<span` +
+ <div class="row" style="justify-content:space-between;margin-top:10px;gap:8px">` +
+      ((f.tfs || []).some(y => y.id === x.id) ? '<button class="btn ghost" data-a="tfedel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
+      `<span` +
       ` class="row" style="gap:8px">`) +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="tfesalva">Salvar</button>` +
     `</span></div></div>`

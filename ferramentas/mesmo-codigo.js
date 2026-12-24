@@ -1,11 +1,13 @@
 // Confere se formatar e cortar textos não mudou o que o código faz: compara a árvore de cada arquivo de src/app e src/mod com a
-// de um commit. Espaços, parênteses, aspas e textos cortados em pedaços ('a' + 'b' ou `a` + `b`) contam como iguais; qualquer
+// de um commit. Espaços, parênteses, aspas e textos cortados em pedaços ('a' + 'b', ou `a${x}` virando `a` + x quando x é texto)
+// contam como iguais; qualquer
 // outra diferença aparece. Uso: node ferramentas/mesmo-codigo.js [commit]   (padrão: origin/main)
 'use strict';
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const acorn = require('acorn');
+const { textoCerto } = require('./texto-certo');
 
 const RAIZ = path.join(__dirname, '..');
 const COMMIT = process.argv[2] || 'origin/main';
@@ -23,15 +25,19 @@ function pedacosDoTexto(no) {
   if (no.type === 'TemplateLiteral') {
     return no.quasis.flatMap((q, i) => {
       const conta = no.expressions[i];
-      return conta ? [{ texto: q.value.cooked }, { conta: resumo(conta) }] : [{ texto: q.value.cooked }];
+      return conta ? [{ texto: q.value.cooked }, ...pedacosDaConta(conta)] : [{ texto: q.value.cooked }];
     });
   }
   if (no.type === 'BinaryExpression' && no.operator === '+') {
     const esquerda = pedacosDoTexto(no.left);
     const direita = pedacosDoTexto(no.right);
-    return esquerda && direita ? [...esquerda, ...direita] : null;
+    if (esquerda && direita) return [...esquerda, ...direita];
   }
-  return null;
+  return textoCerto(no) ? [{ conta: miolo(no) }] : null;
+}
+/* o que está dentro de ${...}: se for texto, os pedaços dele entram na mesma lista */
+function pedacosDaConta(no) {
+  return pedacosDoTexto(no) || [{ conta: resumo(no) }];
 }
 
 function juntaVizinhos(pedacos) {
@@ -50,6 +56,11 @@ function resumo(no) {
   if (!no || typeof no !== 'object') return no;
   const pedacos = no.type && pedacosDoTexto(no);
   if (pedacos) return { textoMontado: juntaVizinhos(pedacos) };
+  return miolo(no);
+}
+
+/* o nó campo a campo */
+function miolo(no) {
   const igual = {};
   for (const [chave, valor] of Object.entries(no)) if (!SEM_VALOR.has(chave)) igual[chave] = resumo(valor);
   /* { 'a': 1 } e { a: 1 } são a mesma chave */

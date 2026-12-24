@@ -75,7 +75,9 @@ function cmkGradeHTML(f) {
     ? L.slice(0, M)
         .map(
           x =>
-            `<div class="lj-it"><div class="lj-ic" aria-hidden="true">${CMK_IC[x.cat] || '🎒'}</div><div><b>${esc(x.n)}</b>${x.r ? `<small>${esc(x.r)}</small>` : ''}</div><div class="lj-pe"><b>${cmkEb(x.pr)}</b><button class="btn sm pri" data-a="cmkAdd" data-v="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`
+            `<div class="lj-it"><div class="lj-ic" aria-hidden="true">${CMK_IC[x.cat] || '🎒'}</div><div><b>${esc(x.n)}</b>` +
+            `${x.r ? `<small>${esc(x.r)}</small>` : ''}</div><div class="lj-pe"><b>${cmkEb(x.pr)}</b><button class="btn sm pri" data-a="cmkAdd" data-v="` +
+            `${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`
         )
         .join('') +
         (L.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>` : '')
@@ -86,35 +88,65 @@ function cmkCestaHTML(f) {
   const tot = cmkTot(),
     eb = +f.cp.eb || 0,
     falta = CMK.pagar && tot > eb;
-  return `<h4><span>Cesta ${CMK.cesta.length ? `<span class="mute" style="font-size:13px">(${CMK.cesta.reduce((a, l) => a + l.q, 0)})</span>` : ''}</span><button class="btn sm ghost" data-a="cmkVer" aria-expanded="${!!CMK.ab}">${CMK.ab ? 'Esconder' : 'Ver itens'}</button></h4>
- <div class="lj-lista">${
-   CMK.cesta.length
-     ? CMK.cesta
-         .map(
-           (
-             l,
-             i
-           ) => `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b><button class="x" data-a="cmkDel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>
-  ${l.id.startsWith('d:') && l.id !== 'd:bodyweight' ? `<select data-cmkloc="${i}" aria-label="Onde vestir"><option value="corpo"${l.loc !== 'cabeca' ? ' selected' : ''}>Vestir no corpo</option><option value="cabeca"${l.loc === 'cabeca' ? ' selected' : ''}>Vestir na cabeça</option></select>` : ''}
-  <div class="row" style="justify-content:space-between"><span class="lj-q"><button data-a="cmkQ" data-v="${i}" data-k="-1" aria-label="Menos">−</button><span>${l.q}</span><button data-a="cmkQ" data-v="${i}" data-k="1" aria-label="Mais">+</button></span><label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)"><input type="number" min="0" inputmode="numeric" data-cmkpr="${i}" value="${+l.pr || 0}" aria-label="Preço de ${esc(l.n)} em eb"> eb</label></div></div>`
-         )
-         .join('')
-     : '<p class="lj-vazio">Toque em “+ Cesta” no que quer levar. Dá para mudar o preço de cada um aqui (pechincha com o Fixer).</p>'
- }</div>
- <div class="lj-fim"><div class="seg" role="group" aria-label="Pagamento"><button data-a="cmkPag" data-v="1" class="${CMK.pagar ? 'on' : ''}">💰 Descontar dos eb</button><button data-a="cmkPag" data-v="0" class="${CMK.pagar ? '' : 'on'}">Pegar sem custo</button></div>
- <div class="lj-tot"><span>Total</span><b>${cmkEb(tot)}</b></div>${CMK.pagar ? `<div class="mute" style="font-size:12.5px">${falta ? `<span style="color:var(--acc);font-weight:700">Faltam ${cmkEb(tot - eb)}</span>` : 'Sobra: ' + cmkEb(eb - tot)}</div>` : ''}
- <button class="btn pri" data-a="cmkOk"${CMK.cesta.length && !falta ? '' : ' disabled'}>Levar para a ficha</button></div>`;
+  return (
+    `<h4><span>Cesta ` +
+    (CMK.cesta.length ? `<span class="mute" style="font-size:13px">(${CMK.cesta.reduce((a, l) => a + l.q, 0)})</span>` : '') +
+    `</span><button class="btn sm ghost" data-a="cmkVer" aria-expanded="${!!CMK.ab}">${CMK.ab ? 'Esconder' : 'Ver itens'}</button>` +
+    `</h4>
+ <div class="lj-lista">` +
+    (CMK.cesta.length
+      ? CMK.cesta
+          .map(
+            (l, i) =>
+              `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
+              `<button class="x" data-a="cmkDel" data-v="${i}" aria-label="Tirar ${esc(l.n)} da cesta">✕</button></div>
+  ` +
+              (l.id.startsWith('d:') && l.id !== 'd:bodyweight'
+                ? `<select data-cmkloc="${i}" aria-label="Onde vestir"><option value="corpo"${l.loc !== 'cabeca' ? ' selected' : ''}>Vestir no corpo</option>` +
+                  `<option value="cabeca"${l.loc === 'cabeca' ? ' selected' : ''}>Vestir na cabeça</option></select>`
+                : '') +
+              `
+  <div class="row" style="justify-content:space-between"><span class="lj-q"><button data-a="cmkQ" data-v="${i}" data-k="-1" aria-label="Menos">−</button>` +
+              `<span>${l.q}</span><button data-a="cmkQ" data-v="${i}" data-k="1" aria-label="Mais">+</button></span>` +
+              `<label class="row" style="gap:4px;font-size:12.5px" title="Preço de cada um (pode mudar)"><input type="number" min="0" inputmode="numeric"` +
+              ` data-cmkpr="${i}" value="${+l.pr || 0}" aria-label="Preço de ${esc(l.n)} em eb"> eb</label></div></div>`
+          )
+          .join('')
+      : '<p class="lj-vazio">Toque em “+ Cesta” no que quer levar. Dá para mudar o preço de cada um aqui (pechincha com o Fixer).</p>') +
+    `</div>
+ <div class="lj-fim"><div class="seg" role="group" aria-label="Pagamento"><button data-a="cmkPag" data-v="1" class="` +
+    `${CMK.pagar ? 'on' : ''}">💰 Descontar dos eb</button><button data-a="cmkPag" data-v="0" class="${CMK.pagar ? '' : 'on'}">Pegar sem` +
+    ` custo</button></div>
+ <div class="lj-tot"><span>Total</span><b>${cmkEb(tot)}</b></div>` +
+    (CMK.pagar
+      ? `<div class="mute" style="font-size:12.5px">` +
+        (falta ? `<span style="color:var(--acc);font-weight:700">Faltam ${cmkEb(tot - eb)}</span>` : 'Sobra: ' + cmkEb(eb - tot)) +
+        `</div>`
+      : '') +
+    `
+ <button class="btn pri" data-a="cmkOk"${CMK.cesta.length && !falta ? '' : ' disabled'}>Levar para a ficha</button>` +
+    `</div>`
+  );
 }
 function cmkHTML(f) {
-  return `<div class="loja cpmk"><div class="lj-top"><div><h3>💰 Mercado Noturno</h3><small class="mute">${esc(f.nome || 'Personagem')} · preços do livro</small></div><div class="lj-ouro" aria-label="Dinheiro"><span class="lj-moeda" style="--c:#22d3ee"><i></i>${cmkEb(f.cp.eb)}</span></div><button class="x" data-a="fechamodal" aria-label="Fechar o Mercado Noturno">✕</button></div>
- <div class="lj-filt"><input id="cmk-q" type="search" placeholder="Pesquisar (ex.: kevlar, agente, kerenzikov, corda)" value="${esc(CMK.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno"><div class="lj-cats chips" role="group" aria-label="Categorias">${cmkCats()
-   .map(([k, n]) =>
-     k === 'itens' && !cmkItens(f).some(x => x.cat === 'itens')
-       ? ''
-       : `<button class="chip${CMK.cat === k && !CMK.q ? ' on' : ''}" data-a="cmkCat" data-v="${k}" aria-pressed="${CMK.cat === k}">${n}</button>`
-   )
-   .join('')}</div></div>
- <div class="lj-corpo"><div class="lj-grade" id="cmk-grade">${cmkGradeHTML(f)}</div><aside class="lj-cesta${CMK.ab ? ' ab' : ''}" id="cmk-cesta" aria-label="Cesta">${cmkCestaHTML(f)}</aside></div></div>`;
+  return (
+    `<div class="loja cpmk"><div class="lj-top"><div><h3>💰 Mercado Noturno</h3><small class="mute">${esc(f.nome || 'Personagem')} · preços` +
+    ` do livro</small></div><div class="lj-ouro" aria-label="Dinheiro"><span class="lj-moeda" style="--c:#22d3ee">` +
+    `<i></i>${cmkEb(f.cp.eb)}</span></div><button class="x" data-a="fechamodal" aria-label="Fechar o Mercado Noturno">✕</button>` +
+    `</div>
+ <div class="lj-filt"><input id="cmk-q" type="search" placeholder="Pesquisar (ex.: kevlar, agente, kerenzikov, corda)" value="` +
+    `${esc(CMK.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno"><div class="lj-cats chips" role="group" aria-label="Categorias">` +
+    cmkCats()
+      .map(([k, n]) =>
+        k === 'itens' && !cmkItens(f).some(x => x.cat === 'itens')
+          ? ''
+          : `<button class="chip${CMK.cat === k && !CMK.q ? ' on' : ''}" data-a="cmkCat" data-v="${k}" aria-pressed="${CMK.cat === k}">${n}</button>`
+      )
+      .join('') +
+    `</div></div>
+ <div class="lj-corpo"><div class="lj-grade" id="cmk-grade">${cmkGradeHTML(f)}</div><aside class="lj-cesta` +
+    `${CMK.ab ? ' ab' : ''}" id="cmk-cesta" aria-label="Cesta">${cmkCestaHTML(f)}</aside></div></div>`
+  );
 }
 function cmkRender() {
   const f = F();

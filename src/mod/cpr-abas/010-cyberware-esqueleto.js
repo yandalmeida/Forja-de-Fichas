@@ -37,7 +37,8 @@ function cpCostelas() {
       const fim = i < 7 ? [117, y + queda + 8] : [120 - largura * 0.55, y + queda + 4]; /* as 7 primeiras chegam ao esterno */
       return (
         `<path d="M117 ${cpUmaCasa(y)} C${cpUmaCasa(120 - largura * 0.75)} ${cpUmaCasa(y - 6)} ${cpUmaCasa(120 - largura - 2)} ${cpUmaCasa(y + 2)} ` +
-        `${cpUmaCasa(120 - largura)} ${cpUmaCasa(y + queda * 0.55)} Q${cpUmaCasa(120 - largura * 0.85)} ${cpUmaCasa(y + queda + 4)} ${cpUmaCasa(fim[0])} ${cpUmaCasa(fim[1])}"/>`
+        (`${cpUmaCasa(120 - largura)} ${cpUmaCasa(y + queda * 0.55)} Q${cpUmaCasa(120 - largura * 0.85)} ${cpUmaCasa(y + queda + 4)} ` +
+          `${cpUmaCasa(fim[0])} ${cpUmaCasa(fim[1])}"/>`)
       );
     })
     .join('');
@@ -111,7 +112,9 @@ function cpEsqueleto(ligados) {
     const clique = RO ? '' : ` data-a="cpCyNovo" data-slot="${slot}"`;
     return `<g class="cpsk-${slot}${ligados.has(slot) ? ' on' : ''}"${clique}><title>${titulo}</title>${desenho}</g>`;
   };
-  const cranio = `<path class="osso" d="M120 14 C98 14 89 30 90 50 C90 58 92 63 94 67 C93 72 96 77 100 80 L102 86 L138 86 L140 80 C144 77 147 72 146 67 C148 63 150 58 150 50 C151 30 142 14 120 14Z"/>
+  const cranio =
+    `<path class="osso" d="M120 14 C98 14 89 30 90 50 C90 58 92 63 94 67 C93 72 96 77 100 80 L102 86 L138 86 L140 80 C144 77 147 72 146 67` +
+    ` C148 63 150 58 150 50 C151 30 142 14 120 14Z"/>
     <path class="fino" d="M104 22 Q120 30 136 22 M120 15 V30"/>`;
   const mandibula = `<path class="osso" d="M98 80 Q99 96 108 101 Q120 106 132 101 Q141 96 142 80 L136 86 Q120 92 104 86Z"/>
     <path class="fino" d="M106 86 V92 M111 87 V94 M116 88 V95 M120 88 V95 M124 88 V95 M129 87 V94 M134 86 V92"/>

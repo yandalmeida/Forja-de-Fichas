@@ -111,7 +111,9 @@ function cpNetComecaAPor(pedido) {
     document.body.appendChild(aviso);
   }
   aviso.innerHTML =
-    `<b>📌 Toque no mapa onde fica o ponto de acesso</b><span>${pedido.oculto ? 'Ele fica escondido: só aparece para quem passar do DV ' + pedido.dv + ' com o Scanner.' : 'Os jogadores vão ver o ponto no mapa.'}</span>` +
+    `<b>📌 Toque no mapa onde fica o ponto de acesso</b><span>` +
+    (pedido.oculto ? 'Ele fica escondido: só aparece para quem passar do DV ' + pedido.dv + ' com o Scanner.' : 'Os jogadores vão ver o ponto no mapa.') +
+    `</span>` +
     `<button class="btn sm ghost" data-a="cpNetPorCancela">Cancelar</button>`;
 }
 function cpNetParaDePor() {
@@ -233,7 +235,9 @@ function cpNetPainelHTML(token) {
     return (
       `<div class="mpmont cpnetp">⚡ Ponto de acesso: <b>${esc(arquitetura ? arquitetura.dados.nome || 'Arquitetura' : '?')}</b>
       <small` +
-      ` class="mute">${netrunner ? `Chegue a até ${alcance} m para conectar (você está a ${cpNetDistancia(meu, token.dados.netp)} m).` : 'Só netrunners conectam aqui.'}</small>` +
+      (` class="mute">` +
+        (netrunner ? `Chegue a até ${alcance} m para conectar (você está a ${cpNetDistancia(meu, token.dados.netp)} m).` : 'Só netrunners conectam aqui.') +
+        `</small>`) +
       `</div>`
     );
   }

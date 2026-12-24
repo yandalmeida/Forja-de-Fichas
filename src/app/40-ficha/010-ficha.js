@@ -38,7 +38,8 @@ function fbarHTML(f, c) {
     `<div class="fbar"><div class="fbmais" hidden>${FB_EX.map(x => b(...x)).join('')}</div><div class="fbtopo"><button class="fbpv" data-a="tab" data-v="combate"` +
     ` aria-label="Pontos de Vida ${f.pv.atual} de ${c.pv}. Abrir Combate">` +
     `<b>PV ${f.pv.atual}/${c.pv}${+f.pv.temp ? ` <em>+${+f.pv.temp}</em>` : ''}</b><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%">` +
-    (`</u></i><b>CA ${c.ca}</b></button>${dadoDaBarraHTML()}</div><nav aria-label="Partes da ficha">${b('geral', '🎲', 'Atributos')}${b('combate', '⚔', 'Combate')}${b('magias', '✨', termoDoModo('magias', f))}${b('inv', '🎒', 'Inventário')}<button` +
+    (`</u></i><b>CA ${c.ca}</b></button>${dadoDaBarraHTML()}</div><nav aria-label="Partes da ficha">${b('geral', '🎲', 'Atributos')}` +
+      `${b('combate', '⚔', 'Combate')}${b('magias', '✨', termoDoModo('magias', f))}${b('inv', '🎒', 'Inventário')}<button` +
       ` data-a="fbmais" class="${ex ? 'on' : ''}" aria-expanded="false">`) +
     `<span class="ic">${ex ? ex[1] : '☰'}</span>${ex ? (ex[0] === 'carac' ? 'Caract.' : ex[2]) : 'Mais'}</button>` +
     `</nav></div>`

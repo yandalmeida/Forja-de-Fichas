@@ -114,8 +114,9 @@ function programaHTML(item, indice) {
   return (
     `<div class="cpnetp${item.on ? ' on' : ''}"><div class="cpnetpn"><b>${esc(nome)}</b>
       <small class="mute">${NOME_DA_CLASSE[classe]} ·` +
-    ` ${numeros}</small><small>${esc(efeito)}</small></div>
-    <div class="row cpnetpa">${liga}${atacar}${rolarDano}${rez}${cpBtn('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost')}</div>` +
+    (` ${numeros}</small><small>${esc(efeito)}</small></div>
+    <div class="row cpnetpa">${liga}${atacar}${rolarDano}${rez}` +
+      `${cpBtn('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost')}</div>`) +
     `</div>`
   );
 }
@@ -126,7 +127,8 @@ function hardwareHTML(chave, indice) {
   return (
     `<div class="cpnetp"><div class="cpnetpn"><b>${esc(peca[1])}</b><small class="mute">Hardware · ${peca[2]} espaço${peca[2] > 1 ? 's' : ''}</small>
 ` +
-    `    <small>${esc(peca[4])}</small></div><div class="row cpnetpa">${cpBtn('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost')}</div>` +
+    (`    <small>${esc(peca[4])}</small></div><div class="row cpnetpa">` +
+      `${cpBtn('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost')}</div>`) +
     `</div>`
   );
 }

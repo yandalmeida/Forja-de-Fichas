@@ -582,8 +582,11 @@ function vistaPublicaHTML(arquitetura) {
     return `<div class="netand${aqui.length ? ' aqui' : ''}${emRamo}"><b class="netn">${i + 1}</b><span>${conteudo}</span>${quem}</div>`;
   });
   return (
-    `<p class="mute netao">👁 Ao vivo: você acompanha a invasão ${dentro.length ? 'de ' + dentro.map(t => esc(mpInfo(t).nome)).join(', ') : '(ninguém conectado agora)'}.</p>
-` + `    <div class="nettorre">${linhas.join('')}</div>`
+    `<p class="mute netao">👁 Ao vivo: você acompanha a invasão ` +
+    (dentro.length ? 'de ' + dentro.map(t => esc(mpInfo(t).nome)).join(', ') : '(ninguém conectado agora)') +
+    `.</p>
+` +
+    `    <div class="nettorre">${linhas.join('')}</div>`
   );
 }
 

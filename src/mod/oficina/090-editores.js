@@ -1,6 +1,7 @@
 function espEditHTML(h, inp, tog) {
   const num = (k, lab, ph) =>
-    `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(h[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
+    `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" type="number" inputmode="decimal" step="0.5" min="0" value="` +
+    `${esc(h[k] ?? '')}"${ph ? ` placeholder="${esc(ph)}"` : ''}>` +
     `</div>`;
   const rs = (h.rs || [])
     .map(
@@ -31,8 +32,10 @@ function espEditHTML(h, inp, tog) {
         ]
           .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${h.sis === k ? 'on' : ''}">${n}</button>`)
           .join('')}</div></div>`) +
-    `
- <div class="mini"><div><label for="hb-tam">Tamanho</label><select id="hb-tam" data-hb="tam">${TAMS.map(t => `<option${h.tam === t ? ' selected' : ''}>${t}</option>`).join('')}</select>` +
+    (`
+ <div class="mini"><div><label for="hb-tam">Tamanho</label><select id="hb-tam" data-hb="tam">` +
+      TAMS.map(t => `<option${h.tam === t ? ' selected' : ''}>${t}</option>`).join('') +
+      `</select>`) +
     (`</div>${num('m', 'Deslocamento (m)')}${num('pv', 'PV extra por nível', '0')}${num('caBase', 'CA natural (base + DES)', '0 = não tem')}</div>
 ` +
       ` <label>Outros deslocamentos <span class="mute" style="font-weight:500">(em metros; 0 = não tem)</span>`) +
@@ -53,30 +56,59 @@ function espEditHTML(h, inp, tog) {
     (`</div>
  <label>Proficiência em perícias</label><div class="chips">${SK.map(([k, n]) => tog('sk', k, n, (h.sk || []).includes(k))).join('')}</div>
 ` +
-      ` ${h.sis !== '2024' ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` + `</label><div class="mini">${A.map(a => `<div><label for="hb-asi-${a}">${AB[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` + ` value="${+(h.asi || {})[a] || 0}">` + `</div>`).join('')}</div>` : ''}
-` +
-      ` <label>Traços</label>${(h.etr || []).map((t, i) => `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` + `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="etr.${i}.nv" value="${esc(t.nv)}" aria-label="Nível mínimo" placeholder="nv">` + (`<input data-hbl="etr.${i}.n" value="${esc(t.n)}" placeholder="Nome do traço" aria-label="Nome"><button class="x" data-a="hbrm" data-k="etr"` + ` data-v="${i}" aria-label="Remover">×</button>`) + `</div><textarea data-hbl="etr.${i}.t" style="min-height:60px" placeholder="O que ele faz" aria-label="Descrição">${esc(t.t)}</textarea>` + `</div>`).join('')}
-` +
-      ` <button class="btn sm" data-a="hbadd" data-k="etr">+ Traço</button>
- <label>${ehHbSw(h) ? 'Poderes da espécie' : 'Magias da espécie'}</label>${(h.emag || [])
-   .map(
-     (t, i) =>
-       `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-       `<input data-hbl="emag.${i}.n" list="hb-maglist" value="${esc(t.n)}" placeholder="Nome da magia (do catálogo ou homebrew)" aria-label="Magia">` +
-       `<button class="x" data-a="hbrm" data-k="emag" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-       `<div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="emag.${i}.nv" value="${esc(t.nv)}">` +
-       `</div><div><label>Uso</label><select data-hbl="emag.${i}.u">${[
-         ['vontade', 'À vontade / normal'],
-         ['longo', '1× por descanso longo'],
-         ['curto', '1× por descanso curto']
-       ]
-         .map(([k, n]) => `<option value="${k}"${t.u === k ? ' selected' : ''}>${n}</option>`)
-         .join('')}</select>` +
-       `</div><div><label>Atributo</label><select data-hbl="emag.${i}.ab"><option value="">Da classe</option>${['int', 'sab', 'car'].map(a => `<option value="${a}"${t.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
-       `</div></div></div>`
-   )
-   .join('')}
-` +
+      (` ` +
+        (h.sis !== '2024'
+          ? `<label>Aumento de atributos <span class="mute" style="font-weight:500">(5e 2014; no 2024 vem do antecedente)</span>` +
+            (`</label><div class="mini">` +
+              A.map(
+                a =>
+                  `<div><label for="hb-asi-${a}">${AB[a]}</label><input id="hb-asi-${a}" type="number" inputmode="numeric" min="-2" max="3" data-hbasi="${a}"` +
+                  ` value="${+(h.asi || {})[a] || 0}">` +
+                  `</div>`
+              ).join('') +
+              `</div>`)
+          : '') +
+        `
+`) +
+      (` <label>Traços</label>` +
+        (h.etr || [])
+          .map(
+            (t, i) =>
+              `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
+              `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="etr.${i}.nv" value="${esc(t.nv)}" aria-label="Nível mínimo" placeholder="nv">` +
+              (`<input data-hbl="etr.${i}.n" value="${esc(t.n)}" placeholder="Nome do traço" aria-label="Nome"><button class="x" data-a="hbrm" data-k="etr"` +
+                ` data-v="${i}" aria-label="Remover">×</button>`) +
+              `</div><textarea data-hbl="etr.${i}.t" style="min-height:60px" placeholder="O que ele faz" aria-label="Descrição">${esc(t.t)}</textarea>` +
+              `</div>`
+          )
+          .join('') +
+        `
+`) +
+      (` <button class="btn sm" data-a="hbadd" data-k="etr">+ Traço</button>
+ <label>` +
+        `${ehHbSw(h) ? 'Poderes da espécie' : 'Magias da espécie'}</label>` +
+        (h.emag || [])
+          .map(
+            (t, i) =>
+              `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
+              `<input data-hbl="emag.${i}.n" list="hb-maglist" value="${esc(t.n)}" placeholder="Nome da magia (do catálogo ou homebrew)" aria-label="Magia">` +
+              `<button class="x" data-a="hbrm" data-k="emag" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
+              `<div><label>A partir do nível</label><input type="number" min="1" max="20" data-hbl="emag.${i}.nv" value="${esc(t.nv)}">` +
+              `</div><div><label>Uso</label><select data-hbl="emag.${i}.u">${[
+                ['vontade', 'À vontade / normal'],
+                ['longo', '1× por descanso longo'],
+                ['curto', '1× por descanso curto']
+              ]
+                .map(([k, n]) => `<option value="${k}"${t.u === k ? ' selected' : ''}>${n}</option>`)
+                .join('')}</select>` +
+              (`</div><div><label>Atributo</label><select data-hbl="emag.${i}.ab"><option value="">Da classe</option>` +
+                ['int', 'sab', 'car'].map(a => `<option value="${a}"${t.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+                `</select>`) +
+              `</div></div></div>`
+          )
+          .join('') +
+        `
+`) +
       ` <datalist id="hb-maglist">${MG.lista
         .slice(0, 600)
         .map(x => `<option value="${esc(x.n)}">`)
@@ -88,24 +120,26 @@ function espEditHTML(h, inp, tog) {
     (`</label>${rs}<button class="btn sm" data-a="hbadd" data-k="rs">+ Recurso</button>
  <label>Ataques naturais <span class="mute" style="font-weight:500">(garras,` +
       ` mordida, chifres…)</span>`) +
-    (`</label>${(h.nat || [])
-      .map(
-        (t, i) =>
-          `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
-          `<input data-hbl="nat.${i}.n" value="${esc(t.n)}" placeholder="Ex.: Garras" aria-label="Nome do ataque">` +
-          `<button class="x" data-a="hbrm" data-k="nat" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
-          `<div><label>Dano</label><input data-hbl="nat.${i}.dado" value="${esc(t.dado)}" placeholder="1d6"></div>` +
-          `<div><label>Tipo</label><select data-hbl="nat.${i}.tipo">${DTIPOS.map(d => `<option${t.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
-          `</div><div><label>Atributo</label><select data-hbl="nat.${i}.attr">${[
-            ['auto', 'Força'],
-            ['des', 'Destreza'],
-            ['f', 'Maior entre FOR e DES']
-          ]
-            .map(([k, n]) => `<option value="${k}"${t.attr === k ? ' selected' : ''}>${n}</option>`)
-            .join('')}</select>` +
-          `</div></div></div>`
-      )
-      .join('')}
+    (`</label>` +
+      (h.nat || [])
+        .map(
+          (t, i) =>
+            `<div class="card" style="padding:10px"><div class="cr" style="grid-template-columns:minmax(0,1fr) 32px;margin:0 0 8px">` +
+            `<input data-hbl="nat.${i}.n" value="${esc(t.n)}" placeholder="Ex.: Garras" aria-label="Nome do ataque">` +
+            `<button class="x" data-a="hbrm" data-k="nat" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
+            `<div><label>Dano</label><input data-hbl="nat.${i}.dado" value="${esc(t.dado)}" placeholder="1d6"></div>` +
+            `<div><label>Tipo</label><select data-hbl="nat.${i}.tipo">${DTIPOS.map(d => `<option${t.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
+            `</div><div><label>Atributo</label><select data-hbl="nat.${i}.attr">${[
+              ['auto', 'Força'],
+              ['des', 'Destreza'],
+              ['f', 'Maior entre FOR e DES']
+            ]
+              .map(([k, n]) => `<option value="${k}"${t.attr === k ? ' selected' : ''}>${n}</option>`)
+              .join('')}</select>` +
+            `</div></div></div>`
+        )
+        .join('') +
+      `
 ` +
       ` <button class="btn sm" data-a="hbadd" data-k="nat">+ Ataque natural</button>
  <div>`) +
@@ -123,7 +157,8 @@ function renderHbe() {
   const sw = ehHbSw(hbe);
   const h = hbe,
     inp = (k, lab, o = {}) =>
-      `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" value="${esc(h[k] ?? '')}"${o.n ? ' type="number" inputmode="numeric"' : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>` +
+      `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" value="${esc(h[k] ?? '')}"` +
+      `${o.n ? ' type="number" inputmode="numeric"' : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>` +
       `</div>`;
   const tog = (k, v, lab, on) => `<button class="chip ${on ? 'on' : ''}" data-a="hbtog" data-k="${k}"${v !== null ? ` data-v="${v}"` : ''}>${lab}</button>`;
   let x = `<h3>${HB[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
@@ -131,7 +166,19 @@ function renderHbe() {
     x +=
       `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opts(sw ? swClasses() : classesDnd(), h.classe)}</select>` +
       (`</div>
-  <label>Características</label>${h.feats.map((t, i) => `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` + `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` + `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` + (`<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t"` + ` style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>`) + `</div>`).join('')}
+  <label>Características</label>` +
+        h.feats
+          .map(
+            (t, i) =>
+              `<div class="card" style="padding:10px;display:grid;gap:8px"><div class="cr" style="grid-template-columns:70px minmax(0,1fr) 32px;margin:0">` +
+              `<input type="number" min="1" max="20" inputmode="numeric" data-hbl="feats.${i}.nv" value="${esc(t.nv)}" aria-label="Nível">` +
+              `<input data-hbl="feats.${i}.n" value="${esc(t.n)}" placeholder="Nome da característica" aria-label="Nome">` +
+              (`<button class="x" data-a="hbrm" data-k="feats" data-v="${i}" aria-label="Remover">×</button></div><textarea data-hbl="feats.${i}.t"` +
+                ` style="min-height:60px" placeholder="O que ela faz" aria-label="Descrição">${esc(t.t)}</textarea>`) +
+              `</div>`
+          )
+          .join('') +
+        `
 ` +
         `  <button class="btn sm" data-a="hbadd" data-k="feats">+ Característica</button>
   <label>Recursos com usos <span class="mute" style="font-weight:500">(aparecem` +
@@ -179,8 +226,13 @@ function renderHbe() {
       `<label for="hb-r">Descrição</label><textarea id="hb-r" data-hb="r">${esc(h.r)}</textarea></div>`;
   } else if (h.tipo === 'mag') {
     x +=
-      `<div class="mini"><div><label for="hb-nv">Círculo</label><select id="hb-nv" data-hb="nv">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}"${+h.nv === n ? ' selected' : ''}>${n ? n + 'º' : sw ? 'À vontade' : 'Truque'}</option>`).join('')}</select>` +
-      (`</div>${sw ? swEscolaHTML(h) : inp('esc', 'Escola', { ph: 'Evocação' })}${inp('t', 'Tempo', { ph: 'Ação' })}${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}</div>
+      `<div class="mini"><div><label for="hb-nv">Círculo</label><select id="hb-nv" data-hb="nv">` +
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .map(n => `<option value="${n}"${+h.nv === n ? ' selected' : ''}>${n ? n + 'º' : sw ? 'À vontade' : 'Truque'}</option>`)
+        .join('') +
+      `</select>` +
+      (`</div>${sw ? swEscolaHTML(h) : inp('esc', 'Escola', { ph: 'Evocação' })}${inp('t', 'Tempo', { ph: 'Ação' })}` +
+        `${inp('al', 'Alcance', { ph: '18 m' })}${inp('dur', 'Duração', { ph: 'Instantânea' })}</div>
 ` +
         `  <div>`) +
       `<label>Classes que têm ${sw ? 'o poder' : 'a magia'}</label><div class="chips">${Object.entries(sw ? swClasses() : classesDnd())
@@ -228,21 +280,39 @@ function renderHbe() {
             .map(([k, n]) => `<button data-a="hbset" data-k="sis" data-v="${k}" class="${h.sis === k ? 'on' : ''}">${n}</button>`)
             .join('')}</div></div>`) +
       (`
-  ${
-    h.sis !== '2014'
-      ? `<div><label>Atributos que ele aumenta no 2024 (${h.a.length}/3)</label><div class="chips">${A.map(a => `<button class="chip ${h.a.includes(a) ? 'on' : ''}" data-a="hbtog" data-k="a" data-v="${a}" ${!h.a.includes(a) && h.a.length >= 3 ? 'disabled' : ''}>${AN[a]}</button>`).join('')}</div>` +
-        (`</div>
+  ` +
+        (h.sis !== '2014'
+          ? `<div><label>Atributos que ele aumenta no 2024 (${h.a.length}/3)</label><div class="chips">` +
+            A.map(
+              a =>
+                `<button class="chip ${h.a.includes(a) ? 'on' : ''}" data-a="hbtog" data-k="a" data-v="${a}" ` +
+                `${!h.a.includes(a) && h.a.length >= 3 ? 'disabled' : ''}>${AN[a]}</button>`
+            ).join('') +
+            `</div>` +
+            (`</div>
   <div><label for="hb-tal">Talento de origem (2024)</label><select id="hb-tal" data-hb="tal"><option value="">— nenhum (o jogador` +
-          ` escolhe) —</option>${ori.map(([k, t]) => `<option value="${k}"${h.tal === k ? ' selected' : ''}>${esc(t.n + (t.pk === 'hb' ? ' · Homebrew' : ''))}</option>`).join('')}</select>`) +
-        `</div>`
-      : ''
-  }
+              (` escolhe) —</option>` +
+                ori
+                  .map(([k, t]) => `<option value="${k}"${h.tal === k ? ' selected' : ''}>${esc(t.n + (t.pk === 'hb' ? ' · Homebrew' : ''))}</option>`)
+                  .join('') +
+                `</select>`)) +
+            `</div>`
+          : '') +
+        `
 ` +
         `  <div>`) +
-      `<label>Perícias (${h.sk.length}/2)</label><div class="chips">${ALLSK.map(k => `<button class="chip ${h.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk" data-v="${k}" ${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${SKN[k]}</button>`).join('')}</div>` +
+      (`<label>Perícias (${h.sk.length}/2)</label><div class="chips">` +
+        ALLSK.map(
+          k =>
+            `<button class="chip ${h.sk.includes(k) ? 'on' : ''}" data-a="hbtog" data-k="sk" data-v="${k}" ` +
+            `${!h.sk.includes(k) && h.sk.length >= 2 ? 'disabled' : ''}>${SKN[k]}</button>`
+        ).join('') +
+        `</div>`) +
       `</div>
   <div class="mini"><div><label for="hb-fer">Ferramenta</label><select id="hb-fer" data-hb="fer">` +
-      `<option value="">— nenhuma —</option>${PROFS.FER.map(t => `<option value="${esc(t[0])}"${h.fer === t[0] ? ' selected' : ''}>${esc(t[1])}</option>`).join('')}</select>` +
+      (`<option value="">— nenhuma —</option>` +
+        PROFS.FER.map(t => `<option value="${esc(t[0])}"${h.fer === t[0] ? ' selected' : ''}>${esc(t[1])}</option>`).join('') +
+        `</select>`) +
       `</div>${h.sis !== '2024' ? inp('idi', 'Idiomas (2014)', { n: 1 }) : ''}${inp('po', sw ? 'Créditos' : 'Peças de ouro', { n: 1 })}</div>
   <div>` +
       `<label for="hb-it">Equipamento inicial <span class="mute" style="font-weight:500">(um item por linha)</span>` +
@@ -262,18 +332,23 @@ function renderHbe() {
   } else if (h.tipo === 'tok') {
     x +=
       inp('pasta', 'Pasta (para organizar)', { ph: 'Geral' }) +
-      (`<div class="row" style="gap:10px;align-items:center">${h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : ''}<label` +
+      (`<div class="row" style="gap:10px;align-items:center">` +
+        (h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
+        `<label` +
         ` class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem' : 'Imagem'}<input type="file" id="hb-img" accept="image/*" hidden>` +
         (`</label>${h.img2 ? `<img src="${okImg(h.img2)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" title="2ª forma">` : ''}</div>
 ` +
           `  <div class="mini">`) +
-        (`<div class="tamg"><label for="hb-tam">Tamanho</label>${tamSel('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb')}${tamCx(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>
+        (`<div class="tamg"><label for="hb-tam">Tamanho</label>${tamSel('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb')}` +
+          `${tamCx(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>
 ` +
           `  <p class="mute" style="font-size:13px;margin:0">Aparece no + Token do mapa em todas as sessões. Para salvar um token direto do mapa,` +
           ` use ⭐ Biblioteca no card dele.</p>`));
   }
   x +=
-    `<p id="hberr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:space-between">${HB[h.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>'}<span` +
+    `<p id="hberr" style="color:var(--acc);margin:0"></p><div class="row" style="justify-content:space-between">` +
+    (HB[h.id] ? '<button class="btn ghost" data-a="hbdel" style="color:var(--acc)">Apagar</button>' : '<span></span>') +
+    `<span` +
     ` class="row">` +
     `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="hbsave">Salvar</button>` +
     `</span></div>`;

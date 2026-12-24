@@ -228,7 +228,10 @@ function tamSel(at, val, pre, chave) {
   const v = +val || 0,
     cust = v > 0 && (!TAM_OP.some(x => x[0] === v) || (!!chave && TAMX === chave));
   return (
-    `<select ${at} data-tams="${esc(chave || '')}">${pre ? `<option value="${pre[0]}"${!v ? ' selected' : ''}>${pre[1]}</option>` : ''}${TAM_OP.map(([k, n]) => `<option value="${k}"${!cust && v === k ? ' selected' : ''}>${n}</option>`).join('')}<option` +
+    `<select ${at} data-tams="${esc(chave || '')}">` +
+    (pre ? `<option value="${pre[0]}"${!v ? ' selected' : ''}>${pre[1]}</option>` : '') +
+    TAM_OP.map(([k, n]) => `<option value="${k}"${!cust && v === k ? ' selected' : ''}>${n}</option>`).join('') +
+    `<option` +
     ` data-cust value="${v || 1}"${cust ? ' selected' : ''}>Personalizado…</option>` +
     `</select>`
   );

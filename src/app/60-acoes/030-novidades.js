@@ -107,7 +107,9 @@ function verMostra() {
     document.body.appendChild(b);
   }
   b.innerHTML =
-    `<span><b>✨ Versão nova${VER.tit ? ': ' + esc(VER.tit) : ' do site'}</b><br><small>${SES && iniLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.'}</small>` +
+    `<span><b>✨ Versão nova${VER.tit ? ': ' + esc(VER.tit) : ' do site'}</b><br><small>` +
+    (SES && iniLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.') +
+    `</small>` +
     `</span><button class="btn sm pri" data-a="veratualiza">Atualizar</button><button class="btn sm ghost" data-a="verdepois">Depois</button>`;
   requestAnimationFrame(() => b.classList.add('on'));
 }

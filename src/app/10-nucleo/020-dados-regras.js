@@ -203,7 +203,9 @@ function munPode(f, w, go) {
   CB.munGo = go;
   modal(
     `<h3>Sem munição</h3><p><b>${esc(w.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
-      (`<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>${trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>'}<button` +
+      (`<button class="btn pri" data-a="munlig" data-v="${i}">Repor ou trocar a munição</button>` +
+        (trava ? '' : '<button class="btn" data-a="munsem">Atacar mesmo assim</button>') +
+        `<button` +
         ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
       `</div>`
   );
@@ -233,7 +235,17 @@ function munLinha(f, w, i) {
     rec = !FOGO.includes(baseArma(w)) && (+x.mg || 0) > 1 ? Math.floor(x.mg / 2) : 0;
   return (
     `<span class="munl"><span${q ? '' : ' style="color:var(--acc);font-weight:700"'}>🎯 ${esc(x.n)}: <b>${q}</b>` +
-    `</span>${ro ? '' : `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="-1" aria-label="Tirar uma">−</button><button class="x" data-a="munq"` + ` data-v="${esc(x.mid)}" data-k="1" aria-label="Somar uma">+</button>` + `<button class="x" data-a="munlig" data-v="${i}" aria-label="Mudar a munição" title="Mudar a munição">✎</button>${rec ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(x.mid)}" title="Depois do combate, dá para recuperar metade do que foi disparado">↩` + ` Recuperar ${rec}</button>` : ''}`}</span>`
+    (`</span>` +
+      (ro
+        ? ''
+        : `<button class="x" data-a="munq" data-v="${esc(x.mid)}" data-k="-1" aria-label="Tirar uma">−</button><button class="x" data-a="munq"` +
+          ` data-v="${esc(x.mid)}" data-k="1" aria-label="Somar uma">+</button>` +
+          (`<button class="x" data-a="munlig" data-v="${i}" aria-label="Mudar a munição" title="Mudar a munição">✎</button>` +
+            (rec
+              ? `<button class="btn sm ghost" data-a="munrec" data-v="${esc(x.mid)}" title="Depois do combate, dá para recuperar metade do que foi disparado">↩` +
+                ` Recuperar ${rec}</button>`
+              : ''))) +
+      `</span>`)
   );
 }
 function wpInfoHTML(n, f) {

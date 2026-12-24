@@ -61,11 +61,16 @@ function cpEquipHTML(ficha, partes, seletor) {
   const desativa = RO ? ' disabled' : '';
   const equipamento = `<div class="card cpbox"><h3>Equipamento e roupas</h3>${escolherItem}
     <textarea data-cp="equip" aria-label="Equipamento e roupas" style="min-height:180px"${desativa}>${esc(dados.equip)}</textarea></div>`;
-  const recursos = `<div class="card cpbox"><h3>Recursos</h3><div class="cprec">
-    <label>Dinheiro (eb) ${cpIn('eb', dados.eb, { n: 1, lab: 'Dinheiro' })}</label>
+  const recursos =
+    `<div class="card cpbox"><h3>Recursos</h3><div class="cprec">
+    <label>Dinheiro (eb) ` +
+    `${cpIn('eb', dados.eb, { n: 1, lab: 'Dinheiro' })}</label>
     <label>Reputação ${cpIn('rep', dados.rep, { n: 1, lab: 'Reputação' })}</label>
-    <label>Estilo de vida (comida) <input data-cp="vida" list="cpvida-dl" value="${esc(dados.vida)}" aria-label="Estilo de vida"${desativa}></label>
-    <label>Moradia <input data-cp="casa" list="cpcasa-dl" value="${esc(dados.casa)}" aria-label="Moradia"${desativa}></label></div>${custoDoMesHTML(dados)}</div>`;
+` +
+    `    <label>Estilo de vida (comida) <input data-cp="vida" list="cpvida-dl" value="${esc(dados.vida)}" aria-label="Estilo de vida"` +
+    `${desativa}></label>
+    <label>Moradia <input data-cp="casa" list="cpcasa-dl" value="${esc(dados.casa)}" aria-label="Moradia"` +
+    `${desativa}></label></div>${custoDoMesHTML(dados)}</div>`;
   return `${mercado}<div class="cpeq">${armas}${armadura}<div class="card cpbox cpeq-veic">${cpVeicHTML(ficha)}</div>
     <div class="cpduas">${equipamento}${recursos}</div></div>`;
 }
@@ -118,8 +123,13 @@ function cpFluxoSorteia(chave) {
 
 function cpFluxoCampoHTML(ficha, chave) {
   const titulo = cpFluxoTitulo(ficha, chave);
-  return `<label class="cpfx"><span>${esc(titulo)}</span><span class="row" style="gap:6px;flex-wrap:nowrap">
-    ${cpIn('fluxo.' + chave, ficha.cp.fluxo[chave] || '', { lab: titulo })}${cpBtn('cpFluxo', '🎲', 'data-k="' + chave + '" aria-label="Rolar ' + esc(titulo) + '"', 'btn sm ghost')}</span></label>`;
+  return (
+    `<label class="cpfx"><span>${esc(titulo)}</span><span class="row" style="gap:6px;flex-wrap:nowrap">
+    ` +
+    `${cpIn('fluxo.' + chave, ficha.cp.fluxo[chave] || '', { lab: titulo })}` +
+    `${cpBtn('cpFluxo', '🎲', 'data-k="' + chave + '" aria-label="Rolar ' + esc(titulo) + '"', 'btn sm ghost')}</span>` +
+    `</label>`
+  );
 }
 
 function cpFluxoGrupos(ficha) {

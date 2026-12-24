@@ -230,7 +230,9 @@ function almCorpo(e, ed) {
     }
     if (tb) {
       h +=
-        `<div class="almt"><table class="mdt">${tb.map((r, i) => `<tr>${r.map(c => (i ? `<td>${almNeg(c)}</td>` : `<th>${almNeg(c)}</th>`)).join('')}</tr>`).join('')}</table>` +
+        `<div class="almt"><table class="mdt">` +
+        tb.map((r, i) => `<tr>${r.map(c => (i ? `<td>${almNeg(c)}</td>` : `<th>${almNeg(c)}</th>`)).join('')}</tr>`).join('') +
+        `</table>` +
         `</div>`;
       tb = null;
     }

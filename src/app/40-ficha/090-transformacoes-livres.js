@@ -27,24 +27,42 @@ function tfHTML(f, c) {
   const L = f.tfs || [],
     A_ = tfAtiva(f);
   return (
-    `<div class="card"><h3>Transformações ${A_ ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(A_.n)}</span>` : ''}</h3>${L.length ? '' : '<p class="mute dica" style="font-size:14px;margin-top:0">Para formas que não vêm ' + 'da classe nem da raça: fruta do diabo, licantropia, maldições, dádivas do mestre…</p>'}
+    `<div class="card"><h3>Transformações ` +
+    (A_ ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(A_.n)}</span>` : '') +
+    `</h3>` +
+    (L.length
+      ? ''
+      : '<p class="mute dica" style="font-size:14px;margin-top:0">Para formas que não vêm ' +
+        'da classe nem da raça: fruta do diabo, licantropia, maldições, dádivas do mestre…</p>') +
+    `
 ` +
-    ` ${L.map((x, i) => {
-      const on = f.tfAtiva === x.id,
-        rid = 'tf_' + x.id,
-        us = +x.usos > 0 ? Math.max(0, +x.usos - (+(f.res || {})[rid] || 0)) : null;
-      return (
-        `<div class="wp" style="grid-template-columns:auto minmax(0,1fr) auto;gap:10px;${on ? 'background:rgb(245 197 66/.12);border-radius:10px;padding:8px' : ''}">${tokPrevHTML(f, 44, x.img || undefined)}<div>` +
-        `<b>${esc(x.n || 'Forma')}</b><small class="mute" style="display:block">${esc(tfResumo(x))}${us != null ? ` · ${us}/${x.usos} uso${+x.usos > 1 ? 's' : ''}` : ''}</small>` +
-        (`</div><div class="row" style="gap:6px;flex-wrap:nowrap">${on ? `<button class="btn sm" data-a="tfsai">↩ Voltar</button>` : `<button class="btn sm pri" data-a="tfentra" data-v="${i}"${us === 0 ? ' disabled title="Sem usos até o descanso"' : ''}>Transformar</button>`}<button` +
-          ` class="x" data-a="tfed" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button>`) +
-        `</div></div>`
-      );
-    }).join('')}
-` +
-    ` ${
-      A_ && (A_.atq || []).filter(a => a.n && a.dado).length
-        ? `<div style="margin-top:8px"><b style="font-size:14px">Ataques da forma</b>${A_.atq
+    (` ` +
+      L.map((x, i) => {
+        const on = f.tfAtiva === x.id,
+          rid = 'tf_' + x.id,
+          us = +x.usos > 0 ? Math.max(0, +x.usos - (+(f.res || {})[rid] || 0)) : null;
+        return (
+          `<div class="wp" style="grid-template-columns:auto minmax(0,1fr) auto;gap:10px;` +
+          (on ? 'background:rgb(245 197 66/.12);border-radius:10px;padding:8px' : '') +
+          `">${tokPrevHTML(f, 44, x.img || undefined)}<div>` +
+          (`<b>${esc(x.n || 'Forma')}</b><small class="mute" style="display:block">${esc(tfResumo(x))}` +
+            (us != null ? ` · ${us}/${x.usos} uso${+x.usos > 1 ? 's' : ''}` : '') +
+            `</small>`) +
+          (`</div><div class="row" style="gap:6px;flex-wrap:nowrap">` +
+            (on
+              ? `<button class="btn sm" data-a="tfsai">↩ Voltar</button>`
+              : `<button class="btn sm pri" data-a="tfentra" data-v="${i}"${us === 0 ? ' disabled title="Sem usos até o descanso"' : ''}>Transformar</button>`) +
+            `<button` +
+            ` class="x" data-a="tfed" data-v="${i}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button>`) +
+          `</div></div>`
+        );
+      }).join('') +
+      `
+`) +
+    (` ` +
+      (A_ && (A_.atq || []).filter(a => a.n && a.dado).length
+        ? `<div style="margin-top:8px"><b style="font-size:14px">Ataques da forma</b>` +
+          A_.atq
             .filter(a => a.n && a.dado)
             .map((a, j) => {
               const k = atkOf(f, tfArma(a), c);
@@ -54,10 +72,11 @@ function tfHTML(f, c) {
                 `</div>`
               );
             })
-            .join('')}</div>`
-        : ''
-    }
-` +
+            .join('') +
+          `</div>`
+        : '') +
+      `
+`) +
     ` ${A_ && A_.efx ? `<p style="font-size:14px;margin:8px 0 0;white-space:pre-wrap">${esc(A_.efx)}</p>` : ''}
  <button class="btn sm" style="margin-top:10px"` +
     ` data-a="tfnova">+ Nova transformação</button>` +

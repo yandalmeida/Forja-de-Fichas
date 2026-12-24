@@ -47,7 +47,10 @@ function reservaDeCuraHTML(f, c, id) {
       .join('');
   return (
     `<h3>${esc(R_.n)}</h3><p class="mute" style="margin:0 0 10px">${esc(cfg.nota)} Restam ${resta} dado(s)` +
-    `${cfg.maxPorUso(f, c) < 99 ? '; até ' + cfg.maxPorUso(f, c) + ' por vez' : ''}.${cfg.outros && SES ? ' Marque quem vai receber (sem marcar, é você).' : ''}</p>` +
+    ((cfg.maxPorUso(f, c) < 99 ? '; até ' + cfg.maxPorUso(f, c) + ' por vez' : '') +
+      `.` +
+      (cfg.outros && SES ? ' Marque quem vai receber (sem marcar, é você).' : '') +
+      `</p>`) +
     `<div class="row" style="gap:6px;flex-wrap:wrap">${botoes || '<span class="mute">Sem dados até o descanso longo.</span>'}</div>` +
     `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
@@ -81,7 +84,9 @@ function constelacaoHTML(f, trocando) {
     )
     .join('');
   return (
-    `<h3>✨ Forma Estrelada</h3><p class="mute" style="margin:0 0 10px">${trocando ? 'Troque a constelação (sem gastar Forma Selvagem).' : 'Ação bônus, gasta uma Forma Selvagem. Dura 10 minutos.'}</p>` +
+    `<h3>✨ Forma Estrelada</h3><p class="mute" style="margin:0 0 10px">` +
+    (trocando ? 'Troque a constelação (sem gastar Forma Selvagem).' : 'Ação bônus, gasta uma Forma Selvagem. Dura 10 minutos.') +
+    `</p>` +
     `<div style="display:grid;gap:8px">${botoes}</div>` +
     `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
   );

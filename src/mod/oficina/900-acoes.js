@@ -19,7 +19,9 @@ Object.assign(act, {
     modal(
       monHTML(m) +
         creditoDoBestiario() +
-        (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">${naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : ''}<button` +
+        (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">` +
+          (naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : '') +
+          `<button` +
           ` class="btn ghost" data-a="srdcopia" data-id="${m.id}">Copiar para a Oficina</button>` +
           `</span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`)
     );
@@ -44,7 +46,8 @@ Object.assign(act, {
     modal(
       `<h3>📖 ${nomeDoBestiario()}</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Copie um monstro para a Oficina e edite como quiser.</p>` +
         `<input id="of-sq" type="search" placeholder="🔎 Nome, tipo ou nd5" aria-label="Procurar monstro do SRD">` +
-        (`<span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">${srdListaHTML('of')}</div>${creditoDoBestiario()}<div` +
+        (`<span class="srdc mute" style="font-size:12px"></span><div id="of-sl" style="max-height:60vh;overflow:auto;margin-top:6px">` +
+          `${srdListaHTML('of')}</div>${creditoDoBestiario()}<div` +
           ` class="row" style="justify-content:flex-end;margin-top:10px">`) +
         `<button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
@@ -254,7 +257,11 @@ Object.assign(act, {
   ofpnova(b) {
     const pai = b.dataset.v || '';
     modal(
-      `<h3>📁 ${pai ? 'Nova pasta em ' + esc(pai.split('/').pop()) : 'Novo grupo'}</h3><p class="mute" style="font-size:13px;margin:0">${pai ? 'Ex.: Goblins, Mortos-vivos, Chefes.' : 'Ex.: o nome da mesa ou da campanha. Dentro dele você cria pastas.'}</p>` +
+      `<h3>📁 ` +
+        (pai ? 'Nova pasta em ' + esc(pai.split('/').pop()) : 'Novo grupo') +
+        `</h3><p class="mute" style="font-size:13px;margin:0">` +
+        (pai ? 'Ex.: Goblins, Mortos-vivos, Chefes.' : 'Ex.: o nome da mesa ou da campanha. Dentro dele você cria pastas.') +
+        `</p>` +
         `<input id="ofp-n" maxlength="60" placeholder="Nome" aria-label="Nome da pasta"><div class="row" style="justify-content:flex-end;gap:8px">` +
         `<button class="btn" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="ofpnovaok" data-v="${esc(pai)}">Criar</button>` +
         `</div>`
@@ -272,7 +279,11 @@ Object.assign(act, {
     const p = b.dataset.v,
       n = Object.values(HB).filter(h => h && !h.deleted && h.tipo === ofTipo && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
     modal(
-      `<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>${n ? `As ${n} criação(ões) de dentro não são apagadas: voltam para ${p.includes('/') ? 'a pasta de cima' : 'fora das pastas'}.` : 'A pasta está vazia.'}</p>` +
+      `<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>` +
+        (n
+          ? `As ${n} criação(ões) de dentro não são apagadas: voltam para ${p.includes('/') ? 'a pasta de cima' : 'fora das pastas'}.`
+          : 'A pasta está vazia.') +
+        `</p>` +
         `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
         `<button class="btn pri" data-a="ofpdelok" data-v="${esc(p)}">Apagar pasta</button></div>`
     );
@@ -284,7 +295,13 @@ Object.assign(act, {
     modal(
       `<h3>📁 Mover “${esc(h.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto">` +
         (`<button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora` +
-          ` das pastas</button>${P.map(p => `<button class="btn${h.pasta === p ? ' pri' : ''}" style="justify-content:flex-start;padding-left:${12 + 14 * (p.split('/').length - 1)}px"` + ` data-a="ofmoverok" data-id="${esc(h.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`).join('')}</div>`) +
+          (` das pastas</button>` +
+            P.map(
+              p =>
+                `<button class="btn${h.pasta === p ? ' pri' : ''}" style="justify-content:flex-start;padding-left:${12 + 14 * (p.split('/').length - 1)}px"` +
+                ` data-a="ofmoverok" data-id="${esc(h.id)}" data-v="${esc(p)}">📁 ${esc(p.split('/').pop())}</button>`
+            ).join('') +
+            `</div>`)) +
         `<label for="ofp-n" style="margin-top:6px">Ou crie um grupo novo</label><div class="expr"><input id="ofp-n" maxlength="60" placeholder="Nome do grupo">` +
         `<button class="btn" data-a="ofmovernovo" data-id="${esc(h.id)}">Criar e mover</button></div>`
     );

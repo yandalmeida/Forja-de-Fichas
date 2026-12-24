@@ -624,7 +624,8 @@ function efEdHTML(ef) {
       .filter(c => c[0] !== 'morto' && c[0] !== 'concentrando')
       .map(
         ([key, ic, n]) =>
-          `<button type="button" class="chip${arr.includes(key) ? ' on' : ''}" data-a="eftog" data-k="${k}" data-v="${key}" aria-pressed="${arr.includes(key)}">${ic} ${n.replace(' (desacordado)', '')}</button>`
+          `<button type="button" class="chip${arr.includes(key) ? ' on' : ''}" data-a="eftog" data-k="${k}" data-v="${key}" aria-pressed="` +
+          `${arr.includes(key)}">${ic} ${n.replace(' (desacordado)', '')}</button>`
       )
       .join('');
   return (
@@ -633,19 +634,26 @@ function efEdHTML(ef) {
     `</summary>
  <label style="margin-top:8px">Condições nos alvos</label><div class="chips">${ch('cond', C)}</div>
  <div>` +
-    (`<label for="ef-q">Quando os alvos recebem</label><select id="ef-q" data-ef="quando"><option value="falha"${(ef.quando || 'falha') === 'falha' ? ' selected' : ''}>Se` +
+    (`<label for="ef-q">Quando os alvos recebem</label><select id="ef-q" data-ef="quando"><option value="falha"` +
+      `${(ef.quando || 'falha') === 'falha' ? ' selected' : ''}>Se` +
       ` falharem na salvaguarda</option>`) +
-    (`<option value="acerto"${ef.quando === 'acerto' ? ' selected' : ''}>Se o ataque acertar</option><option value="sempre"${ef.quando === 'sempre' ? ' selected' : ''}>Sempre` +
+    (`<option value="acerto"${ef.quando === 'acerto' ? ' selected' : ''}>Se o ataque acertar</option><option value="sempre"` +
+      `${ef.quando === 'sempre' ? ' selected' : ''}>Sempre` +
       ` (todos os alvos marcados)</option>`) +
     (`</select></div>
- <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" data-a="efrep"${ef.rep ? ' checked' : ''} style="width:20px;min-height:20px">` +
+ <label class="row" style="gap:8px;cursor:pointer;margin:8px 0 0"><input type="checkbox" data-a="efrep"` +
+      `${ef.rep ? ' checked' : ''} style="width:20px;min-height:20px">` +
       ` Repete a salvaguarda no fim de cada turno</label>
  <label style="margin-top:8px">Condições em você (quem conjura)</label>`) +
     `<div class="chips">${ch('condEu', E)}</div>
  <div class="mini"><div><label for="ef-vi">Você passa a ver invisível</label>` +
-    `<select id="ef-vi" data-ef="vinv"><option value="">Não</option><option value="0"${ef.vinv === '0' ? ' selected' : ''}>Sim, sem limite</option>${[3, 9, 18, 36].map(r => `<option value="${r}"${ef.vinv === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('')}</select>` +
-    `</div>
- <div><label for="ef-pl">Você vai para o plano</label><select id="ef-pl" data-ef="plano"><option value="">Não muda</option>${PLANOS.map(([k, n, ic]) => `<option value="${k}"${ef.plano === k ? ' selected' : ''}>${ic} ${n}</option>`).join('')}</select>` +
+    (`<select id="ef-vi" data-ef="vinv"><option value="">Não</option><option value="0"${ef.vinv === '0' ? ' selected' : ''}>Sim, sem limite</option>` +
+      [3, 9, 18, 36].map(r => `<option value="${r}"${ef.vinv === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') +
+      `</select>`) +
+    (`</div>
+ <div><label for="ef-pl">Você vai para o plano</label><select id="ef-pl" data-ef="plano"><option value="">Não muda</option>` +
+      PLANOS.map(([k, n, ic]) => `<option value="${k}"${ef.plano === k ? ' selected' : ''}>${ic} ${n}</option>`).join('') +
+      `</select>`) +
     (`</div></div>
  <p class="mute" style="font-size:12px;margin:6px 0 0">Na mesa, isso é aplicado sozinho quando você conjura: condições` +
       ` vão para os tokens (os do mestre ele aplica pelo app dele) e o resto vai para o seu token. No combate automático, as condições dos` +
@@ -708,22 +716,45 @@ function infoMag(i) {
     st = spStats(f, c, sp);
   const dm = dmgExpr(sp, d, c, st, +sp.nv);
   modal(
-    `<h3>${esc(sp.nome)}${sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : ''}</h3>${
-      d
+    `<h3>${esc(sp.nome)}` +
+      (sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
+      `</h3>` +
+      (d
         ? `<p class="mute" style="margin:0">${d.nv ? d.nv + 'º círculo' : ehSw(f) ? 'À vontade' : 'Truque'} de ${esc(d.esc)}${d.rit ? ' (ritual)' : ''}</p>
 ` +
           ` <div class="mini">` +
-          `<div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div>` +
+          (`<div><label>Tempo</label>${esc(d.t)}</div><div><label>Alcance</label>${esc(d.a)}</div><div><label>Duração</label>` +
+            `${d.conc ? 'Concentração, ' : ''}${esc(d.dur)}</div>`) +
           `</div>${spTexto(f, d)}`
-        : `<p class="mute" style="margin:0">${ehSw(f) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`
-    }
+        : `<p class="mute" style="margin:0">${ehSw(f) ? 'Poder personalizado.' : 'Magia personalizada.'}</p>`) +
+      `
 ` +
-      ` <div class="info">${d && SVN[d.kind] ? `Salvaguarda de ${AN[SVN[d.kind]]} · CD ${st.dc}` : d && d.kind === 'ATQ' ? `Ataque mágico ${sg(st.atk)}` : `CD ${st.dc} · ataque ${sg(st.atk)}`}${dm ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}` : ''}${d && d.raios ? ` · ${tier(c.lvl)} raio(s)` : ''}</div>${d && d.ef && efTxt(d.ef) ? `<div class="info">🎭 ${esc(efTxt(d.ef))}</div>` : ''}
-` +
-      ` ${c.casters.length > 1 && !sp.tag ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">${c.casters.map(x => `<option value="${x.c}"${(sp.cls || defCls(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>` + `</div>` : ''}
-` +
+      (` <div class="info">` +
+        (d && SVN[d.kind]
+          ? `Salvaguarda de ${AN[SVN[d.kind]]} · CD ${st.dc}`
+          : d && d.kind === 'ATQ'
+            ? `Ataque mágico ${sg(st.atk)}`
+            : `CD ${st.dc} · ataque ${sg(st.atk)}`) +
+        (dm
+          ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}`
+          : '') +
+        `${d && d.raios ? ` · ${tier(c.lvl)} raio(s)` : ''}</div>` +
+        (d && d.ef && efTxt(d.ef) ? `<div class="info">🎭 ${esc(efTxt(d.ef))}</div>` : '') +
+        `
+`) +
+      (` ` +
+        (c.casters.length > 1 && !sp.tag
+          ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">` +
+            c.casters.map(x => `<option value="${x.c}"${(sp.cls || defCls(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
+            `</select>` +
+            `</div>`
+          : '') +
+        `
+`) +
       ` <div>` +
-      `<label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}"><option value="">Padrão da classe</option>${A.map(a => `<option value="${a}"${sp.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('')}</select>` +
+      (`<label for="mg-ab">Atributo usado nesta magia</label><select id="mg-ab" data-mab="${i}"><option value="">Padrão da classe</option>` +
+        A.map(a => `<option value="${a}"${sp.ab === a ? ' selected' : ''}>${AN[a]}</option>`).join('') +
+        `</select>`) +
       `<p class="mute" style="font-size:13px;margin:4px 0 0">Para magias de talentos (Iniciado em Magia, Toque Feérico…) que usam outro atributo.</p>` +
       `</div>
  <div style="border-top:1px solid var(--line);padding-top:10px"><label>Usos sem gastar espaço</label>` +
@@ -740,7 +771,8 @@ function infoMag(i) {
         .join('')}</select>` +
       `<button class="btn sm" data-a="musalva" data-v="${i}">Salvar</button></div></div>
  <div class="row" style="justify-content:flex-end">` +
-      `<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">${+sp.nv ? termoDoModo('conjurar', f) : 'Usar'}</button>` +
+      (`<button class="btn" data-a="fechamodal">Fechar</button><button class="btn pri" data-a="cast" data-v="${i}">` +
+        `${+sp.nv ? termoDoModo('conjurar', f) : 'Usar'}</button>`) +
       `</div>`
   );
 }

@@ -194,7 +194,10 @@ function cpMunSelectHTML(arma, i) {
   const opcoes = cpMunTiposDaArma(arma)
     .map(m => `<option value="${m[0]}"${(arma.mt || '') === m[0] ? ' selected' : ''}>${m[1]}</option>`)
     .join('');
-  return `<select class="cpmunt" data-cp="armas.${i}.mt" aria-label="Munição carregada em ${esc(arma.n || 'arma')}" title="${esc(cpMunTexto(arma.mt || ''))}"${RO ? ' disabled' : ''}>${opcoes}</select>`;
+  return (
+    `<select class="cpmunt" data-cp="armas.${i}.mt" aria-label="Munição carregada em ${esc(arma.n || 'arma')}" title="` +
+    `${esc(cpMunTexto(arma.mt || ''))}"${RO ? ' disabled' : ''}>${opcoes}</select>`
+  );
 }
 
 /* ================= DROGAS DE RUA E VÍCIOS (C7–C9; o cartão fica no módulo cpr-abas, 025-saude-mente) =================

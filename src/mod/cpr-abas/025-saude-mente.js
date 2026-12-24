@@ -34,7 +34,8 @@ function cpSaudeHTML(f, c) {
       : '';
   const ativos = efeitos(f).filter(e => e.droga || e.farmaco);
   const linhaAtiva = e =>
-    `<div class="cpl" style="flex-wrap:wrap;gap:4px 8px"><span class="cpn" style="flex:0 0 auto;min-width:7em">${esc(e.n)}</span><small class="mute" style="flex:1 1 12em">${esc(e.tx || '')}</small>` +
+    `<div class="cpl" style="flex-wrap:wrap;gap:4px 8px"><span class="cpn" style="flex:0 0 auto;min-width:7em">${esc(e.n)}</span>` +
+    `<small class="mute" style="flex:1 1 12em">${esc(e.tx || '')}</small>` +
     (RO
       ? ''
       : e.droga
@@ -46,7 +47,8 @@ function cpSaudeHTML(f, c) {
   const farmacos = (CP_DROGAS || []).map(([k, n, tx]) => cpBtn('cpsFarmaco', esc(n), `data-k="${k}" title="${esc(tx)}"`, 'btn sm ghost')).join('');
   return (
     `<div class="card cpbox cpsaude"><h3>Saúde e mente</h3>${ciberpsicose}` +
-    `<div class="cpl"><span class="cpn">Humanidade</span><b class="cpb">${c.hum}</b><span class="mute">/ ${x.at.emp * 10} · máximo com terapia ${maxima}</span></div>` +
+    (`<div class="cpl"><span class="cpn">Humanidade</span><b class="cpb">${c.hum}</b><span class="mute">/ ${x.at.emp * 10} · máximo com terapia` +
+      ` ${maxima}</span></div>`) +
     (RO
       ? ''
       : `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${cpBtn('cpsDescanso', '🌙 Um dia de descanso', '', 'btn sm pri')}` +
@@ -54,7 +56,8 @@ function cpSaudeHTML(f, c) {
           cpBtn('cpsTerapia', 'Terapia: ' + n, `data-k="${k}" title="O Medtech passou no DV ${dv} de Tecnologia Médica"`, 'btn sm')
         ).join('') +
         '</div>') +
-    `<p class="mute" style="margin:0 0 8px;font-size:13px">Descanso: com 1 PV ou mais, cura PV igual à TCO por dia. Terapia leva uma semana; use o botão depois que o Medtech passar no DV.</p>` +
+    (`<p class="mute" style="margin:0 0 8px;font-size:13px">Descanso: com 1 PV ou mais, cura PV igual à TCO por dia. Terapia leva uma semana;` +
+      ` use o botão depois que o Medtech passar no DV.</p>`) +
     (ativos.length ? `<h4 class="cpsub">Fazendo efeito</h4>${ativos.map(linhaAtiva).join('')}` : '') +
     (vicios.length ? `<p style="margin:6px 0"><b>Vícios:</b> ${esc(vicios.join(', '))}</p>` : '') +
     (RO

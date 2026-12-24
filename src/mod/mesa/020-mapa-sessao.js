@@ -502,7 +502,8 @@ function mapaAbaHTML() {
     `<div id="mapaWrap" class="${MP.cheio ? 'mpcheio' : ''}"><div class="mpstage">${mpBarHTML()}<div class="mppan">` +
     `<div id="mpFly">${mpFlyHTML()}</div><div id="mpAoeBox">${aoeBoxHTML()}</div><div id="mpMselBox">${mselBoxHTML()}</div>` +
     `<div id="mpGradeBox">${m && MP.gradeAb ? mpGradeBoxHTML() : ''}</div><div id="mpFogBox">${m && MP.fogAb ? mpFogBoxHTML() : ''}</div>` +
-    `<div id="mpAreaBox">${MP.areaAb ? mpAreaBoxHTML() : MP.desAb ? mpDesBoxHTML() : MP.notaAb ? mpNotaBoxHTML() : MP.murAb && m ? mpMurBoxHTML() : MP.tpAb && m ? tpBoxHTML() : MP.gatAb && m ? gatBoxHTML() : ''}</div>` +
+    (`<div id="mpAreaBox">` +
+      `${MP.areaAb ? mpAreaBoxHTML() : MP.desAb ? mpDesBoxHTML() : MP.notaAb ? mpNotaBoxHTML() : MP.murAb && m ? mpMurBoxHTML() : MP.tpAb && m ? tpBoxHTML() : MP.gatAb && m ? gatBoxHTML() : ''}</div>`) +
     (`<div id="mpSvBox">${cbExtraHTML() + svPainelHTML()}</div></div>
  <div class="mapa${MP.regua ? ' regua' : ''}${MP.selTool ? ' seltool' : ''}"` +
       ` id="mapa" aria-label="Mapa da sessão. Arraste para mover a visão; use a roda do mouse ou dois dedos para zoom.">`) +
@@ -511,7 +512,8 @@ function mapaAbaHTML() {
     `</canvas><svg id="mapaObjs" aria-hidden="true"></svg><svg id="mapaTp" aria-hidden="true"></svg><div id="mapaToks">` +
     `</div><div id="mapaNotas"></div><svg id="mapaMuros" aria-hidden="true"></svg><svg id="mapaRegua" aria-hidden="true">` +
     `</svg><svg id="mapaMsel" aria-hidden="true"></svg><div id="mapaFx"></div></div><canvas id="mapaClima" aria-hidden="true">` +
-    `</canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MP.iniAb ? '' : ' min'}" id="mpIni"${MP.iniAb || iniModo() ? '' : ' hidden'}>${iniHTML()}</div>` +
+    (`</canvas><div class="mpdica" id="mpDica"></div><div class="mpov${MP.iniAb ? '' : ' min'}" id="mpIni"` +
+      `${MP.iniAb || iniModo() ? '' : ' hidden'}>${iniHTML()}</div>`) +
     `</div><div id="mapaSel"></div></div></div>`
   );
 }
@@ -608,7 +610,11 @@ function mpBarHTML() {
         `<span class="ic">📝</span></button><hr>`
       : '') +
     (`<button class="mpt" data-a="almabre" data-tip="Regras do jogo" aria-label="Regras do jogo"><span class="ic">📖</span>` +
-      (`</button>${SES.souMestre ? '<button class="mpt" data-a="sfxabre" data-tip="Efeitos sonoros" aria-label="Efeitos ' + 'sonoros"><span class="ic">🔊</span></button>' : ''}<button` +
+      (`</button>` +
+        (SES.souMestre
+          ? '<button class="mpt" data-a="sfxabre" data-tip="Efeitos sonoros" aria-label="Efeitos ' + 'sonoros"><span class="ic">🔊</span></button>'
+          : '') +
+        `<button` +
         ` class="mpt${MP.selTool ? ' on' : ''}" data-a="mpseltool" data-tip="Selecionar vários (arraste um retângulo; Shift+clique soma)" aria-label="Selecionar` +
         ` vários" aria-pressed="${!!MP.selTool}">`) +
       `<span class="ic">⬚</span></button>`) +
@@ -620,8 +626,8 @@ function mpBarHTML() {
         ` aria-label="${g.lb}" aria-expanded="${MP.grp === g.k}">` +
         `<span class="ic">${g.ic}</span></button>`
     ).join('');
-  const chips = `${
-    andares().length
+  const chips =
+    (andares().length
       ? SES.souMestre
         ? `<label class="andc"><span class="sr">Andar</span><select data-andvai="" aria-label="Andar do mapa">${[...andares()]
             .reverse()
@@ -630,17 +636,34 @@ function mpBarHTML() {
             .map(([k, n]) => `<option value="${esc(k)}"${(MP.and || '') === k ? ' selected' : ''}>${esc(n)}</option>`)
             .join('')}</select>` + `</label>`
         : `<span class="cbchip">${esc(andNome(MP.and))}</span>`
-      : ''
-  }${alvoBarHTML()}${on ? `<span class="cbchip${cbMinhaVez() ? ' minha' : ''}">${cbMinhaVez() ? '⚔ Sua vez' : '⏳ Vez de ' + esc(cbVezNome())}</span>` : iniModo() ? '<span class="cbchip">🚩 Modo combate</span>' : ''}${sesSecreto ? '<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>' : ''}${tocando ? `<button class="mpt" data-a="somver" title="Música">${SOM.ok ? (SOM.mudo ? '🔇' : '🎵') : '🔊 Ouvir'}</button>` : sfxMesa().length || (!SES.souMestre && SFX.rec.length) ? '<button class="mpt" data-a="somver" title="Volume dos sons" aria-label="Volume dos sons">🔊</button>' : ''}${r ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(relTxt(r.dados))}</span>` : ''}`;
+      : '') +
+    `${alvoBarHTML()}` +
+    (on
+      ? `<span class="cbchip${cbMinhaVez() ? ' minha' : ''}">${cbMinhaVez() ? '⚔ Sua vez' : '⏳ Vez de ' + esc(cbVezNome())}</span>`
+      : iniModo()
+        ? '<span class="cbchip">🚩 Modo combate</span>'
+        : '') +
+    (sesSecreto ? '<button class="mpt on" data-a="mpsec" data-tip="Rolagem escondida">🤫</button>' : '') +
+    (tocando
+      ? `<button class="mpt" data-a="somver" title="Música">${SOM.ok ? (SOM.mudo ? '🔇' : '🎵') : '🔊 Ouvir'}</button>`
+      : sfxMesa().length || (!SES.souMestre && SFX.rec.length)
+        ? '<button class="mpt" data-a="somver" title="Volume dos sons" aria-label="Volume dos sons">🔊</button>'
+        : '') +
+    (r ? `<span class="relchip" id="relChip" title="Hora e data do jogo">${esc(relTxt(r.dados))}</span>` : '');
   return (
-    `<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav><div class="mpdock">${chips.trim() ? `<div class="grp chips">${chips}</div>` : ''}<div` +
+    `<div class="mapabar"><nav class="mprail" aria-label="Ferramentas do mapa">${rail}</nav><div class="mpdock">` +
+    `${chips.trim() ? `<div class="grp chips">${chips}</div>` : ''}<div` +
     ` class="grp">` +
-    (`<button class="mpt${MP.trava ? ' on' : ''}" data-a="mptrava" aria-pressed="${MP.trava}" title="${MP.trava ? 'Visão travada (mova com o botão do meio ou Ctrl/Espaço + arrastar). Toque para destravar' : 'Travar a visão do mapa'}"` +
+    (`<button class="mpt${MP.trava ? ' on' : ''}" data-a="mptrava" aria-pressed="${MP.trava}" title="` +
+      (MP.trava ? 'Visão travada (mova com o botão do meio ou Ctrl/Espaço + arrastar). Toque para destravar' : 'Travar a visão do mapa') +
+      `"` +
       ` aria-label="Travar visão">${MP.trava ? '🔒' : '🔓'}</button>`) +
     `<button class="mpt" data-a="mpzoom" data-v="-1" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>` +
     `<button class="mpt" data-a="mpzoom" data-v="1" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>` +
     (`<button class="mpt" data-a="mpfit" aria-label="Ver o mapa todo" title="Ver o mapa todo">⤢</button><button class="mpt" data-a="mptela"` +
-      ` aria-label="${MP.cheio ? 'Sair do modo imersivo' : 'Modo imersivo'}" title="${MP.cheio ? 'Sair do modo imersivo (Esc)' : 'Modo imersivo: mapa em tela cheia'}">${MP.cheio ? '✕' : '⛶'}</button>`) +
+      (` aria-label="${MP.cheio ? 'Sair do modo imersivo' : 'Modo imersivo'}" title="` +
+        (MP.cheio ? 'Sair do modo imersivo (Esc)' : 'Modo imersivo: mapa em tela cheia') +
+        `">${MP.cheio ? '✕' : '⛶'}</button>`)) +
     `</div></div></div>`
   );
 }

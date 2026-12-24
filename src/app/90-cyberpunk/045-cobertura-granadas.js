@@ -155,9 +155,13 @@ function cpCobModalHTML() {
   return (
     cpGeradorBotaoHTML() +
     (`<details class="cpcobm"><summary>🧱 Cobertura (objeto que para balas)</summary>
- <div class="row cpcobx">${CP_COB_EX.map((x, i) => `<button class="chip" data-a="cpCobPre" data-v="${i}">${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join('')}</div>
+ <div class="row cpcobx">` +
+      CP_COB_EX.map((x, i) => `<button class="chip" data-a="cpCobPre" data-v="${i}">${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join('') +
+      `</div>
 ` +
-      ` <div class="cpof"><label>Nome<input id="cb-n" value="Barricada de concreto" maxlength="40"></label><label>Material<select id="cb-m">${CP_COB_MAT.map(m => `<option value="${m[0]}"${m[0] === 'concreto' ? ' selected' : ''}>${m[1]}</option>`).join('')}</select>` +
+      (` <div class="cpof"><label>Nome<input id="cb-n" value="Barricada de concreto" maxlength="40"></label><label>Material<select id="cb-m">` +
+        CP_COB_MAT.map(m => `<option value="${m[0]}"${m[0] === 'concreto' ? ' selected' : ''}>${m[1]}</option>`).join('') +
+        `</select>`) +
       `</label>
  <label>Espessura<select id="cb-e"><option value="g">Grossa</option><option value="f">Fina</option>` +
       `</select></label><label>PV<input id="cb-hp" type="number" inputmode="numeric" min="1" value="25"></label>
@@ -182,17 +186,37 @@ const cpGranArmas = f =>
     .filter(([, x]) => (+(f.cp.gran || {})[x[0]] || 0) > 0)
     .map(([i, x]) => [i, { n: 'Arremessar granada: ' + x[1] + ' (' + f.cp.gran[x[0]] + ')', per: 'atletismo', tp: 'arremesso', gk: x[0], dano: x[2] }]);
 const cpGranSelHTML = pnj =>
-  `<label class="cpatqw">${pnj ? 'Tipo de granada <small>se for lança-granadas ou arremesso</small>' : 'Granada carregada'}<select id="cpq-g">${CP_GRAN.map(x => `<option value="${x[0]}">${esc(x[1])}${x[2] ? ' · ' + x[2] : ' · efeito'}</option>`).join('')}</select>` +
+  `<label class="cpatqw">` +
+  (pnj ? 'Tipo de granada <small>se for lança-granadas ou arremesso</small>' : 'Granada carregada') +
+  `<select id="cpq-g">` +
+  CP_GRAN.map(x => `<option value="${x[0]}">${esc(x[1])}${x[2] ? ' · ' + x[2] : ' · efeito'}</option>`).join('') +
+  `</select>` +
   `</label>`;
 /* cartão da aba Combate da ficha */
 function cpGranHTML(f) {
   const g = f.cp.gran || {},
     tem = CP_GRAN.filter(x => +g[x[0]] > 0);
   return (
-    `<div class="card cpbox cpgran"><h3>Granadas</h3>${tem.map(x => `<div class="cpl" title="${esc(x[3])}"><span class="cpn">${esc(x[1])}</span><span class="mute">${x[2] || 'efeito'}</span>` + `<b class="cpb">${+g[x[0]]}</b>${cpBtn('cpGran', '−', 'data-k="' + x[0] + '" data-d="-1" aria-label="Tirar uma granada ' + esc(x[1]) + '"', 'btn sm ghost')}${cpBtn('cpGran', '+', 'data-k="' + x[0] + '" data-d="1" aria-label="Pôr mais uma granada ' + esc(x[1]) + '"', 'btn sm ghost')}</div>`).join('') || '<p class="mute" style="margin:0">Nenhuma granada.</p>'}
+    `<div class="card cpbox cpgran"><h3>Granadas</h3>` +
+    (tem
+      .map(
+        x =>
+          `<div class="cpl" title="${esc(x[3])}"><span class="cpn">${esc(x[1])}</span><span class="mute">${x[2] || 'efeito'}</span>` +
+          (`<b class="cpb">${+g[x[0]]}</b>` +
+            `${cpBtn('cpGran', '−', 'data-k="' + x[0] + '" data-d="-1" aria-label="Tirar uma granada ' + esc(x[1]) + '"', 'btn sm ghost')}` +
+            `${cpBtn('cpGran', '+', 'data-k="' + x[0] + '" data-d="1" aria-label="Pôr mais uma granada ' + esc(x[1]) + '"', 'btn sm ghost')}</div>`)
+      )
+      .join('') || '<p class="mute" style="margin:0">Nenhuma granada.</p>') +
+    `
 ` +
-    ` ${RO ? '' : `<div class="row cpgrana"><select id="cpGranSel" aria-label="Tipo de granada">${CP_GRAN.map(x => `<option value="${x[0]}">${esc(x[1])} · ${x[4]} eb</option>`).join('')}</select>${cpBtn('cpGranAdd', '+ Granada', '', 'btn sm')}</div>`}
-` +
+    (` ` +
+      (RO
+        ? ''
+        : `<div class="row cpgrana"><select id="cpGranSel" aria-label="Tipo de granada">` +
+          CP_GRAN.map(x => `<option value="${x[0]}">${esc(x[1])} · ${x[4]} eb</option>`).join('') +
+          `</select>${cpBtn('cpGranAdd', '+ Granada', '', 'btn sm')}</div>`) +
+      `
+`) +
     ` <p class="mute" style="margin:0;font-size:13px">Na mesa, 🎯 Atacar arremessa: DES + Atletismo + 1d10 até 25 m. Explode em 10 × 10 m;` +
     ` se errar, cai perto do alvo.</p></div>`
   );

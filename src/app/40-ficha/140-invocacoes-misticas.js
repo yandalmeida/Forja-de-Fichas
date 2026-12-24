@@ -65,15 +65,34 @@ function invHTML(f, c) {
         bad = invPorque({ ...f, inv: f.inv.filter((_, j) => j !== i) }, k.split('#')[0], x, n);
       return (
         `<div class="wp"><div><b>${esc(x.n)}</b>${x.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(PACKS[x.pk] || x.pk)}</span>` : ''}<small` +
-        ` class="mute" style="display:block">${esc(x.r)}</small>${e.mag ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><small style="color:var(--sup)">À vontade:</small>${e.mag.map(n => `<button class="chip" data-a="invmag" data-v="${esc(n)}" data-k="${esc(k)}">✨ ${esc(n)}</button>`).join('')}</div>` : ''}${e.rs ? `<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>` : ''}${e.agon ? `<label class="row" style="gap:6px;margin:6px 0 0;font-size:14px;flex-wrap:wrap">Truque: <select data-agon="${esc(k)}" style="width:auto;min-height:36px">${[...new Set(['Rajada Mística', ...agC])].map(n => `<option${((f.agonE || {})[k] || 'Rajada Mística') === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` + `</label>` : ''}${bad ? `<small style="display:block;color:var(--acc)">Requisito não cumprido: ${esc(bad)}</small>` : ''}</div>` +
+        (` class="mute" style="display:block">${esc(x.r)}</small>` +
+          (e.mag
+            ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><small style="color:var(--sup)">À vontade:</small>` +
+              e.mag.map(n => `<button class="chip" data-a="invmag" data-v="${esc(n)}" data-k="${esc(k)}">✨ ${esc(n)}</button>`).join('') +
+              `</div>`
+            : '') +
+          (e.rs ? `<small style="display:block;color:var(--sup)">Usos na aba Combate (Recursos)</small>` : '') +
+          (e.agon
+            ? `<label class="row" style="gap:6px;margin:6px 0 0;font-size:14px;flex-wrap:wrap">Truque: <select data-agon="${esc(k)}" style="width:auto;min-height:36px">` +
+              [...new Set(['Rajada Mística', ...agC])]
+                .map(n => `<option${((f.agonE || {})[k] || 'Rajada Mística') === n ? ' selected' : ''}>${esc(n)}</option>`)
+                .join('') +
+              `</select>` +
+              `</label>`
+            : '') +
+          (bad ? `<small style="display:block;color:var(--acc)">Requisito não cumprido: ${esc(bad)}</small>` : '') +
+          `</div>`) +
         `<button class="btn sm" data-a="invdel" data-v="${i}" aria-label="Remover ${esc(x.n)}">✕</button></div>`
       );
     })
     .join('');
   return (
-    `<div class="card" style="margin-bottom:12px"><h3>Invocações Místicas <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">${f.inv.length}/${max}</span>` +
+    `<div class="card" style="margin-bottom:12px"><h3>Invocações Místicas <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">` +
+    `${f.inv.length}/${max}</span>` +
     (`</h3>${pac}
- ${max ? '' : '<p class="mute" style="margin:0 0 8px">Você ganha invocações no 2º nível de bruxo.</p>'}${lst || (max ? '<p class="mute" style="margin:0">Nenhuma escolhida ainda.</p>' : '')}
+ ` +
+      (max ? '' : '<p class="mute" style="margin:0 0 8px">Você ganha invocações no 2º nível de bruxo.</p>') +
+      `${lst || (max ? '<p class="mute" style="margin:0">Nenhuma escolhida ainda.</p>' : '')}
 ` +
       ` ${f.inv.length > max ? `<p style="color:var(--acc);font-size:14px;margin:8px 0 0">Você tem mais invocações do que o nível permite (${max}).</p>` : ''}
 ` +

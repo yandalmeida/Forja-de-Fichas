@@ -205,7 +205,11 @@ function cpAtqMostra(o) {
         ? `<div class="cpres${R_.hit ? ' hit' : ''}"><span>${esc(R_.dtx)}</span><b>${R_.hit ? 'acertou!' : 'errou'}</b></div>` +
           (R_.hit && d.arma.efe ? `<div class="cpres esp"><span>${esc(d.arma.efe)}</span></div>` : '') +
           (R_.hit && d.cob
-            ? `<small class="cpnota cpnl">🧱 Atrás de ${esc(d.cob.n)}: ${d.arma.dano ? 'só leva o dano se a explosão passar de ' + d.cob.hp + ' PV.' : 'a cobertura fica inteira; o mestre decide se o efeito passa por ela.'}</small>`
+            ? `<small class="cpnota cpnl">🧱 Atrás de ${esc(d.cob.n)}: ` +
+              (d.arma.dano
+                ? 'só leva o dano se a explosão passar de ' + d.cob.hp + ' PV.'
+                : 'a cobertura fica inteira; o mestre decide se o efeito passa por ela.') +
+              `</small>`
             : '') +
           (R_.hit && d.arma.dano
             ? `<button class="btn sm pri cpresb" data-a="cpDanoMesa" data-v="${esc(o.id)}">💥 Rolar dano (${esc(d.arma.dano)})</button>`
@@ -261,7 +265,8 @@ function cpDefPrompt(o) {
   modal(
     `<div id="cpdefm"><h3>⚠ ${esc(d.de)} atacou ${esc(d.an)}</h3>
  <div class="cpdefh"><div class="cpdefa">` +
-      `<small>Ataque</small><b>${d.tot}</b></div><div class="cpdefi"><b>${esc(d.arma.n)}</b><span>${d.cc ? 'Corpo a corpo' : d.m + ' m'}${d.cab ? ' · mirando na <b>cabeça</b>' : ''}</span>` +
+      (`<small>Ataque</small><b>${d.tot}</b></div><div class="cpdefi"><b>${esc(d.arma.n)}</b><span>${d.cc ? 'Corpo a corpo' : d.m + ' m'}` +
+        `${d.cab ? ' · mirando na <b>cabeça</b>' : ''}</span>`) +
       `</div></div>
  ${
    d.cc
