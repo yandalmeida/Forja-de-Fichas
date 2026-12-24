@@ -587,8 +587,8 @@ function menuDeConjurar(i, pronto) {
   if (cgIt)
     op.unshift(
       `<button class="btn pri" data-a="docast" data-v="${i}" data-k="carga"` +
-        ` data-l="${nv}" ${+cgIt.cg >= custoDaCarga(magia) ? '' : 'disabled'}>Usar ${custoDaCarga(magia)}` +
-        ` carga${custoDaCarga(magia) > 1 ? 's' : ''} ` +
+        ` data-l="${nv}" ${+cgIt.cg >= custoDaCarga(magia) ? '' : 'disabled'}>` +
+        (custoDaCarga(magia) ? `Usar ${custoDaCarga(magia)} carga${custoDaCarga(magia) > 1 ? 's' : ''} ` : 'À vontade ') +
         `<span style="opacity:.8">(${+cgIt.cg || 0}/${cgIt.max} · ${esc(cgIt.n)})</span></button>`
     );
   poeOpcaoGratis(i, ficha, contas, magia, nv, op);

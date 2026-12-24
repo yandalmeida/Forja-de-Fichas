@@ -28,6 +28,49 @@ const MAGIAS_DE_ITEM = {
     ['Enfeitiçar Pessoa', 1, 0],
     ['Comando', 1, 0],
     ['Compreender Idiomas', 1, 0]
+  ],
+  /* Cajado do Poder (custo em cargas como no livro: as de círculo alto saem no círculo do livro do item, aqui no círculo base) */
+  m_cajado_poder: [
+    ['Mísseis Mágicos', 1, 0],
+    ['Raio Enfraquecedor', 1, 0],
+    ['Levitação', 2, 0],
+    ['Bola de Fogo', 5, 0],
+    ['Relâmpago', 5, 0],
+    ['Cone de Frio', 5, 0],
+    ['Imobilizar Monstro', 5, 0],
+    ['Muralha de Força', 5, 0],
+    ['Globo de Invulnerabilidade', 6, 0]
+  ],
+  /* Cajado dos Magos: as de custo 0 são à vontade */
+  m_cajado_magos: [
+    ['Detectar Magia', 0, 0],
+    ['Aumentar/Reduzir', 0, 0],
+    ['Luz', 0, 0],
+    ['Mão Mágica', 0, 0],
+    ['Proteção contra o Bem e o Mal', 0, 0],
+    ['Arrombar', 2, 0],
+    ['Esfera Flamejante', 2, 0],
+    ['Invisibilidade', 2, 0],
+    ['Teia', 2, 0],
+    ['Dissipar Magia', 3, 0],
+    ['Tempestade de Gelo', 4, 0],
+    ['Muralha de Fogo', 4, 0],
+    ['Atravessar Paredes', 5, 0],
+    ['Telecinésia', 5, 0],
+    ['Bola de Fogo', 7, 0],
+    ['Relâmpago', 7, 0],
+    ['Conjurar Elemental', 7, 0],
+    ['Viagem Planar', 7, 0]
+  ],
+  m_cajado_bosque: [
+    ['Passos sem Rastro', 0, 0],
+    ['Amizade Animal', 1, 0],
+    ['Falar com Animais', 1, 0],
+    ['Pele de Árvore', 2, 0],
+    ['Localizar Animais ou Plantas', 2, 0],
+    ['Falar com Plantas', 3, 0],
+    ['Despertar', 5, 0],
+    ['Muralha de Espinhos', 6, 0]
   ]
 };
 function magiasDosItens(ficha) {

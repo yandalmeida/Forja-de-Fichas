@@ -142,6 +142,8 @@ with sync_playwright() as p:
     m = json.loads(E("JSON.stringify(objetoAnimadoMonstro('grande',{atk:7,md:4},6))"))
     ok('Objeto Animado Grande no 6º círculo: 20 PV, +7, 2d6+1d6+7', m['pv'] == 20 and m['ac'][0]['atk'] == 7 and m['ac'][0]['dano'] == '2d6+1d6+7', m['ac'])
     ok('Objeto Animado Médio: 1d4+3 sem o modificador', E("objetoAnimadoMonstro('medio',{atk:7,md:4},5).ac[0].dano") == '1d4+3')
+    r = json.loads(E("JSON.stringify([objetoAnimadoMonstro('miudo',{atk:7,md:4},5,true),limiteDosObjetos({sis:'2014'},{md:4},7),limiteDosObjetos({sis:'2024'},{md:4},7),animarObjetosHTML({...fichas.mago,sis:'2014'},5,'Animar Objetos').includes('Miúdo')])"))
+    ok('Animar Objetos de 2014: Miúdo CA 18, 20 PV, +8 1d4+4; limite 10 + 2 por círculo acima do 5º', r[0]['ca'] == 18 and r[0]['pv'] == 20 and r[0]['ac'][0]['atk'] == 8 and r[0]['ac'][0]['dano'] == '1d4+4' and r[1] == 14 and r[2] == 4 and r[3], r)
     ok('escolha dos objetos com o limite do modificador', 'max="' in E("animarObjetosHTML(fichas.mago,5,'Animar Objetos')") and 'objanima' in E("animarObjetosHTML(fichas.mago,5,'Animar Objetos')"))
     ok('botão Comandar objetos enquanto concentra', 'objcomanda' in E("botaoDaMagiaAtivaHTML({conc:'Animar Objetos'})"))
     # Círculo de Poder

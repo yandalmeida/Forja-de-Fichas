@@ -222,3 +222,9 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   Ainda da leva 3: Campo Protetor em aliados, Sintonia Elemental (Elementos), Restaurar Equilíbrio e
   Bastião da Lei (Mecânico), Invocar Duplicidade (Enganação), Dança, Táticas Defensivas e Presa Superior (Caçador), Raízes Golpeadoras
   (Árvore do Mundo), Fuga Nebulosa (Arquifada), Combatente Clarividente (Grande Antigo), Dobrar a Sorte (Selvagem).
+- Leva 4 (no branch, para a próxima versão): cajados em `MAGIAS_DE_ITEM` (Cajado do Poder, dos Magos e das Florestas; custo 0 = à vontade,
+  `custoDaCarga` aceita 0 e o botão mostra "À vontade"). Animar Objetos de 2014 (`OBJETOS_ANIMADOS_2014`, `objetoAnimado2014`,
+  `tabelaDosObjetos`, `limiteDosObjetos`: 10 + 2 por círculo acima do 5º; Grande vale 2, Enorme 4). Falta da leva 4: metamagias
+  Potencializada e Duplicada, Alce e Tigre (Totêmico de 2014), Combatente Montado, Globo de Invulnerabilidade, Campo Antimagia,
+  Toque Curativo e Grito Pavoroso das invocações, Galhos da Árvore e Esmagador, Cajado do Trovão e Relâmpago.
+

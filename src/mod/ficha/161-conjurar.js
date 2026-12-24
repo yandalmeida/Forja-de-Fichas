@@ -87,7 +87,7 @@ function magiasResolvidasNaMesa({ ficha, contas, magia, lv: nivel }) {
   if (magiaDeReviver(nome)) revivificar(magia); // 167-dissipar-reviver
   if (qualRestauracao(nome)) restauracao(magia);
   if (invocacaoChave(nome)) criaInvocacao(ficha, nivel, invocacaoChave(nome), null, magia.nome);
-  if (/^animar objetos$|^animate objects$/.test(nome) && !em2014 && $('#mapa')) {
+  if (/^animar objetos$|^animate objects$/.test(nome) && $('#mapa')) {
     setTimeout(() => abreJanela(animarObjetosHTML(ficha, nivel, magia.nome)), 80);
   }
   teleporteDaMagia(nome, magia.nome);

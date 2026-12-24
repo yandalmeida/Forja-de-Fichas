@@ -365,7 +365,41 @@ const OBJETOS_ANIMADOS = {
   grande: { n: 'Grande', tam: 'Grande', custo: 2, pv: 20, d: '2d6', soma: true, sobe: '1d6' },
   enorme: { n: 'Enorme', tam: 'Enorme', custo: 3, pv: 40, d: '2d12', soma: true, sobe: '1d12' }
 };
-function objetoAnimadoMonstro(tamanho, st, nivel) {
+/* Animar Objetos de 2014: até 10 objetos (+2 por círculo acima do 5º); Grande vale 2 e Enorme vale 4. Ataque e dano fixos da tabela. */
+const OBJETOS_ANIMADOS_2014 = {
+  miudo: { n: 'Miúdo', tam: 'Miúdo', custo: 1, ca: 18, pv: 20, atk: 8, d: '1d4+4', at: { for: 4, des: 18 } },
+  pequeno: { n: 'Pequeno', tam: 'Pequeno', custo: 1, ca: 16, pv: 25, atk: 6, d: '1d8+2', at: { for: 6, des: 14 } },
+  medio: { n: 'Médio', tam: 'Médio', custo: 1, ca: 13, pv: 40, atk: 5, d: '2d6+1', at: { for: 10, des: 12 } },
+  grande: { n: 'Grande', tam: 'Grande', custo: 2, ca: 10, pv: 50, atk: 6, d: '2d10+2', at: { for: 14, des: 10 } },
+  enorme: { n: 'Enorme', tam: 'Enorme', custo: 4, ca: 10, pv: 80, atk: 8, d: '2d12+4', at: { for: 18, des: 6 } }
+};
+const tabelaDosObjetos = ficha => (ficha && ficha.sis === '2014' ? OBJETOS_ANIMADOS_2014 : OBJETOS_ANIMADOS);
+/* quantos pontos de objetos: 2024 = modificador de conjuração; 2014 = 10 + 2 por círculo acima do 5º */
+const limiteDosObjetos = (ficha, st, nivel) => (ficha && ficha.sis === '2014' ? 10 + 2 * Math.max(0, (+nivel || 5) - 5) : Math.max(1, +st.md || 1));
+function objetoAnimado2014(tamanho, nivel) {
+  const molde = OBJETOS_ANIMADOS_2014[tamanho];
+  return {
+    ...monstroVazio(),
+    id: 'objeto14_' + tamanho,
+    nome: 'Objeto Animado (' + molde.tam + ')',
+    tam: molde.tam,
+    tipoM: 'Constructo',
+    ali: 'Sem tendência',
+    ca: molde.ca,
+    pv: molde.pv,
+    desl: '9 m',
+    at: { for: molde.at.for, des: molde.at.des, con: 10, int: 3, sab: 3, car: 1 },
+    nd: '—',
+    imu: 'psíquico, veneno',
+    imuC: 'amedrontado, enfeiticado, envenenado, paralisado',
+    sent: 'Percepção às cegas 9 m',
+    tr: [{ n: 'Sob comando', t: 'Age na sua vez, como você mandar (ação bônus para comandar). Sem comando, só se defende.' }],
+    ac: [{ n: 'Pancada', atk: molde.atk, al: 'alcance 1,5 m', dano: molde.d, td: 'Concussão', t: 'Jogada de ataque corpo a corpo.' }],
+    r: 'Animar Objetos (' + (+nivel || 5) + 'º círculo, regra de 2014)'
+  };
+}
+function objetoAnimadoMonstro(tamanho, st, nivel, em2014) {
+  if (em2014) return objetoAnimado2014(tamanho, nivel);
   const molde = OBJETOS_ANIMADOS[tamanho],
     acima = Math.max(0, (+nivel || 5) - 5),
     extra = acima ? '+' + acima + molde.sobe.slice(1) : '',
@@ -393,22 +427,24 @@ function objetoAnimadoMonstro(tamanho, st, nivel) {
 }
 function animarObjetosHTML(f, nivel, nome) {
   const st = dadosDoObjetoAnimado(f, nome),
-    limite = Math.max(1, +st.md || 1);
+    em2014 = f.sis === '2014',
+    limite = limiteDosObjetos(f, st, nivel);
   const linha = ([k, D]) => {
-    const m = objetoAnimadoMonstro(k, st, nivel);
+    const m = objetoAnimadoMonstro(k, st, nivel, em2014);
     return (
       `<label class="row" style="justify-content:space-between;gap:10px"><span>` +
-      `<b>${esc(D.n)}</b> (vale ${D.custo}) · ${m.pv} PV, CA 15<br>` +
+      `<b>${esc(D.n)}</b> (vale ${D.custo}) · ${m.pv} PV, CA ${m.ca}<br>` +
       `<small class="mute">Pancada +${m.ac[0].atk} · ${esc(m.ac[0].dano)} de energia</small></span>` +
-      `<input type="number" min="0" max="${limite}" value="${k === 'medio' ? limite : 0}" data-obj="${k}" style="width:64px"` +
+      `<input type="number" min="0" max="${limite}" value="${k === (em2014 ? 'miudo' : 'medio') ? limite : 0}" data-obj="${k}" style="width:64px"` +
       ` aria-label="Quantos ${esc(D.n)}"></label>`
     );
   };
   return (
     `<h3>✨ Animar Objetos</h3>` +
-    `<p class="mute" style="font-size:13px;margin:0 0 10px">Você anima até ${limite} ponto(s) de objetos (o seu modificador` +
-    ` de conjuração). Eles aparecem ao seu lado e somem quando a concentração acaba.</p>` +
-    `<div style="display:grid;gap:10px">${Object.entries(OBJETOS_ANIMADOS).map(linha).join('')}</div>` +
+    `<p class="mute" style="font-size:13px;margin:0 0 10px">Você anima até ${limite} ponto(s) de objetos` +
+    (em2014 ? ' (10, mais 2 por círculo acima do 5º)' : ' (o seu modificador de conjuração)') +
+    `. Eles aparecem ao seu lado e somem quando a concentração acaba.</p>` +
+    `<div style="display:grid;gap:10px">${Object.entries(tabelaDosObjetos(f)).map(linha).join('')}</div>` +
     `<p id="objAviso" class="mute" role="status" style="font-size:13px"></p>` +
     `<button class="btn pri" data-a="objanima" data-l="${+nivel || 5}" data-n="${esc(nome)}">Animar</button>`
   );
@@ -425,15 +461,16 @@ async function animarObjetosCria(ficha, nivel, nome, quantos) {
   const eu = meuTokenNaCena();
   if (!SESSAO || !eu || !$('#mapa')) return avisaNaMesa('Abra a mesa e ponha o seu token no mapa.');
   const st = dadosDoObjetoAnimado(ficha, nome),
-    limite = Math.max(1, +st.md || 1),
-    custo = Object.entries(quantos).reduce((s, [k, n]) => s + OBJETOS_ANIMADOS[k].custo * n, 0);
+    tabela = tabelaDosObjetos(ficha),
+    limite = limiteDosObjetos(ficha, st, nivel),
+    custo = Object.entries(quantos).reduce((s, [k, n]) => s + (tabela[k] ? tabela[k].custo * n : 0), 0);
   if (custo > limite) return 'Passou do limite: ' + custo + ' de ' + limite + '.';
   if (!custo) return 'Escolha ao menos um objeto.';
   const celula = tamanhoDaCelula();
   let i = 0;
   for (const [k, n] of Object.entries(quantos))
     for (let j = 0; j < n; j++) {
-      const monstro = objetoAnimadoMonstro(k, st, nivel),
+      const monstro = objetoAnimadoMonstro(k, st, nivel, ficha.sis === '2014'),
         tam = TAMANHO_EM_QUADRADOS[monstro.tam] || 1,
         angulo = (i++ * Math.PI) / 3,
         q = { x: eu.x + Math.cos(angulo) * celula * (1 + tam / 2), y: eu.y + Math.sin(angulo) * celula * (1 + tam / 2), tam };

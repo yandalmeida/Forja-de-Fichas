@@ -77,6 +77,12 @@ with sync_playwright() as p:
       const orig=crypto.getRandomValues.bind(crypto);let seq=[1,5];crypto.getRandomValues=a=>{a[0]=seq.shift()-1;return a};const c=sorteiaComPiso(6,-2);seq=[3];const d=sorteiaComPiso(6,-2);seq=[1];const e=sorteiaComPiso(6,3);crypto.getRandomValues=orig;
       return JSON.stringify([a,b,c,d,e])})()""")
     ok('Armas Grandes de 2014: arma de duas mãos rerrola 1 e 2 (uma vez); à distância não', r[0] == [-2, 0] and r[1] == 0 and r[2] == 5 and r[3] == 3 and r[4] == 3, r)
+    # ---- cajados com magias por carga
+    r = J("""(()=>{const f=fichaAberta();f.itens=[{k:'m_cajado_magos',n:'Cajado dos Magos',q:1,cg:50,max:50},{k:'m_cajado_poder',n:'Cajado do Poder',q:1,cg:20,max:20},{k:'m_cajado_bosque',n:'Cajado das Florestas',q:1,cg:10,max:10}];
+      f.magias=(f.magias||[]).filter(m=>m.tag!=='item');magiasDosItens(f);const de=n=>f.magias.filter(m=>m.def&&m.def.carga===n);
+      const luz=de('Cajado dos Magos').find(m=>m.nome==='Luz'),bola=de('Cajado dos Magos').find(m=>m.nome==='Bola de Fogo');
+      return JSON.stringify([de('Cajado dos Magos').length,de('Cajado do Poder').length,de('Cajado das Florestas').length,custoDaCarga(luz),custoDaCarga(bola),custoDaCarga({def:{custo:undefined}})])})()""")
+    ok('Cajados dos Magos, do Poder e das Florestas viram magias por carga (à vontade = 0)', r == [18, 9, 8, 0, 7, 1], r)
     g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
