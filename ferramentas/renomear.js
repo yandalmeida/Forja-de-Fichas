@@ -1,123 +1,159 @@
-// Renomeia nomes do código (funções, constantes, variáveis) em todo o site de uma vez, sem tocar em textos nem em propriedades:
-// troca só os identificadores de verdade (lidos pelo leitor de JavaScript), nunca "obj.nome" nem chaves de objeto { nome: 1 }.
-// Nos testes em Python (que mandam código como texto para a página) troca a palavra inteira.
-// Uso: node ferramentas/renomear.js mapa.json   (mapa.json: {"nomeVelho": "nomeNovo", ...})
-// O site tem duas áreas: a comum e a do Cyberpunk (90-cyberpunk, mod/cyberpunk, mod/cpr-*, mod/net). Cada mapa mexe numa só: sem
-// opção, na comum; com --cyberpunk, na dele. A ferramenta para se um nome velho aparece na outra área, se o nome novo já existe ou
-// se o nome é usado como propriedade (obj.nome, window.nome), que ela não troca. Depois: npx prettier, node testes/lint.js,
-// node ferramentas/mesmo-codigo.js origin/main mapa.json e python ferramentas/compara-telas.py.
+// Renomeia nomes globais do código (funções, constantes, variáveis do topo dos arquivos) no site inteiro, sem tocar em textos,
+// propriedades nem em variáveis locais que por acaso tenham o mesmo nome: quem diz o que é global é a análise de escopo.
+// Uso: node ferramentas/renomear.js mapa.json [--so-conferir]      mapa.json: {"nomeVelho": "nomeNovo", ...}
+// Muda src/app, src/mod e os testes (nos .py, só dentro dos textos, onde fica o código mandado para a página).
+// Para antes de mexer em qualquer coisa se: o nome novo já existe, o velho é de dois módulos diferentes, ou é exportado e
+// alguém usa como propriedade (modulo.nome). Depois rode: npx prettier, node ferramentas/mesmo-codigo.js origin/main mapa.json,
+// node testes/lint.js, node testes/ordem.js e python ferramentas/compara-telas.py. Anote os nomes em docs/nomes-antigos.md.
 'use strict';
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const acorn = require('acorn');
 const walk = require('acorn-walk');
+const escopo = require('eslint-scope');
+const { lerJs } = require('./ler-js');
 
+const ler = fonte => lerJs(fonte, { ranges: true });
 const RAIZ = path.join(__dirname, '..');
-const AREA_DO_CYBERPUNK = /src\/(app\/90-cyberpunk|mod\/(cyberpunk|cpr-[a-z]+|net))\//;
-
-function arquivos(dir, fim) {
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) return arquivos(p, fim);
-    return e.name.endsWith(fim) ? [p] : [];
-  });
-}
-
-function ler(fonte) {
-  const legivel = fonte.replace(/^export \{/gm, 'void   {'); // módulo de várias partes: o export cita nomes de outro arquivo
-  return acorn.parse(legivel, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true });
-}
-
-/* posições dos identificadores a trocar: tudo que é Identifier, menos propriedade depois de ponto e chave de objeto/classe */
-function posicoes(fonte, mapa) {
-  const ast = ler(fonte);
-  const naoE = new Set();
-  walk.full(ast, no => {
-    if (no.type === 'MemberExpression' && !no.computed) naoE.add(no.property);
-    if ((no.type === 'Property' || no.type === 'MethodDefinition' || no.type === 'PropertyDefinition') && !no.computed && !no.shorthand) naoE.add(no.key);
-  });
-  const achados = [];
-  walk.full(ast, no => {
-    if (no.type === 'Identifier' && !naoE.has(no) && Object.hasOwn(mapa, no.name)) achados.push(no);
-  });
-  // { nome } abreviado: vira { nome: novoNome } para a chave continuar a mesma
-  const abreviados = [];
-  walk.full(ast, no => {
-    if (no.type === 'Property' && no.shorthand && Object.hasOwn(mapa, no.key.name)) abreviados.push(no);
-  });
-  return { achados, abreviados };
-}
-
-/* as pontes dizem os nomes em textos e no objeto que vai para o window: ali a palavra inteira muda */
+const tem = (mapa, nome) => Object.hasOwn(mapa, nome);
 const ehPonte = caminho => /\d-ponte\.js$/.test(caminho);
 
-function renomearJs(caminho, mapa) {
-  if (ehPonte(caminho)) return renomearTexto(caminho, mapa);
-  let fonte = fs.readFileSync(caminho, 'utf8');
-  const { achados, abreviados } = posicoes(fonte, mapa);
-  const trocas = [];
-  const vistos = new Set();
-  for (const p of abreviados) {
-    trocas.push([p.start, p.end, p.key.name + ': ' + mapa[p.key.name]]);
-    vistos.add(p.value.start);
-  }
-  for (const no of achados) if (!vistos.has(no.start)) trocas.push([no.start, no.end, mapa[no.name]]);
-  trocas.sort((a, b) => b[0] - a[0]);
-  for (const [i, f, novo] of trocas) fonte = fonte.slice(0, i) + novo + fonte.slice(f);
-  // no "export { ... }" (lido como objeto, ver ler()) o nome exportado muda junto: "velho: novo" vira só "novo"
-  fonte = fonte.replace(/^export \{[^}]*\}/gm, linha => linha.replace(/\b([\w$]+): ([\w$]+)/g, (tudo, velho, novo) => (mapa[velho] === novo ? novo : tudo)));
-  // o comentário que lista os nomes usados só por módulos
-  fonte = fonte.replace(/\/\* exported [^*]*\*\//g, lista => lista.replace(/[\w$]+/g, nome => (Object.hasOwn(mapa, nome) ? mapa[nome] : nome)));
-  if (trocas.length) {
-    ler(fonte);
-    fs.writeFileSync(caminho, fonte);
-  }
-  return trocas.length;
+function arquivosJs(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return arquivosJs(p);
+    return e.name.endsWith('.js') ? [p] : [];
+  });
 }
 
-function renomearTexto(caminho, mapa) {
-  let fonte = fs.readFileSync(caminho, 'utf8');
-  let n = 0;
-  for (const [velho, novo] of Object.entries(mapa)) {
-    const re = new RegExp('(?<![\\w$.])' + velho.replace(/\$/g, '\\$') + '(?![\\w$])', 'g');
-    fonte = fonte.replace(re, () => (n++, novo));
+/* os identificadores que apontam para o topo de um arquivo (deste ou de outro): [{ nome, inicio, fim }] */
+function identificadoresGlobais(ast) {
+  const gerente = escopo.analyze(ast, { ecmaVersion: 2022, sourceType: 'module' });
+  const doTopo = variavel => !variavel || variavel.scope.type === 'global' || variavel.scope.type === 'module';
+  const achados = new Map();
+  const guarda = no => achados.set(no.range[0], { nome: no.name, inicio: no.range[0], fim: no.range[1] });
+  for (const e of gerente.scopes) {
+    for (const r of e.references) if (doTopo(r.resolved)) guarda(r.identifier);
+    if (e.type === 'global' || e.type === 'module') for (const v of e.variables) v.identifiers.forEach(guarda);
   }
-  if (n) fs.writeFileSync(caminho, fonte);
-  return n;
+  return achados;
+}
+
+/* devolve o código novo e quantas trocas foram feitas */
+function renomearCodigo(fonte, mapa, ponte = false) {
+  const ast = ler(fonte);
+  const globais = identificadoresGlobais(ast);
+  const trocas = new Map();
+  const troca = (inicio, fim, texto) => trocas.set(inicio, [inicio, fim, texto]);
+  for (const g of globais.values()) if (tem(mapa, g.nome)) troca(g.inicio, g.fim, mapa[g.nome]);
+
+  const semChave = new Set(); // { nome } em que a chave também muda: listas de export e o que a ponte põe no window
+  walk.full(ast, no => {
+    if (no.type === 'UnaryExpression' && no.operator === 'void' && no.argument.type === 'ObjectExpression') semChave.add(no.argument);
+    if (ponte && no.type === 'CallExpression' && no.arguments[0] && no.arguments[0].name === 'window' && no.arguments[1]) semChave.add(no.arguments[1]);
+  });
+  walk.full(ast, no => {
+    if (no.type === 'ObjectExpression' || no.type === 'ObjectPattern') {
+      for (const p of no.properties) {
+        if (!p.shorthand || !trocas.has(p.start) || semChave.has(no)) continue;
+        troca(p.key.start, p.key.end, p.key.name + ': ' + mapa[p.key.name]);
+      }
+    }
+    if (no.type === 'MemberExpression' && !no.computed && no.object.name === 'window' && tem(mapa, no.property.name)) {
+      troca(no.property.start, no.property.end, mapa[no.property.name]);
+    }
+  });
+  if (ponte) trocaTextosDaPonte(ast, mapa, troca);
+
+  let novo = fonte;
+  for (const [inicio, fim, texto] of [...trocas.values()].sort((a, b) => b[0] - a[0])) novo = novo.slice(0, inicio) + texto + novo.slice(fim);
+  return { novo: trocaNosComentarios(novo, mapa), quantas: trocas.size };
+}
+
+/* a ponte cita as funções em textos: mesaChama('nome', a), new Set(['nome']), defineProperty(window, 'nome'). A lista de ações
+   (for (const a of [...])) fica como está: são nomes de botões */
+function trocaTextosDaPonte(ast, mapa, troca) {
+  const deAcoes = new Set();
+  walk.full(ast, no => {
+    if (no.type === 'ForOfStatement' && no.right.type === 'ArrayExpression') no.right.elements.forEach(e => deAcoes.add(e));
+  });
+  walk.full(ast, no => {
+    if (no.type !== 'Literal' || typeof no.value !== 'string' || !tem(mapa, no.value) || deAcoes.has(no)) return;
+    troca(no.start + 1, no.end - 1, mapa[no.value]);
+  });
+}
+
+/* nos comentários só mudam nomes que não se confundem com palavras (MP, cbOn; não base ou modo) */
+const pareceCodigo = nome => /[a-z][A-Z]|^[A-Z][A-Z0-9_]+$|_/.test(nome) && nome.length > 1;
+function trocaNosComentarios(fonte, mapa) {
+  const comentarios = [];
+  lerJs(fonte, { onComment: (_bloco, _texto, inicio, fim) => comentarios.push([inicio, fim]) });
+  for (const [inicio, fim] of comentarios.reverse()) {
+    const texto = fonte.slice(inicio, fim);
+    const exportados = /^\/\* exported /.test(texto);
+    const novo = texto.replace(/(?<![\w$.])[A-Za-z_$][\w$]*/g, nome => (tem(mapa, nome) && (exportados || pareceCodigo(nome)) ? mapa[nome] : nome));
+    fonte = fonte.slice(0, inicio) + novo + fonte.slice(fim);
+  }
+  return fonte;
+}
+
+/* a que parte do site um arquivo pertence: o aplicativo é uma só; cada módulo tem os seus próprios nomes */
+function parteDe(caminho) {
+  const pedacos = path.relative(path.join(RAIZ, 'src'), caminho).split(path.sep);
+  return pedacos[0] === 'app' ? 'app' : 'mod/' + pedacos[1];
+}
+
+function procuraProblemas(js, mapa) {
+  const problemas = [];
+  const novos = Object.values(mapa);
+  const repetidos = novos.filter((n, i) => novos.indexOf(n) !== i);
+  if (repetidos.length) problemas.push('dois nomes viram o mesmo: ' + repetidos.join(', '));
+  const donos = {};
+  for (const arq of js) {
+    const fonte = fs.readFileSync(arq, 'utf8');
+    const onde = path.relative(RAIZ, arq);
+    const palavras = new Set(fonte.match(/[A-Za-z_$][\w$]*/g));
+    if (![...novos, ...Object.keys(mapa)].some(nome => palavras.has(nome))) continue;
+    const gerente = escopo.analyze(ler(fonte), { ecmaVersion: 2022, sourceType: 'module' });
+    const usados = new Set(gerente.scopes.flatMap(e => [...e.variables.map(v => v.name), ...e.references.map(r => r.identifier.name)]));
+    for (const novo of novos) if (usados.has(novo)) problemas.push(`${novo}: já existe (${onde})`);
+    if (!ehPonte(arq)) {
+      for (const e of gerente.scopes.filter(x => x.type === 'module')) {
+        for (const v of e.variables) if (tem(mapa, v.name)) (donos[v.name] = donos[v.name] || new Set()).add(parteDe(arq));
+      }
+    }
+    for (const lista of fonte.match(/^export \{[^}]*\}/gm) || []) {
+      for (const nome of lista.match(/[A-Za-z_$][\w$]*/g)) {
+        if (!tem(mapa, nome)) continue;
+        const usado = js.some(a => new RegExp('(?<!window)\\.' + nome.replace(/\$/g, '\\$') + '(?![\\w$])').test(fs.readFileSync(a, 'utf8')));
+        if (usado) problemas.push(`${nome}: exportado e usado como propriedade (${onde})`);
+      }
+    }
+  }
+  for (const velho of Object.keys(mapa)) {
+    if (!donos[velho]) problemas.push(`${velho}: não achei onde é declarado`);
+    else if (donos[velho].size > 1) problemas.push(`${velho}: declarado em mais de uma parte (${[...donos[velho]].join(', ')})`);
+  }
+  return problemas;
 }
 
 if (require.main === module) {
   const mapa = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  const js = [...arquivos(path.join(RAIZ, 'src/app'), '.js'), ...arquivos(path.join(RAIZ, 'src/mod'), '.js')];
-  const doCyberpunk = process.argv.includes('--cyberpunk');
-  const minha = arq => AREA_DO_CYBERPUNK.test(arq.split(path.sep).join('/')) === doCyberpunk;
-  const testes = arquivos(path.join(RAIZ, 'testes'), '.py');
-  const usa = (texto, nome, antes = '') => new RegExp('(?<![\\w$])' + antes + nome.replace(/\$/g, '\\$') + '(?![\\w$])').test(texto);
-  const problemas = [];
-  for (const arq of [...js, ...testes]) {
-    const texto = fs.readFileSync(arq, 'utf8');
-    const onde = path.relative(RAIZ, arq);
-    for (const [velho, novo] of Object.entries(mapa)) {
-      if (js.includes(arq) && !minha(arq) && usa(texto, velho)) problemas.push(`${velho}: usado na outra área (${onde})`);
-      if (usa(texto, novo)) problemas.push(`${novo}: já existe (${onde})`);
-      if (new RegExp('[\\w)\\]]\\??\\.' + velho.replace(/\$/g, '\\$') + '(?![\\w$])').test(texto)) problemas.push(`${velho}: usado como propriedade (${onde})`);
-    }
-  }
+  const js = [...arquivosJs(path.join(RAIZ, 'src/app')), ...arquivosJs(path.join(RAIZ, 'src/mod'))].filter(a => !a.includes('bestiario-sw5e'));
+  const problemas = procuraProblemas(js, mapa);
   if (problemas.length) {
     console.error('PARADO:\n  ' + problemas.join('\n  '));
     process.exit(1);
   }
+  if (process.argv.includes('--so-conferir')) process.exit(0);
   let total = 0;
-  for (const arq of js.filter(minha)) {
-    const n = renomearJs(arq, mapa);
-    if (n) console.log(String(n).padStart(4), path.relative(RAIZ, arq));
-    total += n;
+  for (const arq of js) {
+    const { novo, quantas } = renomearCodigo(fs.readFileSync(arq, 'utf8'), mapa, ehPonte(arq));
+    ler(novo);
+    fs.writeFileSync(arq, novo);
+    total += quantas;
   }
-  for (const arq of arquivos(path.join(RAIZ, 'testes'), '.py')) {
-    const n = renomearTexto(arq, mapa);
-    if (n) console.log(String(n).padStart(4), path.relative(RAIZ, arq), '(texto)');
-    total += n;
-  }
-  console.log(total + ' trocas');
+  console.log(`${total} trocas em src/`);
+  execFileSync('python3', [path.join(__dirname, 'renomear-testes.py'), process.argv[2]], { stdio: 'inherit' });
 }
+module.exports = { renomearCodigo };

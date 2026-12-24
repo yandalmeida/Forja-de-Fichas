@@ -8,7 +8,7 @@
 // Depois rode o Prettier para arrumar a indentação. Uso: node ferramentas/quebra-html.js <arquivo.js> [...]
 'use strict';
 const fs = require('fs');
-const acorn = require('acorn');
+const { lerJs: ler } = require('./ler-js');
 const walk = require('acorn-walk');
 const { textoCerto } = require('./texto-certo');
 
@@ -17,13 +17,6 @@ const PEDACO = 100; // tamanho a partir do qual um pedaço pode ser cortado no p
 const PEDACO_ESPACO = 130; // sem "><" por perto, corta num espaço a partir deste tamanho
 const CONTA = 60; // ${...} a partir deste tamanho vira um pedaço próprio
 const FRASE = 110; // textos com aspas maiores que isto são cortados nos espaços
-
-/* lê o arquivo; num módulo de várias partes, o "export {a, b}" cita nomes de outro arquivo: troca por "void  {a, b}" (mesmo
-   tamanho) só para ler */
-function ler(fonte) {
-  const legivel = fonte.replace(/^export \{/gm, 'void   {');
-  return acorn.parse(legivel, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true });
-}
 
 /* o que pode ser cortado: textos com crase sem etiqueta e longos; textos com aspas longos que não sejam chave, import/export
    ou diretiva. Os pais de cada nó são anotados para saber onde ele está. */
