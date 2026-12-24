@@ -76,7 +76,14 @@ async function desenhaNovidade() {
 novidadePonto();
 /* ---- aviso de versão nova ----
    versao.json acompanha cada publicação; se for mais nova que esta página, oferece recarregar sem forçar */
-const VERSAO_NOVA = { novo: '', adia: 0, ult: 0, outros: new Map() };
+const VERSAO_NOVA = { novo: '', adia: 0, ult: 0, faltou: false, outros: new Map() };
+/* uma parte do site não baixou (modulo(), 10-nucleo/006): se há versão nova, o aviso aparece na hora, mesmo para quem tocou em Depois */
+function verFaltouArquivo() {
+  VERSAO_NOVA.faltou = true;
+  VERSAO_NOVA.adia = 0;
+  VERSAO_NOVA.ult = 0;
+  verConfere();
+}
 async function verConfere() {
   if (!/^https?:$/.test(location.protocol) || document.hidden || Date.now() - VERSAO_NOVA.ult < 60000) return;
   VERSAO_NOVA.ult = Date.now();
@@ -106,7 +113,11 @@ function verMostra() {
   }
   elemento.innerHTML =
     `<span><b>✨ Versão nova${VERSAO_NOVA.tit ? ': ' + esc(VERSAO_NOVA.tit) : ' do site'}</b><br><small>` +
-    (SESSAO && iniciativaLigada() ? 'Você está em combate: pode atualizar no fim do seu turno.' : 'Atualize para jogar com a mesma versão da mesa.') +
+    (VERSAO_NOVA.faltou
+      ? 'Esta página é de antes da atualização e não consegue abrir esta parte. Suas fichas estão salvas.'
+      : SESSAO && iniciativaLigada()
+        ? 'Você está em combate: pode atualizar no fim do seu turno.'
+        : 'Atualize para jogar com a mesma versão da mesa.') +
     `</small></span><button class="btn sm pri" data-a="veratualiza">Atualizar</button>` +
     `<button class="btn sm ghost" data-a="verdepois">Depois</button>`;
   requestAnimationFrame(() => elemento.classList.add('on'));
