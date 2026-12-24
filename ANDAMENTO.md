@@ -10,8 +10,8 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | cyberpunk | livre (descanso do grupo e agarramento publicados: 2026.12.26-l) |
 | ficha | livre |
 | importar-pdf | livre |
-| organizacao | livre (publicado até 2026.12.26-y) |
+| organizacao | conta 1 · claude/visual-otimizacao · 24/12/2026 10:51 (módulos grandes em pedaços: montar.js, construir.js) |
 | sw5e | livre (publicado até 2026.12.26-y) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
-| design | livre (publicado até 2026.12.26-y) |
+| design | conta 1 · claude/visual-otimizacao · 24/12/2026 10:51 (visual do site) |
 | modernizacao | livre |
