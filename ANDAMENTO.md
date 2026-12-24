@@ -11,7 +11,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 | ficha | livre |
 | importar-pdf | livre |
 | organizacao | conta 1 · claude/visual-otimizacao · 24/12/2026 10:51 (módulos grandes em pedaços: montar.js, construir.js) |
-| sw5e | livre (publicado até 2026.12.26-y) |
+| sw5e | conta 3 · claude/sw5e-expandido · 2026-12-24 11h (itens aprimorados e modificações) |
 | hub | livre (ajustes publicados até 2026.12.26-m) |
 | design | conta 1 · claude/visual-otimizacao · 24/12/2026 10:51 (visual do site) |
 | modernizacao | livre |
