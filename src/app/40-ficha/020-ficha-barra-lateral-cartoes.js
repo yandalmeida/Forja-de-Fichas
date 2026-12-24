@@ -1072,6 +1072,7 @@ function desenhaFicha() {
   aplicaTema(ficha);
   sincronizaLaminasPsiquicas(ficha); // Lâmina da Alma (40-ficha/198)
   sincronizaEspinhos(ficha); // Armadura de Batalha (40-ficha/208)
+  sincronizaRaioSolar(ficha); // Raio Solar Radiante (40-ficha/203)
   const contas = calcula(ficha);
   if (ficha.pv.atual > contas.pv) ficha.pv.atual = contas.pv;
   if (!HISTORICO_DA_FICHA.u[ficha.id] || Date.now() - ultimaEdicao > 1500) HISTORICO_DA_FICHA.u[ficha.id] = retratoDaFicha(ficha);

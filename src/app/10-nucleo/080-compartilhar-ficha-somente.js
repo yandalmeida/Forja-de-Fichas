@@ -462,7 +462,13 @@ const OPORTUNIDADES_DE_DANO = {
   // livros extras (bloco K, 40-ficha/208)
   aasimar: { t: 1 },
   surpresa: { t: 1 },
-  angelical: { t: 1 }
+  angelical: { t: 1 },
+  // subclasses de 2014, bloco B (40-ficha/203): Poder Gigante, Golpe Hábil, Corpo Astral, Emboscador Terrível, Enxame Reunido
+  gigante: { t: 1 },
+  golpehabil: { t: 1 },
+  corpoastral: { t: 1 },
+  emboscador: { t: 1 },
+  enxame: { t: 1 }
 };
 const situacaoLigada = t => !!t && regraLigada('sit') && iniciativaLigada();
 const situacaoTurno = () => {
@@ -509,6 +515,7 @@ function alvosDoFurtivo(ficha, src, alvos, van, nivelDeLadino) {
     if (vantagem > 0) return 'ataque com vantagem';
     const aliado = situacaoAliado(src, token);
     if (aliado) return nomeVisto(aliado) + ' está colado no alvo';
+    if (typeof furtivoPerspicaz === 'function' && furtivoPerspicaz(ficha)) return 'Combatente Perspicaz'; // 40-ficha/203
     return duelo(token) ? 'duelo: ninguém mais perto de você' : '';
   };
   const motivos = [...alvos].map(id => [id, motivoNoAlvo(id)]).filter(x => x[1]);

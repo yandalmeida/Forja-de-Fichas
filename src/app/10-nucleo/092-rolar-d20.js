@@ -142,6 +142,7 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
     pedeCondicoes(acertos, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
   }
   if (extra.oa && src && acertos.length && typeof vingadorImplacavel === 'function') vingadorImplacavel(src, acertos); // 40-ficha/192
+  if (typeof aoAtacarSubclasses14b === 'function') aoAtacarSubclasses14b(extra, src, alvos, acertos); // Marca Inabalável, Manter a Linha (40-ficha/203)
 }
 
 /* o que vem com o acerto, depois da janela de reação; fora: quem escapou com a reação (Escudo Arcano...) */
@@ -215,6 +216,7 @@ function ofereceVirarOErro(rolagem, after, ficha, ataque) {
       after: depois
     });
   };
+  if (typeof novaChanceNoErro === 'function' && novaChanceNoErro(ficha, rolagem, ataque.ATQ[alvo.id], refaz)) return; // 40-ficha/203
   setTimeout(() => situacaoErro(ficha, extra.sitW, src, alvo, ca - total, refaz), 500);
 }
 
