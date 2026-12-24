@@ -5,7 +5,19 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 1 · claude/dnd-conta1 + agentes em claude/dnd-talentos, dnd-classes-altas, dnd-magias-altas, dnd-sub14-a, dnd-sub14-b · 24/12 18:50. Livre para outra conta: bloco 4 de docs/frentes/automacao-dnd-levantamento.md (Artífice, homebrews, Warcraft, Volo, Mordenkainen, Costa da Espada) |
+| automacao-dnd | conta 1 junta os blocos dnd-* abaixo e publica. Divisão e regras: DND-BLOCOS.md (neste branch) |
+| dnd-A-itens | conta 1 · claude/dnd-conta1 · 24/12 18:40 |
+| dnd-B-talentos | conta 1 (agente) · claude/dnd-talentos · 24/12 18:45 |
+| dnd-C-classes-altas | conta 1 (agente) · claude/dnd-classes-altas · 24/12 18:45 |
+| dnd-D-magias | conta 1 (agente) · claude/dnd-magias-altas · 24/12 18:45 |
+| dnd-E-sub14-a | conta 1 (agente) · claude/dnd-sub14-a · 24/12 18:45 |
+| dnd-F-sub14-b | conta 1 (agente) · claude/dnd-sub14-b · 24/12 18:45 |
+| dnd-G-artifice | livre |
+| dnd-H-homebrew-1 | livre |
+| dnd-I-homebrew-2 | livre |
+| dnd-J-warcraft | livre |
+| dnd-K-livros | livre |
+| dnd-L-conferencia | livre |
 | conteudo-2014 | livre |
 | cyberpunk | pausada (decisão do dono, 24/12): só revisão e regras opcionais, retomar depois do D&D. Último: 2026.12.26-l |
 | ficha | livre |
