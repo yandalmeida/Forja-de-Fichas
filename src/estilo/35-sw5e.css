@@ -23,7 +23,7 @@
 
 /* d20 holográfico: um projetor embaixo, o cone de luz e o dado feito de luz (com linhas de varredura) */
 .swholo{justify-self:center;align-self:center;width:min(100%,280px);padding:0;border:0;background:none;color:var(--sup);cursor:pointer;
-  -webkit-tap-highlight-color:transparent;border-radius:24px}
+  -webkit-tap-highlight-color:transparent;border-radius:18px}
 .swholo svg{display:block;width:100%;overflow:visible}
 .swholo .swdado{filter:drop-shadow(0 0 8px rgb(92 207 255/.7));animation:swpisca 7s steps(1) infinite,swflutua 5s ease-in-out infinite;transform-origin:100px 100px}
 .swholo .swluz{animation:swluz 3.2s ease-in-out infinite}

@@ -6,7 +6,7 @@
   .inipe.soGaveta{display:flex}
   .mpov.mpov:not(.min){left:8px;right:8px;bottom:8px;width:auto;max-height:56%;border-radius:18px;z-index:7;animation:gavetaSobe .2s ease-out}
   .mpov.mpov:not(.min) .inipe{display:flex;gap:8px;align-items:center;padding:8px 12px 12px}
-  .mpov:not(.min) .inipe .btn{min-height:44px;margin:0;padding:0 10px;font-size:13.5px;white-space:nowrap}
+  .mpov:not(.min) .inipe .btn{min-height:44px;margin:0;padding:0 10px;font-size:14px;white-space:nowrap}
   .mpov:not(.min) .inipe .btn.pri{flex:1}
   .mpov:not(.min) .inipe>span.soGaveta{margin-left:auto}
   .mpov.mpov .inicorpo:last-child{padding-bottom:12px}
@@ -24,7 +24,7 @@
   /* o dado já está na gaveta */
   body:has(#mpIni:not(.min):not([hidden]) .fbdado) .fab,body:has(#mapaSel>*) .fab{display:none}
   /* "Sua vez": entra deslizando e pulsa duas vezes */
-  .suaVez{position:absolute;z-index:9;top:62px;left:50%;translate:-50% 0;display:grid;justify-items:center;max-width:calc(100% - 130px);padding:10px 16px;border-radius:12px;
+  .suaVez{position:absolute;z-index:9;top:62px;left:50%;translate:-50% 0;display:grid;justify-items:center;max-width:calc(100% - 130px);padding:10px 16px;border-radius:10px;
     background:#17351f;color:#9af3b9;border:1px solid #2f7d4b;font-size:14px;text-align:center;pointer-events:none;
     animation:suaVezEntra .28s ease-out,suaVezPulsa .7s ease-in-out .3s 2,suaVezSai .3s ease-in 4.6s forwards}
   .suaVez small{color:#d5f7e1}

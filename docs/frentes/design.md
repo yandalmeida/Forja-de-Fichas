@@ -55,9 +55,11 @@ fundos animados podem ser mais leves no celular.
 - **Cartões (A4):** `.card.fc` não é mais um botão (tinha outros dentro). O clique vale no cartão inteiro; no teclado e no leitor de tela, o botão é o nome
   (`botaoDoCartao(nome)`, `.fcabre`, em `30-telas/050-inicio.js`). Cartão novo: use essa função e não ponha `role="button"`.
 - **Letra (A5):** nenhum texto do site abaixo de 12 px. Rótulo que não couber em 360 px ganha nome curto e `aria-label` (barra do pé do Cyberpunk: "Equip.").
-- Falta do relatório: juntar as medidas do CSS.
+- **Medidas do CSS:** de 50 tamanhos de letra para 14, de 30 cantos para 7, sombras comuns em 3 (`--sombra1..3`). Escala em `docs/guia-visual.md`, conferida por
+  `testes/medidas.js`. Conferido antes e depois em 35 telas, em 1366, 390 e 360 px, sem corte novo.
+- Painel do token no celular: botões numa linha só ("Ficha" no lugar de "Minha ficha").
+- Falta: as larguras em que a tela muda (28 valores; mexe no layout, fazer tela a tela) e os estilos escritos no JavaScript.
 
 ## Falta
 - Publicado com o ok do dono em 23/12/2026 (ver a versão "Visual mais claro e combate melhor no celular").
-- Escala de medidas: o CSS tem dezenas de tamanhos de letra, raios e espaços; ir juntando aos poucos, em cada arquivo mexido.
 - Conferir num celular de verdade e com leitor de tela.

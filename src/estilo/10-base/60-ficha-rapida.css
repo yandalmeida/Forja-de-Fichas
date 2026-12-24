@@ -3,12 +3,12 @@
 .frap.on{display:flex}
 .frap.cheio{z-index:76}
 .frh{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px) 14px;border-bottom:1px solid var(--line);background:var(--panel);padding-top:calc(10px + env(safe-area-inset-top))}
-.frh b{font-family:var(--ff);font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frh b{font-family:var(--ff);font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .frh .mute{font-size:13px;white-space:nowrap}
 .frb{flex:1;overflow:auto;padding:12px 12px calc(90px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 .frb .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .frb .cols{grid-template-columns:minmax(0,1fr)!important}
 .frb .tabs{position:sticky;top:-12px;z-index:2;background:var(--bg);overflow:visible;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.frb .tabs button{min-height:38px;padding:4px;font-size:13px;line-height:1.15;white-space:normal}
-.frb .sum{grid-template-columns:minmax(0,1fr);gap:12px;padding:8px 0 12px}.frb .sum h1{font-size:26px}.frb .sum .row{justify-content:flex-start!important}
+.frb .sum{grid-template-columns:minmax(0,1fr);gap:12px;padding:8px 0 12px}.frb .sum h1{font-size:28px}.frb .sum .row{justify-content:flex-start!important}
 @media (min-width:1100px){body.frab #v-sessao{max-width:none;margin-left:0;margin-right:500px}}
 @media (min-width:1100px){body.frab #mapaWrap.mpcheio .mpstage{margin-right:500px}}

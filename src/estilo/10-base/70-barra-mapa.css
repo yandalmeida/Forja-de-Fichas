@@ -4,8 +4,8 @@
 #mapaWrap.mpcheio .mpstage{flex:1;min-height:0;margin:0}
 .mapabar{position:absolute;inset:0;z-index:6;pointer-events:none;margin:0}
 .mapabar>*{pointer-events:auto}
-.mprail,.mpfly,.mpdock .grp{background:rgb(24 19 16/.95);border:1px solid rgb(255 255 255/.12);border-radius:14px;box-shadow:0 8px 24px rgb(0 0 0/.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.mprail{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px;padding:5px}
+.mprail,.mpfly,.mpdock .grp{background:rgb(24 19 16/.95);border:1px solid rgb(255 255 255/.12);border-radius:14px;box-shadow:var(--sombra2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mprail{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px;padding:4px}
 .mpt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:40px;height:40px;padding:0 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#f3ece4;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .mpt .ic{font-size:18px;min-width:20px;text-align:center;line-height:1}
 .mpt:hover{background:rgb(255 255 255/.09)}
@@ -14,13 +14,13 @@
 .mprail .mpt{padding:0}
 .mprail hr{border:0;border-top:1px solid rgb(255 255 255/.15);margin:2px 4px;width:auto}
 .mprail .mpt.tem::after{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#f5c542}
-@media (hover:hover){.mprail .mpt:hover::before{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#0d0b0a;color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none;z-index:9}}
+@media (hover:hover){.mprail .mpt:hover::before{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:#0d0b0a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:9}}
 .mppan{position:absolute;left:66px;top:10px;width:min(440px,calc(100% - 76px));max-height:calc(100% - 20px);overflow:visible;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;scrollbar-width:thin}
 .mppan>*{pointer-events:auto;min-height:0}
 .mppan>:empty{display:none}
 /* quem rola é o próprio submenu, por dentro */
 .mppan>#mpFly{flex:none}.mppan>:not(#mpFly){flex:0 1 auto;display:flex;flex-direction:column;gap:8px}.mppan>:not(#mpFly):empty{display:none}
-.mppan .card{margin:0!important;box-shadow:0 8px 24px rgb(0 0 0/.35)}.mppan>:not(#mpFly)>.card{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 60%,transparent) transparent}
+.mppan .card{margin:0!important;box-shadow:var(--sombra2)}.mppan>:not(#mpFly)>.card{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 60%,transparent) transparent}
 .mpfly.um .mpt{height:40px}.mpfly.um .sub{color:#bfb3a6;font-weight:500}
 .aoecard{border:2px solid #f97316!important}
 .mselcard{border:2px solid #22d3ee!important}
