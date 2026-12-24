@@ -48,6 +48,8 @@ with sync_playwright() as p:
 
     # a ficha de exemplo (guerreiro 5, atributos 10) é só um personagem para conferir os números
     g.evaluate("""async()=>{await carregaFicha();window.__f=fichaDeExemplo('guerreiro',5,'','2014',10);}""")
+    # um truque e uma magia de 1º círculo preparada, para conferir as linhas de magia e a caixinha
+    g.evaluate("""()=>{window.__f.magias=[{nome:'Luz',nv:0,prep:false,cls:'mago'},{nome:'Mísseis Mágicos',nv:1,prep:true,cls:'mago'}];}""")
     tem_modelo = os.path.exists(MODELO)
 
     if not tem_modelo:
@@ -63,9 +65,11 @@ with sync_playwright() as p:
           const bytes=await M.fichaPdfGera(f);
           const doc=await lib.PDFDocument.load(bytes), form=doc.getForm();
           const lidos={};
-          for(const k of Object.keys(V)){try{lidos[k]=form.getTextField(k).getText()||''}catch(e){lidos[k]='ERRO:'+e.message}}
-          const diferentes=Object.keys(V).filter(k=>(lidos[k]||'')!==V[k]).map(k=>[k,V[k],lidos[k]]);
-          return {diferentes, V, tamanho:bytes.length, atr:{for:c.at.for,mod:c.m.for,ca:c.ca,pv:c.pv,pb:c.pb}};
+          for(const k of Object.keys(V)){
+            try{lidos[k]=typeof V[k]==='boolean'?form.getCheckBox(k).isChecked():(form.getTextField(k).getText()||'')}catch(e){lidos[k]='ERRO:'+e.message}
+          }
+          const diferentes=Object.keys(V).filter(k=>lidos[k]!==V[k]).map(k=>[k,V[k],lidos[k]]);
+          return {diferentes, V, tamanho:bytes.length, atr:{for:c.at.for,mod:c.m.for,ca:c.ca,pv:c.pv,pb:c.pb}, saves:c.svP, pericias:f.skills};
         }""")
         ok('os campos voltam iguais ao que foi escrito', r['diferentes'] == [], r['diferentes'][:5])
         ok('a ficha tem o nome de classe e nível', r['V']['ClassLevel'] == 'Guerreiro 5', r['V']['ClassLevel'])
@@ -75,6 +79,10 @@ with sync_playwright() as p:
         ok('CA e PV batem com a ficha', r['V']['AC'] == str(r['atr']['ca']) and r['V']['HPMax'] == str(r['atr']['pv']),
            [r['V']['AC'], r['V']['HPMax']])
         ok('arquivo PDF não vazio', r['tamanho'] > 10000, r['tamanho'])
+        ok('truque e magia de 1º círculo nas linhas certas',
+           r['V']['Spells 1014'] == 'Luz' and r['V']['Spells 1015'] == 'Mísseis Mágicos', [r['V'].get('Spells 1014'), r['V'].get('Spells 1015')])
+        ok('magia preparada marca a caixinha da linha', r['V']['Check Box 251'] is True, r['V'].get('Check Box 251'))
+        ok('salvaguardas proficientes marcadas', all(bool(r['V'][{'for':'Check Box 11','des':'Check Box 18','con':'Check Box 19','int':'Check Box 20','sab':'Check Box 21','car':'Check Box 22'}[a]]) == bool((r['saves'] or {}).get(a)) for a in ['for','des','con','int','sab','car']), r['saves'])
         with g.expect_download() as d:
             g.evaluate("()=>modulo('exportar-pdf').then(M=>M.baixaFichaPdf(window.__f))")
         d.value.save_as(os.path.join(SAIDA, 'ficha_pdf.pdf'))

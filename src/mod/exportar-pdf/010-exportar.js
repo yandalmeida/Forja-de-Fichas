@@ -92,6 +92,23 @@ export function fichaPdfValores(f, c) {
     V[ataque] = comSinal(a.hit);
     V[dano] = a.dmg;
   });
+  // proficiências: salvaguardas (bônus de proficiência vindo da classe) e perícias (proficiente ou especialista)
+  FP_ATRIBUTOS.forEach(([a]) => {
+    V[FP_SALVAGUARDA_CAIXA[a]] = !!(c.svP || {})[a];
+  });
+  Object.entries(FP_PERICIA_CAIXA).forEach(([k, caixa]) => {
+    // proficiente se a ficha marca a perícia ou se o bônus passa do modificador de atributo (o que sobra é a proficiência)
+    const atributo = (f.skA || {})[k] || FP_PERICIA_ATRIBUTO[k];
+    V[caixa] = (f.skills || {})[k] > 0 || c.sk[k] - c.m[atributo] >= c.pb;
+  });
+  // magias: cada círculo preenche os campos do modelo, na ordem em que a ficha as tem; "preparada" marca a caixinha
+  Object.entries(FP_MAGIAS).forEach(([circulo, campos]) => {
+    const magias = (f.magias || []).filter(m => Number(m.nv) === Number(circulo));
+    campos.slice(0, magias.length).forEach(([campo, caixa], i) => {
+      V[campo] = magias[i].nome || '';
+      if (caixa && magias[i].prep) V[caixa] = true;
+    });
+  });
   // conjuração: só a primeira classe que conjura (o modelo tem um bloco só)
   const cs = (c.casters || [])[0];
   if (cs) {
@@ -117,7 +134,11 @@ export async function fichaPdfGera(f) {
   const V = fichaPdfValores(f, calcula(f));
   for (const [campo, valor] of Object.entries(V)) {
     try {
-      form.getTextField(campo).setText(valor);
+      if (typeof valor === 'boolean') {
+        if (valor) form.getCheckBox(campo).check();
+      } else {
+        form.getTextField(campo).setText(valor);
+      }
     } catch (e) {
       // campo que o modelo não tem: segue com os outros
     }
