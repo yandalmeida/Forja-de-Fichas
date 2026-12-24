@@ -232,383 +232,453 @@ function cpAlvoNoAlcance(src, modo, arma, dvDe, alvo) {
   return true;
 }
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
-async function cpFazAtaque() {
+/* ---------- fazer o ataque ----------
+   O ataque em andamento é um objeto: { src, alvos, modo, rajada, mira, area, arma, base, termos, gasta, mun, ... }.
+   arma: o que será gravado para o defensor · termos: as parcelas da conta, para mostrar · gasta(n): tira n balas */
+
+/* a opção escolhida na janela de ataque */
+const campoDoAtaque = seletor => ($(seletor) || {}).value || '';
+
+/* quem não tem ficha: os números vêm da janela de ataque (ou da arma escolhida do PNJ) */
+function ataqueDoPnj(src, rajada) {
+  const dados = src.dados || {};
+  const indice = $('#cpq-w') ? +$('#cpq-w').value : -1;
+  const armaDoPnj = indice >= 0 ? (dados.armas || [])[indice] : null;
+  if (armaDoPnj && armaDoPnj.cap && !(+armaDoPnj.mun > 0)) {
+    avisaNaMesa('Sem munição: recarregue a ' + armaDoPnj.n + ' no painel do PNJ.');
+    return null;
+  }
+  const tipo = $('#cpq-t').value;
+  const corpoACorpo = CP_CORPO_A_CORPO[tipo];
+  const dano = ($('#cpq-d').value || '').trim() || '3d6';
+  const automatica = rajada && dados.aut;
+  const base = automatica ? +dados.aut : Math.round(+$('#cpq-b').value || 0);
+  const ferimento = cpPnjMod(dados);
+  const ataque = {
+    arma: {
+      n: ($('#cpq-n').value || '').trim() || (CP_DV_POR_ALCANCE[tipo] || corpoACorpo)[0],
+      tp: tipo,
+      dano,
+      meio: !!(corpoACorpo && corpoACorpo[1]),
+      cdt: armaDoPnj && +armaDoPnj.cdt ? +armaDoPnj.cdt : corpoACorpo ? 2 : 1,
+      M: cpModosDeDisparo(armaDoPnj || {}, tipo)
+    },
+    base: base + ferimento,
+    termos: [[automatica ? 'Automática' : 'base', base], ...(ferimento ? [['ferimento', ferimento]] : [])],
+    gasta: null,
+    mun: null
+  };
+  if (armaDoPnj && armaDoPnj.cap) {
+    ataque.mun = +armaDoPnj.mun || 0;
+    if (podeMexerNoToken(src))
+      ataque.gasta = (quantas = 1) => {
+        const armas = (dados.armas || []).map((x, i) => (i === indice ? { ...x, mun: Math.max(0, (+x.mun || 0) - quantas) } : x));
+        salvaDadosDoToken(src, { armas });
+      };
+  } else if (!armaDoPnj && podeMexerNoToken(src)) salvaDadosDoToken(src, { atq: base, dano });
+  return ataque;
+}
+
+/* a arma escolhida: da ficha, briga (-1), granadas (-2 a -29) ou do veículo (-30 para baixo) */
+function armaEscolhidaDaFicha(ficha) {
+  const escolha = +$('#cpq-i').value;
+  if (escolha === -1) return { n: 'Briga (desarmado)', per: 'briga', dano: cpBrigaDano(ficha) };
+  if (escolha <= -30) return (cpArmasDoVeiculo(cpQuemAtaca()).find(x => x[0] === escolha) || [])[1];
+  if (escolha < -1) return (cpGranadasComoArmas(ficha).find(x => x[0] === escolha) || [])[1];
+  return ficha.cp.armas[escolha];
+}
+
+/* de onde sai a munição: { gasta, mun } ou null (com aviso) se acabou */
+function municaoDaArma(ficha, arma, tipo) {
+  let gasta = null;
+  let mun = null;
+  if (!CP_CORPO_A_CORPO[tipo] && arma.cap) {
+    if (!(+arma.mun > 0)) {
+      avisaNaMesa('Sem munição: recarregue a ' + (arma.n || 'arma') + '.');
+      return null;
+    }
+    mun = +arma.mun || 0;
+    gasta = (quantas = 1) => {
+      arma.mun = Math.max(0, (+arma.mun || 0) - quantas);
+      salvaFicha(ficha);
+    };
+  }
+  if (arma.gk)
+    gasta = () => {
+      ficha.cp.gran[arma.gk] = Math.max(0, (+ficha.cp.gran[arma.gk] || 0) - 1);
+      salvaFicha(ficha);
+    };
+  if (arma.vt) gasta = (quantas = 1) => cpVeiculoGastaMunicao(arma, quantas); /* arma instalada no veículo: a munição fica no token do veículo */
+  return { gasta, mun };
+}
+
+function armaDaFichaNoAtaque(ficha, contas, arma, tipo) {
+  const corpoACorpo = CP_CORPO_A_CORPO[tipo];
+  return {
+    n: arma.gk ? 'Granada' : arma.n || 'Arma',
+    tp: tipo,
+    dano: arma.dano || '',
+    meio: !!(corpoACorpo && corpoACorpo[1]),
+    cdt: Math.max(1, +arma.cdt || (corpoACorpo ? 2 : 1)),
+    M: cpModosDeDisparo(arma, tipo),
+    ...(arma.gk ? { gk: arma.gk } : {}),
+    ...(!arma.gk && typeof cpEfeitoDaMunicao === 'function' ? cpEfeitoDaMunicao(arma) : {}),
+    forte: contas.at.tco >= 10 || ficha.cp.cyber.some(y => /cyberbra|ciberbra/i.test(cpNomeSimples(y.n)))
+  };
+}
+
+/* as parcelas da base: atributo, perícia, habilidade do Solo, ferimento, Sorte, extras da arma e lesões */
+function termosDaFicha({ ficha, contas, arma, tipo, pericia, rajada, metros, sorte }) {
+  const [chave, nome, , atributo] = pericia;
+  const precisao = ficha.cp.papel === 'solo' && ficha.cp.sol.prec;
+  const lesoes = contas.lz;
+  const ferimento = contas.mod && lesoes.todas ? 'ferimento e lesões' : 'ferimento';
+  const termos = [
+    [atributo.toUpperCase(), contas.at[atributo]],
+    [nome, +ficha.cp.per[chave] || 0]
+  ];
+  if (precisao) termos.push(['Ataque de Precisão', precisao]);
+  if (contas.mod) termos.push([ferimento, contas.mod]);
+  if (sorte) termos.push(['Sorte', sorte]);
+  /* qualidade excelente, link inteligente e luneta (021) */
+  if (typeof cpArmaExtrasAtaque === 'function') termos.push(...cpArmaExtrasAtaque(ficha, arma, { rajada, metros }));
+  const lesao = CP_CORPO_A_CORPO[tipo] ? lesoes.cc : lesoes.dist;
+  if (lesao) termos.push(['lesão', lesao]);
+  return termos;
+}
+
+function ataqueDaFicha(src, rajada, alvos) {
+  const ficha = minhaFicha();
+  if (ficha && ficha.cp && ficha.cp.morto) {
+    avisaNaMesa('💀 ' + ficha.nome + ' morreu: não pode atacar.');
+    return null;
+  }
+  const contas = cpCalcula(ficha);
+  const arma = armaEscolhidaDaFicha(ficha);
+  if (!arma) return null;
+  if (arma.enc) {
+    avisaNaMesa((arma.n || 'A arma') + ' está encravada: desencrave no cartão de Ataques (gasta uma Ação).');
+    return null;
+  }
+  const tipo = cpArmaTipo(arma);
+  const pericia = cpPericiaDe(rajada ? 'automatica' : arma.per || (CP_CORPO_A_CORPO[tipo] ? 'armas_brancas' : 'armas_curtas'));
+  if (!pericia) {
+    avisaNaMesa('Escolha a perícia da arma na aba Equipamento.');
+    return null;
+  }
+  const municao = municaoDaArma(ficha, arma, tipo);
+  if (!municao) return null;
+  const sorte = Math.max(0, Math.min(ficha.cp.at.sor - ficha.cp.sorUsada, Math.round(+campoDoAtaque('#cpq-s') || 0)));
+  const metros = alvos[0] ? cpMetros(src, alvos[0]) : 0;
+  const termos = termosDaFicha({ ficha, contas, arma, tipo, pericia, rajada, metros, sorte });
+  const gastaComSorte = quantas => {
+    ficha.cp.sorUsada += sorte;
+    if (municao.gasta) municao.gasta(quantas);
+    else salvaFicha(ficha);
+  };
+  return {
+    arma: armaDaFichaNoAtaque(ficha, contas, arma, tipo),
+    base: termos.reduce((soma, x) => soma + x[1], 0),
+    termos,
+    gasta: sorte ? gastaComSorte : municao.gasta,
+    mun: municao.mun,
+    semImp: ficha.cp.papel === 'solo' && (+(ficha.cp.sol || {}).falha || 0) > 0,
+    armaDaFicha: arma,
+    ficha
+  };
+}
+
+/* granada: o tipo escolhido muda o dano e o efeito */
+function comTipoDeGranada(arma) {
+  if (arma.tp !== 'granada' && arma.tp !== 'arremesso') return arma;
+  const arremesso = arma.tp === 'arremesso';
+  const [chave, nome, dano, efeito] = CP_GRANADAS.find(x => x[0] === (arma.gk || campoDoAtaque('#cpq-g'))) || CP_GRANADAS[0];
+  return {
+    ...arma,
+    gk: chave,
+    n: arremesso ? 'Granada (' + nome + ')' : arma.n + ' (' + nome + ')',
+    dano: dano ? (arremesso ? dano : arma.dano || dano) : '',
+    efe: efeito,
+    ...(chave === 'ap' ? { ap: 1 } : {})
+  };
+}
+
+/* o modo de disparo e o tiro mirado cabem nesta arma? Devolve o motivo, ou '' */
+function motivoDeNaoAtacar({ modo, modoDaArma, area, mira, rajada, mun }) {
+  if (modo && !modoDaArma) return 'Essa arma não tem esse modo de disparo.';
+  const nomeDoModo = modoDaArma ? modoDaArma[1].split(' (')[0] : '';
+  if ((modo || area) && mira) return (area ? 'Explosivo' : nomeDoModo) + ' não permite tiro mirado.';
+  if (rajada && mun != null && mun < 10) return 'Precisa de 10 balas no carregador para ' + nomeDoModo.toLowerCase() + ' (tem ' + mun + ').';
+  return '';
+}
+
+/* visibilidade (livro, modificadores): pouca luz −1; escuro, fumaça ou névoa −4; ciberóptico Luz Baixa ignora */
+function somaVisibilidade(ataque) {
+  const visibilidade = campoDoAtaque('#cpq-vis');
+  if (!visibilidade) return;
+  const enxergaNoEscuro = !!ataque.ficha && typeof cpCyberContagem === 'function' && !!cpCyberContagem(ataque.ficha).luz_baixa;
+  const penalidade = enxergaNoEscuro ? 0 : visibilidade === 'pouca' ? -1 : -4;
+  ataque.base += penalidade;
+  ataque.termos.push([enxergaNoEscuro ? 'escuro (Luz Baixa ignora)' : CP_VISIBILIDADE[visibilidade], penalidade]);
+}
+
+/* fogo de supressão: sem alvo; todos a pé a 25 m testam Concentração contra a rolagem */
+function fogoDeSupressao({ src, base, termos, gasta }) {
+  if (MAPA.cpFonte !== src.id && !cpGastaAtaque(src, 1)) return;
+  MAPA.cpFonte = null;
+  if (gasta) gasta(10);
+  fechaJanela();
+  const rolagem = cpRolaDado(base);
+  const aVista = t => t.id !== src.id && !t.oculto && !cpEhCobertura(t) && andarDe(t) === andarDe(src);
+  const suprimidos = [...MAPA.toks.values()].filter(t => aVista(t) && cpMetros(src, t) <= 25 && !cpCoberturaEntre(src, t)).map(t => infoDoToken(t).nome);
+  const det =
+    cpConta(rolagem, termos) +
+    (`<div class="cpres esp"><span>Fogo de supressão: ` +
+      (suprimidos.length ? '<b>' + suprimidos.map(esc).join(', ') + '</b>' : 'ninguém') +
+      ` a até 25 m (a pé, fora de cobertura e à vista) rola VON + Concentração + 1d10 contra <b>${rolagem.total}</b>. Quem perder usa o próximo movimento` +
+      ` para se proteger.</span></div>`);
+  publicaNaMesa({ label: 'Supressão · ' + infoDoToken(src).nome, total: rolagem.total, det, nat: rolagem.implode ? 1 : undefined });
+  mostraRolagem({ label: 'Fogo de supressão', total: rolagem.total, det, mudo: true, fica: true });
+  return true;
+}
+
+/* cobertura: o tiro (não corpo a corpo, não explosivo) em quem está atrás dela acerta a cobertura */
+function trocaPelaCobertura(src, alvos) {
+  const vistos = new Set();
+  return alvos
+    .map(alvo => {
+      const cobertura = cpCoberturaEntre(src, alvo);
+      if (!cobertura) return alvo;
+      avisaNaMesa('🧱 ' + infoDoToken(alvo).nome + ' está atrás de ' + infoDoToken(cobertura).nome + ': o tiro acerta a cobertura.');
+      return cobertura;
+    })
+    .filter(t => !vistos.has(t.id) && vistos.add(t.id));
+}
+
+/* aço não quebra na mão: só com Cyberbraço ou TCO 10 */
+function tiraAcoDoSoco(src, arma, alvos) {
+  const tco = (src.dados || {}).tco;
+  const fraco = src.membro ? !arma.forte : tco != null && +tco < 10;
+  return alvos.filter(t => {
+    if (!cpEhCobertura(t) || t.dados.cob.m !== 'aco') return true;
+    if (fraco) {
+      avisaNaMesa('🧱 Aço só se quebra com Briga ou Artes Marciais tendo Cyberbraço ou TCO 10.');
+      return false;
+    }
+    if (!src.membro && tco == null) avisaNaMesa('🧱 Lembrete: aço só quebra no soco com Cyberbraço ou TCO 10.');
+    return true;
+  });
+}
+
+/* a dificuldade contra um alvo; null no corpo a corpo (é contra a Evasão). Explosivo mede sempre até o centro */
+function dificuldadeDoAtaque({ src, modo, arma, area, alvos }) {
+  const centro = alvos[0];
+  return t => {
+    const metros = cpMetros(src, area ? centro : t);
+    if (modo === 'auto') return cpDvDaRajada(arma.tp, metros);
+    if (modo === 'exp') return metros <= 6 ? 13 : 0;
+    return CP_CORPO_A_CORPO[arma.tp] ? null : cpDvDoAlcance(arma.tp, metros);
+  };
+}
+
+/* errou o explosivo: cai num ponto perto do alvo (até 2 quadrados) */
+function sorteiaDesvio() {
+  let dx = 0;
+  let dy = 0;
+  for (let k = 0; k < 20 && !dx && !dy; k++) {
+    dx = Math.floor(Math.random() * 5) - 2;
+    dy = Math.floor(Math.random() * 5) - 2;
+  }
+  return !dx && !dy ? [1, 0] : [dx, dy];
+}
+
+/* explosivo: o alvo marcado é o centro; quem está à vista, no mesmo andar e a até 2 quadrados entra.
+   Quem está atrás de cobertura só leva a explosão se ela for destruída; a cobertura também leva o dano */
+function areaDaExplosao({ src, alvos: [alvo] }, errou) {
+  const ponto = { x: alvo.x, y: alvo.y, dados: { and: andarDe(alvo) } };
+  if (errou) {
+    const [dx, dy] = sorteiaDesvio();
+    ponto.x += dx * tamanhoDaCelula();
+    ponto.y += dy * tamanhoDaCelula();
+  }
+  const destruida = t => cpEhCobertura(t) && !(+t.dados.hp > 0);
+  const noAlcance = t => !t.oculto && andarDe(t) === andarDe(alvo) && cpQuadradosAte(ponto, t) <= 2;
+  const atingidos = [...MAPA.toks.values()].filter(t => !destruida(t) && ((t.id === alvo.id && !errou) || noAlcance(t)));
+  const protegidos = new Map(); // id do alvo → a cobertura que está na frente
+  const origem = !errou && cpCoberturaEntre(src, alvo) ? src : ponto; /* alvo atrás de cobertura: os vizinhos também contam a partir de quem atacou */
+  for (const t of [...atingidos]) {
+    if (cpEhCobertura(t)) continue;
+    const cobertura = cpCoberturaEntre(!errou && t.id === alvo.id ? src : origem, t);
+    if (!cobertura) continue;
+    protegidos.set(t.id, { id: cobertura.id, hp: +cobertura.dados.hp || 0, n: infoDoToken(cobertura).nome });
+    if (!cobertura.oculto && !atingidos.some(x => x.id === cobertura.id)) atingidos.push(cobertura);
+  }
+  return { ponto, errou, centro: alvo, atingidos, protegidos };
+}
+
+function anunciaExplosao({ src, arma, termos }, { ponto, errou, centro, atingidos }, rolagem) {
+  try {
+    if (typeof mostraEfeitoVisual === 'function')
+      mostraEfeitoVisual({ k: 'burst', x: ponto.x, y: ponto.y, r: tamanhoDaCelula() * 2.5, c: arma.gk === 'fum' ? 'trovej' : 'fogo' });
+  } catch (e) {}
+  const metros = Math.round((Math.hypot(ponto.x - centro.x, ponto.y - centro.y) / tamanhoDaCelula()) * (+gradeDoMapa().m || 2));
+  const nome = infoDoToken(centro).nome;
+  avisaNaMesa(
+    '💥 ' +
+      (errou ? `Errou: a granada caiu a ${metros} m de ${nome}. ` : `Explosão em volta de ${nome}: `) +
+      (atingidos.length ? 'atinge ' + atingidos.map(t => infoDoToken(t).nome).join(', ') + '.' : 'ninguém por perto.')
+  );
+  if (atingidos.length) return;
+  const conta = cpConta(rolagem, termos);
+  publicaNaMesa({
+    label: 'Explosão · ' + infoDoToken(src).nome,
+    total: rolagem.total,
+    det: conta + '<br>Errou o alvo e não atingiu ninguém.' + (arma.efe ? '<br>' + esc(arma.efe) : ''),
+    nat: rolagem.implode ? 1 : undefined
+  });
+  mostraRolagem({
+    label: 'Granada errou',
+    total: rolagem.total,
+    det: conta + '<div class="cpres"><span>Caiu longe de todos.</span></div>',
+    mudo: true,
+    fica: true
+  });
+}
+
+/* resultado que já se sabe sem perguntar ao defensor */
+function resultadoSemDefesa({ modo, area, arma }, { corpoACorpo, dv, metros, cobertura, errou }, total) {
+  if (cobertura && (corpoACorpo || area)) return { hit: true, def: 0, dtx: 'a cobertura não esquiva' };
+  if (errou) return { hit: true, def: 0, dtx: 'a granada errou e caiu perto' };
+  const como = { auto: 'fogo automático', exp: 'cápsula expansiva' }[modo] || (CP_DV_POR_ALCANCE[arma.tp] || [''])[0];
+  return { hit: total > dv, def: dv, dtx: 'DV ' + dv + ' (' + como + ' a ' + metros + ' m)' };
+}
+
+/* grava o ataque contra um alvo (o app do defensor responde) e conta na mesa */
+async function registraAtaque(ataque, alvo, rolagem, explosao, grupo) {
+  const { src, modo, area, arma, termos, mira } = ataque;
+  const corpoACorpo = !!CP_CORPO_A_CORPO[arma.tp];
+  const metros = cpMetros(src, alvo);
+  const errou = !!explosao && explosao.errou;
+  const cobertura = cpEhCobertura(alvo);
+  const protecao = explosao && explosao.protegidos.get(alvo.id);
+  const dv = corpoACorpo ? null : errou ? 0 : ataque.dificuldade(alvo);
+  const defesa = cpDefesaDe(alvo);
+  /* ficha privada: o atacante não vê o REF, então pergunta ao defensor */
+  const podeEsquivar = defesa ? defesa.ref >= 8 && !defesa.semEsq : !!alvo.membro;
+  const pede = !cobertura && (corpoACorpo || podeEsquivar);
+  const id = 'cpa' + uid();
+  const notaDaRajada = `<small class="cpnota cpnl">Fogo automático: o dano 2d6 é multiplicado por quanto você passar a defesa (até ×${arma.amax}).</small>`;
+  const dados = {
+    src: src.id,
+    alvo: alvo.id,
+    mb: alvo.membro || null,
+    u: usuarioLogado.id,
+    de: infoDoToken(src).nome,
+    an: infoDoToken(alvo).nome,
+    arma,
+    cab: mira === 'cabeca',
+    mira,
+    m: metros,
+    dv,
+    cc: corpoACorpo,
+    pede,
+    tot: rolagem.total,
+    det: cpConta(rolagem, termos) + (modo === 'auto' ? notaDaRajada : ''),
+    ts: Date.now(),
+    ...(grupo ? { g: grupo } : {}),
+    ...(modo ? { modo } : area ? { modo: 'area' } : {}),
+    ...(protecao ? { cob: protecao } : {}),
+    ...(errou ? { desv: 1 } : {})
+  };
+  if (!pede) dados.res = resultadoSemDefesa(ataque, { corpoACorpo, dv, metros, cobertura, errou }, rolagem.total);
+  await gravaObjeto({ id, tipo: 'cpa', dados });
+  const acertou = '<b>acertou</b>' + (arma.efe ? ' · ' + esc(arma.efe) : '');
+  publicaNaMesa({
+    label: 'Ataque · ' + dados.de + ' → ' + dados.an,
+    total: rolagem.total,
+    det:
+      dados.det +
+      (dados.res
+        ? '<br>' + esc(dados.res.dtx) + ': ' + (dados.res.hit ? acertou : 'errou')
+        : '<br>' + esc(dados.an) + ' vai ' + (corpoACorpo ? 'rolar a Evasão' : 'decidir se esquiva') + '…'),
+    nat: rolagem.implode ? 1 : undefined
+  });
+  cpAtaqueMostra(OBJETOS_DA_MESA.m.get(id));
+}
+
+/* junta o que foi escolhido na janela de ataque; null (com aviso) se não dá para atacar */
+function montaAtaque() {
   const src = cpQuemAtaca();
+  const modo = campoDoAtaque('#cpq-m');
   let alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(t => t && src && t.id !== src.id);
-  if (!src || (!alvos.length && ($('#cpq-m') || {}).value !== 'sup')) return;
-  const modo = ($('#cpq-m') || {}).value || '',
-    rajada = modo === 'auto' || modo === 'sup';
+  if (!src || (!alvos.length && modo !== 'sup')) return null;
+  const rajada = modo === 'auto' || modo === 'sup';
   /* um ataque acerta um alvo só; a cápsula expansiva acerta todos os marcados a 6 m; supressão não precisa de alvo */
   if (alvos.length > 1 && modo !== 'exp') {
     avisaNaMesa('Um ataque vai em um alvo só: atacando ' + infoDoToken(alvos[0]).nome + '.');
     alvos = alvos.slice(0, 1);
   }
   /* tiro mirado (−8): cabeça, item na mão ou perna; no veículo, a caixa do ponto fraco conta como cabeça */
-  const mira = ($('#cpq-mira') || {}).value || (($('#cpq-cab') || {}).checked ? 'cabeca' : '');
-  const cab = mira === 'cabeca';
-  let arma,
-    base,
-    termos,
-    gasta = null,
-    mun = null,
-    semImp = false,
-    armaDaFicha = null,
-    fichaQueAtaca = null;
-  if (cpPelaNet(src)) {
-    const r = cpRedeResolve(src, rajada);
-    if (!r) return;
-    ({ arma, base, termos, gasta, mun } = r);
-  } else if (!src.membro) {
-    const dados = src.dados || {},
-      wi = $('#cpq-w') ? +$('#cpq-w').value : -1,
-      W = wi >= 0 ? (dados.armas || [])[wi] : null,
-      valor = $('#cpq-t').value,
-      d = ($('#cpq-d').value || '').trim() || '3d6',
-      b = rajada && dados.aut ? +dados.aut : Math.round(+$('#cpq-b').value || 0),
-      pm = cpPnjMod(dados);
-    if (W && W.cap && !(+W.mun > 0)) {
-      avisaNaMesa('Sem munição: recarregue a ' + W.n + ' no painel do PNJ.');
-      return;
-    }
-    arma = {
-      n: ($('#cpq-n').value || '').trim() || (CP_DV_POR_ALCANCE[valor] || CP_CORPO_A_CORPO[valor])[0],
-      tp: valor,
-      dano: d,
-      meio: !!(CP_CORPO_A_CORPO[valor] && CP_CORPO_A_CORPO[valor][1]),
-      cdt: W && +W.cdt ? +W.cdt : CP_CORPO_A_CORPO[valor] ? 2 : 1,
-      M: cpModosDeDisparo(W || {}, valor)
-    };
-    base = b + pm;
-    termos = [[rajada && dados.aut ? 'Automática' : 'base', b], ...(pm ? [['ferimento', pm]] : [])];
-    if (W && W.cap) {
-      mun = +W.mun || 0;
-      if (podeMexerNoToken(src))
-        gasta = (k = 1) => {
-          const L = (dados.armas || []).map((x, i) => (i === wi ? { ...x, mun: Math.max(0, (+x.mun || 0) - k) } : x));
-          salvaDadosDoToken(src, { armas: L });
-        };
-    } else if (!W && podeMexerNoToken(src)) salvaDadosDoToken(src, { atq: b, dano: d });
-  } else {
-    const ficha = minhaFicha();
-    if (ficha && ficha.cp && ficha.cp.morto) {
-      avisaNaMesa('💀 ' + ficha.nome + ' morreu: não pode atacar.');
-      return;
-    }
-    const contas = cpCalcula(ficha),
-      i = +$('#cpq-i').value,
-      a =
-        i === -1
-          ? { n: 'Briga (desarmado)', per: 'briga', dano: cpBrigaDano(ficha) }
-          : i <= -30
-            ? (cpArmasDoVeiculo(cpQuemAtaca()).find(x => x[0] === i) || [])[1]
-            : i < -1
-              ? (cpGranadasComoArmas(ficha).find(x => x[0] === i) || [])[1]
-              : ficha.cp.armas[i];
-    if (!a) return;
-    if (a.enc) {
-      avisaNaMesa((a.n || 'A arma') + ' está encravada: desencrave no cartão de Ataques (gasta uma Ação).');
-      return;
-    }
-    armaDaFicha = a;
-    fichaQueAtaca = ficha;
-    const tp = cpArmaTipo(a),
-      p = cpPericiaDe(rajada ? 'automatica' : a.per || (CP_CORPO_A_CORPO[tp] ? 'armas_brancas' : 'armas_curtas'));
-    if (!p) {
-      avisaNaMesa('Escolha a perícia da arma na aba Equipamento.');
-      return;
-    }
-    if (!CP_CORPO_A_CORPO[tp] && a.cap) {
-      if (!(+a.mun > 0)) {
-        avisaNaMesa('Sem munição: recarregue a ' + (a.n || 'arma') + '.');
-        return;
-      }
-      mun = +a.mun || 0;
-      gasta = (k = 1) => {
-        a.mun = Math.max(0, (+a.mun || 0) - k);
-        salvaFicha(ficha);
-      };
-    }
-    if (a.gk)
-      gasta = () => {
-        ficha.cp.gran[a.gk] = Math.max(0, (+ficha.cp.gran[a.gk] || 0) - 1);
-        salvaFicha(ficha);
-      };
-    if (a.vt) gasta = (k = 1) => cpVeiculoGastaMunicao(a, k); /* arma instalada no veículo: a munição fica no token do veículo */
-    const nv = +ficha.cp.per[p[0]] || 0,
-      so = ficha.cp.papel === 'solo' ? ficha.cp.sol : {},
-      ex = so.prec ? [['Ataque de Precisão', so.prec]] : [];
-    arma = {
-      n: a.gk ? 'Granada' : a.n || 'Arma',
-      tp,
-      dano: a.dano || '',
-      meio: !!(CP_CORPO_A_CORPO[tp] && CP_CORPO_A_CORPO[tp][1]),
-      cdt: Math.max(1, +a.cdt || (CP_CORPO_A_CORPO[tp] ? 2 : 1)),
-      M: cpModosDeDisparo(a, tp),
-      ...(a.gk ? { gk: a.gk } : {}),
-      ...(!a.gk && typeof cpEfeitoDaMunicao === 'function' ? cpEfeitoDaMunicao(a) : {}),
-      forte: contas.at.tco >= 10 || ficha.cp.cyber.some(y => /cyberbra|ciberbra/i.test(cpNomeSimples(y.n)))
-    };
-    const sor = Math.max(0, Math.min(ficha.cp.at.sor - ficha.cp.sorUsada, Math.round(+($('#cpq-s') || {}).value || 0)));
-    base = contas.at[p[3]] + nv + ex.reduce((s, e) => s + e[1], 0) + contas.mod + sor;
-    termos = [[p[3].toUpperCase(), contas.at[p[3]]], [p[1], nv], ...ex, ...(contas.mod ? [['ferimento', contas.mod]] : []), ...(sor ? [['Sorte', sor]] : [])];
-    if (sor) {
-      const g0 = gasta;
-      gasta = k => {
-        ficha.cp.sorUsada += sor;
-        if (g0) g0(k);
-        else salvaFicha(ficha);
-      };
-    }
-    /* qualidade excelente, link inteligente e luneta (021) */
-    if (typeof cpArmaExtrasAtaque === 'function')
-      cpArmaExtrasAtaque(ficha, a, { rajada, metros: alvos[0] ? cpMetros(src, alvos[0]) : 0 }).forEach(([nome, valor]) => {
-        base += valor;
-        termos.push([nome, valor]);
-      });
-    const lz = contas.lz,
-      lv = CP_CORPO_A_CORPO[tp] ? lz.cc : lz.dist;
-    if (lv) {
-      base += lv;
-      termos.push(['lesão', lv]);
-    }
-    if (contas.mod && lz.todas) termos = termos.map(x => (x[0] === 'ferimento' ? ['ferimento e lesões', x[1]] : x));
-    semImp = ficha.cp.papel === 'solo' && (+(ficha.cp.sol || {}).falha || 0) > 0;
+  const mira = campoDoAtaque('#cpq-mira') || (($('#cpq-cab') || {}).checked ? 'cabeca' : '');
+  const deQuemAtaca = cpPelaNet(src) ? cpRedeResolve(src, rajada) : src.membro ? ataqueDaFicha(src, rajada, alvos) : ataqueDoPnj(src, rajada);
+  if (!deQuemAtaca) return null;
+  const { arma } = deQuemAtaca;
+  const ataque = {
+    ...deQuemAtaca,
+    src,
+    alvos,
+    modo,
+    rajada,
+    mira,
+    modoDaArma: modo && (arma.M || []).find(x => x[0] === modo),
+    area: cpEhArmaDeArea(arma.tp),
+    arma: comTipoDeGranada(arma)
+  };
+  const motivo = motivoDeNaoAtacar(ataque);
+  if (motivo) {
+    avisaNaMesa(motivo);
+    return null;
   }
-  const Mo = modo && (arma.M || []).find(x => x[0] === modo),
-    area = cpEhArmaDeArea(arma.tp);
-  /* granada: o tipo escolhido muda o dano e o efeito */
-  if (arma.tp === 'granada' || arma.tp === 'arremesso') {
-    const G = CP_GRANADAS.find(x => x[0] === (arma.gk || ($('#cpq-g') || {}).value)) || CP_GRANADAS[0];
-    arma = {
-      ...arma,
-      gk: G[0],
-      n: arma.tp === 'arremesso' ? 'Granada (' + G[1] + ')' : arma.n + ' (' + G[1] + ')',
-      dano: G[2] ? (arma.tp === 'arremesso' ? G[2] : arma.dano || G[2]) : '',
-      efe: G[3],
-      ...(G[0] === 'ap' ? { ap: 1 } : {})
-    };
-  }
-  if (modo && !Mo) {
-    avisaNaMesa('Essa arma não tem esse modo de disparo.');
-    return;
-  }
-  if ((modo || area) && mira) {
-    avisaNaMesa((area ? 'Explosivo' : Mo[1].split(' (')[0]) + ' não permite tiro mirado.');
-    return;
-  }
-  if (rajada && mun != null && mun < 10) {
-    avisaNaMesa('Precisa de 10 balas no carregador para ' + Mo[1].split(' (')[0].toLowerCase() + ' (tem ' + mun + ').');
-    return;
-  }
-  if (mira) termos.push([CP_MIRA_TERMO[mira], -8]);
-  /* visibilidade (livro, modificadores): pouca luz −1; escuro, fumaça ou névoa −4; ciberóptico Luz Baixa ignora */
-  const visibilidade = ($('#cpq-vis') || {}).value;
-  if (visibilidade) {
-    const enxergaNoEscuro = !!fichaQueAtaca && typeof cpCyberContagem === 'function' && !!cpCyberContagem(fichaQueAtaca).luz_baixa;
-    const penalidade = enxergaNoEscuro ? 0 : visibilidade === 'pouca' ? -1 : -4;
-    base += penalidade;
-    termos.push([enxergaNoEscuro ? 'escuro (Luz Baixa ignora)' : CP_VISIBILIDADE[visibilidade], penalidade]);
-  }
-  /* fogo de supressão: sem alvo; todos a pé a 25 m testam Concentração contra a rolagem */
-  if (modo === 'sup') {
-    if (MAPA.cpFonte !== src.id && !cpGastaAtaque(src, 1)) return;
-    MAPA.cpFonte = null;
-    if (gasta) gasta(10);
-    fechaJanela();
-    const r = cpRolaDado(base),
-      viz = [...MAPA.toks.values()]
-        .filter(t => t.id !== src.id && !t.oculto && !cpEhCobertura(t) && andarDe(t) === andarDe(src) && cpMetros(src, t) <= 25 && !cpCoberturaEntre(src, t))
-        .map(t => infoDoToken(t).nome);
-    const det =
-      cpConta(r, termos) +
-      (`<div class="cpres esp"><span>Fogo de supressão: ` +
-        (viz.length ? '<b>' + viz.map(esc).join(', ') + '</b>' : 'ninguém') +
-        ` a até 25 m (a pé, fora de cobertura e à vista) rola VON + Concentração + 1d10 contra <b>${r.total}</b>. Quem perder usa o próximo movimento` +
-        ` para se proteger.</span></div>`);
-    publicaNaMesa({ label: 'Supressão · ' + infoDoToken(src).nome, total: r.total, det, nat: r.implode ? 1 : undefined });
-    mostraRolagem({ label: 'Fogo de supressão', total: r.total, det, mudo: true, fica: true });
-    return true;
-  }
-  /* cobertura: o tiro (não corpo a corpo, não explosivo) em quem está atrás dela acerta a cobertura */
-  if (!area && !CP_CORPO_A_CORPO[arma.tp]) {
-    const vis = new Set();
-    alvos = alvos
-      .map(alvo => {
-        const cv = cpCoberturaEntre(src, alvo);
-        if (!cv) return alvo;
-        avisaNaMesa('🧱 ' + infoDoToken(alvo).nome + ' está atrás de ' + infoDoToken(cv).nome + ': o tiro acerta a cobertura.');
-        return cv;
-      })
-      .filter(t => !vis.has(t.id) && vis.add(t.id));
-  }
-  /* aço não quebra na mão: só com Cyberbraço ou TCO 10 */
-  if (arma.tp === 'briga' || arma.tp === 'marcial') {
-    const pnjFraco = !src.membro && (src.dados || {}).tco != null && +src.dados.tco < 10;
-    alvos = alvos.filter(t => {
-      if (!cpEhCobertura(t) || t.dados.cob.m !== 'aco') return true;
-      if (src.membro ? !arma.forte : pnjFraco) {
-        avisaNaMesa('🧱 Aço só se quebra com Briga ou Artes Marciais tendo Cyberbraço ou TCO 10.');
-        return false;
-      }
-      if (!src.membro && (src.dados || {}).tco == null) avisaNaMesa('🧱 Lembrete: aço só quebra no soco com Cyberbraço ou TCO 10.');
-      return true;
-    });
-  }
-  /* explosivo: o alvo marcado é o centro; todos a até 2 quadrados dele entram */
-  const alvo = alvos[0],
-    dvDe = t => {
-      const m = cpMetros(src, area ? alvo : t);
-      return modo === 'auto' ? cpDvDaRajada(arma.tp, m) : modo === 'exp' ? (m <= 6 ? 13 : 0) : CP_CORPO_A_CORPO[arma.tp] ? null : cpDvDoAlcance(arma.tp, m);
-    };
+  if (mira) ataque.termos.push([CP_MIRA_TERMO[mira], -8]);
+  somaVisibilidade(ataque);
+  return ataque;
+}
+
+/* a arma como vai para o defensor: a rajada e a cápsula expansiva têm dano próprio */
+function armaNoModo({ modo, modoDaArma, arma }) {
+  const pronta = { ...arma };
+  delete pronta.M;
+  if (modo === 'auto') return { ...pronta, dano: '2d6', amax: modoDaArma[2] };
+  return modo === 'exp' ? { ...pronta, dano: '3d6' } : pronta;
+}
+
+/* devolve true se o ataque foi feito */
+async function cpFazAtaque() {
+  const ataque = montaAtaque();
+  if (!ataque) return;
+  const { src, modo, area, arma, mira, gasta } = ataque;
+  if (modo === 'sup') return fogoDeSupressao(ataque);
+  if (!area && !CP_CORPO_A_CORPO[arma.tp]) ataque.alvos = trocaPelaCobertura(src, ataque.alvos);
+  if (arma.tp === 'briga' || arma.tp === 'marcial') ataque.alvos = tiraAcoDoSoco(src, arma, ataque.alvos);
+  ataque.dificuldade = dificuldadeDoAtaque(ataque);
   /* confere alcance antes de gastar ação e munição */
-  alvos = alvos.filter(alvo => {
-    return cpAlvoNoAlcance(src, modo, arma, dvDe, alvo);
-  });
-  if (!alvos.length) return;
-  const r = cpRolaDado(base + (mira ? -8 : 0), Math.random, semImp);
+  ataque.alvos = ataque.alvos.filter(alvo => cpAlvoNoAlcance(src, modo, arma, ataque.dificuldade, alvo));
+  if (!ataque.alvos.length) return;
+  const rolagem = cpRolaDado(ataque.base + (mira ? -8 : 0), Math.random, !!ataque.semImp);
   /* arma de qualidade ruim encrava no 1 */
-  const encravou = armaDaFicha && typeof cpArmaEncrava === 'function' ? cpArmaEncrava(fichaQueAtaca, armaDaFicha, r) : '';
+  const encravou = ataque.armaDaFicha && typeof cpArmaEncrava === 'function' ? cpArmaEncrava(ataque.ficha, ataque.armaDaFicha, rolagem) : '';
   if (encravou) avisaNaMesa('⚠ ' + encravou);
-  /* área: se errar, cai num ponto perto do alvo (até 2 quadrados); só o mesmo andar e quem está à vista */
-  let P = null,
-    desv = false;
-  const cobDe = new Map();
-  if (area) {
-    const alvo = alvos[0];
-    P = { x: alvo.x, y: alvo.y, dados: { and: andarDe(alvo) } };
-    if (r.total <= dvDe(alvo)) {
-      const cel = tamanhoDaCelula();
-      let dx = 0,
-        dy = 0;
-      for (let k = 0; k < 20 && !dx && !dy; k++) {
-        dx = Math.floor(Math.random() * 5) - 2;
-        dy = Math.floor(Math.random() * 5) - 2;
-      }
-      if (!dx && !dy) dx = 1;
-      P = { ...P, x: alvo.x + dx * cel, y: alvo.y + dy * cel };
-      desv = true;
-    }
-    alvos = [...MAPA.toks.values()].filter(
-      t =>
-        !(cpEhCobertura(t) && !(+t.dados.hp > 0)) && ((t.id === alvo.id && !desv) || (!t.oculto && andarDe(t) === andarDe(alvo) && cpQuadradosAte(P, t) <= 2))
-    );
-    /* quem está atrás de cobertura só leva a explosão se ela for destruída; a cobertura também leva o dano */
-    const ref = !desv && cpCoberturaEntre(src, alvo) ? src : P; /* alvo atrás de cobertura: os vizinhos também contam a partir de quem atacou */
-    for (const t of [...alvos]) {
-      if (cpEhCobertura(t)) continue;
-      const cv = cpCoberturaEntre(!desv && t.id === alvo.id ? src : ref, t);
-      if (!cv) continue;
-      cobDe.set(t.id, { id: cv.id, hp: +cv.dados.hp || 0, n: infoDoToken(cv).nome });
-      if (!cv.oculto && !alvos.some(x => x.id === cv.id)) alvos.push(cv);
-    }
-  }
+  const explosao = area ? areaDaExplosao(ataque, rolagem.total <= ataque.dificuldade(ataque.alvos[0])) : null;
+  if (explosao) ataque.alvos = explosao.atingidos;
   const pelaNet = MAPA.cpFonte === src.id;
   if (!pelaNet && !cpGastaAtaque(src, mira || modo || area ? 1 : arma.cdt)) return;
   if (gasta) gasta(modo === 'auto' ? 10 : 1);
   MAPA.cpFonte = null;
   fechaJanela();
-  if (modo === 'auto') arma = { ...arma, dano: '2d6', amax: Mo[2] };
-  if (modo === 'exp') arma = { ...arma, dano: '3d6' };
-  delete arma.M;
-  const g = modo === 'exp' || area ? 'g' + uid() : null;
-  if (area) {
-    try {
-      if (typeof mostraEfeitoVisual === 'function')
-        mostraEfeitoVisual({ k: 'burst', x: P.x, y: P.y, r: tamanhoDaCelula() * 2.5, c: arma.gk === 'fum' ? 'trovej' : 'fogo' });
-    } catch (e) {}
-    avisaNaMesa(
-      '💥 ' +
-        (desv
-          ? 'Errou: a granada caiu a ' +
-            Math.round((Math.hypot(P.x - alvo.x, P.y - alvo.y) / tamanhoDaCelula()) * (+gradeDoMapa().m || 2)) +
-            ' m de ' +
-            infoDoToken(alvo).nome +
-            '. '
-          : 'Explosão em volta de ' + infoDoToken(alvo).nome + ': ') +
-        (alvos.length ? 'atinge ' + alvos.map(t => infoDoToken(t).nome).join(', ') + '.' : 'ninguém por perto.')
-    );
-    if (!alvos.length) {
-      publicaNaMesa({
-        label: 'Explosão · ' + infoDoToken(src).nome,
-        total: r.total,
-        det: cpConta(r, termos) + '<br>Errou o alvo e não atingiu ninguém.' + (arma.efe ? '<br>' + esc(arma.efe) : ''),
-        nat: r.implode ? 1 : undefined
-      });
-      mostraRolagem({
-        label: 'Granada errou',
-        total: r.total,
-        det: cpConta(r, termos) + '<div class="cpres"><span>Caiu longe de todos.</span></div>',
-        mudo: true,
-        fica: true
-      });
-      return true;
-    }
-  }
-  for (const alvo of alvos) {
-    const m = cpMetros(src, alvo),
-      cc = !!CP_CORPO_A_CORPO[arma.tp],
-      dv = cc ? null : desv ? 0 : dvDe(alvo),
-      cob = cpEhCobertura(alvo),
-      cb = cobDe.get(alvo.id);
-    const D = cpDefesaDe(alvo),
-      pede = !cob && (cc || (D ? D.ref >= 8 && !D.semEsq : !!alvo.membro)),
-      id = 'cpa' + uid(); /* ficha privada: o atacante não vê o REF, então pergunta ao defensor */
-    const dados = {
-      src: src.id,
-      alvo: alvo.id,
-      mb: alvo.membro || null,
-      u: usuarioLogado.id,
-      de: infoDoToken(src).nome,
-      an: infoDoToken(alvo).nome,
-      arma,
-      cab,
-      mira,
-      m,
-      dv,
-      cc,
-      pede,
-      tot: r.total,
-      det:
-        cpConta(r, termos) +
-        (modo === 'auto'
-          ? '<small class="cpnota cpnl">Fogo automático: o dano 2d6 é multiplicado por quanto você passar a defesa (até ×' + arma.amax + ').</small>'
-          : ''),
-      ts: Date.now(),
-      ...(g ? { g } : {}),
-      ...(modo ? { modo } : area ? { modo: 'area' } : {}),
-      ...(cb ? { cob: cb } : {}),
-      ...(desv ? { desv: 1 } : {})
-    };
-    if (!pede)
-      dados.res =
-        cob && (cc || area)
-          ? { hit: true, def: 0, dtx: 'a cobertura não esquiva' }
-          : desv
-            ? { hit: true, def: 0, dtx: 'a granada errou e caiu perto' }
-            : {
-                hit: r.total > dv,
-                def: dv,
-                dtx:
-                  'DV ' +
-                  dv +
-                  (modo === 'auto' ? ' (fogo automático' : modo === 'exp' ? ' (cápsula expansiva' : ' (' + (CP_DV_POR_ALCANCE[arma.tp] || [''])[0]) +
-                  ' a ' +
-                  m +
-                  ' m)'
-              };
-    await gravaObjeto({ id, tipo: 'cpa', dados });
-    publicaNaMesa({
-      label: 'Ataque · ' + dados.de + ' → ' + dados.an,
-      total: r.total,
-      det:
-        dados.det +
-        (dados.res
-          ? '<br>' + esc(dados.res.dtx) + ': ' + (dados.res.hit ? '<b>acertou</b>' + (arma.efe ? ' · ' + esc(arma.efe) : '') : 'errou')
-          : '<br>' + esc(dados.an) + ' vai ' + (cc ? 'rolar a Evasão' : 'decidir se esquiva') + '…'),
-      nat: r.implode ? 1 : undefined
-    });
-    cpAtaqueMostra(OBJETOS_DA_MESA.m.get(id));
-  }
+  ataque.arma = armaNoModo(ataque);
+  if (explosao) anunciaExplosao(ataque, explosao, rolagem);
+  const grupo = modo === 'exp' || area ? 'g' + uid() : null;
+  for (const alvo of ataque.alvos) await registraAtaque(ataque, alvo, rolagem, explosao, grupo);
   return true;
 }
 
