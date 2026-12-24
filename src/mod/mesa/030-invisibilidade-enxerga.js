@@ -1189,7 +1189,7 @@ function topoDoPainelHTML(token, info, pode, ver) {
       : '') +
     (info.mon && pode ? `<button class="btn sm" data-a="mpmonver" data-v="${esc(token.id)}">📖 Ficha</button>` : '') +
     (token.membro && token.membro === usuarioLogado.id
-      ? `<button class="btn sm" data-a="mpficha">🧾 Minha ficha</button>`
+      ? `<button class="btn sm" data-a="mpficha" aria-label="Minha ficha">🧾 Ficha</button>`
       : token.membro && info.ficha
         ? `<button class="btn sm" data-a="sesver" data-u="${esc(token.membro)}">📖 Ficha</button>`
         : '') +

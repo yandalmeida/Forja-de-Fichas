@@ -1,6 +1,6 @@
 """Fotografa uma ficha de cada sistema para os cartões da apresentação (#entrada): imagens/ficha-<sistema>.webp.
 Rode depois de mudar o visual das fichas: node ferramentas/montar.js && python ferramentas/imagens-da-apresentacao.py
-(precisa de playwright e Pillow; as fontes vêm do Google Fonts, então a máquina precisa de internet)"""
+(precisa de playwright e Pillow)"""
 import io
 import os
 from PIL import Image
@@ -8,10 +8,10 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORTE = {'x': 66, 'y': 72, 'width': 800, 'height': 500}
-FICHAS = """()=>{exemplo();const lyra=F();lyra.id='fx';fichas.fx=lyra;
-  const kira=norm(clone(lyra));Object.assign(kira,{id:'sx',nome:'Kira Von',mundo:'sw5e',sis:'2014',packs:['sw5e'],especie:'human',classes:[{c:'sw_consular',n:2,sk:''}]});
-  kira.pv.atual=calc(kira).pv;fichas.sx=kira;
-  fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6},
+FICHAS = """()=>{exemplo();const lyra=fichaAberta();lyra.id='fx';fichas.fx=lyra;
+  const kira=arrumaFicha(clone(lyra));Object.assign(kira,{id:'sx',nome:'Kira Von',mundo:'sw5e',sis:'2014',packs:['sw5e'],especie:'human',classes:[{c:'sw_consular',n:2,sk:''}]});
+  kira.pv.atual=calcula(kira).pv;fichas.sx=kira;
+  fichas.cp1=arrumaFicha({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6},
     armad:{corpo:{k:'kevlar',n:'Kevlar',pb:7,pbAt:6}},per:{armas_curtas:6,evasao:6}}})}"""
 
 

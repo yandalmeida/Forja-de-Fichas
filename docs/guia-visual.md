@@ -28,9 +28,14 @@ código estão em `docs/frentes/design.md`; este arquivo diz **como decidir**.
 - Botão só com ícone e campo sem rótulo à vista precisam de `aria-label`.
 
 ## Medidas
-- Espaços em passos de 4 px. Antes de criar um tamanho de letra ou de canto, veja se um dos mais usados serve:
-  letra 12, 13, 14, 15, 16, 18, 20 e 22; canto 8, 10, 12, 14 e 16.
-- Na revisão o CSS tinha 48 tamanhos de letra, 30 cantos e 152 espaçamentos internos. Vá juntando em cada arquivo mexido.
+O CSS de `src/estilo/` só usa estas medidas; `node testes/medidas.js` acusa o que sair delas.
+- **Letra:** 12, 13, 14, 15, 16, 18, 20 e 22; números e títulos grandes: 24, 28, 34, 40, 48 e 56. Nada abaixo de 12. Título que cresce com a tela: `clamp()`.
+- **Canto:** 4 (selos e barrinhas), 8 (dentro de um cartão), 10 (botões e campos), 14 (cartões, `var(--r)`), 18 (janelas e gavetas), 999 (pílula) e 50% (redondo).
+  O canto de dentro é menor que o de fora.
+- **Espaço:** números pares, de preferência em passos de 4 px.
+- **Sombra:** `var(--sombra1)` em selo sobre o mapa, `var(--sombra2)` no que flutua (menu, aviso, botão) e `var(--sombra3)` em janela. São mais leves no tema claro.
+- Valor fora da escala só com motivo, escrito na regra: `/* medida: por quê */`.
+- Estilos escritos dentro do JavaScript ainda não são conferidos: ao mexer num, troque pelas mesmas medidas ou por uma classe.
 
 ## Como fazer uma mudança visual
 1. Capture a tela atual, no computador (1366 px) e no celular (390 px), nos sistemas afetados.

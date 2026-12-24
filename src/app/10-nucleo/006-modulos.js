@@ -23,6 +23,8 @@ function modulo(nome) {
     modulosPedidos[nome] ||
     (modulosPedidos[nome] = import('mod/' + nome).catch(e => {
       delete modulosPedidos[nome];
+      // página aberta desde antes de uma publicação: o arquivo desta versão não existe mais no site
+      if (typeof verFaltouArquivo === 'function') verFaltouArquivo();
       throw e;
     }))
   );

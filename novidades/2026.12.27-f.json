@@ -1,7 +1,11 @@
 {
  "data": "2026-12-24",
- "titulo": "Bruxaria na Rajada Mística",
+ "titulo": "Telas mais parelhas e aviso para página antiga",
  "corrigido": [
-  "Magias de ataque, como a Rajada Mística, agora somam a Bruxaria no dano. Também somam a Maldição da Lâmina, a Ira do Gênio e, nas regras de 2024, a Marca do Caçador."
+  "Quem deixava o site aberto durante uma atualização às vezes não conseguia abrir a mesa. Agora aparece um aviso com o botão Atualizar."
+ ],
+ "melhor": [
+  "Letras, cantos, espaços e sombras seguem as mesmas medidas em todas as telas.",
+  "Mesa no celular: os botões do painel do token cabem em uma linha."
  ]
 }

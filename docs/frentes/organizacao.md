@@ -244,6 +244,7 @@ ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&
   em `src/mod/`. Simulado nas 21 últimas versões: o código desses módulos baixado de novo cai de 148 KB para 64 KB por versão (comprimido); a primeira visita baixa 26 KB a mais.
   `modulo()` pede todos os pedaços de uma vez (`window.MODULOS_JUNTOS`, `modulepreload`): carregar a mesa num celular com 4G lento foi de 4,6 s para 3,2 s.
 - As `999-ponte.js` perderam as listas de nomes (~1.200 linhas mantidas à mão, com ~170 funções faltando): o montador põe tudo no `window`.
+- Página aberta desde antes de uma publicação: módulo que não existe mais → `modulo()` chama `verFaltouArquivo()` (`60-acoes/030`), que mostra na hora o aviso de atualizar.
 - As ações da mesa (`900` sessão e preparar, `901` tokens, `902` combate, `903` mapa e som) e da ficha (`900` geral, `901` magias e formas, `902` loja e poderes) saíram em
   arquivos por assunto; maior pedaço agora: 79 KB (`mesa/040`). Ação nova vai no arquivo do assunto.
 - **Letras no próprio site (O8, 24/12/2026):** `letras/*.woff2` (Manrope, Cinzel, Bricolage, Oxanium, Orbitron; licença em `letras/LICENCA.txt`), declaradas em

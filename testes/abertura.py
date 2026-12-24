@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLICO = os.path.join(RAIZ, 'publico')
-TIPOS = {'html': 'text/html', 'js': 'text/javascript', 'json': 'application/json', 'css': 'text/css', 'webp': 'image/webp', 'jpg': 'image/jpeg'}
+TIPOS = {'html': 'text/html', 'js': 'text/javascript', 'json': 'application/json', 'css': 'text/css', 'webp': 'image/webp', 'woff2': 'font/woff2', 'jpg': 'image/jpeg'}
 falhas = [0, 0]
 pedidos = []
 atraso = {'app': 0}
