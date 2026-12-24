@@ -192,7 +192,7 @@ const ITM={
  oculos_noite:{n:'Óculos da Noite',rar:I2,r:'Visão no escuro de 18 m.'},
  lentes_aguia:{n:'Olhos de Águia',rar:I2,sint:1,fx:{skv:{perc:1}},r:'Vantagem em Percepção pela visão.'},
  broche_escudo:{n:'Broche Escudo',rar:I2,sint:1,r:'Resistência a energia e imune a Mísseis Mágicos.'},
- colar_bolas:{n:'Colar de Bolas de Fogo',rar:RA,r:'Contas que explodem como Bola de Fogo.'},
+ colar_bolas:{n:'Colar de Bolas de Fogo',rar:RA,dano:'8d6',cd:'DES 15',r:'Contas que explodem como Bola de Fogo (cada conta é um uso; a quantidade é o número de contas).'},
  periapto_saude:{n:'Periapto da Saúde',rar:I2,r:'Imune a doenças.'},
  periapto_ferida:{n:'Periapto do Fechamento de Feridas',rar:I2,sint:1,r:'Estabiliza sozinho e dobra a cura de dados de vida.'},
  periapto_veneno:{n:'Periapto à Prova de Veneno',rar:RA,r:'Imune a veneno.'},
