@@ -254,7 +254,7 @@ function wpInfoHTML(n, f) {
           ? f.sis === '2014'
             ? ' <span class="mute">(só na regra 2024)</span>'
             : tem
-              ? ' <span style="color:#2f9e6a">✓ você tem</span>'
+              ? ' <span style="color:var(--ok)">✓ você tem</span>'
               : ' <span class="mute">(vale se você tiver maestria com ' + esc(n) + ')</span>'
           : '')
       : ''

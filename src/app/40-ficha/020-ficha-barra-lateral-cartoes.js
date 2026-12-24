@@ -129,7 +129,7 @@ function fladoHTML(f, c) {
     `<small>Pontos de Vida</small>${+f.pv.temp ? `<em>+${+f.pv.temp} temp.</em>` : ''}</div><b class="fl-pvn">${f.pv.atual}<span>/${c.pv}</span>` +
     `</b><i class="fl-bar"><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%"></u>` +
     (`</i>
- ${RO && f.id === RO_ID ? '' : `<div class="fl-hp"><input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` + (`<button class="btn sm" data-a="flhp" data-v="d" style="color:var(--acc)">Dano</button><button class="btn sm" data-a="flhp" data-v="c"` + ` style="color:#2f9e6a">Cura</button>`) + `<button class="btn sm" data-a="flhp" data-v="t" title="PV temporários">Temp</button></div>`}</div>
+ ${RO && f.id === RO_ID ? '' : `<div class="fl-hp"><input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` + (`<button class="btn sm" data-a="flhp" data-v="d" style="color:var(--acc)">Dano</button><button class="btn sm" data-a="flhp" data-v="c"` + ` style="color:var(--ok)">Cura</button>`) + `<button class="btn sm" data-a="flhp" data-v="t" title="PV temporários">Temp</button></div>`}</div>
 ` +
       ` <div class="fl-st">`) +
     `<div><small>CA</small><b>${c.ca}</b></div><button data-a="ini"><small>Inic.</small><b>${sg(c.ini)}</b>` +
@@ -214,7 +214,7 @@ function renderFicha() {
       ` ${f.conc ? `<div class="info row" style="margin-bottom:12px;border-left:4px solid var(--sup);justify-content:space-between">` + `<span>Concentrando em <b>${esc(f.conc)}</b></span><span class="row">${botaoDaMagiaAtivaHTML(f)}<button class="btn sm" data-a="rconc">Teste de concentração</button>` + `<button class="btn sm ghost" data-a="endconc">Encerrar</button></span></div>` : ''}
 ` +
       ` <div class="stats t-${tab}">
- <div class="stat">`) +
+ <div class="stat stca">`) +
     `<small>Classe de Armadura</small><b>${c.ca}</b></div>
  <button class="stat" data-a="ini"><small>Iniciativa${f.iniA && f.iniA !== 'des' ? ' · ' + AB[f.iniA] : ''}</small>` +
     (`<b>${sg(c.ini)}</b></button>
@@ -226,7 +226,7 @@ function renderFicha() {
 ` +
       ` <div class="stat">`) +
     `<small>Proficiência</small><b>${sg(c.pb)}</b></div>
- <div class="stat"><small>Percepção passiva</small>` +
+ <div class="stat stpas"><small>Percepção passiva</small>` +
     `<b>${c.pas}</b></div>
  <div class="stat stpv"><small>Pontos de Vida</small><b>${f.pv.atual}<span style="font-size:15px;color:var(--mute)">/${c.pv}</span>` +
     `</b></div>

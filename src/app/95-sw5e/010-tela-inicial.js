@@ -26,12 +26,12 @@ function ceuEstrela(pertoDoCentro) {
 
 function ceuMede() {
   const tela = $('#swfundo');
-  CEU.escala = Math.min(1.5, devicePixelRatio || 1);
+  CEU.escala = Math.min(ESCALA_DO_FUNDO, devicePixelRatio || 1);
   CEU.largura = innerWidth;
   CEU.altura = innerHeight;
   tela.width = Math.round(CEU.largura * CEU.escala);
   tela.height = Math.round(CEU.altura * CEU.escala);
-  const quantas = Math.min(320, Math.round((CEU.largura * CEU.altura) / 3200));
+  const quantas = Math.min(320, Math.round((CEU.largura * CEU.altura) / (FUNDO_LEVE ? 5000 : 3200)));
   CEU.estrelas = Array.from({ length: quantas }, () => ceuEstrela(false));
 }
 
@@ -70,6 +70,10 @@ function ceuPasso(agora) {
   CEU.quadro = 0;
   if (!ceuPode()) {
     ceuPara();
+    return;
+  }
+  if (FUNDO_LEVE && agora - CEU.ultimo < INTERVALO_DO_FUNDO) {
+    CEU.quadro = requestAnimationFrame(ceuPasso);
     return;
   }
   const dt = Math.min(50, agora - CEU.ultimo);

@@ -196,3 +196,16 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 | 23/12/2026 | Cyberpunk: reforço do policial (2026.12.26-k) | 82,6% | 85,9% | 60,7% | 59/61 | 64/60 |
 | 23/12/2026 | Cyberpunk: descanso do grupo e agarramento na mesa (2026.12.26-l) | 82,6% | 85,9% | 60,7% | 59/61 | 64/60 |
 | 23/12/2026 | Revisão visual (conta 3): gaveta de combate, menu, teclado, hub e apresentação | 82,6% | 85,9% | 60,6% | 59/61 | 64/60 |
+
+**Abertura (24/12/2026, conta 1, branch `claude/visual-otimizacao`):**
+- `src/abertura/010-primeira-tela.js`: código pequeno dentro da página (hash na CSP, `construir.js`) que mostra `#entrada` ao visitante antes de o
+  aplicativo baixar e guarda um toque adiantado (`window.CLIQUE_GUARDADO`, refeito por `soltaCliqueGuardado` em `015-hub.js`, depois do `iniciarSupa`).
+  Não roda em `forja.test`.
+- `emSegundoPlano(baixa, espera, precisa)` e `revisaSegundoPlano()` (`10-nucleo/001-inicio.js`) no lugar dos `setTimeout` das pontes: visitante não baixa ficha,
+  Oficina, mesa nem dados pesados; a mesa só vem sozinha para quem tem mesa ou abre a Oficina (`precisaDaMesa`, `20-mesa/010`).
+  Função da mesa usada fora dela precisa entrar em `MESA_SEMPRE` (foi o caso de `tkaPinta`).
+- Entrada sem desfoque: título, texto e botões aparecem na hora (`rvTexto`, `30-inicio.css`).
+- Fundos animados em aparelho de toque: `FUNDO_LEVE`, `ESCALA_DO_FUNDO`, `INTERVALO_DO_FUNDO` (`30-telas/040`).
+- Medido (celular, 4G lento, primeira visita): apresentação de 5,4 s para 2,5 s e de 1.533 KB para 930 KB; início do D&D de 6,9 s para 4,7 s; do Cyberpunk
+  de 7,1 s para 5,0 s; do SW5e de 7,5 s para 5,6 s. Teste: `testes/abertura.py` (grupo 4).
+- Próximo: separar o catálogo de D&D (300 KB) em essencial e detalhes; Cyberpunk (71 KB) fora do D&D; letras no próprio site.

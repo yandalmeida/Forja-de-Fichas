@@ -102,9 +102,10 @@ function rgMeuNivel(f) {
 /* o conteúdo do SW5e é o oficial do SW5e: uma ficha de SW5e nunca conta como homebrew */
 let sesLista = null,
   sesListaT = 0;
-/* a mesa virtual (o maior módulo) só baixa sozinha para quem tem alguma mesa; os outros baixam ao abrir Sessões */
+/* a mesa virtual (o maior módulo) só baixa sozinha para quem tem alguma mesa ou abriu a Oficina (tokens e monstros usam
+   funções dela); os outros baixam ao abrir Sessões */
 function precisaDaMesa() {
-  if (TV || SES || (sesLista && sesLista.length)) return true;
+  if (TV || SES || view === 'oficina' || (sesLista && sesLista.length)) return true;
   try {
     return !!localStorage.getItem(SES_K);
   } catch (e) {

@@ -343,7 +343,7 @@ function cestaHTML(f) {
     `<div class="seg" role="group" aria-label="Pagamento"><button data-a="ljpag" data-v="1" class="${LOJA.pagar ? 'on' : ''}">💰 Descontar d${ehSw(f) ? 'os créditos' : 'as moedas'}</button>` +
     `<button data-a="ljpag" data-v="0" class="${LOJA.pagar ? '' : 'on'}">Pegar sem custo</button></div>
  <div class="lj-tot">` +
-    (`<span>Total</span><b>${precoTexto(tot)}</b></div>${LOJA.pagar ? `<div class="mute" style="font-size:12.5px">${depois ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc') : '<span style="color:var(--acc);font-weight:700">Faltam ' + precoTexto((tot * 100 - tem) / 100) + '</span>'}</div>` : ''}
+    (`<span>Total</span><b>${precoTexto(tot)}</b></div>${LOJA.pagar ? `<div class="mute${depois ? '' : ' lj-falta'}" style="font-size:12.5px">${depois ? 'Sobra: ' + (ehSw(f) ? swCreditos(depois.po) : depois.po + ' po · ' + depois.pp + ' pp · ' + depois.pc + ' pc') : '<span style="color:var(--acc);font-weight:700">Faltam ' + precoTexto((tot * 100 - tem) / 100) + '</span>'}</div>` : ''}
 ` +
       ` <button class="btn pri" data-a="ljok"${LOJA.cesta.length && (!LOJA.pagar || depois) ? '' : ' disabled'}>Levar para a ficha</button>`) +
     `</div>`

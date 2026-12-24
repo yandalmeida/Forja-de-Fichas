@@ -787,7 +787,7 @@ function mpSelExtra(t, i, pode) {
         `  <div class="expr" style="margin-top:8px">`) +
       `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
       `<button class="btn sm" data-a="mpdano" data-v="${esc(t.id)}" style="color:var(--acc)">− Dano</button>` +
-      (`<button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:#2f9e6a">+ Cura</button></div>
+      (`<button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:var(--ok)">+ Cura</button></div>
   <p class="mute" style="font-size:12px;margin:6px` +
         ` 0 0">Com REF 8 ou mais e a Evasão preenchida, o PNJ esquiva de tiros sozinho. Sem PB da cabeça, vale o do corpo.</p>`);
     if (m)
@@ -811,7 +811,7 @@ function mpSelExtra(t, i, pode) {
   <div style="margin-top:8px">${tipoSel('mp-qt')}</div><div class="expr" style="margin-top:8px">` +
       `<input id="mp-q" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
       `<button class="btn sm" data-a="mpdano" data-v="${esc(t.id)}" style="color:var(--acc)">− Dano</button>` +
-      `<button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:#2f9e6a">+ Cura</button></div>
+      `<button class="btn sm" data-a="mpcura" data-v="${esc(t.id)}" style="color:var(--ok)">+ Cura</button></div>
 `;
     if (m)
       mx +=

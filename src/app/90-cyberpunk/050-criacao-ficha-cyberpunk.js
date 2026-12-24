@@ -36,8 +36,8 @@ function cpDataPoolInvalida(){if(cpDataPool)cpDataPool.invalidar()}
    Só na tela inicial, com a animação ligada e sem "movimento reduzido". CF.ev: ''|'dez'|'um' (reação ao d10). */
 var CF={raf:0,t:0,ult:0,w:0,h:0,k:1,gotas:[],predios:[],fa:[],ev:'',evT:0,gl:0};
 function cfPode(){return view==='inicio'&&modoSis()==='cpr'&&!document.hidden&&!brQuieto()&&brLig()&&!$('#loginTela')}
-function cfMede(){const c=$('#cpfundo');CF.k=Math.min(1.5,devicePixelRatio||1);CF.w=innerWidth;CF.h=innerHeight;c.width=Math.round(CF.w*CF.k);c.height=Math.round(CF.h*CF.k);
- const n=Math.round(Math.max(40,Math.min(130,CF.w*CF.h/9000)));CF.gotas=Array.from({length:n},()=>cfGota({},true));
+function cfMede(){const c=$('#cpfundo');CF.k=Math.min(ESCALA_DO_FUNDO,devicePixelRatio||1);CF.w=innerWidth;CF.h=innerHeight;c.width=Math.round(CF.w*CF.k);c.height=Math.round(CF.h*CF.k);
+ const n=Math.round(Math.max(FUNDO_LEVE?24:40,Math.min(130,CF.w*CF.h/9000)));CF.gotas=Array.from({length:n},()=>cfGota({},true));
  CF.predios=[];let x=-10;while(x<CF.w+10){const w=30+Math.random()*70,h=CF.h*(.1+Math.random()*.24),jan=[];for(let yy=10;yy<h-8;yy+=12)for(let xx=6;xx<w-6;xx+=10)if(Math.random()<.3)jan.push([xx,yy,Math.random()<.5?0:Math.random()<.6?1:2,Math.random()]);CF.predios.push({x,w,h,jan});x+=w+2+Math.random()*8}}
 function cfGota(g,ini){g.x=Math.random()*CF.w;g.y=ini?Math.random()*CF.h:-40-Math.random()*CF.h*.3;g.l=10+Math.random()*26;g.v=280+Math.random()*420;g.a=.12+Math.random()*.25;return g}
 function cfIni(){const c=$('#cpfundo');if(!c||!CF)return;if(!cfPode()){cfPara();return}if(!CF.gotas.length||CF.w!==innerWidth||CF.h!==innerHeight)cfMede();c.classList.add('on');if(!CF.raf){CF.ult=performance.now();CF.raf=requestAnimationFrame(cfPasso)}}

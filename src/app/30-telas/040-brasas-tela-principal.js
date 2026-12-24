@@ -4,6 +4,10 @@
 const BR = { raf: 0, ps: [], t: 0, w: 0, h: 0, k: 1, sp: null, esc: null, i: 1, n: 0 };
 /* quanto a forja arde: 0 apagada, 1 normal, 2,4 atiçada */
 const brAlvo = () => ({ fogo: 2.4, gelo: 0 })[document.body.dataset.d20] ?? 1;
+/* celular e tablet: menos partículas, menos pixels e no máximo 30 quadros por segundo, para poupar a bateria (vale para os três fundos) */
+const FUNDO_LEVE = matchMedia('(pointer:coarse)').matches;
+const ESCALA_DO_FUNDO = FUNDO_LEVE ? 1 : 1.5;
+const INTERVALO_DO_FUNDO = FUNDO_LEVE ? 32 : 15;
 const brCalmo = matchMedia('(prefers-reduced-motion:reduce)');
 function brLig() {
   try {
@@ -60,7 +64,7 @@ function brSprites(esc) {
 }
 function brMede() {
   const c = $('#brasas');
-  BR.k = Math.min(1.5, devicePixelRatio || 1);
+  BR.k = Math.min(ESCALA_DO_FUNDO, devicePixelRatio || 1);
   BR.w = innerWidth;
   BR.h = innerHeight;
   c.width = Math.round(BR.w * BR.k);
@@ -91,7 +95,7 @@ function brPasso(t) {
   }
   BR.raf = requestAnimationFrame(brPasso);
   const dt = Math.min(0.05, (t - BR.t) / 1000);
-  if (dt < 0.015) return;
+  if (t - BR.t < INTERVALO_DO_FUNDO) return;
   BR.t = t;
   const c = $('#brasas'),
     x = c.getContext('2d');
@@ -157,7 +161,7 @@ function brIni() {
     BR.esc = esc;
   }
   brMede();
-  const n = Math.round(Math.max(22, Math.min(76, (BR.w * BR.h) / 14000)));
+  const n = FUNDO_LEVE ? 16 : Math.round(Math.max(22, Math.min(76, (BR.w * BR.h) / 14000)));
   while (BR.ps.length < n) BR.ps.push(brNasce({}, true));
   BR.ps.length = n;
   BR.n = n;

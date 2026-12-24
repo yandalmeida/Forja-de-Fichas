@@ -10,7 +10,7 @@
 .vida{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;flex-wrap:wrap}
 .vida i{flex:1;min-width:70px;max-width:260px;height:7px;border-radius:4px;background:var(--panel2);overflow:hidden;display:block}
 .vida i u{display:block;height:100%;border-radius:4px;background:var(--sup)}.vida i u.mal{background:var(--gold)}.vida i u.pessimo{background:var(--acc)}
-@media(max-width:700px){.hero.temfichas{grid-template-columns:1fr;padding-top:18px}.hero.temfichas .d20wrap{display:none}.ret{gap:14px}.ret .av{width:76px;height:76px;font-size:34px}}
+@media(max-width:700px){.hero.temfichas{grid-template-columns:1fr;padding-top:18px}.hero.temfichas .d20wrap,.hero.temfichas .d10wrap{display:none}.ret{gap:14px}.ret .av{width:76px;height:76px;font-size:34px}}
 .hero h1{font-size:clamp(32px,5vw,50px);line-height:1.05}
 .hero p{font-size:17px;max-width:46ch;color:var(--mute)}
 .d20wrap{justify-self:center;width:100%;max-width:330px;perspective:900px;display:block;padding:0;border:0;background:none;color:inherit;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}

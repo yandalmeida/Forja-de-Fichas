@@ -340,7 +340,7 @@ function renderConta() {
 }
 /* cores originais, para as prévias não herdarem o tema atual */
 const TEMA0 = {
-  '--acc': 'light-dark(#b0172d,#e5475c)',
+  '--acc': 'light-dark(#b0172d,#ea5567)',
   '--accInk': '#fff',
   '--bg': 'light-dark(#f3ece2,#16100e)',
   '--panel': 'light-dark(#fffaf3,#211816)',

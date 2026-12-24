@@ -10,6 +10,7 @@ estilo/              CSS, na ordem em que entra na página
                      barra da ficha no celular), 30-oficina, 40-conta, 50-card-token, 60-ficha-rapida, 70-barra-mapa,
                      80-tela-pequena, 90-mapa-imersivo
   20-cabecalho.css   30-inicio.css   40-assistente.css   50-ficha.css   60-telas.css
+abertura/            código mínimo que roda dentro da página antes do aplicativo (mostra a apresentação ao visitante)
 catalogos/           dados do jogo, um arquivo por catálogo (window.MAGIAS, window.REGRAS...)
                      cpr.js e cpr_inimigos.js são gerados por ferramentas/cpr/*.py: edite o gerador
 app/                 o aplicativo, em ordem

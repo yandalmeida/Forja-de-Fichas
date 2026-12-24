@@ -98,7 +98,7 @@ Object.assign(act, {
       semConta = localStorage.getItem('forja.semconta');
     } catch (e) {}
     if (semConta) return go('inicio');
-    if (SB) return loginTela();
+    if (SB) return loginTela('criar'); // quem começa agora ainda não tem conta
     go('hub');
   },
   /* fecha a caixa de entrar e fica na apresentação (ou onde estava) */
@@ -109,7 +109,7 @@ Object.assign(act, {
     closeModal();
     poeModo(b.dataset.v);
     // visitante: guarda o sistema escolhido e pede para entrar (ou seguir sem conta) antes de abrir
-    if (visitante) return SB ? loginTela() : go('inicio');
+    if (visitante) return SB ? loginTela('criar') : go('inicio');
     go('inicio');
   }
 });

@@ -31,6 +31,20 @@ Regras que valem para o site todo: `docs/guia-visual.md`.
 - **Tomo no celular:** título da lombada não passa por cima do número.
 - Testes: `testes/design.py` (grupo 4) e a gaveta em `testes/mesa.py`.
 
+## Celular, entrada e destaque (conta 1, 24/12/2026)
+Relatório aprovado pelo dono (doc "A Forja: relatório visual e de otimização"). Decisões dele: o D&D continua seguindo o claro/escuro do aparelho; os
+fundos animados podem ser mais leves no celular.
+- **Topo no celular:** só o símbolo fora da apresentação e do hub; o pontinho de sincronia só aparece com erro (`.sync.err`).
+- **Entrar:** `loginTela('criar'|'entrar')`. "Começar a forjar" e as portas abrem em Criar conta; "Já tenho conta" abre a mesma caixa em Entrar
+  (antes era outra janela). Sem o código do servidor e sem degradê no botão.
+- **Ficha de Cyberpunk no celular:** `90-cyberpunk/011-topo-no-celular.js` (`act.cpTopoMais`, `cpTopoFaz`): Resumo, Rolar e Subir no "⋯".
+- **Ficha, aba Combate:** no celular somem PV, CA e Percepção dos quadros (`.stpv`, `.stca`, `.stpas`). Ataque e Conjurar têm contorno; treinamento
+  usa a marca discreta de estado.
+- **Loja no celular:** cesta fechada em duas linhas (total e botão); pagamento e sobra aparecem em "Ver itens"; "Faltam X" sempre aparece (`.lj-falta`).
+- **Cores:** `--ok` (verde de acerto/cura com contraste nos dois temas); `--acc` do D&D escuro virou `#ea5567`. Botão dentro de título usa a letra de texto.
+- **Aviso de versão nova** no canto de baixo no computador.
+- Falta do relatório: V8 (aviso próprio, fora do histórico de dados), V10, V12, V14, A4, A5 e juntar as medidas do CSS.
+
 ## Falta
 - Publicado com o ok do dono em 23/12/2026 (ver a versão "Visual mais claro e combate melhor no celular").
 - Escala de medidas: o CSS tem dezenas de tamanhos de letra, raios e espaços; ir juntando aos poucos, em cada arquivo mexido.

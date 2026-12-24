@@ -29,7 +29,7 @@ with sync_playwright() as p:
     # 1) tela de entrada: o botão pede o e-mail antes, depois manda o link
     g = abre('http://forja.test/?u=ana&semsessao=1')
     ok('visitante novo vê a apresentação da Forja', E(g, "!document.querySelector('#v-entrada').hidden"))
-    E(g, "document.querySelector('[data-a=forjar]').click()"); g.wait_for_timeout(200)
+    E(g, "document.querySelector('.hubCta [data-a=conta]').click()"); g.wait_for_timeout(200)
     ok('tela de entrada tem "Esqueci minha senha"', E(g, "!!document.querySelector('#loginTela [data-a=esquecisenha]')"))
     E(g, "document.querySelector('[data-a=esquecisenha]').click()"); g.wait_for_timeout(200)
     ok('sem e-mail: pede para escrever o e-mail', 'Escreva o e-mail' in E(g, "document.querySelector('#cx-msg').textContent"))
