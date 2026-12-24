@@ -33,7 +33,7 @@ with sync_playwright() as p:
     s.evaluate('d=>{localStorage.clear();localStorage.setItem("DB",JSON.stringify(d));localStorage.setItem("forja.sessao","S")}',db); s.close()
     G=novo('gm');G.goto('http://forja.test/?u=gm#sessao');P=novo('ana');P.goto('http://forja.test/?u=ana#sessao');B=novo('beto');B.goto('http://forja.test/?u=beto#sessao');P.wait_for_timeout(1500)
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x);W=lambda n=700:P.wait_for_timeout(n)
-    for g in(G,P,B):E(g,"sesAba='mapa';renderSessao()")
+    for g in(G,P,B):E(g,"abaDaSessao='mapa';renderSessao()")
     W(1200);E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG'],['ie-S-beto','Beto',3,'tB','beto']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     RR=[1]
     for g in(G,P,B):E(g,"window._fila=[]");g.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")

@@ -14,11 +14,11 @@
 let cpCyberPorNome = null;
 function cpCyberChaveDoNome(nome) {
   if (!cpCyberPorNome) {
-    cpCyberPorNome = new Map(((window.CPR && CPR.CYBER) || []).map(y => [semAc(String(y[1]).toLowerCase()), y[0]]));
+    cpCyberPorNome = new Map(((window.CPR && CPR.CYBER) || []).map(y => [tiraAcentos(String(y[1]).toLowerCase()), y[0]]));
   }
   return (
     cpCyberPorNome.get(
-      semAc(
+      tiraAcentos(
         String(nome || '')
           .toLowerCase()
           .trim()

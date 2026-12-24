@@ -146,7 +146,7 @@ function srdListaHTML(acao) {
   const L = Object.values(monstrosDoModo()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
   return L.map(
     m =>
-      `<div class="row srdl" data-n="${esc(semAc(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd))}" style="gap:6px;justify-content:space-between;padding:4px` +
+      `<div class="row srdl" data-n="${esc(tiraAcentos(m.nome + ' ' + m.en + ' ' + m.tipoM + ' nd' + m.nd))}" style="gap:6px;justify-content:space-between;padding:4px` +
       ` 0;border-bottom:1px solid var(--line)">` +
       `<span style="min-width:0"><b>${esc(m.nome)}</b> <span class="mute" style="font-size:12px">ND ${esc(m.nd)} · ${esc(m.tam)} · ${esc(m.tipoM)}</span>` +
       (`</span><span class="row" style="gap:4px;flex:none"><button class="btn sm ghost" data-a="srdver" data-id="${m.id}" aria-label="Ver ficha` +
@@ -159,7 +159,7 @@ function srdListaHTML(acao) {
   ).join('');
 }
 function srdFiltra(inp, box) {
-  const q = semAc(inp.value).trim().split(/\s+/).filter(Boolean);
+  const q = tiraAcentos(inp.value).trim().split(/\s+/).filter(Boolean);
   let n = 0;
   box.querySelectorAll('.srdl').forEach(r => {
     const ok = q.every(w => r.dataset.n.includes(w));
@@ -175,7 +175,7 @@ const modificadorDoMonstro = (h, a) => Math.floor(((+(h.at || {})[a] || 10) - 10
 function monPV(h) {
   if (String(h.pv).trim() !== '') return +h.pv || 1;
   try {
-    const t = parse(h.pvD || '1');
+    const t = leExpressao(h.pvD || '1');
     return Math.max(
       1,
       t.reduce((s, x) => s + (x.k !== undefined ? x.sgn * x.k : x.sgn * Math.floor((x.n * (x.f + 1)) / 2)), 0)
@@ -184,7 +184,7 @@ function monPV(h) {
     return 1;
   }
 }
-const monSv = (h, a) => modificadorDoMonstro(h, a) + ((h.svP || []).includes(a) ? proficienciaDoDesafio(h.nd) : 0);
+const salvaguardaDoMonstro = (h, a) => modificadorDoMonstro(h, a) + ((h.svP || []).includes(a) ? proficienciaDoDesafio(h.nd) : 0);
 const monSk = (h, k) => {
   const a = (PERICIAS.find(x => x[0] === k) || [])[2] || 'sab';
   return (
@@ -239,7 +239,7 @@ function monHTML(h) {
   const pas = 10 + monSk(h, 'perc');
   let x =
     `<div class="statb">` +
-    (h.img ? `<img src="${okImg(h.img)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">` : '') +
+    (h.img ? `<img src="${imagemSegura(h.img)}" alt="" style="float:right;width:64px;height:64px;border-radius:50%;object-fit:cover;margin-left:10px">` : '') +
     `<h2` +
     ` style="margin:0">${esc(h.nome)}</h2>` +
     `<p class="mute" style="margin:2px 0 8px;font-style:italic">${esc([h.tam, h.tipoM].filter(Boolean).join(' '))}${h.ali ? ', ' + esc(h.ali) : ''}</p>` +
@@ -252,7 +252,7 @@ function monHTML(h) {
       (` <div class="mini" style="grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:4px">` +
         ATRIBUTOS.map(
           a =>
-            `<div><b style="font-size:12px">${SIGLA_DO_ATRIBUTO[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', modificadorDoMonstro(h, a))}${b('sv:' + a, 'Salv.', monSv(h, a))}</div>`
+            `<div><b style="font-size:12px">${SIGLA_DO_ATRIBUTO[a]}</b><div>${esc(h.at[a])}</div>${b('chk:' + a, '', modificadorDoMonstro(h, a))}${b('sv:' + a, 'Salv.', salvaguardaDoMonstro(h, a))}</div>`
         ).join('') +
         `</div>`)) +
     (`<hr>

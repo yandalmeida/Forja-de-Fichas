@@ -1,6 +1,6 @@
 /* ================= FICHA DE CYBERPUNK: barra lateral e cartões que recolhem =================
    Mesmo desenho da ficha de D&D: no computador largo, a coluna da esquerda mostra o tempo todo PV, iniciativa, evasão,
-   MOV, armadura, os 10 atributos (toque para rolar) e os recursos (Sorte, Humanidade, Habilidade do Papel, PM).
+   MOVIMENTOS, armadura, os 10 atributos (toque para rolar) e os recursos (Sorte, Humanidade, Habilidade do Papel, PM).
    Em telas menores ela abre num quadro pelo botão "Resumo". Os cartões das abas recolhem tocando no título,
    e a escolha fica guardada no aparelho (chave própria, para não misturar com os cartões do D&D). */
 

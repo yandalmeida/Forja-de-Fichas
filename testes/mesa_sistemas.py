@@ -112,11 +112,11 @@ with sync_playwright() as p:
     nd = E(A, "dadosCarrega().then(()=>{const antes=PERFIL.sis;PERFIL.sis='dnd';const r=[typeof SRDMON,modoSis(),Object.keys(monstrosDoModo()).length,srdListaHTML('tok').includes('Aboleth')].join();PERFIL.sis=antes;return r})")
     ok('no D&D, os monstros do SRD', nd.endswith(',dnd,330,true'), nd)
     # ficha do Cyberpunk: a mesma faixa da ficha de D&D ("somente leitura · Voltar à sessão" / "Em sessão · Abrir sessão")
-    faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:RO_ID,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[RO_ID];fichas[RO_ID]=f;idDaFichaAberta=RO_ID;const ro=[soLeitura,RO_INFO];"
-              "soLeitura=true;RO_INFO={dono:'Ana',volta:'sessao'};go('ficha');renderFicha();const t=$('#v-ficha').innerText;[soLeitura,RO_INFO]=ro;if(antes)fichas[RO_ID]=antes;else delete fichas[RO_ID];poeModo('dnd');return t})()")
+    faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:ID_SO_LEITURA,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[ID_SO_LEITURA];fichas[ID_SO_LEITURA]=f;idDaFichaAberta=ID_SO_LEITURA;const ro=[soLeitura,RO_INFO];"
+              "soLeitura=true;RO_INFO={dono:'Ana',volta:'sessao'};go('ficha');renderFicha();const t=$('#v-ficha').innerText;[soLeitura,RO_INFO]=ro;if(antes)fichas[ID_SO_LEITURA]=antes;else delete fichas[ID_SO_LEITURA];poeModo('dnd');return t})()")
     ok('ficha do Cyberpunk aberta pelo mestre: somente leitura com Voltar à sessão', 'somente leitura' in faixa and 'Voltar à sessão' in faixa, faixa[:200])
     ok('mesa de SW5e oferece a condição Chocado', E(A, "(()=>{const s0=SESSAO;SESSAO={...(SESSAO||{}),tema:{sis:'sw5e'}};const r=condsDoSistema().some(c=>c[0]==='chocado');SESSAO=s0;return r})()"))
-    tk = E(A, "(()=>{const t=[...MAPA.toks.values()][0];if(!t)return 'sem token';const c0=t.dados.cond;const v0=velDe(t).v;t.dados.cond=[...(c0||[]),'chocado'];const r=[velDe(t).v===v0/2,reaLivre(t)];t.dados.cond=c0;return JSON.stringify(r)})()")
+    tk = E(A, "(()=>{const t=[...MAPA.toks.values()][0];if(!t)return 'sem token';const c0=t.dados.cond;const v0=deslocamentoDe(t).v;t.dados.cond=[...(c0||[]),'chocado'];const r=[deslocamentoDe(t).v===v0/2,reaLivre(t)];t.dados.cond=c0;return JSON.stringify(r)})()")
     ok('Chocado: metade do deslocamento e sem reação', tk == 'sem token' or tk == '[true,false]', tk)
     ok('nenhum erro na página', not erros, erros[:3])
     navegador.close()

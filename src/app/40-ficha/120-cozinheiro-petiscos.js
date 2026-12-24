@@ -12,7 +12,7 @@ function petHTML(f, c) {
   f.pet = f.pet || [];
   const C = window.COZ,
     dc = 8 + c.pb + c.m.con,
-    r = allRes(f, c).find(x => x.id === 'petiscos'),
+    r = recursosDaFicha(f, c).find(x => x.id === 'petiscos'),
     left = r ? r.max - Math.min(r.max, +(f.res.petiscos || 0)) : 0;
   const kn = f.pet.map(n => C.PET.find(x => x[0] === n)).filter(Boolean);
   return (

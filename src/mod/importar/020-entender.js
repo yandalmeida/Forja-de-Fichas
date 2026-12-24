@@ -1,5 +1,5 @@
 /* ---- entender ---- */
-const piNum = v => {
+const primeiroNumero = v => {
   const m = String(v == null ? '' : v)
     .replace('−', '-')
     .match(/[+-]?\d+/);
@@ -7,11 +7,11 @@ const piNum = v => {
 };
 const piTem = (t, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])').test(t);
 /* acha um nome num texto: dicionário em inglês e nomes do site; ganha o mais comprido */
-function piAcha(txt, L) {
-  const t = semAc(txt);
+function achaNoTexto(txt, L) {
+  const t = tiraAcentos(txt);
   let m = null;
   L.forEach(([n, k]) => {
-    const s = semAc(n);
+    const s = tiraAcentos(n);
     if (s.length < 3 || !piTem(t, s)) return;
     if (!m || s.length > m.n) m = { k, n: s.length, ex: s === t.trim() };
   });
@@ -22,7 +22,7 @@ function piSub(c, txt, sis) {
   const f = { sis, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) },
     K = Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[c][k])),
     base = k => k.replace(/^[a-z]+\d*_/, '').replace(/24$/, ''),
-    b = piAcha(
+    b = achaNoTexto(
       txt,
       (PI_SUB[c] || '')
         .split('|')
@@ -37,16 +37,16 @@ function piSub(c, txt, sis) {
     const todas = (PI_SUB[c] || '')
       .split('|')
       .map(x => x.split('='))
-      .filter(x => x[0].length === b.n && piTem(semAc(txt), x[0]))
+      .filter(x => x[0].length === b.n && piTem(tiraAcentos(txt), x[0]))
       .map(x => x[1]);
     const k = of.find(k => todas.includes(base(k)));
     if (k) return k;
   }
   const curto = n =>
-      semAc(n)
+      tiraAcentos(n)
         .replace(/\s*\(.*\)$/, '')
         .replace(/^(caminho|colegio|dominio|circulo|juramento|escola|patrono|guerreiro|estilo|ordem|feiticaria)\s+(d[aoe]s?\s+)?/, ''),
-    p = piAcha(
+    p = achaNoTexto(
       txt,
       of.map(k => [REGRAS_DND.SUB[c][k].n.replace(/\s*\(.*\)$/, ''), k]).concat(of.map(k => [curto(REGRAS_DND.SUB[c][k].n), k]).filter(x => x[0].length > 4))
     );
@@ -58,9 +58,9 @@ function piClasses(txt, nv, sub, sis) {
   String(txt || '')
     .split(/\s*(?:[\/,;&+|\n]|\band\b|\be\b)\s*/i)
     .forEach(p => {
-      const m = piAcha(p, N);
+      const m = achaNoTexto(p, N);
       if (!m || o.some(x => x.c === m.k)) return;
-      const n = piNum(p);
+      const n = primeiroNumero(p);
       o.push({ c: m.k, n: n && Math.abs(n) < 31 ? Math.abs(n) : 0, tx: p });
     });
   if (o.length === 1 && !o[0].n) o[0].n = nv || 1;
@@ -76,24 +76,24 @@ function piArma(nome, atk, dano, obs, ap) {
     .replace(/\s+/g, ' ')
     .trim();
   if (!nome) return null;
-  const t = semAc(nome),
-    m = piAcha(nome, PI_WL()) || (ap || []).filter(x => piTem(t, x[0])).map(x => ({ k: x[1], n: x[0].length, ex: false }))[0] || null,
+  const t = tiraAcentos(nome),
+    m = achaNoTexto(nome, PI_WL()) || (ap || []).filter(x => piTem(t, x[0])).map(x => ({ k: x[1], n: x[0].length, ex: false }))[0] || null,
     b = +(nome.match(/\+(\d)\b/) || [])[1] || 0,
     w = m && ARMAS_DND.find(x => x[0] === m.k),
     dd = String(dano || '').match(/\d+d\d+/),
     tp =
       (/,| ou | or /.test(String(dano || '')) &&
-        (semAc(String(dano)).match(/[a-z]{4,}/g) || [])
-          .map(x => PI_DT[x] || DTIPOS.find(t => semAc(t) === x) || PI_DTA[x])
+        (tiraAcentos(String(dano)).match(/[a-z]{4,}/g) || [])
+          .map(x => PI_DT[x] || TIPOS_DE_DANO.find(t => tiraAcentos(t) === x) || PI_DTA[x])
           .filter(Boolean)
           .map(k => ({ k }))[0]) ||
-      piAcha(String(dano || ''), [...Object.entries(PI_DT), ...DTIPOS.map(x => [x, x])]) ||
+      achaNoTexto(String(dano || ''), [...Object.entries(PI_DT), ...TIPOS_DE_DANO.map(x => [x, x])]) ||
       (
         String(dano || '')
           .replace(/\d+d\d+[\s\d+-]*/, '')
           .match(/[a-zà-ú]+/gi) || []
       )
-        .map(x => PI_DTA[semAc(x)])
+        .map(x => PI_DTA[tiraAcentos(x)])
         .filter(Boolean)
         .map(k => ({ k }))[0],
     dm = String(dano || '').match(/\d+d\d+\s*(?:([+−-])\s*(\d+))?/),
@@ -102,7 +102,7 @@ function piArma(nome, atk, dano, obs, ap) {
       .replace(/^[\s;,./]+/, '')
       .trim(),
     X = {
-      _a: piNum(atk),
+      _a: primeiroNumero(atk),
       _d: dm ? (dm[2] ? (dm[1] === '+' ? 1 : -1) * dm[2] : 0) : null,
       _s: !!(dm && dm[2]),
       _f: /acuidade|finesse/i.test(obs || ''),
@@ -111,8 +111,8 @@ function piArma(nome, atk, dano, obs, ap) {
   if (!w && !dd && !/unarmed|desarmad/.test(t)) return null;
   if (w)
     return {
-      nome: (z => (z === semAc(w[0]) || PI_WP[z] ? w[0] + (b ? ' +' + b : '') : nome))(t.replace(/,?\s*\+\d\b,?\s*/, ' ').trim()),
-      dado: wpDado(w, PI.sis || '2024'),
+      nome: (z => (z === tiraAcentos(w[0]) || PI_WP[z] ? w[0] + (b ? ' +' + b : '') : nome))(t.replace(/,?\s*\+\d\b,?\s*/, ' ').trim()),
+      dado: danoBaseDaArma(w, PI.sis || '2024'),
       tipo: w[2],
       flag: w[3],
       prof: true,
@@ -133,9 +133,10 @@ function piArma(nome, atk, dano, obs, ap) {
   };
 }
 let PI_MG = null;
-const piMagias = () => (PI_MG = PI_MG || new Map([...Object.entries(MAG_EN).map(([p, e]) => [semAc(e), p]), ...MAGIAS_DND.lista.map(s => [semAc(s.n), s.n])]));
+const piMagias = () =>
+  (PI_MG = PI_MG || new Map([...Object.entries(MAGIA_EM_INGLES).map(([p, e]) => [tiraAcentos(e), p]), ...MAGIAS_DND.lista.map(s => [tiraAcentos(s.n), s.n])]));
 const piMagia = s => {
-  const t = semAc(s)
+  const t = tiraAcentos(s)
       .replace(/\s*[\[(](r|c|ritual|conc[a-z]*|\*)[\])]/g, '')
       .replace(/^[\s•*\-–○●□■☐☑]+|[\s•*†‡.'’]+$/g, '')
       .replace(/’/g, "'")
@@ -157,7 +158,7 @@ function piItem(s, q) {
     s = a[1].trim();
   }
   const sg_ = z => z.replace(/\b(torch)es\b/g, '$1').replace(/([a-z]{3,}[^s])s\b/g, '$1'),
-    t = semAc(s).replace(/’/g, "'"),
+    t = tiraAcentos(s).replace(/’/g, "'"),
     t1 = sg_(t);
   let k = '';
   const lm = z =>
@@ -169,10 +170,10 @@ function piItem(s, q) {
     tb = lm(t),
     par = (t.match(/\(([^)]*)\)/) || [])[1] || '',
     ex =
-      Object.entries(TALENTOS_E_ITENS.I).find(([z, v]) => !v.oculto && semAc(v.n) === t) ||
+      Object.entries(TALENTOS_E_ITENS.I).find(([z, v]) => !v.oculto && tiraAcentos(v.n) === t) ||
       (tb.length > 2 &&
         Object.entries(TALENTOS_E_ITENS.I)
-          .filter(([z, v]) => !v.oculto && lm(semAc(v.n)) === tb)
+          .filter(([z, v]) => !v.oculto && lm(tiraAcentos(v.n)) === tb)
           .sort((a, b) => /^m_/.test(b[0]) - /^m_/.test(a[0]))[0]);
   if (ex) k = ex[0];
   else if (PI_ITP[tb] || PI_ITP[sg_(tb)]) k = PI_ITP[tb] || PI_ITP[sg_(tb)];
@@ -189,9 +190,9 @@ function piItem(s, q) {
   return { k, n: k ? TALENTOS_E_ITENS.I[k].n : s, q, sint: /sintoniz|attuned/i.test(par) ? 1 : 0 };
 }
 function piArmadura(s) {
-  const t = semAc(s);
+  const t = tiraAcentos(s);
   if (/^(shield|escudo)\b/.test(t) && t.length < 14) return { esc: 1 };
-  const m = piAcha(s, [
+  const m = achaNoTexto(s, [
     ...Object.entries(PI_ARM),
     ...Object.entries(ARMADURAS)
       .filter(x => x[0] !== 'nenhuma')
@@ -242,7 +243,7 @@ function pdfEntende(D) {
       ? '2024'
       : '2014';
   PI.sis = O.sis;
-  const nv = piNum(pg('nivel', /^(level|nivel|characterlevel|charlevel|totallevel)$/)),
+  const nv = primeiroNumero(pg('nivel', /^(level|nivel|characterlevel|charlevel|totallevel)$/)),
     sub = pg('sub', /^(subclass|subclasse|archetype|arquetipo)$/),
     cls = pg('classe', /^(class|classe|classlevel|classelevel|classenivel|classeenivel|classes|classandlevel)\d?$/);
   O.clsTx = cls;
@@ -265,13 +266,13 @@ function pdfEntende(D) {
   });
   /* subclasse pelos nomes das características que só ela tem */
   {
-    const tx = ' ' + semAc(tudo).replace(/[^a-z0-9]+/g, ' ') + ' ';
+    const tx = ' ' + tiraAcentos(tudo).replace(/[^a-z0-9]+/g, ' ') + ' ';
     O.classes.forEach(x => {
       if (x.sk || x.n < REGRAS_DND.subNv(x.c, O.sis)) return;
       const F = { sis: O.sis, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) },
         K = Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
         nm = z =>
-          semAc(z)
+          tiraAcentos(z)
             .replace(/^canalizar[^:]*:\s*/, '')
             .replace(/\(.*?\)/g, '')
             .replace(/[^a-z0-9]+/g, ' ')
@@ -324,7 +325,7 @@ function pdfEntende(D) {
   O.car = D.car || [];
   O.espTx = esp;
   {
-    const m = piAcha(esp, LE);
+    const m = achaNoTexto(esp, LE);
     O.especie = m ? ajE(m.k) : '';
     if (!O.especie && esp && esp.length < 40) O.espNova = esp.replace(/\s+/g, ' ').trim();
     if (m && O.especie !== m.k) dv.add('especie');
@@ -332,11 +333,11 @@ function pdfEntende(D) {
   const B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES;
   O.bgTx = bg;
   {
-    const m = piAcha(bg, [...PI_BG.split('|').map(x => x.split('=')), ...Object.entries(B).map(([k, v]) => [v.n, k])]);
+    const m = achaNoTexto(bg, [...PI_BG.split('|').map(x => x.split('=')), ...Object.entries(B).map(([k, v]) => [v.n, k])]);
     O.bg = m && B[m.k] ? m.k : m && B[m.k + '24'] ? m.k + '24' : '';
   }
   {
-    const a = semAc(pg('alin', /^(alignment|alinhamento|tendencia)$/)),
+    const a = tiraAcentos(pg('alin', /^(alignment|alinhamento|tendencia)$/)),
       l = /lawful|leal|^l[gne]$/.test(a) ? 'Leal' : /chaotic|caotic|^c[gne]$/.test(a) ? 'Caótica' : /neutr|^n/.test(a) ? 'Neutra' : '',
       b = /good|bo[am]|[lcn]g$/.test(a) ? 'Boa' : /evil|ma[lu]|ma$|[lcn]e$/.test(a) ? 'Má' : 'Neutra';
     O.alin = !a ? '' : l === 'Neutra' && b === 'Neutra' ? 'Neutra' : l ? l + ' e ' + b : a.slice(0, 30);
@@ -349,7 +350,7 @@ function pdfEntende(D) {
       v2 = pg('', new RegExp('^(' + z + ')(mod|modifier|modificador|bonus)$')) || pg('', new RegExp('^(mod|modificador)(' + z + ')$')),
       n = [v1, v2, P.C['at_' + a]]
         .filter(x => x !== '' && x != null)
-        .map(x => ({ s: /^\s*[+-]/.test(x), n: piNum(x) }))
+        .map(x => ({ s: /^\s*[+-]/.test(x), n: primeiroNumero(x) }))
         .filter(x => x.n != null);
     let v = null;
     for (const x of n) for (const y of n) if (x !== y && !x.s && x.n >= 3 && x.n <= 30 && Math.floor((x.n - 10) / 2) === y.n && (v == null || x.n > v)) v = x.n;
@@ -373,7 +374,7 @@ function pdfEntende(D) {
   });
   const soma = O.classes.reduce((s, x) => s + x.n, 0) || 1,
     maior = Math.max(1, ...O.classes.map(x => x.n)),
-    pbT = piNum(pg('pb', /^(profbonus|proficiencybonus|bonusdeproficiencia|proficiencia|profbonus2)$/)),
+    pbT = primeiroNumero(pg('pb', /^(profbonus|proficiencybonus|bonusdeproficiencia|proficiencia|profbonus2)$/)),
     dePB = n => 2 + Math.floor((n - 1) / 4);
   O.gest = O.classes.length > 1 && (pbT ? pbT === dePB(maior) && pbT !== dePB(soma) : soma > 20) ? 1 : 0;
   const pb = pbT >= 2 && pbT <= 9 ? pbT : dePB(O.gest ? maior : soma),
@@ -386,7 +387,7 @@ function pdfEntende(D) {
     temRB = Object.keys(C).some(k => /^rb[a-z]/.test(k));
   ATRIBUTOS.forEach((a, i) => {
     const z = PI_AT[a],
-      v = piNum(
+      v = primeiroNumero(
         z.map(n => pg('', new RegExp('^(st|save|savingthrow|salva|salvaguarda|res)' + n + '$|^' + n + '(save|st|savingthrow|salvaguarda)$'))).find(Boolean)
       ),
       c = [
@@ -417,7 +418,7 @@ function pdfEntende(D) {
   PERICIAS.forEach(([k, n, a]) => {
     const z = [...new Set([...Object.keys(PI_SK).filter(e => PI_SK[e] === k), pk_(n), ...PI_SKA[k]])],
       v0 = z.map(e => pg('', new RegExp('^(skill|pericia)?' + e + '(mod|bonus|total)?$'))).find(Boolean) || P.C['sk_' + k],
-      v = piNum(v0),
+      v = primeiroNumero(v0),
       c = [...z.flatMap(e => ['rb' + e, e + 'prof', 'prof' + e]), ...(temRB ? [] : ['checkbox' + (23 + PI_SKO.indexOf(k))])].map(mar).find(x => x != null),
       exs = z.flatMap(e => [mar(e + 'exp'), mar(e + 'expertise')]).filter(x => x != null),
       ex = exs.find(Boolean),
@@ -445,10 +446,12 @@ function pdfEntende(D) {
       else if (c || (d != null && d >= pb)) O.skills[k] = 1;
     });
   }
-  O.ca = piNum(pg('ca', /^(ac|armorclass|armourclass|ca|classedearmadura)$/));
-  O.pvMax = piNum(pg('pvmax', /^(hpmax|maxhp|hitpointmaximum|hitpointsmax|maxhitpoints|pvmax|pvmaximo|pontosdevidamaximos|maximodepontosdevida|maximumhp)$/));
-  O.pvAt = piNum(pg('pvatual', /^(hpcurrent|currenthp|currenthitpoints|pvatual|pvatuais|pontosdevidaatuais|pontosdevida|hp|pv)$/));
-  O.pvTp = piNum(pg('', /^(hptemp|temphp|temporaryhitpoints|pvtemp|pvtemporarios|pontosdevidatemporarios)$/)) || 0;
+  O.ca = primeiroNumero(pg('ca', /^(ac|armorclass|armourclass|ca|classedearmadura)$/));
+  O.pvMax = primeiroNumero(
+    pg('pvmax', /^(hpmax|maxhp|hitpointmaximum|hitpointsmax|maxhitpoints|pvmax|pvmaximo|pontosdevidamaximos|maximodepontosdevida|maximumhp)$/)
+  );
+  O.pvAt = primeiroNumero(pg('pvatual', /^(hpcurrent|currenthp|currenthitpoints|pvatual|pvatuais|pontosdevidaatuais|pontosdevida|hp|pv)$/));
+  O.pvTp = primeiroNumero(pg('', /^(hptemp|temphp|temporaryhitpoints|pvtemp|pvtemporarios|pontosdevidatemporarios)$/)) || 0;
   if (!(O.pvMax > 0 && O.pvMax < 2000)) {
     O.pvMax = O.pvAt > 0 && O.pvAt < 2000 ? O.pvAt : null;
   }
@@ -458,8 +461,8 @@ function pdfEntende(D) {
   }
   if (!(O.ca > 4 && O.ca < 41)) O.ca = null;
   O.desl = pg('desl', /^(speed|deslocamento|walkingspeed|walkspeed)$/);
-  O.ini = piNum(pg('', /^(initiative|init|iniciativa)$/));
-  O.pas = piNum(pg('', /^(passive\d?|passiveperception|percepcaopassiva)$/));
+  O.ini = primeiroNumero(pg('', /^(initiative|init|iniciativa)$/));
+  O.pas = primeiroNumero(pg('', /^(passive\d?|passiveperception|percepcaopassiva)$/));
   pg('', /^(hd|hdtotal|size|tamanho)$/);
   O.insp = !!(M.inspiration || M.heroicinspiration || M.inspiracao);
   /* armas: nome, ataque e dano em campos separados */
@@ -512,8 +515,8 @@ function pdfEntende(D) {
   const ap = [];
   Object.values(W).forEach(w => {
     const m = String(w.n || '').match(/^(.+?)\s*\(([^)]{3,30})\)/),
-      q = m && piAcha(m[1], PI_WL());
-    if (q && !piAcha(m[2], PI_WL())) ap.push([semAc(m[2]).trim(), q.k]);
+      q = m && achaNoTexto(m[1], PI_WL());
+    if (q && !achaNoTexto(m[2], PI_WL())) ap.push([tiraAcentos(m[2]).trim(), q.k]);
   });
   const addW = w => {
     if (w && !O.armas.some(x => x.nome === w.nome) && O.armas.length < 20) O.armas.push(w);
@@ -548,11 +551,11 @@ function pdfEntende(D) {
     const nq = s.trim().match(/^(\d{1,3})\s*x?\s+(.+)$/i),
       sn = nq ? nq[2] : s.trim(),
       s1 = nq && +nq[1] > 1 ? sn.replace(/([aeou])s\b/gi, '$1') : sn,
-      w = piAcha(s1, PI_WL());
+      w = achaNoTexto(s1, PI_WL());
     if (
       w &&
       w.n >=
-        semAc(s1)
+        tiraAcentos(s1)
           .replace(/,?\s*\+\d|\(.*\)/g, '')
           .trim().length -
           3
@@ -589,7 +592,7 @@ function pdfEntende(D) {
     const m = k.match(/^(?:eq|equip|item|inventory|inventario|gear)(?:name|nome)?(\d+)(?:name|nome)?$/);
     if (m) {
       us.add(k);
-      const q = ['eqqty', 'itemqty', 'qty', 'quantidade'].map(z => C[z + m[1]] && (us.add(z + m[1]), piNum(C[z + m[1]].v))).find(Boolean);
+      const q = ['eqqty', 'itemqty', 'qty', 'quantidade'].map(z => C[z + m[1]] && (us.add(z + m[1]), primeiroNumero(C[z + m[1]].v))).find(Boolean);
       ['eqweight', 'itemweight'].forEach(z => us.add(z + m[1]));
       it(v, q);
     } else if (/^(equipment|equipamentos?|inventory|inventario|treasure\d?|tesouro|gear|itens)$/.test(k)) {
@@ -627,7 +630,7 @@ function pdfEntende(D) {
         const x = piItem(l);
         if (!x) return;
         const b = z =>
-          semAc(z)
+          tiraAcentos(z)
             .replace(/\(.*?\)/g, '')
             .trim();
         let j = O.itens.find(z => z.n === x.n || b(z.n) === b(x.n));
@@ -647,12 +650,12 @@ function pdfEntende(D) {
         G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && piMagia(z.s)).length > 2
       )
         mgP(s);
-      const w = piAcha(s, PI_WL());
+      const w = achaNoTexto(s, PI_WL());
       if (
         w &&
         s.length < 30 &&
         w.n >=
-          semAc(s)
+          tiraAcentos(s)
             .replace(/,?\s*\+\d/g, '')
             .trim().length -
             2
@@ -669,8 +672,8 @@ function pdfEntende(D) {
       g = n && MAGIAS_DND.porNome[n.toLowerCase()],
       nm = g ? g.n : m.n;
     if ((!g && m.nv == null) || O.magias.some(x => x.n === nm)) return;
-    const q = semAc(m.s),
-      cl = q && O.classes.find(x => q.length > 2 && semAc(CLASSES[x.c].n).startsWith(q.slice(0, 3))),
+    const q = tiraAcentos(m.s),
+      cl = q && O.classes.find(x => q.length > 2 && tiraAcentos(CLASSES[x.c].n).startsWith(q.slice(0, 3))),
       ini = /^(inm|mi|ini)/.test(q);
     O.magias.push({
       n: nm,
@@ -680,30 +683,30 @@ function pdfEntende(D) {
       cls: cl ? cl.c : '',
       livre: ini || (!!cl && q.length > 3),
       tag: ini ? 'Iniciado em Magia' : cl && q.length > 3 ? 'Sempre preparada' : '',
-      o: g && semAc(g.n) !== semAc(m.n) ? m.n : ''
+      o: g && tiraAcentos(g.n) !== tiraAcentos(m.n) ? m.n : ''
     });
   });
   (O.car || []).forEach(x => {
-    const m = semAc(x.t).match(/(?:conhece|conheco|aprende|aprendo|ganha|ganho|knows?)\s+(?:os? )?(?:truques?|cantrips?)\s+([^.;]+)/);
+    const m = tiraAcentos(x.t).match(/(?:conhece|conheco|aprende|aprendo|ganha|ganho|knows?)\s+(?:os? )?(?:truques?|cantrips?)\s+([^.;]+)/);
     if (m)
       m[1].split(/,|\be\b|\band\b/).forEach(z => {
         const n = piMagiaF(z.trim(), 0),
           g = n && MAGIAS_DND.porNome[n.toLowerCase()];
         if (g && !O.magias.some(y => y.n === g.n))
-          O.magias.push({ n: g.n, nv: 0, p: true, cls: '', livre: true, tag: x.n.slice(0, 40), o: semAc(g.n) !== z.trim() ? z.trim() : '' });
+          O.magias.push({ n: g.n, nv: 0, p: true, cls: '', livre: true, tag: x.n.slice(0, 40), o: tiraAcentos(g.n) !== z.trim() ? z.trim() : '' });
       });
   });
-  O.cdM = piNum(pg('', /^spellsavedc\d?$/));
-  O.atM = piNum(pg('', /^(spellattackbonus|spellatkbonus|spellattack)\d?$/));
+  O.cdM = primeiroNumero(pg('', /^spellsavedc\d?$/));
+  O.atM = primeiroNumero(pg('', /^(spellattackbonus|spellatkbonus|spellattack)\d?$/));
   O.def = D.def;
   O.usos = D.usos || [];
   {
     const m = tudo.match(/(?:elemental adept|adepto elemental)\s*\(([^)]+)\)/i),
-      t = m && DTIPOS.find(x => semAc(m[1]).includes(semAc(x)));
+      t = m && TIPOS_DE_DANO.find(x => tiraAcentos(m[1]).includes(tiraAcentos(x)));
     O.ign = t || '';
   }
   {
-    const mt = semAc(
+    const mt = tiraAcentos(
       Object.values(C)
         .filter(x => /metam/i.test(x.n))
         .map(x => x.v)
@@ -728,14 +731,14 @@ function pdfEntende(D) {
   }
   /* dinheiro: peças de electro e platina viram prata e ouro */
   {
-    const g = re => Math.max(0, piNum(pg('', re)) || 0),
+    const g = re => Math.max(0, primeiroNumero(pg('', re)) || 0),
       en = 'gp' in C || 'cp' in C || !('po' in C || 'pc' in C);
     O.moedas = en
       ? { pc: g(/^cp$/), pp: g(/^sp$/) + 5 * g(/^ep$/), po: g(/^gp$/) + 10 * g(/^pp$/) }
       : { pc: g(/^pc$/), pp: g(/^pp$/) + 5 * g(/^pe$/), po: g(/^po$/) + 10 * g(/^pl$/) };
     if (O.moedaTx) for (const k in O.moedaTx) O.moedas[k] = (O.moedas[k] || 0) + O.moedaTx[k];
   }
-  O.xp = piNum(pg('', /^(xp|experiencepoints|pontosdeexperiencia|experience)$/)) || 0;
+  O.xp = primeiroNumero(pg('', /^(xp|experiencepoints|pontosdeexperiencia|experience)$/)) || 0;
   const lg = Object.keys(C)
     .filter(k => /lang|idioma/.test(k))
     .map(k => C[k].v)
@@ -743,11 +746,11 @@ function pdfEntende(D) {
   O.idiomas = [
     ...new Set([
       ...Object.entries(PI_IDI)
-        .filter(([e]) => piTem(semAc(lg), e))
+        .filter(([e]) => piTem(tiraAcentos(lg), e))
         .map(x => x[1]),
       ...Object.values(PROFS.IDI)
         .flat()
-        .filter(x => typeof x === 'string' && x.length > 3 && piTem(semAc(lg), semAc(x)))
+        .filter(x => typeof x === 'string' && x.length > 3 && piTem(tiraAcentos(lg), tiraAcentos(x)))
     ])
   ].filter(x => !/^(comuns|raros)$/.test(x));
   if (D.bloco)
@@ -759,13 +762,13 @@ function pdfEntende(D) {
           .trim()
       )
       .forEach(x => {
-        const z = semAc(x);
+        const z = tiraAcentos(x);
         if (
           z.length < 3 ||
           z.length > 24 ||
           /\d|escolha|choice|telepat|alcance/.test(z) ||
           PI_IDI[z] ||
-          O.idiomas.some(y => semAc(y) === z || z.includes(semAc(y)))
+          O.idiomas.some(y => tiraAcentos(y) === z || z.includes(tiraAcentos(y)))
         )
           return;
         O.idiomas.push(x[0].toUpperCase() + x.slice(1));
@@ -774,9 +777,11 @@ function pdfEntende(D) {
   /* ferramentas, estilo de luta e maestrias escritos por extenso */
   {
     const K = Object.keys(C).filter(k => /^(tools?|toolproficienc|ferramenta|proficienc|otherprof|outrasprof)|proficienc|ferrament/.test(k)),
-      tx = semAc(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
+      tx = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
     O.ferr = [
-      ...new Set([...Object.entries(PI_FER), ...Object.entries(PROFS.FN).map(([k, v]) => [semAc(v[1]), k])].filter(([e]) => tx && piTem(tx, e)).map(x => x[1]))
+      ...new Set(
+        [...Object.entries(PI_FER), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])].filter(([e]) => tx && piTem(tx, e)).map(x => x[1])
+      )
     ].filter(k => PROFS.FN[k]);
     const td = Object.keys(C)
       .filter(k => /feature|trait|feat|talento|caracter|classe|habilidade/.test(k))
@@ -785,7 +790,7 @@ function pdfEntende(D) {
     const es = [...td.matchAll(/(?:estilos? de luta|fighting styles?)\s*[:–—-]\s*([^\n(.;]+)/gi)]
         .map(x => x[1])
         .concat([...td.matchAll(/^[\s•*-]*([^\n(:]+?)\s*\((?:estilo de luta|fighting style)\)/gim)].map(x => x[1]))
-        .map(z => semAc(z).trim()),
+        .map(z => tiraAcentos(z).trim()),
       ac = PI_EST.filter(e => es.some(z => e[2].split('|').some(q => piTem(z.replace(/\+/g, ''), q))));
     O.est = ac.map(x => x[O.sis === '2014' ? 1 : 0]);
     const mt = [
@@ -798,7 +803,7 @@ function pdfEntende(D) {
         mt
           .split(/,|;|\/|\be\b|\band\b/)
           .map(z => {
-            const w = piAcha(z, PI_WL());
+            const w = achaNoTexto(z, PI_WL());
             return w && w.k;
           })
           .filter(Boolean)
@@ -810,7 +815,7 @@ function pdfEntende(D) {
     const K = Object.keys(C).filter(k => /feat|talento|trait|caracter/.test(k)),
       L = K.flatMap(k => C[k].v.split(/\n|,/))
         .map(s =>
-          semAc(s)
+          tiraAcentos(s)
             .replace(/^[\s•*=\-–]+/, '')
             .replace(/[\s•*=:.\-–]+$/, '')
             .replace(/\s*[•·(|].*$/, '')
@@ -823,11 +828,11 @@ function pdfEntende(D) {
         ...Object.entries(PI_TALP),
         ...Object.entries(TALENTOS_E_ITENS.T)
           .filter(([k, t]) => pacoteLiberado(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
-          .map(([k, t]) => [semAc(t.n), k])
+          .map(([k, t]) => [tiraAcentos(t.n), k])
       ]);
     const L0 = K.flatMap(k => C[k].v.split('\n'))
       .map(s =>
-        semAc(s)
+        tiraAcentos(s)
           .split(/[:.]\s|\s*=\s*|\s[-–]\s/)[0]
           .replace(/^[\s•*\-–]+/, '')
           .trim()
@@ -844,7 +849,7 @@ function pdfEntende(D) {
             if (O.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k);
             else if (/14$/.test(k)) k = '';
             if (!TALENTOS_E_ITENS.T[k] || !pacoteLiberado(F, TALENTOS_E_ITENS.T[k])) return '';
-            if (PI_TALP[s] === k0 && semAc(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
+            if (PI_TALP[s] === k0 && tiraAcentos(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
             return k;
           })
           .filter(Boolean)
@@ -1082,7 +1087,7 @@ function pdfTela() {
               'armas',
               'Armas',
               O.armas,
-              x => x.nome + ' · ' + x.dado + ' ' + x.tipo + (x.base && !semAc(x.nome).includes(semAc(x.base)) ? ' · usa ' + x.base : '')
+              x => x.nome + ' · ' + x.dado + ' ' + x.tipo + (x.base && !tiraAcentos(x.nome).includes(tiraAcentos(x.base)) ? ' · usa ' + x.base : '')
             ],
             [
               'magias',
@@ -1130,10 +1135,12 @@ function pdfTela() {
 function piAfina(f, O) {
   (O.car || []).forEach(x => {
     f.feats.push({ n: x.n.slice(0, 80), t: x.t.slice(0, 3000), nv: '' });
-    const t = semAc(x.t),
+    const t = tiraAcentos(x.t),
       m = t.match(/(?:somar|acrescentar|adicionar|causar|causo|soma|adiciona|acrescenta)\s+(?:mais\s+)?\+?(\d*d\d+(?:\+\d+)?|\d+)\b[^.;]{0,40}\bdano/);
     if (m) {
-      const tp = DTIPOS.find(q => new RegExp('dano (?:de |extra de |adicional de )?' + semAc(q) + '|' + semAc(q) + ' adicional').test(t.slice(m.index)));
+      const tp = TIPOS_DE_DANO.find(q =>
+        new RegExp('dano (?:de |extra de |adicional de )?' + tiraAcentos(q) + '|' + tiraAcentos(q) + ' adicional').test(t.slice(m.index))
+      );
       (f.dmgCustom = f.dmgCustom || []).push({
         id: 'cx' + uid(),
         n: x.n.slice(0, 40),
@@ -1150,7 +1157,7 @@ function piAfina(f, O) {
         x
           ? r +
             ' a ' +
-            semAc(x)
+            tiraAcentos(x)
               .replace(/encantad/g, 'enfeiticad')
               .replace(/necrotico/g, 'necrótico')
               .replace(/acido/g, 'ácido')
@@ -1176,12 +1183,12 @@ function piAfina(f, O) {
   if (O.ign && ignAdep(f)) f.ignE = [O.ign];
   (O.usos || []).forEach(u => {
     const re = /metam|feiticaria/.test(u.t) ? /^pontos$/ : /canaliz|channel/.test(u.t) ? /^canal/ : null,
-      r = re && allRes(f, calc(f)).find(x => re.test(x.id));
+      r = re && recursosDaFicha(f, calc(f)).find(x => re.test(x.id));
     if (r && +r.max === u.b && u.a < u.b) f.res[r.id] = u.b - u.a;
   });
   escGrupos(f).forEach(({ g, max }) => {
     const v = /^metamagia/.test(g.id)
-        ? (O.meta || []).map(q => (g.o.find(o => new RegExp(q).test(semAc(o[0] + ' ' + o[1]))) || [])[0]).filter(Boolean)
+        ? (O.meta || []).map(q => (g.o.find(o => new RegExp(q).test(tiraAcentos(o[0] + ' ' + o[1]))) || [])[0]).filter(Boolean)
         : /^maest/.test(g.id)
           ? (O.maest || []).map(x => 'w:' + x)
           : /^est[A-Z]$/.test(g.id)
@@ -1192,7 +1199,7 @@ function piAfina(f, O) {
   });
   const erro = () => piCompara(f, O).filter(x => !x.ok && /^(ca|sv|sk)/.test(x.k)).length;
   f.itens.forEach(i => {
-    const q = itReq(i);
+    const q = pedeSintonia(i);
     if (i.eq || !efeitosDoItem(i) || (q && f.itens.filter(x => x.sint).length > 2)) return;
     const a = erro();
     i.eq = true;
@@ -1207,14 +1214,14 @@ function piAfina(f, O) {
   f.armas.forEach((w, i) => {
     const o = O.armas[i];
     if (!o || o._a == null) return;
-    let k = atkOf(f, w, c);
+    let k = contaDoAtaque(f, w, c);
     if (!w.base && !w.flag && o._a !== k.hit && c.m.des > c.m.for && [0, 1, 2, 3].some(b => c.m.des + c.pb + (+w.bonus || 0) + b === o._a)) {
       w.flag = 'f';
-      k = atkOf(f, w, c);
+      k = contaDoAtaque(f, w, c);
     }
     if (!k.pr && [0, 1, 2, 3].some(b => k.hit + c.pb + b === o._a)) {
       w.profMan = true;
-      k = atkOf(f, w, c);
+      k = contaDoAtaque(f, w, c);
     }
     let d = o._a - k.hit;
     if (d) {
@@ -1223,13 +1230,13 @@ function piAfina(f, O) {
       );
       if (a && !(d > 0 && d <= 3 && !['car', 'sab', 'int'].includes(a))) w.attr = a;
       else if (d > 0 && d <= 3 && !+w.bonus) w.bonus = d;
-      k = atkOf(f, w, c);
+      k = contaDoAtaque(f, w, c);
     }
     if (o._d == null) return;
     const mdn = (k.dmg.match(/d\d+([+-]\d+)?$/) || [])[1] || 0,
       e = o._d - mdn;
     if (!e || (!o._s && !outras) || (e === -2 && c.ft.duelo) || Math.abs(e) > 12) return;
-    w.bdano = bdOf(w) + e;
+    w.bdano = bonusDeDanoDe(w) + e;
   });
 }
 /* compara o que o PDF diz com o que a ficha calcula */
@@ -1268,7 +1275,7 @@ function piCompara(f, O) {
   f.armas.forEach((w, i) => {
     const o = O.armas[i];
     if (!o || o._a == null) return;
-    const k = atkOf(f, w, c);
+    const k = contaDoAtaque(f, w, c);
     p('at_' + i, w.nome + ': acerto', o._a, k.hit);
     if (o._s) p('da_' + i, w.nome + ': dano', o._d, +((k.dmg.match(/d\d+([+-]\d+)?$/) || [])[1] || 0));
   });
@@ -1353,7 +1360,7 @@ function piEspNova(O) {
   CRIACOES[id] = h;
   persistHB();
   injectHB();
-  if (typeof pushHB === 'function') pushHB(id);
+  if (typeof enviaCriacao === 'function') enviaCriacao(id);
   return 'hb_' + id;
 }
 /* monta a ficha e acerta CA e PV para baterem com o PDF */
@@ -1472,7 +1479,7 @@ document.addEventListener('change', e => {
     PI.sis = v;
     const F = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES;
     if (!F[O.especie]) {
-      const m = piAcha(
+      const m = achaNoTexto(
         O.espTx || '',
         Object.entries(F)
           .map(([a, b]) => [b.n, a])
@@ -1564,4 +1571,4 @@ const PI_CSS =
 /*fim-pdf*/
 
 /* o que o resto do site usa deste módulo (pelo objeto que modulo('importar') devolve) */
-export { PI, pk_, piLinhas, pdfLe, pdfAbre, pdfEntende, piClasses, piArmadura, piMagia, piAcha, PI_FER, PI_IDI };
+export { PI, pk_, piLinhas, pdfLe, pdfAbre, pdfEntende, piClasses, piArmadura, piMagia, achaNoTexto, PI_FER, PI_IDI };

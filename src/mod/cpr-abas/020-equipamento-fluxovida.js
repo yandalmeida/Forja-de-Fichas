@@ -5,12 +5,12 @@
 const itensDeVida = () => ((window.CPR && CPR.MERCADO) || []).filter(m => m[3] === 'vida');
 const ehMoradia = m => /\(aluguel\)/.test(m[1]);
 function precoDoMes(texto) {
-  const alvo = semAc(
+  const alvo = tiraAcentos(
     String(texto || '')
       .trim()
       .toLowerCase()
   );
-  const item = alvo && itensDeVida().find(m => semAc(m[1].toLowerCase()) === alvo);
+  const item = alvo && itensDeVida().find(m => tiraAcentos(m[1].toLowerCase()) === alvo);
   return item ? item[2] : 0;
 }
 function custoDoMesHTML(dados) {

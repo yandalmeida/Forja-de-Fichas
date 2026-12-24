@@ -8,7 +8,7 @@ function monEdHTML(h, inp, tog) {
   const pb = proficienciaDoDesafio(h.nd);
   let x =
     `<div class="row" style="gap:10px;align-items:center;margin-bottom:4px">` +
-    (h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
+    (h.img ? `<img src="${imagemSegura(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
     `<label` +
     ` class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem do token' : 'Imagem do token (opcional)'}<input type="file" id="hb-img"` +
     ` accept="image/*" hidden>` +

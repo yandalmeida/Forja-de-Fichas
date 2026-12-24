@@ -31,7 +31,7 @@ function route() {
   }
   if (soLeitura) {
     soLeitura = false;
-    delete fichas[RO_ID];
+    delete fichas[ID_SO_LEITURA];
     document.body.classList.remove('ro');
   }
   if (h.startsWith('mesa/')) {
@@ -87,7 +87,7 @@ function route() {
       },
       () => {
         delete document.body.dataset.carregando;
-        toast2('Não deu para baixar o conteúdo do Cyberpunk. Confira a conexão e tente de novo.');
+        mostraAviso('Não deu para baixar o conteúdo do Cyberpunk. Confira a conexão e tente de novo.');
       }
     );
     return;

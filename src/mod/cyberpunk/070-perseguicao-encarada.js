@@ -75,7 +75,7 @@ function cpEncarada() {
    Quem agarra pode, com uma Ação: Estrangular (TCO de dano direto nos PV, sem armadura; de mais de 1 PV para menos de 0, fica com 1 e
    desmaia; 3 rodadas seguidas estrangulando também desmaia) ou Derrubar (TCO de dano direto, acaba o agarramento e o alvo fica caído).
    O estado fica no aparelho de quem agarra (MAPA.cpAgarra = {alvo, rodadas}) e no token dele (dados.agarra = id do alvo): com isso o
-   agarrado fica sem Movimento no painel do turno (velDe, 20-mesa/050) e o app do mestre arrasta o agarrado junto (cpAgarraVigia). */
+   agarrado fica sem Movimento no painel do turno (deslocamentoDe, 20-mesa/050) e o app do mestre arrasta o agarrado junto (cpAgarraVigia). */
 const CP_EFEITO_AGARRANDO = 'Agarrando';
 
 function cpMeuTokenNaMesa() {

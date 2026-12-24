@@ -121,9 +121,9 @@ function sitAplica(p, q) {
     if (o.op && z.v !== 'j') g.push(z.v === 'g' ? { res: 'destgr' } : z.v[0] === 'p' ? { pacto: 1 } : { slot: +z.v });
     else if (o.gasta) g.push(o.gasta === 'pacto' ? { pacto: 1 } : { res: o.gasta });
     if (/^dm_/.test(o.id)) destruicaoAplica(o, z, src, p.alvos);
-    if (src && SIT[o.id] && (SIT[o.id].t || o.id === 'smite')) {
+    if (src && OPORTUNIDADES_DE_DANO[o.id] && (OPORTUNIDADES_DE_DANO[o.id].t || o.id === 'smite')) {
       sitMarca(src, o.id);
-      if (o.id === 'smite' && f && f.sis !== '2014' && ecoK(src)) ecoSet(src, { bo: 1 });
+      if (o.id === 'smite' && f && f.sis !== '2014' && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
     }
     if (o.efx && z.efx && src) efeitoExtraAplica(o, z.efx, src, p.alvos.slice());
     if (o.id === 'maodano' && o.medico && src && p.alvos.length)
@@ -156,7 +156,7 @@ function sitAplica(p, q) {
       (z.g || []).forEach((k, i) => {
         const G = SIT_GOLPES.find(x => x.k === k);
         if (G.k === 'recua') {
-          if (src && ecoK(src)) ecoSet(src, { des: 1 });
+          if (src && idDoTurnoAtual(src)) gravaEconomia(src, { des: 1 });
           sesAvisoTxt('💨 Recuar: ande metade do deslocamento sem provocar ataques de oportunidade.');
           return;
         }
@@ -184,7 +184,7 @@ function sitAplica(p, q) {
                   ? {
                       src: src ? src.id : null,
                       ...(G.due ? { due: 1 } : {}),
-                      ...(G.min ? { ...efDur('1 minuto'), rep: { at: G.at, cd: o.cd, q: 'fim' } } : { n: 1, q: 'fim', anc: 'alvo' })
+                      ...(G.min ? { ...duracaoDoEfeito('1 minuto'), rep: { at: G.at, cd: o.cd, q: 'fim' } } : { n: 1, q: 'fim', anc: 'alvo' })
                     }
                   : null
             }),

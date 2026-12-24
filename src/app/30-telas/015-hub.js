@@ -5,7 +5,7 @@
 
 function renderEntrada() {
   // o conteúdo é fixo (pagina.html); só as brasas precisam saber que a tela mudou
-  brIni();
+  iniciaFundo();
 }
 
 /* visitante: sem conta e sem ter escolhido "continuar sem conta" (o arranque, 10-nucleo/040, liga quando confirma que não há
@@ -55,7 +55,7 @@ async function viradaDoHub() {
   try {
     localStorage.setItem('forja.virada', VIRADA_DO_HUB);
     localStorage.removeItem('forja.semconta');
-    localStorage.removeItem(SES_K); // a mesa aberta da última vez também não reabre sozinha
+    localStorage.removeItem(CHAVE_DA_SESSAO); // a mesa aberta da última vez também não reabre sozinha
   } catch (e) {}
   try {
     await SUPABASE.auth.signOut({ scope: 'local' });
@@ -69,7 +69,7 @@ async function viradaDoHub() {
 let hubModulo = null;
 function renderHub() {
   if (!hubModulo) $('#v-hub').innerHTML = '<p class="hubVazio" style="padding:40px 0">Abrindo a Forja…</p>';
-  brIni(); // desliga o fundo animado do sistema (brasas, chuva, estrelas): aqui o fundo é o #hubFundo
+  iniciaFundo(); // desliga o fundo animado do sistema (brasas, chuva, estrelas): aqui o fundo é o #hubFundo
   modulo('hub').then(
     M => {
       hubModulo = M;

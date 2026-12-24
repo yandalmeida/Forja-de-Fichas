@@ -80,10 +80,10 @@ with sync_playwright() as p:
     # 6. dano: com 0 PV conta uma falha; o que passa de 0 e chega ao máximo mata na hora
     E("openFicha(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)).id)")
     W(300)
-    E("mudaFicha(f=>{f.pv.atual=calc(f).pv;f.pv.temp=0;f.morte={s:0,f:0}});HPV_OV=999;act.hpd();HPV_OV=null")
+    E("mudaFicha(f=>{f.pv.atual=calc(f).pv;f.pv.temp=0;f.morte={s:0,f:0}});valorDePvForcado=999;act.hpd();valorDePvForcado=null")
     W(200)
     ok('dano massivo: morte instantânea (3 falhas)', E('fichaAberta().morte.f') == 3, E('JSON.stringify(fichaAberta().morte)'))
-    E("mudaFicha(f=>{f.pv.atual=0;f.morte={s:0,f:0}});HPV_OV=3;act.hpd();HPV_OV=null")
+    E("mudaFicha(f=>{f.pv.atual=0;f.morte={s:0,f:0}});valorDePvForcado=3;act.hpd();valorDePvForcado=null")
     W(200)
     ok('dano com 0 PV: uma falha', E('fichaAberta().morte.f') == 1, E('JSON.stringify(fichaAberta().morte)'))
 
@@ -102,8 +102,8 @@ with sync_playwright() as p:
     ok('duplicar: a cópia nasce sem link de compartilhamento', r == '[true,false,""]', r)
 
     # 10. ficha só leitura: botões de ação desligados, rolar dados e trocar de aba continuam
-    E("""{const d=clone(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)));soLeitura=true;RO_INFO={dono:'x'};const f=norm(clone(d));f.id=RO_ID;fichas[RO_ID]=f;
-      document.body.classList.add('ro');idDaFichaAberta=RO_ID;view='ficha';document.querySelectorAll('main[id^=v-]').forEach(m=>m.hidden=m.id!=='v-ficha');renderFicha()}""")
+    E("""{const d=clone(Object.values(fichas).find(f=>!ehCpr(f)&&!ehSw(f)));soLeitura=true;RO_INFO={dono:'x'};const f=norm(clone(d));f.id=ID_SO_LEITURA;fichas[ID_SO_LEITURA]=f;
+      document.body.classList.add('ro');idDaFichaAberta=ID_SO_LEITURA;view='ficha';document.querySelectorAll('main[id^=v-]').forEach(m=>m.hidden=m.id!=='v-ficha');renderFicha()}""")
     W(300)
     ligados = E("[...document.querySelectorAll('#v-ficha button[data-a]')].filter(b=>!b.disabled).map(b=>b.dataset.a)")
     ok('só leitura: descansos e subir/descer de nível desligados', not any(a in ligados for a in ['curto', 'longo', 'lvldesce', 'insp']), ligados)

@@ -1,21 +1,21 @@
 /* ---- ações da Oficina: o que os botões data-a="..." desta área fazem (o objeto act é criado em 10-nucleo/005-act.js) ---- */
 Object.assign(act, {
   oftipo(b) {
-    ofTipo = b.dataset.v;
+    tipoNaOficina = b.dataset.v;
     renderOficina();
   },
   hbnovo() {
-    if (ofTipo === 'tok' && personagensDoToken().length) {
+    if (tipoNaOficina === 'tok' && personagensDoToken().length) {
       modal(novoTokenHTML());
       return;
     }
-    criacaoAberta = novoHB(ofTipo);
+    criacaoAberta = criacaoNova(tipoNaOficina);
     renderHbe();
   },
   ofexemplo(b) {
     const exemplo = exemploDaOficina(b.dataset.v);
     if (!exemplo) return;
-    criacaoAberta = { ...novoHB(b.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
+    criacaoAberta = { ...criacaoNova(b.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
     renderHbe();
   },
   srdver(b) {
@@ -39,7 +39,7 @@ Object.assign(act, {
     delete h.en;
     CRIACOES[h.id] = h;
     persistHB();
-    pushHB(h.id);
+    enviaCriacao(h.id);
     closeModal();
     show({
       label: 'Oficina',
@@ -66,7 +66,7 @@ Object.assign(act, {
     const X = z => vanX(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
     if (t === 'ini') rollD20(h.nome + ' · Iniciativa', monIni(h), X('ini'));
     else if (t === 'chk') rollD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
-    else if (t === 'sv') rollD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], monSv(h, k), X('sv'));
+    else if (t === 'sv') rollD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], salvaguardaDoMonstro(h, k), X('sv'));
     else rollD20(h.nome + ' · ' + NOME_DA_PERICIA[k], monSk(h, k), X('chk'));
   },
   monsv(b) {
@@ -150,7 +150,7 @@ Object.assign(act, {
     if (!String(h.nome || '').trim()) return err('Dê um nome.');
     for (const e of [h.dado, h.up, h.uso].filter(Boolean)) {
       try {
-        parse(String(e).replace(/\+?mod/g, '+0'));
+        leExpressao(String(e).replace(/\+?mod/g, '+0'));
       } catch (x) {
         return err('Dados inválidos: ' + e);
       }
@@ -161,7 +161,7 @@ Object.assign(act, {
           const d = monDano(h, t);
           if (d) {
             try {
-              parse(d);
+              leExpressao(d);
             } catch (x) {
               return err('Dano inválido em ' + (t.n || g[1]) + ': ' + t.dano);
             }
@@ -170,7 +170,7 @@ Object.assign(act, {
         }
       }
       try {
-        parse(h.pvD || '1');
+        leExpressao(h.pvD || '1');
       } catch (x) {
         return err('Dados de vida inválidos: ' + h.pvD);
       }
@@ -178,7 +178,7 @@ Object.assign(act, {
     for (const r of h.rs || []) {
       if (r.roll) {
         try {
-          parse(r.roll);
+          leExpressao(r.roll);
         } catch (x) {
           return err('Dado inválido em ' + (r.n || 'recurso') + ': ' + r.roll);
         }
@@ -193,7 +193,7 @@ Object.assign(act, {
     h.updatedAt = Date.now();
     CRIACOES[h.id] = clone(h);
     persistHB();
-    pushHB(h.id);
+    enviaCriacao(h.id);
     injectHB();
     closeModal();
     criacaoAberta = null;
@@ -209,7 +209,7 @@ Object.assign(act, {
       const h = CRIACOES[b.dataset.h];
       u = (h && h.img) || '';
     } else {
-      const x = TKGEN[+b.dataset.g];
+      const x = TOKENS_GENERICOS[+b.dataset.g];
       if (x) u = tkGenDe(x);
     }
     if (!u) return;
@@ -245,7 +245,7 @@ Object.assign(act, {
   },
   hbnovotok() {
     closeModal();
-    criacaoAberta = novoHB('tok');
+    criacaoAberta = criacaoNova('tok');
     renderHbe();
   },
   ftokrm(b) {
@@ -254,7 +254,7 @@ Object.assign(act, {
     });
   },
   ofpto(b) {
-    const k = ofTipo + '|' + b.dataset.v;
+    const k = tipoNaOficina + '|' + b.dataset.v;
     if (PASTAS_FECHADAS.has(k)) PASTAS_FECHADAS.delete(k);
     else PASTAS_FECHADAS.add(k);
     try {
@@ -285,7 +285,7 @@ Object.assign(act, {
   },
   ofpdel(b) {
     const p = b.dataset.v,
-      n = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === ofTipo && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
+      n = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === tipoNaOficina && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))).length;
     modal(
       `<h3>Apagar “${esc(p.split('/').pop())}”?</h3><p>` +
         (n
@@ -299,7 +299,7 @@ Object.assign(act, {
   ofmover(b) {
     const h = CRIACOES[b.dataset.id];
     if (!h) return;
-    const P = pastasDoTipo(ofTipo);
+    const P = pastasDoTipo(tipoNaOficina);
     modal(
       `<h3>📁 Mover “${esc(h.nome || '')}”</h3><div style="display:grid;gap:6px;max-height:50vh;overflow:auto">` +
         (`<button class="btn${!h.pasta ? ' pri' : ''}" style="justify-content:flex-start" data-a="ofmoverok" data-id="${esc(h.id)}" data-v="">Fora` +
@@ -420,7 +420,7 @@ Object.assign(act, {
     h.deleted = true;
     h.updatedAt = Date.now();
     persistHB();
-    pushHB(h.id);
+    enviaCriacao(h.id);
     injectHB();
     closeModal();
     renderOficina();

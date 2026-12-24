@@ -20,15 +20,15 @@ const ANEL_E = [
     ['brilho', 'Brilho'],
     ['pulsa', 'Pulsante']
   ];
-const okHex = (c, d) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : d);
+const corSegura = (c, d) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : d);
 function anelCls(a) {
   a = a || {};
   return [a.e && a.e !== 'solido' ? 'an-' + a.e : '', a.w && a.w !== 'normal' ? 'an-' + a.w : '', a.g ? 'an-' + a.g : ''].filter(Boolean).join(' ');
 }
 function anelVars(cor, a) {
   a = a || {};
-  const c = okHex(cor, '#b3263a');
-  return `background:${c};--a:${c};--b:${okHex(a.c2, '#f5c542')}`;
+  const c = corSegura(cor, '#b3263a');
+  return `background:${c};--a:${c};--b:${corSegura(a.c2, '#f5c542')}`;
 }
 function tokPvEst(f, c) {
   const L = ((f && f.tokPv) || []).filter(x => x.img && +x.pct > 0).sort((a, b) => +a.pct - +b.pct);
@@ -47,7 +47,7 @@ function tokPrevHTML(f, px, img) {
   return (
     `<span class="tkprev" style="width:${px}px;height:${px}px"><span class="tkr ${anelCls(f.tokAnel)}" style="${anelVars(cor, f.tokAnel)}">` +
     (`<span class="tki" style="` +
-      (im ? `background-image:url('${okImg(im)}')${im === f.foto ? fotoBgEst(f) : ''}` : `background:${esc(cor)};font-size:${Math.round(px / 3)}px`) +
+      (im ? `background-image:url('${imagemSegura(im)}')${im === f.foto ? fotoBgEst(f) : ''}` : `background:${esc(cor)};font-size:${Math.round(px / 3)}px`) +
       `">` +
       (im
         ? ''

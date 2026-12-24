@@ -101,7 +101,7 @@ function sesMundo(s) {
   const sis = s && s.tema && s.tema.sis;
   return SISTEMAS[sis] ? sis : 'dnd';
 }
-function sesCpr(s) {
+function mesaEhCyberpunk(s) {
   return sesMundo(s) === 'cpr';
 }
 function modoSis() {
@@ -157,7 +157,7 @@ function PFaplica() {
   } catch (x) {}
   aplicaTema(view === 'ficha' ? fichaAberta() : null);
   contaPinta();
-  if (view === 'inicio') brIni();
+  if (view === 'inicio') iniciaFundo();
 }
 function PFsalva() {
   PERFIL.updatedAt = Date.now();
@@ -206,11 +206,11 @@ async function PFpuxa() {
     if (view === 'conta') renderConta();
   } catch (e) {}
 }
-const pfFoto = () => (PERFIL.foto && okImg(PERFIL.foto)) || '';
+const pfFoto = () => (PERFIL.foto && imagemSegura(PERFIL.foto)) || '';
 function contaPinta() {
   const b = $('#contaBtn');
   if (!b) return;
-  const n = usuarioLogado ? nickDe(usuarioLogado) || 'Conta' : 'Entrar',
+  const n = usuarioLogado ? apelidoDe(usuarioLogado) || 'Conta' : 'Entrar',
     ft = usuarioLogado && pfFoto();
   b.innerHTML = usuarioLogado ? `<span class="ctav">${ft ? `<img src="${ft}" alt="">` : '👤'}</span><span class="ctn">${esc(n)}</span>` : 'Entrar';
   b.setAttribute('aria-label', usuarioLogado ? 'Sua conta: ' + n : 'Entrar');
@@ -260,7 +260,7 @@ function renderConta() {
     e = PERFIL.ef || {},
     on = !!usuarioLogado,
     ft = on && pfFoto(),
-    nk = on ? nickDe(usuarioLogado) : '';
+    nk = on ? apelidoDe(usuarioLogado) : '';
   [...FONTES, ...TEXTOS].forEach(fonteVem);
   const igual = t => ['modo', 'cor', 'fundo'].every(k => (T[k] || '') === (t[k] || '')),
     chip = (k, v, n, ini = '', st = '') =>
@@ -354,7 +354,7 @@ function renderConta() {
       ` e não muda de tamanho.</p>`) +
     (`</section>
  <section class="card"><h3>Efeitos</h3><div class="cfgl sw" style="margin:0">` +
-      `${chave('brasas', 'Brasas na tela principal', 'As fagulhas que sobem no fundo', brLig())}` +
+      `${chave('brasas', 'Brasas na tela principal', 'As fagulhas que sobem no fundo', fundoLigado())}` +
       `${chave('fx', 'Efeitos no mapa', 'Magias, clima e golpes animados na mesa', efeitosVisuaisLigados())}` +
       `${chave('dados3d', 'Dados 3D', 'Os dados caem na tela quando alguém rola', (PERFIL.ef || {}).dados3d !== false)}` +
       `${chave('calmo', 'Menos movimento', 'Desliga as animações do site inteiro', !!e.calmo)}</div>`) +
@@ -599,7 +599,7 @@ function notaImgsHTML(n, gi) {
       .map(
         (u, k) =>
           `<span class="nimg"><button data-a="nimgver" data-g="${gi}" data-i="${n.ni}" data-k="${k}" aria-label="Ver imagem ${k + 1}">` +
-          (`<img src="${okImg(u)}" alt=""></button><button class="x" data-a="nimgrm" data-g="${gi}" data-i="${n.ni}" data-k="${k}" aria-label="Remover` +
+          (`<img src="${imagemSegura(u)}" alt=""></button><button class="x" data-a="nimgrm" data-g="${gi}" data-i="${n.ni}" data-k="${k}" aria-label="Remover` +
             ` imagem ${k + 1}">×</button>`) +
           `</span>`
       )
@@ -706,14 +706,14 @@ function resEdita(f, c, L) {
     cria(e.u.id, e.n || p.slice(p[0] === 'c' ? 3 : 2).join(':'), e.u);
   }
   (f.feats || []).forEach(t => {
-    if (t && t.u && feVale(f, t)) cria(t.u.id, t.n, t.u);
+    if (t && t.u && caracteristicaVale(f, t)) cria(t.u.id, t.n, t.u);
   });
   itPwRes(f).forEach(r => L.push(r));
   return L;
 }
 const feBases = f => {
   const g = { ...f, fe: {}, rsx: {}, feats: [] };
-  return allRes(g, calc(g)).filter(r => !r.ipw);
+  return recursosDaFicha(g, calc(g)).filter(r => !r.ipw);
 };
 const usoLab = [
   ['longo', 'Descanso longo'],
@@ -766,8 +766,8 @@ function edtTxt(k, orig, nome) {
         ? e.rid
           ? 'r:' + e.rid
           : 'nao'
-        : (B.find(r => semAc(r.n) === semAc(nome)) || {}).id
-          ? 'r:' + B.find(r => semAc(r.n) === semAc(nome)).id
+        : (B.find(r => tiraAcentos(r.n) === tiraAcentos(nome)) || {}).id
+          ? 'r:' + B.find(r => tiraAcentos(r.n) === tiraAcentos(nome)).id
           : 'nao';
   caracteristicaEditada = { tipo: 'txt', k, orig, nome, B };
   modal(
@@ -812,7 +812,7 @@ function edUsoHTML(f, lig, e, B) {
 function resModal(id) {
   const f = fichaAberta(),
     c = calc(f),
-    r = allRes(f, c).find(x => x.id === id);
+    r = recursosDaFicha(f, c).find(x => x.id === id);
   if (!r) return;
   const e = (f.rsx || {})[id] || {},
     o = r._o || r;
@@ -849,7 +849,7 @@ function feDono(f, t) {
   if (g[0] === 'c' || g[0] === 's') return (f.classes || []).some(x => x.c === g.slice(2)) ? 'c:' + g.slice(2) : '';
   return g[0] === 'e' && g.slice(2) === f.especie ? 'e' : '';
 }
-function feVale(f, t) {
+function caracteristicaVale(f, t) {
   return !!t && !(t.g && !feDono(f, t)) && !(+t.nv > feNivel(f, t));
 }
 function feGrupos(f, g) {
@@ -865,7 +865,7 @@ function feGrupos(f, g) {
   return L;
 }
 function feLinha(f, t, i) {
-  const vale = feVale(f, t),
+  const vale = caracteristicaVale(f, t),
     D = feDono(f, t),
     g = String(t.g || ''),
     cx = (f.classes || []).find(x => x.c === g.slice(2)),
@@ -918,7 +918,7 @@ const feRemEsp = f =>
     .filter(k => k.startsWith('e:' + f.especie + ':'))
     .map(k => k.slice(('e:' + f.especie + ':').length));
 const feNomeR = n =>
-  semAc(String(n || ''))
+  tiraAcentos(String(n || ''))
     .replace(/\s*\(.*?\)/g, '')
     .trim();
 /* recursos que saem por causa das características removidas */
@@ -957,14 +957,14 @@ function feTiraRes(f, L) {
   if (!rem.length) return L;
   const tx = ((tracosDe(f) || {}).tr || [])
     .filter(x => rem.includes(x[0]))
-    .map(x => semAc(x[0] + ' ' + x[1]))
+    .map(x => tiraAcentos(x[0] + ' ' + x[1]))
     .filter(x => /resist/.test(x));
-  return tx.length ? L.filter(d => !tx.some(x => x.includes(semAc(d)) || /linhagem|ancestral|heranca/.test(x))) : L;
+  return tx.length ? L.filter(d => !tx.some(x => x.includes(tiraAcentos(d)) || /linhagem|ancestral|heranca/.test(x))) : L;
 }
 const feTagR = (a, v, n) => `<button class="btn sm ghost" data-a="${a}" data-v="${esc(v)}" title="Trazer de volta">↩ ${esc(n)}</button>`;
 /* lista de removidas de um cartão: 'c:classe', 'e' ou '' */
 function feRemHTML(f, dono) {
-  const ro = soLeitura && f.id === RO_ID,
+  const ro = soLeitura && f.id === ID_SO_LEITURA,
     pre = dono === 'e' ? 'e:' + f.especie + ':' : dono ? dono + ':' : null,
     h = (pre ? feRemK(f).filter(k => k.startsWith(pre)) : [])
       .map(k =>
@@ -1046,7 +1046,7 @@ function edtModal(tipo, i, g, pre) {
       `<div class="mini"><div><label for="ed-kg">Peso (kg, cada)</label><input id="ed-kg" type="number" min="0" step="0.1" inputmode="decimal" value="${+x.kg || 0}">` +
       `</div><div><label for="ed-cg">Cargas máximas</label><input id="ed-cg" type="number" min="0" inputmode="numeric" value="${+x.max || 0}">` +
       (`</div></div><label class="row" style="gap:8px;cursor:pointer;margin:8px 0"><input type="checkbox" id="ed-sr" style="width:20px;min-height:20px"` +
-        `${itReq(x) ? ' checked' : ''}>` +
+        `${pedeSintonia(x) ? ' checked' : ''}>` +
         ` Requer sintonização</label>${fxForm('itx', efeitosDoItem(x))}${pwForm(itPw(x))}`);
   }
   caracteristicaEditada = { tipo, i, hb, orig };

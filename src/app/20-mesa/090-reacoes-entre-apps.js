@@ -10,7 +10,7 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
   prof = prof || 0;
   let L = [];
   try {
-    if (SESSAO && t && +nv > 0 && prof < 3 && regraLigada('aju') && ecoLig(t))
+    if (SESSAO && t && +nv > 0 && prof < 3 && regraLigada('aju') && economiaLigada(t))
       L = [...MAPA.toks.values()].filter(E => cmPode(E, t, raiz || t.id) && cmOpc(E).length);
   } catch (e) {
     L = [];
@@ -20,7 +20,7 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
     return;
   }
   closeModal();
-  const R = await rpPede('cm', { a: t.id, n: nome, nv: +nv, prof, raiz: raiz || t.id }, L, 'Conjurando ' + nome + '…');
+  const R = await pedeReacao('cm', { a: t.id, n: nome, nv: +nv, prof, raiz: raiz || t.id }, L, 'Conjurando ' + nome + '…');
   if (!SESSAO) return;
   if (!R) {
     go();
@@ -29,7 +29,7 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
   const r = R.r,
     E = MAPA.toks.get(R.e),
     quem = E ? nomeVisto(E) : '?',
-    nm = mpInfo(t).nome;
+    nm = infoDoToken(t).nome;
   let parou,
     tot = '✖',
     det;
@@ -39,8 +39,8 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
     if (r.t != null) tot = r.t;
   } else {
     const V = vanTeste(t, 'sv', 'con'),
-      D = ddRola(V.dd),
-      m = vanM(V),
+      D = rolaDadosExtras(V.dd),
+      m = juntaVantagem(V),
       a = sorteiaFace(20),
       b = m ? sorteiaFace(20) : a,
       n = m > 0 ? Math.max(a, b) : Math.min(a, b),
@@ -61,7 +61,7 @@ async function cmGate(t, nome, nv, go, perde, prof, raiz) {
 }
 const ACW = new Map();
 function ajOpc(E, t, it) {
-  const K = E.membro ? mpFicha(E.membro) : {},
+  const K = E.membro ? fichaDoMembro(E.membro) : {},
     f = K.f,
     c = K.c;
   if (!f || !c || !(it.v > 0)) return [];
@@ -71,7 +71,7 @@ function ajOpc(E, t, it) {
     ca = q && q.ca != null ? +q.ca : null,
     S = q && q.s && MAPA.toks.get(q.s),
     O = [],
-    R_ = allRes(f, c),
+    R_ = recursosDaFicha(f, c),
     vis = new Set(),
     lv = c.lvl;
   const res = rx => {
@@ -121,7 +121,7 @@ function ajOpc(E, t, it) {
     D_ = 'o atacante rola de novo e vale o menor',
     L = feitosDe(f),
     tl = (k, n, tx) => {
-      if (temTal(f, k) && !L.some(x => new RegExp('(^|[:·] ?)' + n + '$', 'i').test(x.n))) L.push({ n, t: tx, l: lv });
+      if (temTalento(f, k) && !L.some(x => new RegExp('(^|[:·] ?)' + n + '$', 'i').test(x.n))) L.push({ n, t: tx, l: lv });
     };
   tl(['intercepta'], 'Interceptação', '');
   tl(['protecao'], 'Proteção', 'escudo');
@@ -167,7 +167,7 @@ function ajOpc(E, t, it) {
             const r = dis()(v),
               temp = sorteiaFace(6) + sorteiaFace(6) + c.m.sab;
             if (temp > 0) danoAplica(t.id, temp, 'temp', 'Clarão Protetor Aprimorado', true, true);
-            return { ...r, tx: r.tx + ' · ' + mpInfo(t).nome + ' ganha ' + temp + ' PV temporários' };
+            return { ...r, tx: r.tx + ' · ' + infoDoToken(t).nome + ' ganha ' + temp + ' PV temporários' };
           }
         : dis();
       poe(n, 9, D_ + (aprimorado ? ' · o alvo ganha 2d6 + SAB PV temporários' : ''), fx, { rx: /^Clarão Protetor/i });
@@ -254,7 +254,7 @@ const monMgUso = (t, x) => +(muDe(t).dia || {})['mg.' + x.k] || 0,
   monMgLivre = (t, x) => !x.max || monMgUso(t, x) < x.max;
 function monMgHTML(h) {
   const t = tokDeMon(h.id);
-  if (!t || !mpPode(t)) return '';
+  if (!t || !podeMexerNoToken(t)) return '';
   const G = monMagias(h);
   if (!G || !G.L.length) return '';
   return (

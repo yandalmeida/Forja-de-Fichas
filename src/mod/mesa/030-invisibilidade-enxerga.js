@@ -1,11 +1,11 @@
-const andO = o => {
+const andarDoObjeto = o => {
   const d = o.dados,
     s = d.z && d.z.em && d.z.src && MAPA.toks.get(d.z.src);
-  return s ? andDe(s) : d.and || '';
+  return s ? andarDe(s) : d.and || '';
 };
 const andares = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'andar' && o.dados).sort((a, b) => (+a.dados.ord || 0) - (+b.dados.ord || 0));
 const andNome = id => (id ? (OBJETOS_DA_MESA.m.get(id) || { dados: {} }).dados.n || 'Andar' : 'Térreo');
-const noAnd = o => andO(o) === (MAPA.and || '');
+const noAndarAtual = o => andarDoObjeto(o) === (MAPA.and || '');
 /* jogador e TV acompanham o andar do próprio personagem */
 function andAuto() {
   if (!SESSAO) return;
@@ -14,14 +14,14 @@ function andAuto() {
   if (!SESSAO.souMestre) {
     if (TV && MAPA.tvV && MAPA.tvV.an != null) a = MAPA.tvV.an;
     else {
-      const t = (TV ? null : aoeMeuTok()) || [...MAPA.toks.values()].find(t => (TV ? t.membro : tokMeu(t)));
-      a = t ? andDe(t) : '';
+      const t = (TV ? null : aoeMeuTok()) || [...MAPA.toks.values()].find(t => (TV ? t.membro : tokenEhMeu(t)));
+      a = t ? andarDe(t) : '';
     }
     if (a && !OBJETOS_DA_MESA.m.has(a)) a = '';
   }
-  if (a !== (MAPA.and || '')) andVai(a);
+  if (a !== (MAPA.and || '')) vaiAoAndar(a);
 }
-function andVai(a) {
+function vaiAoAndar(a) {
   a = a && OBJETOS_DA_MESA.m.has(a) ? a : '';
   if ((MAPA.and || '') === a) return;
   MAPA.and = a;
@@ -59,7 +59,7 @@ async function andBaixa(id) {
     ANDI.delete(id);
     return null;
   }
-  const i = okImg(r.data.grande) || '';
+  const i = imagemSegura(r.data.grande) || '';
   ANDI.set(id, { v: o.dados.iv, i });
   if ((MAPA.and || '') === id && $('#mapa')) mpRender();
   return i;
@@ -85,19 +85,19 @@ async function andGrava(o, img) {
     r = { error: e };
   }
   if (r && r.error) {
-    moErro(r.error);
+    erroNoObjeto(r.error);
     return false;
   }
   OBJETOS_DA_MESA.m.set(o.id, L);
   movMarca(o.id);
   if (img !== undefined) ANDI.set(o.id, { v: o.dados.iv, i: img || '' });
-  mpSend('obj', { o: L });
+  mandaParaMesa('obj', { o: L });
   moRender();
   return true;
 }
 function andModal() {
   const L = andares(),
-    n = a => [...MAPA.toks.values()].filter(t => andDe(t) === a).length,
+    n = a => [...MAPA.toks.values()].filter(t => andarDe(t) === a).length,
     li = (id, nm) =>
       `<div class="andl${(MAPA.and || '') === id ? ' on' : ''}"><button class="andn" data-a="andvai" data-v="${esc(id)}">` +
       (`<b>${esc(nm)}</b><small>${n(id)} token${n(id) === 1 ? '' : 's'}</small></button>` +
@@ -139,12 +139,12 @@ document.addEventListener('change', async e => {
       await mpDadosSalva(k, { and: t.value || undefined });
       MAPA.sel = null;
       mpToksRender();
-      sesAvisoTxt(mpInfo(k).nome + ' foi para ' + andNome(t.value) + '.');
+      sesAvisoTxt(infoDoToken(k).nome + ' foi para ' + andNome(t.value) + '.');
     }
     return;
   }
   if (t.dataset && t.dataset.andvai !== undefined) {
-    andVai(t.value);
+    vaiAoAndar(t.value);
     return;
   }
   if (!t.dataset || t.dataset.andimg === undefined || !t.files || !t.files[0]) return;
@@ -157,7 +157,7 @@ document.addEventListener('change', async e => {
       L = andares(),
       n = L.length + 1;
     if (await andGrava(o ? { id, dados: { ...o.dados, iv: Date.now() } } : { id: 'an' + uid(), dados: { n: n + 'º andar', ord: n, iv: Date.now() } }, u)) {
-      if (!id) andVai(andares().slice(-1)[0].id);
+      if (!id) vaiAoAndar(andares().slice(-1)[0].id);
       modal(andModal());
       mpRender();
     } else if (st) st.textContent = 'Não foi possível salvar o andar.';
@@ -178,7 +178,7 @@ const AURA_PRE = [
 ];
 /* com a ficha privada, os colegas não leem a aura dela: o app do dono põe só o efeito no token */
 function auraPub() {
-  if (SESSAO && sesCpr(SESSAO)) return;
+  if (SESSAO && mesaEhCyberpunk(SESSAO)) return;
   try {
     const t = SESSAO && aoeMeuTok(),
       m = SESSAO && sesMembros.find(x => x.user_id === usuarioLogado.id),
@@ -205,13 +205,13 @@ function auraPub() {
 }
 const auraDados = t => {
   const d = (t && t.dados) || {};
-  return [...(d.auras || []), ...(mpInfo(t).f ? [] : d.aup || [])];
+  return [...(d.auras || []), ...(infoDoToken(t).f ? [] : d.aup || [])];
 };
 function tokAuras(t) {
   const d = t.dados || {},
     L = [];
-  if (SESSAO && sesCpr(SESSAO)) return L;
-  const i = mpInfo(t),
+  if (SESSAO && mesaEhCyberpunk(SESSAO)) return L;
+  const i = infoDoToken(t),
     f = i.f;
   if (f && !d.auraAutoOff) {
     try {
@@ -237,7 +237,7 @@ function tokAuras(t) {
 }
 function auraSvBonus(alvo) {
   if (!SESSAO || !alvo) return { v: 0, n: '' };
-  const cel = mpCel(),
+  const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
   let best = { v: 0, n: '' };
   const aliado = t => !!(t.membro || (t.dono && SESSAO.mestre && t.dono !== SESSAO.mestre));
@@ -249,7 +249,7 @@ function auraSvBonus(alvo) {
         a.sv === 'car'
           ? (() => {
               try {
-                const f = mpInfo(src).f;
+                const f = infoDoToken(src).f;
                 return f ? Math.max(1, calc(f).m.car) : 0;
               } catch (e) {
                 return 0;
@@ -265,11 +265,17 @@ function auraSvBonus(alvo) {
 }
 /* resistências e imunidades que uma aura dá a quem está perto. A própria ficha de quem tem a aura já conta a dela */
 const auraPerto = (a, b, r) =>
-  (Math.hypot(a.x - b.x, a.y - b.y) / mpCel()) * (+gradeDoMapa().m || 1.5) - (((+a.tam || 1) + (+b.tam || 1)) / 2) * (+gradeDoMapa().m || 1.5) <= +r + 0.01;
+  (Math.hypot(a.x - b.x, a.y - b.y) / tamanhoDaCelula()) * (+gradeDoMapa().m || 1.5) - (((+a.tam || 1) + (+b.tam || 1)) / 2) * (+gradeDoMapa().m || 1.5) <=
+  +r + 0.01;
 function auraFontes(t) {
   if (!SESSAO || !MAPA.toks) return [];
   return [...MAPA.toks.values()].filter(
-    s => ladoDe(s) === ladoDe(t) && planoDe(s) === planoDe(t) && !incapDe(s) && !mpInfo(s).cond.includes('morto') && !(mpInfo(s).pv && mpInfo(s).pv[0] <= 0)
+    s =>
+      ladoDe(s) === ladoDe(t) &&
+      planoDe(s) === planoDe(t) &&
+      !incapDe(s) &&
+      !infoDoToken(s).cond.includes('morto') &&
+      !(infoDoToken(s).pv && infoDoToken(s).pv[0] <= 0)
   );
 }
 const auraRaio = x => {
@@ -283,7 +289,7 @@ function auraImune(t, k) {
   if (!rx) return '';
   try {
     for (const s of auraFontes(t)) {
-      const i = mpInfo(s),
+      const i = infoDoToken(s),
         c = auraDados(s).find(a => a && a.on !== false && rx.test(a.n) && auraPerto(s, t, a.r));
       if (c) return c.n + ' de ' + i.nome;
       if (!i.f || (s.dados || {}).auraAutoOff) continue;
@@ -308,18 +314,18 @@ const FXC = {
   fis: ['#e5e7eb', '#9ca3af', '#ffffff']
 };
 function fxCores(t) {
-  const k = semAc(String(t || '').toLowerCase());
-  for (const c in FXC) if (k.includes(semAc(c))) return c;
+  const k = tiraAcentos(String(t || '').toLowerCase());
+  for (const c in FXC) if (k.includes(tiraAcentos(c))) return c;
   return 'energ';
 }
-function fxPlay(e, remoto) {
+function mostraEfeitoVisual(e, remoto) {
   if (!e || !$('#mapaFx')) return;
-  if (!remoto) mpSend('fxa', e);
+  if (!remoto) mandaParaMesa('fxa', e);
   if (!efeitosVisuaisLigados()) return;
   const c = FXC[e.c] || FXC.energ,
     n = performance.now();
   const o = { ...e, cs: c, t0: n, ps: [] };
-  const cel = mpCel();
+  const cel = tamanhoDaCelula();
   const dur = { burst: 1000, cone: 950, linha: 750, proj: 0, slash: 380, cura: 1300, pulso: 900 }[e.k] || 900;
   if (e.k === 'proj') {
     const d = Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y);
@@ -370,7 +376,7 @@ function fxTick(now) {
   const z = MAPA.vw.z || 1;
   g.setTransform(dpr * z, 0, 0, dpr * z, dpr * MAPA.vw.x, dpr * MAPA.vw.y);
   g.globalCompositeOperation = 'source-over';
-  const cel = mpCel();
+  const cel = tamanhoDaCelula();
   EFEITOS_VISUAIS.L = EFEITOS_VISUAIS.L.filter(o => {
     const t = Math.max(0, (now - o.t0) / o.dur);
     if (t >= 1) return false;
@@ -385,7 +391,7 @@ function fxTick(now) {
     EFEITOS_VISUAIS.raf = 0;
   }
 }
-function fxDot(g, x, y, s, c, a) {
+function pontoDeLuz(g, x, y, s, c, a) {
   if (!(s > 0.1)) return;
   g.globalAlpha = Math.max(0, Math.min(1, a));
   const gr = g.createRadialGradient(x, y, 0, x, y, s);
@@ -404,8 +410,8 @@ function fxDraw(g, o, t, now, cel) {
     const x = o.x,
       y = o.y;
     if (o.k === 'burst') {
-      fxDot(g, x, y, o.r * Math.min(1, t * 4) * 0.9, c[1], (1 - t) * 0.9);
-      fxDot(g, x, y, o.r * Math.min(1, t * 2.5), c[0], (1 - t) * 0.6);
+      pontoDeLuz(g, x, y, o.r * Math.min(1, t * 4) * 0.9, c[1], (1 - t) * 0.9);
+      pontoDeLuz(g, x, y, o.r * Math.min(1, t * 2.5), c[0], (1 - t) * 0.6);
     }
     g.globalAlpha = Math.max(0, 1 - t);
     g.strokeStyle = c[0];
@@ -418,13 +424,13 @@ function fxDraw(g, o, t, now, cel) {
       g.arc(x, y, o.r * Math.max(0, ez - 0.25), 0, 6.283);
       g.stroke();
     }
-    o.ps.forEach(p => fxDot(g, x + Math.cos(p.an) * p.sp * ez, y + Math.sin(p.an) * p.sp * ez, p.s * (1.4 - t), p.c, 1 - t));
+    o.ps.forEach(p => pontoDeLuz(g, x + Math.cos(p.an) * p.sp * ez, y + Math.sin(p.an) * p.sp * ez, p.s * (1.4 - t), p.c, 1 - t));
   } else if (o.k === 'cone') {
     o.ps.forEach(p => {
       const tt = Math.max(0, (t - p.d) / (1 - p.d));
       if (tt <= 0) return;
       const e2 = 1 - Math.pow(1 - tt, 2);
-      fxDot(g, o.a.x + Math.cos(p.an) * p.sp * e2, o.a.y + Math.sin(p.an) * p.sp * e2, p.s * (1 + tt * 1.5), p.c, (1 - tt) * 0.95);
+      pontoDeLuz(g, o.a.x + Math.cos(p.an) * p.sp * e2, o.a.y + Math.sin(p.an) * p.sp * e2, p.s * (1 + tt * 1.5), p.c, (1 - tt) * 0.95);
     });
     g.globalAlpha = (1 - t) * 0.25;
     g.fillStyle = c[0];
@@ -478,7 +484,7 @@ function fxDraw(g, o, t, now, cel) {
       g.lineTo(ex, ey);
       g.stroke();
     }
-    fxDot(g, ex, ey, w * 1.2, c[1], al);
+    pontoDeLuz(g, ex, ey, w * 1.2, c[1], al);
   } else if (o.k === 'proj') {
     const el = Math.max(0, now - o.t0),
       fl = Math.min(1, el / o.fly),
@@ -497,13 +503,13 @@ function fxDraw(g, o, t, now, cel) {
       } else {
         for (let i = 0; i < 8; i++) {
           const q = Math.max(0, fl - i * 0.025);
-          fxDot(g, o.a.x + (o.b.x - o.a.x) * q, o.a.y + (o.b.y - o.a.y) * q, cel * (0.28 - i * 0.025), c[i % 3], 0.9 - i * 0.1);
+          pontoDeLuz(g, o.a.x + (o.b.x - o.a.x) * q, o.a.y + (o.b.y - o.a.y) * q, cel * (0.28 - i * 0.025), c[i % 3], 0.9 - i * 0.1);
         }
       }
     } else {
       const tt = (el - o.fly) / (o.dur - o.fly);
       const rr = cel * (o.seta ? 0.35 : 0.8);
-      fxDot(g, o.b.x, o.b.y, rr * Math.min(1, tt * 4), o.seta ? '#ffffff' : c[1], (1 - tt) * 0.9);
+      pontoDeLuz(g, o.b.x, o.b.y, rr * Math.min(1, tt * 4), o.seta ? '#ffffff' : c[1], (1 - tt) * 0.9);
       g.globalAlpha = 1 - tt;
       g.strokeStyle = o.seta ? '#fca5a5' : c[0];
       g.lineWidth = 2;
@@ -530,7 +536,7 @@ function fxDraw(g, o, t, now, cel) {
     o.ps.forEach(p => {
       const tt = Math.max(0, (t - p.d) / (1 - p.d));
       if (tt <= 0) return;
-      fxDot(g, o.x + p.x, o.y + p.y - p.v * tt, p.s * (1.5 - tt), p.c, Math.sin(tt * 3.1416));
+      pontoDeLuz(g, o.x + p.x, o.y + p.y - p.v * tt, p.s * (1.5 - tt), p.c, Math.sin(tt * 3.1416));
     });
     g.globalAlpha = (1 - t) * 0.8;
     g.strokeStyle = c[0];
@@ -543,13 +549,13 @@ function fxDraw(g, o, t, now, cel) {
 }
 function fxArea(A, tipo) {
   const c = fxCores(tipo),
-    cel = mpCel();
-  if (A.f === 'cone') fxPlay({ k: 'cone', a: A.a, b: A.b, c });
-  else if (A.f === 'linha') fxPlay({ k: 'linha', a: A.a, b: A.b, c, w: A.W || 0 });
+    cel = tamanhoDaCelula();
+  if (A.f === 'cone') mostraEfeitoVisual({ k: 'cone', a: A.a, b: A.b, c });
+  else if (A.f === 'linha') mostraEfeitoVisual({ k: 'linha', a: A.a, b: A.b, c, w: A.W || 0 });
   else if (A.f === 'cubo') {
     const L = Math.abs(A.b.x - A.a.x);
-    fxPlay({ k: 'burst', x: (A.a.x + A.b.x) / 2, y: (A.a.y + A.b.y) / 2, r: L * 0.7, c });
-  } else fxPlay({ k: 'burst', x: A.a.x, y: A.a.y, r: Math.max(cel * 0.6, Math.hypot(A.b.x - A.a.x, A.b.y - A.a.y)), c });
+    mostraEfeitoVisual({ k: 'burst', x: (A.a.x + A.b.x) / 2, y: (A.a.y + A.b.y) / 2, r: L * 0.7, c });
+  } else mostraEfeitoVisual({ k: 'burst', x: A.a.x, y: A.a.y, r: Math.max(cel * 0.6, Math.hypot(A.b.x - A.a.x, A.b.y - A.a.y)), c });
 }
 function mpToksRender() {
   if (typeof cpNetMesaRepinta === 'function') cpNetMesaRepinta();
@@ -566,10 +572,10 @@ function mpToksRender() {
       svRender();
     }, 0);
   }
-  const cel = mpCel(),
+  const cel = tamanhoDaCelula(),
     vivos = new Set();
   {
-    const cf = dinCfg(),
+    const cf = configDaLuz(),
       dk = cf.on
         ? [
             cf.amb,
@@ -582,16 +588,16 @@ function mpToksRender() {
             ...dinMeus().map(t => t.x + ',' + t.y + ',' + ((t.dados || {}).ve ?? '') + ',' + ((t.dados || {}).lz ?? ''))
           ].join('|')
         : 'off' + OBJETOS_DA_MESA.ver;
-    if (dk !== DIN.key) {
-      DIN.key = dk;
+    if (dk !== LUZ_DINAMICA.key) {
+      LUZ_DINAMICA.key = dk;
       dinAgenda();
     }
   }
   MAPA.toks.forEach(t => {
-    if ((t.oculto && !SESSAO.souMestre) || andDe(t) !== (MAPA.and || '')) return;
+    if ((t.oculto && !SESSAO.souMestre) || andarDe(t) !== (MAPA.and || '')) return;
     const inv = invTok(t),
       pvis = planoVis(t),
-      pl = plB(t);
+      pl = planoBase(t);
     if ((inv && !SESSAO.souMestre && !podeVerInv(t)) || !pvis) {
       if (MAPA.sel === t.id) MAPA.sel = null;
       return;
@@ -601,11 +607,11 @@ function mpToksRender() {
     vivos.add(t.id);
     let el = box.querySelector(`[data-tok="${CSS.escape(t.id)}"]`);
     {
-      const m = montDe(t);
+      const m = montariaDe(t);
       if (m) montSync(t, m);
     }
-    const i = mpInfo(t),
-      tv = i.imgMont ? Math.max(+t.tam || 1, +(montDe(t) || {}).tam || 1) : +t.tam || 1,
+    const i = infoDoToken(t),
+      tv = i.imgMont ? Math.max(+t.tam || 1, +(montariaDe(t) || {}).tam || 1) : +t.tam || 1,
       sz = tv * cel;
     MAPA.tv = MAPA.tv || new Map();
     MAPA.tv.set(t.id, tv);
@@ -615,7 +621,7 @@ function mpToksRender() {
       el.dataset.tok = t.id;
       box.appendChild(el);
     }
-    const ver = i.pub || mpPode(t),
+    const ver = i.pub || podeMexerNoToken(t),
       soBarra = !ver && !!(t.dados && t.dados.barra),
       pv = ver || soBarra ? i.pv : null,
       pct = pv ? Math.max(0, Math.min(100, (pv[0] / Math.max(1, pv[1])) * 100)) : null,
@@ -642,7 +648,7 @@ function mpToksRender() {
       ` class="tkr ${anelCls(i.anel)}" style="${anelVars(i.cor, i.anel)}">` +
       (`<div class="tki" style="` +
         (i.img
-          ? `background-image:url('${i.img}')${i.f && !i.f.tokImg && i.f.foto && i.img === okImg(i.f.foto) ? fotoBgEst(i.f) : ''}`
+          ? `background-image:url('${i.img}')${i.f && !i.f.tokImg && i.f.foto && i.img === imagemSegura(i.f.foto) ? fotoBgEst(i.f) : ''}`
           : `background:${esc(i.cor)}`) +
         (i.cond.includes('morto') || (pv && pv[0] <= 0) ? ';filter:grayscale(1) brightness(.7)' : '') +
         `">${i.img ? '' : esc(ini)}</div>`) +
@@ -652,13 +658,13 @@ function mpToksRender() {
             `</i>${tp ? `<i class="tmp" style="width:${tp}%"></i>` : ''}${soBarra ? '' : `<b>${pv[0]}/${pv[1]}${i.temp ? ' +' + i.temp : ''}</b>`}</span>`
           : '') +
         (ver && i.ca != null && !isNaN(i.ca) ? `<span class="tkca">${i.ca}</span>` : '') +
-        (altDe(t) ? `<span class="tkalt" title="Altura">↑${mtTxt(altDe(t))}</span>` : '') +
+        (alturaDe(t) ? `<span class="tkalt" title="Altura">↑${textoEmMetros(alturaDe(t))}</span>` : '') +
         (i.mont && !i.imgMont ? `<span class="tkmont" title="Montado">♞</span>` : '') +
         `<span` +
         (` class="tkn"` +
           (cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : '') +
           `>${t.dados && t.dados.trava ? '🔒 ' : ''}${esc(i.nome)}${t.oculto ? ' (oculto)' : ''}` +
-          `${inv && !SESSAO.souMestre && !tokMeu(t) ? ' 👁' : ''}${pl !== 'material' ? ' ' + planoN(pl)[2] : ''}</span>`));
+          `${inv && !SESSAO.souMestre && !tokenEhMeu(t) ? ' 👁' : ''}${pl !== 'material' ? ' ' + planoN(pl)[2] : ''}</span>`));
     if (el._h !== html) {
       el.innerHTML = html;
       el._h = html;
@@ -702,7 +708,7 @@ function mpToksRender() {
     el.classList.toggle('naarea', !!(MAPA.naArea && MAPA.naArea.has(t.id)));
     el.classList.toggle('sel', MAPA.sel === t.id);
     el.classList.toggle('msel', !!(MAPA.msel && MAPA.msel.has('tk:' + t.id)));
-    el.classList.toggle('meu', mpPode(t));
+    el.classList.toggle('meu', podeMexerNoToken(t));
     el.setAttribute('aria-label', i.nome);
     mpTokPos(t, el);
   });
@@ -714,9 +720,9 @@ function mpToksRender() {
 }
 function mpTokPos(t, el) {
   {
-    const m = montDe(t);
+    const m = montariaDe(t);
     if (m) montSync(t, m);
-    const r = cavDe(t);
+    const r = cavaleiroDe(t);
     if (r && r !== m) {
       montSync(r, t);
       mpTokPos(r);
@@ -724,14 +730,14 @@ function mpTokPos(t, el) {
   }
   el = el || document.querySelector(`#mapaToks [data-tok="${CSS.escape(t.id)}"]`);
   if (!el) return;
-  const s = ((MAPA.tv && MAPA.tv.get(t.id)) || +t.tam || 1) * mpCel();
+  const s = ((MAPA.tv && MAPA.tv.get(t.id)) || +t.tam || 1) * tamanhoDaCelula();
   el.style.transform = `translate(${t.x - s / 2}px,${t.y - s / 2}px)`;
   if (MAPA.sel === t.id) requestAnimationFrame(mpSelPos);
 }
-function mpSnap(t) {
+function encaixaNaGrade(t) {
   const g = gradeDoMapa();
-  if (!g.on || !snapOn() || MAPA.altSnap) return;
-  const c = mpCel(),
+  if (!g.on || !gradeImantada() || MAPA.altSnap) return;
+  const c = tamanhoDaCelula(),
     n = +t.tam || 1,
     ox = +g.ox || 0,
     oy = +g.oy || 0,
@@ -745,7 +751,7 @@ function mpReguaRender() {
   const w = larguraDoMapa(),
     h = alturaDoMapa(),
     g = gradeDoMapa(),
-    c = mpCel(),
+    c = tamanhoDaCelula(),
     z = MAPA.vw.z || 1;
   s.setAttribute('width', w);
   s.setAttribute('height', h);
@@ -760,7 +766,7 @@ function mpReguaRender() {
     if (x && (x.pts || x.a) && x.b) L.push(x);
   });
   const meuDesl = (() => {
-    const F_ = mpFicha(usuarioLogado && usuarioLogado.id);
+    const F_ = fichaDoMembro(usuarioLogado && usuarioLogado.id);
     return F_.c ? (F_.f && ehCpr(F_.f) ? F_.c.at.mov * 2 : +F_.c.desl || 0) : 0;
   })();
   s.innerHTML = L.map(r => {
@@ -791,7 +797,7 @@ function mpReguaRender() {
 function mpSelExtra(t, i, pode) {
   const d = t.dados || {},
     m = SESSAO.souMestre,
-    CPM = sesCpr(SESSAO);
+    CPM = mesaEhCyberpunk(SESSAO);
   let h = '',
     mx = '';
   if (pode && !i.ficha && CPM) {
@@ -922,12 +928,12 @@ function mpSelExtra(t, i, pode) {
       })
       .join(' · ')}</p>`;
   if (pode && MAPA.v2 !== false) {
-    const a = altDe(t),
+    const a = alturaDe(t),
       q = Math.min(20, Math.floor(a / 3));
     h +=
       `<div class="altl"><span>Altura</span><button class="btn sm ghost" data-a="mpalt" data-id="${esc(t.id)}" data-v="-1" aria-label="Descer"` +
       `${a ? '' : ' disabled'}>−</button>` +
-      (`<b>${a ? mtTxt(a) : 'no chão'}</b><button class="btn sm ghost" data-a="mpalt" data-id="${esc(t.id)}" data-v="1" aria-label="Subir">+</button>` +
+      (`<b>${a ? textoEmMetros(a) : 'no chão'}</b><button class="btn sm ghost" data-a="mpalt" data-id="${esc(t.id)}" data-v="1" aria-label="Subir">+</button>` +
         (a
           ? `<button class="btn sm" data-a="mpcai" data-id="${esc(t.id)}" title="Cai até o chão` +
             `${q ? ': ' + q + 'd6 de concussão e fica caído' : ''}">Cair${q ? ' (' + q + 'd6)' : ''}</button>`
@@ -935,7 +941,7 @@ function mpSelExtra(t, i, pode) {
         `</div>`);
   }
   h += efCardHTML(t, pode);
-  if (pode && dinCfg().on)
+  if (pode && configDaLuz().on)
     mx +=
       `<div class="mini" style="margin-top:10px"><div><label for="mpst-ve">Visão no escuro (m)</label><input id="mpst-ve" type="number" min="0"` +
       ` step="1.5" data-mpst="ve" data-id="${esc(t.id)}" value="${esc(d.ve ?? '')}" placeholder="${dinVe({ ...t, dados: { ...d, ve: undefined } })}">` +
@@ -946,7 +952,7 @@ function mpSelExtra(t, i, pode) {
     const dd = ['res', 'imu', 'vul']
       .map(k => {
         const T = [...new Set([...tiposDe((i.mon || {})[k]), ...tiposDe(d[k])])];
-        return T.length ? DEF_N[k] + ': ' + defTp({ t: T }) : '';
+        return T.length ? NOME_DA_DEFESA[k] + ': ' + textoDosTiposDeDano({ t: T }) : '';
       })
       .filter(Boolean)
       .join(' · ');
@@ -975,7 +981,7 @@ function mpSelExtra(t, i, pode) {
       `<label style="margin-top:10px">Segunda forma${i.ficha ? ' (transformação)' : ''}</label><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">` +
       (`<label class="btn sm" style="cursor:pointer">${MAPA.imgs2[t.id] ? 'Trocar imagem da 2ª forma' : 'Imagem da 2ª forma'}<input type="file"` +
         ` accept="image/*" data-mpimg2="${esc(t.id)}" hidden>`) +
-      (`</label>${MAPA.imgs2[t.id] ? `<img src="${okImg(MAPA.imgs2[t.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">` : ''}<input` +
+      (`</label>${MAPA.imgs2[t.id] ? `<img src="${imagemSegura(MAPA.imgs2[t.id])}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">` : ''}<input` +
         ` data-mpst="nome2" data-id="${esc(t.id)}" value="${esc(d.nome2 || '')}" placeholder="Nome da forma (ex.: Urso)" aria-label="Nome da` +
         (` 2ª forma" style="flex:1;min-width:140px">` +
           (MAPA.imgs2[t.id] || d.nome2
@@ -999,15 +1005,15 @@ function mpSelRender() {
   let h = '';
   if (!t && MAPA.selO && OBJETOS_DA_MESA.m.get(MAPA.selO)) h = mpAreaCard(OBJETOS_DA_MESA.m.get(MAPA.selO));
   if (t) {
-    const i = mpInfo(t),
-      pode = mpPode(t),
+    const i = infoDoToken(t),
+      pode = podeMexerNoToken(t),
       m = SESSAO.souMestre,
       ver = i.pub || pode;
     const topo =
       `<div class="mpsh"><b class="mpsn">${esc(i.nome)}</b>` +
       (t.oculto ? '<span class="mute" title="Oculto dos jogadores">🙈</span>' : '') +
       (ver && i.pv ? `<span class="mpsv"><b>PV</b> ${i.pv[0]}/${i.pv[1]}${i.temp ? ' <span style="color:#60a5fa">+' + i.temp + '</span>' : ''}</span>` : '') +
-      (ver && i.ca != null && !isNaN(i.ca) ? `<span class="mpsv"><b>${sesCpr(SESSAO) ? 'PB' : 'CA'}</b> ${i.ca}</span>` : '') +
+      (ver && i.ca != null && !isNaN(i.ca) ? `<span class="mpsv"><b>${mesaEhCyberpunk(SESSAO) ? 'PB' : 'CA'}</b> ${i.ca}</span>` : '') +
       `<button` +
       ` class="x" data-a="mpdesel" aria-label="Fechar">×</button>` +
       (`</div>
@@ -1033,8 +1039,8 @@ function mpSelRender() {
           `</div>`));
     const mais =
       (pode
-        ? `<div class="mpsl"><div class="tamg"><label>Tamanho ${tamSel(`data-mptam="${esc(t.id)}"`, t.tam, null, 'mp:' + t.id)}</label>` +
-          `${tamCx(t.tam, 'mp:' + t.id)}</div>` +
+        ? `<div class="mpsl"><div class="tamg"><label>Tamanho ${seletorDeTamanho(`data-mptam="${esc(t.id)}"`, t.tam, null, 'mp:' + t.id)}</label>` +
+          `${caixaDeTamanho(t.tam, 'mp:' + t.id)}</div>` +
           (MAPA.v2 !== false
             ? (m
                 ? `<label title="Decide quem provoca ataque de oportunidade em quem">🚩 Lado <select data-mplado="${esc(t.id)}">${[
@@ -1047,16 +1053,16 @@ function mpSelRender() {
                     .map(([k, n]) => `<option value="${k}"${((t.dados || {}).lado || '') === k ? ' selected' : ''}>${n}</option>`)
                     .join('')}</select>` + `</label>`
                 : '') +
-              (sesCpr(SESSAO)
+              (mesaEhCyberpunk(SESSAO)
                 ? ''
                 : `<label title="Em que plano de existência o token está">🌀 Plano <select data-mpplano="${esc(t.id)}">` +
-                  PLANOS.map(([k, n, ic]) => `<option value="${k}"${plB(t) === k ? ' selected' : ''}>${ic} ${n}</option>`).join('') +
+                  PLANOS.map(([k, n, ic]) => `<option value="${k}"${planoBase(t) === k ? ' selected' : ''}>${ic} ${n}</option>`).join('') +
                   `</select>` +
                   `</label>`) +
               (m && andares().length
                 ? `<label>Andar <select data-tkand="${esc(t.id)}">` +
                   [['', 'Térreo'], ...andares().map(o => [o.id, o.dados.n])]
-                    .map(([k, n]) => `<option value="${esc(k)}"${andDe(t) === k ? ' selected' : ''}>${esc(n)}</option>`)
+                    .map(([k, n]) => `<option value="${esc(k)}"${andarDe(t) === k ? ' selected' : ''}>${esc(n)}</option>`)
                     .join('') +
                   `</select>` +
                   `</label>`
@@ -1064,7 +1070,7 @@ function mpSelRender() {
               `${(() => {
                 const v = vinvDe(t),
                   cur = v ? String(+v.r || 0) : '';
-                return `${sesCpr(SESSAO) ? '' : `<label title="Enxerga criaturas invisíveis (Ver o Invisível, Visão da Verdade, percepção às cegas…)">👁 Vê invisível <select data-mpvinv="${esc(t.id)}">` + (`<option value=""${cur === '' ? ' selected' : ''}>Não</option><option value="0"${cur === '0' ? ' selected' : ''}>Sem limite</option>` + [3, 9, 18, 36].map(r => `<option value="${r}"${cur === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') + `</select>`) + `</label>`}`;
+                return `${mesaEhCyberpunk(SESSAO) ? '' : `<label title="Enxerga criaturas invisíveis (Ver o Invisível, Visão da Verdade, percepção às cegas…)">👁 Vê invisível <select data-mpvinv="${esc(t.id)}">` + (`<option value=""${cur === '' ? ' selected' : ''}>Não</option><option value="0"${cur === '0' ? ' selected' : ''}>Sem limite</option>` + [3, 9, 18, 36].map(r => `<option value="${r}"${cur === String(r) ? ' selected' : ''}>Até ${r} m</option>`).join('') + `</select>`) + `</label>`}`;
               })()}`
             : '') +
           `</div>`
@@ -1098,7 +1104,7 @@ function mpSelRender() {
         : mpSelExtra(t, i, pode);
     const AU = tokAuras(t),
       auH =
-        pode && MAPA.v2 !== false && !sesCpr(SESSAO)
+        pode && MAPA.v2 !== false && !mesaEhCyberpunk(SESSAO)
           ? `<div style="margin-top:8px"><label style="margin:0 0 4px">✨ Auras</label>` +
             (AU.length
               ? AU.map(
@@ -1246,7 +1252,7 @@ function mpMontar() {
   );
   if (window.ResizeObserver)
     new ResizeObserver(() => {
-      if (!MAPA.vw.ok) mpFit();
+      if (!MAPA.vw.ok) enquadraMapa();
     }).observe(mp);
   mpRender();
   if (!MAPA.carreg) {
@@ -1401,22 +1407,22 @@ function mpDown(e) {
   }
   const t0 = t;
   {
-    const m = t && !MAPA.regua && montDe(t);
-    if (m && mpPode(m) && !(m.dados && m.dados.trava)) {
+    const m = t && !MAPA.regua && montariaDe(t);
+    if (m && podeMexerNoToken(m) && !(m.dados && m.dados.trava)) {
       t = m;
       tk = document.querySelector(`#mapaToks [data-tok="${CSS.escape(m.id)}"]`) || tk;
     }
   } /* arrastar o cavaleiro montado leva a montaria (e ele junto) */
   if (MAPA.regua) {
     const w = mpMundo(e.clientX, e.clientY);
-    if (MAPA.rg && MAPA.rg.fim && Math.hypot(w.x - MAPA.rg.b.x, w.y - MAPA.rg.b.y) < mpCel() * 0.75) {
+    if (MAPA.rg && MAPA.rg.fim && Math.hypot(w.x - MAPA.rg.b.x, w.y - MAPA.rg.b.y) < tamanhoDaCelula() * 0.75) {
       MAPA.rg.pts.push(MAPA.rg.b);
       MAPA.rg.fim = false;
     } else MAPA.rg = { pts: [w], b: w };
     mpReguaRender();
     return;
   }
-  if (t && mpPode(t) && !(t.dados && t.dados.trava)) {
+  if (t && podeMexerNoToken(t) && !(t.dados && t.dados.trava)) {
     const w = mpMundo(e.clientX, e.clientY);
     MAPA.drag = { id: t.id, dx: t.x - w.x, dy: t.y - w.y, x0: t.x, y0: t.y, sx: t.x, sy: t.y, P: [[t.x, t.y]], moved: false, last: 0, o: t0.id };
     tk.classList.add('arr');
@@ -1505,13 +1511,13 @@ function mpMove(e) {
       const R_ = movRaio(t);
       if (R_ < 1) {
         MAPA.drag.bloq = true;
-        const V = velDe(t);
+        const V = deslocamentoDe(t);
         sesAvisoTxt(
           V.v
             ? '👣 Movimento esgotado neste turno.' +
-                (ecoTemAc(ecoDe(t)) ? ' Use 🏃 Disparada para andar mais.' : '') +
+                (ecoTemAc(economiaDe(t)) ? ' Use 🏃 Disparada para andar mais.' : '') +
                 (SESSAO.souMestre ? ' Para mover livre, desligue 🔒 Limites no painel.' : '')
-            : '👣 ' + mpInfo(t).nome + ' está ' + V.mot + ' e não pode se mover.'
+            : '👣 ' + infoDoToken(t).nome + ' está ' + V.mot + ' e não pode se mover.'
         );
         return;
       }
@@ -1526,7 +1532,7 @@ function mpMove(e) {
     t.y = w.y + MAPA.drag.dy;
     {
       const D = MAPA.drag;
-      if (D.P.length > 1 && Math.hypot(t.x - D.x0, t.y - D.y0) < mpCel() * 0.35) dragLimpa();
+      if (D.P.length > 1 && Math.hypot(t.x - D.x0, t.y - D.y0) < tamanhoDaCelula() * 0.35) dragLimpa();
       if (!D.q || Math.hypot(e.clientX - D.q[0], e.clientY - D.q[1]) > 6) {
         D.q = [e.clientX, e.clientY];
         clearTimeout(D.pt);
@@ -1553,7 +1559,7 @@ function mpMove(e) {
     const n = Date.now();
     if (n - MAPA.drag.last > 60) {
       MAPA.drag.last = n;
-      mpSend('mv', { id: t.id, x: t.x, y: t.y });
+      mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
     }
     return;
   }
@@ -1563,7 +1569,7 @@ function mpMove(e) {
     const n = Date.now();
     if (!MAPA.rg.t || n - MAPA.rg.t > 80) {
       MAPA.rg.t = n;
-      mpSend('rg', { u: usuarioLogado.id, n: sesNick(), pts: MAPA.rg.pts, b: MAPA.rg.b });
+      mandaParaMesa('rg', { u: usuarioLogado.id, n: sesNick(), pts: MAPA.rg.pts, b: MAPA.rg.b });
     }
     return;
   }
@@ -1638,14 +1644,14 @@ function mpUp(e) {
   if (MAPA.ad) {
     const d = MAPA.ad;
     MAPA.ad = null;
-    if (e.type !== 'pointercancel' && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) > mpCel() * 0.4) mpAreaCria(d);
+    if (e.type !== 'pointercancel' && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) > tamanhoDaCelula() * 0.4) mpAreaCria(d);
     mpObjsRender();
     return;
   }
   if (MAPA.rg && !MAPA.rg.fim) {
     MAPA.rg.fim = true;
     mpReguaRender();
-    mpSend('rg', { u: usuarioLogado.id, n: sesNick(), pts: MAPA.rg.pts, b: MAPA.rg.b });
+    mandaParaMesa('rg', { u: usuarioLogado.id, n: sesNick(), pts: MAPA.rg.pts, b: MAPA.rg.b });
     return;
   }
   if (MAPA.pan) {
@@ -1708,14 +1714,14 @@ async function mpDragFim(cancel) {
     return;
   }
   {
-    const m = montDe(t);
+    const m = montariaDe(t);
     if (m) {
       t.x = m.x;
       t.y = m.y;
       mpTokPos(t);
-      mpSend('mv', { id: t.id, x: t.x, y: t.y });
+      mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
       if (!cancel) {
-        sesAvisoTxt('♞ ' + mpInfo(t).nome + ' está montado: mova a montaria (' + nomeVisto(m) + ') ou desmonte.');
+        sesAvisoTxt('♞ ' + infoDoToken(t).nome + ' está montado: mova a montaria (' + nomeVisto(m) + ') ou desmonte.');
         MAPA.sel = m.id;
         mpToksRender();
       }
@@ -1726,12 +1732,12 @@ async function mpDragFim(cancel) {
     t.x = d.x0;
     t.y = d.y0;
     mpTokPos(t);
-    mpSend('mv', { id: t.id, x: t.x, y: t.y });
+    mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
     return;
   }
   t.x = Math.max(0, Math.min(larguraDoMapa(), t.x));
   t.y = Math.max(0, Math.min(alturaDoMapa(), t.y));
-  mpSnap(t);
+  encaixaNaGrade(t);
   if (muroSegura(t)) {
     const q = paredeCorta(t, d.sx, d.sy, t.x, t.y);
     t.x = q[0];
@@ -1744,14 +1750,14 @@ async function mpDragFim(cancel) {
   if (tg) {
     t.x = tg.x;
     t.y = tg.y;
-    mpSnap(t);
-    if ((tg.and || '') !== andDe(t)) mpDadosSalva(t, { and: tg.and || undefined });
+    encaixaNaGrade(t);
+    if ((tg.and || '') !== andarDe(t)) mpDadosSalva(t, { and: tg.and || undefined });
   }
   mpTokPos(t);
-  mpSend('mv', { id: t.id, x: t.x, y: t.y });
+  mandaParaMesa('mv', { id: t.id, x: t.x, y: t.y });
   if (tg) {
     mpFloat(t.id, '🌀 ' + (tg.n || 'Teleporte'), '#a855f7');
-    mpSend('fx', { tok: t.id, txt: '🌀 ' + (tg.n || 'Teleporte'), cor: '#a855f7' });
+    mandaParaMesa('fx', { tok: t.id, txt: '🌀 ' + (tg.n || 'Teleporte'), cor: '#a855f7' });
     if (MAPA.sel === t.id) mpSelRender();
   }
   const r = await tokCols(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() });

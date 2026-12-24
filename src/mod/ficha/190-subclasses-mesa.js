@@ -1,5 +1,5 @@
 function usosRestantes(f, c, id) {
-  const R_ = allRes(f, c).find(x => x.id === id);
+  const R_ = recursosDaFicha(f, c).find(x => x.id === id);
   return R_ ? { R_, resta: R_.max - (+(f.res || {})[id] || 0) } : { R_: null, resta: 0 };
 }
 function gastaUsos(id, q) {
@@ -22,8 +22,8 @@ function tiraCondicaoDoMedico(t) {
   const conds = ((t.dados || {}).cond || []).slice(),
     tira = CONDICOES_DO_MEDICO.find(k => conds.includes(k));
   if (!tira) return '';
-  if (mpPode(t)) mpDadosSalva(t, { cond: conds.filter(k => k !== tira) });
-  else sesAvisoTxt('Toque do Médico: ' + mpInfo(t).nome + ' perde a condição ' + condNm(tira) + ' (quem controla o token tira).');
+  if (podeMexerNoToken(t)) mpDadosSalva(t, { cond: conds.filter(k => k !== tira) });
+  else sesAvisoTxt('Toque do Médico: ' + infoDoToken(t).nome + ' perde a condição ' + nomeDaCondicao(tira) + ' (quem controla o token tira).');
   return tira;
 }
 
@@ -59,7 +59,7 @@ function reservaDeCuraHTML(f, c, id) {
 /* botões extras nas linhas de recurso (030-recursos-classe) */
 function protecaoArcanaAoConjurar(f, c, def, circulo) {
   if (!def || def.esc !== 'Abjuração' || !(circulo >= 1)) return;
-  const R_ = allRes(f, c).find(x => x.id === 'protecao');
+  const R_ = recursosDaFicha(f, c).find(x => x.id === 'protecao');
   if (!R_) return;
   f.res = f.res || {};
   if (!f.protArc) {
@@ -135,7 +135,7 @@ function forcaVital(f) {
   const r = rollExpr(bonusDeFuria(f) + 'd6'),
     v = Math.max(0, r.total);
   if (alvo) danoAplica(alvo.id, v, 'temp', 'Força Vital', true, true);
-  show({ label: '🌿 Força Vital' + (alvo ? ' · ' + mpInfo(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
+  show({ label: '🌿 Força Vital' + (alvo ? ' · ' + infoDoToken(alvo).nome : ''), total: '+' + v + ' temp.', det: esc(r.det || ''), mudo: true });
 }
 
 /* ---------- magias com ação bônus repetida enquanto durarem ----------

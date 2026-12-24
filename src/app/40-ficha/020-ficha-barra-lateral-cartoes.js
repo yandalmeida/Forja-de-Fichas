@@ -70,15 +70,15 @@ document.addEventListener('click', e => {
   } catch (x) {}
 });
 
-/* filtros da ficha: busca nas características (FTQ) e na lista de magias (MGF) — escondem linhas já desenhadas */
+/* filtros da ficha: busca nas características (FTQ) e na lista de magias (filtroDeMagias) — escondem linhas já desenhadas */
 let FTQ = '',
-  MGF = { q: '', k: '' };
+  filtroDeMagias = { q: '', k: '' };
 function ftFiltra() {
-  const q = semAc(FTQ.toLowerCase().trim()),
+  const q = tiraAcentos(FTQ.toLowerCase().trim()),
     R = $('#v-ficha');
   if (!R) return;
   R.querySelectorAll('.flmain .ft').forEach(x => {
-    x.hidden = !!q && !semAc(x.textContent.toLowerCase()).includes(q);
+    x.hidden = !!q && !tiraAcentos(x.textContent.toLowerCase()).includes(q);
   });
   R.querySelectorAll('.flmain .card').forEach(c => {
     const L = c.querySelectorAll('.ft');
@@ -88,12 +88,12 @@ function ftFiltra() {
 function mgFiltra() {
   const R = $('#v-ficha');
   if (!R) return;
-  const q = semAc(MGF.q.toLowerCase().trim()),
-    k = MGF.k,
+  const q = tiraAcentos(filtroDeMagias.q.toLowerCase().trim()),
+    k = filtroDeMagias.k,
     c = [...R.querySelectorAll('.flmain .card')].find(x => x.querySelector('[data-a=infomag]'));
   if (!c) return;
   c.querySelectorAll('.wp').forEach(w => {
-    const nm = semAc((w.querySelector('.rl2') || w).textContent.toLowerCase()),
+    const nm = tiraAcentos((w.querySelector('.rl2') || w).textContent.toLowerCase()),
       pr = !w.querySelector('[data-a=prep]') || w.querySelector('[data-a=prep].p1,[data-a=prep].p2'),
       tp = (w.querySelector('.rl2 small') || {}).textContent || '';
     w.hidden = (!!q && !nm.includes(q)) || (k === 'prep' && !pr) || (k && k !== 'prep' && !new RegExp('^' + k, 'i').test(tp));
@@ -109,7 +109,7 @@ document.addEventListener('input', e => {
     FTQ = e.target.value;
     ftFiltra();
   } else if (e.target.id === 'mg-q') {
-    MGF.q = e.target.value;
+    filtroDeMagias.q = e.target.value;
     mgFiltra();
   }
 });
@@ -121,7 +121,7 @@ document.addEventListener('click', e => {
 });
 function fladoHTML(f, c) {
   const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0)),
-    rs = allRes(f, c).filter(r => r.max > 0),
+    rs = recursosDaFicha(f, c).filter(r => r.max > 0),
     mv = String(c.desl).replace('.', ',');
   return (
     `<aside class="flado" aria-label="Resumo de ${esc(f.nome || '')}">
@@ -130,7 +130,7 @@ function fladoHTML(f, c) {
     `</b><i class="fl-bar"><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%"></u>` +
     (`</i>
  ` +
-      (soLeitura && f.id === RO_ID
+      (soLeitura && f.id === ID_SO_LEITURA
         ? ''
         : `<div class="fl-hp"><input class="fl-v" type="number" inputmode="numeric" min="0" placeholder="Valor" aria-label="Valor de dano ou cura">` +
           (`<button class="btn sm" data-a="flhp" data-v="d" style="color:var(--acc)">Dano</button><button class="btn sm" data-a="flhp" data-v="c"` +
@@ -202,7 +202,7 @@ function faixaDaFichaHTML(f) {
     `<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">` +
     conteudo +
     `</div>`;
-  if (soLeitura && f.id === RO_ID)
+  if (soLeitura && f.id === ID_SO_LEITURA)
     return caixa(
       `<span>👁 Ficha de <b>${esc(RO_INFO.dono || 'um amigo')}</b>, somente leitura. Você pode rolar dados, mas não editar.</span>` +
         `<button class="btn sm" data-a="versair">${RO_INFO.volta === 'sessao' ? 'Voltar à sessão' : 'Voltar às minhas fichas'}</button>`
@@ -510,13 +510,13 @@ function renderFicha() {
           ? f.armas
               .map((x, i) => {
                 if (x.ativa === false) return '';
-                const k = atkOf(f, x, c),
+                const k = contaDoAtaque(f, x, c),
                   X = xtraDe(f, c, x, k);
                 return (
                   `<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}` +
                   (k.pr ? '' : ' · <b style="color:var(--acc)">sem proficiência</b>') +
                   (x.flag === 'f' ? ' · acuidade' : x.flag === 'r' ? ' · à distância' : '') +
-                  ((x.props || []).length ? ' · ' + x.props.map(p => (WPROPS.find(y => y[0] === p) || [0, p])[1].toLowerCase()).join(', ') : '') +
+                  ((x.props || []).length ? ' · ' + x.props.map(p => (PROPRIEDADES_DA_ARMA.find(y => y[0] === p) || [0, p])[1].toLowerCase()).join(', ') : '') +
                   ([...new Set([...X.labsA, ...X.labs])].length
                     ? `<span style="display:block;color:var(--gold)">+ ${esc([...new Set([...X.labsA, ...X.labs])].join(', '))}` +
                       (X.hitD.length ? ' (+' + esc(X.hitD.join('+')) + ' no acerto)' : '') +
@@ -618,7 +618,7 @@ function renderFicha() {
   ${feLista(f, '')}<div style="margin-top:10px">${feBot('', 'Adicionar característica')}</div>${feRemHTML(f, '')}</div>`) +
       `</div></div>`;
   } else if (abaDaFicha === 'magias') {
-    const dc0 = defCls(f, c);
+    const dc0 = classeQueConjura(f, c);
     const psiH = artHTML(f, c) + talMagHTML(f) + invHTML(f, c) + faceHTML(f, c) + psiHTML(f, c) + manHTML(f, c);
     if (psiH) h += psiH;
     if (ehSw(f)) h += swPontosHTML(f, c);
@@ -705,7 +705,7 @@ function renderFicha() {
 `) +
       `  <div class="card">` +
       `<h3>${ehSw(f) ? 'Poderes conhecidos' : 'Lista de magias'} <button class="btn sm pri" data-a="catmag">+ Catálogo</button>` +
-      (`</h3><div class="mgbar"><input id="mg-q" type="search" placeholder="${ehSw(f) ? 'Procurar poder' : 'Procurar magia'}" value="${esc(MGF.q)}"` +
+      (`</h3><div class="mgbar"><input id="mg-q" type="search" placeholder="${ehSw(f) ? 'Procurar poder' : 'Procurar magia'}" value="${esc(filtroDeMagias.q)}"` +
         ` autocomplete="off" aria-label="Procurar magia">`) +
       `<div class="chips">${[
         ['', 'Todas'],
@@ -714,7 +714,7 @@ function renderFicha() {
         ['Ação bônus', 'Bônus'],
         ['Reação', 'Reação']
       ]
-        .map(([k, n]) => `<button class="chip${MGF.k === k ? ' on' : ''}" data-a="mgk" data-v="${k}">${n}</button>`)
+        .map(([k, n]) => `<button class="chip${filtroDeMagias.k === k ? ' on' : ''}" data-a="mgk" data-v="${k}">${n}</button>`)
         .join('')}</div>` +
       `</div><p class="mute dica" style="font-size:13px;margin:0 0 8px"><span class="dot p1" style="display:inline-block;vertical-align:middle;pointer-events:none">` +
       `</span> preparada · <span class="dot livre on" style="display:inline-block;vertical-align:middle;pointer-events:none">` +
@@ -726,7 +726,7 @@ function renderFicha() {
               ? `<div style="margin-bottom:10px"><b class="mute" style="font-size:13px">${nv ? nv + 'º CÍRCULO' : ehSw(f) ? 'À VONTADE' : 'TRUQUES'}</b>` +
                   l
                     .map(m => {
-                      const d = spDef(f, m.nome);
+                      const d = magiaDoCatalogo(f, m.nome);
                       return (
                         `<div class="wp" style="grid-template-columns:28px 28px minmax(0,1fr) auto 32px">` +
                         (nv
@@ -822,8 +822,8 @@ function renderFicha() {
       (`</optgroup>` +
         `${(() => {
           // as da Oficina do SW5e entram pela lista do SW5e (swEquipAddHTML), não aqui
-          const W = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'arma' && !ehHbSw(h)),
-            E = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e' && !ehHbSw(h));
+          const W = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'arma' && !ehCriacaoSw(h)),
+            E = Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === 'armd' && h.cat === 'e' && !ehCriacaoSw(h));
           return W.length || E.length
             ? `<optgroup label="Homebrew (Oficina)">` +
                 W.map(h => `<option value="h${esc(h.id)}">⚔ ${esc(h.nome || 'Arma')} (${esc(h.dado || '')})</option>`).join('') +
@@ -904,7 +904,7 @@ function renderFicha() {
       (`</label>` +
         (f.foto
           ? '<button class="btn ghost" data-a="fotoaj"' +
-            (FAJ === f.id ? ' aria-pressed="true"' : '') +
+            (fotoEnquadrada === f.id ? ' aria-pressed="true"' : '') +
             '>Ajustar enquadramento</button><button class="btn ghost" data-a="fotorm" style="color:var(--acc)">Remover</button>'
           : '') +
         `</div>`) +
@@ -1027,7 +1027,7 @@ function renderFicha() {
       if (mr) mr.outerHTML = fladoHTML(f, c);
     }
   }
-  if (soLeitura && f.id === RO_ID)
+  if (soLeitura && f.id === ID_SO_LEITURA)
     alvoEl.querySelectorAll('input,select,textarea').forEach(e => {
       e.disabled = true;
     });
@@ -1041,7 +1041,7 @@ const mudaFicha = fn => {
 };
 function caXHTML(f) {
   const L = f.caX || [],
-    F_ = (f.feats || []).filter(x => +x.ca && (!x.g || feVale(f, x)));
+    F_ = (f.feats || []).filter(x => +x.ca && (!x.g || caracteristicaVale(f, x)));
   return (
     `<div style="margin-top:12px"><label>Bônus de CA de talentos, dádivas e efeitos</label>
  ` +

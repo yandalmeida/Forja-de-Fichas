@@ -204,7 +204,7 @@ function psiInfo(f, c) {
   if (!cl) return null;
   const n = +cl.n,
     s = REGRAS_DND.subDe(cl);
-  const r = allRes(f, c).find(x => x.id === 'psi'),
+  const r = recursosDaFicha(f, c).find(x => x.id === 'psi'),
     max = r ? r.max : 0,
     left = max - Math.min(max, +(f.res.psi || 0));
   return {

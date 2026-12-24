@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
     W(900)
     ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
@@ -64,19 +64,19 @@ with sync_playwright() as p:
     ok('jogadora nao ve o nome de quem esta em outro andar',pode(P,"nomeVisto(MAPA.toks.get('tO'))")=='Criatura não vista')
     ok('parede do andar vale so nele',pode(G,"[cobertura({id:'x',x:315,y:315,tam:1,dados:{and:MAPA.and}},{id:'y',x:525,y:315,tam:1,dados:{and:MAPA.and}},1),cobertura({id:'x',x:315,y:315,tam:1,dados:{}},{id:'y',x:525,y:315,tam:1,dados:{}},1)].join()")=='9,0')
     # escada: entrada no andar, saida no terreo
-    E(G,"act.mptp();tpDown({x:315,y:595})");W(200);E(G,"andVai('')");W(300);E(G,"tpDown({x:735,y:735})");W(500);d=json.loads(E(G,"JSON.stringify(passagensDoMapa()[0].dados)"));ok('escada liga os dois andares, ida e volta',d['and']==a and d['b']['and']=='' and d['ida']==True and d['n'].startswith('Escada'),d);E(G,"act.mptp()")
+    E(G,"act.mptp();tpDown({x:315,y:595})");W(200);E(G,"vaiAoAndar('')");W(300);E(G,"tpDown({x:735,y:735})");W(500);d=json.loads(E(G,"JSON.stringify(passagensDoMapa()[0].dados)"));ok('escada liga os dois andares, ida e volta',d['and']==a and d['b']['and']=='' and d['ida']==True and d['n'].startswith('Escada'),d);E(G,"act.mptp()")
     P.evaluate("()=>document.querySelector('#mapa').scrollIntoView({block:'center'})");tk(P,'tA',315,315);W(300)
     P.evaluate("s=>window.__ev(s)","(()=>{const t=MAPA.toks.get('tA');MAPA.drag={id:'tA',x0:t.x,y0:t.y,moved:true};t.x=315;t.y=595;return mpDragFim(false)})()");W(900)
-    q=pode(P,"(()=>{const t=MAPA.toks.get('tA');return [andDe(t),t.x,t.y,MAPA.and].join()})()");ok('pisar na escada troca de andar',q==',735,735,',q);ok('mapa da jogadora acompanha',P.locator('#mapaToks .tok').count()==4)
+    q=pode(P,"(()=>{const t=MAPA.toks.get('tA');return [andarDe(t),t.x,t.y,MAPA.and].join()})()");ok('pisar na escada troca de andar',q==',735,735,',q);ok('mapa da jogadora acompanha',P.locator('#mapaToks .tok').count()==4)
     # nevoa por andar
-    E(G,"MAPA.fogAb=true;mpFogOk().on=true;MAPA.fog.bits.fill(0);mpFogSalva()");W(900);ok('nevoa do terreo',pode(P,"!!(MAPA.fog&&MAPA.fog.on)")==True);E(G,"MAPA.fogAb=false;andVai('%s')"%a);W(300);ok('andar de cima sem nevoa',pode(G,"!!(MAPA.fog&&MAPA.fog.on)")==False)
-    E(G,"MAPA.fogAb=true;mpFogOk().on=true;MAPA.fog.bits.fill(1);mpFogSalva()");W(900);E(G,"MAPA.fogAb=false;andVai('')");W(200);ok('cada andar guarda a sua',pode(G,"MAPA.fog.on&&MAPA.fog.bits[0]")==0 and pode(G,"(OBJETOS_DA_MESA.m.get('%s').dados.fog||'').length"%a)>10);E(G,"mpFogOk().on=false;mpFogSalva()");W(700)
+    E(G,"MAPA.fogAb=true;mpFogOk().on=true;MAPA.fog.bits.fill(0);mpFogSalva()");W(900);ok('nevoa do terreo',pode(P,"!!(MAPA.fog&&MAPA.fog.on)")==True);E(G,"MAPA.fogAb=false;vaiAoAndar('%s')"%a);W(300);ok('andar de cima sem nevoa',pode(G,"!!(MAPA.fog&&MAPA.fog.on)")==False)
+    E(G,"MAPA.fogAb=true;mpFogOk().on=true;MAPA.fog.bits.fill(1);mpFogSalva()");W(900);E(G,"MAPA.fogAb=false;vaiAoAndar('')");W(200);ok('cada andar guarda a sua',pode(G,"MAPA.fog.on&&MAPA.fog.bits[0]")==0 and pode(G,"(OBJETOS_DA_MESA.m.get('%s').dados.fog||'').length"%a)>10);E(G,"mpFogOk().on=false;mpFogSalva()");W(700)
     # gatilho no outro andar nao dispara
     E(G,"moSalva({id:'gat1',tipo:'gat',oculto:true,dados:{x:525,y:595,q:1,n:'Teto',dano:'1d6',and:'%s',quem:'todos'}})"%a);W(300);hp=pode(G,"MAPA.toks.get('tG').dados.hp");tk(G,'tG',385,595);tk(G,'tG',665,595);W(400);ok('armadilha de outro andar nao dispara',pode(G,"MAPA.toks.get('tG').dados.hp")==hp)
     # desfazer nao muda de andar
-    E(G,"obGrava('nota',()=>moApaga(['mu9']));andVai('')");W(300);E(G,"obVolta()");W(400);ok('desfazer devolve ao andar certo',pode(G,"OBJETOS_DA_MESA.m.get('mu9').dados.and")==a,pode(G,"JSON.stringify(OBJETOS_DA_MESA.m.get('mu9'))"))
+    E(G,"obGrava('nota',()=>moApaga(['mu9']));vaiAoAndar('')");W(300);E(G,"obVolta()");W(400);ok('desfazer devolve ao andar certo',pode(G,"OBJETOS_DA_MESA.m.get('mu9').dados.and")==a,pode(G,"JSON.stringify(OBJETOS_DA_MESA.m.get('mu9'))"))
     # cena com andares
-    E(G,"mpDadosSalva(MAPA.toks.get('tG'),{and:'%s'})"%a);W(300);G.evaluate("()=>window.__ev(\"cenaSalva('Torre')\")");W(900);ok('cena guarda a imagem do andar',pode(G,"[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='cand').length")==1);E(G,"act.andapaga({dataset:{v:'%s',ok:1}})"%a);W(900);ok('apagar o andar leva paredes e devolve os tokens',pode(G,"[andares().length,muros().length,andDe(MAPA.toks.get('tG'))].join()")=='0,0,' and pode(G,"!!OBJETOS_DA_MESA.m.get('mu9')")==False,pode(G,"[andares().length,muros().length,andDe(MAPA.toks.get('tG'))].join()"));E(G,"closeModal()")
-    G.evaluate("()=>window.__ev(\"cenaCarrega(cenas()[0].id)\")");W(2500);q=json.loads(E(G,"JSON.stringify({n:andares().map(o=>o.dados.n),w:muros(andares()[0].id).length,g:andNome(andDe([...MAPA.toks.values()].find(t=>t.nome==='Goblin'))),i:(ANDI.get(andares()[0].id)||{}).i?1:0,tp:passagensDoMapa().length&&tpAA(passagensDoMapa()[0].dados)===andares()[0].id})"));ok('carregar a cena refaz o andar inteiro',q=={'n':['1º andar'],'w':1,'g':'1º andar','i':1,'tp':True},q)
+    E(G,"mpDadosSalva(MAPA.toks.get('tG'),{and:'%s'})"%a);W(300);G.evaluate("()=>window.__ev(\"cenaSalva('Torre')\")");W(900);ok('cena guarda a imagem do andar',pode(G,"[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='cand').length")==1);E(G,"act.andapaga({dataset:{v:'%s',ok:1}})"%a);W(900);ok('apagar o andar leva paredes e devolve os tokens',pode(G,"[andares().length,muros().length,andarDe(MAPA.toks.get('tG'))].join()")=='0,0,' and pode(G,"!!OBJETOS_DA_MESA.m.get('mu9')")==False,pode(G,"[andares().length,muros().length,andarDe(MAPA.toks.get('tG'))].join()"));E(G,"closeModal()")
+    G.evaluate("()=>window.__ev(\"cenaCarrega(cenas()[0].id)\")");W(2500);q=json.loads(E(G,"JSON.stringify({n:andares().map(o=>o.dados.n),w:muros(andares()[0].id).length,g:andNome(andarDe([...MAPA.toks.values()].find(t=>t.nome==='Goblin'))),i:(ANDI.get(andares()[0].id)||{}).i?1:0,tp:passagensDoMapa().length&&andarDeEntrada(passagensDoMapa()[0].dados)===andares()[0].id})"));ok('carregar a cena refaz o andar inteiro',q=={'n':['1º andar'],'w':1,'g':'1º andar','i':1,'tp':True},q)
     ok('sem erros de script',not errs,errs);b.close()
 print(F);sys.exit(1 if F[1] else 0)

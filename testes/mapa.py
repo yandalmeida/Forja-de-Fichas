@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
     W(900)
     ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     # importar mapa
     mapa={'format':.3,'resolution':{'map_origin':{'x':0,'y':0},'map_size':{'x':20,'y':10},'pixels_per_grid':40},'line_of_sight':[[{'x':2,'y':2},{'x':5,'y':2},{'x':8,'y':2},{'x':8,'y':6}]],'objects_line_of_sight':[[{'x':12,'y':1},{'x':12,'y':3}]],'portals':[{'position':{'x':8,'y':7},'bounds':[{'x':8,'y':6},{'x':8,'y':7}],'closed':True}],'lights':[{'position':{'x':4,'y':4},'range':8,'color':'ffffffff'}],'image':png(800,400)}
     arq=os.path.join(SAIDA,'m.dd2vtt');open(arq,'w').write(json.dumps(mapa));E(G,"act.mpmapa()");G.set_input_files('#mp-vtt',arq);W(2500)
-    q=json.loads(E(G,"JSON.stringify({w:larguraDoMapa(),h:alturaDoMapa(),c:mpCel(),m:muros().length,p:muros().filter(o=>o.dados.porta).length,pts:(muros().find(o=>o.dados.pts.length>2)||{dados:{}}).dados.pts,l:luzes().map(o=>o.dados),on:dinCfg().on})"))
+    q=json.loads(E(G,"JSON.stringify({w:larguraDoMapa(),h:alturaDoMapa(),c:tamanhoDaCelula(),m:muros().length,p:muros().filter(o=>o.dados.porta).length,pts:(muros().find(o=>o.dados.pts.length>2)||{dados:{}}).dados.pts,l:luzes().map(o=>o.dados),on:configDaLuz().on})"))
     ok('tamanho e grade certos',q['w']==800 and q['h']==400 and q['c']==40,q);ok('paredes e porta',q['m']==3 and q['p']==1 and q['on'],q);ok('ponto no meio da reta sai',q['pts']==[[80,80],[320,80],[320,240]],q['pts']);ok('luz em metros, metade fraca',[(x['r'],x['r2'],x['x']) for x in q['l']]==[(6,6,160)],q['l'])
     W(800);ok('jogadora recebe mapa e paredes',pode(P,"larguraDoMapa()+'|'+muros().length")=='800|3',pode(P,"larguraDoMapa()+'|'+muros().length"));open(arq,'w').write('isto nao');E(G,"act.mpmapa()");G.set_input_files('#mp-vtt',arq);W(500);ok('arquivo errado explica','não é um arquivo Universal VTT' in G.locator('#mp-st').inner_text(),G.locator('#mp-st').inner_text());E(G,"closeModal()")
     ok('ninguem fica fora do mapa novo',pode(G,"[...MAPA.toks.values()].every(t=>t.x<=larguraDoMapa()&&t.y<=alturaDoMapa())")==True)

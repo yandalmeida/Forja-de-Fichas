@@ -166,7 +166,7 @@ function itensDaLoja() {
         (wpProps(x[0]).length
           ? ' · ' +
             wpProps(x[0])
-              .map(p => (WPROPS.find(q => q[0] === p) || [p, p])[1])
+              .map(p => (PROPRIEDADES_DA_ARMA.find(q => q[0] === p) || [p, p])[1])
               .join(', ')
           : '')
     })
@@ -183,7 +183,7 @@ function itensDaLoja() {
         ic: '🛡',
         pr: PRECO_ARMADURAS[k] ?? 10,
         en: nomeEmIngles('armadura', k),
-        kg: ARMKG[k] || 0,
+        kg: PESO_DA_ARMADURA[k] || 0,
         r:
           'CA ' +
           v[1] +
@@ -245,12 +245,12 @@ function nomeEmIngles(tipo, chave) {
   return E.en[chave] || '';
 }
 function itensFiltradosDaLoja() {
-  const q = semAc(LOJA.q.toLowerCase().trim());
+  const q = tiraAcentos(LOJA.q.toLowerCase().trim());
   return itensDaLoja().filter(
     x =>
       (LOJA.cat === 'tudo' || x.cat === LOJA.cat || (LOJA.cat === 'armad' && x.kind === 'i' && x.base === 'a')) &&
       (!LOJA.rar || x.rar === LOJA.rar) &&
-      (!q || semAc((x.n + ' ' + x.r + ' ' + (x.en || '')).toLowerCase()).includes(q))
+      (!q || tiraAcentos((x.n + ' ' + x.r + ' ' + (x.en || '')).toLowerCase()).includes(q))
   );
 }
 function moedasDaFicha(f) {

@@ -4,7 +4,7 @@
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem a ficha baixada, a provisória carrega o módulo e chama a de verdade em seguida), as que não estão em
    FICHA_SEMPRE não fazem nada. */
-const FICHA_SEMPRE = new Set(['renderFicha', 'frAbre', 'renderLu', 'renderCat', 'renderFtp', 'renderPerp', 'tfeRender', 'invVer']);
+const FICHA_SEMPRE = new Set(['renderFicha', 'abreFichaRapida', 'renderLu', 'renderCat', 'renderFtp', 'renderPerp', 'tfeRender', 'invVer']);
 let fichaCarregando = null;
 function carregaFicha() {
   return fichaCarregando || (fichaCarregando = modulo('ficha').catch(e => ((fichaCarregando = null), Promise.reject(e))));
@@ -241,8 +241,8 @@ function abateAvisa(...a) {
 function abateRecebe(...a) {
   return fichaChama('abateRecebe', a);
 }
-function areaSp(...a) {
-  return fichaChama('areaSp', a);
+function areaDaMagia(...a) {
+  return fichaChama('areaDaMagia', a);
 }
 function castMenu(...a) {
   return fichaChama('castMenu', a);
@@ -259,8 +259,8 @@ function doCast(...a) {
 function formaTok(...a) {
   return fichaChama('formaTok', a);
 }
-function frAbre(...a) {
-  return fichaChama('frAbre', a);
+function abreFichaRapida(...a) {
+  return fichaChama('abreFichaRapida', a);
 }
 function invVer(...a) {
   return fichaChama('invVer', a);
@@ -277,4 +277,4 @@ function renderPerp(...a) {
 function tfeRender(...a) {
   return fichaChama('tfeRender', a);
 }
-/* exported carregaFicha, abateAvisa, abateRecebe, areaSp, castMenu, combateAcabouNaMinhaFicha, condProcessa, doCast, formaTok, frAbre, invVer, renderCat, renderLu, renderPerp, tfeRender */
+/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, castMenu, combateAcabouNaMinhaFicha, condProcessa, doCast, formaTok, abreFichaRapida, invVer, renderCat, renderLu, renderPerp, tfeRender */

@@ -248,7 +248,7 @@ async function somAplica() {
   const muda = !!MUSICA.cur !== !!key;
   MUSICA.cur = key;
   somPara();
-  if (muda && view === 'sessao' && sesAba === 'mapa') renderSessaoBar();
+  if (muda && view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
   if (!key || !MUSICA.ok) return;
   const pos = (+d.pos || 0) + Math.max(0, (Date.now() - (+d.t0 || Date.now())) / 1000);
   MUSICA.loop = !!d.loop;
@@ -401,7 +401,7 @@ function relAtualiza() {
   const c = $('#relChip'),
     r = objetoDeAmbiente('rel');
   if (c && r) c.textContent = relTxt(r.dados);
-  else if (!!c !== !!r && view === 'sessao' && sesAba === 'mapa') renderSessaoBar();
+  else if (!!c !== !!r && view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
 }
 function relHTML() {
   const r = objetoDeAmbiente('rel'),
@@ -445,7 +445,7 @@ function relGrava(min, extra) {
 /* o descanso do grupo segue as regras do sistema da mesa: no Cyberpunk não há descanso curto ou longo, e sim dias de descanso
    (cura PV igual à TCO por dia, cpsDescanso em cpr-abas/025); no D&D e no SW5e, curto e longo */
 function botoesDeDescansoDoGrupo() {
-  if (sesCpr(SESSAO)) return '<button class="btn sm" data-a="grupodesc" data-v="dia">🌙 Um dia de descanso do grupo</button>';
+  if (mesaEhCyberpunk(SESSAO)) return '<button class="btn sm" data-a="grupodesc" data-v="dia">🌙 Um dia de descanso do grupo</button>';
   return (
     '<button class="btn sm" data-a="grupodesc" data-v="curto">🌙 Descanso curto do grupo</button>' +
     '<button class="btn sm" data-a="grupodesc" data-v="longo">🌙 Descanso longo do grupo</button>'
@@ -521,7 +521,7 @@ function climaLoop() {
     CLIMA.k = null;
     return;
   }
-  if (document.hidden || view !== 'sessao' || sesAba !== 'mapa') {
+  if (document.hidden || view !== 'sessao' || abaDaSessao !== 'mapa') {
     CLIMA.raf = requestAnimationFrame(climaLoop);
     return;
   }
@@ -696,7 +696,7 @@ function tabModalHTML() {
 }
 
 /* ---- névoa dinâmica: paredes, portas, luzes e visão ---- */
-const dinCfg = () => {
+const configDaLuz = () => {
   const o = SESSAO && OBJETOS_DA_MESA.m.get('din-' + SESSAO.id);
   return (o && o.dados) || { on: false, amb: 'escuro' };
 };
@@ -755,7 +755,7 @@ function dinPath(x, P, k) {
 function dinVe(t) {
   const d = t.dados || {};
   if (d.ve !== undefined && d.ve !== '') return Math.max(0, +d.ve || 0);
-  const i = mpInfo(t);
+  const i = infoDoToken(t);
   if (i.f) {
     const T = tracosDe(i.f),
       tf = tfAtiva(i.f);
@@ -769,10 +769,10 @@ function dinVe(t) {
 }
 function dinMeus() {
   if (!SESSAO) return [];
-  if (TV) return [...MAPA.toks.values()].filter(t => !!t.membro && andDe(t) === (MAPA.and || ''));
+  if (TV) return [...MAPA.toks.values()].filter(t => !!t.membro && andarDe(t) === (MAPA.and || ''));
   const M = SESSAO.souMestre;
   return [...MAPA.toks.values()].filter(
-    t => andDe(t) === (MAPA.and || '') && (M ? MAPA.dinVerJog && !!t.membro : t.dono === usuarioLogado.id || t.membro === usuarioLogado.id)
+    t => andarDe(t) === (MAPA.and || '') && (M ? MAPA.dinVerJog && !!t.membro : t.dono === usuarioLogado.id || t.membro === usuarioLogado.id)
   );
 }
 function dinMask() {
@@ -781,9 +781,9 @@ function dinMask() {
     k = Math.min(1, 2048 / Math.max(w, h)),
     W = Math.ceil(w * k),
     H = Math.ceil(h * k),
-    cfg = dinCfg(),
+    cfg = configDaLuz(),
     S = dinSegs(),
-    c = mpCel(),
+    c = tamanhoDaCelula(),
     mpc = c / (+gradeDoMapa().m || 1.5);
   const M = document.createElement('canvas');
   M.width = W;
@@ -829,7 +829,7 @@ function dinMask() {
 function dinRender() {
   const cv = $('#mapaDin');
   if (!cv) return;
-  const cfg = dinCfg(),
+  const cfg = configDaLuz(),
     M = SESSAO && SESSAO.souMestre,
     w = larguraDoMapa(),
     h = alturaDoMapa();
@@ -848,26 +848,26 @@ function dinRender() {
   cv.hidden = false;
   const x = cv.getContext('2d');
   const ek = SESSAO.id + '|' + W + 'x' + H + '|' + (MAPA.meta && MAPA.meta.iv) + '|' + (MAPA.and || '');
-  if (DIN.expK !== ek) {
-    DIN.expK = ek;
-    DIN.mem = DIN.mem || new Map();
-    DIN.exp = DIN.mem.get(ek);
-    if (!DIN.exp) {
-      DIN.exp = document.createElement('canvas');
-      DIN.exp.width = W;
-      DIN.exp.height = H;
-      if (DIN.mem.size > 5) DIN.mem.delete(DIN.mem.keys().next().value);
-      DIN.mem.set(ek, DIN.exp);
+  if (LUZ_DINAMICA.expK !== ek) {
+    LUZ_DINAMICA.expK = ek;
+    LUZ_DINAMICA.mem = LUZ_DINAMICA.mem || new Map();
+    LUZ_DINAMICA.exp = LUZ_DINAMICA.mem.get(ek);
+    if (!LUZ_DINAMICA.exp) {
+      LUZ_DINAMICA.exp = document.createElement('canvas');
+      LUZ_DINAMICA.exp.width = W;
+      LUZ_DINAMICA.exp.height = H;
+      if (LUZ_DINAMICA.mem.size > 5) LUZ_DINAMICA.mem.delete(LUZ_DINAMICA.mem.keys().next().value);
+      LUZ_DINAMICA.mem.set(ek, LUZ_DINAMICA.exp);
     }
   }
-  DIN.exp.getContext('2d').drawImage(mask, 0, 0);
+  LUZ_DINAMICA.exp.getContext('2d').drawImage(mask, 0, 0);
   x.globalCompositeOperation = 'source-over';
   x.clearRect(0, 0, W, H);
   x.fillStyle = M ? 'rgba(10,8,14,.72)' : '#09080b';
   x.fillRect(0, 0, W, H);
   x.globalCompositeOperation = 'destination-out';
   x.globalAlpha = 0.42;
-  x.drawImage(DIN.exp, 0, 0);
+  x.drawImage(LUZ_DINAMICA.exp, 0, 0);
   x.globalAlpha = 1;
   x.drawImage(mask, 0, 0);
   x.globalCompositeOperation = 'source-over';
@@ -884,10 +884,10 @@ function dinVe_(px, py) {
   }
 }
 function dinAgenda() {
-  cancelAnimationFrame(DIN.raf);
-  DIN.raf = requestAnimationFrame(() => {
-    DIN.raf = 0;
-    if (view === 'sessao' && sesAba === 'mapa') {
+  cancelAnimationFrame(LUZ_DINAMICA.raf);
+  LUZ_DINAMICA.raf = requestAnimationFrame(() => {
+    LUZ_DINAMICA.raf = 0;
+    if (view === 'sessao' && abaDaSessao === 'mapa') {
       const a = MAPA.dinVis;
       dinRender();
       if (!!a !== !!MAPA.dinVis || MAPA.dinVis) mpToksRender(true);
@@ -946,7 +946,7 @@ function mpMurosRender() {
   s.innerHTML = o;
 }
 function snapP(w) {
-  const c = mpCel(),
+  const c = tamanhoDaCelula(),
     g = gradeDoMapa(),
     ox = +g.ox || 0,
     oy = +g.oy || 0,
@@ -978,7 +978,7 @@ function murUp() {
   }
   const f = MAPA.murF || 'parede';
   if (f === 'parede') {
-    const c = mpCel(),
+    const c = tamanhoDaCelula(),
       last = MAPA.murLast && OBJETOS_DA_MESA.m.get(MAPA.murLast);
     if (last && !last.dados.porta) {
       const P = last.dados.pts,
@@ -1019,7 +1019,7 @@ function murApagaEm(w) {
 }
 function mpMurBoxHTML() {
   const f = MAPA.murF || 'parede',
-    cfg = dinCfg();
+    cfg = configDaLuz();
   return (
     `<div class="card" style="margin:0 0 8px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
  <label class="row" style="gap:8px;cursor:pointer;margin:0">` +
@@ -1068,7 +1068,7 @@ function mpMurBoxHTML() {
 MAPA.alvos = MAPA.alvos || new Set();
 MAPA.alvosOut = MAPA.alvosOut || {};
 const DFK = () => 'forja.dfeito.' + (SESSAO ? SESSAO.id : '');
-function dFeito() {
+function jaResolvidos() {
   try {
     return new Set(JSON.parse(localStorage.getItem(DFK()) || '[]'));
   } catch (e) {
@@ -1076,7 +1076,7 @@ function dFeito() {
   }
 }
 function dFeitoAdd(id) {
-  const s = dFeito();
+  const s = jaResolvidos();
   s.add(id);
   try {
     localStorage.setItem(DFK(), JSON.stringify([...s].slice(-300)));
@@ -1086,11 +1086,11 @@ function alvoNomes() {
   return [...MAPA.alvos]
     .map(id => MAPA.toks.get(id))
     .filter(Boolean)
-    .map(t => mpInfo(t).nome);
+    .map(t => infoDoToken(t).nome);
 }
 function alvoSet(ids) {
   MAPA.alvos = new Set(ids.filter(id => MAPA.toks.has(id)));
-  mpSend('alvo', { u: usuarioLogado.id, n: sesNick(), ids: [...MAPA.alvos] });
+  mandaParaMesa('alvo', { u: usuarioLogado.id, n: sesNick(), ids: [...MAPA.alvos] });
   mpToksRender();
   renderSessaoBar();
 }
@@ -1103,12 +1103,12 @@ const tpDano = o => {
   return o && (o.mg || o.ig) ? tipoFl(t, (o.mg ? 'ms' : '') + (o.ig || '')) : t;
 };
 /* o que esta ficha ignora: talentos, características, itens em uso e a arma usada */
-let DFN = null;
+let defesaNova = null;
 function defNovaHTML() {
-  const d = DFN;
+  const d = defesaNova;
   return (
     `<h3>🛡 ` +
-    (d.tok ? 'Defesas de ' + esc(mpInfo(MAPA.toks.get(d.tok)).nome) : 'Nova defesa') +
+    (d.tok ? 'Defesas de ' + esc(infoDoToken(MAPA.toks.get(d.tok)).nome) : 'Nova defesa') +
     `</h3>` +
     (d.tok ? '' : `<label for="dn-n">De onde vem</label><input id="dn-n" maxlength="60" value="${esc(d.n)}" placeholder="Ex.: Bênção do templo">`) +
     (d.tok ? ['res', 'imu', 'vul'] : ['x'])
@@ -1116,15 +1116,15 @@ function defNovaHTML() {
         k =>
           `${
             d.tok
-              ? `<label style="margin-top:10px">${DEF_N[k]}</label>`
-              : `<div class="seg" style="margin:10px 0 6px">${Object.keys(DEF_N)
-                  .map(q => `<button data-a="dntp" data-v="${q}" class="${d.tp === q ? 'on' : ''}">${DEF_N[q]}</button>`)
+              ? `<label style="margin-top:10px">${NOME_DA_DEFESA[k]}</label>`
+              : `<div class="seg" style="margin:10px 0 6px">${Object.keys(NOME_DA_DEFESA)
+                  .map(q => `<button data-a="dntp" data-v="${q}" class="${d.tp === q ? 'on' : ''}">${NOME_DA_DEFESA[q]}</button>`)
                   .join('')}</div>`
           }<div` +
-          ` class="chips">${[...DTIPOS, 'todos']
+          ` class="chips">${[...TIPOS_DE_DANO, 'todos']
             .map(n => {
               const L = d.tok ? d[k] : d.t,
-                on = n === 'todos' ? L.length === DTIPOS.length : L.includes(n);
+                on = n === 'todos' ? L.length === TIPOS_DE_DANO.length : L.includes(n);
               return `<button class="chip${on ? ' on' : ''}" data-a="dnt" data-k="${k}" data-v="${n}">${n}</button>`;
             })
             .join('')}</div>`
@@ -1137,7 +1137,7 @@ function defNovaHTML() {
   );
 }
 const defGuarda = () => {
-  if (DFN && $('#dn-n')) DFN.n = $('#dn-n').value;
+  if (defesaNova && $('#dn-n')) defesaNova.n = $('#dn-n').value;
 };
 /* magias com tipo à escolha: pergunta antes de gastar; as aleatórias sorteiam */
 function mpFloat(tid, txt, cor) {
@@ -1146,7 +1146,7 @@ function mpFloat(tid, txt, cor) {
   if (!t || !fx) return;
   const el = document.createElement('div');
   el.className = 'flt';
-  el.style.cssText = `left:${t.x}px;top:${t.y - (+t.tam || 1) * mpCel() * 0.55}px;color:${cor};font-size:${Math.max(16, mpCel() * 0.42)}px`;
+  el.style.cssText = `left:${t.x}px;top:${t.y - (+t.tam || 1) * tamanhoDaCelula() * 0.55}px;color:${cor};font-size:${Math.max(16, tamanhoDaCelula() * 0.42)}px`;
   el.textContent = txt;
   fx.appendChild(el);
   setTimeout(() => el.remove(), 1800);
@@ -1157,8 +1157,8 @@ function concTesta(t, dano) {
   const dc = Math.min(regraDe(t) === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
   const mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
     V = vanTeste(t, 'sv', 'con'),
-    mod = (mon ? monSv(mon, 'con') : 0) + V.pen + ddRola(V.dd).v,
-    vm = vanM(V),
+    mod = (mon ? salvaguardaDoMonstro(mon, 'con') : 0) + V.pen + rolaDadosExtras(V.dd).v,
+    vm = juntaVantagem(V),
     n1 = sorteiaFace(20),
     n2 = vm ? sorteiaFace(20) : n1,
     n = vm > 0 ? Math.max(n1, n2) : Math.min(n1, n2),

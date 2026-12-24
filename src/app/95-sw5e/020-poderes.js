@@ -12,7 +12,7 @@ const SW_NOME_TIPO = { forca: 'Força', tec: 'Tecnologia' };
 
 /* tipo (forca/tec) de um poder da ficha, pela escola da definição */
 function swTipoDoPoder(f, sp) {
-  const d = spDef(f, sp.nome);
+  const d = magiaDoCatalogo(f, sp.nome);
   return d && d.swTipo ? d.swTipo : d && d.esc === 'Tecnologia' ? 'tec' : 'forca';
 }
 
@@ -20,7 +20,7 @@ function swTipoDoPoder(f, sp) {
 function swStats(f, c, sp) {
   const P = c.swp;
   if (!P) return null;
-  const d = spDef(f, sp.nome),
+  const d = magiaDoCatalogo(f, sp.nome),
     tipo = swTipoDoPoder(f, sp),
     T = P[tipo];
   if (!T) return null;
@@ -41,7 +41,7 @@ function swPontosHTML(f, c) {
     );
   const conhecidos = tipo =>
     f.magias.filter(m => {
-      const d = spDef(f, m.nome);
+      const d = magiaDoCatalogo(f, m.nome);
       return d && d.swTipo === tipo;
     }).length;
   return (

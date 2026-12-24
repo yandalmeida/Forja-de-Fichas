@@ -14,7 +14,7 @@ Object.assign(window, {
   alvoDaCura,
   aplicaLu,
   areaDeDef,
-  areaSp,
+  areaDaMagia,
   bonusDeFuria,
   calice,
   castMenu,
@@ -38,7 +38,7 @@ Object.assign(window, {
   fimDeCombateNaFicha,
   forcaVital,
   formaTok,
-  frAbre,
+  abreFichaRapida,
   galhosDaArvore,
   gastaUsos,
   hpvLe,
@@ -84,10 +84,10 @@ Object.assign(window, {
   usarMagiaDeNovo,
   usosRestantes
 });
-Object.defineProperty(window, 'HPV_OV', {
-  get: () => HPV_OV,
+Object.defineProperty(window, 'valorDePvForcado', {
+  get: () => valorDePvForcado,
   set: v => {
-    HPV_OV = v;
+    valorDePvForcado = v;
   },
   configurable: true
 });

@@ -1,14 +1,14 @@
 /* ---- altura: conta em alcance, áreas e oportunidade; subir ou descer gasta movimento ---- */
 function altMuda(t, v, ok) {
-  const a0 = altDe(t),
+  const a0 = alturaDe(t),
     d = Math.abs(v - a0) * movK(t);
   if (d < 0.01) return;
-  if (ecoLig(t) && iniVezTok(t)) {
-    const e = ecoDe(t),
-      lim = movLim(t),
+  if (economiaLigada(t) && iniVezTok(t)) {
+    const e = economiaDe(t),
+      lim = limiteDeMovimento(t),
       ja = +e.mv || 0;
-    if (limOn() && ja + d > lim + 0.05) {
-      sesAvisoTxt('👣 Sem movimento: precisa de ' + mtTxt(d) + ' e restam ' + mtTxt(Math.max(0, lim - ja)) + '.');
+    if (limiteDeAcoesLigado() && ja + d > lim + 0.05) {
+      sesAvisoTxt('👣 Sem movimento: precisa de ' + textoEmMetros(d) + ' e restam ' + textoEmMetros(Math.max(0, lim - ja)) + '.');
       return;
     }
     const o = (t.dados || {}).alt;
@@ -24,8 +24,8 @@ function altMuda(t, v, ok) {
       );
       return;
     }
-    ecoSet(t, { mv: ja + d });
-    mpFloat(t.id, '👣 ' + mtTxt(ja + d) + ' de ' + mtTxt(lim), '#7dd3fc');
+    gravaEconomia(t, { mv: ja + d });
+    mpFloat(t.id, '👣 ' + textoEmMetros(ja + d) + ' de ' + textoEmMetros(lim), '#7dd3fc');
     if (L.length) oaAvisa(t, L);
   }
   mpDadosSalva(t, { alt: v || undefined });
@@ -33,13 +33,13 @@ function altMuda(t, v, ok) {
 }
 /* área no espaço: esfera mede em linha reta, o resto pela altura */
 function altFora(A_, t) {
-  const z = altDe(t),
+  const z = alturaDe(t),
     a = +A_.alt || 0,
     dz = Math.abs(z - a),
     m = +A_.m || 0;
   if (!dz || !m) return false;
   if (A_.f === 'circ') {
-    const d = Math.max(0, (Math.hypot(t.x - A_.a.x, t.y - A_.a.y) / mpCel() - (+t.tam || 1) / 2) * (+gradeDoMapa().m || 1.5));
+    const d = Math.max(0, (Math.hypot(t.x - A_.a.x, t.y - A_.a.y) / tamanhoDaCelula() - (+t.tam || 1) / 2) * (+gradeDoMapa().m || 1.5));
     return Math.hypot(d, dz) > m + 0.01;
   }
   return A_.f === 'cubo' ? z < a - 0.01 || z > a + m + 0.01 : dz > m + 0.01;
@@ -48,38 +48,40 @@ function altFora(A_, t) {
 const VIS_RX = /(?:percep[çc][ãa]o [àa]s cegas|vis[ãa]o verdadeira)\s*(\d+(?:[.,]\d+)?)/gi,
   NEV_RX = /^(escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora)/i;
 function visEsp(t) {
-  const m = mpInfo(t).mon,
+  const m = infoDoToken(t).mon,
     v = vinvDe(t);
   let r = v && +v.r ? +v.r : 0;
   if (m) for (const x of String(m.sent || '').matchAll(VIS_RX)) r = Math.max(r, +x[1].replace(',', '.'));
   return r;
 }
 function iluminado(t) {
-  const c = mpCel(),
+  const c = tamanhoDaCelula(),
     mp = c / (+gradeDoMapa().m || 1.5),
-    S = dinSegs(andDe(t)),
+    S = dinSegs(andarDe(t)),
     ve = (x, y, r) => Math.hypot(t.x - x, t.y - y) <= r * mp + c * 0.1 && !S.some(s => cruza([x, y], [t.x, t.y], [s[0], s[1]], [s[2], s[3]]));
   return (
-    luzes(andDe(t)).some(o => ve(+o.dados.x, +o.dados.y, (+o.dados.r || 6) + (+o.dados.r2 || 0))) ||
-    [...MAPA.toks.values()].some(o => +(o.dados || {}).lz > 0 && andDe(o) === andDe(t) && (o.id === t.id || ve(o.x, o.y, +o.dados.lz)))
+    luzes(andarDe(t)).some(o => ve(+o.dados.x, +o.dados.y, (+o.dados.r || 6) + (+o.dados.r2 || 0))) ||
+    [...MAPA.toks.values()].some(o => +(o.dados || {}).lz > 0 && andarDe(o) === andarDe(t) && (o.id === t.id || ve(o.x, o.y, +o.dados.lz)))
   );
 }
 /* '' = enxerga */
-function semVer(a, b) {
+function motivoDeNaoVer(a, b) {
   try {
     if (!SESSAO || !regraLigada('luz') || !a || !b || a.id === b.id) return '';
     const d = tokMetros(a, b);
     if (d <= visEsp(a)) return '';
     const diabo =
-      mpInfo(a).f && (mpInfo(a).f.inv || []).some(x => /vis[ãa]o d[oe] diabo/i.test(((window.INV || {})[String(x).split('#')[0]] || {}).n || '')) && d <= 36.01;
+      infoDoToken(a).f &&
+      (infoDoToken(a).f.inv || []).some(x => /vis[ãa]o d[oe] diabo/i.test(((window.INV || {})[String(x).split('#')[0]] || {}).n || '')) &&
+      d <= 36.01;
     for (const o of OBJETOS_DA_MESA.m.values()) {
-      if (o.tipo !== 'area' || !o.dados || !o.dados.a || andO(o) !== andDe(b)) continue;
+      if (o.tipo !== 'area' || !o.dados || !o.dados.a || andarDoObjeto(o) !== andarDe(b)) continue;
       const n = String((o.dados.z && o.dados.z.n) || o.dados.n || '');
       if (!NEV_RX.test(n) || (diabo && /^escurid[ãa]o$/i.test(n))) continue;
       const G = areaGeo(o.dados);
-      if (geoTem(G, a.x, a.y) || geoTem(G, b.x, b.y)) return /^escurid/i.test(n) ? 'escuridão mágica' : 'névoa';
+      if (areaContem(G, a.x, a.y) || areaContem(G, b.x, b.y)) return /^escurid/i.test(n) ? 'escuridão mágica' : 'névoa';
     }
-    const c = dinCfg();
+    const c = configDaLuz();
     if (c.on && (c.amb || 'escuro') === 'escuro' && !diabo && d > dinVe(a) + 0.01 && !iluminado(b)) return 'escuro';
   } catch (e) {}
   return '';
@@ -87,21 +89,21 @@ function semVer(a, b) {
 /* ---- agarrar, empurrar, ajudar e esconder ---- */
 /* Ação Astuta e afins: usa a ação bônus se ela estiver livre */
 function acRapida(t, v) {
-  const f = mpInfo(t).f;
-  if (!f || ehCpr(f) || ecoDe(t).bo) return 'ac';
+  const f = infoDoToken(t).f;
+  if (!f || ehCpr(f) || economiaDe(t).bo) return 'ac';
   return nivelNaClasse(f, 'ladino') >= 2 || (v !== 'esc' && f.sis !== '2014' && nivelNaClasse(f, 'monge') >= 2) ? 'bo' : 'ac';
 }
 const monCh = t => {
-  const m = mpInfo(t).mon;
+  const m = infoDoToken(t).mon;
   return m ? { ...MON0(), ...m, at: { ...MON0().at, ...(m.at || {}) } } : null;
 };
 const ctSk = (t, k) => {
-  const i = mpInfo(t),
+  const i = infoDoToken(t),
     h = monCh(t);
   return i.f ? calc(i.f).sk[k] || 0 : h ? monSk(h, k) : 0;
 };
 function ctCD(t) {
-  const f = mpInfo(t).f,
+  const f = infoDoToken(t).f,
     h = monCh(t);
   if (f) {
     const c = calc(f);
@@ -110,14 +112,14 @@ function ctCD(t) {
   return h ? 8 + proficienciaDoDesafio(h.nd) + modificadorDoMonstro(h, 'for') : 10;
 }
 const ctAt = t => {
-  const i = mpInfo(t),
+  const i = infoDoToken(t),
     h = monCh(t),
-    v = a => (i.f ? calc(i.f).sv[a] : h ? monSv(h, a) : +((t.dados || {}).sv || {})[a] || 0);
+    v = a => (i.f ? calc(i.f).sv[a] : h ? salvaguardaDoMonstro(h, a) : +((t.dados || {}).sv || {})[a] || 0);
   return v('des') > v('for') ? 'des' : 'for';
 };
 const ctRola = (t, k) => {
   const V = vanTeste(t, 'chk', k === 'atle' ? 'for' : k === 'acro' || k === 'furt' ? 'des' : 'sab'),
-    m = vanM(V),
+    m = juntaVantagem(V),
     a = sorteiaFace(20),
     x = m ? sorteiaFace(20) : a,
     n = m > 0 ? Math.max(a, x) : Math.min(a, x),
@@ -131,11 +133,11 @@ const ctPerto = t =>
       opostos(x, t) &&
       tokMetros(x, t) <= 1.51 &&
       planoDe(x) === planoDe(t) &&
-      !condDe(x).includes('morto') &&
-      !(mpInfo(x).pv && mpInfo(x).pv[0] <= 0) &&
+      !condicoesDe(x).includes('morto') &&
+      !(infoDoToken(x).pv && infoDoToken(x).pv[0] <= 0) &&
       (SESSAO.souMestre || (!x.oculto && tokVisto(x)))
   );
-const ctPreso = t => [...MAPA.toks.values()].filter(x => efsDe(x).some(e => e.n === 'Agarrar' && e.src === t.id));
+const ctPreso = t => [...MAPA.toks.values()].filter(x => efeitosDoToken(x).some(e => e.n === 'Agarrar' && e.src === t.id));
 function ctHTML(t) {
   const L = ctPerto(t),
     P = ctPreso(t),
@@ -186,8 +188,8 @@ function empurra(t, sid, mt) {
     dy = t.y - s.y,
     m = Math.max(Math.abs(dx), Math.abs(dy)) || 1,
     passos0 = Math.max(1, Math.round(Math.abs(+mt || 1.5) / (+gradeDoMapa().m || 1.5))),
-    passos = puxa ? Math.min(passos0, Math.round(m / mpCel()) - 1) : passos0,
-    c = mpCel() * passos * (puxa ? -1 : 1);
+    passos = puxa ? Math.min(passos0, Math.round(m / tamanhoDaCelula()) - 1) : passos0,
+    c = tamanhoDaCelula() * passos * (puxa ? -1 : 1);
   if (passos <= 0) return;
   const x = t.x + (Math.abs(dx) > m * 0.4 ? Math.sign(dx) * c : 0),
     y = t.y + (Math.abs(dy) > m * 0.4 ? Math.sign(dy) * c : 0);
@@ -196,9 +198,9 @@ function empurra(t, sid, mt) {
     y < 0 ||
     x > larguraDoMapa() ||
     y > alturaDoMapa() ||
-    muros(andDe(t)).some(o => !(o.dados.porta && o.dados.aberta) && o.dados.pts.some((p, i) => i && cruza([t.x, t.y], [x, y], o.dados.pts[i - 1], p)))
+    muros(andarDe(t)).some(o => !(o.dados.porta && o.dados.aberta) && o.dados.pts.some((p, i) => i && cruza([t.x, t.y], [x, y], o.dados.pts[i - 1], p)))
   ) {
-    sesAvisoTxt('🧱 ' + esc(mpInfo(t).nome) + ' não tem para onde ser empurrado.');
+    sesAvisoTxt('🧱 ' + esc(infoDoToken(t).nome) + ' não tem para onde ser empurrado.');
     return;
   }
   const x0 = t.x,
@@ -207,7 +209,7 @@ function empurra(t, sid, mt) {
   t.y = y;
   movGrava(t);
   zonaAndou(t, x0, y0);
-  sesAvisoTxt('✊ ' + esc(mpInfo(t).nome) + (puxa ? ' foi puxado ' : ' foi empurrado ') + mtTxt(Math.abs(+mt || 1.5)) + '.');
+  sesAvisoTxt('✊ ' + esc(infoDoToken(t).nome) + (puxa ? ' foi puxado ' : ' foi empurrado ') + textoEmMetros(Math.abs(+mt || 1.5)) + '.');
 }
 function ctResolve(t, a, v) {
   const N = { aga: 'Agarrar', der: 'Derrubar', emp: 'Empurrar' }[v],
@@ -215,7 +217,7 @@ function ctResolve(t, a, v) {
     cond = v === 'aga' ? ['agarrado'] : v === 'der' ? ['caido'] : [],
     ef = v === 'aga' ? { src: t.id, livre: 1, esc: cd } : v === 'emp' ? { src: t.id, emp: 1 } : null;
   if (v !== 'emp' && imuneCond(a, cond[0])) {
-    sesAvisoTxt('🛡 ' + esc(nomeVisto(a)) + ' é imune a ' + condNm(cond[0]) + '.');
+    sesAvisoTxt('🛡 ' + esc(nomeVisto(a)) + ' é imune a ' + nomeDaCondicao(cond[0]) + '.');
     return;
   }
   if (regraDe(t) !== '2014') {
@@ -238,12 +240,12 @@ function ctResolve(t, a, v) {
       '<br><b>' +
       (ok ? 'Conseguiu' : 'Não conseguiu') +
       '</b>';
-  show({ label: mpInfo(t).nome + ' · ' + N, total: A_.t, det });
-  sesPublica({ label: mpInfo(t).nome + ' · ' + N, total: A_.t, det });
+  show({ label: infoDoToken(t).nome + ' · ' + N, total: A_.t, det });
+  sesPublica({ label: infoDoToken(t).nome + ' · ' + N, total: A_.t, det });
   if (ok) condPede([a.id], cond, N, ef);
 }
 function ctEscapa(t) {
-  const e = efsDe(t).find(x => (x.cond || []).includes('agarrado')),
+  const e = efeitosDoToken(t).find(x => (x.cond || []).includes('agarrado')),
     s = e && MAPA.toks.get(e.src),
     k = ctMelhor(t),
     A_ = ctRola(t, k),
@@ -252,11 +254,11 @@ function ctEscapa(t) {
     cd = B_ ? B_.t : (e && e.esc) || (s ? ctCD(s) : 0),
     ok = cd ? (v14 && B_ ? A_.t > cd : A_.t >= cd) : null;
   if (ok) {
-    if (e) efTira(t.id, [e.id]);
+    if (e) tiraEfeito(t.id, [e.id]);
     else mpDadosSalva(t, { cond: ((t.dados || {}).cond || []).filter(x => x !== 'agarrado') });
   }
   const O = {
-    label: mpInfo(t).nome + ' · Soltar-se',
+    label: infoDoToken(t).nome + ' · Soltar-se',
     total: A_.t,
     det:
       (k === 'acro' ? 'Acrobacia ' : 'Atletismo ') +
@@ -273,8 +275,8 @@ function ajudaFaz(t, a) {
     'ac',
     g => {
       ecoGasta(g, t);
-      condPede([a.id], [], 'Ajuda de ' + mpInfo(t).nome, { src: t.id, ac: 1, uma: 1, n: 1, q: 'ini', anc: 'src' });
-      const O = { label: mpInfo(t).nome + ' · Ajudar', total: '🤝', det: 'O próximo ataque contra ' + esc(nomeVisto(a)) + ' tem vantagem.' };
+      condPede([a.id], [], 'Ajuda de ' + infoDoToken(t).nome, { src: t.id, ac: 1, uma: 1, n: 1, q: 'ini', anc: 'src' });
+      const O = { label: infoDoToken(t).nome + ' · Ajudar', total: '🤝', det: 'O próximo ataque contra ' + esc(nomeVisto(a)) + ' tem vantagem.' };
       show(O);
       sesPublica(O);
       iniRender();
@@ -287,14 +289,14 @@ function esconde(t) {
     A_ = ctRola(t, 'furt'),
     L = [...MAPA.toks.values()].filter(x => opostos(x, t) && !incapDe(x) && tokDePe(x)),
     pas = x => {
-      const f = mpInfo(x).f;
+      const f = infoDoToken(x).f;
       return f ? +calc(f).pas || 10 : 10 + ctSk(x, 'perc');
     },
     cd = v14 ? Math.max(0, ...L.map(pas)) : 15,
     ok = v14 ? A_.t >= cd : A_.t >= 15;
-  if (ok) efPoe(t, ['invisivel'], 'Escondido', { src: t.id, atk: 2, livre: 1 });
+  if (ok) poeEfeito(t, ['invisivel'], 'Escondido', { src: t.id, atk: 2, livre: 1 });
   const O = {
-    label: mpInfo(t).nome + ' · Esconder',
+    label: infoDoToken(t).nome + ' · Esconder',
     total: A_.t,
     det:
       'Furtividade ' +
@@ -310,13 +312,13 @@ function esconde(t) {
 
 /* ---- vantagem e desvantagem pelas condições ---- */
 /* distância entre as bordas dos tokens; 1 = adjacentes */
-const veInv = (a, b) => {
+const veInvisivel = (a, b) => {
   const v = vinvDe(a);
   return !!v && (!+v.r || tokMetros(a, b) <= +v.r + 0.01);
 };
 /* regra opcional: você e um aliado em lados ou cantos opostos do mesmo inimigo */
 function flanco(a, b) {
-  const r = (mpCel() * Math.max(1, +b.tam || 1)) / 2,
+  const r = (tamanhoDaCelula() * Math.max(1, +b.tam || 1)) / 2,
     lado = O => {
       const dx = O.x - a.x,
         dy = O.y - a.y,
@@ -339,7 +341,7 @@ function flanco(a, b) {
       planoDe(O) === planoDe(b) &&
       !incapDe(O) &&
       tokDePe(O) &&
-      !(mpInfo(O).pv && mpInfo(O).pv[0] <= 0) &&
+      !(infoDoToken(O).pv && infoDoToken(O).pv[0] <= 0) &&
       tokQuad(O, b) <= 1 &&
       lado(O)
   );
@@ -348,42 +350,42 @@ function flanco(a, b) {
 /* 1ª rodada do combate: true se t ainda não teve a vez (Assassinar) */
 function naoAgiu(t) {
   if (!rodada1()) return false;
-  const I = iniObj(),
+  const I = objetoDaIniciativa(),
     E_ = iniEnts(),
     iv = E_.findIndex(e => e.id === I.dados.vez),
-    it = E_.findIndex(e => entTem(e, t));
+    it = E_.findIndex(e => entradaTemToken(e, t));
   return it < 0 || iv < 0 || it > iv;
 }
 /* amedrontado só atrapalha o ataque enquanto vê quem causou o medo (sem parede no meio, mesmo andar, invisível só se enxerga o invisível);
    sem saber a origem do medo, continua valendo */
 function veFonteDoMedo(t) {
-  const efeito = efsDe(t).find(e => (e.cond || []).includes('amedrontado') && e.src && e.src !== t.id);
+  const efeito = efeitosDoToken(t).find(e => (e.cond || []).includes('amedrontado') && e.src && e.src !== t.id);
   const fonte = efeito && MAPA.toks.get(efeito.src);
   if (!fonte) return true;
-  if (andDe(fonte) !== andDe(t)) return false;
-  if (condDe(fonte).includes('invisivel') && !veInv(t, fonte)) return false;
-  return !cruzaMuro(t.x, t.y, fonte.x, fonte.y, andDe(t));
+  if (andarDe(fonte) !== andarDe(t)) return false;
+  if (condicoesDe(fonte).includes('invisivel') && !veInvisivel(t, fonte)) return false;
+  return !cruzaMuro(t.x, t.y, fonte.x, fonte.y, andarDe(t));
 }
 /* Assassinar (2014): acerto contra quem está surpreso é crítico */
 function criticoDoAssassino(f, alvo, surpreso = surpDe(alvo)) {
   return f.sis === '2014' && nivelNaClasse(f, 'ladino') >= 3 && /assassino$/.test(subclasseDe(f, 'ladino')) && surpreso;
 }
-function vanAtk(a, b, pt, alc) {
+function vantagemNoAtaque(a, b, pt, alc) {
   const o = { v: [], d: [], pen: 0, crit: false, dd: [], db: [], cob: 0, av: '' };
   if (!SESSAO) return o;
   if (a)
-    efsDe(a).forEach(e => {
+    efeitosDoToken(a).forEach(e => {
       if (e.da) o.dd.push([e.da, e.n]);
     });
   if (b)
-    efsDe(b).forEach(e => {
+    efeitosDoToken(b).forEach(e => {
       if (e.dc) o.db.push([e.dc, e.n]);
     });
   vanAlc(o, a, b, alc, pt);
   if (!regraLigada('van')) return o;
   if (a && b && cbLig('flq') && tokQuad(a, b) <= 1 && !(alc && alc.t === 'dist') && flanco(a, b)) o.v.push('Flanqueando');
   if (a) {
-    const i = mpInfo(a),
+    const i = infoDoToken(a),
       t = i.f && tracosDe(i.f);
     if (t && t.fre && i.pv && i.pv[0] > 0 && i.pv[0] * 2 <= i.pv[1]) o.v.push('Frenesi Sangrento');
     if (b && i.f && nivelNaClasse(i.f, 'ladino') >= 3 && /assassino$/.test(subclasseDe(i.f, 'ladino'))) {
@@ -392,21 +394,21 @@ function vanAtk(a, b, pt, alc) {
       if (criticoDoAssassino(i.f, b)) o.crit = true;
     }
     // Agarrador (2024): vantagem contra quem você está agarrando
-    if (b && i.f && i.f.sis !== '2014' && temTal(i.f, ['agarrador']) && efsDe(b).some(e => (e.cond || []).includes('agarrado') && e.src === a.id))
+    if (b && i.f && i.f.sis !== '2014' && temTalento(i.f, ['agarrador']) && efeitosDoToken(b).some(e => (e.cond || []).includes('agarrado') && e.src === a.id))
       o.v.push('Agarrador');
     if (b && totemDoLoboAjuda(a, b)) o.v.push('Totem do Lobo'); // 40-ficha/192
     if (totemDaAguiaProtege(b, pt)) o.d.push('Totem da Águia');
     if (sintoniaDoUrsoAtrapalha(a, b)) o.d.push('Sintonia do Urso');
   }
   if (a) {
-    const A_ = condDe(a),
+    const A_ = condicoesDe(a),
       r14 = regraDe(a) === '2014';
     ['caido', 'cego', 'contido', 'envenenado'].forEach(k => {
-      if (A_.includes(k)) o.d.push(condNm(k));
+      if (A_.includes(k)) o.d.push(nomeDaCondicao(k));
     });
-    if (A_.includes('amedrontado') && veFonteDoMedo(a)) o.d.push(condNm('amedrontado'));
+    if (A_.includes('amedrontado') && veFonteDoMedo(a)) o.d.push(nomeDaCondicao('amedrontado'));
     if (!r14 && b && A_.includes('agarrado')) {
-      const q = efsDe(a).find(e => (e.cond || []).includes('agarrado') && e.src);
+      const q = efeitosDoToken(a).find(e => (e.cond || []).includes('agarrado') && e.src);
       if (q && q.src !== b.id) o.d.push('Agarrado por outro');
     }
     const x = exaDe(a);
@@ -415,35 +417,42 @@ function vanAtk(a, b, pt, alc) {
         if (x >= 3) o.d.push('Exausto ' + x);
       } else o.pen -= 2 * x;
     }
-    if (A_.includes('invisivel') && !(b && veInv(b, a))) o.v.push('Invisível');
-    efsDe(a).forEach(e => {
+    if (A_.includes('invisivel') && !(b && veInvisivel(b, a))) o.v.push('Invisível');
+    efeitosDoToken(a).forEach(e => {
       if (+e.aa > 0) o.v.push(e.n);
       if (+e.aa < 0 || (e.due && b && e.src && b.id !== e.src) || (e.dsrc && b && b.id === e.src)) o.d.push(e.n);
     });
-    if (b && mpInfo(a).mon && /aberra|celest|elemental|fada|fe[ée]ric|corruptor|[íi]nfero|morto/i.test(mpInfo(a).mon.tipoM || ''))
-      efsDe(b).forEach(e => {
+    if (b && infoDoToken(a).mon && /aberra|celest|elemental|fada|fe[ée]ric|corruptor|[íi]nfero|morto/i.test(infoDoToken(a).mon.tipoM || ''))
+      efeitosDoToken(b).forEach(e => {
         if (e.pz) o.d.push(e.n);
       });
-    if (b && A_.length >= 0 && mpInfo(a).f && temTal(mpInfo(a).f, ['as_fascinio']) && condDe(b).includes('enfeiticado')) o.v.push('Fascínio Traiçoeiro');
+    if (b && A_.length >= 0 && infoDoToken(a).f && temTalento(infoDoToken(a).f, ['as_fascinio']) && condicoesDe(b).includes('enfeiticado'))
+      o.v.push('Fascínio Traiçoeiro');
   }
   if (b) {
-    const B_ = condDe(b),
-      n = k => 'alvo ' + condNm(k);
+    const B_ = condicoesDe(b),
+      n = k => 'alvo ' + nomeDaCondicao(k);
     ['atordoado', 'cego', 'contido', 'paralisado', 'petrificado', 'inconsciente'].forEach(k => {
       if (B_.includes(k)) o.v.push(n(k));
     });
     const perto = pt ? true : a ? tokMetros(a, b) <= 1.51 : null;
     if (B_.includes('caido') && perto !== null) perto ? o.v.push(n('caido')) : o.d.push(n('caido') + ' e longe');
-    if (B_.includes('invisivel') && !(a && veInv(a, b))) o.d.push(n('invisivel'));
+    if (B_.includes('invisivel') && !(a && veInvisivel(a, b))) o.d.push(n('invisivel'));
     if (a) {
-      const s1 = semVer(a, b),
-        s2 = semVer(b, a);
+      const s1 = motivoDeNaoVer(a, b),
+        s2 = motivoDeNaoVer(b, a);
       if (s1) o.d.push('não enxerga o alvo (' + s1 + ')');
       if (s2) o.v.push('alvo não enxerga você (' + s2 + ')');
     }
-    if (ecoK(b) && ecoDe(b).esq && !incapDe(b) && velDe(b).v > 0 && !(a && ((condDe(a).includes('invisivel') && !veInv(b, a)) || semVer(b, a))))
+    if (
+      idDoTurnoAtual(b) &&
+      economiaDe(b).esq &&
+      !incapDe(b) &&
+      deslocamentoDe(b).v > 0 &&
+      !(a && ((condicoesDe(a).includes('invisivel') && !veInvisivel(b, a)) || motivoDeNaoVer(b, a)))
+    )
       o.d.push('alvo esquivando');
-    efsDe(b).forEach(e => {
+    efeitosDoToken(b).forEach(e => {
       if (+e.ac > 0) o.v.push(e.n);
       if (+e.ac < 0) o.d.push(e.n);
       if (e.vx && a && e.src === a.id) o.v.push(e.n);
@@ -473,7 +482,7 @@ function efResta(e) {
 }
 function efDetalhe(e) {
   const p = [];
-  if ((e.cond || []).length) p.push(e.cond.map(condNm).join(', '));
+  if ((e.cond || []).length) p.push(e.cond.map(nomeDaCondicao).join(', '));
   if (e.per)
     p.push(
       e.per.tp === 'temp'
@@ -498,7 +507,7 @@ function efDetalhe(e) {
   ['res', 'imu', 'vul'].forEach(k => {
     if (e[k]) {
       const T = tiposDe(e[k]);
-      p.push(DEF_N[k].toLowerCase() + ': ' + defTp({ t: T }));
+      p.push(NOME_DA_DEFESA[k].toLowerCase() + ': ' + textoDosTiposDeDano({ t: T }));
     }
   });
   if (e.ac) p.push('ataques contra: ' + (e.ac > 0 ? 'vantagem' : 'desvantagem'));
@@ -514,7 +523,7 @@ function efDetalhe(e) {
   if (e.dm) p.push('dano dele: ' + String(e.dm).replace('-', '−'));
   if (e.hx) p.push('+' + e.hx + ' necrótico quando ' + (e.src ? nomeVisto(MAPA.toks.get(e.src)) : 'quem amaldiçoou') + ' acerta');
   if (e.dsrc) p.push('desvantagem para atacar ' + (e.src ? nomeVisto(MAPA.toks.get(e.src)) : 'quem amaldiçoou'));
-  if (e.ic) p.push('imune a ' + condNm(e.ic));
+  if (e.ic) p.push('imune a ' + nomeDaCondicao(e.ic));
   if (e.nt) p.push(e.nt);
   return p.join(' · ');
 }
@@ -590,7 +599,7 @@ function efDanoMuda(p) {
   if (!s) return;
   const P = () => (p.partes && p.partes.length ? p.partes : (p.partes = partesDe(p.expr, p.tipo))),
     nm = [];
-  efsDe(s).forEach(e => {
+  efeitosDoToken(s).forEach(e => {
     if (!e.dm) return;
     const me = String(e.dm).startsWith('-');
     if (/^ms/.test(p.fl || '') && e.dm !== '-1d8') return;
@@ -603,8 +612,8 @@ function efDanoMuda(p) {
     L[0] = [L[0][0] + (me ? x : '+' + x.replace(/^\+/, '')), L[0][1]];
     nm.push(e.n + ' ' + x.replace('-', '−'));
   });
-  const hx = efsDe(MAPA.toks.get(p.alvos[0])).find(e => e.hx && e.src === s.id);
-  if (hx && p.alvos.every(id => efsDe(MAPA.toks.get(id)).some(e => e.hx && e.src === s.id))) {
+  const hx = efeitosDoToken(MAPA.toks.get(p.alvos[0])).find(e => e.hx && e.src === s.id);
+  if (hx && p.alvos.every(id => efeitosDoToken(MAPA.toks.get(id)).some(e => e.hx && e.src === s.id))) {
     P().push([hx.hx, 'necrótico']);
     nm.push(hx.n + ' +' + hx.hx);
   }
@@ -612,7 +621,7 @@ function efDanoMuda(p) {
 }
 /* palavras de poder: quem controla o alvo confere os PV e aplica o efeito certo */
 function ppResolve(t, de, M) {
-  const i = mpInfo(t),
+  const i = infoDoToken(t),
     hp = i.pv ? i.pv[0] : null,
     r14 = M.pp.endsWith('14'),
     k = M.pp.replace('14', ''),
@@ -625,7 +634,7 @@ function ppResolve(t, de, M) {
   }
   const mata = () => {
       sesAvisoTxt('💀 ' + de + ': ' + esc(i.nome) + ' tinha ' + hp + ' PV e morre.');
-      danoDe(M.src, t.id, hp + (i.temp || 0) + (t.membro ? i.pv[1] : 0), '', de, false, true);
+      aplicaDanoDe(M.src, t.id, hp + (i.temp || 0) + (t.membro ? i.pv[1] : 0), '', de, false, true);
       return null;
     },
     nada = x => {
@@ -641,7 +650,7 @@ function ppResolve(t, de, M) {
     if (r14) return nada('tem PV demais. Sem efeito.');
     const r = rollExpr('12d12');
     sesAvisoTxt('🎭 ' + de + ': ' + esc(i.nome) + ' resiste à morte e sofre ' + r.total + ' psíquico.');
-    danoDe(M.src, t.id, r.total, 'psíquico', de, false, true);
+    aplicaDanoDe(M.src, t.id, r.total, 'psíquico', de, false, true);
     return null;
   }
   if (k === 'divina') {
@@ -653,17 +662,17 @@ function ppResolve(t, de, M) {
 }
 /* Proteção contra a Morte e afins: a primeira queda a 0 PV vira 1 */
 const imuneCond = (t, k) => {
-  const m = mpInfo(t).mon,
-    f = mpInfo(t).f;
+  const m = infoDoToken(t).mon,
+    f = infoDoToken(t).f;
   return (
     !!auraImune(t, k) ||
     !!(f && condImuFicha(f)[k]) ||
-    efsDe(t).some(e => e.ic === k) ||
-    !!(m && m.imuC && semAc(m.imuC).includes(semAc(condNm(k)).slice(0, -1)))
+    efeitosDoToken(t).some(e => e.ic === k) ||
+    !!(m && m.imuC && tiraAcentos(m.imuC).includes(tiraAcentos(nomeDaCondicao(k)).slice(0, -1)))
   );
 };
 /* aplica num token que eu controlo */
-function efPoe(t, conds, de, M) {
+function poeEfeito(t, conds, de, M) {
   if (M && M.aux) {
     auxilioNoToken(t, +M.aux); // magia Auxílio (40-ficha/196)
     return [];
@@ -687,15 +696,17 @@ function efPoe(t, conds, de, M) {
     imu = conds.filter(k => imuneCond(t, k)),
     add = conds.filter(k => !imu.includes(k));
   if (imu.length)
-    sesAvisoTxt('🛡 ' + mpInfo(t).nome + ' é imune a ' + imu.map(k => condNm(k) + (auraImune(t, k) ? ' (' + auraImune(t, k) + ')' : '')).join(', ') + '.');
+    sesAvisoTxt(
+      '🛡 ' + infoDoToken(t).nome + ' é imune a ' + imu.map(k => nomeDaCondicao(k) + (auraImune(t, k) ? ' (' + auraImune(t, k) + ')' : '')).join(', ') + '.'
+    );
   const pat = { cond: [...new Set([...tem, ...add])] };
   if (add.includes('exausto') && !d.exa) pat.exa = 1;
   if (M && regraLigada('efx')) {
     const e = efMonta(t, add, de, M),
       util = e.rest != null || e.rep || e.per || e.conc || e.aa || e.ac || e.sm || e.livre || e.zn || efNum(e);
     if (util && efVivo(e)) {
-      const L = efsDe(t).filter(x => !(x.n === e.n && x.src === e.src)),
-        de_ = new Set(efsDe(t).flatMap(x => x.cond || []));
+      const L = efeitosDoToken(t).filter(x => !(x.n === e.n && x.src === e.src)),
+        de_ = new Set(efeitosDoToken(t).flatMap(x => x.cond || []));
       e.pre = add.filter(k => tem.includes(k) && !de_.has(k));
       if (!e.pre.length) delete e.pre;
       pat.efs = [...L, e];
@@ -706,7 +717,7 @@ function efPoe(t, conds, de, M) {
 }
 /* tira efeitos por id, junto com as condições que só eles davam */
 function efTiraPat(t, ids) {
-  const L = efsDe(t),
+  const L = efeitosDoToken(t),
     sai = L.filter(e => ids.includes(e.id)),
     fica = L.filter(e => !ids.includes(e.id));
   let c = [...((t.dados || {}).cond || [])];
@@ -717,21 +728,21 @@ function efTiraPat(t, ids) {
   );
   return { efs: fica.length ? fica : undefined, cond: c, ...(c.includes('exausto') ? {} : { exa: undefined }) };
 }
-function efTira(tid, ids) {
+function tiraEfeito(tid, ids) {
   const t = MAPA.toks.get(tid);
   if (!t) return;
   ids = [].concat(ids);
-  if (!efsDe(t).some(e => ids.includes(e.id))) return;
-  if (mpPode(t)) mpDadosSalva(t, efTiraPat(t, ids));
+  if (!efeitosDoToken(t).some(e => ids.includes(e.id))) return;
+  if (podeMexerNoToken(t)) mpDadosSalva(t, efTiraPat(t, ids));
   else moSalva({ id: 'cn' + uid(), tipo: 'cnd', dados: { tok: tid, mb: t.membro || null, add: [], rm: ids, de: sesNick(), ts: Date.now() } });
 }
 /* o mestre adiantou o relógio (relmais): efeitos com duração em rodadas (10 por minuto) passam o tempo e os vencidos saem */
 /* o que muda num token depois de `minutos`: { vencidos: ids, patch } (patch = null se nada muda) */
 function efeitosDepoisDe(t, minutos) {
-  const L = efsDe(t).filter(e => e.rest != null);
+  const L = efeitosDoToken(t).filter(e => e.rest != null);
   if (!L.length) return { vencidos: [], patch: null };
   const vencidos = L.filter(e => +e.rest <= minutos * 10).map(e => e.id);
-  const restantes = efsDe(t).map(e => (e.rest != null && !vencidos.includes(e.id) ? { ...e, rest: +e.rest - minutos * 10 } : e));
+  const restantes = efeitosDoToken(t).map(e => (e.rest != null && !vencidos.includes(e.id) ? { ...e, rest: +e.rest - minutos * 10 } : e));
   return { vencidos, patch: vencidos.length ? efTiraPat({ ...t, dados: { ...t.dados, efs: restantes } }, vencidos) : { efs: restantes } };
 }
 function efeitosPassamTempo(minutos) {
@@ -740,8 +751,8 @@ function efeitosPassamTempo(minutos) {
   for (const t of MAPA.toks.values()) {
     const { vencidos, patch } = efeitosDepoisDe(t, minutos);
     if (!patch) continue;
-    if (mpPode(t)) mpDadosSalva(t, patch);
-    else if (vencidos.length) efTira(t.id, vencidos);
+    if (podeMexerNoToken(t)) mpDadosSalva(t, patch);
+    else if (vencidos.length) tiraEfeito(t.id, vencidos);
     tirados += vencidos.length;
   }
   if (tirados) sesAvisoTxt('⏳ O tempo passou: ' + tirados + ' efeito(s) acabaram.');
@@ -749,8 +760,8 @@ function efeitosPassamTempo(minutos) {
 }
 /* Imagem Espelhada: 2024 rola 1d6 por duplicata (3+ desvia); 2014 rola 1d20 (6+, 8+ ou 11+ conforme sobram 3, 2 ou 1) e a duplicata tem CA 10 + DES */
 function efDesvia(t, src, tot) {
-  const e = efsDe(t).find(x => +x.img > 0);
-  if (!e || (src && condDe(src).includes('cego'))) return '';
+  const e = efeitosDoToken(t).find(x => +x.img > 0);
+  if (!e || (src && condicoesDe(src).includes('cego'))) return '';
   const q = +e.img,
     r14 = regraDe(t) === '2014';
   let des,
@@ -762,7 +773,7 @@ function efDesvia(t, src, tot) {
     tx = '1d20[' + d + '], precisava de ' + al + '+';
     des = d >= al;
     if (des) {
-      const f = mpInfo(t).f;
+      const f = infoDoToken(t).f;
       some = tot >= 10 + (f ? calc(f).m.des : 2);
     }
   } else {
@@ -774,8 +785,8 @@ function efDesvia(t, src, tot) {
   if (some)
     setTimeout(() => {
       const n = q - 1;
-      if (n > 0 && mpPode(t)) mpDadosSalva(t, { efs: efsDe(t).map(x => (x.id === e.id ? { ...x, img: n } : x)) });
-      else if (n <= 0) efTira(t.id, [e.id]);
+      if (n > 0 && podeMexerNoToken(t)) mpDadosSalva(t, { efs: efeitosDoToken(t).map(x => (x.id === e.id ? { ...x, img: n } : x)) });
+      else if (n <= 0) tiraEfeito(t.id, [e.id]);
       else moSalva({ id: 'cn' + uid(), tipo: 'cnd', dados: { tok: t.id, mb: t.membro || null, add: [], img: [e.id, n], de: sesNick(), ts: Date.now() } });
     }, 0);
   return '<b style="color:#a78bfa">acertou uma duplicata</b> <small>(' + tx + (some ? ', some' : ', resiste') + ')</small>';
@@ -783,11 +794,11 @@ function efDesvia(t, src, tot) {
 /* Armadura de Agathys, Escudo de Fogo: quem acerta corpo a corpo sofre o dano de volta */
 function efRevida(t, src, perto) {
   if (!src || !perto || src.id === t.id || !regraLigada('efx')) return;
-  efsDe(t)
+  efeitosDoToken(t)
     .filter(e => e.ret)
     .forEach((e, i) => {
       if (e.rtmp) {
-        const i_ = mpInfo(t),
+        const i_ = infoDoToken(t),
           tp = i_.f ? +(i_.f.pv || {}).temp || 0 : +(t.dados || {}).tmp || 0;
         if (i_.f && !tp) return;
       }

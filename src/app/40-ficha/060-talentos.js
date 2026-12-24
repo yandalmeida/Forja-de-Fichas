@@ -9,8 +9,8 @@ const CATEGORIA_DE_TALENTO = {
   marca: 'Marca do Dragão',
   pacto: 'Pacto Planar'
 };
-const allRes = (f, c) => resEdita(f, c, allRes0(f, c));
-const allRes0 = (f, c) =>
+const recursosDaFicha = (f, c) => resEdita(f, c, recursosSemEdicao(f, c));
+const recursosSemEdicao = (f, c) =>
   REGRAS_DND.recursos(f, c).concat(
     escRes(f, c),
     swRecursosDeCombate(f), // dados de superioridade do SW5e (10-nucleo/026-sw5e-opcoes.js)

@@ -1,7 +1,7 @@
 /* ---- criar / salvar ---- */
 async function mpNovoTok(o, n) {
   const c = mpCentro(),
-    cel = mpCel(),
+    cel = tamanhoDaCelula(),
     rows = [];
   for (let i = 0; i < (n || 1); i++) {
     const t = {
@@ -21,7 +21,7 @@ async function mpNovoTok(o, n) {
     if (MAPA.and && MAPA.v2 !== false) t.dados = { ...(t.dados || {}), and: MAPA.and };
     if (o.img2 && MAPA.v2 !== false) t.img2 = o.img2;
     if (n > 1 && o.nome) t.nome = o.nome + ' ' + (i + 1);
-    mpSnap(t);
+    encaixaNaGrade(t);
     rows.push(t);
   }
   const r = await SUPABASE.from('sessao_tokens').insert(rows);
@@ -57,7 +57,7 @@ async function mpNovoTok(o, n) {
 function renderSessaoBar() {
   const fr = $('#fichaRap');
   if (fr) fr.classList.toggle('cheio', !!MAPA.cheio);
-  if (view === 'sessao' && sesAba === 'mapa' && $('.mapabar')) {
+  if (view === 'sessao' && abaDaSessao === 'mapa' && $('.mapabar')) {
     const tmp = document.createElement('div');
     tmp.innerHTML = mpBarHTML();
     $('.mapabar').replaceWith(tmp.firstElementChild);
@@ -73,8 +73,8 @@ async function mpSalvaMapa(img, g = gradeDoMapa()) {
     mpRender();
     return;
   }
-  let w = MP_DEF.w,
-    h = MP_DEF.h;
+  let w = MAPA_PADRAO.w,
+    h = MAPA_PADRAO.h;
   if (img) {
     const im = await new Promise((ok, no) => {
       const i = new Image();
@@ -92,7 +92,7 @@ async function mpSalvaMapa(img, g = gradeDoMapa()) {
   MAPA.img = img || null;
   MAPA.vw.ok = false;
   mpRender();
-  mpSend('mapa', {});
+  mandaParaMesa('mapa', {});
 }
 function mpMapaModalHTML() {
   return (
@@ -112,7 +112,7 @@ function mpMapaModalHTML() {
               .map(
                 x =>
                   `<button class="imgcard" data-a="mpdaimg" data-v="${x.id}" title="${esc(x.titulo || x.legenda || '')}">` +
-                  `<img src="${okImg(x.mini)}" alt="${esc(x.titulo || x.legenda || 'Imagem')}">${x.titulo ? `<span><b>${esc(x.titulo)}</b></span>` : ''}</button>`
+                  `<img src="${imagemSegura(x.mini)}" alt="${esc(x.titulo || x.legenda || 'Imagem')}">${x.titulo ? `<span><b>${esc(x.titulo)}</b></span>` : ''}</button>`
               )
               .join('') +
             `</div>`
@@ -134,7 +134,7 @@ function tkaPinta() {
   if (!L.length) return;
   const t = performance.now();
   for (const e of L) {
-    const u = tkGenDe(TKGEN[+e.dataset.tka], 112);
+    const u = tkGenDe(TOKENS_GENERICOS[+e.dataset.tka], 112);
     if (u) e.src = u;
     e.removeAttribute('data-tka');
     if (performance.now() - t > 14) break;
@@ -163,7 +163,7 @@ async function tokMonCria(b, h) {
         dono: usuarioLogado.id,
         nome: m.nome,
         cor: $('#tk-c') ? $('#tk-c').value : null,
-        img: okImg(m.img) || tkImg || tkaMon(m),
+        img: imagemSegura(m.img) || tkImg || arteDoMonstro(m),
         tam: MP_TAMV[m.tam] || 1,
         oculto: !!($('#tk-o') && $('#tk-o').checked),
         dados: { mon: snap, hp: pv, max: pv, ca: +m.ca || 10, temp: 0, cond: [], pub: !SESSAO.souMestre }
@@ -196,7 +196,7 @@ function tkBibHTML() {
             `<div class="tkg" data-p="${esc(h.pasta || 'Geral')}"><button data-a="mptokbib" data-id="${esc(h.id)}" title="Colocar ${esc(h.nome)} no` +
             (` mapa">` +
               (h.img
-                ? `<img class="tkgi" src="${okImg(h.img)}" alt="">`
+                ? `<img class="tkgi" src="${imagemSegura(h.img)}" alt="">`
                 : `<span class="tkgi" style="background:${esc(h.cor || '#b3263a')}">${esc((h.nome || '?')[0])}</span>`) +
               `<span`) +
             ` class="tkgn">${esc(h.nome || 'Token')}</span>` +
@@ -213,7 +213,7 @@ function tkBibHTML() {
   );
 }
 function tkgFiltra() {
-  const q = semAc(($('#tk-gq') || {}).value || '').trim(),
+  const q = tiraAcentos(($('#tk-gq') || {}).value || '').trim(),
     cb = document.querySelector('#tk-gen [data-a=tkgcat].on'),
     c = cb ? cb.dataset.v : '';
   document.querySelectorAll('#tk-gl .tkg').forEach(x => (x.hidden = (!!c && x.dataset.c !== c) || (!!q && !x.dataset.n.includes(q))));
@@ -232,7 +232,7 @@ function tkBibEdHTML(id) {
     `<h3>${h ? 'Editar token' : 'Novo token na biblioteca'}</h3><div class="row" style="gap:10px;align-items:center;margin-bottom:8px">` +
     (`<span id="tkb-prev">` +
       (TKB_IMG
-        ? `<img src="${okImg(TKB_IMG)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`
+        ? `<img src="${imagemSegura(TKB_IMG)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">`
         : '<span class="tkgi" style="width:56px;height:56px;background:var(--panel2)">?</span>') +
       `</span>`) +
     `<label class="btn sm" style="cursor:pointer">🖼 ${TKB_IMG ? 'Trocar imagem' : 'Escolher imagem'}<input type="file" id="tkb-f" accept="image/*" hidden>` +
@@ -243,7 +243,7 @@ function tkBibEdHTML(id) {
     `<datalist id="tkb-pl">${P.map(p => `<option value="${esc(p)}">`).join('')}<option value="Montarias"><option value="Invocações">` +
     `<option value="Monstros"><option value="Aliados"><option value="Objetos"></datalist></div></div>
  <div class="mini">` +
-    `<div class="tamg"><label for="tkb-t">Tamanho</label>${tamSel('id="tkb-t"', h ? +h.tam || 1 : 1)}${tamCx(h ? +h.tam || 1 : 1)}</div>` +
+    `<div class="tamg"><label for="tkb-t">Tamanho</label>${seletorDeTamanho('id="tkb-t"', h ? +h.tam || 1 : 1)}${caixaDeTamanho(h ? +h.tam || 1 : 1)}</div>` +
     `<div><label for="tkb-pv">PV</label><input id="tkb-pv" type="number" min="0" value="${esc(h ? h.pv || '' : '')}">` +
     `</div><div><label for="tkb-ca">CA</label><input id="tkb-ca" type="number" min="0" value="${esc(h && h.ca != null ? h.ca : '')}">` +
     `</div><div><label for="tkb-c">Cor</label><input id="tkb-c" type="color" value="${esc((h && h.cor) || '#b3263a')}" style="min-height:40px">` +
@@ -259,7 +259,7 @@ function tkBibEdHTML(id) {
 let TKB_IMG = null;
 function mpTokModalHTML() {
   const M = SESSAO.souMestre,
-    CPM = sesCpr(SESSAO),
+    CPM = mesaEhCyberpunk(SESSAO),
     sem = M ? sesMembros.filter(m => ![...MAPA.toks.values()].some(t => t.membro === m.user_id)) : [];
   const mons = CPM
     ? []
@@ -299,9 +299,9 @@ function mpTokModalHTML() {
             mons
               .map(
                 h =>
-                  `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}" data-n="${esc(semAc(h.nome))}">` +
+                  `<button class="btn sm" data-a="mptokmon" data-id="${esc(h.id)}" data-p="${esc(h.pasta || '')}" data-n="${esc(tiraAcentos(h.nome))}">` +
                   (h.img
-                    ? `<img src="${okImg(h.img)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">`
+                    ? `<img src="${imagemSegura(h.img)}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px">`
                     : '') +
                   `${esc(h.nome || 'Monstro')} <span` +
                   ` class="mute" style="font-weight:500">ND ${esc(h.nd || '0')}</span>` +
@@ -333,7 +333,7 @@ function mpTokModalHTML() {
  <div class="mini">` +
     `<div><label for="tk-n">Nome</label><input id="tk-n" placeholder="${CPM ? 'Ex.: Booster, Segurança corporativo, Drone' : 'Ex.: Goblin, Baú, Dragão'}">` +
     `</div><div><label for="tk-q">Quantidade</label><input id="tk-q" type="number" min="1" max="20" value="1" inputmode="numeric">` +
-    `</div><div class="tamg"><label for="tk-t">Tamanho</label>${tamSel('id="tk-t"', 1)}${tamCx(1)}</div></div>
+    `</div><div class="tamg"><label for="tk-t">Tamanho</label>${seletorDeTamanho('id="tk-t"', 1)}${caixaDeTamanho(1)}</div></div>
  <label style="margin-top:8px">Cor</label>` +
     (`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">` +
       CORES_MESA.map(
@@ -371,7 +371,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.mpg;
   if (!k || !SESSAO || !SESSAO.souMestre) return;
-  if (!MAPA.meta) MAPA.meta = { w: MP_DEF.w, h: MP_DEF.h, grade: { ...MP_DEF.grade }, v: 0, iv: 0, local: true };
+  if (!MAPA.meta) MAPA.meta = { w: MAPA_PADRAO.w, h: MAPA_PADRAO.h, grade: { ...MAPA_PADRAO.grade }, v: 0, iv: 0, local: true };
   const g = (MAPA.meta.grade = gradeDoMapa());
   if (k === 'on') g.on = e.target.checked;
   else if (k === 'cor') g.cor = e.target.value;
@@ -500,7 +500,7 @@ document.addEventListener('change', async e => {
   if (t.dataset && t.dataset.mselplano !== undefined && t.value) {
     const v = t.value;
     mselItens()
-      .T.filter(mpPode)
+      .T.filter(podeMexerNoToken)
       .forEach(tk => mpDadosSalva(tk, { plano: v === 'material' ? undefined : v, piscarEt: undefined }));
     t.value = '';
     return;
@@ -524,7 +524,7 @@ document.addEventListener('change', async e => {
           `<input id="au-r" type="number" min="0.5" step="0.5" value="3"></div></div><div class="mini"><div><label for="au-c">Cor</label>` +
           `<input id="au-c" type="color" value="#38bdf8" style="min-height:40px"></div><div><label for="au-s">Bônus nas salvaguardas de aliados dentro</label>` +
           `<input id="au-s" type="number" min="0" max="10" value="0"></div><div><label for="au-d">Resistência para quem estiver dentro</label>` +
-          `<select id="au-d"><option value="">Nenhuma</option>${DTIPOS.map(x => `<option>${x}</option>`).join('')}<option value="físico">dano físico</option>` +
+          `<select id="au-d"><option value="">Nenhuma</option>${TIPOS_DE_DANO.map(x => `<option>${x}</option>`).join('')}<option value="físico">dano físico</option>` +
           (`<option value="todos">todo dano</option></select></div></div><p class="mute" style="font-size:13px;margin:6px 0 0">Os bônus valem para` +
             ` você e os aliados dentro dela.</p>`) +
           `<div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-a="fechamodal">Cancelar</button>` +
@@ -555,7 +555,7 @@ document.addEventListener('change', async e => {
     const tk = MAPA.toks.get(t.dataset.mptam);
     if (!tk) return;
     tk.tam = +t.value || 1;
-    mpSnap(tk);
+    encaixaNaGrade(tk);
     mpToksRender();
     const r = await tokCols(tk.id, { tam: tk.tam, x: tk.x, y: tk.y });
     if (r && r.error) sesAvisoTxt('Não foi possível mudar o tamanho: ' + r.error.message);
@@ -590,8 +590,8 @@ function diaMd(t) {
   return h + (li ? '</ul>' : '');
 }
 function diaListaHTML() {
-  const q = semAc(DIARIO.q).trim(),
-    L = diaL().filter(o => !q || semAc(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
+  const q = tiraAcentos(DIARIO.q).trim(),
+    L = diaL().filter(o => !q || tiraAcentos(o.dados.t + ' ' + o.dados.c + ' ' + (o.dados.r || '')).includes(q)),
     G = [...DIA_CAT, ...new Set(L.map(o => o.dados.c).filter(c => !DIA_CAT.includes(c)))];
   return L.length
     ? G.map(c => {
@@ -640,7 +640,7 @@ function diaPagHTML() {
     ok = c && c.v === d.ts;
   return (
     `<article class="diap"><button class="btn sm ghost diavolta" data-a="diafecha">‹ Páginas</button><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:nowrap">` +
-    `<h3 style="margin:0">${esc(d.t || 'Sem título')}</h3>${moPode(o) && ok ? `<button class="btn sm" data-a="diaedita">Editar</button>` : ''}</div>` +
+    `<h3 style="margin:0">${esc(d.t || 'Sem título')}</h3>${podeMexerNoObjeto(o) && ok ? `<button class="btn sm" data-a="diaedita">Editar</button>` : ''}</div>` +
     (`<p class="mute" style="font-size:13px;margin:4px 0 12px">${esc(d.c || '')} · ${esc(nickMembro(o.dono))} · ` +
       `${new Date(+d.ts || 0).toLocaleDateString('pt-BR')}` +
       (o.oculto
@@ -664,7 +664,7 @@ function diaHTML() {
 }
 /* repinta sem mexer no que está sendo escrito */
 function diaPinta(tudo) {
-  if (view !== 'sessao' || sesAba !== 'diario') return;
+  if (view !== 'sessao' || abaDaSessao !== 'diario') return;
   const l = $('#diaL'),
     p = $('#diaP'),
     g = $('#dia');
@@ -743,8 +743,8 @@ async function diaGrava() {
   DIARIO.tx.set(id, { v: ts, x });
   DIARIO.ed = null;
   DIARIO.id = id;
-  if (!oc) mpSend('obj', { o });
-  else if (ex && !ex.oculto) mpSend('objdel', { id });
+  if (!oc) mandaParaMesa('obj', { o });
+  else if (ex && !ex.oculto) mandaParaMesa('objdel', { id });
   moRender();
   diaPinta(true);
 }
@@ -1005,9 +1005,9 @@ async function verMembro(u) {
     soLeitura = true;
     RO_INFO = { dono: m.nick || '', volta: 'sessao' };
     const f = norm(clone(d));
-    f.id = RO_ID;
-    fichas[RO_ID] = f;
-    idDaFichaAberta = RO_ID;
+    f.id = ID_SO_LEITURA;
+    fichas[ID_SO_LEITURA] = f;
+    idDaFichaAberta = ID_SO_LEITURA;
     if (mundoDe(f) !== modoSis()) {
       PERFIL.sis = mundoDe(f);
       try {

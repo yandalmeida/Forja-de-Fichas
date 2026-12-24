@@ -8,7 +8,7 @@ const EFEITOS_QUE_ACABAM_COM_O_COMBATE = ['furia', 'armasag', 'votoini', 'falcao
 function fimDeCombateNaFicha(f) {
   let mudou = false;
   f.res = f.res || {};
-  allRes(f, calc(f)).forEach(r => {
+  recursosDaFicha(f, calc(f)).forEach(r => {
     if (r.rest === 'combate' && +f.res[r.id]) {
       f.res[r.id] = 0;
       mudou = true;
@@ -47,9 +47,9 @@ function combateAcabouNaMinhaFicha() {
 // descanso longo na mesa: a exaustão do seu token cai 1 nível
 function exaustaoAposDescansoLongo() {
   const t = SESSAO && typeof tokDaFicha === 'function' ? tokDaFicha() : null;
-  if (!t || !mpPode(t) || !(condDe(t) || []).includes('exausto')) return;
+  if (!t || !podeMexerNoToken(t) || !(condicoesDe(t) || []).includes('exausto')) return;
   const nivel = Math.max(1, +(t.dados || {}).exa || 1);
   if (nivel > 1) mpDadosSalva(t, { exa: nivel - 1 });
-  else mpDadosSalva(t, { exa: undefined, cond: condDe(t).filter(c => c !== 'exausto') });
+  else mpDadosSalva(t, { exa: undefined, cond: condicoesDe(t).filter(c => c !== 'exausto') });
   sesAvisoTxt('✨ Descanso longo: exaustão ' + (nivel > 1 ? 'agora no nível ' + (nivel - 1) : 'acabou') + '.');
 }

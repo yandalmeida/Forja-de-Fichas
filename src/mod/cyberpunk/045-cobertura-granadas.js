@@ -1,5 +1,6 @@
 /* quadrados entre um ponto do mapa e um token (0 = o token ocupa o ponto) */
-const cpQuadradosAte = (P, t) => Math.max(0, Math.round(Math.max(Math.abs(P.x - t.x), Math.abs(P.y - t.y)) / mpCel() - (Math.max(1, +t.tam || 1) - 1) / 2));
+const cpQuadradosAte = (P, t) =>
+  Math.max(0, Math.round(Math.max(Math.abs(P.x - t.x), Math.abs(P.y - t.y)) / tamanhoDaCelula() - (Math.max(1, +t.tam || 1) - 1) / 2));
 /* a cobertura que protege t de quem está em src (token ou ponto), ou null */
 function cpCoberturaEntre(src, t) {
   if (!src || !t || cpEhCobertura(t)) return null;
@@ -10,7 +11,7 @@ function cpCoberturaEntre(src, t) {
   let best = null,
     bc = 0.5;
   for (const c of MAPA.toks.values()) {
-    if (!cpEhCobertura(c) || c.id === t.id || c.id === src.id || !(+c.dados.hp > 0) || andDe(c) !== andDe(t) || tokQuad(c, t) > 1) continue;
+    if (!cpEhCobertura(c) || c.id === t.id || c.id === src.id || !(+c.dados.hp > 0) || andarDe(c) !== andarDe(t) || tokQuad(c, t) > 1) continue;
     const bx = c.x - t.x,
       by = c.y - t.y,
       lb = Math.hypot(bx, by);

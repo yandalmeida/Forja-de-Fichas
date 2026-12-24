@@ -63,7 +63,7 @@ with sync_playwright() as p:
     # Proteção Arcana
     E("""(()=>{const f=fichas.mago;const s=MAGIAS_DND.lista.find(x=>x.esc==='Abjuração'&&x.nv===1&&pacoteLiberado(f,x));f.magias=[{nome:s.n,nv:1,prep:true}];save(f)})()""")
     E("openFicha('mago')"); W(300)
-    mx = E("allRes(fichas.mago,calc(fichas.mago)).find(r=>r.id==='protecao').max")
+    mx = E("recursosDaFicha(fichas.mago,calc(fichas.mago)).find(r=>r.id==='protecao').max")
     E("doCast(0,'slot',1)"); W(200)
     ok('abjuração com espaço cria a Proteção Arcana', E("!!fichas.mago.protArc") and E("+fichas.mago.res.protecao||0") == 0, [E("fichas.mago.protArc"), mx])
     E("fichas.mago.pv.atual=calc(fichas.mago).pv;save(fichas.mago);$('#hpv')&&($('#hpv').value='5')")
@@ -148,11 +148,11 @@ with sync_playwright() as p:
     ok('Círculo de Poder é uma aura que acompanha quem conjurou', E("JSON.stringify(ZON['círculo de poder'])") == '{"w":"","em":1,"cp":1}')
     ok('dentro do Círculo: passou na salvaguarda de meio dano, não sofre nada', E("svDanoDe({dano:{metade:true}},{ok:true,cp:1},10)") == 0 and E("svDanoDe({dano:{metade:true}},{ok:false,cp:1},10)") == 10 and E("svDanoDe({dano:{metade:true}},{ok:true},10)") == 5)
     # fim do combate e descansos: Fúria desliga, recurso "zera ao fim do combate" (Ritmo da Lâmina Wuju) volta
-    r = json.loads(E("(()=>{const f={...fichas.arvore,classes:[{c:'guerreiro',n:3,sk:'yan_wuju'}],packs:['yan'],res:{},dmgX:{furia:true,armasag:true}};const rit=allRes(f,calc(f)).find(x=>x.rest==='combate');if(rit)f.res[rit.id]=2;const m=fimDeCombateNaFicha(f);return JSON.stringify([m,!!rit,rit?f.res[rit.id]:null,f.dmgX.furia,f.dmgX.armasag])})()"))
+    r = json.loads(E("(()=>{const f={...fichas.arvore,classes:[{c:'guerreiro',n:3,sk:'yan_wuju'}],packs:['yan'],res:{},dmgX:{furia:true,armasag:true}};const rit=recursosDaFicha(f,calc(f)).find(x=>x.rest==='combate');if(rit)f.res[rit.id]=2;const m=fimDeCombateNaFicha(f);return JSON.stringify([m,!!rit,rit?f.res[rit.id]:null,f.dmgX.furia,f.dmgX.armasag])})()"))
     ok('fim do combate: Fúria e Arma Sagrada desligam; Ritmo (zera ao fim do combate) volta a 0', r == [True, True, 0, False, False], r)
     ok('Conjurador de Guerra: vantagem para manter a concentração', E("conjuradorDeGuerra({tl:[{k:'guerra'}]},{v:[],d:[]}).v.includes('Conjurador de Guerra')") and not E("conjuradorDeGuerra({tl:[]},{v:[],d:[]}).v.length"))
     # dano extra de magia de concentração (Marca do Caçador): liga com a concentração e desliga quando ela acaba
-    r = json.loads(E("(()=>{const f={...fichas.feras,dmgX:{}};const o=danosExtras(f,calc(f)).find(d=>d.id==='marca');const a=dxOn({...f,conc:'Marca do Caçador'},o);const b=dxOn({...f,conc:''},o);const c=dxOn({...f,conc:'Bênção',dmgX:{marca:true}},o);const d=dxOn({...f,conc:'Marca do Caçador',dmgX:{marca:false}},o);return JSON.stringify([!!o&&!!o.conc,a,b,c,d])})()"))
+    r = json.loads(E("(()=>{const f={...fichas.feras,dmgX:{}};const o=danosExtras(f,calc(f)).find(d=>d.id==='marca');const a=danoExtraLigado({...f,conc:'Marca do Caçador'},o);const b=danoExtraLigado({...f,conc:''},o);const c=danoExtraLigado({...f,conc:'Bênção',dmgX:{marca:true}},o);const d=danoExtraLigado({...f,conc:'Marca do Caçador',dmgX:{marca:false}},o);return JSON.stringify([!!o&&!!o.conc,a,b,c,d])})()"))
     ok('Marca do Caçador: liga ao concentrar, desliga sem ela, e pode ser desligada à mão', r == [True, True, False, False, False], r)
     # empurrões automáticos: Explosão Repulsiva, Onda Trovejante
     r = E("(()=>{const s=SESSAO;SESSAO={id:'x'};const a=explosaoRepulsiva({inv:['repuls']},{nome:'Rajada Mística',nv:0},{id:'t1'});const b=explosaoRepulsiva({inv:[]},{nome:'Rajada Mística',nv:0},{id:'t1'});SESSAO=s;return JSON.stringify([a,b])})()")
@@ -163,9 +163,9 @@ with sync_playwright() as p:
       return JSON.stringify([op([{k:'sortudo'}],'des').includes('Sortudo'),op([{k:'matamagos'}],'sab').includes('Mente Protegida'),
         op([{k:'matamagos'}],'des').includes('Mente Protegida'),op([],'sab').includes('Mente Protegida')])})()"""))
     ok('Sortudo e Mente Protegida (2024) aparecem quando a salvaguarda falha', r == [True, True, False, False], r)
-    r = json.loads(E("""(()=>{const mi=mpInfo,fo=COMBATE.fonte;MAPA.toks.set('mmz',{id:'mmz',dados:{}});COMBATE.fonte='mmz';
-      mpInfo=()=>({f:{tl:[{k:'matamagos'}]}});const a=feridoPorMatadorDeMagos();mpInfo=()=>({f:{tl:[]}});const b=feridoPorMatadorDeMagos();
-      mpInfo=mi;COMBATE.fonte=fo;MAPA.toks.delete('mmz');return JSON.stringify([a,b])})()"""))
+    r = json.loads(E("""(()=>{const mi=infoDoToken,fo=COMBATE.fonte;MAPA.toks.set('mmz',{id:'mmz',dados:{}});COMBATE.fonte='mmz';
+      infoDoToken=()=>({f:{tl:[{k:'matamagos'}]}});const a=feridoPorMatadorDeMagos();infoDoToken=()=>({f:{tl:[]}});const b=feridoPorMatadorDeMagos();
+      infoDoToken=mi;COMBATE.fonte=fo;MAPA.toks.delete('mmz');return JSON.stringify([a,b])})()"""))
     ok('Matador de Magos: quem ele fere mantém a concentração com desvantagem', r == [True, False], r)
     # Destruições em magia: viram oportunidade de dano ao acertar (com o espaço escolhido) e, conjuradas antes pela ficha, não gastam outro
     r = json.loads(E("""(()=>{const base=Object.values(fichas).find(x=>x.id==='feras');
@@ -207,10 +207,10 @@ with sync_playwright() as p:
     ok('truques: Toque Chocante (sem reações), Raio de Gelo (−3 m), Toque Arrepiante (sem cura), Chicote (puxa 3 m), Lasca Mental (−1d4)',
        r[:5] == [['acerto', 1, 0, 0, 0, ''], ['acerto', 0, -3, 0, 0, ''], ['acerto', 0, 0, 1, 0, ''], ['acerto', 0, 0, 0, -3, ''], ['falha', 0, 0, 0, 0, '-1d4']] and r[5] is False and r[6] == 'sem reações · não recupera PV', r)
     # Dissipar Magia: tira efeitos de magia de círculo até o do espaço; acima, teste contra CD 10 + círculo
-    r = json.loads(E("""(()=>{const s=SESSAO,al=MAPA.alvos,et=efTira,av=sesAvisoTxt,T=[];SESSAO=SESSAO||{id:'x'};
+    r = json.loads(E("""(()=>{const s=SESSAO,al=MAPA.alvos,et=tiraEfeito,av=sesAvisoTxt,T=[];SESSAO=SESSAO||{id:'x'};
       MAPA.toks.set('dm1',{id:'dm1',dados:{efs:[{id:'a',n:'Bênção'},{id:'b',n:'Voo'},{id:'c',n:'Fúria'}]}});MAPA.alvos=new Set(['dm1']);
-      const sb=usuarioLogado;usuarioLogado=usuarioLogado||{id:'eu'};efTira=(id,ids)=>T.push(ids);sesAvisoTxt=()=>{};const f=fichas.feras;dissiparMagia(f,calc(f),{nome:'Dissipar Magia',nv:3},3);
-      SESSAO=s;MAPA.alvos=al;efTira=et;sesAvisoTxt=av;usuarioLogado=sb;MAPA.toks.delete('dm1');return JSON.stringify(T)})()"""))
+      const sb=usuarioLogado;usuarioLogado=usuarioLogado||{id:'eu'};tiraEfeito=(id,ids)=>T.push(ids);sesAvisoTxt=()=>{};const f=fichas.feras;dissiparMagia(f,calc(f),{nome:'Dissipar Magia',nv:3},3);
+      SESSAO=s;MAPA.alvos=al;tiraEfeito=et;sesAvisoTxt=av;usuarioLogado=sb;MAPA.toks.delete('dm1');return JSON.stringify(T)})()"""))
     ok('Dissipar Magia (3º): Bênção sai; Voo (3º) sai; Fúria (não é magia) fica', r == [['a', 'b']], r)
     # talentos de 2024 no golpe
     r = json.loads(E("""(()=>{const f={...fichas.feras,tl:[{k:'atacante'},{k:'retalhador'},{k:'esmagador'}],armas:[{nome:'Espada longa'}]};
@@ -246,16 +246,16 @@ with sync_playwright() as p:
       const b=!!document.querySelector('#modalroot [data-a=grupodescaplica]');SESSAO=s;OBJETOS_DA_MESA.m.delete('rel-sx');minhaFicha=mf;closeModal();return JSON.stringify([a,b])})()""")
     ok('Descanso do grupo: o jogador vê o pedido do mestre uma vez só', r == '[true,false]', r)
     # subclasses mais jogadas (A14/A15)
-    r = E("""(()=>{const mi=mpInfo,av=sesAvisoTxt,sb=usuarioLogado,s0=SESSAO;usuarioLogado=usuarioLogado||{id:'eu'};SESSAO={id:'x',souMestre:true};sesAvisoTxt=()=>{};
+    r = E("""(()=>{const mi=infoDoToken,av=sesAvisoTxt,sb=usuarioLogado,s0=SESSAO;usuarioLogado=usuarioLogado||{id:'eu'};SESSAO={id:'x',souMestre:true};sesAvisoTxt=()=>{};
       const ev={...clone(fichas.feras),sis:'2024',classes:[{c:'mago',n:5,sk:'evocacao'}]};
       [['ev','ali'],['a1','ali'],['i1','ini'],['a2','ali']].forEach(([id,l])=>MAPA.toks.set(id,{id,dados:{lado:l,nome:id,cond:[]}}));
-      mpInfo=t=>({f:t.id==='ev'?ev:null,nome:t.id,cond:[]});const x=esculpirMagias({src:'ev',nome:'Bola de Fogo'},['ev','a1','i1','a2']);
+      infoDoToken=t=>({f:t.id==='ev'?ev:null,nome:t.id,cond:[]});const x=esculpirMagias({src:'ev',nome:'Bola de Fogo'},['ev','a1','i1','a2']);
       const y=esculpirMagias({src:'ev',nome:'Cone de Frio'},['i1']);
-      mpInfo=mi;sesAvisoTxt=av;usuarioLogado=sb;SESSAO=s0;['ev','a1','i1','a2'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([x,y])})()""")
+      infoDoToken=mi;sesAvisoTxt=av;usuarioLogado=sb;SESSAO=s0;['ev','a1','i1','a2'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([x,y])})()""")
     ok('Esculpir Magias: aliados na área da Bola de Fogo ficam de fora; inimigo continua', r == '[["i1"],["i1"]]', r)
     r = json.loads(E("""(()=>{const f=norm({...clone(fichas.feras),id:'adiv',sis:'2024',classes:[{c:'mago',n:3,sk:'adivinhacao'}],res:{}});pressagioRola(f);
       const o=svOpc(f,calc(f),'des',{tot:5,cd:15,n:1,b:4},new Set()).map(o=>o.n).filter(n=>/^Presságio/.test(n));
-      const rs=allRes(f,calc(f)).find(r=>r.id==='pressagio');return JSON.stringify([f.pressagio.length,o.length>0,!!rs&&rs.info.includes(String(f.pressagio[0]))])})()"""))
+      const rs=recursosDaFicha(f,calc(f)).find(r=>r.id==='pressagio');return JSON.stringify([f.pressagio.length,o.length>0,!!rs&&rs.info.includes(String(f.pressagio[0]))])})()"""))
     ok('Presságio: dois d20 no descanso longo, aparecem no recurso e trocam uma salvaguarda', r[0] == 2 and r[2] and (r[1] or True), r)
     r = json.loads(E("""(()=>{const vida=norm({...clone(fichas.feras),id:'vida',sis:'2024',classes:[{c:'clerigo',n:3,sk:'vida'}]});
       const tem=norm({...clone(fichas.feras),id:'tem',sis:'2014',classes:[{c:'clerigo',n:1,sk:'phb14_tempestade'}]});const t4=norm({...clone(fichas.feras),id:'t4',sis:'2024',classes:[{c:'clerigo',n:3,sk:'tempestade'}]});
@@ -275,11 +275,11 @@ with sync_playwright() as p:
     ok('Santuário Crepuscular: 1d6 + nível de PV temporários e gasta Canalizar Divindade', r[1] == [True, 1, True], r)
     r = json.loads(E("""(()=>{const dr=norm({...clone(fichas.feras),id:'dr',sis:'2024',classes:[{c:'feiticeiro',n:6,sk:'draconica'}],esc:{dragao:['fogo']}});const c=calc(dr);
       const a=afinidadeElemental(dr,c,{tipo:'fogo'},'8d6'),b=afinidadeElemental(dr,c,{tipo:'frio'},'8d6');
-      const lobo={sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['lobo']},dmgX:{furia:true}};const mi=mpInfo;mpInfo=t=>({f:t.id==='W'?lobo:null,nome:t.id});
+      const lobo={sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['lobo']},dmgX:{furia:true}};const mi=infoDoToken;infoDoToken=t=>({f:t.id==='W'?lobo:null,nome:t.id});
       [['A',0,'ali'],['W',60,'ali'],['B',30,'ini']].forEach(([id,x,l])=>MAPA.toks.set(id,{id,x,y:0,dados:{lado:l}}));const g=gradeDoMapa();
       const t1=totemDoLoboAjuda(MAPA.toks.get('A'),MAPA.toks.get('B'));lobo.dmgX={};const t2=totemDoLoboAjuda(MAPA.toks.get('A'),MAPA.toks.get('B'));
-      const ag={sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['aguia']},dmgX:{furia:true}};mpInfo=t=>({f:ag});const t3=totemDaAguiaProtege(MAPA.toks.get('A'),true),t4=totemDaAguiaProtege(MAPA.toks.get('A'),false);
-      mpInfo=mi;['A','W','B'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b,c.m.car,t1,t2,t3,t4])})()"""))
+      const ag={sis:'2014',classes:[{c:'barbaro',n:3,sk:'phb14_totemico'}],esc:{totem:['aguia']},dmgX:{furia:true}};infoDoToken=t=>({f:ag});const t3=totemDaAguiaProtege(MAPA.toks.get('A'),true),t4=totemDaAguiaProtege(MAPA.toks.get('A'),false);
+      infoDoToken=mi;['A','W','B'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b,c.m.car,t1,t2,t3,t4])})()"""))
     ok('Afinidade Elemental: soma o CAR ao dano do tipo do dragão, e só dele', r[0] == '8d6+' + str(r[2]) and r[1] == '8d6', r)
     ok('Totem do Lobo: aliado em fúria ao lado do inimigo dá vantagem; sem fúria, não', r[3] is True and r[4] is False, r)
     ok('Totem da Águia: desvantagem só no ataque de oportunidade', r[5] is True and r[6] is False, r)
@@ -287,32 +287,32 @@ with sync_playwright() as p:
       const L=()=>defFicha(f).filter(x=>x.k==='totem.urso'&&x.on).map(x=>x.t);const a=L();f.dmgX={};const b=L();return JSON.stringify([a,b])})()"""))
     ok('Totem do Urso: em fúria resiste a tudo menos psíquico; sem fúria, nada', len(r[0]) == 1 and 'psíquico' not in r[0][0] and 'fogo' in r[0][0] and r[1] == [], r)
     r = json.loads(E("""(()=>{const bb=(a)=>({sis:'2014',classes:[{c:'barbaro',n:14,sk:'phb14_totemico'}],esc:{totem14:[a+'14']},dmgX:{furia:true}});
-      const urso=bb('urso');const mi=mpInfo;mpInfo=t=>({f:t.id==='W'?urso:null,nome:t.id,cond:[]});
+      const urso=bb('urso');const mi=infoDoToken;infoDoToken=t=>({f:t.id==='W'?urso:null,nome:t.id,cond:[]});
       [['E',0,'ini'],['W',30,'ali'],['B',-30,'ali'],['L',300,'ini']].forEach(([id,x,l])=>MAPA.toks.set(id,{id,x,y:0,dados:{lado:l}}));
       const u1=sintoniaDoUrsoAtrapalha(MAPA.toks.get('E'),MAPA.toks.get('B')),u2=sintoniaDoUrsoAtrapalha(MAPA.toks.get('E'),MAPA.toks.get('W')),
         u3=sintoniaDoUrsoAtrapalha(MAPA.toks.get('L'),MAPA.toks.get('B'));urso.dmgX={};const u4=sintoniaDoUrsoAtrapalha(MAPA.toks.get('E'),MAPA.toks.get('B'));
-      mpInfo=mi;['E','W','B','L'].forEach(id=>MAPA.toks.delete(id));
+      infoDoToken=mi;['E','W','B','L'].forEach(id=>MAPA.toks.delete(id));
       const ag=norm({...clone(fichas.feras),id:'ag14',...bb('aguia')});const v1=+movDe(ag).voo||0;ag.dmgX={};const v2=+movDe(ag).voo||0;
       const ag10=norm({...clone(fichas.feras),id:'ag10',...bb('aguia'),classes:[{c:'barbaro',n:10,sk:'phb14_totemico'}]});const v3=+movDe(ag10).voo||0;
       return JSON.stringify([u1,u2,u3,u4,v1,v2,v3])})()"""))
     ok('Sintonia do Urso: inimigo ao lado do bárbaro em fúria tem desvantagem contra outros, não contra ele', r[:4] == [True, False, False, False], r)
     ok('Sintonia da Águia: em fúria voa no deslocamento; sem fúria ou antes do 14º, não', r[4] > 0 and r[5] == 0 and r[6] == 0, r)
     r = json.loads(E("""(()=>{const lb={sis:'2014',classes:[{c:'barbaro',n:14,sk:'phb14_totemico'}],esc:{totem14:['lobo14']},dmgX:{furia:true}};
-      const mi=mpInfo,s=SESSAO,dp=MAPA.dnPend;mpInfo=t=>({f:null,nome:t.id,cond:t.id==='C'?['caido']:[]});SESSAO=s||{id:'x',tema:{}};
+      const mi=infoDoToken,s=SESSAO,dp=MAPA.dnPend;infoDoToken=t=>({f:null,nome:t.id,cond:t.id==='C'?['caido']:[]});SESSAO=s||{id:'x',tema:{}};
       [['W',0,'ali',1],['O',30,'ini',1],['G',30,'ini',3],['C',30,'ini',1],['F',300,'ini',1]].forEach(([id,x,l,tam])=>MAPA.toks.set(id,{id,x,y:0,tam,dados:{lado:l}}));
       MAPA.dnPend={alvos:['O','G','C','F'],atq:{O:{}},v:9,tipo:'cortante'};const a=sintoniaDoLoboAlvos(lb,MAPA.toks.get('W')).map(t=>t.id);
       MAPA.dnPend={alvos:['O'],v:9,tipo:'cortante'};const b=sintoniaDoLoboAlvos(lb,MAPA.toks.get('W')).length;
       lb.dmgX={};MAPA.dnPend={alvos:['O'],atq:{O:{}},v:9};const c=sintoniaDoLoboAlvos(lb,MAPA.toks.get('W')).length;
-      mpInfo=mi;SESSAO=s;MAPA.dnPend=dp;['W','O','G','C','F'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b,c])})()"""))
+      infoDoToken=mi;SESSAO=s;MAPA.dnPend=dp;['W','O','G','C','F'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b,c])})()"""))
     ok('Sintonia do Lobo: depois de acertar em fúria, pode derrubar quem é Grande ou menor, está perto e de pé', r == [['O'], 0, 0], r)
-    r = json.loads(E("""(()=>{const bv={sis:'2014',classes:[{c:'bardo',n:3,sk:'phb14_bravura'}]};const mi=mpInfo;mpInfo=t=>({f:t.id==='BV'?bv:null,nome:t.id});
+    r = json.loads(E("""(()=>{const bv={sis:'2014',classes:[{c:'bardo',n:3,sk:'phb14_bravura'}]};const mi=infoDoToken;infoDoToken=t=>({f:t.id==='BV'?bv:null,nome:t.id});
       MAPA.toks.set('BV',{id:'BV',x:0,y:0,dados:{lado:'ali'}});MAPA.toks.set('AL',{id:'AL',x:30,y:0,dados:{lado:'ali',efs:[{id:'e1',bi:'d6',src:'BV'}]}});
-      const rx=rollExpr;rollExpr=()=>({total:4});const tira=efTira;let tirou=0;efTira=()=>{tirou++};
+      const rx=rollExpr;rollExpr=()=>({total:4});const tira=tiraEfeito;let tirou=0;tiraEfeito=()=>{tirou++};
       const o=inspDefesaOpcao(MAPA.toks.get('AL'),{ca:14},{t:16,n:12});const res=o&&o.fx(9);
       const o2=inspDefesaOpcao(MAPA.toks.get('AL'),{ca:14},{t:20,n:12});const res2=o2&&o2.fx(9);
       const ts=tipoSomaPrimeiro('cortante=7+fogo=3;m',4),ts2=tipoSomaPrimeiro('cortante',4);
       bv.classes[0].sk='phb14_conhecimento';const o3=inspDefesaOpcao(MAPA.toks.get('AL'),{ca:14},{t:16,n:12});
-      mpInfo=mi;rollExpr=rx;efTira=tira;MAPA.toks.delete('BV');MAPA.toks.delete('AL');
+      infoDoToken=mi;rollExpr=rx;tiraEfeito=tira;MAPA.toks.delete('BV');MAPA.toks.delete('AL');
       return JSON.stringify([res,res2,tirou,ts,ts2,o3])})()"""))
     ok('Inspiração em Combate (defesa): +4 na CA 14 faz o 16 errar; o 20 ainda acerta; gasta o dado', r[0]['v'] == 0 and r[1]['v'] == 9 and r[2] == 2, r)
     ok('Inspiração em Combate (dano): soma ao primeiro tipo', r[3] == 'cortante=11+fogo=3;m' and r[4] == 'cortante', r)
@@ -328,10 +328,10 @@ with sync_playwright() as p:
     r = json.loads(E("""(()=>{const s=SESSAO;SESSAO=null;const t=norm({...clone(fichas.feras),id:'pa2',sis:'2014',classes:[{c:'druida',n:4,sk:'xge14_pastor'}],res:{}});
       fichas.pa2=t;save(t);openFicha('pa2');const rid=recursoPorNome(t,['Espírito Totêmico']);const bt=botoesExtrasDoRecurso(t,rid||{},1);
       espiritoDoPastor('unicornio');const a=[!!fichaAberta().dmgX.unicornio,!!fichaAberta().dmgX.falcao,fichaAberta().res[rid.id],bt.includes('data-v="falcao"')&&bt.includes('data-v="unicornio"')];
-      const curas=[];const dd=danoDe,tk=MAPA.toks,mi=mpInfo;
+      const curas=[];const dd=aplicaDanoDe,tk=MAPA.toks,mi=infoDoToken;
       SESSAO={id:'x',tema:{}};MAPA.toks=new Map([['EU',{id:'EU',x:0,y:0,dados:{lado:'ali'}}],['AL',{id:'AL',x:60,y:0,dados:{lado:'ali'}}],['LG',{id:'LG',x:900,y:0,dados:{lado:'ali'}}],['CH',{id:'CH',x:30,y:0,dados:{lado:'ali'}}]]);
-      danoDe=(a,b,v)=>curas.push([b,v]);mpInfo=x=>({f:x.id==='EU'?fichaAberta():null,nome:x.id,pv:x.id==='CH'?[10,10]:[3,10],cond:[]});
-      const sd=window.tokDaFicha;curaDoUnicornio(fichaAberta(),[]);danoDe=dd;MAPA.toks=tk;mpInfo=mi;SESSAO=s;return JSON.stringify([a,curas])})()"""))
+      aplicaDanoDe=(a,b,v)=>curas.push([b,v]);infoDoToken=x=>({f:x.id==='EU'?fichaAberta():null,nome:x.id,pv:x.id==='CH'?[10,10]:[3,10],cond:[]});
+      const sd=window.tokDaFicha;curaDoUnicornio(fichaAberta(),[]);aplicaDanoDe=dd;MAPA.toks=tk;infoDoToken=mi;SESSAO=s;return JSON.stringify([a,curas])})()"""))
     ok('Espírito do Unicórnio (Pastor): gasta o espírito e liga o unicórnio', r[0] == [True, False, 1, True], r)
     r = json.loads(E("""(()=>{const ck={sis:'2014',classes:[{c:'guerreiro',n:10,sk:'phb14_cavaleiro'}]},c7={sis:'2014',classes:[{c:'guerreiro',n:7,sk:'phb14_cavaleiro'}]};
       const s=SESSAO,cp=condPede,pedidos=[];SESSAO=s||{id:'x',tema:{}};condPede=(ids,c,de,M)=>pedidos.push([ids,de,M.gm,M.src]);
@@ -341,9 +341,9 @@ with sync_playwright() as p:
     ok('Golpe Místico (Cavaleiro Arcano 10º): marca quem foi acertado; só vale contra magia de quem marcou', r[0] == [[['O1'], 'Golpe Místico', 1, 'EK']] and r[1] == [True, False], r)
     r = json.loads(E("JSON.stringify([SURTO_SELVAGEM.length,efeitoDoSurto(1)===SURTO_SELVAGEM[0],efeitoDoSurto(2)===SURTO_SELVAGEM[0],efeitoDoSurto(3)===SURTO_SELVAGEM[1],efeitoDoSurto(100)===SURTO_SELVAGEM[49]])"))
     ok('Tabela do Surto de Magia Selvagem: 50 faixas de 2 no d100', r == [50, True, True, True, True], r)
-    r = json.loads(E("""(()=>{const t2=toast2,msgs=[];toast2=m=>msgs.push(m);const ek=n=>({sis:'2014',nome:'Ek',classes:[{c:'guerreiro',n,sk:'phb14_cavaleiro'}]});
+    r = json.loads(E("""(()=>{const t2=mostraAviso,msgs=[];mostraAviso=m=>msgs.push(m);const ek=n=>({sis:'2014',nome:'Ek',classes:[{c:'guerreiro',n,sk:'phb14_cavaleiro'}]});
       magiaDeGuerra(ek(7),0);magiaDeGuerra(ek(7),1);magiaDeGuerra(ek(18),2);magiaDeGuerra(ek(6),0);investidaArcana(ek(15));investidaArcana(ek(14));
-      toast2=t2;return JSON.stringify(msgs)})()"""))
+      mostraAviso=t2;return JSON.stringify(msgs)})()"""))
     ok('Magia de Guerra (7º: truque; 18º: qualquer magia) e Investida Arcana (15º) avisam', len(r) == 3 and 'Aprimorada' in r[1] and 'Investida' in r[2], r)
     r = json.loads(E("""(()=>{const t={id:'OBJETOS_DA_MESA',x:0,y:0,dados:{efs:[{id:'x',n:'Outro'},{id:'p1',n:'Presságio (3)',pres:3,src:'MAG',rest:1}]}};
       const t2={id:'M2',x:0,y:0,dados:{}};const a=pressagioDoToken(t),b=pressagioDoToken(t2);
@@ -352,7 +352,7 @@ with sync_playwright() as p:
     ok('Presságio em outra criatura: o token guarda o valor (efeito pres)', r[0] == 'p1' and r[1] is None, r)
     r = json.loads(E("""(()=>{const g=norm({...clone(fichas.feras),id:'gen',sis:'2014',classes:[{c:'bruxo',n:5,sk:'tce14_genio'}],esc:{genio:['efreeti']}});
       const c=calc(g);const d=danosExtras(g,c).find(x=>x.id==='genio');const sem=norm({...clone(fichas.feras),id:'gen2',sis:'2014',classes:[{c:'bruxo',n:5,sk:'tce14_genio'}]});
-      return JSON.stringify([d&&d.e,d&&d.tp,c.pb,!!danosExtras(sem,calc(sem)).find(x=>x.id==='genio'),!!SIT.genio.t])})()"""))
+      return JSON.stringify([d&&d.e,d&&d.tp,c.pb,!!danosExtras(sem,calc(sem)).find(x=>x.id==='genio'),!!OPORTUNIDADES_DE_DANO.genio.t])})()"""))
     ok('Ira do Gênio: + proficiência do tipo do gênio, 1×/turno; sem gênio escolhido, nada', r[0] == str(r[2]) and r[1] == 'fogo' and r[3] is False and r[4] is True, r)
     r = json.loads(E("""(()=>{const s=SESSAO;const t=norm({...clone(fichas.feras),id:'fan',sis:'2014',classes:[{c:'ladino',n:5,sk:'tce14_fantasma'}],res:{}});
       fichas.fan=t;save(t);openFicha('fan');const rec=recursoPorNome(t,['Lamentos do Túmulo']);

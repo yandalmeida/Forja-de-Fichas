@@ -11,7 +11,7 @@ Object.assign(window, {
   feAcervoLista,
   feAcervoModal,
   fxLer,
-  ieErro,
+  erroNoEditor,
   ieFecha,
   munModalHTML,
   munNome,

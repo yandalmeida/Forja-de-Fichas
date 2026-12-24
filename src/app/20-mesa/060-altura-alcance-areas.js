@@ -1,33 +1,33 @@
-const altDe = o => +(o.alt ?? (o.dados || {}).alt) || 0;
+const alturaDe = o => +(o.alt ?? (o.dados || {}).alt) || 0;
 const tokQuad = (a, b) => {
-  if (a.dados && b.dados && andDe(a) !== andDe(b)) return 9999;
+  if (a.dados && b.dados && andarDe(a) !== andarDe(b)) return 9999;
   const h = Math.max(
       0,
-      Math.round(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / mpCel() - (Math.max(1, +a.tam || 1) + Math.max(1, +b.tam || 1)) / 2 + 1)
+      Math.round(Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / tamanhoDaCelula() - (Math.max(1, +a.tam || 1) + Math.max(1, +b.tam || 1)) / 2 + 1)
     ),
-    A_ = altDe(a),
-    B_ = altDe(b);
+    A_ = alturaDe(a),
+    B_ = alturaDe(b);
   if (A_ === B_) return h;
   return Math.max(h, Math.ceil(Math.abs(A_ - B_) / (+gradeDoMapa().m || 1.5) - 0.01) - Math.max(1, +(A_ < B_ ? a : b).tam || 1) + 1);
 };
 const tokMetros = (a, b) => tokQuad(a, b) * (+gradeDoMapa().m || 1.5);
 function rodada1() {
-  const I = iniObj();
+  const I = objetoDaIniciativa();
   return !!(I && I.dados && I.dados.on && (+I.dados.r || 1) === 1);
 }
 function vanTeste(t, tipo, at) {
   const o = { v: [], d: [], pen: 0, falha: '', dd: [] };
   if (!SESSAO || !t) return o;
   if (tipo === 'sv')
-    efsDe(t).forEach(e => {
+    efeitosDoToken(t).forEach(e => {
       if (e.ds) o.dd.push([e.ds, e.n]);
     });
   if (tipo === 'chk')
-    efsDe(t).forEach(e => {
+    efeitosDoToken(t).forEach(e => {
       if (e.dk) o.dd.push([e.dk, e.n]); // dado nos testes (Orientação)
     });
   if (!regraLigada('van')) return o;
-  const L = condDe(t),
+  const L = condicoesDe(t),
     r14 = regraDe(t) === '2014',
     x = exaDe(t);
   if (x) {
@@ -37,38 +37,38 @@ function vanTeste(t, tipo, at) {
   if (tipo === 'sv') {
     if (at === 'for' || at === 'des') {
       const k = ['atordoado', 'paralisado', 'petrificado', 'inconsciente'].find(k => L.includes(k));
-      if (k) o.falha = condNm(k);
+      if (k) o.falha = nomeDaCondicao(k);
     }
     if (at === 'des') {
       if (L.includes('contido')) o.d.push('Contido');
-      if (ecoK(t) && ecoDe(t).esq && !incapDe(t) && velDe(t).v > 0) o.v.push('Esquivando');
+      if (idDoTurnoAtual(t) && economiaDe(t).esq && !incapDe(t) && deslocamentoDe(t).v > 0) o.v.push('Esquivando');
     }
-    efsDe(t).forEach(e => {
+    efeitosDoToken(t).forEach(e => {
       if (+e.sm > 0 || e.tps === at || e.tp === at) o.v.push(e.n);
       if (+e.sm < 0 || e.tn === at) o.d.push(e.n);
     });
   } else {
     ['amedrontado', 'envenenado'].forEach(k => {
-      if (L.includes(k)) o.d.push(condNm(k));
+      if (L.includes(k)) o.d.push(nomeDaCondicao(k));
     });
     if (tipo === 'chk' && at)
-      efsDe(t).forEach(e => {
+      efeitosDoToken(t).forEach(e => {
         if (e.tp === at) o.v.push(e.n);
         if (e.tn === at) o.d.push(e.n);
       });
     if (tipo === 'ini' && !r14) {
       if (L.includes('invisivel')) o.v.push('Invisível');
-      if (incapDe(t)) o.d.push(condNm(incapDe(t)));
+      if (incapDe(t)) o.d.push(nomeDaCondicao(incapDe(t)));
     }
   }
   return o;
 }
-const vanM = (A_, adv, dis) => {
+const juntaVantagem = (A_, adv, dis) => {
   const a = adv || A_.v.length > 0,
     d = dis || A_.d.length > 0;
   return a && d ? 0 : a ? 1 : d ? -1 : 0;
 };
-const vanTxt = A_ =>
+const textoDaVantagem = A_ =>
   [
     A_.v.length ? '▲ ' + A_.v.map(esc).join(', ') : '',
     A_.d.length ? '▼ ' + A_.d.map(esc).join(', ') : '',
@@ -90,7 +90,8 @@ function vanX(t, tipo, at, base) {
     dis: !!base.dis || A_.d.length > 0,
     pen: A_.pen,
     dd: A_.dd,
-    vtxt: vanTxt(A_) + (A_.falha ? (vanTxt(A_) ? ' · ' : '') + '<b style="color:var(--acc)">falha automática (' + esc(A_.falha) + ')</b>' : '')
+    vtxt:
+      textoDaVantagem(A_) + (A_.falha ? (textoDaVantagem(A_) ? ' · ' : '') + '<b style="color:var(--acc)">falha automática (' + esc(A_.falha) + ')</b>' : '')
   };
 }
 
@@ -134,10 +135,10 @@ const efNum = e =>
         e.bi)
     ),
   efTemX = e => !!(e && ((e.cond || []).length || e.rep || e.retN || e.ac || e.aa || e.per || efNum(e)));
-const efSalva0 = t => (t && regraLigada('efx') ? efsDe(t).find(e => e.dw) : null),
+const efSalva0 = t => (t && regraLigada('efx') ? efeitosDoToken(t).find(e => e.dw) : null),
   efSalvou = (t, e) => {
-    setTimeout(() => efTira(t.id, [e.id]), 0);
-    sesAvisoTxt('🛡 ' + esc(e.n) + ': ' + esc(mpInfo(t).nome) + ' fica com 1 PV.');
+    setTimeout(() => tiraEfeito(t.id, [e.id]), 0);
+    sesAvisoTxt('🛡 ' + esc(e.n) + ': ' + esc(infoDoToken(t).nome) + ' fica com 1 PV.');
   };
 /* frases de características e traços como "Imune a enfeitiçado". Só valem as que não dependem de ativar algo; "em fúria" vale com a fúria ligada */
 const CI_RX = {
@@ -156,7 +157,7 @@ const CI_RX = {
   surdo: /\bsurd/
 };
 function condImuTx(n, tx, fur) {
-  const T = semAc(tx || ''),
+  const T = tiraAcentos(tx || ''),
     O = [];
   if (/forma selvagem|\bassume|se transforma|transformad|\bvira\b|invoca|\bao usar\b|\bescolha uma\b|petiscos/.test(T)) return O;
   T.split(/[.;]/).forEach(s => {
@@ -198,31 +199,31 @@ function condImuFicha(f) {
 function efAtacou(a, alvos, mag) {
   if (!SESSAO || !regraLigada('efx')) return;
   if (a) {
-    const s = efsDe(a).filter(e => e.atk === 2 || (e.atk === 1 && !mag));
+    const s = efeitosDoToken(a).filter(e => e.atk === 2 || (e.atk === 1 && !mag));
     if (s.length) {
-      efTira(
+      tiraEfeito(
         a.id,
         s.map(e => e.id)
       );
-      sesAvisoTxt('⏱ ' + s.map(e => e.n).join(', ') + ' acabou em ' + mpInfo(a).nome + '.');
+      sesAvisoTxt('⏱ ' + s.map(e => e.n).join(', ') + ' acabou em ' + infoDoToken(a).nome + '.');
     }
   }
   (alvos || []).forEach(t => {
-    const s = efsDe(t).filter(e => e.uma);
+    const s = efeitosDoToken(t).filter(e => e.uma);
     if (s.length)
-      efTira(
+      tiraEfeito(
         t.id,
         s.map(e => e.id)
       );
   });
 }
 /* magias conhecidas que impõem condição: preenche o que a ficha não diz */
-const EF1 = { n: 1, q: 'fim', anc: 'src' },
-  EFA = { n: 1, q: 'fim', anc: 'alvo' };
+const ATE_O_TURNO_DE_QUEM_FEZ = { n: 1, q: 'fim', anc: 'src' },
+  ATE_O_TURNO_DO_ALVO = { n: 1, q: 'fim', anc: 'alvo' };
 const EF_MAG = {
   santuário: { cond: [], quando: 'sempre', eu: 1, san: 1, atk: 2 },
   'duelo compelido': { cond: [], due: 1 },
-  comando: { cond: [], dur: EFA },
+  comando: { cond: [], dur: ATE_O_TURNO_DO_ALVO },
   'olhar penetrante': { cond: [] },
   'rogar maldição': { cond: [] },
   'aumentar/reduzir': { cond: [] },
@@ -236,7 +237,7 @@ const EF_MAG = {
   voo: { cond: [], quando: 'sempre', eu: 1, vv: 18 },
   'disfarce de outro mundo de tasha': { cond: [], quando: 'sempre', eu: 2, vv: 12, ca: 2 },
   'esfera resiliente': { cond: [], imu: 'todos', nt: 'nada entra nem sai da esfera' },
-  telecinésia: { cond: ['contido'], dur: EF1 },
+  telecinésia: { cond: ['contido'], dur: ATE_O_TURNO_DE_QUEM_FEZ },
   'inimigos em toda parte': { cond: [], rep: 1, nt: 'trata todos como inimigos e ataca ao acaso' },
   amizade: { cond: ['enfeiticado'], v24: 1 },
   polimorfia: { cond: [], nt: 'transformado em fera: use a ficha dela' },
@@ -251,7 +252,7 @@ const EF_MAG = {
   'armadura de agathys': { cond: [], quando: 'sempre', eu: 2, retN: 5, rtp: 'frio', rtmp: 1 },
   'escudo de fogo': { cond: [], quando: 'sempre', eu: 2, res: 'frio', ret: '2d8', rtp: 'fogo' },
   'banquete de heróis': { cond: [], quando: 'sempre', eu: 1, res: 'veneno' },
-  'nuvem fétida': { cond: ['envenenado'], dur: EFA },
+  'nuvem fétida': { cond: ['envenenado'], dur: ATE_O_TURNO_DO_ALVO },
   banimento: { cond: ['incapacitado'] },
   confusão: { cond: [], rep: 1 },
   sugestão: { cond: ['enfeiticado'] },
@@ -262,7 +263,7 @@ const EF_MAG = {
   'carne para pedra': { cond: ['contido'], rep: 1 },
   terremoto: { cond: ['caido'], dur: {} },
   'tempestade de granizo': { cond: ['caido'], dur: {} },
-  pirotecnia: { cond: ['cego'], dur: EF1 },
+  pirotecnia: { cond: ['cego'], dur: ATE_O_TURNO_DE_QUEM_FEZ },
   laço: { cond: ['contido'], rep: 1 },
   'esfera aquática': { cond: ['contido'], rep: 1 },
   'pele de pedra': { cond: [], quando: 'sempre', eu: 1, res: 'físico' },
@@ -286,7 +287,7 @@ const EF_MAG = {
   'riso histérico': { cond: ['caido', 'incapacitado'], rep: 1 },
   'padrão hipnótico': { cond: ['enfeiticado', 'incapacitado'] },
   'cegueira/surdez': { cond: [], rep: 1 },
-  'raio nauseante': { cond: ['envenenado'], quando: 'acerto', dur: EF1 },
+  'raio nauseante': { cond: ['envenenado'], quando: 'acerto', dur: ATE_O_TURNO_DE_QUEM_FEZ },
   'causar medo': { cond: ['amedrontado'], rep: 1 },
   medo: { cond: ['amedrontado'] },
   'enfeitiçar pessoa': { cond: ['enfeiticado'] },
@@ -306,21 +307,21 @@ const EF_MAG = {
   'tremor de terra': { cond: ['caido'], dur: {} },
   'fogo das fadas': { cond: [], ac: 1 },
   'explosão solar': { cond: ['cego'], rep: 1, dur: { n: 10, q: 'ini', anc: 'src' } },
-  'spray de cores': { cond: ['cego'], dur: EF1 },
+  'spray de cores': { cond: ['cego'], dur: ATE_O_TURNO_DE_QUEM_FEZ },
   'raio solar': { cond: ['cego'], dur: { n: 1, q: 'ini', anc: 'src' } },
   'muralha de luz': { cond: ['cego'], rep: 1, dur: { n: 10, q: 'ini', anc: 'src' }, semConc: 1 },
   'grito psíquico': { cond: ['atordoado'], rep: 1 },
-  'zombaria viciosa': { cond: [], aa: -1, atk: 1, dur: EFA },
+  'zombaria viciosa': { cond: [], aa: -1, atk: 1, dur: ATE_O_TURNO_DO_ALVO },
   'liberdade de movimento': { cond: [], quando: 'sempre', ic: 'contido', nt: 'ignora terreno difícil; magia não o deixa paralisado nem contido' },
   'recuo acelerado': { cond: [], quando: 'sempre', eu: 1, nt: 'Disparada com a ação bônus' },
   // efeitos secundários dos truques
   'toque chocante': { cond: [], quando: 'acerto', sr: 1, dur: { n: 1, q: 'ini', anc: 'alvo' } },
   'raio de gelo': { cond: [], quando: 'acerto', vp: -3, dur: { n: 1, q: 'ini', anc: 'src' } },
-  'toque arrepiante': { cond: [], quando: 'acerto', scura: 1, dur: EF1, v14: { dur: { n: 1, q: 'ini', anc: 'src' } } },
+  'toque arrepiante': { cond: [], quando: 'acerto', scura: 1, dur: ATE_O_TURNO_DE_QUEM_FEZ, v14: { dur: { n: 1, q: 'ini', anc: 'src' } } },
   'chicote de espinhos': { cond: [], quando: 'acerto', emp: 1, mt: -3 },
-  'lasca mental': { cond: [], ds: '-1d4', dur: EF1 },
-  'raio guiador': { cond: [], ac: 1, uma: 1, quando: 'acerto', dur: EF1 },
-  'flecha ácida': { cond: [], per: { q: 'fim', e: '2d4', tp: 'ácido' }, quando: 'acerto', dur: EFA },
+  'lasca mental': { cond: [], ds: '-1d4', dur: ATE_O_TURNO_DE_QUEM_FEZ },
+  'raio guiador': { cond: [], ac: 1, uma: 1, quando: 'acerto', dur: ATE_O_TURNO_DE_QUEM_FEZ },
+  'flecha ácida': { cond: [], per: { q: 'fim', e: '2d4', tp: 'ácido' }, quando: 'acerto', dur: ATE_O_TURNO_DO_ALVO },
   invisibilidade: { cond: ['invisivel'], quando: 'sempre', eu: 1, atk: 2 },
   'invisibilidade maior': { cond: ['invisivel'], quando: 'sempre', eu: 1 },
   bênção: { cond: [], quando: 'sempre', eu: 1, da: '1d4', ds: '1d4' },
@@ -387,7 +388,7 @@ function efMagia(f, d, sp) {
   if (!p || (p.v24 && f.sis === '2014') || (sp.def && !d.n)) return d && d.ef;
   return { ...((d && d.ef) || {}), ...p, quando: p.quando || 'falha' };
 }
-function efDur(s) {
+function duracaoDoEfeito(s) {
   s = String(s || '');
   const m = s.match(/(\d+)\s*(rodada|min|hora)/i);
   if (!m) return null;
@@ -396,7 +397,7 @@ function efDur(s) {
 function efMolde(ef, d, sp, st, kind) {
   if (!ef || !regraLigada('efx')) return null;
   const mt = aoeMeuTok(),
-    M = { src: mt ? mt.id : null, ...(ef.dur || efDur(d && d.dur) || {}) };
+    M = { src: mt ? mt.id : null, ...(ef.dur || duracaoDoEfeito(d && d.dur) || {}) };
   if (d && d.conc && !ef.semConc && !ef.dur) {
     M.conc = 1;
     M.mag = sp.nome;

@@ -3,7 +3,7 @@ function linkFicha(f) {
   return location.origin + location.pathname + '#ver/' + usuarioLogado.id + '/' + f.id;
 }
 function compHTML(f) {
-  if (f.id === RO_ID) return '';
+  if (f.id === ID_SO_LEITURA) return '';
   if (!SUPABASE || !usuarioLogado)
     return (
       `<div class="card"><h3>Compartilhar ficha</h3><p class="mute" style="margin:0;font-size:14px">${window.NUVEM ? 'Entre na sua conta (botão no topo) para gerar um link de visualização.' : 'Disponível no site com conta (banco de dados conectado).'}</p>` +
@@ -46,9 +46,9 @@ async function verFicha(u, i) {
     soLeitura = true;
     RO_INFO = { dono: d.donoNick || '' };
     const f = norm(clone(d));
-    f.id = RO_ID;
-    fichas[RO_ID] = f;
-    idDaFichaAberta = RO_ID;
+    f.id = ID_SO_LEITURA;
+    fichas[ID_SO_LEITURA] = f;
+    idDaFichaAberta = ID_SO_LEITURA;
     // mostra a ficha no sistema dela só durante a visita: o sistema de quem visita volta ao sair (act.versair) e nunca é gravado
     if (mundoDe(f) !== modoSis()) {
       RO_INFO.modoAntes = modoSis();
@@ -416,7 +416,7 @@ function profArma(f, c, w) {
 /* ---------- Oportunidades de dano ----------
    Ao acertar com o combate automático, confere na ficha, no mapa e no turno o que pode entrar no dano e pergunta antes de rolar.
    Cada recurso tem um modo por ficha, em f.sit: '' pergunta, 's' usa sempre que valer, 'n' nunca. */
-const SIT = {
+const OPORTUNIDADES_DE_DANO = {
   furtivo: { t: 1 },
   fanatico: { t: 1, furia: 1 },
   frenesi: { t: 1, furia: 1, van: 1 },
@@ -437,20 +437,20 @@ const SIT = {
 };
 const sitLig = t => !!t && regraLigada('sit') && iniLigada();
 const sitTurno = () => {
-  const I = iniObj();
+  const I = objetoDaIniciativa();
   return I && I.dados && I.dados.on ? (I.dados.cid || 'x') + '|' + I.dados.vez + '|' + (I.dados.r || 1) : '';
 };
 const sitUsou = (t, id) => {
   const k = sitTurno(),
-    e = ecoK(t) ? ecoDe(t).us : null;
+    e = idDoTurnoAtual(t) ? economiaDe(t).us : null;
   return !!k && ((e || {})[id] === k || (COMBATE.us || {})[id] === k);
 };
 function sitMarca(t, id) {
   const k = sitTurno();
   COMBATE.us = { ...(COMBATE.us || {}), [id]: k };
-  if (ecoK(t)) ecoSet(t, { us: { ...(ecoDe(t).us || {}), [id]: k } });
+  if (idDoTurnoAtual(t)) gravaEconomia(t, { us: { ...(economiaDe(t).us || {}), [id]: k } });
 }
-const sitModo = (f, id) => (f.sit || {})[id] || (id !== 'smite' && SIT[id] && (f.dmgX || {})[id] ? 's' : '');
+const sitModo = (f, id) => (f.sit || {})[id] || (id !== 'smite' && OPORTUNIDADES_DE_DANO[id] && (f.dmgX || {})[id] ? 's' : '');
 /* aliado em pé a 1,5 m do alvo, que não seja o atacante */
 const sitAliado = (src, alvo) =>
   [...MAPA.toks.values()].find(
@@ -464,18 +464,18 @@ const sitAliado = (src, alvo) =>
       !incapDe(t) &&
       tokDePe(t) &&
       planoDe(t) === planoDe(alvo) &&
-      !(mpInfo(t).pv && mpInfo(t).pv[0] <= 0)
+      !(infoDoToken(t).pv && infoDoToken(t).pv[0] <= 0)
   ) || null;
 function sitOpcoes(f, w, src, alvos, van) {
   const c = calc(f),
-    k = atkOf(f, w, c),
+    k = contaDoAtaque(f, w, c),
     W = wInfo(w, k),
     v14 = f.sis === '2014',
     O = [],
     lad = nivelNaClasse(f, 'ladino'),
     sl = slotsLivres(f, c);
   for (const d of danosExtras(f, c)) {
-    const r = SIT[d.id];
+    const r = OPORTUNIDADES_DE_DANO[d.id];
     if (!r || sitModo(f, d.id) === 'n' || (d.w && !d.w(W))) continue;
     if ((r.t || (d.id === 'smite' && !v14)) && sitUsou(src, d.id)) continue;
     if (r.furia && !(f.dmgX || {}).furia) continue;
@@ -516,7 +516,7 @@ function sitOpcoes(f, w, src, alvos, van) {
     } else if (r.furia) mot = 'em fúria';
     if (r.ferido) {
       ids = alvos.filter(id => {
-        const i = mpInfo(MAPA.toks.get(id) || {});
+        const i = infoDoToken(MAPA.toks.get(id) || {});
         return i.pv && i.pv[1] > 0 && i.pv[0] < i.pv[1];
       });
       if (!ids.length) continue;
@@ -527,7 +527,7 @@ function sitOpcoes(f, w, src, alvos, van) {
       const gr = d.id === 'smite' && !v14 ? resLivre(f, c, 'destgr') : 0;
       if ((!sl.length && !gr) || (f.dmgX || {})[d.id]) continue;
       if (!v14 && !iniVezTok(src)) continue;
-      if (!v14 && ecoLig(src) && ecoDe(src).bo) continue;
+      if (!v14 && economiaLigada(src) && economiaDe(src).bo) continue;
       o.op = [
         ...(gr ? [{ v: 'g', n: 'Grátis', e: d.e(1) }] : []),
         ...sl.map(l => {
@@ -542,7 +542,7 @@ function sitOpcoes(f, w, src, alvos, van) {
         const R_ =
           d.gasta === 'pacto'
             ? { n: 'espaço de pacto', q: c.pact ? c.pact.q - (+f.pactUsed || 0) : 0 }
-            : (x => (x ? { n: x.n, q: x.max - (+(f.res || {})[d.gasta] || 0) } : { q: 0 }))(allRes(f, c).find(x => x.id === d.gasta));
+            : (x => (x ? { n: x.n, q: x.max - (+(f.res || {})[d.gasta] || 0) } : { q: 0 }))(recursosDaFicha(f, c).find(x => x.id === d.gasta));
         if (R_.q <= 0) continue;
         o.gasta = d.gasta;
         o.mot = 'restam ' + R_.q + ' de ' + R_.n;
@@ -654,7 +654,7 @@ function sitErro(f, w, src, alvo, falta, refaz) {
   const L = danosExtras(f, c)
     .filter(d => SIT_ERRO[d.id] && sitModo(f, d.id) !== 'n')
     .map(d => {
-      const R_ = allRes(f, c).find(x => x.id === d.gastaAtk),
+      const R_ = recursosDaFicha(f, c).find(x => x.id === d.gastaAtk),
         q = R_ ? R_.max - (+(f.res || {})[d.gastaAtk] || 0) : 0,
         mx = d.hit || +(String(d.hitD).match(/d(\d+)/) || [])[1] || 0;
       return { d, q, mx };
@@ -724,7 +724,7 @@ function reaLista(f, c) {
     [['haste', 'haste14'], 'Ataque Reativo'],
     [['matamagos14'], 'Matador de Magos']
   ].forEach(([k, n]) => {
-    if (temTal(f, k)) vis.set(n, n === 'Ataque Reativo' && !(f.armas || []).some(w => armaHaste(w, f)) ? 'sem arma de haste em uso' : '');
+    if (temTalento(f, k)) vis.set(n, n === 'Ataque Reativo' && !(f.armas || []).some(w => armaHaste(w, f)) ? 'sem arma de haste em uso' : '');
   });
   return [...vis];
 }
@@ -742,7 +742,7 @@ function reaCfgHTML(f, c) {
   );
 }
 function sitCfgHTML(f, c) {
-  const L = danosExtras(f, c).filter(d => SIT[d.id] || SIT_ERRO[d.id]);
+  const L = danosExtras(f, c).filter(d => OPORTUNIDADES_DE_DANO[d.id] || SIT_ERRO[d.id]);
   if (!L.length) return '';
   return (
     `<details class="pvmax sitcfg" data-pko="sitcfg"${PKO.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
@@ -782,7 +782,7 @@ function danosExtras(f, c) {
     tem = n => (f.magias || []).some(m => m.nome === n),
     feat = k => (f.tl || []).some(t => t.k === k),
     inv = k => (f.inv || []).some(x => x.split('#')[0] === k),
-    res = id => allRes(f, c).find(r => r.id === id);
+    res = id => recursosDaFicha(f, c).find(r => r.id === id);
   let n, s;
   if ((n = nivelNaClasse(f, 'ladino')))
     add({
@@ -1005,10 +1005,10 @@ function danosExtras(f, c) {
 }
 /* o.conc: dano extra de magia de concentração. Liga sozinho enquanto a ficha concentra nela (dá para desligar com o botão)
    e desliga quando a concentração acaba. Sem concentrar nela, só vale se a pessoa ligou à mão fora da mesa (conjurada sem o site). */
-function dxOn(f, o) {
+function danoExtraLigado(f, o) {
   const v = (f.dmgX || {})[o.id];
   if (o.conc) {
-    const concentrando = semAc(String(f.conc || '')).toLowerCase() === semAc(o.conc).toLowerCase();
+    const concentrando = tiraAcentos(String(f.conc || '')).toLowerCase() === tiraAcentos(o.conc).toLowerCase();
     return concentrando ? v !== false : !SESSAO && !!v && !f.conc;
   }
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
@@ -1018,10 +1018,10 @@ function xtraDe(f, c, w, k) {
     o = { e: [], hit: 0, labs: [], labsA: [], gasta: [], off: [], hitD: [], adv: false, gAtk: [], offAtk: [] };
   const sit_ = k && k.sit;
   danosExtras(f, c).forEach(d => {
-    if (!dxOn(f, d)) return;
+    if (!danoExtraLigado(f, d)) return;
     if (d.id === 'marca' && SESSAO && f.marcaAlvo && MAPA.toks && MAPA.toks.has(f.marcaAlvo) && MAPA.alvos.size && ![...MAPA.alvos].includes(f.marcaAlvo))
       return;
-    /* Marca do Caçador: só contra o token marcado */ if (sit_ && SIT[d.id] && !d.slot) return;
+    /* Marca do Caçador: só contra o token marcado */ if (sit_ && OPORTUNIDADES_DE_DANO[d.id] && !d.slot) return;
     if (d.w && !d.w(W)) return;
     let e = d.e;
     const et = tiposDe(d.tp || d.q)[0] || '';
@@ -1045,12 +1045,12 @@ function xtraDe(f, c, w, k) {
       const r =
         d.gasta === 'pacto'
           ? c.pact && c.pact.q - (+f.pactUsed || 0) > 0
-          : (allRes(f, c).find(x => x.id === d.gasta) || { max: 0 }).max - (+(f.res || {})[d.gasta] || 0) > 0;
+          : (recursosDaFicha(f, c).find(x => x.id === d.gasta) || { max: 0 }).max - (+(f.res || {})[d.gasta] || 0) > 0;
       if (!r) return;
       o.gasta.push(d.gasta === 'pacto' ? { pacto: 1 } : { res: d.gasta });
       o.off.push(d.id);
     } else if (d.gastaAtk) {
-      const r = (allRes(f, c).find(x => x.id === d.gastaAtk) || { max: 0 }).max - (+(f.res || {})[d.gastaAtk] || 0) > 0;
+      const r = (recursosDaFicha(f, c).find(x => x.id === d.gastaAtk) || { max: 0 }).max - (+(f.res || {})[d.gastaAtk] || 0) > 0;
       if (!r) return;
       o.gAtk.push({ res: d.gastaAtk });
       o.offAtk.push(d.id);
@@ -1147,9 +1147,9 @@ const RES_MAG = {
 };
 /* o recurso que paga a magia grátis nesta ficha (ou null) */
 const resDaMagiaGratis = (f, c, nome) =>
-  [].concat(RES_MAG[semAc(String(nome)).toLowerCase().trim()] || []).find(id => allRes(f, c).some(x => x.id === id)) || null;
+  [].concat(RES_MAG[tiraAcentos(String(nome)).toLowerCase().trim()] || []).find(id => recursosDaFicha(f, c).some(x => x.id === id)) || null;
 const resLivre = (f, c, id) => {
-  const R_ = allRes(f, c).find(x => x.id === id);
+  const R_ = recursosDaFicha(f, c).find(x => x.id === id);
   return R_ ? Math.max(0, R_.max - (+(f.res || {})[id] || 0)) : 0;
 };
 function gastaDX(g) {
@@ -1179,7 +1179,7 @@ function dxHTML(f, c) {
   const L = danosExtras(f, c);
   const lv = slotsLivres(f, c);
   const chips = L.map(d => {
-    const on = dxOn(f, d),
+    const on = danoExtraLigado(f, d),
       ex =
         typeof d.e === 'function'
           ? ''
@@ -1215,20 +1215,20 @@ function dxHTML(f, c) {
     }
     return `<button class="chip${on ? ' on' : ''}" data-a="dxtog" data-v="${d.id}" title="${esc(d.q)}">${on ? '✓ ' : ''}${esc(d.n)}${esc(ex)}</button>${d.cust ? `<button class="chip" data-a="dxrm" data-v="${d.id}" title="Apagar" aria-label="Apagar ${esc(d.n)}">✕</button>` : ''}`;
   }).join('');
-  const ativos = L.filter(d => dxOn(f, d) && !d.slot);
+  const ativos = L.filter(d => danoExtraLigado(f, d) && !d.slot);
   return (
     `<div style="margin-bottom:12px"><div class="mute dica" style="font-size:13px;margin-bottom:6px">Bônus de combate — ligue o que vale` +
     ` agora e o ataque e o dano já rolam com eles:</div>` +
     `<div class="chips">${chips}<button class="chip" data-a="dxnovo">+ Personalizado</button></div>${sitCfgHTML(f, c)}${reaCfgHTML(f, c)}${ativos.length ? `<ul class="mute" style="font-size:12px;margin:6px 0 0;padding-left:18px">${ativos.map(d => `<li><b>${esc(d.n)}</b>: ${esc(d.q)}</li>`).join('')}</ul>` : ''}</div>`
   );
 }
-function atkOf(f, w, c) {
+function contaDoAtaque(f, w, c) {
   const fl = w.flag,
     a = w.attr && w.attr !== 'auto' ? w.attr : fl === 'r' ? 'des' : fl === 'f' ? (c.m.des > c.m.for ? 'des' : 'for') : 'for';
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
     duo = !dist && !TWOH.has(w.base || w.nome) && !(w.props || []).includes('duas') ? c.ft.duelo : 0,
     bA = itemFunciona(w) ? +w.bonus || 0 : 0,
-    bD = itemFunciona(w) ? bdOf(w) : 0,
+    bD = itemFunciona(w) ? bonusDeDanoDe(w) : 0,
     db = c.m[a] + bD + duo + (fl === 'f' ? c.wuju : 0);
   const pr = profArma(f, c, w),
     mb = munBon(f, w),

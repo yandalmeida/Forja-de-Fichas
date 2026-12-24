@@ -284,7 +284,7 @@ Object.assign(act, {
         .filter(w => w.n);
     CRIACOES[id] = n;
     persistHB();
-    pushHB(id);
+    enviaCriacao(id);
     injectHB();
     telaDaOficina.ed = null;
     cpOficina();
@@ -304,7 +304,7 @@ Object.assign(act, {
         o.updatedAt = Date.now();
         if (telaDaOficina.ed && telaDaOficina.ed.id === o.id) telaDaOficina.ed = null;
         persistHB();
-        pushHB(o.id);
+        enviaCriacao(o.id);
         injectHB();
         cpOficina();
       },

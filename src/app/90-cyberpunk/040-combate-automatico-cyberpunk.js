@@ -16,7 +16,7 @@ const cpMetros = (a, b) => Math.round(tokQuad(a, b) * (+gradeDoMapa().m || 2) * 
 function cpDefesaDe(t) {
   if (cpEhCobertura(t)) return { ref: 0, semEsq: true, base: null, cob: true, txt: 'Cobertura (não esquiva)' };
   if (t.membro) {
-    const F_ = mpFicha(t.membro);
+    const F_ = fichaDoMembro(t.membro);
     if (!F_.f || !ehCpr(F_.f)) return null;
     const c = F_.c,
       ev = +F_.f.cp.per.evasao || 0;
@@ -99,7 +99,7 @@ function cpPedeDefesa(o) {
     D = t && cpDefesaDe(t);
   if (!D) return;
   if (!d.cc && (D.ref < 8 || D.semEsq)) {
-    if (!dFeito().has('cpns-' + o.id)) {
+    if (!jaResolvidos().has('cpns-' + o.id)) {
       dFeitoAdd('cpns-' + o.id);
       cpGravaDefesa(o, false);
       show({
@@ -122,7 +122,7 @@ function cpPedeDefesa(o) {
     return;
   }
   if ($('#modalroot').innerHTML && !$('#cpdefm')) {
-    if (!dFeito().has('cpesp-' + o.id)) {
+    if (!jaResolvidos().has('cpesp-' + o.id)) {
       dFeitoAdd('cpesp-' + o.id);
       show({
         label: '⚠ ' + d.de + ' atacou você',
@@ -181,12 +181,12 @@ async function cpGravaDefesa(o, esq, auto) {
 }
 /* o atacante resolve; o mestre também resolve pedidos antigos de quem saiu */
 function cpCombProcessa() {
-  if (!SESSAO || !sesCpr(SESSAO) || OBJETOS_DA_MESA.off) return;
+  if (!SESSAO || !mesaEhCyberpunk(SESSAO) || OBJETOS_DA_MESA.off) return;
   cpNetMesaRepinta();
   cpAgarraVigia();
   const me = usuarioLogado.id,
     M = SESSAO.souMestre,
-    fe = dFeito(),
+    fe = jaResolvidos(),
     agora = Date.now();
   if (MAPA.cpDef && $('#cpdefm')) {
     const o = OBJETOS_DA_MESA.m.get(MAPA.cpDef);
@@ -262,7 +262,7 @@ function cpCombProcessa() {
       return;
     }
     const o2 = OBJETOS_DA_MESA.m.get(o.id);
-    if (!o2 || o2.dados.res || dFeito().has('cpres-' + o.id)) return;
+    if (!o2 || o2.dados.res || jaResolvidos().has('cpres-' + o.id)) return;
     dFeitoAdd('cpres-' + o.id);
     const hit = d.tot > R.dados.v;
     moSalva({ ...o, dados: { ...d, res: { hit, def: R.dados.v, dtx: R.dados.tx + (R.dados.auto ? ' (rolado pelo site)' : '') } } }).then(() => {
@@ -344,7 +344,7 @@ function cpDanoAtqFicha(t, f, v, de, q) {
       save(f);
       if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
       show({ label: '🛡 Escudo' + (de ? ' · de ' + de : ''), total: '−' + v, det: esc(f.nome + ': ' + esc_ + '.') });
-      sesPublica({ label: mpInfo(t).nome + ' bloqueou com o escudo', total: v, det: esc(esc_), mudo: false });
+      sesPublica({ label: infoDoToken(t).nome + ' bloqueou com o escudo', total: v, det: esc(esc_), mudo: false });
       return;
     }
   }
@@ -414,15 +414,15 @@ function cpDanoAtqFicha(t, f, v, de, q) {
   const tx = '−' + tot,
     c = cpCalc(f);
   mpFloat(t.id, tx, '#ef4444');
-  mpSend('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
-  rsReg({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: a0 > 0 && f.pv.atual <= 0, oid: COMBATE.ref || null });
+  mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
+  registraNoResumo({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: a0 > 0 && f.pv.atual <= 0, oid: COMBATE.ref || null });
   const fer = c.ferido === 'mortal' ? ' · 💀 Mortalmente ferido' : c.ferido === 'grave' ? ' · Gravemente ferido (−2)' : '';
   show({
     label: 'Dano recebido' + (de ? ' · de ' + de : ''),
     total: tx,
     det: esc(f.nome + ': ' + P.txt + dfl + cr + ' · ' + f.pv.atual + '/' + c.pv + ' PV' + fer)
   });
-  sesPublica({ label: mpInfo(t).nome + ' levou dano', total: tot, det: esc(P.txt + dfl + cr + fer), mudo: false });
+  sesPublica({ label: infoDoToken(t).nome + ' levou dano', total: tot, det: esc(P.txt + dfl + cr + fer), mudo: false });
 }
 /* dano de ataque num PNJ (no app do mestre ou do dono): o PB fica em dados.ca */
 function cpDanoAtqTok(t, v, de, q) {
@@ -470,11 +470,11 @@ function cpDanoAtqTok(t, v, de, q) {
   mpDadosSalva(t, { hp, ...(crit ? { crit } : {}), ...(semCab ? {} : { [kc]: P.abl ? Math.max(0, pb - P.abl) : d[kc] }), cond });
   const tx = '−' + tot;
   mpFloat(t.id, tx, '#ef4444');
-  mpSend('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
-  rsReg({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: hp0 > 0 && hp <= 0 });
+  mandaParaMesa('fx', { tok: t.id, txt: tx, cor: '#ef4444' });
+  registraNoResumo({ tok: t.id, v: tot, cura: false, s: COMBATE.fonte, ko: hp0 > 0 && hp <= 0 });
   const st = +d.max ? (hp < 1 ? ' · 💀 Mortalmente ferido' : hp <= Math.ceil(+d.max / 2) ? ' · Gravemente ferido' : '') : '';
-  sesAvisoTxt(mpInfo(t).nome + ': ' + tx + ' PV (' + P.txt + cr + ')' + st);
-  sesPublica({ label: mpInfo(t).nome + ' levou dano', total: tot, det: esc(P.txt + cr + st), mudo: false });
+  sesAvisoTxt(infoDoToken(t).nome + ': ' + tx + ' PV (' + P.txt + cr + ')' + st);
+  sesPublica({ label: infoDoToken(t).nome + ' levou dano', total: tot, det: esc(P.txt + cr + st), mudo: false });
 }
 /* o que a munição (ou a granada incendiária) muda no dano: anti-blindagem, borracha, fogo, expansiva */
 function cpMunFlags(a) {
@@ -491,7 +491,7 @@ function cpDanoGrupo(d, v, cr) {
 }
 /* Resistência à Morte no começo do turno, com a penalidade que sobe a cada teste */
 const cpRodada = () => {
-  const I = SESSAO && iniLigada() && iniObj();
+  const I = SESSAO && iniLigada() && objetoDaIniciativa();
   return I && I.dados && I.dados.on ? 'r' + (I.dados.r || 0) : '';
 };
 /* inimigos prontos do livro (bloco cpr_inimigos.js) */
@@ -505,7 +505,7 @@ function cpIniResumo(k) {
   );
 }
 function cpIniDados() {
-  if (!SESSAO || !sesCpr(SESSAO) || !MAPA.tkIni) return {};
+  if (!SESSAO || !mesaEhCyberpunk(SESSAO) || !MAPA.tkIni) return {};
   const x = cpIniDe(MAPA.tkIni);
   if (!x) return {};
   return {

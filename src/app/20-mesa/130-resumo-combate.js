@@ -16,7 +16,7 @@ function redNome(f) {
 function svOpc(f, c, at, r, ja) {
   const O = [],
     v14 = f.sis === '2014',
-    R_ = allRes(f, c),
+    R_ = recursosDaFicha(f, c),
     L = feitosDe(f),
     tem = x => L.find(z => x.test(z.n)),
     rx = f.rx || {},
@@ -51,12 +51,12 @@ function svOpc(f, c, at, r, ja) {
   if (tem(/^Sorte do (Sombrio|Próprio Obscuro)$/i) && (+rx.sombrio || 0) < (v14 ? 1 : Math.max(1, c.m.car)) && r.tot + 10 >= r.cd)
     de('Sorte do Sombrio', 'soma 1d10 ao total ' + r.tot, { rx: ['sombrio', (+rx.sombrio || 0) + 1], soma: '1d10' });
   // Sortudo: em 2014 rola mais um d20 depois de ver; em 2024 dá vantagem (na prática, o mesmo: mais um d20, vale o maior)
-  if (temTal(f, v14 ? ['sortudo14'] : ['sortudo']) && (z = res(/^Pontos de Sorte/i)))
+  if (temTalento(f, v14 ? ['sortudo14'] : ['sortudo']) && (z = res(/^Pontos de Sorte/i)))
     de('Sortudo', 'rola mais um d20 · vale o maior · gasta 1 ponto de sorte', { res: z.id, de_novo: 1, maior: 1 });
   // Presságio (Adivinhação): troca o d20 por um valor guardado no descanso longo
   for (const v of [...new Set(pressagioLivres(f))]) if (v > r.n) de(nomeDoPressagio(f) + ' (' + v + ')', 'o d20 vira ' + v, { pressagio: v });
   // Matador de Magos (2024), Mente Protegida: transforma uma falha de Inteligência, Sabedoria ou Carisma em sucesso
-  if (!v14 && ['int', 'sab', 'car'].includes(at) && temTal(f, ['matamagos']) && (z = res(/^Mente Protegida/i)))
+  if (!v14 && ['int', 'sab', 'car'].includes(at) && temTalento(f, ['matamagos']) && (z = res(/^Mente Protegida/i)))
     de('Mente Protegida', 'passa na salvaguarda · 1× por descanso', { res: z.id, passa: 1 });
   if (!v14 && f.insp) de('Inspiração Heroica', 'rola o d20 de novo · vale o novo resultado', { insp: 1, de_novo: 1 });
   if (!v14 && tem(/^Golpe de Sorte$/i) && !rx.golpe && 20 + r.b >= r.cd) de('Golpe de Sorte', 'o d20 vira 20', { rx: ['golpe', 1], vinte: 1 });

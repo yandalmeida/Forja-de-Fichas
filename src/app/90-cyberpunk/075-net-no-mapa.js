@@ -13,10 +13,10 @@ function cpNetArquiteturas() {
 }
 /* livro: a parede bloqueia a conexão ao ponto de acesso (porta aberta não); andar diferente do mapa também */
 function cpNetParedeEntre(a, b) {
-  if (typeof cruzaMuro !== 'function' || typeof andDe !== 'function') return false;
-  if (andDe(a) !== andDe(b)) return true;
-  const meio = t => (mpCel() * (+t.tam || 1)) / 2;
-  return cruzaMuro(a.x + meio(a), a.y + meio(a), b.x + meio(b), b.y + meio(b), andDe(a));
+  if (typeof cruzaMuro !== 'function' || typeof andarDe !== 'function') return false;
+  if (andarDe(a) !== andarDe(b)) return true;
+  const meio = t => (tamanhoDaCelula() * (+t.tam || 1)) / 2;
+  return cruzaMuro(a.x + meio(a), a.y + meio(a), b.x + meio(b), b.y + meio(b), andarDe(a));
 }
 /* pontos escondidos não contam para o jogador (só o Scanner revela), nem os atrás de parede */
 function cpNetDistancia(token, idArquitetura) {
@@ -35,7 +35,7 @@ const cpNetAlcanceDe = ficha => (ficha && ficha.cp.deck && (ficha.cp.deck.hw || 
 
 /* ---------- botão ⚡ na barra do mapa ---------- */
 function cpNetBotaoDoMapa() {
-  if (!SESSAO || typeof sesCpr !== 'function' || !sesCpr(SESSAO)) return '';
+  if (!SESSAO || typeof mesaEhCyberpunk !== 'function' || !mesaEhCyberpunk(SESSAO)) return '';
   /* a mesa de Cyberpunk abriu: já baixa a janela de ataque, para o primeiro tiro não esperar a rede */
   if (!cpAtaqueMod) cpAtaqueCarrega().catch(() => {});
   const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
@@ -60,7 +60,7 @@ function cpNetBotaoAtualiza() {
 /* ---------- Ação Carnal ou Ações na NET (livro: no turno, uma ou outra; o movimento vale nos dois casos) ---------- */
 let cpNetCarnal = '';
 function cpNetChaveDaRodada() {
-  const iniciativa = typeof iniObj === 'function' ? iniObj() : null;
+  const iniciativa = typeof objetoDaIniciativa === 'function' ? objetoDaIniciativa() : null;
   return iniciativa && iniciativa.dados && iniciativa.dados.on ? 'r' + (iniciativa.dados.r || 1) + '@' + (iniciativa.dados.cid || '') : '';
 }
 function cpNetUsouNetNaRodada() {
@@ -86,7 +86,7 @@ function cpNetPodeCarnal() {
 const CP_ACOES_CARNAIS_DO_TURNO = new Set(['dash', 'estab', 'rec', 'lev']);
 aoIniciar(() => {
   embrulhaAcao('ecoac', (acaoDoPainel, botao, evento) => {
-    if (SESSAO && sesCpr(SESSAO) && CP_ACOES_CARNAIS_DO_TURNO.has(botao.dataset.v)) {
+    if (SESSAO && mesaEhCyberpunk(SESSAO) && CP_ACOES_CARNAIS_DO_TURNO.has(botao.dataset.v)) {
       const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
       if (meu && meu.id === botao.dataset.id && !cpNetPodeCarnal()) return;
     }
@@ -112,7 +112,7 @@ document.addEventListener(
     const pedido = cpNetPondo;
     cpNetParaDePor();
     const ponto = mpMundo(evento.clientX, evento.clientY);
-    const celula = mpCel();
+    const celula = tamanhoDaCelula();
     mpNovoTok({
       nome: 'Ponto de acesso: ' + pedido.nome,
       cor: '#06b6d4',
@@ -166,7 +166,7 @@ function cpNetIcone() {
 
 /* bloco do painel do token: conectar, estar conectado ou só ver o ponto de acesso */
 function cpNetPainelHTML(token) {
-  if (!SESSAO || !sesCpr(SESSAO) || !token || !token.dados) return '';
+  if (!SESSAO || !mesaEhCyberpunk(SESSAO) || !token || !token.dados) return '';
   const meu = aoeMeuTok();
   if (!meu) {
     if (!token.dados.netp || !SESSAO.souMestre) return '';
@@ -228,7 +228,7 @@ function cpNetPainelHTML(token) {
 /* também: avisos de golpe da NET, fogo, iniciativa dos inimigos, Scanner (o módulo só carrega se houver algo da NET na mesa) */
 let cpNetCarregando = false;
 function cpNetVigia() {
-  if (!SESSAO || typeof sesCpr !== 'function' || !sesCpr(SESSAO)) return;
+  if (!SESSAO || typeof mesaEhCyberpunk !== 'function' || !mesaEhCyberpunk(SESSAO)) return;
   cpNetBotaoAtualiza();
   const meu = typeof aoeMeuTok === 'function' ? aoeMeuTok() : null;
   const ficha = cpNetMinhaFicha();

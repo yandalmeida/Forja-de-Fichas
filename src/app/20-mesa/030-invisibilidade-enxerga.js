@@ -1,16 +1,16 @@
 /* ---- invisibilidade: quem enxerga o quê ---- */
-const invTok = t => !!(t && mpInfo(t).cond.includes('invisivel'));
-const tokMeu = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
+const invTok = t => !!(t && infoDoToken(t).cond.includes('invisivel'));
+const tokenEhMeu = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
 function vinvDe(t) {
   const v = t && (t.dados || {}).vinv;
   return v && v.on ? v : null;
 }
 function podeVerInv(t) {
-  if (!SESSAO || SESSAO.souMestre || tokMeu(t)) return true;
-  const cel = mpCel(),
+  if (!SESSAO || SESSAO.souMestre || tokenEhMeu(t)) return true;
+  const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
   return [...MAPA.toks.values()].some(o => {
-    if (!tokMeu(o)) return false;
+    if (!tokenEhMeu(o)) return false;
     const v = vinvDe(o);
     if (!v) return false;
     if (!+v.r) return true;
@@ -18,7 +18,7 @@ function podeVerInv(t) {
   });
 }
 const tokVisto = t => !invTok(t) || podeVerInv(t);
-const nomeVisto = t => (t ? (tokVisto(t) && planoVis(t) ? mpInfo(t).nome : 'Criatura não vista') : '?');
+const nomeVisto = t => (t ? (tokVisto(t) && planoVis(t) ? infoDoToken(t).nome : 'Criatura não vista') : '?');
 /* ---- planos de existência ---- */
 const PLANOS = [
   ['material', 'Plano Material', '🌍'],
@@ -29,36 +29,36 @@ const PLANOS = [
 ];
 /* ---- andares: cada um é um objeto "andar" (nome, névoa; a imagem fica na coluna grande). '' = térreo, que é o mapa da sessão.
    Token e objeto guardam em dados.and o andar em que estão. Todos dividem o mesmo tamanho e a mesma grade. ---- */
-const andDe = t => (t && t.dados && t.dados.and) || '',
+const andarDe = t => (t && t.dados && t.dados.and) || '',
   AND_T = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'],
   ANDI = new Map();
 /* uma área que anda com alguém está no andar dessa pessoa */
-const planoDe = t => plB(t) + (andDe(t) ? '@' + andDe(t) : ''),
-  plB = t => (t && t.dados && t.dados.plano) || 'material';
+const planoDe = t => planoBase(t) + (andarDe(t) ? '@' + andarDe(t) : ''),
+  planoBase = t => (t && t.dados && t.dados.plano) || 'material';
 const planoN = p => PLANOS.find(x => x[0] === String(p).split('@')[0]) || PLANOS[0];
 function meuPlano() {
   const t =
     (TV && [...MAPA.toks.values()].find(t => t.membro)) ||
     [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id) ||
-    [...MAPA.toks.values()].find(t => tokMeu(t));
+    [...MAPA.toks.values()].find(t => tokenEhMeu(t));
   return t ? planoDe(t) : 'material';
 }
 function planoVis(t) {
-  const p = plB(t);
+  const p = planoBase(t);
   if (!SESSAO || SESSAO.souMestre) return p === 'material' ? 1 : 2;
   const [eu, ea = ''] = meuPlano().split('@');
-  if (tokMeu(t)) return p === eu ? 1 : 2;
-  if (andDe(t) !== (TV ? MAPA.and || '' : ea)) return 0;
+  if (tokenEhMeu(t)) return p === eu ? 1 : 2;
+  if (andarDe(t) !== (TV ? MAPA.and || '' : ea)) return 0;
   if (p === eu) return 1;
   if (eu === 'etereo' && p === 'material') return 2;
   if (p === 'etereo' && eu === 'material' && vinvAlcance(t)) return 2;
   return 0;
 }
 function vinvAlcance(t) {
-  const cel = mpCel(),
+  const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
   return [...MAPA.toks.values()].some(o => {
-    if (!tokMeu(o)) return false;
+    if (!tokenEhMeu(o)) return false;
     const v = vinvDe(o);
     if (!v) return false;
     if (!+v.r) return true;
@@ -70,8 +70,8 @@ function auraDef(t) {
   const L = [];
   try {
     auraFontes(t).forEach(s => {
-      const de = ' de ' + mpInfo(s).nome,
-        f = mpInfo(s).f;
+      const de = ' de ' + infoDoToken(s).nome,
+        f = infoDoToken(s).f;
       auraDados(s).forEach(a => {
         if (a && a.on !== false && a.res && auraPerto(s, t, a.r))
           L.push({ tp: a.tp === 'imu' ? 'imu' : 'res', t: tiposDe(a.res), n: a.n + (s.id === t.id ? '' : de), on: true });
@@ -120,13 +120,13 @@ function efeitosVisuaisLigados() {
 }
 function fxAtaque(alvos, tipo, mag) {
   const src = (MAPA.atkTok && MAPA.toks.get(MAPA.atkTok)) || (!SESSAO.souMestre ? aoeMeuTok() : null);
-  const cel = mpCel();
+  const cel = tamanhoDaCelula();
   alvos.forEach(t => {
     if (!t) return;
     const longe = src && Math.hypot(src.x - t.x, src.y - t.y) > cel * 1.6;
-    if (mag && src) fxPlay({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: fxCores(tipo) });
-    else if (longe) fxPlay({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: 'fis', seta: 1 });
-    else fxPlay({ k: 'slash', x: t.x, y: t.y, c: 'fis' });
+    if (mag && src) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: fxCores(tipo) });
+    else if (longe) mostraEfeitoVisual({ k: 'proj', a: { x: src.x, y: src.y }, b: { x: t.x, y: t.y }, c: 'fis', seta: 1 });
+    else mostraEfeitoVisual({ k: 'slash', x: t.x, y: t.y, c: 'fis' });
   });
 }
 function planoAtk() {

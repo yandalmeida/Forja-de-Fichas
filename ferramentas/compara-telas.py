@@ -24,8 +24,8 @@ PREP="()=>{exemplo();const f=fichaAberta();f.id='fx';fichas.fx=f;const s=norm(cl
 PASSOS=[('inicio',"location.hash='#inicio'")]
 for t in ['combate','pericias','carac','magias','inv','perso','notas']:
     PASSOS.append(('ficha_'+t,f"poeModo('dnd');openFicha('fx');const b=document.querySelector('#v-ficha [data-a=tab][data-v={t}]');b&&b.click()"))
-PASSOS.append(('oficina_tok',"ofTipo='tok';location.hash='#oficina'"))
-for k in ['mag','sub','arma','item','mon','tal']: PASSOS.append(('oficina_'+k,f"ofTipo='{k}';renderOficina()"))
+PASSOS.append(('oficina_tok',"tipoNaOficina='tok';location.hash='#oficina'"))
+for k in ['mag','sub','arma','item','mon','tal']: PASSOS.append(('oficina_'+k,f"tipoNaOficina='{k}';renderOficina()"))
 for s in range(5): PASSOS.append((f'nova_{s}',f"rascunho=newDraft();rascunho.step={s};location.hash='#nova';renderWz()"))
 PASSOS+= [('loja',"openFicha('fx');act.ljabre()"),('almanaque',"closeModal();location.hash='#almanaque'"),('novidades',"location.hash='#novidades'")]
 for t in ['combate','magias','inv','perso']:

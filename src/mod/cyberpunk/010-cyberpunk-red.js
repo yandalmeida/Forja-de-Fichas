@@ -80,7 +80,7 @@ function cpRenderFicha() {
               it
                 .map(
                   ([e, i]) =>
-                    `<div class="cpl" data-n="${esc(semAc(p[1] + ' ' + e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>` +
+                    `<div class="cpl" data-n="${esc(tiraAcentos(p[1] + ' ' + e.d))}"><button class="cpn" data-a="cpRola" data-k="#${i}">${esc(p[1])}</button>` +
                     `${cpCampoHTML('perE.' + i + '.d', e.d, { ph: 'Qual?', lab: 'Qual ' + p[1] })}${cpCampoHTML('perE.' + i + '.nv', e.nv, { n: 1, lab: 'Nível' })}<b` +
                     ` class="cpb">${c.at[p[3]] + e.nv}</b>${cpBotaoHTML('cpDel', '✕', 'data-t="perE" data-i="' + i + '" aria-label="Tirar"', 'btn sm ghost')}</div>`
                 )
@@ -91,7 +91,7 @@ function cpRenderFicha() {
           const nv = +x.per[k] || 0,
             cu = cpCustoDaPericia(nv + 1, p[4]);
           return (
-            `<div class="cpl" data-n="${esc(semAc(p[1]))}"><button class="cpn" data-a="cpRola" data-k="${k}" title="${esc(p[6])}">${esc(p[1])} <small` +
+            `<div class="cpl" data-n="${esc(tiraAcentos(p[1]))}"><button class="cpn" data-a="cpRola" data-k="${k}" title="${esc(p[6])}">${esc(p[1])} <small` +
             (` class="mute">${p[3].toUpperCase()}${p[4] ? ' ×2' : ''}</small>${buscaDePericias.desc ? `<small class="cpdx">${esc(p[6])}</small>` : ''}</button>` +
               `${cpCampoHTML('per.' + k, nv, { n: 1, lab: p[1] + ': nível' })}` +
               `${(() => {
@@ -252,7 +252,7 @@ function cpRenderFicha() {
     FRB.scrollTop = st0;
     frCab();
   }
-  if (soLeitura && f.id === RO_ID)
+  if (soLeitura && f.id === ID_SO_LEITURA)
     alvo.querySelectorAll('input,select,textarea').forEach(e => {
       e.disabled = true;
     });

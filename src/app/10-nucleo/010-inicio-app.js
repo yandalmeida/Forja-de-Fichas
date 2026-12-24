@@ -306,7 +306,7 @@ const tracosDe = o => {
 const espMag = (f, m, c) => {
   const d = MAGIAS_DND.porNome[m.n.toLowerCase()];
   if (!d) return null;
-  const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: defCls(f, c), tag: especieDe(f).n, livre: true };
+  const o = { nome: d.n, nv: d.nv, dano: '', prep: true, cls: classeQueConjura(f, c), tag: especieDe(f).n, livre: true };
   if (m.ab) o.ab = m.ab;
   if (m.u !== 'vontade' && d.nv > 0) o.usos = { max: m.u === 'pb' ? c.pb : 1, u: 0, r: m.u === 'pb' ? 'longo' : m.u };
   return o;
@@ -392,7 +392,7 @@ loadPack({ id: 'phb14', nativo2024: true, sub: PHB_2014.SUB });
 [window.PACK_XGE, window.PACK_TCE].forEach(P => P && loadPack({ ...P, id: P.id + '14', nativo2024: true }));
 
 for (const k in PHB_2014.TAL) TALENTOS_E_ITENS.T[k] = { ...PHB_2014.TAL[k], pk: 'phb14' };
-const spDef = (f, n) => {
+const magiaDoCatalogo = (f, n) => {
   const k = String(n).toLowerCase(),
     d = MAGIAS_DND.porNome[k],
     o = f && f.sis === '2014' && PHB_2014.MAG[k];
@@ -438,6 +438,6 @@ const pacoteLiberado = (f, x, lax) => {
   return allowed(f).has(pk);
 };
 /* conteúdo da Oficina (homebrew): o do D&D tem pk 'hb'; o criado na Oficina do SW5e tem pk 'sw5e_hb' (entra só nas fichas de SW5e,
-   pelo pacoteLiberado, como os outros pacotes do SW5e). Ver pkHb em 50-oficina/010-homebrew-dados.js. */
+   pelo pacoteLiberado, como os outros pacotes do SW5e). Ver pacoteDaCriacao em 50-oficina/010-homebrew-dados.js. */
 const homebrewLiberado = (f, x) => !!x && x.pk === 'hb' && !ehSw(f);
 const ehPkHb = pk => pk === 'hb' || pk === 'sw5e_hb';

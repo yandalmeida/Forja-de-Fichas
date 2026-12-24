@@ -31,7 +31,7 @@ function swManobrasConhecidas(classe) {
   return SW_SUPERIORIDADE.manobrasConhecidas[Math.round(nivel * swProgressaoDeSuperioridade(classe))] || 0;
 }
 
-/* recurso "Dados de Superioridade" da ficha (entra em allRes, 40-ficha/060-talentos.js) */
+/* recurso "Dados de Superioridade" da ficha (entra em recursosDaFicha, 40-ficha/060-talentos.js) */
 function swRecursosDeCombate(f) {
   if (!ehSw(f)) return [];
   let dados = 0,

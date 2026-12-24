@@ -108,18 +108,18 @@ function cpGastaAtaque(src, cdt) {
   /* netrunner: atirar é Ação Carnal; não cabe no turno em que já usou Ações na NET */
   const meuT = typeof aoeMeuTok === 'function' && aoeMeuTok();
   if (meuT && src && src.id === meuT.id && typeof cpNetPodeCarnal === 'function' && !cpNetPodeCarnal()) return false;
-  if (!ecoLig(src)) return true;
-  const e = ecoDe(src);
+  if (!economiaLigada(src)) return true;
+  const e = economiaDe(src);
   if ((+e.atq || 0) > 0) {
-    ecoSet(src, { atq: +e.atq - 1 });
+    gravaEconomia(src, { atq: +e.atq - 1 });
     return true;
   }
   if (ecoTemAc(e)) {
-    ecoSet(src, { ac: (+e.ac || 0) + 1, atq: Math.max(0, cdt - 1) });
+    gravaEconomia(src, { ac: (+e.ac || 0) + 1, atq: Math.max(0, cdt - 1) });
     return true;
   }
-  if (SESSAO.souMestre || !limOn()) {
-    sesAvisoTxt('⚠ ' + mpInfo(src).nome + ' já usou a ação neste turno.');
+  if (SESSAO.souMestre || !limiteDeAcoesLigado()) {
+    sesAvisoTxt('⚠ ' + infoDoToken(src).nome + ' já usou a ação neste turno.');
     return true;
   }
   sesAvisoTxt('⏳ Você já usou a ação deste turno' + (cdt > 1 ? '' : ' (essa arma faz um ataque por ação)') + '.');
@@ -305,7 +305,7 @@ Object.assign(act, {
   },
   cpatq() {
     MAPA.cpFonte = null;
-    if (SESSAO && cbPode(() => act.cpatq())) modal(cpAtqModalHTML());
+    if (SESSAO && podeAgir(() => act.cpatq())) modal(cpAtqModalHTML());
   },
   cpAtqVai(b) {
     if (b) b.disabled = true;
@@ -506,7 +506,7 @@ Object.assign(act, {
     }
   },
   cpRola(b) {
-    if (b.dataset.atq && SESSAO && sesCpr(SESSAO) && MAPA.alvos && MAPA.alvos.size && minhaFicha() && minhaFicha().id === fichaAberta().id) {
+    if (b.dataset.atq && SESSAO && mesaEhCyberpunk(SESSAO) && MAPA.alvos && MAPA.alvos.size && minhaFicha() && minhaFicha().id === fichaAberta().id) {
       modal(cpAtqModalHTML({ i: b.dataset.i }));
       return;
     }
@@ -604,7 +604,7 @@ Object.assign(act, {
       show({ label: 'Resistência à Morte', total: '💀', det: 'O personagem já morreu.' });
       return;
     }
-    const I = SESSAO && iniLigada() && iniObj(),
+    const I = SESSAO && iniLigada() && objetoDaIniciativa(),
       vz = I && I.dados && I.dados.on ? (I.dados.r || 0) + '|' + (I.dados.vez || '') : '';
     if (vz && f.cp.morteVez === vz) {
       show({ label: 'Resistência à Morte', total: '⏳', det: 'Você já rolou neste turno. O próximo teste é no começo do seu próximo turno.' });

@@ -10,7 +10,7 @@ function dissiparMagia(f, c, sp, nivel) {
   const linhas = [];
   for (const alvo of alvos) {
     const sai = [];
-    for (const efeito of efsDe(alvo)) {
+    for (const efeito of efeitosDoToken(alvo)) {
       const magia = MAGIAS_DND.porNome[String(efeito.mag || efeito.n || '').toLowerCase()];
       if (!magia) continue;
       const circulo = +magia.nv || 0;
@@ -25,7 +25,7 @@ function dissiparMagia(f, c, sp, nivel) {
       if (total >= cd) sai.push(efeito.id);
       linhas.push(`${magia.n} em ${nomeVisto(alvo)}: d20[${d20}] ${comSinal(modificador)} = ${total} contra CD ${cd} · ${total >= cd ? 'acabou' : 'resistiu'}`);
     }
-    if (sai.length) efTira(alvo.id, sai);
+    if (sai.length) tiraEfeito(alvo.id, sai);
   }
   sesAvisoTxt('✨ Dissipar Magia: ' + (linhas.length ? linhas.map(esc).join(' · ') : 'nenhuma magia ativa nos alvos.'));
 }
@@ -35,6 +35,6 @@ function revivificar(sp) {
   const eu = tokDaFicha();
   const alvos = [...MAPA.alvos].filter(id => MAPA.toks.has(id));
   if (alvos.length !== 1) return sesAvisoTxt('Revivificar: marque (🎯) quem morreu há até 1 minuto.');
-  danoDe(eu ? eu.id : null, alvos[0], 1, '', sp.nome, true);
+  aplicaDanoDe(eu ? eu.id : null, alvos[0], 1, '', sp.nome, true);
 }
 /* exported dissiparMagia, revivificar */

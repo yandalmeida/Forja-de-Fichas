@@ -74,7 +74,7 @@ function cpRedeArmasHTML(fonte, armas, escolhida, ficha) {
     })
     .join('');
   return (
-    `<label class="cpatqw">Arma de ${esc(mpInfo(fonte).nome)} <small>pela NET: você atira com as suas perícias</small>
+    `<label class="cpatqw">Arma de ${esc(infoDoToken(fonte).nome)} <small>pela NET: você atira com as suas perícias</small>
     <select id="cpq-w">${opcoes}</select>` + `</label>`
   );
 }
@@ -137,7 +137,7 @@ Object.assign(act, {
     await mpDadosSalva(meu, { scan: { t: marca, v: rolagem.total } });
     /* o mestre responde no registro; sem resposta, a mesa dele provavelmente está fechada */
     setTimeout(() => {
-      const respondeu = (typeof sesRol !== 'undefined' ? sesRol : []).some(
+      const respondeu = (typeof rolagensDaMesa !== 'undefined' ? rolagensDaMesa : []).some(
         r => /Scanner de/.test(r.label || '') && /Achou|Nenhum ponto/.test(r.det || '') && (Date.parse(r.created_at || '') || marca) >= marca - 60000
       );
       if (!respondeu) sesAvisoTxt('O Scanner precisa do mestre com a mesa aberta para revelar pontos escondidos. Peça para ele abrir a mesa.');

@@ -1,10 +1,10 @@
 let undoT = null,
   undoFn = null;
-let HZR = null;
+let refazerPendente = null;
 function desfaz(msg, fn, ms, bt) {
   if (bt === 'Refazer' && SESSAO) {
     const f0 = fn;
-    HZR = {
+    refazerPendente = {
       t: Date.now(),
       sid: SESSAO.id,
       tx: String(msg)
@@ -16,11 +16,11 @@ function desfaz(msg, fn, ms, bt) {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&'),
       fn: () => {
-        HZR = null;
+        refazerPendente = null;
         f0();
       }
     };
-    fn = HZR.fn;
+    fn = refazerPendente.fn;
     if (typeof hzPinta === 'function') hzPinta();
   }
   let el = $('#undoBar');
@@ -42,7 +42,7 @@ function desfaz(msg, fn, ms, bt) {
     undoFn = null;
   }, ms || 8000);
 }
-function toast2(msg) {
+function mostraAviso(msg) {
   // o texto já diz do que se trata; antes todo aviso saía com o título "Descanso"
   show({ label: '', total: '✓', det: esc(msg) });
 }

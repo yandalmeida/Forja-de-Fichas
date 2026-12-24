@@ -156,7 +156,7 @@ function encontrosHTML() {
 /* põe no mapa os modelos dados, em fileiras de 4 a partir do centro da tela */
 async function porNoMapa(modelosParaPor, escondidos) {
   const centro = mpCentro();
-  const celula = mpCel();
+  const celula = tamanhoDaCelula();
   const apelidos = [...APELIDOS].sort(() => Math.random() - 0.5);
   let feitos = 0;
   for (let i = 0; i < modelosParaPor.length; i++) {
@@ -216,7 +216,7 @@ function editorHTML(token) {
   while (armas.length < MAXIMO_DE_ARMAS) armas.push({});
   const niveis = NIVEIS.map(([k, n]) => `<option value="${k}"${nivelAtual === k ? ' selected' : ''}>${n}</option>`).join('');
   return (
-    `<div class="cpger"><h3>✏ Editar inimigo</h3><div class="cpe-grade">${campo('nome', 'Nome', mpInfo(token).nome, 'text', ' maxlength="40"')}` +
+    `<div class="cpger"><h3>✏ Editar inimigo</h3><div class="cpe-grade">${campo('nome', 'Nome', infoDoToken(token).nome, 'text', ' maxlength="40"')}` +
     `${campo('hp', 'PV agora', dados.hp ?? dados.max ?? '')}${campo('max', 'PV máximo', dados.max ?? '')}${campo('ca', 'PB do corpo', dados.ca ?? '')}` +
     `${campo('cab', 'PB da cabeça', dados.cab ?? '')}${campo('ref', 'REF', dados.ref ?? '')}${campo('esq', 'Evasão (base)', dados.esq ?? '')}` +
     (`${campo('mov', 'MOV', dados.mov ?? '')}${campo('tco', 'TCO', dados.tco ?? '')}<label>Nível (se guardar como PNJ)<select id="cpe-nivel">` +
@@ -326,10 +326,10 @@ async function duplicar(idDoToken) {
   /* lesões, efeitos, veículo que dirige, NET e forma alternativa são do original */
   ['crit', 'efs', 'mont', 'net', 'forma'].forEach(chave => delete dados[chave]);
   dados.armas = (dados.armas || []).map(arma => (arma.cap ? { ...arma, mun: arma.cap } : arma));
-  const base = String(mpInfo(token).nome || 'Inimigo').split(' · ')[0];
+  const base = String(infoDoToken(token).nome || 'Inimigo').split(' · ')[0];
   const usados = new Set([...MAPA.toks.values()].map(t => String(t.nome || '')));
   const apelido = [...APELIDOS].sort(() => Math.random() - 0.5).find(a => !usados.has(base + ' · ' + a)) || String(usados.size);
-  const celula = mpCel();
+  const celula = tamanhoDaCelula();
   const ok = await mpNovoTok({
     dono: usuarioLogado.id,
     nome: (base + ' · ' + apelido).slice(0, 40),
@@ -374,7 +374,7 @@ function guardarNaOficina(valores, dadosDoToken) {
     updatedAt: Date.now()
   };
   persistHB();
-  pushHB(id);
+  enviaCriacao(id);
   injectHB();
 }
 

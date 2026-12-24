@@ -142,7 +142,7 @@ async function carregaPerfil() {
         .filter(([, n]) => n > 0)
         .map(([s]) => s);
       resposta = await SUPABASE.from('perfis')
-        .insert({ nome: (nickDe(usuarioLogado) || 'Aventureiro').slice(0, 40), sistemas })
+        .insert({ nome: (apelidoDe(usuarioLogado) || 'Aventureiro').slice(0, 40), sistemas })
         .select(colunas)
         .single();
       meuCodigo = await SUPABASE.rpc('meu_codigo').then(dados, () => null);

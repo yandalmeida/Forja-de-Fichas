@@ -174,7 +174,7 @@ function cptVerbetes() {
   const categoria = k => ((C.MERCADO_CAT || []).find(c => c[0] === k) || [k, k])[1];
   const noMercado = new Set();
   (C.MERCADO || []).forEach(m => {
-    noMercado.add(semAc(m[1]));
+    noMercado.add(tiraAcentos(m[1]));
     L.push({
       c: 'equip',
       src: (C.SRC || {})[m[0]],
@@ -186,7 +186,9 @@ function cptVerbetes() {
       ]
     });
   });
-  (C.ITENS0 || []).filter(i => !noMercado.has(semAc(i[1]))).forEach(i => L.push({ c: 'equip', src: 'cemk', n: i[1], tx: i[3], fx: [['Custo', i[2] + ' eb']] }));
+  (C.ITENS0 || [])
+    .filter(i => !noMercado.has(tiraAcentos(i[1])))
+    .forEach(i => L.push({ c: 'equip', src: 'cemk', n: i[1], tx: i[3], fx: [['Custo', i[2] + ' eb']] }));
   netrunning(C, L);
   veiculos(C, L);
   inimigos(L);
@@ -416,12 +418,12 @@ function geradorHTML() {
 
 /* ---------- desenho ---------- */
 function filtrados() {
-  const q = semAc(CPT.q.trim());
+  const q = tiraAcentos(CPT.q.trim());
   return cptVerbetes().filter(
     e =>
       (!CPT.c || e.c === CPT.c) &&
       (!CPT.f || (CPT.f === 'cemk' ? e.src === 'cemk' : e.src !== 'cemk')) &&
-      (!q || semAc([e.n, e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(q))
+      (!q || tiraAcentos([e.n, e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(q))
   );
 }
 /* ---------- página de um registro, favoritos e "copiar link" (como no Tomo das Brasas e no Holocron) ----------

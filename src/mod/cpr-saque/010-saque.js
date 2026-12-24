@@ -12,7 +12,7 @@ async function catalogo() {
   return { mercado, itens: mercado.cmkItens({ cp: { fontes } }) };
 }
 const semAcento = texto =>
-  semAc(
+  tiraAcentos(
     String(texto || '')
       .trim()
       .toLowerCase()

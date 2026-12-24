@@ -23,7 +23,7 @@ function swPacotesHTML(packs, acao) {
   );
 }
 
-const avisaSemSw5e = () => toast2('Não deu para baixar o conteúdo do SW5e. Confira a conexão e tente de novo.');
+const avisaSemSw5e = () => mostraAviso('Não deu para baixar o conteúdo do SW5e. Confira a conexão e tente de novo.');
 /* No site publicado, o arquivo do expandido (sw5e_ec.js) não atrasa a primeira tela: quem já tem ficha que o usa espera por ele
    (faltaSw5e); para os outros ele chega em segundo plano (emSegundoPlano, 10-nucleo/001), só para quem joga no modo SW5e. */
 aoIniciar(() =>

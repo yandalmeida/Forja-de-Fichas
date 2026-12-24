@@ -8,7 +8,7 @@ function mpReset() {
   MAPA.and = '';
   MAPA.fogB = '';
   ANDI.clear();
-  DIN.mem && DIN.mem.clear();
+  LUZ_DINAMICA.mem && LUZ_DINAMICA.mem.clear();
   Object.assign(DIARIO, { q: '', id: '', ed: null, car: '' });
   DIARIO.tx.clear();
   Object.assign(ENCONTRO, { sis: '', pcs: null, L: [], q: '', id: '', nome: '' });
@@ -61,29 +61,29 @@ function mpReset() {
     })()
   });
 }
-const MP_DEF = { w: 1500, h: 1050, grade: { on: true, cel: 70, ox: 0, oy: 0, m: 1.5, cor: 'escura' } };
+const MAPA_PADRAO = { w: 1500, h: 1050, grade: { on: true, cel: 70, ox: 0, oy: 0, m: 1.5, cor: 'escura' } };
 const gradeDoMapa = () => {
-  const g = { ...MP_DEF.grade, ...((MAPA.meta && MAPA.meta.grade) || {}) };
-  if (SESSAO && sesCpr(SESSAO) && +g.m === 1.5) g.m = 2;
+  const g = { ...MAPA_PADRAO.grade, ...((MAPA.meta && MAPA.meta.grade) || {}) };
+  if (SESSAO && mesaEhCyberpunk(SESSAO) && +g.m === 1.5) g.m = 2;
   return g;
 };
-const mpCel = () => Math.max(5, +gradeDoMapa().cel || 70);
-const mpPode = t => !!(SESSAO && (SESSAO.souMestre || t.dono === usuarioLogado.id));
-const okImg = u => (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '');
-const mpFC = {};
-function mpFicha(u) {
+const tamanhoDaCelula = () => Math.max(5, +gradeDoMapa().cel || 70);
+const podeMexerNoToken = t => !!(SESSAO && (SESSAO.souMestre || t.dono === usuarioLogado.id));
+const imagemSegura = u => (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '');
+const fichasEmCache = {};
+function fichaDoMembro(u) {
   const m = sesMembros.find(x => x.user_id === u);
   if (!m) return {};
   const loc = usuarioLogado && u === usuarioLogado.id && m.ficha_id && fichas[m.ficha_id] && !fichas[m.ficha_id].deleted ? fichas[m.ficha_id] : null,
     src = loc || m.ficha;
   if (!src) return { m };
   const k = (loc ? 'L' : '') + (src.updatedAt || 0) + ':' + (src.id || '');
-  if (mpFC[u] && mpFC[u].k === k) return mpFC[u];
+  if (fichasEmCache[u] && fichasEmCache[u].k === k) return fichasEmCache[u];
   let f,
     c = null;
   try {
     f = norm(clone(src));
-    if (ehCpr(f) !== sesCpr(SESSAO)) f = null;
+    if (ehCpr(f) !== mesaEhCyberpunk(SESSAO)) f = null;
     else if (ehCpr(f)) {
       c = cpCalc(f);
       const A = f.cp.armad;
@@ -92,38 +92,38 @@ function mpFicha(u) {
   } catch (e) {
     f = null;
   }
-  return (mpFC[u] = { k, m, f, c });
+  return (fichasEmCache[u] = { k, m, f, c });
 }
 /* ---- montaria: o vínculo fica só no cavaleiro (dados.mont = id da montaria); o lado da montaria é deduzido ---- */
-const montDe = t => {
+const montariaDe = t => {
   const id = t && t.dados && t.dados.mont,
     m = id && MAPA.toks.get(id);
   return m && m !== t ? m : null;
 };
-const cavDe = m => {
+const cavaleiroDe = m => {
   if (!m) return null;
   for (const t of MAPA.toks.values()) if (t !== m && t.dados && t.dados.mont === m.id) return t;
   return null;
 };
 const montImgDe = r => {
-  const F_ = r && r.membro ? mpFicha(r.membro) : {};
+  const F_ = r && r.membro ? fichaDoMembro(r.membro) : {};
   return !!(F_.f && F_.f.tokImgMont && !(r.dados && r.dados.forma));
 };
 const montInfo = t => {
-  const m = montDe(t),
-    c = cavDe(t);
+  const m = montariaDe(t),
+    c = cavaleiroDe(t);
   return { mont: m ? m.id : null, cav: c ? c.id : null, imgMont: !!(m && montImgDe(t)) };
 };
 /* quem grava o cavaleiro: o dono da ficha; token sem ficha, quem o criou (ou o mestre) */
-function mpInfo(t) {
-  const F_ = t.membro ? mpFicha(t.membro) : {},
+function infoDoToken(t) {
+  const F_ = t.membro ? fichaDoMembro(t.membro) : {},
     f = F_.f,
     c = F_.c,
     d = t.dados || {},
     f2 = !!(d.forma && (MAPA.imgs2[t.id] || d.nome2 || (f && f.tokImg2)));
   const cd_ = (F_.m && F_.m.card) || {},
     nome0 = t.nome || (f && f.nome) || cd_.nome || (F_.m && F_.m.nick) || 'Token',
-    img0 = okImg(t.membro ? (f && (tokPvEst(f, c) || {}).img) || (f && (f.tokImg || f.foto)) || MAPA.imgs[t.id] || cd_.foto : MAPA.imgs[t.id]);
+    img0 = imagemSegura(t.membro ? (f && (tokPvEst(f, c) || {}).img) || (f && (f.tokImg || f.foto)) || MAPA.imgs[t.id] || cd_.foto : MAPA.imgs[t.id]);
   const cpv = !f && cd_.pv && +cd_.pv.m ? cd_.pv : null,
     pv =
       f && c
@@ -157,11 +157,11 @@ function mpInfo(t) {
       0
     ),
     ca = ca0 == null ? null : Math.max(ca0 + caB, caM);
-  const imgM = !f2 && f && f.tokImgMont && montDe(t) ? okImg(f.tokImgMont) : '';
+  const imgM = !f2 && f && f.tokImgMont && montariaDe(t) ? imagemSegura(f.tokImgMont) : '';
   return {
     nome: f2 && d.nome2 ? d.nome2 : nome0,
     nome0,
-    img: imgM || (f2 && (MAPA.imgs2[t.id] || (f && f.tokImg2)) ? okImg(MAPA.imgs2[t.id] || f.tokImg2) : img0),
+    img: imgM || (f2 && (MAPA.imgs2[t.id] || (f && f.tokImg2)) ? imagemSegura(MAPA.imgs2[t.id] || f.tokImg2) : img0),
     cor: t.cor || (f && (anelCor(f) || temaCor(f))) || '#b3263a',
     anel: (f && f.tokAnel) || null,
     pv,
@@ -224,7 +224,7 @@ const tamDica = v => {
   return tamFmt(v) + (v === 1 ? ' quadrado' : ' quadrados') + ' de lado · ' + tamFmt(v * m) + ' m';
 };
 /* pre = opção vazia do começo ([valor, rótulo]); chave = lembra a escolha quando a tela é refeita */
-function tamSel(at, val, pre, chave) {
+function seletorDeTamanho(at, val, pre, chave) {
   const v = +val || 0,
     cust = v > 0 && (!TAM_OP.some(x => x[0] === v) || (!!chave && TAMX === chave));
   return (
@@ -236,7 +236,7 @@ function tamSel(at, val, pre, chave) {
     `</select>`
   );
 }
-function tamCx(val, chave) {
+function caixaDeTamanho(val, chave) {
   const v = +val || 1,
     cust = +val > 0 && (!TAM_OP.some(x => x[0] === v) || (!!chave && TAMX === chave));
   return (

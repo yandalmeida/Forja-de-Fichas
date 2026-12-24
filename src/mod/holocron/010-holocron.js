@@ -34,7 +34,7 @@ const QUEM_USA = {
 };
 const busca = { q: '', circulo: '', escola: '', livro: '' };
 const normal = t =>
-  semAc(String(t || ''))
+  tiraAcentos(String(t || ''))
     .toLowerCase()
     .trim();
 

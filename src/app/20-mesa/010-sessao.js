@@ -1,17 +1,17 @@
 let SESSAO = null,
   sesMembros = [],
-  sesRol = [],
+  rolagensDaMesa = [],
   sesLast = 0,
   sesIv = null,
   sesTM = 0,
   sesSecreto = false,
   sesCodIn = '',
-  sesMsg = '';
-const SES_K = 'forja.sessao';
+  mensagemDaSessao = '';
+const CHAVE_DA_SESSAO = 'forja.sessao';
 /* ---------- tela para TV (#tv) ----------
    Abre a mesa como quem só assiste: vê o que os jogadores veem, sem controles, e nunca grava nada. */
 const TV = location.hash === '#tv';
-const sesNick = () => nickDe(usuarioLogado) || String((usuarioLogado && usuarioLogado.email) || 'Jogador').split('@')[0];
+const sesNick = () => apelidoDe(usuarioLogado) || String((usuarioLogado && usuarioLogado.email) || 'Jogador').split('@')[0];
 function sesAvisoEl() {
   let el = $('#sesAv');
   if (!el) {
@@ -109,7 +109,7 @@ let sesLista = null,
 function precisaDaMesa() {
   if (TV || SESSAO || view === 'oficina' || (sesLista && sesLista.length)) return true;
   try {
-    return !!localStorage.getItem(SES_K);
+    return !!localStorage.getItem(CHAVE_DA_SESSAO);
   } catch (e) {
     return false;
   }
@@ -200,15 +200,15 @@ function almLe() {
       e.tx.push(m ? [m[1], m[2]] : ['', l]);
     });
   L.forEach(e => {
-    e.bn = semAc(e.n);
-    e.bk = semAc(e.k);
-    e.b24 = semAc(
+    e.bn = tiraAcentos(e.n);
+    e.bk = tiraAcentos(e.k);
+    e.b24 = tiraAcentos(
       e.tx
         .filter(x => x[0] !== '14')
         .map(x => x[1])
         .join(' ')
     );
-    e.b14 = semAc(
+    e.b14 = tiraAcentos(
       e.tx
         .filter(x => x[0] !== '24')
         .map(x => x[1])
@@ -279,7 +279,7 @@ let sesImgSemTit = false,
   sesImgLast = 0,
   sesImgOff = false,
   sesImgNovas = 0,
-  sesAba = 'mesa',
+  abaDaSessao = 'mesa',
   imgCache = {},
   mtNovo = {};
 function imgComprime(file, max, q) {
@@ -305,7 +305,7 @@ function imgComprime(file, max, q) {
     r.readAsDataURL(file);
   });
 }
-const semAc = t =>
+const tiraAcentos = t =>
   String(t || '')
     .toLowerCase()
     .normalize('NFD')

@@ -1,7 +1,7 @@
 /* ---------- Pastas da Oficina: grupos e pastas para organizar as criações (ex.: Mesa do Dragão / Goblins) ----------
    As pastas vazias ficam em PERFIL.ofP[tipo] (vai para a conta com o perfil); cada criação guarda o caminho em h.pasta ('Grupo/Pasta'). */
 function filtraMonstrosDoToken() {
-  const q = semAc(($('#tk-mq') || {}).value || '').trim(),
+  const q = tiraAcentos(($('#tk-mq') || {}).value || '').trim(),
     p = ($('#tk-mp') || {}).value || '';
   document
     .querySelectorAll('#tk-ml [data-a=mptokmon]')
@@ -29,10 +29,10 @@ function pastasDoTipo(tp) {
 }
 const cartaoDaOficinaHTML = h =>
   `<div class="card fc" draggable="true" data-ofid="${esc(h.id)}" data-a="${h.tipo === 'mon' ? 'monver' : 'hbedit'}" data-id="${esc(h.id)}"` +
-  ` role="button" tabindex="0"${ofTipo === 'mon' || ofTipo === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : ''}>${ofTipo === 'mon' || (ofTipo === 'tok' && okImg(h.img)) ? `<img src="${okImg(h.img) || tkaMon(h, 112) || ''}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">` : ''}<button` +
+  ` role="button" tabindex="0"${tipoNaOficina === 'mon' || tipoNaOficina === 'tok' ? ' style="display:flex;gap:12px;align-items:center;justify-content:flex-start"' : ''}>${tipoNaOficina === 'mon' || (tipoNaOficina === 'tok' && imagemSegura(h.img)) ? `<img src="${imagemSegura(h.img) || arteDoMonstro(h, 112) || ''}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none">` : ''}<button` +
   ` class="fcmenu ofdel" data-a="ofapagar" data-id="${esc(h.id)}" title="Apagar" aria-label="Apagar ${esc(h.nome || '')}">🗑</button>` +
   (`<button class="fcmenu ofmv" data-a="ofmover" data-id="${esc(h.id)}" title="Mover para uma pasta" aria-label="Mover ${esc(h.nome || '')} para` +
-    ` uma pasta">📁</button>${usuarioLogado && remote ? `<button class="fcmenu" data-a="crshare" data-id="${esc(h.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(h.nome || '')}"${h.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>`) +
+    ` uma pasta">📁</button>${usuarioLogado && nuvemDasFichas ? `<button class="fcmenu" data-a="crshare" data-id="${esc(h.id)}" title="Compartilhar" aria-label="Compartilhar ${esc(h.nome || '')}"${h.compartilhada ? ' style="color:var(--acc)"' : ''}>🔗</button>` : ''}<div>`) +
   (`<h3 style="margin-bottom:4px">${esc(h.nome || 'Sem nome')}</h3>${h.compartilhada || (h.origem && h.origem.n) ? `<div class="meta">${[h.compartilhada ? 'Compartilhado' : '', h.origem && h.origem.n ? 'de ' + esc(h.origem.n) : ''].filter(Boolean).join(' · ')}</div>` : ''}<div` +
     ` class="meta">${esc(
       (() => {
@@ -49,7 +49,7 @@ function quantasNaPasta(l, p) {
 }
 function pastaDaOficinaHTML(l, p, P, nv) {
   const nm = p.split('/').pop(),
-    fe = PASTAS_FECHADAS.has(ofTipo + '|' + p),
+    fe = PASTAS_FECHADAS.has(tipoNaOficina + '|' + p),
     sub = P.filter(q => q.startsWith(p + '/') && q.split('/').length === p.split('/').length + 1),
     it = l.filter(h => h.pasta === p);
   return (
@@ -65,7 +65,7 @@ function pastaDaOficinaHTML(l, p, P, nv) {
   );
 }
 function arvoreDaOficinaHTML(l) {
-  const P = pastasDoTipo(ofTipo),
+  const P = pastasDoTipo(tipoNaOficina),
     raiz = P.filter(p => !p.includes('/')),
     solto = l.filter(h => !h.pasta || !P.includes(h.pasta));
   return `${P.length ? `<div class="ofarv">${raiz.map(p => pastaDaOficinaHTML(l, p, P, 0)).join('')}</div>` : ''}${solto.length ? `${P.length ? `<h4 class="ofsol" data-ofdrop="">Fora das pastas <i>${solto.length}</i></h4>` : ''}<div class="list" data-ofdrop="">${solto.map(cartaoDaOficinaHTML).join('')}</div>` : ''}`;
@@ -77,7 +77,7 @@ function moverParaPasta(id, p) {
   else delete h.pasta;
   h.updatedAt = Date.now();
   persistHB();
-  pushHB(id);
+  enviaCriacao(id);
 }
 function nomeDePasta(n) {
   return String(n || '')
@@ -123,24 +123,24 @@ function renderOficina() {
   tiposDoModo();
   const sw = modoSis() === 'sw5e';
   const l = Object.values(CRIACOES)
-    .filter(h => h && !h.deleted && h.tipo === ofTipo && hbDoModo(h))
+    .filter(h => h && !h.deleted && h.tipo === tipoNaOficina && hbDoModo(h))
     .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));
-  const nova = ['Magia', 'Subclasse', 'Arma', 'Armadura', 'Tabela', 'Raça/espécie', 'Espécie'].includes(TIPOS[ofTipo][0]),
-    cria = `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[ofTipo][0].toLowerCase()}</button>${ofTipo === 'mon' && Object.keys(monstrosDoModo()).length ? `<button class="btn" data-a="srdcat">📖 ${nomeDoBestiario()}</button>` : ''}${ofTipo === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : ''}`;
+  const nova = ['Magia', 'Subclasse', 'Arma', 'Armadura', 'Tabela', 'Raça/espécie', 'Espécie'].includes(TIPOS[tipoNaOficina][0]),
+    cria = `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[tipoNaOficina][0].toLowerCase()}</button>${tipoNaOficina === 'mon' && Object.keys(monstrosDoModo()).length ? `<button class="btn" data-a="srdcat">📖 ${nomeDoBestiario()}</button>` : ''}${tipoNaOficina === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : ''}`;
   const qt = k => Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === k && hbDoModo(h)).length,
     OK_ = GRUPOS_DA_OFICINA.map(([g, ks]) => [sw && g === 'Magia e equipamento' ? 'Poderes e equipamento' : g, ks.filter(k => TIPOS[k])]);
   $('#v-oficina').innerHTML =
     `<section class="sum"><div><h1>Oficina${sw ? ' da galáxia' : ''}</h1><div class="sub">${sw ? 'Crie conteúdo próprio de SW5e e use nas suas fichas e mesas de SW5e. Tudo fica salvo na sua conta.' : 'Crie conteúdo próprio e use nas suas fichas e mesas. Tudo fica salvo na sua conta.'}</div>` +
     (`</div><div class="row"><a class="btn" href="#inicio">← Início</a></div></section>
  <div class="ofg"><nav class="ofn" aria-label="O que` +
-      ` criar">${OK_.map(([g, ks]) => `<h4>${g}</h4>${ks.map(k => `<button data-a="oftipo" data-v="${k}" class="${ofTipo === k ? 'on' : ''}"${ofTipo === k ? ' aria-current="page"' : ''}>` + `<span class="ic">${TEXTOS_DOS_TIPOS[k][0]}</span>${TIPOS[k][1]}${qt(k) ? `<i>${qt(k)}</i>` : ''}</button>`).join('')}`).join('')}</nav>
+      ` criar">${OK_.map(([g, ks]) => `<h4>${g}</h4>${ks.map(k => `<button data-a="oftipo" data-v="${k}" class="${tipoNaOficina === k ? 'on' : ''}"${tipoNaOficina === k ? ' aria-current="page"' : ''}>` + `<span class="ic">${TEXTOS_DOS_TIPOS[k][0]}</span>${TIPOS[k][1]}${qt(k) ? `<i>${qt(k)}</i>` : ''}</button>`).join('')}`).join('')}</nav>
 ` +
       ` <div>`) +
-    `<div class="ofs"><label for="of-s">O que você quer criar</label><select id="of-s" data-ofs>${OK_.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}"${ofTipo === k ? ' selected' : ''}>${TIPOS[k][1]}${qt(k) ? ' (' + qt(k) + ')' : ''}</option>`).join('')}</optgroup>`).join('')}</select>` +
+    `<div class="ofs"><label for="of-s">O que você quer criar</label><select id="of-s" data-ofs>${OK_.map(([g, ks]) => `<optgroup label="${g}">${ks.map(k => `<option value="${k}"${tipoNaOficina === k ? ' selected' : ''}>${TIPOS[k][1]}${qt(k) ? ' (' + qt(k) + ')' : ''}</option>`).join('')}</optgroup>`).join('')}</select>` +
     (`</div>
- ${l.length || pastasDoTipo(ofTipo).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${cria}<button class="btn" data-a="ofpnova" data-v="">📁 Novo grupo</button></div>` : ''}${ofTipo === 'tok' ? ftokHTML() : ''}
+ ${l.length || pastasDoTipo(tipoNaOficina).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${cria}<button class="btn" data-a="ofpnova" data-v="">📁 Novo grupo</button></div>` : ''}${tipoNaOficina === 'tok' ? ftokHTML() : ''}
 ` +
-      ` ${l.length || pastasDoTipo(ofTipo).length ? arvoreDaOficinaHTML(l) : `<div class="ofVazio"><div class="ofv"><h2>${TEXTOS_DOS_TIPOS[ofTipo][1]}</h2><p>${TEXTOS_DOS_TIPOS[ofTipo][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>${exemploDaOficinaHTML(ofTipo)}</div>`}</div>`) +
+      ` ${l.length || pastasDoTipo(tipoNaOficina).length ? arvoreDaOficinaHTML(l) : `<div class="ofVazio"><div class="ofv"><h2>${TEXTOS_DOS_TIPOS[tipoNaOficina][1]}</h2><p>${TEXTOS_DOS_TIPOS[tipoNaOficina][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>${exemploDaOficinaHTML(tipoNaOficina)}</div>`}</div>`) +
     (sw
       ? `</div><figure class="frase" aria-hidden="true"><blockquote>“Todo droide de combate começou como um rascunho.”</blockquote><figcaption>Ditado de oficina</figcaption></figure>`
       : `</div><figure class="frase" aria-hidden="true"><blockquote>“Combar, eu gosto de combar.”</blockquote>` + `<figcaption>Cp.</figcaption></figure>`);

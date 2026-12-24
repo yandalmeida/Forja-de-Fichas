@@ -106,7 +106,7 @@ function armasInstaladasDe(item) {
 
 /* armas do veículo que o token está dirigindo, no formato das armas da ficha (índices a partir de −30) */
 function cpArmasDoVeiculo(fonte) {
-  const veiculo = fonte && montDe(fonte);
+  const veiculo = fonte && montariaDe(fonte);
   const lista = veiculo && Array.isArray(veiculo.dados.arm) ? veiculo.dados.arm : [];
   return lista
     .map((instalada, j) => {
@@ -136,7 +136,7 @@ function cpFamiliaNaMesa() {
 /* gasta munição de uma arma instalada; só quem pode mexer no token do veículo grava */
 function cpVeicGastaMun(arma, quantas = 1) {
   const veiculo = MAPA.toks.get(arma.vt);
-  if (!veiculo || !mpPode(veiculo)) return;
+  if (!veiculo || !podeMexerNoToken(veiculo)) return;
   const lista = (veiculo.dados.arm || []).map((instalada, j) =>
     j === arma.vj ? { ...instalada, mun: Math.max(0, (+instalada.mun || 0) - quantas) } : instalada
   );
@@ -209,13 +209,13 @@ function cpVeicBater(veiculoToken) {
   const rolagem = cpDanoRolaTx(cpLeDano('6d6'));
   closeModal();
   [veiculoToken, ...alvos].forEach(t => danoAplica(t.id, rolagem.v, '', 'Batida'));
-  const nomes = [veiculoToken, ...alvos].map(t => mpInfo(t).nome).join(', ');
+  const nomes = [veiculoToken, ...alvos].map(t => infoDoToken(t).nome).join(', ');
   const detalhe =
     `<span class="cpconta">${rolagem.tx}</span><br>Batida: ${esc(nomes)} levam ${rolagem.v}. ` +
     ('Todo mundo envolvido (dentro do veículo ou atingido) sofre uma lesão crítica. Quem ' +
       'é atropelado pode esquivar antes: DES + Evasão + 1d10 contra DV 13.');
   show({ label: 'Batida', total: rolagem.v, det: detalhe, fica: true });
-  sesPublica({ label: 'Batida · ' + mpInfo(veiculoToken).nome, total: rolagem.v, det: detalhe, mudo: false });
+  sesPublica({ label: 'Batida · ' + infoDoToken(veiculoToken).nome, total: rolagem.v, det: detalhe, mudo: false });
 }
 
 Object.assign(act, {
@@ -322,8 +322,8 @@ Object.assign(act, {
   /* recarregar as armas instaladas: só com o veículo parado (ninguém dirigindo) */
   cpVeicRecarrega(botao) {
     const veiculo = MAPA.toks.get(botao.dataset.v);
-    if (!veiculo || !mpPode(veiculo) || !Array.isArray(veiculo.dados.arm)) return;
-    if (cavDe(veiculo)) {
+    if (!veiculo || !podeMexerNoToken(veiculo) || !Array.isArray(veiculo.dados.arm)) return;
+    if (cavaleiroDe(veiculo)) {
       sesAvisoTxt('As armas do veículo não recarregam com ele andando: saia do veículo primeiro.');
       return;
     }

@@ -14,7 +14,7 @@ const DESTRUICOES = {
   'destruição resplandecente': { corpo: false, aviso: 'o alvo brilha, não fica invisível e os ataques contra ele têm vantagem' }
 };
 const destruicaoDe = nome => DESTRUICOES[String(nome || '').toLowerCase()] || null;
-const idDaDestruicao = nome => 'dm_' + semAc(String(nome).toLowerCase()).replace(/[^a-z]/g, '');
+const idDaDestruicao = nome => 'dm_' + tiraAcentos(String(nome).toLowerCase()).replace(/[^a-z]/g, '');
 
 /* opções para o quadro de oportunidades de dano, uma por destruição que a ficha tem preparada */
 function destruicoesNoAcerto(f, c, W, src, livres) {
@@ -26,7 +26,7 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
     if (!efeito || sp.prep === false || (efeito.corpo && !W.corpo)) continue;
     const id = idDaDestruicao(sp.nome);
     if (sitModo(f, id) === 'n') continue;
-    const def = spDef(f, sp.nome) || {};
+    const def = magiaDoCatalogo(f, sp.nome) || {};
     const danoNo = nivel => dmgExpr(sp, def, c, { md: 0 }, nivel);
     const tipo = tiposDe(def.tipo || '')[0] || '';
     const jaConjurada = pendente && pendente.n === sp.nome;
@@ -35,7 +35,7 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
       continue;
     }
     // em 2024 gasta a ação bônus, que precisa estar livre e ser a sua vez
-    if (!v14 && (!iniVezTok(src) || (ecoLig(src) && ecoDe(src).bo))) continue;
+    if (!v14 && (!iniVezTok(src) || (economiaLigada(src) && economiaDe(src).bo))) continue;
     const espacos = livres.map(l => ({ l, nivel: String(l)[0] === 'p' ? +String(l).slice(1) : +l })).filter(x => x.nivel >= +sp.nv);
     if (!espacos.length) continue;
     opcoes.push({
@@ -55,10 +55,10 @@ function destruicaoAplica(o, escolha, src, alvos) {
   const f = fichaAberta();
   const efeito = destruicaoDe(o.n);
   if (!f || !efeito) return;
-  const def = spDef(f, o.n) || {};
+  const def = magiaDoCatalogo(f, o.n) || {};
   const v14 = f.sis === '2014';
   if (escolha.v === 'j') delete f.destPend;
-  else if (!v14 && src && ecoK(src)) ecoSet(src, { bo: 1 });
+  else if (!v14 && src && idDoTurnoAtual(src)) gravaEconomia(src, { bo: 1 });
   if (def.conc && f.conc !== o.n) {
     if (f.conc) sesAvisoTxt('Concentração: ' + esc(f.conc) + ' acabou.');
     f.conc = o.n;

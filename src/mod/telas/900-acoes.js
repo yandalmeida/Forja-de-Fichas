@@ -218,7 +218,7 @@ Object.assign(act, {
     cpD10();
   },
   brasas() {
-    const v = brLig();
+    const v = fundoLigado();
     BRASAS.lig = !v;
     try {
       localStorage.brasasOff = v ? '1' : '0';

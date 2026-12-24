@@ -14,20 +14,20 @@ const persistHB = () => {
 };
 const hbBusy = {},
   hbPend = {};
-function pushHB(id) {
-  if (!remote || !CRIACOES[id]) return;
+function enviaCriacao(id) {
+  if (!nuvemDasFichas || !CRIACOES[id]) return;
   if (hbBusy[id]) {
     hbPend[id] = 1;
     return;
   }
   hbBusy[id] = 1;
-  Promise.resolve(remote.db.doc(remote.base + '/lists/hb/' + id).set(clone(CRIACOES[id])))
+  Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/lists/hb/' + id).set(clone(CRIACOES[id])))
     .catch(() => setSync('erro'))
     .finally(() => {
       hbBusy[id] = 0;
       if (hbPend[id]) {
         hbPend[id] = 0;
-        pushHB(id);
+        enviaCriacao(id);
       }
     });
 }
@@ -45,10 +45,10 @@ const TIPOS = {
   tab: ['Tabela', 'Tabelas']
 };
 /* cada criação pertence a um mundo: a do SW5e tem mundo:'sw5e' (criada com a Oficina no modo SW5e); tokens e tabelas valem nos dois */
-const ehHbSw = h => !!h && h.mundo === 'sw5e';
-const pkHb = h => (ehHbSw(h) ? 'sw5e_hb' : 'hb');
+const ehCriacaoSw = h => !!h && h.mundo === 'sw5e';
+const pacoteDaCriacao = h => (ehCriacaoSw(h) ? 'sw5e_hb' : 'hb');
 const TIPOS_DE_TODOS_OS_MUNDOS = ['tok', 'tab'];
-const hbDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehHbSw(h) === (modoSis() === 'sw5e'));
+const hbDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoSis() === 'sw5e'));
 const MAXOK = v => v === 'pb' || v === 'lvl' || v === '1+lvl' || /^mod:(for|des|con|int|sab|car)$/.test(v);
 function injectHB() {
   if (typeof cpHbInject === 'function') cpHbInject(); /* no carregamento, 90-cyberpunk chama no fim */
@@ -64,7 +64,7 @@ function injectHB() {
   for (const k in ARMADURAS)
     if (k.startsWith('hb_') || k.startsWith('sw_hb_')) {
       delete ARMADURAS[k];
-      delete ARMKG[k];
+      delete PESO_DA_ARMADURA[k];
     }
   [ESPECIES, PHB_2014.RACAS, window.TRACOS || {}].forEach(o => {
     for (const k in o) if (k.startsWith('hb_')) delete o[k];
@@ -86,7 +86,7 @@ function injectHB() {
           REGRAS_DND.SUB[h.classe] = REGRAS_DND.SUB[h.classe] || {};
           REGRAS_DND.SUB[h.classe][k] = {
             n: h.nome || 'Subclasse',
-            pk: pkHb(h),
+            pk: pacoteDaCriacao(h),
             f: (h.feats || []).filter(x => x.n).map(x => [Math.max(1, Math.min(20, +x.nv || 3)), x.n, x.t || '']),
             rs: (h.rs || [])
               .filter(r => r.n)
@@ -99,19 +99,19 @@ function injectHB() {
               }))
           };
         }
-        if (ehHbSw(h) && (h.tipo === 'arma' || h.tipo === 'armd')) {
+        if (ehCriacaoSw(h) && (h.tipo === 'arma' || h.tipo === 'armd')) {
           equipamentoHbSw(h);
           return;
         }
         if (h.tipo === 'armd' && h.cat !== 'e') {
           ARMADURAS[k] = [(h.nome || 'Armadura') + ' ✦', Math.max(0, +h.ca || 10), ['l', 'm', 'p'].includes(h.cat) ? h.cat : 'm'];
-          ARMKG[k] = +h.kg || 0;
+          PESO_DA_ARMADURA[k] = +h.kg || 0;
         }
         if (h.tipo === 'tal')
           TALENTOS_E_ITENS.T[k] = {
             n: h.nome || 'Talento',
             cat: h.cat || 'geral',
-            pk: pkHb(h),
+            pk: pacoteDaCriacao(h),
             a: h.a && h.a.length ? h.a : null,
             fx: { ini: h.ini ? 'pb' : 0, pvNivel: +h.pvn || 0, desl: +h.desl || 0, ca: +h.ca || 0, pas: +h.pas || 0 },
             skFix: h.sk || [],
@@ -137,7 +137,7 @@ function injectHB() {
             up: h.up || '',
             res: h.r || '',
             ef: h.ef || null,
-            pk: pkHb(h)
+            pk: pacoteDaCriacao(h)
           };
           MAGIAS_DND.lista.push(s);
           MAGIAS_DND.porNome[nm.toLowerCase()] = s;
@@ -157,12 +157,12 @@ function injectHB() {
               po: Math.max(0, +h.po || 0)
             };
           if (h.sis !== '2014') {
-            ANTECEDENTES[k] = { n: h.nome || 'Antecedente', a, sk, t: tal ? TALENTOS_E_ITENS.T[tal].n : '', pk: pkHb(h), r: h.r || '' };
+            ANTECEDENTES[k] = { n: h.nome || 'Antecedente', a, sk, t: tal ? TALENTOS_E_ITENS.T[tal].n : '', pk: pacoteDaCriacao(h), r: h.r || '' };
             if (tal) TALENTOS_E_ITENS.BGTAL[k] = tal;
             PROFS.BGX['2024'][k] = X;
           }
           if (h.sis !== '2024') {
-            PHB_2014.BGS[k] = { n: h.nome || 'Antecedente', sk, pk: pkHb(h), r: h.r || '' };
+            PHB_2014.BGS[k] = { n: h.nome || 'Antecedente', sk, pk: pacoteDaCriacao(h), r: h.r || '' };
             PROFS.BGX['2014'][k] = { ...X, idi: Math.max(0, +h.idi || 0) };
           }
         }
@@ -180,7 +180,7 @@ function injectHB() {
           TALENTOS_E_ITENS.I[k] = {
             n: h.nome || 'Item',
             cat: 'Homebrew',
-            pk: pkHb(h),
+            pk: pacoteDaCriacao(h),
             rar: h.rar || undefined,
             kg: +h.kg || 0,
             sint: h.sint ? 1 : 0,
@@ -219,6 +219,6 @@ function equipamentoHbSw(h) {
   } else if (h.cat === 'e') SW_ESCUDOS[k] = { n: (h.nome || 'Escudo') + ' ✦', ca: Math.max(1, +h.ca || 2), kg: +h.kg || 0, preco: Math.max(0, +h.preco || 0) };
   else {
     ARMADURAS['sw_' + k] = [(h.nome || 'Armadura') + ' ✦', Math.max(0, +h.ca || 10), ['l', 'm', 'p'].includes(h.cat) ? h.cat : 'm'];
-    ARMKG['sw_' + k] = +h.kg || 0;
+    PESO_DA_ARMADURA['sw_' + k] = +h.kg || 0;
   }
 }

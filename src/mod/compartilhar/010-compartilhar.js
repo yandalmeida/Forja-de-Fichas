@@ -27,7 +27,7 @@ function crMarca(id, v) {
   if (!h) return;
   if (v) {
     h.compartilhada = true;
-    h.autor = String(nickDe(usuarioLogado) || '').slice(0, 30);
+    h.autor = String(apelidoDe(usuarioLogado) || '').slice(0, 30);
     h.deps = crDeps(h);
     h.deps.forEach(i => {
       if (!CRIACOES[i].compartilhada) crMarca(i, true);
@@ -39,7 +39,7 @@ function crMarca(id, v) {
   }
   h.updatedAt = Date.now();
   persistHB();
-  pushHB(id);
+  enviaCriacao(id);
 }
 function crShareHTML(id) {
   const h = CRIACOES[id],
@@ -67,7 +67,7 @@ function crShareHTML(id) {
 /* só passa o que a ficha daquele tipo conhece, com o formato certo: dados de outra pessoa não podem quebrar o site */
 function crLimpa(d) {
   if (!d || typeof d !== 'object' || !TIPOS[d.tipo]) return null;
-  const M = { ...(d.tipo === 'mon' ? MON0() : {}), ...novoHB(d.tipo) },
+  const M = { ...(d.tipo === 'mon' ? MON0() : {}), ...criacaoNova(d.tipo) },
     lista = new Set(['feats', 'rs', 'cl', 'a', 'sk', 'props', 'pw', 'etr', 'nat', 'emag', 'res', 'imu', 'tr', 'ac', 'bo', 're', 'le', 'svP', 'skP', 'skE']),
     o = { tipo: d.tipo };
   for (const k in d) {
@@ -81,7 +81,7 @@ function crLimpa(d) {
       if (typeof v === 'object' && !Array.isArray(v)) o[k] = v;
     } else if (typeof v === 'object') {
       if (k === 'dados' || k === 'ef' || (m === undefined && !lista.has(k))) o[k] = v;
-    } else if (typeof v === 'string') o[k] = /^(img|img2|foto)$/.test(k) ? okImg(v) : v.slice(0, 40000);
+    } else if (typeof v === 'string') o[k] = /^(img|img2|foto)$/.test(k) ? imagemSegura(v) : v.slice(0, 40000);
     else if (typeof v === 'number' || typeof v === 'boolean') o[k] = v;
   }
   for (const k of lista) if (o[k] !== undefined && !Array.isArray(o[k]) && Array.isArray(M[k])) delete o[k];
@@ -108,7 +108,7 @@ function crVerHTML(h) {
     MONX.cr = m;
     return monHTML(m);
   }
-  if (h.img) L.push(`<img src="${okImg(h.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
+  if (h.img) L.push(`<img src="${imagemSegura(h.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
   (h.feats || []).forEach(x => L.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
   (h.etr || []).forEach(x => L.push(t(x.n || '', x.t || ' ')));
   if (h.tipo === 'tab')
@@ -203,7 +203,7 @@ async function crGuarda(at) {
         }
       if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) h.tal = mapa[h.tal.slice(3)] ? 'hb_' + mapa[h.tal.slice(3)] : '';
       CRIACOES[id] = h;
-      pushHB(id);
+      enviaCriacao(id);
       return h;
     };
   const h = await poe(X.u, X.i, X.d, 0);

@@ -38,10 +38,10 @@ async function sairSupa() {
     delete PERFIL.dono;
     localStorage.setItem(PF_K, JSON.stringify(PERFIL));
     localStorage.removeItem('forja.semconta');
-    localStorage.removeItem(SES_K);
+    localStorage.removeItem(CHAVE_DA_SESSAO);
   } catch (e) {}
   usuarioLogado = null;
-  remote = null;
+  nuvemDasFichas = null;
   fichas = {};
   CRIACOES = {};
   persist();

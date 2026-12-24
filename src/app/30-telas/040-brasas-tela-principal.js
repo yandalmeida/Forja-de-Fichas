@@ -9,7 +9,7 @@ const FUNDO_LEVE = matchMedia('(pointer:coarse)').matches;
 const ESCALA_DO_FUNDO = FUNDO_LEVE ? 1 : 1.5;
 const INTERVALO_DO_FUNDO = FUNDO_LEVE ? 32 : 15;
 const brCalmo = matchMedia('(prefers-reduced-motion:reduce)');
-function brLig() {
+function fundoLigado() {
   try {
     return localStorage.brasasOff !== '1';
   } catch (e) {
@@ -24,7 +24,7 @@ function brPode() {
     ((view === 'inicio' && modoSis() === 'dnd') || view === 'entrada' || (view === 'novidades' && visitante)) &&
     !document.hidden &&
     !brQuieto() &&
-    brLig() &&
+    fundoLigado() &&
     !$('#loginTela')
   );
 }
@@ -129,14 +129,14 @@ function brPara() {
   BRASAS.raf = 0;
   $('#brasas').classList.remove('on');
 }
-function brIni() {
+function iniciaFundo() {
   const b = $('#brBt'),
     modo = naForja() ? 'dnd' : modoSis(),
     cp = modo === 'cpr',
     sw = modo === 'sw5e';
   b.hidden = brQuieto();
   const efeito = cp ? 'a chuva neon' : sw ? 'as estrelas' : 'as brasas animadas';
-  b.textContent = (brLig() ? 'Desligar ' : 'Ligar ') + efeito;
+  b.textContent = (fundoLigado() ? 'Desligar ' : 'Ligar ') + efeito;
   /* cada modo tem o seu fundo animado: a chuva do Cyberpunk fica em 90-cyberpunk, o céu do SW5e em 95-sw5e */
   if (!sw && typeof ceuPara === 'function') ceuPara();
   if (sw) {
@@ -173,14 +173,14 @@ function brIni() {
   }
 }
 addEventListener('resize', () => {
-  if (BRASAS.raf) brIni();
+  if (BRASAS.raf) iniciaFundo();
 });
 document.addEventListener('visibilitychange', () => {
-  if (view === 'inicio' || naForja()) brIni();
+  if (view === 'inicio' || naForja()) iniciaFundo();
 });
 brCalmo.addEventListener('change', () => {
-  if (view === 'inicio' || naForja()) brIni();
+  if (view === 'inicio' || naForja()) iniciaFundo();
 });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => {
-  if (view === 'inicio' || naForja()) brIni();
+  if (view === 'inicio' || naForja()) iniciaFundo();
 });

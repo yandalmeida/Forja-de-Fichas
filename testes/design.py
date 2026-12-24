@@ -130,7 +130,7 @@ with sync_playwright() as p:
     ok('Nova ficha: o campo do nome tem espaço', a.locator('#w-nome').bounding_box()['width'] > 300, a.locator('#w-nome').bounding_box())
     ruins = []
     for tipo in a.evaluate('Object.keys(EXEMPLOS_DA_OFICINA)'):
-        a.evaluate(f"()=>{{ofTipo='{tipo}';location.hash='#oficina';renderOficina()}}")
+        a.evaluate(f"()=>{{tipoNaOficina='{tipo}';location.hash='#oficina';renderOficina()}}")
         a.click('[data-a=ofexemplo]')
         a.wait_for_timeout(700)
         nome, certo = a.evaluate("[criacaoAberta&&criacaoAberta.nome,!!document.querySelector('#modalroot input')&&(criacaoAberta.sk||[]).every(k=>NOME_DA_PERICIA[k])]")
@@ -140,7 +140,7 @@ with sync_playwright() as p:
     ok('Oficina: todo exemplo abre preenchido e nada é salvo sozinho', not ruins, ruins)
     a.evaluate("poeModo('sw5e')")
     a.wait_for_timeout(500)
-    a.evaluate("()=>{ofTipo='arma';location.hash='#oficina';renderOficina()}")
+    a.evaluate("()=>{tipoNaOficina='arma';location.hash='#oficina';renderOficina()}")
     ok('Oficina do SW5e: sem exemplo de D&D', a.locator('.ofExemplo').count() == 0)
     a.evaluate("()=>{poeModo('dnd');location.hash='#sessoes'}")
     a.wait_for_timeout(1500)

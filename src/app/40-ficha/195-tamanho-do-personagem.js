@@ -23,8 +23,8 @@ function tamanhoDoPersonagemHTML(id) {
     '<p class="mute">Use quando o personagem crescer, encolher ou for de um tamanho diferente do da espécie. ' +
     'Na mesa, o token acompanha.</p>' +
     `<div class="tamg"><label for="ftam-${esc(id)}">Tamanho</label>` +
-    tamSel(`id="ftam-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Pela espécie (' + daEspecie + ')'], 'fi') +
-    tamCx(f.tokTam, 'fi') +
+    seletorDeTamanho(`id="ftam-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Pela espécie (' + daEspecie + ')'], 'fi') +
+    caixaDeTamanho(f.tokTam, 'fi') +
     '</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="fechamodal">Pronto</button></div></div>'
   );
 }

@@ -23,7 +23,7 @@ function espEditHTML(h, inp, tog) {
     )
     .join('');
   return (
-    (ehHbSw(h)
+    (ehCriacaoSw(h)
       ? ''
       : `<div><label>Regras</label><div class="seg">${[
           ['ambos', '2024 e 2014'],
@@ -47,9 +47,9 @@ function espEditHTML(h, inp, tog) {
  <div class="mini">${inp('idi', 'Idiomas (separe por vírgula)', { ph: 'Comum, Élfico' })}${num('idiX', 'Idiomas extras à escolha', '0')}</div>
 ` +
       ` <label>Resistências a dano</label>`) +
-    `<div class="chips">${DTIPOS.map(t => tog('res', t, t, (h.res || []).includes(t))).join('')}</div>
+    `<div class="chips">${TIPOS_DE_DANO.map(t => tog('res', t, t, (h.res || []).includes(t))).join('')}</div>
  <label>Imunidades a dano</label>` +
-    `<div class="chips">${DTIPOS.map(t => tog('imu', t, t, (h.imu || []).includes(t))).join('')}</div>
+    `<div class="chips">${TIPOS_DE_DANO.map(t => tog('imu', t, t, (h.imu || []).includes(t))).join('')}</div>
  <div>` +
     `<label for="hb-van">Vantagens fixas <span class="mute" style="font-weight:500">(uma por linha)</span>` +
     `</label><textarea id="hb-van" data-hb="van" style="min-height:60px" placeholder="salvaguardas contra amedrontado">${esc(h.van || '')}</textarea>` +
@@ -86,7 +86,7 @@ function espEditHTML(h, inp, tog) {
 `) +
       (` <button class="btn sm" data-a="hbadd" data-k="etr">+ Traço</button>
  <label>` +
-        `${ehHbSw(h) ? 'Poderes da espécie' : 'Magias da espécie'}</label>` +
+        `${ehCriacaoSw(h) ? 'Poderes da espécie' : 'Magias da espécie'}</label>` +
         (h.emag || [])
           .map(
             (t, i) =>
@@ -128,7 +128,7 @@ function espEditHTML(h, inp, tog) {
             `<input data-hbl="nat.${i}.n" value="${esc(t.n)}" placeholder="Ex.: Garras" aria-label="Nome do ataque">` +
             `<button class="x" data-a="hbrm" data-k="nat" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
             `<div><label>Dano</label><input data-hbl="nat.${i}.dado" value="${esc(t.dado)}" placeholder="1d6"></div>` +
-            `<div><label>Tipo</label><select data-hbl="nat.${i}.tipo">${DTIPOS.map(d => `<option${t.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
+            `<div><label>Tipo</label><select data-hbl="nat.${i}.tipo">${TIPOS_DE_DANO.map(d => `<option${t.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
             `</div><div><label>Atributo</label><select data-hbl="nat.${i}.attr">${[
               ['auto', 'Força'],
               ['des', 'Destreza'],
@@ -154,7 +154,7 @@ function renderHbe() {
   if (criacaoAberta.tipo === 'arma') return eqAbre({ ...eqArma(criacaoAberta, 'hb'), mundo: criacaoAberta.mundo });
   if (criacaoAberta.tipo === 'armd') return eqAbre({ ...eqArmd(criacaoAberta), mundo: criacaoAberta.mundo });
   tiposDoModo();
-  const sw = ehHbSw(criacaoAberta);
+  const sw = ehCriacaoSw(criacaoAberta);
   const h = criacaoAberta,
     inp = (k, lab, o = {}) =>
       `<div><label for="hb-${k}">${lab}</label><input id="hb-${k}" data-hb="${k}" value="${esc(h[k] ?? '')}"` +
@@ -333,14 +333,14 @@ function renderHbe() {
     x +=
       inp('pasta', 'Pasta (para organizar)', { ph: 'Geral' }) +
       (`<div class="row" style="gap:10px;align-items:center">` +
-        (h.img ? `<img src="${okImg(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
+        (h.img ? `<img src="${imagemSegura(h.img)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : '') +
         `<label` +
         ` class="btn sm" style="cursor:pointer">${h.img ? 'Trocar imagem' : 'Imagem'}<input type="file" id="hb-img" accept="image/*" hidden>` +
-        (`</label>${h.img2 ? `<img src="${okImg(h.img2)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" title="2ª forma">` : ''}</div>
+        (`</label>${h.img2 ? `<img src="${imagemSegura(h.img2)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover" title="2ª forma">` : ''}</div>
 ` +
           `  <div class="mini">`) +
-        (`<div class="tamg"><label for="hb-tam">Tamanho</label>${tamSel('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb')}` +
-          `${tamCx(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>
+        (`<div class="tamg"><label for="hb-tam">Tamanho</label>${seletorDeTamanho('id="hb-tam" data-hb="tam"', +h.tam || 1, null, 'hb')}` +
+          `${caixaDeTamanho(+h.tam || 1, 'hb')}</div>${inp('pv', 'PV', { n: 1 })}${inp('ca', 'CA', { n: 1 })}</div>
 ` +
           `  <p class="mute" style="font-size:13px;margin:0">Aparece no + Token do mapa em todas as sessões. Para salvar um token direto do mapa,` +
           ` use ⭐ Biblioteca no card dele.</p>`));

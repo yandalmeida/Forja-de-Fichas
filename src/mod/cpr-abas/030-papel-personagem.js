@@ -448,7 +448,7 @@ function cpPersoHTML(f) {
         ` hidden></label><button class="btn ghost" data-a="cpTokEd" data-id="${esc(f.id)}">✨ Estilizar token</button>` +
         (f.foto
           ? '<button class="btn ghost" data-a="fotoaj"' +
-            (FAJ === f.id ? ' aria-pressed="true"' : '') +
+            (fotoEnquadrada === f.id ? ' aria-pressed="true"' : '') +
             '>Ajustar enquadramento</button><button class="btn ghost" data-a="fotorm" style="color:var(--acc)">Remover</button>'
           : '')) +
     `</div></div>${soLeitura ? '' : fotoAjHTML(f)}<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece` +

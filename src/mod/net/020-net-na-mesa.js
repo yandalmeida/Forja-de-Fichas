@@ -250,12 +250,12 @@ function andarParaMestreHTML(arquitetura, andar, indice) {
       <option` +
             ` value="">Sem token no mapa</option>${[...MAPA.toks.values()]
               .filter(t => !t.membro)
-              .map(t => `<option value="${esc(t.id)}"${andar.tok === t.id ? ' selected' : ''}>Controla: ${esc(mpInfo(t).nome)}</option>`)
+              .map(t => `<option value="${esc(t.id)}"${andar.tok === t.id ? ' selected' : ''}>Controla: ${esc(infoDoToken(t).nome)}</option>`)
               .join('')}</select>`
           : '';
   const quem = netrunnersEm(arquitetura.id)
     .filter(t => estadoDo(t).andar === indice)
-    .map(t => esc(mpInfo(t).nome))
+    .map(t => esc(infoDoToken(t).nome))
     .join(', ');
   return (
     `<div class="netand m${acimaDe(andares, indice) !== indice - 1 ? ' ramo' : ''}"><b class="netn">${indice + 1}</b>
@@ -297,8 +297,8 @@ function andarParaNetrunnerHTML(arquitetura, andar, indice, estado) {
     /* nó ligado a um token do mapa: quem tem o controle usa o que está ligado nele (operar custa uma Ação na NET) */
     const alvo = andar.t === 'no' && andar.tok && MAPA.toks.get(andar.tok);
     if (feito && alvo) {
-      conteudo += ` · você controla <b>${esc(mpInfo(alvo).nome)}</b>`;
-      botoes = `<button class="btn sm pri" data-a="netUsaNo" data-v="${esc(alvo.id)}">🎯 Atacar com ${esc(mpInfo(alvo).nome)}</button>`;
+      conteudo += ` · você controla <b>${esc(infoDoToken(alvo).nome)}</b>`;
+      botoes = `<button class="btn sm pri" data-a="netUsaNo" data-v="${esc(alvo.id)}">🎯 Atacar com ${esc(infoDoToken(alvo).nome)}</button>`;
     }
   }
   if (andar.t === 'demonio' || andar.t === 'runner') {
@@ -608,7 +608,7 @@ async function deslizar(chave, ficha, estado, objeto) {
 function confirmarMudanca(objeto) {
   const dentro = objeto ? netrunnersEm(objeto.id) : [];
   if (!dentro.length) return true;
-  sesAvisoTxt(dentro.map(t => mpInfo(t).nome).join(', ') + ' está nesta arquitetura: espere desconectar para mudar ou apagar os andares.');
+  sesAvisoTxt(dentro.map(t => infoDoToken(t).nome).join(', ') + ' está nesta arquitetura: espere desconectar para mudar ou apagar os andares.');
   return false;
 }
 
@@ -673,7 +673,7 @@ Object.assign(act, {
     /* o turno conta a partir de agora (a conexão gastou 1 Ação na NET) */
     await mudarEstado(e => ({ ac: { ...turno, k: chaveDoTurno(e) } }));
     sesPublica({
-      label: '⚡ ' + mpInfo(token).nome + ' conectou na NET',
+      label: '⚡ ' + infoDoToken(token).nome + ' conectou na NET',
       total: '',
       det: esc((arquiteturaPorId(botao.dataset.id) || { dados: { nome: '' } }).dados.nome),
       mudo: false
@@ -704,7 +704,7 @@ Object.assign(act, {
     }
     if (ficha && arquiteturaPorId(estado.a) && !(await usarAcao(ficha))) return;
     await gravarEstado(token, null);
-    sesPublica({ label: '⚡ ' + mpInfo(token).nome + ' desconectou', total: '', det: '', mudo: false });
+    sesPublica({ label: '⚡ ' + infoDoToken(token).nome + ' desconectou', total: '', det: '', mudo: false });
     mesaRepinta(true);
   },
   /* descer: abre a próxima porta; Black ICE à espera disputa a Velocidade e, se ganhar, acerta na hora */

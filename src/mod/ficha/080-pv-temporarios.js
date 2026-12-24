@@ -10,7 +10,7 @@ function abateRecebe(p) {
       const t = aoeMeuTok();
       if (t) {
         const mm = +gradeDoMapa().m || 1.5,
-          cel = mpCel(),
+          cel = tamanhoDaCelula(),
           d = (Math.hypot(t.x - p.x, t.y - p.y) / cel) * mm - (((+t.tam || 1) + (+p.tam || 1) - 2) * mm) / 2;
         perto = d <= 3.01;
       }
@@ -25,6 +25,6 @@ function abateRecebe(p) {
   } catch (e) {}
 }
 function abateAvisa(p) {
-  mpSend('abate', p);
+  mandaParaMesa('abate', p);
   abateRecebe(p);
 }

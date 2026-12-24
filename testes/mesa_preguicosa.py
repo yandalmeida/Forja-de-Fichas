@@ -19,7 +19,7 @@ with sync_playwright() as p:
     E = lambda s: g.evaluate('s=>window.__ev(s)', s); W = lambda n=400: g.wait_for_timeout(n)
     carregada = lambda: E("!!window.mesaCarregada")
     ok('a página abre sem baixar a mesa', not carregada())
-    ok('a ponte está no lugar (função provisória)', 'mesaChama' in E("String(window.efTira)"))
+    ok('a ponte está no lugar (função provisória)', 'mesaChama' in E("String(window.tiraEfeito)"))
     # ficha, conjurar e descansar fora de uma mesa
     E("exemplo()"); W(300)
     fid = E("Object.keys(fichas)[0]")
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     # entrar na lista de mesas carrega o módulo
     E("location.hash='#sessoes'"); W(2000)
     ok('a lista de mesas carrega o módulo da mesa', carregada())
-    ok('a ponte virou a função de verdade', 'mesaChama' not in E("String(window.efTira)"))
+    ok('a ponte virou a função de verdade', 'mesaChama' not in E("String(window.tiraEfeito)"))
     ok('a lista de mesas aparece', E("!document.querySelector('#v-sessoes').hidden && document.querySelector('#v-sessoes').innerText.trim().length>0"))
     g.screenshot(path=os.path.join(SAIDA, 'mesa_preguicosa.png'))
     ok('nenhum erro na página', not erros, erros[:3])

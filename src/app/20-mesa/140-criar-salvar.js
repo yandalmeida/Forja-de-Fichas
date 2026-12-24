@@ -1,4 +1,4 @@
-const TKGEN = [
+const TOKENS_GENERICOS = [
   ['Montarias', 'Cavalo', 'horse-head', 2, '#a8683a', 'campo'],
   ['Montarias', 'Pônei', 'horse-head', 1, '#d19a5b', 'mata'],
   ['Montarias', 'Camelo', 'camel', 2, '#d1a15f', 'campo'],
@@ -156,7 +156,7 @@ const TKGEN = [
   ['Marcadores', 'Bandeira', 'flying-flag', 0.5, '#d8483c', 'campo'],
   ['Marcadores', 'X', 'cross-mark', 0.5, '#e8503e', 'pedra']
 ];
-const TKGEN_CATS = [...new Set(TKGEN.map(x => x[0]))];
+const TKGEN_CATS = [...new Set(TOKENS_GENERICOS.map(x => x[0]))];
 /* Arte dos tokens genéricos: cenário, luz e figura em relevo, desenhados na hora. As silhuetas são do game-icons.net (CC BY 3.0). */
 const tkaMix = (a, b, k) => {
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)),
@@ -413,7 +413,7 @@ function tkaURL(ic, cor, cena, S_ = 256) {
   }
 }
 const tkGenDe = (x, S_) => (x ? tkaURL(x[2], x[4], x[5], S_) : null),
-  tkGenN = n => TKGEN.find(x => x[1] === n);
+  tkGenN = n => TOKENS_GENERICOS.find(x => x[1] === n);
 /* monstros: primeiro pelo nome, depois pelo tipo; dragões saem na cor deles */
 const TKA_MON = [
     [/esqueleto/, 'Esqueleto'],
@@ -558,8 +558,8 @@ const TKA_MON = [
     [/dourado|ouro/, '#f0c040', 'salao'],
     [/prata/, '#c4ced8', 'neve']
   ];
-function tkaMon(m, S_) {
-  const n = semAc(m.nome || ''),
+function arteDoMonstro(m, S_) {
+  const n = tiraAcentos(m.nome || ''),
     t = String(m.tipoM || ''),
     q = TKA_MON.find(([r]) => r.test(n));
   let x = q && tkGenN(q[1]);
@@ -576,15 +576,15 @@ function tkaMon(m, S_) {
 /* as miniaturas são desenhadas aos poucos, só quando a grade está aberta */
 function tkGenHTML() {
   return (
-    `<details id="tk-gen" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">🧩 Tokens genéricos (${TKGEN.length})</summary>` +
+    `<details id="tk-gen" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">🧩 Tokens genéricos (${TOKENS_GENERICOS.length})</summary>` +
     (`<div style="margin-top:6px"><div class="chips" style="gap:4px;margin-bottom:6px"><button class="chip on" data-a="tkgcat" data-v="">Todos</button>` +
       TKGEN_CATS.map(c => `<button class="chip" data-a="tkgcat" data-v="${esc(c)}">${esc(c)}</button>`).join('') +
       `</div>`) +
     `<input id="tk-gq" type="search" placeholder="🔎 Procurar (ex.: cavalo, baú)" aria-label="Procurar token genérico" style="margin-bottom:6px">` +
     (`<div class="tkgrid" id="tk-gl">` +
-      TKGEN.map(
+      TOKENS_GENERICOS.map(
         (x, i) =>
-          `<div class="tkg" data-c="${esc(x[0])}" data-n="${esc(semAc(x[1]))}"><button data-a="tkgcria" data-i="${i}" title="Colocar ${esc(x[1])} no mapa">` +
+          `<div class="tkg" data-c="${esc(x[0])}" data-n="${esc(tiraAcentos(x[1]))}"><button data-a="tkgcria" data-i="${i}" title="Colocar ${esc(x[1])} no mapa">` +
           (`<img class="tkgi" data-tka="${i}" alt=""><span class="tkgn">${esc(x[1])}</span></button><button class="tkgs" data-a="tkgsalva" data-i="${i}"` +
             ` title="Guardar na sua biblioteca" aria-label="Guardar ${esc(x[1])} na biblioteca">⭐</button>`) +
           `</div>`

@@ -64,7 +64,7 @@ function cpTokEdHTML(id) {
   const f = fichas[id];
   if (!f) return '';
   const anel = f.tokAnel || {};
-  const cor = okHex(anelCor(f) || temaCor(f), '#05d9e8');
+  const cor = corSegura(anelCor(f) || temaCor(f), '#05d9e8');
   const botoes = (chave, opcoes, atual) =>
     `<div class="seg">${opcoes
       .map(([valor, nome]) => {
@@ -88,7 +88,7 @@ function cpTokEdHTML(id) {
     ` type="color" data-ftokcor="${esc(id)}" value="${cor}" style="min-height:44px;padding:4px"></div>
       <div>` +
     `<label for="cptc2-${esc(id)}">Segunda cor</label>
-      <input id="cptc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${okHex(anel.c2, '#ff2a6d')}"` +
+      <input id="cptc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${corSegura(anel.c2, '#ff2a6d')}"` +
     ` style="min-height:44px;padding:4px"></div></div>
     <label style="margin-top:8px">Espessura</label>${botoes('w', ANEL_W, anel.w || 'normal')}
 ` +

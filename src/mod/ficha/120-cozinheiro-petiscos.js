@@ -29,7 +29,7 @@ function petUse(nm) {
     P = petInfo(f),
     x = window.COZ.PET.find(y => y[0] === nm);
   if (!x || !P) return;
-  const r = allRes(f, c).find(y => y.id === 'petiscos');
+  const r = recursosDaFicha(f, c).find(y => y.id === 'petiscos');
   if (!r || (+f.res.petiscos || 0) >= r.max) {
     show({ label: x[0], total: '—', det: 'A bolsa está vazia. Cozinhe num descanso curto ou longo.' });
     return;

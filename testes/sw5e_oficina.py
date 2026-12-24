@@ -19,7 +19,7 @@ with sync_playwright() as p:
 
     # uma criação de cada mundo, de cada tipo (como se tivessem sido salvas na Oficina de cada modo)
     E("""(()=>{
-      const cria=(modo,t,extra)=>{poeModo(modo);const x={...novoHB(t),nome:(modo==='sw5e'?'SW ':'DnD ')+t,...extra};CRIACOES[x.id]=x;return x.id};
+      const cria=(modo,t,extra)=>{poeModo(modo);const x={...criacaoNova(t),nome:(modo==='sw5e'?'SW ':'DnD ')+t,...extra};CRIACOES[x.id]=x;return x.id};
       window.__ids={
         swTal:cria('sw5e','tal'),dndTal:cria('dnd','tal'),swMag:cria('sw5e','mag',{nv:1,cl:['sw_consular']}),dndMag:cria('dnd','mag',{cl:['mago']}),
         swSub:cria('sw5e','sub',{feats:[{nv:3,n:'Golpe Próprio',t:'x'}]}),swEsp:cria('sw5e','esp'),swBg:cria('sw5e','bg',{sk:['perc']}),
@@ -74,7 +74,7 @@ with sync_playwright() as p:
 
     E("poeModo('dnd')"); E("location.hash='#oficina'"); W(400); E("act.oftipo({dataset:{v:'tal'}})"); W(200); t = g.inner_text('#v-oficina')
     ok('Oficina do D&D: nomes do D&D e só os talentos do D&D', 'Subclasses' in t and 'Arquétipos' not in t and 'DnD tal' in t and 'SW tal' not in t, t[:300])
-    eq = E(f"(()=>{{const f={{...fichas[Object.keys(fichas)[0]]||{{}}}};return Object.values(CRIACOES).filter(h=>h&&!h.deleted&&h.tipo==='arma'&&!ehHbSw(h)).map(h=>h.nome).join()}})()")
+    eq = E(f"(()=>{{const f={{...fichas[Object.keys(fichas)[0]]||{{}}}};return Object.values(CRIACOES).filter(h=>h&&!h.deleted&&h.tipo==='arma'&&!ehCriacaoSw(h)).map(h=>h.nome).join()}})()")
     ok('ficha de D&D: armas da Oficina sem as do SW5e', 'DnD arma' in eq and 'SW arma' not in eq, eq)
 
     ok('nenhum erro na página', not erros, erros[:3])

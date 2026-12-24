@@ -4,7 +4,7 @@
    2) pdfEntende transforma isso num rascunho (nomes em português ou inglês)
    3) a pessoa confere o rascunho na tela e só então a ficha é criada */
 const PI = { D: null, R: null };
-const pk_ = s => semAc(s).replace(/[^a-z0-9]/g, '');
+const pk_ = s => tiraAcentos(s).replace(/[^a-z0-9]/g, '');
 const piL = (...a) =>
   Object.fromEntries(
     a
@@ -496,7 +496,7 @@ function piDist(a, b) {
 }
 /* acha a magia mesmo com outro nome em português, sem acento, no singular ou com uma letra trocada */
 function piMagiaF(s, nv) {
-  const t = semAc(s).replace(/[’']/g, "'").trim(),
+  const t = tiraAcentos(s).replace(/[’']/g, "'").trim(),
     ok = n => {
       const g = n && MAGIAS_DND.porNome[n.toLowerCase()];
       return g && (nv == null || g.nv === nv) ? g.n : '';
@@ -506,7 +506,7 @@ function piMagiaF(s, nv) {
   const e = ok(piMagia(s)) || a;
   if (e) return e;
   const z = x =>
-      semAc(x)
+      tiraAcentos(x)
         .replace(/[^a-z ]/g, '')
         .split(' ')
         .filter(w => !/^(d[aoe]s?|em|contra|a|o)$/.test(w))
@@ -589,7 +589,7 @@ function piBloco(D) {
   if (!ca || !pv) return false;
   const antes = ca.z.L.slice(0, ca.z.L.indexOf(ca.q)).filter(q => !/^\W*$/.test(q.t)),
     nv = pega('n[ií]vel|classes? e n[ií]vel|classes?|level|class(?:es)?(?: & level)?');
-  let cls = nv && piAcha(nv.v, [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])]) ? nv.v : '';
+  let cls = nv && achaNoTexto(nv.v, [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])]) ? nv.v : '';
   if (!cls) {
     const q = antes.find(q => piClasses(q.t, 0, '', '2024').length && /\d/.test(q.t));
     if (q) cls = q.t;
@@ -597,10 +597,10 @@ function piBloco(D) {
   let tsub = '';
   if (!cls && nv && /^\d/.test(nv.v)) {
     const N = [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
-      L = S.filter(z => z !== ca.z && z.t && piAcha(z.t, N)),
-      K = [...new Set(L.map(z => piAcha(z.t, N).k))];
+      L = S.filter(z => z !== ca.z && z.t && achaNoTexto(z.t, N)),
+      K = [...new Set(L.map(z => achaNoTexto(z.t, N).k))];
     if (K.length === 1) {
-      cls = CLASSES[K[0]].n + ' ' + piNum(nv.v);
+      cls = CLASSES[K[0]].n + ' ' + primeiroNumero(nv.v);
       tsub = L[0].t;
     }
   } /* ficha sem a classe escrita: tira de "nível de <classe>" nos textos (uma classe só), nível pelo ND ou pelo bônus de proficiência */
@@ -609,14 +609,14 @@ function piBloco(D) {
       T = S.flatMap(z => [z.t, ...z.L.map(q => q.t)]).join(' '),
       K = {};
     for (const m of T.matchAll(/n[ií]vel de ([A-Za-zÀ-ú]+)/gi)) {
-      const a = piAcha(m[1], N);
+      const a = achaNoTexto(m[1], N);
       if (a) K[a.k] = (K[a.k] || 0) + 1;
     }
     const ks = Object.keys(K);
     if (ks.length === 1) {
       const nd = pega('n[ií]vel de desafio|nd|challenge(?: rating)?|cr'),
-        pb = piNum((todos.find(o => /profici/i.test(o.q.t)) || { q: { t: '' } }).q.t.replace(/^\D+/, '')),
-        n = nd && piNum(nd.v) >= 1 && piNum(nd.v) <= 20 ? piNum(nd.v) : pb ? (pb - 2) * 4 + 1 : 1;
+        pb = primeiroNumero((todos.find(o => /profici/i.test(o.q.t)) || { q: { t: '' } }).q.t.replace(/^\D+/, '')),
+        n = nd && primeiroNumero(nd.v) >= 1 && primeiroNumero(nd.v) <= 20 ? primeiroNumero(nd.v) : pb ? (pb - 2) * 4 + 1 : 1;
       cls = CLASSES[ks[0]].n + ' ' + n;
     }
   }
@@ -634,7 +634,10 @@ function piBloco(D) {
           const W = i.s.split(/\s+/);
           if (
             W.length < 2 ||
-            !(W.every(w => /^[+−–-]?\d{1,2}$/.test(w)) || W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || ATRIBUTOS.some(a => PI_AT[a].includes(semAc(w)))))
+            !(
+              W.every(w => /^[+−–-]?\d{1,2}$/.test(w)) ||
+              W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || ATRIBUTOS.some(a => PI_AT[a].includes(tiraAcentos(w))))
+            )
           )
             return [i];
           let q = 0;
@@ -644,7 +647,7 @@ function piBloco(D) {
             return { ...i, s: w, x: i.x + (i.w * j) / i.s.length, w: (i.w * w.length) / i.s.length };
           });
         }),
-      AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => PI_AT[a].includes(semAc(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
+      AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => PI_AT[a].includes(tiraAcentos(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
     if (TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && AL.some(x => Math.abs(x.i.y - z.y) < 3)))
       AL.forEach(({ i, a }) => {
         const px = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 60);
@@ -708,7 +711,7 @@ function piBloco(D) {
   g('playername', 'jogador|player(?: name)?');
   if (
     !C.race ||
-    !piAcha(
+    !achaNoTexto(
       C.race.v,
       PI_ESP.split('|').map(x => x.split('='))
     )
@@ -745,7 +748,7 @@ function piBloco(D) {
     }
   }
   {
-    const PK = x => PI_SK[pk_(x)] || (PERICIAS.find(z => semAc(z[1]) === semAc(x).trim()) || [])[0];
+    const PK = x => PI_SK[pk_(x)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(x).trim()) || [])[0];
     D.t.forEach(i => {
       if (i.p !== ca.q.p || !PK(i.s)) return;
       const m = i.x + i.w / 2,
@@ -773,7 +776,7 @@ function piBloco(D) {
   const sv = pega('salvaguardas|testes de resist[eê]ncia|resist[eê]ncias? \\(saves?\\)|saving throws|saves');
   if (sv)
     pares(sv.v, (k, v) => {
-      const a = ATRIBUTOS.find(a => PI_AT[a].includes(semAc(k)));
+      const a = ATRIBUTOS.find(a => PI_AT[a].includes(tiraAcentos(k)));
       if (a) put(a + 'save', v);
     });
   D.def = {
@@ -804,7 +807,7 @@ function piBloco(D) {
   D.usos = [];
   const ORD = ['primeir', 'segund', 'terceir', 'quart', 'quint', 'sext', 'setim', 'oitav', 'non'];
   S.forEach((z, i) => {
-    const h = semAc(z.t),
+    const h = tiraAcentos(z.t),
       u = z.t.match(/(\d+)\s*\/\s*(\d+)/);
     if (u) D.usos.push({ t: h, a: +u[1], b: +u[2] });
     let L = z.L.filter(
@@ -812,9 +815,9 @@ function piBloco(D) {
         !usa.has(q) &&
         !(
           z === ca.z &&
-          !semAc(q.t)
+          !tiraAcentos(q.t)
             .replace(/d20/g, '')
-            .replace(new RegExp('\\b(' + [...PERICIAS.map(x => semAc(x[1])), ...Object.keys(PI_SK)].join('|') + ')\\b', 'g'), '')
+            .replace(new RegExp('\\b(' + [...PERICIAS.map(x => tiraAcentos(x[1])), ...Object.keys(PI_SK)].join('|') + ')\\b', 'g'), '')
             .replace(/\b(for|str|des|dex|con|int|sab|wis|car|cha|mod|save|salv|st)\b/g, '')
             .match(/[a-z]/)
         )
@@ -823,7 +826,7 @@ function piBloco(D) {
       L = L.filter(q => {
         const m = q.t.trim().length < 60 &&
           !/\t/.test(q.t) &&
-          !/[a-z]{4}/i.test(semAc(q.t)) && [...q.t.matchAll(/(\d[\d.,]*)\s*(po|pp|pc|pe|pl|gp|sp|cp|ep)\b/gi)];
+          !/[a-z]{4}/i.test(tiraAcentos(q.t)) && [...q.t.matchAll(/(\d[\d.,]*)\s*(po|pp|pc|pe|pl|gp|sp|cp|ep)\b/gi)];
         if (!m || !m.length) return true;
         m.forEach(x => put(x[2].toLowerCase(), x[1].replace(/[.,](?=\d{3}\b)/g, '').replace(/[.,]\d+$/, '')));
         return false;
@@ -884,7 +887,7 @@ function piBloco(D) {
       L.forEach((q, j) => {
         if (j === c) return;
         const e = q.t.split('\t'),
-          b = semAc(e[0])
+          b = tiraAcentos(e[0])
             .replace(/\s*[-–]\s*\d+(?:[.,]\d+)?\s*kg\b.*$/i, '')
             .trim();
         if (cq > 0 && e.length > 1) {
@@ -941,8 +944,8 @@ function piBloco(D) {
       C.race &&
       z.t &&
       piDist(
-        semAc(z.t).replace(/[^a-z]/g, ''),
-        semAc(C.race.v)
+        tiraAcentos(z.t).replace(/[^a-z]/g, ''),
+        tiraAcentos(C.race.v)
           .split(' ')
           .pop()
           .replace(/[^a-z]/g, '')
@@ -976,7 +979,7 @@ function piRotulos(D) {
   const G = piLinhas(D.t),
     C = {},
     nz = s =>
-      semAc(s)
+      tiraAcentos(s)
         .replace(/[:*]+$/, '')
         .replace(/\s+/g, ' ')
         .trim(),
@@ -1061,7 +1064,7 @@ function piRotulos(D) {
       });
   }
   G.forEach(r => {
-    const k = PI_SK[pk_(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => semAc(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
+    const k = PI_SK[pk_(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => tiraAcentos(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
     if (!k || C['sk_' + k]) return;
     const v = G.filter(g => g.p === r.p && Math.abs(g.y - r.y) < 4 && /^[+−-]\d{1,2}$/.test(g.s) && Math.abs(g.x - r.x) < 120).sort(
       (a, b) => Math.abs(a.x - r.x) - Math.abs(b.x - r.x)

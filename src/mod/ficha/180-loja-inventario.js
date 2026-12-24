@@ -64,7 +64,7 @@ function levarDaLoja(f, l) {
         base: w[0],
         props: wpProps(w[0]),
         nome: w[0],
-        dado: wpDado(w, f.sis),
+        dado: danoBaseDaArma(w, f.sis),
         tipo: w[2],
         flag: w[3],
         prof: true,
@@ -76,15 +76,15 @@ function levarDaLoja(f, l) {
       continue;
     }
     if (x.kind === 'a') {
-      migDef(f);
+      atualizaDefesas(f);
       const id = uid();
-      f.defesa.push({ id, t: 'armadura', k: x.k, n: ARMADURAS[x.k][0], bonus: 0, kg: ARMKG[x.k] || 0 });
+      f.defesa.push({ id, t: 'armadura', k: x.k, n: ARMADURAS[x.k][0], bonus: 0, kg: PESO_DA_ARMADURA[x.k] || 0 });
       if (!f.defArm) f.defArm = id;
       syncDef(f);
       continue;
     }
     if (x.kind === 'e') {
-      migDef(f);
+      atualizaDefesas(f);
       const id = uid();
       f.defesa.push({ id, t: 'escudo', n: 'Escudo', base: 2, bonus: 0, kg: 3 });
       if (!f.defEsc) f.defEsc = id;
@@ -95,7 +95,7 @@ function levarDaLoja(f, l) {
       d = TALENTOS_E_ITENS.I[k];
     if (!d) continue;
     if (ESC_I.test(k)) {
-      migDef(f);
+      atualizaDefesas(f);
       const id = uid();
       f.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
       if (!f.defEsc) f.defEsc = id;
@@ -103,11 +103,11 @@ function levarDaLoja(f, l) {
       continue;
     }
     if (ARM_I.test(k)) {
-      migDef(f);
+      atualizaDefesas(f);
       const q = l.b || 'malha',
         id = uid(),
         N = +d.fx.ca || 0;
-      f.defesa.push({ id, t: 'armadura', k: q, n: ARMADURAS[q][0] + ' +' + N, bonus: N, kg: ARMKG[q] || 0, sintReq: !!d.sint, sint: false });
+      f.defesa.push({ id, t: 'armadura', k: q, n: ARMADURAS[q][0] + ' +' + N, bonus: N, kg: PESO_DA_ARMADURA[q] || 0, sintReq: !!d.sint, sint: false });
       if (!f.defArm) f.defArm = id;
       syncDef(f);
       continue;

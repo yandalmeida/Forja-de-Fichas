@@ -3,9 +3,9 @@ injectHB();
 /* exported ofTipoMuda */
 /* tipo de criação aberto na Oficina; o módulo de compartilhar troca por ofTipoMuda */
 function ofTipoMuda(tipo) {
-  ofTipo = tipo;
+  tipoNaOficina = tipo;
 }
-let ofTipo = 'sub',
+let tipoNaOficina = 'sub',
   criacaoAberta = null;
 const GRUPOS_DA_OFICINA = [
   ['Personagem', ['sub', 'tal', 'esp', 'bg']],
@@ -79,7 +79,9 @@ const descricaoDaCriacao = h =>
               : h.tipo === 'tab'
                 ? tabLinhas(h).length + ' resultados'
                 : h.tipo === 'arma'
-                  ? [h.dado, h.tipo2, (h.props || []).map(k => (WPROPS.find(p => p[0] === k) || [undefined, k])[1]).join(', ')].filter(Boolean).join(' · ')
+                  ? [h.dado, h.tipo2, (h.props || []).map(k => (PROPRIEDADES_DA_ARMA.find(p => p[0] === k) || [undefined, k])[1]).join(', ')]
+                      .filter(Boolean)
+                      .join(' · ')
                   : h.tipo === 'armd'
                     ? ({ l: 'Leve', m: 'Média', p: 'Pesada', e: 'Escudo' }[h.cat] || '') + ' · ' + (h.cat === 'e' ? '+' : 'CA ') + (+h.ca || 0)
                     : h.tipo === 'tok'

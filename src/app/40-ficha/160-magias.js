@@ -1,5 +1,5 @@
 /* ================= MAGIAS ================= */
-const defCls = (f, c) => (c.casters[0] || {}).c || '';
+const classeQueConjura = (f, c) => (c.casters[0] || {}).c || '';
 function limMag(f, c, x) {
   if (x.third) return null;
   const lv = x.lv,
@@ -20,11 +20,11 @@ function spStats(f, c, sp) {
     const sw = ehSw(f) ? swStats(f, c, sp) : null;
     if (sw) return sw;
   } /* SW5e: atributo pela escola do poder (95-sw5e) */
-  const x = c.casters.find(k => k.c === (sp.cls || defCls(f, c)));
+  const x = c.casters.find(k => k.c === (sp.cls || classeQueConjura(f, c)));
   const ab = sp.ab || (x && x.a) || 'int',
     md = c.m[ab];
-  const q = sp.tag && sp.tag !== 'sempre' ? {} : c.it.cl[sp.cls || defCls(f, c)] || {},
-    ina = f.inataOn && f.sis !== '2014' && (sp.cls || defCls(f, c)) === 'feiticeiro' ? 1 : 0;
+  const q = sp.tag && sp.tag !== 'sempre' ? {} : c.it.cl[sp.cls || classeQueConjura(f, c)] || {},
+    ina = f.inataOn && f.sis !== '2014' && (sp.cls || classeQueConjura(f, c)) === 'feiticeiro' ? 1 : 0;
   return { ab, md, dc: (sp.def && +sp.def.cd) || 8 + c.pb + md + c.it.cd + (+q.cd || 0) + ina, atk: c.pb + md + c.it.atkMag + (+q.atkMag || 0), adv: !!ina };
 }
 const degrauDoTruque = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
@@ -44,7 +44,7 @@ function dmgExpr(sp, d, c, st, lv) {
         .join('+');
   return e;
 }
-const MAG_EN = {
+const MAGIA_EM_INGLES = {
   'Caldeirão Borbulhante': "Tasha's Bubbling Cauldron",
   'Portal Arcano': 'Arcane Gate',
   Telepatia: 'Telepathy',
@@ -678,7 +678,7 @@ function condPede(tids, conds, de, M) {
   tids.forEach(tid => {
     const t = MAPA.toks.get(tid);
     if (!t) return;
-    if (mpPode(t)) efPoe(t, conds, de, M);
+    if (podeMexerNoToken(t)) poeEfeito(t, conds, de, M);
     else
       moSalva({
         id: 'cn' + uid(),
@@ -712,7 +712,7 @@ function infoMag(i) {
   const f = fichaAberta(),
     c = calc(f),
     sp = f.magias[i],
-    d = spDef(f, sp.nome),
+    d = magiaDoCatalogo(f, sp.nome),
     st = spStats(f, c, sp);
   const dm = dmgExpr(sp, d, c, st, +sp.nv);
   modal(
@@ -745,7 +745,7 @@ function infoMag(i) {
       (` ` +
         (c.casters.length > 1 && !sp.tag
           ? `<div><label for="mg-cls">Conjurar como</label><select id="mg-cls" data-mcls="${i}">` +
-            c.casters.map(x => `<option value="${x.c}"${(sp.cls || defCls(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
+            c.casters.map(x => `<option value="${x.c}"${(sp.cls || classeQueConjura(f, c)) === x.c ? ' selected' : ''}>${esc(x.n)}</option>`).join('') +
             `</select>` +
             `</div>`
           : '') +
@@ -778,7 +778,7 @@ function infoMag(i) {
 }
 /* Metamagia: escolha antes de conjurar; gasta os Pontos de Feitiçaria ao conjurar */
 function conjuradorDeGuerra(f, V) {
-  if (temTal(f, ['guerra', 'guerra14']) && !V.v.includes('Conjurador de Guerra')) V.v.push('Conjurador de Guerra');
+  if (temTalento(f, ['guerra', 'guerra14']) && !V.v.includes('Conjurador de Guerra')) V.v.push('Conjurador de Guerra');
   // Magia Estendida (2024): vantagem para manter a concentração na magia estendida
   if (f.conc && f.concEstendida === f.conc && !V.v.includes('Magia Estendida')) V.v.push('Magia Estendida');
   return V;
@@ -786,7 +786,7 @@ function conjuradorDeGuerra(f, V) {
 function rollConc(dc) {
   const f = fichaAberta(),
     c = calc(f),
-    vm = vanM(conjuradorDeGuerra(f, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
+    vm = juntaVantagem(conjuradorDeGuerra(f, { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
     a = sorteiaFace(20),
     b = vm ? sorteiaFace(20) : null,
     nat = vm === 1 ? Math.max(a, b) : vm === -1 ? Math.min(a, b) : a,

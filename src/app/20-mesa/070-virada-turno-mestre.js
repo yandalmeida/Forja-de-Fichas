@@ -1,5 +1,5 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
-const entToks = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entTem(e, t)) : []);
+const entToks = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)) : []);
 let CONCA = null;
 function concMudou(f) {
   if (!SESSAO || !f || ehCpr(f)) return;
@@ -24,9 +24,9 @@ const pvpAuto = () => {
   return T.length > 1 && T.every(t => ladoBase(t) === 'ali');
 };
 function pvpOn() {
-  const c = cbCfg().pvp;
+  const c = configDoCombate().pvp;
   if (c !== undefined) return !!c;
-  const I = iniObj();
+  const I = objetoDaIniciativa();
   if (!I || !I.dados) return false;
   return I.dados.pvp !== undefined ? !!I.dados.pvp : !!(SESSAO.souMestre && I.dados.on && pvpAuto());
 }
@@ -42,7 +42,7 @@ const opostos = (a, b) => {
 };
 const ARM_ALC = /^(alabarda|glaive|chicote|pique|lança de montaria)/i;
 function alcDe(t) {
-  const i = mpInfo(t);
+  const i = infoDoToken(t);
   if (i.f) return (i.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARM_ALC.test(w.base || w.nome || ''))) ? 3 : 1.5;
   if (i.mon)
     return Math.max(
@@ -69,7 +69,7 @@ const armaHaste = (w, f) => {
 };
 const muDe = t => ((t && t.dados) || {}).mu || {};
 const tokDeMon = id => (SESSAO && MAPA.toks && String(id || '').startsWith('tk_') ? MAPA.toks.get(String(id).slice(3)) || null : null);
-function monUso(x) {
+function usosDoMonstro(x) {
   const n = String((x && x.n) || ''),
     r = n.match(/recarga (\d)/i),
     d = n.match(/(\d+)\s*\/\s*dia/i);
@@ -77,9 +77,9 @@ function monUso(x) {
 }
 function monSelo(h, g, i) {
   const t = tokDeMon(h.id);
-  if (!t || !mpPode(t)) return '';
+  if (!t || !podeMexerNoToken(t)) return '';
   const x = (h[g] || [])[i],
-    u = monUso(x),
+    u = usosDoMonstro(x),
     k = g + '.' + i,
     M = muDe(t),
     b = (tx, on) => `<button class="chip${on ? ' on' : ''}" data-a="monrec" data-id="${esc(t.id)}" data-v="${k}" title="Toque para mudar">${tx}</button> `;

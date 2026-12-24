@@ -21,7 +21,7 @@ const sorteiaFace = n => {
   crypto.getRandomValues(a);
   return (a[0] % n) + 1;
 };
-function parse(expr) {
+function leExpressao(expr) {
   const s = String(expr).toLowerCase().replace(/\s+/g, '');
   if (!s) throw 0;
   const re = /([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?(c)?|(\d+))/y; /* 1d12c: dado que só entra no crítico, sem dobrar (Crítico Brutal) */
@@ -44,7 +44,7 @@ function parse(expr) {
   return t;
 }
 function rollExpr(expr, crit, min) {
-  const t = parse(expr);
+  const t = leExpressao(expr);
   let total = 0,
     norm = 0;
   const det = [];
@@ -83,7 +83,7 @@ function rollD20(label, bonus, extra) {
     const t = MAPA.atkTok || ((extra.eco === undefined && tokDaFicha()) || {}).id;
     if (t) extra = { ...extra, src: t };
   }
-  if (extra.ataque && !extra.cbOk && !cbPode(() => rollD20(label + (SESSAO && !cbMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
+  if (extra.ataque && !extra.cbOk && !podeAgir(() => rollD20(label + (SESSAO && !cbMinhaVez() ? ' · ⚡ reação' : ''), bonus, extra))) return;
   if (extra.ataque && !extra.ecoOk && SESSAO) {
     const tk = extra.src && MAPA.toks.get(extra.src);
     ecoPede(
@@ -102,12 +102,12 @@ function rollD20(label, bonus, extra) {
     dis = !fn && (!!extra.dis || modoDoD20 === -1);
   const alv = extra.ataque && SESSAO && MAPA.alvos && MAPA.alvos.size ? [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean) : [];
   /* cada alvo pode pedir vantagem diferente: rola os dois dados uma vez e usa o certo para cada um */
-  const V0 = extra.ataque && SESSAO ? vanAtk(src, null, extra.oa, extra.alc) : { v: [], d: [], pen: 0, dd: [] },
-    VA = alv.map(t => vanAtk(src, t, extra.oa, extra.alc)),
-    D0 = ddRola([...(V0.dd || []), ...(extra.dd || [])], label),
-    DK = VA.map(v => ddRola(v.db)),
-    ms = VA.map(v => (fn ? 0 : vanM(v, adv, dis)));
-  const m = ms.length ? ms[0] : fn ? 0 : vanM(V0, adv, dis),
+  const V0 = extra.ataque && SESSAO ? vantagemNoAtaque(src, null, extra.oa, extra.alc) : { v: [], d: [], pen: 0, dd: [] },
+    VA = alv.map(t => vantagemNoAtaque(src, t, extra.oa, extra.alc)),
+    D0 = rolaDadosExtras([...(V0.dd || []), ...(extra.dd || [])], label),
+    DK = VA.map(v => rolaDadosExtras(v.db)),
+    ms = VA.map(v => (fn ? 0 : juntaVantagem(v, adv, dis)));
+  const m = ms.length ? ms[0] : fn ? 0 : juntaVantagem(V0, adv, dis),
     mix = ms.some(x => x !== m),
     duo = m !== 0 || mix;
   const bonM = bonus + (+extra.pen || 0) + (V0.pen || 0);
@@ -115,7 +115,7 @@ function rollD20(label, bonus, extra) {
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
   // Presságio de um adivinho no atacante (40-ficha/192): o d20 do ataque vira o valor guardado, com ou sem vantagem
   const presagio = extra.ataque && src && typeof pressagioDoToken === 'function' ? pressagioDoToken(src) : null;
-  if (presagio) efTira(src.id, [presagio.id]);
+  if (presagio) tiraEfeito(src.id, [presagio.id]);
   const piso = x => (extra.min ? Math.max(extra.min, x) : x),
     a = presagio ? +presagio.pres : piso(sorteiaFace(20)),
     b = duo ? (presagio ? a : piso(sorteiaFace(20))) : null,
@@ -132,7 +132,7 @@ function rollD20(label, bonus, extra) {
     altxt = '',
     critN = nat >= ct,
     critTxt = '';
-  const exp = mix ? '' : alv.length ? vanTxt(VA[0]) : [vanTxt(V0), extra.vtxt || ''].filter(Boolean).join(' · ');
+  const exp = mix ? '' : alv.length ? textoDaVantagem(VA[0]) : [textoDaVantagem(V0), extra.vtxt || ''].filter(Boolean).join(' · ');
   if (alv.length) {
     const hits = [],
       cr = [],
@@ -146,8 +146,8 @@ function rollD20(label, bonus, extra) {
     MAPA.atkTok = aT;
     altxt = alv
       .map((t, k) => {
-        const i = mpInfo(t),
-          ver = i.pub || mpPode(t),
+        const i = infoDoToken(t),
+          ver = i.pub || podeMexerNoToken(t),
           n = nt(ms[k]),
           tot = n + bonus + DK[k].v,
           ca = i.ca == null ? i.ca : i.ca + (VA[k].cob || 0),
@@ -169,8 +169,8 @@ function rollD20(label, bonus, extra) {
           c = ok && (n >= ct || VA[k].crit);
         if (ok) hits.push(t.id);
         if (c) cr.push(t.id);
-        if (c && n < ct) critTxt = 'alvo ' + (condDe(t).includes('paralisado') ? 'Paralisado' : 'Inconsciente') + ' e perto';
-        const vt = [mix || k > 0 ? vanTxt(VA[k]) : '', DK[k].txt].filter(Boolean).join(' · ');
+        if (c && n < ct) critTxt = 'alvo ' + (condicoesDe(t).includes('paralisado') ? 'Paralisado' : 'Inconsciente') + ' e perto';
+        const vt = [mix || k > 0 ? textoDaVantagem(VA[k]) : '', DK[k].txt].filter(Boolean).join(' · ');
         return (
           `🎯 ${esc(ver ? i.nome : nomeVisto(t))}${ver && !desc ? ' (CA ' + ca + ')' : ''}: ${mix || DK[k].v ? '<b>' + tot + '</b> ' : ''}` +
           (n === 1
@@ -187,12 +187,12 @@ function rollD20(label, bonus, extra) {
       })
       .join('<br>');
     setTimeout(() => {
-      if (src && ecoLig(src) && iniVezTok(src) && jogoDePes(mpInfo(src).f)) {
+      if (src && economiaLigada(src) && iniVezTok(src) && jogoDePes(infoDoToken(src).f)) {
         const L = alv.filter(t => tokMetros(src, t) <= alcDe(src) + 0.01).map(t => t.id);
-        if (L.length) ecoSet(src, { fe: [...new Set([...(ecoDe(src).fe || []), ...L])] });
+        if (L.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...L])] });
       }
       efAtacou(src, alv, false);
-      if (extra.oa && src && hits.length && temTal(mpInfo(src).f, ['sentinela', 'sentinela14']))
+      if (extra.oa && src && hits.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14']))
         condPede(hits, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
     }, 0);
     /* o que vem com o acerto espera a janela de reação */
@@ -206,7 +206,7 @@ function rollD20(label, bonus, extra) {
       if (src)
         alv.forEach(t => {
           if (!H.includes(t.id) && ATQ[t.id] && ATQ[t.id].c && ATQ[t.id].ca != null && (t.membro === usuarioLogado.id || (t.membro && MAPA.rt)))
-            rpManda({ k: 'er', id: 'er', e: t.id, a: src.id }, rpDono(t));
+            rpManda({ k: 'er', id: 'er', e: t.id, a: src.id }, donoDaReacao(t));
         });
       if (src && extra.rede && typeof redeAplica === 'function') redeAplica(extra.rede, src, alv, H);
       if (src && extra.mst)
@@ -356,7 +356,7 @@ function allBtn(packs, sis, a) {
 let INSP_ULT = null;
 function biMeu() {
   const t = typeof tokDaFicha === 'function' && tokDaFicha();
-  return (t && efsDe(t).find(e => e.bi)) || null;
+  return (t && efeitosDoToken(t).find(e => e.bi)) || null;
 }
 /* avisos do site (salvou, copiou, falta escolher...) usam estes sinais no lugar de um número: saem num cartão pequeno e não entram
    no Histórico, que é só de rolagens */
@@ -390,7 +390,7 @@ function show(r) {
         ? `<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px">${MAPA.dnPend.alvos
             .map(id => {
               const t = MAPA.toks.get(id);
-              return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(mpInfo(t).nome)}</button>` : '';
+              return t ? `<button class="btn sm" data-a="aplicadano" data-v="${esc(id)}">→ ${esc(infoDoToken(t).nome)}</button>` : '';
             })
             .join(
               ''

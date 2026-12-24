@@ -219,10 +219,10 @@ async function atacarComIce(token, chave) {
   const ice = arquitetura && iceDaChave(arquitetura, chave);
   if (!SESSAO.souMestre || !ice) return false;
   if (!ficha) {
-    sesAvisoTxt('Não dá para ver a ficha de ' + mpInfo(token).nome + ': peça para ela ficar visível na mesa.');
+    sesAvisoTxt('Não dá para ver a ficha de ' + infoDoToken(token).nome + ': peça para ela ficar visível na mesa.');
     return false;
   }
-  const rotulo = ice[1] + ' ataca ' + mpInfo(token).nome;
+  const rotulo = ice[1] + ' ataca ' + infoDoToken(token).nome;
   const ataque = cpRola(ice[3]);
   if (ice[2] === 'bice_prog') {
     /* antiprograma: mira um programa ativo ao acaso, ATK + 1d10 contra a DEF do programa + 1d10 */
@@ -255,7 +255,7 @@ async function atacarComIce(token, chave) {
     const cerebro = danoNoCerebro(token, ficha, ice);
     detalhe += `<b>Acertou</b>: ${esc(ice[6])}${cerebro ? '<br>' + cerebro.linha : ''}`;
     await avisarAlvo(token, { rotulo: '⚠ ' + rotulo, total: ataque.total, det: detalhe, ice: ice[0], k: chave, efeito: true });
-  } else detalhe += `${esc(mpInfo(token).nome)} aguentou.`;
+  } else detalhe += `${esc(infoDoToken(token).nome)} aguentou.`;
   anunciar(rotulo, ataque.total, detalhe);
   return true;
 }
@@ -269,12 +269,12 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const dados = arquitetura && inimigoDoAndar(arquitetura.dados.andares[indiceDoAndar]);
   if (!SESSAO.souMestre || !dados) return false;
   if (!ficha) {
-    sesAvisoTxt('Não dá para ver a ficha de ' + mpInfo(token).nome + ': peça para ela ficar visível na mesa.');
+    sesAvisoTxt('Não dá para ver a ficha de ' + infoDoToken(token).nome + ': peça para ela ficar visível na mesa.');
     return false;
   }
   const programa = chaveDoPrograma && dados[0] === 'runner' && (dados[5] || []).includes(chaveDoPrograma) ? programaDoCatalogo(chaveDoPrograma) : null;
   const nomeDoAtaque = programa ? programa[1] : 'Zap';
-  const rotulo = dados[1] + ' usa ' + nomeDoAtaque + ' em ' + mpInfo(token).nome;
+  const rotulo = dados[1] + ' usa ' + nomeDoAtaque + ' em ' + infoDoToken(token).nome;
   const flak = programa && boosterAtivo(ficha, 'flak');
   const atk = programa && !flak ? +programa[3] || 0 : 0;
   const ataque = cpRola(dados[3] + atk);
@@ -392,7 +392,7 @@ function painelDaVezHTML(entrada) {
         chave =>
           `<button class="btn sm pri" data-a="netVezAtaca" data-tok="${esc(t.id)}" data-p="${chave}">⚔ ${
             ehIce ? 'Atacar' : chave ? esc(programaDoCatalogo(chave)[1]) + ' em' : 'Zap em'
-          } ${esc(mpInfo(t).nome)}</button>`
+          } ${esc(infoDoToken(t).nome)}</button>`
       )
     )
     .join('');
@@ -428,7 +428,7 @@ function painelDaVez() {
 const DV_PADRAO_DO_PONTO = 13;
 async function revelarPeloScanner() {
   if (!SESSAO || !SESSAO.souMestre) return;
-  const feitos = dFeito();
+  const feitos = jaResolvidos();
   for (const token of MAPA.toks.values()) {
     const scan = token.dados && token.dados.scan;
     if (!scan || !scan.t || Date.now() - scan.t > 10 * 60000) continue;
@@ -445,10 +445,10 @@ async function revelarPeloScanner() {
     }
     if (achados.length && typeof mpToksRender === 'function') mpToksRender();
     sesPublica({
-      label: '🔎 Scanner de ' + mpInfo(token).nome,
+      label: '🔎 Scanner de ' + infoDoToken(token).nome,
       total: scan.v,
       det: achados.length
-        ? 'Achou: ' + achados.map(p => esc(mpInfo(p).nome)).join(', ')
+        ? 'Achou: ' + achados.map(p => esc(infoDoToken(p).nome)).join(', ')
         : 'Nenhum ponto de acesso escondido ao alcance (DV e distância do Scanner).',
       mudo: false
     });
@@ -462,7 +462,7 @@ async function receberGolpes() {
   const avisos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'neta' && o.dados && o.dados.alvo === meu.id && Date.now() - o.dados.ts < 10 * 60000);
   for (const aviso of avisos) {
     const marca = 'neta-' + aviso.id;
-    if (dFeito().has(marca)) continue;
+    if (jaResolvidos().has(marca)) continue;
     dFeitoAdd(marca);
     const dados = aviso.dados;
     const ficha = minhaFichaDeNetrunner();
@@ -559,7 +559,7 @@ function vistaPublicaHTML(arquitetura) {
   const linhas = andares.map((andar, i) => {
     const emRamo = acimaDe(andares, i) !== i - 1 ? ' ramo' : '';
     const aqui = dentro.filter(t => estadoDo(t).andar === i);
-    const quem = aqui.length ? `<small class="netquem">⚡ ${aqui.map(t => esc(mpInfo(t).nome)).join(', ')}</small>` : '';
+    const quem = aqui.length ? `<small class="netquem">⚡ ${aqui.map(t => esc(infoDoToken(t).nome)).join(', ')}</small>` : '';
     if (!visto(i)) return `<div class="netand oculto${emRamo}"><b class="netn">${i + 1}</b><span class="mute">???</span>${quem}</div>`;
     let conteudo = NOME_DO_ANDAR[andar.t];
     if (andar.t === 'ice') {
@@ -583,7 +583,7 @@ function vistaPublicaHTML(arquitetura) {
   });
   return (
     `<p class="mute netao">👁 Ao vivo: você acompanha a invasão ` +
-    (dentro.length ? 'de ' + dentro.map(t => esc(mpInfo(t).nome)).join(', ') : '(ninguém conectado agora)') +
+    (dentro.length ? 'de ' + dentro.map(t => esc(infoDoToken(t).nome)).join(', ') : '(ninguém conectado agora)') +
     `.</p>
 ` +
     `    <div class="nettorre">${linhas.join('')}</div>`
@@ -595,7 +595,7 @@ const SIMBOLOS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ�
 const CORES_DA_NET = ['0,229,255', '0,255,170', '255,51,85'];
 function fundoPode() {
   const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const ligado = typeof brLig === 'function' ? brLig() : true;
+  const ligado = typeof fundoLigado === 'function' ? fundoLigado() : true;
   return !calmo && ligado && !document.hidden;
 }
 function fundoDaNet(tela) {

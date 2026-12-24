@@ -100,7 +100,7 @@ function vidaHTML(f, c) {
 function retPinta(L) {
   const el = $('#retorno');
   if (!el) return;
-  L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID && (meuId ? f.dono === meuId : !f.dono)));
+  L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono)));
   const f = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
   const mesaAberta = SESSAO && usuarioLogado && sesMundo(SESSAO) === modoSis();
   const botaoDaMesa = mesaAberta ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SESSAO.nome || '')}</span></a>` : '';
@@ -119,15 +119,15 @@ function retPinta(L) {
       `${botaoDaMesa}</div>`);
 }
 function renderHome() {
-  brIni();
-  const todas = fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== RO_ID)),
+  iniciaFundo();
+  const todas = fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA)),
     meu = f => (meuId ? f.dono === meuId : !f.dono),
     fora = meuId && nuvemOk ? todas.filter(f => !f.dono) : [];
   const L0 = todas.filter(meu),
-    q = semAc(fichaQ.trim()),
+    q = tiraAcentos(fichaQ.trim()),
     ord = fichaOrd();
   const l = L0.filter(
-    f => !q || semAc([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [classLine(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(q)
+    f => !q || tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [classLine(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(q)
   ).sort(
     ord === 'nome'
       ? (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''))

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'nAtaques(minhaFicha())')==2)
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     ok('painel de acoes',P.locator('.ecob').count()==1 and G.locator('.ecob').count()==1)
     # ===== preparo =====
     E(P,"idDaFichaAberta='fA'")
-    M_='#modalroot';eco=lambda g,t:E(g,f"ecoDe(MAPA.toks.get('{t}'))");PV=lambda:E(P,"minhaFicha().pv.atual");hp=lambda:E(G,"+MAPA.toks.get('tG').dados.hp")
+    M_='#modalroot';eco=lambda g,t:E(g,f"economiaDe(MAPA.toks.get('{t}'))");PV=lambda:E(P,"minhaFicha().pv.atual");hp=lambda:E(G,"+MAPA.toks.get('tG').dados.hp")
     foto=lambda g,n:g.screenshot(path=os.path.join(SAIDA,n))
     def limpa():
         for g in(G,P):E(g,"REACOES_PEDIDAS.ped.forEach(s=>s.fim(null));REACOES_PEDIDAS.fila=[];MAPA.rq=[];rqGrava();ajGrava([]);MAPA.aoe=null;aoeBoxRender();closeModal();$('#toast').classList.remove('show')")
@@ -58,7 +58,7 @@ with sync_playwright() as p:
         for _ in range(100):
             W(200);E(G,"sesTM=0") if _%10==9 else 0
             k=lambda g,f:E(g,"(()=>{const f="+f+";return JSON.stringify([f.sis,f.classes,f.tl,f.magias,f.slots,f.res].map(x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x).filter(e=>+e[1]).sort():x))})()")
-            if k(G,"mpFicha('ana').f")==k(P,"norm(clone(minhaFicha()))"):break
+            if k(G,"fichaDoMembro('ana').f")==k(P,"norm(clone(minhaFicha()))"):break
         else:print('ficha nao chegou ao mestre')
     def vez(q):
         for _ in range(8):
@@ -68,8 +68,8 @@ with sync_playwright() as p:
     usa=lambda g,q:(g.locator(f'#rpm [data-v="{q}"]').click(timeout=3000),W(900))
     pede=lambda g:g.locator('#rpm').inner_text() if g.locator('#rpm').count() else ''
     conj=lambda n,l:(E(P,f"COMBATE.mag=null;castMenu(fichaAberta().magias.findIndex(m=>m.nome==='{n}'))"),W(200),P.locator(f"{M_} [data-a=docast][data-k=slot][data-l='{l}']").first.click(),W(700))
-    monc=lambda t,n:(E(G,f"alvoSet(['tA']);monCast('{t}',monMagias(mpInfo(MAPA.toks.get('{t}')).mon).L.findIndex(x=>x.n==='{n}'))"),W(800))
-    E(P,"(()=>{const f=minhaFicha();f.slots={3:1};f.res={zz:2};save(f)})()");W(700);ok('gasto de espacos e usos chega na hora',E(G,"mpFicha('ana').f.slots[3]+mpFicha('ana').f.res.zz")==3)
+    monc=lambda t,n:(E(G,f"alvoSet(['tA']);monCast('{t}',monMagias(infoDoToken(MAPA.toks.get('{t}')).mon).L.findIndex(x=>x.n==='{n}'))"),W(800))
+    E(P,"(()=>{const f=minhaFicha();f.slots={3:1};f.res={zz:2};save(f)})()");W(700);ok('gasto de espacos e usos chega na hora',E(G,"fichaDoMembro('ana').f.slots[3]+fichaDoMembro('ana').f.res.zz")==3)
     # ===== leitura da conjuracao =====
     x=E(G,"JSON.stringify(SRDMON.filter(m=>['ac','tr','bo'].some(g=>(m[g]||[]).some(x=>/conjura/i.test(x.n||'')&&/vontade/i.test(x.t||'')))).filter(m=>{const g=monMagias(m);return!g||!g.L.length||g.L.some(x=>x.n.length>45||/[()]/.test(x.n))}).map(m=>m.nome))");ok('le a conjuracao de todos os monstros',x=='[]',x)
     # ===== jogadora conjura, monstro interrompe =====
@@ -77,7 +77,7 @@ with sync_playwright() as p:
     conj('Invisibilidade',2);ok('mestre recebe o pedido','Interromper a magia' in pede(G) and 'Invisibilidade' in pede(G),pede(G));ok('jogadora ve que esta aguardando','Alguém pode reagir' in P.locator(M_).inner_text());ok('nada gasto enquanto espera',not E(P,"+(fichaAberta().slots[2]||0)"));foto(G,'cm1.png');foto(P,'cm2.png')
     P.evaluate('()=>{window.__g=crypto.getRandomValues;window.__m=Math.random;Math.random=()=>0.3;Crypto.prototype.getRandomValues=function(a){for(let i=0;i<a.length;i++)a[i]=4;return a}}')  # sem 20 natural
     usa(G,0);P.evaluate('()=>{Math.random=window.__m;Crypto.prototype.getRandomValues=window.__g}');ok('interrompida: na regra 2024 o espaco volta, a acao nao',not E(P,"+(fichaAberta().slots[2]||0)") and eco(P,'tA').get('ac')==1 and 'foi interrompida' in P.locator('#toast').inner_text(),(E(P,"fichaAberta().slots"),eco(P,'tA'),P.locator('#toast').inner_text()));foto(P,'cm2b.png')
-    ok('reacao e uso do dia do monstro gastos',eco(G,'tO').get('re')==1 and E(G,"(muDe(MAPA.toks.get('tO')).dia||{})['re.0']")==1);ok('janelas fecharam',P.locator(M_).inner_text()=='' and G.locator(M_).inner_text()=='');ok('a magia nao fez efeito','invisivel' not in E(P,"condDe(MAPA.toks.get('tA')).join()"))
+    ok('reacao e uso do dia do monstro gastos',eco(G,'tO').get('re')==1 and E(G,"(muDe(MAPA.toks.get('tO')).dia||{})['re.0']")==1);ok('janelas fecharam',P.locator(M_).inner_text()=='' and G.locator(M_).inner_text()=='');ok('a magia nao fez efeito','invisivel' not in E(P,"condicoesDe(MAPA.toks.get('tA')).join()"))
     E(G,"mpDadosSalva(MAPA.toks.get('tA'),{eco:undefined})");W(300);conj('Invisibilidade',2);ok('monstro sem reacao: magia sai direto',E(P,"+fichaAberta().slots[2]")==1 and not pede(G),E(P,"fichaAberta().slots"))
     limpa();conj('Invisibilidade',2);usa(G,-1);ok('deixar passar: magia sai',E(P,"+fichaAberta().slots[2]")==2,E(P,"fichaAberta().slots"))
     limpa();E(P,"COMBATE.mag=null;castMenu(0,true)");W(200);P.locator(f"{M_} [data-a=docast][data-k=slot][data-l='3']").click();W(600);ok('area so abre depois da resposta',not E(P,"!!MAPA.aoe") and 'Bola de Fogo' in pede(G));usa(G,-1);ok('e abre',E(P,"!!MAPA.aoe"))
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     bate=lambda v,t,n,m=0,a=0,ca=12,tok='tG':(E(G,f"danoAplica('{tok}',{v},'cortante','Garra',false,true,0,{{t:{t},n:{n},m:{m},a:{a},ca:{ca},s:'tO',c:true}})"),W(800))
     ana("f.classes=[{c:'guerreiro',n:9}];f.tl=[{k:'intercepta'}];f.magias=[]");bate(9,15,10);ok('interceptacao oferecida e dano segurado','Interceptação' in pede(P) and hp()==60,(pede(P),hp()));foto(P,'cm5.png');usa(P,0);ok('reduz 1d10+PB e gasta a reacao',hp()>=56 and eco(P,'tA').get('re')==1,(hp(),eco(P,'tA')))
     limpa();bate(9,15,10);usa(P,-1);ok('deixar passar: dano inteiro',hp()==51 and not eco(P,'tA').get('re'),hp())
-    limpa();E(P,"ecoSet(MAPA.toks.get('tA'),{re:1})");W(300);bate(9,15,10);ok('reacao ja usada: nao pergunta',not pede(P) and hp()==51,hp())
+    limpa();E(P,"gravaEconomia(MAPA.toks.get('tA'),{re:1})");W(300);bate(9,15,10);ok('reacao ja usada: nao pergunta',not pede(P) and hp()==51,hp())
     limpa();ana("f.classes=[{c:'paladino',n:7,sk:'xge_redencao',sub:'Redenção'}]");pv=PV();bate(9,15,10);usa(P,0);ok('aura do guardiao recebe no lugar',hp()==60 and PV()==pv-9,(hp(),pv,PV()))
     limpa();ana("f.classes=[{c:'mago',n:9,sk:'abjurador',sub:'Abjurador'}]");bate(9,15,10);usa(P,0);ok('protecao projetada absorve',hp()==60 and E(P,"+fichaAberta().res.protecao")==9,(hp(),E(P,"fichaAberta().res")))
     limpa();ana("f.classes=[{c:'bardo',n:9,sk:'conhecimento',sub:'Conhecimento'}]");bate(9,12,10);tx=pede(P);ok('palavras cortantes: ataque ou dano','no ataque' in tx and 'no dano' in tx,tx);usa(P,0);ok('12 contra CA 12: erra e gasta inspiracao',hp()==60 and E(P,"+fichaAberta().res.insp")==1,(hp(),E(P,"fichaAberta().res")))
@@ -108,7 +108,7 @@ with sync_playwright() as p:
     limpa();ana("");pv=PV();bate(5,20,18,1,2,12,'tA');tx=P.locator('#rcm').inner_text() if P.locator('#rcm').count() else '';ok('clarao protetor tambem em si','Clarão Protetor' in tx,tx);P.locator('#rcm [data-v="0"]').click();W(700);ok('e o ataque erra',PV()==pv,(pv,PV()))
     limpa();ana("");E(P,"modal('<p>outra janela</p>')");bate(9,30,15);ok('nao cobre outra janela','outra janela' in P.locator(M_).inner_text() and hp()==60);E(P,"closeModal()");W(700);ok('aparece quando ela fecha','Clarão' in pede(P));usa(P,-1)
     limpa();E(P,"COMBATE.foraDoAr=true");bate(9,30,15);W(3500);ok('jogador sem resposta: segue em 3 s',hp()==51,hp());E(P,"COMBATE.foraDoAr=false")
-    limpa();bate(9,30,15);ok('segurou',hp()==60 and E(G,"ajLe().length")==1);G.reload();W(1500);E(G,"sesAba='mapa';renderSessao()");W(1600);E(G,"moTick()");[W(400) for _ in range(25) if hp()==60];ok('recarregar nao perde o dano segurado',hp()==51 and E(G,"ajLe().length")==0,(hp(),E(G,"ajLe().length")))
+    limpa();bate(9,30,15);ok('segurou',hp()==60 and E(G,"ajLe().length")==1);G.reload();W(1500);E(G,"abaDaSessao='mapa';renderSessao()");W(1600);E(G,"moTick()");[W(400) for _ in range(25) if hp()==60];ok('recarregar nao perde o dano segurado',hp()==51 and E(G,"ajLe().length")==0,(hp(),E(G,"ajLe().length")))
     limpa();E(G,"mpDadosSalva(MAPA.toks.get('tG'),{lado:'ini'})");W(300);bate(9,30,15);ok('inimigo nao e protegido',not pede(P) and hp()==51,hp())
     ok('monstro com Escudo Arcano',E(G,"(()=>{const t=MAPA.toks.get('tO');t.dados.mon.re=["+RE+"];return reacMon(t,9,{t:14,n:8,ca:12}).map(x=>x.n).join()})()")=='Escudo Arcano')
     # ===== sentinela na porta da morte: critico vira acerto normal =====
@@ -123,11 +123,11 @@ with sync_playwright() as p:
     E(P,"mpDadosSalva(MAPA.toks.get('tA'),{cond:['incapacitado']})");W(500);ok('paladino incapacitado: aura apaga',da('necrótico')==10)
     limpa();ana("f.sis='2014';f.classes=[{c:'paladino',n:7,sk:'phb14_ancioes',sub:'Anciões'}]");ok('2014: so dano de magia',da('fogo;ms')==5 and da('fogo')==10,(da('fogo;ms'),da('fogo')))
     limpa();ana("f.sis='2024';f.classes=[{c:'paladino',n:10,sk:'devocao',sub:'Devoção'}]");E(G,"condPede(['tG'],['amedrontado','enfeiticado','caido'],'Teste')");W(500);ok('coragem e devocao barram a condicao',E(G,"MAPA.toks.get('tG').dados.cond.join()")=='caido',E(G,"MAPA.toks.get('tG').dados.cond"))
-    E(P,"mpDadosSalva(MAPA.toks.get('tA'),{auras:[{n:'Aura de Gelo',r:3,cor:'#fff',sv:0,res:'frio'}]})");W(500);ok('aura personalizada com resistencia',da('frio')==5);E(P,"abaDaFicha='combate';window._defOpen=1;idDaFichaAberta='fA';frAbre&&frAbre()");W(500);E(P,"mpDadosSalva(MAPA.toks.get('tA'),{auras:undefined});frFecha(true)");W(400)
+    E(P,"mpDadosSalva(MAPA.toks.get('tA'),{auras:[{n:'Aura de Gelo',r:3,cor:'#fff',sv:0,res:'frio'}]})");W(500);ok('aura personalizada com resistencia',da('frio')==5);E(P,"abaDaFicha='combate';window._defOpen=1;idDaFichaAberta='fA';abreFichaRapida&&abreFichaRapida()");W(500);E(P,"mpDadosSalva(MAPA.toks.get('tA'),{auras:undefined});frFecha(true)");W(400)
     # ===== ignorar resistencia =====
     ana("f.tl=[{k:'elemental'}];f.ignE=['fogo'];f.classes=[{c:'mago',n:9}];f.armas=[{nome:'Adaga',dado:'1d4',tipo:'perfurante',flag:''}]")
     ok('avisa quando falta escolher o tipo',E(P,"(()=>{const f=clone(minhaFicha());const a=/escolha o tipo do Adepto/.test(defPainel(f));f.ignE=[];return!a&&/escolha o tipo do Adepto/.test(defPainel(f))})()"))
-    I=lambda o='{mag:1}':E(P,f"ignDe(minhaFicha(),{o})")
+    I=lambda o='{mag:1}':E(P,f"defesasIgnoradas(minhaFicha(),{o})")
     dc=lambda tp,v=10:E(P,f"danoCalc([{{tp:'res',t:['fogo','veneno','frio','cortante'],n:'',on:true}}],'{tp}',{v})")
     ok('adepto so em magia',I()=='!fogo,^fogo' and I('{}')=='',(I(),I('{}')));x=dc('fogo;ms'+I());ok('magia de fogo ignora',x['v']==10 and 'ignora' in x['txt'],x);ok('frio nao ignora',dc('frio;ms'+I())['v']==5);ok('imunidade continua',E(P,"danoCalc([{tp:'imu',t:['fogo'],n:'',on:true}],'fogo;ms!fogo',10).v")==0);ok('por tipo',dc('fogo=6+frio=4;ms!fogo')['v']==8,dc('fogo=6+frio=4;ms!fogo'))
     ok('1 no dado vale 2',E(P,"[...Array(80)].every(()=>rolaPartes([['4d4','fogo']],false,'ms!fogo,^fogo').total>=8)") and E(P,"[...Array(300)].some(()=>rolaPartes([['1d4','frio']],false,'ms!fogo,^fogo').total===1)"));ok('o texto do tipo continua limpo',E(P,"tipoTx('fogo;ms!fogo,^fogo')")=='fogo')
@@ -135,32 +135,32 @@ with sync_playwright() as p:
     E(P,"MAPA.dnPend={alvos:['tO'],v:8,tipo:'fogo',de:'x'};show({label:'x',total:8,det:'',aplica:true})");E(G,"mpDadosSalva(MAPA.toks.get('tO'),{res:'fogo',hp:60,mon:{...MAPA.toks.get('tO').dados.mon,re:[]}})");W(500);P.click('[data-a=ignres]');P.click('#toast [data-a=aplicadano]');W(900);ok('botao ignorar resistencia',E(G,"+MAPA.toks.get('tO').dados.hp")==52,E(G,"+MAPA.toks.get('tO').dados.hp"));E(G,"mpDadosSalva(MAPA.toks.get('tO'),{res:undefined})")
     # ===== mira das magias de monstro =====
     E(G,"localStorage.areaAuto='1'")
-    mago('tO',10,14,'');limpa();ana("");vez('tO');E(G,"alvoSet([]);monCast('tO',monMagias(mpInfo(MAPA.toks.get('tO')).mon).L.findIndex(x=>x.n==='Bola de Fogo'))");W(700);ok('abre a mira sem pedir alvo',E(G,"!!MAPA.aoe&&MAPA.aoe.tok==='tO'&&MAPA.aoe.cd===14") and G.locator('#mpAoeBox [data-a=aoeok]').count()==1);G.screenshot(path=os.path.join(SAIDA,'aoe1.png'))
+    mago('tO',10,14,'');limpa();ana("");vez('tO');E(G,"alvoSet([]);monCast('tO',monMagias(infoDoToken(MAPA.toks.get('tO')).mon).L.findIndex(x=>x.n==='Bola de Fogo'))");W(700);ok('abre a mira sem pedir alvo',E(G,"!!MAPA.aoe&&MAPA.aoe.tok==='tO'&&MAPA.aoe.cd===14") and G.locator('#mpAoeBox [data-a=aoeok]').count()==1);G.screenshot(path=os.path.join(SAIDA,'aoe1.png'))
     G.click('#mpAoeBox [data-a=aoecancela]');W(500);ok('cancelar devolve o uso e a acao',not E(G,"(muDe(MAPA.toks.get('tO')).dia||{})['mg.bola de fogo']") and not eco(G,'tO').get('ac'),(E(G,"muDe(MAPA.toks.get('tO'))"),eco(G,'tO')))
-    E(G,"monCast('tO',monMagias(mpInfo(MAPA.toks.get('tO')).mon).L.findIndex(x=>x.n==='Bola de Fogo'))");W(600);E(G,"aoePos({x:MAPA.toks.get('tA').x,y:MAPA.toks.get('tA').y})");G.click('#mpAoeBox [data-a=aoeok]');W(900);ok('confirma e pede salvaguarda a quem esta dentro',E(G,"salvaguardasPedidas().some(s=>s.dados.cd===14&&s.dados.alvos.includes('tA'))"),E(G,"JSON.stringify(salvaguardasPedidas().map(s=>s.dados))"))
+    E(G,"monCast('tO',monMagias(infoDoToken(MAPA.toks.get('tO')).mon).L.findIndex(x=>x.n==='Bola de Fogo'))");W(600);E(G,"aoePos({x:MAPA.toks.get('tA').x,y:MAPA.toks.get('tA').y})");G.click('#mpAoeBox [data-a=aoeok]');W(900);ok('confirma e pede salvaguarda a quem esta dentro',E(G,"salvaguardasPedidas().some(s=>s.dados.cd===14&&s.dados.alvos.includes('tA'))"),E(G,"JSON.stringify(salvaguardasPedidas().map(s=>s.dados))"))
     E(G,"moApaga([...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='area'||o.tipo==='sv').map(o=>o.id))");limpa()
     E(G,"mpDadosSalva(MAPA.toks.get('tO'),{mon:{...MAPA.toks.get('tO').dados.mon,ac:[{n:'Conjuração',atk:'',t:'CD de salvaguarda 15: — À vontade: Muralha de Fogo'}]}})");W(400);E(G,"monCast('tO',0)");W(600);G.click('#mpAoeBox [data-a=aoeok]');W(700);x=E(G,"JSON.stringify(zonas().map(o=>[o.dados.z.src,o.dados.z.mag,o.dados.z.tr[0].dano&&tpDano(o.dados.z.tr[0].dano)]))");ok('area que fica no mapa pertence ao monstro','"tO"' in x and 'fogo;ms' in x,x);W(4500);ok('e continua enquanto ele se concentra',E(G,"zonas().length")==1);E(G,"mpDadosSalva(MAPA.toks.get('tO'),{cond:[]})");W(400);E(G,"zonaVigia()");W(500);ok('some quando a concentracao acaba',E(G,"zonas().length")==0)
     # ===== regra de recarga =====
-    cfg=lambda k,v:(E(G,f"moSalva({{id:'cfg-'+SESSAO.id,tipo:'cfg',dados:{{...cbCfg(),{k}:{v}}}}})"),W(500))
+    cfg=lambda k,v:(E(G,f"moSalva({{id:'cfg-'+SESSAO.id,tipo:'cfg',dados:{{...configDoCombate(),{k}:{v}}}}})"),W(500))
     limpa();ana("f.sis='2024';f.classes=[{c:'guerreiro',n:11}];f.tl=[];f.itens=[];f.armas=[{nome:'Pistola',dado:'1d10',tipo:'perfurante',flag:'r',mun:'',props:[]},{nome:'Arco longo',dado:'1d8',tipo:'perfurante',flag:'r',mun:'',props:[]}]");vez('tA')
     at=lambda i:(E(P,f"closeModal();idDaFichaAberta='fA';alvoSet(['tO']);COMBATE.conf=true;act.atk({{dataset:{{v:'{i}'}}}});COMBATE.conf=false"),W(500));atq=lambda:(eco(P,'tA').get('ac',0),eco(P,'tA').get('atq'))
     at(0);at(0);ok('regra desligada: atira de novo',atq()==(1,1),atq());E(P,"mpDadosSalva(aoeMeuTok(),{eco:undefined})");W(300)
     cfg('rec','true');ok('regra chega ao jogador',E(P,"cbLig('rec')"));at(0);ok('primeiro disparo sai',atq()==(1,2),atq());at(0);tx=P.locator(M_).inner_text();ok('segundo e barrado','precisa recarregar' in tx and atq()==(1,2) and 'mesmo assim' not in tx,(tx,atq()));P.screenshot(path=os.path.join(SAIDA,'rec.png'))
     at(1);ok('outra arma usa o ataque que sobrou',atq()==(1,1),atq());at(0);ok('continua barrada na mesma acao','precisa recarregar' in P.locator(M_).inner_text())
-    E(P,"closeModal();ecoSet(aoeMeuTok(),{acx:1})");W(300);at(0);P.click('[data-a=recvai][data-v=nova]');W(500);ok('acao extra libera um disparo',atq()==(2,2),atq())
+    E(P,"closeModal();gravaEconomia(aoeMeuTok(),{acx:1})");W(300);at(0);P.click('[data-a=recvai][data-v=nova]');W(500);ok('acao extra libera um disparo',atq()==(2,2),atq())
     ok('talentos livram',E(P,"(()=>{const w={nome:'Besta leve',props:[]};return temRecarga({tl:[]},w)&&!temRecarga({tl:[{k:'besteiro'}]},w)&&!temRecarga({tl:[{k:'t_atirador'}]},{nome:'Pistola'})&&temRecarga({tl:[{k:'besteiro'}]},{nome:'Pistola'})&&!temRecarga({tl:[]},{nome:'Arco longo'})&&!temRecarga({tl:[]},{nome:'Pistola',props:['municao']})})()"));cfg('rec','false')
     # ===== resumo =====
-    E(G,"moSalva({...iniObj(),dados:{...iniObj().dados,cid:'res1'}})");W(400);limpa();mago('tO');E(G,"mpDadosSalva(MAPA.toks.get('tO'),{hp:12,max:60});mpDadosSalva(MAPA.toks.get('tG'),{lado:'ini',hp:60})");ana("f.classes=[{c:'guerreiro',n:9}];f.tl=[];f.pv.atual=20");vez('tA')
+    E(G,"moSalva({...objetoDaIniciativa(),dados:{...objetoDaIniciativa().dados,cid:'res1'}})");W(400);limpa();mago('tO');E(G,"mpDadosSalva(MAPA.toks.get('tO'),{hp:12,max:60});mpDadosSalva(MAPA.toks.get('tG'),{lado:'ini',hp:60})");ana("f.classes=[{c:'guerreiro',n:9}];f.tl=[];f.pv.atual=20");vez('tA')
     E(G,"mpDadosSalva(MAPA.toks.get('tO'),{hp:12})");W(400);R_=lambda:json.loads(E(G,"rsLe()?JSON.stringify(rsCalc()):'null'"));li=lambda n:next((x[1:] for x in R_()['L'] if x[0]==n),None)
     E(P,"danoAplica('tO',5,'fogo','x',false,true)");W(700);ok('dano da jogadora no monstro',li('Lia')==[5,0,0,0] and li('Orc')==[0,5,0,0],R_())
     E(G,"danoAplica('tA',4,'fogo','Garra',false,true,0,{t:30,n:15,ca:12,s:'tO',c:true})");W(900);E(P,"rqLe().length&&reacResolve(-1)");W(500);ok('dano do monstro na jogadora chega ao mestre',li('Orc')==[4,5,0,0],R_())
     E(G,"dsfVolta(1)");W(700);ok('desfazer tira do resumo',li('Orc')==[0,5,0,0],(R_(),E(G,"JSON.stringify(resumoDoCombate.ev)")))
     E(P,"danoAplica('tA',6,'','Cura',true,true)");W(600);ok('cura conta',li('Lia')[2]>0,R_());E(P,"danoAplica('tO',9,'fogo','x',false,true)");W(800);x=R_();ok('derrubou e XP',li('Lia')[3]==1 and x['xp']==1800,x)
-    G.reload();W(1500);E(G,"sesAba='mapa';renderSessao()");[W(400) for _ in range(25) if not E(G,'!!iniObj()')];ok('recarregar mantem o resumo',R_()['xp']==1800)
+    G.reload();W(1500);E(G,"abaDaSessao='mapa';renderSessao()");[W(400) for _ in range(25) if not E(G,'!!objetoDaIniciativa()')];ok('recarregar mantem o resumo',R_()['xp']==1800)
     E(G,"act.inifim({dataset:{ok:1}})");W(1200);tx=G.locator(M_).inner_text();ok('mostra no fim do combate','Resumo do combate' in tx and '1.800 XP' in tx and 'Lia' in tx,tx);G.screenshot(path=os.path.join(SAIDA,'rs1.png'));G.click('[data-a=rsmostra]');W(600);tx=P.locator(M_).inner_text();ok('jogadores veem sem o XP','Resumo do combate' in tx and 'XP' not in tx,tx);E(P,"closeModal()");E(G,"closeModal();MAPA.iniAb=true;iniRender()");W(300);ok('da para rever depois',G.locator('[data-a=rsver]').count()==1)
     # ===== grupos =====
     E(G,"(()=>{const m=MAPA.toks.get('tO').dados.mon;['Lobo 1','Lobo 2','Lobo 3'].forEach((n,i)=>{const t={id:'L'+i,sessao:'S',dono:'gm',membro:null,nome:n,cor:null,x:600+i*70,y:600,tam:1,oculto:false,dados:{hp:10,max:10,mon:m,cond:[]}};MAPA.toks.set(t.id,t);SUPABASE.from('sessao_tokens').insert([t]).then(()=>{})})})()");W(600)
-    E(G,"moSalva({id:'cfg-'+SESSAO.id,tipo:'cfg',dados:{...cbCfg(),grp:true}}).then(()=>act.inimodo?act.inimodo():0)");W(500);E(G,"act.inimapa()");W(900);x=E(G,"JSON.stringify(iniEnts().map(e=>[e.dados.n,(e.dados.toks||[]).length]))");ok('tres lobos, uma iniciativa','["Lobo ×3",3]' in x and x.count('Lobo')==1 and 'Orc' in x,x)
+    E(G,"moSalva({id:'cfg-'+SESSAO.id,tipo:'cfg',dados:{...configDoCombate(),grp:true}}).then(()=>act.inimodo?act.inimodo():0)");W(500);E(G,"act.inimapa()");W(900);x=E(G,"JSON.stringify(iniEnts().map(e=>[e.dados.n,(e.dados.toks||[]).length]))");ok('tres lobos, uma iniciativa','["Lobo ×3",3]' in x and x.count('Lobo')==1 and 'Orc' in x,x)
     E(G,"act.iniini()");W(700);E(G,"(async()=>{for(let k=0;k<8&&!iniVezTok(MAPA.toks.get('L0'));k++)await iniAvanca(1)})()");W(1500);ok('vez do grupo vale para todos',E(G,"['L0','L1','L2'].every(i=>iniVezTok(MAPA.toks.get(i)))") and not E(G,"iniVezTok(MAPA.toks.get('tO'))"))
     E(G,"MAPA.iniAb=true;iniRender()");W(300);ok('escolhe quem age',G.locator('[data-a=veztok]').count()==3,G.locator('#mpIni').inner_text());G.locator('[data-a=veztok]').nth(1).click();W(300);ok('painel mostra o escolhido','Ações de Lobo 2' in G.locator('#mpIni').inner_text(),G.locator('#mpIni').inner_text());G.screenshot(path=os.path.join(SAIDA,'grp.png'))
     E(G,"ecoGasta({tp:'ac'},MAPA.toks.get('L1'))");W(300);ok('cada um tem a sua acao',eco(G,'L1').get('ac')==1 and not eco(G,'L0').get('ac') and eco(G,'L0').get('k'))

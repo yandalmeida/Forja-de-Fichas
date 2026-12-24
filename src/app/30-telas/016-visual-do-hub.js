@@ -40,7 +40,7 @@ function marcaContextoDaForja(tela) {
   if (noHub) document.body.dataset.forja = '1';
   else delete document.body.dataset.forja;
   aplicaVisualDoHub();
-  if (tela === 'novidades' && (visitante || noHub)) brIni(); // brasas atrás das Novidades do visitante; fora dele, desliga
+  if (tela === 'novidades' && (visitante || noHub)) iniciaFundo(); // brasas atrás das Novidades do visitante; fora dele, desliga
 }
 
 function escolhaVisualDoHub() {
@@ -78,7 +78,7 @@ function aplicaVisualDoHub() {
   if (escolha.fundo && HUB_FUNDOS.some(f => f[0] === escolha.fundo)) corpo.dataset.hubf = escolha.fundo;
   else delete corpo.dataset.hubf;
   // o botão "efeitos de fundo" da Conta também para as luzes do hub
-  if (brLig()) delete corpo.dataset.hubparado;
+  if (fundoLigado()) delete corpo.dataset.hubparado;
   else corpo.dataset.hubparado = '1';
 }
 

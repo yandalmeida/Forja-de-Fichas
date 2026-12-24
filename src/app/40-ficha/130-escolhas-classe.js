@@ -66,7 +66,7 @@ function escRes(f, c) {
 }
 function escDica(g, f, c) {
   if (g.id === 'manobras') {
-    const d = (allRes(f, c).find(r => r.id === 'sup') || {}).info || '';
+    const d = (recursosDaFicha(f, c).find(r => r.id === 'sup') || {}).info || '';
     return `Dado de superioridade ${d || 'd8'} · CD ${8 + c.pb + Math.max(c.m.for, c.m.des)}. ` + g.dica;
   }
   if (g.id === 'maldicoes') return `CD ${8 + c.pb + c.m.sab}. ` + g.dica;

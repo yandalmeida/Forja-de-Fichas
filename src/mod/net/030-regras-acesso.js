@@ -70,7 +70,7 @@ function motivoParaNaoConectar(ficha, token, idArquitetura) {
 
 /* ---------- turno e Ações na NET ---------- */
 function combateLigado() {
-  const iniciativa = typeof iniObj === 'function' ? iniObj() : null;
+  const iniciativa = typeof objetoDaIniciativa === 'function' ? objetoDaIniciativa() : null;
   return iniciativa && iniciativa.dados && iniciativa.dados.on ? iniciativa : null;
 }
 /* rodada em combate (com o id do combate, para um combate novo não herdar o anterior) ou contador fora dele */
@@ -219,7 +219,7 @@ function perseguicaoHTML(arquitetura, ficha, estado) {
 function inimigosParaMestreHTML(arquitetura) {
   const linhas = netrunnersEm(arquitetura.id).flatMap(token => {
     const estado = estadoDo(token);
-    const nome = esc(mpInfo(token).nome);
+    const nome = esc(infoDoToken(token).nome);
     const ice = iceAtras(arquitetura, estado).map(chave => {
       const programa = iceDaChave(arquitetura, chave);
       return `<button class="btn sm" data-a="netMestreIce" data-tok="${esc(token.id)}" data-k="${chave}">⚔ ${esc(programa[1])} ataca ${nome}</button>`;
@@ -248,7 +248,7 @@ function inimigosParaMestreHTML(arquitetura) {
 
 /* defesa do netrunner contra um ataque de inimigo da NET, rolada pelo app do mestre com a ficha do jogador */
 function fichaDoToken(token) {
-  const dados = token && token.membro && typeof mpFicha === 'function' ? mpFicha(token.membro) : null;
+  const dados = token && token.membro && typeof fichaDoMembro === 'function' ? fichaDoMembro(token.membro) : null;
   return dados && dados.f && ehCpr(dados.f) ? dados.f : null;
 }
 
@@ -270,7 +270,7 @@ async function desconexaoInsegura(motivo, semEste) {
     }
     await gravarEstado(token, null);
     anunciar(
-      '⚡ Desconexão insegura: ' + mpInfo(token).nome,
+      '⚡ Desconexão insegura: ' + infoDoToken(token).nome,
       '',
       esc(motivo) + (efeitos.length ? '<br>' + efeitos.join('<br>') : '<br>Nenhum Black ICE atrás.')
     );

@@ -84,7 +84,7 @@ function cpDataPoolInvalida() {
    Só na tela inicial, com a animação ligada e sem "movimento reduzido". chuvaNeon.ev: ''|'dez'|'um' (reação ao d10). */
 var chuvaNeon = { raf: 0, t: 0, ult: 0, w: 0, h: 0, k: 1, gotas: [], predios: [], fa: [], ev: '', evT: 0, gl: 0 };
 function cfPode() {
-  return view === 'inicio' && modoSis() === 'cpr' && !document.hidden && !brQuieto() && brLig() && !$('#loginTela');
+  return view === 'inicio' && modoSis() === 'cpr' && !document.hidden && !brQuieto() && fundoLigado() && !$('#loginTela');
 }
 function cfMede() {
   const c = $('#cpfundo');
@@ -233,4 +233,4 @@ addEventListener('resize', () => {
     cfIni();
   }
 });
-if (typeof view !== 'undefined' && view === 'inicio') brIni();
+if (typeof view !== 'undefined' && view === 'inicio') iniciaFundo();

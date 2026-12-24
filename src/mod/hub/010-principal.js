@@ -79,7 +79,7 @@ function hubMesaHTML(mesa) {
 function hubFichasPorSistema() {
   const conta = { dnd: 0, sw5e: 0, cpr: 0 };
   Object.values(fichas).forEach(f => {
-    if (f.deleted || f.id === RO_ID || (f.dono && f.dono !== meuId)) return;
+    if (f.deleted || f.id === ID_SO_LEITURA || (f.dono && f.dono !== meuId)) return;
     const sistema = mundoDe(f);
     if (sistema in conta) conta[sistema]++;
   });
@@ -103,7 +103,7 @@ function hubMundosHTML() {
 }
 
 function hubNovidadeHTML() {
-  const nova = (NOV || []).find(x => x && x.v <= APP_VER);
+  const nova = (novidadesLidas || []).find(x => x && x.v <= APP_VER);
   if (!nova) return '';
   return `<div class="hubVidro hubNovidade"><span>Novidade: <b>${esc(nova.titulo || '')}</b></span><a href="#novidades">Ver o que mudou</a></div>`;
 }
@@ -138,7 +138,7 @@ function desenhaHub() {
     `<div class="hubFala">${faleHTML()}${hubApoioHTML()}</div>` +
     hubNovidadeHTML();
   confereDev();
-  if (!NOV) hubPuxaNovidades();
+  if (!novidadesLidas) hubPuxaNovidades();
 }
 
 /* a faixa de novidades usa o mesmo novidades.json da tela de Novidades (60-acoes/030) */
@@ -146,8 +146,8 @@ async function hubPuxaNovidades() {
   try {
     const resposta = await fetch('novidades.json?v=' + APP_VER, { cache: 'no-cache' });
     const lista = resposta.ok ? await resposta.json() : null;
-    if (!Array.isArray(lista) || NOV) return;
-    NOV = lista;
+    if (!Array.isArray(lista) || novidadesLidas) return;
+    novidadesLidas = lista;
     if (view === 'hub') desenhaHub();
   } catch (e) {
     /* sem novidades, a faixa simplesmente não aparece */

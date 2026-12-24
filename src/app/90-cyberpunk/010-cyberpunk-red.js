@@ -200,7 +200,7 @@ function cpModDoFerimento(f, ferido) {
 }
 /* efx.mod soma em toda rolagem: agarramento (−2, 070) */
 const cpModDosEfeitos = cp => (cp.efx || []).reduce((soma, efeito) => soma + (+efeito.mod || 0), 0);
-/* efeitos das lesões críticas que mexem nas rolagens: MOV, todas as ações, ataques à distância, corpo a corpo, esquiva */
+/* efeitos das lesões críticas que mexem nas rolagens: MOVIMENTOS, todas as ações, ataques à distância, corpo a corpo, esquiva */
 const CP_CRIT_FX = {
   'Pulmão Colapsado': { mov: -2 },
   'Perna Quebrada': { mov: -4 },
@@ -298,11 +298,11 @@ function cpIniBonus(f) {
 /* busca de perícia na ficha */
 const buscaDePericias = { q: '', desc: false };
 function cpBuscaAplica() {
-  const q = semAc(buscaDePericias.q.trim());
+  const q = tiraAcentos(buscaDePericias.q.trim());
   document.querySelectorAll(':is(#v-ficha,#fichaRapB) .cpper').forEach(d => {
     let n = 0;
     d.querySelectorAll('.cpl[data-n],.cpperm').forEach(l => {
-      const ok = !q || (l.dataset.n || '').includes(q) || (l.classList.contains('cpperm') && semAc(l.textContent).includes(q));
+      const ok = !q || (l.dataset.n || '').includes(q) || (l.classList.contains('cpperm') && tiraAcentos(l.textContent).includes(q));
       l.hidden = !ok;
       if (ok && l.dataset.n) n++;
     });

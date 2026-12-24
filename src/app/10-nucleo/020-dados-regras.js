@@ -136,7 +136,7 @@ const ARMAS_DND = [
 ];
 /* propriedades de cada arma básica, para usar como modelo */
 /* dado diferente nas regras de 2014 */
-const wpDado = (x, sis) => (sis === '2014' && { Tridente: '1d6', 'Lança de montaria': '1d12' }[x[0]]) || x[1];
+const danoBaseDaArma = (x, sis) => (sis === '2014' && { Tridente: '1d6', 'Lança de montaria': '1d12' }[x[0]]) || x[1];
 const WPP = {
   Adaga: 'acuidade leve arremesso',
   Azagaia: 'arremesso',
@@ -178,7 +178,7 @@ const WPP = {
 const wpProps = n =>
   String(WPP[n] || '')
     .split(' ')
-    .filter(k => WPROPS.some(p => p[0] === k));
+    .filter(k => PROPRIEDADES_DA_ARMA.some(p => p[0] === k));
 const wpOpts = sel =>
   `<option value="">Nenhuma</option>${ARMAS_DND.slice()
     .sort((a, b) => a[0].localeCompare(b[0], 'pt'))
@@ -199,7 +199,7 @@ function munPode(f, w, go) {
   const x = munItem(f, w);
   if (!x || (+x.q || 0) > 0 || COMBATE.semMun) return true;
   const i = f.armas.indexOf(w),
-    trava = SESSAO && !SESSAO.souMestre && tokDaFicha() && ecoLig(tokDaFicha()) && limOn();
+    trava = SESSAO && !SESSAO.souMestre && tokDaFicha() && economiaLigada(tokDaFicha()) && limiteDeAcoesLigado();
   COMBATE.munGo = go;
   modal(
     `<h3>Sem munição</h3><p><b>${esc(w.nome)}</b> usa <b>${esc(x.n)}</b>, e não sobrou nenhuma.</p><div style="display:grid;gap:8px">` +
@@ -212,7 +212,7 @@ function munPode(f, w, go) {
   return false;
 }
 function munGasta(f, w) {
-  if (!w.mun || (soLeitura && f.id === RO_ID)) return;
+  if (!w.mun || (soLeitura && f.id === ID_SO_LEITURA)) return;
   const x = munItem(f, w);
   if (!x || !((+x.q || 0) > 0)) return;
   x.q = +x.q - 1;
@@ -226,7 +226,7 @@ function munGasta(f, w) {
 function munLinha(f, w, i) {
   if (!usaMun(w) && !w.mun) return '';
   const x = munItem(f, w),
-    ro = soLeitura && f.id === RO_ID;
+    ro = soLeitura && f.id === ID_SO_LEITURA;
   if (!x)
     return w.mun === '' || ro
       ? ''
@@ -253,7 +253,7 @@ function wpInfoHTML(n, f) {
   const M = PROFS.MPROP[PROFS.MAEST[n]],
     p = [
       ...((ARMAS_DND.find(x => x[0] === n) || [])[3] === 'f' ? ['Acuidade'] : []),
-      ...wpProps(n).map(k => (WPROPS.find(x => x[0] === k) || [undefined, k])[1])
+      ...wpProps(n).map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
     ],
     r = ALC_D[n] || ALC_A[n],
     tem = f && M && !!maestDe(f, n, { nome: n, base: n });

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'nAtaques(minhaFicha())')==2)
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     E(G,"moSalva({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
     ok('vez da jogadora',E(P,'cbMinhaVez()')); E(P,"MAPA.iniAb=true;iniRender()"); E(G,"MAPA.iniAb=true;iniRender()")
     ok('painel de acoes',P.locator('.ecob').count()==1 and G.locator('.ecob').count()==1)
-    eco=lambda g,t:E(g,f"ecoDe(MAPA.toks.get('{t}'))");ult=lambda:E(P,"fhUlt('fA')?fhTx(fhUlt('fA')):''");n_=lambda g,t:E(g,f"[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='{t}').length")
+    eco=lambda g,t:E(g,f"economiaDe(MAPA.toks.get('{t}'))");ult=lambda:E(P,"fhUlt('fA')?fhTx(fhUlt('fA')):''");n_=lambda g,t:E(g,f"[...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='{t}').length")
     bar=lambda g:g.locator('#undoBar.on').inner_text() if g.locator('#undoBar.on').count() else ''
     E(P,"idDaFichaAberta='fA';(()=>{const f=fichaAberta();f.slots={};f.res={};f.conc='';f.pv.atual=30;f.pv.temp=0;f.itens=[{n:'Poção',q:3}];f.magias=[{nome:'Invisibilidade',nv:2},{nome:'Bola de Fogo',nv:3}];save(f);HISTORICO_DA_FICHA.L=[]})();go('ficha')");W(700)
     ok('sem mudanca, sem botao',P.locator('[data-a=fhvolta]').count()==0)
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     E(P,"mudaFicha(f=>{f.nome='Lia';f.notas='x'})");W(600);ok('texto da ficha nao entra',ult()=='')
     E(P,"mudaFicha(f=>{f.classes[0].n++;f.pv.atual=36})");W(600);ok('subir de nivel nao entra',ult()=='',ult());E(P,"mudaFicha(f=>{f.classes[0].n--;f.pv.atual=30});HISTORICO_DA_FICHA.L=[]");W(700)
     # na mesa: dano do mestre nao pode ser desfeito pelo jogador; acao volta junto com a magia
-    E(P,"go('sessao');sesAba='mapa';renderSessao()");W(900);E(G,"danoAplica('tA',6,'','Armadilha',false,true)");W(1200);E(P,"rqLe().length&&reacResolve(-1)");W(600);ok('dano do mestre entrou e nao vira desfazer do jogador',E(P,"minhaFicha().pv.atual")==24 and ult()=='',(E(P,"minhaFicha().pv.atual"),ult()))
+    E(P,"go('sessao');abaDaSessao='mapa';renderSessao()");W(900);E(G,"danoAplica('tA',6,'','Armadilha',false,true)");W(1200);E(P,"rqLe().length&&reacResolve(-1)");W(600);ok('dano do mestre entrou e nao vira desfazer do jogador',E(P,"minhaFicha().pv.atual")==24 and ult()=='',(E(P,"minhaFicha().pv.atual"),ult()))
     E(G,"dsfVolta(1)");W(900);ok('mestre desfaz e o jogador nao ganha passo',E(P,"minhaFicha().pv.atual")==30 and ult()=='',(E(P,"minhaFicha().pv.atual"),ult()))
     E(G,"act.iniini()");W(700);E(G,"(async()=>{for(let k=0;k<5&&!iniVezTok(MAPA.toks.get('tA'));k++)await iniAvanca(1)})()");W(1500);E(P,"closeModal();idDaFichaAberta='fA';castMenu(0)");W(300);P.locator("[data-a=docast][data-k=slot][data-l='2']").first.click();W(1200);ok('magia gastou espaco e acao',E(P,"+minhaFicha().slots[2]")==1 and eco(P,'tA').get('ac')==1,(E(P,"minhaFicha().slots"),eco(P,'tA')))
     E(P,"closeModal();document.activeElement&&document.activeElement.blur()");P.keyboard.press('Control+z');W(900);ok('Ctrl+Z do jogador devolve espaco e acao',not E(P,"+minhaFicha().slots[2]||0") and not eco(P,'tA').get('ac') and E(P,"minhaFicha().conc")=='',(E(P,"minhaFicha().slots"),eco(P,'tA'),E(P,"minhaFicha().conc")))
@@ -61,7 +61,7 @@ with sync_playwright() as p:
     E(P,"(()=>{MAPA.desAb=true;const b={dataset:{ok:1}};const o=$;if(!$('#mpAreaBox')){const d=document.createElement('div');d.id='mpAreaBox';document.body.appendChild(d)}act.deslimpa(b)})()");W(600);ok('apagar meus oferece desfazer',n_(G,'des')==0 and 'apagado' in bar(P),bar(P));P.click('[data-a=undo]');W(800);ok('desenho apagado volta',n_(G,'des')==1 and n_(P,'des')==1)
     E(G,"MAPA.murF='parede';MAPA.murAb=true;MAPA.wd={a:[100,100],b:[300,100]};murUp();MAPA.wd={a:[300,100],b:[300,300]};murUp()");W(500);ok('parede continuada',E(G,"muros()[0].dados.pts.length")==3);E(G,"obVolta()");W(400);ok('desfaz so o ultimo trecho',E(G,"muros()[0].dados.pts.length")==2);E(G,"obVolta()");W(400);ok('desfaz a parede',E(G,"muros().length")==0)
     E(G,"MAPA.wd={a:[100,100],b:[300,100]};murUp();MAPA.murF='luz';murDown({x:400,y:400});MAPA.murF='parede'");W(400);E(G,"if(!$('#mpAreaBox')){const d=document.createElement('div');d.id='mpAreaBox';document.body.appendChild(d)}act.murlimpa({dataset:{ok:1}})");W(600);ok('apagar tudo',E(G,"muros().length+luzes().length")==0 and '2 paredes' in bar(G),bar(G));G.click('[data-a=undo]');W(800);ok('apagar tudo tem volta, nos dois',E(G,"muros().length+luzes().length")==2 and E(P,"muros().length+luzes().length")==2)
-    E(P,"moTick()");W(600);G.reload();W(1600);E(G,"sesAba='mapa';renderSessao()");[W(400) for _ in range(20) if not E(G,'!!iniObj()')];ok('ficou gravado no banco',E(G,"muros().length+luzes().length")==2)
+    E(P,"moTick()");W(600);G.reload();W(1600);E(G,"abaDaSessao='mapa';renderSessao()");[W(400) for _ in range(20) if not E(G,'!!objetoDaIniciativa()')];ok('ficou gravado no banco',E(G,"muros().length+luzes().length")==2)
     E(G,"obGrava('área',()=>moSalva({id:'arQ',tipo:'area',dono:'gm',dados:{f:'circ',a:{x:1,y:1},b:{x:80,y:1}}}))");W(300);E(G,"moSalva({...OBJETOS_DA_MESA.m.get('arQ'),dados:{...OBJETOS_DA_MESA.m.get('arQ').dados,cor:'#000000'}})");W(300);E(G,"obVolta()");W(400);ok('nao mexe no que mudou depois',E(G,"OBJETOS_DA_MESA.m.has('arQ')") and 'mudou depois' in bar(G),bar(G))
     E(G,"danoAplica('tO',5,'','x',false,true)");W(600);h1=E(G,"MAPA.toks.get('tO').dados.hp");E(G,"obGrava('luz',()=>moSalva({id:'lzQ',tipo:'luz',oculto:false,dados:{x:1,y:1,r:6,r2:6}}))");W(300);E(G,"act.dsfvai()");W(400);ok('mestre: o mais recente primeiro',not E(G,"OBJETOS_DA_MESA.m.has('lzQ')") and E(G,"MAPA.toks.get('tO').dados.hp")==h1);E(G,"act.dsfvai()");W(500);ok('depois o dano',E(G,"MAPA.toks.get('tO').dados.hp")==h1+5,E(G,"MAPA.toks.get('tO').dados.hp"))
     # ===== celular =====

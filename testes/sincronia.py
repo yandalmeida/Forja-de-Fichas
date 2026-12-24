@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"sesAba='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'nAtaques(minhaFicha())')==2)
@@ -50,7 +50,7 @@ with sync_playwright() as p:
         r=G.evaluate("()=>{const x=JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tG');return[x.cor,x.nome]}");perd+=r!=[f'c{k}',f'n{k}']
     ok('simulador nao perde escritas',perd<=1,perd)
     # (1) eco de dados com posicao antiga
-    r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');const X=300+k*7;ecoSet(t,{mv:k});t.x=X;movGrava(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MAPA.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)
+    r=E(P,"""(async()=>{let volta=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');const X=300+k*7;gravaEconomia(t,{mv:k});t.x=X;movGrava(t);for(let j=0;j<35;j++){await new Promise(r=>setTimeout(r,8));if(Math.abs(MAPA.toks.get('tA').x-X)>1){volta++;break}}await new Promise(r=>setTimeout(r,350))}return volta})()""");ok('token nao volta ao lugar',r==0,r)
     # (2) objeto orfao
     r=E(P,"""(async()=>{let n=0;for(let k=0;k<15;k++){const t=MAPA.toks.get('tA');movGrava(t);await new Promise(r=>setTimeout(r,350));mpDadosSalva(t,{zz:k});if((MAPA.toks.get('tA').dados||{}).zz!==k)n++;await new Promise(r=>setTimeout(r,350))}return n})()""");ok('mudanca logo apos outra nao se perde',r==0,r)
     # (3) dois clientes mudam dados diferentes ao mesmo tempo
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     # a mesa busca as fichas quando alguem avisa que mudou, nao a cada 15 s
     E(G,"window.__n=0;const o=sesPuxaMembros;sesPuxaMembros=function(){window.__n++;return o()};sesTM=Date.now()-5000");E(P,"(()=>{const f=minhaFicha();FAV.k[f.id]=null;f.notas='a';save(f)})()");P.wait_for_timeout(5000);E(G,"window.__n=0;sesTM=Date.now()-5000")
     E(P,"(()=>{const f=minhaFicha();f.pv.atual=Math.max(1,f.pv.atual-1);save(f)})()");P.wait_for_timeout(5000);ok('PV nao faz a mesa baixar tudo',E(G,"window.__n")==0,E(G,"window.__n"))
-    E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';save(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos',E(G,"window.__n")==1 and E(G,"mpFicha('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"mpFicha('ana').f.nome")))
+    E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';save(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos',E(G,"window.__n")==1 and E(G,"fichaDoMembro('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"fichaDoMembro('ana').f.nome")))
     b.close()
 print(F)
 sys.exit(1 if F[1] else 0)

@@ -10,7 +10,7 @@ with sync_playwright() as p:
     g.add_init_script("localStorage.setItem('forja.semconta','1')")
     g.route('**/*',lambda r:r.fulfill(body=h,content_type='text/html') if r.request.url.split('#')[0]=='http://forja.test/' else r.abort());g.goto('http://forja.test/');g.wait_for_timeout(900)
     E=lambda s:g.evaluate('s=>window.__ev(s)',s);W=lambda t=200:g.wait_for_timeout(t)
-    E("(()=>{['Goblin','Lobo','Orc'].forEach((n,i)=>{const id='m'+i;CRIACOES[id]={...MON0(),id,tipo:'mon',nome:n,updatedAt:Date.now()}});persistHB();ofTipo='mon';location.hash='#oficina';})()");W(500)
+    E("(()=>{['Goblin','Lobo','Orc'].forEach((n,i)=>{const id='m'+i;CRIACOES[id]={...MON0(),id,tipo:'mon',nome:n,updatedAt:Date.now()}});persistHB();tipoNaOficina='mon';location.hash='#oficina';})()");W(500)
     E("renderOficina()");W()
     g.click('[data-a=ofpnova][data-v=""]');g.fill('#ofp-n','Mesa do Dragão');g.click('[data-a=ofpnovaok]');W()
     ok('grupo criado aparece vazio',g.locator('.ofpa[data-ofp="Mesa do Dragão"]').count()==1 and 'vazia' in g.locator('.ofpa').inner_text())

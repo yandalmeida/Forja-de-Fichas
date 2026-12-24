@@ -49,8 +49,8 @@ function cpVeicPainel(token, pode) {
 }
 function cpVeicPainelVeiculo(token, pode) {
   if (MAPA.v2 === false) return '';
-  const veiculo = montDe(token);
-  const motorista = cavDe(token);
+  const veiculo = montariaDe(token);
+  const motorista = cavaleiroDe(token);
   if (veiculo) {
     const sair = pode ? `<button class="btn sm" data-a="desmontar" data-v="${esc(token.id)}">Sair do veículo</button>` : '';
     return (

@@ -64,8 +64,8 @@ function cmkItens(f) {
 }
 const cmkAcha = (f, id) => cmkItens(f).find(x => x.id === id);
 function cmkFiltra(f) {
-  const q = semAc(telaDoMercado.q.trim().toLowerCase());
-  return cmkItens(f).filter(x => (q ? semAc((x.n + ' ' + x.r).toLowerCase()).includes(q) : x.cat === telaDoMercado.cat));
+  const q = tiraAcentos(telaDoMercado.q.trim().toLowerCase());
+  return cmkItens(f).filter(x => (q ? tiraAcentos((x.n + ' ' + x.r).toLowerCase()).includes(q) : x.cat === telaDoMercado.cat));
 }
 const precoEmEb = v => (+v || 0).toLocaleString('pt-BR') + ' eb';
 function cmkGradeHTML(f) {

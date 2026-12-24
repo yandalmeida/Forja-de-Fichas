@@ -24,9 +24,9 @@ function cpCyberBonusPericia(ficha, pericia) {
 function cpCyberChipDePericia(ficha, pericia) {
   const p = cpPerDe(pericia);
   if (!p) return null;
-  const nomeDaPericia = semAc(p[1].toLowerCase());
+  const nomeDaPericia = tiraAcentos(p[1].toLowerCase());
   const temChip = (ficha.cp.cyber || []).some(
-    item => cpCyberChaveDoNome(item.n) === 'chip_pericia' && semAc(String(item.nt || '').toLowerCase()).includes(nomeDaPericia)
+    item => cpCyberChaveDoNome(item.n) === 'chip_pericia' && tiraAcentos(String(item.nt || '').toLowerCase()).includes(nomeDaPericia)
   );
   const nivel = +ficha.cp.per[pericia] || 0;
   return temChip && nivel < 3 ? ['Chip de Perícia', 3 - nivel] : null;

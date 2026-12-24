@@ -1,1 +1,1 @@
-const cpNomeSimples = s => semAc(String(s || '').toLowerCase());
+const cpNomeSimples = s => tiraAcentos(String(s || '').toLowerCase());

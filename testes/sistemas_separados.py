@@ -38,7 +38,7 @@ with sync_playwright() as p:
     W(200)
 
     # Oficina: tokens só do sistema aberto, com lixeira; a do SW5e mostra os personagens de SW5e
-    E("poeModo('dnd');ofTipo='tok';location.hash='#oficina'")
+    E("poeModo('dnd');tipoNaOficina='tok';location.hash='#oficina'")
     W(400)
     nomes = g.locator('#v-oficina .card.fc b').all_inner_texts()
     ok('Oficina do D&D: só o token do personagem de D&D', nomes == ['Paladina DnD'], nomes)

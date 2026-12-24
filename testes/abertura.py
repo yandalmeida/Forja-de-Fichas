@@ -102,7 +102,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(6500)
     ok('sem mesa: a mesa virtual não baixa sozinha', baixou('mod-ficha') and not baixou('mod-mesa'))
     ok('celular: o nome cortado deu lugar ao símbolo', not g.locator('.logo b').is_visible() and g.locator('.logo svg').is_visible())
-    g.evaluate("()=>{ofTipo='tok';location.hash='#oficina'}")
+    g.evaluate("()=>{tipoNaOficina='tok';location.hash='#oficina'}")
     g.wait_for_timeout(1500)
     ok('Oficina: aí a mesa vem, para os tokens', baixou('mod-mesa'))
     g.evaluate("exemplo()")

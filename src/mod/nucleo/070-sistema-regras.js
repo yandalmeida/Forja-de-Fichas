@@ -1,6 +1,6 @@
 const usoOk = r => {
   try {
-    parse(r);
+    leExpressao(r);
     return true;
   } catch (e) {
     return false;
@@ -39,7 +39,7 @@ function feAcervo(f) {
       const k = o + '|' + n + '|' + t;
       if (ja.has(k)) return;
       ja.add(k);
-      L.push({ o, n, t, nv, q: semAc(o + ' ' + n) });
+      L.push({ o, n, t, nv, q: tiraAcentos(o + ' ' + n) });
     };
   for (const c in CLASSES)
     for (const k of ['', ...Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[c][k]))])
@@ -57,7 +57,7 @@ function feAcervo(f) {
 }
 let FAC = null;
 function feAcervoLista() {
-  const q = semAc($('#fac-q').value.trim()).split(/\s+/).filter(Boolean),
+  const q = tiraAcentos($('#fac-q').value.trim()).split(/\s+/).filter(Boolean),
     L = FAC.L.map((x, i) => [x, i]).filter(([x]) => q.every(w => x.q.includes(w))),
     m = L.slice(0, 60);
   $('#fac-l').innerHTML =

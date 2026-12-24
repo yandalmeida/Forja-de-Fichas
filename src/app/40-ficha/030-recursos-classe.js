@@ -7,8 +7,8 @@ const RESTL = {
   nunca: 'não volta sozinho'
 };
 function recursosHTML(f, c) {
-  const rs = allRes(f, c),
-    fora = soLeitura && f.id === RO_ID ? [] : Object.keys(f.rsx || {}).filter(k => f.rsx[k].off),
+  const rs = recursosDaFicha(f, c),
+    fora = soLeitura && f.id === ID_SO_LEITURA ? [] : Object.keys(f.rsx || {}).filter(k => f.rsx[k].off),
     remH = fora.length
       ? `<div style="margin-top:10px"><small class="mute">Removidos (toque para trazer de volta)</small><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">` +
         `${fora.map(k => feTagR('resvolta', k, f.rsx[k].off)).join('')}</div>` +
@@ -91,7 +91,7 @@ function recursosHTML(f, c) {
               ? `<button class="btn sm" data-a="abjurar"${left > 0 ? '' : ' disabled'} title="Ação: SAB ou amedrontado por 1 minuto">Abjurar Inimigos</button>`
               : '') +
             (r.ipw ? `<button class="btn sm" data-a="ipuse" data-v="${esc(r.ipw)}"${!r.max || left > 0 ? '' : ' disabled'}>Usar</button>` : '') +
-            (r.ipw || (soLeitura && f.id === RO_ID)
+            (r.ipw || (soLeitura && f.id === ID_SO_LEITURA)
               ? ''
               : `<button class="x" data-a="resed" data-v="${esc(r.id)}" aria-label="Editar ${esc(r.n)}" title="Editar nome e usos">✎</button>`) +
             `</div>`) +

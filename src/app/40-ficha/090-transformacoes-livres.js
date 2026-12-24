@@ -65,7 +65,7 @@ function tfHTML(f, c) {
           A_.atq
             .filter(a => a.n && a.dado)
             .map((a, j) => {
-              const k = atkOf(f, tfArma(a), c);
+              const k = contaDoAtaque(f, tfArma(a), c);
               return (
                 `<div class="wp"><div><b>${esc(a.n)}</b><small>${esc(a.dado)} ${esc(a.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}</small>` +
                 `</div><button class="btn sm pri" data-a="tfatk" data-v="${j}">${comSinal(k.hit)}</button><button class="btn sm" data-a="tfdmg" data-v="${j}">${esc(k.dmg)}</button>` +

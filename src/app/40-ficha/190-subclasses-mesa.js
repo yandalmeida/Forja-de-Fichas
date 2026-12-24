@@ -57,7 +57,7 @@ function botoesDeSubclasseHTML(f, r, resta) {
 /* ---------- Proteção Arcana ---------- */
 function protecaoArcanaAbsorve(f, c, R_) {
   if (!f.protArc || !(R_.v > 0)) return R_;
-  const P = allRes(f, c).find(x => x.id === 'protecao');
+  const P = recursosDaFicha(f, c).find(x => x.id === 'protecao');
   if (!P) return R_;
   const resta = P.max - (+(f.res || {}).protecao || 0),
     absorve = Math.min(resta, R_.v);

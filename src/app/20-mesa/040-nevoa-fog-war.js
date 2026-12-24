@@ -36,8 +36,8 @@ function dsfTx(E_) {
     if (co) {
       const a = co.a || [],
         d = co.d || [];
-      d.filter(k => !a.includes(k)).forEach(k => q.push('+ ' + condNm(k)));
-      a.filter(k => !d.includes(k)).forEach(k => q.push('− ' + condNm(k)));
+      d.filter(k => !a.includes(k)).forEach(k => q.push('+ ' + nomeDaCondicao(k)));
+      a.filter(k => !d.includes(k)).forEach(k => q.push('− ' + nomeDaCondicao(k)));
     } else if (ef) {
       const a = ef.a || [],
         d = ef.d || [],
@@ -98,33 +98,33 @@ function dsfVolta(n) {
     pode ? 'Refazer' : ''
   );
 }
-const OBH = { L: [], g: null, sid: null },
+const DESFAZER_OBJETOS = { L: [], g: null, sid: null },
   obLe = () => {
     if (!SESSAO) return [];
-    if (OBH.sid !== SESSAO.id) {
-      OBH.sid = SESSAO.id;
-      OBH.L = [];
+    if (DESFAZER_OBJETOS.sid !== SESSAO.id) {
+      DESFAZER_OBJETOS.sid = SESSAO.id;
+      DESFAZER_OBJETOS.L = [];
     }
-    return OBH.L;
+    return DESFAZER_OBJETOS.L;
   };
-const iniObj = () => SESSAO && OBJETOS_DA_MESA.m.get('ini-' + SESSAO.id);
-const iniLigada = () => !!(iniObj() && iniObj().dados && iniObj().dados.on);
+const objetoDaIniciativa = () => SESSAO && OBJETOS_DA_MESA.m.get('ini-' + SESSAO.id);
+const iniLigada = () => !!(objetoDaIniciativa() && objetoDaIniciativa().dados && objetoDaIniciativa().dados.on);
 const COMBATE = { reac: false, go: null, passe: false };
-const cbCfg = () => {
+const configDoCombate = () => {
   const o = SESSAO && OBJETOS_DA_MESA.m.get('cfg-' + SESSAO.id);
   return (o && o.dados) || {};
 };
-const cbTrava = () => !!SESSAO && !OBJETOS_DA_MESA.off && cbCfg().trava !== false;
+const cbTrava = () => !!SESSAO && !OBJETOS_DA_MESA.off && configDoCombate().trava !== false;
 const cbMeuTok = t => !!(t && (t.membro === usuarioLogado.id || (!t.membro && t.dono === usuarioLogado.id)));
 function cbMinhaVez() {
-  const I = iniObj();
+  const I = objetoDaIniciativa();
   if (!I || !I.dados || !I.dados.on) return false;
   const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
   if (!e || !e.dados) return false;
   if (e.dados.u === usuarioLogado.id) return true;
   return [e.dados.tok, ...(e.dados.toks || [])].some(id => cbMeuTok(id && MAPA.toks.get(id)));
 }
-function cbPode(go) {
+function podeAgir(go) {
   if (COMBATE.passe) {
     COMBATE.passe = false;
     return true;
@@ -138,10 +138,10 @@ function cbPode(go) {
     });
     return false;
   }
-  const I = iniObj();
+  const I = objetoDaIniciativa();
   if (!I || !I.dados || !I.dados.on) {
     const prep = iniModo(),
-      semIni = prep && !iniEnts().some(e => e.dados.u === usuarioLogado.id) && !!mpFicha(usuarioLogado.id).c;
+      semIni = prep && !iniEnts().some(e => e.dados.u === usuarioLogado.id) && !!fichaDoMembro(usuarioLogado.id).c;
     modal(
       `<h3>⚔ Fora de combate</h3><p>` +
         (prep
@@ -156,7 +156,7 @@ function cbPode(go) {
   }
   if (cbMinhaVez()) return true;
   COMBATE.go = go;
-  if (SESSAO && sesCpr(SESSAO)) {
+  if (SESSAO && mesaEhCyberpunk(SESSAO)) {
     modal(
       `<h3>⏳ Não é sua vez</h3><p>Agora é a vez de <b>${esc(cbVezNome())}</b>. Em Cyberpunk você só age no seu turno; se o mestre deixar, ele libera.</p>` +
         `<div class="row" style="justify-content:flex-end"><button class="btn" data-a="fechamodal">Ok</button>` +
@@ -169,7 +169,7 @@ function cbPode(go) {
       ` um ataque de oportunidade.</p>` +
       (`<p class="mute" style="margin:0 0 10px">` +
         (incapDe(aoeMeuTok())
-          ? '🚫 Você está ' + condNm(incapDe(aoeMeuTok())) + ' e não pode usar reações.'
+          ? '🚫 Você está ' + nomeDaCondicao(incapDe(aoeMeuTok())) + ' e não pode usar reações.'
           : cbReacUsada()
             ? 'Você já usou a reação nesta rodada. Ela volta no começo do seu turno.'
             : '⚡ Reação disponível.') +
@@ -187,13 +187,14 @@ const iniEnts = () =>
       (a, b) => (+b.dados.v || 0) - (+a.dados.v || 0) || (+b.dados.d || 0) - (+a.dados.d || 0) || String(a.dados.n || '').localeCompare(String(b.dados.n || ''))
     );
 /* uma entrada pode valer por um grupo: dados.toks */
-const entTem = (e, t) => !!(e && e.dados && t) && (e.dados.tok === t.id || (e.dados.toks || []).includes(t.id) || (!!e.dados.u && t.membro === e.dados.u));
+const entradaTemToken = (e, t) =>
+  !!(e && e.dados && t) && (e.dados.tok === t.id || (e.dados.toks || []).includes(t.id) || (!!e.dados.u && t.membro === e.dados.u));
 function iniVezTok(t) {
-  const I = iniObj();
+  const I = objetoDaIniciativa();
   if (!I || !I.dados.on) return false;
   const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
-  return entTem(e, t);
+  return entradaTemToken(e, t);
 }
-const cbLig = k => (k === 'pvp' ? pvpOn() : k === 'rec' || k === 'grp' || k === 'flq' ? cbCfg()[k] === true : regraLigada(k));
+const cbLig = k => (k === 'pvp' ? pvpOn() : k === 'rec' || k === 'grp' || k === 'flq' ? configDoCombate()[k] === true : regraLigada(k));
 /* barra de vida e reação de quem está na ordem; jogador só vê a vida de quem tem a vida pública */
-const tokDePe = t => !condDe(t).includes('morto') && !(+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0);
+const tokDePe = t => !condicoesDe(t).includes('morto') && !(+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0);

@@ -7,16 +7,16 @@ try {
   fichas = {};
 }
 let soLeitura = false;
-const RO_ID = '__ver';
+const ID_SO_LEITURA = '__ver';
 let RO_INFO = {};
 const persist = () => {
   try {
     const o = { ...fichas };
-    delete o[RO_ID];
+    delete o[ID_SO_LEITURA];
     localStorage.setItem(LK, JSON.stringify(o));
   } catch (e) {}
 };
-let remote = null,
+let nuvemDasFichas = null,
   lastEdit = 0,
   meuId = null,
   nuvemOk = false;
@@ -126,7 +126,7 @@ function fichaAvisa(id) {
     f = fichas[id];
   if (!m || m.ficha_id !== id || !f) return;
   if (m.privada) {
-    mpSend('fm', { u: usuarioLogado.id });
+    mandaParaMesa('fm', { u: usuarioLogado.id });
     auraPub();
     return;
   }
@@ -134,7 +134,7 @@ function fichaAvisa(id) {
     k = JSON.stringify(x),
     a = FAV.k[id];
   FAV.k[id] = k;
-  if (a !== k) mpSend('fm', { u: usuarioLogado.id });
+  if (a !== k) mandaParaMesa('fm', { u: usuarioLogado.id });
 }
 let fmT = 0;
 const fmP = {};
@@ -153,7 +153,7 @@ function fichaOuve(p) {
           const n = sesMembros.find(x => x.user_id === p.u);
           if (n && n.privada) {
             n.ficha = r.data;
-            delete mpFC[p.u];
+            delete fichasEmCache[p.u];
             if (view === 'sessao') renderSessao(true);
           }
         } catch (e) {}
@@ -170,13 +170,13 @@ function fichaOuve(p) {
   );
 }
 function push(id) {
-  if (!remote || !fichas[id] || id === RO_ID || fichas[id].dono !== meuId) return;
+  if (!nuvemDasFichas || !fichas[id] || id === ID_SO_LEITURA || fichas[id].dono !== meuId) return;
   if (busy[id]) {
     pend[id] = 1;
     return;
   }
   busy[id] = 1;
-  Promise.resolve(remote.db.doc(remote.base + '/' + id).set(clone(fichas[id])))
+  Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/' + id).set(clone(fichas[id])))
     .then(() => {
       remoteAt[id] = fichas[id] && fichas[id].updatedAt;
       setSync('nuvem');
@@ -256,7 +256,7 @@ function fhTx(E_) {
   if (R_.length) {
     let L = [];
     try {
-      L = allRes(f, calc(f));
+      L = recursosDaFicha(f, calc(f));
     } catch (e) {}
     R_.forEach(k => P.push((L.find(x => x.id === k) || {}).n || 'uso'));
   }
@@ -384,7 +384,7 @@ function fhVolta(id) {
   return true;
 }
 const fhBt = f => {
-  if (soLeitura && f.id === RO_ID) return '';
+  if (soLeitura && f.id === ID_SO_LEITURA) return '';
   const u = fhUlt(f.id);
   return u
     ? `<button class="btn ghost" data-a="fhvolta" data-v="${esc(f.id)}" title="Desfazer: ${esc(fhTx(u))}" aria-label="Desfazer: ${esc(fhTx(u))}">↶` +
@@ -410,11 +410,11 @@ function hzPinta() {
   clearTimeout(hzT);
   hzT = setTimeout(() => {
     document.querySelectorAll('[data-a=obvolta]').forEach(b => (b.disabled = !obLe().length));
-    if (SESSAO && view === 'sessao' && sesAba === 'mapa') iniRender();
+    if (SESSAO && view === 'sessao' && abaDaSessao === 'mapa') iniRender();
   }, 80);
 }
 function save(f) {
-  if (soLeitura && f.id === RO_ID) return;
+  if (soLeitura && f.id === ID_SO_LEITURA) return;
   try {
     fhSave(f);
   } catch (e) {}
@@ -426,7 +426,7 @@ function save(f) {
         save._pv = setTimeout(() => {
           try {
             if (!m.privada)
-              mpSend('pvf', {
+              mandaParaMesa('pvf', {
                 u: usuarioLogado.id,
                 a: +f.pv.atual || 0,
                 t: +f.pv.temp || 0,
@@ -437,7 +437,7 @@ function save(f) {
                 pu: +f.pactUsed || 0,
                 rs: f.res || {}
               });
-            if (view === 'sessao' && sesAba === 'mapa') mpToksRender();
+            if (view === 'sessao' && abaDaSessao === 'mapa') mpToksRender();
           } catch (e) {}
         }, 200);
       }
@@ -657,11 +657,11 @@ function sbLimpo(sb) {
   });
 }
 function ligarNuvem(db, me) {
-  remote = { db, base: 'data/users/' + me };
+  nuvemDasFichas = { db, base: 'data/users/' + me };
   meuId = me;
   setSync('conectando');
   const to = setTimeout(() => setSync('local'), 10000);
-  db.collection(remote.base).onSnapshot(
+  db.collection(nuvemDasFichas.base).onSnapshot(
     snap => {
       clearTimeout(to);
       let ch = false,
@@ -707,7 +707,7 @@ function ligarNuvem(db, me) {
     },
     () => setSync('erro')
   );
-  db.collection(remote.base + '/lists/hb').onSnapshot(
+  db.collection(nuvemDasFichas.base + '/lists/hb').onSnapshot(
     snap => {
       let ch = false;
       const seen = {};
@@ -722,7 +722,8 @@ function ligarNuvem(db, me) {
           ch = true;
         }
       }
-      if (!(snap.metadata && snap.metadata.fromCache)) for (const id in CRIACOES) if (!(id in seen) || (CRIACOES[id].updatedAt || 0) > seen[id]) pushHB(id);
+      if (!(snap.metadata && snap.metadata.fromCache))
+        for (const id in CRIACOES) if (!(id in seen) || (CRIACOES[id].updatedAt || 0) > seen[id]) enviaCriacao(id);
       if (ch) {
         persistHB();
         injectHB();
@@ -876,7 +877,7 @@ async function iniciarSupa() {
     setSync('erro');
   }
 }
-const nickDe = u => (u && u.user_metadata && u.user_metadata.nick) || '';
+const apelidoDe = u => (u && u.user_metadata && u.user_metadata.nick) || '';
 function entrouSupa(u) {
   if (TV) {
     tvLiga(u);
@@ -893,7 +894,7 @@ function entrouSupa(u) {
   ligarNuvem(supaDB(SUPABASE, u.id), u.id);
   let sid = null;
   try {
-    sid = localStorage.getItem(SES_K);
+    sid = localStorage.getItem(CHAVE_DA_SESSAO);
   } catch (e) {}
   if (sid)
     sesAbrir(sid, view === 'sessao' || view === 'sessoes').then(() => {
@@ -948,7 +949,7 @@ function loginTela(modo) {
 function fecharLogin() {
   const el = $('#loginTela');
   if (el) el.remove();
-  if (view === 'inicio' || view === 'entrada') brIni();
+  if (view === 'inicio' || view === 'entrada') iniciaFundo();
 }
 function contaModal() {
   if (!SUPABASE) {

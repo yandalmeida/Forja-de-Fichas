@@ -10,7 +10,7 @@ const SW_GRUPO_ARMA = { blaster: 'Blasters', vibro: 'Vibroarmas', sabre: 'Sabres
 function swRegistraPesos() {
   for (const [chave, a] of Object.entries(window.SW5E && window.SW5E.EQUIP ? window.SW5E.EQUIP.ARMADURAS : {})) {
     if (a.tipo === 'e') continue;
-    ARMKG['sw_' + chave] = a.kg;
+    PESO_DA_ARMADURA['sw_' + chave] = a.kg;
     if (a.furt && !ARM_FURT.includes('sw_' + chave)) ARM_FURT.push('sw_' + chave);
   }
   for (const a of Object.values(SW_ARMAS)) PESO_DA_ARMA[a.n] = a.kg;
@@ -119,7 +119,7 @@ function swArmasDaFicha(a, f) {
 const swDanoTxt = a => (a.dado ? a.dado + ' ' + a.tipo : a.modos ? 'modular' : 'dano da munição');
 const swSemProfTxt = (f, a) => (swProficiente(f, a) ? '' : ' · sem proficiência');
 function swEscudoDaFicha(f, e) {
-  migDef(f);
+  atualizaDefesas(f);
   const id = uid();
   f.defesa.push({ id, t: 'escudo', n: e.n, base: e.ca, bonus: 0, kg: e.kg });
   if (!f.defEsc) f.defEsc = id;
@@ -186,7 +186,7 @@ function swLojaItens() {
       cat: 'armad',
       ic: '🛡',
       pr: (window.SW5E.EQUIP.ARMADURAS[k.slice(3)] || {}).preco || 0,
-      kg: ARMKG[k] || 0,
+      kg: PESO_DA_ARMADURA[k] || 0,
       r:
         'CA ' + v[1] + (v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES (máx. 2)' : '') + ' · armadura ' + ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
     });
@@ -254,7 +254,7 @@ function swCriarEquip(f, d) {
     .filter(Boolean)
     .flatMap(a => swArmasDaFicha(a, f));
   f.moedas = { ...(f.moedas || {}), po: Math.max(0, +d.swCreditos || 0) };
-  migDef(f);
+  atualizaDefesas(f);
   syncDef(f);
   if (d.swEscudo && SW_ESCUDOS[d.swEscudo]) swEscudoDaFicha(f, SW_ESCUDOS[d.swEscudo]);
 }

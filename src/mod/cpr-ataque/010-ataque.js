@@ -93,7 +93,7 @@ function cpAtqModalHTML(pre) {
         .map(t => {
           const cv = cpCoberturaEntre(src, t);
           return (
-            `<li><div class="cpalvo"><b>${esc(mpInfo(t).nome)}</b><span class="cpdist">${cpMetros(src, t)} m</span>` +
+            `<li><div class="cpalvo"><b>${esc(infoDoToken(t).nome)}</b><span class="cpdist">${cpMetros(src, t)} m</span>` +
             `</div><div class="cpatqd">${chips(t)}` +
             (cpEhCobertura(t)
               ? `<span class="cpdvc cob">` +
@@ -103,7 +103,7 @@ function cpAtqModalHTML(pre) {
                 `</span>`
               : '') +
             (cv
-              ? `<span class="cpdvc cob">🧱 Atrás de ${esc(mpInfo(cv).nome)} (${+cv.dados.hp || 0} PV): tiro à distância acerta a cobertura; explosivo` +
+              ? `<span class="cpdvc cob">🧱 Atrás de ${esc(infoDoToken(cv).nome)} (${+cv.dados.hp || 0} PV): tiro à distância acerta a cobertura; explosivo` +
                 ` só passa se a destruir</span>`
               : '') +
             `</div></li>`
@@ -112,7 +112,7 @@ function cpAtqModalHTML(pre) {
         .join('')
     : '';
   return (
-    `<div id="cpatqm"><h3>🎯 Atacar com ${esc(mpInfo(src).nome)}</h3>
+    `<div id="cpatqm"><h3>🎯 Atacar com ${esc(infoDoToken(src).nome)}</h3>
  ` +
     (alvos.length
       ? `<div class="cpatqh">Alvo${alvos.length > 1 ? 's' : ''}</div><ul class="cpatqa">${alvoTx}</ul>`
@@ -210,7 +210,7 @@ async function cpAtqVai() {
     rajada = modo === 'auto' || modo === 'sup';
   /* um ataque acerta um alvo só; a cápsula expansiva acerta todos os marcados a 6 m; supressão não precisa de alvo */
   if (alvos.length > 1 && modo !== 'exp') {
-    sesAvisoTxt('Um ataque vai em um alvo só: atacando ' + mpInfo(alvos[0]).nome + '.');
+    sesAvisoTxt('Um ataque vai em um alvo só: atacando ' + infoDoToken(alvos[0]).nome + '.');
     alvos = alvos.slice(0, 1);
   }
   /* tiro mirado (−8): cabeça, item na mão ou perna; no veículo, a caixa do ponto fraco conta como cabeça */
@@ -252,12 +252,12 @@ async function cpAtqVai() {
     termos = [[rajada && sd.aut ? 'Automática' : 'base', b], ...(pm ? [['ferimento', pm]] : [])];
     if (W && W.cap) {
       mun = +W.mun || 0;
-      if (mpPode(src))
+      if (podeMexerNoToken(src))
         gasta = (k = 1) => {
           const L = (sd.armas || []).map((x, i) => (i === wi ? { ...x, mun: Math.max(0, (+x.mun || 0) - k) } : x));
           mpDadosSalva(src, { armas: L });
         };
-    } else if (!W && mpPode(src)) mpDadosSalva(src, { atq: b, dano: d });
+    } else if (!W && podeMexerNoToken(src)) mpDadosSalva(src, { atq: b, dano: d });
   } else {
     const f = minhaFicha();
     if (f && f.cp && f.cp.morto) {
@@ -387,15 +387,15 @@ async function cpAtqVai() {
     closeModal();
     const r = cpRola(base),
       viz = [...MAPA.toks.values()]
-        .filter(t => t.id !== src.id && !t.oculto && !cpEhCobertura(t) && andDe(t) === andDe(src) && cpMetros(src, t) <= 25 && !cpCoberturaEntre(src, t))
-        .map(t => mpInfo(t).nome);
+        .filter(t => t.id !== src.id && !t.oculto && !cpEhCobertura(t) && andarDe(t) === andarDe(src) && cpMetros(src, t) <= 25 && !cpCoberturaEntre(src, t))
+        .map(t => infoDoToken(t).nome);
     const det =
       cpConta(r, termos) +
       (`<div class="cpres esp"><span>Fogo de supressão: ` +
         (viz.length ? '<b>' + viz.map(esc).join(', ') + '</b>' : 'ninguém') +
         ` a até 25 m (a pé, fora de cobertura e à vista) rola VON + Concentração + 1d10 contra <b>${r.total}</b>. Quem perder usa o próximo movimento` +
         ` para se proteger.</span></div>`);
-    sesPublica({ label: 'Supressão · ' + mpInfo(src).nome, total: r.total, det, nat: r.implode ? 1 : undefined });
+    sesPublica({ label: 'Supressão · ' + infoDoToken(src).nome, total: r.total, det, nat: r.implode ? 1 : undefined });
     show({ label: 'Fogo de supressão', total: r.total, det, mudo: true, fica: true });
     return true;
   }
@@ -406,7 +406,7 @@ async function cpAtqVai() {
       .map(t => {
         const cv = cpCoberturaEntre(src, t);
         if (!cv) return t;
-        sesAvisoTxt('🧱 ' + mpInfo(t).nome + ' está atrás de ' + mpInfo(cv).nome + ': o tiro acerta a cobertura.');
+        sesAvisoTxt('🧱 ' + infoDoToken(t).nome + ' está atrás de ' + infoDoToken(cv).nome + ': o tiro acerta a cobertura.');
         return cv;
       })
       .filter(t => !vis.has(t.id) && vis.add(t.id));
@@ -435,12 +435,12 @@ async function cpAtqVai() {
     const m = cpMetros(src, t),
       cc = !!CP_CORPO_A_CORPO[arma.tp];
     if (cc && tokQuad(src, t) > 1) {
-      sesAvisoTxt(mpInfo(t).nome + ' está a ' + m + ' m: corpo a corpo só alcança 2 m.');
+      sesAvisoTxt(infoDoToken(t).nome + ' está a ' + m + ' m: corpo a corpo só alcança 2 m.');
       return false;
     }
     if (!cc && !dvDe(t)) {
       sesAvisoTxt(
-        mpInfo(t).nome +
+        infoDoToken(t).nome +
           ' está fora do alcance' +
           (modo === 'exp'
             ? ' da cápsula expansiva (6 m)'
@@ -468,9 +468,9 @@ async function cpAtqVai() {
   const cobDe = new Map();
   if (area) {
     const c0 = alvos[0];
-    P = { x: c0.x, y: c0.y, dados: { and: andDe(c0) } };
+    P = { x: c0.x, y: c0.y, dados: { and: andarDe(c0) } };
     if (r.total <= dvDe(c0)) {
-      const cel = mpCel();
+      const cel = tamanhoDaCelula();
       let dx = 0,
         dy = 0;
       for (let k = 0; k < 20 && !dx && !dy; k++) {
@@ -482,7 +482,7 @@ async function cpAtqVai() {
       desv = true;
     }
     alvos = [...MAPA.toks.values()].filter(
-      t => !(cpEhCobertura(t) && !(+t.dados.hp > 0)) && ((t.id === c0.id && !desv) || (!t.oculto && andDe(t) === andDe(c0) && cpQuadradosAte(P, t) <= 2))
+      t => !(cpEhCobertura(t) && !(+t.dados.hp > 0)) && ((t.id === c0.id && !desv) || (!t.oculto && andarDe(t) === andarDe(c0) && cpQuadradosAte(P, t) <= 2))
     );
     /* quem está atrás de cobertura só leva a explosão se ela for destruída; a cobertura também leva o dano */
     const ref = !desv && cpCoberturaEntre(src, c0) ? src : P; /* alvo atrás de cobertura: os vizinhos também contam a partir de quem atacou */
@@ -490,7 +490,7 @@ async function cpAtqVai() {
       if (cpEhCobertura(t)) continue;
       const cv = cpCoberturaEntre(!desv && t.id === c0.id ? src : ref, t);
       if (!cv) continue;
-      cobDe.set(t.id, { id: cv.id, hp: +cv.dados.hp || 0, n: mpInfo(cv).nome });
+      cobDe.set(t.id, { id: cv.id, hp: +cv.dados.hp || 0, n: infoDoToken(cv).nome });
       if (!cv.oculto && !alvos.some(x => x.id === cv.id)) alvos.push(cv);
     }
   }
@@ -505,22 +505,23 @@ async function cpAtqVai() {
   const g = modo === 'exp' || area ? 'g' + uid() : null;
   if (area) {
     try {
-      if (typeof fxPlay === 'function') fxPlay({ k: 'burst', x: P.x, y: P.y, r: mpCel() * 2.5, c: arma.gk === 'fum' ? 'trovej' : 'fogo' });
+      if (typeof mostraEfeitoVisual === 'function')
+        mostraEfeitoVisual({ k: 'burst', x: P.x, y: P.y, r: tamanhoDaCelula() * 2.5, c: arma.gk === 'fum' ? 'trovej' : 'fogo' });
     } catch (e) {}
     sesAvisoTxt(
       '💥 ' +
         (desv
           ? 'Errou: a granada caiu a ' +
-            Math.round((Math.hypot(P.x - t0.x, P.y - t0.y) / mpCel()) * (+gradeDoMapa().m || 2)) +
+            Math.round((Math.hypot(P.x - t0.x, P.y - t0.y) / tamanhoDaCelula()) * (+gradeDoMapa().m || 2)) +
             ' m de ' +
-            mpInfo(t0).nome +
+            infoDoToken(t0).nome +
             '. '
-          : 'Explosão em volta de ' + mpInfo(t0).nome + ': ') +
-        (alvos.length ? 'atinge ' + alvos.map(t => mpInfo(t).nome).join(', ') + '.' : 'ninguém por perto.')
+          : 'Explosão em volta de ' + infoDoToken(t0).nome + ': ') +
+        (alvos.length ? 'atinge ' + alvos.map(t => infoDoToken(t).nome).join(', ') + '.' : 'ninguém por perto.')
     );
     if (!alvos.length) {
       sesPublica({
-        label: 'Explosão · ' + mpInfo(src).nome,
+        label: 'Explosão · ' + infoDoToken(src).nome,
         total: r.total,
         det: cpConta(r, termos) + '<br>Errou o alvo e não atingiu ninguém.' + (arma.efe ? '<br>' + esc(arma.efe) : ''),
         nat: r.implode ? 1 : undefined
@@ -549,8 +550,8 @@ async function cpAtqVai() {
       alvo: t.id,
       mb: t.membro || null,
       u: usuarioLogado.id,
-      de: mpInfo(src).nome,
-      an: mpInfo(t).nome,
+      de: infoDoToken(src).nome,
+      an: infoDoToken(t).nome,
       arma,
       cab,
       mira,

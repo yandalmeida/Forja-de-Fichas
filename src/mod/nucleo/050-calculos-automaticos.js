@@ -1,6 +1,6 @@
 function pwLe() {
-  for (let i = 0; i < PWL.length; i++) {
-    const p = PWL[i];
+  for (let i = 0; i < poderesEditados.length; i++) {
+    const p = poderesEditados[i];
     if (['cura', 'temp', 'rola'].includes(p.ef) && !(p.v && usoOk(p.v))) {
       const e = document.querySelector(`[data-pw="${i}.v"]`);
       if (e) {
@@ -11,7 +11,7 @@ function pwLe() {
       return null;
     }
   }
-  return PWL.map(p => ({ ...p, id: p.id || uid(), max: Math.max(0, +p.max || 0), nv: +p.nv || 0 }));
+  return poderesEditados.map(p => ({ ...p, id: p.id || uid(), max: Math.max(0, +p.max || 0), nv: +p.nv || 0 }));
 }
 function fxLer(p, old) {
   const v = id => {
@@ -37,7 +37,7 @@ function fxLer(p, old) {
   if (sa && v('sv2')) o.set = { [sa]: v('sv2') };
   return Object.keys(o).length ? o : null;
 }
-function ieErro(sel, tx) {
+function erroNoEditor(sel, tx) {
   $('#hberr').textContent = tx;
   const e = sel && $(sel);
   if (e) {
@@ -51,7 +51,7 @@ function ieFecha() {
   const h = criacaoAberta,
     bom = x => {
       try {
-        parse(String(x));
+        leExpressao(String(x));
         return true;
       } catch (e) {
         return false;
@@ -59,14 +59,14 @@ function ieFecha() {
     };
   $('#hberr').textContent = '';
   document.querySelectorAll('.ieer').forEach(e => e.classList.remove('ieer'));
-  if (!String(h.nome || '').trim()) return (ieErro('#ie-nome', 'Dê um nome ao item.'), null);
+  if (!String(h.nome || '').trim()) return (erroNoEditor('#ie-nome', 'Dê um nome ao item.'), null);
   const xd = String(h._xd || '')
     .trim()
     .toLowerCase();
-  if (h.tp === 'arma' && xd && !/^\d*d\d+$/.test(xd)) return (ieErro('#ie-xd', 'Escreva o dano extra como 1d6 ou 2d8.'), null);
-  if (h.tp === 'pocao' && h.uso && !bom(h.uso)) return (ieErro('#ie-uso', 'Escreva a cura como 4d4+4.'), null);
-  for (const k of ['dres', 'dimu']) if (IEB.has(k) && !h[k]) return (ieErro('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), null);
-  PWL = h.pw;
+  if (h.tp === 'arma' && xd && !/^\d*d\d+$/.test(xd)) return (erroNoEditor('#ie-xd', 'Escreva o dano extra como 1d6 ou 2d8.'), null);
+  if (h.tp === 'pocao' && h.uso && !bom(h.uso)) return (erroNoEditor('#ie-uso', 'Escreva a cura como 4d4+4.'), null);
+  for (const k of ['dres', 'dimu']) if (IEB.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), null);
+  poderesEditados = h.pw;
   const pw = pwLe();
   if (!pw) return (($('#hberr').textContent = 'Falta um dado válido em uma habilidade, como 2d4+2.'), null);
   const o = clone(h),
@@ -119,21 +119,21 @@ function eqVale() {
   const h = criacaoAberta;
   $('#hberr').textContent = '';
   document.querySelectorAll('.ieer').forEach(e => e.classList.remove('ieer'));
-  if (h.modo === 'hb' && !String(h.nome || '').trim()) return (ieErro('#ie-nome', 'Dê um nome.'), false);
+  if (h.modo === 'hb' && !String(h.nome || '').trim()) return (erroNoEditor('#ie-nome', 'Dê um nome.'), false);
   if (h.tp === 'arma') {
     const d = String(h.dado || '').trim();
     let ok = !!d;
     try {
-      parse(d);
+      leExpressao(d);
     } catch (e) {
       ok = false;
     }
-    if (!ok) return (ieErro('#ie-dado', 'Escreva o dano como 1d8 ou 2d6+1.'), false);
-    if (h.td === 'outro' && !String(h.tdo || '').trim()) return (ieErro('#ie-tdo', 'Escreva o tipo de dano.'), false);
+    if (!ok) return (erroNoEditor('#ie-dado', 'Escreva o dano como 1d8 ou 2d6+1.'), false);
+    if (h.td === 'outro' && !String(h.tdo || '').trim()) return (erroNoEditor('#ie-tdo', 'Escreva o tipo de dano.'), false);
   }
   if (h.modo !== 'hb')
-    for (const k of ['dres', 'dimu']) if (IEB.has(k) && !h[k]) return (ieErro('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), false);
-  PWL = h.pw;
+    for (const k of ['dres', 'dimu']) if (IEB.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), false);
+  poderesEditados = h.pw;
   const pw = pwLe();
   if (!pw) return (($('#hberr').textContent = 'Falta um dado válido em uma habilidade, como 2d4+2.'), false);
   h.pw = pw;

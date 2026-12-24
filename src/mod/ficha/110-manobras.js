@@ -32,7 +32,7 @@ function manUse(nm) {
     P = manInfo(f, c),
     x = MANOBRAS_DND.L.find(y => y[0] === nm);
   if (!x || !P) return;
-  const r = allRes(f, c),
+  const r = recursosDaFicha(f, c),
     sl = r.find(y => y.id === 'manobras'),
     sp = r.find(y => y.id === 'manpred');
   let usado;

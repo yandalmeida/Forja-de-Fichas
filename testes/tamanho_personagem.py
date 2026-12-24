@@ -24,7 +24,7 @@ with sync_playwright() as p:
         bt.click(); g.wait_for_timeout(200)
         ok('%d px: abre a escolha do tamanho' % largura, g.locator('#fichaTamEd select[data-ftoktam]').count() == 1)
         # simula a mesa aberta com o token deste personagem
-        E("usuarioLogado={id:'eu'};SESSAO={id:'M1',tema:{}};sesMembros.length=0;sesMembros.push({user_id:'eu',ficha_id:fichaAberta().id});MAPA.toks=new Map([['t1',{id:'t1',membro:'eu',tam:1,x:100,y:100}],['t2',{id:'t2',dono:'eu',tam:1,x:0,y:0}]]);window.__cols=[];window.tokCols=(id,c)=>(__cols.push([id,c]),Promise.resolve({}));window.mpSnap=()=>{};window.mpToksRender=()=>{};0")
+        E("usuarioLogado={id:'eu'};SESSAO={id:'M1',tema:{}};sesMembros.length=0;sesMembros.push({user_id:'eu',ficha_id:fichaAberta().id});MAPA.toks=new Map([['t1',{id:'t1',membro:'eu',tam:1,x:100,y:100}],['t2',{id:'t2',dono:'eu',tam:1,x:0,y:0}]]);window.__cols=[];window.tokCols=(id,c)=>(__cols.push([id,c]),Promise.resolve({}));window.encaixaNaGrade=()=>{};window.mpToksRender=()=>{};0")
         g.select_option('#fichaTamEd select[data-ftoktam]', '2'); g.wait_for_timeout(250)
         ok('%d px: a ficha guarda o tamanho' % largura, E("fichaAberta().tokTam") == 2 and 'Grande' in g.locator('[data-a=fichatam]:visible').first.inner_text())
         E("tamanhoSegueNaMesa(fichaAberta())")  # a mesa faz isso sozinha ao puxar os tokens (mpCarregaToks)

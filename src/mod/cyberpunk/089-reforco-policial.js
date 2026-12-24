@@ -5,7 +5,7 @@
    próximo turno. O reforço tem um Valor de Combate só (ataca e defende com ele + 1d10) e não se esquiva de balas.
    Na mesa, o chamado vai para o registro com um botão para o mestre pôr os tokens no mapa. */
 
-/* faixas: [nível mínimo, nome, Valor de Combate, PB (corpo e cabeça), PV, MOV e TCO, quantos, armas, como chegam] */
+/* faixas: [nível mínimo, nome, Valor de Combate, PB (corpo e cabeça), PV, MOVIMENTOS e TCO, quantos, armas, como chegam] */
 const CP_REFORCOS = [
   [1, 'Segurança corporativa', 8, 7, 20, 4, 4, [['Pistola Pesada', 'pistola', '3d6', 8]], 'Quatro seguranças de aluguel, a pé, de Kevlar.'],
   [3, 'Policiais de ronda', 10, 7, 25, 5, 4, [['Pistola Pesada', 'pistola', '3d6', 8]], 'Quatro policiais de patrulha em dois carros compactos, de Kevlar.'],
@@ -138,7 +138,7 @@ async function cpPoeReforco(faixa, grupos) {
   if (!dados) return;
   const [, nome, valor, pb, pv, movTco, quantos, armas] = dados;
   const centro = mpCentro();
-  const celula = mpCel();
+  const celula = tamanhoDaCelula();
   const total = quantos * Math.max(1, grupos);
   for (let i = 0; i < total; i++) {
     await mpNovoTok({

@@ -2,7 +2,7 @@
 /* só os personagens do sistema aberto: no D&D não aparecem as fichas de SW5e (e vice-versa); o Cyberpunk tem a lista dele */
 function personagensDoToken() {
   return Object.values(fichas)
-    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== RO_ID && (meuId ? f.dono === meuId : !f.dono))
+    .filter(f => !f.deleted && mundoDe(f) === modoSis() && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
 function ftokHTML(semBiblioteca) {
@@ -49,7 +49,7 @@ function ftokEdHTML(id) {
   const f = fichas[id];
   if (!f) return '';
   const a = f.tokAnel || {},
-    cor = okHex(anelCor(f) || temaCor(f), '#b3263a'),
+    cor = corSegura(anelCor(f) || temaCor(f), '#b3263a'),
     seg = (k, L, cur) =>
       `<div class="seg" style="width:auto;flex-wrap:wrap">` +
       L.map(
@@ -96,7 +96,7 @@ function ftokEdHTML(id) {
     (`<div><label for="ftc-${esc(id)}">Cor principal</label><input id="ftc-${esc(id)}" type="color" data-ftokcor="${esc(id)}" value="${cor}"` +
       ` style="min-height:44px;padding:4px">`) +
     (`</div><div><label for="ftc2-${esc(id)}">Segunda cor</label><input id="ftc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="` +
-      `${okHex(a.c2, '#f5c542')}"` +
+      `${corSegura(a.c2, '#f5c542')}"` +
       (` style="min-height:44px;padding:4px"` +
         (['duplo', 'grad', 'conico', 'tracejado', 'gira'].includes(a.e)
           ? ''
@@ -129,8 +129,8 @@ function ftokEdHTML(id) {
       ` <button class="btn sm" data-a="ftokpvadd" data-id="${esc(id)}">+ Estágio de vida</button>
  <div class="mini" style="margin-top:8px">`) +
     (`<div class="tamg"><label for="ftt-${esc(id)}">Tamanho no mapa</label>` +
-      `${tamSel(`id="ftt-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Automático (pela espécie) · ' + ({ 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamTok({ ...f, tokTam: 0 })] || 'Médio')], 'fi')}` +
-      `${tamCx(f.tokTam, 'fi')}</div>`) +
+      `${seletorDeTamanho(`id="ftt-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Automático (pela espécie) · ' + ({ 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamTok({ ...f, tokTam: 0 })] || 'Médio')], 'fi')}` +
+      `${caixaDeTamanho(f.tokTam, 'fi')}</div>`) +
     (`</div>
  <p class="mute" style="font-size:13px;margin:10px 0 0">Tudo salva na hora e aparece nas mesas em que você joga com ${esc(f.nome || 'o personagem')}.</p>
 ` +

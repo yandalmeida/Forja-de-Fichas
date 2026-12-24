@@ -55,7 +55,7 @@ function tfEdHTML() {
       `</div>`) +
     (`</div>
  <div class="mini" style="margin-top:8px"><div class="tamg"><label for="tfe-tam">Tamanho do token</label>` +
-      `${tamSel('id="tfe-tam" data-tfe="tam"', x.tam, ['', 'Não muda'], 'tf')}${tamCx(x.tam, 'tf')}</div>
+      `${seletorDeTamanho('id="tfe-tam" data-tfe="tam"', x.tam, ['', 'Não muda'], 'tf')}${caixaDeTamanho(x.tam, 'tf')}</div>
 ` +
       `  <div>`) +
     (`<label for="tfe-acao">Para transformar</label><select id="tfe-acao" data-tfe="acao">` +
@@ -86,9 +86,9 @@ function tfEdHTML() {
  <div class="mini">${num('dv', 'Visão no escuro (m)', '0')}${num('vcega', 'Percepção às cegas / ecolocalização (m)', '0')}</div>
 ` +
       ` <label>Resistências na forma</label>`) +
-    `<div class="chips">${DTIPOS.map(v => chip('res', v)).join('')}</div>
+    `<div class="chips">${TIPOS_DE_DANO.map(v => chip('res', v)).join('')}</div>
  <label>Imunidades na forma</label>` +
-    (`<div class="chips">${DTIPOS.map(v => chip('imu', v)).join('')}</div>
+    (`<div class="chips">${TIPOS_DE_DANO.map(v => chip('imu', v)).join('')}</div>
  <label>Ataques da forma</label>${(x.atq || [])
    .map(
      (a, i) =>
@@ -96,7 +96,7 @@ function tfEdHTML() {
        `<input data-tfea="${i}.n" value="${esc(a.n)}" placeholder="Ex.: Mordida" aria-label="Nome do ataque">` +
        `<button class="x" data-a="tferm" data-v="${i}" aria-label="Remover">×</button></div><div class="mini">` +
        `<div><label>Dano</label><input data-tfea="${i}.dado" value="${esc(a.dado)}" placeholder="1d6"></div><div>` +
-       `<label>Tipo</label><select data-tfea="${i}.tipo">${DTIPOS.map(d => `<option${a.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
+       `<label>Tipo</label><select data-tfea="${i}.tipo">${TIPOS_DE_DANO.map(d => `<option${a.tipo === d ? ' selected' : ''}>${d}</option>`).join('')}</select>` +
        `</div><div><label>Atributo</label><select data-tfea="${i}.attr">${[
          ['for', 'Força'],
          ['des', 'Destreza'],
@@ -137,7 +137,7 @@ async function tfToken(f, on, x) {
     if (x.tam && +x.tam !== +t.tam) {
       patch.tamo = d.tamo || +t.tam || 1;
       t.tam = +x.tam;
-      mpSnap(t);
+      encaixaNaGrade(t);
       await tokCols(t.id, { tam: t.tam, x: t.x, y: t.y });
     }
     if (x.img) MAPA.imgs2[t.id] = x.img;
@@ -148,7 +148,7 @@ async function tfToken(f, on, x) {
     const patch = { forma: undefined, tf: undefined, nome2: d.nome2o, nome2o: undefined, tamo: undefined };
     if (d.tamo) {
       t.tam = +d.tamo;
-      mpSnap(t);
+      encaixaNaGrade(t);
       await tokCols(t.id, { tam: t.tam, x: t.x, y: t.y });
     }
     await mpDadosSalva(t, patch);

@@ -1,12 +1,12 @@
 /* ================= SW5e: OFICINA =================
-   A Oficina do D&D (50-oficina) também serve o SW5e: cada criação feita no modo SW5e ganha mundo:'sw5e' (novoHB) e entra nos
+   A Oficina do D&D (50-oficina) também serve o SW5e: cada criação feita no modo SW5e ganha mundo:'sw5e' (criacaoNova) e entra nos
    catálogos como pacote 'sw5e_hb' (injectHB), que só as fichas de SW5e enxergam. Aqui ficam os valores iniciais e os pedaços
    de editor que só o SW5e tem. */
 
 /* classes do SW5e, para o editor de arquétipo e para "Classes que têm o poder" */
 const swClasses = () => Object.fromEntries(Object.entries(CLASSES).filter(([, classe]) => classe.pk === 'sw5e'));
 
-/* valores iniciais de uma criação do SW5e (completa o que novoHB já pôs) */
+/* valores iniciais de uma criação do SW5e (completa o que criacaoNova já pôs) */
 function swNovoHB(b) {
   if (b.tipo === 'sub') b.classe = 'sw_guerreiro';
   if (b.tipo === 'mag') b.esc = 'Universal';

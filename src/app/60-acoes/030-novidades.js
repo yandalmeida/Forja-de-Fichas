@@ -5,7 +5,7 @@ const NOV_T = [
   ['melhor', '⬆ Melhorias'],
   ['corrigido', '🔧 Correções']
 ];
-let NOV = null;
+let novidadesLidas = null;
 const novVisto = () => {
   try {
     return localStorage.getItem('forja.nov') || '';
@@ -35,14 +35,14 @@ async function renderNov() {
       APP_VER +
       '</div></div></section>',
     visto = novVisto();
-  if (!NOV) {
+  if (!novidadesLidas) {
     el.innerHTML = cab + '<p class="mute">Carregando…</p>';
     try {
       const q = await fetch('novidades.json?v=' + APP_VER, { cache: 'no-cache' });
       if (!q.ok) throw 0;
       const j = await q.json();
       if (!Array.isArray(j)) throw 0;
-      NOV = j;
+      novidadesLidas = j;
     } catch (e) {
       if (view === 'novidades')
         el.innerHTML =
@@ -54,7 +54,8 @@ async function renderNov() {
   let dia = '';
   el.innerHTML =
     cab +
-    NOV.filter(x => x && x.v <= APP_VER)
+    novidadesLidas
+      .filter(x => x && x.v <= APP_VER)
       .map((x, i) => {
         const nova = visto && x.v > visto,
           h = x.data !== dia ? `<h2 class="dia">${esc(novDia(x.data))}</h2>` : '';
@@ -115,7 +116,7 @@ function verMostra() {
 }
 /* na mesa, cada app diz a sua versão; o mestre vê quem está com a página antiga */
 const verDiz = () => {
-  if (SESSAO && usuarioLogado && MAPA.ch) mpSend('ver', { u: usuarioLogado.id, v: APP_VER });
+  if (SESSAO && usuarioLogado && MAPA.ch) mandaParaMesa('ver', { u: usuarioLogado.id, v: APP_VER });
 };
 function verOuve(p) {
   if (!p || !p.u) return;
@@ -126,7 +127,7 @@ function verOuve(p) {
     VERSAO_NOVA.ult = 0;
     verConfere();
   }
-  if (novo && SESSAO && view === 'sessao' && sesAba === 'mesa') renderSessao(true);
+  if (novo && SESSAO && view === 'sessao' && abaDaSessao === 'mesa') renderSessao(true);
 }
 const verAntigo = u => {
   const v = VERSAO_NOVA.outros.get(u);
@@ -155,11 +156,11 @@ window.__forja = {
   CB: COMBATE,
   danoAplica: (...a) => danoAplica(...a),
   mpToksRender: () => mpToksRender(),
-  fxPlay: e => fxPlay(e, true),
-  mpCel: () => mpCel()
+  fxPlay: e => mostraEfeitoVisual(e, true),
+  mpCel: () => tamanhoDaCelula()
 };
 async function tokApagar(ids) {
-  const L = ids.map(id => MAPA.toks.get(id)).filter(t => t && mpPode(t));
+  const L = ids.map(id => MAPA.toks.get(id)).filter(t => t && podeMexerNoToken(t));
   if (!L.length) return;
   const back = L.map(t => ({ ...t, img: MAPA.imgs[t.id] || null, img2: MAPA.imgs2[t.id] || null }));
   const r = await SUPABASE.from('sessao_tokens')
@@ -179,7 +180,7 @@ async function tokApagar(ids) {
     if (MAPA.alvos) MAPA.alvos.delete(t.id);
   });
   const entB = iniEnts()
-    .filter(e => L.some(t => !t.membro && entTem(e, t)) && moPode(e))
+    .filter(e => L.some(t => !t.membro && entradaTemToken(e, t)) && podeMexerNoObjeto(e))
     .map(e => JSON.parse(JSON.stringify(e)));
   {
     const fora = [],
@@ -195,7 +196,7 @@ async function tokApagar(ids) {
   mpSelRender();
   if (typeof mselRender === 'function') mselRender();
   renderSessaoBar();
-  desfaz((L.length > 1 ? L.length + ' tokens removidos' : '“' + esc(mpInfo(L[0]).nome || 'Token') + '” removido') + '.', async () => {
+  desfaz((L.length > 1 ? L.length + ' tokens removidos' : '“' + esc(infoDoToken(L[0]).nome || 'Token') + '” removido') + '.', async () => {
     const rows = back.map(t => {
       const o = { ...t };
       ['x', 'y', 'tam'].forEach(k => (o[k] = +o[k] || 0));
@@ -384,12 +385,12 @@ function onField(e, commit) {
         return;
       }
     }
-    iePrev();
+    previaDoItem();
     return;
   }
   if (t.dataset.ien !== undefined && criacaoAberta) {
     criacaoAberta[t.dataset.ien] = +t.value || 0;
-    iePrev();
+    previaDoItem();
     return;
   }
   if (t.dataset.hbasi !== undefined && criacaoAberta) {
@@ -976,8 +977,8 @@ document.addEventListener('change', e => {
   onField(e, true);
 });
 /* enquadramento do retrato: f.fotoPos={x,y (foco em %),z (zoom 1..3),r (largura/altura da imagem)}; sem ele, centralizado */
-let FAJ = null,
-  FAJd = null;
+let fotoEnquadrada = null,
+  arrasteDaFoto = null;
 /* sempre números (a ficha pode vir de outra pessoa na mesa) */
 function fotoP(f) {
   const p = f && f.fotoPos;
@@ -1013,7 +1014,7 @@ function fotoImg(f, st, cls, alt, src) {
   );
 }
 function fotoAjHTML(f) {
-  if (!f.foto || FAJ !== f.id) return '';
+  if (!f.foto || fotoEnquadrada !== f.id) return '';
   const p = fotoP(f) || { x: 50, y: 50, z: 1 };
   return (
     `<div class="fotoaj"><div class="fotoajq" id="fotoAj" title="Arraste para mover"><img id="fotoAjI" src="${f.foto}" alt="" draggable="false"` +
@@ -1054,12 +1055,12 @@ document.addEventListener('pointerdown', e => {
   try {
     q.setPointerCapture(e.pointerId);
   } catch (x) {}
-  FAJd = { id: e.pointerId, x0: e.clientX, y0: e.clientY, px: p.x, py: p.y, W: q.clientWidth || 180, p };
+  arrasteDaFoto = { id: e.pointerId, x0: e.clientX, y0: e.clientY, px: p.x, py: p.y, W: q.clientWidth || 180, p };
   q.classList.add('arr');
 });
 document.addEventListener('pointermove', e => {
-  if (!FAJd || e.pointerId !== FAJd.id) return;
-  const d = FAJd,
+  if (!arrasteDaFoto || e.pointerId !== arrasteDaFoto.id) return;
+  const d = arrasteDaFoto,
     p = d.p,
     r = p.r || 1,
     z = +p.z || 1,
@@ -1072,11 +1073,11 @@ document.addEventListener('pointermove', e => {
   fotoAjVer(p);
 });
 const fotoAjFim = e => {
-  if (!FAJd || e.pointerId !== FAJd.id) return;
+  if (!arrasteDaFoto || e.pointerId !== arrasteDaFoto.id) return;
   const q = $('#fotoAj');
   if (q) q.classList.remove('arr');
-  const mud = FAJd.p.x !== FAJd.px || FAJd.p.y !== FAJd.py;
-  FAJd = null;
+  const mud = arrasteDaFoto.p.x !== arrasteDaFoto.px || arrasteDaFoto.p.y !== arrasteDaFoto.py;
+  arrasteDaFoto = null;
   if (mud) fotoAjSalva();
 };
 document.addEventListener('pointerup', fotoAjFim);

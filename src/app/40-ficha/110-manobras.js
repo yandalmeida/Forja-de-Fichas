@@ -31,7 +31,7 @@ function manHTML(f, c) {
   const kn = mm.k.map(byN).filter(Boolean),
     man = kn.filter(x => x[3] !== 'postura'),
     pos = kn.filter(x => x[3] === 'postura');
-  const r = allRes(f, c),
+  const r = recursosDaFicha(f, c),
     sl = r.find(x => x.id === 'manobras'),
     sp = r.find(x => x.id === 'manpred');
   const row = x =>

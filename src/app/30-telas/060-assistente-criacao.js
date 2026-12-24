@@ -71,7 +71,7 @@ function finalAttr(d) {
 }
 const STEPS = ['Conceito', 'Origem', 'Atributos', 'Perícias', 'Equipamento'];
 const mcSoma = d => (d.mc || []).reduce((s, x) => s + (+x.n || 0), 0);
-const mainLv = d => Math.max(1, +d.nivel - mcSoma(d));
+const nivelPrincipal = d => Math.max(1, +d.nivel - mcSoma(d));
 const tOrig = d => (d.sis === '2014' ? null : tSlot(d, 'bg'));
 /* Equipamento inicial (opção A da classe) e ouro alternativo */
 const KITS = {
@@ -248,8 +248,8 @@ function perGanhos(sis, c, n, sk, primeira) {
 }
 function perGanhosAte(d) {
   const out = [];
-  const ms = mainLv(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '';
-  for (let n = 1; n <= mainLv(d); n++) perGanhos(d.sis, d.classe, n, ms, true).forEach(x => out.push(x));
+  const ms = nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '';
+  for (let n = 1; n <= nivelPrincipal(d); n++) perGanhos(d.sis, d.classe, n, ms, true).forEach(x => out.push(x));
   (d.mc || []).forEach(m => {
     if (!m.c) return;
     const s2 = +m.n >= REGRAS_DND.subNv(m.c, d.sis) ? m.sk : '';
@@ -387,7 +387,7 @@ function draftF(d) {
     mundo: d.mundo,
     packs: d.sis === 'hb' ? [] : d.packs,
     classes: [
-      { c: d.classe, n: mainLv(d), sk: mainLv(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '' },
+      { c: d.classe, n: nivelPrincipal(d), sk: nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '' },
       ...(d.mc || []).filter(x => x.c).map(x => ({ c: x.c, n: +x.n, sk: +x.n >= REGRAS_DND.subNv(x.c, d.sis) ? x.sk || '' : '' }))
     ],
     esc: d.esc || (d.esc = {}),
@@ -401,7 +401,7 @@ function draftF(d) {
 function estSlots(d) {
   if (d.sis === '2014') return [];
   const out = [];
-  [{ c: d.classe, n: mainLv(d) }, ...(d.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
+  [{ c: d.classe, n: nivelPrincipal(d) }, ...(d.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
     if ((c === 'guerreiro' && n >= 1) || ((c === 'paladino' || c === 'patrulheiro') && n >= 2)) out.push(c);
   });
   d.estilos = (d.estilos || []).slice(0, out.length);
@@ -533,7 +533,7 @@ function bgEqHTML(d) {
 }
 function asiSlots(d) {
   const out = [];
-  [{ c: d.classe, n: mainLv(d) }, ...(d.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
+  [{ c: d.classe, n: nivelPrincipal(d) }, ...(d.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
     if (!c || !CLASSES[c]) return;
     for (let l = 1; l <= n; l++) {
       if (REGRAS_DND.asiEm(c, l, d.sis)) out.push({ c, l, ep: false });
@@ -566,7 +566,7 @@ function asiAplicar(d, o) {
       if (e.a2 && e.a2 !== e.a1) o[e.a2] = Math.min(20, o[e.a2] + 1);
     }
   });
-  [{ c: d.classe, n: mainLv(d) }, ...(d.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
+  [{ c: d.classe, n: nivelPrincipal(d) }, ...(d.mc || []).map(x => ({ c: x.c, n: +x.n }))].forEach(({ c, n }) => {
     if (n >= 20 && c === 'barbaro') {
       const cap = d.sis === '2014' ? 24 : 25;
       o.for = Math.min(cap, o.for + 4);
@@ -713,7 +713,7 @@ function mcHTMLwz(d) {
     if (+l.n > 1) l.n--;
     else d.mc.pop();
   }
-  const ml = mainLv(d),
+  const ml = nivelPrincipal(d),
     livre = +d.nivel - 1 - mcSoma(d);
   return (
     `<div class="card" style="margin-top:14px"><h3>Multiclasse <span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">nível` +
@@ -965,7 +965,7 @@ function renderWz() {
   <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${optsCl(d, d.classe, 1)}</select>` +
       (`</div>
   <div><label for="w-sk">${termoDoModo('subclasse')}</label>` +
-        (mainLv(d) >= REGRAS_DND.subNv(d.classe, d.sis)
+        (nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis)
           ? `<select id="w-sk" data-w="sk" data-r>${subOpts(d.classe, d.sk, d)}</select>` +
             (d.sk === 'custom'
               ? `<input data-w="sub" value="${esc(d.sub)}" placeholder="Nome da subclasse" style="margin-top:6px" aria-label="Nome da subclasse personalizada">`
@@ -1275,9 +1275,9 @@ function criar() {
     classes: [
       {
         c: d.classe,
-        n: mainLv(d),
-        sk: mainLv(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '',
-        sub: mainLv(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? subNome(d.classe, d.sk, d.sub) : ''
+        n: nivelPrincipal(d),
+        sk: nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? d.sk : '',
+        sub: nivelPrincipal(d) >= REGRAS_DND.subNv(d.classe, d.sis) ? subNome(d.classe, d.sk, d.sub) : ''
       },
       ...(d.mc || [])
         .filter(x => x.c && +x.n > 0)
@@ -1358,7 +1358,7 @@ function criar() {
       m = d.eqModo || (k ? 'kit' : 'manual'),
       wpOf = n => {
         const x = ARMAS_DND.find(y => y[0] === n);
-        return x ? { nome: x[0], dado: wpDado(x, d.sis), tipo: x[2], flag: x[3], prof: true, bonus: 0, attr: 'auto' } : null;
+        return x ? { nome: x[0], dado: danoBaseDaArma(x, d.sis), tipo: x[2], flag: x[3], prof: true, bonus: 0, attr: 'auto' } : null;
       };
     if (m === 'kit' && k) {
       f.armadura = k.arm;

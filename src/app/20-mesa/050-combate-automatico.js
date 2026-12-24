@@ -1,27 +1,27 @@
 /* ================= COMBATE AUTOMÁTICO ================= */
 /* Guardado no token (dados.eco e dados.efs). O app do mestre processa a virada dos turnos.
    cfg.eco = economia de ações · cfg.van = vantagem por condição · cfg.efx = efeitos e durações */
-const regraLigada = k => cbTrava() && cbCfg()[k] !== false;
-const iniEntDe = t => (t ? iniEnts().find(e => entTem(e, t)) || null : null);
-const condDe = t => (t ? mpInfo(t).cond : []);
-const efsDe = t => (t && t.dados && t.dados.efs) || [];
-const condNm = k => (MP_COND.find(c => c[0] === k) || [undefined, undefined, k])[2].split(' (')[0];
+const regraLigada = k => cbTrava() && configDoCombate()[k] !== false;
+const iniEntDe = t => (t ? iniEnts().find(e => entradaTemToken(e, t)) || null : null);
+const condicoesDe = t => (t ? infoDoToken(t).cond : []);
+const efeitosDoToken = t => (t && t.dados && t.dados.efs) || [];
+const nomeDaCondicao = k => (MP_COND.find(c => c[0] === k) || [undefined, undefined, k])[2].split(' (')[0];
 const SEM_ACAO = ['incapacitado', 'atordoado', 'paralisado', 'petrificado', 'inconsciente', 'morto'];
 const incapDe = t => {
-  const L = condDe(t);
+  const L = condicoesDe(t);
   return SEM_ACAO.find(k => L.includes(k)) || '';
 };
 /* surpresa: 2024 rola a iniciativa com desvantagem; 2014 não age, não anda nem reage até o fim do primeiro turno */
 const surpDe = t => {
-  const I = iniLigada() && iniObj(),
+  const I = iniLigada() && objetoDaIniciativa(),
     e = I && iniEntDe(t);
   return !!(e && e.dados.sur && !(+(I.dados.tf || {})[e.id] || 0) && regraDe(t) === '2014');
 };
-const exaDe = t => (condDe(t).includes('exausto') ? Math.max(1, +(t.dados || {}).exa || 1) : 0);
+const exaDe = t => (condicoesDe(t).includes('exausto') ? Math.max(1, +(t.dados || {}).exa || 1) : 0);
 function regraDe(t) {
-  const f = t && mpInfo(t).f;
+  const f = t && infoDoToken(t).f;
   if (f) return f.sis === '2014' ? '2014' : '2024';
-  const L = sesMembros.map(m => mpFicha(m.user_id).f).filter(Boolean);
+  const L = sesMembros.map(m => fichaDoMembro(m.user_id).f).filter(Boolean);
   return L.length && L.every(x => x.sis === '2014') ? '2014' : '2024';
 }
 /* ataques bônus de característica que gastam um uso do recurso (o botão da ação bônus confere e gasta) */
@@ -34,43 +34,43 @@ const tokDaFicha = () => {
 
 /* ---- economia de ações ---- */
 /* a chave muda quando começa um turno da criatura: assim tudo volta sozinho, até a reação */
-function ecoK(t) {
-  const I = iniObj(),
+function idDoTurnoAtual(t) {
+  const I = objetoDaIniciativa(),
     e = iniEntDe(t);
   if (!I || !I.dados || !I.dados.on || !e || MAPA.v2 === false) return null;
   return (I.dados.cid || 'x') + '|' + (+(I.dados.tt || {})[e.id] || 0);
 }
-function ecoDe(t) {
-  const k = ecoK(t),
+function economiaDe(t) {
+  const k = idDoTurnoAtual(t),
     e = ((t && t.dados) || {}).eco;
   return k && e && e.k === k ? e : { k };
 }
-function ecoSet(t, p) {
-  const k = ecoK(t);
-  if (!k || !mpPode(t)) return;
-  fhEco(t, (t.dados || {}).eco, { ...ecoDe(t), ...p, k });
-  return mpDadosSalva(t, { eco: { ...ecoDe(t), ...p, k } });
+function gravaEconomia(t, p) {
+  const k = idDoTurnoAtual(t);
+  if (!k || !podeMexerNoToken(t)) return;
+  fhEco(t, (t.dados || {}).eco, { ...economiaDe(t), ...p, k });
+  return mpDadosSalva(t, { eco: { ...economiaDe(t), ...p, k } });
 }
-const ecoLig = t => !!(t && regraLigada('eco') && iniLigada() && ecoK(t));
-const limOn = () => regraLigada('eco') && cbCfg().lim !== false;
+const economiaLigada = t => !!(t && regraLigada('eco') && iniLigada() && idDoTurnoAtual(t));
+const limiteDeAcoesLigado = () => regraLigada('eco') && configDoCombate().lim !== false;
 /* lê na ficha quantos ataques a ação Atacar dá e de onde vêm os ataques de ação bônus */
 function ecoGasta(g, t) {
   t = t || aoeMeuTok();
-  if (!g || !t || !ecoK(t)) return;
-  const e = ecoDe(t);
+  if (!g || !t || !idDoTurnoAtual(t)) return;
+  const e = economiaDe(t);
   if (g.tp === 'atkc') {
-    ecoSet(t, { atq: Math.max(0, (+e.atq || 0) - 1) });
+    gravaEconomia(t, { atq: Math.max(0, (+e.atq || 0) - 1) });
     return;
   }
   if (g.tp === 'atk') {
-    const i = mpInfo(t);
-    ecoSet(t, { ac: (+e.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? nAtaques(i.f) : i.mon ? monMulti(i.mon).n : 100) - 1 });
+    const i = infoDoToken(t);
+    gravaEconomia(t, { ac: (+e.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? nAtaques(i.f) : i.mon ? monMulti(i.mon).n : 100) - 1 });
     return;
   }
-  if (g.tp === 'ac') ecoSet(t, { ac: (+e.ac || 0) + 1 });
-  else if (g.tp === 'bo') ecoSet(t, { bo: 1, ...(g.q > 1 ? { atq: (+e.atq || 0) + g.q - 1 } : {}) });
-  else if (g.tp === 'usa') ecoSet(t, { mu: 1 });
-  else if (g.tp === 're') ecoSet(t, { re: 1 });
+  if (g.tp === 'ac') gravaEconomia(t, { ac: (+e.ac || 0) + 1 });
+  else if (g.tp === 'bo') gravaEconomia(t, { bo: 1, ...(g.q > 1 ? { atq: (+e.atq || 0) + g.q - 1 } : {}) });
+  else if (g.tp === 'usa') gravaEconomia(t, { mu: 1 });
+  else if (g.tp === 're') gravaEconomia(t, { re: 1 });
 }
 /* regra de Recarga: eco.rcs = armas com Recarga já disparadas nesta ação */
 function recPode(f, w, go) {
@@ -79,8 +79,8 @@ function recPode(f, w, go) {
     COMBATE.recJa = false;
     return true;
   }
-  if (!cbTrava() || !cbLig('rec') || !ecoLig(t) || !iniVezTok(t) || COMBATE.viaReac || !temRecarga(f, w)) return true;
-  const e = ecoDe(t);
+  if (!cbTrava() || !cbLig('rec') || !economiaLigada(t) || !iniVezTok(t) || COMBATE.viaReac || !temRecarga(f, w)) return true;
+  const e = economiaDe(t);
   if (!((+e.atq || 0) > 0) || (e.rcs || []).filter(n => n === w.nome).length < Math.max(1, +w.q || 1)) return true;
   COMBATE.rec = { go, t: t.id };
   modal(
@@ -88,7 +88,7 @@ function recPode(f, w, go) {
       ` ação para usar com outra arma.</p>` +
       (`<div style="display:grid;gap:8px">` +
         (ecoTemAc(e) ? '<button class="btn pri" data-a="recvai" data-v="nova">Usar outra ação para disparar</button>' : '') +
-        (SESSAO.souMestre || !limOn() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : '') +
+        (SESSAO.souMestre || !limiteDeAcoesLigado() ? '<button class="btn" data-a="recvai" data-v="livre">Disparar mesmo assim</button>' : '') +
         `<button` +
         ` class="btn ghost" data-a="fechamodal">Escolher outra arma</button>`) +
       `</div>`
@@ -102,18 +102,18 @@ function ecoPede(tp, cb, o = {}) {
     cb(null);
     return;
   }
-  if (!tp || !ecoLig(t)) {
+  if (!tp || !economiaLigada(t)) {
     cb(null);
     return;
   }
-  if (sesCpr(SESSAO)) {
-    const e = ecoDe(t);
+  if (mesaEhCyberpunk(SESSAO)) {
+    const e = economiaDe(t);
     if (ecoTemAc(e)) {
       cb({ tp: 'ac' });
       return;
     }
-    if (SESSAO.souMestre || !limOn()) {
-      sesAvisoTxt('⚠ ' + mpInfo(t).nome + ' já usou a ação neste turno.');
+    if (SESSAO.souMestre || !limiteDeAcoesLigado()) {
+      sesAvisoTxt('⚠ ' + infoDoToken(t).nome + ' já usou a ação neste turno.');
       cb(null);
       return;
     }
@@ -121,11 +121,11 @@ function ecoPede(tp, cb, o = {}) {
     return;
   }
   const M = SESSAO.souMestre,
-    e = ecoDe(t),
-    inc = paraDe(t),
-    i = mpInfo(t),
+    e = economiaDe(t),
+    inc = motivoDeNaoAgir(t),
+    i = infoDoToken(t),
     quem = i.nome,
-    lim = limOn(),
+    lim = limiteDeAcoesLigado(),
     meuT = t.membro === usuarioLogado.id,
     fora = M && !iniVezTok(t) && tp !== 're';
   if (fora) tp = 're'; /* mestre agindo fora da vez da criatura = reação */
@@ -161,7 +161,7 @@ function ecoPede(tp, cb, o = {}) {
   if (!lim && M) {
     sesAvisoTxt(
       inc
-        ? '⚠ ' + quem + ' está ' + condNm(inc) + ' e não poderia agir.'
+        ? '⚠ ' + quem + ' está ' + nomeDaCondicao(inc) + ' e não poderia agir.'
         : '⚠ ' + quem + ' já usou ' + { atk: 'a ação', ac: 'a ação', bo: 'a ação bônus', re: 'a reação' }[tp] + ' neste turno.'
     );
     cb(g);
@@ -169,13 +169,19 @@ function ecoPede(tp, cb, o = {}) {
   }
   const f = meuT ? minhaFicha() : i.f,
     c = f && calc(f),
-    su = meuT && f && allRes(f, c).find(x => x.id === 'surto'),
+    su = meuT && f && recursosDaFicha(f, c).find(x => x.id === 'surto'),
     sl = su ? su.max - (+(f.res || {}).surto || 0) : 0,
     acao = tp === 'atk' || tp === 'ac',
     A_ = f ? atkInfo(f) : { bo: [] },
     bos = tp === 'atk' && !e.bo ? A_.bo : [];
   COMBATE.eco = { cb, tp, t: t.id, bos };
-  const tit = inc ? (M ? quem + ' está ' : 'Você está ') + condNm(inc) : acao ? 'Ação já usada' : tp === 'bo' ? 'Ação bônus já usada' : 'Reação já usada';
+  const tit = inc
+    ? (M ? quem + ' está ' : 'Você está ') + nomeDaCondicao(inc)
+    : acao
+      ? 'Ação já usada'
+      : tp === 'bo'
+        ? 'Ação bônus já usada'
+        : 'Reação já usada';
   const txt = inc
     ? 'Nessa condição não dá para usar ações, ações bônus nem reações.'
     : acao
@@ -204,20 +210,20 @@ const ecoMagTp = d => {
   return /rea[çc]/i.test(t) ? 're' : /b[ôo]nus/i.test(t) ? 'bo' : /^\s*(1\s*)?a[çc][ãa]o/i.test(t) ? 'ac' : null;
 };
 /* deslocamento que vale agora */
-function velDe(t) {
-  const i = mpInfo(t),
-    c = t.membro ? mpFicha(t.membro).c : null;
+function deslocamentoDe(t) {
+  const i = infoDoToken(t),
+    c = t.membro ? fichaDoMembro(t.membro).c : null;
   let v = 0;
-  if (SESSAO && sesCpr(SESSAO)) {
+  if (SESSAO && mesaEhCyberpunk(SESSAO)) {
     const L = i.cond || [];
     if (L.includes('morto')) return { v: 0, mot: 'Morto' };
     if (L.includes('agarrado')) return { v: 0, mot: 'Agarrado' };
     /* agarrado por alguém na mesa (90-cyberpunk/070): sem Movimento; é arrastado por quem agarra */
     const quemAgarra = [...MAPA.toks.values()].find(o => o.dados && o.dados.agarra === t.id);
-    if (quemAgarra) return { v: 0, mot: 'Agarrado por ' + mpInfo(quemAgarra).nome + ': sem Movimento' };
+    if (quemAgarra) return { v: 0, mot: 'Agarrado por ' + infoDoToken(quemAgarra).nome + ': sem Movimento' };
     if (L.includes('caido')) return { v: 0, mot: 'Caído: use Levantar' };
-    const vc = montDe(t);
-    if (vc && vc.dados && vc.dados.veic) return { v: (+vc.dados.mov || 20) * 2, mot: 'Dirigindo ' + mpInfo(vc).nome + ' (MOV do veículo)' };
+    const vc = montariaDe(t);
+    if (vc && vc.dados && vc.dados.veic) return { v: (+vc.dados.mov || 20) * 2, mot: 'Dirigindo ' + infoDoToken(vc).nome + ' (MOV do veículo)' };
     const mv = c && c.at ? c.at.mov : +(t.dados || {}).mov || 5;
     return { v: mv * 2, mot: c && c.ferido === 'mortal' ? 'Mortalmente ferido (−6 MOV)' : '' };
   }
@@ -225,15 +231,15 @@ function velDe(t) {
   else if (i.mon) v = Math.max(0, ...(String(i.mon.desl || '').match(/\d+(?:[.,]\d+)?/g) || []).map(x => +x.replace(',', '.')));
   if (!v && +(t.dados || {}).desl) v = +t.dados.desl;
   if (!v) v = 9;
-  efsDe(t).forEach(e => {
+  efeitosDoToken(t).forEach(e => {
     if (+e.vv) v = Math.max(v, +e.vv);
   });
   const L = i.cond,
     r14 = regraDe(t) === '2014',
     z = ['agarrado', 'contido', 'paralisado', 'petrificado', 'inconsciente', 'morto', ...(r14 ? ['atordoado'] : [])].find(k => L.includes(k));
-  if (z) return { v: 0, mot: condNm(z) };
+  if (z) return { v: 0, mot: nomeDaCondicao(z) };
   if (surpDe(t)) return { v: 0, mot: 'Surpreso' };
-  for (const e of efsDe(t)) {
+  for (const e of efeitosDoToken(t)) {
     if (e.vel0) return { v: 0, mot: e.n };
     if (e.vel) v *= +e.vel;
     if (+e.vp) v += +e.vp;
@@ -253,7 +259,7 @@ function vinculoVital(ids, p, k) {
   if (!SESSAO || !MAPA.toks) return;
   ids.forEach(id => {
     const T = MAPA.toks.get(id),
-      F_ = T && T.membro && mpFicha(T.membro);
+      F_ = T && T.membro && fichaDoMembro(T.membro);
     if (!F_ || !F_.f) return;
     const S = [...MAPA.toks.values()].find(t => t.dados && t.dados.corcelDe === F_.f.id && t.dados.corTipo);
     if (!S || p.alvos.includes(S.id) || (p.foi || []).includes(S.id) || tokQuad(S, T) > 1 || (+S.dados.hp || 0) >= (+S.dados.max || 0)) return;

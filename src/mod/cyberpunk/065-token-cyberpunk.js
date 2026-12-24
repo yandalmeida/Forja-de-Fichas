@@ -1,6 +1,6 @@
 function cpTokMeus() {
   return Object.values(fichas)
-    .filter(f => !f.deleted && ehCpr(f) && f.id !== RO_ID && (meuId ? f.dono === meuId : !f.dono))
+    .filter(f => !f.deleted && ehCpr(f) && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono))
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 }
 

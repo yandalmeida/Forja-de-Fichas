@@ -6,8 +6,8 @@
 function tipoDaArma(w) {
   const proprio = tiposDe(w.tipo || w.tipo2 || '')[0];
   if (proprio) return proprio;
-  const base = semAc(String(baseArma(w) || w.nome || '')).toLowerCase();
-  const linha = ARMAS_DND.find(x => semAc(x[0]).toLowerCase() === base);
+  const base = tiraAcentos(String(baseArma(w) || w.nome || '')).toLowerCase();
+  const linha = ARMAS_DND.find(x => tiraAcentos(x[0]).toLowerCase() === base);
   return linha ? linha[2] : '';
 }
 const TALENTOS_DE_GOLPE = [
@@ -29,7 +29,7 @@ function talentosDeGolpe(f, w, src) {
   // opções do mesmo grupo (as duas do Mestre de Escudo, as duas da Investida) valem uma vez por turno, juntas
   const usou = x => sitUsou(src, x.id) || (!!x.grupo && TALENTOS_DE_GOLPE.some(y => y.grupo === x.grupo && sitUsou(src, y.id)));
   const vale = x => (!x.tipo || x.tipo === tipo) && (!x.escudo || (f.escudo && corpo)) && (!x.corpo || corpo);
-  return TALENTOS_DE_GOLPE.filter(x => temTal(f, x.tal) && vale(x) && sitModo(f, x.id) !== 'n' && !usou(x)).map(x => ({
+  return TALENTOS_DE_GOLPE.filter(x => temTalento(f, x.tal) && vale(x) && sitModo(f, x.id) !== 'n' && !usou(x)).map(x => ({
     id: x.id,
     n: x.n,
     tp: '',
@@ -90,9 +90,9 @@ function melhorDeDuas(rola) {
 const ARMAS_DUAS_MAOS = ['alabarda', 'espada grande', 'glaive', 'machado grande', 'malho', 'pique', 'lanca de montaria'];
 const ARMAS_VERSATEIS = ['bordao', 'lanca', 'tridente', 'espada longa', 'machado de batalha', 'martelo de guerra'];
 function minimoDaArma(f, w) {
-  if (f.sis === '2014' || !temTal(f, ['armasduas']) || w.flag === 'r') return 0;
-  const base = semAc(String(baseArma(w) || w.nome || '')).toLowerCase();
-  const props = (w.props || []).map(x => semAc(String(x)).toLowerCase());
+  if (f.sis === '2014' || !temTalento(f, ['armasduas']) || w.flag === 'r') return 0;
+  const base = tiraAcentos(String(baseArma(w) || w.nome || '')).toLowerCase();
+  const props = (w.props || []).map(x => tiraAcentos(String(x)).toLowerCase());
   const grande = ARMAS_DUAS_MAOS.includes(base) || ARMAS_VERSATEIS.includes(base) || props.some(x => /duas maos|versatil/.test(x));
   return grande ? 3 : 0;
 }

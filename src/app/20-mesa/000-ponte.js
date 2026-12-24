@@ -410,8 +410,8 @@ function corcelCria(...a) {
 function cruzaMuro(...a) {
   return mesaChama('cruzaMuro', a);
 }
-function dFeito(...a) {
-  return mesaChama('dFeito', a);
+function jaResolvidos(...a) {
+  return mesaChama('jaResolvidos', a);
 }
 function dFeitoAdd(...a) {
   return mesaChama('dFeitoAdd', a);
@@ -419,8 +419,8 @@ function dFeitoAdd(...a) {
 function danoAplica(...a) {
   return mesaChama('danoAplica', a);
 }
-function danoDe(...a) {
-  return mesaChama('danoDe', a);
+function aplicaDanoDe(...a) {
+  return mesaChama('aplicaDanoDe', a);
 }
 function divPo(...a) {
   return mesaChama('divPo', a);
@@ -440,14 +440,14 @@ function efDanoMuda(...a) {
 function efDesvia(...a) {
   return mesaChama('efDesvia', a);
 }
-function efPoe(...a) {
-  return mesaChama('efPoe', a);
+function poeEfeito(...a) {
+  return mesaChama('poeEfeito', a);
 }
 function efRevida(...a) {
   return mesaChama('efRevida', a);
 }
-function efTira(...a) {
-  return mesaChama('efTira', a);
+function tiraEfeito(...a) {
+  return mesaChama('tiraEfeito', a);
 }
 function empurra(...a) {
   return mesaChama('empurra', a);
@@ -458,8 +458,8 @@ function encAbre(...a) {
 function fxCores(...a) {
   return mesaChama('fxCores', a);
 }
-function fxPlay(...a) {
-  return mesaChama('fxPlay', a);
+function mostraEfeitoVisual(...a) {
+  return mesaChama('mostraEfeitoVisual', a);
 }
 function grpSem(...a) {
   return mesaChama('grpSem', a);
@@ -494,8 +494,8 @@ function moApaga(...a) {
 function moCarrega(...a) {
   return mesaChama('moCarrega', a);
 }
-function moPode(...a) {
-  return mesaChama('moPode', a);
+function podeMexerNoObjeto(...a) {
+  return mesaChama('podeMexerNoObjeto', a);
 }
 function moSalva(...a) {
   return mesaChama('moSalva', a);
@@ -557,11 +557,11 @@ function mpRender(...a) {
 function mpSelRender(...a) {
   return mesaChama('mpSelRender', a);
 }
-function mpSend(...a) {
-  return mesaChama('mpSend', a);
+function mandaParaMesa(...a) {
+  return mesaChama('mandaParaMesa', a);
 }
-function mpSnap(...a) {
-  return mesaChama('mpSnap', a);
+function encaixaNaGrade(...a) {
+  return mesaChama('encaixaNaGrade', a);
 }
 function mpSubFecha(...a) {
   return mesaChama('mpSubFecha', a);
@@ -578,8 +578,8 @@ function mpUnsub(...a) {
 function mselRender(...a) {
   return mesaChama('mselRender', a);
 }
-function mtTxt(...a) {
-  return mesaChama('mtTxt', a);
+function textoEmMetros(...a) {
+  return mesaChama('textoEmMetros', a);
 }
 function nAtaques(...a) {
   return mesaChama('nAtaques', a);
@@ -593,8 +593,8 @@ function oaRecebe(...a) {
 function obVolta(...a) {
   return mesaChama('obVolta', a);
 }
-function paraDe(...a) {
-  return mesaChama('paraDe', a);
+function motivoDeNaoAgir(...a) {
+  return mesaChama('motivoDeNaoAgir', a);
 }
 function recMarca(...a) {
   return mesaChama('recMarca', a);
@@ -611,23 +611,23 @@ function renderSessoes(...a) {
 function rgGrava(...a) {
   return mesaChama('rgGrava', a);
 }
-function rgLe(...a) {
-  return mesaChama('rgLe', a);
+function leRegrasDaTela(...a) {
+  return mesaChama('leRegrasDaTela', a);
 }
-function rpDono(...a) {
-  return mesaChama('rpDono', a);
+function donoDaReacao(...a) {
+  return mesaChama('donoDaReacao', a);
 }
 function rpManda(...a) {
   return mesaChama('rpManda', a);
 }
-function rpPede(...a) {
-  return mesaChama('rpPede', a);
+function pedeReacao(...a) {
+  return mesaChama('pedeReacao', a);
 }
 function rsDesfaz(...a) {
   return mesaChama('rsDesfaz', a);
 }
-function rsReg(...a) {
-  return mesaChama('rsReg', a);
+function registraNoResumo(...a) {
+  return mesaChama('registraNoResumo', a);
 }
 function saqueModalHTML(...a) {
   return mesaChama('saqueModalHTML', a);
@@ -707,8 +707,8 @@ function tvManda(...a) {
 function usaEsc(...a) {
   return mesaChama('usaEsc', a);
 }
-function vanAtk(...a) {
-  return mesaChama('vanAtk', a);
+function vantagemNoAtaque(...a) {
+  return mesaChama('vantagemNoAtaque', a);
 }
 function verMembro(...a) {
   return mesaChama('verMembro', a);
@@ -716,4 +716,4 @@ function verMembro(...a) {
 function zonaVigia(...a) {
   return mesaChama('zonaVigia', a);
 }
-/* exported carregaMesa, acAbre, acQuem, ajudaFaz, alvoSet, andGrava, andModal, andares, animarObjetosHTML, aoeIniciar, atkAviso, atkInfo, atkReage, auraDados, auraFontes, auraPerto, auraPub, auraRaio, auraSvBonus, cbReacUsada, cbVezNome, cenasModalHTML, chatEnvia, cmOpc, cmPode, companheiroCria, companheiroHTML, concMinha, conjReage, corcelCria, cruzaMuro, dFeito, dFeitoAdd, danoAplica, danoDe, divPo, dsfAplica, dsfPinta, ecoTemAc, efDanoMuda, efDesvia, efPoe, efRevida, efTira, empurra, encAbre, fxCores, fxPlay, grpSem, imgGradeHTML, imgVer, iniAvanca, iniModo, iniRender, iniTira, invCria, mesaAplica, moApaga, moCarrega, moPode, moSalva, moVarios, monAntes, monMulti, monVolta, montPode, mpCarregaMeta, mpCarregaToks, mpCentro, mpDadosSalva, mpFerrFecha, mpFloat, mpFogTapa, mpGradeBoxHTML, mpMapaModalHTML, mpMundo, mpNovoTok, mpPingFx, mpRender, mpSelRender, mpSend, mpSnap, mpSubFecha, mpToksRender, mpTrocaImg, mpUnsub, mselRender, mtTxt, nAtaques, nickMembro, oaRecebe, obVolta, paraDe, recMarca, renderSessao, renderSessaoBar, renderSessoes, rgGrava, rgLe, rpDono, rpManda, rpPede, rsDesfaz, rsReg, saqueModalHTML, saques, sconcRola, sesAbrir, sesCodigo, sesDock, sesFichasAtualiza, sesPublica, sesPuxaMembros, sfxFecha, sfxPara, sqItensTxt, sqPegos, sqRecebeModal, svCon, svPedir, temRecarga, tkaPinta, tokCols, tokMonCria, tpBoxHTML, tpRender, passagensDoMapa, tvLiga, tvManda, usaEsc, vanAtk, verMembro, zonaVigia */
+/* exported carregaMesa, acAbre, acQuem, ajudaFaz, alvoSet, andGrava, andModal, andares, animarObjetosHTML, aoeIniciar, atkAviso, atkInfo, atkReage, auraDados, auraFontes, auraPerto, auraPub, auraRaio, auraSvBonus, cbReacUsada, cbVezNome, cenasModalHTML, chatEnvia, cmOpc, cmPode, companheiroCria, companheiroHTML, concMinha, conjReage, corcelCria, cruzaMuro, jaResolvidos, dFeitoAdd, danoAplica, aplicaDanoDe, divPo, dsfAplica, dsfPinta, ecoTemAc, efDanoMuda, efDesvia, poeEfeito, efRevida, tiraEfeito, empurra, encAbre, fxCores, mostraEfeitoVisual, grpSem, imgGradeHTML, imgVer, iniAvanca, iniModo, iniRender, iniTira, invCria, mesaAplica, moApaga, moCarrega, podeMexerNoObjeto, moSalva, moVarios, monAntes, monMulti, monVolta, montPode, mpCarregaMeta, mpCarregaToks, mpCentro, mpDadosSalva, mpFerrFecha, mpFloat, mpFogTapa, mpGradeBoxHTML, mpMapaModalHTML, mpMundo, mpNovoTok, mpPingFx, mpRender, mpSelRender, mandaParaMesa, encaixaNaGrade, mpSubFecha, mpToksRender, mpTrocaImg, mpUnsub, mselRender, textoEmMetros, nAtaques, nickMembro, oaRecebe, obVolta, motivoDeNaoAgir, recMarca, renderSessao, renderSessaoBar, renderSessoes, rgGrava, leRegrasDaTela, donoDaReacao, rpManda, pedeReacao, rsDesfaz, registraNoResumo, saqueModalHTML, saques, sconcRola, sesAbrir, sesCodigo, sesDock, sesFichasAtualiza, sesPublica, sesPuxaMembros, sfxFecha, sfxPara, sqItensTxt, sqPegos, sqRecebeModal, svCon, svPedir, temRecarga, tkaPinta, tokCols, tokMonCria, tpBoxHTML, tpRender, passagensDoMapa, tvLiga, tvManda, usaEsc, vantagemNoAtaque, verMembro, zonaVigia */

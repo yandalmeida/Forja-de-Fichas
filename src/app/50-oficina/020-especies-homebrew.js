@@ -32,7 +32,7 @@ function espInject(h, k) {
   const base = {
     n: nm,
     m: Math.max(0, +h.m || 9),
-    pk: pkHb(h),
+    pk: pacoteDaCriacao(h),
     pv: +h.pv || 0,
     tam: h.tam || 'Médio',
     mov,

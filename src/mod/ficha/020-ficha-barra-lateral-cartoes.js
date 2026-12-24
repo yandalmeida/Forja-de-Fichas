@@ -2,9 +2,9 @@
    No computador largo, a coluna da esquerda (fladoHTML) mostra PV, números, atributos, salvaguardas e recursos o tempo todo.
    Em telas menores, o mesmo resumo abre num quadro pelo botão "Resumo". Cartões recolhem tocando no título (guardado por aparelho).
    Textos de ajuda têm a classe .dica e só aparecem com "Dicas" ligado (PERFIL.dicas). */
-let HPV_OV = null;
-const hpvLe = () => (HPV_OV != null ? HPV_OV : ($('#hpv') || {}).value || '');
-function frAbre() {
+let valorDePvForcado = null;
+const hpvLe = () => (valorDePvForcado != null ? valorDePvForcado : ($('#hpv') || {}).value || '');
+function abreFichaRapida() {
   const f = minhaFicha();
   if (!f) {
     sesAvisoTxt('Escolha seu personagem no topo da sessão para abrir a ficha aqui.');

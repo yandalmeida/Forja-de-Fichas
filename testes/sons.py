@@ -33,7 +33,7 @@ with sync_playwright() as p:
     s.evaluate('d=>{localStorage.clear();localStorage.setItem("DB",JSON.stringify(d));localStorage.setItem("forja.sessao","S")}',db); s.close()
     G=novo('gm');G.goto('http://forja.test/?u=gm#sessao');P=novo('ana');P.goto('http://forja.test/?u=ana#sessao');B=novo('beto');B.goto('http://forja.test/?u=beto#sessao');P.wait_for_timeout(1500)
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x);W=lambda n=700:P.wait_for_timeout(n)
-    for g in(G,P,B):E(g,"sesAba='mapa';renderSessao()")
+    for g in(G,P,B):E(g,"abaDaSessao='mapa';renderSessao()")
     W(1200);E(G,"moSalva({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG'],['ie-S-beto','Beto',3,'tB','beto']].forEach(([id,n,v,tok,u])=>moSalva({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     RR=[1]
     for g in(G,P,B):E(g,"window._fila=[]");g.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     cx=lambda g:g.locator('#reaRoot').inner_text() if g.locator('#reaRoot').count() else '';bt=lambda g,n:(g.locator('#reaRoot .reao .btn:has-text("%s")'%n).first.click(timeout=4000),W(1200));nao=lambda g:(g.locator('#reaRoot .reanao').click(timeout=4000),W(1200));toast=lambda g:g.locator('#toast').inner_text()
     import math,struct,tempfile
     # todos os sons prontos: têm som, não estouram e acabam no silêncio
-    r=E(G,"""(async()=>{const o=[];for(const k in SFXB){const b=await sfxDesenha(k),y=b.getChannelData(0);let p=0,s=0,bad=0;for(const v of y){if(!isFinite(v))bad++;p=Math.max(p,Math.abs(v));s+=v*v}let f=0;for(let i=y.length-320;i<y.length;i++)f=Math.max(f,Math.abs(y[i]));let em=Math.abs(y[0]-y[y.length-1]);o.push({k,g:SFXB[k][1],p,rms:Math.sqrt(s/y.length),bad,f,em,d:b.duration})}return o})()""")
+    r=E(G,"""(async()=>{const o=[];for(const k in SONS_PRONTOS){const b=await sfxDesenha(k),y=b.getChannelData(0);let p=0,s=0,bad=0;for(const v of y){if(!isFinite(v))bad++;p=Math.max(p,Math.abs(v));s+=v*v}let f=0;for(let i=y.length-320;i<y.length;i++)f=Math.max(f,Math.abs(y[i]));let em=Math.abs(y[0]-y[y.length-1]);o.push({k,g:SONS_PRONTOS[k][1],p,rms:Math.sqrt(s/y.length),bad,f,em,d:b.duration})}return o})()""")
     ok('sons prontos',len(r)>=38,len(r));ok('todos soam',all(x['p']>.4 and x['rms']>.008 and not x['bad'] for x in r),[(x['k'],x['p'],x['rms'],x['bad']) for x in r if not(x['p']>.4 and x['rms']>.008)]);ok('nenhum estoura',all(x['p']<=.86 for x in r));ok('terminam sem corte seco',all(x['f']<.06 for x in r if x['g']!='Contínuos'),[(x['k'],round(x['f'],3)) for x in r if x['g']!='Contínuos' and x['f']>=.06]);ok('continuos emendam',all(x['em']<.25 and x['d']==8 for x in r if x['g']=='Contínuos'),[(x['k'],x['em'],x['d']) for x in r if x['g']=='Contínuos'])
     for q in(G,P,B):E(q,"window.__soa=[];0")
     E(G,"0");soa=lambda g:E(g,"window.__soa");zera=lambda:[E(q,"window.__soa=[];0") for q in(G,P,B)]

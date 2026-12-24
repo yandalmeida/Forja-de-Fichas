@@ -1,6 +1,6 @@
 /* ---- névoa (fog of war) ---- */
 function mpFogGeo() {
-  const c = mpCel(),
+  const c = tamanhoDaCelula(),
     g = gradeDoMapa(),
     w = larguraDoMapa(),
     h = alturaDoMapa();
@@ -120,7 +120,7 @@ function mpFogSalva() {
     const s = mpFogStr(),
       now = Date.now();
     MAPA.fogS = s;
-    mpSend('fog', { s });
+    mandaParaMesa('fog', { s });
     if (MAPA.and) {
       const o = OBJETOS_DA_MESA.m.get(MAPA.and);
       if (o) await andGrava({ id: o.id, dados: { ...o.dados, fog: s } });
@@ -195,7 +195,7 @@ function mpFogBoxHTML() {
 async function mpTrocaImg(tk, u) {
   MAPA.imgs[tk.id] = u || '';
   mpToksRender();
-  mpSend('dd', { id: tk.id, d: tk.dados || {}, i1: u || '' });
+  mandaParaMesa('dd', { id: tk.id, d: tk.dados || {}, i1: u || '' });
   const r = await SUPABASE.from('sessao_tokens')
     .update({ img: u || null })
     .eq('id', tk.id);
@@ -239,7 +239,7 @@ const tovConfere = () => {
     if (SESSAO && !MAPA.off) mpCarregaToks();
   }, TOV_MS + 300);
 };
-const igualJ = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const iguaisEmJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 /* junta uma linha do banco no token, sempre no mesmo objeto, para ninguém ficar com uma cópia velha na mão */
 function tokRecebe(row) {
   const a = MAPA.toks.get(row.id) || {},
@@ -263,7 +263,7 @@ function tokRecebe(row) {
       for (const k in O.d) {
         const e = O.d[k];
         if (!tovVale(e)) continue;
-        if (!igualJ(e.v, d[k])) dif = true;
+        if (!iguaisEmJson(e.v, d[k])) dif = true;
         if (e.v === undefined) delete d[k];
         else d[k] = e.v;
       }
@@ -329,7 +329,7 @@ async function mpDadosSalva(t, patch, extra) {
     const p = {},
       rm = [];
     ks.forEach(k => (patch[k] === undefined ? rm.push(k) : (p[k] = patch[k])));
-    mpSend('dd', { id, p, rm, d: (vivo || t).dados, ...(extra || {}) });
+    mandaParaMesa('dd', { id, p, rm, d: (vivo || t).dados, ...(extra || {}) });
   }
   MAPA.dq = MAPA.dq || {};
   const r = await (MAPA.dq[id] = (MAPA.dq[id] || Promise.resolve())
@@ -382,11 +382,11 @@ function dsfEnt(novo) {
 function dsfMarca(id, g, antes, depois) {
   if (!dsfOn()) return;
   if (g === 'd' && DESFAZER_DO_MESTRE.g && DESFAZER_DO_MESTRE.g.foto && DESFAZER_DO_MESTRE.g.foto.has(id)) antes = DESFAZER_DO_MESTRE.g.foto.get(id);
-  const mud = Object.keys(depois).filter(k => k !== 'zt' && k !== 'atualizado' && !igualJ(antes[k], depois[k]) && !(g === 'c' && antes[k] === undefined));
+  const mud = Object.keys(depois).filter(k => k !== 'zt' && k !== 'atualizado' && !iguaisEmJson(antes[k], depois[k]) && !(g === 'c' && antes[k] === undefined));
   if (!mud.length) return;
   const E_ = dsfEnt(),
     t = MAPA.toks.get(id),
-    nm = t ? mpInfo(t).nome : 'Token';
+    nm = t ? infoDoToken(t).nome : 'Token';
   mud.forEach(k => {
     const x = E_.it.find(i => i.id === id && i.g === g && i.k === k);
     if (x) x.d = copiaFunda(depois[k]);
@@ -407,7 +407,7 @@ function dsfPc(p) {
 }
 /* valor a gravar quando outra pessoa já mexeu de novo: PV por diferença, listas por item; o resto fica como está */
 function dsfTres(k, alvo, de, cur, max) {
-  if (igualJ(cur, de)) return [true, alvo];
+  if (iguaisEmJson(cur, de)) return [true, alvo];
   if ((k === 'hp' || k === 'temp') && [alvo, de, cur].every(v => v === undefined || isFinite(v)))
     return [true, Math.max(0, Math.min(k === 'hp' && +max ? +max : 99999, (+cur || 0) + (+alvo || 0) - (+de || 0)))];
   if (k === 'cond' || k === 'efs') {
@@ -462,13 +462,13 @@ function dsfAplica(E_, volta) {
         tokCols(id, { ...c, atualizado: new Date().toISOString() });
         if ('x' in c || 'y' in c) {
           mpTokPos(t);
-          mpSend('mv', { id, x: t.x, y: t.y });
+          mandaParaMesa('mv', { id, x: t.x, y: t.y });
         }
       }
       if (Object.keys(p).length) mpDadosSalva(t, p);
     });
-    if (E_.ini && iniObj()) {
-      const I = iniObj(),
+    if (E_.ini && objetoDaIniciativa()) {
+      const I = objetoDaIniciativa(),
         v = volta ? E_.ini.a : E_.ini.d;
       if (v && I.dados.on && I.dados.cid === v.cid) moSalva({ ...I, dados: copiaFunda(v) });
       else perd.add('turno');
@@ -551,7 +551,7 @@ function dsfFicha0(S_) {
   f.pv.atual = Math.max(0, Math.min(c.pv, p0 + a.at - d.at));
   f.pv.temp = Math.max(0, (+f.pv.temp || 0) + a.te - d.te);
   if (f.pv.atual > 0) f.morte = { s: 0, f: 0 };
-  else if (igualJ(f.morte, d.mo)) f.morte = copiaFunda(a.mo);
+  else if (iguaisEmJson(f.morte, d.mo)) f.morte = copiaFunda(a.mo);
   if ((f.conc || '') === d.co) f.conc = a.co;
   save(f);
   const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
@@ -566,7 +566,7 @@ function dsfFicha0(S_) {
 }
 function desfProcessa() {
   const M = SESSAO.souMestre,
-    fe = dFeito(),
+    fe = jaResolvidos(),
     agora = Date.now();
   [...OBJETOS_DA_MESA.m.values()]
     .filter(o => o.tipo === 'desf' && o.dados)
@@ -616,8 +616,8 @@ function mpImersivo(on) {
   } catch (e) {}
   renderSessaoBar();
   MAPA.vw.ok = false;
-  setTimeout(mpFit, 60);
-  setTimeout(mpFit, 400);
+  setTimeout(enquadraMapa, 60);
+  setTimeout(enquadraMapa, 400);
 }
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && MAPA.fsApi) {
@@ -648,7 +648,7 @@ document.addEventListener('keydown', e => {
     String(e.key).toLowerCase() === 'z' &&
     SESSAO &&
     view === 'sessao' &&
-    sesAba === 'mapa' &&
+    abaDaSessao === 'mapa' &&
     !$('#modalroot').innerHTML &&
     !(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))
   ) {
@@ -755,11 +755,11 @@ function moRender() {
   somAplica();
   climaAplica();
   relAtualiza();
-  if (view === 'sessao' && sesAba === 'mapa') mpToksRender();
+  if (view === 'sessao' && abaDaSessao === 'mapa') mpToksRender();
   iniAnuncia();
   cbAnuncia();
 }
-function moErro(e) {
+function erroNoObjeto(e) {
   const ms = (e && e.message) || '';
   /* recusa de permissão (RLS) não é tabela faltando: não desliga a mesa */
   if ((e && e.code === '42501') || /row-level security|permission denied/i.test(ms)) {
@@ -776,16 +776,16 @@ function moErro(e) {
   } else sesAvisoTxt('Não foi possível salvar: ' + ((e && e.message) || e));
 }
 /* mesmo cuidado com os objetos: o eco atrasado do que eu acabei de gravar não volta a versão antiga */
-const MOV = new Map(),
-  movVale = id => tovVale(MOV.get(id)),
+const MOVIMENTOS = new Map(),
+  movVale = id => tovVale(MOVIMENTOS.get(id)),
   movMarca = (id, meu) => {
-    const e = MOV.get(id) || { n: 0 };
+    const e = MOVIMENTOS.get(id) || { n: 0 };
     e.t = Date.now();
     if (meu) e.n++;
-    MOV.set(id, e);
+    MOVIMENTOS.set(id, e);
   },
   movSolta = id => {
-    const e = MOV.get(id);
+    const e = MOVIMENTOS.get(id);
     if (e) {
       e.n = Math.max(0, e.n - 1);
       e.t = Date.now();
@@ -805,7 +805,7 @@ function moRecebe(o) {
   }
   const a = OBJETOS_DA_MESA.m.get(o.id);
   if (movVale(o.id)) {
-    if (!a || !igualJ(a.dados, o.dados) || !!a.oculto !== !!o.oculto) movConfere();
+    if (!a || !iguaisEmJson(a.dados, o.dados) || !!a.oculto !== !!o.oculto) movConfere();
     if (a) return;
   }
   OBJETOS_DA_MESA.m.set(o.id, o);
@@ -816,12 +816,12 @@ function obGrava(rot, fn, junta) {
   const L = obLe(),
     u = L[L.length - 1],
     E_ = junta && u && u.rot === rot && Date.now() - u.t < 1200 ? u : { rot, t: Date.now(), it: new Map() };
-  OBH.g = E_;
+  DESFAZER_OBJETOS.g = E_;
   let r;
   try {
     r = fn();
   } finally {
-    OBH.g = null;
+    DESFAZER_OBJETOS.g = null;
   }
   if (E_.it.size) {
     E_.t = Date.now();
@@ -834,11 +834,11 @@ function obGrava(rot, fn, junta) {
   return r;
 }
 function obNota(id, dep) {
-  if (!OBH.g) return;
+  if (!DESFAZER_OBJETOS.g) return;
   const a = OBJETOS_DA_MESA.m.get(id),
-    x = OBH.g.it.get(id);
+    x = DESFAZER_OBJETOS.g.it.get(id);
   if (x) x.d = dep ? copiaFunda(dep) : null;
-  else OBH.g.it.set(id, { a: a ? copiaFunda(a) : null, d: dep ? copiaFunda(dep) : null });
+  else DESFAZER_OBJETOS.g.it.set(id, { a: a ? copiaFunda(a) : null, d: dep ? copiaFunda(dep) : null });
 }
 const obSo = o => o && { dados: o.dados, oculto: !!o.oculto };
 function obAplica(E_, volta) {
@@ -856,7 +856,7 @@ function obAplica_(E_, volta) {
     const alvo = volta ? x.a : x.d,
       de = volta ? x.d : x.a,
       cur = OBJETOS_DA_MESA.m.get(id) || null;
-    if (cur ? !de || !igualJ(obSo(cur), obSo(de)) : !!de) {
+    if (cur ? !de || !iguaisEmJson(obSo(cur), obSo(de)) : !!de) {
       pulou++;
       return;
     }
@@ -892,7 +892,7 @@ const obApagou = (n, um, varios) => {
 };
 async function moSalva(o) {
   if (OBJETOS_DA_MESA.off) {
-    moErro({ message: 'sessao_objs' });
+    erroNoObjeto({ message: 'sessao_objs' });
     return false;
   }
   if (MAPA.and && !MAPA.andN && !OBJETOS_DA_MESA.m.has(o.id) && AND_T.includes(o.tipo) && o.dados && o.dados.and === undefined)
@@ -905,7 +905,7 @@ async function moSalva(o) {
   movMarca(o.id, true);
   if (!ex && DESFAZER_DO_MESTRE.g && o.tipo === 'sv' && dsfOn()) DESFAZER_DO_MESTRE.g.objs.push(o.id);
   moRender();
-  if (!o.oculto) mpSend('obj', { o });
+  if (!o.oculto) mandaParaMesa('obj', { o });
   let r;
   try {
     r = ex
@@ -915,7 +915,7 @@ async function moSalva(o) {
     movSolta(o.id);
   }
   if (r && r.error) {
-    moErro(r.error);
+    erroNoObjeto(r.error);
     return false;
   }
   return true;
@@ -936,25 +936,25 @@ async function moApaga(ids) {
   });
   ids.forEach(moMata);
   ids.forEach(id => {
-    MOV.delete(id);
+    MOVIMENTOS.delete(id);
     OBJETOS_DA_MESA.m.delete(id);
-    mpSend('objdel', { id });
+    mandaParaMesa('objdel', { id });
   });
   moRender();
   const r = await SUPABASE.from('sessao_objs').delete().in('id', ids);
-  if (r && r.error) moErro(r.error);
+  if (r && r.error) erroNoObjeto(r.error);
 }
-const moPode = o => !!(SESSAO && o && (SESSAO.souMestre || o.dono === usuarioLogado.id));
+const podeMexerNoObjeto = o => !!(SESSAO && o && (SESSAO.souMestre || o.dono === usuarioLogado.id));
 const nickMembro = u => (sesMembros.find(m => m.user_id === u) || {}).nick || (SESSAO && SESSAO.mestre === u ? 'Mestre' : 'Jogador');
 
 /* ---- iniciativa ---- */
 const iniModo = () => {
-  const I = iniObj();
+  const I = objetoDaIniciativa();
   return !!(I && I.dados && (I.dados.on || I.dados.prep));
 };
 /* ---- regras de turno ---- */
 function cbVezNome() {
-  const I = iniObj(),
+  const I = objetoDaIniciativa(),
     e = I && I.dados && OBJETOS_DA_MESA.m.get(I.dados.vez);
   return e && e.dados ? e.dados.n || '?' : '?';
 }
@@ -968,7 +968,7 @@ async function iniAvanca(dir) {
   OBJETOS_DA_MESA.avz = true;
   let dg = null;
   try {
-    const I = iniObj(),
+    const I = objetoDaIniciativa(),
       L = iniEnts();
     if (!I || !L.length) return;
     const D = I.dados;
@@ -1017,13 +1017,13 @@ async function iniAvanca(dir) {
         morto =
           regraLigada('efx') &&
           T.length &&
-          T.every(t => pcMorto(t) || (!t.membro && (condDe(t).includes('morto') || (+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0))));
+          T.every(t => pcMorto(t) || (!t.membro && (condicoesDe(t).includes('morto') || (+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0))));
       if (morto && k < L.length - 1) {
         if (novo) await efTurno(pr, 'ini', volta);
         pula.push(pr.dados.n);
         continue;
       }
-      const J = iniObj();
+      const J = objetoDaIniciativa();
       if (!J) return;
       await moSalva({ ...J, dados: { ...J.dados, vez: pr.id, vp: iniPos(pr), r, tt, tf, pvp: pvpAuto() } });
       if (novo) {
@@ -1039,10 +1039,10 @@ async function iniAvanca(dir) {
       DESFAZER_DO_MESTRE.g = null;
       dg.foto = null;
       dg.t = 0;
-      const J = iniObj();
+      const J = objetoDaIniciativa();
       dg.ini.d = J && copiaFunda(J.dados);
       dg.ini.pa = cbVezNome();
-      if (igualJ(dg.ini.a, dg.ini.d)) DESFAZER_DO_MESTRE.L = DESFAZER_DO_MESTRE.L.filter(x => x !== dg);
+      if (iguaisEmJson(dg.ini.a, dg.ini.d)) DESFAZER_DO_MESTRE.L = DESFAZER_DO_MESTRE.L.filter(x => x !== dg);
       dsfPinta();
     }
     setTimeout(iniFimProcessa, 0);
@@ -1052,7 +1052,7 @@ function iniFimProcessa() {
   if (!SESSAO || !SESSAO.souMestre || OBJETOS_DA_MESA.fimOcup || OBJETOS_DA_MESA.avz) return;
   const F_ = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'fimt');
   if (!F_.length) return;
-  const I = iniObj(),
+  const I = objetoDaIniciativa(),
     av = !!(I && I.dados && I.dados.on && F_.some(o => o.dados && o.dados.vez === I.dados.vez));
   OBJETOS_DA_MESA.fimOcup = true;
   moApaga(F_.map(o => o.id));
@@ -1087,7 +1087,7 @@ function cbAnuncia() {
   renderSessaoBar();
 }
 const grpNome = t =>
-  String(mpInfo(t).nome || '')
+  String(infoDoToken(t).nome || '')
     .replace(/\s*(#?\d+|\([^)]*\)|[A-Z])$/, '')
     .trim() || 'Grupo';
 const grpTx = (b, n) => (n > 1 ? b + ' ×' + n : b).slice(0, 60);
@@ -1131,7 +1131,7 @@ const CB_OPC = [
 function iniInfo(e) {
   const t = MAPA.toks && (MAPA.toks.get(e.dados.tok) || (e.dados.u && [...MAPA.toks.values()].find(x => x.membro === e.dados.u)));
   if (!t) return { t: null, hp: '', re: '' };
-  const i = mpInfo(t),
+  const i = infoDoToken(t),
     ve = SESSAO.souMestre || i.pub;
   let hp = '';
   if ((e.dados.toks || []).length > 1) {
@@ -1143,9 +1143,9 @@ function iniInfo(e) {
     const p = Math.max(0, Math.min(100, (i.pv[0] / Math.max(1, i.pv[1])) * 100));
     hp = `<span class="inihp" title="${i.pv[0]}/${i.pv[1]} PV"><b class="${p <= 25 ? 'b' : p <= 50 ? 'm' : ''}" style="width:${p}%"></b></span>`;
   }
-  const mo = montDe(t),
+  const mo = montariaDe(t),
     re =
-      (regraLigada('eco') && ecoK(t) && ve && ecoDe(t).re ? ' <small class="mute" title="Já usou a reação">⚡ usada</small>' : '') +
+      (regraLigada('eco') && idDoTurnoAtual(t) && ve && economiaDe(t).re ? ' <small class="mute" title="Já usou a reação">⚡ usada</small>' : '') +
       (mo ? ' <small class="mute">♞ montado em ' + esc(nomeVisto(mo)) + '</small>' : '');
   return { t, hp, re };
 }
@@ -1153,7 +1153,7 @@ function iniInfo(e) {
 function mpFoca(t) {
   const mp = $('#mapa');
   if (!mp || !t) return;
-  if (SESSAO.souMestre) andVai(andDe(t));
+  if (SESSAO.souMestre) vaiAoAndar(andarDe(t));
   const q = mp.getBoundingClientRect(),
     o = $('#mpIni'),
     p = o && o.offsetWidth && !o.classList.contains('min') ? o.getBoundingClientRect() : null;
@@ -1171,7 +1171,7 @@ function mpFoca(t) {
 /* faixa do desfazer: diz o que volta, guarda o refazer até a próxima mudança e abre o histórico do mestre */
 function dsfBarra(M) {
   const u = hzUlt(),
-    r = HZR && HZR.sid === SESSAO.id && (!u || u.t <= HZR.t) ? HZR : null;
+    r = refazerPendente && refazerPendente.sid === SESSAO.id && (!u || u.t <= refazerPendente.t) ? refazerPendente : null;
   if (!u && !r) return '';
   return (
     `<div class="dsfb">` +
@@ -1189,7 +1189,7 @@ function dsfBarra(M) {
 }
 function iniHTML() {
   if (!SESSAO) return '';
-  const I = iniObj(),
+  const I = objetoDaIniciativa(),
     on = !!(I && I.dados && I.dados.on),
     prep = !on && iniModo(),
     M = SESSAO.souMestre,
@@ -1218,13 +1218,13 @@ function iniHTML() {
   const L = iniEnts(),
     vez = on ? I.dados.vez : null,
     meu = L.find(e => e.dados.u === usuarioLogado.id),
-    temFicha = !!mpFicha(usuarioLogado.id).c,
+    temFicha = !!fichaDoMembro(usuarioLogado.id).c,
     trava = cbTrava(),
     cfg = M && MAPA.iniCfg,
     eco = on ? ecoHTML() : '',
     tab = on && MAPA.iniTab !== 'ordem' ? 'turno' : 'ordem';
   const lin = e => {
-    const pode = moPode(e),
+    const pode = podeMexerNoObjeto(e),
       X = iniInfo(e);
     return (
       `<div class="inil${e.id === vez ? ' on' : ''}${e.oculto ? ' oc' : ''}"><span class="iniv">` +
@@ -1236,7 +1236,7 @@ function iniHTML() {
         `${e.id === vez ? '▶ ' : ''}${esc(e.dados.n || '?')}${e.oculto ? ' <span class="mute">(oculto)</span>' : ''}` +
         (e.dados.sur && (!on || (+I.dados.r || 1) === 1) ? ' <small class="surp">surpreso</small>' : '') +
         `${(() => {
-          const f = e.dados.u && mpFicha(e.dados.u).f;
+          const f = e.dados.u && fichaDoMembro(e.dados.u).f;
           if (!f || (+f.pv.atual || 0) > 0) return '';
           if (ehCpr(f)) return f.cp.morto ? ' 💀' : ' <small class="mute">⚠ mortalmente ferido</small>';
           const m = f.morte || {};
@@ -1273,7 +1273,7 @@ function iniHTML() {
         (`</button>` +
           (trava
             ? CB_GRP.map(([g, ks0]) => {
-                const ks = sesCpr(SESSAO) ? ks0.filter(q => ['eco', 'lim', 'par', 'luz', 'grp', 'pvp'].includes(q)) : ks0;
+                const ks = mesaEhCyberpunk(SESSAO) ? ks0.filter(q => ['eco', 'lim', 'par', 'luz', 'grp', 'pvp'].includes(q)) : ks0;
                 return ks.length
                   ? `<h4 class="cfgt">${g}</h4><div class="cfgl sw">` +
                       ks
@@ -1359,7 +1359,7 @@ function iniHTML() {
           ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="inimapa" title="Rola para todos os tokens` +
             ` do mapa que ainda não estão na lista">🎲 Rolar pelo mapa</button>` +
             (`<button class="btn sm" data-a="iniaddab" aria-expanded="${!!MAPA.iniAdd}">+ Outro</button>` +
-              (sesCpr(SESSAO) ? '' : '<button class="btn sm" data-a="covabre" title="Ações de covil: agem na iniciativa 20">+ Covil</button>') +
+              (mesaEhCyberpunk(SESSAO) ? '' : '<button class="btn sm" data-a="covabre" title="Ações de covil: agem na iniciativa 20">+ Covil</button>') +
               `</div>` +
               (MAPA.iniAdd
                 ? `<div class="expr" style="margin-top:6px"><input id="ini-n" placeholder="Nome" aria-label="Nome para adicionar" maxlength="40">` +
@@ -1376,7 +1376,7 @@ function iniHTML() {
 const covObj = () => SESSAO && OBJETOS_DA_MESA.m.get('cov-' + SESSAO.id),
   covEnt = () => 'ie-cov-' + SESSAO.id;
 function covHTML() {
-  const I = iniObj(),
+  const I = objetoDaIniciativa(),
     o = covObj();
   if (!I || !I.dados || I.dados.vez !== covEnt()) return '';
   const L = (o && o.dados.L) || [],
@@ -1503,7 +1503,7 @@ function encCalc(sis, pcs, L) {
 const encPcs = () => {
   const L = sesMembros
     .filter(m => m.user_id !== SESSAO.mestre)
-    .map(m => mpFicha(m.user_id).f)
+    .map(m => fichaDoMembro(m.user_id).f)
     .filter(Boolean)
     .map(nivelDaFicha)
     .filter(Boolean);
@@ -1519,14 +1519,15 @@ function encTodos() {
 }
 const encNd = x => (String(x).includes('/') ? 1 / +String(x).split('/')[1] : +x || 0);
 function encBuscaHTML() {
-  const q = semAc(ENCONTRO.q).trim(),
+  const q = tiraAcentos(ENCONTRO.q).trim(),
     m = q.match(/\bnd\s*(\d+(?:\/\d)?)/),
     t = q.replace(/\bnd\s*\S*/, '').trim(),
     nv = ENCONTRO.pcs.length ? ENCONTRO.pcs.reduce((a, b) => a + b, 0) / ENCONTRO.pcs.length : 1;
-  const ini = h => ((' ' + semAc(h.nome)).includes(' ' + t) ? 1 : 0),
+  const ini = h => ((' ' + tiraAcentos(h.nome)).includes(' ' + t) ? 1 : 0),
     L = encTodos()
       .filter(
-        ([, h]) => (!m || String(h.nd) === m[1]) && (!t || semAc(h.nome + ' ' + (h.en || '') + ' ' + (h.tipoM || '')).includes(t)) && (q || encNd(h.nd) <= nv)
+        ([, h]) =>
+          (!m || String(h.nd) === m[1]) && (!t || tiraAcentos(h.nome + ' ' + (h.en || '') + ' ' + (h.tipoM || '')).includes(t)) && (q || encNd(h.nd) <= nv)
       )
       .sort((a, b) => b[2] - a[2] || (t ? ini(b[1]) - ini(a[1]) : 0) || (q ? 0 : encNd(b[1].nd) - encNd(a[1].nd)) || a[1].nome.localeCompare(b[1].nome, 'pt'))
       .slice(0, 40);
@@ -1578,9 +1579,9 @@ function encHTML() {
   if (!ENCONTRO.sis)
     ENCONTRO.sis =
       sesMembros
-        .map(m => mpFicha(m.user_id).f)
+        .map(m => fichaDoMembro(m.user_id).f)
         .filter(Boolean)
-        .every(f => f.sis === '2014') && sesMembros.some(m => mpFicha(m.user_id).f)
+        .every(f => f.sis === '2014') && sesMembros.some(m => fichaDoMembro(m.user_id).f)
         ? '2014'
         : '2024';
   if (!ENCONTRO.pcs) ENCONTRO.pcs = encPcs();
@@ -1645,7 +1646,7 @@ function iniTokBt(t) {
       (t.membro === usuarioLogado.id ? 'Entrar na iniciativa' : 'Pôr na iniciativa') +
       `</button>`
     );
-  const sai = moPode(e) && (SESSAO.souMestre || !iniLigada());
+  const sai = podeMexerNoObjeto(e) && (SESSAO.souMestre || !iniLigada());
   return sai
     ? `<button class="btn sm" data-a="initoksai" data-v="${esc(t.id)}" title="Está na iniciativa. Toque para tirar" aria-label="Iniciativa` +
         ` ${esc(e.dados.v)}. Tirar da iniciativa">⚔ Iniciativa ${esc(e.dados.v)} ×</button>`
@@ -1656,7 +1657,7 @@ function grpSem(e, ids) {
   const L = (e.dados.toks || []).filter(id => !ids.includes(id) && MAPA.toks.has(id));
   if (!L.length) return null;
   const t = MAPA.toks.get(L[0]);
-  return { ...e, dados: { ...e.dados, toks: L, tok: L[0], n: L.length > 1 ? grpTx(grpNome(t), L.length) : mpInfo(t).nome } };
+  return { ...e, dados: { ...e.dados, toks: L, tok: L[0], n: L.length > 1 ? grpTx(grpNome(t), L.length) : infoDoToken(t).nome } };
 }
 /* rola para um token; null = personagem sem ficha disponível */
 function cpIniTok(t) {
@@ -1665,7 +1666,7 @@ function cpIniTok(t) {
     b = 0,
     s = 0;
   if (t.membro) {
-    const F_ = mpFicha(t.membro);
+    const F_ = fichaDoMembro(t.membro);
     if (!F_.f) return null;
     ref = F_.c.at.ref;
     b = cpIniBonus(F_.f);
@@ -1676,19 +1677,24 @@ function cpIniTok(t) {
     T = [['REF', ref], ...(b ? [['Kerenzikov', b]] : []), ...(s ? [['Reação de Iniciativa', s]] : [])];
   return {
     o: t.membro
-      ? { id: 'ie-' + SESSAO.id + '-' + t.membro, tipo: 'ie', dono: t.membro, dados: { n: mpInfo(t).nome, v, d: ref, tok: t.id, u: t.membro } }
-      : { id: 'ie-' + t.id, tipo: 'ie', oculto: !!t.oculto, dados: { n: mpInfo(t).nome, v, d: ref, tok: t.id } },
+      ? { id: 'ie-' + SESSAO.id + '-' + t.membro, tipo: 'ie', dono: t.membro, dados: { n: infoDoToken(t).nome, v, d: ref, tok: t.id, u: t.membro } }
+      : { id: 'ie-' + t.id, tipo: 'ie', oculto: !!t.oculto, dados: { n: infoDoToken(t).nome, v, d: ref, tok: t.id } },
     R_: { v, det: cpConta({ d: [n], total: v }, T) }
   };
 }
 function iniDoTok(t) {
-  if (sesCpr(SESSAO)) return cpIniTok(t);
+  if (mesaEhCyberpunk(SESSAO)) return cpIniTok(t);
   if (t.membro) {
-    const F_ = mpFicha(t.membro);
+    const F_ = fichaDoMembro(t.membro);
     if (!F_.c) return null;
     const R_ = iniRola(F_.c.ini, F_.c.iniVant, t);
     return {
-      o: { id: 'ie-' + SESSAO.id + '-' + t.membro, tipo: 'ie', dono: t.membro, dados: { n: mpInfo(t).nome, v: R_.v, d: F_.c.m.des, tok: t.id, u: t.membro } },
+      o: {
+        id: 'ie-' + SESSAO.id + '-' + t.membro,
+        tipo: 'ie',
+        dono: t.membro,
+        dados: { n: infoDoToken(t).nome, v: R_.v, d: F_.c.m.des, tok: t.id, u: t.membro }
+      },
       R_
     };
   }
@@ -1696,7 +1702,7 @@ function iniDoTok(t) {
     h = mon ? { ...MON0(), ...mon, at: { ...MON0().at, ...(mon.at || {}) } } : null,
     R_ = iniRola(h ? monIni(h) : 0, false, t);
   return {
-    o: { id: 'ie-' + t.id, tipo: 'ie', oculto: !!t.oculto, dados: { n: mpInfo(t).nome, v: R_.v, d: h ? modificadorDoMonstro(h, 'des') : 0, tok: t.id } },
+    o: { id: 'ie-' + t.id, tipo: 'ie', oculto: !!t.oculto, dados: { n: infoDoToken(t).nome, v: R_.v, d: h ? modificadorDoMonstro(h, 'des') : 0, tok: t.id } },
     R_
   };
 }
@@ -1725,12 +1731,12 @@ function iniRender() {
 function minhasCondicoesNaVez() {
   const t = aoeMeuTok();
   if (!t) return [];
-  return condDe(t)
+  return condicoesDe(t)
     .filter(k => k !== 'concentrando')
-    .map(condNm);
+    .map(nomeDaCondicao);
 }
 function iniAnuncia() {
-  const I = iniObj(),
+  const I = objetoDaIniciativa(),
     v = I && I.dados.on ? I.dados.vez + '|' + (I.dados.r || 1) : null;
   if (OBJETOS_DA_MESA.vez === undefined) {
     OBJETOS_DA_MESA.vez = v;
@@ -1801,8 +1807,8 @@ function piscarTick(ant, atu) {
 }
 function iniRola(mod, adv, t) {
   const V = vanTeste(t, 'ini'),
-    m = vanM(V, adv, false),
+    m = juntaVantagem(V, adv, false),
     r = rollExpr(m > 0 ? '2d20kh1' : m < 0 ? '2d20kl1' : '1d20');
   mod += V.pen;
-  return { v: r.total + mod, det: r.det + ' ' + comSinal(mod) + (vanTxt(V) ? ' · ' + vanTxt(V) : '') };
+  return { v: r.total + mod, det: r.det + ' ' + comSinal(mod) + (textoDaVantagem(V) ? ' · ' + textoDaVantagem(V) : '') };
 }
