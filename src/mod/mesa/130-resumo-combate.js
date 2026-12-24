@@ -617,6 +617,7 @@ function svExtra(V, t, sv) {
         if (mg && /^resist[êe]ncia [àa] magia/i.test(x.n || '')) vv(String(x.n).replace(/\s*\(.*/, ''));
       });
     if (d.elev && d.elev === t.id) V.d.push('Magia Elevada');
+    if (mg && golpeMisticoVale(t, d.src)) V.d.push('Golpe Místico'); // Cavaleiro Arcano (40-ficha/192)
     const f = i.f;
     if (f) {
       const T = trOf(f);

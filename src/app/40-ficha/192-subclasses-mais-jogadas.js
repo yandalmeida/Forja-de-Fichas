@@ -129,6 +129,61 @@ function mantoDeInspiracao() {
   );
 }
 
+/* Tabela do Surto de Magia Selvagem: 50 faixas de 2 no d100. Resumo com palavras nossas (o mestre confere os detalhes). */
+const SURTO_SELVAGEM = [
+  'Por 1 minuto, role de novo nesta tabela no começo de cada um dos seus turnos (ignore este resultado nas próximas).',
+  'Por 1 minuto, você enxerga criaturas invisíveis que estejam à vista.',
+  'Um elemental do ar, da água, do fogo ou da terra (à escolha do mestre) aparece perto e fica do seu lado por 1 minuto.',
+  'Você conjura Bola de Fogo de 3º círculo centrada em você mesmo.',
+  'Você conjura Míssil Mágico de 5º círculo.',
+  'Role um d10: sua altura muda tantos centímetros vezes 2,5 (ímpar encolhe, par cresce).',
+  'Você conjura Confusão centrada em você mesmo.',
+  'Por 1 minuto, recupera 5 PV no começo de cada um dos seus turnos.',
+  'Uma barba de penas cresce no seu rosto até o próximo espirro, quando todas as penas voam.',
+  'Você conjura Graxa centrada em você mesmo.',
+  'Criaturas têm desvantagem na próxima salvaguarda contra a próxima magia sua com salvaguarda, durante 1 minuto.',
+  'Sua pele fica azul vibrante até alguém desfazer com Remover Maldição.',
+  'Um terceiro olho aparece na sua testa por 1 minuto: vantagem em testes de Sabedoria (Percepção) pela visão.',
+  'Por 1 minuto, todas as suas magias com tempo de 1 ação passam a levar só 1 ação bônus.',
+  'Você se teletransporta até 18 m para um espaço livre que consiga ver.',
+  'Você vai para o Plano Astral até o fim do seu próximo turno e volta ao mesmo lugar (ou ao mais perto livre).',
+  'Maximize o dano da próxima magia de dano que você conjurar no próximo minuto.',
+  'Role um d10: sua idade muda tantos anos (ímpar rejuvenesce, par envelhece, nunca abaixo de 1 ano).',
+  '1d6 flumphs aparecem a até 18 m, com medo de você, por 1 minuto.',
+  'Você recupera 2d10 PV.',
+  'Você vira um vaso de planta até o começo do seu próximo turno; qualquer dano no vaso acaba com a transformação.',
+  'Por 1 minuto, você pode se teletransportar até 6 m com uma ação bônus em cada turno.',
+  'Você conjura Levitação em você mesmo.',
+  'Um unicórnio controlado pelo mestre aparece a até 1,5 m e some depois de 1 minuto.',
+  'Você não consegue falar por 1 minuto; quando tenta, saem bolhas cor-de-rosa da boca.',
+  'Um escudo espectral flutua perto de você por 1 minuto: +2 na CA e imune a Míssil Mágico.',
+  'Por 5 dias, você é imune a se embriagar com qualquer bebida alcoólica.',
+  'Seu cabelo cai, mas volta a crescer em 24 horas.',
+  'Por 1 minuto, todo objeto inflamável que você tocar (e que ninguém esteja segurando) pega fogo.',
+  'Você recupera o espaço de magia de menor círculo que já gastou.',
+  'Por 1 minuto, você precisa gritar sempre que falar.',
+  'Você conjura Névoa Obscurecente centrada em você mesmo.',
+  'Até três criaturas à sua escolha a até 9 m sofrem 4d10 de dano elétrico.',
+  'Você fica amedrontado pela criatura mais próxima até o fim do seu próximo turno.',
+  'Toda criatura a até 9 m de você fica invisível por 1 minuto (atacar ou conjurar desfaz para quem fizer).',
+  'Você ganha resistência a todo dano por 1 minuto.',
+  'Uma criatura aleatória a até 18 m fica envenenada por 1d4 horas.',
+  'Você brilha com luz plena num raio de 9 m por 1 minuto; quem terminar o turno a até 1,5 m e conseguir ver fica cego até o fim do próximo turno.',
+  'Você conjura Metamorfose em você mesmo; se falhar na salvaguarda, vira uma ovelha pela duração.',
+  'Borboletas e pétalas de flor ilusórias flutuam a até 3 m de você por 1 minuto.',
+  'Você pode fazer mais uma ação agora mesmo.',
+  'Toda criatura a até 9 m de você sofre 1d10 de dano necrótico, e você recupera PV igual ao total causado.',
+  'Você conjura Reflexos.',
+  'Você conjura Voo numa criatura aleatória a até 18 m.',
+  'Você fica invisível até o fim do seu próximo turno (ou até atacar ou conjurar).',
+  'Se você morrer no próximo minuto, volta à vida na hora, como se fosse Reencarnação.',
+  'Seu tamanho sobe uma categoria por 1 minuto.',
+  'Você e toda criatura a até 9 m ficam vulneráveis a dano perfurante por 1 minuto.',
+  'Uma música etérea e suave acompanha você por 1 minuto.',
+  'Você recupera todos os pontos de feitiçaria gastos.'
+];
+const efeitoDoSurto = d100 => SURTO_SELVAGEM[Math.min(49, Math.floor((Math.max(1, d100) - 1) / 2))];
+
 /* Surto de Magia Selvagem (feiticeiro Magia Selvagem, 1º em 2014 / 3º em 2024): depois de conjurar uma magia de 1º círculo ou mais
    com espaço, rola um d20 (2024: o surto vem no 20; 2014: no 1, se o mestre pedir a rolagem). Chamada por doCast. */
 function surtoSelvagem(f) {
@@ -138,7 +193,7 @@ function surtoSelvagem(f) {
   const surto = v14 ? d20 === 1 : d20 === 20;
   if (!surto) return toast2('Magia Selvagem: d20 = ' + d20 + ', sem surto.');
   const d100 = rnd(100);
-  const tx = 'Surto de Magia Selvagem! d20 = ' + d20 + ' · d100 = ' + d100 + ': veja o efeito na tabela da subclasse.';
+  const tx = 'Surto de Magia Selvagem! d20 = ' + d20 + ' · d100 = ' + d100 + ': ' + efeitoDoSurto(d100);
   toast2(tx);
   if (SES) sesAvisoTxt('🌀 ' + esc(f.nome || 'Feiticeiro') + ': ' + tx);
 }
@@ -255,6 +310,57 @@ function espiritoDoUrso() {
       '. Na aura: vantagem em testes e salvaguardas de FOR.'
   );
 }
+
+/* Espírito do Falcão e do Unicórnio (druida Pastor, 2014, 2º): gastam o Espírito Totêmico e ficam valendo até o fim do combate
+   (f.dmgX.falcao / f.dmgX.unicornio; 195-fim-de-combate desliga). Só um espírito por vez. */
+const ESPIRITOS_DO_PASTOR = {
+  falcao: [
+    '🪶',
+    'Espírito do Falcão',
+    'na aura de 9 m, o druida pode usar a reação para dar vantagem num ataque contra uma criatura na aura; vantagem em Percepção pela visão'
+  ],
+  unicornio: [
+    '✨',
+    'Espírito do Unicórnio',
+    'cada magia de cura com espaço também cura, em nível de druida, os aliados escolhidos na aura de 9 m; vantagem para achar criaturas na aura'
+  ]
+};
+function espiritoDoPastor(animal) {
+  const f = F();
+  if (!f || !ehSub(f, 'druida', 'pastor', 2, 99) || !ESPIRITOS_DO_PASTOR[animal]) return;
+  const espirito = recursoPorNome(f, ['Espírito Totêmico']);
+  if (!espirito || (+(f.res || {})[espirito.id] || 0) >= espirito.max) return toast2('O Espírito Totêmico já foi usado neste descanso.');
+  const [icone, nome, efeito] = ESPIRITOS_DO_PASTOR[animal];
+  gastaRecurso(espirito.id);
+  upd(g => {
+    g.dmgX = { ...(g.dmgX || {}), falcao: animal === 'falcao', unicornio: animal === 'unicornio' };
+  });
+  const tx = icone + ' ' + nome + ': ' + efeito + '.';
+  if (SES) sesAvisoTxt(esc(f.nome || 'Druida') + ' chama o ' + esc(tx));
+  toast2(tx);
+}
+
+/* Unicórnio: depois de uma magia de cura com espaço, cada aliado a até 9 m (fora o próprio alvo da magia, que já foi curado)
+   recebe PV iguais ao nível de druida. Chamada por doCast (mod/ficha/160-magias), junto do Cálice. */
+function curaDoUnicornio(f, jaCurados = []) {
+  if (!SES || !f || !(f.dmgX || {}).unicornio || !ehSub(f, 'druida', 'pastor', 2, 99)) return;
+  const eu = tokDaFicha();
+  if (!eu) return;
+  const valor = nvCl(f, 'druida');
+  const feridos = aliadosPerto(9).filter(t => !jaCurados.includes(t.id) && (mpInfo(t).pv || [1, 1])[0] < (mpInfo(t).pv || [1, 1])[1]);
+  if (!feridos.length) return;
+  feridos.forEach(t => danoDe(eu.id, t.id, valor, '', 'Espírito do Unicórnio', true));
+  sesAvisoTxt('✨ Espírito do Unicórnio: +' + valor + ' PV para ' + esc(feridos.map(t => nomeVisto(t)).join(', ')) + '.');
+}
+
+/* Golpe Místico (guerreiro Cavaleiro Arcano, 10º, 2014 e 2024): quem ele acerta com arma fica marcado (efeito com gm) até o fim
+   do próximo turno dele; nesse tempo, a salvaguarda contra uma magia dele tem desvantagem (svExtra, mod/mesa/130).
+   Chamada pela rolagem de ataque com arma (10-nucleo/090-dados), com os alvos acertados. */
+function golpeMisticoMarca(f, src, acertados) {
+  if (!SES || !src || !acertados || !acertados.length || !ehSub(f, 'guerreiro', 'cavaleiro', 10, 10)) return;
+  condPede(acertados.slice(), [], 'Golpe Místico', { src: src.id, n: 1, q: 'fim', anc: 'src', gm: 1 });
+}
+const golpeMisticoVale = (t, srcId) => !!srcId && efsDe(t).some(e => e.gm && e.src === srcId);
 
 /* Santuário Crepuscular (clérigo Crepúsculo, Canalizar Divindade, 2º): esfera de 9 m por 1 minuto; quem termina o turno nela ganha
    1d6 + nível de clérigo de PV temporários (ou encerra amedrontado/enfeitiçado). Aqui: aplica na hora aos aliados a até 9 m;
@@ -403,7 +509,11 @@ function botoesExtrasDoRecurso(f, r, restam) {
   if (r.id === 'forma' && ehSub(f, 'druida', 'terra', 99, 3))
     return `<button class="btn sm" data-a="ajudaterra"${desligado} title="Esfera de 3 m: CON ou dano necrótico; um aliado nela se cura">Ajuda da Terra</button>`;
   if (r.n === 'Espírito Totêmico' && ehSub(f, 'druida', 'pastor', 2, 99))
-    return `<button class="btn sm" data-a="espurso"${desligado} title="Urso: PV temporários para os aliados na aura">Urso</button>`;
+    return (
+      `<button class="btn sm" data-a="espurso"${desligado} title="Urso: PV temporários para os aliados na aura">Urso</button>` +
+      `<button class="btn sm" data-a="esppastor" data-v="falcao"${desligado} title="Falcão: reação para dar vantagem num ataque na aura">Falcão</button>` +
+      `<button class="btn sm" data-a="esppastor" data-v="unicornio"${desligado} title="Unicórnio: magias de cura também curam a aura">Unicórnio</button>`
+    );
   if (r.id === 'insp' && ehSub(f, 'bardo', 'glamour', 3, 3))
     return `<button class="btn sm" data-a="mantoinsp"${desligado} title="PV temporários para até CAR criaturas a até 18 m">Manto</button>`;
   return '';
@@ -412,6 +522,9 @@ function botoesExtrasDoRecurso(f, r, restam) {
 Object.assign(act, {
   espurso() {
     espiritoDoUrso();
+  },
+  esppastor(b) {
+    espiritoDoPastor(b.dataset.v);
   },
   ajudaterra() {
     ajudaDaTerra();
@@ -460,4 +573,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

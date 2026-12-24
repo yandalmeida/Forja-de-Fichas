@@ -246,6 +246,8 @@ function rollD20(label, bonus, extra) {
         de: label.replace(/^Ataque( mágico)? · /, '')
       };
     if (after && extra.sitW && fichas[extra.sitF]) after.minArma = minimoDaArma(fichas[extra.sitF], extra.sitW); // 40-ficha/065
+    // Golpe Místico (Cavaleiro Arcano): quem foi acertado com arma tem desvantagem na próxima salvaguarda contra magia dele (40-ficha/192)
+    if (extra.sitW && src && hits.length && fichas[extra.sitF] && typeof golpeMisticoMarca === 'function') golpeMisticoMarca(fichas[extra.sitF], src, hits);
     if (after && extra.sitW && src && fichas[extra.sitF]) {
       const fS = fichas[extra.sitF];
       if (hits.length) {
