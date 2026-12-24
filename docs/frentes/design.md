@@ -44,7 +44,7 @@ fundos animados podem ser mais leves no celular.
 - **Cores:** `--ok` (verde de acerto/cura com contraste nos dois temas); `--acc` do D&D escuro virou `#ea5567`. Botão dentro de título usa a letra de texto.
 - **Aviso de versão nova** no canto de baixo no computador.
 
-### Avisos e telas vazias (conta 1, 24/12/2026, esperando o ok do dono para publicar)
+### Avisos e telas vazias (conta 1, 24/12/2026)
 - **Avisos:** `show()` trata como aviso os sinais de `SINAIS_DE_AVISO` (✓, —, ✗, !...): cartão pequeno (`.toast.aviso`) e nada no Histórico. `toast2` sem título.
 - **Nova ficha:** nome e jogador numa linha (`.wzNome`); classe, subclasse, nível e espécie na outra (`.wzEscolhas`).
 - **Oficina vazia:** exemplo pronto por tipo (`50-oficina/045-exemplos.js`, `EXEMPLOS_DA_OFICINA`, `act.ofexemplo`); abre no editor e só salva se a pessoa salvar.
