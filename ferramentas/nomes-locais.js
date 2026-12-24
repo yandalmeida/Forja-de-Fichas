@@ -45,9 +45,42 @@ const DEVOLVE = {
   elemento: '$',
   regras: 'regrasDaMesa',
   montaria: 'montariaDe',
+  rolagem: 'rolaExpressao cpRolaDado',
+  opcoes: 'opcoesDeFeitico escOpcoes escGrupos situacaoOpcoes',
+  usos: 'usosDoMonstro',
+  limite: 'limiteDeMovimento',
+  manobra: 'manobraInfo',
+  petiscos: 'contaDosPetiscos',
+  ataque: 'contaDoAtaque',
+  entradas: 'entradasDaIniciativa',
+  magiaDoLivro: 'magiaDoCatalogo',
+  conta: 'contaDaMagia',
+  pericia: 'cpPericiaDe',
+  ponto: 'pontoNoMapa',
+  condicoes: 'condicoesDe',
+  veiculo: 'veiculoDoCatalogo',
+  efeitos: 'efeitosDoToken',
+  estado: 'estadoDo',
+  almanaque: 'leAlmanaque',
+  pedacos: 'rotaDoTomo',
+  extras: 'extrasDoAtaque',
   tracos: 'tracosDe'
 };
 const FUNCAO = new Map(Object.entries(DEVOLVE).flatMap(([papel, nomes]) => nomes.split(' ').map(n => [n, papel])));
+
+/* abreviações que o código usa sempre com o mesmo sentido */
+const ABREVIACOES = { tx: 'texto', nm: 'nome', tk: 'token', tp: 'tipo', mx: 'maximo', lv: 'nivel', ed: 'edicao', tt: 'titulo', qt: 'quantidade' };
+/* L que nasce como lista, h que nasce como texto de HTML */
+function peloJeito(v) {
+  if (Object.hasOwn(ABREVIACOES, v.name)) return ABREVIACOES[v.name];
+  const def = v.defs[0];
+  const inicio = def.type === 'Variable' && semCadeia(def.node.init);
+  if (!inicio) return null;
+  const metodo = inicio.type === 'CallExpression' && inicio.callee.type === 'MemberExpression' && inicio.callee.property.name;
+  if (v.name === 'L' && (inicio.type === 'ArrayExpression' || /^(filter|map|flatMap|slice|sort|concat|entries|values|keys)$/.test(metodo))) return 'lista';
+  const textoDeTela = inicio.type === 'TemplateLiteral' || inicio.type === 'BinaryExpression' || inicio.value === '';
+  return v.name === 'h' && textoDeTela && v.references.some(r => r.isWrite() && !r.init) ? 'html' : null;
+}
 
 /* um elemento de cada lista (f.armas[i], f.armas.find(...), MAPA.toks.values()) */
 const UM_DE = {
@@ -69,12 +102,15 @@ const UM_DE = {
   transformacoes: 'transformacao',
   grupos: 'grupo',
   cyber: 'implante',
-  veic: 'veiculo'
+  veic: 'veiculo',
+  tl: 'talento',
+  feats: 'caracteristica',
+  L: null
 };
 const OBJETOS = 'OBJETOS_DA_MESA';
 const PROPRIEDADES_QUE_NOMEIAM =
   /^(dados|dataset|dono|membro|tipo|nome|nivel|classe|classes|especie|alvos|souMestre|mestre|target|value|armas|itens|magias|defesa|rascunho|passo|tema|cor|lado|largura|altura|papel|metodo|estado|regras|texto|titulo|length)$/;
-const OUTRO_NOME = { target: 'alvoDoClique', value: 'valor', length: 'quantos', dataset: 'dadosDoBotao' };
+const OUTRO_NOME = { target: 'elemento', value: 'valor', length: 'quantos', dataset: 'dadosDoBotao' };
 
 function arquivosJs(alvo) {
   if (fs.statSync(alvo).isFile()) return [alvo];
@@ -278,9 +314,10 @@ function trocaNoArquivo(a, papeis) {
   };
   for (const e of a.gerente.scopes) {
     for (const v of e.variables) {
-      if (!ehLocal(v) || !curto(v.name) || !papeis.has(v) || linhas(v) < MINIMO) continue;
+      if (!ehLocal(v) || !curto(v.name) || linhas(v) < MINIMO) continue;
+      const nome = papeis.get(v) || peloJeito(v);
+      if (!nome) continue;
       if (ehPar(e, v.name)) continue; // (a, b): dar nome a um só confunde
-      const nome = papeis.get(v);
       if (nome !== v.name && cabe(v, nome)) nomeNovo.set(v, nome);
     }
   }
