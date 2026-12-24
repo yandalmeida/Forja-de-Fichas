@@ -117,7 +117,8 @@ const ARMAS_ESPECIAIS = {
   esp_afiada: { nome: 'Espada Afiada', crit: ['4d6c', 'cortante'] },
   matadora_dragoes: { nome: 'Matadora de Dragões', contra: [/drag/i, '3d6'] },
   matadora_gigantes: { nome: 'Matadora de Gigantes', contra: [/gigante/i, '2d6'] },
-  marca_gelo: { nome: 'Marca do Gelo', sempre: ['1d6', 'frio'] }
+  marca_gelo: { nome: 'Marca do Gelo', sempre: ['1d6', 'frio'] },
+  esp_ferimento: { nome: 'Espada do Ferimento', ferida: { q: 'ini', e: '1d4', tp: 'necrótico' } }
 };
 /* chave da arma especial: arma.mk, ou o nome do catálogo no nome da arma (fichas de antes) */
 function chaveDaArmaEspecial(arma) {
@@ -153,6 +154,13 @@ function extrasDaArmaEspecial(ficha, arma, extras) {
   if (especial.crit) soma(especial.crit[0], especial.crit[1], especial.nome + ' (no crítico)');
   if (especial.sempre) soma(especial.sempre[0], especial.sempre[1], especial.nome);
   if (especial.contra && alvosDoTipo(especial.contra[0])) soma(especial.contra[1], arma.tipo || '', especial.nome);
+}
+/* ao acertar (ataqueNosAlvos, 10-nucleo/092): a Espada do Ferimento abre uma ferida que causa 1d4 necrótico no começo de cada turno
+   do alvo até ser tratada (o mestre tira o efeito; aqui dura até 10 minutos) */
+function armaEspecialNoAcerto(arma, atacante, acertos) {
+  const especial = ARMAS_ESPECIAIS[chaveDaArmaEspecial(arma)];
+  if (!especial || !especial.ferida || !itemFunciona(arma)) return;
+  pedeCondicoes(acertos, [], 'Ferida da ' + especial.nome, { src: atacante.id, per: { ...especial.ferida }, n: 100, q: 'ini', anc: 'alvo' });
 }
 /* botão de acender a Espada Flamejante, ao lado do ataque */
 function botaoDaArmaEspecialHTML(ficha, arma, indice) {
@@ -195,4 +203,4 @@ function criticoViraNormal(token) {
   const ficha = token && infoDoToken(token).f;
   return !!ficha && (itemVestido(ficha, 'arm_adamante') || defesasEmUso(ficha).some(d => /adamante/i.test(d.n || '')));
 }
-/* exported bebePocao, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */
+/* exported armaEspecialNoAcerto, criticoViraNormal, botaoDoTipoDeResistenciaHTML, itemVestido, bebePocao, fontesDasPocoes, pocaoDeVooAtiva, faixaDosEfeitosAtivosHTML, extrasDaArmaEspecial, botaoDaArmaEspecialHTML */
