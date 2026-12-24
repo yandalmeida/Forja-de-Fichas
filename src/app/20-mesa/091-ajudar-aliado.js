@@ -1,0 +1,221 @@
+/* ---------- reações que protegem alguém (ou a si mesmo) do dano ----------
+   Cada regra: nome da característica, quando vale e o que oferece. "s" é a situação:
+   { token, alvo, f (ficha), contas, eu (o alvo sou eu), distancia, dano (it), q (dados do ataque), ca, atacante, nome, texto, nivel, oferece, recurso } */
+const NOVA_ROLAGEM = 'o atacante rola de novo e vale o menor';
+
+const reduzDano = expressao => v => {
+  const rolagem = rolaExpressao(expressao);
+  return { v: Math.max(0, v - rolagem.total), tx: 'reduziu ' + rolagem.total + ' · ' + rolagem.det };
+};
+/* a parte do dano que ficaria se o acerto não fosse crítico */
+const danoSemCritico = (q, v) => (q && q.vt > 0 && q.vn != null ? Math.min(v, Math.floor((v * q.vn) / q.vt)) : v);
+/* o atacante rola de novo. Com vantagem, a desvantagem anula e vale o primeiro dado */
+function atacanteRolaDeNovo({ q, ca }, pior = true) {
+  return v => {
+    const novo = pior && q.m === 1 ? +q.a || sorteiaFace(20) : pior ? Math.min(q.n, sorteiaFace(20)) : sorteiaFace(20);
+    const total = q.t - q.n + novo;
+    const texto = 'novo dado ' + novo + ' (total ' + total + '): ';
+    if (novo === 1 || (novo !== 20 && total < ca)) return { v: 0, tx: texto + 'o ataque errou' };
+    const deixouDeSerCritico = q.n === 20 && novo < 20;
+    if (!deixouDeSerCritico) return { v, tx: texto + 'ainda acerta' };
+    return { v: danoSemCritico(q, v), tx: texto + 'ainda acerta; não é mais crítico', cr0: 1 };
+  };
+}
+/* dá para fazer o atacante rolar com desvantagem? */
+const cabeDesvantagem = s => !!s.q && s.ca != null && s.q.m !== -1;
+
+function palavrasCortantes(s) {
+  const { q, ca, nome } = s;
+  const inspiracao = s.recurso(/^Inspiração de Bardo/i);
+  const dado = inspiracao && String(inspiracao.r.roll || '').match(/1d(\d+)/);
+  if (!dado || !(inspiracao.sobra > 0) || s.oferecidas.has(nome)) return;
+  s.oferecidas.add(nome);
+  const faces = +dado[1];
+  const gasto = ' · gasta 1 Inspiração (' + inspiracao.sobra + ')';
+  if (q && ca != null && q.n !== 20 && q.t - faces < ca)
+    s.opcoes.push({
+      n: nome + ' no ataque',
+      ac: 1,
+      d: '−1d' + faces + ' no total ' + q.t + ' contra CA ' + ca + gasto,
+      res: inspiracao.id,
+      fx: v => {
+        const tirou = sorteiaFace(faces);
+        const total = q.t - tirou;
+        const errou = total < ca;
+        return { v: errou ? 0 : v, tx: '−' + tirou + ' (total ' + total + '): ' + (errou ? 'o ataque errou' : 'ainda acerta') };
+      }
+    });
+  s.opcoes.push({ n: nome + ' no dano', d: '−1d' + faces + ' no dano' + gasto, res: inspiracao.id, fx: reduzDano('1d' + faces) });
+}
+
+function claraoProtetor(s) {
+  // Clarão Protetor Aprimorado (clérigo da Luz de 2024, 6º): quem era o alvo ganha 2d6 + SAB PV temporários
+  const { f, contas, alvo } = s;
+  const aprimorado = f.sis !== '2014' && nivelNaClasse(f, 'clerigo') >= 6 && subclasseDe(f, 'clerigo') === 'luz';
+  const rola = atacanteRolaDeNovo(s);
+  const comPvTemporarios = v => {
+    const resultado = rola(v);
+    const temporarios = sorteiaFace(6) + sorteiaFace(6) + contas.m.sab;
+    if (temporarios > 0) danoAplica(alvo.id, temporarios, 'temp', 'Clarão Protetor Aprimorado', true, true);
+    return { ...resultado, tx: resultado.tx + ' · ' + infoDoToken(alvo).nome + ' ganha ' + temporarios + ' PV temporários' };
+  };
+  s.oferece(9, NOVA_ROLAGEM + (aprimorado ? ' · o alvo ganha 2d6 + SAB PV temporários' : ''), aprimorado ? comPvTemporarios : rola, {
+    gasta: /^Clarão Protetor/i
+  });
+}
+
+function protecaoProjetada(s) {
+  const protecao = s.recurso(/^Proteção Arcana/i);
+  if (!protecao || !(protecao.sobra > 0)) return;
+  s.oferecidas.add(s.nome);
+  const absorve = Math.min(protecao.sobra, s.dano.v);
+  s.opcoes.push({
+    n: s.nome,
+    d: 'a Proteção Arcana absorve ' + absorve + ' (tem ' + protecao.sobra + ')',
+    res: protecao.id,
+    rq: absorve,
+    fx: v => ({ v: v - absorve, tx: 'absorveu ' + absorve })
+  });
+}
+
+const REGRAS_DE_AJUDA = [
+  {
+    nome: /(^|[:·] ?)Interceptação$/i,
+    vale: s => !s.eu && s.q && (usaEscudo(s.f) || (s.f.armas || []).some(w => w.ativa !== false)),
+    ajuda(s) {
+      const expressao = '1d10' + comSinal(s.contas.pb);
+      s.oferece(1.5, 'reduz ' + expressao, reduzDano(expressao), { nome: 'Interceptação' });
+    }
+  },
+  {
+    nome: /(^|[:·] ?)Proteção$/i,
+    vale: s => !s.eu && /escudo/i.test(s.texto) && cabeDesvantagem(s) && usaEscudo(s.f),
+    ajuda: s => s.oferece(1.5, NOVA_ROLAGEM, atacanteRolaDeNovo(s), { nome: 'Proteção', mais: { prot: s.f.sis !== '2014' } })
+  },
+  {
+    nome: /^Escudo Espiritual$/i,
+    vale: s => !s.eu && (s.f.dmgX || {}).furia,
+    ajuda(s) {
+      const dados = (s.nivel >= 14 ? 4 : s.nivel >= 10 ? 3 : 2) + 'd6';
+      s.oferece(9, 'reduz ' + dados, reduzDano(dados));
+    }
+  },
+  {
+    nome: /^Palavras (Cortantes|de Interrupção)$/i,
+    vale: s => s.atacante && opostos(s.atacante, s.token) && metrosEntre(s.token, s.atacante) <= 18.01,
+    ajuda: palavrasCortantes
+  },
+  {
+    nome: /^Espiral Protetora$/i,
+    vale: () => true,
+    ajuda(s) {
+      const dados = (s.nivel >= 10 ? 2 : 1) + 'd8';
+      s.oferece(18, 'reduz ' + dados + ' · o tentáculo precisa estar a 3 m', reduzDano(dados));
+    }
+  },
+  { nome: /^Clarão Protetor$/i, vale: cabeDesvantagem, ajuda: claraoProtetor },
+  {
+    nome: /^Labareda Protetora$/i,
+    vale: s => cabeDesvantagem(s) && (s.eu || s.nivel >= 6),
+    ajuda: s => s.oferece(9, NOVA_ROLAGEM, atacanteRolaDeNovo(s), { gasta: /^Labareda Protetora/i })
+  },
+  {
+    nome: /^(Proteção Entrópica|Evasiva Sombria)$/i,
+    vale: s => s.eu && cabeDesvantagem(s),
+    ajuda: s => s.oferece(0, NOVA_ROLAGEM, atacanteRolaDeNovo(s), { gasta: new RegExp('^' + s.nome, 'i') })
+  },
+  {
+    nome: /^Sentinela na Porta da Morte$/i,
+    vale: s => s.dano.cr && s.q && s.q.vt > 0 && s.q.vn != null,
+    ajuda(s) {
+      const semCritico = v => ({ v: danoSemCritico(s.q, v), tx: 'o crítico virou acerto normal', cr0: 1 });
+      s.oferece(9, 'o crítico vira acerto normal: ' + danoSemCritico(s.q, s.dano.v) + ' de dano', semCritico, { gasta: /^Sentinela na Porta/i });
+    }
+  },
+  {
+    nome: /^Escudo Rúnico$/i,
+    vale: s => !s.eu && s.q && s.ca != null,
+    ajuda: s => s.oferece(18, 'o atacante rola de novo e vale o novo', atacanteRolaDeNovo(s, false), { gasta: /^Escudo Rúnico/i })
+  },
+  {
+    nome: /^Manobra de Proteção$/i,
+    vale: s => s.q && s.ca != null && s.q.n !== 20,
+    ajuda(s) {
+      const comDado = v => {
+        const dado = sorteiaFace(8);
+        const errou = s.q.t < s.ca + dado;
+        return { v: errou ? 0 : Math.floor(v / 2), tx: 'CA +' + dado + (errou ? ': o ataque errou' : ': ainda acerta, com resistência') };
+      };
+      s.oferece(1.5, '+1d8 na CA; se ainda acertar, metade do dano', comDado, { gasta: /^Manobra de Proteção/i });
+    }
+  },
+  { nome: /^Proteção Projetada$/i, vale: s => !s.eu && s.distancia <= 9.01 && !s.oferecidas.has(s.nome), ajuda: protecaoProjetada },
+  {
+    nome: /^(Lealdade Divina|Aura do Guardião)$/i,
+    vale: s => !s.eu,
+    ajuda(s) {
+      const alcance = /Aura/i.test(s.nome) ? (s.nivel >= 18 ? 9 : 3) : 1.5;
+      s.oferece(alcance, 'você sofre os ' + s.dano.v + ' no lugar', () => ({ v: 0, tx: 'recebeu o dano no lugar' }), { mais: { toma: 1 } });
+    }
+  }
+];
+
+/* características da ficha e os estilos de luta que vieram de talento */
+function caracteristicasQueAjudam(f, nivel) {
+  const lista = opcoesDeFeitico(f);
+  const poeTalento = (chave, nome, texto) => {
+    const jaTem = lista.some(x => new RegExp('(^|[:·] ?)' + nome + '$', 'i').test(x.n));
+    if (temTalento(f, [chave]) && !jaTem) lista.push({ n: nome, t: texto, l: nivel });
+  };
+  poeTalento('intercepta', 'Interceptação', '');
+  poeTalento('protecao', 'Proteção', 'escudo');
+  return lista;
+}
+
+/* o que "token" pode fazer por "alvo" com a reação, para o dano { v, q, cr } */
+function opcoesDeAjuda(token, alvo, dano) {
+  const { f, c: contas } = token.membro ? fichaDoMembro(token.membro) : {};
+  if (!f || !contas || !(dano.v > 0)) return [];
+  const recursos = recursosDaFicha(f, contas);
+  const eu = token.id === alvo.id;
+  const { q } = dano;
+  const s = {
+    token,
+    alvo,
+    f,
+    contas,
+    eu,
+    dano,
+    q,
+    distancia: eu ? 0 : metrosEntre(token, alvo),
+    ca: q && q.ca != null ? +q.ca : null,
+    atacante: q && q.s && MAPA.toks.get(q.s),
+    opcoes: [],
+    oferecidas: new Set(),
+    recurso(nome) {
+      const r = recursos.find(z => nome.test(z.n) && +z.max > 0);
+      return r ? { id: r.id, r, sobra: r.max - (+(f.res || {})[r.id] || 0) } : null;
+    },
+    /* alcance em metros · gasta: nome do recurso usado · mais: marcas para quem aplica a reação */
+    oferece(alcance, texto, efeito, { nome = s.nome, gasta, mais } = {}) {
+      if (s.distancia > alcance + 0.01 || s.oferecidas.has(nome)) return;
+      s.oferecidas.add(nome);
+      const recurso = gasta ? s.recurso(gasta) : null;
+      if (recurso && recurso.sobra < 1) return;
+      s.opcoes.push({
+        n: nome,
+        d: texto + (recurso ? ' · gasta 1 uso (' + recurso.sobra + ')' : ''),
+        fx: efeito,
+        res: recurso && recurso.id,
+        ...(/o atacante rola de novo/.test(texto) ? { ac: 1 } : {}),
+        ...(mais || {})
+      });
+    }
+  };
+  caracteristicasQueAjudam(f, contas.lvl).forEach(x => {
+    Object.assign(s, { nome: String(x.n || ''), texto: x.t, nivel: +x.l || 1 });
+    const regra = REGRAS_DE_AJUDA.find(r => r.nome.test(s.nome) && r.vale(s));
+    if (regra) regra.ajuda(s);
+  });
+  return s.opcoes.filter(o => modoDaReacao(f, o.n) !== 'n');
+}

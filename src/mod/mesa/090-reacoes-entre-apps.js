@@ -749,135 +749,144 @@ function monstroConjura(tid, i, livre) {
     { src: token }
   );
 }
-function monstroMagiaVai(token, m, G, x, magiaDoLivro, ar, ant) {
+/* ---------- monstro conjura ----------
+   "conj": { token, x (magia da ficha do monstro: n, nv, lv, ob), d (dados do catálogo), st (CD e ataque), dm (dano), ef, condicoes, quando, molde, tipo, alvos } */
+
+/* a concentração nova derruba os efeitos da anterior */
+function monstroConcentra(token) {
+  [...MAPA.toks.values()].forEach(outro => {
+    const efeitos = efeitosDoToken(outro).filter(e => e.conc && e.src === token.id);
+    if (!efeitos.length) return;
+    tiraEfeito(
+      outro.id,
+      efeitos.map(e => e.id)
+    );
+  });
+  const condicoes = (token.dados || {}).cond || [];
+  if (!condicoes.includes('concentrando')) salvaDadosDoToken(token, { cond: [...condicoes, 'concentrando'] });
+}
+
+/* dano, efeito e CD da magia, como se o monstro fosse um conjurador do nível do desafio dele */
+function preparaMagiaDoMonstro(token, monstro, G, x, magiaDoLivro) {
+  const d = magiaDoLivro || {};
+  const magia = { nome: x.n, nv: x.nv };
+  const proficiencia = proficienciaDoDesafio(monstro.nd);
+  const st = { dc: G.cd || 8 + proficiencia, atk: G.ak, md: Math.max(0, (G.cd || 10) - 8 - proficiencia) };
+  const nivel = String(monstro.nd).includes('/') ? 1 : Math.max(1, +monstro.nd || 1);
+  const conj = {
+    token,
+    x,
+    d,
+    magiaDoLivro,
+    magia,
+    st,
+    nivel,
+    nome: infoDoToken(token).nome,
+    lab: x.n + (x.lv > x.nv ? ' (' + x.lv + 'º)' : ''),
+    alvos: [...MAPA.alvos].filter(id => MAPA.toks.has(id)),
+    tipo: /escolhid|aleat/i.test(d.tipo || '') ? '' : d.tipo || '',
+    dm: '',
+    ef: null,
+    condicoes: null,
+    molde: null
+  };
+  if (!magiaDoLivro) return conj;
+  try {
+    conj.dm = danoDaMagia(magia, magiaDoLivro, { lvl: nivel }, st, x.lv);
+  } catch (e) {}
+  conj.ef = efeitoMagia({ sis: regraDe(token) === '2014' ? '2014' : '2024' }, magiaDoLivro, magia);
+  if (!efeitoTemX(conj.ef)) return conj;
+  conj.condicoes = conj.ef.cond || [];
+  conj.molde = efeitoMolde(conj.ef, magiaDoLivro, magia, st, magiaDoLivro.kind) || null;
+  if (conj.molde) conj.molde.src = token.id;
+  return conj;
+}
+
+function ataqueMagicoDoMonstro({ token, x, d, magiaDoLivro, st, nivel, nome, lab, tipo, dm, ef, condicoes, molde }) {
+  const raios = d.raios ? degrauDoTruque(nivel) : /^raio ardente$/i.test(x.n) ? 3 + Math.max(0, x.lv - 2) : 1;
+  if (raios > 1) avisaNaMesa('✨ ' + x.n + ': são ' + raios + ' raios. Role os outros no mesmo botão com 🔓.');
+  rolaD20(nome + ' · Ataque mágico · ' + lab, st.atk, {
+    ataque: true,
+    cbOk: true,
+    ecoOk: true,
+    src: token.id,
+    fxMag: true,
+    tipo,
+    crit: 20,
+    cond: condicoes && ef.quando !== 'sempre' ? condicoes : null,
+    ef: molde,
+    efn: x.n,
+    alc: { ...alcanceMagia(magiaDoLivro), mag: 1 },
+    after: dm ? { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' } : null
+  });
+}
+
+/* o que a salvaguarda do alvo evita: condições (se falhar) e dano */
+function salvaguardaDaMagiaDoMonstro({ x, st, lab, tipo, dm, d, ef, condicoes, molde }) {
+  const naFalha = condicoes && (ef.quando || 'falha') === 'falha' && ATRIBUTO_DA_SIGLA[d.kind];
+  return {
+    mg: 1,
+    cd: st.dc,
+    nome: lab,
+    cond: naFalha ? condicoes : null,
+    ef: naFalha ? molde : null,
+    dano: dm ? { expr: dm, tipo, metade: metadeNoSucesso(x.nv, x.n), mg: 1 } : null
+  };
+}
+
+/* começa a mira da área; economiaDeAntes volta se a mira for cancelada */
+function areaDoMonstro(conj, area, economiaDeAntes) {
+  const { token, d, magiaDoLivro, magia, st, lab, dm } = conj;
+  const zona = zonaMolde({ sis: regraDe(token) }, magiaDoLivro, magia, st, d.kind, dm);
+  if (zona) {
+    zona.src = token.id;
+    if (zona.rest != null) zona.anc = token.id;
+    zona.tr.forEach(k => {
+      if (k.ef) k.ef.src = token.id;
+    });
+  }
+  return comecaArea({
+    ...area,
+    ...salvaguardaDaMagiaDoMonstro(conj),
+    canto: regraDe(token) === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test(magiaDoLivro.n || lab),
+    tok: token.id,
+    z: zona,
+    sv: ATRIBUTO_DA_SIGLA[d.kind],
+    inst: /instant/i.test(d.dur || ''),
+    estorna: () => salvaDadosDoToken(MAPA.toks.get(token.id) || token, economiaDeAntes)
+  });
+}
+
+function rolaMagiaDoMonstro({ token, x, d, nome, lab, tipo, dm, alvos }) {
+  const cura = d.kind === 'CURA';
+  const quem = alvos.length ? alvos : cura ? [token.id] : [];
+  try {
+    const rolagem = rolaExpressao(dm);
+    const marcas = cura ? { cura: 1, tipo: '' } : { tipo: comMarcaNoTipo(tipo, 'ms') };
+    if (quem.length) MAPA.dnPend = { alvos: quem, v: rolagem.total, ...marcas, de: x.n };
+    mostraRolagem({ label: nome + ' · ' + lab + (cura ? ' · cura' : ''), total: rolagem.total, det: rolagem.det, aplica: quem.length > 0 });
+  } catch (e) {}
+}
+
+function monstroMagiaVai(token, m, G, x, magiaDoLivro, area, economiaDeAntes) {
   conjuracaoReage(token);
-  const nome = infoDoToken(token).nome,
-    lab = x.n + (x.lv > x.nv ? ' (' + x.lv + 'º)' : ''),
-    sp = { nome: x.n, nv: x.nv },
-    st = { dc: G.cd || 8 + proficienciaDoDesafio(m.nd), atk: G.ak, md: Math.max(0, (G.cd || 10) - 8 - proficienciaDoDesafio(m.nd)) },
-    vz = String(m.nd).includes('/') ? 1 : Math.max(1, +m.nd || 1);
-  let dm = '',
-    ef = null,
-    M = null;
-  const al = [...MAPA.alvos].filter(id => MAPA.toks.has(id)),
-    D = magiaDoLivro || {};
-  if (D.conc) {
-    const c = (token.dados || {}).cond || [];
-    [...MAPA.toks.values()].forEach(k => {
-      const lista = efeitosDoToken(k).filter(e => e.conc && e.src === token.id);
-      if (lista.length)
-        tiraEfeito(
-          k.id,
-          lista.map(e => e.id)
-        );
-    });
-    if (!c.includes('concentrando')) salvaDadosDoToken(token, { cond: [...c, 'concentrando'] });
-  }
-  if (magiaDoLivro) {
-    const r14 = regraDe(token) === '2014',
-      f = { sis: r14 ? '2014' : '2024' };
-    try {
-      dm = danoDaMagia(sp, magiaDoLivro, { lvl: vz }, st, x.lv);
-    } catch (e) {}
-    if (/escolhid|aleat/i.test(D.tipo || '')) D.tipo_ = '';
-    ef = efeitoMagia(f, magiaDoLivro, sp);
-    if (efeitoTemX(ef)) {
-      M = efeitoMolde(ef, magiaDoLivro, sp, st, magiaDoLivro.kind) || null;
-      if (M) M.src = token.id;
-    }
-  }
-  const cd = ef && efeitoTemX(ef) ? ef.cond || [] : null,
-    q = (ef && ef.quando) || 'falha',
-    tipo = D.tipo_ !== undefined ? '' : D.tipo || '';
-  if (D.kind === 'ATQ') {
-    const nR = D.raios ? degrauDoTruque(vz) : /^raio ardente$/i.test(x.n) ? 3 + Math.max(0, x.lv - 2) : 1;
-    if (nR > 1) avisaNaMesa('✨ ' + x.n + ': são ' + nR + ' raios. Role os outros no mesmo botão com 🔓.');
-    rolaD20(nome + ' · Ataque mágico · ' + lab, st.atk, {
-      ataque: true,
-      cbOk: true,
-      ecoOk: true,
-      src: token.id,
-      fxMag: true,
-      tipo,
-      crit: 20,
-      cond: cd && q !== 'sempre' ? cd : null,
-      ef: M,
-      efn: x.n,
-      alc: { ...alcanceMagia(magiaDoLivro), mag: 1 },
-      after: dm ? { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' } : null
+  if (magiaDoLivro && magiaDoLivro.conc) monstroConcentra(token);
+  const conj = preparaMagiaDoMonstro(token, m, G, x, magiaDoLivro);
+  const { d, st, nome, lab, dm, ef, condicoes, molde, alvos } = conj;
+  if (d.kind === 'ATQ') return ataqueMagicoDoMonstro(conj);
+  if (area && areaDoMonstro(conj, area, economiaDeAntes)) return;
+  const atributo = ATRIBUTO_DA_SIGLA[d.kind];
+  const cdTexto = atributo ? NOME_DO_ATRIBUTO[atributo] + ' CD ' + st.dc : '';
+  if (atributo && alvos.length) {
+    pedeSalvaguarda({ ...salvaguardaDaMagiaDoMonstro(conj), src: token.id, at: atributo }).then(ok => {
+      if (ok) mostraRolagem({ label: nome + ' · ' + lab, total: '🛡', det: 'Salvaguarda de ' + cdTexto + ' pedida a ' + alvos.length + ' alvo(s).' });
     });
     return;
   }
-  if (ar) {
-    const zM = zonaMolde({ sis: regraDe(token) }, magiaDoLivro, sp, st, D.kind, dm);
-    if (zM) {
-      zM.src = token.id;
-      if (zM.rest != null) zM.anc = token.id;
-      zM.tr.forEach(k => {
-        if (k.ef) k.ef.src = token.id;
-      });
-    }
-    const fal = cd && q === 'falha' && ATRIBUTO_DA_SIGLA[D.kind];
-    if (
-      comecaArea({
-        ...ar,
-        mg: 1,
-        canto: regraDe(token) === '2014' && MAGIAS_QUE_DOBRAM_ESQUINAS.test(magiaDoLivro.n || lab),
-        tok: token.id,
-        nome: lab,
-        z: zM,
-        sv: ATRIBUTO_DA_SIGLA[D.kind],
-        cd: st.dc,
-        cond: fal ? cd : null,
-        ef: fal ? M : null,
-        dano: dm ? { expr: dm, tipo, metade: metadeNoSucesso(x.nv, x.n), mg: 1 } : null,
-        inst: /instant/i.test(D.dur || ''),
-        estorna: () => salvaDadosDoToken(MAPA.toks.get(token.id) || token, ant)
-      })
-    )
-      return;
-  }
-  if (ATRIBUTO_DA_SIGLA[D.kind] && al.length) {
-    pedeSalvaguarda({
-      mg: 1,
-      src: token.id,
-      at: ATRIBUTO_DA_SIGLA[D.kind],
-      cd: st.dc,
-      nome: lab,
-      cond: cd && q === 'falha' ? cd : null,
-      ef: cd && q === 'falha' ? M : null,
-      dano: dm ? { expr: dm, tipo, metade: metadeNoSucesso(x.nv, x.n), mg: 1 } : null
-    }).then(k => {
-      if (k)
-        mostraRolagem({
-          label: nome + ' · ' + lab,
-          total: '🛡',
-          det: 'Salvaguarda de ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[D.kind]] + ' CD ' + st.dc + ' pedida a ' + al.length + ' alvo(s).'
-        });
-    });
-    return;
-  }
-  if ((D.kind === 'CURA' || D.kind === 'AUTO') && dm && !MAGIA_EXTRA.has(x.n.toLowerCase())) {
-    const cura = D.kind === 'CURA',
-      A_ = al.length ? al : cura ? [token.id] : [];
-    try {
-      const r = rolaExpressao(dm);
-      if (A_.length) MAPA.dnPend = { alvos: A_, v: r.total, ...(cura ? { cura: 1, tipo: '' } : { tipo: comMarcaNoTipo(tipo, 'ms') }), de: x.n };
-      mostraRolagem({ label: nome + ' · ' + lab + (cura ? ' · cura' : ''), total: r.total, det: r.det, aplica: A_.length > 0 });
-    } catch (e) {}
-    return;
-  }
-  if (cd && (al.length || ef.eu)) pedeCondicoes(ef.eu ? [token.id] : al, cd, x.n, M);
-  mostraRolagem({
-    label: nome + ' conjurou',
-    total: '✦',
-    det: esc(lab) + (ATRIBUTO_DA_SIGLA[D.kind] ? ' · ' + NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[D.kind]] + ' CD ' + st.dc : '') + (x.ob ? ' · ' + esc(x.ob) : '')
-  });
-  publicaNaMesa({
-    label: nome + ' conjurou ' + lab,
-    total: '✦',
-    det: ATRIBUTO_DA_SIGLA[D.kind] ? NOME_DO_ATRIBUTO[ATRIBUTO_DA_SIGLA[D.kind]] + ' CD ' + st.dc : ''
-  });
+  if ((d.kind === 'CURA' || d.kind === 'AUTO') && dm && !MAGIA_EXTRA.has(x.n.toLowerCase())) return rolaMagiaDoMonstro(conj);
+  if (condicoes && (alvos.length || ef.eu)) pedeCondicoes(ef.eu ? [token.id] : alvos, condicoes, x.n, molde);
+  mostraRolagem({ label: nome + ' conjurou', total: '✦', det: [esc(lab), cdTexto, esc(x.ob || '')].filter(Boolean).join(' · ') });
+  publicaNaMesa({ label: nome + ' conjurou ' + lab, total: '✦', det: cdTexto });
 }
 
 /* ---- áreas de efeito ---- */

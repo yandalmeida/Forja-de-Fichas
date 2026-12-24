@@ -276,3 +276,7 @@ clima, sons, vantagem no ataque, golpes). Funções com mais de 80 linhas: de 97
 
 A porcentagem não sobe com nomes nem com funções menores (a medida só olha linhas longas, módulos, avisos e testes). O teto prático é
 perto de 92%: a base que toda tela usa não pode virar módulo, e as linhas longas que sobram são tabelas e desenhos.
+
+**Leva 10 (24/12/2026, branch `claude/moderniza11`):** `opcoesDeAjuda` virou a tabela `REGRAS_DE_AJUDA` (`20-mesa/091-ajudar-aliado.js`; 4.000 situações
+sorteadas, nenhuma diferença); `monstroMagiaVai` e `cpCombateResolve` em passos. Falta, sem pressa: os leitores de PDF (`piBloco` e `pdfEntende`,
+~300 linhas cada; só rodam ao importar e têm 82 conferências em `testes/pdf.py`) e telas em HTML de 80 a 150 linhas.
