@@ -37,8 +37,8 @@ function swRegistraArquetipos(chaveDaClasse, arquetipos) {
 /* chave do arquétipo no catálogo a partir da chave na ficha */
 const swChaveDoArquetipo = sk => String(sk || '').replace(/^sw5e_(ec_|wh_)?/, '');
 function swRegistraConteudo(S) {
-  PACKS.sw5e = 'SW5e (livro básico)';
-  for (const [pk, nome] of Object.entries(SW_PACOTES)) PACKS[pk] = 'SW5e (' + nome.toLowerCase() + ')';
+  NOME_DOS_PACOTES.sw5e = 'SW5e (livro básico)';
+  for (const [pk, nome] of Object.entries(SW_PACOTES)) NOME_DOS_PACOTES[pk] = 'SW5e (' + nome.toLowerCase() + ')';
   for (const [chave, classe] of Object.entries(S.CLASSES)) {
     CLASSES[chave] = {
       n: classe.n,

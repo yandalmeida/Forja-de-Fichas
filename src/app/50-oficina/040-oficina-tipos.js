@@ -1,5 +1,5 @@
 /* Tipos de criação da Oficina, grupos do menu e a descrição curta de cada criação */
-injectHB();
+registraCriacoes();
 /* exported ofTipoMuda */
 /* tipo de criação aberto na Oficina; o módulo de compartilhar troca por ofTipoMuda */
 function ofTipoMuda(tipo) {
@@ -75,7 +75,7 @@ const descricaoDaCriacao = h =>
                 .filter(Boolean)
                 .join(' · ')
             : h.tipo === 'mon'
-              ? [h.tam, h.tipoM, 'ND ' + (h.nd || '0'), 'CA ' + (h.ca || 10), 'PV ' + monPV(h)].filter(Boolean).join(' · ')
+              ? [h.tam, h.tipoM, 'ND ' + (h.nd || '0'), 'CA ' + (h.ca || 10), 'PV ' + pvDoMonstro(h)].filter(Boolean).join(' · ')
               : h.tipo === 'tab'
                 ? tabLinhas(h).length + ' resultados'
                 : h.tipo === 'arma'

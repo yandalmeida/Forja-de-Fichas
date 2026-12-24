@@ -3,7 +3,7 @@
    Em telas menores, o mesmo resumo abre num quadro pelo botão "Resumo". Cartões recolhem tocando no título (guardado por aparelho).
    Textos de ajuda têm a classe .dica e só aparecem com "Dicas" ligado (PERFIL.dicas). */
 let valorDePvForcado = null;
-const hpvLe = () => (valorDePvForcado != null ? valorDePvForcado : ($('#hpv') || {}).value || '');
+const leValorDePv = () => (valorDePvForcado != null ? valorDePvForcado : ($('#hpv') || {}).value || '');
 function abreFichaRapida() {
   const f = minhaFicha();
   if (!f) {

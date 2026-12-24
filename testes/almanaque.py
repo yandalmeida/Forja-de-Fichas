@@ -49,7 +49,7 @@ with sync_playwright() as p:
     ok('links de ver tambem existem',all(v in ns for x in L for v in x['v']),[(x['n'],v) for x in L for v in x['v'] if v not in ns])
     ok('sem marcacao sobrando',not [x['n'] for x in L if '**' in x['a']+x['b'] or '@' in x['a']+x['b'] or '<td>|' in x['a']],[x['n'] for x in L if '**' in x['a']+x['b']])
     ok('tabelas com colunas iguais',E(P,"leAlmanaque().every(e=>['14','24'].every(v=>{const d=document.createElement('div');d.innerHTML=almCorpo(e,v);return[...d.querySelectorAll('table')].every(t=>{const n=[...t.rows].map(r=>r.cells.length);return n.length>1&&new Set(n).size===1})}))"))
-    ok('condicoes do site todas no almanaque',E(P,"Object.keys(COND_COR).length")<=sum(x['g']=='Condições' for x in L)+3,(E(P,"Object.keys(COND_COR)"),[x['n'] for x in L if x['g']=='Condições']))
+    ok('condicoes do site todas no almanaque',E(P,"Object.keys(CORES_DAS_CONDICOES).length")<=sum(x['g']=='Condições' for x in L)+3,(E(P,"Object.keys(CORES_DAS_CONDICOES)"),[x['n'] for x in L if x['g']=='Condições']))
     for q,n in(('agarrar','Agarrar'),('grapple','Agarrar'),('cobertura','Cobertura'),('descanso longo','Descanso longo'),('como funciona a concentração','Concentração'),('CRITICO','Acerto crítico'),('queda','Queda'),('ataque de oportunidade','Ataque de oportunidade'),('furtividade escondido','Ação Esconder'),('sufocar','Prender a respiração'),('duas armas','Lutar com duas armas'),('stunned','Atordoado'),('death save','Salvaguarda contra a morte'),('xp','Experiência e níveis'),('multiclasse','Multiclasse'),('posso beber poção','Usar objetos no combate'),('surpresa','Surpresa'),('inspiração','Inspiração'),('exaustão','Exaustão'),('empurrar','Empurrar')):
         r=E(P,"almBusca(%s,'24').slice(0,4).map(e=>e.n)"%__import__('json').dumps(q));ok('busca "%s"'%q,r[:1]==[n] or (n in r[:2] and q in('CRITICO','posso beber poção','furtividade escondido','exaustão')),r)
     ok('busca sem resultado',E(P,"almBusca('xyzzy','24')")==[])
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     P.locator('.almv button',has_text='Agarrado').first.click();W(300);ok('ver tambem leva ao verbete',P.locator('.almi[open]',has_text='Agarrado').count()>=1 and P.input_value('.almq')=='')
     P.fill('.almq','<img src=x onerror=alert(1)>');W(300);ok('busca nao vira HTML',P.locator('.almr img').count()==0);P.fill('.almq','');W(300)
     E(P,"renderSessao(true)");W(200);P.locator('.almi summary').first.click();W(100);E(P,"renderSessao(true)");ok('atualizacao da mesa nao fecha o que esta aberto',P.locator('.almi[open]').count()>=1)
-    ficha(P,"f.sis='2014'",'fA');E(P,"ALMANAQUE.ed=''");ok('comeca na edicao da ficha',E(P,"almEd()")=='14')
+    ficha(P,"f.sis='2014'",'fA');E(P,"ALMANAQUE.ed=''");ok('comeca na edicao da ficha',E(P,"edicaoDoAlmanaque()")=='14')
     G.click('[data-a=sesaba][data-v=mapa]');W(600);G.click('.mprail [data-a=almabre]');W(400);ok('abre por cima do mapa',G.locator('#modalroot .almw').count()==1);G.screenshot(path=os.path.join(SAIDA,'alm3.png'));G.click('#modalroot [data-a=fechamodal].x');W(200);ok('fecha',G.locator('.almw').count()==0)
     G.set_viewport_size({'width':390,'height':844});E(G,"mpImersivo(true);almAbre('descanso longo')");W(400);ok('cabe no celular',E(G,"(()=>{const r=document.querySelector('.almw').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&getComputedStyle(document.querySelector('.modal')).zIndex>70})()"));G.screenshot(path=os.path.join(SAIDA,'alm4.png'))
     ok('sem erros de pagina',not errs,errs);print(F);b.close()

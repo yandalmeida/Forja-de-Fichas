@@ -440,7 +440,7 @@ function cpPersoHTML(f) {
   return (
     `<div class="cols cpcbt"><div class="grid">
  <div class="card cpbox"><h3>Retrato</h3><div class="row" style="gap:16px;align-items:center">` +
-    `${f.foto ? fotoImg(f, '', 'cpfoto', 'Retrato de ' + esc(f.nome)) : `<div class="cpfoto cpsemfoto">Sem foto</div>`}<div class="grid"` +
+    `${f.foto ? imagemDaFoto(f, '', 'cpfoto', 'Retrato de ' + esc(f.nome)) : `<div class="cpfoto cpsemfoto">Sem foto</div>`}<div class="grid"` +
     ` style="gap:8px">` +
     (soLeitura
       ? ''

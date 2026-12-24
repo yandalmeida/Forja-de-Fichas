@@ -199,7 +199,7 @@ document.addEventListener(
   },
   true
 );
-function psiInfo(f, c) {
+function contaDoPsionico(f, c) {
   const cl = f.classes.find(x => x.c === 'mistico');
   if (!cl) return null;
   const n = +cl.n,
@@ -220,7 +220,7 @@ function psiInfo(f, c) {
   };
 }
 function psiHTML(f, c) {
-  const P = psiInfo(f, c);
+  const P = contaDoPsionico(f, c);
   if (!P) return '';
   f.psi = f.psi || { disc: [], tal: [], foco: '' };
   const ps = f.psi;

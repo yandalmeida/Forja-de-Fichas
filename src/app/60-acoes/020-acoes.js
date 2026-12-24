@@ -1,5 +1,5 @@
-let undoT = null,
-  undoFn = null;
+let relogioDeDesfazer = null,
+  acaoDeDesfazer = null;
 let refazerPendente = null;
 function desfaz(msg, fn, ms, bt) {
   if (bt === 'Refazer' && SESSAO) {
@@ -30,16 +30,16 @@ function desfaz(msg, fn, ms, bt) {
     el.setAttribute('role', 'status');
     document.body.appendChild(el);
   }
-  undoFn = fn;
+  acaoDeDesfazer = fn;
   el.innerHTML =
     `<span>${msg}</span>` +
     (bt === '' ? '' : `<button data-a="undo">${bt || 'Desfazer'}</button>`) +
     `<button class="ux" data-a="undofecha" aria-label="Fechar">×</button>`;
   requestAnimationFrame(() => el.classList.add('on'));
-  clearTimeout(undoT);
-  undoT = setTimeout(() => {
+  clearTimeout(relogioDeDesfazer);
+  relogioDeDesfazer = setTimeout(() => {
     el.classList.remove('on');
-    undoFn = null;
+    acaoDeDesfazer = null;
   }, ms || 8000);
 }
 function mostraAviso(msg) {

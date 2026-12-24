@@ -164,7 +164,7 @@ function renderHbe() {
   let x = `<h3>${CRIACOES[h.id] ? 'Editar' : 'Criar'} ${TIPOS[h.tipo][0].toLowerCase()}</h3>${inp('nome', 'Nome')}`;
   if (h.tipo === 'sub') {
     x +=
-      `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opts(sw ? swClasses() : classesDnd(), h.classe)}</select>` +
+      `<div><label for="hb-classe">Classe</label><select id="hb-classe" data-hb="classe">${opcoesHTML(sw ? swClasses() : classesDnd(), h.classe)}</select>` +
       (`</div>
   <label>Características</label>` +
         h.feats

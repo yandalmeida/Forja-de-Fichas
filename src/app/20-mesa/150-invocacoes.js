@@ -3,7 +3,7 @@
    CA, PV, ataques e ataques múltiplos escalam com o círculo usado. O espírito some quando a concentração acaba ou quando
    chega a 0 PV (concMinha). Dados do token: invDe (ficha), invMag (magia), invSrc (token de quem conjurou), ts.
    Fichas tiradas dos textos próprios do site (magtxt.js). ---- */
-const INV_MAG = {
+const MAGIAS_DE_INVOCAR = {
   'invocar fera': {
     nv: 2,
     esp: 'Espírito Bestial',
@@ -293,6 +293,6 @@ const invChave = n => {
   n = String(n || '')
     .trim()
     .toLowerCase();
-  return INV_MAG[n] ? n : INV_EN[n] || null;
+  return MAGIAS_DE_INVOCAR[n] ? n : INV_EN[n] || null;
 };
 /* ficha do espírito no formato dos monstros (o mesmo de srdmon.js), para o card e os ataques do token funcionarem como os de um monstro */

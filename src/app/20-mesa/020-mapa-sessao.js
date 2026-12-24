@@ -206,7 +206,7 @@ const CONDICOES = [
   ['morto', '💀', 'Morto']
 ];
 /* condições que a mesa oferece: as do 5e, mais Chocado na mesa de SW5e */
-const condsDoSistema = () => CONDICOES.filter(c => c[0] !== 'chocado' || (SESSAO && sesMundo(SESSAO) === 'sw5e'));
+const condsDoSistema = () => CONDICOES.filter(c => c[0] !== 'chocado' || (SESSAO && mundoDaMesa(SESSAO) === 'sw5e'));
 const TAMANHOS_DO_TOKEN = [
     [0.5, 'Miúdo'],
     [1, 'Pequeno/Médio'],
@@ -217,11 +217,11 @@ const TAMANHOS_DO_TOKEN = [
   TAM_MIN = 0.2,
   TAM_MAX = 30;
 let tamanhoPersonalizado = null; // controle que está em "Personalizado" mesmo com valor igual a uma categoria
-const tamFmt = v => String(Math.round(v * 100) / 100).replace('.', ',');
-const tamNome = v => (TAMANHOS_DO_TOKEN.find(x => x[0] === +v) || [0, 'Personalizado (' + tamFmt(+v) + ')'])[1];
+const textoDoTamanho = v => String(Math.round(v * 100) / 100).replace('.', ',');
+const tamNome = v => (TAMANHOS_DO_TOKEN.find(x => x[0] === +v) || [0, 'Personalizado (' + textoDoTamanho(+v) + ')'])[1];
 const tamDica = v => {
   const m = (SESSAO && MAPA.meta && +gradeDoMapa().m) || 1.5;
-  return tamFmt(v) + (v === 1 ? ' quadrado' : ' quadrados') + ' de lado · ' + tamFmt(v * m) + ' m';
+  return textoDoTamanho(v) + (v === 1 ? ' quadrado' : ' quadrados') + ' de lado · ' + textoDoTamanho(v * m) + ' m';
 };
 /* pre = opção vazia do começo ([valor, rótulo]); chave = lembra a escolha quando a tela é refeita */
 function seletorDeTamanho(at, val, pre, chave) {

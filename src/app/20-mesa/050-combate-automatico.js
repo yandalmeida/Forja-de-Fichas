@@ -64,7 +64,7 @@ function gastaAcao(g, t) {
   }
   if (g.tp === 'atk') {
     const i = infoDoToken(t);
-    gravaEconomia(t, { ac: (+e.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? nAtaques(i.f) : i.mon ? ataquesDoMonstro(i.mon).n : 100) - 1 });
+    gravaEconomia(t, { ac: (+e.ac || 0) + 1, atq: (i.f && !ehCpr(i.f) ? quantosAtaques(i.f) : i.mon ? ataquesDoMonstro(i.mon).n : 100) - 1 });
     return;
   }
   if (g.tp === 'ac') gravaEconomia(t, { ac: (+e.ac || 0) + 1 });
@@ -205,7 +205,7 @@ function pedeAcao(tp, cb, o = {}) {
   );
 }
 /* tempo de conjuração → tipo de ação */
-const ecoMagTp = d => {
+const tipoDeAcaoDaMagia = d => {
   const t = String((d && d.t) || 'Ação');
   return /rea[çc]/i.test(t) ? 're' : /b[ôo]nus/i.test(t) ? 'bo' : /^\s*(1\s*)?a[çc][ãa]o/i.test(t) ? 'ac' : null;
 };

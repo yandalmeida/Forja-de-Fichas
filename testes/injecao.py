@@ -35,7 +35,7 @@ with sync_playwright() as p:
     for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
-    ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'nAtaques(minhaFicha())')==2)
+    ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'quantosAtaques(minhaFicha())')==2)
     # combate: Lia 20, Orc 10, Goblin 5
     E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     E(G,"gravaObjeto({id:'cfg-S',tipo:'cfg',dados:{opo:false}})");A_(G,'iniini');W()
@@ -59,17 +59,17 @@ with sync_playwright() as p:
     const ses=(nm,v,o,ext)=>testa(nm,o,x=>{window.__t=x;E(`${v}=[window.__t]`)},ext);
     ses('rolagem','rolagensDaMesa',{id:5,sessao:'S',user_id:'ana',nick:'ana',personagem:'Lia',label:'Ataque',total:'18',det:'d20',nat:20,secreta:false,criada:new Date().toISOString()},[`typeof renderRols==='function'&&renderRols()`]);
     ses('imagem','imagensDaMesa',{id:5,sessao:'S',user_id:'ana',nick:'ana',legenda:'l',titulo:'t',mini:'data:image/png;base64,AA',criada:new Date().toISOString()},[`abreImagem(5)`]);
-    ses('chat','sesChat',{id:5,sessao:'S',user_id:'ana',nick:'ana',personagem:'Lia',texto:'oi **a**',criada:new Date().toISOString()},[`typeof renderChat==='function'&&renderChat()`,`act.chatdock&&act.chatdock({dataset:{}})`]);
+    ses('chat','mensagensDaMesa',{id:5,sessao:'S',user_id:'ana',nick:'ana',personagem:'Lia',texto:'oi **a**',criada:new Date().toISOString()},[`typeof renderChat==='function'&&renderChat()`,`act.chatdock&&act.chatdock({dataset:{}})`]);
     // mensagens do canal ao vivo, sem passar pelo banco
     const fala=(ev,fn,o)=>testa('aviso '+ev,o,x=>{window.__t=x;E(fn)});
     fala('rp','(()=>{try{rpOuve(window.__t)}catch(e){}})()',{k:'q',id:'x1',tp:'cm',e:'tO',u:'gm',de:'ana',ds:{a:'tA',n:'Bola',nv:3,raiz:'tA'}});E('REACOES_PEDIDAS.fila=[];REACOES_PEDIDAS.ped.forEach(s=>s.fim(null))');
-    fala('rs','rsPoe(window.__t)',{tok:'tO',v:3,s:'tA',ko:1});fala('rsm','modal(rsHTML(window.__t,false))',{L:[['Lia',1,2,3,4]],r:2,min:3});
+    fala('rs','rsPoe(window.__t)',{tok:'tO',v:3,s:'tA',ko:1});fala('rsm','modal(resumoHTML(window.__t,false))',{L:[['Lia',1,2,3,4]],r:2,min:3});
     fala('fxa','mostraEfeitoVisual(window.__t,true)',{u:'ana',t:'a',k:'fogo',de:'tA',para:['tO'],a:{x:1,y:1},b:{x:5,y:5},tx:'3',cor:'#f00'});fala('ping','mostraPing(window.__t)',{x:10,y:10,n:'Lia',cor:'#f00',u:'ana'});fala('alvo',`(()=>{const p=window.__t;MAPA.alvosOut[p.u]=p;mpToksRender()})()`,{u:'ana',n:'Lia',cor:'#f00',ids:['tO'],ts:Date.now()});fala('abate','abateRecebe(window.__t)',{id:'tO',n:'Orc',por:'Lia',x:1,y:1,cor:'#f00'});fala('rg',`(()=>{const p=window.__t;MAPA.rgOut[p.u]=p;try{mpRgRender()}catch(e){}})()`,{u:'ana',a:{x:1,y:1},b:{x:9,y:9},n:'Lia',cor:'#f00',t:Date.now()});
     // o que o mestre manda para os jogadores
     testa('mesa',{id:'S',nome:'Mesa',mestre:'gm',souMestre:true,tema:{cor:'#ff0000',esc:1},tema_v:1,fundo:'data:image/png;base64,AA'},o=>{window.__t=o;E('Object.assign(SESSAO,window.__t);mesaAplica()')},[`modal(mesaModalHTML())`]);E(`SESSAO.fundo=null`);
     testa('mapa',{w:1500,h:1050,grade:{on:true,cel:70,ox:0,oy:0,m:1.5,cor:'escura'},fog:''},o=>{window.__t=o;E('MAPA.meta&&Object.assign(MAPA.meta,window.__t)')});E(`MAPA.meta&&Object.assign(MAPA.meta,window.__t)`);
     return{acha:[...acha],quebra:[...quebra].slice(0,400)}}"""
-    E(G,"clearInterval(sesIv);sesPuxaMembros=async()=>{};sesPuxaRol=async()=>{};mpCarregaToks=async()=>{}") if E(G,"typeof sesIv!=='undefined'") else None
+    E(G,"clearInterval(relogioDaMesa);sesPuxaMembros=async()=>{};sesPuxaRol=async()=>{};mpCarregaToks=async()=>{}") if E(G,"typeof relogioDaMesa!=='undefined'") else None
     R=G.evaluate(JS);print(len(R['acha']),'pontos de injeção');[print('  ',a,'em',o) for a,o in R['acha'][:80]];print(len(R['quebra']),'quebras');[print('  ',a,o) for a,o in R['quebra'][:25]]
     ok('nenhum campo do banco ou do canal vira elemento',not R['acha'],R['acha'][:5])
     # ponta a ponta, sem chamar a limpeza à mão: banco e canal

@@ -98,7 +98,7 @@ function aplicaVisualDoModo(raiz, estilo, temaDaFicha) {
   }
   const fonte = escolha.fonte ? fonteDoModo(modo, escolha.fonte) : null;
   if (fonte) {
-    fonteVem(fonte);
+    carregaFonte(fonte);
     estilo.setProperty('--ff', 'Ic,' + fonte[2]);
   }
   const fundo = escolha.fundo;

@@ -77,7 +77,7 @@ function grupoAuto(x) {
 function mstDe(f, x, k, c) {
   try {
     if (f.sis === '2014') return null;
-    const M = maestDe(f, x.nome, x);
+    const M = maestriaDaArma(f, x.nome, x);
     if (!M) return null;
     const key = Object.keys(PROFS.MPROP).find(q => PROFS.MPROP[q] === M);
     const mod = c.m[k.a] || 0;
@@ -126,7 +126,7 @@ function mstAplica(M, src, alv, H) {
   }
   if (M.k === 'trespassar') sesAvisoTxt('Trespassar: você pode atacar outra criatura a 1,5 m do alvo (sem o modificador no dano, 1×/turno).');
 }
-function maestDe(f, nome, w) {
+function maestriaDaArma(f, nome, w) {
   if (w && !profArma(f, null, w)) return null;
   if (feSem(f, '', /^maestria em armas/i)) return null;
   const n =
@@ -239,7 +239,7 @@ const W_LEVE = ['Adaga', 'Foice curta', 'Machadinha', 'Martelo leve', 'Clava', '
   W_ACUI = ['Adaga', 'Dardo', 'Chicote', 'Cimitarra', 'Espada curta', 'Rapieira'];
 const ARMCAT = { l: 'leve', m: 'média', p: 'pesada' };
 const ARM_FOR = { malha: 13, talas: 15, placas: 15 },
-  ARM_FURT = ['acolchoada', 'brunea', 'meia', 'aneis', 'malha', 'talas', 'placas'];
+  ARMADURAS_BARULHENTAS = ['acolchoada', 'brunea', 'meia', 'aneis', 'malha', 'talas', 'placas'];
 function avisoArm(f, c) {
   const v14 = f.sis === '2014',
     L = [],
@@ -524,7 +524,7 @@ function sitOpcoes(f, w, src, alvos, van) {
     }
     const o = { id: d.id, n: d.n, tp: tiposDe(d.tp || d.q)[0] || '', mot: mot || (r.t ? 'uma vez por turno' : ''), livre: !!r.t && !d.gasta && !d.slot };
     if (d.slot) {
-      const gr = d.id === 'smite' && !v14 ? resLivre(f, c, 'destgr') : 0;
+      const gr = d.id === 'smite' && !v14 ? usosLivres(f, c, 'destgr') : 0;
       if ((!sl.length && !gr) || (f.dmgX || {})[d.id]) continue;
       if (!v14 && !iniVezTok(src)) continue;
       if (!v14 && economiaLigada(src) && economiaDe(src).bo) continue;
@@ -562,7 +562,7 @@ function sitOpcoes(f, w, src, alvos, van) {
     }
     if (d.id === 'manobra') {
       const mk = (f.esc || {}).manobras || [];
-      o.mn = MAN_SV.filter(x => mk.includes(x.k)).map(x => x.k);
+      o.mn = MANOBRAS_COM_SALVAGUARDA.filter(x => mk.includes(x.k)).map(x => x.k);
       o.cdm = 8 + c.pb + Math.max(c.m.for, c.m.des);
     }
     o.modo = modoDaOportunidade(f, d.id);
@@ -575,7 +575,7 @@ function sitOpcoes(f, w, src, alvos, van) {
   return O;
 }
 /* manobras do Mestre de Batalha que pedem salvaguarda (escolhidas em f.esc.manobras): CD 8 + bônus de proficiência + FOR ou DES */
-const MAN_SV = [
+const MANOBRAS_COM_SALVAGUARDA = [
   { k: 'derrubar', n: 'Derrubar', at: 'for', cond: ['caido'], tam: 2, t: 'FOR ou cai (Grande ou menor)' },
   { k: 'empurrar', n: 'Empurrão', at: 'for', tam: 2, push: 1, t: 'FOR ou é empurrado 4,5 m (Grande ou menor)' },
   {
@@ -735,7 +735,7 @@ function reaCfgHTML(f, c) {
   } catch (e) {}
   if (!L.length) return '';
   return (
-    `<details class="pvmax reacfg" data-pko="reacfg"${PKO.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${L.filter(x => !x[1]).length} de` +
+    `<details class="pvmax reacfg" data-pko="reacfg"${livrosAbertos.reacfg ? ' open' : ''}><summary>⚡ Reações no combate automático <span class="mute">(${L.filter(x => !x[1]).length} de` +
     ` ${L.length} prontas)</span>` +
     (`</summary><p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com a iniciativa rolando, o site pergunta na hora certa: depois` +
       ` do acerto e antes do dano, ou quando uma salvaguarda falha.</p>${L.map(([n, e]) => `<div class="realst"><span><b>${esc(n)}</b><small>${e ? esc(e) : 'pronta'}</small></span>${n === 'Contramágica' ? '<span class="mute" style="font-size:13px">sempre pergunta</span>' : reaSel(n, modoDaReacao(f, n))}</div>`).join('')}</details>`)
@@ -745,7 +745,7 @@ function sitCfgHTML(f, c) {
   const L = danosExtras(f, c).filter(d => OPORTUNIDADES_DE_DANO[d.id] || SIT_ERRO[d.id]);
   if (!L.length) return '';
   return (
-    `<details class="pvmax sitcfg" data-pko="sitcfg"${PKO.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
+    `<details class="pvmax sitcfg" data-pko="sitcfg"${livrosAbertos.sitcfg ? ' open' : ''}><summary>🎯 Perguntas no combate automático</summary>` +
     (`<p class="mute" style="font-size:13px;margin:6px 0">Na mesa, com o combate ligado, o site percebe quando cada recurso vale. Escolha` +
       ` o que ele faz.</p>${L.map(d => `<label class="sitm" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(d.n)}</span><select data-sitm="${d.id}">${sitSel(modoDaOportunidade(f, d.id))}</select>` + `</label>`).join('')}</details>`)
   );
@@ -854,14 +854,14 @@ function danosExtras(f, c) {
   if (tem('Favor Divino')) add({ id: 'favor', n: 'Favor Divino', e: '1d4', ...(v14 ? { conc: 'Favor Divino' } : {}), q: 'enquanto a magia durar · radiante' });
   n = nivelNaClasse(f, 'clerigo');
   s = subclasseDe(f, 'clerigo');
-  if (v14 && n >= 8 && temOpc(f, 'clerigo', 'golpesabenc')) add({ id: 'golpecl', n: 'Golpes Abençoados', e: '1d8', q: '1×/turno · radiante' });
+  if (v14 && n >= 8 && temOpcionalDeClasse(f, 'clerigo', 'golpesabenc')) add({ id: 'golpecl', n: 'Golpes Abençoados', e: '1d8', q: '1×/turno · radiante' });
   else if (v14 ? n >= 8 && ['vida', 'guerra', 'natureza', 'tempestade', 'enganacao', 'forja', 'ordem', 'crepusculo', 'morte'].includes(s) : n >= 7)
     add({ id: 'golpecl', n: 'Golpe Divino', e: (n >= 14 ? 2 : 1) + 'd8', q: '1×/turno' + (v14 ? '' : ' · se escolheu Golpe Divino em Golpes Abençoados') });
   n = nivelNaClasse(f, 'druida');
   if (!v14 && n >= 7) add({ id: 'primal', n: 'Golpe Primitivo', e: (n >= 15 ? 2 : 1) + 'd8', q: '1×/turno · se escolheu Golpe Primitivo na Fúria Elemental' });
   n = nivelNaClasse(f, 'patrulheiro');
   s = subclasseDe(f, 'patrulheiro');
-  if (n && temOpc(f, 'patrulheiro', 'inimfav'))
+  if (n && temOpcionalDeClasse(f, 'patrulheiro', 'inimfav'))
     add({
       id: 'inimfav',
       n: 'Inimigo Favorecido',
@@ -983,7 +983,7 @@ function danosExtras(f, c) {
       gastaAtk: 'canal_c',
       q: '+10 em um ataque · gasta 1 Canalizar Divindade ao rolar e desliga sozinho'
     });
-  if (nivelNaClasse(f, 'monge') >= 5 && temOpc(f, 'monge', 'mirafocada'))
+  if (nivelNaClasse(f, 'monge') >= 5 && temOpcionalDeClasse(f, 'monge', 'mirafocada'))
     add({ id: 'mirafoc', n: 'Mira Focada', e: '', hit: 2, gastaAtk: 'ki', q: '+2 em um ataque · gasta 1 ponto de ki ao rolar e desliga sozinho' });
   // Bênção fora da mesa (na mesa, o efeito da magia no token já soma o 1d4: com os dois, somava duas vezes)
   if (tem('Bênção') && !SESSAO)
@@ -1013,7 +1013,7 @@ function danoExtraLigado(f, o) {
   }
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
 }
-function xtraDe(f, c, w, k) {
+function extrasDoAtaque(f, c, w, k) {
   const W = wInfo(w, k),
     o = { e: [], hit: 0, labs: [], labsA: [], gasta: [], off: [], hitD: [], adv: false, gAtk: [], offAtk: [] };
   const sit_ = k && k.sit;
@@ -1028,7 +1028,7 @@ function xtraDe(f, c, w, k) {
     if (d.slot) {
       const v = String(f.dmgX[d.id]);
       if (v === 'g') {
-        if (!resLivre(f, c, 'destgr')) return;
+        if (!usosLivres(f, c, 'destgr')) return;
         e = d.e(1);
         if (f.dmgX[d.id + 'MV']) e += '+1d8';
         o.gasta.push({ res: 'destgr' });
@@ -1148,7 +1148,7 @@ const RES_MAG = {
 /* o recurso que paga a magia grátis nesta ficha (ou null) */
 const resDaMagiaGratis = (f, c, nome) =>
   [].concat(RES_MAG[tiraAcentos(String(nome)).toLowerCase().trim()] || []).find(id => recursosDaFicha(f, c).some(x => x.id === id)) || null;
-const resLivre = (f, c, id) => {
+const usosLivres = (f, c, id) => {
   const R_ = recursosDaFicha(f, c).find(x => x.id === id);
   return R_ ? Math.max(0, R_.max - (+(f.res || {})[id] || 0)) : 0;
 };
@@ -1165,7 +1165,7 @@ function gastaDanoExtra(g) {
     });
   });
 }
-function offDX(ids) {
+function desligaDanoExtra(ids) {
   if (!ids || !ids.length) return;
   mudaFicha(f => {
     f.dmgX = f.dmgX || {};
@@ -1194,7 +1194,7 @@ function dxHTML(f, c) {
               .join(', ');
     if (d.slot) {
       const v = on ? String(f.dmgX[d.id]) : '',
-        gr = d.id === 'smite' && f.sis !== '2014' && resLivre(f, c, 'destgr');
+        gr = d.id === 'smite' && f.sis !== '2014' && usosLivres(f, c, 'destgr');
       return `<div style="flex-basis:100%"><span class="mute" style="font-size:13px">${esc(d.n)}:</span> ${gr ? `<button class="chip${v === 'g' ? ' on' : ''}" data-a="dxslot" data-v="g" title="Uso grátis (1× por descanso longo)">Grátis · ${d.e(1)}</button> ` : ''}${
         lv.length
           ? lv

@@ -30,10 +30,10 @@ function monEdHTML(h, inp, tog) {
       })()}` +
       `${inp('ali', 'Alinhamento', { ph: 'Neutro e mau' })}${sl('nd', 'Nível de desafio', NIVEIS_DE_DESAFIO)}</div>
 ` +
-      ` <p class="mute" style="font-size:13px;margin:-4px 0 0">ND ${esc(h.nd)}: bônus de proficiência +${pb} · ${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP</p>
+      ` <p class="mute" style="font-size:13px;margin:-4px 0 0">ND ${esc(h.nd)}: bônus de proficiência +${pb} · ${(XP_POR_DESAFIO[h.nd] || 0).toLocaleString('pt-BR')} XP</p>
 ` +
       (` <div class="mini">${inp('ca', 'CA', { n: 1 })}${inp('caN', 'Origem da CA', { ph: 'armadura natural' })}` +
-        `${inp('pvD', 'Dados de vida', { ph: '8d10+16' })}${inp('pv', 'PV fixo (opcional)', { n: 1, ph: String(monPV({ ...h, pv: '' })) })}` +
+        `${inp('pvD', 'Dados de vida', { ph: '8d10+16' })}${inp('pv', 'PV fixo (opcional)', { n: 1, ph: String(pvDoMonstro({ ...h, pv: '' })) })}` +
         `${inp('desl', 'Deslocamento', { ph: '9 m, voo 18 m' })}${inp('ini', 'Iniciativa (opcional)', { ph: comSinal(modificadorDoMonstro(h, 'des')) })}</div>
 `) +
       ` <label>Atributos</label>`) +
@@ -58,7 +58,7 @@ function monEdHTML(h, inp, tog) {
       PERICIAS.map(([k, n]) => {
         const e = (h.skE || []).includes(k),
           p = (h.skP || []).includes(k);
-        return `<button class="chip ${p || e ? 'on' : ''}" data-a="monsk" data-v="${k}">${e ? '◉ ' : p ? '● ' : ''}${n}${p || e ? ' ' + comSinal(monSk(h, k)) : ''}</button>`;
+        return `<button class="chip ${p || e ? 'on' : ''}" data-a="monsk" data-v="${k}">${e ? '◉ ' : p ? '● ' : ''}${n}${p || e ? ' ' + comSinal(periciaDoMonstro(h, k)) : ''}</button>`;
       }).join('') +
       `</div>`) +
     (`</div>

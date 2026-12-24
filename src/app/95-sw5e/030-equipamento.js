@@ -11,7 +11,7 @@ function swRegistraPesos() {
   for (const [chave, a] of Object.entries(window.SW5E && window.SW5E.EQUIP ? window.SW5E.EQUIP.ARMADURAS : {})) {
     if (a.tipo === 'e') continue;
     PESO_DA_ARMADURA['sw_' + chave] = a.kg;
-    if (a.furt && !ARM_FURT.includes('sw_' + chave)) ARM_FURT.push('sw_' + chave);
+    if (a.furt && !ARMADURAS_BARULHENTAS.includes('sw_' + chave)) ARMADURAS_BARULHENTAS.push('sw_' + chave);
   }
   for (const a of Object.values(SW_ARMAS)) PESO_DA_ARMA[a.n] = a.kg;
 }
@@ -167,12 +167,12 @@ function swEqAdd(v) {
 }
 
 /* ---------- loja ---------- */
-let SW_LOJA = null;
+let lojaSwAberta = null;
 let SW_LOJA_DE = '';
 function swLojaItens() {
   const f = fichaAberta();
   const pacotes = ((f && f.packs) || []).filter(pk => SW_PACOTES[pk]).join() + '|' + !!window.SW5E_EC;
-  if (SW_LOJA && SW_LOJA_DE === pacotes) return SW_LOJA; // a lista muda com os pacotes que a ficha usa
+  if (lojaSwAberta && SW_LOJA_DE === pacotes) return lojaSwAberta; // a lista muda com os pacotes que a ficha usa
   SW_LOJA_DE = pacotes;
   const L = [];
   for (const [k, a] of swArmasDe(f))
@@ -194,7 +194,7 @@ function swLojaItens() {
   for (const [k, d] of Object.entries(TALENTOS_E_ITENS.I))
     if (d && ehPacoteSw(d.pk) && (!SW_PACOTES[d.pk] || pacotes.includes(d.pk)))
       L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
-  return (SW_LOJA = L);
+  return (lojaSwAberta = L);
 }
 /* entrega de uma compra da loja que só o SW5e tem (armas e escudos); o resto segue o caminho normal da loja */
 function swLojaLeva(f, x) {
@@ -265,6 +265,6 @@ Object.assign(act, {
     rascunho.swArmas = rascunho.swArmas || [];
     const i = rascunho.swArmas.indexOf(k);
     i < 0 ? rascunho.swArmas.push(k) : rascunho.swArmas.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   }
 });

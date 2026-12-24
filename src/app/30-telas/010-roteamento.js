@@ -58,8 +58,8 @@ function route() {
         ? h
         : 'inicio';
   /* a mesa aberta manda no sistema do site: entrar numa mesa de Cyberpunk liga o modo Cyberpunk, e vice-versa */
-  if (view === 'sessao' && SESSAO && sesMundo(SESSAO) !== modoDoSite()) {
-    PERFIL.sis = sesMundo(SESSAO);
+  if (view === 'sessao' && SESSAO && mundoDaMesa(SESSAO) !== modoDoSite()) {
+    PERFIL.sis = mundoDaMesa(SESSAO);
     guardaPerfil();
   }
   /* modo SW5e (ou ficha de SW5e) sem o catálogo: baixa e volta aqui (95-sw5e/030) */
@@ -102,7 +102,7 @@ function route() {
   if (view === 'entrada') renderEntrada();
   else if (view === 'hub') renderHub();
   else if (view === 'inicio') renderHome();
-  else if (view === 'nova') renderWz();
+  else if (view === 'nova') desenhaAssistente();
   else if (view === 'oficina') renderOficina();
   else if (view === 'tomo') renderTomo();
   else if (view === 'sessoes') renderSessoes();
@@ -110,7 +110,7 @@ function route() {
   else if (view === 'novidades') renderNov();
   else if (view === 'conta') renderConta();
   else renderFicha();
-  if (view !== 'sessao' && FICHA_RAPIDA.ab) frFecha(true);
+  if (view !== 'sessao' && FICHA_RAPIDA.ab) fechaFichaRapida(true);
   scrollTo(0, 0);
   if (cr_) crAbre(...cr_);
 }

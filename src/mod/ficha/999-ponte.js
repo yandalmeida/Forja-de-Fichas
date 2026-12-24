@@ -29,7 +29,7 @@ Object.assign(window, {
   desenhaLoja,
   destruicaoConjurada,
   dissiparMagia,
-  doCast,
+  conjuraMagia,
   efEu,
   escPick,
   escSub,
@@ -37,13 +37,13 @@ Object.assign(window, {
   explosaoRepulsiva,
   fimDeCombateNaFicha,
   forcaVital,
-  formaTok,
+  formaNoToken,
   abreFichaRapida,
   galhosDaArvore,
   gastaUsos,
-  hpvLe,
+  leValorDePv,
   invPick,
-  invVer,
+  edicaoDasInvocacoes,
   lamEscolhe,
   levarDaLoja,
   liderInspirador,
@@ -71,13 +71,13 @@ Object.assign(window, {
   redeExtra,
   renderCat,
   renderHbt,
-  renderLu,
+  desenhaSubida,
   renderPerp,
   reservaDeCuraHTML,
   revivificar,
   srdTxt,
   tfEdHTML,
-  tfToken,
+  transformacaoNoToken,
   tfeNova,
   tfeRender,
   tiraCondicaoDoMedico,
@@ -91,10 +91,10 @@ Object.defineProperty(window, 'valorDePvForcado', {
   },
   configurable: true
 });
-Object.defineProperty(window, 'LAM', {
-  get: () => LAM,
+Object.defineProperty(window, 'laminaEscolhida', {
+  get: () => laminaEscolhida,
   set: v => {
-    LAM = v;
+    laminaEscolhida = v;
   },
   configurable: true
 });

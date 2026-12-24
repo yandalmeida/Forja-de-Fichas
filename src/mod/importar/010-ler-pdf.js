@@ -5,7 +5,7 @@
    3) a pessoa confere o rascunho na tela e só então a ficha é criada */
 const PI = { D: null, R: null };
 const pk_ = s => tiraAcentos(s).replace(/[^a-z0-9]/g, '');
-const piL = (...a) =>
+const tabelaDeNomes = (...a) =>
   Object.fromEntries(
     a
       .join('|')
@@ -16,11 +16,11 @@ const piL = (...a) =>
       })
   );
 /* nomes em inglês → chaves do site */
-const PI_CL = piL(
+const CLASSES_NO_PDF = tabelaDeNomes(
   'barbarian=barbaro|bard=bardo|warlock=bruxo|cleric=clerigo|druid=druida|sorcerer=feiticeiro|fighter=guerreiro|rogue=ladino|wizard=mago|monk=monge|paladin=paladino|ranger=patrulheiro|artificer=artifice|blood ' +
     'hunter=cacador|mystic=mistico'
 );
-const PI_SK = {
+const PERICIAS_NO_PDF = {
   acrobatics: 'acro',
   animalhandling: 'ades',
   animal: 'ades',
@@ -42,7 +42,7 @@ const PI_SK = {
   survival: 'sobr'
 };
 const PI_SKO = ['acro', 'ades', 'arca', 'atle', 'enga', 'hist', 'intu', 'inti', 'inve', 'medi', 'natu', 'perc', 'atua', 'pers', 'reli', 'pres', 'furt', 'sobr'];
-const PI_AT = {
+const NOMES_DOS_ATRIBUTOS_NO_PDF = {
   for: ['str', 'strength', 'forca', 'for'],
   des: ['dex', 'dexterity', 'destreza', 'des'],
   con: ['con', 'constitution', 'constituicao'],
@@ -112,7 +112,7 @@ const PI_BG =
   'one=assombrado|investigator=investigador_bg|feylost=perdido_feerico|witchlight hand=circense|rune ' +
   'carver=entalhador_runas|giant foundling=criado_gigantes|failed merchant=mercador_falido|gambler=apostador|plaintiff=litigante|rival ' +
   'intern=estagiario|celebrity adventurer=filho_famoso|grinner=sorridente';
-const PI_WP = piL(
+const PI_WP = tabelaDeNomes(
   'dagger=Adaga|javelin=Azagaia|quarterstaff=Bordão|greatclub=Clava grande|club=Clava|sickle=Foice ' +
     'curta|spear=Lança|mace=Maça|handaxe=Machadinha|light hammer=Martelo leve|dart=Dardo|crossbow, ' +
     'light=Besta leve|light crossbow=Besta leve|shortbow=Arco curto|sling=Funda|halberd=Alabarda|whip=Chicote|scimitar=Cimitarra|shortsword=Espada ' +
@@ -122,13 +122,13 @@ const PI_WP = piL(
     'longo|crossbow, hand=Besta de mão|hand crossbow=Besta de mão|crossbow, heavy=Besta ' +
     'pesada|heavy crossbow=Besta pesada|pike=Pique|lance=Lança de montaria|blowgun=Zarabatana|musket=Mosquete|pistol=Pistola'
 );
-const PI_ARM = piL(
+const PI_ARM = tabelaDeNomes(
   'meia armadura=meia|armadura de placas=placas|cota de malha=malha|camisao de malha=camisao|studded ' +
     'leather=couro_batido|padded=acolchoada|leather=couro|hide armor=gibao|hide=gibao|chain ' +
     'shirt=camisao|scale mail=brunea|breastplate=peitoral|half plate=meia|half-plate=meia|ring ' +
     'mail=aneis|chain mail=malha|splint=talas|plate=placas'
 );
-const PI_IT = piL(
+const ITENS_NO_PDF = tabelaDeNomes(
   "backpack=mochila|rope=corda|rations=racoes|waterskin=odre|torch=tocha|bedroll=saco|healer's " +
     "kit=kitcura|thieves' tools=ladrao|crowbar=pecabra|hooded lantern=lanterna|lantern, " +
     'hooded=lanterna|oil=oleo|quiver=aljava|arrows=flechas|arrow=flechas|crossbow bolts=virotes|bolts=virotes|component ' +
@@ -148,7 +148,7 @@ const PI_IT = piL(
     'of good luck=m_pedra|luckstone=m_pedra|brooch of shielding=m_broche_escudo|immovable ' +
     'rod=m_cajado_def|wand of magic missiles=m_varinha_mm|wand of web=m_varinha_teia'
 );
-const PI_TAL = piL(
+const PI_TAL = tabelaDeNomes(
   'alert=alerta|crafter=artifice|healer=curandeiro|lucky=sortudo|musician=musico|savage ' +
     'attacker=atacante|skilled=habilidoso|tavern brawler=brigao|tough=vigoroso|actor=ator|athlete=atleta|charger=investida|chef=chef|crossbow ' +
     'expert=besteiro|crusher=esmagador|defensive duelist=duelista|dual wielder=duasarmas|durable=duravel|elemental ' +
@@ -163,7 +163,7 @@ const PI_TAL = piL(
     'adept=artista14|mobile=movel14'
 );
 const PI_T14 = { brigao: 'taverna14', vigoroso: 'robusto14', besteiro: 'besta14', ritualista: 'ritual14', atacante: 'selvagem14' };
-const PI_IDI = piL(
+const PI_IDI = tabelaDeNomes(
   'comun=Comum|common=Comum|common sign language=Língua de Sinais Comum|dwarvish=Anão|draconic=Dracônico|elvish=Élfico|giant=Gigante|gnomish=Gnômico|goblin=Goblin|halfling=Halfling|orc=Orc|orcish=Orc|abyssal=Abissal|celestial=Celestial|deep ' +
     "speech=Dialeto Subterrâneo|infernal=Infernal|primordial=Primordial|sylvan=Silvestre|undercommon=Subcomum|druidic=Druídico|thieves' " +
     'cant=Gíria de Ladrão'
@@ -190,7 +190,7 @@ const PI_SKA = {
   sobr: ['surv']
 };
 /* outros nomes em português (traduções diferentes da do site) */
-const PI_WPT = piL(
+const PI_WPT = tabelaDeNomes(
   'florete=Rapieira|sabre=Cimitarra|alfanje=Cimitarra|gládio=Espada curta|montante=Espada ' +
     'grande|espada larga=Espada grande|espada bastarda=Espada longa|machado grande de ' +
     'batalha=Machado grande|machado de mao=Machadinha|porrete=Clava|tacape=Clava grande|cajado=Bordão|bastão=Bordão|marreta=Malho|martelo ' +
@@ -198,10 +198,10 @@ const PI_WPT = piL(
     'estrela|lança longa=Pique|lança de justa=Lança de montaria|dardo de arremesso=Azagaia|foice=Foice ' +
     'curta|besta pequena=Besta de mão|arco composto=Arco longo|punhal=Adaga|faca=Adaga'
 );
-const PI_DTA = piL(
+const PI_DTA = tabelaDeNomes(
   'perf=perfurante|cort=cortante|corte=cortante|conc=concussão|contundente=concussão|cont=concussão|impacto=concussão|raio=elétrico|gelo=frio|gelido=frio|energetico=energia|forca=energia|radiante=radiante|pier=perfurante|slash=cortante|bludg=concussão|b=concussão|p=perfurante|s=cortante'
 );
-const PI_ITP = piL(
+const PACOTES_NO_PDF = tabelaDeNomes(
   'pacote de aventureiro=pac_masmorra|kit de aventureiro=pac_masmorra|pacote de explorador ' +
     'de masmorras=pac_masmorra|kit de explorador=pac_explorador|pacote de erudito=pac_estudioso|cantil=odre|odre ' +
     'de agua=odre|corda de canhamo=corda|corda de seda=corda|corda=corda|saco de dormir=saco|lampiao ' +
@@ -215,7 +215,7 @@ const PI_ITP = piL(
     'elficas=m_botas_elficas|capa elfica=m_capa_elfica|manto elfico=m_capa_elfica|bolsa ' +
     'de armazenamento=m_bolsa_s|bolsa de carga=m_bolsa_s|bolsa do porte=m_bolsa_s'
 );
-const PI_TALP = piL(
+const PI_TALP = tabelaDeNomes(
   'marca do sentinela=mk_sentinela|matador de mago=matamagos|mestre-atirador=atirador|mestre ' +
     'atirador=atirador|robusto=vigoroso|resistente=vigoroso|durao=vigoroso|vigilante=alerta|atacante ' +
     'selvagem=atacante|briguento de taverna=brigao|brigao=brigao|artesao=artifice|perito=habilidoso|franco-atirador=atirador|atirador ' +
@@ -237,7 +237,7 @@ const PI_EST = [
   ['duasmaos', 'duasarmas', 'combate com duas armas|luta com duas armas|duas armas|two-weapon fighting|two weapon fighting'],
   ['desarmado', 'desarmado', 'luta desarmada|combate desarmado|unarmed fighting']
 ];
-const PI_FER = piL(
+const PI_FER = tabelaDeNomes(
   'ferramentas de herbalismo=herbalismo|kit de herbalismo=herbalismo|jogos de dados=dados|ferramenta ' +
     "do ladrao=ladrao|ferramentas do ladrao=ladrao|ferramentas de ladrao=ladrao|thieves' " +
     'tools=ladrao|thieves tools=ladrao|ferr. de ladrao=ladrao|ferram. de ladrao=ladrao|ferramenta ' +
@@ -251,7 +251,7 @@ const PI_FER = piL(
     'cards=cartas|dragonchess set=xadrez|lute=alaude|flute=flauta|lyre=lira|drum=tambor|bagpipes=gaita|horn=trompa|viol=viola|vehicles ' +
     '(land)=vterrestre|vehicles (water)=vaquatico'
 );
-const PI_DT = piL(
+const PI_DT = tabelaDeNomes(
   'slashing=cortante|piercing=perfurante|bludgeoning=concussão|acid=ácido|lightning=elétrico|fire=fogo|cold=frio|force=energia|necrotic=necrótico|psychic=psíquico|radiant=radiante|thunder=trovejante|poison=veneno'
 );
 /* rótulos impressos na folha, para os PDFs sem campos */
@@ -454,7 +454,7 @@ function piMolde(D) {
   return true;
 }
 /* nomes de magia que aparecem em outras traduções → nome em inglês */
-const PI_MGP = piL(
+const PI_MGP = tabelaDeNomes(
   'estabilizar=spare the dying|ataque certeiro=true strike|palavra do esplendor=word ' +
     'of radiance|palavra de esplendor=word of radiance|barreira de chamas=wall of fire|nuvem ' +
     'de fumaca=fog cloud|chamas verde=green-flame blade|chamas verdes=green-flame blade|criar ' +
@@ -501,9 +501,9 @@ function piMagiaF(s, nv) {
       const g = n && MAGIAS_DND.porNome[n.toLowerCase()];
       return g && (nv == null || g.nv === nv) ? g.n : '';
     },
-    a = PI_MGP[t] && ok(piMagia(PI_MGP[t]));
-  if (nv == null) return piMagia(s) || a || '';
-  const e = ok(piMagia(s)) || a;
+    a = PI_MGP[t] && ok(achaMagia(PI_MGP[t]));
+  if (nv == null) return achaMagia(s) || a || '';
+  const e = ok(achaMagia(s)) || a;
   if (e) return e;
   const z = x =>
       tiraAcentos(x)
@@ -589,14 +589,14 @@ function piBloco(D) {
   if (!ca || !pv) return false;
   const antes = ca.z.L.slice(0, ca.z.L.indexOf(ca.q)).filter(q => !/^\W*$/.test(q.t)),
     nv = pega('n[ií]vel|classes? e n[ií]vel|classes?|level|class(?:es)?(?: & level)?');
-  let cls = nv && achaNoTexto(nv.v, [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])]) ? nv.v : '';
+  let cls = nv && achaNoTexto(nv.v, [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])]) ? nv.v : '';
   if (!cls) {
     const q = antes.find(q => piClasses(q.t, 0, '', '2024').length && /\d/.test(q.t));
     if (q) cls = q.t;
   }
   let tsub = '';
   if (!cls && nv && /^\d/.test(nv.v)) {
-    const N = [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
+    const N = [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
       L = S.filter(z => z !== ca.z && z.t && achaNoTexto(z.t, N)),
       K = [...new Set(L.map(z => achaNoTexto(z.t, N).k))];
     if (K.length === 1) {
@@ -605,7 +605,7 @@ function piBloco(D) {
     }
   } /* ficha sem a classe escrita: tira de "nível de <classe>" nos textos (uma classe só), nível pelo ND ou pelo bônus de proficiência */
   if (!cls) {
-    const N = [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
+    const N = [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
       T = S.flatMap(z => [z.t, ...z.L.map(q => q.t)]).join(' '),
       K = {};
     for (const m of T.matchAll(/n[ií]vel de ([A-Za-zÀ-ú]+)/gi)) {
@@ -636,7 +636,7 @@ function piBloco(D) {
             W.length < 2 ||
             !(
               W.every(w => /^[+−–-]?\d{1,2}$/.test(w)) ||
-              W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || ATRIBUTOS.some(a => PI_AT[a].includes(tiraAcentos(w))))
+              W.every(w => /^(mod|save|salv|st)\.?$/i.test(w) || ATRIBUTOS.some(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(w))))
             )
           )
             return [i];
@@ -647,7 +647,7 @@ function piBloco(D) {
             return { ...i, s: w, x: i.x + (i.w * j) / i.s.length, w: (i.w * w.length) / i.s.length };
           });
         }),
-      AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => PI_AT[a].includes(tiraAcentos(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
+      AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
     if (TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && AL.some(x => Math.abs(x.i.y - z.y) < 3)))
       AL.forEach(({ i, a }) => {
         const px = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 60);
@@ -748,7 +748,7 @@ function piBloco(D) {
     }
   }
   {
-    const PK = x => PI_SK[pk_(x)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(x).trim()) || [])[0];
+    const PK = x => PERICIAS_NO_PDF[pk_(x)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(x).trim()) || [])[0];
     D.t.forEach(i => {
       if (i.p !== ca.q.p || !PK(i.s)) return;
       const m = i.x + i.w / 2,
@@ -776,7 +776,7 @@ function piBloco(D) {
   const sv = pega('salvaguardas|testes de resist[eê]ncia|resist[eê]ncias? \\(saves?\\)|saving throws|saves');
   if (sv)
     pares(sv.v, (k, v) => {
-      const a = ATRIBUTOS.find(a => PI_AT[a].includes(tiraAcentos(k)));
+      const a = ATRIBUTOS.find(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(k)));
       if (a) put(a + 'save', v);
     });
   D.def = {
@@ -817,7 +817,7 @@ function piBloco(D) {
           z === ca.z &&
           !tiraAcentos(q.t)
             .replace(/d20/g, '')
-            .replace(new RegExp('\\b(' + [...PERICIAS.map(x => tiraAcentos(x[1])), ...Object.keys(PI_SK)].join('|') + ')\\b', 'g'), '')
+            .replace(new RegExp('\\b(' + [...PERICIAS.map(x => tiraAcentos(x[1])), ...Object.keys(PERICIAS_NO_PDF)].join('|') + ')\\b', 'g'), '')
             .replace(/\b(for|str|des|dex|con|int|sab|wis|car|cha|mod|save|salv|st)\b/g, '')
             .match(/[a-z]/)
         )
@@ -992,8 +992,8 @@ function piRotulos(D) {
             .trim()
         )
       ) ||
-      Object.values(PI_AT).some(a => a.includes(nz(g.s))) ||
-      PI_SK[pk_(g.s)] ||
+      Object.values(NOMES_DOS_ATRIBUTOS_NO_PDF).some(a => a.includes(nz(g.s))) ||
+      PERICIAS_NO_PDF[pk_(g.s)] ||
       /^(saving throws|skills|salvaguardas|per[ií]cias|equipment|equipamento|inspiration|inspira[cç][aã]o|initiative|iniciativa|experience points|pontos de experi[eê]ncia|personality traits|ideals|bonds|flaws)$/i.test(
         g.s
       );
@@ -1040,7 +1040,7 @@ function piRotulos(D) {
     const K = [];
     ATRIBUTOS.forEach(a =>
       G.forEach(r => {
-        if (!PI_AT[a].includes(nz(r.s))) return;
+        if (!NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(nz(r.s))) return;
         const N = G.filter(g => g.p === r.p && /^[+−-]?\d{1,2}$/.test(g.s) && Math.abs(g.x + g.w / 2 - r.x - r.w / 2) < 90 && Math.abs(g.y - r.y) < 80).map(
           g => ({ s: g.s.replace('−', '-'), dx: g.x + g.w / 2 - r.x - r.w / 2, dy: g.y - r.y })
         );
@@ -1064,7 +1064,7 @@ function piRotulos(D) {
       });
   }
   G.forEach(r => {
-    const k = PI_SK[pk_(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => tiraAcentos(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
+    const k = PERICIAS_NO_PDF[pk_(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => tiraAcentos(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
     if (!k || C['sk_' + k]) return;
     const v = G.filter(g => g.p === r.p && Math.abs(g.y - r.y) < 4 && /^[+−-]\d{1,2}$/.test(g.s) && Math.abs(g.x - r.x) < 120).sort(
       (a, b) => Math.abs(a.x - r.x) - Math.abs(b.x - r.x)

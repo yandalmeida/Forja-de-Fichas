@@ -158,7 +158,7 @@ const TOKENS_GENERICOS = [
 ];
 const TKGEN_CATS = [...new Set(TOKENS_GENERICOS.map(x => x[0]))];
 /* Arte dos tokens genéricos: cenário, luz e figura em relevo, desenhados na hora. As silhuetas são do game-icons.net (CC BY 3.0). */
-const tkaMix = (a, b, k) => {
+const misturaCores = (a, b, k) => {
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)),
     A_ = p(a),
     B_ = p(b);
@@ -201,7 +201,7 @@ function tkaCena(g, k, R_) {
     ly = 78;
   let q = g.createRadialGradient(lx, ly, 4, lx + 20, ly + 36, 200);
   q.addColorStop(0, c0);
-  q.addColorStop(0.3, tkaMix(c0, c1, 0.62));
+  q.addColorStop(0.3, misturaCores(c0, c1, 0.62));
   q.addColorStop(0.62, c1);
   q.addColorStop(1, c2);
   g.fillStyle = q;
@@ -252,7 +252,7 @@ function tkaCena(g, k, R_) {
   };
   const T = { mata: 'pinho', neve: 'pinho', mar: 'onda', cripta: 'arco', salao: 'arco' }[k] || '';
   g.globalAlpha = 0.5;
-  serra(150, T ? 46 : 62, T === 'arco' ? 4 : T === 'pinho' ? 8 : 6, tkaMix(c1, c2, 0.55), T);
+  serra(150, T ? 46 : 62, T === 'arco' ? 4 : T === 'pinho' ? 8 : 6, misturaCores(c1, c2, 0.55), T);
   g.globalAlpha = 0.72;
   serra(182, T ? 40 : 44, T === 'arco' ? 3 : T === 'pinho' ? 6 : 5, c2, T);
   g.globalAlpha = 0.95;
@@ -289,9 +289,9 @@ function tkaDesenha(ic, cor, cena, S_ = 256) {
         g.translate(o + dx, o + 4 + dy);
         g.scale(e, e);
       };
-    const claro = tkaMix(cor, '#fff4dc', 0.74),
-      meio = tkaMix(cor, '#ffffff', 0.2),
-      fundo = tkaMix(cor, '#0b0710', 0.5);
+    const claro = misturaCores(cor, '#fff4dc', 0.74),
+      meio = misturaCores(cor, '#ffffff', 0.2),
+      fundo = misturaCores(cor, '#0b0710', 0.5);
     /* sombra no chão e halo atrás da figura */
     let q = g.createRadialGradient(128, 222, 4, 128, 222, 84);
     q.addColorStop(0, 'rgba(0,0,0,.6)');

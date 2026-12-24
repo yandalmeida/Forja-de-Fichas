@@ -48,7 +48,7 @@ function alcDe(t) {
     return Math.max(
       1.5,
       ...(i.mon.ac || [])
-        .filter(x => monAtk({ ...MON0(), ...i.mon }, x) != null)
+        .filter(x => ataqueDoMonstro({ ...MON0(), ...i.mon }, x) != null)
         .map(x => {
           const m = String(x.al || x.t || '').match(/alcance (\d+(?:,\d+)?)/i);
           return m ? +m[1].replace(',', '.') : 0;
@@ -67,7 +67,7 @@ const armaHaste = (w, f) => {
     (f.sis !== '2014' && (/^lan[çc]a de montaria/i.test(n) || (p.includes('pesada') && p.includes('alcance'))))
   );
 };
-const muDe = t => ((t && t.dados) || {}).mu || {};
+const usosDoToken = t => ((t && t.dados) || {}).mu || {};
 const tokenDoMonstro = id => (SESSAO && MAPA.toks && String(id || '').startsWith('tk_') ? MAPA.toks.get(String(id).slice(3)) || null : null);
 function usosDoMonstro(x) {
   const n = String((x && x.n) || ''),
@@ -81,7 +81,7 @@ function monSelo(h, g, i) {
   const x = (h[g] || [])[i],
     u = usosDoMonstro(x),
     k = g + '.' + i,
-    M = muDe(t),
+    M = usosDoToken(t),
     b = (tx, on) => `<button class="chip${on ? ' on' : ''}" data-a="monrec" data-id="${esc(t.id)}" data-v="${k}" title="Toque para mudar">${tx}</button> `;
   if (u.rec) return (M.rec || {})[k] ? b('⏳ recarrega com ' + u.rec + (u.rec < 6 ? '+' : '')) : b('✓ pronta', 1);
   if (u.dia && !(g === 'tr' && !/lend[áa]ria/i.test(x.n))) {

@@ -6,7 +6,7 @@ function escPick(gid) {
     tem = (f.esc || {})[gid] || [];
   const tiers = new Set(tem.map(k => (g.o.find(x => x[0] === k) || [])[2]));
   const L = g.o
-    .filter(o => escOk(f, o))
+    .filter(o => escolhaServe(f, o))
     .map(o => {
       let why = '';
       if (tem.includes(o[0])) why = 'já escolhida';
@@ -23,7 +23,7 @@ function escPick(gid) {
         L.map(
           ([o, why]) =>
             `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center${why ? ';opacity:.55' : ''}">` +
-            `<div><b>${esc(o[1])}</b> <span class="mute" style="font-size:13px">${o[2] > 1 ? o[2] + 'º' : ''}${o[5] ? ' · ' + esc(PACKS[o[5]] || o[5]) : ''}</span>` +
+            `<div><b>${esc(o[1])}</b> <span class="mute" style="font-size:13px">${o[2] > 1 ? o[2] + 'º' : ''}${o[5] ? ' · ' + esc(NOME_DOS_PACOTES[o[5]] || o[5]) : ''}</span>` +
             (`<div class="mute" style="font-size:14px">${esc(o[3])}</div>` +
               (why ? `<div style="font-size:13px;color:var(--acc)">${esc(why)}</div>` : '') +
               `</div>` +

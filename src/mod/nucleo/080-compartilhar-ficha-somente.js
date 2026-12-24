@@ -71,10 +71,10 @@ function sitDesenha() {
               q.on && o.mn && o.mn.length
                 ? `<div class="sitg"><small>Manobra junto com o dado (CD ${o.cdm}, opcional)</small><div class="chips">${o.mn
                     .map(k => {
-                      const M = MAN_SV.find(x => x.k === k);
+                      const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === k);
                       return `<button class="chip${q.mn === k ? ' on' : ''}" data-a="sitman" data-k="${k}" title="${esc(M.t)}">${esc(M.n)}</button>`;
                     })
-                    .join('')}</div>${q.mn ? `<small class="mute">${esc(MAN_SV.find(x => x.k === q.mn).t)}</small>` : ''}</div>`
+                    .join('')}</div>${q.mn ? `<small class="mute">${esc(MANOBRAS_COM_SALVAGUARDA.find(x => x.k === q.mn).t)}</small>` : ''}</div>`
                 : ''
             }${q.on && o.efx ? efeitoExtraHTML(o, q) : ''}${
               q.on && o.gol && o.gol.length
@@ -130,7 +130,7 @@ function sitAplica(p, q) {
       condPede(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
     if (o.id === 'furtivo') lamentoMarca(f, src, p.alvos); // Lamentos do Túmulo (40-ficha/192)
     if (o.id === 'manobra' && z.mn) {
-      const M = MAN_SV.find(x => x.k === z.mn),
+      const M = MANOBRAS_COM_SALVAGUARDA.find(x => x.k === z.mn),
         gr = p.alvos.filter(id => {
           const t = MAPA.toks.get(id);
           return M.tam && t && (+t.tam || 1) > M.tam;

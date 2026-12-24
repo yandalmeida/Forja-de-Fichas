@@ -129,7 +129,7 @@ function pendHTML() {
       `</span><button class="btn sm pri" data-a="aplicadano" data-v="todos">Aplicar</button><button class="x" data-a="pendfora" aria-label="Descartar">×</button>` +
       `</div>`
     );
-  if (p && p.espera && ACW.has(p.espera))
+  if (p && p.espera && esperasDaReacao.has(p.espera))
     return (
       `<div class="itpw" style="margin-top:8px"><span><b>⏳ Esperando a reação</b> <small>` +
       esc((p.alvos || []).map(id => nomeVisto(MAPA.toks.get(id))).join(', ')) +
@@ -152,7 +152,7 @@ async function tiraDaIniciativa(ids) {
     for (let k = 0; k < 12 && ids.includes(objetoDaIniciativa().dados.vez); k++) await iniAvanca(1);
   await apagaObjetos(ids);
 }
-const iniPos = e => (e ? [+e.dados.v || 0, +e.dados.d || 0, String(e.dados.n || '')] : null);
+const lugarNaFila = e => (e ? [+e.dados.v || 0, +e.dados.d || 0, String(e.dados.n || '')] : null);
 const posAntes = (a, b) => (a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2].localeCompare(b[2]) <= 0);
 const pcMorto = t => {
   const f = t.membro && infoDoToken(t).f;
@@ -215,7 +215,7 @@ const zonaPega = (G, t, x, y) => {
   return false;
 };
 /* Círculo de Poder: quem conjurou e os aliados dentro da aura têm Vantagem nas salvaguardas contra magia e, numa salvaguarda
-   de meio dano, não sofrem nada se passarem. Lido por ajusteDaSalvaguarda (vantagem) e pelo resultado da salvaguarda (cp, em svDanoDe). */
+   de meio dano, não sofrem nada se passarem. Lido por ajusteDaSalvaguarda (vantagem) e pelo resultado da salvaguarda (cp, em danoDaSalvaguarda). */
 function circuloDePoderProtege(t) {
   if (!t || !SESSAO) return '';
   try {
@@ -232,13 +232,13 @@ const svCirculo = (t, sv) => {
   return !!(d.dano && d.dano.metade && (d.mg || d.dano.mg) && circuloDePoderProtege(t));
 };
 /* monta a zona de uma magia */
-const ZFEZ = new Set();
-const zVez = () => {
+const zonasJaAvisadas = new Set();
+const vezDaZona = () => {
   const I = objetoDaIniciativa();
   return I && I.dados && I.dados.on ? (I.dados.cid || 'x') + '|' + I.dados.vez + '|' + (I.dados.r || 1) : '';
 };
 function zonaPode(o, t) {
-  const k = zVez(),
+  const k = vezDaZona(),
     z = o.dados.z;
   if (!k) return false;
   if (z.em && t.id === z.src) return false;
@@ -248,11 +248,11 @@ function zonaPode(o, t) {
   const i = infoDoToken(t);
   if (i.cond.includes('morto') || (!t.membro && i.pv && i.pv[0] <= 0)) return false;
   const c = (t.dados || {}).zt;
-  return !ZFEZ.has(k + o.id + t.id) && !(c && c.k === k && (c.l || []).includes(o.id));
+  return !zonasJaAvisadas.has(k + o.id + t.id) && !(c && c.k === k && (c.l || []).includes(o.id));
 }
 function zonaMarca(o, t) {
-  const k = zVez();
-  ZFEZ.add(k + o.id + t.id);
+  const k = vezDaZona();
+  zonasJaAvisadas.add(k + o.id + t.id);
   if (podeMexerNoToken(t)) {
     const c = (t.dados || {}).zt;
     mpDadosSalva(t, { zt: { k, l: [...new Set([...((c && c.k === k && c.l) || []), o.id])] } });
@@ -274,7 +274,7 @@ async function zonaDisp(o, x, t, mult) {
       }
       sesAvisoTxt('🌀 ' + z.n + ': ' + nomeVisto(t) + ' −' + r.total + (x.dano.tipo ? ' ' + x.dano.tipo : ''));
       if (!t.oculto) sesPublica({ label: '🌀 ' + z.n + ' · ' + nomeVisto(t), total: r.total, det: r.det + (x.dano.tipo ? ' ' + esc(x.dano.tipo) : '') });
-      await aplicaDanoDe(z.src, t.id, r.total, tpDano(x.dano), z.n, false, true);
+      await aplicaDanoDe(z.src, t.id, r.total, tipoDoDano(x.dano), z.n, false, true);
     }
     if (x.cond && x.cond.length) condPede([t.id], x.cond, z.n, ef);
     return;
@@ -382,8 +382,8 @@ function zonaSvProcessa() {
         d = sv.dados,
         t = MAPA.toks.get((d.alvos || [])[0]),
         o = OBJETOS_DA_MESA.m.get(d.zn);
-      if (t && o && !((t.dados || {}).zt && t.dados.zt.k === zVez() && t.dados.zt.l.includes(o.id)) && !ZFEZ.has('m' + sv.id)) {
-        ZFEZ.add('m' + sv.id);
+      if (t && o && !((t.dados || {}).zt && t.dados.zt.k === vezDaZona() && t.dados.zt.l.includes(o.id)) && !zonasJaAvisadas.has('m' + sv.id)) {
+        zonasJaAvisadas.add('m' + sv.id);
         if (!t.membro) zonaMarca(o, t);
       }
       if (!r || !t) return;
@@ -398,9 +398,9 @@ function zonaSvProcessa() {
             x = rolaExpressao(d.dano.expr);
           } catch (e) {}
           if (x) {
-            const v = svDanoDe(d, rr, x.total);
+            const v = danoDaSalvaguarda(d, rr, x.total);
             if (v > 0) {
-              await aplicaDanoDe(o && o.dados.z && o.dados.z.src, t.id, v, tpDano(d.dano), d.nome, false, true);
+              await aplicaDanoDe(o && o.dados.z && o.dados.z.src, t.id, v, tipoDoDano(d.dano), d.nome, false, true);
               out.push('−' + v + (d.dano.tipo ? ' ' + d.dano.tipo : ''));
             }
           }
@@ -473,7 +473,7 @@ function difExtra(t, x0, y0, x1, y1) {
 function difCorta(t, D, x, y) {
   const c = tamanhoDaCelula(),
     n = Math.round(Math.max(Math.abs(x - D.x0), Math.abs(y - D.y0)) / c),
-    ca = movK(t),
+    ca = custoDoPasso(t),
     max = Math.round((D.r / c) * ca);
   for (let k = n; k > 0; k--) {
     const px = D.x0 + ((x - D.x0) * k) / n,
@@ -585,23 +585,23 @@ function reacMon(t, v, q) {
   });
   return O;
 }
-const RQK = () => 'forja.rq.' + (SESSAO ? SESSAO.id : '');
+const chaveDosPedidos = () => 'forja.rq.' + (SESSAO ? SESSAO.id : '');
 function rqGrava() {
   try {
-    if (MAPA.rq && MAPA.rq.length) localStorage.setItem(RQK(), JSON.stringify(MAPA.rq));
-    else localStorage.removeItem(RQK());
+    if (MAPA.rq && MAPA.rq.length) localStorage.setItem(chaveDosPedidos(), JSON.stringify(MAPA.rq));
+    else localStorage.removeItem(chaveDosPedidos());
   } catch (e) {}
 }
 function leRolagensPedidas() {
   if (MAPA.rq) return MAPA.rq;
   try {
-    MAPA.rq = JSON.parse(localStorage.getItem(RQK()) || '[]') || [];
+    MAPA.rq = JSON.parse(localStorage.getItem(chaveDosPedidos()) || '[]') || [];
   } catch (e) {
     MAPA.rq = [];
   }
   return MAPA.rq;
 }
-function reacOpc(it) {
+function opcoesDeReacao(it) {
   if (SESSAO && mesaEhCyberpunk(SESSAO)) return [];
   const t = MAPA.toks.get(it.tok);
   if (!t || !regraLigada('rea') || !temReacaoLivre(t)) return [];
@@ -632,7 +632,7 @@ function reacSegura(t, v, tipo, de, cr, q, u) {
   };
   let O;
   try {
-    O = reacOpc(it);
+    O = opcoesDeReacao(it);
   } catch (e) {
     O = [];
   }
@@ -659,7 +659,7 @@ function reacAplica(it, v) {
     COMBATE.fonte = k0;
   }
 }
-function reacTira(it) {
+function tiraPedido(it) {
   MAPA.rq = leRolagensPedidas().filter(x => x.id !== it.id);
   rqGrava();
 }
@@ -676,10 +676,10 @@ function reacMostra() {
   } else if (aberto && !meu && Date.now() - it.ts < 60000) return;
   let O = [];
   try {
-    O = reacOpc(it);
+    O = opcoesDeReacao(it);
   } catch (e) {}
   if (!O.length || Date.now() - it.ts >= 60000) {
-    reacTira(it);
+    tiraPedido(it);
     reacPassa(it, it.v);
     setTimeout(reacMostra, 300);
     return;
@@ -695,12 +695,12 @@ function reacMostra() {
     try {
       navigator.vibrate(60);
     } catch (e) {}
-  reaCx(
+  desenhaCaixaDaReacao(
     `<div id="rcm" data-id="${esc(it.id)}"><h3>⚡ Usar a reação?</h3><p style="margin:0 0 4px"><b>${esc(infoDoToken(t).nome)}</b> vai sofrer <b>` +
       `${it.v}</b>${it.tipo ? ' de dano ' + esc(textoDoTipoDeDano(it.tipo)) : ' de dano'}${it.de ? ' · ' + esc(it.de) : ''}` +
       `${it.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.</p>` +
       (it.q ? `<p class="mute" style="margin:0 0 10px;font-size:13px">Ataque: ${it.q.t}${it.q.n === 20 ? ' (20 natural)' : ''}</p>` : '') +
-      `${reaBts(O, fR, k => `data-a="reacusa" data-v="${k}"`)}<button` +
+      `${botoesDaReacao(O, fR, k => `data-a="reacusa" data-v="${k}"`)}<button` +
       ` class="btn ghost reanao" data-a="reacusa" data-v="-1">Não usar, sofrer o dano</button>` +
       `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em 1 minuto, o dano entra normalmente.</p>` +
       `</div>`
@@ -720,7 +720,7 @@ function reacPaga(t, o, r) {
         idDaFichaAberta = f.id;
         COMBATE.mag = null;
         try {
-          doCast(o.mag.i, o.mag.modo, o.mag.lv);
+          conjuraMagia(o.mag.i, o.mag.modo, o.mag.lv);
         } finally {
           if (view !== 'sessao') idDaFichaAberta = c0;
         }
@@ -737,7 +737,7 @@ function reacPaga(t, o, r) {
     if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
   } else {
     gravaEconomia(t, { re: 1 });
-    monMarca(t, 're', o.i);
+    marcaUsoDoMonstro(t, 're', o.i);
     if (r.ca) condPede([t.id], [], 'Escudo Arcano', { src: t.id, ca: r.ca, n: 1, q: 'ini', anc: 'src' });
   }
 }
@@ -745,9 +745,9 @@ function reacResolve(k) {
   const it = leRolagensPedidas()[0];
   if ($('#rcm')) fechaReacao();
   if (!it) return;
-  const o = k >= 0 ? reacOpc(it)[k] : null,
+  const o = k >= 0 ? opcoesDeReacao(it)[k] : null,
     t = MAPA.toks.get(it.tok);
-  reacTira(it);
+  tiraPedido(it);
   if (!o || !t) {
     reacPassa(it, it.v);
     setTimeout(reacMostra, 400);

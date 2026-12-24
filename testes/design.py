@@ -19,7 +19,7 @@ CONTRASTE = """seletor=>{const e=document.querySelector(seletor),c=document.crea
   const luz=cor=>{c.fillStyle=cor;c.fillRect(0,0,1,1);const [r,g,b]=[...c.getImageData(0,0,1,1).data].map(x=>x/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
   const s=getComputedStyle(e),[a,b]=[luz(s.color),luz(s.backgroundColor)].sort((x,y)=>y-x);return (a+.05)/(b+.05)}"""
 FICHA_CPR = """()=>{fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});
-  persist();poeModo('cpr');openFicha('cp1')}"""
+  gravaNoAparelho();poeModo('cpr');openFicha('cp1')}"""
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()

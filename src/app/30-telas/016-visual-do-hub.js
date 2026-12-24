@@ -72,7 +72,7 @@ function aplicaVisualDoHub() {
   estilo.setProperty('--hubBg', fundo);
   estilo.setProperty('--bg', fundo);
   const fonte = HUB_FONTES.find(f => f[0] === (escolha.fonte || '')) || HUB_FONTES[0];
-  fonteVem(fonte);
+  carregaFonte(fonte);
   estilo.setProperty('--hubTit', fonte[2]);
   estilo.setProperty('--ff', 'Ic,' + fonte[2]);
   if (escolha.fundo && HUB_FUNDOS.some(f => f[0] === escolha.fundo)) corpo.dataset.hubf = escolha.fundo;
@@ -102,7 +102,7 @@ function visualDoHubHTML() {
         return `<button class="chip${on ? ' on' : ''}" data-a="pfhub" data-k="${campo}" data-v="${valor}" aria-pressed="${on}"${estiloExtra}>${esc(nome)}</button>`;
       })
       .join('');
-  HUB_FONTES.forEach(fonteVem);
+  HUB_FONTES.forEach(carregaFonte);
   return (
     '<h3>Visual do hub</h3><p class="mute cdica">Vale na página principal, nas Novidades e nesta página quando abertas por ela. ' +
     'Cada sistema continua com o visual dele.</p>' +

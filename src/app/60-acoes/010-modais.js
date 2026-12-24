@@ -1,14 +1,14 @@
 /* ================= MODAIS ================= */
 const clampAbertos = new Set(),
   descMostra = new Set();
-let clampRaf = 0;
+let quadroDosResumos = 0;
 function chaveTxt(t) {
   let h = 0;
   for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
   return 'c' + h;
 }
 function ajustaClamps() {
-  clampRaf = 0;
+  quadroDosResumos = 0;
   document.querySelectorAll('.semdesc .ft p').forEach(p => {
     const m = descMostra.has(chaveTxt(p.textContent));
     if (p.classList.contains('mostra') !== m) p.classList.toggle('mostra', m);
@@ -34,10 +34,10 @@ function ajustaClamps() {
   });
 }
 new MutationObserver(() => {
-  if (!clampRaf) clampRaf = requestAnimationFrame(ajustaClamps);
+  if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaClamps);
 }).observe(document.body, { childList: true, subtree: true });
 addEventListener('resize', () => {
-  if (!clampRaf) clampRaf = requestAnimationFrame(ajustaClamps);
+  if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaClamps);
 });
 function modal(html) {
   lembraFocoAntesDaJanela();

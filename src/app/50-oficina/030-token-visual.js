@@ -64,7 +64,7 @@ function tokPrevHTML(f, px, img) {
     `</span></span>`
   );
 }
-const tamTok = f => {
+const tamanhoDoToken = f => {
   if (f && +f.tokTam) return +f.tokTam;
   const sp = f && especieDe(f);
   return (sp && TAMTOK[sp.tam]) || 1;

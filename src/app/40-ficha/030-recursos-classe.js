@@ -1,5 +1,5 @@
 /* ================= RECURSOS DE CLASSE ================= */
-const RESTL = {
+const TEXTO_DA_RECARGA = {
   curto: 'volta no descanso curto',
   curto1: '1 volta no curto, todos no longo',
   longo: 'volta no descanso longo',
@@ -42,7 +42,7 @@ function recursosHTML(f, c) {
             ).join('') +
             `</div>`;
         return (
-          `<div class="rs"><div><b>${esc(r.n)}</b><small>${[r.info, r.rest ? RESTL[r.rest] : ''].filter(Boolean).map(esc).join(' · ')}</small>` +
+          `<div class="rs"><div><b>${esc(r.n)}</b><small>${[r.info, r.rest ? TEXTO_DA_RECARGA[r.rest] : ''].filter(Boolean).map(esc).join(' · ')}</small>` +
           (`</div><div class="ctl">${ctl}${botoesExtrasDoRecurso(f, r, left)}` +
             (r.roll
               ? `<button class="btn sm" data-a="resroll" data-k="${esc(r.roll)}" data-l="${esc(r.n)}" data-r="${esc(r.id)}"` +

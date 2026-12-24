@@ -23,7 +23,7 @@ Object.assign(act, {
     if (!m) return;
     const naMesa = typeof SESSAO !== 'undefined' && SESSAO && MAPA && MAPA.toks;
     modal(
-      monHTML(m) +
+      fichaDoMonstroHTML(m) +
         creditoDoBestiario() +
         (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px;flex-wrap:wrap"><span class="row" style="gap:8px">` +
           (naMesa && $('#mapa') ? `<button class="btn" data-a="mptoksrd" data-id="${m.id}">+ Token</button>` : '') +
@@ -59,28 +59,28 @@ Object.assign(act, {
     );
   },
   monrol(b) {
-    const h0 = CRIACOES[b.dataset.id] || MONX[b.dataset.id];
+    const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
     if (!h0) return;
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       [t, k] = b.dataset.k.split(':');
     const X = z => vanX(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
-    if (t === 'ini') rolaD20(h.nome + ' · Iniciativa', monIni(h), X('ini'));
+    if (t === 'ini') rolaD20(h.nome + ' · Iniciativa', iniciativaDoMonstro(h), X('ini'));
     else if (t === 'chk') rolaD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
     else if (t === 'sv') rolaD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], salvaguardaDoMonstro(h, k), X('sv'));
-    else rolaD20(h.nome + ' · ' + NOME_DA_PERICIA[k], monSk(h, k), X('chk'));
+    else rolaD20(h.nome + ' · ' + NOME_DA_PERICIA[k], periciaDoMonstro(h, k), X('chk'));
   },
   monsv(b) {
-    monAntes(b, false, () => act.monsv_(b));
+    antesDoAtaqueDoMonstro(b, false, () => act.monsv_(b));
   },
   monatk(b) {
-    monAntes(b, true, () => act.monatk_(b));
+    antesDoAtaqueDoMonstro(b, true, () => act.monatk_(b));
   },
   mondmg(b) {
-    const h0 = CRIACOES[b.dataset.id] || MONX[b.dataset.id];
+    const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
     if (!h0) return;
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i];
-    rolaLivre('Dano · ' + h.nome + ' · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), monDano(h, x));
+    rolaLivre('Dano · ' + h.nome + ' · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), danoDoMonstro(h, x));
   },
   monsk(b) {
     const k = b.dataset.v,
@@ -158,7 +158,7 @@ Object.assign(act, {
     if (h.tipo === 'mon') {
       for (const g of GRUPOS_DE_MONSTRO) {
         for (const t of h[g[0]] || []) {
-          const d = monDano(h, t);
+          const d = danoDoMonstro(h, t);
           if (d) {
             try {
               leExpressao(d);
@@ -194,7 +194,7 @@ Object.assign(act, {
     CRIACOES[h.id] = clone(h);
     persistHB();
     enviaCriacao(h.id);
-    injectHB();
+    registraCriacoes();
     closeModal();
     criacaoAberta = null;
     renderOficina();
@@ -215,7 +215,7 @@ Object.assign(act, {
     if (!u) return;
     const al = b.dataset.alvo || '';
     modal(ftokEdHTML(id));
-    ftokSet(id, f => {
+    mudaTokenDaFicha(id, f => {
       if (al.startsWith('pv:')) {
         const x = (f.tokPv || [])[+al.slice(3)];
         if (x) x.img = u;
@@ -223,14 +223,14 @@ Object.assign(act, {
     });
   },
   ftokpvadd(b) {
-    ftokSet(b.dataset.id, f => {
+    mudaTokenDaFicha(b.dataset.id, f => {
       f.tokPv = f.tokPv || [];
       const usados = f.tokPv.map(x => +x.pct);
       f.tokPv.push({ id: uid(), pct: [50, 25, 75, 10].find(v => !usados.includes(v)) || 50, img: '' });
     });
   },
   ftokpvrm(b) {
-    ftokSet(b.dataset.id, f => {
+    mudaTokenDaFicha(b.dataset.id, f => {
       (f.tokPv || []).splice(+b.dataset.v, 1);
     });
   },
@@ -238,7 +238,7 @@ Object.assign(act, {
     modal(ftokEdHTML(b.dataset.id));
   },
   ftokan(b) {
-    ftokSet(b.dataset.id, f => {
+    mudaTokenDaFicha(b.dataset.id, f => {
       f.tokAnel = { ...(f.tokAnel || {}), [b.dataset.k]: b.dataset.v };
       if (!f.tokAnel[b.dataset.k]) delete f.tokAnel[b.dataset.k];
     });
@@ -249,7 +249,7 @@ Object.assign(act, {
     renderHbe();
   },
   ftokrm(b) {
-    ftokSet(b.dataset.id, f => {
+    mudaTokenDaFicha(b.dataset.id, f => {
       delete f[b.dataset.k];
     });
   },
@@ -409,7 +409,7 @@ Object.assign(act, {
   ftokapagarok(b) {
     const f = fichas[b.dataset.id];
     if (!f) return;
-    ftokSet(f.id, ficha => TOK_CAMPOS.forEach(campo => delete ficha[campo]));
+    mudaTokenDaFicha(f.id, ficha => TOK_CAMPOS.forEach(campo => delete ficha[campo]));
     closeModal();
     renderOficina();
     show({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(f.nome || 'personagem') + ' voltou ao retrato da ficha.' });
@@ -421,7 +421,7 @@ Object.assign(act, {
     h.updatedAt = Date.now();
     persistHB();
     enviaCriacao(h.id);
-    injectHB();
+    registraCriacoes();
     closeModal();
     renderOficina();
     show({ label: 'Oficina', total: '🗑', det: esc(h.nome || 'Item') + ' foi apagado.' });

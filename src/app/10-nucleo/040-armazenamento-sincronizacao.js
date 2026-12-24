@@ -9,7 +9,7 @@ try {
 let soLeitura = false;
 const ID_SO_LEITURA = '__ver';
 let INFO_SO_LEITURA = {};
-const persist = () => {
+const gravaNoAparelho = () => {
   try {
     const o = { ...fichas };
     delete o[ID_SO_LEITURA];
@@ -17,13 +17,13 @@ const persist = () => {
   } catch (e) {}
 };
 let nuvemDasFichas = null,
-  lastEdit = 0,
+  ultimaEdicao = 0,
   meuId = null,
   nuvemOk = false;
-const busy = {},
-  pend = {},
-  tmr = {},
-  remoteAt = {};
+const enviando = {},
+  enviarDeNovo = {},
+  relogiosDeEnvio = {},
+  horaNaNuvem = {};
 function mostraSincronia(s) {
   const el = $('#sync');
   el.className = 'sync' + (s === 'nuvem' ? ' ok' : s === 'erro' ? ' err' : '');
@@ -35,7 +35,7 @@ function mostraSincronia(s) {
   }[s];
 }
 /* enquadramento do retrato (usado por norm no carregamento; as telas do retrato ficam em 60-acoes) */
-function fotoPosN(f) {
+function arrumaFotoPos(f) {
   if (!f) return;
   const p = f.fotoPos;
   if (!p || typeof p !== 'object' || !f.foto) {
@@ -67,7 +67,7 @@ function norm(f) {
   if (ehCpr(f)) return typeof cpNorm === 'function' ? cpNorm(f) : f; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
   if (swEsperaCatalogo(f)) return f; /* SW5e sem o catálogo ainda: arruma quando ele chegar (swRegistraTudo) */
   seguro(f);
-  fotoPosN(f);
+  arrumaFotoPos(f);
   f.sis = f.sis || '2024';
   f.packs = f.packs || [];
   if (!f.grupos) {
@@ -171,14 +171,14 @@ function fichaOuve(p) {
 }
 function enviaFicha(id) {
   if (!nuvemDasFichas || !fichas[id] || id === ID_SO_LEITURA || fichas[id].dono !== meuId) return;
-  if (busy[id]) {
-    pend[id] = 1;
+  if (enviando[id]) {
+    enviarDeNovo[id] = 1;
     return;
   }
-  busy[id] = 1;
+  enviando[id] = 1;
   Promise.resolve(nuvemDasFichas.db.doc(nuvemDasFichas.base + '/' + id).set(clone(fichas[id])))
     .then(() => {
-      remoteAt[id] = fichas[id] && fichas[id].updatedAt;
+      horaNaNuvem[id] = fichas[id] && fichas[id].updatedAt;
       mostraSincronia('nuvem');
       try {
         fichaAvisa(id);
@@ -186,9 +186,9 @@ function enviaFicha(id) {
     })
     .catch(() => mostraSincronia('erro'))
     .finally(() => {
-      busy[id] = 0;
-      if (pend[id]) {
-        pend[id] = 0;
+      enviando[id] = 0;
+      if (enviarDeNovo[id]) {
+        enviarDeNovo[id] = 0;
         enviaFicha(id);
       }
     });
@@ -458,11 +458,11 @@ function save(f) {
     delete f.semConta;
   } else if (!f.dono) f.semConta = 1;
   f.updatedAt = Date.now();
-  lastEdit = Date.now();
+  ultimaEdicao = Date.now();
   fichas[f.id] = f;
-  persist();
-  clearTimeout(tmr[f.id]);
-  tmr[f.id] = setTimeout(() => enviaFicha(f.id), 700);
+  gravaNoAparelho();
+  clearTimeout(relogiosDeEnvio[f.id]);
+  relogiosDeEnvio[f.id] = setTimeout(() => enviaFicha(f.id), 700);
   if (SESSAO) concMudou(f);
 }
 aoIniciar(async () => {
@@ -518,7 +518,7 @@ function scriptPoe(u) {
 /* ---- dados pesados: textos das magias e monstros do SRD ----
    no site publicado eles chegam depois da primeira tela (construir.js preenche window.DADOS_URL) */
 const DADOS = { p: null, fim: false },
-  dadosOk = () => !!(window.SRD52 && window.MAGTX) && typeof SRDMON !== 'undefined';
+  dadosProntos = () => !!(window.SRD52 && window.MAGTX) && typeof SRDMON !== 'undefined';
 const DADOS_U = {},
   dadosUm = u =>
     (DADOS_U[u] =
@@ -538,7 +538,7 @@ function dadosInicio() {
   return modoDoSite() === 'cpr' ? dadosMesa() : dadosCarrega();
 }
 function dadosCarrega() {
-  if (dadosOk()) return Promise.resolve(true);
+  if (dadosProntos()) return Promise.resolve(true);
   if (DADOS.p) return DADOS.p;
   const um = dadosUm;
   return (DADOS.p = Promise.all((window.DADOS_URL || []).map(um))
@@ -580,7 +580,7 @@ const DADOS_ACAO = new Set([
   'catmag'
 ]);
 function dadosEspera(a, fn) {
-  if (dadosOk() || DADOS.fim || !DADOS_ACAO.has(a) || !(window.DADOS_URL || []).length) return false;
+  if (dadosProntos() || DADOS.fim || !DADOS_ACAO.has(a) || !(window.DADOS_URL || []).length) return false;
   let foi = false;
   const vai = () => {
     if (!foi) {
@@ -670,7 +670,7 @@ function ligarNuvem(db, me) {
         const r = d.data();
         if (!r || (r.dono && r.dono !== me)) continue;
         const id = r.id || d.id;
-        remoteAt[id] = r.updatedAt || 0;
+        horaNaNuvem[id] = r.updatedAt || 0;
         const l = fichas[id];
         if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) {
           fichas[id] = norm(clone(r));
@@ -690,7 +690,7 @@ function ligarNuvem(db, me) {
             delete f.semConta;
             ch = true;
           }
-          if (f.dono === me && (!(id in remoteAt) || (f.updatedAt || 0) > remoteAt[id])) enviaFicha(id);
+          if (f.dono === me && (!(id in horaNaNuvem) || (f.updatedAt || 0) > horaNaNuvem[id])) enviaFicha(id);
         }
         if (!nuvemOk) {
           nuvemOk = true;
@@ -699,9 +699,9 @@ function ligarNuvem(db, me) {
         mostraSincronia('nuvem');
       }
       if (ch) {
-        persist();
+        gravaNoAparelho();
         if (view === 'inicio') renderHome();
-        else if (view === 'ficha' && curCh && Date.now() - lastEdit > 4000) renderFicha();
+        else if (view === 'ficha' && curCh && Date.now() - ultimaEdicao > 4000) renderFicha();
         else if ((view === 'sessoes' || view === 'sessao') && typeof sesFichasAtualiza === 'function') sesFichasAtualiza();
       }
     },
@@ -726,7 +726,7 @@ function ligarNuvem(db, me) {
         for (const id in CRIACOES) if (!(id in seen) || (CRIACOES[id].updatedAt || 0) > seen[id]) enviaCriacao(id);
       if (ch) {
         persistHB();
-        injectHB();
+        registraCriacoes();
         if (view === 'oficina') renderOficina();
       }
     },
@@ -885,9 +885,9 @@ function entrouSupa(u) {
   }
   usuarioLogado = u;
   if (typeof marcaVisitante === 'function') marcaVisitante(false);
-  if (CR_P)
+  if (criacaoPendente)
     setTimeout(() => {
-      if (CR_P) crAbre(...CR_P);
+      if (criacaoPendente) crAbre(...criacaoPendente);
     }, 600);
   contaPinta();
   PFpuxa();

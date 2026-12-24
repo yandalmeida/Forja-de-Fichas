@@ -35,8 +35,8 @@ with sync_playwright() as p:
     ok('a jogadora usa a ficha de Cyberpunk na mesa',E(P,"minhaFicha()&&minhaFicha().id")=='cA' and E(P,"[...document.querySelectorAll('#ses-mf option')].map(o=>o.value).join()")==',cA')
     E(P,"almAbre()");P.wait_for_timeout(300);al=E(P,"document.querySelector('#modalroot').innerText")
     ok('almanaque da mesa de Cyberpunk mostra as regras de Cyberpunk',('DV por alcance' in al) and ('Vantagem e desvantagem' not in al) and not E(P,"[...document.querySelectorAll('#modalroot .almed button')].some(b=>b.offsetParent)"),al[:300])
-    E(P,"ALMANAQUE.cat='Ataques';almPinta()");P.wait_for_timeout(200);P.screenshot(path=os.path.join(SAIDA,'cpr_almanaque.png'));E(P,"ALMANAQUE.cat='';almPinta()")
-    E(P,"ALMANAQUE.q='esquivar';almPinta()");P.wait_for_timeout(200)
+    E(P,"ALMANAQUE.cat='Ataques';desenhaAlmanaque()");P.wait_for_timeout(200);P.screenshot(path=os.path.join(SAIDA,'cpr_almanaque.png'));E(P,"ALMANAQUE.cat='';desenhaAlmanaque()")
+    E(P,"ALMANAQUE.q='esquivar';desenhaAlmanaque()");P.wait_for_timeout(200)
     ok('busca no almanaque de Cyberpunk',"Esquivar de balas" in E(P,"document.querySelector('#modalroot .almr').innerText"))
     E(P,"ALMANAQUE.q='';closeModal()")
     ok('aba Regras da mesa de Cyberpunk usa o almanaque de Cyberpunk',E(G,"(()=>{abaDaSessao='regras';renderSessao();const t=document.querySelector('#v-sessao').innerText;abaDaSessao='mesa';renderSessao();return t.includes('Cyberpunk RED')&&t.includes('Disparo automático')})()"))
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     r=json.loads(E(G,"JSON.stringify(['3d6','d6','3d6+1','3d6+1d6','4d6x2','2d6-1','abc'].map(s=>{const P=cpLeDano(s);return P?[P.T.length,P.x]:null}))"))
     ok('dano da arma: 3d6, d6, 3d6+1, 3d6+1d6, 4d6x2, 2d6-1',r==[[1,1],[1,1],[2,1],[2,1],[1,2],[2,1],None],r)
     ok('dano comum em PNJ vai direto nos PV',E(G,"MAPA.toks.get('tB').dados.hp")==hp0-5)
-    ok('Cyberpunk nao tem ataque de oportunidade',E(P,"oaQuem(MAPA.toks.get('tA'),0,0,500,500).length")==0)
+    ok('Cyberpunk nao tem ataque de oportunidade',E(P,"quemTemOportunidade(MAPA.toks.get('tA'),0,0,500,500).length")==0)
     E(G,"MAPA.iniAb=true;MAPA.iniCfg=true;iniRender()");G.wait_for_timeout(300);cf=E(G,"document.querySelector('#mpIni').innerText");E(G,"MAPA.iniCfg=false;iniRender()")
     ok('configuracao do combate so com o que vale no Cyberpunk','oportunidade' not in cf.lower() and 'Furtivo' not in cf,cf[:600])
     # inimigos prontos do livro
@@ -617,7 +617,7 @@ with sync_playwright() as p:
     E(G,"almAbre()");G.wait_for_timeout(300);ok('na mesa de D&D o almanaque continua o de D&D','Vantagem e desvantagem' in E(G,"document.querySelector('#modalroot').innerText"));E(G,"closeModal()")
     ok('mesa de D&D continua com regras e no modo D&D',E(G,"modoDoSite()")=='dnd' and E(G,"!!document.querySelector('#v-sessao [data-v=regras]')"))
     # recusa da RLS não desliga o mapa; ficha sem resumo de PV grava o resumo ao entrar
-    ok('recusa da RLS não é tabela faltando',E(P,"mpErrTab({message:'new row violates row-level security policy for table sessao_tokens'})")==False and E(P,"mpErrTab({message:'relation sessao_mapa does not exist'})")==True)
+    ok('recusa da RLS não é tabela faltando',E(P,"ehTabelaFaltando({message:'new row violates row-level security policy for table sessao_tokens'})")==False and E(P,"ehTabelaFaltando({message:'relation sessao_mapa does not exist'})")==True)
     E(P,"delete minhaFicha().pvPub;sesPuxaMembros()");W(900);ok('resumo de PV gravado ao entrar',E(P,"!!(minhaFicha().pvPub&&minhaFicha().pvPub.m)"))
     ok('sem erros de pagina',not errs,errs[:3])
     b.close()

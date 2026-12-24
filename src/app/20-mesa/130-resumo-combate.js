@@ -1,6 +1,6 @@
 const podeNL = p => !!(p && !p.cura && p.atq && (p.alvos || []).length && p.alvos.every(id => (p.atq[id] || {}).c === true));
 /* cura comum não traz ninguém de volta; magias de ressurreição e o mestre, sim */
-function redDe(f, c) {
+function reducaoDeDano(f, c) {
   const r = f && f.redD;
   if (!r || !r.on) return 0;
   c = c || calc(f);

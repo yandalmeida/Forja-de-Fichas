@@ -48,9 +48,9 @@ const TIPOS = {
 const ehCriacaoSw = h => !!h && h.mundo === 'sw5e';
 const pacoteDaCriacao = h => (ehCriacaoSw(h) ? 'sw5e_hb' : 'hb');
 const TIPOS_DE_TODOS_OS_MUNDOS = ['tok', 'tab'];
-const hbDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoDoSite() === 'sw5e'));
+const criacaoDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoDoSite() === 'sw5e'));
 const MAXOK = v => v === 'pb' || v === 'lvl' || v === '1+lvl' || /^mod:(for|des|con|int|sab|car)$/.test(v);
-function injectHB() {
+function registraCriacoes() {
   if (typeof cpHbInject === 'function') cpHbInject(); /* no carregamento, 90-cyberpunk chama no fim */
   if (typeof swLojaLimpa === 'function') swLojaLimpa(); /* a loja do SW5e (95-sw5e) remonta com as criações novas */
 
@@ -70,7 +70,7 @@ function injectHB() {
     for (const k in o) if (k.startsWith('hb_')) delete o[k];
   });
   for (let i = MAGIAS_DND.lista.length - 1; i >= 0; i--)
-    if (ehPkHb(MAGIAS_DND.lista[i].pk)) {
+    if (ehPacoteDaOficina(MAGIAS_DND.lista[i].pk)) {
       delete MAGIAS_DND.porNome[MAGIAS_DND.lista[i].n.toLowerCase()];
       MAGIAS_DND.lista.splice(i, 1);
     }

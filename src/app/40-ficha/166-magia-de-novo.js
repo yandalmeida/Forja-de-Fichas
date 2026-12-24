@@ -1,7 +1,7 @@
 /* ---------- "Usar de novo" enquanto concentra ----------
    Magias de concentração que se usam outra vez nos turnos seguintes sem gastar espaço (Arma Espiritual, Raio de Bruxa...).
-   O botão fica na faixa "Concentrando em" (botaoDaMagiaAtivaHTML, 190-subclasses-mesa) e chama doCast no modo 'free' com
-   COMBATE.deNovo: doCast não repete o que só acontece ao conjurar (contramágica, invocar, zona, recomeçar a concentração).
+   O botão fica na faixa "Concentrando em" (botaoDaMagiaAtivaHTML, 190-subclasses-mesa) e chama conjuraMagia no modo 'free' com
+   COMBATE.deNovo: conjuraMagia não repete o que só acontece ao conjurar (contramágica, invocar, zona, recomeçar a concentração).
    `acao`: o que gasta ('bo' ação bônus, 'ac' ação), por edição; `d`: o que muda na magia ao usar de novo. */
 const MAGIA_DE_NOVO = {
   'arma espiritual': { acao: { 2014: 'bo', 2024: 'bo' }, txt: 'ataca de novo' },

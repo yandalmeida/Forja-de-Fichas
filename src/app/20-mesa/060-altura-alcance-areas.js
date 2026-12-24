@@ -172,12 +172,12 @@ function condImuTx(n, tx, fur) {
   });
   return O;
 }
-const CIF = {};
+const imunidadesEmCache = {};
 function condImuFicha(f) {
   const fur = !!(f.dmgX || {}).furia,
     lv = nivelDaFicha(f),
     k = (f.updatedAt || 0) + '|' + lv + '|' + f.especie + fur + (f.tl || []).length + (f.feats || []).length;
-  if (CIF[f.id] && CIF[f.id].k === k) return CIF[f.id].v;
+  if (imunidadesEmCache[f.id] && imunidadesEmCache[f.id].k === k) return imunidadesEmCache[f.id].v;
   const v = {},
     p = L =>
       L.forEach(([c, n]) => {
@@ -193,10 +193,10 @@ function condImuFicha(f) {
       p(condImuTx(d.n || x.n, d.r, fur));
     });
   } catch (e) {}
-  CIF[f.id] = { k, v };
+  imunidadesEmCache[f.id] = { k, v };
   return v;
 }
-function efAtacou(a, alvos, mag) {
+function efeitosDeQuemAtacou(a, alvos, mag) {
   if (!SESSAO || !regraLigada('efx')) return;
   if (a) {
     const s = efeitosDoToken(a).filter(e => e.atk === 2 || (e.atk === 1 && !mag));

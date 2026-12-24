@@ -38,14 +38,14 @@ function hubMesaEmDestaque() {
 function marcaLuzDoHub() {
   const fundo = $('#hubFundo'),
     mesa = hubMesaEmDestaque();
-  if (mesa) fundo.dataset.s = sesMundo(mesa);
+  if (mesa) fundo.dataset.s = mundoDaMesa(mesa);
   else delete fundo.dataset.s;
 }
 
 function hubContinuaHTML() {
   const mesa = hubMesaEmDestaque();
   if (!mesa) return '';
-  const sistema = sesMundo(mesa);
+  const sistema = mundoDaMesa(mesa);
   const aberta = !!SESSAO && SESSAO.id === mesa.id;
   return (
     `<button class="hubContinua" data-s="${sistema}" data-a="sesvolta" data-v="${esc(mesa.id)}">` +
@@ -62,7 +62,7 @@ function hubMesasHTML() {
 }
 
 function hubMesaHTML(mesa) {
-  const sistema = sesMundo(mesa);
+  const sistema = mundoDaMesa(mesa);
   const papel = mesa.souMestre ? 'você mestra' : 'você joga';
   const aberta = !!SESSAO && SESSAO.id === mesa.id;
   return (

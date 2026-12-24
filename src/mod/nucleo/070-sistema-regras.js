@@ -7,7 +7,7 @@ const usoOk = r => {
   }
 };
 /* aplica as mudanças da ficha nos recursos e soma os contadores criados pelo jogador */
-function usoLe() {
+function leUsos() {
   const m = $('#us-m').value,
     v = Math.floor(+$('#us-v').value || 0),
     roll = $('#us-d').value.trim();

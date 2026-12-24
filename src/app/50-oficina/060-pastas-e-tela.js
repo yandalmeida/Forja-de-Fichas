@@ -123,11 +123,11 @@ function renderOficina() {
   tiposDoModo();
   const sw = modoDoSite() === 'sw5e';
   const l = Object.values(CRIACOES)
-    .filter(h => h && !h.deleted && h.tipo === tipoNaOficina && hbDoModo(h))
+    .filter(h => h && !h.deleted && h.tipo === tipoNaOficina && criacaoDoModo(h))
     .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));
   const nova = ['Magia', 'Subclasse', 'Arma', 'Armadura', 'Tabela', 'Raça/espécie', 'Espécie'].includes(TIPOS[tipoNaOficina][0]),
     cria = `<button class="btn pri" data-a="hbnovo">+ ${nova ? 'Nova' : 'Novo'} ${TIPOS[tipoNaOficina][0].toLowerCase()}</button>${tipoNaOficina === 'mon' && Object.keys(monstrosDoModo()).length ? `<button class="btn" data-a="srdcat">📖 ${nomeDoBestiario()}</button>` : ''}${tipoNaOficina === 'tok' ? '<button class="btn" data-a="tkgof">🧩 Começar de um genérico</button>' : ''}`;
-  const qt = k => Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === k && hbDoModo(h)).length,
+  const qt = k => Object.values(CRIACOES).filter(h => h && !h.deleted && h.tipo === k && criacaoDoModo(h)).length,
     OK_ = GRUPOS_DA_OFICINA.map(([g, ks]) => [sw && g === 'Magia e equipamento' ? 'Poderes e equipamento' : g, ks.filter(k => TIPOS[k])]);
   $('#v-oficina').innerHTML =
     `<section class="sum"><div><h1>Oficina${sw ? ' da galáxia' : ''}</h1><div class="sub">${sw ? 'Crie conteúdo próprio de SW5e e use nas suas fichas e mesas de SW5e. Tudo fica salvo na sua conta.' : 'Crie conteúdo próprio e use nas suas fichas e mesas. Tudo fica salvo na sua conta.'}</div>` +
@@ -144,5 +144,5 @@ function renderOficina() {
     (sw
       ? `</div><figure class="frase" aria-hidden="true"><blockquote>“Todo droide de combate começou como um rascunho.”</blockquote><figcaption>Ditado de oficina</figcaption></figure>`
       : `</div><figure class="frase" aria-hidden="true"><blockquote>“Combar, eu gosto de combar.”</blockquote>` + `<figcaption>Cp.</figcaption></figure>`);
-  fonteVem(FONTES.find(x => x[0] === 'pena'));
+  carregaFonte(FONTES.find(x => x[0] === 'pena'));
 }

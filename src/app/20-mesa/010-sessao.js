@@ -1,8 +1,8 @@
 let SESSAO = null,
   sesMembros = [],
   rolagensDaMesa = [],
-  sesLast = 0,
-  sesIv = null,
+  ultimaRolagem = 0,
+  relogioDaMesa = null,
   sesTM = 0,
   sesSecreto = false,
   codigoDoConvite = '',
@@ -219,7 +219,7 @@ function leAlmanaque() {
   return (ALMANAQUE.L = L);
 }
 /* edição de partida: a da ficha de quem abriu; o mestre segue a maioria da mesa */
-const almNeg = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const negritoHTML = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 function almCorpo(e, ed) {
   const L = e.tx.filter(x => !x[0] || x[0] === ed);
   let h = '',
@@ -233,7 +233,7 @@ function almCorpo(e, ed) {
     if (tb) {
       h +=
         `<div class="almt"><table class="mdt">` +
-        tb.map((r, i) => `<tr>${r.map(c => (i ? `<td>${almNeg(c)}</td>` : `<th>${almNeg(c)}</th>`)).join('')}</tr>`).join('') +
+        tb.map((r, i) => `<tr>${r.map(c => (i ? `<td>${negritoHTML(c)}</td>` : `<th>${negritoHTML(c)}</th>`)).join('')}</tr>`).join('') +
         `</table>` +
         `</div>`;
       tb = null;
@@ -256,11 +256,11 @@ function almCorpo(e, ed) {
         h += '<ul>';
         ul = 1;
       }
-      h += `<li>${almNeg(l.slice(2))}</li>`;
+      h += `<li>${negritoHTML(l.slice(2))}</li>`;
       return;
     }
     fim();
-    h += `<p>${almNeg(l)}</p>`;
+    h += `<p>${negritoHTML(l)}</p>`;
   });
   fim();
   if (e.dif && !almanaqueEhSw5e())

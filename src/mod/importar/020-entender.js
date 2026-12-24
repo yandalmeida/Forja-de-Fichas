@@ -5,21 +5,21 @@ const primeiroNumero = v => {
     .match(/[+-]?\d+/);
   return m ? +m[0] : null;
 };
-const piTem = (t, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])').test(t);
+const temPalavra = (t, w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])').test(t);
 /* acha um nome num texto: dicionário em inglês e nomes do site; ganha o mais comprido */
 function achaNoTexto(txt, L) {
   const t = tiraAcentos(txt);
   let m = null;
   L.forEach(([n, k]) => {
     const s = tiraAcentos(n);
-    if (s.length < 3 || !piTem(t, s)) return;
+    if (s.length < 3 || !temPalavra(t, s)) return;
     if (!m || s.length > m.n) m = { k, n: s.length, ex: s === t.trim() };
   });
   return m;
 }
-function piSub(c, txt, sis) {
+function achaSubclasse(c, txt, sis) {
   if (!txt || !c) return '';
-  const f = { sis, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) },
+  const f = { sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
     K = Object.keys(REGRAS_DND.SUB[c] || {}).filter(k => pacoteLiberado(f, REGRAS_DND.SUB[c][k])),
     base = k => k.replace(/^[a-z]+\d*_/, '').replace(/24$/, ''),
     b = achaNoTexto(
@@ -37,7 +37,7 @@ function piSub(c, txt, sis) {
     const todas = (PI_SUB[c] || '')
       .split('|')
       .map(x => x.split('='))
-      .filter(x => x[0].length === b.n && piTem(tiraAcentos(txt), x[0]))
+      .filter(x => x[0].length === b.n && temPalavra(tiraAcentos(txt), x[0]))
       .map(x => x[1]);
     const k = of.find(k => todas.includes(base(k)));
     if (k) return k;
@@ -53,7 +53,7 @@ function piSub(c, txt, sis) {
   return p ? p.k : '';
 }
 function piClasses(txt, nv, sub, sis) {
-  const N = [...Object.entries(PI_CL), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
+  const N = [...Object.entries(CLASSES_NO_PDF), ...Object.keys(CLASSES).map(k => [CLASSES[k].n, k])],
     o = [];
   String(txt || '')
     .split(/\s*(?:[\/,;&+|\n]|\band\b|\be\b)\s*/i)
@@ -66,18 +66,18 @@ function piClasses(txt, nv, sub, sis) {
   if (o.length === 1 && !o[0].n) o[0].n = nv || 1;
   o.forEach(x => {
     x.n = x.n || 1;
-    x.sk = x.n >= REGRAS_DND.subNv(x.c, sis) ? piSub(x.c, x.tx, sis) || piSub(x.c, sub, sis) : '';
+    x.sk = x.n >= REGRAS_DND.subNv(x.c, sis) ? achaSubclasse(x.c, x.tx, sis) || achaSubclasse(x.c, sub, sis) : '';
   });
   return o;
 }
-const PI_WL = () => (PI.wl = PI.wl || [...Object.entries(PI_WP), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
-function piArma(nome, atk, dano, obs, ap) {
+const listaDeArmasDoPdf = () => (PI.wl = PI.wl || [...Object.entries(PI_WP), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
+function achaArma(nome, atk, dano, obs, ap) {
   nome = String(nome || '')
     .replace(/\s+/g, ' ')
     .trim();
   if (!nome) return null;
   const t = tiraAcentos(nome),
-    m = achaNoTexto(nome, PI_WL()) || (ap || []).filter(x => piTem(t, x[0])).map(x => ({ k: x[1], n: x[0].length, ex: false }))[0] || null,
+    m = achaNoTexto(nome, listaDeArmasDoPdf()) || (ap || []).filter(x => temPalavra(t, x[0])).map(x => ({ k: x[1], n: x[0].length, ex: false }))[0] || null,
     b = +(nome.match(/\+(\d)\b/) || [])[1] || 0,
     w = m && ARMAS_DND.find(x => x[0] === m.k),
     dd = String(dano || '').match(/\d+d\d+/),
@@ -135,7 +135,7 @@ function piArma(nome, atk, dano, obs, ap) {
 let PI_MG = null;
 const piMagias = () =>
   (PI_MG = PI_MG || new Map([...Object.entries(MAGIA_EM_INGLES).map(([p, e]) => [tiraAcentos(e), p]), ...MAGIAS_DND.lista.map(s => [tiraAcentos(s.n), s.n])]));
-const piMagia = s => {
+const achaMagia = s => {
   const t = tiraAcentos(s)
       .replace(/\s*[\[(](r|c|ritual|conc[a-z]*|\*)[\])]/g, '')
       .replace(/^[\s•*\-–○●□■☐☑]+|[\s•*†‡.'’]+$/g, '')
@@ -176,10 +176,10 @@ function piItem(s, q) {
           .filter(([z, v]) => !v.oculto && lm(tiraAcentos(v.n)) === tb)
           .sort((a, b) => /^m_/.test(b[0]) - /^m_/.test(a[0]))[0]);
   if (ex) k = ex[0];
-  else if (PI_ITP[tb] || PI_ITP[sg_(tb)]) k = PI_ITP[tb] || PI_ITP[sg_(tb)];
-  else if (par && Object.keys(PI_IT).some(e => e === par || e === par + ' pack')) k = PI_IT[par] || PI_IT[par + ' pack'];
+  else if (PACOTES_NO_PDF[tb] || PACOTES_NO_PDF[sg_(tb)]) k = PACOTES_NO_PDF[tb] || PACOTES_NO_PDF[sg_(tb)];
+  else if (par && Object.keys(ITENS_NO_PDF).some(e => e === par || e === par + ' pack')) k = ITENS_NO_PDF[par] || ITENS_NO_PDF[par + ' pack'];
   else
-    for (const [e, z] of Object.entries(PI_IT))
+    for (const [e, z] of Object.entries(ITENS_NO_PDF))
       if (t === e || t.startsWith(e + ' (') || t.startsWith(e + ',') || t1 === sg_(e)) {
         k = z;
         break;
@@ -250,7 +250,7 @@ function pdfEntende(D) {
   O.classes = piClasses(cls, nv, sub, O.sis);
   O.classes.forEach(x => {
     if (!x.sk && x.n >= REGRAS_DND.subNv(x.c, O.sis)) {
-      x.sk = piSub(
+      x.sk = achaSubclasse(
         x.c,
         Object.keys(C)
           .filter(k => /feature|trait|caracter|subclas/.test(k))
@@ -269,7 +269,7 @@ function pdfEntende(D) {
     const tx = ' ' + tiraAcentos(tudo).replace(/[^a-z0-9]+/g, ' ') + ' ';
     O.classes.forEach(x => {
       if (x.sk || x.n < REGRAS_DND.subNv(x.c, O.sis)) return;
-      const F = { sis: O.sis, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) },
+      const F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
         K = Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v) && v.f),
         nm = z =>
           tiraAcentos(z)
@@ -345,7 +345,7 @@ function pdfEntende(D) {
   O.attr = {};
   O.mod = {};
   ATRIBUTOS.forEach(a => {
-    const z = PI_AT[a].join('|'),
+    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a].join('|'),
       v1 = pg('', new RegExp('^(' + z + ')(score|valor|total|value)?$')) || pg('', new RegExp('^(score|valor)(' + z + ')$')),
       v2 = pg('', new RegExp('^(' + z + ')(mod|modifier|modificador|bonus)$')) || pg('', new RegExp('^(mod|modificador)(' + z + ')$')),
       n = [v1, v2, P.C['at_' + a]]
@@ -386,7 +386,7 @@ function pdfEntende(D) {
     sk_ = [],
     temRB = Object.keys(C).some(k => /^rb[a-z]/.test(k));
   ATRIBUTOS.forEach((a, i) => {
-    const z = PI_AT[a],
+    const z = NOMES_DOS_ATRIBUTOS_NO_PDF[a],
       v = primeiroNumero(
         z.map(n => pg('', new RegExp('^(st|save|savingthrow|salva|salvaguarda|res)' + n + '$|^' + n + '(save|st|savingthrow|salvaguarda)$'))).find(Boolean)
       ),
@@ -416,7 +416,7 @@ function pdfEntende(D) {
   let temEx = 0;
   O.lk = {};
   PERICIAS.forEach(([k, n, a]) => {
-    const z = [...new Set([...Object.keys(PI_SK).filter(e => PI_SK[e] === k), pk_(n), ...PI_SKA[k]])],
+    const z = [...new Set([...Object.keys(PERICIAS_NO_PDF).filter(e => PERICIAS_NO_PDF[e] === k), pk_(n), ...PI_SKA[k]])],
       v0 = z.map(e => pg('', new RegExp('^(skill|pericia)?' + e + '(mod|bonus|total)?$'))).find(Boolean) || P.C['sk_' + k],
       v = primeiroNumero(v0),
       c = [...z.flatMap(e => ['rb' + e, e + 'prof', 'prof' + e]), ...(temRB ? [] : ['checkbox' + (23 + PI_SKO.indexOf(k))])].map(mar).find(x => x != null),
@@ -505,7 +505,7 @@ function pdfEntende(D) {
       });
   }
   const mgP = (s, pr) => {
-    const n = piMagia(s) || (/[-–=(]/.test(s) ? piMagia(String(s).split(/\s*[-–=(]\s*/)[0]) : '');
+    const n = achaMagia(s) || (/[-–=(]/.test(s) ? achaMagia(String(s).split(/\s*[-–=(]\s*/)[0]) : '');
     if (n && !O.magias.some(x => x.n === n)) {
       const g = MAGIAS_DND.porNome[n.toLowerCase()];
       if (g) O.magias.push({ n: g.n, nv: g.nv, p: pr !== 0 });
@@ -515,8 +515,8 @@ function pdfEntende(D) {
   const ap = [];
   Object.values(W).forEach(w => {
     const m = String(w.n || '').match(/^(.+?)\s*\(([^)]{3,30})\)/),
-      q = m && achaNoTexto(m[1], PI_WL());
-    if (q && !achaNoTexto(m[2], PI_WL())) ap.push([tiraAcentos(m[2]).trim(), q.k]);
+      q = m && achaNoTexto(m[1], listaDeArmasDoPdf());
+    if (q && !achaNoTexto(m[2], listaDeArmasDoPdf())) ap.push([tiraAcentos(m[2]).trim(), q.k]);
   });
   const addW = w => {
     if (w && !O.armas.some(x => x.nome === w.nome) && O.armas.length < 20) O.armas.push(w);
@@ -526,7 +526,7 @@ function pdfEntende(D) {
     .forEach(i => {
       const w = W[i];
       if (!w.n) return;
-      if (!mgP(w.n)) addW(piArma(w.n, w.a, (w.d || '') + ' ' + (w.t || ''), w.x, ap));
+      if (!mgP(w.n)) addW(achaArma(w.n, w.a, (w.d || '') + ' ' + (w.t || ''), w.x, ap));
     });
   const moLinha = l => {
     const m = String(l)
@@ -551,7 +551,7 @@ function pdfEntende(D) {
     const nq = s.trim().match(/^(\d{1,3})\s*x?\s+(.+)$/i),
       sn = nq ? nq[2] : s.trim(),
       s1 = nq && +nq[1] > 1 ? sn.replace(/([aeou])s\b/gi, '$1') : sn,
-      w = achaNoTexto(s1, PI_WL());
+      w = achaNoTexto(s1, listaDeArmasDoPdf());
     if (
       w &&
       w.n >=
@@ -560,7 +560,7 @@ function pdfEntende(D) {
           .trim().length -
           3
     ) {
-      const x = piArma(s1, '', '', '', ap);
+      const x = achaArma(s1, '', '', '', ap);
       if (x) {
         const N = nq ? +nq[1] : q || 1,
           j = O.armas.find(z => z.nome === x.nome) || O.armas.find(z => z.base === x.base && z.bonus === x.bonus);
@@ -606,12 +606,12 @@ function pdfEntende(D) {
     } else if (/^(attacksspellcasting|attacks|ataques|ataquesemagias)$/.test(k)) {
       us.add(k);
       v.split('\n').forEach(l => {
-        const w = /\d+d\d+/.test(l) && piArma(l.split(/[:+(]|\d+d/)[0], (l.match(/\+\d+/) || [''])[0], l);
+        const w = /\d+d\d+/.test(l) && achaArma(l.split(/[:+(]|\d+d/)[0], (l.match(/\+\d+/) || [''])[0], l);
         if (w) addW(w);
         else {
           if (moLinha(l)) return;
           const sl = l.replace(/\s*[-–]\s*\d+(?:[.,]\d+)?\s*(po|gp|g|pp|pc|kg)\b.*$/i, '').trim();
-          if (sl && (piArmadura(sl) || (piItem(sl) || {}).k) && !piMagia(sl)) it(sl);
+          if (sl && (piArmadura(sl) || (piItem(sl) || {}).k) && !achaMagia(sl)) it(sl);
           else l.split(/[,;]/).forEach(s => / /.test(s.trim()) && mgP(s));
         }
       });
@@ -647,10 +647,10 @@ function pdfEntende(D) {
         s.length < 24 &&
         s.length > 4 &&
         !/^(luz|light|shield|escudo|web|sleep|command|friends|message)$/i.test(s) &&
-        G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && piMagia(z.s)).length > 2
+        G.filter(z => z.p === g.p && Math.abs(z.x - g.x) < 4 && achaMagia(z.s)).length > 2
       )
         mgP(s);
-      const w = achaNoTexto(s, PI_WL());
+      const w = achaNoTexto(s, listaDeArmasDoPdf());
       if (
         w &&
         s.length < 30 &&
@@ -663,7 +663,7 @@ function pdfEntende(D) {
         const ln = G.filter(z => z.p === g.p && Math.abs(z.y - g.y) < 7 && z.x > g.x)
           .map(z => z.s)
           .join(' ');
-        if (/\d+d\d+/.test(ln)) addW(piArma(s, (ln.match(/[+-]\d+/) || [''])[0], ln));
+        if (/\d+d\d+/.test(ln)) addW(achaArma(s, (ln.match(/[+-]\d+/) || [''])[0], ln));
       }
     });
   }
@@ -746,11 +746,11 @@ function pdfEntende(D) {
   O.idiomas = [
     ...new Set([
       ...Object.entries(PI_IDI)
-        .filter(([e]) => piTem(tiraAcentos(lg), e))
+        .filter(([e]) => temPalavra(tiraAcentos(lg), e))
         .map(x => x[1]),
       ...Object.values(PROFS.IDI)
         .flat()
-        .filter(x => typeof x === 'string' && x.length > 3 && piTem(tiraAcentos(lg), tiraAcentos(x)))
+        .filter(x => typeof x === 'string' && x.length > 3 && temPalavra(tiraAcentos(lg), tiraAcentos(x)))
     ])
   ].filter(x => !/^(comuns|raros)$/.test(x));
   if (D.bloco)
@@ -780,7 +780,7 @@ function pdfEntende(D) {
       tx = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
     O.ferr = [
       ...new Set(
-        [...Object.entries(PI_FER), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])].filter(([e]) => tx && piTem(tx, e)).map(x => x[1])
+        [...Object.entries(PI_FER), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])].filter(([e]) => tx && temPalavra(tx, e)).map(x => x[1])
       )
     ].filter(k => PROFS.FN[k]);
     const td = Object.keys(C)
@@ -791,7 +791,7 @@ function pdfEntende(D) {
         .map(x => x[1])
         .concat([...td.matchAll(/^[\s•*-]*([^\n(:]+?)\s*\((?:estilo de luta|fighting style)\)/gim)].map(x => x[1]))
         .map(z => tiraAcentos(z).trim()),
-      ac = PI_EST.filter(e => es.some(z => e[2].split('|').some(q => piTem(z.replace(/\+/g, ''), q))));
+      ac = PI_EST.filter(e => es.some(z => e[2].split('|').some(q => temPalavra(z.replace(/\+/g, ''), q))));
     O.est = ac.map(x => x[O.sis === '2014' ? 1 : 0]);
     const mt = [
       ...td.matchAll(/(?:maestrias?(?: (?:em|de|com) armas?)?|weapon mastery|mastery)(?:\s*[:–—-]\s*|\s+(?=[A-ZÀ-Ú]))([^\n]+(?:\n(?![A-ZÀ-Ú])[^\n]+)?)/gi)
@@ -803,7 +803,7 @@ function pdfEntende(D) {
         mt
           .split(/,|;|\/|\be\b|\band\b/)
           .map(z => {
-            const w = achaNoTexto(z, PI_WL());
+            const w = achaNoTexto(z, listaDeArmasDoPdf());
             return w && w.k;
           })
           .filter(Boolean)
@@ -822,7 +822,7 @@ function pdfEntende(D) {
             .trim()
         )
         .filter(s => s.length > 3 && s.length < 40),
-      F = { sis: O.sis, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) },
+      F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
       V = new Map([
         ...Object.entries(PI_TAL),
         ...Object.entries(PI_TALP),
@@ -971,10 +971,13 @@ async function pdfAbre(arq) {
         `<button class="btn ghost" data-a="nova">Criar do zero</button></span>`);
   }
 }
-const piSel = (id, ops, v, x = '') => `<select id="${id}" data-pi="${id.slice(3)}">${x}${ops}</select>`;
+const seletorDaConferencia = (id, ops, v, x = '') => `<select id="${id}" data-pi="${id.slice(3)}">${x}${ops}</select>`;
 function pdfTela() {
   const O = PI.R,
-    F = { sis: O.sis, packs: O.sis === '2014' ? Object.keys(PACKS).filter(k => !/14$/.test(k)) : Object.keys(PACKS).filter(k => !/14$/.test(k)) },
+    F = {
+      sis: O.sis,
+      packs: O.sis === '2014' ? Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) : Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k))
+    },
     au = k => (O.dv.has(k) ? ' piq' : ''),
     S = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES,
     B = O.sis === '2014' ? PHB_2014.BGS : ANTECEDENTES,
@@ -1015,11 +1018,11 @@ function pdfTela() {
           .map(
             (x, i) =>
               `<div class="pig c"><div><label for="pi-c${i}">Classe${i ? ' ' + (i + 1) : ''}</label>` +
-              `${piSel('pi-c' + i, optsCl(F, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
+              `${seletorDaConferencia('pi-c' + i, opcoesDeClasse(F, x.c || ''), x.c, x.c ? '' : '<option value="" selected>— escolher —</option>')}</div>` +
               `<div><label for="pi-n${i}">Nível</label><input id="pi-n${i}" data-pi="n${i}" type="number" min="1" max="20" inputmode="numeric" value="${+x.n || 1}">` +
               `</div><div class="${au('sub')}"><label for="pi-s${i}">Subclasse</label>${
                 x.c && +x.n >= REGRAS_DND.subNv(x.c, O.sis)
-                  ? piSel(
+                  ? seletorDaConferencia(
                       'pi-s' + i,
                       op(
                         Object.entries(REGRAS_DND.SUB[x.c] || {}).filter(([k, v]) => pacoteLiberado(F, v)),
@@ -1043,8 +1046,8 @@ function pdfTela() {
 `) +
         ` <div class="pig">`) +
       (`<div class="${au('especie')}"><label for="pi-especie">Espécie</label>` +
-        `${piSel('pi-especie', op(Object.entries(S), O.especie) + (O.espNova ? `<option value="__hb"${O.especie === '__hb' ? ' selected' : ''}>Criar “${esc(O.espNova)}” na Oficina</option>` : ''))}</div>`) +
-      (`<div><label for="pi-bg">Antecedente</label>${piSel('pi-bg', op(Object.entries(B), O.bg))}` +
+        `${seletorDaConferencia('pi-especie', op(Object.entries(S), O.especie) + (O.espNova ? `<option value="__hb"${O.especie === '__hb' ? ' selected' : ''}>Criar “${esc(O.espNova)}” na Oficina</option>` : ''))}</div>`) +
+      (`<div><label for="pi-bg">Antecedente</label>${seletorDaConferencia('pi-bg', op(Object.entries(B), O.bg))}` +
         (!O.bg && O.bgTx ? `<small class="mute">No PDF: “${esc(O.bgTx.slice(0, 60))}”. Sem escolha, entra como antecedente próprio.</small>` : '') +
         `</div>`) +
       (`</div>
@@ -1180,7 +1183,7 @@ function piAfina(f, O) {
       if (q() === a) f.feats.pop();
     }
   }
-  if (O.ign && ignAdep(f)) f.ignE = [O.ign];
+  if (O.ign && ignoraPorAdepto(f)) f.ignE = [O.ign];
   (O.usos || []).forEach(u => {
     const re = /metam|feiticaria/.test(u.t) ? /^pontos$/ : /canaliz|channel/.test(u.t) ? /^canal/ : null,
       r = re && recursosDaFicha(f, calc(f)).find(x => re.test(x.id));
@@ -1359,7 +1362,7 @@ function piEspNova(O) {
     };
   CRIACOES[id] = h;
   persistHB();
-  injectHB();
+  registraCriacoes();
   if (typeof enviaCriacao === 'function') enviaCriacao(id);
   return 'hb_' + id;
 }
@@ -1392,7 +1395,7 @@ function pdfCria(O) {
       bg: O.bg || 'custom',
       bgc: O.bg ? undefined : { n: String(O.bgTx || '').slice(0, 80) || 'Antecedente próprio', sk: [] },
       alinhamento: O.alin || '',
-      classes: C0.map(x => ({ c: x.c, n: Math.max(1, Math.min(20, +x.n || 1)), sk: x.sk || '', sub: x.sk ? subNome(x.c, x.sk, '') : '' })),
+      classes: C0.map(x => ({ c: x.c, n: Math.max(1, Math.min(20, +x.n || 1)), sk: x.sk || '', sub: x.sk ? nomeDaSubclasse(x.c, x.sk, '') : '' })),
       res: {},
       feats: [],
       attr: { ...O.attr },
@@ -1427,7 +1430,7 @@ function pdfCria(O) {
   O.itens.forEach(x => {
     const n = f.itens.length;
     if (x.k) {
-      for (let i = 0; i < (TALENTOS_E_ITENS.I[x.k].cat === 'Mágico' ? 1 : x.q) && i < 99; i++) addItem(f, x.k);
+      for (let i = 0; i < (TALENTOS_E_ITENS.I[x.k].cat === 'Mágico' ? 1 : x.q) && i < 99; i++) adicionaItem(f, x.k);
     } else f.itens.push({ k: '', n: x.n, q: x.q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
     f.itens.slice(n).forEach(i => {
       i.eq = !!x.sint;
@@ -1497,10 +1500,10 @@ document.addEventListener('change', e => {
       x.sk = b
         ? Object.keys(REGRAS_DND.SUB[x.c]).find(
             k =>
-              pacoteLiberado({ sis: v, packs: Object.keys(PACKS).filter(z => !/14$/.test(z)) }, REGRAS_DND.SUB[x.c][k]) &&
+              pacoteLiberado({ sis: v, packs: Object.keys(NOME_DOS_PACOTES).filter(z => !/14$/.test(z)) }, REGRAS_DND.SUB[x.c][k]) &&
               subclasseSemPacote(k, v === '2014') === b
-          ) || piSub(x.c, x.tx || '', v)
-        : piSub(x.c, x.tx || '', v);
+          ) || achaSubclasse(x.c, x.tx || '', v)
+        : achaSubclasse(x.c, x.tx || '', v);
     });
     O.tal = O.tal.map(k =>
       v === '2014' ? (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k) : TALENTOS_E_ITENS.T[k.replace(/14$/, '')] ? k.replace(/14$/, '') : k
@@ -1573,4 +1576,4 @@ const PI_CSS =
 /*fim-pdf*/
 
 /* o que o resto do site usa deste módulo (pelo objeto que modulo('importar') devolve) */
-export { PI, pk_, piLinhas, pdfLe, pdfAbre, pdfEntende, piClasses, piArmadura, piMagia, achaNoTexto, PI_FER, PI_IDI };
+export { PI, pk_, piLinhas, pdfLe, pdfAbre, pdfEntende, piClasses, piArmadura, achaMagia, achaNoTexto, PI_FER, PI_IDI };

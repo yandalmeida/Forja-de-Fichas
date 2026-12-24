@@ -70,11 +70,11 @@ document.addEventListener('click', e => {
   } catch (x) {}
 });
 
-/* filtros da ficha: busca nas características (FTQ) e na lista de magias (filtroDeMagias) — escondem linhas já desenhadas */
-let FTQ = '',
+/* filtros da ficha: busca nas características (buscaDeCaracteristicas) e na lista de magias (filtroDeMagias) — escondem linhas já desenhadas */
+let buscaDeCaracteristicas = '',
   filtroDeMagias = { q: '', k: '' };
 function ftFiltra() {
-  const q = tiraAcentos(FTQ.toLowerCase().trim()),
+  const q = tiraAcentos(buscaDeCaracteristicas.toLowerCase().trim()),
     R = $('#v-ficha');
   if (!R) return;
   R.querySelectorAll('.flmain .ft').forEach(x => {
@@ -106,7 +106,7 @@ function mgFiltra() {
 }
 document.addEventListener('input', e => {
   if (e.target.id === 'ft-q') {
-    FTQ = e.target.value;
+    buscaDeCaracteristicas = e.target.value;
     ftFiltra();
   } else if (e.target.id === 'mg-q') {
     filtroDeMagias.q = e.target.value;
@@ -166,7 +166,7 @@ function fladoHTML(f, c) {
                   left = r.max - u;
                 return (
                   `<div class="fl-rs"><span title="` +
-                  esc([r.info, r.rest ? RESTL[r.rest] : ''].filter(Boolean).join(' · ')) +
+                  esc([r.info, r.rest ? TEXTO_DA_RECARGA[r.rest] : ''].filter(Boolean).join(' · ')) +
                   `">${esc(r.n)}</span>` +
                   (r.max <= 6 && !r.pool
                     ? `<span class="pips">` +
@@ -219,10 +219,10 @@ function renderFicha() {
   if (faltaSw5e(fichaAberta())) return void carregaSw5e().then(renderFicha); // ficha de SW5e: o catálogo chega antes (95-sw5e/030)
   const f = fichaAberta();
   magiasDosItens(f); // varinhas e cajados do inventário viram magias com carga (175-varinhas-cajados)
-  if (FICHA_RAPIDA.ab && view !== 'sessao') frFecha(true);
+  if (FICHA_RAPIDA.ab && view !== 'sessao') fechaFichaRapida(true);
   if (!f) {
     if (FICHA_RAPIDA.ab) {
-      frFecha();
+      fechaFichaRapida();
       return;
     }
     go('inicio');
@@ -231,11 +231,11 @@ function renderFicha() {
   aplicaTema(f);
   const c = calc(f);
   if (f.pv.atual > c.pv) f.pv.atual = c.pv;
-  if (!HISTORICO_DA_FICHA.u[f.id] || Date.now() - lastEdit > 1500) HISTORICO_DA_FICHA.u[f.id] = retratoDaFicha(f);
+  if (!HISTORICO_DA_FICHA.u[f.id] || Date.now() - ultimaEdicao > 1500) HISTORICO_DA_FICHA.u[f.id] = retratoDaFicha(f);
   const pendSub = f.classes.filter(x => +x.n >= REGRAS_DND.subNv(x.c, f.sis) && !x.sk);
   let h =
     `<section class="sum"><div class="row" style="gap:14px;flex-wrap:nowrap">` +
-    `${f.foto ? fotoImg(f, `width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid ${corDoAnel(f) || 'var(--gold)'};flex:none`) : ''}<div` +
+    `${f.foto ? imagemDaFoto(f, `width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid ${corDoAnel(f) || 'var(--gold)'};flex:none`) : ''}<div` +
     ` style="min-width:0;flex:1">` +
     `<h1 class="nomeF clampme${ehGlu(f.nome) ? ' glu' : ''}"${ehGlu(f.nome) ? ' data-a="glu" title="glu?"' : ''}>${esc(f.nome)}</h1>` +
     `<div class="sub">${esc(f.classes.map(x => `${CLASSES[x.c].n}${x.sub ? ' (' + x.sub + ')' : ''} ${x.n}`).join(' · '))} · ${esc(especieDe(f).n)} · ${esc(antecedenteDe(f).n)}</div>` +
@@ -418,7 +418,7 @@ function renderFicha() {
   ` +
         `${(() => {
           const r = f.redD || {},
-            rv = redDe(f, c);
+            rv = reducaoDeDano(f, c);
           return (
             `<details class="pvmax redd"${window._redOpen ? ' open' : ''}><summary>🛡 Redução de dano ` +
             (r.on ? `<span style="color:var(--gold)">· ${esc(redNome(f))} −${rv} em todo dano</span>` : '<span class="mute">(nenhuma)</span>') +
@@ -511,7 +511,7 @@ function renderFicha() {
               .map((x, i) => {
                 if (x.ativa === false) return '';
                 const k = contaDoAtaque(f, x, c),
-                  X = xtraDe(f, c, x, k);
+                  X = extrasDoAtaque(f, c, x, k);
                 return (
                   `<div class="wp"><div><b>${esc(x.nome)}</b><small>${esc(x.dado)} ${esc(x.tipo || '')} · ${SIGLA_DO_ATRIBUTO[k.a]}` +
                   (k.pr ? '' : ' · <b style="color:var(--acc)">sem proficiência</b>') +
@@ -523,7 +523,7 @@ function renderFicha() {
                       `${X.adv ? ' · vantagem' : ''}</span>`
                     : '') +
                   `${(() => {
-                    const M = maestDe(f, x.nome, x);
+                    const M = maestriaDaArma(f, x.nome, x);
                     return M ? `<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>` : '';
                   })()}</small>` +
                   `${munLinha(f, x, i)}</div>` +
@@ -542,7 +542,7 @@ function renderFicha() {
   } else if (abaDaFicha === 'carac') {
     const SD = f.semDesc !== false;
     h +=
-      `<div class="ftbar"><input id="ft-q" type="search" placeholder="Procurar característica, traço ou talento" value="${esc(FTQ)}" autocomplete="off"` +
+      `<div class="ftbar"><input id="ft-q" type="search" placeholder="Procurar característica, traço ou talento" value="${esc(buscaDeCaracteristicas)}" autocomplete="off"` +
       ` aria-label="Procurar característica">` +
       `<button class="btn sm" data-a="semdesc" aria-pressed="${!SD}">${SD ? 'Texto completo' : 'Resumir'}</button>` +
       (`</div><div class="cols${SD ? ' semdesc' : ''}"><div class="grid">` +
@@ -571,7 +571,7 @@ function renderFicha() {
                 all
                   .map(t => {
                     if (t.fi !== undefined) return feLinha(f, f.feats[t.fi], t.fi);
-                    const kk = feKey(x.c, t),
+                    const kk = chaveDaCaracteristica(x.c, t),
                       ov = (f.txt || {})[kk],
                       fe = edicaoDaCaracteristica(f, kk);
                     if (fe.off) return '';
@@ -615,7 +615,7 @@ function renderFicha() {
         `  <div class="card">`) +
       (`<h3>Características personalizadas</h3><p class="mute" style="font-size:14px;margin-top:0">Para subclasses homebrew, de outros livros,` +
         ` itens mágicos ou dádivas do mestre.</p>
-  ${feLista(f, '')}<div style="margin-top:10px">${feBot('', 'Adicionar característica')}</div>${feRemHTML(f, '')}</div>`) +
+  ${feLista(f, '')}<div style="margin-top:10px">${botaoNovaCaracteristica('', 'Adicionar característica')}</div>${feRemHTML(f, '')}</div>`) +
       `</div></div>`;
   } else if (abaDaFicha === 'magias') {
     const dc0 = classeQueConjura(f, c);
@@ -898,7 +898,7 @@ function renderFicha() {
   } else {
     h +=
       `<div class="cols"><div class="grid"><div class="card"><h3>Retrato</h3><div class="row" style="gap:16px;align-items:center">` +
-      `${f.foto ? fotoImg(f, 'width:120px;height:120px;border-radius:14px;object-fit:cover;border:1px solid var(--line)', '', 'Retrato de ' + esc(f.nome)) : `<div class="info" style="width:120px;height:120px;display:grid;place-items:center;text-align:center;margin:0">Sem foto</div>`}<div` +
+      `${f.foto ? imagemDaFoto(f, 'width:120px;height:120px;border-radius:14px;object-fit:cover;border:1px solid var(--line)', '', 'Retrato de ' + esc(f.nome)) : `<div class="info" style="width:120px;height:120px;display:grid;place-items:center;text-align:center;margin:0">Sem foto</div>`}<div` +
       ` class="grid" style="gap:8px">` +
       `<label class="btn" style="cursor:pointer">${f.foto ? 'Trocar foto' : 'Escolher foto'}<input type="file" accept="image/*" id="fotoIn" hidden>` +
       (`</label>` +
@@ -940,7 +940,7 @@ function renderFicha() {
   <div><label for="p-e">Espécie</label>` +
       `<select id="p-e" data-f="especie" data-r>${optsSp(f, f.especie)}</select></div>
   <div><label for="p-b">Antecedente</label>` +
-      (`<select id="p-b" data-f="bg" data-r>${optsBg(f, f.bg)}</select>` +
+      (`<select id="p-b" data-f="bg" data-r>${opcoesDeAntecedente(f, f.bg)}</select>` +
         (f.bg === 'custom'
           ? `<input data-bgcf="n" value="${esc((f.bgc || {}).n || '')}" placeholder="Nome do antecedente" aria-label="Nome do antecedente personalizado"` +
             ` style="margin-top:6px">`
@@ -967,12 +967,12 @@ function renderFicha() {
         f.classes
           .map(
             (x, i) =>
-              `<div class="cr"><div><label>Classe</label><select data-cl="c" data-i="${i}" aria-label="Classe ${i + 1}">${optsCl(f, x.c)}</select>` +
+              `<div class="cr"><div><label>Classe</label><select data-cl="c" data-i="${i}" aria-label="Classe ${i + 1}">${opcoesDeClasse(f, x.c)}</select>` +
               (`</div><div><label>Nível</label><input type="number" min="1" max="20" inputmode="numeric" data-cl="n" data-i="${i}" aria-label="Nível` +
                 ` na classe ${i + 1}" value="${x.n}">`) +
               (`</div><div><label>${termoDoModo('subclasse', f)}</label>` +
                 (+x.n >= REGRAS_DND.subNv(x.c, f.sis)
-                  ? `<select data-cl="sk" data-i="${i}" aria-label="${esc(termoDoModo('subclasse', f))} da classe ${i + 1}">${subOpts(x.c, x.sk, f)}</select>` +
+                  ? `<select data-cl="sk" data-i="${i}" aria-label="${esc(termoDoModo('subclasse', f))} da classe ${i + 1}">${opcoesDeSubclasse(x.c, x.sk, f)}</select>` +
                     (x.sk === 'custom'
                       ? `<input data-cl="sub" data-i="${i}" value="${esc(x.sub || '')}" placeholder="Nome" style="margin-top:6px" aria-label="Nome da subclasse">`
                       : x.sk && REGRAS_DND.subDe(x)
@@ -1099,7 +1099,7 @@ function frCab() {
   if (n && f) n.textContent = '🧾 ' + (f.nome || 'Ficha');
   if (p && c) p.textContent = 'PV ' + f.pv.atual + '/' + c.pv + (+f.pv.temp ? ' +' + f.pv.temp : '') + ' · CA ' + c.ca;
 }
-function frFecha(silencio) {
+function fechaFichaRapida(silencio) {
   FICHA_RAPIDA.ab = false;
   const el = $('#fichaRap');
   if (el) {

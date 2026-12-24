@@ -7,18 +7,18 @@ Object.assign(act, {
   exemplo,
   wnext() {
     rascunho.step++;
-    renderWz();
+    desenhaAssistente();
     scrollTo(0, 0);
   },
   wprev() {
     rascunho.step--;
-    renderWz();
+    desenhaAssistente();
     scrollTo(0, 0);
   },
   wpackall(b) {
     rascunho.packs = packTodos(b.dataset.v, rascunho.sis);
     rascunho.sk = '';
-    renderWz();
+    desenhaAssistente();
   },
   fpackall(b) {
     mudaFicha(f => {
@@ -30,8 +30,8 @@ Object.assign(act, {
       i = rascunho.packs.indexOf(p);
     i < 0 ? rascunho.packs.push(p) : rascunho.packs.splice(i, 1);
     rascunho.sk = '';
-    renderWz();
-    if (faltaSw5e(rascunho)) carregaSw5e().then(renderWz, avisaSemSw5e); // pacote opcional do SW5e que ainda não baixou
+    desenhaAssistente();
+    if (faltaSw5e(rascunho)) carregaSw5e().then(desenhaAssistente, avisaSemSw5e); // pacote opcional do SW5e que ainda não baixou
   },
   fpack(b) {
     mudaFicha(f => {
@@ -63,14 +63,14 @@ Object.assign(act, {
       k = b.dataset.v,
       i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   wferb(b) {
     const L = (rascunho.ferB = rascunho.ferB || []),
       k = b.dataset.v,
       i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   wgp(b) {
     const i = +b.dataset.i,
@@ -78,12 +78,12 @@ Object.assign(act, {
       L = (rascunho.gp[i] = rascunho.gp[i] || []),
       j = L.indexOf(k);
     j < 0 ? L.push(k) : L.splice(j, 1);
-    renderWz();
+    desenhaAssistente();
   },
   pgp(b) {
     const i = +b.dataset.i,
       k = b.dataset.v,
-      L = (perp.sel[i] = perp.sel[i] || []),
+      L = (escolhaDePericias.sel[i] = escolhaDePericias.sel[i] || []),
       j = L.indexOf(k);
     j < 0 ? L.push(k) : L.splice(j, 1);
     renderPerp();
@@ -134,7 +134,7 @@ Object.assign(act, {
     mudaFicha(f => f.armas.push({ nome: x[0], dado: danoBaseDaArma(x, f.sis), tipo: x[2], flag: x[3], prof: true, bonus: 0, attr: 'auto' }));
   },
   eqnova() {
-    abreEditorDeItem(EQR || eqArma(null, 'add'));
+    abreEditorDeItem(itemNoEditor || eqArma(null, 'add'));
   },
   fevolta(b) {
     mudaFicha(f => {
@@ -179,7 +179,7 @@ Object.assign(act, {
     if (!h) return;
     const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } };
     modal(
-      monHTML(m) +
+      fichaDoMonstroHTML(m) +
         (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><span class="row" style="gap:8px">` +
           `<button class="btn" data-a="hbedit" data-id="${esc(h.id)}">Editar</button><button class="btn ghost" data-a="mondup" data-id="${esc(h.id)}">Duplicar</button>` +
           `</span><button class="btn pri" data-a="fechamodal">Fechar</button></div>`)
@@ -197,13 +197,13 @@ Object.assign(act, {
     renderOficina();
   },
   monsv_(b) {
-    const h0 = CRIACOES[b.dataset.id] || MONX[b.dataset.id];
+    const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
     if (!h0) return;
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i],
-      dn = monDano(h, x);
+      dn = danoDoMonstro(h, x);
     const volta = tokenDoMonstro(h.id) ? COMBATE.volta : null;
-    const ar = areaAuto() ? areaDe(x.t, x.n) : null;
+    const ar = areaMarcaSozinha() ? areaDe(x.t, x.n) : null;
     if (
       ar &&
       SESSAO &&
@@ -216,7 +216,7 @@ Object.assign(act, {
         dano: dn ? { expr: dn, tipo: x.td || '', metade: /Metade do dano/i.test(x.t || '') } : null,
         tok: String(h.id || '').startsWith('tk_') ? String(h.id).slice(3) : null,
         inst: true,
-        estorna: () => monVolta(volta)
+        estorna: () => devolveUsoDoMonstro(volta)
       })
     )
       return;
@@ -238,7 +238,7 @@ Object.assign(act, {
     });
   },
   monatk_(b) {
-    const h0 = CRIACOES[b.dataset.id] || MONX[b.dataset.id];
+    const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
     if (!h0) return;
     MAPA.atkTok = String(h0.id || '').startsWith('tk_') ? String(h0.id).slice(3) : null;
     setTimeout(() => {
@@ -246,10 +246,10 @@ Object.assign(act, {
     }, 0);
     const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i],
-      dn = monDano(h, x),
+      dn = danoDoMonstro(h, x),
       tk_ = MAPA.atkTok && MAPA.toks.get(MAPA.atkTok);
     if (tk_ || !h.nome) h.nome = tk_ ? infoDoToken(tk_).nome : 'Criatura';
-    rolaD20(h.nome + ' · ' + x.n, monAtk(h, x), {
+    rolaD20(h.nome + ' · ' + x.n, ataqueDoMonstro(h, x), {
       ataque: true,
       alc: alcanceDoMonstro(x),
       eco: 'nada',
@@ -493,7 +493,7 @@ Object.assign(act, {
     mudaFicha(f => {
       const nm = d.arma ? `${x[0]} +${d.arma}` : `${d.n} (${x[0]})`;
       if (d.dano || d.cargas || d.cd) {
-        addItem(f, k);
+        adicionaItem(f, k);
         f.itens[f.itens.length - 1].n = nm;
       }
       f.armas.push({
@@ -667,7 +667,7 @@ Object.assign(act, {
   },
   async mpmeu() {
     if (!SESSAO) return;
-    await mpNovoTok({ dono: usuarioLogado.id, membro: usuarioLogado.id, tam: tamTok(minhaFicha()) });
+    await mpNovoTok({ dono: usuarioLogado.id, membro: usuarioLogado.id, tam: tamanhoDoToken(minhaFicha()) });
   },
   aurarm(b) {
     const tk = MAPA.toks.get(b.dataset.v);
@@ -682,13 +682,15 @@ Object.assign(act, {
   },
   areatog() {
     try {
-      localStorage.areaAuto = areaAuto() ? '0' : '1';
+      localStorage.areaAuto = areaMarcaSozinha() ? '0' : '1';
     } catch (e) {}
     renderSessaoBar();
     show({
       label: 'Áreas de magia',
-      total: areaAuto() ? '🎯' : '—',
-      det: areaAuto() ? 'Ao conjurar uma magia em área, a mesa abre o modo de mirar.' : 'Magias em área não abrem mais o modo de mirar; use os alvos marcados.'
+      total: areaMarcaSozinha() ? '🎯' : '—',
+      det: areaMarcaSozinha()
+        ? 'Ao conjurar uma magia em área, a mesa abre o modo de mirar.'
+        : 'Magias em área não abrem mais o modo de mirar; use os alvos marcados.'
     });
   },
   fxtog() {
@@ -951,8 +953,8 @@ Object.assign(act, {
   veratualiza(b) {
     b.disabled = true;
     b.textContent = 'Salvando…';
-    const ids = Object.keys(fichas).filter(id => tmr[id]);
-    setTimeout(() => location.reload(), ids.length && Date.now() - lastEdit < 5000 ? 2600 : 300);
+    const ids = Object.keys(fichas).filter(id => relogiosDeEnvio[id]);
+    setTimeout(() => location.reload(), ids.length && Date.now() - ultimaEdicao < 5000 ? 2600 : 300);
   },
   novtenta() {
     renderNov();
@@ -963,16 +965,16 @@ Object.assign(act, {
     if (b) b.classList.remove('on');
   },
   undo() {
-    const fn = undoFn;
-    undoFn = null;
-    clearTimeout(undoT);
+    const fn = acaoDeDesfazer;
+    acaoDeDesfazer = null;
+    clearTimeout(relogioDeDesfazer);
     const el = $('#undoBar');
     if (el) el.classList.remove('on');
     if (fn) fn();
   },
   undofecha() {
-    undoFn = null;
-    clearTimeout(undoT);
+    acaoDeDesfazer = null;
+    clearTimeout(relogioDeDesfazer);
     const el = $('#undoBar');
     if (el) el.classList.remove('on');
   },

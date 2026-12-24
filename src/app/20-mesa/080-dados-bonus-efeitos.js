@@ -27,25 +27,25 @@ const ALC_D = {
     Rede: [1.5, 4.5]
   },
   ALC_A = { Adaga: [6, 18], Azagaia: [9, 36], Machadinha: [6, 18], Lança: [6, 18], 'Martelo leve': [6, 18], Tridente: [6, 18] };
-const alcArma = w => {
+const alcanceDaArma = w => {
   const b = armaBase(w) || '',
     P = w.props || [];
   if (w.flag === 'r') return { t: 'dist', r: ALC_D[b] || null };
   return { t: 'cac', n: P.includes('alcance') || ARM_ALC.test(w.base || w.nome || '') ? 3 : 1.5, arr: ALC_A[b] || (P.includes('arremesso') ? [6, 18] : null) };
 };
-const alcNum = s => +String(s).replace(',', '.');
+const numeroDoAlcance = s => +String(s).replace(',', '.');
 function alcanceDoMonstro(x) {
   const s = String((x && x.al) || (x && /^\s*Ataque/i.test(x.t || '') ? x.t.split(/Acerto/i)[0].replace(/^[^,]*,/, '') : '')),
     c = s.match(/alcance (\d+(?:,\d+)?)/i) || s.match(/^\s*(\d+(?:,\d+)?) m\s*$/i),
     d = s.match(/distância (\d+(?:,\d+)?)(?:\/(\d+(?:,\d+)?))?/i) || s.match(/(\d+(?:,\d+)?)\s*\/\s*(\d+(?:,\d+)?)/),
-    r = d ? [alcNum(d[1]), alcNum(d[2] || d[1])] : null;
-  return c ? { t: 'cac', n: alcNum(c[1]), arr: r } : r ? { t: 'dist', r } : null;
+    r = d ? [numeroDoAlcance(d[1]), numeroDoAlcance(d[2] || d[1])] : null;
+  return c ? { t: 'cac', n: numeroDoAlcance(c[1]), arr: r } : r ? { t: 'dist', r } : null;
 }
 function alcMagia(d) {
   const s = String((d && d.a) || '');
   if (/toque/i.test(s)) return { t: 'cac', n: 1.5 };
   const m = s.match(/(\d+(?:[.,]\d+)?)\s*m\b/i);
-  return { t: 'dist', r: m ? [alcNum(m[1]), alcNum(m[1])] : null };
+  return { t: 'dist', r: m ? [numeroDoAlcance(m[1]), numeroDoAlcance(m[1])] : null };
 }
 const temTalento = (f, L) => !!f && (f.tl || []).some(x => L.includes(x.k));
 const sanJa = new Set();
@@ -115,7 +115,7 @@ function confirmaAtaque(alc, src, go, o = {}) {
         t =>
           t.id !== src.id &&
           andarDe(t) === andarDe(src) &&
-          (SESSAO.souMestre || (!t.oculto && tokenVisivel(t) && planoVis(t) && (t.dono === usuarioLogado.id || !mpFogTapa(t.x, t.y)))) &&
+          (SESSAO.souMestre || (!t.oculto && tokenVisivel(t) && planoVisivel(t) && (t.dono === usuarioLogado.id || !mpFogTapa(t.x, t.y)))) &&
           !infoDoToken(t).cond.includes('morto') &&
           !(infoDoToken(t).pv && infoDoToken(t).pv[0] <= 0 && !t.membro)
       )
@@ -350,7 +350,8 @@ function opcoesDeFeitico(f) {
     }
   });
   (f.feats || []).forEach(z => {
-    if (z && z.n && caracteristicaVale(f, z)) L.push({ n: z.n, t: String(z.t || ''), c: /^[cs]:/.test(z.g || '') ? z.g.slice(2) : '', l: feNivel(f, z) });
+    if (z && z.n && caracteristicaVale(f, z))
+      L.push({ n: z.n, t: String(z.t || ''), c: /^[cs]:/.test(z.g || '') ? z.g.slice(2) : '', l: nivelParaCaracteristica(f, z) });
   });
   return L;
 }
@@ -444,7 +445,7 @@ function reacFicha(f, c, t, v, tipo, q, de) {
     }
   });
   if (t) {
-    const A_ = ajOpc(t, t, { v, tipo, q, de });
+    const A_ = opcoesDeAjuda(t, t, { v, tipo, q, de });
     A_.forEach(o => {
       if (!vis.has(o.n)) {
         vis.add(o.n);

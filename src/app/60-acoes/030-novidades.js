@@ -186,7 +186,7 @@ async function tokApagar(ids) {
     const fora = [],
       ap = L.map(t => t.id);
     entB.forEach(e => {
-      const g = grpSem(e, ap);
+      const g = tiraDoGrupo(e, ap);
       if (g) gravaObjeto(g);
       else fora.push(e.id);
     });
@@ -481,7 +481,7 @@ function onField(e, commit) {
         subidaDeNivel.roll = null;
       }
       subidaDeNivel.err = '';
-      renderLu();
+      desenhaSubida();
     } else subidaDeNivel[k] = t.value;
     return;
   }
@@ -566,18 +566,18 @@ function onField(e, commit) {
   if (t.dataset.west !== undefined && rascunho) {
     rascunho.estilos = rascunho.estilos || [];
     rascunho.estilos[+t.dataset.west] = t.value;
-    if (commit) renderWz();
+    if (commit) desenhaAssistente();
     return;
   }
-  if (t.dataset.hbt !== undefined && hbt) {
-    hbt[t.dataset.hbt] = t.value;
+  if (t.dataset.hbt !== undefined && talentoNovo) {
+    talentoNovo[t.dataset.hbt] = t.value;
     return;
   }
   if (t.dataset.asi !== undefined && rascunho) {
     const e = rascunho.asis[+t.dataset.asi];
     e[t.dataset.k] = t.value;
     if (t.dataset.k === 'k') e.fa = '';
-    if (commit) renderWz();
+    if (commit) desenhaAssistente();
     return;
   }
   if (t.dataset.wkg !== undefined && fichaAberta()) {
@@ -597,12 +597,12 @@ function onField(e, commit) {
       k = t.dataset.mcw;
     x[k] = k === 'n' ? +t.value : t.value;
     if (k === 'c') x.sk = '';
-    if (commit || k !== 'sk') renderWz();
+    if (commit || k !== 'sk') desenhaAssistente();
     return;
   }
   if (t.dataset.tob !== undefined && rascunho) {
     rascunho[t.dataset.slot || 'tob'][t.dataset.tob] = t.value;
-    if (commit && t.hasAttribute('data-r')) renderWz();
+    if (commit && t.hasAttribute('data-r')) desenhaAssistente();
     return;
   }
   if (t.dataset.w !== undefined && rascunho) {
@@ -610,7 +610,7 @@ function onField(e, commit) {
     if (t.dataset.w === 'nivel') rascunho.ouroExtra = null;
     if (t.dataset.w === 'classe') rascunho.sk = '';
     if (t.dataset.w === 'especie') rascunho.re = [];
-    if (commit && t.hasAttribute('data-r')) renderWz();
+    if (commit && t.hasAttribute('data-r')) desenhaAssistente();
     return;
   }
   if (t.dataset.a2 && rascunho && commit) {
@@ -621,7 +621,7 @@ function onField(e, commit) {
       if (other) rascunho.asg[other] = rascunho.asg[k];
       rascunho.asg[k] = v;
     } else rascunho.man[k] = Math.max(1, Math.min(20, +t.value || 1));
-    renderWz();
+    desenhaAssistente();
     return;
   }
   if (soLeitura && view === 'ficha' && t.closest && t.closest('#v-ficha')) return;
@@ -738,7 +738,7 @@ function onField(e, commit) {
       const i = f.tl.findIndex(x => x.src === 'bg');
       if (i >= 0) rmFeat(f, i);
       const k = TALENTOS_E_ITENS.BGTAL[v];
-      if (k) addFeat(f, k, { src: 'bg' });
+      if (k) adicionaTalento(f, k, { src: 'bg' });
     }
     if (t.hasAttribute('data-r')) {
       const nw = calc(f).pv;
@@ -775,7 +775,7 @@ function onField(e, commit) {
         x.sub = '';
       }
     }
-    if (key === 'sk') x.sub = v === 'custom' ? '' : subNome(x.c, v, '');
+    if (key === 'sk') x.sub = v === 'custom' ? '' : nomeDaSubclasse(x.c, v, '');
     const nw = calc(f).pv;
     if (nw > old) f.pv.atual += nw - old;
     save(f);
@@ -879,7 +879,7 @@ document.addEventListener('change', e => {
     if (fl)
       imgComprime(fl, 200, 0.85)
         .then(u =>
-          ftokSet(id, f => {
+          mudaTokenDaFicha(id, f => {
             f[k] = u;
           })
         )
@@ -893,7 +893,7 @@ document.addEventListener('change', e => {
     if (fl)
       imgComprime(fl, 200, 0.85)
         .then(u =>
-          ftokSet(id, f => {
+          mudaTokenDaFicha(id, f => {
             const x = (f.tokPv || [])[+k];
             if (x) x.img = u;
           })
@@ -917,7 +917,7 @@ document.addEventListener('change', e => {
   }
   if (e.target && e.target.dataset && e.target.dataset.ftoktam != null) {
     const v = e.target.value;
-    ftokSet(e.target.dataset.ftoktam, f => {
+    mudaTokenDaFicha(e.target.dataset.ftoktam, f => {
       if (v) f.tokTam = +v;
       else delete f.tokTam;
     });
@@ -925,14 +925,14 @@ document.addEventListener('change', e => {
   }
   if (e.target && e.target.dataset && e.target.dataset.ftokcor2 != null) {
     const v = e.target.value;
-    ftokSet(e.target.dataset.ftokcor2, f => {
+    mudaTokenDaFicha(e.target.dataset.ftokcor2, f => {
       f.tokAnel = { ...(f.tokAnel || {}), c2: v };
     });
     return;
   }
   if (e.target && e.target.dataset && e.target.dataset.ftokcor != null) {
     const v = e.target.value;
-    ftokSet(e.target.dataset.ftokcor, f => {
+    mudaTokenDaFicha(e.target.dataset.ftokcor, f => {
       f.tema = f.tema || {};
       f.tema.anel = 'custom';
       f.tema.anelHex = v;
@@ -980,7 +980,7 @@ document.addEventListener('change', e => {
 let fotoEnquadrada = null,
   arrasteDaFoto = null;
 /* sempre números (a ficha pode vir de outra pessoa na mesa) */
-function fotoP(f) {
+function enquadramentoDaFoto(f) {
   const p = f && f.fotoPos;
   if (!p || typeof p !== 'object') return null;
   const n = (v, a, b, d) => {
@@ -990,35 +990,35 @@ function fotoP(f) {
     q = { x: n(p.x, 0, 100, 50), y: n(p.y, 0, 100, 50), z: n(p.z, 1, 3, 1), r: n(p.r, 0, 20, 0) };
   return q.x !== 50 || q.y !== 50 || q.z > 1 ? q : null;
 }
-function fotoEst(f, p) {
-  p = p || fotoP(f);
+function estiloDaFoto(f, p) {
+  p = p || enquadramentoDaFoto(f);
   if (!p) return '';
   return `object-position:${p.x}% ${p.y}%;` + (p.z > 1 ? `transform:scale(${p.z});transform-origin:${p.x}% ${p.y}%;` : '');
 }
 function fotoBgEst(f) {
-  const p = fotoP(f);
+  const p = enquadramentoDaFoto(f);
   if (!p) return '';
   return `;background-position:${p.x}% ${p.y}%;background-size:${p.z > 1 && p.r ? (p.r < 1 ? p.z * 100 + '% auto' : 'auto ' + p.z * 100 + '%') : 'cover'}`;
 }
 /* <img> do retrato; com zoom, uma moldura recorta a imagem ampliada */
-function fotoImg(f, st, cls, alt, src) {
+function imagemDaFoto(f, st, cls, alt, src) {
   src = src || f.foto;
   st = st || '';
-  const p = fotoP(f),
+  const p = enquadramentoDaFoto(f),
     c = cls ? ` class="${cls}"` : '';
-  if (!p || p.z <= 1) return `<img src="${src}" alt="${alt || ''}"${c} style="${st}${st && !/;$/.test(st) ? ';' : ''}${fotoEst(f, p)}">`;
+  if (!p || p.z <= 1) return `<img src="${src}" alt="${alt || ''}"${c} style="${st}${st && !/;$/.test(st) ? ';' : ''}${estiloDaFoto(f, p)}">`;
   return (
     `<span${c} role="img" aria-label="${alt || ''}" style="${st}${st && !/;$/.test(st) ? ';' : ''}display:inline-block;overflow:hidden;box-sizing:content-box">` +
-    `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;${fotoEst(f, p)}">` +
+    `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;${estiloDaFoto(f, p)}">` +
     `</span>`
   );
 }
 function fotoAjHTML(f) {
   if (!f.foto || fotoEnquadrada !== f.id) return '';
-  const p = fotoP(f) || { x: 50, y: 50, z: 1 };
+  const p = enquadramentoDaFoto(f) || { x: 50, y: 50, z: 1 };
   return (
     `<div class="fotoaj"><div class="fotoajq" id="fotoAj" title="Arraste para mover"><img id="fotoAjI" src="${f.foto}" alt="" draggable="false"` +
-    ` style="${fotoEst(f, fotoP(f) || { x: 50, y: 50, z: 1 })}">` +
+    ` style="${estiloDaFoto(f, enquadramentoDaFoto(f) || { x: 50, y: 50, z: 1 })}">` +
     `</div><div class="grid" style="gap:8px;flex:1;min-width:160px"><label style="margin:0">Zoom <b id="fotoAjN">${(p.z || 1).toFixed(1)}×</b>` +
     `<input type="range" id="fotoAjZ" min="1" max="3" step="0.05" value="${p.z || 1}" style="width:100%"></label>` +
     `<div class="row" style="gap:8px"><button class="btn ghost sm" data-a="fotoajc">Centralizar</button><button class="btn sm" data-a="fotoaj">Pronto</button>` +
@@ -1036,14 +1036,14 @@ function fotoAjPos() {
 }
 function fotoAjVer(p) {
   const i = $('#fotoAjI');
-  if (i) i.setAttribute('style', fotoEst(null, { x: +p.x, y: +p.y, z: +p.z }));
+  if (i) i.setAttribute('style', estiloDaFoto(null, { x: +p.x, y: +p.y, z: +p.z }));
   const n = $('#fotoAjN');
   if (n) n.textContent = (+p.z).toFixed(1) + '×';
 }
 function fotoAjSalva() {
   const f = fichaAberta();
   if (!f) return;
-  fotoPosN(f);
+  arrumaFotoPos(f);
   mudaFicha(() => {});
 }
 document.addEventListener('pointerdown', e => {

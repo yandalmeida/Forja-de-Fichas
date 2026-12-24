@@ -6,8 +6,8 @@ const FB_EX = [
   ['notas', '📝', 'Anotações'],
   ['perso', '👤', 'Personagem']
 ];
-const fbTela = matchMedia('(max-width:700px)');
-fbTela.addEventListener('change', () => {
+const telaPequena = matchMedia('(max-width:700px)');
+telaPequena.addEventListener('change', () => {
   if (view === 'ficha' && fichaAberta() && !$('#modalroot .modal')) renderFicha();
 });
 /* o dado mora na barra do pé: solto na tela, ele cobria o texto da ficha. A mesma peça serve à gaveta de combate da mesa */
@@ -29,7 +29,7 @@ function botaoMaisDaFichaHTML(f, c) {
   );
 }
 function fbarHTML(f, c) {
-  if (!fbTela.matches) return '';
+  if (!telaPequena.matches) return '';
   const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0)),
     ex = FB_EX.find(x => x[0] === abaDaFicha),
     b = (k, ic, n) =>

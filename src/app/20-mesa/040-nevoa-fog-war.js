@@ -69,7 +69,7 @@ function dsfVolta(n) {
     if (!E_ || (DESFAZER_DO_MESTRE.g && DESFAZER_DO_MESTRE.g === E_)) break;
     DESFAZER_DO_MESTRE.L.pop();
     perd = perd.concat(dsfAplica(E_, true));
-    rsDesfaz(E_);
+    desfazNoResumo(E_);
     F_.push(E_);
   }
   if (!F_.length) {

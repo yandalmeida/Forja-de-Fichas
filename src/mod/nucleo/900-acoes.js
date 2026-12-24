@@ -8,8 +8,8 @@ Object.assign(act, {
   dano() {
     const p = pendingDmg;
     if (!p) return;
-    if (p.espera && ACW.has(p.espera)) {
-      ACW.get(p.espera).p = p;
+    if (p.espera && esperasDaReacao.has(p.espera)) {
+      esperasDaReacao.get(p.espera).p = p;
       sesAvisoTxt('⏳ O alvo pode reagir. O dano sai assim que ele responder.');
       iniRender();
       return;
@@ -22,7 +22,7 @@ Object.assign(act, {
     if (!p.kind) COMBATE.pend = null;
     if (p.gasta || p.off) {
       gastaDanoExtra(p.gasta);
-      offDX(p.off);
+      desligaDanoExtra(p.off);
       p.gasta = p.off = null;
     }
     if (p.kind === 'heal') {
@@ -267,7 +267,7 @@ Object.assign(act, {
       CRIACOES[o.id] = o;
       persistHB();
       enviaCriacao(o.id);
-      injectHB();
+      registraCriacoes();
       fim();
       if (view === 'oficina') renderOficina();
       return;
@@ -278,7 +278,7 @@ Object.assign(act, {
     if (h.tp === 'arma') {
       const o = eqMonta(h, old),
         wi = h.i;
-      EQR = null;
+      itemNoEditor = null;
       fim();
       mudaFicha(f => {
         if (old) {
@@ -357,7 +357,7 @@ Object.assign(act, {
     h.updatedAt = Date.now();
     persistHB();
     enviaCriacao(h.id);
-    injectHB();
+    registraCriacoes();
     closeModal();
     criacaoAberta = null;
     renderOficina();
@@ -455,10 +455,10 @@ Object.assign(act, {
   biusa() {
     const t = tokDaFicha(),
       e = t && efeitosDoToken(t).find(x => x.bi);
-    if (!e || !INSP_ULT) return;
+    if (!e || !ultimaInspiracao) return;
     const r = rolaExpressao('1' + e.bi),
-      U = INSP_ULT;
-    INSP_ULT = null;
+      U = ultimaInspiracao;
+    ultimaInspiracao = null;
     tiraEfeito(t.id, [e.id]);
     const O = { label: U.l + ' + Inspiração de Bardo', total: U.t + r.total, det: esc('Era ' + U.t + '; somou ' + r.total + ' (' + e.bi + ').') };
     show({ ...O, mudo: true });
@@ -693,7 +693,7 @@ Object.assign(act, {
   ressalva() {
     const e = caracteristicaEditada,
       n = $('#ed-n').value.trim(),
-      u = usoLe();
+      u = leUsos();
     if (!u) return;
     closeModal();
     mudaFicha(f => {
@@ -730,7 +730,7 @@ Object.assign(act, {
         n = $('#ed-n').value.trim(),
         txt = $('#ed-t').value,
         v = $('#ed-us').value,
-        u = v === 'nao' ? {} : usoLe();
+        u = v === 'nao' ? {} : leUsos();
       if (!u) return;
       closeModal();
       mudaFicha(f => {
@@ -766,12 +766,12 @@ Object.assign(act, {
         return;
       }
       gg = { g: $('#ed-g').value, de: $('#ed-g').value ? '' : $('#ed-o').value.trim() };
-      fu = $('#ed-fu').checked ? usoLe() : undefined;
+      fu = $('#ed-fu').checked ? leUsos() : undefined;
       if (fu === null) return;
     }
     const cafx = $('#ed-ca') ? $('#ed-ca').value : 0;
     const ix = $('#ed-kg')
-      ? { kg: Math.max(0, +$('#ed-kg').value || 0), mx: Math.max(0, +$('#ed-cg').value || 0), sr: $('#ed-sr').checked, fx: fxLer('itx', null), pw: pwLe() }
+      ? { kg: Math.max(0, +$('#ed-kg').value || 0), mx: Math.max(0, +$('#ed-cg').value || 0), sr: $('#ed-sr').checked, fx: fxLer('itx', null), pw: lePoderes() }
       : null;
     if (ix && !ix.pw) return;
     const e = caracteristicaEditada,
@@ -788,7 +788,7 @@ Object.assign(act, {
         h.r = txt;
         h.updatedAt = Date.now();
         persistHB();
-        injectHB();
+        registraCriacoes();
         if (typeof enviaCriacao === 'function') enviaCriacao(h.id);
         if (n) t.n = n;
         delete t.rx;
@@ -834,7 +834,7 @@ Object.assign(act, {
         h.r = txt;
         h.updatedAt = Date.now();
         persistHB();
-        injectHB();
+        registraCriacoes();
         if (typeof enviaCriacao === 'function') enviaCriacao(h.id);
       } else x.obs = txt;
       if (n) x.n = n;
@@ -850,7 +850,7 @@ Object.assign(act, {
         if (!x.sintReq) x.sint = false;
         x.fx = fx;
         {
-          const tp = itPw(x).length;
+          const tp = poderesDoItem(x).length;
           if (ix.pw.length || tp || x.pw) x.pw = ix.pw;
           if (ix.pw.length && !tp) x.eq = true;
         }
@@ -1079,7 +1079,7 @@ Object.assign(act, {
     });
   },
   iefecha() {
-    if (criacaoAberta && criacaoAberta.tipo === 'eq') EQR = null;
+    if (criacaoAberta && criacaoAberta.tipo === 'eq') itemNoEditor = null;
     else refDoEditor = null;
     criacaoAberta = null;
     closeModal();
@@ -1134,7 +1134,7 @@ Object.assign(act, {
     if (!o) return;
     CRIACOES[o.id] = o;
     persistHB();
-    injectHB();
+    registraCriacoes();
     if (typeof enviaCriacao === 'function') enviaCriacao(o.id);
     refDoEditor = null;
     criacaoAberta = null;
@@ -1150,7 +1150,7 @@ Object.assign(act, {
         eqDeHB(f, CRIACOES[o.id]);
         return;
       }
-      addItem(f, 'hb_' + o.id);
+      adicionaItem(f, 'hb_' + o.id);
       {
         const it = f.itens[f.itens.length - 1];
         if (it && o.sint && itensSintonizados(f) < 3) {
@@ -1184,7 +1184,7 @@ Object.assign(act, {
       mv = b.dataset.m;
     closeModal();
     mudaFicha(f => {
-      migInvG(f);
+      atualizaGruposDoInventario(f);
       let g = gid && f.invGrupos.find(x => x.id === gid);
       if (g) {
         g.n = n;

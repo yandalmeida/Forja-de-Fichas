@@ -1,4 +1,4 @@
-function renderLu() {
+function desenhaSubida() {
   const f = fichaAberta(),
     c = calc(f);
   const novo = subidaDeNivel.ci < 0,
@@ -63,7 +63,7 @@ function renderLu() {
   if (needSub)
     h +=
       `<section><label for="lu-sk">${termoDoModo('subclasse', f)} de ${esc(CLASSES[cls].n)}</label><select id="lu-sk" data-lu="sk" data-r>` +
-      `${subOpts(cls, subidaDeNivel.sk, f)}</select>` +
+      `${opcoesDeSubclasse(cls, subidaDeNivel.sk, f)}</select>` +
       (subidaDeNivel.sk === 'custom'
         ? `<input data-lu="subTxt" value="${esc(subidaDeNivel.subTxt)}" placeholder="Nome da subclasse (ex.: Espadachim)" style="margin-top:6px" aria-label="Nome da subclasse">`
         : '') +
@@ -114,12 +114,12 @@ function aplicaLu() {
     needSub = !novo && nv >= REGRAS_DND.subNv(cls, f.sis) && !f.classes[subidaDeNivel.ci].sk;
   if (needSub && !subidaDeNivel.sk) {
     subidaDeNivel.err = 'sub';
-    renderLu();
+    desenhaSubida();
     return;
   }
   if (REGRAS_DND.asiEm(cls, nv, f.sis) && subidaDeNivel.asi === '11' && subidaDeNivel.a1 === subidaDeNivel.a2) {
     subidaDeNivel.err = 'asi';
-    renderLu();
+    desenhaSubida();
     return;
   }
   let cl;
@@ -135,7 +135,7 @@ function aplicaLu() {
   if (hbx) f.pv.bonus = (+f.pv.bonus || 0) + hbx;
   if (needSub) {
     cl.sk = subidaDeNivel.sk;
-    cl.sub = subNome(cls, subidaDeNivel.sk, subidaDeNivel.subTxt.trim() || 'Homebrew');
+    cl.sub = nomeDaSubclasse(cls, subidaDeNivel.sk, subidaDeNivel.subTxt.trim() || 'Homebrew');
   }
   const a0 = { ...f.attr },
     add = (a, v, cap) => (f.attr[a] = Math.min(cap, f.attr[a] + v));
@@ -184,12 +184,12 @@ function aplicaLu() {
   show({ label: `${CLASSES[cls].n} ${nv}`, total: 'Nível ' + c.lvl, det: esc(gains.join(' · ') || 'PV e bônus atualizados') });
   const clx = f.classes.find(x => x.c === cls),
     gsp = perGanhos(f.sis, cls, nv, clx && clx.sk, f.classes[0].c === cls);
-  const fpick = pick ? () => ftPick({ src: 'Nível ' + c.lvl, cats: pick }) : null;
+  const fpick = pick ? () => abreEscolhaDeTalento({ src: 'Nível ' + c.lvl, cats: pick }) : null;
   if (gsp.length) perPick(gsp, fpick);
   else if (fpick) fpick();
 }
 function perPick(gs, depois) {
-  perp = { gs, sel: {}, depois };
+  escolhaDePericias = { gs, sel: {}, depois };
   renderPerp();
 }
 function renderPerp() {
@@ -197,7 +197,7 @@ function renderPerp() {
     prof = new Set([...Object.keys(f.skills).filter(k => f.skills[k] >= 1), ...Object.keys(f.ferr || {}).map(k => 't:' + k)]);
   modal(
     `<h3>Perícias do novo nível</h3><p class="mute" style="margin-top:0;font-size:14px">Especialização dobra o bônus de proficiência em perícias` +
-      ` em que você já é proficiente.</p>${perChipsHTML(perp.gs, perp.sel, prof, 'pgp', [
+      ` em que você já é proficiente.</p>${perChipsHTML(escolhaDePericias.gs, escolhaDePericias.sel, prof, 'pgp', [
         ...Object.keys(f.skills).filter(k => f.skills[k] >= 2),
         ...Object.keys(f.ferr || {})
           .filter(k => f.ferr[k] >= 2)
@@ -217,7 +217,7 @@ function escSub(i) {
       .map(
         ([k, s]) =>
           `<button class="card" data-a="setsub" data-k="${i}" data-v="${k}" style="text-align:left;cursor:pointer">` +
-          `<b style="font-size:17px">${esc(s.n)}</b> ${seloHTML(s.pk)}<span class="mute" style="font-size:13px">${esc(livroTag(s.pk, f))}</span>` +
+          `<b style="font-size:17px">${esc(s.n)}</b> ${seloHTML(s.pk)}<span class="mute" style="font-size:13px">${esc(etiquetaDoLivro(s.pk, f))}</span>` +
           `<div class="mute" style="font-size:14px">${esc(
             s.f
               .filter(t => t[0] === REGRAS_DND.subNv(x.c, f.sis))

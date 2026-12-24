@@ -77,7 +77,7 @@ function areaDe(txt, nome) {
   if ((m = txt.match(/raio de (\d+(?:[.,]\d+)?)\s*m\b/i))) return { f: 'circ', m: N(m[1]), lab: 'Raio de ' + m[1] + ' m' };
   return null;
 }
-const areaAuto = () => {
+const areaMarcaSozinha = () => {
   try {
     return localStorage.areaAuto !== '0';
   } catch (e) {

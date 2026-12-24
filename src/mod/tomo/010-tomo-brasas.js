@@ -35,9 +35,9 @@ const secaoDoTomo = c => SECOES_DO_TOMO.find(x => x[0] === c) || SECOES_DO_TOMO[
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 const urlDoTomo = (c, id, ed) => '#tomo/' + c + (id ? '/' + encodeURIComponent(id) + (ed === '14' ? '/2014' : '') : '');
-const fichaDaEdicao = ed => ({ sis: '20' + ed, packs: Object.keys(PACKS).filter(k => !/14$/.test(k)) });
+const fichaDaEdicao = ed => ({ sis: '20' + ed, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) });
 const numeroComVirgula = n => String(n).replace('.', ','),
-  tmM = n => numeroComVirgula(n) + ' m',
+  metrosNoTomo = n => numeroComVirgula(n) + ' m',
   tmLista = L => (L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1]);
 const atributosDe = a => (Array.isArray(a) ? a.filter(x => SIGLA_DO_ATRIBUTO[x]) : SIGLA_DO_ATRIBUTO[a] ? [a] : a ? ATRIBUTOS.slice() : []);
 const nomeDaPericia = k => (PERICIAS.find(x => x[0] === k) || [undefined, k])[1];
@@ -85,7 +85,7 @@ function indiceDoTomo(ed) {
   const st =
     Object.values(CRIACOES || {})
       .map(h => h.id + (h.updatedAt || ''))
-      .join() + (dadosOk() ? 1 : 0);
+      .join() + (dadosProntos() ? 1 : 0);
   if (st !== TOMO.st) {
     TOMO.ix = {};
     TOMO.st = st;
@@ -155,7 +155,7 @@ function indiceDoTomo(ed) {
       pk: v.pk,
       gr: tiraAcentos(v.n)[0].toUpperCase(),
       go: tiraAcentos(v.n)[0],
-      m: tmM(v.m || 9) + (t && t.dv ? ' · visão no escuro ' + tmM(t.dv) : ''),
+      m: metrosNoTomo(v.m || 9) + (t && t.dv ? ' · visão no escuro ' + metrosNoTomo(t.dv) : ''),
       r: t && t.tr && t.tr.length ? t.tr.map(x => x[0]).join(', ') : v.nota || '',
       b: () => (v.nota || '') + ' ' + ((t && t.tr) || []).map(x => x[0] + ' ' + x[1]).join(' ')
     });
@@ -271,7 +271,7 @@ function indiceDoTomo(ed) {
       m: [s.esc, x.t, x.a, x.conc ? 'concentração' : '', s.rit ? 'ritual' : ''].filter(Boolean).join(' · '),
       r: x.res,
       b: () => {
-        const t = magTxt(F, s.n);
+        const t = textoDaMagia(F, s.n);
         return t ? t.h.replace(/<[^>]+>/g, ' ') : '';
       }
     });
@@ -774,13 +774,13 @@ function verbeteSubclasse(e, ed) {
 function verbeteEspecie(e, ed) {
   const v = especiesDaEdicao(fichaDaEdicao(ed))[e.id],
     t = tracosDe({ sis: '20' + ed, especie: e.id }) || {},
-    fa = [['Deslocamento', tmM(v.m || 9)]],
+    fa = [['Deslocamento', metrosNoTomo(v.m || 9)]],
     av = n => (Array.isArray(n) ? n.join(', ') : String(n || ''));
   TIPOS_DE_DESLOCAMENTO.forEach(([k, n]) => {
-    if (v.mov && v.mov[k]) fa.push([n, tmM(v.mov[k])]);
+    if (v.mov && v.mov[k]) fa.push([n, metrosNoTomo(v.mov[k])]);
   });
-  if (t.dv) fa.push(['Visão no escuro', tmM(t.dv)]);
-  if (t.vcega) fa.push(['Percepção às cegas', tmM(t.vcega)]);
+  if (t.dv) fa.push(['Visão no escuro', metrosNoTomo(t.dv)]);
+  if (t.vcega) fa.push(['Percepção às cegas', metrosNoTomo(t.vcega)]);
   if (ed === '14') {
     const a = Object.entries(v.a || {}).map(([k, n]) => NOME_DO_ATRIBUTO[k] + ' ' + comSinal(n));
     if (v.esc && v.esc.n)
@@ -917,7 +917,7 @@ function verbeteOpcao(e, ed) {
 function verbeteMagia(e, ed) {
   const b = MAGIAS_DND.porNome[e.n.toLowerCase()],
     s = magiaDaEdicao(b, ed),
-    t = magTxt(fichaDaEdicao(ed), e.n),
+    t = textoDaMagia(fichaDaEdicao(ed), e.n),
     fa = [
       ['Círculo', s.nv ? s.nv + 'º círculo' : 'Truque'],
       ['Escola', esc(s.esc)],
@@ -954,7 +954,7 @@ function verbeteMagia(e, ed) {
     h:
       (t
         ? `<div class="tmx mdmag">${t.h}</div><p class="mute tmfo">${esc(t.r)}</p>`
-        : `<div class="tmx tmgr">${paragrafosHTML(s.res)}</div>${dadosOk() ? '' : '<p class="mute">O texto completo está chegando…</p>'}`) +
+        : `<div class="tmx tmgr">${paragrafosHTML(s.res)}</div>${dadosProntos() ? '' : '<p class="mute">O texto completo está chegando…</p>'}`) +
       (us.length
         ? `<h2>Subclasses que já trazem esta magia</h2><p>` +
           us.map(x => linkDoTomo('subclasses', x.id, ed) + ` <span class="mute">(${esc(CLASSES[x.cl].n)})</span>`).join(', ') +
@@ -1003,7 +1003,7 @@ function verbeteEquipamento(e, ed) {
     const a = e.a;
     fa.push(['Classe de Armadura', a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. +2)' : '')], ['Categoria', ARMCAT[a[2]]]);
     if (ARM_FOR[e.k]) fa.push(['Força mínima', ARM_FOR[e.k]]);
-    fa.push(['Furtividade', ARM_FURT.includes(e.k) ? 'desvantagem' : 'normal']);
+    fa.push(['Furtividade', ARMADURAS_BARULHENTAS.includes(e.k) ? 'desvantagem' : 'normal']);
     if (PESO_DA_ARMADURA[e.k]) fa.push(['Peso', numeroComVirgula(PESO_DA_ARMADURA[e.k]) + ' kg']);
     h =
       '<div class="tmx"><p>Quem não tem treinamento com esse tipo de armadura fica com desvantagem ' +
@@ -1048,8 +1048,8 @@ function corpoDoVerbete(e, ed) {
     case 'itens':
       return verbeteEquipamento(e, ed);
     case 'criaturas': {
-      MONX[e.h.id] = e.h;
-      return { fatos: [], h: monHTML({ ...MON0(), ...e.h, at: { ...MON0().at, ...(e.h.at || {}) } }) };
+      monstrosMostrados[e.h.id] = e.h;
+      return { fatos: [], h: fichaDoMonstroHTML({ ...MON0(), ...e.h, at: { ...MON0().at, ...(e.h.at || {}) } }) };
     }
     case 'divindades': {
       const d = e.d;
@@ -1442,11 +1442,11 @@ function pintaTomo() {
         ? `<div class="tmav">Escolha com quem comparar <b>${esc(TOMO.cmp.n)}</b>. <button class="almln" data-a="tmcmpx">Cancelar</button></div>`
         : '') +
       listaDoTomoHTML(c, ed) +
-      (c === 'criaturas' && !dadosOk() ? '<p class="mute">A lista de criaturas está chegando…</p>' : '');
+      (c === 'criaturas' && !dadosProntos() ? '<p class="mute">A lista de criaturas está chegando…</p>' : '');
   else {
     const e = verbeteDoTomo(c, id, ed);
     if (!e) {
-      b.innerHTML = !dadosOk() && !DADOS.fim ? '<p class="tmvz">Abrindo o verbete…</p>' : semVerbeteHTML();
+      b.innerHTML = !dadosProntos() && !DADOS.fim ? '<p class="tmvz">Abrindo o verbete…</p>' : semVerbeteHTML();
     } else {
       b.innerHTML = verbeteHTML(e, ed);
       eu = c + '/' + id;
@@ -1457,7 +1457,7 @@ function pintaTomo() {
   }
   b.querySelectorAll('.tmx').forEach(() => 0);
   if (id) b.querySelectorAll(c === 'comparar' ? '.tmlado>section' : '.tmco').forEach(z => ligaTermos(z, ed, eu));
-  if (!dadosOk() && !DADOS.fim)
+  if (!dadosProntos() && !DADOS.fim)
     dadosCarrega().then(() => {
       if (view === 'tomo') pintaTomo();
     });
@@ -1486,7 +1486,7 @@ function abreEspiada(a) {
   p._o = a;
   let tx = paragrafosHTML(indiceDoTomo(ed).prox(e.r, 420));
   if (e.c === 'magias') {
-    const t = magTxt(fichaDaEdicao(ed), e.n);
+    const t = textoDaMagia(fichaDaEdicao(ed), e.n);
     if (t) tx = `<div class="mdmag">${t.h}</div>`;
   } else if (e.c === 'regras') tx = corpoDoVerbete(e, ed).h;
   p.innerHTML =

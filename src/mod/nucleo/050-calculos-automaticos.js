@@ -1,4 +1,4 @@
-function pwLe() {
+function lePoderes() {
   for (let i = 0; i < poderesEditados.length; i++) {
     const p = poderesEditados[i];
     if (['cura', 'temp', 'rola'].includes(p.ef) && !(p.v && usoOk(p.v))) {
@@ -67,11 +67,11 @@ function ieFecha() {
   if (h.tp === 'pocao' && h.uso && !bom(h.uso)) return (erroNoEditor('#ie-uso', 'Escreva a cura como 4d4+4.'), null);
   for (const k of ['dres', 'dimu']) if (bonusAbertos.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), null);
   poderesEditados = h.pw;
-  const pw = pwLe();
+  const pw = lePoderes();
   if (!pw) return (($('#hberr').textContent = 'Falta um dado válido em uma habilidade, como 2d4+2.'), null);
   const o = clone(h),
     eq = ieEq(h),
-    vis = new Set(ieBons(h).map(x => x[0]));
+    vis = new Set(bonusDoTipo(h).map(x => x[0]));
   delete o._f;
   delete o._xd;
   delete o._xt;
@@ -135,7 +135,7 @@ function eqVale() {
     for (const k of ['dres', 'dimu'])
       if (bonusAbertos.has(k) && !h[k]) return (erroNoEditor('#ie-' + k, 'Escolha o tipo de dano, ou remova esse bônus.'), false);
   poderesEditados = h.pw;
-  const pw = pwLe();
+  const pw = lePoderes();
   if (!pw) return (($('#hberr').textContent = 'Falta um dado válido em uma habilidade, como 2d4+2.'), false);
   h.pw = pw;
   return true;

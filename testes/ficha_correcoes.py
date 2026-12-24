@@ -35,7 +35,7 @@ with sync_playwright() as p:
     W(300)
     g.select_option('#w-cl', 'paladino')
     W(100)
-    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!bgPericias(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);rascunho.step=4;renderWz()")
+    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!bgPericias(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);rascunho.step=4;desenhaAssistente()")
     W(200)
     g.click('#v-nova [data-a=criar]')
     W(600)
@@ -50,10 +50,10 @@ with sync_playwright() as p:
     E('mudaFicha(f=>{f.pv.atual=calc(f).pv})')
 
     # 3. talento com +1 num atributo que já estava em 20: tirar o talento não baixa o atributo
-    r = (E("""(()=>{const f=clone(fichaAberta());f.tl=[];f.attr.des=20;addFeat(f,Object.keys(TALENTOS_E_ITENS.T).find(k=>{const t=TALENTOS_E_ITENS.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
+    r = (E("""(()=>{const f=clone(fichaAberta());f.tl=[];f.attr.des=20;adicionaTalento(f,Object.keys(TALENTOS_E_ITENS.T).find(k=>{const t=TALENTOS_E_ITENS.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
       const meio=f.attr.des;rmFeat(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
     ok('talento no atributo 20: continua 20 depois de tirar', r == {'meio': 20, 'fim': 20}, r)
-    r = (E("""(()=>{const f=clone(fichaAberta());f.tl=[];f.attr.des=15;addFeat(f,Object.keys(TALENTOS_E_ITENS.T).find(k=>{const t=TALENTOS_E_ITENS.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
+    r = (E("""(()=>{const f=clone(fichaAberta());f.tl=[];f.attr.des=15;adicionaTalento(f,Object.keys(TALENTOS_E_ITENS.T).find(k=>{const t=TALENTOS_E_ITENS.T[k];return t.a&&(t.a==='todos'||t.a.includes('des'))&&!t.pre}),{a:'des'});
       const meio=f.attr.des;rmFeat(f,f.tl.length-1);return {meio,fim:f.attr.des}})()"""))
     ok('talento no atributo 15: sobe para 16 e volta para 15', r == {'meio': 16, 'fim': 15}, r)
 
@@ -63,11 +63,11 @@ with sync_playwright() as p:
     g.select_option('#w-cl', 'mago')
     g.select_option('#w-nv', '5')
     W(100)
-    E('rascunho.step=2;renderWz()')
+    E('rascunho.step=2;desenhaAssistente()')
     W(200)
     bloqueado = E("document.querySelector('#v-nova [data-a=wnext]').disabled")
     ok('assistente: aumento de atributo do 4º nível precisa de escolha', bloqueado)
-    E("asiSlots(rascunho);rascunho.asis.forEach(a=>{a.t='2';a.a1='int'});renderWz()")
+    E("aumentosDeAtributo(rascunho);rascunho.asis.forEach(a=>{a.t='2';a.a1='int'});desenhaAssistente()")
     W(150)
     ok('assistente: com o atributo escolhido, segue', not E("document.querySelector('#v-nova [data-a=wnext]').disabled"))
     E("location.hash='#inicio'")
@@ -93,7 +93,7 @@ with sync_playwright() as p:
 
     # 8. antecedente da Oficina com talento criado depois dele
     r = E("""(()=>{CRIACOES.bgx={id:'bgx',tipo:'bg',nome:'Bg Teste',tal:'hb_talx',updatedAt:1};CRIACOES.talx={id:'talx',tipo:'tal',nome:'Tal Teste',updatedAt:2};
-      injectHB();const t=(ANTECEDENTES['hb_bgx']||{}).t;delete CRIACOES.bgx;delete CRIACOES.talx;injectHB();return t})()""")
+      registraCriacoes();const t=(ANTECEDENTES['hb_bgx']||{}).t;delete CRIACOES.bgx;delete CRIACOES.talx;registraCriacoes();return t})()""")
     ok('Oficina: antecedente pega o talento criado depois dele', r in ('hb_talx', 'Tal Teste'), r)
 
     # 9. duplicar não copia o compartilhamento

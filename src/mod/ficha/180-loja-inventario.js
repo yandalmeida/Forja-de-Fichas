@@ -94,7 +94,7 @@ function levarDaLoja(f, l) {
     const k = x.k,
       d = TALENTOS_E_ITENS.I[k];
     if (!d) continue;
-    if (ESC_I.test(k)) {
+    if (EH_ESCUDO_ANTIGO.test(k)) {
       atualizaDefesas(f);
       const id = uid();
       f.defesa.push({ id, t: 'escudo', n: d.n, base: 2, bonus: +d.fx.ca || 0, kg: 3, sintReq: !!d.sint, sint: false });
@@ -102,7 +102,7 @@ function levarDaLoja(f, l) {
       sincronizaDefesa(f);
       continue;
     }
-    if (ARM_I.test(k)) {
+    if (EH_ARMADURA_ANTIGA.test(k)) {
       atualizaDefesas(f);
       const q = l.b || 'malha',
         id = uid(),
@@ -116,7 +116,7 @@ function levarDaLoja(f, l) {
       const w = ARMAS_DND[l.b ?? 17] || ARMAS_DND[0],
         nm = d.arma ? `${w[0]} +${d.arma}` : `${d.n} (${w[0]})`;
       if (d.dano || d.cargas || d.cd) {
-        addItem(f, k);
+        adicionaItem(f, k);
         f.itens[f.itens.length - 1].n = nm;
       }
       f.armas.push({
@@ -139,6 +139,6 @@ function levarDaLoja(f, l) {
       });
       continue;
     }
-    addItem(f, k);
+    adicionaItem(f, k);
   }
 }

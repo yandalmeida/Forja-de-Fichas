@@ -119,6 +119,10 @@ function procuraProblemas(js, mapa) {
   const repetidos = novos.filter((n, i) => novos.indexOf(n) !== i);
   if (repetidos.length) problemas.push('dois nomes viram o mesmo: ' + repetidos.join(', '));
   const donos = {};
+  const testes = fs
+    .readdirSync(path.join(RAIZ, 'testes'))
+    .map(n => path.join(RAIZ, 'testes', n))
+    .filter(a => a.endsWith('.py'));
   for (const arq of js) {
     const fonte = fs.readFileSync(arq, 'utf8');
     const onde = path.relative(RAIZ, arq);
@@ -135,7 +139,7 @@ function procuraProblemas(js, mapa) {
     for (const lista of fonte.match(/^export \{[^}]*\}/gm) || []) {
       for (const nome of lista.match(/[A-Za-z_$][\w$]*/g)) {
         if (!tem(mapa, nome)) continue;
-        const usado = js.some(a => new RegExp('(?<!window)\\.' + nome.replace(/\$/g, '\\$') + '(?![\\w$])').test(fs.readFileSync(a, 'utf8')));
+        const usado = [...js, ...testes].some(a => new RegExp('(?<!window)\\.' + nome.replace(/\$/g, '\\$') + '(?![\\w$])').test(fs.readFileSync(a, 'utf8')));
         if (usado) problemas.push(`${nome}: exportado e usado como propriedade (${onde})`);
       }
     }

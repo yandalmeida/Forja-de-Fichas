@@ -8,7 +8,7 @@ def ok(n,c,x=''):
 h=open(os.path.join(RAIZ,'index.html'),encoding='utf8').read();i=h.rindex('\nroute();\n}');h=h[:i]+'\nwindow.__ev=s=>eval(s);route();\n}'+h[i+len('\nroute();\n}'):]
 # uma ficha de D&D e uma de Cyberpunk, sem dono (sem conta)
 SEMEIA=r"""(()=>{const d=tmFicha('guerreiro',3,'','24',12);d.id='dnd1';d.nome='Aria do D&D';delete d.dono;fichas.dnd1=d;
- fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'V do Cyberpunk'});persist();return Object.keys(fichas).join()})()"""
+ fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'V do Cyberpunk'});gravaNoAparelho();return Object.keys(fichas).join()})()"""
 def abrir(b,**kw):
     g=b.new_page(viewport={'width':kw.get('w',1200),'height':900},reduced_motion=kw.get('rm','no-preference'));er=[]
     g.on('pageerror',lambda e:er.append(str(e)))
@@ -512,14 +512,14 @@ with sync_playwright() as p:
     q=E("JSON.stringify(CPR.QUICKHACKS.find(q=>q[3]&&q[3].startsWith('hb_'))||null)")
     ok('Oficina cria quickhack e ele entra na lista',json.loads(q) and json.loads(q)[0]=='Pane Ótica ✦' and json.loads(q)[1]==8,q)
     ok('quickhacks do livro continuam la',E("CPR.QUICKHACKS.filter(q=>!q[3]).length")==11)
-    E("injectHB();injectHB()");ok('reinjetar nao duplica o quickhack',E("CPR.QUICKHACKS.filter(q=>q[3]).length")==1)
+    E("registraCriacoes();registraCriacoes()");ok('reinjetar nao duplica o quickhack',E("CPR.QUICKHACKS.filter(q=>q[3]).length")==1)
     E("act.cpoTipo({dataset:{v:'cpr_pnj'}});act.cpoNovo()");g.wait_for_timeout(150)
     g.screenshot(path=os.path.join(SAIDA,'cpr_oficina_pnj.png'))
     ok('Oficina tem PNJ com armas',E("!!document.querySelector('#cpo-w0n')&&!!document.querySelector('#cpo-esq')") and 'Novo PNJ' in E("document.querySelector('#v-oficina').innerText"))
     E("[['nome','Ciborgue'],['nivel','chefe'],['pv','50'],['pbc','11'],['pb','13'],['ref','8'],['mov','5'],['esq','12'],['w0n','Rifle Militech'],['w0d','5d6'],['w0b','15'],['w0c','25'],['w0g','Fogo automático (4)']].forEach(([k,v])=>document.querySelector('#cpo-'+k).value=v);document.querySelector('#cpo-w0t').value='rifle';document.querySelector('[data-a=cpoSalva]').click()");g.wait_for_timeout(150)
     x=json.loads(E("JSON.stringify(CPR_INI.find(x=>x.k.startsWith('hb_'))||null)") or 'null')
     ok('PNJ da Oficina entra na lista de inimigos da mesa',x and x['n']=='Ciborgue ✦' and x['pv']==50 and x['pb']=={'cab':11,'corpo':13} and x['armas'][0]['tp']=='rifle' and x['armas'][0]['mun']==25 and x['armas'][0]['tags']==['Fogo automático (4)'],x)
-    E("injectHB()");ok('reinjetar nao duplica o PNJ',E("CPR_INI.filter(x=>x.k.startsWith('hb_')).length")==1 and E("CPR_INI.length")==E("CPR_INI.filter(x=>!x.k.startsWith('hb_')).length")+1)
+    E("registraCriacoes()");ok('reinjetar nao duplica o PNJ',E("CPR_INI.filter(x=>x.k.startsWith('hb_')).length")==1 and E("CPR_INI.length")==E("CPR_INI.filter(x=>!x.k.startsWith('hb_')).length")+1)
     # Mercado Noturno
     E("const f=norm({id:'mk1',sis:'cpr',nome:'Compradora',cp:{papel:'solo',eb:3000}});fichas.mk1=f;save(f);openFicha('mk1');cpTab='equip';renderFicha()");g.wait_for_timeout(200)
     ok('aba Equipamento tem o Mercado Noturno',E("!!document.querySelector('[data-a=cmkAbre]')"))

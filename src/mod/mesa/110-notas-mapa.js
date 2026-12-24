@@ -57,7 +57,7 @@ function mpNotaBoxHTML() {
     `<button class="btn sm pri" data-a="mpnota">Pronto</button></div></div>`
   );
 }
-function sqLe() {
+function leFormularioDeSaque() {
   const F_ = (MAPA.sqF = MAPA.sqF || {});
   if ($('#sq-n')) {
     F_.n = $('#sq-n').value;
@@ -97,7 +97,7 @@ function mpFerrFecha(exceto) {
 }
 
 /* ---- cenas ---- */
-const CENA_T = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'];
+const TIPOS_DA_CENA = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'];
 /* grava muitos objetos de uma vez só */
 async function gravaVariosObjetos(L) {
   for (let i = 0; i < L.length; i += 200) {
@@ -248,7 +248,7 @@ async function cenaSalva(nome, id) {
     }));
   const memb = [...MAPA.toks.values()].filter(t => t.membro).map(t => ({ membro: t.membro, x: t.x, y: t.y, tam: t.tam, and: andarDe(t) }));
   const objs = [...OBJETOS_DA_MESA.m.values()]
-    .filter(o => CENA_T.includes(o.tipo))
+    .filter(o => TIPOS_DA_CENA.includes(o.tipo))
     .map(o => ({ tipo: o.tipo, dono: o.dono, oculto: !!o.oculto, dados: o.dados }));
   let G = JSON.stringify({ img: MAPA.img || null, toks }),
     aviso = '';
@@ -293,7 +293,7 @@ async function cenaAnds(cid, L) {
   const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'cand' && o.dados.c === cid).map(o => o.id);
   if (velhos.length) await apagaObjetos(velhos);
   for (const a of L) {
-    const i = await andBaixa(a.id),
+    const i = await baixaAndar(a.id),
       o = { id: 'cand' + uid(), sessao: SESSAO.id, tipo: 'cand', dono: usuarioLogado.id, oculto: true, dados: { c: cid, a: a.id } };
     const r = await SUPABASE.from('sessao_objs').insert({ ...o, grande: i || null });
     if (r && r.error) sesAvisoTxt('A imagem de ' + a.d.n + ' não entrou na cena: ' + r.error.message);
@@ -411,12 +411,12 @@ async function cenaCarrega(id) {
   }
   /* cenas antigas não tinham paredes: nelas, as paredes atuais ficam */
   const ob = D.objs || [],
-    troca = D.v2 ? CENA_T : ['des', 'nota', 'area'],
+    troca = D.v2 ? TIPOS_DA_CENA : ['des', 'nota', 'area'],
     vo = [...OBJETOS_DA_MESA.m.values()].filter(o => troca.includes(o.tipo)).map(o => o.id);
   if (vo.length) await apagaObjetos(vo);
   await gravaVariosObjetos(
     ob
-      .filter(o => CENA_T.includes(o.tipo))
+      .filter(o => TIPOS_DA_CENA.includes(o.tipo))
       .map(o => ({ id: o.tipo.slice(0, 2) + uid(), tipo: o.tipo, dono: o.dono || usuarioLogado.id, oculto: !!o.oculto, dados: an(o.dados) }))
   );
   if (D.din) await gravaObjeto({ id: 'din-' + SESSAO.id, tipo: 'din', dados: D.din });
@@ -471,7 +471,7 @@ const saques = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'saq
 /* a sobra vai uma peça por pessoa */
 const divideMoedas = (po, n) => Array.from({ length: n }, (_, i) => Math.floor(po / n) + (i < po % n ? 1 : 0));
 const quemPegouSaque = id => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'sqok' && o.dados && o.dados.sq === id);
-function sqPend() {
+function saquesPendentes() {
   if (!SESSAO || SESSAO.souMestre || !usuarioLogado) return [];
   return saques().filter(o => {
     const p = o.dados.para;
@@ -481,9 +481,9 @@ function sqPend() {
   });
 }
 /* o saque segue o sistema da mesa: só itens dele no catálogo e, no SW5e, créditos no lugar das peças de ouro (guardados em po) */
-const sqSw = () => sesMundo(SESSAO) === 'sw5e';
-const sqItensDoSistema = () => Object.entries(TALENTOS_E_ITENS.I).filter(([, item]) => item && item.n && ehPacoteSw(item.pk) === sqSw());
-const sqMoeda = () => (sqSw() ? 'cr' : 'PO');
+const saqueEhSw5e = () => mundoDaMesa(SESSAO) === 'sw5e';
+const sqItensDoSistema = () => Object.entries(TALENTOS_E_ITENS.I).filter(([, item]) => item && item.n && ehPacoteSw(item.pk) === saqueEhSw5e());
+const sqMoeda = () => (saqueEhSw5e() ? 'cr' : 'PO');
 function sqItensTxt(d) {
   return [...(d.itens || []).map(x => (+x.q > 1 ? x.q + '× ' : '') + x.n), ...(+d.po ? [d.po + ' ' + sqMoeda()] : [])].join(', ') || 'nada';
 }
@@ -500,7 +500,7 @@ function saqueModalHTML() {
     ` <div class="mini">` +
     `<div><label for="sq-n">Nome</label><input id="sq-n" maxlength="60" placeholder="Ex.: Baú do ogro" value="${esc((MAPA.sqF || {}).n || '')}">` +
     `</div><div><label for="sq-p">Para</label><select id="sq-p"><option value="todos">Qualquer jogador (o primeiro que pegar)</option>` +
-    (`<option value="div"${(MAPA.sqF || {}).p === 'div' ? ' selected' : ''}>O grupo: ${sqSw() ? 'créditos divididos' : 'ouro dividido'}, cada` +
+    (`<option value="div"${(MAPA.sqF || {}).p === 'div' ? ' selected' : ''}>O grupo: ${saqueEhSw5e() ? 'créditos divididos' : 'ouro dividido'}, cada` +
       (` um pega os itens que quiser</option>` +
         mem
           .map(
@@ -511,7 +511,7 @@ function saqueModalHTML() {
           )
           .join('') +
         `</select>`)) +
-    (`</div><div><label for="sq-po">${sqSw() ? 'Créditos' : 'Peças de ouro'}</label><input id="sq-po" type="number" min="0" inputmode="numeric"` +
+    (`</div><div><label for="sq-po">${saqueEhSw5e() ? 'Créditos' : 'Peças de ouro'}</label><input id="sq-po" type="number" min="0" inputmode="numeric"` +
       ` placeholder="0" value="${esc((MAPA.sqF || {}).po || '')}">`) +
     (`</div>` +
       ((regrasDaMesa() || {}).prog === 'xp'
@@ -565,7 +565,7 @@ function saqueModalHTML() {
   );
 }
 function sqRecebeModal() {
-  const L = sqPend();
+  const L = saquesPendentes();
   if (!L.length) {
     closeModal();
     return;
@@ -588,7 +588,7 @@ function sqRecebeModal() {
 function sqChecaNovo() {
   if (!SESSAO || SESSAO.souMestre) return;
   OBJETOS_DA_MESA.sqV = OBJETOS_DA_MESA.sqV || new Set();
-  const novos = sqPend().filter(o => !OBJETOS_DA_MESA.sqV.has(o.id));
+  const novos = saquesPendentes().filter(o => !OBJETOS_DA_MESA.sqV.has(o.id));
   novos.forEach(o => OBJETOS_DA_MESA.sqV.add(o.id));
   if (novos.length) {
     if (!$('#modalroot').innerHTML) sqRecebeModal();
@@ -1203,13 +1203,13 @@ function contextoDeAudio() {
   if (!C) return null;
   const c = (SONS.cx = new C());
   SONS.g = c.createGain();
-  SONS.g.gain.value = sfxGanho();
+  SONS.g.gain.value = volumeReal();
   const l = c.createDynamicsCompressor();
   SONS.g.connect(l);
   l.connect(c.destination);
   return c;
 }
-const sfxGanho = () => Math.pow(SONS.vol / 100, 1.6);
+const volumeReal = () => Math.pow(SONS.vol / 100, 1.6);
 /* o navegador só libera som depois de um toque: aproveita o primeiro toque dentro da mesa */
 document.addEventListener(
   'pointerdown',
@@ -1305,7 +1305,7 @@ async function sfxSoa(k, v) {
     const vv = Math.max(0, Math.min(100, v == null ? 100 : +v || 0)) / 100;
     if (b.link) {
       const a = new Audio(b.link);
-      a.volume = Math.min(1, sfxGanho() * vv);
+      a.volume = Math.min(1, volumeReal() * vv);
       a._v = vv;
       SONS.ativos.add(a);
       a.onended = a.onerror = () => SONS.ativos.delete(a);
@@ -1341,7 +1341,7 @@ function paraSons(tudo) {
   }
 }
 function sfxVolAplica() {
-  const v = sfxGanho();
+  const v = volumeReal();
   if (SONS.g) SONS.g.gain.value = v;
   SONS.ativos.forEach(n => {
     if (n.pause) n.volume = Math.min(1, v * n._v);
@@ -1416,7 +1416,7 @@ function sfxOuve(p) {
   SONS.rec.push(t);
   sfxSoa(k, p.v);
 }
-async function sfxPuxa() {
+async function puxaSons() {
   if (!SESSAO || !SESSAO.souMestre) return;
   try {
     const r = await SUPABASE.from('sons').select('id,nome,grupo,vol,criada').eq('user_id', usuarioLogado.id).order('nome', { ascending: true });
@@ -1496,7 +1496,7 @@ function sfxAbre() {
     `</div>`;
   document.body.appendChild(el);
   SONS.ab = true;
-  if (!SONS.L) sfxPuxa();
+  if (!SONS.L) puxaSons();
 }
 function fechaSons() {
   const e = $('#sfxP');

@@ -26,7 +26,7 @@ with sync_playwright() as p:
     E(f"openFicha('{fid}')"); W(500)
     ok('a ficha abre', E("!document.querySelector('#v-ficha').hidden"))
     E("(()=>{const f=fichaAberta();f.magias=[{nome:'Mísseis Mágicos',nv:1,prep:true},{nome:'Curar Ferimentos',nv:1,prep:true}];f.classes=[{c:'mago',n:3}];save(f)})()")
-    E("doCast(0,'slot',1)"); W(300); E("doCast(1,'slot',1)"); W(300)
+    E("conjuraMagia(0,'slot',1)"); W(300); E("conjuraMagia(1,'slot',1)"); W(300)
     E("act.curto()"); W(200); E("act.longo()"); W(300)
     ok('conjurar e descansar fora da mesa não quebra', not erros, erros[:3])
     for v in ['inicio', 'oficina', 'tomo', 'novidades']:

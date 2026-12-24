@@ -1,5 +1,5 @@
 /* ================= COZINHEIRO: PETISCOS ================= */
-function petInfo(f) {
+function contaDosPetiscos(f) {
   const cl = f.classes.find(x => x.c === 'cozinheiro');
   if (!cl) return null;
   const n = +cl.n,
@@ -7,7 +7,7 @@ function petInfo(f) {
   return { n, sk, known: window.COZ.KNOWN[Math.min(20, n) - 1] };
 }
 function petHTML(f, c) {
-  const P = petInfo(f);
+  const P = contaDosPetiscos(f);
   if (!P) return '';
   f.pet = f.pet || [];
   const C = window.COZ,

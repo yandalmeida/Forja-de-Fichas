@@ -25,7 +25,7 @@ with sync_playwright() as p:
         swSub:cria('sw5e','sub',{feats:[{nv:3,n:'Golpe Próprio',t:'x'}]}),swEsp:cria('sw5e','esp'),swBg:cria('sw5e','bg',{sk:['perc']}),
         swArma:cria('sw5e','arma',{dado:'1d10'}),swEsc:cria('sw5e','armd',{cat:'e',ca:2}),swArmd:cria('sw5e','armd',{cat:'m',ca:15}),
         swItem:cria('sw5e','item'),swMon:cria('sw5e','mon'),dndMon:cria('dnd','mon'),tab:cria('sw5e','tab'),dndArma:cria('dnd','arma')};
-      persistHB();injectHB();poeModo('dnd')})()""")
+      persistHB();registraCriacoes();poeModo('dnd')})()""")
     I = E('__ids')
     ok('criação do SW5e marcada com o mundo; token e tabela valem nos dois', E("CRIACOES[__ids.swTal].mundo") == 'sw5e' and not E("CRIACOES[__ids.dndTal].mundo") and not E("CRIACOES[__ids.tab].mundo"))
     ok('padrões do SW5e: arquétipo de classe do SW5e, poder universal, espécie de 2014, arma de energia',

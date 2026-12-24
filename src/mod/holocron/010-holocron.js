@@ -111,7 +111,7 @@ function verbetes() {
   if (bestiarioPronto) {
     for (const m of Object.values(monstrosDoModo())) {
       const sub = `ND ${m.nd} · ${m.tam} · ${m.tipoM}`;
-      L.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => monHTML(monstroDoSrd(m.id) || m) });
+      L.push({ sec: 'bestiario', id: m.id.replace(/^sw5e_/, ''), n: m.nome, sub, texto: m.en, corpo: () => fichaDoMonstroHTML(monstroDoSrd(m.id) || m) });
     }
   }
   return L;

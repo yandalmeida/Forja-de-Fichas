@@ -5,12 +5,12 @@
    O mapa de módulos (o script type=importmap da página, escrito pelo montador e pelo construir.js) diz onde está cada arquivo,
    e também permite que um módulo use outro com  import {x} from 'mod/outro'.
    Um módulo enxerga os nomes globais do site (act, fichas, calc...), mas o código antigo só alcança o módulo por modulo(). */
-const MOD = {};
+const modulosPedidos = {};
 function modulo(nome) {
   return (
-    MOD[nome] ||
-    (MOD[nome] = import('mod/' + nome).catch(e => {
-      delete MOD[nome];
+    modulosPedidos[nome] ||
+    (modulosPedidos[nome] = import('mod/' + nome).catch(e => {
+      delete modulosPedidos[nome];
       throw e;
     }))
   );

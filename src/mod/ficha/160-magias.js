@@ -1,9 +1,9 @@
 const magBate = (s, q) => !q || tiraAcentos(s.n).includes(q) || tiraAcentos(MAGIA_EM_INGLES[s.n]).includes(q);
 /* truques de arma: atacam com a arma escolhida */
-let LAM = null;
+let laminaEscolhida = null;
 function lamEscolhe(f, c, X, lab, ab, aviso, nome) {
   const W = (f.armas || []).map((w, i) => ({ w, i })).filter(o => !X.cc || o.w.flag !== 'r');
-  LAM = { X, lab, ab, aviso, nome };
+  laminaEscolhida = { X, lab, ab, aviso, nome };
   if (!W.length) {
     show({
       label: lab,
@@ -93,11 +93,11 @@ function renderCat() {
                     (`<div><b>${esc(s.n)}</b>` +
                       (MAGIA_EM_INGLES[s.n] ? ` <i class="mute" style="font-size:13px">${esc(MAGIA_EM_INGLES[s.n])}</i>` : '') +
                       ` <span class="mute" style="font-size:13px">${seloDe(s.pk) !== 'of' ? seloHTML(s.pk) + ' ' : ''}` +
-                      (s.pk && PACKS[s.pk] && !ehSw(f) ? esc(nomeDoPacote(s.pk)) + ' · ' : '') +
+                      (s.pk && NOME_DOS_PACOTES[s.pk] && !ehSw(f) ? esc(nomeDoPacote(s.pk)) + ' · ' : '') +
                       `${s.nv ? s.nv + 'º' : ehSw(f) ? 'À vontade' : 'Truque'} ·` +
                       ` ${esc(s.esc)} · ${esc(s.t)} · ${esc(s.a)}${s.conc ? ' · C' : ''}${s.rit ? ' · R' : ''}</span>`) +
                     (`<div class="mute" style="font-size:14px">${esc(s.res)}</div>` +
-                      (magTxt(f, s.n)
+                      (textoDaMagia(f, s.n)
                         ? `<button class="lnk" data-a="cmdesc" data-v="${esc(s.n)}" aria-expanded="false">Descrição completa ▾</button><div hidden></div>`
                         : '') +
                       `</div>` +
@@ -115,16 +115,19 @@ function renderCat() {
       if (!q) return '';
       // magias em livros desligados desta ficha (os poderes do SW5e e as magias do D&D nunca se misturam: não dá para ligar)
       const fora = MAGIAS_DND.lista.filter(s => !pacoteLiberado(f, s, 1) && ehPacoteSw(s.pk) === ehSw(f) && magBate(s, q));
-      const pks = [...new Set(fora.map(s => s.pk).filter(p => p && PACKS[p] && optL(f.sis).includes(p)))];
+      const pks = [...new Set(fora.map(s => s.pk).filter(p => p && NOME_DOS_PACOTES[p] && livrosDaEdicao(f.sis).includes(p)))];
       return fora.length
         ? `<div class="info">${fora
             .slice(0, 5)
-            .map(s => `<b>${esc(s.n)}</b>${MAGIA_EM_INGLES[s.n] ? ' <i>(' + esc(MAGIA_EM_INGLES[s.n]) + ')</i>' : ''} · ${esc(PACKS[s.pk] || 'Homebrew')}`)
+            .map(
+              s =>
+                `<b>${esc(s.n)}</b>${MAGIA_EM_INGLES[s.n] ? ' <i>(' + esc(MAGIA_EM_INGLES[s.n]) + ')</i>' : ''} · ${esc(NOME_DOS_PACOTES[s.pk] || 'Homebrew')}`
+            )
             .join('; ')}${fora.length > 5 ? ' e outras' : ''}:` +
             (` ${fora.length > 1 ? 'estão' : 'está'} em livro desligado nesta ficha.` +
               (pks.length
                 ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">` +
-                  pks.map(p => `<button class="btn sm pri" data-a="cmpack" data-v="${p}">Ligar ${esc(PACKS[p])}</button>`).join('') +
+                  pks.map(p => `<button class="btn sm pri" data-a="cmpack" data-v="${p}">Ligar ${esc(NOME_DOS_PACOTES[p])}</button>`).join('') +
                   `</div>`
                 : ' Ligue em Personagem → Regras → Livros extras.') +
               `</div>`)
@@ -388,7 +391,7 @@ function metaGasta(f, nv) {
   f.res = f.res || {};
   f.res.pontos = (+f.res.pontos || 0) + tot;
   if (S.has('acelerada') && COMBATE.mag && COMBATE.mag.g) COMBATE.mag.g = { ...COMBATE.mag.g, tp: 'bo' };
-  // Elevada: a próxima salvaguarda pedida (pedeSalvaguarda) dá desvantagem ao alvo; Estendida (2024): vantagem para manter esta concentração (doCast)
+  // Elevada: a próxima salvaguarda pedida (pedeSalvaguarda) dá desvantagem ao alvo; Estendida (2024): vantagem para manter esta concentração (conjuraMagia)
   COMBATE.metaElevada = S.has('elevada') ? Date.now() : 0;
   COMBATE.metaEstendida = S.has('estendida') && f.sis !== '2014';
   sesAvisoTxt(
@@ -433,14 +436,14 @@ function castMenu(i, pronto) {
     if (e.rai && e.rai.q > 0 && e.rai.n === sp.nome && (iniVezTok(tk) || SESSAO.souMestre)) {
       COMBATE.mag = null;
       COMBATE.rai = e.rai;
-      doCast(i, 'free', e.rai.lv);
+      conjuraMagia(i, 'free', e.rai.lv);
       return;
     }
   }
   if (!pronto) {
     const tk = tokDaFicha(),
       lig = economiaLigada(tk),
-      tp = ecoMagTp(d),
+      tp = tipoDeAcaoDaMagia(d),
       of = (d && (d.kind === 'ATQ' || ATRIBUTO_DA_SIGLA[d.kind])) || (!d && sp.dano);
     if (!(lig && tp === 're' && !cbMinhaVez() && iniLigada()) && (of || (lig && tp)) && !podeAgir(() => castMenu(i))) return;
     if (
@@ -482,7 +485,7 @@ function castMenu(i, pronto) {
   }
   const cgIt = sp.def && sp.def.carga ? (f.itens || []).find(x => x.n === sp.def.carga) : null;
   if (!nv && !(sp.usos && +sp.usos.max) && !cgIt) {
-    doCast(i, 'free', 0);
+    conjuraMagia(i, 'free', 0);
     return;
   }
   const op = ehSw(f) ? swOpcoesPontos(f, c, i, nv) : []; /* SW5e: um botão por círculo, pago com pontos */
@@ -513,7 +516,7 @@ function castMenu(i, pronto) {
           ((sp.cls || classeQueConjura(f, c)) === 'clerigo' && +sp.nv >= 1 && +sp.nv <= 5 && recursosDaFicha(f, c).some(x => x.id === 'interv')
             ? 'interv'
             : null)),
-      q = rk ? resLivre(f, c, rk) : 0;
+      q = rk ? usosLivres(f, c, rk) : 0;
     if (rk && recursosDaFicha(f, c).some(x => x.id === rk))
       op.unshift(
         `<button class="btn pri" data-a="docast" data-v="${i}" data-k="res" data-r="${rk}" data-l="${nv}" ${q > 0 ? '' : 'disabled'}>Grátis <span` +
@@ -542,7 +545,7 @@ function castMenu(i, pronto) {
         (op.join('') || '<span style="color:var(--acc);font-weight:700">' + (ehSw(f) ? 'Sem pontos suficientes.' : 'Sem espaços disponíveis.') + '</span>') +
         `</div>` +
         (SESSAO && d && (ATRIBUTO_DA_SIGLA[d.kind] || (zonaDe(d, sp) && regraLigada('zon'))) && areaDaMagia(f, d, sp)
-          ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0"><input type="checkbox" id="cm-area"${areaAuto() ? ' checked' : ''} data-cmarea` +
+          ? `<label class="row" style="gap:8px;cursor:pointer;margin:2px 0"><input type="checkbox" id="cm-area"${areaMarcaSozinha() ? ' checked' : ''} data-cmarea` +
             ` style="width:20px;min-height:20px"> 🎯 Mirar a área no mapa <span class="mute" style="font-size:12px">(${esc(areaDaMagia(f, d, sp).lab)})</span>` +
             `</label>`
           : '') +
@@ -563,7 +566,7 @@ function explosaoRepulsiva(f, sp, tk) {
   const vale = (inv.includes('repuls') && rajada) || (inv.includes('repuls24') && +sp.nv === 0 && (sp.cls === 'bruxo' || rajada));
   return vale ? { src: tk.id, emp: 1, mt: 3 } : null;
 }
-function doCast(i, modo, lv) {
+function conjuraMagia(i, modo, lv) {
   const cmA = COMBATE.cmA != null ? COMBATE.cmA : $('#cm-area') ? $('#cm-area').checked : null;
   COMBATE.cmA = null;
   const f = fichaAberta(),
@@ -608,7 +611,7 @@ function doCast(i, modo, lv) {
   COMBATE.mag = null;
   COMBATE.rai = null;
   if (tkE) {
-    efAtacou(tkE, [], true);
+    efeitosDeQuemAtacou(tkE, [], true);
     if (gE) {
       gastaAcao(gE, tkE);
       if (gE.tp !== 're' && ecoAnt) {
@@ -667,7 +670,7 @@ function doCast(i, modo, lv) {
     efQ = (ef && ef.quando) || 'falha';
   efEu(ef, sp.nome);
   let aviso = '';
-  if (ef && efTxt(ef)) aviso += ' · 🎭 ' + efTxt(ef);
+  if (ef && textoDoEfeito(ef)) aviso += ' · 🎭 ' + textoDoEfeito(ef);
   if (d && d.conc && !deNovo) {
     if (f.conc && f.conc !== sp.nome) aviso = ' · encerrou ' + f.conc;
     f.conc = sp.nome;
@@ -679,11 +682,11 @@ function doCast(i, modo, lv) {
       if (o.conc && f.dmgX && tiraAcentos(o.conc).toLowerCase() === tiraAcentos(sp.nome).toLowerCase()) delete f.dmgX[o.id];
     });
   }
-  const st = spStats(f, c, sp),
+  const st = contaDaMagia(f, c, sp),
     efM = efC ? efMolde(ef, d, sp, st, d ? d.kind : '') : null;
   /* efeito que se repete por nível do espaço: guarda quantas vezes no molde, antes de calcular o dano */
   if (efM && ef.retN) efM.ret = String(ef.retN * Math.max(1, +lv || 1));
-  const dm = afinidadeElemental(f, c, d, dmgExpr(sp, d, c, st, lv)), // Afinidade Elemental (40-ficha/192)
+  const dm = afinidadeElemental(f, c, d, danoDaMagia(sp, d, c, st, lv)), // Afinidade Elemental (40-ficha/192)
     lab = sp.nome + (nv && lv > nv ? ` (${lv}º)` : '');
   const kind = ef && ef.kd != null ? ef.kd : d ? d.kind : sp.dano ? 'AUTO' : '';
   if (kind === 'TEMP' && dm) {
@@ -699,7 +702,7 @@ function doCast(i, modo, lv) {
   save(f);
   closeModal();
   const frEra = SESSAO && FICHA_RAPIDA.ab && view === 'sessao';
-  if (frEra) frFecha();
+  if (frEra) fechaFichaRapida();
   renderFicha();
   {
     const LX = LAMX[String((d && d.n) || sp.nome).toLowerCase()];
@@ -774,7 +777,7 @@ function doCast(i, modo, lv) {
     condPede([...MAPA.alvos], efC, sp.nome, efM);
   }
   const svC = efC && efQ === 'falha' && ATRIBUTO_DA_SIGLA[kind] ? efC : null;
-  const usaAr = cmA !== null ? cmA : areaAuto(),
+  const usaAr = cmA !== null ? cmA : areaMarcaSozinha(),
     zM = deNovo ? null : zonaMolde(f, d, sp, st, kind, dm),
     zT = !deNovo && zonaDe(d, sp) && regraLigada('zon');
   const ar = usaAr && (ATRIBUTO_DA_SIGLA[kind] || zT) && SESSAO && $('#mapa') ? areaDaMagia(f, d, sp) : null;

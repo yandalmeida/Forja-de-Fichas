@@ -1,5 +1,5 @@
 /* ================= SESSÃO (mesa compartilhada) ================= */
-let sesChat = [],
+let mensagensDaMesa = [],
   sesChatLast = 0,
   sesChatOff = false,
   sesNaoLidas = 0,
@@ -92,11 +92,11 @@ function tvMira() {
   mpAplicaVista();
 }
 if (TV) addEventListener('resize', () => setTimeout(tvMira, 60));
-let tvT = 0;
+let relogioDaTv = 0;
 function mandaParaTv() {
   if (!MAPA.tvS || !SESSAO || !SESSAO.souMestre) return;
-  clearTimeout(tvT);
-  tvT = setTimeout(() => {
+  clearTimeout(relogioDaTv);
+  relogioDaTv = setTimeout(() => {
     const mp = $('#mapa');
     if (!mp) return;
     const r = mp.getBoundingClientRect(),
@@ -121,14 +121,14 @@ function sesFechaLocal() {
   setTimeout(mesaAplica);
   sesMembros = [];
   rolagensDaMesa = [];
-  sesLast = 0;
-  sesChat = [];
+  ultimaRolagem = 0;
+  mensagensDaMesa = [];
   sesChatLast = 0;
   sesNaoLidas = 0;
   chatAberto = false;
   setTimeout(desenhaBotaoDaMesa);
-  clearInterval(sesIv);
-  sesIv = null;
+  clearInterval(relogioDaMesa);
+  relogioDaMesa = null;
   if (!TV)
     try {
       localStorage.removeItem(CHAVE_DA_SESSAO);
@@ -146,8 +146,8 @@ async function abreMesa(id, trocarModo = true) {
     }
     if (r.error || !r.data) throw 0;
     SESSAO = { ...r.data, souMestre: r.data.mestre === usuarioLogado.id, semTema, fundo: null };
-    if (trocarModo && sesMundo(SESSAO) !== modoDoSite()) {
-      PERFIL.sis = sesMundo(SESSAO);
+    if (trocarModo && mundoDaMesa(SESSAO) !== modoDoSite()) {
+      PERFIL.sis = mundoDaMesa(SESSAO);
       guardaPerfil();
     }
     mpReset();
@@ -162,19 +162,19 @@ async function abreMesa(id, trocarModo = true) {
       localStorage.setItem(CHAVE_DA_SESSAO, SESSAO.id);
     } catch (e) {}
     rolagensDaMesa = [];
-    sesLast = 0;
+    ultimaRolagem = 0;
     await sesPuxaMembros();
     if (!SESSAO) return false;
     await sesBloqPuxa();
     if (!SESSAO) return false;
     await sesPuxaRol(true);
-    sesChat = [];
+    mensagensDaMesa = [];
     sesChatLast = 0;
     sesChatOff = false;
     await sesPuxaChat(true);
     desenhaBotaoDaMesa();
-    clearInterval(sesIv);
-    sesIv = setInterval(() => {
+    clearInterval(relogioDaMesa);
+    relogioDaMesa = setInterval(() => {
       if (!SESSAO || document.hidden) return;
       sesPuxaRol();
       sesPuxaChat();
@@ -197,15 +197,15 @@ async function sesPuxaRol(ini) {
   const q = SUPABASE.from('sessao_rolagens').select('*').eq('sessao', SESSAO.id);
   let r;
   try {
-    r = ini ? await q.order('id', { ascending: false }).limit(40) : await q.gt('id', sesLast).order('id', { ascending: true }).limit(50);
+    r = ini ? await q.order('id', { ascending: false }).limit(40) : await q.gt('id', ultimaRolagem).order('id', { ascending: true }).limit(50);
   } catch (e) {
     return;
   }
   if (!r || r.error || !SESSAO) return;
-  const L = (r.data || []).filter(x => +x.id > sesLast).sort((a, b) => a.id - b.id);
+  const L = (r.data || []).filter(x => +x.id > ultimaRolagem).sort((a, b) => a.id - b.id);
   if (!L.length) return;
   L.forEach(x => {
-    sesLast = Math.max(sesLast, +x.id);
+    ultimaRolagem = Math.max(ultimaRolagem, +x.id);
     rolagensDaMesa.unshift(x);
   });
   rolagensDaMesa = rolagensDaMesa.slice(0, 80);
@@ -307,7 +307,7 @@ function sesAviso(x) {
   clearTimeout(el._t);
   el._t = setTimeout(() => (el.className = ''), 5000);
 }
-const sesHora = t => {
+const horaDaMesa = t => {
   try {
     return new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   } catch (e) {
@@ -323,7 +323,7 @@ function sesFeedHTML() {
             (` ${esc(x.label || '')}` +
               (x.secreta ? ' <span title="Só o mestre e quem rolou veem">🔒</span>' : '') +
               `<small class="mute" style="display:block;overflow-wrap:anywhere">${esc(x.det || '')} ·`) +
-            ` ${sesHora(x.criada)}</small>` +
+            ` ${horaDaMesa(x.criada)}</small>` +
             `</span><b class="tot" style="${+x.nat === 20 ? 'color:var(--gold)' : +x.nat === 1 ? 'color:var(--acc)' : ''}">${esc(x.total)}</b>` +
             `</div>`
         )
@@ -363,7 +363,7 @@ function cpMesaCard(m, f, c) {
     fer = c.ferido === 'mortal' ? 'Mortalmente ferido' : c.ferido === 'grave' ? 'Gravemente ferido' : '';
   return (
     `<div class="card" style="margin:0;${corDoTema(f) ? 'border-left:4px solid ' + corDoTema(f) : ''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">` +
-    `${f.foto ? fotoImg(f, `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${corDoAnel(f) || 'transparent'}`) : ''}<div` +
+    `${f.foto ? imagemDaFoto(f, `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${corDoAnel(f) || 'transparent'}`) : ''}<div` +
     ` style="min-width:0;flex:1">` +
     (`<b style="overflow-wrap:anywhere">${esc(f.nome || 'Sem nome')}</b><small class="mute" style="display:block">${mestre ? '👑 ' : ''}` +
       `${esc(m.nick || 'Jogador')}${eu ? ' (você)' : ''}${mestre ? ' · mestre' : ''}</small>`) +
@@ -402,7 +402,7 @@ function sesMesaLista() {
       try {
         if (m.ficha && !m.ficha.deleted) {
           f = norm(clone(m.ficha));
-          if (mundoDe(f) !== sesMundo(SESSAO)) f = null;
+          if (mundoDe(f) !== mundoDaMesa(SESSAO)) f = null;
           else c = ehCpr(f) ? cpCalc(f) : calc(f);
         }
       } catch (e) {
@@ -418,7 +418,7 @@ function sesMesaLista() {
         alvo = c ? nivelLiberado(m.user_id) : null;
       return (
         `<div class="card" style="margin:0;${f && corDoTema(f) ? 'border-left:4px solid ' + corDoTema(f) : ''}"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">` +
-        `${foto ? fotoImg(f || {}, `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${(f && corDoAnel(f)) || 'transparent'}`, '', '', foto) : ''}<div` +
+        `${foto ? imagemDaFoto(f || {}, `width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid ${(f && corDoAnel(f)) || 'transparent'}`, '', '', foto) : ''}<div` +
         ` style="min-width:0;flex:1">` +
         `<b style="overflow-wrap:anywhere">${f ? esc(f.nome || 'Sem nome') : m.privada && cd.nome ? esc(cd.nome) : '<span class="mute">Sem personagem</span>'}</b>` +
         `<small class="mute" style="display:block">${mestre ? '👑 ' : ''}${esc(m.nick || 'Jogador')}${eu ? ' (você)' : ''}${mestre ? ' · mestre' : ''}</small>` +
@@ -484,7 +484,7 @@ function rgAvisos(f, c, u) {
   if (r.hb === 'nao' && rgHb(f)) o.push('usa homebrew');
   return o;
 }
-const rgTx = (r, k) => (RG_OP[k][1].find(x => x[0] === String(r[k])) || ['', ''])[1];
+const textoDaRegra = (r, k) => (RG_OP[k][1].find(x => x[0] === String(r[k])) || ['', ''])[1];
 function rgHTML() {
   const r = regrasDaMesa(),
     M = SESSAO && SESSAO.souMestre;
@@ -496,11 +496,11 @@ function rgHTML() {
       : '';
   const nv = +(SESSAO.tema.nvl || 0) || +r.nv,
     L = [
-      ['Regras', sesMundo(SESSAO) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : rgTx(r, 'sis')],
+      ['Regras', mundoDaMesa(SESSAO) === 'sw5e' ? 'SW5e (regras do 5e de 2014)' : textoDaRegra(r, 'sis')],
       ['Nível', r.prog === 'xp' ? 'Por XP, a partir do ' + r.nv : r.prog === 'marcos' ? nv + ', por marcos' : 'Cada um cuida, a partir do ' + r.nv],
-      ['PV ao subir', rgTx(r, 'pv')],
-      ['Atributos', rgTx(r, 'atr')],
-      ['Conteúdo', rgTx(r, 'hb')]
+      ['PV ao subir', textoDaRegra(r, 'pv')],
+      ['Atributos', textoDaRegra(r, 'atr')],
+      ['Conteúdo', textoDaRegra(r, 'hb')]
     ];
   const eu = sesMembros.find(m => m.user_id === usuarioLogado.id) || {};
   return (
@@ -589,7 +589,9 @@ function minhasMesasHTML() {
   if (minhasMesas === null || Date.now() - sesListaT > 60000) {
     if (Date.now() - sesListaT > 1500) setTimeout(sesListaPuxa, 0);
   }
-  const L = [...(minhasMesas || [])].filter(x => sesMundo(x) === modoDoSite()).sort((a, b) => (SESSAO && b.id === SESSAO.id) - (SESSAO && a.id === SESSAO.id)),
+  const L = [...(minhasMesas || [])]
+      .filter(x => mundoDaMesa(x) === modoDoSite())
+      .sort((a, b) => (SESSAO && b.id === SESSAO.id) - (SESSAO && a.id === SESSAO.id)),
     outras = (minhasMesas || []).length - L.length,
     nota = outras
       ? `<p class="mute" style="margin:8px 0 0;font-size:13px">Você tem ${outras} mesa${outras > 1 ? 's' : ''} de outros sistemas: troque o sistema` +
@@ -805,7 +807,7 @@ function renderSessao(soft) {
 /* ---------- almanaque de regras ---------- */
 const ALM_IC = { d20: '🎲', sword: '⚔', bolt: '⚡', target: '🎯', heart: '❤', mask: '🎭', wand: '✨', map: '🗺', user: '👤' };
 /* numa mesa de Cyberpunk (ou no modo Cyberpunk) o almanaque é o de Cyberpunk RED */
-function almEd() {
+function edicaoDoAlmanaque() {
   if (almanaqueEhCyberpunk()) return '24';
   if (almanaqueEhSw5e()) return '14'; // SW5e usa as regras de 2014
   if (ALMANAQUE.ed) return ALMANAQUE.ed;
@@ -842,7 +844,7 @@ const almItem = (e, ed, ab, g) =>
   `<details class="almi" data-almi="${e.i}"${ab ? ' open' : ''}><summary><b>${esc(e.n)}</b>${g ? `<small>${esc(e.g)}</small>` : ''}</summary>` +
   `<div class="almc">${almCorpo(e, ed)}</div></details>`;
 function almLista() {
-  const ed = almEd(),
+  const ed = edicaoDoAlmanaque(),
     L = leAlmanaque(),
     A_ = almBusca(ALMANAQUE.q, ed);
   if (A_)
@@ -877,7 +879,10 @@ const almEdHTML = () =>
   almanaqueEhCyberpunk() || almanaqueEhSw5e()
     ? ''
     : ['24', '14']
-        .map(v => `<button data-a="almed" data-v="${v}" class="${almEd() === v ? 'on' : ''}" aria-pressed="${almEd() === v}">20${v}</button>`)
+        .map(
+          v =>
+            `<button data-a="almed" data-v="${v}" class="${edicaoDoAlmanaque() === v ? 'on' : ''}" aria-pressed="${edicaoDoAlmanaque() === v}">20${v}</button>`
+        )
         .join('');
 function almHTML() {
   return (
@@ -890,7 +895,7 @@ function almHTML() {
     `</div></div>`
   );
 }
-function almPinta() {
+function desenhaAlmanaque() {
   document.querySelectorAll('.alm').forEach(a => {
     a.querySelector('.almr').innerHTML = almLista();
     a.querySelector('.almnav').innerHTML = almTemas();
@@ -909,14 +914,14 @@ function almAbre(q) {
   $('#modalroot .modal>div').classList.add('almw');
   if (matchMedia('(pointer:coarse)').matches && document.activeElement) document.activeElement.blur();
 }
-let almTm = 0;
+let relogioDoAlmanaque = 0;
 document.addEventListener('input', e => {
   if (!e.target.classList || !e.target.classList.contains('almq')) return;
   ALMANAQUE.q = e.target.value;
-  clearTimeout(almTm);
-  almTm = setTimeout(() => {
+  clearTimeout(relogioDoAlmanaque);
+  relogioDoAlmanaque = setTimeout(() => {
     ALMANAQUE.ab.clear();
-    almPinta();
+    desenhaAlmanaque();
   }, 120);
 });
 document.addEventListener(
@@ -1116,7 +1121,7 @@ function imgGradeHTML() {
           (`<img src="${x.mini}" alt="" loading="lazy"><span>` +
             (x.titulo ? `<b style="display:block;overflow-wrap:anywhere">${esc(x.titulo)}</b>` : '') +
             (x.titulo ? esc(x.nick || 'Jogador') : `<b>${esc(x.nick || 'Jogador')}</b>`) +
-            `${x.legenda ? ' · ' + esc(x.legenda) : ''}<small>${sesHora(x.criada)}</small>`) +
+            `${x.legenda ? ' · ' + esc(x.legenda) : ''}<small>${horaDaMesa(x.criada)}</small>`) +
           `</span></button>`
       ).join('')
     : '<p class="mute" style="margin:0">Nenhuma imagem ainda. Mande mapas, retratos, cenas ' + 'ou o que quiser mostrar à mesa.</p>';
@@ -1194,7 +1199,7 @@ async function abreImagem(id) {
     `<div id="iv-h"><h3 style="overflow-wrap:anywhere;margin-bottom:2px">${esc(x.titulo || x.legenda || 'Imagem')}</h3>` +
       (x.titulo && x.legenda ? `<p style="margin:0 0 4px;overflow-wrap:anywhere">${esc(x.legenda)}</p>` : '') +
       `</div>` +
-      `<p class="mute" style="font-size:13px;margin:0 0 8px">Enviada por <b>${esc(x.nick || 'Jogador')}</b> · ${sesHora(x.criada)}</p>` +
+      `<p class="mute" style="font-size:13px;margin:0 0 8px">Enviada por <b>${esc(x.nick || 'Jogador')}</b> · ${horaDaMesa(x.criada)}</p>` +
       (`<div id="iv-c" style="display:grid;place-items:center;min-height:160px"><img src="${x.mini}" alt="${esc(x.legenda || 'Imagem da sessão')}"` +
         ` style="max-width:100%;max-height:70vh;border-radius:10px;filter:blur(2px)">`) +
       (`</div>

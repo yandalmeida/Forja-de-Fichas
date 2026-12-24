@@ -4,7 +4,7 @@
 
 /* Auxílio (2º círculo): até 3 criaturas ganham 5 PV máximos e atuais (+5 por círculo acima do 2º) por 8 horas.
    Na ficha fica em f.pv.auxilio (calc soma ao máximo; o descanso longo tira). Em criatura do mestre sobe dados.max e dados.hp.
-   Chamada por doCast (mod/ficha/160-magias) depois de gastar o espaço. */
+   Chamada por conjuraMagia (mod/ficha/160-magias) depois de gastar o espaço. */
 function auxilioAoConjurar(f, sp, circulo) {
   if (!f || !sp || !/^aux[ií]lio$/i.test(String(sp.nome || '').trim())) return;
   const valor = 5 * Math.max(1, (+circulo || 2) - 1);

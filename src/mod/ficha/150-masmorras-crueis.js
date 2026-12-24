@@ -34,7 +34,7 @@ function psiDano(spec, cost, mn) {
 function psiPick(tp) {
   const f = fichaAberta(),
     c = calc(f),
-    P = psiInfo(f, c);
+    P = contaDoPsionico(f, c);
   if (!P) return;
   const ps = f.psi;
   const L =
@@ -66,7 +66,7 @@ function psiPick(tp) {
 function psiUse(k, j) {
   const f = fichaAberta(),
     c = calc(f),
-    P = psiInfo(f, c),
+    P = contaDoPsionico(f, c),
     d = PSIONICA_DND.D[k],
     o = d && d.op[j];
   if (!o || !P) return;
@@ -126,7 +126,7 @@ function psiUse(k, j) {
 function psiTal(k) {
   const f = fichaAberta(),
     c = calc(f),
-    P = psiInfo(f, c),
+    P = contaDoPsionico(f, c),
     t = PSIONICA_DND.T[k];
   if (!t || !P) return;
   const tier = c.lvl >= 17 ? 4 : c.lvl >= 11 ? 3 : c.lvl >= 5 ? 2 : 1;

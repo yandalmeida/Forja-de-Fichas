@@ -196,18 +196,18 @@ function itensDaLoja() {
   Object.entries(TALENTOS_E_ITENS.I).forEach(([k, d]) => {
     if (!d || !d.n || ehPacoteSw(d.pk)) return; // itens do SW5e só na loja das fichas de SW5e
     const cat = categoriaNaLoja(d, k),
-      nb = ARM_I.test(k) || ESC_I.test(k) ? +String(k).slice(-1) : +d.arma || 0,
+      nb = EH_ARMADURA_ANTIGA.test(k) || EH_ESCUDO_ANTIGO.test(k) ? +String(k).slice(-1) : +d.arma || 0,
       rar =
         cat === 'magicos' || (cat === 'pocoes' && d.cat === 'Mágico')
           ? nb && !d.rar
-            ? (ARM_I.test(k) ? ['raro', 'muito raro', 'lendário'] : ['incomum', 'raro', 'muito raro'])[nb - 1]
+            ? (EH_ARMADURA_ANTIGA.test(k) ? ['raro', 'muito raro', 'lendário'] : ['incomum', 'raro', 'muito raro'])[nb - 1]
             : d.rar || 'incomum'
           : '',
       meia = d.uso || (d.cargas && !d.fx);
     let pr = PRECO_EQUIPAMENTO[k];
     if (pr == null && d.preco != null) pr = +d.preco; // itens do SRD (catálogo equipamento.js) trazem o preço
     if (pr == null) pr = rar ? Math.round((PRECO_POR_RARIDADE[rar] || 400) * (meia ? 0.5 : 1)) : cat === 'alquimia' ? 25 : cat === 'homebrew' ? 0 : 1;
-    const base = ARM_I.test(k) ? 'a' : d.arma !== undefined ? 'w' : ESC_I.test(k) ? '' : '';
+    const base = EH_ARMADURA_ANTIGA.test(k) ? 'a' : d.arma !== undefined ? 'w' : EH_ESCUDO_ANTIGO.test(k) ? '' : '';
     L.push({
       id: 'i' + k,
       kind: 'i',
@@ -217,7 +217,7 @@ function itensDaLoja() {
       rar,
       ic:
         cat === 'magicos'
-          ? ESC_I.test(k) || ARM_I.test(k)
+          ? EH_ESCUDO_ANTIGO.test(k) || EH_ARMADURA_ANTIGA.test(k)
             ? '🛡'
             : d.arma !== undefined
               ? '🗡'
@@ -404,7 +404,7 @@ document.addEventListener('change', e => {
     desenhaCesta();
   }
 });
-function addItem(f, k) {
+function adicionaItem(f, k) {
   const d = TALENTOS_E_ITENS.I[k];
   if (!d) return;
   const ex = !d.fx && !d.pw && !d.cargas && d.arma === undefined && !d.sint && f.itens.find(x => x.k === k);
@@ -421,6 +421,6 @@ function addItem(f, k) {
     sint: false,
     max: d.cargas || 0,
     cg: d.cargas || 0,
-    ...(d.pw ? { pw: pwCopia(d.pw) } : {})
+    ...(d.pw ? { pw: copiaPoderes(d.pw) } : {})
   });
 }

@@ -1,7 +1,7 @@
 /* ---- altura: conta em alcance, áreas e oportunidade; subir ou descer gasta movimento ---- */
 function altMuda(t, v, ok) {
   const a0 = alturaDe(t),
-    d = Math.abs(v - a0) * movK(t);
+    d = Math.abs(v - a0) * custoDoPasso(t);
   if (d < 0.01) return;
   if (economiaLigada(t) && iniVezTok(t)) {
     const e = economiaDe(t),
@@ -13,7 +13,7 @@ function altMuda(t, v, ok) {
     }
     const o = (t.dados || {}).alt;
     t.dados = { ...(t.dados || {}), alt: v };
-    const L = oaQuem(t, t.x, t.y, t.x, t.y, a0);
+    const L = quemTemOportunidade(t, t.x, t.y, t.x, t.y, a0);
     t.dados = { ...t.dados, alt: o };
     if (L.length && !ok && (!SESSAO.souMestre || t.membro === usuarioLogado.id)) {
       COMBATE.alt = { t: t.id, v };
@@ -82,29 +82,29 @@ function motivoDeNaoVer(a, b) {
       if (areaContem(G, a.x, a.y) || areaContem(G, b.x, b.y)) return /^escurid/i.test(n) ? 'escuridão mágica' : 'névoa';
     }
     const c = configDaLuz();
-    if (c.on && (c.amb || 'escuro') === 'escuro' && !diabo && d > dinVe(a) + 0.01 && !iluminado(b)) return 'escuro';
+    if (c.on && (c.amb || 'escuro') === 'escuro' && !diabo && d > visaoNoEscuro(a) + 0.01 && !iluminado(b)) return 'escuro';
   } catch (e) {}
   return '';
 }
 /* ---- agarrar, empurrar, ajudar e esconder ---- */
 /* Ação Astuta e afins: usa a ação bônus se ela estiver livre */
-function acRapida(t, v) {
+function caRapida(t, v) {
   const f = infoDoToken(t).f;
   if (!f || ehCpr(f) || economiaDe(t).bo) return 'ac';
   return nivelNaClasse(f, 'ladino') >= 2 || (v !== 'esc' && f.sis !== '2014' && nivelNaClasse(f, 'monge') >= 2) ? 'bo' : 'ac';
 }
-const monCh = t => {
+const fichaDoMonstro = t => {
   const m = infoDoToken(t).mon;
   return m ? { ...MON0(), ...m, at: { ...MON0().at, ...(m.at || {}) } } : null;
 };
-const ctSk = (t, k) => {
+const bonusDaDisputa = (t, k) => {
   const i = infoDoToken(t),
-    h = monCh(t);
-  return i.f ? calc(i.f).sk[k] || 0 : h ? monSk(h, k) : 0;
+    h = fichaDoMonstro(t);
+  return i.f ? calc(i.f).sk[k] || 0 : h ? periciaDoMonstro(h, k) : 0;
 };
-function ctCD(t) {
+function cdDaDisputa(t) {
   const f = infoDoToken(t).f,
-    h = monCh(t);
+    h = fichaDoMonstro(t);
   if (f) {
     const c = calc(f);
     return 8 + c.pb + Math.max(c.m.for, f.sis !== '2014' && nivelNaClasse(f, 'monge') ? c.m.des : -9);
@@ -113,7 +113,7 @@ function ctCD(t) {
 }
 const ctAt = t => {
   const i = infoDoToken(t),
-    h = monCh(t),
+    h = fichaDoMonstro(t),
     v = a => (i.f ? calc(i.f).sv[a] : h ? salvaguardaDoMonstro(h, a) : +((t.dados || {}).sv || {})[a] || 0);
   return v('des') > v('for') ? 'des' : 'for';
 };
@@ -123,10 +123,10 @@ const rolaDisputa = (t, k) => {
     a = sorteiaFace(20),
     x = m ? sorteiaFace(20) : a,
     n = m > 0 ? Math.max(a, x) : Math.min(a, x),
-    b = ctSk(t, k) + V.pen;
+    b = bonusDaDisputa(t, k) + V.pen;
   return { t: n + b, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b) };
 };
-const ctMelhor = t => (ctSk(t, 'acro') > ctSk(t, 'atle') ? 'acro' : 'atle');
+const ctMelhor = t => (bonusDaDisputa(t, 'acro') > bonusDaDisputa(t, 'atle') ? 'acro' : 'atle');
 const ctPerto = t =>
   [...MAPA.toks.values()].filter(
     x =>
@@ -137,10 +137,10 @@ const ctPerto = t =>
       !(infoDoToken(x).pv && infoDoToken(x).pv[0] <= 0) &&
       (SESSAO.souMestre || (!x.oculto && tokenVisivel(x)))
   );
-const ctPreso = t => [...MAPA.toks.values()].filter(x => efeitosDoToken(x).some(e => e.n === 'Agarrar' && e.src === t.id));
+const quemEstaPresoPor = t => [...MAPA.toks.values()].filter(x => efeitosDoToken(x).some(e => e.n === 'Agarrar' && e.src === t.id));
 function ctHTML(t) {
   const L = ctPerto(t),
-    P = ctPreso(t),
+    P = quemEstaPresoPor(t),
     g = x => (+x.tam || 1) > Math.max(1, +t.tam || 1) + 1,
     al = L.find(x => MAPA.alvos.has(x.id)) || L.find(x => !g(x));
   COMBATE.ct = { t: t.id };
@@ -159,7 +159,7 @@ function ctHTML(t) {
       ? `<p class="mute" style="font-size:14px;margin:0 0 10px">` +
         (regraDe(t) === '2014'
           ? 'Seu Atletismo contra o Atletismo ou a Acrobacia do alvo.'
-          : 'O alvo faz salvaguarda de Força ou Destreza contra CD ' + ctCD(t) + '.') +
+          : 'O alvo faz salvaguarda de Força ou Destreza contra CD ' + cdDaDisputa(t) + '.') +
         ` Conta` +
         ` como um ataque.</p>` +
         (`<label for="ct-a">Em quem</label><select id="ct-a">` +
@@ -215,7 +215,7 @@ function empurra(t, sid, mt) {
 }
 function ctResolve(t, a, v) {
   const N = { aga: 'Agarrar', der: 'Derrubar', emp: 'Empurrar' }[v],
-    cd = ctCD(t),
+    cd = cdDaDisputa(t),
     cond = v === 'aga' ? ['agarrado'] : v === 'der' ? ['caido'] : [],
     ef = v === 'aga' ? { src: t.id, livre: 1, esc: cd } : v === 'emp' ? { src: t.id, emp: 1 } : null;
   if (v !== 'emp' && imuneCond(a, cond[0])) {
@@ -253,7 +253,7 @@ function ctEscapa(t) {
     A_ = rolaDisputa(t, k),
     v14 = regraDe(t) === '2014',
     B_ = v14 && s ? rolaDisputa(s, 'atle') : null,
-    cd = B_ ? B_.t : (e && e.esc) || (s ? ctCD(s) : 0),
+    cd = B_ ? B_.t : (e && e.esc) || (s ? cdDaDisputa(s) : 0),
     ok = cd ? (v14 && B_ ? A_.t > cd : A_.t >= cd) : null;
   if (ok) {
     if (e) tiraEfeito(t.id, [e.id]);
@@ -292,7 +292,7 @@ function esconde(t) {
     L = [...MAPA.toks.values()].filter(x => opostos(x, t) && !incapacitadoPor(x) && estaDePe(x)),
     pas = x => {
       const f = infoDoToken(x).f;
-      return f ? +calc(f).pas || 10 : 10 + ctSk(x, 'perc');
+      return f ? +calc(f).pas || 10 : 10 + bonusDaDisputa(x, 'perc');
     },
     cd = v14 ? Math.max(0, ...L.map(pas)) : 15,
     ok = v14 ? A_.t >= cd : A_.t >= 15;
@@ -761,7 +761,7 @@ function efeitosPassamTempo(minutos) {
   return tirados;
 }
 /* Imagem Espelhada: 2024 rola 1d6 por duplicata (3+ desvia); 2014 rola 1d20 (6+, 8+ ou 11+ conforme sobram 3, 2 ou 1) e a duplicata tem CA 10 + DES */
-function efDesvia(t, src, tot) {
+function imagemDesvia(t, src, tot) {
   const e = efeitosDoToken(t).find(x => +x.img > 0);
   if (!e || (src && condicoesDe(src).includes('cego'))) return '';
   const q = +e.img,
@@ -795,7 +795,7 @@ function efDesvia(t, src, tot) {
   return '<b style="color:#a78bfa">acertou uma duplicata</b> <small>(' + tx + (some ? ', some' : ', resiste') + ')</small>';
 }
 /* Armadura de Agathys, Escudo de Fogo: quem acerta corpo a corpo sofre o dano de volta */
-function efRevida(t, src, perto) {
+function efeitoRevida(t, src, perto) {
   if (!src || !perto || src.id === t.id || !regraLigada('efx')) return;
   efeitosDoToken(t)
     .filter(e => e.ret)

@@ -64,12 +64,12 @@ with sync_playwright() as p:
     E("""(()=>{const f=fichas.mago;const s=MAGIAS_DND.lista.find(x=>x.esc==='Abjuração'&&x.nv===1&&pacoteLiberado(f,x));f.magias=[{nome:s.n,nv:1,prep:true}];save(f)})()""")
     E("openFicha('mago')"); W(300)
     mx = E("recursosDaFicha(fichas.mago,calc(fichas.mago)).find(r=>r.id==='protecao').max")
-    E("doCast(0,'slot',1)"); W(200)
+    E("conjuraMagia(0,'slot',1)"); W(200)
     ok('abjuração com espaço cria a Proteção Arcana', E("!!fichas.mago.protArc") and E("+fichas.mago.res.protecao||0") == 0, [E("fichas.mago.protArc"), mx])
     E("fichas.mago.pv.atual=calc(fichas.mago).pv;save(fichas.mago);$('#hpv')&&($('#hpv').value='5')")
     E("(()=>{const f=fichas.mago;const r=protecaoArcanaAbsorve(f,calc(f),{v:5,txt:''});save(f);window.__r=r})()")
     ok('dano vai primeiro para a proteção', E("__r.v") == max(0, 5 - mx) and E("fichas.mago.res.protecao") == min(5, mx), [E("JSON.stringify(__r)"), mx])
-    E("doCast(0,'slot',1)"); W(200)
+    E("conjuraMagia(0,'slot',1)"); W(200)
     ok('outra abjuração recupera 2 × círculo', E("fichas.mago.res.protecao") == max(0, min(5, mx) - 2), E("fichas.mago.res.protecao"))
     E("act.longo()"); W(200)
     ok('descanso longo desfaz a proteção', not E("fichas.mago.protArc"))
@@ -146,7 +146,7 @@ with sync_playwright() as p:
     ok('botão Comandar objetos enquanto concentra', 'objcomanda' in E("botaoDaMagiaAtivaHTML({conc:'Animar Objetos'})"))
     # Círculo de Poder
     ok('Círculo de Poder é uma aura que acompanha quem conjurou', E("JSON.stringify(ZON['círculo de poder'])") == '{"w":"","em":1,"cp":1}')
-    ok('dentro do Círculo: passou na salvaguarda de meio dano, não sofre nada', E("svDanoDe({dano:{metade:true}},{ok:true,cp:1},10)") == 0 and E("svDanoDe({dano:{metade:true}},{ok:false,cp:1},10)") == 10 and E("svDanoDe({dano:{metade:true}},{ok:true},10)") == 5)
+    ok('dentro do Círculo: passou na salvaguarda de meio dano, não sofre nada', E("danoDaSalvaguarda({dano:{metade:true}},{ok:true,cp:1},10)") == 0 and E("danoDaSalvaguarda({dano:{metade:true}},{ok:false,cp:1},10)") == 10 and E("danoDaSalvaguarda({dano:{metade:true}},{ok:true},10)") == 5)
     # fim do combate e descansos: Fúria desliga, recurso "zera ao fim do combate" (Ritmo da Lâmina Wuju) volta
     r = json.loads(E("(()=>{const f={...fichas.arvore,classes:[{c:'guerreiro',n:3,sk:'yan_wuju'}],packs:['yan'],res:{},dmgX:{furia:true,armasag:true}};const rit=recursosDaFicha(f,calc(f)).find(x=>x.rest==='combate');if(rit)f.res[rit.id]=2;const m=fimDeCombateNaFicha(f);return JSON.stringify([m,!!rit,rit?f.res[rit.id]:null,f.dmgX.furia,f.dmgX.armasag])})()"))
     ok('fim do combate: Fúria e Arma Sagrada desligam; Ritmo (zera ao fim do combate) volta a 0', r == [True, True, 0, False, False], r)

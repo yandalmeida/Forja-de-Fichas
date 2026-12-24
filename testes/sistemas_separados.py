@@ -21,7 +21,7 @@ SEMEIA = r"""(()=>{exemplo();const d=fichaAberta();d.nome='Paladina DnD';d.tokAn
   const s=norm(clone(d));s.id='swx';s.nome='Guardiao SW';s.mundo='sw5e';s.sis='2014';s.packs=['sw5e'];s.especie='human';
   s.classes=[{c:'sw_guardiao',n:3,sk:''}];s.tokAnel={e:'prata'};s.magias=[];fichas.swx=s;save(s);
   CRIACOES.hbtal={id:'hbtal',tipo:'tal',nome:'Talento da Oficina',updatedAt:1};CRIACOES.hbit={id:'hbit',tipo:'item',nome:'Item da Oficina',updatedAt:1};
-  persistHB();injectHB();return [d.id,s.id]})()"""
+  persistHB();registraCriacoes();return [d.id,s.id]})()"""
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     E("poeModo('sw5e')")
     E(f"openFicha('{sw}')")
     W(400)
-    tals = E("ftPick({});[...document.querySelectorAll('#modalroot [data-a=ftsel]')].map(b=>b.innerText)")
+    tals = E("abreEscolhaDeTalento({});[...document.querySelectorAll('#modalroot [data-a=ftsel]')].map(b=>b.innerText)")
     ok('SW5e, talentos: nada da Oficina do D&D', not any('Talento da Oficina' in t for t in tals), [t for t in tals if 'Oficina' in t])
     ok('SW5e, talentos: sem o botão de criar talento homebrew', g.locator('#modalroot [data-a=hbtalnovo]').count() == 0)
     E('closeModal()')

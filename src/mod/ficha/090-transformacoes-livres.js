@@ -126,7 +126,7 @@ function tfEdHTML() {
 function tfeRender() {
   modal(tfEdHTML());
 }
-async function tfToken(f, on, x) {
+async function transformacaoNoToken(f, on, x) {
   if (!SESSAO || typeof aoeMeuTok !== 'function') return;
   const t = aoeMeuTok();
   if (!t) return;

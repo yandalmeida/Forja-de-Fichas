@@ -1,15 +1,15 @@
-function invVer(f) {
+function edicaoDasInvocacoes(f) {
   return f.sis === '2014' ? '14' : f.sis === '2024' ? '24' : '*';
 }
 function invPick() {
   const f = fichaAberta(),
-    b = invBruxo(f);
+    b = classeDeBruxo(f);
   if (!b) return;
   const n = +b.n,
-    v = invVer(f),
+    v = edicaoDasInvocacoes(f),
     I = window.INV;
   const all = Object.entries(I)
-    .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invPk(f, x))
+    .filter(([k, x]) => (x.v === '*' || v === '*' || x.v === v) && invocacaoDaEdicao(f, x))
     .map(([k, x]) => [k, x, invPorque(f, k, x, n)])
     .sort((a, b) => !!a[2] - !!b[2] || a[1].n.localeCompare(b[1].n));
   const max = window.INV_N(f.sis, n);
@@ -22,7 +22,7 @@ function invPick() {
             ([k, x, why]) =>
               `<div class="card" style="padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center${why ? ';opacity:.55' : ''}">` +
               (`<div><b>${esc(x.n)}</b> <span class="mute" style="font-size:13px">${x.lv > 1 ? x.lv + 'º' : ''}` +
-                `${x.pacto ? ' · ' + PACTOS[x.pacto] : ''}${x.rq ? ' · ' + esc(x.rq) : ''}${x.pk !== 'phb' ? ' · ' + esc(PACKS[x.pk] || x.pk) : ''}` +
+                `${x.pacto ? ' · ' + PACTOS[x.pacto] : ''}${x.rq ? ' · ' + esc(x.rq) : ''}${x.pk !== 'phb' ? ' · ' + esc(NOME_DOS_PACOTES[x.pk] || x.pk) : ''}` +
                 `${x.rep ? ' · repetível' : ''}</span>`) +
               (`<div class="mute" style="font-size:14px">${esc(x.r)}</div>` +
                 (why ? `<div style="font-size:13px;color:var(--acc)">${esc(why)}</div>` : '') +

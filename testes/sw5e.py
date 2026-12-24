@@ -60,9 +60,9 @@ with sync_playwright() as p:
     g.screenshot(path=os.path.join(SAIDA,'sw5e_criacao.png'))
     g.click('[data-a=wnext]'); W(250)
     ok('nível 5: o aumento de atributo do 4º nível precisa de escolha',E("document.querySelector('[data-a=wnext]').disabled"))
-    E("asiSlots(rascunho);rascunho.asis.forEach(a=>{a.t='2';a.a1='int'});renderWz()"); W(150)
+    E("aumentosDeAtributo(rascunho);rascunho.asis.forEach(a=>{a.t='2';a.a1='int'});desenhaAssistente()"); W(150)
     g.click('[data-a=wnext]'); W(250)
-    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!bgPericias(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);renderWz()"); W(150)
+    E("rascunho.skC=CLASSES[rascunho.classe].sk.filter(k=>!bgPericias(rascunho).includes(k)).slice(0,CLASSES[rascunho.classe].k);desenhaAssistente()"); W(150)
     g.click('[data-a=wnext]'); W(250)
     ok('equipamento: armaduras e armas do SW5e, sem o pacote do antecedente de D&D',all(v.startswith('sw_') for v in opcoes('#w-ar') if v!='nenhuma') and g.locator('[data-a=swwarma]').count()>40 and 'Equipamento do antecedente' not in g.inner_text('#v-nova'))
     g.click('[data-a=swwarma][data-v=vibroblade]'); W(120); g.fill('#w-cr','200'); g.locator('#w-cr').dispatch_event('change'); W(150)
@@ -179,7 +179,7 @@ with sync_playwright() as p:
     ok('guardião de forma 3: estilo e forma',E("escGrupos({...fichas.swguer,classes:[{c:'sw_guardiao',n:3,sk:'sw5e_makashi_form'}]}).map(x=>x.g.id).join()")=='sw_estD,sw_formas,sw_cl_guardiao')
     ok('talento Mestre de Combate abre as maestrias',E("escGrupos({...fichas.swguer,classes:[],tl:[{k:'sw5e_fighting_master'},{k:'sw5e_fighting_master'}]}).map(x=>x.g.id+':'+x.max).join()")=='sw_maestrias:2')
     ok('opções de classe: berserker 2 conhece 2 instintos, operativo 7 conhece 3 truques',E("[escGrupos({...fichas.swguer,classes:[{c:'sw_berserker',n:2}]}).find(x=>x.g.id==='sw_cl_berserker').max,escGrupos({...fichas.swguer,classes:[{c:'sw_operativo',n:7}]}).find(x=>x.g.id==='sw_cl_operativo').max].join()")=='2,3')
-    eng=E("(()=>{const f={...fichas.swguer,classes:[{c:'sw_engenheiro',n:3,sk:'sw5e_armormech_engineering'}]};const it=escGrupos(f).find(x=>x.g.id==='sw_cl_engenheiro');const ok_=it.g.o.filter(o=>escOk(f,o));return [it.max,ok_.length<it.g.o.length,ok_.every(o=>!o[4]||/armormech/.test(String(o[4].sub)))].join()})()")
+    eng=E("(()=>{const f={...fichas.swguer,classes:[{c:'sw_engenheiro',n:3,sk:'sw5e_armormech_engineering'}]};const it=escGrupos(f).find(x=>x.g.id==='sw_cl_engenheiro');const ok_=it.g.o.filter(o=>escolhaServe(f,o));return [it.max,ok_.length<it.g.o.length,ok_.every(o=>!o[4]||/armormech/.test(String(o[4].sub)))].join()})()")
     ok('engenheiro armormecânico: 4 modificações, só as do seu arquétipo',eng=='4,true,true',eng)
     ok('engenheiro sem arquétipo de modificação não ganha o grupo',E("escGrupos({...fichas.swguer,classes:[{c:'sw_engenheiro',n:3,sk:'sw5e_unstable_engineering'}]}).every(x=>x.g.id!=='sw_cl_engenheiro')"))
     ok('nada disso numa ficha de D&D',E("escGrupos({sis:'2014',classes:[{c:'guerreiro',n:3,sk:'campeao'}],tl:[]}).every(x=>!x.g.sw)"))
@@ -203,7 +203,7 @@ with sync_playwright() as p:
     E("location.hash='#inicio'"); W(300)
 
     # mesas: o sistema fica no tema da mesa
-    ok('mesa de SW5e e de D&D',E("[sesMundo({tema:{sis:'sw5e'}}),sesMundo({tema:{}}),sesMundo(null),sesMundo({tema:{sis:'cpr'}})].join()")=='sw5e,dnd,dnd,cpr')
+    ok('mesa de SW5e e de D&D',E("[mundoDaMesa({tema:{sis:'sw5e'}}),mundoDaMesa({tema:{}}),mundoDaMesa(null),mundoDaMesa({tema:{sis:'cpr'}})].join()")=='sw5e,dnd,dnd,cpr')
 
     # botão do cabeçalho: abre o menu e troca para o sistema escolhido
     E("poeModo('dnd')"); W(200); seq=[]

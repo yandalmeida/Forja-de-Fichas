@@ -208,7 +208,7 @@ function opcoesDeClasseSw() {
     const opcoes = todas
       .filter(([, o]) => o.cls === classe && !SW_LISTAS_DO_ARQUETIPO.some(l => l.arq === o.arq))
       .map(([chave, o]) => {
-        // a opção que pede um arquétipo só aparece para ele (escOk lê fx.cls e fx.sub)
+        // a opção que pede um arquétipo só aparece para ele (escolhaServe lê fx.cls e fx.sub)
         const fx = o.arq ? { cls: classe, sub: new RegExp('(^|_)' + o.arq + '(_companion)?$') } : null;
         const resumo = o.r + (o.req ? ' Requer: ' + o.req + '.' : '');
         return [chave, o.n, o.nv || 1, resumo, fx, o.pk ? pacoteSw(o) : null];

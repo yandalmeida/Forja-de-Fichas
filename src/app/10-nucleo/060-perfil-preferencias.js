@@ -14,4 +14,4 @@ const PF_TAM = [
   ['1.1', 'Grande'],
   ['1.2', 'Maior']
 ];
-const brQuieto = () => brCalmo.matches || document.documentElement.classList.contains('calmo');
+const semAnimacao = () => brCalmo.matches || document.documentElement.classList.contains('calmo');

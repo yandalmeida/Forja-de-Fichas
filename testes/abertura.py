@@ -137,7 +137,7 @@ with sync_playwright() as p:
     # topo da ficha de Cyberpunk no celular
     g = abre('#inicio', {'forja.semconta': '1', 'forja.perfil': '{"sis":"cpr"}'})
     g.wait_for_timeout(2500)
-    g.evaluate("()=>{fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});persist();openFicha('cp1')}")
+    g.evaluate("()=>{fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});gravaNoAparelho();openFicha('cp1')}")
     g.wait_for_timeout(1500)
     ok('Cyberpunk no celular: topo com menos de 130 px', g.locator('.cphead').bounding_box()['height'] < 130, g.locator('.cphead').bounding_box())
     g.click('[data-a=cpTopoMais]')

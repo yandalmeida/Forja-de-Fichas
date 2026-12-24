@@ -46,7 +46,7 @@ function cpTokAbre(id) {
 Object.assign(act, {
   cpTokEtapa(botao) {
     const porcentagem = +botao.dataset.v;
-    ftokSet(botao.dataset.id, f => {
+    mudaTokenDaFicha(botao.dataset.id, f => {
       f.tokPv = f.tokPv || [];
       if (!f.tokPv.some(etapa => +etapa.pct === porcentagem)) f.tokPv.push({ id: uid(), pct: porcentagem, img: '' });
     });

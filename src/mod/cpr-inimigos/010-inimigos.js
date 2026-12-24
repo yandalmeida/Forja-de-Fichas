@@ -375,7 +375,7 @@ function guardarNaOficina(valores, dadosDoToken) {
   };
   persistHB();
   enviaCriacao(id);
-  injectHB();
+  registraCriacoes();
 }
 
 Object.assign(act, {

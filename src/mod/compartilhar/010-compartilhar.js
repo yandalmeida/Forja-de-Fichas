@@ -65,7 +65,7 @@ function crShareHTML(id) {
   );
 }
 /* só passa o que a ficha daquele tipo conhece, com o formato certo: dados de outra pessoa não podem quebrar o site */
-function crLimpa(d) {
+function limpaCriacaoRecebida(d) {
   if (!d || typeof d !== 'object' || !TIPOS[d.tipo]) return null;
   const M = { ...(d.tipo === 'mon' ? MON0() : {}), ...criacaoNova(d.tipo) },
     lista = new Set(['feats', 'rs', 'cl', 'a', 'sk', 'props', 'pw', 'etr', 'nat', 'emag', 'res', 'imu', 'tr', 'ac', 'bo', 're', 'le', 'svP', 'skP', 'skE']),
@@ -105,8 +105,8 @@ function crVerHTML(h) {
     L = [];
   if (h.tipo === 'mon') {
     const m = { ...MON0(), ...h, id: 'cr', at: { ...MON0().at, ...(h.at || {}) } };
-    MONX.cr = m;
-    return monHTML(m);
+    monstrosMostrados.cr = m;
+    return fichaDoMonstroHTML(m);
   }
   if (h.img) L.push(`<img src="${imagemSegura(h.img)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:8px 0">`);
   (h.feats || []).forEach(x => L.push(t((x.n || '') + (x.nv ? ' (' + x.nv + 'º)' : ''), x.t || ' ')));
@@ -137,7 +137,7 @@ async function crAbre(u, i) {
   if (!window.NUVEM || !window.NUVEM.url) return;
   if (!usuarioLogado) {
     setTimeout(() => {
-      if (!usuarioLogado && CR_P && !$('#loginTela'))
+      if (!usuarioLogado && criacaoPendente && !$('#loginTela'))
         modal(
           '<h3>Criação compartilhada</h3><p>Entre na sua conta para ver e guardar esta criação.</p><div ' +
             'class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" data-a="fechamodal">Agora ' +
@@ -158,7 +158,7 @@ async function crAbre(u, i) {
   modal('<p class="mute">Carregando a criação…</p>');
   try {
     const d = await crBusca(u, i),
-      h = crLimpa(d);
+      h = limpaCriacaoRecebida(d);
     if (!h) throw 0;
     COMBATE.cr = { u, i, d };
     const c = crCopia(u, i),
@@ -188,7 +188,7 @@ async function crGuarda(at) {
   if (!X) return;
   const mapa = {},
     poe = async (u, i, d, n) => {
-      const h = crLimpa(d);
+      const h = limpaCriacaoRecebida(d);
       if (!h) return null;
       const c = at || n ? crCopia(u, i) : null,
         id = c ? c.id : uid();
@@ -208,7 +208,7 @@ async function crGuarda(at) {
     };
   const h = await poe(X.u, X.i, X.d, 0);
   persistHB();
-  injectHB();
+  registraCriacoes();
   closeModal();
   if (!h) return;
   ofTipoMuda(h.tipo);
@@ -216,4 +216,4 @@ async function crGuarda(at) {
   show({ label: at ? 'Cópia atualizada' : 'Guardado na Oficina', total: '✓', det: esc(h.nome) + ' está em ' + TIPOS[h.tipo][1] + '.' });
 }
 
-export { crLink, crMarca, crShareHTML, crAbre, crGuarda, crLimpa, crVerHTML }; // crLimpa e crVerHTML: os testes conferem dados de fora
+export { crLink, crMarca, crShareHTML, crAbre, crGuarda, limpaCriacaoRecebida, crVerHTML }; // limpaCriacaoRecebida e crVerHTML: os testes conferem dados de fora

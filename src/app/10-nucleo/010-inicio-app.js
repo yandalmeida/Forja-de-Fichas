@@ -15,7 +15,7 @@ const MAGIAS_PREPARADAS = {
 const TRUQUES_CONHECIDOS = { bardo: 2, clerigo: 3, druida: 2, feiticeiro: 4, bruxo: 2, mago: 3 };
 const ATRIBUTO_DA_SIGLA = { FOR: 'for', DES: 'des', CON: 'con', INT: 'int', SAB: 'sab', CAR: 'car' };
 /* ---- pacotes de conteúdo ---- */
-const PACKS = {
+const NOME_DOS_PACOTES = {
   phb24: 'Livro do Jogador 2024',
   xge: 'Guia de Xanathar',
   tce: 'Caldeirão de Tasha',
@@ -160,7 +160,7 @@ const SELO = {
   ua: ['Teste (UA)', 'Material gratuito da Wizards (Unearthed Arcana ou Plane Shift) que não saiu em livro de regras'],
   hb: ['Homebrew', 'Conteúdo de fãs ou de terceiros. Confirme com o mestre']
 };
-const baseP = p => (PACKS[p] && /14$/.test(p) && p !== 'phb14' ? p.slice(0, -2) : p);
+const baseP = p => (NOME_DOS_PACOTES[p] && /14$/.test(p) && p !== 'phb14' ? p.slice(0, -2) : p);
 const seloDe = pk => {
   const p = baseP(pk || 'phb24');
   return ['phb24', 'phb14', 'phb', 'dmg'].includes(p) || PACOTES_2024.includes(p) || PACOTES_2014.includes(p)
@@ -174,14 +174,14 @@ const seloHTML = pk => {
   const k = seloDe(pk);
   return `<span class="selo s-${k}" title="${SELO[k][1]}">${SELO[k][0]}</span>`;
 };
-const nomeDoPacote = pk => String(PACKS[pk] || '').replace(/ \((homebrew|UA)\)$/, '');
+const nomeDoPacote = pk => String(NOME_DOS_PACOTES[pk] || '').replace(/ \((homebrew|UA)\)$/, '');
 /* nome do livro para a lista; em ficha que não é de 2014, marca o que veio das regras de 2014 */
-const livroTag = (pk, o) =>
+const etiquetaDoLivro = (pk, o) =>
   !pk || pk === 'phb24' || pk === 'phb14'
     ? ''
     : pk === 'hb'
       ? ''
-      : ' · ' + nomeDoPacote(pk) + (PACOTES_2014.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(PACKS[pk]) ? ' (2014)' : '');
+      : ' · ' + nomeDoPacote(pk) + (PACOTES_2014.includes(pk) && !(o && o.sis === '2014') && !/2014$/.test(NOME_DOS_PACOTES[pk]) ? ' (2014)' : '');
 /* opções de um select separadas em Oficial, Teste e Homebrew. L: [chave, {n,pk}] */
 const opcoesComSelo = (L, sel, o) => {
   /* ficha de SW5e: só há o conteúdo do SW5e, sem os grupos do D&D; com o conteúdo expandido ligado, cada pacote vira um grupo */
@@ -210,7 +210,7 @@ const opcoesComSelo = (L, sel, o) => {
         G[g]
           .map(
             ([k, v]) =>
-              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (nomeDoPacote(v.pk) === v.n ? '' : livroTag(v.pk, o)))}</option>`
+              `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.n + (v.prest ? ' · prestígio' : '') + (nomeDoPacote(v.pk) === v.n ? '' : etiquetaDoLivro(v.pk, o)))}</option>`
           )
           .join('') +
         `</optgroup>`
@@ -323,7 +323,7 @@ function bgCus(o) {
     cus: true
   };
 }
-const optsBg = (o, sel) =>
+const opcoesDeAntecedente = (o, sel) =>
   opcoesComSelo(
     Object.entries(antecedentesDaEdicao(o)).filter(([k, v]) => especieLiberada(o, v) || k === sel),
     sel,
@@ -420,7 +420,7 @@ const ehPacoteSw = pk => /^sw5e/.test(pk || '');
 const allowedDnd = f =>
   new Set(
     (f && f.sis) === 'hb'
-      ? Object.keys(PACKS).filter(k => !k.endsWith('14'))
+      ? Object.keys(NOME_DOS_PACOTES).filter(k => !k.endsWith('14'))
       : (f && f.sis) === '2014'
         ? ['phb14', ...((f && f.packs) || []).filter(p => p !== 'yan').map(p => p + '14')]
         : ['phb24', ...((f && f.packs) || [])]
@@ -440,4 +440,4 @@ const pacoteLiberado = (f, x, lax) => {
 /* conteúdo da Oficina (homebrew): o do D&D tem pk 'hb'; o criado na Oficina do SW5e tem pk 'sw5e_hb' (entra só nas fichas de SW5e,
    pelo pacoteLiberado, como os outros pacotes do SW5e). Ver pacoteDaCriacao em 50-oficina/010-homebrew-dados.js. */
 const homebrewLiberado = (f, x) => !!x && x.pk === 'hb' && !ehSw(f);
-const ehPkHb = pk => pk === 'hb' || pk === 'sw5e_hb';
+const ehPacoteDaOficina = pk => pk === 'hb' || pk === 'sw5e_hb';

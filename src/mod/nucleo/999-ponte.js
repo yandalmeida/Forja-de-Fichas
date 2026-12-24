@@ -18,14 +18,14 @@ Object.assign(window, {
   munPareceItem,
   munPrepara,
   pedirNovaSenha,
-  pwLe,
+  lePoderes,
   rsxGrava,
   sairSupa,
   sitAbre,
   sitAplica,
   sitDesenha,
   sitTx,
-  usoLe,
+  leUsos,
   usoOk
 });
 Object.defineProperty(window, 'filtroDoAcervo', {

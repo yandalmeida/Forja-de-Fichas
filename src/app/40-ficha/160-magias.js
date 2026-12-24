@@ -15,7 +15,7 @@ function limMag(f, c, x) {
   }
   return MAGIAS_PREPARADAS[x.c] ? { lab: 'Preparadas', n: MAGIAS_PREPARADAS[x.c][lv - 1] } : null;
 }
-function spStats(f, c, sp) {
+function contaDaMagia(f, c, sp) {
   {
     const sw = ehSw(f) ? swStats(f, c, sp) : null;
     if (sw) return sw;
@@ -29,7 +29,7 @@ function spStats(f, c, sp) {
 }
 const degrauDoTruque = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
 const mulDice = (e, k) => e.replace(/(\d*)d(\d+)/g, (_, n, d) => +(n || 1) * k + 'd' + d);
-function dmgExpr(sp, d, c, st, lv) {
+function danoDaMagia(sp, d, c, st, lv) {
   let e = (d && d.dado) || sp.dano || '';
   if (!e) return '';
   e = e.replace(/\+?mod/g, st.md ? comSinal(st.md) : '');
@@ -543,7 +543,7 @@ const LAMX = {
   'golpe certeiro': { tp: 'radiante', d: 6, ab: 1 }
 };
 let catalogoDeMagias = null;
-function mdMag(t) {
+function textoDaMagiaHTML(t) {
   const e = x =>
     esc(x)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
@@ -575,21 +575,21 @@ function mdMag(t) {
 }
 const MAG24_SO = new Set(['Explosão Arcana', 'Lampejo Estelar', 'Elementalismo']),
   MAG14_AB = '<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale ' + 'no que não foi citado acima.</p>';
-const magTxt = (f, n) => {
+const textoDaMagia = (f, n) => {
   const S = window.SRD52,
     s = S && S.t[n];
   if (s) {
     const v14 = f && f.sis === '2014',
       m = v14 && window.MAG14 && MAG14[n];
-    if (m && m[0] === '§') return { c: '', h: mdMag(m.slice(1)), r: 'Texto do SRD 5.1 (CC-BY-4.0), traduzido.' };
+    if (m && m[0] === '§') return { c: '', h: textoDaMagiaHTML(m.slice(1)), r: 'Texto do SRD 5.1 (CC-BY-4.0), traduzido.' };
     const av = !v14
       ? ''
       : m
-        ? mdMag('**Nas regras de 2014:** ' + m) + MAG14_AB
+        ? textoDaMagiaHTML('**Nas regras de 2014:** ' + m) + MAG14_AB
         : MAG24_SO.has(n)
-          ? mdMag('Esta magia é nova de 2024 e não existe nas regras de 2014.')
+          ? textoDaMagiaHTML('Esta magia é nova de 2024 e não existe nas regras de 2014.')
           : '<p class="mute" style="font-size:13px">Sem mudança importante nas regras de 2014.</p>';
-    return { c: S.comp[n] || '', h: av + mdMag(s), r: 'Texto do SRD 5.2.1 (CC-BY-4.0), traduzido.' };
+    return { c: S.comp[n] || '', h: av + textoDaMagiaHTML(s), r: 'Texto do SRD 5.2.1 (CC-BY-4.0), traduzido.' };
   }
   const x = window.MAGTX && window.MAGTX[n];
   if (!x) return null;
@@ -599,12 +599,12 @@ const magTxt = (f, n) => {
       (f && f.sis === '2014' && x.v14
         ? `<p><b>Nas regras de 2014:</b> ${esc(x.v14)}</p><p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale no` +
           ` que não foi citado acima.</p>`
-        : '') + mdMag(x.t),
+        : '') + textoDaMagiaHTML(x.t),
     r: 'Descrição escrita para o site.'
   };
 };
 const magTxtHTML = (f, n) => {
-  const x = magTxt(f, n);
+  const x = textoDaMagia(f, n);
   return x
     ? `${x.c ? `<p class="mute" style="margin:0 0 6px;font-size:13px"><b>Componentes:</b> ${esc(x.c)}</p>` : ''}<div class="mdmag">${x.h}</div>` +
         `<p class="mute" style="font-size:11px;margin:4px 0 0">${x.r}</p>`
@@ -661,7 +661,7 @@ function efEdHTML(ef) {
     `</details>`
   );
 }
-function efTxt(ef) {
+function textoDoEfeito(ef) {
   if (!ef) return '';
   const nm = k => (CONDICOES.find(c => c[0] === k) || [undefined, undefined, k])[2];
   const p = [];
@@ -713,8 +713,8 @@ function infoMag(i) {
     c = calc(f),
     sp = f.magias[i],
     d = magiaDoCatalogo(f, sp.nome),
-    st = spStats(f, c, sp);
-  const dm = dmgExpr(sp, d, c, st, +sp.nv);
+    st = contaDaMagia(f, c, sp);
+  const dm = danoDaMagia(sp, d, c, st, +sp.nv);
   modal(
     `<h3>${esc(sp.nome)}` +
       (sp.def || (!d && !sp.tag) ? ` <button class="btn sm ghost" data-a="mcedit" data-v="${i}">✏ Editar</button>` : '') +
@@ -739,7 +739,7 @@ function infoMag(i) {
           ? ` · ${d && d.kind === 'CURA' ? 'cura' : d && d.kind === 'TEMP' ? 'PV temporários' : 'dano'} ${esc(dm)}${d && d.tipo ? ' ' + esc(d.tipo) : ''}`
           : '') +
         `${d && d.raios ? ` · ${degrauDoTruque(c.lvl)} raio(s)` : ''}</div>` +
-        (d && d.ef && efTxt(d.ef) ? `<div class="info">🎭 ${esc(efTxt(d.ef))}</div>` : '') +
+        (d && d.ef && textoDoEfeito(d.ef) ? `<div class="info">🎭 ${esc(textoDoEfeito(d.ef))}</div>` : '') +
         `
 `) +
       (` ` +

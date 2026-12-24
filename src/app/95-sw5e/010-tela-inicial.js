@@ -9,7 +9,7 @@ const CEU = { estrelas: [], largura: 0, altura: 0, escala: 1, quadro: 0, ultimo:
 const SALTO_MS = 1400;
 
 function ceuPode() {
-  return view === 'inicio' && modoDoSite() === 'sw5e' && !document.hidden && !brQuieto() && fundoLigado() && !$('#loginTela');
+  return view === 'inicio' && modoDoSite() === 'sw5e' && !document.hidden && !semAnimacao() && fundoLigado() && !$('#loginTela');
 }
 
 /* uma estrela nasce perto do centro (no salto) ou em qualquer lugar do céu; x e y vão de -1 a 1, z é a proximidade */
@@ -138,7 +138,7 @@ function holoRola() {
     numero = $('#swn');
   if (!botao || !numero) return;
   const resultado = sorteiaFace(20),
-    calmo = brQuieto();
+    calmo = semAnimacao();
   HOLO.rolando = true;
   clearTimeout(HOLO.limpa);
   delete document.body.dataset.sw;

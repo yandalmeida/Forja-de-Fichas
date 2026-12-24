@@ -1,6 +1,6 @@
 function petPick() {
   const f = fichaAberta(),
-    P = petInfo(f);
+    P = contaDosPetiscos(f);
   if (!P) return;
   const tem = new Set(f.pet || []);
   const L = window.COZ.PET.filter(x => x[1] <= P.n && (!x[2] || x[2] === P.sk) && !tem.has(x[0]));
@@ -26,7 +26,7 @@ function petPick() {
 function petUse(nm) {
   const f = fichaAberta(),
     c = calc(f),
-    P = petInfo(f),
+    P = contaDosPetiscos(f),
     x = window.COZ.PET.find(y => y[0] === nm);
   if (!x || !P) return;
   const r = recursosDaFicha(f, c).find(y => y.id === 'petiscos');

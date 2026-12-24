@@ -1,9 +1,9 @@
 /* ---------- compartilhar criações: o link abre a versão atual, e quem recebe guarda uma cópia sua ---------- */
-let CR_P = null; // link #criacao/... esperando o login para abrir
+let criacaoPendente = null; // link #criacao/... esperando o login para abrir
 /* exported crGuardaPendente */
 /* um módulo não muda nome do resto do site direto: pede por estas funções */
 function crGuardaPendente(v) {
-  CR_P = v;
+  criacaoPendente = v;
 }
 /* o resto do compartilhamento (link, cópia, guardar) é o módulo src/mod/compartilhar/, baixado quando alguém usa: aqui ficam
    só a entrada de um link #criacao/... (roteador e login) e o botão do chat da mesa */

@@ -1,12 +1,12 @@
 /* ---------- Dissipar Magia e Revivificar na mesa ----------
-   Chamadas por doCast (160-magias) ao conjurar, com os alvos marcados no mapa. */
+   Chamadas por conjuraMagia (160-magias) ao conjurar, com os alvos marcados no mapa. */
 
 /* Dissipar Magia: tira dos alvos marcados os efeitos de magia (efeitos com o nome de uma magia do catálogo).
    Magia de círculo até o do espaço usado sai sozinha; acima disso, teste de atributo de conjuração contra CD 10 + círculo. */
 function dissiparMagia(f, c, sp, nivel) {
   const alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(Boolean);
   if (!alvos.length) return sesAvisoTxt('Dissipar Magia: marque a criatura (🎯) antes de conjurar.');
-  const modificador = spStats(f, c, sp).md;
+  const modificador = contaDaMagia(f, c, sp).md;
   const linhas = [];
   for (const alvo of alvos) {
     const sai = [];

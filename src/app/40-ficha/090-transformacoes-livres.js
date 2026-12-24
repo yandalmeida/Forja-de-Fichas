@@ -1,10 +1,10 @@
 /* ================= TRANSFORMAÇÕES LIVRES ================= */
-function tfAtiva(f) {
+function transformacaoAtiva(f) {
   return (f && f.tfAtiva && (f.tfs || []).find(x => x.id === f.tfAtiva)) || null;
 }
 function movDe(f) {
   const mv = { ...(especieDe(f).mov || {}) },
-    TF = tfAtiva(f);
+    TF = transformacaoAtiva(f);
   {
     const L = (f.tl || []).map(t => (TALENTOS_E_ITENS.T[t.k] || {}).fx || {});
     if (L.some(e => e.nado)) mv.nado = Math.max(+mv.nado || 0, (+especieDe(f).m || 9) + L.reduce((a, e) => a + (+e.desl || 0), 0));
@@ -25,7 +25,7 @@ function movDe(f) {
 }
 function tfHTML(f, c) {
   const L = f.tfs || [],
-    A_ = tfAtiva(f);
+    A_ = transformacaoAtiva(f);
   return (
     `<div class="card"><h3>Transformações ` +
     (A_ ? `<span class="mute" style="font-family:Ic,var(--fb,Manrope);font-size:14px">em forma de ${esc(A_.n)}</span>` : '') +

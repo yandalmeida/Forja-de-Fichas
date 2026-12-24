@@ -109,7 +109,7 @@ Object.assign(act, {
     modal(sfxNovoHTML());
   },
   async sfxprova() {
-    sfxForm();
+    leFormularioDeSom();
     const N = somNovo,
       c = contextoDeAudio();
     if (!N.b || !c) return;
@@ -126,7 +126,7 @@ Object.assign(act, {
     n.start(0, N.ini, N.dur);
   },
   async sfxsalva(b) {
-    sfxForm();
+    leFormularioDeSom();
     const N = somNovo,
       erro = t => {
         N.err = t;
@@ -140,7 +140,7 @@ Object.assign(act, {
       erro('Escolha um arquivo ou cole um link que comece com https.');
       return;
     }
-    if (!N.id && !N.b && ytId(N.url)) {
+    if (!N.id && !N.b && idDoYoutube(N.url)) {
       erro('Link do YouTube funciona em Ambiente, na aba Música. Aqui precisa ser um arquivo de áudio.');
       return;
     }
@@ -175,7 +175,7 @@ Object.assign(act, {
       const q = $('#sfx-q');
       if (q) q.value = '';
     }
-    await sfxPuxa();
+    await puxaSons();
   },
   async sfxapaga(b) {
     if (!b.dataset.ok) {
@@ -194,7 +194,7 @@ Object.assign(act, {
     sfxGrava('sfxFav', [...SONS.fav].join(','));
     somNovo = null;
     closeModal();
-    sfxPuxa();
+    puxaSons();
   },
   almabre() {
     mpSubFecha();
@@ -202,14 +202,14 @@ Object.assign(act, {
   },
   almed(b) {
     ALMANAQUE.ed = b.dataset.v;
-    almPinta();
+    desenhaAlmanaque();
   },
   almcat(b) {
     ALMANAQUE.cat = b.dataset.v;
     ALMANAQUE.q = '';
     ALMANAQUE.ab.clear();
     document.querySelectorAll('.almq').forEach(i => (i.value = ''));
-    almPinta();
+    desenhaAlmanaque();
     const r = b.closest('.alm');
     if (r && !r.closest('.modal')) r.scrollIntoView({ block: 'nearest' });
   },
@@ -223,7 +223,7 @@ Object.assign(act, {
       ALMANAQUE.cat = e.g;
       document.querySelectorAll('.almq').forEach(i => (i.value = ''));
     }
-    almPinta();
+    desenhaAlmanaque();
     const d = cx.querySelector(`[data-almi="${e.i}"]`);
     if (d) {
       d.scrollIntoView({ block: 'center' });
@@ -259,7 +259,7 @@ Object.assign(act, {
       v = b.dataset.v;
     if (v === 'rec') {
       gravaEconomia(t, { des: 1 });
-      desReage(t);
+      reacoesAoDesengajar(t);
       sesAvisoTxt('Golpe Ardiloso (Recuar): mova até metade do deslocamento sem provocar ataques de ' + 'oportunidade. Tire 1d6 do Ataque Furtivo.');
       iniRender();
       return;
@@ -320,7 +320,7 @@ Object.assign(act, {
     if (S) S.fim(null);
   },
   moncast(b) {
-    monCast(b.dataset.id, +b.dataset.v);
+    monstroConjura(b.dataset.id, +b.dataset.v);
   },
   confok() {
     confSegue();
@@ -406,7 +406,7 @@ Object.assign(act, {
   mpnotas() {
     const cp = !!(minhaFicha() && ehCpr(minhaFicha()));
     if (FICHA_RAPIDA.ab && (cp ? cpTab === 'notas' : abaDaFicha === 'notas')) {
-      frFecha();
+      fechaFichaRapida();
       return;
     }
     if (!FICHA_RAPIDA.ab) abreFichaRapida();
@@ -459,10 +459,10 @@ Object.assign(act, {
       renderSessao();
       return;
     }
-    if (fi && fichas[fi] && mundoDe(fichas[fi]) !== sesMundo(SESSAO)) {
+    if (fi && fichas[fi] && mundoDe(fichas[fi]) !== mundoDaMesa(SESSAO)) {
       await SUPABASE.from('sessao_membros').update({ ficha_id: null }).eq('sessao', id).eq('user_id', usuarioLogado.id);
       await sesPuxaMembros();
-      const sistema = SISTEMAS[sesMundo(SESSAO)].nome;
+      const sistema = SISTEMAS[mundoDaMesa(SESSAO)].nome;
       sesAvisoTxt(`Esta mesa é de ${sistema}: o seu personagem é de outro sistema e não entrou. Escolha um personagem de ${sistema} no alto da mesa.`);
     }
     location.hash = 'sessao';
@@ -512,7 +512,7 @@ Object.assign(act, {
   rgedita() {
     if (!SESSAO || !SESSAO.souMestre) return;
     modal(
-      `<h3>Regras da mesa</h3>${rgForm(regrasDaMesa() || RG0, sesMundo(SESSAO))}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+      `<h3>Regras da mesa</h3>${rgForm(regrasDaMesa() || RG0, mundoDaMesa(SESSAO))}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgsalva">Salvar</button>` +
         `</div>`
     );
@@ -558,7 +558,7 @@ Object.assign(act, {
   rgficha() {
     const r = regrasDaMesa();
     if (!r) return;
-    rascunho = sesMundo(SESSAO) === 'sw5e' ? swNovoRascunho() : newDraft(); // mesa de SW5e cria ficha de SW5e
+    rascunho = mundoDaMesa(SESSAO) === 'sw5e' ? swNovoRascunho() : newDraft(); // mesa de SW5e cria ficha de SW5e
     if (r.sis !== 'livre' && !ehSw(rascunho)) {
       rascunho.sis = r.sis;
       if (!antecedentesDaEdicao(rascunho)[rascunho.bg]) rascunho.bg = 'soldado';
@@ -678,7 +678,7 @@ Object.assign(act, {
     const mp = $('#mapa');
     if (!mp) return;
     const r = mp.getBoundingClientRect();
-    mpZoomEm(+b.dataset.v > 0 ? 1.25 : 0.8, r.width / 2, r.height / 2);
+    zoomNoPonto(+b.dataset.v > 0 ? 1.25 : 0.8, r.width / 2, r.height / 2);
   },
   mpfit() {
     enquadraMapa();
@@ -909,7 +909,7 @@ Object.assign(act, {
     const u = b.dataset.u;
     b.disabled = true;
     const mf = (sesMembros.find(m => m.user_id === u) || {}).ficha;
-    if (await mpNovoTok({ dono: u, membro: u, tam: tamTok(mf) })) closeModal();
+    if (await mpNovoTok({ dono: u, membro: u, tam: tamanhoDoToken(mf) })) closeModal();
     else b.disabled = false;
   },
   mptrava() {
@@ -975,14 +975,14 @@ Object.assign(act, {
     if (!t || !t.dados || !t.dados.mon) return;
     const m = { ...MON0(), ...t.dados.mon, at: { ...MON0().at, ...(t.dados.mon.at || {}) } };
     m.id = 'tk_' + t.id;
-    MONX[m.id] = m;
+    monstrosMostrados[m.id] = m;
     const i = infoDoToken(t);
     modal(
-      (muDe(t) && Object.keys(muDe(t)).length
+      (usosDoToken(t) && Object.keys(usosDoToken(t)).length
         ? `<button class="btn sm ghost" data-a="mondesc" data-v="${esc(t.id)}" style="float:right">🌙 Recuperar usos</button>`
         : '') +
         (i.pv ? `<p class="mute" style="margin:0 0 6px">No mapa: <b>PV ${i.pv[0]}/${i.pv[1]}</b>${i.temp ? ' +' + i.temp + ' temp.' : ''}</p>` : '') +
-        monHTML({ ...m, nome: i.nome }) +
+        fichaDoMonstroHTML({ ...m, nome: i.nome }) +
         `<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="fechamodal">Fechar</button></div>`
     );
   },
@@ -993,7 +993,7 @@ Object.assign(act, {
     if (!v) return;
     {
       const tp = ($('#mp-qt') || {}).value || '',
-        q = danoCalc(defDe(t), tp, v);
+        q = danoDepoisDasDefesas(defesasDoToken(t), tp, v);
       if (q.txt) sesAvisoTxt(esc(infoDoToken(t).nome) + ': ' + v + ' de ' + tp + ' → ' + q.v + ' (' + esc(q.txt) + ')');
       v = q.v;
       if (!v) return;
@@ -1045,7 +1045,7 @@ Object.assign(act, {
   },
   mpalt(b) {
     const t = MAPA.toks.get(b.dataset.id);
-    if (!t || !podeMexerNoToken(t) || !cbMove(t)) return;
+    if (!t || !podeMexerNoToken(t) || !podeAndar(t)) return;
     const m = +gradeDoMapa().m || 1.5;
     altMuda(t, Math.max(0, Math.min(300, alturaDe(t) + m * +b.dataset.v)));
   },
@@ -1125,19 +1125,19 @@ Object.assign(act, {
     mpSelRender();
   },
   mpficha() {
-    FICHA_RAPIDA.ab ? frFecha() : abreFichaRapida();
+    FICHA_RAPIDA.ab ? fechaFichaRapida() : abreFichaRapida();
   },
   async aoeok(b) {
     const A = MAPA.aoe;
     if (!A) return;
-    const L = aoeAlvos();
+    const L = alvosDaArea();
     if (!L.length && !A.z && !A.zmov) return;
     if (A.zmov) {
       const o = OBJETOS_DA_MESA.m.get(A.zmov);
       MAPA.aoe = null;
       aoeBoxRender();
       mpObjsRender();
-      aoeVolta(A);
+      devolveArea(A);
       if (!o) return;
       const G0 = geometriaDaArea(o.dados),
         N = { ...o, dados: { ...o.dados, a: { x: Math.round(A.a.x), y: Math.round(A.a.y) }, b: { x: Math.round(A.b.x), y: Math.round(A.b.y) } } };
@@ -1147,7 +1147,7 @@ Object.assign(act, {
       return;
     }
     b.disabled = true;
-    setTimeout(() => aoeVolta(A), 50);
+    setTimeout(() => devolveArea(A), 50);
     const id = 'ar' + uid();
     gravaObjeto({
       id,
@@ -1197,7 +1197,7 @@ Object.assign(act, {
         cond: A.cond || null,
         ef: A.ef || null,
         src: A.tok || null,
-        org: aoeOrg(A),
+        org: areaTemOrigem(A),
         semFx: true
       });
       if (ok)
@@ -1245,7 +1245,7 @@ Object.assign(act, {
     MAPA.aoe = null;
     aoeBoxRender();
     mpObjsRender();
-    aoeVolta(A);
+    devolveArea(A);
     if (A.sv && MAPA.alvos && MAPA.alvos.size) {
       const ok = await pedeSalvaguarda({ mg: A.mg, at: A.sv, cd: A.cd, nome: A.nome, dano: A.dano || null, cond: A.cond || null, ef: A.ef || null });
       if (ok) show({ label: A.nome, total: '🛡', det: 'Salvaguarda pedida aos ' + MAPA.alvos.size + ' alvo(s) marcados.' });
@@ -1268,7 +1268,7 @@ Object.assign(act, {
     MAPA.aoe = null;
     aoeBoxRender();
     mpObjsRender();
-    aoeVolta(A, true);
+    devolveArea(A, true);
     if (A && A.estorna) {
       A.estorna();
       show({ label: A.nome, total: '↩', det: 'Cancelado. O que tinha sido gasto foi devolvido.' });
@@ -1472,7 +1472,7 @@ Object.assign(act, {
     }
     const f = F_.f,
       c = F_.c,
-      R_ = iniRola(c.ini, c.iniVant, aoeMeuTok()),
+      R_ = rolaIniciativa(c.ini, c.iniVant, aoeMeuTok()),
       tok = [...MAPA.toks.values()].find(t => t.membro === usuarioLogado.id);
     show({ label: 'Iniciativa · ' + (f.nome || meuApelido()), total: R_.v, det: R_.det });
     gravaObjeto({
@@ -1500,29 +1500,29 @@ Object.assign(act, {
       if (MAPA._iniSo && !MAPA._iniSo.has(t.id)) continue;
       if (t.membro) {
         if (ja.has('u:' + t.membro) || ja.has(t.id)) continue;
-        const X = iniDoTok(t);
+        const X = iniciativaDoToken(t);
         if (X) out.push(X.o);
       } else {
         if (ja.has(t.id)) continue;
         if (grp && (t.dados || {}).mon) {
-          const k = grpNome(t) + '|' + !!t.oculto + '|' + ladoDe(t);
+          const k = nomeDoGrupo(t) + '|' + !!t.oculto + '|' + ladoDe(t);
           (gs.get(k) || gs.set(k, []).get(k)).push(t);
-        } else out.push(iniDoTok(t).o);
+        } else out.push(iniciativaDoToken(t).o);
       }
     }
     for (const [k, T] of gs) {
-      const b = grpNome(T[0]),
+      const b = nomeDoGrupo(T[0]),
         e = entradasDaIniciativa().find(x => x.dados.gn === k);
       if (e) {
         const ids = [...new Set([...(e.dados.toks || [e.dados.tok]), ...T.map(t => t.id)])];
-        out.push({ ...e, dados: { ...e.dados, toks: ids, n: grpTx(b, ids.length) } });
+        out.push({ ...e, dados: { ...e.dados, toks: ids, n: textoDoGrupo(b, ids.length) } });
         continue;
       }
-      const o = iniDoTok(T[0]).o;
+      const o = iniciativaDoToken(T[0]).o;
       if (T.length > 1 || grp) {
         o.dados.gn = k;
         o.dados.toks = T.map(t => t.id);
-        o.dados.n = T.length > 1 ? grpTx(b, T.length) : o.dados.n;
+        o.dados.n = T.length > 1 ? textoDoGrupo(b, T.length) : o.dados.n;
       }
       out.push(o);
     }
@@ -1541,7 +1541,7 @@ Object.assign(act, {
         iniRender();
         return;
       }
-      const X = iniDoTok(t);
+      const X = iniciativaDoToken(t);
       if (!X) {
         sesAvisoTxt('Escolha uma ficha na aba Mesa para rolar a iniciativa deste personagem.');
         return;
@@ -1562,7 +1562,7 @@ Object.assign(act, {
     const t = MAPA.toks.get(b.dataset.v),
       e = t && entradaDoToken(t);
     if (!e || !podeMexerNoObjeto(e) || (!SESSAO.souMestre && iniLigada())) return;
-    const g = grpSem(e, [t.id]);
+    const g = tiraDoGrupo(e, [t.id]);
     if (g) await gravaObjeto(g);
     else await tiraDaIniciativa([e.id]);
     iniRender();
@@ -1697,7 +1697,7 @@ Object.assign(act, {
       x = ENCONTRO.L.find(y => y.k === k);
     if (x) x.q = Math.min(20, x.q + 1);
     else if (ENCONTRO.L.length < 15) ENCONTRO.L.push({ k, q: 1 });
-    encPinta();
+    desenhaEncontro();
   },
   encq(b) {
     const x = ENCONTRO.L[+b.dataset.i];
@@ -1705,7 +1705,7 @@ Object.assign(act, {
     x.q += +b.dataset.v;
     if (x.q < 1) ENCONTRO.L.splice(+b.dataset.i, 1);
     else x.q = Math.min(20, x.q);
-    encPinta();
+    desenhaEncontro();
   },
   encabre(b) {
     const o = OBJETOS_DA_MESA.m.get(b.dataset.v);
@@ -1756,12 +1756,12 @@ Object.assign(act, {
     let y = 0,
       n = 0;
     for (const x of ENCONTRO.L) {
-      const h = encMon(x.k);
+      const h = monstroDoEncontro(x.k);
       if (!h) continue;
       const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } },
         s = clone(m),
-        pv = monPV(m),
-        tam = MP_TAMV[m.tam] || 1;
+        pv = pvDoMonstro(m),
+        tam = TAMANHO_EM_QUADRADOS[m.tam] || 1;
       delete s.img;
       delete s.updatedAt;
       if (
@@ -1805,7 +1805,7 @@ Object.assign(act, {
         return i > 0 && i < 60 ? { n: s.slice(0, i).trim(), t: s.slice(i + 1).trim() } : { n: s.slice(0, 60), t: s.slice(60) };
       });
     closeModal();
-    const o = covObj();
+    const o = objetoDoCovil();
     if (await gravaObjeto({ id: 'cov-' + SESSAO.id, tipo: 'cov', oculto: true, dados: { ...((o || {}).dados || {}), L } }))
       if (!entradasDaIniciativa().some(e => e.id === idDoCovil()))
         await gravaObjeto({ id: idDoCovil(), tipo: 'ie', dados: { n: 'Covil', v: 20, d: -99, tok: null } });
@@ -1816,7 +1816,7 @@ Object.assign(act, {
     tiraDaIniciativa([idDoCovil()]);
   },
   covusa(b) {
-    const o = covObj(),
+    const o = objetoDoCovil(),
       I = objetoDaIniciativa(),
       i = +b.dataset.v,
       x = o && (o.dados.L || [])[i];
@@ -1848,7 +1848,7 @@ Object.assign(act, {
         const c = t.membro ? fichaDoMembro(t.membro).c : null,
           mon = (t.dados || {}).mon,
           h = mon ? { ...MON0(), ...mon, at: { ...MON0().at, ...(mon.at || {}) } } : null,
-          n = sorteiaFace(20) + (c ? c.ini : h ? monIni(h) : 0) + vantagemNoTeste(t, 'ini').pen;
+          n = sorteiaFace(20) + (c ? c.ini : h ? iniciativaDoMonstro(h) : 0) + vantagemNoTeste(t, 'ini').pen;
         D.v0 = D.v;
         D.v = c && c.iniVant ? n : Math.min(+D.v || 0, n);
         tx = 'está surpreso: iniciativa com desvantagem, de ' + D.v0 + ' para ' + D.v + '.';
@@ -1863,12 +1863,12 @@ Object.assign(act, {
     gravaObjeto({
       id: 'ini-' + SESSAO.id,
       tipo: 'ini',
-      dados: { on: true, prep: false, r: 1, vez: L[0].id, vp: iniPos(L[0]), cid: uid(), tt: { [L[0].id]: 1 }, tf: {}, pvp: pvpAuto() }
+      dados: { on: true, prep: false, r: 1, vez: L[0].id, vp: lugarNaFila(L[0]), cid: uid(), tt: { [L[0].id]: 1 }, tf: {}, pvp: pvpAuto() }
     }).then(ok => {
       if (ok) {
         rsGarante();
         monInicio(L[0]);
-        efTurno(L[0], 'ini', false);
+        efeitosNoTurno(L[0], 'ini', false);
       }
     });
   },
@@ -1959,7 +1959,7 @@ Object.assign(act, {
       return;
     }
     if (o.mot && o.mot.prep) {
-      const p = prepVale(E);
+      const p = preparadaVale(E);
       if (!p) return;
       if (p.r.t !== 'arma') {
         prepSolta(E, o.a);
@@ -1993,7 +1993,7 @@ Object.assign(act, {
             cbOk: true,
             ecoOk: true,
             ataque: true,
-            alc: alcArma(w),
+            alc: alcanceDaArma(w),
             tipo: w.tipo || '',
             crit: c.crit,
             src: E.id,
@@ -2021,7 +2021,7 @@ Object.assign(act, {
             });
         }
       } else {
-        MONX['tk_' + E.id] = { ...MON0(), ...i.mon, id: 'tk_' + E.id, nome: i.nome };
+        monstrosMostrados['tk_' + E.id] = { ...MON0(), ...i.mon, id: 'tk_' + E.id, nome: i.nome };
         act.monatk_({ dataset: { id: 'tk_' + E.id, g: 'ac', i: String(k) } });
       }
     } finally {
@@ -2041,7 +2041,7 @@ Object.assign(act, {
       [g, i] = k.split('.'),
       x = ((infoDoToken(t).mon || {})[g] || [])[+i],
       u = usosDoMonstro(x),
-      M = { ...muDe(t) };
+      M = { ...usosDoToken(t) };
     if (u.rec) {
       M.rec = { ...(M.rec || {}) };
       if (M.rec[k]) delete M.rec[k];
@@ -2057,7 +2057,7 @@ Object.assign(act, {
   },
   lepassa(b) {
     MAPA.leX = MAPA.leX || {};
-    MAPA.leX[b.dataset.id] = leVez();
+    MAPA.leX[b.dataset.id] = vezAtual();
     desenhaSalvaguardas();
   },
   leusa(b) {
@@ -2068,7 +2068,7 @@ Object.assign(act, {
       x = m.le[i],
       nome = infoDoToken(t).nome,
       d = { id: 'tk_' + t.id, g: 'le', i: String(i) };
-    MONX[d.id] = { ...MON0(), ...m, id: d.id, nome };
+    monstrosMostrados[d.id] = { ...MON0(), ...m, id: d.id, nome };
     const k = x.atk !== '' && x.atk != null ? -2 : leAtq(m, x);
     if (k === -2) {
       act.monatk({ dataset: d });
@@ -2080,7 +2080,7 @@ Object.assign(act, {
       desenhaSalvaguardas();
       return;
     }
-    monMarca(t, 'le', i);
+    marcaUsoDoMonstro(t, 'le', i);
     desenhaSalvaguardas();
     if (k >= 0 && MAPA.alvos.size) {
       act.monatk_({ dataset: { ...d, g: 'ac', i: String(k) } });
@@ -2102,7 +2102,7 @@ Object.assign(act, {
       t = MAPA.toks.get(b.dataset.t),
       r = sv && respostasDaSalvaguarda(sv.id).find(x => x.dados.tok === b.dataset.t);
     if (!r || !t || resistenciasLendarias(t) < 1) return;
-    mpDadosSalva(t, { mu: { ...muDe(t), rl: (+muDe(t).rl || 0) + 1 } });
+    mpDadosSalva(t, { mu: { ...usosDoToken(t), rl: (+usosDoToken(t).rl || 0) + 1 } });
     gravaObjeto({ ...r, dados: { ...r.dados, ok: true, vt: 'Resistência Lendária' } });
     sesPublica({ label: infoDoToken(t).nome + ' · Resistência Lendária', total: '👑', det: 'A falha virou sucesso' });
   },
@@ -2140,7 +2140,7 @@ Object.assign(act, {
   ignel(b) {
     const v = b.dataset.v;
     mudaFicha(f => {
-      const n = ignAdep(f);
+      const n = ignoraPorAdepto(f);
       let L = (f.ignE || []).slice(0, n);
       L = L.includes(v) ? L.filter(x => x !== v) : [...L, v].slice(-n);
       f.ignE = L;
@@ -2402,7 +2402,7 @@ Object.assign(act, {
     }
     if (v === 'esc') {
       pedeAcao(
-        acRapida(t, 'esc'),
+        caRapida(t, 'esc'),
         g => {
           gastaAcao(g, t);
           esconde(t);
@@ -2433,7 +2433,7 @@ Object.assign(act, {
       return;
     }
     if (v === 'solta' || v === 'prepx') {
-      const p = prepVale(t);
+      const p = preparadaVale(t);
       if (!p) return;
       if (v === 'prepx') {
         gravaEconomia(t, { prep: undefined });
@@ -2453,12 +2453,12 @@ Object.assign(act, {
       return;
     }
     pedeAcao(
-      v === 'esq' ? 'ac' : acRapida(t, v),
+      v === 'esq' ? 'ac' : caRapida(t, v),
       g => {
         gastaAcao(g, t);
         const p = v === 'dash' ? { dx: (+economiaDe(t).dx || 0) + 1 } : { [v]: 1 };
         gravaEconomia(t, p);
-        if (v === 'des') desReage(t);
+        if (v === 'des') reacoesAoDesengajar(t);
         iniRender();
         const N = {
           dash: [
@@ -2564,14 +2564,14 @@ Object.assign(act, {
     t.x = m.x;
     t.y = m.y;
     if (b.dataset.v === 'des') {
-      gastaAcao({ tp: acRapida(t, 'des') }, t);
+      gastaAcao({ tp: caRapida(t, 'des') }, t);
       gravaEconomia(t, { des: 1 });
-      desReage(t);
+      reacoesAoDesengajar(t);
     }
     const e = economiaDe(t),
-      oaL = [...new Set(m.S.flatMap(s => oaQuem(t, ...s)))];
+      oaL = [...new Set(m.S.flatMap(s => quemTemOportunidade(t, ...s)))];
     if (b.dataset.v === 'dash') {
-      gastaAcao({ tp: acRapida(t, 'dash') }, t);
+      gastaAcao({ tp: caRapida(t, 'dash') }, t);
       gravaEconomia(t, { dx: (+e.dx || 0) + 1 });
     }
     gravaEconomia(t, { mv: (+e.mv || 0) + m.d, ...(oaL.length ? { x0: m.x, y0: m.y, mb: (+e.mv || 0) + m.d } : e.x0 == null ? { x0: m.x0, y0: m.y0 } : {}) });
@@ -2704,10 +2704,10 @@ Object.assign(act, {
     });
   },
   rsver() {
-    if (leResumo() && resumoDoCombate.ev.length) modal(rsHTML(rsCalc(), true));
+    if (leResumo() && resumoDoCombate.ev.length) modal(resumoHTML(somaResumo(), true));
   },
   rsmostra(b) {
-    const R_ = rsCalc();
+    const R_ = somaResumo();
     mandaParaMesa('rsm', { L: R_.L, r: R_.r, min: R_.min });
     sesPublica({
       label: '🏁 Resumo do combate',
@@ -2750,7 +2750,7 @@ Object.assign(act, {
     if (rs)
       setTimeout(() => {
         if ($('#modalroot').innerHTML) sesAvisoTxt('🏁 O resumo do combate está no painel de combate.');
-        else modal(rsHTML(rsCalc(), true));
+        else modal(resumoHTML(somaResumo(), true));
       }, 350);
     apagaObjetos(ids);
     OBJETOS_DA_MESA.vez = undefined;
@@ -2946,18 +2946,18 @@ Object.assign(act, {
     );
   },
   sqadd() {
-    sqLe();
+    leFormularioDeSaque();
     MAPA.sqItens.push({ n: '', q: 1 });
     modal(saqueModalHTML());
   },
   sqrm(b) {
-    sqLe();
+    leFormularioDeSaque();
     MAPA.sqItens.splice(+b.dataset.v, 1);
     if (!MAPA.sqItens.length) MAPA.sqItens.push({ n: '', q: 1 });
     modal(saqueModalHTML());
   },
   async sqenvia(b) {
-    sqLe();
+    leFormularioDeSaque();
     const itens = MAPA.sqItens
         .filter(x => x.n.trim())
         .map(x => {
@@ -3057,7 +3057,7 @@ Object.assign(act, {
     (o.dados.itens || []).forEach(x => {
       const q = Math.max(1, +x.q || 1);
       if (x.k && TALENTOS_E_ITENS.I[x.k]) {
-        for (let i = 0; i < q; i++) addItem(f, x.k);
+        for (let i = 0; i < q; i++) adicionaItem(f, x.k);
       } else f.itens.push({ k: '', n: x.n, q, kg: 0, eq: false, sint: false, max: 0, cg: 0 });
     });
     f.moedas = f.moedas || { pc: 0, pp: 0, po: 0 };
@@ -3477,7 +3477,7 @@ Object.assign(act, {
     } catch (e) {
       return;
     }
-    const tpD = /=/.test(r.tipo) ? r.tipo : tpDano(sv.dados.dano);
+    const tpD = /=/.test(r.tipo) ? r.tipo : tipoDoDano(sv.dados.dano);
     b.disabled = true;
     const d = sv.dados,
       porT = new Map(respostasDaSalvaguarda(sv.id).map(x => [x.dados.tok, x.dados]));
@@ -3486,7 +3486,7 @@ Object.assign(act, {
       const t = MAPA.toks.get(tid);
       if (!t) continue;
       const rr = porT.get(tid);
-      const v = svDanoDe(d, rr, r.total);
+      const v = danoDaSalvaguarda(d, rr, r.total);
       if (v > 0) {
         await aplicaDanoDe(d.src || ([...MAPA.toks.values()].find(x => x.membro && x.membro === sv.dono) || {}).id, tid, v, tpD, d.nome || meuApelido());
         out.push(infoDoToken(t).nome + ' −' + v);

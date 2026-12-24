@@ -34,14 +34,14 @@ with sync_playwright() as p:
     st=lambda g:json.loads(E(g,"JSON.stringify([...MAPA.toks.values()].map(t=>({id:t.id,x:t.x,y:t.y,tam:t.tam,d:t.dados||{},dono:t.dono,nome:t.nome})))"))
     cor=lambda g:next((t for t in st(g) if t['d'].get('corcelDe')=='fA'),None)
     # 1) Encontrar Montaria cria o corcel
-    E(P,"doCast(0,'slot',2)");W(600)
+    E(P,"conjuraMagia(0,'slot',2)");W(600)
     ok('2024: pergunta o tipo do corcel',P.locator('[data-a=corceltipo]').count()==3)
     E(P,"act.corceltipo({dataset:{v:'cel',l:'2'}})");W(1200)
     c=cor(P);ok('conjurar cria o corcel',c is not None,st(P))
     if c: ok('corcel grande, da jogadora, CA 12 e 25 PV (2024, 2º)',c['tam']==2 and c['dono']=='ana' and c['d'].get('ca')==12 and c['d'].get('max')==25 and c['nome']=='Corcel Celestial de Lia',c)
     ok('mestre vê o corcel',cor(G) is not None)
     ok('deslocamento do corcel 18 m',E(P,"deslocamentoDe(MAPA.toks.get('%s')).v"%c['id'])==18)
-    E(P,"doCast(0,'slot',3)");W(500);E(P,"act.corceltipo({dataset:{v:'cel',l:'3'}})");W(900);ok('conjurar de novo renova o mesmo corcel (3º: CA 13, 35 PV)',len([t for t in st(P) if t['d'].get('corcelDe')=='fA'])==1 and cor(P)['d'].get('ca')==13 and cor(P)['d'].get('max')==35,cor(P))
+    E(P,"conjuraMagia(0,'slot',3)");W(500);E(P,"act.corceltipo({dataset:{v:'cel',l:'3'}})");W(900);ok('conjurar de novo renova o mesmo corcel (3º: CA 13, 35 PV)',len([t for t in st(P) if t['d'].get('corcelDe')=='fA'])==1 and cor(P)['d'].get('ca')==13 and cor(P)['d'].get('max')==35,cor(P))
     cid=c['id']
     # 2) montar
     E(P,"MAPA.sel='tA';mpToksRender()");W(300)
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     bx=P.locator('[data-tok=tA]').bounding_box();P.mouse.move(bx['x']+bx['width']/2,bx['y']+bx['height']/2);P.mouse.down();P.mouse.move(bx['x']+bx['width']/2+80,bx['y']+bx['height']/2,steps=8);P.mouse.up();W(900)
     a=next(t for t in st(P) if t['id']=='tA');m_=next(t for t in st(P) if t['id']==cid);ok('arrastar o cavaleiro leva a montaria',(a['x'],a['y'])==(m_['x'],m_['y']) and m_['x']!=700,(a,m_))
     # 4) imagem montado
-    E(P,"ftokSet('fA',f=>{f.tokImgMont='%s'})"%PNG);E(P,"mpToksRender()");W(700)
+    E(P,"mudaTokenDaFicha('fA',f=>{f.tokImgMont='%s'})"%PNG);E(P,"mpToksRender()");W(700)
     ok('imagem montado no cavaleiro',E(P,"infoDoToken(MAPA.toks.get('tA')).imgMont")==True and PNG[:40] in E(P,"document.querySelector('[data-tok=tA] .tki').style.backgroundImage"))
     ok('cavaleiro do tamanho da montaria e montaria escondida',E(P,"document.querySelector('[data-tok=tA]').style.width")==E(P,"document.querySelector('[data-tok=\"%s\"]').style.width"%cid) and E(P,"document.querySelector('[data-tok=\"%s\"]').classList.contains('montH')"%cid))
     E(P,"MAPA.sel='tA';mpToksRender()");W(300);A_(P,'montsel',v=cid);ok('selecionar montaria pelo painel',E(P,'MAPA.sel')==cid)
@@ -85,10 +85,10 @@ with sync_playwright() as p:
     E(G,"mpDadosSalva(MAPA.toks.get('%s'),{hp:20})"%cid);W(600);A_(P,'montar',v='tA',m=cid);W(500)
     E(P,"tokApagar(['%s'])"%cid);W(1200);ok('montaria removida: cavaleiro desmonta',not E(P,"(MAPA.toks.get('tA').dados||{}).mont"))
     # 8) 2014 e Oficina
-    E(P,"minhaFicha().sis='2014';doCast(0,'slot',2)");W(1000);c=cor(P);ok('2014: corcel de cavalo de guerra (CA 11, 19 PV)',c and c['d'].get('ca')==11 and c['d'].get('max')==19,c)
+    E(P,"minhaFicha().sis='2014';conjuraMagia(0,'slot',2)");W(1000);c=cor(P);ok('2014: corcel de cavalo de guerra (CA 11, 19 PV)',c and c['d'].get('ca')==11 and c['d'].get('max')==19,c)
     E(P,"modal(ftokEdHTML('fA'))");W(300);ok('Oficina: botão de imagem montado',P.locator('[data-ftokm]').count()==1 and P.locator('[data-k=tokImgMont]').count()==1)
     ok('Oficina: botão de imagem da montaria',P.locator('[data-ftokc]').count()==1)
-    E(P,"closeModal&&closeModal();const f=minhaFicha();f.tokImgCorcel=%s;save(f);doCast(0,'slot',2)"%json.dumps(PNG));W(1200);c=cor(P)
+    E(P,"closeModal&&closeModal();const f=minhaFicha();f.tokImgCorcel=%s;save(f);conjuraMagia(0,'slot',2)"%json.dumps(PNG));W(1200);c=cor(P)
     ok('montaria com a imagem escolhida',c and E(P,"MAPA.imgs['%s']"%c['id'])==PNG,c and E(P,"(MAPA.imgs['%s']||'').slice(0,40)"%c['id']))
     # combate: montar custa metade do deslocamento no turno
     E(G,"gravaObjeto({id:'ie-S-ana',tipo:'ie',dono:'ana',dados:{n:'Lia',v:20,d:0,tok:'tA',u:'ana'}});gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:true,r:1,vez:'ie-S-ana',cid:'c1',tt:{'ie-S-ana':1}}})");W(900)
@@ -131,8 +131,8 @@ with sync_playwright() as p:
     # Crítico Brutal (bárbaro 2014) e dado só no crítico
     ok('dado só no crítico: fora do crítico não entra',all(E(P,"rolaExpressao('1d12c',false).total")==0 for _ in range(3)))
     ok('dado só no crítico: no crítico entra sem dobrar',E(P,"(r=>/2d6\\[/.test(r.det)&&/1d6\\[/.test(r.det)&&!/2d6.*2d6/.test(r.det))(rolaExpressao('1d6+1d6c',true))"),E(P,"rolaExpressao('1d6+1d6c',true).det"))
-    ok('Crítico Brutal: 2 dados da arma no 13º (corpo a corpo)',E(P,"(()=>{const f=clone(minhaFicha());f.sis='2014';f.classes=[{c:'barbaro',n:13,sk:''}];const x={nome:'Machado grande',base:'Machado grande',tipo:'cortante',dado:'1d12'};const c=calc(f),k=contaDoAtaque(f,x,c);return xtraDe(f,c,x,k).cx||String(k.dmg)})()")=='2d12c')
-    ok('Crítico Brutal: não vale à distância',E(P,"(()=>{const f=clone(minhaFicha());f.sis='2014';f.classes=[{c:'barbaro',n:13,sk:''}];const x={nome:'Arco longo',base:'Arco longo',tipo:'perfurante',dado:'1d8',flag:'r'};const c=calc(f),k=contaDoAtaque(f,x,c);return xtraDe(f,c,x,k).cx||''})()")=='')
+    ok('Crítico Brutal: 2 dados da arma no 13º (corpo a corpo)',E(P,"(()=>{const f=clone(minhaFicha());f.sis='2014';f.classes=[{c:'barbaro',n:13,sk:''}];const x={nome:'Machado grande',base:'Machado grande',tipo:'cortante',dado:'1d12'};const c=calc(f),k=contaDoAtaque(f,x,c);return extrasDoAtaque(f,c,x,k).cx||String(k.dmg)})()")=='2d12c')
+    ok('Crítico Brutal: não vale à distância',E(P,"(()=>{const f=clone(minhaFicha());f.sis='2014';f.classes=[{c:'barbaro',n:13,sk:''}];const x={nome:'Arco longo',base:'Arco longo',tipo:'perfurante',dado:'1d8',flag:'r'};const c=calc(f),k=contaDoAtaque(f,x,c);return extrasDoAtaque(f,c,x,k).cx||''})()")=='')
     # Invocar Fera: escolhe a forma, cria o espírito com a ficha do círculo e some quando a concentração acaba
     E(P,"OBJETOS_DA_MESA.m.forEach((o,k)=>{if(o.tipo==='sv')OBJETOS_DA_MESA.m.delete(k)});const f=minhaFicha();f.magias=[...(f.magias||[]),{nome:'Invocar Fera',nv:2}];f.conc='Invocar Fera';save(f)");W(300)
     E(P,"criaInvocacao(minhaFicha(),3,'invocar fera',null,'Invocar Fera')");W(500)
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     inv=E(P,"JSON.stringify([...MAPA.toks.values()].filter(t=>t.dados&&t.dados.invMag).map(t=>({id:t.id,d:t.dados})))")
     iv=json.loads(inv)
     ok('Invocar Fera (3º): espírito com CA 14, 35 PV e Dilacerar 1d8+7',len(iv)==1 and iv[0]['d']['ca']==14 and iv[0]['d']['hp']==35 and iv[0]['d']['mon']['ac'][0]['dano']=='1d8+7',inv[:300])
-    ok('Invocar Fera: ataque com o bônus de magia de quem conjurou',iv and iv[0]['d']['mon']['ac'][0]['atk']==E(P,"spStats(minhaFicha(),calc(minhaFicha()),{}).atk"))
+    ok('Invocar Fera: ataque com o bônus de magia de quem conjurou',iv and iv[0]['d']['mon']['ac'][0]['atk']==E(P,"contaDaMagia(minhaFicha(),calc(minhaFicha()),{}).atk"))
     E(G,"gravaObjeto({id:'ini-'+SESSAO.id,tipo:'ini',dados:{on:true,vez:'',r:1}})");E(P,"gravaObjeto({id:'ie-'+SESSAO.id+'-ana',tipo:'ie',dono:'ana',dados:{n:'Lia',v:20,d:2,tok:'tA',u:'ana'}})");W(1200)
     E(P,"criaInvocacao(minhaFicha(),3,'invocar fera','Ar','Invocar Fera')");W(1200)
     ie=E(P,"JSON.stringify(entradasDaIniciativa().map(e=>[e.dados.n,e.dados.v,e.dados.tok]))")
@@ -149,7 +149,7 @@ with sync_playwright() as p:
     ok('conjurar de novo troca o espírito em vez de criar outro',len(json.loads(E(P,"JSON.stringify([...MAPA.toks.values()].filter(t=>t.dados&&t.dados.invMag).map(t=>t.id))")))==1 and E(P,"[...MAPA.toks.values()].find(t=>t.dados&&t.dados.invMag).dados.hp")==25)
     E(P,"const t=[...MAPA.toks.values()].find(t=>t.dados&&t.dados.invMag);mpDadosSalva(t,{ts:0});const f=minhaFicha();f.conc='';save(f)");W(400);E(P,"concMinha()");W(1500)
     ok('espírito some quando a concentração acaba',len(json.loads(E(P,"JSON.stringify([...MAPA.toks.values()].filter(t=>t.dados&&t.dados.invMag).map(t=>t.id))")))==0)
-    ok('as 9 invocações montam uma ficha válida em todas as formas',E(P,"Object.keys(INV_MAG).every(k=>Object.keys(INV_MAG[k].formas).every(fm=>{const m=invMon(k,fm,9,{atk:7});return m.ca>10&&m.pv>0&&m.ac.length&&m.ac.every(a=>/^\\d+d\\d+\\+\\d+$/.test(a.dano)&&a.td&&a.td!=='*')}))"))
+    ok('as 9 invocações montam uma ficha válida em todas as formas',E(P,"Object.keys(MAGIAS_DE_INVOCAR).every(k=>Object.keys(MAGIAS_DE_INVOCAR[k].formas).every(fm=>{const m=invMon(k,fm,9,{atk:7});return m.ca>10&&m.pv>0&&m.ac.length&&m.ac.every(a=>/^\\d+d\\d+\\+\\d+$/.test(a.dano)&&a.td&&a.td!=='*')}))"))
     # Subclasses de 2024 (leva 1 da auditoria)
     dx=lambda cl,sk,n,idx:E(P,"(()=>{const f=clone(minhaFicha());f.sis='2024';f.classes=[{c:'%s',n:%d,sk:'%s'}];const d=danosExtras(f,calc(f)).find(o=>o.id==='%s');return d?JSON.stringify({e:d.e,g:d.gasta||''}):''})()"%(cl,n,sk,idx))
     ok('Golpes Temíveis: 1d4 no 3º e 1d6 no 11º',json.loads(dx('patrulheiro','feerico',3,'temiveis') or '{}').get('e')=='1d4' and json.loads(dx('patrulheiro','feerico',11,'temiveis') or '{}').get('e')=='1d6')
@@ -161,9 +161,9 @@ with sync_playwright() as p:
     E(P,"act.iranat()");W(900);sv=E(P,"JSON.stringify([...OBJETOS_DA_MESA.m.values()].filter(o=>o.tipo==='sv').map(o=>o.dados))")
     ok('Ira da Natureza: FOR ou contido, repetindo no fim do turno',E(P,"+(fichaAberta().res.canal_p||0)")==1 and '"at":"for"' in sv and 'contido' in sv and '"rep"' in sv,sv[:300])
     E(P,"OBJETOS_DA_MESA.m.forEach((o,k)=>{if(o.tipo==='sv')OBJETOS_DA_MESA.m.delete(k)});const f=minhaFicha();f.classes=[{c:'clerigo',n:3,sk:'vida'}];f.magias=[{nome:'Curar Ferimentos',nv:1}];f.slots={};save(f);MAPA.alvos=new Set(['tA'])");W(400)
-    E(P,"doCast(0,'slot',1)");W(600);dp=E(P,"JSON.stringify(MAPA.dnPend||{})")
+    E(P,"conjuraMagia(0,'slot',1)");W(600);dp=E(P,"JSON.stringify(MAPA.dnPend||{})")
     ok('Discípulo da Vida: a cura soma 2 + círculo',('Discípulo' in P.locator('#toast').inner_text()) and json.loads(dp).get('v',0)>=3 and not json.loads(dp).get('cv'),dp)
-    E(P,"const f=minhaFicha();f.classes=[{c:'clerigo',n:6,sk:'vida'}];f.slots={};save(f)");W(300);E(P,"doCast(0,'slot',2)");W(600)
+    E(P,"const f=minhaFicha();f.classes=[{c:'clerigo',n:6,sk:'vida'}];f.slots={};save(f)");W(300);E(P,"conjuraMagia(0,'slot',2)");W(600)
     ok('Curandeiro Abençoado (6º): marca a cura de volta para o clérigo',json.loads(E(P,"JSON.stringify(MAPA.dnPend||{})")).get('cv')==4)
     ok('Integridade do Corpo: o botão do dado gasta e cura',E(P,"!!RES_USA.sb_int&&RES_USA.sb_int.k==='cura'"))
     # Assassinar (1ª rodada) e Técnica da Mão Aberta
@@ -213,7 +213,7 @@ with sync_playwright() as p:
     E(P,"const f=minhaFicha();f.classes=[{c:'patrulheiro',n:2,sk:''}];f.dmgX={};f.marcaAlvo=null;f.armas=[{nome:'Espada longa',dado:'1d8',tipo:'cortante'}];save(f);idDaFichaAberta=f.id");W(400)
     E(P,"MAPA.alvos=new Set(['tU']);act.dxtog({dataset:{v:'marca'}});minhaFicha().conc='Marca do Caçador'");W(600)
     ok('marca guarda o alvo',E(P,"minhaFicha().marcaAlvo")=='tU')
-    X="(()=>{const f=fichaAberta(),c=calc(f),x=f.armas[0];return xtraDe(f,c,x,contaDoAtaque(f,x,c)).labs.join()})()"
+    X="(()=>{const f=fichaAberta(),c=calc(f),x=f.armas[0];return extrasDoAtaque(f,c,x,contaDoAtaque(f,x,c)).labs.join()})()"
     com=E(P,X);E(P,"MAPA.alvos=new Set(['tA'])");sem=E(P,X)
     ok('dado da marca só contra o alvo marcado','Marca' in com and 'Marca' not in sem,[com,sem])
     E(P,"const f=minhaFicha();f.classes=[{c:'ladino',n:5,sk:''}];save(f)");W(400)

@@ -1,5 +1,5 @@
 /* ================= INÍCIO ================= */
-const subOpts = (cl, sel, f) =>
+const opcoesDeSubclasse = (cl, sel, f) =>
   `<option value="">— escolher —</option>` +
   opcoesComSelo(
     Object.entries(REGRAS_DND.SUB[cl] || {}).filter(([k, v]) => pacoteLiberado(f, v) || k === sel),
@@ -7,7 +7,7 @@ const subOpts = (cl, sel, f) =>
     f
   ) +
   `<option value="custom"${sel === 'custom' ? ' selected' : ''}>Outra / homebrew…</option>`;
-const subNome = (cl, sk, txt) =>
+const nomeDaSubclasse = (cl, sk, txt) =>
   sk && sk !== 'custom' && REGRAS_DND.SUB[cl] && REGRAS_DND.SUB[cl][sk] ? REGRAS_DND.SUB[cl][sk].n : sk === 'custom' ? txt || '' : '';
 const classLine = f => f.classes.map(c => `${CLASSES[c.c].n} ${c.n}`).join(' · ');
 let fichaQ = '';
@@ -18,16 +18,16 @@ const fichaOrd = () => {
     return 'manual';
   }
 };
-const FD = {};
+const arrasteDeFicha = {};
 document.addEventListener('pointerdown', e => {
   const h = e.target.closest && e.target.closest('.fcdrag');
   if (!h) return;
   e.preventDefault();
   const card = h.closest('.fc');
   if (!card) return;
-  FD.el = card;
-  FD.id = h.dataset.drag;
-  FD.moved = false;
+  arrasteDeFicha.el = card;
+  arrasteDeFicha.id = h.dataset.drag;
+  arrasteDeFicha.moved = false;
   card.classList.add('arrastando');
   document.body.classList.add('arrastandoFc');
   try {
@@ -35,23 +35,23 @@ document.addEventListener('pointerdown', e => {
   } catch (x) {}
 });
 document.addEventListener('pointermove', e => {
-  if (!FD.el) return;
+  if (!arrasteDeFicha.el) return;
   const alvo = document.elementFromPoint(e.clientX, e.clientY),
     c = alvo && alvo.closest && alvo.closest('#lista .fc');
-  if (!c || c === FD.el) return;
+  if (!c || c === arrasteDeFicha.el) return;
   const r = c.getBoundingClientRect(),
     depois =
       e.clientY > r.top + r.height / 2 ||
       (e.clientY > r.top && e.clientX > r.left + r.width / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 2);
-  c.parentNode.insertBefore(FD.el, depois ? c.nextSibling : c);
-  FD.moved = true;
+  c.parentNode.insertBefore(arrasteDeFicha.el, depois ? c.nextSibling : c);
+  arrasteDeFicha.moved = true;
 });
 function fdFim() {
-  if (!FD.el) return;
-  FD.el.classList.remove('arrastando');
+  if (!arrasteDeFicha.el) return;
+  arrasteDeFicha.el.classList.remove('arrastando');
   document.body.classList.remove('arrastandoFc');
-  const mov = FD.moved;
-  FD.el = null;
+  const mov = arrasteDeFicha.moved;
+  arrasteDeFicha.el = null;
   if (!mov) return;
   [...document.querySelectorAll('#lista .fc')].forEach((c, i) => {
     const f = fichas[c.dataset.id];
@@ -85,7 +85,9 @@ function corFicha(f) {
 function avFicha(f) {
   return (
     `<span class="av" aria-hidden="true"${corDoAnel(f) ? ` style="border-color:${corDoAnel(f)}"` : ''}>` +
-    (f.foto ? `<img src="${f.foto}" alt=""${fotoP(f) ? ` style="${fotoEst(f)}"` : ''}>` : esc((String(f.nome || '?').trim()[0] || '?').toUpperCase())) +
+    (f.foto
+      ? `<img src="${f.foto}" alt=""${enquadramentoDaFoto(f) ? ` style="${estiloDaFoto(f)}"` : ''}>`
+      : esc((String(f.nome || '?').trim()[0] || '?').toUpperCase())) +
     `</span>`
   );
 }
@@ -102,7 +104,7 @@ function retPinta(L) {
   if (!el) return;
   L = L || fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA && (meuId ? f.dono === meuId : !f.dono)));
   const f = L.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
-  const mesaAberta = SESSAO && usuarioLogado && sesMundo(SESSAO) === modoDoSite();
+  const mesaAberta = SESSAO && usuarioLogado && mundoDaMesa(SESSAO) === modoDoSite();
   const botaoDaMesa = mesaAberta ? `<a class="btn big mesab" href="#sessao">🎲<span>Voltar à mesa ${esc(SESSAO.nome || '')}</span></a>` : '';
   el.hidden = !f && !mesaAberta;
   /* sem ficha neste sistema (o caso comum do mestre), a mesa aberta ainda ganha o botão de voltar */

@@ -192,7 +192,7 @@ function cpRenderFicha() {
     `${FRB ? '' : faixaDaFichaHTML(f)}` +
     (FRB ? '' : `<div class="row" style="justify-content:flex-end">${fhBt(f)}</div>`) +
     `<section class="cphead${FRB ? '' : ' cphead-lado'}">` +
-    (`<div class="cpid"><div class="cpidl">${f.foto ? fotoImg(f, `--anel:${corDoAnel(f) || 'var(--gold)'}`, 'cpav') : ''}` +
+    (`<div class="cpid"><div class="cpidl">${f.foto ? imagemDaFoto(f, `--anel:${corDoAnel(f) || 'var(--gold)'}`, 'cpav') : ''}` +
       `${cpCampoHTML('nome', f.nome, { ph: 'Nome do personagem', lab: 'Nome', st: 'font:700 clamp(22px,5vw,32px)/1.2 var(--ff)' })}</div>` +
       (x.apar.apelido ? `<p class="cpalias">“${esc(x.apar.apelido)}”</p>` : '') +
       `

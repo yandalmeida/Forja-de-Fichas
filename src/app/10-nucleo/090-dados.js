@@ -164,7 +164,7 @@ function rolaD20(label, bonus, extra) {
           c: extra.alc ? extra.alc.t === 'cac' && !(src && !extra.oa && tokMetros(src, t) > extra.alc.n + 0.01) : src ? tokMetros(src, t) <= 3 : null
         };
         let dup = '';
-        if (n !== 1 && (hit || desc) && regraLigada('efx')) dup = efDesvia(t, src, tot);
+        if (n !== 1 && (hit || desc) && regraLigada('efx')) dup = imagemDesvia(t, src, tot);
         const ok = n !== 1 && (hit || desc) && !dup,
           c = ok && (n >= ct || VA[k].crit);
         if (ok) hits.push(t.id);
@@ -191,7 +191,7 @@ function rolaD20(label, bonus, extra) {
         const L = alv.filter(t => tokMetros(src, t) <= alcDe(src) + 0.01).map(t => t.id);
         if (L.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...L])] });
       }
-      efAtacou(src, alv, false);
+      efeitosDeQuemAtacou(src, alv, false);
       if (extra.oa && src && hits.length && temTalento(infoDoToken(src).f, ['sentinela', 'sentinela14']))
         condPede(hits, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
     }, 0);
@@ -200,7 +200,7 @@ function rolaD20(label, bonus, extra) {
       const H = hits.filter(id => !fora.includes(id));
       H.forEach(id => {
         const t = MAPA.toks.get(id);
-        if (t) efRevida(t, src, ATQ[id].c);
+        if (t) efeitoRevida(t, src, ATQ[id].c);
       });
       if ((extra.cond || extra.ef) && H.length) condPede(H, extra.cond || [], extra.efn || label, extra.ef);
       if (src)
@@ -214,7 +214,7 @@ function rolaD20(label, bonus, extra) {
           mstAplica(extra.mst, src, alv, H);
         } catch (e) {}
       if (src)
-        atkReage(
+        reacoesAoAtaque(
           src,
           alv.map(t => t.id),
           H
@@ -223,7 +223,7 @@ function rolaD20(label, bonus, extra) {
     let acL = [];
     try {
       if (hits.length && src && regraLigada('rea'))
-        acL = acQuem(src, hits, ATQ, {
+        acL = quemReageACa(src, hits, ATQ, {
           s: src.id,
           tipo: extra.tipo || (after && after.tipo) || '',
           de: label
@@ -233,7 +233,7 @@ function rolaD20(label, bonus, extra) {
         });
     } catch (e) {}
     const acId = acL.length ? 'ac' + uid() : '';
-    if (acId) setTimeout(() => acAbre(acId, acL, label, depois), 0);
+    if (acId) setTimeout(() => esperaReacaoDeCa(acId, acL, label, depois), 0);
     else setTimeout(() => depois([]), 0);
     critN = cr.length > 0 && cr.length === hits.length;
     if (nat >= ct && !hits.length) critN = true;
@@ -296,7 +296,7 @@ function rolaD20(label, bonus, extra) {
           );
       }
     }
-  } else if (src) setTimeout(() => efAtacou(src, [], false), 0);
+  } else if (src) setTimeout(() => efeitosDeQuemAtacou(src, [], false), 0);
   show({
     label: label + (mix ? '' : m === 1 ? ' · vantagem' : m === -1 ? ' · desvantagem' : '') + (extra.disMotivo && m === -1 ? ' (' + extra.disMotivo + ')' : ''),
     total: nat + bonus,
@@ -316,19 +316,19 @@ function rolaLivre(label, expr, crit) {
   }
 }
 let relogioDoAviso;
-const optL = sis => (sis === '2014' ? OPC.filter(p => p !== 'yan' && !PACOTES_2024.includes(p)) : OPC);
-const PKO = {};
+const livrosDaEdicao = sis => (sis === '2014' ? OPC.filter(p => p !== 'yan' && !PACOTES_2024.includes(p)) : OPC);
+const livrosAbertos = {};
 document.addEventListener(
   'toggle',
   e => {
     const t = e.target;
-    if (t && t.dataset && t.dataset.pko) PKO[t.dataset.pko] = t.open;
+    if (t && t.dataset && t.dataset.pko) livrosAbertos[t.dataset.pko] = t.open;
   },
   true
 );
-const packTodos = (v, sis) => (v === '1' ? [...optL(sis)] : v === 'of' ? optL(sis).filter(p => seloDe(p) === 'of') : []);
+const packTodos = (v, sis) => (v === '1' ? [...livrosDaEdicao(sis)] : v === 'of' ? livrosDaEdicao(sis).filter(p => seloDe(p) === 'of') : []);
 function packChips(packs, sis, a) {
-  const L = optL(sis),
+  const L = livrosDaEdicao(sis),
     G = [
       ...(sis === '2014' ? [] : [['Oficiais de 2024', PACOTES_2024]]),
       [sis === '2014' ? 'Oficiais' : 'Oficiais de 2014 (adaptados)', PACOTES_2014],
@@ -341,7 +341,7 @@ function packChips(packs, sis, a) {
     `</div>${G.map(([n, P], i) => {
       const q = P.filter(p => packs.includes(p)).length;
       return (
-        `<details data-pko="${i}${sis}"${PKO[i + sis] ? ' open' : ''}><summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span>` +
+        `<details data-pko="${i}${sis}"${livrosAbertos[i + sis] ? ' open' : ''}><summary>${n} <span class="mute">${q ? q + ' de ' : ''}${P.length}</span>` +
         `</summary><div class="row" style="gap:8px">${P.map(p => `<button class="chip ${packs.includes(p) ? 'on' : ''}" data-a="${a}" data-v="${p}" aria-pressed="${packs.includes(p)}">${esc(nomeDoPacote(p))}</button>`).join('')}</div>` +
         `</details>`
       );
@@ -349,11 +349,11 @@ function packChips(packs, sis, a) {
   );
 }
 function allBtn(packs, sis, a) {
-  const all = optL(sis).every(p => packs.includes(p));
+  const all = livrosDaEdicao(sis).every(p => packs.includes(p));
   return `<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}" data-v="${all ? 0 : 1}">${all ? 'Desmarcar todos' : 'Selecionar todos'}</button>`;
 }
 /* Inspiração de Bardo: o bardo dá o dado a um aliado (efeito com bi no token); o aliado soma depois de uma rolagem de d20 */
-let INSP_ULT = null;
+let ultimaInspiracao = null;
 function biMeu() {
   const t = typeof tokDaFicha === 'function' && tokDaFicha();
   return (t && efeitosDoToken(t).find(e => e.bi)) || null;
@@ -404,7 +404,7 @@ function show(r) {
   {
     const bi = SESSAO && r.nat != null && typeof r.total === 'number' && biMeu();
     if (bi) {
-      INSP_ULT = { l: r.label, t: r.total };
+      ultimaInspiracao = { l: r.label, t: r.total };
       const d = document.createElement('div');
       d.className = 'row';
       d.style.cssText = 'justify-content:center;margin-top:8px';

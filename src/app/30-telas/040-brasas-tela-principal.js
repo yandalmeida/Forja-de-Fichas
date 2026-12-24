@@ -23,7 +23,7 @@ function brPode() {
   return (
     ((view === 'inicio' && modoDoSite() === 'dnd') || view === 'entrada' || (view === 'novidades' && visitante)) &&
     !document.hidden &&
-    !brQuieto() &&
+    !semAnimacao() &&
     fundoLigado() &&
     !$('#loginTela')
   );
@@ -70,7 +70,7 @@ function brMede() {
   c.width = Math.round(BRASAS.w * BRASAS.k);
   c.height = Math.round(BRASAS.h * BRASAS.k);
 }
-function brNasce(p, meio) {
+function nasceBrasa(p, meio) {
   const sob = Math.random() < 0.45,
     d = $('#d20wrap').getBoundingClientRect();
   p.x = sob && d.width ? d.left + d.width * (Math.random() * 1.3 - 0.15) : Math.random() * BRASAS.w;
@@ -90,7 +90,7 @@ function brNasce(p, meio) {
 function brPasso(t) {
   BRASAS.raf = 0;
   if (!brPode()) {
-    brPara();
+    paraFundo();
     return;
   }
   BRASAS.raf = requestAnimationFrame(brPasso);
@@ -105,7 +105,7 @@ function brPasso(t) {
   BRASAS.i += (al - BRASAS.i) * Math.min(1, dt * (al < 1 ? 2.2 : 1.6));
   const vivas = Math.round(BRASAS.n * BRASAS.i);
   let j = 0;
-  while (al && BRASAS.ps.length < vivas) BRASAS.ps.push(brNasce({}, false));
+  while (al && BRASAS.ps.length < vivas) BRASAS.ps.push(nasceBrasa({}, false));
   BRASAS.ps = BRASAS.ps.filter(p => !(p.t >= p.d && (p.so || al === 0 || BRASAS.ps.length > Math.max(BRASAS.n, vivas))));
   for (const p of BRASAS.ps) {
     const cabe = j++ < vivas;
@@ -113,7 +113,7 @@ function brPasso(t) {
     p.t += dt;
     if (p.t >= p.d) {
       if (!cabe || p.so || al === 0) continue;
-      brNasce(p);
+      nasceBrasa(p);
     }
     p.y -= p.v * dt * (BRASAS.i > 1 ? 1 + (BRASAS.i - 1) * 0.35 : 1);
     const q = p.t / p.d,
@@ -124,7 +124,7 @@ function brPasso(t) {
   }
   x.globalAlpha = 1;
 }
-function brPara() {
+function paraFundo() {
   if (BRASAS.raf) cancelAnimationFrame(BRASAS.raf);
   BRASAS.raf = 0;
   $('#brasas').classList.remove('on');
@@ -134,25 +134,25 @@ function iniciaFundo() {
     modo = naForja() ? 'dnd' : modoDoSite(),
     cp = modo === 'cpr',
     sw = modo === 'sw5e';
-  b.hidden = brQuieto();
+  b.hidden = semAnimacao();
   const efeito = cp ? 'a chuva neon' : sw ? 'as estrelas' : 'as brasas animadas';
   b.textContent = (fundoLigado() ? 'Desligar ' : 'Ligar ') + efeito;
   /* cada modo tem o seu fundo animado: a chuva do Cyberpunk fica em 90-cyberpunk, o céu do SW5e em 95-sw5e */
   if (!sw && typeof ceuPara === 'function') ceuPara();
   if (sw) {
-    brPara();
+    paraFundo();
     if (typeof cfPara === 'function') cfPara();
     if (typeof ceuIni === 'function') ceuIni();
     return;
   }
   if (cp) {
-    brPara();
+    paraFundo();
     if (typeof cfIni === 'function') cfIni();
     return;
   }
   if (typeof cfPara === 'function') cfPara();
   if (!brPode()) {
-    brPara();
+    paraFundo();
     return;
   }
   const esc = brEscuro();
@@ -162,7 +162,7 @@ function iniciaFundo() {
   }
   brMede();
   const n = FUNDO_LEVE ? 16 : Math.round(Math.max(22, Math.min(76, (BRASAS.w * BRASAS.h) / 14000)));
-  while (BRASAS.ps.length < n) BRASAS.ps.push(brNasce({}, true));
+  while (BRASAS.ps.length < n) BRASAS.ps.push(nasceBrasa({}, true));
   BRASAS.ps.length = n;
   BRASAS.n = n;
   BRASAS.i = brAlvo();

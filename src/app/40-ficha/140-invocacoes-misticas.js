@@ -1,8 +1,8 @@
 /* ================= INVOCAÇÕES MÍSTICAS ================= */
-function invBruxo(f) {
+function classeDeBruxo(f) {
   return f.classes.find(x => x.c === 'bruxo');
 }
-function invPk(f, x) {
+function invocacaoDaEdicao(f, x) {
   if (x.pk === 'phb') return true;
   if (f.sis === 'hb') return true;
   return pacoteLiberado(f, { pk: x.pk }, true) || pacoteLiberado(f, { pk: x.pk + '14' }, true);
@@ -26,7 +26,7 @@ function invPorque(f, k, x, n) {
   if (x.pacto && !ps.has(x.pacto)) return PACTOS[x.pacto];
   if (x.inv && !tem.includes(x.inv)) return 'requer ' + window.INV[x.inv].n;
   if (x.pat) {
-    const b = invBruxo(f);
+    const b = classeDeBruxo(f);
     if (!b || !new RegExp(x.pat + '$').test(b.sk || '')) return 'patrono Bruxa-Rainha';
   }
   if (x.pacto0 && ps.size && !ps.has(x.pacto0)) return 'já tem outro pacto';
@@ -34,7 +34,7 @@ function invPorque(f, k, x, n) {
   return '';
 }
 function invHTML(f, c) {
-  const b = invBruxo(f);
+  const b = classeDeBruxo(f);
   if (!b) return '';
   const n = +b.n,
     max = window.INV_N(f.sis, n);
@@ -43,7 +43,7 @@ function invHTML(f, c) {
   const pac =
     f.sis !== '2024' && n >= 3
       ? `<div style="margin-bottom:10px"><label>Dádiva do Pacto</label><div class="chips">${['lamina', 'corrente', 'tomo']
-          .concat(invPk(f, { pk: 'tce' }) ? ['talisma'] : [])
+          .concat(invocacaoDaEdicao(f, { pk: 'tce' }) ? ['talisma'] : [])
           .map(k => `<button class="chip ${f.pacto === k ? 'on' : ''}" data-a="setpacto" data-v="${k}">${PACTOS[k]}</button>`)
           .join('')}</div>` + `</div>`
       : '';
@@ -64,7 +64,7 @@ function invHTML(f, c) {
       const e = x.fx || {},
         bad = invPorque({ ...f, inv: f.inv.filter((_, j) => j !== i) }, k.split('#')[0], x, n);
       return (
-        `<div class="wp"><div><b>${esc(x.n)}</b>${x.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(PACKS[x.pk] || x.pk)}</span>` : ''}<small` +
+        `<div class="wp"><div><b>${esc(x.n)}</b>${x.pk !== 'phb' ? ` <span class="mute" style="font-size:13px">${esc(NOME_DOS_PACOTES[x.pk] || x.pk)}</span>` : ''}<small` +
         (` class="mute" style="display:block">${esc(x.r)}</small>` +
           (e.mag
             ? `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><small style="color:var(--sup)">À vontade:</small>` +

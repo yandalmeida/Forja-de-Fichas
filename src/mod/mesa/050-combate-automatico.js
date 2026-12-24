@@ -19,10 +19,10 @@ function contaAtq(n, t, lv) {
   if (q && (m = t.match(/\((três|quatro|cinco|seis) no (\d+)º\)/i)) && lv >= +m[2]) q = Math.max(q, NUMERO_POR_EXTENSO[m[1].toLowerCase()]);
   return q;
 }
-const ATQI = {};
+const ataquesEmCache = {};
 function ataquesPorAcao(f) {
   const k = f.id + '|' + (f.updatedAt || 0) + '|' + (f.nAtk || '') + '|' + (f.armas || []).length + '|' + (f.conc || ''); // a concentração muda os ataques bônus (Aljava Veloz)
-  if (ATQI[f.id] && ATQI[f.id].k === k) return ATQI[f.id].v;
+  if (ataquesEmCache[f.id] && ataquesEmCache[f.id].k === k) return ataquesEmCache[f.id].v;
   const v14 = f.sis === '2014',
     lvT = nivelDaFicha(f),
     L = [],
@@ -41,7 +41,7 @@ function ataquesPorAcao(f) {
     }
   });
   (f.feats || []).forEach(z => {
-    if (caracteristicaVale(f, z)) L.push([z.n, z.t, feNivel(f, z)]);
+    if (caracteristicaVale(f, z)) L.push([z.n, z.t, nivelParaCaracteristica(f, z)]);
   });
   (f.inv || []).forEach(z => {
     const I = (window.INV || {})[String(z).split('#')[0]];
@@ -74,7 +74,7 @@ function ataquesPorAcao(f) {
   if (qt > 1) {
     let ta = false;
     try {
-      ta = !v14 && Lv.some(w => /talho/i.test(JSON.stringify(maestDe(f, w.nome, w) || '')));
+      ta = !v14 && Lv.some(w => /talho/i.test(JSON.stringify(maestriaDaArma(f, w.nome, w) || '')));
     } catch (e) {}
     if (ta) {
       n++;
@@ -94,10 +94,10 @@ function ataquesPorAcao(f) {
     de = 'ajustado na ficha';
   }
   const v = { n, de, bo: bo.slice(0, 5) };
-  ATQI[f.id] = { k, v };
+  ataquesEmCache[f.id] = { k, v };
   return v;
 }
-const nAtaques = f => ataquesPorAcao(f).n;
+const quantosAtaques = f => ataquesPorAcao(f).n;
 /* monstros: soma o que está em Ataques Múltiplos */
 function ataquesDoMonstro(m) {
   const multi = a => /ataques? m[uú]ltiplos|multiataque/i.test(a.n || '');
@@ -116,7 +116,7 @@ const temRecarga = (f, w) =>
   !/ignora (a )?recarga|sem recarga/i.test(w.obs || '') &&
   !(temTalento(f, ['besteiro', 'besta14']) && /besta/i.test(armaBase(w) || w.nome)) &&
   !(temTalento(f, ['t_atirador', 't_atirador_14']) && /pistola|mosquete|rifle|arma de fogo/i.test((armaBase(w) || '') + ' ' + w.nome));
-function recMarca(g, f, w) {
+function marcaRecarga(g, f, w) {
   const t = tokDaFicha();
   if (!g || !t || !idDoTurnoAtual(t) || (g.tp !== 'atk' && g.tp !== 'atkc')) return;
   const a = g.tp === 'atkc' ? economiaDe(t).rcs || [] : [],
@@ -130,8 +130,8 @@ const tamPos = t => {
     const x = +t.tam || 1;
     return x < 1 ? 0 : x < 2 ? 1 : x < 3 ? 2 : x < 4 ? 3 : 4;
   },
-  movArr = t => ctPreso(t).some(x => tamPos(t) - tamPos(x) < 2);
-const movK = t => 1 + (condicoesDe(t).includes('caido') ? 1 : 0) + (movArr(t) ? 1 : 0);
+  movArr = t => quemEstaPresoPor(t).some(x => tamPos(t) - tamPos(x) < 2);
+const custoDoPasso = t => 1 + (condicoesDe(t).includes('caido') ? 1 : 0) + (movArr(t) ? 1 : 0);
 /* trechos do caminho: P = pontos já marcados, do começo até a última curva */
 const movSegs = (t, x0, y0, P) => {
   const L =
@@ -175,8 +175,8 @@ function dragPonto() {
   D.sx = q.x;
   D.sy = q.y;
   if (D.r !== undefined && isFinite(D.r)) {
-    D.r = movRaio(t, D.gasto);
-    movCaixa({ r: D.r, x0: D.sx, y0: D.sy }, t);
+    D.r = alcanceDoMovimento(t, D.gasto);
+    caixaDeMovimento({ r: D.r, x0: D.sx, y0: D.sy }, t);
   }
   if (navigator.vibrate)
     try {
@@ -193,15 +193,15 @@ function dragLimpa() {
   D.sy = D.y0;
   D.gasto = 0;
   if (D.r !== undefined && isFinite(D.r)) {
-    D.r = movRaio(t);
-    movCaixa({ r: D.r, x0: D.sx, y0: D.sy }, t);
+    D.r = alcanceDoMovimento(t);
+    caixaDeMovimento({ r: D.r, x0: D.sx, y0: D.sy }, t);
   }
   mpReguaRender();
 }
 /* quem está agarrado vai junto */
 function levaPreso(t, dx, dy) {
   if (Math.hypot(dx, dy) < 1) return;
-  ctPreso(t).forEach(x => {
+  quemEstaPresoPor(t).forEach(x => {
     if (podeMexerNoToken(x)) segue(x, dx, dy);
     else condPede([x.id], [], 'Arrastado por ' + infoDoToken(t).nome, { src: t.id, seg: [Math.round(dx), Math.round(dy)] });
   });
@@ -425,7 +425,7 @@ async function corcelCria(f, lv, tipo) {
     try {
       const cc = calc(f),
         sp = (f.magias || []).find(m => /^(encontrar montaria|find steed)$/i.test(String(m.nome || '').trim())) || { cls: 'paladino' };
-      st = spStats(f, cc, sp);
+      st = contaDaMagia(f, cc, sp);
     } catch (e) {}
     ex = {
       corTipo: tipo,
@@ -590,7 +590,7 @@ function medoDe(t, S) {
 const movDist = (t, x0, y0, x1 = t.x, y1 = t.y) => {
   const q = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / tamanhoDaCelula(),
     n = Math.abs(q - Math.round(q)) < 0.12 ? Math.round(q) : q;
-  return (n * movK(t) + difExtra(t, x0, y0, x1, y1)) * (+gradeDoMapa().m || 1.5);
+  return (n * custoDoPasso(t) + difExtra(t, x0, y0, x1, y1)) * (+gradeDoMapa().m || 1.5);
 };
 async function gravaMovimento(t) {
   posicionaToken(t);
@@ -599,12 +599,12 @@ async function gravaMovimento(t) {
   if (r && r.error) sesAvisoTxt('Não foi possível mover: ' + r.error.message);
 }
 /* até onde o token pode ser arrastado agora, em pixels (Infinity = sem limite) */
-function movRaio(t, ja = 0) {
+function alcanceDoMovimento(t, ja = 0) {
   if (!t || !limiteDeAcoesLigado() || !economiaLigada(t) || !iniVezTok(t) || (SESSAO.souMestre && t.membro && t.membro !== usuarioLogado.id)) return Infinity;
-  const q = Math.max(0, limiteDeMovimento(t) - (+economiaDe(t).mv || 0) - ja) / (+gradeDoMapa().m || 1.5) / movK(t);
+  const q = Math.max(0, limiteDeMovimento(t) - (+economiaDe(t).mv || 0) - ja) / (+gradeDoMapa().m || 1.5) / custoDoPasso(t);
   return (gradeDoMapa().on && gradeImantada() ? Math.floor(q + 0.02) : q) * tamanhoDaCelula();
 }
-function movCaixa(d, t) {
+function caixaDeMovimento(d, t) {
   let b = $('#movBox');
   if (!d || !isFinite(d.r)) {
     if (b) b.remove();
@@ -646,7 +646,7 @@ function movConta(t, x0, y0, P) {
     lim = limiteDeMovimento(t),
     ja = +e.mv || 0,
     ini = e.x0 == null ? { x0, y0 } : {};
-  const oaL = [...new Set(S.flatMap(s => oaQuem(t, ...s)))],
+  const oaL = [...new Set(S.flatMap(s => quemTemOportunidade(t, ...s)))],
     cabe =
       alheio ||
       (SESSAO.souMestre && !limiteDeAcoesLigado()) ||
@@ -664,8 +664,8 @@ function movConta(t, x0, y0, P) {
       `<h3>⚡ Isso provoca ataque de oportunidade</h3><p>Você sai do alcance de <b>${oaL.map(E => esc(nomeVisto(E))).join(', ')}</b>, que pode` +
         ` atacar com a reação.</p>` +
         (`<div style="display:grid;gap:8px"><button class="btn pri" data-a="movok" data-v="oa">Mover mesmo assim</button>` +
-          ((temAcaoSobrando(e) || acRapida(t, 'des') === 'bo') && !incapacitadoPor(t)
-            ? '<button class="btn" data-a="movok" data-v="des">💨 Desengajar antes (gasta a ação' + (acRapida(t, 'des') === 'bo' ? ' bônus' : '') + ')</button>'
+          ((temAcaoSobrando(e) || caRapida(t, 'des') === 'bo') && !incapacitadoPor(t)
+            ? '<button class="btn" data-a="movok" data-v="des">💨 Desengajar antes (gasta a ação' + (caRapida(t, 'des') === 'bo' ? ' bônus' : '') + ')</button>'
             : '') +
           `<button` +
           ` class="btn ghost" data-a="fechamodal">Cancelar</button>`) +
@@ -693,7 +693,7 @@ function movConta(t, x0, y0, P) {
   const V = deslocamentoDe(t),
     x = t.x,
     y = t.y,
-    dash = V.v > 0 && (temAcaoSobrando(e) || acRapida(t, 'dash') === 'bo') && !incapacitadoPor(t) && ja + d <= lim + V.v + 0.05;
+    dash = V.v > 0 && (temAcaoSobrando(e) || caRapida(t, 'dash') === 'bo') && !incapacitadoPor(t) && ja + d <= lim + V.v + 0.05;
   t.x = x0;
   t.y = y0;
   posicionaToken(t);
@@ -711,7 +711,7 @@ function movConta(t, x0, y0, P) {
           ? '<button class="btn pri" data-a="movok" data-v="dash">🏃 Usar ' +
             (mesaEhCyberpunk(SESSAO) ? 'Correr' : 'Disparada') +
             ' (gasta a ação' +
-            (acRapida(t, 'dash') === 'bo' ? ' bônus' : '') +
+            (caRapida(t, 'dash') === 'bo' ? ' bônus' : '') +
             ')</button>'
           : '') +
         (SESSAO.souMestre || !limiteDeAcoesLigado()
@@ -882,7 +882,7 @@ function ecoClasse(t, v) {
         if (v === 'paci') gravaEconomia(t, { esq: 1, ...(f.sis === '2014' ? {} : { des: 1 }) });
         else {
           gravaEconomia(t, { dx: (+e.dx || 0) + 1, des: 1 });
-          desReage(t);
+          reacoesAoDesengajar(t);
         }
         sesAvisoTxt(
           (v === 'paci' ? '🛡 Defesa Paciente' : '💨 Passo do Vento') +

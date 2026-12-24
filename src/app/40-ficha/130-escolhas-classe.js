@@ -17,13 +17,13 @@ function escGrupos(f) {
       if (g.sub && !g.sub.test(cl.sk || '')) return;
       const n = +cl.n,
         max = E.qtdDe(g, n, cl.sk);
-      if (!max || (g.opc && !g.o.some(o => escOk(f, o)))) return;
+      if (!max || (g.opc && !g.o.some(o => escolhaServe(f, o)))) return;
       out.push({ g, cl, n, max });
     });
   });
   return out;
 }
-function escOk(f, o) {
+function escolhaServe(f, o) {
   const x = o[4];
   if (x && x.sub && !f.classes.some(c => c.c === x.cls && x.sub.test(c.sk || ''))) return false;
   if (!o[5]) return true;

@@ -9,7 +9,7 @@ function aoeIniciar(o) {
   MAPA.tpA = null;
   closeModal();
   const volta = { fr: FICHA_RAPIDA.ab || !!o.frEra, ini: MAPA.iniAb };
-  if (FICHA_RAPIDA.ab) frFecha(true);
+  if (FICHA_RAPIDA.ab) fechaFichaRapida(true);
   MAPA.sel = null;
   MAPA.selO = null;
   MAPA.selH = '';
@@ -43,7 +43,7 @@ function aoeIniciar(o) {
     A.a = { x: c.x + L, y: c.y };
     A.b = { x: c.x + 2 * L, y: c.y };
   }
-  if ((A.f === 'cone' || A.f === 'linha') && t) aoePos({ x: c.x + L, y: c.y });
+  if ((A.f === 'cone' || A.f === 'linha') && t) posicionaArea({ x: c.x + L, y: c.y });
   renderSessaoBar();
   aoeBoxRender();
   mpObjsRender();
@@ -51,7 +51,7 @@ function aoeIniciar(o) {
   if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   return true;
 }
-function aoePos(w) {
+function posicionaArea(w) {
   const A = MAPA.aoe;
   if (!A) return;
   const L = A.L;
@@ -98,19 +98,19 @@ function aoePos(w) {
   aoeBoxRender();
 }
 /* de onde a área sai: paredes protegem quem está atrás. Muralhas, cubos soltos, áreas que ficam no mapa e magias que contornam cantos não usam */
-const aoeOrg = A =>
+const areaTemOrigem = A =>
   A && A.a && regraLigada('alc') && !A.muro && !A.livre && !A.z && !A.zmov && !A.canto && ['circ', 'cone', 'linha'].includes(A.f)
     ? { id: '_org', x: A.a.x, y: A.a.y, tam: 0.1 }
     : null;
 const aoeTapa = t => {
-  const o = aoeOrg(MAPA.aoe);
+  const o = areaTemOrigem(MAPA.aoe);
   return !!o && cobertura(o, t, 1) === 9;
 };
 const svCobre = (t, sv) => {
   const o = sv && sv.dados.org;
   return sv && sv.dados.at === 'des' && o && regraLigada('alc') ? cobertura({ id: '_org', x: +o.x, y: +o.y, tam: 0.1 }, t, 1) % 9 : 0;
 };
-function aoeAlvos(todos) {
+function alvosDaArea(todos) {
   const A = MAPA.aoe;
   if (!A || !A.a) return [];
   const AN_ = A.tok && MAPA.toks.get(A.tok) ? andarDe(MAPA.toks.get(A.tok)) : MAPA.and || '',
@@ -137,8 +137,8 @@ function aoeAlvos(todos) {
 function aoeBoxHTML() {
   const A = MAPA.aoe;
   if (!A) return '';
-  const L = aoeAlvos(),
-    TP = aoeOrg(A) ? aoeAlvos(true).filter(t => !L.includes(t)) : [];
+  const L = alvosDaArea(),
+    TP = areaTemOrigem(A) ? alvosDaArea(true).filter(t => !L.includes(t)) : [];
   const dica =
     A.muro && A.f === 'linha'
       ? 'Toque onde a muralha começa e arraste até onde ela termina (até ' + A.m + ' m). Para mudar, é só tocar e arrastar de novo.'
@@ -187,7 +187,7 @@ function aoeBoxHTML() {
     `<button class="btn sm ghost" data-a="aoecancela">Cancelar</button></div></div>`
   );
 }
-function aoeVolta(A, cancel) {
+function devolveArea(A, cancel) {
   if (!A || !A.volta) return;
   if (A.volta.ini) {
     MAPA.iniAb = true;
@@ -208,7 +208,7 @@ const mselObjs = () =>
       noAndarAtual(o) &&
       ((o.tipo === 'area' && o.dados.a) || (o.tipo === 'des' && o.dados.pts && o.dados.pts.length) || (o.tipo === 'nota' && o.dados.x != null))
   );
-function objBox(o) {
+function caixaDoObjeto(o) {
   const d = o.dados;
   if (o.tipo === 'nota') return { x0: d.x - 12, y0: d.y - 12, x1: d.x + 12, y1: d.y + 12 };
   const P =
@@ -236,7 +236,7 @@ function objBox(o) {
 }
 function mselObjEm(w) {
   const L = mselObjs().filter(o => {
-    const b = objBox(o),
+    const b = caixaDoObjeto(o),
       m = 8 / (MAPA.vw.z || 1);
     return w.x >= b.x0 - m && w.x <= b.x1 + m && w.y >= b.y0 - m && w.y <= b.y1 + m;
   });
@@ -262,7 +262,7 @@ function mselFecha(sb) {
     if (t && t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1) S.add('tk:' + t.id);
   });
   mselObjs().forEach(o => {
-    const b = objBox(o),
+    const b = caixaDoObjeto(o),
       cx = (b.x0 + b.x1) / 2,
       cy = (b.y0 + b.y1) / 2;
     if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) S.add('ob:' + o.id);
@@ -287,7 +287,7 @@ function mselItens() {
 function mselSnap() {
   const { T, O } = mselItens();
   return {
-    T: T.filter(t => podeMexerNoToken(t) && !(t.dados && t.dados.trava) && cbMove(t)).map(t => ({ id: t.id, x: t.x, y: t.y })),
+    T: T.filter(t => podeMexerNoToken(t) && !(t.dados && t.dados.trava) && podeAndar(t)).map(t => ({ id: t.id, x: t.x, y: t.y })),
     O: O.filter(podeMexerNoObjeto).map(o => ({ id: o.id, d: clone(o.dados) }))
   };
 }
@@ -359,7 +359,7 @@ function mselRender() {
     s.setAttribute('viewBox', `0 0 ${w} ${h}`);
     let x = '';
     mselItens().O.forEach(o => {
-      const b = objBox(o);
+      const b = caixaDoObjeto(o);
       x +=
         `<rect x="${b.x0 - 6}" y="${b.y0 - 6}" width="${b.x1 - b.x0 + 12}" height="${b.y1 - b.y0 + 12}" fill="none" stroke="#22d3ee" stroke-width="${2 / z}"` +
         ` stroke-dasharray="${6 / z} ${4 / z}"/>`;
@@ -428,7 +428,7 @@ function mpAreaCria(d) {
       f: MAPA.areaF || 'circ',
       a: { x: Math.round(d.a.x), y: Math.round(d.a.y) },
       b: { x: Math.round(d.b.x), y: Math.round(d.b.y) },
-      cor: MAPA.areaCor || AREA_COR[0]
+      cor: MAPA.areaCor || CORES_DE_AREA[0]
     }
   };
   anotaDesfazer('área', () => gravaObjeto(o));
@@ -465,9 +465,9 @@ function mpAreaBoxHTML() {
       `</div>
 ` +
       (` <div class="row" style="gap:6px">` +
-        AREA_COR.map(
+        CORES_DE_AREA.map(
           c =>
-            `<button class="mtcor${(MAPA.areaCor || AREA_COR[0]) === c ? ' on' : ''}" data-a="areacor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
+            `<button class="mtcor${(MAPA.areaCor || CORES_DE_AREA[0]) === c ? ' on' : ''}" data-a="areacor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
         ).join('') +
         `</div>`)) +
     (`<span style="flex:1"></span><button class="btn sm ghost" data-a="obvolta"${objetosParaDesfazer().length ? '' : ' disabled'} title="Desfazer o último` +
@@ -485,7 +485,7 @@ function mpAreaBoxHTML() {
 }
 
 /* ---- desenho ---- */
-const DES_COR = ['#111111', '#ffffff', '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'],
+const CORES_DE_DESENHO = ['#111111', '#ffffff', '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'],
   DES_W = [3, 7, 14];
 const ANEL_COR = [
   ['#ef4444', 'vermelho'],
@@ -497,7 +497,7 @@ const ANEL_COR = [
   ['#ffffff', 'branco']
 ];
 function desDe(dd) {
-  const cor = MAPA.desCor || DES_COR[2],
+  const cor = MAPA.desCor || CORES_DE_DESENHO[2],
     w = DES_W[MAPA.desW || 1];
   if (dd.k === 'livre') return { k: 'livre', pts: dd.pts, cor, w };
   const a = dd.pts[0],
@@ -593,9 +593,9 @@ function mpDesBoxHTML() {
       .join('')}</div>
 ` +
       (` <div class="row" style="gap:6px">` +
-        DES_COR.map(
+        CORES_DE_DESENHO.map(
           c =>
-            `<button class="mtcor${(MAPA.desCor || DES_COR[2]) === c ? ' on' : ''}" data-a="descor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
+            `<button class="mtcor${(MAPA.desCor || CORES_DE_DESENHO[2]) === c ? ' on' : ''}" data-a="descor" data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`
         ).join('') +
         `</div>
 `) +
@@ -623,38 +623,38 @@ function mpDesBoxHTML() {
 }
 
 /* ---- armadilhas e gatilhos: ocultos no banco; o app do mestre percebe quem pisou ---- */
-const gats = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'gat' && o.dados),
-  GATP = new Map();
-const gatTem = (d, x, y) => {
+const gatilhosDoMapa = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'gat' && o.dados),
+  gatilhosPisados = new Map();
+const gatilhoPega = (d, x, y) => {
   const r = (tamanhoDaCelula() * (+d.q || 1)) / 2;
   return Math.abs(x - d.x) < r && Math.abs(y - d.y) < r;
 };
 function gatVe(t0, x, y) {
   if (!SESSAO || !SESSAO.souMestre || !t0 || !isFinite(x) || !isFinite(y)) return;
   const t = { x, y },
-    a = GATP.get(t0.id),
-    L = gats().filter(o => !o.dados.off);
-  GATP.set(t0.id, [x, y]);
+    a = gatilhosPisados.get(t0.id),
+    L = gatilhosDoMapa().filter(o => !o.dados.off);
+  gatilhosPisados.set(t0.id, [x, y]);
   if (!a || !L.length || Math.hypot(a[0] - t.x, a[1] - t.y) < 2) return;
   const n = Math.max(1, Math.ceil(Math.hypot(t.x - a[0], t.y - a[1]) / (tamanhoDaCelula() / 4))),
     pulo = passagensDoMapa().some(p => [p.dados.a, p.dados.b].some(q => Math.hypot(q.x - t.x, q.y - t.y) < tamanhoDaCelula() * 0.5));
   let pri = null;
   for (const o of L) {
     const d = o.dados;
-    if ((d.quem !== 'todos' && !t0.membro) || (alturaDe(t0) > 0 && !d.voo) || !gatPlano(o, t0) || gatTem(d, a[0], a[1])) continue;
+    if ((d.quem !== 'todos' && !t0.membro) || (alturaDe(t0) > 0 && !d.voo) || !gatPlano(o, t0) || gatilhoPega(d, a[0], a[1])) continue;
     for (let k = pulo ? n : 1; k <= n; k++)
-      if (gatTem(d, a[0] + ((t.x - a[0]) * k) / n, a[1] + ((t.y - a[1]) * k) / n)) {
+      if (gatilhoPega(d, a[0] + ((t.x - a[0]) * k) / n, a[1] + ((t.y - a[1]) * k) / n)) {
         if (!pri || k < pri.k) pri = { k, o };
         break;
       }
   }
   if (!pri) return;
   const d = pri.o.dados;
-  if (d.para && !gatTem(d, x, y)) {
+  if (d.para && !gatilhoPega(d, x, y)) {
     t0.x = d.x;
     t0.y = d.y;
     encaixaNaGrade(t0);
-    GATP.set(t0.id, [t0.x, t0.y]);
+    gatilhosPisados.set(t0.id, [t0.x, t0.y]);
     gravaMovimento(t0);
   }
   if (d.perg) {
@@ -762,7 +762,7 @@ const gatBoxHTML = () =>
   `<button class="btn sm pri" data-a="mpgat">Pronto</button></div></div>`;
 function gatDown(w) {
   const p = tpCel(w),
-    o = gats().find(x => noAndarAtual(x) && gatTem(x.dados, w.x, w.y));
+    o = gatilhosDoMapa().find(x => noAndarAtual(x) && gatilhoPega(x.dados, w.x, w.y));
   modal(gatModal(o || { id: 'gat' + uid(), tipo: 'gat', oculto: true, dados: { x: p.x, y: p.y, q: 1, para: 1, uma: 1 } }));
 }
 /* ---- teleportes ---- */
@@ -809,7 +809,7 @@ function desenhaPassagens() {
     `<text x="${p.x}" y="${p.y - r - 4 / z}" font-size="${13 / z}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${3 / z}"` +
     ` paint-order="stroke" font-weight="800">${t}</text>`;
   if (M)
-    gats()
+    gatilhosDoMapa()
       .filter(noAndarAtual)
       .forEach(g => {
         const d = g.dados,

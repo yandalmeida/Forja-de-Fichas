@@ -80,7 +80,7 @@ function talentosHTML(f, c) {
   );
 }
 let escolhaDeTalento = null; // estado do seletor de talentos
-function ftPick(o) {
+function abreEscolhaDeTalento(o) {
   escolhaDeTalento = {
     src: (o && o.src) || '',
     cats: (o && o.cats) || null,
@@ -95,7 +95,7 @@ function ftPick(o) {
   };
   renderFtp();
 }
-let hbt = null;
+let talentoNovo = null;
 function renderFtp() {
   const f = fichaAberta();
   let h;
@@ -127,7 +127,7 @@ function renderFtp() {
             .map(
               ([k, d]) =>
                 `<button class="card" data-a="ftsel" data-v="${k}" style="text-align:left;padding:12px"><b>${esc(d.n)}</b> ${seloHTML(d.pk)} <span class="mute"` +
-                (` style="font-size:13px">${ehSw(f) ? '' : CATEGORIA_DE_TALENTO[d.cat]}${ehSw(f) ? '' : esc(livroTag(d.pk, f))}` +
+                (` style="font-size:13px">${ehSw(f) ? '' : CATEGORIA_DE_TALENTO[d.cat]}${ehSw(f) ? '' : esc(etiquetaDoLivro(d.pk, f))}` +
                   (d.a ? (ehSw(f) ? '' : ' · ') + '+1 ' + (d.a === 'todos' ? 'qualquer atributo' : d.a.map(a => SIGLA_DO_ATRIBUTO[a]).join('/')) : '') +
                   `</span>`) +
                 `<div class="mute" style="font-size:14px">${esc(d.r)}</div></button>`
@@ -214,7 +214,7 @@ function renderFtp() {
   if (box) box.innerHTML = h;
   else modal(h);
 }
-function addFeat(f, k, o) {
+function adicionaTalento(f, k, o) {
   const d = TALENTOS_E_ITENS.T[k];
   if (!d) return;
   const t = { k, n: d.n, src: o.src || '' };

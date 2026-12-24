@@ -111,7 +111,7 @@ function poeConstelacao(g, k) {
       estrela: 1
     });
 }
-/* Cálice: cura extra ao curar com magia que gasta espaço (doCast) */
+/* Cálice: cura extra ao curar com magia que gasta espaço (conjuraMagia) */
 function calice(f, c) {
   if (f.estrela !== 'calice') return;
   const r = rolaExpressao(dadoDaEstrela(f) + comSinal(c.m.sab)),

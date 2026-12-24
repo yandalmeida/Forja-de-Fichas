@@ -18,7 +18,7 @@ function podeVerInv(t) {
   });
 }
 const tokenVisivel = t => !tokenInvisivel(t) || podeVerInv(t);
-const nomeVisto = t => (t ? (tokenVisivel(t) && planoVis(t) ? infoDoToken(t).nome : 'Criatura não vista') : '?');
+const nomeVisto = t => (t ? (tokenVisivel(t) && planoVisivel(t) ? infoDoToken(t).nome : 'Criatura não vista') : '?');
 /* ---- planos de existência ---- */
 const PLANOS = [
   ['material', 'Plano Material', '🌍'],
@@ -43,7 +43,7 @@ function meuPlano() {
     [...MAPA.toks.values()].find(t => tokenEhMeu(t));
   return t ? planoDe(t) : 'material';
 }
-function planoVis(t) {
+function planoVisivel(t) {
   const p = planoBase(t);
   if (!SESSAO || SESSAO.souMestre) return p === 'material' ? 1 : 2;
   const [eu, ea = ''] = meuPlano().split('@');

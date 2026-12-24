@@ -210,7 +210,7 @@ const SURTO_SELVAGEM = [
 const efeitoDoSurto = d100 => SURTO_SELVAGEM[Math.min(49, Math.floor((Math.max(1, d100) - 1) / 2))];
 
 /* Surto de Magia Selvagem (feiticeiro Magia Selvagem, 1º em 2014 / 3º em 2024): depois de conjurar uma magia de 1º círculo ou mais
-   com espaço, rola um d20 (2024: o surto vem no 20; 2014: no 1, se o mestre pedir a rolagem). Chamada por doCast. */
+   com espaço, rola um d20 (2024: o surto vem no 20; 2014: no 1, se o mestre pedir a rolagem). Chamada por conjuraMagia. */
 function surtoSelvagem(f) {
   if (!temSubclasse(f, 'feiticeiro', 'selvagem', 1, 3)) return;
   const v14 = f.sis === '2014';
@@ -367,7 +367,7 @@ function espiritoDoPastor(animal) {
 }
 
 /* Unicórnio: depois de uma magia de cura com espaço, cada aliado a até 9 m (fora o próprio alvo da magia, que já foi curado)
-   recebe PV iguais ao nível de druida. Chamada por doCast (mod/ficha/160-magias), junto do Cálice. */
+   recebe PV iguais ao nível de druida. Chamada por conjuraMagia (mod/ficha/160-magias), junto do Cálice. */
 function curaDoUnicornio(f, jaCurados = []) {
   if (!SESSAO || !f || !(f.dmgX || {}).unicornio || !temSubclasse(f, 'druida', 'pastor', 2, 99)) return;
   const eu = tokDaFicha();
@@ -389,7 +389,7 @@ function golpeMisticoMarca(f, src, acertados) {
 const golpeMisticoVale = (t, srcId) => !!srcId && efeitosDoToken(t).some(e => e.gm && e.src === srcId);
 
 /* Magia de Guerra (Cavaleiro Arcano de 2014): depois de conjurar um truque com a ação (7º), ou qualquer magia (18º, Aprimorada),
-   pode atacar com arma como ação bônus. Só avisa: o ataque fica com quem joga. Chamada por doCast (mod/ficha/160-magias). */
+   pode atacar com arma como ação bônus. Só avisa: o ataque fica com quem joga. Chamada por conjuraMagia (mod/ficha/160-magias). */
 function magiaDeGuerra(f, circulo) {
   if (!f || f.sis !== '2014' || !temSubclasse(f, 'guerreiro', 'cavaleiro', 7, 99)) return;
   const aprimorada = nivelNaClasse(f, 'guerreiro') >= 18;

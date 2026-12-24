@@ -44,7 +44,7 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
       a = sorteiaFace(20),
       b = m ? sorteiaFace(20) : a,
       n = m > 0 ? Math.max(a, b) : Math.min(a, b),
-      md = svCon(t) + V.pen;
+      md = salvaguardaDeCon(t) + V.pen;
     tot = n + md + D.v;
     parou = !(tot >= +r.dc);
     det = `${nm}: salvaguarda de CON d20[${a}${m ? ',' + b : ''}] ${comSinal(md)}${D.txt ? ' ' + D.txt : ''} contra CD ${+r.dc}`;
@@ -59,8 +59,8 @@ async function esperaContramagica(t, nome, nv, go, perde, prof, raiz) {
   perde(r.sis !== '2014');
   show({ label: '⚡ Contramágica de ' + quem, total: tot, det: esc(det) + '<br><b>' + esc(tx) + '.</b>', mudo: 1 });
 }
-const ACW = new Map();
-function ajOpc(E, t, it) {
+const esperasDaReacao = new Map();
+function opcoesDeAjuda(E, t, it) {
   const K = E.membro ? fichaDoMembro(E.membro) : {},
     f = K.f,
     c = K.c;
@@ -250,7 +250,7 @@ function monMagias(m) {
     }
   return null;
 }
-const monMgUso = (t, x) => +(muDe(t).dia || {})['mg.' + x.k] || 0,
+const monMgUso = (t, x) => +(usosDoToken(t).dia || {})['mg.' + x.k] || 0,
   monMgLivre = (t, x) => !x.max || monMgUso(t, x) < x.max;
 function monMgHTML(h) {
   const t = tokenDoMonstro(h.id);

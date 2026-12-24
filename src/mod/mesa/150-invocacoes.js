@@ -1,5 +1,5 @@
 function invMon(k, forma, lv, st) {
-  const D = INV_MAG[k],
+  const D = MAGIAS_DE_INVOCAR[k],
     F_ = (D.formas || {})[forma] || {},
     n = Math.max(D.nv, +lv || D.nv),
     tdF = F_.td;
@@ -54,7 +54,7 @@ function invMon(k, forma, lv, st) {
   };
 }
 function invFormaHTML(k, lv, nome) {
-  const D = INV_MAG[k];
+  const D = MAGIAS_DE_INVOCAR[k];
   return (
     `<h3>✨ ${esc(D.esp)}</h3><p class="mute" style="font-size:13px;margin:0 0 10px">Escolha a forma do espírito (${lv}º círculo). Ele aparece` +
     ` ao seu lado, age logo depois de você e some quando a concentração acaba ou quando chega a 0 PV.</p>` +
@@ -77,7 +77,7 @@ function invFormaHTML(k, lv, nome) {
 }
 async function criaInvocacao(f, lv, k, forma, nome) {
   const eu = aoeMeuTok(),
-    D = INV_MAG[k];
+    D = MAGIAS_DE_INVOCAR[k];
   if (!SESSAO || !eu || !D || MAPA.v2 === false || mesaEhCyberpunk(SESSAO) || !$('#mapa')) return;
   lv = Math.max(D.nv, +lv || D.nv);
   if (!forma || !D.formas[forma]) {
@@ -88,11 +88,11 @@ async function criaInvocacao(f, lv, k, forma, nome) {
   try {
     const cc = calc(f),
       sp = (f.magias || []).find(m => invChave(m.nome) === k) || {};
-    st = spStats(f, cc, sp);
+    st = contaDaMagia(f, cc, sp);
   } catch (e) {}
   const m = invMon(k, forma, lv, st),
     c = tamanhoDaCelula(),
-    tam = MP_TAMV[m.tam] || 1,
+    tam = TAMANHO_EM_QUADRADOS[m.tam] || 1,
     x = Math.max(0, Math.min(larguraDoMapa(), eu.x + ((tam + (+eu.tam || 1)) / 2) * c)),
     y = eu.y,
     mag = nome || k;
@@ -303,7 +303,7 @@ function companheiroComanda() {
 function abreAtaqueDoToken(t, i) {
   const mon = (t.dados || {}).mon;
   if (!mon || !(mon.ac || [])[i]) return;
-  MONX['tk_' + t.id] = { ...MON0(), ...mon, id: 'tk_' + t.id, nome: nomeVisto(t) };
+  monstrosMostrados['tk_' + t.id] = { ...MON0(), ...mon, id: 'tk_' + t.id, nome: nomeVisto(t) };
   if (!MAPA.alvos || !MAPA.alvos.size) sesAvisoTxt('🌿 ' + nomeVisto(t) + ': marque o alvo (🎯) e use o ataque no card dela.');
   else act.monatk({ dataset: { id: 'tk_' + t.id, g: 'ac', i: String(i) } });
 }
@@ -364,7 +364,7 @@ function animarObjetosHTML(f, lv, nome) {
 function animarObjetosStats(f, nome) {
   try {
     const sp = (f.magias || []).find(m => String(m.nome).toLowerCase() === String(nome).toLowerCase()) || {};
-    return spStats(f, calc(f), sp);
+    return contaDaMagia(f, calc(f), sp);
   } catch (e) {
     return { atk: 0, md: 1 };
   }
@@ -382,7 +382,7 @@ async function animarObjetosCria(f, lv, nome, quantos) {
   for (const [k, n] of Object.entries(quantos))
     for (let j = 0; j < n; j++) {
       const m = objetoAnimadoMon(k, st, lv),
-        tam = MP_TAMV[m.tam] || 1,
+        tam = TAMANHO_EM_QUADRADOS[m.tam] || 1,
         angulo = (i++ * Math.PI) / 3,
         q = { x: eu.x + Math.cos(angulo) * c * (1 + tam / 2), y: eu.y + Math.sin(angulo) * c * (1 + tam / 2), tam };
       encaixaNaGrade(q);

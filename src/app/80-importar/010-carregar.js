@@ -22,4 +22,4 @@ document.addEventListener('change', e => {
     });
 });
 aoIniciar(() => emSegundoPlano(dadosInicio, location.hash.startsWith('#sessao') ? 0 : 600, forJogador));
-PFaplica();
+aplicaPerfil();

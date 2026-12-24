@@ -27,7 +27,7 @@ function destruicoesNoAcerto(f, c, W, src, livres) {
     const id = idDaDestruicao(sp.nome);
     if (modoDaOportunidade(f, id) === 'n') continue;
     const def = magiaDoCatalogo(f, sp.nome) || {};
-    const danoNo = nivel => dmgExpr(sp, def, c, { md: 0 }, nivel);
+    const danoNo = nivel => danoDaMagia(sp, def, c, { md: 0 }, nivel);
     const tipo = tiposDe(def.tipo || '')[0] || '';
     const jaConjurada = pendente && pendente.n === sp.nome;
     if (jaConjurada) {
@@ -66,7 +66,7 @@ function destruicaoAplica(o, escolha, src, alvos) {
   save(f);
   const preso = def.conc && src ? { conc: 1, mag: o.n } : {};
   const sp = (f.magias || []).find(m => m.nome === o.n) || {};
-  const cd = spStats(f, calc(f), sp).dc;
+  const cd = contaDaMagia(f, calc(f), sp).dc;
   if (efeito.at && !(efeito.so2024 && v14)) {
     const empurra = efeito.empurra ? { emp: 1, mt: efeito.empurra } : {};
     setTimeout(

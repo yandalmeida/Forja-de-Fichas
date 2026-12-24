@@ -34,7 +34,7 @@ const TP_RX = [
   ['trovejante', /\btrovejantes?\b|\btrovao\b|\btroante\b/],
   ['veneno', /\bveneno\b|\bvenenos[oa]s?\b/]
 ];
-const TP_FIS = ['cortante', 'perfurante', 'concussão'];
+const DANOS_FISICOS = ['cortante', 'perfurante', 'concussão'];
 /* tipos citados num texto, na ordem em que aparecem */
 function tiposDe(tx) {
   let s = tiraAcentos(tx || '');
@@ -55,7 +55,7 @@ function tiposDe(tx) {
     });
     const f = /\bfisic[oa]s?\b/.exec(s);
     if (f)
-      TP_FIS.forEach((n, i) => {
+      DANOS_FISICOS.forEach((n, i) => {
         if (!o.some(x => x[1] === n)) o.push([f.index + i / 9, n]);
       });
     L = o.sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -89,7 +89,7 @@ const tipoFl = (tipo, fl) => (tipo && !/;/.test(tipo) ? tipo + ';' + fl : tipo);
 /* depois de "!" vão os tipos que ignoram resistência ("*" = todos); "^fogo" = 1 no dado de fogo vale 2 */
 const igPoe = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
 const IGN_EL = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
-  ignAdep = f => (f.tl || []).filter(x => x.k === 'elemental' || x.k === 'elemental14').length;
+  ignoraPorAdepto = f => (f.tl || []).filter(x => x.k === 'elemental' || x.k === 'elemental14').length;
 function defesasIgnoradas(f, o = {}) {
   if (!f) return '';
   const S = new Set(),
@@ -102,8 +102,8 @@ function defesasIgnoradas(f, o = {}) {
       if (T.length) T.forEach(n => S.add(n));
       else if (!m[1]) S.add('*');
     };
-  if (o.mag && ignAdep(f))
-    (f.ignE || []).slice(0, ignAdep(f)).forEach(n => {
+  if (o.mag && ignoraPorAdepto(f))
+    (f.ignE || []).slice(0, ignoraPorAdepto(f)).forEach(n => {
       S.add(n);
       S.add('^' + n);
     });
@@ -112,7 +112,7 @@ function defesasIgnoradas(f, o = {}) {
       n = d.n || x.n || '';
     if (/^Adepto Elemental/i.test(n)) return;
     if (/^Envenenador/i.test(n)) S.add('veneno');
-    else if (x.k === 'e_ofensiva') TP_FIS.forEach(k => S.add(k));
+    else if (x.k === 'e_ofensiva') DANOS_FISICOS.forEach(k => S.add(k));
     else le(d.r);
   });
   try {
@@ -238,7 +238,7 @@ function defesasDaFicha(f) {
     sp = especieDe(f);
   {
     const r = resEsp(f, T).flatMap(tiposDe),
-      i = [...(T.imu || []), ...((tfAtiva(f) || {}).imu || [])].flatMap(tiposDe);
+      i = [...(T.imu || []), ...((transformacaoAtiva(f) || {}).imu || [])].flatMap(tiposDe);
     if (r.length) add('esp.r', sp.n, { tp: 'res', t: [...new Set(r)] });
     if (i.length) add('esp.i', sp.n, { tp: 'imu', t: [...new Set(i)] });
   }
@@ -301,7 +301,7 @@ function defesasDaFicha(f) {
   (f.armas || []).forEach(a => {
     if (a.ativa !== false && itemFunciona(a)) item(a, a.nome, a.fx, a.obs, 'ar.' + tiraAcentos(a.nome));
   });
-  defUso(f).forEach(d => {
+  defesasEmUso(f).forEach(d => {
     if (itemFunciona(d)) item(d, d.n, d.fx, d.obs, 'df.' + tiraAcentos(d.n));
   });
   if (f.resX) add('resx', 'Anotadas na ficha', { tp: 'res', t: tiposDe(f.resX) });
@@ -315,7 +315,7 @@ const defLista = (tx, tp, n) =>
     .filter(x => x.trim() && !/empunhad/i.test(x))
     .map(x => ({ tp, t: tiposDe(x), nm: /n[ãa]o[- ]m[áa]gic/i.test(x), n, on: true }))
     .filter(x => x.t.length);
-function defDe(t) {
+function defesasDoToken(t) {
   const i = infoDoToken(t),
     d = (t && t.dados) || {},
     L = t && t.x != null ? auraDef(t) : [];
@@ -334,7 +334,7 @@ function defDe(t) {
   return L;
 }
 /* dano depois das defesas: {v, txt, m}. Cada tipo é calculado em separado; resistência e vulnerabilidade não acumulam com elas mesmas */
-function danoCalc(L, tipo, v) {
+function danoDepoisDasDefesas(L, tipo, v) {
   const q = leTipoDeDano(tipo),
     S = q.p.reduce((a, x) => a + x[1], 0) || 1,
     tx = [];
@@ -375,7 +375,7 @@ function redPesada(f, c, tipo) {
   const a = ARMADURAS[f.armadura];
   if (!a || a[2] !== 'p') return 0;
   const q = leTipoDeDano(tipo);
-  if (!q.p.length || !q.p.every(x => TP_FIS.includes(x[0]))) return 0;
+  if (!q.p.length || !q.p.every(x => DANOS_FISICOS.includes(x[0]))) return 0;
   if (temTalento(f, ['mestrepesada'])) return c.pb;
   return temTalento(f, ['mestrepesada14']) && !q.m ? 3 : 0;
 }
@@ -384,8 +384,8 @@ const NOME_DA_DEFESA = { res: 'Resistência', imu: 'Imunidade', vul: 'Vulnerabil
   textoDosTiposDeDano = x =>
     x.t.length === TIPOS_DE_DANO.length
       ? 'todo dano'
-      : TP_FIS.every(n => x.t.includes(n))
-        ? ['dano físico', ...x.t.filter(n => !TP_FIS.includes(n))].join(', ')
+      : DANOS_FISICOS.every(n => x.t.includes(n))
+        ? ['dano físico', ...x.t.filter(n => !DANOS_FISICOS.includes(n))].join(', ')
         : x.t.join(', ');
 function defPainel(f) {
   const L = defesasDaFicha(f),
@@ -399,7 +399,7 @@ function defPainel(f) {
   return (
     `<details class="pvmax defd"${window._defOpen ? ' open' : ''}><summary>🛡 Defesas contra dano ` +
     (resumo ? `<span style="color:var(--gold)">· ${esc(resumo)}</span>` : '<span class="mute">(nenhuma)</span>') +
-    (ignAdep(f) > (f.ignE || []).length ? ' <span style="color:var(--acc)">· ⚠ escolha o tipo do Adepto Elemental</span>' : '') +
+    (ignoraPorAdepto(f) > (f.ignE || []).length ? ' <span style="color:var(--acc)">· ⚠ escolha o tipo do Adepto Elemental</span>' : '') +
     `</summary>` +
     (`<p class="mute" style="font-size:13px;margin:6px 0">O dano recebido na mesa já entra com estes cortes. As que dependem de ação, forma` +
       ` ou duração começam desligadas: ligue quando valerem.</p>`) +
@@ -443,7 +443,7 @@ function defPainel(f) {
   );
 }
 function ignPainel(f, ro) {
-  const n = ignAdep(f),
+  const n = ignoraPorAdepto(f),
     S = (f.ignE || []).slice(0, n),
     o = leTipoDeDano('x;' + defesasIgnoradas(f)).ig.filter(x => x[0] !== '^');
   return (

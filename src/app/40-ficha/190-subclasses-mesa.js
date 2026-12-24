@@ -6,7 +6,7 @@
    - Proteção Arcana (mago abjurador): nasce ao conjurar uma abjuração com espaço (f.protArc), recupera 2 × círculo a cada abjuração
      seguinte e absorve o dano antes dos PV temporários (danoNaFicha, 20-mesa/130). O recurso 'protecao' guarda os PV gastos.
    - Forma Estrelada (druida do Círculo das Estrelas): gasta uma Forma Selvagem e escolhe a constelação (f.estrela). Arqueiro vira uma arma
-     temporária da ficha (ataque mágico com SAB, radiante, 18 m); Cálice soma a cura extra nas magias de cura com espaço (doCast);
+     temporária da ficha (ataque mágico com SAB, radiante, 18 m); Cálice soma a cura extra nas magias de cura com espaço (conjuraMagia);
      Dragão põe o d20 mínimo 10 em testes de INT/SAB e na concentração (minimoDoDragao). No 10º o dado dobra e dá para trocar a constelação sem gastar.
    - Bárbaros de 2024 ao entrar em fúria (aoEntrarEmFuria, chamado em dxtog): Árvore do Mundo ganha PV temporários = nível de bárbaro e, a
      cada turno, dá d6 (quantos o bônus de dano de fúria) a quem estiver marcado (botão Força Vital); Coração Selvagem escolhe Águia, Lobo ou

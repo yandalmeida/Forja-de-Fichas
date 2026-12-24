@@ -1,6 +1,6 @@
 /* ================= TRAÇOS DE ESPÉCIE ================= */
 function resEsp(f, t) {
-  const r = [...(t.res || []), ...((tfAtiva(f) || {}).res || [])];
+  const r = [...(t.res || []), ...((transformacaoAtiva(f) || {}).res || [])];
   if (t.esc && f.espEsc && t.esc.op[f.espEsc] && t.esc.op[f.espEsc][1]) r.push(t.esc.op[f.espEsc][1]);
   return feTiraRes(f, r);
 }
@@ -10,14 +10,14 @@ function defEspHTML(f) {
   const rr = resEsp(f, t),
     sp = especieDe(f),
     mv = movDe(f),
-    TF = tfAtiva(f);
+    TF = transformacaoAtiva(f);
   if (TF) it.push(['Forma atual', TF.n]);
-  if (ehPkHb(sp.pk) && sp.tam) it.push(['Tamanho', sp.tam]);
+  if (ehPacoteDaOficina(sp.pk) && sp.tam) it.push(['Tamanho', sp.tam]);
   TIPOS_DE_DESLOCAMENTO.forEach(([q, n]) => {
     if (mv[q]) it.push([n, String(mv[q]).replace('.', ',') + ' m' + (q === 'voo' && mv.paira ? ' (paira)' : '')]);
   });
   if (t.vcega || (TF && +TF.vcega)) it.push(['Percepção às cegas', Math.max(+t.vcega || 0, (TF && +TF.vcega) || 0) + ' m']);
-  if (ehPkHb(sp.pk) && (sp.idi || []).length) it.push(['Idiomas da espécie', sp.idi.join(', ') + (sp.idiX ? ' + ' + sp.idiX + ' à escolha' : '')]);
+  if (ehPacoteDaOficina(sp.pk) && (sp.idi || []).length) it.push(['Idiomas da espécie', sp.idi.join(', ') + (sp.idiX ? ' + ' + sp.idiX + ' à escolha' : '')]);
   if (t.dv || (TF && +TF.dv)) it.push(['Visão no escuro', Math.max(+t.dv || 0, (TF && +TF.dv) || 0) + ' m']);
   if (rr.length) it.push(['Resistências', rr.join(', ')]);
   if (t.imu && t.imu.length) it.push(['Imunidades', t.imu.join(', ')]);

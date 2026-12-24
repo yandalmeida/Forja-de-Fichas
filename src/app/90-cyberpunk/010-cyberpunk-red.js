@@ -18,7 +18,7 @@ const cpTextoCurto = v => (v == null ? '' : String(v).slice(0, 400));
 function cpNorm(f) {
   if (faltaCpr(f)) return f;
   /* sem o catálogo ainda: não mexe (001-catalogo) */ seguro(f);
-  fotoPosN(f);
+  arrumaFotoPos(f);
   f.sis = 'cpr';
   f.cp = cpObjetoOuVazio(f.cp);
   const c = f.cp;

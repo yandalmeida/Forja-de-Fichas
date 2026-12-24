@@ -12,7 +12,7 @@ function leResumo() {
   if (!resumoDoCombate || !Array.isArray(resumoDoCombate.ev)) resumoDoCombate = null;
   return resumoDoCombate;
 }
-const rsGrava = () => {
+const gravaResumo = () => {
   try {
     localStorage.setItem(chaveDoResumo(), JSON.stringify(resumoDoCombate));
   } catch (e) {}
@@ -24,7 +24,7 @@ function rsGarante() {
   leResumo();
   if (!resumoDoCombate || resumoDoCombate.cid !== cid) {
     resumoDoCombate = { ses: SESSAO.id, cid, ini: Date.now(), ev: [] };
-    rsGrava();
+    gravaResumo();
   }
   return resumoDoCombate;
 }
@@ -45,22 +45,22 @@ function rsPoe(o) {
     v: Math.max(0, Math.min(9999, Math.round(+o.v) || 0)),
     ...(o.cura ? { cura: 1 } : {}),
     ...(f ? { s: f.id, sn: infoDoToken(f).nome } : {}),
-    ...(o.ko ? { ko: 1, xp: !t.membro && i.mon && ladoDe(t) !== 'ali' ? ND_XP[i.mon.nd] || 0 : 0 } : {}),
+    ...(o.ko ? { ko: 1, xp: !t.membro && i.mon && ladoDe(t) !== 'ali' ? XP_POR_DESAFIO[i.mon.nd] || 0 : 0 } : {}),
     ...(o.oid ? { oid: String(o.oid) } : {}),
     ts: Date.now()
   });
-  rsGrava();
+  gravaResumo();
 }
 /* o mestre desfez: tira do resumo o que saiu junto */
-function rsDesfaz(E_) {
+function desfazNoResumo(E_) {
   if (!leResumo()) return;
   const o = new Set(E_.pc.map(x => x.oid).filter(Boolean)),
     h = new Set(E_.it.filter(i => i.g === 'd' && (i.k === 'hp' || i.k === 'temp')).map(i => i.id)),
     n = resumoDoCombate.ev.length;
   resumoDoCombate.ev = resumoDoCombate.ev.filter(e => !(e.oid && o.has(e.oid)) && !(h.has(e.tok) && e.ts >= E_.h - 200 && e.ts <= E_.t + 600));
-  if (resumoDoCombate.ev.length !== n) rsGrava();
+  if (resumoDoCombate.ev.length !== n) gravaResumo();
 }
-function rsCalc() {
+function somaResumo() {
   const M = new Map(),
     g = (id, n) => M.get(id) || M.set(id, { n, c: 0, s: 0, h: 0, k: 0 }).get(id),
     ko = new Map();
@@ -92,7 +92,7 @@ function rsCalc() {
     pj: +resumoDoCombate.pj || 0
   };
 }
-function rsHTML(R_, M) {
+function resumoHTML(R_, M) {
   const n = v => Math.max(0, Math.round(+v) || 0),
     L = (R_.L || []).filter(Array.isArray).slice(0, 40);
   return (
@@ -130,7 +130,7 @@ function rsFecha() {
       .map(e => e.dados.u)
       .filter(Boolean)
   ).size;
-  rsGrava();
+  gravaResumo();
   return true;
 }
 /* quem está agindo, quando o dano não diz */
@@ -180,7 +180,7 @@ async function danoAplica(tid, v, tipo, de, cura, mudo, cr, q) {
     return;
   }
   const oid = 'dn' + uid();
-  if (M && t.membro) dsfPc({ oid, tok: tid, mb: t.membro, nm: infoDoToken(t).nome, v, cura: !!cura });
+  if (M && t.membro) anotaDanoNoPersonagem({ oid, tok: tid, mb: t.membro, nm: infoDoToken(t).nome, v, cura: !!cura });
   await gravaObjeto({
     id: oid,
     tipo: 'dano',
@@ -246,7 +246,7 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
   if (!cura && q && reacSegura(t, v, tipo, de, 0, q, uAtk)) return;
   const d = t.dados || {},
     hp0 = +d.hp || 0;
-  const R_ = cura ? { v, txt: '' } : danoCalc(defDe(t), tipo, v),
+  const R_ = cura ? { v, txt: '' } : danoDepoisDasDefesas(defesasDoToken(t), tipo, v),
     val = R_.v;
   let hp = +d.hp || 0,
     tmp = +d.temp || 0;
@@ -398,7 +398,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
       v -= p0;
       f0.forma = null;
       save(f0);
-      formaTok(f0, null);
+      formaNoToken(f0, null);
       sesAvisoTxt('A forma de ' + WB[0] + ' caiu a 0 PV: você volta ao normal' + (v > 0 ? ' e o resto do dano (' + v + ') passa para você.' : '.'));
       if (v <= 0) {
         mpToksRender();
@@ -430,11 +430,11 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     return;
   }
   const c = calc(f);
-  const rd = cura ? 0 : Math.min(v, redDe(f, c) + redPesada(f, c, tipo)),
-    R_ = cura ? { v, txt: '' } : protecaoArcanaAbsorve(f, c, danoCalc(defDe(MAPA.toks.get(t.id) || t), tipo, Math.max(0, v - rd))),
+  const rd = cura ? 0 : Math.min(v, reducaoDeDano(f, c) + redPesada(f, c, tipo)),
+    R_ = cura ? { v, txt: '' } : protecaoArcanaAbsorve(f, c, danoDepoisDasDefesas(defesasDoToken(MAPA.toks.get(t.id) || t), tipo, Math.max(0, v - rd))),
     val = R_.v;
   R_.txt = esc(R_.txt);
-  if (rd) R_.txt = (R_.txt ? R_.txt + ' · ' : '') + esc(redDe(f, c) ? redNome(f) : 'Armadura pesada') + ' −' + rd;
+  if (rd) R_.txt = (R_.txt ? R_.txt + ' · ' : '') + esc(reducaoDeDano(f, c) ? redNome(f) : 'Armadura pesada') + ' −' + rd;
   f.pv = f.pv || { atual: c.pv, temp: 0 };
   const ft0 = fichaFoto(f),
     rs0 = +f.pv.atual || 0;
@@ -484,7 +484,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     oid: COMBATE.ref || null
   });
   if (COMBATE.ref) dnlGuarda(COMBATE.ref, ft0, fichaFoto(f));
-  else if (SESSAO.souMestre) dsfPc({ own: { a: ft0, d: fichaFoto(f) }, nm: f.nome || 'Você', v: val, cura: !!cura });
+  else if (SESSAO.souMestre) anotaDanoNoPersonagem({ own: { a: ft0, d: fichaFoto(f) }, nm: f.nome || 'Você', v: val, cura: !!cura });
   save(f);
   const m = sesMembros.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
@@ -563,7 +563,7 @@ function danoProcessa() {
       if (!t) return;
       const meu = t.membro ? t.membro === usuarioLogado.id : M;
       if (M && !meu && t.membro && agora - (+d.ts || 0) < 60000)
-        dsfPc({ oid: o.id, tok: t.id, mb: t.membro, nm: infoDoToken(t).nome, v: +d.v || 0, cura: !!d.cura });
+        anotaDanoNoPersonagem({ oid: o.id, tok: t.id, mb: t.membro, nm: infoDoToken(t).nome, v: +d.v || 0, cura: !!d.cura });
       if (!meu) return;
       if (t.membro && !minhaFicha()) return;
       dFeitoAdd(o.id);
@@ -698,9 +698,9 @@ function svEvasao(t, sv) {
   const i = infoDoToken(t);
   return i.f ? opcoesDeFeitico(i.f).some(x => /^Evasão$/i.test(x.n)) : !!(i.mon && (i.mon.tr || []).some(x => /^evas[ãa]o/i.test(x.n || '')));
 }
-const svDanoDe = (d, r, tot) => (r && r.cp && r.ok ? 0 : r && r.ev ? (r.ok ? 0 : Math.floor(tot / 2)) : r && r.ok ? svParte(d.dano, tot) : tot);
+const danoDaSalvaguarda = (d, r, tot) => (r && r.cp && r.ok ? 0 : r && r.ev ? (r.ok ? 0 : Math.floor(tot / 2)) : r && r.ok ? svParte(d.dano, tot) : tot);
 /* o que a própria pessoa pode usar depois de falhar */
-function svAj(E, t, d) {
+function ajudasNaSalvaguarda(E, t, d) {
   const K = E.membro ? fichaDoMembro(E.membro) : {},
     f = K.f,
     c = K.c,
@@ -793,7 +793,10 @@ async function svResgata(f, c, t, sv, r) {
     const ds = { t: t.id, at: d.at, cd: r.cd, tot: r.tot, cond: d.cond || [], nome: d.nome || '' },
       L = [...MAPA.toks.values()].filter(E => {
         try {
-          return (E.id === t.id ? temReacaoLivre(E) && rpAlc(E) : podeAjudar(E, t) && tokMetros(E, t) <= 9.01) && (semFicha(E) || svAj(E, t, ds).length);
+          return (
+            (E.id === t.id ? temReacaoLivre(E) && alcancaODono(E) : podeAjudar(E, t) && tokMetros(E, t) <= 9.01) &&
+            (fichaEscondida(E) || ajudasNaSalvaguarda(E, t, ds).length)
+          );
         } catch (e) {
           return false;
         }

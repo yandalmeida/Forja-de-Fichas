@@ -92,7 +92,7 @@ function d20Rola(n) {
   $('#hero').classList.remove('entrada');
   $('#d20gelo').innerHTML = '';
   delete document.body.dataset.d20;
-  if (brQuieto()) {
+  if (semAnimacao()) {
     d20Fim(n);
     return;
   }

@@ -12,7 +12,7 @@ const raizDaReacao = () => {
   return e;
 };
 let tituloDaReacao = null;
-function reaCx(h) {
+function desenhaCaixaDaReacao(h) {
   raizDaReacao().innerHTML = `<div class="reacx" role="alertdialog" aria-modal="false" aria-label="Reação">${h}</div>`;
   if (document.hidden && tituloDaReacao === null) {
     tituloDaReacao = document.title;
@@ -46,7 +46,7 @@ document.addEventListener('change', e => {
   else delete f.reaM[k];
   save(f);
 });
-const reaBts = (O, f, bt) =>
+const botoesDaReacao = (O, f, bt) =>
   `<div class="reaos">` +
   O.map(
     (o, i) =>
@@ -73,8 +73,8 @@ function reaEscolhe(tit, txt, O, f, seg = 45) {
           res(k);
         };
       respostaDaReacao = fim;
-      reaCx(
-        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>${reaBts(O, f, i => `data-a="revai" data-v="${i}"`)}<button class="btn ghost` +
+      desenhaCaixaDaReacao(
+        `<div id="rev"><h3>${tit}</h3><p class="reat">${txt}</p>${botoesDaReacao(O, f, i => `data-a="revai" data-v="${i}"`)}<button class="btn ghost` +
           ` reanao" data-a="revai" data-v="-1">Não usar</button>` +
           `</div>`
       );
@@ -89,7 +89,7 @@ const temReacaoLivre = t =>
 const RPT = 25000,
   REACOES_PEDIDAS = { ped: new Map(), fila: [], tm: null };
 const donoDaReacao = t => t.membro || (SESSAO && SESSAO.mestre),
-  rpAlc = t => donoDaReacao(t) === usuarioLogado.id || MAPA.rt;
+  alcancaODono = t => donoDaReacao(t) === usuarioLogado.id || MAPA.rt;
 const mandaReacao = (p, u) => {
   if (u === usuarioLogado.id) setTimeout(() => rpOuve({ ...p, u, de: u }), 0);
   else mandaParaMesa('rp', { ...p, u, de: usuarioLogado.id });
@@ -155,7 +155,7 @@ function rpOuve(p) {
       x = { ...p, ate: Date.now() + RPT - 1500 };
     let O = [];
     try {
-      if (t && donoDaReacao(t) === usuarioLogado.id) O = rpOpc(x);
+      if (t && donoDaReacao(t) === usuarioLogado.id) O = opcoesPedidas(x);
     } catch (e) {}
     if (!O.length) {
       mandaReacao({ k: 'r', id: p.id, e: p.e, r: null }, p.de);
@@ -203,7 +203,7 @@ function rpOuve(p) {
     }
   }
 }
-const rpOpc = x => {
+const opcoesPedidas = x => {
   const E = MAPA.toks.get(x.e),
     d = x.ds || {};
   if (!E) return [];
@@ -213,9 +213,9 @@ const rpOpc = x => {
   }
   const t = MAPA.toks.get(d.t);
   if (!t) return [];
-  if (x.tp === 'ac') return acOpc(E, t, d);
-  if (x.tp === 'sv') return E.id === t.id ? (temReacaoLivre(E) ? svAj(E, t, d) : []) : podeAjudar(E, t) ? svAj(E, t, d) : [];
-  return podeAjudar(E, t) ? ajSo(ajOpc(E, t, d), d.q) : [];
+  if (x.tp === 'ac') return opcoesDeCa(E, t, d);
+  if (x.tp === 'sv') return E.id === t.id ? (temReacaoLivre(E) ? ajudasNaSalvaguarda(E, t, d) : []) : podeAjudar(E, t) ? ajudasNaSalvaguarda(E, t, d) : [];
+  return podeAjudar(E, t) ? ajSo(opcoesDeAjuda(E, t, d), d.q) : [];
 };
 function rpMostra() {
   const x = REACOES_PEDIDAS.fila[0];
@@ -231,7 +231,7 @@ function rpMostra() {
   if (reaAberta() && !m) return;
   let O = [];
   try {
-    O = rpOpc(x);
+    O = opcoesPedidas(x);
   } catch (e) {}
   if (!O.length) {
     REACOES_PEDIDAS.fila.shift();
@@ -244,7 +244,7 @@ function rpMostra() {
   const fR = E.membro ? minhaFicha() : null,
     nA = d.s && MAPA.toks.has(d.s) ? nomeVisto(MAPA.toks.get(d.s)) : 'Um ataque',
     eu = d.t === E.id;
-  reaCx(
+  desenhaCaixaDaReacao(
     `<div id="rpm" data-id="${esc(k)}"><h3>` +
       (x.tp === 'ac'
         ? eu
@@ -271,7 +271,7 @@ function rpMostra() {
               : `<b>${esc(nomeVisto(MAPA.toks.get(d.t)))}</b> vai sofrer <b>${+d.v}</b>${d.tipo ? ' de dano ' + esc(textoDoTipoDeDano(d.tipo)) : ' de dano'}` +
                 `${d.de ? ' · ' + esc(d.de) : ''}${d.cr ? ' · <b style="color:var(--gold)">crítico</b>' : ''}.`) +
         ` <b>${esc(infoDoToken(E).nome)}</b>` +
-        ` gasta a reação.</p>${reaBts(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao"` +
+        ` gasta a reação.</p>${botoesDaReacao(O, cm ? null : fR, i => `data-a="rpusa" data-v="${i}" data-k="${esc(k)}"`)}<button class="btn ghost reanao"` +
         ` data-a="rpusa" data-v="-1" data-k="${esc(k)}">${eu ? 'Não usar' : 'Deixar passar'}</button>`) +
       `<p class="mute" style="font-size:12px;margin:8px 0 0">Sem resposta em <b id="rpseg">${seg}</b> s, segue normalmente.</p>` +
       `</div>`
@@ -285,7 +285,7 @@ function rpUsa(i, k) {
   setTimeout(reacMostra, 500);
   let o = null;
   try {
-    o = i >= 0 ? rpOpc(x)[i] : null;
+    o = i >= 0 ? opcoesPedidas(x)[i] : null;
   } catch (e) {}
   if (!o) {
     mandaReacao({ k: 'r', id: x.id, e: x.e, r: null }, x.de);
@@ -306,12 +306,12 @@ const rpApto = (E, o) => {
     !condicoesDe(E).includes('cego') &&
     !(i.pv && i.pv[0] <= 0) &&
     planoDe(E) === planoDe(o) &&
-    rpAlc(E)
+    alcancaODono(E)
   );
 };
 
 /* ---- Contramágica ---- */
-const svCon = t => {
+const salvaguardaDeCon = t => {
   const i = infoDoToken(t),
     c = t.membro && fichaDoMembro(t.membro).c;
   if (c) return c.sv.con + auraSvBonus(t).v;
@@ -329,7 +329,7 @@ function opcoesDeContramagica(E) {
   if (f) {
     const M = magBarata(f, c, 'contramágica');
     if (!M) return [];
-    const st = spStats(f, c, f.magias[M.i]),
+    const st = contaDaMagia(f, c, f.magias[M.i]),
       v14 = f.sis === '2014',
       b = { i: M.i, sis: v14 ? '2014' : '2024', dc: st.dc, md: st.md + (v14 && opcoesDeFeitico(f).some(x => /^Abjuração Aprimorada$/i.test(x.n)) ? c.pb : 0) };
     if (!v14) return [{ ...b, modo: M.modo, lv: M.lv, n: 'Contramágica', d: 'salvaguarda de CON, CD ' + st.dc + ' · gasta ' + M.tx }];
@@ -381,7 +381,7 @@ function cmUsa(x, o, resp) {
     if (f) {
       COMBATE.reac = true;
       rpGastaFicha(f, o, dev);
-    } else if (o.re != null) monMarca(E, 're', o.re);
+    } else if (o.re != null) marcaUsoDoMonstro(E, 're', o.re);
     else if (o.mg) monMgMarca(E, o.mg);
     iniRender();
   };
@@ -418,10 +418,10 @@ function cmUsa(x, o, resp) {
 /* ---- janela do acerto ----
    Regra: Escudo Arcano, Aparar e afins entram depois do acerto e antes do dano. O app de quem ataca pergunta ao dono do alvo
    (e a aliados por perto) e só então libera o dano, a condição e o revide. */
-const acApto = t => regraLigada('rea') && temReacaoLivre(t) && rpAlc(t) && !(infoDoToken(t).pv && infoDoToken(t).pv[0] <= 0);
-function acOpc(E, t, d) {
+const acApto = t => regraLigada('rea') && temReacaoLivre(t) && alcancaODono(t) && !(infoDoToken(t).pv && infoDoToken(t).pv[0] <= 0);
+function opcoesDeCa(E, t, d) {
   if (!E || !t || !d.q) return [];
-  if (E.id !== t.id) return podeAjudar(E, t) ? ajOpc(E, t, { v: 1, tipo: d.tipo, de: d.de, q: d.q }).filter(o => o.ac) : [];
+  if (E.id !== t.id) return podeAjudar(E, t) ? opcoesDeAjuda(E, t, { v: 1, tipo: d.tipo, de: d.de, q: d.q }).filter(o => o.ac) : [];
   if (!acApto(t)) return [];
   if (t.membro) {
     const K = fichaDoMembro(t.membro);
@@ -429,7 +429,7 @@ function acOpc(E, t, d) {
   }
   return reacMon(t, 1, d.q).filter(o => o.ac);
 }
-function acQuem(src, ids, ATQ, ds) {
+function quemReageACa(src, ids, ATQ, ds) {
   const L = [];
   ids.forEach(id => {
     const t = MAPA.toks.get(id),
@@ -438,8 +438,9 @@ function acQuem(src, ids, ATQ, ds) {
     const d = { ...ds, t: id, q },
       E = [];
     try {
-      if (acApto(t) && (semFicha(t) || acOpc(t, t, d).length)) E.push(t);
-      for (const e of MAPA.toks.values()) if (e.id !== id && podeAjudar(e, t) && (semFicha(e) ? tokMetros(e, t) <= 18.01 : acOpc(e, t, d).length)) E.push(e);
+      if (acApto(t) && (fichaEscondida(t) || opcoesDeCa(t, t, d).length)) E.push(t);
+      for (const e of MAPA.toks.values())
+        if (e.id !== id && podeAjudar(e, t) && (fichaEscondida(e) ? tokMetros(e, t) <= 18.01 : opcoesDeCa(e, t, d).length)) E.push(e);
     } catch (e) {}
     if (E.length) L.push({ t, d, E });
   });
@@ -464,16 +465,16 @@ async function acUm(x) {
   q0.ac = 1;
   return { cr0 };
 }
-function acAbre(id, L, lab, fim) {
+function esperaReacaoDeCa(id, L, lab, fim) {
   const W = { ini: Date.now(), p: null, lab };
-  ACW.set(id, W);
+  esperasDaReacao.set(id, W);
   iniRender();
   {
     const d = $('#toast.show .d');
     if (d) d.insertAdjacentHTML('beforeend', '<div id="acEsp" style="margin-top:6px">⏳ <b>Esperando a reação do alvo…</b></div>');
   }
   Promise.all(L.map(x => acUm(x).catch(() => ({})))).then(Rs => {
-    ACW.delete(id);
+    esperasDaReacao.delete(id);
     {
       const d = $('#acEsp');
       if (d) d.remove();
@@ -545,7 +546,7 @@ function acUsa(x, o, resp) {
 }
 
 /* ---- revide: reações que são um ataque ---- */
-const revide = (E, A_, mot) => recebeOportunidade({ id: 'rv' + uid(), e: E.id, a: A_.id, ts: Date.now(), mot });
+const pedeRevide = (E, A_, mot) => recebeOportunidade({ id: 'rv' + uid(), e: E.id, a: A_.id, ts: Date.now(), mot });
 function revErrou(E, A_) {
   try {
     if (!E || !A_ || !regraLigada('rea') || !temReacaoLivre(E) || E.membro !== usuarioLogado.id) return;
@@ -559,7 +560,7 @@ function revErrou(E, A_) {
       return;
     const r = recursosDaFicha(f, calc(f)).find(z => z.id === 'sup');
     if (!r || r.max - (+(f.res || {}).sup || 0) < 1) return;
-    revide(E, A_, {
+    pedeRevide(E, A_, {
       n: 'Contra-ataque',
       tx: 'errou um ataque corpo a corpo contra',
       res: 'sup',
@@ -582,12 +583,12 @@ function revFerido(t, q, val) {
       !opcoesDeFeitico(f).some(x => /^Retaliação$/i.test(x.n))
     )
       return;
-    revide(t, A_, { n: 'Retaliação', tx: 'feriu de perto', d: 'Gasta a reação para um ataque corpo a corpo.' });
+    pedeRevide(t, A_, { n: 'Retaliação', tx: 'feriu de perto', d: 'Gasta a reação para um ataque corpo a corpo.' });
   } catch (e) {}
 }
 
 /* ---- reações que protegem um aliado ---- */
-const usaEscudo = f => (f.defesa ? defUso(f).some(x => x.id === f.defEsc) : !!f.escudo);
+const usaEscudo = f => (f.defesa ? defesasEmUso(f).some(x => x.id === f.defEsc) : !!f.escudo);
 const podeAjudar = (E, t) => E.id !== t.id && !!E.membro && ladoDe(E) === ladoDe(t) && rpApto(E, t);
 /* E protege t (ou a si mesmo). it = {v,tipo,de,cr,q} · fx devolve {v,tx} */
 function ajUsa(x, o, resp) {
@@ -624,21 +625,21 @@ function ajUsa(x, o, resp) {
   iniRender();
 }
 /* dano esperando a resposta dos aliados: fica guardado para não se perder se a página fechar */
-const AJK = () => 'forja.aj.' + (SESSAO ? SESSAO.id : ''),
-  AJV = new Set();
+const chaveDasAjudas = () => 'forja.aj.' + (SESSAO ? SESSAO.id : ''),
+  ajudasVistas = new Set();
 const ajLe = () => {
     try {
-      return JSON.parse(localStorage.getItem(AJK()) || '[]') || [];
+      return JSON.parse(localStorage.getItem(chaveDasAjudas()) || '[]') || [];
     } catch (e) {
       return [];
     }
   },
   ajGrava = L => {
     try {
-      L.length ? localStorage.setItem(AJK(), JSON.stringify(L)) : localStorage.removeItem(AJK());
+      L.length ? localStorage.setItem(chaveDasAjudas(), JSON.stringify(L)) : localStorage.removeItem(chaveDasAjudas());
     } catch (e) {}
   };
-const semFicha = E => !!E.membro && !fichaDoMembro(E.membro).f;
+const fichaEscondida = E => !!E.membro && !fichaDoMembro(E.membro).f;
 const ajSo = (L, q) => (q && q.ac ? L.filter(o => !o.ac) : L);
 function ajSegura(t, it) {
   if (!SESSAO || !regraLigada('aju') || !(it.v > 0) || !MAPA.toks.has(t.id)) return false;
@@ -646,11 +647,11 @@ function ajSegura(t, it) {
     certo = false;
   try {
     L = [...MAPA.toks.values()].filter(
-      E => podeAjudar(E, t) && (semFicha(E) ? tokMetros(E, t) <= 18.01 : ajSo(ajOpc(E, t, it), it.q).length && (certo = true))
+      E => podeAjudar(E, t) && (fichaEscondida(E) ? tokMetros(E, t) <= 18.01 : ajSo(opcoesDeAjuda(E, t, it), it.q).length && (certo = true))
     );
   } catch (e) {}
   if (!L.length) return false;
-  AJV.add(it.id);
+  ajudasVistas.add(it.id);
   ajGrava([...ajLe(), it]);
   if (certo) sesAvisoTxt('🤝 ' + infoDoToken(t).nome + ' foi atingido: um aliado pode proteger.');
   pedeReacao('aj', { t: t.id, v: it.v, tipo: it.tipo, de: it.de, cr: it.cr, q: it.q }, L).then(R => ajFim(it, R));
@@ -658,7 +659,7 @@ function ajSegura(t, it) {
 }
 const semCrit = it => ({ ...it, cr: 0, q: it.q ? { ...it.q, vt: 0 } : null });
 function ajFim(it, R) {
-  AJV.delete(it.id);
+  ajudasVistas.delete(it.id);
   if (!SESSAO) return;
   const L = ajLe();
   if (!L.some(x => x.id === it.id)) return;
@@ -673,7 +674,7 @@ function ajFim(it, R) {
 function ajSobra() {
   if (!SESSAO || !MAPA.toks || !MAPA.toks.size || !OBJETOS_DA_MESA.last) return;
   ajLe().forEach(it => {
-    if (!AJV.has(it.id)) ajFim(it, null);
+    if (!ajudasVistas.has(it.id)) ajFim(it, null);
   });
 }
 const reacPassa = (it, v) => {
@@ -684,19 +685,20 @@ const reacPassa = (it, v) => {
 
 /* ---- magias dos monstros: lê o texto de Conjuração ---- */
 function monMgMarca(t, x) {
-  if (x.max && podeMexerNoToken(t)) return mpDadosSalva(t, { mu: { ...muDe(t), dia: { ...(muDe(t).dia || {}), ['mg.' + x.k]: monMgUso(t, x) + 1 } } });
+  if (x.max && podeMexerNoToken(t))
+    return mpDadosSalva(t, { mu: { ...usosDoToken(t), dia: { ...(usosDoToken(t).dia || {}), ['mg.' + x.k]: monMgUso(t, x) + 1 } } });
 }
-function monCast(tid, i, livre) {
+function monstroConjura(tid, i, livre) {
   const t = MAPA.toks.get(tid),
     m = t && infoDoToken(t).mon,
     G = monMagias(m),
     x = G && G.L[i];
   if (!x || !podeMexerNoToken(t)) return;
-  const de = () => monCast(tid, i, livre),
+  const de = () => monstroConjura(tid, i, livre),
     d = MAGIAS_DND.porNome[x.n.toLowerCase()];
   if (!podeAgir(de)) return;
   if (!livre && !monMgLivre(t, x)) {
-    COMBATE.mon = () => monCast(tid, i, true);
+    COMBATE.mon = () => monstroConjura(tid, i, true);
     modal(
       `<h3>⏳ Indisponível</h3><p>Os usos de ${esc(x.n)} acabaram.</p><div class="row" style="justify-content:flex-end;gap:8px">` +
         `<button class="btn" data-a="fechamodal">Cancelar</button>${SESSAO.souMestre ? '<button class="btn pri" data-a="monlib">🔓 Usar mesmo assim</button>' : ''}</div>`
@@ -705,7 +707,7 @@ function monCast(tid, i, livre) {
   }
   closeModal();
   const ar =
-      d && areaAuto() && $('#mapa') && (ATRIBUTO_DA_SIGLA[d.kind] || (zonaDe(d, x) && regraLigada('zon')))
+      d && areaMarcaSozinha() && $('#mapa') && (ATRIBUTO_DA_SIGLA[d.kind] || (zonaDe(d, x) && regraLigada('zon')))
         ? areaDaMagia({ sis: regraDe(t) }, d, { nome: x.n })
         : null,
     ant = { eco: (t.dados || {}).eco, mu: (t.dados || {}).mu, cond: (t.dados || {}).cond };
@@ -717,7 +719,7 @@ function monCast(tid, i, livre) {
   )
     return;
   pedeAcao(
-    d ? ecoMagTp(d) : 'ac',
+    d ? tipoDeAcaoDaMagia(d) : 'ac',
     g => {
       gastaAcao(g, t);
       if (!livre) monMgMarca(t, x);
@@ -760,7 +762,7 @@ function monMgVai(t, m, G, x, d, ar, ant) {
     const r14 = regraDe(t) === '2014',
       f = { sis: r14 ? '2014' : '2024' };
     try {
-      dm = dmgExpr(sp, d, { lvl: vz }, st, x.lv);
+      dm = danoDaMagia(sp, d, { lvl: vz }, st, x.lv);
     } catch (e) {}
     if (/escolhid|aleat/i.test(D.tipo || '')) D.tipo_ = '';
     ef = efMagia(f, d, sp);
@@ -870,7 +872,7 @@ const AREA_F = [
   ['cubo', '□ Cubo'],
   ['linha', '━ Linha']
 ];
-const AREA_COR = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
+const CORES_DE_AREA = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
 function geometriaDaArea(d) {
   d = areaPos(d);
   const c = tamanhoDaCelula(),
@@ -963,7 +965,7 @@ function mpObjsRender() {
   if (MAPA.dd && !MAPA.dd.bor) D.push({ id: '_dprev', dados: desDe(MAPA.dd) });
   const desH = D.map(o => desSVG(o.dados, o.oculto)).join('');
   const L = [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'area' && noAndarAtual(o) && o.dados && o.dados.a && o.dados.b);
-  if (MAPA.ad) L.push({ id: '_prev', dados: { ...MAPA.ad, f: MAPA.areaF || 'circ', cor: MAPA.areaCor || AREA_COR[0] } });
+  if (MAPA.ad) L.push({ id: '_prev', dados: { ...MAPA.ad, f: MAPA.areaF || 'circ', cor: MAPA.areaCor || CORES_DE_AREA[0] } });
   if (MAPA.aoe && MAPA.aoe.a) L.push({ id: '_aoe', dados: { a: MAPA.aoe.a, b: MAPA.aoe.b, f: MAPA.aoe.f, w: MAPA.aoe.W, cor: '#f97316' } });
   const na = new Set();
   s.innerHTML =

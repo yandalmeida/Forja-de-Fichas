@@ -112,10 +112,10 @@ function mpFogRender() {
     x.setLineDash([]);
   }
 }
-let fogT = null;
+let relogioDaNevoa = null;
 function mpFogSalva() {
-  clearTimeout(fogT);
-  fogT = setTimeout(async () => {
+  clearTimeout(relogioDaNevoa);
+  relogioDaNevoa = setTimeout(async () => {
     if (!SESSAO || !SESSAO.souMestre) return;
     const s = mpFogStr(),
       now = Date.now();
@@ -203,18 +203,18 @@ async function mpTrocaImg(tk, u) {
 }
 /* depois de uma gravação minha, ignora por instantes as cópias antigas que ainda chegam do banco */
 /* ---- sincronia dos tokens ----
-   TOV guarda, por um instante, o que acabou de mudar (aqui ou por aviso de outra pessoa). O eco do banco pode ser mais velho que isso e não pode desfazer.
+   GRAVACOES_PENDENTES guarda, por um instante, o que acabou de mudar (aqui ou por aviso de outra pessoa). O eco do banco pode ser mais velho que isso e não pode desfazer.
    c = colunas (x, y, tam…), d = chaves de dados; n = gravações em andamento, t = hora da última mudança */
-const TOV = new Map(),
-  TOV_MS = 1500;
-const tovDe = id => {
-  let o = TOV.get(id);
-  if (!o) TOV.set(id, (o = { c: {}, d: {} }));
+const GRAVACOES_PENDENTES = new Map(),
+  ESPERA_DA_GRAVACAO = 1500;
+const gravacoesDe = id => {
+  let o = GRAVACOES_PENDENTES.get(id);
+  if (!o) GRAVACOES_PENDENTES.set(id, (o = { c: {}, d: {} }));
   return o;
 };
-const tovVale = e => !!e && (e.n > 0 || Date.now() - e.t < TOV_MS);
-function tovMarca(id, g, obj, meu) {
-  const o = tovDe(id)[g];
+const gravacaoRecente = e => !!e && (e.n > 0 || Date.now() - e.t < ESPERA_DA_GRAVACAO);
+function marcaGravacao(id, g, obj, meu) {
+  const o = gravacoesDe(id)[g];
   for (const k in obj) {
     const e = (o[k] = o[k] || { n: 0 });
     e.v = obj[k];
@@ -223,7 +223,7 @@ function tovMarca(id, g, obj, meu) {
   }
 }
 function tovSolta(id, g, ks) {
-  const o = tovDe(id)[g];
+  const o = gravacoesDe(id)[g];
   ks.forEach(k => {
     const e = o[k];
     if (e) {
@@ -232,37 +232,37 @@ function tovSolta(id, g, ks) {
     }
   });
 }
-let tovT = 0;
+let relogioDasGravacoes = 0;
 const tovConfere = () => {
-  clearTimeout(tovT);
-  tovT = setTimeout(() => {
+  clearTimeout(relogioDasGravacoes);
+  relogioDasGravacoes = setTimeout(() => {
     if (SESSAO && !MAPA.off) mpCarregaToks();
-  }, TOV_MS + 300);
+  }, ESPERA_DA_GRAVACAO + 300);
 };
 const iguaisEmJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 /* junta uma linha do banco no token, sempre no mesmo objeto, para ninguém ficar com uma cópia velha na mão */
 function tokRecebe(row) {
   const a = MAPA.toks.get(row.id) || {},
-    O = TOV.get(row.id),
+    O = GRAVACOES_PENDENTES.get(row.id),
     arr = MAPA.drag && MAPA.drag.id === row.id;
   let dif = false;
   for (const k in row) {
     if (k === 'dados') continue;
     const e = O && O.c[k];
     if (arr && (k === 'x' || k === 'y')) continue;
-    if (tovVale(e)) {
+    if (gravacaoRecente(e)) {
       if (e.v !== row[k]) dif = true;
       continue;
     }
     a[k] = row[k];
-    dsfCom(row.id, { [k]: row[k] });
+    guardaComoEstava(row.id, { [k]: row[k] });
   }
   if (row.dados !== undefined) {
     const d = { ...(row.dados || {}) };
     if (O)
       for (const k in O.d) {
         const e = O.d[k];
-        if (!tovVale(e)) continue;
+        if (!gravacaoRecente(e)) continue;
         if (!iguaisEmJson(e.v, d[k])) dif = true;
         if (e.v === undefined) delete d[k];
         else d[k] = e.v;
@@ -277,8 +277,8 @@ function tokRecebe(row) {
 async function gravaColunasDoToken(id, cols) {
   const ks = Object.keys(cols);
   dsfMarca(id, 'c', DESFAZER_DO_MESTRE.com.get(id) || {}, cols);
-  dsfCom(id, cols);
-  tovMarca(id, 'c', cols, true);
+  guardaComoEstava(id, cols);
+  marcaGravacao(id, 'c', cols, true);
   try {
     return await SUPABASE.from('sessao_tokens').update(cols).eq('id', id);
   } finally {
@@ -286,7 +286,7 @@ async function gravaColunasDoToken(id, cols) {
   }
 }
 /* aplica só as chaves mudadas; undefined apaga */
-function tokPatch(t, p) {
+function mudaDadosDoToken(t, p) {
   const d = { ...(t.dados || {}) };
   for (const k in p) {
     if (p[k] === undefined) delete d[k];
@@ -317,9 +317,9 @@ async function mpDadosSalva(t, patch, extra) {
     ks = Object.keys(patch),
     vivo = MAPA.toks.get(id);
   dsfMarca(id, 'd', { ...((vivo || t).dados || {}) }, patch);
-  tokPatch(t, patch);
-  if (vivo && vivo !== t) tokPatch(vivo, patch);
-  tovMarca(id, 'd', patch, true);
+  mudaDadosDoToken(t, patch);
+  if (vivo && vivo !== t) mudaDadosDoToken(vivo, patch);
+  marcaGravacao(id, 'd', patch, true);
   mpToksRender();
   setTimeout(() => {
     MAPA.selH = '';
@@ -345,7 +345,7 @@ async function mpDadosSalva(t, patch, extra) {
 }
 /* ---------- desfazer do mestre ----------
    Cada entrada junta o que mudou num mesmo instante: it = chaves de token (antes a, depois d), pc = dano ou cura em personagem, ini = virada de turno, objs = pedidos criados */
-const dsfOn = () => {
+const desfazerDoMestreLigado = () => {
   if (!SESSAO || !SESSAO.souMestre || DESFAZER_DO_MESTRE.mudo) return false;
   if (DESFAZER_DO_MESTRE.sid !== SESSAO.id) {
     DESFAZER_DO_MESTRE.sid = SESSAO.id;
@@ -363,7 +363,7 @@ const desenhaDesfazerDoMestre = () => {
     }
   }, 60);
 };
-function dsfEnt(novo) {
+function entradaDeDesfazer(novo) {
   const now = Date.now(),
     u = DESFAZER_DO_MESTRE.L[DESFAZER_DO_MESTRE.L.length - 1];
   if (!novo) {
@@ -380,11 +380,11 @@ function dsfEnt(novo) {
   return e;
 }
 function dsfMarca(id, g, antes, depois) {
-  if (!dsfOn()) return;
+  if (!desfazerDoMestreLigado()) return;
   if (g === 'd' && DESFAZER_DO_MESTRE.g && DESFAZER_DO_MESTRE.g.foto && DESFAZER_DO_MESTRE.g.foto.has(id)) antes = DESFAZER_DO_MESTRE.g.foto.get(id);
   const mud = Object.keys(depois).filter(k => k !== 'zt' && k !== 'atualizado' && !iguaisEmJson(antes[k], depois[k]) && !(g === 'c' && antes[k] === undefined));
   if (!mud.length) return;
-  const E_ = dsfEnt(),
+  const E_ = entradaDeDesfazer(),
     t = MAPA.toks.get(id),
     nm = t ? infoDoToken(t).nome : 'Token';
   mud.forEach(k => {
@@ -393,17 +393,17 @@ function dsfMarca(id, g, antes, depois) {
     else E_.it.push({ id, g, k, nm, a: copiaFunda(antes[k]), d: copiaFunda(depois[k]) });
   });
 }
-const dsfCom = (id, c) => {
+const guardaComoEstava = (id, c) => {
   const o = DESFAZER_DO_MESTRE.com.get(id) || {};
   ['x', 'y', 'tam', 'oculto'].forEach(k => {
     if (c[k] !== undefined) o[k] = c[k];
   });
   DESFAZER_DO_MESTRE.com.set(id, o);
 };
-function dsfPc(p) {
-  if (!dsfOn() || (p.oid && DESFAZER_DO_MESTRE.vi.has(p.oid))) return;
+function anotaDanoNoPersonagem(p) {
+  if (!desfazerDoMestreLigado() || (p.oid && DESFAZER_DO_MESTRE.vi.has(p.oid))) return;
   if (p.oid) DESFAZER_DO_MESTRE.vi.add(p.oid);
-  dsfEnt().pc.push(p);
+  entradaDeDesfazer().pc.push(p);
 }
 /* valor a gravar quando outra pessoa já mexeu de novo: PV por diferença, listas por item; o resto fica como está */
 function dsfTres(k, alvo, de, cur, max) {
@@ -582,7 +582,7 @@ function desfProcessa() {
       if (it) {
         const r = $('#rcm');
         if (r && r.dataset.id === it.id) closeModal();
-        reacTira(it);
+        tiraPedido(it);
         sesAvisoTxt('↶ O mestre desfez o dano.');
         return;
       }
@@ -777,7 +777,7 @@ function erroNoObjeto(e) {
 }
 /* mesmo cuidado com os objetos: o eco atrasado do que eu acabei de gravar não volta a versão antiga */
 const MOVIMENTOS = new Map(),
-  movVale = id => tovVale(MOVIMENTOS.get(id)),
+  movVale = id => gravacaoRecente(MOVIMENTOS.get(id)),
   marcaMovimento = (id, meu) => {
     const e = MOVIMENTOS.get(id) || { n: 0 };
     e.t = Date.now();
@@ -791,12 +791,12 @@ const MOVIMENTOS = new Map(),
       e.t = Date.now();
     }
   };
-let movT = 0;
+let relogioDosMovimentos = 0;
 const movConfere = () => {
-  clearTimeout(movT);
-  movT = setTimeout(() => {
+  clearTimeout(relogioDosMovimentos);
+  relogioDosMovimentos = setTimeout(() => {
     if (SESSAO && !OBJETOS_DA_MESA.off) moCarrega();
-  }, TOV_MS + 300);
+  }, ESPERA_DA_GRAVACAO + 300);
 };
 function moRecebe(o) {
   if (o.oculto && SESSAO && !SESSAO.souMestre && o.dono !== usuarioLogado.id) {
@@ -903,7 +903,7 @@ async function gravaObjeto(o) {
   o.dono = o.dono || usuarioLogado.id;
   OBJETOS_DA_MESA.m.set(o.id, o);
   marcaMovimento(o.id, true);
-  if (!ex && DESFAZER_DO_MESTRE.g && o.tipo === 'sv' && dsfOn()) DESFAZER_DO_MESTRE.g.objs.push(o.id);
+  if (!ex && DESFAZER_DO_MESTRE.g && o.tipo === 'sv' && desfazerDoMestreLigado()) DESFAZER_DO_MESTRE.g.objs.push(o.id);
   desenhaObjetos();
   if (!o.oculto) mandaParaMesa('obj', { o });
   let r;
@@ -958,7 +958,7 @@ function cbVezNome() {
     e = I && I.dados && OBJETOS_DA_MESA.m.get(I.dados.vez);
   return e && e.dados ? e.dados.n || '?' : '?';
 }
-function cbMove(t) {
+function podeAndar(t) {
   if (!SESSAO || SESSAO.souMestre || !combateTravado() || !iniLigada() || cbMinhaVez()) return true;
   sesAvisoTxt('⏳ Não é sua vez: seu token só anda no seu turno (agora é a vez de ' + cbVezNome() + ').');
   return false;
@@ -972,8 +972,8 @@ async function iniAvanca(dir) {
       L = entradasDaIniciativa();
     if (!I || !L.length) return;
     const D = I.dados;
-    if (dsfOn()) {
-      dg = DESFAZER_DO_MESTRE.g = dsfEnt(true);
+    if (desfazerDoMestreLigado()) {
+      dg = DESFAZER_DO_MESTRE.g = entradaDeDesfazer(true);
       dg.ini = { a: copiaFunda(D), de: cbVezNome(), pa: '' };
       /* a virada mexe nos efeitos direto no objeto: guarda uma foto antes */ dg.foto = new Map(
         [...MAPA.toks.values()].map(t => [t.id, copiaFunda(t.dados || {})])
@@ -981,7 +981,7 @@ async function iniAvanca(dir) {
     }
     let i = L.findIndex(e => e.id === D.vez),
       r = +D.r || 1;
-    /* quem estava na vez saiu da lista: continua de onde ele estava */ if (i < 0 && D.vp) i = L.filter(e => posAntes(iniPos(e), D.vp)).length - 1;
+    /* quem estava na vez saiu da lista: continua de onde ele estava */ if (i < 0 && D.vp) i = L.filter(e => posAntes(lugarNaFila(e), D.vp)).length - 1;
     const tt = { ...(D.tt || {}) },
       tf = { ...(D.tf || {}) },
       pula = [];
@@ -994,14 +994,14 @@ async function iniAvanca(dir) {
           i = L.length - 1;
         } else i = 0;
       }
-      await gravaObjeto({ ...I, dados: { ...D, vez: L[i].id, vp: iniPos(L[i]), r } });
+      await gravaObjeto({ ...I, dados: { ...D, vez: L[i].id, vp: lugarNaFila(L[i]), r } });
       return;
     }
     for (let k = 0; k < L.length; k++) {
       const at = i >= 0 ? L[i] : null;
       if (at && (+tf[at.id] || 0) < r) {
         tf[at.id] = r;
-        await efTurno(at, 'fim', false);
+        await efeitosNoTurno(at, 'fim', false);
       }
       let volta = false;
       i++;
@@ -1019,16 +1019,16 @@ async function iniAvanca(dir) {
           T.length &&
           T.every(t => pcMorto(t) || (!t.membro && (condicoesDe(t).includes('morto') || (+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0))));
       if (morto && k < L.length - 1) {
-        if (novo) await efTurno(pr, 'ini', volta);
+        if (novo) await efeitosNoTurno(pr, 'ini', volta);
         pula.push(pr.dados.n);
         continue;
       }
       const J = objetoDaIniciativa();
       if (!J) return;
-      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: iniPos(pr), r, tt, tf, pvp: pvpAuto() } });
+      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r, tt, tf, pvp: pvpAuto() } });
       if (novo) {
         monInicio(pr);
-        await efTurno(pr, 'ini', volta);
+        await efeitosNoTurno(pr, 'ini', volta);
       }
       break;
     }
@@ -1086,11 +1086,11 @@ function cbAnuncia() {
   }
   renderSessaoBar();
 }
-const grpNome = t =>
+const nomeDoGrupo = t =>
   String(infoDoToken(t).nome || '')
     .replace(/\s*(#?\d+|\([^)]*\)|[A-Z])$/, '')
     .trim() || 'Grupo';
-const grpTx = (b, n) => (n > 1 ? b + ' ×' + n : b).slice(0, 60);
+const textoDoGrupo = (b, n) => (n > 1 ? b + ' ×' + n : b).slice(0, 60);
 const CB_GRP = [
   ['Turno', ['eco', 'lim', 'par', 'opo', 'len', 'rec']],
   ['Ataques e defesas', ['sit', 'alc', 'van', 'luz', 'flq', 'rea', 'aju']],
@@ -1373,11 +1373,11 @@ function iniHTML() {
   );
 }
 /* ---- ações de covil: iniciativa 20, perdem empates. A lista fica num objeto oculto, só do mestre ---- */
-const covObj = () => SESSAO && OBJETOS_DA_MESA.m.get('cov-' + SESSAO.id),
+const objetoDoCovil = () => SESSAO && OBJETOS_DA_MESA.m.get('cov-' + SESSAO.id),
   idDoCovil = () => 'ie-cov-' + SESSAO.id;
 function covHTML() {
   const I = objetoDaIniciativa(),
-    o = covObj();
+    o = objetoDoCovil();
   if (!I || !I.dados || I.dados.vez !== idDoCovil()) return '';
   const L = (o && o.dados.L) || [],
     r = +I.dados.r || 1;
@@ -1395,7 +1395,7 @@ function covHTML() {
   );
 }
 function covModal() {
-  const o = covObj(),
+  const o = objetoDoCovil(),
     L = (o && o.dados.L) || [];
   return (
     `<h3>Ações de covil</h3><p class="mute" style="font-size:14px;margin:0 0 10px">O covil entra na iniciativa 20 e perde empates. Só você vê esta lista.</p>` +
@@ -1469,7 +1469,7 @@ const ENC_XP = {
 function encCalc(sis, pcs, L) {
   const T = ENC_XP[sis],
     n = L.reduce((a, x) => a + x.q, 0),
-    xp = L.reduce((a, x) => a + (ND_XP[x.nd] || 0) * x.q, 0),
+    xp = L.reduce((a, x) => a + (XP_POR_DESAFIO[x.nd] || 0) * x.q, 0),
     lim = T.n.map((_, i) => pcs.reduce((a, l) => a + T.t[Math.max(1, Math.min(20, l)) - 1][i], 0));
   let m = 1;
   if (sis === '2014' && n) {
@@ -1509,15 +1509,15 @@ const encPcs = () => {
     .filter(Boolean);
   return L.length ? L : [1, 1, 1, 1];
 };
-const encMon = k => (k.startsWith('h:') ? CRIACOES[k.slice(2)] : monstrosDoModo()[k.slice(2)]);
+const monstroDoEncontro = k => (k.startsWith('h:') ? CRIACOES[k.slice(2)] : monstrosDoModo()[k.slice(2)]);
 function encTodos() {
   const L = Object.values(CRIACOES)
-    .filter(h => h && !h.deleted && h.tipo === 'mon' && hbDoModo(h))
+    .filter(h => h && !h.deleted && h.tipo === 'mon' && criacaoDoModo(h))
     .map(h => ['h:' + h.id, h, 1]);
   Object.values(monstrosDoModo()).forEach(m => L.push(['s:' + m.id, m, 0]));
   return L;
 }
-const encNd = x => (String(x).includes('/') ? 1 / +String(x).split('/')[1] : +x || 0);
+const desafioEmNumero = x => (String(x).includes('/') ? 1 / +String(x).split('/')[1] : +x || 0);
 function encBuscaHTML() {
   const q = tiraAcentos(ENCONTRO.q).trim(),
     m = q.match(/\bnd\s*(\d+(?:\/\d)?)/),
@@ -1527,21 +1527,29 @@ function encBuscaHTML() {
     L = encTodos()
       .filter(
         ([, h]) =>
-          (!m || String(h.nd) === m[1]) && (!t || tiraAcentos(h.nome + ' ' + (h.en || '') + ' ' + (h.tipoM || '')).includes(t)) && (q || encNd(h.nd) <= nv)
+          (!m || String(h.nd) === m[1]) &&
+          (!t || tiraAcentos(h.nome + ' ' + (h.en || '') + ' ' + (h.tipoM || '')).includes(t)) &&
+          (q || desafioEmNumero(h.nd) <= nv)
       )
-      .sort((a, b) => b[2] - a[2] || (t ? ini(b[1]) - ini(a[1]) : 0) || (q ? 0 : encNd(b[1].nd) - encNd(a[1].nd)) || a[1].nome.localeCompare(b[1].nome, 'pt'))
+      .sort(
+        (a, b) =>
+          b[2] - a[2] ||
+          (t ? ini(b[1]) - ini(a[1]) : 0) ||
+          (q ? 0 : desafioEmNumero(b[1].nd) - desafioEmNumero(a[1].nd)) ||
+          a[1].nome.localeCompare(b[1].nome, 'pt')
+      )
       .slice(0, 40);
   return (
     L.map(
       ([k, h, meu]) =>
         `<button class="enci" data-a="encmais" data-v="${esc(k)}"><b>${esc(h.nome)}</b><small>ND ${esc(h.nd)} · ` +
-        `${(ND_XP[h.nd] || 0).toLocaleString('pt-BR')} XP${meu ? ' · sua' : ''}</small>` +
+        `${(XP_POR_DESAFIO[h.nd] || 0).toLocaleString('pt-BR')} XP${meu ? ' · sua' : ''}</small>` +
         `<span aria-hidden="true">+</span></button>`
     ).join('') || '<p class="mute" style="font-size:14px">Nenhuma criatura com isso.</p>'
   );
 }
 function encResHTML() {
-  const L = ENCONTRO.L.map(x => ({ nd: (encMon(x.k) || {}).nd, q: x.q })),
+  const L = ENCONTRO.L.map(x => ({ nd: (monstroDoEncontro(x.k) || {}).nd, q: x.q })),
     C = encCalc(ENCONTRO.sis, ENCONTRO.pcs, L),
     T = ENC_XP[ENCONTRO.sis],
     mx = Math.max(C.lim[C.lim.length - 1] * 1.15, C.aj) || 1,
@@ -1565,7 +1573,7 @@ function encResHTML() {
 function encMeioHTML() {
   return `${
     ENCONTRO.L.map((x, i) => {
-      const h = encMon(x.k);
+      const h = monstroDoEncontro(x.k);
       return (
         `<div class="encx"><span><b>${esc(h ? h.nome : 'Criatura apagada')}</b> <small class="mute">ND ${esc(h ? h.nd : '?')}</small>` +
         `</span><button class="btn sm ghost" data-a="encq" data-i="${i}" data-v="-1" aria-label="Menos um">−</button>` +
@@ -1623,7 +1631,7 @@ function abreEncontro() {
   const c = $('#modalroot .modal>div') || $('#modalroot .modal');
   if (c) c.classList.add('encw');
 }
-function encPinta() {
+function desenhaEncontro() {
   const m = $('#encM');
   if (m) m.innerHTML = encMeioHTML();
 }
@@ -1633,7 +1641,7 @@ document.addEventListener('input', e => {
     $('#encS').innerHTML = encBuscaHTML();
   } else if (e.target.id === 'enc-p') {
     ENCONTRO.pcs = (e.target.value.match(/\d+/g) || []).map(x => Math.max(1, Math.min(20, +x))).slice(0, 12);
-    encPinta();
+    desenhaEncontro();
   } else if (e.target.id === 'enc-n') ENCONTRO.nome = e.target.value;
 });
 /* ---- iniciativa pelo menu do token ---- */
@@ -1653,11 +1661,11 @@ function iniTokBt(t) {
     : `<span class="mpsv" title="Este token já está na iniciativa"><b>⚔</b> Iniciativa ${esc(e.dados.v)}</span>`;
 }
 /* a entrada sem estas criaturas; null = não sobra ninguém */
-function grpSem(e, ids) {
+function tiraDoGrupo(e, ids) {
   const L = (e.dados.toks || []).filter(id => !ids.includes(id) && MAPA.toks.has(id));
   if (!L.length) return null;
   const t = MAPA.toks.get(L[0]);
-  return { ...e, dados: { ...e.dados, toks: L, tok: L[0], n: L.length > 1 ? grpTx(grpNome(t), L.length) : infoDoToken(t).nome } };
+  return { ...e, dados: { ...e.dados, toks: L, tok: L[0], n: L.length > 1 ? textoDoGrupo(nomeDoGrupo(t), L.length) : infoDoToken(t).nome } };
 }
 /* rola para um token; null = personagem sem ficha disponível */
 function cpIniTok(t) {
@@ -1682,12 +1690,12 @@ function cpIniTok(t) {
     R_: { v, det: cpConta({ d: [n], total: v }, T) }
   };
 }
-function iniDoTok(t) {
+function iniciativaDoToken(t) {
   if (mesaEhCyberpunk(SESSAO)) return cpIniTok(t);
   if (t.membro) {
     const F_ = fichaDoMembro(t.membro);
     if (!F_.c) return null;
-    const R_ = iniRola(F_.c.ini, F_.c.iniVant, t);
+    const R_ = rolaIniciativa(F_.c.ini, F_.c.iniVant, t);
     return {
       o: {
         id: 'ie-' + SESSAO.id + '-' + t.membro,
@@ -1700,7 +1708,7 @@ function iniDoTok(t) {
   }
   const mon = t.dados && t.dados.mon,
     h = mon ? { ...MON0(), ...mon, at: { ...MON0().at, ...(mon.at || {}) } } : null,
-    R_ = iniRola(h ? monIni(h) : 0, false, t);
+    R_ = rolaIniciativa(h ? iniciativaDoMonstro(h) : 0, false, t);
   return {
     o: { id: 'ie-' + t.id, tipo: 'ie', oculto: !!t.oculto, dados: { n: infoDoToken(t).nome, v: R_.v, d: h ? modificadorDoMonstro(h, 'des') : 0, tok: t.id } },
     R_
@@ -1805,7 +1813,7 @@ function piscarTick(ant, atu) {
     if (ok) mpDadosSalva(mt, { plano: 'etereo', piscarEt: true });
   }
 }
-function iniRola(mod, adv, t) {
+function rolaIniciativa(mod, adv, t) {
   const V = vantagemNoTeste(t, 'ini'),
     m = juntaVantagem(V, adv, false),
     r = rolaExpressao(m > 0 ? '2d20kh1' : m < 0 ? '2d20kl1' : '1d20');

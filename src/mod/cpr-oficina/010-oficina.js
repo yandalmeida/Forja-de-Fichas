@@ -285,7 +285,7 @@ Object.assign(act, {
     CRIACOES[id] = n;
     persistHB();
     enviaCriacao(id);
-    injectHB();
+    registraCriacoes();
     telaDaOficina.ed = null;
     cpOficina();
     show({
@@ -305,7 +305,7 @@ Object.assign(act, {
         if (telaDaOficina.ed && telaDaOficina.ed.id === o.id) telaDaOficina.ed = null;
         persistHB();
         enviaCriacao(o.id);
-        injectHB();
+        registraCriacoes();
         cpOficina();
       },
       'Apagar'

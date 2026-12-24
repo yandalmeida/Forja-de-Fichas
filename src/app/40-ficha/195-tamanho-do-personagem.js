@@ -1,6 +1,6 @@
 /* ================= TAMANHO DO PERSONAGEM =================
    Na ficha dá para escolher o tamanho do personagem (Miúdo a Imenso, ou um valor livre em quadrados).
-   O valor fica em f.tokTam (o mesmo da aparência do token, 50-oficina/070-tokens-personagens.js); sem ele vale o da espécie (tamTok).
+   O valor fica em f.tokTam (o mesmo da aparência do token, 50-oficina/070-tokens-personagens.js); sem ele vale o da espécie (tamanhoDoToken).
    O token de quem joga com a ficha acompanha: a mesa confere ao puxar os tokens (mpCarregaToks) e muda quando o tamanho da ficha muda. */
 
 /* o nome que aparece na ficha: o escolhido, ou o da espécie */
@@ -11,13 +11,13 @@ function tamanhoDoPersonagemTx(f) {
     return (especie && especie.tam) || 'Médio';
   }
   const categoria = TAMANHOS_DO_TOKEN.find(([valor]) => valor === escolhido);
-  if (!categoria) return tamFmt(escolhido) + ' quadr.';
+  if (!categoria) return textoDoTamanho(escolhido) + ' quadr.';
   return escolhido === 1 ? 'Médio' : categoria[1];
 }
 
 function tamanhoDoPersonagemHTML(id) {
   const f = fichas[id];
-  const daEspecie = { 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamTok({ ...f, tokTam: 0 })] || 'Médio';
+  const daEspecie = { 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamanhoDoToken({ ...f, tokTam: 0 })] || 'Médio';
   return (
     `<div id="fichaTamEd"><h3>Tamanho de ${esc(f.nome || 'personagem')}</h3>` +
     '<p class="mute">Use quando o personagem crescer, encolher ou for de um tamanho diferente do da espécie. ' +
@@ -35,7 +35,7 @@ function tamanhoSegueNaMesa(f) {
   if (!f || !SESSAO || !usuarioLogado || !MAPA.toks || typeof mesa.tokCols !== 'function') return;
   const eu = sesMembros.find(m => m.user_id === usuarioLogado.id);
   if (!eu || eu.ficha_id !== f.id) return;
-  const tam = tamTok(f);
+  const tam = tamanhoDoToken(f);
   let mudou = false;
   for (const t of MAPA.toks.values()) {
     // só o token do personagem; transformado (forma selvagem, Aumentar) guarda o tamanho de antes em dados.tamo

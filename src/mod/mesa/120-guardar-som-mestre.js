@@ -128,7 +128,7 @@ function sfxNovoHTML() {
     `</span></div>`
   );
 }
-function sfxForm() {
+function leFormularioDeSom() {
   const v = i => {
       const e = $(i);
       return e ? e.value : undefined;
@@ -153,13 +153,13 @@ document.addEventListener('change', async e => {
   const t = e.target;
   if (!somNovo || !t) return;
   if (t.id === 'sx-f') {
-    sfxForm();
+    leFormularioDeSom();
     const f = t.files[0],
       N = somNovo;
     await sfxArquivo(f);
     if (somNovo === N && $('#sx-n')) modal(sfxNovoHTML());
   } else if (t.id === 'sx-i' || t.id === 'sx-d') {
-    sfxForm();
+    leFormularioDeSom();
     modal(sfxNovoHTML());
   }
 });
@@ -193,7 +193,7 @@ const MUSICA = {
   mudo: false,
   loop: false
 };
-function ytId(u) {
+function idDoYoutube(u) {
   const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
   return m ? m[1] : null;
 }
@@ -252,7 +252,7 @@ async function somAplica() {
   if (!key || !MUSICA.ok) return;
   const pos = (+d.pos || 0) + Math.max(0, (Date.now() - (+d.t0 || Date.now())) / 1000);
   MUSICA.loop = !!d.loop;
-  const id = ytId(tr.src);
+  const id = idDoYoutube(tr.src);
   if (id) {
     try {
       await ytApi();
@@ -342,7 +342,7 @@ function somHTML() {
           `<div class="row" style="gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px` +
           `${d.play && +d.i === i ? ';border-color:var(--gold)' : ''}">` +
           (`<span style="flex:1;min-width:0;overflow-wrap:anywhere">${d.play && +d.i === i ? '🔊 ' : ''}<b>${esc(t.n || 'Faixa')}</b> <span class="mute"` +
-            ` style="font-size:12px">${ytId(t.src) ? 'YouTube' : 'áudio'}</span>`) +
+            ` style="font-size:12px">${idDoYoutube(t.src) ? 'YouTube' : 'áudio'}</span>`) +
           (`</span>` +
             (M
               ? `<button class="btn sm${d.play && +d.i === i ? '' : ' pri'}" data-a="somplay" data-v="${i}" title="` +
@@ -378,7 +378,7 @@ function somHTML() {
 }
 /* relógio */
 const MESES_PAD = 'Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro';
-function relTxt(d) {
+function textoDoRelogio(d) {
   d = d || {};
   const min = Math.max(0, +d.min || 0),
     dia = Math.floor(min / 1440),
@@ -400,14 +400,14 @@ function relAtualiza() {
   descansoDoGrupoConfere();
   const c = $('#relChip'),
     r = objetoDeAmbiente('rel');
-  if (c && r) c.textContent = relTxt(r.dados);
+  if (c && r) c.textContent = textoDoRelogio(r.dados);
   else if (!!c !== !!r && view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
 }
 function relHTML() {
   const r = objetoDeAmbiente('rel'),
     d = (r && r.dados) || { min: 8 * 60, meses: MESES_PAD, dm: 30, ano: 1 };
   return (
-    `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(relTxt(d))}</p>
+    `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(textoDoRelogio(d))}</p>
  <div class="row" style="gap:6px;flex-wrap:wrap">${[
    [-60, '−1 h'],
    [10, '+10 min'],
@@ -752,13 +752,13 @@ function dinPath(x, P, k) {
   P.forEach((p, i) => (i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)));
   x.closePath();
 }
-function dinVe(t) {
+function visaoNoEscuro(t) {
   const d = t.dados || {};
   if (d.ve !== undefined && d.ve !== '') return Math.max(0, +d.ve || 0);
   const i = infoDoToken(t);
   if (i.f) {
     const T = tracosDe(i.f),
-      tf = tfAtiva(i.f);
+      tf = transformacaoAtiva(i.f);
     return Math.max((T && +T.dv) || 0, (tf && +tf.dv) || 0);
   }
   if (i.mon) {
@@ -803,7 +803,7 @@ function dinMask() {
     if (cfg.amb === 'claro') {
       tx.fillRect(0, 0, W, H);
     } else {
-      const ve = dinVe(t) * mpc,
+      const ve = visaoNoEscuro(t) * mpc,
         lz = Math.max(0, +(t.dados || {}).lz || 0) * mpc,
         R = Math.max(ve, lz, c * 0.6);
       tx.beginPath();
@@ -1098,7 +1098,7 @@ function alvoTem(t) {
   if (MAPA.alvos.has(t.id)) return 2;
   return Object.values(MAPA.alvosOut).some(x => x && (x.ids || []).includes(t.id)) ? 1 : 0;
 }
-const tpDano = o => {
+const tipoDoDano = o => {
   const t = (o && o.tipo) || '';
   return o && (o.mg || o.ig) ? tipoFl(t, (o.mg ? 'ms' : '') + (o.ig || '')) : t;
 };

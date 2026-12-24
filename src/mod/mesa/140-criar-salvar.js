@@ -31,7 +31,7 @@ async function mpNovoTok(o, n) {
       rows.forEach(t => delete t.dados);
       return mpNovoTok({ ...o, dados: null }, n);
     }
-    if (mpErrTab(r.error)) {
+    if (ehTabelaFaltando(r.error)) {
       MAPA.off = true;
       renderSessao();
     } else
@@ -155,7 +155,7 @@ async function tokMonCria(b, h) {
   delete snap.img;
   delete snap.updatedAt;
   const q = Math.max(1, Math.min(20, +($('#tk-q') || {}).value || 1)),
-    pv = monPV(m);
+    pv = pvDoMonstro(m);
   b.disabled = true;
   if (
     await mpNovoTok(
@@ -164,7 +164,7 @@ async function tokMonCria(b, h) {
         nome: m.nome,
         cor: $('#tk-c') ? $('#tk-c').value : null,
         img: imagemSegura(m.img) || imagemDoToken || arteDoMonstro(m),
-        tam: MP_TAMV[m.tam] || 1,
+        tam: TAMANHO_EM_QUADRADOS[m.tam] || 1,
         oculto: !!($('#tk-o') && $('#tk-o').checked),
         dados: { mon: snap, hp: pv, max: pv, ca: +m.ca || 10, temp: 0, cond: [], pub: !SESSAO.souMestre }
       },
@@ -264,7 +264,7 @@ function mpTokModalHTML() {
   const mons = CPM
     ? []
     : Object.values(CRIACOES)
-        .filter(h => h && !h.deleted && h.tipo === 'mon' && hbDoModo(h)) // os inimigos da Oficina do SW5e só nas mesas de SW5e
+        .filter(h => h && !h.deleted && h.tipo === 'mon' && criacaoDoModo(h)) // os inimigos da Oficina do SW5e só nas mesas de SW5e
         .sort((a, b) => String(a.nome).localeCompare(String(b.nome)));
   return (
     `<h3>${M ? 'Novo token' : 'Nova invocação'}</h3>` +
@@ -780,9 +780,9 @@ async function sesPuxaChat(ini) {
   if (!L.length) return;
   L.forEach(x => {
     sesChatLast = Math.max(sesChatLast, +x.id);
-    sesChat.push(x);
+    mensagensDaMesa.push(x);
   });
-  sesChat = sesChat.slice(-150);
+  mensagensDaMesa = mensagensDaMesa.slice(-150);
   if (!ini) {
     const out = L.filter(x => x.user_id !== usuarioLogado.id);
     if (out.length && view !== 'sessao' && !chatAberto) {
@@ -803,9 +803,9 @@ function chatMsgsHTML() {
       '<p class="mute" style="margin:0;font-size:14px">O chat ainda não foi ativado no banco. ' +
       'Peça para quem cuida do Supabase rodar o arquivo <b>supabase_chat.sql</b>.</p>'
     );
-  if (!sesChat.length) return '<p class="mute" style="margin:0;font-size:14px">Nenhuma mensagem ainda. Diga oi para a mesa!</p>';
+  if (!mensagensDaMesa.length) return '<p class="mute" style="margin:0;font-size:14px">Nenhuma mensagem ainda. Diga oi para a mesa!</p>';
   let ant = '';
-  return sesChat
+  return mensagensDaMesa
     .map(x => {
       const eu = x.user_id === usuarioLogado.id,
         mesmo = ant === x.user_id + (x.para || '');
@@ -816,8 +816,8 @@ function chatMsgsHTML() {
         (mesmo
           ? ''
           : `<div class="cq"><b>${mestre ? '👑 ' : ''}${esc(x.nick || 'Jogador')}</b>${x.personagem ? ` <span>${esc(x.personagem)}</span>` : ''}` +
-            (x.para ? ` <span class="cpv">${eu ? 'privada para ' + esc(chatQuem(x.para)) : 'só para você'}</span>` : '') +
-            ` <time>${sesHora(x.criada)}</time>` +
+            (x.para ? ` <span class="cpv">${eu ? 'privada para ' + esc(nomeNoChat(x.para)) : 'só para você'}</span>` : '') +
+            ` <time>${horaDaMesa(x.criada)}</time>` +
             `</div>`) +
         `<div` +
         ` class="cb">${chatTx(x.texto)}</div>` +
@@ -827,14 +827,14 @@ function chatMsgsHTML() {
     .join('');
 }
 /* para quem vai a próxima mensagem: '' = todos */
-const chatQuem = u => (u === SESSAO.mestre ? 'Mestre' : nickMembro(u));
+const nomeNoChat = u => (u === SESSAO.mestre ? 'Mestre' : nickMembro(u));
 function chatParaHTML() {
   const L = sesMembros.filter(m => m.user_id !== usuarioLogado.id);
   if (destinoDoChat && !L.some(m => m.user_id === destinoDoChat)) destinoDoChat = '';
   return L.length
     ? `<label class="cpara${destinoDoChat ? ' on' : ''}">Para <select data-chatpara aria-label="Para quem vai a mensagem">` +
         (`<option value="">todos</option>` +
-          L.map(m => `<option value="${esc(m.user_id)}"${destinoDoChat === m.user_id ? ' selected' : ''}>${esc(chatQuem(m.user_id))}</option>`).join('') +
+          L.map(m => `<option value="${esc(m.user_id)}"${destinoDoChat === m.user_id ? ' selected' : ''}>${esc(nomeNoChat(m.user_id))}</option>`).join('') +
           `</select>${destinoDoChat ? '<small>só vocês dois leem</small>' : ''}</label>`)
     : '';
 }
@@ -846,7 +846,7 @@ document.addEventListener('change', e => {
   });
   document.querySelectorAll('.chatf input').forEach(i => (i.placeholder = chatPh()));
 });
-const chatPh = () => (destinoDoChat ? 'Mensagem privada para ' + chatQuem(destinoDoChat) + '…' : 'Mensagem para a mesa…');
+const chatPh = () => (destinoDoChat ? 'Mensagem privada para ' + nomeNoChat(destinoDoChat) + '…' : 'Mensagem para a mesa…');
 function chatBoxHTML(id) {
   return (
     `<div class="chatbox"><div class="clist" id="${id}" aria-live="polite">${chatMsgsHTML()}</div>` +
@@ -903,7 +903,7 @@ function desenhaBotaoDaMesa() {
   if (view === 'inicio') retPinta();
   let fab = $('#chatFab'),
     dock = $('#chatDock');
-  const on = !!(SESSAO && usuarioLogado && view !== 'sessao' && sesMundo(SESSAO) === modoDoSite());
+  const on = !!(SESSAO && usuarioLogado && view !== 'sessao' && mundoDaMesa(SESSAO) === modoDoSite());
   if (!on) {
     if (fab) fab.hidden = true;
     if (dock) dock.hidden = true;

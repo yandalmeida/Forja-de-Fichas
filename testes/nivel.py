@@ -17,7 +17,7 @@ with sync_playwright() as p:
         E("(()=>{const f=fichaAberta();f.sis='%s';f.classes=%s;f.attr=%s;f.tl=[];f.nvh=[];f.ferr={};f.skills={atletismo:1,percepcao:1};f.saves={for:1,con:1};f.magias=[];f.slots={};f.res={};f.hd={};f.pv={atual:999,temp:0,bonus:0};f.pv.atual=calc(f).pv;%s;save(f);renderFicha()})()"%(sis,cls,attr,mais));W()
     def sobe(js='',rola=None):
         E('act.lvl()');
-        if js:E(js+';renderLu()')
+        if js:E(js+';desenhaSubida()')
         E('aplicaLu()');W()
     # atributos no celular
     for w in(320,360,400,1200):
@@ -36,9 +36,9 @@ with sync_playwright() as p:
     # perto do teto de 20 só desconta o que somou
     ficha("[{c:'guerreiro',n:5,sk:'campeao'}]","{for:19,des:14,con:14,int:12,sab:12,car:12}");a=E(FOTO);sobe("subidaDeNivel.asi='2';subidaDeNivel.a1='for'");ok('teto de 20',E("fichaAberta().attr.for")==20);E('act.lvldesce()');g.click('[data-a=ldok]');W();ok('volta de 20 para 19',E(FOTO)==a)
     # talento
-    ficha("[{c:'guerreiro',n:3,sk:'campeao'}]");a=E(FOTO);sobe("subidaDeNivel.asi='tal'");E("(()=>{const f=fichaAberta();addFeat(f,'sentinela',{src:'Nível 4',a:'for'});save(f);closeModal();renderFicha()})()");ok('talento somou 1',E("fichaAberta().attr.for")==15);E('act.lvldesce()');W();ok('talento aparece para sair','Sentinela' in g.locator('#modalroot').inner_text());g.click('[data-a=ldok]');W();ok('volta igual (talento)',E(FOTO)==a,(a,E(FOTO)))
+    ficha("[{c:'guerreiro',n:3,sk:'campeao'}]");a=E(FOTO);sobe("subidaDeNivel.asi='tal'");E("(()=>{const f=fichaAberta();adicionaTalento(f,'sentinela',{src:'Nível 4',a:'for'});save(f);closeModal();renderFicha()})()");ok('talento somou 1',E("fichaAberta().attr.for")==15);E('act.lvldesce()');W();ok('talento aparece para sair','Sentinela' in g.locator('#modalroot').inner_text());g.click('[data-a=ldok]');W();ok('volta igual (talento)',E(FOTO)==a,(a,E(FOTO)))
     # especialização do ladino
-    ficha("[{c:'ladino',n:5,sk:'ladrao'}]");a=E(FOTO);sobe();E("(()=>{perp.sel={0:['atletismo','percepcao']};act.perpok({dataset:{v:'1'}})})()");W();ok('especialista',E("fichaAberta().skills.atletismo")==2,E("JSON.stringify(fichaAberta().skills)"));E("closeModal();act.lvldesce()");g.click('[data-a=ldok]');W();ok('volta igual (pericias)',E(FOTO)==a,(a,E(FOTO)))
+    ficha("[{c:'ladino',n:5,sk:'ladrao'}]");a=E(FOTO);sobe();E("(()=>{escolhaDePericias.sel={0:['atletismo','percepcao']};act.perpok({dataset:{v:'1'}})})()");W();ok('especialista',E("fichaAberta().skills.atletismo")==2,E("JSON.stringify(fichaAberta().skills)"));E("closeModal();act.lvldesce()");g.click('[data-a=ldok]');W();ok('volta igual (pericias)',E(FOTO)==a,(a,E(FOTO)))
     # subclasse e classe nova
     ficha("[{c:'mago',n:2,sk:''}]");a=E(FOTO);sobe("subidaDeNivel.sk='evocacao'");ok('ganhou subclasse',bool(E("fichaAberta().classes[0].sk")));E("closeModal();act.lvldesce()");g.click('[data-a=ldok]');W();ok('perde a subclasse',E("JSON.stringify(fichaAberta().classes)").find('evocacao')<0 and E("fichaAberta().classes[0].n")==2,E("JSON.stringify(fichaAberta().classes)"))
     ficha("[{c:'mago',n:5,sk:'evocacao'}]");a=E(FOTO);sobe("subidaDeNivel.ci=-1;subidaDeNivel.nc='guerreiro'");ok('multiclasse',E("fichaAberta().classes.length")==2);E("closeModal();act.lvldesce()");W();ok('sugere a ultima classe',E("descidaDeNivel.ci")==1);g.click('[data-a=ldok]');W();ok('a classe nova sai',E(FOTO)==a,(a,E(FOTO)))
@@ -121,7 +121,7 @@ f.esc={opc_monge:['mirafocada']};p('monge',5);o.mo=D();f.sis='2024';p('patrulhei
 const cria=(sis,e,l,n)=>{rascunho=newDraft();Object.assign(rascunho,{sis,especie:e,espEsc:l,classe:'guerreiro',nivel:n,nome:'T'});criar();const f=fichaAberta(),c=calc(f);return{m:mg(f),esc:f.espEsc||'',dv:(tracosDe(f)||{}).dv,desl:c.desl,res:resEsp(f,tracosDe(f)),rs:recursosDaFicha(f,c).filter(r=>/^esp_/.test(r.id)).map(r=>r.n),tr:tracosDe(f).tr.map(x=>x[1]).join(' ')}};
 o.drow=cria('2024','elfo','drow',5);o.drow1=cria('2024','elfo','drow',1);o.flo=cria('2024','elfo','floresta',3);o.sem=cria('2024','elfo','',5);o.troca=cria('2024','tiefling','drow',5);o.tie=cria('2024','tiefling','abissal',5);o.gno=cria('2024','gnomo','floresta',5);o.gol=cria('2024','golias','pedra',5);o.t14=cria('2014','tiefling','',5);o.dra=cria('2024','draconato','azul',1);
 const bad=[];Object.entries(TRACOS).forEach(([k,t])=>{const L=[...(t.mag||[])];if(t.esc)Object.values(t.esc.op).forEach(x=>{if(x[2]){L.push(...(x[2].mag||[]));if(!t.tr.some(y=>y[0]===x[2].tr))bad.push(k+' '+x[0])}});L.forEach(m=>{if(!MAGIAS_DND.porNome[m.n.toLowerCase()])bad.push(k+' '+m.n)})});o.bad=bad;
-rascunho=newDraft();rascunho.especie='elfo';location.hash='#nova';renderWz();o.sel=[...document.querySelectorAll('#w-esp2 option')].map(x=>x.textContent);rascunho=null;return JSON.stringify(o)})()"""))
+rascunho=newDraft();rascunho.especie='elfo';location.hash='#nova';desenhaAssistente();o.sel=[...document.querySelectorAll('#w-esp2 option')].map(x=>x.textContent);rascunho=null;return JSON.stringify(o)})()"""))
     ok('especie: linhagem na criacao poe as magias na ficha',r['drow']['m']==['Luzes Dançantes','Fogo das Fadas*1','Escuridão*1'] and r['drow1']['m']==['Luzes Dançantes'] and r['tie']['m']==['Taumaturgia','Rajada de Veneno','Raio Nauseante*1','Imobilizar Pessoa*1'] and r['gno']['m']==['Ilusão Menor','Falar com Animais*3'],r)
     ok('especie: linhagem muda visao, deslocamento, resistencia e texto',r['drow']['dv']==36 and r['sem']['dv']==18 and r['flo']['desl']==10.5 and r['drow']['desl']==9 and r['tie']['res']==['veneno'] and r['dra']['res']==['elétrico'] and r['drow']['res']==[] and '1d12 + CON' in r['gol']['tr'],r)
     ok('especie: sem escolha ou com escolha de outra, nada quebra',r['sem']['m']==[] and r['troca']['esc']=='' and r['troca']['m']==['Taumaturgia'],[r['sem'],r['troca']])
@@ -143,7 +143,7 @@ rascunho=newDraft();rascunho.especie='elfo';location.hash='#nova';renderWz();o.s
     E("act.atrtest()");W();g.select_option('#skx-reli','');g.fill('#skb-reli','');g.locator('#skb-reli').dispatch_event('change');W();ok('tirar o bonus volta ao normal',E("calc(fichaAberta()).sk.reli")==b0 and E("fichaAberta().skX")is None)
     E("closeModal()")
     # classe homebrew Acadêmico (The Scholar)
-    r=json.loads(E("""(()=>{const f=tmFicha('academico',20,'sc_tatico','24',14);f.attr={for:10,des:14,con:12,int:18,sab:10,car:10};const c=calc(f),rs=recursosDaFicha(f,c),G=escGrupos(f);const med={...f,classes:[{c:'academico',n:20,sk:'sc_medico'}]};return JSON.stringify({sup:(rs.find(r=>r.id==='supacad')||{}).max,dado:(rs.find(r=>r.id==='supacad')||{}).roll,man:(G.find(x=>x.g.id==='manAcad')||{}).max,tatOk:escOk(f,G[0].g.o.find(o=>o[0]==='riposte')),medNao:escOk(med,G[0].g.o.find(o=>o[0]==='riposte')),desc:(G.find(x=>x.g.id==='descAcad')||{}).max})})()"""))
+    r=json.loads(E("""(()=>{const f=tmFicha('academico',20,'sc_tatico','24',14);f.attr={for:10,des:14,con:12,int:18,sab:10,car:10};const c=calc(f),rs=recursosDaFicha(f,c),G=escGrupos(f);const med={...f,classes:[{c:'academico',n:20,sk:'sc_medico'}]};return JSON.stringify({sup:(rs.find(r=>r.id==='supacad')||{}).max,dado:(rs.find(r=>r.id==='supacad')||{}).roll,man:(G.find(x=>x.g.id==='manAcad')||{}).max,tatOk:escolhaServe(f,G[0].g.o.find(o=>o[0]==='riposte')),medNao:escolhaServe(med,G[0].g.o.find(o=>o[0]==='riposte')),desc:(G.find(x=>x.g.id==='descAcad')||{}).max})})()"""))
     ok('academico: 9 dados d12 no 20o, 11 manobras no tatico, manobras de cada busca separadas, 8 descobertas',r=={'sup':9,'dado':'1d12','man':11,'tatOk':True,'medNao':False,'desc':8},r)
     ficha("[{c:'academico',n:19,sk:'sc_tatico'}]","{for:10,des:14,con:12,int:20,sab:10,car:10}");sobe();ok('academico no 20o: INT +4 ate 24',E("fichaAberta().attr.int")==24,E("fichaAberta().attr.int"))
     # enquadramento do retrato (foco e zoom)
@@ -159,13 +159,13 @@ rascunho=newDraft();rascunho.especie='elfo';location.hash='#nova';renderWz();o.s
     SAIDA and g.locator('#v-ficha .card').filter(has=g.locator('h3',has_text='Retrato')).first.screenshot(path=os.path.join(SAIDA,'retrato_depois.png'))
     E("act.fotoajc()");W();ok('centralizar volta ao normal',E("!fichaAberta().fotoPos"))
     ok('norm limita valores ruins',E("(()=>{const f=clone(fichaAberta());f.fotoPos={x:-9,y:'500',z:9,r:'a'};norm(f);return JSON.stringify(f.fotoPos)})()")=='{"x":0,"y":100,"z":3}',E("(()=>{const f=clone(fichaAberta());f.fotoPos={x:-9,y:'500',z:9};norm(f);return JSON.stringify(f.fotoPos)})()"))
-    ok('valor estranho nunca entra no estilo',E("fotoImg({foto:'x',fotoPos:{x:'1%\"><b>',y:2,z:1}},'')").count('<b>')==0)
+    ok('valor estranho nunca entra no estilo',E("imagemDaFoto({foto:'x',fotoPos:{x:'1%\"><b>',y:2,z:1}},'')").count('<b>')==0)
     E("act.fotoaj();act.fotorm()");W()
     # Escudo +1 adicionado pelo inventário: vira escudo de defesa (+2) com +1
     r=E("(()=>{const f=tmFicha('guerreiro',3,'','24',10);f.attr.des=10;delete f.defesa;f.itens=[];norm(f);const ca0=calc(f).ca;f.itens.push({k:'esc1',n:'Escudo +1',q:1,eq:true});norm(f);return [ca0,calc(f).ca,f.escudo,f.itens.length]})()")
     ok('Escudo +1 do inventario vale +3 na CA e aparece em defesa',r==[10,13,True,0],r)
     # paladino 2024: Destruição Divina grátis gasta o recurso, não o espaço; Cura pelas Mãos pelo botão
-    r=json.loads(E("(()=>{const f=tmFicha('paladino',2,'','24',10);f.armas=[{nome:'Espada longa',k:'espada_longa',ativa:true}];norm(f);const c=calc(f);f.dmgX={smite:'g'};const o=xtraDe(f,c,f.armas[0],0);return JSON.stringify({e:o.e,g:o.gasta})})()"))
+    r=json.loads(E("(()=>{const f=tmFicha('paladino',2,'','24',10);f.armas=[{nome:'Espada longa',k:'espada_longa',ativa:true}];norm(f);const c=calc(f);f.dmgX={smite:'g'};const o=extrasDoAtaque(f,c,f.armas[0],0);return JSON.stringify({e:o.e,g:o.gasta})})()"))
     ok('Destruicao Divina gratis: 2d8 e gasta o uso gratis, nao o espaco',r=={'e':['2d8'],'g':[{'res':'destgr'}]},r)
     ficha("[{c:'paladino',n:3,sk:''}]","{for:16,des:10,con:14,int:8,sab:10,car:14}");E("(()=>{const f=fichaAberta();f.pv.atual=1;f.res={};save(f);abaDaFicha='geral';renderFicha()})()");W()
     E("act.maosUsar()");W();g.fill('#maos-v','6');E("act.maosCura(document.querySelector('[data-a=maosCura]'))");W()
@@ -209,9 +209,9 @@ rascunho=newDraft();rascunho.especie='elfo';location.hash='#nova';renderWz();o.s
     ficha("[{c:'patrulheiro',n:2,sk:''}]","{for:10,des:16,con:12,int:8,sab:14,car:8}");W()
     ok('Marca do Caçador grátis (Inimigo Favorito)',E("(()=>{const f=fichaAberta(),c=calc(f);return RES_MAG['marca do cacador']==='marca'&&recursosDaFicha(f,c).some(x=>x.id==='marca')})()"))
     ficha("[{c:'feiticeiro',n:1,sk:''}]","{for:8,des:14,con:14,int:10,sab:10,car:16}");E("(()=>{const f=fichaAberta();f.res={};f.inataOn=false;save(f)})()");W()
-    cd0=E("spStats(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).dc");E("act.inata()");W()
-    ok('Feitiçaria Inata: +1 na CD, vantagem, gasta 1',E("spStats(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).dc")==cd0+1 and E("spStats(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).adv") and E("fichaAberta().res.inata")==1)
-    E("act.inata()");W();ok('desligar volta a CD',E("spStats(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).dc")==cd0)
+    cd0=E("contaDaMagia(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).dc");E("act.inata()");W()
+    ok('Feitiçaria Inata: +1 na CD, vantagem, gasta 1',E("contaDaMagia(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).dc")==cd0+1 and E("contaDaMagia(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).adv") and E("fichaAberta().res.inata")==1)
+    E("act.inata()");W();ok('desligar volta a CD',E("contaDaMagia(fichaAberta(),calc(fichaAberta()),{cls:'feiticeiro'}).dc")==cd0)
     # feiticeiro 3: Fonte de Magia e Metamagia
     ficha("[{c:'feiticeiro',n:3,sk:''}]","{for:8,des:14,con:14,int:10,sab:10,car:16}");E("(()=>{const f=fichaAberta();f.res={pontos:0};f.slots={};f.esc=f.esc||{};f.esc.metamagia24=['acelerada','sutil'];save(f)})()");W()
     E("act.fonteOk({dataset:{k:'vira',v:'1'}})");W();ok('espaço vira ponto só se houver ponto gasto',E("fichaAberta().res.pontos")==0 and E("fichaAberta().slots[1]")==1)

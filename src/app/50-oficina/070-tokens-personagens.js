@@ -129,7 +129,7 @@ function ftokEdHTML(id) {
       ` <button class="btn sm" data-a="ftokpvadd" data-id="${esc(id)}">+ Estágio de vida</button>
  <div class="mini" style="margin-top:8px">`) +
     (`<div class="tamg"><label for="ftt-${esc(id)}">Tamanho no mapa</label>` +
-      `${seletorDeTamanho(`id="ftt-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Automático (pela espécie) · ' + ({ 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamTok({ ...f, tokTam: 0 })] || 'Médio')], 'fi')}` +
+      `${seletorDeTamanho(`id="ftt-${esc(id)}" data-ftoktam="${esc(id)}"`, f.tokTam, ['', 'Automático (pela espécie) · ' + ({ 0.5: 'Miúdo', 2: 'Grande', 3: 'Enorme' }[tamanhoDoToken({ ...f, tokTam: 0 })] || 'Médio')], 'fi')}` +
       `${caixaDeTamanho(f.tokTam, 'fi')}</div>`) +
     (`</div>
  <p class="mute" style="font-size:13px;margin:10px 0 0">Tudo salva na hora e aparece nas mesas em que você joga com ${esc(f.nome || 'o personagem')}.</p>
@@ -138,7 +138,7 @@ function ftokEdHTML(id) {
     `<button class="btn pri" data-a="fechamodal">Pronto</button></div></div>`
   );
 }
-function ftokSet(id, fn) {
+function mudaTokenDaFicha(id, fn) {
   const f = fichas[id];
   if (!f) return;
   fn(f);

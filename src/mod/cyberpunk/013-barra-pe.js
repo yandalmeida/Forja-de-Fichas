@@ -15,7 +15,7 @@ const CP_BARRA_MAIS = [
   ['notas', '📝', 'Anotações']
 ];
 function cpBarraPeHTML(f, c) {
-  if (typeof fbTela === 'undefined' || !fbTela.matches) return '';
+  if (typeof telaPequena === 'undefined' || !telaPequena.matches) return '';
   const pv = +f.pv.atual || 0,
     max = c.pv || 1,
     pct = Math.max(0, Math.min(100, (pv / max) * 100)),

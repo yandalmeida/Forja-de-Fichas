@@ -53,7 +53,7 @@ with sync_playwright() as p:
     ok('lado a lado: 1 quadrado',pode(P,"quadradosEntre(%s,%s)"%(J,O_))==1)
     dados(G,'tO',{'alt':9});ok('altura conta na distancia',pode(P,"tokMetros(%s,%s)"%(J,O_))==9,pode(P,"tokMetros(%s,%s)"%(J,O_)))
     ok('corpo a corpo nao alcanca quem voa','fora do alcance' in str(pode(P,"avisoDoAtaque(%s,%s,{t:'cac',n:1.5})"%(J,O_))));ok('selo de altura no token',P.locator('#mapaToks [data-tok=tO] .tkalt').inner_text()=='↑9 m')
-    A="(()=>{MAPA.aoe={f:'circ',m:6,L:280,a:{x:385,y:315},b:{x:665,y:315},alt:%s,nome:'Bola'};const r=aoeAlvos().map(t=>t.id).sort().join();MAPA.aoe=null;return r})()"
+    A="(()=>{MAPA.aoe={f:'circ',m:6,L:280,a:{x:385,y:315},b:{x:665,y:315},alt:%s,nome:'Bola'};const r=alvosDaArea().map(t=>t.id).sort().join();MAPA.aoe=null;return r})()"
     ok('esfera no chao nao pega quem esta a 9 m',pode(G,A%0)=='tA,tB',pode(G,A%0));ok('esfera la em cima pega so quem voa',pode(G,A%12)=='tO',pode(G,A%12))
     vez('ie-tO',2);E(G,"act.mpalt({dataset:{id:'tO',v:'1'}})");W(400);ok('subir gasta movimento',pode(G,"[alturaDe(%s),economiaDe(%s).mv].join()"%(O_,O_))=='10.5,1.5',pode(G,"[alturaDe(%s),economiaDe(%s).mv].join()"%(O_,O_)))
     E(G,"window._fila=[];act.mpcai({dataset:{id:'tO'}})");W(700);q=pode(G,"[alturaDe(%s),%s.dados.hp,condicoesDe(%s).includes('caido')].join()"%(O_,O_,O_));ok('queda de 10,5 m: 3d6 e caido',q=='0,51,true',q)
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     # covil
     E(G,"MAPA.iniAb=true;MAPA.iniTab='turno';iniRender()")
     E(G,"act.covabre()");G.fill('#cov-t','Tremor: todos caem\nNévoa: cobre 6 m');E(G,"act.covok()");W(900);ok('covil entra em 20, depois dos empates',pode(G,"entradasDaIniciativa().map(e=>e.dados.n).slice(0,2).join()")=='Lia,Covil',pode(G,"entradasDaIniciativa().map(e=>e.dados.n).join()"))
-    ok('jogador nao ve a lista do covil',pode(P,"!covObj()||!!OBJETOS_DA_MESA.m.get('cov-S').oculto")==True);vez('ie-cov-S',10);E(G,"act.covusa({dataset:{v:'0'}})");W(400);ok('usada: trava nesta rodada',G.locator('[data-a=covusa]:disabled').count()==2);G.screenshot(path=os.path.join(SAIDA,'covil.png'));vez('ie-cov-S',11);ok('na rodada seguinte, so a repetida fica travada',G.locator('[data-a=covusa]:disabled').count()==1,G.locator('[data-a=covusa]:disabled').count())
+    ok('jogador nao ve a lista do covil',pode(P,"!objetoDoCovil()||!!OBJETOS_DA_MESA.m.get('cov-S').oculto")==True);vez('ie-cov-S',10);E(G,"act.covusa({dataset:{v:'0'}})");W(400);ok('usada: trava nesta rodada',G.locator('[data-a=covusa]:disabled').count()==2);G.screenshot(path=os.path.join(SAIDA,'covil.png'));vez('ie-cov-S',11);ok('na rodada seguinte, so a repetida fica travada',G.locator('[data-a=covusa]:disabled').count()==1,G.locator('[data-a=covusa]:disabled').count())
     E(G,"MAPA.sel='tO';mpToksRender()");W(400);G.screenshot(path=os.path.join(SAIDA,'altura.png'))
     ok('sem erros de script',not errs,errs);b.close()
 print(F);sys.exit(1 if F[1] else 0)

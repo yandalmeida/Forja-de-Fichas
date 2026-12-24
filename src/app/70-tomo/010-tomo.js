@@ -31,7 +31,7 @@ function tmFicha(c, n, sk, ed, v) {
     ...draftF({ ...newDraft(), sis: '20' + ed }),
     id: '_tm',
     especie: 'humano',
-    packs: Object.keys(PACKS),
+    packs: Object.keys(NOME_DOS_PACOTES),
     pv: { atual: 1, temp: 0, bonus: 0 }
   });
   f.classes = [{ c, n, sk: sk || '' }];

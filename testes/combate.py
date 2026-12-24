@@ -58,7 +58,7 @@ with sync_playwright() as p:
     d=pode(P,"(()=>{const t={...MAPA.toks.get('tA'),x:385,y:700,dados:{cond:['caido']}};return movDist(t,315,700)})()");ok('caido em terreno dificil: 4,5 m por quadrado',abs(d-4.5)<.01,d);E(G,"apagaObjetos('arT')");W(300)
     # paredes
     E(G,"gravaObjeto({id:'mu1',tipo:'muro',dados:{pts:[[600,100],[600,600]]}})");W(400)
-    A="MAPA.aoe={f:'circ',m:6,L:280,a:{x:500,y:315},b:{x:780,y:315},sv:'des',cd:15,nome:'Bola'%s};const r=aoeAlvos().map(t=>t.id).sort().join();MAPA.aoe=null;return r"
+    A="MAPA.aoe={f:'circ',m:6,L:280,a:{x:500,y:315},b:{x:780,y:315},sv:'des',cd:15,nome:'Bola'%s};const r=alvosDaArea().map(t=>t.id).sort().join();MAPA.aoe=null;return r"
     ok('parede protege da area',pode(G,"(()=>{"+A%""+"})()")=='tA,tB,tO',pode(G,"(()=>{"+A%""+"})()"))
     ok('magia que contorna cantos atinge',('tG' in str(pode(G,"(()=>{"+A%",canto:1"+"})()"))))
     E(G,"gravaObjeto({id:'mu1',tipo:'muro',dados:{pts:[[600,318],[600,600]]}})");W(400)
@@ -97,9 +97,9 @@ with sync_playwright() as p:
     vez('ie-S-ana',4);x0=pode(G,"MAPA.toks.get('tO').x");E(G,"(()=>{const t=MAPA.toks.get('tB');t.y=805;gravaMovimento(t)})()");W(300);E(P,"act.ecoac({dataset:{v:'aga',id:'tA'}})");E(G,"window._fila=[1]");W(300);P.click('[data-a=ctfaz][data-v=emp]');W(3500);ok('empurrou um quadrado',pode(G,"MAPA.toks.get('tO').x")==x0+70,(x0,pode(G,"MAPA.toks.get('tO').x")))
     E(G,"(()=>{const t=MAPA.toks.get('tO');t.x=%d;gravaMovimento(t)})()"%x0);W(400)
     vez('ie-S-ana',5);E(P,"act.ecoac({dataset:{v:'aju',id:'tA'}})");W(900);ok('ajudar: vantagem contra o alvo','Ajuda de Lia' in str(pode(G,"vantagemNoAtaque(MAPA.toks.get('tB'),MAPA.toks.get('tO'),null,null).v.join()")))
-    E(G,"efAtacou(null,[MAPA.toks.get('tO')])");W(500);ok('a ajuda vale uma vez','Ajuda de Lia' not in str(pode(G,"vantagemNoAtaque(MAPA.toks.get('tB'),MAPA.toks.get('tO'),null,null).v.join()")))
+    E(G,"efeitosDeQuemAtacou(null,[MAPA.toks.get('tO')])");W(500);ok('a ajuda vale uma vez','Ajuda de Lia' not in str(pode(G,"vantagemNoAtaque(MAPA.toks.get('tB'),MAPA.toks.get('tO'),null,null).v.join()")))
     vez('ie-S-ana',6);E(P,"window._fila=[20];act.ecoac({dataset:{v:'esc',id:'tA'}})");W(600);ok('esconder: invisivel e gasta a bonus',pode(P,"condicoesDe(MAPA.toks.get('tA')).includes('invisivel')&&economiaDe(MAPA.toks.get('tA')).bo===1")==True)
-    E(P,"efAtacou(MAPA.toks.get('tA'),[],true)");W(500);ok('atacar revela',not pode(P,"condicoesDe(MAPA.toks.get('tA')).includes('invisivel')"))
+    E(P,"efeitosDeQuemAtacou(MAPA.toks.get('tA'),[],true)");W(500);ok('atacar revela',not pode(P,"condicoesDe(MAPA.toks.get('tA')).includes('invisivel')"))
     vez('ie-S-ana',7);E(P,"window._fila=[2];act.ecoac({dataset:{v:'esc',id:'tA'}})");W(500);ok('furtividade baixa nao esconde',not pode(P,"condicoesDe(MAPA.toks.get('tA')).includes('invisivel')"))
     ok('sem erros de script',not errs,errs);b.close()
 print(F);sys.exit(1 if F[1] else 0)

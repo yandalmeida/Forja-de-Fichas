@@ -7,7 +7,7 @@ function usarMagiaDeNovo() {
   pedeAcao(x.acao, g => {
     COMBATE.mag = g ? { i: indice, g } : null;
     COMBATE.deNovo = { nome: f.conc, d: x.d || null };
-    doCast(indice, 'free', nivel);
+    conjuraMagia(indice, 'free', nivel);
   });
 }
 /* exported botaoMagiaDeNovoHTML, usarMagiaDeNovo */

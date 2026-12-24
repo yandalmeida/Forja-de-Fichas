@@ -256,7 +256,7 @@ function wpInfoHTML(n, f) {
       ...propriedadesDaArma(n).map(k => (PROPRIEDADES_DA_ARMA.find(x => x[0] === k) || [undefined, k])[1])
     ],
     r = ALC_D[n] || ALC_A[n],
-    tem = f && M && !!maestDe(f, n, { nome: n, base: n });
+    tem = f && M && !!maestriaDaArma(f, n, { nome: n, base: n });
   return [
     p.length ? '<b>Propriedades:</b> ' + esc(p.join(', ')) : '',
     r ? '<b>Alcance:</b> ' + r.map(x => String(x).replace('.', ',')).join('/') + ' m' : '',
@@ -463,7 +463,7 @@ MAGIAS_DND.add(LIVROS_DND.MAG);
     PROFS.BGX['2014'][k] = { idi: x.idi, fixo: x.fixo, esc: x.esc ? { q: 1, de: x.esc } : undefined, it: [['Roupas comuns', 1, 1.5]], po: x.po };
   }
 }
-const optsCl = (o, sel, semPrest) =>
+const opcoesDeClasse = (o, sel, semPrest) =>
   opcoesComSelo(
     Object.entries(CLASSES).filter(([k, v]) => (especieLiberada(o, v) && !(semPrest && v.prest)) || k === sel),
     sel,

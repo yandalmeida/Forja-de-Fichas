@@ -43,7 +43,7 @@ Object.assign(act, {
       return;
     }
     delete fichas[b.dataset.id];
-    persist();
+    gravaNoAparelho();
     renderHome();
   },
   tray() {
@@ -65,13 +65,13 @@ Object.assign(act, {
     const c = rascunho.bgc,
       a = b.dataset.v;
     c.a = c.a.includes(a) ? c.a.filter(x => x !== a) : c.a.length < 3 ? [...c.a, a] : c.a;
-    renderWz();
+    desenhaAssistente();
   },
   wbgcsk(b) {
     const c = rascunho.bgc,
       k = b.dataset.v;
     c.sk = c.sk.includes(k) ? c.sk.filter(x => x !== k) : c.sk.length < 2 ? [...c.sk, k] : c.sk;
-    renderWz();
+    desenhaAssistente();
   },
   wset(b) {
     const k = b.dataset.k;
@@ -82,27 +82,27 @@ Object.assign(act, {
       if (!antecedentesDaEdicao(rascunho)[rascunho.bg] && rascunho.bg !== 'custom') rascunho.bg = 'soldado';
       rascunho.re = [];
     }
-    renderWz();
+    desenhaAssistente();
   },
   wre(b) {
     const a = b.dataset.v;
     rascunho.re = rascunho.re || [];
     const i = rascunho.re.indexOf(a);
     i < 0 ? rascunho.re.push(a) : rascunho.re.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   wbgsk(b) {
     const k = b.dataset.v;
     rascunho.bgSk = bgPericias(rascunho).slice();
     const i = rascunho.bgSk.indexOf(k);
     i < 0 ? rascunho.bgSk.push(k) : rascunho.bgSk.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   pb(b) {
     const a = b.dataset.k,
       v = rascunho.pb[a] + +b.dataset.v;
     if (v >= 8 && v <= 15) rascunho.pb[a] = v;
-    renderWz();
+    desenhaAssistente();
   },
   rolarattr() {
     rascunho.rolls = Array.from({ length: 6 }, () => {
@@ -110,13 +110,13 @@ Object.assign(act, {
       return r[0] + r[1] + r[2];
     }).sort((a, b) => b - a);
     rascunho.asg = { for: 0, des: 1, con: 2, int: 3, sab: 4, car: 5 };
-    renderWz();
+    desenhaAssistente();
   },
   skc(b) {
     const k = b.dataset.v,
       i = rascunho.skC.indexOf(k);
     i < 0 ? rascunho.skC.push(k) : rascunho.skC.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   mcadd() {
     const d = rascunho;
@@ -125,19 +125,19 @@ Object.assign(act, {
     const c = Object.keys(CLASSES).find(k => !usadas.has(k) && especieLiberada(d, CLASSES[k]) && !CLASSES[k].prest);
     if (!c) return;
     d.mc.push({ c, n: 1, sk: '' });
-    renderWz();
+    desenhaAssistente();
   },
   mcdel(b) {
     rascunho.mc.splice(+b.dataset.v, 1);
-    renderWz();
+    desenhaAssistente();
   },
   woext(b) {
     rascunho.ouroUsar = !!b.checked;
-    renderWz();
+    desenhaAssistente();
   },
   worol() {
     rascunho.ouroExtra = null;
-    renderWz();
+    desenhaAssistente();
   },
   wesc(b) {
     const g = b.dataset.g,
@@ -145,60 +145,60 @@ Object.assign(act, {
       L = (rascunho.esc[g] = rascunho.esc[g] || []),
       i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   winv(b) {
     const k = b.dataset.v,
       i = rascunho.inv.indexOf(k);
     i < 0 ? rascunho.inv.push(k) : rascunho.inv.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   wpacto(b) {
     rascunho.pacto = rascunho.pacto === b.dataset.v ? '' : b.dataset.v;
-    renderWz();
+    desenhaAssistente();
   },
   widi(b) {
     const L = rascunho.idi,
       k = b.dataset.v,
       i = L.indexOf(k);
     i < 0 ? L.push(k) : L.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   asiset(b) {
     const e = rascunho.asis[+b.dataset.i];
     e[b.dataset.k] = b.dataset.v;
-    renderWz();
+    desenhaAssistente();
   },
   tobset(b) {
     const T = rascunho[b.dataset.slot || 'tob'];
     const k = b.dataset.k;
     T[k] = k === 'ini' ? !!b.dataset.v : +b.dataset.v;
-    renderWz();
+    desenhaAssistente();
   },
   tobsk(b) {
     const T = rascunho[b.dataset.slot || 'tob'],
       k = b.dataset.v,
       i = T.sk.indexOf(k);
     i < 0 ? T.sk.push(k) : T.sk.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   skh(b) {
     const k = b.dataset.v,
       i = rascunho.skH.indexOf(k);
     i < 0 ? rascunho.skH.push(k) : rascunho.skH.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   ske(b) {
     const k = b.dataset.v,
       i = rascunho.skE.indexOf(k);
     i < 0 ? rascunho.skE.push(k) : rascunho.skE.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   warma(b) {
     const k = +b.dataset.v,
       i = rascunho.armas.indexOf(k);
     i < 0 ? rascunho.armas.push(k) : rascunho.armas.splice(i, 1);
-    renderWz();
+    desenhaAssistente();
   },
   d20() {
     d20Rola();

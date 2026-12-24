@@ -4,7 +4,7 @@
    Estas funções provisórias têm o nome das funções do módulo que o resto do site chama: elas carregam o módulo e chamam a de verdade.
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem a ficha baixada, a provisória carrega o módulo e chama a de verdade em seguida), as que não estão em
    FICHA_SEMPRE não fazem nada. */
-const FICHA_SEMPRE = new Set(['renderFicha', 'abreFichaRapida', 'renderLu', 'renderCat', 'renderFtp', 'renderPerp', 'tfeRender', 'invVer']);
+const FICHA_SEMPRE = new Set(['renderFicha', 'abreFichaRapida', 'desenhaSubida', 'renderCat', 'renderFtp', 'renderPerp', 'tfeRender', 'edicaoDasInvocacoes']);
 let fichaCarregando = null;
 function carregaFicha() {
   return fichaCarregando || (fichaCarregando = modulo('ficha').catch(e => ((fichaCarregando = null), Promise.reject(e))));
@@ -253,23 +253,23 @@ function combateAcabouNaMinhaFicha(...a) {
 function condProcessa(...a) {
   return fichaChama('condProcessa', a);
 }
-function doCast(...a) {
-  return fichaChama('doCast', a);
+function conjuraMagia(...a) {
+  return fichaChama('conjuraMagia', a);
 }
-function formaTok(...a) {
-  return fichaChama('formaTok', a);
+function formaNoToken(...a) {
+  return fichaChama('formaNoToken', a);
 }
 function abreFichaRapida(...a) {
   return fichaChama('abreFichaRapida', a);
 }
-function invVer(...a) {
-  return fichaChama('invVer', a);
+function edicaoDasInvocacoes(...a) {
+  return fichaChama('edicaoDasInvocacoes', a);
 }
 function renderCat(...a) {
   return fichaChama('renderCat', a);
 }
-function renderLu(...a) {
-  return fichaChama('renderLu', a);
+function desenhaSubida(...a) {
+  return fichaChama('desenhaSubida', a);
 }
 function renderPerp(...a) {
   return fichaChama('renderPerp', a);
@@ -277,4 +277,4 @@ function renderPerp(...a) {
 function tfeRender(...a) {
   return fichaChama('tfeRender', a);
 }
-/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, castMenu, combateAcabouNaMinhaFicha, condProcessa, doCast, formaTok, abreFichaRapida, invVer, renderCat, renderLu, renderPerp, tfeRender */
+/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, castMenu, combateAcabouNaMinhaFicha, condProcessa, conjuraMagia, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, renderCat, desenhaSubida, renderPerp, tfeRender */
