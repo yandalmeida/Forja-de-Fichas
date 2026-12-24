@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 2 · claude/dnd-subclasses-7 · 23/12/2026 23:45 (Sintonia Totêmica, Pastor, Cavaleiro Arcano, Magia Selvagem) |
+| automacao-dnd | conta 2 · claude/dnd-subclasses-7b · 23/12/2026 23:45 (Sintonia Totêmica, Pastor, Cavaleiro Arcano, Magia Selvagem) |
 | conteudo-2014 | livre |
 | cyberpunk | conta 1 · claude/cpr-pedidos · 23/12/2026 21:10 (descanso do grupo e agarramento na mesa) |
 | ficha | livre |
