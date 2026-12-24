@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-24",
+ "titulo": "Mais subclasses funcionando na mesa",
+ "novo": [
+  "Lâmina da Alma: as Lâminas Psíquicas aparecem sozinhas na lista de ataques.",
+  "Monge da Sombra: Passo das Sombras (toque no mapa para se teleportar, com vantagem no próximo ataque) e Escuridão pagando 1 Foco.",
+  "Paladino da Glória: Destruição Inspiradora divide PV temporários com o grupo; bárbaro Fanático: Presença Zelosa dá vantagem aos aliados."
+ ],
+ "melhor": [
+  "Mago Evocador soma a Inteligência nas evocações (10º) e os truques causam metade do dano mesmo quando o alvo passa na salvaguarda.",
+  "Bruxo Celestial soma o Carisma no dano radiante e de fogo e ganha PV temporários no descanso; druida da Lua tem CA mínima de 13 + Sabedoria na Forma Selvagem."
+ ]
+}
