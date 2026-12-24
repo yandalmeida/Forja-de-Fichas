@@ -5,7 +5,7 @@ Ao começar: troque `livre` por `<conta> · <branch> · <data hora>` e envie (`g
 
 | Frente | Situação |
 |---|---|
-| automacao-dnd | conta 2 · claude/dnd-magias-8 · 24/12/2026 10:55 (magias mais usadas numa mesa simulada) |
+| automacao-dnd | conta 1 · claude/dnd-conta1 · 24/12/2026 15:30 (o dono passou a frente do D&D da conta 2 para a conta 1) |
 | conteudo-2014 | livre |
 | cyberpunk | livre (24/12 15:25: conta 1 publicou, a pedido do dono, o `claude/dnd-magias-8` da conta 2 como 2026.12.27-k; conta 2: junte o main no seu branch) |
 | ficha | livre |
