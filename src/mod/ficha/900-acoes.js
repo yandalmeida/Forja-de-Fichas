@@ -404,8 +404,8 @@ Object.assign(act, {
       return;
     }
     const mv = juntaVantagem(vantagemDaEspecie(fichaAberta(), { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
-      r1 = sorteiaFace(20),
-      natural = mv ? Math[mv > 0 ? 'max' : 'min'](r1, sorteiaFace(20)) : r1;
+      r1 = d20DaFicha(fichaAberta()), // Sortudo do halfling (40-ficha/199)
+      natural = mv ? Math[mv > 0 ? 'max' : 'min'](r1, d20DaFicha(fichaAberta())) : r1;
     mudaFicha(f => {
       if (natural === 20) {
         f.pv.atual = 1;
@@ -428,7 +428,7 @@ Object.assign(act, {
       d = CLASSES[ficha.classes[i].c].d;
     const r = (tracosDe(ficha) || {}).hd ? { total: d, det: 'máximo de d' + d + ' (Cura Troll)' } : rolaExpressao('1d' + d);
     const hx = (tracosDe(ficha) || {}).hdx || 0,
-      heal = Math.max(0, r.total + contas.m.con + hx);
+      heal = curaMinimaDoDuravel(ficha, contas, Math.max(0, r.total + contas.m.con + hx)); // Durável de 2014 (40-ficha/199)
     mudaFicha(x => {
       x.hd[i] = (+x.hd[i] || 0) + 1;
       x.pv.atual = Math.min(contas.pv, x.pv.atual + heal);

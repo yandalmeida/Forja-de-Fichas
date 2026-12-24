@@ -243,7 +243,7 @@ function botoesDaSubclasseNoRecurso(ficha, recurso, desligado) {
     return `<button class="btn sm" data-a="explosaoel"${desligado} title="2 Focos: esfera de 6 m, DES ou 3 dados de Artes Marciais">Explosão Elemental</button>`;
   if (recurso.id === 'sb_zel')
     return `<button class="btn sm" data-a="presencazelosa"${desligado} title="Vantagem em ataques e salvaguardas para até 10 aliados">Usar</button>`;
-  return botoesDoArtifice(ficha, recurso, desligado); // 40-ficha/204
+  return botoesDaEspecieNoRecurso(ficha, recurso, desligado) || botoesDoArtifice(ficha, recurso, desligado); // 40-ficha/199 e 204
 }
 
 Object.assign(act, {

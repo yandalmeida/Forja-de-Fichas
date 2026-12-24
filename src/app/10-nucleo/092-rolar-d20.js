@@ -48,7 +48,9 @@ function rolaDados20(label, bonus, extra) {
   const presagio = quemRola && typeof pressagioDoToken === 'function' ? pressagioDoToken(quemRola) : null;
   if (presagio) tiraEfeito(quemRola.id, [presagio.id]);
   // extra.min: o d20 não fica abaixo disso (Forma Estrelada, Dragão: 9 ou menos vale 10)
-  const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, sorteiaFace(20)) : sorteiaFace(20));
+  const sorte = !presagio && typeof sorteDoHalfling === 'function' ? sorteDoHalfling(extra, src) : null; // Sortudo do halfling (40-ficha/199)
+  const d20 = () => (sorte ? sorte.rola() : sorteiaFace(20));
+  const rola = () => (presagio ? +presagio.pres : extra.min ? Math.max(extra.min, d20()) : d20());
   const primeira = rola();
   const segunda = modo !== 0 || misto ? rola() : null;
   const bonusFixo = bonus + (+extra.pen || 0) + (semAlvo.pen || 0);
@@ -65,6 +67,7 @@ function rolaDados20(label, bonus, extra) {
     modo,
     misto,
     presagio,
+    sorte: sorte ? sorte.texto() : '',
     a: primeira,
     b: segunda,
     bonusFixo,
@@ -74,13 +77,14 @@ function rolaDados20(label, bonus, extra) {
   };
 }
 
-function contaDoD20Texto({ extra, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio }) {
+function contaDoD20Texto({ extra, modo, misto, a, b, bonusFixo, dadosDeTodos, presagio, sorte }) {
   return (
     (modo ? `2d20[${a},${b}] ${modo > 0 ? 'maior' : 'menor'}` : misto ? `d20[${a}] e [${b}]` : `d20[${a}]`) +
     (bonusFixo ? ` ${bonusFixo < 0 ? '−' : '+'}${Math.abs(bonusFixo)}` : '') +
     (dadosDeTodos.txt ? ' ' + dadosDeTodos.txt : '') +
     (extra.min ? ` (d20 mínimo ${extra.min})` : '') +
-    (presagio ? ` (${presagio.n}: o d20 vira ${a})` : '')
+    (presagio ? ` (${presagio.n}: o d20 vira ${a})` : '') +
+    (sorte ? ` (${sorte})` : '')
   );
 }
 
