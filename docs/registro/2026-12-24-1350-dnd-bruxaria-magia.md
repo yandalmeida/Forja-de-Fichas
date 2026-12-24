@@ -1,1 +1,1 @@
-- 24/12 13:50 · conta 2 · Bruxaria e outros extras no dano de magias de ataque; magias_mesa com 18 magias (2026.12.27-g).
+- 24/12 13:50 · conta 2 · Bruxaria e outros extras no dano de magias de ataque; magias_mesa com 18 magias (2026.12.27-h).
