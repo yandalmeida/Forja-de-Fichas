@@ -149,7 +149,7 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   `lamentoMarca` em `sitAplica` quando o Furtivo entra, `lamentoPode`/`lamentoDoTumulo` + botão 👻 no dano (outra criatura marcada a até
   9 m do primeiro alvo, metade dos dados do Furtivo, necrótico, gasta o recurso).
   Falta: Ira do Gênio em ataques mágicos; Amigo da Morte (17º); Vingador Implacável (aviso); testes de atributo com Presságio.
-- Parte 9 (magias mais usadas, 2026.12.26-u): levantamento de ~80 magias populares (script de auditoria: MG.porNome + EF_MAG, ZON, MAG_OP,
+- Parte 9 (magias mais usadas, 2026.12.26-v): levantamento de ~80 magias populares (script de auditoria: MG.porNome + EF_MAG, ZON, MAG_OP,
   INV_MAG, MAGIA_DE_NOVO, DESTRUICOES, RES_MAG). Quase todas já estavam cobertas. Novas em `40-ficha/196-magias-mais-usadas.js`:
   Auxílio (`auxilioAoConjurar` no doCast; `f.pv.auxilio` somado em calc e tirado no descanso longo; `aux` no efeito → `auxilioNoToken`
   no aparelho dono, em `efPoe`). Guardião da Fé: `ZON` (`ent ini`, só inimigos) + `AREA_FIX` 3 m; o limite de 60 de dano fica com o mestre.
