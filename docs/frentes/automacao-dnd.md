@@ -162,7 +162,7 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   concentração) nunca mostrava "Usar de novo": agora `ficha.magiaAtiva`/`magiaAtivaNv` (`ficaAtivaSemConcentrar`, 40-ficha/166, marcada no
   `preparaEfeitoDaMagia`), faixa "Magia ativa" na ficha (`fimmagiaativa`), e o fim do combate tira. Esfera Flamejante movida não feria:
   `moveZona` usa o gatilho `mov` quando a zona tem `z.mov`, e `zonaGatilho` aceita qualquer gatilho com `mov`.
-- Parte 9d (2026.12.27-f): `extrasDoAtaqueMagico(ficha, contas)` (10-nucleo/081) devolve as partes de Bruxaria, Marca do Caçador (só 2024),
+- Parte 9d (2026.12.27-g): `extrasDoAtaqueMagico(ficha, contas)` (10-nucleo/081) devolve as partes de Bruxaria, Marca do Caçador (só 2024),
   Maldição da Lâmina e Ira do Gênio; `danoDoAtaqueMagico` (mod/ficha/161) soma ao `after` do ataque mágico (com `partes` por tipo).
   Antes, só ataques com arma somavam (extrasDoAtaque). magias_mesa: + Escuridão (tapa a visão), Convocar Relâmpagos e Rajada com Bruxaria.
   A Ira do Gênio em magia não marca o 1×/turno (fica com quem joga, o nome diz "1×/turno").
