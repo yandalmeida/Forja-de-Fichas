@@ -942,13 +942,14 @@ function renderWz() {
           : '') +
         `</div>
 ` +
-        `  <div class="f2">
+        `  <div class="f2 wzNome">
   <div>`) +
       `<label for="w-nome">Nome do personagem</label><div class="expr"><input id="w-nome" data-w="nome" value="${esc(d.nome)}" placeholder="Ex.: Lyra Ventoleste">` +
       `<button class="btn" data-a="wnomesorte" title="Sortear um nome">🎲 Sortear</button></div>` +
       `</div>
   <div><label for="w-jog">Jogador</label><input id="w-jog" data-w="jogador" value="${esc(d.jogador)}">` +
-      `</div>
+      `</div></div>
+  <div class="f2 wzEscolhas">
   <div><label for="w-cl">Classe</label><select id="w-cl" data-w="classe" data-r>${optsCl(d, d.classe, 1)}</select>` +
       (`</div>
   <div><label for="w-sk">${termoDoModo('subclasse')}</label>` +

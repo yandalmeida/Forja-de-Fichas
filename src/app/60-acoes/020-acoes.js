@@ -43,5 +43,6 @@ function desfaz(msg, fn, ms, bt) {
   }, ms || 8000);
 }
 function toast2(msg) {
-  show({ label: 'Descanso', total: '✓', det: esc(msg) });
+  // o texto já diz do que se trata; antes todo aviso saía com o título "Descanso"
+  show({ label: '', total: '✓', det: esc(msg) });
 }

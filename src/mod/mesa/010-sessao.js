@@ -631,8 +631,10 @@ function sesListaEm(el) {
   if (!SB || !SBuser) {
     el.innerHTML =
       topo +
-      ('<div class="info">Entre na sua conta para ver as suas mesas.<br><button class="btn ' +
-        'sm pri" data-a="conta" style="margin-top:8px">Entrar</button></div>');
+      conviteDaMesaHTML(
+        `<p class="mute">A mesa fica guardada na conta, para o grupo todo ver a mesma coisa.</p>` +
+          `<button class="btn pri" data-a="conta">Entrar ou criar conta</button>`
+      );
     return;
   }
   const ops = v =>

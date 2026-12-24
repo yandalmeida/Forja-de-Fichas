@@ -140,7 +140,7 @@ function renderOficina() {
     (`</div>
  ${l.length || pastasDoTipo(ofTipo).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${cria}<button class="btn" data-a="ofpnova" data-v="">📁 Novo grupo</button></div>` : ''}${ofTipo === 'tok' ? ftokHTML() : ''}
 ` +
-      ` ${l.length || pastasDoTipo(ofTipo).length ? arvoreDaOficinaHTML(l) : `<div class="ofv"><h2>${TEXTOS_DOS_TIPOS[ofTipo][1]}</h2><p>${TEXTOS_DOS_TIPOS[ofTipo][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>`}</div>`) +
+      ` ${l.length || pastasDoTipo(ofTipo).length ? arvoreDaOficinaHTML(l) : `<div class="ofVazio"><div class="ofv"><h2>${TEXTOS_DOS_TIPOS[ofTipo][1]}</h2><p>${TEXTOS_DOS_TIPOS[ofTipo][2]}</p><div class="row" style="gap:8px;flex-wrap:wrap">${cria}</div></div>${exemploDaOficinaHTML(ofTipo)}</div>`}</div>`) +
     (sw
       ? `</div><figure class="frase" aria-hidden="true"><blockquote>“Todo droide de combate começou como um rascunho.”</blockquote><figcaption>Ditado de oficina</figcaption></figure>`
       : `</div><figure class="frase" aria-hidden="true"><blockquote>“Combar, eu gosto de combar.”</blockquote>` + `<figcaption>Cp.</figcaption></figure>`);

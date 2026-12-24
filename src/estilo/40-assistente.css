@@ -4,6 +4,9 @@
 .steps span.on{background:var(--acc)}
 .wz h2{font-size:clamp(26px,4vw,36px);margin:12px 0 4px}
 .wz .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+/* o nome ganha uma linha com espaço para ler; classe, subclasse, nível e espécie ficam juntos embaixo */
+.wz .f2.wzNome{grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-bottom:14px}.wz .f2.wzEscolhas{margin-top:0}
+@media(max-width:640px){.wz .f2.wzNome{grid-template-columns:minmax(0,1fr)}}
 .nav{display:flex;justify-content:space-between;gap:10px;margin:24px 0 0;position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 body[data-view=nova]{padding-bottom:0}
 .wzliv{margin-top:16px}.wzliv>summary{cursor:pointer;min-height:28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}.wzliv>summary::-webkit-details-marker{display:none}.wzliv>summary::after{content:'▾';margin-left:auto;color:var(--mute)}.wzliv:not([open])>summary::after{content:'▸'}

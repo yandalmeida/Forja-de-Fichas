@@ -358,7 +358,11 @@ function biMeu() {
   const t = typeof tokDaFicha === 'function' && tokDaFicha();
   return (t && efsDe(t).find(e => e.bi)) || null;
 }
+/* avisos do site (salvou, copiou, falta escolher...) usam estes sinais no lugar de um número: saem num cartão pequeno e não entram
+   no Histórico, que é só de rolagens */
+const SINAIS_DE_AVISO = new Set(['✓', '—', '✗', '✕', '!', '❗', '🔗']);
 function show(r) {
+  const aviso = SINAIS_DE_AVISO.has(r.total);
   if (SES) {
     if (r.after && !r.after.kind) {
       CB.pend = r.after.alvos && r.after.alvos.length ? { ...r.after, crit: r.nat === 20 || r.isCrit } : null;
@@ -370,7 +374,7 @@ function show(r) {
   }
   const el = $('#toast');
   const cr = r.nat === 20 || r.isCrit;
-  el.className = 'toast show' + (cr ? ' crit' : r.nat === 1 ? ' fail' : '');
+  el.className = 'toast show' + (aviso ? ' aviso' : cr ? ' crit' : r.nat === 1 ? ' fail' : '');
   const tag =
     r.nat === 20
       ? '<div class="tag" style="color:var(--gold)">20 NATURAL!</div>'
@@ -441,9 +445,11 @@ function show(r) {
       if (i > 8) clearInterval(iv);
     }, 35);
   }
-  hist.unshift({ l: r.label, t: r.total, d: r.det, c: cr ? 20 : r.nat });
-  hist.length = Math.min(hist.length, 50);
-  renderHist();
+  if (!aviso) {
+    hist.unshift({ l: r.label, t: r.total, d: r.det, c: cr ? 20 : r.nat });
+    hist.length = Math.min(hist.length, 50);
+    renderHist();
+  }
   dados3dMostra(r.det);
   if (SES && typeof r.total === 'number' && !r.mudo) sesPublica(r);
   clearTimeout(toastT);

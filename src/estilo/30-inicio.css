@@ -281,7 +281,7 @@ body[data-view=inicio] #brasas.on{display:block}
 .entrada~.list>*{animation:rv .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*50ms + 200ms)}
 @keyframes rv{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.d20wrap{max-width:168px;order:-1}.cta .btn{flex:1;padding:0 12px;white-space:nowrap}}
-@media(max-width:1020px){.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}.atalhos small{display:none}}
+@media(max-width:1240px){.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}.atalhos small{display:none}}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px;margin:20px 0}
 .fc{text-align:left;cursor:pointer;display:grid;gap:14px;align-content:space-between;position:relative;transition:border-color .15s}
 .fc:hover{border-color:color-mix(in srgb,var(--cf,var(--acc)) 70%,var(--line))}

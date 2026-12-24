@@ -97,6 +97,14 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 .toast .d{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .toast.crit{border-top-color:var(--gold)}.toast.crit .t{color:var(--gold)}
 .toast.fail .t{color:var(--acc)}
+/* aviso do site: cartão pequeno, com o sinal ao lado do texto (o número grande é só das rolagens) */
+.toast.aviso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;text-align:left;border-top:1px solid var(--line);
+  border-radius:14px;padding:12px 48px 12px 14px;max-width:min(460px,calc(100vw - 32px));width:max-content}
+.toast.aviso .l{grid-column:2;color:var(--ink)}.toast.aviso .l:empty{display:none}
+.toast.aviso .t{grid-column:1;grid-row:1/span 2;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font:800 16px/1 Ic,var(--fb,Manrope),sans-serif;
+  color:var(--sup);background:color-mix(in srgb,var(--sup) 16%,transparent)}
+.toast.aviso .d{grid-column:2;font-size:14px}
+.toast.aviso>.row{grid-column:1/-1}
 .toast .tag{font-weight:800;font-size:13px;letter-spacing:.02em}
 .modal{position:fixed;inset:0;background:rgb(0 0 0/.55);z-index:60;display:grid;place-items:center;padding:16px}
 .modal>div{background:var(--panel);border-radius:18px;padding:20px;width:min(520px,100%);max-height:88vh;overflow:auto;display:grid;gap:12px}
@@ -159,3 +167,8 @@ body.comchat #sesAv{bottom:calc(84px + env(safe-area-inset-bottom));left:84px}
 #dados3d{position:fixed;inset:0;z-index:68;pointer-events:none;opacity:0;transition:opacity .35s}
 #dados3d.on{opacity:1}
 #dados3d canvas{width:100%!important;height:100%!important;display:block}
+/* Sessões sem conta: o que é a mesa, com um desenho do mapa (mod/mesa/011) */
+.mesaConvite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:24px}
+.mesaConvite h2{margin:0 0 12px;font-size:24px}.mesaConvite ol{margin:0 0 16px;padding-left:22px;display:grid;gap:10px}.mesaConvite p{margin:0 0 14px;font-size:14px}
+.mesaDesenho{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+@media(max-width:700px){.mesaConvite{grid-template-columns:minmax(0,1fr);padding:18px}.mesaDesenho{order:-1}}

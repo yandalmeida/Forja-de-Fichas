@@ -43,7 +43,15 @@ fundos animados podem ser mais leves no celular.
 - **Loja no celular:** cesta fechada em duas linhas (total e botão); pagamento e sobra aparecem em "Ver itens"; "Faltam X" sempre aparece (`.lj-falta`).
 - **Cores:** `--ok` (verde de acerto/cura com contraste nos dois temas); `--acc` do D&D escuro virou `#ea5567`. Botão dentro de título usa a letra de texto.
 - **Aviso de versão nova** no canto de baixo no computador.
-- Falta do relatório: V8 (aviso próprio, fora do histórico de dados), V10, V12, V14, A4, A5 e juntar as medidas do CSS.
+
+### Avisos e telas vazias (conta 1, 24/12/2026, esperando o ok do dono para publicar)
+- **Avisos:** `show()` trata como aviso os sinais de `SINAIS_DE_AVISO` (✓, —, ✗, !...): cartão pequeno (`.toast.aviso`) e nada no Histórico. `toast2` sem título.
+- **Nova ficha:** nome e jogador numa linha (`.wzNome`); classe, subclasse, nível e espécie na outra (`.wzEscolhas`).
+- **Oficina vazia:** exemplo pronto por tipo (`50-oficina/045-exemplos.js`, `EXEMPLOS_DA_OFICINA`, `act.ofexemplo`); abre no editor e só salva se a pessoa salvar.
+  Só no D&D; as tabelas valem para o D&D e o SW5e.
+- **Sessões sem conta:** `conviteDaMesaHTML` e `desenhoDaMesaHTML` (`mod/mesa/011-convite-da-mesa.js`), com as cores do sistema.
+- Atalhos da tela inicial: ícone em cima do nome até 1240 px (quebravam palavras perto de 1040 px).
+- Falta do relatório: V10, A4, A5 e juntar as medidas do CSS.
 
 ## Falta
 - Publicado com o ok do dono em 23/12/2026 (ver a versão "Visual mais claro e combate melhor no celular").

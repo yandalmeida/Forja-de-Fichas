@@ -12,6 +12,12 @@ Object.assign(act, {
     hbe = novoHB(ofTipo);
     renderHbe();
   },
+  ofexemplo(b) {
+    const exemplo = exemploDaOficina(b.dataset.v);
+    if (!exemplo) return;
+    hbe = { ...novoHB(b.dataset.v), nome: exemplo.nome, ...clone(exemplo.dados) };
+    renderHbe();
+  },
   srdver(b) {
     const m = monstroDoSrd(b.dataset.id);
     if (!m) return;

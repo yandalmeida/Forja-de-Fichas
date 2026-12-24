@@ -29,6 +29,7 @@ for (const a of [
   'ftokrm',
   'hbadd',
   'hbnovo',
+  'ofexemplo',
   'hbnovotok',
   'hbrm',
   'hbsave',
