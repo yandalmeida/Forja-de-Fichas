@@ -1,6 +1,6 @@
 /* ================= OFICINA DO CYBERPUNK =================
    Tela da Oficina no modo Cyberpunk (armas, armaduras, cyberware, itens, quickhacks, tokens e PNJs). As criações ficam em CRIACOES
-   (tipos cpr_*) e entram no catálogo pelo cpCriacaoInject, que continua no app porque roda ao carregar. Este módulo é baixado
+   (tipos cpr_*) e entram no catálogo pelo cpRegistraCriacoes, que continua no app porque roda ao carregar. Este módulo é baixado
    na primeira vez que a Oficina abre no modo Cyberpunk (no app fica cpOficina, que chama este módulo). */
 const CAMPO_TIPOS = {
   cpr_arma: ['Arma', 'Armas', '⚔', 'Dano, munição, cadência e a perícia usada. Aparece na ficha e na criação.'],

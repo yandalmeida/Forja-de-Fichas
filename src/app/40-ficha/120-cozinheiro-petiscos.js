@@ -107,7 +107,7 @@ function talentoMagiaHTML(f) {
     `</div>`
   );
 }
-function artHTML(f, c) {
+function artificeHTML(f, c) {
   return f.classes
     .map(cl => {
       const a = cl.c === 'artifice' && window.ARTIF.CLASSES.artifice.sub[(cl.sk || '').replace(/^tce(14)?_/, '')],

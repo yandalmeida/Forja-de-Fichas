@@ -105,7 +105,7 @@ function desenhaSubida() {
     $('#modalroot .modal>div').classList.add('lu');
   }
 }
-function aplicaLu() {
+function aplicaSubida() {
   const f = fichaAberta(),
     old = calcula(f).pv;
   const novo = subidaDeNivel.ci < 0,
@@ -180,7 +180,7 @@ function aplicaLu() {
   fechaJanela();
   subidaDeNivel = null;
   abaDaFicha = 'carac';
-  renderFicha();
+  desenhaFicha();
   mostraRolagem({ label: `${CLASSES[cls].n} ${nv}`, total: 'Nível ' + c.lvl, det: esc(gains.join(' · ') || 'PV e bônus atualizados') });
   const clx = f.classes.find(x => x.c === cls),
     gsp = periciasGanhas(f.sis, cls, nv, clx && clx.sk, f.classes[0].c === cls);

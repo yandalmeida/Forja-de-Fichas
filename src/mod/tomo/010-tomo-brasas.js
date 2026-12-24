@@ -258,7 +258,7 @@ function indiceDoTomo(ed) {
     });
   if (window.COZ) COZ.PET.forEach(p => opa('pet.' + pedacoDeEndereco(p[0]), p[0], 'Petiscos', 'cozinheiro', p[1], p[3], 'cz'));
   MAGIAS_DND.lista.forEach(s => {
-    if ((ed === '14' && MAG24_SO.has(s.n)) || !s.n) return;
+    if ((ed === '14' && MAGIAS_SO_DE_2024.has(s.n)) || !s.n) return;
     const x = magiaDaEdicao(s, ed);
     add('magias', pedacoDeEndereco(s.n), s.n, {
       pk: s.pk,
@@ -294,7 +294,7 @@ function indiceDoTomo(ed) {
     add('equipamento', 'armadura-' + k, a[0], {
       gr: 'Armaduras',
       go: 2,
-      m: 'Armadura ' + ARMCAT[a[2]] + ' · CA ' + a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. 2)' : ''),
+      m: 'Armadura ' + CATEGORIA_DA_ARMADURA[a[2]] + ' · CA ' + a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. 2)' : ''),
       r: k === 'traje_pirata' ? 'Homebrew' : '',
       a,
       k,
@@ -629,7 +629,7 @@ function verbeteClasse(e, ed) {
               : '')
     ]);
   if (!pr && SB.length && sn <= 20) fatos.push(['Subclasse', 'no ' + sn + 'º nível']);
-  const mq = MASMORRA_REQ[k];
+  const mq = REQUISITOS_DE_MASMORRA[k];
   if (mq)
     fatos.push([
       'Para multiclasse',
@@ -1001,7 +1001,7 @@ function verbeteEquipamento(e, ed) {
       : '<p class="mute">Nenhuma propriedade especial.</p>';
   } else if (e.a) {
     const a = e.a;
-    fa.push(['Classe de Armadura', a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. +2)' : '')], ['Categoria', ARMCAT[a[2]]]);
+    fa.push(['Classe de Armadura', a[1] + (a[2] === 'l' ? ' + DES' : a[2] === 'm' ? ' + DES (máx. +2)' : '')], ['Categoria', CATEGORIA_DA_ARMADURA[a[2]]]);
     if (ARMADURA_FOR[e.k]) fa.push(['Força mínima', ARMADURA_FOR[e.k]]);
     fa.push(['Furtividade', ARMADURAS_BARULHENTAS.includes(e.k) ? 'desvantagem' : 'normal']);
     if (PESO_DA_ARMADURA[e.k]) fa.push(['Peso', numeroComVirgula(PESO_DA_ARMADURA[e.k]) + ' kg']);
@@ -1049,7 +1049,7 @@ function corpoDoVerbete(e, ed) {
       return verbeteEquipamento(e, ed);
     case 'criaturas': {
       monstrosMostrados[e.h.id] = e.h;
-      return { fatos: [], h: fichaDoMonstroHTML({ ...MON0(), ...e.h, at: { ...MON0().at, ...(e.h.at || {}) } }) };
+      return { fatos: [], h: fichaDoMonstroHTML({ ...monstroVazio(), ...e.h, at: { ...monstroVazio().at, ...(e.h.at || {}) } }) };
     }
     case 'divindades': {
       const d = e.d;
@@ -1360,7 +1360,7 @@ function rotaDoTomo() {
     });
   return p;
 }
-function renderTomo() {
+function desenhaTomo() {
   const el = $('#v-tomo');
   if (!TOMO.css) {
     TOMO.css = true;
@@ -1603,7 +1603,7 @@ Object.assign(act, {
         return;
       }
     }
-    renderTomo();
+    desenhaTomo();
   },
   tmsel(b) {
     TOMO.sel = b.dataset.v;
@@ -1780,4 +1780,4 @@ const CSS_DO_TOMO =
 /*fim-tomo*/
 
 /* o resto do site chega aqui por modulo('tomo'); os testes também usam as funções de busca e de verbete */
-export { renderTomo, fichaDaEdicao, indiceDoTomo, verbeteDoTomo, termosLigaveis, evolucaoDaClasse, corpoDoVerbete };
+export { desenhaTomo, fichaDaEdicao, indiceDoTomo, verbeteDoTomo, termosLigaveis, evolucaoDaClasse, corpoDoVerbete };

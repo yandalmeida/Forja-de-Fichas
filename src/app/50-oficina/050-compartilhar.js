@@ -1,8 +1,8 @@
 /* ---------- compartilhar criações: o link abre a versão atual, e quem recebe guarda uma cópia sua ---------- */
 let criacaoPendente = null; // link #criacao/... esperando o login para abrir
-/* exported crGuardaPendente */
+/* exported guardaCriacaoPendente */
 /* um módulo não muda nome do resto do site direto: pede por estas funções */
-function crGuardaPendente(v) {
+function guardaCriacaoPendente(v) {
   criacaoPendente = v;
 }
 /* o resto do compartilhamento (link, cópia, guardar) é o módulo src/mod/compartilhar/, baixado quando alguém usa: aqui ficam

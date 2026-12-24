@@ -45,10 +45,10 @@ with sync_playwright() as p:
     s.goto('http://forja.test/?u=semente')
     s.wait_for_timeout(500)
     E(s, 'exemplo()')
-    fichaSw = json.loads(E(s, """JSON.stringify((()=>{const d=Object.values(fichas)[0];const x=norm(clone(d));x.id='fS';x.nome='Kira';
+    fichaSw = json.loads(E(s, """JSON.stringify((()=>{const d=Object.values(fichas)[0];const x=arrumaFicha(clone(d));x.id='fS';x.nome='Kira';
       x.mundo='sw5e';x.sis='2014';x.packs=['sw5e'];x.especie='human';x.classes=[{c:'sw_consular',n:5,sk:''}];x.dono='ana';
-      x.magias=[{nome:'Propulsão da Força',nv:1,prep:true}];return norm(x)})())"""))
-    fichaDnd = json.loads(E(s, "JSON.stringify((()=>{const x=norm(clone(Object.values(fichas)[0]));x.id='fD';x.nome='Aria';x.dono='ana';return x})())"))
+      x.magias=[{nome:'Propulsão da Força',nv:1,prep:true}];return arrumaFicha(x)})())"""))
+    fichaDnd = json.loads(E(s, "JSON.stringify((()=>{const x=arrumaFicha(clone(Object.values(fichas)[0]));x.id='fD';x.nome='Aria';x.dono='ana';return x})())"))
     db = {'sessoes': [{'id': 'D', 'nome': 'Mesa D', 'mestre': 'gm', 'tema': None, 'tema_v': 0},
                       {'id': 'S', 'nome': 'Mesa SW', 'mestre': 'gm', 'tema': {'sis': 'sw5e'}, 'tema_v': 1}],
           'registros': [{'user_id': 'ana', 'kind': 'ficha', 'id': 'fS', 'data': {**fichaSw, 'updatedAt': 1}},
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     # 2. aviso ao entrar numa mesa de SW5e com personagem de D&D diz "SW5e"
     E(A, "poeModo('dnd');location.hash='sessoes'")
     A.wait_for_timeout(1200)
-    E(A, 'renderSessao()')
+    E(A, 'desenhaMesa()')
     A.wait_for_timeout(300)
     ok('lista de personagens da tela de Sessões preenchida', A.locator('#ses-f option[value=fD]').count() == 1, A.locator('#ses-f').inner_html()[:200])
     A.fill('#ses-c', 'S')
@@ -82,9 +82,9 @@ with sync_playwright() as p:
     # 3. regras: mesa de SW5e mostra SW5e e não acusa a ficha de SW5e
     ok('mesa de SW5e sem aviso de edição nem de homebrew na ficha de SW5e',
        E(A, "regraAvisos(fichas.fS,calcula(fichas.fS),'ana').length") == 0 and not E(A, 'usaConteudoProprio(fichas.fS)'))
-    form = E(A, "regraForm({...RG0,sis:'sw5e'},'sw5e')")
+    form = E(A, "regraForm({...REGRAS_PADRAO,sis:'sw5e'},'sw5e')")
     ok('formulário de regras da mesa de SW5e só oferece a regra do SW5e', 'SW5e' in form and 'D&amp;D 2024' not in form and 'D&D 2024' not in form)
-    formDnd = E(A, 'regraForm(RG0)')
+    formDnd = E(A, 'regraForm(REGRAS_PADRAO)')
     ok('formulário de regras da mesa de D&D não oferece o SW5e', 'SW5e' not in formDnd)
 
     # 4. saque em créditos, só com itens do SW5e
@@ -112,8 +112,8 @@ with sync_playwright() as p:
     nd = E(A, "dadosCarrega().then(()=>{const antes=PERFIL.sis;PERFIL.sis='dnd';const r=[typeof SRDMON,modoDoSite(),Object.keys(monstrosDoModo()).length,srdListaHTML('tok').includes('Aboleth')].join();PERFIL.sis=antes;return r})")
     ok('no D&D, os monstros do SRD', nd.endswith(',dnd,330,true'), nd)
     # ficha do Cyberpunk: a mesma faixa da ficha de D&D ("somente leitura · Voltar à sessão" / "Em sessão · Abrir sessão")
-    faixa = E(A, "(()=>{poeModo('cpr');const f=norm({id:ID_SO_LEITURA,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[ID_SO_LEITURA];fichas[ID_SO_LEITURA]=f;idDaFichaAberta=ID_SO_LEITURA;const ro=[soLeitura,INFO_SO_LEITURA];"
-              "soLeitura=true;INFO_SO_LEITURA={dono:'Ana',volta:'sessao'};vaiPara('ficha');renderFicha();const t=$('#v-ficha').innerText;[soLeitura,INFO_SO_LEITURA]=ro;if(antes)fichas[ID_SO_LEITURA]=antes;else delete fichas[ID_SO_LEITURA];poeModo('dnd');return t})()")
+    faixa = E(A, "(()=>{poeModo('cpr');const f=arrumaFicha({id:ID_SO_LEITURA,sis:'cpr',nome:'Vex',classes:[]});const antes=fichas[ID_SO_LEITURA];fichas[ID_SO_LEITURA]=f;idDaFichaAberta=ID_SO_LEITURA;const ro=[soLeitura,INFO_SO_LEITURA];"
+              "soLeitura=true;INFO_SO_LEITURA={dono:'Ana',volta:'sessao'};vaiPara('ficha');desenhaFicha();const t=$('#v-ficha').innerText;[soLeitura,INFO_SO_LEITURA]=ro;if(antes)fichas[ID_SO_LEITURA]=antes;else delete fichas[ID_SO_LEITURA];poeModo('dnd');return t})()")
     ok('ficha do Cyberpunk aberta pelo mestre: somente leitura com Voltar à sessão', 'somente leitura' in faixa and 'Voltar à sessão' in faixa, faixa[:200])
     ok('mesa de SW5e oferece a condição Chocado', E(A, "(()=>{const s0=SESSAO;SESSAO={...(SESSAO||{}),tema:{sis:'sw5e'}};const r=condicoesDoSistema().some(c=>c[0]==='chocado');SESSAO=s0;return r})()"))
     tk = E(A, "(()=>{const t=[...MAPA.toks.values()][0];if(!t)return 'sem token';const c0=t.dados.cond;const v0=deslocamentoDe(t).v;t.dados.cond=[...(c0||[]),'chocado'];const r=[deslocamentoDe(t).v===v0/2,temReacaoLivre(t)];t.dados.cond=c0;return JSON.stringify(r)})()")

@@ -195,7 +195,7 @@ Object.assign(act, {
     else delete escolha[campo];
     PERFIL.temaSis = { ...(PERFIL.temaSis || {}), [modo]: escolha };
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   },
   pfsisreset() {
     const modo = modoDoSite();
@@ -203,6 +203,6 @@ Object.assign(act, {
     delete outros[modo];
     PERFIL.temaSis = outros;
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   }
 });

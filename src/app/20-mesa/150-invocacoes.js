@@ -278,7 +278,7 @@ const MAGIAS_DE_INVOCAR = {
     ac: [{ n: 'Rasgo Gélido', d: '1d12', k: 3, td: 'Frio' }]
   }
 };
-const INVOCACAO_EN = {
+const INVOCACOES_EM_INGLES = {
   'summon beast': 'invocar fera',
   'summon fey': 'invocar fada',
   'summon undead': 'invocar morto-vivo',
@@ -293,6 +293,6 @@ const invocacaoChave = n => {
   n = String(n || '')
     .trim()
     .toLowerCase();
-  return MAGIAS_DE_INVOCAR[n] ? n : INVOCACAO_EN[n] || null;
+  return MAGIAS_DE_INVOCAR[n] ? n : INVOCACOES_EM_INGLES[n] || null;
 };
 /* ficha do espírito no formato dos monstros (o mesmo de srdmon.js), para o card e os ataques do token funcionarem como os de um monstro */

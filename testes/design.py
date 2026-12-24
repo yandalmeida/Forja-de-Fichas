@@ -18,7 +18,7 @@ def ok(nome, certo, extra=''):
 CONTRASTE = """seletor=>{const e=document.querySelector(seletor),c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
   const luz=cor=>{c.fillStyle=cor;c.fillRect(0,0,1,1);const [r,g,b]=[...c.getImageData(0,0,1,1).data].map(x=>x/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
   const s=getComputedStyle(e),[a,b]=[luz(s.color),luz(s.backgroundColor)].sort((x,y)=>y-x);return (a+.05)/(b+.05)}"""
-FICHA_CPR = """()=>{fichas.cp1=norm({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});
+FICHA_CPR = """()=>{fichas.cp1=arrumaFicha({id:'cp1',sis:'cpr',nome:'Agulha',cp:{papel:'solo',hab:4,at:{int:5,ref:8,des:6,tec:5,cool:6,fvo:6,sor:5,mov:6,tco:6,emp:6}}});
   gravaNoAparelho();poeModo('cpr');abreFicha('cp1')}"""
 
 with sync_playwright() as p:
@@ -130,7 +130,7 @@ with sync_playwright() as p:
     ok('Nova ficha: o campo do nome tem espaço', a.locator('#w-nome').bounding_box()['width'] > 300, a.locator('#w-nome').bounding_box())
     ruins = []
     for tipo in a.evaluate('Object.keys(EXEMPLOS_DA_OFICINA)'):
-        a.evaluate(f"()=>{{tipoNaOficina='{tipo}';location.hash='#oficina';renderOficina()}}")
+        a.evaluate(f"()=>{{tipoNaOficina='{tipo}';location.hash='#oficina';desenhaOficina()}}")
         a.click('[data-a=ofexemplo]')
         a.wait_for_timeout(700)
         nome, certo = a.evaluate("[criacaoAberta&&criacaoAberta.nome,!!document.querySelector('#modalroot input')&&(criacaoAberta.sk||[]).every(k=>NOME_DA_PERICIA[k])]")
@@ -140,7 +140,7 @@ with sync_playwright() as p:
     ok('Oficina: todo exemplo abre preenchido e nada é salvo sozinho', not ruins, ruins)
     a.evaluate("poeModo('sw5e')")
     a.wait_for_timeout(500)
-    a.evaluate("()=>{tipoNaOficina='arma';location.hash='#oficina';renderOficina()}")
+    a.evaluate("()=>{tipoNaOficina='arma';location.hash='#oficina';desenhaOficina()}")
     ok('Oficina do SW5e: sem exemplo de D&D', a.locator('.ofExemplo').count() == 0)
     a.evaluate("()=>{poeModo('dnd');location.hash='#sessoes'}")
     a.wait_for_timeout(1500)

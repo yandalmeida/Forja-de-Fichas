@@ -44,7 +44,7 @@ with sync_playwright() as p:
     ok('desligar mantém a escolha já feita e esconde o resto',len(opcoes('#w-sp'))==31 and g.input_value('#w-sp')=='kaleesh',len(opcoes('#w-sp')))
 
     # ---------- ficha pronta ----------
-    E("fichas.ec1=(norm({id:'ec1',nome:'Rukh',sis:'2014',mundo:'sw5e',packs:['sw5e','sw5e_ec'],especie:'noghri',bg:'bodyguard',classes:[{c:'sw_operativo',n:1,sk:''}],nivel:1,attr:{for:10,des:14,con:10,int:10,sab:10,car:10},skills:{},saves:{},pv:{max:'',atual:8,temp:0},magias:[],armas:[],defesa:[],inventario:[],moedas:{}}));idDaFichaAberta='ec1';location.hash='#ficha'"); W(600)
+    E("fichas.ec1=(arrumaFicha({id:'ec1',nome:'Rukh',sis:'2014',mundo:'sw5e',packs:['sw5e','sw5e_ec'],especie:'noghri',bg:'bodyguard',classes:[{c:'sw_operativo',n:1,sk:''}],nivel:1,attr:{for:10,des:14,con:10,int:10,sab:10,car:10},skills:{},saves:{},pv:{max:'',atual:8,temp:0},magias:[],armas:[],defesa:[],inventario:[],moedas:{}}));idDaFichaAberta='ec1';location.hash='#ficha'"); W(600)
     tx=g.inner_text('#v-ficha')
     ok('ficha: espécie e antecedente do expandido no cabeçalho','Noghri' in tx and 'Guarda-costas' in tx,tx[:300])
     g.click('#v-ficha [data-a=tab][data-v=carac]'); W(300)
@@ -118,7 +118,7 @@ with sync_playwright() as p:
     ok('sem os pacotes, nada de novo nas listas',tem(['sw5e'],'bo_rifle')==[False]*3)
     ok('expandido libera a bo-rifle, mas não o que é do Submundo',tem(['sw5e','sw5e_ec'],'bo_rifle')==[True,False,False])
     ok('Submundo libera armaduras e escudos',tem(['sw5e','sw5e_wh'],'bo_rifle')==[False,True,True])
-    E("fichas.ec1.armas=[];fichas.ec1.packs=['sw5e'];idDaFichaAberta='ec1';abaDaFicha='combate';location.hash='#ficha';renderFicha()"); W(300)
+    E("fichas.ec1.armas=[];fichas.ec1.packs=['sw5e'];idDaFichaAberta='ec1';abaDaFicha='combate';location.hash='#ficha';desenhaFicha()"); W(300)
     loja=lambda:E("swLojaItens().map(x=>x.n)")
     a=loja(); E("fichas.ec1.packs=['sw5e','sw5e_ec','sw5e_wh']"); d=loja()
     ok('loja: muda com os pacotes da ficha','Bo-rifle' not in a and 'Bo-rifle' in d and 'Camtono' in d and len(d)-len(a)==80+63+12+123+39,[len(a),len(d)])

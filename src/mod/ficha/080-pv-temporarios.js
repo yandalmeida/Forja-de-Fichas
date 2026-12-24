@@ -20,7 +20,7 @@ function abateRecebe(p) {
     salvaFicha(f);
     const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m && m.ficha_id === f.id) m.ficha = clone(f);
-    if (FICHA_RAPIDA.ab || view === 'ficha') renderFicha();
+    if (FICHA_RAPIDA.ab || view === 'ficha') desenhaFicha();
     avisaNaMesa('🜏 ' + (p.n ? esc(p.n) + ' caiu. ' : '') + g.txt);
   } catch (e) {}
 }

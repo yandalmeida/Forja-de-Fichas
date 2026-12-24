@@ -3,8 +3,8 @@
    1) pdfLe tira do arquivo os campos preenchidos e os textos com a posição de cada um
    2) pdfEntende transforma isso num rascunho (nomes em português ou inglês)
    3) a pessoa confere o rascunho na tela e só então a ficha é criada */
-const PI = { D: null, R: null };
-const pk_ = s => tiraAcentos(s).replace(/[^a-z0-9]/g, '');
+const FOLHA_DO_PDF = { D: null, R: null };
+const soLetrasENumeros = s => tiraAcentos(s).replace(/[^a-z0-9]/g, '');
 const tabelaDeNomes = (...a) =>
   Object.fromEntries(
     a
@@ -163,7 +163,7 @@ const PI_TALENTO = tabelaDeNomes(
     'adept=artista14|mobile=movel14'
 );
 const PI_T14 = { brigao: 'taverna14', vigoroso: 'robusto14', besteiro: 'besta14', ritualista: 'ritual14', atacante: 'selvagem14' };
-const PI_IDI = tabelaDeNomes(
+const IDIOMAS_NO_PDF = tabelaDeNomes(
   'comun=Comum|common=Comum|common sign language=Língua de Sinais Comum|dwarvish=Anão|draconic=Dracônico|elvish=Élfico|giant=Gigante|gnomish=Gnômico|goblin=Goblin|halfling=Halfling|orc=Orc|orcish=Orc|abyssal=Abissal|celestial=Celestial|deep ' +
     "speech=Dialeto Subterrâneo|infernal=Infernal|primordial=Primordial|sylvan=Silvestre|undercommon=Subcomum|druidic=Druídico|thieves' " +
     'cant=Gíria de Ladrão'
@@ -198,7 +198,7 @@ const PI_WPT = tabelaDeNomes(
     'estrela|lança longa=Pique|lança de justa=Lança de montaria|dardo de arremesso=Azagaia|foice=Foice ' +
     'curta|besta pequena=Besta de mão|arco composto=Arco longo|punhal=Adaga|faca=Adaga'
 );
-const PI_DTA = tabelaDeNomes(
+const TIPOS_DE_DANO_ABREVIADOS = tabelaDeNomes(
   'perf=perfurante|cort=cortante|corte=cortante|conc=concussão|contundente=concussão|cont=concussão|impacto=concussão|raio=elétrico|gelo=frio|gelido=frio|energetico=energia|forca=energia|radiante=radiante|pier=perfurante|slash=cortante|bludg=concussão|b=concussão|p=perfurante|s=cortante'
 );
 const PACOTES_NO_PDF = tabelaDeNomes(
@@ -215,7 +215,7 @@ const PACOTES_NO_PDF = tabelaDeNomes(
     'elficas=m_botas_elficas|capa elfica=m_capa_elfica|manto elfico=m_capa_elfica|bolsa ' +
     'de armazenamento=m_bolsa_s|bolsa de carga=m_bolsa_s|bolsa do porte=m_bolsa_s'
 );
-const PI_TALP = tabelaDeNomes(
+const TALENTOS_EM_PORTUGUES = tabelaDeNomes(
   'marca do sentinela=mk_sentinela|matador de mago=matamagos|mestre-atirador=atirador|mestre ' +
     'atirador=atirador|robusto=vigoroso|resistente=vigoroso|durao=vigoroso|vigilante=alerta|atacante ' +
     'selvagem=atacante|briguento de taverna=brigao|brigao=brigao|artesao=artifice|perito=habilidoso|franco-atirador=atirador|atirador ' +
@@ -237,7 +237,7 @@ const PI_ESTILO = [
   ['duasmaos', 'duasarmas', 'combate com duas armas|luta com duas armas|duas armas|two-weapon fighting|two weapon fighting'],
   ['desarmado', 'desarmado', 'luta desarmada|combate desarmado|unarmed fighting']
 ];
-const PI_FER = tabelaDeNomes(
+const FERRAMENTAS_NO_PDF = tabelaDeNomes(
   'ferramentas de herbalismo=herbalismo|kit de herbalismo=herbalismo|jogos de dados=dados|ferramenta ' +
     "do ladrao=ladrao|ferramentas do ladrao=ladrao|ferramentas de ladrao=ladrao|thieves' " +
     'tools=ladrao|thieves tools=ladrao|ferr. de ladrao=ladrao|ferram. de ladrao=ladrao|ferramenta ' +
@@ -251,11 +251,11 @@ const PI_FER = tabelaDeNomes(
     'cards=cartas|dragonchess set=xadrez|lute=alaude|flute=flauta|lyre=lira|drum=tambor|bagpipes=gaita|horn=trompa|viol=viola|vehicles ' +
     '(land)=vterrestre|vehicles (water)=vaquatico'
 );
-const PI_DT = tabelaDeNomes(
+const TIPOS_DE_DANO_EM_INGLES = tabelaDeNomes(
   'slashing=cortante|piercing=perfurante|bludgeoning=concussão|acid=ácido|lightning=elétrico|fire=fogo|cold=frio|force=energia|necrotic=necrótico|psychic=psíquico|radiant=radiante|thunder=trovejante|poison=veneno'
 );
 /* rótulos impressos na folha, para os PDFs sem campos */
-const PI_ROT = [
+const ROTULOS_DA_FICHA = [
   ['nome', /^(character ?name|nome do personagem|personagem)$/],
   ['jogador', /^(player ?name|nome do jogador|jogador)$/],
   ['classe', /^(class ?(&|and|e|\/)? ?level|classe? ?(&|e|\/)? ?n[ií]vel|class|classe)$/],
@@ -274,15 +274,15 @@ const PI_ROT = [
 function pdfLib() {
   const U = window.PDF_URL || ['lib/pdf.min.js', 'lib/pdf.worker.min.js'],
     abs = u => new URL(u, document.baseURI).href;
-  return (PI.lib =
-    PI.lib ||
+  return (FOLHA_DO_PDF.lib =
+    FOLHA_DO_PDF.lib ||
     import(abs(U[0]))
       .then(m => {
         m.GlobalWorkerOptions.workerSrc = abs(U[1]);
         return m;
       })
       .catch(e => {
-        PI.lib = null;
+        FOLHA_DO_PDF.lib = null;
         throw e;
       }));
 }
@@ -323,8 +323,8 @@ async function pdfLe(arq) {
         if (a.fieldType === 'Btn') {
           if (a.pushButton) return;
           const on = a.radioButton ? v != null && v === a.buttonValue : v && v !== 'Off' && (!a.exportValue || v === a.exportValue || a.checkBox);
-          if (on) D.marca[pk_(a.fieldName)] = 1;
-          else if (!(pk_(a.fieldName) in D.marca)) D.marca[pk_(a.fieldName)] = 0;
+          if (on) D.marca[soLetrasENumeros(a.fieldName)] = 1;
+          else if (!(soLetrasENumeros(a.fieldName) in D.marca)) D.marca[soLetrasENumeros(a.fieldName)] = 0;
           return;
         }
         if (Array.isArray(v)) v = v.join(', ');
@@ -333,7 +333,7 @@ async function pdfLe(arq) {
           .replaceAll('\u0000', '')
           .trim()
           .slice(0, 12000);
-        const k = pk_(a.fieldName) || pk_(a.alternativeText);
+        const k = soLetrasENumeros(a.fieldName) || soLetrasENumeros(a.alternativeText);
         if (!k) return;
         if (v && !D.c[k]) D.c[k] = { n: a.fieldName.trim(), v, r: a.alternativeText || '' };
       });
@@ -354,7 +354,7 @@ async function pdfLe(arq) {
   return D;
 }
 /* linhas do texto, de cima para baixo, juntando os pedaços vizinhos */
-function piLinhas(T) {
+function linhasDoPdf(T) {
   const L = [];
   T.slice()
     .sort((a, b) => a.p - b.p || b.y - a.y || a.x - b.x)
@@ -390,7 +390,7 @@ function piLinhas(T) {
 const PI_MOLDE =
   'charactername,1,29,751,212,16|background,1,29,727,115,16|class,1,151,727,86,16|race,1,29,704,116,16|subclass,1,151,704,86,16|level,1,249,733,33,27|xp,1,251,710,29,16|ac,1,311,721,27,26|hpcurrent,1,361,704,53,18|hptemp,1,423,735,48,14|hpmax,1,423,704,48,15|hd,1,480,735,44,15|hdtotal,1,480,704,44,15|profbonus,1,57,624,28,21|strbonus,1,45,549,25,22|strscore,1,79,552,17,13|dexbonus,1,45,430,25,22|dexscore,1,80,433,17,13|conbonus,1,44,281,25,22|conscore,1,79,285,17,13|intbonus,1,145,625,25,22|intscore,1,180,629,17,13|wisbonus,1,145,452,25,22|wisscore,1,181,456,17,13|chabonus,1,145,276,25,22|chascore,1,180,279,17,13|strsaveprof*,1,31,514,7,7|dexsaveprof*,1,31,395,7,7|consaveprof*,1,31,247,7,7|intsaveprof*,1,131,591,7,7|wissaveprof*,1,131,417,7,7|chasaveprof*,1,131,242,7,7|strsave,1,40,513,20,12|dexsave,1,40,394,20,12|consave,1,40,247,20,12|intsave,1,140,590,20,12|wissave,1,140,417,20,12|chasave,1,140,241,20,12|athprof*,1,31,491,7,7|acroprof*,1,31,373,7,7|sohprof*,1,31,358,7,7|stealthprof*,1,31,344,7,7|arcanaprof*,1,131,568,7,7|histprof*,1,131,553,7,7|investprof*,1,131,540,7,7|natureprof*,1,131,525,7,7|religprof*,1,131,511,7,7|anhanprof*,1,131,395,7,7|insightprof*,1,131,380,7,7|medprof*,1,131,366,7,7|perprof*,1,131,352,7,7|survprof*,1,131,337,7,7|decepprof*,1,131,219,7,7|intimprof*,1,131,204,7,7|perfprof*,1,131,190,7,7|persprof*,1,131,175,7,7|acrobatics,1,40,374,20,12|athletics,1,40,493,20,12|arcana,1,140,570,20,12|deception,1,140,221,20,12|history,1,140,555,20,12|performance,1,140,192,20,12|intimidation,1,140,206,20,12|investigation,1,140,541,20,12|sleightofhand,1,40,359,20,12|medicine,1,140,368,20,12|nature,1,140,527,20,12|perception,1,140,353,20,12|insight,1,140,382,20,12|persuasion,1,140,177,20,12|religion,1,140,512,20,12|stealth,1,40,345,20,12|survival,1,140,339,20,12|anhan,1,140,397,20,12|inspiration*,1,66,188,11,11|initiative,1,230,636,74,16|speed,1,320,636,73,16|size,1,410,636,73,16|wpn1name,1,232,576,104,14|wpn1atkbonus,1,341,576,55,14|wpn1damage,1,400,576,72,14|wpn1notes,1,477,576,103,14|wpn2name,1,232,554,104,14|wpn2atkbonus,1,341,554,55,14|wpn2damage,1,400,554,72,14|wpn2notes,1,477,554,103,14|wpn3name,1,232,534,104,14|wpn3atkbonus,1,341,534,55,14|wpn3damage,1,400,534,72,14|wpn3notes,1,477,534,103,14|wpn4name,1,232,512,104,14|wpn4atkbonus,1,341,512,55,14|wpn4damage,1,400,512,72,14|wpn4notes,1,477,512,103,14|wpn5name,1,232,492,104,14|wpn5atkbonus,1,341,492,55,14|wpn5damage,1,400,492,72,14|wpn5notes,1,477,492,103,14|wpn6name,1,232,471,104,14|wpn6atkbonus,1,341,471,55,14|wpn6damage,1,400,471,72,14|wpn6notes,1,477,471,103,14|classfeatures,1,228,221,357,220|weapons,1,27,68,190,41|tools,1,27,27,190,39|speciestraits,1,227,27,173,169|feats,1,412,27,173,169|passiveperception,1,505,636,73,16|arcanaexp*,1,133,575,6,6|histexp*,1,133,559,6,6|investexp*,1,133,546,6,6|natureexp*,1,133,531,6,6|religexp*,1,133,517,6,6|anhanexp*,1,133,401,6,6|insightexp*,1,133,386,6,6|medexp*,1,133,372,6,6|perexp*,1,133,358,6,6|survexp*,1,133,343,6,6|decepexp*,1,133,225,6,6|intimexp*,1,133,210,6,6|perfexp*,1,133,196,6,6|persexp*,1,133,182,6,6|stealthexp*,1,33,350,6,6|sohexp*,1,33,364,6,6|acroexp*,1,33,379,6,6|athexp*,1,33,498,6,6|spellcastingability,2,29,749,99,14|spellcastingmod,2,28,714,32,21|spellsavedc,2,28,690,32,21|spellattackbonus,2,28,666,32,21|appearance,2,410,673,173,77|backstoryandpersonality,2,410,510,173,136|alignment,2,410,484,173,15|languajes,2,410,409,173,46|equipment,2,410,214,173,170|checkattune1*,2,420,193,9,9|attune1,2,430,189,150,14|checkattune2*,2,420,173,9,9|attune2,2,430,169,150,14|checkattune3*,2,420,154,9,9|attune3,2,430,150,150,14|cp,2,414,87,29,18|sp,2,448,87,29,18|ep,2,482,87,29,18|gp,2,517,87,29,18|pp,2,551,87,29,18';
 function piMolde(D) {
-  const G = piLinhas(D.t),
+  const G = linhasDoPdf(D.t),
     ac = (p, re) => D.t.find(g => g.p === p && re.test(g.s)) || G.find(g => g.p === p && re.test(g.s.trim()));
   let P0 = 0,
     a,
@@ -438,7 +438,7 @@ function piMolde(D) {
     if (!I.length) return;
     let t = '',
       ab = 0;
-    piLinhas(I.map(i => ({ ...i })))
+    linhasDoPdf(I.map(i => ({ ...i })))
       .sort((p, q) => q.y - p.y || p.x - q.x)
       .forEach((g, k) => {
         const s = g.s.trim();
@@ -454,7 +454,7 @@ function piMolde(D) {
   return true;
 }
 /* nomes de magia que aparecem em outras traduções → nome em inglês */
-const PI_MGP = tabelaDeNomes(
+const MAGIAS_EM_PORTUGUES = tabelaDeNomes(
   'estabilizar=spare the dying|ataque certeiro=true strike|palavra do esplendor=word ' +
     'of radiance|palavra de esplendor=word of radiance|barreira de chamas=wall of fire|nuvem ' +
     'de fumaca=fog cloud|chamas verde=green-flame blade|chamas verdes=green-flame blade|criar ' +
@@ -501,7 +501,7 @@ function piMagiaF(s, nv) {
       const g = n && MAGIAS_DND.porNome[n.toLowerCase()];
       return g && (nv == null || g.nv === nv) ? g.n : '';
     },
-    a = PI_MGP[t] && ok(achaMagia(PI_MGP[t]));
+    a = MAGIAS_EM_PORTUGUES[t] && ok(achaMagia(MAGIAS_EM_PORTUGUES[t]));
   if (nv == null) return achaMagia(s) || a || '';
   const e = ok(achaMagia(s)) || a;
   if (e) return e;
@@ -525,7 +525,7 @@ function piMagiaF(s, nv) {
 function piBloco(D) {
   if (!D.t.length) return false;
   const med = D.t.map(i => i.h).sort((a, b) => a - b)[D.t.length >> 1],
-    G = piLinhas(D.t)
+    G = linhasDoPdf(D.t)
       .map(g => ({ ...g, c: g.x >= ((D.w || {})[g.p] || 595) / 2 - 4 ? 1 : 0 }))
       .sort((a, b) => a.p - b.p || a.c - b.c || b.y - a.y || a.x - b.x),
     S = [{ t: '', L: [] }];
@@ -731,7 +731,7 @@ function piBloco(D) {
   if (pe)
     pares(pe.v, (k, v) => {
       k = k.replace(/^(e|and)\s+/i, '');
-      put(pk_(k), v, k);
+      put(soLetrasENumeros(k), v, k);
     });
   {
     const fe = pega('ferramentas?|tools?');
@@ -748,7 +748,7 @@ function piBloco(D) {
     }
   }
   {
-    const PK = x => PERICIAS_NO_PDF[pk_(x)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(x).trim()) || [])[0];
+    const PK = x => PERICIAS_NO_PDF[soLetrasENumeros(x)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(x).trim()) || [])[0];
     D.t.forEach(i => {
       if (i.p !== ca.q.p || !PK(i.s)) return;
       const m = i.x + i.w / 2,
@@ -764,7 +764,7 @@ function piBloco(D) {
           .sort((p, q) => Math.abs(p.x + p.w / 2 - m) - Math.abs(q.x + q.w / 2 - m))[0];
       if (v)
         put(
-          pk_(i.s),
+          soLetrasENumeros(i.s),
           v.s
             .replace(/^1?d20/, '')
             .replace(/[−–]/g, '-')
@@ -976,7 +976,7 @@ function piBloco(D) {
 }
 /* PDF sem campos: acha o rótulo impresso e o valor mais perto dele */
 function piRotulos(D) {
-  const G = piLinhas(D.t),
+  const G = linhasDoPdf(D.t),
     C = {},
     nz = s =>
       tiraAcentos(s)
@@ -984,7 +984,7 @@ function piRotulos(D) {
         .replace(/\s+/g, ' ')
         .trim(),
     ehRot = g =>
-      PI_ROT.some(r =>
+      ROTULOS_DA_FICHA.some(r =>
         r[1].test(
           g.s
             .toLowerCase()
@@ -993,7 +993,7 @@ function piRotulos(D) {
         )
       ) ||
       Object.values(NOMES_DOS_ATRIBUTOS_NO_PDF).some(a => a.includes(nz(g.s))) ||
-      PERICIAS_NO_PDF[pk_(g.s)] ||
+      PERICIAS_NO_PDF[soLetrasENumeros(g.s)] ||
       /^(saving throws|skills|salvaguardas|per[ií]cias|equipment|equipamento|inspiration|inspira[cç][aã]o|initiative|iniciativa|experience points|pontos de experi[eê]ncia|personality traits|ideals|bonds|flaws)$/i.test(
         g.s
       );
@@ -1024,7 +1024,7 @@ function piRotulos(D) {
         .trim()
         .replace(/[:*]+$/, '')
         .trim();
-    PI_ROT.forEach(([k, re]) => {
+    ROTULOS_DA_FICHA.forEach(([k, re]) => {
       if (C[k] || !re.test(l)) return;
       const num = ['ca', 'pvmax', 'pvatual', 'pb', 'nivel'].includes(k);
       if (m) {
@@ -1064,7 +1064,8 @@ function piRotulos(D) {
       });
   }
   G.forEach(r => {
-    const k = PERICIAS_NO_PDF[pk_(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => tiraAcentos(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
+    const k =
+      PERICIAS_NO_PDF[soLetrasENumeros(r.s.replace(/\(.*\)/, ''))] || (PERICIAS.find(x => tiraAcentos(x[1]) === nz(r.s.replace(/\(.*\)/, ''))) || [])[0];
     if (!k || C['sk_' + k]) return;
     const v = G.filter(g => g.p === r.p && Math.abs(g.y - r.y) < 4 && /^[+−-]\d{1,2}$/.test(g.s) && Math.abs(g.x - r.x) < 120).sort(
       (a, b) => Math.abs(a.x - r.x) - Math.abs(b.x - r.x)

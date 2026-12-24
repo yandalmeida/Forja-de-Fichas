@@ -33,7 +33,7 @@ async function novoToken(o, n) {
     }
     if (ehTabelaFaltando(r.error)) {
       MAPA.off = true;
-      renderSessao();
+      desenhaMesa();
     } else
       avisaNaMesa(
         /row-level|policy|permission/i.test(r.error.message || '') && !SESSAO.souMestre
@@ -51,10 +51,10 @@ async function novoToken(o, n) {
     MAPA.toks.set(t.id, x);
   });
   desenhaMapaTokens();
-  renderSessaoBar();
+  desenhaBarraDaMesa();
   return true;
 }
-function renderSessaoBar() {
+function desenhaBarraDaMesa() {
   const fr = $('#fichaRap');
   if (fr) fr.classList.toggle('cheio', !!MAPA.cheio);
   if (view === 'sessao' && abaDaSessao === 'mapa' && $('.mapabar')) {
@@ -150,7 +150,7 @@ document.addEventListener(
 );
 /* h = monstro da Oficina ou do SRD. Fora de act: o clique manda o evento como segundo argumento */
 async function tokenMonstroCria(b, h) {
-  const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } },
+  const m = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } },
     snap = clone(m);
   delete snap.img;
   delete snap.updatedAt;
@@ -365,8 +365,8 @@ function mapaTokenJanelaHTML() {
 }
 let imagemDoToken = null;
 document.addEventListener('change', e => {
-  if (e.target.id === 'cpq-w') abreJanela(cpAtqModalHTML({ w: +e.target.value }));
-  else if (e.target.id === 'cpq-i') abreJanela(cpAtqModalHTML({ i: +e.target.value }));
+  if (e.target.id === 'cpq-w') abreJanela(cpJanelaDeAtaqueHTML({ w: +e.target.value }));
+  else if (e.target.id === 'cpq-i') abreJanela(cpJanelaDeAtaqueHTML({ i: +e.target.value }));
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.mpg;
@@ -532,7 +532,7 @@ document.addEventListener('change', async e => {
       );
       return;
     }
-    const p = AURA_PRE[+v];
+    const p = AURAS_PRONTAS[+v];
     if (!p) return;
     const L = [...((tk.dados || {}).auras || [])];
     L.push({ n: p[0], r: p[1], cor: p[2], sv: p[3] || 0 });
@@ -564,7 +564,7 @@ document.addEventListener('change', async e => {
 
 const CATEGORIAS_DO_DIARIO = ['Sessões', 'Missões', 'Personagens', 'Lugares', 'Mundo', 'Outros'];
 const paginasDoDiario = () => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'dia' && o.dados).sort((a, b) => (+b.dados.ts || 0) - (+a.dados.ts || 0));
-function diaMd(t) {
+function textoDoDiarioHTML(t) {
   const il = s =>
     esc(s)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
@@ -648,13 +648,13 @@ function diaPaginaHTML() {
         : '') +
       `</p>`) +
     (`<div class="diatx">` +
-      `${ok ? diaMd(c.x) || '<p class="mute">Página em branco.</p>' : DIARIO.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(o.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>`) +
+      `${ok ? textoDoDiarioHTML(c.x) || '<p class="mute">Página em branco.</p>' : DIARIO.car === 'erro' ? '<p>Não foi possível abrir a página. <button class="btn sm" data-a="diaabre" data-v="' + esc(o.id) + '">Tentar de novo</button></p>' : '<p class="mute">Abrindo…</p>'}</div>`) +
     `</article>`
   );
 }
 function diaHTML() {
   if (OBJETOS_DA_MESA.off) return '<div class="info" style="margin-top:12px">O diário precisa da parte nova da mesa no banco.</div>';
-  if (!OBJETOS_DA_MESA.last) setTimeout(() => moCarrega().then(desenhaDiario), 0);
+  if (!OBJETOS_DA_MESA.last) setTimeout(() => carregaObjetosDaMesa().then(desenhaDiario), 0);
   return (
     `<div class="diag${DIARIO.id || DIARIO.ed ? ' lendo' : ''}" id="dia"><aside class="dial"><div class="row" style="gap:8px;flex-wrap:nowrap">` +
     `<input type="search" id="dia-q" value="${esc(DIARIO.q)}" placeholder="Buscar" aria-label="Buscar no diário">` +
@@ -772,7 +772,7 @@ async function puxaChat(ini) {
   if (r.error) {
     if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
       mesaChatDesligado = true;
-      chatRender();
+      desenhaChat();
     }
     return;
   }
@@ -795,7 +795,7 @@ async function puxaChat(ini) {
       el._t = setTimeout(() => (el.className = ''), 6000);
     }
   }
-  chatRender();
+  desenhaChat();
 }
 function chatMensagensHTML() {
   if (mesaChatDesligado)
@@ -857,7 +857,7 @@ function chatCaixaHTML(id) {
     `</div>`
   );
 }
-function chatRender() {
+function desenhaChat() {
   ['sesChatL', 'dockChatL'].forEach(id => {
     const el = $('#' + id);
     if (!el) return;
@@ -893,7 +893,7 @@ async function chatEnvia(txt, para) {
     }
     if (/sessao_chat|relation|does not exist|schema cache/i.test(r.error.message || '')) {
       mesaChatDesligado = true;
-      chatRender();
+      desenhaChat();
     } else avisaNaMesa('Mensagem não enviada: ' + r.error.message);
     return;
   }
@@ -1004,7 +1004,7 @@ async function verMembro(u) {
     if (!d || d.deleted) throw 0;
     soLeitura = true;
     INFO_SO_LEITURA = { dono: m.nick || '', volta: 'sessao' };
-    const f = norm(clone(d));
+    const f = arrumaFicha(clone(d));
     f.id = ID_SO_LEITURA;
     fichas[ID_SO_LEITURA] = f;
     idDaFichaAberta = ID_SO_LEITURA;
@@ -1017,7 +1017,7 @@ async function verMembro(u) {
     }
     document.body.classList.add('ro');
     abaDaFicha = 'geral';
-    renderFicha();
+    desenhaFicha();
     scrollTo(0, 0);
   } catch (e) {
     INFO_SO_LEITURA = { volta: 'sessao' };

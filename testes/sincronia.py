@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
     s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
-    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'guerreiro','n':5},{'c':'mago','n':5}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
     f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'quantosAtaques(minhaFicha())')==2)
@@ -66,7 +66,7 @@ with sync_playwright() as p:
         d=G.evaluate("()=>JSON.parse(localStorage.DB).sessao_tokens.find(x=>x.id==='tA').dados");n+=not(d.get('aG')==100+k and d.get('aP')==100+k)
     ok('no mesmo instante',n==0,n)
     # a mesa busca as fichas quando alguem avisa que mudou, nao a cada 15 s
-    E(G,"window.__n=0;const o=puxaMembros;puxaMembros=function(){window.__n++;return o()};relogioDosMembros=Date.now()-5000");E(P,"(()=>{const f=minhaFicha();FAV.k[f.id]=null;f.notas='a';salvaFicha(f)})()");P.wait_for_timeout(5000);E(G,"window.__n=0;relogioDosMembros=Date.now()-5000")
+    E(G,"window.__n=0;const o=puxaMembros;puxaMembros=function(){window.__n++;return o()};relogioDosMembros=Date.now()-5000");E(P,"(()=>{const f=minhaFicha();filaDeAvisos.k[f.id]=null;f.notas='a';salvaFicha(f)})()");P.wait_for_timeout(5000);E(G,"window.__n=0;relogioDosMembros=Date.now()-5000")
     E(P,"(()=>{const f=minhaFicha();f.pv.atual=Math.max(1,f.pv.atual-1);salvaFicha(f)})()");P.wait_for_timeout(5000);ok('PV nao faz a mesa baixar tudo',E(G,"window.__n")==0,E(G,"window.__n"))
     E(P,"(()=>{const f=minhaFicha();f.nome='Lia Nova';salvaFicha(f)})()");P.wait_for_timeout(5000);ok('nome novo chega em segundos',E(G,"window.__n")==1 and E(G,"fichaDoMembro('ana').f.nome")=='Lia Nova',(E(G,"window.__n"),E(G,"fichaDoMembro('ana').f.nome")))
     b.close()

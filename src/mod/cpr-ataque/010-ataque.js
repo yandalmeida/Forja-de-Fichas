@@ -33,7 +33,7 @@ function cpAgarraBotoesHTML(ficha, alvo) {
 }
 
 let cpTemSupressao = false;
-function cpAtqModalHTML(pre) {
+function cpJanelaDeAtaqueHTML(pre) {
   cpTemSupressao = false;
   if (MAPA.cpFonte && (!pre || pre.i != null)) MAPA.cpFonte = null;
   /* abrir um ataque comum desfaz o atirador pela NET */ const src = cpQuemAtaca(),
@@ -202,7 +202,7 @@ function cpAtqModalHTML(pre) {
   );
 }
 /* o ataque em si: rola uma vez por alvo e grava o pedido */
-async function cpAtqVai() {
+async function cpFazAtaque() {
   const src = cpQuemAtaca();
   let alvos = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(t => t && src && t.id !== src.id);
   if (!src || (!alvos.length && ($('#cpq-m') || {}).value !== 'sup')) return;
@@ -604,4 +604,4 @@ async function cpAtqVai() {
   return true;
 }
 
-export { cpAtqModalHTML, cpAtqVai };
+export { cpJanelaDeAtaqueHTML, cpFazAtaque };

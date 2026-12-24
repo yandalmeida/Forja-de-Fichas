@@ -81,7 +81,7 @@ const textoDaVantagem = A_ =>
     .filter(Boolean)
     .join(' · ');
 /* junta os extras de um teste da ficha ou de um monstro com as condições do token */
-function vanX(t, tipo, at, base) {
+function comVantagem(t, tipo, at, base) {
   const A_ = vantagemNoTeste(t, tipo, at);
   base = base || {};
   return {
@@ -141,7 +141,7 @@ const efeitoSalva0 = t => (t && regraLigada('efx') ? efeitosDoToken(t).find(e =>
     avisaNaMesa('🛡 ' + esc(e.n) + ': ' + esc(infoDoToken(t).nome) + ' fica com 1 PV.');
   };
 /* frases de características e traços como "Imune a enfeitiçado". Só valem as que não dependem de ativar algo; "em fúria" vale com a fúria ligada */
-const CI_REGEX = {
+const CONDICOES_NO_TEXTO = {
   amedrontado: /amedrontad/,
   agarrado: /agarrad/,
   atordoado: /atordoad/,
@@ -168,7 +168,7 @@ function condicaoImunidadeTexto(n, tx, fur) {
       (/\bem furia\b/.test(s) && !fur)
     )
       return;
-    for (const k in CI_REGEX) if (CI_REGEX[k].test(m[1])) O.push([k, n]);
+    for (const k in CONDICOES_NO_TEXTO) if (CONDICOES_NO_TEXTO[k].test(m[1])) O.push([k, n]);
   });
   return O;
 }
@@ -334,7 +334,7 @@ const EFEITO_MAGIA = {
   lentidão: { cond: [], ca: -2, vel: 0.5, rep: 1 },
   'proteção de lâminas': { cond: [], quando: 'sempre', eu: 2, dc: '-1d4', v24: 1 }
 };
-const MAGIA_OP = {
+const MAGIAS_COM_ESCOLHA = {
   comando: {
     q: 'Qual é a ordem?',
     op: {
@@ -376,12 +376,12 @@ const MAGIA_OP = {
     }
   }
 };
-const magiaOp = d => (SESSAO && regraLigada('efx') && d ? MAGIA_OP[String(d.n || '').toLowerCase()] : null);
+const magiaOp = d => (SESSAO && regraLigada('efx') && d ? MAGIAS_COM_ESCOLHA[String(d.n || '').toLowerCase()] : null);
 function efeitoMagia(f, d, sp) {
   if (d && d.ef && (d.ef.cond || []).length) return d.ef;
   if (!SESSAO || !regraLigada('efx')) return d && d.ef;
   const p0 = EFEITO_MAGIA[String((d && d.n) || sp.nome || '').toLowerCase()],
-    O_ = MAGIA_OP[String((d && d.n) || sp.nome || '').toLowerCase()],
+    O_ = MAGIAS_COM_ESCOLHA[String((d && d.n) || sp.nome || '').toLowerCase()],
     o_ = O_ && (O_.op[d && d.tpE] || Object.values(O_.op)[0]),
     p1 = p0 && o_ ? { ...p0, ...o_ } : p0,
     p = p1 && f.sis === '2014' && p1.v14 ? { ...p1, ...p1.v14 } : p1;

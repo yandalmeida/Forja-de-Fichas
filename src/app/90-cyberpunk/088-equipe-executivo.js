@@ -1,11 +1,11 @@
-/* exported cpNormEquipe */
+/* exported cpArrumaEquipe */
 /* ================= EQUIPE DO EXECUTIVO: normalização =================
-   Fica no app porque o cpNorm roda antes do módulo cpr-abas carregar. Os cartões e as rolagens dos papéis sociais
+   Fica no app porque o cpArrumaFicha roda antes do módulo cpr-abas carregar. Os cartões e as rolagens dos papéis sociais
    (Rockerboy, Mídia, Fixer, Executivo) estão no módulo, em src/mod/cpr-abas/040-papeis-sociais.js. */
 const CP_EXEC_MAX_EQUIPE = 3;
 
-/* equipe do Executivo, normalizada junto com a ficha (cpNorm) */
-function cpNormEquipe(cp) {
+/* equipe do Executivo, normalizada junto com a ficha (cpArrumaFicha) */
+function cpArrumaEquipe(cp) {
   if (!Array.isArray(cp.equipe)) cp.equipe = cpEquipeDaListaAntiga(cp);
   const lista = cp.equipe;
   cp.equipe = lista.slice(0, CP_EXEC_MAX_EQUIPE).map(membro => ({

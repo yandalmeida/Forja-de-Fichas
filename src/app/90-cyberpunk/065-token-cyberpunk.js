@@ -90,7 +90,7 @@ function cpTokenEditorHTML(id) {
     `<label for="cptc2-${esc(id)}">Segunda cor</label>
       <input id="cptc2-${esc(id)}" type="color" data-ftokcor2="${esc(id)}" value="${corSegura(anel.c2, '#ff2a6d')}"` +
     ` style="min-height:44px;padding:4px"></div></div>
-    <label style="margin-top:8px">Espessura</label>${botoes('w', ANEL_W, anel.w || 'normal')}
+    <label style="margin-top:8px">Espessura</label>${botoes('w', GROSSURAS_DO_ANEL, anel.w || 'normal')}
 ` +
     `    <label style="margin-top:8px">Efeito</label>${botoes('g', CP_MOLDURA_EFEITOS, anel.g)}
     ${cpTokenVeiculoHTML(f)}${cpTokenVidaHTML(f)}

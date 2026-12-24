@@ -62,7 +62,7 @@ function swRegistraTudo() {
   for (const id in fichas)
     if (ehSw(fichas[id]))
       try {
-        norm(fichas[id]);
+        arrumaFicha(fichas[id]);
       } catch (e) {}
 }
 /* alguma ficha deste aparelho ou o rascunho da criação usa o conteúdo expandido? */

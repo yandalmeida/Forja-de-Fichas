@@ -1,5 +1,5 @@
 /* ================= FICHA: barra lateral, cartões que recolhem, dicas =================
-   No computador largo, a coluna da esquerda (fladoHTML) mostra PV, números, atributos, salvaguardas e recursos o tempo todo.
+   No computador largo, a coluna da esquerda (ladoDaFichaHTML) mostra PV, números, atributos, salvaguardas e recursos o tempo todo.
    Em telas menores, o mesmo resumo abre num quadro pelo botão "Resumo". Cartões recolhem tocando no título (guardado por aparelho).
    Textos de ajuda têm a classe .dica e só aparecem com "Dicas" ligado (PERFIL.dicas). */
 let valorDePvForcado = null;
@@ -21,7 +21,7 @@ function abreFichaRapida() {
     MAPA.sel = null;
     MAPA.selO = null;
     MAPA.selH = '';
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
     if ($('#mapaToks')) desenhaMapaTokens();
   }
   let el = $('#fichaRap');
@@ -42,6 +42,6 @@ function abreFichaRapida() {
   const vf = $('#v-ficha');
   if (vf) vf.innerHTML = '';
   document.body.classList.add('frab');
-  renderFicha();
-  renderSessaoBar();
+  desenhaFicha();
+  desenhaBarraDaMesa();
 }

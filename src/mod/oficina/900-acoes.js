@@ -2,7 +2,7 @@
 Object.assign(act, {
   oftipo(b) {
     tipoNaOficina = b.dataset.v;
-    renderOficina();
+    desenhaOficina();
   },
   hbnovo() {
     if (tipoNaOficina === 'tok' && personagensDoToken().length) {
@@ -35,7 +35,7 @@ Object.assign(act, {
   srdcopia(b) {
     const m = monstrosDoModo()[b.dataset.id];
     if (!m) return;
-    const h = { ...MON0(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoDoSite() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
+    const h = { ...monstroVazio(), ...clone(m), id: uid(), tipo: 'mon', updatedAt: Date.now(), ...(modoDoSite() === 'sw5e' ? { mundo: 'sw5e' } : {}) };
     delete h.en;
     CRIACOES[h.id] = h;
     gravaCriacoes();
@@ -46,7 +46,7 @@ Object.assign(act, {
       total: '✓',
       det: m.nome + (modoDoSite() === 'sw5e' ? ' copiado para seus inimigos.' : ' copiado para seus monstros.') + ' Agora dá para editar à vontade.'
     });
-    if (view === 'oficina') renderOficina();
+    if (view === 'oficina') desenhaOficina();
   },
   srdcat() {
     abreJanela(
@@ -61,9 +61,9 @@ Object.assign(act, {
   monrol(b) {
     const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
     if (!h0) return;
-    const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
+    const h = { ...monstroVazio(), ...h0, at: { ...monstroVazio().at, ...(h0.at || {}) } },
       [t, k] = b.dataset.k.split(':');
-    const X = z => vanX(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
+    const X = z => comVantagem(MAPA.toks && String(h.id || '').startsWith('tk_') ? MAPA.toks.get(String(h.id).slice(3)) : null, z, k);
     if (t === 'ini') rolaD20(h.nome + ' · Iniciativa', iniciativaDoMonstro(h), X('ini'));
     else if (t === 'chk') rolaD20(h.nome + ' · Teste de ' + NOME_DO_ATRIBUTO[k], modificadorDoMonstro(h, k), X('chk'));
     else if (t === 'sv') rolaD20(h.nome + ' · Salvaguarda de ' + NOME_DO_ATRIBUTO[k], salvaguardaDoMonstro(h, k), X('sv'));
@@ -78,7 +78,7 @@ Object.assign(act, {
   mondmg(b) {
     const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
     if (!h0) return;
-    const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
+    const h = { ...monstroVazio(), ...h0, at: { ...monstroVazio().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i];
     rolaLivre('Dano · ' + h.nome + ' · ' + x.n + (x.td ? ' (' + x.td + ')' : ''), danoDoMonstro(h, x));
   },
@@ -197,7 +197,7 @@ Object.assign(act, {
     registraCriacoes();
     fechaJanela();
     criacaoAberta = null;
-    renderOficina();
+    desenhaOficina();
   },
   ftokgen(b) {
     abreJanela(tokenGenericoHTML(b.dataset.id, b.dataset.alvo || ''));
@@ -260,7 +260,7 @@ Object.assign(act, {
     try {
       localStorage.setItem('forja.ofFecha', JSON.stringify([...PASTAS_FECHADAS]));
     } catch (e) {}
-    renderOficina();
+    desenhaOficina();
   },
   ofpnova(b) {
     const pai = b.dataset.v || '';
@@ -318,14 +318,14 @@ Object.assign(act, {
     const h = CRIACOES[b.dataset.id];
     if (!h || !usuarioLogado) return;
     const cr = await modulo('compartilhar');
-    if (!h.compartilhada) cr.crMarca(h.id, true);
-    abreJanela(cr.crShareHTML(h.id));
-    if (view === 'oficina') renderOficina();
+    if (!h.compartilhada) cr.marcaCriacao(h.id, true);
+    abreJanela(cr.compartilharCriacaoHTML(h.id));
+    if (view === 'oficina') desenhaOficina();
   },
   async crpara(b) {
-    (await modulo('compartilhar')).crMarca(b.dataset.id, false);
+    (await modulo('compartilhar')).marcaCriacao(b.dataset.id, false);
     fechaJanela();
-    if (view === 'oficina') renderOficina();
+    if (view === 'oficina') desenhaOficina();
     mostraRolagem({ label: 'Compartilhamento', total: '✓', det: 'O link deixou de funcionar. Quem já guardou uma cópia continua com ela.' });
   },
   crcopia() {
@@ -346,7 +346,7 @@ Object.assign(act, {
     const h = CRIACOES[b.dataset.id];
     if (!h || !SESSAO) return;
     b.disabled = true;
-    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + (await modulo('compartilhar')).crLink(usuarioLogado.id, h.id));
+    await chatEnvia(TIPOS[h.tipo][0] + ' “' + String(h.nome || '').slice(0, 80) + '”: ' + (await modulo('compartilhar')).linkDaCriacao(usuarioLogado.id, h.id));
     b.textContent = '✓ Enviado para a mesa';
   },
   crver(b) {
@@ -354,11 +354,11 @@ Object.assign(act, {
     try {
       i = decodeURIComponent(i);
     } catch (e) {}
-    crAbre(b.dataset.u, i);
+    abreCriacaoRecebida(b.dataset.u, i);
   },
   async crguarda(b) {
     b.disabled = true;
-    await (await modulo('compartilhar')).crGuarda(b.dataset.v === 'at');
+    await (await modulo('compartilhar')).guardaCriacao(b.dataset.v === 'at');
   },
   tkgof() {
     abreJanela(
@@ -411,7 +411,7 @@ Object.assign(act, {
     if (!f) return;
     mudaTokenDaFicha(f.id, ficha => TOKEN_CAMPOS.forEach(campo => delete ficha[campo]));
     fechaJanela();
-    renderOficina();
+    desenhaOficina();
     mostraRolagem({ label: 'Oficina', total: '🗑', det: 'O token de ' + esc(f.nome || 'personagem') + ' voltou ao retrato da ficha.' });
   },
   ofapagarok(b) {
@@ -423,7 +423,7 @@ Object.assign(act, {
     enviaCriacao(h.id);
     registraCriacoes();
     fechaJanela();
-    renderOficina();
+    desenhaOficina();
     mostraRolagem({ label: 'Oficina', total: '🗑', det: esc(h.nome || 'Item') + ' foi apagado.' });
   }
 });

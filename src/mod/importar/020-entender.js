@@ -70,7 +70,8 @@ function piClasses(txt, nv, sub, sis) {
   });
   return o;
 }
-const listaDeArmasDoPdf = () => (PI.wl = PI.wl || [...Object.entries(PI_ARMA), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
+const listaDeArmasDoPdf = () =>
+  (FOLHA_DO_PDF.wl = FOLHA_DO_PDF.wl || [...Object.entries(PI_ARMA), ...Object.entries(PI_WPT), ...ARMAS_DND.map(x => [x[0], x[0]])]);
 function achaArma(nome, atk, dano, obs, ap) {
   nome = String(nome || '')
     .replace(/\s+/g, ' ')
@@ -84,16 +85,16 @@ function achaArma(nome, atk, dano, obs, ap) {
     tp =
       (/,| ou | or /.test(String(dano || '')) &&
         (tiraAcentos(String(dano)).match(/[a-z]{4,}/g) || [])
-          .map(x => PI_DT[x] || TIPOS_DE_DANO.find(t => tiraAcentos(t) === x) || PI_DTA[x])
+          .map(x => TIPOS_DE_DANO_EM_INGLES[x] || TIPOS_DE_DANO.find(t => tiraAcentos(t) === x) || TIPOS_DE_DANO_ABREVIADOS[x])
           .filter(Boolean)
           .map(k => ({ k }))[0]) ||
-      achaNoTexto(String(dano || ''), [...Object.entries(PI_DT), ...TIPOS_DE_DANO.map(x => [x, x])]) ||
+      achaNoTexto(String(dano || ''), [...Object.entries(TIPOS_DE_DANO_EM_INGLES), ...TIPOS_DE_DANO.map(x => [x, x])]) ||
       (
         String(dano || '')
           .replace(/\d+d\d+[\s\d+-]*/, '')
           .match(/[a-zà-ú]+/gi) || []
       )
-        .map(x => PI_DTA[tiraAcentos(x)])
+        .map(x => TIPOS_DE_DANO_ABREVIADOS[tiraAcentos(x)])
         .filter(Boolean)
         .map(k => ({ k }))[0],
     dm = String(dano || '').match(/\d+d\d+\s*(?:([+−-])\s*(\d+))?/),
@@ -112,7 +113,7 @@ function achaArma(nome, atk, dano, obs, ap) {
   if (w)
     return {
       nome: (z => (z === tiraAcentos(w[0]) || PI_ARMA[z] ? w[0] + (b ? ' +' + b : '') : nome))(t.replace(/,?\s*\+\d\b,?\s*/, ' ').trim()),
-      dado: danoBaseDaArma(w, PI.sis || '2024'),
+      dado: danoBaseDaArma(w, FOLHA_DO_PDF.sis || '2024'),
       tipo: w[2],
       flag: w[3],
       prof: true,
@@ -243,7 +244,7 @@ function pdfEntende(D) {
     )
       ? '2024'
       : '2014';
-  PI.sis = O.sis;
+  FOLHA_DO_PDF.sis = O.sis;
   const nv = primeiroNumero(pg('nivel', /^(level|nivel|characterlevel|charlevel|totallevel)$/)),
     sub = pg('sub', /^(subclass|subclasse|archetype|arquetipo)$/),
     cls = pg('classe', /^(class|classe|classlevel|classelevel|classenivel|classeenivel|classes|classandlevel)\d?$/);
@@ -417,7 +418,7 @@ function pdfEntende(D) {
   let temEx = 0;
   O.lk = {};
   PERICIAS.forEach(([k, n, a]) => {
-    const z = [...new Set([...Object.keys(PERICIAS_NO_PDF).filter(e => PERICIAS_NO_PDF[e] === k), pk_(n), ...PI_SKA[k]])],
+    const z = [...new Set([...Object.keys(PERICIAS_NO_PDF).filter(e => PERICIAS_NO_PDF[e] === k), soLetrasENumeros(n), ...PI_SKA[k]])],
       v0 = z.map(e => pg('', new RegExp('^(skill|pericia)?' + e + '(mod|bonus|total)?$'))).find(Boolean) || P.C['sk_' + k],
       v = primeiroNumero(v0),
       c = [...z.flatMap(e => ['rb' + e, e + 'prof', 'prof' + e]), ...(temRB ? [] : ['checkbox' + (23 + PI_SKO.indexOf(k))])].map(mar).find(x => x != null),
@@ -746,7 +747,7 @@ function pdfEntende(D) {
     .join('\n');
   O.idiomas = [
     ...new Set([
-      ...Object.entries(PI_IDI)
+      ...Object.entries(IDIOMAS_NO_PDF)
         .filter(([e]) => temPalavra(tiraAcentos(lg), e))
         .map(x => x[1]),
       ...Object.values(PROFS.IDI)
@@ -768,7 +769,7 @@ function pdfEntende(D) {
           z.length < 3 ||
           z.length > 24 ||
           /\d|escolha|choice|telepat|alcance/.test(z) ||
-          PI_IDI[z] ||
+          IDIOMAS_NO_PDF[z] ||
           O.idiomas.some(y => tiraAcentos(y) === z || z.includes(tiraAcentos(y)))
         )
           return;
@@ -781,7 +782,9 @@ function pdfEntende(D) {
       tx = tiraAcentos(K.map(k => C[k].v).join('\n')).replace(/’/g, "'");
     O.ferr = [
       ...new Set(
-        [...Object.entries(PI_FER), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])].filter(([e]) => tx && temPalavra(tx, e)).map(x => x[1])
+        [...Object.entries(FERRAMENTAS_NO_PDF), ...Object.entries(PROFS.FN).map(([k, v]) => [tiraAcentos(v[1]), k])]
+          .filter(([e]) => tx && temPalavra(tx, e))
+          .map(x => x[1])
       )
     ].filter(k => PROFS.FN[k]);
     const td = Object.keys(C)
@@ -826,7 +829,7 @@ function pdfEntende(D) {
       F = { sis: O.sis, packs: Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) },
       V = new Map([
         ...Object.entries(PI_TALENTO),
-        ...Object.entries(PI_TALP),
+        ...Object.entries(TALENTOS_EM_PORTUGUES),
         ...Object.entries(TALENTOS_E_ITENS.T)
           .filter(([k, t]) => pacoteLiberado(F, t) && !(O.sis !== '2014' && /14$/.test(k)))
           .map(([k, t]) => [tiraAcentos(t.n), k])
@@ -850,7 +853,7 @@ function pdfEntende(D) {
             if (O.sis === '2014') k = /14$/.test(k) ? k : PI_T14[k] || (TALENTOS_E_ITENS.T[k + '14'] ? k + '14' : k);
             else if (/14$/.test(k)) k = '';
             if (!TALENTOS_E_ITENS.T[k] || !pacoteLiberado(F, TALENTOS_E_ITENS.T[k])) return '';
-            if (PI_TALP[s] === k0 && tiraAcentos(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
+            if (TALENTOS_EM_PORTUGUES[s] === k0 && tiraAcentos(TALENTOS_E_ITENS.T[k].n) !== s) O.talN[k] = s[0].toUpperCase() + s.slice(1);
             return k;
           })
           .filter(Boolean)
@@ -916,7 +919,7 @@ function pdfEntende(D) {
     nt.set(n, (nt.has(n) ? nt.get(n) + '\n' : '') + C[k].v);
   });
   if (!campos) {
-    const x = piLinhas(D.t)
+    const x = linhasDoPdf(D.t)
       .map(g => g.s)
       .join('\n');
     if (x) nt.set('Texto do PDF', x.slice(0, 9000));
@@ -934,9 +937,9 @@ function pdfEntende(D) {
 
 /* ---- conferir ---- */
 async function pdfAbre(arq) {
-  PI.R = null;
-  if (!PI.css) {
-    PI.css = 1;
+  FOLHA_DO_PDF.R = null;
+  if (!FOLHA_DO_PDF.css) {
+    FOLHA_DO_PDF.css = 1;
     const s = document.createElement('style');
     s.textContent = PI_CSS;
     document.head.appendChild(s);
@@ -959,8 +962,8 @@ async function pdfAbre(arq) {
           'Abri o PDF, mas não reconheci uma ficha de D&D nele. ' +
           (Object.keys(D.c).length ? 'Os campos têm nomes que o site não conhece.' : 'Pode ser outro documento, ou uma folha em branco.')
       };
-    PI.R = O;
-    PI.arq = arq.name;
+    FOLHA_DO_PDF.R = O;
+    FOLHA_DO_PDF.arq = arq.name;
     pdfTela();
   } catch (e) {
     const p = $('#pist');
@@ -974,7 +977,7 @@ async function pdfAbre(arq) {
 }
 const seletorDaConferencia = (id, ops, v, x = '') => `<select id="${id}" data-pi="${id.slice(3)}">${x}${ops}</select>`;
 function pdfTela() {
-  const O = PI.R,
+  const O = FOLHA_DO_PDF.R,
     F = {
       sis: O.sis,
       packs: O.sis === '2014' ? Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k)) : Object.keys(NOME_DOS_PACOTES).filter(k => !/14$/.test(k))
@@ -1286,7 +1289,7 @@ function piCompara(f, O) {
   return L;
 }
 function piConfereHTML() {
-  const O = PI.R;
+  const O = FOLHA_DO_PDF.R;
   if (!O || !O.classes.some(x => x.c)) return '';
   let f, L;
   try {
@@ -1427,7 +1430,7 @@ function pdfCria(O) {
       tl: O.tal.map(k => ({ k, n: TALENTOS_E_ITENS.T[k].n, src: 'PDF' })),
       grupos: [{ id: uid(), n: 'Do PDF', notas: O.notas.map(x => ({ id: uid(), t: x.t, x: x.x })) }]
     };
-  norm(f);
+  arrumaFicha(f);
   O.itens.forEach(x => {
     const n = f.itens.length;
     if (x.k) {
@@ -1457,7 +1460,7 @@ function pdfCria(O) {
 }
 document.addEventListener('change', e => {
   const k = e.target.dataset && e.target.dataset.pi,
-    O = PI.R;
+    O = FOLHA_DO_PDF.R;
   if (!k || !O) return;
   const v = e.target.value;
   let re = 0;
@@ -1480,7 +1483,7 @@ document.addEventListener('change', e => {
   else if (k === 'ca' || k === 'pvMax') O[k] = v === '' ? null : +v;
   else if (k === 'sis') {
     O.sis = v;
-    PI.sis = v;
+    FOLHA_DO_PDF.sis = v;
     const F = O.sis === '2014' ? PHB_2014.RACAS : ESPECIES;
     if (!F[O.especie]) {
       const m = achaNoTexto(
@@ -1526,7 +1529,7 @@ document.addEventListener('change', e => {
 });
 Object.assign(act, {
   pisv(b) {
-    const O = PI.R,
+    const O = FOLHA_DO_PDF.R,
       k = b.dataset.v;
     O.saves[k] ? delete O.saves[k] : (O.saves[k] = 1);
     b.classList.toggle('on');
@@ -1534,7 +1537,7 @@ Object.assign(act, {
     piConfere();
   },
   pisk(b) {
-    const O = PI.R,
+    const O = FOLHA_DO_PDF.R,
       k = b.dataset.v,
       n = ((O.skills[k] || 0) + 1) % 3;
     if (n) O.skills[k] = n;
@@ -1546,16 +1549,16 @@ Object.assign(act, {
     piConfere();
   },
   pirm(b) {
-    PI.R[b.dataset.k].splice(+b.dataset.v, 1);
+    FOLHA_DO_PDF.R[b.dataset.k].splice(+b.dataset.v, 1);
     pdfTela();
   },
   picria() {
-    const O = PI.R;
+    const O = FOLHA_DO_PDF.R;
     if (!O || !O.classes.some(x => x.c)) return;
     if (O.especie === '__hb') O.especie = piEspecieNova(O);
     const f = pdfCria(O);
     delete f._uso;
-    PI.R = null;
+    FOLHA_DO_PDF.R = null;
     fechaJanela();
     salvaFicha(f);
     abreFicha(f.id);
@@ -1581,4 +1584,17 @@ const PI_CSS =
 /*fim-pdf*/
 
 /* o que o resto do site usa deste módulo (pelo objeto que modulo('importar') devolve) */
-export { PI, pk_, piLinhas, pdfLe, pdfAbre, pdfEntende, piClasses, piArmadura, achaMagia, achaNoTexto, PI_FER, PI_IDI };
+export {
+  FOLHA_DO_PDF,
+  soLetrasENumeros,
+  linhasDoPdf,
+  pdfLe,
+  pdfAbre,
+  pdfEntende,
+  piClasses,
+  piArmadura,
+  achaMagia,
+  achaNoTexto,
+  FERRAMENTAS_NO_PDF,
+  IDIOMAS_NO_PDF
+};

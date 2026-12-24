@@ -18,7 +18,7 @@ Object.assign(act, {
         })
       );
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     fechaJanela();
     if (p.depois) p.depois();
@@ -86,7 +86,7 @@ Object.assign(act, {
   },
   tab(b) {
     abaDaFicha = b.dataset.v;
-    renderFicha();
+    desenhaFicha();
   },
   insp() {
     mudaFicha(f => (f.insp = !f.insp));
@@ -156,7 +156,7 @@ Object.assign(act, {
       k = b.dataset.v,
       d = PROFS.FN[k] || [k, k, 'int'];
     rolaD20(d[1], ferramentaBonus(f, c, k), {
-      ...vanX(tokenDaFichaAberta(), 'chk', '', desvantagemDaArmadura(c, (f.ferA || {})[k] || d[2])),
+      ...comVantagem(tokenDaFichaAberta(), 'chk', '', desvantagemDaArmadura(c, (f.ferA || {})[k] || d[2])),
       ...minimoDoDragao(f, (f.ferA || {})[k] || d[2])
     });
   },
@@ -164,7 +164,7 @@ Object.assign(act, {
     const c = calcula(fichaAberta()),
       a = b.dataset.v;
     rolaD20('Teste de ' + NOME_DO_ATRIBUTO[a], c.m[a] + c.it.chk, {
-      ...vanX(tokenDaFichaAberta(), 'chk', a, desvantagemDaArmadura(c, a)),
+      ...comVantagem(tokenDaFichaAberta(), 'chk', a, desvantagemDaArmadura(c, a)),
       ...minimoDoDragao(fichaAberta(), a)
     });
   },
@@ -176,7 +176,7 @@ Object.assign(act, {
     rolaD20(
       'Salvaguarda de ' + NOME_DO_ATRIBUTO[a] + (AB.v ? ' (' + AB.n + ' ' + comSinal(AB.v) + ')' : ''),
       c.sv[a] + AB.v,
-      vanX(tokenDaFichaAberta(), 'sv', a, desvantagemDaArmadura(c, a))
+      comVantagem(tokenDaFichaAberta(), 'sv', a, desvantagemDaArmadura(c, a))
     );
   },
   skr(b) {
@@ -185,14 +185,14 @@ Object.assign(act, {
       k = b.dataset.v,
       sa = (f.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2];
     rolaD20(NOME_DA_PERICIA[k], c.sk[k], {
-      ...vanX(tokenDaFichaAberta(), 'chk', sa, desvantagemDaArmadura(c, sa, k === 'furt' && c.furtDes)),
+      ...comVantagem(tokenDaFichaAberta(), 'chk', sa, desvantagemDaArmadura(c, sa, k === 'furt' && c.furtDes)),
       ...minimoDoDragao(f, sa)
     });
   },
   ini() {
     const f = fichaAberta(),
       c = calcula(f);
-    rolaD20('Iniciativa', c.ini, vanX(tokenDaFichaAberta(), 'ini', '', { adv: c.iniVant, ...desvantagemDaArmadura(c, f.iniA || 'des') }));
+    rolaD20('Iniciativa', c.ini, comVantagem(tokenDaFichaAberta(), 'ini', '', { adv: c.iniVant, ...desvantagemDaArmadura(c, f.iniA || 'des') }));
   },
   atk(b) {
     const f = fichaAberta(),
@@ -398,7 +398,7 @@ Object.assign(act, {
       morteRola();
       return;
     }
-    const mv = juntaVantagem(moVan(fichaAberta(), { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
+    const mv = juntaVantagem(vantagemDaEspecie(fichaAberta(), { v: [], d: [] }), modoDoD20 === 1, modoDoD20 === -1),
       r1 = sorteiaFace(20),
       r = mv ? Math[mv > 0 ? 'max' : 'min'](r1, sorteiaFace(20)) : r1;
     mudaFicha(f => {
@@ -532,7 +532,7 @@ Object.assign(act, {
     desenhaSubida();
   },
   luok() {
-    aplicaLu();
+    aplicaSubida();
   },
   lvldesce() {
     const f = fichaAberta(),
@@ -552,7 +552,7 @@ Object.assign(act, {
     descidaDeNivel = null;
     salvaFicha(f);
     fechaJanela();
-    renderFicha();
+    desenhaFicha();
     desfaz('Desceu para o nível ' + c.lvl + '.', () => {
       const o = JSON.parse(bk);
       Object.keys(fichas[id]).forEach(k => {
@@ -560,7 +560,7 @@ Object.assign(act, {
       });
       Object.assign(fichas[id], o);
       salvaFicha(fichas[id]);
-      if (view === 'ficha') renderFicha();
+      if (view === 'ficha') desenhaFicha();
     });
   },
   escsub(b) {
@@ -577,7 +577,7 @@ Object.assign(act, {
       x.sub = nomeDaSubclasse(x.c, k, t);
     });
     abaDaFicha = 'carac';
-    renderFicha();
+    desenhaFicha();
   },
   res(b) {
     mudaFicha(f => {
@@ -671,7 +671,7 @@ Object.assign(act, {
     fechaJanela();
     mudaFicha(f => adicionaTalento(f, o.k, { src: o.src, a: o.a, sk: o.sk, ex: o.ex, ab: o.ab }));
     abaDaFicha = 'carac';
-    renderFicha();
+    desenhaFicha();
   },
   ftrm(b) {
     mudaFicha(f => tiraTalento(f, +b.dataset.v));
@@ -755,14 +755,14 @@ Object.assign(act, {
     if (!a.includes(b.dataset.v)) a.push(b.dataset.v);
     salvaFicha(f);
     fechaJanela();
-    renderFicha();
+    desenhaFicha();
   },
   escdel(b) {
     const f = fichaAberta(),
       a = (f.esc || {})[b.dataset.g] || [];
     f.esc[b.dataset.g] = a.filter(x => x !== b.dataset.v);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   escroll(b) {
     const f = fichaAberta(),
@@ -770,7 +770,7 @@ Object.assign(act, {
       o = g && g.o.find(x => x[0] === b.dataset.v);
     if (!o) return;
     let e = o[4].roll;
-    if (g.id === 'tiros' && +(f.classes.find(x => x.c === 'guerreiro') || {}).n >= 18) e = mulDice(e, 2);
+    if (g.id === 'tiros' && +(f.classes.find(x => x.c === 'guerreiro') || {}).n >= 18) e = multiplicaDados(e, 2);
     const r = rolaExpressao(e);
     mostraRolagem({ label: o[1], total: r.total, det: r.det });
   },
@@ -811,25 +811,25 @@ Object.assign(act, {
     f.inv.push(k);
     salvaFicha(f);
     fechaJanela();
-    renderFicha();
+    desenhaFicha();
   },
   invdel(b) {
     const f = fichaAberta();
     f.inv.splice(+b.dataset.v, 1);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   setpacto(b) {
     const f = fichaAberta();
     f.pacto = f.pacto === b.dataset.v ? '' : b.dataset.v;
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   setface(b) {
     const f = fichaAberta();
     f.face = b.dataset.v;
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   petpick() {
     petiscoEscolhe();
@@ -845,13 +845,13 @@ Object.assign(act, {
     f.pet.push(b.dataset.v);
     salvaFicha(f);
     fechaJanela();
-    renderFicha();
+    desenhaFicha();
   },
   petdel(b) {
     const f = fichaAberta();
     f.pet = (f.pet || []).filter(x => x !== b.dataset.v);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   petuse(b) {
     usaPetisco(b.dataset.v);
@@ -883,7 +883,7 @@ Object.assign(act, {
     } while (m.afl.includes(a[1]) && i < 50);
     m.afl.push(a[1]);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({
       label: 'Aflição',
       total: d,
@@ -900,7 +900,7 @@ Object.assign(act, {
       m = masmorraDe(f);
     m.afl.splice(+b.dataset.v, 1);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   mccura() {
     const f = fichaAberta(),
@@ -919,7 +919,7 @@ Object.assign(act, {
       det = 'Sucesso crítico: todas as aflições e o estresse somem.';
     }
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({ label: 'Remoção de aflição', total: d, det: det + ' · 1 tentativa por semana' });
   },
   mcfer() {
@@ -932,7 +932,7 @@ Object.assign(act, {
       ex.t = false;
     } else m.fer.push({ a: d, s: 0, t: false });
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({ label: 'Ferida persistente', total: d + 1, det: MASMORRAS_CRUEIS.fer[d][0] + (ex ? ' · a ferida reabre e piora' : ' · ferida menor') });
   },
   mcfertrat(b) {
@@ -940,7 +940,7 @@ Object.assign(act, {
       w = masmorraDe(f).fer[+b.dataset.v];
     w.t = true;
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   mcfercic(b) {
     const f = fichaAberta(),
@@ -958,7 +958,7 @@ Object.assign(act, {
       }
     }
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({
       label: 'Cicatrizar (' + MASMORRAS_CRUEIS.fer[w.a][0] + ')',
       total: r.total,
@@ -971,7 +971,7 @@ Object.assign(act, {
       d = Math.floor(Math.random() * 10);
     m.les.push(MASMORRAS_CRUEIS.les[d]);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({ label: 'Lesão permanente', total: d + 1, det: MASMORRAS_CRUEIS.les[d] });
   },
   mclesdel(b) {
@@ -979,7 +979,7 @@ Object.assign(act, {
       m = masmorraDe(f);
     m.les.splice(+b.dataset.v, 1);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   mcdef() {
     const f = fichaAberta(),
@@ -1168,7 +1168,7 @@ Object.assign(act, {
   },
   oftok() {
     tipoNaOficina = 'tok';
-    if (location.hash === '#oficina') renderOficina();
+    if (location.hash === '#oficina') desenhaOficina();
     else location.hash = '#oficina';
   },
   tfnova() {
@@ -1365,7 +1365,7 @@ Object.assign(act, {
     if (d.kind === 'TEMP' && d.dado) {
       let v, det;
       if (mx) {
-        v = maxExpr(d.dado);
+        v = maximoDaExpressao(d.dado);
         det = d.dado + ' no máximo = ' + v;
       } else {
         const r = rolaExpressao(d.dado);
@@ -1390,7 +1390,7 @@ Object.assign(act, {
     mudaFicha(f => {
       f.packs = [...new Set([...(f.packs || []), b.dataset.v])];
     });
-    desenhaCatalogo();
+    desenhaCatalogoDeMagias();
     mostraRolagem({ label: 'Livro ligado', total: '📚', det: esc(NOME_DOS_PACOTES[b.dataset.v] || b.dataset.v) + ' agora vale nesta ficha.' });
   },
   setterr(b) {
@@ -1473,7 +1473,7 @@ Object.assign(act, {
         livre: !!catalogoDeMagias.livre
       });
     });
-    desenhaCatalogo();
+    desenhaCatalogoDeMagias();
   },
   infomag(b) {
     infoMagia(+b.dataset.v);
@@ -1607,7 +1607,7 @@ Object.assign(act, {
           efeitosDeQuemAtacou(tk, [], true);
           if (g && g.g) gastaAcao(g.g, tk);
           salvaFicha(f);
-          renderFicha();
+          desenhaFicha();
           desenhaIniciativa();
         })
     );
@@ -1922,7 +1922,7 @@ Object.assign(act, {
   flabre() {
     const f = fichaAberta();
     if (!f) return;
-    abreJanela(fladoHTML(f, calcula(f)));
+    abreJanela(ladoDaFichaHTML(f, calcula(f)));
     const i = document.activeElement;
     if (i && i.classList.contains('fl-v')) i.blur();
   },
@@ -1930,7 +1930,7 @@ Object.assign(act, {
     PERFIL.dicas = !PERFIL.dicas;
     guardaPerfil();
     document.documentElement.classList.toggle('dicas', !!PERFIL.dicas);
-    renderFicha();
+    desenhaFicha();
   },
   mgk(b) {
     filtroDeMagias.k = b.dataset.v;
@@ -2425,7 +2425,7 @@ Object.assign(act, {
     if (fr.includes('Inspiração') && f && !f.insp) {
       f.insp = true;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     mostraRolagem({ label: 'Glu glu glu', total: '🐟', det: fr });
   },

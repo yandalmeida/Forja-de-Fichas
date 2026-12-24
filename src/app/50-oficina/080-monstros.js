@@ -65,7 +65,7 @@ const MONSTRO_TIPOS = [
   'Morto-vivo',
   'Planta'
 ];
-function MON0() {
+function monstroVazio() {
   return {
     tam: 'Médio',
     tipoM: 'Humanoide',
@@ -138,7 +138,7 @@ const creditoDoBestiario = () =>
 function monstroDoSrd(id) {
   const m = monstrosDoModo()[id];
   if (!m) return null;
-  const h = { ...MON0(), ...clone(m), at: { ...MON0().at, ...m.at } };
+  const h = { ...monstroVazio(), ...clone(m), at: { ...monstroVazio().at, ...m.at } };
   monstrosMostrados[id] = h;
   return h;
 }

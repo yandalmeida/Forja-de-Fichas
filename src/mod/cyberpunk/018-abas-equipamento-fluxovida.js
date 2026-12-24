@@ -9,11 +9,11 @@ function cpAbasCarrega() {
   cpAbasPedido = moduloCpr('cpr-abas')
     .then(abas => {
       cpAbasModulo = abas;
-      if (view === 'ficha' || $('#fichaRapB')) renderFicha();
+      if (view === 'ficha' || $('#fichaRapB')) desenhaFicha();
     })
     .catch(() => (cpAbasPedido = null));
 }
-/* nome: uma das funções que o módulo exporta (cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersonagemHTML, cpPmHTML, cpSaudeHTML) */
+/* nome: uma das funções que o módulo exporta (cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersonagemHTML, cpPontosDeMelhoriaHTML, cpSaudeHTML) */
 function cpAbaDoModulo(nome, ...argumentos) {
   if (cpAbasModulo) return cpAbasModulo[nome](...argumentos);
   cpAbasCarrega();

@@ -4,8 +4,8 @@
    como um registro. Os verbetes são montados do catálogo (src/catalogos/cpr.js) e das criações da Oficina. */
 
 /* estado da tela: busca, diretório (categoria) e fonte */
-const CPT = { q: '', c: '', f: '' };
-const CPT_CATALOGO = [
+const filtroDaConsulta = { q: '', c: '', f: '' };
+const CATEGORIAS_DA_CONSULTA = [
   ['papeis', 'Papéis', '🎭'],
   ['pericias', 'Perícias', '🎯'],
   ['armas', 'Armas', '🔫'],
@@ -21,7 +21,7 @@ const CPT_CATALOGO = [
   ['fluxovida', 'Fluxovida', '🎲'],
   ['regras', 'Regras básicas', '📜']
 ];
-const CPT_REGRAS = [
+const REGRAS_DA_CONSULTA = [
   ['Testes', 'Role 1d10 e some o atributo e o nível da perícia. Para vencer, o total tem de passar da Dificuldade (DV) ou da rolagem de quem se opõe.'],
   ['10 explode, 1 implode', 'Tirou 10 no d10: role mais um d10 e some. Tirou 1: role mais um d10 e subtraia. Isso só acontece uma vez por teste.'],
   [
@@ -59,7 +59,7 @@ let verbetesGuardados = null;
 function invalidar() {
   verbetesGuardados = null;
 }
-function cptVerbetes() {
+function verbetesDaConsulta() {
   if (verbetesGuardados) return verbetesGuardados;
   const C = CPR;
   const L = [];
@@ -169,7 +169,7 @@ function cptVerbetes() {
       L.push({ c: 'fluxovida', n: C.PAPEIS[k].n + ': ' + t[0], tx: t[1] === 'esc' ? 'Escolha um.' : 'Role 1' + t[1] + ' ou escolha.', lista: t[2] })
     )
   );
-  CPT_REGRAS.forEach(([n, tx]) => L.push({ c: 'regras', n, tx, fx: [] }));
+  REGRAS_DA_CONSULTA.forEach(([n, tx]) => L.push({ c: 'regras', n, tx, fx: [] }));
   /* equipamento: tudo o que o Mercado Noturno vende (com a categoria) e os itens do kit de missão que não estão nele */
   const categoria = k => ((C.MERCADO_CAT || []).find(c => c[0] === k) || [k, k])[1];
   const noMercado = new Set();
@@ -418,11 +418,11 @@ function geradorHTML() {
 
 /* ---------- desenho ---------- */
 function filtrados() {
-  const q = tiraAcentos(CPT.q.trim());
-  return cptVerbetes().filter(
+  const q = tiraAcentos(filtroDaConsulta.q.trim());
+  return verbetesDaConsulta().filter(
     e =>
-      (!CPT.c || e.c === CPT.c) &&
-      (!CPT.f || (CPT.f === 'cemk' ? e.src === 'cemk' : e.src !== 'cemk')) &&
+      (!filtroDaConsulta.c || e.c === filtroDaConsulta.c) &&
+      (!filtroDaConsulta.f || (filtroDaConsulta.f === 'cemk' ? e.src === 'cemk' : e.src !== 'cemk')) &&
       (!q || tiraAcentos([e.n, e.tx, ...(e.fx || []).flat(), ...(e.lista || [])].join(' ')).includes(q))
   );
 }
@@ -463,10 +463,10 @@ function verbeteDaRota() {
   } catch (e) {
     /* endereço mal formado: usa como veio */
   }
-  return cptVerbetes().find(e => e.c === diretorio && e.n === nome) || null;
+  return verbetesDaConsulta().find(e => e.c === diretorio && e.n === nome) || null;
 }
 function favoritosHTML() {
-  const L = cptVerbetes();
+  const L = verbetesDaConsulta();
   const lista = favoritos()
     .map(chave => L.find(e => chaveDe(e) === chave))
     .filter(Boolean);
@@ -510,40 +510,40 @@ function inicioHTML(L) {
 function cpTomo() {
   const el = $('#v-tomo');
   if (!el) return;
-  const L = cptVerbetes();
+  const L = verbetesDaConsulta();
   const l = filtrados();
   const conta = c => (c === 'noturno' ? (CPR.NOTURNO || []).length : L.filter(e => e.c === c).length);
-  const diretorios = CPT_CATALOGO.map(
+  const diretorios = CATEGORIAS_DA_CONSULTA.map(
     ([k, n, ic]) =>
-      `<button class="dp-dir${CPT.c === k ? ' on' : ''}" data-a="cptCat" data-v="${CPT.c === k ? '' : k}" aria-pressed="${CPT.c === k}">` +
+      `<button class="dp-dir${filtroDaConsulta.c === k ? ' on' : ''}" data-a="cptCat" data-v="${filtroDaConsulta.c === k ? '' : k}" aria-pressed="${filtroDaConsulta.c === k}">` +
       `<span class="dp-ic" aria-hidden="true">${ic}</span><b>${n}</b><small>/${k} · ${conta(k)} ${k === 'noturno' ? 'linhas' : 'reg.'}</small></button>`
   ).join('');
   const fontes = [['', 'Todas as fontes'], ...Object.entries(CPR.FONTES)]
-    .map(([k, n]) => `<button class="chip${CPT.f === k ? ' on' : ''}" data-a="cptFonte" data-v="${k}">${n}</button>`)
+    .map(([k, n]) => `<button class="chip${filtroDaConsulta.f === k ? ' on' : ''}" data-a="cptFonte" data-v="${k}">${n}</button>`)
     .join('');
-  const emInicio = !CPT.c && !CPT.q.trim() && !CPT.f;
+  const emInicio = !filtroDaConsulta.c && !filtroDaConsulta.q.trim() && !filtroDaConsulta.f;
   const aberto = verbeteDaRota();
   const resultado = aberto
     ? `<p class="dp-n"><a href="#tomo">&lt; voltar ao Data Pool</a></p>${registroHTML(aberto, true)}`
-    : CPT.c === 'noturno' && !CPT.q.trim()
+    : filtroDaConsulta.c === 'noturno' && !filtroDaConsulta.q.trim()
       ? geradorHTML()
       : emInicio
         ? inicioHTML(L)
-        : `<p class="dp-n" id="cptn">&gt; ${l.length} ${l.length === 1 ? 'registro' : 'registros'}${CPT.c ? ' em /' + CPT.c : ''}` +
-          `${CPT.q.trim() ? ' para “' + esc(CPT.q.trim()) + '”' : ''}</p>` +
+        : `<p class="dp-n" id="cptn">&gt; ${l.length} ${l.length === 1 ? 'registro' : 'registros'}${filtroDaConsulta.c ? ' em /' + filtroDaConsulta.c : ''}` +
+          `${filtroDaConsulta.q.trim() ? ' para “' + esc(filtroDaConsulta.q.trim()) + '”' : ''}</p>` +
           `<div class="cptl">${l.map(registroHTML).join('') || '<p class="dp-vazio">Nada no Data Pool com isso. Tente outra palavra.</p>'}</div>`;
   el.innerHTML =
     `<div class="dp"><header class="dp-top"><div><p class="dp-boot">NCDP://data-pool.nightcity · conexão anônima · ${L.length} registros</p>` +
     (`<h1 class="dp-tit" data-t="DATA POOL">DATA POOL</h1><p class="dp-sub">A rede pública de Night City: papéis, perícias, equipamento e` +
       ` regras que a ficha usa.</p></div>`) +
     `<a class="btn" href="#inicio">← Início</a></header>` +
-    (`<label class="dp-cmd"><span aria-hidden="true">&gt;</span><input type="search" id="cptq" value="${esc(CPT.q)}" placeholder="buscar netrunner,` +
+    (`<label class="dp-cmd"><span aria-hidden="true">&gt;</span><input type="search" id="cptq" value="${esc(filtroDaConsulta.q)}" placeholder="buscar netrunner,` +
       ` fuzil, humanidade…"`) +
     ` aria-label="Buscar no Data Pool" autocomplete="off" spellcheck="false"></label>` +
     `<nav class="dp-dirs" aria-label="Diretórios do Data Pool">${diretorios}</nav><div class="chips dp-fontes">${fontes}</div>${resultado}</div>`;
   const busca = $('#cptq');
   busca.oninput = () => {
-    CPT.q = busca.value;
+    filtroDaConsulta.q = busca.value;
     const posicao = busca.selectionStart;
     cpTomo();
     const nova = $('#cptq');
@@ -556,7 +556,7 @@ function cpTomo() {
 
 Object.assign(act, {
   cptCat(botao) {
-    CPT.c = botao.dataset.v;
+    filtroDaConsulta.c = botao.dataset.v;
     cpTomo();
     scrollTo(0, 0);
   },
@@ -584,7 +584,7 @@ Object.assign(act, {
     }
   },
   cptFonte(botao) {
-    CPT.f = botao.dataset.v || '';
+    filtroDaConsulta.f = botao.dataset.v || '';
     cpTomo();
   }
 });
@@ -667,4 +667,4 @@ Object.assign(act, {
 }
 
 /* o que o resto do site usa deste módulo */
-export { cpTomo, cptVerbetes, invalidar, CPT };
+export { cpTomo, verbetesDaConsulta, invalidar, filtroDaConsulta };

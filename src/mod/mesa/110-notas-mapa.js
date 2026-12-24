@@ -1,5 +1,5 @@
 /* ---- notas no mapa ---- */
-function notasRender() {
+function desenhaNotas() {
   const box = $('#mapaNotas');
   if (!box) return;
   const c = tamanhoDaCelula(),
@@ -102,7 +102,7 @@ const TIPOS_DA_CENA = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'];
 async function gravaVariosObjetos(L) {
   for (let i = 0; i < L.length; i += 200) {
     const P = L.slice(i, i + 200)
-      .map(o => (MAPA.and && !MAPA.andN && AND_T.includes(o.tipo) && o.dados.and === undefined ? { ...o, dados: { ...o.dados, and: MAPA.and } } : o))
+      .map(o => (MAPA.and && !MAPA.andN && TIPOS_POR_ANDAR.includes(o.tipo) && o.dados.and === undefined ? { ...o, dados: { ...o.dados, and: MAPA.and } } : o))
       .map(o => ({ id: o.id, sessao: SESSAO.id, tipo: o.tipo, dono: o.dono || usuarioLogado.id, oculto: !!o.oculto, dados: o.dados }));
     const r = await SUPABASE.from('sessao_objs').insert(P);
     if (r && r.error) {
@@ -148,7 +148,7 @@ function vttLe(txt) {
   };
 }
 /* tira pontos no meio de uma reta */
-const ptsEnxuga = P =>
+const enxugaPontos = P =>
   P.filter((p, i) => {
     if (!i || i === P.length - 1) return true;
     const a = P[i - 1],
@@ -176,7 +176,7 @@ async function vttPoe(file, diz) {
   const velhos = [...OBJETOS_DA_MESA.m.values()].filter(o => ['muro', 'luz'].includes(o.tipo) && noAndarAtual(o)).map(o => o.id);
   await salvaMapa(u, { ...gradeDoMapa(), cel: Math.round(c * 1000) / 1000, ox: 0, oy: 0 });
   if (velhos.length) await apagaObjetos(velhos);
-  const px = P => ptsEnxuga(P.map(p => [Math.round(p[0] * c), Math.round(p[1] * c)])),
+  const px = P => enxugaPontos(P.map(p => [Math.round(p[0] * c), Math.round(p[1] * c)])),
     m = +gradeDoMapa().m || 1.5;
   diz('Enviando paredes e luzes…');
   const ok = await gravaVariosObjetos([
@@ -594,7 +594,7 @@ function saqueChecaNovo() {
     if (!$('#modalroot').innerHTML) saqueRecebeJanela();
     else avisaNaMesa('🎁 Você recebeu um saque! Toque em 🎁 no mapa para ver.');
   }
-  if (view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
+  if (view === 'sessao' && abaDaSessao === 'mapa') desenhaBarraDaMesa();
 }
 
 /* ---- efeitos sonoros ----
@@ -1433,7 +1433,7 @@ const somTodos = () => [
   ...(SONS.L || []).map(x => ({ k: 'u:' + x.id, n: x.nome, g: x.grupo || 'Meus sons', v: x.vol, meu: 1, b: '' })),
   ...Object.entries(SONS_PRONTOS).map(([k, d]) => ({ k, n: d[0], g: d[1], b: d[3], v: 100 }))
 ];
-function somGruposL() {
+function gruposDeSom() {
   const m = [...new Set((SONS.L || []).map(x => x.grupo || 'Meus sons'))].filter(g => !GRUPOS_DE_SOM.includes(g)).sort((a, b) => a.localeCompare(b));
   return ['Favoritos', ...m, ...(m.includes('Meus sons') ? [] : ['Meus sons']), ...GRUPOS_DE_SOM];
 }
@@ -1470,7 +1470,7 @@ function somListaHTML() {
   );
 }
 const somChips = () =>
-  somGruposL()
+  gruposDeSom()
     .map(g => `<button class="${!SONS.q && (SONS.g0 || 'Favoritos') === g ? 'on' : ''}" data-a="sfxgrupo" data-v="${esc(g)}">${esc(g)}</button>`)
     .join('');
 function desenhaSons() {

@@ -39,14 +39,14 @@ with sync_playwright() as p:
         ev('act.exemplo({dataset:{}})');pg.wait_for_timeout(500)
         ok(nome+': sem "Ler mais" num nome curto',ev("[...document.querySelectorAll('.sum .lermais')].every(b=>b.hidden)"))
         for t in('geral','combate','inv','perso'):
-            ev("abaDaFicha='%s';renderFicha()"%t);pg.wait_for_timeout(120)
+            ev("abaDaFicha='%s';desenhaFicha()"%t);pg.wait_for_timeout(120)
             if w>860:
                 d=0 if ev("!!$('#v-ficha .cols1')") else ev("(()=>{const[a,b]=$('#v-ficha .cols').children;return Math.abs(a.offsetHeight-b.offsetHeight)/Math.max(a.offsetHeight,b.offsetHeight)})()");ok(nome+': colunas equilibradas em '+t,d<(.01 if t!='inv' else .25),round(d,2))
-                x=ev("$('#v-ficha .cols').innerText");ev('renderFicha()');ok(nome+': blocos não pulam de lugar em '+t,x==ev("$('#v-ficha .cols').innerText"))
+                x=ev("$('#v-ficha .cols').innerText");ev('desenhaFicha()');ok(nome+': blocos não pulam de lugar em '+t,x==ev("$('#v-ficha .cols').innerText"))
             else:ok(nome+': sem rolagem lateral em '+t,ev('document.documentElement.scrollWidth<=innerWidth'))
-        ev("abaDaFicha='inv';renderFicha()");pg.wait_for_timeout(150);ok(nome+': botões não espremem o nome do item',ev("[...document.querySelectorAll('#v-ficha .rs>div:first-child')].every(e=>e.getBoundingClientRect().width>=205)"))
+        ev("abaDaFicha='inv';desenhaFicha()");pg.wait_for_timeout(150);ok(nome+': botões não espremem o nome do item',ev("[...document.querySelectorAll('#v-ficha .rs>div:first-child')].every(e=>e.getBoundingClientRect().width>=205)"))
         if w<860:
-            ev("abaDaFicha='geral';renderFicha();scrollTo(0,400)");pg.wait_for_timeout(100);ok('celular: barra no pé com vida e cinco partes',ev("(()=>{const b=$('#v-ficha .fbar'),r=b.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2&&/PV \\d+\\/\\d+/.test(b.innerText)&&b.querySelectorAll('nav button').length===5&&getComputedStyle($('#v-ficha .tabs')).display==='none'})()"))
+            ev("abaDaFicha='geral';desenhaFicha();scrollTo(0,400)");pg.wait_for_timeout(100);ok('celular: barra no pé com vida e cinco partes',ev("(()=>{const b=$('#v-ficha .fbar'),r=b.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<2&&/PV \\d+\\/\\d+/.test(b.innerText)&&b.querySelectorAll('nav button').length===5&&getComputedStyle($('#v-ficha .tabs')).display==='none'})()"))
             pg.click('.fbar nav [data-v=inv]');pg.wait_for_timeout(250);ok('celular: barra troca de parte e volta ao topo',ev("abaDaFicha==='inv'&&scrollY===0&&$('.fbar [data-v=inv]').classList.contains('on')&&$('#v-ficha .stats').offsetHeight===0"))
             pg.click('[data-a=fbmais]');pg.wait_for_timeout(100);pg.click('.fbmais [data-v=notas]');pg.wait_for_timeout(250);ok('celular: Mais abre as outras partes',ev("abaDaFicha==='notas'&&$('.fbmais').hidden"))
             ok('celular: dado não cobre a barra',ev("$('.fab').getBoundingClientRect().bottom<=$('.fbar').getBoundingClientRect().top+1"))
@@ -57,7 +57,7 @@ with sync_playwright() as p:
             ev("act.oftipo({dataset:{v:'%s'}})"%k)
             if not ev("!!$('.ofv h2')&&!!$('.ofv [data-a=hbnovo]')&&document.documentElement.scrollWidth<=innerWidth&&$('%s').offsetHeight>20"%('.ofn' if w>860 else '#of-s')):ok(nome+': oficina vazia em '+k,False)
         ok(nome+': oficina orienta em todos os tipos',ev("Object.keys(TIPOS).every(k=>TEXTOS_DOS_TIPOS[k]&&GRUPOS_DA_OFICINA.some(g=>g[1].includes(k)))"));ev("vaiPara('ficha')");pg.wait_for_timeout(250)
-        if w<860:ev("abaDaFicha='combate';renderFicha()");ok('celular: ataques logo depois dos PV',ev("(()=>{const y=q=>$('#v-ficha '+q).getBoundingClientRect().top,a=y('.atq');return y('.hp')<a&&[...document.querySelectorAll('#v-ficha .cbt .card:not(.hp):not(.atq)')].every(e=>e.getBoundingClientRect().top>a)})()"));ok('celular: PV é o primeiro número',ev("$('.stpv').getBoundingClientRect().left<=$('.stats').getBoundingClientRect().left+2"))
+        if w<860:ev("abaDaFicha='combate';desenhaFicha()");ok('celular: ataques logo depois dos PV',ev("(()=>{const y=q=>$('#v-ficha '+q).getBoundingClientRect().top,a=y('.atq');return y('.hp')<a&&[...document.querySelectorAll('#v-ficha .cbt .card:not(.hp):not(.atq)')].every(e=>e.getBoundingClientRect().top>a)})()"));ok('celular: PV é o primeiro número',ev("$('.stpv').getBoundingClientRect().left<=$('.stats').getBoundingClientRect().left+2"))
         ev("vaiPara('inicio')");pg.wait_for_timeout(300);ok(nome+': continuar com a última ficha',ev("!$('#retorno').hidden&&$('#retorno h1').textContent===fichaAberta().nome&&$('.apres').offsetHeight===0"))
         # conta com nome comprido e mesa aberta: nada vaza nem se sobrepõe
         ev("usuarioLogado={id:'x',user_metadata:{nick:'Yan, o Desenvolvedor'}};SESSAO={id:'S',nome:'A Queda da Cidade de Vidro'};$('#contaBtn').hidden=false;typeof contaPinta==='function'?contaPinta():$('#contaBtn').textContent='👤 Yan, o Desenvolvedor';desenhaContinuar()");pg.wait_for_timeout(150)

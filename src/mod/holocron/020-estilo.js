@@ -2,7 +2,7 @@
    Tema: um holocron Jedi projetando arquivos. Capa com o cubo de luz girando sobre o projetor, arquivos como cristais de memória
    (cantos de mira, linhas de varredura, brilho ao passar), mesa holográfica em perspectiva no fundo e verbetes que se "materializam".
    Poderes do lado sombrio trocam o azul pelo vermelho (data-lado=sombra). "Menos movimento" desliga giro, piscar e entradas.
-   Fica no módulo (e não em src/estilo/) para não pesar a página de quem nunca abre o Holocron; renderHolocron põe uma vez no <head>. */
+   Fica no módulo (e não em src/estilo/) para não pesar a página de quem nunca abre o Holocron; desenhaHolocron põe uma vez no <head>. */
 const ESTILO_DO_HOLOCRON =
   `
 .hc{--holo:var(--sup);--holoA:92 207 255;position:relative;overflow-x:clip;max-width:1100px;margin:0 auto;padding:18px 4px 60px;isolation:isolate}

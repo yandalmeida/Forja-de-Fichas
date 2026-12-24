@@ -1,15 +1,15 @@
 /* Criações da Oficina (homebrew): guardar, enviar à conta e injetar nos catálogos do site */
 /* ================= HOMEBREW ================= */
-const HK = 'forja.hb.v1';
+const CHAVE_DAS_CRIACOES = 'forja.hb.v1';
 let CRIACOES = {};
 try {
-  CRIACOES = JSON.parse(localStorage.getItem(HK) || '{}') || {};
+  CRIACOES = JSON.parse(localStorage.getItem(CHAVE_DAS_CRIACOES) || '{}') || {};
 } catch (e) {
   CRIACOES = {};
 }
 const gravaCriacoes = () => {
   try {
-    localStorage.setItem(HK, JSON.stringify(CRIACOES));
+    localStorage.setItem(CHAVE_DAS_CRIACOES, JSON.stringify(CRIACOES));
   } catch (e) {}
 };
 const criacoesEnviando = {},
@@ -51,7 +51,7 @@ const TIPOS_DE_TODOS_OS_MUNDOS = ['tok', 'tab'];
 const criacaoDoModo = h => !!h && (TIPOS_DE_TODOS_OS_MUNDOS.includes(h.tipo) || ehCriacaoSw(h) === (modoDoSite() === 'sw5e'));
 const MAXOK = v => v === 'pb' || v === 'lvl' || v === '1+lvl' || /^mod:(for|des|con|int|sab|car)$/.test(v);
 function registraCriacoes() {
-  if (typeof cpCriacaoInject === 'function') cpCriacaoInject(); /* no carregamento, 90-cyberpunk chama no fim */
+  if (typeof cpRegistraCriacoes === 'function') cpRegistraCriacoes(); /* no carregamento, 90-cyberpunk chama no fim */
   if (typeof swLojaLimpa === 'function') swLojaLimpa(); /* a loja do SW5e (95-sw5e) remonta com as criações novas */
 
   for (const cl in REGRAS_DND.SUB) for (const k in REGRAS_DND.SUB[cl]) if (k.startsWith('hb_')) delete REGRAS_DND.SUB[cl][k];
@@ -142,7 +142,7 @@ function registraCriacoes() {
           MAGIAS_DND.lista.push(s);
           MAGIAS_DND.porNome[nm.toLowerCase()] = s;
         }
-        if (h.tipo === 'esp') especieInject(h, k);
+        if (h.tipo === 'esp') registraEspecies(h, k);
         if (h.tipo === 'bg') {
           const sk = (h.sk || []).slice(0, 2),
             a = (h.a || []).length === 3 ? h.a : ['for', 'des', 'con'],

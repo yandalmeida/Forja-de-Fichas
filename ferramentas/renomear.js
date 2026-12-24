@@ -159,6 +159,15 @@ function procuraProblemas(js, mapa) {
   return problemas;
 }
 
+/* função chamada pelo nome num texto (cpAbaDoModulo('nome')) não dá para trocar com certeza: pode ser nome de botão. Mostra para conferir */
+function avisaNomesEmTexto(arq, mapa) {
+  const fonte = fs.readFileSync(arq, 'utf8');
+  walk.full(ler(fonte), no => {
+    if (no.type !== 'Literal' || typeof no.value !== 'string' || !tem(mapa, no.value) || !pareceCodigo(no.value)) return;
+    console.log(`  confira ${path.relative(RAIZ, arq)}: ${fonte.slice(Math.max(0, no.start - 40), no.end).replace(/\s+/g, ' ')}`);
+  });
+}
+
 if (require.main === module) {
   const mapa = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const js = [...arquivosJs(path.join(RAIZ, 'src/app')), ...arquivosJs(path.join(RAIZ, 'src/mod'))].filter(a => !a.includes('bestiario-sw5e'));
@@ -180,6 +189,7 @@ if (require.main === module) {
     const arq = path.join(RAIZ, 'testes', nome);
     fs.writeFileSync(arq, renomearCodigo(fs.readFileSync(arq, 'utf8'), mapa).novo);
   }
+  for (const arq of js.filter(a => !ehPonte(a))) avisaNomesEmTexto(arq, mapa);
   console.log(`${total} trocas em src/`);
   execFileSync('python3', [path.join(__dirname, 'renomear-testes.py'), process.argv[2], ...propriedades], { stdio: 'inherit' });
   execFileSync('python3', [path.join(__dirname, 'renomear-docs.py'), process.argv[2]], { stdio: 'inherit' });

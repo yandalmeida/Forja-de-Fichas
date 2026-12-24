@@ -133,7 +133,7 @@ function podeAgir(go) {
   if (!SESSAO || SESSAO.souMestre || !combateTravado()) return true;
   if (!OBJETOS_DA_MESA.last && !COMBATE.carr) {
     COMBATE.carr = true;
-    moCarrega().then(() => {
+    carregaObjetosDaMesa().then(() => {
       COMBATE.carr = false;
       if (OBJETOS_DA_MESA.last) go();
     });
@@ -196,6 +196,6 @@ function ehAVezDoToken(t) {
   const e = OBJETOS_DA_MESA.m.get(I.dados.vez);
   return entradaTemToken(e, t);
 }
-const regraMarcada = k => (k === 'pvp' ? pvpOn() : k === 'rec' || k === 'grp' || k === 'flq' ? configDoCombate()[k] === true : regraLigada(k));
+const regraMarcada = k => (k === 'pvp' ? pvpLigado() : k === 'rec' || k === 'grp' || k === 'flq' ? configDoCombate()[k] === true : regraLigada(k));
 /* barra de vida e reação de quem está na ordem; jogador só vê a vida de quem tem a vida pública */
 const estaDePe = t => !condicoesDe(t).includes('morto') && !(+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0);

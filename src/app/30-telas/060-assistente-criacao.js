@@ -69,7 +69,7 @@ function atributosFinais(d) {
   ATRIBUTOS.forEach(a => (o[a] = Math.min(20, b[a] + (bb[a] || 0))));
   return o;
 }
-const STEPS = ['Conceito', 'Origem', 'Atributos', 'Perícias', 'Equipamento'];
+const PASSOS_DA_CRIACAO = ['Conceito', 'Origem', 'Atributos', 'Perícias', 'Equipamento'];
 const masmorraSoma = d => (d.mc || []).reduce((s, x) => s + (+x.n || 0), 0);
 const nivelPrincipal = d => Math.max(1, +d.nivel - masmorraSoma(d));
 const talentoDeOrigem = d => (d.sis === '2014' ? null : talentoDaOrigem(d, 'bg'));
@@ -665,7 +665,7 @@ function aumentoHTML(d) {
     `</div>`
   );
 }
-const MASMORRA_REQ = {
+const REQUISITOS_DE_MASMORRA = {
   barbaro: ['for'],
   bardo: ['car'],
   bruxo: ['car'],
@@ -683,11 +683,11 @@ const MASMORRA_REQ = {
   cozinheiro: ['con'],
   academico: ['int']
 };
-function masmorraReqFalta(d) {
+function masmorraFaltaRequisito(d) {
   const fa = atributosFinais(d),
     out = [];
   [d.classe, ...(d.mc || []).map(x => x.c)].forEach(c => {
-    (MASMORRA_REQ[c] || []).forEach(r => {
+    (REQUISITOS_DE_MASMORRA[c] || []).forEach(r => {
       const ok = r.split('|').some(a => fa[a] >= 13);
       if (!ok)
         out.push(
@@ -863,7 +863,7 @@ function escolhaDaOrigemHTML(d, sl, titulo) {
   }
   return h;
 }
-function bgcHTML(d) {
+function antecedenteProprioHTML(d) {
   if (d.bg !== 'custom') return '';
   const c = (d.bgc = d.bgc || { n: '', a: ['for', 'des', 'con'], sk: [] });
   c.a = c.a || [];
@@ -929,8 +929,8 @@ function desenhaAssistente() {
     bg = antecedenteDe(d),
     sp = especieDe(d);
   let h =
-    `<div class="steps">${STEPS.map((s, i) => `<span class="${i <= d.step ? 'on' : ''}"></span>`).join('')}</div>` +
-    `<div class="mute" style="font-weight:700">Passo ${d.step + 1} de 5 · ${STEPS[d.step]}</div>`;
+    `<div class="steps">${PASSOS_DA_CRIACAO.map((s, i) => `<span class="${i <= d.step ? 'on' : ''}"></span>`).join('')}</div>` +
+    `<div class="mute" style="font-weight:700">Passo ${d.step + 1} de 5 · ${PASSOS_DA_CRIACAO[d.step]}</div>`;
   if (d.step === 0) {
     h +=
       `<h2>Quem é o seu personagem?</h2>` +
@@ -1039,7 +1039,7 @@ function desenhaAssistente() {
 `) +
       `  <div class="f2">` +
       `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
-      (`</div></div>${bgcHTML(d)}
+      (`</div></div>${antecedenteProprioHTML(d)}
   ` +
         (bg.skQ && bg.skQ < bg.sk.length
           ? `<label style="margin-top:12px">Perícias do antecedente: escolha ${bg.skQ} (${periciasDoAntecedente(d).length}/${bg.skQ})</label>` +
@@ -1068,7 +1068,7 @@ function desenhaAssistente() {
     h +=
       `<h2>Antecedente</h2><p class="mute">Nas regras 2024 os aumentos de atributo vêm do antecedente.</p><div class="f2">` +
       `<div><label for="w-bg">Antecedente</label><select id="w-bg" data-w="bg" data-r>${opcoesDeAntecedente(d, d.bg)}</select>` +
-      (`</div></div>${bgcHTML(d)}
+      (`</div></div>${antecedenteProprioHTML(d)}
   <div class="info" style="margin-bottom:16px">Perícias: <b>${bg.sk.map(k => NOME_DA_PERICIA[k]).join(', ')}</b>${bg.r ? '<br>' + esc(bg.r) : ''}</div>
 ` +
         `  <label>Distribuição dos aumentos (${bg.a.map(a => SIGLA_DO_ATRIBUTO[a]).join(', ')})</label>
@@ -1228,8 +1228,8 @@ function desenhaAssistente() {
 ` +
       (`  ${ehSw(d) ? '' : antecedenteEquipamentoHTML(d)}
   ` +
-        ((d.mc || []).length && masmorraReqFalta(d).length
-          ? `<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(masmorraReqFalta(d).join('; '))}.` +
+        ((d.mc || []).length && masmorraFaltaRequisito(d).length
+          ? `<div class="info" style="margin-top:18px;border-left:4px solid var(--gold)">Pré-requisitos de multiclasse não cumpridos: ${esc(masmorraFaltaRequisito(d).join('; '))}.` +
             ` A ficha será criada mesmo assim.</div>`
           : '') +
         `
@@ -1517,7 +1517,7 @@ function exemplo() {
     notas: 'Ficha de exemplo — edite à vontade ou apague.',
     moedas: { pc: 0, pp: 12, po: 35 }
   };
-  norm(f);
+  arrumaFicha(f);
   f.talentos = '';
   ['p_cura', 'p_cura', 'mochila', 'ladrao', 'corda', 'manto'].forEach(k => adicionaItem(f, k));
   f.itens.find(x => x.k === 'manto').sint = true;

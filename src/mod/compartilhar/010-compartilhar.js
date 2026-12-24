@@ -1,8 +1,8 @@
 /* Compartilhar criações da Oficina: o link abre a versão atual, e quem recebe guarda uma cópia sua.
    Módulo baixado na primeira vez que alguém compartilha ou abre um link #criacao/... (entrada em 50-oficina/050-compartilhar.js). */
-const crLink = (u, i) => location.origin + location.pathname + '#criacao/' + u + '/' + encodeURIComponent(i);
+const linkDaCriacao = (u, i) => location.origin + location.pathname + '#criacao/' + u + '/' + encodeURIComponent(i);
 /* o que a criação usa de outra criação: talento do antecedente e magias próprias da espécie */
-function crDeps(h) {
+function dependenciasDaCriacao(h) {
   const o = [];
   if (h.tipo === 'bg' && String(h.tal || '').startsWith('hb_')) o.push(h.tal.slice(3));
   if (h.tipo === 'esp')
@@ -22,15 +22,15 @@ function crDeps(h) {
     });
   return [...new Set(o)].filter(i => CRIACOES[i] && !CRIACOES[i].deleted);
 }
-function crMarca(id, v) {
+function marcaCriacao(id, v) {
   const h = CRIACOES[id];
   if (!h) return;
   if (v) {
     h.compartilhada = true;
     h.autor = String(apelidoDe(usuarioLogado) || '').slice(0, 30);
-    h.deps = crDeps(h);
+    h.deps = dependenciasDaCriacao(h);
     h.deps.forEach(i => {
-      if (!CRIACOES[i].compartilhada) crMarca(i, true);
+      if (!CRIACOES[i].compartilhada) marcaCriacao(i, true);
     });
   } else {
     delete h.compartilhada;
@@ -41,9 +41,9 @@ function crMarca(id, v) {
   gravaCriacoes();
   enviaCriacao(id);
 }
-function crShareHTML(id) {
+function compartilharCriacaoHTML(id) {
   const h = CRIACOES[id],
-    l = crLink(usuarioLogado.id, id),
+    l = linkDaCriacao(usuarioLogado.id, id),
     dp = (h.deps || []).map(i => CRIACOES[i] && CRIACOES[i].nome).filter(Boolean);
   return (
     `<h3>Compartilhar ${esc(h.nome || 'criação')}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Quem tem conta abre o link,` +
@@ -67,7 +67,7 @@ function crShareHTML(id) {
 /* só passa o que a ficha daquele tipo conhece, com o formato certo: dados de outra pessoa não podem quebrar o site */
 function limpaCriacaoRecebida(d) {
   if (!d || typeof d !== 'object' || !TIPOS[d.tipo]) return null;
-  const M = { ...(d.tipo === 'mon' ? MON0() : {}), ...criacaoNova(d.tipo) },
+  const M = { ...(d.tipo === 'mon' ? monstroVazio() : {}), ...criacaoNova(d.tipo) },
     lista = new Set(['feats', 'rs', 'cl', 'a', 'sk', 'props', 'pw', 'etr', 'nat', 'emag', 'res', 'imu', 'tr', 'ac', 'bo', 're', 'le', 'svP', 'skP', 'skE']),
     o = { tipo: d.tipo };
   for (const k in d) {
@@ -100,11 +100,11 @@ async function crBusca(u, i) {
   return d;
 }
 const crCopia = (u, i) => Object.values(CRIACOES).find(h => h && !h.deleted && h.origem && h.origem.u === u && h.origem.i === i);
-function crVerHTML(h) {
+function verCriacaoHTML(h) {
   const t = (a, b) => (b ? `<p style="margin:8px 0 0"><b>${esc(a)}.</b> ${esc(b)}</p>` : ''),
     L = [];
   if (h.tipo === 'mon') {
-    const m = { ...MON0(), ...h, id: 'cr', at: { ...MON0().at, ...(h.at || {}) } };
+    const m = { ...monstroVazio(), ...h, id: 'cr', at: { ...monstroVazio().at, ...(h.at || {}) } };
     monstrosMostrados.cr = m;
     return fichaDoMonstroHTML(m);
   }
@@ -132,8 +132,8 @@ function crVerHTML(h) {
     )}</p>` + `</div>${L.join('')}`
   );
 }
-async function crAbre(u, i) {
-  crGuardaPendente([u, i]);
+async function abreCriacaoRecebida(u, i) {
+  guardaCriacaoPendente([u, i]);
   if (!window.NUVEM || !window.NUVEM.url) return;
   if (!usuarioLogado) {
     setTimeout(() => {
@@ -146,10 +146,10 @@ async function crAbre(u, i) {
     }, 3000);
     return;
   }
-  crGuardaPendente(null);
+  guardaCriacaoPendente(null);
   if (u === usuarioLogado.id && CRIACOES[i] && !CRIACOES[i].deleted) {
     abreJanela(
-      crVerHTML({ ...(CRIACOES[i].tipo === 'mon' ? MON0() : {}), ...CRIACOES[i] }) +
+      verCriacaoHTML({ ...(CRIACOES[i].tipo === 'mon' ? monstroVazio() : {}), ...CRIACOES[i] }) +
         ('<p class="mute" style="margin:12px 0 0">Esta criação é sua.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button ' +
           'class="btn pri" data-a="fechamodal">Fechar</button></div>')
     );
@@ -165,7 +165,7 @@ async function crAbre(u, i) {
       novo = c && (+d.updatedAt || 0) > (+c.origem.v || 0),
       at = d.autor ? String(d.autor).slice(0, 30) : '';
     abreJanela(
-      crVerHTML(h) +
+      verCriacaoHTML(h) +
         (`<p class="mute" style="margin:14px 0 0">${at ? 'Criação de <b>' + esc(at) + '</b>. ' : ''}<span class="selo s-hb">Homebrew</span>` +
           (c ? (novo ? ' Há uma versão mais nova que a sua cópia.' : ' Você já tem esta criação na Oficina.') : '') +
           `</p>` +
@@ -183,7 +183,7 @@ async function crAbre(u, i) {
     );
   }
 }
-async function crGuarda(at) {
+async function guardaCriacao(at) {
   const X = COMBATE.cr;
   if (!X) return;
   const mapa = {},
@@ -212,8 +212,8 @@ async function crGuarda(at) {
   fechaJanela();
   if (!h) return;
   ofTipoMuda(h.tipo);
-  if (view === 'oficina') renderOficina();
+  if (view === 'oficina') desenhaOficina();
   mostraRolagem({ label: at ? 'Cópia atualizada' : 'Guardado na Oficina', total: '✓', det: esc(h.nome) + ' está em ' + TIPOS[h.tipo][1] + '.' });
 }
 
-export { crLink, crMarca, crShareHTML, crAbre, crGuarda, limpaCriacaoRecebida, crVerHTML }; // limpaCriacaoRecebida e crVerHTML: os testes conferem dados de fora
+export { linkDaCriacao, marcaCriacao, compartilharCriacaoHTML, abreCriacaoRecebida, guardaCriacao, limpaCriacaoRecebida, verCriacaoHTML }; // limpaCriacaoRecebida e verCriacaoHTML: os testes conferem dados de fora

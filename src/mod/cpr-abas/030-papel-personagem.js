@@ -120,8 +120,8 @@ const CP_KIT_PAPEL = {
   tech: '',
   medtech: ''
 };
-const cpQhNivel = dv => (dv <= 6 ? 1 : dv <= 8 ? 2 : dv <= 10 ? 3 : 4);
-function cpQhHTML(f) {
+const cpNivelDoQuickhack = dv => (dv <= 6 ? 1 : dv <= 8 ? 2 : dv <= 10 ? 3 : 4);
+function cpQuickhacksHTML(f) {
   const iv = f.cp.papel === 'netrunner' ? f.cp.hab : 0;
   return (
     `<div class="card cpbox"><h3>Quickhacks ${CP_KIT_TAG}</h3><p class="mute" style="margin:0;font-size:13px">${esc(CPR.QH_REGRA)}</p>
@@ -131,7 +131,7 @@ function cpQhHTML(f) {
     ` nível 3 em diante, o firewall básico cai sozinho.</p>
  <div class="cpnet">` +
     CPR.QUICKHACKS.map((q, i) => {
-      const nv = cpQhNivel(q[1]),
+      const nv = cpNivelDoQuickhack(q[1]),
         ok = iv >= nv;
       return (
         `<button class="card cpnetb${ok ? '' : ' cplock'}" data-a="cpQh" data-i="${i}"` +
@@ -241,7 +241,7 @@ function cpPapelHTML(f, c) {
   if (x.papel === 'netrunner') corpo = cpNetCaixa(f);
   if (x.papel === 'nomade') corpo = cpNomadeHTML(f);
   if (!corpo) corpo = cpPapelSocialHTML(f, c);
-  if (cpTemKit(f) && (x.papel === 'netrunner' || x.cyber.some(y => /neuroport/i.test(y.n)))) corpo += cpQhHTML(f);
+  if (cpTemKit(f) && (x.papel === 'netrunner' || x.cyber.some(y => /neuroport/i.test(y.n)))) corpo += cpQuickhacksHTML(f);
   if (x.papel === 'policial')
     corpo = `<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Uma Ação: 1d10 até ${rk}, alguém atende.
       Depois, 1d6 diz em quantas rodadas chega; um 6 traz o grupo da faixa acima. Na mesa, o mestre põe os tokens com um toque.</p>
@@ -545,7 +545,7 @@ function cpListaHTML(f) {
   );
 }
 /* histórico de Pontos de Melhoria */
-function cpPmHTML(f) {
+function cpPontosDeMelhoriaHTML(f) {
   const x = f.cp,
     L = x.pmLog.slice().reverse(),
     ganho = x.pmLog.filter(y => y.v > 0).reduce((s, y) => s + y.v, 0);
@@ -704,4 +704,4 @@ Object.assign(act, {
   }
 });
 
-export { cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersonagemHTML, cpPmHTML, cpSaudeHTML };
+export { cpCyberHTML, cpEquipHTML, cpFluxoHTML, cpPapelHTML, cpPersonagemHTML, cpPontosDeMelhoriaHTML, cpSaudeHTML };

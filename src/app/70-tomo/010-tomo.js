@@ -5,21 +5,21 @@
 /* Cyberpunk e SW5e têm telas próprias; no D&D, mostra um aviso enquanto o módulo chega e depois desenha o Tomo */
 let tomoCarregado = false,
   holocronCarregado = false;
-function renderTomo() {
+function desenhaTomo() {
   if (modoDoSite() === 'cpr') return cpTomo();
   if (modoDoSite() === 'sw5e') {
     // no SW5e, o Tomo é o Holocron (módulo src/mod/holocron/)
     if (!holocronCarregado) $('#v-tomo').innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Abrindo o Holocron…</p>';
     modulo('holocron').then(holocron => {
       holocronCarregado = true;
-      if (view === 'tomo' && modoDoSite() === 'sw5e') holocron.renderHolocron();
+      if (view === 'tomo' && modoDoSite() === 'sw5e') holocron.desenhaHolocron();
     });
     return;
   }
   if (!tomoCarregado) $('#v-tomo').innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Abrindo o Tomo…</p>';
   modulo('tomo').then(tomo => {
     tomoCarregado = true;
-    if (view === 'tomo') tomo.renderTomo();
+    if (view === 'tomo') tomo.desenhaTomo();
   });
 }
 
@@ -27,7 +27,7 @@ function renderTomo() {
 /* ficha de um personagem só com classe, nível e atributos iguais: usada para mostrar a evolução da classe no Tomo e nos testes */
 function fichaDeExemplo(c, n, sk, ed, v) {
   const a = Object.fromEntries(ATRIBUTOS.map(k => [k, v]));
-  const f = norm({
+  const f = arrumaFicha({
     ...fichaDoRascunho({ ...novoRascunho(), sis: '20' + ed }),
     id: '_tm',
     especie: 'humano',

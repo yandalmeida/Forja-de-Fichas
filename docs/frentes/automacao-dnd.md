@@ -16,13 +16,13 @@ guerreiro, monge, ladino, bardo, feiticeiro, patrulheiro, bruxo, mago; Maestria 
 - Testes em `testes/montaria.py`.
 
 **2026.12.23-g — invocações (pedido: "invocar criaturas"):** `src/app/20-mesa/150-invocacoes.js`. `MAGIAS_DE_INVOCAR` (9 magias de 2024, fichas dos textos próprios
-de `magtxt.js`; `INVOCACAO_EN` para nomes em inglês; `invocacaoChave`), `monstroInvocado` (ficha no formato de `srdmon.js` em `dados.mon`: CA/PV/dano escalam com o círculo, ataque com
+de `magtxt.js`; `INVOCACOES_EM_INGLES` para nomes em inglês; `invocacaoChave`), `monstroInvocado` (ficha no formato de `srdmon.js` em `dados.mon`: CA/PV/dano escalam com o círculo, ataque com
 `contaDaMagia().atk` de quem conjurou, "Ataques Múltiplos" = metade do círculo), `invocacaoFormaHTML` + `act.invforma` (escolha da forma), `criaInvocacao` (token ao lado; conjurar
 de novo troca o espírito), `invocacaoVigia` em `cuidaDaMinhaConcentracao` (some sem a concentração ou com 0 PV). Gancho em `conjuraMagia` junto do `corcelCria`. Testes em `montaria.py`.
 Ainda não: pôr o espírito na iniciativa logo depois de quem conjurou (hoje é pelo botão "Pôr na iniciativa"); Toque Curativo/Grito Pavoroso (1/dia) só em texto;
 Invocar Dragão (SRD) e Animar Objetos.
 
-**Lacunas que sobraram nas magias com duração (levantamento de 21/12):** quase todas as de combate já têm efeito (`EFEITO_MAGIA`, `MAGIA_OP`, `ZON`, `DMGX`).
+**Lacunas que sobraram nas magias com duração (levantamento de 21/12):** quase todas as de combate já têm efeito (`EFEITO_MAGIA`, `MAGIAS_COM_ESCOLHA`, `ZON`, `DMGX`).
 Sem automação: Orientação, Escuridão (zona de visão), Piscar, Passo Distante, Aljava Veloz, Círculo de Poder, Muralha de Força/Pedra, Animar Objetos.
 Subclasses: ainda não auditadas na mesa (próximo passo da frente).
 
@@ -59,7 +59,7 @@ Técnica da Mão Aberta (`maoab` em `economiaClasseHTML`/`economiaClasse` + `act
 **2026.12.24-x ✅:** Dragão da Forma Estrelada (`minimoDoDragao` → `extra.min` em `rolaD20`, d20 mínimo 10 em testes de INT/SAB, ferramentas e na
 concentração de `concTeste`, 20-mesa/130); Rajada de Cura e Dano (botão Mão da Cura na linha `sb_raj`, sem Foco); Orientação (`EFEITO_MAGIA['orientação']`
 com `dk:'1d4'`, novo campo de efeito lido por `vantagemNoTeste` nos testes); Escuridão, Muralha de Força e Muralha de Pedra como zonas (`ZON`; a Escuridão
-já entra na regra de visão por `NEV_REGEX`).
+já entra na regra de visão por `MAGIAS_QUE_TAPAM`).
 **2026.12.24-z ✅:** Galhos da Árvore (bárbaro da Árvore do Mundo 6º, botão em fúria → `galhosDaArvore`: reação, alvo marcado a até 9 m, FOR
 CD 8+FOR+prof, quem falha fica com `vel0` até o fim do turno; o puxão é à mão); Passo Distante (`botaoDaMagiaAtivaHTML` na faixa "Concentrando em",
 `passoDistante` gasta a ação bônus e avisa); Aljava Veloz (`ataquesPorAcao` ganha o ataque bônus de 2 com arco/besta enquanto concentra; a chave do
@@ -107,7 +107,7 @@ Retalhador (`vp:-3`; crítico `aa:-1`), Mestre de Escudo (derrubar ou empurrar, 
 **Leva 4, parte 4 (2026.12.25-u):** Investida (`investida`/`investidaemp`, grupo por turno em `TALENTOS_DE_GOLPE`), Agarrador (`vantagemNoAtaque`: vantagem contra
 quem tem efeito `agarrado` com `src` = você), Curandeiro (piso 2 no `rolaExpressao` da cura em doCast), Líder Inspirador (`liderInspirador` no fim de
 `curto`/`longo`: `aplicaDanoDe(..., 'temp')` para até 6 aliados a 9 m). **A17** em parte: `40-ficha/175-varinhas-cajados.js` (`MAGIAS_DE_ITEM` por chave do
-catálogo, `magiasDosItens` em `norm` e `renderFicha` cria magias `tag:'item'` com `def.carga`/`def.custo`/`def.cd`; `custoDaCarga` no doCast, no estorno e
+catálogo, `magiasDosItens` em `norm` e `desenhaFicha` cria magias `tag:'item'` com `def.carga`/`def.custo`/`def.cd`; `custoDaCarga` no doCast, no estorno e
 no menu). Falta: poções com efeito e armas especiais (Espada Flamejante, Ladra de Vidas), mais cajados (Poder, Magos, Florestas).
 **A18** em parte, na mesma versão: `veFonteDoMedo` (060: amedrontado só dá desvantagem com a fonte à vista: mesmo andar, sem parede, invisível só com
 visão do invisível); `efeitosPassamTempo` (060, chamado por `relmais` e pelo descanso do grupo: desconta 10 rodadas por minuto de `e.rest` e tira os

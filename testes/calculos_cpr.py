@@ -14,7 +14,7 @@ def ok(n,c,x=''):
     F[0 if c else 1]+=1; print(('ok   ' if c else 'FALHA')+' '+n+('' if c else '  >> '+str(x)))
 
 BASE='''window.__cp=(cp,pv)=>{const at={int:6,ref:6,des:6,tec:6,cool:6,fvo:6,sor:6,mov:6,tco:6,emp:6,...(cp.at||{})};
-  const f=norm({id:'t',sis:'cpr',nome:'Teste',cp:{papel:'solo',hab:4,...cp,at}});if(pv!=null)f.pv.atual=pv;return f};'''
+  const f=arrumaFicha({id:'t',sis:'cpr',nome:'Teste',cp:{papel:'solo',hab:4,...cp,at}});if(pv!=null)f.pv.atual=pv;return f};'''
 
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(); erros=[]

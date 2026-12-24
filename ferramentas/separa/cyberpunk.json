@@ -8,7 +8,7 @@
  "espera": 1,
  "ficamTodosUsadosFora": false,
  "ficam": [
-  "cpNorm",
+  "cpArrumaFicha",
   "cpCalcula",
   "CP_FUNDOS",
   "faltaCpr",
@@ -20,7 +20,7 @@
   "cw",
   "cpNovoRascunho",
   "cpDesenhaCriacao",
-  "cpCriacaoInject",
+  "cpRegistraCriacoes",
   "cpOficina",
   "cpTokenEditorHTML",
   "cpTomo",
@@ -44,14 +44,14 @@
   "cpDanoAtaqueFicha",
   "cpCoberturaJanelaHTML",
   "cpVeiculoJanelaHTML",
-  "cpAtqModalHTML",
+  "cpJanelaDeAtaqueHTML",
   "cpIniciativaDados",
   "moduloCpr",
   "cpD10"
  ],
  "instrucoesNaBase": [],
  "carregamSempre": [
-  "cpRenderFicha"
+  "cpDesenhaFicha"
  ],
  "soAcoesNoModulo": true
 }

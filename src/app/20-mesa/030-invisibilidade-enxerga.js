@@ -30,12 +30,12 @@ const PLANOS = [
 /* ---- andares: cada um é um objeto "andar" (nome, névoa; a imagem fica na coluna grande). '' = térreo, que é o mapa da sessão.
    Token e objeto guardam em dados.and o andar em que estão. Todos dividem o mesmo tamanho e a mesma grade. ---- */
 const andarDe = t => (t && t.dados && t.dados.and) || '',
-  AND_T = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'],
+  TIPOS_POR_ANDAR = ['des', 'nota', 'area', 'muro', 'luz', 'tp', 'gat'],
   andarNoDesfazer = new Map();
 /* uma área que anda com alguém está no andar dessa pessoa */
 const planoDe = t => planoBase(t) + (andarDe(t) ? '@' + andarDe(t) : ''),
   planoBase = t => (t && t.dados && t.dados.plano) || 'material';
-const planoN = p => PLANOS.find(x => x[0] === String(p).split('@')[0]) || PLANOS[0];
+const nomeDoPlano = p => PLANOS.find(x => x[0] === String(p).split('@')[0]) || PLANOS[0];
 function meuPlano() {
   const t =
     (TV && [...MAPA.toks.values()].find(t => t.membro)) ||
@@ -51,10 +51,10 @@ function planoVisivel(t) {
   if (andarDe(t) !== (TV ? MAPA.and || '' : ea)) return 0;
   if (p === eu) return 1;
   if (eu === 'etereo' && p === 'material') return 2;
-  if (p === 'etereo' && eu === 'material' && vinvAlcance(t)) return 2;
+  if (p === 'etereo' && eu === 'material' && alcanceDaVisao(t)) return 2;
   return 0;
 }
-function vinvAlcance(t) {
+function alcanceDaVisao(t) {
   const cel = tamanhoDaCelula(),
     m = +gradeDoMapa().m || 1.5;
   return [...MAPA.toks.values()].some(o => {

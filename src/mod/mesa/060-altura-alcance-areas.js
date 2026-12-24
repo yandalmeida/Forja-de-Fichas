@@ -45,13 +45,13 @@ function alturaFora(A_, t) {
   return A_.f === 'cubo' ? z < a - 0.01 || z > a + m + 0.01 : dz > m + 0.01;
 }
 /* ---- escuridão e névoa: quem enxerga quem ---- */
-const VISAO_REGEX = /(?:percep[çc][ãa]o [àa]s cegas|vis[ãa]o verdadeira)\s*(\d+(?:[.,]\d+)?)/gi,
-  NEV_REGEX = /^(escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora)/i;
+const VISAO_NO_TEXTO = /(?:percep[çc][ãa]o [àa]s cegas|vis[ãa]o verdadeira)\s*(\d+(?:[.,]\d+)?)/gi,
+  MAGIAS_QUE_TAPAM = /^(escurid[ãa]o|nuvem de n[ée]voa|n[ée]voa|fome de hadar|escurid[ãa]o enlouquecedora)/i;
 function visaoEspecie(t) {
   const m = infoDoToken(t).mon,
     v = visaoDoInvisivel(t);
   let r = v && +v.r ? +v.r : 0;
-  if (m) for (const x of String(m.sent || '').matchAll(VISAO_REGEX)) r = Math.max(r, +x[1].replace(',', '.'));
+  if (m) for (const x of String(m.sent || '').matchAll(VISAO_NO_TEXTO)) r = Math.max(r, +x[1].replace(',', '.'));
   return r;
 }
 function iluminado(t) {
@@ -77,7 +77,7 @@ function motivoDeNaoVer(a, b) {
     for (const o of OBJETOS_DA_MESA.m.values()) {
       if (o.tipo !== 'area' || !o.dados || !o.dados.a || andarDoObjeto(o) !== andarDe(b)) continue;
       const n = String((o.dados.z && o.dados.z.n) || o.dados.n || '');
-      if (!NEV_REGEX.test(n) || (diabo && /^escurid[ãa]o$/i.test(n))) continue;
+      if (!MAGIAS_QUE_TAPAM.test(n) || (diabo && /^escurid[ãa]o$/i.test(n))) continue;
       const G = geometriaDaArea(o.dados);
       if (areaContem(G, a.x, a.y) || areaContem(G, b.x, b.y)) return /^escurid/i.test(n) ? 'escuridão mágica' : 'névoa';
     }
@@ -95,7 +95,7 @@ function caRapida(t, v) {
 }
 const fichaDoMonstro = t => {
   const m = infoDoToken(t).mon;
-  return m ? { ...MON0(), ...m, at: { ...MON0().at, ...(m.at || {}) } } : null;
+  return m ? { ...monstroVazio(), ...m, at: { ...monstroVazio().at, ...(m.at || {}) } } : null;
 };
 const bonusDaDisputa = (t, k) => {
   const i = infoDoToken(t),
@@ -383,7 +383,7 @@ function vantagemNoAtaque(a, b, pt, alc) {
     efeitosDoToken(b).forEach(e => {
       if (e.dc) o.db.push([e.dc, e.n]);
     });
-  vanAlcance(o, a, b, alc, pt);
+  vantagemPeloAlcance(o, a, b, alc, pt);
   if (!regraLigada('van')) return o;
   if (a && b && regraMarcada('flq') && quadradosEntre(a, b) <= 1 && !(alc && alc.t === 'dist') && flanco(a, b)) o.v.push('Flanqueando');
   if (a) {
@@ -718,7 +718,7 @@ function poeEfeito(t, conds, de, M) {
   return add;
 }
 /* tira efeitos por id, junto com as condições que só eles davam */
-function efeitoTiraPat(t, ids) {
+function tiraPatamarDoEfeito(t, ids) {
   const L = efeitosDoToken(t),
     sai = L.filter(e => ids.includes(e.id)),
     fica = L.filter(e => !ids.includes(e.id));
@@ -735,7 +735,7 @@ function tiraEfeito(tid, ids) {
   if (!t) return;
   ids = [].concat(ids);
   if (!efeitosDoToken(t).some(e => ids.includes(e.id))) return;
-  if (podeMexerNoToken(t)) salvaDadosDoToken(t, efeitoTiraPat(t, ids));
+  if (podeMexerNoToken(t)) salvaDadosDoToken(t, tiraPatamarDoEfeito(t, ids));
   else gravaObjeto({ id: 'cn' + uid(), tipo: 'cnd', dados: { tok: tid, mb: t.membro || null, add: [], rm: ids, de: meuApelido(), ts: Date.now() } });
 }
 /* o mestre adiantou o relógio (relmais): efeitos com duração em rodadas (10 por minuto) passam o tempo e os vencidos saem */
@@ -745,7 +745,7 @@ function efeitosDepoisDe(t, minutos) {
   if (!L.length) return { vencidos: [], patch: null };
   const vencidos = L.filter(e => +e.rest <= minutos * 10).map(e => e.id);
   const restantes = efeitosDoToken(t).map(e => (e.rest != null && !vencidos.includes(e.id) ? { ...e, rest: +e.rest - minutos * 10 } : e));
-  return { vencidos, patch: vencidos.length ? efeitoTiraPat({ ...t, dados: { ...t.dados, efs: restantes } }, vencidos) : { efs: restantes } };
+  return { vencidos, patch: vencidos.length ? tiraPatamarDoEfeito({ ...t, dados: { ...t.dados, efs: restantes } }, vencidos) : { efs: restantes } };
 }
 function efeitosPassamTempo(minutos) {
   if (!SESSAO || !(minutos > 0)) return 0;

@@ -76,7 +76,7 @@ function santuarioDeixaAtacar(src, go) {
       R_ = { ok: n + b >= cd, tx: 'd20[' + n + '] ' + comSinal(b) + ' = ' + (n + b) };
     } else {
       const d = src.dados || {},
-        mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
+        mon = d.mon ? { ...monstroVazio(), ...d.mon, at: { ...monstroVazio().at, ...(d.mon.at || {}) } } : null,
         V = vantagemNoTeste(src, 'sv', 'sab'),
         m = juntaVantagem(V),
         a = sorteiaFace(20),
@@ -187,7 +187,7 @@ function curaAlvos() {
   ].slice(0, 8);
 }
 /* tira da iniciativa sem perder o lugar: se era a vez, passa antes */
-const moVan = (f, V) => {
+const vantagemDaEspecie = (f, V) => {
   const t = tracosDe(f);
   if (t && t.mo) V.v.push(especieDe(f).n);
   if (temTalento(f, ['duravel'])) V.v.push('Durável');
@@ -198,7 +198,7 @@ function morteRola() {
   if (!f || (+f.pv.atual || 0) > 0) return;
   f.morte = f.morte || { s: 0, f: 0 };
   const t = meuTokenNaCena(),
-    V = moVan(f, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
+    V = vantagemDaEspecie(f, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], pen: 0, dd: [] }),
     m = juntaVantagem(V, modoDoD20 === 1, modoDoD20 === -1),
     a = sorteiaFace(20),
     b = m ? sorteiaFace(20) : a,
@@ -226,14 +226,14 @@ function morteRola() {
   salvaFicha(f);
   const mb = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (mb) mb.ficha = clone(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   desenhaMapaTokens();
   mostraRolagem({ label: 'Teste contra a morte', total: tot, det: `d20[${a}${m ? ',' + b : ''}]${D.txt ? ' ' + D.txt : ''} · ` + tx, nat: n });
 }
 
 /* ---- zonas: áreas que continuam agindo no mapa ----
    dados.z = {n, tr:[{w:['ent','ini','fim','passo'],sv,cd,auto,dano:{expr,tipo,metade},cond,ef}], src, em, L, m, op, dif, mov, conc, mag, rest, q, anc} */
-const ZON = {
+const EFEITOS_DAS_ZONAS = {
   teia: { w: 'ent ini', semSv: 1, cond: ['contido'], dif: 1 },
   graxa: { w: 'ent fim', cond: ['caido'], dif: 1, solto: 1 },
   'nuvem fétida': { w: 'ini', semSv: 1, cond: ['envenenado'], dur: { n: 1, q: 'fim', anc: 'alvo', ja: 1 } },
@@ -267,7 +267,7 @@ const ZON = {
   'escuridão enlouquecedora': { w: 'ini', semSv: 1 },
   'presença régia': { w: 'ent fim', semSv: 1, em: 1, op: 1, cond: ['caido'], solto: 1 },
   silêncio: { w: '' },
-  escuridão: { w: '' }, // a zona escurece a área: quem está dentro ou do outro lado não é visto (NEV_REGEX, 20-mesa/060)
+  escuridão: { w: '' }, // a zona escurece a área: quem está dentro ou do outro lado não é visto (MAGIAS_QUE_TAPAM, 20-mesa/060)
   'muralha de força': { w: '' },
   'muralha de pedra': { w: '' },
   'névoa obscurecente': { w: '' }
@@ -295,7 +295,7 @@ const SEM_METADE = new Set([
 const semMetade = n => SEM_METADE.has(String(n || '').toLowerCase());
 /* o que sofre quem passa na salvaguarda: false nada, true metade, 2 o dano todo */
 const metadeNoSucesso = (nv, n, d) => (d && d.met ? d.met : String(n || '').toLowerCase() === 'prisão mental' ? 2 : nv > 0 && !semMetade(n));
-const zonaDe = (d, sp) => ZON[String((d && d.n) || (sp && sp.nome) || '').toLowerCase()] || null;
+const zonaDe = (d, sp) => EFEITOS_DAS_ZONAS[String((d && d.n) || (sp && sp.nome) || '').toLowerCase()] || null;
 function zonaMolde(f, d, sp, st, kind, dm) {
   if (!SESSAO || !regraLigada('zon') || !d || /instant/i.test(d.dur || '')) return null;
   const Z = zonaDe(d, sp),
@@ -359,7 +359,7 @@ function opcoesDeFeitico(f) {
   });
   return L;
 }
-const MAGIA_EN_ = new Proxy(
+const NOME_DA_MAGIA_EM_PORTUGUES = new Proxy(
   {},
   {
     get(o, k) {
@@ -372,7 +372,7 @@ const MAGIA_EN_ = new Proxy(
 function magiaMaisBarata(f, c, nome) {
   const i = (f.magias || []).findIndex(
     m =>
-      (q => q === nome || MAGIA_EN_[q] === nome)(
+      (q => q === nome || NOME_DA_MAGIA_EM_PORTUGUES[q] === nome)(
         String(m.nome || '')
           .trim()
           .toLowerCase()

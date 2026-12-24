@@ -46,7 +46,7 @@ function cobertura(a, b, soPar) {
   return pa;
 }
 /* completa o resultado de vantagemNoAtaque com alcance, inimigo colado e cobertura */
-function vanAlcance(o, a, b, alc, pt) {
+function vantagemPeloAlcance(o, a, b, alc, pt) {
   if (!a || !alc || !regraLigada('alc')) return;
   const f = infoDoToken(a).f,
     elite = temTalento(f, ['atirador', 'atirador14']),
@@ -99,7 +99,7 @@ function avisoDoAtaque(src, t, alc) {
   if (i.pv && i.pv[0] <= 0 && !t.membro) return 'já está com 0 PV';
   if (!alc) return '';
   const o = { v: [], d: [], pen: 0, cob: 0, av: '' };
-  vanAlcance(o, src, t, alc);
+  vantagemPeloAlcance(o, src, t, alc);
   return o.av || '';
 }
 /* true = pode seguir; false = abriu uma pergunta e chama go() se a pessoa quiser */
@@ -154,13 +154,13 @@ async function tiraDaIniciativa(ids) {
 }
 const lugarNaFila = e => (e ? [+e.dados.v || 0, +e.dados.d || 0, String(e.dados.n || '')] : null);
 const posAntes = (a, b) => (a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2].localeCompare(b[2]) <= 0);
-const pcMorto = t => {
+const personagemMorto = t => {
   const f = t.membro && infoDoToken(t).f;
   if (f && ehCpr(f)) return !!f.cp.morto;
   return !!f && (+(f.morte || {}).f || 0) >= 3 && !(+(f.pv || {}).atual > 0);
 };
 /* ataque rápido para tokens sem ficha de monstro */
-function aqrJanela(t) {
+function janelaDoAtaqueRapido(t) {
   const q = (t.dados || {}).aqr || { b: 4, d: '1d6+2', tp: 'cortante', al: 'cac' };
   abreJanela(
     `<h3>⚔ Ataque de ${esc(infoDoToken(t).nome)}</h3><p class="mute" style="font-size:13px;margin:0 0 8px">Fica guardado neste token.</p>` +
@@ -176,7 +176,7 @@ function aqrJanela(t) {
 }
 /* ---- teste contra a morte ---- */
 /* vantagem nas salvaguardas contra a morte: Renascido e Durável */
-function mortePrompt() {
+function pedeSalvaguardaDeMorte() {
   const f = minhaFicha();
   if (f && ehCpr(f)) {
     cpMorteVez();
@@ -186,7 +186,7 @@ function mortePrompt() {
   const m = f.morte || { s: 0, f: 0 };
   if (m.s >= 3 || m.f >= 3) return;
   const t = meuTokenNaCena(),
-    V = moVan(f, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], dd: [] }),
+    V = vantagemDaEspecie(f, t ? vantagemNoTeste(t, 'sv', '') : { v: [], d: [], dd: [] }),
     x = textoDaVantagem(V);
   abreJanela(
     `<h3>💀 Teste contra a morte</h3><p><b>${esc(f.nome || 'Você')}</b> está com 0 PV. Sucessos: <b>${m.s}/3</b> · Falhas: <b>${m.f}/3</b>` +
@@ -209,7 +209,7 @@ const zonaAlcanca = (G, t, x, y) => {
   if (areaContem(G, x, y)) return true;
   const r = tamanhoDaCelula() * (+t.tam || 1) * 0.42;
   for (let k = 0; k < 8; k++) {
-    const a = (k * Math.PI) / 4;
+    const a = (k * Math.FOLHA_DO_PDF) / 4;
     if (areaContem(G, x + Math.cos(a) * r, y + Math.sin(a) * r)) return true;
   }
   return false;
@@ -482,11 +482,11 @@ function trechoDificil(t, D, x, y) {
   }
   return n ? [D.x0, D.y0] : [x, y];
 }
-const zonaQd = { ent: 'ao entrar', ini: 'no começo do turno', fim: 'no fim do turno', passo: 'a cada 1,5 m andado' };
+const QUANDO_A_ZONA_AGE = { ent: 'ao entrar', ini: 'no começo do turno', fim: 'no fim do turno', passo: 'a cada 1,5 m andado' };
 function zonaTexto(z) {
   const p = (z.tr || []).map(x =>
     [
-      x.w.map(w => zonaQd[w]).join(' ou ') + ':',
+      x.w.map(w => QUANDO_A_ZONA_AGE[w]).join(' ou ') + ':',
       x.sv ? NOME_DO_ATRIBUTO[x.sv] + ' CD ' + x.cd : '',
       x.dano ? x.dano.expr + (x.dano.tipo ? ' ' + x.dano.tipo : '') + (x.sv ? metadeTx(x.dano.metade) : '') : '',
       x.cond && x.cond.length ? x.cond.map(nomeDaCondicao).join(', ') : ''
@@ -734,7 +734,7 @@ function reacaoPaga(t, o, r) {
       f.res[o.res] = (+f.res[o.res] || 0) + 1;
       salvaFicha(f);
     }
-    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   } else {
     gravaEconomia(t, { re: 1 });
     marcaUsoDoMonstro(t, 're', o.i);

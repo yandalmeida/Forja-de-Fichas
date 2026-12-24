@@ -10,7 +10,7 @@ const ANEL_E = [
     ['prata', 'Prateado'],
     ['sem', 'Sem anel']
   ],
-  ANEL_W = [
+  GROSSURAS_DO_ANEL = [
     ['fino', 'Fino'],
     ['normal', 'Normal'],
     ['grosso', 'Grosso']

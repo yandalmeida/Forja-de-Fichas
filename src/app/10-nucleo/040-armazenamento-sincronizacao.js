@@ -1,8 +1,8 @@
 /* ================= ARMAZENAMENTO + SINCRONIZAÇÃO ================= */
-const LK = 'forja.fichas.v1';
+const CHAVE_DAS_FICHAS = 'forja.fichas.v1';
 let fichas = {};
 try {
-  fichas = JSON.parse(localStorage.getItem(LK) || '{}') || {};
+  fichas = JSON.parse(localStorage.getItem(CHAVE_DAS_FICHAS) || '{}') || {};
 } catch (e) {
   fichas = {};
 }
@@ -13,7 +13,7 @@ const gravaNoAparelho = () => {
   try {
     const o = { ...fichas };
     delete o[ID_SO_LEITURA];
-    localStorage.setItem(LK, JSON.stringify(o));
+    localStorage.setItem(CHAVE_DAS_FICHAS, JSON.stringify(o));
   } catch (e) {}
 };
 let nuvemDasFichas = null,
@@ -63,8 +63,8 @@ function limpaTalentosDeTexto(f) {
     return true;
   });
 }
-function norm(f) {
-  if (ehCpr(f)) return typeof cpNorm === 'function' ? cpNorm(f) : f; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
+function arrumaFicha(f) {
+  if (ehCpr(f)) return typeof cpArrumaFicha === 'function' ? cpArrumaFicha(f) : f; /* no carregamento, as de Cyberpunk são arrumadas no fim de 90-cyberpunk */
   if (swEsperaCatalogo(f)) return f; /* SW5e sem o catálogo ainda: arruma quando ele chegar (swRegistraTudo) */
   seguro(f);
   arrumaFotoPos(f);
@@ -115,11 +115,11 @@ function norm(f) {
 }
 for (const id in fichas) {
   try {
-    norm(fichas[id]);
+    arrumaFicha(fichas[id]);
   } catch (e) {}
 }
 /* minha ficha mudou em algo além de PV, espaços e usos (que já vão na hora): avisa a mesa para buscar */
-const FAV = { k: {} };
+const filaDeAvisos = { k: {} };
 function fichaAvisa(id) {
   if (!SESSAO || !usuarioLogado) return;
   const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id),
@@ -132,11 +132,11 @@ function fichaAvisa(id) {
   }
   const { pv, pvPub, slots, pactUsed, res, conc, morte, tfAtiva, updatedAt, ...x } = f,
     k = JSON.stringify(x),
-    a = FAV.k[id];
-  FAV.k[id] = k;
+    a = filaDeAvisos.k[id];
+  filaDeAvisos.k[id] = k;
   if (a !== k) mandaParaMesa('fm', { u: usuarioLogado.id });
 }
-let fmT = 0;
+let relogioDasFichas = 0;
 const fmP = {};
 function fichaOuve(p) {
   if (!p || !SESSAO || p.u === (usuarioLogado || {}).id) return;
@@ -154,15 +154,15 @@ function fichaOuve(p) {
           if (n && n.privada) {
             n.ficha = r.data;
             delete fichasEmCache[p.u];
-            if (view === 'sessao') renderSessao(true);
+            if (view === 'sessao') desenhaMesa(true);
           }
         } catch (e) {}
       }, 350);
       return;
     }
   }
-  clearTimeout(fmT);
-  fmT = setTimeout(
+  clearTimeout(relogioDasFichas);
+  relogioDasFichas = setTimeout(
     () => {
       if (SESSAO) puxaMembros();
     },
@@ -343,7 +343,7 @@ function pvDaFichaAplica(E_, volta) {
       y = volta ? E_.eco.d : E_.eco.a;
     if (t && mesmoConteudo((t.dados || {}).eco, y)) salvaDadosDoToken(t, { eco: copiaFunda(x) });
   }
-  if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   if (SESSAO && view === 'sessao') desenhaMapaTokens();
 }
 /* a ação gasta junto volta junto */
@@ -376,7 +376,7 @@ function desfazNaFicha(id) {
       E_.t = Date.now();
       HISTORICO_DA_FICHA.L.push(E_);
       desenhaDesfazer();
-      if (view === 'ficha') renderFicha();
+      if (view === 'ficha') desenhaFicha();
     },
     9000,
     'Refazer'
@@ -487,11 +487,11 @@ aoIniciar(async () => {
   }
 });
 /* biblioteca do banco: vem junto com o site; se falhar, usa a CDN */
-let supabaseP = null;
-function supabaseLib() {
+let pedidoDoSupabase = null;
+function bibliotecaDoSupabase() {
   if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
-  return (supabaseP =
-    supabaseP ||
+  return (pedidoDoSupabase =
+    pedidoDoSupabase ||
     scriptPoe(window.SUPA_URL || 'lib/supabase.js')
       .then(() => {
         if (!window.supabase || !window.supabase.createClient) throw 0;
@@ -499,7 +499,7 @@ function supabaseLib() {
       })
       .catch(() => import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'))
       .catch(e => {
-        supabaseP = null;
+        pedidoDoSupabase = null;
         throw e;
       }));
 }
@@ -519,20 +519,20 @@ function scriptPoe(u) {
    no site publicado eles chegam depois da primeira tela (construir.js preenche window.DADOS_URL) */
 const DADOS = { p: null, fim: false },
   dadosProntos = () => !!(window.SRD52 && window.MAGTX) && typeof SRDMON !== 'undefined';
-const DADOS_U = {},
-  dadosUm = u =>
-    (DADOS_U[u] =
-      DADOS_U[u] ||
+const dadosPedidos = {},
+  baixaDadosUmaVez = u =>
+    (dadosPedidos[u] =
+      dadosPedidos[u] ||
       scriptPoe(u)
         .catch(() => new Promise(r => setTimeout(r, 1500)).then(() => scriptPoe(u)))
         .catch(e => {
-          delete DADOS_U[u];
+          delete dadosPedidos[u];
           throw e;
         }));
 /* no Cyberpunk só as silhuetas dos tokens (tokarte) chegam sozinhas; textos de magias e monstros do D&D esperam alguém precisar
    (um toque em DADOS_ACAO ou a troca para o D&D em poeModo) */
 function dadosMesa() {
-  return Promise.all((window.DADOS_URL || []).filter(u => /(^|\/)tokarte-/.test(u)).map(dadosUm)).catch(() => {});
+  return Promise.all((window.DADOS_URL || []).filter(u => /(^|\/)tokarte-/.test(u)).map(baixaDadosUmaVez)).catch(() => {});
 }
 function dadosInicio() {
   return modoDoSite() === 'cpr' ? dadosMesa() : dadosCarrega();
@@ -540,7 +540,7 @@ function dadosInicio() {
 function dadosCarrega() {
   if (dadosProntos()) return Promise.resolve(true);
   if (DADOS.p) return DADOS.p;
-  const um = dadosUm;
+  const um = baixaDadosUmaVez;
   return (DADOS.p = Promise.all((window.DADOS_URL || []).map(um))
     .then(
       () => true,
@@ -553,8 +553,8 @@ function dadosCarrega() {
         const a = document.activeElement,
           dig = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
         if (!dig && !$('#modalroot').innerHTML) {
-          if (view === 'oficina') renderOficina();
-          else if (view === 'ficha' && abaDaFicha === 'magias') renderFicha();
+          if (view === 'oficina') desenhaOficina();
+          else if (view === 'ficha' && abaDaFicha === 'magias') desenhaFicha();
         }
       }
       return ok;
@@ -626,7 +626,7 @@ function seguro(o, sub, n = 0) {
   }
   return o;
 }
-function sbLimpo(sb) {
+function supabaseComRepeticao(sb) {
   const P = o =>
     new Proxy(o, {
       get(t, k) {
@@ -673,7 +673,7 @@ function ligarNuvem(db, me) {
         horaNaNuvem[id] = r.updatedAt || 0;
         const l = fichas[id];
         if (!l || (r.updatedAt || 0) > (l.updatedAt || 0)) {
-          fichas[id] = norm(clone(r));
+          fichas[id] = arrumaFicha(clone(r));
           ch = true;
           if (id === idDaFichaAberta) curCh = true;
         }
@@ -700,8 +700,8 @@ function ligarNuvem(db, me) {
       }
       if (ch) {
         gravaNoAparelho();
-        if (view === 'inicio') renderHome();
-        else if (view === 'ficha' && curCh && Date.now() - ultimaEdicao > 4000) renderFicha();
+        if (view === 'inicio') desenhaListaDeFichas();
+        else if (view === 'ficha' && curCh && Date.now() - ultimaEdicao > 4000) desenhaFicha();
         else if ((view === 'sessoes' || view === 'sessao') && typeof mesaFichasAtualiza === 'function') mesaFichasAtualiza();
       }
     },
@@ -727,7 +727,7 @@ function ligarNuvem(db, me) {
       if (ch) {
         gravaCriacoes();
         registraCriacoes();
-        if (view === 'oficina') renderOficina();
+        if (view === 'oficina') desenhaOficina();
       }
     },
     () => {}
@@ -835,8 +835,8 @@ async function iniciaSupabase() {
   if (!N || !N.url || !N.chave || (window.claude && claude.use)) return marcaVisitante(false);
   $('#contaBtn').hidden = false;
   try {
-    const lib = window.__supaMock || (await supabaseLib());
-    SUPABASE = sbLimpo(
+    const lib = window.__supaMock || (await bibliotecaDoSupabase());
+    SUPABASE = supabaseComRepeticao(
       lib.createClient(
         String(N.url)
           .trim()
@@ -887,7 +887,7 @@ function entrouSupabase(u) {
   if (typeof marcaVisitante === 'function') marcaVisitante(false);
   if (criacaoPendente)
     setTimeout(() => {
-      if (criacaoPendente) crAbre(...criacaoPendente);
+      if (criacaoPendente) abreCriacaoRecebida(...criacaoPendente);
     }, 600);
   contaPinta();
   PFpuxa();
@@ -898,9 +898,9 @@ function entrouSupabase(u) {
   } catch (e) {}
   if (sid)
     abreMesa(sid, view === 'sessao' || view === 'sessoes').then(() => {
-      if (view === 'sessao' || view === 'sessoes') renderSessao();
+      if (view === 'sessao' || view === 'sessoes') desenhaMesa();
     });
-  else if (view === 'sessao' || view === 'sessoes') renderSessao();
+  else if (view === 'sessao' || view === 'sessoes') desenhaMesa();
   // quem tem conta começa na página principal da Forja (30-telas/015-hub), a menos que o endereço peça outra tela
   if (!location.hash.slice(1) || view === 'entrada') vaiPara('hub');
   else if (view === 'hub') renderHub();

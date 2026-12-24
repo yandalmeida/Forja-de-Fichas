@@ -115,7 +115,7 @@ function cyberpunkChama(nome, args) {
   return undefined;
 }
 /* a ficha avisa que está carregando e só se desenha se a pessoa ainda estiver nela quando o módulo chegar */
-function cpRenderFicha() {
+function cpDesenhaFicha() {
   const alvo = FICHA_RAPIDA.ab ? $('#fichaRapB') : $('#v-ficha');
   const aviso = texto => {
     if (alvo) alvo.innerHTML = `<div class="card"><p class="mute" style="margin:0">${texto}</p></div>`;
@@ -123,7 +123,7 @@ function cpRenderFicha() {
   const aindaNaFicha = () => (view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && ehCpr(fichaAberta());
   aviso('Carregando o conteúdo do Cyberpunk…');
   carregaCyberpunk().then(
-    () => aindaNaFicha() && renderFicha(),
+    () => aindaNaFicha() && desenhaFicha(),
     () => aindaNaFicha() && aviso('Não deu para baixar o conteúdo do Cyberpunk. Confira a conexão e tente de novo.')
   );
 }
@@ -277,4 +277,4 @@ function cwPacoteDoPapel(...a) {
 function cwPedeEspecialidade(...a) {
   return cyberpunkChama('cwPedeEspecialidade', a);
 }
-/* exported carregaCyberpunk, cpEhArmaDeArea, cpArmaEncrava, cpArmaExtrasAtaque, cpArmaTipo, cpArmasDoVeiculo, cpQuemAtaca, cpBaseDaPericia, cpBrigaDano, cpBotaoHTML, cpCoberturaEntre, cpDivideEmColunas, cpConfirma, cpCustoDaHabilidade, cpDvDoAlcance, cpDvDaRajada, cpLeDano, cpDanoRolaTexto, cpDepoisDoClique, cpEhPecaBase, cpFonteLiberada, cpGastaAtaque, cpGranadasComoArmas, cpGranSelecionadoHTML, cpCampoHTML, cpModosDeDisparo, cpMostraRolagem, cpEfeitoDaMunicao, cpNetCaixa, cpNetCarnalNaRodada, cpNetComecaAPor, cpNomadeHTML, cpPelaNet, cpQuadradosAte, cpRascunhoLimpa, cpRedeArmasHTML, cpRedeResolve, cpReforcoTabelaHTML, cpRenderFicha, cpCaixaDaPeca, cpPontosGastosDoSolo, cpTemKit, cpTokenListaHTML, cpVeiculoGastaMunicao, cpVeiculoHTML, cpNomeSimples, cwLinhaDaPericia, cwLinhasDePericia, cwNivelMinimo, cwNomeDaOpcao, cwPacoteDoPapel, cwPedeEspecialidade */
+/* exported carregaCyberpunk, cpEhArmaDeArea, cpArmaEncrava, cpArmaExtrasAtaque, cpArmaTipo, cpArmasDoVeiculo, cpQuemAtaca, cpBaseDaPericia, cpBrigaDano, cpBotaoHTML, cpCoberturaEntre, cpDivideEmColunas, cpConfirma, cpCustoDaHabilidade, cpDvDoAlcance, cpDvDaRajada, cpLeDano, cpDanoRolaTexto, cpDepoisDoClique, cpEhPecaBase, cpFonteLiberada, cpGastaAtaque, cpGranadasComoArmas, cpGranSelecionadoHTML, cpCampoHTML, cpModosDeDisparo, cpMostraRolagem, cpEfeitoDaMunicao, cpNetCaixa, cpNetCarnalNaRodada, cpNetComecaAPor, cpNomadeHTML, cpPelaNet, cpQuadradosAte, cpRascunhoLimpa, cpRedeArmasHTML, cpRedeResolve, cpReforcoTabelaHTML, cpDesenhaFicha, cpCaixaDaPeca, cpPontosGastosDoSolo, cpTemKit, cpTokenListaHTML, cpVeiculoGastaMunicao, cpVeiculoHTML, cpNomeSimples, cwLinhaDaPericia, cwLinhasDePericia, cwNivelMinimo, cwNomeDaOpcao, cwPacoteDoPapel, cwPedeEspecialidade */

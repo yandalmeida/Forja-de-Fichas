@@ -323,7 +323,7 @@ async function salvaDadosDoToken(t, patch, extra) {
   desenhaMapaTokens();
   setTimeout(() => {
     MAPA.selH = '';
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
   }, 0);
   {
     const p = {},
@@ -359,7 +359,7 @@ const desenhaDesfazerDoMestre = () => {
   DESFAZER_DO_MESTRE.rt = setTimeout(() => {
     if (SESSAO) {
       desenhaIniciativa();
-      if (MAPA.grp === 'cmb') renderSessaoBar();
+      if (MAPA.grp === 'cmb') desenhaBarraDaMesa();
     }
   }, 60);
 };
@@ -541,7 +541,7 @@ function desfazerFicha0(S_) {
     salvaFicha(f);
     const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(f);
-    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
     desenhaMapaTokens();
     return;
   }
@@ -556,7 +556,7 @@ function desfazerFicha0(S_) {
   salvaFicha(f);
   const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   desenhaMapaTokens();
   mostraRolagem({
     label: SESSAO.souMestre ? 'Desfeito' : 'O mestre desfez uma mudança',
@@ -564,7 +564,7 @@ function desfazerFicha0(S_) {
     det: `${esc(f.nome || '')}: ${f.pv.atual}/${c.pv} PV${f.pv.temp ? ' (+' + f.pv.temp + ' temp.)' : ''}`
   });
 }
-function desfResolve() {
+function resolveDesfeitos() {
   const M = SESSAO.souMestre,
     fe = jaResolvidos(),
     agora = Date.now();
@@ -614,7 +614,7 @@ function mapaImersivo(on) {
       document.exitFullscreen().catch(() => {});
     }
   } catch (e) {}
-  renderSessaoBar();
+  desenhaBarraDaMesa();
   MAPA.vw.ok = false;
   setTimeout(enquadraMapa, 60);
   setTimeout(enquadraMapa, 400);
@@ -682,8 +682,8 @@ document.addEventListener('keydown', e => {
 
 /* ---- objetos da mesa (sessao_objs): iniciativa, áreas... ---- */
 /* o que quase não muda chega na hora pelo tempo real; a conferência de rotina só baixa tudo de novo a cada 5 minutos */
-const MO_FIXO = ['cand', 'muro', 'luz', 'tp', 'des', 'cena', 'dia', 'enc', 'andar'];
-async function moCarrega() {
+const TIPOS_QUE_FICAM = ['cand', 'muro', 'luz', 'tp', 'des', 'cena', 'dia', 'enc', 'andar'];
+async function carregaObjetosDaMesa() {
   if (!SESSAO || OBJETOS_DA_MESA.off || OBJETOS_DA_MESA.busy) return;
   OBJETOS_DA_MESA.busy = true;
   const sid = SESSAO.id,
@@ -691,7 +691,7 @@ async function moCarrega() {
   let r;
   try {
     const q = SUPABASE.from('sessao_objs').select('id,sessao,tipo,dono,oculto,dados').eq('sessao', sid);
-    r = await (leve ? q.not('tipo', 'in', '(' + MO_FIXO.join(',') + ')') : q);
+    r = await (leve ? q.not('tipo', 'in', '(' + TIPOS_QUE_FICAM.join(',') + ')') : q);
   } catch (e) {
     OBJETOS_DA_MESA.busy = false;
     return;
@@ -710,10 +710,10 @@ async function moCarrega() {
   (r.data || []).forEach(o => {
     if (objetoApagado(o.id)) return;
     vis.add(o.id);
-    moRecebe(o);
+    recebeObjetoDaMesa(o);
   });
   [...OBJETOS_DA_MESA.m.keys()].forEach(id => {
-    if (!vis.has(id) && !movimentoVale(id) && !(leve && MO_FIXO.includes((OBJETOS_DA_MESA.m.get(id) || {}).tipo))) OBJETOS_DA_MESA.m.delete(id);
+    if (!vis.has(id) && !movimentoVale(id) && !(leve && TIPOS_QUE_FICAM.includes((OBJETOS_DA_MESA.m.get(id) || {}).tipo))) OBJETOS_DA_MESA.m.delete(id);
   });
   if (!leve) {
     OBJETOS_DA_MESA.full = Date.now();
@@ -721,13 +721,13 @@ async function moCarrega() {
   }
   desenhaObjetos();
 }
-function moPassa() {
+function passaObjetosDaMesa() {
   if (!SESSAO || OBJETOS_DA_MESA.off) return;
   cpCombateResolve();
   reacaoMostra();
   ajudaSobra();
   concentracaoVigia();
-  if (Date.now() - OBJETOS_DA_MESA.last > (MAPA.rt ? 15000 : 5000)) moCarrega();
+  if (Date.now() - OBJETOS_DA_MESA.last > (MAPA.rt ? 15000 : 5000)) carregaObjetosDaMesa();
 }
 function desenhaObjetos() {
   OBJETOS_DA_MESA.ver = (OBJETOS_DA_MESA.ver || 0) + 1;
@@ -740,7 +740,7 @@ function desenhaObjetos() {
     }
   }
   desenhaDiario();
-  if (SESSAO && !OBJETOS_DA_MESA.off) desfResolve();
+  if (SESSAO && !OBJETOS_DA_MESA.off) resolveDesfeitos();
   danoResolve();
   salvaguardaResolve();
   cpCombateResolve();
@@ -795,10 +795,10 @@ let relogioDosMovimentos = 0;
 const movimentoConfere = () => {
   clearTimeout(relogioDosMovimentos);
   relogioDosMovimentos = setTimeout(() => {
-    if (SESSAO && !OBJETOS_DA_MESA.off) moCarrega();
+    if (SESSAO && !OBJETOS_DA_MESA.off) carregaObjetosDaMesa();
   }, ESPERA_DA_GRAVACAO + 300);
 };
-function moRecebe(o) {
+function recebeObjetoDaMesa(o) {
   if (o.oculto && SESSAO && !SESSAO.souMestre && o.dono !== usuarioLogado.id) {
     OBJETOS_DA_MESA.m.delete(o.id);
     return;
@@ -895,7 +895,7 @@ async function gravaObjeto(o) {
     erroNoObjeto({ message: 'sessao_objs' });
     return false;
   }
-  if (MAPA.and && !MAPA.andN && !OBJETOS_DA_MESA.m.has(o.id) && AND_T.includes(o.tipo) && o.dados && o.dados.and === undefined)
+  if (MAPA.and && !MAPA.andN && !OBJETOS_DA_MESA.m.has(o.id) && TIPOS_POR_ANDAR.includes(o.tipo) && o.dados && o.dados.and === undefined)
     o.dados = { ...o.dados, and: MAPA.and };
   anotaObjeto(o.id, o);
   const ex = OBJETOS_DA_MESA.m.has(o.id);
@@ -1017,7 +1017,7 @@ async function iniciativaAvanca(dir) {
         morto =
           regraLigada('efx') &&
           T.length &&
-          T.every(t => pcMorto(t) || (!t.membro && (condicoesDe(t).includes('morto') || (+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0))));
+          T.every(t => personagemMorto(t) || (!t.membro && (condicoesDe(t).includes('morto') || (+(t.dados || {}).max > 0 && +(t.dados || {}).hp === 0))));
       if (morto && k < L.length - 1) {
         if (novo) await efeitosNoTurno(pr, 'ini', volta);
         pula.push(pr.dados.n);
@@ -1025,7 +1025,7 @@ async function iniciativaAvanca(dir) {
       }
       const J = objetoDaIniciativa();
       if (!J) return;
-      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r, tt, tf, pvp: pvpAuto() } });
+      await gravaObjeto({ ...J, dados: { ...J.dados, vez: pr.id, vp: lugarNaFila(pr), r, tt, tf, pvp: pvpPelosLados() } });
       if (novo) {
         monstroInicio(pr);
         await efeitosNoTurno(pr, 'ini', volta);
@@ -1084,20 +1084,20 @@ function combateAnuncia() {
   if (!md) {
     COMBATE.reac = false;
   }
-  renderSessaoBar();
+  desenhaBarraDaMesa();
 }
 const nomeDoGrupo = t =>
   String(infoDoToken(t).nome || '')
     .replace(/\s*(#?\d+|\([^)]*\)|[A-Z])$/, '')
     .trim() || 'Grupo';
 const textoDoGrupo = (b, n) => (n > 1 ? b + ' ×' + n : b).slice(0, 60);
-const COMBATE_GRP = [
+const GRUPOS_DE_REGRAS = [
   ['Turno', ['eco', 'lim', 'par', 'opo', 'len', 'rec']],
   ['Ataques e defesas', ['sit', 'alc', 'van', 'luz', 'flq', 'rea', 'aju']],
   ['Efeitos', ['sva', 'zon', 'efx']],
   ['Iniciativa', ['grp', 'pvp']]
 ];
-const COMBATE_OPCOES = [
+const OPCOES_DO_COMBATE = [
   ['par', '🧱 Paredes seguram', 'Jogadores não atravessam paredes nem portas fechadas ao mover o token'],
   ['luz', '🌑 Escuridão e névoa', 'Sem enxergar o alvo, o ataque tem desvantagem; sem ser visto, vantagem. Usa as luzes ' + 'do mapa e a visão no escuro'],
   ['flq', '⚔ Flanquear', 'Regra opcional: vantagem corpo a corpo quando você e um aliado estão em lados opostos do inimigo'],
@@ -1272,13 +1272,13 @@ function iniciativaHTML() {
           ` vantagens e efeitos</small>`) +
         (`</button>` +
           (trava
-            ? COMBATE_GRP.map(([g, ks0]) => {
+            ? GRUPOS_DE_REGRAS.map(([g, ks0]) => {
                 const ks = mesaEhCyberpunk(SESSAO) ? ks0.filter(q => ['eco', 'lim', 'par', 'luz', 'grp', 'pvp'].includes(q)) : ks0;
                 return ks.length
                   ? `<h4 class="cfgt">${g}</h4><div class="cfgl sw">` +
                       ks
                         .map(q => {
-                          const [k, n, tt] = COMBATE_OPCOES.find(x => x[0] === q),
+                          const [k, n, tt] = OPCOES_DO_COMBATE.find(x => x[0] === q),
                             l = regraMarcada(k);
                           return (
                             `<button class="cfgi" data-a="cbopt" data-v="${k}" aria-pressed="${l}"><b>${n}</b><i class="lig" aria-label="${l ? 'Ligado' : 'Desligado'}">` +
@@ -1707,7 +1707,7 @@ function iniciativaDoToken(t) {
     };
   }
   const mon = t.dados && t.dados.mon,
-    h = mon ? { ...MON0(), ...mon, at: { ...MON0().at, ...(mon.at || {}) } } : null,
+    h = mon ? { ...monstroVazio(), ...mon, at: { ...monstroVazio().at, ...(mon.at || {}) } } : null,
     R_ = rolaIniciativa(h ? iniciativaDoMonstro(h) : 0, false, t);
   return {
     o: { id: 'ie-' + t.id, tipo: 'ie', oculto: !!t.oculto, dados: { n: infoDoToken(t).nome, v: R_.v, d: h ? modificadorDoMonstro(h, 'des') : 0, tok: t.id } },
@@ -1716,7 +1716,7 @@ function iniciativaDoToken(t) {
 }
 function desenhaIniciativa() {
   if (typeof combateAcabouNaMinhaFicha === 'function') combateAcabouNaMinhaFicha(); // 40-ficha/195
-  if (MAPA.sel) desenhaMapaSelecionado();
+  if (MAPA.sel) desenhaPainelDoToken();
   const b = $('#mpIni');
   if (!b) return;
   const ae = document.activeElement;
@@ -1758,7 +1758,7 @@ function iniciativaAnuncia() {
   COMBATE.pend = null;
   if (MAPA.dnPend) MAPA.dnPend.ok = 1;
   desenhaIniciativa();
-  renderSessaoBar();
+  desenhaBarraDaMesa();
   setTimeout(limpaPreparada, 600);
   piscarPassa(vAnt ? String(vAnt).split('|')[0] : null, I && I.dados.on ? I.dados.vez : null);
   if (!v || !SESSAO) return;
@@ -1767,7 +1767,7 @@ function iniciativaAnuncia() {
   if (ehMinhaVez()) COMBATE.reac = false;
   if (e && e.dados.u === usuarioLogado.id)
     setTimeout(() => {
-      if (ehMinhaVez()) mortePrompt();
+      if (ehMinhaVez()) pedeSalvaguardaDeMorte();
     }, 900);
   if (e && e.dados.u === usuarioLogado.id && gavetaDaMesa() && $('#mapa')) faixaSuaVez(I.dados.r || 1);
   else if (e && e.dados.u === usuarioLogado.id)

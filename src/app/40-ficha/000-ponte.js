@@ -5,10 +5,10 @@
    Quando o módulo carrega, troca cada uma pela de verdade (fim do módulo). Fora de uso (nunca: sem a ficha baixada, a provisória carrega o módulo e chama a de verdade em seguida), as que não estão em
    FICHA_SEMPRE não fazem nada. */
 const FICHA_SEMPRE = new Set([
-  'renderFicha',
+  'desenhaFicha',
   'abreFichaRapida',
   'desenhaSubida',
-  'desenhaCatalogo',
+  'desenhaCatalogoDeMagias',
   'desenhaEscolhaDeTalento',
   'desenhaPericiasNovas',
   'desenhaEditorDeTransformacao',
@@ -274,8 +274,8 @@ function abreFichaRapida(...a) {
 function edicaoDasInvocacoes(...a) {
   return fichaChama('edicaoDasInvocacoes', a);
 }
-function desenhaCatalogo(...a) {
-  return fichaChama('desenhaCatalogo', a);
+function desenhaCatalogoDeMagias(...a) {
+  return fichaChama('desenhaCatalogoDeMagias', a);
 }
 function desenhaSubida(...a) {
   return fichaChama('desenhaSubida', a);
@@ -286,4 +286,4 @@ function desenhaPericiasNovas(...a) {
 function desenhaEditorDeTransformacao(...a) {
   return fichaChama('desenhaEditorDeTransformacao', a);
 }
-/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogo, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */
+/* exported carregaFicha, abateAvisa, abateRecebe, areaDaMagia, menuDeConjurar, combateAcabouNaMinhaFicha, condicaoResolve, conjuraMagia, formaNoToken, abreFichaRapida, edicaoDasInvocacoes, desenhaCatalogoDeMagias, desenhaSubida, desenhaPericiasNovas, desenhaEditorDeTransformacao */

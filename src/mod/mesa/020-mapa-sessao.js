@@ -232,7 +232,7 @@ async function mapaSub() {
             marcaApagado(id);
             OBJETOS_DA_MESA.m.delete(id);
           }
-        } else if (p.new && p.new.id && !objetoApagado(p.new.id)) moRecebe(p.new);
+        } else if (p.new && p.new.id && !objetoApagado(p.new.id)) recebeObjetoDaMesa(p.new);
         desenhaObjetos();
       })
       .on('broadcast', { event: 'obj' }, ({ payload: p }) => {
@@ -316,14 +316,14 @@ async function mapaSub() {
         desenhaMapaTokens();
       });
     MAPA.ch = ch;
-    ch.on('broadcast', { event: 'ver' }, ({ payload: p }) => verOuve(p)).on('broadcast', { event: 'ver?' }, () => verDiz());
+    ch.on('broadcast', { event: 'ver' }, ({ payload: p }) => verOuve(p)).on('broadcast', { event: 'ver?' }, () => avisaMinhaVersao());
     ch.subscribe(st => {
       if (MAPA.ch === ch) {
         if (st !== 'SUBSCRIBED') OBJETOS_DA_MESA.full = 0;
         MAPA.rt = st === 'SUBSCRIBED';
         if (MAPA.rt) {
           if (TV) mandaParaMesa('tv?', {});
-          verDiz();
+          avisaMinhaVersao();
           mandaParaMesa('ver?', {});
         }
       }
@@ -380,7 +380,7 @@ async function carregaMeta() {
   if (r.error) {
     if (ehTabelaFaltando(r.error)) {
       MAPA.off = true;
-      if (view === 'sessao' && abaDaSessao === 'mapa') renderSessao();
+      if (view === 'sessao' && abaDaSessao === 'mapa') desenhaMesa();
     }
     return;
   }
@@ -443,7 +443,7 @@ async function carregaTokens() {
   if (r.error) {
     if (ehTabelaFaltando(r.error)) {
       MAPA.off = true;
-      if (view === 'sessao' && abaDaSessao === 'mapa') renderSessao();
+      if (view === 'sessao' && abaDaSessao === 'mapa') desenhaMesa();
     }
     return;
   }

@@ -409,10 +409,10 @@ const cpImportaNumero = v => {
 };
 function cpPdfCampos(D) {
   const V = n => {
-      const c = D.c[telaDeImportar.M.pk_(n)];
+      const c = D.c[telaDeImportar.M.soLetrasENumeros(n)];
       return c ? String(c.v).trim() : '';
     },
-    M = n => !!D.marca[telaDeImportar.M.pk_(n)],
+    M = n => !!D.marca[telaDeImportar.M.soLetrasENumeros(n)],
     nv = n => {
       const m = V(n).match(/^\s*(\d{1,2})\s*$/);
       return m ? +m[1] : null;
@@ -696,7 +696,7 @@ function cpPdfEntende(D) {
     return FC;
   }
   const chuvaNeon = Object.values(D.c).map(c => [cpNomeSimples(c.n).replace(/[^a-z0-9]/g, ''), String(c.v)]),
-    L = telaDeImportar.M.piLinhas(D.t).map(g => g.s),
+    L = telaDeImportar.M.linhasDoPdf(D.t).map(g => g.s),
     LN = L.map(cpNomeSimples),
     O = { at: {}, per: {}, perE: [], achou: 0 };
   const num = v => {
@@ -987,10 +987,10 @@ Object.assign(act, {
       if ([...O.armas.map(a => a.k), ...O.cyber.map(y => y.k)].some(k => (CPR.SRC || {})[k] === 'cemk')) cp.fontes = ['core', 'cemk'];
       cp.fluxo = { ...cpImportaPapelFluxo(cp.papel, O.papelNt), ...O.fluxo };
     }
-    const f = norm({ id: uid(), sis: 'cpr', nome: ($('#cpi-nome').value || '').trim() || 'Importado', cp });
+    const f = arrumaFicha({ id: uid(), sis: 'cpr', nome: ($('#cpi-nome').value || '').trim() || 'Importado', cp });
     if (O.molde && O.hum != null) {
       f.cp.humOutro = cpCalcula(f).hum - O.hum;
-      cpNorm(f);
+      cpArrumaFicha(f);
     }
     if (O.pv != null) f.pv.atual = Math.min(cpCalcula(f).pv, O.pv);
     fechaJanela();

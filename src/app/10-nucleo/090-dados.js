@@ -10,7 +10,7 @@ document.addEventListener(
       return;
     }
     if (e.target.classList && e.target.classList.contains('pvmax')) {
-      if (e.target.hasAttribute('data-cg')) cargaOpen = e.target.open;
+      if (e.target.hasAttribute('data-cg')) cargaAberta = e.target.open;
       else janelaDePvAberta = e.target.open;
     }
   },
@@ -188,7 +188,7 @@ function rolaD20(label, bonus, extra) {
       .join('<br>');
     setTimeout(() => {
       if (src && economiaLigada(src) && ehAVezDoToken(src) && jogoDePes(infoDoToken(src).f)) {
-        const L = alv.filter(t => metrosEntre(src, t) <= alcDe(src) + 0.01).map(t => t.id);
+        const L = alv.filter(t => metrosEntre(src, t) <= temArmaDeAlcance(src) + 0.01).map(t => t.id);
         if (L.length) gravaEconomia(src, { fe: [...new Set([...(economiaDe(src).fe || []), ...L])] });
       }
       efeitosDeQuemAtacou(src, alv, false);
@@ -336,7 +336,7 @@ function packChips(packs, sis, a) {
       ['Homebrew (não oficial)', L.filter(p => seloDe(p) === 'hb')]
     ];
   return (
-    `<div class="packs"><div class="row" style="gap:8px"><span class="mute" style="font-size:14px">Livros extras:</span>${allBtn(packs, sis, a + 'all')}<button` +
+    `<div class="packs"><div class="row" style="gap:8px"><span class="mute" style="font-size:14px">Livros extras:</span>${botaoDeTodos(packs, sis, a + 'all')}<button` +
     ` class="chip" style="font-weight:800;border-style:dashed" data-a="${a}all" data-v="of">Só os oficiais</button>` +
     `</div>${G.map(([n, P], i) => {
       const q = P.filter(p => packs.includes(p)).length;
@@ -348,13 +348,13 @@ function packChips(packs, sis, a) {
     }).join('')}</div>`
   );
 }
-function allBtn(packs, sis, a) {
+function botaoDeTodos(packs, sis, a) {
   const all = livrosDaEdicao(sis).every(p => packs.includes(p));
   return `<button class="chip" style="font-weight:800;border-style:dashed" data-a="${a}" data-v="${all ? 0 : 1}">${all ? 'Desmarcar todos' : 'Selecionar todos'}</button>`;
 }
 /* Inspiração de Bardo: o bardo dá o dado a um aliado (efeito com bi no token); o aliado soma depois de uma rolagem de d20 */
 let ultimaInspiracao = null;
-function biMeu() {
+function inspiracaoDeBardo() {
   const t = typeof tokenDaFichaAberta === 'function' && tokenDaFichaAberta();
   return (t && efeitosDoToken(t).find(e => e.bi)) || null;
 }
@@ -402,7 +402,7 @@ function mostraRolagem(r) {
     }${r.after ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm${r.after.errou ? ' ghost' : ' pri'}" data-a="dano">${r.after.kind === 'heal' ? 'Aplicar em mim' : r.after.kind === 'conc' || r.after.kind === 'sconc' ? `Teste de concentração (CD ${r.after.dc})` : r.after.errou ? 'Rolar dano mesmo assim' : 'Rolar dano' + (cr ? ' (crítico)' : '')}</button>` + `</div>` : ''}`;
   danoEsperando = r.after ? { ...r.after, crit: cr } : null;
   {
-    const bi = SESSAO && r.nat != null && typeof r.total === 'number' && biMeu();
+    const bi = SESSAO && r.nat != null && typeof r.total === 'number' && inspiracaoDeBardo();
     if (bi) {
       ultimaInspiracao = { l: r.label, t: r.total };
       const d = document.createElement('div');

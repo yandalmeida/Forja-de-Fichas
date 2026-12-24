@@ -1,6 +1,6 @@
 /* ---- novidades ----
    novidades.json: a atualização mais nova vem primeiro; o teste do catálogo exige uma entrada para cada APP_VER */
-const NOVIDADE_T = [
+const TIPOS_DE_NOVIDADE = [
   ['novo', '✨ Novo'],
   ['melhor', '⬆ Melhorias'],
   ['corrigido', '🔧 Correções']
@@ -64,7 +64,7 @@ async function desenhaNovidade() {
           h +
           (`<details${i < 3 || nova ? ' open' : ''}><summary><b>${esc(x.titulo)}</b>${nova ? '<span class="selo">Nova para você</span>' : ''}<small` +
             ` class="mute">${esc(x.v)}</small>` +
-            `</summary><div class="corpo">${NOVIDADE_T.filter(([k]) => (x[k] || []).length)
+            `</summary><div class="corpo">${TIPOS_DE_NOVIDADE.filter(([k]) => (x[k] || []).length)
               .map(([k, n]) => `<h3>${n}</h3><ul>${x[k].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`)
               .join('')}</div>` +
             `</details>`)
@@ -115,7 +115,7 @@ function verMostra() {
   requestAnimationFrame(() => b.classList.add('on'));
 }
 /* na mesa, cada app diz a sua versão; o mestre vê quem está com a página antiga */
-const verDiz = () => {
+const avisaMinhaVersao = () => {
   if (SESSAO && usuarioLogado && MAPA.ch) mandaParaMesa('ver', { u: usuarioLogado.id, v: APP_VER });
 };
 function verOuve(p) {
@@ -127,7 +127,7 @@ function verOuve(p) {
     VERSAO_NOVA.ult = 0;
     verConfere();
   }
-  if (novo && SESSAO && view === 'sessao' && abaDaSessao === 'mesa') renderSessao(true);
+  if (novo && SESSAO && view === 'sessao' && abaDaSessao === 'mesa') desenhaMesa(true);
 }
 const verAntigo = u => {
   const v = VERSAO_NOVA.outros.get(u);
@@ -136,7 +136,7 @@ const verAntigo = u => {
 setTimeout(verConfere, 15000);
 setInterval(() => {
   verConfere();
-  verDiz();
+  avisaMinhaVersao();
 }, 5 * 60000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden)
@@ -193,9 +193,9 @@ async function tokenApagar(ids) {
     if (fora.length) tiraDaIniciativa(fora);
   }
   desenhaMapaTokens();
-  desenhaMapaSelecionado();
+  desenhaPainelDoToken();
   if (typeof desenhaSelecao === 'function') desenhaSelecao();
-  renderSessaoBar();
+  desenhaBarraDaMesa();
   desfaz((L.length > 1 ? L.length + ' tokens removidos' : '“' + esc(infoDoToken(L[0]).nome || 'Token') + '” removido') + '.', async () => {
     const rows = back.map(t => {
       const o = { ...t };
@@ -218,10 +218,10 @@ async function tokenApagar(ids) {
     });
     entB.forEach(e => gravaObjeto(e));
     desenhaMapaTokens();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   });
 }
-const RO_OK = new Set([
+const ACOES_SO_LEITURA = new Set([
   'chatdock',
   'tab',
   'lermais',
@@ -271,7 +271,7 @@ const RO_OK = new Set([
 function roEscondeBotoes() {
   if (!soLeitura || !fichaAberta() || ehCpr(fichaAberta())) return;
   document.querySelectorAll('#v-ficha button[data-a]').forEach(el => {
-    if (!RO_OK.has(el.dataset.a)) el.disabled = true;
+    if (!ACOES_SO_LEITURA.has(el.dataset.a)) el.disabled = true;
   });
   document.querySelectorAll('#v-ficha label.btn').forEach(el => {
     if (el.querySelector('input[type=file]')) el.style.display = 'none';
@@ -281,7 +281,7 @@ aoIniciar(() => new MutationObserver(roEscondeBotoes).observe($('#v-ficha'), { c
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
-  if (soLeitura && view === 'ficha' && !RO_OK.has(b.dataset.a) && !b.closest('#modalroot .lg')) {
+  if (soLeitura && view === 'ficha' && !ACOES_SO_LEITURA.has(b.dataset.a) && !b.closest('#modalroot .lg')) {
     return;
   }
   const fn = act[b.dataset.a];
@@ -312,7 +312,7 @@ const setPath = (o, p, v) => {
   k.slice(0, -1).forEach(s => (x = x[s] = x[s] || {}));
   x[k[k.length - 1]] = v;
 };
-function onField(e, commit) {
+function campoMudou(e, commit) {
   const t = e.target;
   if (t.dataset.tfe !== undefined && transformacaoEditada) {
     transformacaoEditada[t.dataset.tfe] = t.value;
@@ -451,14 +451,14 @@ function onField(e, commit) {
   if (t.id === 'cmq' && catalogoDeMagias) {
     if (!commit) {
       catalogoDeMagias.q = t.value;
-      desenhaCatalogo();
+      desenhaCatalogoDeMagias();
     }
     return;
   }
   if ((t.id === 'cmc' || t.id === 'cmn') && catalogoDeMagias) {
     if (commit) {
       catalogoDeMagias[t.id === 'cmc' ? 'cl' : 'nv'] = t.value;
-      desenhaCatalogo();
+      desenhaCatalogoDeMagias();
     }
     return;
   }
@@ -467,7 +467,7 @@ function onField(e, commit) {
       const f = fichaAberta();
       f.magias[+t.dataset.mcls].cls = t.value;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -490,7 +490,7 @@ function onField(e, commit) {
       const f = fichaAberta();
       masmorraDe(f).c[t.dataset.mcc] = +t.value;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -499,7 +499,7 @@ function onField(e, commit) {
       const f = fichaAberta();
       masmorraDe(f).usados = +t.value || 0;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -508,7 +508,7 @@ function onField(e, commit) {
       const f = fichaAberta();
       f.formaSel = t.value === '' ? null : +t.value;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -517,7 +517,7 @@ function onField(e, commit) {
       const f = fichaAberta();
       f.man.pre = t.value;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -526,7 +526,7 @@ function onField(e, commit) {
       const f = fichaAberta();
       f.psi.foco = t.value;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -536,13 +536,13 @@ function onField(e, commit) {
       mx = +t.dataset.max;
     f.res[t.dataset.pool] = mx - Math.max(0, Math.min(mx, +t.value || 0));
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     return;
   }
   if (t.id === 'nota-q') {
     notaBusca = t.value;
     const pos = t.selectionStart;
-    renderFicha();
+    desenhaFicha();
     const n = $('#nota-q');
     if (n) {
       n.focus();
@@ -587,7 +587,7 @@ function onField(e, commit) {
       if (a) {
         a.kg = t.value === '' ? '' : Math.max(0, +t.value || 0);
         salvaFicha(f);
-        renderFicha();
+        desenhaFicha();
       }
     }
     return;
@@ -642,7 +642,7 @@ function onField(e, commit) {
       if (t.value) m.ab = t.value;
       else delete m.ab;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
       infoMagia(+t.dataset.mab);
     }
     return;
@@ -667,7 +667,7 @@ function onField(e, commit) {
       const c2 = calcula(f);
       if (f.pv.atual > c2.pv) f.pv.atual = c2.pv;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -688,7 +688,7 @@ function onField(e, commit) {
       f[t.dataset.defsel === 'arm' ? 'defArm' : 'defEsc'] = t.value;
       sincronizaDefesa(f);
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -697,14 +697,14 @@ function onField(e, commit) {
       const f = fichaAberta(),
         x = f.itens[+t.dataset.igrp];
       if (t.value === '__novo') {
-        renderFicha();
+        desenhaFicha();
         novoGrupoInvocacao('i:' + t.dataset.igrp);
         return;
       }
       if (t.value) x.grupo = t.value;
       else delete x.grupo;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -715,14 +715,14 @@ function onField(e, commit) {
         x = (k === 'w' ? f.armas : f.defesa)[+ix];
       if (!x) return;
       if (t.value === '__novo') {
-        renderFicha();
+        desenhaFicha();
         novoGrupoInvocacao(t.dataset.egrp);
         return;
       }
       if (t.value) x.grupo = t.value;
       else delete x.grupo;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
     return;
   }
@@ -744,10 +744,10 @@ function onField(e, commit) {
       const nw = calcula(f).pv;
       if (nw > old) f.pv.atual += nw - old;
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     } else {
       salvaFicha(f);
-      if (t.hasAttribute('data-h') && commit) renderFicha();
+      if (t.hasAttribute('data-h') && commit) desenhaFicha();
     }
     return;
   }
@@ -779,7 +779,7 @@ function onField(e, commit) {
     const nw = calcula(f).pv;
     if (nw > old) f.pv.atual += nw - old;
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   }
 }
 document.addEventListener('input', e => {
@@ -806,7 +806,7 @@ document.addEventListener('input', e => {
     p.textContent = n ? n + (n > 1 ? ' itens encontrados' : ' item encontrado') : 'Nenhum item encontrado';
     return;
   }
-  onField(e, false);
+  campoMudou(e, false);
 });
 document.addEventListener('change', e => {
   const id = e.target && e.target.id;
@@ -943,7 +943,7 @@ document.addEventListener('change', e => {
     try {
       localStorage.fichaOrd = e.target.value;
     } catch (x) {}
-    renderHome();
+    desenhaListaDeFichas();
     return;
   }
   if (e.target && e.target.dataset && e.target.dataset.mcal != null) {
@@ -974,7 +974,7 @@ document.addEventListener('change', e => {
     if (fl) fotoCarregar(fl);
     return;
   }
-  onField(e, true);
+  campoMudou(e, true);
 });
 /* enquadramento do retrato: f.fotoPos={x,y (foco em %),z (zoom 1..3),r (largura/altura da imagem)}; sem ele, centralizado */
 let fotoEnquadrada = null,

@@ -16,7 +16,7 @@ function movimentoDe(f) {
   if (TF && TF.paira && mv.voo) mv.paira = true;
   // Sintonia Totêmica da Águia (bárbaro de 2014, 14º): em fúria, voa no deslocamento normal (40-ficha/192)
   if (!TF && typeof sintoniaDaAguiaVoa === 'function' && sintoniaDaAguiaVoa(f)) mv.voo = Math.max(+mv.voo || 0, +especieDe(f).m || 9);
-  if (!TF && explHab(f) >= 6) {
+  if (!TF && ehExploradorHabil(f) >= 6) {
     const b = (+especieDe(f).m || 9) + 1.5;
     mv.nado = Math.max(+mv.nado || 0, b);
     mv.escal = Math.max(+mv.escal || 0, b);

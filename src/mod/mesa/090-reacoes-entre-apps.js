@@ -315,7 +315,9 @@ const salvaguardaDeCon = t => {
   const i = infoDoToken(t),
     c = t.membro && fichaDoMembro(t.membro).c;
   if (c) return c.sv.con + auraSalvaguardaBonus(t).v;
-  return i.mon ? salvaguardaDoMonstro({ ...MON0(), ...i.mon, at: { ...MON0().at, ...(i.mon.at || {}) } }, 'con') : +((t.dados || {}).sv || {}).con || 0;
+  return i.mon
+    ? salvaguardaDoMonstro({ ...monstroVazio(), ...i.mon, at: { ...monstroVazio().at, ...(i.mon.at || {}) } }, 'con')
+    : +((t.dados || {}).sv || {}).con || 0;
 };
 /* raiz = quem começou a conjurar: na regra 2024 já está gastando o espaço do turno */
 function podeContramagica(E, t, raiz) {
@@ -360,7 +362,7 @@ function opcoesDeContramagica(E) {
       (G && G.cd) ||
       8 +
         proficienciaDoDesafio(m.nd) +
-        Math.max(...['int', 'sab', 'car'].map(a => modificadorDoMonstro({ ...MON0(), ...m, at: { ...MON0().at, ...(m.at || {}) } }, a))),
+        Math.max(...['int', 'sab', 'car'].map(a => modificadorDoMonstro({ ...monstroVazio(), ...m, at: { ...monstroVazio().at, ...(m.at || {}) } }, a))),
     b = { sis, dc: cd, md: cd - 8 - proficienciaDoDesafio(m.nd), lv: 3, d: sis === '2014' ? 'até o 3º é automático' : 'salvaguarda de CON, CD ' + cd };
   const i = (m.re || []).findIndex((x, k) => /contram[áa]gica/i.test((x.n || '') + ' ' + (x.t || '')) && usoDisponivel(E, 're', k).ok);
   if (i >= 0) return [{ ...b, n: 'Contramágica', re: i }];
@@ -371,7 +373,7 @@ function opcoesDeContramagica(E) {
 function gastaReacaoNaFicha(f, o, semSlot) {
   if (!(semSlot && (o.modo === 'slot' || o.modo === 'pact'))) gastaMagia(f, o);
   salvaFicha(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
 }
 function cmUsa(x, o, resp) {
   const E = MAPA.toks.get(x.e),
@@ -609,7 +611,7 @@ function ajudaUsa(x, o, resp) {
     f.res[o.res] = (+f.res[o.res] || 0) + (o.rq || 1);
   }
   salvaFicha(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   resp({ v: r.v, tx: r.tx, n: o.n, ...(r.cr0 ? { cr0: 1 } : {}) });
   if (o.prot && t) pedeCondicoes([t.id], [], 'Proteção de ' + infoDoToken(E).nome, { src: E.id, ac: -1, n: 1, q: 'ini', anc: 'src' });
   if (o.toma) {
@@ -848,7 +850,7 @@ function monstroMagiaVai(t, m, G, x, d, ar, ant) {
       A_ = al.length ? al : cura ? [t.id] : [];
     try {
       const r = rolaExpressao(dm);
-      if (A_.length) MAPA.dnPend = { alvos: A_, v: r.total, ...(cura ? { cura: 1, tipo: '' } : { tipo: tipoFl(tipo, 'ms') }), de: x.n };
+      if (A_.length) MAPA.dnPend = { alvos: A_, v: r.total, ...(cura ? { cura: 1, tipo: '' } : { tipo: comMarcaNoTipo(tipo, 'ms') }), de: x.n };
       mostraRolagem({ label: nome + ' · ' + lab + (cura ? ' · cura' : ''), total: r.total, det: r.det, aplica: A_.length > 0 });
     } catch (e) {}
     return;
@@ -988,7 +990,7 @@ function desenhaMapaObjetos() {
           ` font-family="system-ui,sans-serif" font-weight="800">${d.z && d.z.n ? esc(d.z.n) + ' · ' : ''}${G.lab}</text>`)
       );
     }).join('');
-  notasRender();
+  desenhaNotas();
   const ch = [...na].join() !== [...(MAPA.naArea || [])].join();
   MAPA.naArea = na;
   if (ch) document.querySelectorAll('#mapaToks .tok').forEach(el => el.classList.toggle('naarea', na.has(el.dataset.tok)));

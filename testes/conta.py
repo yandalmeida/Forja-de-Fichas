@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
     s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
-    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'guerreiro','n':5},{'c':'mago','n':5}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
     f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     P.click('[data-a=pfreset]');W(200);ok('volta ao padrao',E(P,"getComputedStyle(document.body).backgroundColor")==base)
     E(P,"PERFIL.tema={cor:'custom',hex:'#fff;}*{display:none'};aplicaPerfil()");ok('cor estranha nao quebra a pagina',E(P,"getComputedStyle(document.body).display")!='none')
     for w_ in(1560,1100,390,340):
-        P.set_viewport_size({'width':w_,'height':844});E(P,"PERFIL={dono:'ana'};aplicaPerfil();renderConta()");W(150);ok('sem rolagem lateral em %d'%w_,E(P,'document.documentElement.scrollWidth')<=w_,E(P,'document.documentElement.scrollWidth'))
+        P.set_viewport_size({'width':w_,'height':844});E(P,"PERFIL={dono:'ana'};aplicaPerfil();desenhaConta()");W(150);ok('sem rolagem lateral em %d'%w_,E(P,'document.documentElement.scrollWidth')<=w_,E(P,'document.documentElement.scrollWidth'))
     P.screenshot(path=os.path.join(SAIDA,'conta.png'),full_page=True);G.set_viewport_size({'width':1400,'height':900});E(G,"vaiPara('conta')");W(400);G.screenshot(path=os.path.join(SAIDA,'conta_pc.png'),full_page=True)
     ok('sem erros de pagina',not errs,errs);print(F);b.close()
 sys.exit(1 if F[1] else 0)

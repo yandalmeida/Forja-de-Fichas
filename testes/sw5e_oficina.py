@@ -56,7 +56,7 @@ with sync_playwright() as p:
     ok('tabelas aparecem nos dois modos', 'SW tab' in g.inner_text('#v-oficina'))
     E("act.oftipo({dataset:{v:'mon'}})"); W(200); t = g.inner_text('#v-oficina')
     ok('inimigos: só os do SW5e, com o bestiário do SW5e para copiar', 'SW mon' in t and 'DnD mon' not in t, t[:400])
-    E("carregaBestiarioSw()"); W(800); E("renderOficina()"); W(200)
+    E("carregaBestiarioSw()"); W(800); E("desenhaOficina()"); W(200)
     ok('botão do bestiário do SW5e', 'Bestiário do SW5e' in g.inner_text('#v-oficina'))
     E("act.srdcopia({dataset:{id:'sw5e_trooper_flame'}})"); W(200)
     ok('copiar um inimigo do bestiário cria um inimigo do SW5e', E("Object.values(CRIACOES).some(h=>h.nome==='Soldado Lança-Chamas'&&h.mundo==='sw5e')"), E("[!!monstrosDoModo()['sw5e_trooper_flame'],JSON.stringify(Object.values(CRIACOES).filter(h=>h.tipo==='mon').map(h=>[h.nome,h.mundo]))].join()"))

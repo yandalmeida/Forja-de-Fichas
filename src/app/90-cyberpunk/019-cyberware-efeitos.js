@@ -37,7 +37,7 @@ function cpCyberContagem(ficha) {
 }
 
 /* ---------- TCO ---------- */
-function cpCyberTco(ficha) {
+function cpTcoDoCyber(ficha) {
   const base = +ficha.cp.at.tco || 0;
   const tem = cpCyberContagem(ficha);
   const enxertos = tem.enxerto || 0;
@@ -92,7 +92,7 @@ function cpCyberArmaDoItem(item) {
   };
 }
 
-/* chamada pelo cpNorm: cyberware novo põe a arma e a armadura subdérmica na ficha (uma vez por item; marca item.fx) */
+/* chamada pelo cpArrumaFicha: cyberware novo põe a arma e a armadura subdérmica na ficha (uma vez por item; marca item.fx) */
 function cpCyberAplicaNovos(cp) {
   (cp.cyber || []).forEach(item => {
     if (item.fx) return;

@@ -116,9 +116,9 @@ document.addEventListener('drop', e => {
   if (!id) return;
   e.preventDefault();
   moverParaPasta(id, z.dataset.ofdrop);
-  renderOficina();
+  desenhaOficina();
 });
-function renderOficina() {
+function desenhaOficina() {
   if (modoDoSite() === 'cpr') return cpOficina();
   tiposDoModo();
   const sw = modoDoSite() === 'sw5e';

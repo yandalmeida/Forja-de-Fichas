@@ -33,7 +33,7 @@ async function efeitosNoTurnoSemZonas(ent, q, volta) {
     if (mud || sai.length) {
       t.dados = { ...t.dados, efs: N };
       const p = sai.length
-        ? efeitoTiraPat(
+        ? tiraPatamarDoEfeito(
             t,
             sai.map(e => e.id)
           )
@@ -106,7 +106,7 @@ function efeitoSalvaguardaResolve() {
     });
 }
 /* concentração perdida encerra os efeitos ligados a ela */
-const CVI = new Set();
+const concentracoesVistas = new Set();
 /* o app de quem conjurou sabe na hora que a concentração mudou */
 const avisosDeQueda = new Set(),
   concentracoesSoltas = new Map(); /* efeito que já mandei tirar; tenta de novo depois de 5 s se ainda estiver lá */
@@ -122,7 +122,7 @@ function cuidaDaMinhaConcentracao() {
     salvaFicha(f);
     const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(f);
-    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
     desenhaMapaTokens();
     avisaNaMesa('🎯 Você está ' + nomeDaCondicao(incapacitadoPor(mt)).toLowerCase() + ': a concentração em ' + esc(n) + ' acabou.');
   }
@@ -186,10 +186,10 @@ function concentracaoVigia() {
         i = s && infoDoToken(s),
         viva = !!i && (i.f ? !e.mag || i.f.conc === e.mag : i.cond.includes('concentrando'));
       if (viva) {
-        CVI.add(e.id);
+        concentracoesVistas.add(e.id);
         return false;
       }
-      return CVI.has(e.id) || Date.now() - (+e.ts || 0) > 90000;
+      return concentracoesVistas.has(e.id) || Date.now() - (+e.ts || 0) > 90000;
     });
     if (fora.length) {
       tiraEfeito(
@@ -216,7 +216,7 @@ function efeitoFimCombate() {
     n += c.length;
     salvaDadosDoToken(t, {
       ...(c.length
-        ? efeitoTiraPat(
+        ? tiraPatamarDoEfeito(
             t,
             c.map(e => e.id)
           )
@@ -351,7 +351,7 @@ function quemTemOportunidade(t, x0, y0, x1, y1, a0) {
       return false;
     const i = infoDoToken(E);
     if (i.pv && i.pv[0] <= 0) return false;
-    const R_ = Math.round(alcDe(E) / m);
+    const R_ = Math.round(temArmaDeAlcance(E) / m);
     let dentro = false;
     for (let k = 0; k <= n; k++) {
       const q = quadradosEntre(E, { x: x0 + ((x1 - x0) * k) / n, y: y0 + ((y1 - y0) * k) / n, tam: t.tam, alt: a0 + ((a1 - a0) * k) / n });
@@ -498,7 +498,7 @@ function magiaPronta(f, c, i) {
       .toLowerCase()
   );
 }
-function guerraMags(f) {
+function magiasDoConjuradorDeGuerra(f) {
   if (!f || !temTalento(f, ['guerra', 'guerra14'])) return [];
   const c = calcula(f);
   return (f.magias || [])
@@ -559,7 +559,7 @@ function oportunidadeMagia(E, a, i) {
 
 /* ---- ação Preparar ----
    Fica em eco.prep e some sozinha no começo do próximo turno, como na regra. Magia preparada gasta o espaço e a concentração na hora. */
-const PREPARADA_G = [
+const GATILHOS_DA_PREPARADA = [
     ['perto', 'Um inimigo chegar perto'],
     ['mexe', 'Um inimigo se mover'],
     ['ataca', 'Um inimigo atacar'],
@@ -626,7 +626,7 @@ function preparadaHTML(t) {
     `<h3>⏳ Preparar uma ação</h3><p class="mute" style="font-size:14px;margin:0 0 12px">Gasta a ação agora e a reação na hora. Vale até o` +
     ` começo do próximo turno de ${esc(infoDoToken(t).nome)}.</p>
  <div class="prepf">` +
-    `<div><label for="pp-g">Quando</label><select id="pp-g">${PREPARADA_G.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>` +
+    `<div><label for="pp-g">Quando</label><select id="pp-g">${GATILHOS_DA_PREPARADA.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>` +
     (`</div><div id="pp-mb"><label for="pp-m">Distância</label><select id="pp-m">` +
       [1.5, 3, 6, 9, 18, 36].map(x => `<option value="${x}">a até ${String(x).replace('.', ',')} m</option>`).join('') +
       `</select>`) +
@@ -691,7 +691,7 @@ function fazPreparada(t, p) {
           paga();
           f.conc = p.r.n + ETIQUETA_DE_PREPARADA;
           salvaFicha(f);
-          if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+          if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
           ok();
         },
         dev => {
@@ -748,7 +748,7 @@ function limpaPreparada() {
     const n = f.conc.slice(0, -ETIQUETA_DE_PREPARADA.length);
     f.conc = '';
     salvaFicha(f);
-    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
     avisaNaMesa('✦ ' + n + ' não foi solta a tempo: a magia preparada se dissipou.');
   } catch (e) {}
 }
@@ -818,7 +818,7 @@ function oportunidadeCard(o, so) {
       .map(([k, n]) => `<button class="btn sm pri" data-a="oaatk" data-v="${esc(o.id)}" data-k="${k}">⚔ ${esc(n)}</button>`)
       .join('') +
     (E.membro === usuarioLogado.id && (!o.mot || o.mot.mag)
-      ? guerraMags(i.f)
+      ? magiasDoConjuradorDeGuerra(i.f)
           .map(
             x =>
               `<button class="btn sm" data-a="oaatk" data-v="${esc(o.id)}" data-k="m${x.i}" title="Conjurador de Guerra: ${esc(x.tx)}">✦ ${esc(x.n)}</button>`

@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
     s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
-    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'ladino','n':5,'sk':''}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Rapieira','dado':'1d8','tipo':'perfurante','flag':'f','attr':'auto'},{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
     f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(900)
     ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
@@ -53,7 +53,7 @@ with sync_playwright() as p:
         return base64.b64encode(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')).decode()
     # saque dividido e XP
     ok('divide com sobra',pode(G,"divideMoedas(10,3).join()")=='4,3,3' and pode(G,"divideMoedas(2,3).join()")=='1,1,0')
-    E(G,"SESSAO.tema={...(SESSAO.tema||{}),rg:{...RG0,prog:'xp',nv:5}};MAPA.sqItens=[{n:'Corda',q:1},{n:'Gema rara',q:2}];abreJanela(saqueModalHTML())");G.select_option('#sq-p','div');G.fill('#sq-po','75');G.fill('#sq-xp','300');G.fill('#sq-n','Baú');G.click('[data-a=sqenvia]');W(1200)
+    E(G,"SESSAO.tema={...(SESSAO.tema||{}),rg:{...REGRAS_PADRAO,prog:'xp',nv:5}};MAPA.sqItens=[{n:'Corda',q:1},{n:'Gema rara',q:2}];abreJanela(saqueModalHTML())");G.select_option('#sq-p','div');G.fill('#sq-po','75');G.fill('#sq-xp','300');G.fill('#sq-n','Baú');G.click('[data-a=sqenvia]');W(1200)
     q=json.loads(E(G,"JSON.stringify(saques().map(o=>[o.dados.para,o.dados.po,o.dados.itens.map(x=>x.n).join()]))"));ok('ouro para cada um e itens soltos',sorted(q)==sorted([['ana',75,''],['todos',0,'Corda'],['todos',0,'Gema rara']]),q);ok('XP somado',pode(G,"xpDe('ana')")==6800,pode(G,"xpDe('ana')"))
     p0=pode(P,"+(minhaFicha().moedas||{}).po||0");E(P,"fechaJanela();saqueRecebeJanela()");W(300);ok('jogadora recebe as tres partes',P.locator('[data-a=sqpega]').count()==3);E(P,"act.sqpega({dataset:{v:saques().find(o=>o.dados.po).id}})");W(600);ok('ouro entra na ficha',pode(P,"minhaFicha().moedas.po")==p0+75,pode(P,"minhaFicha().moedas.po"));E(P,"fechaJanela()");E(G,"fechaJanela()")
     # armadilhas
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     # cenas com paredes
     n0=pode(G,"gatilhosDoMapa().length");G.evaluate("()=>window.__ev(\"cenaSalva('Com paredes')\")");W(900);E(G,"apagaObjetos([...muros(),...luzes(),...gatilhosDoMapa()].map(o=>o.id))");W(400);G.evaluate("()=>window.__ev(\"cenaCarrega(cenas()[0].id)\")");W(2000);ok('cena devolve paredes, luz e armadilha',pode(G,"[muros().length,luzes().length,gatilhosDoMapa().length].join()")=='3,1,%d'%n0,pode(G,"[muros().length,luzes().length,gatilhosDoMapa().length].join()"))
     # conferencia leve nao apaga o que e fixo
-    E(G,"OBJETOS_DA_MESA.fullS=SESSAO.id;OBJETOS_DA_MESA.full=Date.now();moCarrega()");W(500);ok('conferencia leve mantem as paredes',pode(G,"muros().length")==3)
+    E(G,"OBJETOS_DA_MESA.fullS=SESSAO.id;OBJETOS_DA_MESA.full=Date.now();carregaObjetosDaMesa()");W(500);ok('conferencia leve mantem as paredes',pode(G,"muros().length")==3)
     # TV
     gb=pode(G,"[...MAPA.toks.values()].find(t=>t.nome==='Goblin').id");E(G,"(()=>{const t=MAPA.toks.get('%s');t.oculto=true;return gravaColunasDoToken(t.id,{oculto:true})})()"%gb);W(300);w0=E(G,"localStorage.getItem('DB')")
     V=novo('gm');V.goto('http://forja.test/?u=gm#tv');V.wait_for_timeout(2500);V.screenshot(path=os.path.join(SAIDA,'tv.png'))

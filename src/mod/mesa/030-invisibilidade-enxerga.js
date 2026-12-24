@@ -36,10 +36,10 @@ function vaiAoAndar(a) {
     desenhaMapa();
     MAPA.vw = v;
     aplicaVista();
-    notasRender();
+    desenhaNotas();
     desenhaMapaMuros();
     desenhaPassagens();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   }
 }
 async function baixaAndar(id) {
@@ -165,7 +165,7 @@ document.addEventListener('change', async e => {
     if (st) st.textContent = 'Não foi possível usar essa imagem. ' + (err.message || '');
   }
 });
-const AURA_PRE = [
+const AURAS_PRONTAS = [
   ['Aura de Proteção', 3, '#f5c542', 'car'],
   ['Aura de Coragem', 3, '#f59e0b', ''],
   ['Aura de Devoção', 3, '#fde68a', ''],
@@ -603,7 +603,7 @@ function desenhaMapaTokens() {
       return;
     }
     if (!SESSAO.souMestre && t.dono !== usuarioLogado.id && nevoaTapa(t.x, t.y)) return;
-    if (!SESSAO.souMestre && MAPA.dinVis && t.dono !== usuarioLogado.id && t.membro !== usuarioLogado.id && !luzVe_(t.x, t.y)) return;
+    if (!SESSAO.souMestre && MAPA.dinVis && t.dono !== usuarioLogado.id && t.membro !== usuarioLogado.id && !luzVeNoPonto(t.x, t.y)) return;
     vivos.add(t.id);
     let el = box.querySelector(`[data-tok="${CSS.escape(t.id)}"]`);
     {
@@ -664,7 +664,7 @@ function desenhaMapaTokens() {
         (` class="tkn"` +
           (cRing.ext ? ` style="margin-top:${Math.round(cRing.ext)}px"` : '') +
           `>${t.dados && t.dados.trava ? '🔒 ' : ''}${esc(i.nome)}${t.oculto ? ' (oculto)' : ''}` +
-          `${inv && !SESSAO.souMestre && !tokenEhMeu(t) ? ' 👁' : ''}${pl !== 'material' ? ' ' + planoN(pl)[2] : ''}</span>`));
+          `${inv && !SESSAO.souMestre && !tokenEhMeu(t) ? ' 👁' : ''}${pl !== 'material' ? ' ' + nomeDoPlano(pl)[2] : ''}</span>`));
     if (el._h !== html) {
       el.innerHTML = html;
       el._h = html;
@@ -715,7 +715,7 @@ function desenhaMapaTokens() {
   box.querySelectorAll('.tok').forEach(el => {
     if (!vivos.has(el.dataset.tok)) el.remove();
   });
-  desenhaMapaSelecionado();
+  desenhaPainelDoToken();
   montariaVigia();
 }
 function posicionaToken(t, el) {
@@ -992,7 +992,7 @@ function mapaSelecionadoExtra(t, i, pode) {
           `</div>`));
   return { main: h, mais: mx };
 }
-function desenhaMapaSelecionado() {
+function desenhaPainelDoToken() {
   const box = $('#mapaSel');
   if (!box || MAPA.selIn) return;
   if (MAPA.tamMexe && MAPA.sel && box.querySelector('.tamx:not([hidden])')) {
@@ -1002,7 +1002,7 @@ function desenhaMapaSelecionado() {
   const t = MAPA.sel && MAPA.toks.get(MAPA.sel);
   if (t && MAPA.grp && !paineisAbertos().length) {
     MAPA.grp = null;
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   }
   let h = '';
   if (!t && MAPA.selO && OBJETOS_DA_MESA.m.get(MAPA.selO)) h = mapaAreaCard(OBJETOS_DA_MESA.m.get(MAPA.selO));
@@ -1127,7 +1127,7 @@ function desenhaMapaSelecionado() {
 ` +
             `  <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">` +
             (`<select data-aurapre="${esc(t.id)}" style="flex:1;min-width:140px"><option value="">+ Adicionar aura…</option>` +
-              AURA_PRE.map((p, k) => `<option value="${k}">${esc(p[0])} (${p[1]} m)</option>`).join('') +
+              AURAS_PRONTAS.map((p, k) => `<option value="${k}">${esc(p[0])} (${p[1]} m)</option>`).join('') +
               `<option` +
               ` value="custom">Outra (personalizada)…</option>`) +
             `</select></div></div>`
@@ -1228,7 +1228,7 @@ function posicionaPainelDoToken() {
   box.style.top = Math.round(y) + 'px';
   box.style.visibility = 'visible';
 }
-function mapaMontar() {
+function montaMapa() {
   const mp = $('#mapa');
   if (!mp || mp._ok) return;
   mp._ok = 1;
@@ -1404,7 +1404,7 @@ function mapaAperta(e) {
       if (m) avisaNaMesa('Passo Feérico cancelado.');
       return;
     }
-    corcelFey(m, pontoNoMapa(e.clientX, e.clientY));
+    passoDoCorcelFeerico(m, pontoNoMapa(e.clientX, e.clientY));
     return;
   }
   const t0 = t;
@@ -1686,7 +1686,7 @@ function alvoDuplo(id) {
     MAPA.selO = null;
     MAPA.selH = '';
     desenhaMapaTokens();
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
     try {
       numeroFlutuante(id, on ? '🎯 Alvo' : '✕ Alvo', on ? '#f59e0b' : '#9ca3af');
     } catch (e) {}
@@ -1760,7 +1760,7 @@ async function mapaArrastaFim(cancel) {
   if (tg) {
     numeroFlutuante(t.id, '🌀 ' + (tg.n || 'Teleporte'), '#a855f7');
     mandaParaMesa('fx', { tok: t.id, txt: '🌀 ' + (tg.n || 'Teleporte'), cor: '#a855f7' });
-    if (MAPA.sel === t.id) desenhaMapaSelecionado();
+    if (MAPA.sel === t.id) desenhaPainelDoToken();
   }
   const r = await gravaColunasDoToken(t.id, { x: t.x, y: t.y, atualizado: new Date().toISOString() });
   if (r && r.error) {

@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
     s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
-    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'guerreiro','n':5},{'c':'mago','n':5}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
     f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'quantosAtaques(minhaFicha())')==2)
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     JS=r"""async()=>{const E=s=>window.__ev(s),B=p=>`"'><img src=x class=INJ data-p=${p.replace(/[^\w.]/g,'_')}>`,acha=new Map(),quebra=new Map();
     const copia=x=>JSON.parse(JSON.stringify(x)),folhas=(o,p=[],r=[])=>{if(o&&typeof o==='object'){for(const k in o)folhas(o[k],[...p,k],r)}else r.push(p);return r},poe=(o,p,v)=>{let x=o;for(const k of p.slice(0,-1))x=x[k];x[p[p.length-1]]=v};
     const ve=(nm,p)=>{document.querySelectorAll('.INJ').forEach(e=>{acha.set(nm+':'+p.join('.'),(e.closest('[id]')||{}).id||'?');e.remove()})};
-    const TELAS=[`abaDaSessao='mapa';renderSessao()`,`desenhaMapaTokens()`,`MAPA.iniAb=true;desenhaIniciativa()`,`MAPA.iniTab='ordem';desenhaIniciativa()`,`MAPA.sel='tA';MAPA.selH='';desenhaMapaSelecionado()`,`MAPA.sel='tA';MAPA.selMais=true;MAPA.selH='';desenhaMapaSelecionado()`,`act.mpmonver({dataset:{v:'tA'}})`,`fechaJanela();MAPA.sel=null;desenhaMapaSelecionado()`,`economiaHTML&&0`,`abaDaSessao='mesa';renderSessao()`,`abaDaSessao='imagens';renderSessao()`];
+    const TELAS=[`abaDaSessao='mapa';desenhaMesa()`,`desenhaMapaTokens()`,`MAPA.iniAb=true;desenhaIniciativa()`,`MAPA.iniTab='ordem';desenhaIniciativa()`,`MAPA.sel='tA';MAPA.selH='';desenhaPainelDoToken()`,`MAPA.sel='tA';MAPA.selMais=true;MAPA.selH='';desenhaPainelDoToken()`,`act.mpmonver({dataset:{v:'tA'}})`,`fechaJanela();MAPA.sel=null;desenhaPainelDoToken()`,`economiaHTML&&0`,`abaDaSessao='mesa';desenhaMesa()`,`abaDaSessao='imagens';desenhaMesa()`];
     const roda=(nm,p,ext=[])=>{for(const t of[...TELAS,...ext]){try{E(t)}catch(e){quebra.set(nm+':'+p.join('.')+' '+t.slice(0,30),String(e).slice(0,90))}ve(nm,p)}try{E('fechaJanela()')}catch(e){}};
     const testa=(nm,base,aplica,ext)=>{for(const p of folhas(base)){for(const tipo of['mais','so']){const o=copia(base);let x=o;for(const k of p)x=x[k];poe(o,p,tipo==='mais'?String(x??'')+B(p.join('.')):B(p.join('.')));E('seguro')(o);try{aplica(o)}catch(e){quebra.set(nm+':'+p.join('.')+' aplica',String(e).slice(0,90))}roda(nm,p,ext)}}try{aplica(copia(base))}catch(e){}};
     const n0={};
@@ -73,15 +73,15 @@ with sync_playwright() as p:
     R=G.evaluate(JS);print(len(R['acha']),'pontos de injeção');[print('  ',a,'em',o) for a,o in R['acha'][:80]];print(len(R['quebra']),'quebras');[print('  ',a,o) for a,o in R['quebra'][:25]]
     ok('nenhum campo do banco ou do canal vira elemento',not R['acha'],R['acha'][:5])
     # ponta a ponta, sem chamar a limpeza à mão: banco e canal
-    G.reload();G.wait_for_timeout(1500);E(G,"abaDaSessao='mapa';renderSessao()");W(1200);BAD="1\\\"'><img src=x class=INJ onerror=window.__x=1>"
-    E(P,"SUPABASE.from('sessao_objs').insert({id:'arZ',sessao:'S',tipo:'area',dono:'ana',oculto:false,dados:{f:'circ',cor:'#f00',a:{x:\""+BAD+"\",y:5},b:{x:50,y:5}}}).then(()=>{})");E(P,"mandaParaMesa('obj',{o:{id:'dsZ',sessao:'S',tipo:'des',dono:'ana',oculto:false,dados:{k:'livre',cor:'#f00',w:4,pts:[[\""+BAD+"\",1],[2,3]]}}})");W(600);E(G,"moCarrega()");W(900)
+    G.reload();G.wait_for_timeout(1500);E(G,"abaDaSessao='mapa';desenhaMesa()");W(1200);BAD="1\\\"'><img src=x class=INJ onerror=window.__x=1>"
+    E(P,"SUPABASE.from('sessao_objs').insert({id:'arZ',sessao:'S',tipo:'area',dono:'ana',oculto:false,dados:{f:'circ',cor:'#f00',a:{x:\""+BAD+"\",y:5},b:{x:50,y:5}}}).then(()=>{})");E(P,"mandaParaMesa('obj',{o:{id:'dsZ',sessao:'S',tipo:'des',dono:'ana',oculto:false,dados:{k:'livre',cor:'#f00',w:4,pts:[[\""+BAD+"\",1],[2,3]]}}})");W(600);E(G,"carregaObjetosDaMesa()");W(900)
     ok('gravado no banco e mandado pelo canal: chega limpo',E(G,"OBJETOS_DA_MESA.m.has('arZ')&&OBJETOS_DA_MESA.m.has('dsZ')") and G.locator('.INJ').count()==0 and not G.evaluate('window.__x'),E(G,"JSON.stringify([...OBJETOS_DA_MESA.m.keys()])"))
     ok('textos com aspas e sinais continuam iguais',E(G,"JSON.stringify(seguro({n:\"D'Artagnan <3\",t:'a \"b\"',tr:[{n:\"Olho d'água\",t:'x < y'}]}))")==json.dumps({'n':"D'Artagnan <3",'t':'a "b"','tr':[{'n':"Olho d'água",'t':'x < y'}]},ensure_ascii=False,separators=(',',':')))
     ok('ficha comum passa pela limpeza sem mudar',E(P,"(()=>{const f=clone(minhaFicha()),a=JSON.stringify(f);return JSON.stringify(seguro(f))===a})()"))
     # a ficha de outro jogador, aberta pelo mestre, em todas as abas
     JF=r"""async f=>{const E=s=>window.__ev(s),acha=new Map();let q=0,n=0;f.tl=[{k:'elemental'},{k:'alerta'}];f.ignE=['fogo'];f.dfx=f.dfx||[];f.tfAtiva='';f.notas='n';f.foto='data:image/png;base64,AA';f.tema={cor:'#ff0000'};f.itens=[{n:'Anel',q:1,p:1,eq:1,sint:1,k:'',obs:'Resistência a fogo',cg:1,cgm:3,pw:[{n:'P',t:'t',u:1,max:2,r:'dia'}],fx:{ca:1}},...(f.itens||[]).slice(0,1)];f.fe=[{n:'Extra',t:'t',u:1,l:1,c:'guerreiro'}];f.armas[0].obs='o';f.magias=[{nome:'Bola de Fogo',nv:3,obs:'o',usos:{u:0,max:1}},{nome:'Caseira',nv:1,def:{d:'t',dado:'1d6',kind:'DES',tipo:'fogo'}}];
     const fo=(o,p=[],r=[])=>{if(o&&typeof o==='object'){for(const k in o)fo(o[k],[...p,k],r)}else r.push(p);return r},L=fo(f);E(`view='ficha';['inicio','nova','oficina','sessao','novidades'].forEach(v=>$('#v-'+v).hidden=true);$('#v-ficha').hidden=false`);
-    for(const p of L){for(const so of[0,1]){const o=JSON.parse(JSON.stringify(f));let x=o;for(const k of p.slice(0,-1))x=x[k];const k=p[p.length-1];x[k]=(so?'':String(x[k]??''))+`"'><img src=x class=INJ>`;E('seguro')(o);window.__t=o;n++;let r=0;for(const t of['geral','combate','carac','magias','inv','notas','perso']){try{E(`(()=>{const f=norm(clone(window.__t));f.id='zz';fichas.zz=f;idDaFichaAberta='zz';abaDaFicha='${t}';renderFicha()})()`)}catch(e){r=1}if(document.querySelector('.INJ')){acha.set(p.join('.')+(so?' so':''),t);document.querySelectorAll('.INJ').forEach(e=>e.remove())}}q+=r;
+    for(const p of L){for(const so of[0,1]){const o=JSON.parse(JSON.stringify(f));let x=o;for(const k of p.slice(0,-1))x=x[k];const k=p[p.length-1];x[k]=(so?'':String(x[k]??''))+`"'><img src=x class=INJ>`;E('seguro')(o);window.__t=o;n++;let r=0;for(const t of['geral','combate','carac','magias','inv','notas','perso']){try{E(`(()=>{const f=arrumaFicha(clone(window.__t));f.id='zz';fichas.zz=f;idDaFichaAberta='zz';abaDaFicha='${t}';desenhaFicha()})()`)}catch(e){r=1}if(document.querySelector('.INJ')){acha.set(p.join('.')+(so?' so':''),t);document.querySelectorAll('.INJ').forEach(e=>e.remove())}}q+=r;
       try{E(`(()=>{const m=membrosDaMesa.find(x=>x.user_id==='ana');m.ficha=window.__t;m.ficha.updatedAt=Math.random();delete fichasEmCache.ana;$('#v-ficha').insertAdjacentHTML('beforeend',abaMesaHTML()+iniFake())})()`)}catch(e){try{E(`$('#v-ficha').insertAdjacentHTML('beforeend',abaMesaHTML())`)}catch(e){}}if(document.querySelector('.INJ')){acha.set(p.join('.')+(so?' so':''),'mesa');document.querySelectorAll('.INJ').forEach(e=>e.remove())}}}
     return{acha:[...acha],q,n}}"""
     G.evaluate("s=>window.__ev(s)","fechaJanela()");fx=json.loads(E(G,"JSON.stringify(membrosDaMesa.find(x=>x.user_id==='ana').ficha)"));R2=G.evaluate(JF,fx);print('ficha:',R2['n'],'variações,',len(R2['acha']),'pontos,',R2['q'],'quebras');[print('  ',a,'em',o) for a,o in R2['acha'][:80]]

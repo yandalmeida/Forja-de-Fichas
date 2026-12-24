@@ -303,7 +303,7 @@ function companheiroComanda() {
 function abreAtaqueDoToken(t, i) {
   const mon = (t.dados || {}).mon;
   if (!mon || !(mon.ac || [])[i]) return;
-  monstrosMostrados['tk_' + t.id] = { ...MON0(), ...mon, id: 'tk_' + t.id, nome: nomeVisto(t) };
+  monstrosMostrados['tk_' + t.id] = { ...monstroVazio(), ...mon, id: 'tk_' + t.id, nome: nomeVisto(t) };
   if (!MAPA.alvos || !MAPA.alvos.size) avisaNaMesa('🌿 ' + nomeVisto(t) + ': marque o alvo (🎯) e use o ataque no card dela.');
   else act.monatk({ dataset: { id: 'tk_' + t.id, g: 'ac', i: String(i) } });
 }
@@ -321,7 +321,7 @@ function objetoAnimadoMonstro(tamanho, st, lv) {
     extra = acima ? '+' + acima + D.sobe.slice(1) : '',
     soma = 3 + (D.soma ? +st.md || 0 : 0);
   return {
-    ...MON0(),
+    ...monstroVazio(),
     id: 'objeto_' + tamanho,
     nome: 'Objeto Animado (' + D.tam + ')',
     tam: D.tam,
@@ -383,7 +383,7 @@ async function animarObjetosCria(f, lv, nome, quantos) {
     for (let j = 0; j < n; j++) {
       const m = objetoAnimadoMonstro(k, st, lv),
         tam = TAMANHO_EM_QUADRADOS[m.tam] || 1,
-        angulo = (i++ * Math.PI) / 3,
+        angulo = (i++ * Math.FOLHA_DO_PDF) / 3,
         q = { x: eu.x + Math.cos(angulo) * c * (1 + tam / 2), y: eu.y + Math.sin(angulo) * c * (1 + tam / 2), tam };
       encaixaNaGrade(q);
       await novoToken({

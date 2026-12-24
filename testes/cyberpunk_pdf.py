@@ -113,7 +113,7 @@ with sync_playwright() as p:
     ok('folha oficial: Humanidade igual a da folha e EMP atual 1',E("cpCalcula(fichaAberta()).hum")==10 and E("cpCalcula(fichaAberta()).at.emp")==1,[E("cpCalcula(fichaAberta()).hum"),E("cpCalcula(fichaAberta()).at.emp")])
     ok('folha oficial: dados do cyberware, equipamento, dinheiro, PM, PV',[y['nt'] for y in c['cyber'] if y['n']=='Filtros Nasais'][0].endswith('Respira fumaça') and c['equip']=='2 blindagens leves — Reserva' and c['eb']==250 and c['pm']==12 and f['pv']['atual']==40,[c['equip'],c['eb'],f['pv']])
     ok('folha oficial: Fluxovida e moradia',c['fluxo'].get('origem')=='Japan' and c['fluxo'].get('amigo')=='Old friend' and c['casa']=='Cube hotel')
-    E("fechaJanela();const f=norm({id:'j1',sis:'cpr',nome:'Json',cp:{papel:'fixer',hab:5,at:{int:7}}});window.__js=JSON.stringify(f)")
+    E("fechaJanela();const f=arrumaFicha({id:'j1',sis:'cpr',nome:'Json',cp:{papel:'fixer',hab:5,at:{int:7}}});window.__js=JSON.stringify(f)")
     E("act.importar()");g.set_input_files('#impf',{'name':'f.json','mimeType':'application/json','buffer':E("window.__js").encode()});W();E("act.doimport()");W(400)
     f=json.loads(E("JSON.stringify(fichaAberta())"))
     ok('JSON de Cyberpunk exportado pela Forja importa',f['sis']=='cpr' and f['cp']['papel']=='fixer' and f['cp']['hab']==5 and f['id']!='j1')

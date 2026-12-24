@@ -36,7 +36,7 @@ function usaPetisco(nm) {
   }
   f.res.petiscos = (+f.res.petiscos || 0) + 1;
   salvaFicha(f);
-  renderFicha();
+  desenhaFicha();
   const dc = 8 + c.pb + c.m.con,
     det = esc(x[3]) + (x[5] ? ' · ' + NOME_DO_ATRIBUTO[x[5]] + ' CD ' + dc : '');
   if (x[4]) {

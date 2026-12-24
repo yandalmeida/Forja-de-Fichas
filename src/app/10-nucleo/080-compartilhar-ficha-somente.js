@@ -2,7 +2,7 @@
 function linkFicha(f) {
   return location.origin + location.pathname + '#ver/' + usuarioLogado.id + '/' + f.id;
 }
-function compHTML(f) {
+function compartilharHTML(f) {
   if (f.id === ID_SO_LEITURA) return '';
   if (!SUPABASE || !usuarioLogado)
     return (
@@ -28,8 +28,8 @@ async function verFicha(u, i) {
     if (!SUPABASE) {
       const N = window.NUVEM;
       if (!N || !N.url) throw new Error('sem banco');
-      const lib = window.__supaMock || (await supabaseLib());
-      SUPABASE = sbLimpo(
+      const lib = window.__supaMock || (await bibliotecaDoSupabase());
+      SUPABASE = supabaseComRepeticao(
         lib.createClient(
           String(N.url)
             .trim()
@@ -45,7 +45,7 @@ async function verFicha(u, i) {
     if (!d || !d.compartilhada || d.deleted) throw new Error('nao');
     soLeitura = true;
     INFO_SO_LEITURA = { dono: d.donoNick || '' };
-    const f = norm(clone(d));
+    const f = arrumaFicha(clone(d));
     f.id = ID_SO_LEITURA;
     fichas[ID_SO_LEITURA] = f;
     idDaFichaAberta = ID_SO_LEITURA;
@@ -57,7 +57,7 @@ async function verFicha(u, i) {
     }
     document.body.classList.add('ro');
     abaDaFicha = 'geral';
-    renderFicha();
+    desenhaFicha();
     scrollTo(0, 0);
   } catch (e) {
     $('#v-ficha').innerHTML =
@@ -237,7 +237,7 @@ const TREINO = {
 const TREINO_DE_ARMADURA = { leve: ['', 'l,e'], moderado: ['', 'm,e'], blindado: ['', 'p'], marciais: ['m', ''] };
 const ARMAS_LEVES = ['Adaga', 'Foice curta', 'Machadinha', 'Martelo leve', 'Clava', 'Cimitarra', 'Espada curta', 'Besta de mão'],
   ARMAS_DE_ACUIDADE = ['Adaga', 'Dardo', 'Chicote', 'Cimitarra', 'Espada curta', 'Rapieira'];
-const ARMCAT = { l: 'leve', m: 'média', p: 'pesada' };
+const CATEGORIA_DA_ARMADURA = { l: 'leve', m: 'média', p: 'pesada' };
 const ARMADURA_FOR = { malha: 13, talas: 15, placas: 15 },
   ARMADURAS_BARULHENTAS = ['acolchoada', 'brunea', 'meia', 'aneis', 'malha', 'talas', 'placas'];
 function avisoArmadura(f, c) {
@@ -247,7 +247,7 @@ function avisoArmadura(f, c) {
   if (c.trArm)
     L.push([
       1,
-      `Sem treino em armadura ${ARMCAT[ar[2]]}: desvantagem em testes de atributo, salvaguardas e ataques de Força e Destreza, e você não pode` +
+      `Sem treino em armadura ${CATEGORIA_DA_ARMADURA[ar[2]]}: desvantagem em testes de atributo, salvaguardas e ataques de Força e Destreza, e você não pode` +
         ` conjurar magias. As rolagens já aplicam a desvantagem.`
     ]);
   if (c.trEsc)
@@ -469,7 +469,7 @@ const situacaoAliado = (src, alvo) =>
 function situacaoOpcoes(f, w, src, alvos, van) {
   const c = calcula(f),
     k = contaDoAtaque(f, w, c),
-    W = wInfo(w, k),
+    W = dadosDaArma(w, k),
     v14 = f.sis === '2014',
     O = [],
     lad = nivelNaClasse(f, 'ladino'),
@@ -752,18 +752,18 @@ function situacaoConfigHTML(f, c) {
 }
 
 /* ---------- Dano extra ligável (Ataque Furtivo, Fúria, Destruição Divina...) ---------- */
-const W_PES = ['Alabarda', 'Espada grande', 'Glaive', 'Machado grande', 'Malho', 'Pique', 'Lança de montaria', 'Besta pesada', 'Arco longo'];
+const ARMAS_PESADAS = ['Alabarda', 'Espada grande', 'Glaive', 'Machado grande', 'Malho', 'Pique', 'Lança de montaria', 'Besta pesada', 'Arco longo'];
 const nivelNaClasse = (f, k) => (f.classes || []).filter(x => x.c === k).reduce((s, x) => s + (+x.n || 0), 0),
   subclasseSemPacote = (sk, v14) => String(sk || '').replace(v14 ? /^(phb14|xge14|tce14|scag14|dmo14)_/ : /^(xge|tce|scag)_/, ''),
   subclasseDe = (f, k) => subclasseSemPacote(((f.classes || []).find(x => x.c === k) || {}).sk, f.sis === '2014');
-function wInfo(w, k) {
+function dadosDaArma(w, k) {
   const b = armaBase(w) || '',
     p = w.props || [];
   return {
     dist: w.flag === 'r',
     corpo: w.flag !== 'r',
     acui: w.flag === 'f' || ARMAS_DE_ACUIDADE.includes(b),
-    pes: p.includes('pesada') || W_PES.includes(b),
+    pes: p.includes('pesada') || ARMAS_PESADAS.includes(b),
     forca: k.a === 'for'
   };
 }
@@ -1014,7 +1014,7 @@ function danoExtraLigado(f, o) {
   return o.sempre ? v !== false : o.slot ? !!v : !!v;
 }
 function extrasDoAtaque(f, c, w, k) {
-  const W = wInfo(w, k),
+  const W = dadosDaArma(w, k),
     o = { e: [], hit: 0, labs: [], labsA: [], gasta: [], off: [], hitD: [], adv: false, gAtk: [], offAtk: [] };
   const sit_ = k && k.sit;
   danosExtras(f, c).forEach(d => {
@@ -1175,7 +1175,7 @@ function desligaDanoExtra(ids) {
     });
   });
 }
-function dxHTML(f, c) {
+function danosExtrasHTML(f, c) {
   const L = danosExtras(f, c);
   const lv = espacosLivres(f, c);
   const chips = L.map(d => {
@@ -1226,7 +1226,7 @@ function contaDoAtaque(f, w, c) {
   const fl = w.flag,
     a = w.attr && w.attr !== 'auto' ? w.attr : fl === 'r' ? 'des' : fl === 'f' ? (c.m.des > c.m.for ? 'des' : 'for') : 'for';
   const dist = fl === 'r' || (w.base || w.nome) === 'Dardo',
-    duo = !dist && !TWOH.has(w.base || w.nome) && !(w.props || []).includes('duas') ? c.ft.duelo : 0,
+    duo = !dist && !ARMAS_DE_DUAS_MAOS.has(w.base || w.nome) && !(w.props || []).includes('duas') ? c.ft.duelo : 0,
     bA = itemFunciona(w) ? +w.bonus || 0 : 0,
     bD = itemFunciona(w) ? bonusDeDanoDe(w) : 0,
     db = c.m[a] + bD + duo + (fl === 'f' ? c.wuju : 0);

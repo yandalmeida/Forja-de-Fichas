@@ -131,7 +131,7 @@ function ultimoAndar(andares) {
   });
   return melhor;
 }
-function foiVisto(andares, i, estado) {
+function andarJaVisto(andares, i, estado) {
   if ((estado.vt || []).includes(i)) return true;
   if (!estado.vt && i <= estado.andar) return true;
   const posicao = ordemDeLeitura(andares).indexOf(i);
@@ -279,7 +279,7 @@ function andarParaMestreHTML(arquitetura, andar, indice) {
 function andarParaNetrunnerHTML(arquitetura, andar, indice, estado) {
   const andares = arquitetura.dados.andares;
   const emRamo = acimaDe(andares, indice) !== indice - 1 ? ' ramo' : '';
-  if (!foiVisto(andares, indice, estado)) return `<div class="netand oculto${emRamo}"><b class="netn">${indice + 1}</b><span class="mute">???</span></div>`;
+  if (!andarJaVisto(andares, indice, estado)) return `<div class="netand oculto${emRamo}"><b class="netn">${indice + 1}</b><span class="mute">???</span></div>`;
   const aqui = indice === estado.andar;
   let conteudo = NOME_DO_ANDAR[andar.t];
   let botoes = '';
@@ -842,7 +842,7 @@ Object.assign(act, {
     if (!MAPA.toks.get(botao.dataset.v) || !ficha || !estado) return;
     if (!(await usarAcao(ficha, { no: estado.andar }))) return;
     MAPA.cpFonte = botao.dataset.v;
-    abreJanela(cpAtqModalHTML({ rede: true }));
+    abreJanela(cpJanelaDeAtaqueHTML({ rede: true }));
   },
   /* demônio: defende com Interface + 1d10 (não tem DEF); Sword tira 3d6, Banhammer 2d6, Zap 1d6 */
   async netContraDemonio(botao) {

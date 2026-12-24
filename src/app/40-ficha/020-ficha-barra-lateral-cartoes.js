@@ -5,7 +5,7 @@ const CARTOES_RECOLHIDOS = (() => {
     return new Set();
   }
 })();
-const cardKey = el => {
+const chaveDoCartao = el => {
   const h = el.querySelector(':scope>h3');
   return h ? abaDaFicha + '|' + ((h.childNodes[0] && h.childNodes[0].textContent) || h.textContent).trim().slice(0, 40) : '';
 };
@@ -16,14 +16,15 @@ const cartoesAbertos = (() => {
     return new Set();
   }
 })();
-const CDEF = new Set(['combate|Pontos de Vida', 'geral|Atributos']),
+const CARTOES_FECHADOS_NO_CELULAR = new Set(['combate|Pontos de Vida', 'geral|Atributos']),
   largo = () => matchMedia('(min-width:1180px)').matches;
 /* com 0 PV o cartão de Pontos de Vida abre sozinho: é nele que ficam os testes contra a morte */
 const caido = () => {
   const f = fichaAberta();
   return !!f && !ehCpr(f) && f.pv && +f.pv.atual <= 0;
 };
-const cardMinDe = k => (k === 'combate|Pontos de Vida' && caido() ? false : CARTOES_RECOLHIDOS.has(k) || (CDEF.has(k) && largo() && !cartoesAbertos.has(k)));
+const cardMinDe = k =>
+  k === 'combate|Pontos de Vida' && caido() ? false : CARTOES_RECOLHIDOS.has(k) || (CARTOES_FECHADOS_NO_CELULAR.has(k) && largo() && !cartoesAbertos.has(k));
 function linhaDoCartao(k) {
   const f = fichaAberta();
   if (!f) return '';
@@ -35,7 +36,7 @@ function linhaDoCartao(k) {
 function cardsMin(raiz) {
   if (!raiz) return;
   raiz.querySelectorAll('.card').forEach(el => {
-    const k = cardKey(el);
+    const k = chaveDoCartao(el);
     if (!k) return;
     el.classList.add('rcl');
     const m = cardMinDe(k);
@@ -54,11 +55,11 @@ document.addEventListener('click', e => {
   const h3 = e.target.closest && e.target.closest('#v-ficha .card.rcl>h3');
   if (!h3 || e.target.closest('button,a,input,select,label')) return;
   const el = h3.parentElement,
-    k = cardKey(el);
+    k = chaveDoCartao(el);
   if (!k) return;
   if (cardMinDe(k)) {
     CARTOES_RECOLHIDOS.delete(k);
-    if (CDEF.has(k)) cartoesAbertos.add(k);
+    if (CARTOES_FECHADOS_NO_CELULAR.has(k)) cartoesAbertos.add(k);
   } else {
     CARTOES_RECOLHIDOS.add(k);
     cartoesAbertos.delete(k);
@@ -73,7 +74,7 @@ document.addEventListener('click', e => {
 /* filtros da ficha: busca nas características (buscaDeCaracteristicas) e na lista de magias (filtroDeMagias) — escondem linhas já desenhadas */
 let buscaDeCaracteristicas = '',
   filtroDeMagias = { q: '', k: '' };
-function ftFiltra() {
+function filtraCaracteristicas() {
   const q = tiraAcentos(buscaDeCaracteristicas.toLowerCase().trim()),
     R = $('#v-ficha');
   if (!R) return;
@@ -107,7 +108,7 @@ function magiaFiltra() {
 document.addEventListener('input', e => {
   if (e.target.id === 'ft-q') {
     buscaDeCaracteristicas = e.target.value;
-    ftFiltra();
+    filtraCaracteristicas();
   } else if (e.target.id === 'mg-q') {
     filtroDeMagias.q = e.target.value;
     magiaFiltra();
@@ -119,7 +120,7 @@ document.addEventListener('click', e => {
     act.togdesc(p);
   }
 });
-function fladoHTML(f, c) {
+function ladoDaFichaHTML(f, c) {
   const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0)),
     rs = recursosDaFicha(f, c).filter(r => r.max > 0),
     mv = String(c.desl).replace('.', ',');
@@ -196,7 +197,7 @@ function fladoHTML(f, c) {
   );
 }
 /* faixa no topo da ficha, igual nos três modos: "somente leitura · Voltar à sessão" (ficha de outra pessoa) ou
-   "Em sessão · Abrir sessão" (a sua, com uma mesa aberta). Usada por renderFicha e pela ficha do Cyberpunk (cpRenderFicha). */
+   "Em sessão · Abrir sessão" (a sua, com uma mesa aberta). Usada por desenhaFicha e pela ficha do Cyberpunk (cpDesenhaFicha). */
 function faixaDaFichaHTML(f) {
   const caixa = conteudo =>
     `<div class="info" style="margin:12px 0;border-left:4px solid var(--sup);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">` +
@@ -214,9 +215,9 @@ function faixaDaFichaHTML(f) {
     );
   return '';
 }
-function renderFicha() {
-  if (ehCpr(fichaAberta())) return cpRenderFicha();
-  if (faltaSw5e(fichaAberta())) return void carregaSw5e().then(renderFicha); // ficha de SW5e: o catálogo chega antes (95-sw5e/030)
+function desenhaFicha() {
+  if (ehCpr(fichaAberta())) return cpDesenhaFicha();
+  if (faltaSw5e(fichaAberta())) return void carregaSw5e().then(desenhaFicha); // ficha de SW5e: o catálogo chega antes (95-sw5e/030)
   const f = fichaAberta();
   magiasDosItens(f); // varinhas e cajados do inventário viram magias com carga (175-varinhas-cajados)
   if (FICHA_RAPIDA.ab && view !== 'sessao') fechaFichaRapida(true);
@@ -237,7 +238,7 @@ function renderFicha() {
     `<section class="sum"><div class="row" style="gap:14px;flex-wrap:nowrap">` +
     `${f.foto ? imagemDaFoto(f, `width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid ${corDoAnel(f) || 'var(--gold)'};flex:none`) : ''}<div` +
     ` style="min-width:0;flex:1">` +
-    `<h1 class="nomeF clampme${ehGlu(f.nome) ? ' glu' : ''}"${ehGlu(f.nome) ? ' data-a="glu" title="glu?"' : ''}>${esc(f.nome)}</h1>` +
+    `<h1 class="nomeF clampme${ehGluglu(f.nome) ? ' glu' : ''}"${ehGluglu(f.nome) ? ' data-a="glu" title="glu?"' : ''}>${esc(f.nome)}</h1>` +
     `<div class="sub">${esc(f.classes.map(x => `${CLASSES[x.c].n}${x.sub ? ' (' + x.sub + ')' : ''} ${x.n}`).join(' · '))} · ${esc(especieDe(f).n)} · ${esc(antecedenteDe(f).n)}</div>` +
     (`</div></div>
  <div class="row" style="justify-content:flex-end">` +
@@ -298,7 +299,7 @@ function renderFicha() {
    ['perso', 'Personagem']
  ]
    .map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${abaDaFicha === k ? 'on' : ''}">${n}</button>`)
-   .join('')}</nav>${FICHA_RAPIDA.ab && view === 'sessao' ? '' : fbarHTML(f, c)}`;
+   .join('')}</nav>${FICHA_RAPIDA.ab && view === 'sessao' ? '' : barraDoCelularHTML(f, c)}`;
   if (abaDaFicha === 'geral') {
     h +=
       `<div class="cols${largo() && !(FICHA_RAPIDA.ab && view === 'sessao') ? ' cols1' : ''}"><div class="grid"><div class="card cat">` +
@@ -328,7 +329,7 @@ function renderFicha() {
               `>${SIGLA_DO_ATRIBUTO[a]}</em>` +
               `${(() => {
                 const X = (f.skX || {})[k];
-                return X && (X.a || +X.b) ? `<em class="skx" style="color:var(--gold)" title="Bônus próprio">${esc(skXTexto(X))}</em>` : '';
+                return X && (X.a || +X.b) ? `<em class="skx" style="color:var(--gold)" title="Bônus próprio">${esc(extraDaPericia(X))}</em>` : '';
               })()}</span>`) +
             `<b>${comSinal(c.sk[k])}</b></button><span></span></div>`
           );
@@ -501,11 +502,11 @@ function renderFicha() {
         .map(x => `<option value="${x.id}"${x.id === f.defEsc ? ' selected' : ''}>${esc(x.n)} (+${bonusDoEscudo(x) + (+x.bonus || 0)} CA)</option>`)
         .join('')}</select>` +
       (`</div></div><p class="mute dica" style="font-size:13px;margin:8px 0 0">Armaduras e escudos são adicionados e editados no Inventário.</p>` +
-        `${caXHTML(f)}${avisoArmadura(f, c)}</div>${treinoHTML(f, c)}
+        `${extrasDaCaHTML(f)}${avisoArmadura(f, c)}</div>${treinoHTML(f, c)}
 ` +
         `  </div>
   <div class="card atq">`) +
-      (`<h3>Ataques</h3>${dxHTML(f, c)}` +
+      (`<h3>Ataques</h3>${danosExtrasHTML(f, c)}` +
         (f.armas.some(x => x.ativa !== false)
           ? f.armas
               .map((x, i) => {
@@ -619,7 +620,7 @@ function renderFicha() {
       `</div></div>`;
   } else if (abaDaFicha === 'magias') {
     const dc0 = classeQueConjura(f, c);
-    const psiH = artHTML(f, c) + talentoMagiaHTML(f) + invocacaoHTML(f, c) + faceHTML(f, c) + psionicoHTML(f, c) + manobraHTML(f, c);
+    const psiH = artificeHTML(f, c) + talentoMagiaHTML(f) + invocacaoHTML(f, c) + faceHTML(f, c) + psionicoHTML(f, c) + manobraHTML(f, c);
     if (psiH) h += psiH;
     if (ehSw(f)) h += swPontosHTML(f, c);
     else if (!c.casters.length && !f.magias.length && !psiH)
@@ -776,7 +777,7 @@ function renderFicha() {
     h += notasHTML(f);
   } else if (abaDaFicha === 'inv') {
     const peso = pesoDoInventario(f),
-      cap = capOf(f, c),
+      cap = capacidadeDeCarga(f, c),
       ns = itensSintonizados(f);
     h +=
       `<div class="cols"><div class="grid"><div class="card"><h3 class="row" style="justify-content:space-between;gap:8px">Inventário<button` +
@@ -785,7 +786,7 @@ function renderFicha() {
   <div class="mini" style="margin-bottom:12px"><div><small class="mute" style="font-weight:700">Carga</small>` +
       `<div class="hpbar" style="margin:6px 0"><i style="width:${Math.min(100, (peso / cap) * 100)}%;background:${peso > cap ? 'var(--acc)' : 'var(--sup)'}">` +
       `</i></div><b>${String(Math.round(peso * 10) / 10).replace('.', ',')} / ${String(Math.round(cap * 10) / 10).replace('.', ',')} kg</b>` +
-      `<details class="pvmax" style="margin-top:4px" ${cargaOpen ? 'open' : ''} data-cg><summary>Ajustar capacidade</summary>` +
+      `<details class="pvmax" style="margin-top:4px" ${cargaAberta ? 'open' : ''} data-cg><summary>Ajustar capacidade</summary>` +
       (`<div class="grid" style="gap:8px;margin-top:6px"><div><label for="cg-m">Tamanho para carga</label><select id="cg-m" data-f="carga.mult"` +
         ` data-num data-r>${[
           [0.5, 'Minúsculo (×½)'],
@@ -913,7 +914,7 @@ function renderFicha() {
         (f.tokImg ? 'No mapa, o token usa uma imagem própria.' : 'No mapa, o retrato também vira o token.') +
         ` <button` +
         ` class="lnk" data-a="oftok">Editar o token na Oficina →</button>`) +
-      (`</p></div>${temaHTML(f)}${compHTML(f)}<div class="card"><h3>Regras</h3>` +
+      (`</p></div>${temaHTML(f)}${compartilharHTML(f)}<div class="card"><h3>Regras</h3>` +
         (ehSw(f)
           ? '<p style="margin:0"><b>SW5e</b> <span class="mute">· regras do 5e (2014) com o conteúdo ' +
             'de Star Wars: espécies, classes, ' +
@@ -1009,22 +1010,22 @@ function renderFicha() {
   const alvoEl = FICHA_RAPIDA.ab && view === 'sessao' && $('#fichaRapB') ? $('#fichaRapB') : $('#v-ficha');
   if (alvoEl.id !== 'fichaRapB') {
     const k = h.indexOf('<nav class="tabs">');
-    if (k > 0) h = h.slice(0, k) + '<div class="flay">' + fladoHTML(f, c) + '<div class="flmain">' + h.slice(k) + '</div></div>';
+    if (k > 0) h = h.slice(0, k) + '<div class="flay">' + ladoDaFichaHTML(f, c) + '<div class="flmain">' + h.slice(k) + '</div></div>';
   }
   if (alvoEl.id === 'fichaRapB') {
     const st = alvoEl.scrollTop;
     alvoEl.innerHTML = h;
     alvoEl.scrollTop = st;
-    frCab();
+    cabecalhoDaFichaRapida();
   } else {
     alvoEl.innerHTML = h;
     cardsMin(alvoEl);
-    if (abaDaFicha === 'carac') ftFiltra();
+    if (abaDaFicha === 'carac') filtraCaracteristicas();
     if (abaDaFicha === 'magias') magiaFiltra();
     equilibra(alvoEl);
     {
       const mr = $('#modalroot .flado');
-      if (mr) mr.outerHTML = fladoHTML(f, c);
+      if (mr) mr.outerHTML = ladoDaFichaHTML(f, c);
     }
   }
   if (soLeitura && f.id === ID_SO_LEITURA)
@@ -1032,14 +1033,14 @@ function renderFicha() {
       e.disabled = true;
     });
 }
-const skXTexto = X => [X.a ? '+' + SIGLA_DO_ATRIBUTO[X.a] : '', +X.b ? comSinal(+X.b) : ''].filter(Boolean).join(' ');
+const extraDaPericia = X => [X.a ? '+' + SIGLA_DO_ATRIBUTO[X.a] : '', +X.b ? comSinal(+X.b) : ''].filter(Boolean).join(' ');
 const mudaFicha = fn => {
   const f = fichaAberta();
   fn(f);
   salvaFicha(f);
-  renderFicha();
+  desenhaFicha();
 };
-function caXHTML(f) {
+function extrasDaCaHTML(f) {
   const L = f.caX || [],
     F_ = (f.feats || []).filter(x => +x.ca && (!x.g || caracteristicaVale(f, x)));
   return (
@@ -1081,7 +1082,7 @@ function caXHTML(f) {
 }
 /* ---- ficha rápida dentro da mesa ---- */
 const FICHA_RAPIDA = { ab: false };
-function frCab() {
+function cabecalhoDaFichaRapida() {
   const f = fichaAberta();
   if (f && ehCpr(f)) {
     const c = cpCalcula(f),
@@ -1107,5 +1108,5 @@ function fechaFichaRapida(silencio) {
     el.innerHTML = '';
   }
   document.body.classList.remove('frab');
-  if (!silencio) renderSessaoBar();
+  if (!silencio) desenhaBarraDaMesa();
 }

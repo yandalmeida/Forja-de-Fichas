@@ -1,7 +1,7 @@
 /* ================= HOLOCRON: a enciclopédia do SW5e =================
    O "Tomo" do modo SW5e: tudo o que está no catálogo window.SW5E (classes e arquétipos, espécies, antecedentes, talentos,
    poderes de Força e de Tecnologia, armas, armaduras e itens), com busca e uma página por verbete.
-   Módulo baixado na primeira vez que alguém abre o Tomo no SW5e (entrada em 70-tomo/010-tomo.js, renderTomo).
+   Módulo baixado na primeira vez que alguém abre o Tomo no SW5e (entrada em 70-tomo/010-tomo.js, desenhaTomo).
    Endereços: #tomo (capa), #tomo/<seção> (lista) e #tomo/<seção>/<chave> (verbete). O estilo fica em src/estilo/35-sw5e.css (.hc-). */
 
 const SECOES = [
@@ -427,14 +427,14 @@ Object.assign(act, {
   }
 });
 
-function renderHolocron() {
+function desenhaHolocron() {
   poeEstiloDoHolocron();
   if (!bestiarioPronto) {
     carregaBestiarioSw().then(() => {
       if (bestiarioPronto || !Object.keys(monstrosDoModo()).length) return;
       bestiarioPronto = true;
       INDICE = null;
-      if (view === 'tomo' && modoDoSite() === 'sw5e') renderHolocron();
+      if (view === 'tomo' && modoDoSite() === 'sw5e') desenhaHolocron();
     });
   }
   /* o conteúdo expandido também entra no Holocron: baixa se ainda não veio */
@@ -442,7 +442,7 @@ function renderHolocron() {
     carregaSw5e(true).then(
       () => {
         INDICE = null;
-        if (view === 'tomo' && modoDoSite() === 'sw5e') renderHolocron();
+        if (view === 'tomo' && modoDoSite() === 'sw5e') desenhaHolocron();
       },
       () => {}
     );
@@ -468,7 +468,7 @@ document.addEventListener('change', e => {
   else if (e.target.id === 'hc-liv') busca.livro = e.target.value;
   else if (e.target.id === 'hc-cir') busca.circulo = e.target.value;
   else return;
-  renderHolocron();
+  desenhaHolocron();
 });
 
-export { renderHolocron, indice as indiceDoHolocron };
+export { desenhaHolocron, indice as indiceDoHolocron };

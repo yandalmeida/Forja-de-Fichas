@@ -1,5 +1,5 @@
 /* ---------- Oficina de Cyberpunk: criações guardadas em CRIACOES (tipos cpr_*), injetadas no catálogo CPR com chave hb_<id> ---------- */
-function cpCriacaoInject() {
+function cpRegistraCriacoes() {
   if (!window.CPR) return;
   /* roda no carregamento, antes das constantes desta seção: só listas locais aqui */ const PER = [
       'armas_curtas',

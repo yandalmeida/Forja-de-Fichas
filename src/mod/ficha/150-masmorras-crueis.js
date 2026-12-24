@@ -6,7 +6,7 @@ function masmorraEstilo(f, c, v) {
   m.est = Math.max(0, Math.min(250, antes + g));
   const cruzou = [100, 150, 175].filter(t => antes < t && m.est >= t);
   salvaFicha(f);
-  renderFicha();
+  desenhaFicha();
   mostraRolagem({
     label: g >= 0 ? 'Estresse +' + g : 'Estresse ' + g,
     total: m.est,
@@ -93,12 +93,12 @@ function usaPsionico(k, j) {
     const r = rolaExpressao(dm.e),
       g = ganhaPvTemporario(f, r.total, o[0]);
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({ label: lab + ' · PV temporários', total: g.ok ? '+' + r.total : r.total, det: r.det + ' · ' + g.txt + aviso });
     return;
   }
   salvaFicha(f);
-  renderFicha();
+  desenhaFicha();
   if (o[4] === 'ATQ') {
     rolaD20(lab + ' · ataque', P.atk, { crit: 20, after: dm ? { label: 'Dano · ' + o[0], expr: dm.e } : null });
     return;

@@ -4,7 +4,7 @@
    No site publicado, o construir.js pode separá-lo num arquivo à parte e pôr o endereço em window.CPR_URL (como o do SW5e).
    Então:
    - quem está no modo Cyberpunk (ou abre uma ficha de Cyberpunk) chama carregaCpr(), que baixa o arquivo uma vez;
-   - até ele chegar, cpNorm não mexe nas fichas (sem o catálogo, tiraria perícias e cyberware que não reconhece) e as telas
+   - até ele chegar, cpArrumaFicha não mexe nas fichas (sem o catálogo, tiraria perícias e cyberware que não reconhece) e as telas
      do Cyberpunk esperam por ele;
    - quando chega, as fichas de Cyberpunk são normalizadas de novo.
    Sem window.CPR_URL (página de teste, index.html montado com tudo junto) o catálogo já está aqui e nada disso acontece. */
@@ -34,12 +34,12 @@ function baixaCatalogoCpr() {
   });
 }
 
-/* com o catálogo em mãos, as fichas de Cyberpunk guardadas sem normalizar passam pelo cpNorm */
+/* com o catálogo em mãos, as fichas de Cyberpunk guardadas sem normalizar passam pelo cpArrumaFicha */
 function cprCatalogoChegou() {
   for (const id in fichas) {
     if (!ehCpr(fichas[id])) continue;
     try {
-      cpNorm(fichas[id]);
+      cpArrumaFicha(fichas[id]);
     } catch (e) {
       /* uma ficha estragada não impede as outras */
     }

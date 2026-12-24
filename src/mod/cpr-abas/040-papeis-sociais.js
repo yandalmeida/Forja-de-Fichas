@@ -5,7 +5,7 @@
    - Fixer: pechincha (FRI + Negociação + nível + 1d10, resistida) e o alcance de compra do nível.
    - Executivo: equipe com Lealdade, pedidos fora do comum (1d6 contra a Lealdade) e benefícios da corporação.
    Os textos são resumos próprios. Faz parte do módulo cpr-abas: a aba Papel (030) chama cpPapelSocialHTML(f, c).
-   A normalização da equipe (cpNormEquipe) fica no app, em 90-cyberpunk/088, porque o cpNorm roda sem o módulo. */
+   A normalização da equipe (cpArrumaEquipe) fica no app, em 90-cyberpunk/088, porque o cpArrumaFicha roda sem o módulo. */
 
 /* público do Rockerboy: [chave, nome, DV] */
 const CP_ROCK_PUBLICO = [
@@ -439,7 +439,7 @@ Object.assign(act, {
     const lealdade = +b.dataset.v || 2 + Math.floor(Math.random() * 6);
     f.cp.equipe.push({ n: '', cargo: '', oculto: '', leal: lealdade });
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   cpExecGera() {
     const f = cpFichaQueMudaPapel();
@@ -451,7 +451,7 @@ Object.assign(act, {
     const lealdade = 2 + Math.floor(Math.random() * 6);
     f.cp.equipe.push({ n: '', cargo: cargo.fachada.split(',')[0], oculto: cargo.n, leal: lealdade, k: chave, l: linha });
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   cpExecTira(b) {
     const f = cpFichaQueMudaPapel();
@@ -463,7 +463,7 @@ Object.assign(act, {
       () => {
         f.cp.equipe.splice(i, 1);
         salvaFicha(f);
-        renderFicha();
+        desenhaFicha();
       },
       'Tirar'
     );
@@ -474,7 +474,7 @@ Object.assign(act, {
     if (!membro) return;
     membro.leal = Math.max(-20, Math.min(30, membro.leal + (+b.dataset.v || 0)));
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   },
   cpExecPedido(b) {
     const f = fichaAberta();

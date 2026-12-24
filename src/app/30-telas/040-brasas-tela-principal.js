@@ -33,7 +33,7 @@ function brasasEscuro() {
   return (m[0] * 3 + m[1] * 6 + m[2]) / 10 < 128;
 }
 /* quatro temperaturas, da mais quente (recém-saída do fogo) à que está apagando */
-function brasasSprites(esc) {
+function desenhosDasBrasas(esc) {
   const C = esc
     ? [
         [255, 206, 112],
@@ -157,7 +157,7 @@ function iniciaFundo() {
   }
   const esc = brasasEscuro();
   if (!BRASAS.sp || BRASAS.esc !== esc) {
-    BRASAS.sp = brasasSprites(esc);
+    BRASAS.sp = desenhosDasBrasas(esc);
     BRASAS.esc = esc;
   }
   brasasMede();

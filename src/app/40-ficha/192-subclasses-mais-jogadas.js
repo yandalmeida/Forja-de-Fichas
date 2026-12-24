@@ -60,7 +60,7 @@ function pressagioEmOutro(valor) {
   pedeCondicoes(alvos, [], nomeDoPressagio(f) + ' (' + valor + ')', { src: eu.id, n: 1, q: 'fim', anc: 'src', pres: +valor });
   pressagioGasta(f, +valor);
   salvaFicha(f);
-  if (view === 'ficha') renderFicha();
+  if (view === 'ficha') desenhaFicha();
   avisaNaMesa(
     '🔮 ' + esc(f.nome || 'O adivinho') + ' prevê o destino de ' + esc(nomeVisto(alvo)) + ': a próxima salvaguarda ou ataque tem d20 = ' + valor + '.'
   );
@@ -532,7 +532,7 @@ function sintoniaDoLoboAlvos(f = fichaAberta(), eu = SESSAO && tokenDaFichaAbert
 /* Inspiração em Combate (bardo do Colégio da Bravura, 3º): quem tem o dado dele pode somá-lo a uma rolagem de dano de arma.
    Devolve o efeito de Inspiração do meu token se quem o deu é um bardo da Bravura. */
 function inspiracaoEmCombate() {
-  const e = biMeu();
+  const e = inspiracaoDeBardo();
   const bardo = e && e.src && MAPA.toks.get(e.src);
   const f = bardo && infoDoToken(bardo).f;
   return f && temSubclasse(f, 'bardo', 'bravura', 3, 3) ? e : null;

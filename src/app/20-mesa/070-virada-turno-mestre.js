@@ -1,13 +1,13 @@
 /* ---- virada de turno (roda no app do mestre) ---- */
 const tokensDaEntrada = e => (e && e.dados ? [...MAPA.toks.values()].filter(t => entradaTemToken(e, t)) : []);
-let CONCA = null;
+let ultimaConcentracao = null;
 function concentracaoMudou(f) {
   if (!SESSAO || !f || ehCpr(f)) return;
   const m = minhaFicha();
   if (!m || m.id !== f.id) return;
   const k = f.id + '|' + (f.conc || '');
-  if (CONCA === k) return;
-  CONCA = k;
+  if (ultimaConcentracao === k) return;
+  ultimaConcentracao = k;
   [60, 1700].forEach(ms =>
     setTimeout(() => {
       if (SESSAO) {
@@ -19,20 +19,20 @@ function concentracaoMudou(f) {
 }
 const ladoBase = t => (t.dados || {}).lado || (t.membro || (t.dono && SESSAO.mestre && t.dono !== SESSAO.mestre) ? 'ali' : 'ini');
 /* combate só entre jogadores = cada um por si. O mestre pode forçar ou desligar (cfg.pvp) */
-const pvpAuto = () => {
+const pvpPelosLados = () => {
   const T = entradasDaIniciativa().flatMap(tokensDaEntrada);
   return T.length > 1 && T.every(t => ladoBase(t) === 'ali');
 };
-function pvpOn() {
+function pvpLigado() {
   const c = configDoCombate().pvp;
   if (c !== undefined) return !!c;
   const I = objetoDaIniciativa();
   if (!I || !I.dados) return false;
-  return I.dados.pvp !== undefined ? !!I.dados.pvp : !!(SESSAO.souMestre && I.dados.on && pvpAuto());
+  return I.dados.pvp !== undefined ? !!I.dados.pvp : !!(SESSAO.souMestre && I.dados.on && pvpPelosLados());
 }
 const ladoDe = t => {
   const l = (t.dados || {}).lado;
-  if (l === 'solo' || (!l && ladoBase(t) === 'ali' && pvpOn())) return 'solo:' + (t.membro || t.dono || t.id);
+  if (l === 'solo' || (!l && ladoBase(t) === 'ali' && pvpLigado())) return 'solo:' + (t.membro || t.dono || t.id);
   return l || ladoBase(t);
 };
 const opostos = (a, b) => {
@@ -41,7 +41,7 @@ const opostos = (a, b) => {
   return x !== y && x !== 'neu' && y !== 'neu';
 };
 const ARMADURA_ALCANCE = /^(alabarda|glaive|chicote|pique|lança de montaria)/i;
-function alcDe(t) {
+function temArmaDeAlcance(t) {
   const i = infoDoToken(t);
   if (i.f)
     return (i.f.armas || []).some(w => w.flag !== 'r' && ((w.props || []).includes('alcance') || ARMADURA_ALCANCE.test(w.base || w.nome || ''))) ? 3 : 1.5;
@@ -49,7 +49,7 @@ function alcDe(t) {
     return Math.max(
       1.5,
       ...(i.mon.ac || [])
-        .filter(x => ataqueDoMonstro({ ...MON0(), ...i.mon }, x) != null)
+        .filter(x => ataqueDoMonstro({ ...monstroVazio(), ...i.mon }, x) != null)
         .map(x => {
           const m = String(x.al || x.t || '').match(/alcance (\d+(?:,\d+)?)/i);
           return m ? +m[1].replace(',', '.') : 0;

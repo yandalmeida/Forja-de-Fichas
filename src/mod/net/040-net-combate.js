@@ -555,7 +555,7 @@ function vigiar() {
 function vistaPublicaHTML(arquitetura) {
   const andares = arquitetura.dados.andares;
   const dentro = netrunnersEm(arquitetura.id);
-  const visto = i => dentro.some(t => foiVisto(andares, i, estadoDo(t)));
+  const visto = i => dentro.some(t => andarJaVisto(andares, i, estadoDo(t)));
   const linhas = andares.map((andar, i) => {
     const emRamo = acimaDe(andares, i) !== i - 1 ? ' ramo' : '';
     const aqui = dentro.filter(t => estadoDo(t).andar === i);

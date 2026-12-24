@@ -27,7 +27,7 @@
   "srdm",
   "monstroDoSrd",
   "descricaoDaCriacao",
-  "crGuardaPendente",
+  "guardaCriacaoPendente",
   "tamanhoDoToken",
   "anelClasse",
   "anelVariaveis",
@@ -51,9 +51,9 @@
  ],
  "instrucoesNaBase": [],
  "carregamSempre": [
-  "renderOficina",
+  "desenhaOficina",
   "desenhaEditorDeCriacao",
-  "crAbre"
+  "abreCriacaoRecebida"
  ],
  "soAcoesNoModulo": true
 }

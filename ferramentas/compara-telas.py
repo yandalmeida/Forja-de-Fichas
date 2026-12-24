@@ -20,12 +20,12 @@ try:
     HTML = {'antes': montar_em(tmp), 'depois': montar_em(RAIZ)}
 finally:
     subprocess.run(['git', 'worktree', 'remove', '--force', tmp], cwd=RAIZ)
-PREP="()=>{exemplo();const f=fichaAberta();f.id='fx';fichas.fx=f;const s=norm(clone(f));s.id='sx';s.mundo='sw5e';s.sis='2014';s.packs=['sw5e'];s.especie='human';s.classes=[{c:'sw_consular',n:5,sk:''}];fichas.sx=s;}"
+PREP="()=>{exemplo();const f=fichaAberta();f.id='fx';fichas.fx=f;const s=arrumaFicha(clone(f));s.id='sx';s.mundo='sw5e';s.sis='2014';s.packs=['sw5e'];s.especie='human';s.classes=[{c:'sw_consular',n:5,sk:''}];fichas.sx=s;}"
 PASSOS=[('inicio',"location.hash='#inicio'")]
 for t in ['combate','pericias','carac','magias','inv','perso','notas']:
     PASSOS.append(('ficha_'+t,f"poeModo('dnd');abreFicha('fx');const b=document.querySelector('#v-ficha [data-a=tab][data-v={t}]');b&&b.click()"))
 PASSOS.append(('oficina_tok',"tipoNaOficina='tok';location.hash='#oficina'"))
-for k in ['mag','sub','arma','item','mon','tal']: PASSOS.append(('oficina_'+k,f"tipoNaOficina='{k}';renderOficina()"))
+for k in ['mag','sub','arma','item','mon','tal']: PASSOS.append(('oficina_'+k,f"tipoNaOficina='{k}';desenhaOficina()"))
 for s in range(5): PASSOS.append((f'nova_{s}',f"rascunho=novoRascunho();rascunho.step={s};location.hash='#nova';desenhaAssistente()"))
 PASSOS+= [('loja',"abreFicha('fx');act.ljabre()"),('almanaque',"fechaJanela();location.hash='#almanaque'"),('novidades',"location.hash='#novidades'")]
 for t in ['combate','magias','inv','perso']:

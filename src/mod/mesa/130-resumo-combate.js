@@ -273,7 +273,7 @@ function danoNoToken(t, v, tipo, de, cura, uAtk, q) {
         !/radiante/i.test(String(tipo || '')) &&
         !(q && (q.n === 20 || q.vt > 0))
       ) {
-        const b = salvaguardaDoMonstro({ ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } }, 'con'),
+        const b = salvaguardaDoMonstro({ ...monstroVazio(), ...d.mon, at: { ...monstroVazio().at, ...(d.mon.at || {}) } }, 'con'),
           k = sorteiaFace(20),
           cd = 5 + (val - u),
           ok = k + b >= cd;
@@ -347,7 +347,7 @@ function cpDanoNaFicha(t, f, v, de, cura) {
   salvaFicha(f);
   const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   desenhaMapaTokens();
   const tx = (cura ? '+' : '−') + v,
     c = cpCalcula(f);
@@ -388,7 +388,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
         salvaFicha(f0);
         const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
         if (m) m.ficha = clone(f0);
-        if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f0.id) renderFicha();
+        if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f0.id) desenhaFicha();
         desenhaMapaTokens();
         numeroFlutuante(t.id, '−' + v, '#ef4444');
         mandaParaMesa('fx', { tok: t.id, txt: '−' + v, cor: '#ef4444' });
@@ -419,7 +419,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
     salvaFicha(f);
     const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
     if (m) m.ficha = clone(f);
-    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+    if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
     desenhaMapaTokens();
     numeroFlutuante(t.id, '+' + v + ' temp.', '#60a5fa');
     return;
@@ -492,7 +492,7 @@ function danoNaFicha(t, v, tipo, de, cura, cr, q) {
   salvaFicha(f);
   const m = membrosDaMesa.find(x => x.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   desenhaMapaTokens();
   const tx = (cura ? '+' : '−') + val;
   numeroFlutuante(t.id, tx, cura ? '#22c55e' : '#ef4444');
@@ -736,7 +736,7 @@ function salvaguardaAjudaUsa(x, o, resp) {
     f.res[o.res] = (+f.res[o.res] || 0) + 1;
   }
   salvaFicha(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   publicaNaMesa({
     label: infoDoToken(E).nome + ' · 🤝 ' + o.n,
     total: o.soma ? '+' + o.soma : '▲',
@@ -825,7 +825,7 @@ async function salvaguardaResgata(f, c, t, sv, r) {
 }
 function salvaguardaRolaMonstro(sv, t) {
   const d = t.dados || {},
-    mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
+    mon = d.mon ? { ...monstroVazio(), ...d.mon, at: { ...monstroVazio().at, ...(d.mon.at || {}) } } : null,
     V = ajusteDaSalvaguarda(vantagemNoTeste(t, 'sv', sv.dados.at), t, sv),
     DD = rolaDadosExtras(V.dd),
     mod = (mon ? salvaguardaDoMonstro(mon, sv.dados.at) : +(d.sv || {})[sv.dados.at] || 0) + V.pen + DD.v,
@@ -909,12 +909,12 @@ function salvaguardaResolve() {
       if (t.membro === usuarioLogado.id) {
         if (fe.has(k) || MAPA.svPrompt === k) return;
         MAPA.svPrompt = k;
-        salvaguardaPrompt(sv, t);
+        pedeSalvaguardaNaMesa(sv, t);
       }
     });
   });
 }
-function salvaguardaPrompt(sv, t) {
+function pedeSalvaguardaNaMesa(sv, t) {
   const d = sv.dados,
     f = minhaFicha();
   if ($('#modalroot').innerHTML && !$('#svpm')) {

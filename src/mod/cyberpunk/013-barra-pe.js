@@ -1,6 +1,6 @@
 /* exported cpBarraPeHTML */
 /* ================= FICHA DO CYBERPUNK NO CELULAR: barra no pé =================
-   No padrão da ficha de D&D (fbarHTML, 40-ficha/010): vida e abas sempre à mão no pé da tela; as abas do topo somem no celular
+   No padrão da ficha de D&D (barraDoCelularHTML, 40-ficha/010): vida e abas sempre à mão no pé da tela; as abas do topo somem no celular
    (36-cpr-ficha.css). Usa as mesmas classes (.fbar, .fbpv, .fbmais) e o mesmo botão "Mais" (act.fbmais). */
 const CP_BARRA_PRINCIPAIS = [
   ['geral', '🎲', 'Atributos'],

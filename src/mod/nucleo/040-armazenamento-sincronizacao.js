@@ -28,8 +28,8 @@ async function pedirNovaSenha() {
   }
 }
 async function sairSupabase() {
-  clearTimeout(pfT);
-  await PFenvia().catch(() => {});
+  clearTimeout(relogioDoPerfil);
+  await enviaPerfil().catch(() => {});
   try {
     await SUPABASE.auth.signOut();
   } catch (e) {}

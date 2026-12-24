@@ -18,7 +18,7 @@ def ok(n,c,x=''):
 BASE='''window.__F=o=>{exemplo();const f=clone(Object.values(fichas)[0]);
   Object.assign(f,{especie:'humano',bg:'',feats:[],tl:[],magias:[],inv:[],saves:{},skills:{},armadura:'',escudo:false,caBonus:0,
     defesa:[],defArm:'',defEsc:'',itens:[],equipAuto:[],attr:{for:10,des:10,con:10,int:10,sab:10,car:10},sis:'2024'},o);
-  return calcula(norm(f))};'''
+  return calcula(arrumaFicha(f))};'''
 
 with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(); erros=[]

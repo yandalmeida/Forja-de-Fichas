@@ -52,5 +52,5 @@ function faixaSuaVez(rodada) {
 TELA_DE_GAVETA.addEventListener('change', () => {
   if (!SESSAO || !$('#mapa')) return;
   desenhaIniciativa();
-  desenhaMapaSelecionado();
+  desenhaPainelDoToken();
 });

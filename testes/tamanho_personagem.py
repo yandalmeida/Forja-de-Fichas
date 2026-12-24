@@ -18,7 +18,7 @@ with sync_playwright() as p:
         g.route('**/*', lambda r: r.fulfill(body=h, content_type='text/html') if r.request.url.split('#')[0] == 'http://forja.test/' else r.abort())
         g.goto('http://forja.test/'); g.wait_for_timeout(600)
         E = lambda s: g.evaluate('s=>window.__ev(s)', s)
-        E("act.exemplo();abaDaFicha='geral';renderFicha();0"); g.wait_for_timeout(200)
+        E("act.exemplo();abaDaFicha='geral';desenhaFicha();0"); g.wait_for_timeout(200)
         bt = g.locator('[data-a=fichatam]:visible').first
         ok('%d px: a ficha mostra o tamanho' % largura, bt.count() == 1 and 'Médio' in bt.inner_text(), bt.count())
         bt.click(); g.wait_for_timeout(200)

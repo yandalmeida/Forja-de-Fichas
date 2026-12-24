@@ -535,7 +535,7 @@ function gProficiencia(f, g) {
   }
   return d;
 }
-function gNome(f, g) {
+function caminhoDoGrupo(f, g) {
   const n = [];
   let p = g,
     d = 0;
@@ -569,14 +569,14 @@ function grupoSelecionadoHTML(f, cur, attr, nome) {
     `<select ${attr} aria-label="Grupo de ${esc(nome)}" title="Mover para outro grupo" style="width:auto;max-width:140px;min-height:34px;font-size:13px;padding:2px` +
     ` 6px">` +
     (`<option value=""${ok ? '' : ' selected'}>Pelo tipo (auto)</option>` +
-      f.invGrupos.map(g => `<option value="${g.id}"${g.id === cur ? ' selected' : ''}>${esc(gNome(f, g))}</option>`).join('') +
+      f.invGrupos.map(g => `<option value="${g.id}"${g.id === cur ? ' selected' : ''}>${esc(caminhoDoGrupo(f, g))}</option>`).join('') +
       `<option` +
       ` value="__novo">+ Novo grupo…</option>`) +
     `</select>`
   );
 }
 const kgTxt = v => String(Math.round((+v || 0) * 10) / 10).replace('.', ',') + ' kg';
-function gCabecalho(id, titulo, n, kg, fech, extra) {
+function cabecalhoDoGrupo(id, titulo, n, kg, fech, extra) {
   return (
     `<div class="row" style="gap:8px;flex-wrap:nowrap;align-items:center;margin:12px 0 4px"><button class="btn sm ghost" data-a="gtoggle"` +
     (` data-v="inv:${esc(id)}" aria-expanded="${!fech}" aria-label="${fech ? 'Abrir' : 'Fechar'} ${esc(titulo)}" style="width:34px;padding:0;flex:none">` +
@@ -599,7 +599,7 @@ function invocacaoAutoHTML(f) {
       const ids = G[g],
         fech = gruposFechados.has('inv:' + g),
         kg = ids.reduce((s2, i) => s2 + (+f.itens[i].kg || 0) * (+f.itens[i].q || 1), 0);
-      return `<div class="invg">${gCabecalho(g, g, ids.length, kg, fech)}${fech ? '' : ids.map(i => itemLinhaHTML(f, f.itens[i], i)).join('')}</div>`;
+      return `<div class="invg">${cabecalhoDoGrupo(g, g, ids.length, kg, fech)}${fech ? '' : ids.map(i => itemLinhaHTML(f, f.itens[i], i)).join('')}</div>`;
     })
     .join('');
 }
@@ -634,7 +634,7 @@ function invocacaoManualHTML(f, c) {
       `<div class="invg"` +
       (d ? ' style="margin-left:10px;padding-left:10px;border-left:2px solid var(--line)"' : '') +
       `>` +
-      `${gCabecalho(g.id, g.n, n, kg, fech, `<button class="x" data-a="invgedit" data-v="${g.id}" aria-label="Editar grupo ${esc(g.n)}" title="Editar grupo">✎</button>` + `<button class="x" data-a="invgrm" data-v="${g.id}" aria-label="Remover grupo ${esc(g.n)}" title="Remover grupo">×</button>`)}` +
+      `${cabecalhoDoGrupo(g.id, g.n, n, kg, fech, `<button class="x" data-a="invgedit" data-v="${g.id}" aria-label="Editar grupo ${esc(g.n)}" title="Editar grupo">✎</button>` + `<button class="x" data-a="invgrm" data-v="${g.id}" aria-label="Remover grupo ${esc(g.n)}" title="Remover grupo">×</button>`)}` +
       (tp.length ? `<p class="mute" style="font-size:12px;margin:-2px 0 4px 42px">Entra sozinho: ${esc(tp.join(', '))}</p>` : '') +
       (fech
         ? ''
@@ -655,7 +655,7 @@ function invocacaoManualHTML(f, c) {
   return (
     (raiz || '<p class="mute">Nenhum grupo ainda. Crie grupos e escolha que tipos de item entram em cada um.</p>') +
     (sem.length
-      ? `<div class="invg">${gCabecalho(
+      ? `<div class="invg">${cabecalhoDoGrupo(
           '__sem',
           'Sem grupo',
           sem.length,
@@ -665,7 +665,7 @@ function invocacaoManualHTML(f, c) {
       : '')
   );
 }
-function gDescricao(f, id) {
+function gruposDentro(f, id) {
   const o = new Set([id]);
   let mud = true;
   while (mud) {
@@ -679,15 +679,15 @@ function gDescricao(f, id) {
   }
   return o;
 }
-function invgJanela(f, g, mover) {
-  const proib = g ? gDescricao(f, g.id) : new Set();
+function janelaDoGrupo(f, g, mover) {
+  const proib = g ? gruposDentro(f, g.id) : new Set();
   abreJanela(
     `<h3>${g ? 'Editar grupo' : 'Novo grupo'}</h3><div><label for="ig-n">Nome do grupo</label><input id="ig-n" placeholder="Ex.: Armas, Mochila` +
       ` do cavalo, Tesouro" value="${g ? esc(g.n) : ''}">` +
       `</div>
  <div><label for="ig-p">Dentro de</label><select id="ig-p"><option value="">Nenhum (grupo principal)</option>${f.invGrupos
    .filter(x => !proib.has(x.id))
-   .map(x => `<option value="${x.id}"${g && g.pai === x.id ? ' selected' : ''}>${esc(gNome(f, x))}</option>`)
+   .map(x => `<option value="${x.id}"${g && g.pai === x.id ? ' selected' : ''}>${esc(caminhoDoGrupo(f, x))}</option>`)
    .join('')}</select>` +
       (`</div>
  <label style="margin-top:8px">Que tipos de item entram sozinhos neste grupo</label><div class="chips">` +
@@ -713,7 +713,7 @@ function invgJanela(f, g, mover) {
   }, 50);
 }
 function novoGrupoInvocacao(mv) {
-  invgJanela(fichaAberta(), null, mv);
+  janelaDoGrupo(fichaAberta(), null, mv);
 }
 function defesaLinhaHTML(f, x, i) {
   const arm = x.t === 'armadura',
@@ -829,7 +829,7 @@ function calcula(f) {
     if (e.atkDist) ft.atkDist += e.atkDist;
     if (e.duelo) ft.duelo += e.duelo;
   });
-  if (explHab(f) >= 6) ft.desl += 1.5;
+  if (ehExploradorHabil(f) >= 6) ft.desl += 1.5;
   const IV = invocacaoOf(f),
     invSk = new Set();
   const agonL = [
@@ -951,7 +951,7 @@ function calcula(f) {
     if (X && (X.a || +X.b)) {
       const v = (X.a && m[X.a] != null ? m[X.a] : 0) + (+X.b || 0);
       sk[k] += v;
-      auto.push(NOME_DA_PERICIA[k] + ': ' + skXTexto(X) + ' (bônus próprio)');
+      auto.push(NOME_DA_PERICIA[k] + ': ' + extraDaPericia(X) + ' (bônus próprio)');
     }
   });
   EO.forEach(([o]) => {
@@ -1202,7 +1202,7 @@ function calcula(f) {
     swp: ehSw(f) ? swPoderesCalcula(f, m, pb, it) : null
   }; /* swp: pontos e poderes do SW5e (025) */
 }
-const IMTIPOS = [
+const TIPOS_DE_ITEM_MAGICO = [
   ['maravilhoso', 'Item maravilhoso'],
   ['arma', 'Arma'],
   ['armadura', 'Armadura'],
@@ -1327,7 +1327,7 @@ const seletorDoEditor = (k, rot, L, v) =>
   L.map(([a, n]) => `<option value="${esc(a)}"${String(v) === String(a) ? ' selected' : ''}>${esc(n)}</option>`).join('') +
   `</select>` +
   `</div>`;
-const efeitoDeItemAD = h =>
+const efeitoDeItemVantagem = h =>
   h._sep || +h.bt !== +h.bd || +h.bt > 3 || +h.bt < 0
     ? `<div class="iel"><div class="iebo"><span>Acerto</span>${campoComBotoes('bt', 'Bônus de acerto', -5, 10)}</div>` +
       `<div class="iebo"><span>Dano</span>${campoComBotoes('bd', 'Bônus de dano', -5, 10)}</div></div>`
@@ -1353,7 +1353,7 @@ function efeitoDeItemHTML() {
         'Tipo',
         [...TIPOS_DE_DANO, ...(TIPOS_DE_DANO.includes(h._xt) ? [] : [h._xt])].map(t => [t, t]),
         h._xt
-      )}</div>${mag('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${efeitoDeItemAD(h)}`
+      )}</div>${mag('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${efeitoDeItemVantagem(h)}`
     : h.tp === 'armadura'
       ? `<div class="ie2">${sel(
           'ab',
@@ -1375,7 +1375,7 @@ function efeitoDeItemHTML() {
  <div class="ieb"><div class="ief">
  <fieldset class="ies">` +
     (`<legend>O que é?</legend><div class="iet">` +
-      IMTIPOS.map(
+      TIPOS_DE_ITEM_MAGICO.map(
         ([k, n]) =>
           `<button data-a="ietipo" data-v="${k}" class="${h.tp === k ? 'on' : ''}" aria-pressed="${h.tp === k}">${efeitoDeItemSvg(k)}${EFEITO_DE_ITEM_TN[k] || n}</button>`
       ).join('') +
@@ -1468,7 +1468,7 @@ function previaDoItem() {
   if (!el || !h || h.tipo !== 'item') return;
   if (h._f && !CRIACOES[h.id]) refDoEditor = h;
   const L = [],
-    nt = (IMTIPOS.find(x => x[0] === h.tp) || [])[1],
+    nt = (TIPOS_DE_ITEM_MAGICO.find(x => x[0] === h.tp) || [])[1],
     n = k => +h[k] || 0;
   let base = '';
   if (h.tp === 'arma') {
@@ -1681,7 +1681,7 @@ function equipamentoHTML() {
             ` sangue, ou cortante + fogo" autocomplete="off">` +
             `</div>`
           : '') +
-        `${efeitoDeItemMagia('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${efeitoDeItemAD(h)}
+        `${efeitoDeItemMagia('bt', +h.bt === +h.bd ? +h.bt || 0 : -1, 'Bônus mágico no acerto e no dano')}</div>${efeitoDeItemVantagem(h)}
 ` +
         ` <div>`) +
       (`<label>Propriedades</label><div class="iepr" role="group" aria-label="Propriedades">` +
@@ -1898,14 +1898,14 @@ function corDoAnel(f) {
   if (!T.anel) return '';
   return T.anel === 'custom' ? T.anelHex : (CORES.find(x => x[0] === T.anel) || [])[2] || '';
 }
-const ehGlu = n => /(glu.?){3,}/i.test(String(n || ''));
+const ehGluglu = n => /(glu.?){3,}/i.test(String(n || ''));
 function corDoTema(f) {
   const T = (f && f.tema) || {};
   if (!T.cor) return '';
   return T.cor === 'custom' ? T.hex : (CORES.find(x => x[0] === T.cor) || [])[2] || '';
 }
 /* clareia a cor até dar para ler no fundo escuro (contraste 4,6) e diz se o texto em cima dela deve ser claro ou escuro */
-const corLuminosidade = h => {
+const luminosidadeDaCor = h => {
   const v = [1, 3, 5].map(i => {
     const x = parseInt(String(h).slice(i, i + 2), 16) / 255;
     return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
@@ -1915,7 +1915,7 @@ const corLuminosidade = h => {
 function corEscura(h) {
   if (!/^#[0-9a-f]{6}$/i.test(h || '')) return h;
   const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)),
-    f = corLuminosidade('#211a1d') + 0.05;
+    f = luminosidadeDaCor('#211a1d') + 0.05;
   for (let k = 0.12; k < 1; k += 0.04) {
     const x =
       '#' +
@@ -1926,11 +1926,11 @@ function corEscura(h) {
             .padStart(2, '0')
         )
         .join('');
-    if ((corLuminosidade(x) + 0.05) / f >= 4.6) return x;
+    if ((luminosidadeDaCor(x) + 0.05) / f >= 4.6) return x;
   }
   return '#ffffff';
 }
-const corTinta = h => (/^#[0-9a-f]{6}$/i.test(h || '') && corLuminosidade(h) > 0.25 ? '#17110f' : '#ffffff');
+const corTinta = h => (/^#[0-9a-f]{6}$/i.test(h || '') && luminosidadeDaCor(h) > 0.25 ? '#17110f' : '#ffffff');
 const corPoe = (st, c) => {
   const e = corEscura(c);
   st.setProperty('--acc', `light-dark(${c},${e})`);

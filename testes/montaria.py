@@ -17,7 +17,7 @@ with sync_playwright() as p:
     def novo(u):
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
-    f=json.loads(s.evaluate('''()=>window.__ev(`exemplo();JSON.stringify(norm(clone(Object.values(fichas)[0])))`)'''))
+    f=json.loads(s.evaluate('''()=>window.__ev(`exemplo();JSON.stringify(arrumaFicha(clone(Object.values(fichas)[0])))`)'''))
     f.update(dono='ana',id='fA',nome='Lia',classes=[{'c':'paladino','n':5,'sk':''}],sis='2024',slots={},magias=[{'nome':'Encontrar Montaria','nv':2}])
     T=lambda i,n,x,y,**k:dict(id=i,sessao='S',dono=k.get('dono','gm'),membro=k.get('membro'),nome=n,cor=None,img=None,img2=None,x=x,y=y,tam=k.get('tam',1),oculto=False,dados=k.get('dados',{}))
     db={'sessoes':[{'id':'S','nome':'Mesa','mestre':'gm','tema':None,'tema_v':0}],'registros':[{'user_id':'ana','kind':'ficha','id':'fA','data':{**f,'updatedAt':1}}],
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     W=lambda n=500:P.wait_for_timeout(n)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{window.__ev("act")[a]({dataset:d})}',[a,d]),W(400))
-    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(900);E(P,"idDaFichaAberta=minhaFicha().id")
     st=lambda g:json.loads(E(g,"JSON.stringify([...MAPA.toks.values()].map(t=>({id:t.id,x:t.x,y:t.y,tam:t.tam,d:t.dados||{},dono:t.dono,nome:t.nome})))"))
     cor=lambda g:next((t for t in st(g) if t['d'].get('corcelDe')=='fA'),None)
@@ -208,7 +208,7 @@ with sync_playwright() as p:
     ok('botão de somar aparece depois do d20',P.locator('[data-a=biusa]').count()==1)
     P.locator('[data-a=biusa]').click();W(800)
     tt=int(P.locator('#tt').inner_text() or 0)
-    ok('somou o dado e gastou a inspiração',11<=tt<=16 and not E(P,"!!biMeu()"),tt)
+    ok('somou o dado e gastou a inspiração',11<=tt<=16 and not E(P,"!!inspiracaoDeBardo()"),tt)
     # Marca do Caçador presa ao alvo
     E(P,"const f=minhaFicha();f.classes=[{c:'patrulheiro',n:2,sk:''}];f.dmgX={};f.marcaAlvo=null;f.armas=[{nome:'Espada longa',dado:'1d8',tipo:'cortante'}];salvaFicha(f);idDaFichaAberta=f.id");W(400)
     E(P,"MAPA.alvos=new Set(['tU']);act.dxtog({dataset:{v:'marca'}});minhaFicha().conc='Marca do Caçador'");W(600)

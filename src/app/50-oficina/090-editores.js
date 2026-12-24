@@ -34,7 +34,7 @@ function criacaoNova(t) {
       nat: [],
       r: ''
     });
-  if (t === 'mon') Object.assign(b, MON0());
+  if (t === 'mon') Object.assign(b, monstroVazio());
   if (t === 'tab') Object.assign(b, { linhas: '' });
   if (t === 'tok') Object.assign(b, { img: '', img2: '', cor: '', tam: 1, pv: '', ca: '', dados: {} });
   if (t === 'arma') Object.assign(b, { dado: '1d8', tipo2: 'cortante', flag: '', props: [], bonus: 0, bdano: 0, kg: 1, sintReq: false, r: '' });

@@ -52,7 +52,7 @@ function cwKitEsc(d) {
 function cwSobra() {
   return cwDinheiroInicial() - cwCusto();
 }
-function cwErro(p) {
+function cwErroDoPasso(p) {
   const R = CPR.REGRAS;
   if (p === 0) {
     if (!CW_METODOS[rascunhoCyberpunk.metodo]) return 'Escolha como criar.';
@@ -217,7 +217,7 @@ function cpCria(d) {
       custo: 0,
       nt: 'Grátis na criação: sem custo e sem perda de Humanidade (regra do kit). ' + cpCyberDe('neuroport')[7]
     });
-  const f = norm({
+  const f = arrumaFicha({
     id: uid(),
     sis: 'cpr',
     nome: d.nome || 'Sem nome',
@@ -264,11 +264,11 @@ function cwCustoDe(d) {
     (d.cyberX || []).reduce((s, k) => s + ((cpCyberDe(k) || [])[4] || 0), 0)
   );
 }
-function cpWzDesenha() {
+function cpDesenhaPassoDaCriacao() {
   const el = $('#v-nova'),
     p = rascunhoCyberpunk.passo,
     P = CPR.PAPEIS[rascunhoCyberpunk.papel],
-    err = cwErro(p);
+    err = cwErroDoPasso(p);
   const passos =
     `<ol class="cpstep" aria-label="Passos">` +
     CW_PASSOS.map(
@@ -775,7 +775,7 @@ Object.assign(act, {
     cpDesenhaCriacao();
   },
   cwSegue() {
-    if (cwErro(rascunhoCyberpunk.passo)) return;
+    if (cwErroDoPasso(rascunhoCyberpunk.passo)) return;
     rascunhoCyberpunk.passo++;
     if (rascunhoCyberpunk.passo === 2 && !Object.keys(rascunhoCyberpunk.per).length) cwPericiaIniciativa();
     cpDesenhaCriacao();
@@ -841,9 +841,9 @@ Object.assign(act, {
 
 /* o que o resto do site usa deste módulo (e os testes) */
 export {
-  cpWzDesenha,
+  cpDesenhaPassoDaCriacao,
   cpCria,
-  cwErro,
+  cwErroDoPasso,
   cwGasto,
   cwSobra,
   cwPericiaIniciativa,

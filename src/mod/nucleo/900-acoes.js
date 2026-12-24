@@ -269,7 +269,7 @@ Object.assign(act, {
       enviaCriacao(o.id);
       registraCriacoes();
       fim();
-      if (view === 'oficina') renderOficina();
+      if (view === 'oficina') desenhaOficina();
       return;
     }
     const f0 = fichaAberta(),
@@ -360,7 +360,7 @@ Object.assign(act, {
     registraCriacoes();
     fechaJanela();
     criacaoAberta = null;
-    renderOficina();
+    desenhaOficina();
   },
   pfset(b) {
     const { k, v } = b.dataset;
@@ -373,33 +373,33 @@ Object.assign(act, {
       else delete PERFIL.tema[k];
     }
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   },
   pftema(b) {
     const t = TEMAS[+b.dataset.v][1],
       f = (PERFIL.tema || {}).fonte;
     PERFIL.tema = { ...t, ...(f ? { fonte: f } : {}) };
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   },
   pftog(b) {
     const k = b.dataset.k,
       l = b.getAttribute('aria-pressed') !== 'true';
     PERFIL.ef = { ...(PERFIL.ef || {}), [k]: l };
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   },
   pfreset() {
     delete PERFIL.tema;
     delete PERFIL.texto;
     delete PERFIL.tam;
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   },
   pffotorm() {
     delete PERFIL.foto;
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   },
   lgmodo(b) {
     modoDoLogin = b.dataset.v;
@@ -620,7 +620,7 @@ Object.assign(act, {
   gtoggle(b) {
     const k = b.dataset.v;
     gruposFechados.has(k) ? gruposFechados.delete(k) : gruposFechados.add(k);
-    renderFicha();
+    desenhaFicha();
   },
   gdel(b) {
     const f = fichaAberta(),
@@ -803,7 +803,7 @@ Object.assign(act, {
         if (n) t.n = n;
         delete t.rx;
         salvaFicha(f);
-        renderFicha();
+        desenhaFicha();
       } else
         mudaFicha(f => {
           const tt = f.tl[e.i];
@@ -871,7 +871,7 @@ Object.assign(act, {
         }
       }
       salvaFicha(f);
-      renderFicha();
+      desenhaFicha();
     }
   },
   async salvanick() {
@@ -1038,7 +1038,7 @@ Object.assign(act, {
       danoAplica(
         id,
         Math.floor(((p.vs || {})[id] ?? p.v) * k),
-        igPoe((p.tps || {})[id] ?? p.tipo, p.ig),
+        comIgnoradosNoTipo((p.tps || {})[id] ?? p.tipo, p.ig),
         p.de,
         !!p.cura,
         false,
@@ -1150,7 +1150,7 @@ Object.assign(act, {
     criacaoAberta = null;
     fechaJanela();
     if (!naF) {
-      if (view === 'oficina') renderOficina();
+      if (view === 'oficina') desenhaOficina();
       return;
     }
     const eqT = !!o.sub;
@@ -1180,7 +1180,7 @@ Object.assign(act, {
   invgedit(b) {
     const f = fichaAberta(),
       g = f.invGrupos.find(x => x.id === b.dataset.v);
-    if (g) invgJanela(f, g);
+    if (g) janelaDoGrupo(f, g);
   },
   invgok(b) {
     const n = $('#ig-n').value.trim().slice(0, 40);
@@ -1198,7 +1198,7 @@ Object.assign(act, {
       let g = gid && f.invGrupos.find(x => x.id === gid);
       if (g) {
         g.n = n;
-        g.pai = gDescricao(f, g.id).has(pai) ? g.pai : pai;
+        g.pai = gruposDentro(f, g.id).has(pai) ? g.pai : pai;
         g.tipos = tipos;
       } else {
         g = { id: uid(), n, pai, tipos };

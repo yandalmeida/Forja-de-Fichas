@@ -155,7 +155,7 @@ with sync_playwright() as p:
 
     # fichas separadas por sistema: uma de D&D e uma de SW5e (motor do D&D, regras de 2014, mundo sw5e)
     E("""(()=>{exemplo();const a=fichaAberta();a.nome='Paladino de D&D';salvaFicha(a);
-      const s=norm(clone(a));s.id='swteste';s.nome='Jedi de Teste';s.mundo='sw5e';s.sis='2014';s.ordem=0;fichas[s.id]=s;salvaFicha(s)})()""");W(300)
+      const s=arrumaFicha(clone(a));s.id='swteste';s.nome='Jedi de Teste';s.mundo='sw5e';s.sis='2014';s.ordem=0;fichas[s.id]=s;salvaFicha(s)})()""");W(300)
     E("poeModo('sw5e');location.hash='#inicio'");W(500)
     nomes=lambda:[x.strip() for x in g.locator('#lista .fc h3').all_inner_texts()]
     ok('no SW5e a lista mostra só as fichas de SW5e',sorted(nomes())==['Chewie de Teste','Jedi de Teste'],nomes())
@@ -168,7 +168,7 @@ with sync_playwright() as p:
     E("location.hash='#inicio'"); W(300)
 
     # opções de combate: manobras, estilos, formas e dados de superioridade
-    E("""(()=>{const a=fichas.swteste;const s=norm(clone(a));s.id='swguer';s.nome='Guerreira de Teste';s.mundo='sw5e';s.sis='2014';
+    E("""(()=>{const a=fichas.swteste;const s=arrumaFicha(clone(a));s.id='swguer';s.nome='Guerreira de Teste';s.mundo='sw5e';s.sis='2014';
       s.classes=[{c:'sw_guerreiro',n:3,sk:'sw5e_tactical_specialist'}];s.esc={};s.tl=[];fichas[s.id]=s;salvaFicha(s)})()""")
     gr=E("escGrupos(fichas.swguer).map(x=>x.g.id+':'+x.max).join()")
     ok('guerreiro tático 3: 1 estilo e 4 manobras',gr=='sw_estG:1,sw_manG:4,sw_cl_guerreiro:1',gr)

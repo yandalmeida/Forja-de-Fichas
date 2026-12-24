@@ -18,7 +18,7 @@ def ok(nome, condicao, extra=''):
 
 # uma ficha de D&D e uma de SW5e (a de SW5e com classe do SW5e), um talento e um item homebrew do D&D
 SEMEIA = r"""(()=>{exemplo();const d=fichaAberta();d.nome='Paladina DnD';d.tokAnel={e:'prata'};salvaFicha(d);
-  const s=norm(clone(d));s.id='swx';s.nome='Guardiao SW';s.mundo='sw5e';s.sis='2014';s.packs=['sw5e'];s.especie='human';
+  const s=arrumaFicha(clone(d));s.id='swx';s.nome='Guardiao SW';s.mundo='sw5e';s.sis='2014';s.packs=['sw5e'];s.especie='human';
   s.classes=[{c:'sw_guardiao',n:3,sk:''}];s.tokAnel={e:'prata'};s.magias=[];fichas.swx=s;salvaFicha(s);
   CRIACOES.hbtal={id:'hbtal',tipo:'tal',nome:'Talento da Oficina',updatedAt:1};CRIACOES.hbit={id:'hbit',tipo:'item',nome:'Item da Oficina',updatedAt:1};
   gravaCriacoes();registraCriacoes();return [d.id,s.id]})()"""

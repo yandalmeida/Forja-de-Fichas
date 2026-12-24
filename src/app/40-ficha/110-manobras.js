@@ -1,6 +1,6 @@
 /* ================= MANOBRAS (Adepto Marcial) ================= */
 const MANOBRAS_DND = window.MANOBRAS,
-  MT = window.LIVROS7.TAB;
+  TABELA_DE_MANOBRAS = window.LIVROS7.TAB;
 function manobraInfo(f, c) {
   const I = window.LIVROS8.INIC(f);
   if (!I.n) return null;
@@ -16,8 +16,8 @@ function manobraInfo(f, c) {
     ch,
     disc: I.todas || !cl.c ? ALL : MANOBRAS_DND.TRILHA[tr] || [],
     max: Math.min(9, Math.ceil(n / 2)),
-    known: MT.known[n - 1],
-    post: MT.post[n - 1],
+    known: TABELA_DE_MANOBRAS.known[n - 1],
+    post: TABELA_DE_MANOBRAS.post[n - 1],
     prep: Math.max(1, c.m[ch] + Math.floor(n / 2)),
     dc: 8 + c.pb + c.m[ch]
   };

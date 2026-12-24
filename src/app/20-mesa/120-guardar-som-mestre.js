@@ -19,7 +19,7 @@ function minhaFicha() {
 }
 /* ---------- tipos de dano e defesas ----------
    O tipo viaja como texto: "fogo", "cortante=8+fogo=3" quando há mais de um, e ";m" mágico, ";ms" magia. */
-const PASSAGEM_REGEX = [
+const TIPOS_DE_DANO_NO_TEXTO = [
   ['cortante', /\bcortantes?\b|\bcorte\b/],
   ['perfurante', /\bperfurantes?\b|\bperfuracao\b/],
   ['concussão', /\bconcussao\b|\bcontundentes?\b|\bimpacto\b/],
@@ -49,7 +49,7 @@ function tiposDe(tx) {
   if (/\b(a )?todo (o )?dano\b|\btodos os (tipos|danos)\b|\bqualquer dano\b|^tod[oa]s?$/.test(s)) L = TIPOS_DE_DANO.slice();
   else {
     const o = [];
-    PASSAGEM_REGEX.forEach(([n, r]) => {
+    TIPOS_DE_DANO_NO_TEXTO.forEach(([n, r]) => {
       const m = r.exec(s);
       if (m) o.push([m.index, n]);
     });
@@ -85,9 +85,9 @@ const textoDoTipoDeDano = tipo => {
     .filter(Boolean)
     .join(' + ');
 };
-const tipoFl = (tipo, fl) => (tipo && !/;/.test(tipo) ? tipo + ';' + fl : tipo);
+const comMarcaNoTipo = (tipo, fl) => (tipo && !/;/.test(tipo) ? tipo + ';' + fl : tipo);
 /* depois de "!" vão os tipos que ignoram resistência ("*" = todos); "^fogo" = 1 no dado de fogo vale 2 */
-const igPoe = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
+const comIgnoradosNoTipo = (tipo, ig) => (!tipo || !ig ? tipo : !/;/.test(tipo) ? tipo + ';!' + ig : tipo + (/!/.test(tipo) ? ',' : '!') + ig);
 const ELEMENTOS_DO_ADEPTO = ['ácido', 'frio', 'fogo', 'elétrico', 'trovejante'],
   ignoraPorAdepto = f => (f.tl || []).filter(x => x.k === 'elemental' || x.k === 'elemental14').length;
 function defesasIgnoradas(f, o = {}) {

@@ -2,7 +2,7 @@
 /* ===== Cobertura e granadas (mesa de Cyberpunk) =====
    Cobertura: token com dados.cob={m:material}, hp e max. Protege quem está colado nela (até 1 quadrado) do lado de
    quem ataca: ela precisa estar entre os dois, num ângulo de até 60°. Não esquiva e não tem PB; o dano tira PV dela.
-   Tiro em quem está atrás acerta a cobertura (cpAtqVai); explosão só passa se o dano destruir a cobertura (cpDanoGrupo).
+   Tiro em quem está atrás acerta a cobertura (cpFazAtaque); explosão só passa se o dano destruir a cobertura (cpDanoGrupo).
    Granadas: f.cp.gran={tipo:quantidade}; arremesso = DES + Atletismo até 25 m, com a tabela do lança-granadas. */
 const CP_COBERTURA_MAT = [
   ['aco', 'Aço', 50, 25],

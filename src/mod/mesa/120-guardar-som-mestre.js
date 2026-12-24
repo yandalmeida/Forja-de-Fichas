@@ -248,7 +248,7 @@ async function somAplica() {
   const muda = !!MUSICA.cur !== !!key;
   MUSICA.cur = key;
   somPara();
-  if (muda && view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
+  if (muda && view === 'sessao' && abaDaSessao === 'mapa') desenhaBarraDaMesa();
   if (!key || !MUSICA.ok) return;
   const pos = (+d.pos || 0) + Math.max(0, (Date.now() - (+d.t0 || Date.now())) / 1000);
   MUSICA.loop = !!d.loop;
@@ -316,7 +316,7 @@ async function somAplica() {
     if (MUSICA.a === a) {
       MUSICA.ok = false;
       MUSICA.cur = null;
-      renderSessaoBar();
+      desenhaBarraDaMesa();
     }
   });
   a.onerror = () => {
@@ -377,7 +377,7 @@ function somHTML() {
   );
 }
 /* relógio */
-const MESES_PAD = 'Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro';
+const MESES_PADRAO = 'Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro';
 function textoDoRelogio(d) {
   d = d || {};
   const min = Math.max(0, +d.min || 0),
@@ -385,7 +385,7 @@ function textoDoRelogio(d) {
     hm = min % 1440,
     h = Math.floor(hm / 60),
     mi = hm % 60,
-    ms = String(d.meses || MESES_PAD)
+    ms = String(d.meses || MESES_PADRAO)
       .split(',')
       .map(x => x.trim())
       .filter(Boolean),
@@ -401,11 +401,11 @@ function atualizaCalendario() {
   const c = $('#relChip'),
     r = objetoDeAmbiente('rel');
   if (c && r) c.textContent = textoDoRelogio(r.dados);
-  else if (!!c !== !!r && view === 'sessao' && abaDaSessao === 'mapa') renderSessaoBar();
+  else if (!!c !== !!r && view === 'sessao' && abaDaSessao === 'mapa') desenhaBarraDaMesa();
 }
 function calendarioHTML() {
   const r = objetoDeAmbiente('rel'),
-    d = (r && r.dados) || { min: 8 * 60, meses: MESES_PAD, dm: 30, ano: 1 };
+    d = (r && r.dados) || { min: 8 * 60, meses: MESES_PADRAO, dm: 30, ano: 1 };
   return (
     `<p style="font-size:20px;margin:0 0 10px;font-weight:800">${esc(textoDoRelogio(d))}</p>
  <div class="row" style="gap:6px;flex-wrap:wrap">${[
@@ -426,7 +426,7 @@ function calendarioHTML() {
     `</div><div><label for="rel-a">Ano inicial</label><input id="rel-a" type="number" value="${esc(d.ano ?? 1)}">` +
     `</div><div><label for="rel-dm">Dias por mês</label><input id="rel-dm" type="number" min="1" value="${esc(d.dm || 30)}">` +
     (`</div></div>
- <label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label><input id="rel-m" value="${esc(d.meses || MESES_PAD)}">
+ <label for="rel-m" style="margin-top:8px">Meses (separados por vírgula)</label><input id="rel-m" value="${esc(d.meses || MESES_PADRAO)}">
 ` +
       (` <div class="row" style="gap:8px;justify-content:space-between;margin-top:10px">` +
         (r ? '<button class="btn sm ghost" data-a="relrm" style="color:var(--acc)">Esconder o relógio</button>' : '<span></span>') +
@@ -437,7 +437,7 @@ function calendarioHTML() {
 }
 function gravaCalendario(min, extra) {
   const r = objetoDeAmbiente('rel'),
-    d = { ...((r && r.dados) || { meses: MESES_PAD, dm: 30, ano: 1 }), min: Math.max(0, min), ...(extra || {}) };
+    d = { ...((r && r.dados) || { meses: MESES_PADRAO, dm: 30, ano: 1 }), min: Math.max(0, min), ...(extra || {}) };
   return gravaObjeto({ id: 'rel-' + SESSAO.id, tipo: 'rel', dados: d });
 }
 /* Descanso do grupo: o mestre adianta o relógio (1 h ou 8 h) e deixa um pedido no próprio relógio (dados.desc);
@@ -512,9 +512,9 @@ function climaAplica() {
     cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
     cv.hidden = d.t === 'nenhum';
   }
-  if (d.t !== 'nenhum') CLIMA.raf = requestAnimationFrame(climaLoop);
+  if (d.t !== 'nenhum') CLIMA.raf = requestAnimationFrame(desenhaClima);
 }
-function climaLoop() {
+function desenhaClima() {
   const cv = $('#mapaClima');
   if (!cv || CLIMA.t === 'nenhum' || !SESSAO) {
     CLIMA.raf = 0;
@@ -522,13 +522,13 @@ function climaLoop() {
     return;
   }
   if (document.hidden || view !== 'sessao' || abaDaSessao !== 'mapa') {
-    CLIMA.raf = requestAnimationFrame(climaLoop);
+    CLIMA.raf = requestAnimationFrame(desenhaClima);
     return;
   }
   const W = cv.clientWidth,
     H = cv.clientHeight;
   if (!W || !H) {
-    CLIMA.raf = requestAnimationFrame(climaLoop);
+    CLIMA.raf = requestAnimationFrame(desenhaClima);
     return;
   }
   if (cv.width !== W) cv.width = W;
@@ -631,7 +631,7 @@ function climaLoop() {
       }
     });
   }
-  CLIMA.raf = requestAnimationFrame(climaLoop);
+  CLIMA.raf = requestAnimationFrame(desenhaClima);
 }
 function climaHTML() {
   const o = objetoDeAmbiente('clima'),
@@ -874,7 +874,7 @@ function desenhaLuz() {
   MAPA.dinVis = { x: mask.getContext('2d'), k };
   desenhaMapaMuros();
 }
-function luzVe_(px, py) {
+function luzVeNoPonto(px, py) {
   const V = MAPA.dinVis;
   if (!V) return true;
   try {
@@ -1092,7 +1092,7 @@ function marcaAlvos(ids) {
   MAPA.alvos = new Set(ids.filter(id => MAPA.toks.has(id)));
   mandaParaMesa('alvo', { u: usuarioLogado.id, n: meuApelido(), ids: [...MAPA.alvos] });
   desenhaMapaTokens();
-  renderSessaoBar();
+  desenhaBarraDaMesa();
 }
 function alvoTem(t) {
   if (MAPA.alvos.has(t.id)) return 2;
@@ -1100,7 +1100,7 @@ function alvoTem(t) {
 }
 const tipoDoDano = o => {
   const t = (o && o.tipo) || '';
-  return o && (o.mg || o.ig) ? tipoFl(t, (o.mg ? 'ms' : '') + (o.ig || '')) : t;
+  return o && (o.mg || o.ig) ? comMarcaNoTipo(t, (o.mg ? 'ms' : '') + (o.ig || '')) : t;
 };
 /* o que esta ficha ignora: talentos, características, itens em uso e a arma usada */
 let defesaNova = null;
@@ -1155,7 +1155,7 @@ function concentracaoTesta(t, dano) {
   const d = t.dados || {};
   if (!(d.cond || []).includes('concentrando') || dano <= 0) return null;
   const dc = Math.min(regraDe(t) === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
-  const mon = d.mon ? { ...MON0(), ...d.mon, at: { ...MON0().at, ...(d.mon.at || {}) } } : null,
+  const mon = d.mon ? { ...monstroVazio(), ...d.mon, at: { ...monstroVazio().at, ...(d.mon.at || {}) } } : null,
     V = vantagemNoTeste(t, 'sv', 'con'),
     mod = (mon ? salvaguardaDoMonstro(mon, 'con') : 0) + V.pen + rolaDadosExtras(V.dd).v,
     vm = juntaVantagem(V),

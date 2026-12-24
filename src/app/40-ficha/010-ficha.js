@@ -1,14 +1,14 @@
 /* ================= FICHA ================= */
 const fichaAberta = () => fichas[idDaFichaAberta];
 /* celular: vida e abas sempre à mão, no pé da tela */
-const FB_EXEMPLOS = [
+const BOTOES_DO_CELULAR = [
   ['carac', '📖', 'Características'],
   ['notas', '📝', 'Anotações'],
   ['perso', '👤', 'Personagem']
 ];
 const telaPequena = matchMedia('(max-width:700px)');
 telaPequena.addEventListener('change', () => {
-  if (view === 'ficha' && fichaAberta() && !$('#modalroot .modal')) renderFicha();
+  if (view === 'ficha' && fichaAberta() && !$('#modalroot .modal')) desenhaFicha();
 });
 /* o dado mora na barra do pé: solto na tela, ele cobria o texto da ficha. A mesma peça serve à gaveta de combate da mesa */
 function dadoDaBarraHTML() {
@@ -28,14 +28,14 @@ function botaoMaisDaFichaHTML(f, c) {
     ` aria-label="Mais ações da ficha${temNivel ? ' (há nível para subir)' : ''}">⋯</button>`
   );
 }
-function fbarHTML(f, c) {
+function barraDoCelularHTML(f, c) {
   if (!telaPequena.matches) return '';
   const p = Math.max(0, Math.min(100, c.pv ? (f.pv.atual / c.pv) * 100 : 0)),
-    ex = FB_EXEMPLOS.find(x => x[0] === abaDaFicha),
+    ex = BOTOES_DO_CELULAR.find(x => x[0] === abaDaFicha),
     b = (k, ic, n) =>
       `<button data-a="tab" data-v="${k}" class="${abaDaFicha === k ? 'on' : ''}"${abaDaFicha === k ? ' aria-current="page"' : ''}><span class="ic">${ic}</span>${n}</button>`;
   return (
-    `<div class="fbar"><div class="fbmais" hidden>${FB_EXEMPLOS.map(x => b(...x)).join('')}</div><div class="fbtopo"><button class="fbpv" data-a="tab" data-v="combate"` +
+    `<div class="fbar"><div class="fbmais" hidden>${BOTOES_DO_CELULAR.map(x => b(...x)).join('')}</div><div class="fbtopo"><button class="fbpv" data-a="tab" data-v="combate"` +
     ` aria-label="Pontos de Vida ${f.pv.atual} de ${c.pv}. Abrir Combate">` +
     `<b>PV ${f.pv.atual}/${c.pv}${+f.pv.temp ? ` <em>+${+f.pv.temp}</em>` : ''}</b><i><u class="${p <= 25 ? 'pessimo' : p <= 50 ? 'mal' : ''}" style="width:${p}%">` +
     (`</u></i><b>CA ${c.ca}</b></button>${dadoDaBarraHTML()}</div><nav aria-label="Partes da ficha">${b('geral', '🎲', 'Atributos')}` +
@@ -56,7 +56,7 @@ document.addEventListener('click', e => {
 });
 /* Colunas sem buraco: quando uma coluna fica bem mais alta que a outra, os últimos blocos dela passam para o fim da mais curta.
    A escolha fica guardada por ficha e aba enquanto os blocos forem os mesmos, para nada pular de lugar ao marcar um uso ou perder PV. */
-const COLQ = {};
+const colunasEquilibradas = {};
 function equilibra(raiz) {
   if (!raiz) return;
   raiz.querySelectorAll('.cols:not(.cols1)').forEach(C => {
@@ -77,9 +77,9 @@ function equilibra(raiz) {
       alt = x => x.offsetHeight;
     const k = view + '|' + idDaFichaAberta + '|' + abaDaFicha,
       ass = [...a.children].map(nome).join('~') + '#' + [...b.children].map(nome).join('~');
-    let m = COLQ[k];
+    let m = colunasEquilibradas[k];
     if (!m || m.ass !== ass) {
-      m = COLQ[k] = { ass, de: alt(a) >= alt(b) ? 0 : 1, q: [] };
+      m = colunasEquilibradas[k] = { ass, de: alt(a) >= alt(b) ? 0 : 1, q: [] };
       const D = C.children[m.de],
         P = C.children[1 - m.de],
         ord = [...D.children];
@@ -123,5 +123,5 @@ function poeCol(P, x, ord, q) {
   P.insertBefore(x, dep || null);
 }
 matchMedia('(max-width:860px)').addEventListener('change', () => {
-  if (view === 'ficha' && !$('#modalroot .modal')) renderFicha();
+  if (view === 'ficha' && !$('#modalroot .modal')) desenhaFicha();
 });

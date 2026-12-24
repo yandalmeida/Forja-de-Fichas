@@ -245,7 +245,7 @@ Object.assign(act, {
     if (t)
       salvaDadosDoToken(t, { crit: undefined }).then(() => {
         try {
-          desenhaMapaSelecionado();
+          desenhaPainelDoToken();
         } catch (e) {}
       });
   },
@@ -354,10 +354,10 @@ Object.assign(act, {
     if (!t) return;
     if (SESSAO && mesaEhCyberpunk(SESSAO)) {
       MAPA.sel = t.id;
-      abreJanela(cpAtqModalHTML());
+      abreJanela(cpJanelaDeAtaqueHTML());
       return;
     }
-    aqrJanela(t);
+    janelaDoAtaqueRapido(t);
   },
   aqrola(b) {
     const t = MAPA.toks.get(b.dataset.v),
@@ -413,8 +413,8 @@ Object.assign(act, {
     if (!FICHA_RAPIDA.ab) return;
     if (cp) abaDoCyberpunk = 'notas';
     else abaDaFicha = 'notas';
-    renderFicha();
-    renderSessaoBar();
+    desenhaFicha();
+    desenhaBarraDaMesa();
   },
   async sescriar(b) {
     const n = $('#ses-n').value.trim().slice(0, 60);
@@ -427,7 +427,7 @@ Object.assign(act, {
     if (modoDoSite() === 'cpr') return act.rgcria(b || {});
     abreJanela(
       `<h3>Regras de ${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0 0 10px">Os jogadores veem estas regras na mesa, e quem criar` +
-        (` personagem por ela já começa com elas.</p>${regraForm(modoDoSite() === 'sw5e' ? { ...RG0, sis: 'sw5e' } : RG0, modoDoSite())}<div class="row"` +
+        (` personagem por ela já começa com elas.</p>${regraForm(modoDoSite() === 'sw5e' ? { ...REGRAS_PADRAO, sis: 'sw5e' } : REGRAS_PADRAO, modoDoSite())}<div class="row"` +
           ` style="justify-content:flex-end;gap:8px;margin-top:14px">`) +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgcria">Criar mesa</button>` +
         `</div>`
@@ -444,7 +444,7 @@ Object.assign(act, {
     if (j.error) {
       mensagemDaSessao = j.error.message || 'Não foi possível entrar.';
       codigoDoConvite = id;
-      renderSessao();
+      desenhaMesa();
       return;
     }
     if ($('#ses-pv') && $('#ses-pv').checked) {
@@ -456,7 +456,7 @@ Object.assign(act, {
     relogioDaLista = 0;
     if (!(await abreMesa(id))) {
       mensagemDaSessao = 'Não foi possível abrir a sessão.';
-      renderSessao();
+      desenhaMesa();
       return;
     }
     if (fi && fichas[fi] && mundoDe(fichas[fi]) !== mundoDaMesa(SESSAO)) {
@@ -466,7 +466,7 @@ Object.assign(act, {
       avisaNaMesa(`Esta mesa é de ${sistema}: o seu personagem é de outro sistema e não entrou. Escolha um personagem de ${sistema} no alto da mesa.`);
     }
     location.hash = 'sessao';
-    renderSessao();
+    desenhaMesa();
   },
   tkarte(b) {
     const t = MAPA.toks.get(b.dataset.v);
@@ -502,7 +502,7 @@ Object.assign(act, {
     m.privada = v;
     publicaAuras();
     mandaParaMesa('mb', {});
-    renderSessao(true);
+    desenhaMesa(true);
     mostraRolagem({
       label: 'Sua ficha',
       total: v ? '🔒' : '✓',
@@ -512,7 +512,7 @@ Object.assign(act, {
   rgedita() {
     if (!SESSAO || !SESSAO.souMestre) return;
     abreJanela(
-      `<h3>Regras da mesa</h3>${regraForm(regrasDaMesa() || RG0, mundoDaMesa(SESSAO))}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
+      `<h3>Regras da mesa</h3>${regraForm(regrasDaMesa() || REGRAS_PADRAO, mundoDaMesa(SESSAO))}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">` +
         `<button class="btn ghost" data-a="fechamodal">Cancelar</button><button class="btn pri" data-a="rgsalva">Salvar</button>` +
         `</div>`
     );
@@ -590,7 +590,7 @@ Object.assign(act, {
       const j = await SUPABASE.rpc('entrar_sessao', { p_sessao: id, p_nick: meuApelido(), p_ficha: '' });
       if (j.error) {
         mensagemDaSessao = j.error.message;
-        renderSessao();
+        desenhaMesa();
         return;
       }
     }
@@ -598,11 +598,11 @@ Object.assign(act, {
       mensagemDaSessao = 'Não foi possível abrir a mesa. Talvez ela tenha sido encerrada.';
       minhasMesas = null;
       relogioDaLista = 0;
-      renderSessao();
+      desenhaMesa();
       return;
     }
     location.hash = 'sessao';
-    renderSessao();
+    desenhaMesa();
   },
   async sesdeixar(b) {
     if (!b.dataset.ok) {
@@ -614,7 +614,7 @@ Object.assign(act, {
     if (SESSAO && SESSAO.id === id) mesaFechaLocal();
     await SUPABASE.from('sessao_membros').delete().eq('sessao', id).eq('user_id', usuarioLogado.id);
     minhasMesas = (minhasMesas || []).filter(x => x.id !== id);
-    renderSessao();
+    desenhaMesa();
   },
   async sesfim(b) {
     if (!b.dataset.ok) {
@@ -660,7 +660,7 @@ Object.assign(act, {
       return;
     }
     await mesaBloqueioPuxa();
-    renderSessao(true);
+    desenhaMesa(true);
     avisaNaMesa('Liberado: já pode entrar de novo com o código.');
   },
   async seslimpa(b) {
@@ -672,7 +672,7 @@ Object.assign(act, {
     }
     await SUPABASE.from('sessao_rolagens').delete().eq('sessao', SESSAO.id);
     rolagensDaMesa = [];
-    renderSessao();
+    desenhaMesa();
   },
   mpzoom(b) {
     const mp = $('#mapa');
@@ -703,7 +703,7 @@ Object.assign(act, {
     delete MAPA.meta.local;
     MAPA.gradeAb = false;
     $('#mpGradeBox').innerHTML = '';
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     mandaParaMesa('mapa', {});
     mostraRolagem({ label: 'Grade', total: '✓', det: 'Grade salva para toda a mesa.' });
   },
@@ -917,7 +917,7 @@ Object.assign(act, {
     try {
       localStorage.mpTrava = MAPA.trava ? '1' : '0';
     } catch (e) {}
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     mostraRolagem({
       label: 'Mapa',
       total: MAPA.trava ? '🔒' : '🔓',
@@ -938,7 +938,7 @@ Object.assign(act, {
     }
     const bx = $('#mpFogBox');
     if (bx) bx.innerHTML = MAPA.fogAb ? mapaNevoaCaixaHTML() : '';
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     desenhaMapaNevoa();
   },
   mpfogon(b) {
@@ -973,7 +973,7 @@ Object.assign(act, {
   mpmonver(b) {
     const t = MAPA.toks.get(b.dataset.v);
     if (!t || !t.dados || !t.dados.mon) return;
-    const m = { ...MON0(), ...t.dados.mon, at: { ...MON0().at, ...(t.dados.mon.at || {}) } };
+    const m = { ...monstroVazio(), ...t.dados.mon, at: { ...monstroVazio().at, ...(t.dados.mon.at || {}) } };
     m.id = 'tk_' + t.id;
     monstrosMostrados[m.id] = m;
     const i = infoDoToken(t);
@@ -1079,7 +1079,7 @@ Object.assign(act, {
   },
   mpsec() {
     mesaSecreto = !mesaSecreto;
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     mostraRolagem({
       label: 'Rolagens',
       total: mesaSecreto ? '🤫' : '🎲',
@@ -1096,7 +1096,7 @@ Object.assign(act, {
     MAPA.areaAb = on;
     const bx = $('#mpAreaBox');
     if (bx) bx.innerHTML = MAPA.areaAb ? mapaAreaCaixaHTML() : '';
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   areaf(b) {
     MAPA.areaF = b.dataset.v;
@@ -1115,14 +1115,14 @@ Object.assign(act, {
     avisaApagado(L.length, 'Área apagada.', 'áreas apagadas.');
     MAPA.selO = null;
     MAPA.selH = '';
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
   },
   arearm(b) {
     anotaDesfazer('área apagada', () => apagaObjetos(b.dataset.v));
     avisaApagado(1, 'Área apagada.');
     MAPA.selO = null;
     MAPA.selH = '';
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
   },
   mpficha() {
     FICHA_RAPIDA.ab ? fechaFichaRapida() : abreFichaRapida();
@@ -1179,11 +1179,11 @@ Object.assign(act, {
     desenhaAreaCaixa();
     desenhaMapaObjetos();
     desenhaMapaTokens();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     if (A.z && (!L.length || !A.sv || A.z.semSv)) {
       MAPA.alvos = new Set();
       desenhaMapaTokens();
-      renderSessaoBar();
+      desenhaBarraDaMesa();
       mostraRolagem({ label: A.nome, total: '🌀', det: 'Área criada. ' + esc(zonaTexto(A.z)) });
       return;
     }
@@ -1289,7 +1289,7 @@ Object.assign(act, {
     }
     const m = $('#mapa');
     if (m) m.classList.toggle('seltool', !!MAPA.selTool);
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   mselbarra() {
     if (!SESSAO.souMestre) return;
@@ -1327,7 +1327,7 @@ Object.assign(act, {
     const { T } = selecaoItens();
     MAPA.alvos = new Set(T.map(t => t.id));
     desenhaMapaTokens();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     mostraRolagem({ label: 'Alvos', total: '🎯 ' + T.length, det: T.map(t => esc(nomeVisto(t))).join(', ') });
   },
   mselsv() {
@@ -1372,12 +1372,12 @@ Object.assign(act, {
     if (tk.length) await tokenApagar(tk.map(t => t.id));
     else {
       desenhaMapaTokens();
-      renderSessaoBar();
+      desenhaBarraDaMesa();
     }
   },
   mpsubvolta() {
     fechaPaineis();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   mpgrp(b) {
     const n = MAPA.grp === b.dataset.v ? null : b.dataset.v;
@@ -1389,7 +1389,7 @@ Object.assign(act, {
       MAPA.selH = '';
       desenhaMapaTokens();
     }
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   dsfvai() {
     const u = horizonteUltimo();
@@ -1439,8 +1439,8 @@ Object.assign(act, {
     MAPA.iniAb = !MAPA.iniAb;
     MAPA.iniCfg = false;
     desenhaIniciativa();
-    if (MAPA.iniAb && !OBJETOS_DA_MESA.last) moCarrega();
-    renderSessaoBar();
+    if (MAPA.iniAb && !OBJETOS_DA_MESA.last) carregaObjetosDaMesa();
+    desenhaBarraDaMesa();
   },
   inimeu() {
     const F_ = fichaDoMembro(usuarioLogado.id);
@@ -1536,7 +1536,7 @@ Object.assign(act, {
     if (!t || !podeMexerNoToken(t) || OBJETOS_DA_MESA.initOcup) return;
     OBJETOS_DA_MESA.initOcup = true;
     try {
-      if (!OBJETOS_DA_MESA.last) await moCarrega();
+      if (!OBJETOS_DA_MESA.last) await carregaObjetosDaMesa();
       if (entradaDoToken(t)) {
         desenhaIniciativa();
         return;
@@ -1611,7 +1611,7 @@ Object.assign(act, {
     for (const t of [...MAPA.toks.values()].filter(t => andarDe(t) === a)) await salvaDadosDoToken(t, { and: undefined });
     vaiAoAndar('');
     const ids = [...OBJETOS_DA_MESA.m.values()]
-      .filter(o => (AND_T.includes(o.tipo) && (o.dados || {}).and === a) || (o.tipo === 'tp' && o.dados.b && o.dados.b.and === a))
+      .filter(o => (TIPOS_POR_ANDAR.includes(o.tipo) && (o.dados || {}).and === a) || (o.tipo === 'tp' && o.dados.b && o.dados.b.and === a))
       .map(o => o.id);
     andarNoDesfazer.delete(a);
     await apagaObjetos([a, ...ids]);
@@ -1625,7 +1625,7 @@ Object.assign(act, {
     const bx = $('#mpAreaBox');
     if (bx) bx.innerHTML = on ? gatilhoCaixaHTML() : '';
     desenhaPassagens();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   gatvai() {
     const g = COMBATE.gat;
@@ -1758,7 +1758,7 @@ Object.assign(act, {
     for (const x of ENCONTRO.L) {
       const h = monstroDoEncontro(x.k);
       if (!h) continue;
-      const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } },
+      const m = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } },
         s = clone(m),
         pv = pvDoMonstro(m),
         tam = TAMANHO_EM_QUADRADOS[m.tam] || 1;
@@ -1847,7 +1847,7 @@ Object.assign(act, {
       else {
         const c = t.membro ? fichaDoMembro(t.membro).c : null,
           mon = (t.dados || {}).mon,
-          h = mon ? { ...MON0(), ...mon, at: { ...MON0().at, ...(mon.at || {}) } } : null,
+          h = mon ? { ...monstroVazio(), ...mon, at: { ...monstroVazio().at, ...(mon.at || {}) } } : null,
           n = sorteiaFace(20) + (c ? c.ini : h ? iniciativaDoMonstro(h) : 0) + vantagemNoTeste(t, 'ini').pen;
         D.v0 = D.v;
         D.v = c && c.iniVant ? n : Math.min(+D.v || 0, n);
@@ -1863,7 +1863,7 @@ Object.assign(act, {
     gravaObjeto({
       id: 'ini-' + SESSAO.id,
       tipo: 'ini',
-      dados: { on: true, prep: false, r: 1, vez: L[0].id, vp: lugarNaFila(L[0]), cid: uid(), tt: { [L[0].id]: 1 }, tf: {}, pvp: pvpAuto() }
+      dados: { on: true, prep: false, r: 1, vez: L[0].id, vp: lugarNaFila(L[0]), cid: uid(), tt: { [L[0].id]: 1 }, tf: {}, pvp: pvpPelosLados() }
     }).then(ok => {
       if (ok) {
         resumoGarante();
@@ -1881,7 +1881,7 @@ Object.assign(act, {
     const I = objetoDaIniciativa();
     MAPA.iniAb = true;
     gravaObjeto({ id: 'ini-' + SESSAO.id, tipo: 'ini', dados: { ...((I && I.dados) || {}), on: false, prep: true, r: 1 } });
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   inimeum() {
     fechaJanela();
@@ -2021,7 +2021,7 @@ Object.assign(act, {
             });
         }
       } else {
-        monstrosMostrados['tk_' + E.id] = { ...MON0(), ...i.mon, id: 'tk_' + E.id, nome: i.nome };
+        monstrosMostrados['tk_' + E.id] = { ...monstroVazio(), ...i.mon, id: 'tk_' + E.id, nome: i.nome };
         act.monatk_({ dataset: { id: 'tk_' + E.id, g: 'ac', i: String(k) } });
       }
     } finally {
@@ -2068,7 +2068,7 @@ Object.assign(act, {
       x = m.le[i],
       nome = infoDoToken(t).nome,
       d = { id: 'tk_' + t.id, g: 'le', i: String(i) };
-    monstrosMostrados[d.id] = { ...MON0(), ...m, id: d.id, nome };
+    monstrosMostrados[d.id] = { ...monstroVazio(), ...m, id: d.id, nome };
     const k = x.atk !== '' && x.atk != null ? -2 : leAtaque(m, x);
     if (k === -2) {
       act.monatk({ dataset: d });
@@ -2242,7 +2242,7 @@ Object.assign(act, {
           f.res = f.res || {};
           f.res[q.id] = (+f.res[q.id] || 0) + 1;
           salvaFicha(f);
-          if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+          if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
         }
       }
       E_.cb({ tp: 'bo', q: x ? x.q : 1 });
@@ -2254,7 +2254,7 @@ Object.assign(act, {
         f.res = f.res || {};
         f.res.surto = (+f.res.surto || 0) + 1;
         salvaFicha(f);
-        if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+        if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
         investidaArcana(f); // Cavaleiro Arcano (40-ficha/192)
       }
     }
@@ -2344,7 +2344,7 @@ Object.assign(act, {
             salvaFicha(f);
             const m = membrosDaMesa.find(y => y.user_id === usuarioLogado.id);
             if (m) m.ficha = clone(f);
-            if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+            if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
           }
           avisaNaMesa('🎒 ' + infoDoToken(t).nome + ' recarregou ' + (a.n || 'a arma') + (w ? ' (' + w.mun + '/' + w.cap + ')' : '') + '.');
           desenhaIniciativa();
@@ -2675,7 +2675,7 @@ Object.assign(act, {
     if (!SESSAO.souMestre) return;
     const on = !combateTravado();
     gravaObjeto({ id: 'cfg-' + SESSAO.id, tipo: 'cfg', dados: { ...configDoCombate(), trava: on } }).then(() => {
-      renderSessaoBar();
+      desenhaBarraDaMesa();
       desenhaIniciativa();
     });
     mostraRolagem({
@@ -2693,7 +2693,7 @@ Object.assign(act, {
     try {
       localStorage.mpSnap = gradeImantada() ? '0' : '1';
     } catch (e) {}
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     const bx = $('#mpGradeBox');
     if (bx && MAPA.gradeAb) bx.innerHTML = mapaGradeCaixaHTML();
     mostraRolagem({
@@ -2764,7 +2764,7 @@ Object.assign(act, {
     MAPA.desAb = on;
     const bx = $('#mpAreaBox');
     if (bx) bx.innerHTML = on ? mapaDesCaixaHTML() : '';
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   mpnota() {
     const on = !MAPA.notaAb;
@@ -2772,7 +2772,7 @@ Object.assign(act, {
     MAPA.notaAb = on;
     const bx = $('#mpAreaBox');
     if (bx) bx.innerHTML = on ? mapaNotaCaixaHTML() : '';
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   desf(b) {
     MAPA.desF = b.dataset.v;
@@ -3069,7 +3069,7 @@ Object.assign(act, {
   },
   mpamb() {
     if (!SESSAO.souMestre) return;
-    if (!OBJETOS_DA_MESA.last) moCarrega();
+    if (!OBJETOS_DA_MESA.last) carregaObjetosDaMesa();
     abreJanela(ambienteJanelaHTML());
   },
   ambtab(b) {
@@ -3092,7 +3092,7 @@ Object.assign(act, {
     MUSICA.cur = null;
     somAplica();
     fechaJanela();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   somadd() {
     const u = $('#som-u').value.trim(),
@@ -3139,7 +3139,7 @@ Object.assign(act, {
     somVolumeAplica();
     const b = document.querySelector('[data-a=sommudo]');
     if (b) b.textContent = MUSICA.mudo ? '🔇 Mudo' : '🔊';
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   grupodesc(b) {
     const tipo = ['curto', 'longo', 'dia'].includes(b.dataset.v) ? b.dataset.v : 'curto';
@@ -3178,7 +3178,7 @@ Object.assign(act, {
         min: (dia - 1) * 1440 + h * 60 + mi,
         ano: +$('#rel-a').value || 1,
         dm: Math.max(1, +$('#rel-dm').value || 30),
-        meses: $('#rel-m').value.trim() || MESES_PAD
+        meses: $('#rel-m').value.trim() || MESES_PADRAO
       }
     }).then(() => abreJanela(ambienteJanelaHTML()));
   },
@@ -3205,7 +3205,7 @@ Object.assign(act, {
     location.hash = '#oficina';
     setTimeout(() => {
       tipoNaOficina = 'tab';
-      renderOficina();
+      desenhaOficina();
       criacaoAberta = criacaoNova('tab');
       desenhaEditorDeCriacao();
     }, 200);
@@ -3237,9 +3237,9 @@ Object.assign(act, {
     MAPA.murAb = on;
     const bx = $('#mpAreaBox');
     if (bx) bx.innerHTML = on ? mapaMuroCaixaHTML() : '';
-    if (!OBJETOS_DA_MESA.last) moCarrega();
+    if (!OBJETOS_DA_MESA.last) carregaObjetosDaMesa();
     desenhaMapaMuros();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   murf(b) {
     MAPA.murF = b.dataset.v;
@@ -3282,7 +3282,7 @@ Object.assign(act, {
     s.has(id) ? s.delete(id) : s.add(id);
     marcaAlvos([...s]);
     MAPA.selH = '';
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
   },
   alvolimpa() {
     marcaAlvos([]);
@@ -3340,7 +3340,7 @@ Object.assign(act, {
     fechaJanela();
     gravaObjeto({ ...o, dados: { ...o.dados, n: z.n, z } });
     MAPA.selH = '';
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
   },
   zonamove(b) {
     const o = OBJETOS_DA_MESA.m.get(b.dataset.v),
@@ -3357,7 +3357,7 @@ Object.assign(act, {
     marcaAlvos([...MAPA.toks.values()].filter(t => (SESSAO.souMestre || !t.oculto) && areaContem(G, t.x, t.y)).map(t => t.id));
     MAPA.selO = null;
     MAPA.selH = '';
-    desenhaMapaSelecionado();
+    desenhaPainelDoToken();
   },
   svnovo() {
     if (!podeAgir(() => act.svnovo())) return;
@@ -3579,7 +3579,7 @@ Object.assign(act, {
       if (mesaImagemSemTitulo) imagemTituloCheca();
       else imagemMetaAtualiza();
     }
-    renderSessao();
+    desenhaMesa();
   },
   mesaperso() {
     if (!SESSAO) return;
@@ -3627,7 +3627,7 @@ Object.assign(act, {
     temaNovoDaMesa = {};
     fechaJanela();
     mesaAplica();
-    renderSessao();
+    desenhaMesa();
   },
   imgver(b) {
     abreImagem(b.dataset.v);
@@ -3653,7 +3653,7 @@ Object.assign(act, {
     imagensDaMesa = imagensDaMesa.filter(x => +x.id !== id);
     delete imagensAbertas[id];
     fechaJanela();
-    renderSessao();
+    desenhaMesa();
   },
   async imgfundo(b) {
     const id = +b.dataset.v,
@@ -3708,7 +3708,7 @@ Object.assign(act, {
   },
   sestopo() {
     MAPA.topoAb = !MAPA.topoAb;
-    renderSessao();
+    desenhaMesa();
   },
   invforma(b) {
     fechaJanela();

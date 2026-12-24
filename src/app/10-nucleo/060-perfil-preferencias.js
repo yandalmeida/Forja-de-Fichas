@@ -7,8 +7,8 @@ try {
   PERFIL = JSON.parse(localStorage.getItem(CHAVE_DO_PERFIL)) || {};
 } catch (e) {}
 if (typeof PERFIL !== 'object' || Array.isArray(PERFIL)) PERFIL = {};
-let pfT = 0;
-const PF_TAMANHO = [
+let relogioDoPerfil = 0;
+const TAMANHOS_DE_LETRA = [
   ['.9', 'Pequeno'],
   ['', 'Normal'],
   ['1.1', 'Grande'],

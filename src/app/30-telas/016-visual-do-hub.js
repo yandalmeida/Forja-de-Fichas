@@ -144,12 +144,12 @@ Object.assign(act, {
     PERFIL.temaHub = escolha;
     guardaPerfil();
     aplicaVisualDoHub();
-    renderConta();
+    desenhaConta();
   },
   pfhubreset() {
     delete PERFIL.temaHub;
     guardaPerfil();
     aplicaVisualDoHub();
-    renderConta();
+    desenhaConta();
   }
 });

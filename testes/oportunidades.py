@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
     s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
-    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'ladino','n':5,'sk':''}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Rapieira','dado':'1d8','tipo':'perfurante','flag':'f','attr':'auto'},{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
     f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(900)
     ok('mapa com 4 tokens nos dois',E(G,'MAPA.toks.size')==4 and E(P,'MAPA.toks.size')==4,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()'))
@@ -107,6 +107,6 @@ with sync_playwright() as p:
     def pal(n,hp):E(G,"salvaDadosDoToken(MAPA.toks.get('tG'),{hp:%d,max:200,cond:[],efs:undefined})"%hp);W(400);E(P,"MAPA.alvos=new Set(['tG']);COMBATE.livre=true;conjuraMagia(%d,'free',9)"%ix(n));W(1500);E(P,"fechaJanela()");return E(G,"MAPA.toks.get('tG').dados")
     r=pal('Palavra de Poder: Atordoar',140);ok('palavra: 150 PV ou menos atordoa','atordoado' in r['cond'] and r['efs'][0]['rep']['at']=='con',r);r=pal('Palavra de Poder: Atordoar',180);ok('palavra: mais de 150 so para','atordoado' not in r['cond'] and r['efs'][0].get('vel0')==1,r)
     r=pal('Palavra de Poder: Matar',90);ok('palavra: mata ate 100 PV',r['hp']==0,r);r=pal('Palavra de Poder: Matar',180);ok('palavra: acima de 100 sofre dano',0<180-r['hp']<=144,r)
-    E(P,"abreFichaRapida();abaDaFicha='combate';renderFicha()");W(400);ok('preferencias na ficha',P.locator('.sitcfg [data-sitm]').count()>=2)
+    E(P,"abreFichaRapida();abaDaFicha='combate';desenhaFicha()");W(400);ok('preferencias na ficha',P.locator('.sitcfg [data-sitm]').count()>=2)
     ok('sem erros de pagina',not errs,errs);print(F);b.close()
 sys.exit(1 if F[1] else 0)

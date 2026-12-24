@@ -137,7 +137,7 @@ const ARMAS_DND = [
 /* propriedades de cada arma básica, para usar como modelo */
 /* dado diferente nas regras de 2014 */
 const danoBaseDaArma = (x, sis) => (sis === '2014' && { Tridente: '1d6', 'Lança de montaria': '1d12' }[x[0]]) || x[1];
-const WPP = {
+const PROPRIEDADES_EM_PORTUGUES = {
   Adaga: 'acuidade leve arremesso',
   Azagaia: 'arremesso',
   Bordão: 'versatil',
@@ -176,7 +176,7 @@ const WPP = {
   Rede: 'arremesso'
 };
 const propriedadesDaArma = n =>
-  String(WPP[n] || '')
+  String(PROPRIEDADES_EM_PORTUGUES[n] || '')
     .split(' ')
     .filter(k => PROPRIEDADES_DA_ARMA.some(p => p[0] === k));
 const armaOpcoes = sel =>
@@ -220,7 +220,7 @@ function municaoGasta(f, w) {
   salvaFicha(f);
   const n = x.q;
   if (n <= 5) setTimeout(() => avisaNaMesa(n ? '🎯 ' + x.n + ': resta' + (n > 1 ? 'm ' : ' ') + n + '.' : '🎯 Acabou: ' + x.n + '.'), 500);
-  if (view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) setTimeout(renderFicha, 0);
+  if (view === 'ficha' || (typeof FICHA_RAPIDA !== 'undefined' && FICHA_RAPIDA.ab)) setTimeout(desenhaFicha, 0);
 }
 /* linha na lista de ataques */
 function municaoLinha(f, w, i) {

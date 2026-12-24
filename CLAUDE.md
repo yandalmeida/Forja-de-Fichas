@@ -83,7 +83,7 @@ O dono do projeto é o usuário (yandalmeida). Ele conversa em português; respo
 - Estado e histórico da frente: `docs/frentes/cyberpunk.md`.
 - Fichas de Cyberpunk têm `sis:'cpr'` e os dados em `f.cp` (ver o comentário no começo da seção
   `/* ================= CYBERPUNK RED ================= */`, perto do fim do aplicativo). **`ehCpr(f)` protege o D&D**:
-  `norm` desvia para `cpNorm`, `renderFicha` para `cpRenderFicha`, `desenhaAssistente` para `cpDesenhaCriacao`, `renderTomo` para
+  `norm` desvia para `cpArrumaFicha`, `desenhaFicha` para `cpDesenhaFicha`, `desenhaAssistente` para `cpDesenhaCriacao`, `desenhaTomo` para
   `cpTomo`; a lista, o "continuar com", a mesa (`mesaFichas`, `ftokMeus`) e o menu da ficha filtram por sistema.
   Qualquer código novo do D&D que percorra `fichas` precisa filtrar `!ehCpr(f)` (ou usar `fichasDoModo`).
 - Catálogo: `src/catalogos/cpr.js` gerado por `python ferramentas/cpr/gera.py` (edite os dados no `gera.py` e rode
@@ -170,11 +170,11 @@ cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Ro
 - **Formatação automática:** `src/app/` e `src/mod/` estão no formato do Prettier (`.prettierrc.json`, `.prettierignore`).
   Ao mexer num arquivo, rode `npx prettier --write <arquivo>` (precisa de `npm i --no-save prettier@3`). Não reformate pastas inteiras
   de novo sem combinar com a outra conta: dá conflito com o trabalho dela. Commit só de formatação vai para `.git-blame-ignore-revs`.
-- **Renomear e conferir:** `node ferramentas/renomear.js mapa.json` troca nomes no site inteiro (só identificadores, nunca textos
-  nem propriedades) e para se algum nome aparecer no `90-cyberpunk/` ou no `src/mod/net/` (nomes que o Cyberpunk usa só mudam
-  combinando com a outra conta). Depois de formatar ou cortar, `node ferramentas/mesmo-codigo.js` tem de dar
-  `nenhum`. Depois de renomear, `python ferramentas/compara-telas.py` desenha 27 telas
-  com o código do `origin/main` e com o atual: tem de dar `diferentes: []`.
+- **Renomear e conferir:** `node ferramentas/renomear.js mapa.json [--so-conferir]` troca nomes globais no site inteiro (src, testes e
+  esta documentação; nunca textos, propriedades ou variáveis locais iguais) e avisa o que conferir à mão. Depois rode o Prettier e
+  `node ferramentas/mesmo-codigo.js HEAD mapa.json`, que tem de dar `nenhum`; para mudança só de formato, sem o mapa.
+  `python ferramentas/compara-telas.py` desenha 27 telas com o código do `origin/main` e com o atual: tem de dar `diferentes: []`.
+  **Achou um nome num registro antigo e ele não existe mais?** A tabela antes → agora está em `docs/nomes-antigos.md`.
 - **Testes pequenos primeiro:** antes de reescrever uma conta da ficha, ponha o caso em `testes/calculos.py`; depois da
   reescrita o resultado tem de ser o mesmo.
 - **Verificador:** `node testes/lint.js` não deixa entrar aviso novo (nome não definido, variável esquecida...).

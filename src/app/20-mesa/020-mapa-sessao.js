@@ -4,7 +4,7 @@ const OBJETOS_DA_MESA = { m: new Map(), off: false, last: 0 };
 const DIARIO = { q: '', id: '', ed: null, tx: new Map(), car: '' },
   ENCONTRO = { sis: '', pcs: null, L: [], q: '', id: '', nome: '' };
 let destinoDoChat = '';
-function mapaReset() {
+function limpaMapa() {
   MAPA.and = '';
   MAPA.fogB = '';
   andarNoDesfazer.clear();
@@ -82,7 +82,7 @@ function fichaDoMembro(u) {
   let f,
     c = null;
   try {
-    f = norm(clone(src));
+    f = arrumaFicha(clone(src));
     if (ehCpr(f) !== mesaEhCyberpunk(SESSAO)) f = null;
     else if (ehCpr(f)) {
       c = cpCalcula(f);

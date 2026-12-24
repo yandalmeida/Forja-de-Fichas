@@ -54,7 +54,7 @@ o.sub=Object.values(REGRAS_DND.SUB).reduce((a,s)=>a+Object.values(s).filter(v=>p
     ir('#tomo/subclasses/mago.hb_zz');ok('criacao sua aparece como texto','Escola Torta' in g.locator('#tmb h1').inner_text() and g.locator('#tmb img').count()==0 and g.evaluate('window.__x')is None and 'Sua criação' in g.locator('#tmb').inner_text());E("delete REGRAS_DND.SUB.mago.hb_zz;delete CRIACOES.zz")
     ir('#tomo/magias/nao-existe');ok('endereco errado explica','não existe' in g.locator('#tmb').inner_text());ir('#tomo/%E0%A4%A');ok('endereco quebrado nao derruba',g.locator('#tmb').inner_text()!='')
     # da ficha
-    E("act.exemplo();abaDaFicha='carac';renderFicha()");W(400);ok('ficha tem o atalho Estudar',g.locator('#v-ficha a[href^="#tomo/classes/"]').count()==2 and g.locator('#v-ficha a[href^="#tomo/especies/"]').count()==1);g.locator('#v-ficha a[href^="#tomo/classes/"]').first.click();W();ok('atalho abre a classe',g.locator('.tmverb').count()==1 and g.input_value('#tmsub')=='ladrao')
+    E("act.exemplo();abaDaFicha='carac';desenhaFicha()");W(400);ok('ficha tem o atalho Estudar',g.locator('#v-ficha a[href^="#tomo/classes/"]').count()==2 and g.locator('#v-ficha a[href^="#tomo/especies/"]').count()==1);g.locator('#v-ficha a[href^="#tomo/classes/"]').first.click();W();ok('atalho abre a classe',g.locator('.tmverb').count()==1 and g.input_value('#tmsub')=='ladrao')
     # larguras
     for w in(360,390,768,1280):
         g.set_viewport_size({'width':w,'height':850})

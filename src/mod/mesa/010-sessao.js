@@ -28,7 +28,7 @@ function ligaTv(u) {
     view = 'sessao';
     abaDaSessao = 'mapa';
     MAPA.cheio = true;
-    renderSessao();
+    desenhaMesa();
     if (!ok) $('#v-sessao').innerHTML = '<p style="text-align:center;margin-top:30vh">Abra a sessão na outra janela e tente de novo.</p>';
     tvBarra();
     setInterval(tvBarra, 1000);
@@ -113,7 +113,7 @@ function mesaCodigo() {
   return x;
 }
 function mesaFechaLocal() {
-  mapaReset();
+  limpaMapa();
   SESSAO = null;
   imagensDaMesa = [];
   mesaImagemUltimo = 0;
@@ -150,7 +150,7 @@ async function abreMesa(id, trocarModo = true) {
       PERFIL.sis = mundoDaMesa(SESSAO);
       guardaPerfil();
     }
-    mapaReset();
+    limpaMapa();
     mapaSub();
     if (versaoDoFundo(SESSAO)) await mesaFundoPuxa();
     imagensDaMesa = [];
@@ -180,7 +180,7 @@ async function abreMesa(id, trocarModo = true) {
       puxaChat();
       puxaImagens();
       mapaPassa();
-      moPassa();
+      passaObjetosDaMesa();
       if (Date.now() - relogioDosMembros > (MAPA.rt ? 60000 : 15000)) {
         puxaMembros();
         mesaTemaMarca();
@@ -221,7 +221,7 @@ async function puxaRolagens(ini) {
       if (p.length) avisoDaMesa(p[p.length - 1]);
     } else if (out.length && view !== 'sessao') avisoDaMesa(out[out.length - 1]);
   }
-  if (view === 'sessao') renderSessao(true);
+  if (view === 'sessao') desenhaMesa(true);
 }
 const PV_REGISTRADO = new Map();
 function pvForcadoAplica(f, p) {
@@ -255,7 +255,7 @@ async function puxaMembros() {
     const n = SESSAO.nome;
     mesaFechaLocal();
     avisaNaMesa('A sessão “' + n + '” foi encerrada ou você saiu dela.');
-    if (view === 'sessao') renderSessao();
+    if (view === 'sessao') desenhaMesa();
     return;
   }
   /* a ficha do banco pode ser mais velha que o último aviso de PV e concentração */
@@ -267,7 +267,7 @@ async function puxaMembros() {
     }
   });
   membrosDaMesa = L;
-  if (view === 'sessao') renderSessao(true);
+  if (view === 'sessao') desenhaMesa(true);
   setTimeout(publicaAuras, 0);
 }
 function publicaNaMesa(r) {
@@ -401,7 +401,7 @@ function listaDaAbaMesa() {
         c = null;
       try {
         if (m.ficha && !m.ficha.deleted) {
-          f = norm(clone(m.ficha));
+          f = arrumaFicha(clone(m.ficha));
           if (mundoDe(f) !== mundoDaMesa(SESSAO)) f = null;
           else c = ehCpr(f) ? cpCalcula(f) : calcula(f);
         }
@@ -484,7 +484,7 @@ function regraAvisos(f, c, u) {
   if (r.hb === 'nao' && usaConteudoProprio(f)) o.push('usa homebrew');
   return o;
 }
-const textoDaRegra = (r, k) => (REGRA_OP[k][1].find(x => x[0] === String(r[k])) || ['', ''])[1];
+const textoDaRegra = (r, k) => (OPCOES_DE_REGRA[k][1].find(x => x[0] === String(r[k])) || ['', ''])[1];
 function regraHTML() {
   const r = regrasDaMesa(),
     M = SESSAO && SESSAO.souMestre;
@@ -518,7 +518,7 @@ function regraHTML() {
 /* opções de cada campo para o sistema da mesa: mesa de SW5e só tem a regra do SW5e; mesa de D&D não oferece o SW5e */
 const regraOpcoes = (k, L, mundo) => (k !== 'sis' ? L : mundo === 'sw5e' ? L.filter(([v]) => v === 'sw5e') : L.filter(([v]) => v !== 'sw5e'));
 const regraForm = (r, mundo = 'dnd') =>
-  `<div class="rgf">${Object.entries(REGRA_OP)
+  `<div class="rgf">${Object.entries(OPCOES_DE_REGRA)
     .map(
       ([k, [n, L]]) =>
         `<div><label for="rg-${k}">${n}</label><select id="rg-${k}">${regraOpcoes(k, L, mundo)
@@ -531,7 +531,7 @@ const regraForm = (r, mundo = 'dnd') =>
   `</div>`;
 const leRegrasDaTela = () => {
   const o = {};
-  Object.keys(REGRA_OP).forEach(k => (o[k] = $('#rg-' + k).value));
+  Object.keys(OPCOES_DE_REGRA).forEach(k => (o[k] = $('#rg-' + k).value));
   o.nv = +o.nv;
   o.txt = $('#rg-txt').value.trim().slice(0, 1500);
   return o;
@@ -552,7 +552,7 @@ async function gravaRegras(p) {
   S.tema = tema;
   S.tema_v = o.tema_v;
   mandaParaMesa('tema', {});
-  renderSessao(true);
+  desenhaMesa(true);
   return true;
 }
 /* o que mudou para mim desde a última leitura */
@@ -572,7 +572,7 @@ function regraMudou(a) {
     );
   else if (a.n && n > a.n) avisaNaMesa('⭐ O mestre liberou o nível ' + n + '.');
   if ((d || n !== a.n) && view === 'ficha' && fichaAberta() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))
-    renderFicha();
+    desenhaFicha();
 }
 function mesaFichasAtualiza() {
   const lista = $('#ses-f');
@@ -626,7 +626,7 @@ const mesaFichas = () =>
     .filter(f => !f.deleted && mundoDe(f) === modoDoSite() && f.id !== ID_SO_LEITURA && f.dono === meuId)
     .sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
 /* lista das mesas de que a pessoa participa: não fecha a mesa aberta, só mostra todas */
-function renderSessoes() {
+function desenhaListaDeMesas() {
   $('#v-sessao').innerHTML = '';
   mesaListaEm($('#v-sessoes'));
 }
@@ -680,13 +680,13 @@ function mesaListaEm(el) {
   mensagemDaSessao = '';
 }
 function mesaVaiLista() {
-  if (location.hash === '#sessoes') renderSessoes();
+  if (location.hash === '#sessoes') desenhaListaDeMesas();
   else location.hash = 'sessoes';
 }
-function renderSessao(soft) {
+function desenhaMesa(soft) {
   const el = $('#v-sessao');
   if (view === 'sessoes') {
-    if (!soft) renderSessoes();
+    if (!soft) desenhaListaDeMesas();
     return;
   }
   if (soft && SESSAO && $('#mapa')) {
@@ -793,7 +793,7 @@ function renderSessao(soft) {
   mesaAplica();
   if (abaDaSessao === 'imagens') mesaImagemNovas = 0;
   if (abaDaSessao === 'mapa') {
-    mapaMontar();
+    montaMapa();
     setTimeout(publicaAuras, 2500);
   }
   const cl = $('#sesChatL');
@@ -962,7 +962,7 @@ async function mesaTemaMarca() {
       if (versaoDoFundo(SESSAO) !== fv) await mesaFundoPuxa();
       mesaAplica();
       regraMudou(a);
-      if (view === 'sessao' && abaDaSessao === 'mesa') renderSessao(true);
+      if (view === 'sessao' && abaDaSessao === 'mesa') desenhaMesa(true);
     }
   } catch (e) {}
 }
@@ -1068,12 +1068,12 @@ async function puxaImagens(ini) {
       clearTimeout(el._t);
       el._t = setTimeout(() => (el.className = ''), 6000);
       if (view === 'sessao' && abaDaSessao !== 'mapa') {
-        renderSessao();
+        desenhaMesa();
         return;
       }
     }
   }
-  if (view === 'sessao') renderSessao(true);
+  if (view === 'sessao') desenhaMesa(true);
 }
 async function imagemTituloCheca() {
   if (!SESSAO) return;
@@ -1082,7 +1082,7 @@ async function imagemTituloCheca() {
     if (r && !r.error) {
       mesaImagemSemTitulo = false;
       await imagemMetaAtualiza();
-      if (view === 'sessao' && abaDaSessao === 'imagens') renderSessao();
+      if (view === 'sessao' && abaDaSessao === 'imagens') desenhaMesa();
     }
   } catch (e) {}
 }
@@ -1110,7 +1110,7 @@ async function imagemMetaAtualiza() {
   } catch (e) {}
 }
 function imagemGradeHTML() {
-  const q = tiraAcentos(imagemQ).trim(),
+  const q = tiraAcentos(buscaDeImagem).trim(),
     L = q ? imagensDaMesa.filter(x => tiraAcentos((x.titulo || '') + ' ' + (x.legenda || '') + ' ' + (x.nick || '')).includes(q)) : imagensDaMesa;
   if (q && !L.length) return '<p class="mute" style="margin:0">Nenhuma imagem com esse título.</p>';
   return L.length
@@ -1139,7 +1139,7 @@ function imagemAbaHTML() {
     `<label class="btn pri" style="cursor:pointer">Escolher imagem<input type="file" id="si-f" accept="image/*" multiple hidden>` +
     `</label></div><p class="mute" id="si-st" style="font-size:13px;margin:6px 0 0">A imagem é reduzida antes de enviar para ficar leve.</p>` +
     (`</div>
- <input id="si-q" type="search" value="${esc(imagemQ)}" placeholder="🔎 Pesquisar pelo título" aria-label="Pesquisar imagens pelo` +
+ <input id="si-q" type="search" value="${esc(buscaDeImagem)}" placeholder="🔎 Pesquisar pelo título" aria-label="Pesquisar imagens pelo` +
       (` título" style="margin-top:12px">` +
         (mesaImagemSemTitulo
           ? `<p class="mute" style="font-size:13px;margin:6px 0 0">` +
@@ -1181,7 +1181,7 @@ async function imagemEnvia(files) {
     } catch (e) {
       if (/sessao_imagens|relation|does not exist|schema cache/i.test((e && e.message) || '')) {
         mesaImagemDesligado = true;
-        renderSessao();
+        desenhaMesa();
         return;
       }
       if (st) st.textContent = 'Não foi possível enviar: ' + ((e && e.message) || e);
@@ -1262,8 +1262,8 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('input', e => {
   if (e.target && e.target.id === 'fq') {
-    fichaQ = e.target.value;
-    renderHome();
+    buscaDeFicha = e.target.value;
+    desenhaListaDeFichas();
     return;
   }
 });
@@ -1293,7 +1293,7 @@ document.addEventListener('input', e => {
     return;
   }
   if (e.target.id === 'si-q') {
-    imagemQ = e.target.value;
+    buscaDeImagem = e.target.value;
     const g = $('#sesImgs');
     if (g) g.innerHTML = imagemGradeHTML();
     return;

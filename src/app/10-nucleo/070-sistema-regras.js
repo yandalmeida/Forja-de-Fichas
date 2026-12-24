@@ -132,7 +132,7 @@ function aplicaPerfil() {
     carregaFonte(t);
     r.style.setProperty('--fb', t[2]);
   } else r.style.removeProperty('--fb');
-  if (PF_TAMANHO.some(x => x[0] && x[0] === PERFIL.tam)) r.style.setProperty('--zt', PERFIL.tam);
+  if (TAMANHOS_DE_LETRA.some(x => x[0] && x[0] === PERFIL.tam)) r.style.setProperty('--zt', PERFIL.tam);
   else r.style.removeProperty('--zt');
   r.classList.toggle('calmo', !!e.calmo);
   r.dataset.sis = modoDoSite();
@@ -166,10 +166,10 @@ function guardaPerfil() {
     localStorage.setItem(CHAVE_DO_PERFIL, JSON.stringify(PERFIL));
   } catch (e) {}
   aplicaPerfil();
-  clearTimeout(pfT);
-  if (usuarioLogado) pfT = setTimeout(PFenvia, 700);
+  clearTimeout(relogioDoPerfil);
+  if (usuarioLogado) relogioDoPerfil = setTimeout(enviaPerfil, 700);
 }
-async function PFenvia() {
+async function enviaPerfil() {
   if (!SUPABASE || !usuarioLogado || PERFIL.dono !== usuarioLogado.id) return;
   const st = $('#pf-st');
   try {
@@ -200,10 +200,10 @@ async function PFpuxa() {
     } else if (PERFIL.updatedAt) {
       if (!PERFIL.dono && d && d.foto) PERFIL.foto = d.foto;
       PERFIL.dono = u;
-      PFenvia();
+      enviaPerfil();
     }
     aplicaPerfil();
-    if (view === 'conta') renderConta();
+    if (view === 'conta') desenhaConta();
   } catch (e) {}
 }
 const minhaFoto = () => (PERFIL.foto && imagemSegura(PERFIL.foto)) || '';
@@ -254,7 +254,7 @@ function temaFixoNaConta(el) {
     titulos.remove();
   }
 }
-function renderConta() {
+function desenhaConta() {
   const el = $('#v-conta'),
     T = PERFIL.tema || {},
     e = PERFIL.ef || {},
@@ -350,7 +350,7 @@ function renderConta() {
       ` <label class="csep">Textos</label>`) +
     (`<div class="chips">${TEXTOS.map(([k, n, ff]) => chip('texto', k, n, '', `font-family:${ff.replace(/"/g, "'")}`)).join('')}</div>
  <label` +
-      ` class="csep">Tamanho</label>${seg('tam', PF_TAMANHO)}<p class="mute" style="font-size:13px;margin:6px 0 0">O mapa da mesa tem zoom próprio` +
+      ` class="csep">Tamanho</label>${seg('tam', TAMANHOS_DE_LETRA)}<p class="mute" style="font-size:13px;margin:6px 0 0">O mapa da mesa tem zoom próprio` +
       ` e não muda de tamanho.</p>`) +
     (`</section>
  <section class="card"><h3>Efeitos</h3><div class="cfgl sw" style="margin:0">` +
@@ -387,7 +387,7 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'pf-hex') {
     PERFIL.tema = { ...(PERFIL.tema || {}), cor: 'custom', hex: e.target.value };
     guardaPerfil();
-    renderConta();
+    desenhaConta();
   }
   if (e.target.id === 'pf-f' && e.target.files && e.target.files[0] && usuarioLogado) {
     const st = $('#pf-st');
@@ -396,7 +396,7 @@ document.addEventListener('change', async e => {
       let u = await imagemQuadrada(e.target.files[0], 192);
       PERFIL.foto = u;
       guardaPerfil();
-      renderConta();
+      desenhaConta();
     } catch (x) {
       st.textContent = (x && x.message) || 'Não foi possível abrir essa imagem.';
     }
@@ -628,7 +628,7 @@ async function notaImagemAdiciona(gi, ni, files) {
       n.im.push(u);
     }
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({ label: 'Anotação', total: '🖼 +' + L.length, det: 'Imagem adicionada à anotação.' });
   } catch (e) {
     mostraRolagem({ label: 'Anotação', total: '—', det: esc(e.message || 'Não foi possível abrir essa imagem.') });
@@ -642,7 +642,7 @@ const chaveDaCaracteristica = (c, t) => 'c:' + c + ':' + t.nv + ':' + t.n;
 /* características do nível já com nome e texto editados (as escondidas saem) */
 /* características opcionais de Tasha (2014): as escolhidas podem tirar da ficha a que substituem */
 const temOpcionalDeClasse = (f, c, k) => f.sis !== '2024' && ((f.esc || {})['opc_' + c] || []).includes(k),
-  explHab = f => (temOpcionalDeClasse(f, 'patrulheiro', 'explhabil') ? nivelNaClasse(f, 'patrulheiro') : 0);
+  ehExploradorHabil = f => (temOpcionalDeClasse(f, 'patrulheiro', 'explhabil') ? nivelNaClasse(f, 'patrulheiro') : 0);
 const opcionaisTirados = (f, c) => {
   const L = f.sis !== '2024' && (f.esc || {})['opc_' + c],
     g = L && L.length && window.ESC && ESC.G.find(x => x.id === 'opc_' + c);
@@ -662,7 +662,7 @@ const doNivelF = (f, x, l) =>
       return { ...t, k, off: !!e.off, n: e.n || t.n, t: tx != null ? tx : t.t };
     })
     .filter(t => !t.off);
-function usoQtd(f, c, q, base) {
+function quantidadeDeUsos(f, c, q, base) {
   q = q || { m: 'auto' };
   const v = Math.floor(+q.v || 0);
   let n =
@@ -688,7 +688,7 @@ function recursoEdita(f, c, L) {
     if (!e) return { ...r, _o: r };
     const o = { ...r, _o: r };
     if (e.n) o.n = e.n;
-    if (e.q && e.q.m !== 'auto') o.max = usoQtd(f, c, e.q, r.max);
+    if (e.q && e.q.m !== 'auto') o.max = quantidadeDeUsos(f, c, e.q, r.max);
     if (e.rest) o.rest = e.rest;
     if (e.roll !== undefined) {
       o.roll = e.roll;
@@ -696,7 +696,7 @@ function recursoEdita(f, c, L) {
     }
     return o;
   });
-  const cria = (id, n, u) => L.push({ id, n, max: usoQtd(f, c, u.q, 0), rest: u.rest || 'longo', roll: u.roll || undefined, prop: 1 });
+  const cria = (id, n, u) => L.push({ id, n, max: quantidadeDeUsos(f, c, u.q, 0), rest: u.rest || 'longo', roll: u.roll || undefined, prop: 1 });
   for (const k in f.fe || {}) {
     const e = f.fe[k];
     if (!e || !e.u || e.off) continue;
@@ -715,7 +715,7 @@ const caracteristicaBases = f => {
   const g = { ...f, fe: {}, rsx: {}, feats: [] };
   return recursosDaFicha(g, calcula(g)).filter(r => !r.ipw);
 };
-const usoLab = [
+const NOMES_DOS_DESCANSOS = [
   ['longo', 'Descanso longo'],
   ['curto', 'Descanso curto'],
   ['curto1', '1 no curto, todos no longo'],
@@ -741,7 +741,7 @@ function formularioDeUsos(f, u, auto) {
     `</div><div id="us-vw"${cur_ === 'auto' ? ' hidden' : ''}><label for="us-v" id="us-vl">${cur_ === 'fixo' ? 'Usos' : 'Somar (opcional)'}</label>` +
     `<input id="us-v" type="number" min="-20" max="999" inputmode="numeric" value="${esc(q.v ?? (cur_ === 'fixo' ? 1 : 0))}">` +
     (`</div><div><label for="us-r">Recupera em</label><select id="us-r">` +
-      usoLab.map(([k, n]) => `<option value="${k}"${(u.rest || 'longo') === k ? ' selected' : ''}>${n}</option>`).join('') +
+      NOMES_DOS_DESCANSOS.map(([k, n]) => `<option value="${k}"${(u.rest || 'longo') === k ? ' selected' : ''}>${n}</option>`).join('') +
       `</select>`) +
     (`</div></div>
  <div style="margin-top:8px"><label for="us-d">Dado para rolar (opcional)</label><input id="us-d" value="${esc(u.roll || '')}"` +
@@ -1087,5 +1087,5 @@ function janelaDeEditar(tipo, i, g, pre) {
       `</div></div>`
   );
 }
-const capOf = (f, c) => Math.max(0, c.at.for * 7.5 * (+(f.carga || {}).mult || 1) + (+(f.carga || {}).extra || 0));
-let cargaOpen = false;
+const capacidadeDeCarga = (f, c) => Math.max(0, c.at.for * 7.5 * (+(f.carga || {}).mult || 1) + (+(f.carga || {}).extra || 0));
+let cargaAberta = false;

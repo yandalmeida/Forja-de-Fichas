@@ -1,6 +1,6 @@
 /* ================= MAGIAS MAIS USADAS: o que faltava na mesa =================
    Levantamento de 24/12/2026 (docs/frentes/automacao-dnd.md, parte 9): das ~80 magias mais usadas, quase todas já tinham dano,
-   salvaguarda, efeito (EFEITO_MAGIA), zona (ZON) ou escolha (MAGIA_OP). Aqui ficam as que precisavam de algo próprio. */
+   salvaguarda, efeito (EFEITO_MAGIA), zona (EFEITOS_DAS_ZONAS) ou escolha (MAGIAS_COM_ESCOLHA). Aqui ficam as que precisavam de algo próprio. */
 
 /* Auxílio (2º círculo): até 3 criaturas ganham 5 PV máximos e atuais (+5 por círculo acima do 2º) por 8 horas.
    Na ficha fica em f.pv.auxilio (calc soma ao máximo; o descanso longo tira). Em criatura do mestre sobe dados.max e dados.hp.
@@ -10,7 +10,7 @@ function auxilioAoConjurar(f, sp, circulo) {
   const valor = 5 * Math.max(1, (+circulo || 2) - 1);
   const eu = SESSAO && tokenDaFichaAberta();
   if (!eu) {
-    if (auxilioNaFicha(f, valor) && view === 'ficha') renderFicha();
+    if (auxilioNaFicha(f, valor) && view === 'ficha') desenhaFicha();
     return mostraAviso('Auxílio: +' + valor + ' PV máximos e atuais em você. Na mesa, marque até 3 criaturas antes de conjurar.');
   }
   const marcados = [...MAPA.alvos].filter(id => MAPA.toks.has(id)).slice(0, 3);
@@ -33,7 +33,7 @@ function auxilioNaFicha(f, valor) {
 function auxilioNoToken(t, valor) {
   const minha = typeof minhaFicha === 'function' ? minhaFicha() : null;
   if (t.membro && usuarioLogado && t.membro === usuarioLogado.id && minha) {
-    if (auxilioNaFicha(minha, valor) && view === 'ficha' && fichaAberta() === minha) renderFicha();
+    if (auxilioNaFicha(minha, valor) && view === 'ficha' && fichaAberta() === minha) desenhaFicha();
     return;
   }
   const d = t.dados || {};

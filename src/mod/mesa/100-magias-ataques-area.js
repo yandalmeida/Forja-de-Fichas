@@ -15,7 +15,7 @@ function comecaArea(o) {
   MAPA.selH = '';
   if (MAPA.msel) MAPA.msel = new Set();
   MAPA.iniAb = false;
-  desenhaMapaSelecionado();
+  desenhaPainelDoToken();
   if (typeof desenhaSelecao === 'function') desenhaSelecao();
   desenhaIniciativa();
   MAPA.selTool = false;
@@ -44,7 +44,7 @@ function comecaArea(o) {
     A.b = { x: c.x + 2 * L, y: c.y };
   }
   if ((A.f === 'cone' || A.f === 'linha') && t) posicionaArea({ x: c.x + L, y: c.y });
-  renderSessaoBar();
+  desenhaBarraDaMesa();
   desenhaAreaCaixa();
   desenhaMapaObjetos();
   const el = $('#mapa');
@@ -126,7 +126,7 @@ function alvosDaArea(todos) {
       const r = c * (+t.tam || 1) * 0.42;
       if (areaContem(G, t.x, t.y)) return true;
       for (let k = 0; k < 8; k++) {
-        const an = (k * Math.PI) / 4;
+        const an = (k * Math.FOLHA_DO_PDF) / 4;
         if (areaContem(G, t.x + Math.cos(an) * r, t.y + Math.sin(an) * r)) return true;
       }
       return false;
@@ -320,7 +320,7 @@ function selecaoArrasta(dx, dy) {
   g.dx = dx;
   g.dy = dy;
   desenhaMapaObjetos();
-  if (typeof notasRender === 'function') notasRender();
+  if (typeof desenhaNotas === 'function') desenhaNotas();
   desenhaSelecao();
 }
 async function selecaoSoltar(g, cancel) {
@@ -486,7 +486,7 @@ function mapaAreaCaixaHTML() {
 
 /* ---- desenho ---- */
 const CORES_DE_DESENHO = ['#111111', '#ffffff', '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'],
-  DES_W = [3, 7, 14];
+  GROSSURAS_DO_DESENHO = [3, 7, 14];
 const ANEL_COR = [
   ['#ef4444', 'vermelho'],
   ['#f59e0b', 'laranja'],
@@ -498,7 +498,7 @@ const ANEL_COR = [
 ];
 function desDe(dd) {
   const cor = MAPA.desCor || CORES_DE_DESENHO[2],
-    w = DES_W[MAPA.desW || 1];
+    w = GROSSURAS_DO_DESENHO[MAPA.desW || 1];
   if (dd.k === 'livre') return { k: 'livre', pts: dd.pts, cor, w };
   const a = dd.pts[0],
     b = [Math.round(dd.b.x), Math.round(dd.b.y)];

@@ -39,7 +39,7 @@ Object.assign(act, {
         i = f.packs.indexOf(p);
       i < 0 ? f.packs.push(p) : f.packs.splice(i, 1);
     });
-    if (faltaSw5e(fichaAberta())) carregaSw5e().then(renderFicha, avisaSemSw5e);
+    if (faltaSw5e(fichaAberta())) carregaSw5e().then(desenhaFicha, avisaSemSw5e);
   },
   fotorm() {
     fotoEnquadrada = null;
@@ -51,7 +51,7 @@ Object.assign(act, {
   fotoaj() {
     const f = fichaAberta();
     fotoEnquadrada = f && fotoEnquadrada !== f.id ? f.id : null;
-    renderFicha();
+    desenhaFicha();
   },
   fotoajc() {
     mudaFicha(f => {
@@ -171,13 +171,13 @@ Object.assign(act, {
       criacaoAberta.a = criacaoAberta.a || [];
       criacaoAberta.sk = criacaoAberta.sk || [];
     }
-    if (criacaoAberta.tipo === 'mon') criacaoAberta = { ...MON0(), ...criacaoAberta, at: { ...MON0().at, ...(criacaoAberta.at || {}) } };
+    if (criacaoAberta.tipo === 'mon') criacaoAberta = { ...monstroVazio(), ...criacaoAberta, at: { ...monstroVazio().at, ...(criacaoAberta.at || {}) } };
     desenhaEditorDeCriacao();
   },
   monver(b) {
     const h = CRIACOES[b.dataset.id];
     if (!h) return;
-    const m = { ...MON0(), ...h, at: { ...MON0().at, ...(h.at || {}) } };
+    const m = { ...monstroVazio(), ...h, at: { ...monstroVazio().at, ...(h.at || {}) } };
     abreJanela(
       fichaDoMonstroHTML(m) +
         (`<div class="row" style="justify-content:space-between;margin-top:14px;gap:8px"><span class="row" style="gap:8px">` +
@@ -194,12 +194,12 @@ Object.assign(act, {
     gravaCriacoes();
     enviaCriacao(h.id);
     fechaJanela();
-    renderOficina();
+    desenhaOficina();
   },
   monsv_(b) {
     const h0 = CRIACOES[b.dataset.id] || monstrosMostrados[b.dataset.id];
     if (!h0) return;
-    const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
+    const h = { ...monstroVazio(), ...h0, at: { ...monstroVazio().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i],
       dn = danoDoMonstro(h, x);
     const volta = tokenDoMonstro(h.id) ? COMBATE.volta : null;
@@ -252,7 +252,7 @@ Object.assign(act, {
     setTimeout(() => {
       MAPA.atkTok = null;
     }, 0);
-    const h = { ...MON0(), ...h0, at: { ...MON0().at, ...(h0.at || {}) } },
+    const h = { ...monstroVazio(), ...h0, at: { ...monstroVazio().at, ...(h0.at || {}) } },
       x = h[b.dataset.g][+b.dataset.i],
       dn = danoDoMonstro(h, x),
       tk_ = MAPA.atkTok && MAPA.toks.get(MAPA.atkTok);
@@ -406,7 +406,7 @@ Object.assign(act, {
     fechaJanela();
     mudaPastasDoPerfil(tipoNaOficina, L => (L.includes(p) ? L : [...L, p]));
     PASTAS_FECHADAS.delete(tipoNaOficina + '|' + (b.dataset.v || ''));
-    renderOficina();
+    desenhaOficina();
   },
   ofprenok(b) {
     const p = b.dataset.v,
@@ -420,7 +420,7 @@ Object.assign(act, {
     Object.values(CRIACOES).forEach(h => {
       if (h && !h.deleted && h.tipo === tipoNaOficina && h.pasta && tr(h.pasta) !== h.pasta) moverParaPasta(h.id, tr(h.pasta));
     });
-    renderOficina();
+    desenhaOficina();
   },
   ofpdelok(b) {
     const p = b.dataset.v,
@@ -430,12 +430,12 @@ Object.assign(act, {
     Object.values(CRIACOES).forEach(h => {
       if (h && !h.deleted && h.tipo === tipoNaOficina && h.pasta && (h.pasta === p || h.pasta.startsWith(p + '/'))) moverParaPasta(h.id, pai);
     });
-    renderOficina();
+    desenhaOficina();
   },
   ofmoverok(b) {
     fechaJanela();
     moverParaPasta(b.dataset.id, b.dataset.v || '');
-    renderOficina();
+    desenhaOficina();
   },
   ofmovernovo(b) {
     const n = nomeDePasta(($('#ofp-n') || {}).value);
@@ -443,7 +443,7 @@ Object.assign(act, {
     fechaJanela();
     mudaPastasDoPerfil(tipoNaOficina, L => (L.includes(n) ? L : [...L, n]));
     moverParaPasta(b.dataset.id, n);
-    renderOficina();
+    desenhaOficina();
   },
   maosCura(b) {
     const f = fichaAberta();
@@ -548,8 +548,8 @@ Object.assign(act, {
     const el = b.previousElementSibling;
     if (!el) return;
     const k = el.dataset.ck;
-    clampAbertos.has(k) ? clampAbertos.delete(k) : clampAbertos.add(k);
-    ajustaClamps();
+    resumosAbertos.has(k) ? resumosAbertos.delete(k) : resumosAbertos.add(k);
+    ajustaResumos();
   },
   mptp() {
     if (!SESSAO.souMestre) return;
@@ -559,9 +559,9 @@ Object.assign(act, {
     MAPA.tpA = null;
     const bx = $('#mpAreaBox');
     if (bx) bx.innerHTML = on ? passagemCaixaHTML() : '';
-    if (!OBJETOS_DA_MESA.last) moCarrega();
+    if (!OBJETOS_DA_MESA.last) carregaObjetosDaMesa();
     desenhaPassagens();
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   async rgcria(b) {
     const { n, fi } = COMBATE.rgN || {};
@@ -580,20 +580,20 @@ Object.assign(act, {
     fechaJanela();
     if (err) {
       mensagemDaSessao = 'Não foi possível criar a sessão. Confira se o SQL de sessões foi rodado no Supabase. Detalhe: ' + (err.message || err);
-      renderSessao();
+      desenhaMesa();
       return;
     }
     const j = await SUPABASE.rpc('entrar_sessao', { p_sessao: id, p_nick: meuApelido(), p_ficha: fi });
     if (j.error) {
       mensagemDaSessao = 'Detalhe: ' + j.error.message;
-      renderSessao();
+      desenhaMesa();
       return;
     }
     minhasMesas = null;
     relogioDaLista = 0;
     await abreMesa(id);
     location.hash = 'sessao';
-    renderSessao();
+    desenhaMesa();
   },
   tkartem() {
     const t = MAPA.toks.get(COMBATE.tka),
@@ -657,7 +657,7 @@ Object.assign(act, {
     MAPA.gradeAb = !MAPA.gradeAb;
     const bx = $('#mpGradeBox');
     if (bx) bx.innerHTML = MAPA.gradeAb ? mapaGradeCaixaHTML() : '';
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     if (!MAPA.gradeAb) {
       MAPA.lastMeta = 0;
       carregaMeta();
@@ -693,7 +693,7 @@ Object.assign(act, {
     try {
       localStorage.areaAuto = areaMarcaSozinha() ? '0' : '1';
     } catch (e) {}
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     mostraRolagem({
       label: 'Áreas de magia',
       total: areaMarcaSozinha() ? '🎯' : '—',
@@ -708,7 +708,7 @@ Object.assign(act, {
       PERFIL.ef = { ...(PERFIL.ef || {}), fx: efeitosVisuaisLigados() };
       guardaPerfil();
     } catch (e) {}
-    renderSessaoBar();
+    desenhaBarraDaMesa();
     if (efeitosVisuaisLigados()) {
       const t = meuTokenNaCena() || [...MAPA.toks.values()][0];
       if (t) mostraEfeitoVisual({ k: 'burst', x: t.x, y: t.y, r: tamanhoDaCelula() * 1.5, c: 'radian' }, true);
@@ -727,7 +727,7 @@ Object.assign(act, {
       n = $('#and-n').value.trim();
     if (o && n) await gravaAndar({ id: o.id, dados: { ...o.dados, n } });
     abreJanela(janelaDeAndares());
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   tvabre() {
     const w = window.open(location.pathname + '#tv', 'forja-tv');
@@ -743,11 +743,11 @@ Object.assign(act, {
     MAPA.tvS = !MAPA.tvS;
     if (MAPA.tvS) mandaParaTv();
     else mandaParaMesa('tv', { fit: 1 });
-    renderSessaoBar();
+    desenhaBarraDaMesa();
   },
   encabrir() {
     if (SESSAO && SESSAO.souMestre) {
-      if (!OBJETOS_DA_MESA.last) moCarrega();
+      if (!OBJETOS_DA_MESA.last) carregaObjetosDaMesa();
       abreEncontro();
     }
   },
@@ -779,13 +779,13 @@ Object.assign(act, {
   },
   mpcenas() {
     if (!SESSAO.souMestre) return;
-    if (!OBJETOS_DA_MESA.last) moCarrega();
+    if (!OBJETOS_DA_MESA.last) carregaObjetosDaMesa();
     abreJanela(cenasJanelaHTML());
   },
   mpsaque() {
     if (!SESSAO.souMestre) return;
     if (mesaEhCyberpunk(SESSAO) && typeof act.cpSaque === 'function') return act.cpSaque(); // mesmo botão (Tokens → Saques) nos três sistemas
-    if (!OBJETOS_DA_MESA.last) moCarrega();
+    if (!OBJETOS_DA_MESA.last) carregaObjetosDaMesa();
     MAPA.sqItens = [{ n: '', q: 1 }];
     MAPA.sqF = {};
     abreJanela(saqueModalHTML());
@@ -901,7 +901,7 @@ Object.assign(act, {
         delete o.dono;
         delete o.semConta;
         delete o.compartilhada;
-        const f = norm({ ...o, id: uid(), deleted: false });
+        const f = arrumaFicha({ ...o, id: uid(), deleted: false });
         fechaJanela();
         salvaFicha(f);
         abreFicha(f.id);
@@ -938,7 +938,7 @@ Object.assign(act, {
       if (!especiesDaEdicao(f)[f.especie]) f.especie = 'humano';
       if (!antecedentesDaEdicao(f)[f.bg] && f.bg !== 'custom') f.bg = 'soldado';
       if (!ARMADURAS[f.armadura]) f.armadura = 'nenhuma';
-      norm(f);
+      arrumaFicha(f);
       fechaJanela();
       salvaFicha(f);
       abreFicha(f.id);
@@ -956,7 +956,7 @@ Object.assign(act, {
     desfaz('“' + esc(f.nome || 'Ficha') + '” apagada.', () => {
       f.deleted = false;
       salvaFicha(f);
-      if (view === 'inicio') renderHome();
+      if (view === 'inicio') desenhaListaDeFichas();
     });
   },
   veratualiza(b) {
@@ -1008,7 +1008,7 @@ Object.assign(act, {
     if (!f) return;
     idDaFichaAberta = f.id;
     abreJanela(
-      compHTML(f).replace('data-a="compart"', 'data-a="fccompliga"') +
+      compartilharHTML(f).replace('data-a="compart"', 'data-a="fccompliga"') +
         `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-a="fechamodal">Fechar</button></div>`
     );
   },
@@ -1019,7 +1019,7 @@ Object.assign(act, {
     f.compartilhada = !!b.checked;
     if (f.compartilhada) f.donoNick = apelidoDe(usuarioLogado) || (usuarioLogado && usuarioLogado.email ? usuarioLogado.email.split('@')[0] : '');
     salvaFicha(f);
-    if (view === 'ficha') renderFicha();
+    if (view === 'ficha') desenhaFicha();
     setTimeout(() => act.fccomp({ dataset: { id: idDaFichaAberta } }), 50); // redesenha para mostrar (ou tirar) o link
   },
   fcdup(b) {
@@ -1034,7 +1034,7 @@ Object.assign(act, {
     delete n.donoNick;
     salvaFicha(n);
     fechaJanela();
-    if (view === 'inicio') renderHome();
+    if (view === 'inicio') desenhaListaDeFichas();
     mostraRolagem({ label: 'Ficha duplicada', total: '⧉', det: esc(n.nome) });
   },
   fcexp(b) {
@@ -1055,11 +1055,11 @@ Object.assign(act, {
     f.deleted = true;
     salvaFicha(f);
     if (idDaFichaAberta === f.id) idDaFichaAberta = null;
-    if (view === 'inicio') renderHome();
+    if (view === 'inicio') desenhaListaDeFichas();
     desfaz('“' + esc(f.nome || 'Ficha') + '” apagada.', () => {
       f.deleted = false;
       salvaFicha(f);
-      if (view === 'inicio') renderHome();
+      if (view === 'inicio') desenhaListaDeFichas();
     });
   }
 });

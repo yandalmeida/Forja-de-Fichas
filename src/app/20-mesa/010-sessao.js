@@ -30,8 +30,8 @@ function avisaNaMesa(t) {
   clearTimeout(el._t);
   el._t = setTimeout(() => (el.className = ''), 6000);
 }
-const RG0 = { sis: '2024', prog: 'marcos', nv: 1, pv: 'livre', atr: 'livre', hb: 'sim', txt: '' },
-  REGRA_OP = {
+const REGRAS_PADRAO = { sis: '2024', prog: 'marcos', nv: 1, pv: 'livre', atr: 'livre', hb: 'sim', txt: '' },
+  OPCOES_DE_REGRA = {
     sis: [
       'Regras',
       [
@@ -82,7 +82,7 @@ const XP_POR_NIVEL = [
   comMilhar = n => (+n || 0).toLocaleString('pt-BR');
 const regrasDaMesa = () => {
   const r = SESSAO && SESSAO.tema && SESSAO.tema.rg;
-  return r && typeof r === 'object' ? { ...RG0, ...r } : null;
+  return r && typeof r === 'object' ? { ...REGRAS_PADRAO, ...r } : null;
 };
 const xpDe = u => {
   const r = regrasDaMesa(),
@@ -274,7 +274,7 @@ function almanaqueCorpo(e, ed) {
 }
 /* todas as palavras precisam aparecer; título vale mais que sinônimo, e sinônimo mais que o texto */
 let mesaImagemSemTitulo = false,
-  imagemQ = '',
+  buscaDeImagem = '',
   imagensDaMesa = [],
   mesaImagemUltimo = 0,
   mesaImagemDesligado = false,

@@ -1,7 +1,7 @@
 const magiaBate = (s, q) => !q || tiraAcentos(s.n).includes(q) || tiraAcentos(MAGIA_EM_INGLES[s.n]).includes(q);
 /* truques de arma: atacam com a arma escolhida */
 let laminaEscolhida = null;
-function lamEscolhe(f, c, X, lab, ab, aviso, nome) {
+function escolheLamina(f, c, X, lab, ab, aviso, nome) {
   const W = (f.armas || []).map((w, i) => ({ w, i })).filter(o => !X.cc || o.w.flag !== 'r');
   laminaEscolhida = { X, lab, ab, aviso, nome };
   if (!W.length) {
@@ -65,9 +65,9 @@ function catalogoMagia(o) {
  <div id="cmres" class="grid" style="gap:8px"></div><div class="row" style="justify-content:flex-end">` +
       `<button class="btn" data-a="fechamodal">Fechar</button></div>`
   );
-  desenhaCatalogo();
+  desenhaCatalogoDeMagias();
 }
-function desenhaCatalogo() {
+function desenhaCatalogoDeMagias() {
   const f = fichaAberta(),
     q = tiraAcentos(catalogoDeMagias.q.trim()),
     tem = new Set(f.magias.map(m => String(m.nome).toLowerCase()));
@@ -696,7 +696,7 @@ function conjuraMagia(i, modo, lv) {
     salvaFicha(f);
     if (efC && ef.eu && SESSAO && tkE) pedeCondicoes([tkE.id], efC, sp.nome, efM);
     fechaJanela();
-    renderFicha();
+    desenhaFicha();
     mostraRolagem({ label: lab + ' · PV temporários', total: g.ok ? '+' + r.total : r.total, det: r.det + ' · ' + g.txt + aviso });
     return;
   }
@@ -704,11 +704,11 @@ function conjuraMagia(i, modo, lv) {
   fechaJanela();
   const frEra = SESSAO && FICHA_RAPIDA.ab && view === 'sessao';
   if (frEra) fechaFichaRapida();
-  renderFicha();
+  desenhaFicha();
   {
     const LX = LAMINAS[String((d && d.n) || sp.nome).toLowerCase()];
     if (LX) {
-      lamEscolhe(f, c, LX, lab, st.ab, aviso, (d && d.n) || sp.nome);
+      escolheLamina(f, c, LX, lab, st.ab, aviso, (d && d.n) || sp.nome);
       return;
     }
   }
@@ -808,7 +808,7 @@ function conjuraMagia(i, modo, lv) {
           if (y) y.cg = Math.min(+y.max, (+y.cg || 0) + custoDaCarga(sp));
         }
         salvaFicha(g);
-        if (FICHA_RAPIDA.ab || view === 'ficha') renderFicha();
+        if (FICHA_RAPIDA.ab || view === 'ficha') desenhaFicha();
       }
     })
   ) {
@@ -893,7 +893,8 @@ function conjuraMagia(i, modo, lv) {
         }
         r = { total: tot, det: nd + ' dardos [' + L.join(', ') + '] divididos entre os alvos' };
       } else r = rolaExpressao(dm);
-      if (al.length) MAPA.dnPend = { alvos: al, v: r.total, vs, tipo: tipoFl((d && d.tipo) || '', 'ms' + defesasIgnoradas(f, { mag: 1 })), de: sp.nome };
+      if (al.length)
+        MAPA.dnPend = { alvos: al, v: r.total, vs, tipo: comMarcaNoTipo((d && d.tipo) || '', 'ms' + defesasIgnoradas(f, { mag: 1 })), de: sp.nome };
       mostraRolagem({ label: lab + (d && d.tipo ? ' · ' + d.tipo : ''), total: r.total, det: r.det + aviso, aplica: al.length > 0 });
     } catch (e) {
       mostraRolagem({ label: lab, total: '✦', det: 'Conjurada' + aviso });

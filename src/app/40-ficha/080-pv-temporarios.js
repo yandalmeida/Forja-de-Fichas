@@ -13,7 +13,7 @@ function ganhaPvTemporario(f, v, fonte) {
     txt: 'Você já tem ' + a + ' PV temporários; os ' + v + (fonte ? ' de ' + fonte : '') + ' não se somam, então ficaram os ' + a + '.'
   };
 }
-const maxExpr = e => {
+const maximoDaExpressao = e => {
   try {
     return rolaExpressao(String(e).replace(/(\d*)d(\d+)/gi, (_, n, d) => String((+n || 1) * +d))).total;
   } catch (x) {
@@ -39,7 +39,7 @@ function temporarioFontes(f, c) {
       const d = MAGIAS_DND.porNome[n.toLowerCase()];
       if (d && d.kind === 'TEMP' && d.dado) {
         const mx = !!x.fx.magMax;
-        o.push({ k: 'inv_' + n, n: n + ' (' + x.n + ')', v: mx ? maxExpr(d.dado) : null, e: mx ? null : d.dado, ic: '🛡' });
+        o.push({ k: 'inv_' + n, n: n + ' (' + x.n + ')', v: mx ? maximoDaExpressao(d.dado) : null, e: mx ? null : d.dado, ic: '🛡' });
       }
     });
   });

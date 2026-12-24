@@ -9,7 +9,7 @@ const saque = { nome: '', para: 'todos', eb: '', itens: [{ n: '', q: 1 }] };
 async function catalogo() {
   const mercado = await modulo('cpr-mercado');
   const fontes = Object.keys((window.CPR && CPR.FONTES) || { core: 1 });
-  return { mercado, itens: mercado.cmkItens({ cp: { fontes } }) };
+  return { mercado, itens: mercado.mercadoItens({ cp: { fontes } }) };
 }
 const semAcento = texto =>
   tiraAcentos(
@@ -70,7 +70,7 @@ function janelaHTML(nomes) {
 
 async function abrir() {
   if (!SESSAO || !SESSAO.souMestre) return;
-  if (!OBJETOS_DA_MESA.last && typeof moCarrega === 'function') moCarrega();
+  if (!OBJETOS_DA_MESA.last && typeof carregaObjetosDaMesa === 'function') carregaObjetosDaMesa();
   const { itens } = await catalogo();
   abreJanela(janelaHTML(itens.map(item => item.n)));
 }

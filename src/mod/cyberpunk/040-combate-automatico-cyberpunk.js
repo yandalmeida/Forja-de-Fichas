@@ -99,9 +99,9 @@ function cpQuemAtaca() {
   }
   return meuTokenNaCena();
 }
-async function cpAtqVai() {
+async function cpFazAtaque() {
   const m = cpAtaqueMod || (await cpAtaqueCarrega());
-  return m.cpAtqVai();
+  return m.cpFazAtaque();
 }
 /* economia do turno: o primeiro ataque gasta a ação; com CDT 2 sobra um ataque na mesma ação */
 function cpGastaAtaque(src, cdt) {
@@ -279,13 +279,13 @@ Object.assign(act, {
     const i = +b.dataset.i;
     telaDoCyberware.ab = telaDoCyberware.ab === i ? -1 : i;
     telaDoCyberware.add = '';
-    renderFicha();
+    desenhaFicha();
   },
   cpCyNovo(b) {
     const k = b.dataset.slot;
     telaDoCyberware.add = telaDoCyberware.add === k ? '' : k;
     telaDoCyberware.ab = -1;
-    renderFicha();
+    desenhaFicha();
     const s = $(':is(#v-ficha,#fichaRapB) select[data-cyadd]');
     if (s) s.focus();
   },
@@ -305,11 +305,11 @@ Object.assign(act, {
   },
   cpatq() {
     MAPA.cpFonte = null;
-    if (SESSAO && podeAgir(() => act.cpatq())) abreJanela(cpAtqModalHTML());
+    if (SESSAO && podeAgir(() => act.cpatq())) abreJanela(cpJanelaDeAtaqueHTML());
   },
   cpAtqVai(b) {
     if (b) b.disabled = true;
-    Promise.resolve(cpAtqVai()).then(ok => {
+    Promise.resolve(cpFazAtaque()).then(ok => {
       if (!ok && b) b.disabled = false;
     });
   },
@@ -371,7 +371,7 @@ Object.assign(act, {
   },
   cpDesc() {
     buscaDePericias.desc = !buscaDePericias.desc;
-    renderFicha();
+    desenhaFicha();
   },
   cpSol(b) {
     if (soLeitura) return;
@@ -497,17 +497,17 @@ Object.assign(act, {
   },
   cpEditaAt() {
     cpEditandoAtributos = !cpEditandoAtributos;
-    renderFicha();
+    desenhaFicha();
   },
   cpAba(b) {
     if (CP_ABAS.some(a => a[0] === b.dataset.v)) {
       abaDoCyberpunk = b.dataset.v;
-      renderFicha();
+      desenhaFicha();
     }
   },
   cpRola(b) {
     if (b.dataset.atq && SESSAO && mesaEhCyberpunk(SESSAO) && MAPA.alvos && MAPA.alvos.size && minhaFicha() && minhaFicha().id === fichaAberta().id) {
-      abreJanela(cpAtqModalHTML({ i: b.dataset.i }));
+      abreJanela(cpJanelaDeAtaqueHTML({ i: b.dataset.i }));
       return;
     }
     const f = fichaAberta(),
@@ -625,7 +625,7 @@ Object.assign(act, {
       if (m && m.ficha_id === f.id) m.ficha = clone(f);
       desenhaMapaTokens();
     }
-    if (view === 'ficha') renderFicha();
+    if (view === 'ficha') desenhaFicha();
     mostraRolagem({
       label: 'Resistência à Morte',
       total: vive ? 'Vive' : 'Morre',

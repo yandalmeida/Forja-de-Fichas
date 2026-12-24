@@ -44,7 +44,7 @@ const CW_EXTRA = {
 let cpCriacaoMod = null;
 function cpDesenhaCriacao() {
   if (cpCriacaoMod) {
-    cpCriacaoMod.cpWzDesenha();
+    cpCriacaoMod.cpDesenhaPassoDaCriacao();
     return;
   }
   const el = $('#v-nova');
@@ -52,7 +52,7 @@ function cpDesenhaCriacao() {
   moduloCpr('cpr-criacao')
     .then(m => {
       cpCriacaoMod = m;
-      if (view === 'nova' && rascunhoCyberpunk && modoDoSite() === 'cpr') m.cpWzDesenha();
+      if (view === 'nova' && rascunhoCyberpunk && modoDoSite() === 'cpr') m.cpDesenhaPassoDaCriacao();
     })
     .catch(() => {
       if (el) el.innerHTML = '<p class="mute" style="padding:48px 0;text-align:center">Não deu para abrir a criação. ' + 'Confira a internet.</p>';
@@ -94,7 +94,7 @@ function medeChuvaNeon() {
   c.width = Math.round(chuvaNeon.w * chuvaNeon.k);
   c.height = Math.round(chuvaNeon.h * chuvaNeon.k);
   const n = Math.round(Math.max(FUNDO_LEVE ? 24 : 40, Math.min(130, (chuvaNeon.w * chuvaNeon.h) / 9000)));
-  chuvaNeon.gotas = Array.from({ length: n }, () => cfGota({}, true));
+  chuvaNeon.gotas = Array.from({ length: n }, () => gotaDaChuvaNeon({}, true));
   chuvaNeon.predios = [];
   let x = -10;
   while (x < chuvaNeon.w + 10) {
@@ -107,7 +107,7 @@ function medeChuvaNeon() {
     x += w + 2 + Math.random() * 8;
   }
 }
-function cfGota(g, ini) {
+function gotaDaChuvaNeon(g, ini) {
   g.x = Math.random() * chuvaNeon.w;
   g.y = ini ? Math.random() * chuvaNeon.h : -40 - Math.random() * chuvaNeon.h * 0.3;
   g.l = 10 + Math.random() * 26;
@@ -126,7 +126,7 @@ function iniciaChuvaNeon() {
   c.classList.add('on');
   if (!chuvaNeon.raf) {
     chuvaNeon.ult = performance.now();
-    chuvaNeon.raf = requestAnimationFrame(cfPasso);
+    chuvaNeon.raf = requestAnimationFrame(passoDaChuvaNeon);
   }
 }
 function paraChuvaNeon() {
@@ -136,13 +136,13 @@ function paraChuvaNeon() {
   const c = $('#cpfundo');
   if (c) c.classList.remove('on');
 }
-var CF_COR = ['0,229,255', '255,51,85', '245,230,0'];
-function cfPasso(now) {
+var CORES_DA_CHUVA_NEON = ['0,229,255', '255,51,85', '245,230,0'];
+function passoDaChuvaNeon(now) {
   if (!podeChuvaNeon()) {
     paraChuvaNeon();
     return;
   }
-  chuvaNeon.raf = requestAnimationFrame(cfPasso);
+  chuvaNeon.raf = requestAnimationFrame(passoDaChuvaNeon);
   if (now - chuvaNeon.ult < 33) return;
   const dt = Math.min(0.1, (now - chuvaNeon.ult) / 1000);
   chuvaNeon.ult = now;
@@ -160,7 +160,7 @@ function cfPasso(now) {
   x.lineWidth = 1.2;
   for (const g of chuvaNeon.gotas) {
     g.y += g.v * vel * dt;
-    if (g.y - g.l > H) cfGota(g);
+    if (g.y - g.l > H) gotaDaChuvaNeon(g);
     const jx = ev === 'um' ? (Math.random() - 0.5) * 6 : 0;
     x.strokeStyle = `rgba(${cor},${g.a})`;
     x.beginPath();
@@ -178,7 +178,7 @@ function cfPasso(now) {
     for (const j of p.jan) {
       let a = ev === 'um' ? 0.03 : ev === 'dez' ? 0.85 : 0.25 + 0.35 * Math.max(0, Math.sin(chuvaNeon.t * (0.6 + j[3]) + j[3] * 40));
       if (!ev && j[3] < 0.04 && Math.random() < 0.08) a = 0;
-      x.fillStyle = `rgba(${ev === 'dez' ? CF_COR[2] : CF_COR[j[2]]},${a})`;
+      x.fillStyle = `rgba(${ev === 'dez' ? CORES_DA_CHUVA_NEON[2] : CORES_DA_CHUVA_NEON[j[2]]},${a})`;
       x.fillRect(p.x + j[0], y0 + j[1], 5, 6);
     }
   }
@@ -215,7 +215,7 @@ function eventoDaChuvaNeon(n) {
       cx = r.left + r.width / 2,
       cy = r.top + r.height / 2;
     for (let i = 0; i < 70; i++) {
-      const a = Math.random() * Math.PI * 2,
+      const a = Math.random() * Math.FOLHA_DO_PDF * 2,
         v = 140 + Math.random() * 420;
       chuvaNeon.fa.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, t: 0, d: 0.7 + Math.random() * 0.8 });
     }

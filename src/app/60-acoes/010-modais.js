@@ -1,5 +1,5 @@
 /* ================= MODAIS ================= */
-const clampAbertos = new Set(),
+const resumosAbertos = new Set(),
   descricaoMostra = new Set();
 let quadroDosResumos = 0;
 function chaveTxt(t) {
@@ -7,7 +7,7 @@ function chaveTxt(t) {
   for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
   return 'c' + h;
 }
-function ajustaClamps() {
+function ajustaResumos() {
   quadroDosResumos = 0;
   document.querySelectorAll('.semdesc .ft p').forEach(p => {
     const m = descricaoMostra.has(chaveTxt(p.textContent));
@@ -18,7 +18,7 @@ function ajustaClamps() {
     const k = chaveTxt(el.textContent);
     el.dataset.ck = k;
     el.classList.add('clampable');
-    el.classList.toggle('open', clampAbertos.has(k));
+    el.classList.toggle('open', resumosAbertos.has(k));
     let b = el.nextElementSibling;
     if (!(b && b.classList.contains('lermais'))) {
       b = document.createElement('button');
@@ -27,17 +27,17 @@ function ajustaClamps() {
       b.dataset.a = 'lermais';
       el.after(b);
     }
-    const precisa = clampAbertos.has(k) || el.scrollHeight > el.clientHeight + parseFloat(getComputedStyle(el).fontSize) * 0.6;
+    const precisa = resumosAbertos.has(k) || el.scrollHeight > el.clientHeight + parseFloat(getComputedStyle(el).fontSize) * 0.6;
     if (b.hidden !== !precisa) b.hidden = !precisa;
-    const tx = clampAbertos.has(k) ? 'Ler menos' : 'Ler mais…';
+    const tx = resumosAbertos.has(k) ? 'Ler menos' : 'Ler mais…';
     if (b.textContent !== tx) b.textContent = tx;
   });
 }
 new MutationObserver(() => {
-  if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaClamps);
+  if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaResumos);
 }).observe(document.body, { childList: true, subtree: true });
 addEventListener('resize', () => {
-  if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaClamps);
+  if (!quadroDosResumos) quadroDosResumos = requestAnimationFrame(ajustaResumos);
 });
 function abreJanela(html) {
   lembraFocoAntesDaJanela();

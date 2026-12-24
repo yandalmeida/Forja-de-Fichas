@@ -488,7 +488,7 @@ function corcelHTML(t, pode) {
     `</div>`
   );
 }
-function corcelCav(m) {
+function cavaleiroDoCorcel(m) {
   const c = cavaleiroDe(m);
   return (
     c ||
@@ -506,7 +506,7 @@ async function corcelAcao(m) {
   if (!x || d.corUso) return;
   const lv = +d.corLv || 2,
     al = [...MAPA.alvos].map(id => MAPA.toks.get(id)).filter(a => a && a.id !== m.id),
-    cav = corcelCav(m),
+    cav = cavaleiroDoCorcel(m),
     m2 = +gradeDoMapa().m || 1.5;
   if (k === 'cel') {
     const a = al.length === 1 ? al[0] : cav;
@@ -556,7 +556,7 @@ async function corcelAcao(m) {
   MAPA.feyStep = m.id;
   avisaNaMesa('🌀 Passo Feérico: toque no mapa onde o corcel deve aparecer (até 18 m). Toque no ' + 'próprio corcel para cancelar.');
 }
-async function corcelFey(m, w) {
+async function passoDoCorcelFeerico(m, w) {
   MAPA.feyStep = null;
   const m2 = +gradeDoMapa().m || 1.5,
     q = { x: Math.max(0, Math.min(larguraDoMapa(), w.x)), y: Math.max(0, Math.min(alturaDoMapa(), w.y)), tam: m.tam };

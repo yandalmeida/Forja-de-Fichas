@@ -47,13 +47,13 @@ const cpCampoHTML = (path, v, o = {}) =>
   `${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.lab ? ` aria-label="${esc(o.lab)}"` : ''}${o.st ? ` style="${o.st}"` : ''}` +
   `${soLeitura ? ' disabled' : ''}>`;
 const cpBotaoHTML = (a, txt, extra = '', cls = 'btn sm') => `<button class="${cls}" data-a="${a}" ${extra}>${txt}</button>`;
-function cpRenderFicha() {
+function cpDesenhaFicha() {
   const f = fichaAberta();
   if (!f) {
     vaiPara('inicio');
     return;
   }
-  if (cprEsperaCatalogo($('#v-ficha'), renderFicha)) return;
+  if (cprEsperaCatalogo($('#v-ficha'), desenhaFicha)) return;
   cpAbasCarrega();
   aplicaTema(f);
   const c = cpCalcula(f),
@@ -257,7 +257,7 @@ function cpRenderFicha() {
           `</div>`));
   if (FRB) {
     FRB.scrollTop = st0;
-    frCab();
+    cabecalhoDaFichaRapida();
   }
   if (soLeitura && f.id === ID_SO_LEITURA)
     alvo.querySelectorAll('input,select,textarea').forEach(e => {
@@ -371,18 +371,18 @@ function cpAbaHTML(f, c, H) {
       `</div>`
     );
   }
-  if (abaDoCyberpunk === 'perso') return cpAbaDoModulo('cpPersoHTML', f);
+  if (abaDoCyberpunk === 'perso') return cpAbaDoModulo('cpPersonagemHTML', f);
   if (abaDoCyberpunk === 'fluxo') return cpAbaDoModulo('cpFluxoHTML', f);
   return (
     `<div class="cpduas"><div><h2 class="cph">Notas</h2><textarea data-cp="notas" aria-label="Notas" style="min-height:300px"` +
     `${soLeitura ? ' disabled' : ''}>${esc(x.notas)}</textarea>` +
-    `</div><div><h2 class="cph">Evolução</h2>${cpAbaDoModulo('cpPmHTML', f)}</div></div>`
+    `</div><div><h2 class="cph">Evolução</h2>${cpAbaDoModulo('cpPontosDeMelhoriaHTML', f)}</div></div>`
   );
 }
 /* aba Combate: vida, dano recebido pela armadura, iniciativa, ataques, lesões e Resistência à Morte */
 const CP_BRIGA = t => (t <= 4 ? 1 : t <= 6 ? 2 : t <= 10 ? 3 : 4);
 function cpBrigaDano(f) {
-  const t = typeof cpCyberTco === 'function' ? cpCyberTco(f) : f.cp.at.tco,
+  const t = typeof cpTcoDoCyber === 'function' ? cpTcoDoCyber(f) : f.cp.at.tco,
     braco = (f.cp.cyber || []).some(y => /cyberbra[cç]o/i.test(y.n));
   return Math.max(CP_BRIGA(t), braco ? 2 : 0) + 'd6';
 }

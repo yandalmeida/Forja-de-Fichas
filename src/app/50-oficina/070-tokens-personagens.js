@@ -105,7 +105,7 @@ function tokenDaFichaEditorHTML(id) {
           : ' disabled title="Usada nos estilos Duplo, Degradê, Prisma, Tracejado e Girando"') +
         `>`)) +
     (`</div></div>
- <label style="margin-top:8px">Espessura</label>${seg('w', ANEL_W, a.w || 'normal')}
+ <label style="margin-top:8px">Espessura</label>${seg('w', GROSSURAS_DO_ANEL, a.w || 'normal')}
  <label style="margin-top:8px">Efeito</label>${seg('g', ANEL_G, a.g)}
 ` +
       ` <label style="margin-top:12px">Aparência ao perder vida</label>`) +
@@ -145,9 +145,9 @@ function mudaTokenDaFicha(id, fn) {
   if (!f) return;
   fn(f);
   salvaFicha(f);
-  if (view === 'oficina') renderOficina();
+  if (view === 'oficina') desenhaOficina();
   if ($('#ftokEd')) abreJanela(tokenDaFichaEditorHTML(id));
   else if ($('#cpTokEd')) abreJanela(cpTokenEditorHTML(id));
   else if ($('#fichaTamEd')) abreJanela(tamanhoDoPersonagemHTML(id));
-  if (view === 'ficha' && fichaAberta() === f) renderFicha();
+  if (view === 'ficha' && fichaAberta() === f) desenhaFicha();
 }

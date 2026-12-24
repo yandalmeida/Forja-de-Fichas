@@ -15,14 +15,14 @@ Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
   - Mercado Noturno virou `src/mod/cpr-mercado/` (só abre pelo botão; no app fica `act.cmkAbre`, que baixa o módulo e segue o pedido).
   - Abas Cyberware (esqueleto), Equipamento e Fluxovida viraram `src/mod/cpr-abas/`. No app ficam as caixas do cyberware (`CP_SLOTS`, `CPY`,
     `cpSlotDe`, `cpEhBase`, usados pelo combate) e `cpAbaDoModulo` (018), que mostra "Carregando…" se o módulo ainda não chegou; o módulo é pedido
-    toda vez que uma ficha de Cyberpunk é desenhada (`cpAbasCarrega` no `cpRenderFicha`), então quase sempre já está lá ao tocar na aba.
+    toda vez que uma ficha de Cyberpunk é desenhada (`cpAbasCarrega` no `cpDesenhaFicha`), então quase sempre já está lá ao tocar na aba.
   - Os dois módulos novos estão no formato do Prettier (`.prettierignore`). Nomes do app que só os módulos usam levam `/* exported */` no arquivo.
-  - Próximo do Cyberpunk: Oficina de Cyberpunk e criação (presos a nomes globais: `cpCriacaoInject` no núcleo, `CPI/CPO` no combate), perseguição,
+  - Próximo do Cyberpunk: Oficina de Cyberpunk e criação (presos a nomes globais: `cpRegistraCriacoes` no núcleo, `CPI/CPO` no combate), perseguição,
     veículos e token (painéis desenhados na hora pelo mapa), aba Papel com a NET.
 - **Cyberpunk em módulos, leva M2 (22/12, conta 2, branch `claude/cpr-modulos2`)**: Oficina do Cyberpunk (`src/mod/cpr-oficina/`) e importar
   PDF de Cyberpunk (`src/mod/cpr-importar/`), os dois no formato do Prettier. Antes, a consulta virou `src/mod/cpr-datapool/`.
 - **Modernização, leva 2 (22/12, conta 1, branch `claude/moderniza2`)**: de 60,0% para 65,2%.
-  - Tomo das Brasas virou módulo (`src/mod/tomo/`, 69 KB a menos na primeira carga). No app ficam `renderTomo` (abre o módulo e
+  - Tomo das Brasas virou módulo (`src/mod/tomo/`, 69 KB a menos na primeira carga). No app ficam `desenhaTomo` (abre o módulo e
     mostra "Abrindo o Tomo…" na primeira vez) e `fichaDeExemplo` (ficha-modelo usada pelo módulo e pelos testes). `testes/tomo.py` carrega o
     módulo com `modulo('tomo').then(T=>Object.assign(window,T))`.
   - Módulo `importar` também no formato do Prettier (`testes/pdfs.py` lê o `PI_MOLDE` com espaço ao redor do `=`).
@@ -57,24 +57,24 @@ Marcação de quem está na frente: branch `coordenacao` (`ANDAMENTO.md`).
       `gastaMagia` modo `pontos`); Explosão de Terra com área (texto em `pt/poderes1.json`).
 - **Modernização, leva 4 (22/12, conta 1, branch `claude/moderniza4`)**:
   - `50-oficina/010-homebrew.js` (78 KB) dividido em 9 arquivos por assunto, na mesma ordem (ver `src/README.md`).
-  - Compartilhar criações virou o módulo `src/mod/compartilhar/`; no app ficam `crAbre` (entrada), `CR_P`, `chatTx` e os setters
-    `crGuardaPendente` e `ofTipoMuda` (um módulo não muda nome global direto). As ações `crshare`, `crpara`, `crmesa` e `crguarda`
+  - Compartilhar criações virou o módulo `src/mod/compartilhar/`; no app ficam `abreCriacaoRecebida` (entrada), `CR_P`, `chatTx` e os setters
+    `guardaCriacaoPendente` e `ofTipoMuda` (um módulo não muda nome global direto). As ações `crshare`, `crpara`, `crmesa` e `crguarda`
     carregam o módulo.
   - `ferramentas/renomear.js` e nomes novos: loja (`LOJA`, `precoTexto`, `itensDaLoja`...), Tomo (`TOMO`, `indiceDoTomo`,
     `verbeteDoTomo`, `corpoDoVerbete`...), Oficina (`GRUPOS_DA_OFICINA`, `cartaoDaOficinaHTML`, `personagensDoToken`...).
     `testes/cyberpunk.py` teve uma linha trocada (`ftokMeus` → `personagensDoToken`).
   - Correções (agente verificador; testes em `ficha_correcoes.py`): arma da Oficina guardava "arma" como tipo de dano (`equipamentoArma`);
     antecedente da Oficina sem o talento criado depois dele (`registraCriacoes` passa os talentos primeiro); ficha só leitura sem botões
-    mortos (`roEscondeBotoes` desliga o que não está em `RO_OK`; CSS esconde os `.btn` desligados); visitar ficha compartilhada não
+    mortos (`roEscondeBotoes` desliga o que não está em `ACOES_SO_LEITURA`; CSS esconde os `.btn` desligados); visitar ficha compartilhada não
     grava o sistema (`INFO_SO_LEITURA.modoAntes`, volta no `versair`); duplicar não copia `compartilhada`; área de toque maior no celular.
   - Ficou para depois: item mágico da Oficina aparece no Tomo em "Equipamento". Cyberpunk (avisado à conta 2): ficha compartilhada
-    não troca de aba nem rola dados (faltam as ações do Cyberpunk em `RO_OK`).
+    não troca de aba nem rola dados (faltam as ações do Cyberpunk em `ACOES_SO_LEITURA`).
 
 - **Organização do código** (pedido do dono, 21/12): leva 1 ✅ o `index.html` virou `src/` (106 arquivos, ver acima); a versão publicada
 ficou byte a byte igual (mesmos hashes em `publico/d/`). Leva 2 ✅ (2026.12.23-d): CSS base em 8 arquivos por assunto; `act` cortado por área
 (725 entradas do literal distribuídas pelos `900-acoes.js` conforme a pasta dos botões `data-a`; conferido no navegador: as mesmas 811 ações com o
 mesmo código); modo Cyberpunk não baixa srd52/magtxt/srdmon (`dadosInicio`, `dadosMesa` só tokarte; `poeModo('dnd')` chama `dadosCarrega`).
-Ficou de fora, de propósito: adiar os catálogos de Cyberpunk para quem joga D&D (~25 KB comprimidos; `cpCriacaoInject`/`cpNorm` usam `CPR` no carregamento)
+Ficou de fora, de propósito: adiar os catálogos de Cyberpunk para quem joga D&D (~25 KB comprimidos; `cpRegistraCriacoes`/`cpArrumaFicha` usam `CPR` no carregamento)
 e tirar os catálogos de D&D do Cyberpunk (o app lê `window.REGRAS` etc. ao carregar; seria uma reescrita grande). Próximo possível: `20-mesa/900-acoes.js`
 (81 KB) por assunto da mesa.
 
@@ -102,7 +102,7 @@ e tirar os catálogos de D&D do Cyberpunk (o app lê `window.REGRAS` etc. ao car
   primeira visita. Testes ajustados: `pdf.py` (usa `PIM=` o módulo), `pdfs.py` (lê o molde de `src/mod/importar/`), `construcao.py`.
 
 **Roteiro da modernização (de fora para dentro):** 1) Cyberpunk (`90-cyberpunk` → `mod/cyberpunk`, com cuidado: o modo é escolhido
-no início e `cpNorm`/`cpCriacaoInject` rodam ao carregar; o que roda cedo fica no app). 2) Tomo (`70-tomo`). 3) Oficina. 4) telas.
+no início e `cpArrumaFicha`/`cpRegistraCriacoes` rodam ao carregar; o que roda cedo fica no app). 2) Tomo (`70-tomo`). 3) Oficina. 4) telas.
 5) mesa, ficha e núcleo, quando já tiverem testes pequenos cobrindo as contas. Cada um junto com um trabalho da frente dona da pasta.
 
 **Próximos passos possíveis (ganho na primeira visita):**
@@ -179,7 +179,7 @@ Próximo: SW5e (catálogo de 528 KB) só para quem joga SW5e (Q2, leva 8a); dimi
 **Q2 (leva 8a), 23/12/2026, conta 2:** o catálogo do SW5e (`src/catalogos/sw5e.js`, 528 KB) sai do pacote de catálogos no site publicado
 (`construir.js`: `d/sw5e-<hash>.js`, `window.SW5E_URL`). A página só o pede junto (`document.write` no código da página) quando o perfil
 já está no modo SW5e; senão `carregaSw5e()` (95-sw5e/030) baixa na hora em que alguém troca para o SW5e, abre uma ficha de SW5e ou entra
-numa mesa de SW5e (`route` e `renderFicha` esperam; `faltaSw5e(f)`), e `swRegistraTudo()` registra o conteúdo no motor e arruma as fichas
+numa mesa de SW5e (`route` e `desenhaFicha` esperam; `faltaSw5e(f)`), e `swRegistraTudo()` registra o conteúdo no motor e arruma as fichas
 de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções: `swRegistraIdiomas`, `swRegistraOpcoesDeCombate`,
 `swRegistraPesos`. Na página de teste o catálogo continua junto; `testes/construcao.py` testa o publicado. Primeira tela: 928 → 811 KB.
 
@@ -219,7 +219,7 @@ de SW5e com `norm` (que antes disso não mexe nelas). O registro virou funções
 - Avisos do verificador zerados (`lint_base.json` vazio): qualquer aviso agora é novo.
 - **Cyberpunk em base + módulo:** `src/app/90-cyberpunk/` ficou com o que a mesa, o núcleo e as telas usam (93 KB); a ficha, as ações e as contas dos
   módulos `cpr-*` e `net` são `src/mod/cyberpunk/` (113 KB), baixado só no modo Cyberpunk ou ao abrir algo dele. `moduloCpr` espera o módulo;
-  `cpRenderFicha` provisória (`000-ponte.js`) avisa que está carregando. Quem joga D&D ou SW5e baixa ~36 KB comprimidos a menos.
+  `cpDesenhaFicha` provisória (`000-ponte.js`) avisa que está carregando. Quem joga D&D ou SW5e baixa ~36 KB comprimidos a menos.
   Testes em `testes/mesa_preguicosa.py` (`?cyberpunk=depois`).
 - `separa-pasta.js`: o comentário que explica uma função agora vai junto com ela (antes ficava com a anterior).
 - Falta: ~79 KB em linhas longas (tabelas do leitor de PDF, desenhos em data URI, expressões); nomes curtos do código antigo, que a porcentagem não mede;
@@ -244,5 +244,12 @@ ficha 35, Cyberpunk 20, catálogo só 17. Por isso a divisão do catálogo de D&
 
 **Leva 6 (24/12/2026, conta 4):** 65 nomes curtos do Cyberpunk trocados (lista em `cyberpunk.md`); `renomear.js --cyberpunk` mexe só na área dele e
 `mesmo-codigo.js <commit> mapa.json` prova que só os nomes mudaram. `testes/calculos_cpr.py` (42 contas pela regra, grupo 1) e `cpCalcula` em funções
-curtas. Corrigido: `cpNorm` rodava no arquivo 050, antes de uma constante do 088 existir, e as fichas guardadas não eram arrumadas ao abrir o
+curtas. Corrigido: `cpArrumaFicha` rodava no arquivo 050, antes de uma constante do 088 existir, e as fichas guardadas não eram arrumadas ao abrir o
 site; agora roda em `90-cyberpunk/099-fim-do-carregamento.js`, que tem de continuar sendo o último da pasta.
+
+**Leva 7 (24/12/2026, branch `claude/moderniza7`): nomes do código inteiro.** Cerca de 1.700 nomes globais curtos ou cortados viraram nomes que se
+entendem (`mpInfo` → `infoDoToken`, `sesPuxaRol` → `puxaRolagens`, `calc` → `calcula`, `save` → `salvaFicha`); lista completa em
+`docs/nomes-antigos.md`. `renomear.js` agora vale para o site inteiro (análise de escopo, testes, documentação, nomes que os módulos
+exportam) e `mesmo-codigo.js` prova que só os nomes mudaram. Ficaram como estão, de propósito: `act` (o objeto das ações), `d` (rolar dado),
+`view`, `esc` e os prefixos `cp`/`cw` do Cyberpunk e `sw` do SW5e, que dizem de que modo é a função. Falta: variáveis locais de uma letra
+dentro das funções antigas (cada função que for mexida sai melhor), funções muito longas e a base da ficha e do núcleo.

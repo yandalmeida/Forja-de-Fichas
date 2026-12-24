@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
     s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
-    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'ladino','n':5,'sk':''}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Rapieira','dado':'1d8','tipo':'perfurante','flag':'f','attr':'auto'},{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
     f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     s.evaluate('d=>{localStorage.clear();localStorage.setItem("DB",JSON.stringify(d));localStorage.setItem("forja.sessao","S")}',db); s.close()
     G=novo('gm');G.goto('http://forja.test/?u=gm#sessao');P=novo('ana');P.goto('http://forja.test/?u=ana#sessao');B=novo('beto');B.goto('http://forja.test/?u=beto#sessao');P.wait_for_timeout(1500)
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x);W=lambda n=700:P.wait_for_timeout(n)
-    for g in(G,P,B):E(g,"abaDaSessao='mapa';renderSessao()")
+    for g in(G,P,B):E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(1200);E(G,"gravaObjeto({id:'ini-S',tipo:'ini',dados:{on:false,prep:true,r:1}});[['ie-S-ana','Lia',20,'tA','ana'],['ie-tO','Orc',10,'tO'],['ie-tG','Goblin',5,'tG'],['ie-S-beto','Beto',3,'tB','beto']].forEach(([id,n,v,tok,u])=>gravaObjeto({id,tipo:'ie',dono:u||'gm',dados:{n,v,d:0,tok,...(u?{u}:{})}}));1");W()
     RR=[1]
     for g in(G,P,B):E(g,"window._fila=[]");g.evaluate("()=>{crypto.getRandomValues=a=>{if(a.length===1&&a instanceof Uint32Array){const f=window._fila;a[0]=f.length?f.shift()-1:2;return a}return Crypto.prototype.getRandomValues.call(crypto,a)}}")
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     P.locator('.almc [data-a=almed]').first.click();W(200);ok('troca de edicao',"contra Atletismo ou Acrobacia do alvo" in P.locator('.almi').first.inner_text(),P.locator('.almi').first.inner_text())
     P.locator('.almv button',has_text='Agarrado').first.click();W(300);ok('ver tambem leva ao verbete',P.locator('.almi[open]',has_text='Agarrado').count()>=1 and P.input_value('.almq')=='')
     P.fill('.almq','<img src=x onerror=alert(1)>');W(300);ok('busca nao vira HTML',P.locator('.almr img').count()==0);P.fill('.almq','');W(300)
-    E(P,"renderSessao(true)");W(200);P.locator('.almi summary').first.click();W(100);E(P,"renderSessao(true)");ok('atualizacao da mesa nao fecha o que esta aberto',P.locator('.almi[open]').count()>=1)
+    E(P,"desenhaMesa(true)");W(200);P.locator('.almi summary').first.click();W(100);E(P,"desenhaMesa(true)");ok('atualizacao da mesa nao fecha o que esta aberto',P.locator('.almi[open]').count()>=1)
     ficha(P,"f.sis='2014'",'fA');E(P,"ALMANAQUE.ed=''");ok('comeca na edicao da ficha',E(P,"edicaoDoAlmanaque()")=='14')
     G.click('[data-a=sesaba][data-v=mapa]');W(600);G.click('.mprail [data-a=almabre]');W(400);ok('abre por cima do mapa',G.locator('#modalroot .almw').count()==1);G.screenshot(path=os.path.join(SAIDA,'alm3.png'));G.click('#modalroot [data-a=fechamodal].x');W(200);ok('fecha',G.locator('.almw').count()==0)
     G.set_viewport_size({'width':390,'height':844});E(G,"mapaImersivo(true);almanaqueAbre('descanso longo')");W(400);ok('cabe no celular',E(G,"(()=>{const r=document.querySelector('.almw').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&getComputedStyle(document.querySelector('.modal')).zIndex>70})()"));G.screenshot(path=os.path.join(SAIDA,'alm4.png'))

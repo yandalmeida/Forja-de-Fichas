@@ -53,11 +53,11 @@ let cpAtaqueMod = null;
 function cpAtaqueCarrega() {
   return moduloCpr('cpr-ataque').then(m => (cpAtaqueMod = m));
 }
-function cpAtqModalHTML(pre) {
-  if (cpAtaqueMod) return cpAtaqueMod.cpAtqModalHTML(pre);
+function cpJanelaDeAtaqueHTML(pre) {
+  if (cpAtaqueMod) return cpAtaqueMod.cpJanelaDeAtaqueHTML(pre);
   cpAtaqueCarrega()
     .then(m => {
-      if (document.querySelector('#cpatqcarrega')) abreJanela(m.cpAtqModalHTML(pre));
+      if (document.querySelector('#cpatqcarrega')) abreJanela(m.cpJanelaDeAtaqueHTML(pre));
     })
     .catch(() => {
       const aviso = $('#cpatqcarrega');
@@ -342,7 +342,7 @@ function cpDanoAtaqueFicha(t, f, v, de, q) {
     const esc_ = typeof cpEscudoLevaDano === 'function' ? cpEscudoLevaDano(f, v) : '';
     if (esc_) {
       salvaFicha(f);
-      if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+      if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
       mostraRolagem({ label: '🛡 Escudo' + (de ? ' · de ' + de : ''), total: '−' + v, det: esc(f.nome + ': ' + esc_ + '.') });
       publicaNaMesa({ label: infoDoToken(t).nome + ' bloqueou com o escudo', total: v, det: esc(esc_), mudo: false });
       return;
@@ -409,7 +409,7 @@ function cpDanoAtaqueFicha(t, f, v, de, q) {
   salvaFicha(f);
   const m = membrosDaMesa.find(y => y.user_id === usuarioLogado.id);
   if (m) m.ficha = clone(f);
-  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+  if ((view === 'ficha' || FICHA_RAPIDA.ab) && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
   desenhaMapaTokens();
   const tx = '−' + tot,
     c = cpCalcula(f);
@@ -554,9 +554,9 @@ function cpSet(f, path, v) {
   }
 }
 function cpSalvaFicha(f) {
-  cpNorm(f);
+  cpArrumaFicha(f);
   salvaFicha(f);
-  renderFicha();
+  desenhaFicha();
 }
 document.addEventListener('change', e => {
   const ca = e.target.closest && e.target.closest(':is(#v-ficha,#fichaRapB) select[data-cyadd]');
@@ -589,7 +589,7 @@ document.addEventListener('change', e => {
   if (el.dataset.cp === 'pvd') return;
   const y = scrollY;
   cpSet(f, el.dataset.cp, el.value);
-  cpNorm(f);
+  cpArrumaFicha(f);
   salvaFicha(f);
   cpRedesenhaDepois(y);
 });
@@ -609,7 +609,7 @@ function cpRedesenhaDepois(y) {
     cpRedesenhoT = setTimeout(() => {
       const foco = document.activeElement,
         k = foco && foco.dataset && foco.dataset.cp;
-      renderFicha();
+      desenhaFicha();
       scrollTo(0, y);
       if (k) {
         const n = document.querySelector(`:is(#v-ficha,#fichaRapB) [data-cp="${CSS.escape(k)}"]`);

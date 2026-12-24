@@ -101,18 +101,18 @@ function abreRota() {
   revisaSegundoPlano();
   if (view === 'entrada') renderEntrada();
   else if (view === 'hub') renderHub();
-  else if (view === 'inicio') renderHome();
+  else if (view === 'inicio') desenhaListaDeFichas();
   else if (view === 'nova') desenhaAssistente();
-  else if (view === 'oficina') renderOficina();
-  else if (view === 'tomo') renderTomo();
-  else if (view === 'sessoes') renderSessoes();
-  else if (view === 'sessao') renderSessao();
+  else if (view === 'oficina') desenhaOficina();
+  else if (view === 'tomo') desenhaTomo();
+  else if (view === 'sessoes') desenhaListaDeMesas();
+  else if (view === 'sessao') desenhaMesa();
   else if (view === 'novidades') desenhaNovidade();
-  else if (view === 'conta') renderConta();
-  else renderFicha();
+  else if (view === 'conta') desenhaConta();
+  else desenhaFicha();
   if (view !== 'sessao' && FICHA_RAPIDA.ab) fechaFichaRapida(true);
   scrollTo(0, 0);
-  if (cr_) crAbre(...cr_);
+  if (cr_) abreCriacaoRecebida(...cr_);
 }
 addEventListener('hashchange', abreRota);
 document.addEventListener('paste', e => {

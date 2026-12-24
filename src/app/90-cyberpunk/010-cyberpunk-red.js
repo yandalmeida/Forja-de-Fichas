@@ -15,7 +15,7 @@ const cpNumeroEntre = (v, min, max, d = 0) => {
   return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d;
 };
 const cpTextoCurto = v => (v == null ? '' : String(v).slice(0, 400));
-function cpNorm(f) {
+function cpArrumaFicha(f) {
   if (faltaCpr(f)) return f;
   /* sem o catálogo ainda: não mexe (001-catalogo) */ seguro(f);
   arrumaFotoPos(f);
@@ -75,7 +75,7 @@ function cpNorm(f) {
   c.med.crio = cpNumeroEntre(c.med.crio, 0, 5);
   c.med.drogas = (Array.isArray(c.med.drogas) ? c.med.drogas : []).filter(d => CP_DROGAS.some(x => x[0] === d)).slice(0, 5);
   c.papelNt = c.papelNt == null ? '' : String(c.papelNt).slice(0, 4000);
-  if (typeof cpNormEquipe === 'function') cpNormEquipe(c);
+  if (typeof cpArrumaEquipe === 'function') cpArrumaEquipe(c);
   c.fontes = ['core', ...(Array.isArray(c.fontes) && c.fontes.includes('cemk') ? ['cemk'] : [])];
   c.lista = cpListaDeObjetos(c.lista)
     .slice(0, 60)
@@ -144,7 +144,7 @@ const cpArmaduraDe = k => (window.CPR && CPR.ARMAD.find(a => a[0] === k)) || (ty
 /* As contas da ficha (casos em testes/calculos_cpr.py). Devolve pv (máximo), gf (Gravemente Ferido), rm (Resistência à Morte),
    pen (penalidade da armadura), at (atributos valendo agora), hum, emp, ferido, mod (somado a toda rolagem) e lz (lesões). */
 function cpCalcula(f) {
-  const base = { ...f.cp.at, tco: typeof cpCyberTco === 'function' ? cpCyberTco(f) : f.cp.at.tco };
+  const base = { ...f.cp.at, tco: typeof cpTcoDoCyber === 'function' ? cpTcoDoCyber(f) : f.cp.at.tco };
   const pv = 10 + 5 * Math.ceil((base.tco + base.fvo) / 2);
   const gf = Math.ceil(pv / 2);
   const pen = cpPenalidadeDaArmadura(f.cp);
@@ -255,11 +255,11 @@ function cpConta(r, termos) {
       : '';
   return `<span class="cpconta">1d10 ${dado}${ts} = <b>${r.total}</b></span>${nota}${cpDadosMarca(10, r.d)}`;
 }
-function cpPapelN(k) {
+function cpNomeDoPapel(k) {
   return ((window.CPR && CPR.PAPEIS[k]) || {}).n || '';
 }
 function cpLinha(f) {
-  const n = cpPapelN(f.cp.papel);
+  const n = cpNomeDoPapel(f.cp.papel);
   return n ? n + ' · ' + ((CPR.PAPEIS[f.cp.papel] || {}).hab || 'Habilidade') + ' ' + f.cp.hab : 'Cyberpunk RED';
 }
 function cpVidaHTML(f) {

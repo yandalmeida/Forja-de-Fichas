@@ -17,7 +17,7 @@ with sync_playwright() as p:
         g=cx.new_page(); g.on('pageerror',lambda e:(errs.append(u+': '+str(e)),print('ERRO',u,e))); return g
     s=novo('seed'); s.goto('http://forja.test/?u=seed'); s.wait_for_timeout(500)
     s.evaluate('''()=>{const f=window.__ev("exemplo()||Object.values(fichas)[0]");}''')
-    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=norm(clone(Object.values(fichas)[0]));return f})())`)''')
+    ex=s.evaluate('''()=>window.__ev(`JSON.stringify((()=>{const f=arrumaFicha(clone(Object.values(fichas)[0]));return f})())`)''')
     f=json.loads(ex); f['dono']='ana';f['id']='fA'; f['nome']='Lia'; f['classes']=[{'c':'guerreiro','n':5},{'c':'mago','n':5}]; f['sis']='2024'
     f['slots']={}; f['armas']=[{'nome':'Espada longa','dado':'1d8','tipo':'cortante','flag':'','attr':'auto'}]
     f['magias']=[{'nome':'Imobilizar Pessoa','nv':2},{'nome':'Escudo Arcano','nv':1},{'nome':'Raio de Gelo','nv':0},{'nome':'Invisibilidade','nv':2},{'nome':'Bola de Fogo','nv':3},{'nome':'Fogo das Fadas','nv':1}]
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E=lambda g,x:g.evaluate('s=>window.__ev(s)',x)
     A_=lambda g_,a,**d:(g_.evaluate('([a,d])=>{const b={dataset:d,classList:{toggle(){},contains(){return false}},setAttribute(){},style:{}};window.__ev("act")[a](b,{target:b})}',[a,d]),g_.wait_for_timeout(250))
     W=lambda n=500:P.wait_for_timeout(n)
-    for g in(G,P): E(g,"abaDaSessao='mapa';renderSessao()")
+    for g in(G,P): E(g,"abaDaSessao='mapa';desenhaMesa()")
     W(900)
     ok('mapa com 3 tokens nos dois',E(G,'MAPA.toks.size')==3 and E(P,'MAPA.toks.size')==3,(E(G,'MAPA.toks.size'),E(P,'MAPA.toks.size')))
     ok('ficha do jogador',E(P,'!!minhaFicha()')); ok('ataques por acao = 2',E(P,'quantosAtaques(minhaFicha())')==2)
@@ -52,13 +52,13 @@ with sync_playwright() as p:
         W(450)
     RE="{n:'Magia Protetora (3/dia)',atk:'',t:'O mago lança Contramágica ou Escudo Arcano em resposta ao gatilho.'}"
     def mago(tok,con=10,cd=14,re=RE,lado='ini'):
-        E(G,f"salvaDadosDoToken(MAPA.toks.get('{tok}'),{{lado:'{lado}',mon:{{...MON0(),at:{{for:10,des:10,con:{con},int:20,sab:10,car:10}},nd:'5',ac:[{{n:'Garra',atk:5,dano:'1d6',td:'cortante',t:'',al:'alcance 1,5 m'}},{{n:'Conjuração',atk:'',t:'O mago lança uma das magias a seguir (CD de salvaguarda {cd}, +7 para acertar com ataques mágicos): — À vontade: Luz, Mísseis Mágicos — 2/dia cada: Bola de Fogo (versão de nível 4), Invisibilidade (só em si, nunca em outros)'}}],re:[{re}]}}}})");W(400)
+        E(G,f"salvaDadosDoToken(MAPA.toks.get('{tok}'),{{lado:'{lado}',mon:{{...monstroVazio(),at:{{for:10,des:10,con:{con},int:20,sab:10,car:10}},nd:'5',ac:[{{n:'Garra',atk:5,dano:'1d6',td:'cortante',t:'',al:'alcance 1,5 m'}},{{n:'Conjuração',atk:'',t:'O mago lança uma das magias a seguir (CD de salvaguarda {cd}, +7 para acertar com ataques mágicos): — À vontade: Luz, Mísseis Mágicos — 2/dia cada: Bola de Fogo (versão de nível 4), Invisibilidade (só em si, nunca em outros)'}}],re:[{re}]}}}})");W(400)
     def ana(js):
         E(P,"(()=>{const f=minhaFicha();idDaFichaAberta=f.id;f.slots={};f.pactUsed=0;f.conc='';f.res={};f.tl=[];f.pv.atual=calcula(f).pv;"+js+";salvaFicha(f)})()")
         for _ in range(100):
             W(200);E(G,"relogioDosMembros=0") if _%10==9 else 0
             k=lambda g,f:E(g,"(()=>{const f="+f+";return JSON.stringify([f.sis,f.classes,f.tl,f.magias,f.slots,f.res].map(x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.entries(x).filter(e=>+e[1]).sort():x))})()")
-            if k(G,"fichaDoMembro('ana').f")==k(P,"norm(clone(minhaFicha()))"):break
+            if k(G,"fichaDoMembro('ana').f")==k(P,"arrumaFicha(clone(minhaFicha()))"):break
         else:print('ficha nao chegou ao mestre')
     def vez(q):
         for _ in range(8):
@@ -108,7 +108,7 @@ with sync_playwright() as p:
     limpa();ana("");pv=PV();bate(5,20,18,1,2,12,'tA');tx=P.locator('#rcm').inner_text() if P.locator('#rcm').count() else '';ok('clarao protetor tambem em si','Clarão Protetor' in tx,tx);P.locator('#rcm [data-v="0"]').click();W(700);ok('e o ataque erra',PV()==pv,(pv,PV()))
     limpa();ana("");E(P,"abreJanela('<p>outra janela</p>')");bate(9,30,15);ok('nao cobre outra janela','outra janela' in P.locator(M_).inner_text() and hp()==60);E(P,"fechaJanela()");W(700);ok('aparece quando ela fecha','Clarão' in pede(P));usa(P,-1)
     limpa();E(P,"COMBATE.foraDoAr=true");bate(9,30,15);W(3500);ok('jogador sem resposta: segue em 3 s',hp()==51,hp());E(P,"COMBATE.foraDoAr=false")
-    limpa();bate(9,30,15);ok('segurou',hp()==60 and E(G,"ajudaLe().length")==1);G.reload();W(1500);E(G,"abaDaSessao='mapa';renderSessao()");W(1600);E(G,"moPassa()");[W(400) for _ in range(25) if hp()==60];ok('recarregar nao perde o dano segurado',hp()==51 and E(G,"ajudaLe().length")==0,(hp(),E(G,"ajudaLe().length")))
+    limpa();bate(9,30,15);ok('segurou',hp()==60 and E(G,"ajudaLe().length")==1);G.reload();W(1500);E(G,"abaDaSessao='mapa';desenhaMesa()");W(1600);E(G,"passaObjetosDaMesa()");[W(400) for _ in range(25) if hp()==60];ok('recarregar nao perde o dano segurado',hp()==51 and E(G,"ajudaLe().length")==0,(hp(),E(G,"ajudaLe().length")))
     limpa();E(G,"salvaDadosDoToken(MAPA.toks.get('tG'),{lado:'ini'})");W(300);bate(9,30,15);ok('inimigo nao e protegido',not pede(P) and hp()==51,hp())
     ok('monstro com Escudo Arcano',E(G,"(()=>{const t=MAPA.toks.get('tO');t.dados.mon.re=["+RE+"];return reacaoMonstro(t,9,{t:14,n:8,ca:12}).map(x=>x.n).join()})()")=='Escudo Arcano')
     # ===== sentinela na porta da morte: critico vira acerto normal =====
@@ -156,7 +156,7 @@ with sync_playwright() as p:
     E(G,"danoAplica('tA',4,'fogo','Garra',false,true,0,{t:30,n:15,ca:12,s:'tO',c:true})");W(900);E(P,"leRolagensPedidas().length&&reacaoResolve(-1)");W(500);ok('dano do monstro na jogadora chega ao mestre',li('Orc')==[4,5,0,0],R_())
     E(G,"desfazerVolta(1)");W(700);ok('desfazer tira do resumo',li('Orc')==[0,5,0,0],(R_(),E(G,"JSON.stringify(resumoDoCombate.ev)")))
     E(P,"danoAplica('tA',6,'','Cura',true,true)");W(600);ok('cura conta',li('Lia')[2]>0,R_());E(P,"danoAplica('tO',9,'fogo','x',false,true)");W(800);x=R_();ok('derrubou e XP',li('Lia')[3]==1 and x['xp']==1800,x)
-    G.reload();W(1500);E(G,"abaDaSessao='mapa';renderSessao()");[W(400) for _ in range(25) if not E(G,'!!objetoDaIniciativa()')];ok('recarregar mantem o resumo',R_()['xp']==1800)
+    G.reload();W(1500);E(G,"abaDaSessao='mapa';desenhaMesa()");[W(400) for _ in range(25) if not E(G,'!!objetoDaIniciativa()')];ok('recarregar mantem o resumo',R_()['xp']==1800)
     E(G,"act.inifim({dataset:{ok:1}})");W(1200);tx=G.locator(M_).inner_text();ok('mostra no fim do combate','Resumo do combate' in tx and '1.800 XP' in tx and 'Lia' in tx,tx);G.screenshot(path=os.path.join(SAIDA,'rs1.png'));G.click('[data-a=rsmostra]');W(600);tx=P.locator(M_).inner_text();ok('jogadores veem sem o XP','Resumo do combate' in tx and 'XP' not in tx,tx);E(P,"fechaJanela()");E(G,"fechaJanela();MAPA.iniAb=true;desenhaIniciativa()");W(300);ok('da para rever depois',G.locator('[data-a=rsver]').count()==1)
     # ===== grupos =====
     E(G,"(()=>{const m=MAPA.toks.get('tO').dados.mon;['Lobo 1','Lobo 2','Lobo 3'].forEach((n,i)=>{const t={id:'L'+i,sessao:'S',dono:'gm',membro:null,nome:n,cor:null,x:600+i*70,y:600,tam:1,oculto:false,dados:{hp:10,max:10,mon:m,cond:[]}};MAPA.toks.set(t.id,t);SUPABASE.from('sessao_tokens').insert([t]).then(()=>{})})})()");W(600)

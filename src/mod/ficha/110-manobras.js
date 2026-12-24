@@ -48,7 +48,7 @@ function usaManobra(nm) {
     return;
   }
   salvaFicha(f);
-  renderFicha();
+  desenhaFicha();
   const det = esc(x[4] || 'Veja a descrição no livro.') + ' · ' + usado + ' · CD ' + P.dc;
   if (x[5]) {
     const rr = rolaExpressao(x[5]);

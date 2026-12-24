@@ -18,10 +18,10 @@ perícia (`CPB`, `cpBuscaAplica`), perícias em 3 colunas equilibradas (`cpColun
 3) ✅ aba Personagem (`cpPersonagemHTML`, `f.cp.apar`, retrato em `f.foto`) e visual da ficha (`f.tema.cor/anel/cpf`, `CP_FUNDOS`,
 `data-cpf` no `<html>`) (2026.12.21-r). As 3 etapas do segundo pedido estão feitas.
 **Terceiro pedido (20/12):** polir ficha e criação inspirando-se no D&D, depois **Oficina e importar PDF de Cyberpunk**.
-1) ✅ listas por papel (`CP_LISTA`, `f.cp.lista`) e histórico de PM (`f.cp.pmLog`, `cpPmHTML`) (2026.12.21-s).
+1) ✅ listas por papel (`CP_LISTA`, `f.cp.lista`) e histórico de PM (`f.cp.pmLog`, `cpPontosDeMelhoriaHTML`) (2026.12.21-s).
 2) ✅ criação com resumo lateral (`.cpwres`), apelido e sortear nome (`cwNomeAle`) (2026.12.21-t). 3) ✅ Oficina de Cyberpunk
-(`cpOficina`, `CPO_T`, criações em `HB` com tipo `cpr_arma/cpr_armd/cpr_cyber/cpr_item`, injetadas em `CPR.*` por `cpCriacaoInject`
-com chave `hb_<id>`; `cpCriacaoInject` roda dentro de `registraCriacoes`, no carregamento: não use constantes da seção cpr nela) (2026.12.21-u). 4) ✅ importar PDF de Cyberpunk
+(`cpOficina`, `CPO_T`, criações em `HB` com tipo `cpr_arma/cpr_armd/cpr_cyber/cpr_item`, injetadas em `CPR.*` por `cpRegistraCriacoes`
+com chave `hb_<id>`; `cpRegistraCriacoes` roda dentro de `registraCriacoes`, no carregamento: não use constantes da seção cpr nela) (2026.12.21-u). 4) ✅ importar PDF de Cyberpunk
 (`cpPdfAbre`, `cpPdfEntende` com `CP_IMPORTA_AT`/`CP_IMPORTA_PERICIA`/`CP_IMPORTA_PAPEL` em inglês e português, tela `cpPdfTela`, `act.cpiCria`; JSON com
 `sis:'cpr'` em `doimport`; teste `testes/cyberpunk_pdf.py`) (2026.12.21-v). As 4 etapas do terceiro pedido estão feitas.
 **Fontes (livros) no Cyberpunk** (2026.12.21-w): `CPR.FONTES` (`core`, `cemk`), `CPR.SRC` marca chave → fonte; `f.cp.fontes`
@@ -30,9 +30,9 @@ com chave `hb_<id>`; `cpCriacaoInject` roda dentro de `registraCriacoes`, no car
 um arquivo como o cemk.py, a fonte em `FONTES` e as chaves em `SRC`. Na sua pasta do Drive só existem o livro básico e o kit.
 **Quarto pedido (20/12), em 3 etapas:** 1) ✅ atalhos na mesma ordem nos dois modos; etiqueta EMK virou `.cpemk` (colidia com a
 lista do pacote `.cpkit`); Neuroport grátis com o kit (`cw.neuro`, caixa no passo Equipamento, `cpCria` põe custo 0 e Hum. 0);
-quickhacks trancados pelo nível de Interface (`cpQhNivel`); `CP_KIT_PAPEL` com os ajustes dos papéis nos anos 2070 (2026.12.21-x).
+quickhacks trancados pelo nível de Interface (`cpNivelDoQuickhack`); `CP_KIT_PAPEL` com os ajustes dos papéis nos anos 2070 (2026.12.21-x).
 2) ✅ quadro "Ganhar ou perder Humanidade" (`cpHumAj`, `cpHumZera`, saldo em `f.cp.humOutro`); quickhack na Oficina (tipo `cpr_qh`,
-`dv`; `cpCriacaoInject` guarda a lista do livro em `CPR.QH0` e acrescenta `[nome ✦,dv,tx,'hb_id']`) (2026.12.21-y). 3) ✅ conta inteira da
+`dv`; `cpRegistraCriacoes` guarda a lista do livro em `CPR.QH0` e acrescenta `[nome ✦,dv,tx,'hb_id']`) (2026.12.21-y). 3) ✅ conta inteira da
 rolagem (`cpConta(r,termos)` usada por `cpMostra`, `cpIni` e `cpDanoRola`) (2026.12.21-z).
 **Importar PDF de Cyberpunk polido com duas fichas reais do dono** (2026.12.22-a): `cpPdfCampos(D)` lê pelos nomes dos campos a folha
 preenchível brasileira (`CP_IMPORTA_PT_PERICIA`: NVL 1..72 na ordem da folha; cyberware por parte com DADOS 1..56; caixas "Caixa de seleção 1..8" = peça base;
@@ -46,42 +46,42 @@ no meio), `cpSlotDe`, `cpEhBase` (Neuroport vale como Link Neural), estado `CPY`
 **Mesa de Cyberpunk** — desenho em `docs/superpowers/specs/2026-12-20-cyberpunk-mesa-design.md` (3 etapas). 1) ✅ mesa básica (2026.12.22-c):
 `mesaEhCyberpunk(s)` (tema.sis==='cpr'); `mesaFichas` e a lista de mesas por sistema; `abreMesa`/`route` põem o site no sistema da mesa; `cpMesaCard`;
 `fichaDoMembro` usa `cpCalcula` e põe o PB do corpo em `c.ca`; `cpIniciativaToken` (REF+1d10+Kerenzikov+Reação do Solo; PNJ usa `dados.ref`); `cpDanoNaFicha`;
-escondidos no cpr: regras/almanaque, encontros, salvaguarda, SRD/HB, covil, concentração (`concentracaoMudou`) e `mortePrompt`. Teste `testes/cyberpunk_mesa.py`.
+escondidos no cpr: regras/almanaque, encontros, salvaguarda, SRD/HB, covil, concentração (`concentracaoMudou`) e `pedeSalvaguardaDeMorte`. Teste `testes/cyberpunk_mesa.py`.
 Almanaque de Cyberpunk (2026.12.22-d): bloco `<script>/* almanaque_cpr.js */` com `window.ALMTX_CPR` (mesmo formato do almanaque.js); `almanaqueEhCyberpunk()` (modo cpr)
 troca o texto em `leAlmanaque`, esconde 2024/2014; a aba Regras da mesa volta numa mesa de Cyberpunk.
 2) ✅ combate automático (2026.12.22-e): `CP_DVT`/`CP_FAIXA` (tabela de DV por alcance), `CP_CC`, `CP_TIPO_K` + `cpArmaTipo`, `cpMetros` (quadrado = 2 m),
-`cpAtqModalHTML`/`cpAtqVai` (jogador: armas da ficha; mestre: PNJ selecionado com tipo/base/dano em `dados.atq/dano`), obj `cpa` (ataque) e `cpd`
+`cpJanelaDeAtaqueHTML`/`cpFazAtaque` (jogador: armas da ficha; mestre: PNJ selecionado com tipo/base/dano em `dados.atq/dano`), obj `cpa` (ataque) e `cpd`
 (defesa, `-d` do defensor ou `-x` rolada pelo atacante após `CP_DEF_MS`=25 s), `cpDefPrompt`, `cpCombateResolve` (em moRender e moTick), `cpDanoMesa` →
 `danoAplica(..., q={cp:{loc,meio,cr}})` → `cpDanoAtaqueFicha` / `cpDanoAtaqueToken` (`cpPassa`: PB, metade, desgaste, cabeça ×2; lesão com +5; mortal = lesão a cada
 acerto). Resistência à Morte: `f.cp.morteN` (sobe a cada teste, zera com PV ≥ 1), `f.cp.morto`, `cpMorteVez` no começo do turno. Toast fica com `fica:true`.
-Ajustes (2026.12.22-f), achados testando + auditoria da mesa: `cpRenderFicha` escreve no painel `#fichaRapB` quando aberto (FR) e os eventos cp usam
-`:is(#v-ficha,#fichaRapB)`; `frCab` com PV/PB; `cpEcoHTML` (Ação + Movimento MOV×2, Correr, Levantar), `deslocamentoDe` cpr, `pedeAcao` cpr, `cpGastaAtq` (CDT 2 =
+Ajustes (2026.12.22-f), achados testando + auditoria da mesa: `cpDesenhaFicha` escreve no painel `#fichaRapB` quando aberto (FR) e os eventos cp usam
+`:is(#v-ficha,#fichaRapB)`; `cabecalhoDaFichaRapida` com PV/PB; `cpEcoHTML` (Ação + Movimento MOV×2, Correr, Levantar), `deslocamentoDe` cpr, `pedeAcao` cpr, `cpGastaAtq` (CDT 2 =
 dois ataques por ação); `cpatq` passa por `podeAgir` (combate ativo e na vez); guardas `mesaEhCyberpunk(SES)` em oaQuem/movReage/atkReage/desReage/conjReage/reacOpc/
 auraPub/tokAuras/concMinha/zonaVigia; `inimeu` e `desfazerFicha0` com ramo cpr; painel do PNJ com `dados.ca/cab/ref/esq/mov`; config do combate filtrada.
 3) Etapa 3 em levas. Leva 1 ✅ (2026.12.22-i): `window.CPR_INI` (bloco `cpr_inimigos.js` gerado por `ferramentas/cpr/inimigos.py` a partir de `inimigos.json`;
 10 inimigos do livro, Oficial de Segurança com o −2 da armadura), chips no `mapaTokenJanelaHTML` (`act.cpInimigo`, `MP.tkIni`, `cpIniciativaDados`), armas no token
 (`dados.armas`, `#cpq-w`, `act.cpPnjRec`), penalidade de ferimento do PNJ (`cpPnjMod`). Leva 2 ✅ (2026.12.22-j): `cpModos(a,tp)` (tags do catálogo/PNJ),
-`#cpq-m`, `CP_DVA`/`cpDVA`, `cpArea`; `cpAtqVai` com modo auto (perícia `automatica`, PNJ `dados.aut`, 10 balas, `arma.amax`), sup (sem alvo, publica
+`#cpq-m`, `CP_DVA`/`cpDVA`, `cpArea`; `cpFazAtaque` com modo auto (perícia `automatica`, PNJ `dados.aut`, 10 balas, `arma.amax`), sup (sem alvo, publica
 quem testa Concentração), exp (DV 13, vários alvos a 6 m) e área (5×5 quadrados em volta do alvo); grupo `d.g` com um dano só em `cpDanoMesa`.
 Leva 3 ✅ (2026.12.22-k): `CP_CRITICO_EFEITO_VISUAL`/`cpCriticoModificadores` (lesões em `cpCalcula`: `c.lz`, `c.mod`, MOV; `semEsq` em `cpDefDe`), Solo `falha`
 (`cpRolaDado(base,rnd,semImp)`), `defl` (`cpDanoAtaqueFicha`, `f.cp.deflR`), `fraco` (`cpDanoMesa`, `f.cp.fracoR`), `cpRodada()`; Estabilizar (`ecoac` 'estab').
 Leva 4 ✅ (etapa 3 completa): **cobertura** = token com `dados.cob={m}`, `hp/max` (`045-cobertura-granadas.js`: `CP_COBERTURA_MAT`, `CP_COBERTURA_EXEMPLOS`, `cpCobEh`,
 `cpCobEntre(src,t)` = cobertura viva colada no alvo e entre ele e quem ataca, ângulo ≤ 60°; `cpCoberturaDano`; modal `cpCoberturaJanelaHTML` no Novo token do mestre, `act.cpCobCria/cpCobPre`).
-Tiro em quem está atrás vira tiro na cobertura (`cpAtqVai`); explosão: `dados.cob={id,hp,n}` e `cpDanoGrupo` só fere se o dano ≥ PV da cobertura; supressão ignora quem está coberto;
+Tiro em quem está atrás vira tiro na cobertura (`cpFazAtaque`); explosão: `dados.cob={id,hp,n}` e `cpDanoGrupo` só fere se o dano ≥ PV da cobertura; supressão ignora quem está coberto;
 aço não quebra no soco sem Cyberbraço/TCO 10 (`arma.forte`, `dados.tco`). **Granadas**: `CP_GRAN` (exp comum, ap, inc, bio, ven, sono, flash, gas, emp, fum), `f.cp.gran`, cartão `cpGranHTML`
 na aba Combate, arremesso = tipo `arremesso` em `CP_DVT` (DES + Atletismo, 25 m) via `cpGranArmas` (índices −10…), `#cpq-g` no lança-granadas e no PNJ; `arma.efe` (efeito sem dano),
 `arma.ap` (armadura −2, `cpPassa` devolve `abl` 1 ou 2); **desvio**: errou em área → ponto aleatório a até 2 quadrados (`cpPtQuad`), `dados.desv`, DV 0 (só esquiva salva).
-**PNJ na Oficina**: tipo `cpr_pnj` (`CPO_NIV`, campos nivel/pv/pbc/pb/ref/mov/esq/aut, `armas` até 3), injetado em `CPR_INI` com chave `hb_<id>` por `cpCriacaoInject` (chip ✦ no Novo token).
+**PNJ na Oficina**: tipo `cpr_pnj` (`CPO_NIV`, campos nivel/pv/pbc/pb/ref/mov/esq/aut, `armas` até 3), injetado em `CPR_INI` com chave `hb_<id>` por `cpRegistraCriacoes` (chip ✦ no Novo token).
 Revisado por agente verificador (6 achados corrigidos). Falta: netrunning (programas, arquitetura da NET, ações de netrunner) e veículos.
 **Mercado Noturno** (2026-12-21): `ferramentas/cpr/mercado.py` (lido pelo `gera.py`) gera `CPR.MERCADO` [k,nome,eb,cat,desc] e `CPR.MERCADO_CAT` (equipamento,
 munição, acessórios, moda 10 estilos × 9 peças, drogas de rua, serviços, moradia/comida) e acrescenta 13 armas exóticas a `CPR.ARMAS` (`ARMAS_EX`; tipos em `CP_TIPO_K`).
-Loja na aba Equipamento: `055-mercado-noturno.js` (`CMK` cesta, `cmkItens`, `mercadoHTML` com as classes `.lj-*` da loja do D&D, `act.cmkAbre/cmkAdd/cmkQ/cmkOk`): desconta `f.cp.eb`
+Loja na aba Equipamento: `055-mercado-noturno.js` (`CMK` cesta, `mercadoItens`, `mercadoHTML` com as classes `.lj-*` da loja do D&D, `act.cmkAbre/cmkAdd/cmkQ/cmkOk`): desconta `f.cp.eb`
 ou leva grátis; arma → `armas`, armadura → `armad` (corpo/cabeça; bodyweight nos dois), cyberware → `cyber` com Humanidade rolada (`mercadoHum`), granada → `gran`, resto → texto `equip`.
 Falta do livro: programas de netrunning e veículos. Depois da mesa: netrunning e veículos.
 
 **Netrunning na ficha** (leva B, 21/12): primeiro código do Cyberpunk como **módulo** (`src/mod/net/010-netrunning.js`, estilo novo).
 Dados em `ferramentas/cpr/net.py` → `CPR.PROGS` [k,nome,classe,ATK,DEF,REZ,efeito,eb,dano,PER,VEL], `CPR.HW` [k,nome,espaços,eb,efeito], `CPR.DEMONIOS`.
-`f.cp.deck={q,progs:[{k,rez,on}],hw:[k]}` (normalizado no `cpNorm`). Aba Papel do netrunner: `cpNetCaixa`/`cpNetPinta` (020) carregam `modulo('net')` e
+`f.cp.deck={q,progs:[{k,rez,on}],hw:[k]}` (normalizado no `cpArrumaFicha`). Aba Papel do netrunner: `cpNetCaixa`/`cpNetPinta` (020) carregam `modulo('net')` e
 desenham `netHTML(f)`: Habilidades de Interface com bônus dos boosters (Worm/Eraser/See Ya), Zap 1d6, chips de espaços (5/7/9, +1 bodyweight ou deck no braço),
 Ações na NET (2/3/4/5) e Velocidade; programas com ligar/REZ/atacar/dano; hardware. Ações `act.net*` vivem no módulo. Mercado Noturno ganhou a categoria
 "Programas e hardware" (`p:`/`h:` vão para o deck; comprar um cyberdeck preenche a qualidade).
@@ -134,7 +134,7 @@ abrem a escolha daquela parte (`data-a=cpCyNovo`). Layout: caixas dos lados alin
 usa a mesma conta. Encarada (`act.cpEncarada`): FRI + Reputação + 1d10; com um PNJ do catálogo marcado na mesa, rola os dois lados e diz quem perdeu.
 Botões na aba Combate (Turno) e no quadro de ataque da mesa.
 **NET, leva 3** (22/12, `src/mod/net/020-net-na-mesa.js`): ramos na arquitetura. Cada andar pode guardar `p` (o andar acima; sem `p`, o anterior
-da lista): `acimaDe`, `abaixoDe`, `ordemDeLeitura` (Pathfinder revela por nível), `ultimoAndar` (ponta mais funda: só lá cabe o vírus), `foiVisto`
+da lista): `acimaDe`, `abaixoDe`, `ordemDeLeitura` (Pathfinder revela por nível), `ultimoAndar` (ponta mais funda: só lá cabe o vírus), `andarJaVisto`
 (estado `vt` = andares visitados; estados antigos continuam valendo). `gerarAndares` ramifica pelo livro (`ramificar`: 1d10 ≥ 7 por ramo, só depois do
 2º andar, principal mais longo). Mestre escolhe "Abaixo do N" em cada andar; tirar um andar remapeia os ramos. Netrunner: "Descer para o andar N (ramo)",
 `act.netSobe`. Netrunner inimigo: andar `runner` (Interface no campo DV, PV 25, nome na nota), usa o mesmo combate do demônio (`inimigoDoAndar`).
@@ -179,7 +179,7 @@ Dificuldade "Simples" (2 a 4 andares, números da Básica) e tamanho crescente (
 Trocar o tipo do andar limpa ICE, demônio e token antigos. Ficha no painel ao lado do mapa: perícias e cyberware em uma coluna (o painel estreito
 quebrava as letras). Testes: `testes/cyberpunk_mesa.py` (184).
 **Módulos** (22/12): Mercado Noturno em `src/mod/cpr-mercado/` e abas Cyberware/Equipamento/Fluxovida em `src/mod/cpr-abas/` (ver
-`organizacao.md`, leva M1). Testes chamam `cmkTot` por `modulo('cpr-mercado')`.
+`organizacao.md`, leva M1). Testes chamam `mercadoTotal` por `modulo('cpr-mercado')`.
 **Data Pool e Oficina temáticas** (22/12): a consulta do Cyberpunk virou o **Data Pool** (`src/mod/cpr-datapool/`: terminal com linhas de monitor,
 título com glitch, linha de comando para buscar, diretórios com contagem, registros numerados `REG-0000` e "registro em destaque" do dia; no app ficam
 `cpTomo` (carrega o módulo) e `cpDataPoolInvalida` (a Oficina pede para refazer os registros)). A Oficina ganhou o tema "bancada do Tech" (`.cpofi`:
@@ -202,7 +202,7 @@ formulário só se algo mudou (`CPO.foto`/`campoValores`), também ao tocar "Edi
 Pendente da revisão: editor de token (porcentagem da etapa engole o toque seguinte: código em 50-oficina, da outra conta).
 **Pacote Completo** (22/12): os 86 pontos compram até dois idiomas a mais e outro Especialista Local (`CW_EXTRA` idioma2, idioma3, local2;
 `cwTemEsp` pede qual é; `cpCria` grava em `perE`).
-**Módulos M2** (22/12): Oficina do Cyberpunk em `src/mod/cpr-oficina/` (tela, formulários e ações `cpo*`; no app ficam `cpCriacaoInject`, que roda ao
+**Módulos M2** (22/12): Oficina do Cyberpunk em `src/mod/cpr-oficina/` (tela, formulários e ações `cpo*`; no app ficam `cpRegistraCriacoes`, que roda ao
 carregar, e `cpOficina`, que carrega o módulo) e importar PDF de Cyberpunk em `src/mod/cpr-importar/` (`CPI_*`, `cpPdfEntende`, `cpPdfTela`,
 `act.cpiCria`; no app ficam `cpiN`, usado no combate, e `cpPdfAbre`, que carrega o módulo). Próximo módulo: o assistente de criação (050), que os
 testes chamam por dentro (`cw*`, `cpCria`) e o resto do site usa (`cw`, `cwLinha`, `cwOpcNome`).
@@ -211,7 +211,7 @@ em `aoIniciar`, sem mexer em `20-mesa`; `CP_ACOES_CARNAIS_DO_TURNO`). **Falta da
 hoje vale o mapa inteiro).
 **Revisão dos inimigos** (22/12, verificador): `dados.pb0` guarda a PB inteira (`pbInteira`: pb0, modelo do livro ou a atual); a cópia do Duplicar volta
 a ela e nasce sem `crit`, `efs`, `mont`, `net` e `forma` (leva `img2`); o editor mantém as etiquetas das armas e grava `pb0`; guardar na Oficina usa a
-PB inteira, guarda `aut`, as 4 armas com etiquetas e tira o apelido do nome (`cpCriacaoInject` aceita 4 armas). "Voltar à mesa" aparece também para quem
+PB inteira, guarda `aut`, as 4 armas com etiquetas e tira o apelido do nome (`cpRegistraCriacoes` aceita 4 armas). "Voltar à mesa" aparece também para quem
 não tem ficha no sistema (`desenhaContinuar`). O assistente de criação não desenha por cima de outro modo se o módulo chegar atrasado.
 **Falta:** perseguição com distância entre veículos (o livro não tem subsistema; hoje é movimento no mapa); netrunner inimigo com programas próprios.
 
@@ -225,10 +225,10 @@ na Oficina" cria um PNJ `cpr_pnj` que volta no gerador com ✦. Entradas globais
 `cpr-inimigos`): copia os dados do token (com as mudanças do editor) para um token ao lado, PV e munição cheios, sem condições, outro apelido.
 **Assistente de criação em módulo** (22/12): `src/mod/cpr-criacao/010-criacao.js` tem os passos, as contas, `cpCria` e as ações `cw*`; no app
 (`050`) ficam o rascunho `cw`, `cpNovoRascunho`, as linhas de perícia (`cwLinha`, `cwOpcNome`, usadas pela ficha) e `cpDesenhaCriacao`, que baixa o
-módulo e chama `cpWzDesenha`. O módulo não troca `cw` direto: chama `cpRascunhoLimpa()`. Os testes fazem `Object.assign(window,cpCriacaoMod)`.
+módulo e chama `cpDesenhaPassoDaCriacao`. O módulo não troca `cw` direto: chama `cpRascunhoLimpa()`. Os testes fazem `Object.assign(window,cpCriacaoMod)`.
 **Editor de token** (porcentagem da vida): mudar a % só grava, sem redesenhar a janela (o redesenho engolia o toque seguinte em Pronto).
-**Ataque em módulo** (22/12): `src/mod/cpr-ataque/010-ataque.js` tem `cpAtqModalHTML` e `cpAtqVai` (com `cpTemSup`). No app (`040`) ficam stubs com os
-mesmos nomes: `cpAtqModalHTML` devolve "Abrindo o ataque…" e troca pela janela quando o módulo chega; `cpAtqVai` espera o módulo. A mesa de Cyberpunk
+**Ataque em módulo** (22/12): `src/mod/cpr-ataque/010-ataque.js` tem `cpJanelaDeAtaqueHTML` e `cpFazAtaque` (com `cpTemSup`). No app (`040`) ficam stubs com os
+mesmos nomes: `cpJanelaDeAtaqueHTML` devolve "Abrindo o ataque…" e troca pela janela quando o módulo chega; `cpFazAtaque` espera o módulo. A mesa de Cyberpunk
 já baixa o módulo ao desenhar a barra do mapa (`cpNetBotaoDoMapa` chama `cpAtaqueCarrega`). Quem chama de fora (20-mesa, mod/net) não mudou.
 **Revisão de sessão completa** (22/12, verificador com mestre e jogadora no Playwright): netrunner do assistente nasce com o cyberdeck e os programas
 do kit (`deckDoKit` no `cpr-criacao`); Mercado troca a qualidade do deck ao comprar outro; rótulos das armas iguais aos do Mercado (Escopeta, Fuzil
@@ -241,7 +241,7 @@ objetos `saque`/`sqok` da mesa com `dados.sis='cpr'`; os eb vão como item `{n:'
 embrulhado manda fichas de Cyberpunk para `pegar` (eb em `cp.eb`, itens do Mercado pela `entregar` exportada do `cpr-mercado`, que o `cmkOk` também
 usa; nomes soltos viram linhas de `cp.equip`).
 **Abas Papel, Personagem e Notas em módulo** (22/12): `src/mod/cpr-abas/030-papel-personagem.js` tem `cpPapelHTML` (faixas, regras, kit,
-quickhacks), `cpPersonagemHTML` (com a lista do papel e o SVG do fundo Skyline, que entra quando o módulo carrega) e `cpPmHTML`; o `export` do módulo
+quickhacks), `cpPersonagemHTML` (com a lista do papel e o SVG do fundo Skyline, que entra quando o módulo carrega) e `cpPontosDeMelhoriaHTML`; o `export` do módulo
 passou para esse arquivo. No app (`020`) ficaram as tabelas que o combate usa e o cartão da NET; `010` chama tudo por `cpAbaDoModulo`.
 **Celular** (22/12, verificador a 360/390 px): lesões sem quebrar a palavra (`.cpcrit`), área de toque de 36 px no esqueleto (`.cpbase`,
 `.cpslp`), caixas de marcar de 20 px, seletores de cor de 36 px, degradê na faixa de categorias do Mercado, abas fora do botão de dados, passos
@@ -270,7 +270,7 @@ Gravemente Ferido, Resistência à Morte e dano de briga (`cpCalcula`, `cpBrigaD
 Analisador de Estresse, Aglutinador, Medscanner, Techscanner, Supercromo; Pigmentação + Techcabelo; 3 Tatuagens Luminosas; Chip de Perícia pela
 anotação), o maior de cada perícia, na base mostrada (⚡) e na rolagem; Editor de Dor sem penalidade de Gravemente Ferido; Malha e Armadura
 Subdérmica como armadura escolhível (`CP_ARMADURA_SUB`, `cpArmaduraDe` olha as duas listas); armas embutidas (`CP_CYBER_ARMAS`) viram arma da ficha.
-Item novo nasce com `fx:0` (`cpCyberItem`) e o `cpNorm` aplica uma vez (`cpCyberAplicaNovos`); item antigo ou importado vale como já aplicado.
+Item novo nasce com `fx:0` (`cpCyberItem`) e o `cpArrumaFicha` aplica uma vez (`cpCyberAplicaNovos`); item antigo ou importado vale como já aplicado.
 Smartgun Link é acessório de arma, não cyberware: fica com "qualidade de arma e acessórios" (C11–C20).
 **Tipos de munição** (23/12, C2): `armas[].mt` (vazio = básica; `ap`, `exp`, `inc`, `borracha`, `smart`, e só no arco `ven`, `bio`, `sono`), escolhida no
 cartão de Ataques (`cpMunicaoSelectHTML`, em `019`; escopeta não aceita anti-blindagem). `cpEfeitoDaMunicao` põe as marcas no ataque (cpr-ataque) e
@@ -309,7 +309,7 @@ do Tech além da Bancada, ciberpsicose (C7), mais inimigos, escudo só para quem
 mandou. `src/app/90-cyberpunk/088-papeis-sociais.js` tem as tabelas (`CP_ROCK_PUBLICO`, `cpMidiaChance`, `CP_MIDIA_PROVAS`, `CP_MIDIA_RUMOR`,
 `CP_FIXER_FAIXAS`, `CP_EXEC_BENEFICIOS`, `CP_EXEC_LEALDADE`), os cartões (`cpPapelSocialHTML`, chamado pela aba Papel em `cpr-abas/030`) e as ações
 `cpRockImpacto`, `cpMidiaCredito`, `cpMidiaPassivo`, `cpFixerPechincha`, `cpExecAdd/Tira/Leal/Pedido`. Equipe do Executivo em `f.cp.equipe`
-[{n,cargo,oculto,leal}] (`cpNormEquipe` no `cpNorm`; fichas antigas levam os nomes da lista com cargo de equipe para lá uma vez). A lista do
+[{n,cargo,oculto,leal}] (`cpArrumaEquipe` no `cpArrumaFicha`; fichas antigas levam os nomes da lista com cargo de equipe para lá uma vez). A lista do
 Executivo virou "Contatos na corporação". Escudo: `cpTemEscudo(f)` (equipamento com "escudo", Escudo Embutido ou escudo já erguido) esconde o
 controle e bloqueia `act.cpEscudo` e `cpEscudoAtivo`. Falta da leva 6: Upgrade/Fabricação do Tech além da Bancada, ciberpsicose (C7), mais
 inimigos, tabelas de status dos membros da equipe do Executivo (o livro tem 5 cargos com 6 linhas cada), C3/C4 opcionais.
@@ -317,12 +317,12 @@ inimigos, tabelas de status dos membros da equipe do Executivo (o livro tem 5 ca
 **Conta 1 (23/12/2026, versão 2026.12.25-y):** equipe do Executivo gerada pelo livro (p. 155-157): `CP_EXEC_CARGOS` (guarda, agente,
 motorista, netrunner, tech: 6 linhas de atributos, perícias por nível, cyberware, equipamento), `cpExecFichaDoLivroHTML`, `act.cpExecGera`
 (1d6 na linha, Lealdade 1d6+1); membros guardam `k` (cargo) e `l` (linha). Os cartões dos papéis sociais foram para o módulo
-(`src/mod/cpr-abas/040-papeis-sociais.js`); no app ficou só `cpNormEquipe` (`90-cyberpunk/088-equipe-executivo.js`). Durante a leva 8b
+(`src/mod/cpr-abas/040-papeis-sociais.js`); no app ficou só `cpArrumaEquipe` (`90-cyberpunk/088-equipe-executivo.js`). Durante a leva 8b
 (modularização pela conta 2) a conta 1 fica só nas pastas do Cyberpunk e deixa tiro mirado, agarrar e tokens de reforço para depois.
 
 **Conta 1 (23/12/2026, depois da 2026.12.25-y):** catálogo do Cyberpunk preparado para vir sob demanda (Q2, sugestão da conta 2):
 `90-cyberpunk/001-catalogo.js` com `carregaCpr`, `faltaCpr`, `cprEsperaCatalogo` e `moduloCpr` (todos os `modulo('cpr-*')`/`modulo('net')`
-do `90-cyberpunk` passam por ele); `cpNorm` sai sem mexer enquanto falta o catálogo; `cpRenderFicha` espera. Sem `window.CPR_URL` nada muda:
+do `90-cyberpunk` passam por ele); `cpArrumaFicha` sai sem mexer enquanto falta o catálogo; `cpDesenhaFicha` espera. Sem `window.CPR_URL` nada muda:
 o `construir.js` e a rota são da conta 2 (pedido no plano). Teste "sob demanda" no `testes/cyberpunk.py`.
 
 **Conta 1 (23/12/2026, versão 2026.12.26-a):** C3 e C4 (livro p. 169 e 177). Tiro mirado: a caixa "Mirar na cabeça" virou o seletor

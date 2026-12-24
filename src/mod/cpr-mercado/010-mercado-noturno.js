@@ -29,7 +29,7 @@ const mercadoCategorias = () => [
   ...((window.CPR && CPR.MERCADO_CAT) || []),
   ['itens', 'Outros itens']
 ];
-function cmkItens(f) {
+function mercadoItens(f) {
   const C = window.CPR,
     fo = f.cp.fontes,
     ok = k => cpFonteLiberada(fo, k),
@@ -62,10 +62,10 @@ function cmkItens(f) {
   (C.ITENS || []).filter(i => ok(i[0])).forEach(i => L.push({ id: 'i:' + i[0], cat: 'itens', n: i[1], r: i[3] || '', pr: +i[2] || 0 }));
   return L;
 }
-const mercadoAcha = (f, id) => cmkItens(f).find(x => x.id === id);
+const mercadoAcha = (f, id) => mercadoItens(f).find(x => x.id === id);
 function mercadoFiltra(f) {
   const q = tiraAcentos(telaDoMercado.q.trim().toLowerCase());
-  return cmkItens(f).filter(x => (q ? tiraAcentos((x.n + ' ' + x.r).toLowerCase()).includes(q) : x.cat === telaDoMercado.cat));
+  return mercadoItens(f).filter(x => (q ? tiraAcentos((x.n + ' ' + x.r).toLowerCase()).includes(q) : x.cat === telaDoMercado.cat));
 }
 const precoEmEb = v => (+v || 0).toLocaleString('pt-BR') + ' eb';
 function mercadoGradeHTML(f) {
@@ -83,9 +83,9 @@ function mercadoGradeHTML(f) {
         (L.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>` : '')
     : '<p class="lj-vazio" style="grid-column:1/-1">Nada encontrado.</p>';
 }
-const cmkTot = () => telaDoMercado.cesta.reduce((s, l) => s + l.pr * l.q, 0);
+const mercadoTotal = () => telaDoMercado.cesta.reduce((s, l) => s + l.pr * l.q, 0);
 function mercadoCestaHTML(f) {
-  const tot = cmkTot(),
+  const tot = mercadoTotal(),
     eb = +f.cp.eb || 0,
     falta = telaDoMercado.pagar && tot > eb;
   return (
@@ -138,7 +138,7 @@ function mercadoHTML(f) {
     `${esc(telaDoMercado.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno"><div class="lj-cats chips" role="group" aria-label="Categorias">` +
     mercadoCategorias()
       .map(([k, n]) =>
-        k === 'itens' && !cmkItens(f).some(x => x.cat === 'itens')
+        k === 'itens' && !mercadoItens(f).some(x => x.cat === 'itens')
           ? ''
           : `<button class="chip${telaDoMercado.cat === k && !telaDoMercado.q ? ' on' : ''}" data-a="cmkCat" data-v="${k}" aria-pressed="${telaDoMercado.cat === k}">${n}</button>`
       )
@@ -308,7 +308,7 @@ Object.assign(act, {
     const f = fichaAberta();
     if (!f || !ehCpr(f) || !telaDoMercado.cesta.length) return;
     const x = f.cp,
-      tot = cmkTot();
+      tot = mercadoTotal();
     if (telaDoMercado.pagar && tot > (+x.eb || 0)) {
       mostraRolagem({ label: 'Mercado Noturno', total: '✋', det: 'Faltam ' + precoEmEb(tot - (+x.eb || 0)) + '.' });
       return;
@@ -335,4 +335,4 @@ Object.assign(act, {
 });
 
 /* o que o resto do site usa deste módulo */
-export { cmkTot, cmkItens, entregar };
+export { mercadoTotal, mercadoItens, entregar };

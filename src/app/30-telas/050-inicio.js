@@ -10,8 +10,8 @@ const opcoesDeSubclasse = (cl, sel, f) =>
 const nomeDaSubclasse = (cl, sk, txt) =>
   sk && sk !== 'custom' && REGRAS_DND.SUB[cl] && REGRAS_DND.SUB[cl][sk] ? REGRAS_DND.SUB[cl][sk].n : sk === 'custom' ? txt || '' : '';
 const linhaDasClasses = f => f.classes.map(c => `${CLASSES[c.c].n} ${c.n}`).join(' · ');
-let fichaQ = '';
-const fichaOrd = () => {
+let buscaDeFicha = '';
+const ordemDasFichas = () => {
   try {
     return localStorage.fichaOrd || 'manual';
   } catch (e) {
@@ -46,7 +46,7 @@ document.addEventListener('pointermove', e => {
   c.parentNode.insertBefore(arrasteDeFicha.el, depois ? c.nextSibling : c);
   arrasteDeFicha.moved = true;
 });
-function fdFim() {
+function terminaArrasteDeFicha() {
   if (!arrasteDeFicha.el) return;
   arrasteDeFicha.el.classList.remove('arrastando');
   document.body.classList.remove('arrastandoFc');
@@ -61,8 +61,8 @@ function fdFim() {
     }
   });
 }
-document.addEventListener('pointerup', fdFim);
-document.addEventListener('pointercancel', fdFim);
+document.addEventListener('pointerup', terminaArrasteDeFicha);
+document.addEventListener('pointercancel', terminaArrasteDeFicha);
 /* cor da ficha: a do tema dela ou, sem tema, a da classe principal */
 const CLCOR = {
   artifice: '#b8742f',
@@ -120,14 +120,14 @@ function desenhaContinuar(L) {
     (`<button class="btn pri big" data-a="abrir" data-id="${esc(f.id)}">Abrir ficha</button><button class="btn big" data-a="nova">+ Nova ficha</button>` +
       `${botaoDaMesa}</div>`);
 }
-function renderHome() {
+function desenhaListaDeFichas() {
   iniciaFundo();
   const todas = fichasDoModo(Object.values(fichas).filter(f => !f.deleted && f.id !== ID_SO_LEITURA)),
     meu = f => (meuId ? f.dono === meuId : !f.dono),
     fora = meuId && nuvemOk ? todas.filter(f => !f.dono) : [];
   const L0 = todas.filter(meu),
-    q = tiraAcentos(fichaQ.trim()),
-    ord = fichaOrd();
+    q = tiraAcentos(buscaDeFicha.trim()),
+    ord = ordemDasFichas();
   const l = L0.filter(
     f =>
       !q || tiraAcentos([f.nome, ...(ehCpr(f) ? [cpLinha(f)] : [linhaDasClasses(f), (especieDe(f) || {}).n, (antecedenteDe(f) || {}).n])].join(' ')).includes(q)
@@ -150,7 +150,7 @@ function renderHome() {
         ct.innerHTML =
           `<div class="fcctl">` +
           (L0.length >= 4
-            ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(fichaQ)}">`
+            ? `<input type="search" id="fq" placeholder="Buscar por nome, classe, espécie…" aria-label="Buscar fichas" value="${esc(buscaDeFicha)}">`
             : '') +
           `<select` +
           ` id="fqo" aria-label="Ordenar fichas">${[

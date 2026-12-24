@@ -64,7 +64,7 @@ function recursosDasEscolhas(f, c) {
     })
     .filter(r => r.max !== -1);
 }
-function escDica(g, f, c) {
+function dicaDaEscolha(g, f, c) {
   if (g.id === 'manobras') {
     const d = (recursosDaFicha(f, c).find(r => r.id === 'sup') || {}).info || '';
     return `Dado de superioridade ${d || 'd8'} · CD ${8 + c.pb + Math.max(c.m.for, c.m.des)}. ` + g.dica;
@@ -84,7 +84,7 @@ function escHTML(f, c) {
     `<div class="card"><h3>Escolhas de classe</h3>` +
     GS.map(({ g, n, max }) => {
       const ch = (f.esc[g.id] || []).map(k => g.o.find(x => x[0] === k)).filter(Boolean);
-      const d = escDica(g, f, c);
+      const d = dicaDaEscolha(g, f, c);
       return (
         `<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:baseline">` +
         (`<h4 style="margin:0">${esc(g.n)}</h4><span class="mute" style="font-size:14px">` +

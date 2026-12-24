@@ -34,7 +34,7 @@ Object.assign(act, {
     if (!f || !meuId) return;
     f.dono = meuId;
     salvaFicha(f);
-    renderHome();
+    desenhaListaDeFichas();
   },
   foradel(b) {
     if (!b.dataset.ok) {
@@ -44,7 +44,7 @@ Object.assign(act, {
     }
     delete fichas[b.dataset.id];
     gravaNoAparelho();
-    renderHome();
+    desenhaListaDeFichas();
   },
   tray() {
     mostraBandeja(!$('#tray').classList.contains('open'));

@@ -39,7 +39,7 @@ function combateAcabouNaMinhaFicha() {
   if (!f || ehCpr(f) || soLeitura) return;
   if (fimDeCombateNaFicha(f)) {
     salvaFicha(f);
-    if (view === 'ficha' && fichaAberta() && fichaAberta().id === f.id) renderFicha();
+    if (view === 'ficha' && fichaAberta() && fichaAberta().id === f.id) desenhaFicha();
     avisaNaMesa('🏁 Combate encerrado: Fúria e recursos de "fim do combate" da sua ficha foram renovados.');
   }
 }

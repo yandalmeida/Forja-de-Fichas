@@ -28,13 +28,13 @@ function contaDaMagia(f, c, sp) {
   return { ab, md, dc: (sp.def && +sp.def.cd) || 8 + c.pb + md + c.it.cd + (+q.cd || 0) + ina, atk: c.pb + md + c.it.atkMag + (+q.atkMag || 0), adv: !!ina };
 }
 const degrauDoTruque = l => (l >= 17 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1);
-const mulDice = (e, k) => e.replace(/(\d*)d(\d+)/g, (_, n, d) => +(n || 1) * k + 'd' + d);
+const multiplicaDados = (e, k) => e.replace(/(\d*)d(\d+)/g, (_, n, d) => +(n || 1) * k + 'd' + d);
 function danoDaMagia(sp, d, c, st, lv) {
   let e = (d && d.dado) || sp.dano || '';
   if (!e) return '';
   e = e.replace(/\+?mod/g, st.md ? comSinal(st.md) : '');
   const nv = +sp.nv;
-  if (nv === 0 && d && !d.raios) e = mulDice(e, degrauDoTruque(c.lvl));
+  if (nv === 0 && d && !d.raios) e = multiplicaDados(e, degrauDoTruque(c.lvl));
   if (nv === 0 && d && c.agonL && c.agonL.includes(d.n) && c.agon != null) e += (d.raios ? '' : '') + comSinal(c.agon);
   if (nv > 0 && d && d.up && lv > nv)
     e +=
@@ -573,8 +573,8 @@ function textoDaMagiaHTML(t) {
     })
     .join('');
 }
-const MAG24_SO = new Set(['Explosão Arcana', 'Lampejo Estelar', 'Elementalismo']),
-  MAG14_AB = '<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale ' + 'no que não foi citado acima.</p>';
+const MAGIAS_SO_DE_2024 = new Set(['Explosão Arcana', 'Lampejo Estelar', 'Elementalismo']),
+  AVISO_TEXTO_DE_2024 = '<p class="mute" style="font-size:13px">Abaixo, o texto das regras de 2024, que vale ' + 'no que não foi citado acima.</p>';
 const textoDaMagia = (f, n) => {
   const S = window.SRD52,
     s = S && S.t[n];
@@ -585,8 +585,8 @@ const textoDaMagia = (f, n) => {
     const av = !v14
       ? ''
       : m
-        ? textoDaMagiaHTML('**Nas regras de 2014:** ' + m) + MAG14_AB
-        : MAG24_SO.has(n)
+        ? textoDaMagiaHTML('**Nas regras de 2014:** ' + m) + AVISO_TEXTO_DE_2024
+        : MAGIAS_SO_DE_2024.has(n)
           ? textoDaMagiaHTML('Esta magia é nova de 2024 e não existe nas regras de 2014.')
           : '<p class="mute" style="font-size:13px">Sem mudança importante nas regras de 2014.</p>';
     return { c: S.comp[n] || '', h: av + textoDaMagiaHTML(s), r: 'Texto do SRD 5.2.1 (CC-BY-4.0), traduzido.' };
@@ -669,7 +669,7 @@ function textoDoEfeito(ef) {
     p.push('Alvos: ' + ef.cond.map(nm).join(', ') + ({ falha: ' se falharem', acerto: ' se acertar', sempre: '' }[ef.quando || 'falha'] || ''));
   if (ef.condEu && ef.condEu.length) p.push('Você: ' + ef.condEu.map(nm).join(', '));
   if (ef.vinv != null && ef.vinv !== '') p.push('Você vê invisível' + (+ef.vinv ? ' até ' + ef.vinv + ' m' : ''));
-  if (ef.plano) p.push('Você vai para: ' + planoN(ef.plano)[1]);
+  if (ef.plano) p.push('Você vai para: ' + nomeDoPlano(ef.plano)[1]);
   return p.join(' · ');
 }
 function pedeCondicoes(tids, conds, de, M) {
@@ -796,7 +796,7 @@ function rolaConcentracao(dc) {
   if (!ok) {
     f.conc = '';
     salvaFicha(f);
-    renderFicha();
+    desenhaFicha();
   }
   mostraRolagem({
     label: `Concentração (CD ${dc})`,

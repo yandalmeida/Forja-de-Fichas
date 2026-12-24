@@ -1,7 +1,17 @@
 const REGRAS_DND = window.REGRAS,
   MAGIAS_DND = window.MAGIAS,
   TALENTOS_E_ITENS = window.TALENTOS;
-const TWOH = new Set(['Alabarda', 'Espada grande', 'Glaive', 'Machado grande', 'Malho', 'Arco longo', 'Arco curto', 'Besta leve', 'Besta pesada']);
+const ARMAS_DE_DUAS_MAOS = new Set([
+  'Alabarda',
+  'Espada grande',
+  'Glaive',
+  'Machado grande',
+  'Malho',
+  'Arco longo',
+  'Arco curto',
+  'Besta leve',
+  'Besta pesada'
+]);
 const MAGIAS_PREPARADAS = {
   bardo: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
   clerigo: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
