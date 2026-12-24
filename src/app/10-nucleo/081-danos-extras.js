@@ -283,7 +283,8 @@ const FONTES_DE_DANO_EXTRA = [
   danosDeTalentos,
   bonusDeAtaqueDeClasse,
   bonusDeAtaqueDeDados,
-  danosCriados
+  danosCriados,
+  (conta, add) => typeof danosDeSubclasses14b === 'function' && danosDeSubclasses14b(conta, add) // subclasses de 2014, bloco B (40-ficha/203)
 ];
 function danosExtras(ficha, contas) {
   const conta = {

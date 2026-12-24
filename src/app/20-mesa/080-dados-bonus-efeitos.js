@@ -520,6 +520,7 @@ function reacaoFicha(ficha, contas, token, dano, tipo, ataque, de) {
   const defesa = inspiracaoDefesaOpcao(token, contas, ataque); // 40-ficha/192
   if (defesa) O.push(defesa);
   O.push(...reacoesDaSubclasse(ficha, contas)); // Fuga Nebulosa, Campo Protetor (40-ficha/198)
+  if (typeof reacoesDeSubclasses14b === 'function') O.push(...reacoesDeSubclasses14b(ficha, contas, ataque, dano)); // Deflexão Arcana... (40-ficha/203)
   return O.filter(o => modoDaReacao(ficha, o.n) !== 'n');
 }
 /* opções de monstro, para o mestre */

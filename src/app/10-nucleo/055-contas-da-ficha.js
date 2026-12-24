@@ -279,6 +279,7 @@ function caBaseDaArmadura(armadura, des, maximoMedia) {
 function bonusDeCaProprios(ficha) {
   return [
     ...swCaDosModos(ficha),
+    ...(typeof caDeSubclasses14b === 'function' ? caDeSubclasses14b(ficha) : []), // Canção da Lâmina, Magia Duradoura (40-ficha/203)
     ...(ficha.caX || []).filter(x => x.on !== false && +x.v).map(x => [x.n || 'Bônus', +x.v]),
     ...(ficha.feats || []).filter(x => +x.ca && (!x.g || caracteristicaVale(ficha, x))).map(x => [x.n, +x.ca])
   ];

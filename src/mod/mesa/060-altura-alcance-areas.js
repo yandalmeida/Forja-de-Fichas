@@ -473,6 +473,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemDoAtacante(atacante, alvo, conta);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
   if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
+  if (typeof desvantagemDeSubclasses14b === 'function') desvantagemDeSubclasses14b(atacante, alvo, conta); // Marca Inabalável (40-ficha/203)
   return conta;
 }
 /* salvaguardas e testes da criatura t */
