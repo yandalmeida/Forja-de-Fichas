@@ -22035,6 +22035,118 @@
  },
  "equipamento": {
   "armas": {
+   "bo_rifle": {
+    "livro": "EC",
+    "modos": [
+     "blaster_rifle",
+     "techstaff"
+    ],
+    "nome": "Bo-rifle",
+    "cat": "exótica",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "mod": "blaster rifle and techstaff"
+    },
+    "alcance": "",
+    "preco": 1075,
+    "kg": 0.0
+   },
+   "iws": {
+    "livro": "EC",
+    "modos": [
+     "blaster_rifle",
+     "grenade_launcher",
+     "sniper_rifle"
+    ],
+    "nome": "IWS",
+    "cat": "exótica",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "mod": "blaster rifle, grenade launcher, and sniper rifle"
+    },
+    "alcance": "",
+    "preco": 3625,
+    "kg": 10.3
+   },
+   "radrifle": {
+    "livro": "EC",
+    "nome": "Radrifle",
+    "cat": "exótica",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "necrótico",
+    "props": {
+     "dis": 15,
+     "pcl": "range 120/480",
+     "rel": 8,
+     "str": 13,
+     "two": true
+    },
+    "alcance": "36 m/144 m",
+    "preco": 1575,
+    "kg": 6.3
+   },
+   "affixed_rifle": {
+    "livro": "EC",
+    "nome": "Affixed Rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 90/360",
+     "fix": true,
+     "rap": 4,
+     "rel": 8,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "27 m/108 m",
+    "preco": 700,
+    "kg": 3.6
+   },
+   "anti_materiel_rifle": {
+    "livro": "EC",
+    "nome": "Anti-materiel rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d6",
+    "tipo": "cinético",
+    "props": {
+     "ran": 180,
+     "rel": 2,
+     "pen": 2,
+     "str": 19,
+     "two": true
+    },
+    "alcance": "54 m/216 m",
+    "preco": 1900,
+    "kg": 7.7
+   },
+   "arc_caster": {
+    "livro": "EC",
+    "nome": "ARC caster",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "elétrico",
+    "props": {
+     "bur": 8,
+     "ran": 30,
+     "rap": 4,
+     "rel": 9,
+     "str": 11,
+     "two": true,
+     "pcl": "range 60/240"
+    },
+    "alcance": "18 m/72 m",
+    "preco": 2125,
+    "kg": 4.0
+   },
    "assault_cannon": {
     "nome": "Assault cannon",
     "cat": "marcial",
@@ -22070,6 +22182,48 @@
     "preco": 1850,
     "kg": 7.2
    },
+   "bkg": {
+    "livro": "WH",
+    "nome": "BKG",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "3d4",
+    "tipo": "energia",
+    "props": {
+     "aut": true,
+     "bur": 2,
+     "dis": 13,
+     "ran": 120,
+     "rel": 2,
+     "str": 19,
+     "two": true,
+     "pcl": "range 120/480",
+     "vic": 1
+    },
+    "alcance": "36 m/144 m",
+    "preco": 2750,
+    "kg": 8.6
+   },
+   "blaster_cannon": {
+    "livro": "EC",
+    "nome": "Blaster cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d6",
+    "tipo": "energia",
+    "props": {
+     "aut": true,
+     "bur": true,
+     "ran": true,
+     "str": 19,
+     "two": true,
+     "rap": true,
+     "spz": true
+    },
+    "alcance": "36 m/144 m",
+    "preco": 5500,
+    "kg": 0.0
+   },
    "blaster_rifle": {
     "nome": "Blaster rifle",
     "cat": "marcial",
@@ -22086,6 +22240,101 @@
     "preco": 525,
     "kg": 0.0
    },
+   "bolt_thrower": {
+    "livro": "EC",
+    "nome": "Bolt-thrower",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "ran": 90,
+     "rel": 1,
+     "sil": true,
+     "str": 13,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "27 m/108 m",
+    "preco": 1825,
+    "kg": 0.0
+   },
+   "chaingun": {
+    "livro": "WH",
+    "nome": "Chaingun",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {
+     "aut": true,
+     "ran": 80,
+     "rap": 2,
+     "rel": 8,
+     "str": 13,
+     "two": true,
+     "vic": 1
+    },
+    "alcance": "24 m/96 m",
+    "preco": 1325,
+    "kg": 0.0
+   },
+   "compound_bow": {
+    "livro": "EC",
+    "nome": "Compound bow",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "mig": true,
+     "sil": true,
+     "ran": 75,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "22,5 m/90 m",
+    "preco": 600,
+    "kg": 0.0
+   },
+   "cryo_cannon": {
+    "livro": "WH",
+    "nome": "Cryo cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "frio",
+    "props": {
+     "pcl": "range 75/300",
+     "aut": true,
+     "bur": 2,
+     "rel": 4,
+     "str": 13,
+     "two": true,
+     "vic": 1
+    },
+    "alcance": "22,5 m/90 m",
+    "preco": 3300,
+    "kg": 0.0
+   },
+   "cryo_rifle": {
+    "livro": "WH",
+    "nome": "Cryo rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "frio",
+    "props": {
+     "pcl": "range 50/200",
+     "rel": 4,
+     "str": 11,
+     "two": true,
+     "vic": 1
+    },
+    "alcance": "15 m/60 m",
+    "preco": 2400,
+    "kg": 0.0
+   },
    "cycler_rifle": {
     "nome": "Cycler rifle",
     "cat": "marcial",
@@ -22099,8 +22348,134 @@
      "two": true,
      "str": 11
     },
-    "alcance": "27 m",
+    "alcance": "27 m/108 m",
     "preco": 825,
+    "kg": 0.0
+   },
+   "disruptor_rifle": {
+    "livro": "WH",
+    "nome": "Disruptor rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "ácido",
+    "props": {
+     "dis": 13,
+     "ran": 100,
+     "rel": 4,
+     "str": 13,
+     "two": true,
+     "pcl": "range 60/240"
+    },
+    "alcance": "18 m/72 m",
+    "preco": 2900,
+    "kg": 0.0
+   },
+   "disruptor_sniper": {
+    "livro": "WH",
+    "nome": "Disruptor sniper",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d12",
+    "tipo": "ácido",
+    "props": {
+     "pcl": "range 120/480",
+     "dis": 13,
+     "rel": 2,
+     "str": 15,
+     "two": true
+    },
+    "alcance": "36 m/144 m",
+    "preco": 3300,
+    "kg": 6.8
+   },
+   "flechette_cannon": {
+    "livro": "WH",
+    "nome": "Flechette cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "rel": 6,
+     "str": 13,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "",
+    "preco": 2300,
+    "kg": 5.9
+   },
+   "grenade_launcher": {
+    "livro": "WH",
+    "nome": "Grenade launcher",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "ran": true,
+     "rel": 1,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "27 m/108 m",
+    "preco": 1800,
+    "kg": 0.0
+   },
+   "hand_bkg": {
+    "livro": "WH",
+    "nome": "Hand BKG",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 50/200",
+     "bru": 1,
+     "dis": 13,
+     "ken": 1,
+     "rel": 4,
+     "str": 15
+    },
+    "alcance": "15 m/60 m",
+    "preco": 1550,
+    "kg": 4.5
+   },
+   "hand_blaster": {
+    "livro": "WH",
+    "nome": "Hand blaster",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "energia",
+    "props": {
+     "ken": 1,
+     "lgt": true,
+     "ran": 40,
+     "rel": 8,
+     "pcl": "range 40/160"
+    },
+    "alcance": "12 m/48 m",
+    "preco": 500,
+    "kg": 0.0
+   },
+   "hand_cannon": {
+    "livro": "WH",
+    "nome": "Hand cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "cinético",
+    "props": {
+     "ran": 25,
+     "bru": 1,
+     "rel": 8,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "7,5 m/30 m",
+    "preco": 1300,
     "kg": 0.0
    },
    "heavy_blaster_rifle": {
@@ -22183,7 +22558,7 @@
      "str": 13,
      "two": true
     },
-    "alcance": "18 m",
+    "alcance": "18 m/72 m",
     "preco": 1125,
     "kg": 0.0
    },
@@ -22198,7 +22573,7 @@
      "rap": 8,
      "rel": 12
     },
-    "alcance": "9 m",
+    "alcance": "9 m/36 m",
     "preco": 375,
     "kg": 0.0
    },
@@ -22214,9 +22589,48 @@
      "str": 11,
      "two": true
     },
-    "alcance": "37,5 m",
+    "alcance": "37,5 m/150 m",
     "preco": 1000,
     "kg": 5.0
+   },
+   "incinerator_rifle": {
+    "livro": "WH",
+    "nome": "Incinerator rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "fogo",
+    "props": {
+     "pcl": "range 80/320",
+     "dir": 1,
+     "dis": 13,
+     "rel": 8,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "24 m/96 m",
+    "preco": 1950,
+    "kg": 0.0
+   },
+   "incinerator_sniper": {
+    "livro": "WH",
+    "nome": "Incinerator sniper",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "fogo",
+    "props": {
+     "dis": 13,
+     "ran": 150,
+     "rel": 2,
+     "str": 15,
+     "two": true,
+     "pcl": "range 120/480",
+     "dir": 1
+    },
+    "alcance": "36 m/144 m",
+    "preco": 3300,
+    "kg": 0.0
    },
    "ion_rifle": {
     "nome": "Ion rifle",
@@ -22234,6 +22648,301 @@
     "preco": 1150,
     "kg": 3.6
    },
+   "lightbow": {
+    "livro": "WH",
+    "nome": "Lightbow",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d6",
+    "tipo": "energia",
+    "props": {
+     "pic": 1,
+     "ran": 60,
+     "rel": 2,
+     "str": 15,
+     "two": true,
+     "pcl": "range 60/240"
+    },
+    "alcance": "18 m/72 m",
+    "preco": 1800,
+    "kg": 6.3
+   },
+   "lightning_rifle": {
+    "livro": "EC",
+    "nome": "Lightning rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "elétrico",
+    "props": {
+     "pcl": "range 60/240",
+     "pen": 2,
+     "rel": 8,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 2125,
+    "kg": 0.0
+   },
+   "marksman_blaster": {
+    "livro": "EC",
+    "nome": "Marksman blaster",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 125/500",
+     "rel": 8,
+     "str": 13,
+     "two": true
+    },
+    "alcance": "37,5 m/150 m",
+    "preco": 1100,
+    "kg": 5.4
+   },
+   "mortar_launcher": {
+    "livro": "EC",
+    "nome": "Mortar launcher",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "ran": true,
+     "rel": 1,
+     "two": true
+    },
+    "alcance": "45 m/180 m",
+    "preco": 3500,
+    "kg": 11.2
+   },
+   "nightstinger_rifle": {
+    "livro": "EC",
+    "nome": "Nightstinger rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "energia",
+    "props": {
+     "ran": 120,
+     "rel": 2,
+     "sil": true,
+     "str": 11,
+     "two": true,
+     "pcl": "range 125/500"
+    },
+    "alcance": "37,5 m/150 m",
+    "preco": 1075,
+    "kg": 5.0
+   },
+   "radiation_cannon": {
+    "livro": "EC",
+    "nome": "Radiation cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "necrótico",
+    "props": {
+     "pcl": "range 75/300",
+     "aut": true,
+     "bur": 2,
+     "rel": 4,
+     "str": 15,
+     "two": true,
+     "dpt": true,
+     "pic": 1
+    },
+    "alcance": "22,5 m/90 m",
+    "preco": 3900,
+    "kg": 0.0
+   },
+   "railgun": {
+    "livro": "WH",
+    "nome": "Railgun",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d6",
+    "tipo": "cinético",
+    "props": {
+     "pic": 1,
+     "ran": 150,
+     "rel": 2,
+     "str": 17,
+     "two": true
+    },
+    "alcance": "45 m/180 m",
+    "preco": 1900,
+    "kg": 7.2
+   },
+   "revolver": {
+    "livro": "EC",
+    "nome": "Revolver",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {
+     "ran": 60,
+     "rap": 4,
+     "rel": 8,
+     "str": 11
+    },
+    "alcance": "18 m/72 m",
+    "preco": 625,
+    "kg": 0.0
+   },
+   "rocket_launcher": {
+    "livro": "WH",
+    "nome": "Rocket launcher",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "ran": true,
+     "rel": 1,
+     "str": 13,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "45 m/180 m",
+    "preco": 2250,
+    "kg": 6.3
+   },
+   "rocket_rifle": {
+    "livro": "EC",
+    "nome": "Rocket rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "rel": 6,
+     "ran": 60,
+     "str": 11,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 2250,
+    "kg": 5.4
+   },
+   "scatter_blaster": {
+    "livro": "EC",
+    "nome": "Scatter blaster",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 40/160",
+     "bur": 3,
+     "rel": 12,
+     "str": 13,
+     "two": true
+    },
+    "alcance": "12 m/48 m",
+    "preco": 1175,
+    "kg": 0.0
+   },
+   "sentry_gun": {
+    "livro": "EC",
+    "nome": "Sentry gun",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d12",
+    "tipo": "energia",
+    "props": {
+     "bru": true,
+     "ken": 1,
+     "rel": 4,
+     "ran": true,
+     "str": 19,
+     "two": true
+    },
+    "alcance": "36 m/144 m",
+    "preco": 3250,
+    "kg": 0.0
+   },
+   "shatter_cannon": {
+    "livro": "EC",
+    "nome": "Shatter cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "cinético",
+    "props": {
+     "bur": 4,
+     "ran": 75,
+     "rel": 8,
+     "sil": true,
+     "str": 15,
+     "two": true,
+     "aut": true
+    },
+    "alcance": "22,5 m/90 m",
+    "preco": 1625,
+    "kg": 6.3
+   },
+   "shatter_rifle": {
+    "livro": "EC",
+    "nome": "Shatter rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {
+     "ran": 100,
+     "rel": 8,
+     "sil": true,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "30 m/120 m",
+    "preco": 750,
+    "kg": 0.0
+   },
+   "shoulder_blaster": {
+    "livro": "WH",
+    "nome": "Shoulder blaster",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 40/160",
+     "rap": 4,
+     "rel": 16,
+     "smr": "15/+2",
+     "spc": true
+    },
+    "alcance": "12 m/48 m",
+    "preco": 1275,
+    "kg": 1.4
+   },
+   "shoulder_cannon": {
+    "livro": "WH",
+    "nome": "Shoulder cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "bur": 8,
+     "ran": 60,
+     "rel": 8,
+     "smr": "15/+2",
+     "spc": true,
+     "str": 11,
+     "pcl": "range 60/240",
+     "aut": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 1625,
+    "kg": 0.0
+   },
    "slugthrower": {
     "nome": "Slugthrower",
     "cat": "marcial",
@@ -22245,9 +22954,49 @@
      "rel": 12,
      "two": true
     },
-    "alcance": "31,5 m",
+    "alcance": "31,5 m/126 m",
     "preco": 525,
     "kg": 0.0
+   },
+   "smart_cannon": {
+    "livro": "WH",
+    "nome": "Smart cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "cinético",
+    "props": {
+     "ran": 75,
+     "aut": true,
+     "bur": 2,
+     "rap": 2,
+     "rel": 4,
+     "smr": "15/+2",
+     "str": 15,
+     "two": true
+    },
+    "alcance": "22,5 m/90 m",
+    "preco": 2250,
+    "kg": 0.0
+   },
+   "smart_pistol": {
+    "livro": "WH",
+    "nome": "Smart pistol",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "ran": 40,
+     "pic": 1,
+     "rap": 2,
+     "rel": 16,
+     "smr": "15/+2",
+     "str": 11
+    },
+    "alcance": "12 m/48 m",
+    "preco": 1075,
+    "kg": 1.8
    },
    "sniper_rifle": {
     "nome": "Sniper rifle",
@@ -22264,6 +23013,169 @@
     },
     "alcance": "45 m/180 m",
     "preco": 1300,
+    "kg": 0.0
+   },
+   "sonic_cannon": {
+    "livro": "EC",
+    "nome": "Sonic cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "sônico",
+    "props": {
+     "pcl": "range 90/360",
+     "aut": true,
+     "bur": 2,
+     "dpt": true,
+     "rel": 4,
+     "str": 17,
+     "two": true
+    },
+    "alcance": "27 m/108 m",
+    "preco": 2100,
+    "kg": 0.0
+   },
+   "sonic_rifle": {
+    "livro": "EC",
+    "nome": "Sonic rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "sônico",
+    "props": {
+     "ran": 100,
+     "rel": 8,
+     "two": true,
+     "pcl": "range 80/320",
+     "dpt": true,
+     "str": 11
+    },
+    "alcance": "24 m/96 m",
+    "preco": 875,
+    "kg": 4.0
+   },
+   "stealth_carbine": {
+    "livro": "EC",
+    "nome": "Stealth carbine",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 70/280",
+     "rel": 16,
+     "sil": true,
+     "two": true
+    },
+    "alcance": "21 m/84 m",
+    "preco": 500,
+    "kg": 2.7
+   },
+   "switch_cannon": {
+    "livro": "EC",
+    "nome": "Switch cannon",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d10",
+    "tipo": "energia",
+    "props": {
+     "bur": 2,
+     "ran": 80,
+     "rel": 4,
+     "str": 15,
+     "swi": "2d4 acid/cold/fire/lightning",
+     "two": true,
+     "pcl": "range 100/400"
+    },
+    "alcance": "30 m/120 m",
+    "preco": 3350,
+    "kg": 0.0
+   },
+   "switch_rifle": {
+    "livro": "EC",
+    "nome": "Switch rifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "ran": 60,
+     "rel": 8,
+     "swi": "1d6 lightning",
+     "two": true,
+     "pcl": "range 105/420"
+    },
+    "alcance": "31,5 m/126 m",
+    "preco": 1025,
+    "kg": 0.0
+   },
+   "switch_sniper": {
+    "livro": "EC",
+    "nome": "Switch sniper",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d12",
+    "tipo": "energia",
+    "props": {
+     "ran": 120,
+     "rel": 2,
+     "str": 13,
+     "swi": "1d10 cold",
+     "two": true,
+     "pcl": "range 150/600"
+    },
+    "alcance": "45 m/180 m",
+    "preco": 1800,
+    "kg": 0.0
+   },
+   "torpedo_launcher": {
+    "livro": "EC",
+    "nome": "Torpedo launcher",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "ran": 1200,
+     "rel": 1,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "360 m/1080 m",
+    "preco": 15000,
+    "kg": 13.5
+   },
+   "vapor_projector": {
+    "livro": "WH",
+    "nome": "Vapor projector",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "rel": 6,
+     "str": 13,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "",
+    "preco": 2300,
+    "kg": 5.9
+   },
+   "wristrifle": {
+    "livro": "EC",
+    "nome": "Wristrifle",
+    "cat": "marcial",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 60/240",
+     "rel": 12,
+     "fix": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 250,
     "kg": 0.0
    },
    "blaster_carbine": {
@@ -22315,6 +23227,112 @@
     "preco": 1150,
     "kg": 5.0
    },
+   "cryo_carbine": {
+    "livro": "WH",
+    "nome": "Cryo carbine",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "frio",
+    "props": {
+     "pcl": "range 45/180",
+     "rel": 12,
+     "two": true,
+     "vic": 1
+    },
+    "alcance": "13,5 m/54 m",
+    "preco": 1250,
+    "kg": 2.7
+   },
+   "cryo_pistol": {
+    "livro": "WH",
+    "nome": "Cryo pistol",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "frio",
+    "props": {
+     "pcl": "range 30/120",
+     "rel": 8,
+     "vic": 1
+    },
+    "alcance": "9 m/36 m",
+    "preco": 750,
+    "kg": 0.9
+   },
+   "disruptor_carbine": {
+    "livro": "WH",
+    "nome": "Disruptor carbine",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d8",
+    "tipo": "ácido",
+    "props": {
+     "pcl": "range 60/240",
+     "dis": 13,
+     "rel": 8,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 1450,
+    "kg": 0.0
+   },
+   "disruptor_pistol": {
+    "livro": "WH",
+    "nome": "Disruptor pistol",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "ácido",
+    "props": {
+     "dis": 13,
+     "ran": 60,
+     "rel": 12,
+     "pcl": "range 45/180",
+     "str": 11
+    },
+    "alcance": "13,5 m/54 m",
+    "preco": 750,
+    "kg": 0.0
+   },
+   "energy_bow": {
+    "livro": "EC",
+    "nome": "Energy bow",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "mig": true,
+     "ran": 80,
+     "rel": 4,
+     "two": true,
+     "pcl": "range 80/320"
+    },
+    "alcance": "24 m/96 m",
+    "preco": 475,
+    "kg": 0.0
+   },
+   "energy_slingshot": {
+    "livro": "EC",
+    "nome": "Energy slingshot",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "energia",
+    "props": {
+     "pcl": "range 20/80",
+     "dpt": true,
+     "fix": true,
+     "mig": true,
+     "rel": 20,
+     "two": true
+    },
+    "alcance": "6 m/24 m",
+    "preco": 425,
+    "kg": 1.8
+   },
    "hold_out": {
     "nome": "Hold-out",
     "cat": "simples",
@@ -22330,6 +23348,44 @@
     },
     "alcance": "9 m/36 m",
     "preco": 225,
+    "kg": 0.0
+   },
+   "incinerator_carbine": {
+    "livro": "WH",
+    "nome": "Incinerator carbine",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "fogo",
+    "props": {
+     "pcl": "range 60/240",
+     "dir": 1,
+     "dis": 13,
+     "rel": 12,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 1650,
+    "kg": 0.0
+   },
+   "incinerator_pistol": {
+    "livro": "WH",
+    "nome": "Incinerator pistol",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "fogo",
+    "props": {
+     "dis": 13,
+     "ran": 60,
+     "rel": 16,
+     "str": 11,
+     "pcl": "range 40/160",
+     "dir": 1
+    },
+    "alcance": "12 m/48 m",
+    "preco": 1250,
     "kg": 0.0
    },
    "ion_carbine": {
@@ -22390,9 +23446,62 @@
      "ran": 35,
      "rel": 8
     },
-    "alcance": "10,5 m",
+    "alcance": "10,5 m/42 m",
     "preco": 250,
     "kg": 0.5
+   },
+   "lightning_carbine": {
+    "livro": "EC",
+    "nome": "Lightning carbine",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "elétrico",
+    "props": {
+     "pcl": "range 60/240",
+     "pen": 6,
+     "rel": 12,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 1150,
+    "kg": 3.1
+   },
+   "lightning_pistol": {
+    "livro": "EC",
+    "nome": "Lightning pistol",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "elétrico",
+    "props": {
+     "pcl": "range 30/120",
+     "pen": 8,
+     "rel": 16
+    },
+    "alcance": "9 m/36 m",
+    "preco": 550,
+    "kg": 0.9
+   },
+   "needler": {
+    "livro": "EC",
+    "nome": "Needler",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "ran": 30,
+     "rel": 12,
+     "spc": true,
+     "pic": 1,
+     "sil": true,
+     "spz": true
+    },
+    "alcance": "9 m/48 m",
+    "preco": 475,
+    "kg": 1.4
    },
    "scattergun": {
     "nome": "Scattergun",
@@ -22406,9 +23515,45 @@
      "rel": 8,
      "str": 11
     },
-    "alcance": "9 m",
+    "alcance": "9 m/36 m",
     "preco": 625,
     "kg": 0.9
+   },
+   "shatter_pistol": {
+    "livro": "EC",
+    "nome": "Shatter pistol",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "lgt": true,
+     "ran": 60,
+     "rel": 12,
+     "sil": true,
+     "str": 11
+    },
+    "alcance": "18 m/72 m",
+    "preco": 375,
+    "kg": 0.9
+   },
+   "shortbow": {
+    "livro": "EC",
+    "nome": "Shortbow",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "mig": true,
+     "sil": true,
+     "ran": 60,
+     "two": true,
+     "spz": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 550,
+    "kg": 1.8
    },
    "shotgun": {
     "nome": "Shotgun",
@@ -22423,7 +23568,7 @@
      "str": 11,
      "two": true
     },
-    "alcance": "9 m",
+    "alcance": "9 m/36 m",
     "preco": 725,
     "kg": 0.0
    },
@@ -22439,23 +23584,111 @@
      "rel": 16,
      "str": 11
     },
-    "alcance": "12 m",
+    "alcance": "12 m/48 m",
     "preco": 325,
     "kg": 1.4
+   },
+   "sonic_carbine": {
+    "livro": "EC",
+    "nome": "Sonic carbine",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "sônico",
+    "props": {
+     "pcl": "range 60/240",
+     "dpt": true,
+     "rel": 12,
+     "str": 11,
+     "two": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 675,
+    "kg": 3.1
+   },
+   "sonic_pistol": {
+    "livro": "EC",
+    "nome": "Sonic pistol",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "sônico",
+    "props": {
+     "ran": 40,
+     "rel": 16,
+     "pcl": "range 30/120",
+     "dpt": true
+    },
+    "alcance": "9 m/36 m",
+    "preco": 375,
+    "kg": 0.9
+   },
+   "switch_carbine": {
+    "livro": "EC",
+    "nome": "Switch carbine",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "ran": 60,
+     "rel": 16,
+     "swi": "1d4 acid",
+     "pcl": "range 70/280",
+     "two": true
+    },
+    "alcance": "21 m/84 m",
+    "preco": 925,
+    "kg": 0.0
+   },
+   "switch_pistol": {
+    "livro": "EC",
+    "nome": "Switch pistol",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "ran": 40,
+     "rel": 20,
+     "swi": "1d4 fire",
+     "pcl": "range 40/160"
+    },
+    "alcance": "12 m/48 m",
+    "preco": 675,
+    "kg": 0.0
+   },
+   "tranquilizer_rifle": {
+    "livro": "EC",
+    "nome": "Tranquilizer rifle",
+    "cat": "simples",
+    "grupo": "blaster",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "ran": 60,
+     "rel": 4,
+     "spc": true,
+     "sil": true,
+     "spz": true
+    },
+    "alcance": "18 m/72 m",
+    "preco": 275,
+    "kg": 0.0
    },
    "wrist_launcher": {
     "nome": "Wrist launcher",
     "cat": "simples",
     "grupo": "blaster",
     "dado": "",
-    "tipo": "cinético",
+    "tipo": "",
     "props": {
      "fix": true,
      "ran": 30,
      "rel": 1,
      "spz": true
     },
-    "alcance": "9 m",
+    "alcance": "9 m/36 m",
     "preco": 400,
     "kg": 0.9
    },
@@ -22475,6 +23708,197 @@
     },
     "alcance": "9 m/36 m",
     "preco": 200,
+    "kg": 0.0
+   },
+   "saberstaff": {
+    "livro": "EC",
+    "modos": [
+     "doublesaber",
+     "techstaff"
+    ],
+    "nome": "Saberstaff",
+    "cat": "exótica",
+    "grupo": "sabre",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "dou": true
+    },
+    "alcance": "",
+    "preco": 1375,
+    "kg": 0.0
+   },
+   "sunsaber": {
+    "livro": "EC",
+    "nome": "Sunsaber",
+    "cat": "exótica",
+    "grupo": "sabre",
+    "dado": "1d6",
+    "tipo": "fogo",
+    "props": {
+     "bri": 15,
+     "dex": 11,
+     "hid": true,
+     "ver": "2d4"
+    },
+    "alcance": "",
+    "preco": 1875,
+    "kg": 0.0
+   },
+   "bitesaber": {
+    "livro": "WH",
+    "nome": "Bitesaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d6",
+    "tipo": "ácido",
+    "props": {
+     "bit": 13,
+     "hid": true,
+     "lum": true,
+     "ver": "2d4"
+    },
+    "alcance": "",
+    "preco": 1800,
+    "kg": 0.0
+   },
+   "blightsaber": {
+    "livro": "WH",
+    "nome": "Blightsaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d6",
+    "tipo": "necrótico",
+    "props": {
+     "cor": 13,
+     "hid": true,
+     "ver": "2d4"
+    },
+    "alcance": "",
+    "preco": 1800,
+    "kg": 0.0
+   },
+   "brightsaber": {
+    "livro": "WH",
+    "nome": "Brightsaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d6",
+    "tipo": "fogo",
+    "props": {
+     "bri": 13,
+     "hid": true,
+     "lum": true,
+     "ver": "2d4"
+    },
+    "alcance": "",
+    "preco": 1800,
+    "kg": 0.0
+   },
+   "broadsaber": {
+    "livro": "WH",
+    "nome": "Broadsaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "2d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 13,
+     "dir": 1,
+     "lum": true,
+     "ver": "1d8"
+    },
+    "alcance": "",
+    "preco": 1000,
+    "kg": 0.0
+   },
+   "bustersaber": {
+    "livro": "WH",
+    "nome": "Bustersaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d12",
+    "tipo": "energia",
+    "props": {
+     "bru": 1,
+     "dex": 19,
+     "hvy": true,
+     "ken": 1,
+     "lum": true,
+     "rch": true,
+     "two": true
+    },
+    "alcance": "",
+    "preco": 2900,
+    "kg": 0.0
+   },
+   "chained_lightdagger": {
+    "livro": "EC",
+    "nome": "Chained lightdagger",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d4",
+    "tipo": "energia",
+    "props": {
+     "drm": true,
+     "fin": true,
+     "lum": true,
+     "rch": true
+    },
+    "alcance": "",
+    "preco": 800,
+    "kg": 0.0
+   },
+   "claymoresaber": {
+    "livro": "EC",
+    "nome": "Claymoresaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "3d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 13,
+     "lum": true,
+     "two": true
+    },
+    "alcance": "",
+    "preco": 2300,
+    "kg": 0.0
+   },
+   "crossguard_saber": {
+    "livro": "WH",
+    "nome": "Crossguard saber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "def": 1,
+     "dex": 13,
+     "hvy": true,
+     "lum": true,
+     "ver": "1d10"
+    },
+    "alcance": "",
+    "preco": 725,
+    "kg": 0.0
+   },
+   "crosssaber": {
+    "livro": "EC",
+    "nome": "Crosssaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "2d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 15,
+     "dou": "2d4 energy",
+     "hvy": true,
+     "lum": true,
+     "rch": true
+    },
+    "alcance": "",
+    "preco": 1650,
     "kg": 0.0
    },
    "doublesaber": {
@@ -22508,6 +23932,24 @@
     "preco": 700,
     "kg": 0.0
    },
+   "dual_phase_saber": {
+    "livro": "WH",
+    "nome": "Dual-phase saber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "2d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 13,
+     "lum": true,
+     "ver": "1d12",
+     "hid": true,
+     "vic": 1
+    },
+    "alcance": "",
+    "preco": 1250,
+    "kg": 1.4
+   },
    "great_saber": {
     "nome": "Great-saber",
     "cat": "marcial",
@@ -22521,6 +23963,24 @@
     },
     "alcance": "",
     "preco": 1725,
+    "kg": 0.0
+   },
+   "guard_shoto": {
+    "livro": "WH",
+    "nome": "Guard shoto",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d4",
+    "tipo": "energia",
+    "props": {
+     "def": 1,
+     "fin": true,
+     "lgt": true,
+     "lum": true,
+     "hid": true
+    },
+    "alcance": "",
+    "preco": 375,
     "kg": 0.0
    },
    "lightaxe": {
@@ -22539,6 +23999,24 @@
     "preco": 1550,
     "kg": 0.0
    },
+   "lightfist": {
+    "livro": "EC",
+    "nome": "Lightfist",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d4",
+    "tipo": "energia",
+    "props": {
+     "dgd": true,
+     "dpt": true,
+     "fix": true,
+     "lgt": true,
+     "lum": true
+    },
+    "alcance": "",
+    "preco": 650,
+    "kg": 0.0
+   },
    "lightfoil": {
     "nome": "Lightfoil",
     "cat": "marcial",
@@ -22552,6 +24030,95 @@
     },
     "alcance": "",
     "preco": 475,
+    "kg": 0.0
+   },
+   "lightglaive": {
+    "livro": "WH",
+    "nome": "Lightglaive",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d10",
+    "tipo": "energia",
+    "props": {
+     "dex": 13,
+     "lum": true,
+     "rch": true,
+     "two": true,
+     "bru": 1
+    },
+    "alcance": "",
+    "preco": 2050,
+    "kg": 0.0
+   },
+   "lightkatana": {
+    "livro": "WH",
+    "nome": "Lightkatana",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "dex": 11,
+     "hid": true,
+     "lum": true,
+     "pic": 1,
+     "ver": "1d10"
+    },
+    "alcance": "",
+    "preco": 925,
+    "kg": 0.0
+   },
+   "lightnodachi": {
+    "livro": "WH",
+    "nome": "Lightnodachi",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "3d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 17,
+     "lum": true,
+     "pic": 1,
+     "two": true,
+     "vic": 1
+    },
+    "alcance": "",
+    "preco": 3050,
+    "kg": 0.0
+   },
+   "lightring": {
+    "livro": "EC",
+    "nome": "Lightring",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "fin": true,
+     "hid": true,
+     "lum": true,
+     "ret": true,
+     "ran": 25
+    },
+    "alcance": "7,5 m/22,5 m",
+    "preco": 575,
+    "kg": 0.9
+   },
+   "lightsaber_pike": {
+    "livro": "EC",
+    "nome": "Lightsaber pike",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "dex": 11,
+     "lum": true,
+     "rch": true,
+     "dou": "1d8 energy"
+    },
+    "alcance": "",
+    "preco": 1175,
     "kg": 0.0
    },
    "martial_lightsaber": {
@@ -22569,6 +24136,26 @@
     "preco": 550,
     "kg": 0.0
    },
+   "phase_knife": {
+    "livro": "EC",
+    "nome": "Phase knife",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 11,
+     "dgd": true,
+     "hid": true,
+     "ken": 1,
+     "lgt": true,
+     "lum": true,
+     "vic": 1
+    },
+    "alcance": "",
+    "preco": 1025,
+    "kg": 0.0
+   },
    "pikesaber": {
     "nome": "Pikesaber",
     "cat": "marcial",
@@ -22583,6 +24170,54 @@
     },
     "alcance": "",
     "preco": 1675,
+    "kg": 0.0
+   },
+   "retrosaber": {
+    "livro": "EC",
+    "nome": "Retrosaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "dex": 13,
+     "dir": 1,
+     "rck": 1,
+     "ver": "1d10",
+     "pcl": true
+    },
+    "alcance": "",
+    "preco": 950,
+    "kg": 1.4
+   },
+   "saberaxe": {
+    "livro": "EC",
+    "nome": "Saberaxe",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "2d4",
+    "tipo": "energia",
+    "props": {
+     "lum": true
+    },
+    "alcance": "",
+    "preco": 600,
+    "kg": 0.5
+   },
+   "sabergauntlet": {
+    "livro": "EC",
+    "nome": "Sabergauntlet",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "fin": true,
+     "fix": true,
+     "lum": true
+    },
+    "alcance": "",
+    "preco": 475,
     "kg": 0.0
    },
    "saberwhip": {
@@ -22617,6 +24252,23 @@
     "preco": 450,
     "kg": 0.5
    },
+   "sith_saber": {
+    "livro": "WH",
+    "nome": "Sith saber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "2d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 11,
+     "hid": true,
+     "ken": 1,
+     "ver": "1d10"
+    },
+    "alcance": "",
+    "preco": 925,
+    "kg": 0.0
+   },
    "splitsaber": {
     "nome": "Splitsaber",
     "cat": "marcial",
@@ -22648,6 +24300,39 @@
     "preco": 1150,
     "kg": 0.9
    },
+   "warsaber": {
+    "livro": "WH",
+    "nome": "Warsaber",
+    "cat": "marcial",
+    "grupo": "sabre",
+    "dado": "2d6",
+    "tipo": "energia",
+    "props": {
+     "dex": 15,
+     "rck": 1,
+     "two": true,
+     "vic": 1
+    },
+    "alcance": "",
+    "preco": 2175,
+    "kg": 0.0
+   },
+   "lightbaton": {
+    "livro": "EC",
+    "nome": "Lightbaton",
+    "cat": "simples",
+    "grupo": "sabre",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "hid": true,
+     "lgt": true,
+     "lum": true
+    },
+    "alcance": "",
+    "preco": 400,
+    "kg": 0.0
+   },
    "lightblade": {
     "nome": "Lightblade",
     "cat": "simples",
@@ -22677,6 +24362,22 @@
     },
     "alcance": "",
     "preco": 1300,
+    "kg": 0.0
+   },
+   "lightcutlass": {
+    "livro": "EC",
+    "nome": "Lightcutlass",
+    "cat": "simples",
+    "grupo": "sabre",
+    "dado": "2d4",
+    "tipo": "energia",
+    "props": {
+     "dex": 11,
+     "hid": true,
+     "lum": true
+    },
+    "alcance": "",
+    "preco": 725,
     "kg": 0.0
    },
    "lightdagger": {
@@ -22728,6 +24429,145 @@
     "preco": 1275,
     "kg": 0.0
    },
+   "sabermace": {
+    "livro": "WH",
+    "nome": "Sabermace",
+    "cat": "simples",
+    "grupo": "sabre",
+    "dado": "1d8",
+    "tipo": "energia",
+    "props": {
+     "bru": 1,
+     "dex": 13,
+     "hid": true,
+     "lum": true,
+     "ver": "1d10"
+    },
+    "alcance": "",
+    "preco": 950,
+    "kg": 0.0
+   },
+   "saberspear": {
+    "livro": "EC",
+    "nome": "Saberspear",
+    "cat": "simples",
+    "grupo": "sabre",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "lum": true,
+     "ran": 20,
+     "ver": "2d4"
+    },
+    "alcance": "6 m/18 m",
+    "preco": 450,
+    "kg": 0.9
+   },
+   "sicklesaber": {
+    "livro": "WH",
+    "nome": "Sicklesaber",
+    "cat": "simples",
+    "grupo": "sabre",
+    "dado": "1d6",
+    "tipo": "energia",
+    "props": {
+     "dex": 11,
+     "dir": 1,
+     "hid": true,
+     "lgt": true,
+     "lum": true
+    },
+    "alcance": "",
+    "preco": 700,
+    "kg": 0.5
+   },
+   "wristsaber": {
+    "livro": "EC",
+    "nome": "Wristsaber",
+    "cat": "simples",
+    "grupo": "sabre",
+    "dado": "1d4",
+    "tipo": "energia",
+    "props": {
+     "fin": true,
+     "fix": true,
+     "lgt": true,
+     "lum": true
+    },
+    "alcance": "",
+    "preco": 375,
+    "kg": 0.5
+   },
+   "neuronic_whip": {
+    "livro": "EC",
+    "nome": "Neuronic whip",
+    "cat": "exótica",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "rch": true,
+     "shk": 15
+    },
+    "alcance": "",
+    "preco": 725,
+    "kg": 0.0
+   },
+   "bolas": {
+    "livro": "EC",
+    "nome": "Bolas",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "",
+    "tipo": "",
+    "props": {
+     "lgt": true,
+     "ran": 20,
+     "rch": true,
+     "spc": true,
+     "thr": "range 20/60"
+    },
+    "alcance": "6 m/18 m",
+    "preco": 100,
+    "kg": 0.9
+   },
+   "cesta": {
+    "livro": "EC",
+    "nome": "Cesta",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "dgd": true,
+     "fin": true,
+     "spc": true,
+     "ver": "2d4",
+     "spz": true,
+     "thr": true,
+     "ran": true,
+     "dou": "1d8"
+    },
+    "alcance": "",
+    "preco": 975,
+    "kg": 0.0
+   },
+   "chained_dagger": {
+    "livro": "EC",
+    "nome": "Chained dagger",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "drm": true,
+     "fin": true,
+     "rch": true
+    },
+    "alcance": "",
+    "preco": 350,
+    "kg": 0.0
+   },
    "chakram": {
     "nome": "Chakram",
     "cat": "marcial",
@@ -22743,6 +24583,55 @@
     "alcance": "9 m/27 m",
     "preco": 175,
     "kg": 1.4
+   },
+   "dire_vibroblade": {
+    "livro": "WH",
+    "nome": "Dire vibroblade",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "dex": 13,
+     "dir": 1,
+     "ver": "1d10"
+    },
+    "alcance": "",
+    "preco": 550,
+    "kg": 3.1
+   },
+   "disguised_blade": {
+    "livro": "EC",
+    "nome": "Disguised blade",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "drm": true,
+     "dgd": true,
+     "fin": true,
+     "lgt": true
+    },
+    "alcance": "",
+    "preco": 125,
+    "kg": 0.5
+   },
+   "disruptorshiv": {
+    "livro": "EC",
+    "nome": "Disruptorshiv",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "dpt": true,
+     "fin": true,
+     "shk": 13
+    },
+    "alcance": "",
+    "preco": 425,
+    "kg": 0.0
    },
    "doubleblade": {
     "nome": "Doubleblade",
@@ -22773,6 +24662,105 @@
     "preco": 450,
     "kg": 0.0
    },
+   "echostaff": {
+    "livro": "WH",
+    "nome": "Echostaff",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "dou": "1d6 kinetic",
+     "fin": true,
+     "son": 13
+    },
+    "alcance": "",
+    "preco": 600,
+    "kg": 2.2
+   },
+   "electrobaton": {
+    "livro": "WH",
+    "nome": "Electrobaton",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "fin": true,
+     "lgt": true,
+     "shk": 13
+    },
+    "alcance": "",
+    "preco": 275,
+    "kg": 0.5
+   },
+   "electrohammer": {
+    "livro": "WH",
+    "nome": "Electrohammer",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d10",
+    "tipo": "cinético",
+    "props": {
+     "hvy": true,
+     "shk": 13,
+     "two": true,
+     "dex": 11
+    },
+    "alcance": "",
+    "preco": 950,
+    "kg": 0.0
+   },
+   "electrostaff": {
+    "livro": "WH",
+    "nome": "Electrostaff",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "dou": "1d6 kinetic",
+     "fin": true,
+     "shk": 13
+    },
+    "alcance": "",
+    "preco": 600,
+    "kg": 2.2
+   },
+   "electrovoulge": {
+    "livro": "EC",
+    "nome": "Electrovoulge",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d10",
+    "tipo": "cinético",
+    "props": {
+     "rch": true,
+     "shk": 13,
+     "two": true,
+     "dex": 13
+    },
+    "alcance": "",
+    "preco": 1250,
+    "kg": 4.5
+   },
+   "electrowhip": {
+    "livro": "EC",
+    "nome": "Electrowhip",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "dex": 11,
+     "dpt": true,
+     "rch": true,
+     "shk": 13
+    },
+    "alcance": "",
+    "preco": 725,
+    "kg": 0.0
+   },
    "hidden_blade": {
     "nome": "Hidden blade",
     "cat": "marcial",
@@ -22789,24 +24777,100 @@
     "preco": 75,
     "kg": 0.5
    },
+   "hooked_vibroblade": {
+    "livro": "EC",
+    "nome": "Hooked vibroblade",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "drm": true,
+     "fin": true
+    },
+    "alcance": "",
+    "preco": 225,
+    "kg": 0.0
+   },
+   "jagged_vibroblade": {
+    "livro": "EC",
+    "nome": "Jagged vibroblade",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {
+     "dex": 13,
+     "ver": "1d12",
+     "ken": 1
+    },
+    "alcance": "",
+    "preco": 650,
+    "kg": 3.1
+   },
    "net": {
     "nome": "Net",
     "cat": "marcial",
     "grupo": "vibro",
     "dado": "",
-    "tipo": "cinético",
+    "tipo": "",
     "props": {
      "fin": true,
      "lgt": true,
      "ran": 15,
      "rch": true,
      "spc": true,
-     "str": true,
      "thr": "range 15"
     },
     "alcance": "4,5 m",
     "preco": 300,
     "kg": 1.4
+   },
+   "riot_baton": {
+    "livro": "EC",
+    "nome": "Riot baton",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "def": 1,
+     "lgt": true
+    },
+    "alcance": "",
+    "preco": 250,
+    "kg": 0.0
+   },
+   "riot_shocker": {
+    "livro": "EC",
+    "nome": "Riot shocker",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "def": 1,
+     "lgt": true,
+     "shk": 13
+    },
+    "alcance": "",
+    "preco": 425,
+    "kg": 0.5
+   },
+   "shock_whip": {
+    "livro": "EC",
+    "nome": "Shock whip",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "rch": true,
+     "shk": 13
+    },
+    "alcance": "",
+    "preco": 475,
+    "kg": 0.0
    },
    "techblade": {
     "nome": "Techblade",
@@ -22852,6 +24916,35 @@
     "preco": 950,
     "kg": 0.0
    },
+   "vibrobaton": {
+    "livro": "EC",
+    "nome": "Vibrobaton",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {},
+    "alcance": "",
+    "preco": 250,
+    "kg": 1.8
+   },
+   "vibrobattleaxe": {
+    "livro": "WH",
+    "nome": "Vibrobattleaxe",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d12",
+    "tipo": "cinético",
+    "props": {
+     "dex": 13,
+     "hvy": true,
+     "two": true,
+     "bru": 1
+    },
+    "alcance": "",
+    "preco": 1200,
+    "kg": 4.5
+   },
    "vibroblade": {
     "nome": "Vibroblade",
     "cat": "marcial",
@@ -22864,6 +24957,154 @@
     "alcance": "",
     "preco": 200,
     "kg": 2.2
+   },
+   "vibrobuster": {
+    "livro": "WH",
+    "nome": "Vibrobuster",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d12",
+    "tipo": "cinético",
+    "props": {
+     "dex": 19,
+     "hvy": true,
+     "ken": 1,
+     "rch": true,
+     "two": true,
+     "bru": 1
+    },
+    "alcance": "",
+    "preco": 1850,
+    "kg": 0.0
+   },
+   "vibroclaymore": {
+    "livro": "EC",
+    "nome": "Vibroclaymore",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "3d4",
+    "tipo": "cinético",
+    "props": {
+     "dex": 13,
+     "two": true
+    },
+    "alcance": "",
+    "preco": 1700,
+    "kg": 0.0
+   },
+   "vibroflail": {
+    "livro": "WH",
+    "nome": "Vibroflail",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {
+     "dex": 11,
+     "rck": 1
+    },
+    "alcance": "",
+    "preco": 500,
+    "kg": 0.0
+   },
+   "vibroglaive": {
+    "livro": "WH",
+    "nome": "Vibroglaive",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d10",
+    "tipo": "cinético",
+    "props": {
+     "dex": 13,
+     "rch": true,
+     "two": true,
+     "bru": 1
+    },
+    "alcance": "",
+    "preco": 1200,
+    "kg": 4.5
+   },
+   "vibrohammer": {
+    "livro": "WH",
+    "nome": "Vibrohammer",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {
+     "hvy": true,
+     "two": true,
+     "vic": 1
+    },
+    "alcance": "",
+    "preco": 600,
+    "kg": 0.0
+   },
+   "vibrokatana": {
+    "livro": "WH",
+    "nome": "Vibrokatana",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "dex": 11,
+     "pic": 1,
+     "ver": "1d10"
+    },
+    "alcance": "",
+    "preco": 450,
+    "kg": 0.0
+   },
+   "vibroknife": {
+    "livro": "WH",
+    "nome": "Vibroknife",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "fin": true,
+     "lgt": true,
+     "pic": 1
+    },
+    "alcance": "",
+    "preco": 225,
+    "kg": 0.5
+   },
+   "vibrolance": {
+    "livro": "EC",
+    "nome": "Vibrolance",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d12",
+    "tipo": "cinético",
+    "props": {
+     "rch": true,
+     "spc": true,
+     "dex": 13
+    },
+    "alcance": "",
+    "preco": 1500,
+    "kg": 0.0
+   },
+   "vibronodachi": {
+    "livro": "WH",
+    "nome": "Vibronodachi",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "3d4",
+    "tipo": "cinético",
+    "props": {
+     "dex": 17,
+     "pic": 1,
+     "two": true,
+     "ver": "1d10",
+     "vic": 1
+    },
+    "alcance": "",
+    "preco": 2200,
+    "kg": 5.4
    },
    "vibropike": {
     "nome": "Vibropike",
@@ -22893,6 +25134,38 @@
     "preco": 150,
     "kg": 0.0
    },
+   "vibroshield": {
+    "livro": "WH",
+    "nome": "Vibroshield",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "def": 1,
+     "fix": true
+    },
+    "alcance": "",
+    "preco": 325,
+    "kg": 0.0
+   },
+   "vibrostiletto": {
+    "livro": "WH",
+    "nome": "Vibrostiletto",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "fin": true,
+     "ken": 1,
+     "lgt": true,
+     "ran": 30
+    },
+    "alcance": "9 m/27 m",
+    "preco": 250,
+    "kg": 0.5
+   },
    "vibrosword": {
     "nome": "Vibrosword",
     "cat": "marcial",
@@ -22907,6 +25180,22 @@
     "preco": 1150,
     "kg": 0.0
    },
+   "vibrotonfa": {
+    "livro": "WH",
+    "nome": "Vibrotonfa",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "def": 1,
+     "fin": true,
+     "lgt": true
+    },
+    "alcance": "",
+    "preco": 225,
+    "kg": 0.5
+   },
    "vibrowhip": {
     "nome": "Vibrowhip",
     "cat": "marcial",
@@ -22919,6 +25208,155 @@
     },
     "alcance": "",
     "preco": 275,
+    "kg": 0.0
+   },
+   "war_hat": {
+    "livro": "WH",
+    "nome": "War hat",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "def": 1,
+     "dgd": true,
+     "ran": 30,
+     "ret": true,
+     "thr": "range 30/90"
+    },
+    "alcance": "9 m/27 m",
+    "preco": 350,
+    "kg": 0.0
+   },
+   "warsword": {
+    "livro": "WH",
+    "nome": "Warsword",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "2d6",
+    "tipo": "cinético",
+    "props": {
+     "dex": 15,
+     "two": true,
+     "vic": 1,
+     "rck": 1
+    },
+    "alcance": "",
+    "preco": 1650,
+    "kg": 0.0
+   },
+   "wristblade": {
+    "livro": "EC",
+    "nome": "Wristblade",
+    "cat": "marcial",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "fix": true,
+     "lgt": true,
+     "pic": 1
+    },
+    "alcance": "",
+    "preco": 275,
+    "kg": 0.0
+   },
+   "atlatl": {
+    "livro": "EC",
+    "nome": "Atlatl",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "dgd": true,
+     "lgt": true,
+     "spc": true,
+     "spz": true,
+     "thr": true,
+     "ran": true
+    },
+    "alcance": "",
+    "preco": 375,
+    "kg": 0.0
+   },
+   "diresword": {
+    "livro": "WH",
+    "nome": "Diresword",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "dex": 11,
+     "dir": 1,
+     "hvy": true
+    },
+    "alcance": "",
+    "preco": 300,
+    "kg": 0.0
+   },
+   "electroprod": {
+    "livro": "EC",
+    "nome": "Electroprod",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "dpt": true,
+     "shk": 13,
+     "two": true
+    },
+    "alcance": "",
+    "preco": 650,
+    "kg": 2.7
+   },
+   "mancatcher": {
+    "livro": "EC",
+    "nome": "Mancatcher",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d8",
+    "tipo": "cinético",
+    "props": {
+     "rch": true,
+     "spc": true,
+     "two": true
+    },
+    "alcance": "",
+    "preco": 800,
+    "kg": 3.1
+   },
+   "nervebaton": {
+    "livro": "WH",
+    "nome": "Nervebaton",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "dpt": true,
+     "neu": 13
+    },
+    "alcance": "",
+    "preco": 375,
+    "kg": 0.9
+   },
+   "stun_gauntlet": {
+    "livro": "EC",
+    "nome": "Stun gauntlet",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "dpt": true,
+     "fix": true,
+     "shk": 13
+    },
+    "alcance": "",
+    "preco": 400,
     "kg": 0.0
    },
    "techaxe": {
@@ -22935,6 +25373,50 @@
     "alcance": "6 m/18 m",
     "preco": 75,
     "kg": 0.5
+   },
+   "vibroclaw": {
+    "livro": "EC",
+    "nome": "Vibroclaw",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d4",
+    "tipo": "cinético",
+    "props": {
+     "fin": true,
+     "fix": true,
+     "lgt": true
+    },
+    "alcance": "",
+    "preco": 50,
+    "kg": 0.0
+   },
+   "vibrocutlass": {
+    "livro": "EC",
+    "nome": "Vibrocutlass",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "2d4",
+    "tipo": "cinético",
+    "props": {
+     "dex": 11
+    },
+    "alcance": "",
+    "preco": 600,
+    "kg": 0.5
+   },
+   "vibrocutter": {
+    "livro": "EC",
+    "nome": "Vibrocutter",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "hvy": true
+    },
+    "alcance": "",
+    "preco": 50,
+    "kg": 1.4
    },
    "vibrodagger": {
     "nome": "Vibrodagger",
@@ -22997,6 +25479,22 @@
     "preco": 700,
     "kg": 3.1
    },
+   "vibrosabre": {
+    "livro": "WH",
+    "nome": "Vibrosabre",
+    "cat": "simples",
+    "grupo": "vibro",
+    "dado": "1d6",
+    "tipo": "cinético",
+    "props": {
+     "dex": 11,
+     "ken": 1,
+     "lgt": true
+    },
+    "alcance": "",
+    "preco": 300,
+    "kg": 0.0
+   },
    "vibrospear": {
     "nome": "Vibrospear",
     "cat": "simples",
@@ -23029,6 +25527,10 @@
   "armaduras": {
    "assault_armor": {
     "nome": "Assault armor",
+    "props": {
+     "Bulky": true,
+     "Strength": 15
+    },
     "ca": 17,
     "tipo": "p",
     "preco": 2000,
@@ -23038,6 +25540,10 @@
    },
    "battle_armor": {
     "nome": "Battle armor",
+    "props": {
+     "Bulky": true,
+     "Strength": 13
+    },
     "ca": 16,
     "tipo": "p",
     "preco": 750,
@@ -23045,8 +25551,42 @@
     "furt": true,
     "forca": 0
    },
+   "durafiber_battle_armor": {
+    "livro": "WH",
+    "nome": "Durafiber battle armor",
+    "props": {
+     "Bulky": true,
+     "Strength": 11
+    },
+    "ca": 15,
+    "tipo": "p",
+    "preco": 6750,
+    "kg": 24.8,
+    "furt": true,
+    "forca": 0
+   },
+   "durasteel_exoskeleton": {
+    "livro": "WH",
+    "nome": "Durasteel exoskeleton",
+    "props": {
+     "Bulky": true,
+     "Impermeable": 2,
+     "Rigid": true,
+     "Strength": 17
+    },
+    "ca": 18,
+    "tipo": "p",
+    "preco": 15000,
+    "kg": 29.2,
+    "furt": true,
+    "forca": 0
+   },
    "heavy_exoskeleton": {
     "nome": "Heavy exoskeleton",
+    "props": {
+     "Bulky": true,
+     "Strength": 17
+    },
     "ca": 18,
     "tipo": "p",
     "preco": 9000,
@@ -23054,8 +25594,25 @@
     "furt": true,
     "forca": 0
    },
+   "laminanium_assault": {
+    "livro": "WH",
+    "nome": "Laminanium assault",
+    "props": {
+     "Bulky": true,
+     "Cumbersome": true,
+     "Obscured": true,
+     "Strength": 15
+    },
+    "ca": 17,
+    "tipo": "p",
+    "preco": 8000,
+    "kg": 27.0,
+    "furt": true,
+    "forca": 0
+   },
    "combat_suit": {
     "nome": "Combat suit",
+    "props": {},
     "ca": 11,
     "tipo": "l",
     "preco": 100,
@@ -23063,8 +25620,36 @@
     "furt": false,
     "forca": 0
    },
+   "duranium_combat_suit": {
+    "livro": "WH",
+    "nome": "Duranium combat suit",
+    "props": {
+     "Cumbersome": true,
+     "Reactive": 1
+    },
+    "ca": 11,
+    "tipo": "l",
+    "preco": 1100,
+    "kg": 4.5,
+    "furt": false,
+    "forca": 0
+   },
+   "duravlex_fiber_armor": {
+    "livro": "WH",
+    "nome": "Duravlex fiber armor",
+    "props": {
+     "Silent": true
+    },
+    "ca": 11,
+    "tipo": "l",
+    "preco": 1450,
+    "kg": 5.9,
+    "furt": false,
+    "forca": 0
+   },
    "fiber_armor": {
     "nome": "Fiber armor",
+    "props": {},
     "ca": 12,
     "tipo": "l",
     "preco": 450,
@@ -23072,8 +25657,40 @@
     "furt": false,
     "forca": 0
    },
+   "fleximetal_fiber_armor": {
+    "livro": "WH",
+    "nome": "Fleximetal fiber armor",
+    "props": {
+     "Avoidant": 1,
+     "Strength": 11
+    },
+    "ca": 12,
+    "tipo": "l",
+    "preco": 1450,
+    "kg": 5.9,
+    "furt": false,
+    "forca": 0
+   },
+   "beskar_weave_armor": {
+    "livro": "WH",
+    "nome": "Beskar weave armor",
+    "props": {
+     "Regulated": true,
+     "Strength": 11
+    },
+    "ca": 14,
+    "tipo": "m",
+    "preco": 3000,
+    "kg": 11.2,
+    "furt": false,
+    "forca": 0
+   },
    "composite_armor": {
     "nome": "Composite armor",
+    "props": {
+     "Bulky": true,
+     "Powered": true
+    },
     "ca": 15,
     "tipo": "m",
     "preco": 2500,
@@ -23083,6 +25700,7 @@
    },
    "mesh_armor": {
     "nome": "Mesh armor",
+    "props": {},
     "ca": 13,
     "tipo": "m",
     "preco": 500,
@@ -23090,8 +25708,38 @@
     "furt": false,
     "forca": 0
    },
+   "neutronium_mesh": {
+    "livro": "WH",
+    "nome": "Neutronium mesh",
+    "props": {
+     "Insulated": 5,
+     "Strength": 11
+    },
+    "ca": 13,
+    "tipo": "m",
+    "preco": 2500,
+    "kg": 9.0,
+    "furt": false,
+    "forca": 0
+   },
+   "plastoid_composite": {
+    "livro": "WH",
+    "nome": "Plastoid composite",
+    "props": {
+     "Bulky": true,
+     "Reinforced": true,
+     "Rigid": true
+    },
+    "ca": 15,
+    "tipo": "m",
+    "preco": 4500,
+    "kg": 20.2,
+    "furt": true,
+    "forca": 0
+   },
    "weave_armor": {
     "nome": "Weave armor",
+    "props": {},
     "ca": 14,
     "tipo": "m",
     "preco": 1000,
@@ -23099,8 +25747,40 @@
     "furt": false,
     "forca": 0
    },
+   "bone_light_shield": {
+    "livro": "WH",
+    "nome": "Bone light shield",
+    "props": {
+     "Spiked": "1d4"
+    },
+    "ca": 10,
+    "tipo": "e",
+    "preco": 300,
+    "kg": 0.0,
+    "furt": false,
+    "forca": 0
+   },
+   "crystadium_medium_shield": {
+    "livro": "WH",
+    "nome": "Crystadium medium shield",
+    "props": {
+     "Absorptive": 1,
+     "Imbalanced": true,
+     "Strength": 13
+    },
+    "ca": 2,
+    "tipo": "e",
+    "preco": 900,
+    "kg": 8.1,
+    "furt": false,
+    "forca": 0
+   },
    "heavy_physical_shield": {
     "nome": "Heavy physical shield",
+    "props": {
+     "Obtrusive": true,
+     "Strength": 15
+    },
     "ca": 3,
     "tipo": "e",
     "preco": 500,
@@ -23110,6 +25790,7 @@
    },
    "heavy_shield_generator": {
     "nome": "Heavy shield generator",
+    "props": {},
     "ca": 3,
     "tipo": "e",
     "preco": 1250,
@@ -23119,6 +25800,7 @@
    },
    "light_physical_shield": {
     "nome": "Light physical shield",
+    "props": {},
     "ca": 1,
     "tipo": "e",
     "preco": 50,
@@ -23128,6 +25810,7 @@
    },
    "light_shield_generator": {
     "nome": "Light shield generator",
+    "props": {},
     "ca": 1,
     "tipo": "e",
     "preco": 125,
@@ -23137,6 +25820,9 @@
    },
    "medium_physical_shield": {
     "nome": "Medium physical shield",
+    "props": {
+     "Strength": 13
+    },
     "ca": 2,
     "tipo": "e",
     "preco": 150,
@@ -23146,10 +25832,27 @@
    },
    "medium_shield_generator": {
     "nome": "Medium shield generator",
+    "props": {},
     "ca": 2,
     "tipo": "e",
     "preco": 375,
     "kg": 0.0,
+    "furt": false,
+    "forca": 0
+   },
+   "quadanium_heavy_shield": {
+    "livro": "WH",
+    "nome": "Quadanium heavy shield",
+    "props": {
+     "Charging": 1,
+     "Cumbersome": true,
+     "Obtrusive": true,
+     "Strength": 15
+    },
+    "ca": 3,
+    "tipo": "e",
+    "preco": 2000,
+    "kg": 16.2,
     "furt": false,
     "forca": 0
    }
@@ -23166,6 +25869,20 @@
     "grupo": "equipamento",
     "preco": 20,
     "kg": 0.5
+   },
+   "bucket": {
+    "livro": "EC",
+    "nome": "Bucket",
+    "grupo": "equipamento",
+    "preco": 2,
+    "kg": 0.9
+   },
+   "camtono": {
+    "livro": "WH",
+    "nome": "Camtono",
+    "grupo": "equipamento",
+    "preco": 750,
+    "kg": 0.0
    },
    "canteen": {
     "nome": "Canteen",
@@ -23185,16 +25902,72 @@
     "preco": 20,
     "kg": 31.5
    },
+   "flask": {
+    "livro": "EC",
+    "nome": "Flask",
+    "grupo": "equipamento",
+    "preco": 10,
+    "kg": 0.5
+   },
+   "hovercart": {
+    "livro": "EC",
+    "nome": "Hovercart",
+    "grupo": "equipamento",
+    "preco": 2000,
+    "kg": 67.5
+   },
+   "jug": {
+    "livro": "EC",
+    "nome": "Jug",
+    "grupo": "equipamento",
+    "preco": 5,
+    "kg": 1.4
+   },
    "pitcher": {
     "nome": "Pitcher",
     "grupo": "equipamento",
     "preco": 8,
     "kg": 0.9
    },
+   "pot": {
+    "livro": "EC",
+    "nome": "Pot",
+    "grupo": "equipamento",
+    "preco": 15,
+    "kg": 4.5
+   },
    "pouch": {
     "nome": "Pouch",
     "grupo": "equipamento",
     "preco": 5,
+    "kg": 0.5
+   },
+   "sack": {
+    "livro": "EC",
+    "nome": "Sack",
+    "grupo": "equipamento",
+    "preco": 5,
+    "kg": 0.0
+   },
+   "smugglepack": {
+    "livro": "WH",
+    "nome": "Smugglepack",
+    "grupo": "equipamento",
+    "preco": 400,
+    "kg": 0.0
+   },
+   "tankard": {
+    "livro": "EC",
+    "nome": "Tankard",
+    "grupo": "equipamento",
+    "preco": 3,
+    "kg": 0.5
+   },
+   "vial": {
+    "livro": "EC",
+    "nome": "Vial",
+    "grupo": "equipamento",
+    "preco": 10,
     "kg": 0.5
    },
    "antitoxkit": {
@@ -23233,6 +26006,13 @@
     "preco": 50,
     "kg": 1.4
    },
+   "clothes_clandestine": {
+    "livro": "WH",
+    "nome": "Clothes, clandestine",
+    "grupo": "equipamento",
+    "preco": 300,
+    "kg": 3.1
+   },
    "clothes_common": {
     "nome": "Clothes, common",
     "grupo": "equipamento",
@@ -23263,6 +26043,41 @@
     "preco": 20,
     "kg": 1.8
    },
+   "sunshades": {
+    "livro": "WH",
+    "nome": "Sunshades",
+    "grupo": "equipamento",
+    "preco": 20,
+    "kg": 0.0
+   },
+   "focus_generator": {
+    "livro": "WH",
+    "nome": "Focus generator",
+    "grupo": "equipamento",
+    "preco": 200,
+    "kg": 0.5
+   },
+   "ammo_feed_belt": {
+    "livro": "WH",
+    "nome": "Ammo-feed belt",
+    "grupo": "equipamento",
+    "preco": 450,
+    "kg": 0.5
+   },
+   "ammo_pouch": {
+    "livro": "EC",
+    "nome": "Ammo Pouch",
+    "grupo": "equipamento",
+    "preco": 15,
+    "kg": 0.0
+   },
+   "arm_prosthesis": {
+    "livro": "WH",
+    "nome": "Arm prosthesis",
+    "grupo": "equipamento",
+    "preco": 450,
+    "kg": 0.0
+   },
    "bandolier": {
     "nome": "Bandolier",
     "grupo": "equipamento",
@@ -23275,11 +26090,95 @@
     "preco": 200,
     "kg": 0.9
    },
+   "chemical_suit": {
+    "livro": "EC",
+    "nome": "Chemical suit",
+    "grupo": "equipamento",
+    "preco": 3000,
+    "kg": 6.8
+   },
+   "conductive_suit": {
+    "livro": "EC",
+    "nome": "Conductive suit",
+    "grupo": "equipamento",
+    "preco": 3600,
+    "kg": 0.0
+   },
+   "dampening_suit": {
+    "livro": "EC",
+    "nome": "Dampening suit",
+    "grupo": "equipamento",
+    "preco": 2500,
+    "kg": 8.1
+   },
+   "diving_suit": {
+    "livro": "EC",
+    "nome": "Diving suit",
+    "grupo": "equipamento",
+    "preco": 2000,
+    "kg": 0.0
+   },
+   "ear_prosthesis": {
+    "livro": "WH",
+    "nome": "Ear prosthesis",
+    "grupo": "equipamento",
+    "preco": 100,
+    "kg": 0.0
+   },
+   "emergency_raft": {
+    "livro": "EC",
+    "nome": "Emergency raft",
+    "grupo": "equipamento",
+    "preco": 250,
+    "kg": 4.5
+   },
+   "emergency_rations_one_day_s": {
+    "livro": "EC",
+    "nome": "Emergency rations (one day's)",
+    "grupo": "equipamento",
+    "preco": 25,
+    "kg": 0.0
+   },
    "emergency_shelter": {
     "nome": "Emergency shelter",
     "grupo": "equipamento",
     "preco": 600,
     "kg": 6.8
+   },
+   "eye_prosthesis": {
+    "livro": "WH",
+    "nome": "Eye prosthesis",
+    "grupo": "equipamento",
+    "preco": 250,
+    "kg": 0.0
+   },
+   "facial_prosthesis": {
+    "livro": "WH",
+    "nome": "Facial prosthesis",
+    "grupo": "equipamento",
+    "preco": 300,
+    "kg": 0.0
+   },
+   "flame_proof_suit": {
+    "livro": "EC",
+    "nome": "Flame-proof suit",
+    "grupo": "equipamento",
+    "preco": 2250,
+    "kg": 9.0
+   },
+   "foot_prosthesis": {
+    "livro": "WH",
+    "nome": "Foot prosthesis",
+    "grupo": "equipamento",
+    "preco": 150,
+    "kg": 0.0
+   },
+   "forearm_prosthesis": {
+    "livro": "WH",
+    "nome": "Forearm prosthesis",
+    "grupo": "equipamento",
+    "preco": 300,
+    "kg": 0.0
    },
    "friction_grip_gear": {
     "nome": "Friction-grip gear",
@@ -23287,17 +26186,87 @@
     "preco": 2000,
     "kg": 5.4
    },
+   "hand_prosthesis": {
+    "livro": "WH",
+    "nome": "Hand prosthesis",
+    "grupo": "equipamento",
+    "preco": 225,
+    "kg": 0.0
+   },
+   "hazard_suit": {
+    "livro": "EC",
+    "nome": "Hazard suit",
+    "grupo": "equipamento",
+    "preco": 1875,
+    "kg": 10.8
+   },
+   "holster": {
+    "livro": "WH",
+    "nome": "Holster",
+    "grupo": "equipamento",
+    "preco": 75,
+    "kg": 0.9
+   },
    "jetpack": {
     "nome": "Jetpack",
     "grupo": "equipamento",
     "preco": 4500,
     "kg": 9.0
    },
+   "leg_prosthesis": {
+    "livro": "WH",
+    "nome": "Leg prosthesis",
+    "grupo": "equipamento",
+    "preco": 450,
+    "kg": 0.0
+   },
+   "mind_shielding_suit": {
+    "livro": "EC",
+    "nome": "Mind-shielding suit",
+    "grupo": "equipamento",
+    "preco": 4500,
+    "kg": 4.5
+   },
+   "oxygen_tank": {
+    "livro": "EC",
+    "nome": "Oxygen tank",
+    "grupo": "equipamento",
+    "preco": 100,
+    "kg": 9.0
+   },
+   "power_belt": {
+    "livro": "WH",
+    "nome": "Power belt",
+    "grupo": "equipamento",
+    "preco": 400,
+    "kg": 0.5
+   },
+   "propulsion_pack": {
+    "livro": "EC",
+    "nome": "Propulsion pack",
+    "grupo": "equipamento",
+    "preco": 400,
+    "kg": 9.0
+   },
+   "quiver": {
+    "livro": "EC",
+    "nome": "Quiver",
+    "grupo": "equipamento",
+    "preco": 10,
+    "kg": 0.0
+   },
    "remote_detonator": {
     "nome": "Remote detonator",
     "grupo": "equipamento",
     "preco": 150,
     "kg": 0.5
+   },
+   "repulsor_pack": {
+    "livro": "EC",
+    "nome": "Repulsor pack",
+    "grupo": "equipamento",
+    "preco": 300,
+    "kg": 4.5
    },
    "respirator": {
     "nome": "Respirator",
@@ -23311,11 +26280,53 @@
     "preco": 2500,
     "kg": 1.4
    },
+   "rocketpack": {
+    "livro": "WH",
+    "nome": "Rocketpack",
+    "grupo": "equipamento",
+    "preco": 10000,
+    "kg": 15.8
+   },
+   "shock_gloves": {
+    "livro": "EC",
+    "nome": "Shock gloves",
+    "grupo": "equipamento",
+    "preco": 500,
+    "kg": 0.5
+   },
+   "space_suit": {
+    "livro": "EC",
+    "nome": "Space suit",
+    "grupo": "equipamento",
+    "preco": 1500,
+    "kg": 13.5
+   },
+   "stabilizer_suit": {
+    "livro": "EC",
+    "nome": "Stabilizer suit",
+    "grupo": "equipamento",
+    "preco": 1800,
+    "kg": 11.2
+   },
    "stealth_field_generator": {
     "nome": "Stealth field generator",
     "grupo": "equipamento",
     "preco": 8000,
     "kg": 1.4
+   },
+   "throat_prosthesis": {
+    "livro": "WH",
+    "nome": "Throat prosthesis",
+    "grupo": "equipamento",
+    "preco": 325,
+    "kg": 0.0
+   },
+   "torso_prosthesis": {
+    "livro": "WH",
+    "nome": "Torso prosthesis",
+    "grupo": "equipamento",
+    "preco": 600,
+    "kg": 0.0
    },
    "tracker_utility_vest": {
     "nome": "Tracker utility vest",
@@ -23328,6 +26339,27 @@
     "grupo": "equipamento",
     "preco": 450,
     "kg": 7.2
+   },
+   "underwater_respirator": {
+    "livro": "WH",
+    "nome": "Underwater respirator",
+    "grupo": "equipamento",
+    "preco": 300,
+    "kg": 0.0
+   },
+   "water_suit": {
+    "livro": "WH",
+    "nome": "Water suit",
+    "grupo": "equipamento",
+    "preco": 1500,
+    "kg": 9.0
+   },
+   "repelling_wristpad": {
+    "livro": "WH",
+    "nome": "Repelling wristpad",
+    "grupo": "equipamento",
+    "preco": 1600,
+    "kg": 0.9
    },
    "wristpad": {
     "nome": "Wristpad",
@@ -23383,6 +26415,20 @@
     "preco": 50,
     "kg": 0.0
    },
+   "computer_spike": {
+    "livro": "WH",
+    "nome": "Computer spike",
+    "grupo": "equipamento",
+    "preco": 145,
+    "kg": 0.0
+   },
+   "credit_chip": {
+    "livro": "WH",
+    "nome": "Credit chip",
+    "grupo": "equipamento",
+    "preco": 100,
+    "kg": 0.0
+   },
    "datacard": {
     "nome": "Datacard",
     "grupo": "equipamento",
@@ -23413,6 +26459,13 @@
     "preco": 5,
     "kg": 0.5
    },
+   "fire_extinguisher": {
+    "livro": "EC",
+    "nome": "Fire extinguisher",
+    "grupo": "equipamento",
+    "preco": 170,
+    "kg": 2.7
+   },
    "fusion_cutter": {
     "nome": "Fusion cutter",
     "grupo": "equipamento",
@@ -23430,6 +26483,13 @@
     "grupo": "equipamento",
     "preco": 50,
     "kg": 1.8
+   },
+   "gravity_generator": {
+    "livro": "EC",
+    "nome": "Gravity generator",
+    "grupo": "equipamento",
+    "preco": 500,
+    "kg": 1.4
    },
    "heat_generator": {
     "nome": "Heat generator",
@@ -23491,6 +26551,13 @@
     "preco": 50,
     "kg": 0.0
    },
+   "personal_translator": {
+    "livro": "WH",
+    "nome": "Personal translator",
+    "grupo": "equipamento",
+    "preco": 150,
+    "kg": 0.0
+   },
    "pocket_scrambler": {
     "nome": "Pocket scrambler",
     "grupo": "equipamento",
@@ -23508,6 +26575,13 @@
     "grupo": "equipamento",
     "preco": 350,
     "kg": 0.5
+   },
+   "security_spike": {
+    "livro": "WH",
+    "nome": "Security spike",
+    "grupo": "equipamento",
+    "preco": 150,
+    "kg": 0.0
    },
    "shovel": {
     "nome": "Shovel",
@@ -23527,11 +26601,53 @@
     "preco": 20,
     "kg": 2.2
    },
+   "vocoder_mask": {
+    "livro": "WH",
+    "nome": "Vocoder mask",
+    "grupo": "equipamento",
+    "preco": 450,
+    "kg": 0.0
+   },
+   "alchemist_s_kit": {
+    "livro": "WH",
+    "nome": "Alchemist's kit",
+    "grupo": "kit",
+    "preco": 500,
+    "kg": 0.9
+   },
+   "archaeologist_kit": {
+    "livro": "WH",
+    "nome": "Archaeologist kit",
+    "grupo": "kit",
+    "preco": 125,
+    "kg": 1.8
+   },
+   "artillerist_s_kit": {
+    "livro": "WH",
+    "nome": "Artillerist's kit",
+    "grupo": "kit",
+    "preco": 275,
+    "kg": 0.0
+   },
+   "bioanalysis_kit": {
+    "livro": "WH",
+    "nome": "Bioanalysis kit",
+    "grupo": "kit",
+    "preco": 50,
+    "kg": 1.4
+   },
    "biochemist_s_kit": {
     "nome": "Biochemist's kit",
     "grupo": "kit",
     "preco": 500,
     "kg": 3.6
+   },
+   "brewer_s_kit": {
+    "livro": "WH",
+    "nome": "Brewer's kit",
+    "grupo": "kit",
+    "preco": 200,
+    "kg": 4.0
    },
    "chef_s_kit": {
     "nome": "Chef's kit",
@@ -23563,11 +26679,25 @@
     "preco": 650,
     "kg": 0.0
    },
+   "munitions_kit": {
+    "livro": "WH",
+    "nome": "Munitions kit",
+    "grupo": "kit",
+    "preco": 425,
+    "kg": 0.0
+   },
    "poisoner_s_kit": {
     "nome": "Poisoner's kit",
     "grupo": "kit",
     "preco": 500,
     "kg": 0.9
+   },
+   "scavenging_kit": {
+    "livro": "WH",
+    "nome": "Scavenging kit",
+    "grupo": "kit",
+    "preco": 75,
+    "kg": 1.8
    },
    "security_kit": {
     "nome": "Security kit",
@@ -23581,10 +26711,94 @@
     "preco": 800,
     "kg": 2.7
    },
+   "spicer_s_kit": {
+    "livro": "WH",
+    "nome": "Spicer's kit",
+    "grupo": "kit",
+    "preco": 700,
+    "kg": 1.8
+   },
    "trapper_s_kit": {
     "nome": "Trapper's kit",
     "grupo": "kit",
     "preco": 300,
+    "kg": 0.0
+   },
+   "arrow_combustive": {
+    "livro": "EC",
+    "nome": "Arrow, Combustive",
+    "grupo": "munição",
+    "preco": 100,
+    "kg": 0.0
+   },
+   "arrow_electroshock": {
+    "livro": "EC",
+    "nome": "Arrow, Electroshock",
+    "grupo": "munição",
+    "preco": 150,
+    "kg": 0.0
+   },
+   "arrow_noisemaker": {
+    "livro": "EC",
+    "nome": "Arrow, Noisemaker",
+    "grupo": "munição",
+    "preco": 125,
+    "kg": 0.0
+   },
+   "arrow": {
+    "livro": "EC",
+    "nome": "Arrow",
+    "grupo": "munição",
+    "preco": 1,
+    "kg": 0.0
+   },
+   "bolt_deafening": {
+    "livro": "EC",
+    "nome": "Bolt, Deafening",
+    "grupo": "munição",
+    "preco": 140,
+    "kg": 0.0
+   },
+   "bolt_electrifying": {
+    "livro": "EC",
+    "nome": "Bolt, Electrifying",
+    "grupo": "munição",
+    "preco": 170,
+    "kg": 0.0
+   },
+   "bolt_panic": {
+    "livro": "EC",
+    "nome": "Bolt, Panic",
+    "grupo": "munição",
+    "preco": 200,
+    "kg": 0.0
+   },
+   "bolt": {
+    "livro": "EC",
+    "nome": "Bolt",
+    "grupo": "munição",
+    "preco": 10,
+    "kg": 0.0
+   },
+   "corrosive_cartridge": {
+    "livro": "WH",
+    "nome": "Corrosive cartridge",
+    "grupo": "munição",
+    "preco": 42,
+    "kg": 0.0
+   },
+   "electrifying_cartridge": {
+    "livro": "WH",
+    "nome": "Electrifying cartridge",
+    "grupo": "munição",
+    "preco": 28,
+    "kg": 0.0
+   },
+   "gas_cartridge": {
+    "livro": "WH",
+    "nome": "Gas cartridge",
+    "grupo": "munição",
+    "preco": 36,
     "kg": 0.0
    },
    "slug_cartridge": {
@@ -23599,17 +26813,108 @@
     "preco": 5,
     "kg": 0.0
    },
+   "deafening_dart": {
+    "livro": "WH",
+    "nome": "Deafening dart",
+    "grupo": "munição",
+    "preco": 70,
+    "kg": 0.0
+   },
+   "electrifying_dart": {
+    "livro": "WH",
+    "nome": "Electrifying dart",
+    "grupo": "munição",
+    "preco": 85,
+    "kg": 0.0
+   },
+   "panic_dart": {
+    "livro": "WH",
+    "nome": "Panic dart",
+    "grupo": "munição",
+    "preco": 100,
+    "kg": 0.0
+   },
+   "flechette_clip_fragmentation": {
+    "livro": "WH",
+    "nome": "Flechette clip, fragmentation",
+    "grupo": "munição",
+    "preco": 250,
+    "kg": 0.9
+   },
+   "flechette_clip_ion": {
+    "livro": "WH",
+    "nome": "Flechette clip, ion",
+    "grupo": "munição",
+    "preco": 300,
+    "kg": 0.9
+   },
+   "flechette_clip_plasma": {
+    "livro": "WH",
+    "nome": "Flechette clip, plasma",
+    "grupo": "munição",
+    "preco": 275,
+    "kg": 0.9
+   },
    "missile_fragmentation": {
     "nome": "Missile, fragmentation",
     "grupo": "munição",
     "preco": 100,
     "kg": 0.0
    },
+   "missile_incendiary": {
+    "livro": "WH",
+    "nome": "Missile, incendiary",
+    "grupo": "munição",
+    "preco": 160,
+    "kg": 0.0
+   },
+   "missile_ion": {
+    "livro": "WH",
+    "nome": "Missile, ion",
+    "grupo": "munição",
+    "preco": 140,
+    "kg": 0.0
+   },
+   "cryo_cell": {
+    "livro": "WH",
+    "nome": "Cryo cell",
+    "grupo": "munição",
+    "preco": 350,
+    "kg": 0.5
+   },
+   "deafening_cell": {
+    "livro": "WH",
+    "nome": "Deafening cell",
+    "grupo": "munição",
+    "preco": 425,
+    "kg": 0.5
+   },
+   "incendiary_cell": {
+    "livro": "WH",
+    "nome": "Incendiary cell",
+    "grupo": "munição",
+    "preco": 275,
+    "kg": 0.5
+   },
    "power_cell": {
     "nome": "Power cell",
     "grupo": "munição",
     "preco": 10,
     "kg": 0.5
+   },
+   "power_generator": {
+    "livro": "WH",
+    "nome": "Power generator",
+    "grupo": "munição",
+    "preco": 1250,
+    "kg": 2.2
+   },
+   "projector_canister_corrosive": {
+    "livro": "WH",
+    "nome": "Projector canister, corrosive",
+    "grupo": "munição",
+    "preco": 300,
+    "kg": 0.9
    },
    "projector_canister_cryo": {
     "nome": "Projector canister, cryo",
@@ -23623,6 +26928,195 @@
     "preco": 325,
     "kg": 0.9
    },
+   "projector_tank_corrosive": {
+    "livro": "WH",
+    "nome": "Projector tank, corrosive",
+    "grupo": "munição",
+    "preco": 625,
+    "kg": 1.4
+   },
+   "projector_tank_cryo": {
+    "livro": "WH",
+    "nome": "Projector tank, cryo",
+    "grupo": "munição",
+    "preco": 675,
+    "kg": 1.4
+   },
+   "projector_tank_incendiary": {
+    "livro": "WH",
+    "nome": "Projector tank, incendiary",
+    "grupo": "munição",
+    "preco": 650,
+    "kg": 1.4
+   },
+   "rocket_fragmentation": {
+    "livro": "WH",
+    "nome": "Rocket, fragmentation",
+    "grupo": "munição",
+    "preco": 350,
+    "kg": 0.9
+   },
+   "rocket_incendiary": {
+    "livro": "WH",
+    "nome": "Rocket, incendiary",
+    "grupo": "munição",
+    "preco": 535,
+    "kg": 0.9
+   },
+   "rocket_ion": {
+    "livro": "WH",
+    "nome": "Rocket, ion",
+    "grupo": "munição",
+    "preco": 475,
+    "kg": 0.9
+   },
+   "snare": {
+    "livro": "WH",
+    "nome": "Snare",
+    "grupo": "munição",
+    "preco": 300,
+    "kg": 0.9
+   },
+   "deafening_calibrator": {
+    "livro": "WH",
+    "nome": "Deafening calibrator",
+    "grupo": "munição",
+    "preco": 550,
+    "kg": 0.5
+   },
+   "deafening_collimator": {
+    "livro": "WH",
+    "nome": "Deafening collimator",
+    "grupo": "munição",
+    "preco": 575,
+    "kg": 0.5
+   },
+   "electrifying_calibrator": {
+    "livro": "WH",
+    "nome": "Electrifying calibrator",
+    "grupo": "munição",
+    "preco": 700,
+    "kg": 0.5
+   },
+   "electrifying_collimator": {
+    "livro": "WH",
+    "nome": "Electrifying collimator",
+    "grupo": "munição",
+    "preco": 725,
+    "kg": 0.5
+   },
+   "flechette_mag_fragmentation": {
+    "livro": "WH",
+    "nome": "Flechette mag, fragmentation",
+    "grupo": "munição",
+    "preco": 550,
+    "kg": 1.8
+   },
+   "flechette_mag_ion": {
+    "livro": "WH",
+    "nome": "Flechette mag, ion",
+    "grupo": "munição",
+    "preco": 600,
+    "kg": 1.8
+   },
+   "flechette_mag_plasma": {
+    "livro": "WH",
+    "nome": "Flechette mag, plasma",
+    "grupo": "munição",
+    "preco": 575,
+    "kg": 1.8
+   },
+   "flux_collimator": {
+    "livro": "WH",
+    "nome": "Flux collimator",
+    "grupo": "munição",
+    "preco": 180,
+    "kg": 0.5
+   },
+   "oscillation_calibrator": {
+    "livro": "WH",
+    "nome": "Oscillation calibrator",
+    "grupo": "munição",
+    "preco": 170,
+    "kg": 0.5
+   },
+   "panic_calibrator": {
+    "livro": "WH",
+    "nome": "Panic calibrator",
+    "grupo": "munição",
+    "preco": 850,
+    "kg": 0.5
+   },
+   "panic_collimator": {
+    "livro": "WH",
+    "nome": "Panic collimator",
+    "grupo": "munição",
+    "preco": 875,
+    "kg": 0.5
+   },
+   "torpedo_fragmentation": {
+    "livro": "EC",
+    "nome": "Torpedo, fragmentation",
+    "grupo": "munição",
+    "preco": 700,
+    "kg": 9.0
+   },
+   "torpedo_plasma": {
+    "livro": "EC",
+    "nome": "Torpedo, plasma",
+    "grupo": "munição",
+    "preco": 725,
+    "kg": 9.0
+   },
+   "charge_fragmentation": {
+    "livro": "EC",
+    "nome": "Charge, fragmentation",
+    "grupo": "explosivo",
+    "preco": 750,
+    "kg": 1.8
+   },
+   "charge_plasma": {
+    "livro": "EC",
+    "nome": "Charge, plasma",
+    "grupo": "explosivo",
+    "preco": 775,
+    "kg": 1.8
+   },
+   "grenade_corrosive": {
+    "livro": "WH",
+    "nome": "Grenade, corrosive",
+    "grupo": "explosivo",
+    "preco": 200,
+    "kg": 0.5
+   },
+   "grenade_cryo": {
+    "livro": "WH",
+    "nome": "Grenade, cryo",
+    "grupo": "explosivo",
+    "preco": 325,
+    "kg": 0.5
+   },
+   "grenade_deafening": {
+    "livro": "WH",
+    "nome": "Grenade, deafening",
+    "grupo": "explosivo",
+    "preco": 225,
+    "kg": 0.5
+   },
+   "grenade_electrifying": {
+    "livro": "WH",
+    "nome": "Grenade, electrifying",
+    "grupo": "explosivo",
+    "preco": 300,
+    "kg": 0.5
+   },
+   "grenade_flash": {
+    "livro": "WH",
+    "nome": "Grenade, flash",
+    "grupo": "explosivo",
+    "preco": 350,
+    "kg": 0.5
+   },
    "grenade_fragmentation": {
     "nome": "Grenade, fragmentation",
     "grupo": "explosivo",
@@ -23635,10 +27129,24 @@
     "preco": 300,
     "kg": 0.5
    },
+   "grenade_incendiary": {
+    "livro": "WH",
+    "nome": "Grenade, incendiary",
+    "grupo": "explosivo",
+    "preco": 275,
+    "kg": 0.5
+   },
    "grenade_ion": {
     "nome": "Grenade, ion",
     "grupo": "explosivo",
     "preco": 250,
+    "kg": 0.5
+   },
+   "grenade_panic": {
+    "livro": "WH",
+    "nome": "Grenade, panic",
+    "grupo": "explosivo",
+    "preco": 375,
     "kg": 0.5
    },
    "grenade_plasma": {
@@ -23646,6 +27154,48 @@
     "grupo": "explosivo",
     "preco": 125,
     "kg": 0.5
+   },
+   "grenade_stun": {
+    "livro": "WH",
+    "nome": "Grenade, stun",
+    "grupo": "explosivo",
+    "preco": 250,
+    "kg": 0.5
+   },
+   "mine_corrosive": {
+    "livro": "WH",
+    "nome": "Mine, corrosive",
+    "grupo": "explosivo",
+    "preco": 425,
+    "kg": 0.9
+   },
+   "mine_cryo": {
+    "livro": "WH",
+    "nome": "Mine, cryo",
+    "grupo": "explosivo",
+    "preco": 625,
+    "kg": 0.9
+   },
+   "mine_deafening": {
+    "livro": "WH",
+    "nome": "Mine, deafening",
+    "grupo": "explosivo",
+    "preco": 450,
+    "kg": 0.9
+   },
+   "mine_electrifying": {
+    "livro": "WH",
+    "nome": "Mine, electrifying",
+    "grupo": "explosivo",
+    "preco": 550,
+    "kg": 0.9
+   },
+   "mine_flash": {
+    "livro": "WH",
+    "nome": "Mine, flash",
+    "grupo": "explosivo",
+    "preco": 600,
+    "kg": 0.9
    },
    "mine_fragmentation": {
     "nome": "Mine, fragmentation",
@@ -23665,6 +27215,34 @@
     "preco": 550,
     "kg": 0.9
    },
+   "mine_ion": {
+    "livro": "WH",
+    "nome": "Mine, ion",
+    "grupo": "explosivo",
+    "preco": 525,
+    "kg": 0.9
+   },
+   "mine_panic": {
+    "livro": "WH",
+    "nome": "Mine, panic",
+    "grupo": "explosivo",
+    "preco": 700,
+    "kg": 0.9
+   },
+   "mine_plasma": {
+    "livro": "WH",
+    "nome": "Mine, plasma",
+    "grupo": "explosivo",
+    "preco": 250,
+    "kg": 0.9
+   },
+   "mine_stun": {
+    "livro": "WH",
+    "nome": "Mine, stun",
+    "grupo": "explosivo",
+    "preco": 475,
+    "kg": 0.9
+   },
    "thermal_detonator": {
     "nome": "Thermal detonator",
     "grupo": "explosivo",
@@ -23677,11 +27255,25 @@
     "preco": 1,
     "kg": 0.0
    },
+   "chatta_ragul_set": {
+    "livro": "WH",
+    "nome": "Chatta-ragul set",
+    "grupo": "jogo",
+    "preco": 450,
+    "kg": 0.0
+   },
    "dejarik_set": {
     "nome": "Dejarik set",
     "grupo": "jogo",
     "preco": 300,
     "kg": 3.6
+   },
+   "kirgatz_set": {
+    "livro": "WH",
+    "nome": "Kirgatz set",
+    "grupo": "jogo",
+    "preco": 250,
+    "kg": 0.0
    },
    "pazaak_deck": {
     "nome": "Pazaak deck",
@@ -23713,10 +27305,24 @@
     "preco": 300,
     "kg": 2.2
    },
+   "artist_s_implements": {
+    "livro": "WH",
+    "nome": "Artist's implements",
+    "grupo": "implemento",
+    "preco": 100,
+    "kg": 2.2
+   },
    "astrotech_s_implements": {
     "nome": "Astrotech's implements",
     "grupo": "implemento",
     "preco": 400,
+    "kg": 0.0
+   },
+   "audiotech_s_implements": {
+    "livro": "WH",
+    "nome": "Audiotech's implements",
+    "grupo": "implemento",
+    "preco": 550,
     "kg": 0.0
    },
    "biotech_s_implements": {
@@ -23724,6 +27330,13 @@
     "grupo": "implemento",
     "preco": 450,
     "kg": 2.7
+   },
+   "constructor_s_implements": {
+    "livro": "WH",
+    "nome": "Constructor's implements",
+    "grupo": "implemento",
+    "preco": 100,
+    "kg": 3.1
    },
    "cybertech_s_implements": {
     "nome": "Cybertech's implements",
@@ -23737,16 +27350,79 @@
     "preco": 350,
     "kg": 3.1
    },
+   "geneticist_s_implements": {
+    "livro": "WH",
+    "nome": "Geneticist's implements",
+    "grupo": "implemento",
+    "preco": 900,
+    "kg": 0.0
+   },
+   "jeweler_s_implements": {
+    "livro": "WH",
+    "nome": "Jeweler's implements",
+    "grupo": "implemento",
+    "preco": 250,
+    "kg": 0.0
+   },
+   "surveyor_s_implements": {
+    "livro": "WH",
+    "nome": "Surveyor's implements",
+    "grupo": "implemento",
+    "preco": 500,
+    "kg": 2.7
+   },
+   "synthweaver_s_implements": {
+    "livro": "WH",
+    "nome": "Synthweaver's implements",
+    "grupo": "implemento",
+    "preco": 250,
+    "kg": 0.9
+   },
    "tinker_s_implements": {
     "nome": "Tinker's implements",
     "grupo": "implemento",
     "preco": 500,
     "kg": 0.0
    },
+   "writer_s_implements": {
+    "livro": "WH",
+    "nome": "Writer's implements",
+    "grupo": "implemento",
+    "preco": 200,
+    "kg": 1.4
+   },
+   "bandfill": {
+    "livro": "WH",
+    "nome": "Bandfill",
+    "grupo": "instrumento",
+    "preco": 300,
+    "kg": 0.9
+   },
+   "chindinkalu_horn": {
+    "livro": "WH",
+    "nome": "Chindinkalu horn",
+    "grupo": "instrumento",
+    "preco": 120,
+    "kg": 3.1
+   },
    "drum": {
     "nome": "Drum",
     "grupo": "instrumento",
     "preco": 60,
+    "kg": 1.4
+   },
+   "fanfar": {
+    "livro": "WH",
+    "nome": "Fanfar",
+    "grupo": "instrumento",
+    "preco": 220,
+    "kg": 1.8
+   },
+   "fizzz": {
+    "livro": "WH",
+    "nome": "Fizzz",
+    "grupo": "instrumento",
+    "preco": 160,
     "kg": 1.4
    },
    "flute": {
@@ -23755,16 +27431,177 @@
     "preco": 20,
     "kg": 0.5
    },
+   "kloo_horn": {
+    "livro": "WH",
+    "nome": "Kloo horn",
+    "grupo": "instrumento",
+    "preco": 330,
+    "kg": 0.9
+   },
    "lute": {
     "nome": "Lute",
     "grupo": "instrumento",
     "preco": 350,
     "kg": 0.9
    },
+   "mandoviol": {
+    "livro": "WH",
+    "nome": "Mandoviol",
+    "grupo": "instrumento",
+    "preco": 425,
+    "kg": 0.0
+   },
    "ommni_box": {
     "nome": "Ommni box",
     "grupo": "instrumento",
     "preco": 250,
+    "kg": 0.0
+   },
+   "shawm": {
+    "livro": "WH",
+    "nome": "Shawm",
+    "grupo": "instrumento",
+    "preco": 20,
+    "kg": 0.5
+   },
+   "slitherhorn": {
+    "livro": "WH",
+    "nome": "Slitherhorn",
+    "grupo": "instrumento",
+    "preco": 120,
+    "kg": 0.9
+   },
+   "traz": {
+    "livro": "WH",
+    "nome": "Traz",
+    "grupo": "instrumento",
+    "preco": 300,
+    "kg": 2.7
+   },
+   "valahorn": {
+    "livro": "WH",
+    "nome": "Valahorn",
+    "grupo": "instrumento",
+    "preco": 340,
+    "kg": 1.8
+   },
+   "xantha": {
+    "livro": "WH",
+    "nome": "Xantha",
+    "grupo": "instrumento",
+    "preco": 170,
+    "kg": 3.1
+   },
+   "andris": {
+    "livro": "WH",
+    "nome": "Andris",
+    "grupo": "consumível",
+    "preco": 75,
+    "kg": 0.0
+   },
+   "cilona": {
+    "livro": "WH",
+    "nome": "Cilona",
+    "grupo": "consumível",
+    "preco": 60,
+    "kg": 0.0
+   },
+   "deuterium_pyro": {
+    "livro": "WH",
+    "nome": "Deuterium-pyro",
+    "grupo": "consumível",
+    "preco": 80,
+    "kg": 0.0
+   },
+   "giggledust": {
+    "livro": "WH",
+    "nome": "Giggledust",
+    "grupo": "consumível",
+    "preco": 80,
+    "kg": 0.0
+   },
+   "glitterstim": {
+    "livro": "WH",
+    "nome": "Glitterstim",
+    "grupo": "consumível",
+    "preco": 95,
+    "kg": 0.0
+   },
+   "karrak": {
+    "livro": "WH",
+    "nome": "Karrak",
+    "grupo": "consumível",
+    "preco": 90,
+    "kg": 0.0
+   },
+   "mummergy": {
+    "livro": "WH",
+    "nome": "Mummergy",
+    "grupo": "consumível",
+    "preco": 65,
+    "kg": 0.0
+   },
+   "muon_gold": {
+    "livro": "WH",
+    "nome": "Muon gold",
+    "grupo": "consumível",
+    "preco": 65,
+    "kg": 0.0
+   },
+   "novanian_grog": {
+    "livro": "WH",
+    "nome": "Novanian grog",
+    "grupo": "consumível",
+    "preco": 70,
+    "kg": 0.0
+   },
+   "raava": {
+    "livro": "WH",
+    "nome": "Raava",
+    "grupo": "consumível",
+    "preco": 95,
+    "kg": 0.0
+   },
+   "spicebrew": {
+    "livro": "WH",
+    "nome": "Spicebrew",
+    "grupo": "consumível",
+    "preco": 90,
+    "kg": 0.0
+   },
+   "tihaar": {
+    "livro": "WH",
+    "nome": "Tihaar",
+    "grupo": "consumível",
+    "preco": 85,
+    "kg": 0.0
+   },
+   "tsiraki": {
+    "livro": "WH",
+    "nome": "Tsiraki",
+    "grupo": "consumível",
+    "preco": 60,
+    "kg": 0.0
+   },
+   "vayerbok": {
+    "livro": "WH",
+    "nome": "Vayerbok",
+    "grupo": "consumível",
+    "preco": 75,
+    "kg": 0.0
+   },
+   "yaladai": {
+    "livro": "WH",
+    "nome": "Yaladai",
+    "grupo": "consumível",
+    "preco": 70,
+    "kg": 0.0
+   },
+   "yarrock": {
+    "livro": "WH",
+    "nome": "Yarrock",
+    "grupo": "consumível",
+    "preco": 85,
     "kg": 0.0
    }
   }

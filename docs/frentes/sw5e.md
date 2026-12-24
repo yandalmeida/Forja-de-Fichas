@@ -161,3 +161,13 @@ poderes de Força/Tecnologia pagos com pontos.
 mecânica completa (números, dados, alcances, escala por nível); 1 a 3 frases; medidas métricas (5 pés = 1,5 m); atributos em sigla
 (FOR, DES...) e "a Força" para a energia mística; termos: poder da Força, poder de tecnologia, pontos de Força/tecnologia, dados de
 superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dano cinético/energia/íon/sônico, Saber, Tecnologia, Piedade.
+- **Conteúdo expandido, leva 4a ✅ (24/12, conta 3): 143 armas, 12 armaduras e escudos e 162 itens** (80 armas e 39 itens do EC; o resto é do Submundo).
+  - Textos em `pt/equipamento_ec.json`; nome e explicação de cada propriedade de arma e armadura em `pt/propriedades.json` (vira `SW5E.PROPS`; o Holocron mostra).
+  - `extrai.py`: arma que só existe na fonte como modo "(Burst)"/"(Rapid)" entra com o nome sem o modo (dado do Rapid pela metade); `completa_props` busca no texto
+    os números que o campo traz só como "sim". O alcance das armas de projéteis do livro básico, que vinha pela metade, foi corrigido do mesmo jeito.
+  - Arma modular (`modos`: bo-rifle, IWS, bastão-sabre) entra na ficha com uma linha por modo (`swArmasDaFicha`). Arma sem dado usa o dano da munição (`swDanoTxt`).
+  - Listas por pacote: `swDoPacote`, `swArmasDe(f)`, `swEscudosDe(f)` e `armDoModo(f)` (`10-nucleo/025`); a loja refaz a lista quando os pacotes mudam (`SW_LOJA_DE`).
+  - Lacunas da fonte: "imprudente" (reckless) não tem regra escrita, então aparece só o nome; trajes especiais e torpedos não têm números ("combine com o mestre");
+    agarra-homens, boleadeira e blaster de ombro não dizem a FOR/DES mínima.
+  - Só como texto: efeitos das propriedades (salvaguardas ao acertar, brutal, afiada...), das munições e dos consumíveis.
+  - Falta (leva 4b): itens aprimorados e modificações.

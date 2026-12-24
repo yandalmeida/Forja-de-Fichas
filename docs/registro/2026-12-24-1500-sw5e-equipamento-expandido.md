@@ -1,0 +1,1 @@
+- 2026-12-24 — SW5e, conteúdo expandido, leva 4a (conta 3): 143 armas, 12 armaduras/escudos e 162 itens dos pacotes EC e Submundo; listas e loja por pacote; propriedades explicadas no Holocron; alcance das armas de projéteis corrigido.

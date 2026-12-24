@@ -277,7 +277,7 @@ function swRegistraEquipamento(S) {
     ARM['sw_' + chave] = [a.n, a.ca, a.tipo];
   }
   for (const [chave, it] of Object.entries(E.ITENS)) {
-    TL.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: 'sw5e', kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
+    TL.I['sw5e_' + chave] = { n: it.n, cat: 'Equipamento', pk: pkSw(it), kg: it.kg, r: it.r, preco: it.preco, swGrupo: it.grupo };
   }
 }
 if (window.SW5E) swRegistraEquipamento(window.SW5E);
@@ -285,5 +285,10 @@ if (window.SW5E) swRegistraEquipamento(window.SW5E);
 const ehArmaduraSw = chave => String(chave).startsWith('sw_');
 function armDoModo(f) {
   const sw = f ? ehSw(f) : modoSis() === 'sw5e';
-  return Object.entries(ARM).filter(([chave]) => chave !== 'nenhuma' && ehArmaduraSw(chave) === sw);
+  const armaduras = (window.SW5E && window.SW5E.EQUIP && window.SW5E.EQUIP.ARMADURAS) || {};
+  return Object.entries(ARM).filter(([chave]) => chave !== 'nenhuma' && ehArmaduraSw(chave) === sw && (!sw || swDoPacote(f, armaduras[chave.slice(3)])));
 }
+/* o item (arma, armadura, escudo) está num pacote que a ficha usa? Sem marca é do livro básico ou da Oficina: sempre está */
+const swDoPacote = (f, item) => !item || !item.pk || !f || (f.packs || []).includes(pkSw(item));
+const swArmasDe = f => Object.entries(SW_ARMAS).filter(([, a]) => swDoPacote(f, a));
+const swEscudosDe = f => Object.entries(SW_ESCUDOS).filter(([, e]) => swDoPacote(f, e));

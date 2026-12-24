@@ -102,9 +102,20 @@ function swProficiente(f, a) {
 /* arma do SW5e no formato das armas da ficha */
 function swArmaDaFicha(a, f) {
   const prof = swProficiente(f, a),
-    obs = [a.cat[0].toUpperCase() + a.cat.slice(1), a.ptxt, a.alc && 'alcance ' + a.alc, !prof && 'sem proficiência'].filter(Boolean).join(' · ');
+    obs = [a.cat[0].toUpperCase() + a.cat.slice(1), a.ptxt, a.alc && 'alcance ' + a.alc, !prof && 'sem proficiência', a.r].filter(Boolean).join(' · ');
   return { nome: a.n, dado: a.dado, tipo: a.tipo, flag: a.flag, props: a.props.slice(), prof, bonus: 0, attr: 'auto', kg: a.kg, obs, ativa: true };
 }
+/* arma modular (bo-rifle, bastão-sabre...): entra na ficha uma linha para cada modo, com o peso só na primeira */
+function swArmasDaFicha(a, f) {
+  const modos = (a.modos || []).map(k => SW_ARMAS[k]).filter(Boolean);
+  if (!modos.length) return [swArmaDaFicha(a, f)];
+  return modos.map((modo, i) => ({
+    ...swArmaDaFicha({ ...modo, cat: a.cat, grupo: a.grupo, r: a.r, kg: i ? 0 : a.kg }, f),
+    nome: a.n + ' (' + modo.n.toLowerCase() + ')',
+    flag: modo.flag
+  }));
+}
+const swDanoTxt = a => (a.dado ? a.dado + ' ' + a.tipo : a.modos ? 'modular' : 'dano da munição');
 const swSemProfTxt = (f, a) => (swProficiente(f, a) ? '' : ' · sem proficiência');
 function swEscudoDaFicha(f, e) {
   migDef(f);
@@ -116,21 +127,22 @@ function swEscudoDaFicha(f, e) {
 
 /* lista "Adicionar" da aba Combate (mesmo id e botão da de D&D) */
 function swEquipAddHTML(f) {
+  const minhas = swArmasDe(f);
   const armas = Object.entries(SW_GRUPO_ARMA)
-    .filter(([g]) => Object.values(SW_ARMAS).some(a => a.grupo === g)) // "Da Oficina" só aparece se houver arma criada
+    .filter(([g]) => minhas.some(([, a]) => a.grupo === g)) // "Da Oficina" só aparece se houver arma criada
     .map(
       ([g, rot]) =>
-        `<optgroup label="${rot}">${Object.entries(SW_ARMAS)
+        `<optgroup label="${rot}">${minhas
           .filter(([, a]) => a.grupo === g)
           .sort((x, y) => x[1].n.localeCompare(y[1].n, 'pt'))
-          .map(([k, a]) => `<option value="s${k}">${esc(a.n)} (${a.dado} ${a.tipo})${swSemProfTxt(f, a)}</option>`)
+          .map(([k, a]) => `<option value="s${k}">${esc(a.n)} (${swDanoTxt(a)})${swSemProfTxt(f, a)}</option>`)
           .join('')}</optgroup>`
     )
     .join('');
   const armaduras = armDoModo(f)
     .map(([k, v]) => `<option value="a${k}">${esc(v[0])} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : ''})</option>`)
     .join('');
-  const escudos = Object.entries(SW_ESCUDOS)
+  const escudos = swEscudosDe(f)
     .map(([k, e]) => `<option value="S${k}">${esc(e.n)} (+${e.ca} CA)</option>`)
     .join('');
   return (
@@ -146,7 +158,7 @@ function swEqAdd(v) {
   const chave = v.slice(1);
   if (v[0] === 's') {
     const a = SW_ARMAS[chave];
-    if (a) upd(f => f.armas.push(swArmaDaFicha(a, f)));
+    if (a) upd(f => f.armas.push(...swArmasDaFicha(a, f)));
     return;
   }
   const e = SW_ESCUDOS[chave];
@@ -155,12 +167,16 @@ function swEqAdd(v) {
 
 /* ---------- loja ---------- */
 let SW_LOJA = null;
+let SW_LOJA_DE = '';
 function swLojaItens() {
-  if (SW_LOJA) return SW_LOJA;
+  const f = F();
+  const pacotes = ((f && f.packs) || []).filter(pk => SW_PACOTES[pk]).join() + '|' + !!window.SW5E_EC;
+  if (SW_LOJA && SW_LOJA_DE === pacotes) return SW_LOJA; // a lista muda com os pacotes que a ficha usa
+  SW_LOJA_DE = pacotes;
   const L = [];
-  for (const [k, a] of Object.entries(SW_ARMAS))
-    L.push({ id: 's' + k, kind: 'sw', k, n: a.n, cat: 'armas', ic: '⚔', pr: a.preco, kg: a.kg, r: `${a.dado} ${a.tipo}` + (a.ptxt ? ' · ' + a.ptxt : '') });
-  for (const [k, v] of armDoModo({ mundo: 'sw5e' }))
+  for (const [k, a] of swArmasDe(f))
+    L.push({ id: 's' + k, kind: 'sw', k, n: a.n, cat: 'armas', ic: '⚔', pr: a.preco, kg: a.kg, r: swDanoTxt(a) + (a.ptxt ? ' · ' + a.ptxt : '') });
+  for (const [k, v] of armDoModo(f && ehSw(f) ? f : { mundo: 'sw5e' }))
     L.push({
       id: 'a' + k,
       kind: 'a',
@@ -173,17 +189,17 @@ function swLojaItens() {
       r:
         'CA ' + v[1] + (v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES (máx. 2)' : '') + ' · armadura ' + ({ l: 'leve', m: 'média', p: 'pesada' }[v[2]] || '')
     });
-  for (const [k, e] of Object.entries(SW_ESCUDOS))
-    L.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
+  for (const [k, e] of swEscudosDe(f)) L.push({ id: 'S' + k, kind: 'swe', k, n: e.n, cat: 'armad', ic: '🛡', pr: e.preco, kg: e.kg, r: '+' + e.ca + ' na CA' });
   for (const [k, d] of Object.entries(TL.I))
-    if (d && ehPacoteSw(d.pk)) L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
+    if (d && ehPacoteSw(d.pk) && (!SW_PACOTES[d.pk] || pacotes.includes(d.pk)))
+      L.push({ id: 'i' + k, kind: 'i', k, n: d.n, cat: 'equip', ic: '🎒', pr: d.preco || 0, kg: +d.kg || 0, r: d.r || '' });
   return (SW_LOJA = L);
 }
 /* entrega de uma compra da loja que só o SW5e tem (armas e escudos); o resto segue o caminho normal da loja */
 function swLojaLeva(f, x) {
   if (x.kind === 'sw') {
     const a = SW_ARMAS[x.k];
-    if (a) f.armas.push(swArmaDaFicha(a, f));
+    if (a) f.armas.push(...swArmasDaFicha(a, f));
     return true;
   }
   if (x.kind === 'swe') {
@@ -203,19 +219,19 @@ function swWizardEquipHTML(d) {
     `<div class="f2"><div><label for="w-ar">Armadura</label><select id="w-ar" data-w="armadura" data-r><option value="nenhuma">Sem armadura` +
     ` (CA 10 + DES)</option>${ar.map(([k, v]) => `<option value="${k}"${d.armadura === k ? ' selected' : ''}>${esc(v[0])} (CA ${v[1]}${v[2] === 'l' ? ' + DES' : v[2] === 'm' ? ' + DES máx 2' : ''})</option>`).join('')}</select>` +
     `</div>
-    <div><label for="w-esc">Escudo</label><select id="w-esc" data-w="swEscudo" data-r><option value="">Sem escudo</option>${Object.entries(SW_ESCUDOS)
+    <div><label for="w-esc">Escudo</label><select id="w-esc" data-w="swEscudo" data-r><option value="">Sem escudo</option>${swEscudosDe(d)
       .map(([k, e]) => `<option value="${k}"${d.swEscudo === k ? ' selected' : ''}>${esc(e.n)} (+${e.ca})</option>`)
       .join('')}</select>` +
     (`</div></div>
     <label>Armas (toque para adicionar)</label>${Object.entries(SW_GRUPO_ARMA)
       .map(
         ([g, rot]) =>
-          `<p class="mute" style="margin:10px 0 4px;font-size:13px">${rot}</p><div class="chips">${Object.entries(SW_ARMAS)
+          `<p class="mute" style="margin:10px 0 4px;font-size:13px">${rot}</p><div class="chips">${swArmasDe(d)
             .filter(([, a]) => a.grupo === g && a.cat !== 'exótica')
             .map(
               ([k, a]) =>
                 `<button class="chip ${d.swArmas.includes(k) ? 'on' : ''}" data-a="swwarma" data-v="${k}"${swProficiente({ classes: [{ c: d.classe }] }, a) ? '' : ' style="opacity:.55" title="Sem proficiência"'}>${esc(a.n)} <span` +
-                ` class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado}${swProficiente({ classes: [{ c: d.classe }] }, a) ? '' : ' · sem prof.'}</span>` +
+                ` class="mute" style="font-size:13px;margin-left:4px;color:inherit;opacity:.75">${a.dado || 'munição'}${swProficiente({ classes: [{ c: d.classe }] }, a) ? '' : ' · sem prof.'}</span>` +
                 `</button>`
             )
             .join('')}</div>`
@@ -235,7 +251,7 @@ function swCriarEquip(f, d) {
   f.armas = (d.swArmas || [])
     .map(k => SW_ARMAS[k])
     .filter(Boolean)
-    .map(a => swArmaDaFicha(a, f));
+    .flatMap(a => swArmasDaFicha(a, f));
   f.moedas = { ...(f.moedas || {}), po: Math.max(0, +d.swCreditos || 0) };
   migDef(f);
   syncDef(f);

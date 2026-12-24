@@ -1,0 +1,300 @@
+{
+ "propriedades": {
+  "armas": {
+   "aut": [
+    "automática",
+    "Só dispara nos modos rajada, penetrante ou rápido, um de cada vez."
+   ],
+   "bit": [
+    "mordente {}",
+    "Dano ácido. No lugar do ataque, o alvo pode fazer salvaguarda de CON (a menor entre CD 8 + bônus de ataque e o número): se falhar, sofre o dano normal e tem desvantagem no primeiro ataque antes do fim do próximo turno dele. Quem cai a 0 PV por ela faz salvaguarda de CON CD 13 ou é desintegrado."
+   ],
+   "bri": [
+    "radiante {}",
+    "Dano de fogo; ilumina 1,5 m e mais 1,5 m de penumbra. No lugar do ataque, o alvo pode fazer salvaguarda de DES (a menor entre CD 8 + bônus de ataque e o número) ou sofre o dano normal e, no começo do próximo turno dele, mais o mod. do atributo de dano de fogo."
+   ],
+   "bru": [
+    "brutal {}",
+    "Num acerto crítico, rola mais tantos dados de dano da arma quanto o número."
+   ],
+   "bur": [
+    "rajada {}",
+    "No lugar do ataque, cobre um cubo de 3 m no alcance, gastando essa munição: cada criatura faz salvaguarda de DES (CD 8 + bônus de ataque) ou sofre o dano normal; com vantagem, se for no alcance longo."
+   ],
+   "cor": [
+    "corruptora {}",
+    "Dano necrótico, e a arma deixa de ser luminosa. No lugar do ataque, o alvo pode fazer salvaguarda de SAB (a menor entre CD 8 + bônus de ataque e o número): se falhar, sofre o dano normal e não recupera PV até o começo do seu próximo turno."
+   ],
+   "def": [
+    "defensiva {}",
+    "No primeiro ataque do turno, pode subtrair até o número do ataque e do dano para somá-lo à CA até o começo do seu próximo turno."
+   ],
+   "dex": [
+    "Destreza {}",
+    "Desvantagem nos ataques se não tiver essa DES."
+   ],
+   "dir": [
+    "cruel {}",
+    "Antes de atacar, pode subtrair até o número do ataque para somá-lo ao dano se acertar."
+   ],
+   "drm": [
+    "desarmante",
+    "Num acerto crítico, o alvo, no máximo um tamanho maior que você, passa numa salvaguarda de FOR (CD 8 + bônus de ataque) ou larga um objeto."
+   ],
+   "dgd": [
+    "disfarçada",
+    "Vantagem em testes de Enganação para esconder o que ela é."
+   ],
+   "dis": [
+    "desintegrante {}",
+    "Quem cai a 0 PV por ela faz salvaguarda de CON (CD = número) ou morre na hora, vira pó e não pode ser revivido."
+   ],
+   "dpt": [
+    "disruptiva",
+    "A CD para manter a concentração depois do dano dela é 10 ou o dano inteiro, o que for maior."
+   ],
+   "dou": [
+    "dupla ({})",
+    "Permite o combate com arma dupla, com o dano entre parênteses."
+   ],
+   "fin": [
+    "acuidade",
+    "Usa FOR ou DES no ataque e no dano."
+   ],
+   "fix": [
+    "fixa",
+    "Não ocupa a mão, mas não funciona com a mão cheia. +10 para não ser desarmado dela."
+   ],
+   "hvy": [
+    "pesada",
+    "Num ataque com FOR, soma ao dano mais metade do mod. de FOR (mínimo 1)."
+   ],
+   "hid": [
+    "oculta",
+    "Vantagem em Prestidigitação para escondê-la."
+   ],
+   "ken": [
+    "afiada {}",
+    "A margem de crítico aumenta no número."
+   ],
+   "lgt": [
+    "leve",
+    "Serve para lutar com duas armas."
+   ],
+   "lum": [
+    "luminosa",
+    "Ligada, dá penumbra em 1,5 m e desvantagem em Furtividade."
+   ],
+   "mig": [
+    "potente",
+    "Usa FOR ou DES no ataque e no dano."
+   ],
+   "neu": [
+    "neural {}",
+    "Ao acertar, pode exigir salvaguarda de SAB (CD = número): +1d4 psíquico e amedrontado até o começo do próximo turno dele."
+   ],
+   "pen": [
+    "penetrante {}",
+    "Gastando essa munição, se acertar, o mesmo ataque também vale contra uma criatura a até 4,5 m atrás do alvo."
+   ],
+   "pic": [
+    "perfurante {}",
+    "Antes de atacar, pode somar até o número ao ataque para subtraí-lo do dano se acertar."
+   ],
+   "pcl": [
+    "célula de energia",
+    "Funciona com células de energia."
+   ],
+   "rap": [
+    "disparo rápido {}",
+    "No lugar do ataque, descarrega num alvo só, gastando essa munição: salvaguarda de DES (CD 8 + bônus de ataque) ou sofre os dados de dano em dobro; com vantagem, se for no alcance longo."
+   ],
+   "rch": [
+    "alcance",
+    "+1,5 m de alcance."
+   ],
+   "rel": [
+    "recarga {}",
+    "Tantos disparos até recarregar com ação ou ação bônus e uma mão livre."
+   ],
+   "ret": [
+    "retorno",
+    "Volta à mão depois do arremesso."
+   ],
+   "shk": [
+    "chocante {}",
+    "Ao acertar, pode exigir salvaguarda de DES (CD = número): +1d4 elétrico e chocado até o fim do próximo turno dele."
+   ],
+   "sil": [
+    "silenciosa",
+    "Atirar escondido não o revela na hora: faz Furtividade contra a Percepção dos alvos para continuar escondido."
+   ],
+   "smr": [
+    "inteligente ({})",
+    "Usa a DES e o bônus de proficiência da própria arma, entre parênteses, no lugar dos seus."
+   ],
+   "son": [
+    "sonora {}",
+    "Ao acertar, pode exigir salvaguarda de CON (CD = número): +1d4 sônico e surdo até o fim do próximo turno dele."
+   ],
+   "str": [
+    "Força {}",
+    "Desvantagem nos ataques se não tiver essa FOR. Usar com as duas mãos uma arma de uma mão baixa o número um degrau."
+   ],
+   "mod": [
+    "modal",
+    "Ao interagir com objetos, troca entre as armas indicadas."
+   ],
+   "swi": [
+    "alternável ({})",
+    "Ao interagir com objetos, troca para o dano entre parênteses."
+   ],
+   "thr": [
+    "arremesso",
+    "Pode ser arremessada, com o mesmo atributo do corpo a corpo."
+   ],
+   "two": [
+    "duas mãos",
+    "Exige as duas mãos."
+   ],
+   "ver": [
+    "versátil ({})",
+    "Com as duas mãos, causa o dano entre parênteses."
+   ],
+   "vic": [
+    "viciosa {}",
+    "Cada dado de dano que sair no máximo soma o número ao dano."
+   ],
+   "rck": [
+    "imprudente {}",
+    ""
+   ],
+   "spc": [
+    "especial",
+    ""
+   ]
+  },
+  "armaduras": {
+   "Absorptive": [
+    "absorvente {}",
+    "Reduz o dano de armas no número (mínimo 1 de dano)."
+   ],
+   "Agile": [
+    "ágil {}",
+    "A sua DES passa a ser o número, se for menor."
+   ],
+   "Anchor": [
+    "âncora",
+    "Com uma ação, finca ou recolhe o escudo: fincado, dá cobertura de um quarto (leve), meia (médio) ou três quartos (pesado) em vez de CA."
+   ],
+   "Avoidant": [
+    "evasiva {}",
+    "A margem de crítico contra você diminui no número."
+   ],
+   "Barbed": [
+    "farpada ({})",
+    "Ao agarrar ou manter agarrado, causa o dano entre parênteses + mod. de FOR."
+   ],
+   "Bulky": [
+    "volumosa",
+    "Desvantagem em Furtividade que dependa do som."
+   ],
+   "Charging": [
+    "acumuladora {}",
+    "Ao sofrer dano, ganha uma carga (até o número) por 1 minuto; o próximo acerto corpo a corpo soma as cargas ao dano."
+   ],
+   "Concealing": [
+    "ocultadora",
+    "Vantagem em Furtividade que dependa da visão."
+   ],
+   "Cumbersome": [
+    "desajeitada",
+    "-1,5 m de deslocamento."
+   ],
+   "Gauntleted": [
+    "com manoplas ({})",
+    "Ataques desarmados causam o dano entre parênteses + mod. de FOR."
+   ],
+   "Imbalanced": [
+    "desequilibrada",
+    "Ao sofrer um crítico, perde a reação e o bônus do escudo contra o próximo ataque, até o começo do seu próximo turno."
+   ],
+   "Impermeable": [
+    "impermeável",
+    "Funciona como traje ambiental, de voo e aquático."
+   ],
+   "Insulated": [
+    "isolada {}",
+    "Em salvaguardas contra dano de íon ou elétrico, um d20 abaixo do número conta como o número."
+   ],
+   "Interlocking": [
+    "encaixável {}",
+    "Com um aliado a até 1,5 m que tenha outro igual, os dois usam a reação para unir os escudos: o número soma na CA de ambos."
+   ],
+   "Lambent": [
+    "luminosa",
+    "Com ação bônus, acende ou apaga: ilumina 1,5 m e mais 1,5 m de penumbra, com desvantagem em Furtividade visual."
+   ],
+   "Lightweight": [
+    "leve",
+    "Pesa metade."
+   ],
+   "Magnetic": [
+    "magnética {}",
+    "Quem erra um ataque corpo a corpo por até o bônus do escudo faz teste de FOR (CD = número) ou fica com a arma presa nele."
+   ],
+   "Obscured": [
+    "mascarada",
+    "Sensores e câmeras têm desvantagem para notar você."
+   ],
+   "Obtrusive": [
+    "chamativa",
+    "Desvantagem em Furtividade que dependa da visão."
+   ],
+   "Powered": [
+    "motorizada {}",
+    "A sua FOR passa a ser o número, se for menor."
+   ],
+   "Reactive": [
+    "reativa {}",
+    "Quem acerta você enfrenta o número a mais na CA no próximo ataque dele antes do seu próximo turno."
+   ],
+   "Regulated": [
+    "regulada",
+    "Dado de dano de arma que sai no máximo contra você é rolado de novo."
+   ],
+   "Reinforced": [
+    "reforçada",
+    "Salto em distância de até 0,3 m × o dobro da FOR; em altura, 0,3 m × (3 + o dobro do mod. de FOR)."
+   ],
+   "Responsive": [
+    "responsiva {}",
+    "Quem erra você por até o bônus do escudo enfrenta o número a mais na CA no próximo ataque."
+   ],
+   "Rigid": [
+    "rígida",
+    "Soma só metade do mod. de DES às salvaguardas de DES."
+   ],
+   "Silent": [
+    "silenciosa",
+    "Vantagem em Furtividade que dependa do som."
+   ],
+   "Spiked": [
+    "com espinhos ({})",
+    "Ao empurrar ou derrubar com o escudo, causa o dano entre parênteses + mod. de FOR."
+   ],
+   "Steadfast": [
+    "firme",
+    "Vantagem em testes e salvaguardas de FOR para não ser movido."
+   ],
+   "Strength": [
+    "Força {}",
+    "-3 m de deslocamento se não tiver essa FOR."
+   ],
+   "Versatile": [
+    "versátil {}",
+    "Com as duas mãos, o número soma na CA."
+   ]
+  }
+ }
+}

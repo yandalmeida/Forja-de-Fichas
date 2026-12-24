@@ -11,7 +11,7 @@ AQUI=os.path.dirname(os.path.abspath(__file__));os.makedirs(os.path.join(AQUI,'d
 LIVROS={'PHB'}
 # conteúdo expandido (EC, "Expanded Content" do sw5e.com): entra por tipo, conforme os textos em português ficam prontos.
 # Na base, o que não é do livro básico leva 'livro' (no site vira o pacote opcional sw5e_ec).
-EXPANDIDO={'especies':{'EC'},'antecedentes':{'EC'},'talentos':{'EC','WH'},'poderes':{'EC'},'manobras':{'EC'},'arquetipos':{'EC'},'classe':{'EC'}}
+EXPANDIDO={'especies':{'EC'},'antecedentes':{'EC'},'talentos':{'EC','WH'},'poderes':{'EC'},'manobras':{'EC'},'arquetipos':{'EC'},'classe':{'EC'},'equipamento':{'EC','WH'}}
 def do_tipo(s,tipo):return fonte(s) in LIVROS|EXPANDIDO.get(tipo,set())
 def marca_livro(s):return {} if fonte(s) in LIVROS else {'livro':fonte(s)}
 
@@ -262,35 +262,61 @@ def kg(lb):return round(num(lb)*0.45,1)
 def alcance_txt(t):
     m=re.search(r'range (\d+)/(\d+)',str(t or ''))
     return f"{metros(m.group(1))}/{metros(m.group(2))}" if m else ''
+# na fonte, algumas propriedades vêm só como "sim" (o número está no texto) e o alcance vem pela metade: completa pelo texto
+NUM_PROP={'str':'Strength','dex':'Dexterity','bur':'Burst','rap':'Rapid','pen':'Penetrating','rel':'Reload','bru':'Brutal','ken':'Keen','shk':'Shocking','dis':'Disintegrate','bri':'Bright'}
+MODOS={'bo_rifle':['blaster_rifle','techstaff'],'iws':['blaster_rifle','grenade_launcher','sniper_rifle'],'saberstaff':['doublesaber','techstaff']}
+def completa_props(pr,txt):
+    pr=dict(pr)
+    for p_,nome_ in NUM_PROP.items():
+        if pr.get(p_) is True:
+            m=re.search(nome_+r' (\d+)',txt)
+            if m:pr[p_]=int(m.group(1))
+            elif p_ in('str','dex'):pr.pop(p_)   # nem o texto diz quanto: não inventa exigência
+    if pr.get('dou') is True:
+        m=re.search(r'Double \((?:\[\[/r )?(\d+d\d+)',txt);pr['dou']=m.group(1) if m else True
+    m=re.search(r'\(range (\d+)/(\d+)\)',txt)
+    return pr,(f"{metros(m.group(1))}/{metros(m.group(2))}" if m else '')
 base['equipamento']={'armas':{},'armaduras':{},'itens':{}};textos['equipamento']={}
 for arq in sorted(glob.glob(os.path.join(SRC,'blasters','**','*.json'),recursive=True)+glob.glob(os.path.join(SRC,'vibroweapons','**','*.json'),recursive=True)+glob.glob(os.path.join(SRC,'lightweapons','**','*.json'),recursive=True)):
     d=le(arq);s_=d['system']
-    if fonte(s_) not in LIVROS or not s_.get('weaponType'):continue
+    if not do_tipo(s_,'equipamento') or not s_.get('weaponType'):continue
     wt=s_['weaponType'];m=re.match(r'(simple|martial|exotic)(B|VW|LW)$',wt)
     if not m:continue
     dm=pyval(s_.get('damage')) or {};pr=pyval(s_.get('properties')) or {}
     partes=dm.get('parts') or [];dado=re.sub(r'\s*\+\s*@mod','',str(partes[0][0])).strip() if partes else ''
     tipo=DANO.get(str(partes[0][1]).lower(),'cinético') if partes else 'cinético'
     pr={k:v for k,v in pr.items() if v not in (None,False)}
-    alc=alcance_txt(pr.get('pcl') or pr.get('thr') or '') or (f"{metros(pr['ran'])}" if isinstance(pr.get('ran'),(int,float)) else '')
+    pr,alc_txt=completa_props(pr,limpa(s_.get('description')))
+    alc=alcance_txt(pr.get('pcl') or pr.get('thr') or '') or alc_txt or (f"{metros(pr['ran'])}" if type(pr.get('ran')) in (int,float) and pr['ran']>=5 else '')
+    if not dado:tipo=''   # lança-granadas e armas modulares: o dano é o da munição ou do modo
     k=chave(d['name'])
-    if re.search(r'\((burst|rapid)\)\s*$',d['name'],re.I):continue   # modo de disparo de outra arma: vira propriedade dela
-    base['equipamento']['armas'][k]={'nome':d['name'],'cat':CAT_ARMA[m.group(1)],'grupo':GRUPO[m.group(2)],'dado':dado,'tipo':tipo,
+    modo=re.search(r'\s*\((burst|rapid)\)\s*$',d['name'],re.I)
+    if modo:   # modo de disparo de outra arma: vira propriedade dela. Arma automática só existe nos modos: usa o rajada (ou metade dos dados do rápido)
+        nome_base=d['name'][:modo.start()];k=chave(nome_base);atual=base['equipamento']['armas'].get(k)
+        if fonte(s_) in LIVROS or os.path.exists(re.sub(r'-(burst|rapid)\.json$','.json',arq)) or (atual and modo.group(1).lower()=='rapid'):continue
+        d={**d,'name':nome_base}
+        if modo.group(1).lower()=='rapid':dado=re.sub(r'^(\d+)d',lambda m:f'{max(1,int(m.group(1))//2)}d',dado)
+    if 'smr' in pr:dado=re.sub(r'\s*\+\s*\d+$','',dado)   # o +DES da arma inteligente está na propriedade
+    base['equipamento']['armas'][k]={**marca_livro(s_),**({'modos':MODOS[k]} if k in MODOS else {}),'nome':d['name'],'cat':CAT_ARMA[m.group(1)],'grupo':GRUPO[m.group(2)],'dado':dado,'tipo':tipo,
         'props':{p_:(v if not isinstance(v,bool) else True) for p_,v in pr.items()},'alcance':alc,'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
     textos['equipamento'][k]={'nome':d['name'],'tipo':'arma'}
 for arq in sorted(glob.glob(os.path.join(SRC,'armor','**','*.json'),recursive=True)):
     d=le(arq);s_=d['system']
-    if fonte(s_) not in LIVROS:continue
+    if not do_tipo(s_,'equipamento'):continue
     ar=pyval(s_.get('armor')) or {};k=chave(d['name'])
-    base['equipamento']['armaduras'][k]={'nome':d['name'],'ca':int(ar.get('value') or 10),'tipo':{'light':'l','medium':'m','heavy':'p','shield':'e'}.get(ar.get('type'),'l'),
+    pa={p_:v for p_,v in (pyval(s_.get('properties')) or {}).items() if v}
+    for p_ in pa:   # número que só está no texto
+        m=re.search(p_+r' (\d+)',limpa(s_.get('description')))
+        if pa[p_] is True and m:pa[p_]=int(m.group(1))
+    base['equipamento']['armaduras'][k]={**marca_livro(s_),'nome':d['name'],'props':pa,'ca':int(ar.get('value') or 10),'tipo':{'light':'l','medium':'m','heavy':'p','shield':'e'}.get(ar.get('type'),'l'),
         'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight')),'furt':s_.get('stealth') in (True,'True'),'forca':int(num(s_.get('strength'),0))}
     textos['equipamento'][k]={'nome':d['name'],'tipo':'armadura'}
-for pasta in ['adventuringgear','kits','ammo','explosives','gamingsets','implements','musicalinstruments']:
+for pasta in ['adventuringgear','kits','ammo','explosives','gamingsets','implements','musicalinstruments','consumables']:
     for arq in sorted(glob.glob(os.path.join(SRC,pasta,'**','*.json'),recursive=True)):
         d=le(arq);s_=d['system']
-        if fonte(s_) not in LIVROS:continue
+        if not do_tipo(s_,'equipamento') or (pasta=='consumables' and fonte(s_) in LIVROS):continue
         k=chave(d['name'])
-        base['equipamento']['itens'][k]={'nome':d['name'],'grupo':{'adventuringgear':'equipamento','kits':'kit','ammo':'munição','explosives':'explosivo','gamingsets':'jogo','implements':'implemento','musicalinstruments':'instrumento'}[pasta],'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
+        base['equipamento']['itens'][k]={**marca_livro(s_),'nome':d['name'],'grupo':{'consumables':'consumível','adventuringgear':'equipamento','kits':'kit','ammo':'munição','explosives':'explosivo','gamingsets':'jogo','implements':'implemento','musicalinstruments':'instrumento'}[pasta],'preco':int(num(s_.get('price'))),'kg':kg(s_.get('weight'))}
         textos['equipamento'][k]={'nome':d['name'],'tipo':'item','texto':limpa(s_.get('description'))[:700]}
 
 # ---------- opções de combate: manobras, formas de sabre, estilos e maestrias de luta ----------

@@ -77,28 +77,35 @@ for k,p in base.get('poderes',{}).items():
     PODERES[k]={'n':P.get('nome',p['nome']),'nv':p['nv'],'esc':p['escola'],'t':p['tempo'],'a':p['alcance'],'dur':p['duracao'],'conc':p['conc'],
         'kind':p['kind'],'dado':p['dado'],'tipo':p['tipo'],'up':p['up'],'res':P.get('r',''),**pacote(p),**({'req':P.get('req') or p['req']} if (P.get('req') or p['req']) else {})}
 # equipamento: propriedades das armas do SW5e em português; as que o motor de D&D já entende viram chaves dele (WPROPS)
-PROP_PT={'rel':'recarga {}','two':'duas mãos','str':'Força {}','pcl':'célula de energia','bur':'rajada','rap':'disparo rápido','lgt':'leve',
-  'fin':'acuidade','lum':'luminosa','dex':'Destreza {}','hid':'oculta','aut':'automática','thr':'arremesso','dou':'dupla','rch':'alcance',
-  'ver':'versátil ({})','hvy':'pesada','fix':'fixa','spc':'especial','ret':'retorno','pen':'penetrante','dgd':'disfarçada','ilk':'em brasa','spz':'atordoante'}
+PROPRIEDADES=pt.get('propriedades',{'armas':{},'armaduras':{}})   # nome e explicação de cada propriedade (pt/propriedades.json)
 PROP_MOTOR={'lgt':'leve','hvy':'pesada','two':'duas','ver':'versatil','rch':'alcance','thr':'arremesso','pcl':'municao','rel':'recarga'}
+PROP_PT={k:v[0] for k,v in PROPRIEDADES['armas'].items()}
+def props_arm_txt(pr):
+    out=[]
+    for k,v in pr.items():
+        t=PROPRIEDADES['armaduras'].get(k,[k])[0]
+        out.append(t.format(v) if not isinstance(v,bool) else t.replace(' {}','').replace(' ({})',''))
+    return ', '.join(out)
+DANO_PROP={'acid':'ácido','cold':'frio','fire':'fogo','lightning':'elétrico','kinetic':'cinético','energy':'energia'}
 def props_txt(pr):
     out=[]
     for k,v in pr.items():
         if k=='ran':continue
         t=PROP_PT.get(k)
         if not t:continue
+        if isinstance(v,str):v=re.sub(r'[a-z]{4,}',lambda m:DANO_PROP.get(m.group(0),m.group(0)),v)
         out.append(t.format(v) if '{}' in t and not isinstance(v,bool) else t.replace(' {}','').replace(' ({})',''))
     return ', '.join(out)
 PT_EQ=pt.get('equipamento',{})
 nome_eq=lambda k,v:(PT_EQ.get(k) or {}).get('nome') or (faltas.append('equipamento '+k) or v['nome'])
 EQ=base.get('equipamento',{'armas':{},'armaduras':{},'itens':{}})
-ARMAS={k:{'n':nome_eq(k,a),'cat':a['cat'],'grupo':a['grupo'],'dado':a['dado'],'tipo':a['tipo'],
-          'flag':'r' if a['grupo']=='blaster' or 'pcl' in a['props'] else 'f' if ('fin' in a['props'] or 'dex' in a['props']) else '',
+ARMAS={k:{**pacote(a),**({'modos':a['modos']} if a.get('modos') else {}),**({'r':PT_EQ[k]['r']} if PT_EQ.get(k,{}).get('r') else {}),'n':nome_eq(k,a),'pp':[p for p in a['props'] if p in PROP_PT],'cat':a['cat'],'grupo':a['grupo'],'dado':a['dado'],'tipo':a['tipo'],
+          'flag':'r' if a['grupo']=='blaster' or ('pcl' in a['props'] and a['alcance']) else 'f' if ('fin' in a['props'] or 'dex' in a['props']) else '',
           'props':[PROP_MOTOR[p] for p in a['props'] if p in PROP_MOTOR],'ptxt':props_txt(a['props']),
           'pc':sorted(p for p in a['props'] if p in ('fin','dex','hvy','spc','two','str','aut')),'alc':a['alcance'],'preco':a['preco'],'kg':a['kg'],
           **({'ver':a['props']['ver']} if isinstance(a['props'].get('ver'),str) else {})} for k,a in EQ['armas'].items()}
-ARMADURAS={k:{'n':nome_eq(k,a),'ca':a['ca'],'tipo':a['tipo'],'preco':a['preco'],'kg':a['kg'],'furt':a['furt']} for k,a in EQ['armaduras'].items()}
-ITENS={k:{'n':nome_eq(k,a),'r':(PT_EQ.get(k) or {}).get('r',''),'grupo':a['grupo'],'preco':a['preco'],'kg':a['kg']} for k,a in EQ['itens'].items()}
+ARMADURAS={k:{**pacote(a),'n':nome_eq(k,a),**({'ptxt':props_arm_txt(a['props']),'pp':list(a['props'])} if a.get('props') else {}),'ca':a['ca'],'tipo':a['tipo'],'preco':a['preco'],'kg':a['kg'],'furt':a['furt']} for k,a in EQ['armaduras'].items()}
+ITENS={k:{**pacote(a),'n':nome_eq(k,a),'r':(PT_EQ.get(k) or {}).get('r',''),'grupo':a['grupo'],'preco':a['preco'],'kg':a['kg']} for k,a in EQ['itens'].items()}
 BGS={}
 for k,b in base['antecedentes'].items():
     P=texto(k,'antecedente '+k) or {}
@@ -193,9 +200,10 @@ for g,tab in (('ARMAS',ARMAS),('ARMADURAS',ARMADURAS),('ITENS',ITENS)):BASICO['E
 # quanto cada pacote traz, para a tela dizer antes de baixar o arquivo
 CONTA={}
 for nome_,tab in (('espécies',EXTRA['RACAS']),('antecedentes',EXTRA['BGS']),('arquétipos',{k+a:x for k,c in EXTRA['CLASSES'].items() for a,x in c['sub'].items()}),('talentos',EXTRA['TALENTOS']),
-    ('poderes',EXTRA['PODERES']),('manobras',EXTRA['OPCOES'].get('manobras',{})),('opções de classe',EXTRA['OPCOES'].get('classe',{}))):
+    ('poderes',EXTRA['PODERES']),('manobras',EXTRA['OPCOES'].get('manobras',{})),('opções de classe',EXTRA['OPCOES'].get('classe',{})),('armas',EXTRA['EQUIP']['ARMAS']),('armaduras e escudos',EXTRA['EQUIP']['ARMADURAS']),('itens',EXTRA['EQUIP']['ITENS'])):
     for x in tab.values():CONTA.setdefault(x['pk'],{}).setdefault(nome_,0);CONTA[x['pk']][nome_]+=1
 BASICO['EXTRAS']=CONTA
+BASICO['PROPS']={'ARMAS':{k:[v[0].replace(' {}','').replace(' ({})',''),v[1]] for k,v in PROPRIEDADES['armas'].items() if v[1]},'ARMADURAS':{k:[v[0].replace(' {}','').replace(' ({})',''),v[1]] for k,v in PROPRIEDADES['armaduras'].items()}}
 compacto=lambda d:json.dumps(d,ensure_ascii=False,separators=(',',':'))
 js=('/* sw5e.js */\n/* SW5e (adaptação de fãs do D&D 5e para Star Wars, sw5e.com): livro básico. GERADO por ferramentas/sw5e/gera.py; não edite à mão.\n'
     '   Números e nomes vêm do sistema SW5e para Foundry VTT (licença GPL-3.0); os textos são resumos próprios em português. */\n'

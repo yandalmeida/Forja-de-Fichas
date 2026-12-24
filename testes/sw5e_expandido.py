@@ -109,6 +109,27 @@ with sync_playwright() as p:
     g.evaluate("location.hash='#tomo/classes/sw_guardiao'"); W(400); ok('Holocron: 14 arquétipos no Guardião, com o livro marcado',g.locator('.hc-arq').count()==14 and 'Conteúdo expandido' in g.inner_text('.hc-arqs'))
     g.locator('.hc-arq').nth(5).locator('summary').click(); g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_arquetipos.png'),full_page=True)
 
+    # ---------- leva 4: armas, armaduras e itens ----------
+    ok('catálogo: 80 armas (EC), 63 armas, 12 armaduras e 123 itens (WH)',E("(q=>[q('ARMAS','ec'),q('ARMAS','wh'),q('ARMADURAS','wh'),q('ITENS','wh'),q('ITENS','ec')])((t,l)=>Object.values(SW5E.EQUIP[t]).filter(x=>x.pk===l).length)")==[80,63,12,123,39])
+    ok('equipamento novo: nome e texto em português',E(r"['ARMAS','ARMADURAS','ITENS'].flatMap(t=>Object.values(SW5E.EQUIP[t])).filter(x=>x.pk).every(x=>x.n&&!/\b(you|your|the|with|damage|and|range|saving|kinetic|energy)\b|undefined|\{\}|True/i.test([x.n,x.ptxt,x.r].join(' ')))"))
+    ok('arma sem dado de dano explica de onde ele vem',E("Object.values(SW5E.EQUIP.ARMAS).filter(a=>a.pk&&!a.dado).every(a=>a.r)"),E("Object.values(SW5E.EQUIP.ARMAS).filter(a=>a.pk&&!a.dado&&!a.r).map(a=>a.n)"))
+    ok('toda propriedade de arma e armadura tem explicação',E("['ARMAS','ARMADURAS'].every(t=>Object.values(SW5E.EQUIP[t]).every(x=>(x.pp||[]).every(p=>['spc','rck'].includes(p)||SW5E.PROPS[t][p])))"),E("['ARMAS','ARMADURAS'].flatMap(t=>Object.values(SW5E.EQUIP[t]).flatMap(x=>(x.pp||[]).filter(p=>!SW5E.PROPS[t][p])))"))
+    tem=lambda packs,k:E(f"(f=>[swArmasDe(f).some(([x])=>x==='{k}'),armDoModo(f).some(([x])=>x==='sw_beskar_weave_armor'),swEscudosDe(f).some(([x])=>x==='quadanium_heavy_shield')])({{sis:'2014',mundo:'sw5e',packs:{packs}}})")
+    ok('sem os pacotes, nada de novo nas listas',tem(['sw5e'],'bo_rifle')==[False]*3)
+    ok('expandido libera a bo-rifle, mas não o que é do Submundo',tem(['sw5e','sw5e_ec'],'bo_rifle')==[True,False,False])
+    ok('Submundo libera armaduras e escudos',tem(['sw5e','sw5e_wh'],'bo_rifle')==[False,True,True])
+    E("fichas.ec1.armas=[];fichas.ec1.packs=['sw5e'];cur='ec1';tab='combate';location.hash='#ficha';renderFicha()"); W(300)
+    loja=lambda:E("swLojaItens().map(x=>x.n)")
+    a=loja(); E("fichas.ec1.packs=['sw5e','sw5e_ec','sw5e_wh']"); d=loja()
+    ok('loja: muda com os pacotes da ficha','Bo-rifle' not in a and 'Bo-rifle' in d and 'Camtono' in d and len(d)-len(a)==80+63+12+123+39,[len(a),len(d)])
+    ok('loja: nenhum item repetido por nome entre as armas',E("(L=>L.filter((n,i)=>L.indexOf(n)!==i))(Object.values(SW_ARMAS).map(a=>a.n))")==[],E("(L=>L.filter((n,i)=>L.indexOf(n)!==i))(Object.values(SW_ARMAS).map(a=>a.n))"))
+    m=E("(f=>swArmasDaFicha(SW_ARMAS.bo_rifle,f).map(x=>[x.nome,x.dado,x.flag]))(fichas.ec1)")
+    ok('bo-rifle entra na ficha com os dois modos',len(m)==2 and m[0][1]=='1d8' and m[0][2]=='r' and m[1][2]!='r',m)
+    g.evaluate("location.hash='#tomo/equipamento'"); W(400)
+    g.evaluate("location.hash='#tomo/equipamento/a_nervebaton'"); W(400); tx=g.inner_text('#v-tomo')
+    ok('Holocron: arma nova com livro e propriedades explicadas',all(t in tx for t in ['Bastão nervoso','Submundo','neural 13']) and 'amedrontado' in tx,tx[:300])
+    g.screenshot(path=os.path.join(SAIDA,'sw5e_expandido_arma.png'))
+
     # ---------- celular ----------
     g.set_viewport_size({'width':390,'height':800}); E("w=swNovoRascunho();location.hash='#nova'"); W(500); g.click(chave); W(300)
     ok('celular: o interruptor cabe na tela',g.evaluate("document.documentElement.scrollWidth<=innerWidth"))

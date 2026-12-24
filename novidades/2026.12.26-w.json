@@ -1,0 +1,15 @@
+{
+ "data": "2026-12-24",
+ "titulo": "SW5e: armas e equipamento do conteúdo expandido",
+ "novo": [
+  "Com o Conteúdo expandido ou o Submundo ligados, a ficha de SW5e ganha 143 armas, 12 armaduras e escudos e 162 itens: munições, explosivos, trajes, kits, instrumentos e mais.",
+  "Armas que mudam de forma, como a bo-rifle, entram na ficha com uma linha para cada modo."
+ ],
+ "melhor": [
+  "O Holocron explica o que faz cada propriedade das armas e armaduras.",
+  "A Loja e a lista de equipamento mostram só o que é dos livros que a ficha usa."
+ ],
+ "corrigido": [
+  "Armas de projéteis do SW5e agora mostram também o alcance longo."
+ ]
+}

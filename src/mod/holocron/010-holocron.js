@@ -66,14 +66,14 @@ function verbetes() {
   }
   const E = S.EQUIP || { ARMAS: {}, ARMADURAS: {}, ITENS: {} };
   for (const [id, a] of Object.entries(E.ARMAS)) {
-    L.push({ sec: 'equipamento', id: 'a_' + id, n: a.n, sub: `${GRUPO_ARMA[a.grupo]} ${a.cat} · ${a.dado} ${a.tipo}`, texto: a.ptxt, corpo: () => armaHTML(a) });
+    L.push({ sec: 'equipamento', id: 'a_' + id, n: a.n, sub: `${GRUPO_ARMA[a.grupo]} ${a.cat} · ${swDanoTxt(a)}`, livro: a.pk, texto: a.ptxt, corpo: () => armaHTML(a) });
   }
   for (const [id, a] of Object.entries(E.ARMADURAS)) {
     const sub = a.tipo === 'e' ? `Escudo · +${a.ca} na CA` : `Armadura ${TIPO_ARMADURA[a.tipo]} · CA ${a.ca}`;
-    L.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, texto: '', corpo: () => armaduraHTML(a) });
+    L.push({ sec: 'equipamento', id: 'd_' + id, n: a.n, sub, livro: a.pk, texto: a.ptxt || '', corpo: () => armaduraHTML(a) });
   }
   for (const [id, it] of Object.entries(E.ITENS)) {
-    L.push({ sec: 'equipamento', id: 'i_' + id, n: it.n, sub: 'Item · ' + creditos(it.preco), texto: it.r, corpo: () => itemHTML(it) });
+    L.push({ sec: 'equipamento', id: 'i_' + id, n: it.n, sub: (it.grupo ? it.grupo[0].toUpperCase() + it.grupo.slice(1) : 'Item') + ' · ' + creditos(it.preco), livro: it.pk, texto: it.r, corpo: () => itemHTML(it) });
   }
   /* bestiário: os inimigos do SW5e (o mesmo do modo SW5e na mesa, srdm em 50-oficina/080-monstros.js), em módulo à parte */
   if (bestiarioPronto) {
@@ -194,21 +194,29 @@ function poderHTML(p) {
 function armaHTML(a) {
   return fatos([
     ['Tipo', `${GRUPO_ARMA[a.grupo]} ${a.cat}`],
-    ['Dano', `${a.dado} ${a.tipo}`],
+    ['Dano', swDanoTxt(a)],
     ['Propriedades', esc(a.ptxt)],
     ['Alcance', esc(a.alc || '')],
     ['Preço', creditos(a.preco)],
     ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
-  ]);
+  ]) + (a.r ? `<p>${esc(a.r)}</p>` : '') + propriedadesHTML(a.pp, 'ARMAS');
+}
+/* o que cada propriedade da arma ou da armadura faz (SW5E.PROPS, de ferramentas/sw5e/pt/propriedades.json) */
+function propriedadesHTML(chaves, tabela) {
+  const textos = ((window.SW5E.PROPS || {})[tabela]) || {};
+  const linhas = (chaves || []).map(k => textos[k]).filter(p => p && p[1]);
+  if (!linhas.length) return '';
+  return '<h2>Propriedades</h2>' + linhas.map(([n, t]) => `<div class="hc-car"><div><b>${esc(n[0].toUpperCase() + n.slice(1))}</b><p>${esc(t)}</p></div></div>`).join('');
 }
 function armaduraHTML(a) {
   return fatos([
     ['Tipo', a.tipo === 'e' ? 'Escudo' : 'Armadura ' + TIPO_ARMADURA[a.tipo]],
     ['CA', a.tipo === 'e' ? '+' + a.ca : a.ca + (a.tipo === 'l' ? ' + DES' : a.tipo === 'm' ? ' + DES (até 2)' : '')],
+    ['Propriedades', esc(a.ptxt || '')],
     ['Furtividade', a.furt ? 'desvantagem' : ''],
     ['Preço', creditos(a.preco)],
     ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
-  ]);
+  ]) + propriedadesHTML(a.pp, 'ARMADURAS');
 }
 function itemHTML(it) {
   return fatos([['Preço', creditos(it.preco)], ['Peso', it.kg ? String(it.kg).replace('.', ',') + ' kg' : '']]) + `<p>${esc(it.r || '')}</p>`;
