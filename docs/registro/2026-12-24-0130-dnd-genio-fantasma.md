@@ -1,1 +1,1 @@
-- 24/12 01:30 · conta 2 · Presságio no ataque, Ira do Gênio e Lamentos do Túmulo (2026.12.26-s).
+- 24/12 01:30 · conta 2 · Presságio no ataque, Ira do Gênio e Lamentos do Túmulo (2026.12.26-t).
