@@ -350,6 +350,16 @@ with sync_playwright() as p:
       const f=norm({...clone(fichas.feras),id:'adv',sis:'2024',classes:[{c:'mago',n:3,sk:'adivinhacao'}],pressagio:[4,17]});
       const bt=botoesExtrasDoRecurso(f,{id:'pressagio',n:'Presságio'},1);return JSON.stringify([a&&a.id,b,bt])})()"""))
     ok('Presságio em outra criatura: o token guarda o valor (efeito pres)', r[0] == 'p1' and r[1] is None, r)
+    r = json.loads(E("""(()=>{const g=norm({...clone(fichas.feras),id:'gen',sis:'2014',classes:[{c:'bruxo',n:5,sk:'tce14_genio'}],esc:{genio:['efreeti']}});
+      const c=calc(g);const d=DMGX(g,c).find(x=>x.id==='genio');const sem=norm({...clone(fichas.feras),id:'gen2',sis:'2014',classes:[{c:'bruxo',n:5,sk:'tce14_genio'}]});
+      return JSON.stringify([d&&d.e,d&&d.tp,c.pb,!!DMGX(sem,calc(sem)).find(x=>x.id==='genio'),!!SIT.genio.t])})()"""))
+    ok('Ira do Gênio: + proficiência do tipo do gênio, 1×/turno; sem gênio escolhido, nada', r[0] == str(r[2]) and r[1] == 'fogo' and r[3] is False and r[4] is True, r)
+    r = json.loads(E("""(()=>{const s=SES;const t=norm({...clone(fichas.feras),id:'fan',sis:'2014',classes:[{c:'ladino',n:5,sk:'tce14_fantasma'}],res:{}});
+      fichas.fan=t;save(t);openFicha('fan');const rec=recursoPorNome(t,['Lamentos do Túmulo']);
+      lamentoMarca(t,{id:'EU'},['A1']);const a=lamentoPode();
+      const n=norm({...clone(fichas.feras),id:'nfa',sis:'2014',classes:[{c:'ladino',n:5,sk:'phb14_ladrao'}]});CB.lamento=null;lamentoMarca(n,{id:'EU'},['A1']);const b=!!CB.lamento;
+      CB.lamento=null;return JSON.stringify([!!rec,rec&&rec.max>0,a,b])})()"""))
+    ok('Lamentos do Túmulo (Fantasma): depois do Furtivo fica disponível; outros ladinos não', r == [True, True, True, False], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

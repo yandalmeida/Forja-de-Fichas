@@ -161,7 +161,12 @@ const G=[
   ['eletrico','Elétrico (azul ou bronze)',1,'Afinidade Elemental com dano elétrico.'],
   ['fogo','Fogo (latão, ouro ou vermelho)',1,'Afinidade Elemental com dano de fogo.'],
   ['veneno','Veneno (verde)',1,'Afinidade Elemental com dano de veneno.'],
-  ['frio','Frio (prata ou branco)',1,'Afinidade Elemental com dano de frio.']]}
+  ['frio','Frio (prata ou branco)',1,'Afinidade Elemental com dano de frio.']]},
+ {id:'genio',n:'Tipo de Gênio',cls:'bruxo',sub:/(^|_)genio$/,v:'*',qtd:[[1,1]],dica:'Define o dano da Ira do Gênio (1× por turno, ao acertar: + bônus de proficiência) e as magias extras.',o:[
+  ['dao','Dao (terra)',1,'Ira do Gênio com dano de concussão.'],
+  ['djinni','Djinni (ar)',1,'Ira do Gênio com dano trovejante.'],
+  ['efreeti','Efreeti (fogo)',1,'Ira do Gênio com dano de fogo.'],
+  ['marid','Marid (água)',1,'Ira do Gênio com dano de frio.']]}
 ];
 const qtdDe=(g,n,sk)=>{if(typeof g.qtd==='function')return g.qtd(n,sk);let r=0;g.qtd.forEach(([l,v])=>{if(n>=l)r=v});if(g.qtdSub&&g.qtdSub.re.test(sk||'')&&n>=g.qtdSub.lv)r++;return r};
 return{G,qtdDe}})();

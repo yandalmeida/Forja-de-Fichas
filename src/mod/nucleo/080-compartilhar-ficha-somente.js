@@ -128,6 +128,7 @@ function sitAplica(p, q) {
     if (o.efx && z.efx && src) efeitoExtraAplica(o, z.efx, src, p.alvos.slice());
     if (o.id === 'maodano' && o.medico && src && p.alvos.length)
       condPede(p.alvos.slice(), ['envenenado'], 'Toque do Médico', { src: src.id, n: 1, q: 'fim', anc: 'src' });
+    if (o.id === 'furtivo') lamentoMarca(f, src, p.alvos); // Lamentos do Túmulo (40-ficha/192)
     if (o.id === 'manobra' && z.mn) {
       const M = MAN_SV.find(x => x.k === z.mn),
         gr = p.alvos.filter(id => {

@@ -143,3 +143,9 @@ escolher o tipo de dragão), tabela do Surto (só mostra o d100) e Presságio pa
   Presságio em outros (2026.12.26-q): `pressagioEmOutro(valor)` (botões 🔮 no recurso, alvo marcado) põe efeito `pres` (novo no `efMonta`);
   `pressagioDoToken(t)` troca o d20 da próxima salvaguarda em `svRolaMon` (criaturas do mestre) e na salvaguarda do jogador (mod/mesa/900) e tira o efeito.
   Falta: Presságio em ataques e testes de outras criaturas (só salvaguardas por enquanto).
+- Parte 8 (2026.12.26-r): Presságio também no ataque (`pressagioDoToken(src)` em `rollD20`, 090-dados; testes testes/mesa.py).
+  Ira do Gênio: escolha `genio` (dao/djinni/efreeti/marid) em escolhas.js e entrada `genio` no `DMGX` (+ proficiência, `tp` do gênio,
+  1×/turno em `SIT`); só ataques com arma (magias de ataque ficam de fora por enquanto). Lamentos do Túmulo (ladino Fantasma):
+  `lamentoMarca` em `sitAplica` quando o Furtivo entra, `lamentoPode`/`lamentoDoTumulo` + botão 👻 no dano (outra criatura marcada a até
+  9 m do primeiro alvo, metade dos dados do Furtivo, necrótico, gasta o recurso).
+  Falta: Ira do Gênio em ataques mágicos; Amigo da Morte (17º); Vingador Implacável (aviso); testes de atributo com Presságio.

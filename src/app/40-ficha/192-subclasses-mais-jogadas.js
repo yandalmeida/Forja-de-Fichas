@@ -404,6 +404,37 @@ function investidaArcana(f) {
   if (SES) sesAvisoTxt('✨ ' + esc(tx));
 }
 
+/* Lamentos do Túmulo (ladino Fantasma, Tasha, 3º): logo depois do Ataque Furtivo, outra criatura a até 9 m do primeiro alvo sofre
+   dano necrótico igual a metade dos dados do Furtivo (para cima). Usos = DES por descanso longo (recurso do catálogo).
+   sitAplica (mod/nucleo/080) guarda em CB.lamento quem foi acertado; o botão aparece no dano (show, 090-dados). */
+function lamentoMarca(f, src, alvos) {
+  if (!f || !src || !alvos.length || !ehSub(f, 'ladino', 'fantasma', 3, 3)) return;
+  CB.lamento = { src: src.id, primeiro: alvos[0], ts: Date.now() };
+}
+function lamentoPode() {
+  const f = F();
+  const L = CB.lamento;
+  if (!f || !L || Date.now() - L.ts > 120000 || !ehSub(f, 'ladino', 'fantasma', 3, 3)) return false;
+  const r = recursoPorNome(f, ['Lamentos do Túmulo']);
+  return !!r && (+(f.res || {})[r.id] || 0) < r.max;
+}
+function lamentoDoTumulo() {
+  const f = F();
+  const L = CB.lamento;
+  if (!lamentoPode()) return;
+  const primeiro = MP.toks.get(L.primeiro);
+  const alvos = [...MP.alvos].map(id => MP.toks.get(id)).filter(t => t && t.id !== L.primeiro && t.id !== L.src);
+  if (alvos.length !== 1 || !primeiro)
+    return toast2('Marque (🎯) uma outra criatura a até 9 m de ' + (primeiro ? nomeVisto(primeiro) : 'quem você acertou') + '.');
+  if (tokMetros(primeiro, alvos[0]) > 9.01) return toast2('Essa criatura está a mais de 9 m do primeiro alvo.');
+  const dados = Math.ceil(Math.ceil(nvCl(f, 'ladino') / 2) / 2);
+  const r = rollExpr(dados + 'd6');
+  gastaRecurso(recursoPorNome(f, ['Lamentos do Túmulo']).id);
+  CB.lamento = null;
+  danoDe(L.src, alvos[0].id, r.total, 'necrótico', 'Lamentos do Túmulo');
+  show({ label: '👻 Lamentos do Túmulo', total: r.total, det: esc(r.det + ' necrótico em ' + nomeVisto(alvos[0])), mudo: true });
+}
+
 /* Santuário Crepuscular (clérigo Crepúsculo, Canalizar Divindade, 2º): esfera de 9 m por 1 minuto; quem termina o turno nela ganha
    1d6 + nível de clérigo de PV temporários (ou encerra amedrontado/enfeitiçado). Aqui: aplica na hora aos aliados a até 9 m;
    nos turnos seguintes, toque de novo (sem gastar) pelo botão "Usar de novo" do santuário. */
@@ -572,6 +603,9 @@ Object.assign(act, {
   espurso() {
     espiritoDoUrso();
   },
+  lamento() {
+    lamentoDoTumulo();
+  },
   pressagiooutro(b) {
     pressagioEmOutro(+b.dataset.v);
   },
@@ -625,4 +659,4 @@ Object.assign(act, {
     santuarioCrepuscular(b.dataset.v === '1');
   }
 });
-/* exported pressagioEmOutro, pressagioDoToken, magiaDeGuerra, investidaArcana, golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */
+/* exported lamentoMarca, lamentoPode, pressagioEmOutro, pressagioDoToken, magiaDeGuerra, investidaArcana, golpeMisticoMarca, golpeMisticoVale, curaDoUnicornio, sintoniaTotemica, sintoniaDoUrsoAtrapalha, sintoniaDaAguiaVoa, sintoniaDoLoboAlvos, inspEmCombate, inspDefesaOpcao, tipoSomaPrimeiro, afinidadeElemental, totemDoLoboAjuda, totemDaAguiaProtege, esculpirMagias, pressagioRola, pressagioLivres, pressagioGasta, nomeDoPressagio, iraDaTempestadeOpcao, surtoSelvagem, botoesExtrasDoRecurso */

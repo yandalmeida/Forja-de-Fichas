@@ -416,6 +416,14 @@ function show(r) {
       d.innerHTML = `<button class="btn sm" data-a="bidano">✨ Somar Inspiração ao dano (${esc(bd.bi)})</button>`;
       el.appendChild(d);
     }
+    // Lamentos do Túmulo (ladino Fantasma): depois do Ataque Furtivo, dano necrótico em outra criatura perto (40-ficha/192)
+    if (SES && r.aplica && typeof lamentoPode === 'function' && lamentoPode()) {
+      const d = document.createElement('div');
+      d.className = 'row';
+      d.style.cssText = 'justify-content:center;margin-top:8px';
+      d.innerHTML = '<button class="btn sm" data-a="lamento">👻 Lamentos do Túmulo (marque outra criatura)</button>';
+      el.appendChild(d);
+    }
     // Sintonia Totêmica do Lobo: depois de acertar em fúria, ação bônus para derrubar (40-ficha/192)
     if (SES && r.aplica && typeof sintoniaDoLoboAlvos === 'function' && sintoniaDoLoboAlvos().length) {
       const d = document.createElement('div');

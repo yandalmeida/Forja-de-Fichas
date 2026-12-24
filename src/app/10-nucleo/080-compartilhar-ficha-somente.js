@@ -425,6 +425,7 @@ const SIT = {
   colosso: { t: 1, ferido: 1 },
   terrivel: { t: 1 },
   temiveis: { t: 1 },
+  genio: { t: 1 },
   maodano: { t: 1 },
   planar: { t: 1 },
   presa: { t: 1 },
@@ -908,6 +909,11 @@ function DMGX(f, c) {
   if (skDe(f, 'bardo') === 'espadas' && (r = res('insp')) && r.roll)
     add({ id: 'floreio', n: 'Floreio de Lâmina', e: r.roll, gasta: 'insp', q: 'gasta 1 Inspiração de Bardo ao rolar o dano e desliga sozinho' });
   if (skDe(f, 'bruxo') === 'laminamaldita') add({ id: 'hexblade', n: 'Maldição da Lâmina', e: String(c.pb), q: 'contra o alvo amaldiçoado' });
+  // Ira do Gênio (bruxo Gênio, Tasha): 1×/turno ao acertar um ataque, + proficiência do tipo do gênio escolhido (escolhas.js, grupo genio)
+  if (/(^|_)genio$/.test(skDe(f, 'bruxo') || '')) {
+    const tipo = { dao: 'concussão', djinni: 'trovejante', efreeti: 'fogo', marid: 'frio' }[((f.esc || {}).genio || [])[0]];
+    if (tipo) add({ id: 'genio', n: 'Ira do Gênio', e: String(c.pb), tp: tipo, q: '1×/turno, ao acertar · ' + tipo });
+  }
   if ((inv('golpe24') || inv('golpe')) && c.pact)
     add({
       id: 'sobren',
