@@ -611,6 +611,105 @@ function achaClasseNoBloco(S, todos, pega, cls) {
   }
   return cls;
 }
+function tituloEhAEspecie(C, z) {
+  return (
+    C.race &&
+    z.t &&
+    piDistancia(
+      tiraAcentos(z.t).replace(/[^a-z]/g, ''),
+      tiraAcentos(C.race.v)
+        .split(' ')
+        .pop()
+        .replace(/[^a-z]/g, '')
+    ) < 3
+  );
+}
+function siglaDaMoeda(b) {
+  return /^(ouro|pecas de ouro|po|gold|gp)$/.test(b)
+    ? 'gp'
+    : /^(prata|pecas de prata|silver|sp)$/.test(b)
+      ? 'sp'
+      : /^(cobre|pecas de cobre|copper|cp)$/.test(b)
+        ? 'cp'
+        : /^(platina|pecas de platina|platinum|pp)$/.test(b)
+          ? 'pp'
+          : '';
+}
+function leMagiasDaSecao(D, ORD, busca, L) {
+  const o = ORD.findIndex(x => busca.includes(x)),
+    d = busca.match(/(\d)\s*[ºo°]?\s*(?:circulo|nivel)|(?:circulo|nivel|level)\s*(\d)|(\d)(?:st|nd|rd|th)/),
+    n = /truque|cantrip/.test(busca) ? 0 : o >= 0 ? o + 1 : d ? +(d[1] || d[2] || d[3]) : null;
+  L.forEach(q =>
+    q.t.split(/\n/).forEach(l => {
+      const m = l.replace(/^[\s•*·–-]+/, '').match(/^(?:\(([A-Za-zÀ-ú]{2,6})\)\s*)?([^(\[]+)/);
+      (m && n == null && /,/.test(m[2]) ? m[2].split(',') : [m && m[2]]).forEach(x => {
+        if (x && x.trim().length > 2) D.mag.push({ s: m[1] || '', n: x.trim().replace(/[.:]$/, ''), nv: n });
+      });
+    })
+  );
+}
+function linhasQueSobraram(usa, ca, z) {
+  return z.L.filter(
+    q =>
+      !usa.has(q) &&
+      !(
+        z === ca.z &&
+        !tiraAcentos(q.t)
+          .replace(/d20/g, '')
+          .replace(new RegExp('\\b(' + [...PERICIAS.map(x => tiraAcentos(x[1])), ...Object.keys(PERICIAS_NO_PDF)].join('|') + ')\\b', 'g'), '')
+          .replace(/\b(for|str|des|dex|con|int|sab|wis|car|cha|mod|save|salv|st)\b/g, '')
+          .match(/[a-z]/)
+      )
+  );
+}
+function rotuloETexto(t, r) {
+  return r
+    ? r.replace(/[\s.:;]+$/, '') +
+        ': ' +
+        t
+          .slice(r.length)
+          .replace(/^[\s.:;–-]+/, '')
+          .replace(/\t/g, ' · ')
+    : t.replace(/^([^.:\n\t]{2,48}?(?:\([^)]*\))?)\.\s+/, '$1: ').replace(/\t/g, ' · ');
+}
+function leMoedasNaOrdem(S, put) {
+  {
+    const mo = S.map(z => z.t)
+      .join('\n')
+      .match(/moedas?\s+de\s+ouro,\s*prata\s+e\s+cobre[^\n]*?(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*$/im);
+    if (mo) {
+      put('po', mo[1]);
+      put('pp', mo[2]);
+      put('pc', mo[3]);
+    }
+  }
+}
+function leTabelaDeAtributosDoBloco(D, ca, put) {
+  {
+    const TK = D.t.filter(i => i.p === ca.q.p).flatMap(i => numerosDaLinha(i)),
+      AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
+    if (TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && AL.some(x => Math.abs(x.i.y - z.y) < 3)))
+      AL.forEach(({ i, a }) => {
+        const px = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 60);
+        D.marca[a + 'saveprof'] = TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && Math.abs(z.y - i.y) < 3 && z.x > i.x && z.x < px) ? 1 : 0;
+      });
+    leAtributoDaTabela(put, TK, AL);
+  }
+}
+function procuraRotuloNoBloco(todos, usa, re, so) {
+  const r = new RegExp('^(?:' + re + ')\\s*(?:[.:]\\s*|\\s(?=[+\\d]))(\\S[\\s\\S]*)$', 'i'),
+    r2 = new RegExp('^(?:' + re + ')\\s*[.:]?$', 'i');
+  for (const o of todos) {
+    if ((so && o.z !== so) || usa.has(o.q)) continue;
+    const m = o.q.rot && r2.test(o.q.rot) ? [0, o.q.t.slice(o.q.rot.length).trim()] : o.q.t.match(r);
+    if (m && !m[1]) continue;
+    if (m) {
+      usa.add(o.q);
+      return { v: m[1].replace(/\t/g, ' ').trim(), ...o };
+    }
+  }
+  return null;
+}
 /* ficha escrita como bloco de estatísticas (Homebrewery, GM Binder, documento próprio): "Rótulo. valor", tabela de atributos e seções com título */
 function piBloco(D) {
   if (!D.t.length) return false;
@@ -660,20 +759,7 @@ function piBloco(D) {
   });
   const todos = S.flatMap(z => z.L.map(q => ({ z, q }))),
     usa = new Set(),
-    pega = (re, so) => {
-      const r = new RegExp('^(?:' + re + ')\\s*(?:[.:]\\s*|\\s(?=[+\\d]))(\\S[\\s\\S]*)$', 'i'),
-        r2 = new RegExp('^(?:' + re + ')\\s*[.:]?$', 'i');
-      for (const o of todos) {
-        if ((so && o.z !== so) || usa.has(o.q)) continue;
-        const m = o.q.rot && r2.test(o.q.rot) ? [0, o.q.t.slice(o.q.rot.length).trim()] : o.q.t.match(r);
-        if (m && !m[1]) continue;
-        if (m) {
-          usa.add(o.q);
-          return { v: m[1].replace(/\t/g, ' ').trim(), ...o };
-        }
-      }
-      return null;
-    };
+    pega = (re, so) => procuraRotuloNoBloco(todos, usa, re, so);
   const ca = pega('classe de armadura|armou?r class|c\\.?a\\.?|ac'),
     pv = ca && pega('pontos de vida(?: m[aá]ximos)?|pv(?: m[aá]ximos?)?|(?:max(?:imum)? )?hit points|hp');
   if (!ca || !pv) return false;
@@ -702,16 +788,7 @@ function piBloco(D) {
       if (v && !C[k]) C[k] = { n: n || k, v, r: '' };
     };
   /* atributos: o valor fica embaixo do nome; ao lado dele, modificador e salvaguarda */
-  {
-    const TK = D.t.filter(i => i.p === ca.q.p).flatMap(i => numerosDaLinha(i)),
-      AL = TK.map(i => ({ i, a: ATRIBUTOS.find(a => NOMES_DOS_ATRIBUTOS_NO_PDF[a].includes(tiraAcentos(i.s).replace(/[.:]/g, '').trim())) })).filter(x => x.a);
-    if (TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && AL.some(x => Math.abs(x.i.y - z.y) < 3)))
-      AL.forEach(({ i, a }) => {
-        const px = Math.min(...AL.filter(z => Math.abs(z.i.y - i.y) < 3 && z.i.x > i.x + 2).map(z => z.i.x), i.x + 60);
-        D.marca[a + 'saveprof'] = TK.some(z => /^[✅✔✓☑●★]/.test(z.s) && Math.abs(z.y - i.y) < 3 && z.x > i.x && z.x < px) ? 1 : 0;
-      });
-    leAtributoDaTabela(put, TK, AL);
-  }
+  leTabelaDeAtributosDoBloco(D, ca, put);
   if (ATRIBUTOS.filter(a => C[a]).length < 4) return false;
   const nome =
     ca.z.t ||
@@ -782,16 +859,7 @@ function piBloco(D) {
     const fe = pega('ferramentas?|tools?');
     if (fe) put('tools', fe.v);
   }
-  {
-    const mo = S.map(z => z.t)
-      .join('\n')
-      .match(/moedas?\s+de\s+ouro,\s*prata\s+e\s+cobre[^\n]*?(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*$/im);
-    if (mo) {
-      put('po', mo[1]);
-      put('pp', mo[2]);
-      put('pc', mo[3]);
-    }
-  }
+  leMoedasNaOrdem(S, put);
   {
     const PK = x => PERICIAS_NO_PDF[soLetrasENumeros(x)] || (PERICIAS.find(z => tiraAcentos(z[1]) === tiraAcentos(x).trim()) || [])[0];
     leCaixaMarcada(D, ca, put, PK);
@@ -815,15 +883,7 @@ function piBloco(D) {
     put('spellattackbonus', (cd.z.t.match(/(?:acerto|ataque|attack|hit)\D{0,12}(\+\d+)/i) || [])[1]);
   }
   /* seções */
-  const rot = (t, r) =>
-    r
-      ? r.replace(/[\s.:;]+$/, '') +
-        ': ' +
-        t
-          .slice(r.length)
-          .replace(/^[\s.:;–-]+/, '')
-          .replace(/\t/g, ' · ')
-      : t.replace(/^([^.:\n\t]{2,48}?(?:\([^)]*\))?)\.\s+/, '$1: ').replace(/\t/g, ' · ');
+  const rot = (t, r) => rotuloETexto(t, r);
   let nw = 0,
     ne = 0;
   D.mag = [];
@@ -833,18 +893,7 @@ function piBloco(D) {
     const busca = tiraAcentos(z.t),
       u = z.t.match(/(\d+)\s*\/\s*(\d+)/);
     if (u) D.usos.push({ t: busca, a: +u[1], b: +u[2] });
-    let L = z.L.filter(
-      q =>
-        !usa.has(q) &&
-        !(
-          z === ca.z &&
-          !tiraAcentos(q.t)
-            .replace(/d20/g, '')
-            .replace(new RegExp('\\b(' + [...PERICIAS.map(x => tiraAcentos(x[1])), ...Object.keys(PERICIAS_NO_PDF)].join('|') + ')\\b', 'g'), '')
-            .replace(/\b(for|str|des|dex|con|int|sab|wis|car|cha|mod|save|salv|st)\b/g, '')
-            .match(/[a-z]/)
-        )
-    );
+    let L = linhasQueSobraram(usa, ca, z);
     if (L.length)
       L = L.filter(q => {
         const m = q.t.trim().length < 60 &&
@@ -887,17 +936,7 @@ function piBloco(D) {
       !/metam|\b(cd|dc)\b/.test(busca) &&
       L.filter(q => q.t.length < 75).length > L.length * 0.7
     ) {
-      const o = ORD.findIndex(x => busca.includes(x)),
-        d = busca.match(/(\d)\s*[ºo°]?\s*(?:circulo|nivel)|(?:circulo|nivel|level)\s*(\d)|(\d)(?:st|nd|rd|th)/),
-        n = /truque|cantrip/.test(busca) ? 0 : o >= 0 ? o + 1 : d ? +(d[1] || d[2] || d[3]) : null;
-      L.forEach(q =>
-        q.t.split(/\n/).forEach(l => {
-          const m = l.replace(/^[\s•*·–-]+/, '').match(/^(?:\(([A-Za-zÀ-ú]{2,6})\)\s*)?([^(\[]+)/);
-          (m && n == null && /,/.test(m[2]) ? m[2].split(',') : [m && m[2]]).forEach(x => {
-            if (x && x.trim().length > 2) D.mag.push({ s: m[1] || '', n: x.trim().replace(/[.:]$/, ''), nv: n });
-          });
-        })
-      );
+      leMagiasDaSecao(D, ORD, busca, L);
       return;
     }
     if (
@@ -922,15 +961,7 @@ function piBloco(D) {
             put('cp', n[2] || '0');
             return;
           }
-          const m = /^(ouro|pecas de ouro|po|gold|gp)$/.test(b)
-            ? 'gp'
-            : /^(prata|pecas de prata|silver|sp)$/.test(b)
-              ? 'sp'
-              : /^(cobre|pecas de cobre|copper|cp)$/.test(b)
-                ? 'cp'
-                : /^(platina|pecas de platina|platinum|pp)$/.test(b)
-                  ? 'pp'
-                  : '';
+          const m = siglaDaMoeda(b);
           if (m) put(m, v);
           else {
             put('eqname' + ne, e[0]);
@@ -963,16 +994,7 @@ function piBloco(D) {
         put('wpn' + nw + 'notes', (pr ? pr[1] + '. ' : '') + q.t.slice(nm.length + 2).trim());
         return false;
       });
-    const esSec =
-      C.race &&
-      z.t &&
-      piDistancia(
-        tiraAcentos(z.t).replace(/[^a-z]/g, ''),
-        tiraAcentos(C.race.v)
-          .split(' ')
-          .pop()
-          .replace(/[^a-z]/g, '')
-      ) < 3;
+    const esSec = tituloEhAEspecie(C, z);
     if (z === ca.z || esSec || /^(tracos|caracteristicas|habilidades)( d[aeo]s? .*)?$/.test(busca)) L = L.filter(q => leLinhaDeTraco(D, rot, q));
     if (!L.length) return;
     const tx = L.map(q => rot(q.t, q.rot)).join('\n');

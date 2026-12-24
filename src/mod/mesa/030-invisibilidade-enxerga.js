@@ -1343,6 +1343,84 @@ function comecaPinca() {
   const [a, b] = [...MAPA.ptr.values()];
   MAPA.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) };
 }
+/* a ferramenta aberta (área, seleção, gatilho, passagem, muro, nota, desenho, névoa) usa o toque; true = usou */
+function ferramentaAperta(e) {
+  if (MAPA.aoe && MAPA.ptr.size === 1) {
+    if (MAPA.aoe.f === 'linha' && !MAPA.aoe.tok) MAPA.aoe.fix = false;
+    posicionaArea(pontoNoMapa(e.clientX, e.clientY));
+    MAPA.aoe.arr = true;
+    return true;
+  }
+  if (MAPA.ptr.size === 1 && (MAPA.selTool || e.shiftKey) && !MAPA.murAb && !MAPA.fogAb && !MAPA.areaAb && !MAPA.desAb && !MAPA.regua) {
+    const w = pontoNoMapa(e.clientX, e.clientY),
+      tk = e.target.closest('.tok'),
+      k = tk ? 'tk:' + tk.dataset.tok : selecaoObjEm(w);
+    if (e.shiftKey && k) {
+      selecaoTog(k);
+      MAPA.ptr.delete(e.pointerId);
+      return true;
+    }
+    if (MAPA.selTool) {
+      if (k && MAPA.msel.has(k)) {
+        MAPA.gd = { w0: w, moved: false, it: selecaoEncaixe() };
+        return true;
+      }
+      if (k && !MAPA.msel.has(k)) {
+        MAPA.msel = new Set([k]);
+        desenhaSelecao();
+        MAPA.gd = { w0: w, moved: false, it: selecaoEncaixe() };
+        return true;
+      }
+      MAPA.sb = { a: w, b: w, add: e.shiftKey };
+      desenhaSelecao();
+      return true;
+    }
+  }
+  if (MAPA.ptr.size === 1 && MAPA.gatAb && SESSAO.souMestre && !e.target.closest('.tok')) {
+    MAPA.ptr.delete(e.pointerId);
+    gatilhoAperta(pontoNoMapa(e.clientX, e.clientY));
+    return true;
+  }
+  if (MAPA.ptr.size === 1 && MAPA.tpAb && SESSAO.souMestre && !e.target.closest('.tok')) {
+    MAPA.ptr.delete(e.pointerId);
+    passagemAperta(pontoNoMapa(e.clientX, e.clientY));
+    return true;
+  }
+  if (MAPA.ptr.size === 1 && MAPA.murAb && SESSAO.souMestre) {
+    muroAperta(pontoNoMapa(e.clientX, e.clientY));
+    desenhaMapaMuros();
+    return true;
+  }
+  if (MAPA.ptr.size === 1 && MAPA.notaAb && !e.target.closest('.nota')) {
+    const w = pontoNoMapa(e.clientX, e.clientY);
+    MAPA.ptr.delete(e.pointerId);
+    notaNova(w);
+    return true;
+  }
+  if (MAPA.ptr.size === 1 && MAPA.desAb) {
+    const w = pontoNoMapa(e.clientX, e.clientY);
+    if (MAPA.desF === 'bor') {
+      MAPA.dd = { bor: true };
+      desApagaEm(w);
+    } else MAPA.dd = { k: MAPA.desF || 'livre', pts: [[Math.round(w.x), Math.round(w.y)]], b: w };
+    desenhaMapaObjetos();
+    return true;
+  }
+  if (MAPA.ptr.size === 1 && MAPA.areaAb && !MAPA.regua && !MAPA.fogAb) {
+    const w = pontoNoMapa(e.clientX, e.clientY);
+    MAPA.ad = { a: w, b: w };
+    desenhaMapaObjetos();
+    return true;
+  }
+  if (MAPA.ptr.size === 1 && MAPA.fogAb && SESSAO.souMestre && !MAPA.regua) {
+    const w = pontoNoMapa(e.clientX, e.clientY);
+    MAPA.fd = { a: w, b: w, pin: MAPA.fogFer.f === 'pin' };
+    if (MAPA.fd.pin) mapaNevoaPinta(w);
+    desenhaMapaNevoa();
+    return true;
+  }
+  return false;
+}
 function mapaAperta(e) {
   if (e.target.closest('.mpov')) return;
   const forca = e.button === 1 || (e.button === 0 && (e.ctrlKey || e.metaKey || MAPA.espaco));
@@ -1372,80 +1450,7 @@ function mapaAperta(e) {
     }
     return;
   }
-  if (MAPA.aoe && MAPA.ptr.size === 1) {
-    if (MAPA.aoe.f === 'linha' && !MAPA.aoe.tok) MAPA.aoe.fix = false;
-    posicionaArea(pontoNoMapa(e.clientX, e.clientY));
-    MAPA.aoe.arr = true;
-    return;
-  }
-  if (MAPA.ptr.size === 1 && (MAPA.selTool || e.shiftKey) && !MAPA.murAb && !MAPA.fogAb && !MAPA.areaAb && !MAPA.desAb && !MAPA.regua) {
-    const w = pontoNoMapa(e.clientX, e.clientY),
-      tk = e.target.closest('.tok'),
-      k = tk ? 'tk:' + tk.dataset.tok : selecaoObjEm(w);
-    if (e.shiftKey && k) {
-      selecaoTog(k);
-      MAPA.ptr.delete(e.pointerId);
-      return;
-    }
-    if (MAPA.selTool) {
-      if (k && MAPA.msel.has(k)) {
-        MAPA.gd = { w0: w, moved: false, it: selecaoEncaixe() };
-        return;
-      }
-      if (k && !MAPA.msel.has(k)) {
-        MAPA.msel = new Set([k]);
-        desenhaSelecao();
-        MAPA.gd = { w0: w, moved: false, it: selecaoEncaixe() };
-        return;
-      }
-      MAPA.sb = { a: w, b: w, add: e.shiftKey };
-      desenhaSelecao();
-      return;
-    }
-  }
-  if (MAPA.ptr.size === 1 && MAPA.gatAb && SESSAO.souMestre && !e.target.closest('.tok')) {
-    MAPA.ptr.delete(e.pointerId);
-    gatilhoAperta(pontoNoMapa(e.clientX, e.clientY));
-    return;
-  }
-  if (MAPA.ptr.size === 1 && MAPA.tpAb && SESSAO.souMestre && !e.target.closest('.tok')) {
-    MAPA.ptr.delete(e.pointerId);
-    passagemAperta(pontoNoMapa(e.clientX, e.clientY));
-    return;
-  }
-  if (MAPA.ptr.size === 1 && MAPA.murAb && SESSAO.souMestre) {
-    muroAperta(pontoNoMapa(e.clientX, e.clientY));
-    desenhaMapaMuros();
-    return;
-  }
-  if (MAPA.ptr.size === 1 && MAPA.notaAb && !e.target.closest('.nota')) {
-    const w = pontoNoMapa(e.clientX, e.clientY);
-    MAPA.ptr.delete(e.pointerId);
-    notaNova(w);
-    return;
-  }
-  if (MAPA.ptr.size === 1 && MAPA.desAb) {
-    const w = pontoNoMapa(e.clientX, e.clientY);
-    if (MAPA.desF === 'bor') {
-      MAPA.dd = { bor: true };
-      desApagaEm(w);
-    } else MAPA.dd = { k: MAPA.desF || 'livre', pts: [[Math.round(w.x), Math.round(w.y)]], b: w };
-    desenhaMapaObjetos();
-    return;
-  }
-  if (MAPA.ptr.size === 1 && MAPA.areaAb && !MAPA.regua && !MAPA.fogAb) {
-    const w = pontoNoMapa(e.clientX, e.clientY);
-    MAPA.ad = { a: w, b: w };
-    desenhaMapaObjetos();
-    return;
-  }
-  if (MAPA.ptr.size === 1 && MAPA.fogAb && SESSAO.souMestre && !MAPA.regua) {
-    const w = pontoNoMapa(e.clientX, e.clientY);
-    MAPA.fd = { a: w, b: w, pin: MAPA.fogFer.f === 'pin' };
-    if (MAPA.fd.pin) mapaNevoaPinta(w);
-    desenhaMapaNevoa();
-    return;
-  }
+  if (ferramentaAperta(e)) return;
   if (MAPA.ptr.size === 2) {
     comecaPinca();
     return;
@@ -1562,6 +1567,37 @@ function arrastaToken(e, longe) {
     mandaParaMesa('mv', { id: token.id, x: token.x, y: token.y });
   }
 }
+/* muro, desenho, área e névoa acompanham o dedo; true = usou */
+function ferramentaMove(e) {
+  if (MAPA.wd) {
+    MAPA.wd.b = encaixaPonto(pontoNoMapa(e.clientX, e.clientY));
+    desenhaMapaMuros();
+    return true;
+  }
+  if (MAPA.dd) {
+    const w = pontoNoMapa(e.clientX, e.clientY);
+    if (MAPA.dd.bor) desApagaEm(w);
+    else if (MAPA.dd.k === 'livre') {
+      const L = MAPA.dd.pts[MAPA.dd.pts.length - 1];
+      if (Math.hypot(w.x - L[0], w.y - L[1]) > 4 / (MAPA.vw.z || 1) && MAPA.dd.pts.length < 1500) MAPA.dd.pts.push([Math.round(w.x), Math.round(w.y)]);
+    } else MAPA.dd.b = w;
+    desenhaMapaObjetos();
+    return true;
+  }
+  if (MAPA.ad) {
+    MAPA.ad.b = pontoNoMapa(e.clientX, e.clientY);
+    desenhaMapaObjetos();
+    return true;
+  }
+  if (MAPA.fd) {
+    const w = pontoNoMapa(e.clientX, e.clientY);
+    if (MAPA.fd.pin) mapaNevoaPinta(w, MAPA.fd.b);
+    MAPA.fd.b = w;
+    desenhaMapaNevoa();
+    return true;
+  }
+  return false;
+}
 function mapaMove(e) {
   const p = MAPA.ptr.get(e.pointerId);
   if (!p) return;
@@ -1584,33 +1620,7 @@ function mapaMove(e) {
   }
   const longe = Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 5;
   if (longe) clearTimeout(MAPA.lp);
-  if (MAPA.wd) {
-    MAPA.wd.b = encaixaPonto(pontoNoMapa(e.clientX, e.clientY));
-    desenhaMapaMuros();
-    return;
-  }
-  if (MAPA.dd) {
-    const w = pontoNoMapa(e.clientX, e.clientY);
-    if (MAPA.dd.bor) desApagaEm(w);
-    else if (MAPA.dd.k === 'livre') {
-      const L = MAPA.dd.pts[MAPA.dd.pts.length - 1];
-      if (Math.hypot(w.x - L[0], w.y - L[1]) > 4 / (MAPA.vw.z || 1) && MAPA.dd.pts.length < 1500) MAPA.dd.pts.push([Math.round(w.x), Math.round(w.y)]);
-    } else MAPA.dd.b = w;
-    desenhaMapaObjetos();
-    return;
-  }
-  if (MAPA.ad) {
-    MAPA.ad.b = pontoNoMapa(e.clientX, e.clientY);
-    desenhaMapaObjetos();
-    return;
-  }
-  if (MAPA.fd) {
-    const w = pontoNoMapa(e.clientX, e.clientY);
-    if (MAPA.fd.pin) mapaNevoaPinta(w, MAPA.fd.b);
-    MAPA.fd.b = w;
-    desenhaMapaNevoa();
-    return;
-  }
+  if (ferramentaMove(e)) return;
   if (MAPA.pinch && MAPA.ptr.size === 2 && !MAPA.trava) {
     const [a, b] = [...MAPA.ptr.values()],
       d = Math.hypot(a.x - b.x, a.y - b.y),
