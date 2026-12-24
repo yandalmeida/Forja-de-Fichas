@@ -200,3 +200,18 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   `sv` vira entrada de salvaguarda com `conta.dc` em `monstroInvocado`; `ataqueDoInvocado` separado). Animar Mortos: `mortosAnimadosHTML`/
   `mortosAnimadosCria` (mod/mesa/150; SRDMON `srd_skeleton`/`srd_zombie`, 1 + 2 por círculo acima do 3º, tokens com `animDe`/`animSrc`,
   sem concentração) e `act.animamortos`. Testes em magias_mesa.
+- Leva 3 (2026.12.27-m): novo `40-ficha/198-subclasses-de-2024.js`. `danoDaSubclasseNaMagia` (substitui a chamada de `afinidadeElemental`
+  no `dm` de mod/ficha/161 e a chama dentro): Evocação Fortalecida (+INT em evocação de mago, 10º) e Alma Radiante (+CAR em radiante
+  ou fogo, Celestial 6º; o 1×/turno de 2024 fica com quem joga). `truquePotente` em `danoComSalvaguarda` (metade no sucesso de truque;
+  o meio dano no erro de truque de ataque de 2024 ainda não). `caDasFormasDoCirculo` em `caDaForma` (055: CA da fera no mínimo 13 + SAB,
+  Lua 2024). Lâminas Psíquicas (Lâmina da Alma, chave `alma`): `laminasPsiquicas`/`sincronizaLaminasPsiquicas` (chamada em
+  `desenhaFicha`) põem duas armas `psi: 1` em `ficha.armas` (1d6 e 1d4 psíquico, acuidade e arremesso). Passo das Sombras (`passoDasSombras`,
+  botão no recurso `ki`: ação bônus, `comecaTeleporte` 18 m e efeito `aa`/`uma`). Artes das Sombras: Escuridão na lista da Sombra
+  de 2024 (regras.js) e `RECURSO_MAGIA.escuridao = 'ki'`. Destruição Inspiradora (`destruicaoInspiradora`, botão no `canal_p` da Glória de
+  2024: 2d8 + nível divididos por igual entre aliados a até 9 m). Presença Zelosa (`presencaZelosa`, recurso `sb_zel`: até 10 aliados a 18 m
+  com `aa` e `sm` até o seu próximo turno). Resiliência Celestial (`resilienciaCelestial`, no fim de `act.curto`/`act.longo`).
+  Botões: `botoesDaSubclasseNoRecurso`, chamada no fim de `botoesExtrasDoRecurso` (192). A Aura de Proteção Natural dos Anciões já
+  funcionava pelo texto (`publicaAuras` + `defesasNoTexto`). Testes em subclasses_mesa.
+  Ainda da leva 3: Campo Protetor (Guerreiro Psíquico), Sintonia Elemental e Explosão Elemental (Elementos), Restaurar Equilíbrio e
+  Bastião da Lei (Mecânico), Invocar Duplicidade (Enganação), Dança, Táticas Defensivas e Presa Superior (Caçador), Raízes Golpeadoras
+  (Árvore do Mundo), Fuga Nebulosa (Arquifada), Combatente Clarividente (Grande Antigo), Dobrar a Sorte (Selvagem).

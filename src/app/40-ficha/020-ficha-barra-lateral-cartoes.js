@@ -1070,6 +1070,7 @@ function desenhaFicha() {
     return;
   }
   aplicaTema(ficha);
+  sincronizaLaminasPsiquicas(ficha); // Lâmina da Alma (40-ficha/198)
   const contas = calcula(ficha);
   if (ficha.pv.atual > contas.pv) ficha.pv.atual = contas.pv;
   if (!HISTORICO_DA_FICHA.u[ficha.id] || Date.now() - ultimaEdicao > 1500) HISTORICO_DA_FICHA.u[ficha.id] = retratoDaFicha(ficha);

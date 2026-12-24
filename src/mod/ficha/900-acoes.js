@@ -459,6 +459,7 @@ Object.assign(act, {
     });
     mostraAviso('Descanso curto: espaços de pacto e recursos de descanso curto recuperados. Gaste dados de vida para curar.');
     liderInspirador(); // 40-ficha/065
+    resilienciaCelestial(); // 40-ficha/198
   },
   longo() {
     mudaFicha(ficha => {
@@ -502,6 +503,7 @@ Object.assign(act, {
     }
     exaustaoAposDescansoLongo();
     liderInspirador();
+    resilienciaCelestial(); // 40-ficha/198
     mostraAviso('Descanso longo: PV, dados de vida, magias e recursos restaurados.');
   },
   lvl() {

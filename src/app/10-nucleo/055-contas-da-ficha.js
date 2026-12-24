@@ -296,8 +296,10 @@ function caDaForma({ ficha, m, auto, transformacao }, ca) {
   }
   const fera = ficha.forma && window.BESTAS && window.BESTAS[ficha.forma.i];
   if (!fera) return ca;
-  auto.push('Forma Selvagem (' + fera[0] + '): CA ' + fera[3]);
-  return +fera[3] || ca;
+  // Formas do Círculo (druida da Lua de 2024): no mínimo 13 + SAB (40-ficha/198)
+  const caDaFera = typeof caDasFormasDoCirculo === 'function' ? caDasFormasDoCirculo(ficha, { m }, +fera[3] || ca) : +fera[3] || ca;
+  auto.push('Forma Selvagem (' + fera[0] + '): CA ' + caDaFera + (caDaFera !== +fera[3] ? ' (Formas do Círculo: 13 + SAB)' : ''));
+  return caDaFera;
 }
 
 function caNaConta(conta, vestida, caPesada) {

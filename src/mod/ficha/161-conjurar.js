@@ -239,7 +239,8 @@ function efeitoNosAliados({ magia, token, ef, efC, efM }) {
 /* o dano que acompanha uma salvaguarda, para o painel do mapa rolar */
 function danoComSalvaguarda({ nv, ficha, d, dm }) {
   if (!dm) return null;
-  return { expr: dm, tipo: (d && d.tipo) || '', metade: metadeNoSucesso(nv, d && d.n, d), mg: 1, ig: defesasIgnoradas(ficha, { mag: 1 }) };
+  const metade = metadeNoSucesso(nv, d && d.n, d) || truquePotente(ficha, nv); // Truque Potente (40-ficha/198)
+  return { expr: dm, tipo: (d && d.tipo) || '', metade, mg: 1, ig: defesasIgnoradas(ficha, { mag: 1 }) };
 }
 
 /* magia de área com o mapa aberto: começa a mira. true = a área cuida do resto */
@@ -354,7 +355,7 @@ function preparaEfeitoDaMagia(conj) {
     efQ: (ef && ef.quando) || 'falha',
     st: conta,
     efM,
-    dm: afinidadeElemental(ficha, contas, doLivro, danoDaMagia(magia, doLivro, contas, conta, nivel)), // Afinidade Elemental (40-ficha/192)
+    dm: danoDaSubclasseNaMagia(ficha, contas, doLivro, magia, danoDaMagia(magia, doLivro, contas, conta, nivel)), // Afinidade Elemental, Evocação Fortalecida, Alma Radiante (40-ficha/198)
     lab: magia.nome + (nv && nivel > nv ? ` (${nivel}º)` : ''),
     kind: ef && ef.kd != null ? ef.kd : doLivro ? doLivro.kind : magia.dano ? 'AUTO' : ''
   });

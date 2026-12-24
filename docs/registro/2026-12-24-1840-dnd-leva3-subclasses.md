@@ -1,0 +1,1 @@
+- 24/12 18:40 · conta 1 · D&D leva 3 (parte 1): Evocação Fortalecida, Truque Potente, Alma Radiante, Resiliência Celestial, Formas do Círculo, Lâminas Psíquicas, Passo das Sombras, Escuridão do monge da Sombra, Destruição Inspiradora e Presença Zelosa.

@@ -393,6 +393,29 @@ with sync_playwright() as p:
     ok('Auxílio em criatura do mestre: sobe o máximo e os PV atuais', r[7] == [{'max': 15, 'hp': 9, 'aux': 5}, {'max': 20, 'hp': 9, 'aux': 10}], r)
     r = json.loads(E("JSON.stringify([zonaDe(MAGIAS_DND.porNome['guardião da fé']),areaDe('','Guardião da Fé')])"))
     ok('Guardião da Fé vira zona de 3 m que fere só inimigos que chegam perto', r[0] == {'w': 'ent ini', 'semSv': 1, 'op': 1} and r[1]['m'] == 3, r)
+    r = json.loads(E("""(()=>{const mk=o=>arrumaFicha({...clone(fichas.feras),id:'l3'+Math.random(),...o});
+      const ev=mk({sis:'2024',classes:[{c:'mago',n:10,sk:'evocacao'}]});ev.attr.int=18;const ce=mk({sis:'2024',classes:[{c:'bruxo',n:6,sk:'celestial'}]});ce.attr.car=16;
+      const bola={esc:'Evo',tipo:'fogo'},a=danoDaSubclasseNaMagia(ev,calcula(ev),bola,{nome:'Bola de Fogo',cls:'mago'},'8d6');
+      const b=danoDaSubclasseNaMagia(ce,calcula(ce),{esc:'Evo',tipo:'radiante'},{nome:'Raio Guiador'},'4d6');
+      const c=danoDaSubclasseNaMagia(ce,calcula(ce),{esc:'Nec',tipo:'necrótico'},{nome:'x'},'2d8');
+      const ev3=mk({sis:'2024',classes:[{c:'mago',n:3,sk:'evocacao'}]}),ev14=mk({sis:'2014',classes:[{c:'mago',n:5,sk:'phb14_evocacao'}]});
+      return JSON.stringify([a,b,c,truquePotente(ev3,0),truquePotente(ev3,1),truquePotente(ev14,0)])})()"""))
+    ok('Evocação Fortalecida (+INT) e Alma Radiante (+CAR no radiante/fogo)', r[0] == '8d6+4' and r[1] == '4d6+3' and r[2] == '2d8', r)
+    ok('Truque Potente: metade no sucesso só em truque (2024 no 3º; 2014 no 6º)', r[3] is True and r[4] is False and r[5] is False, r)
+    r = json.loads(E("""(()=>{const mk=o=>arrumaFicha({...clone(fichas.feras),id:'l3b'+Math.random(),...o});
+      const lua=mk({sis:'2024',classes:[{c:'druida',n:3,sk:'lua'}]}),l14=mk({sis:'2014',classes:[{c:'druida',n:3,sk:'phb14_lua'}]});
+      const al=mk({sis:'2024',classes:[{c:'ladino',n:3,sk:'alma'}],armas:[]});sincronizaLaminasPsiquicas(al);const armas=al.armas.map(a=>[a.nome,a.dado,a.tipo]);
+      sincronizaLaminasPsiquicas(al);const n=al.armas.length;al.classes[0].sk='ladrao';sincronizaLaminasPsiquicas(al);
+      const so=mk({sis:'2024',classes:[{c:'monge',n:6,sk:'sombra'}]}),gl=mk({sis:'2024',classes:[{c:'paladino',n:3,sk:'gloria'}]}),fa=mk({sis:'2024',classes:[{c:'barbaro',n:10,sk:'fanatico'}]});
+      return JSON.stringify([caDasFormasDoCirculo(lua,{m:{sab:3}},11),caDasFormasDoCirculo(lua,{m:{sab:3}},18),caDasFormasDoCirculo(l14,{m:{sab:3}},11),armas,n,al.armas.length,
+        botoesDaSubclasseNoRecurso(so,{id:'ki'},'').includes('passosombras'),botoesDaSubclasseNoRecurso(gl,{id:'canal_p'},'').includes('destinspira'),
+        botoesDaSubclasseNoRecurso(fa,{id:'sb_zel'},'').includes('presencazelosa'),RECURSO_MAGIA.escuridao])})()"""))
+    ok('Formas do Círculo (Lua 2024): CA da fera no mínimo 13 + SAB; 2014 não', r[0] == 16 and r[1] == 18 and r[2] == 11, r)
+    ok('Lâminas Psíquicas: duas armas psíquicas (1d6 e 1d4) que somem sem a subclasse', r[3] == [['Lâmina Psíquica', '1d6', 'psíquico'], ['Lâmina Psíquica (ação bônus)', '1d4', 'psíquico']] and r[4] == 2 and r[5] == 0, r)
+    ok('Botões: Passo das Sombras, Destruição Inspiradora, Presença Zelosa; Escuridão por Foco', r[6] and r[7] and r[8] and r[9] == 'ki', r)
+    r = json.loads(E("""(()=>{const f=arrumaFicha({...clone(fichas.feras),id:'cel10',sis:'2024',classes:[{c:'bruxo',n:10,sk:'celestial'}]});f.attr.car=16;f.pv.temp=0;fichas.cel10=f;
+      const antes=idDaFichaAberta;idDaFichaAberta='cel10';const s=SESSAO;SESSAO=null;resilienciaCelestial();SESSAO=s;const t=fichas.cel10.pv.temp;idDaFichaAberta=antes;delete fichas.cel10;return JSON.stringify([t])})()"""))
+    ok('Resiliência Celestial (10º): nível + CAR em PV temporários no descanso', r[0] == 13, r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)
