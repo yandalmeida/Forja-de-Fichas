@@ -63,10 +63,7 @@ if (location.hostname === 'forja.test') {
 }
 // no site publicado o módulo não atrasa a primeira tela: é baixado com calma 4 s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
-else
-  aoIniciar(() =>
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaOficina().catch(() => {})) : carregaOficina().catch(() => {})), 4000)
-  );
+else aoIniciar(() => emSegundoPlano(carregaOficina, 4000, forJogador));
 function oficinaChama(nome, args) {
   // as de entrada devolvem a promessa: quem chama pode esperar
   if (OFICINA_SEMPRE.has(nome)) return carregaOficina().then(() => window[nome](...args));

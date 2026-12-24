@@ -389,3 +389,4 @@ label.grupoAmigo .hubAv{display:grid;place-items:center;line-height:1}
 .medalhaEscolha:focus-visible{outline:2px solid var(--hubForja,var(--acc));outline-offset:2px}
 .medalhaEscolha[aria-pressed=true] .medalha{border-color:var(--hubForja,var(--acc));box-shadow:0 0 0 2px var(--hubForja,var(--acc))}
 .medalhaPainel{max-height:46vh;overflow:auto;padding:2px}
+.hubBt[aria-busy=true],#contaBtn[aria-busy=true],.hubPorta[aria-busy=true]{opacity:.7;cursor:progress}

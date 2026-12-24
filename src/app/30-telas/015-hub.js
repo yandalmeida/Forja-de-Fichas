@@ -11,13 +11,24 @@ function renderEntrada() {
 /* visitante: sem conta e sem ter escolhido "continuar sem conta" (o arranque, 10-nucleo/040, liga quando confirma que não há
    sessão). Enquanto dura, o site fica na apresentação: Tomo, sistemas e mesas só depois de entrar ou escolher seguir sem conta;
    as Novidades abrem no visual da apresentação e o logo volta para ela. */
-let visitante = false;
+let visitante = !!document.body.dataset.visitante; // src/abertura já marca quem chega sem conta, antes de o aplicativo baixar
 function marcaVisitante(sim) {
   visitante = !!sim;
   if (visitante) document.body.dataset.visitante = '1';
   else delete document.body.dataset.visitante;
   const logo = $('claude-header .logo');
   if (logo) logo.setAttribute('href', visitante ? '#entrada' : '#hub');
+  if (!visitante) revisaSegundoPlano();
+}
+/* toque dado antes de o aplicativo e o login ficarem prontos (src/abertura guarda): agora sim, faz o que o botão pede */
+function soltaCliqueGuardado() {
+  const guardado = window.CLIQUE_GUARDADO;
+  if (!guardado) return;
+  window.CLIQUE_GUARDADO = null;
+  document.removeEventListener('click', guardado.ouvinte, true);
+  if (!guardado.botao) return;
+  guardado.botao.removeAttribute('aria-busy');
+  if (guardado.botao.isConnected && visitante) guardado.botao.click();
 }
 /* telas que o visitante pode abrir: a apresentação, as novidades e a lista de mesas quando veio de um convite (#sessao/CÓDIGO) */
 function telaDoVisitante(tela) {

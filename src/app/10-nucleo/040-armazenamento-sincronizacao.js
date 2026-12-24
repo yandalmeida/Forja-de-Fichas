@@ -831,7 +831,7 @@ function limparEnderecoDaRecuperacao() {
 /* manda o e-mail com o link para criar senha nova (mesma resposta exista ou não a conta, para não revelar quem tem cadastro) */
 async function iniciarSupa() {
   const N = window.NUVEM;
-  if (!N || !N.url || !N.chave || (window.claude && claude.use)) return;
+  if (!N || !N.url || !N.chave || (window.claude && claude.use)) return marcaVisitante(false);
   $('#contaBtn').hidden = false;
   try {
     const lib = window.__supaMock || (await supaLib());
@@ -871,6 +871,8 @@ async function iniciarSupa() {
       else if (!sc && !location.hash.startsWith('#ver/') && location.hash !== '#entrada') loginTela();
     }
   } catch (e) {
+    // sem o banco não há como entrar: libera o site para usar só neste aparelho
+    marcaVisitante(false);
     setSync('erro');
   }
 }
@@ -1026,4 +1028,4 @@ async function authSupa(novo) {
     msg.textContent = 'Não foi possível conectar. Verifique a internet.';
   }
 }
-aoIniciar(iniciarSupa);
+aoIniciar(() => iniciarSupa().finally(soltaCliqueGuardado));

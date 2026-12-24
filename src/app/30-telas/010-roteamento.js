@@ -63,7 +63,7 @@ function route() {
     PFsalva();
   }
   /* modo SW5e (ou ficha de SW5e) sem o catálogo: baixa e volta aqui (95-sw5e/030) */
-  if (faltaSw5e(view === 'ficha' ? fichas[cur] : null) || faltaSw5e(null)) {
+  if (view !== 'entrada' && (faltaSw5e(view === 'ficha' ? fichas[cur] : null) || faltaSw5e(null))) {
     document.body.dataset.carregando = 'sw5e';
     carregaSw5e().then(
       () => {
@@ -78,7 +78,7 @@ function route() {
     return;
   }
   /* o mesmo para o Cyberpunk (90-cyberpunk/001), menos na ficha, que mostra o próprio "carregando" (cprEsperaCatalogo) */
-  if (view !== 'ficha' && faltaCpr(null)) {
+  if (view !== 'ficha' && view !== 'entrada' && faltaCpr(null)) {
     document.body.dataset.carregando = 'cpr';
     carregaCpr().then(
       () => {
@@ -98,6 +98,7 @@ function route() {
   if (view !== 'ficha') aplicaTema(null);
   sesDock();
   mesaAplica();
+  revisaSegundoPlano();
   if (view === 'entrada') renderEntrada();
   else if (view === 'hub') renderHub();
   else if (view === 'inicio') renderHome();

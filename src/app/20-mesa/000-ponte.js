@@ -313,10 +313,7 @@ if (location.hostname === 'forja.test') {
 }
 // no site publicado o módulo não atrasa a primeira tela: é baixado com calma 3 s depois (quando o navegador está livre),
 // para que quase nunca uma função provisória seja chamada antes de a de verdade chegar
-else
-  aoIniciar(() =>
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => carregaMesa().catch(() => {})) : carregaMesa().catch(() => {})), 3000)
-  );
+else aoIniciar(() => emSegundoPlano(carregaMesa, 3000, precisaDaMesa));
 function mesaChama(nome, args) {
   // as de entrada devolvem a promessa: quem chama pode esperar
   if (MESA_SEMPRE.has(nome)) return carregaMesa().then(() => window[nome](...args));

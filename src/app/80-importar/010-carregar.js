@@ -21,5 +21,5 @@ document.addEventListener('change', e => {
       if (i) i.value = t;
     });
 });
-aoIniciar(() => setTimeout(dadosInicio, location.hash.startsWith('#sessao') ? 0 : 600));
+aoIniciar(() => emSegundoPlano(dadosInicio, location.hash.startsWith('#sessao') ? 0 : 600, forJogador));
 PFaplica();

@@ -274,9 +274,12 @@ body[data-view=inicio] #brasas.on{display:block}
 .atalhos>*:hover,.atalhos>*:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .atalhos .ic{font-size:20px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--acc) 16%,transparent);flex:none}
 .atalhos b{display:block;font-size:15px}.atalhos small{display:block;color:var(--mute);font-size:12px;line-height:1.2}
-.entrada .rv,.entrada~.sect.rv{animation:rv .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*110ms + 80ms)}
-.entrada~.list>*{animation:rv .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 760ms)}
-@keyframes rv{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* o texto e os botões aparecem na hora e só deslizam; o resto entra com um fundido curto */
+.entrada .rv,.entrada~.sect.rv{animation:rv .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*50ms)}
+.herotx .rv,.hubHeroTx .rv{animation:rvTexto .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rvTexto{from{transform:translateY(12px)}to{transform:none}}
+.entrada~.list>*{animation:rv .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*50ms + 200ms)}
+@keyframes rv{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.d20wrap{max-width:168px;order:-1}.cta .btn{flex:1;padding:0 12px;white-space:nowrap}}
 @media(max-width:1020px){.atalhos>*{flex-direction:column;gap:6px;text-align:center;padding:12px 6px}.atalhos small{display:none}}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px;margin:20px 0}
