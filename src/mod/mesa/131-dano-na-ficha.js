@@ -112,7 +112,7 @@ function danoNosPv(token, ficha, contas, v, critico, ataque, notas) {
 
 /* CD para manter a concentração depois do dano; 0 = não precisa testar */
 function cdDaConcentracao(ficha, dano) {
-  if (!(dano > 0) || !ficha.conc || temTalento(ficha, ['de_ferro']) || concentracaoFoca(ficha)) return 0;
+  if (!(dano > 0) || !ficha.conc || temTalento(ficha, ['de_ferro']) || concentracaoFoca(ficha) || cacadorImplacavel(ficha)) return 0;
   return Math.min(ficha.sis === '2014' ? 999 : 30, Math.max(10, Math.floor(dano / 2)));
 }
 

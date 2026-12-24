@@ -166,7 +166,8 @@ Object.assign(act, {
       a = b.dataset.v;
     rolaD20('Teste de ' + NOME_DO_ATRIBUTO[a], contas.m[a] + contas.it.chk, {
       ...comVantagem(tokenDaFichaAberta(), 'chk', a, desvantagemDaArmadura(contas, a)),
-      ...minimoDoDragao(fichaAberta(), a)
+      ...minimoDoDragao(fichaAberta(), a),
+      ...poderIndomavel(fichaAberta(), a, contas.m[a] + contas.it.chk) // 40-ficha/201
     });
   },
   svr(b) {
@@ -174,11 +175,10 @@ Object.assign(act, {
       a = b.dataset.v,
       mf = minhaFicha(),
       AB = SESSAO && mf && fichaAberta() && mf.id === fichaAberta().id ? auraMinha() : { v: 0 };
-    rolaD20(
-      'Salvaguarda de ' + NOME_DO_ATRIBUTO[a] + (AB.v ? ' (' + AB.n + ' ' + comSinal(AB.v) + ')' : ''),
-      contas.sv[a] + AB.v,
-      comVantagem(tokenDaFichaAberta(), 'sv', a, desvantagemDaArmadura(contas, a))
-    );
+    rolaD20('Salvaguarda de ' + NOME_DO_ATRIBUTO[a] + (AB.v ? ' (' + AB.n + ' ' + comSinal(AB.v) + ')' : ''), contas.sv[a] + AB.v, {
+      ...comVantagem(tokenDaFichaAberta(), 'sv', a, desvantagemDaArmadura(contas, a)),
+      ...poderIndomavel(fichaAberta(), a, contas.sv[a] + AB.v, true)
+    });
   },
   skr(botao) {
     const ficha = fichaAberta(),
@@ -187,13 +187,15 @@ Object.assign(act, {
       sa = (ficha.skA || {})[k] || (PERICIAS.find(x => x[0] === k) || [])[2];
     rolaD20(NOME_DA_PERICIA[k], contas.sk[k], {
       ...comVantagem(tokenDaFichaAberta(), 'chk', sa, desvantagemDaArmadura(contas, sa, k === 'furt' && contas.furtDes)),
-      ...minimoDoDragao(ficha, sa)
+      ...minimoDoDragao(ficha, sa),
+      ...poderIndomavel(ficha, sa, contas.sk[k]) // 40-ficha/201
     });
   },
   ini() {
     const f = fichaAberta(),
       c = calcula(f);
     rolaD20('Iniciativa', c.ini, comVantagem(tokenDaFichaAberta(), 'ini', '', { adv: c.iniVant, ...desvantagemDaArmadura(c, f.iniA || 'des') }));
+    recuperaNaIniciativa(null); // Fúria Persistente, Metabolismo, Foco Perfeito... (40-ficha/201)
   },
   atk(botao) {
     const ficha = fichaAberta(),

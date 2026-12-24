@@ -768,6 +768,7 @@ Object.assign(act, {
     const c = calcula(ficha),
       R_ = recursosDaFicha(ficha, c).find(x => x.id === 'inata');
     if (!R_ || R_.max - (+(ficha.res || {}).inata || 0) <= 0) {
+      if (feiticariaEncarnada(ficha)) return; // 2 Pontos de Feitiçaria (40-ficha/201)
       avisaNaMesa('Sem usos de Feitiçaria Inata.');
       return;
     }

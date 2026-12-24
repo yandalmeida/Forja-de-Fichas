@@ -141,6 +141,7 @@ function efeitosDeTerAtacado({ extra, src, alvos }, acertos) {
     pedeCondicoes(acertos, [], 'Sentinela', { src: src.id, vel0: 1, n: 1, q: 'fim', anc: 'alvo', ja: 1 });
   }
   if (extra.oa && src && acertos.length && typeof vingadorImplacavel === 'function') vingadorImplacavel(src, acertos); // 40-ficha/192
+  if (src && typeof ataquesEstudados === 'function') ataquesEstudados(src, alvos, acertos); // 40-ficha/201
 }
 
 /* o que vem com o acerto, depois da janela de reação; fora: quem escapou com a reação (Escudo Arcano...) */

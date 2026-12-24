@@ -1863,5 +1863,6 @@ function rolaIniciativa(mod, adv, t) {
     m = juntaVantagem(V, adv, false),
     r = rolaExpressao(m > 0 ? '2d20kh1' : m < 0 ? '2d20kl1' : '1d20');
   mod += V.pen;
+  recuperaNaIniciativa(t); // Fúria Persistente, Metabolismo, Foco Perfeito... (40-ficha/201)
   return { v: r.total + mod, det: r.det + ' ' + comSinal(mod) + (textoDaVantagem(V) ? ' · ' + textoDaVantagem(V) : '') };
 }

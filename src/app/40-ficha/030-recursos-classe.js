@@ -74,7 +74,7 @@ const BOTOES_DE_RECURSO = {
 function botaoDaInataHTML(ficha, restam) {
   const ligada = ficha.inataOn;
   return (
-    `<button class="btn sm${ligada ? ' pri' : ''}" data-a="inata"${ligada || restam > 0 ? '' : ' disabled'}` +
+    `<button class="btn sm${ligada ? ' pri' : ''}" data-a="inata"${ligada || restam > 0 || (typeof encarnadaPode === 'function' && encarnadaPode(ficha)) ? '' : ' disabled'}` +
     ` title="1 minuto: +1 na CD e vantagem nos ataques das suas magias de` +
     ` feiticeiro">${ligada ? 'Ligada · desligar' : 'Ativar'}</button>`
   );

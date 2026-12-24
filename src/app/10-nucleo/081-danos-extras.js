@@ -41,7 +41,14 @@ function danosDoBarbaro({ ficha, v14 }, add) {
   if (subclasse === 'fanatico' && nivel >= 3)
     add({ id: 'fanatico', n: 'Fúria Divina', e: '1d6+' + Math.floor(nivel / 2), q: 'primeiro acerto do turno em fúria · necrótico ou radiante' });
   if (!v14 && nivel >= 9)
-    add({ id: 'brutal', n: 'Golpe Brutal', e: (nivel >= 17 ? 2 : 1) + 'd10', w: W => W.forca, q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno' });
+    add({
+      id: 'brutal',
+      n: 'Golpe Brutal',
+      e: (nivel >= 17 ? 2 : 1) + 'd10',
+      w: W => W.forca,
+      q: 'abrindo mão da vantagem do Ataque Descuidado, 1×/turno',
+      ...(typeof efeitosDoGolpeBrutal === 'function' ? { efx: efeitosDoGolpeBrutal(nivel) } : {})
+    }); // efeitos: 40-ficha/201
 }
 
 function danosDoPaladino({ ficha, v14, tem }, add) {
