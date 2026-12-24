@@ -105,6 +105,9 @@ with sync_playwright() as p:
       const g=infoDoToken;infoDoToken=()=>({f:{...f,itens:[{k:'m_arm_adamante',n:'Armadura de Adamante',q:1}]}});const d=criticoViraNormal({id:'x'});infoDoToken=()=>({f:{...f,itens:[]}});const e=criticoViraNormal({id:'x'});infoDoToken=g;
       return JSON.stringify([a.includes('Braçadeiras do Arqueiro'),b.includes('Braçadeiras do Arqueiro'),d,e])})()""")
     ok('Braçadeiras do Arqueiro +2 só com arco; Armadura de Adamante anula o crítico', r == [True, False, True, False], r)
+    r = J("""(()=>{const f=fichaAberta();f.itens=[{k:'m_anel_regeneracao',n:'Anel da Regeneração',q:1,eq:true,sint:true},{k:'m_botas_velocidade',n:'Botas da Velocidade',q:1,eq:true,sint:true}];
+      f.pv.atual=1;salvaFicha(f);usaPoder('regen');const pv=fichaAberta().pv.atual;usaPoder('bvel');return JSON.stringify([pv,fichaAberta().res.ip_bvel])})()""")
+    ok('Anel da Regeneração cura 1d6; Botas da Velocidade gastam o uso do dia', 2 <= r[0] <= 7 and r[1] == 1, r)
     g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()

@@ -289,6 +289,10 @@ function usaPoder(id, esp) {
           q = ganhaPvTemporario(ficha, Math.max(0, rolagem.total), nome);
         total = q.ok ? '+' + rolagem.total : '=' + q.a;
         det = rolagem.det + ' · ' + q.txt;
+      } else if (poder.ef === 'mesa') {
+        // efeito no seu token da mesa (Botas da Velocidade, Capa do Deslocamento): poder.m no formato dos efeitos (vel, ac, n...)
+        if (token) pedeCondicoes([token.id], [], nome, { src: token.id, q: 'ini', anc: 'src', ...(poder.m || {}) });
+        det = poder.txt || (token ? 'efeito no seu token' : 'use na mesa para o efeito valer');
       } else if (poder.ef === 'rola') {
         const r = rolaExpressao(poder.v);
         total = r.total;
