@@ -70,7 +70,7 @@ with sync_playwright() as p:
     g3.wait_for_function("!!document.querySelector('#v-ficha .cpmain')", timeout=8000)
     ok('e aparece quando o módulo chega', E3("!!window.cyberpunkCarregada") and E3("document.querySelector('#v-ficha').innerText.includes('Demora')||[...document.querySelectorAll('#v-ficha input')].some(x=>x.value==='Demora')"))
     ok('as provisórias viraram as de verdade', 'cyberpunkChama' not in E3("String(window.cpArmaTipo)"))
-    E3("document.querySelector('#v-ficha [data-a=cpRolaDado]').click()"); g3.wait_for_timeout(600)
+    E3("document.querySelector('#v-ficha [data-a=cpRola]').click()"); g3.wait_for_timeout(600)
     ok('rolar um atributo funciona', g3.locator('#toast').inner_text().strip() != '')
     # um módulo cpr-* pedido direto (sem passar pela ficha) espera o módulo de que depende
     g5 = cx.new_page(); g5.on('pageerror', lambda e: erros.append(str(e)))

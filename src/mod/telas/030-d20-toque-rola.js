@@ -1,11 +1,11 @@
-/* ================= D20_DA_TELA: UM TOQUE ROLA =================
+/* ================= D20: UM TOQUE ROLA =================
    Icosaedro de verdade girando em 3D e projetado em traço; para sempre na face da frente, igual ao desenho parado.
    1 gela a tela e apaga as brasas, 20 atiça o fogo. É brincadeira: não entra no histórico nem na mesa. */
 const D20_DA_TELA = { raf: 0, g: null };
 function d20Geometria() {
   if (D20_DA_TELA.g) return D20_DA_TELA.g;
   const V = [],
-    an = (r, z, A_) => A_.forEach(a => V.push([r * Math.cos((a * Math.FOLHA_DO_PDF) / 180), -r * Math.sin((a * Math.FOLHA_DO_PDF) / 180), z]));
+    an = (r, z, A_) => A_.forEach(a => V.push([r * Math.cos((a * Math.PI) / 180), -r * Math.sin((a * Math.PI) / 180), z]));
   an(0.607, 0.795, [90, 210, 330]);
   an(0.982, 0.188, [30, 150, 270]);
   an(0.982, -0.188, [90, 210, 330]);
@@ -58,7 +58,7 @@ function d20Geada() {
     [22.1, 145, -150],
     [22.1, 55, 150]
   ].forEach(([x, y, a], n) => {
-    const p = (r, g, x0 = x, y0 = y) => [x0 + r * Math.cos((g * Math.FOLHA_DO_PDF) / 180), y0 - r * Math.sin((g * Math.FOLHA_DO_PDF) / 180)],
+    const p = (r, g, x0 = x, y0 = y) => [x0 + r * Math.cos((g * Math.PI) / 180), y0 - r * Math.sin((g * Math.PI) / 180)],
       t = 13 + (n % 3) * 4,
       f = q => q.map(v => v.toFixed(1)).join(' ');
     L.push('M' + x + ' ' + y + 'L' + f(p(t, a)));
@@ -99,7 +99,7 @@ function d20Rola(n) {
   const G = $('#d20gira'),
     t = $('#d20n'),
     s = () => (Math.random() < 0.5 ? -1 : 1),
-    A_ = [s() * 2, s() * 3, s()].map(v => v * Math.FOLHA_DO_PDF * 2),
+    A_ = [s() * 2, s() * 3, s()].map(v => v * Math.PI * 2),
     D = 1700,
     t0 = performance.now();
   let visto = 0;
@@ -117,7 +117,7 @@ function d20Rola(n) {
       [x, y] = d20Traco(A_[0] * r, A_[1] * r, A_[2] * r);
     a.setAttribute('d', x);
     b.setAttribute('d', y);
-    const p = q < 0.62 ? Math.sin((q / 0.62) * Math.FOLHA_DO_PDF) * 26 : Math.sin(((q - 0.62) / 0.38) * Math.FOLHA_DO_PDF) * 6;
+    const p = q < 0.62 ? Math.sin((q / 0.62) * Math.PI) * 26 : Math.sin(((q - 0.62) / 0.38) * Math.PI) * 6;
     G.setAttribute('transform', `translate(0 ${(-p).toFixed(1)})`);
     /* o número só aparece quando o dado já está quase parado; até lá passa por outros valores */
     t.style.opacity = q < 0.5 ? 0 : (q - 0.5) * 1.4;

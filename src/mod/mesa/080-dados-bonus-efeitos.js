@@ -209,7 +209,7 @@ const zonaAlcanca = (G, t, x, y) => {
   if (areaContem(G, x, y)) return true;
   const r = tamanhoDaCelula() * (+t.tam || 1) * 0.42;
   for (let k = 0; k < 8; k++) {
-    const a = (k * Math.FOLHA_DO_PDF) / 4;
+    const a = (k * Math.PI) / 4;
     if (areaContem(G, x + Math.cos(a) * r, y + Math.sin(a) * r)) return true;
   }
   return false;

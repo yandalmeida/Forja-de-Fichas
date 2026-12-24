@@ -82,7 +82,10 @@ function miolo(no) {
   /* depois do ponto é propriedade: o nome não muda */
   if (no.type === 'MemberExpression' && !no.computed) {
     const nome = no.property.name;
-    igual.property = (no.object.name === 'window' || exportados.has(nome)) && Object.hasOwn(nomesNovos, nome) ? nomesNovos[nome] : nome;
+    igual.property =
+      (no.object.name === 'window' || (exportados.has(nome) && !/^[A-Z][a-z]/.test(no.object.name))) && Object.hasOwn(nomesNovos, nome)
+        ? nomesNovos[nome]
+        : nome;
   }
   return igual;
 }

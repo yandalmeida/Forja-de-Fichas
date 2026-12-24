@@ -383,7 +383,7 @@ async function animarObjetosCria(f, lv, nome, quantos) {
     for (let j = 0; j < n; j++) {
       const m = objetoAnimadoMonstro(k, st, lv),
         tam = TAMANHO_EM_QUADRADOS[m.tam] || 1,
-        angulo = (i++ * Math.FOLHA_DO_PDF) / 3,
+        angulo = (i++ * Math.PI) / 3,
         q = { x: eu.x + Math.cos(angulo) * c * (1 + tam / 2), y: eu.y + Math.sin(angulo) * c * (1 + tam / 2), tam };
       encaixaNaGrade(q);
       await novoToken({

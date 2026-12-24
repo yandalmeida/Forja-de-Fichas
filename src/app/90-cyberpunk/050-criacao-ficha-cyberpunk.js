@@ -215,7 +215,7 @@ function eventoDaChuvaNeon(n) {
       cx = r.left + r.width / 2,
       cy = r.top + r.height / 2;
     for (let i = 0; i < 70; i++) {
-      const a = Math.random() * Math.FOLHA_DO_PDF * 2,
+      const a = Math.random() * Math.PI * 2,
         v = 140 + Math.random() * 420;
       chuvaNeon.fa.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, t: 0, d: 0.7 + Math.random() * 0.8 });
     }

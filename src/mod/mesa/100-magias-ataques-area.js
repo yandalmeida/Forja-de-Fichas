@@ -126,7 +126,7 @@ function alvosDaArea(todos) {
       const r = c * (+t.tam || 1) * 0.42;
       if (areaContem(G, t.x, t.y)) return true;
       for (let k = 0; k < 8; k++) {
-        const an = (k * Math.FOLHA_DO_PDF) / 4;
+        const an = (k * Math.PI) / 4;
         if (areaContem(G, t.x + Math.cos(an) * r, t.y + Math.sin(an) * r)) return true;
       }
       return false;

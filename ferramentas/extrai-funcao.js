@@ -1,0 +1,240 @@
+// Tira um trecho de uma função comprida e faz dele uma função com nome, logo acima. Quem garante que nada muda é a análise de escopo:
+// o que o trecho lê da função de fora vira parâmetro, o que ele cria e é usado depois vira o retorno, e a ferramenta se recusa quando
+// não dá para ter certeza (variável que muda e está presa numa função interna, return no meio, break para fora, this...).
+// Uso: node ferramentas/extrai-funcao.js plano.json [--so-conferir]
+//   plano.json: { "src/app/x.js": [ { "de": 120, "ate": 180, "nome": "cartaoDeVida", "nota": "para o que serve" }, ... ] }
+//   As linhas são as do arquivo como está agora. O trecho é uma ou mais instruções vizinhas inteiras, uma expressão inteira, ou
+//   pedaços vizinhos de uma soma de textos. Com "assinatura": true só mostra os parâmetros e o retorno.
+// Depois rode: npx prettier --write, node testes/sintaxe.js, node testes/lint.js, node testes/ordem.js e os testes da área.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const walk = require('acorn-walk');
+const escopo = require('eslint-scope');
+const { lerJs } = require('./ler-js');
+const { textoCerto } = require('./texto-certo');
+
+const RAIZ = path.join(__dirname, '..');
+const ehFuncao = no => /Function/.test(no.type);
+const dentroDe = (no, trecho) => no.start >= trecho.inicio && no.end <= trecho.fim;
+
+/* os pedaços de a + b + c + d, na ordem (a soma é uma árvore torta para a esquerda) */
+function pedacosDaSoma(no) {
+  if (no.type === 'BinaryExpression' && no.operator === '+') return [...pedacosDaSoma(no.left), no.right];
+  return [no];
+}
+
+/* acha o que as linhas de..ate cobrem: instruções vizinhas, uma expressão ou parte de uma soma de textos */
+function achaTrecho(ast, de, ate) {
+  let achado = null;
+  const cobre = no => no.loc.start.line >= de && no.loc.end.line <= ate;
+  walk.fullAncestor(ast, (no, _estado, pais) => {
+    if (achado && achado.tipo === 'instrucoes') return;
+    const lista = Array.isArray(no.body) ? no.body : no.type === 'SwitchCase' ? no.consequent : null;
+    if (lista && no.type !== 'Program' && no.type !== 'ClassBody') {
+      const dentro = lista.filter(cobre);
+      if (dentro.length && dentro[0].loc.start.line === de && dentro[dentro.length - 1].loc.end.line === ate) {
+        achado = { tipo: 'instrucoes', nos: dentro, lista, pais: [...pais] };
+      }
+    }
+  });
+  if (achado) return achado;
+  walk.fullAncestor(ast, (no, _estado, pais) => {
+    if (!/Expression$|Literal$/.test(no.type) || ehFuncao(no)) return;
+    if (no.loc.start.line === de && no.loc.end.line === ate && (!achado || no.end - no.start > achado.nos[0].end - achado.nos[0].start)) {
+      const pai = pais[pais.length - 2];
+      if (pai && pai.type === 'Property' && pai.key === no) return;
+      achado = { tipo: 'expressao', nos: [no], pais: pais.slice(0, -1) };
+    }
+  });
+  if (achado) return achado;
+  walk.fullAncestor(ast, (no, _estado, pais) => {
+    if (no.type !== 'BinaryExpression' || no.operator !== '+') return;
+    const pai = pais[pais.length - 2];
+    if (pai && pai.type === 'BinaryExpression' && pai.operator === '+' && pai.left === no) return;
+    const todos = pedacosDaSoma(no);
+    const dentro = todos.filter(cobre);
+    if (dentro.length < 2 || dentro[0].loc.start.line !== de || dentro[dentro.length - 1].loc.end.line !== ate) return;
+    /* (a + b) + (c + d) só é igual a a + b + c + d se o começo de cada lado já é texto */
+    if (!textoCerto(dentro[0]) || (todos[0] !== dentro[0] && !textoCerto(todos[0]))) return;
+    achado = { tipo: 'expressao', nos: dentro, pais };
+  });
+  return achado;
+}
+
+function recusa(texto) {
+  throw new Error(texto);
+}
+
+/* return, await, this e break que saem do trecho */
+function confereSaidas(trecho, ast) {
+  const saidas = { retorna: false, espera: false };
+  const alcance = (no, dentroDeLaco, dentroDeSwitch) => {
+    if (!no || typeof no !== 'object') return;
+    if (Array.isArray(no)) return no.forEach(x => alcance(x, dentroDeLaco, dentroDeSwitch));
+    if (!no.type) return;
+    if (no.type === 'ThisExpression') recusa('usa this');
+    if (no.type === 'Identifier' && no.name === 'arguments') recusa('usa arguments');
+    if (ehFuncao(no) && no.type !== 'ArrowFunctionExpression') return;
+    if (ehFuncao(no)) {
+      const antes = { ...saidas };
+      Object.values(no).forEach(x => alcance(x, true, true));
+      Object.assign(saidas, antes);
+      return;
+    }
+    if (no.type === 'ReturnStatement') saidas.retorna = true;
+    if (no.type === 'AwaitExpression' || (no.type === 'ForOfStatement' && no.await)) saidas.espera = true;
+    if (no.type === 'YieldExpression') recusa('usa yield');
+    if (no.type === 'BreakStatement' && (no.label || !(dentroDeLaco || dentroDeSwitch))) recusa('tem break para fora');
+    if (no.type === 'ContinueStatement' && (no.label || !dentroDeLaco)) recusa('tem continue para fora');
+    const laco = dentroDeLaco || /^(For|While|DoWhile)/.test(no.type);
+    const chave = dentroDeSwitch || no.type === 'SwitchStatement';
+    for (const [campo, valor] of Object.entries(no)) if (campo !== 'loc' && campo !== 'range') alcance(valor, laco, chave);
+  };
+  alcance(trecho.nos, false, false);
+  return saidas;
+}
+
+/* parâmetros, retorno e quem é a função de fora */
+function assinatura(ast, trecho) {
+  const gerente = escopo.analyze(ast, { ecmaVersion: 2022, sourceType: 'module' });
+  const alcance = { inicio: trecho.nos[0].start, fim: trecho.nos[trecho.nos.length - 1].end };
+  const funcoes = trecho.pais.filter(ehFuncao);
+  if (!funcoes.length) recusa('não está dentro de uma função');
+  const dona = funcoes[funcoes.length - 1];
+  const topo = no => ast.body.find(x => x.start <= no.start && x.end >= no.end);
+  const funcaoDe = e => {
+    let atual = e;
+    while (atual && atual.type !== 'function' && atual.type !== 'module') atual = atual.upper;
+    return atual;
+  };
+  const parametros = new Map();
+  const mudados = new Map();
+  const criados = new Map();
+  for (const e of gerente.scopes) {
+    for (const r of e.references) {
+      const v = r.resolved;
+      if (!v || v.scope.type === 'module' || v.scope.type === 'global' || !v.defs.length) continue;
+      const criadoDentro = v.defs.every(d => dentroDe(d.name, alcance));
+      const usoDentro = dentroDe(r.identifier, alcance);
+      if (usoDentro && !criadoDentro) (r.isWrite() ? mudados : parametros).set(v.name, v);
+      if (usoDentro && !criadoDentro && r.isRead()) parametros.set(v.name, v);
+      if (!usoDentro && criadoDentro) criados.set(v.name, v);
+    }
+  }
+  const nestaFuncao = (r, v) => funcaoDe(r.from) === funcaoDe(v.scope);
+  for (const [nome, v] of new Map([...parametros, ...mudados])) {
+    const def = v.defs[0];
+    if (def.type !== 'FunctionName' && def.name.start > alcance.fim) recusa(`${nome} é criada depois do trecho`);
+    if (def.type === 'Variable' && def.node.start <= alcance.inicio && def.node.end >= alcance.fim) recusa(`${nome} ainda está sendo criada`);
+    const escritas = v.references.filter(r => r.isWrite() && !r.init);
+    const presa = v.references.some(r => !nestaFuncao(r, v) && dentroDe(r.identifier, alcance) && funcaoDe(r.from).block.start >= alcance.inicio);
+    const mudaEmOutra = escritas.some(r => {
+      const onde = funcaoDe(r.from).block;
+      return onde !== dona && !(onde.start <= dona.start && onde.end >= dona.end);
+    });
+    if (mudaEmOutra) recusa(`${nome} é mudada por uma função interna`);
+    if (presa && escritas.length) recusa(`${nome} muda e está presa numa função interna do trecho`);
+    const lidaPorOutra = v.references.some(r => {
+      const onde = funcaoDe(r.from).block;
+      return onde !== dona && !(onde.start <= dona.start && onde.end >= dona.end);
+    });
+    if (mudados.has(nome) && lidaPorOutra) recusa(`${nome} muda no trecho e outra função interna a lê`);
+    /* variável de uma função ainda mais de fora: pode mudar por fora enquanto o trecho roda */
+    if (funcaoDe(v.scope).block !== dona && mudados.has(nome)) recusa(`${nome} é de uma função mais de fora e muda aqui`);
+  }
+  for (const [nome, v] of criados) {
+    const escritas = v.references.filter(r => r.isWrite() && !r.init);
+    const presa = v.references.some(r => !nestaFuncao(r, v));
+    if (escritas.length && presa) recusa(`${nome} nasce no trecho, muda e está presa numa função interna`);
+    if (v.defs[0].type === 'FunctionName') recusa(`a função ${nome} nasce no trecho e é usada fora`);
+  }
+  if (mudados.size && criados.size) recusa(`muda (${[...mudados.keys()]}) e cria (${[...criados.keys()]}) coisas usadas depois`);
+  const usadaDepois = v =>
+    v.references.some(r => !dentroDe(r.identifier, alcance) && r.isRead() && (r.identifier.start > alcance.fim || trecho.pais.some(p => /^(For|While|DoWhile)/.test(p.type))));
+  const devolveMudados = [...mudados].filter(([, v]) => usadaDepois(v)).map(([nome]) => nome);
+  for (const [nome, v] of mudados) {
+    /* precisa do valor de antes: pode ser que o trecho só mude às vezes */
+    if (v.defs[0].type !== 'FunctionName') parametros.set(nome, v);
+  }
+  return {
+    alcance,
+    dona,
+    topo: topo(dona),
+    parametros: [...parametros.values()].sort((a, b) => a.defs[0].name.start - b.defs[0].name.start).map(v => v.name),
+    devolve: criados.size ? [...criados.keys()] : devolveMudados,
+    criados: criados.size > 0,
+    reatribuidos: [...criados.values()].some(v => v.references.some(r => r.isWrite() && !r.init && !dentroDe(r.identifier, alcance))),
+    nomesDoTopo: new Set(gerente.scopes.find(e => e.type === 'module').variables.map(v => v.name))
+  };
+}
+
+/* { novaFuncao, chamada, posicao }: o texto da função nova e o que fica no lugar do trecho */
+function extrai(fonte, ast, pedido) {
+  const trecho = achaTrecho(ast, pedido.de, pedido.ate);
+  if (!trecho) recusa('as linhas não cobrem instruções nem uma expressão inteiras');
+  const a = assinatura(ast, trecho);
+  if (a.nomesDoTopo.has(pedido.nome)) recusa('já existe esse nome no arquivo');
+  const saidas = confereSaidas(trecho, ast);
+  const corpoDaDona = a.dona.body.body || [];
+  const noFim = trecho.tipo === 'instrucoes' && trecho.lista === corpoDaDona && trecho.nos[trecho.nos.length - 1] === corpoDaDona[corpoDaDona.length - 1];
+  if (saidas.retorna && !noFim) recusa('tem return no meio da função');
+  const texto = fonte.slice(a.alcance.inicio, a.alcance.fim);
+  const args = a.parametros.join(', ');
+  const chamada = `${saidas.espera ? 'await ' : ''}${pedido.nome}(${args})`;
+  const cabeca = `${pedido.nota ? `/* ${pedido.nota} */\n` : ''}${saidas.espera ? 'async ' : ''}function ${pedido.nome}(${args}) {\n`;
+  if (trecho.tipo === 'expressao') {
+    /* o que vier entre parênteses em volta do trecho fica de fora */
+    return { ...a, novaFuncao: `${cabeca}return (${texto});\n}\n`, chamada };
+  }
+  if (saidas.retorna) return { ...a, novaFuncao: `${cabeca}${texto}\n}\n`, chamada: `return ${chamada};` };
+  if (!a.devolve.length) return { ...a, novaFuncao: `${cabeca}${texto}\n}\n`, chamada: `${chamada};` };
+  const unico = a.devolve.length === 1;
+  const lista = unico ? a.devolve[0] : `{ ${a.devolve.join(', ')} }`;
+  const recebe = a.criados ? `${a.reatribuidos ? 'let' : 'const'} ${lista} = ${chamada};` : unico ? `${lista} = ${chamada};` : `(${lista} = ${chamada});`;
+  return { ...a, novaFuncao: `${cabeca}${texto}\nreturn ${lista};\n}\n`, chamada: recebe };
+}
+
+/* antes da função de fora vem, colado, o comentário dela: a função nova entra antes dele */
+function antesDoComentario(fonte, posicao, comentarios) {
+  let inicio = posicao;
+  for (const c of [...comentarios].reverse()) if (c.fim <= inicio && /^[ \t]*\n?[ \t]*$/.test(fonte.slice(c.fim, inicio))) inicio = c.inicio;
+  return inicio;
+}
+
+function extraiDoArquivo(arquivo, pedidos, soConferir) {
+  let fonte = fs.readFileSync(arquivo, 'utf8');
+  let falhas = 0;
+  for (const pedido of [...pedidos].sort((x, y) => y.de - x.de || x.ate - y.ate)) {
+    const comentarios = [];
+    const ast = lerJs(fonte, { ranges: true, locations: true, onComment: (_b, _t, inicio, fim) => comentarios.push({ inicio, fim }) });
+    try {
+      const r = extrai(fonte, ast, pedido);
+      console.log(`${pedido.nome}(${r.parametros.join(', ')})${r.devolve.length ? ' → ' + r.devolve.join(', ') : ''}  [${pedido.de}-${pedido.ate}]`);
+      if (soConferir) continue;
+      const topo = antesDoComentario(fonte, r.topo.start, comentarios);
+      fonte = fonte.slice(0, topo) + r.novaFuncao + fonte.slice(topo, r.alcance.inicio) + r.chamada + fonte.slice(r.alcance.fim).replace(/^;/, /;$/.test(r.chamada) ? '' : ';');
+      lerJs(fonte);
+      /* as linhas dos pedidos seguintes (mais acima no arquivo) não mudaram se a função nova entrou abaixo deles; senão, desloca */
+      const somadas = r.novaFuncao.split('\n').length - 1;
+      const linhaDoTopo = fonte.slice(0, topo).split('\n').length;
+      for (const p of pedidos) if (p.de < pedido.de && p.de >= linhaDoTopo) ((p.de += somadas), (p.ate += somadas));
+    } catch (erro) {
+      falhas++;
+      console.log(`RECUSADO ${pedido.nome} [${pedido.de}-${pedido.ate}]: ${erro.message}`);
+    }
+  }
+  if (!soConferir) fs.writeFileSync(arquivo, fonte);
+  return falhas;
+}
+
+if (require.main === module) {
+  const plano = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  let falhas = 0;
+  for (const [arquivo, pedidos] of Object.entries(plano)) {
+    console.log(arquivo);
+    falhas += extraiDoArquivo(path.join(RAIZ, arquivo), pedidos, process.argv.includes('--so-conferir'));
+  }
+  process.exit(falhas ? 1 : 0);
+}
+module.exports = { extrai, achaTrecho };

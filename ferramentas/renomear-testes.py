@@ -17,6 +17,7 @@ console.log(JSON.stringify(textos.map(t => {
   return null;
 })));'''
 parece_codigo = lambda n: len(n) > 1 and re.search(r'[a-z][A-Z]|^[A-Z][A-Z0-9_]+$|_', n)
+NOME_DE_TELA = re.compile(r'''(data-[a-z]+=\\?["']?|\bid=\\?["']|(?<![&\w])#)$''')  # nome de botão ou de elemento: [data-a=x], #x
 usa = re.compile(r'(?<![\w$])(' + '|'.join(re.escape(n) for n in sorted(MAPA, key=len, reverse=True)) + r')(?![\w$])')
 
 
@@ -35,6 +36,8 @@ def troca_pedaco(texto):
 
     def um(m):
         nome, antes, depois = m[1], texto[:m.start()], texto[m.end():]
+        if NOME_DE_TELA.search(antes):
+            return nome
         if re.search(r'(?<!\.\.)(?<!window)\.$', antes) or re.search(r'[-#\["\']$', antes) and not re.search(r'[=(,]["\']$', antes) and nome != nome.upper():
             return nome
         chamada_ou_troca = re.match(r'\(|\s*=(?!=)|\.\w|\[|[;,)]', depois) and (not antes or antes[-1] in ';{}(,!=&|>?: +[.')
@@ -89,13 +92,13 @@ for nome in sorted(os.listdir(os.path.join(RAIZ, 'testes'))) + ['../ferramentas/
             if duvida and tem_cara_de_js(miolo):
                 print(f'  confira testes/{nome}:{linha}: {", ".join(duvida)} em {miolo[:150]!r}')
         # código guardado em textos dentro do código (listas de roteiros): os nomes que não se confundem com palavras
-        novo = usa.sub(lambda m: MAPA[m[1]] if parece_codigo(m[1]) and tem_cara_de_js(novo) and not re.search(r'(?<!\.\.)(?<!window)\.$', novo[:m.start()]) else m[1], novo)
+        novo = usa.sub(lambda m: MAPA[m[1]] if not NOME_DE_TELA.search(novo[:m.start()]) and parece_codigo(m[1]) and tem_cara_de_js(novo) and not re.search(r'(?<!\.\.)(?<!window)\.$', novo[:m.start()]) else m[1], novo)
         if novo != miolo:
             fonte = fonte[:i] + novo + fonte[f:]
             total += 1
     open(caminho, 'w', encoding='utf8').write(fonte)
 if sys.argv[2:]:  # nomes que os módulos exportam: modulo.nome também muda
-    propriedade = re.compile(r'(?<=[\w)]\.)(' + '|'.join(map(re.escape, sys.argv[2:])) + r')(?![\w$])')
+    propriedade = re.compile(r'(?<=[\w)]\.)(?<!Math\.)(' + '|'.join(map(re.escape, sys.argv[2:])) + r')(?![\w$])')
     for nome in sorted(os.listdir(os.path.join(RAIZ, 'testes'))):
         if nome.endswith('.py') and nome != 'pdfs.py':
             caminho = os.path.join(RAIZ, 'testes', nome)

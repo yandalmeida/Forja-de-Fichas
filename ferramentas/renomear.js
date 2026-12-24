@@ -28,6 +28,7 @@ function arquivosJs(dir) {
 
 /* nomes exportados por módulo que o resto do site usa como propriedade (modulo.nome): neles, a propriedade também muda */
 let propriedades = new Set();
+const DO_NAVEGADOR = /^[A-Z][a-z]/; // Math.PI, Object.keys...
 
 /* os identificadores que apontam para o topo de um arquivo (deste ou de outro): [{ nome, inicio, fim }] */
 function identificadoresGlobais(ast) {
@@ -63,7 +64,7 @@ function renomearCodigo(fonte, mapa, ponte = false) {
       }
     }
     if (no.type !== 'MemberExpression' || no.computed || !tem(mapa, no.property.name)) return;
-    if (no.object.name === 'window' || propriedades.has(no.property.name)) {
+    if (no.object.name === 'window' || (propriedades.has(no.property.name) && !DO_NAVEGADOR.test(no.object.name))) {
       troca(no.property.start, no.property.end, mapa[no.property.name]);
     }
   });

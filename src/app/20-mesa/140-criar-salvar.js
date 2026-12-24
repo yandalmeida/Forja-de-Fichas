@@ -243,7 +243,7 @@ function arteDeTokenCena(g, k, R_) {
       else if (tipo === 'arco') {
         g.lineTo(x - d * 0.36, y);
         g.lineTo(x - d * 0.36, y - amp * 0.8);
-        g.arc(x, y - amp * 0.8, d * 0.3, Math.FOLHA_DO_PDF, 0, true);
+        g.arc(x, y - amp * 0.8, d * 0.3, Math.PI, 0, true);
         g.lineTo(x + d * 0.36, y);
       } else g.lineTo(x - d * R_() * 0.3, h);
     }
