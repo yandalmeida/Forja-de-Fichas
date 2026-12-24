@@ -93,7 +93,14 @@ function cpRedeResolve(fonte, rajada) {
   }
   const conta = cpBaseRede(ficha, arma.tp, rajada);
   return {
-    arma: { n: arma.n, tp: arma.tp, dano: arma.dano, meio: !!(CP_CC[arma.tp] && CP_CC[arma.tp][1]), cdt: +arma.cdt || 1, M: cpModos(arma, arma.tp) },
+    arma: {
+      n: arma.n,
+      tp: arma.tp,
+      dano: arma.dano,
+      meio: !!(CP_CORPO_A_CORPO[arma.tp] && CP_CORPO_A_CORPO[arma.tp][1]),
+      cdt: +arma.cdt || 1,
+      M: cpModosDeDisparo(arma, arma.tp)
+    },
     base: conta.base + conta.mod,
     termos: [...conta.termos, ...(conta.mod ? [['ferimento', conta.mod]] : [])],
     gasta: arma.cap ? (quantas = 1) => cpNetMunGasta(fonte.id, indice, quantas) : null,

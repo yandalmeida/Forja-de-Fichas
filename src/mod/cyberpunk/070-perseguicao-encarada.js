@@ -108,8 +108,8 @@ function cpAgarrar() {
   const alvo = MP.toks.get([...MP.alvos][0]);
   if (!alvo) return;
   const calculo = cpCalc(ficha);
-  const meu = cpRola(cpBase(ficha, 'briga', calculo) + calculo.mod);
-  const partes = [['DES + Briga', cpBase(ficha, 'briga', calculo)]];
+  const meu = cpRola(cpBaseDaPericia(ficha, 'briga', calculo) + calculo.mod);
+  const partes = [['DES + Briga', cpBaseDaPericia(ficha, 'briga', calculo)]];
   if (calculo.mod) partes.push(['penalidade', calculo.mod]);
   const nome = nomeVisto(alvo);
   closeModal();
@@ -173,7 +173,7 @@ function cpAgarraGolpe(tipo) {
   const tco = cpCalc(ficha).at.tco;
   const alvo = MP.toks.get(agarra.alvo);
   const fonte = MP.toks.get(ficha.id) || [...MP.toks.values()].find(t => t.membro === SBuser.id);
-  if (fonte && typeof cpGastaAtq === 'function' && !cpGastaAtq(fonte, 1)) return;
+  if (fonte && typeof cpGastaAtaque === 'function' && !cpGastaAtaque(fonte, 1)) return;
   closeModal();
   const rodadaAgora = typeof cpRodada === 'function' ? cpRodada() : '';
   if (tipo === 'estrangula') agarra.rodadas = rodadaAgora && agarra.rodada && agarra.rodada !== rodadaAgora ? agarra.rodadas + 1 : 1;

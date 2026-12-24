@@ -44,7 +44,7 @@ function ferirPrograma(ficha, ice, pedido, dano) {
   if (!alvo) return 'Nenhum programa ativo no deck: o ' + esc(ice[1]) + ' não tem o que atacar.';
   const [item, indice] = alvo;
   const programa = programaDoCatalogo(item.k);
-  const rolagem = dano == null ? cpDanoRolaTx(cpDanoLe(ice[8] || '1d6')) : { v: dano, tx: String(dano) };
+  const rolagem = dano == null ? cpDanoRolaTx(cpLeDano(ice[8] || '1d6')) : { v: dano, tx: String(dano) };
   item.rez = Math.max(0, (+item.rez || 0) - rolagem.v);
   let linha = `${esc(programa[1])} perde <span class="cpconta">${rolagem.tx}</span> de REZ`;
   if (item.rez <= 0) {
@@ -65,7 +65,7 @@ function ferirPrograma(ficha, ice, pedido, dano) {
 function danoNoCerebro(token, ficha, ice) {
   const dados = DANO_NO_CEREBRO[ice[0]];
   if (!dados) return null;
-  const rolagem = cpDanoRolaTx(cpDanoLe(dados));
+  const rolagem = cpDanoRolaTx(cpLeDano(dados));
   const armor = ficha && boosterAtivo(ficha, 'armor') ? 4 : 0;
   const dano = Math.max(0, rolagem.v - armor);
   if (dano) danoAplica(token.id, dano, '', ice[1]);
@@ -235,7 +235,7 @@ async function atacarComIce(token, chave) {
     const defesa = cpRola(programa[4]);
     let detalhe = `ATK ${ice[3]} + 1d10 = ${ataque.total} contra ${esc(programa[1])} (DEF ${programa[4]} + 1d10 = ${defesa.total})<br>`;
     if (ataque.total > defesa.total) {
-      const rolagem = cpDanoRolaTx(cpDanoLe(ice[8] || '1d6'));
+      const rolagem = cpDanoRolaTx(cpLeDano(ice[8] || '1d6'));
       detalhe += `Acertou: <span class="cpconta">${rolagem.tx}</span> de REZ em ${esc(programa[1])}`;
       await avisarAlvo(token, {
         rotulo: '⚠ ' + rotulo,
@@ -288,7 +288,7 @@ async function atacarComZap(token, indiceDoAndar, chaveDoPrograma = '') {
   const dadosDeDano = programa ? DANO_NO_CEREBRO[programa[0]] : '1d6';
   let shield = false;
   if (dadosDeDano) {
-    const rolagem = cpDanoRolaTx(cpDanoLe(dadosDeDano));
+    const rolagem = cpDanoRolaTx(cpLeDano(dadosDeDano));
     shield = boosterAtivo(ficha, 'shield');
     const armor = !shield && boosterAtivo(ficha, 'armor') ? 4 : 0;
     const dano = shield ? 0 : Math.max(0, rolagem.v - armor);

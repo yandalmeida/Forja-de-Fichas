@@ -51,8 +51,8 @@ const CP_MUN_TIPOS = [
   ['bio', 'Biotoxina', 'mun_bio', 'flecha'],
   ['sono', 'Sonífera', 'mun_sono', 'flecha']
 ];
-const cpMunDe = chave => CP_MUN_TIPOS.find(m => m[0] === chave) || CP_MUN_TIPOS[0];
-const cpMunTexto = chave => ((window.CPR && CPR.MERCADO.find(m => m[0] === cpMunDe(chave)[2])) || [])[4] || '';
+const cpTipoDeMunicao = chave => CP_MUN_TIPOS.find(m => m[0] === chave) || CP_MUN_TIPOS[0];
+const cpMunTexto = chave => ((window.CPR && CPR.MERCADO.find(m => m[0] === cpTipoDeMunicao(chave)[2])) || [])[4] || '';
 /* tipos que cabem na arma: flechas só no arco; anti-blindagem não existe em cartucho de escopeta */
 function cpMunTiposDaArma(arma) {
   const arco = arma.k === 'arco' || arma.per === 'arqueirismo';
@@ -64,7 +64,7 @@ function cpMunTiposDaArma(arma) {
 }
 /* o que a munição põe no ataque (lido em cpDanoMesa / cpDanoAtqFicha / cpDanoAtqTok) */
 function cpMunNoAtaque(arma) {
-  const tipo = cpMunDe(arma.mt || '');
+  const tipo = cpTipoDeMunicao(arma.mt || '');
   if (!tipo[0]) return {};
   const efeitos = { ap: { ap: 1 }, borracha: { bor: 1 }, inc: { inc: 1 }, exp: { expm: 1 } };
   const soTexto = ['smart', 'ven', 'bio', 'sono'].includes(tipo[0]);
@@ -76,7 +76,7 @@ function cpMunNoAtaque(arma) {
   };
 }
 function cpMunSelectHTML(arma, i) {
-  if (!arma.cap || CP_CC[cpArmaTipo(arma)]) return '';
+  if (!arma.cap || CP_CORPO_A_CORPO[cpArmaTipo(arma)]) return '';
   const opcoes = cpMunTiposDaArma(arma)
     .map(m => `<option value="${m[0]}"${(arma.mt || '') === m[0] ? ' selected' : ''}>${m[1]}</option>`)
     .join('');

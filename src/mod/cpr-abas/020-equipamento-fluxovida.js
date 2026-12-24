@@ -28,7 +28,7 @@ function custoDoMesHTML(dados) {
   return (
     listas +
     `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><span>Custo por mês: <b>${total.toLocaleString('pt-BR')} eb</b></span>` +
-    (RO ? '' : cpBtn('cpPagaMes', 'Pagar o mês', `data-v="${total}"`, 'btn sm')) +
+    (RO ? '' : cpBotaoHTML('cpPagaMes', 'Pagar o mês', `data-v="${total}"`, 'btn sm')) +
     '</div>'
   );
 }
@@ -39,23 +39,23 @@ function cpEquipHTML(ficha, partes, seletor) {
   const catalogo = window.CPR;
   const mercado = RO
     ? ''
-    : `<div class="row cpmk0">${cpBtn('cmkAbre', '💰 Mercado Noturno', '', 'btn pri')}
+    : `<div class="row cpmk0">${cpBotaoHTML('cmkAbre', '💰 Mercado Noturno', '', 'btn pri')}
     <span class="mute">Armas, armaduras, cyberware, granadas, equipamento e serviços com os preços do livro.</span></div>`;
-  const opcoesDeArma = catalogo.ARMAS.filter(a => cpFok(dados.fontes, a[0]))
+  const opcoesDeArma = catalogo.ARMAS.filter(a => cpFonteLiberada(dados.fontes, a[0]))
     .map(a => `<option value="${a[0]}">${esc(a[1])} · ${a[2]}</option>`)
     .join('');
   const armas = `<div class="card cpbox cpeq-armas"><h3>Armas</h3>
     ${partes.armas ? `<div class="cparmas">${partes.armas}</div>` : '<p class="mute" style="margin:0">Nenhuma arma.</p>'}
-    ${seletor('cpArmaSel', 'Arma do catálogo', `<option value="">Arma do catálogo…</option>${opcoesDeArma}`, cpBtn('cpAdd', '+ Arma', 'data-t="arma"'))}</div>`;
+    ${seletor('cpArmaSel', 'Arma do catálogo', `<option value="">Arma do catálogo…</option>${opcoesDeArma}`, cpBotaoHTML('cpAdd', '+ Arma', 'data-t="arma"'))}</div>`;
   const armadura = `<div class="card cpbox"><h3>Armadura</h3><div class="grid cp2">${partes.armad}</div></div>`;
-  const itensDoCatalogo = (catalogo.ITENS || []).filter(i => cpFok(dados.fontes, i[0]));
+  const itensDoCatalogo = (catalogo.ITENS || []).filter(i => cpFonteLiberada(dados.fontes, i[0]));
   const escolherItem =
     itensDoCatalogo.length && !RO
       ? seletor(
           'cpItemSel',
           'Item',
           `<option value="">Item do catálogo…</option>${itensDoCatalogo.map(i => `<option value="${i[0]}">${esc(i[1])} · ${i[2]} eb</option>`).join('')}`,
-          cpBtn('cpAdd', '+ Item', 'data-t="item"')
+          cpBotaoHTML('cpAdd', '+ Item', 'data-t="item"')
         )
       : '';
   const desativa = RO ? ' disabled' : '';
@@ -64,8 +64,8 @@ function cpEquipHTML(ficha, partes, seletor) {
   const recursos =
     `<div class="card cpbox"><h3>Recursos</h3><div class="cprec">
     <label>Dinheiro (eb) ` +
-    `${cpIn('eb', dados.eb, { n: 1, lab: 'Dinheiro' })}</label>
-    <label>Reputação ${cpIn('rep', dados.rep, { n: 1, lab: 'Reputação' })}</label>
+    `${cpCampoHTML('eb', dados.eb, { n: 1, lab: 'Dinheiro' })}</label>
+    <label>Reputação ${cpCampoHTML('rep', dados.rep, { n: 1, lab: 'Reputação' })}</label>
 ` +
     `    <label>Estilo de vida (comida) <input data-cp="vida" list="cpvida-dl" value="${esc(dados.vida)}" aria-label="Estilo de vida"` +
     `${desativa}></label>
@@ -126,8 +126,8 @@ function cpFluxoCampoHTML(ficha, chave) {
   return (
     `<label class="cpfx"><span>${esc(titulo)}</span><span class="row" style="gap:6px;flex-wrap:nowrap">
     ` +
-    `${cpIn('fluxo.' + chave, ficha.cp.fluxo[chave] || '', { lab: titulo })}` +
-    `${cpBtn('cpFluxo', '🎲', 'data-k="' + chave + '" aria-label="Rolar ' + esc(titulo) + '"', 'btn sm ghost')}</span>` +
+    `${cpCampoHTML('fluxo.' + chave, ficha.cp.fluxo[chave] || '', { lab: titulo })}` +
+    `${cpBotaoHTML('cpFluxo', '🎲', 'data-k="' + chave + '" aria-label="Rolar ' + esc(titulo) + '"', 'btn sm ghost')}</span>` +
     `</label>`
   );
 }
@@ -143,7 +143,7 @@ function cpFluxoHTML(ficha) {
   return `<div class="cpfluxos">${cpFluxoGrupos(ficha)
     .map(([titulo, chaves], g) => {
       const vazios = chaves.filter(chave => !ficha.cp.fluxo[chave]).length;
-      const rolarVazios = RO || !vazios ? '' : cpBtn('cpFluxoVazios', '🎲 Rolar os ' + vazios + ' vazios', 'data-g="' + g + '"', 'btn sm ghost');
+      const rolarVazios = RO || !vazios ? '' : cpBotaoHTML('cpFluxoVazios', '🎲 Rolar os ' + vazios + ' vazios', 'data-g="' + g + '"', 'btn sm ghost');
       return `<div class="card cpbox"><h3>${esc(titulo)}</h3><div class="cpfluxo">${chaves.map(chave => cpFluxoCampoHTML(ficha, chave)).join('')}</div>
       ${rolarVazios ? `<div class="row" style="justify-content:flex-end">${rolarVazios}</div>` : ''}</div>`;
     })

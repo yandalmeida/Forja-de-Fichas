@@ -3,7 +3,7 @@
    O desenho da aba (esqueleto e caixas) fica no módulo src/mod/cpr-abas, baixado quando a ficha de Cyberpunk abre. */
 
 /* [id, título, parte, lado, peça base do catálogo] */
-const CP_SLOTS = [
+const CP_CAIXAS_DO_CORPO = [
   ['audio', 'Ciberáudio', 'Ciberáudio', '', 'cyberaudio'],
   ['olho_e', 'Ciberóptico esquerdo', 'Ciberóptico', 'esq', 'cyberolho'],
   ['braco_e', 'Ciberbraço esquerdo', 'Ciberbraço', 'esq', 'cyberbraco'],
@@ -19,4 +19,4 @@ const CP_SLOTS = [
   ['outro', 'Outros', 'Outro', '']
 ];
 /* estado da aba: peça aberta para editar (ab) e caixa com a escolha de catálogo aberta (add) */
-const CPY = { ab: -1, add: '' };
+const telaDoCyberware = { ab: -1, add: '' };

@@ -141,9 +141,9 @@ function cpEscudoHTML(ficha) {
   const botoes = RO
     ? ''
     : (e && e.on
-        ? cpBtn('cpEscudo', 'Soltar (Ação)', 'data-v="soltar"', 'btn sm ghost')
-        : cpBtn('cpEscudo', '🛡 Erguer escudo (Ação)', 'data-v="erguer"', 'btn sm')) +
-      (e && e.pv < e.max ? cpBtn('cpEscudo', 'Consertar', 'data-v="consertar"', 'btn sm ghost') : '');
+        ? cpBotaoHTML('cpEscudo', 'Soltar (Ação)', 'data-v="soltar"', 'btn sm ghost')
+        : cpBotaoHTML('cpEscudo', '🛡 Erguer escudo (Ação)', 'data-v="erguer"', 'btn sm')) +
+      (e && e.pv < e.max ? cpBotaoHTML('cpEscudo', 'Consertar', 'data-v="consertar"', 'btn sm ghost') : '');
   return (
     `<div class="cpl" style="flex-wrap:wrap"><span class="cpn">Escudo balístico${temEmbutido ? ' (embutido)' : ''}</span>` +
     `<b class="cpb">${pv}</b><span class="mute">/ ${max} PV · ${estado}</span>${botoes}</div>`

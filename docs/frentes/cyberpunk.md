@@ -370,3 +370,19 @@ e `cpAgarrandoQuem` recupera o agarramento depois de recarregar.
 
 **Conta 3 (23/12/2026, versão 2026.12.26-n, revisão visual):** atributos com botão "Editar" (`cpEditandoAtributos`, `act.cpEditaAt`), abas numa linha, texto da
 habilidade só na aba Papel e dado na barra do pé. Detalhes em `design.md`.
+
+**Nomes novos (24/12/2026, conta 4):** o texto acima usa os nomes antigos. Trocados nas pastas do Cyberpunk:
+`cpBtn` → `cpBotaoHTML`, `cpIn` → `cpCampoHTML`, `cpN` → `cpNumeroEntre`, `cpS` → `cpTextoCurto`, `cpO` → `cpObjetoOuVazio`, `cpA` →
+`cpListaDeObjetos`, `CF` → `chuvaNeon`, `CMK` → `telaDoMercado`, `CPO` → `telaDaOficina`, `CPY` → `telaDoCyberware`, `CPB` → `buscaDePericias`, `CPI`
+→ `telaDeImportar`, `CP_CC` → `CP_CORPO_A_CORPO`, `cpiN` → `cpNomeSimples`, `cpDanoLe` → `cpLeDano`, `cpFok` → `cpFonteLiberada`, `CP_AT` →
+`CP_ATRIBUTOS`, `cpCustoHab` → `cpCustoDaHabilidade`, `cpCustoPer` → `cpCustoDaPericia`, `cpCobEh` → `cpEhCobertura`, `cpCobEntre` →
+`cpCoberturaEntre`, `cpBase` → `cpBaseDaPericia`, `CP_GRAN` → `CP_GRANADAS`, `CP_DVT` → `CP_DV_POR_ALCANCE`, `cpDV` → `cpDvDoAlcance`, `cpDVA` →
+`cpDvDaRajada`, `CP_DVA` → `CP_DV_DA_RAJADA`, `cpGastaAtq` → `cpGastaAtaque`, `cpModos` → `cpModosDeDisparo`, `cpAtqFonte` → `cpQuemAtaca`, `cpArea` →
+`cpEhArmaDeArea`, `cpGranArmas` → `cpGranadasComoArmas`, `cpPtQuad` → `cpQuadradosAte`, `cpDefDe` → `cpDefesaDe`, `cpSolGasto` →
+`cpPontosGastosDoSolo`, `cpAtqs` → `cpAtaquesNaMesa`, `cpDefs` → `cpDefesasDoAtaque`, `cpDefGrava` → `cpGravaDefesa`, `cpDefPrompt` → `cpPedeDefesa`,
+`cpMostra` → `cpMostraRolagem`, `cwPac` → `cwPacoteDoPapel`, `cwTemEsp` → `cwPedeEspecialidade`, `cwOpcNome` → `cwNomeDaOpcao`, `cwMin` →
+`cwNivelMinimo`, `cwLinhas` → `cwLinhasDePericia`, `cwLinha` → `cwLinhaDaPericia`, `cmkEb` → `precoEmEb`, `CW_MET` → `CW_METODOS`, `CP_TIPO_K` →
+`CP_TIPO_DA_ARMA`, `CP_DEF_MS` → `CP_TEMPO_PARA_DEFENDER`, `CPI_ALI` → `CPI_APELIDOS`, `cpiAcha` → `cpiAchaNoCatalogo`, `CPO_NIV` → `CPO_NIVEIS`,
+`CPO_T` → `CPO_TIPOS`, `CP_APAR` → `CP_APARENCIA`, `CP_SOL` → `CP_HABILIDADES_DO_SOLO`, `CP_ESP` → `CP_ESPECIALIDADES`, `CP_SLOTS` →
+`CP_CAIXAS_DO_CORPO`, `cpSlotDe` → `cpCaixaDaPeca`, `cpEhBase` → `cpEhPecaBase`, `cpTemSup` → `cpTemSupressao`, `cpMunDe` → `cpTipoDeMunicao`,
+`cwVerba` → `cwDinheiroInicial`, `cpHoje` → `cpDataDeHoje`, `cpColunas` → `cpDivideEmColunas`.

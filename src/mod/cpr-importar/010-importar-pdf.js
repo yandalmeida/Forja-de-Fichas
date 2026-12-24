@@ -246,7 +246,7 @@ const CPI_EN_PER = {
   lvl8: ['instrumento', 'Instrument 2']
 };
 /* nomes em inglês e apelidos comuns do catálogo, para casar o que a pessoa escreveu */
-const CPI_ALI = {
+const CPI_APELIDOS = {
   cyber: {
     biomonitor: 'biomonitor',
     chemskin: 'chem ?skin',
@@ -379,14 +379,14 @@ const CPI_ALI = {
   }
 };
 /* acha no catálogo L ([chave,nome,...]) o item que a pessoa escreveu: nome igual, apelido, ou o nome mais comprido que aparece no texto */
-function cpiAcha(L, nome, ali) {
-  const n = cpiN(nome)
+function cpiAchaNoCatalogo(L, nome, ali) {
+  const n = cpNomeSimples(nome)
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (!n) return null;
   const lim = s =>
-    cpiN(s)
+    cpNomeSimples(s)
       .replace(/\(.*?\)/g, '')
       .replace(/[^a-z0-9 ]/g, ' ')
       .replace(/\s+/g, ' ')
@@ -409,10 +409,10 @@ const cpiNum = v => {
 };
 function cpPdfCampos(D) {
   const V = n => {
-      const c = D.c[CPI.M.pk_(n)];
+      const c = D.c[telaDeImportar.M.pk_(n)];
       return c ? String(c.v).trim() : '';
     },
-    M = n => !!D.marca[CPI.M.pk_(n)],
+    M = n => !!D.marca[telaDeImportar.M.pk_(n)],
     nv = n => {
       const m = V(n).match(/^\s*(\d{1,2})\s*$/);
       return m ? +m[1] : null;
@@ -471,7 +471,7 @@ function cpPdfCampos(D) {
   }
   /* identidade e papel */
   O.nome = V(pt ? 'NOME' : 'Handle');
-  const papT = cpiN(V(pt ? 'PAPEL' : 'Role'));
+  const papT = cpNomeSimples(V(pt ? 'PAPEL' : 'Role'));
   O.papel = Object.keys(CPI_PAPEL).find(k => papT && new RegExp('^(' + CPI_PAPEL[k] + ')\\b').test(papT)) || '';
   O.hab = nv(pt ? 'NIVEL' : 'Role Ability Rank');
   const hum = nv(pt ? 'HUMANIDADE' : 'Current Humanity'),
@@ -493,7 +493,7 @@ function cpPdfCampos(D) {
       mt = V(pt ? 'MUNIÇÃO ' + i : 'AMMORow' + i),
       cdt = cpiNum(V(pt ? 'CDT ' + i : 'ROFRow' + i)),
       nt = V(pt ? (i === 1 ? 'NOTAS 1 ' : 'NOTAS ' + i) : 'NOTESRow' + i);
-    const a = cpiAcha(CPR.ARMAS, n, CPI_ALI.armas),
+    const a = cpiAchaNoCatalogo(CPR.ARMAS, n, CPI_APELIDOS.armas),
       cap = a ? parseInt(a[3]) || 0 : 0,
       mun = cpiNum(mt);
     O.armas.push({
@@ -505,13 +505,13 @@ function cpPdfCampos(D) {
       cdt: cdt || (a ? a[4] : 1),
       per: a
         ? a[8]
-        : /pistol|smg|submetral|handgun/.test(cpiN(n))
+        : /pistol|smg|submetral|handgun/.test(cpNomeSimples(n))
           ? 'armas_curtas'
-          : /fuzil|rifle|escopeta|shotgun/.test(cpiN(n))
+          : /fuzil|rifle|escopeta|shotgun/.test(cpNomeSimples(n))
             ? 'fuzil'
-            : /arco|bow|besta/.test(cpiN(n))
+            : /arco|bow|besta/.test(cpNomeSimples(n))
               ? 'arqueirismo'
-              : /lamina|faca|espada|blade|knife|sword|katana|taco|machad/.test(cpiN(n))
+              : /lamina|faca|espada|blade|knife|sword|katana|taco|machad/.test(cpNomeSimples(n))
                 ? 'armas_brancas'
                 : '',
       nt: [mt && mun == null ? 'Munição: ' + mt : mt && !/^\d+$/.test(mt) ? 'Munição: ' + mt : '', nt].filter(Boolean).join(' · ')
@@ -521,7 +521,7 @@ function cpPdfCampos(D) {
   O.armad = {};
   const poe = (p, n, pb) => {
     if (!n && !pb) return;
-    const a = cpiAcha(CPR.ARMAD, n, CPI_ALI.armad) || (pb ? CPR.ARMAD.find(x => x[2] === pb) : null);
+    const a = cpiAchaNoCatalogo(CPR.ARMAD, n, CPI_APELIDOS.armad) || (pb ? CPR.ARMAD.find(x => x[2] === pb) : null);
     O.armad[p] = { k: a ? a[0] : '', n: (n || (a ? a[1] : '')).replace(/^\w/, x => x.toUpperCase()), pb: pb || (a ? a[2] : 0), pbAt: pb || (a ? a[2] : 0) };
   };
   if (pt) {
@@ -529,7 +529,7 @@ function cpPdfCampos(D) {
       const n = V('ARMADURA ' + i),
         pb = cpiNum(V('PB ' + i));
       if (!n && !pb) continue;
-      const p = /cabe|head|capacete|elmo/.test(cpiN(n)) ? 'cabeca' : 'corpo';
+      const p = /cabe|head|capacete|elmo/.test(cpNomeSimples(n)) ? 'cabeca' : 'corpo';
       if (O.armad[p]) continue;
       poe(p, n, pb);
     }
@@ -569,7 +569,7 @@ function cpPdfCampos(D) {
       ];
   O.cyber = [];
   const peca = (n, dados, parte, lado) => {
-    const c = cpiAcha(CPR.CYBER, n, CPI_ALI.cyber),
+    const c = cpiAchaNoCatalogo(CPR.CYBER, n, CPI_APELIDOS.cyber),
       np = c && c[0] === 'neuroport';
     O.cyber.push({
       n: c ? c[1] : n.replace(/^\w/, x => x.toUpperCase()),
@@ -578,7 +578,7 @@ function cpPdfCampos(D) {
       lado: lado || '',
       hum: np ? 0 : c ? c[5] : 0,
       custo: c ? c[4] : 0,
-      nt: [c && cpiN(c[1]) !== cpiN(n) ? 'Na folha: ' + n : '', dados].filter(Boolean).join(' · ') || (c ? c[7] : '')
+      nt: [c && cpNomeSimples(c[1]) !== cpNomeSimples(n) ? 'Na folha: ' + n : '', dados].filter(Boolean).join(' · ') || (c ? c[7] : '')
     });
   };
   PARTES.forEach(([b, q, d, parte, base, caixa]) => {
@@ -593,7 +593,7 @@ function cpPdfCampos(D) {
       base &&
       marcada &&
       !L.some(([n]) => {
-        const k = (cpiAcha(CPR.CYBER, n, CPI_ALI.cyber) || [])[0];
+        const k = (cpiAchaNoCatalogo(CPR.CYBER, n, CPI_APELIDOS.cyber) || [])[0];
         return k === base || (base === 'link_neural' && k === 'neuroport');
       })
     )
@@ -695,16 +695,16 @@ function cpPdfEntende(D) {
     FC.achou = Object.keys(FC.at).length + Object.keys(FC.per).length + FC.perE.length + (FC.papel ? 3 : 0);
     return FC;
   }
-  const CF = Object.values(D.c).map(c => [cpiN(c.n).replace(/[^a-z0-9]/g, ''), String(c.v)]),
-    L = CPI.M.piLinhas(D.t).map(g => g.s),
-    LN = L.map(cpiN),
+  const chuvaNeon = Object.values(D.c).map(c => [cpNomeSimples(c.n).replace(/[^a-z0-9]/g, ''), String(c.v)]),
+    L = telaDeImportar.M.piLinhas(D.t).map(g => g.s),
+    LN = L.map(cpNomeSimples),
     O = { at: {}, per: {}, perE: [], achou: 0 };
   const num = v => {
       const m = String(v).match(/^\s*(\d{1,2})\s*$/);
       return m ? +m[1] : null;
     },
     campo = re => {
-      const c = CF.find(([k, v]) => re.test(k) && String(v).trim());
+      const c = chuvaNeon.find(([k, v]) => re.test(k) && String(v).trim());
       return c ? c[1].trim() : '';
     };
   /* nome e apelido */
@@ -716,7 +716,9 @@ function cpPdfEntende(D) {
   /* atributos */
   Object.entries(CPI_AT).forEach(([k, al]) => {
     for (const a of al) {
-      const c = CF.find(([n, v]) => (n === a.replace(/ /g, '') || n === a.replace(/ /g, '') + 'stat' || n === 'stat' + a.replace(/ /g, '')) && num(v) != null);
+      const c = chuvaNeon.find(
+        ([n, v]) => (n === a.replace(/ /g, '') || n === a.replace(/ /g, '') + 'stat' || n === 'stat' + a.replace(/ /g, '')) && num(v) != null
+      );
       if (c) {
         O.at[k] = num(c[1]);
         return;
@@ -732,7 +734,7 @@ function cpPdfEntende(D) {
     }
   });
   /* papel */
-  const papF = cpiN(campo(/^(role|papel)$/));
+  const papF = cpNomeSimples(campo(/^(role|papel)$/));
   let pap = Object.keys(CPI_PAPEL).find(k => papF && new RegExp('^(' + CPI_PAPEL[k] + ')$').test(papF));
   if (!pap) {
     const i = LN.findIndex(l => /^(role|papel)\s*[:\-]?\s*[a-z]/.test(l));
@@ -758,7 +760,7 @@ function cpPdfEntende(D) {
       }
     }
     if (O.hab == null) {
-      const c = CF.find(([n, v]) => /(roleability|rank|habilidadedepapel)/.test(n) && num(v) != null);
+      const c = chuvaNeon.find(([n, v]) => /(roleability|rank|habilidadedepapel)/.test(n) && num(v) != null);
       if (c) O.hab = num(c[1]);
     }
   }
@@ -767,10 +769,10 @@ function cpPdfEntende(D) {
   Object.entries(CPI_PER).forEach(([k, al0]) => {
     const p = cpPerDe(k);
     if (!p) return;
-    const al = cpiN(p[1]).replace(/[.*+?^${}()[\]\\]/g, '\\$&') + '|' + al0;
+    const al = cpNomeSimples(p[1]).replace(/[.*+?^${}()[\]\\]/g, '\\$&') + '|' + al0;
     const multi = CP_MULTI.has(k);
     const kn = al0.split('|')[0].replace(/[^a-z0-9]/g, '');
-    const c = CF.find(([n, v]) => {
+    const c = chuvaNeon.find(([n, v]) => {
       const r = n.replace(/^lvl/, '');
       return r.startsWith(kn) && /^(lvl|level|nivel)?$/.test(r.slice(kn.length)) && num(v) != null;
     });
@@ -800,21 +802,22 @@ function cpPdfEntende(D) {
   if (num(pv) != null) O.pv = num(pv);
   /* o resto vira nota */
   const usados = new Set();
-  O.notas = CF.filter(([k, v]) => v.length > 2 && !/^\d+$/.test(v))
+  O.notas = chuvaNeon
+    .filter(([k, v]) => v.length > 2 && !/^\d+$/.test(v))
     .map(([k, v]) => v)
     .filter(v => !usados.has(v) && usados.add(v))
     .join('\n')
     .slice(0, 3000);
-  if (!CF.length) O.notas = L.join('\n').slice(0, 3000);
+  if (!chuvaNeon.length) O.notas = L.join('\n').slice(0, 3000);
   O.achou = Object.keys(O.at).length + Object.keys(O.per).length + (O.papel ? 3 : 0);
   return O;
 }
 async function cpPdfAbre(arq) {
-  CPI.R = null;
+  telaDeImportar.R = null;
   modal(`<div class="pimp"><h3>Importar de um PDF</h3><p id="pist" role="status">Lendo “${esc(arq.name)}”…</p></div>`);
   try {
-    CPI.M = await modulo('importar');
-    const D = await CPI.M.pdfLe(arq); /* as funções de leitura de PDF vêm do módulo src/mod/importar */
+    telaDeImportar.M = await modulo('importar');
+    const D = await telaDeImportar.M.pdfLe(arq); /* as funções de leitura de PDF vêm do módulo src/mod/importar */
     if (!Object.keys(D.c).length && D.t.length < 12)
       throw {
         m:
@@ -823,7 +826,7 @@ async function cpPdfAbre(arq) {
       };
     const O = cpPdfEntende(D);
     if (O.achou < 5) throw { m: 'Abri o PDF, mas não reconheci uma ficha de Cyberpunk RED nele. Pode ser outro documento ou uma folha em branco.' };
-    CPI.R = O;
+    telaDeImportar.R = O;
     cpPdfTela();
   } catch (e) {
     const p = $('#pist');
@@ -834,7 +837,7 @@ async function cpPdfAbre(arq) {
         `<button class="btn ghost" data-a="nova">Criar do zero</button></span>`);
   }
 }
-const CPI = { R: null };
+const telaDeImportar = { R: null };
 /* o que mais a folha trouxe, e o que não bate com as regras */
 /* Fluxovida do papel escrita como um parágrafo: preenche cada pergunta só quando uma opção do livro ganha com folga */
 function cpiPapelFluxo(papel, tx) {
@@ -844,7 +847,7 @@ function cpiPapelFluxo(papel, tx) {
     'para voce você que com seus suas seu sua uma umas outros outras alguns algumas esta está como mais muito pelo pela isso este essa trabalhar'.split(' ')
   );
   const raiz = s =>
-      cpiN(s)
+      cpNomeSimples(s)
         .replace(/[^a-z ]/g, ' ')
         .split(/\s+/)
         .filter(w => w.length >= 4 && !PARE.has(w))
@@ -908,8 +911,8 @@ function cpiResumo(O) {
   );
 }
 function cpPdfTela() {
-  const O = CPI.R,
-    faltaAt = CP_AT.filter(k => O.at[k] == null),
+  const O = telaDeImportar.R,
+    faltaAt = CP_ATRIBUTOS.filter(k => O.at[k] == null),
     nP = Object.keys(O.per).length + O.perE.length;
   modal(
     `<div class="pimp"><h3>Conferir a ficha</h3><p class="mute" style="margin:0 0 10px">Confira o que o site leu. ` +
@@ -945,10 +948,10 @@ function cpPdfTela() {
 
 Object.assign(act, {
   cpiCria() {
-    const O = CPI.R;
+    const O = telaDeImportar.R;
     if (!O) return;
     const at = {};
-    CP_AT.forEach(k => {
+    CP_ATRIBUTOS.forEach(k => {
       const v = +($('#cpi-' + k) || {}).value || O.at[k] || 5;
       at[k] = Math.max(1, Math.min(10, v));
     });
@@ -997,4 +1000,4 @@ Object.assign(act, {
 });
 
 /* o que o resto do site usa deste módulo */
-export { cpPdfAbre, CPI };
+export { cpPdfAbre, telaDeImportar };

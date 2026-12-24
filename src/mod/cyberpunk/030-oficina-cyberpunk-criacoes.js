@@ -1,1 +1,1 @@
-const cpiN = s => semAc(String(s || '').toLowerCase());
+const cpNomeSimples = s => semAc(String(s || '').toLowerCase());

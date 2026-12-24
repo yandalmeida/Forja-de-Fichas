@@ -1,8 +1,8 @@
 /* ===== Mercado Noturno (ficha de Cyberpunk): catálogo do livro com preços e uma cesta; desconta os eb ou leva de graça =====
    Usa o visual da loja do D&D (classes .loja/.lj-*). Itens: armas (CPR.ARMAS), armaduras (CPR.ARMAD), cyberware (CPR.CYBER, Humanidade rolada
-   na compra), granadas (CP_GRAN → f.cp.gran), CPR.MERCADO (equipamento, munição, acessórios, moda, drogas, serviços, moradia → texto do equipamento)
-   e CPR.ITENS (kit e Oficina). Cesta: CMK.cesta=[{id,n,pr,q,loc}] (loc só em armadura). */
-const CMK = { cat: 'armas', q: '', cesta: [], pagar: true, ab: false };
+   na compra), granadas (CP_GRANADAS → f.cp.gran), CPR.MERCADO (equipamento, munição, acessórios, moda, drogas, serviços, moradia → texto do equipamento)
+   e CPR.ITENS (kit e Oficina). Cesta: telaDoMercado.cesta=[{id,n,pr,q,loc}] (loc só em armadura). */
+const telaDoMercado = { cat: 'armas', q: '', cesta: [], pagar: true, ab: false };
 const CMK_IC = {
   veic: '⚙',
   net: '⚡',
@@ -32,7 +32,7 @@ const cmkCats = () => [
 function cmkItens(f) {
   const C = window.CPR,
     fo = f.cp.fontes,
-    ok = k => cpFok(fo, k),
+    ok = k => cpFonteLiberada(fo, k),
     L = [];
   C.ARMAS.filter(a => ok(a[0])).forEach(a =>
     L.push({ id: 'a:' + a[0], cat: 'armas', n: a[1], r: [a[2], a[3] ? 'pente ' + a[3] : '', 'CDT ' + a[4], a[9]].filter(Boolean).join(' · '), pr: +a[7] || 0 })
@@ -57,17 +57,17 @@ function cmkItens(f) {
   (C.VEICULOS || []).forEach(v =>
     L.push({ id: 'v:' + v[0], cat: 'veic', n: v[1], r: v[8] + ' ' + v[3] + ' PDE · MOV ' + v[5] + ' · ' + v[4] + ' lugares · ' + v[6], pr: v[7] })
   );
-  CP_GRAN.forEach(g => L.push({ id: 'g:' + g[0], cat: 'gran', n: 'Granada ' + g[1].toLowerCase(), r: (g[2] ? g[2] + ' · ' : '') + g[3], pr: g[4] }));
+  CP_GRANADAS.forEach(g => L.push({ id: 'g:' + g[0], cat: 'gran', n: 'Granada ' + g[1].toLowerCase(), r: (g[2] ? g[2] + ' · ' : '') + g[3], pr: g[4] }));
   (C.MERCADO || []).forEach(m => L.push({ id: 'm:' + m[0], cat: m[3], n: m[1], r: m[4], pr: m[2] }));
   (C.ITENS || []).filter(i => ok(i[0])).forEach(i => L.push({ id: 'i:' + i[0], cat: 'itens', n: i[1], r: i[3] || '', pr: +i[2] || 0 }));
   return L;
 }
 const cmkAcha = (f, id) => cmkItens(f).find(x => x.id === id);
 function cmkFiltra(f) {
-  const q = semAc(CMK.q.trim().toLowerCase());
-  return cmkItens(f).filter(x => (q ? semAc((x.n + ' ' + x.r).toLowerCase()).includes(q) : x.cat === CMK.cat));
+  const q = semAc(telaDoMercado.q.trim().toLowerCase());
+  return cmkItens(f).filter(x => (q ? semAc((x.n + ' ' + x.r).toLowerCase()).includes(q) : x.cat === telaDoMercado.cat));
 }
-const cmkEb = v => (+v || 0).toLocaleString('pt-BR') + ' eb';
+const precoEmEb = v => (+v || 0).toLocaleString('pt-BR') + ' eb';
 function cmkGradeHTML(f) {
   const L = cmkFiltra(f),
     M = 180;
@@ -76,26 +76,26 @@ function cmkGradeHTML(f) {
         .map(
           x =>
             `<div class="lj-it"><div class="lj-ic" aria-hidden="true">${CMK_IC[x.cat] || '🎒'}</div><div><b>${esc(x.n)}</b>` +
-            `${x.r ? `<small>${esc(x.r)}</small>` : ''}</div><div class="lj-pe"><b>${cmkEb(x.pr)}</b><button class="btn sm pri" data-a="cmkAdd" data-v="` +
+            `${x.r ? `<small>${esc(x.r)}</small>` : ''}</div><div class="lj-pe"><b>${precoEmEb(x.pr)}</b><button class="btn sm pri" data-a="cmkAdd" data-v="` +
             `${esc(x.id)}" aria-label="Pôr ${esc(x.n)} na cesta">+ Cesta</button></div></div>`
         )
         .join('') +
         (L.length > M ? `<p class="lj-vazio" style="grid-column:1/-1">Mostrando ${M} de ${L.length}. Pesquise pelo nome para achar o resto.</p>` : '')
     : '<p class="lj-vazio" style="grid-column:1/-1">Nada encontrado.</p>';
 }
-const cmkTot = () => CMK.cesta.reduce((s, l) => s + l.pr * l.q, 0);
+const cmkTot = () => telaDoMercado.cesta.reduce((s, l) => s + l.pr * l.q, 0);
 function cmkCestaHTML(f) {
   const tot = cmkTot(),
     eb = +f.cp.eb || 0,
-    falta = CMK.pagar && tot > eb;
+    falta = telaDoMercado.pagar && tot > eb;
   return (
     `<h4><span>Cesta ` +
-    (CMK.cesta.length ? `<span class="mute" style="font-size:13px">(${CMK.cesta.reduce((a, l) => a + l.q, 0)})</span>` : '') +
-    `</span><button class="btn sm ghost" data-a="cmkVer" aria-expanded="${!!CMK.ab}">${CMK.ab ? 'Esconder' : 'Ver itens'}</button>` +
+    (telaDoMercado.cesta.length ? `<span class="mute" style="font-size:13px">(${telaDoMercado.cesta.reduce((a, l) => a + l.q, 0)})</span>` : '') +
+    `</span><button class="btn sm ghost" data-a="cmkVer" aria-expanded="${!!telaDoMercado.ab}">${telaDoMercado.ab ? 'Esconder' : 'Ver itens'}</button>` +
     `</h4>
  <div class="lj-lista">` +
-    (CMK.cesta.length
-      ? CMK.cesta
+    (telaDoMercado.cesta.length
+      ? telaDoMercado.cesta
           .map(
             (l, i) =>
               `<div class="lj-li"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(l.n)}</b>` +
@@ -115,16 +115,16 @@ function cmkCestaHTML(f) {
       : '<p class="lj-vazio">Toque em “+ Cesta” no que quer levar. Dá para mudar o preço de cada um aqui (pechincha com o Fixer).</p>') +
     `</div>
  <div class="lj-fim"><div class="seg" role="group" aria-label="Pagamento"><button data-a="cmkPag" data-v="1" class="` +
-    `${CMK.pagar ? 'on' : ''}">💰 Descontar dos eb</button><button data-a="cmkPag" data-v="0" class="${CMK.pagar ? '' : 'on'}">Pegar sem` +
+    `${telaDoMercado.pagar ? 'on' : ''}">💰 Descontar dos eb</button><button data-a="cmkPag" data-v="0" class="${telaDoMercado.pagar ? '' : 'on'}">Pegar sem` +
     ` custo</button></div>
- <div class="lj-tot"><span>Total</span><b>${cmkEb(tot)}</b></div>` +
-    (CMK.pagar
+ <div class="lj-tot"><span>Total</span><b>${precoEmEb(tot)}</b></div>` +
+    (telaDoMercado.pagar
       ? `<div class="mute" style="font-size:12.5px">` +
-        (falta ? `<span style="color:var(--acc);font-weight:700">Faltam ${cmkEb(tot - eb)}</span>` : 'Sobra: ' + cmkEb(eb - tot)) +
+        (falta ? `<span style="color:var(--acc);font-weight:700">Faltam ${precoEmEb(tot - eb)}</span>` : 'Sobra: ' + precoEmEb(eb - tot)) +
         `</div>`
       : '') +
     `
- <button class="btn pri" data-a="cmkOk"${CMK.cesta.length && !falta ? '' : ' disabled'}>Levar para a ficha</button>` +
+ <button class="btn pri" data-a="cmkOk"${telaDoMercado.cesta.length && !falta ? '' : ' disabled'}>Levar para a ficha</button>` +
     `</div>`
   );
 }
@@ -132,20 +132,20 @@ function cmkHTML(f) {
   return (
     `<div class="loja cpmk"><div class="lj-top"><div><h3>💰 Mercado Noturno</h3><small class="mute">${esc(f.nome || 'Personagem')} · preços` +
     ` do livro</small></div><div class="lj-ouro" aria-label="Dinheiro"><span class="lj-moeda" style="--c:#22d3ee">` +
-    `<i></i>${cmkEb(f.cp.eb)}</span></div><button class="x" data-a="fechamodal" aria-label="Fechar o Mercado Noturno">✕</button>` +
+    `<i></i>${precoEmEb(f.cp.eb)}</span></div><button class="x" data-a="fechamodal" aria-label="Fechar o Mercado Noturno">✕</button>` +
     `</div>
  <div class="lj-filt"><input id="cmk-q" type="search" placeholder="Pesquisar (ex.: kevlar, agente, kerenzikov, corda)" value="` +
-    `${esc(CMK.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno"><div class="lj-cats chips" role="group" aria-label="Categorias">` +
+    `${esc(telaDoMercado.q)}" autocomplete="off" aria-label="Pesquisar no Mercado Noturno"><div class="lj-cats chips" role="group" aria-label="Categorias">` +
     cmkCats()
       .map(([k, n]) =>
         k === 'itens' && !cmkItens(f).some(x => x.cat === 'itens')
           ? ''
-          : `<button class="chip${CMK.cat === k && !CMK.q ? ' on' : ''}" data-a="cmkCat" data-v="${k}" aria-pressed="${CMK.cat === k}">${n}</button>`
+          : `<button class="chip${telaDoMercado.cat === k && !telaDoMercado.q ? ' on' : ''}" data-a="cmkCat" data-v="${k}" aria-pressed="${telaDoMercado.cat === k}">${n}</button>`
       )
       .join('') +
     `</div></div>
  <div class="lj-corpo"><div class="lj-grade" id="cmk-grade">${cmkGradeHTML(f)}</div><aside class="lj-cesta` +
-    `${CMK.ab ? ' ab' : ''}" id="cmk-cesta" aria-label="Cesta">${cmkCestaHTML(f)}</aside></div></div>`
+    `${telaDoMercado.ab ? ' ab' : ''}" id="cmk-cesta" aria-label="Cesta">${cmkCestaHTML(f)}</aside></div></div>`
   );
 }
 function cmkRender() {
@@ -175,14 +175,14 @@ function cmkHum(c) {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'cmk-q') {
-    CMK.q = t.value;
+    telaDoMercado.q = t.value;
     const f = F(),
       g = $('#cmk-grade');
     if (f && g) g.innerHTML = cmkGradeHTML(f);
     return;
   }
   if (t.dataset && t.dataset.cmkpr != null) {
-    const l = CMK.cesta[+t.dataset.cmkpr],
+    const l = telaDoMercado.cesta[+t.dataset.cmkpr],
       f = F(),
       el = $('#cmk-cesta');
     if (!l || !f || !el) return;
@@ -195,7 +195,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset && t.dataset.cmkloc != null) {
-    const l = CMK.cesta[+t.dataset.cmkloc];
+    const l = telaDoMercado.cesta[+t.dataset.cmkloc];
     if (l) l.loc = t.value;
   }
 });
@@ -262,71 +262,71 @@ function entregar(f, cesta) {
 Object.assign(act, {
   cmkAbre() {
     if (RO) return;
-    CMK.q = '';
-    CMK.ab = false;
+    telaDoMercado.q = '';
+    telaDoMercado.ab = false;
     cmkRender();
   },
   cmkCat(b) {
-    CMK.cat = b.dataset.v;
-    CMK.q = '';
+    telaDoMercado.cat = b.dataset.v;
+    telaDoMercado.q = '';
     cmkRender();
   },
   cmkAdd(b) {
     const f = F(),
       x = cmkAcha(f, b.dataset.v);
     if (!x) return;
-    const l = CMK.cesta.find(y => y.id === x.id && !x.id.startsWith('d:'));
+    const l = telaDoMercado.cesta.find(y => y.id === x.id && !x.id.startsWith('d:'));
     if (l) l.q++;
-    else CMK.cesta.push({ id: x.id, n: x.n, pr: x.pr, q: 1, loc: 'corpo' });
+    else telaDoMercado.cesta.push({ id: x.id, n: x.n, pr: x.pr, q: 1, loc: 'corpo' });
     cmkCestaRender();
   },
   cmkQ(b) {
-    const l = CMK.cesta[+b.dataset.v];
+    const l = telaDoMercado.cesta[+b.dataset.v];
     if (!l) return;
     l.q = Math.max(0, Math.min(99, l.q + +b.dataset.k));
-    if (!l.q) CMK.cesta.splice(+b.dataset.v, 1);
+    if (!l.q) telaDoMercado.cesta.splice(+b.dataset.v, 1);
     cmkCestaRender();
   },
   cmkDel(b) {
-    CMK.cesta.splice(+b.dataset.v, 1);
+    telaDoMercado.cesta.splice(+b.dataset.v, 1);
     cmkCestaRender();
   },
   cmkPag(b) {
-    CMK.pagar = b.dataset.v === '1';
+    telaDoMercado.pagar = b.dataset.v === '1';
     cmkCestaRender();
   },
   cmkVer() {
-    CMK.ab = !CMK.ab;
+    telaDoMercado.ab = !telaDoMercado.ab;
     const el = $('#cmk-cesta');
     if (el) {
-      el.classList.toggle('ab', CMK.ab);
+      el.classList.toggle('ab', telaDoMercado.ab);
       cmkCestaRender();
     }
   },
   cmkOk() {
     if (RO) return;
     const f = F();
-    if (!f || !ehCpr(f) || !CMK.cesta.length) return;
+    if (!f || !ehCpr(f) || !telaDoMercado.cesta.length) return;
     const x = f.cp,
       tot = cmkTot();
-    if (CMK.pagar && tot > (+x.eb || 0)) {
-      show({ label: 'Mercado Noturno', total: '✋', det: 'Faltam ' + cmkEb(tot - (+x.eb || 0)) + '.' });
+    if (telaDoMercado.pagar && tot > (+x.eb || 0)) {
+      show({ label: 'Mercado Noturno', total: '✋', det: 'Faltam ' + precoEmEb(tot - (+x.eb || 0)) + '.' });
       return;
     }
-    const nota = entregar(f, CMK.cesta);
-    if (CMK.pagar) x.eb = (+x.eb || 0) - tot;
-    const n = CMK.cesta.reduce((a, l) => a + l.q, 0);
-    CMK.cesta = [];
+    const nota = entregar(f, telaDoMercado.cesta);
+    if (telaDoMercado.pagar) x.eb = (+x.eb || 0) - tot;
+    const n = telaDoMercado.cesta.reduce((a, l) => a + l.q, 0);
+    telaDoMercado.cesta = [];
     closeModal();
     cpSalva(f);
     show({
       label: 'Mercado Noturno',
-      total: CMK.pagar ? '−' + cmkEb(tot) : 'grátis',
+      total: telaDoMercado.pagar ? '−' + precoEmEb(tot) : 'grátis',
       det: esc(
         n +
           (n > 1 ? ' itens levados' : ' item levado') +
           ' para a ficha.' +
-          (CMK.pagar ? ' Sobraram ' + cmkEb(x.eb) + '.' : '') +
+          (telaDoMercado.pagar ? ' Sobraram ' + precoEmEb(x.eb) + '.' : '') +
           (nota.length ? ' ' + nota.join(' ') : '')
       ),
       fica: !!nota.length

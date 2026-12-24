@@ -1,7 +1,7 @@
 /* ================= ABAS PAPEL, PERSONAGEM E NOTAS DA FICHA DE CYBERPUNK =================
    A Habilidade do Papel (faixas de nível, regras, kit, quickhacks), a aba Personagem (aparência, visual, lista do papel)
    e o histórico de Pontos de Melhoria. Fazem parte do módulo cpr-abas; no app ficam as tabelas que o combate e a ficha
-   usam (CP_SOL, CP_ESP, CP_DROGAS, CP_APAR, CP_ATDESC, CP_FUNDOS) e o cartão da NET. O fundo Skyline (SVG grande) entra
+   usam (CP_HABILIDADES_DO_SOLO, CP_ESPECIALIDADES, CP_DROGAS, CP_APARENCIA, CP_ATDESC, CP_FUNDOS) e o cartão da NET. O fundo Skyline (SVG grande) entra
    quando o módulo carrega, que é quando uma ficha de Cyberpunk é desenhada. */
 const CP_DV_TEC = [
   ['Barato/Quotidiano', 9, '1 hora'],
@@ -152,38 +152,38 @@ function cpPapelHTML(f, c) {
   const fx = (CP_FAIXAS[x.papel] || []).filter(z => z[0] <= Math.max(1, rk)).pop();
   let corpo = '';
   if (x.papel === 'solo') {
-    const g = cpSolGasto(x.sol);
+    const g = cpPontosGastosDoSolo(x.sol);
     corpo =
       `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Consciência de Combate</h3>` +
       `<span class="chip${g > rk ? ' cpruim' : ''}">Pontos <b>${g}</b> / ${rk}</span></div>
   ` +
-      CP_SOL.map(([k, n, cu, mx, tx]) => {
+      CP_HABILIDADES_DO_SOLO.map(([k, n, cu, mx, tx]) => {
         const v = x.sol[k] || 0;
         return (
           `<div class="cpsol"><div><b>${n}</b> <small class="mute">${cu} ponto${cu > 1 ? 's' : ''} por nível${mx < 10 ? ' · máx. ' + mx : ''}</small>` +
           `<p class="mute">${tx}</p></div><div class="cpsolv">` +
-          `${cpBtn('cpSol', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
-          `${cpBtn('cpSol', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
+          `${cpBotaoHTML('cpSol', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
+          `${cpBotaoHTML('cpSol', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
           `</div>`
         );
       }).join('') +
       `
-  <div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpSol', 'Zerar', 'data-k="@zero"', 'btn sm ghost')}</div>` +
+  <div class="row" style="gap:6px;flex-wrap:wrap">${cpBotaoHTML('cpSol', 'Zerar', 'data-k="@zero"', 'btn sm ghost')}</div>` +
       `<p class="mute" style="margin:0;font-size:13px">Reação de Iniciativa, Ataque de Precisão e Detecção de Ameaça já entram sozinhos nas` +
       ` rolagens da ficha.</p></div>`;
   }
   if (x.papel === 'tech') {
-    const t = CP_ESP.reduce((s, o) => s + (x.esp[o[0]] || 0), 0);
+    const t = CP_ESPECIALIDADES.reduce((s, o) => s + (x.esp[o[0]] || 0), 0);
     corpo =
       `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>Especialidades de Artífice</h3>` +
       `<span class="chip${t > rk * 2 ? ' cpruim' : ''}">Pontos <b>${t}</b> / ${rk * 2}</span></div>
   ` +
-      CP_ESP.map(([k, n, tx]) => {
+      CP_ESPECIALIDADES.map(([k, n, tx]) => {
         const v = x.esp[k] || 0;
         return (
           `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
-          `${cpBtn('cpEsp', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
-          `${cpBtn('cpEsp', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
+          `${cpBotaoHTML('cpEsp', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${v}</b>` +
+          `${cpBotaoHTML('cpEsp', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
           `</div>`
         );
       }).join('') +
@@ -211,15 +211,15 @@ function cpPapelHTML(f, c) {
         .map(
           ([k, n, tx]) =>
             `<div class="cpsol"><div><b>${n}</b><p class="mute">${tx}</p></div><div class="cpsolv">` +
-            `${cpBtn('cpMed', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${m[k]}</b>` +
-            `${cpBtn('cpMed', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
+            `${cpBotaoHTML('cpMed', '−', 'data-k="' + k + '" data-v="-1" aria-label="Tirar de ' + n + '"', 'btn sm ghost')}<b>${m[k]}</b>` +
+            `${cpBotaoHTML('cpMed', '+', 'data-k="' + k + '" data-v="1" aria-label="Pôr em ' + n + '"', 'btn sm ghost')}</div>` +
             `</div>`
         )
         .join('') +
       `
   <div class="row" style="gap:6px;flex-wrap:wrap">` +
-      `${cpBtn('cpRolaX', '🎲 Cirurgia (' + (c.at.tec + cir) + ')', 'data-n="Cirurgia" data-v="' + cir + '"', 'btn sm')}` +
-      `${cpBtn('cpRolaX', '🎲 Tecnologia Médica (' + (c.at.tec + tm) + ')', 'data-n="Tecnologia Médica" data-v="' + tm + '"', 'btn sm')}</div>` +
+      `${cpBotaoHTML('cpRolaX', '🎲 Cirurgia (' + (c.at.tec + cir) + ')', 'data-n="Cirurgia" data-v="' + cir + '"', 'btn sm')}` +
+      `${cpBotaoHTML('cpRolaX', '🎲 Tecnologia Médica (' + (c.at.tec + tm) + ')', 'data-n="Tecnologia Médica" data-v="' + tm + '"', 'btn sm')}</div>` +
       `</div>
   <div class="card cpbox"><h3>Fármacos (${m.drogas.length} de ${m.farm})</h3><p class="mute" style="margin:0;font-size:13px">Sintetiza` +
       ` com Tecnologia Médica contra DV13. Aplicar uma dose custa uma Ação.</p>` +
@@ -245,14 +245,14 @@ function cpPapelHTML(f, c) {
   if (x.papel === 'policial')
     corpo = `<div class="card cpbox"><h3>Chamar reforço</h3><p class="mute" style="margin:0;font-size:13px">Uma Ação: 1d10 até ${rk}, alguém atende.
       Depois, 1d6 diz em quantas rodadas chega; um 6 traz o grupo da faixa acima. Na mesa, o mestre põe os tokens com um toque.</p>
-      ${cpBtn('cpReforco', '🎲 Chamar reforço', '', 'btn pri')}${cpReforcoTabelaHTML(rk)}</div>`;
+      ${cpBotaoHTML('cpReforco', '🎲 Chamar reforço', '', 'btn pri')}${cpReforcoTabelaHTML(rk)}</div>`;
   return (
     `<div class="cols cpcbt"><div class="grid"><div class="card cpbox cppapel"><span class="mute">Habilidade do Papel · ${esc(P.n)}</span>` +
     `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 class="cpph">${esc(P.hab)} <b>` +
-    `${rk}</b></h3><span class="row" style="gap:6px">${cpBtn('cpRola', '🎲 Rolar', 'data-k="@hab"', 'btn sm pri')}<button class="btn sm ghost"` +
-    ` data-a="cpPM" data-k="@hab" title="Subir para ${rk + 1} por ${cpCustoHab(rk + 1)} PM"` +
-    (x.pm < cpCustoHab(rk + 1) || rk >= 10 || RO ? ' disabled' : '') +
-    `>↑ ${cpCustoHab(rk + 1)} PM</button></span></div>
+    `${rk}</b></h3><span class="row" style="gap:6px">${cpBotaoHTML('cpRola', '🎲 Rolar', 'data-k="@hab"', 'btn sm pri')}<button class="btn sm ghost"` +
+    ` data-a="cpPM" data-k="@hab" title="Subir para ${rk + 1} por ${cpCustoDaHabilidade(rk + 1)} PM"` +
+    (x.pm < cpCustoDaHabilidade(rk + 1) || rk >= 10 || RO ? ' disabled' : '') +
+    `>↑ ${cpCustoDaHabilidade(rk + 1)} PM</button></span></div>
   <p>${esc(P.habTx)}</p><p class="mute" style="font-size:14px;margin:0">` +
     `${esc(CP_PAPEL_REGRA[x.papel] || '')}</p>` +
     (cpTemKit(f) && CP_KIT_PAPEL[x.papel] ? `<p class="cpkitp">${CP_KIT_TAG} ${esc(CP_KIT_PAPEL[x.papel])}</p>` : '') +
@@ -454,7 +454,7 @@ function cpPersoHTML(f) {
     `</div></div>${RO ? '' : fotoAjHTML(f)}<p class="mute" style="font-size:13px;margin:0">A imagem é reduzida automaticamente e aparece` +
     ` no topo da ficha e na lista.</p></div>
  <div class="card cpbox"><h3>Identidade e aparência</h3><div class="cpapar">` +
-    CP_APAR.map(([k, n]) => `<label>${n}${cpIn('apar.' + k, a[k], { lab: n })}</label>`).join('') +
+    CP_APARENCIA.map(([k, n]) => `<label>${n}${cpCampoHTML('apar.' + k, a[k], { lab: n })}</label>`).join('') +
     `</div>
   <label class="cpfx"><span>Descrição física, estilo e marcas</span><textarea data-cp="apar.desc" style="min-height:140px" placeholder="Como` +
     ` os outros te veem na Rua: roupas, implantes à mostra, tatuagens, cicatrizes, jeito de andar…"${RO ? ' disabled' : ''}>${esc(a.desc)}</textarea>` +
@@ -527,18 +527,18 @@ function cpListaHTML(f) {
   if (!L) return '';
   return (
     `<div class="card cpbox"><div class="row" style="justify-content:space-between;align-items:center"><h3>${L[0]}</h3>` +
-    `${cpBtn('cpAdd', '+ Adicionar', 'data-t="lista"', 'btn sm')}</div>` +
+    `${cpBotaoHTML('cpAdd', '+ Adicionar', 'data-t="lista"', 'btn sm')}</div>` +
     (L[4] ? `<p class="mute" style="margin:0;font-size:13px">${L[4]}</p>` : '') +
     `
  ` +
     (x.lista
       .map(
         (y, i) =>
-          `<div class="cplis"><div class="cplisl">${cpIn('lista.' + i + '.n', y.n, { ph: L[1], lab: L[1] })}<select data-cp="lista.${i}.t" aria-label="` +
+          `<div class="cplis"><div class="cplisl">${cpCampoHTML('lista.' + i + '.n', y.n, { ph: L[1], lab: L[1] })}<select data-cp="lista.${i}.t" aria-label="` +
           `${L[2]}"${RO ? ' disabled' : ''}><option value="">${L[2]}</option>` +
           L[3].map(o => `<option${y.t === o ? ' selected' : ''}>${o}</option>`).join('') +
-          `</select>${cpBtn('cpDel', '✕', 'data-t="lista" data-i="' + i + '" aria-label="Tirar"', 'btn sm ghost')}</div>` +
-          `${cpIn('lista.' + i + '.nt', y.nt, { ph: 'Anotações', lab: 'Anotações' })}</div>`
+          `</select>${cpBotaoHTML('cpDel', '✕', 'data-t="lista" data-i="' + i + '" aria-label="Tirar"', 'btn sm ghost')}</div>` +
+          `${cpCampoHTML('lista.' + i + '.nt', y.nt, { ph: 'Anotações', lab: 'Anotações' })}</div>`
       )
       .join('') || '<p class="mute" style="margin:0">Nada ainda.</p>') +
     `</div>`
@@ -645,7 +645,7 @@ function bancadaHTML(f) {
     `<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="mute">Base do teste: <b>${base}</b>` +
     (` (TEC ${c.at.tec} + ${esc(pericia ? pericia[1] : '')} ${+x.per[bancada.pericia] || 0} + especialidade ` +
       `${+x.esp[bancada.trabalho] || 0}${c.mod ? ' ' + c.mod : ''})</span>`) +
-    `${RO ? '' : cpBtn('tecRola', '🎲 Rolar', preco ? '' : 'disabled', 'btn pri')}</div>`
+    `${RO ? '' : cpBotaoHTML('tecRola', '🎲 Rolar', preco ? '' : 'disabled', 'btn pri')}</div>`
   );
 }
 function redesenhaBancada() {

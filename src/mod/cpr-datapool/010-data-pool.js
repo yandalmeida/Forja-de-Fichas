@@ -145,7 +145,7 @@ function cptVerbetes() {
     })
   );
   Object.entries(C.PACOTES || {}).forEach(([k, P]) => {
-    const nm = q => (cwLinha(q) || [0, q])[1];
+    const nm = q => (cwLinhaDaPericia(q) || [0, q])[1];
     L.push({
       c: 'pacotes',
       n: C.PAPEIS[k].n + ': pacote inicial',
@@ -160,7 +160,7 @@ function cptVerbetes() {
         ['Armadura', 'Armorjack Leve na cabeça e no corpo'],
         ['Humanidade perdida', String(P.hum)]
       ],
-      lista: [...P.kit.map(g => g.map(cwOpcNome).join(' ou ')), ...P.cyber.map(g => g.map(q => (cpCyberDe(q) || [0, q])[1]).join(' ou ') + ' (cyberware)')]
+      lista: [...P.kit.map(g => g.map(cwNomeDaOpcao).join(' ou ')), ...P.cyber.map(g => g.map(q => (cpCyberDe(q) || [0, q])[1]).join(' ou ') + ' (cyberware)')]
     });
   });
   C.FLUXO.forEach(t => L.push({ c: 'fluxovida', n: t[1], tx: 'Role 1d10 ou escolha.', lista: t[3] }));

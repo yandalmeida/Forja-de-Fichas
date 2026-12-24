@@ -1,135 +1,136 @@
-/* exported cpBase */
+/* exported cpBaseDaPericia */
 /* ================= CYBERPUNK RED =================
    Fichas f.sis==='cpr'. Funções com prefixo cp. Catálogo em window.CPR (bloco cpr.js).
    f.cp: {at:{int..emp}, papel, hab, per:{chave:nível}, perE:[{k,d,nv}] (idioma, especialista local e afins),
           armas:[{n,k,dano,mun,cap,cdt,per,nt}], armad:{cabeca:{k,n,pb,pbAt},corpo:{...}}, cyber:[{n,parte,hum,custo,nt}],
-          crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRAN), deck:{q,progs:[{k,rez,on}],hw:[k]} (cyberdeck, mod/net), veic:[{k,n,pde,max,nt,fam,up:[melhorias]}] (veículos; fam = da família do Nômade), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
+          crit:[{n,tx}], gran:{tipo:qtd} (granadas, CP_GRANADAS), deck:{q,progs:[{k,rez,on}],hw:[k]} (cyberdeck, mod/net), veic:[{k,n,pde,max,nt,fam,up:[melhorias]}] (veículos; fam = da família do Nômade), sol:{defl,falha,ini,prec,fraco,amea} (Consciência de Combate), esp:{campo,upgrade,fabric,inven} (Tech),
           med:{cir,farm,crio,drogas:[]} (Medtech), papelNt, fontes:['core','cemk'?], lista:[{n,t,nt}] (equipe, veículos, contatos…), pmLog:[{d,v,m}], apar:{apelido,jogador,idade,altura,peso,olhos,cabelo,pele,desc}, equip (texto: equipamento e roupas), vicios, eb, vida, casa, rep, pm, humOutro, sorUsada, fluxo:{chave:texto}, notas} */
-const CP_AT = ['int', 'ref', 'des', 'tec', 'cool', 'fvo', 'sor', 'mov', 'tco', 'emp'];
+const CP_ATRIBUTOS = ['int', 'ref', 'des', 'tec', 'cool', 'fvo', 'sor', 'mov', 'tco', 'emp'];
 const CP_MULTI = new Set(['idioma', 'esp_local', 'ciencia', 'artes_marciais', 'instrumento']);
 const CP_PARTES = ['Neural', 'Ciberóptico', 'Ciberáudio', 'Interno', 'Externo', 'Cibermoda', 'Ciberbraço', 'Ciberperna', 'Borgware', 'Outro'];
-const cpO = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}),
-  cpA = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
-const cpN = (v, min, max, d = 0) => {
+const cpObjetoOuVazio = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}),
+  cpListaDeObjetos = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
+const cpNumeroEntre = (v, min, max, d = 0) => {
   v = Math.round(+v);
   return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d;
 };
-const cpS = v => (v == null ? '' : String(v).slice(0, 400));
+const cpTextoCurto = v => (v == null ? '' : String(v).slice(0, 400));
 function cpNorm(f) {
   if (faltaCpr(f)) return f;
   /* sem o catálogo ainda: não mexe (001-catalogo) */ seguro(f);
   fotoPosN(f);
   f.sis = 'cpr';
-  f.cp = cpO(f.cp);
+  f.cp = cpObjetoOuVazio(f.cp);
   const c = f.cp;
   c.efx = Array.isArray(c.efx) ? c.efx.filter(e => e && typeof e === 'object' && (!e.ate || e.ate > Date.now())).slice(0, 8) : [];
-  f.nome = cpS(f.nome);
-  f.tema = cpO(f.tema);
-  c.at = cpO(c.at);
-  CP_AT.forEach(k => (c.at[k] = cpN(c.at[k], 1, 20, 5)));
-  c.papel = window.CPR && !CPR.PAPEIS[c.papel] ? '' : cpS(c.papel);
-  c.hab = cpN(c.hab, 0, 10, 4);
-  c.per = cpO(c.per);
-  for (const k in c.per) c.per[k] = cpN(c.per[k], 0, 10);
-  c.perE = cpA(c.perE).map(x => ({ k: cpS(x.k), d: cpS(x.d), nv: cpN(x.nv, 0, 10) }));
+  f.nome = cpTextoCurto(f.nome);
+  f.tema = cpObjetoOuVazio(f.tema);
+  c.at = cpObjetoOuVazio(c.at);
+  CP_ATRIBUTOS.forEach(k => (c.at[k] = cpNumeroEntre(c.at[k], 1, 20, 5)));
+  c.papel = window.CPR && !CPR.PAPEIS[c.papel] ? '' : cpTextoCurto(c.papel);
+  c.hab = cpNumeroEntre(c.hab, 0, 10, 4);
+  c.per = cpObjetoOuVazio(c.per);
+  for (const k in c.per) c.per[k] = cpNumeroEntre(c.per[k], 0, 10);
+  c.perE = cpListaDeObjetos(c.perE).map(x => ({ k: cpTextoCurto(x.k), d: cpTextoCurto(x.d), nv: cpNumeroEntre(x.nv, 0, 10) }));
   if (!c.perE.length)
     c.perE = [
       { k: 'idioma', d: 'Linguagem das Ruas', nv: 2 },
       { k: 'esp_local', d: 'Sua casa', nv: 2 }
     ];
-  c.armas = cpA(c.armas).map(x => ({
-    n: cpS(x.n),
-    k: cpS(x.k),
-    dano: cpS(x.dano),
-    mun: cpN(x.mun, 0, 999),
-    cap: cpN(x.cap, 0, 999),
-    cdt: cpN(x.cdt, 0, 9, 1),
-    per: cpS(x.per),
-    nt: cpS(x.nt),
+  c.armas = cpListaDeObjetos(c.armas).map(x => ({
+    n: cpTextoCurto(x.n),
+    k: cpTextoCurto(x.k),
+    dano: cpTextoCurto(x.dano),
+    mun: cpNumeroEntre(x.mun, 0, 999),
+    cap: cpNumeroEntre(x.cap, 0, 999),
+    cdt: cpNumeroEntre(x.cdt, 0, 9, 1),
+    per: cpTextoCurto(x.per),
+    nt: cpTextoCurto(x.nt),
     ...(['ap', 'exp', 'inc', 'borracha', 'smart', 'ven', 'bio', 'sono'].includes(x.mt) ? { mt: x.mt } : {}),
     ...(x.q === 'ruim' || x.q === 'exc' ? { q: x.q } : {}),
     ...(Array.isArray(x.ac) && x.ac.length ? { ac: x.ac.filter(k => /^aces_[a-z]+$/.test(k)).slice(0, 4) } : {}),
     ...(x.enc ? { enc: 1 } : {})
   }));
-  c.armad = cpO(c.armad);
+  c.armad = cpObjetoOuVazio(c.armad);
   ['cabeca', 'corpo'].forEach(p => {
-    const a = cpO(c.armad[p]);
-    c.armad[p] = { k: cpS(a.k), n: cpS(a.n), pb: cpN(a.pb, 0, 30), pbAt: cpN(a.pbAt, 0, 30, cpN(a.pb, 0, 30)) };
+    const a = cpObjetoOuVazio(c.armad[p]);
+    c.armad[p] = { k: cpTextoCurto(a.k), n: cpTextoCurto(a.n), pb: cpNumeroEntre(a.pb, 0, 30), pbAt: cpNumeroEntre(a.pbAt, 0, 30, cpNumeroEntre(a.pb, 0, 30)) };
   });
-  c.cyber = cpA(c.cyber).map(x => ({
-    n: cpS(x.n),
-    parte: cpS(x.parte),
+  c.cyber = cpListaDeObjetos(c.cyber).map(x => ({
+    n: cpTextoCurto(x.n),
+    parte: cpTextoCurto(x.parte),
     lado: x.lado === 'dir' || x.lado === 'esq' ? x.lado : '',
-    hum: cpN(x.hum, 0, 99),
-    custo: cpN(x.custo, 0, 9999999),
-    nt: cpS(x.nt),
+    hum: cpNumeroEntre(x.hum, 0, 99),
+    custo: cpNumeroEntre(x.custo, 0, 9999999),
+    nt: cpTextoCurto(x.nt),
     fx: x.fx === 0 ? 0 : 1
   }));
-  c.sol = cpO(c.sol);
-  CP_SOL.forEach(o => (c.sol[o[0]] = cpN(c.sol[o[0]], 0, o[3])));
-  c.esp = cpO(c.esp);
-  CP_ESP.forEach(o => (c.esp[o[0]] = cpN(c.esp[o[0]], 0, 10)));
-  c.med = cpO(c.med);
-  c.med.cir = cpN(c.med.cir, 0, 10);
-  c.med.farm = cpN(c.med.farm, 0, 5);
-  c.med.crio = cpN(c.med.crio, 0, 5);
+  c.sol = cpObjetoOuVazio(c.sol);
+  CP_HABILIDADES_DO_SOLO.forEach(o => (c.sol[o[0]] = cpNumeroEntre(c.sol[o[0]], 0, o[3])));
+  c.esp = cpObjetoOuVazio(c.esp);
+  CP_ESPECIALIDADES.forEach(o => (c.esp[o[0]] = cpNumeroEntre(c.esp[o[0]], 0, 10)));
+  c.med = cpObjetoOuVazio(c.med);
+  c.med.cir = cpNumeroEntre(c.med.cir, 0, 10);
+  c.med.farm = cpNumeroEntre(c.med.farm, 0, 5);
+  c.med.crio = cpNumeroEntre(c.med.crio, 0, 5);
   c.med.drogas = (Array.isArray(c.med.drogas) ? c.med.drogas : []).filter(d => CP_DROGAS.some(x => x[0] === d)).slice(0, 5);
   c.papelNt = c.papelNt == null ? '' : String(c.papelNt).slice(0, 4000);
   if (typeof cpNormEquipe === 'function') cpNormEquipe(c);
   c.fontes = ['core', ...(Array.isArray(c.fontes) && c.fontes.includes('cemk') ? ['cemk'] : [])];
-  c.lista = cpA(c.lista)
+  c.lista = cpListaDeObjetos(c.lista)
     .slice(0, 60)
-    .map(y => ({ n: cpS(y.n), t: cpS(y.t), nt: cpS(y.nt) }));
-  c.pmLog = cpA(c.pmLog)
+    .map(y => ({ n: cpTextoCurto(y.n), t: cpTextoCurto(y.t), nt: cpTextoCurto(y.nt) }));
+  c.pmLog = cpListaDeObjetos(c.pmLog)
     .slice(-200)
-    .map(y => ({ d: cpS(y.d), v: cpN(y.v, -99999, 99999), m: cpS(y.m) }));
-  c.apar = cpO(c.apar);
-  CP_APAR.forEach(([k]) => (c.apar[k] = cpS(c.apar[k])));
+    .map(y => ({ d: cpTextoCurto(y.d), v: cpNumeroEntre(y.v, -99999, 99999), m: cpTextoCurto(y.m) }));
+  c.apar = cpObjetoOuVazio(c.apar);
+  CP_APARENCIA.forEach(([k]) => (c.apar[k] = cpTextoCurto(c.apar[k])));
   c.apar.desc = c.apar.desc == null ? '' : String(c.apar.desc).slice(0, 4000);
-  c.crit = cpA(c.crit).map(x => ({ n: cpS(x.n), tx: cpS(x.tx) }));
+  c.crit = cpListaDeObjetos(c.crit).map(x => ({ n: cpTextoCurto(x.n), tx: cpTextoCurto(x.tx) }));
   /* cyberdeck: qualidade (espaços), programas pela chave de CPR.PROGS (REZ atual, ativo) e hardware pela chave de CPR.HW */
-  c.deck = cpO(c.deck);
+  c.deck = cpObjetoOuVazio(c.deck);
   c.deck.q = ['ruim', 'padrao', 'exc'].includes(c.deck.q) ? c.deck.q : '';
-  c.deck.progs = cpA(c.deck.progs)
+  c.deck.progs = cpListaDeObjetos(c.deck.progs)
     .slice(0, 20)
-    .map(p => ({ k: cpS(p.k), rez: cpN(p.rez, 0, 99), on: !!p.on }));
+    .map(p => ({ k: cpTextoCurto(p.k), rez: cpNumeroEntre(p.rez, 0, 99), on: !!p.on }));
   c.deck.hw = (Array.isArray(c.deck.hw) ? c.deck.hw : []).filter(k => typeof k === 'string').slice(0, 12);
-  c.veic = cpA(c.veic)
+  c.veic = cpListaDeObjetos(c.veic)
     .slice(0, 20)
     .map(v => ({
-      k: cpS(v.k),
-      n: cpS(v.n),
-      pde: cpN(v.pde, 0, 999),
-      max: cpN(v.max, 1, 999, 50),
-      nt: cpS(v.nt),
+      k: cpTextoCurto(v.k),
+      n: cpTextoCurto(v.n),
+      pde: cpNumeroEntre(v.pde, 0, 999),
+      max: cpNumeroEntre(v.max, 1, 999, 50),
+      nt: cpTextoCurto(v.nt),
       ...(v.fam ? { fam: true } : {}),
       up: (Array.isArray(v.up) ? v.up : []).filter(u => typeof u === 'string').slice(0, 30)
     }));
-  c.gran = cpO(c.gran);
+  c.gran = cpObjetoOuVazio(c.gran);
   for (const k of Object.keys(c.gran)) {
     if (!/^[a-z]{2,6}$/.test(k)) delete c.gran[k];
-    else c.gran[k] = cpN(c.gran[k], 0, 99);
+    else c.gran[k] = cpNumeroEntre(c.gran[k], 0, 99);
   }
-  ['vicios', 'vida', 'casa'].forEach(k => (c[k] = cpS(c[k])));
+  ['vicios', 'vida', 'casa'].forEach(k => (c[k] = cpTextoCurto(c[k])));
   ['notas', 'equip'].forEach(k => (c[k] = c[k] == null ? '' : String(c[k]).slice(0, 4000)));
-  c.eb = cpN(c.eb, -9999999, 99999999);
-  c.rep = cpN(c.rep, 0, 10);
-  c.pm = cpN(c.pm, 0, 99999);
-  c.humOutro = cpN(c.humOutro, -999, 999);
-  if (c.escudo && typeof c.escudo === 'object') c.escudo = { on: !!c.escudo.on, pv: cpN(c.escudo.pv, 0, 99), max: cpN(c.escudo.max, 1, 99, 10) };
+  c.eb = cpNumeroEntre(c.eb, -9999999, 99999999);
+  c.rep = cpNumeroEntre(c.rep, 0, 10);
+  c.pm = cpNumeroEntre(c.pm, 0, 99999);
+  c.humOutro = cpNumeroEntre(c.humOutro, -999, 999);
+  if (c.escudo && typeof c.escudo === 'object')
+    c.escudo = { on: !!c.escudo.on, pv: cpNumeroEntre(c.escudo.pv, 0, 99), max: cpNumeroEntre(c.escudo.max, 1, 99, 10) };
   else delete c.escudo;
   c.vicio = (Array.isArray(c.vicio) ? c.vicio : []).filter(k => typeof CP_DROGAS_RUA === 'undefined' || CP_DROGAS_RUA[k]).slice(0, 5);
-  c.sorUsada = cpN(c.sorUsada, 0, 20);
-  c.morteN = cpN(c.morteN, 0, 30);
+  c.sorUsada = cpNumeroEntre(c.sorUsada, 0, 20);
+  c.morteN = cpNumeroEntre(c.morteN, 0, 30);
   c.morto = !!c.morto;
   c.morteVez = String(c.morteVez || '').slice(0, 80);
-  c.fluxo = cpO(c.fluxo);
-  for (const k in c.fluxo) c.fluxo[k] = cpS(c.fluxo[k]);
+  c.fluxo = cpObjetoOuVazio(c.fluxo);
+  for (const k in c.fluxo) c.fluxo[k] = cpTextoCurto(c.fluxo[k]);
   /* cyberware novo (fx 0): arma embutida e armadura subdérmica entram na ficha uma vez (019) */
   if (typeof cpCyberAplicaNovos === 'function') cpCyberAplicaNovos(c);
-  f.pv = cpO(f.pv);
+  f.pv = cpObjetoOuVazio(f.pv);
   const pv = cpCalc(f).pv;
-  f.pv.atual = f.pv.atual === undefined || f.pv.atual === '' || !Number.isFinite(+f.pv.atual) ? pv : cpN(f.pv.atual, -99, pv);
+  f.pv.atual = f.pv.atual === undefined || f.pv.atual === '' || !Number.isFinite(+f.pv.atual) ? pv : cpNumeroEntre(f.pv.atual, -99, pv);
   f.pv.temp = 0;
   if (+f.pv.atual >= 1) c.morteN = 0;
   return f;
@@ -278,9 +279,9 @@ function cpIniBonus(f) {
   return (f.cp.cyber || []).some(y => /kerenzikov/i.test(y.n)) ? 2 : 0;
 }
 /* busca de perícia na ficha */
-const CPB = { q: '', desc: false };
+const buscaDePericias = { q: '', desc: false };
 function cpBuscaAplica() {
-  const q = semAc(CPB.q.trim());
+  const q = semAc(buscaDePericias.q.trim());
   document.querySelectorAll(':is(#v-ficha,#fichaRapB) .cpper').forEach(d => {
     let n = 0;
     d.querySelectorAll('.cpl[data-n],.cpperm').forEach(l => {
@@ -295,7 +296,7 @@ function cpBuscaAplica() {
 }
 document.addEventListener('input', e => {
   if (e.target && e.target.id === 'cpBusca') {
-    CPB.q = e.target.value;
+    buscaDePericias.q = e.target.value;
     cpBuscaAplica();
   }
 });
@@ -307,7 +308,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.target && e.target.id === 'cpBusca' && e.key === 'Escape') {
     e.target.value = '';
-    CPB.q = '';
+    buscaDePericias.q = '';
     cpBuscaAplica();
   }
 });

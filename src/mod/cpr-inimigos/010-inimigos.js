@@ -195,7 +195,7 @@ async function gerar() {
 }
 
 /* ---------- editor de um inimigo do mapa ---------- */
-const TIPOS_DE_ARMA = () => [...Object.entries(CP_DVT), ...Object.entries(CP_CC)];
+const TIPOS_DE_ARMA = () => [...Object.entries(CP_DV_POR_ALCANCE), ...Object.entries(CP_CORPO_A_CORPO)];
 function campo(id, rotulo, valor, tipo = 'number', extra = '') {
   return `<label>${rotulo}<input id="cpe-${id}" type="${tipo}" value="${esc(String(valor ?? ''))}"${tipo === 'number' ? ' inputmode="numeric"' : ''}${extra}></label>`;
 }

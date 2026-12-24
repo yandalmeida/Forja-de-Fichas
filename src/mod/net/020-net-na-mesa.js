@@ -826,7 +826,7 @@ Object.assign(act, {
     if (minha.total > defesa.total) {
       /* Sword tira 3d6 de Black ICE; Banhammer, 2d6; sem programa, o Zap tira 1d6 */
       const dados = !arma ? '1d6' : arma[0] === 'sword' ? '3d6' : '2d6';
-      const rolagem = cpDanoRolaTx(cpDanoLe(dados));
+      const rolagem = cpDanoRolaTx(cpLeDano(dados));
       const resta = Math.max(0, rezCompartilhado(objeto.id, chave, alvo[5]) - rolagem.v);
       await mudarEstado(e => ({ ice: { ...(e.ice || {}), [chave]: resta } }));
       detalhe += `<br>Acertou: <span class="cpconta">${rolagem.tx}</span> de REZ → ${resta ? resta + ' de REZ' : '<b>derrubado</b>'}`;
@@ -869,7 +869,7 @@ Object.assign(act, {
     let detalhe = minha.conta + `<br>Defesa do ${esc(dados[1])} (Interface ${dados[3]} + 1d10): ${defesa.total}`;
     if (minha.total > defesa.total) {
       const dadosDeDano = !arma ? '1d6' : contraPessoa ? arma[8] || '1d6' : arma[0] === 'sword' ? '3d6' : '2d6';
-      const rolagem = cpDanoRolaTx(cpDanoLe(dadosDeDano));
+      const rolagem = cpDanoRolaTx(cpLeDano(dadosDeDano));
       const armor = contraPessoa && (dados[5] || []).includes('armor') ? 4 : 0;
       if (armor) rolagem.tx += ' − 4 (Armor)';
       const chave = indice + '-d';

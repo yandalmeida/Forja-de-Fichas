@@ -29,8 +29,8 @@ Object.assign(act, {
       .catch(() => sesAvisoTxt('Não deu para carregar a NET. Recarregue a página.'));
   }
 });
-function cpSolGasto(s) {
-  return CP_SOL.reduce((t, o) => t + (+s[o[0]] || 0) * o[2], 0);
+function cpPontosGastosDoSolo(s) {
+  return CP_HABILIDADES_DO_SOLO.reduce((t, o) => t + (+s[o[0]] || 0) * o[2], 0);
 }
 const CP_ATDESC = {
   int: 'Inteligência: raciocínio, memória e percepção.',
@@ -44,4 +44,4 @@ const CP_ATDESC = {
   tco: 'Tipo Corporal: força e resistência física; define os PV.',
   emp: 'Empatia: entender e se ligar às pessoas; Humanidade = EMP × 10.'
 };
-const cpHoje = () => new Date().toLocaleDateString('pt-BR');
+const cpDataDeHoje = () => new Date().toLocaleDateString('pt-BR');

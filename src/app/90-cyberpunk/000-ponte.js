@@ -127,8 +127,8 @@ function cpRenderFicha() {
     () => aindaNaFicha() && aviso('Não deu para baixar o conteúdo do Cyberpunk. Confira a conexão e tente de novo.')
   );
 }
-function cpArea(...a) {
-  return cyberpunkChama('cpArea', a);
+function cpEhArmaDeArea(...a) {
+  return cyberpunkChama('cpEhArmaDeArea', a);
 }
 function cpArmaEncrava(...a) {
   return cyberpunkChama('cpArmaEncrava', a);
@@ -142,38 +142,38 @@ function cpArmaTipo(...a) {
 function cpArmasDoVeiculo(...a) {
   return cyberpunkChama('cpArmasDoVeiculo', a);
 }
-function cpAtqFonte(...a) {
-  return cyberpunkChama('cpAtqFonte', a);
+function cpQuemAtaca(...a) {
+  return cyberpunkChama('cpQuemAtaca', a);
 }
-function cpBase(...a) {
-  return cyberpunkChama('cpBase', a);
+function cpBaseDaPericia(...a) {
+  return cyberpunkChama('cpBaseDaPericia', a);
 }
 function cpBrigaDano(...a) {
   return cyberpunkChama('cpBrigaDano', a);
 }
-function cpBtn(...a) {
-  return cyberpunkChama('cpBtn', a);
+function cpBotaoHTML(...a) {
+  return cyberpunkChama('cpBotaoHTML', a);
 }
-function cpCobEntre(...a) {
-  return cyberpunkChama('cpCobEntre', a);
+function cpCoberturaEntre(...a) {
+  return cyberpunkChama('cpCoberturaEntre', a);
 }
-function cpColunas(...a) {
-  return cyberpunkChama('cpColunas', a);
+function cpDivideEmColunas(...a) {
+  return cyberpunkChama('cpDivideEmColunas', a);
 }
 function cpConfirma(...a) {
   return cyberpunkChama('cpConfirma', a);
 }
-function cpCustoHab(...a) {
-  return cyberpunkChama('cpCustoHab', a);
+function cpCustoDaHabilidade(...a) {
+  return cyberpunkChama('cpCustoDaHabilidade', a);
 }
-function cpDV(...a) {
-  return cyberpunkChama('cpDV', a);
+function cpDvDoAlcance(...a) {
+  return cyberpunkChama('cpDvDoAlcance', a);
 }
-function cpDVA(...a) {
-  return cyberpunkChama('cpDVA', a);
+function cpDvDaRajada(...a) {
+  return cyberpunkChama('cpDvDaRajada', a);
 }
-function cpDanoLe(...a) {
-  return cyberpunkChama('cpDanoLe', a);
+function cpLeDano(...a) {
+  return cyberpunkChama('cpLeDano', a);
 }
 function cpDanoRolaTx(...a) {
   return cyberpunkChama('cpDanoRolaTx', a);
@@ -181,29 +181,29 @@ function cpDanoRolaTx(...a) {
 function cpDepoisDoClique(...a) {
   return cyberpunkChama('cpDepoisDoClique', a);
 }
-function cpEhBase(...a) {
-  return cyberpunkChama('cpEhBase', a);
+function cpEhPecaBase(...a) {
+  return cyberpunkChama('cpEhPecaBase', a);
 }
-function cpFok(...a) {
-  return cyberpunkChama('cpFok', a);
+function cpFonteLiberada(...a) {
+  return cyberpunkChama('cpFonteLiberada', a);
 }
-function cpGastaAtq(...a) {
-  return cyberpunkChama('cpGastaAtq', a);
+function cpGastaAtaque(...a) {
+  return cyberpunkChama('cpGastaAtaque', a);
 }
-function cpGranArmas(...a) {
-  return cyberpunkChama('cpGranArmas', a);
+function cpGranadasComoArmas(...a) {
+  return cyberpunkChama('cpGranadasComoArmas', a);
 }
 function cpGranSelHTML(...a) {
   return cyberpunkChama('cpGranSelHTML', a);
 }
-function cpIn(...a) {
-  return cyberpunkChama('cpIn', a);
+function cpCampoHTML(...a) {
+  return cyberpunkChama('cpCampoHTML', a);
 }
-function cpModos(...a) {
-  return cyberpunkChama('cpModos', a);
+function cpModosDeDisparo(...a) {
+  return cyberpunkChama('cpModosDeDisparo', a);
 }
-function cpMostra(...a) {
-  return cyberpunkChama('cpMostra', a);
+function cpMostraRolagem(...a) {
+  return cyberpunkChama('cpMostraRolagem', a);
 }
 function cpMunNoAtaque(...a) {
   return cyberpunkChama('cpMunNoAtaque', a);
@@ -223,8 +223,8 @@ function cpNomadeHTML(...a) {
 function cpPelaNet(...a) {
   return cyberpunkChama('cpPelaNet', a);
 }
-function cpPtQuad(...a) {
-  return cyberpunkChama('cpPtQuad', a);
+function cpQuadradosAte(...a) {
+  return cyberpunkChama('cpQuadradosAte', a);
 }
 function cpRascunhoLimpa(...a) {
   return cyberpunkChama('cpRascunhoLimpa', a);
@@ -238,11 +238,11 @@ function cpRedeResolve(...a) {
 function cpReforcoTabelaHTML(...a) {
   return cyberpunkChama('cpReforcoTabelaHTML', a);
 }
-function cpSlotDe(...a) {
-  return cyberpunkChama('cpSlotDe', a);
+function cpCaixaDaPeca(...a) {
+  return cyberpunkChama('cpCaixaDaPeca', a);
 }
-function cpSolGasto(...a) {
-  return cyberpunkChama('cpSolGasto', a);
+function cpPontosGastosDoSolo(...a) {
+  return cyberpunkChama('cpPontosGastosDoSolo', a);
 }
 function cpTemKit(...a) {
   return cyberpunkChama('cpTemKit', a);
@@ -256,25 +256,25 @@ function cpVeicGastaMun(...a) {
 function cpVeicHTML(...a) {
   return cyberpunkChama('cpVeicHTML', a);
 }
-function cpiN(...a) {
-  return cyberpunkChama('cpiN', a);
+function cpNomeSimples(...a) {
+  return cyberpunkChama('cpNomeSimples', a);
 }
-function cwLinha(...a) {
-  return cyberpunkChama('cwLinha', a);
+function cwLinhaDaPericia(...a) {
+  return cyberpunkChama('cwLinhaDaPericia', a);
 }
-function cwLinhas(...a) {
-  return cyberpunkChama('cwLinhas', a);
+function cwLinhasDePericia(...a) {
+  return cyberpunkChama('cwLinhasDePericia', a);
 }
-function cwMin(...a) {
-  return cyberpunkChama('cwMin', a);
+function cwNivelMinimo(...a) {
+  return cyberpunkChama('cwNivelMinimo', a);
 }
-function cwOpcNome(...a) {
-  return cyberpunkChama('cwOpcNome', a);
+function cwNomeDaOpcao(...a) {
+  return cyberpunkChama('cwNomeDaOpcao', a);
 }
-function cwPac(...a) {
-  return cyberpunkChama('cwPac', a);
+function cwPacoteDoPapel(...a) {
+  return cyberpunkChama('cwPacoteDoPapel', a);
 }
-function cwTemEsp(...a) {
-  return cyberpunkChama('cwTemEsp', a);
+function cwPedeEspecialidade(...a) {
+  return cyberpunkChama('cwPedeEspecialidade', a);
 }
-/* exported carregaCyberpunk, cpArea, cpArmaEncrava, cpArmaExtrasAtaque, cpArmaTipo, cpArmasDoVeiculo, cpAtqFonte, cpBase, cpBrigaDano, cpBtn, cpCobEntre, cpColunas, cpConfirma, cpCustoHab, cpDV, cpDVA, cpDanoLe, cpDanoRolaTx, cpDepoisDoClique, cpEhBase, cpFok, cpGastaAtq, cpGranArmas, cpGranSelHTML, cpIn, cpModos, cpMostra, cpMunNoAtaque, cpNetCaixa, cpNetCarnalNaRodada, cpNetComecaAPor, cpNomadeHTML, cpPelaNet, cpPtQuad, cpRascunhoLimpa, cpRedeArmasHTML, cpRedeResolve, cpReforcoTabelaHTML, cpRenderFicha, cpSlotDe, cpSolGasto, cpTemKit, cpTokListaHTML, cpVeicGastaMun, cpVeicHTML, cpiN, cwLinha, cwLinhas, cwMin, cwOpcNome, cwPac, cwTemEsp */
+/* exported carregaCyberpunk, cpEhArmaDeArea, cpArmaEncrava, cpArmaExtrasAtaque, cpArmaTipo, cpArmasDoVeiculo, cpQuemAtaca, cpBaseDaPericia, cpBrigaDano, cpBotaoHTML, cpCoberturaEntre, cpDivideEmColunas, cpConfirma, cpCustoDaHabilidade, cpDvDoAlcance, cpDvDaRajada, cpLeDano, cpDanoRolaTx, cpDepoisDoClique, cpEhPecaBase, cpFonteLiberada, cpGastaAtaque, cpGranadasComoArmas, cpGranSelHTML, cpCampoHTML, cpModosDeDisparo, cpMostraRolagem, cpMunNoAtaque, cpNetCaixa, cpNetCarnalNaRodada, cpNetComecaAPor, cpNomadeHTML, cpPelaNet, cpQuadradosAte, cpRascunhoLimpa, cpRedeArmasHTML, cpRedeResolve, cpReforcoTabelaHTML, cpRenderFicha, cpCaixaDaPeca, cpPontosGastosDoSolo, cpTemKit, cpTokListaHTML, cpVeicGastaMun, cpVeicHTML, cpNomeSimples, cwLinhaDaPericia, cwLinhasDePericia, cwNivelMinimo, cwNomeDaOpcao, cwPacoteDoPapel, cwPedeEspecialidade */

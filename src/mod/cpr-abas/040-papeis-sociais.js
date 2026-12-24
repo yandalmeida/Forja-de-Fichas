@@ -246,7 +246,7 @@ function cpExecGerarHTML() {
     `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><label class="mute" for="cpExecCargo" style="font-size:13px">Gerar` +
     ` pelo livro:</label>
   <select id="cpExecCargo" aria-label="Cargo do novo membro">${opcoes}</select>` +
-    `${cpBtn('cpExecGera', '🎲 Gerar membro', '', 'btn sm pri')}</div>`
+    `${cpBotaoHTML('cpExecGera', '🎲 Gerar membro', '', 'btn sm pri')}</div>`
   );
 }
 
@@ -263,7 +263,7 @@ function cpFaixasAteHTML(faixas, nivel, texto) {
 function cpRockerboyHTML(f) {
   const nivel = f.cp.hab;
   const botoes = CP_ROCK_PUBLICO.map(([chave, nome, dv]) =>
-    cpBtn('cpRockImpacto', `🎲 ${nome} · DV${dv}`, `data-k="${chave}"`, 'btn sm' + (chave === 'um' ? ' pri' : ''))
+    cpBotaoHTML('cpRockImpacto', `🎲 ${nome} · DV${dv}`, `data-k="${chave}"`, 'btn sm' + (chave === 'um' ? ' pri' : ''))
   ).join('');
   return (
     `<div class="card cpbox" id="cprock"><h3>Impacto Carismático</h3>
@@ -279,9 +279,9 @@ function cpMidiaHTML(f, c) {
   const nivel = f.cp.hab;
   const chance = cpMidiaChance(nivel);
   const provas = CP_MIDIA_PROVAS.map(([chave, nome, bonus]) =>
-    cpBtn('cpMidiaCredito', `🎲 ${nome}${bonus ? ' (+' + bonus + ')' : ''}`, `data-k="${chave}"`, 'btn sm' + (chave === 'nenhuma' ? ' pri' : ''))
+    cpBotaoHTML('cpMidiaCredito', `🎲 ${nome}${bonus ? ' (+' + bonus + ')' : ''}`, `data-k="${chave}"`, 'btn sm' + (chave === 'nenhuma' ? ' pri' : ''))
   ).join('');
-  const rumorAtivo = cpBase(f, 'percepcao', c);
+  const rumorAtivo = cpBaseDaPericia(f, 'percepcao', c);
   const linhasRumor = CP_MIDIA_RUMOR.map(([nome, dvAtivo, dvPassivo]) => `<tr><td>${nome}</td><td>${dvAtivo}</td><td>${dvPassivo}</td></tr>`).join('');
   return (
     `<div class="card cpbox" id="cpmidia"><div class="row" style="justify-content:space-between;align-items:center">` +
@@ -297,8 +297,8 @@ function cpMidiaHTML(f, c) {
   <table class="cptab"><tr><th>Rumor</th>` +
     `<th>DV ativo</th><th>DV passivo</th></tr>${linhasRumor}</table>
   <div class="row" style="gap:6px;flex-wrap:wrap">` +
-    `${cpBtn('cpMidiaPassivo', '🎲 Rumor passivo (' + nivel + ' + 1d10)', '', 'btn sm')}` +
-    `${rumorAtivo ? cpBtn('cpRola', '🎲 Percepção (' + rumorAtivo + ')', 'data-k="percepcao"', 'btn sm') : ''}</div>` +
+    `${cpBotaoHTML('cpMidiaPassivo', '🎲 Rumor passivo (' + nivel + ' + 1d10)', '', 'btn sm')}` +
+    `${rumorAtivo ? cpBotaoHTML('cpRola', '🎲 Percepção (' + rumorAtivo + ')', 'data-k="percepcao"', 'btn sm') : ''}</div>` +
     `</div>`
   );
 }
@@ -312,14 +312,14 @@ function cpFixerHTML(f, c) {
     ` papel + 1d10, contra a mesma rolagem do outro lado (que só soma o nível se também for Fixer). Ganhando, fecha um negócio do seu nível` +
     ` ou abaixo.</p>
   <div class="row" style="gap:6px;flex-wrap:wrap">` +
-    `${cpBtn('cpFixerPechincha', '🎲 Pechinchar (' + base + ')', '', 'btn pri')}</div></div>
+    `${cpBotaoHTML('cpFixerPechincha', '🎲 Pechinchar (' + base + ')', '', 'btn pri')}</div></div>
   <div class="card cpbox">` +
     `<h3>Alcance da rede</h3>${cpFaixasAteHTML(CP_FIXER_FAIXAS, nivel, faixa => `<b>${esc(faixa[1])}</b> ${esc(faixa[2])}`)}</div>`
   );
 }
 
 function cpFixerBase(f, c) {
-  return cpBase(f, 'negociacao', c) + f.cp.hab;
+  return cpBaseDaPericia(f, 'negociacao', c) + f.cp.hab;
 }
 
 function cpExecHTML(f) {
@@ -330,15 +330,15 @@ function cpExecHTML(f) {
     .map((membro, i) => {
       const traiu = membro.leal <= 0;
       return (
-        `<div class="cplis cpexec"><div class="cplisl">${cpIn('equipe.' + i + '.n', membro.n, { ph: 'Nome', lab: 'Nome' })}` +
-        `${cpIn('equipe.' + i + '.cargo', membro.cargo, { ph: 'Trabalho de fachada (assistente, manobrista…)', lab: 'Trabalho de fachada' })}` +
-        `${cpIn('equipe.' + i + '.oculto', membro.oculto, { ph: 'Trabalho de verdade (guarda-costas, netrunner…)', lab: 'Trabalho de verdade' })}</div>
+        `<div class="cplis cpexec"><div class="cplisl">${cpCampoHTML('equipe.' + i + '.n', membro.n, { ph: 'Nome', lab: 'Nome' })}` +
+        `${cpCampoHTML('equipe.' + i + '.cargo', membro.cargo, { ph: 'Trabalho de fachada (assistente, manobrista…)', lab: 'Trabalho de fachada' })}` +
+        `${cpCampoHTML('equipe.' + i + '.oculto', membro.oculto, { ph: 'Trabalho de verdade (guarda-costas, netrunner…)', lab: 'Trabalho de verdade' })}</div>
 ` +
         `      <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="chip${traiu ? ' cpruim' : ''}">Lealdade <b>` +
-        `${membro.leal}</b></span>${cpBtn('cpExecLeal', '−', 'data-i="' + i + '" data-v="-1" aria-label="Tirar Lealdade"', 'btn sm ghost')}` +
-        `${cpBtn('cpExecLeal', '+', 'data-i="' + i + '" data-v="1" aria-label="Dar Lealdade"', 'btn sm ghost')}` +
-        `${cpBtn('cpExecPedido', '🎲 Pedido fora do comum', 'data-i="' + i + '"', 'btn sm')}` +
-        `${cpBtn('cpExecTira', '✕', 'data-i="' + i + '" aria-label="Tirar da equipe"', 'btn sm ghost')}</div>
+        `${membro.leal}</b></span>${cpBotaoHTML('cpExecLeal', '−', 'data-i="' + i + '" data-v="-1" aria-label="Tirar Lealdade"', 'btn sm ghost')}` +
+        `${cpBotaoHTML('cpExecLeal', '+', 'data-i="' + i + '" data-v="1" aria-label="Dar Lealdade"', 'btn sm ghost')}` +
+        `${cpBotaoHTML('cpExecPedido', '🎲 Pedido fora do comum', 'data-i="' + i + '"', 'btn sm')}` +
+        `${cpBotaoHTML('cpExecTira', '✕', 'data-i="' + i + '" aria-label="Tirar da equipe"', 'btn sm ghost')}</div>
       ` +
         (traiu ? '<p class="cpruim" style="margin:0;font-size:13px">Com Lealdade 0 ou menos, essa pessoa ' + 'trabalha contra você.</p>' : '') +
         `${cpExecFichaDoLivroHTML(membro)}</div>`
@@ -359,8 +359,8 @@ function cpExecHTML(f) {
   ${podeContratar && !RO ? cpExecGerarHTML() : ''}
   ` +
     (podeContratar
-      ? `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cpExecAdd', '+ Membro em branco (1d6+1)', '', 'btn sm ghost')}` +
-        `${cpBtn('cpExecAdd', '+ Substituto (Lealdade 1)', 'data-v="1"', 'btn sm ghost')}</div>`
+      ? `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBotaoHTML('cpExecAdd', '+ Membro em branco (1d6+1)', '', 'btn sm ghost')}` +
+        `${cpBotaoHTML('cpExecAdd', '+ Substituto (Lealdade 1)', 'data-v="1"', 'btn sm ghost')}</div>`
       : '') +
     `</div>
   <div class="card cpbox"><h3>O que muda a Lealdade</h3><table class="cptab"><tr><th>Atitude</th>` +
@@ -421,13 +421,13 @@ Object.assign(act, {
   },
   cpMidiaPassivo() {
     const f = F();
-    cpMostra('Rumor passivo', f.cp.hab, 0, [['Credibilidade', f.cp.hab]]);
+    cpMostraRolagem('Rumor passivo', f.cp.hab, 0, [['Credibilidade', f.cp.hab]]);
   },
   cpFixerPechincha() {
     const f = F();
     const c = cpCalc(f);
-    const negociacao = cpBase(f, 'negociacao', c);
-    cpMostra('Pechincha', negociacao + f.cp.hab, c.mod, [
+    const negociacao = cpBaseDaPericia(f, 'negociacao', c);
+    cpMostraRolagem('Pechincha', negociacao + f.cp.hab, c.mod, [
       ['FRI + Negociação', negociacao],
       ['Operador', f.cp.hab]
     ]);

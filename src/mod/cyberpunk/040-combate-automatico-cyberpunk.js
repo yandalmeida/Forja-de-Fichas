@@ -1,28 +1,28 @@
-/* exported cpDepoisDoClique, cpArea, cpArmaTipo, cpDV, cpDVA, cpGastaAtq */
+/* exported cpDepoisDoClique, cpEhArmaDeArea, cpArmaTipo, cpDvDoAlcance, cpDvDaRajada, cpGastaAtaque */
 /* ---------- combate automático de Cyberpunk RED na mesa ----------
    Ataque: obj 'cpa' (do atacante) com o total e o DV ou a defesa pedida. Defesa: obj 'cpd' (do defensor, ou do atacante
    quando o tempo acaba). O app do atacante decide o acerto e mostra o botão de dano; o dano vai por danoAplica com
    q.cp = {loc, meio, cr}, e quem é dono do alvo aplica armadura, desgaste, cabeça ×2 e lesão crítica. */
 const CP_FAIXA = [6, 12, 25, 50, 100, 200, 400, 800];
 /* fogo automático: tabela própria de DV (0-6, 7-12, 13-25, 26-50, 51-100 m) */
-const CP_DVA = { smg: [20, 17, 20, 25, 30], rifle: [22, 20, 17, 20, 25] };
-const cpDVA = (tp, m) => {
+const CP_DV_DA_RAJADA = { smg: [20, 17, 20, 25, 30], rifle: [22, 20, 17, 20, 25] };
+const cpDvDaRajada = (tp, m) => {
   const i = [6, 12, 25, 50, 100].findIndex(x => m <= x);
-  return i < 0 ? 0 : (CP_DVA[tp] || [])[i] || 0;
+  return i < 0 ? 0 : (CP_DV_DA_RAJADA[tp] || [])[i] || 0;
 };
 /* modos de disparo que a arma permite: pelas características do catálogo ou do PNJ */
-function cpModos(a, tp) {
+function cpModosDeDisparo(a, tp) {
   const tg = String(a.tags || '') + ' ' + String(a.obs || '') + ' ' + (((window.CPR && CPR.ARMAS.find(y => y[0] === a.k)) || [])[9] || ''),
     M = [];
   const am = tg.match(/autom[aá]tic[oa]\s*\((\d)\)/i);
-  if (am && CP_DVA[tp]) M.push(['auto', 'Fogo automático (10 balas, até ×' + am[1] + ')', +am[1]]);
-  if (/supress/i.test(tg) && CP_DVA[tp]) M.push(['sup', 'Fogo de supressão (10 balas)', 0]);
+  if (am && CP_DV_DA_RAJADA[tp]) M.push(['auto', 'Fogo automático (10 balas, até ×' + am[1] + ')', +am[1]]);
+  if (/supress/i.test(tg) && CP_DV_DA_RAJADA[tp]) M.push(['sup', 'Fogo de supressão (10 balas)', 0]);
   if (tp === 'escopeta') M.push(['exp', 'Cápsula expansiva (DV 13, 3d6 em todos a 6 m)', 0]);
   return M;
 }
-const cpArea = tp => tp === 'granada' || tp === 'missil' || tp === 'arremesso';
+const cpEhArmaDeArea = tp => tp === 'granada' || tp === 'missil' || tp === 'arremesso';
 /* tipo da arma para a tabela: pelo catálogo, depois pelo nome, depois pela perícia */
-const CP_TIPO_K = {
+const CP_TIPO_DA_ARMA = {
   pistola_m: 'pistola',
   pistola_p: 'pistola',
   pistola_mp: 'pistola',
@@ -62,12 +62,12 @@ const CP_TIPO_K = {
 function cpArmaTipo(a) {
   const k = a.k || '',
     per = a.per || '',
-    n = cpiN(a.n || '');
+    n = cpNomeSimples(a.n || '');
   if (a.tp === 'arremesso') return 'arremesso';
   if (per === 'armas_brancas') return 'branca';
   if (per === 'briga') return 'briga';
   if (per === 'artes_marciais') return 'marcial';
-  if (CP_TIPO_K[k]) return CP_TIPO_K[k];
+  if (CP_TIPO_DA_ARMA[k]) return CP_TIPO_DA_ARMA[k];
   if (/espingard|escopeta|shotgun/.test(n)) return 'escopeta';
   if (/precisao|sniper/.test(n)) return 'sniper';
   if (/missil|foguete|rocket/.test(n)) return 'missil';
@@ -78,8 +78,8 @@ function cpArmaTipo(a) {
   if (per === 'fuzil' || /rifle|fuzil/.test(n)) return 'rifle';
   return 'pistola';
 }
-function cpDV(tp, m) {
-  const T = CP_DVT[tp];
+function cpDvDoAlcance(tp, m) {
+  const T = CP_DV_POR_ALCANCE[tp];
   if (!T) return null;
   const i = CP_FAIXA.findIndex(x => m <= x);
   return i < 0 ? 0 : T[1][i];
@@ -87,7 +87,7 @@ function cpDV(tp, m) {
 /* modal de ataque: o jogador escolhe a arma da ficha; o mestre ataca com o PNJ selecionado */
 /* MP.cpFonte: token que o netrunner controla pela NET (torreta, drone); vale só para o ataque aberto pelo quadro da NET */
 /* mestre: o PNJ selecionado; se a seleção foi para o alvo (um jogador), vale o PNJ da vez na iniciativa */
-function cpAtqFonte() {
+function cpQuemAtaca() {
   const M = SES.souMestre,
     s = MP.sel && MP.toks.get(MP.sel),
     ctl = MP.cpFonte && MP.toks.get(MP.cpFonte);
@@ -104,7 +104,7 @@ async function cpAtqVai() {
   return m.cpAtqVai();
 }
 /* economia do turno: o primeiro ataque gasta a ação; com CDT 2 sobra um ataque na mesma ação */
-function cpGastaAtq(src, cdt) {
+function cpGastaAtaque(src, cdt) {
   /* netrunner: atirar é Ação Carnal; não cabe no turno em que já usou Ações na NET */
   const meuT = typeof aoeMeuTok === 'function' && aoeMeuTok();
   if (meuT && src && src.id === meuT.id && typeof cpNetPodeCarnal === 'function' && !cpNetPodeCarnal()) return false;
@@ -127,7 +127,7 @@ function cpGastaAtq(src, cdt) {
 }
 /* rola o dano de um ataque que acertou */
 /* lê o dano da arma: 3d6, d6, 3d6+1, 3d6+1d6, 4d6x2 */
-function cpDanoLe(tx) {
+function cpLeDano(tx) {
   const s = String(tx || '')
       .replace(/\s/g, '')
       .toLowerCase()
@@ -167,7 +167,7 @@ function cpDanoMesa(id) {
   const o = MO.m.get(id);
   if (!o || !o.dados.res || !o.dados.res.hit || o.dados.dn) return;
   const d = o.dados,
-    P = cpDanoLe(d.arma.dano);
+    P = cpLeDano(d.arma.dano);
   if (!P) {
     sesAvisoTxt('Escreva o dano da arma como 3d6 (ou 3d6+1, 4d6x2).');
     return;
@@ -192,7 +192,7 @@ function cpDanoMesa(id) {
   }
   /* explosivo e cápsula expansiva: um dano só para todos os atingidos do grupo */
   if (d.g) {
-    const G = cpAtqs().filter(x => x.dados.g === d.g && x.dados.res && x.dados.res.hit && !x.dados.dn && x.id !== o.id);
+    const G = cpAtaquesNaMesa().filter(x => x.dados.g === d.g && x.dados.res && x.dados.res.hit && !x.dados.dn && x.id !== o.id);
     for (const x of G) {
       moSalva({ ...x, dados: { ...x.dados, dn: v, dnc: cr } });
       cpDanoGrupo(x.dados, v, cr);
@@ -218,7 +218,7 @@ function cpDanoMesa(id) {
     });
 }
 /* fontes (livros): o conteúdo do Edgerunners Mission Kit só aparece em fichas que usam essa fonte */
-const cpFok = (fontes, k) => {
+const cpFonteLiberada = (fontes, k) => {
   const s = (CPR.SRC || {})[k];
   return !s || (fontes || ['core']).includes(s);
 };
@@ -254,7 +254,7 @@ Object.assign(act, {
       q = CPR.QUICKHACKS[+b.dataset.i];
     if (!q) return;
     const iv = f.cp.papel === 'netrunner' ? f.cp.hab : 0;
-    cpMostra(q[0] + ' (DV' + q[1] + ')', iv, c.mod, [['Interface', iv]]);
+    cpMostraRolagem(q[0] + ' (DV' + q[1] + ')', iv, c.mod, [['Interface', iv]]);
   },
   cpHumAj(b) {
     if (RO) return;
@@ -277,14 +277,14 @@ Object.assign(act, {
   },
   cpCyAbre(b) {
     const i = +b.dataset.i;
-    CPY.ab = CPY.ab === i ? -1 : i;
-    CPY.add = '';
+    telaDoCyberware.ab = telaDoCyberware.ab === i ? -1 : i;
+    telaDoCyberware.add = '';
     renderFicha();
   },
   cpCyNovo(b) {
     const k = b.dataset.slot;
-    CPY.add = CPY.add === k ? '' : k;
-    CPY.ab = -1;
+    telaDoCyberware.add = telaDoCyberware.add === k ? '' : k;
+    telaDoCyberware.ab = -1;
     renderFicha();
     const s = $(':is(#v-ficha,#fichaRapB) select[data-cyadd]');
     if (s) s.focus();
@@ -292,15 +292,15 @@ Object.assign(act, {
   cpCyBase(b) {
     if (RO) return;
     const f = F(),
-      s = CP_SLOTS.find(z => z[0] === b.dataset.slot);
+      s = CP_CAIXAS_DO_CORPO.find(z => z[0] === b.dataset.slot);
     if (!s || !s[4]) return;
-    const i = f.cp.cyber.findIndex(y => cpSlotDe(y) === s[0] && cpEhBase(s, y));
+    const i = f.cp.cyber.findIndex(y => cpCaixaDaPeca(y) === s[0] && cpEhPecaBase(s, y));
     if (i >= 0) f.cp.cyber.splice(i, 1);
     else {
       const c = cpCyberDe(s[4]);
       if (c) f.cp.cyber.unshift({ ...cpCyberItem(c), parte: s[2], lado: s[3] });
     }
-    CPY.ab = -1;
+    telaDoCyberware.ab = -1;
     cpSalva(f);
   },
   cpatq() {
@@ -320,7 +320,7 @@ Object.assign(act, {
     const o = MO.m.get(b.dataset.v);
     MP.cpDef = null;
     closeModal();
-    if (o && !cpDefs(o.id).length) cpDefGrava(o, b.dataset.e === '1');
+    if (o && !cpDefesasDoAtaque(o.id).length) cpGravaDefesa(o, b.dataset.e === '1');
   },
   cpHumZera() {
     if (RO) return;
@@ -356,7 +356,7 @@ Object.assign(act, {
       return;
     }
     f.cp.pm -= t;
-    f.cp.pmLog.push({ d: cpHoje(), v: -t, m: m || 'PM tirados' });
+    f.cp.pmLog.push({ d: cpDataDeHoje(), v: -t, m: m || 'PM tirados' });
     cpSalva(f);
   },
   cpPmGanha() {
@@ -366,11 +366,11 @@ Object.assign(act, {
       m = (($('#cpPmM') || {}).value || '').trim();
     if (!v) return;
     f.cp.pm = Math.max(0, f.cp.pm + v);
-    f.cp.pmLog.push({ d: cpHoje(), v, m: m || 'PM ganhos' });
+    f.cp.pmLog.push({ d: cpDataDeHoje(), v, m: m || 'PM ganhos' });
     cpSalva(f);
   },
   cpDesc() {
-    CPB.desc = !CPB.desc;
+    buscaDePericias.desc = !buscaDePericias.desc;
     renderFicha();
   },
   cpSol(b) {
@@ -379,15 +379,15 @@ Object.assign(act, {
       s = f.cp.sol,
       k = b.dataset.k;
     if (k === '@zero') {
-      CP_SOL.forEach(o => (s[o[0]] = 0));
+      CP_HABILIDADES_DO_SOLO.forEach(o => (s[o[0]] = 0));
       cpSalva(f);
       return;
     }
-    const o = CP_SOL.find(z => z[0] === k);
+    const o = CP_HABILIDADES_DO_SOLO.find(z => z[0] === k);
     if (!o) return;
     const v = (s[k] || 0) + +b.dataset.v;
     if (v < 0 || v > o[3]) return;
-    if (+b.dataset.v > 0 && cpSolGasto(s) + o[2] > f.cp.hab) {
+    if (+b.dataset.v > 0 && cpPontosGastosDoSolo(s) + o[2] > f.cp.hab) {
       show({ label: 'Consciência de Combate', total: '✋', det: 'Sem pontos livres: você tem ' + f.cp.hab + '.' });
       return;
     }
@@ -401,7 +401,7 @@ Object.assign(act, {
       k = b.dataset.k,
       d = +b.dataset.v,
       v = (e[k] || 0) + d,
-      t = CP_ESP.reduce((s, o) => s + (e[o[0]] || 0), 0);
+      t = CP_ESPECIALIDADES.reduce((s, o) => s + (e[o[0]] || 0), 0);
     if (v < 0 || v > f.cp.hab || (d > 0 && t >= f.cp.hab * 2)) return;
     e[k] = v;
     cpSalva(f);
@@ -434,7 +434,7 @@ Object.assign(act, {
       c = cpCalc(f),
       v = +b.dataset.v || 0,
       sem = b.dataset.semat;
-    cpMostra(
+    cpMostraRolagem(
       b.dataset.n,
       sem ? v : c.at.tec + v,
       c.mod,
@@ -515,19 +515,19 @@ Object.assign(act, {
       k = b.dataset.k;
     if (k === '@hab') {
       const P = CPR.PAPEIS[f.cp.papel];
-      cpMostra(P.hab, f.cp.hab, c.mod, [[P.hab, f.cp.hab]]);
+      cpMostraRolagem(P.hab, f.cp.hab, c.mod, [[P.hab, f.cp.hab]]);
       return;
     }
     if (k[0] === '@') {
       const a = k.slice(1),
         A = CPR.AT.find(x => x[0] === a);
-      cpMostra(A[2], c.at[a], c.mod, [[A[1], c.at[a]]]);
+      cpMostraRolagem(A[2], c.at[a], c.mod, [[A[1], c.at[a]]]);
       return;
     }
     if (k[0] === '#') {
       const e = f.cp.perE[+k.slice(1)],
         p = cpPerDe(e.k);
-      cpMostra(p[1] + (e.d ? ' (' + e.d + ')' : ''), c.at[p[3]] + e.nv, c.mod, [
+      cpMostraRolagem(p[1] + (e.d ? ' (' + e.d + ')' : ''), c.at[p[3]] + e.nv, c.mod, [
         [p[3].toUpperCase(), c.at[p[3]]],
         ['nível', e.nv]
       ]);
@@ -541,7 +541,7 @@ Object.assign(act, {
     if (k === 'percepcao' && so.amea) ex.push(['Detecção de Ameaça', so.amea]);
     if (b.dataset.atq && so.prec) ex.push(['Ataque de Precisão', so.prec]);
     if (typeof cpPericiaExtras === 'function') ex.push(...cpPericiaExtras(f, k));
-    cpMostra(b.dataset.atq ? 'Ataque: ' + (b.dataset.nome || p[1]) : p[1], c.at[p[3]] + nv + ex.reduce((s, e) => s + e[1], 0), c.mod, [
+    cpMostraRolagem(b.dataset.atq ? 'Ataque: ' + (b.dataset.nome || p[1]) : p[1], c.at[p[3]] + nv + ex.reduce((s, e) => s + e[1], 0), c.mod, [
       [p[3].toUpperCase(), c.at[p[3]]],
       ['nível', nv],
       ...ex
@@ -654,22 +654,22 @@ Object.assign(act, {
       x = f.cp,
       k = b.dataset.k;
     if (k === '@hab') {
-      const cu = cpCustoHab(x.hab + 1);
+      const cu = cpCustoDaHabilidade(x.hab + 1);
       if (x.pm < cu || x.hab >= 10) return;
       x.pm -= cu;
       x.hab++;
-      x.pmLog.push({ d: cpHoje(), v: -cu, m: (CPR.PAPEIS[x.papel] || { hab: 'Habilidade' }).hab + ' → ' + x.hab });
+      x.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: (CPR.PAPEIS[x.papel] || { hab: 'Habilidade' }).hab + ' → ' + x.hab });
       cpSalva(f);
       return;
     }
     const p = cpPerDe(k);
     if (!p) return;
     const nv = +x.per[k] || 0,
-      cu = cpCustoPer(nv + 1, p[4]);
+      cu = cpCustoDaPericia(nv + 1, p[4]);
     if (x.pm < cu || nv >= 10) return;
     x.pm -= cu;
     x.per[k] = nv + 1;
-    x.pmLog.push({ d: cpHoje(), v: -cu, m: p[1] + ' → ' + (nv + 1) });
+    x.pmLog.push({ d: cpDataDeHoje(), v: -cu, m: p[1] + ' → ' + (nv + 1) });
     cpSalva(f);
   },
   cpAdd(b) {
@@ -685,7 +685,7 @@ Object.assign(act, {
     } else if (t === 'cyber') {
       const c = cpCyberDe(b.dataset.k || ($('#cpCyberSel') || {}).value || '');
       x.cyber.push(c ? cpCyberItem(c) : { n: '', parte: '', hum: 0, custo: 0, nt: '' });
-      CPY.ab = c ? -1 : x.cyber.length - 1;
+      telaDoCyberware.ab = c ? -1 : x.cyber.length - 1;
     } else if (t === 'arma') {
       const k = b.dataset.k || ($('#cpArmaSel') || {}).value || '',
         a = CPR.ARMAS.find(y => y[0] === k);

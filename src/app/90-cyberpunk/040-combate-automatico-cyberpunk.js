@@ -1,4 +1,4 @@
-const CP_DVT = {
+const CP_DV_POR_ALCANCE = {
   pistola: ['Pistola', [13, 15, 20, 25, 30, 30, 0, 0]],
   smg: ['Submetralhadora', [15, 13, 15, 20, 25, 25, 30, 0]],
   escopeta: ['Escopeta', [13, 15, 20, 25, 30, 35, 0, 0]],
@@ -9,12 +9,12 @@ const CP_DVT = {
   arremesso: ['Granada arremessada', [16, 15, 15, 0, 0, 0, 0, 0]],
   missil: ['Lança-mísseis', [17, 16, 15, 15, 20, 20, 25, 30]]
 };
-const CP_CC = { branca: ['Arma branca (metade do PB)', 1], briga: ['Briga ou soco', 0], marcial: ['Artes marciais (metade do PB)', 1] };
-const CP_DEF_MS = 25000;
+const CP_CORPO_A_CORPO = { branca: ['Arma branca (metade do PB)', 1], briga: ['Briga ou soco', 0], marcial: ['Artes marciais (metade do PB)', 1] };
+const CP_TEMPO_PARA_DEFENDER = 25000;
 const cpMetros = (a, b) => Math.round(tokQuad(a, b) * (+mpG().m || 2) * 10) / 10;
 /* quem defende: dados para rolar a Evasão (ficha do jogador ou o PNJ) */
-function cpDefDe(t) {
-  if (cpCobEh(t)) return { ref: 0, semEsq: true, base: null, cob: true, txt: 'Cobertura (não esquiva)' };
+function cpDefesaDe(t) {
+  if (cpEhCobertura(t)) return { ref: 0, semEsq: true, base: null, cob: true, txt: 'Cobertura (não esquiva)' };
   if (t.membro) {
     const F_ = mpFicha(t.membro);
     if (!F_.f || !ehCpr(F_.f)) return null;
@@ -46,8 +46,8 @@ const cpPnjMod = d => {
   if (!mx || !Number.isFinite(hp)) return lz;
   return (hp < 1 ? -4 : hp <= Math.ceil(mx / 2) ? -2 : 0) + lz;
 }; /* + lesões críticas guardadas no token (dados.crit) */
-const cpAtqs = () => [...MO.m.values()].filter(o => o.tipo === 'cpa' && o.dados);
-const cpDefs = id => [...MO.m.values()].filter(o => o.tipo === 'cpd' && o.dados && o.dados.a === id);
+const cpAtaquesNaMesa = () => [...MO.m.values()].filter(o => o.tipo === 'cpa' && o.dados);
+const cpDefesasDoAtaque = id => [...MO.m.values()].filter(o => o.tipo === 'cpd' && o.dados && o.dados.a === id);
 /* a janela de ataque e a rolagem do atacante ficam no módulo src/mod/cpr-ataque; a mesa de Cyberpunk já baixa ele ao abrir */
 let cpAtaqueMod = null;
 function cpAtaqueCarrega() {
@@ -93,15 +93,15 @@ function cpAtqMostra(o) {
   });
 }
 /* defensor: o jogador escolhe; quem é dono de um PNJ rola na hora */
-function cpDefPrompt(o) {
+function cpPedeDefesa(o) {
   const d = o.dados,
     t = MP.toks.get(d.alvo),
-    D = t && cpDefDe(t);
+    D = t && cpDefesaDe(t);
   if (!D) return;
   if (!d.cc && (D.ref < 8 || D.semEsq)) {
     if (!dFeito().has('cpns-' + o.id)) {
       dFeitoAdd('cpns-' + o.id);
-      cpDefGrava(o, false);
+      cpGravaDefesa(o, false);
       show({
         label: '⚠ ' + d.de + ' atirou em você',
         total: 'DV ' + d.dv,
@@ -127,7 +127,7 @@ function cpDefPrompt(o) {
       show({
         label: '⚠ ' + d.de + ' atacou você',
         total: 'Defender',
-        det: 'Feche esta janela para escolher a defesa. Em ' + Math.round(CP_DEF_MS / 1000) + ' s o site rola por você.',
+        det: 'Feche esta janela para escolher a defesa. Em ' + Math.round(CP_TEMPO_PARA_DEFENDER / 1000) + ' s o site rola por você.',
         mudo: true,
         fica: true
       });
@@ -151,13 +151,13 @@ function cpDefPrompt(o) {
        `</div>`
  }
 ` +
-      ` <p class="cpdefz">Sem resposta em ${CP_DEF_MS / 1000} segundos, o site rola por você.</p></div>`
+      ` <p class="cpdefz">Sem resposta em ${CP_TEMPO_PARA_DEFENDER / 1000} segundos, o site rola por você.</p></div>`
   );
 }
-async function cpDefGrava(o, esq, auto) {
+async function cpGravaDefesa(o, esq, auto) {
   const d = o.dados,
     t = MP.toks.get(d.alvo),
-    D = t && cpDefDe(t);
+    D = t && cpDefesaDe(t);
   let v, tx;
   /* corpo a corpo não tem DV: o defensor sempre rola; PNJ sem Evasão no painel rola só o d10 */
   if (d.cc || (esq && D && D.base != null) || (d.dv == null && !(auto && !D && t && t.membro))) {
@@ -190,18 +190,18 @@ function cpCombProcessa() {
     agora = Date.now();
   if (MP.cpDef && $('#cpdefm')) {
     const o = MO.m.get(MP.cpDef);
-    if (!o || o.dados.res || cpDefs(o.id).length) {
+    if (!o || o.dados.res || cpDefesasDoAtaque(o.id).length) {
       MP.cpDef = null;
       closeModal();
     }
   }
-  cpAtqs().forEach(o => {
+  cpAtaquesNaMesa().forEach(o => {
     const d = o.dados,
       t0 = MP.toks.get(d.alvo);
     /* tiro em quem tem REF abaixo de 8: o livro não deixa esquivar; avisa o jogador em vez de ficar em silêncio */
     if (d.res && !d.pede && !d.cc && t0 && t0.membro === me && !fe.has('cpav-' + o.id) && Date.now() - d.ts < 60000) {
       dFeitoAdd('cpav-' + o.id);
-      const D = cpDefDe(t0);
+      const D = cpDefesaDe(t0);
       show({
         label: '⚠ ' + d.de + (d.modo === 'area' ? ' explodiu perto de você' : ' atirou em você'),
         total: d.res.hit ? 'acertou' : 'errou',
@@ -233,19 +233,19 @@ function cpCombProcessa() {
     const t = t0;
     const meu = t && (t.membro === me || (!t.membro && (M || t.dono === me)));
     const meu2 = meu && (t.membro || !t.dono || t.dono === me);
-    if (meu2 && !cpDefs(o.id).length && !fe.has('cpdef-' + o.id)) {
+    if (meu2 && !cpDefesasDoAtaque(o.id).length && !fe.has('cpdef-' + o.id)) {
       if (t.membro === me) {
         if (MP.cpDef && !$('#cpdefm')) MP.cpDef = null;
-        if (!MP.cpDef) cpDefPrompt(o);
+        if (!MP.cpDef) cpPedeDefesa(o);
       } else {
         dFeitoAdd('cpdef-' + o.id);
-        const D = cpDefDe(t);
-        cpDefGrava(o, d.cc || (D && D.base != null && D.base + 5.5 > d.dv));
+        const D = cpDefesaDe(t);
+        cpGravaDefesa(o, d.cc || (D && D.base != null && D.base + 5.5 > d.dv));
         return;
       }
     }
-    if (d.u !== me && !(M && agora - d.ts > CP_DEF_MS * 3)) return;
-    const R = cpDefs(o.id).sort((a, b) => a.dados.auto - b.dados.auto || a.dados.ts - b.dados.ts)[0];
+    if (d.u !== me && !(M && agora - d.ts > CP_TEMPO_PARA_DEFENDER * 3)) return;
+    const R = cpDefesasDoAtaque(o.id).sort((a, b) => a.dados.auto - b.dados.auto || a.dados.ts - b.dados.ts)[0];
     if (!t && !R) {
       if (!fe.has('cpres-' + o.id)) {
         dFeitoAdd('cpres-' + o.id);
@@ -254,10 +254,10 @@ function cpCombProcessa() {
       return;
     }
     if (!R) {
-      if (agora - d.ts > CP_DEF_MS && t && !fe.has('cpto-' + o.id)) {
+      if (agora - d.ts > CP_TEMPO_PARA_DEFENDER && t && !fe.has('cpto-' + o.id)) {
         dFeitoAdd('cpto-' + o.id);
-        const D = cpDefDe(t);
-        cpDefGrava(o, d.cc || (D && D.base != null && D.base + 5.5 > d.dv), true);
+        const D = cpDefesaDe(t);
+        cpGravaDefesa(o, d.cc || (D && D.base != null && D.base + 5.5 > d.dv), true);
       }
       return;
     }
@@ -269,7 +269,7 @@ function cpCombProcessa() {
       if (d.u !== me) return;
       const o3 = MO.m.get(o.id);
       if (!o3 || o3.dados.dn) return;
-      const G = d.g && hit && cpAtqs().find(x => x.dados.g === d.g && x.dados.dn);
+      const G = d.g && hit && cpAtaquesNaMesa().find(x => x.dados.g === d.g && x.dados.dn);
       if (G) {
         moSalva({ ...o3, dados: { ...o3.dados, dn: G.dados.dn, dnc: !!G.dados.dnc } });
         cpDanoGrupo(d, G.dados.dn, !!G.dados.dnc);
@@ -284,7 +284,7 @@ function cpCombProcessa() {
     });
   });
   /* pedidos velhos somem */
-  const velhos = cpAtqs()
+  const velhos = cpAtaquesNaMesa()
     .filter(o => agora - o.dados.ts > 15 * 60000 && (o.dono === me || M))
     .map(o => o.id);
   if (velhos.length) moApaga([...velhos, ...[...MO.m.values()].filter(x => x.tipo === 'cpd' && velhos.includes(x.dados.a)).map(x => x.id)]);
@@ -426,7 +426,7 @@ function cpDanoAtqFicha(t, f, v, de, q) {
 }
 /* dano de ataque num PNJ (no app do mestre ou do dono): o PB fica em dados.ca */
 function cpDanoAtqTok(t, v, de, q) {
-  if (cpCobEh(t)) return cpCobDano(t, v, de, q);
+  if (cpEhCobertura(t)) return cpCobDano(t, v, de, q);
   const d = t.dados || {},
     cb = q.loc === 'cabeca',
     semCab = cb && (d.cab == null || d.cab === ''),
@@ -533,7 +533,7 @@ function cpSet(f, path, v) {
   const L = path.split('.');
   let o = f.cp;
   if (L[0] === 'nome') {
-    f.nome = cpS(v);
+    f.nome = cpTextoCurto(v);
     return;
   }
   if (L[0] === 'pvd') return;
@@ -562,12 +562,12 @@ document.addEventListener('change', e => {
   const ca = e.target.closest && e.target.closest(':is(#v-ficha,#fichaRapB) select[data-cyadd]');
   if (ca && !RO) {
     const f = F(),
-      s = CP_SLOTS.find(z => z[0] === ca.dataset.cyadd),
+      s = CP_CAIXAS_DO_CORPO.find(z => z[0] === ca.dataset.cyadd),
       c = ca.value === '@' ? null : cpCyberDe(ca.value);
     if (!s || !ca.value) return;
     f.cp.cyber.push(c ? { ...cpCyberItem(c), parte: s[2], lado: s[3] } : { n: '', parte: s[2], lado: s[3], hum: 0, custo: 0, nt: '' });
-    CPY.add = '';
-    CPY.ab = c ? -1 : f.cp.cyber.length - 1;
+    telaDoCyberware.add = '';
+    telaDoCyberware.ab = c ? -1 : f.cp.cyber.length - 1;
     cpSalva(f);
     return;
   }

@@ -1,4 +1,4 @@
-/* exported cpCobEntre, cpGranArmas, cpGranSelHTML, cpPtQuad */
+/* exported cpCoberturaEntre, cpGranadasComoArmas, cpGranSelHTML, cpQuadradosAte */
 /* ===== Cobertura e granadas (mesa de Cyberpunk) =====
    Cobertura: token com dados.cob={m:material}, hp e max. Protege quem está colado nela (até 1 quadrado) do lado de
    quem ataca: ela precisa estar entre os dois, num ângulo de até 60°. Não esquiva e não tem PB; o dano tira PV dela.
@@ -34,7 +34,7 @@ const CP_COB_EX = [
   ['Porta de madeira', 'madeira', 5]
 ];
 /* [chave, nome, dano, efeito, preço] — textos próprios, resumindo o livro */
-const CP_GRAN = [
+const CP_GRANADAS = [
   ['exp', 'Explosiva comum', '6d6', 'Explosão de 6d6 em 10 × 10 m.', 100],
   ['ap', 'Anti-blindagem', '6d6', 'Explosão: a armadura atingida perde 2 pontos em vez de 1.', 100],
   [
@@ -102,7 +102,7 @@ const CP_GRAN = [
     ` 0 12px}`;
   document.head.appendChild(st);
 }
-const cpCobEh = t => !!(t && t.dados && t.dados.cob);
+const cpEhCobertura = t => !!(t && t.dados && t.dados.cob);
 /* dano numa cobertura: direto nos PV; em 0 ela some como proteção */
 function cpCobDano(t, v, de, q) {
   const d = t.dados || {},

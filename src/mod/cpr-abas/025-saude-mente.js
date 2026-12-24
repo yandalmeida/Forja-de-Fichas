@@ -39,21 +39,21 @@ function cpSaudeHTML(f, c) {
     (RO
       ? ''
       : e.droga
-        ? cpBtn('cpsFimDroga', 'Acabou o efeito', `data-k="${e.droga}"`, 'btn sm')
-        : cpBtn('cpsFimEfeito', '✕', `data-k="${esc(e.n)}" aria-label="Tirar ${esc(e.n)}"`, 'btn sm ghost')) +
+        ? cpBotaoHTML('cpsFimDroga', 'Acabou o efeito', `data-k="${e.droga}"`, 'btn sm')
+        : cpBotaoHTML('cpsFimEfeito', '✕', `data-k="${esc(e.n)}" aria-label="Tirar ${esc(e.n)}"`, 'btn sm ghost')) +
     '</div>';
   const vicios = (x.vicio || []).map(k => CP_DROGAS_RUA[k] && CP_DROGAS_RUA[k].n).filter(Boolean);
-  const botaoDroga = ([k, d]) => cpBtn('cpsDroga', esc(d.n), `data-k="${k}" title="${esc(d.tx)} · efeito secundário DV ${d.dv}"`, 'btn sm');
-  const farmacos = (CP_DROGAS || []).map(([k, n, tx]) => cpBtn('cpsFarmaco', esc(n), `data-k="${k}" title="${esc(tx)}"`, 'btn sm ghost')).join('');
+  const botaoDroga = ([k, d]) => cpBotaoHTML('cpsDroga', esc(d.n), `data-k="${k}" title="${esc(d.tx)} · efeito secundário DV ${d.dv}"`, 'btn sm');
+  const farmacos = (CP_DROGAS || []).map(([k, n, tx]) => cpBotaoHTML('cpsFarmaco', esc(n), `data-k="${k}" title="${esc(tx)}"`, 'btn sm ghost')).join('');
   return (
     `<div class="card cpbox cpsaude"><h3>Saúde e mente</h3>${ciberpsicose}` +
     (`<div class="cpl"><span class="cpn">Humanidade</span><b class="cpb">${c.hum}</b><span class="mute">/ ${x.at.emp * 10} · máximo com terapia` +
       ` ${maxima}</span></div>`) +
     (RO
       ? ''
-      : `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${cpBtn('cpsDescanso', '🌙 Um dia de descanso', '', 'btn sm pri')}` +
+      : `<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${cpBotaoHTML('cpsDescanso', '🌙 Um dia de descanso', '', 'btn sm pri')}` +
         TERAPIAS.map(([k, n, dv]) =>
-          cpBtn('cpsTerapia', 'Terapia: ' + n, `data-k="${k}" title="O Medtech passou no DV ${dv} de Tecnologia Médica"`, 'btn sm')
+          cpBotaoHTML('cpsTerapia', 'Terapia: ' + n, `data-k="${k}" title="O Medtech passou no DV ${dv} de Tecnologia Médica"`, 'btn sm')
         ).join('') +
         '</div>') +
     (`<p class="mute" style="margin:0 0 8px;font-size:13px">Descanso: com 1 PV ou mais, cura PV igual à TCO por dia. Terapia leva uma semana;` +

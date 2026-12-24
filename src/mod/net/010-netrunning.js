@@ -90,7 +90,7 @@ function habilidadesHTML(ficha) {
     ` ${nivel} + 1d10 contra o DV. Zap rola contra a defesa do alvo e tira 1d6.</p>
     <div class="cpnet">${botoes}</div>
     <div class="row"` +
-    ` style="margin-top:8px">${cpBtn('netZapDano', '💥 Dano do Zap (1d6)', '', 'btn sm ghost')}</div></div>`
+    ` style="margin-top:8px">${cpBotaoHTML('netZapDano', '💥 Dano do Zap (1d6)', '', 'btn sm ghost')}</div></div>`
   );
 }
 
@@ -100,15 +100,15 @@ function programaHTML(item, indice) {
   const [, nome, classe, ataque, defesa, rezMaximo, efeito, , dano] = programa;
   const temRez = rezMaximo > 0;
   const liga = !ehAtaque(programa)
-    ? cpBtn('netLiga', item.on ? 'Ativo' : 'Desligado', `data-i="${indice}" aria-pressed="${item.on}"`, 'btn sm' + (item.on ? ' pri' : ' ghost'))
+    ? cpBotaoHTML('netLiga', item.on ? 'Ativo' : 'Desligado', `data-i="${indice}" aria-pressed="${item.on}"`, 'btn sm' + (item.on ? ' pri' : ' ghost'))
     : '';
   const atacar =
-    ehAtaque(programa) || ehBlackIce(programa) ? cpBtn('netAtaca', '🎯 Atacar', `data-i="${indice}" aria-label="Atacar com ${esc(nome)}"`, 'btn sm') : '';
-  const rolarDano = dano ? cpBtn('netDano', '💥 ' + dano, `data-i="${indice}" aria-label="Dano de ${esc(nome)}"`, 'btn sm ghost') : '';
+    ehAtaque(programa) || ehBlackIce(programa) ? cpBotaoHTML('netAtaca', '🎯 Atacar', `data-i="${indice}" aria-label="Atacar com ${esc(nome)}"`, 'btn sm') : '';
+  const rolarDano = dano ? cpBotaoHTML('netDano', '💥 ' + dano, `data-i="${indice}" aria-label="Dano de ${esc(nome)}"`, 'btn sm ghost') : '';
   const rez = temRez
     ? `<span class="cpnetrez">REZ <b>${item.rez}</b>/${rezMaximo}</span>` +
-      cpBtn('netRez', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar REZ de ${esc(nome)}"`, 'btn sm ghost') +
-      cpBtn('netRez', '+', `data-i="${indice}" data-d="1" aria-label="Devolver REZ a ${esc(nome)}"`, 'btn sm ghost')
+      cpBotaoHTML('netRez', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar REZ de ${esc(nome)}"`, 'btn sm ghost') +
+      cpBotaoHTML('netRez', '+', `data-i="${indice}" data-d="1" aria-label="Devolver REZ a ${esc(nome)}"`, 'btn sm ghost')
     : '';
   const numeros = `ATK ${ataque} · DEF ${defesa}` + (ehBlackIce(programa) ? ` · PER ${programa[9]} · VEL ${programa[10]}` : '');
   return (
@@ -116,7 +116,7 @@ function programaHTML(item, indice) {
       <small class="mute">${NOME_DA_CLASSE[classe]} ·` +
     (` ${numeros}</small><small>${esc(efeito)}</small></div>
     <div class="row cpnetpa">${liga}${atacar}${rolarDano}${rez}` +
-      `${cpBtn('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost')}</div>`) +
+      `${cpBotaoHTML('netTira', '✕', `data-i="${indice}" data-t="progs" aria-label="Tirar ${esc(nome)} do deck"`, 'btn sm ghost')}</div>`) +
     `</div>`
   );
 }
@@ -128,7 +128,7 @@ function hardwareHTML(chave, indice) {
     `<div class="cpnetp"><div class="cpnetpn"><b>${esc(peca[1])}</b><small class="mute">Hardware · ${peca[2]} espaço${peca[2] > 1 ? 's' : ''}</small>
 ` +
     (`    <small>${esc(peca[4])}</small></div><div class="row cpnetpa">` +
-      `${cpBtn('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost')}</div>`) +
+      `${cpBotaoHTML('netTira', '✕', `data-i="${indice}" data-t="hw" aria-label="Tirar ${esc(peca[1])}"`, 'btn sm ghost')}</div>`) +
     `</div>`
   );
 }
@@ -177,7 +177,7 @@ function fichaNet() {
   return ficha && ehCpr(ficha) ? ficha : null;
 }
 function rolarDado(texto, rotulo) {
-  const leitura = cpDanoLe(texto);
+  const leitura = cpLeDano(texto);
   if (!leitura) return;
   const rolagem = cpDanoRolaTx(leitura);
   show({ label: rotulo, total: rolagem.v, det: `<span class="cpconta">${rolagem.tx}</span>` });
@@ -200,7 +200,7 @@ Object.assign(act, {
     const partes = [['Interface', nivel]];
     if (booster && boosterAtivo(ficha, booster)) partes.push([programaDoCatalogo(booster)[1], 2]);
     const base = partes.reduce((soma, parte) => soma + parte[1], 0);
-    cpMostra(nome, base, cpCalc(ficha).mod, partes);
+    cpMostraRolagem(nome, base, cpCalc(ficha).mod, partes);
   },
   netZapDano() {
     rolarDado('1d6', 'Zap: dano no REZ do programa ou no cérebro do netrunner');
@@ -267,7 +267,7 @@ Object.assign(act, {
           ['ATK', programa[3]]
         ];
     const base = partes.reduce((soma, parte) => soma + parte[1], 0);
-    cpMostra(programa[1] + ' (contra Interface ou DEF + 1d10)', base, ehBlackIce(programa) ? 0 : cpCalc(ficha).mod, partes);
+    cpMostraRolagem(programa[1] + ' (contra Interface ou DEF + 1d10)', base, ehBlackIce(programa) ? 0 : cpCalc(ficha).mod, partes);
   },
   netDano(botao) {
     const ficha = fichaNet();

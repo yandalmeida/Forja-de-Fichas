@@ -68,6 +68,10 @@ function miolo(no) {
   for (const [chave, valor] of Object.entries(no)) if (!SEM_VALOR.has(chave)) igual[chave] = resumo(valor);
   /* { 'a': 1 } e { a: 1 } são a mesma chave */
   if (no.type === 'Property' && !no.computed) igual.key = String(no.key.name ?? no.key.value);
+  /* a lista do export (lida como void { ... }, ver ler()): os nomes exportados mudam junto */
+  if (no.type === 'UnaryExpression' && no.operator === 'void' && no.argument.type === 'ObjectExpression') {
+    igual.argument = no.argument.properties.map(p => (Object.hasOwn(nomesNovos, p.key.name) ? nomesNovos[p.key.name] : p.key.name));
+  }
   /* depois do ponto é propriedade: o nome não muda */
   if (no.type === 'MemberExpression' && !no.computed) igual.property = no.property.name;
   return igual;

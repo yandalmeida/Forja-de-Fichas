@@ -7,35 +7,35 @@ function cwRolaRato(n) {
   n = n || cwD10();
   const L = CPR.MODELOS[cw.papel][n - 1];
   cw.rol = n;
-  CP_AT.forEach((k, i) => (cw.at[k] = L[i]));
+  CP_ATRIBUTOS.forEach((k, i) => (cw.at[k] = L[i]));
 }
 function cwRolaEdge(ns) {
-  ns = ns || CP_AT.map(cwD10);
+  ns = ns || CP_ATRIBUTOS.map(cwD10);
   cw.rol = ns;
-  CP_AT.forEach((k, i) => (cw.at[k] = CPR.MODELOS[cw.papel][ns[i] - 1][i]));
+  CP_ATRIBUTOS.forEach((k, i) => (cw.at[k] = CPR.MODELOS[cw.papel][ns[i] - 1][i]));
 }
 function cwPerIni() {
   cw.per = {};
-  const P = cwPac();
+  const P = cwPacoteDoPapel();
   if (cw.metodo === 'rato' && P) {
     Object.assign(cw.per, P.per);
     return;
   }
-  cwLinhas().forEach(l => {
-    const m = cwMin(l);
+  cwLinhasDePericia().forEach(l => {
+    const m = cwNivelMinimo(l);
     if (m) cw.per[l[0]] = m;
   });
 }
 function cwGasto() {
   return Object.entries(cw.per).reduce((s, [k, v]) => {
-    const l = cwLinha(k);
+    const l = cwLinhaDaPericia(k);
     return s + (+v || 0) * (l && l[3] ? 2 : 1);
   }, 0);
 }
 function cwCusto() {
   return cwCustoDe(cw);
 }
-const cwVerba = (d = cw) => ((d || cw).metodo === 'pacote' ? CPR.REGRAS.ebPacote : CPR.REGRAS.ebExtra);
+const cwDinheiroInicial = (d = cw) => ((d || cw).metodo === 'pacote' ? CPR.REGRAS.ebPacote : CPR.REGRAS.ebExtra);
 /* itens do pacote do papel (Ratos de Rua e Edgerunners), com as escolhas feitas */
 function cwKitEsc(d) {
   const P = (CPR.PACOTES || {})[d.papel];
@@ -50,31 +50,31 @@ function cwKitEsc(d) {
   return o;
 }
 function cwSobra() {
-  return cwVerba() - cwCusto();
+  return cwDinheiroInicial() - cwCusto();
 }
 function cwErro(p) {
   const R = CPR.REGRAS;
   if (p === 0) {
-    if (!CW_MET[cw.metodo]) return 'Escolha como criar.';
+    if (!CW_METODOS[cw.metodo]) return 'Escolha como criar.';
     if (!CPR.PAPEIS[cw.papel]) return 'Escolha o papel.';
     return '';
   }
   if (p === 1) {
-    if (!CP_AT.every(k => +cw.at[k] > 0)) return cw.metodo === 'pacote' ? 'Distribua os pontos.' : 'Role os atributos.';
+    if (!CP_ATRIBUTOS.every(k => +cw.at[k] > 0)) return cw.metodo === 'pacote' ? 'Distribua os pontos.' : 'Role os atributos.';
     if (cw.metodo === 'pacote') {
-      const t = CP_AT.reduce((s, k) => s + cw.at[k], 0);
-      if (CP_AT.some(k => cw.at[k] < R.atrMin || cw.at[k] > R.atrMax)) return 'Cada atributo vai de ' + R.atrMin + ' a ' + R.atrMax + '.';
+      const t = CP_ATRIBUTOS.reduce((s, k) => s + cw.at[k], 0);
+      if (CP_ATRIBUTOS.some(k => cw.at[k] < R.atrMin || cw.at[k] > R.atrMax)) return 'Cada atributo vai de ' + R.atrMin + ' a ' + R.atrMax + '.';
       if (t !== R.ptsAtr) return 'Use exatamente ' + R.ptsAtr + ' pontos (agora: ' + t + ').';
     }
     return '';
   }
   if (p === 2) {
     if (cw.metodo === 'rato') return '';
-    const L = cwLinhas();
-    const semEsp = L.find(l => cwTemEsp(l[0]) && (+cw.per[l[0]] || 0) > 0 && !(cw.espc[l[0]] || '').trim());
+    const L = cwLinhasDePericia();
+    const semEsp = L.find(l => cwPedeEspecialidade(l[0]) && (+cw.per[l[0]] || 0) > 0 && !(cw.espc[l[0]] || '').trim());
     if (semEsp) return 'Diga qual é a especialização de ' + semEsp[1] + '.';
     if (L.some(l => (+cw.per[l[0]] || 0) > R.perMax)) return 'Nenhuma perícia passa de ' + R.perMax + ' na criação.';
-    if (L.some(l => (+cw.per[l[0]] || 0) < cwMin(l)))
+    if (L.some(l => (+cw.per[l[0]] || 0) < cwNivelMinimo(l)))
       return cw.metodo === 'edge' ? 'As perícias do pacote ficam entre 2 e 6.' : 'As perícias básicas ficam pelo menos no 2.';
     const g = cwGasto();
     if (g > 86) return 'Passou de 86 pontos (' + g + ').';
@@ -172,7 +172,7 @@ const CW_NOMES = [
   ];
 function cpCria(d) {
   const at = {};
-  CP_AT.forEach(k => (at[k] = +d.at[k] || 5));
+  CP_ATRIBUTOS.forEach(k => (at[k] = +d.at[k] || 5));
   const per = {},
     perE = [],
     esc = d.espc || {};
@@ -232,7 +232,7 @@ function cpCria(d) {
       equip: deckDoKit(K.itens).resto.join('\n'),
       deck: deckDoKit(K.itens).deck,
       fluxo: { ...d.fluxo },
-      eb: Math.max(0, cwVerba(d) - cwCustoDe(d)),
+      eb: Math.max(0, cwDinheiroInicial(d) - cwCustoDe(d)),
       notas: d.metodo === 'pacote' ? 'Pacote Completo: 800 eb para moda e cibermoda.' : ''
     }
   });
@@ -303,7 +303,7 @@ function cpWzDesenha() {
         .join('') +
       `</div></section>
   <section class="cpwsec"><h3 class="cpwt"><span>1</span>Como criar</h3><div class="cpmet">` +
-      Object.entries(CW_MET)
+      Object.entries(CW_METODOS)
         .map(
           ([k, [n, t]], i) =>
             `<button class="card cpop${cw.metodo === k ? ' on' : ''}" data-a="cwSet" data-k="metodo" data-v="${k}" aria-pressed="` +
@@ -324,9 +324,9 @@ function cpWzDesenha() {
       (P ? `<p class="cpwinfo"><b>${esc(P.hab)}:</b> ${esc(P.habTx)}</p>` : '') +
       `</section>`;
   if (p === 1) {
-    const t = CP_AT.reduce((s, k) => s + (+cw.at[k] || 0), 0);
+    const t = CP_ATRIBUTOS.reduce((s, k) => s + (+cw.at[k] || 0), 0);
     c =
-      `<h2>Atributos</h2><p class="mute">${esc(CW_MET[cw.metodo][1])}</p>` +
+      `<h2>Atributos</h2><p class="mute">${esc(CW_METODOS[cw.metodo][1])}</p>` +
       (cw.metodo === 'rato'
         ? `<button class="btn pri" data-a="cwRola">🎲 Rolar 1d10${cw.rol ? ' de novo' : ''}</button>${cw.rol ? ` <span class="chip">Linha ${cw.rol}</span>` : ''}`
         : cw.metodo === 'edge'
@@ -366,7 +366,7 @@ function cpWzDesenha() {
   }
   if (p === 2) {
     const g = cwGasto(),
-      L = cwLinhas(),
+      L = cwLinhasDePericia(),
       rato = cw.metodo === 'rato';
     const txt = rato
       ? 'No Ratos de Rua as perícias vêm prontas do pacote do papel. O idioma nativo entra no 4 de graça.'
@@ -375,9 +375,9 @@ function cpWzDesenha() {
         : '86 pontos. As básicas começam no 2, nenhuma passa de 6 e as marcadas ×2 custam o dobro. O idioma nativo entra no 4 de graça.';
     const linha = l => {
       const v = +cw.per[l[0]] || 0,
-        m = cwMin(l),
+        m = cwNivelMinimo(l),
         esp =
-          cwTemEsp(l[0]) && v > 0
+          cwPedeEspecialidade(l[0]) && v > 0
             ? `<input class="cpesp" data-cw="espc.${l[0]}" value="${esc(cw.espc[l[0]] || '')}" placeholder="` +
               (l[0] === 'instrumento'
                 ? 'Qual instrumento?'
@@ -403,7 +403,7 @@ function cpWzDesenha() {
       );
     };
     const grupo = k => (CW_EXTRA[k] ? 'edu' : (cpPerDe(k) || [])[2]);
-    c = `<h2>Perícias</h2><p class="mute">${txt}</p><p><span class="chip">Pontos: <b>${g}</b> / 86</span></p><div class="cpperg">${cpColunas(
+    c = `<h2>Perícias</h2><p class="mute">${txt}</p><p><span class="chip">Pontos: <b>${g}</b> / 86</span></p><div class="cpperg">${cpDivideEmColunas(
       Object.entries(CPR.G)
         .map(([gk, gn]) => {
           const G = L.filter(l => grupo(l[0]) === gk);
@@ -465,9 +465,9 @@ function cpWzDesenha() {
           .concat(
             (cw.fontes || []).includes('cemk')
               ? [
-                  `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBtn('cwRelKit', '🎲 Amigos (kit)', 'data-k="amigo"', 'btn sm ghost')}` +
-                    `${cpBtn('cwRelKit', '🎲 Inimigos (kit)', 'data-k="inimigo"', 'btn sm ghost')}` +
-                    `${cpBtn('cwRelKit', '🎲 Amor trágico (kit)', 'data-k="amor"', 'btn sm ghost')}</div>`
+                  `<div class="row" style="gap:6px;flex-wrap:wrap">${cpBotaoHTML('cwRelKit', '🎲 Amigos (kit)', 'data-k="amigo"', 'btn sm ghost')}` +
+                    `${cpBotaoHTML('cwRelKit', '🎲 Inimigos (kit)', 'data-k="inimigo"', 'btn sm ghost')}` +
+                    `${cpBotaoHTML('cwRelKit', '🎲 Amor trágico (kit)', 'data-k="amor"', 'btn sm ghost')}</div>`
                 ]
               : []
           )
@@ -484,7 +484,7 @@ function cpWzDesenha() {
       }</div>`;
   }
   if (p === 4) {
-    const P = cw.metodo !== 'pacote' && cwPac();
+    const P = cw.metodo !== 'pacote' && cwPacoteDoPapel();
     const grupos = (L, tipo, nome) =>
       L.map((g, i) =>
         g.length < 2
@@ -505,7 +505,7 @@ function cpWzDesenha() {
     };
     const kit = P
       ? `<h3>Pacote do ${esc(CPR.PAPEIS[cw.papel].n)}</h3><p class="mute">Vem de graça. Onde houver “ou”, escolha um.</p>` +
-        `<ul class="cpkit">${grupos(P.kit, 'kit', cwOpcNome)}<li>Armorjack Leve na cabeça e no corpo (PB 11)</li>` +
+        `<ul class="cpkit">${grupos(P.kit, 'kit', cwNomeDaOpcao)}<li>Armorjack Leve na cabeça e no corpo (PB 11)</li>` +
         `</ul>
    <h3 style="margin-top:14px">Cyberware do pacote</h3><ul class="cpkit">${grupos(P.cyber, 'cyb', cyNome)}</ul>` +
         `<p class="mute">Humanidade perdida: ${P.hum} (já descontada na ficha).</p>`
@@ -522,7 +522,7 @@ function cpWzDesenha() {
         })
         .join('') +
       `<div class="cpadd"><select id="cwArma" aria-label="Arma">` +
-      CPR.ARMAS.filter(a => cpFok(cw.fontes, a[0]))
+      CPR.ARMAS.filter(a => cpFonteLiberada(cw.fontes, a[0]))
         .map(a => `<option value="${a[0]}">${esc(a[1])} · ${a[2]} · ${a[7]} eb</option>`)
         .join('') +
       `</select><button class="btn sm" data-a="cwArma">+ Arma</button></div>
@@ -558,7 +558,7 @@ function cpWzDesenha() {
         .join('') +
       `<div class="cpadd"><select id="cwCyber" aria-label="Cyberware">` +
       CP_PARTES.map(q => {
-        const L = CPR.CYBER.filter(c => c[2] === q && cpFok(cw.fontes, c[0]));
+        const L = CPR.CYBER.filter(c => c[2] === q && cpFonteLiberada(cw.fontes, c[0]));
         return L.length
           ? `<optgroup label="${q}">${L.map(c => `<option value="${c[0]}">${esc(c[1])} · ${c[4]} eb · Hum. ${c[5]}</option>`).join('')}</optgroup>`
           : '';
@@ -586,7 +586,7 @@ function cpWzDesenha() {
         .slice(0, 8);
     c =
       `<h2>Pronto para a rua</h2><div class="cprev">
-  <section class="card cprevh"><div><span class="mute">${esc(CW_MET[cw.metodo][0])}</span>` +
+  <section class="card cprevh"><div><span class="mute">${esc(CW_METODOS[cw.metodo][0])}</span>` +
       (cw.nome ? `<h3>${esc(cw.nome)}</h3>` : `<input data-cw="nome" placeholder="Dê um nome antes de criar" aria-label="Nome" style="margin:4px 0">`) +
       (cw.apelido ? `<p class="cpalias">“${esc(cw.apelido)}”</p>` : '') +
       `<p>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</p></div>
@@ -618,7 +618,7 @@ function cpWzDesenha() {
   }
   const res =
     p > 0 && p < 5 && P
-      ? `<aside class="card cpwres"><span class="mute">${esc(CW_MET[cw.metodo][0])}` +
+      ? `<aside class="card cpwres"><span class="mute">${esc(CW_METODOS[cw.metodo][0])}` +
         `${(cw.fontes || []).includes('cemk') ? ' · ' + CP_KIT_TAG : ''}</span><b class="cpwresn">${esc(cw.nome || 'Sem nome')}</b>` +
         `<span>${esc(P.n)} · ${esc(P.hab)} ${CPR.REGRAS.habIni}</span>
   ` +
@@ -710,7 +710,7 @@ Object.assign(act, {
       cw.kit = {};
       cw.cyb = {};
       if (cw.metodo === 'pacote') {
-        CP_AT.forEach(q => (cw.at[q] = 6));
+        CP_ATRIBUTOS.forEach(q => (cw.at[q] = 6));
         cw.at.int = 7;
         cw.at.ref = 7;
       }
@@ -730,10 +730,10 @@ Object.assign(act, {
   },
   cwPer(b) {
     const k = b.dataset.k,
-      l = cwLinha(k);
+      l = cwLinhaDaPericia(k);
     if (!l || cw.metodo === 'rato') return;
     const v = (+cw.per[k] || 0) + +b.dataset.v;
-    cw.per[k] = Math.max(cwMin(l), Math.min(6, v));
+    cw.per[k] = Math.max(cwNivelMinimo(l), Math.min(6, v));
     cpWzRender();
   },
   cwEsc(b) {
@@ -794,8 +794,8 @@ Object.assign(act, {
     const s = new Set(cw.fontes || ['core']);
     s.has(k) ? s.delete(k) : s.add(k);
     cw.fontes = ['core', ...[...s].filter(z => z !== 'core')];
-    cw.armas = cw.armas.filter(a => cpFok(cw.fontes, a));
-    cw.cyberX = cw.cyberX.filter(a => cpFok(cw.fontes, a));
+    cw.armas = cw.armas.filter(a => cpFonteLiberada(cw.fontes, a));
+    cw.cyberX = cw.cyberX.filter(a => cpFonteLiberada(cw.fontes, a));
     cpWzRender();
   },
   cwNomeAle() {
@@ -827,4 +827,19 @@ Object.assign(act, {
 });
 
 /* o que o resto do site usa deste módulo (e os testes) */
-export { cpWzDesenha, cpCria, cwErro, cwGasto, cwSobra, cwPerIni, cwRolaRato, cwRolaEdge, cwFluxoTudo, cwIdiomas, cwKitEsc, cwCustoDe, cwCusto, cwVerba };
+export {
+  cpWzDesenha,
+  cpCria,
+  cwErro,
+  cwGasto,
+  cwSobra,
+  cwPerIni,
+  cwRolaRato,
+  cwRolaEdge,
+  cwFluxoTudo,
+  cwIdiomas,
+  cwKitEsc,
+  cwCustoDe,
+  cwCusto,
+  cwDinheiroInicial
+};

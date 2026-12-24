@@ -151,7 +151,7 @@ function cpEsqueleto(ligados) {
 
 /* ---------- caixas das partes ---------- */
 function cpCyberPecaHTML(peca, i) {
-  const aberta = CPY.ab === i;
+  const aberta = telaDoCyberware.ab === i;
   const linha = `<div class="cpsr${aberta ? ' ab' : ''}"><button class="cpsrn" data-a="cpCyAbre" data-i="${i}" aria-expanded="${aberta}">
       <span>${esc(peca.n || 'Sem nome')}</span>${peca.nt ? `<small>${esc(peca.nt)}</small>` : ''}</button>
       <span class="cpsrh" title="Humanidade perdida">${peca.hum}</span></div>`;
@@ -167,13 +167,13 @@ function cpCyberPecaHTML(peca, i) {
   const botoes = RO
     ? ''
     : `<div class="row" style="gap:6px;justify-content:flex-end">
-      ${cpBtn('cpDel', 'Tirar', 'data-t="cyber" data-i="' + i + '"', 'btn sm ghost')}${cpBtn('cpCyAbre', 'Pronto', 'data-i="-1"', 'btn sm')}</div>`;
+      ${cpBotaoHTML('cpDel', 'Tirar', 'data-t="cyber" data-i="' + i + '"', 'btn sm ghost')}${cpBotaoHTML('cpCyAbre', 'Pronto', 'data-i="-1"', 'btn sm')}</div>`;
   return (
     linha +
-    `<div class="cpsre">${cpIn('cyber.' + i + '.n', peca.n, { ph: 'Nome', lab: 'Nome do cyberware' })}
+    `<div class="cpsre">${cpCampoHTML('cyber.' + i + '.n', peca.n, { ph: 'Nome', lab: 'Nome do cyberware' })}
     <div class="cpcyd"><select data-cp="cyber.${i}.parte" aria-label="Parte do corpo"${desativa}>${partes}</select>${lado}
-      <label>Hum. ${cpIn('cyber.' + i + '.hum', peca.hum, { n: 1, lab: 'Humanidade perdida' })}</label>
-      <label>eb ${cpIn('cyber.' + i + '.custo', peca.custo, { n: 1, lab: 'Custo' })}</label></div>
+      <label>Hum. ${cpCampoHTML('cyber.' + i + '.hum', peca.hum, { n: 1, lab: 'Humanidade perdida' })}</label>
+      <label>eb ${cpCampoHTML('cyber.' + i + '.custo', peca.custo, { n: 1, lab: 'Custo' })}</label></div>
     <textarea data-cp="cyber.${i}.nt" aria-label="Dados" rows="3" placeholder="Dados"${desativa}>${esc(peca.nt)}</textarea>${botoes}</div>`
   );
 }
@@ -181,7 +181,7 @@ function cpCyberPecaHTML(peca, i) {
 function cpCyberCaixaHTML(ficha, slot, pecas) {
   if (slot[0] === 'outro' && !pecas.length) return '';
   const catalogo = CPR.CYBER;
-  const temBase = pecas.some(([peca]) => cpEhBase(slot, peca));
+  const temBase = pecas.some(([peca]) => cpEhPecaBase(slot, peca));
   const base = slot[4] && (catalogo.find(c => c[0] === slot[4]) || [])[1];
   const humanidade = pecas.reduce((soma, [peca]) => soma + (+peca.hum || 0), 0);
   const quadradinho = base
@@ -191,10 +191,10 @@ function cpCyberCaixaHTML(ficha, slot, pecas) {
   const mais = RO
     ? ''
     : `<button class="cpslp" data-a="cpCyNovo" data-slot="${slot[0]}" aria-label="Adicionar em ${esc(slot[1])}"
-      aria-expanded="${CPY.add === slot[0]}">+</button>`;
-  const opcoes = catalogo.filter(c => c[2] === slot[2] && cpFok(ficha.cp.fontes, c[0]));
+      aria-expanded="${telaDoCyberware.add === slot[0]}">+</button>`;
+  const opcoes = catalogo.filter(c => c[2] === slot[2] && cpFonteLiberada(ficha.cp.fontes, c[0]));
   const escolha =
-    CPY.add === slot[0]
+    telaDoCyberware.add === slot[0]
       ? `<select class="cpsla" data-cyadd="${slot[0]}" aria-label="Cyberware para ${esc(slot[1])}">
       <option value="">Escolha…</option>${opcoes.map(c => `<option value="${c[0]}">${esc(c[1])} · ${c[4]} eb · Hum. ${c[5]}</option>`).join('')}
       <option value="@">Em branco (escrever)</option></select>`
@@ -206,17 +206,17 @@ function cpCyberCaixaHTML(ficha, slot, pecas) {
 
 function cpCyberHTML(ficha) {
   const porCaixa = {};
-  CP_SLOTS.forEach(slot => {
+  CP_CAIXAS_DO_CORPO.forEach(slot => {
     porCaixa[slot[0]] = [];
   });
-  ficha.cp.cyber.forEach((peca, i) => porCaixa[cpSlotDe(peca)].push([peca, i]));
+  ficha.cp.cyber.forEach((peca, i) => porCaixa[cpCaixaDaPeca(peca)].push([peca, i]));
   const ligados = new Set(Object.keys(porCaixa).filter(chave => porCaixa[chave].length));
   const coluna = chaves =>
     `<div class="cpscol">${chaves
       .map(chave =>
         cpCyberCaixaHTML(
           ficha,
-          CP_SLOTS.find(slot => slot[0] === chave),
+          CP_CAIXAS_DO_CORPO.find(slot => slot[0] === chave),
           porCaixa[chave]
         )
       )
@@ -228,7 +228,7 @@ function cpCyberHTML(ficha) {
       .map(chave =>
         cpCyberCaixaHTML(
           ficha,
-          CP_SLOTS.find(slot => slot[0] === chave),
+          CP_CAIXAS_DO_CORPO.find(slot => slot[0] === chave),
           porCaixa[chave]
         )
       )

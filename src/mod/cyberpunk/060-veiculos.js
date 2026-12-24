@@ -24,22 +24,22 @@ function cpVeicItemHTML(ficha, item, indice) {
   const controle =
     base <= 9
       ? `<p class="cpnota">Base de condução ${base}: dirigir gasta a Ação todo turno num teste DV 10 para não perder o controle.</p>
-       ${cpBtn('cpVeicControle', '🎲 Manter o controle (DV 10)', `data-i="${indice}"`, 'btn sm')}`
+       ${cpBotaoHTML('cpVeicControle', '🎲 Manter o controle (DV 10)', `data-i="${indice}"`, 'btn sm')}`
       : '';
   return (
     `<div class="card cpbox cpveic"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px">
-      <h3 style="margin:0">${esc(item.n)}</h3>${cpBtn('cpVeicDel', '✕', `data-i="${indice}" aria-label="Tirar ${esc(item.n)}"`, 'btn sm ghost')}</div>
+      <h3 style="margin:0">${esc(item.n)}</h3>${cpBotaoHTML('cpVeicDel', '✕', `data-i="${indice}" aria-label="Tirar ${esc(item.n)}"`, 'btn sm ghost')}</div>
 ` +
     `    <small class="mute">${dados}</small>${melhorias}
     <div class="cpl"><span class="cpn">PDE</span>` +
     `<b class="cpb">${item.pde}</b><span class="mute">/ ${item.max}</span>
-      ${cpBtn('cpVeicPde', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar 1 PDE"`, 'btn sm ghost')}
+      ${cpBotaoHTML('cpVeicPde', '−', `data-i="${indice}" data-d="-1" aria-label="Tirar 1 PDE"`, 'btn sm ghost')}
 ` +
-    `      ${cpBtn('cpVeicPde', '+', `data-i="${indice}" data-d="1" aria-label="Devolver 1 PDE"`, 'btn sm ghost')}
+    `      ${cpBotaoHTML('cpVeicPde', '+', `data-i="${indice}" data-d="1" aria-label="Devolver 1 PDE"`, 'btn sm ghost')}
       ${item.pde <= 0 ? '<span class="cpest">Destruído</span>' : ''}</div>
 ` +
     `    <div class="row cpveicm"><select data-veicman="${indice}" aria-label="Manobra">${manobras}</select>
-      ${cpBtn('cpVeicManobra', '🎲 Manobra', `data-i="${indice}"`, 'btn sm pri')}</div>
+      ${cpBotaoHTML('cpVeicManobra', '🎲 Manobra', `data-i="${indice}"`, 'btn sm pri')}</div>
 ` +
     `    ${controle}<p class="mute" style="margin:0;font-size:12.5px">Falhar numa manobra é perder o controle: o mestre decide para onde` +
     ` o veículo vai.</p></div>`
@@ -52,7 +52,7 @@ function cpVeicHTML(ficha) {
   const adicionar = RO
     ? ''
     : `<div class="row cpveica"><select id="cpVeicSel" aria-label="Veículo do catálogo"><option value="">Veículo do catálogo…</option>${opcoes}</select>
-` + `    ${cpBtn('cpVeicAdd', '+ Veículo', '', 'btn sm')}</div>`;
+` + `    ${cpBotaoHTML('cpVeicAdd', '+ Veículo', '', 'btn sm')}</div>`;
   return `<h3>Veículos</h3>${lista ? `<div class="grid cp2">${lista}</div>` : '<p class="mute">Nenhum veículo.</p>'}${adicionar}`;
 }
 
@@ -156,7 +156,7 @@ function cpNomadeHTML(ficha) {
     ? ''
     : `<div class="row cpveica"><select id="cpFamSel" aria-label="Veículo da família">${permitidos
         .map(v => `<option value="${v[0]}">${esc(v[1])} · ${v[3]} PDE · MOV ${v[5]}</option>`)
-        .join('')}</select>${cpBtn('cpFamAdd', '+ Veículo da família', '', 'btn sm')}</div>`;
+        .join('')}</select>${cpBotaoHTML('cpFamAdd', '+ Veículo da família', '', 'btn sm')}</div>`;
   const lista = daFamilia
     .map(([item, i]) => {
       const opcoes = (CPR.UPGRADES || []).filter(m => m[2] <= rank && melhoriaServe(m, item));
@@ -165,12 +165,12 @@ function cpNomadeHTML(ficha) {
           ? ''
           : `<div class="row cpveicm"><select data-famup="${i}" aria-label="Melhoria para ${esc(item.n)}">${opcoes
               .map(m => `<option value="${m[0]}">${esc(m[1])} (Moto ${m[2]})</option>`)
-              .join('')}</select>${cpBtn('cpFamUp', '+ Melhoria', `data-i="${i}"`, 'btn sm')}</div>`;
+              .join('')}</select>${cpBotaoHTML('cpFamUp', '+ Melhoria', `data-i="${i}"`, 'btn sm')}</div>`;
       const tirar = RO
         ? ''
         : item.up
             .map((chave, j) =>
-              cpBtn(
+              cpBotaoHTML(
                 'cpFamUpTira',
                 '✕ ' + esc((melhoriaDoCatalogo(chave) || ['', chave])[1]),
                 `data-i="${i}" data-j="${j}" aria-label="Tirar a melhoria"`,
@@ -206,7 +206,7 @@ function cpVeicBater(veiculoToken) {
     sesAvisoTxt('Marque no mapa o que o veículo vai acertar.');
     return;
   }
-  const rolagem = cpDanoRolaTx(cpDanoLe('6d6'));
+  const rolagem = cpDanoRolaTx(cpLeDano('6d6'));
   closeModal();
   [veiculoToken, ...alvos].forEach(t => danoAplica(t.id, rolagem.v, '', 'Batida'));
   const nomes = [veiculoToken, ...alvos].map(t => mpInfo(t).nome).join(', ');
@@ -330,7 +330,7 @@ Object.assign(act, {
     mpDadosSalva(veiculo, { arm: veiculo.dados.arm.map(instalada => ({ ...instalada, mun: instalada.cap })) });
   },
   cpVeicBate() {
-    const fonte = cpAtqFonte();
+    const fonte = cpQuemAtaca();
     if (fonte && fonte.dados && fonte.dados.veic) cpVeicBater(fonte);
   }
 });

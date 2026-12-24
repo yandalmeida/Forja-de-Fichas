@@ -1,7 +1,7 @@
 /* exported cpNetCaixa */
 /* ---------- aba do Papel: a Habilidade do Papel de cada um, com o que dá para distribuir ---------- */
 /* Consciência de Combate: [chave, nome, custo por nível, nível máximo, efeito] */
-const CP_SOL = [
+const CP_HABILIDADES_DO_SOLO = [
   ['defl', 'Deflexão de Dano', 2, 5, 'Reduz em 1 por nível o primeiro dano que você sofre na rodada.'],
   ['falha', 'Recuperação de Falhas', 4, 1, 'Ignora as falhas críticas (o 1 no dado) ao atacar; o 1 continua valendo 1.'],
   ['ini', 'Reação de Iniciativa', 1, 10, '+1 na Iniciativa por nível.'],
@@ -9,7 +9,7 @@ const CP_SOL = [
   ['fraco', 'Ponto Fraco', 1, 10, '+1 no dano (antes da armadura) do primeiro acerto da rodada, por nível.'],
   ['amea', 'Detecção de Ameaça', 1, 10, '+1 em todos os testes de Percepção por nível.']
 ];
-const CP_ESP = [
+const CP_ESPECIALIDADES = [
   [
     'campo',
     'Campo',
@@ -53,7 +53,7 @@ function cpNetMesaRepinta() {
   cpNetVigia();
 }
 /* ---------- aba Personagem: retrato, aparência e o visual da ficha ---------- */
-const CP_APAR = [
+const CP_APARENCIA = [
   ['apelido', 'Apelido na Rua'],
   ['jogador', 'Jogador'],
   ['idade', 'Idade'],
