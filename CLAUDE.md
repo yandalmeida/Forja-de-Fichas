@@ -167,12 +167,13 @@ cada arquivo que um trabalho precisa mexer sai um pouco melhor do que entrou. Ro
 - **Código novo** (e cada função antiga que for reescrita): nomes que se entendem sem contexto (`pontosDeForca`, não `pF`),
   uma ideia por linha, funções curtas que se leem de cima para baixo, comentário em português dizendo o porquê.
   Linhas até ~160 caracteres.
-- **Formatação automática:** `src/app/` (menos `90-cyberpunk/`) está no formato do Prettier (`.prettierrc.json`, `.prettierignore`).
+- **Formatação automática:** `src/app/` e `src/mod/` estão no formato do Prettier (`.prettierrc.json`, `.prettierignore`).
   Ao mexer num arquivo, rode `npx prettier --write <arquivo>` (precisa de `npm i --no-save prettier@3`). Não reformate pastas inteiras
   de novo sem combinar com a outra conta: dá conflito com o trabalho dela. Commit só de formatação vai para `.git-blame-ignore-revs`.
 - **Renomear e conferir:** `node ferramentas/renomear.js mapa.json` troca nomes no site inteiro (só identificadores, nunca textos
   nem propriedades) e para se algum nome aparecer no `90-cyberpunk/` ou no `src/mod/net/` (nomes que o Cyberpunk usa só mudam
-  combinando com a outra conta). Depois de formatar, cortar ou renomear, `python ferramentas/compara-telas.py` desenha 27 telas
+  combinando com a outra conta). Depois de formatar ou cortar, `node ferramentas/mesmo-codigo.js` tem de dar
+  `nenhum`. Depois de renomear, `python ferramentas/compara-telas.py` desenha 27 telas
   com o código do `origin/main` e com o atual: tem de dar `diferentes: []`.
 - **Testes pequenos primeiro:** antes de reescrever uma conta da ficha, ponha o caso em `testes/calculos.py`; depois da
   reescrita o resultado tem de ser o mesmo.
