@@ -24,7 +24,8 @@ const sorteiaFace = quantos => {
 function leExpressao(expr) {
   const s = String(expr).toLowerCase().replace(/\s+/g, '');
   if (!s) throw 0;
-  const re = /([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?(c)?|(\d+))/y; /* 1d12c: dado que só entra no crítico, sem dobrar (Crítico Brutal) */
+  /* 1d12c: dado que só entra no crítico, sem dobrar (Crítico Brutal); 1d8v2: soma 2 a cada dado que sair no máximo (viciosa, no SW5e) */
+  const re = /([+-]?)(?:(\d*)d(\d+)(?:k([hl])(\d+))?(?:v(\d+))?(c)?|(\d+))/y;
   const termos = [];
   let p = 0;
   while (p < s.length) {
@@ -33,12 +34,12 @@ function leExpressao(expr) {
     if (!x || (p > 0 && !x[1])) throw 0;
     p = re.lastIndex;
     const sgn = x[1] === '-' ? -1 : 1;
-    if (x[7] !== undefined) termos.push({ sgn, k: +x[7] });
+    if (x[8] !== undefined) termos.push({ sgn, k: +x[8] });
     else {
       const n = +(x[2] || 1),
         f = +x[3];
       if (n < 1 || n > 200 || f < 1 || f > 1000) throw 0;
-      termos.push({ sgn, n, f, kh: x[4], kn: +(x[5] || 0), soCrit: !!x[6] });
+      termos.push({ sgn, n, f, kh: x[4], kn: +(x[5] || 0), vic: +(x[6] || 0), soCrit: !!x[7] });
     }
   }
   return termos;
@@ -63,11 +64,17 @@ function rolaExpressao(expr, crit, min) {
     if (termo.kh) {
       keep = [...keep].sort((i, j) => (termo.kh === 'h' ? r[j] - r[i] : r[i] - r[j])).slice(0, termo.kn);
     }
-    const sum = keep.reduce((s, i) => s + r[i], 0);
+    const comMaximo = i => r[i] + (termo.vic && r[i] === termo.f ? termo.vic : 0);
+    const sum = keep.reduce((s, i) => s + comMaximo(i), 0);
+    const doVicioso = sum - keep.reduce((s, i) => s + r[i], 0);
     total += termo.sgn * sum;
-    norm += termo.soCrit ? 0 : termo.sgn * (crit && !termo.kh ? r.slice(0, termo.n).reduce((a, v) => a + v, 0) : sum);
+    norm += termo.soCrit ? 0 : termo.sgn * (crit && !termo.kh ? r.slice(0, termo.n).reduce((a, v, i) => a + comMaximo(i), 0) : sum);
     if (termo.f === 20 && termo.n === 1 && !crit) nat = r[0];
-    det.push((termo.sgn < 0 ? '−' : det.length ? '+' : '') + `${n}d${termo.f}[${r.map((v, i) => (keep.includes(i) ? v : `<s>${v}</s>`)).join(',')}]`);
+    det.push(
+      (termo.sgn < 0 ? '−' : det.length ? '+' : '') +
+        `${n}d${termo.f}[${r.map((v, i) => (keep.includes(i) ? v : `<s>${v}</s>`)).join(',')}]` +
+        (doVicioso ? ` (viciosa +${doVicioso})` : '')
+    );
   });
   return { total, norm, det: det.join(' '), nat };
 }

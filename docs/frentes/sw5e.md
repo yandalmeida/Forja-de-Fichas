@@ -184,3 +184,14 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
     vieram do `lang/en.json` da fonte, que também tinha a regra de "imprudente" que faltava na 4a.
   - Loja: categoria Modificações. Holocron: filtro por tipo de equipamento (`#hc-tipo`).
   - Por enquanto é tudo texto: instalar numa arma ou armadura (espaços do chassi, limite de raridade) e somar os números fica para a automação.
+- **Automação, leva 1 ✅ (24/12, conta 3): modificações instaladas entram na conta.**
+  - Conta em `10-nucleo/027-sw5e-modificacoes.js`, tela em `95-sw5e/060-modificacoes.js`, teste `testes/sw5e_modificacoes.py` (grupo 3).
+  - A peça guarda `mods: ['sw5e_mod_<família>_<raridade>']`. Instalar tira da mochila; tirar, ou remover a peça, devolve. `SW_ESPACOS_DA_PECA` = 4 (aprimoramentos à parte);
+    passar disso só avisa, porque o Engenheiro ganha mais espaços. Raridade máxima do chassi não é cobrada.
+  - Efeitos no catálogo: `ef` (vale instalada: `p`, `com`, `sem`, `at`, `dn`, `dd`, `al`, `fx`) e `fx` (implantes, valem na mochila). 88 famílias com `ef` e 14 com `fx`; as outras são texto.
+    `fx.mais = {for:[quanto, quanto sobe o máximo]}` é novo no motor (`somaDosItens`, `atributosNaConta`).
+  - `contaDoAtaque` agora devolve também `rola` (expressão dos dados), `crit` (margem da arma) e `notas`. Quem rola dano deve usar `rola`; `dmg` é só para mostrar.
+  - Dados: `1d8v2` soma 2 a cada dado que sair no máximo (viciosa); `1d8c` só entra no crítico (brutal).
+  - Já contam também sem modificação: brutal, afiada, viciosa, pesada (metade do mod. de FOR) e potente (FOR ou DES).
+  - `swk` = chave da arma no catálogo (fichas antigas são reconhecidas pelo nome). Corrigiu "Pistola blaster" tratada como a Pistola do D&D: perdia proficiência e usava alcance errado na mesa.
+  - Próxima leva: propriedades com escolha (cruel, perfurante, defensiva, imprudente), as que pedem salvaguarda ao acertar (chocante, sonora, neural...), rajada e disparo rápido, FOR/DES mínima.

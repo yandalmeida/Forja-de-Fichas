@@ -6,7 +6,7 @@
 
 /* o que os itens ativos (equipados e, se pedirem, sintonizados) somam */
 function somaDosItens(fontes) {
-  const it = { ca: 0, sv: 0, caSem: 0, chk: 0, atkMag: 0, cd: 0, set: {}, cl: {}, sk: {} };
+  const it = { ca: 0, sv: 0, caSem: 0, chk: 0, atkMag: 0, cd: 0, set: {}, mais: {}, cl: {}, sk: {} };
   fontes.forEach(([, efeito]) => {
     ['ca', 'sv', 'caSem', 'chk', 'atkMag', 'cd'].forEach(k => {
       if (!efeito[k]) return;
@@ -17,13 +17,23 @@ function somaDosItens(fontes) {
     });
     if (efeito.sk) for (const k in efeito.sk) it.sk[k] = (it.sk[k] || 0) + (+efeito.sk[k] || 0);
     if (efeito.set) for (const a in efeito.set) it.set[a] = Math.max(it.set[a] || 0, efeito.set[a]);
+    /* mais: { for: [quanto, quanto sobe o máximo] } */
+    if (efeito.mais)
+      for (const [a, [quanto, maximo]] of Object.entries(efeito.mais)) {
+        const antes = it.mais[a] || [0, 0];
+        it.mais[a] = [antes[0] + quanto, antes[1] + maximo];
+      }
   });
   return it;
 }
 
 function atributosNaConta(ficha, it) {
   const at = {};
-  ATRIBUTOS.forEach(a => (at[a] = Math.max(ficha.attr[a], it.set[a] || 0)));
+  ATRIBUTOS.forEach(a => {
+    const [quanto, maximo] = it.mais[a] || [0, 0];
+    const aumentado = Math.max(ficha.attr[a], Math.min(ficha.attr[a] + quanto, 20 + maximo));
+    at[a] = Math.max(aumentado, it.set[a] || 0);
+  });
   const deMasmorras = masmorraModificadores(ficha);
   ATRIBUTOS.forEach(a => (at[a] += deMasmorras[a]));
   return at;
@@ -213,7 +223,7 @@ function armaduraNaConta({ ficha, v14, at }) {
     penFD: trArm || (v14 && trEsc),
     forReq,
     forBaixa: !!(forReq && at.for < forReq),
-    furtDes: ARMADURAS_BARULHENTAS.includes(ficha.armadura)
+    furtDes: ARMADURAS_BARULHENTAS.includes(ficha.armadura) && !swSemBarulho(ficha)
   };
 }
 

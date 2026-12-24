@@ -258,7 +258,7 @@ Object.assign(act, {
     );
   },
   rmarma(b) {
-    mudaFicha(f => f.armas.splice(+b.dataset.v, 1));
+    mudaFicha(f => swDevolveModificacoes(f, f.armas.splice(+b.dataset.v, 1)[0]));
   },
   eqset(botao) {
     criacaoAberta[botao.dataset.k] = botao.dataset.v;
@@ -501,6 +501,7 @@ Object.assign(act, {
       const x = ficha.defesa.splice(+b.dataset.v, 1)[0];
       if (x && x.id === ficha.defArm) ficha.defArm = '';
       if (x && x.id === ficha.defEsc) ficha.defEsc = '';
+      swDevolveModificacoes(ficha, x);
       sincronizaDefesa(ficha);
     });
   },

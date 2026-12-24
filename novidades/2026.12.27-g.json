@@ -1,7 +1,12 @@
 {
  "data": "2026-12-24",
- "titulo": "Bruxaria na Rajada Mística",
+ "titulo": "SW5e: modificações instaladas valem na ficha",
+ "novo": [
+  "No inventário do SW5e, cada arma, armadura e escudo tem o botão Modificar: instale as modificações da mochila e a ficha soma o ataque, o dano, o alcance e os atributos.",
+  "As propriedades brutal, afiada, viciosa, pesada e potente das armas do SW5e já valem quando você ataca.",
+  "Implantes que aumentam atributos contam na ficha."
+ ],
  "corrigido": [
-  "Magias de ataque, como a Rajada Mística, agora somam a Bruxaria no dano. Também somam a Maldição da Lâmina, a Ira do Gênio e, nas regras de 2024, a Marca do Caçador."
+  "Armas do SW5e com nome parecido com uma arma de D&D, como a Pistola blaster, perdiam o bônus de proficiência e usavam o alcance errado na mesa."
  ]
 }

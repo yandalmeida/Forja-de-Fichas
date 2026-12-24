@@ -99,7 +99,9 @@ def props_txt(pr):
 PT_EQ=pt.get('equipamento',{})
 nome_eq=lambda k,v:(PT_EQ.get(k) or {}).get('nome') or (faltas.append('equipamento '+k) or v['nome'])
 EQ=base.get('equipamento',{'armas':{},'armaduras':{},'itens':{}})
-ARMAS={k:{**pacote(a),**({'modos':a['modos']} if a.get('modos') else {}),**({'r':PT_EQ[k]['r']} if PT_EQ.get(k,{}).get('r') else {}),'n':nome_eq(k,a),'pp':[p for p in a['props'] if p in PROP_PT],'cat':a['cat'],'grupo':a['grupo'],'dado':a['dado'],'tipo':a['tipo'],
+PROP_NUMERO=('bru','ken','vic','pic','dir','def','dis','bit','bri','cor','neu','shk','son')
+pv_de=lambda pr:{p:(v if type(v) is int else 1) for p,v in pr.items() if p in PROP_NUMERO}   # propriedades com número, para a conta da arma
+ARMAS={k:{**pacote(a),**({'pv':pv_de(a['props'])} if pv_de(a['props']) else {}),**({'modos':a['modos']} if a.get('modos') else {}),**({'r':PT_EQ[k]['r']} if PT_EQ.get(k,{}).get('r') else {}),'n':nome_eq(k,a),'pp':[p for p in a['props'] if p in PROP_PT],'cat':a['cat'],'grupo':a['grupo'],'dado':a['dado'],'tipo':a['tipo'],
           'flag':'r' if a['grupo']=='blaster' or ('pcl' in a['props'] and a['alcance']) else 'f' if ('fin' in a['props'] or 'dex' in a['props']) else '',
           'props':[PROP_MOTOR[p] for p in a['props'] if p in PROP_MOTOR],'ptxt':props_txt(a['props']),
           'pc':sorted(p for p in a['props'] if p in ('fin','dex','hvy','spc','two','str','aut')),'alc':a['alcance'],'preco':a['preco'],'kg':a['kg'],
@@ -115,7 +117,7 @@ def familia_pt(k,f,textos,secao):
     for alternativas in re.findall(r'\{([^}]*)\}',P.get('r','')):
         if len(alternativas.split('|'))!=len(f['graus']):faltas.append(f'{secao} {k}: valores {alternativas} para {len(f["graus"])} graus')
     graus=[[(g if re.match(r'Mk ',g) else PT_GRAU.get(g) or faltas.append('grau '+g) or g) if g else '',RARIDADES.index(r)] for g,r in f['graus']]
-    return {**pacote(f),'n':P.get('nome',f['nome']),'grupo':f['grupo'],**({'sint':1} if f['sint'] else {}),'v':graus,'r':P.get('r',''),**({'fx':P['fx']} if P.get('fx') else {}),**({'pp':[[t.upper(),p] for t,p in P['pp']]} if P.get('pp') else {})}
+    return {**pacote(f),'n':P.get('nome',f['nome']),'grupo':f['grupo'],**({'sint':1} if f['sint'] else {}),'v':graus,'r':P.get('r',''),**({'fx':P['fx']} if P.get('fx') else {}),**({'ef':P['ef']} if P.get('ef') else {}),**({'pp':[[t.upper(),p] for t,p in P['pp']]} if P.get('pp') else {})}
 APRIMORADOS={k:familia_pt(k,f,pt.get('aprimorados',{}),'item aprimorado') for k,f in EQ.get('aprimorados',{}).items()}
 MODIFICACOES={k:familia_pt(k,f,pt.get('modificacoes',{}),'modificação') for k,f in EQ.get('modificacoes',{}).items()}
 BGS={}

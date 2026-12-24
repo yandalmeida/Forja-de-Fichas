@@ -745,6 +745,7 @@ function linhaDoAtaqueHTML(ficha, contas, arma, i) {
         (extras.hitD.length ? ' (+' + esc(extras.hitD.join('+')) + ' no acerto)' : '') +
         `${extras.adv ? ' · vantagem' : ''}</span>`
       : '') +
+    (ataque.notas.length ? `<span style="display:block;color:var(--gold)">${esc(ataque.notas.join(' · '))}</span>` : '') +
     (() => {
       const M = maestriaDaArma(ficha, arma.nome, arma);
       return M ? `<span style="display:block;color:var(--sup)">Maestria: <b>${M[0]}</b> — ${esc(M[1])}</span>` : '';

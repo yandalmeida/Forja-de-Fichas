@@ -204,9 +204,9 @@ function atacaComAReacao(token, oportunidade, indice) {
         ataque: true,
         alc: alcanceDaArma(arma),
         tipo: arma.tipo || '',
-        crit: c.crit,
+        crit: ataque.crit,
         src: token.id,
-        after: { label: 'Dano · ' + arma.nome, expr: ataque.dmg }
+        after: { label: 'Dano · ' + arma.nome, expr: ataque.rola }
       });
     }
   } else if (info.f) {
