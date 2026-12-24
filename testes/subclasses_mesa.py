@@ -437,6 +437,19 @@ with sync_playwright() as p:
       COMBATE.metaCuidadosa=Date.now();const a=magiaCuidadosa({src:'QA'},['QB','QC']);const b=magiaCuidadosa({src:'QA'},['QB','QC']);
       infoDoToken=g;['QA','QB','QC'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b])})()"""))
     ok('Magia Cuidadosa: o aliado sai da salvaguarda; só vale uma vez', r == [['QC'], ['QB', 'QC']], r)
+    r = json.loads(E("""(()=>{const sv=SESSAO;SESSAO=SESSAO||{id:'S'};const c=tamanhoDaCelula();const dentro={id:'BD',x:c,y:0,tam:1,dados:{}},fora={id:'BF',x:c*12,y:0,tam:1,dados:{}};
+      OBJETOS_DA_MESA.m.set('zgi',{id:'zgi',tipo:'area',dados:{f:'circ',a:{x:0,y:0},b:{x:2*c,y:0},z:{gi:5}}});
+      const a=[barreiraContraMagia(dentro,3,fora),barreiraContraMagia(dentro,6,fora),barreiraContraMagia(fora,3,dentro),barreiraContraMagia(dentro,3,dentro)];
+      OBJETOS_DA_MESA.m.set('zgi',{id:'zgi',tipo:'area',dados:{f:'circ',a:{x:0,y:0},b:{x:2*c,y:0},z:{am:1}}});
+      const b=[barreiraContraMagia(dentro,9,fora),barreiraContraMagia(fora,1,dentro),barreiraContraMagia(fora,1,fora)];OBJETOS_DA_MESA.m.delete('zgi');SESSAO=sv;return JSON.stringify([a,b])})()"""))
+    ok('Globo de Invulnerabilidade: barra magia até o 5º vinda de fora', r[0] == ['Globo de Invulnerabilidade', '', '', ''], r)
+    ok('Campo Antimagia: barra magia que entra ou sai dele', r[1] == ['Campo Antimagia', 'Campo Antimagia', ''], r)
+    r = json.loads(E("""(()=>{const g=infoDoToken;const c=tamanhoDaCelula();const f=arrumaFicha({...clone(fichas.feras),id:'mc',sis:'2024',tl:[{k:'montado'}]});
+      const cav={id:'MV',x:0,y:0,tam:2,dados:{}},pe={id:'MP',x:c,y:0,tam:1,dados:{}},cav2={id:'CK',x:0,y:0,tam:1,dados:{mont:'MV'}};
+      [cav,pe,cav2].forEach(t=>MAPA.toks.set(t.id,t));infoDoToken=t=>t.id==='CK'?{f,nome:'Cavaleiro',cond:[]}:g(t);
+      const a=[combatenteMontado(cav2,pe,{t:'corpo'}),combatenteMontado(cav2,pe,{t:'dist'})];pe.tam=2;const b=combatenteMontado(cav2,pe,{t:'corpo'});
+      infoDoToken=g;['MV','MP','CK'].forEach(id=>MAPA.toks.delete(id));return JSON.stringify([a,b])})()"""))
+    ok('Combatente Montado: vantagem corpo a corpo contra quem está a pé e é menor que a montaria', r == [[True, False], False], r)
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
 print(f'\n{F[0]} ok, {F[1]} falhas'); sys.exit(1 if F[1] else 0)

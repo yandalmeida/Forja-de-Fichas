@@ -472,6 +472,7 @@ function vantagemNoAtaque(atacante, alvo, pt, alc) {
   vantagemPorTracos(atacante, alvo, pt, conta);
   vantagemDoAtacante(atacante, alvo, conta);
   vantagemContraOAlvo(atacante, alvo, pt, conta);
+  if (combatenteMontado(atacante, alvo, alc)) conta.v.push('Combatente Montado'); // 40-ficha/198
   return conta;
 }
 /* salvaguardas e testes da criatura t */

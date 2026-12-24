@@ -51,7 +51,20 @@ function sorteiaComPiso(faces, min) {
   const valor = sorteiaFace(faces);
   return min < 0 && valor <= -min ? sorteiaFace(faces) : valor;
 }
-function rolaExpressao(expr, crit, min) {
+/* Magia Potencializada: rola de novo os dados mais baixos (abaixo da média), até `rerola.n` dados no total (o contador diminui) */
+function rerolaOsMenores(valores, faces, rerola) {
+  if (!rerola || !(rerola.n > 0)) return [];
+  const trocados = [];
+  const ordem = valores.map((v, i) => i).sort((i, j) => valores[i] - valores[j]);
+  for (const i of ordem) {
+    if (rerola.n <= 0 || valores[i] > faces / 2) break;
+    valores[i] = sorteiaFace(faces);
+    rerola.n--;
+    trocados.push(i);
+  }
+  return trocados;
+}
+function rolaExpressao(expr, crit, min, rerola) {
   const t = leExpressao(expr);
   let total = 0,
     norm = 0;
@@ -67,6 +80,7 @@ function rolaExpressao(expr, crit, min) {
     if (termo.soCrit && !crit) return;
     const n = crit && !termo.soCrit ? termo.n * 2 : termo.n;
     const r = Array.from({ length: n }, () => sorteiaComPiso(termo.f, min));
+    if (!termo.soCrit) rerolaOsMenores(r, termo.f, rerola);
     let keep = r.map((v, i) => i);
     if (termo.kh) {
       keep = [...keep].sort((i, j) => (termo.kh === 'h' ? r[j] - r[i] : r[i] - r[j])).slice(0, termo.kn);

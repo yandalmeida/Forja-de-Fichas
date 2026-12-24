@@ -419,6 +419,7 @@ function metaGasta(ficha, nv) {
   // Elevada: a próxima salvaguarda pedida (pedeSalvaguarda) dá desvantagem ao alvo; Estendida (2024): vantagem para manter esta concentração (conjuraMagia)
   COMBATE.metaElevada = escolhidas.has('elevada') ? Date.now() : 0;
   COMBATE.metaCuidadosa = escolhidas.has('cuidadosa') ? Date.now() : 0; // magiaCuidadosa (40-ficha/198)
+  COMBATE.metaPotencializada = escolhidas.has('potencializada') ? Date.now() : 0; // magiaPotencializada (40-ficha/198)
   COMBATE.metaEstendida = escolhidas.has('estendida') && ficha.sis !== '2014';
   avisaNaMesa(
     '✨ Metamagia: ' +

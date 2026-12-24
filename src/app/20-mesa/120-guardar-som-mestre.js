@@ -143,12 +143,14 @@ function partesDoDano(expr, tipo) {
   return tipos.map((n, i) => [o[i].replace(/^\+/, ''), n]).filter(x => x[0]);
 }
 // minArma: piso dos dados da primeira parte (a arma), como no Combate com Armas Grandes de 2024
-function rolaPartes(P, crit, fl, minArma) {
+// rerola: quantos dados mais baixos rolar de novo (Magia Potencializada), contados em todas as partes
+function rolaPartes(P, crit, fl, minArma, rerola) {
+  const contador = rerola ? { n: +rerola } : null;
   const um = leTipoDeDano('x;' + (fl || '')).ig,
     rolagens = P.map(([e, tipo], i) => {
       const pisoDoTipo = um.includes('^' + (tiposDe(tipo)[0] || '')) ? 2 : 0;
       const daArma = i === 0 ? +minArma || 0 : 0; // negativo: rerrola (estilo de 2014, sorteiaComPiso)
-      const r = rolaExpressao(e, crit, daArma > 0 ? Math.max(pisoDoTipo, daArma) : pisoDoTipo || daArma);
+      const r = rolaExpressao(e, crit, daArma > 0 ? Math.max(pisoDoTipo, daArma) : pisoDoTipo || daArma, contador);
       if (r.total < 0) r.total = 0;
       return { r, n: tipo };
     }),

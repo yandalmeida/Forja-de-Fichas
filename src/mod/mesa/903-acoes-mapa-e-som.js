@@ -725,7 +725,9 @@ Object.assign(act, {
       rolagem = rolaPartes(
         partesDoDano(objeto.dados.dano.expr, objeto.dados.dano.tipo),
         false,
-        (objeto.dados.dano.mg ? 'ms' : '') + (objeto.dados.dano.ig || '')
+        (objeto.dados.dano.mg ? 'ms' : '') + (objeto.dados.dano.ig || ''),
+        0,
+        objeto.dados.dano.rr // Magia Potencializada
       );
     } catch (e) {
       return;

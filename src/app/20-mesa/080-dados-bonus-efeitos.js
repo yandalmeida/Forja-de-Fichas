@@ -256,6 +256,8 @@ const EFEITOS_DAS_ZONAS = {
   'raio lunar': { w: 'ent fim', w14: 'ent ini', mov: 1 },
   'guardiões espirituais': { w: 'ent fim', w14: 'ent ini', semSv: 1, em: 1, op: 1, dif: 1 },
   'círculo de poder': { w: '', em: 1, cp: 1 }, // aura de 9 m que acompanha quem conjurou (circuloDePoderProtege)
+  'globo de invulnerabilidade': { w: '', em: 1, gi: 5 }, // magias até o 5º círculo, vindas de fora, não afetam quem está dentro (barreiraContraMagia)
+  'campo antimagia': { w: '', em: 1, am: 1 }, // nenhuma magia entra nem sai (barreiraContraMagia)
   'muralha de fogo': { w: 'ent fim', depois: 1 },
   // o guardião some depois de causar 60 de dano: isso fica com o mestre (apagar a zona)
   'guardião da fé': { w: 'ent ini', semSv: 1, op: 1 },

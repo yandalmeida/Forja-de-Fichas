@@ -171,7 +171,7 @@ const temAlvosMarcados = () => !!(SESSAO && MAPA.alvos && MAPA.alvos.size);
 /* o dano de uma magia de ataque, com Bruxaria, Marca do Caçador (2024), Maldição da Lâmina e Ira do Gênio (10-nucleo/081) */
 function danoDoAtaqueMagico(ficha, contas, lab, dm, tipo, token) {
   const extras = extrasDoAtaqueMagico(ficha, contas, token);
-  const dano = { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + defesasIgnoradas(ficha, { mag: 1 }) };
+  const dano = { label: 'Dano · ' + lab, expr: dm, tipo, fl: 'ms' + defesasIgnoradas(ficha, { mag: 1 }), ...magiaPotencializada(ficha) };
   if (!extras.partes.length) return dano;
   return {
     ...dano,
@@ -240,7 +240,7 @@ function efeitoNosAliados({ magia, token, ef, efC, efM }) {
 function danoComSalvaguarda({ nv, ficha, d, dm }) {
   if (!dm) return null;
   const metade = metadeNoSucesso(nv, d && d.n, d) || truquePotente(ficha, nv); // Truque Potente (40-ficha/198)
-  return { expr: dm, tipo: (d && d.tipo) || '', metade, mg: 1, ig: defesasIgnoradas(ficha, { mag: 1 }) };
+  return { expr: dm, tipo: (d && d.tipo) || '', metade, mg: 1, ig: defesasIgnoradas(ficha, { mag: 1 }), ...magiaPotencializada(ficha) };
 }
 
 /* magia de área com o mapa aberto: começa a mira. true = a área cuida do resto */

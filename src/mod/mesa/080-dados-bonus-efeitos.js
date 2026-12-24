@@ -238,6 +238,24 @@ function circuloDePoderProtege(token) {
   } catch (e) {} // mapa ainda montando: sem aura
   return '';
 }
+/* Globo de Invulnerabilidade e Campo Antimagia: o nome da barreira que impede uma magia de `circulo` lançada por `fonte` de
+   afetar o token (ou ''). O Globo barra magias até o 5º vindas de fora dele; o Campo barra qualquer magia, de dentro ou de fora.
+   O Globo conjurado num círculo maior barra também magias desse círculo menos um (zona.gi). Chamada por pedeSalvaguarda (130). */
+function barreiraContraMagia(token, circulo, fonte) {
+  if (!token || !SESSAO) return '';
+  try {
+    for (const o of zonas()) {
+      const zona = o.dados.z;
+      if (!zona.gi && !zona.am) continue;
+      const area = geometriaDaArea(o.dados);
+      const dentro = zonaAlcanca(area, token);
+      const fonteDentro = fonte && zonaAlcanca(area, fonte);
+      if (zona.am && (dentro || fonteDentro)) return 'Campo Antimagia';
+      if (zona.gi && dentro && !fonteDentro && +circulo <= +zona.gi) return 'Globo de Invulnerabilidade';
+    }
+  } catch (e) {} // mapa ainda montando
+  return '';
+}
 const salvaguardaCirculo = (t, sv) => {
   const d = sv.dados || {};
   return !!(d.dano && d.dano.metade && (d.mg || d.dano.mg) && circuloDePoderProtege(t));

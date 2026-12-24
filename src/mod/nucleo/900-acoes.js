@@ -35,7 +35,7 @@ function rolaDanoNosAlvos(pendente) {
   const mis = pendente.misto && pendente.misto.length,
     PT = pendente.partes && pendente.partes.length ? pendente.partes : partesDoDano(pendente.expr, pendente.tipo),
     rola1 = c => {
-      const q = rolaPartes(PT, c, pendente.fl, pendente.minArma);
+      const q = rolaPartes(PT, c, pendente.fl, pendente.minArma, pendente.rr); // rr: Magia Potencializada
       if (!/[a-zà-ú]/i.test(q.tipo.split(';')[0])) q.tipo = pendente.tipo || '';
       return q;
     },

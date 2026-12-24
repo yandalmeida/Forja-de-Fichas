@@ -224,7 +224,11 @@ Globo de Invulnerabilidade, Campo Antimagia, Toque Curativo e Grito Pavoroso das
   (Árvore do Mundo), Fuga Nebulosa (Arquifada), Combatente Clarividente (Grande Antigo), Dobrar a Sorte (Selvagem).
 - Leva 4 (no branch, para a próxima versão): cajados em `MAGIAS_DE_ITEM` (Cajado do Poder, dos Magos e das Florestas; custo 0 = à vontade,
   `custoDaCarga` aceita 0 e o botão mostra "À vontade"). Animar Objetos de 2014 (`OBJETOS_ANIMADOS_2014`, `objetoAnimado2014`,
-  `tabelaDosObjetos`, `limiteDosObjetos`: 10 + 2 por círculo acima do 5º; Grande vale 2, Enorme 4). Falta da leva 4: metamagias
-  Potencializada e Duplicada, Alce e Tigre (Totêmico de 2014), Combatente Montado, Globo de Invulnerabilidade, Campo Antimagia,
-  Toque Curativo e Grito Pavoroso das invocações, Galhos da Árvore e Esmagador, Cajado do Trovão e Relâmpago.
+  `tabelaDosObjetos`, `limiteDosObjetos`: 10 + 2 por círculo acima do 5º; Grande vale 2, Enorme 4). Globo de Invulnerabilidade e Campo
+  Antimagia: zonas (`AREA_FIX` 3 m, emanação; `EFEITOS_DAS_ZONAS` com `gi: 5` e `am: 1`), `barreiraContraMagia` (mod/mesa/080) e
+  `foraDasBarreiras` em `pedeSalvaguarda` (só magias com salvaguarda; ataques mágicos ainda não). Combatente Montado (`combatenteMontado`
+  em `vantagemNoAtaque`). Magia Potencializada (`COMBATE.metaPotencializada`, `magiaPotencializada` põe `rr` no dano; `rolaPartes` e
+  `rolaExpressao` ganharam o contador `rerola`, `rerolaOsMenores` em 090-dados).
+  Falta da leva 4: Magia Duplicada, Alce e Tigre (Totêmico de 2014, não estão nas escolhas), Toque Curativo e Grito Pavoroso das
+  invocações, Galhos da Árvore e Esmagador (feitos à mão), Cajado do Trovão e Relâmpago.
 

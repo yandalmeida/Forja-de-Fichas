@@ -475,10 +475,22 @@ function danoResolve() {
 const salvaguardasPedidas = () =>
   [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'sv' && o.dados).sort((a, b) => (+a.dados.ts || 0) - (+b.dados.ts || 0));
 const respostasDaSalvaguarda = id => [...OBJETOS_DA_MESA.m.values()].filter(o => o.tipo === 'svr' && o.dados && o.dados.sv === id);
+/* tira da salvaguarda de uma magia quem está protegido por uma barreira (barreiraContraMagia) e avisa */
+function foraDasBarreiras(pedido, alvos) {
+  const magia = MAGIAS_DND.porNome[String(pedido.nome || '').toLowerCase()];
+  if (!magia) return alvos;
+  const circulo = +pedido.nv || +magia.nv || 0;
+  const fonte = pedido.src && MAPA.toks.get(pedido.src);
+  const barrados = alvos.map(id => [id, barreiraContraMagia(MAPA.toks.get(id), circulo, fonte)]).filter(([, b]) => b);
+  if (!barrados.length) return alvos;
+  avisaNaMesa('🛡 ' + barrados.map(([id, b]) => esc(nomeVisto(MAPA.toks.get(id))) + ' (' + b + ')').join(', ') + ': a magia não os afeta.');
+  return alvos.filter(id => !barrados.some(([b]) => b === id));
+}
 async function pedeSalvaguarda(pedido) {
   let alvos = (pedido.alvos || [...MAPA.alvos]).filter(id => MAPA.toks.has(id));
   alvos = esculpirMagias(pedido, alvos); // Esculpir Magias (40-ficha/192): aliados na área ficam de fora
   alvos = magiaCuidadosa(pedido, alvos); // Magia Cuidadosa (40-ficha/198)
+  alvos = foraDasBarreiras(pedido, alvos); // Globo de Invulnerabilidade e Campo Antimagia (080)
   if (!alvos.length) {
     avisaNaMesa('Marque os alvos primeiro (🎯 no card do token ou na área).');
     return false;

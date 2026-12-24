@@ -213,6 +213,25 @@ function magiaCuidadosa(pedido, alvos) {
   return alvos.filter(id => !aliados.includes(id));
 }
 
+/* Combatente Montado (talento): montado, vantagem no ataque corpo a corpo contra quem está a pé e é menor que a montaria
+   (em 2024, também a até 1,5 m da montaria). Chamada por vantagemNoAtaque (mod/mesa/060). */
+function combatenteMontado(atacante, alvo, alcance) {
+  if (!atacante || !alvo || (alcance && alcance.t === 'dist')) return false;
+  const ficha = infoDoToken(atacante).f;
+  if (!ficha || !temTalento(ficha, ['montado', 'montado14'])) return false;
+  const montaria = montariaDe(atacante);
+  if (!montaria || montariaDe(alvo) || (+alvo.tam || 1) >= (+montaria.tam || 1)) return false;
+  return ficha.sis === '2014' || metrosEntre(montaria, alvo) <= 1.6;
+}
+
+/* Magia Potencializada (metamagia escolhida há pouco): o dano desta magia rola de novo até CAR dados (mínimo 1), os mais baixos.
+   Devolve { rr: quantos } para pôr no dano (danoDoAtaqueMagico e danoComSalvaguarda, mod/ficha/161), ou {}. */
+function magiaPotencializada(ficha) {
+  if (!(Date.now() - (+COMBATE.metaPotencializada || 0) < 120000)) return {};
+  COMBATE.metaPotencializada = 0;
+  return { rr: Math.max(1, calcula(ficha).m.car) };
+}
+
 /* botões destas características nos recursos (botoesExtrasDoRecurso, 40-ficha/192) */
 function botoesDaSubclasseNoRecurso(ficha, recurso, desligado) {
   if (recurso.id === 'ki' && temSubclasse(ficha, 'monge', 'sombra', 6, 6))
@@ -241,4 +260,4 @@ Object.assign(act, {
   }
 });
 
-/* exported magiaCuidadosa, reacoesDaSubclasse, escaparDaHorda, resilienciaCelestial, truquePotente, danoDaSubclasseNaMagia, caDasFormasDoCirculo, sincronizaLaminasPsiquicas, botoesDaSubclasseNoRecurso */
+/* exported magiaPotencializada, combatenteMontado, magiaCuidadosa, reacoesDaSubclasse, escaparDaHorda, resilienciaCelestial, truquePotente, danoDaSubclasseNaMagia, caDasFormasDoCirculo, sincronizaLaminasPsiquicas, botoesDaSubclasseNoRecurso */

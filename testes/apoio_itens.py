@@ -83,6 +83,12 @@ with sync_playwright() as p:
       const luz=de('Cajado dos Magos').find(m=>m.nome==='Luz'),bola=de('Cajado dos Magos').find(m=>m.nome==='Bola de Fogo');
       return JSON.stringify([de('Cajado dos Magos').length,de('Cajado do Poder').length,de('Cajado das Florestas').length,custoDaCarga(luz),custoDaCarga(bola),custoDaCarga({def:{custo:undefined}})])})()""")
     ok('Cajados dos Magos, do Poder e das Florestas viram magias por carga (à vontade = 0)', r == [18, 9, 8, 0, 7, 1], r)
+    # ---- Magia Potencializada: rola de novo os dados mais baixos
+    r = J("""(()=>{const orig=crypto.getRandomValues.bind(crypto);let seq=[6,6];crypto.getRandomValues=a=>{a[0]=seq.shift()-1;return a};
+      const v=[1,5,2,6],cont={n:2},tr=rerolaOsMenores(v,6,cont);crypto.getRandomValues=orig;
+      const f=fichaAberta();f.attr.car=14;COMBATE.metaPotencializada=Date.now();const a=magiaPotencializada(f),b=magiaPotencializada(f);
+      return JSON.stringify([v,tr,cont.n,a,b])})()""")
+    ok('Magia Potencializada: rerrola os menores (abaixo da média), até CAR dados, uma vez', r[0] == [6, 5, 6, 6] and r[1] == [0, 2] and r[2] == 0 and r[3] == {'rr': 2} and r[4] == {}, r)
     g.screenshot(path=os.path.join(SAIDA, 'apoio_itens.png'))
     ok('nenhum erro na página', not erros, erros[:3])
     b.close()
