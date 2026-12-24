@@ -107,6 +107,17 @@ function verbetes() {
       corpo: () => itemHTML(it)
     });
   }
+  for (const [id, familia] of Object.entries(equipamento.APRIMORADOS || {})) {
+    lista.push({
+      sec: 'equipamento',
+      id: 'p_' + id,
+      n: familia.n,
+      sub: `Item aprimorado · ${familia.grupo} · ${raridadesTexto(familia)}`,
+      livro: familia.pk,
+      texto: familia.r,
+      corpo: () => aprimoradoHTML(familia)
+    });
+  }
   /* bestiário: os inimigos do SW5e (o mesmo do modo SW5e na mesa, srdm em 50-oficina/080-monstros.js), em módulo à parte */
   if (bestiarioPronto) {
     for (const m of Object.values(monstrosDoModo())) {
@@ -295,6 +306,29 @@ function armaduraHTML(a) {
       ['Preço', creditos(a.preco)],
       ['Peso', a.kg ? String(a.kg).replace('.', ',') + ' kg' : '']
     ]) + propriedadesHTML(a.pp, 'ARMADURAS')
+  );
+}
+const raridadesTexto = ({ v }) => (v.length > 1 ? `${SW_RARIDADES[v[0][1]]} a ${SW_RARIDADES[v[v.length - 1][1]]}` : SW_RARIDADES[v[0][1]]);
+/* um item aprimorado e os graus dele: se só os números mudam, um texto com "16/18/20"; se as frases mudam, um texto por grau */
+function aprimoradoHTML(familia) {
+  const nomeDoGrau = ([nome, raridade]) => (nome && nome !== SW_RARIDADES[raridade] ? `${nome} (${SW_RARIDADES[raridade]})` : SW_RARIDADES[raridade]);
+  const valores = [...familia.r.matchAll(/\{([^}]*)\}/g)].flatMap(m => m[1].split('|'));
+  const soNumeros = valores.every(v => v.length > 0 && v.length <= 9);
+  const semRepetir = familia.r.replace(/\{([^}]*)\}/g, (tudo, lista) => {
+    const partes = lista.split('|');
+    return partes.every(p => p === partes[0]) ? partes[0] : partes.join('/');
+  });
+  const textos =
+    familia.v.length === 1 || soNumeros
+      ? `<p>${esc(semRepetir)}</p>`
+      : familia.v.map((grau, i) => `<div class="hc-car"><div><b>${esc(nomeDoGrau(grau))}</b><p>${esc(swTextoDoGrau(familia.r, i))}</p></div></div>`).join('');
+  return (
+    fatos([
+      ['Tipo', esc(familia.grupo)],
+      [familia.v.length > 1 ? 'Graus' : 'Raridade', esc(familia.v.map(nomeDoGrau).join(', '))],
+      ['Sintonia', familia.sint ? 'sim' : ''],
+      ['Preço', 'combine com o mestre']
+    ]) + textos
   );
 }
 function itemHTML(it) {

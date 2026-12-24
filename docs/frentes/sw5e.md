@@ -170,4 +170,11 @@ superioridade, manobra, sabre de luz, blaster, vibroarma, créditos, droide, dan
   - Lacunas da fonte: "imprudente" (reckless) não tem regra escrita, então aparece só o nome; trajes especiais e torpedos não têm números ("combine com o mestre");
     agarra-homens, boleadeira e blaster de ombro não dizem a FOR/DES mínima.
   - Só como texto: efeitos das propriedades (salvaguardas ao acertar, brutal, afiada...), das munições e dos consumíveis.
-  - Falta (leva 4b): itens aprimorados e modificações.
+- **Conteúdo expandido, leva 4b ✅ (24/12, conta 3): 203 itens aprimorados, em 790 graus** (munição, explosivos, consumíveis, vestimentas, armaduras, armas, equipamento).
+  - A fonte repete o mesmo item em cada grau; `familias()` (`extrai.py`) junta tudo numa família com a lista de graus (`EQUIP.APRIMORADOS[k].v = [[nome do grau, raridade 0 a 5]]`).
+    No texto (`pt/aprimorados.json`), `{a|b|c}` é o valor de cada grau; o gerador recusa se a quantidade de valores não bater. Nomes dos graus: chave `graus` do mesmo arquivo.
+  - `swRegistraAprimorados` (`10-nucleo/025`) cria um item da ficha por grau: `sw5e_ap_<família>_<raridade>`, `cat:'Aprimorado'`. `SW_RARIDADES` dá os nomes; `swTextoDoGrau(texto, grau)` escolhe o valor.
+  - Já contam na ficha (`fx`): mantos Jedi, cintos de força, cardiorregulador, armadura e escudo aprimorados, armaduras Jensaarai e Beskar'gam (só o +1 inicial; os bônus de conjunto são texto).
+    Bônus de armas são texto: a pessoa põe na própria arma.
+  - Loja: categoria Aprimorados com filtro de raridade; sem preço (a fonte não traz). Holocron: um verbete por família (`aprimoradoHTML`).
+  - Falta (leva 4c): 1.108 modificações, no mesmo formato de famílias (`familias('modifications', ...)`).

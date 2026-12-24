@@ -367,6 +367,7 @@ function adicionarItensHTML(ficha) {
         v => v.cat === 'Mágico' && !v.uso && (v.rar || 'incomum') === rr
       ]),
       ['Alquimia', '', v => v.cat === 'Alquímico'],
+      ...SW_RARIDADES.map(rr => ['Aprimorados: ' + rr, '', v => v.cat === 'Aprimorado' && v.rar === rr]),
       ['Homebrew', '', v => v.cat === 'Homebrew']
     ]
       .map(([g, , fn]) => {

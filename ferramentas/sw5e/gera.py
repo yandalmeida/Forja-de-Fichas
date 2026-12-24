@@ -106,6 +106,17 @@ ARMAS={k:{**pacote(a),**({'modos':a['modos']} if a.get('modos') else {}),**({'r'
           **({'ver':a['props']['ver']} if isinstance(a['props'].get('ver'),str) else {})} for k,a in EQ['armas'].items()}
 ARMADURAS={k:{**pacote(a),'n':nome_eq(k,a),**({'ptxt':props_arm_txt(a['props']),'pp':list(a['props'])} if a.get('props') else {}),'ca':a['ca'],'tipo':a['tipo'],'preco':a['preco'],'kg':a['kg'],'furt':a['furt']} for k,a in EQ['armaduras'].items()}
 ITENS={k:{**pacote(a),'n':nome_eq(k,a),'r':(PT_EQ.get(k) or {}).get('r',''),'grupo':a['grupo'],'preco':a['preco'],'kg':a['kg']} for k,a in EQ['itens'].items()}
+# itens aprimorados: uma família por item, com os graus (rótulo e raridade, de 0 a 5); no texto, {a|b|c} é o valor de cada grau
+RARIDADES=['standard','premium','prototype','advanced','legendary','artifact']
+PT_GRAU=pt.get('graus',{})
+def familia_pt(k,f,textos,secao):
+    P=textos.get(k) or {}
+    if not P.get('r'):faltas.append(secao+' '+k)
+    for alternativas in re.findall(r'\{([^}]*)\}',P.get('r','')):
+        if len(alternativas.split('|'))!=len(f['graus']):faltas.append(f'{secao} {k}: valores {alternativas} para {len(f["graus"])} graus')
+    graus=[[(g if re.match(r'Mk ',g) else PT_GRAU.get(g) or faltas.append('grau '+g) or g) if g else '',RARIDADES.index(r)] for g,r in f['graus']]
+    return {**pacote(f),'n':P.get('nome',f['nome']),'grupo':f['grupo'],**({'sint':1} if f['sint'] else {}),'v':graus,'r':P.get('r',''),**({'fx':P['fx']} if P.get('fx') else {})}
+APRIMORADOS={k:familia_pt(k,f,pt.get('aprimorados',{}),'item aprimorado') for k,f in EQ.get('aprimorados',{}).items()}
 BGS={}
 for k,b in base['antecedentes'].items():
     P=texto(k,'antecedente '+k) or {}
@@ -196,11 +207,11 @@ for k,c in CLASSES.items():
 BASICO['OPCOES'],EXTRA['OPCOES']={},{}
 for g,itens in OPCOES.items():BASICO['OPCOES'][g],EXTRA['OPCOES'][g]=separa(itens)
 BASICO['EQUIP'],EXTRA['EQUIP']={},{}
-for g,tab in (('ARMAS',ARMAS),('ARMADURAS',ARMADURAS),('ITENS',ITENS)):BASICO['EQUIP'][g],EXTRA['EQUIP'][g]=separa(tab)
+for g,tab in (('ARMAS',ARMAS),('ARMADURAS',ARMADURAS),('ITENS',ITENS),('APRIMORADOS',APRIMORADOS)):BASICO['EQUIP'][g],EXTRA['EQUIP'][g]=separa(tab)
 # quanto cada pacote traz, para a tela dizer antes de baixar o arquivo
 CONTA={}
 for nome_,tab in (('espécies',EXTRA['RACAS']),('antecedentes',EXTRA['BGS']),('arquétipos',{k+a:x for k,c in EXTRA['CLASSES'].items() for a,x in c['sub'].items()}),('talentos',EXTRA['TALENTOS']),
-    ('poderes',EXTRA['PODERES']),('manobras',EXTRA['OPCOES'].get('manobras',{})),('opções de classe',EXTRA['OPCOES'].get('classe',{})),('armas',EXTRA['EQUIP']['ARMAS']),('armaduras e escudos',EXTRA['EQUIP']['ARMADURAS']),('itens',EXTRA['EQUIP']['ITENS'])):
+    ('poderes',EXTRA['PODERES']),('manobras',EXTRA['OPCOES'].get('manobras',{})),('opções de classe',EXTRA['OPCOES'].get('classe',{})),('armas',EXTRA['EQUIP']['ARMAS']),('armaduras e escudos',EXTRA['EQUIP']['ARMADURAS']),('itens',EXTRA['EQUIP']['ITENS']),('itens aprimorados',EXTRA['EQUIP']['APRIMORADOS'])):
     for x in tab.values():CONTA.setdefault(x['pk'],{}).setdefault(nome_,0);CONTA[x['pk']][nome_]+=1
 BASICO['EXTRAS']=CONTA
 BASICO['PROPS']={'ARMAS':{k:[v[0].replace(' {}','').replace(' ({})',''),v[1]] for k,v in PROPRIEDADES['armas'].items() if v[1]},'ARMADURAS':{k:[v[0].replace(' {}','').replace(' ({})',''),v[1]] for k,v in PROPRIEDADES['armaduras'].items()}}
@@ -217,4 +228,4 @@ open(os.path.join(RAIZ,'src','mod','bestiario-sw5e','010-inimigos.js'),'w',encod
     '/* Bestiário do SW5e. GERADO por ferramentas/sw5e/gera.py; não edite à mão. Mesmo formato dos monstros do SRD (SRDMON).\n'
     '   Números do sistema SW5e para Foundry VTT (GPL-3.0); nomes e resumos em português com palavras próprias. */\n'
     'const INIMIGOS = '+json.dumps(INIMIGOS,ensure_ascii=False,separators=(',',':'))+';\n\nexport { INIMIGOS };\n')
-print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {sum(len(v) for v in OPCOES.values())} opções de combate, {len(INIMIGOS)} inimigos, {len(js)//1024} KB + {len(js_ec)//1024} KB do expandido'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))
+print(f'src/catalogos/sw5e.js: {len(CLASSES)} classes, {sum(len(c["sub"]) for c in CLASSES.values())} arquétipos, {len(RACAS)} espécies, {len(BGS)} antecedentes, {len(TALENTOS)} talentos, {len(PODERES)} poderes, {len(ARMAS)} armas, {len(ARMADURAS)} armaduras/escudos, {len(ITENS)} itens, {len(APRIMORADOS)} itens aprimorados ({sum(len(f["v"]) for f in APRIMORADOS.values())} graus), {sum(len(v) for v in OPCOES.values())} opções de combate, {len(INIMIGOS)} inimigos, {len(js)//1024} KB + {len(js_ec)//1024} KB do expandido'+(f' (rascunho: {len(faltas)} faltas)' if faltas else ''))

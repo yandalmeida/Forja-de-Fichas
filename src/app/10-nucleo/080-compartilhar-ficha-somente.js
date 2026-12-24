@@ -75,6 +75,7 @@ async function verFicha(usuario, i) {
 }
 function grupoAuto(item) {
   const d = TALENTOS_E_ITENS.I[item.k] || {};
+  if (d.cat === 'Aprimorado') return 'Aprimorados';
   if (d.rar || d.cat === 'Mágico' || (d.pk === 'hb' && d.fx)) return d.uso ? 'Consumíveis' : 'Mágicos';
   if (d.cat === 'Poção' || d.cat === 'Alquímico' || d.uso || /poção|ração|frasco|antitoxina|água benta|óleo/i.test(item.n)) return 'Consumíveis';
   if (/flecha|virote|bala|dardo|adaga|azagaia|machadinha|lança|arma/i.test(item.n)) return 'Armas e munição';

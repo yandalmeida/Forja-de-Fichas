@@ -7,6 +7,7 @@ const CATEGORIAS_DA_LOJA = [
   ['pocoes', '⚗ Poções'],
   ['magicos', '✨ Itens mágicos'],
   ['alquimia', '⚗ Alquimia'],
+  ['aprim', '✨ Aprimorados'],
   ['homebrew', '📜 Homebrew']
 ];
 const RARIDADES_DA_LOJA = ['comum', 'incomum', 'raro', 'muito raro', 'lendário'];
@@ -31,14 +32,16 @@ function lojaHTML(ficha) {
     (ehSw(ficha) ? 'Pesquisar item (ex.: blaster, medpac, comunicador)' : 'Pesquisar item, em português ou inglês (ex.: espada, rope, poção, net)') +
     `" value="${esc(LOJA.q)}" autocomplete="off" aria-label="Pesquisar na loja">` +
     `<div class="lj-cats chips" role="group" aria-label="Categorias">` +
-    CATEGORIAS_DA_LOJA.filter(([k]) => k === 'tudo' || (k !== 'homebrew' && !ehSw(ficha)) || itensDaLoja().some(x => x.cat === k))
+    CATEGORIAS_DA_LOJA.filter(([k]) => k === 'tudo' || (k !== 'homebrew' && k !== 'aprim' && !ehSw(ficha)) || itensDaLoja().some(x => x.cat === k))
       .map(([k, n]) => `<button class="chip${LOJA.cat === k ? ' on' : ''}" data-a="ljcat" data-v="${k}" aria-pressed="${LOJA.cat === k}">${n}</button>`)
       .join('') +
     `</div>` +
-    (LOJA.cat === 'magicos' || LOJA.cat === 'pocoes'
+    (LOJA.cat === 'magicos' || LOJA.cat === 'pocoes' || LOJA.cat === 'aprim'
       ? `<div class="lj-cats chips" role="group" aria-label="Raridade">` +
         `<button class="chip${!LOJA.rar ? ' on' : ''}" data-a="ljrar" data-v="">Todas</button>` +
-        RARIDADES_DA_LOJA.map(r => `<button class="chip${LOJA.rar === r ? ' on' : ''}" data-a="ljrar" data-v="${r}">${r}</button>`).join('') +
+        (LOJA.cat === 'aprim' ? SW_RARIDADES : RARIDADES_DA_LOJA)
+          .map(r => `<button class="chip${LOJA.rar === r ? ' on' : ''}" data-a="ljrar" data-v="${r}">${r}</button>`)
+          .join('') +
         `</div>`
       : '') +
     `</div>\n <div class="lj-corpo"><div class="lj-grade" id="lj-grade">${gradeDaLojaHTML()}</div>` +
